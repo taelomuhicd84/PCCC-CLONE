@@ -4,6 +4,8 @@ $ErrorActionPreference = 'Stop'
 $ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
 $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $GOC = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+# Ban ve that (file_cad_test, 12_KET_QUA khong commit) lay tu goc repo nay hoac TKPCCC_DU_LIEU (worktree git dung chung du lieu cay chinh).
+$DL = if ($env:TKPCCC_DU_LIEU) { $env:TKPCCC_DU_LIEU } else { $GOC }
 # Moi thu muc so 07_CAD\NN_TEN la mot hang muc tinh nang (26/11): cad\*.cs -> TKPCCC.Cad.dll, ui\*.cs -> TKPCCC.UI.dll (nhu build.bat). Nhom linh vuc (09_PCCC\NN_*) gom ca cap con.
 $CS_CAD = @(Get-ChildItem "$GOC\07_CAD\??_*\cad\*.cs", "$GOC\07_CAD\??_*\??_*\cad\*.cs" | ForEach-Object FullName); $CS_UI = @(Get-ChildItem "$GOC\07_CAD\??_*\ui\*.cs", "$GOC\07_CAD\??_*\??_*\ui\*.cs" | ForEach-Object FullName)
 $T = Join-Path $env:TEMP ('tkpccc_thu_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -1670,7 +1672,7 @@ Kiem ($ktN.Count -eq 3 -and @($ktN | Where-Object { $_[1] -ne $ktN[0][1] }).Coun
   "Nguoi dung 23/11: hanh lang hep 1 hang: chuoi doc lech khoi hang dau bao (y 900) 1/4 be rong 0,45 m, khong ngang bang dau bao, khong sat tuong; chuoi ngang 1 lan o x 4,5 m khong cat cot ($(($ktd | ForEach-Object { $_ -join ',' }) -join ' | '))"
 
 # Thoi gian dung phong tren ban ve that cua nguoi dung (gitignore, chi chay khi co): truoc sua 78 s (23 trieu diem cat), chay rieng 9,7-9,9 s (21/11), ca bo test may ban 11-13 s: moc 15 s.
-$bvThat = Get-ChildItem "$GOC\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
+$bvThat = Get-ChildItem "$DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($bvThat) {
   Copy-Item $bvThat.FullName "$T\that.dwg"
   (@('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '(setq ss (ssget "X" (list (cons 0 "INSERT") (cons 2 "Factory 1A4- 1st"))))',
@@ -1685,7 +1687,7 @@ if ($bvThat) {
 
 # Ban chep ban ve mau (12_KET_QUA/, khong commit; chi chay khi may co): moc so vung / so dau bao de bat hoi quy.
 # Quyet Thang 23/11: luat khe xuyen (1bd93ea) tinh vach dau tuong 0,2 m la chu T, o cua 5,6 m tuong xuong 2 khong khep -> 25 vung / 57 DB con 12 / 20.
-$qt = "$GOC\12_KET_QUA\QUYET_THANG\cad\thu_maikeo\qt_maikeo.dwg"
+$qt = "$DL\12_KET_QUA\QUYET_THANG\cad\thu_maikeo\qt_maikeo.dwg"
 if (Test-Path $qt) {
   Copy-Item $qt "$T\qt.dwg"
   (@('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '(if (setq ss (ssget "_X" (list (cons 8 "PCCC_*")))) (command "_.ERASE" ss "") (princ))',
@@ -1698,7 +1700,7 @@ if (Test-Path $qt) {
 } else { 'BO    ban chep Quyet Thang 12_KET_QUA\QUYET_THANG\cad\thu_maikeo\qt_maikeo.dwg khong co' }
 # Karaoke 123 tang 2 (hoc_bao_chay.dwg, ban chep y -50 m): nguoi dung ve tay 15 vung (sanh WC gop vao phong, o giao gop hanh lang; 23/11).
 # Tu 23/11 toi: + 1 vung sanh thong tang (dau X tren layer truc, nguoi dung: vung rai rieng) = 16.
-$hb = "$GOC\12_KET_QUA\HOC_BAO_CHAY\cad\hoc_bao_chay.dwg"
+$hb = "$DL\12_KET_QUA\HOC_BAO_CHAY\cad\hoc_bao_chay.dwg"
 if (Test-Path $hb) {
   Copy-Item $hb "$T\hb.dwg"
   (@('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.ZOOM', 'W', '334000,-62500', '379000,-41500',
@@ -1764,7 +1766,7 @@ if (Test-Path $hb) {
 # (rai_phong chi_vung) quet rieng lung, roi quet ca 2 tang. Moc: WC sau khu rua khong vao P.M03; P.101 khong chua o thong tang truc 6-7; phong trong
 # truc 3-4 / A-B mot vung; ram doc truc 7-8 / A-B khong vung; hanh lang va sanh thang bo truc 4-5 hai vung; quet 2 tang: o X lung co vung, tang 1 duoi
 # o X khong vung. Chi chay khi may co file.
-$tvb = "$GOC\07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGBCHAY.dwg"
+$tvb = "$DL\07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGBCHAY.dwg"
 if (Test-Path $tvb) {
   Copy-Item $tvb "$T\tvb.dwg"
   ('{"ops":[{"op":"xoa","l":"PCCC_*","hop":[10000,48000,84000,68000]},{"op":"rai_phong","ma":"BC_KHOI","hop":[40000,50000,82000,68000],"chi_vung":true},' +
@@ -1850,7 +1852,7 @@ Kiem ($kDd -and $kDd.don_vi -eq 'in' -and $od -notmatch 'don_vi_doi=') "E-d don 
 
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
-$npb = Join-Path "$GOC\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'
+$npb = Join-Path "$DL\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'
 $msDv = @()
 if (Test-Path -LiteralPath $npb) {
   Copy-Item -LiteralPath $npb "$T\np.dwg"
