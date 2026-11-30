@@ -11,11 +11,22 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   1. Đặt SECURELOAD tạm 0 (người dùng đã cho cho việc này; trả về 1 khi dừng hoặc xong).
   2. Cùng phiên này: resume `wf_653cb7c0-902` bằng đúng args trong `admin_30_11/workflow_args_that.json`. B, C lấy cache; D chạy lại và tự làm tiếp từ git diff.
   3. Phiên khác: sửa `admin_30_11/workflow.js` để B, C lấy kết quả từ `lap_trinh_B|C/bao_cao.md` (không chạy lại), rồi chạy D → review ∥ soát → sửa → kiểm lại.
-- **CHỜ NGƯỜI DÙNG** (đề xuất đã gửi trong tin nhắn):
-  - Ngưỡng hốc 0,6 m khung 6 (ảnh `admin_30_11/cau3_khung6_hoc.png`): giữ, trừ khi dải đó là bề dày tường.
-  - (A) Sân trong khung 6: đề xuất tự bỏ.
-  - (B) 4 căn khung 7 vách WC hở: đề xuất giữ vùng cả căn.
-  - (C) Tiền phòng WC 2,52 m²: đề xuất gộp vào phòng kề nếu không có cửa.
+- **~21:30 NGƯỜI DÙNG TRẢ LỜI (chưa giao agent; người dùng đổi tài khoản nên dừng):**
+  - (3) Dải 0,6 m khung 6 là BẬC TAM CẤP (chấm tròn + mũi tên = ký hiệu bậc thang; nằm ngoài nhà) ⇒ KHÔNG vùng (ngoài trời).
+    Hành lang bên và thang hở của hành lang bên cũng KHÔNG vùng. Đây chính là ca 23/11 trong `cua_thang_khu.md`
+    ("buồng thang hở dính hành lang bên + KHO 10,57 dưới gầm thang", ghi CHƯA LÀM): KHO là vùng riêng; thang + chiếu nghỉ + hành lang bên + tam cấp bỏ.
+  - (A) Sân trong giữa mặt bằng khung 6 tầng 2 (ảnh `lap_trinh_C/r7/anh/a_san_1.png`, đúng là sân giữa): BỎ, không rải. Người dùng quên đánh X và ghi chữ sân,
+    nên plugin phải tự nhận. Hành lang quanh sân là hành lang bên, thang của chúng là thang hở: KHÔNG vùng.
+  - (B) 4 căn khung 7 tầng 1 vách WC hở: TÁCH WC ra (WC không vùng, không đầu báo / đầu phun). Làm xong gửi ảnh trước / sau để người dùng chốt.
+    Ảnh khoanh vị trí `admin_30_11/cauB_khung7_tang1.png`: 1–4 đỏ; 5 = TM-04 mất vùng; 6 = phòng trên-trái TM-03 nghi mất vùng (cùng lỗi).
+  - (C) Tiền phòng WC 2,52 m²: người dùng VẪN CHƯA HIỂU, cần khoanh + nói cụ thể. Ảnh đã làm, chưa gửi, chưa soát: `admin_30_11/cauC_tien_phong_wc.png`.
+    - TM-03: tiền phòng thông ra phòng khách.
+    - TM-21: tiền phòng nằm giữa 2 phòng + WC.
+    - Đề xuất: thông ra phòng khách không qua cửa ⇒ gộp vào phòng khách; kín cửa bốn phía ⇒ vùng riêng. CHỜ người dùng chốt.
+  - Người dùng hỏi "có hiểu hành lang bên không": CHƯA trả lời. Trả lời theo luật 23/11 `cua_thang_khu.md`:
+    hành lang chỉ có phòng một phía, phía kia là cột + lan can mở ra sân / ngoài nhà; plugin `HanhLangBen`, `bo_hanh_lang_ben`.
+  - KẾ HOẠCH: giữ prompt D (D làm tiếp từ diff). Thêm bước E (cad-lap-trinh high) sau D: tam cấp + thang hở / KHO, sân trong + hành lang bên quanh sân, tách WC (B).
+    Review ∥ soát nhận thêm các câu đã chốt này; chỉ còn C chờ. Script workflow CHƯA sửa phần E.
 - Người dùng gõ "tiếp tục làm báo cháy" trên máy ADMIN. OneDrive kéo về đủ commit HP (HEAD f57f267 = GitHub main), thêm b3e1461 (dưới).
 - Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ build / test phải đặt `$env:ACAD_DIR='F:\Autodesk\AutoCAD 2021'`.
   SECURELOAD máy này = 1 làm accoreconsole từ chối NETLOAD (mọi phép kiểm LOI); người dùng cho TẠM = 0 (registry

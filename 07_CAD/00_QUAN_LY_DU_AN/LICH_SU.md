@@ -1025,3 +1025,9 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
     phong_vung.md, cua_thang_khu.md, HUONG_DAN_SU_DUNG.md, TU_VUNG.md, SKILL tkpccc-ve-cad, README, PackageContents.xml.
   - Bản sao diff: `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_D/d_do_2116.patch`.
 - Chưa làm: D xong + chay_thu / thu_mcp, cad-review max, soát ảnh, sửa, kiểm lại, build.bat, thu_gui. Làm tiếp: đầu TIEN_DO.
+- ~21:30 người dùng trả lời (chi tiết ở đầu TIEN_DO):
+  - Dải 0,6 m khung 6 là bậc tam cấp ngoài nhà: không vùng; hành lang bên + thang hở của nó không vùng.
+  - (A) Sân trong: bỏ; hành lang quanh sân là hành lang bên.
+  - (B) Tách WC khỏi căn (WC không vùng); làm xong người dùng chốt.
+  - (C) Tiền phòng WC: người dùng chưa hiểu.
+  - Đã làm ảnh khoanh: `admin_30_11/cauB_khung7_tang1.png`, `cauC_tien_phong_wc.png`. Người dùng đổi tài khoản nên dừng.
