@@ -276,16 +276,15 @@ namespace TKPCCC
                 case UnitsValue.Inches: return 0.0254;
                 case UnitsValue.Feet: return 0.3048;
             }
-            Point3d a = db.Extmin, b = db.Extmax;
-            double kho = b.X >= a.X && b.Y >= a.Y ? Math.Max(b.X - a.X, b.Y - a.Y) : 0;
-            double k = kho > 0 && kho < 2000 ? 1 : 0.001;
+            string vi;
+            double k = HeSoUnitless(db, out vi); // DonVi.cs: cửa có cánh, không đủ thì luật khổ cũ
             if (canhBaoDonVi != db.UnmanagedObject)
             {
                 canhBaoDonVi = db.UnmanagedObject;
                 try
                 {
                     AcApp.DocumentManager.MdiActiveDocument.Editor.WriteMessage("\n[TKPCCC] Chú ý: INSUNITS = " + db.Insunits + ", coi bản vẽ theo "
-                        + (k == 1 ? "m" : "mm") + " (đoán theo khổ bản vẽ). Đặt INSUNITS 4 (mm) hoặc 6 (m) cho chắc.");
+                        + DV_TEN[Array.IndexOf(DV_M, k)] + " (đoán theo " + vi + "). Đặt INSUNITS 4 (mm) hoặc 6 (m) cho chắc. don_vi=" + DV_TEN[Array.IndexOf(DV_M, k)]);
                 }
                 catch (System.Exception) { }
             }
@@ -295,29 +294,41 @@ namespace TKPCCC
 
         /// Người dùng 16/11 (ảnh "rải linh tinh"): bản vẽ để INSUNITS 1 (inch) mà vẽ theo mm, PCCC_RAI coi 1 m = 39 đơn vị: khe cửa không khép,
         /// lòng tường thành phòng, bước rải 0,4 m (thử lại: 8 837 đầu báo trong 684 "phòng"; đặt mm thì 112 đầu, 57 phòng).
-        /// Khổ bản vẽ (EXTMIN–EXTMAX) theo INSUNITS phi lý (trên 2 km, hoặc dưới 2 m) mà theo mm (hoặc m) ra 5 m – 2 km thì đổi INSUNITS, có báo.
+        /// 30/11 (nhà phố 70 m lọt luật khổ): đoán theo CỬA CÓ CÁNH (DonVi.cs, luật `01_TRI_THUC_VE/nhan_dang/don_vi.md`); dưới 3 cửa thì luật khổ cũ:
+        /// khổ bản vẽ (EXTMIN–EXTMAX) theo INSUNITS phi lý (trên 2 km, hoặc dưới 2 m) mà theo mm (hoặc m) ra 5 m – 2 km thì đổi INSUNITS, có báo.
         /// Chỉ xét INSUNITS là đơn vị dài đã biết (Unitless thì HeSoMet đã tự đoán). Gọi đầu lệnh gõ tay, trước mọi phép đổi m sang đơn vị bản vẽ.
         static void KiemDonVi(Document doc)
         {
             Database db = doc.Database;
             UnitsValue cu = db.Insunits;
-            if (cu != UnitsValue.Inches && cu != UnitsValue.Feet && cu != UnitsValue.Millimeters && cu != UnitsValue.Centimeters
-                && cu != UnitsValue.Decimeters && cu != UnitsValue.Meters) return;
-            Point3d a = db.Extmin, b = db.Extmax;
-            if (!(b.X > a.X && b.Y > a.Y)) return;
-            double kho = Math.Max(b.X - a.X, b.Y - a.Y), met = kho * HeSoMet(db);
-            UnitsValue moi;
-            if (met > 2000 && kho * 0.001 >= 5 && kho * 0.001 <= 2000) moi = UnitsValue.Millimeters;
-            else if (met < 2 && kho >= 5 && kho <= 2000) moi = UnitsValue.Meters;
-            else return;
+            int i0 = Array.IndexOf(DV, cu);
+            if (i0 < 0) return; // Unitless...: HeSoMet tự đoán (HeSoUnitless)
+            UnitsValue[] xet;
+            if (daXetDv.TryGetValue(db.UnmanagedObject, out xet) && (xet[0] == cu || xet[1] == cu)) return; // đã xét, hoặc người dùng gõ lại INSUNITS cũ
+            double kho; int nCua;
+            System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew();
+            int[] dem = DemCua(db, out kho, out nCua);
+            int u = DonViTheoCua(dem, kho, i0);
+            string vi;
+            if (u >= 0) vi = "cua co canh " + ChuoiDem(dem);
+            else
+            {
+                // không đủ cửa: luật khổ cũ (16/11), giữ nguyên EXTMIN-EXTMAX như trước
+                Point3d a = db.Extmin, b = db.Extmax;
+                if (!(b.X > a.X && b.Y > a.Y)) return;
+                kho = Math.Max(b.X - a.X, b.Y - a.Y);
+                double met = kho * DV_M[i0];
+                u = met > 2000 && kho * 0.001 >= 5 && kho * 0.001 <= 2000 ? 3 : met < 2 && kho >= 5 && kho <= 2000 ? 0 : i0;
+                vi = "kho " + Math.Round(kho).ToString(CultureInfo.InvariantCulture);
+            }
+            UnitsValue moi = DV[u];
+            daXetDv[db.UnmanagedObject] = new[] { moi, cu };
             if (moi == cu) return;
             db.Insunits = moi;
-            doc.Editor.WriteMessage("\n[TKPCCC] Chú ý: INSUNITS = " + (int)cu + " (" + cu + ") thì bản vẽ rộng "
-                + Math.Round(met, 1).ToString(CultureInfo.InvariantCulture) + " m, không hợp lý; khổ " + Math.Round(kho).ToString(CultureInfo.InvariantCulture)
-                + " đơn vị hợp với " + (moi == UnitsValue.Millimeters ? "mm" : "m") + ": đã đặt INSUNITS = " + (int)moi
-                + ". Sai thì gõ INSUNITS đặt lại. don_vi_doi=" + (int)cu + "->" + (int)moi);
+            doc.Editor.WriteMessage("\n[TKPCCC] Chú ý: INSUNITS = " + (int)cu + " (" + cu + ") không khớp hình (" + vi + ", " + w.ElapsedMilliseconds
+                + " ms): đã đặt INSUNITS = " + (int)moi + " (" + DV_TEN[u] + "). Sai thì gõ INSUNITS " + (int)cu + " đặt lại. don_vi=" + DV_TEN[u]
+                + " don_vi_doi=" + (int)cu + "->" + (int)moi);
         }
-
         /// Tên đơn vị bản vẽ cho kết quả spec ("don_vi"): đơn vị đoán thì thêm " (doan)".
         static string TenDonVi(Database db)
         {
@@ -330,7 +341,7 @@ namespace TKPCCC
                 case UnitsValue.Inches: return "in";
                 case UnitsValue.Feet: return "ft";
             }
-            return (HeSoMet(db) == 1 ? "m" : "mm") + " (doan)";
+            return DV_TEN[Array.IndexOf(DV_M, HeSoMet(db))] + " (doan)";
         }
 
         static void InDanhSach(Editor ed, IEnumerable<VatTu> ds)

@@ -4,7 +4,7 @@ File này chỉ nói quy ước nằm ở đâu và vì sao. Con số cụ thể
 
 | Quy ước | Nội dung | Nguồn (sửa ở đây) |
 |---|---|---|
-| Đơn vị | Bản vẽ theo `INSUNITS`: mm, cm hoặc m; đơn vị khác coi là mm. Block thư viện vẽ theo mm | `HeSoMet` trong `07_CAD/05_NEN_TANG/cad/Lenh.cs` |
+| Đơn vị | Bản vẽ theo `INSUNITS`: mm, cm hoặc m; đơn vị khác coi là mm. Block thư viện vẽ theo mm. INSUNITS sai / Unitless: đoán theo hình (`07_CAD/01_TRI_THUC_VE/nhan_dang/don_vi.md`) | `HeSoMet`, `KiemDonVi` trong `07_CAD/05_NEN_TANG/cad/Lenh.cs`; `07_CAD/05_NEN_TANG/cad/DonVi.cs` |
 | Layer thiết bị | `PCCC_<hệ>`, màu theo hệ (báo cháy, sprinkler, họng nước, bình, đèn...) | `MauHe` trong `07_CAD/05_NEN_TANG/cad/Lenh.cs`; hệ của từng mã ở `03_DU_LIEU/vat_tu.json` gốc |
 | Layer ống, dây | `PCCC_<mã vật tư>` (vd mã `ONG_DN50` ra layer `PCCC_` + `ONG_DN50`); `PCCC_BOC` tính chiều dài theo layer này | `OpOng` trong `07_CAD/06_VE_TU_DONG_AI/cad/Spec.cs` |
 | Trục | Layer trục, bóng trục, kích thước trục; cỡ chữ, bán kính bóng, đoạn kéo dài | `07_CAD/03_DU_LIEU_VE/ky_hieu/ky_hieu.json` |

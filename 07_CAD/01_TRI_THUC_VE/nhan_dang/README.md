@@ -4,6 +4,7 @@ Mỗi file một đối tượng; sửa luật nhận dạng nào thì mở đú
 
 | File | Nhận gì |
 |---|---|
+| `don_vi.md` | đơn vị bản vẽ (INSUNITS sai hoặc Unitless): đoán theo cửa có cánh, luật khổ cũ |
 | `truc.md` | bóng trục, nét trục, khung trục; vùng chỉ trong trục ngoài cùng |
 | `tuong_cot.md` | nét nào là tường, layer tường, hatch, cột theo hình (L1), kẹp mặt tường bỏ cột lồi, nội thất |
 | `cua_thang_khu.md` | khép ô cửa, thang bộ, giếng / ô X, sảnh thang, WC, chữ khu (mái che, sân, hiện hữu, phòng bơm), hiên, hộp kỹ thuật |

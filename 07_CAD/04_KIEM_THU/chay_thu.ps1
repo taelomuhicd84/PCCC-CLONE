@@ -1474,6 +1474,20 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   '_.PLINE', '3180000,2322', '3197678,20000', '3180000,37678', '3162322,20000', 'C', '_.LINE', '3180000,2322', '3180000,37678', '',
   '-LAYER', 'M', 'TRUC53', 'L', 'CENTER', '', '', '_.LINE', '3170100,10100', '3189900,29900', '', '_.LINE', '3170100,29900', '3189900,10100', '',
   '-LAYER', 'S', '0', '', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3160500,500', '3199500,39500', '', '', '',
+  # E56 (30/11 nha pho: ghep tang theo khung nha khi khong co cap phong trung m2): tang 1 nha 12 x 6 m, 3 phong 3 / 4 / 5 x 6 m (truc 1-4 / A-B);
+  #    tang 2 (doi x +30 m) chi truc 2-4: 2 phong 5,5 x 6 + 3,5 x 6 m (o X thong tang ben phai) -> khong cap phong cung m2 + cung co, hop 2 tang
+  #    lech 3 m (DoiTang cu khong ghep). Bong truc = block ten vo nghia MODUL56 (vong tron r 400 + ATTRIBUTE ten truc), nhu MODUL-X nha pho.
+  #    Ky vong: ghep_tang=1/2:truc(3x2) doi=-30000,0; phong 5 x 6 m tang 1 duoi o X: 30 -> 9 (bo_duoi_lo=21); 5 vung 18, 24, 9, 33, 21.
+  '(princ "\n==E56==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3327000,-3500', '3375000,7500',
+  '_.RECTANG', '3330000,0', '3342000,6000', '_.LINE', '3333000,0', '3333000,6000', '', '_.LINE', '3337000,0', '3337000,6000', '',
+  '_.RECTANG', '3363000,0', '3372000,6000', '_.LINE', '3368500,0', '3368500,6000', '',
+  '-LAYER', 'M', 'TRUC', '', '_.LINE', '3368500,0', '3372000,6000', '', '_.LINE', '3368500,6000', '3372000,0', '', '-LAYER', 'S', '0', '',
+  "(entmake '((0 . `"BLOCK`") (2 . `"MODUL56`") (70 . 2) (10 0.0 0.0 0.0)))(entmake '((0 . `"CIRCLE`") (8 . `"0`") (10 0.0 0.0 0.0) (40 . 400.0)))(entmake '((0 . `"ATTDEF`") (8 . `"0`") (10 -100.0 -150.0 0.0) (40 . 300.0) (1 . `"`") (3 . `"TEN`") (2 . `"X`") (70 . 0)))(entmake '((0 . `"ENDBLK`")))(princ)",
+  "(defun tr56 (x y s) (entmake (list '(0 . `"INSERT`") '(2 . `"MODUL56`") '(8 . `"A_NOTE`") '(66 . 1) (list 10 x y 0.0))) (entmake (list '(0 . `"ATTRIB`") '(8 . `"A_NOTE`") (list 10 (- x 100.0) (- y 150.0) 0.0) '(40 . 300.0) (cons 1 s) '(2 . `"X`") '(70 . 0))) (entmake '((0 . `"SEQEND`"))))",
+  '(tr56 3330000.0 -1500.0 "1")(tr56 3333000.0 -1500.0 "2")(tr56 3337000.0 -1500.0 "3")(tr56 3342000.0 -1500.0 "4")(tr56 3328500.0 0.0 "A")(tr56 3328500.0 6000.0 "B")(princ)',
+  '(tr56 3363000.0 -1500.0 "2")(tr56 3367000.0 -1500.0 "3")(tr56 3372000.0 -1500.0 "4")(tr56 3361500.0 0.0 "A")(tr56 3361500.0 6000.0 "B")(princ)',
+  '_.TEXT', '3333000,-3000', '400', '0', 'MAT BANG TANG 1', '_.TEXT', '3363000,-3000', '400', '0', 'MAT BANG TANG 2',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3327000,-3500', '3374500,7000', '', '', '',
   '(princ "\n==EHET==")', '_.QSAVE')) -join "`r`n" | Set-Content -Encoding ascii "$T\kb7.scr"
 '{"ops":[{"op":"dam","bxh":"300x500","p":[[2810000,0],[2816000,0],[2816000,4000]]},{"op":"doc","gi":"dt","l":"PCCC_DAM"},{"op":"dam","bxh":"abc","p":[[0,0],[1000,0]]}]}' |
   Set-Content -Encoding ascii "$T\dam.json"
@@ -1635,6 +1649,10 @@ Kiem ($e54 -match 'bo_ram_doc=6 ' -and (DtVung $e54).Count -eq 1 -and (DtVung $e
 $e55 = CaRv 'E55'
 Kiem ($e55 -match 'bo_wc_hinh=4 m2=24,24,24,24 tb=bon_cau:2,lavabo:1,tieu_nam:1 ' -and (DtVung $e55).Count -eq 2 -and @(DtVung $e55 | Where-Object { $_ -eq 24 }).Count -eq 2) `
   "Nguoi dung 30/11: phong co lavabo / tieu nam / bon cau (net roi + block ten vo nghia, ca phong ten P.105) = WC nhan theo hinh; chau bep chu nhat, bep tron va phong trong van vung ($([regex]::Match($e55, 'bo_wc_hinh=\S+ m2=\S+ tb=\S+').Value) vung=$((DtVung $e55) -join ','))"
+$e56 = CaRv 'E56'
+Kiem ($e56 -match 'ghep_tang=1/2:truc\(3x2\) doi=-30000,0 ' -and $e56 -match 'chieu_thong_tang=1 tang 1 duoi 2 m2=30->9 bo_duoi_lo=21' -and (DtVung $e56).Count -eq 5 -and
+  (((DtVung $e56) | Sort-Object) -join ',') -eq '9,18,21,24,33') `
+  "30/11 ghep tang theo truc (bong truc block ten la + attribute, khong cap phong trung m2): tang 1 duoi o X tang 2 tach 30 -> 9 ($([regex]::Match($e56, 'ghep_tang=\S+ \S+').Value); vung=$((DtVung $e56) -join ','))"
 $e52 = CaRv 'E52'
 Kiem ((DtVung $e52).Count -eq 1 -and (DtVung $e52) -contains 24) "Review 28/11 (muc 5): o khung ten 'P. GIAM DOC' 2 x 0,8 m cach xa khong thanh vung (L8 chi cho phong co hinh phong): 1 vung 24 m2 (vung=$((DtVung $e52) -join ','))"
 $e53 = CaRv 'E53'
@@ -1798,6 +1816,65 @@ if (Test-Path $tvb) {
   Kiem ($dongS -match 'mai_ram=0 ' -and @(VungTai $vs 43108 57314).Count -eq 1 -and $dongS -notmatch 'bo_ram_doc=') `
     "TESTVUNGBCHAY sprinkler quet 2 tang: ram khong xet, sanh tang 1 truc 7-8 co vung $((@(VungTai $vs 43108 57314) | ForEach-Object { $_.m2 }) -join ',') m2 ($([regex]::Match($dongS, 'o_x_nhieu_tang=\S+ \S+ \S+ \S+ \S+').Value))"
 } else { 'BO    ban chep TESTVUNGBCHAY 07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGBCHAY.dwg khong co' }
+
+# 30/11 doan don vi theo HINH (05_NEN_TANG\cad\DonVi.cs, 01_TRI_THUC_VE\nhan_dang\don_vi.md): ban ve moi, phong 8 x 5 m + 3 cua co canh (cung 90 do,
+# canh moc o tam). Moi ca mot ban ve (KiemDonVi xet mot lan moi ban ve). E-a mm de INSUNITS 1 (kho 8 m: luat kho cu > 2 km bo sot) -> doi 1->4, 1 vung 40 m2;
+# E-e (cung ban ve) go lai INSUNITS 1 -> giu in, khong doi lai; E-b m de INSUNITS 4 -> doi 4->6, vung 40 m2; E-c INSUNITS 0: ban mm -> "mm (doan)",
+# ban m -> "m (doan)" (doan theo cua); E-d inch that (cua 35,4 in) -> giu in.
+function KbDv($ten, $u, $k, $ops) {
+  $f = { param($v) ([double]$v * $k).ToString([Globalization.CultureInfo]::InvariantCulture) }
+  $kb = @('INSUNITS', $u, 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'OSMODE', '0', '-LAYER', 'M', 'TUONG', '', '_.RECTANG', '0,0', "$(& $f 8000),$(& $f 5000)", '-LAYER', 'M', 'CUA', '')
+  foreach ($x in 1000, 3500, 6000) { $kb += @('_.LINE', "$(& $f $x),0", "$(& $f $x),$(& $f 900)", '', '_.ARC', 'C', "$(& $f $x),0", "$(& $f ($x + 900)),0", 'A', '90') }
+  $kb += @('-LAYER', 'S', '0', '', '_.ZOOM', '_E') + $ops + @('_.QUIT', '_Y')
+  ($kb -join "`r`n") | Set-Content -Encoding ascii "$T\kb_$ten.scr"
+  Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb_$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb_$ten.out.txt"
+}
+'{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[-500,-500,8500,5500],"chi_vung":true},{"op":"doc","gi":"vung"}]}' | Set-Content -Encoding ascii "$T\dva_rai.json"
+'{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[-0.5,-0.5,8.5,5.5],"chi_vung":true},{"op":"doc","gi":"vung"}]}' | Set-Content -Encoding ascii "$T\dvb_rai.json"
+foreach ($ten in 'dva_dem', 'dvc1_dem', 'dvc2_dem', 'dvd_dem') { '{"ops":[{"op":"dem"}]}' | Set-Content -Encoding ascii "$T\$ten.json" }
+$pdv = @((KbDv 'dva' '1' 1 @('PCCC_SPEC', "$T\dva_rai.json", 'INSUNITS', '1', 'PCCC_SPEC', "$T\dva_dem.json")),
+  (KbDv 'dvb' '4' 0.001 @('PCCC_SPEC', "$T\dvb_rai.json")), (KbDv 'dvc1' '0' 1 @('PCCC_SPEC', "$T\dvc1_dem.json")),
+  (KbDv 'dvc2' '0' 0.001 @('PCCC_SPEC', "$T\dvc2_dem.json")), (KbDv 'dvd' '1' (1 / 25.4) @('PCCC_SPEC', "$T\dvd_dem.json")))
+foreach ($pq in $pdv) { if (-not $pq.WaitForExit(180000)) { Stop-Process -Id $pq.Id -Force } }
+function OutDv($ten) { if (Test-Path "$T\kb_$ten.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb_$ten.out.txt")) -replace "`0", '' } else { '' } }
+$oa = OutDv 'dva'; $ob = OutDv 'dvb'; $oc1 = OutDv 'dvc1'; $oc2 = OutDv 'dvc2'; $od = OutDv 'dvd'
+$kDa = DocKq 'dva_rai'; $kDe = DocKq 'dva_dem'; $kDb = DocKq 'dvb_rai'; $kDc1 = DocKq 'dvc1_dem'; $kDc2 = DocKq 'dvc2_dem'; $kDd = DocKq 'dvd_dem'
+Kiem ($oa -match 'don_vi_doi=1->4' -and $kDa -and $kDa.don_vi -eq 'mm' -and @($kDa.doc[0].ds).Count -eq 1 -and $kDa.doc[0].ds[0].m2 -eq 40) `
+  "E-a don vi: ban ve mm de INSUNITS 1, 3 cua co canh -> doi 1->4, rai_phong 1 vung 40 m2 ($([regex]::Match($oa, 'cua co canh [^\x29]*').Value); don_vi=$($kDa.don_vi) vung=$(if ($kDa) { @($kDa.doc[0].ds | ForEach-Object { $_.m2 }) -join ',' }))"
+Kiem ($kDe -and $kDe.don_vi -eq 'in' -and ([regex]::Matches($oa, 'don_vi_doi=')).Count -eq 1) "E-e don vi: nguoi dung go lai INSUNITS 1 sau khi plugin doi -> spec sau giu in, khong doi lai (don_vi=$($kDe.don_vi))"
+Kiem ($ob -match 'don_vi_doi=4->6' -and $kDb -and $kDb.don_vi -eq 'm' -and @($kDb.doc[0].ds).Count -eq 1 -and $kDb.doc[0].ds[0].m2 -eq 40) `
+  "E-b don vi: ban ve m de INSUNITS 4 (cua r 0,9) -> doi 4->6, vung 40 m2 (don_vi=$($kDb.don_vi) vung=$(if ($kDb) { @($kDb.doc[0].ds | ForEach-Object { $_.m2 }) -join ',' }))"
+Kiem ($kDc1 -and $kDc1.don_vi -eq 'mm (doan)' -and $oc1 -match 'cua mm:3\)' -and $kDc2 -and $kDc2.don_vi -eq 'm (doan)' -and $oc2 -match 'cua m:3\)') `
+  "E-c don vi: INSUNITS 0 doan theo cua: ban mm '$($kDc1.don_vi)', ban m '$($kDc2.don_vi)'"
+Kiem ($kDd -and $kDd.don_vi -eq 'in' -and $od -notmatch 'don_vi_doi=') "E-d don vi: ban ve inch that (cua 35,4 in, INSUNITS 1) giu in, khong doi (don_vi=$($kDd.don_vi))"
+
+# 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
+# ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
+$npb = Join-Path "$GOC\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'
+$msDv = @()
+if (Test-Path -LiteralPath $npb) {
+  Copy-Item -LiteralPath $npb "$T\np.dwg"
+  '{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[-5000,-5000,75000,20000],"chi_vung":true},{"op":"doc","gi":"vung","hop":[-5000,-5000,75000,20000]}]}' | Set-Content -Encoding ascii "$T\np.json"
+  (@('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\np.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnp.scr"
+  $pnp = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\np.dwg`" /s `"$T\kbnp.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnp.out.txt"
+  if (-not $pnp.WaitForExit(300000)) { Stop-Process -Id $pnp.Id -Force; throw "accoreconsole qua 5 phut (nha pho): $T\kbnp.out.txt" }
+  $onp = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnp.out.txt")) -replace "`0", ''
+  $knp = DocKq 'np'
+  $vn = if ($knp -and $knp.doc) { @($knp.doc[0].ds) } else { @() }
+  $dongN = if ($knp -and $knp.rai) { ($knp.rai[0].dong -join ' ') } else { '' }
+  $dsN = (@($vn | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ','
+  Kiem ($onp -match 'don_vi_doi=1->4' -and $knp.don_vi -eq 'mm' -and $dongN -match 'ghep_tang=1/1\.5:phong\+truc\(8x3\) ' -and
+    $dsN -eq '2.48,2.5,3.33,5.45,7,7.64,8.3,8.96,9.02,9.3,9.4,10.17,11.13,12.48,13.39,15.19,19.18,19.68,21.16,21.34,21.34,21.76') `
+    "nha pho goc (INSUNITS 1) quet 2 tang: tu doi 1->4, ghep tang ($([regex]::Match($dongN, 'ghep_tang=\S+').Value)), 22 vung trung TESTVUNGBCHAY da duyet (vung=$dsN)"
+  function DtTai($x, $y) { (@($vn | Where-Object { TrongDg $_.p $x $y } | ForEach-Object { $_.m2 })) -join ',' }
+  Kiem ((DtTai 21500 11800) -eq '8.3' -and (DtTai 25500 7300) -eq '' -and (DtTai 28300 11000) -eq '7.64' -and (DtTai 30376 7292) -eq '' -and (DtTai 32200 8300) -eq '' -and
+    (DtTai 43000 6500) -eq '21.34' -and (DtTai 47478 5475) -eq '2.48' -and (DtTai 61600 11300) -eq '7') `
+    "nha pho: P.101 8,3 / phong duoi o X lech khong vung / hanh lang 7,64 / o X duoi ram khong vung / dai 6,66 khong vung / P.M02 21,34 / lung o 2,48 / lung o 7 (truoc: 14,23 / 10,79 / 12,54 / 14,31 / 6,66 / 21,70 / thieu / thieu)"
+  $msDv += @([regex]::Matches($onp, 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value })
+} else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
+# E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
+if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
+if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }
 
 # chay_spec.ps1: -Dwg tuong doi tinh theo thu muc hien tai cua PowerShell; thu muc co dau (chu a huyen) va dau cach.
 $tmVN = "$T\Nh$([char]0xE0) A"

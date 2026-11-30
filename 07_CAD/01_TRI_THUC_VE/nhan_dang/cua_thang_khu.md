@@ -110,6 +110,17 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (bỏ 61,77 dưới ô X, vế thang 10,6), 30 vùng (trước 31). Tầng 1 dưới ô X lệch trục 6–7/A–B: phòng 10,79 m² bỏ, hành lang 12,54 → 7,64.
   Test E31 (đổi kỳ vọng), E44, bản chép TESTVUNGBCHAY + Karaoke trong `chay_thu.ps1`.
   shortcut: tầng nhận theo tên mặt bằng; không ghép được tầng (một tầng, thiếu tên) thì ô cỡ giếng không vùng, ô lớn rải như vùng thường (như cũ).
+  30/11 (nhà phố = TESTVUNGBCHAY dời toạ độ mà ghép hỏng): (a) khép khe `dauXuyen` chỉ xét nét CHẠM đường khe (trước lấy cả nét cùng ô lưới 0,5 m:
+  kết quả phụ thuộc toạ độ, P.M02 lửng 21,70 / 21,34 tuỳ chỗ đặt nhà). (b) GHÉP TẦNG THEO KHUNG NHÀ `DoiTangKhung` = DỰ PHÒNG khi `DoiTang` (cặp phòng)
+  không ghép được, và kiểm chéo: mỗi phương lấy theo bóng trục CÙNG TÊN ở hai tầng (≥ 2 trục, ≥ 80 % lệch trung vị ≤ 50 mm; bóng gán cho tầng có hộp gần
+  nhất ≤ 5 m; bóng cùng hàng = trục đứng, cùng cột = trục ngang; `truc.md`) → dãy nhịp trục (≥ 2 nhịp liền khớp ≤ 20 mm, tên khác nhau) → tâm cột (≥ 4 cột,
+  ≥ 60 % cột tầng ít hơn trùng ≤ 50 mm) → đoạn tường ≥ 2 m (cặp cùng dài ±5 %, đỉnh phiếu ≥ 30 % tổng chiều dài); sau dời hộp tầng phủ ≥ 80 % hộp tầng
+  kia mỗi chiều. Dòng in: `ghep_tang=1/1.5:phong+truc(8x3)` (theo phòng, khung khớp), `1/2:truc(3x2) doi=-30000,0` (chỉ khung), `1/2? khong_truc_cot`;
+  hai cách lệch > 100 mm: `ghep_tang_lech=` (vẫn lấy theo phòng). Nhà phố gốc: 22 vùng trùng TESTVUNGBCHAY đã duyệt; tắt `DoiTang` thử thì khung (trục,
+  hoặc chỉ tường) cũng ra 22 vùng. Test E56 (tầng 2 không cặp phòng trùng m², hộp hai tầng lệch 3 m).
+  CÒN (30/11, chờ người dùng): nhà phố lửng trục 1–2/A–B có dấu X 1,8 x 2,65 m nằm ngoài hộp phòng lửng; tầng 1 dưới đó (không gian có cửa từ P.103)
+  không dựng thành mặt phòng nên plugin coi là giếng (không vùng; gán ô X cho tầng gần nhất thử 30/11: vẫn giếng) — theo luật lỗ thông tầng nhỏ lửng
+  có thể phải có vùng ~4,8 m².
 - Sảnh thang máy (người dùng 16–17/11): phòng ≤ 30 m² sát giếng thang (cách ≤ 0,6 m) không đặt đầu báo (`bo_sanh_thang=`).
   NGƯỜI DÙNG 21/11 (căn hộ 441, mẫu có đầu báo ở sảnh trước thang máy): chỉ bỏ khi sảnh nằm trong BUỒNG ĐỆM (≤ 2 ký hiệu cửa có tâm trong phòng hoặc
   cách biên ≤ 1 m) hoặc trong BUỒNG THANG (phòng chứa tâm hộp thang bộ). Sảnh tiếp tân, thông tầng, hành lang chung nhiều cửa phòng: RẢI theo mẫu (test E16).
