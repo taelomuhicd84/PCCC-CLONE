@@ -3,7 +3,15 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
-## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 SẴN, CHỜ SECURELOAD = 0
+## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 ĐANG CHẠY (từ 01/12 ~00:20)
+- **01/12 ~00:10 NGƯỜI DÙNG:** "cho claude mọi quyền ... không cần hỏi tôi"; "chạy 1 lần. Tôi sẽ chốt"; câu C ĐÃ CHỐT: tiền phòng WC 2,52 m² không phải
+  phòng riêng ("gian phòng ... phải có tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không có gì cả. Gộp lại vùng cho tôi"), ghi vào tri thức +
+  skill + plugin; hỏi thêm: vùng phòng 2 căn TM-21 có bao hết phòng 2 không (sai thì phản biện); muốn có QUY TRÌNH + test đủ một vòng rồi mới báo.
+  Nguyên văn + cách hiểu ở `admin_30_11/CHOT_NGUOI_DUNG.md` mục "CÂU TRẢ LỜI MỚI"; script đã sửa (E2 mục 5, 5b; review / soát phản biện; tối đa 3 vòng sửa).
+- **SECURELOAD = 0 lúc ~00:15 01/12** (Claude đặt, người dùng cho toàn quyền); thử NETLOAD: `lap_trinh_D/thu_d.ps1` 8 DAT, thu_mcp TAT CA DAT.
+  XONG hoặc DỪNG PHẢI TRẢ VỀ "1".
+- Bị ngắt giữa chừng: cùng phiên thì resume run id của workflow2 (`Workflow({scriptPath, resumeFromRunId})`); phiên khác thì đọc `git log` + các
+  bao_cao.md, sửa `workflow2.js` để bước đã xong lấy kết quả từ báo cáo (như đã làm với B, C), chạy tiếp phần còn lại.
 - Phiên mới không resume được `wf_653cb7c0-902` (chỉ cùng phiên). B, C lấy NGUYÊN VĂN kết quả từ journal
   `C:\Users\ADMIN\.claude-fp\projects\c--Users-ADMIN-OneDrive-1-Claude-1-TKPCCC\8421eedf-8ca2-49d6-8652-98db5007706b\subagents\workflows\wf_653cb7c0-902\journal.jsonl`
   chép vào script mới `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/workflow2.js` (B, C KHÔNG chạy lại). Chạy khô với agent giả: 7 lời giao việc dựng đủ.
