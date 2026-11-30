@@ -12,6 +12,13 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   `Workflow({scriptPath: "C:\Users\HP\.claude-fp\projects\c--Users-HP-OneDrive-1-Claude-1-TKPCCC\75955a88-e53e-42a8-bfc8-abbc20d4eddc\workflows\scripts\nhan-vung-bao-chay-30-11-wf_9d5b3803-174.js", resumeFromRunId: "wf_9d5b3803-174"})`
   (agent dở tự đọc `git diff -- 07_CAD` làm tiếp); không resume được thì xem `git log` + các bao_cao.md, làm tiếp phần chưa có commit theo BƯỚC TIẾP dưới.
   Xong workflow: phiên chính chạy `07_CAD\build.bat`, ghi LICH_SU, push, báo người dùng (gồm: 7 ô nhỏ khung 5 không có thiết bị WC thì vẫn khoanh theo luật 30/11).
+- 16:25 A XONG: commit `f03fc04` (DonVi.cs đoán đơn vị theo cửa có cánh; dauXuyen; DoiTangKhung dự phòng theo trục có tên / attribute; E-a..E-f, E56,
+  nhà phố gốc 22 vùng; chay_thu 262 DAT, thu_mcp DAT; báo cáo `lap_trinh_A/bao_cao.md`; CÒN: ô X lửng trục 1–2/A–B cần người dùng chốt).
+  Người dùng cho chạy nhiều agent cùng lúc ⇒ dừng `wf_9d5b3803-174`, chạy `wf_847bcd75-e0c` (script
+  `C:\Users\HP\.claude-fp\projects\c--Users-HP-OneDrive-1-Claude-1-TKPCCC\75955a88-e53e-42a8-bfc8-abbc20d4eddc\workflows\scripts\nhan-vung-song-song-30-11-wf_847bcd75-e0c.js`):
+  B1 hình phòng, B2 thang + giếng X, C1 WC bị nuốt + VNI, C2 ThietBiWc + sân trong + cabin (4 worktree song song, mỗi agent một nhánh) + R0 review c89dbff + A
+  → gộp nhánh vào main → review max bản gộp + 2 soát ảnh → sửa → kiểm lại. chay_thu đọc DWG thật qua `TKPCCC_DU_LIEU` (commit `d853751`). Resume: như trên với
+  scriptPath này + `resumeFromRunId: "wf_847bcd75-e0c"`; nhánh worktree chưa gộp xem `git worktree list`.
 - Người dùng: "build lại việc nhận diện vùng báo cháy (vùng 1 gian phòng, hành lang); phòng không vuông vức (chữ L, đa giác) cần cách nhận diện; áp dụng + cải
   tiến skill và plugin như đã train (sảnh thông tầng, WC, lỗ thông tầng...)".
 - Soi nhanh: `nha pho.dwg` = nhà TESTVUNGBCHAY dời về gốc (dx −12731,5, dy −50022). (1) INSUNITS = INCH mà vẽ mm: rai_phong ra 69 vùng rác (bậc thang 80 m²,
