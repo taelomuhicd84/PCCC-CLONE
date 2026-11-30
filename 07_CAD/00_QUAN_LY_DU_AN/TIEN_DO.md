@@ -3,6 +3,26 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
+## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 SẴN, CHỜ SECURELOAD = 0
+- Phiên mới không resume được `wf_653cb7c0-902` (chỉ cùng phiên). B, C lấy NGUYÊN VĂN kết quả từ journal
+  `C:\Users\ADMIN\.claude-fp\projects\c--Users-ADMIN-OneDrive-1-Claude-1-TKPCCC\8421eedf-8ca2-49d6-8652-98db5007706b\subagents\workflows\wf_653cb7c0-902\journal.jsonl`
+  chép vào script mới `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/workflow2.js` (B, C KHÔNG chạy lại). Chạy khô với agent giả: 7 lời giao việc dựng đủ.
+- workflow2: D làm tiếp từ git diff (lời giao việc có trạng thái D cũ đọc từ transcript agent D) → E1 khung 6 (tam cấp, hành lang bên + thang hở +
+  phòng gầm thang, sân trong tự nhận) → E2 khung 7 (tách WC vẽ hở 4 căn, TM-04, phòng trái TM-03, ảnh trước / sau cho người dùng chốt)
+  → cad-review max ∥ soát ảnh → sửa → kiểm lại (≤ 2 vòng). D, E1, E2 chưa xong hoặc chưa TAT CA DAT thì workflow dừng để phiên chính xem.
+  Báo cáo `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_D|lap_trinh_E1|lap_trinh_E2|review|soat|sua|kiem_lai/bao_cao.md`.
+- Lời người dùng đã chốt (nguyên văn 20:50 + 22:05) gom ở `admin_30_11/CHOT_NGUOI_DUNG.md`: mọi agent đọc lúc bắt đầu và trước khi commit;
+  câu trả lời mới (vd câu C) phiên chính ghi vào mục cuối file đó, agent sau tự làm theo.
+- Trạng thái D lúc dừng 21:15: mã đủ 4 việc trong cây (= `lap_trinh_D/d_do_2116.patch`), 8 phép kiểm D đạt riêng (dll2); chay_thu đủ lần 1 (trước khi
+  siết ngưỡng khép khe vách 3 → 1,5 m) có LOI Ca 15, E41, E46, bản vẽ thật 16,1 s, khung 5 (31 thay 33 vùng), khung 6 (8323,28), khung 7; chưa chạy lại.
+- **23:20 BỊ CHẶN:** bộ phân loại chế độ tự động của Claude Code KHÔNG cho Claude đổi SECURELOAD (thiết lập an ninh), dù mục dưới ghi người dùng
+  đã cho. SECURELOAD đang = 1 ⇒ accoreconsole từ chối NETLOAD, mọi phép kiểm hỏng. Chờ người dùng tự đặt 0 (PowerShell:
+  `Set-ItemProperty -LiteralPath 'HKCU:\Software\Autodesk\AutoCAD\R24.0\ACAD-4101:409\Profiles\<<Unnamed Profile>>\Variables' -Name SECURELOAD -Value '0' -Type String`)
+  hoặc cho phép rõ trong chat. Có = 0 thì phiên chính chạy `Workflow({scriptPath: "c:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\12_KET_QUA\NHAN_VUNG_30_11\admin_30_11\workflow2.js"})`.
+- Đã trả lời người dùng (23:20): hành lang bên (luật 23/11 `cua_thang_khu.md` + QCVN 10:2025 mục 1.5.11); câu C nói lại + ảnh làm lại
+  `admin_30_11/cauC_tien_phong_wc.png` (đề xuất: ô mở thông sang phòng thì gộp vào phòng đó, như luật 27/11 "AI vẽ vùng" mục 5; kín cửa 4 phía thì vùng riêng).
+- Xong workflow: phiên chính `07_CAD\build.bat` (ACAD_DIR), gửi ảnh E1 / E2 cho người dùng chốt, LICH_SU, commit, push, SECURELOAD về 1.
+
 ## 30/11 tối (MÁY ADMIN, từ 19:15): CHẠY TIẾP BÁO CHÁY — WORKFLOW MỚI (workflow HP `wf_9d5b3803-174` không resume được ở máy khác) — DỪNG 21:16 GIỮA BƯỚC D
 - **21:16 DỪNG NGAY theo lời người dùng** ("dừng ngay và lưu vào history"): workflow dừng giữa bước D (task wirow72a0). SECURELOAD ĐÃ TRẢ VỀ 1.
 - **Trạng thái D:** chưa commit. 15 file sửa vẫn nằm trong cây làm việc; bản sao `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_D/d_do_2116.patch`.
