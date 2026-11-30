@@ -1031,3 +1031,21 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
   - (B) Tách WC khỏi căn (WC không vùng); làm xong người dùng chốt.
   - (C) Tiền phòng WC: người dùng chưa hiểu.
   - Đã làm ảnh khoanh: `admin_30_11/cauB_khung7_tang1.png`, `cauC_tien_phong_wc.png`. Người dùng đổi tài khoản nên dừng.
+
+## 2026-11-30 đêm → 2026-12-01 (máy ADMIN, phiên mới sau khi đổi tài khoản) — workflow2 wf_f87e45d4-c09: D xong, E1 xong, E2 hỏng 429
+- 23:20 phiên mới: không resume được wf_653cb7c0-902 ⇒ script mới `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/workflow2.js` (B, C lấy nguyên văn từ journal,
+  không chạy lại); lời người dùng gom ở `admin_30_11/CHOT_NGUOI_DUNG.md`. Claude bị bộ phân loại chặn đổi SECURELOAD, chờ người dùng.
+- 01/12 ~00:10 người dùng: cho Claude toàn quyền, không hỏi, "chạy 1 lần, tôi sẽ chốt"; câu C chốt: tiền phòng WC 2,52 m² không phải phòng riêng
+  (gian phòng phải có tường / vách / cửa bao) ⇒ gộp; hỏi vùng phòng 2 căn TM-21 có bao hết phòng không; muốn quy trình + test đủ một vòng + phản biện.
+  SECURELOAD tạm 0 (Claude đặt); thử NETLOAD: 8 phép D đạt, thu_mcp TAT CA DAT. ~00:40 người dùng: luật dừng 90 % cửa sổ 5 giờ, ngữ cảnh > 350k thì
+  compact / phiên mới, reset thì tự chạy tiếp (ghi CLAUDE.md gốc QUY TẮC SỐ 1, commit e8c5699).
+- D XONG 00:31 (1ae79fb, 15 file): hành lang mọi hình một vùng, nhận cửa trượt, vách lửng hở ≤ 1,5 m tách hai vùng khi rải (không khép khe ở đầu
+  tường sát thang bộ: nhà phố hành lang 13,39 không nuốt vế thang), lệnh PCCC_DIENTICH (một phòng), PCCC_RAI hai bước; E65–E68.
+  chay_thu 278 DAT TAT CA DAT, thu_mcp 11 DAT; bản vẽ thật 14,2 s (= HEAD). Mốc đổi: khung 5 33 → 31 vùng (hành lang chữ lược gộp 78,32 m²).
+- E1 XONG 01:47 (c84fca1, file mới `07_KIEN_TRUC/cad/SanTamCap.cs`): tam cấp (chấm + mũi tên + vạch bậc) không vùng, không gộp hốc; sân trong tự
+  nhận + hành lang bên quanh sân; thang hở của hành lang bên bỏ, KHO / P. THIẾT BỊ gầm thang vùng riêng 8,36 m²; E69–E72 (E71 ca âm).
+  chay_thu 282 DAT TAT CA DAT, thu_mcp 11 DAT; bản vẽ thật 14,22 s. Mốc: khung 6 74 vùng / 8360,22 → 68 vùng / 4560,39 m². Ảnh `lap_trinh_E1/anh/1..5`.
+  Bộ phân loại an toàn không soát được E1 ⇒ phiên chính rà tay: chỉ sửa 07_CAD + 12_KET_QUA, không push, không registry; Stop-Process chỉ tắt
+  accoreconsole của chính phép kiểm; mã C# mới không gọi mạng / xoá file / registry.
+- E2 (khung 7 tách WC) HỎNG ngay lúc bắt đầu: 429 hết hạn mức 5 giờ (reset ~02:10), chưa sửa gì (cây 07_CAD sạch).
+- 02:39 (lịch kiểm 2 giờ) qua giờ reset ⇒ nối lại workflow2 (D, E1 lấy cache; E2 chạy lại) theo luật 01/12, không hỏi.
