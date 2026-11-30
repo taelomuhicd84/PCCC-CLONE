@@ -41,6 +41,11 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 ## Thang, giếng, lỗ thông tầng
 - Thang bộ (L7, 20/11): block / nét có tên thang (`THANGBO`, `STAIR`...) hoặc HÌNH bậc cách đều (`HinhBac`) -> khoét hộp bao khỏi vùng (nắn sát tường ≤ 0,3 m);
   thang chiếm ≥ 50 % phòng thì bỏ cả phòng (buồng thang). Buồng thang trong sảnh: khoét như lỗ thông tầng.
+  30/11 (người dùng giao "phòng không vuông vức", nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`, test E58, E59): (a) THANG 2 VẾ nét rời: hai hộp vế
+  song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm), chồng ≥ 80 % theo phương kia là MỘT thang: luật 50 % xét trên
+  TỔNG hai vế (buồng 3 x 5 m hai vế 4,3 m²: 8,6 / 14,2 → bỏ cả buồng; trước còn vùng 9,9 m²); in thêm `thang_2_ve=N` sau `bo_buong_thang=`.
+  (b) VẾ THANG XIÊN (phòng xoay): hộp vế lấy theo 4 góc thật (phương bậc), khoét và tính diện tích trong hệ trục của vế rồi xoay về; hộp trục toạ độ
+  của vế xoay 30° rộng hơn vế (khoét 6,9 m² thay 4 m²).
 - Ô có dấu X (`TachOX`) = giếng thang máy: không rải (`o_x=`). Block thang máy cũng là giếng. (Lỗ thông tầng: xem dòng 23/11 dưới.)
 - NGƯỜI DÙNG 23/11 (Karaoke 123 tầng 2, ảnh `12_KET_QUA/HOC_BAO_CHAY/anh/k4t2_nguoidung_23_11.png`; THAY dòng trên cho sảnh / lỗ thông tầng, giếng
   thang máy vẫn không rải): sảnh thông tầng / lỗ thông tầng phải TÁCH THÀNH VÙNG RẢI RIÊNG — đầu báo, đầu phun của khu đó lắp trên ĐỈNH sảnh thông tầng;
@@ -86,6 +91,9 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   trục, không gom: review 28/11, test E53 nhà xoay 45°) nhận bằng `OXKhuat` (hai nét xiên dài lệch ≤ 10 %, cắt nhau
   gần trung điểm ≤ 5 %, bốn đầu ở bốn góc hộp; không đòi đầu chạm tường: ô trục 6–7 vẽ lệch 100 mm). Cỡ giếng vào `OXNho` (không rải, KHÔNG làm giếng
   thang máy cho luật sảnh thang: phòng sát hộp kỹ thuật không bị bỏ), lớn vào thông tầng; X nằm trong ram dốc là của ram. In `o_x_net_khuat=`.
+  30/11 (nhà thử gieng_X, test E60): dấu X NÉT LIỀN trên layer thường (không phải layer tường, không nét khuất) cỡ giếng nhận là ô X (`OXNho`) CHỈ khi
+  bốn đầu X là bốn góc một MẶT KÍN (đỉnh mặt cách đầu X ≤ 50 mm, diện tích mặt lệch hộp X ≤ 5 %) và mặt ≥ 1,5 m²: giếng 1,85 x 1,85 m vách 100
+  không vùng (trước thành vùng 3,42 m²). Block ống thoát nước có X ~1 m (trường học khung 6) không có mặt kín riêng cỡ đó: không nhận.
   X vẽ LỆCH (lửng trục 6–7/A–B: nét 6 m và 4,8 m cắt nhau ở 40 % / 58 %, một đầu giữa cạnh) nhận theo MẶT (`OXMat`): mặt kín nhỏ nhất ≥ 1 m² chứa
   giao điểm, bốn đầu nét cách viền ≤ 0,3 m, mỗi nét ≥ 1/2 đường chéo hộp mặt; ô = chính mặt đó (lửng: thông tầng 21,8 m², test E47). X vẽ trùng
   trên hai xref chỉ nhận một lần.

@@ -1910,6 +1910,7 @@ namespace TKPCCC
                 {
                     List<string> khoet = new List<string>(), buong = new List<string>();
                     List<List<Point2d>> conT = new List<List<Point2d>>();
+                    int haiVe = 0; // buồng thang chỉ đủ 50 % khi cộng hai vế (in thang_2_ve=)
                     // 30/11 (hình phòng, buồng thang 2 vế nét rời): hai vế song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm),
                     // chồng ≥ 80 % theo phương kia = một thang: luật 50 % xét trên TỔNG hai vế (trước: từng vế 4,3 m² < 50 % buồng 14,2 m², buồng còn vùng 9,9 m²).
                     Func<Point2d[], Point2d[], bool> doiVe = (p, q) =>
@@ -1938,8 +1939,14 @@ namespace TKPCCC
                         foreach (Point2d[] h in nhanThem.ThangBo)
                         {
                             if (!trongZ(h)) continue;
-                            double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).Sum(h2 => dtVe(h2));
-                            if (dtH >= 0.5 * dtZ) { bo = true; buong.Add(Math.Round(dtZ, 1).ToString(CultureInfo.InvariantCulture)); break; }
+                            List<Point2d[]> ve2 = nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).ToList();
+                            double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + ve2.Sum(h2 => dtVe(h2));
+                            if (dtH >= 0.5 * dtZ)
+                            {
+                                bo = true; buong.Add(Math.Round(dtZ, 1).ToString(CultureInfo.InvariantCulture));
+                                if (ve2.Count > 0 && dtVe(h) < 0.5 * dtZ) haiVe++;
+                                break;
+                            }
                             Point2d[] g4;
                             List<Point2d> t;
                             if (nhanThem.ThangXoay.TryGetValue(h, out g4))
@@ -1960,7 +1967,8 @@ namespace TKPCCC
                     }
                     vung = conT;
                     if (khoet.Count > 0) ed.WriteMessage("\n[TKPCCC] khoet_thang=" + khoet.Count + " m2=" + string.Join(",", khoet) + " (thang bộ trong phòng khoét ra như lỗ thông tầng: không đặt đầu báo trên thang).");
-                    if (buong.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_buong_thang=" + buong.Count + " m2=" + string.Join(",", buong) + " (thang bộ chiếm ≥ 50 % phòng = buồng thang: không đặt đầu báo; cần rải thì vẽ polyline kín " + LAYER_VUNG + " quanh phòng rồi chọn lại).");
+                    if (buong.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_buong_thang=" + buong.Count + " m2=" + string.Join(",", buong) + " (thang bộ chiếm ≥ 50 % phòng = buồng thang: không đặt đầu báo; cần rải thì vẽ polyline kín " + LAYER_VUNG + " quanh phòng rồi chọn lại)."
+                        + (haiVe > 0 ? " thang_2_ve=" + haiVe + " (thang hai vế song song: xét 50 % trên tổng hai vế)." : ""));
                 }
                 // Người dùng 28/11 (TESTVUNGBCHAY tầng 1 trục 4–5/B–C): sảnh trước thang bộ giữa hai cửa đối nhau bị khe khép ngang sảnh (má cửa ngắn thẳng hàng,
                 // tường giữa hai vế thang thẳng hàng tường dưới) cắt vụn, không mảnh nào thành vùng. Chưa tự dựng (thử nhận má cửa làm sảnh lửng nuốt chiếu

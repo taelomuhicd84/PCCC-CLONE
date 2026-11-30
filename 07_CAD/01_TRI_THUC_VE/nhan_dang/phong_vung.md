@@ -88,6 +88,30 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   Sảnh thang máy tầng 1 trục 5 mở thẳng ra hành lang (không vách ngăn) vẫn theo luật 21/11 (`cua_thang_khu.md`: chỉ bỏ sảnh thang máy trong buồng
   đệm ≤ 2 cửa; căn hộ 441 = nhà này, mẫu có đầu báo ở đó): thuộc vùng hành lang 8,96 m², không tách.
 
+## Phòng không vuông vức (người dùng 30/11: "phòng không vuông vức, chữ L, đa giác cần cách nhận diện")
+Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc, cột, xoay 30°, hành lang L / U / Z / T): `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`
+(`gen*.py`, `mong_doi*.json`; không commit). Test E57 (dưới), E58–E60 (`cua_thang_khu.md`), E50. Mã: `LamGonGoc` (`NhanVung.cs`), `07_KIEN_TRUC/cad/MiengPhong.cs`.
+(1) MẶT TƯỜNG XIÊN / CONG GIỮ NGUYÊN: chuỗi cạnh ngắn (< 1 m) rẽ CÙNG chiều (không bậc trái – phải) mà dây cung xiên ≥ 15° so với cạnh chính là tường vát
+   hoặc tường cong: vùng đi theo đúng các cạnh đó, không thay bằng giao điểm hai cạnh chính (trước: vát 0,5–0,7 m, bo R1, ngũ giác cạnh 0,8 m lấn
+   ra ngoài mặt tường 0,1–0,2 m²). Cùng luật áp cho mép cong của thang (Karaoke 123 tầng 1: vùng sảnh chừa mũi bậc đầu tròn của thang xoắn, 122,22 →
+   122,08 m²; luật "AI vẽ vùng" mục 3 chừa thang và thang xoắn).
+(2) BẬC SÂU GIỮ: bậc sâu ≥ 0,6 lần ngưỡng làm gọn mà cạnh phía trong dài hơn cỡ cột (> 1,2 m) là hốc tường / tường lùi / khối WC, không phải cột: giữ
+   bậc, không kéo ra đường ngoài (trước: hốc 3,5 x 0,8 m kéo cả tường 7 m ra 0,8 m, vùng vượt ra ngoài nhà; khung 7 hoc_bao_chay: vùng căn hộ kéo
+   thẳng qua WC 2,47 m², nay đi vòng tường ngoài WC theo luật 26/11 (4)).
+(3) HỐC TƯỜNG: mặt bị `PhongThat` bỏ, 0,2–6 m², chỉ chung CẦU (khe khép, không nét thật) với MỘT phòng, cầu ≥ 0,9 bề ngang mặt, sâu 0,6–1,5 m, không
+   thiết bị / dấu hiệu WC, không ô X / thang / ram, cầu không có ký hiệu cửa → gộp vào phòng đó. Sâu < 0,6 m (dải trong bề dày tường, ngưỡng cửa,
+   dải dưới hộp kỹ thuật) không phải hốc. CHỈ gộp vào phòng, không vào dải hành lang (khung 6 hoc_bao_chay: ô 2,24 m² giữa hai cột mép hành lang bên
+   gộp vào làm hành lang đổi hình, không còn nhận hành lang bên).
+(4) MIỆNG PHÒNG (bước (e) của `GopMatNho`, in `mieng_phong=N gop=a giu=b hoc=c m2=..`): hai phòng chỉ chung cầu dài ≥ 0,6 m (không nét thật, không
+   ký hiệu cửa) mà HAI đầu cầu là GÓC LÕM của mặt gộp (tường vuông góc chạy tiếp ≥ 0,6 m về MỘT phía; chữ T xuyên, nắp đầu tường không tính) là
+   MỘT phòng chữ L / T / U: gộp (phòng chữ T miệng 2,8 m bị `CacMat` khép như ô cửa: 37,84 + 8,4 → 46,24 m²). Dải mỏng ≤ 0,35 m giữa hai cầu song đôi
+   (tường vẽ khúc rời) gộp kèm (P.M01 lửng, mục 7b (d): 5,45 + 21,16 → 26,77 m², TESTVUNGBCHAY / nhà phố 22 → 21 vùng).
+   GIỮ TÁCH khi: một mặt là hành lang (khung xoay rộng ≤ 2,5 m và dài ≥ 2,5 lần rộng, hoặc có chữ HÀNH LANG; luật 27/11 "AI vẽ vùng" mục 1), sảnh
+   thang bộ, WC (dấu hiệu / thiết bị), ô X / lỗ thông tầng, thang bộ / ram, hoặc CẢ HAI mặt có chữ tên phòng; cầu có ký hiệu cửa: hộp cung cánh chạm
+   cầu, các cánh CỘNG LẠI phủ ≥ 80 % cầu (cửa 2 cánh 1,3 + 1,3 m trên khe 2,6 m là cửa, E50: 7,8 + 15 m², không 22,8).
+(5) CHƯA CHỐT (giữ hành vi hiện tại, chờ người dùng): hành lang chữ L / U / Z vẽ MỘT mặt kín (không khe) đang ra MỘT vùng, còn hành lang chữ T có khe
+   thẳng hàng ra hai vùng (luật 27/11 mục 1 "mỗi đoạn thẳng một vùng" viết cho AI vẽ); vách lửng hở 1 m không cánh giữa căn hộ đang ra một vùng ôm vách.
+
 ## Soát chỗ hay thiếu vùng sau khi dựng (người dùng khoanh đỏ 21/11, Karaoke 123 tầng 2; AI vẽ bằng chatbot làm y như plugin)
 Dựng xong (`PCCC_RAI` Enter mọi phòng, hoặc `vung_tu_dong`), chụp ảnh và dò từng chỗ sau. Mọi khoảng sàn đi lại được trong phạm vi đều phải nằm trong một vùng,
 trừ khu được bỏ có lý do (WC, lõi / sảnh thang máy, buồng thang, ô thông tầng).
@@ -177,6 +201,7 @@ Khi đó xem `dam_khoang.md`.
    bồn cầu / lavabo (`GomVatDung`: polyline kín, elip, tròn, cạnh 0,25–0,9 m, không thuộc tường / cửa / cột) → gộp vào phòng gốc kề lớn nhất (một lượt:
    buồng xí chỉ kề sảnh không bị kéo theo). (b) Phòng ≤ 4 m² (ô giao) → phòng kề lớn nhất; hai dải hành lang (2A/P ≤ 2,5 m, cạnh dài ≥ 2,5 lần) CÙNG
    PHƯƠNG, cầu chung dài ≥ 0,8 bề rộng (cắt ngang trọn hành lang; cầu ô cửa 0,9 m không tính) → một. Test E18 (ô giao vào hành lang 18 m²), E22, E22B, E23.
+   Sau (a)–(d): hốc tường và (e) miệng phòng chữ L / T / U (mục "Phòng không vuông vức" (3), (4); `MiengPhong.cs`).
    NGƯỜI DÙNG 25/11 (Karaoke 123 tầng 1, phòng (A-B)/3'-4: "chưa bao quanh tường WC trong phòng"): vùng phòng phải ÔM sảnh trước cửa WC, đường bao đi vòng
    theo mặt ngoài tường WC (phòng 25,65 → 27,3 m², như các phòng tầng 2). Lỗi: cánh cửa WC vẽ polyline kín 40 x 690 mm trên LAYER TƯỜNG, dựng như tường
    khoét vào sảnh 1,1 x 1,5 m, chu vi tăng 1,4 m, 2A/P còn 0,49 < 0,5 nên (a) không gộp. Sửa: bề rộng của (a) lấy thêm theo chu vi HỘP BAO (khấc, gai
@@ -189,7 +214,8 @@ Khi đó xem `dam_khoang.md`.
    chữ khu (`bo_khu_ten=`), hiên (`bo_hien=`), cụm phòng nhỏ tách xa mặt bằng chính (hình chi tiết, mặt cắt: `bo_cum=`).
    `bo_cum` không xét phòng có tâm trong khung trục (trường học khung 6, 21/11: 2 tầng chọn một lần, nhà thi đấu cách dãy học một sân > 2 m
    thành cụm < 20 % cả tầng 2, bị bỏ như hình chi tiết; mẫu có 15 đầu báo). Hình chi tiết ngoài trục đã lọc ở `bo_ngoai_truc`.
-4. Mặt tự dựng được làm gọn (`LamGon`: bỏ bậc tường, học trần, góc cột; cột lồi cỡ ≤ 1,2 m bất kể sâu: `BoCotLoi`) rồi vẽ lên `PCCC_VUNG`.
+4. Mặt tự dựng được làm gọn (`LamGon`: bỏ bậc tường, học trần, góc cột; cột lồi cỡ ≤ 1,2 m bất kể sâu: `BoCotLoi`; giữ tường vát / cong và bậc
+   hốc theo mục "Phòng không vuông vức" (1), (2)) rồi vẽ lên `PCCC_VUNG`.
    Người dùng 28/11: trước bước 3 `PhanTangX` xét ô X theo tầng; sau `LamGon` `NoiSanhThang`, `KhoetOX` (khoét ô X, ram dốc khỏi phòng kề;
    `tach_o_x=`, `bo_ram_doc=`), rồi `ChieuThongTang` (tầng sàn lỗ: bỏ phần dưới ô X), khoét thang (tâm hộp hoặc tâm hai nửa hộp thang trong vùng).
 Bấm điểm trong phòng (`VungTaiDiem`): dò dần bán kính từ 10 m, lấy mặt kín nhỏ nhất chứa điểm; không áp các bộ lọc trên (bấm = cho phép).

@@ -3433,14 +3433,20 @@ namespace TKPCCC
                         double t0 = Math.Max(0, Math.Min(r.DotProduct(d), s.DotProduct(d))), t1 = Math.Min(L, Math.Max(r.DotProduct(d), s.DotProduct(d)));
                         if (t1 - t0 <= tol * 50) continue; // cầu < 0,1 m
                         Point2d c0 = p + d * t0, c1 = p + d * t1;
+                        // phần hộp cửa chiếu lên phương cầu; cửa 2 cánh = hai hộp cung: cộng phần phủ của mọi cánh chạm cầu (review 28/11 mục 2, E50:
+                        // hai cánh 1,3 m trên khe 2,6 m, mỗi cánh 50 % nhưng cùng phủ kín; trước 30/11 xét từng hộp nên bước (e) gộp 7,8 + 15 thành 22,8)
+                        List<double[]> phu = new List<double[]>();
                         foreach (Point2d[] h in cua)
                         {
                             if (!CatHop(c0, c1, h, tol * 25)) continue;
-                            // phần hộp cửa chiếu lên phương cầu
                             double[] tg = { (h[0] - p).DotProduct(d), (new Point2d(h[1].X, h[0].Y) - p).DotProduct(d), (new Point2d(h[0].X, h[1].Y) - p).DotProduct(d), (h[1] - p).DotProduct(d) };
-                            // ≥ 80 %: cánh phủ kín chỗ thông. Karaoke 123 T2 (sảnh WC người dùng bắt gộp): cánh 0,89 m đứng tự do, phía trên hở 0,6 m: 59 %, vẫn gộp.
-                            if (Math.Min(t1, tg.Max()) - Math.Max(t0, tg.Min()) >= 0.8 * (t1 - t0)) return true;
+                            double a0 = Math.Max(t0, tg.Min()), a1 = Math.Min(t1, tg.Max());
+                            if (a1 > a0) phu.Add(new[] { a0, a1 });
                         }
+                        double tong = 0, den = double.MinValue;
+                        foreach (double[] k in phu.OrderBy(k => k[0])) { double s0 = Math.Max(k[0], den); if (k[1] > s0) { tong += k[1] - s0; den = k[1]; } }
+                        // ≥ 80 %: cánh phủ kín chỗ thông. Karaoke 123 T2 (sảnh WC người dùng bắt gộp): cánh 0,89 m đứng tự do, phía trên hở 0,6 m: 59 %, vẫn gộp.
+                        if (tong >= 0.8 * (t1 - t0)) return true;
                     }
                 }
                 return false;

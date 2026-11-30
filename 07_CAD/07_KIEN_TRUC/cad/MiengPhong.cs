@@ -143,7 +143,10 @@ namespace TKPCCC
                     if (g == null) continue;
                     soKe++; chon = i; moi = g;
                 }
-                if (soKe != 1 || cauCua(f, kq[chon])) continue;
+                // Hốc chỉ gộp vào PHÒNG, không vào dải hành lang (30/11, khung 6 hoc_bao_chay: ô 2,24 m² giữa hai cột mép hành lang bên gộp vào
+                // hành lang làm dải đổi hình, bo_hanh_lang_ben không nhận nữa: 4 hành lang bên 116 / 113 / 49 / 18 m² thành vùng; luật 27/11 (1):
+                // hành lang mỗi đoạn thẳng một vùng chữ nhật).
+                if (soKe != 1 || cauCua(f, kq[chon]) || laHl(kq[chon])) continue;
                 double lc;
                 Point2d[] dc = DauCau(f, kq[chon], tol, out lc);
                 if (dc == null || dc[0].GetDistanceTo(dc[1]) <= tol) continue;
