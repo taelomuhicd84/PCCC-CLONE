@@ -4,16 +4,27 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
 ## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
+- Người dùng dặn 30/11 tối (thắng luật tự hẹn giờ): tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; KHÔNG tự hẹn
+  giờ chạy tiếp; người dùng gõ "Chạy tiếp báo cháy" mới chạy tiếp (đọc mục này, làm BƯỚC TIẾP).
 - Người dùng: "build lại việc nhận diện vùng báo cháy (vùng 1 gian phòng, hành lang); phòng không vuông vức (chữ L, đa giác) cần cách nhận diện; áp dụng + cải
   tiến skill và plugin như đã train (sảnh thông tầng, WC, lỗ thông tầng...)".
 - Soi nhanh: `nha pho.dwg` = nhà TESTVUNGBCHAY dời về gốc (dx −12731,5, dy −50022). (1) INSUNITS = INCH mà vẽ mm: rai_phong ra 69 vùng rác (bậc thang 80 m²,
   `don_vi=in`); `KiemDonVi` (Lenh.cs ~300) chỉ đổi khi khổ > 2 km (nhà 75 m x 0,0254 = 1,9 km lọt). (2) Ép INSUNITS 4 trên bản chép: 23 vùng nhưng
   `ghep_tang=1/1.5?` (DoiTang không khớp: P.M02 lửng 21,7 thay 21,34) nên luật nhiều tầng không áp (tầng 1 còn ô X dưới ram 14,31, dải 6,66, phòng 10,79,
   hành lang 12,54 chưa cắt). (3) Ca chữ L thật: P.M01 lửng TESTBCHAY chẻ ở trục 5 (mục Bot chat dưới, `phong_vung.md` 7b).
-- Đang chạy workflow soi 4 hướng (chỉ đọc, báo cáo ở `12_KET_QUA/NHAN_VUNG_30_11/<hướng>/bao_cao.md`): don_vi, ghep_tang (+ soát nha pho theo luật),
-  hinh_phong (phòng chữ L / T / U / xiên / cong / nhà xoay, ca P.M01), block_long_wc (tường + chữ trong block lồng cấp 3 khung 7, 20 căn TM mất vùng, sân trong
-  khung 6, soát ThietBiWc nhận nhầm). BƯỚC TIẾP: đọc 4 báo cáo → cad-lap-trinh (Opus high) sửa → cad-review (Opus max) + soát ảnh (nha pho, TESTVUNGBCHAY,
-  TESTBCHAY lửng, hình thử, hoc_bao_chay 3–7) → sửa lại → commit + push. Phần "WC theo hình thiết bị" (mục 30/11 tối dưới) commit tạm trước khi sửa tiếp.
+- Workflow soi 4 hướng (chỉ đọc, KHÔNG sửa repo) — NGƯỜI DÙNG BẢO DỪNG 30/11 ~15 h, đã dừng giữa chừng. Báo cáo dở ở `12_KET_QUA/NHAN_VUNG_30_11/<hướng>/bao_cao.md`
+  (máy này, không commit; journal `12_KET_QUA/NHAN_VUNG_30_11/journal_soi.jsonl`):
+  - hinh_phong XONG (`hinh_phong/ket_qua.json`, 9 lỗi): 44 nhà thử (`gen*.py`), 30 đúng (L chân 0,6–2,5 m kể cả xoay 30°, U, thang xiên, vát góc, lục / ngũ giác,
+    tường cong, hành lang L/U/Z/xiên, cột lồi), 13 sai — chính: phòng chữ T miệng 2,8 m (< 3 m) bị CacMat khép khe thành 2 vùng... (đọc file). Ca P.M01
+    TESTBCHAY lửng (gửi thêm giữa chừng): agent đang làm "luật (e) trong GopMatNho" thì bị dừng — CHƯA xong.
+  - don_vi DỞ: đã rõ gốc (KiemDonVi Lenh.cs:300-319 chỉ đổi khi khổ > 2 km; Spec.cs:217 cùng ngưỡng; PCCC_RAI Rai.cs:1156, DayBc.cs:519, Dam.cs:208 gọi; lệnh
+    khác chỉ HeSoMet); thiết kế đoán theo hình + bảng kiểm mọi DWG chưa xong.
+  - ghep_tang GẦN XONG phần đọc + thử (bản chép np.dwg, tv.dwg, m_q*.dwg; DLL tạm dll2 đề xuất sửa, patch 1 dòng `sua_dauXuyen_dll2.patch` — gốc lệch 100 mm
+    là bước dauXuyen; dll3 phương án 2); soát nha pho theo luật có trong báo cáo.
+  - block_long_wc DỞ: CHẶN 1 (WC căn 12 khung 7) KHÔNG phải do block lồng (dump đoạn tường k7 / k7x / k7y giống hệt) — nguyên nhân khác, xem báo cáo.
+  BƯỚC TIẾP (khi người dùng gõ "Chạy tiếp báo cháy"): đọc 4 bao_cao.md + hinh_phong/ket_qua.json → chạy lại phần dở (don_vi: thiết kế + bảng kiểm; block_long_wc:
+  CHẶN 1/2, sân trong, ThietBiWc nhận nhầm; hinh_phong: ca P.M01 luật (e)) → cad-lap-trinh (Opus high) sửa → cad-review (Opus max) + soát ảnh (nha pho,
+  TESTVUNGBCHAY, TESTBCHAY lửng, hình thử, hoc_bao_chay 3–7) → sửa lại → commit + push. Phần "WC theo hình thiết bị" đã commit tạm c89dbff (chưa cad-review).
 
 ## 30/11 chiều (Bot chat): P.M01 TẦNG LỬNG TESTBCHAY BỊ CHẺ Ở TRỤC 5 — (a) SỬA TAY XONG, (b) SỬA PLUGIN CHƯA LÀM (Bot chat không có shell build/test)
 - Người dùng vẽ phòng mẫu (hộp [222014,-83327,233414,-78528], vùng 253D8/253D9; luật ghi `01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 7b).

@@ -981,3 +981,6 @@ việc đầu phiên sau ở đầu TIEN_DO. Từ khoá làm tiếp: "Chạy ti�
 30/11 tối: commit tạm phần "WC theo hình thiết bị" (ThietBiWc.cs, bo_wc_hinh, dải hẹp RongHepNhat ≥ 0,9 m) sau workflow wc-thiet-bi (soi khung 5–7, lập trình,
 soát ảnh: không lỗi mới; code review chưa xong vì phiên cũ dừng). Phiên chính chạy lại: chay_thu 253 DAT TAT CA DAT, thu_mcp TAT CA DAT. Người dùng giao
 nha pho.dwg "build lại nhận diện vùng, phòng chữ L / đa giác": soi ra INSUNITS inch vẽ mm (69 vùng rác) + ghép tầng hỏng (ghep_tang ?); workflow soi 4 hướng.
+30/11 ~15 h: người dùng bảo dừng tại task gần nhất. Dừng workflow soi 4 hướng (wf_b33f49dc-c1e) giữa chừng: hinh_phong xong (44 nhà thử, 30 đúng / 13 sai,
+9 lỗi), ghep_tang gần xong (gốc lệch 100 mm ở dauXuyen, patch 1 dòng), don_vi và block_long_wc dở. Báo cáo ở 12_KET_QUA/NHAN_VUNG_30_11 (không commit);
+việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng gõ "Chạy tiếp báo cháy".
