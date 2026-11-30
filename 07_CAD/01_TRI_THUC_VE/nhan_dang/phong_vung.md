@@ -32,6 +32,13 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH; luật cũ "RẤT NHỎ ≤ 5 m², cửa chỉ mở vào phòng, `bo_wc_trong_phong=`" không còn trong mã]; (b) GHI CHỮ WC / VỆ SINH / TOILET (`bo_khu_khong_bao=`, tới 150 m²); (c) CÓ THIẾT BỊ WC bên trong (bồn cầu, lavabo, tiểu
   nam; block thiết bị → `bo_khu_khong_bao=`, nét nổ rời hình kín 0,25–0,9 m trong phòng ≤ 8 m² không chữ tên → `bo_wc_thiet_bi=`, test E36).
   Ô trống không chữ, không thiết bị (mọi cỡ ≥ ngưỡng phòng) là phòng / KHO: có vùng (người dùng chốt 30/11).
+  NGƯỜI DÙNG 30/11 (gửi ảnh mẫu 3 thiết bị, "phải phán đoán NGAY và LUÔN là WC, tránh nghĩ là phòng rồi vẽ vùng"): phòng chứa MỘT trong các hình sau là
+  WC, không vùng, không đầu báo, BẤT KỂ cỡ phòng, có chữ tên hay không: LAVABO (chậu rửa: hình bầu dục / tròn lồng nhau áp tường, giữa có dấu vòi
+  chữ thập nhỏ / tròn nhỏ, cỡ ≈ 0,4–0,6 m); TIỂU NAM (áp tường, hình chữ V / phễu lồng trong khung chữ nhật, có lỗ thoát tròn nhỏ ở giữa, gờ chữ nhật
+  hai đầu, cỡ ≈ 0,35–0,5 m); BỒN CẦU (bầu dục dài ≈ 0,6–0,75 m có nắp / mép bệ, đuôi là két nước chữ nhật áp tường ≈ 0,45–0,55 m). Nét vẽ thường là
+  block hoặc nét nổ rời (polyline cong, cung, elip) trên layer thiết bị (`...THIET BI`, `TB`, `WC`, `VS`) hoặc layer bất kỳ. Ca phải kiểm: hoc_bao_chay
+  khung 5, 6, 7 (sau khi bỏ lọc `bo_wc_trong_phong` 30/11, khung 5 thêm 7 ô 2,59–2,75 m², khung 6 thêm 5 dải hẹp: người dùng nói là WC → nhận WC
+  theo thiết bị, không vùng). CHƯA có mã: `bo_wc_thiet_bi` hiện chỉ nhận nét rời hình kín 0,25–0,9 m trong phòng ≤ 8 m² không chữ tên.
   (7) NGƯỜI DÙNG 26/11: nét vùng `PCCC_VUNG` mặc định màu HỒNG (ACI 230, `MAU_VUNG` ở `NhanVung.cs`; `vung_tu_dong`, `PCCC_RAI`, op `net` layer này). Chỉ áp
   khi tạo layer: layer đã có giữ màu; plugin đang chạy chưa build lại thì spec truyền `"mau":230`.
   (8) NGƯỜI DÙNG 26/11: nét vùng luôn nằm LỚP TRÊN CÙNG (thứ tự vẽ): `VungLenTren` (`NhanVung.cs`) gọi sau mỗi polyline vùng (`vung_tu_dong`, `PCCC_RAI`, `net`

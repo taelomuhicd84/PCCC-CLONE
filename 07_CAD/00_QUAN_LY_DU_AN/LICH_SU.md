@@ -962,3 +962,7 @@ chay_thu 249 DAT, thu_mcp 11 DAT. Hạn mức 5 giờ 78 % → dừng, việc nh
 - e: bỏ lọc `bo_wc_trong_phong` (người dùng chốt 30/11 ô trống nhỏ vẫn khoanh); E34, E35 đổi kỳ vọng; chú thích phần dưới ô X → "người dùng chốt 30/11".
   So mốc e (DLL tạm): hoc_bao_chay 26/30/30/26/79 → 26/30/30/33/84 (khung 5 +7 ô 2,59–2,75 m²; khung 6 +5, có 5 dải hẹp 0,7–0,8 m nghi sai);
   TESTVUNGBCHAY không đổi. DỪNG ở 95 % hạn mức (coordinator): chưa chạy chay_thu / thu_mcp, chưa build.bat; bước tiếp ghi ở TIEN_DO.
+
+30/11 chiều: dừng 95 % hạn mức 5 giờ, commit tạm 14c7809 (nhãn DỐC i=n% xong; bỏ lọc bo_wc_trong_phong, chưa test). Người dùng xem khung 5, 6, 7:
+ô nhỏ mới thêm là WC; gửi ảnh mẫu lavabo / tiểu nam / bồn cầu, dặn thấy thiết bị là WC ngay, không vẽ vùng. Ghi luật hình nhận vào phong_vung.md (6);
+việc đầu phiên sau ở đầu TIEN_DO. Từ khoá làm tiếp: "Chạy tiếp báo cháy". Huỷ hẹn tự chạy 13:56.

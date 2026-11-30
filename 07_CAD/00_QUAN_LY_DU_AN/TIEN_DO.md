@@ -7,7 +7,12 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **cad-review LẦN 3** (`scratchpad/review3_30_11.md`): 0 CHẶN; chay_thu 249 DAT, thu_mcp 11 DAT; mốc cũ giữ (Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 / 49,88,
 bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 26/30/30/26/79). Mọi phát hiện lần 2 sửa đúng gốc.
 **VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium làm a + e, rồi cad-review Opus max một lần vì e đổi luật lọc WC):**
-  **30/11 chiều cad-lap-trinh (chưa commit) — DỪNG 95 % hạn mức:** a XONG; e: mã + test + tài liệu XONG, ĐÃ so mốc (DLL tạm), CHƯA chạy chay_thu / thu_mcp,
+  **30/11 chiều NGƯỜI DÙNG XEM KHUNG 5, 6, 7 (từ khoá phiên sau: "Chạy tiếp báo cháy"):** các ô / dải mới thêm ở khung 5, 6 (và 7) là WC: người dùng gửi
+  ảnh mẫu lavabo, tiểu nam, bồn cầu, dặn "phán đoán NGAY và LUÔN là WC". Luật hình nhận ghi `phong_vung.md` (6) "NGƯỜI DÙNG 30/11". VIỆC ĐẦU TIÊN phiên
+  sau (cad-lap-trinh Opus high): nhận WC theo 3 hình thiết bị (block hoặc nét nổ rời, mọi cỡ phòng, cả phòng có tên) thay chỗ lọc `bo_wc_trong_phong`
+  đã bỏ; soát ô khung 5 (7 ô), khung 6 (5 dải), khung 7 có thiết bị WC → không vùng; ô trống KHÔNG thiết bị vẫn khoanh. Rồi làm BƯỚC TIẾP (1)–(5) dưới.
+  Commit tạm 14c7809 (a + e, chưa test). Hẹn tự chạy 13:56 đã huỷ: chờ người dùng gõ từ khoá.
+  **30/11 chiều cad-lap-trinh (đã commit tạm 14c7809) — DỪNG 95 % hạn mức:** a XONG; e: mã + test + tài liệu XONG, ĐÃ so mốc (DLL tạm), CHƯA chạy chay_thu / thu_mcp,
   CHƯA build.bat. BƯỚC TIẾP (phiên sau, không hỏi): (1) chạy `07_CAD_KIEM_THU\chay_thu.ps1` + `thu_mcp.ps1` (phải TAT CA DAT; E34 kỳ vọng 24 + 1,8,
   E35 hai ô 3,6, E51 3 vùng, E54 bo_ram_doc=6); (2) soát 5 vùng mới khung 6 (dưới: dải hẹp 0,7–0,8 m, nghi không phải phòng); (3) build.bat;
   (4) báo người dùng danh sách vùng đổi; (5) cad-review Opus max một lần (e đổi luật lọc WC); commit + push.
