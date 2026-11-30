@@ -6,7 +6,7 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 ## 28/11: DỰNG VÙNG "ENTER MỌI PHÒNG" THEO LUẬT 28/11 (TESTVUNGBCHAY) — ĐÃ CHỐT MỐC 30/11 (cad-review lần 3: 0 CHẶN), commit 04ee31f + sổ
 **cad-review LẦN 3** (`scratchpad/review3_30_11.md`): 0 CHẶN; chay_thu 249 DAT, thu_mcp 11 DAT; mốc cũ giữ (Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 / 49,88,
 bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 26/30/30/26/79). Mọi phát hiện lần 2 sửa đúng gốc.
-**VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium, việc nhỏ, không cần review lại nếu chỉ sửa nhãn):**
+**VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium làm a + e, rồi cad-review Opus max một lần vì e đổi luật lọc WC):**
   a. NÊN SỬA `NhanVung.cs` ~578: "i=" đang coi là nhãn thoát nước KHÔNG xét số → "DỐC i=15%", "DỐC LÊN i=12%" không còn là ram (HEAD 79982ea là ram).
      Lấy số sau "i=" áp cùng ngưỡng % < 5; "i=" không kèm số mới là thoát nước. Thêm 2 nhãn vào E54 / E51; sửa `cua_thang_khu.md` ~129. Ca: `scratchpad/r3/thu_review5.ps1`.
   b. GHI CHÚ (chờ người dùng chốt danh sách): nhãn thoát nước không có % / i= / PHỄU ("DỐC VỀ GA", "DỐC THOÁT NƯỚC") vẫn là ram, bỏ cả phòng ≤ 150 m²
@@ -14,8 +14,12 @@ bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, spr
   c. GHI CHÚ ~1440–1447 `ChieuThongTang`: chỉ có số dời PhanTangX cho 2 tầng liền nhau; cặp tầng cách nhau (1/3) tính lại trên vùng đã khoét, có thể lệch;
      chưa có ca 3 tầng → truyền số dời ghép từ các cặp liền nhau, thêm ca 3 tầng.
   d. Mốc riêng sau: bộ lọc tên layer chỉ xét phần sau `$n$` / `|` (mục 10 lần 1; R5b trục DASHED; R9 khung tên 5 x 2 m cách 9 m).
-  CHỜ NGƯỜI DÙNG: phần dưới ô X không vùng (cách hiểu Claude: E31, Karaoke 30, dải 6,66 trục 7–8 tầng 1 → bỏ 5,04 + vụn 1,62); phòng trống nhỏ luật
-  26/11 hay 28/11 (2); sảnh thang bộ tầng 1 trục 4–5 (HEAD 1,2 m², nay chỉ báo); ngưỡng dốc 5 %; dải khe 0,39 m giữa ô X và tường.
+  e. NGƯỜI DÙNG CHỐT 30/11 (đã ghi tri thức): (1) phòng dưới ô X không vùng = ĐÚNG (sửa chú thích mã / test / dòng in "cách hiểu của Claude" thành
+     "người dùng chốt 30/11"); (2) phòng trống nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH → SỬA MÃ: `bo_wc_trong_phong` (Rai.cs, `wcTrong`) chỉ bỏ ô
+     có chữ WC / thiết bị WC, ô trống không chữ không thiết bị thì là vùng; sửa E35 / E36 và ca review "phòng trống 1,5 x 2 m" cho khớp, kiểm mốc cũ
+     (Quyết Thắng, Karaoke, khung 3–6) và báo số vùng đổi; phong_vung.md (6)(a) + dòng shortcut "kho nhỏ ≤ 5 m²" sửa theo; (3) sảnh thang bộ tầng 1
+     trục 4–5: KHÔNG cần dựng, giữ dòng báo; (4) ngưỡng dốc 5 % = ĐÚNG (bỏ `shortcut:` chờ chốt); (5) mảnh 1,62 m² trục 7–8 bỏ = ĐÚNG.
+  Còn chờ người dùng: dải khe 0,39 m giữa ô X và tường; danh sách từ thoát nước (mục b).
   Chưa kiểm: AutoCAD thật + thu_gui (AutoCAD đang mở: tắt hẳn rồi mở lại để nạp DLL mới); quét ≥ 3 tầng / nhiều cụm cùng số tầng.
 (Lịch sử lần 1: giao cad-lap-trinh sửa theo cad-review 28/11 dưới đây: CHẶN 1, NÊN SỬA 2–9 — ĐÃ XONG 30/11.)
 **30/11 cad-lap-trinh SỬA THEO REVIEW (chưa commit):** XONG 1–9, 11b, 13, 14 (mã + tài liệu + test), build.bat OK, ảnh + 2 DWG bản chép `12_KET_QUA/TESTVUNGBCHAY/` cập nhật.

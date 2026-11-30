@@ -49,7 +49,8 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   Plugin ĐÃ LÀM 28/11: (2) CHỈ ca lửng: phòng trống trục 3–4 / A–B lửng một vùng 10,17 m² (trước chẻ 5,95 + mất nửa phải): nắp đầu tường không khép khe
   (`cua_thang_khu.md` mục Cửa), hộp kỹ thuật có X khoét ra. CHƯA làm phần "vẫn khoanh dù nhỏ": phòng trống ≤ 5 m², không chữ, cửa chỉ mở vào phòng
   khác vẫn bị bỏ như WC riêng (`bo_wc_trong_phong`, luật 26/11 ở dưới; review 28/11 ca phòng trống 1,5 x 2 m mở vào phòng 6 x 4 m: 1 vùng). Luật 26/11
-  hay 28/11 (2) thắng: CHỜ NGƯỜI DÙNG CHỐT. Phần chữ "P." / `phong_ten` (dưới) ô nhỏ chỉ là phòng nhờ chữ không được giữ bởi L8 (review 28/11: ô khung
+  hay 28/11 (2) thắng: NGƯỜI DÙNG CHỐT 30/11 "phòng trống nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH" (28/11 (2) thắng (6)(a) 26/11: chỉ phòng
+  có chữ WC / thiết bị WC mới là WC; ô trống nhỏ cửa mở vào phòng là phòng / kho có vùng). CHƯA SỬA MÃ (`bo_wc_trong_phong` Rai.cs). Phần chữ "P." / `phong_ten` (dưới) ô nhỏ chỉ là phòng nhờ chữ không được giữ bởi L8 (review 28/11: ô khung
   tên "P. GIÁM ĐỐC" 2 x 0,8 m ngoài mặt bằng không thành vùng). (4) `GopMatNho` (a): mặt nhỏ bị `PhongThat` bỏ nằm ở ĐẦU hành lang (dọc trục hành lang,
   chung ≥ 1/2 bề rộng) và cách hộp thang bộ ≤ 0,6 m thì thành vùng riêng (cả khi nối qua ô cửa thang), không gộp ở (b), không bị bỏ như sảnh thang
   máy hay WC riêng; in `sanh_thang_bo=N m2=..`. Sau `LamGon` nối sảnh tới mép hành lang (khe ≤ 0,3 m, `NoiSanhThang`) cho hai vùng chung cạnh.

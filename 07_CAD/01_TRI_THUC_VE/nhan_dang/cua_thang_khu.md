@@ -78,7 +78,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (a) Trên k còn tầng đã quét KHÔNG có X ở đó, hoặc k là tầng cao nhất đã quét → lỗ DỪNG ở k: ô X tầng k là vùng riêng, rải đầu báo ở đó.
   (b) X lên tới tầng trên cùng của nhà (MÁI / TUM) → thông toàn bộ: không vùng, không đầu báo ở mọi tầng của cột lỗ.
   Các tầng có X thấp hơn k: không vùng. Tầng sàn lỗ (ngay dưới cột lỗ, không có X): chỉ lắp ở tầng k, nên phần nằm dưới ô X được tách khỏi phòng, không vùng
-  (cách hiểu của Claude, người dùng: "tại vị trí tầng cao nhất có dấu X đó thì rải vùng báo cháy rồi rải đầu báo").
+  (NGƯỜI DÙNG CHỐT 30/11: "phòng ngay dưới ô X (tầng trên có X, tầng này không) thì không khoanh vùng"; trước đó là cách hiểu của Claude 28/11).
   Ô X nhỏ (cỡ giếng) mà tầng ngay dưới cùng vị trí là phòng có cửa, không có X là LỖ THÔNG TẦNG, không phải giếng / hộp kỹ thuật (TESTVUNGBCHAY lửng
   trục 3–4/A–B: ô X 2,3 x 1,1 m dưới khối WC; tầng 1 ở đó là phòng nhỏ có cửa). Giếng thang máy, hộp kỹ thuật (X ở mọi tầng, block / cabin thang máy) vẫn không rải.
   Ô X không bao giờ gộp với phòng kề (lửng: ô thông tầng có thang trục 6–7/B–C dính vào P.101 qua vách 1 nét).
@@ -95,7 +95,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   trừ dải khe ≤ 1 m (= bề rộng tối thiểu của `PhongThat`; review lần 2: 0,5 m còn mất mảnh khi đuôi 0,55 m) giữa mép ô và cạnh phòng song song (`DaiKhe`)
   rồi xét lại: quét 1 tầng dải 1,5 x 4,4 m trước cửa 2 cánh là vùng 6,66 m² + ô 14,31. Test E49, E49b. Dải khe 0,39 x 3,2 m giữa ô và tường không thuộc
   vùng nào (gộp vào ô hay bỏ: chờ người dùng). Quét 2 tầng: dải nằm ~5 m² dưới ô X thông tầng lửng 13 m² @80251,60497 nên theo cách hiểu "phần dưới ô X
-  không vùng" bị bỏ (5,04 dưới ô + 1,62 mảnh vụn `PhongThat` bỏ), báo cháy và sprinkler như nhau: CHỜ NGƯỜI DÙNG CHỐT.
+  không vùng" bị bỏ (5,04 dưới ô + 1,62 mảnh vụn `PhongThat` bỏ), báo cháy và sprinkler như nhau: NGƯỜI DÙNG CHỐT 30/11 đúng (mảnh 1,62 bỏ luôn).
   (3) Quét nhiều tầng (`PhanTangX`, in `o_x_nhieu_tang= vung lo_nho duoi_lo mai_ram gieng ghep_tang`): cột lỗ theo dời tầng `DoiTang`; k là tầng cao nhất
   có X: tầng dưới k không vùng; k = MÁI / TUM hoặc cột lên tới ram: không vùng (NGƯỜI DÙNG 28/11 chốt "không rải": ô X tầng 1 trục 7–8/A–B
   TESTVUNGBCHAY ngay dưới ram dốc lửng không vùng, không đầu báo; phần phòng ngoài ô X vẫn là vùng riêng); ô lớn ở k: vùng; ô cỡ giếng ở k: X ở mọi tầng = giếng, tầng ngay dưới
@@ -127,7 +127,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   mũi tên (chevron) lặp đều, thường là hatch / block ẩn danh màu xanh trên layer HATCH, kèm nét tâm dọc và dấu X nét khuất. TESTVUNGBCHAY lửng trục 7–8/A–B:
   block `*U126` layer `xref_FRASER_ARC_TL$0$NA_08. HATCH` hộp 76935–81847 x 55145–58345; X trên layer `...04. NET KHUAT`, nét tâm `...03. NET MANH` y 56746.
   Chữ RAM / DỐC trong vùng cũng là ram dốc ("DỐC LÊN", "DỐC 1:8", "DỐC 15%", "RAM DỐC": test E54). Review 28/11 + lần 2: nhãn DỐC có "i=", "PHỄU" hoặc
-  số % < 5 là dốc thoát nước sàn, không phải ram ("DỐC 1%": test E51). Ngưỡng 5 % do Claude đặt, chờ người dùng chốt.
+  số % < 5 là dốc thoát nước sàn, không phải ram ("DỐC 1%": test E51). Ngưỡng 5 % người dùng chốt 30/11.
   Plugin ĐÃ LÀM 28/11 (`RamDoc`, `KhoetOX`, in `bo_ram_doc=N m2=..`): ≥ 6 chữ V (hai nét xiên cùng dài 0,3–3 m chung đỉnh, đầu kia tự do: không chạm nét
   CÙNG cỡ) cùng hướng mũi, đỉnh thẳng hàng theo hướng mũi, cách đều 0,1–0,6 m → hộp ram; vùng chung ≥ 1/2 với hộp ram: bỏ cả vùng, ít hơn: khoét hộp ram
   (lửng: ram 13,36 m² bỏ, phòng trục 6–7/A–B 22 → 19,68 vì chevron lấn qua trục 7). Chữ: nhãn ≤ 12 ký tự bắt đầu RAM, hoặc DỐC trừ nhãn thoát nước như trên (vùng ≤ 150 m²). Test E43.
