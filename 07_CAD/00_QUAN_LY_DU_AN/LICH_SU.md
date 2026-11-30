@@ -952,3 +952,7 @@ tài liệu phòng trống nhỏ / luật 9f lệch mã; chay_thu kiểm lỏng.
   Kiểm nhanh (DLL tạm): R7b 7,32 + 14,33, R7c 6,89 + 14,33, R8a–d đều bo_ram_doc; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29.
   Kiểm lần 2: chay_thu 249 DAT, thu_mcp 11 DAT (TAT CA DAT); bản vẽ thật 9,6 s; mốc cũ giữ; hoc_bao_chay 26/30/30/26/79; build.bat OK; ảnh + DWG bản chép
   làm lại (2 tầng 22 vùng). Chưa commit, chưa kiểm AutoCAD thật / thu_gui.
+
+30/11: cad-review lần 2 (1 CHẶN `KhoetOX` dải khe 0,5 m + 4 NÊN SỬA) → cad-lap-trinh sửa R2-1…R2-5 (dải 1 m, cụm ChieuThongTang gồm ô X, nhãn DỐC, TIEN_DO,
+dời tầng dùng chung PhanTangX), commit tạm 04ee31f. cad-review lần 3: 0 CHẶN, 1 NÊN SỬA (nhãn "DỐC i=15%" không còn là ram), 2 GHI CHÚ → CHỐT MỐC.
+chay_thu 249 DAT, thu_mcp 11 DAT. Hạn mức 5 giờ 78 % → dừng, việc nhỏ còn lại ghi đầu TIEN_DO (VIỆC TIẾP a–d), hẹn làm tiếp sau reset 13:50.

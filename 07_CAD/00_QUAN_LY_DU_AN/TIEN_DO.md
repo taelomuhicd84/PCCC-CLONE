@@ -3,9 +3,21 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
-## 28/11: DỰNG VÙNG "ENTER MỌI PHÒNG" THEO LUẬT 28/11 (TESTVUNGBCHAY) — ĐÃ COMMIT TẠM (dừng 87 % hạn mức 5 giờ), cad-review CÓ 1 CHẶN: CHƯA CHỐT MỐC
-**VIỆC TIẾP (phiên sau làm ngay, không hỏi):** giao `cad-lap-trinh` (Opus, effort high) sửa theo cad-review 28/11 dưới đây: CHẶN 1 trước, rồi NÊN SỬA 2–9;
-chay_thu + thu_mcp TAT CA DAT; chạy lại `cad-review` (Opus effort max) một lần; ghi file này + LICH_SU, commit, push. Mục 10 (bộ lọc layer xref) để mốc riêng sau.
+## 28/11: DỰNG VÙNG "ENTER MỌI PHÒNG" THEO LUẬT 28/11 (TESTVUNGBCHAY) — ĐÃ CHỐT MỐC 30/11 (cad-review lần 3: 0 CHẶN), commit 04ee31f + sổ
+**cad-review LẦN 3** (`scratchpad/review3_30_11.md`): 0 CHẶN; chay_thu 249 DAT, thu_mcp 11 DAT; mốc cũ giữ (Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 / 49,88,
+bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 26/30/30/26/79). Mọi phát hiện lần 2 sửa đúng gốc.
+**VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium, việc nhỏ, không cần review lại nếu chỉ sửa nhãn):**
+  a. NÊN SỬA `NhanVung.cs` ~578: "i=" đang coi là nhãn thoát nước KHÔNG xét số → "DỐC i=15%", "DỐC LÊN i=12%" không còn là ram (HEAD 79982ea là ram).
+     Lấy số sau "i=" áp cùng ngưỡng % < 5; "i=" không kèm số mới là thoát nước. Thêm 2 nhãn vào E54 / E51; sửa `cua_thang_khu.md` ~129. Ca: `scratchpad/r3/thu_review5.ps1`.
+  b. GHI CHÚ (chờ người dùng chốt danh sách): nhãn thoát nước không có % / i= / PHỄU ("DỐC VỀ GA", "DỐC THOÁT NƯỚC") vẫn là ram, bỏ cả phòng ≤ 150 m²
+     (HEAD cũng vậy): đề xuất thêm từ VỀ, THOÁT, RÃNH, GA.
+  c. GHI CHÚ ~1440–1447 `ChieuThongTang`: chỉ có số dời PhanTangX cho 2 tầng liền nhau; cặp tầng cách nhau (1/3) tính lại trên vùng đã khoét, có thể lệch;
+     chưa có ca 3 tầng → truyền số dời ghép từ các cặp liền nhau, thêm ca 3 tầng.
+  d. Mốc riêng sau: bộ lọc tên layer chỉ xét phần sau `$n$` / `|` (mục 10 lần 1; R5b trục DASHED; R9 khung tên 5 x 2 m cách 9 m).
+  CHỜ NGƯỜI DÙNG: phần dưới ô X không vùng (cách hiểu Claude: E31, Karaoke 30, dải 6,66 trục 7–8 tầng 1 → bỏ 5,04 + vụn 1,62); phòng trống nhỏ luật
+  26/11 hay 28/11 (2); sảnh thang bộ tầng 1 trục 4–5 (HEAD 1,2 m², nay chỉ báo); ngưỡng dốc 5 %; dải khe 0,39 m giữa ô X và tường.
+  Chưa kiểm: AutoCAD thật + thu_gui (AutoCAD đang mở: tắt hẳn rồi mở lại để nạp DLL mới); quét ≥ 3 tầng / nhiều cụm cùng số tầng.
+(Lịch sử lần 1: giao cad-lap-trinh sửa theo cad-review 28/11 dưới đây: CHẶN 1, NÊN SỬA 2–9 — ĐÃ XONG 30/11.)
 **30/11 cad-lap-trinh SỬA THEO REVIEW (chưa commit):** XONG 1–9, 11b, 13, 14 (mã + tài liệu + test), build.bat OK, ảnh + 2 DWG bản chép `12_KET_QUA/TESTVUNGBCHAY/` cập nhật.
   **30/11 cad-review LẦN 2** (`scratchpad/review2_30_11.md`, 1 CHẶN + 4 NÊN SỬA): cad-lap-trinh đang sửa, xong mỗi mục ghi dưới đây.
   - R2-1 XONG (CHẶN): `KhoetOX` dải khe 0,5 → 1 m (= rongMin PhongThat): đuôi 0,55 m (R7b) 1 vùng 14,33 → 14,33 + 7,32. Test E49b.
