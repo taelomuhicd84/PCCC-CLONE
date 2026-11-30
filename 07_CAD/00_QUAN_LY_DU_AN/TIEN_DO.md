@@ -21,6 +21,19 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   TESTVUNGBCHAY lửng 11 → 10, 2 tầng 22 → 21, sprinkler 29 → 28. CHỜ NGƯỜI DÙNG: hành lang L/U/Z một vùng còn chữ T hai vùng (A: luôn một vùng, B: mỗi đoạn một vùng);
   vách lửng hở 1 m (một vùng ôm vách hay tách); dải 0,6 x 3,8 m khung 6 vào sảnh thang (ngưỡng hốc 0,6 m). Báo cáo `lap_trinh_B/bao_cao.md`.
 - 20:09 C hỏng vì hết hạn mức (429, reset ~20:50), chưa sửa mã. 20:25 người dùng bảo chạy tiếp: resume `wf_653cb7c0-902` (B lấy cache, C chạy lại).
+- 20:52 C XONG, commit 11ad019: mặt nuốt WC có tên căn / phòng không bỏ cả mặt, dựng lại bằng vách hai nét; LamGon giữ gốc; chữ VNI; trụ tay vịn thang xoắn không là lavabo;
+  E61–E64. chay_thu 270 DAT, thu_mcp 11 DAT. Mốc: khung 7 79 → 117 vùng, 1440,46 → 2060,81 m²; khung 6 bo_wc_hinh 6 → 4 (74 vùng, 8360,22 không đổi). Báo cáo `lap_trinh_C/bao_cao.md`.
+  C CHỜ NGƯỜI DÙNG: (A) sân trong khung 6 tầng 2 đang một vùng 3352,52 m² (ảnh `lap_trinh_C/r7/anh/a_san_1.png`): bỏ hay giữ + cảnh báo;
+  (B) 4 căn khung 7 tầng 1 vách WC không khép: giữ vùng cả căn (bao WC, đang làm) hay bỏ cả căn; (C) tiền phòng WC 2,52 m² (TM-03, TM-21) vùng riêng hay gộp phòng kề.
+  C chưa làm: giếng thang máy tầng 2 khung 7 X trong cabin layer thường vẫn có vùng 6,81; chiếu nghỉ có vùng; phòng rác 5,69 bị nét chân thùng cắt; căn TM-04 mất vùng.
+- 20:50 NGƯỜI DÙNG CHỐT 3 câu của B (nguyên văn trong script workflow, promptD):
+  (1) Hành lang mọi hình (L / U / Z / T) MỘT vùng; chỉ chia khi có vách / tường hoặc cửa (cửa đi, cửa trượt) cắt ngang hành lang.
+  (2) Vách lửng hở 1 m: VÙNG BÁO CHÁY tách HAI vùng; TÍNH DIỆN TÍCH thì MỘT vùng → thêm lệnh "Diện tích phòng" vào phân hệ Tiện ích.
+  (3) Chưa hiểu câu dải 0,6 x 3,8 m khung 6: đã gửi ảnh giải thích `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/cau3_khung6_hoc.png`, CHỜ trả lời (giữ mã).
+  (4) Plugin rải HAI bước: nhận vùng, vẽ PCCC_VUNG rồi DỪNG chờ người dùng xác nhận / sửa tay, rồi mới rải báo cháy / sprinkler (PCCC_RAI, nút BỐ TRÍ, Bot chat).
+- 20:55 dừng workflow lúc review ∥ soát vừa chạy 3 phút (thư mục dở đổi tên `review_ngat_20h55`), chèn bước D (cad-lap-trinh high: 4 việc trên) TRƯỚC review để review
+  một lần cho B + C + D; review / soát nhận thêm danh sách đã chốt + mục chờ (ngưỡng hốc, A / B / C của C). ~21:00 resume `wf_653cb7c0-902` (task wirow72a0):
+  B, C lấy cache, D chạy (báo cáo `lap_trinh_D/bao_cao.md`). Script đã sửa chép ở `admin_30_11/workflow.js`; chạy tiếp dùng đúng args trong `admin_30_11/workflow_args_that.json`.
 
 ## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
 - Người dùng dặn 30/11 tối: tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; khi gõ lại "Chạy tiếp báo cháy"
