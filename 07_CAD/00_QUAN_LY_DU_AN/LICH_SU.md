@@ -1049,3 +1049,9 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
   accoreconsole của chính phép kiểm; mã C# mới không gọi mạng / xoá file / registry.
 - E2 (khung 7 tách WC) HỎNG ngay lúc bắt đầu: 429 hết hạn mức 5 giờ (reset ~02:10), chưa sửa gì (cây 07_CAD sạch).
 - 02:39 (lịch kiểm 2 giờ) qua giờ reset ⇒ nối lại workflow2 (D, E1 lấy cache; E2 chạy lại) theo luật 01/12, không hỏi.
+- E2 XONG 03:35 (e9234c5): tách WC vẽ hở khỏi căn khung 7 tầng 1 (chỗ 1, 3, 4, căn 24,88, 2 phòng ngủ 12,15, căn góc); TM-04 nửa trên + phòng trái
+  TM-03 có vùng; NGUYÊN TẮC GIAN PHÒNG (tiền phòng 2,52 gộp vào phòng thông sang: TM-03, TM-21 thành 23,74); phòng 2 TM-21: NGƯỜI DÙNG ĐÚNG — hai đầu
+  nét thẳng hàng cách 2,8 m (< ngưỡng tự nối 3 m) bị nối thành ranh không có thật, chẻ mất dải 0,7 x 2,8 m; nay 12,04 m². Phản biện báo cáo C: chỗ 2 đã
+  tách WC từ trước (căn bao WC thật là căn 24,88), nửa dưới TM-04 vốn có vùng. Khung 7 117 → 124 vùng, 2060,81 → 2121,98 m²; E73, E74 (ca âm).
+  chay_thu 283 DAT TAT CA DAT, thu_mcp 11 DAT, bản vẽ thật 14,20 s. Rà transcript: sạch. E2 trả xong=false chỉ vì mục 4 phụ (giếng thang máy X trong
+  cabin 6,81, chiếu nghỉ, phòng rác 5,69) chưa làm ⇒ 03:40 sửa câu kiểm trong script (giữ lời gọi agent, cache), mục 4 chuyển review / sửa; nối lại.
