@@ -3,7 +3,19 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
-## 30/11 tối (MÁY ADMIN, từ 19:15): CHẠY TIẾP BÁO CHÁY — WORKFLOW MỚI (workflow HP `wf_9d5b3803-174` không resume được ở máy khác)
+## 30/11 tối (MÁY ADMIN, từ 19:15): CHẠY TIẾP BÁO CHÁY — WORKFLOW MỚI (workflow HP `wf_9d5b3803-174` không resume được ở máy khác) — DỪNG 21:16 GIỮA BƯỚC D
+- **21:16 DỪNG NGAY theo lời người dùng** ("dừng ngay và lưu vào history"): workflow dừng giữa bước D (task wirow72a0). SECURELOAD ĐÃ TRẢ VỀ 1.
+- **Trạng thái D:** chưa commit. 15 file sửa vẫn nằm trong cây làm việc; bản sao `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_D/d_do_2116.patch`.
+  KHÔNG commit, KHÔNG build.bat từ cây này trước khi D làm xong.
+- **LÀM TIẾP** (người dùng gõ "chạy tiếp báo cháy"):
+  1. Đặt SECURELOAD tạm 0 (người dùng đã cho cho việc này; trả về 1 khi dừng hoặc xong).
+  2. Cùng phiên này: resume `wf_653cb7c0-902` bằng đúng args trong `admin_30_11/workflow_args_that.json`. B, C lấy cache; D chạy lại và tự làm tiếp từ git diff.
+  3. Phiên khác: sửa `admin_30_11/workflow.js` để B, C lấy kết quả từ `lap_trinh_B|C/bao_cao.md` (không chạy lại), rồi chạy D → review ∥ soát → sửa → kiểm lại.
+- **CHỜ NGƯỜI DÙNG** (đề xuất đã gửi trong tin nhắn):
+  - Ngưỡng hốc 0,6 m khung 6 (ảnh `admin_30_11/cau3_khung6_hoc.png`): giữ, trừ khi dải đó là bề dày tường.
+  - (A) Sân trong khung 6: đề xuất tự bỏ.
+  - (B) 4 căn khung 7 vách WC hở: đề xuất giữ vùng cả căn.
+  - (C) Tiền phòng WC 2,52 m²: đề xuất gộp vào phòng kề nếu không có cửa.
 - Người dùng gõ "tiếp tục làm báo cháy" trên máy ADMIN. OneDrive kéo về đủ commit HP (HEAD f57f267 = GitHub main), thêm b3e1461 (dưới).
 - Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ build / test phải đặt `$env:ACAD_DIR='F:\Autodesk\AutoCAD 2021'`.
   SECURELOAD máy này = 1 làm accoreconsole từ chối NETLOAD (mọi phép kiểm LOI); người dùng cho TẠM = 0 (registry

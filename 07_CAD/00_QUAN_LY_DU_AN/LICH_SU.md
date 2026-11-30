@@ -997,3 +997,31 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
   luật miệng phòng + hốc (`07_KIEN_TRUC/cad/MiengPhong.cs`); P.M01 lửng TESTBCHAY một vùng 26,77 m²; thang 2 vế / thang xoay / giếng X layer thường đang làm.
   44 nhà thử 26 → 37/44 đúng. Kiểm bằng DLL tạm + chay_spec trên bản chép (`12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_B/`). Chưa kiểm: chay_thu, thu_mcp, build.bat,
   review. Làm tiếp: đầu TIEN_DO (resume workflow, B làm tiếp từ mục 4).
+
+## 2026-11-30 tối (máy ADMIN) — chạy tiếp báo cháy: workflow wf_653cb7c0-902 (B xong, C xong, D dở); DỪNG 21:16 theo lời người dùng
+- Máy ADMIN: AutoCAD ở `F:\Autodesk\AutoCAD 2021` (build / test đặt `$env:ACAD_DIR`). SECURELOAD = 1 làm accoreconsole từ chối NETLOAD:
+  người dùng cho tạm 0; đã trả về 1 lúc dừng.
+- b3e1461: chay_thu `$DL` → `$GOC_DL` (`$dl` dòng ~711 ghi đè vì PowerShell không phân biệt hoa thường; từ d853751 5 ca bản vẽ thật bị BO im lặng).
+- Workflow HP `wf_9d5b3803-174` không resume được ở máy khác ⇒ workflow mới `wf_653cb7c0-902` (script chép `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/workflow.js`).
+- B XONG (22b826c):
+  - E50 về 7,8 + 15 (cầu có cửa 2 cánh cộng phần phủ của cả hai cánh).
+  - Hết treo khung 5/6/7 (EXPLODE "" thừa trong chay_thu).
+  - Hốc chỉ gộp vào phòng, không gộp vào hành lang.
+  - Thang 2 vế, thang xoay, giếng X layer thường; test E57–E60.
+  - Kết quả: chay_thu 266 DAT, thu_mcp 11 DAT, 44 nhà 27 → 41/44.
+  - Mốc đổi: Karaoke T1+T2 122,08 / 61,6x; khung 6 8360,22; khung 7 1440,46; nhà phố 22 → 21 vùng (P.M01 26,77); TESTVUNGBCHAY lửng 11 → 10, 2 tầng 22 → 21, sprinkler 29 → 28.
+- C XONG 20:52 (11ad019; lần chạy 20:09 hỏng vì hết hạn mức, đã chạy lại):
+  - Mặt nuốt WC có tên căn / tên phòng không bị bỏ cả mặt, dựng lại bằng vách hai nét.
+  - LamGon giữ gốc; đọc được chữ VNI; trụ tay vịn thang xoắn không còn bị nhận là lavabo; test E61–E64.
+  - Kết quả: chay_thu 270 DAT, thu_mcp 11 DAT. Mốc đổi: khung 7 79 → 117 vùng, 2060,81 m².
+- 20:50 người dùng chốt 3 câu của B:
+  - Hành lang mọi hình là một vùng; chỉ chia ở vách / tường / cửa đi / cửa trượt.
+  - Vách lửng hở 1 m: rải báo cháy thì hai vùng, tính diện tích thì một vùng; thêm lệnh mới "Diện tích phòng" trong Tiện ích.
+  - Rải hai bước: vẽ vùng, dừng chờ người dùng xác nhận hoặc sửa tay, rồi mới rải.
+  - Câu dải 0,6 m khung 6 người dùng chưa hiểu: đã gửi ảnh `admin_30_11/cau3_khung6_hoc.png`, chờ trả lời.
+- D (cad-lap-trinh, chèn trước review) chạy 21:00–21:16, dừng giữa chừng theo lời người dùng:
+  - Chưa commit, chưa có báo cáo.
+  - 15 file đang sửa (+308 / −37): NhanVung.cs, MiengPhong.cs, Rai.cs, BangBoTri.cs, `10_TIEN_ICH` TienIch.cs + BangTienIch.cs, Lenh.cs, chay_thu.ps1,
+    phong_vung.md, cua_thang_khu.md, HUONG_DAN_SU_DUNG.md, TU_VUNG.md, SKILL tkpccc-ve-cad, README, PackageContents.xml.
+  - Bản sao diff: `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_D/d_do_2116.patch`.
+- Chưa làm: D xong + chay_thu / thu_mcp, cad-review max, soát ảnh, sửa, kiểm lại, build.bat, thu_gui. Làm tiếp: đầu TIEN_DO.
