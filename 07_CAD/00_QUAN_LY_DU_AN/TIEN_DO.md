@@ -15,6 +15,12 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   → cad-review max ∥ soát ảnh → sửa → kiểm lại (tối đa 2 vòng). Báo cáo `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_B|lap_trinh_C|review|soat|sua|kiem_lai/bao_cao.md`;
   agent commit cục bộ, không sửa file này. Bị ngắt: cùng phiên thì resume workflow; phiên khác thì đọc `git log` + các bao_cao.md, chạy lại workflow.js
   bỏ các bước đã có báo cáo xong. Xong: phiên chính `07_CAD\build.bat` (ACAD_DIR; AutoCAD người dùng đang mở thì DLL đổi tên), LICH_SU, push, trả SECURELOAD = 1, báo người dùng.
+- 20:00 B XONG, commit 22b826c: E50 về 7,8 + 15 (cauCua cộng cả 2 cánh); hết treo khung 5/6/7 (EXPLODE "" thừa trong chay_thu); hốc chỉ gộp vào phòng, không vào hành lang;
+  thang 2 vế / thang xoay / giếng X đạt; E57–E60; luật `phong_vung.md` mục "Phòng không vuông vức". chay_thu 266 DAT, thu_mcp 11 DAT, 44 nhà 27 → 41/44.
+  Mốc đổi: Karaoke T1+T2 122,08 / 61,6x (chừa mũi bậc thang xoắn); khung 6 8360,22 (74 vùng); khung 7 1440,46 (79 vùng); nhà phố 22 → 21 (P.M01 một vùng 26,77, luật 7b);
+  TESTVUNGBCHAY lửng 11 → 10, 2 tầng 22 → 21, sprinkler 29 → 28. CHỜ NGƯỜI DÙNG: hành lang L/U/Z một vùng còn chữ T hai vùng (A: luôn một vùng, B: mỗi đoạn một vùng);
+  vách lửng hở 1 m (một vùng ôm vách hay tách); dải 0,6 x 3,8 m khung 6 vào sảnh thang (ngưỡng hốc 0,6 m). Báo cáo `lap_trinh_B/bao_cao.md`.
+- 20:09 C hỏng vì hết hạn mức (429, reset ~20:50), chưa sửa mã. 20:25 người dùng bảo chạy tiếp: resume `wf_653cb7c0-902` (B lấy cache, C chạy lại).
 
 ## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
 - Người dùng dặn 30/11 tối: tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; khi gõ lại "Chạy tiếp báo cháy"
