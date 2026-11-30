@@ -125,6 +125,8 @@ namespace TKPCCC
             public List<Point2d> KhuChu = new List<Point2d>();                            // riêng chữ phòng WC / VỆ SINH / TOILET (người dùng 23/11)
             public List<Point2d> KhuWc = new List<Point2d>();                             // mọi dấu hiệu WC (block thiết bị vệ sinh + chữ): mặt con khối WC bỏ theo
             public List<Point2d> VatDung = new List<Point2d>();                           // tâm hình kín 0,25–0,9 m ngoài tường / cửa (bồn cầu, lavabo nổ rời): GomVatDung
+            public List<NetNho> NetNho;                                                   // nét nhỏ ≤ 0,9 m để nhận thiết bị WC theo hình (ThietBiWc.cs); null = không gom
+            public Dictionary<ObjectId, bool> LopKhongTb = new Dictionary<ObjectId, bool>(); // layer cửa / cột / trục / kích thước: không chứa thiết bị WC (GomNetNho)
             public List<Point2d> Sanh = new List<Point2d>();                              // chữ SẢNH (không THANG), TIẾP TÂN, LỄ TÂN: sảnh chung, vẫn rải (GomKhu)
             public List<List<Point2d>> GiengThang = new List<List<Point2d>>();           // hộp bao block thang máy (GomKhu): như ô X, phòng sát nó ≤ 30 m² = sảnh thang
             public double[] Hop;                                                          // [x0, y0, x1, y1] chỉ đọc đối tượng chạm hộp này (khung chọn nới 5 m); null = đọc hết
@@ -160,6 +162,7 @@ namespace TKPCCC
             public List<Point2d[]> Cua = new List<Point2d[]>();     // hộp ký hiệu cửa: sảnh thang máy ≤ 2 cửa = buồng đệm (người dùng 21/11)
             public List<Point2d> Sanh = new List<Point2d>();        // chữ sảnh chung / tiếp tân: không bỏ như sảnh thang máy (người dùng 21/11)
             public List<Point2d> VatDung = new List<Point2d>();     // bồn cầu, lavabo vẽ nét rời: buồng xí không gộp như sảnh WC (người dùng 21/11)
+            public List<KeyValuePair<Point2d, string>> HinhWc = new List<KeyValuePair<Point2d, string>>(); // lavabo / tiểu nam / bồn cầu nhận theo HÌNH (người dùng 30/11, ThietBiWc)
             public List<Point2d[]> Doan = new List<Point2d[]>();    // L6 (review 20/11): nét đã dựng mặt, xét mép hiên có tường (nét đôi) hay không
             public List<List<Point2d>> ThongTang = new List<List<Point2d>>(); // ô X lớn = sảnh / lỗ thông tầng: vùng rải riêng (người dùng 23/11)
             public List<Point2d[]> LanCan = new List<Point2d[]>();  // nét lan can nhận ở lượt chỉ-tường: dải mặt cột – lan can gộp vào phòng (GopMatNho c)
@@ -319,6 +322,7 @@ namespace TKPCCC
             GomKhu(n, e, lop);
             GomTenTang(n, e);
             GomVatDung(n, e, lop, loai);
+            GomNetNho(n, e, lop, loai);
             GomTruc(n, e, lop);
             ObjectId net = KieuNet(n, e, lop, chaNet);
             string mau = n.Mau == null && n.BoMau == null ? null : MauKhoa(n, e, lop, chaMau);
@@ -2850,6 +2854,7 @@ namespace TKPCCC
                     n.NetKin = chiTuong ? new HashSet<Point2d[]>() : null;
                     n.NetBo = new List<Point2d[]>();
                     n.NetKhuat = new List<Point2d[]>();
+                    n.NetNho = new List<NetNho>();
                     foreach (Entity e in ds)
                     {
                         if (doan.Count % 64 == 0) KiemEsc();
@@ -2932,6 +2937,8 @@ namespace TKPCCC
                     them.Cua = new List<Point2d[]>(n.Cua);
                     them.Sanh = new List<Point2d>(n.Sanh);
                     them.VatDung = new List<Point2d>(n.VatDung);
+                    them.HinhWc = ThietBiWc(n.NetNho, 0.002 / n.Tol, n.Tol);
+                    n.NetNho = null;
                     them.Doan = doan;
                     gach = new List<List<Point2d>>(n.GachCheo);
                     if (doan.Count >= 3)
@@ -3116,6 +3123,21 @@ namespace TKPCCC
             return ung.Where(f => !ung.Any(g => g != f && TrongDaGiac(f, diemTrong(g)))).ToList();
         }
 
+        /// Bề rộng hẹp nhất của đa giác: nhỏ nhất theo phương pháp tuyến của từng cạnh (đơn vị bản vẽ). Dải 0,8 x 5 m ra 0,8; xoay 45° vẫn 0,8.
+        static double RongHepNhat(List<Point2d> f)
+        {
+            double tot = double.MaxValue;
+            for (int i = 0; i < f.Count; i++)
+            {
+                Vector2d d = f[(i + 1) % f.Count] - f[i];
+                if (d.Length < 1e-9) continue;
+                Vector2d u = new Vector2d(-d.Y, d.X) / d.Length;
+                double a = f.Min(q => (q - f[i]).DotProduct(u)), b = f.Max(q => (q - f[i]).DotProduct(u));
+                tot = Math.Min(tot, b - a);
+            }
+            return tot == double.MaxValue ? 0 : tot;
+        }
+
         /// Người dùng 21/11 tối (tự sửa vùng tầng 2 Karaoke 123): mặt chỉ ngăn với phòng bằng CẦU khép khe (chỗ chung không có nét thật) là cùng không gian.
         /// (a) Mặt PhongThat bỏ, 0,8–6 m², rộng TB 2A/P ≥ 0,5 m (sảnh nhỏ trước cửa WC), không chứa dấu hiệu WC: gộp vào phòng gốc kề lớn nhất. Một lượt, chỉ
         /// xét phòng gốc: buồng xí sau sảnh (chỉ kề sảnh) không bị kéo theo. (b) Phòng ≤ 4 m² (ô giao hành lang) gộp vào phòng kề lớn nhất; hai dải hẹp
@@ -3123,9 +3145,12 @@ namespace TKPCCC
         /// Buồng xí nhận theo dấu hiệu WC (GomKhu) hoặc hình kín cỡ bồn cầu / lavabo bên trong (GomVatDung).
         /// shortcut: sảnh có lavabo đặt trong cũng không gộp (người dùng vẽ tay); buồng xí trống không vật dụng kề thẳng phòng qua cầu thì bị gộp: xoá tay.
         static List<List<Point2d>> GopMatNho(List<List<Point2d>> mat, List<List<Point2d>> pt, List<Point2d[]> doan, List<Point2d> khuKhong, List<Point2d> vatDung, double m, out int gopSanh, out int gopNho, out int oCua, List<Point2d[]> cua = null, List<Point2d[]> lanCan = null, List<List<Point2d>> thongTang = null,
-            List<Point2d[]> thang = null, HashSet<List<Point2d>> sanhThang = null)
+            List<Point2d[]> thang = null, HashSet<List<Point2d>> sanhThang = null, List<Point2d> hinhWc = null)
         {
             gopSanh = 0; gopNho = 0; oCua = 0;
+            // Người dùng 30/11: mặt chứa thiết bị WC nhận theo hình (ThietBiWc) là WC: không gộp vào phòng kề ở (a), (b) (bỏ riêng ở Rai.cs bo_wc_hinh).
+            if (hinhWc == null) hinhWc = new List<Point2d>();
+            vatDung = vatDung.Concat(hinhWc).ToList();
             if (doan == null || doan.Count == 0) return pt; // không biết nét thật: không phân được cầu với tường 1 nét
             double tol = 0.002 / m;
             Func<List<Point2d>, List<Point2d>> ccw = f => { List<Point2d> g = new List<Point2d>(f); if (DienTichDaGiac(g) < 0) g.Reverse(); return g; };
@@ -3214,7 +3239,9 @@ namespace TKPCCC
                         if (dauHl && satThang) { rieng.Add(f); sanhThang.Add(f); continue; }
                     }
                 }
-                if (chon < 0) { if (keCua) rieng.Add(f); continue; }
+                // Người dùng 30/11 (hoc_bao_chay khung 6): dải 0,7–0,8 m trong bề dày tường ngoài có block cửa sổ ("Cua so 2800") không phải phòng:
+                // ô qua cửa chỉ là vùng riêng khi bề rộng hẹp nhất (hình chữ nhật bao nhỏ nhất theo phương các cạnh) ≥ 0,9 m.
+                if (chon < 0) { if (keCua && RongHepNhat(f) * m >= 0.9) rieng.Add(f); continue; }
                 List<Point2d> moi = GopHai(kq[chon], f, doan, tol);
                 if (moi == null) continue;
                 kq[chon] = moi; gopSanh++;
@@ -3236,6 +3263,7 @@ namespace TKPCCC
                         bool nho = ai <= 4 && aj >= ai, hl = j > i && dai(kq[i]) && dai(kq[j]) && ngang(kq[i]) == ngang(kq[j]);
                         if ((!nho && !hl) || aj <= tot) continue;
                         if (nho && !hl && cauCua(kq[i], kq[j])) continue; // ô nhỏ vào qua ô cửa có cánh: vùng riêng (người dùng 26/11)
+                        if (nho && !hl && hinhWc.Any(p => TrongDaGiac(kq[i], p))) continue; // ô nhỏ có lavabo / bồn cầu / tiểu = WC, không gộp (30/11)
                         List<Point2d> g = GopHai(kq[j], kq[i], doan, tol);
                         if (g == null) continue;
                         // cầu phải cắt ngang trọn bề rộng hành lang (cầu giữa 2 mặt cột, Karaoke 123); cầu ô cửa 0,9 m giữa phòng và hành lang thì không

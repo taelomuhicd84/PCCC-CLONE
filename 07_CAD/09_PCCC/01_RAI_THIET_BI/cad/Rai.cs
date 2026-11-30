@@ -38,6 +38,8 @@ namespace TKPCCC
         /// mảnh < 1 m² hoặc không đặc hơn ít nhất 5 % thì không cắt; mảnh ≥ 90 % hộp hoặc < 8 m² thì thôi cắt tiếp.
         /// shortcut: chỉ cắt theo phương X / Y (lưới xoay "goc" không cắt); vùng chữ L xiên vẫn rải một lưới.
         const double DAC_TACH = 0.7;
+        // Người dùng 30/11: phòng chứa thiết bị WC nhận theo hình là WC tới cỡ này (bằng trần chữ WC 23/11: WC học sinh 79–80 m²).
+        const double WC_HINH_MAX_M2 = 150;
 
         static double DoDac(List<Point2d> f)
         {
@@ -1652,7 +1654,7 @@ namespace TKPCCC
                         // Xét theo hình (GopMatNho dựng lại danh sách mặt, không so theo tham chiếu).
                         Func<List<Point2d>, bool> coTenL8 = f0 => nhanThem.TenPhong.Any(p => TrongDaGiac(f0, p)) && PhongThat(new List<List<Point2d>> { f0 }, m).Count > 0;
                         int gopSanh, gopNho, oCua;
-                        pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang);
+                        pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList());
                         if (sanhThang.Count > 0) ed.WriteMessage("\n[TKPCCC] sanh_thang_bo=" + sanhThang.Count + " m2=" + string.Join(",", sanhThang.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                             + " (sảnh trước thang bộ ở đầu hành lang: vùng riêng, chung cạnh với hành lang tại mép buồng thang).");
                         if (oCua > 0) ed.WriteMessage("\n[TKPCCC] o_nho_qua_cua=" + oCua + " (ô nhỏ chỉ thông với phòng qua ô cửa có cánh: vùng riêng, không gộp).");
@@ -1702,6 +1704,23 @@ namespace TKPCCC
                             if (boKhu.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_khu_khong_bao=" + boKhu.Count + " m2="
                                 + string.Join(",", boKhu.Select(f0 => Math.Round(DienTichDaGiac(f0) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                                 + " (lõi thang máy, buồng thang, WC: không đặt đầu báo; cần rải thì bấm điểm trong phòng đó).");
+                            // NGƯỜI DÙNG 30/11 (ảnh mẫu 3 thiết bị, "phán đoán NGAY và LUÔN là WC"): phòng chứa lavabo / tiểu nam / bồn cầu nhận theo HÌNH
+                            // (ThietBiWc.cs, block hay nét nổ rời, layer bất kỳ) là WC: không vùng, mọi cỡ phòng, cả phòng có chữ tên ("P.xxx").
+                            // shortcut: trần WC_HINH_MAX_M2 như chữ WC (phòng lớn hơn chứa thiết bị là dựng sai, thiếu vách WC): giữ vùng, in wc_hinh_phong_lon=.
+                            // Soát bằng mắt: biến môi trường TKPCCC_GO_WC (bất kỳ) in vị trí từng thiết bị nhận được (dòng GO_WC loại@x,y).
+                            if (Environment.GetEnvironmentVariable("TKPCCC_GO_WC") != null) ed.WriteMessage("\n[TKPCCC] GO_WC " + string.Join(" ", nhanThem.HinhWc.Select(p => p.Value + "@" + Math.Round(p.Key.X) + "," + Math.Round(p.Key.Y))));
+                            List<List<Point2d>> wcHinh = vung.Where(f0 => nhanThem.HinhWc.Any(p => TrongDaGiac(f0, p.Key))).ToList();
+                            List<List<Point2d>> wcLon = wcHinh.Where(f0 => Math.Abs(DienTichDaGiac(f0)) * m * m > WC_HINH_MAX_M2).ToList();
+                            wcHinh = wcHinh.Where(f0 => !wcLon.Contains(f0)).ToList();
+                            if (wcHinh.Count > 0)
+                            {
+                                vung = vung.Where(f0 => !wcHinh.Contains(f0)).ToList();
+                                ed.WriteMessage("\n[TKPCCC] bo_wc_hinh=" + wcHinh.Count + " m2=" + string.Join(",", wcHinh.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
+                                    + " tb=" + string.Join(",", nhanThem.HinhWc.Where(p => wcHinh.Any(f0 => TrongDaGiac(f0, p.Key))).GroupBy(p => p.Value).OrderBy(g => g.Key).Select(g => g.Key + ":" + g.Count()))
+                                    + " (phòng có lavabo / tiểu nam / bồn cầu nhận theo hình = WC: không đặt đầu báo; cần rải thì bấm điểm trong phòng đó).");
+                            }
+                            if (wcLon.Count > 0) ed.WriteMessage("\n[TKPCCC] wc_hinh_phong_lon=" + wcLon.Count + " m2=" + string.Join(",", wcLon.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
+                                + " (phòng > " + WC_HINH_MAX_M2.ToString(CultureInfo.InvariantCulture) + " m2 chứa thiết bị WC: giữ vùng, xem có thiếu vách WC không).");
                             // Người dùng 26/11 bỏ ô nhỏ ≤ 5 m² không chữ, cửa chỉ mở vào phòng khác như WC riêng (`bo_wc_trong_phong`). NGƯỜI DÙNG CHỐT 30/11 (THAY):
                             // phòng trống nhỏ có cửa mở vào phòng khác VẪN KHOANH; chỉ bỏ ô có chữ WC / VỆ SINH / TOILET (bo_khu_khong_bao) hoặc thiết bị WC
                             // (block: bo_khu_khong_bao; nét rời: bo_wc_thiet_bi dưới). Bỏ luật ô trống.

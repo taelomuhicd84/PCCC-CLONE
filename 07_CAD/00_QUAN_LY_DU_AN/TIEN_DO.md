@@ -3,9 +3,49 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
+## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
+- Người dùng: "build lại việc nhận diện vùng báo cháy (vùng 1 gian phòng, hành lang); phòng không vuông vức (chữ L, đa giác) cần cách nhận diện; áp dụng + cải
+  tiến skill và plugin như đã train (sảnh thông tầng, WC, lỗ thông tầng...)".
+- Soi nhanh: `nha pho.dwg` = nhà TESTVUNGBCHAY dời về gốc (dx −12731,5, dy −50022). (1) INSUNITS = INCH mà vẽ mm: rai_phong ra 69 vùng rác (bậc thang 80 m²,
+  `don_vi=in`); `KiemDonVi` (Lenh.cs ~300) chỉ đổi khi khổ > 2 km (nhà 75 m x 0,0254 = 1,9 km lọt). (2) Ép INSUNITS 4 trên bản chép: 23 vùng nhưng
+  `ghep_tang=1/1.5?` (DoiTang không khớp: P.M02 lửng 21,7 thay 21,34) nên luật nhiều tầng không áp (tầng 1 còn ô X dưới ram 14,31, dải 6,66, phòng 10,79,
+  hành lang 12,54 chưa cắt). (3) Ca chữ L thật: P.M01 lửng TESTBCHAY chẻ ở trục 5 (mục Bot chat dưới, `phong_vung.md` 7b).
+- Đang chạy workflow soi 4 hướng (chỉ đọc, báo cáo ở `12_KET_QUA/NHAN_VUNG_30_11/<hướng>/bao_cao.md`): don_vi, ghep_tang (+ soát nha pho theo luật),
+  hinh_phong (phòng chữ L / T / U / xiên / cong / nhà xoay, ca P.M01), block_long_wc (tường + chữ trong block lồng cấp 3 khung 7, 20 căn TM mất vùng, sân trong
+  khung 6, soát ThietBiWc nhận nhầm). BƯỚC TIẾP: đọc 4 báo cáo → cad-lap-trinh (Opus high) sửa → cad-review (Opus max) + soát ảnh (nha pho, TESTVUNGBCHAY,
+  TESTBCHAY lửng, hình thử, hoc_bao_chay 3–7) → sửa lại → commit + push. Phần "WC theo hình thiết bị" (mục 30/11 tối dưới) commit tạm trước khi sửa tiếp.
+
+## 30/11 chiều (Bot chat): P.M01 TẦNG LỬNG TESTBCHAY BỊ CHẺ Ở TRỤC 5 — (a) SỬA TAY XONG, (b) SỬA PLUGIN CHƯA LÀM (Bot chat không có shell build/test)
+- Người dùng vẽ phòng mẫu (hộp [222014,-83327,233414,-78528], vùng 253D8/253D9; luật ghi `01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 7b).
+  (a) Bản vẽ thật: xoá 24E00 (5,45) + 24DFC, vẽ 253DA 26,76 m² chữ L. Soát: P.M02 cạnh phải 218567 và cạnh trái 212368 ĐÃ ĐÚNG mặt trong (không sửa).
+- (b) CHẨN ĐOÁN (chưa thử accoreconsole): không có nét nào dọc trục 5 giữa y -39692,7 và -41293,5. Khe 1,6 m bị khép ở bước 1 nối khe (`07_KIEN_TRUC/cad/NhanVung.cs` ~2048–2241,
+  "khe ≤ ho luôn nối") giữa: đầu trên = nắp 100 mm (x 227368, y -39692,7..-39592,7) của tường NGANG 22B64 (227143..227368, vẽ khúc rời nên `napDau`
+  hụt điều kiện dai > 1,2 m) và đầu dưới = góc lồi trên-phải tường WC 22B06 (mặt x 227368 chạy xuống, góc rẽ trái theo mặt trên WC -41293,5); mặt x 227268
+  (dải TL 22B90 100x100 – mặt trái tường WC) song đôi. Hướng sửa: khe không cửa mà một đầu là nắp tường VUÔNG GÓC khe (thân tường chạy ngang, mặt chạy
+  tiếp > 0,6 m tính cả khúc thẳng hàng rời) và đầu kia là góc lồi rẽ CÙNG phía = cạnh hở của hốc, không khép. Thêm test E55 (phòng 4,6 x 4,6 m + nhánh
+  3,5 x 1,7 m phía trên WC, như mẫu) + kiểm bản chép TESTBCHAY lửng: P.M01 một vùng ~26,8 m². Script dựng sẵn: `%TEMP%\tk_dbg\chay.ps1` (build + chạy chép).
+
 ## 28/11: DỰNG VÙNG "ENTER MỌI PHÒNG" THEO LUẬT 28/11 (TESTVUNGBCHAY) — ĐÃ CHỐT MỐC 30/11 (cad-review lần 3: 0 CHẶN), commit 04ee31f + sổ
 **cad-review LẦN 3** (`scratchpad/review3_30_11.md`): 0 CHẶN; chay_thu 249 DAT, thu_mcp 11 DAT; mốc cũ giữ (Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 / 49,88,
 bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 26/30/30/26/79). Mọi phát hiện lần 2 sửa đúng gốc.
+**30/11 tối cad-lap-trinh — NHẬN WC THEO HÌNH THIẾT BỊ: XONG MÃ + TEST + build.bat (chưa commit, chưa cad-review)** (bước (1)–(4) dưới XONG; còn (5)):
+  - Mới `07_KIEN_TRUC/cad/ThietBiWc.cs`: `GomNetNho` (trong `ThuNet`, mọi nét ≤ 0,9 m, cả trong block, cả layer tường) + `ThietBiWc` (chuỗi nét nối đầu mút →
+    lòng chậu cong có lòng con / lỗ thoát / két nước; khung tiểu có lỗ thoát + chữ V). Ngưỡng: `phong_vung.md` (6) (thay dòng "CHƯA có mã").
+    Rai.cs lọc `bo_wc_hinh=N m2=.. tb=bon_cau:a,lavabo:b,tieu_nam:c` sau `bo_khu_khong_bao`, mọi cỡ tới 150 m² (`WC_HINH_MAX_M2`, lớn hơn in `wc_hinh_phong_lon=`),
+    cả phòng có tên "P.xxx". `GopMatNho` không gộp mặt có thiết bị ở (a), (b). Biến `TKPCCC_GO_WC=1` in vị trí từng thiết bị (soát bằng ảnh).
+  - Dải hẹp: `GopMatNho` (a) ô qua cửa chỉ thành vùng riêng khi `RongHepNhat` ≥ 0,9 m (dải 0,7–0,8 m trong bề dày tường ngoài có block cửa sổ bị `GomCua`
+    coi là cửa: khung 6 mất 5 vùng sai 4, 4, 4, 2,59, 2,26).
+  - hoc_bao_chay 7 khung (`rai_phong chi_vung`, bản chép; trước = HEAD 14c7809 → sau): khung 3 26 → 26, khung 4 30 → 30, Karaoke T1+T2 30 → 30 (m² trùng khít),
+    khung 5 33 → 33 (7 ô 2,59–2,75 KHÔNG có thiết bị, không chữ: chỉ tường + hatch + block cửa → vẫn khoanh theo luật 30/11; ghi tri thức), khung 6 84 → 74
+    (−5 dải hẹp; −5 phòng khối WC không chữ 12,92 x 2, 13,67 x 2, 80,24 có bồn cầu / lavabo / tiểu: `bo_wc_hinh=6`, 200 thiết bị soát ảnh đúng), khung 7
+    (chép nổ 2 block xuống 250 m, quét 2 tầng) 79 → 79 (WC Ban quản lý đã bỏ nhờ block TOILET; nay nhận cả bồn cầu + lavabo chữ D lỗ thoát bát giác).
+    TESTVUNGBCHAY lửng 11, 2 tầng 22 (bồn cầu, lavabo, bồn tắm nhận; chậu bếp chữ nhật, bếp gas không).
+  - Test: E55 (lavabo nét rời, bồn cầu BLOCK tên vô nghĩa, tiểu nam nét rời, "P.105" + bồn cầu, chậu bếp + bếp tròn, phòng trống → bo_wc_hinh=4, còn 2 x 24);
+    chay_thu thêm khung 5 / 6 / 7 hoc_bao_chay kiểm số vùng + tổng m² (723,75 / 8357,94 / 1447,87) + WC Ban quản lý không vùng. COPY trong chay_thu đổi sang
+    "_D" (máy đổi COPYMODE = 0 làm Karaoke T1+T2 treo 5 phút).
+  - Kiểm: chay_thu 253 DAT TAT CA DAT (249 + E55 + 3 phép khung 5 / 6 / 7); thu_mcp 11 DAT TAT CA DAT; build.bat 7/7 OK. Mốc: Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 (49,88), bản vẽ thật 10,6–11,2 s, TESTVUNGBCHAY 11 / 22 / 12 / 29.
+  - CÒN: (5) cad-review Opus max một lần (đổi luật WC + dải hẹp) rồi commit + push; người dùng xem khung 5 (7 ô trống vẫn vùng) và khung 7 (WC căn hộ bị vùng
+    căn hộ nuốt vì tường WC nằm trong block lồng cấp 3: lỗi riêng, chưa sửa); khung 7 thang máy / chiếu nghỉ thành vùng, phòng 5,78 bị nét trục cắt (chưa sửa).
 **VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium làm a + e, rồi cad-review Opus max một lần vì e đổi luật lọc WC):**
   **30/11 chiều NGƯỜI DÙNG XEM KHUNG 5, 6, 7 (từ khoá phiên sau: "Chạy tiếp báo cháy"):** các ô / dải mới thêm ở khung 5, 6 (và 7) là WC: người dùng gửi
   ảnh mẫu lavabo, tiểu nam, bồn cầu, dặn "phán đoán NGAY và LUÔN là WC". Luật hình nhận ghi `phong_vung.md` (6) "NGƯỜI DÙNG 30/11". VIỆC ĐẦU TIÊN phiên

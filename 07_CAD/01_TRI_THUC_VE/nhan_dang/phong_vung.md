@@ -38,7 +38,25 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   hai đầu, cỡ ≈ 0,35–0,5 m); BỒN CẦU (bầu dục dài ≈ 0,6–0,75 m có nắp / mép bệ, đuôi là két nước chữ nhật áp tường ≈ 0,45–0,55 m). Nét vẽ thường là
   block hoặc nét nổ rời (polyline cong, cung, elip) trên layer thiết bị (`...THIET BI`, `TB`, `WC`, `VS`) hoặc layer bất kỳ. Ca phải kiểm: hoc_bao_chay
   khung 5, 6, 7 (sau khi bỏ lọc `bo_wc_trong_phong` 30/11, khung 5 thêm 7 ô 2,59–2,75 m², khung 6 thêm 5 dải hẹp: người dùng nói là WC → nhận WC
-  theo thiết bị, không vùng). CHƯA có mã: `bo_wc_thiet_bi` hiện chỉ nhận nét rời hình kín 0,25–0,9 m trong phòng ≤ 8 m² không chữ tên.
+  theo thiết bị, không vùng). ĐÃ CÓ MÃ 30/11 (`07_KIEN_TRUC/cad/ThietBiWc.cs`, dòng in `bo_wc_hinh=N m2=.. tb=bon_cau:a,lavabo:b,tieu_nam:c`, test E55):
+  nhận theo HÌNH, tên block / layer không dùng (chỉ bỏ layer cửa, cột, trục, kích thước, nét trong block cửa, cung cánh cửa). Gom mọi nét ≤ 0,9 m
+  (line, cung, tròn, elip, polyline, spline; cả nét trong block, cả layer tường), nối nét chung đầu mút (≤ 3 mm) thành CHUỖI (chuỗi > 1 m bỏ).
+  Chuỗi CONG: phần cong ≥ 35 % chiều dài, hoặc phần cong bán kính ≥ 0,07 m ≥ 12 % (chậu bo góc lớn; chậu bếp chữ nhật bo góc nhỏ không cong).
+  LỖ THOÁT / DẤU VÒI: tròn Ø 0,015–0,12 m, cung bán kính 0,008–0,06 m quét ≥ 150°, chuỗi kín ≤ 0,12 m cong ≥ 60 % hoặc đa giác kín ≥ 4 cạnh gần vuông
+  (lỗ thoát bát giác / hình thoi vẽ bằng line). LÒNG CHẬU: chuỗi cong, cạnh ngắn ≥ 0,2 m, cạnh dài 0,28–0,85 m; là thiết bị khi có MỘT trong: (a) lòng
+  con cong ≥ 0,12 m nằm trong hộp lòng chậu (nắp bồn cầu, lòng lavabo); (b) lỗ thoát trong hộp lòng chậu (nới 0,05 m); (c) KÉT NƯỚC cạnh dài 0,3–0,65,
+  cạnh ngắn 0,08–0,32 m đặt ngang ở một đầu trục dài của lòng chậu thuôn (dài / rộng ≥ 1,15), cách ≤ 0,12 m. Lòng tròn đều (dài / rộng ≤ 1,08) phải có lỗ
+  thoát (chậu cây hai vòng tròn lồng nhau không tính). TIỂU NAM: khung gần thẳng (cong ≤ 30 %) hai cạnh 0,28–0,6 m, dài / rộng ≤ 1,8, chứa lỗ thoát VÀ
+  ≥ 2 nét xiên (chữ V) hoặc chuỗi cong ≥ 0,15 m (tiểu treo có phễu cong thường đã nhận như lòng chậu). Thiết bị cách ≤ 0,25 m gộp một. Loại chỉ để báo:
+  có két hoặc thuôn ≥ 1,35 và dài ≥ 0,55 m = bồn cầu, còn lại lavabo. Phòng chứa thiết bị → bỏ (`bo_wc_hinh`, xét sau `bo_khu_khong_bao`), mọi cỡ tới
+  150 m² (`WC_HINH_MAX_M2` = trần chữ WC; lớn hơn là dựng thiếu vách WC: giữ vùng, in `wc_hinh_phong_lon=`), cả phòng có chữ tên ("P.105").
+  Mặt chứa thiết bị không gộp vào phòng kề ở `GopMatNho` (a), (b). Kiểm trên bản vẽ thật (30/11): TESTVUNGBCHAY (bồn cầu, lavabo bầu dục, bồn tắm đầu
+  tròn nhận; chậu bếp chữ nhật, bếp gas không nhận), hoc_bao_chay khung 4 (Karaoke), 6 (200 thiết bị khối WC trường học), 7 (WC Ban quản lý: bồn cầu
+  + lavabo chữ D lỗ thoát bát giác). Chưa nhận: thiết bị vẽ bằng hatch / solid, block không nổ được, tiểu nam chỉ là một nét chữ U không lỗ thoát.
+  `bo_wc_thiet_bi` cũ (hình kín 0,25–0,9 m bất kỳ trong phòng ≤ 8 m² không chữ tên) GIỮ làm lưới phụ. Soát: đặt biến môi trường `TKPCCC_GO_WC=1`
+  thì dòng lệnh in `GO_WC loại@x,y` từng thiết bị nhận được (vẽ vòng tròn quanh điểm rồi in ảnh để xem).
+  KHUNG 5 hoc_bao_chay (soát 30/11): 7 ô 2,59–2,75 m² KHÔNG có thiết bị, không chữ (chỉ tường, hatch, block cửa) → theo luật này vẫn khoanh; khu 9 buồng WC
+  dãy trên (cửa block "cua wc 600", không vẽ bồn cầu) không thành phòng ở bước dựng mặt (không vùng).
   (7) NGƯỜI DÙNG 26/11: nét vùng `PCCC_VUNG` mặc định màu HỒNG (ACI 230, `MAU_VUNG` ở `NhanVung.cs`; `vung_tu_dong`, `PCCC_RAI`, op `net` layer này). Chỉ áp
   khi tạo layer: layer đã có giữ màu; plugin đang chạy chưa build lại thì spec truyền `"mau":230`.
   (8) NGƯỜI DÙNG 26/11: nét vùng luôn nằm LỚP TRÊN CÙNG (thứ tự vẽ): `VungLenTren` (`NhanVung.cs`) gọi sau mỗi polyline vùng (`vung_tu_dong`, `PCCC_RAI`, `net`
@@ -112,6 +130,13 @@ ra đúng kết quả "Enter mọi phòng" của `PCCC_RAI`. Đối chiếu plug
 5. TIỀN PHÒNG WC kề phòng (ô 1,3 x 2,55 m, chỉ có buồng xí phía trên, T1 trục 6–7) gộp vào phòng kề (37,05 → 40,36 m²). AI sai: để vùng riêng 3,18 m².
 6. KHOẢNG TRỐNG giữa phòng và lỗ thông tầng (T2: 2,7 x 5,4 m, x 354015..356715) có vùng riêng. AI sai: bỏ sót.
 7. PHÒNG CÓ WC RIÊNG: vùng chữ L ôm sảnh trước WC, chừa buồng xí. AI đã đúng, trùng plugin tới mm.
+7b. PHÒNG MẪU NGƯỜI DÙNG VẼ 30/11 (TESTBCHAY, hộp [222014,-83327,233414,-78528], tái hiện P.M01 tầng lửng trục 5, vùng 253D8 + 253D9):
+   (a) mọi cạnh vùng nằm ĐÚNG mặt tường phía trong phòng (polyline mặt trong 24E3A), không tim tường, không mặt ngoài; cửa trên tường bao
+   (block cửa đi) thì vùng đi thẳng qua ô cửa theo mặt trong tường đó. (b) Vách 100 mm có cửa đi chia hai phòng: mỗi vùng dừng ở mặt vách phía mình
+   (225114 | 225213), không vùng nào lấn bề dày vách. (c) Phòng có WC riêng (bồn cầu + bồn tắm): vùng phòng chữ L/khấc, đi vòng theo mặt NGOÀI
+   tường WC phía phòng (-81428, 228714), chừa trọn WC. (d) Khoảng trống phía trên WC, sát trục, KHÔNG có nét tường ngăn = cùng phòng với phần
+   lớn bên kia trục: MỘT vùng (8,1 x 4,6 m + nhánh 3,5 x 1,7 m). AI / plugin sai trên bản thật: tách P.M01 ở trục 5 thành 2 vùng (5,45 m² + phần
+   chính, 24E00 / 24DFC) và lấn bề dày tường ngăn P.M02 – WC (cạnh 218567 thay vì mặt phía P.M02); cửa trượt kính thì lấy mép kính phía trong.
 Cách làm khi AI dựng vùng: `vung_tu_dong` một điểm trong mỗi mặt (phòng, từng ô sảnh nhỏ, từng đoạn hành lang). Rồi áp luật 1–6 để gộp hoặc cắt.
 Gộp bằng `net` `PCCC_VUNG` `kin`, xoá mảnh theo handle. Xong thì đếm số vùng của từng tầng: T1 15 vùng, T2 16 vùng.
 8. MÉP VÙNG KẸP SÁT TƯỜNG (người dùng 27/11, phòng T1 trục 2–3 hở 50 mm): đầu tường cụt và má cửa thẳng hàng mà mặt tường thật chạy song song ngay cạnh
@@ -158,6 +183,8 @@ Khi đó xem `dam_khoang.md`.
    mỏng không tính). Test E33.
    NGƯỜI DÙNG 26/11: (a), (b) KHÔNG gộp khi cầu chung nằm ở ô cửa có cung cánh (hộp cung chạm cầu, phủ ≥ 80 % chiều dài cầu): ô đó thành vùng riêng
    (`o_nho_qua_cua=`). Test E34. Karaoke 123 T2: cánh 0,89 m đứng tự do trên chỗ thông 1,5 m (phía trên hở) = sảnh mở, vẫn gộp (59 %; bản chép giữ 16 vùng).
+   30/11 (khung 6 hoc_bao_chay, người dùng xem: 5 dải mới không phải phòng): dải hẹp (bề rộng hẹp nhất theo phương các cạnh, `RongHepNhat`, < 0,9 m) KHÔNG thành vùng riêng qua cửa:
+   dải 0,7–0,8 m trong bề dày tường ngoài có block cửa sổ ("Cua so 2800", "Cửa sổ 3300": `GomCua` coi là cửa) không phải phòng (khung 6: 84 → 79 + WC 74).
 3. Lọc lần lượt, mỗi lọc in một dòng: ô X, gạch chéo (`bo_phong=`), ngoài trục (`bo_ngoai_truc=`), WC / thang (`bo_khu_khong_bao=`), sảnh thang (`bo_sanh_thang=`),
    chữ khu (`bo_khu_ten=`), hiên (`bo_hien=`), cụm phòng nhỏ tách xa mặt bằng chính (hình chi tiết, mặt cắt: `bo_cum=`).
    `bo_cum` không xét phòng có tâm trong khung trục (trường học khung 6, 21/11: 2 tầng chọn một lần, nhà thi đấu cách dãy học một sân > 2 m

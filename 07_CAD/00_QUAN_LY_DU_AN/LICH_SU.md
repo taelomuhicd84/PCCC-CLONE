@@ -966,3 +966,18 @@ chay_thu 249 DAT, thu_mcp 11 DAT. Hạn mức 5 giờ 78 % → dừng, việc nh
 30/11 chiều: dừng 95 % hạn mức 5 giờ, commit tạm 14c7809 (nhãn DỐC i=n% xong; bỏ lọc bo_wc_trong_phong, chưa test). Người dùng xem khung 5, 6, 7:
 ô nhỏ mới thêm là WC; gửi ảnh mẫu lavabo / tiểu nam / bồn cầu, dặn thấy thiết bị là WC ngay, không vẽ vùng. Ghi luật hình nhận vào phong_vung.md (6);
 việc đầu phiên sau ở đầu TIEN_DO. Từ khoá làm tiếp: "Chạy tiếp báo cháy". Huỷ hẹn tự chạy 13:56.
+
+## 2026-11-30 tối — nhận WC theo hình thiết bị (cad-lap-trinh, chưa commit, chưa cad-review)
+- Người dùng 30/11 (ảnh mẫu lavabo, tiểu nam, bồn cầu): phòng có một trong 3 thiết bị là WC, không vùng, mọi cỡ, cả phòng có tên. Mã mới
+  `07_KIEN_TRUC/cad/ThietBiWc.cs` nhận theo hình (không theo tên block / layer); Rai.cs lọc `bo_wc_hinh`; `GopMatNho` không gộp mặt có thiết bị.
+  Ngưỡng ghi `01_TRI_THUC_VE/nhan_dang/phong_vung.md` (6).
+- Dải hẹp < 0,9 m (`RongHepNhat`) không thành vùng riêng qua cửa (khung 6: dải cửa sổ trong bề dày tường ngoài).
+- Kiểm chứng: E55 mới; chay_thu thêm 3 phép kiểm hoc_bao_chay khung 5 / 6 / 7 (số vùng + tổng m²); ảnh soát vị trí thiết bị (TKPCCC_GO_WC) ở
+  TESTVUNGBCHAY, khung 6, khung 7 (`12_KET_QUA/WC_THIET_BI_30_11/lap_trinh/anh/`). hoc_bao_chay 26/30/30/33/84 → 26/30/30/33/74, khung 7 79 → 79.
+  chay_thu 253 DAT TAT CA DAT; thu_mcp 11 DAT TAT CA DAT; build.bat 7/7 OK.
+- Khung 5: 7 ô mới không có thiết bị nào (soát nét) → vẫn khoanh theo luật; người dùng cần xem lại. COPY trong chay_thu dùng "_D" (COPYMODE = 0 làm treo).
+- Chưa kiểm: AutoCAD thật, thu_gui (AutoCAD người dùng đang mở); thiết bị vẽ bằng hatch / solid; cad-review.
+
+30/11 tối: commit tạm phần "WC theo hình thiết bị" (ThietBiWc.cs, bo_wc_hinh, dải hẹp RongHepNhat ≥ 0,9 m) sau workflow wc-thiet-bi (soi khung 5–7, lập trình,
+soát ảnh: không lỗi mới; code review chưa xong vì phiên cũ dừng). Phiên chính chạy lại: chay_thu 253 DAT TAT CA DAT, thu_mcp TAT CA DAT. Người dùng giao
+nha pho.dwg "build lại nhận diện vùng, phòng chữ L / đa giác": soi ra INSUNITS inch vẽ mm (69 vùng rác) + ghép tầng hỏng (ghep_tang ?); workflow soi 4 hướng.
