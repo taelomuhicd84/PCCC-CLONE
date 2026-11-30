@@ -4,6 +4,11 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
 ## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 ĐANG CHẠY (từ 01/12 ~00:20)
+- **01/12 02:39 TRẠNG THÁI:** D XONG (1ae79fb, chay_thu 278 DAT), E1 XONG (c84fca1, chay_thu 282 DAT; khung 6 68 vùng / 4560,39 m²), E2 hỏng 429
+  lúc bắt đầu (chưa sửa gì). Qua giờ reset ⇒ nối lại `Workflow({scriptPath: "c:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\12_KET_QUA\NHAN_VUNG_30_11\admin_30_11\workflow2.js", resumeFromRunId: "wf_f87e45d4-c09"})`
+  (D, E1 lấy cache). Lịch kiểm mỗi 2 giờ (chỉ sống trong phiên này) tự nối lại sau mỗi lần 429. Báo cáo `lap_trinh_D|E1/bao_cao.md`; điểm chờ chốt: D 4, E1 5 (journal + báo cáo).
+- Phiên chính quyết theo luật (02:45, ghi `CHOT_NGUOI_DUNG.md`): sân lộ thiên + tam cấp ngoài trời KHÔNG vùng cho cả báo cháy lẫn sprinkler (ngoài trời);
+  hành lang bên + thang hở với sprinkler giữ như cũ, đưa người dùng chốt (QCVN 10:2025 1.5.11 miễn cả hai hệ). Bước sửa làm.
 - **01/12 ~00:10 NGƯỜI DÙNG:** "cho claude mọi quyền ... không cần hỏi tôi"; "chạy 1 lần. Tôi sẽ chốt"; câu C ĐÃ CHỐT: tiền phòng WC 2,52 m² không phải
   phòng riêng ("gian phòng ... phải có tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không có gì cả. Gộp lại vùng cho tôi"), ghi vào tri thức +
   skill + plugin; hỏi thêm: vùng phòng 2 căn TM-21 có bao hết phòng 2 không (sai thì phản biện); muốn có QUY TRÌNH + test đủ một vòng rồi mới báo.
