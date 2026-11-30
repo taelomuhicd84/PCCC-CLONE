@@ -31,6 +31,14 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (6) NGƯỜI DÙNG 26/11 chiều, chốt cách nhận WC: phòng là WC (không vùng, không đầu báo) khi MỘT trong ba: (a) [BỎ: NGƯỜI DÙNG CHỐT 30/11 phòng trống
   nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH; luật cũ "RẤT NHỎ ≤ 5 m², cửa chỉ mở vào phòng, `bo_wc_trong_phong=`" không còn trong mã]; (b) GHI CHỮ WC / VỆ SINH / TOILET (`bo_khu_khong_bao=`, tới 150 m²); (c) CÓ THIẾT BỊ WC bên trong (bồn cầu, lavabo, tiểu
   nam; block thiết bị → `bo_khu_khong_bao=`, nét nổ rời hình kín 0,25–0,9 m trong phòng ≤ 8 m² không chữ tên → `bo_wc_thiet_bi=`, test E36).
+  (b) KHÔNG BỎ CẢ MẶT NUỐT WC (30/11, áp luật (4) "WC nhỏ trong phòng không vùng, phòng chủ chạy theo tường ngoài WC"; hoc_bao_chay khung 7 tầng 1:
+  vách WC / phòng ngủ vẽ 2 nét cách 100 mm trên layer "...TDM NET THAY", không phải layer tường → cả căn hộ 25–63 m² một mặt chứa chữ WC + "CĂN TM-xx",
+  trước bị bỏ cả căn): mặt > 15 m² có chữ WC mà còn chữ tên phòng ("PHÒNG", "P.xx") hoặc tên căn ("CĂN TM-20", "CĂN HỘ 12"; tâm hộp chữ, không tính
+  chữ khu WC / VS) là PHÒNG NUỐT WC: dựng lại mặt đó bằng tường + VÁCH HAI NÉT layer thường (cặp nét song song cách 0,05–0,25 m chồng ≥ 0,3 m + nét
+  bịt đầu, cụm chạm tường thật ≥ 2 điểm; CHỈ trong mặt này, bật toàn cục làm TESTVUNGBCHAY lệch): mặt con có dấu hiệu WC bỏ, phòng còn lại có vùng
+  (in `tach_vach_hai_net=N`; phòng con của căn không bị `bo_mat_con_wc`). Không tách được (vách 1 nét, vách hở): GIỮ vùng cả mặt, in
+  `giu_mat_nuot_wc=N m2=..` để soát (vùng đó bao cả WC). Test E62. Chữ font VNI ("PHOØNG", "VEÄ SINH", "VS-TÑ"): đọc ra không dấu như Unicode khi
+  chuỗi có ký tự Latin-1 mà tiếng Việt Unicode không dùng (Ñ Ö Ä Å Ë Ü Æ Ï Ø Û), test E63.
   Ô trống không chữ, không thiết bị (mọi cỡ ≥ ngưỡng phòng) là phòng / KHO: có vùng (người dùng chốt 30/11).
   NGƯỜI DÙNG 30/11 (gửi ảnh mẫu 3 thiết bị, "phải phán đoán NGAY và LUÔN là WC, tránh nghĩ là phòng rồi vẽ vùng"): phòng chứa MỘT trong các hình sau là
   WC, không vùng, không đầu báo, BẤT KỂ cỡ phòng, có chữ tên hay không: LAVABO (chậu rửa: hình bầu dục / tròn lồng nhau áp tường, giữa có dấu vòi
@@ -46,7 +54,8 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (lỗ thoát bát giác / hình thoi vẽ bằng line). LÒNG CHẬU: chuỗi cong, cạnh ngắn ≥ 0,2 m, cạnh dài 0,28–0,85 m; là thiết bị khi có MỘT trong: (a) lòng
   con cong ≥ 0,12 m nằm trong hộp lòng chậu (nắp bồn cầu, lòng lavabo); (b) lỗ thoát trong hộp lòng chậu (nới 0,05 m); (c) KÉT NƯỚC cạnh dài 0,3–0,65,
   cạnh ngắn 0,08–0,32 m đặt ngang ở một đầu trục dài của lòng chậu thuôn (dài / rộng ≥ 1,15), cách ≤ 0,12 m. Lòng tròn đều (dài / rộng ≤ 1,08) phải có lỗ
-  thoát (chậu cây hai vòng tròn lồng nhau không tính). TIỂU NAM: khung gần thẳng (cong ≤ 30 %) hai cạnh 0,28–0,6 m, dài / rộng ≤ 1,8, chứa lỗ thoát VÀ
+  thoát (chậu cây hai vòng tròn lồng nhau không tính). Vòng tròn kín nhỏ hơn 1/2 lòng chậu không là lòng con (30/11, TESTBCHAY tầng 1: trụ tay vịn
+  thang xoắn = cung 0,6 x 0,52 m + vòng Ø 0,22 m từng bị nhận là lavabo; test E64). TIỂU NAM: khung gần thẳng (cong ≤ 30 %) hai cạnh 0,28–0,6 m, dài / rộng ≤ 1,8, chứa lỗ thoát VÀ
   ≥ 2 nét xiên (chữ V) hoặc chuỗi cong ≥ 0,15 m (tiểu treo có phễu cong thường đã nhận như lòng chậu). Thiết bị cách ≤ 0,25 m gộp một. Loại chỉ để báo:
   có két hoặc thuôn ≥ 1,35 và dài ≥ 0,55 m = bồn cầu, còn lại lavabo. Phòng chứa thiết bị → bỏ (`bo_wc_hinh`, xét sau `bo_khu_khong_bao`), mọi cỡ tới
   150 m² (`WC_HINH_MAX_M2` = trần chữ WC; lớn hơn là dựng thiếu vách WC: giữ vùng, in `wc_hinh_phong_lon=`), cả phòng có chữ tên ("P.105").
@@ -97,7 +106,8 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    122,08 m²; luật "AI vẽ vùng" mục 3 chừa thang và thang xoắn).
 (2) BẬC SÂU GIỮ: bậc sâu ≥ 0,6 lần ngưỡng làm gọn mà cạnh phía trong dài hơn cỡ cột (> 1,2 m) là hốc tường / tường lùi / khối WC, không phải cột: giữ
    bậc, không kéo ra đường ngoài (trước: hốc 3,5 x 0,8 m kéo cả tường 7 m ra 0,8 m, vùng vượt ra ngoài nhà; khung 7 hoc_bao_chay: vùng căn hộ kéo
-   thẳng qua WC 2,47 m², nay đi vòng tường ngoài WC theo luật 26/11 (4)).
+   thẳng qua WC 2,47 m², nay đi vòng tường ngoài WC theo luật 26/11 (4)). Bậc nông hơn (< 0,6 t) vẫn gộp ra đường ngoài, TRỪ khi phần lấp vào chứa
+   dấu hiệu phòng / WC kề (chữ WC, khu không báo, tên phòng, thiết bị WC, điểm trong phòng thật khác): giữ đường bao theo tường, in `lam_gon_giu_goc=N` (test E61).
 (3) HỐC TƯỜNG: mặt bị `PhongThat` bỏ, 0,2–6 m², chỉ chung CẦU (khe khép, không nét thật) với MỘT phòng, cầu ≥ 0,9 bề ngang mặt, sâu 0,6–1,5 m, không
    thiết bị / dấu hiệu WC, không ô X / thang / ram, cầu không có ký hiệu cửa → gộp vào phòng đó. Sâu < 0,6 m (dải trong bề dày tường, ngưỡng cửa,
    dải dưới hộp kỹ thuật) không phải hốc. CHỈ gộp vào phòng, không vào dải hành lang (khung 6 hoc_bao_chay: ô 2,24 m² giữa hai cột mép hành lang bên

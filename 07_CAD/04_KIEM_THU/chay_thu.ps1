@@ -1070,6 +1070,10 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
 '{"ops":[{"op":"tuong","p":[[3500000.0,0.0],[3514000.0,0.0],[3514000.0,12000.0],[3500000.0,12000.0]],"d":200,"kin":true},{"op":"tuong","p":[[3502000.0,12000.0],[3502000.0,2000.0],[3514000.0,2000.0]],"d":100,"vach":true},{"op":"tuong","p":[[3505000.0,2000.0],[3505000.0,7000.0],[3502000.0,7000.0]],"d":100,"vach":true},{"op":"tuong","p":[[3508000.0,2000.0],[3508000.0,12000.0]],"d":100,"vach":true},{"op":"cua","p":[3503500.0,2000.0],"w":1000,"ve":[3503500.0,2600.0]},{"op":"cua","p":[3502000.0,9500.0],"w":900,"ve":[3504000.0,9500.0]},{"op":"cua","p":[3511000.0,2000.0],"w":900,"ve":[3511000.0,4000.0]},{"op":"cua","p":[3507000.0,0.0],"w":900,"ve":[3507000.0,1000.0]},{"op":"net","l":"THANG","p":[[3502050.0,3000.0],[3503450.0,3000.0]]},{"op":"net","l":"THANG","p":[[3502050.0,3280.0],[3503450.0,3280.0]]},{"op":"net","l":"THANG","p":[[3502050.0,3560.0],[3503450.0,3560.0]]},{"op":"net","l":"THANG","p":[[3502050.0,3840.0],[3503450.0,3840.0]]},{"op":"net","l":"THANG","p":[[3502050.0,4120.0],[3503450.0,4120.0]]},{"op":"net","l":"THANG","p":[[3502050.0,4400.0],[3503450.0,4400.0]]},{"op":"net","l":"THANG","p":[[3502050.0,4680.0],[3503450.0,4680.0]]},{"op":"net","l":"THANG","p":[[3502050.0,4960.0],[3503450.0,4960.0]]},{"op":"net","l":"THANG","p":[[3502050.0,5240.0],[3503450.0,5240.0]]},{"op":"net","l":"THANG","p":[[3502050.0,5520.0],[3503450.0,5520.0]]},{"op":"net","l":"THANG","p":[[3502050.0,5800.0],[3503450.0,5800.0]]},{"op":"net","l":"THANG","p":[[3502050.0,6080.0],[3503450.0,6080.0]]},{"op":"net","l":"THANG","p":[[3503550.0,3000.0],[3504950.0,3000.0]]},{"op":"net","l":"THANG","p":[[3503550.0,3280.0],[3504950.0,3280.0]]},{"op":"net","l":"THANG","p":[[3503550.0,3560.0],[3504950.0,3560.0]]},{"op":"net","l":"THANG","p":[[3503550.0,3840.0],[3504950.0,3840.0]]},{"op":"net","l":"THANG","p":[[3503550.0,4120.0],[3504950.0,4120.0]]},{"op":"net","l":"THANG","p":[[3503550.0,4400.0],[3504950.0,4400.0]]},{"op":"net","l":"THANG","p":[[3503550.0,4680.0],[3504950.0,4680.0]]},{"op":"net","l":"THANG","p":[[3503550.0,4960.0],[3504950.0,4960.0]]},{"op":"net","l":"THANG","p":[[3503550.0,5240.0],[3504950.0,5240.0]]},{"op":"net","l":"THANG","p":[[3503550.0,5520.0],[3504950.0,5520.0]]},{"op":"net","l":"THANG","p":[[3503550.0,5800.0],[3504950.0,5800.0]]},{"op":"net","l":"THANG","p":[[3503550.0,6080.0],[3504950.0,6080.0]]},{"op":"net","l":"THANG","p":[[3503500.0,3000.0],[3503500.0,6080.0]]},{"op":"cua","p":[3506500.0,2000.0],"w":900,"ve":[3506500.0,4000.0]}]}' | Set-Content -Encoding ascii "$T\e58.json"
 '{"ops":[{"op":"tuong","p":[[3540000.0,0.0],[3548660.3,5000.0],[3545160.3,11062.2],[3536500.0,6062.2]],"d":200,"kin":true},{"op":"cua","p":[3544330.1,2500.0],"w":900,"ve":[3543580.1,3799.0]},{"op":"net","l":"THANG","p":[[3539336.6,1349.0],[3540375.8,1949.0]]},{"op":"net","l":"THANG","p":[[3539186.6,1608.8],[3540225.8,2208.8]]},{"op":"net","l":"THANG","p":[[3539036.6,1868.7],[3540075.8,2468.7]]},{"op":"net","l":"THANG","p":[[3538886.6,2128.5],[3539925.8,2728.5]]},{"op":"net","l":"THANG","p":[[3538736.6,2388.3],[3539775.8,2988.3]]},{"op":"net","l":"THANG","p":[[3538586.6,2648.1],[3539625.8,3248.1]]},{"op":"net","l":"THANG","p":[[3538436.6,2907.9],[3539475.8,3507.9]]},{"op":"net","l":"THANG","p":[[3538286.6,3167.7],[3539325.8,3767.7]]},{"op":"net","l":"THANG","p":[[3538136.6,3427.5],[3539175.8,4027.5]]},{"op":"net","l":"THANG","p":[[3537986.6,3687.3],[3539025.8,4287.3]]},{"op":"net","l":"THANG","p":[[3537836.6,3947.1],[3538875.8,4547.1]]},{"op":"net","l":"THANG","p":[[3537686.6,4206.9],[3538725.8,4806.9]]},{"op":"net","l":"THANG","p":[[3540375.8,1949.0],[3538725.8,4806.9]]}]}' | Set-Content -Encoding ascii "$T\e59.json"
 '{"ops":[{"op":"tuong","p":[[3570000.0,0.0],[3580000.0,0.0],[3580000.0,7000.0],[3570000.0,7000.0]],"d":200,"kin":true},{"op":"cua","p":[3575000.0,0.0],"w":900,"ve":[3575000.0,1500.0]},{"op":"tuong","p":[[3572000.0,7000.0],[3572000.0,5000.0],[3570000.0,5000.0]],"d":100,"vach":true},{"op":"net","l":"XX","p":[[3570100.0,5050.0],[3571950.0,6900.0]]},{"op":"net","l":"XX","p":[[3570100.0,6900.0],[3571950.0,5050.0]]},{"op":"net","l":"XX","p":[[3576000.0,2000.0],[3577000.0,2000.0],[3577000.0,3000.0],[3576000.0,3000.0]],"kin":true},{"op":"net","l":"XX","p":[[3576000.0,2000.0],[3577000.0,3000.0]]},{"op":"net","l":"XX","p":[[3576000.0,3000.0],[3577000.0,2000.0]]}]}' | Set-Content -Encoding ascii "$T\e60.json"
+'{"ops":[{"op":"tuong","p":[[3600000,500],[3603000,500],[3603000,0],[3606000,0],[3606000,4000],[3600000,4000]],"d":200,"kin":true},{"op":"tuong","p":[[3600000,500],[3600000,-1500],[3603000,-1500],[3603000,0]],"d":200,"kin":false},{"op":"chu","l":"CHU","p":[3601500,250],"t":"WC","cao":200}]}' | Set-Content -Encoding ascii "$T\e61.json"
+'{"ops":[{"op":"tuong","p":[[3620000,0],[3628000,0],[3628000,6000],[3620000,6000]],"d":200,"kin":true},{"op":"net","l":"TDM NET THAY","p":[[3626000,5900],[3626000,4000],[3627900,4000]]},{"op":"net","l":"TDM NET THAY","p":[[3626100,5900],[3626100,4100],[3627900,4100]]},{"op":"chu","l":"CHU","p":[3622000,2000],"t":"CAN HO 12","cao":300},{"op":"chu","l":"CHU","p":[3626800,5000],"t":"WC","cao":200},{"op":"tuong","p":[[3640000,0],[3648000,0],[3648000,6000],[3640000,6000]],"d":200,"kin":true},{"op":"net","l":"TDM NET THAY","p":[[3646000,5900],[3646000,4000],[3647900,4000]]},{"op":"chu","l":"CHU","p":[3642000,2000],"t":"CAN HO 13","cao":300},{"op":"chu","l":"CHU","p":[3646800,5000],"t":"WC","cao":200}]}' | Set-Content -Encoding ascii "$T\e62.json"
+'{"ops":[{"op":"tuong","p":[[3660000,0],[3666000,0],[3666000,4000],[3660000,4000]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[3662000,2000],"t":"VE\u00c4 SINH","cao":300},{"op":"tuong","p":[[3670000,0],[3676000,0],[3676000,4000],[3670000,4000]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[3672000,2000],"t":"PH\u00d2NG KH\u00c1CH","cao":300}]}' | Set-Content -Encoding ascii "$T\e63.json"
+'{"ops":[{"op":"tuong","p":[[3690000,0],[3696000,0],[3696000,4000],[3690000,4000]],"d":200,"kin":true}]}' | Set-Content -Encoding ascii "$T\e64.json"
 (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\rv.dwg`"", 'OSMODE', '0') + @(
   # E5 (CHAN 4): hai phong 2,8 x 3 m chung tuong 1 net, MaiKeo h 9. Truoc sua: gom nhu khoang dam nho, 1 dau bao tren tuong chung; nay moi phong 1 dau
   '(princ "\n==E5==")', '-LAYER', 'M', 'TUONG', '', '_.RECTANG', '0,0', '5600,3000', '_.LINE', '2800,0', '2800,3000', '', '_.ZOOM', 'W', '-1000,-1000', '6600,4000',
@@ -1514,6 +1518,20 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   #    Ky vong: o_x_net_khuat=1, 1 vung 62,84.
   '(princ "\n==E60==")', 'PCCC_SPEC', "$T\e60.json", '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3568000,-2000', '3582000,9000',
   'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3568000,-2000', '3582000,9000', '', '', '',
+  # E61-E64 (30/11 C, hoc_bao_chay khung 7 / TESTBCHAY): (61) phong co bac 0,5 m (< 0,6 t: LamGon gop ra duong ngoai) ma phan lap vao chua chu WC
+  #    cua WC ke: giu duong bao goc (lam_gon_giu_goc=1), vung 20,54 (truoc 22,04 lan vao WC); (62) can ho 8 x 6 m chu "CAN HO 12" + WC vach 2 net cach
+  #    100 tren layer thuong TDM NET THAY: mat nuot WC giu, dung lai bang vach 2 net (tach_vach_hai_net=1): phong 41,63, WC bo; can "CAN HO 13" vach
+  #    1 net: giu ca mat 45,24 (giu_mat_nuot_wc=1) (truoc bo ca 2 can); (63) chu VNI "VE" + A-umlaut + " SINH" = VE SINH: phong 6 x 4 bo (truoc thanh vung), chu
+  #    Unicode "PHONG KHACH" co dau van vung; (64) tru tay vin thang xoan (cung 270 do R 0,26 + duoi + vong kin D 0,22 o giua): khong phai lavabo, 1 vung 22,04.
+  '(princ "\n==E61==")', 'PCCC_SPEC', "$T\e61.json", '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3598000,-3000', '3608000,6000',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3598000,-3000', '3608000,6000', '', '', '',
+  '(princ "\n==E62==")', 'PCCC_SPEC', "$T\e62.json", '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3618000,-2000', '3650000,8000',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3618000,-2000', '3650000,8000', '', '', '',
+  '(princ "\n==E63==")', 'PCCC_SPEC', "$T\e63.json", '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3658000,-2000', '3678000,6000',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3658000,-2000', '3678000,6000', '', '', '',
+  '(princ "\n==E64==")', 'PCCC_SPEC', "$T\e64.json", '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3688000,-2000', '3698000,6000',
+  '_.ARC', 'C', '3693000,2000', '3693260,2000', '3693000,1740', '_.LINE', '3693260,2000', '3693340,1740', '', '_.CIRCLE', '3693000,2000', '110',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3688000,-2000', '3698000,6000', '', '', '',
   '(princ "\n==EHET==")', '_.QSAVE')) -join "`r`n" | Set-Content -Encoding ascii "$T\kb7.scr"
 '{"ops":[{"op":"dam","bxh":"300x500","p":[[2810000,0],[2816000,0],[2816000,4000]]},{"op":"doc","gi":"dt","l":"PCCC_DAM"},{"op":"dam","bxh":"abc","p":[[0,0],[1000,0]]}]}' |
   Set-Content -Encoding ascii "$T\dam.json"
@@ -1691,6 +1709,18 @@ Kiem ($e59 -match 'khoet_thang=1 m2=4 ' -and (((DtVung $e59) | Sort-Object) -joi
 $e60 = CaRv 'E60'
 Kiem ($e60 -match 'o_x_net_khuat=1 ' -and (((DtVung $e60) | Sort-Object) -join ',') -eq '62.84') `
   "30/11 gieng co dau X layer thuong (4 dau la 4 goc mat kin): khoet, khong vung; o X 1 x 1 m giua phong khong nhan: 1 vung 62,84 (vung=$((DtVung $e60) -join ','))"
+$e61 = CaRv 'E61'
+Kiem ($e61 -match 'lam_gon_giu_goc=1 ' -and $e61 -match 'bo_khu_khong_bao=1 ' -and (((DtVung $e61) | Sort-Object) -join ',') -eq '20.54') `
+  "30/11 C: LamGon khong lan sang WC ke (bac 0,5 m, chu WC trong phan lap): giu duong bao goc, vung 20,54 (truoc 22,04) (vung=$((DtVung $e61) -join ','))"
+$e62 = CaRv 'E62'
+Kiem ($e62 -match 'giu_mat_nuot_wc=1 m2=45\.2 ' -and $e62 -match 'tach_vach_hai_net=1 ' -and $e62 -match 'bo_khu_khong_bao=1 m2=3\.2 ' -and (((DtVung $e62) | Sort-Object) -join ',') -eq '41.63,45.24') `
+  "30/11 C: can ho chua chu WC + ten can khong bo ca mat; vach WC 2 net layer thuong dung lai: phong 41,63, WC 3,24 bo; vach 1 net giu ca mat 45,24 (vung=$((DtVung $e62) -join ','))"
+$e63 = CaRv 'E63'
+Kiem ($e63 -match 'bo_khu_khong_bao=1 m2=22 ' -and (((DtVung $e63) | Sort-Object) -join ',') -eq '22.04') `
+  "30/11 C: chu VNI VE + A-umlaut + SINH nhan la VE SINH (WC bo), chu Unicode PHONG KHACH co dau van vung (vung=$((DtVung $e63) -join ','))"
+$e64 = CaRv 'E64'
+Kiem ($e64 -notmatch 'bo_wc_hinh' -and (((DtVung $e64) | Sort-Object) -join ',') -eq '22.04') `
+  "30/11 C: tru tay vin thang xoan (cung + vong kin D 0,22 giua) khong phai lavabo: phong 22,04 van vung (vung=$((DtVung $e64) -join ','))"
 $e52 = CaRv 'E52'
 Kiem ((DtVung $e52).Count -eq 1 -and (DtVung $e52) -contains 24) "Review 28/11 (muc 5): o khung ten 'P. GIAM DOC' 2 x 0,8 m cach xa khong thanh vung (L8 chi cho phong co hinh phong): 1 vung 24 m2 (vung=$((DtVung $e52) -join ','))"
 $e53 = CaRv 'E53'
@@ -1797,12 +1827,17 @@ if (Test-Path $hb) {
   # 30/11 toi (B): khung 6 sanh thang + kho truc giua: hoc 0,6 x 3,8 m giua hang cot va tuong kinh ngoai gop vao (32,28 -> 34,56; 8357,94 -> 8360,22);
   #   hoc chi gop vao phong, khong vao hanh lang (4 hanh lang ben 116 / 113 / 49 / 18 m2 van bo). Khung 7: 3 can ho 25,83 -> 23,36 chua WC 2,47 m2
   #   (LamGon giu bac sau >= 0,6 t, truoc vung keo thang qua WC; phong_vung.md luat 26/11 (4) vung phong chu chay theo tuong ngoai WC): 1447,87 -> 1440,46.
+  # 30/11 toi (C): chu VNI doc duoc (BoVni): 2 phong khoi WC 13,6 / 79,4 nay bo theo chu VE SINH (bo_khu_khong_bao) truoc khi xet hinh: bo_wc_hinh 6 -> 4,
+  #   vung va m2 khong doi.
   $m6 = if ($r6) { @($r6.m2 | ForEach-Object { [double]$_ }) } else { @() }; $d6 = if ($r6) { $r6.dong -join ' ' } else { '' }
-  Kiem ($r6 -and $m6.Count -eq 74 -and (TongM2 $r6) -eq 8360.22 -and $d6 -match 'bo_wc_hinh=6 ' -and $d6 -notmatch 'o_nho_qua_cua' -and $m6 -notcontains 4 -and $m6 -notcontains 2.26 -and $m6 -notcontains 80.24 -and $m6 -contains 4.1) `
+  Kiem ($r6 -and $m6.Count -eq 74 -and (TongM2 $r6) -eq 8360.22 -and $d6 -match 'bo_wc_hinh=4 ' -and $d6 -notmatch 'o_nho_qua_cua' -and $m6 -notcontains 4 -and $m6 -notcontains 2.26 -and $m6 -notcontains 80.24 -and $m6 -contains 4.1) `
     "hoc_bao_chay khung 6: dai cua so 0,7-0,8 m khong vung, khoi WC nhan theo thiet bi bo, 74 vung tong 8360,22 m2 ($([regex]::Match($d6, 'bo_wc_hinh=\S+ m2=\S+ tb=\S+').Value) vung=$($m6.Count) tong=$(if ($r6) { TongM2 $r6 }))"
-  $m7 = if ($r7) { @($r7.m2 | ForEach-Object { [double]$_ }) } else { @() }; $v7 = if ($k567 -and $k567.doc) { @($k567.doc[0].ds) } else { @() }
-  Kiem ($r7 -and $m7.Count -eq 79 -and (TongM2 $r7) -eq 1440.46 -and $v7.Count -ge 1 -and @($v7 | Where-Object { TrongDg $_.p 814500 -141000 }).Count -eq 0) `
-    "hoc_bao_chay khung 7 (chep no 2 tang, quet 2 tang): 79 vung tong 1440,46 m2, WC Ban quan ly khong vung (vung=$($m7.Count) tong=$(if ($r7) { TongM2 $r7 }))"
+  # 30/11 toi (C): tang 1 (16AF3) vach WC / phong ngu 2 net tren layer "TDM NET THAY" -> ca can ho mot mat chua chu WC + "CAN TM-xx", truoc bo ca can
+  #   (bo_khu_khong_bao=20). Nay mat > 15 m2 con ten can / phong khong bo ca mat: 16 can dung lai bang vach 2 net (WC bo, phong ngu / khach co vung),
+  #   4 can vach khong khep giu ca mat (giu_mat_nuot_wc=4); 79 -> 117 vung, 1440,46 -> 2060,81 m2 (phong_vung.md (6) muc "(b) KHONG BO CA MAT NUOT WC").
+  $m7 = if ($r7) { @($r7.m2 | ForEach-Object { [double]$_ }) } else { @() }; $v7 = if ($k567 -and $k567.doc) { @($k567.doc[0].ds) } else { @() }; $d7 = if ($r7) { $r7.dong -join ' ' } else { '' }
+  Kiem ($r7 -and $m7.Count -eq 117 -and (TongM2 $r7) -eq 2060.81 -and $d7 -match 'giu_mat_nuot_wc=4 ' -and $d7 -match 'tach_vach_hai_net=16 ' -and $v7.Count -ge 1 -and @($v7 | Where-Object { TrongDg $_.p 814500 -141000 }).Count -eq 0) `
+    "hoc_bao_chay khung 7 (chep no 2 tang, quet 2 tang): 117 vung tong 2060,81 m2 (can ho tang 1 tach vach 2 net), WC Ban quan ly khong vung ($([regex]::Match($d7, 'giu_mat_nuot_wc=\S+').Value) $([regex]::Match($d7, 'tach_vach_hai_net=\S+').Value) vung=$($m7.Count) tong=$(if ($r7) { TongM2 $r7 }))"
 } else { 'BO    ban chep Karaoke 123 12_KET_QUA\HOC_BAO_CHAY\cad\hoc_bao_chay.dwg khong co' }
 
 # Nguoi dung 28/11 (TESTVUNGBCHAY: tang 1 + tang lung cung mot nha, truc 1-8 / A-C, lung = tang 1 doi x +36,1 m): ban chep chay "Enter moi phong"

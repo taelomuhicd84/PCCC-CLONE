@@ -223,7 +223,9 @@ namespace TKPCCC
             {
                 if (!cong(b) || lo(b) || b.Dn < 0.2 || b.Dl < 0.28 || b.Dl > 0.85) continue;
                 List<ChuoiNet> quanh = gan(b.X0 - m35, b.Y0 - m35, b.X1 + m35, b.Y1 + m35);
-                bool conLong = quanh.Any(c => c != b && cong(c) && !lo(c) && c.Dl >= 0.12 && c.Dl <= b.Dl - 0.02
+                // 30/11 (TESTBCHAY T1, trụ tay vịn thang xoắn: chuỗi cong 0,6 x 0,52 chứa vòng tròn kín Ø 0,22): vòng tròn đều kín nhỏ hơn 1/2 lòng chậu
+                // không phải lòng con (lòng lavabo / bồn cầu cùng dáng, ≥ 0,6 lòng ngoài; dấu vòi tròn nhỏ đã là lỗ thoát).
+                bool conLong = quanh.Any(c => c != b && cong(c) && !lo(c) && c.Dl >= 0.12 && c.Dl <= b.Dl - 0.02 && !(c.Kin && c.Dl <= 1.08 * c.Dn && c.Dl < 0.5 * b.Dl)
                     && c.X0 >= b.X0 - m3 && c.X1 <= b.X1 + m3 && c.Y0 >= b.Y0 - m3 && c.Y1 <= b.Y1 + m3);
                 bool loThoat = coLo(b.X0 - m5, b.Y0 - m5, b.X1 + m5, b.Y1 + m5);
                 bool doc = b.H >= b.W; // trục dài của lòng chậu theo phương Y
