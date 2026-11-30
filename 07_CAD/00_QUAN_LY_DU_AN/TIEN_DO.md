@@ -17,6 +17,15 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   16:30 thử chạy song song bằng worktree (`wf_847bcd75-e0c`) hỏng ngay (công cụ từ chối worktree vì ổ `c:` chữ thường), chưa sửa gì, đã dọn;
   người dùng chốt: chạy TUẦN TỰ trên cây chính rồi review song song, sửa, kiểm lại; hết hạn mức thì dừng để resume ⇒ RESUME `wf_9d5b3803-174`
   (A lấy từ cache, chạy tiếp B → C → review max ∥ soát ảnh → sửa → kiểm lại; lệnh resume ở trên). chay_thu đọc DWG thật qua `TKPCCC_DU_LIEU` (commit `d853751`).
+- **16:52 NGƯỜI DÙNG BẢO DỪNG GIỮA B** (B chạy 20 phút). Đã dừng workflow, commit tạm phần dở `28d09bf` (biên dịch được, CHƯA chạy chay_thu / thu_mcp, chưa build.bat):
+  - Xong: (1) LamGon.diff (giữ vát góc, tường cong, hốc); (2) luật (e) miệng phòng + hốc, file mới `07_KIEN_TRUC/cad/MiengPhong.cs` (GopMatNho gọi `NhanMieng`,
+    in `mieng_phong=`; hành lang không xét đếm cửa); (3) P.M01 lửng TESTBCHAY = 1 vùng 26,77 m² (tầng lửng 22 → 21 vùng). 44 nhà thử: HEAD 26/44 đúng → 37/44.
+  - DỞ (4): Rai.cs có `doiVe` (thang 2 vế xét 50 % trên tổng), khoét thang xoay theo 4 góc `ThangXoay`, chú thích giếng X layer thường; chưa thử 3 ca
+    hl_L_thang_goc, thang_ho_x30, gieng_X_x0 (còn sai cùng hl_U, hl_T, can_ho_vach_lung, can_ho_vach_ho1m).
+  - Chưa: (5) hành lang L/U/Z, bảng 44 nhà, test chay_thu, chay_thu + thu_mcp, dòng MiengPhong.cs trong README. File làm việc `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_B/`.
+  - **"Chạy tiếp báo cháy" ⇒** resume đúng lệnh ở trên (scriptPath + `resumeFromRunId: "wf_9d5b3803-174"`): A lấy cache, B chạy lại nhưng lời giao việc trong
+    script ĐÃ GHI phần dở (đọc `git show 28d09bf`, làm tiếp từ mục 4, không làm lại), rồi C → review max ∥ soát ảnh → sửa → kiểm lại. Không resume được
+    (máy khác / mất script) thì giao cad-lap-trinh làm tiếp B theo các dòng trên, rồi C theo BƯỚC TIẾP dưới.
 - Người dùng: "build lại việc nhận diện vùng báo cháy (vùng 1 gian phòng, hành lang); phòng không vuông vức (chữ L, đa giác) cần cách nhận diện; áp dụng + cải
   tiến skill và plugin như đã train (sảnh thông tầng, WC, lỗ thông tầng...)".
 - Soi nhanh: `nha pho.dwg` = nhà TESTVUNGBCHAY dời về gốc (dx −12731,5, dy −50022). (1) INSUNITS = INCH mà vẽ mm: rai_phong ra 69 vùng rác (bậc thang 80 m²,

@@ -984,3 +984,16 @@ nha pho.dwg "build lại nhận diện vùng, phòng chữ L / đa giác": soi r
 30/11 ~15 h: người dùng bảo dừng tại task gần nhất. Dừng workflow soi 4 hướng (wf_b33f49dc-c1e) giữa chừng: hinh_phong xong (44 nhà thử, 30 đúng / 13 sai,
 9 lỗi), ghep_tang gần xong (gốc lệch 100 mm ở dauXuyen, patch 1 dòng), don_vi và block_long_wc dở. Báo cáo ở 12_KET_QUA/NHAN_VUNG_30_11 (không commit);
 việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng gõ "Chạy tiếp báo cháy".
+
+## 2026-11-30 tối — chạy tiếp báo cháy: dựng lại nhận diện vùng (nha pho.dwg), workflow wf_9d5b3803-174
+- Người dùng gõ "Chạy tiếp báo cháy", dặn thêm: reset hạn mức 5 giờ thì tự chạy tiếp không hỏi (memory + đầu TIEN_DO).
+- A (cad-lap-trinh) XONG, commit f03fc04: `05_NEN_TANG/cad/DonVi.cs` đoán đơn vị theo cửa có cánh (nha pho INSUNITS inch tự đổi 1 → 4, trước ra 69 vùng rác);
+  dauXuyen chỉ xét nét chạm khe (kết quả hết phụ thuộc toạ độ); ghép tầng dự phòng DoiTangKhung (trục có tên / attribute block > nhịp > cột > tường).
+  nha pho gốc quét 2 tầng: 22 vùng trùng TESTVUNGBCHAY, 6 chỗ lệch cũ đều đúng. Test E-a..E-f, E56, nha pho; chay_thu 262 DAT, thu_mcp 11 DAT.
+  Còn: ô X lửng trục 1–2/A–B (có phải lỗ thông tầng?) cần người dùng chốt.
+- chay_thu đọc bản vẽ thật qua biến `TKPCCC_DU_LIEU` (d853751). Thử song song bằng worktree hỏng (công cụ từ chối ổ `c:` chữ thường), đã dọn;
+  người dùng chốt chạy tuần tự trên cây chính.
+- B (phòng L / T / đa giác) DỪNG GIỮA CHỪNG theo lời người dùng 16:52, commit tạm 28d09bf (biên dịch được, chưa chạy chay_thu): LamGonGoc giữ vát góc / cong / hốc;
+  luật miệng phòng + hốc (`07_KIEN_TRUC/cad/MiengPhong.cs`); P.M01 lửng TESTBCHAY một vùng 26,77 m²; thang 2 vế / thang xoay / giếng X layer thường đang làm.
+  44 nhà thử 26 → 37/44 đúng. Kiểm bằng DLL tạm + chay_spec trên bản chép (`12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_B/`). Chưa kiểm: chay_thu, thu_mcp, build.bat,
+  review. Làm tiếp: đầu TIEN_DO (resume workflow, B làm tiếp từ mục 4).
