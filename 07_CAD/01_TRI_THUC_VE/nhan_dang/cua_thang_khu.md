@@ -94,7 +94,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   Review 28/11 (CHẶN): mảnh còn lại ≥ 1 m² bị `PhongThat` bỏ vì đuôi hẹp dọc mép ô (TESTVUNGBCHAY tầng 1 trục 7–8: ô 4,5 x 3,2 m cách tường 0,39 m) thì
   trừ dải khe ≤ 1 m (= bề rộng tối thiểu của `PhongThat`; review lần 2: 0,5 m còn mất mảnh khi đuôi 0,55 m) giữa mép ô và cạnh phòng song song (`DaiKhe`)
   rồi xét lại: quét 1 tầng dải 1,5 x 4,4 m trước cửa 2 cánh là vùng 6,66 m² + ô 14,31. Test E49, E49b. Dải khe 0,39 x 3,2 m giữa ô và tường không thuộc
-  vùng nào (gộp vào ô hay bỏ: chờ người dùng). Quét 2 tầng: dải nằm ~5 m² dưới ô X thông tầng lửng 13 m² @80251,60497 nên theo cách hiểu "phần dưới ô X
+  vùng nào (gộp vào ô hay bỏ: chờ người dùng). Quét 2 tầng: dải nằm ~5 m² dưới ô X thông tầng lửng 13 m² @80251,60497 nên theo luật "phần dưới ô X
   không vùng" bị bỏ (5,04 dưới ô + 1,62 mảnh vụn `PhongThat` bỏ), báo cháy và sprinkler như nhau: NGƯỜI DÙNG CHỐT 30/11 đúng (mảnh 1,62 bỏ luôn).
   (3) Quét nhiều tầng (`PhanTangX`, in `o_x_nhieu_tang= vung lo_nho duoi_lo mai_ram gieng ghep_tang`): cột lỗ theo dời tầng `DoiTang`; k là tầng cao nhất
   có X: tầng dưới k không vùng; k = MÁI / TUM hoặc cột lên tới ram: không vùng (NGƯỜI DÙNG 28/11 chốt "không rải": ô X tầng 1 trục 7–8/A–B
@@ -126,8 +126,9 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - RAM DỐC (người dùng 28/11, "ghi nhớ luôn"): không vùng, không đầu báo, không gộp vào vùng kề. Hình nhận: dải nét xiên ngắn song song xếp thành hàng
   mũi tên (chevron) lặp đều, thường là hatch / block ẩn danh màu xanh trên layer HATCH, kèm nét tâm dọc và dấu X nét khuất. TESTVUNGBCHAY lửng trục 7–8/A–B:
   block `*U126` layer `xref_FRASER_ARC_TL$0$NA_08. HATCH` hộp 76935–81847 x 55145–58345; X trên layer `...04. NET KHUAT`, nét tâm `...03. NET MANH` y 56746.
-  Chữ RAM / DỐC trong vùng cũng là ram dốc ("DỐC LÊN", "DỐC 1:8", "DỐC 15%", "RAM DỐC": test E54). Review 28/11 + lần 2: nhãn DỐC có "i=", "PHỄU" hoặc
-  số % < 5 là dốc thoát nước sàn, không phải ram ("DỐC 1%": test E51). Ngưỡng 5 % người dùng chốt 30/11.
+  Chữ RAM / DỐC trong vùng cũng là ram dốc ("DỐC LÊN", "DỐC 1:8", "DỐC 15%", "DỐC i=15%", "DỐC LÊN i=12%", "RAM DỐC": test E54). Nhãn DỐC có "PHỄU",
+  độ dốc < 5 % (số trước "%" hoặc số sau "i="; "i=0,02" không "%" là tỉ số = 2 %) hoặc "i=" không kèm số là dốc thoát nước sàn, không phải ram
+  ("DỐC 1%", "DỐC i=2%", "DỐC i=": test E51). Ngưỡng 5 % người dùng chốt 30/11.
   Plugin ĐÃ LÀM 28/11 (`RamDoc`, `KhoetOX`, in `bo_ram_doc=N m2=..`): ≥ 6 chữ V (hai nét xiên cùng dài 0,3–3 m chung đỉnh, đầu kia tự do: không chạm nét
   CÙNG cỡ) cùng hướng mũi, đỉnh thẳng hàng theo hướng mũi, cách đều 0,1–0,6 m → hộp ram; vùng chung ≥ 1/2 với hộp ram: bỏ cả vùng, ít hơn: khoét hộp ram
   (lửng: ram 13,36 m² bỏ, phòng trục 6–7/A–B 22 → 19,68 vì chevron lấn qua trục 7). Chữ: nhãn ≤ 12 ký tự bắt đầu RAM, hoặc DỐC trừ nhãn thoát nước như trên (vùng ≤ 150 m²). Test E43.

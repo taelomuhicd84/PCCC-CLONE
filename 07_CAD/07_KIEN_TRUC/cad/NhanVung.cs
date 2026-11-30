@@ -571,12 +571,16 @@ namespace TKPCCC
                     if (t.Length <= 24 && ((t.Contains("SANH") && !t.Contains("THANG")) || t.Contains("TIEPTAN") || t.Contains("LETAN"))) n.Sanh.Add(new Point2d(p.X, p.Y));
                     // Người dùng 28/11: chữ RAM / DỐC (nhãn ngắn: "RAM DỐC", "DỐC 1:8", "RAMP") = ram dốc, không vùng.
                     // Review 28/11 + lần 2 (30/11): "DỐC 1%", "DỐC i=2%", "DỐC VỀ PHỄU" là nhãn dốc thoát nước sàn, không phải ram; "DỐC LÊN", "DỐC 1:8",
-                    // "DỐC 15%" vẫn là ram (luật người dùng: chữ RAM / DỐC). shortcut: ngưỡng % < 5 = thoát nước do Claude đặt, chờ người dùng chốt.
+                    // "DỐC 15%" vẫn là ram (luật người dùng: chữ RAM / DỐC). Người dùng chốt 30/11: độ dốc < 5 % = thoát nước. Review lần 3: số sau "i=" xét cùng
+                    // ngưỡng ("DỐC i=15%", "DỐC LÊN i=12%" là ram); "i=" không kèm số là thoát nước; "i=0,02" (không %, ≤ 1) là tỉ số = 2 %.
                     string tho = dt != null ? dt.TextString : mt.Text;
-                    RX.Match pc = RX.Regex.Match(tho, "(\\d+(?:[.,]\\d+)?)\\s*%");
-                    double phanTram;
-                    bool thoatNuoc = RX.Regex.IsMatch(tho, "[iI]\\s*=") || t.Contains("PHEU") || (pc.Success
-                        && double.TryParse(pc.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out phanTram) && phanTram < 5);
+                    RX.Match mi = RX.Regex.Match(tho, "[iI]\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(%?)"), pc = RX.Regex.Match(tho, "(\\d+(?:[.,]\\d+)?)\\s*%");
+                    double so, phanTram = double.NaN;
+                    if (mi.Success && double.TryParse(mi.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out so))
+                        phanTram = mi.Groups[2].Value == "%" || so > 1 ? so : so * 100;
+                    else if (pc.Success && double.TryParse(pc.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out so))
+                        phanTram = so;
+                    bool thoatNuoc = t.Contains("PHEU") || (RX.Regex.IsMatch(tho, "[iI]\\s*=") && double.IsNaN(phanTram)) || phanTram < 5;
                     bool doc = t.StartsWith("DOC") && !thoatNuoc;
                     if (t.Length <= 12 && (t.StartsWith("RAM") || doc)) n.RamChu.Add(new Point2d(p.X, p.Y));
                     // Người dùng 23/11 (trường học khung 6): "VS-TĐ HS NỮ", "VS GV NAM" = vệ sinh viết tắt (VS đứng đầu nhãn ngắn).
@@ -1415,7 +1419,7 @@ namespace TKPCCC
 
         /// Người dùng 25/11 (Karaoke 123, quét tầng 1 + tầng 2 một lần): tầng trên có ô X thông tầng, tầng NGAY DƯỚI (tầng trên gần nhất khớp được) không có
         /// dấu X ở đó = sàn đáy sảnh thông tầng. Phần phòng tầng dưới nằm dưới vùng ô X tầng trên được TÁCH khỏi phòng; phần còn lại là vùng riêng (trần tầng
-        /// đó). Người dùng 28/11: đầu báo của cột lỗ chỉ lắp ở tầng cao nhất có X; CÁCH HIỂU CỦA CLAUDE 28/11 (`cua_thang_khu.md`, chờ người dùng chốt;
+        /// đó). Người dùng 28/11: đầu báo của cột lỗ chỉ lắp ở tầng cao nhất có X; NGƯỜI DÙNG CHỐT 30/11 (`cua_thang_khu.md`;
         /// THAY 25/11): vì vậy phần dưới ô X KHÔNG thành vùng (25/11 vẽ thành vùng
         /// riêng "lắp ở đỉnh sảnh"). Mảnh còn lại chứa tâm hộp thang bộ mà thang chiếm ≥ 1/3 mảnh = vế thang cạnh sảnh (tầng trên là lỗ thang): bỏ.
         /// Tầng nhận theo tên mặt bằng (TangCum), dời giữa hai tầng theo phòng khớp (DoiTang). xVung: ô X là vùng riêng (PhanTangX); xMoi: mọi ô X.

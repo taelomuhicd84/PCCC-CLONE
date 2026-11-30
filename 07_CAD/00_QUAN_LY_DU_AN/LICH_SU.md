@@ -956,3 +956,9 @@ tài liệu phòng trống nhỏ / luật 9f lệch mã; chay_thu kiểm lỏng.
 30/11: cad-review lần 2 (1 CHẶN `KhoetOX` dải khe 0,5 m + 4 NÊN SỬA) → cad-lap-trinh sửa R2-1…R2-5 (dải 1 m, cụm ChieuThongTang gồm ô X, nhãn DỐC, TIEN_DO,
 dời tầng dùng chung PhanTangX), commit tạm 04ee31f. cad-review lần 3: 0 CHẶN, 1 NÊN SỬA (nhãn "DỐC i=15%" không còn là ram), 2 GHI CHÚ → CHỐT MỐC.
 chay_thu 249 DAT, thu_mcp 11 DAT. Hạn mức 5 giờ 78 % → dừng, việc nhỏ còn lại ghi đầu TIEN_DO (VIỆC TIẾP a–d), hẹn làm tiếp sau reset 13:50.
+
+## 2026-11-30 chiều — việc tiếp sau chốt mốc 28/11 (cad-lap-trinh, chưa commit)
+- a: nhãn DỐC lấy số sau "i=" xét ngưỡng 5 % (người dùng chốt); "DỐC i=15%", "DỐC LÊN i=12%" lại là ram. Ca R10a–f (thu_review5) đúng; E51 / E54 thêm nhãn.
+- e: bỏ lọc `bo_wc_trong_phong` (người dùng chốt 30/11 ô trống nhỏ vẫn khoanh); E34, E35 đổi kỳ vọng; chú thích phần dưới ô X → "người dùng chốt 30/11".
+  So mốc e (DLL tạm): hoc_bao_chay 26/30/30/26/79 → 26/30/30/33/84 (khung 5 +7 ô 2,59–2,75 m²; khung 6 +5, có 5 dải hẹp 0,7–0,8 m nghi sai);
+  TESTVUNGBCHAY không đổi. DỪNG ở 95 % hạn mức (coordinator): chưa chạy chay_thu / thu_mcp, chưa build.bat; bước tiếp ghi ở TIEN_DO.

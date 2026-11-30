@@ -7,6 +7,23 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **cad-review LẦN 3** (`scratchpad/review3_30_11.md`): 0 CHẶN; chay_thu 249 DAT, thu_mcp 11 DAT; mốc cũ giữ (Quyết Thắng 25/57, Karaoke T2 16, T1+T2 30 / 49,88,
 bản vẽ thật 10,1 s; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 26/30/30/26/79). Mọi phát hiện lần 2 sửa đúng gốc.
 **VIỆC TIẾP (phiên sau làm ngay, không hỏi; cad-lap-trinh Opus effort medium làm a + e, rồi cad-review Opus max một lần vì e đổi luật lọc WC):**
+  **30/11 chiều cad-lap-trinh (chưa commit) — DỪNG 95 % hạn mức:** a XONG; e: mã + test + tài liệu XONG, ĐÃ so mốc (DLL tạm), CHƯA chạy chay_thu / thu_mcp,
+  CHƯA build.bat. BƯỚC TIẾP (phiên sau, không hỏi): (1) chạy `07_CAD_KIEM_THU\chay_thu.ps1` + `thu_mcp.ps1` (phải TAT CA DAT; E34 kỳ vọng 24 + 1,8,
+  E35 hai ô 3,6, E51 3 vùng, E54 bo_ram_doc=6); (2) soát 5 vùng mới khung 6 (dưới: dải hẹp 0,7–0,8 m, nghi không phải phòng); (3) build.bat;
+  (4) báo người dùng danh sách vùng đổi; (5) cad-review Opus max một lần (e đổi luật lọc WC); commit + push.
+  So mốc e (trước a+e cũ → sau, hoc_bao_chay bản chép, spec 7 khung `rai_phong chi_vung`): 26/30/30/26/79 → 26/30/30/33/84.
+    - Khung 5 (hộp [386638,-68000,449075,-18000]) +7 vùng: 6 ô 2,59 m² (1,4 x 1,85 m) ở x 408072–409472, 417572–418972, 427172–428572,
+      y −46174..−44324 và −44124..−42274 (ô nhỏ cạnh phòng, trước bị bo_wc_trong_phong); 1 ô 2,75 m² x 430470–432970, y −39374..−38274.
+    - Khung 6 (hộp [461967,-218000,747884,-90000]) +5 vùng: 3 dải 4 m² (0,8 x 5 m) x 498059–498859, y −195750..−190750 / −189750..−184750 /
+      −183750..−178750; 2,59 m² x 644888–648588 y −173756..−173056 (3,7 x 0,7 m); 2,26 m² x 640958–644188 y −173756..−173056 (3,2 x 0,7 m).
+      NGHI: dải 0,7–0,8 m không qua PhongThat; trước bị wcTrong bỏ "nhờ" luật WC → phải xem vì sao chúng có trong pt (phong_ten / o_nho_qua_cua?).
+    - Khung 3, 4, Karaoke T1+T2 không đổi; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29 không đổi (khỏi làm lại PNG).
+    - Quyết Thắng, Karaoke T2: chưa chạy (nằm trong chay_thu).
+  - e XONG mã: bỏ lọc `bo_wc_trong_phong` (Rai.cs `wcTrong`): ô nhỏ không chữ, không thiết bị là vùng; WC chỉ nhận qua chữ / block (bo_khu_khong_bao) hoặc
+    thiết bị nét rời (bo_wc_thiet_bi). E34 1 → 2 vùng (+ ô 1,8), E35 thêm ô 3,6. phong_vung.md (6)(a), dòng shortcut kho nhỏ, mục 28/11 sửa. Mọi "cách hiểu
+    của Claude" về phần dưới ô X (mã, dòng in, chay_thu, cua_thang_khu.md) đổi thành "người dùng chốt 30/11".
+  - a XONG `NhanVung.cs` nhãn DỐC: số sau "i=" xét cùng ngưỡng < 5 % ("i=0,02" không % = 2 %), "i=" không số = thoát nước. R10a "DOC i=15%", R10b "DOC LEN i=12%"
+    → ram (trước không); R10c "DOC i=1%", R10f "DOC VE PHEU" không ram. E51 thêm "DOC i=2%", "DOC i=" (3 vùng); E54 thêm 2 nhãn (bo_ram_doc=6). cua_thang_khu.md sửa.
   a. NÊN SỬA `NhanVung.cs` ~578: "i=" đang coi là nhãn thoát nước KHÔNG xét số → "DỐC i=15%", "DỐC LÊN i=12%" không còn là ram (HEAD 79982ea là ram).
      Lấy số sau "i=" áp cùng ngưỡng % < 5; "i=" không kèm số mới là thoát nước. Thêm 2 nhãn vào E54 / E51; sửa `cua_thang_khu.md` ~129. Ca: `scratchpad/r3/thu_review5.ps1`.
   b. GHI CHÚ (chờ người dùng chốt danh sách): nhãn thoát nước không có % / i= / PHỄU ("DỐC VỀ GA", "DỐC THOÁT NƯỚC") vẫn là ram, bỏ cả phòng ≤ 150 m²

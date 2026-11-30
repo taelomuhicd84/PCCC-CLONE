@@ -28,19 +28,18 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (5) NGƯỜI DÙNG 26/11 chiều (sửa (4)): ô 2,5 x 2,75 m = 6,9 m² trong phòng 8–9 TESTBCHAY (trục 8, dãy dưới) "khá to, có thể là kho nên phải bao
   vùng": ô trong phòng > 5 m² là KHO, có vùng riêng (theo mặt tường của ô) và đầu báo; vùng phòng chủ vẫn chừa ô đó (khấc). Ngưỡng 8 → 5 m²
   (`Rai.cs`, test E36).
-  (6) NGƯỜI DÙNG 26/11 chiều, chốt cách nhận WC: phòng là WC (không vùng, không đầu báo) khi MỘT trong ba: (a) RẤT NHỎ (≤ 5 m², cửa chỉ mở vào phòng,
-  `bo_wc_trong_phong=`); (b) GHI CHỮ WC / VỆ SINH / TOILET (`bo_khu_khong_bao=`, tới 150 m²); (c) CÓ THIẾT BỊ WC bên trong (bồn cầu, lavabo, tiểu
+  (6) NGƯỜI DÙNG 26/11 chiều, chốt cách nhận WC: phòng là WC (không vùng, không đầu báo) khi MỘT trong ba: (a) [BỎ: NGƯỜI DÙNG CHỐT 30/11 phòng trống
+  nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH; luật cũ "RẤT NHỎ ≤ 5 m², cửa chỉ mở vào phòng, `bo_wc_trong_phong=`" không còn trong mã]; (b) GHI CHỮ WC / VỆ SINH / TOILET (`bo_khu_khong_bao=`, tới 150 m²); (c) CÓ THIẾT BỊ WC bên trong (bồn cầu, lavabo, tiểu
   nam; block thiết bị → `bo_khu_khong_bao=`, nét nổ rời hình kín 0,25–0,9 m trong phòng ≤ 8 m² không chữ tên → `bo_wc_thiet_bi=`, test E36).
-  Ô trống không chữ, không thiết bị, lớn hơn 5 m² là KHO: có vùng.
+  Ô trống không chữ, không thiết bị (mọi cỡ ≥ ngưỡng phòng) là phòng / KHO: có vùng (người dùng chốt 30/11).
   (7) NGƯỜI DÙNG 26/11: nét vùng `PCCC_VUNG` mặc định màu HỒNG (ACI 230, `MAU_VUNG` ở `NhanVung.cs`; `vung_tu_dong`, `PCCC_RAI`, op `net` layer này). Chỉ áp
   khi tạo layer: layer đã có giữ màu; plugin đang chạy chưa build lại thì spec truyền `"mau":230`.
   (8) NGƯỜI DÙNG 26/11: nét vùng luôn nằm LỚP TRÊN CÙNG (thứ tự vẽ): `VungLenTren` (`NhanVung.cs`) gọi sau mỗi polyline vùng (`vung_tu_dong`, `PCCC_RAI`, `net`
   layer `PCCC_VUNG`), `DrawOrderTable.MoveToTop` + đặt layer `PCCC_VUNG` hồng kể cả khi layer có sẵn màu trắng (thay "chỉ áp khi tạo layer" ở (7)).
   Chỉ sảnh WC MỞ (không cánh, hoặc cánh chỉ phủ một phần chỗ thông) mới gộp vào phòng như mục 6 dưới.
   Plugin: (1), (2) đã đúng sẵn (`CacMat` khép miệng chữ L; khe có ký hiệu cửa thì khép); (3) `GopMatNho` (`o_nho_qua_cua=`, test E34);
-  (4) lọc `bo_wc_trong_phong=` trong `PCCC_RAI` (`Rai.cs`; bên kia cửa = mặt gần tâm hộp cửa nhất; dải hành lang = rộng TB ≤ 2,5 m, dài ≥ 3 lần rộng;
-  test E35). `CungCua` nhận thêm cánh cửa vẽ LWPOLYLINE hở 1–2 đoạn có một cung 60–120°.
-  shortcut: kho nhỏ ≤ 5 m² không ghi chữ mà cửa mở vào phòng cũng bị coi là WC: cần rải thì bấm điểm trong phòng đó.
+  (4) lọc `bo_wc_trong_phong=` đã BỎ 30/11 (người dùng chốt: ô trống nhỏ vẫn khoanh; E34, E35 đổi kỳ vọng: ô nhỏ không chữ không thiết bị là vùng riêng).
+  `CungCua` nhận thêm cánh cửa vẽ LWPOLYLINE hở 1–2 đoạn có một cung 60–120°.
 - NGƯỜI DÙNG 28/11 (TESTVUNGBCHAY, góp ý spec phân vùng): (1) CHỈ MỘT layer `PCCC_VUNG`, không tách layer theo loại, không vẽ vùng cho WC, sảnh / buồng
   đệm thang máy, thang, giếng, ram dốc. (2) Phòng trống (không thiết bị WC, không tên) vẫn khoanh dù nhỏ, không có ngưỡng 6 m² (lửng trục 4–5/A–B).
   (3) Lỗ thông tầng nhiều tầng: `cua_thang_khu.md` gạch 28/11. Ram dốc: `cua_thang_khu.md` mục Khu không đặt đầu báo. Cột lồi: `tuong_cot.md` 28/11.
@@ -50,7 +49,7 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (`cua_thang_khu.md` mục Cửa), hộp kỹ thuật có X khoét ra. CHƯA làm phần "vẫn khoanh dù nhỏ": phòng trống ≤ 5 m², không chữ, cửa chỉ mở vào phòng
   khác vẫn bị bỏ như WC riêng (`bo_wc_trong_phong`, luật 26/11 ở dưới; review 28/11 ca phòng trống 1,5 x 2 m mở vào phòng 6 x 4 m: 1 vùng). Luật 26/11
   hay 28/11 (2) thắng: NGƯỜI DÙNG CHỐT 30/11 "phòng trống nhỏ ≤ 5 m² có cửa mở vào phòng khác VẪN KHOANH" (28/11 (2) thắng (6)(a) 26/11: chỉ phòng
-  có chữ WC / thiết bị WC mới là WC; ô trống nhỏ cửa mở vào phòng là phòng / kho có vùng). CHƯA SỬA MÃ (`bo_wc_trong_phong` Rai.cs). Phần chữ "P." / `phong_ten` (dưới) ô nhỏ chỉ là phòng nhờ chữ không được giữ bởi L8 (review 28/11: ô khung
+  có chữ WC / thiết bị WC mới là WC; ô trống nhỏ cửa mở vào phòng là phòng / kho có vùng). ĐÃ SỬA MÃ 30/11: bỏ lọc `bo_wc_trong_phong` (Rai.cs). Phần chữ "P." / `phong_ten` (dưới) ô nhỏ chỉ là phòng nhờ chữ không được giữ bởi L8 (review 28/11: ô khung
   tên "P. GIÁM ĐỐC" 2 x 0,8 m ngoài mặt bằng không thành vùng). (4) `GopMatNho` (a): mặt nhỏ bị `PhongThat` bỏ nằm ở ĐẦU hành lang (dọc trục hành lang,
   chung ≥ 1/2 bề rộng) và cách hộp thang bộ ≤ 0,6 m thì thành vùng riêng (cả khi nối qua ô cửa thang), không gộp ở (b), không bị bỏ như sảnh thang
   máy hay WC riêng; in `sanh_thang_bo=N m2=..`. Sau `LamGon` nối sảnh tới mép hành lang (khe ≤ 0,3 m, `NoiSanhThang`) cho hai vùng chung cạnh.

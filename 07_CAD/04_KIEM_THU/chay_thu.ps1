@@ -1307,8 +1307,9 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   '_.ARC', 'C', '2714800,1500', '2714800,3000', 'A', '90',
   'PCCC_RAI', 'BC_KHOI', '', '', 'C', '2709500,-500', '2716500,5500', '', '', '',
   # E35 (nguoi dung 26/11 "vung wc nho trong phong nay, khong duoc bao phong nay"): hanh lang 10 x 1,8 m; phong A 6 x 4,2 m co WC 1,8 x 2 m o goc,
-  #    cua WC (cung 0,8 m) mo vao phong A; phong B 4 x 4,2 m co kho 1,8 x 2 m cua mo ra HANH LANG. Ky vong: WC khong vung (bo_wc_trong_phong=1),
-  #    phong A 21,6 m2 chua WC; kho van la vung 3,6 m2; phong B 13,2 m2; hanh lang 18 m2.
+  #    cua WC (cung 0,8 m) mo vao phong A; phong B 4 x 4,2 m co kho 1,8 x 2 m cua mo ra HANH LANG. Ky vong 26/11: WC khong vung (bo_wc_trong_phong=1).
+  #    NGUOI DUNG CHOT 30/11 (THAY): o trong nho khong chu, khong thiet bi van khoanh -> o 1,8 x 2 m la vung 3,6 m2 rieng (khong gop vao phong A 21,6);
+  #    kho 3,6 m2; phong B 13,2 m2; hanh lang 18 m2.
   '(princ "\n==E35==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '2729000,-1000', '2741000,7000', '_.RECTANG', '2730000,0', '2740000,6000',
   '_.LINE', '2730000,1800', '2731000,1800', '', '_.LINE', '2732000,1800', '2736200,1800', '', '_.LINE', '2737000,1800', '2738800,1800', '', '_.LINE', '2739600,1800', '2740000,1800', '',
   '_.LINE', '2736000,1800', '2736000,6000', '', '_.LINE', '2734200,6000', '2734200,4800', '', '_.LINE', '2734200,4000', '2736000,4000', '',
@@ -1430,19 +1431,21 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   '_.RECTANG', '3100000,0', '3106000,4000', '_.RECTANG', '3103000,500', '3106000,700', '_.RECTANG', '3103000,3300', '3106000,3500',
   '-LAYER', 'S', '0', '', '_.ARC', 'C', '3103000,700', '3104300,700', 'A', '90', '_.ARC', 'C', '3103000,3300', '3103000,2000', 'A', '90',
   'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3099500,-500', '3106500,4500', '', '', '',
-  # E51 (review 28/11 muc 3): hai phong 6 x 4 m, phong trai co chu "DOC 1%" (doc thoat nuoc san). Truoc sua: coi la ram, bo phong (1 vung). Ky vong: 2 vung.
-  '(princ "\n==E51==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3109000,-1000', '3123000,5000',
-  '_.RECTANG', '3110000,0', '3122000,4000', '_.LINE', '3116000,0', '3116000,4000', '',
-  '-LAYER', 'S', '0', '', '_.TEXT', '3112000,2000', '250', '0', 'DOC 1%',
-  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3109500,-500', '3122500,4500', '', '', '',
-  # E54 (review lan 2 30/11): nha 30 x 4 m chia 5 phong 6 x 4 m; 4 phong dau co chu "DOC 1:8", "RAM DOC", "DOC LEN", "DOC 15%" (nhan ram that).
-  #    Ky vong: bo_ram_doc=4, chi con phong cuoi 24 m2 (phep kiem duong cho nhanh chu ram; E51 la chieu am).
-  '(princ "\n==E54==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3229000,-1000', '3261000,5000',
-  '_.RECTANG', '3230000,0', '3260000,4000', '_.LINE', '3236000,0', '3236000,4000', '', '_.LINE', '3242000,0', '3242000,4000', '',
-  '_.LINE', '3248000,0', '3248000,4000', '', '_.LINE', '3254000,0', '3254000,4000', '',
+  # E51 (review 28/11 muc 3 + lan 3): ba phong 6 x 4 m co chu "DOC 1%", "DOC i=2%", "DOC i=" (doc thoat nuoc san, < 5 % nguoi dung chot 30/11).
+  #    Truoc sua: coi la ram, bo phong. Ky vong: 3 vung.
+  '(princ "\n==E51==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3109000,-1000', '3129000,5000',
+  '_.RECTANG', '3110000,0', '3128000,4000', '_.LINE', '3116000,0', '3116000,4000', '', '_.LINE', '3122000,0', '3122000,4000', '',
+  '-LAYER', 'S', '0', '', '_.TEXT', '3112000,2000', '250', '0', 'DOC 1%', '_.TEXT', '3118000,2000', '250', '0', 'DOC i=2%', '_.TEXT', '3124000,2000', '250', '0', 'DOC i=',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3109500,-500', '3128500,4500', '', '', '',
+  # E54 (review lan 2 + lan 3 30/11): nha 42 x 4 m chia 7 phong 6 x 4 m; 6 phong dau co chu "DOC 1:8", "RAM DOC", "DOC LEN", "DOC 15%", "DOC i=15%",
+  #    "DOC LEN i=12%" (nhan ram that). Ky vong: bo_ram_doc=6, chi con phong cuoi 24 m2 (phep kiem duong cho nhanh chu ram; E51 la chieu am).
+  '(princ "\n==E54==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3229000,-1000', '3273000,5000',
+  '_.RECTANG', '3230000,0', '3272000,4000', '_.LINE', '3236000,0', '3236000,4000', '', '_.LINE', '3242000,0', '3242000,4000', '',
+  '_.LINE', '3248000,0', '3248000,4000', '', '_.LINE', '3254000,0', '3254000,4000', '', '_.LINE', '3260000,0', '3260000,4000', '', '_.LINE', '3266000,0', '3266000,4000', '',
   '-LAYER', 'S', '0', '', '_.TEXT', '3232000,2000', '250', '0', 'DOC 1:8', '_.TEXT', '3238000,2000', '250', '0', 'RAM DOC',
   '_.TEXT', '3244000,2000', '250', '0', 'DOC LEN', '_.TEXT', '3250000,2000', '250', '0', 'DOC 15%',
-  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3229500,-500', '3260500,4500', '', '', '',
+  '_.TEXT', '3256000,2000', '250', '0', 'DOC i=15%', '_.TEXT', '3262000,2000', '250', '0', 'DOC LEN i=12%',
+  'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3229500,-500', '3272500,4500', '', '', '',
   # E52 (review 28/11 muc 5): khong layer tuong (layer 0): phong 6 x 4 m + o khung ten 2 x 0,8 m chu "P. GIAM DOC" cach 9 m. Truoc sua: o khung ten thanh
   #    vung 1,6 m2 (phong_ten, L8 giu qua bo_cum). Ky vong: 1 vung 24 m2.
   '(princ "\n==E52==")', '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '3129000,-1000', '3148000,5000',
@@ -1549,10 +1552,10 @@ Kiem ($e29 -notmatch 'bo_hanh_lang_ben' -and $e29 -match 'bo_khu_khong_bao=1 m2=
 $e30 = CaRv 'E30'
 Kiem ($e30 -match 'khoet_thang=1 m2=3.8 ') "Nguoi dung 23/11: thang ve net roi 8 bac 1,8 m cach 0,3 m: nhan ve thang 1,8 x 2,1 m, khoet 3,8 m2 ($([regex]::Match($e30, 'khoet_thang=\S+ m2=\S+').Value))"
 $e31 = CaRv 'E31'
-# Nguoi dung 28/11: dau bao cot lo chi lap o tang cao nhat co X. Cach hieu cua Claude 28/11 (cua_thang_khu.md, cho nguoi dung chot; THAY 25/11): phan tang 1
+# Nguoi dung 28/11: dau bao cot lo chi lap o tang cao nhat co X. Nguoi dung chot 30/11 (cua_thang_khu.md; THAY 25/11): phan tang 1
 # duoi o X khong vung (25/11: vung rieng 60 m2): 10 -> 9 vung.
 Kiem ($e31 -match 'mat_bang_tang=1,2 ' -and $e31 -match 'chieu_thong_tang=1 tang 1 duoi 2 m2=120->60 bo_duoi_lo=60 ' -and (DtVung $e31).Count -eq 9 -and @(DtVung $e31 | Where-Object { $_ -eq 60 }).Count -eq 3) `
-  "Nguoi dung 25/11 + cach hieu 28/11: quet 2 tang, tang 2 co o X thong tang 6 x 10 m, tang 1 khong co: sanh tang 1 120 m2 tach 60 duoi o X (khong vung) + 60; ten tang tu TEXT + thuoc tinh block ($([regex]::Match($e31, 'chieu_thong_tang=\S+ \S+ \S+ \S+ \S+ \S+').Value); vung=$((DtVung $e31) -join ','))"
+  "Nguoi dung 25/11 + chot 30/11: quet 2 tang, tang 2 co o X thong tang 6 x 10 m, tang 1 khong co: sanh tang 1 120 m2 tach 60 duoi o X (khong vung) + 60; ten tang tu TEXT + thuoc tinh block ($([regex]::Match($e31, 'chieu_thong_tang=\S+ \S+ \S+ \S+ \S+ \S+').Value); vung=$((DtVung $e31) -join ','))"
 $e32 = CaRv 'E32'
 $ktl = @([regex]::Matches($e32, 'KTL (-?\d+),(-?\d+) (-?\d+),(-?\d+)') | ForEach-Object { , @($_.Groups[1..4] | ForEach-Object { [double]$_.Value }) })
 $ktlN = @($ktl | Where-Object { $_[1] -eq $_[3] -and $_[1] -lt 1800 } | ForEach-Object { [math]::Abs($_[2] - $_[0]) } | Sort-Object)
@@ -1562,11 +1565,11 @@ $e33 = CaRv 'E33'
 Kiem ($e33 -match 'gop_sanh=1 ' -and (DtVung $e33) -contains 25.8) `
   "Nguoi dung 25/11: canh cua WC (polyline 40 x 900 layer tuong) khac vao sanh truoc WC van gop sanh vao phong: 25,8 m2 (vung=$((DtVung $e33) -join ','))"
 $e34 = CaRv 'E34'
-Kiem ($e34 -match 'o_nho_qua_cua=1 ' -and $e34 -notmatch 'gop_sanh=[1-9]' -and $e34 -match 'bo_wc_trong_phong=1 ' -and (DtVung $e34).Count -eq 1 -and (DtVung $e34) -contains 24) `
-  "Nguoi dung 26/11: o nho vao tu phong qua o cua co cung canh khong gop vao phong (24 m2, khong 25,8) va la WC trong phong: khong vung (vung=$((DtVung $e34) -join ','))"
+Kiem ($e34 -match 'o_nho_qua_cua=1 ' -and $e34 -notmatch 'gop_sanh=[1-9]' -and $e34 -notmatch 'bo_wc_trong_phong' -and (DtVung $e34).Count -eq 2 -and (DtVung $e34) -contains 24 -and (DtVung $e34) -contains 1.8) `
+  "Nguoi dung 26/11 + chot 30/11: o nho vao tu phong qua o cua co cung canh khong gop vao phong (24 m2, khong 25,8); o trong nho van khoanh: vung rieng 1,8 m2 (vung=$((DtVung $e34) -join ','))"
 $e35 = CaRv 'E35'
-Kiem ($e35 -match 'bo_wc_trong_phong=1 ' -and (DtVung $e35) -contains 21.6 -and (DtVung $e35) -contains 3.6 -and (DtVung $e35) -contains 13.2 -and (DtVung $e35) -contains 18 -and (DtVung $e35) -notcontains 25.2) `
-  "Nguoi dung 26/11: WC nho trong phong (cua chi mo vao phong) khong vung, phong chua WC ra (21,6); kho cua mo ra hanh lang van rai 3,6 m2 (vung=$((DtVung $e35) -join ','))"
+Kiem ($e35 -notmatch 'bo_wc_trong_phong' -and (DtVung $e35) -contains 21.6 -and @(DtVung $e35 | Where-Object { $_ -eq 3.6 }).Count -eq 2 -and (DtVung $e35) -contains 13.2 -and (DtVung $e35) -contains 18 -and (DtVung $e35) -notcontains 25.2) `
+  "Nguoi dung 26/11 + chot 30/11: o trong nho 1,8 x 2 m (cua chi mo vao phong) la vung rieng 3,6 m2, phong A chua o ra (21,6); kho cua mo ra hanh lang 3,6 m2 (vung=$((DtVung $e35) -join ','))"
 $e36 = CaRv 'E36'
 Kiem ($e36 -notmatch 'bo_wc_trong_phong=' -and @(DtVung $e36 | Where-Object { $_ -ge 6.8 -and $_ -le 7.0 }).Count -eq 1 -and @(DtVung $e36 | Where-Object { $_ -ge 22.4 -and $_ -le 22.6 }).Count -eq 1 `
   -and $e36 -match 'bo_wc_thiet_bi=1 ' -and (DtVung $e36) -contains 6.6 -and (DtVung $e36) -notcontains 6 -and (DtVung $e36).Count -eq 4) `
@@ -1609,9 +1612,9 @@ $e50 = CaRv 'E50'
 Kiem ((DtVung $e50).Count -eq 2 -and (DtVung $e50) -contains 7.8 -and (DtVung $e50) -contains 15) `
   "Review 28/11 (muc 2): khe giua hai nap dau tuong co cua 2 canh van khep nhu o cua: 7,8 + 15 m2, khong 1 vung 22,8 (vung=$((DtVung $e50) -join ','))"
 $e51 = CaRv 'E51'
-Kiem ((DtVung $e51).Count -eq 2 -and $e51 -notmatch 'bo_ram_doc=') "Review 28/11 (muc 3): chu 'DOC 1%' (doc thoat nuoc) khong phai ram doc: 2 vung 24 m2 (vung=$((DtVung $e51) -join ','))"
+Kiem ((DtVung $e51).Count -eq 3 -and $e51 -notmatch 'bo_ram_doc=') "Review 28/11 (muc 3) + lan 3: chu 'DOC 1%', 'DOC i=2%', 'DOC i=' (doc thoat nuoc < 5 %) khong phai ram doc: 3 vung 24 m2 (vung=$((DtVung $e51) -join ','))"
 $e54 = CaRv 'E54'
-Kiem ($e54 -match 'bo_ram_doc=4 ' -and (DtVung $e54).Count -eq 1 -and (DtVung $e54) -contains 24) "Review lan 2 30/11: chu 'DOC 1:8', 'RAM DOC', 'DOC LEN', 'DOC 15%' la ram doc (khong vung), con 1 vung 24 m2 ($([regex]::Match($e54, 'bo_ram_doc=\S+ m2=\S+').Value); vung=$((DtVung $e54) -join ','))"
+Kiem ($e54 -match 'bo_ram_doc=6 ' -and (DtVung $e54).Count -eq 1 -and (DtVung $e54) -contains 24) "Review lan 2 + 3 30/11: chu 'DOC 1:8', 'RAM DOC', 'DOC LEN', 'DOC 15%', 'DOC i=15%', 'DOC LEN i=12%' la ram doc (khong vung), con 1 vung 24 m2 ($([regex]::Match($e54, 'bo_ram_doc=\S+ m2=\S+').Value); vung=$((DtVung $e54) -join ','))"
 $e52 = CaRv 'E52'
 Kiem ((DtVung $e52).Count -eq 1 -and (DtVung $e52) -contains 24) "Review 28/11 (muc 5): o khung ten 'P. GIAM DOC' 2 x 0,8 m cach xa khong thanh vung (L8 chi cho phong co hinh phong): 1 vung 24 m2 (vung=$((DtVung $e52) -join ','))"
 $e53 = CaRv 'E53'
@@ -1682,7 +1685,7 @@ if (Test-Path $hb) {
   $p12 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\hb12.dwg`" /s `"$T\kbhb12.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbhb12.out.txt"
   if (-not $p12.WaitForExit(300000)) { Stop-Process -Id $p12.Id -Force; throw "accoreconsole qua 5 phut (Karaoke 123 tang 1 + 2): $T\kbhb12.out.txt" }
   $o12 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbhb12.out.txt")) -replace "`0", ''
-    # Cach hieu cua Claude 28/11 (dau bao chi o tang cao nhat co X, cho nguoi dung chot; THAY 25/11): phan sanh tang 1 duoi o X tang 2 (61,77 m2) khong con la vung: 31 -> 30 vung.
+    # Nguoi dung chot 30/11 (dau bao chi o tang cao nhat co X; THAY 25/11): phan sanh tang 1 duoi o X tang 2 (61,77 m2) khong con la vung: 31 -> 30 vung.
   Kiem ($o12 -match 'mat_bang_tang=1,2 ' -and $o12 -notmatch 'bo_ngoai_truc' -and $o12 -match 'chieu_thong_tang=1 tang 1 duoi 2 m2=122\.22->49\.88 bo_duoi_lo=61\.7\d bo_ve_thang=10\.6 ' -and $o12 -match 'thoi_gian rai=\d+ms vung=30\b' -and $o12 -match 'PCCC_RAI BC_KHOI n=3 manh=2 ') `
     "Ban chep Karaoke 123 tang 1 + 2 quet mot lan: tang 2 giu (khong bo ngoai truc), sanh tang 1 duoi o X tang 2 (61,77 m2) bo, hanh lang 49,88 bam tuong rai 2 manh ($([regex]::Match($o12, 'chieu_thong_tang=\S+ \S+ \S+ \S+ \S+ \S+ \S+ \S+').Value) $([regex]::Match($o12, 'rai=\d+ms vung=\d+').Value))"
 } else { 'BO    ban chep Karaoke 123 12_KET_QUA\HOC_BAO_CHAY\cad\hoc_bao_chay.dwg khong co' }
@@ -1736,9 +1739,9 @@ if (Test-Path $tvb) {
   Kiem ($d1.Count -eq 1 -and $d1[0].m2 -ge 6.5 -and $d1[0].m2 -le 6.8 -and $o1.Count -eq 1 -and $o1[0].h -ne $d1[0].h -and $o1[0].m2 -ge 14.2 -and $o1[0].m2 -le 14.4) `
     "TESTVUNGBCHAY quet tang 1 (truc 1-8): dai truoc cua 2 canh truc 7-8 vung rieng $(($d1 | ForEach-Object { $_.m2 }) -join ',') m2 (~6,66), o X thong tang $(($o1 | ForEach-Object { $_.m2 }) -join ',') m2 (~14,31)"
   # Review lan 2 (30/11): dai nay nam ~5 m2 duoi o X thong tang lung 13 m2 @80251,60497. Theo luat hien hanh (phan duoi o X tang tren khong vung:
-  # CACH HIEU CUA CLAUDE 28/11, CHO NGUOI DUNG CHOT) quet 2 tang dai bi bo (5,04 duoi o + 1,62 manh vun), bao chay va sprinkler cung ket qua.
+  # NGUOI DUNG CHOT 30/11) quet 2 tang dai bi bo (5,04 duoi o + 1,62 manh vun), bao chay va sprinkler cung ket qua.
   Kiem ($d2.Count -eq 0 -and @(VungTai $v2 43108 57314).Count -eq 0 -and $dong2 -match 'm2=6\.66-> bo_duoi_lo=5\.04 bo_vun=1\.62' -and $dongS -match 'm2=6\.66-> bo_duoi_lo=5\.04') `
-    "TESTVUNGBCHAY quet tang 1 + lung (cho nguoi dung chot): dai truoc cua 2 canh truc 7-8 duoi o X lung khong vung, bao chay = sprinkler; o X duoi ram lung khong vung ($([regex]::Match($dong2, 'm2=6\.66->\S* \S+ \S+').Value))"
+    "TESTVUNGBCHAY quet tang 1 + lung (nguoi dung chot 30/11): dai truoc cua 2 canh truc 7-8 duoi o X lung khong vung, bao chay = sprinkler; o X duoi ram lung khong vung ($([regex]::Match($dong2, 'm2=6\.66->\S* \S+ \S+').Value))"
   # Review 28/11 (muc 6): ram doc chi ap cho bao chay. Sprinkler quet 2 tang: o X tang 1 duoi ram lung van co vung (truoc: mai_ram, sanh loi vao khong vung).
   Kiem ($dongS -match 'mai_ram=0 ' -and @(VungTai $vs 43108 57314).Count -eq 1 -and $dongS -notmatch 'bo_ram_doc=') `
     "TESTVUNGBCHAY sprinkler quet 2 tang: ram khong xet, sanh tang 1 truc 7-8 co vung $((@(VungTai $vs 43108 57314) | ForEach-Object { $_.m2 }) -join ',') m2 ($([regex]::Match($dongS, 'o_x_nhieu_tang=\S+ \S+ \S+ \S+ \S+').Value))"
