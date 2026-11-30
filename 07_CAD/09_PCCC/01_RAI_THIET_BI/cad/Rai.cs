@@ -1654,7 +1654,12 @@ namespace TKPCCC
                         // Xét theo hình (GopMatNho dựng lại danh sách mặt, không so theo tham chiếu).
                         Func<List<Point2d>, bool> coTenL8 = f0 => nhanThem.TenPhong.Any(p => TrongDaGiac(f0, p)) && PhongThat(new List<List<Point2d>> { f0 }, m).Count > 0;
                         int gopSanh, gopNho, oCua;
-                        pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList());
+                        // Người dùng 30/11 (phòng chữ L / T / U, hốc tường): bước (e) miệng phòng + hốc (MiengPhong.cs).
+                        NhanMieng mieng = new NhanMieng { Ten = nhanThem.TenPhong.Concat(nhanThem.TenChu).ToList(), ChuHanhLang = nhanThem.ChuHanhLang,
+                            OX = oX.Concat(nhanThem.OXNho).ToList(), Ram = nhanThem.RamDoc };
+                        pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList(), mieng);
+                        if (mieng.Mieng + mieng.Hoc > 0) ed.WriteMessage("\n[TKPCCC] mieng_phong=" + mieng.Mieng + " gop=" + mieng.Gop + " giu=" + mieng.Giu + " hoc=" + mieng.Hoc + " m2=" + string.Join(";", mieng.Ghi)
+                            + " (phòng chữ L / T / U chỉ ngăn bằng khe giữa hai góc lõm, hốc tường: một vùng; hành lang, sảnh thang, WC, ô X giữ tách).");
                         if (sanhThang.Count > 0) ed.WriteMessage("\n[TKPCCC] sanh_thang_bo=" + sanhThang.Count + " m2=" + string.Join(",", sanhThang.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                             + " (sảnh trước thang bộ ở đầu hành lang: vùng riêng, chung cạnh với hành lang tại mép buồng thang).");
                         if (oCua > 0) ed.WriteMessage("\n[TKPCCC] o_nho_qua_cua=" + oCua + " (ô nhỏ chỉ thông với phòng qua ô cửa có cánh: vùng riêng, không gộp).");
@@ -1664,7 +1669,7 @@ namespace TKPCCC
                         List<string> ghiX = new List<string>();
                         PhanTangX(pt, mat, nhanThem, oX, m, xKhong, xVung, xMoThem, ghiX, v.he == "BC" ? nhanThem.RamDoc : new List<Point2d[]>(), doiTang);
                         foreach (string d0 in ghiX) ed.WriteMessage("\n[TKPCCC] " + d0 + " (quét nhiều tầng: tầng cao nhất có X của cột lỗ là vùng riêng, tầng dưới không vùng; X ở mọi tầng = giếng).");
-                        if (nhanThem.OXNho.Count > 0) ed.WriteMessage("\n[TKPCCC] o_x_net_khuat=" + nhanThem.OXNho.Count + " (ô dấu X nét khuất cỡ giếng: hộp kỹ thuật, lỗ nhỏ: không rải, khoét khỏi phòng kề).");
+                        if (nhanThem.OXNho.Count > 0) ed.WriteMessage("\n[TKPCCC] o_x_net_khuat=" + nhanThem.OXNho.Count + " (ô dấu X nét khuất, hoặc X layer thường đúng 4 góc một mặt kín, cỡ giếng: hộp kỹ thuật, lỗ nhỏ: không rải, khoét khỏi phòng kề).");
                         loaiTru.AddRange(xKhong.Where(o => !oX.Contains(o)));
                         // phòng dính ô X (rộng hơn 1,3 lần ô, vd P.101 + ô thông tầng qua vách 1 nét) giữ lại, khoét ô sau LamGon (KhoetOX)
                         vung = pt.Where(f0 => !MatKhongRai(f0, xKhong.Where(o => Math.Abs(DienTichDaGiac(f0)) <= 1.3 * Math.Abs(DienTichDaGiac(o))).ToList(), gach)).ToList();
@@ -1905,20 +1910,48 @@ namespace TKPCCC
                 {
                     List<string> khoet = new List<string>(), buong = new List<string>();
                     List<List<Point2d>> conT = new List<List<Point2d>>();
+                    // 30/11 (hình phòng, buồng thang 2 vế nét rời): hai vế song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm),
+                    // chồng ≥ 80 % theo phương kia = một thang: luật 50 % xét trên TỔNG hai vế (trước: từng vế 4,3 m² < 50 % buồng 14,2 m², buồng còn vùng 9,9 m²).
+                    Func<Point2d[], Point2d[], bool> doiVe = (p, q) =>
+                    {
+                        double kh = 0.3 / m, e5 = 0.05 / m;
+                        double px = p[1].X - p[0].X, py = p[1].Y - p[0].Y, qx = q[1].X - q[0].X, qy = q[1].Y - q[0].Y;
+                        double gx = Math.Max(p[0].X, q[0].X) - Math.Min(p[1].X, q[1].X), gy = Math.Max(p[0].Y, q[0].Y) - Math.Min(p[1].Y, q[1].Y);
+                        return (gx >= -e5 && gx <= kh && -gy >= 0.8 * Math.Min(py, qy) && Math.Abs(px - qx) <= e5)
+                            || (gy >= -e5 && gy <= kh && -gx >= 0.8 * Math.Min(px, qx) && Math.Abs(py - qy) <= e5);
+                    };
+                    // Vế thang xiên (ThangXoay): khoét / tính diện tích theo 4 góc thật, làm trong hệ trục của vế (u dọc bậc) rồi xoay về.
+                    Func<Point2d[], double> dtVe = h => { Point2d[] g4; return nhanThem.ThangXoay.TryGetValue(h, out g4) ? Math.Abs(DienTichDaGiac(g4.ToList())) * m * m
+                        : (h[1].X - h[0].X) * (h[1].Y - h[0].Y) * m * m; };
                     foreach (List<Point2d> z in vung)
                     {
                         List<Point2d> kq = z;
                         bool bo = false;
-                        foreach (Point2d[] h in nhanThem.ThangBo)
+                        Func<Point2d[], bool> trongZ = h =>
                         {
                             // thang 2 vế: tâm hộp rơi vào tường giữa hai vế (vùng buồng thang ôm tường giữa thành chữ U, TESTVUNGBCHAY tầng 1 trục 1–2):
                             // xét cả tâm hai nửa hộp theo cạnh ngắn
                             bool ngH = h[1].X - h[0].X <= h[1].Y - h[0].Y;
                             double xc = (h[0].X + h[1].X) / 2, yc = (h[0].Y + h[1].Y) / 2, dx4 = ngH ? (h[1].X - h[0].X) / 4 : 0, dy4 = ngH ? 0 : (h[1].Y - h[0].Y) / 4;
-                            if (!new[] { new Point2d(xc, yc), new Point2d(xc - dx4, yc - dy4), new Point2d(xc + dx4, yc + dy4) }.Any(q => TrongDaGiac(kq, q))) continue;
-                            double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = (h[1].X - h[0].X) * (h[1].Y - h[0].Y) * m * m;
+                            return new[] { new Point2d(xc, yc), new Point2d(xc - dx4, yc - dy4), new Point2d(xc + dx4, yc + dy4) }.Any(q => TrongDaGiac(kq, q));
+                        };
+                        foreach (Point2d[] h in nhanThem.ThangBo)
+                        {
+                            if (!trongZ(h)) continue;
+                            double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).Sum(h2 => dtVe(h2));
                             if (dtH >= 0.5 * dtZ) { bo = true; buong.Add(Math.Round(dtZ, 1).ToString(CultureInfo.InvariantCulture)); break; }
-                            List<Point2d> t = KhoetHop(kq, NanHop(kq, h, 0.3 / m, 0.01 / m), 0.002 / m);
+                            Point2d[] g4;
+                            List<Point2d> t;
+                            if (nhanThem.ThangXoay.TryGetValue(h, out g4))
+                            {
+                                Vector2d u = (g4[1] - g4[0]).GetNormal();
+                                Func<Point2d, Point2d> vao = p => new Point2d(u.X * p.X + u.Y * p.Y, -u.Y * p.X + u.X * p.Y), ra = p => new Point2d(u.X * p.X - u.Y * p.Y, u.Y * p.X + u.X * p.Y);
+                                List<Point2d> zl = kq.Select(vao).ToList();
+                                Point2d[] hl = { new Point2d(g4.Min(p => vao(p).X), g4.Min(p => vao(p).Y)), new Point2d(g4.Max(p => vao(p).X), g4.Max(p => vao(p).Y)) };
+                                t = KhoetHop(zl, NanHop(zl, hl, 0.3 / m, 0.01 / m), 0.002 / m);
+                                if (t != null) t = t.Select(ra).ToList();
+                            }
+                            else t = KhoetHop(kq, NanHop(kq, h, 0.3 / m, 0.01 / m), 0.002 / m);
                             if (t == null) continue;
                             khoet.Add(Math.Round(dtZ - Math.Abs(DienTichDaGiac(t)) * m * m, 1).ToString(CultureInfo.InvariantCulture));
                             kq = t;
