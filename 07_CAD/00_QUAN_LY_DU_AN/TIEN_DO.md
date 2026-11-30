@@ -4,8 +4,14 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
 ## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
-- Người dùng dặn 30/11 tối (thắng luật tự hẹn giờ): tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; KHÔNG tự hẹn
-  giờ chạy tiếp; người dùng gõ "Chạy tiếp báo cháy" mới chạy tiếp (đọc mục này, làm BƯỚC TIẾP).
+- Người dùng dặn 30/11 tối: tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; khi gõ lại "Chạy tiếp báo cháy"
+  thì dặn thêm: "reset usage 5h thì chạy tiếp không cần hỏi" ⇒ dừng xong thì hẹn giờ (CronCreate một lần, vài phút sau giờ reset) tự làm tiếp.
+- 30/11 tối (lần chạy tiếp): workflow `wf_9d5b3803-174` (7 agent, tuần tự trên cây mã): A đơn vị + ghép tầng → B phòng L/T/đa giác → C WC / khung 5–7 →
+  cad-review (effort max) song song soát ảnh → sửa → kiểm lại. Mỗi agent commit CỤC BỘ (chưa push); báo cáo ở `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_A|B|C`,
+  `review`, `soat`, `sua`, `kiem_lai`. Bị ngắt (hết hạn mức): phiên Claude Code cùng máy chạy lại
+  `Workflow({scriptPath: "C:\Users\HP\.claude-fp\projects\c--Users-HP-OneDrive-1-Claude-1-TKPCCC\75955a88-e53e-42a8-bfc8-abbc20d4eddc\workflows\scripts\nhan-vung-bao-chay-30-11-wf_9d5b3803-174.js", resumeFromRunId: "wf_9d5b3803-174"})`
+  (agent dở tự đọc `git diff -- 07_CAD` làm tiếp); không resume được thì xem `git log` + các bao_cao.md, làm tiếp phần chưa có commit theo BƯỚC TIẾP dưới.
+  Xong workflow: phiên chính chạy `07_CAD\build.bat`, ghi LICH_SU, push, báo người dùng (gồm: 7 ô nhỏ khung 5 không có thiết bị WC thì vẫn khoanh theo luật 30/11).
 - Người dùng: "build lại việc nhận diện vùng báo cháy (vùng 1 gian phòng, hành lang); phòng không vuông vức (chữ L, đa giác) cần cách nhận diện; áp dụng + cải
   tiến skill và plugin như đã train (sảnh thông tầng, WC, lỗ thông tầng...)".
 - Soi nhanh: `nha pho.dwg` = nhà TESTVUNGBCHAY dời về gốc (dx −12731,5, dy −50022). (1) INSUNITS = INCH mà vẽ mm: rai_phong ra 69 vùng rác (bậc thang 80 m²,
