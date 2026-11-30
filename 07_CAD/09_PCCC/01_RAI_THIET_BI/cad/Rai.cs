@@ -1589,7 +1589,7 @@ namespace TKPCCC
             if (boTruc > 0) ed.WriteMessage("\n[TKPCCC] bo_net_truc=" + boTruc + " (nét liền trùng đường trục: không coi là tường).");
             List<double> soTang = nhanThem.TenTang.Select(t0 => t0.Value).Distinct().OrderBy(t0 => t0).ToList();
             if (soTang.Count >= 2) ed.WriteMessage("\n[TKPCCC] mat_bang_tang=" + string.Join(",", soTang.Select(t0 => t0.ToString(CultureInfo.InvariantCulture)))
-                + " (quét nhiều tầng: tầng nhận theo tên mặt bằng; khung trục chỉ áp cho mặt bằng có trục; tầng ngay dưới ô X thông tầng lấy vùng như tầng trên).");
+                + " (quét nhiều tầng: tầng nhận theo tên mặt bằng; khung trục chỉ áp cho mặt bằng có trục; phần tầng ngay dưới ô X thông tầng tách khỏi phòng, không vùng: cách hiểu 28/11, chờ người dùng chốt).");
             if (loaiTran == 2 && vung.Count == 0)
             {
                 ed.WriteMessage("\nVừa có vừa không trần: vẽ polyline kín layer " + LAYER_VUNG + " quanh từng vùng (vùng có trần không vẽ dầm) rồi chọn cả vùng lẫn line dầm.");
@@ -1612,7 +1612,7 @@ namespace TKPCCC
                 ed.WriteMessage("\n[TKPCCC] thong_tang=" + nhanThem.ThongTang.Count + " m2=" + string.Join(",", nhanThem.ThongTang.Select(o =>
                     Math.Round(Math.Abs(DienTichDaGiac(o)) * m * m, 1).ToString(CultureInfo.InvariantCulture)
                     + "(" + Math.Round((o.Max(q => q.X) - o.Min(q => q.X)) * m, 1).ToString(CultureInfo.InvariantCulture) + "x" + Math.Round((o.Max(q => q.Y) - o.Min(q => q.Y)) * m, 1).ToString(CultureInfo.InvariantCulture) + ")@" + Math.Round(TamO(o).X).ToString(CultureInfo.InvariantCulture)
-                    + "," + Math.Round(TamO(o).Y).ToString(CultureInfo.InvariantCulture))) + " (ô dấu X lớn = sảnh / lỗ thông tầng: VÙNG RẢI RIÊNG, đầu báo, đầu phun"
+                    + "," + Math.Round(TamO(o).Y).ToString(CultureInfo.InvariantCulture))) + " (ô dấu X lớn = sảnh / lỗ thông tầng: VÙNG RẢI RIÊNG (quét nhiều tầng: xem o_x_nhieu_tang, ô dưới ram / dưới cột lỗ không vùng), đầu báo, đầu phun"
                     + " của vùng này lắp ở ĐỈNH sảnh thông tầng; hành lang, ô giáp sảnh là vùng riêng, lắp ở trần tầng đó).");
             if (gach.Count > 0) ed.WriteMessage("\n[TKPCCC] gach_cheo=" + gach.Count + " (hatch gạch chéo = công trình hiện hữu: Enter mọi phòng thì bỏ qua).");
             bool veVung = vung.Count == 0;
@@ -1621,6 +1621,7 @@ namespace TKPCCC
             HashSet<List<Point2d>> coLo = new HashSet<List<Point2d>>(); // vùng có lỗ nối ra viền bằng khe (ChieuThongTang): không làm gọn
             bool tatCa = false; // Enter = mọi phòng (không bấm điểm từng phòng)
             List<List<Point2d>> xKhong = new List<List<Point2d>>(), xVung = new List<List<Point2d>>(), xMoThem = new List<List<Point2d>>(); // ô X không rải / là vùng riêng / lỗ nhỏ mới (PhanTangX)
+            Dictionary<string, Vector2d> doiTang = new Dictionary<string, Vector2d>(); // dời giữa các tầng (PhanTangX tính trên phòng chưa khoét, ChieuThongTang dùng lại)
             HashSet<List<Point2d>> sanhThang = new HashSet<List<Point2d>>(); // sảnh trước thang bộ đầu hành lang (GopMatNho): vùng riêng, không bỏ như sảnh thang máy
             if (veVung)
             {
@@ -1647,6 +1648,9 @@ namespace TKPCCC
                             ed.WriteMessage("\n[TKPCCC] phong_ten=" + phongTen.Count + " m2=" + string.Join(",", phongTen.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                                 + " (mặt nhỏ / hẹp có chữ tên phòng: vẫn là phòng, có vùng).");
                         }
+                        // Review 28/11: mặt chỉ là phòng nhờ chữ tên (tự nó hẹp / nhỏ, vd ô khung tên "P. GIÁM ĐỐC" 2 x 0,8 m) không hưởng L8 (ngoài trục, cụm nhỏ).
+                        // Xét theo hình (GopMatNho dựng lại danh sách mặt, không so theo tham chiếu).
+                        Func<List<Point2d>, bool> coTenL8 = f0 => nhanThem.TenPhong.Any(p => TrongDaGiac(f0, p)) && PhongThat(new List<List<Point2d>> { f0 }, m).Count > 0;
                         int gopSanh, gopNho, oCua;
                         pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang);
                         if (sanhThang.Count > 0) ed.WriteMessage("\n[TKPCCC] sanh_thang_bo=" + sanhThang.Count + " m2=" + string.Join(",", sanhThang.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
@@ -1656,7 +1660,7 @@ namespace TKPCCC
                             + " (sảnh nhỏ trước WC, ô giao, đoạn hành lang chỉ ngăn bằng khe hở: gộp vào phòng / hành lang kề).");
                         // Người dùng 28/11: quét nhiều tầng thì ô X xét theo cột lỗ (tầng cao nhất có X mới có vùng; ô cỡ giếng trên phòng có cửa = lỗ thông tầng).
                         List<string> ghiX = new List<string>();
-                        PhanTangX(pt, mat, nhanThem, oX, m, xKhong, xVung, xMoThem, ghiX);
+                        PhanTangX(pt, mat, nhanThem, oX, m, xKhong, xVung, xMoThem, ghiX, v.he == "BC" ? nhanThem.RamDoc : new List<Point2d[]>(), doiTang);
                         foreach (string d0 in ghiX) ed.WriteMessage("\n[TKPCCC] " + d0 + " (quét nhiều tầng: tầng cao nhất có X của cột lỗ là vùng riêng, tầng dưới không vùng; X ở mọi tầng = giếng).");
                         if (nhanThem.OXNho.Count > 0) ed.WriteMessage("\n[TKPCCC] o_x_net_khuat=" + nhanThem.OXNho.Count + " (ô dấu X nét khuất cỡ giếng: hộp kỹ thuật, lỗ nhỏ: không rải, khoét khỏi phòng kề).");
                         loaiTru.AddRange(xKhong.Where(o => !oX.Contains(o)));
@@ -1681,7 +1685,7 @@ namespace TKPCCC
                                 cumTruc = new HashSet<int>(Enumerable.Range(0, vung.Count).Where(i => trongTruc(DiemTrongMat(vung[i]))).Select(i => cumP[i]));
                             }
                             // L8 (người dùng duyệt 20/11): phòng có chữ tên phòng ("VĂN PHÒNG"...) nằm ngoài trục vẫn giữ (2 văn phòng ở góc ngoài khối xưởng bị bỏ sót).
-                            vung = vung.Where((f0, i) => trongTruc(DiemTrongMat(f0)) || nhanThem.TenPhong.Any(p => TrongDaGiac(f0, p)) || (cumTruc != null && !cumTruc.Contains(cumP[i]))).ToList();
+                            vung = vung.Where((f0, i) => trongTruc(DiemTrongMat(f0)) || coTenL8(f0) || (cumTruc != null && !cumTruc.Contains(cumP[i]))).ToList();
                             if (vung.Count < truoc) ed.WriteMessage("\n[TKPCCC] bo_ngoai_truc=" + (truoc - vung.Count) + " (phòng ngoài đường trục ngoài cùng: không phân vùng; cần rải thì bấm điểm trong phòng đó).");
                         }
                         // Mọi phòng thật (kể cả WC, thang sắp bỏ) để xét "bên kia mép có phòng không" (hành lang bên); mặt ngoài trục (lam, mái đua) không tính.
@@ -1866,7 +1870,7 @@ namespace TKPCCC
                             Point2d c = DiemTrongMat(f0);
                             return (double.IsNaN(khungTruc[0]) || (c.X >= khungTruc[0] && c.X <= khungTruc[2])) && (double.IsNaN(khungTruc[1]) || (c.Y >= khungTruc[1] && c.Y <= khungTruc[3]));
                         }).ToList();
-                        vung = CumChinh(vung, 2 / m, out boPhong, out boCum, f0 => nhanThem.TenPhong.Any(p => TrongDaGiac(f0, p)), TEN_PHONG_GAN_M / m);
+                        vung = CumChinh(vung, 2 / m, out boPhong, out boCum, coTenL8, TEN_PHONG_GAN_M / m);
                         List<List<Point2d>> lai = trongKhung.Where(f0 => !vung.Contains(f0)).ToList();
                         if (lai.Count > 0) { vung.AddRange(lai); boPhong -= lai.Count; boCum = Math.Min(boCum, boPhong); }
                         if (boPhong > 0) ed.WriteMessage("\n[TKPCCC] bo_cum=" + boCum + " phong=" + boPhong + " (cụm phòng nhỏ tách xa mặt bằng chính: hình chi tiết, mặt cắt; cần rải thì bấm điểm trong phòng).");
@@ -1911,15 +1915,15 @@ namespace TKPCCC
                     if (ghiKx.Count > 0) ed.WriteMessage("\n[TKPCCC] tach_o_x=" + ghiKx.Count + " m2=" + string.Join(";", ghiKx) + " (ô X không gộp với phòng kề: khoét hộp ô X khỏi phòng; ô X là vùng riêng thì thêm vùng ô).");
                     if (ghiRam.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_ram_doc=" + ghiRam.Count + " m2=" + string.Join(";", ghiRam) + " (ram dốc: chevron nét xiên lặp đều hoặc chữ RAM / DỐC: không vùng, không đầu báo, không gộp vào vùng kề).");
                 }
-                // Người dùng 25/11: quét nhiều tầng (Enter mọi phòng), tầng trên có ô X thông tầng mà tầng ngay dưới không có: vùng tầng dưới ở đó lấy như vùng
-                // ô X tầng trên. Sau LamGon: phòng chưa làm gọn có thể tự chạm (khe cửa 100 mm của kho gầm thang Karaoke 123 tầng 1), Region không dựng được.
+                // Người dùng 25/11: quét nhiều tầng (Enter mọi phòng), tầng trên có ô X thông tầng mà tầng ngay dưới không có: phần tầng dưới ở đó tách khỏi
+                // phòng (cách hiểu 28/11: không vùng, xem ChieuThongTang). Sau LamGon: phòng chưa làm gọn có thể tự chạm (khe cửa 100 mm của kho gầm thang Karaoke 123 tầng 1), Region không dựng được.
                 if (tatCa)
                 {
                     List<string> chieu = new List<string>();
-                    vung = ChieuThongTang(vung, nhanThem, xVung, xKhong.Concat(xVung).ToList(), m, coLo, chieu);
+                    vung = ChieuThongTang(vung, nhanThem, xVung, xKhong.Concat(xVung).ToList(), m, coLo, chieu, doiTang);
                     if (chieu.Count > 0) ed.WriteMessage("\n[TKPCCC] chieu_thong_tang=" + chieu.Count + " " + string.Join("; ", chieu)
-                        + " (tầng dưới sảnh thông tầng không có dấu X: vùng ở đó lấy đúng như vùng ô X tầng trên, đầu báo / đầu phun lắp ở ĐỈNH sảnh;"
-                        + " phần còn lại của phòng là vùng riêng, lắp ở trần tầng đó; vế thang cạnh sảnh bỏ).");
+                        + " (tầng dưới sảnh thông tầng không có dấu X: phần dưới ô X tầng trên tách khỏi phòng, không vùng (đầu báo / đầu phun lắp ở tầng cao nhất"
+                        + " có X; cách hiểu 28/11, chờ người dùng chốt); phần còn lại của phòng là vùng riêng, lắp ở trần tầng đó; vế thang cạnh sảnh bỏ).");
                 }
                 // L7 (người dùng duyệt 19/11, nhà văn phòng 2 Quyết Thắng): thang bộ trong phòng khoét ra như lỗ thông tầng, cạnh vuông theo hộp ký hiệu thang,
                 // cạnh hộp cách tường ≤ 0,3 m nắn ra sát tường. Thang chiếm ≥ 50 % phòng = buồng thang (người dùng 16/11: không đặt đầu báo): bỏ cả phòng.

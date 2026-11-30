@@ -6,6 +6,45 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 ## 28/11: DỰNG VÙNG "ENTER MỌI PHÒNG" THEO LUẬT 28/11 (TESTVUNGBCHAY) — ĐÃ COMMIT TẠM (dừng 87 % hạn mức 5 giờ), cad-review CÓ 1 CHẶN: CHƯA CHỐT MỐC
 **VIỆC TIẾP (phiên sau làm ngay, không hỏi):** giao `cad-lap-trinh` (Opus, effort high) sửa theo cad-review 28/11 dưới đây: CHẶN 1 trước, rồi NÊN SỬA 2–9;
 chay_thu + thu_mcp TAT CA DAT; chạy lại `cad-review` (Opus effort max) một lần; ghi file này + LICH_SU, commit, push. Mục 10 (bộ lọc layer xref) để mốc riêng sau.
+**30/11 cad-lap-trinh SỬA THEO REVIEW (chưa commit):** XONG 1–9, 11b, 13, 14 (mã + tài liệu + test), build.bat OK, ảnh + 2 DWG bản chép `12_KET_QUA/TESTVUNGBCHAY/` cập nhật.
+  **30/11 cad-review LẦN 2** (`scratchpad/review2_30_11.md`, 1 CHẶN + 4 NÊN SỬA): cad-lap-trinh đang sửa, xong mỗi mục ghi dưới đây.
+  - R2-1 XONG (CHẶN): `KhoetOX` dải khe 0,5 → 1 m (= rongMin PhongThat): đuôi 0,55 m (R7b) 1 vùng 14,33 → 14,33 + 7,32. Test E49b.
+  - R2-2 XONG `ChieuThongTang`: tầng tính theo cụm gồm cả ô X. TESTVUNGBCHAY 2 tầng báo cháy: dải 6,66 giữ → bỏ (5,04 dưới ô lửng + 1,62 vụn), như sprinkler;
+    2 tầng 23 → 22 vùng. Phép kiểm dải chay_thu đổi theo, ghi "chờ người dùng chốt".
+  - R2-3 XONG nhãn ram: DỐC là ram trừ nhãn có "i=", "PHỄU" hoặc % < 5 (shortcut ngưỡng 5 %, chờ người dùng). "DỐC LÊN", "DỐC 15%" lại là ram. E54 (phép kiểm dương: DOC 1:8, RAM DOC, DOC LEN, DOC 15%).
+  - R2-4 XONG TIEN_DO: sửa 2,2 m² (ô lệch 21,76 @74960,57275), cơ chế cụm NaN, số DAT lần 1 = 247.
+  - R2-5 XONG: `ChieuThongTang` dùng dời tầng của `PhanTangX` (khoá "tầng dưới/tầng trên"; sprinkler sảnh 12,11 → 12,12 vì dời +617 thay +667);
+    dòng `chieu_thong_tang` thêm `bo_vun=` (mảnh vụn PhongThat bỏ, giữ nguyên bo_duoi_lo cho phép kiểm cũ); dòng `thong_tang=` ghi rõ quét nhiều tầng xem o_x_nhieu_tang.
+    Không làm (bài giao): trục DASHED (mốc lọc layer), ô khung tên 5 x 2 m cách 9 m (R9 vẫn 10 + 24), dải khe 0,39 m.
+  - Kiểm lần 2: chay_thu 249 DAT TAT CA DAT (+E49b, E54); thu_mcp 11 DAT TAT CA DAT; bản vẽ thật 9,6 s; Quyết Thắng 25/57; Karaoke T2 16, T1+T2 30 (49,88);
+    TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29; hoc_bao_chay 25/30/30/26/79 → 26/30/30/26/79 (khung 3 thêm dải 6,66 khi quét một tầng).
+    build.bat OK; 2 DWG + 3 PNG `12_KET_QUA/TESTVUNGBCHAY/` làm lại (ảnh tầng 1 2 tầng: dải trục 7–8 không vùng). Chưa commit; tiếp: cad-review lần 3.
+  **BƯỚC TIẾP (cũ, sau khi xong review lần 2):** `cad-review` (Opus effort max) chạy lại một lần trên diff so 79982ea; đạt thì commit + push (cad-lap-trinh KHÔNG commit). Mục 10 (bộ lọc layer xref) mốc riêng.
+  CHỜ NGƯỜI DÙNG: (a) dải trước cửa 2 cánh tầng 1 trục 7–8 dưới ô X lửng (dưới); (b) luật 26/11 hay 28/11 (2) cho phòng trống nhỏ (mục 7); (c) cách hiểu
+  "phần dưới ô X không vùng" (E31, Karaoke 30 vùng); (d) sảnh thang bộ tầng 1 trục 4–5 (mục 13).
+  - 1 XONG: `KhoetOX` mảnh ≥ 1 m² bị `PhongThat` bỏ thì trừ dải khe ≤ 0,5 m (`DaiKhe`, hàm chung mới `TruDai`) rồi xét lại, lấy kết quả giữ nhiều m² hơn.
+    TESTVUNGBCHAY tầng 1 trục 7–8: quét 1 tầng 22,21 → 6,66 + ô 14,31 (trước chỉ ô); quét 2 tầng → 6,66 (ô X không vùng, mai_ram; lần 2 dải bỏ, xem R2-2); 2 tầng 22 → 23 vùng; lửng 11.
+    Test: E49 (phòng chữ L + X 0,39 m) + 2 phép kiểm bản chép (quét tầng 1 thêm vào tvb.json, điểm 44900,61000 có m²).
+  - 2 XONG `CacMat`: có ký hiệu cửa trong khe (`cuaTrong`, nới 50 mm) thì luật `napDau` (hai nắp) và `giuaMat` (nắp tới giữa mặt) không áp: E50 (E41 + cửa 2 cánh) 22,8 → 7,8 + 15.
+  - 3 XONG chữ ram: "DỐC" chỉ nhận khi đứng riêng hoặc kèm tỉ lệ "1:n" ("DỐC 1%" không); "RAM…" như cũ. E51 1 → 2 vùng.
+  - 4 XONG `NetKhuat`: không gom nét kiểu gạch chấm (`NetTruc`: có chấm hoặc gạch dài ngắn lệch > 1,5 lần: CENTER, DASHDOT, PHANTOM, ISO 04…). E53 nhà xoay 45° 0 → 2 x 312,51.
+  - 5 XONG L8 (`bo_ngoai_truc`, `CumChinh`): chỉ mặt có chữ tên VÀ tự qua `PhongThat` mới được giữ (`coTenL8`, Rai.cs); ô khung tên "P. GIAM DOC" 2 x 0,8 m bỏ. E52 2 → 1 vùng.
+  - 6 XONG `PhanTangX` thêm tham số `ram` (Rai.cs truyền `RamDoc` chỉ khi BC). TESTVUNGBCHAY sprinkler 2 tầng: mai_ram 1 → 0, sảnh tầng 1 trục 7–8 có vùng 12,12
+    (14,31 trừ 2,19 m² dưới ô X lửng LỆCH 21,76 m² @74960,57275; sửa theo review lần 2, trước ghi nhầm ô 13 m²). Phép kiểm mới (tvb.json thêm lượt SPR_DAU_DOWN s 3,6).
+    Dải 6,66 m² trước cửa 2 cánh tầng 1 nằm ~5 m² DƯỚI ô X thông tầng lửng 13 m² @80251,60497 (dời tầng thật −36113, +617). Lần 1 báo cháy 2 tầng giữ dải
+    là do dải tách thành cụm riêng không tên tầng (NaN: bỏ ô X 14,31 mai_ram làm hộp dải cách vùng tầng 1 gần nhất 2,15 m > 2 m), KHÔNG phải "cột lỗ tiếp"
+    như lần 1 ghi; sprinkler (ô X là vùng nối dải vào cụm tầng 1) thì bỏ. Đã sửa ở R2-2 dưới: hai hệ cùng bỏ dải (cách hiểu của Claude, chờ người dùng).
+  - 7, 8 XONG tài liệu `phong_vung.md`: luật 28/11 (2) chỉ làm ca lửng trục 3–4, phòng trống ≤ 5 m² cửa mở vào phòng vẫn bỏ như WC riêng (luật 26/11 hay 28/11 (2)
+    thắng: CHỜ NGƯỜI DÙNG); luật 9f thêm "THAY 28/11" trỏ `tuong_cot.md`. `cua_thang_khu.md` ghi các sửa 1–4, 6, 14.
+  - 9 XONG `chay_thu.ps1`: P.giặt 3–4 m², ô X lệch lửng 19,5–19,9, ô lửng 6–7/B–C 6,8–7,2, ô 3–4 2,3–2,6, E47 thông tầng 24,2 + 1 vùng, Karaoke T1+T2 49,88 đúng.
+  - 11b XONG: chú thích `ChieuThongTang`, dòng in `chieu_thong_tang`, E31 / Karaoke trong chay_thu ghi "cách hiểu của Claude 28/11, chờ người dùng chốt".
+  - 13 GHI RÕ (chỗ lùi so HEAD 3e7f9fc): tầng 1 trục 4–5 sảnh thang bộ HEAD có vùng 1,2 m² (27148–28348 x 59225–60225, `o_nho_qua_cua`); nay KHÔNG vùng, chỉ in
+    `sanh_thang_bo_vun=` 1,9 m² @28275,59725 (sảnh bị khe khép ngang cắt vụn). Người dùng duyệt ảnh rồi vẽ tay `PCCC_VUNG` hoặc giao sửa riêng.
+  - 14 XONG `DoiTang`: nhánh phụ (cặp đưa hộp phủ ≥ 80 %) lấy trung vị như nhánh chính; nhánh "dời theo tâm hộp" ghi vào `cua_thang_khu.md`.
+  - Kiểm (lần 1): chay_thu 247 DAT TAT CA DAT (review lần 2 đếm lại; E49–E53 + 4 phép kiểm bản chép mới); thu_mcp 11 DAT TAT CA DAT; bản vẽ thật 10,1 s; Quyết Thắng 25/57; Karaoke T2 16,
+    T1+T2 30; TESTVUNGBCHAY lửng 11, 2 tầng 23 (22 → 23: dải 6,66 trục 7–8), quét tầng 1 12.
+    hoc_bao_chay 7 khung (`rai_phong chi_vung`, bản chép): trước 25/30/30/26/79, nay 26/30/30/26/79; khác duy nhất khung 3 thêm dải 6,66 (mục 1); m² các khung khác
+    trùng khít. Dòng in `mat_bang_tang=` / `chieu_thong_tang=` sửa chữ cho khớp cách hiểu 28/11. Chưa kiểm: AutoCAD thật, thu_gui (AutoCAD đang mở).
 **cad-review 28/11** (chay_thu 239 DAT, thu_mcp 11 DAT; bản vẽ thật 12,2 / 11,7 s, HEAD 11,5 / 10,1 s; dòng dauXuyen Karaoke ABC 21/11 giống HEAD):
   1. CHẶN `NhanVung.cs` ~1595 `KhoetOX`: khoét ô X xong, mảnh phòng còn lại có đuôi hẹp (2A/P < 1 m) bị `PhongThat` bỏ cả, không dòng báo. TESTVUNGBCHAY
      tầng 1 trục 7–8, hop [10000,48000,48000,68000]: HEAD 1 vùng chữ L 22,21 m²; mã mới chỉ còn ô 14,31, dải 1,5 x 4,4 m trước cửa 2 cánh cạnh thang

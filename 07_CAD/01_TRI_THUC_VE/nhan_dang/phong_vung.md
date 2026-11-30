@@ -46,8 +46,11 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (3) Lỗ thông tầng nhiều tầng: `cua_thang_khu.md` gạch 28/11. Ram dốc: `cua_thang_khu.md` mục Khu không đặt đầu báo. Cột lồi: `tuong_cot.md` 28/11.
   (4) Sảnh trước thang và hành lang thông nhau: hai vùng riêng, ranh là đường ảo vuông góc trục hành lang tại mép buồng thang / giếng thang máy
   (spec người dùng dán 28/11, mục 4). Không phân định được thì để nguyên và in dòng báo.
-  Plugin ĐÃ LÀM 28/11: (2) phòng trống trục 3–4 / A–B lửng một vùng 10,17 m² (trước chẻ 5,95 + mất nửa phải): nắp đầu tường không khép khe
-  (`cua_thang_khu.md` mục Cửa), hộp kỹ thuật có X khoét ra. (4) `GopMatNho` (a): mặt nhỏ bị `PhongThat` bỏ nằm ở ĐẦU hành lang (dọc trục hành lang,
+  Plugin ĐÃ LÀM 28/11: (2) CHỈ ca lửng: phòng trống trục 3–4 / A–B lửng một vùng 10,17 m² (trước chẻ 5,95 + mất nửa phải): nắp đầu tường không khép khe
+  (`cua_thang_khu.md` mục Cửa), hộp kỹ thuật có X khoét ra. CHƯA làm phần "vẫn khoanh dù nhỏ": phòng trống ≤ 5 m², không chữ, cửa chỉ mở vào phòng
+  khác vẫn bị bỏ như WC riêng (`bo_wc_trong_phong`, luật 26/11 ở dưới; review 28/11 ca phòng trống 1,5 x 2 m mở vào phòng 6 x 4 m: 1 vùng). Luật 26/11
+  hay 28/11 (2) thắng: CHỜ NGƯỜI DÙNG CHỐT. Phần chữ "P." / `phong_ten` (dưới) ô nhỏ chỉ là phòng nhờ chữ không được giữ bởi L8 (review 28/11: ô khung
+  tên "P. GIÁM ĐỐC" 2 x 0,8 m ngoài mặt bằng không thành vùng). (4) `GopMatNho` (a): mặt nhỏ bị `PhongThat` bỏ nằm ở ĐẦU hành lang (dọc trục hành lang,
   chung ≥ 1/2 bề rộng) và cách hộp thang bộ ≤ 0,6 m thì thành vùng riêng (cả khi nối qua ô cửa thang), không gộp ở (b), không bị bỏ như sảnh thang
   máy hay WC riêng; in `sanh_thang_bo=N m2=..`. Sau `LamGon` nối sảnh tới mép hành lang (khe ≤ 0,3 m, `NoiSanhThang`) cho hai vùng chung cạnh.
   TESTVUNGBCHAY lửng: hành lang 15,73 → 12,48 + sảnh 2,5 m², chung cạnh x 63060. Sảnh thang máy (trước cabin) vẫn không vùng. Test E46.
@@ -121,7 +124,8 @@ Gộp bằng `net` `PCCC_VUNG` `kin`, xoá mảnh theo handle. Xong thì đếm 
    lệch thật, không dời cạnh đúng ra giữa tường. Báo người dùng bằng bảng đó (đỡ một vòng hỏi lại).
    (f) CỘT TO HƠN TƯỜNG: KHÔNG lấy mặt cột làm cạnh vùng (người dùng 27/11, TESTBCHAY T2 dãy dưới, tường ngăn WC giữa hai phòng): cột 300
    (x 349465..349765) đầu tường ngăn 200 (mặt thật 349515 / 349715); AI kéo cạnh hai vùng theo mặt cột xuống suốt chiều dài tường nên mỗi bên hở 50 mm.
-   Đúng: cạnh vùng theo mặt TƯỜNG; chỉ đoạn sát cột mới khấc theo mặt cột (cột lồi ≤ 150 mm thì kẹp thẳng mặt tường, như luật 8). Nguyên nhân sót:
+   THAY 28/11 (người dùng, `tuong_cot.md` gạch 28/11): cột lồi ra bao nhiêu cũng KHÔNG khấc, vùng kẹp thẳng theo mặt tường; câu dưới chỉ còn để biết lịch sử.
+   Đúng (cũ): cạnh vùng theo mặt TƯỜNG; chỉ đoạn sát cột mới khấc theo mặt cột (cột lồi ≤ 150 mm thì kẹp thẳng mặt tường, như luật 8). Nguyên nhân sót:
    `doc` mặc định chỉ trả nét nằm TRỌN trong `hop`, nét tường dài vượt hộp soi không hiện, chỉ thấy cột. Soi tường quanh cạnh vùng LUÔN dùng
    `"cat":true` (plugin thêm 27/11, test `chay_thu.ps1` "doc cat:true"); không thấy nét tường thì chụp `anh` sát (≤ 0,5 m) đo mặt hatch, không đoán theo cột.
 10. VÁCH VÀ LAN CAN (người dùng chốt 27/11, THAY mục 8 "Soát" ngày 23/11 cho lan can): "khi nào đó là vách thì mới chạm tới mép vách, còn lan can

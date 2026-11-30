@@ -933,3 +933,22 @@ CHẶN: `KhoetOX` khoét ô X làm `PhongThat` bỏ mảnh phòng còn lại có
 cả). NÊN SỬA: napDau bỏ qua ký hiệu cửa trong khe; "DỐC 1%" thành ram; NetKhuat gom trục CENTER; "P. GIAM DOC" khung tên thành vùng; ram áp cả sprinkler;
 tài liệu phòng trống nhỏ / luật 9f lệch mã; chay_thu kiểm lỏng. Bộ lọc layer xét cả tên file xref ("TRUC") là gốc lỗi P.104: mốc riêng. Danh sách đủ
 ở TIEN_DO mục 28/11. Hạn mức 5 giờ 87 % → dừng, commit tạm (mốc CHƯA chốt), push; hẹn làm tiếp sau reset 19:00.
+
+## 2026-11-30 — sửa theo cad-review 28/11 (cad-lap-trinh)
+- Mục 1 (CHẶN) `KhoetOX`: mảnh còn lại sau khoét ô X có đuôi hẹp bị `PhongThat` bỏ. Nay mảnh ≥ 1 m² bị bỏ thì trừ dải khe ≤ 0,5 m giữa mép ô và cạnh phòng
+  song song (`DaiKhe`; vòng trừ tách thành `TruDai`, `ChieuThongTang` dùng chung) rồi xét lại. Kiểm: ca R7 của review 1 → 2 vùng (6,63 + 14,33);
+  TESTVUNGBCHAY bản chép (DLL tạm): quét tầng 1 22,21 → 6,66 + ô 14,31; quét 2 tầng 6,66, ô X không vùng; lửng 11 vùng; 2 tầng 23 vùng. Thêm E49 + 2 phép kiểm.
+- Mục 2–6: `CacMat` khe có ký hiệu cửa không áp `napDau` / `giuaMat` (E50); "DỐC" chỉ đứng riêng hoặc "1:n" (E51); `NetTruc` không gom nét gạch chấm vào
+  `NetKhuat` (E53); L8 chỉ cho mặt có tên mà tự là phòng (`coTenL8`, E52); `PhanTangX` xét ram chỉ khi báo cháy (phép kiểm sprinkler 2 tầng TESTVUNGBCHAY).
+  Kiểm bằng ca R1b, R3, R4, R5 của review (DLL tạm): đều ra như kỳ vọng. Phát hiện: dải trước cửa 2 cánh tầng 1 nằm dưới ô X lửng 13 m²; báo cháy giữ, sprinkler bỏ (ghi TIEN_DO).
+- Mục 7, 8 (tài liệu `phong_vung.md`), 9 (chay_thu kiểm m²), 11b (chú thích "cách hiểu của Claude"), 13 (ghi chỗ lùi sảnh thang bộ tầng 1 trục 4–5 vào TIEN_DO),
+  14 (`DoiTang` nhánh phụ trung vị + tài liệu nhánh tâm hộp). Không làm mục 10 (bộ lọc layer xref: mốc riêng).
+  Kiểm: chay_thu 246 DAT, thu_mcp 11 DAT (TAT CA DAT cả hai); bản vẽ thật 10,1 s; Quyết Thắng 25/57; Karaoke T2 16, T1+T2 30; TESTVUNGBCHAY lửng 11, 2 tầng 23.
+  hoc_bao_chay 7 khung: 25/30/30/26/79 → 26/30/30/26/79 (khung 3 thêm dải 6,66; còn lại m² trùng khít). build.bat OK; ảnh + 2 DWG bản chép TESTVUNGBCHAY làm lại
+  bằng DLL bundle (lửng 11, 2 tầng 23). Chưa commit (chờ cad-review). Chưa kiểm: AutoCAD thật, thu_gui.
+- cad-review lần 2 (1 CHẶN, 4 NÊN SỬA). R2-1: `KhoetOX` dải khe 0,5 → 1 m; đuôi 0,55 m giữ mảnh 7,32 m² (E49b).
+- R2-2: `ChieuThongTang` tính cụm gồm cả ô X (dải 6,66 TESTVUNGBCHAY báo cháy 2 tầng hết giữ nhờ cụm NaN: bỏ như sprinkler, 23 → 22 vùng). R2-3: nhãn DỐC
+  lại là ram trừ thoát nước ("i=", PHỄU, % < 5), E54. R2-4: sửa TIEN_DO lệch mã. R2-5: dời tầng dùng của PhanTangX, `bo_vun=`, chữ dòng thong_tang.
+  Kiểm nhanh (DLL tạm): R7b 7,32 + 14,33, R7c 6,89 + 14,33, R8a–d đều bo_ram_doc; TESTVUNGBCHAY lửng 11, 2 tầng 22, tầng 1 12, sprinkler 29.
+  Kiểm lần 2: chay_thu 249 DAT, thu_mcp 11 DAT (TAT CA DAT); bản vẽ thật 9,6 s; mốc cũ giữ; hoc_bao_chay 26/30/30/26/79; build.bat OK; ảnh + DWG bản chép
+  làm lại (2 tầng 22 vùng). Chưa commit, chưa kiểm AutoCAD thật / thu_gui.
