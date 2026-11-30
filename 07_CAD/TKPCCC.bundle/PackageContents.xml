@@ -28,6 +28,7 @@
         <Command Local="PCCC_DAYBC" Global="PCCC_DAYBC" />
         <Command Local="PCCC_DOIBLOCK" Global="PCCC_DOIBLOCK" />
         <Command Local="PCCC_DOIDN" Global="PCCC_DOIDN" />
+        <Command Local="PCCC_DIENTICH" Global="PCCC_DIENTICH" />
         <Command Local="PCCC_GAN" Global="PCCC_GAN" />
         <Command Local="PCCC_HELP" Global="PCCC_HELP" />
         <Command Local="PCCC_KHUVUC" Global="PCCC_KHUVUC" />

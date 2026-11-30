@@ -35,7 +35,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
 │  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
 │  └─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
-├─ 10_TIEN_ICH/          cad/ TienIch.cs (PCCC_KT, TRUNG, LOPCHUAN, DANHSO, XOAY, TYLE, DOIBLOCK, CANDIM, DOIDN, TACHVUNG, KHUVUC, THOATNAN) · ui/ BangTienIch.cs (PCCC_TIENICH)
+├─ 10_TIEN_ICH/          cad/ TienIch.cs (PCCC_KT, TRUNG, LOPCHUAN, DANHSO, XOAY, TYLE, DOIBLOCK, CANDIM, DOIDN, TACHVUNG, KHUVUC, DIENTICH, THOATNAN) · ui/ BangTienIch.cs (PCCC_TIENICH)
 ├─ 11_BAN_QUYEN/         HUONG_DAN.md · cad/ BanQuyen.cs · ui/ BanQuyenUi.cs (PCCC_BANQUYEN) · keygen/ KeyGen.cs -> 17_KEYGEN/TKPCCC.KeyGen.exe, keygen.py, apps_script/Code.gs
 ├─ 12_BOT_CHAT/          PLUGIN RIÊNG -> TKPCCC_BotChat.bundle (lệnh TKBOTCHAT, TKBOTCHON); build gom cả cây con:
 │                        01_KHUNG_CHAT/ (LenhBotChat.cs palette + theo dõi chọn; BotChat.cs khung, nhập, bong bóng, menu +, Cài đặt; GiaoDienChat.cs widget) · 02_MAY_AI_MODEL/ (MayAi.cs: Claude / Antigravity, model, effort, gọi CLI, đọc dòng; DanhMucModel.cs)
@@ -81,7 +81,10 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Kiểm vùng mù đầu báo (`PCCC_KT`) và các tiện ích chỉnh sửa, kiểm tra (`PCCC_TRUNG`, `PCCC_LOPCHUAN`, `PCCC_DANHSO`, `PCCC_XOAY`, `PCCC_TYLE`, `PCCC_DOIBLOCK`, `PCCC_CANDIM`, `PCCC_DOIDN`) | `10_TIEN_ICH/cad/TienIch.cs` |
 | Trang con ADIM 5 bước (layer, DimStyle, lọc, phương) | `08_KICH_THUOC/ui/BangAdim.cs`; lệnh `08_KICH_THUOC/cad/Dim.cs` (`AdimPhuong`) |
 | Thẻ phân hệ Chữa cháy, Thống kê (lưới thẻ) | `05_NEN_TANG/ui/PhanHe.cs` (thêm thẻ = 1 dòng) |
-| Trang Tiện ích của palette (`PCCC_TIENICH`: 27 thẻ, mã tắt, nhóm) | `10_TIEN_ICH/ui/BangTienIch.cs`, mảng `THE` (thêm thẻ = 1 dòng) |
+| Trang Tiện ích của palette (`PCCC_TIENICH`: 31 thẻ, mã tắt, nhóm) | `10_TIEN_ICH/ui/BangTienIch.cs`, mảng `THE` (thêm thẻ = 1 dòng) |
+| Diện tích phòng `PCCC_DIENTICH` (thẻ DT Tiện ích: ranh tường + cửa, vách lửng không chia, layer `PCCC_DIEN_TICH`) | `10_TIEN_ICH/cad/TienIch.cs` (`DienTichPhong`, lõi `VungTaiDiem` ở `07_KIEN_TRUC/cad/NhanVung.cs`); luật `01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục "Diện tích phòng" |
+| PCCC_RAI hai bước (lần 1 chỉ vẽ vùng, lần 2 hỏi `Rai` / `NhanLai` rồi rải theo vùng có sẵn) | `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` (`RaiTay`, `VungTrongChon`; biến `TKPCCC_RAI_MOT_BUOC` chỉ cho test cũ) |
+| Hành lang một vùng (gộp hai mặt hành lang qua khe không cửa), cửa trượt, vách lửng khép khe khi rải | `07_KIEN_TRUC/cad/MiengPhong.cs` (bước (e), `hlGop`); `NhanVung.cs` (`CanhTruot` trong `GomCua`; `CacMat` bước 1b tham số `khepVach`) |
 | Vùng loại trừ `PCCC_LOAITRU`, ống gió (layer ONG_GIO / DUCT, đầu báo dịch ra), vẽ tạm xem trước `PCCC_XEM_TRUOC` của `PCCC_RAI` | `09_PCCC/01_RAI_THIET_BI/cad/LoaiTru.cs`, hàm `TachLoaiTru`, `TachOngGio` (từ khoá `DUOI_ONG_GIO`), `DichRaNgoai`, `XoaXemTruoc` |
 | Dây báo cháy nối tiếp thiết bị (`PCCC_DAY`, dây loop); đầu báo tia chiếu `BC_BEAM` vẽ tia (`PCCC_RAI`) | `09_PCCC/02_BAO_CHAY/cad/DayTay.cs` (`DayTay`); tia `09_PCCC/01_RAI_THIET_BI/cad/Tia.cs` (`TiaVung`, `VeTia`) |
 | Gợi ý loại đầu báo theo công năng (trang Báo cháy) | bảng "Loại theo khu vực" ở `01_TRI_THUC/07_BAO_CHAY/chon-loai-dau-bao.md` gốc repo (build chép cạnh DLL) |

@@ -1147,6 +1147,25 @@ namespace TKPCCC
         /// Tóm tắt lượt PCCC_RAI gõ tay gần nhất (phân hệ Bố trí BC của palette hiện sau khi lệnh xong); "" = lượt đó không rải.
         public static string KetQuaRaiCuoi = "";
 
+        /// Polyline kín / vòng tròn layer PCCC_VUNG trong các đối tượng chọn (như MatChon đọc làm vùng có sẵn).
+        static List<ObjectId> VungTrongChon(Database db, ObjectId[] ids)
+        {
+            List<ObjectId> kq = new List<ObjectId>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in ids)
+                {
+                    Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (e != null && string.Equals(e.Layer, LAYER_VUNG, StringComparison.OrdinalIgnoreCase) && (KinPl(e as Polyline) || e is Circle)) kq.Add(id);
+                }
+                tr.Commit();
+            }
+            return kq;
+        }
+
+        /// shortcut: TKPCCC_RAI_MOT_BUOC=1 chỉ để bộ test hồi quy cũ (chay_thu.ps1) rải một lượt như trước 30/11; người dùng không đặt biến này, PCCC_RAI luôn hai bước.
+        static bool RaiMotBuoc() { return Environment.GetEnvironmentVariable("TKPCCC_RAI_MOT_BUOC") == "1"; }
+
         static void RaiTay()
         {
             KetQuaRaiCuoi = "";
@@ -1304,9 +1323,36 @@ namespace TKPCCC
             qc.MessageForAdding = "\nQuét chọn mặt bằng cần rải (tường các phòng; polyline kín layer " + LAYER_VUNG + " có sẵn thì dùng luôn): ";
             PromptSelectionResult qr = ed.GetSelection(qc);
             if (qr.Status != PromptStatus.OK) return;
+            // Người dùng 30/11 ("rải xong vùng chờ tôi xác nhận hoặc chỉnh sửa tay thì mới rải báo cháy"): RẢI HAI BƯỚC, không bao giờ rải ngay sau khi tự nhận vùng.
+            // Bước 1: vùng chọn chưa có PCCC_VUNG -> chỉ nhận + vẽ vùng rồi dừng. Bước 2: đã có PCCC_VUNG (kể cả vùng sửa / vẽ tay) -> hỏi xác nhận rồi rải theo đó.
+            // Câu xác nhận thay chỗ câu nét phân vùng mẫu (có vùng thì không dựng mặt, nét mẫu vô nghĩa): kịch bản cũ trả Enter ở đó vẫn khớp.
+            ObjectId[] idsChon = qr.Value.GetObjectIds();
+            List<ObjectId> vungCo = VungTrongChon(db, idsChon);
+            bool chiVung = vungCo.Count == 0 && !RaiMotBuoc();
+            if (vungCo.Count > 0)
+            {
+                PromptKeywordOptions xn = new PromptKeywordOptions("\nCó " + vungCo.Count + " vùng " + LAYER_VUNG + " trong vùng chọn. Rai = rải theo các vùng này, NhanLai = xoá các vùng này rồi nhận lại vùng");
+                xn.Keywords.Add("Rai"); xn.Keywords.Add("NhanLai");
+                xn.Keywords.Default = "Rai";
+                xn.AllowNone = true;
+                PromptResult xr = ed.GetKeywords(xn);
+                if (xr.Status == PromptStatus.Cancel || xr.Status == PromptStatus.Error) return;
+                if (xr.StringResult == "NhanLai")
+                {
+                    using (Transaction tr = db.TransactionManager.StartTransaction())
+                    {
+                        foreach (ObjectId id in vungCo) tr.GetObject(id, OpenMode.ForWrite).Erase();
+                        tr.Commit();
+                    }
+                    idsChon = idsChon.Where(id => !vungCo.Contains(id)).ToArray();
+                    ed.WriteMessage("\n[TKPCCC] Đã xoá " + vungCo.Count + " vùng " + LAYER_VUNG + " cũ, nhận lại vùng.");
+                    vungCo.Clear();
+                    chiVung = !RaiMotBuoc();
+                }
+            }
             // Nét phân vùng mẫu (người dùng 14/11: cả tờ là một block, vùng kẻ bằng nét xanh lá, đỏ): bấm được nét nằm trong block.
             HashSet<string> mau = new HashSet<string>();
-            while (true)
+            while (vungCo.Count == 0)
             {
                 PromptNestedEntityOptions no = new PromptNestedEntityOptions(mau.Count == 0
                     ? "\nBấm một nét phân vùng mẫu (mỗi màu một lần), Enter = tự nhận từ tường: " : "\nBấm nét phân vùng mẫu màu khác, Enter = xong: ");
@@ -1330,7 +1376,7 @@ namespace TKPCCC
             // trần có dầm (KhongTran, HonHop) thì chia khoang theo cỡ đã gán, không hỏi nét dầm mẫu / TungDam.
             int[] demSo;
             List<string> lechDam = new List<string>();
-            List<Point2d[]> damSo = DamThongSo(db, qr.Value.GetObjectIds(), daySan, timTay, idDam, out demSo, khoangDam && loaiTran < 3 ? lechDam : null);
+            List<Point2d[]> damSo = DamThongSo(db, idsChon, daySan, timTay, idDam, out demSo, khoangDam && loaiTran < 3 ? lechDam : null);
             bool coSo = demSo[0] > 0 && khoangDam && loaiTran < 3;
             if (demSo[0] > 0 && !coSo)
                 ed.WriteMessage("\n[TKPCCC] dam_thong_so=" + demSo[0] + " (bỏ qua: " + (loaiTran == 3 ? "mái kèo" : "loại trần CoTran, rải như trần phẳng / dưới trần giả")
@@ -1381,7 +1427,7 @@ namespace TKPCCC
                     mau.Remove(kh); // nét dầm không dựng làm tường
                     if (damMau.Add(kh)) ed.WriteMessage("\n[TKPCCC] Nét dầm mẫu: layer " + kh.Replace("|", ", màu ") + ".");
                 }
-                List<KeyValuePair<Point2d, Vector2d>> nhan = loaiTran >= 2 ? new List<KeyValuePair<Point2d, Vector2d>>() : NhanDam(qr.Value.GetObjectIds());
+                List<KeyValuePair<Point2d, Vector2d>> nhan = loaiTran >= 2 ? new List<KeyValuePair<Point2d, Vector2d>>() : NhanDam(idsChon);
                 double sauChung = -1;
                 if (coSo)
                 {
@@ -1456,7 +1502,7 @@ namespace TKPCCC
             {
                 Db = db, Ed = new GhiDong(ed.WriteMessage), V = v, M = m, S = s, K = k, Dt = dt, Le = le, TuongMax = tuongMax, CachMin = cachMin,
                 Xem = xem, Tia = tia, KhoangDam = khoangDam, HTran = hTran, LoaiTran = loaiTran, Tc = tc, TheoHang = theoHang,
-                Ids = qr.Value.GetObjectIds(), HopChon = hopChon, Mau = mau, DamMau = damMau, GiuDam = giuDam, DamThem = damThem, IdDam = idDam,
+                Ids = idsChon, ChiVung = chiVung, HopChon = hopChon, Mau = mau, DamMau = damMau, GiuDam = giuDam, DamThem = damThem, IdDam = idDam,
                 TimTay = timTay, KhoiDam = khoiDam,
                 HoiDiem = (bool dau, out Point2d diem) =>
                 {
@@ -1658,7 +1704,7 @@ namespace TKPCCC
                         NhanMieng mieng = new NhanMieng { Ten = nhanThem.TenPhong.Concat(nhanThem.TenChu).ToList(), ChuHanhLang = nhanThem.ChuHanhLang,
                             OX = oX.Concat(nhanThem.OXNho).ToList(), Ram = nhanThem.RamDoc };
                         pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList(), mieng);
-                        if (mieng.Mieng + mieng.Hoc > 0) ed.WriteMessage("\n[TKPCCC] mieng_phong=" + mieng.Mieng + " gop=" + mieng.Gop + " giu=" + mieng.Giu + " hoc=" + mieng.Hoc + " m2=" + string.Join(";", mieng.Ghi)
+                        if (mieng.Mieng + mieng.Hoc > 0) ed.WriteMessage("\n[TKPCCC] mieng_phong=" + mieng.Mieng + " gop=" + mieng.Gop + " giu=" + mieng.Giu + " hoc=" + mieng.Hoc + (mieng.HanhLang > 0 ? " hanh_lang=" + mieng.HanhLang : "") + " m2=" + string.Join(";", mieng.Ghi)
                             + " (phòng chữ L / T / U chỉ ngăn bằng khe giữa hai góc lõm, hốc tường: một vùng; hành lang, sảnh thang, WC, ô X giữ tách).");
                         if (sanhThang.Count > 0) ed.WriteMessage("\n[TKPCCC] sanh_thang_bo=" + sanhThang.Count + " m2=" + string.Join(",", sanhThang.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                             + " (sảnh trước thang bộ ở đầu hành lang: vùng riêng, chung cạnh với hành lang tại mép buồng thang).");
@@ -2322,8 +2368,9 @@ namespace TKPCCC
             tuy.Tong = tong; tuy.SoVung = daVe.Count; tuy.SoPhong = vung.Count; tuy.SoHo = soHo; tuy.SoBo = soBo;
             if (tuy.ChiVung)
             {
-                ed.WriteMessage("\nĐã dựng " + daVe.Count + " vùng " + LAYER_VUNG + " (" + vung.Count + " phòng), chưa rải: duyệt vùng rồi rải theo vùng đã duyệt.");
-                KetQuaRaiCuoi = "Chỉ dựng vùng: " + daVe.Count + " vùng, chưa rải";
+                ed.WriteMessage("\nĐã vẽ " + daVe.Count + " vùng " + LAYER_VUNG + " (" + vung.Count + " phòng), CHƯA RẢI. Kiểm tra, sửa tay (kéo đỉnh, PCCC_TACHVUNG, vẽ thêm polyline kín layer "
+                    + LAYER_VUNG + ") rồi chạy lại PCCC_RAI, quét chọn cả các vùng đó để rải.");
+                KetQuaRaiCuoi = "Bước 1: đã vẽ " + daVe.Count + " vùng, chưa rải. Kiểm tra / sửa vùng rồi bấm BỐ TRÍ lần nữa để rải";
                 return;
             }
             ed.WriteMessage("\n" + (xem ? "Xem trước: sẽ rải " : "Đã rải tổng ") + tong + " " + v.ten + (tia ? " (tia)" : "") + " trong " + vung.Count + " phòng.");

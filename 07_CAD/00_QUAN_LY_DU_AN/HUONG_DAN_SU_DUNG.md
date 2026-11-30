@@ -49,7 +49,16 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
 
 ### 3.1. Phân vùng (bước 2)
 
+- **`PCCC_RAI` chạy HAI BƯỚC** (30/11): không bao giờ rải ngay sau khi tự nhận vùng.
+  - Lần 1: quét chọn mặt bằng CHƯA có vùng `PCCC_VUNG` → plugin nhận phòng, vẽ vùng hồng `PCCC_VUNG` rồi DỪNG ("Đã vẽ N vùng ... CHƯA RẢI").
+  - Kiểm tra, sửa tay: kéo đỉnh vùng, tách bằng `PCCC_TACHVUNG`, xoá vùng thừa, vẽ thêm polyline kín layer `PCCC_VUNG`.
+  - Lần 2: chạy lại `PCCC_RAI` (hoặc bấm BỐ TRÍ lần nữa), quét chọn CẢ các vùng: plugin hỏi "Có N vùng PCCC_VUNG ... [Rai/NhanLai] <Rai>": Enter = rải theo
+    đúng các vùng đó (kể cả vùng đã sửa, vẽ tay); `NhanLai` = xoá các vùng đó, nhận lại từ đầu (lại dừng sau khi vẽ vùng).
+  - Áp cho đầu báo, sprinkler (cùng lệnh), nút BỐ TRÍ / RẢI của trang Báo cháy. Bot chat: AI dựng vùng (`rai_phong` `chi_vung`), chờ bạn duyệt rồi mới rải.
 - `PCCC_RAI` tự dựng phòng từ nét tường trong khung chọn (bỏ trục, nét khuất, cửa, nội thất, chữ, dim). Khe cửa nhỏ hơn 3 m được nối.
+- Hành lang (30/11): mọi hình (thẳng, L, U, Z, T) là MỘT vùng; chỉ chia ở vách / tường hoặc cửa đi, cửa trượt cắt ngang hành lang. Cửa trượt nhận khi
+  cánh là polyline kín mỏng trên layer cửa (`CUA`, `DOOR`).
+- Vách lửng hở (đầu vách tự do, khe tới tường đối diện ≤ 1,5 m, không cánh): vùng báo cháy tách HAI vùng ở vách. Tính diện tích phòng (`PCCC_DIENTICH`) thì vẫn MỘT phòng.
 - Tường nằm trong block (vd block lõi thang đặt trên layer nội thất) vẫn được nhận nếu nét bên trong nằm trên layer tường (`TUONG`, `WALL`...).
 - Phòng dò sai (gộp lõi thang, gộp buồng thang, phòng hở): vẽ tay polyline kín trên layer `PCCC_VUNG` rồi chạy lại. Có polyline `PCCC_VUNG` kín trong khung chọn thì `PCCC_RAI` dùng luôn các vùng đó, không dò tường và không hỏi điểm phòng.
 - Vùng vẽ sẵn nằm trong một phòng tự dựng (diện tích không quá 1,3 lần phòng đó) thì thay cho phòng đó, không vẽ chồng.
@@ -67,7 +76,7 @@ Dấu nhắc của `PCCC_RAI` với đầu báo khói, nhiệt:
 - **Khu không rải theo chữ** (20/11, đầu báo, Enter = mọi phòng): phòng ≤ 500 m² chứa chữ MÁI CHE, KHÔNG CÓ CÔNG NĂNG, SÂN, HIỆN HỮU, PHÒNG BƠM (trạm bơm, nhà bơm) bị bỏ (`bo_khu_ten=`); phòng lớn hơn chỉ báo `chu_khu_trong_phong_lon`. Phòng có chữ "PHÒNG" (văn phòng...) không bị bỏ vì nằm ngoài trục hay ở cụm nhỏ. Cần rải phòng bị bỏ thì bấm điểm trong phòng đó.
 3. Mỗi hàng chia lại theo bề rộng thật của hàng? Enter = Không (Co cho phòng chữ L có WC).
 4. Quét chọn mặt bằng (tường các phòng hoặc các vùng `PCCC_VUNG`), Enter.
-5. Bấm nét phân vùng mẫu, Enter = tự nhận từ tường.
+5. Chưa có vùng: bấm nét phân vùng mẫu, Enter = tự nhận từ tường (lần 1: chỉ vẽ vùng rồi dừng, mục 3.1). Đã có vùng: `Rai` (Enter) = rải theo vùng, `NhanLai` = nhận lại.
 6. Enter = mọi phòng, hoặc bấm điểm trong từng phòng rồi Enter. Enter = mọi phòng với đầu báo: plugin tự bỏ phòng ≤ 60 m² có block hoặc layer thang máy, thang bộ, thiết bị vệ sinh (`THANG MAY`, `LIFT`, `THANG BO`, `STAIR`, `TOILET`, `LAVABO`, `BON CAU`, `XI BET`...) hoặc chữ tên phòng `WC`, `VỆ SINH`, `THANG MÁY`, `THANG BỘ` (kể cả "SẢNH THANG MÁY": sảnh thang máy không đặt đầu báo), in `bo_khu_khong_bao= m2=`. Phòng nằm ngoài đường trục ngoài cùng (nhận trục từ block ký hiệu trục hoặc vòng tròn có chữ) không phân vùng, in `bo_ngoai_truc=`; nét liền trùng đường trục không coi là tường (`bo_net_truc=`); quét khung thì chỉ đọc nét trong khung. Bản vẽ không ghi chữ sảnh: phòng ≤ 30 m² sát giếng thang máy (block thang máy, ô có dấu X, cách ≤ 0,6 m) coi là sảnh thang, bỏ, in `bo_sanh_thang= m2=`. Phòng bị bỏ nhầm thì bấm điểm trong phòng đó.
 
 Không cần nhập khoảng cách: bước tối đa, cách tường, chéo góc lấy từ `03_DU_LIEU/khoang_cach_rai.json` (chép nguyên văn TCVN 7568-14:2025; khói điểm: bước 10,2 m, cách tường 5,1 m, bán kính 7,2 m). Dòng lệnh in kết quả từng vùng: `n`, lưới, bước, m², số dim.
@@ -130,6 +139,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_DAT` | Đặt thiết bị theo mã vật tư | Nhập mã, bấm các điểm đặt, Enter = xong |
 | `PCCC_TACHVUNG` | Tách một vùng `PCCC_VUNG` thành 2 | Chọn vùng, bấm 2 điểm đường tách |
 | `PCCC_KHUVUC` | Đặt tên vùng, ghi m² | Bấm điểm trong vùng, gõ tên, Enter = xong |
+| `PCCC_DIENTICH` | Diện tích phòng (Tiện ích, thẻ DT): ranh theo tường + cửa, vách lửng / khe hở không chia | Bấm điểm trong từng phòng, Enter = xong: vẽ ranh layer `PCCC_DIEN_TICH` + chữ "xx,xx m²", dòng lệnh in từng phòng và tổng |
 | `PCCC_VUNGBV` | Vẽ vùng bảo vệ bán kính R | Nhập mã, R; báo thiết bị đứng lẻ |
 | `PCCC_BLOCK` | Bảng block PCCC (chỉ AutoCAD có giao diện) | Bấm đúp hoặc nút xanh để đặt, nút cam để rải |
 
@@ -206,6 +216,7 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | Layer | Nội dung |
 |---|---|
 | `PCCC_VUNG` | Vùng (phòng) để rải, polyline kín |
+| `PCCC_DIEN_TICH` | Ranh phòng + chữ m² của `PCCC_DIENTICH` (không dùng để rải) |
 | `PCCC_BC`, `PCCC_SPR`... | Thiết bị theo hệ |
 | `PCCC_ONG_DN25` … | Ống theo cỡ; dây `PCCC_DAY_BC`... (đổi được ở trang Cài đặt) |
 | `PCCC_KT` | Dim sau khi rải (đổi ở trang Cài đặt) |

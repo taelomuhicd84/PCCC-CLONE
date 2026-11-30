@@ -36,6 +36,10 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - Chưa giải (căn hộ 441): cột vẽ bằng KHE HỞ tường (2 nắp đầu tường + hatch) ở hai đầu một phòng hẹp ≤ 3 m: hai nắp thẳng hàng, khe ≤ 3 m luôn khép, chẻ phòng.
   Ngoại lệ "có cửa trong khe" của khe xuyên: hộp cửa chỉ nới 50 mm (0,3 m thì cửa vách ngang cách khe 0,2 m bị tính nhầm).
 - Ký hiệu cửa: cung `ARC` hoặc cung `ELLIPSE` gần tròn (tỉ lệ trục ≥ 0,8; block cửa Karaoke `A$Cf159a6b7` vẽ cánh bằng elip tỉ lệ 0,9, 95°), block / layer tên CUA, DOOR.
+- CỬA TRƯỢT (người dùng 30/11: "cửa trượt hoặc cửa tại hành lang thì mới phân vùng"): không có cung cánh. Nhận cánh trượt = polyline KÍN chữ nhật mỏng
+  (4 cạnh thẳng vuông góc, cạnh ngắn 20–100 mm, cạnh dài 0,4–3 m) trên layer có CUA / DOOR mà không phải cửa sổ (CUA SO, WINDOW): hộp bao là ký hiệu cửa
+  như cung cánh (`GomCua`, `CanhTruot` trong `NhanVung.cs`). Hai cánh chồng nhau phủ kín ô nên ô đó là cửa (cầu có cửa, không gộp hai bên). Block tên /
+  layer CỬA (kể cả block cửa trượt) đã nhận từ trước theo hộp bao. Chưa nhận: cánh vẽ bằng 2 line rời, hoặc nằm trên layer không có chữ CỬA. Test E66.
 - `vung_tu_dong` / bấm điểm: cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`. Lệnh này không dùng ký hiệu cửa (chỉ `PCCC_RAI` dùng), nên khe xuyên có má cửa vẫn khép.
 
 ## Thang, giếng, lỗ thông tầng

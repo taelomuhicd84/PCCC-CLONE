@@ -202,7 +202,7 @@ namespace TKPCCC
             f.Controls.Add(xem);
             // Nút BỐ TRÍ, Xem trước, thanh k theo bề rộng palette (kéo hẹp tới MinimumSize vẫn không tràn ngang).
             boTri.Tag = xem.Tag = k.Tag = "rong"; // XepLai giãn theo bề rộng tab
-            f.Controls.Add(Chu("Gửi PCCC_RAI đã điền sẵn: còn quét chọn mặt bằng, bấm nét phân vùng mẫu (Enter = tự nhận), Enter = mọi phòng.", 0));
+            f.Controls.Add(Chu("Gửi PCCC_RAI đã điền sẵn, HAI BƯỚC: lần 1 quét chọn mặt bằng, Enter, Enter = mọi phòng: chỉ vẽ vùng PCCC_VUNG rồi dừng. Kiểm, sửa tay vùng; lần 2 bấm BỐ TRÍ, quét chọn cả vùng, Enter = rải theo vùng (NhanLai = nhận lại vùng).", 0));
             ketQua.Font = GiaoDien.Dam;
             ketQua.AutoSize = true;
             ketQua.MaximumSize = new Size(290, 0);
@@ -321,7 +321,7 @@ namespace TKPCCC
             GiaoDien.NutLuoi(r, "\U0001F514", "Rải đầu báo khoang", GiaoDien.MauLuc, RaiKhoang);
             GiaoDien.NutLuoi(r, "\u21B6", "Hoàn tác lượt", GiaoDien.MauXam, delegate { GiaoDien.GuiLenh("_.U\n", "U", DemLai); });
             GiaoDien.NutLuoi(r, "\u2714", "Kiểm vùng mù", GiaoDien.MauDuong, delegate { GiaoDien.GuiLenh("PCCC_KT\n", "PCCC_KT", DemLai); });
-            f.Controls.Add(Chu("RẢI gửi PCCC_RAI BC_KHOI + loại trần + h: quét chọn mặt bằng (ranh giới + nét dầm), Enter = tự nhận phòng, bấm một nét DẦM mẫu (vừa có vừa không: chọn line dầm), Enter.", 0));
+            f.Controls.Add(Chu("RẢI gửi PCCC_RAI BC_KHOI + loại trần + h: quét chọn mặt bằng (ranh giới + nét dầm), Enter = tự nhận phòng, bấm một nét DẦM mẫu (vừa có vừa không: chọn line dầm), Enter. Lần 1 chỉ vẽ vùng; sửa xong bấm RẢI lần nữa (chọn cả vùng) để rải.", 0));
             f.Controls.Add(tt[1]);
         }
 
@@ -663,7 +663,8 @@ namespace TKPCCC
                 ketQua.ForeColor = Lenh.KetQuaRaiCuoi.Contains("HO") ? GiaoDien.Do : GiaoDien.XanhLa;
                 DemLai();
             };
-            // Chọn L (khung vừa vẽ), Enter kết thúc chọn, Enter = không nét mẫu: khung là polyline kín PCCC_VUNG nên rải luôn, không hỏi điểm phòng.
+            // Chọn L (khung vừa vẽ), Enter kết thúc chọn, Enter = Rai ở câu xác nhận "Có 1 vùng PCCC_VUNG": khung người dùng vừa VẼ TAY (không phải vùng tự nhận)
+            // nên là bước 2 của PCCC_RAI hai bước, rải luôn, không hỏi điểm phòng.
             if (nhanh != null) GiaoDien.GuiLenh("_.-LAYER\n_M\nPCCC_VUNG\n\n_." + nhanh + "\n", nhanh, delegate { GiaoDien.GuiLenh(cau + "_L\n\n\n", "PCCC_RAI", xong); });
             else GiaoDien.GuiLenh(cau, "PCCC_RAI", xong);
         }

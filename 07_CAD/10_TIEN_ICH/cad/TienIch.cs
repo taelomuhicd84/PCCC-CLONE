@@ -247,6 +247,59 @@ namespace TKPCCC
             ed.WriteMessage("\n[TKPCCC] PCCC_KHUVUC vung=" + vung.Count + " dat_ten=" + daDat + " tong_m2=" + Math.Round(tong, 1).ToString(CultureInfo.InvariantCulture));
         }
 
+        [CommandMethod("PCCC_DIENTICH")] public void LenhDienTich() { Chay(DienTichPhong); }
+        const string LAYER_DIEN_TICH = "PCCC_DIEN_TICH";
+
+        /// DT "Diện tích phòng" (người dùng 30/11: "khi mà vùng tính toán diện tích thì 1 vùng thôi"): bấm điểm trong phòng (lặp, Enter = xong).
+        /// Ranh phòng = mặt kín nhỏ nhất quanh điểm dựng từ tường (lõi VungTaiDiem như bấm điểm của PCCC_RAI): ô cửa giữa hai má tường thẳng hàng
+        /// (≤ 3 m) là ranh; vách lửng / khe hở không cánh KHÔNG khép (khác PCCC_RAI) nên một phòng. Vẽ ranh trên layer PCCC_DIEN_TICH (không phải
+        /// PCCC_VUNG) + chữ "xx,xx m²" ở trong phòng; dòng lệnh in diện tích từng phòng và tổng.
+        static void DienTichPhong()
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            Database db = doc.Database;
+            Editor ed = doc.Editor;
+            KiemDonVi(doc);
+            double m = HeSoMet(db), cao = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001 / m;
+            Func<double, string> chu = a => Math.Round(a, 2).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
+            List<double> ds = new List<double>();
+            while (true)
+            {
+                PromptPointOptions po = new PromptPointOptions(ds.Count == 0 ? "\nBấm điểm trong phòng cần tính diện tích: " : "\nBấm điểm trong phòng tiếp theo, Enter = xong: ");
+                po.AllowNone = true;
+                PromptPointResult pr = ed.GetPoint(po);
+                if (pr.Status != PromptStatus.OK) break;
+                Point3d q = pr.Value.TransformBy(ed.CurrentUserCoordinateSystem);
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    string lyDo;
+                    List<Point2d> d = VungTaiDiem(db, tr, new Point2d(q.X, q.Y), HO_CUA_M / m, out lyDo);
+                    if (d == null) { ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH: " + lyDo + "."); tr.Commit(); continue; }
+                    double a = Math.Abs(DienTichDaGiac(d)) * m * m;
+                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
+                    ObjectId lop = DamBaoLayer(db, tr, LAYER_DIEN_TICH, 3);
+                    Polyline pl = PlVung(d, lop);
+                    ms.AppendEntity(pl);
+                    tr.AddNewlyCreatedDBObject(pl, true);
+                    Point2d c = DiemTrongMat(d);
+                    MText t = new MText();
+                    t.Contents = chu(a) + " m²";
+                    t.TextHeight = cao;
+                    t.Attachment = AttachmentPoint.MiddleCenter;
+                    t.Location = new Point3d(c.X, c.Y, 0);
+                    t.LayerId = lop;
+                    ms.AppendEntity(t);
+                    tr.AddNewlyCreatedDBObject(t, true);
+                    tr.Commit();
+                    ds.Add(a);
+                    ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH phòng " + ds.Count + ": " + chu(a) + " m²");
+                }
+            }
+            if (ds.Count > 0)
+                ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH phong=" + ds.Count + " m2=" + string.Join("+", ds.Select(x => Math.Round(x, 2).ToString(CultureInfo.InvariantCulture)))
+                    + " tong=" + Math.Round(ds.Sum(), 2).ToString(CultureInfo.InvariantCulture) + " (tổng " + chu(ds.Sum()) + " m², layer " + LAYER_DIEN_TICH + ")");
+        }
+
         static string PhanTram(int a, int b) { return (b == 0 ? 0 : Math.Round(100.0 * a / b, 1)).ToString(CultureInfo.InvariantCulture); }
 
         const string LAYER_KIEM = "PCCC_KIEM"; // vòng đánh dấu lỗi kiểm tra, không in

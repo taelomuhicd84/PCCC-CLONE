@@ -6,6 +6,11 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
 ## Quy trình (người dùng dặn 16/11 và 19/11)
 1. Vẽ vùng: polyline kín layer `PCCC_VUNG`, ghi rõ vùng nào bỏ và lý do (lõi thang, sảnh thang máy, buồng thang, WC...), in ảnh gửi người dùng.
 2. Người dùng DUYỆT (hoặc sửa trong CAD) xong mới rải, đi dây, đi ống. Áp cho mọi lần thiết kế mới / thiết kế lại một tầng; không áp cho sửa plugin, chạy test.
+   NGƯỜI DÙNG 30/11 ("rải xong vùng chờ tôi xác nhận hoặc chỉnh sửa tay thì mới rải báo cháy nha, chứ không rải vùng rải xong rải báo cháy hoặc sprinkler
+   liền"): lệnh `PCCC_RAI` (gõ tay, nút BỐ TRÍ / RẢI trang Báo cháy, sprinkler) chạy HAI BƯỚC, KHÔNG BAO GIỜ rải ngay sau khi tự nhận vùng.
+   Bước 1: vùng chọn chưa có `PCCC_VUNG` -> nhận vùng, vẽ `PCCC_VUNG` rồi DỪNG ("Đã vẽ N vùng ... CHƯA RẢI"). Bước 2: vùng chọn đã có `PCCC_VUNG` (kể cả
+   vùng người dùng sửa hoặc vẽ tay) -> hỏi `Rai` (Enter) / `NhanLai` (xoá các vùng đó, nhận lại = bước 1) rồi rải theo đúng các vùng đó. Bot chat / MCP:
+   `rai_phong` `chi_vung`:true trước, chờ người dùng duyệt, rồi `rai_phong` cùng `hop`. Test E68 (`chay_thu.ps1`).
 3. Rải xong, người dùng chốt vị trí thì tự xoá vùng (`{"op":"xoa","l":"PCCC_VUNG"}`), không hỏi: vùng chỉ là nét phụ. Sửa rải sau đó thì dựng lại vùng đúng chỗ đó rồi xoá lại.
 4. Sửa đầu báo đã rải: xoá theo handle (`doc` `gi:"dt"` trước), KHÔNG `xoa` theo hộp (xoá nhầm đầu báo khoang kề, 19/11).
 
@@ -116,11 +121,40 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    ký hiệu cửa) mà HAI đầu cầu là GÓC LÕM của mặt gộp (tường vuông góc chạy tiếp ≥ 0,6 m về MỘT phía; chữ T xuyên, nắp đầu tường không tính) là
    MỘT phòng chữ L / T / U: gộp (phòng chữ T miệng 2,8 m bị `CacMat` khép như ô cửa: 37,84 + 8,4 → 46,24 m²). Dải mỏng ≤ 0,35 m giữa hai cầu song đôi
    (tường vẽ khúc rời) gộp kèm (P.M01 lửng, mục 7b (d): 5,45 + 21,16 → 26,77 m², TESTVUNGBCHAY / nhà phố 22 → 21 vùng).
-   GIỮ TÁCH khi: một mặt là hành lang (khung xoay rộng ≤ 2,5 m và dài ≥ 2,5 lần rộng, hoặc có chữ HÀNH LANG; luật 27/11 "AI vẽ vùng" mục 1), sảnh
+   GIỮ TÁCH khi: ĐÚNG MỘT mặt là hành lang (khung xoay rộng ≤ 2,5 m và dài ≥ 2,5 lần rộng, hoặc có chữ HÀNH LANG; HAI mặt đều là hành lang thì gộp: (6)), sảnh
    thang bộ, WC (dấu hiệu / thiết bị), ô X / lỗ thông tầng, thang bộ / ram, hoặc CẢ HAI mặt có chữ tên phòng; cầu có ký hiệu cửa: hộp cung cánh chạm
    cầu, các cánh CỘNG LẠI phủ ≥ 80 % cầu (cửa 2 cánh 1,3 + 1,3 m trên khe 2,6 m là cửa, E50: 7,8 + 15 m², không 22,8).
-(5) CHƯA CHỐT (giữ hành vi hiện tại, chờ người dùng): hành lang chữ L / U / Z vẽ MỘT mặt kín (không khe) đang ra MỘT vùng, còn hành lang chữ T có khe
-   thẳng hàng ra hai vùng (luật 27/11 mục 1 "mỗi đoạn thẳng một vùng" viết cho AI vẽ); vách lửng hở 1 m không cánh giữa căn hộ đang ra một vùng ôm vách.
+(5) CHỜ CHỐT: dải 0,6 x 3,8 m giữa hàng cột và tường kính ngoài khung 6 hoc_bao_chay đang là hốc gộp vào sảnh thang (ngưỡng sâu hốc ≥ 0,6 m, mục (3));
+   người dùng hỏi lại "chưa hiểu, nói rõ hơn" (30/11), chưa sửa. (Hai câu hành lang L / U / Z / T và vách lửng hở 1 m: người dùng đã trả lời 30/11, mục (6), (7).)
+(6) HÀNH LANG MỘT VÙNG (người dùng 30/11, trả lời hành lang L / U / Z / T: "1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới
+   phân vùng"; THAY luật 27/11 "AI vẽ vùng" mục 1 "mỗi đoạn thẳng một vùng"): hành lang mọi hình (thẳng, L, U, Z, T, chữ thập) là MỘT vùng. Chỉ chia ở
+   vách / tường cắt ngang hành lang (nét thật), hoặc ô có ký hiệu cửa (cửa đi có cung cánh, CỬA TRƯỢT: `cua_thang_khu.md`). Khe thẳng hàng giữa hai góc lõm
+   (chữ T, `CacMat` khép như ô cửa) không cửa thì gộp: bước (e) với HAI mặt đều là hành lang (`MiengPhong.cs`, in `hanh_lang=N` trong dòng `mieng_phong=`;
+   hành lang đã gộp vẫn là hành lang với các mặt sau). Hành lang + phòng / sảnh vẫn tách (sảnh vào trục 1–2 mục 26/11 (1); sảnh thang 28/11 (4)); ô giao
+   đầu hành lang ≤ 2 x 2 m vẫn gộp vào hành lang (2b (b)); phòng chữ T (E57) là phòng, không phải hành lang. Đầu tường lồi vào lòng hành lang (vách cắt
+   ngang có lỗ mở không cửa) vẫn là vách: đầu cầu là nắp đầu tường, không phải góc lõm, nên vẫn tách (chờ người dùng xác nhận). Rải hành lang chữ T / L / U
+   một vùng phủ đủ mọi nhánh (`PCCC_KT` mù 0 %). Nhà thử hl_T: 28,44 + 12,6 → 41,04 m². Test E65 (T / L / U một vùng, mù 0), E66 (cửa trượt ở miệng
+   chữ T, vách + cửa đi cắt ngang: hai vùng).
+(7) VÁCH LỬNG / KHE HỞ KHÔNG CÁNH (người dùng 30/11: "khi rải vùng báo cháy thì tách 2 vùng. Khi mà vùng tính toán diện tích thì 1 vùng thôi"):
+   - VÙNG BÁO CHÁY (`PCCC_RAI` quét chọn, `rai_phong`): vách / tường 2 nét có ĐẦU TỰ DO có nắp, thân dài hơn cỡ cột (> 1,2 m), khe từ đầu vách theo
+     phương vách tới mặt tường đối diện (nét vuông góc tia) ≤ 1,5 m (`KHE_VACH_M` = cỡ ô cửa đi cánh đơn 0,9–1,2 m + khuôn; NGƯỠNG MỚI, CHỜ NGƯỜI DÙNG
+     CHỐT) thì khép khe như ô cửa (`CacMat` bước 1b, tham số `khepVach`), không cần ký hiệu cửa: HAI vùng, mỗi vùng dừng ở mặt vách phía mình. Căn hộ vách
+     hở 1 m: 66,06 → 39,78 + 26,18 m². Không lấy 3 m (`HO_CUA_M`): E41 (hai thân tường 3 x 0,2 m cách tường đối diện 3 m, người dùng 28/11 "một phòng")
+     bị chẻ. Khe rộng hơn (vách lửng hở 3,9 m) vẫn MỘT vùng ôm vách (66,35). Trụ / gờ ngắn ≤ 1,2 m (trụ dưới tường thang E46, gờ ngưỡng cửa) không phải
+     vách. Phòng chữ L / T / U không bị chẻ thêm: bước (e) chỉ gộp khi hai đầu cầu là góc lõm, đầu vách là nắp nên cầu đầu vách không gộp.
+     Đầu vách 1 nét (không nắp) chưa khép. Test E67.
+     KHÔNG khép khi đầu vách nằm trong / sát (≤ 0,6 m) hộp ký hiệu thang bộ: đó là tường giữa hai vế thang, khe là chiếu nghỉ, không phải vách lửng
+     trong phòng (nhà phố 01/12: khép khe 1 m ở đầu tường giữa hai vế tách vế thứ hai + lối trước thang khỏi buồng thang, hành lang 13,39 thành 17,32 m²
+     ôm cả vế thang; nguyên tắc gian phòng: chỗ không có tường / vách / cửa thì không chia).
+   - DIỆN TÍCH PHÒNG (`PCCC_DIENTICH`, mục dưới): KHÔNG khép, vách lửng / khe hở tính là MỘT phòng.
+
+## Diện tích phòng (`PCCC_DIENTICH`, phân hệ Tiện ích thẻ DT; người dùng 30/11 "thêm 1 tính năng dành cho plugin ở tiện ích là diện tích phòng")
+Bấm điểm trong từng phòng (Enter = xong). Ranh phòng = mặt kín nhỏ nhất quanh điểm dựng từ nét tường (`VungTaiDiem`, cùng lõi với bấm điểm của
+`PCCC_RAI`): ô cửa giữa hai má tường thẳng hàng ≤ 3 m là ranh (cửa là ranh); vách lửng, khe hở không cánh KHÔNG chia (khác vùng báo cháy mục (7)).
+Không làm gọn (`LamGon`), không lọc WC / thang: đúng mặt tường. Vẽ ranh trên layer `PCCC_DIEN_TICH` (không phải `PCCC_VUNG`, không rải theo nó) + chữ
+"xx,xx m²" (dấu phẩy) trong phòng; dòng lệnh in diện tích từng phòng và tổng (`PCCC_DIENTICH phong=N m2=a+b tong=..`). Bản vẽ có layer tường
+(TUONG, WALL, VACH...) thì chỉ dò bằng layer đó (nét `PCCC_VUNG` không làm ranh). Chưa có: ô cửa chữ T (cửa giữa đầu tường và tường vuông góc) không có
+ký hiệu cửa thì không khép (lõi bấm điểm không đọc ký hiệu cửa). Test E67.
 
 ## Soát chỗ hay thiếu vùng sau khi dựng (người dùng khoanh đỏ 21/11, Karaoke 123 tầng 2; AI vẽ bằng chatbot làm y như plugin)
 Dựng xong (`PCCC_RAI` Enter mọi phòng, hoặc `vung_tu_dong`), chụp ảnh và dò từng chỗ sau. Mọi khoảng sàn đi lại được trong phạm vi đều phải nằm trong một vùng,
@@ -151,9 +185,11 @@ Mọi chỗ bổ sung tay ghi lại vào file `07_CAD/01_TRI_THUC_VE/mau/` của
 ## AI vẽ vùng qua spec phải KHỚP plugin (người dùng 27/11, TESTBCHAY T1 + T2: "plugin đã làm đúng, AI thì sai")
 `vung_tu_dong` (= `VungTaiDiem`) chỉ lấy mặt kín nhỏ nhất quanh điểm, KHÔNG chạy bước 2b `GopMatNho` và các lọc ở mục dưới. Vì vậy AI phải tự làm cho
 ra đúng kết quả "Enter mọi phòng" của `PCCC_RAI`. Đối chiếu plugin với AI trên TESTBCHAY (toạ độ mm), từng luật:
-1. HÀNH LANG: mỗi đoạn thẳng là MỘT vùng chữ nhật riêng, KHÔNG gộp thành chữ U / L. Đoạn chính đi trọn từ tường mút này tới tường mút kia, kể cả ô giao
-   ở đầu đoạn (T1 E–D: x 282094..313894, 57,2 m²). Đoạn nối dọc giữa hai hành lang là vùng riêng (T1 và T2 đều 1,8 x 5,4 m = 9,72 m²).
-   AI sai: vẽ một vùng chữ U 97,9 m².
+1. HÀNH LANG (THAY 30/11, người dùng: "1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới phân vùng"): hành lang mọi hình
+   (thẳng, L, U, Z, T) là MỘT vùng; chỉ chia ở vách / tường cắt ngang hoặc ô có cửa đi / cửa trượt (mục "Phòng không vuông vức" (6)). Đoạn đi trọn từ
+   tường mút này tới tường mút kia, kể cả ô giao ở đầu đoạn. [Cũ 27/11, BỎ: "mỗi đoạn thẳng là MỘT vùng chữ nhật riêng, KHÔNG gộp thành chữ U / L;
+   đoạn nối dọc giữa hai hành lang (T1, T2 1,8 x 5,4 m) là vùng riêng; AI sai: vẽ một vùng chữ U 97,9 m²". Ở TESTBCHAY các đoạn đó có tường / cửa ngăn
+   thì vẫn tách; không có thì nay gộp — đối chiếu lại số vùng T1, T2 ở cuối mục này.]
 2. HÀNH LANG THÔNG RA SẢNH: ranh là mặt tường của phòng kéo dài ở phía XA nhất (T1: mặt ngoài tường phải phòng góc dãy dưới, x 301894). Khoảng hở
    giữa phòng dãy giữa và khối thang (2,5 m) thuộc vùng hành lang: vùng C–B có thêm nhánh lên tới mặt dưới hành lang E–D.
    AI sai: cắt hành lang ở mặt tường phòng dãy giữa (x 299194).

@@ -42,6 +42,9 @@ namespace TKPCCC
         // Người dùng chốt 14/11 "cứ có cửa mình khép lại 1 vùng": khe 3–12 m vẫn khép khi có ký hiệu cửa hoặc là ô cửa trên tường hai nét (CacMat).
         // shortcut: trần 12 m cho cửa cuốn xưởng; cửa rộng hơn thì vẽ polyline PCCC_VUNG.
         const double HO_CUA_MAX_M = 12.0;
+        // Người dùng 30/11 (vách lửng hở 1 m không cánh: vùng báo cháy tách 2 vùng): khe từ đầu vách tới tường đối diện ≤ 1,5 m = ô cửa đi (cánh đơn
+        // 0,9–1,2 m + khuôn). shortcut: ngưỡng mới chờ người dùng chốt; 3 m (HO_CUA_M) thì E41 (thân tường 3 m cách tường 3 m, người dùng 28/11: một phòng) bị chẻ.
+        const double KHE_VACH_M = 1.5;
         // Tên layer so sau khi bỏ dấu và bỏ ký tự không phải chữ, số (A-WALL -> AWALL, "Trục" -> TRUC). Xét LOP_BO trước LOP_TUONG.
         static readonly string[] LOP_BO = { "TRUC", "AXIS", "GRID", "CENTER", "DIM", "CUA", "DOOR", "WINDOW", "NOITHAT", "FURN", "DEFPOINTS" };
         static readonly string[] LOP_TUONG = { "TUONG", "WALL", "COT", "COLUMN", "VACH" };
@@ -507,6 +510,20 @@ namespace TKPCCC
             return a != null ? new[] { a.Center, a.StartPoint, a.EndPoint } : new[] { el.Center, el.StartPoint, el.EndPoint };
         }
 
+        /// Cánh cửa trượt: polyline kín 4 cạnh thẳng vuông góc, cạnh ngắn 0,02–0,1 m, cạnh dài 0,4–3 m (k: đơn vị bản vẽ -> m).
+        static bool CanhTruot(Polyline pl, double k)
+        {
+            int so = pl.NumberOfVertices;
+            if (so == 5 && pl.GetPoint2dAt(0).GetDistanceTo(pl.GetPoint2dAt(4)) * k < 0.001) so = 4;
+            if (so != 4 || !(pl.Closed || so < pl.NumberOfVertices)) return false;
+            for (int i = 0; i < 4; i++) if (Math.Abs(pl.GetBulgeAt(i)) > 1e-9) return false;
+            Vector2d a = pl.GetPoint2dAt(1) - pl.GetPoint2dAt(0), b = pl.GetPoint2dAt(2) - pl.GetPoint2dAt(1);
+            Vector2d c = pl.GetPoint2dAt(3) - pl.GetPoint2dAt(2), d = pl.GetPoint2dAt(0) - pl.GetPoint2dAt(3);
+            if (Math.Abs(a.DotProduct(b)) > 0.02 * a.Length * b.Length || Math.Abs(a.Length - c.Length) > 0.01 * a.Length || Math.Abs(b.Length - d.Length) > 0.01 * b.Length) return false;
+            double ngan = Math.Min(a.Length, b.Length) * k, dai = Math.Max(a.Length, b.Length) * k;
+            return ngan >= 0.02 && ngan <= 0.1 && dai >= 0.4 && dai <= 3;
+        }
+
         static void GomCua(NenVung n, Entity e, ObjectId lop)
         {
             try
@@ -518,6 +535,22 @@ namespace TKPCCC
                     return;
                 }
                 if (e is Arc || e is Ellipse) return;
+                // Người dùng 30/11 ("cửa trượt hoặc cửa tại hành lang thì mới phân vùng"): CỬA TRƯỢT không có cung cánh. Cánh trượt = polyline kín chữ nhật
+                // mỏng (cạnh ngắn 20–100 mm, cạnh dài 0,4–3 m) trên layer CỬA / DOOR (không phải cửa sổ), nằm song song tường trong ô cửa.
+                // shortcut: cánh vẽ bằng 2 line rời hoặc trên layer không có chữ CỬA thì chưa nhận; block tên / layer CỬA vẫn nhận theo hộp bao như dưới.
+                Polyline ct = e as Polyline;
+                if (ct != null)
+                {
+                    if (!CanhTruot(ct, 0.002 / n.Tol)) return; // hình trước, tên layer sau (đọc layer từng polyline làm chậm bản vẽ thật)
+                    LayerTableRecord lc = n.Tr.GetObject(lop, OpenMode.ForRead) as LayerTableRecord;
+                    string tl = lc == null ? "" : ChuanTen(lc.Name);
+                    if ((tl.Contains("CUA") || tl.Contains("DOOR")) && !tl.Contains("CUASO") && !tl.Contains("WINDOW"))
+                    {
+                        Extents3d xc = ct.GeometricExtents;
+                        n.Cua.Add(new[] { new Point2d(xc.MinPoint.X, xc.MinPoint.Y), new Point2d(xc.MaxPoint.X, xc.MaxPoint.Y) });
+                    }
+                    return;
+                }
                 BlockReference br = e as BlockReference;
                 if (br == null || br is Table) return;
                 string ten = br.Name;
@@ -2301,7 +2334,11 @@ namespace TKPCCC
 
         /// Mọi mặt kín (ngược chiều kim đồng hồ, diện tích dương, chưa bỏ đỉnh thẳng hàng) dựng từ các đoạn.
         /// khongNoi: đoạn không dùng để khép khe ở bước 1, 1b (nét cột, TachCot); vẫn dựng mặt như nét thường.
-        static List<List<Point2d>> CacMat(List<Point2d[]> doan0, double tol, double ho, List<Point2d[]> cua = null, double hoCua = 0, HashSet<Point2d[]> khongNoi = null)
+        /// khepVach > 0 (chỉ PCCC_RAI quét chọn, người dùng 30/11 "khi rải vùng báo cháy thì tách 2 vùng"): đầu tự do có nắp của vách / tường 2 nét, khe theo
+        /// phương vách tới mặt tường đối diện ≤ khepVach (cỡ ô cửa đi KHE_VACH_M), không cần ký hiệu cửa: khép như ô cửa (bước 1b). Diện tích phòng thì không khép.
+        /// thang: hộp ký hiệu thang bộ [min, max]; đầu vách trong / sát hộp (≤ 0,6 m) là tường giữa hai vế thang, khe là chiếu nghỉ: không khép.
+        static List<List<Point2d>> CacMat(List<Point2d[]> doan0, double tol, double ho, List<Point2d[]> cua = null, double hoCua = 0, HashSet<Point2d[]> khongNoi = null, double khepVach = 0,
+            List<Point2d[]> thang = null)
         {
             List<Point2d[]> doan = new List<Point2d[]>(BoHatchNo(doan0, tol));
             double tolTh = tol * 5; // lệch khỏi đường thẳng vẫn coi là thẳng hàng (10 mm)
@@ -2582,8 +2619,9 @@ namespace TKPCCC
             }
             // 1b. Khe chữ T có cửa (cửa giữa đầu tường và tường vuông góc / xiên): đầu tường hở, cách hộp cửa ≤ 0,5 m, chiếu thẳng tới nét gần nhất
             //     trong hoCua; tia cắt hộp cửa thì khép.
-            if (cua != null && cua.Count > 0 && hoCua > 0)
+            if ((cua != null && cua.Count > 0 && hoCua > 0) || khepVach > 0)
             {
+                if (cua == null) cua = new List<Point2d[]>();
                 HashSet<Point2d> daNoi = new HashSet<Point2d>(cau.SelectMany(k => k));
                 LuoiDoan luoi = new LuoiDoan(doan, hoCua / 4);
                 double r0 = tol * 1.5;
@@ -2619,13 +2657,21 @@ namespace TKPCCC
                         if (k == 0 && (i & 1023) == 0) KiemEsc();
                         if (khongNoi != null && khongNoi.Contains(doan[i])) continue;
                         Point2d p = doan[i][k], q0 = doan[i][1 - k];
-                        if (daNoi.Contains(p) || !cua.Any(h => CatHop(p, p, h, tol * 250))) continue;
+                        bool ganCua = hoCua > 0 && cua.Any(h => CatHop(p, p, h, tol * 250));
+                        if (daNoi.Contains(p) || (!ganCua && khepVach <= 0)) continue;
+                        // không cửa: chỉ đầu vách có nắp, thân dài hơn cỡ cột (> 1,2 m; trụ 0,2 x 0,8 m dưới tường thang E46, gờ ngưỡng cửa 0,9 m Ca 15 không phải vách).
+                        // Đầu tường sát ký hiệu thang bộ (nhà phố: tường giữa hai vế thang hở 1 m tới tường ngoài = chiếu nghỉ) không phải vách lửng trong phòng:
+                        // khép ở đó tách vế thang thứ hai + lối trước thang khỏi buồng thang (nguyên tắc gian phòng 01/12: chỗ không có tường / cửa thì không chia).
+                        // Xét thân + thang TRƯỚC chiNap (bản vẽ thật: chiNap mọi đầu nét làm dựng phòng chậm 1,4 s).
+                        if (!ganCua && (doan[i][0].GetDistanceTo(doan[i][1]) <= tol * 600
+                            || (thang != null && thang.Any(h => p.X >= h[0].X - tol * 300 && p.X <= h[1].X + tol * 300 && p.Y >= h[0].Y - tol * 300 && p.Y <= h[1].Y + tol * 300)))) continue;
                         int dau = chiNap(i, p, (p - q0).GetNormal());
-                        if (dau == 0) continue; // đầu đã chạm nét khác (không phải nắp đầu tường)
-                        double hoT = dau == 2 ? Math.Min(ho, hoCua) : hoCua;
+                        if (dau == 0 || (!ganCua && dau != 2)) continue; // đầu đã chạm nét khác (không phải nắp đầu tường)
+                        double hoT = !ganCua ? khepVach : dau == 2 ? Math.Min(ho, hoCua) : hoCua;
                         Vector2d u = (p - q0).GetNormal();
                         Point2d xa0 = p + u * hoT;
                         double tot = double.MaxValue;
+                        int jTot = -1;
                         foreach (int js in luoi.Tim(Math.Min(p.X, xa0.X), Math.Min(p.Y, xa0.Y), Math.Max(p.X, xa0.X), Math.Max(p.Y, xa0.Y)))
                         {
                             Point2d[] s = doan[js];
@@ -2634,11 +2680,11 @@ namespace TKPCCC
                             if (Math.Abs(mau0) < 1e-9 * w.Length) continue;
                             Vector2d c0 = s[0] - p;
                             double t = (c0.X * w.Y - c0.Y * w.X) / mau0, r = (c0.X * u.Y - c0.Y * u.X) / mau0;
-                            if (t > tol && t <= hoT && r >= -1e-9 && r <= 1 + 1e-9 && t < tot) tot = t;
+                            if (t > tol && t <= hoT && r >= -1e-9 && r <= 1 + 1e-9 && t < tot) { tot = t; jTot = js; }
                         }
                         if (tot > hoT) continue;
                         Point2d hit = p + u * tot;
-                        if (cua.Any(h => cuaTrongKhe(p, hit, h))) cau.Add(new[] { p, hit });
+                        if (ganCua ? cua.Any(h => cuaTrongKhe(p, hit, h)) : Math.Abs(u.DotProduct((doan[jTot][1] - doan[jTot][0]).GetNormal())) <= 0.1) cau.Add(new[] { p, hit });
                     }
             }
             doan.AddRange(cau);
@@ -3278,7 +3324,7 @@ namespace TKPCCC
                     them.Doan = doan;
                     gach = new List<List<Point2d>>(n.GachCheo);
                     if (doan.Count >= 3)
-                        mat = CacMat(doan, n.Tol, HO_CUA_M / HeSoMet(db), n.Cua, HO_CUA_MAX_M / HeSoMet(db), netCot).Select(v => BoThangHang(v, n.Tol)).ToList();
+                        mat = CacMat(doan, n.Tol, HO_CUA_M / HeSoMet(db), n.Cua, HO_CUA_MAX_M / HeSoMet(db), netCot, KHE_VACH_M / HeSoMet(db), n.ThangBo).Select(v => BoThangHang(v, n.Tol)).ToList();
                     // Ô thông tầng không thành mặt kín (Karaoke 123: cạnh trên là thang hở, góc cửa kính hở): dựng mặt từ khung dấu X + nét bên trong
                     // (mép thang, lan can), lấy mặt lớn nhất = đường bao bám mép thang (người dùng 23/11, đường đỏ).
                     foreach (List<Point2d> o in them.ThongTang)

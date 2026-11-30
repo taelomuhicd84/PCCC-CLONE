@@ -12,6 +12,8 @@ $T = Join-Path $env:TEMP ('tkpccc_thu_' + [guid]::NewGuid().ToString('N').Substr
 New-Item -ItemType Directory $T | Out-Null
 # Cai dat nguoi dung (kieu dim, layer day...) doc tu file tam, khong dung %APPDATA% cua may: test lap lai duoc.
 $env:TKPCCC_CAI_DAT = "$T\cai_dat.json"
+# Nguoi dung 30/11: PCCC_RAI HAI BUOC (lan 1 chi ve vung). Cac kich ban cu kiem cach rai nen rai mot luot (bien chi cho test); hai buoc kiem o E65-E68 (kbd.scr, khong dat bien).
+$env:TKPCCC_RAI_MOT_BUOC = '1'
 
 & "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\TKPCCC.Cad.dll" `
   /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
@@ -1737,6 +1739,70 @@ $ktN = @($ktd | Where-Object { $_[3] -eq $_[5] }); $ktD = @($ktd | Where-Object 
 Kiem ($ktN.Count -eq 3 -and @($ktN | Where-Object { $_[1] -ne $ktN[0][1] }).Count -eq 0 -and [math]::Abs($ktN[0][1] - 900) -ge 300 -and [math]::Abs($ktN[0][1] - 900) -le 500 -and $ktD.Count -eq 2 -and @($ktD | Where-Object { $_[0] -ne 2424500 }).Count -eq 0) `
   "Nguoi dung 23/11: hanh lang hep 1 hang: chuoi doc lech khoi hang dau bao (y 900) 1/4 be rong 0,45 m, khong ngang bang dau bao, khong sat tuong; chuoi ngang 1 lan o x 4,5 m khong cat cot ($(($ktd | ForEach-Object { $_ -join ',' }) -join ' | '))"
 
+# E65-E68 (nguoi dung 30/11 tra loi B): (65) hanh lang chu T / L / U MOT vung (T truoc 28,44 + 12,6), ra hai buoc roi PCCC_KT mu 0 (phu du moi nhanh);
+#   (66) hanh lang chu T co cua TRUOT o mieng (2 canh polyline kin 1000 x 40 layer CUA) va hanh lang thang co vach + cua di cat ngang: moi ca 2 vung;
+#   (67) vach lung ho 1 m khong canh (can_ho_vach_ho1m): rai ra 2 vung 39,78 + 26,18 (truoc 1 vung 66,06), vach ho 3,9 m van 1 vung 66,35;
+#        PCCC_DIENTICH bam trong phong: MOT phong (vach lung khong chia);
+#   (68) PCCC_RAI HAI BUOC: lan 1 chi ve vung, 0 thiet bi; PCCC_TACHVUNG sua tay thanh 2 vung; lan 2 (Enter = Rai) rai theo 2 vung da sua; NhanLai xoa 2 vung, nhan lai 1 vung, chua rai.
+#   Chay KHONG co TKPCCC_RAI_MOT_BUOC (cac kich ban cu dat bien nay de rai mot luot nhu truoc).
+'{"ops":[{"op":"tuong","p":[[0,0],[16000,0],[16000,2000],[9000,2000],[9000,9000],[7000,9000],[7000,2000],[0,2000]],"d":200,"kin":true},{"op":"cua","p":[0,1000],"w":900,"ve":[1000,1000]},' +
+  '{"op":"tuong","p":[[30000,0],[42000,0],[42000,10000],[40000,10000],[40000,2000],[30000,2000]],"d":200,"kin":true},{"op":"cua","p":[30000,1000],"w":900,"ve":[31000,1000]},' +
+  '{"op":"tuong","p":[[50000,0],[64000,0],[64000,10000],[62000,10000],[62000,2000],[52000,2000],[52000,10000],[50000,10000]],"d":200,"kin":true},{"op":"cua","p":[57000,0],"w":900,"ve":[57000,1000]},' +
+  '{"op":"tuong","p":[[80000,0],[96000,0],[96000,2000],[89000,2000],[89000,9000],[87000,9000],[87000,2000],[80000,2000]],"d":200,"kin":true},{"op":"cua","p":[80000,1000],"w":900,"ve":[81000,1000]},' +
+  '{"op":"net","l":"CUA","p":[[87100,1880],[88100,1880],[88100,1920],[87100,1920]],"kin":true},{"op":"net","l":"CUA","p":[[87900,1920],[88900,1920],[88900,1960],[87900,1960]],"kin":true},' +
+  '{"op":"tuong","p":[[110000,0],[122000,0],[122000,2000],[110000,2000]],"d":200,"kin":true},{"op":"tuong","p":[[116000,0],[116000,2000]],"d":100,"vach":true},' +
+  '{"op":"cua","p":[116000,1000],"w":900,"ve":[116500,1000]},{"op":"cua","p":[110000,1000],"w":900,"ve":[111000,1000]},' +
+  '{"op":"tuong","p":[[140000,0],[150000,0],[150000,7000],[140000,7000]],"d":200,"kin":true},{"op":"tuong","p":[[146000,0],[146000,5900]],"d":100,"vach":true},{"op":"cua","p":[143000,0],"w":900,"ve":[143000,1500]},' +
+  '{"op":"tuong","p":[[160000,0],[170000,0],[170000,7000],[160000,7000]],"d":200,"kin":true},{"op":"tuong","p":[[166000,0],[166000,3000]],"d":100,"vach":true},{"op":"cua","p":[163000,0],"w":900,"ve":[163000,1500]},' +
+  '{"op":"tuong","p":[[180000,0],[190000,0],[190000,6000],[180000,6000]],"d":200,"kin":true},{"op":"cua","p":[183000,0],"w":900,"ve":[183000,1500]}]}' |
+  Set-Content -Encoding ascii "$T\e65.json"
+# Hai buoc tren khung [x0,y0,x1,y1]: lan 1 (chua co PCCC_VUNG) ma, tran, theo hang, chon C, Enter, net mau Enter, Enter = moi phong; lan 2 Enter = Rai.
+function HaiBuoc($x0, $y0, $x1, $y1) {
+  @('PCCC_RAI', 'BC_KHOI', '', '', 'C', "$x0,$y0", "$x1,$y1", '', '', '', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', "$x0,$y0", "$x1,$y1", '', '')
+}
+$kbD = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\hai_buoc.dwg`"", 'OSMODE', '0', 'PCCC_SPEC', "$T\e65.json", '-LAYER', 'S', '0', '', '_.ZOOM', '_E',
+  '(princ "\n==D65T==")') + (HaiBuoc -1000 -1000 17000 10000) + @('PCCC_KT', 'C', '-1000,-1000', '17000,10000', '',
+  '(princ "\n==D65L==")') + (HaiBuoc 29000 -1000 43000 11000) + @('PCCC_KT', 'C', '29000,-1000', '43000,11000', '',
+  '(princ "\n==D65U==")') + (HaiBuoc 49000 -1000 65000 11000) + @('PCCC_KT', 'C', '49000,-1000', '65000,11000', '',
+  '(princ "\n==D66T==")') + (HaiBuoc 79000 -1000 97000 10000) + @(
+  '(princ "\n==D66V==")') + (HaiBuoc 109000 -1000 123000 3000) + @(
+  '(princ "\n==D67H==")') + (HaiBuoc 139000 -1000 151000 8000) + @('PCCC_DIENTICH', '142000,3000', '',
+  '(princ "\n==D67L==")') + (HaiBuoc 159000 -1000 171000 8000) + @(
+  '(princ "\n==D68A==")', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '179000,-1000', '191000,7000', '', '', '',
+  '(princ "\n==D68S==")', 'PCCC_TACHVUNG', 'L', '185000,-1000', '185000,7000',
+  '(princ "\n==D68B==")', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '179000,-1000', '191000,7000', '', '',
+  '(princ "\n==D68C==")', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '179000,-1000', '191000,7000', '', 'NhanLai', '', '',
+  '(princ "\n==DHET==")', '_.QSAVE')
+$kbD -join "`r`n" | Set-Content -Encoding ascii "$T\kbd.scr"
+$motBuoc = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAction SilentlyContinue
+$pD = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbd.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbd.out.txt"
+$env:TKPCCC_RAI_MOT_BUOC = $motBuoc
+if (-not $pD.WaitForExit(180000)) { Stop-Process -Id $pD.Id -Force; throw "accoreconsole qua 3 phut (hai buoc, kich ban sai dau nhac?): $T\kbd.out.txt" }
+$outD = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbd.out.txt")) -replace "`0", ''
+function CaD($ten) { $i = $outD.LastIndexOf("==$ten=="); if ($i -lt 0) { return '' }; $j = $outD.IndexOf('==D', $i + 6); if ($j -lt 0) { $j = $outD.Length }; $outD.Substring($i, $j - $i) }
+function SoRai($c) { @([regex]::Matches($c, 'PCCC_RAI BC_KHOI n=(\d+) ') | ForEach-Object { [int]$_.Groups[1].Value }) }
+$chuaRai = 'PCCC_VUNG \(\d+ ph\S+ng\), CH\S+A R\S+I'
+foreach ($c in @(@('D65T', '41.04', 'hanh lang chu T (truoc 28,44 + 12,6)'), @('D65L', '35.64', 'hanh lang chu L'), @('D65U', '53.64', 'hanh lang chu U'))) {
+  $s = CaD $c[0]
+  Kiem ((((DtVung $s) | Sort-Object) -join ',') -eq $c[1] -and $s -match $chuaRai -and (SoRai $s).Count -eq 1 -and (SoRai $s)[0] -gt 0 -and $s -match 'PCCC_KT phong=1 mu=0% diem_mu=0') `
+    "Nguoi dung 30/11 (1/): $($c[2]) MOT vung $($c[1]); lan 1 chi ve vung, lan 2 rai $((SoRai $s) -join '+') dau, PCCC_KT phu du moi nhanh ($([regex]::Match($s, 'hanh_lang=\d+ m2=\S+').Value); vung=$((DtVung $s) -join ',') $([regex]::Match($s, 'PCCC_KT phong=\S+ mu=\S+').Value))"
+}
+$s = CaD 'D66T'
+Kiem ((((DtVung $s) | Sort-Object) -join ',') -eq '12.6,28.44' -and (SoRai $s).Count -eq 2) `
+  "Nguoi dung 30/11 (1/): hanh lang chu T co CUA TRUOT o mieng (canh polyline mong layer CUA, khong cung): 2 vung 28,44 + 12,6 (vung=$((DtVung $s) -join ','))"
+$s = CaD 'D66V'
+Kiem ((((DtVung $s) | Sort-Object) -join ',') -eq '10.53,10.53' -and (SoRai $s).Count -eq 2) `
+  "Nguoi dung 30/11 (1/): hanh lang thang co vach + cua di cat ngang: 2 vung 10,53 (vung=$((DtVung $s) -join ','))"
+$s = CaD 'D67H'
+Kiem ((((DtVung $s) | Sort-Object) -join ',') -eq '26.18,39.78' -and (SoRai $s).Count -eq 2 -and $s -match 'PCCC_DIENTICH phong=1 m2=66\.0\d tong=') `
+  "Nguoi dung 30/11 (2/): vach lung ho 1 m khong canh: rai 2 vung 39,78 + 26,18 (truoc 1 vung 66,06); PCCC_DIENTICH 1 phong ($([regex]::Match($s, 'PCCC_DIENTICH phong=\S+ m2=\S+').Value); vung=$((DtVung $s) -join ','))"
+$s = CaD 'D67L'
+Kiem ((((DtVung $s) | Sort-Object) -join ',') -eq '66.35' -and (SoRai $s).Count -eq 1) "30/11: vach lung ho 3,9 m (rong hon o cua 1,5 m) van 1 vung 66,35 (vung=$((DtVung $s) -join ','))"
+$sa = CaD 'D68A'; $ss = CaD 'D68S'; $sb = CaD 'D68B'; $sc = CaD 'D68C'
+Kiem ($sa -match $chuaRai -and (DtVung $sa).Count -eq 1 -and (SoRai $sa).Count -eq 0 -and $ss -match 'PCCC_TACHVUNG vung=2 ' -and (DtVung $sb).Count -eq 0 -and (SoRai $sb).Count -eq 2 -and @(SoRai $sb | Where-Object { $_ -gt 0 }).Count -eq 2 `
+    -and $sc -match '\S+ xo\S+ 2 v\S+ng PCCC_VUNG c\S+' -and (DtVung $sc).Count -eq 1 -and $sc -match $chuaRai -and (SoRai $sc).Count -eq 0) `
+  "Nguoi dung 30/11 (4/) PCCC_RAI hai buoc: lan 1 chi ve 1 vung, 0 thiet bi; sua tay PCCC_TACHVUNG 2 vung; lan 2 (Enter = Rai) rai theo 2 vung da sua ($((SoRai $sb) -join '+') dau); NhanLai xoa 2 vung, ve lai 1 vung, chua rai"
+
 # Thoi gian dung phong tren ban ve that cua nguoi dung (gitignore, chi chay khi co): truoc sua 78 s (23 trieu diem cat), chay rieng 9,7-9,9 s (21/11), ca bo test may ban 11-13 s: moc 15 s.
 $bvThat = Get-ChildItem "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($bvThat) {
@@ -1822,8 +1888,10 @@ if (Test-Path $hb) {
   $r5 = if ($k567 -and @($k567.rai).Count -ge 3) { $k567.rai[0] } else { $null }; $r6 = if ($r5) { $k567.rai[1] } else { $null }; $r7 = if ($r5) { $k567.rai[2] } else { $null }
   function TongM2($r) { [math]::Round((@($r.m2) | ForEach-Object { [double]$_ } | Measure-Object -Sum).Sum, 2) }
   $m5 = if ($r5) { @($r5.m2 | ForEach-Object { [double]$_ }) } else { @() }
-  Kiem ($r5 -and $m5.Count -eq 33 -and @($m5 | Where-Object { $_ -eq 2.59 }).Count -eq 6 -and $m5 -contains 2.75 -and $m5 -contains 6.85 -and (TongM2 $r5) -eq 723.75 -and ($r5.dong -join ' ') -notmatch 'bo_wc_') `
-    "hoc_bao_chay khung 5: o trong khong thiet bi van vung, 33 vung tong 723,75 m2 (vung=$($m5.Count) tong=$(if ($r5) { TongM2 $r5 }))"
+  # 01/12 (D, nguoi dung 30/11 cau 1/ "hanh lang 1 vung, chi chia o vach / tuong / cua"): hanh lang chinh 31,3 x 1,7 m + 2 nhanh cut 1,5 / 1,6 x 8,1 m
+  #   (khong cua o mieng nhanh) gop: 53,21 + 12,15 + 12,96 -> 78,32; 33 -> 31 vung, tong 723,75 khong doi (anh lap_trinh_D/k5/anh/k5_dll_head_1_zoom.png -> k5_dll3_1_zoom.png).
+  Kiem ($r5 -and $m5.Count -eq 31 -and @($m5 | Where-Object { $_ -eq 2.59 }).Count -eq 6 -and $m5 -contains 2.75 -and $m5 -contains 6.85 -and $m5 -contains 78.32 -and (TongM2 $r5) -eq 723.75 -and ($r5.dong -join ' ') -notmatch 'bo_wc_' -and ($r5.dong -join ' ') -match 'hanh_lang=2 ') `
+    "hoc_bao_chay khung 5: o trong khong thiet bi van vung, hanh lang chu luoc 1 vung 78,32, 31 vung tong 723,75 m2 (vung=$($m5.Count) tong=$(if ($r5) { TongM2 $r5 }))"
   # 30/11 toi (B): khung 6 sanh thang + kho truc giua: hoc 0,6 x 3,8 m giua hang cot va tuong kinh ngoai gop vao (32,28 -> 34,56; 8357,94 -> 8360,22);
   #   hoc chi gop vao phong, khong vao hanh lang (4 hanh lang ben 116 / 113 / 49 / 18 m2 van bo). Khung 7: 3 can ho 25,83 -> 23,36 chua WC 2,47 m2
   #   (LamGon giu bac sau >= 0,6 t, truoc vung keo thang qua WC; phong_vung.md luat 26/11 (4) vung phong chu chay theo tuong ngoai WC): 1447,87 -> 1440,46.
@@ -1971,4 +2039,5 @@ $kc2 = if (Test-Path -LiteralPath "$tmVN\s2.kq.json") { Get-Content -Raw -Encodi
 Kiem ((Test-Path -LiteralPath "$tmVN\ban ve.dwg") -and $kc2 -and $kc2.ok -eq $true -and $kc2.doc[0].ds[0].l -eq 'X' -and $kc2.doc[0].ds[0].n -eq 1) `
   'chay_spec.ps1: DWG tuong doi theo $PWD, thu muc co dau: lan 1 tao ban ve, lan 2 mo lai dung ban ve do'
 "Thu muc thu: $T"
+Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAction SilentlyContinue
 if ($loi) { exit 1 } else { 'TAT CA DAT' }

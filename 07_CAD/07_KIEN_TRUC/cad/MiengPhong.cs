@@ -18,7 +18,7 @@ namespace TKPCCC
             public List<Point2d> ChuHanhLang = new List<Point2d>();       // chữ HÀNH LANG
             public List<List<Point2d>> OX = new List<List<Point2d>>();    // ô X cỡ giếng (không rải)
             public List<Point2d[]> Ram = new List<Point2d[]>();           // hộp ram dốc
-            public int Mieng, Gop, Giu, Hoc;                              // cặp mặt có miệng phòng / đã gộp / giữ tách; hốc đã gộp
+            public int Mieng, Gop, Giu, Hoc, HanhLang;                    // cặp mặt có miệng phòng / đã gộp / giữ tách; hốc đã gộp; trong số gộp: hành lang + hành lang
             public List<string> Ghi = new List<string>();                 // m² trước -> sau, lý do giữ
         }
 
@@ -114,8 +114,10 @@ namespace TKPCCC
             Func<List<Point2d>, List<Point2d>, bool> chungX = (f, o) => TrongDaGiac(f, TamO(o)) || TrongDaGiac(o, DiemTrongMat(f));
             Func<List<Point2d>, bool> laX = f => (thongTang != null && thongTang.Any(o => chungX(f, o))) || mi.OX.Any(o => chungX(f, o));
             Func<List<Point2d>, bool> coThang = f => (thang != null && thang.Any(h => TrongDaGiac(f, tamH(h)))) || mi.Ram.Any(h => TrongDaGiac(f, tamH(h)));
+            HashSet<List<Point2d>> hlGop = new HashSet<List<Point2d>>(); // hành lang chữ T / L đã gộp ở (e): khung xoay không còn hẹp dài nhưng vẫn là hành lang
             Func<List<Point2d>, bool> laHl = f =>
             {
+                if (hlGop.Contains(f)) return true;
                 double[] k = KhungXoay(f);
                 double r = k[0] * m, d = k[1] * m;
                 // Không xét "≥ 2 cửa": tiền phòng 3,2 x 1,7 m của P.M01 (TESTBCHAY lửng, cửa WC + cửa sang P.M02) là phần của phòng (phong_vung.md 7b (d)).
@@ -174,6 +176,7 @@ namespace TKPCCC
                     List<Point2d> f = kq[i];
                     int chon = -1;
                     List<Point2d> moi = null, sChon = null;
+                    bool hlChon = false;
                     for (int j = 0; j < kq.Count; j++)
                     {
                         List<Point2d> g = kq[j];
@@ -196,19 +199,24 @@ namespace TKPCCC
                         Vector2d u = (dc[1] - dc[0]).GetNormal();
                         List<Point2d> v = ccw(gh);
                         if (!GocLom(v, dc[0], u, 0.6 / m, tol) || !GocLom(v, dc[1], u, 0.6 / m, tol)) continue;
-                        string ly = laHl(f) || laHl(g) ? "hanh_lang" : sanhThang != null && (sanhThang.Contains(f) || sanhThang.Contains(g)) ? "sanh_thang"
-                            : coWc(f) || coWc(g) || coVat(f) ? "wc" : laX(f) || laX(g) ? "o_x" : coThang(f) || coThang(g) ? "thang" : coTen(f) && coTen(g) ? "hai_ten" : null;
+                        // Người dùng 30/11 ("1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới phân vùng"): HAI mặt đều là hành lang,
+                        // chỉ chung cầu không cửa, hai đầu cầu là góc lõm (chữ T, khe thẳng hàng) -> MỘT vùng (thay luật 27/11 "mỗi đoạn thẳng một vùng").
+                        // Một mặt hành lang, mặt kia là phòng / sảnh: vẫn tách. Chữ tên trên hai đoạn hành lang không giữ tách.
+                        bool hlF = laHl(f), hlG = laHl(g), haiHl = hlF && hlG;
+                        string ly = hlF != hlG ? "hanh_lang" : sanhThang != null && (sanhThang.Contains(f) || sanhThang.Contains(g)) ? "sanh_thang"
+                            : coWc(f) || coWc(g) || coVat(f) ? "wc" : laX(f) || laX(g) ? "o_x" : coThang(f) || coThang(g) ? "thang" : !haiHl && coTen(f) && coTen(g) ? "hai_ten" : null;
                         if (ly != null)
                         {
                             string k2 = khoa(f) + "|" + khoa(g);
                             if (daGiu.Add(k2)) { mi.Mieng++; mi.Giu++; mi.Ghi.Add("giu " + so(f) + "|" + so(g) + " " + ly); }
                             continue;
                         }
-                        if (chon < 0 || dt(g) > dt(kq[chon])) { chon = j; moi = v; sChon = s0; }
+                        if (chon < 0 || dt(g) > dt(kq[chon])) { chon = j; moi = v; sChon = s0; hlChon = haiHl; }
                     }
                     if (chon < 0) continue;
                     mi.Mieng++; mi.Gop++;
-                    mi.Ghi.Add(so(f) + "+" + so(kq[chon]) + "->" + so(moi));
+                    mi.Ghi.Add(so(f) + "+" + so(kq[chon]) + "->" + so(moi) + (hlChon ? " hanh_lang" : ""));
+                    if (hlChon) { hlGop.Add(moi); mi.HanhLang++; }
                     kq[chon] = moi;
                     kq.RemoveAt(i);
                     if (sChon != null) manh.Remove(sChon);
