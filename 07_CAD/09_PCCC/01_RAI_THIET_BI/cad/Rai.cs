@@ -1702,7 +1702,7 @@ namespace TKPCCC
                         int gopSanh, gopNho, oCua;
                         // Người dùng 30/11 (phòng chữ L / T / U, hốc tường): bước (e) miệng phòng + hốc (MiengPhong.cs).
                         NhanMieng mieng = new NhanMieng { Ten = nhanThem.TenPhong.Concat(nhanThem.TenChu).ToList(), ChuHanhLang = nhanThem.ChuHanhLang,
-                            OX = oX.Concat(nhanThem.OXNho).ToList(), Ram = nhanThem.RamDoc };
+                            OX = oX.Concat(nhanThem.OXNho).ToList(), Ram = nhanThem.RamDoc, Bac = nhanThem.Bac };
                         pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList(), mieng);
                         if (mieng.Mieng + mieng.Hoc > 0) ed.WriteMessage("\n[TKPCCC] mieng_phong=" + mieng.Mieng + " gop=" + mieng.Gop + " giu=" + mieng.Giu + " hoc=" + mieng.Hoc + (mieng.HanhLang > 0 ? " hanh_lang=" + mieng.HanhLang : "") + " m2=" + string.Join(";", mieng.Ghi)
                             + " (phòng chữ L / T / U chỉ ngăn bằng khe giữa hai góc lõm, hốc tường: một vùng; hành lang, sảnh thang, WC, ô X giữ tách).");
@@ -1891,12 +1891,46 @@ namespace TKPCCC
                                 ed.WriteMessage("\n[TKPCCC] bo_hien=" + hien.Count + " m2=" + string.Join(",", hien.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                                     + " (dải hẹp mép ngoài chỉ có cột = hiên: không đặt đầu báo; cần rải thì bấm điểm trong dải đó).");
                             }
-                            List<List<Point2d>> hlBen = HanhLangBen(vung, phongDu, nhanThem.LanCan, nhanThem.Cua, nhanThem.TenPhong, m);
+                            // Người dùng chốt 30/11 22:05 (tam cấp): mặt mà dải bậc của đường đi bậc ngoài nhà (chấm + mũi tên, chấm ngoài mọi phòng khác) chiếm
+                            // ≥ 1/2 = tam cấp: không vùng. Dải hốc không gộp vì là tam cấp (MiengPhong.cs) in chung dòng.
+                            List<string> ghiTamCap = mieng.TamCap.Select(a0 => a0.ToString(CultureInfo.InvariantCulture)).ToList();
+                            List<List<Point2d>> tamCapV = vung.Where(f0 =>
+                            {
+                                double a0 = Math.Abs(DienTichDaGiac(f0));
+                                if (a0 * m * m > 30) return false;
+                                List<List<Point2d>> khac = phongDu.Where(g0 => g0 != f0).ToList();
+                                return TamCapNgoai(nhanThem.Bac, khac).Sum(b0 => PhanTrongBac(f0, b0, m)) >= 0.5 * a0;
+                            }).ToList();
+                            if (tamCapV.Count > 0) vung = vung.Where(f0 => !tamCapV.Contains(f0)).ToList();
+                            ghiTamCap.AddRange(tamCapV.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 2).ToString(CultureInfo.InvariantCulture)));
+                            if (ghiTamCap.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_tam_cap=" + ghiTamCap.Count + " m2=" + string.Join(",", ghiTamCap)
+                                + " (dải bậc có chấm tròn + mũi tên nằm ngoài nhà = tam cấp: không vùng, không gộp vào sảnh / phòng kề; cần rải thì bấm điểm trong dải đó).");
+                            // Người dùng chốt 30/11 22:05 (câu A): sân trong giữa mặt bằng (không chữ, bao quanh là hành lang, không cửa) không vùng; xét TRƯỚC hành
+                            // lang bên để các dải quanh sân thấy "bên kia không có phòng" (SanTamCap.cs SanTrong).
+                            List<string> ghiSan = new List<string>();
+                            bool goSan = Environment.GetEnvironmentVariable("TKPCCC_GO_SAN") != null;
+                            List<Point2d[]> lanCanSan = new List<Point2d[]>(); // lan can quanh sân (không chạm tường nên LanCan bỏ sót): hành lang bên nhận theo
+                            List<List<Point2d>> sanTrong = SanTrong(vung, phongDu, nhanThem, m, ghiSan, lanCanSan, goSan);
+                            if (goSan) foreach (string g0 in ghiSan.Where(g0 => g0.StartsWith("GO_SAN"))) ed.WriteMessage("\n[TKPCCC] " + g0);
+                            if (sanTrong.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_san_trong=" + ghiSan.Count(g0 => !g0.StartsWith("GO_SAN")) + " m2=" + string.Join(",", ghiSan.Where(g0 => !g0.StartsWith("GO_SAN")))
+                                + " (mặt lớn không chữ giữa mặt bằng, bao quanh là hành lang, không cửa = sân trong lộ thiên: không vùng; cần rải thì vẽ polyline kín " + LAYER_VUNG + ").");
+                            List<List<Point2d>> hlBen = HanhLangBen(vung, phongDu, nhanThem.LanCan.Concat(lanCanSan).ToList(), nhanThem.Cua, nhanThem.TenPhong, m);
                             if (hlBen.Count > 0)
                             {
                                 vung = vung.Where(f0 => !hlBen.Contains(f0)).ToList();
                                 ed.WriteMessage("\n[TKPCCC] bo_hanh_lang_ben=" + hlBen.Count + " m2=" + string.Join(",", hlBen.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                                     + " (dải hẹp một mép mở ra sân / ngoài nhà, có lan can hoặc cùng chuỗi = hành lang bên, QCVN 10 1.5.11: không đặt đầu báo; cần rải thì bấm điểm trong dải đó).");
+                            }
+                            // Người dùng 23/11 + chốt 30/11 22:05: thang hở của hành lang bên (thang + chiếu nghỉ + đoạn hành lang) bỏ; phòng gầm thang có chữ tên
+                            // (KHO, P. THIẾT BỊ) là vùng riêng (SanTamCap.cs ThangHo).
+                            if (hlBen.Count > 0 && nhanThem.ThangBo.Count > 0)
+                            {
+                                List<string> boTh = new List<string>(), giuTh = new List<string>();
+                                List<List<Point2d>> gamThang = new List<List<Point2d>>();
+                                vung = ThangHo(vung, hlBen, nhanThem, m, boTh, giuTh, gamThang);
+                                conTach.UnionWith(gamThang); // kho gầm thang sát WC giáo viên (khung 6): có tên, không bỏ như mặt con khối WC
+                                if (boTh.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_thang_ho=" + boTh.Count + " m2=" + string.Join(",", boTh) + (giuTh.Count > 0 ? " giu_phong_gam_thang=" + giuTh.Count + " m2=" + string.Join(",", giuTh) : "")
+                                    + " (thang hở dính hành lang bên: thang + chiếu nghỉ + hành lang không vùng; phòng dưới gầm thang có chữ tên + tường / cửa riêng là vùng riêng).");
                             }
                             // Người dùng 23/11 (trường học khung 6): mặt con của khối WC (khu rửa tay, khu tiểu, sảnh 7–17 m² tách bởi vách buồng xí) không có chữ,
                             // kề phòng WC vừa bỏ: bỏ theo. Chỉ mặt ≤ 20 m², không chữ tên nào (PHÒNG DỤNG CỤ cạnh WC giữ), không phải dải dài (dài ≤ 3 lần rộng:

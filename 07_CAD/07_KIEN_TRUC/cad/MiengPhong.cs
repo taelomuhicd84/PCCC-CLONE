@@ -18,6 +18,8 @@ namespace TKPCCC
             public List<Point2d> ChuHanhLang = new List<Point2d>();       // chữ HÀNH LANG
             public List<List<Point2d>> OX = new List<List<Point2d>>();    // ô X cỡ giếng (không rải)
             public List<Point2d[]> Ram = new List<Point2d[]>();           // hộp ram dốc
+            public List<BacTam> Bac = new List<BacTam>();                 // đường đi bậc chấm + mũi tên (SanTamCap.cs): dải tam cấp không gộp làm hốc
+            public List<double> TamCap = new List<double>();              // m² dải hốc không gộp vì là tam cấp ngoài nhà (in bo_tam_cap=)
             public int Mieng, Gop, Giu, Hoc, HanhLang;                    // cặp mặt có miệng phòng / đã gộp / giữ tách; hốc đã gộp; trong số gộp: hành lang + hành lang
             public List<string> Ghi = new List<string>();                 // m² trước -> sau, lý do giữ
         }
@@ -129,6 +131,13 @@ namespace TKPCCC
                 && a.Max(q => q.Y) >= b.Min(q => q.Y) - gn && b.Max(q => q.Y) >= a.Min(q => q.Y) - gn;
             Func<List<Point2d>, bool> daDung = f => { Point2d c = DiemTrongMat(f); return kq.Any(z => TrongDaGiac(z, c)); };
 
+            // Người dùng 30/11 22:05 (khung 6 hoc_bao_chay, dải 0,6 x 3,8 m giữa hàng cột và mặt ngoài: "có chấm tròn và mũi tên, tức là nó là tam cấp"):
+            // dải có đường đi bậc mà chấm (đầu thấp) nằm ngoài mọi phòng = tam cấp ngoài nhà: không vùng, không gộp làm hốc vào sảnh / phòng.
+            List<BacTam> tamCap = TamCapNgoai(mi.Bac, kq);
+            double nhB = 0.3 / m;
+            Func<List<Point2d>, bool> laTamCap = f => { Point2d c = DiemTrongMat(f); return tamCap.Any(b => b.Hop.Min(p => p.X) - nhB <= c.X && c.X <= b.Hop.Max(p => p.X) + nhB
+                && b.Hop.Min(p => p.Y) - nhB <= c.Y && c.Y <= b.Hop.Max(p => p.Y) + nhB); };
+
             // HỐC
             foreach (List<Point2d> f0 in mat)
             {
@@ -158,6 +167,7 @@ namespace TKPCCC
                 // sâu < 0,6 m: dải trong bề dày tường (ngưỡng cửa, ô cửa sổ: bước (c)), bậc tường (LamGon kẻ thẳng), dải hộp kỹ thuật (TESTVUNGBCHAY tầng 1:
                 // dải 3 x 0,4 m dưới hộp kỹ thuật lửng, mốc đã duyệt không vùng) - không phải hốc
                 if (lc < 0.9 * ngang || sau > 1.5 || sau < 0.6 - 0.01) continue;
+                if (laTamCap(f)) { mi.TamCap.Add(Math.Round(a0, 2)); continue; }
                 mi.Ghi.Add("hoc " + so(f) + "+" + so(kq[chon]) + "->" + so(moi));
                 if (sanhThang != null && sanhThang.Remove(kq[chon])) sanhThang.Add(moi);
                 kq[chon] = moi;

@@ -149,6 +149,8 @@ namespace TKPCCC
             public Dictionary<Point2d[], Point2d[]> ThangXoay = new Dictionary<Point2d[], Point2d[]>(); // vế thang nét rời xiên: hộp ThangBo -> 4 góc thật (ThangRoi, 30/11)
             public List<KeyValuePair<Point2d, double>> TenTang = new List<KeyValuePair<Point2d, double>>(); // tên mặt bằng "MẶT BẰNG ... TẦNG n": tâm, số tầng (GomTenTang)
             public Dictionary<string, bool> Bac = new Dictionary<string, bool>();         // L7: định nghĩa block + tỉ lệ + góc -> có hình bậc (HinhBac)
+            public List<Point2d> TenTam = new List<Point2d>();                           // tâm NHÌN THẤY của chữ tên (MText theo khung + căn đoạn): phòng gầm thang (ThangHo, 30/11)
+            public List<Point2d> Cham;                                                    // chấm tròn đặc nhỏ: đầu đường đi bậc (GomCham, tam cấp 30/11); null = không gom
         }
 
         /// Ứng viên cột (L1): tâm, hai cạnh hộp bao (m), các đoạn của nó trong danh sách đoạn (cùng mảng, so theo tham chiếu).
@@ -182,6 +184,8 @@ namespace TKPCCC
             public List<Point2d> KhuWc = new List<Point2d>();       // mọi dấu hiệu WC (block + chữ)
             public List<KeyValuePair<Point2d, double>> TenTang = new List<KeyValuePair<Point2d, double>>(); // tên mặt bằng có số tầng: quét nhiều tầng một lần (người dùng 25/11)
             public List<List<Point2d>> OXNho = new List<List<Point2d>>();     // ô X nét khuất cỡ giếng (hộp kỹ thuật, lỗ nhỏ): không rải, không làm sảnh thang máy (28/11)
+            public List<Point2d> TenTam = new List<Point2d>();      // tâm nhìn thấy của chữ tên (TamMText): phòng gầm thang (ThangHo, 30/11)
+            public List<BacTam> Bac = new List<BacTam>();           // đường đi bậc chấm + mũi tên ngoài vế thang bộ (tam cấp, 30/11)
             public List<Point2d[]> RamDoc = new List<Point2d[]>();  // hộp bao hình ram dốc (chevron nét xiên lặp đều, RamDoc): không vùng (người dùng 28/11)
             public List<Point2d> RamChu = new List<Point2d>();      // chữ RAM / DỐC
             public List<KeyValuePair<Point2d, string>> TrucNhan = new List<KeyValuePair<Point2d, string>>(); // tâm bóng trục + tên trục (ghép tầng DoiTangKhung, 30/11)
@@ -360,6 +364,7 @@ namespace TKPCCC
             GomVatDung(n, e, lop, loai);
             GomNetNho(n, e, lop, loai);
             GomTruc(n, e, lop);
+            GomCham(n, e);
             ObjectId net = KieuNet(n, e, lop, chaNet);
             string mau = n.Mau == null && n.BoMau == null ? null : MauKhoa(n, e, lop, chaMau);
             BlockReference br = e as BlockReference;
@@ -816,6 +821,7 @@ namespace TKPCCC
                     DBText d = e as DBText;
                     Point3d q = d == null ? ((MText)e).Location : (d.Justify == AttachmentPoint.BaseLeft ? d.Position : d.AlignmentPoint);
                     n.TenChu.Add(new Point2d(q.X, q.Y));
+                    n.TenTam.Add(d == null ? TamMText((MText)e) : new Point2d(q.X, q.Y));
                     if (t.Contains("HANHLANG")) n.ChuHanhLang.Add(new Point2d(q.X, q.Y));
                     return;
                 }
@@ -824,6 +830,7 @@ namespace TKPCCC
                 if (loai != null) { n.KhuTen.Add(new KeyValuePair<Point2d, string>(c, loai)); return; }
                 n.TenChu.Add(c);
                 n.TenPhong.Add(c);
+                n.TenTam.Add(e is MText ? TamMText((MText)e) : c);
             }
             catch (System.Exception) { } // chữ không có hộp bao: bỏ
         }
@@ -3211,7 +3218,7 @@ namespace TKPCCC
                     if (co.Count > 0 || mat.Count > 0 || (chiTuong && !coTuong)) continue;
                     n.ChiTuong = chiTuong;
                     n.Cua.Clear(); n.GachCheo.Clear(); n.KhuKhong.Clear(); n.KhuChu.Clear(); n.KhuWc.Clear(); n.VatDung.Clear(); n.Sanh.Clear(); n.GiengThang.Clear(); n.MocTruc.Clear(); n.Tron.Clear(); n.ChuNgan.Clear(); n.NhanTruc.Clear();
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
                     List<Point2d[]> doan = new List<Point2d[]>();
                     n.BoMau = coDam ? damMau : null;
                     n.GomCot = true;
@@ -3220,6 +3227,7 @@ namespace TKPCCC
                     n.NetBo = new List<Point2d[]>();
                     n.NetKhuat = new List<Point2d[]>();
                     n.NetNho = new List<NetNho>();
+                    n.Cham = new List<Point2d>();
                     foreach (Entity e in ds)
                     {
                         if (doan.Count % 64 == 0) KiemEsc();
@@ -3236,6 +3244,9 @@ namespace TKPCCC
                             if (vXoay.ContainsKey(h)) n.ThangXoay[h] = vXoay[h];
                         }
                     List<Point2d[]> phu = n.NetPhu ?? new List<Point2d[]>(), netBo = n.NetBo, netKhuat = n.NetKhuat;
+                    // Người dùng 30/11 22:05: chấm tròn + mũi tên = đường đi bậc; ngoài vế thang bộ là tam cấp (SanTamCap.cs DuongBac).
+                    them.Bac = n.Cham.Count == 0 ? new List<BacTam>() : DuongBac(phu.Concat(doan).ToList(), n.Cham, n.ThangBo, HeSoMet(db));
+                    n.Cham = null;
                     them.NetPhu = phu;
                     n.NetPhu = null; n.NetBo = null; n.NetKhuat = null;
                     n.GomCot = false;
@@ -3387,7 +3398,7 @@ namespace TKPCCC
                 if (co.Count > 0)
                 {
                     n.Mau = null; n.BoMau = null; n.ChiTuong = false; n.DocDam = false; n.LopKhoiDam = null;
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
                     n.GomCot = true;
                     List<Point2d[]> bo = new List<Point2d[]>();
                     foreach (Entity e in ds) ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, bo);
@@ -3397,7 +3408,7 @@ namespace TKPCCC
                 }
                 them.KhuTen = new List<KeyValuePair<Point2d, string>>(n.KhuTen);
                 them.TenPhong = new List<Point2d>(n.TenPhong);
-                them.TenChu = new List<Point2d>(n.TenChu); them.ChuLaKhu = new HashSet<Point2d>(n.ChuLaKhu); them.TenCan = new List<Point2d>(n.TenCan);
+                them.TenChu = new List<Point2d>(n.TenChu); them.TenTam = new List<Point2d>(n.TenTam); them.ChuLaKhu = new HashSet<Point2d>(n.ChuLaKhu); them.TenCan = new List<Point2d>(n.TenCan);
                 them.ChuHanhLang = new List<Point2d>(n.ChuHanhLang);
                 them.TenTang = new List<KeyValuePair<Point2d, double>>(n.TenTang);
                 them.RamChu = new List<Point2d>(n.RamChu);

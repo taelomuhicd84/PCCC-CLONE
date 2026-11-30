@@ -116,7 +116,9 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
 (3) HỐC TƯỜNG: mặt bị `PhongThat` bỏ, 0,2–6 m², chỉ chung CẦU (khe khép, không nét thật) với MỘT phòng, cầu ≥ 0,9 bề ngang mặt, sâu 0,6–1,5 m, không
    thiết bị / dấu hiệu WC, không ô X / thang / ram, cầu không có ký hiệu cửa → gộp vào phòng đó. Sâu < 0,6 m (dải trong bề dày tường, ngưỡng cửa,
    dải dưới hộp kỹ thuật) không phải hốc. CHỈ gộp vào phòng, không vào dải hành lang (khung 6 hoc_bao_chay: ô 2,24 m² giữa hai cột mép hành lang bên
-   gộp vào làm hành lang đổi hình, không còn nhận hành lang bên).
+   gộp vào làm hành lang đổi hình, không còn nhận hành lang bên). KHÔNG GỘP TAM CẤP (người dùng chốt 30/11 22:05, mục (5)): mặt có ĐƯỜNG ĐI BẬC
+   (chấm tròn đặc + nét thẳng + mũi tên, ≥ 2 vạch bậc vuông góc cách 0,2–0,5 m, không trùng hộp thang bộ) mà chấm (đầu thấp) nằm ngoài mọi phòng
+   là bậc tam cấp ngoài nhà: không gộp, không vùng, in `bo_tam_cap=N m2=..` (test E69). Luật tam cấp đủ: `cua_thang_khu.md` mục "Tam cấp".
 (4) MIỆNG PHÒNG (bước (e) của `GopMatNho`, in `mieng_phong=N gop=a giu=b hoc=c m2=..`): hai phòng chỉ chung cầu dài ≥ 0,6 m (không nét thật, không
    ký hiệu cửa) mà HAI đầu cầu là GÓC LÕM của mặt gộp (tường vuông góc chạy tiếp ≥ 0,6 m về MỘT phía; chữ T xuyên, nắp đầu tường không tính) là
    MỘT phòng chữ L / T / U: gộp (phòng chữ T miệng 2,8 m bị `CacMat` khép như ô cửa: 37,84 + 8,4 → 46,24 m²). Dải mỏng ≤ 0,35 m giữa hai cầu song đôi
@@ -124,8 +126,9 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    GIỮ TÁCH khi: ĐÚNG MỘT mặt là hành lang (khung xoay rộng ≤ 2,5 m và dài ≥ 2,5 lần rộng, hoặc có chữ HÀNH LANG; HAI mặt đều là hành lang thì gộp: (6)), sảnh
    thang bộ, WC (dấu hiệu / thiết bị), ô X / lỗ thông tầng, thang bộ / ram, hoặc CẢ HAI mặt có chữ tên phòng; cầu có ký hiệu cửa: hộp cung cánh chạm
    cầu, các cánh CỘNG LẠI phủ ≥ 80 % cầu (cửa 2 cánh 1,3 + 1,3 m trên khe 2,6 m là cửa, E50: 7,8 + 15 m², không 22,8).
-(5) CHỜ CHỐT: dải 0,6 x 3,8 m giữa hàng cột và tường kính ngoài khung 6 hoc_bao_chay đang là hốc gộp vào sảnh thang (ngưỡng sâu hốc ≥ 0,6 m, mục (3));
-   người dùng hỏi lại "chưa hiểu, nói rõ hơn" (30/11), chưa sửa. (Hai câu hành lang L / U / Z / T và vách lửng hở 1 m: người dùng đã trả lời 30/11, mục (6), (7).)
+(5) ĐÃ CHỐT 30/11 22:05: dải 0,6 x 3,8 m giữa hàng cột và tường kính ngoài khung 6 hoc_bao_chay (B gộp làm hốc vào sảnh thang 32,28 → 34,56) là
+   BẬC TAM CẤP ("tại vị trí đó có chấm tròn và mũi tên, tức là nó là tam cấp ... nằm ngoài nhà => khu này không cần phải rải vùng"): không gộp (mục (3)).
+   PLUGIN ĐÃ LÀM 01/12 (E1): `bo_tam_cap=1 m2=2.24`; vùng thang + kho đó nay xét theo thang hở (`cua_thang_khu.md`). (Hai câu hành lang L / U / Z / T và vách lửng hở 1 m: người dùng đã trả lời 30/11, mục (6), (7).)
 (6) HÀNH LANG MỘT VÙNG (người dùng 30/11, trả lời hành lang L / U / Z / T: "1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới
    phân vùng"; THAY luật 27/11 "AI vẽ vùng" mục 1 "mỗi đoạn thẳng một vùng"): hành lang mọi hình (thẳng, L, U, Z, T, chữ thập) là MỘT vùng. Chỉ chia ở
    vách / tường cắt ngang hành lang (nét thật), hoặc ô có ký hiệu cửa (cửa đi có cung cánh, CỬA TRƯỢT: `cua_thang_khu.md`). Khe thẳng hàng giữa hai góc lõm
