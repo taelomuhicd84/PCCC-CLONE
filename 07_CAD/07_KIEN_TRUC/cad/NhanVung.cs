@@ -2161,6 +2161,10 @@ namespace TKPCCC
             double dMin = 0.05 / m, dMax = 0.25 / m, chong = 0.3 / m, cham = 5 * tol;
             List<Point2d[]> s = phu.Where(q => q[0].GetDistanceTo(q[1]) >= chong).ToList();
             HashSet<Point2d[]> cap = new HashSet<Point2d[]>();
+            // 01/12 (E2, khung 7 tầng 1 chỗ 1–4): hai nét của một cặp là MỘT bức vách (trước chỉ nối qua nét bịt đầu: vách WC hở hai đầu, một đầu
+            // tựa tường, mỗi nét chỉ chạm tường 1 điểm nên bị bỏ). Nét có cặp ở CẢ HAI phía là nét hatch / sọc đều (lô gia), không phải vách.
+            List<Point2d[]> banA = new List<Point2d[]>(), banB = new List<Point2d[]>();
+            Dictionary<Point2d[], int> phiaCap = new Dictionary<Point2d[], int>(); // bit 1 = có cặp bên trái, bit 2 = bên phải
             for (int i = 0; i < s.Count; i++)
             {
                 Point2d a0 = s[i][0], a1 = s[i][1];
@@ -2174,15 +2178,27 @@ namespace TKPCCC
                     double d = Math.Abs(u.X * (b0.Y - a0.Y) - u.Y * (b0.X - a0.X));
                     if (d < dMin || d > dMax) continue;
                     double t0 = u.DotProduct(b0 - a0), t1 = u.DotProduct(b1 - a0);
-                    if (Math.Min(La, Math.Max(t0, t1)) - Math.Max(0, Math.Min(t0, t1)) < chong) continue;
+                    double ch = Math.Min(La, Math.Max(t0, t1)) - Math.Max(0, Math.Min(t0, t1));
+                    if (ch < chong) continue;
                     cap.Add(s[i]); cap.Add(s[j]);
+                    if (ch >= 0.5 / m) { banA.Add(s[i]); banB.Add(s[j]); } // cặp chồng ≥ 0,5 m mới tính là một vách (hộp vật liệu 0,2 x 0,35 m thì không)
+                    double sa = u.X * (b0.Y - a0.Y) - u.Y * (b0.X - a0.X); // > 0: j nằm bên trái i
+                    int pi, pj;
+                    phiaCap.TryGetValue(s[i], out pi); phiaCap.TryGetValue(s[j], out pj);
+                    Vector2d w = (b1 - b0) / v.Length;
+                    double sb = w.X * (a0.Y - b0.Y) - w.Y * (a0.X - b0.X);
+                    phiaCap[s[i]] = pi | (sa > 0 ? 1 : 2); phiaCap[s[j]] = pj | (sb > 0 ? 1 : 2);
                 }
             }
+            HashSet<Point2d[]> soc = new HashSet<Point2d[]>(phiaCap.Where(kv => kv.Value == 3).Select(kv => kv.Key));
+            foreach (Point2d[] q in soc) cap.Remove(q);
             List<Point2d[]> vach = cap.ToList();
+            // nét bịt đầu: tới 0,4 m (vách WC bậc thụt 0,35 m nối đoạn vách hai nét với má cửa, chỗ 4)
+            double bit = Math.Max(dMax + cham, 0.4 / m);
             for (int vong = 0; vong < 3; vong++)
             {
                 List<Point2d> dau = vach.SelectMany(q => q).ToList();
-                List<Point2d[]> moi = phu.Where(q => !cap.Contains(q) && q[0].GetDistanceTo(q[1]) <= dMax + cham
+                List<Point2d[]> moi = phu.Where(q => !cap.Contains(q) && !soc.Contains(q) && q[0].GetDistanceTo(q[1]) <= bit
                     && (dau.Any(p => p.GetDistanceTo(q[0]) <= cham) || dau.Any(p => p.GetDistanceTo(q[1]) <= cham))).ToList();
                 if (moi.Count == 0) break;
                 foreach (Point2d[] q in moi) { cap.Add(q); vach.Add(q); }
@@ -2194,6 +2210,13 @@ namespace TKPCCC
             for (int i = 0; i < n; i++)
                 for (int j = i + 1; j < n; j++)
                     if (vach[i].Any(p => vach[j].Any(q => p.GetDistanceTo(q) <= cham))) cha[goc(i)] = goc(j);
+            Dictionary<Point2d[], int> chiSo = new Dictionary<Point2d[], int>();
+            for (int i = 0; i < n; i++) chiSo[vach[i]] = i;
+            for (int k = 0; k < banA.Count; k++)
+            {
+                int ia, ib;
+                if (chiSo.TryGetValue(banA[k], out ia) && chiSo.TryGetValue(banB[k], out ib)) cha[goc(ia)] = goc(ib);
+            }
             Func<Point2d, bool> chamTuong = p => tuong.Any(t => { Vector2d r = t[1] - t[0]; double L2 = r.DotProduct(r); if (L2 <= 0) return false;
                 double k = Math.Max(0, Math.Min(1, r.DotProduct(p - t[0]) / L2)); return (t[0] + r * k).GetDistanceTo(p) <= cham; });
             Dictionary<int, int> soCham = new Dictionary<int, int>();
@@ -2210,15 +2233,182 @@ namespace TKPCCC
         /// (≥ 2 phòng), không tách được thì rỗng (giữ mặt cũ).
         static List<List<Point2d>> TachVachHai(List<Point2d> f, NhanThem them, double m)
         {
-            double tol = 0.002 / m, nh = 0.3 / m;
+            int soGop;
+            return TachVachHai(f, them, m, out soGop);
+        }
+
+        /// 01/12 (E2): tường lấy rộng hơn hộp mặt 1 m (đầu vách WC tựa đúng mặt tường nằm ngay mép hộp 0,3 m: số lẻ 0,4 mm làm rơi tường, cụm vách
+        /// không chạm tường nào, chỗ 1 / chỗ 3). Phòng con nhận khi ≥ 1/2 diện tích nằm trong mặt (phòng trái TM-03 chỉ 64 % nằm trong mặt cũ, tâm
+        /// rơi ra ngoài: mất vùng, chỗ 6). Rồi gộp theo NGUYÊN TẮC GIAN PHÒNG (GopGianPhong): soGop = số lần gộp.
+        static List<List<Point2d>> TachVachHai(List<Point2d> f, NhanThem them, double m, out int soGop)
+        {
+            soGop = 0;
+            double tol = 0.002 / m, nh = 0.3 / m, nhT = 1.0 / m;
             double x0 = f.Min(p => p.X) - nh, y0 = f.Min(p => p.Y) - nh, x1 = f.Max(p => p.X) + nh, y1 = f.Max(p => p.Y) + nh;
-            Func<Point2d[], bool> trong = q => Math.Max(q[0].X, q[1].X) >= x0 && Math.Min(q[0].X, q[1].X) <= x1 && Math.Max(q[0].Y, q[1].Y) >= y0 && Math.Min(q[0].Y, q[1].Y) <= y1;
-            List<Point2d[]> tuong = them.Doan.Where(trong).ToList();
-            List<Point2d[]> vach = VachHaiNet(them.NetPhu.Where(trong).ToList(), tuong, tol, m);
+            Func<Point2d[], double, bool> trongN = (q, k) => Math.Max(q[0].X, q[1].X) >= x0 - k && Math.Min(q[0].X, q[1].X) <= x1 + k && Math.Max(q[0].Y, q[1].Y) >= y0 - k && Math.Min(q[0].Y, q[1].Y) <= y1 + k;
+            // tường trong hộp 0,3 m, cộng nét tường tới 1,3 m mà nối đầu mút với nét đã lấy (tường trái phòng TM-03 cách mép mặt 1 m)
+            List<Point2d[]> tuong = them.Doan.Where(q => trongN(q, tol)).ToList();
+            {
+                List<Point2d> dauT = tuong.SelectMany(q => q).ToList();
+                double chamT = 5 * tol;
+                tuong.AddRange(them.Doan.Where(q => !trongN(q, tol) && trongN(q, nhT)
+                    && dauT.Any(p => (p.X >= Math.Min(q[0].X, q[1].X) - chamT && p.X <= Math.Max(q[0].X, q[1].X) + chamT && p.Y >= Math.Min(q[0].Y, q[1].Y) - chamT && p.Y <= Math.Max(q[0].Y, q[1].Y) + chamT
+                        && CachDoan(q, p) <= chamT))).ToList());
+            }
+            List<Point2d[]> vach = VachHaiNet(them.NetPhu.Where(q => trongN(q, tol)).ToList(), tuong, tol, m);
             if (vach.Count == 0) return new List<List<Point2d>>();
-            List<List<Point2d>> mat = CacMat(tuong.Concat(vach).ToList(), tol, HO_CUA_M / m, them.Cua, HO_CUA_MAX_M / m).Select(v => BoThangHang(v, tol)).ToList();
-            List<List<Point2d>> con = PhongThat(mat, m, 1, 0.6).Where(g => TrongDaGiac(f, DiemTrongMat(g))).ToList(); // rộng TB 0,6: WC 2,5 x 1,07 m (2A/P 0,75) vẫn là phòng con
+            List<Point2d[]> doan = tuong.Concat(vach).ToList();
+            List<List<Point2d>> mat = CacMat(doan, tol, HO_CUA_M / m, them.Cua, HO_CUA_MAX_M / m).Select(v => BoThangHang(v, tol)).ToList();
+            List<List<Point2d>> matF = mat.Where(g => PhanTrong(g, f) >= 0.5).ToList();
+            List<List<Point2d>> con = PhongThat(matF, m, 1, 0.6); // rộng TB 0,6: WC 2,5 x 1,07 m (2A/P 0,75) vẫn là phòng con
+            if (con.Count < 2) return new List<List<Point2d>>();
+            List<Point2d> dauWc = them.KhuWc.Concat(them.KhuChu).Concat(them.HinhWc.Select(p => p.Key)).ToList();
+            con = GopGianPhong(con, matF, doan, them.Cua, dauWc, m, out soGop);
             return con.Count >= 2 ? con : new List<List<Point2d>>();
+        }
+
+        /// Phần diện tích của g nằm trong f (lấy mẫu lưới 12 x 12 điểm trong g).
+        static double PhanTrong(List<Point2d> g, List<Point2d> f)
+        {
+            double gx0 = g.Min(p => p.X), gy0 = g.Min(p => p.Y), gx1 = g.Max(p => p.X), gy1 = g.Max(p => p.Y);
+            int tong = 0, trong = 0;
+            for (int i = 0; i < 12; i++)
+                for (int j = 0; j < 12; j++)
+                {
+                    Point2d p = new Point2d(gx0 + (gx1 - gx0) * (i + 0.5) / 12, gy0 + (gy1 - gy0) * (j + 0.5) / 12);
+                    if (!TrongDaGiac(g, p)) continue;
+                    tong++;
+                    if (TrongDaGiac(f, p)) trong++;
+                }
+            return tong == 0 ? (TrongDaGiac(f, DiemTrongMat(g)) ? 1 : 0) : (double)trong / tong;
+        }
+
+        /// NGUYÊN TẮC GIAN PHÒNG (người dùng 01/12): một gian phòng phải được bao bởi tường, vách hoặc cửa đi; chỗ không có gì thì không phải ranh phòng.
+        /// Mặt (không phải WC) có một cạnh ẢO (không nét tường / vách nào, không ký hiệu cửa phủ ≥ 1/2) dài ≥ 0,9 lần bề ngang của mặt theo phương cạnh đó
+        /// (cả một phía mặt để trống) không phải gian riêng: gộp với mặt bên kia cạnh (qua dải bề dày tường hai nét nếu có). Dải nhỏ ≤ 6 m² bên kia mà
+        /// không thông tiếp phòng nào (dải 0,7 x 2,8 m cạnh phòng 2 TM-21, khép khe 2,8 m giữa nắp vách và má cửa sổ) thì gộp dải vào mặt.
+        /// Vách lửng có vách thật (luật 2/ 30/11), ô cửa giữa hai má tường chỉ chiếm một phần cạnh: cạnh ảo ngắn hơn bề ngang, không gộp.
+        static List<List<Point2d>> GopGianPhong(List<List<Point2d>> con, List<List<Point2d>> mat, List<Point2d[]> doan, List<Point2d[]> cua, List<Point2d> dauWc, double m, out int soGop)
+        {
+            soGop = 0;
+            double tol = 0.002 / m;
+            Func<List<Point2d>, List<Point2d>> ccw = g => { List<Point2d> h = new List<Point2d>(g); if (DienTichDaGiac(h) < 0) h.Reverse(); return h; };
+            Func<List<Point2d>, bool> laWc = g => dauWc.Any(p => TrongDaGiac(g, p));
+            List<List<Point2d>> kq = con.Select(ccw).ToList();
+            List<List<Point2d>> dai = mat.Where(g => !con.Contains(g) && Math.Abs(DienTichDaGiac(g)) * m * m <= 6 && !laWc(g)).Select(ccw).ToList();
+            // phần cạnh [p, q] có nét thật chồng lên / có hộp ký hiệu cửa chiếu lên
+            Func<Point2d, Point2d, double> phuNet = (p, q) =>
+            {
+                Vector2d d = q - p; double L = d.Length; d = d / L;
+                List<double[]> ds = new List<double[]>();
+                foreach (Point2d[] s in doan)
+                {
+                    if (CachDoanVoHan(p, d, s[0]) > tol * 5 || CachDoanVoHan(p, d, s[1]) > tol * 5) continue;
+                    double a = (s[0] - p).DotProduct(d), b = (s[1] - p).DotProduct(d);
+                    double a0 = Math.Max(0, Math.Min(a, b)), a1 = Math.Min(L, Math.Max(a, b));
+                    if (a1 > a0) ds.Add(new[] { a0, a1 });
+                }
+                return HopKhoang(ds);
+            };
+            Func<Point2d, Point2d, double> phuCua = (p, q) =>
+            {
+                if (cua == null) return 0;
+                Vector2d d = q - p; double L = d.Length; d = d / L;
+                List<double[]> ds = new List<double[]>();
+                foreach (Point2d[] h in cua)
+                {
+                    if (!CatHop(p, q, h, tol * 25)) continue;
+                    double[] tg = { (h[0] - p).DotProduct(d), (new Point2d(h[1].X, h[0].Y) - p).DotProduct(d), (new Point2d(h[0].X, h[1].Y) - p).DotProduct(d), (h[1] - p).DotProduct(d) };
+                    double a0 = Math.Max(0, tg.Min()), a1 = Math.Min(L, tg.Max());
+                    if (a1 > a0) ds.Add(new[] { a0, a1 });
+                }
+                return HopKhoang(ds);
+            };
+            for (int vong = 0; vong < 30; vong++)
+            {
+                bool doi = false;
+                for (int i = 0; i < kq.Count && !doi; i++)
+                {
+                    List<Point2d> c = kq[i];
+                    if (laWc(c)) continue;
+                    for (int e = 0; e < c.Count && !doi; e++)
+                    {
+                        Point2d p = c[e], q = c[(e + 1) % c.Count];
+                        double L = p.GetDistanceTo(q);
+                        if (L * m < 0.5) continue;
+                        Vector2d d = (q - p) / L;
+                        double e0 = c.Min(z => (z - p).DotProduct(d)), e1 = c.Max(z => (z - p).DotProduct(d));
+                        if (L < 0.9 * (e1 - e0)) continue;
+                        if (phuNet(p, q) > 0.1 * L || phuCua(p, q) >= 0.5 * L) continue;
+                        // mặt bên kia: phòng con kề thẳng TRÊN CẠNH NÀY (≥ 1/2 cạnh), hoặc qua một dải nằm trên cạnh này (≤ 0,35 m bề dày tường hai nét)
+                        int chon = -1; List<Point2d> moi = null;
+                        for (int j = 0; j < kq.Count; j++)
+                        {
+                            if (j == i || laWc(kq[j]) || KeCanh(kq[j], p, q, 0, tol * 5) < 0.5 * L) continue;
+                            List<Point2d> g = GopHai(kq[j], c, doan, tol);
+                            if (g != null && (chon < 0 || Math.Abs(DienTichDaGiac(kq[j])) > Math.Abs(DienTichDaGiac(kq[chon])))) { chon = j; moi = g; }
+                        }
+                        int dChon = -1;
+                        if (chon < 0)
+                            for (int k = 0; k < dai.Count && chon < 0; k++)
+                            {
+                                if (KeCanh(dai[k], p, q, 0, tol * 5) < 0.5 * L) continue;
+                                List<Point2d> c1 = GopHai(dai[k], c, doan, tol);
+                                if (c1 == null) continue;
+                                dChon = k;
+                                for (int j = 0; j < kq.Count; j++)
+                                {
+                                    if (j == i || laWc(kq[j]) || KeCanh(kq[j], p, q, tol * 5, 0.35 / m) < 0.5 * L) continue;
+                                    List<Point2d> g = GopHai(kq[j], c1, doan, tol);
+                                    if (g != null && (chon < 0 || Math.Abs(DienTichDaGiac(kq[j])) > Math.Abs(DienTichDaGiac(kq[chon])))) { chon = j; moi = g; }
+                                }
+                                // dải cụt (không thông tiếp phòng nào) rộng TB ≥ 0,3 m: phần còn lại của phòng, gộp vào mặt; dải mỏng hơn là khe lớp trát / mép nét, bỏ qua
+                                if (chon < 0)
+                                {
+                                    dChon = -1;
+                                    double ad = Math.Abs(DienTichDaGiac(dai[k])), pd = 0;
+                                    for (int z = 0; z < dai[k].Count; z++) pd += dai[k][z].GetDistanceTo(dai[k][(z + 1) % dai[k].Count]);
+                                    if (pd <= 0 || 2 * ad / pd * m < 0.3) continue;
+                                    kq[i] = c1; dai.RemoveAt(k); soGop++; doi = true; break;
+                                }
+                            }
+                        if (doi) break;
+                        if (chon < 0) continue;
+                        if (dChon >= 0) dai.RemoveAt(dChon);
+                        kq[chon] = moi; kq.RemoveAt(i); soGop++; doi = true;
+                    }
+                }
+                if (!doi) break;
+            }
+            return kq;
+        }
+
+        static double CachDoanVoHan(Point2d p, Vector2d d, Point2d x) { Vector2d r = x - p; return Math.Abs(d.X * r.Y - d.Y * r.X); }
+
+        /// Phần cạnh [p, q] (chiếu lên) mà đa giác g có cạnh song song nằm cách đường pq từ dMin tới dMax.
+        static double KeCanh(List<Point2d> g, Point2d p, Point2d q, double dMin, double dMax)
+        {
+            Vector2d d = q - p; double L = d.Length; d = d / L;
+            List<double[]> ds = new List<double[]>();
+            for (int i = 0; i < g.Count; i++)
+            {
+                Point2d a = g[i], b = g[(i + 1) % g.Count];
+                Vector2d v = b - a;
+                if (v.Length < 1e-9 || Math.Abs(d.X * v.Y - d.Y * v.X) > 0.01 * v.Length) continue;
+                double k = CachDoanVoHan(p, d, a);
+                if (k < dMin || k > dMax) continue;
+                double t0 = (a - p).DotProduct(d), t1 = (b - p).DotProduct(d);
+                double a0 = Math.Max(0, Math.Min(t0, t1)), a1 = Math.Min(L, Math.Max(t0, t1));
+                if (a1 > a0) ds.Add(new[] { a0, a1 });
+            }
+            return HopKhoang(ds);
+        }
+
+        static double HopKhoang(List<double[]> ds)
+        {
+            double tong = 0, den = double.MinValue;
+            foreach (double[] k in ds.OrderBy(k => k[0])) { double s0 = Math.Max(k[0], den); if (k[1] > s0) { tong += k[1] - s0; den = k[1]; } }
+            return tong;
         }
 
         /// Đọc một lần mọi đối tượng có thể là tường trong không gian hiện hành, kèm hộp bao.

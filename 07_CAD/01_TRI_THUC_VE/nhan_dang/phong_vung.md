@@ -3,6 +3,20 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
+## GIAN PHÒNG (người dùng 01/12) — đọc TRƯỚC mọi luật dưới, áp cho plugin và cho AI vẽ vùng bằng spec
+Nguyên văn (01/12, câu C, tiền phòng WC 1,4 x 1,8 m căn TM-21 khung 7): "Tại sao bạn lại nghĩ là 1 phòng riêng, bạn hiểu gian phòng là gì không, phải có
+tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không có gì cả. Gộp lại vùng cho tôi."
+- Một GIAN PHÒNG phải được bao bởi TƯỜNG, VÁCH hoặc CỬA ĐI. Chỗ không có gì (không tường, không vách, không cửa) KHÔNG phải ranh phòng: hai phía là MỘT vùng.
+- Ranh "ảo" do thuật toán tự khép (khép khe thẳng hàng, nắp đầu tường, ranh mặt con khi dựng lại bằng vách hai nét) mà trên bản vẽ không có tường /
+  vách / cửa thì không được tách vùng. Mặt có cả MỘT PHÍA để trống (cạnh ảo dài ≥ 0,9 bề ngang của mặt theo phương đó, không nét tường / vách, ký hiệu
+  cửa phủ < 1/2) không phải gian riêng: gộp với mặt bên kia (qua dải bề dày tường hai nét nếu có). Dải ≤ 6 m² rộng TB ≥ 0,3 m sau một khe khép ảo mà
+  không thông tiếp phòng nào là phần còn lại của phòng: gộp vào phòng (phòng 2 TM-21: khe 2,8 m giữa nắp vách và má cửa sổ chẻ dải 0,7 x 2,8 m).
+- Không mâu thuẫn với (2/) 20:50: vách lửng CÓ vách thật; khe cỡ ô cửa ở đầu vách / giữa hai má tường chỉ chiếm MỘT PHẦN cạnh ⇒ coi như ô cửa,
+  hai vùng khi rải. Ô trống nhỏ CÓ tường + cửa bao quanh vẫn khoanh (khung 5: 7 ô 2,59–2,75 m²).
+- Plugin (E2 01/12): `GopGianPhong` trong `TachVachHai` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`), in `gop_gian_phong=N` cùng dòng `tach_vach_hai_net`.
+  Mặt bằng thường (không qua dựng lại vách hai nét) gộp ô / sảnh nhỏ theo `GopMatNho` như cũ. Test chay_thu khung 7 (tiền phòng TM-03, TM-21 2,52 gộp,
+  21,08 → 23,74; phòng 2 TM-21 10,08 → 12,04).
+
 ## Quy trình (người dùng dặn 16/11 và 19/11)
 1. Vẽ vùng: polyline kín layer `PCCC_VUNG`, ghi rõ vùng nào bỏ và lý do (lõi thang, sảnh thang máy, buồng thang, WC...), in ảnh gửi người dùng.
 2. Người dùng DUYỆT (hoặc sửa trong CAD) xong mới rải, đi dây, đi ống. Áp cho mọi lần thiết kế mới / thiết kế lại một tầng; không áp cho sửa plugin, chạy test.
@@ -44,7 +58,16 @@ Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.m
   (in `tach_vach_hai_net=N`; phòng con của căn không bị `bo_mat_con_wc`). Không tách được (vách 1 nét, vách hở): GIỮ vùng cả mặt, in
   `giu_mat_nuot_wc=N m2=..` để soát (vùng đó bao cả WC). Test E62. Chữ font VNI ("PHOØNG", "VEÄ SINH", "VS-TÑ"): đọc ra không dấu như Unicode khi
   chuỗi có ký tự Latin-1 mà tiếng Việt Unicode không dùng (Ñ Ö Ä Å Ë Ü Æ Ï Ø Û), test E63.
+  NGƯỜI DÙNG 30/11 22:05 (câu B, khung 7 tầng 1): WC VẼ HỞ TRONG CĂN: TÁCH WC (không vùng, không đầu báo / đầu phun), phần còn lại của căn có vùng; chờ
+  người dùng xem ảnh chốt (`12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_E2/anh/`). Plugin E2 01/12: (1) tường lấy rộng thêm tới 1 m quanh mặt (nét nối đầu mút
+  với tường đã lấy): đầu vách WC tựa đúng mép hộp 0,3 m cũ bị rơi, cụm vách không chạm tường nào (chỗ 1, 3); (2) phòng con nhận khi ≥ 1/2 diện tích nằm
+  trong mặt (phòng trái TM-03 tâm rơi ra ngoài mặt cũ); (3) mặt 15–60 m² có chữ WC mà KHÔNG tên (nửa căn TM-04) và mặt > 15 m² chứa thiết bị WC nhận theo
+  hình cũng thử dựng lại, chỉ nhận khi phần WC ≤ 30 % mặt (khối WC nhiều buồng xí bỏ như cũ), in `khong_ten=N`; (4) vách hai nét: nét bịt đầu tới 0,4 m
+  (vách WC bẻ khấc 0,35 m), nét có cặp ở cả hai phía là sọc hatch, không phải vách; (5) làm gọn không lấn vùng kề (đỉnh vùng khác nằm hẳn trong bản
+  gọn ⇒ giữ bản gốc, `lam_gon_giu_goc`). Test E73 (căn WC vách hở 0,7 m + lavabo + bồn cầu: WC bỏ, căn 41,49), E74 âm (cùng hình không thiết bị: 1 vùng 45,24).
   Ô trống không chữ, không thiết bị (mọi cỡ ≥ ngưỡng phòng) là phòng / KHO: có vùng (người dùng chốt 30/11).
+  (01/12, GIAN PHÒNG) "ô trống vẫn khoanh" chỉ đúng với ô có tường / vách / cửa bao kín; ô có một phía để trống (tiền phòng WC TM-03, TM-21) gộp vào vùng
+  nó thông sang (mục GIAN PHÒNG đầu file).
   NGƯỜI DÙNG 30/11 (gửi ảnh mẫu 3 thiết bị, "phải phán đoán NGAY và LUÔN là WC, tránh nghĩ là phòng rồi vẽ vùng"): phòng chứa MỘT trong các hình sau là
   WC, không vùng, không đầu báo, BẤT KỂ cỡ phòng, có chữ tên hay không: LAVABO (chậu rửa: hình bầu dục / tròn lồng nhau áp tường, giữa có dấu vòi
   chữ thập nhỏ / tròn nhỏ, cỡ ≈ 0,4–0,6 m); TIỂU NAM (áp tường, hình chữ V / phễu lồng trong khung chữ nhật, có lỗ thoát tròn nhỏ ở giữa, gờ chữ nhật
@@ -201,6 +224,8 @@ ra đúng kết quả "Enter mọi phòng" của `PCCC_RAI`. Đối chiếu plug
 4. SẢNH WC CHUNG nằm giữa hai phòng (khối WC giữa phòng, cửa vào từ hành lang): CHIA ĐÔI theo vách giữa, mỗi nửa gộp vào phòng kề. Phòng thành chữ L
    (30,5 → 32 m²). Buồng xí vẫn chừa. AI sai: bỏ cả sảnh.
 5. TIỀN PHÒNG WC kề phòng (ô 1,3 x 2,55 m, chỉ có buồng xí phía trên, T1 trục 6–7) gộp vào phòng kề (37,05 → 40,36 m²). AI sai: để vùng riêng 3,18 m².
+   (01/12, mục GIAN PHÒNG đầu file) Luật chung: tiền phòng / ô có MỘT PHÍA không tường, không vách, không cửa gộp vào vùng nó thông sang (khung 7 TM-03,
+   TM-21: 2,52 m² gộp vào phòng khách / phòng chính). Phía đó là ô cửa giữa hai má tường (chỉ một phần cạnh) thì vẫn tách như vách lửng (2/).
 6. KHOẢNG TRỐNG giữa phòng và lỗ thông tầng (T2: 2,7 x 5,4 m, x 354015..356715) có vùng riêng. AI sai: bỏ sót.
 7. PHÒNG CÓ WC RIÊNG: vùng chữ L ôm sảnh trước WC, chừa buồng xí. AI đã đúng, trùng plugin tới mm.
 7b. PHÒNG MẪU NGƯỜI DÙNG VẼ 30/11 (TESTBCHAY, hộp [222014,-83327,233414,-78528], tái hiện P.M01 tầng lửng trục 5, vùng 253D8 + 253D9):

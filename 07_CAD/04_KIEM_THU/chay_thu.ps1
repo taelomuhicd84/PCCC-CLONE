@@ -1865,6 +1865,42 @@ $v72 = VungE 3; $d72 = DongE 3
 Kiem (($v72 -join ',') -eq '5.72,33.64,33.64' -and $d72 -match 'bo_hanh_lang_ben=1 ' -and $d72 -match 'bo_thang_ho=1 m2=9\.9 giu_phong_gam_thang=1 m2=5\.44 ') `
   "E72 thang ho cua hanh lang ben + KHO gam thang: thang + chieu nghi + hanh lang khong vung, KHO 5,72 vung rieng, 2 phong 33,64 (vung=$($v72 -join ',') $([regex]::Match($d72, 'bo_thang_ho=\S+ m2=\S+ giu_phong_gam_thang=\S+ m2=\S+').Value))"
 
+# E73-E74 (E2 01/12, nguoi dung chot 30/11 22:05 cau B "tach WC ra, WC khong vung"; phong_vung.md (6) muc WC VE HO + GIAN PHONG): can ho 8 x 6 m
+#   ten "CAN HO 21", WC 2,5 x 1,5 m goc tren phai dung bang vach 2 net layer thuong "TDM NET THAY" (khong phai layer tuong), vach doc HO o cua 0,7 m
+#   khong ve canh; trong WC co lavabo + bon cau net roi (khong chu WC). (73) WC khong vung (bo_wc_hinh), phan con lai cua can co vung
+#   (truoc E2: ca can 45 m2 chua thiet bi bi bo nhu WC). (74) AM: cung hinh, khong thiet bi, khong chu WC (phong trong): nhu cu, 1 vung ca can.
+@'
+{"ops":[
+{"op":"tuong","p":[[400000,0],[408000,0],[408000,6000],[400000,6000]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[401500,1500],"t":"CAN HO 21","cao":300},
+{"op":"net","l":"TDM NET THAY","p":[[405400,5900],[405400,5300],[405500,5300],[405500,5900]]},{"op":"net","l":"TDM NET THAY","p":[[405400,4600],[405400,4400],[407900,4400]]},
+{"op":"net","l":"TDM NET THAY","p":[[405500,4600],[405500,4500],[407900,4500]]},{"op":"net","l":"TDM NET THAY","p":[[405400,4600],[405500,4600]]},
+{"op":"tuong","p":[[420000,0],[428000,0],[428000,6000],[420000,6000]],"d":200,"kin":true},{"op":"chu","l":"CHU","p":[421500,1500],"t":"CAN HO 22","cao":300},
+{"op":"net","l":"TDM NET THAY","p":[[425400,5900],[425400,5300],[425500,5300],[425500,5900]]},{"op":"net","l":"TDM NET THAY","p":[[425400,4600],[425400,4400],[427900,4400]]},
+{"op":"net","l":"TDM NET THAY","p":[[425500,4600],[425500,4500],[427900,4500]]},{"op":"net","l":"TDM NET THAY","p":[[425400,4600],[425500,4600]]}]}
+'@ | Set-Content -Encoding ascii "$T\e73.json"
+@'
+{"ops":[
+{"op":"rai_phong","ma":"BC_KHOI","hop":[399000,-1000,409000,7000],"chi_vung":true},{"op":"doc","gi":"vung","hop":[399000,-1000,409000,7000]},
+{"op":"rai_phong","ma":"BC_KHOI","hop":[419000,-1000,429000,7000],"chi_vung":true},{"op":"doc","gi":"vung","hop":[419000,-1000,429000,7000]}]}
+'@ | Set-Content -Encoding ascii "$T\e73r.json"
+$kbE73 = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\e73.dwg`"", 'PCCC_SPEC', "$T\e73.json",
+  '-LAYER', 'S', '0', '', '_.ZOOM', 'W', '399000,-1000', '429000,7000',
+  '_.ELLIPSE', 'C', '406300,5650', '406550,5650', '200', '_.ELLIPSE', 'C', '406300,5630', '406480,5630', '130', '_.CIRCLE', '406300,5630', '25',
+  '_.RECTANG', '407050,5680', '407550,5880', '_.ELLIPSE', 'C', '407300,5380', '407300,5660', '190', '_.ELLIPSE', 'C', '407300,5360', '407300,5580', '130',
+  'PCCC_SPEC', "$T\e73r.json", '_.QUIT', '_Y')
+$kbE73 -join "`r`n" | Set-Content -Encoding ascii "$T\kbe73.scr"
+$pE73 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbe73.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbe73.out.txt"
+if (-not $pE73.WaitForExit(180000)) { Stop-Process -Id $pE73.Id -Force; throw "accoreconsole qua 3 phut (E73-E74): $T\kbe73.out.txt" }
+$kE73 = DocKq 'e73r'
+$v73 = if ($kE73 -and @($kE73.doc).Count -ge 2) { @($kE73.doc[0].ds | ForEach-Object { [double]$_.m2 } | Sort-Object) } else { @() }
+$v74 = if ($kE73 -and @($kE73.doc).Count -ge 2) { @($kE73.doc[1].ds | ForEach-Object { [double]$_.m2 } | Sort-Object) } else { @() }
+$d73 = if ($kE73 -and @($kE73.rai).Count -ge 2) { $kE73.rai[0].dong -join ' ' } else { '' }
+$d74 = if ($kE73 -and @($kE73.rai).Count -ge 2) { $kE73.rai[1].dong -join ' ' } else { '' }
+Kiem (($v73 -join ',') -eq '41.49' -and $d73 -match 'tach_vach_hai_net=1 ' -and $d73 -match 'bo_wc_hinh=1 ') `
+  "E73 can ho WC vach 2 net ho o cua 0,7 m, co lavabo + bon cau: WC 3,4 bo, can con vung 41,49 (HEAD: bo ca can 45,2 nhu WC) (vung=$($v73 -join ',') $([regex]::Match($d73, 'tach_vach_hai_net=[^(]*').Value) $([regex]::Match($d73, 'bo_wc_hinh=\S+ m2=\S+').Value))"
+Kiem (($v74 -join ',') -eq '45.24' -and $d74 -notmatch 'tach_vach_hai_net' -and $d74 -notmatch 'bo_wc') `
+  "E74 am: cung hinh, khong thiet bi / chu WC: 1 vung ca can nhu cu (vung=$($v74 -join ','))"
+
 # Thoi gian dung phong tren ban ve that cua nguoi dung (gitignore, chi chay khi co): truoc sua 78 s (23 trieu diem cat), chay rieng 9,7-9,9 s (21/11), ca bo test may ban 11-13 s: moc 15 s.
 $bvThat = Get-ChildItem "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($bvThat) {
@@ -1972,8 +2008,15 @@ if (Test-Path $hb) {
   #   (bo_khu_khong_bao=20). Nay mat > 15 m2 con ten can / phong khong bo ca mat: 16 can dung lai bang vach 2 net (WC bo, phong ngu / khach co vung),
   #   4 can vach khong khep giu ca mat (giu_mat_nuot_wc=4); 79 -> 117 vung, 1440,46 -> 2060,81 m2 (phong_vung.md (6) muc "(b) KHONG BO CA MAT NUOT WC").
   $m7 = if ($r7) { @($r7.m2 | ForEach-Object { [double]$_ }) } else { @() }; $v7 = if ($k567 -and $k567.doc) { @($k567.doc[0].ds) } else { @() }; $d7 = if ($r7) { $r7.dong -join ' ' } else { '' }
-  Kiem ($r7 -and $m7.Count -eq 117 -and (TongM2 $r7) -eq 2060.81 -and $d7 -match 'giu_mat_nuot_wc=4 ' -and $d7 -match 'tach_vach_hai_net=16 ' -and $v7.Count -ge 1 -and @($v7 | Where-Object { TrongDg $_.p 814500 -141000 }).Count -eq 0) `
-    "hoc_bao_chay khung 7 (chep no 2 tang, quet 2 tang): 117 vung tong 2060,81 m2 (can ho tang 1 tach vach 2 net), WC Ban quan ly khong vung ($([regex]::Match($d7, 'giu_mat_nuot_wc=\S+').Value) $([regex]::Match($d7, 'tach_vach_hai_net=\S+').Value) vung=$($m7.Count) tong=$(if ($r7) { TongM2 $r7 }))"
+  # 01/12 (E2, nguoi dung chot 30/11 22:05 cau B + 01/12 cau C, NGUYEN TAC GIAN PHONG; phong_vung.md muc GIAN PHONG + (6) WC VE HO): 117 -> 124 vung,
+  #   2060,81 -> 2121,98 m2. 4 can giu ca mat (24,78 / 24,88 / 26,46 / 34,97) nay tach WC: tuong lay rong 1 m quanh mat (dau vach WC tua dung mep hop 0,3 m
+  #   bi roi), giu_mat_nuot_wc=4 -> 0; nua can TM-04 31,1 m2 khong chu ten (truoc bo ca nhu WC) tach: 11,18 + 12,15 + 3,0; 2 mat WC 15,6 / 15,7 tach ra phong
+  #   ngu 12,15; phong trai TM-03 12,04 (truoc mat vung). Tien phong 2,52 TM-03 / TM-21 (mot phia de trong) gop: 21,08 -> 23,74 (x2); phong 2 TM-21
+  #   10,08 -> 12,04 (dai 0,7 x 2,8 sau khe khep ao); lam gon khong lan vung ke: 3 cho chong nhau tang 2 het (23,67 -> 22,2, 13,92 -> 13,35).
+  #   Anh 12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_E2/anh/.
+  Kiem ($r7 -and $m7.Count -eq 124 -and (TongM2 $r7) -eq 2121.98 -and $d7 -notmatch 'giu_mat_nuot_wc' -and $d7 -match 'tach_vach_hai_net=20 khong_ten=1 gop_gian_phong=6 ' -and $m7 -notcontains 2.52 `
+      -and @($m7 | Where-Object { $_ -eq 23.74 }).Count -eq 2 -and $d7 -match 'lam_gon_giu_goc=4 ' -and $v7.Count -ge 1 -and @($v7 | Where-Object { TrongDg $_.p 814500 -141000 }).Count -eq 0) `
+    "hoc_bao_chay khung 7 (chep no 2 tang, quet 2 tang): 124 vung tong 2121,98 m2 (WC ve ho tach khoi can, tien phong mot phia trong gop), WC Ban quan ly khong vung ($([regex]::Match($d7, 'tach_vach_hai_net=\S+ \S+ \S+').Value) vung=$($m7.Count) tong=$(if ($r7) { TongM2 $r7 }))"
 } else { 'BO    ban chep Karaoke 123 12_KET_QUA\HOC_BAO_CHAY\cad\hoc_bao_chay.dwg khong co' }
 
 # Nguoi dung 28/11 (TESTVUNGBCHAY: tang 1 + tang lung cung mot nha, truc 1-8 / A-C, lung = tang 1 doi x +36,1 m): ban chep chay "Enter moi phong"

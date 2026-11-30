@@ -35,6 +35,11 @@ Mã: `ThuNet`, `LoaiLop`, `NetLien`, `GhiCotUng`, `TachCot`, `MatChon` trong `07
 - Cột đứng giữa phòng: mặt cột < 1 m² bị bỏ, phòng vẫn là một vùng.
 - Hàng cột là cơ sở chia khoang vì kèo: `07_CAD/01_TRI_THUC_VE/nhan_dang/dam_khoang.md`.
 
+## Vách hai nét layer thường (chỉ dựng lại trong mặt nuốt WC, `VachHaiNet` / `TachVachHai`, `phong_vung.md` (6))
+- Cặp nét song song cách 0,05–0,25 m, chồng ≥ 0,3 m; nét bịt đầu nối đầu mút tới 0,4 m (E2 01/12: vách WC bẻ khấc 0,35 m), tối đa 3 vòng; cụm chạm tường
+  thật ≥ 2 điểm. Nét có cặp ở CẢ HAI phía (sọc hatch cách đều, lô gia) không phải vách (E2 01/12).
+- Tường để dựng lại lấy trong hộp mặt + 0,3 m, cộng nét tường tới 1,3 m nối đầu mút với nét đã lấy (đầu vách tựa đúng mép hộp không bị rơi).
+
 ## Vùng kẹp sát mặt tường (người dùng 20/11, CHƯA có mã)
 - NGƯỜI DÙNG 28/11 (THAY ngưỡng "cột lồi ≤ 150 mm" ở `phong_vung.md` luật 9f): cột lồi ra bao nhiêu cũng KHÔNG khấc. Vùng bao theo đường mặt tường,
   kẻ thẳng qua chỗ cột; phần cột lồi nằm trong vùng.

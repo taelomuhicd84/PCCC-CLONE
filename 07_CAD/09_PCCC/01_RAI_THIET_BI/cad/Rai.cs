@@ -1758,14 +1758,29 @@ namespace TKPCCC
                             Func<List<Point2d>, bool> nuotWc = f0 => Math.Abs(DienTichDaGiac(f0)) * m * m > 15
                                 && nhanThem.TenPhong.Concat(nhanThem.TenCan).Any(p => TrongDaGiac(f0, p) && !nhanThem.ChuLaKhu.Contains(p));
                             List<List<Point2d>> giuWc = new List<List<Point2d>>();
-                            int tachVach = 0;
+                            int tachVach = 0, tachKhongTen = 0, gopGian = 0;
                             HashSet<List<Point2d>> conTach = new HashSet<List<Point2d>>(); // phòng con của căn hộ vừa tách: không bỏ như mặt con khối WC
-                            foreach (List<Point2d> f0 in boKhu.Where(nuotWc).ToList())
+                            // NGƯỜI DÙNG 30/11 22:05 (câu B, khung 7 tầng 1 TM-04): nửa căn 31,1 m² gồm phòng ngủ + khách + sảnh + WC vách hai nét, KHÔNG có chữ tên
+                            // căn trong mặt (chữ "CĂN TM-04" ở nửa kia) nên trước bỏ cả mặt như WC. Mặt 15–60 m² có dấu hiệu WC mà không tên cũng thử dựng lại;
+                            // chỉ nhận khi phần WC (mặt con có dấu hiệu WC) ≤ 30 % mặt (khối WC nhiều buồng xí giữ bỏ như cũ).
+                            Func<List<Point2d>, double> dtM = f0 => Math.Abs(DienTichDaGiac(f0)) * m * m;
+                            Func<List<Point2d>, bool> dauWcCon = g0 => laKhu(g0) || nhanThem.HinhWc.Any(p => TrongDaGiac(g0, p.Key));
+                            // Cả mặt > 15 m² chứa thiết bị WC nhận theo hình (không chữ WC, không nằm trong boKhu) cũng thử dựng lại; không tách được thì như cũ
+                            // (bo_wc_hinh / wc_hinh_phong_lon bên dưới).
+                            List<List<Point2d>> thuTach = boKhu.Where(f0 => nuotWc(f0) || (dtM(f0) > 15 && dtM(f0) <= 60)).ToList();
+                            HashSet<List<Point2d>> laBoKhu = new HashSet<List<Point2d>>(thuTach);
+                            thuTach.AddRange(vung.Where(f0 => !boKhu.Contains(f0) && dtM(f0) > 15 && dtM(f0) <= 150 && nhanThem.HinhWc.Any(p => TrongDaGiac(f0, p.Key))));
+                            foreach (List<Point2d> f0 in thuTach)
                             {
+                                bool coTen = nuotWc(f0), tuKhu = laBoKhu.Contains(f0);
+                                int gop;
+                                List<List<Point2d>> con = TachVachHai(f0, nhanThem, m, out gop);
+                                if ((!coTen || !tuKhu) && (con.Count == 0 || con.Where(dauWcCon).Sum(dtM) > 0.3 * dtM(f0) || con.All(dauWcCon))) continue;
                                 boKhu.Remove(f0);
-                                List<List<Point2d>> con = TachVachHai(f0, nhanThem, m);
                                 if (con.Count == 0) { giuWc.Add(f0); continue; }
                                 tachVach++;
+                                if (!coTen) tachKhongTen++;
+                                gopGian += gop;
                                 int i0 = vung.IndexOf(f0);
                                 vung.RemoveAt(i0);
                                 vung.InsertRange(i0, con);
@@ -1774,7 +1789,8 @@ namespace TKPCCC
                             }
                             if (giuWc.Count > 0) ed.WriteMessage("\n[TKPCCC] giu_mat_nuot_wc=" + giuWc.Count + " m2=" + string.Join(",", giuWc.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
                                 + " (mặt có chữ WC còn chữ tên phòng / căn khác: vách WC không dựng được, giữ vùng cả mặt; xem lại vách WC).");
-                            if (tachVach > 0) ed.WriteMessage("\n[TKPCCC] tach_vach_hai_net=" + tachVach + " (mặt nuốt WC dựng lại bằng vách hai nét layer thường: WC bỏ, phòng còn lại là vùng).");
+                            if (tachVach > 0) ed.WriteMessage("\n[TKPCCC] tach_vach_hai_net=" + tachVach + (tachKhongTen > 0 ? " khong_ten=" + tachKhongTen : "") + (gopGian > 0 ? " gop_gian_phong=" + gopGian : "")
+                                + " (mặt nuốt WC dựng lại bằng vách hai nét layer thường: WC bỏ, phòng còn lại là vùng; chỗ không tường / vách / cửa không tách vùng).");
                             List<List<Point2d>> wc = boKhu.Where(f0 => nhanThem.KhuWc.Any(p => TrongDaGiac(f0, p))).ToList();
                             vung = vung.Where(f0 => !boKhu.Contains(f0)).ToList();
                             if (boKhu.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_khu_khong_bao=" + boKhu.Count + " m2="
@@ -1986,13 +2002,20 @@ namespace TKPCCC
                 // dấu hiệu (khu không báo, WC, tên phòng, thiết bị WC) hoặc điểm trong của phòng thật khác nằm trong bản gọn mà không trong bản gốc: giữ bản gốc.
                 List<Point2d> moc = null;
                 int giuGoc = 0;
+                // 01/12 (E2, khung 7 tầng 1 căn góc phải: sảnh + phòng ngủ hai bên vách hai nét bẻ khấc 0,3 m): cả hai bản gọn lấn qua vách vào nhau (chồng
+                // dải 0,2 x 3,4 m). Đỉnh của VÙNG khác (trước làm gọn) nằm hẳn trong bản gọn mà không trong bản gốc: giữ bản gốc.
+                List<List<Point2d>> vungGoc = vung.ToList();
+                double tolV = 0.01 / m;
                 vung = vung.Select(d =>
                 {
                     List<Point2d> g = LamGon(d, LAM_GON_M / m, 0.002 / m);
                     if (Math.Abs(DienTichDaGiac(g)) <= Math.Abs(DienTichDaGiac(d)) + 0.01 / (m * m)) return g; // không nở: không lấn được
                     if (moc == null) moc = khuKhong.Concat(nhanThem.KhuWc).Concat(nhanThem.TenPhong).Concat(nhanThem.HinhWc.Select(p => p.Key))
                         .Concat(PhongThat(mat, m).Select(f0 => DiemTrongMat(f0))).ToList();
-                    if (!moc.Any(p => TrongDaGiac(g, p) && !TrongDaGiac(d, p))) return g;
+                    double gx0 = g.Min(p => p.X), gy0 = g.Min(p => p.Y), gx1 = g.Max(p => p.X), gy1 = g.Max(p => p.Y);
+                    bool lan = vungGoc.Any(d2 => d2 != d && d2.Any(p => p.X > gx0 && p.X < gx1 && p.Y > gy0 && p.Y < gy1
+                        && TrongDaGiac(g, p) && !TrongDaGiac(d, p) && CachVien(g, p) > tolV && CachVien(d, p) > tolV));
+                    if (!lan && !moc.Any(p => TrongDaGiac(g, p) && !TrongDaGiac(d, p))) return g;
                     giuGoc++;
                     return BoThangHang(new List<Point2d>(d), 0.002 / m);
                 }).ToList();
