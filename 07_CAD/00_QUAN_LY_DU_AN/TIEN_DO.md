@@ -3,6 +3,19 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
+## 30/11 tối (MÁY ADMIN, từ 19:15): CHẠY TIẾP BÁO CHÁY — WORKFLOW MỚI (workflow HP `wf_9d5b3803-174` không resume được ở máy khác)
+- Người dùng gõ "tiếp tục làm báo cháy" trên máy ADMIN. OneDrive kéo về đủ commit HP (HEAD f57f267 = GitHub main), thêm b3e1461 (dưới).
+- Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ build / test phải đặt `$env:ACAD_DIR='F:\Autodesk\AutoCAD 2021'`.
+  SECURELOAD máy này = 1 làm accoreconsole từ chối NETLOAD (mọi phép kiểm LOI); người dùng cho TẠM = 0 (registry
+  `HKCU\Software\Autodesk\AutoCAD\R24.0\ACAD-4101:409\Profiles\<<Unnamed Profile>>\Variables`, giá trị String). **XONG VIỆC PHẢI TRẢ VỀ "1"** (phiên nào làm tiếp cũng kiểm).
+- b3e1461: `chay_thu.ps1` biến `$DL` → `$GOC_DL` (`$dl` dòng ~711 ghi đè vì PowerShell không phân biệt hoa thường; từ d853751, 5 ca bản vẽ thật bị BO im lặng).
+  Baseline b3e1461 máy này (chạy dở, phiên bị ngắt sau ca Karaoke T1+T2): 237 DAT, 2 LOI do B dở — E50 (luật (e) gộp qua khe có cửa 2 cánh: 22,8 thay 7,8 + 15)
+  và Karaoke T1+T2 (`m2=122.08 bo_duoi_lo=61.63`, kỳ vọng 122,22 / 61,7x); khung 5/6/7, TESTVUNGBCHAY, nhà phố chưa chạy tới. thu_mcp 11 DAT.
+- Workflow `wf_653cb7c0-902` chạy từ 19:17 (script chép ở `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/workflow.js` + `workflow_args.json`): B làm tiếp từ mục 4 + 2 LOI trên → C WC khung 5–7 (`block_long_wc/bao_cao.md`)
+  → cad-review max ∥ soát ảnh → sửa → kiểm lại (tối đa 2 vòng). Báo cáo `12_KET_QUA/NHAN_VUNG_30_11/lap_trinh_B|lap_trinh_C|review|soat|sua|kiem_lai/bao_cao.md`;
+  agent commit cục bộ, không sửa file này. Bị ngắt: cùng phiên thì resume workflow; phiên khác thì đọc `git log` + các bao_cao.md, chạy lại workflow.js
+  bỏ các bước đã có báo cáo xong. Xong: phiên chính `07_CAD\build.bat` (ACAD_DIR; AutoCAD người dùng đang mở thì DLL đổi tên), LICH_SU, push, trả SECURELOAD = 1, báo người dùng.
+
 ## 30/11 tối: DỰNG LẠI NHẬN DIỆN VÙNG (người dùng giao `04_KIEM_THU/file_cad_test/nha pho.dwg`) — ĐANG LÀM (từ khoá: "Chạy tiếp báo cháy")
 - Người dùng dặn 30/11 tối: tới 95 % hạn mức 5 giờ thì dừng ở task gần nhất, ghi file này + LICH_SU, commit, push; khi gõ lại "Chạy tiếp báo cháy"
   thì dặn thêm: "reset usage 5h thì chạy tiếp không cần hỏi" ⇒ dừng xong thì hẹn giờ (CronCreate một lần, vài phút sau giờ reset) tự làm tiếp.
