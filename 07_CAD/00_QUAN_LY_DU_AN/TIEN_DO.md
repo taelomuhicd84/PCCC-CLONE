@@ -14,7 +14,9 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
   (`sua_hanh_lang/`); (3) khung 7 giếng thang máy X, chiếu nghỉ, phòng rác, căn 26,88 bao WC S3, S4, S6 (`sua_khung7/`); (4) khung 6 hành lang bên,
   mép lam S8–S11 (`sua_khung6/`) → cad-review max kiểm lại (`kiem_lai/`) ∥ soát ảnh lại + ảnh gửi người dùng (`soat2/`, `soat2/anh_gui/`) → còn lỗi thì
   sửa vòng 2, 3. Chờ chốt (C1, C2, review 11: GIAN PHÒNG ngược luật 26/11 (1), 27/11 mục 6, 28/11 (4)) giữ hành vi, gom hỏi người dùng.
-- Bị ngắt: cùng phiên thì resume `Workflow({scriptPath, resumeFromRunId})`; phiên khác đọc `git log` + các `bao_cao.md`, sửa `workflow3.js` bỏ bước đã xong.
+- 09:25 chạy run `wf_f1ab48f0-1ea` (lịch kiểm 2 giờ :47, chỉ sống trong phiên này). Bị ngắt: cùng phiên thì
+  `Workflow({scriptPath: "C:\Users\HP\.claude\projects\c--Users-HP-OneDrive-1-Claude-1-TKPCCC\830d4623-fb68-4fc1-9472-501efa22e5a9\workflows\scripts\bao-chay-tiep-hp-01-12-wf_f1ab48f0-1ea.js", resumeFromRunId: "wf_f1ab48f0-1ea"})`;
+  phiên khác đọc `git log` + các `bao_cao.md`, sửa bản chép `hp_01_12/workflow3.js` bỏ bước đã xong rồi chạy.
 - Xong: phiên chính `07_CAD\build.bat`, `thu_gui.ps1` (khi không mở AutoCAD; D đổi giao diện mà chưa thử), gửi ảnh `soat2/anh_gui/` cho người dùng chốt, LICH_SU, commit, push.
 
 ## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 ĐANG CHẠY (từ 01/12 ~00:20)
