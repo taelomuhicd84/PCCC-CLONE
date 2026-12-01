@@ -8,7 +8,9 @@ export const meta = {
 }
 
 // Chay: Workflow({scriptPath: "<duong dan file nay>"}). Moi duong dan la tuyet doi.
-const ROOT = 'C:\\Users\\HP\\OneDrive\\1_Claude\\1_TKPCCC'
+// May ADMIN (01/12 toi): AutoCAD 2021 o o F:, khong co thu vien PDF quy chuan D:\$.4. QC - TCVN (o may HP) -> tri thuc lay tu kho FP.
+const ROOT = 'C:\\Users\\ADMIN\\OneDrive\\1_Claude\\1_TKPCCC'
+const ACAD = 'F:\\Autodesk\\AutoCAD 2021'
 const WT = ROOT + '\\07_CAD\\.claude\\worktrees\\tinh-toan-pccc'
 const DA = '\\07_CAD\\19_TINH_TOAN_PCCC'
 const KS = ROOT + DA + '\\00_QUAN_LY_DU_AN\\khao_sat'
@@ -24,7 +26,9 @@ const MA = `Bạn là phiên DUY NHẤT sửa mã trong worktree ${WT} (nhánh g
 chay_thu.ps1, README: KHÔNG sửa file nào ở cây chính trừ file báo cáo được giao. Trong worktree chỉ tạo / sửa file dưới ${WT}${DA}\\ (không sửa Lenh.cs,
 BangChinh.cs, build.bat, chay_thu.ps1, PackageContents.xml: việc tích hợp để Bước 3). Hàm có sẵn của plugin (07_KIEN_TRUC, 09_PCCC, 05_NEN_TANG...) chỉ GỌI, không sửa.
 Commit trong worktree theo mốc nhỏ (git -C "${WT}" ...), message ASCII bắt đầu "Tinh toan PCCC: ", dòng cuối "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>".
-Chạy chay_thu.ps1 trong worktree thì đặt biến môi trường TKPCCC_DU_LIEU=${ROOT} (bản vẽ thật không commit). AutoCAD đang mở trên máy: KHÔNG chạy thu_gui.ps1.`
+Chạy chay_thu.ps1 trong worktree thì đặt biến môi trường TKPCCC_DU_LIEU=${ROOT} (bản vẽ thật không commit). Máy này cài AutoCAD 2021 ở ${ACAD} (không phải
+C:\\Program Files): MỌI lệnh build / test (build.bat, chay_thu.ps1, thu_mcp.ps1, script mới) chạy với biến môi trường ACAD_DIR=${ACAD}; script mới viết phải đọc
+$env:ACAD_DIR như chay_thu.ps1 dòng 4 (mặc định 'C:\\Program Files\\Autodesk\\AutoCAD 2021'). Bước 1 KHÔNG chạy thu_gui.ps1 (giao diện chỉ kiểm biên dịch; tích hợp ở Bước 3).`
 
 const SCHEMA_MA = {
   type: 'object',
@@ -107,7 +111,7 @@ Soát: đúng thiết kế đã chốt trong KE_HOACH.md; C# 5; cad/ không dùn
 HeSoMet); giao diện không chặn AutoCAD, đọc số kiểu Việt Nam; công thức ắc quy khớp nguyên văn C.1 (đọc lại ${ROOT}\\01_TRI_THUC\\07_BAO_CHAY\\tcvn7568-14-2025.md);
 trích dẫn trong 16_AC_QUY_BAO_CHAY.md đúng nguyên văn và đúng dòng; không có trị số bịa trong thiet_bi_ky_thuat.json; test thật sự kiểm (không phải luôn đạt);
 API khung đủ cho 12 phép tính sau (bảng tham số, lưới mô phỏng, đồ thị, quét phòng / thiết bị / ống). Chạy lại thu_tinh_toan.ps1, bien_dich_thu.ps1 -PhepTinh 16,
-thu_cad_tinh.ps1 -PhepTinh 16, chay_thu.ps1 (TKPCCC_DU_LIEU=${ROOT}). Ghi ${BC}\\B1F_review.md (CHẶN / NÊN SỬA / GHI CHÚ, mỗi mục file:dòng + cách sửa).`
+thu_cad_tinh.ps1 -PhepTinh 16, chay_thu.ps1 (biến môi trường TKPCCC_DU_LIEU=${ROOT}, ACAD_DIR=${ACAD}: máy này cài AutoCAD 2021 ở ổ F). Ghi ${BC}\\B1F_review.md (CHẶN / NÊN SỬA / GHI CHÚ, mỗi mục file:dòng + cách sửa).`
 
 const suaF = (rv) => `${NGU_CANH}
 ${MA}
@@ -118,34 +122,40 @@ const TT_CHUNG = `${NGU_CANH}
 VIỆC CHÉP NGUYÊN VĂN TRI THỨC (luật repo: tri thức chép nguyên văn vào ${ROOT}\\01_TRI_THUC\\<NN_HANG_MUC>\\, không viết theo trí nhớ, giữ tên file có sẵn).
 Ghi file MỚI ở cây chính ${ROOT} (không commit: phiên chính commit sau). Không sửa file mã nào. Chỉ chép những điều, bảng, công thức, phụ lục CẦN cho plugin
 (xem báo cáo khảo sát của nhóm), không chép cả văn bản. Tiêu chuẩn nước ngoài (EN, BS, NFPA, ASHRAE, SP): chỉ trích ngắn công thức, định nghĩa ký hiệu,
-số điều + trang, bằng ngôn ngữ gốc kèm dịch nghĩa. Mỗi đoạn ghi nguồn: tên file gốc + trang PDF / số điều. Chữ PDF hỏng: đọc ảnh trang (công cụ Read với
-pages, hoặc mcp__fp__files_ocr), gõ lại, soát mọi con số hai lần, chỗ đọc không chắc ghi [?]. Đối chiếu kho FP (mcp__fp__laws_search CSDL pccc,
-mcp__fp__knowledge_search; nạp bằng ToolSearch) và ghi chỗ lệch. Thư viện văn bản của người dùng: ${QC}\\ (tìm bằng glob, tên có dấu).
-Đầu mỗi file: tiêu đề, văn bản + năm + hiệu lực (nếu biết), nguồn, phạm vi đã chép, phần chưa chép. Trả về theo schema.`
+số điều + trang, bằng ngôn ngữ gốc kèm dịch nghĩa.
+NGUỒN (máy đang chạy KHÔNG có thư viện PDF ${QC}: thư viện đó ở máy HP; báo cáo khảo sát nhắc tên file / trang PDF ở đó chỉ để biết cần mục nào). Thứ tự:
+(1) kho FP (nạp công cụ bằng ToolSearch "fp knowledge laws"): mcp__fp__knowledge_search tìm mục văn bản (id dạng "vb:<mã văn bản>#<mục>", kind "official" =
+chữ của văn bản) rồi mcp__fp__knowledge_get lấy đủ chữ từng mục; mcp__fp__laws_search / laws_get CSDL pccc (quote nguyên văn + confidence);
+(2) file đã có trong repo ${ROOT}\\01_TRI_THUC, ${ROOT}\\02_DIEU_KHOAN, bản repo cũ D:\\1_Claude\\TKPCCC\\knowledge\\ (cũng là chép từ văn bản: ghi nguồn gốc của nó).
+Bảng tính Excel ở Google Drive KHÔNG phải nguồn trị số. Mỗi đoạn chép ghi nguồn: FP id + confidence (hoặc file:dòng), số điều / bảng / trang nếu FP có.
+Chữ hỏng trong nguồn (công thức vỡ, ký hiệu mất): KHÔNG đoán; ghi "[CHƯA CÓ NGUYÊN VĂN: cần PDF gốc, thư viện ${QC} ở máy HP, file + trang ...]" và đưa vào
+chua_chep. Soát mọi con số hai lần với nguồn; hai nguồn lệch nhau thì ghi cả hai và chỗ lệch.
+Đầu mỗi file: tiêu đề, văn bản + năm + hiệu lực (nếu biết), nguồn, phạm vi đã chép, phần chưa chép (cần PDF gốc). Trả về theo schema.`
 
 const VIEC_K = [
   { key: 'K1_tcvn7336', prompt: `${TT_CHUNG}
 K1: TCVN 7336:2021 (sprinkler, drencher, bọt): các điều 5.1–5.8, Bảng 1, Bảng 2, Phụ lục A (phân nhóm nguy cơ), Phụ lục B (tính thủy lực, gồm Bảng B.1–B.3),
-Phụ lục C (bọt nở cao) — nguồn PDF tìm ở ${QC} (báo cáo ${KS}\\C1_nuoc_bom.md ghi trang). Ghi vào ${ROOT}\\01_TRI_THUC\\08_CHUA_CHAY_NUOC\\tcvn-7336-2021-*.md
+Phụ lục C (bọt nở cao) — nguồn theo mục NGUỒN ở trên (báo cáo ${KS}\\C1_nuoc_bom.md ghi mục cần). Ghi vào ${ROOT}\\01_TRI_THUC\\08_CHUA_CHAY_NUOC\\tcvn-7336-2021-*.md
 (chia file theo phần). Sửa đường dẫn hỏng "runner/cache" ở dòng 2 của ${ROOT}\\01_TRI_THUC\\08_CHUA_CHAY_NUOC\\kiem-bang-tinh-thuy-luc-7336.md trỏ sang file mới.` },
   { key: 'K2_qcvn06', prompt: `${TT_CHUNG}
 K2: QCVN 06:2022/BXD + sửa đổi 1:2023: Phụ lục C (phân hạng nguy hiểm cháy nổ, Bảng C.1, ngưỡng tải trọng cháy C1–C4, hạng nhà A–E), Phụ lục E (khoảng cách
 phòng cháy: Bảng E.1, E.2, E.3, E.4a, E.4b kèm chú thích), Phụ lục D (bảo vệ chống khói, nguyên văn đầy đủ D.1–D.12), điều 3.1.10, 3.4.8, 3.4.10 (kèm mô tả
-Hình I.7, I.8). Nguồn: ${QC}\\QCVN 06 SỬA ĐỔI BỔ SUNG 10.2023.docx (đọc bằng script, BỎ chữ gạch) và PDF cùng thư mục (đối chiếu số mục C.x, E.x bị mất khi
-trích docx; ba điểm nghi ở báo cáo ${KS}\\C3_cong_trinh_thoat_nan.md: Bảng E.4b ô "2.5", Bảng 16 hai hàng "1/4 chu vi", chú thích 3 Bảng E.2 bị cắt).
+Hình I.7, I.8). Nguồn theo mục NGUỒN ở trên, lấy bản ĐÃ hợp nhất sửa đổi 1:2023 (FP ghi bản nào thì ghi theo; lệch với file repo thì ghi cả hai).
+Ba điểm nghi ở báo cáo ${KS}\\C3_cong_trinh_thoat_nan.md (Bảng E.4b ô "2.5", Bảng 16 hai hàng "1/4 chu vi", chú thích 3 Bảng E.2 bị cắt): đối chiếu FP, chưa chắc
+thì để nguyên điểm nghi trong chua_chep (cần docx / PDF gốc ở máy HP).
 Ghi: ${ROOT}\\01_TRI_THUC\\04_NGAN_CHAY_CHIU_LUA\\qcvn06-phu-luc-c.md, ${ROOT}\\01_TRI_THUC\\03_GIAO_THONG_CUU_NAN\\qcvn06-phu-luc-e.md,
 ${ROOT}\\01_TRI_THUC\\06_CHONG_KHOI\\qcvn06-phu-luc-d.md (nguyên văn, khác bản rút gọn 02_DIEU_KHOAN\\06_CHONG_KHOI\\MOD_chong_khoi_PL_D.md), điều 3.x vào file hợp hạng mục.` },
   { key: 'K3_khoi', prompt: `${TT_CHUNG}
 K3: chống khói. TCVN 5687:2024 Phụ lục H (tính lưu lượng khói), G.7, mục 7 (7.1–7.14, đủ 7.8 a–c, 7.14 d–h) và 6.8.6 c–d: lớp chữ PDF hỏng, phải đọc ảnh / OCR;
 ghi chỗ nghi lỗi in (công thức H.5 số hạng ρv², "γv = 4 N/m3"). BS EN 12101-6:2005 Phụ lục A (rò rỉ 0,83·Ae·ΔP^(1/R), lực mở cửa A.26, van xả áp A.25; ghi chỗ
 in sai A.3, A.25). ASHRAE 2001 Fundamentals ch.34 (Darcy, Altshul–Tsal, Re, Dh = 4A/P; bảng hệ số cục bộ C0 chỉ trích các phụ kiện thường dùng: cút, tê, côn,
-miệng hút, van). QCVN 13:2018/BXD phần hút khói gara. SP 7.13130.2013 các điều plugin cần (trích ngắn, tiếng Nga + dịch). Nguồn: ${QC} (báo cáo ${KS}\\C2_khoi_thong_gio.md
-ghi file + trang). Ghi vào ${ROOT}\\01_TRI_THUC\\06_CHONG_KHOI\\ (tcvn-5687-2024-*.md, en-12101-6-phu-luc-a.md, ashrae-2001-ch34-ong-gio.md, qcvn13-2018-hut-khoi.md, sp7-13130-2013-trich.md).` },
+miệng hút, van). QCVN 13:2018/BXD phần hút khói gara. SP 7.13130.2013 các điều plugin cần (trích ngắn, tiếng Nga + dịch). Nguồn theo mục NGUỒN ở trên
+(báo cáo ${KS}\\C2_khoi_thong_gio.md ghi mục cần; văn bản nước ngoài FP không có thì ghi đủ vào chua_chep, KHÔNG viết theo trí nhớ). Ghi vào ${ROOT}\\01_TRI_THUC\\06_CHONG_KHOI\\ (tcvn-5687-2024-*.md, en-12101-6-phu-luc-a.md, ashrae-2001-ch34-ong-gio.md, qcvn13-2018-hut-khoi.md, sp7-13130-2013-trich.md).` },
   { key: 'K4_den_bao_chay', prompt: `${TT_CHUNG}
 K4: TCVN 13456:2022 (đèn chiếu sáng sự cố, đèn chỉ dẫn thoát nạn): mục 4.5, 4.6, 5.1.1–5.1.6, Bảng 1 kèm câu áp góc 60–90°, 5.2.1–5.2.9 và các mục độ rọi,
-độ đồng đều, thời gian, khoảng cách nhìn biển — tìm PDF ở ${QC}; không có thì chép từ FP laws (verified) và ghi rõ nguồn là FP + chỗ lỗi chép ("lỗi" thay "lõi" ở 5.1.3).
-Ghi ${ROOT}\\01_TRI_THUC\\09_DEN_LOA_SU_CO\\tcvn-13456-2022.md. Thêm: mở PDF gốc TCVN 7568-14:2025 Phụ lục C (tìm ở ${QC}) chép lại công thức C.2 (dòng nạp) bị vỡ chữ,
-sửa đúng chỗ trong ${ROOT}\\01_TRI_THUC\\07_BAO_CHAY\\tcvn7568-14-2025.md (chỉ đoạn C.2, ghi nguồn trang). Báo cáo ${KS}\\C4_dien_bao_chay.md có chi tiết.` },
+độ đồng đều, thời gian, khoảng cách nhìn biển — nguồn theo mục NGUỒN ở trên (FP knowledge vb:* + laws verified), ghi rõ nguồn là FP + chỗ lỗi chép ("lỗi" thay "lõi" ở 5.1.3).
+Ghi ${ROOT}\\01_TRI_THUC\\09_DEN_LOA_SU_CO\\tcvn-13456-2022.md. Thêm: TCVN 7568-14:2025 Phụ lục C công thức C.2 (dòng nạp) bị vỡ chữ trong
+${ROOT}\\01_TRI_THUC\\07_BAO_CHAY\\tcvn7568-14-2025.md: tìm bản lành trong FP; có thì sửa đúng chỗ (chỉ đoạn C.2, ghi nguồn FP id); không có thì để nguyên, ghi chua_chep (cần PDF gốc). Báo cáo ${KS}\\C4_dien_bao_chay.md có chi tiết.` },
 ]
 
 const chuoiF = async () => {

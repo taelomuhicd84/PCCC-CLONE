@@ -2,6 +2,16 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
+## 01/12 21:15 (máy ADMIN) — BƯỚC 1 CHẠY LẠI Ở MÁY ADMIN
+- Run `wf_301b8cee-67a` ở máy HP KHÔNG để lại gì (nhánh `tinh-toan-pccc` vẫn 21a970c, không có `05_NEN_TANG_TINH`, `bao_cao/`, file mới trong `01_TRI_THUC/`).
+- Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ mọi build / test đặt `ACAD_DIR=F:\Autodesk\AutoCAD 2021` (+ `TKPCCC_DU_LIEU` = gốc repo).
+  KHÔNG có thư viện PDF `D:\$.4. QC - TCVN` (ở máy HP) ⇒ 1K chép từ kho FP (`knowledge_search` mục `vb:<văn bản>#<mục>` + `knowledge_get`, `laws_*`);
+  phần FP không có / chữ hỏng ghi "CHƯA CÓ NGUYÊN VĂN: cần PDF gốc" ⇒ việc bổ sung khi về máy HP.
+- Worktree đã `git worktree repair` về đường dẫn ADMIN (về máy HP thì chạy lại `git worktree repair 07_CAD/.claude/worktrees/tinh-toan-pccc` từ gốc repo).
+- Script `workflow/buoc1_khung_tri_thuc.js` đã đổi ROOT sang `C:\Users\ADMIN\...`, thêm `ACAD`, nguồn tri thức FP.
+- **Đang chạy từ 21:20, run `wf_d2f7fc89-8f0`** (phiên desktop máy ADMIN `d33838ad`). Cùng phiên bị ngắt: `Workflow({scriptPath: "C:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js", resumeFromRunId: "wf_d2f7fc89-8f0"})`.
+  Phiên khác: xem `bao_cao/`, `git -C <worktree> log`, file mới trong `01_TRI_THUC/`, bỏ phần đã xong khỏi script rồi chạy lại. Mục 13:50 dưới đây là lần chạy ở máy HP (không ra gì).
+
 ## 01/12 13:50 (máy HP) — BƯỚC 0 XONG, BƯỚC 1 SẴN SÀNG CHẠY
 - Bước 0 xong: 6 báo cáo khảo sát `khao_sat/` (A kiến trúc plugin, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình + thoát nạn, C4 điện + báo cháy).
   Thiết kế khung + thứ tự phép tính + điểm chờ người dùng chốt: `KE_HOACH.md`.
