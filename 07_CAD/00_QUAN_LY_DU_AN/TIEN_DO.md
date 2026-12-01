@@ -4,7 +4,33 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 01/12 ~21:45 (MÁY ADMIN, phiên mới): "tiếp tục làm báo cháy sửa 4/4. Xong rồi thì dừng task này tôi hỏi xíu nha" — SỬA 4/4 XONG (S8–S10), ĐÃ DỪNG THEO LỜI NGƯỜI DÙNG
+- **TRẠNG THÁI:** commit `26ff9ad` (SanTamCap.cs +47 hàm `NoHanhLangBen`, Rai.cs +8, chay_thu.ps1 ca E82 + mốc khung 6, cua_thang_khu.md +8). Báo cáo
+  `12_KET_QUA/NHAN_VUNG_30_11/sua_khung6/bao_cao.md`, ảnh trước / sau `sua_khung6/anh/`. Phiên chính chạy LẠI độc lập: chay_thu 308 DAT, 1 LOI, 0 BO (309 phép = 308 cũ + E82),
+  thu_mcp 11 DAT, npm test 68 đạt. LOI DUY NHẤT: thời gian dựng phòng bản vẽ thật `test bao chay.dwg` 16,16 s (ngưỡng 15 s) — CÓ SẴN TỪ TRƯỚC sửa 4/4: chạy cả chay_thu trên mã cũ
+  `2166310` cùng máy rảnh ra 307 DAT + đúng LOI này 16,22 s (agent đo riêng: mã cũ 13,8 s, mã mới 13,7–14,1 s). Máy ADMIN chậm hơn HP khoảng 1,3 lần (HP ≈ 12 s ở 5793370) nên ngưỡng 15 s
+  cố định LOI ở máy ADMIN từ sau sửa 1/4–3/4: cần ngưỡng theo máy (người dùng quyết; KHÔNG sửa ngưỡng cho đạt). `kiem_lien_ket.py`: 1 LỖI CÓ SẴN (`CLAUDE.md:18` nhắc tên file chung
+  `bao_cao.md` bị coi là đường dẫn chết), 31 cảnh báo cũ.
+- **Đã sửa (khung 6, chỉ khi rải báo cháy):** S8 ô góc 4,1 / 4,9 / 4,9, S9 dải hành lang đông T2 73,6 (cả đoạn đầu bắc), S10 ô 33,62 giữa hai cột trước tam cấp ⇒ bỏ theo hành lang bên.
+  Luật `NoHanhLangBen`: mặt không chữ tên, hẹp (rộng TB 2A/P ≤ 3,2 m), thông hành lang bên đã bỏ qua cạnh ảo ≥ 0,9 m ở ≥ 2 phía, hoặc là dải; chỉ chạy khi có hành lang bên (trong bộ test chỉ khung 6:
+  44 nhà thử, khung 3 / 4 / 5 / 7, Karaoke, nhà phố không đổi). Khung 6 báo cháy 68 → 63 vùng, 4567,44 → 4446,32 m² (sprinkler 109 / 5994,01 không đổi). Ca âm E82 (phòng không chữ chỉ thông MỘT phía
+  qua lỗ mở 1 m: giữ vùng). Agent PHẢN BIỆN mã dở 15:52 (bỏ cả sảnh T1 51,35 và góc 77,14): nay GIỮ vì rộng TB > 3,2 m và luật 26/11 (1) chưa chốt. N4 BÁC: KHO 8,36 đã đúng luật 23/11.
+- **CHƯA LÀM (cố ý dừng; cùng gốc ở lõi dựng mặt `NhanVung.cs`, sửa sẽ đổi mốc nhiều bản vẽ):** S11 (39,25 và 36,13 lấn ra nét lam, cạnh xiên), N1 (dải tây 1,4 m T2 là lô gia ngoài kính, phải không vùng),
+  N2 (mép đông T1 lệch 0,3 m ≈ 1 m² / phòng, không đổi số đầu báo). Đề nghị của agent (`sua_khung6/bao_cao.md` mục "Chưa làm"): nét lam (đoạn xiên ngắn lặp đều ngoài mặt tường, layer N_THAY*) không vào tập nét
+  dựng mặt; tường kính không có nét mặt trong thì kẹp mép vùng về đường kính / trục cột. NGƯỜI DÙNG QUYẾT: sửa lõi (phải chạy lại chay_thu + soát ảnh mọi khung) hay sửa tay ở bước 1 vẽ vùng.
+- **CHỜ NGƯỜI DÙNG CHỐT (mới; ảnh `sua_khung6/anh/`):** C5a góc 77,14 [633138,−169956,644288,−160656] đang GIỮ (góc hành lang bên + khoảng 6,5 x 6,2 m tường ba phía, 2 cửa lớp); C5b đầu bắc dải 73,6
+  (y −160156 → −169000, kề phòng 78,31) đang BỎ cùng dải; sảnh T1 51,35 [576899,−167950,583399,−160050] đang GIỮ (mở 7,4 m hai đầu); N4 KHO 8,36 giữ (nếu KHO thật nằm gầm vế trên thì phải vẽ tường ngăn);
+  N1 xác nhận dải tây là lô gia. Danh sách chờ chốt cũ (mục MÁY HP bên dưới) vẫn còn hiệu lực.
+- **CHƯA LÀM của vòng 1:** kiểm lại cad-review + soát ảnh lại (người dùng dặn dừng sau sửa 4/4), `07_CAD\build.bat`, `thu_gui.ps1`, gửi ảnh `soat2/anh_gui/` cho người dùng chốt. Khi người dùng bảo "tiếp": lời giao việc
+  `pKiem`, `pSoat` ở `12_KET_QUA/NHAN_VUNG_30_11/hp_01_12/workflow3.js` (đổi `GOC` và đường dẫn máy; thêm `26ff9ad` vào danh sách "ĐÃ XONG"); đề nghị cắt gọn còn nguyên: MỘT review effort high thay kiểm lại max + soát ảnh.
+- Máy ADMIN: AutoCAD `F:\Autodesk\AutoCAD 2021` (đặt `$env:ACAD_DIR` trong CÙNG lệnh khi chạy chay_thu / thu_mcp); SECURELOAD đang = 0 (người dùng đặt từ trước, Claude không đổi được): **XONG VIỆC PHẢI TRẢ VỀ "1"** (nhắc người dùng).
+- Việc đã làm lúc mở phiên: áp lại phần dở từ stash (nay đã XOÁ stash; bản vá còn `sua_khung6/sua4_do_1552.patch`); gỡ lệnh "PHẦN 4/4 dừng ngay" trong `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/CHOT_NGUOI_DUNG.md`;
+  sửa công cụ `sua_khung6/{build,chay,dump}.ps1, chay44.sh, chay_bo.sh, dump_bo.sh` tự nhận máy (ACAD_DIR, ổ F:, gốc repo theo thư mục script): chạy được cả trên máy HP.
+- Workflow `wf_484883b9-06e` (XONG; script `C:\Users\ADMIN\.claude\projects\c--Users-ADMIN-OneDrive-1-Claude-1-TKPCCC\e489f0fd-9594-4fb0-b925-8691255619bd\workflows\scripts\bao-chay-sua-4-4-admin-wf_484883b9-06e.js`, có lời giao việc 4/4):
+  MỘT agent cad-lap-trinh (Opus, effort high), 29 phút, 86 lần gọi công cụ (các lượt sửa 1–3: 30–40 phút, 170–275 lần).
+
 ## 01/12 09:15 (MÁY HP, phiên mới): "tiếp tục làm báo cháy" — WORKFLOW 3 — DỪNG 15:52 SAU SỬA 3/4 THEO LỜI NGƯỜI DÙNG
+- **CẬP NHẬT 01/12 tối (máy ADMIN):** sửa 4/4 đã xong phần S8–S10 (`26ff9ad`); các dòng "Sửa 4/4 (khung 6) DỞ", "CHƯA LÀM của vòng 1: sửa 4/4" và "LÀM TIẾP (1)(2)(3)" bên dưới đã CŨ — xem mục MÁY ADMIN ngay trên.
 - **TRẠNG THÁI 15:52:** người dùng dặn "chạy xong sửa 3/4 hoặc 4/4 thì ngưng lại, lưu history và tiến độ" ⇒ đã dừng workflow (task whbk3zapn) ngay khi
   sửa 3/4 xong. Cây sạch = `5793370`: chay_thu 308 DAT, 0 LOI, 0 BO, TAT CA DAT; thu_mcp 11 DAT; bản vẽ thật dựng phòng ≈ 12 s. CHƯA build.bat, thu_gui.
   - Sửa 1/4 `09bbbef` (mục review 1–7, 9, 10, 12–14; báo cáo `12_KET_QUA/NHAN_VUNG_30_11/sua/bao_cao.md`).

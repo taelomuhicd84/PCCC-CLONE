@@ -1082,3 +1082,16 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
 - 15:5x người dùng: "chạy xong sửa 3/4 hoặc 4/4 thì ngưng lại, lưu history và tiến độ" ⇒ dừng workflow 15:52 (sửa 4/4 đã chạy 15 phút: phần dở chưa
   kiểm cất vào git stash + `12_KET_QUA/NHAN_VUNG_30_11/sua_khung6/sua4_do_1552.patch`). Chưa làm: sửa 4/4, kiểm lại + soát ảnh lại, build.bat, thu_gui.
   Cách làm tiếp và danh sách chờ chốt: đầu TIEN_DO.
+
+## 2026-12-01 tối (máy ADMIN, phiên mới) — sửa 4/4 khung 6 xong phần S8–S10: workflow wf_484883b9-06e (1 agent), dừng theo lời người dùng
+Người dùng: "tiếp tục làm báo cháy sửa 4/4. Xong rồi thì dừng task này tôi hỏi xíu nha" (máy ADMIN, AutoCAD `F:\Autodesk\AutoCAD 2021`, SECURELOAD = 0).
+- Chuẩn bị: áp lại phần dở 15:52 từ stash (biên dịch được, 2 s); gỡ lệnh "PHẦN 4/4 dừng ngay" trong `CHOT_NGUOI_DUNG.md`; công cụ `sua_khung6/*.ps1|*.sh` tự nhận máy (ACAD_DIR, ổ F:, gốc repo theo thư mục script).
+- Giao MỘT agent cad-lap-trinh (Opus, effort high) làm S8–S11, N1, N2, N4, C5 theo thứ tự ưu tiên và giới hạn công sức (mục sa lầy hoặc phải đổi lõi dựng mặt thì dừng, ghi đề nghị). 29 phút, 86 lần gọi công cụ.
+- Kết quả `26ff9ad`: hàm `NoHanhLangBen` (SanTamCap.cs, giữ mã dở 15:52, thêm điều kiện hẹp 2A/P ≤ 3,2 m cho cả hai nhánh) + lời gọi và dòng in `bo_no_hanh_lang_ben` (Rai.cs): ô góc 4,1 / 4,9 / 4,9 (S8), dải 73,6 (S9),
+  ô 33,62 (S10) bỏ theo hành lang bên; khung 6 báo cháy 68 → 63 vùng, 4567,44 → 4446,32 m² (sprinkler không đổi). Sảnh T1 51,35 và góc 77,14 GIỮ (agent phản biện mã dở vốn bỏ cả hai; chờ người dùng chốt C5).
+  E82 ca âm; luật ghi ở `cua_thang_khu.md`. N4 bác (KHO 8,36 đã đúng luật 23/11). S11, N1, N2 chưa làm: cần sửa lõi dựng mặt `NhanVung.cs` (nét lam N_THAY* lọt vào tập nét dựng mặt; tường kính thiếu nét mặt trong),
+  đề nghị ở `12_KET_QUA/NHAN_VUNG_30_11/sua_khung6/bao_cao.md`.
+- Kiểm chứng (phiên chính chạy lại độc lập, không tin báo cáo agent): chay_thu 308 DAT, 1 LOI, 0 BO; thu_mcp 11 DAT; npm test 68 đạt. LOI = thời gian bản vẽ thật 16,16 s (ngưỡng 15 s), CÓ SẴN: chay_thu trên mã cũ
+  `2166310` (xuất bằng `git archive` ra thư mục tạm, dữ liệu thật qua `TKPCCC_DU_LIEU`) cùng máy rảnh ra 307 DAT + đúng LOI này 16,22 s. Máy ADMIN chậm hơn HP khoảng 1,3 lần. `kiem_lien_ket.py`: 1 LỖI có sẵn
+  (`CLAUDE.md:18` nhắc tên file chung `bao_cao.md`), 31 cảnh báo cũ.
+- Chưa kiểm / chưa làm: kiểm lại cad-review + soát ảnh vòng 1 (người dùng dặn dừng), `build.bat`, `thu_gui.ps1`, ảnh gửi người dùng chốt; chưa chạy `26ff9ad` trên máy HP (ngưỡng 15 s đạt ở đó). Cách làm tiếp: đầu TIEN_DO.
