@@ -1069,3 +1069,16 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
   mức 5 giờ (reset 14:10). Phần dở chưa commit (MiengPhong.cs, NhanVung.cs, Rai.cs, chay_thu.ps1 ca E80, luật, README); DLL thử đã cho Karaoke T1 hành
   lang 116,83, T2 106,02. 14:2x nối lại cùng run (sửa 1/4 lấy cache).
 - Song song cùng máy: phiên desktop c8b026f8 mở dự án con `07_CAD/19_TINH_TOAN_PCCC` (8cb5366, 1f8bc73, ada10b1; mã trong worktree nhánh `tinh-toan-pccc`).
+- Sửa 2/4 XONG 15:05 (8cc87c7, lần chạy thứ 3): gốc chung là bước (e) đòi cả hai đầu cầu là góc lõm ⇒ hành lang không gộp ở góc chữ L, vòng chữ O,
+  ô giao chữ thập; sửa bằng gopHl, bước (f) gộp ô giao, NoiLo; cửa không khép khe ảo trong lòng hộp cung cánh (cuaCuaKhe 50 → 80 %). TESTBCHAY T1 hành lang
+  116,83, T2 106,02 (bác số 104,76 của soát: đọc nhầm 59,40, thật 60,66); khung 7 T1 chữ thập 161,18, T2 196,65; căn 17,41 → 18,89 kẹp mặt tường. E80 (6 ca),
+  E18 28,8. Mốc: Karaoke T2 16 → 14, T1+T2 30 → 26; khung 6 4567,44 (sprinkler 5994,01); khung 7 120 vùng 2127,97. chay_thu 302 DAT, bản vẽ thật 11,8 s.
+- Sửa 3/4 XONG 15:37 (5793370): giếng thang máy X trong cabin (layer trục, block lồng) nhận là ô X; buồng thang 2 vế phủ trọn bề ngang + hai chiếu nghỉ bỏ
+  cả buồng; căn có chữ tên dựng lại bằng vách hai nét cả khi WC không chữ (TM-10 27,93 → 24,24); LamGonGoc không cắt chéo góc. Bác phòng rác 5,69 (nét chân
+  thùng trên layer tường, chạy liền tường – tường) và N5 (hộp gen 0,165 m² < ngưỡng khoét 0,2). E81 (6 ca), E74 → 41,49 + 3,36; khung 7 → 115 vùng 2077,99.
+  chay_thu 308 DAT, thu_mcp 11 DAT.
+- Người dùng hỏi vì sao chạy lâu, tốn token: mỗi agent sửa 30–40 phút, 170–275 lần gọi công cụ, mỗi lần đọc lại ngữ cảnh ~250k (file mã 200–300 KB),
+  27–67 triệu token đọc cache / agent; ~45 % token tới 15:16 mất do sửa 2/4 chạy lại 2 lần. Đề nghị cắt gọn phần còn lại (chờ người dùng).
+- 15:5x người dùng: "chạy xong sửa 3/4 hoặc 4/4 thì ngưng lại, lưu history và tiến độ" ⇒ dừng workflow 15:52 (sửa 4/4 đã chạy 15 phút: phần dở chưa
+  kiểm cất vào git stash + `12_KET_QUA/NHAN_VUNG_30_11/sua_khung6/sua4_do_1552.patch`). Chưa làm: sửa 4/4, kiểm lại + soát ảnh lại, build.bat, thu_gui.
+  Cách làm tiếp và danh sách chờ chốt: đầu TIEN_DO.

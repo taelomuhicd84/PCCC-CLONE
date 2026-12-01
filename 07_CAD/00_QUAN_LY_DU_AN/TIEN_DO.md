@@ -4,7 +4,30 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
-## 01/12 09:15 (MÁY HP, phiên mới): "tiếp tục làm báo cháy" — WORKFLOW 3: SỬA VÒNG 1 → KIỂM LẠI ∥ SOÁT LẠI (≤ 3 vòng)
+## 01/12 09:15 (MÁY HP, phiên mới): "tiếp tục làm báo cháy" — WORKFLOW 3 — DỪNG 15:52 SAU SỬA 3/4 THEO LỜI NGƯỜI DÙNG
+- **TRẠNG THÁI 15:52:** người dùng dặn "chạy xong sửa 3/4 hoặc 4/4 thì ngưng lại, lưu history và tiến độ" ⇒ đã dừng workflow (task whbk3zapn) ngay khi
+  sửa 3/4 xong. Cây sạch = `5793370`: chay_thu 308 DAT, 0 LOI, 0 BO, TAT CA DAT; thu_mcp 11 DAT; bản vẽ thật dựng phòng ≈ 12 s. CHƯA build.bat, thu_gui.
+  - Sửa 1/4 `09bbbef` (mục review 1–7, 9, 10, 12–14; báo cáo `12_KET_QUA/NHAN_VUNG_30_11/sua/bao_cao.md`).
+  - Sửa 2/4 `8cc87c7` (S1, S2, S5: hành lang chữ L / vòng chữ O / chữ thập một vùng; `sua_hanh_lang/bao_cao.md`).
+  - Sửa 3/4 `5793370` (S3, S4, S6: giếng thang máy X trong cabin, buồng thang 2 vế bỏ cả buồng, WC căn TM-10 tách; bác phòng rác 5,69 + N5; `sua_khung7/bao_cao.md`).
+  - Mốc mới: Karaoke T2 16 → 14 vùng, T1+T2 30 → 26 (hành lang 116,83); E18 28,8; E74 41,49 + 3,36; khung 6 68 vùng 4567,44 (sprinkler 109 vùng 5994,01);
+    khung 7 124 → 115 vùng 2077,99 m².
+  - **Sửa 4/4 (khung 6) DỞ 15 phút (15:37–15:52), CHƯA biên dịch / chưa test:** cất ở `git stash` "sua 4/4 khung 6 do ..." + bản vá
+    `12_KET_QUA/NHAN_VUNG_30_11/sua_khung6/sua4_do_1552.patch` (SanTamCap.cs +45, Rai.cs +8).
+- **CHƯA LÀM của vòng 1:** sửa 4/4 (S8–S11, N1, N2, N4), kiểm lại (review) + soát ảnh lại, build.bat, thu_gui, gửi ảnh người dùng chốt.
+- **NGƯỜI DÙNG HỎI 15:2x "sao chạy lâu, tốn token, có hiệu quả không"** — đã trả lời: mỗi agent sửa 30–40 phút, 170–275 lần gọi công cụ, mỗi lần đọc
+  lại ngữ cảnh ~250k token (file mã lớn: NhanVung.cs 301 KB, Rai.cs 204 KB, chay_thu.ps1 295 KB) ⇒ 27–67 triệu token đọc cache / agent; ~45 % token đến
+  15:16 mất vì sửa 2/4 chạy 3 lần (Claude Code thoát 10:27, hết hạn mức 11:13). ĐỀ NGHỊ CẮT GỌN (CHỜ người dùng đồng ý): sửa 4/4 chỉ S8–S10 (mép 0,3–0,5 m
+  N1, N2, N4, S11 để người dùng sửa tay ở bước 1 vẽ vùng); một review effort high (chay_thu + ảnh chỗ vừa sửa) thay kiểm lại max + soát ảnh; agent đọc file lớn theo đoạn.
+- **LÀM TIẾP (khi người dùng bảo):** (1) XOÁ mục "01/12 ~15:20 ... PHẦN 4/4 DỪNG NGAY" trong `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/CHOT_NGUOI_DUNG.md`
+  (không thì agent 4/4 tự dừng); (2) sửa `pSua4` / `pKiem` / `pSoat` trong `12_KET_QUA/NHAN_VUNG_30_11/hp_01_12/workflow3.js` theo cách người dùng chọn
+  (không sửa CHUNG / pSua1–3 để giữ cache); báo agent 4/4 có phần dở trong stash / bản vá; (3) cùng phiên `830d4623`: resume `wf_f1ab48f0-1ea` (1/4–3/4 lấy cache);
+  phiên khác: bỏ 3 lời gọi sửa đầu trong script (lấy kết quả từ 3 bao_cao.md) rồi chạy.
+- CHỜ NGƯỜI DÙNG CHỐT (gom từ 3 lượt sửa, ảnh ở `sua/anh/`, `sua_hanh_lang/anh/`, `sua_khung7/anh/`): sprinkler có bỏ hành lang bên + thang hở (QCVN 10:2025
+  1.5.11); sân trong vs lỗ thông tầng quên X (cần dấu hiệu lộ thiên?); phòng có tên chỉ có lavabo (PHÒNG Y TẾ 39,4) giữ vùng như bếp?; bếp + WC chung mặt
+  (giữ vùng, in `wc_hinh_nghi`); GIAN PHÒNG có thắng 28/11 (4) / 26/11 (1) / 27/11 mục 6 không (C1 ô 14,58 → 120,60; C2 sảnh thông hành lang); phòng nhỏ
+  kín không chữ trong căn (WC TM-10, 3,24 / 3,36) có coi là WC; phòng rác 5,69 (nét chân thùng trên layer tường: đổi layer hay thêm luật); kho kín không cửa
+  có hình chéo ≥ 40 % bị bỏ; hộp gen < 0,2 m² không khoét (hạ ngưỡng?); tiền phòng căn khung 7 T2 [858398..862598] còn hụt dải 0,6 m (chưa sửa).
 - Nhận từ máy ADMIN: workflow2 `wf_f87e45d4-c09` xong D, E1, E2, review max (`12_KET_QUA/NHAN_VUNG_30_11/review/bao_cao.md`: 2 CHẶN, 6 NÊN SỬA,
   6 GHI CHÚ) ∥ soát ảnh (`soat/bao_cao.md`: 11 SAI LUẬT S1–S11, 6 NGHI, 5 chờ chốt C1–C5). Bước SỬA vòng 1 bị ngắt ~04:13: không báo cáo, chưa commit,
   phần dở nằm trong cây (SanTamCap.cs, Rai.cs; chưa biên dịch được vì `nhanThem.ChuBep` chưa có).
