@@ -180,6 +180,9 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   hộp thang bộ, kề dải hành lang bên vừa bỏ (≥ 2 đỉnh cách ≤ 0,3 m) là thang hở: dựng lại bằng tường + cạnh hộp thang; mảnh có chữ tên (tâm NHÌN THẤY
   của chữ: MText theo khung + căn đoạn, vì điểm chèn KHO khung 6 nằm giữa thang), không chứa hộp thang, ≥ 2 m² giữ làm vùng, còn lại bỏ. Mặt ≤ 30 m²
   không chữ, không ký hiệu cửa, sát hộp thang ≤ 0,6 m, kề hành lang bên (chiếu nghỉ / sảnh thang hở tách khỏi vế) cũng bỏ.
+  SỬA 01/12 (review mục 2, CHẶN): chỉ là thang HỞ khi mặt và dải hành lang bên chung một đoạn ≥ 0,6 m KHÔNG nằm trên nét tường / vách, không trong hộp
+  ký hiệu cửa (cạnh ảo, `CanhAo`; 0,6 m = bề rộng một vế thang nhỏ nhất). Phòng tường kín có cửa ra hành lang bên mà bên trong có thang (thang trong
+  phòng, gác lửng) KHÔNG phải thang hở: giữ vùng như mọi phòng, luật L7 xét thang (test E72b).
   Khung 6: KHO và P. THIẾT BỊ còn 8,36 m² mỗi phòng (2,2 x 3,8 m giữa tường có cửa và tường ngoài; nhãn ghi 10,57: phần dưới vế thang không có tường
   ngăn nên bỏ theo thang). Hai thang giữa dãy lớp học phía bắc (32,17 m², mở thẳng ra hành lang bên quanh sân chào cờ, không tường / cửa) bỏ theo luật này.
   WC có chữ VỆ SINH / WC > 60 m² (79–80 m²) cũng bỏ: chữ thắng ngưỡng diện tích. Các mặt con của khối WC không có chữ (khu rửa tay, khu tiểu
@@ -198,15 +201,29 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (lan can quanh sân cũng đưa vào luật hành lang bên), thang của chúng là thang hở (gạch trên). Mặt sân dính liền hành lang (lan can vẽ polyline 4 nét
   không chạm tường ở đầu, `LanCan` không nhận): dựng lại mặt bằng tường + nét lan can (nét thường ≥ 2 m có nét song song cách 20–300 mm phủ ≥ 80 %);
   mặt lớn nhất là sân; mảnh không cửa, không chữ, kề sân (≥ 2 đỉnh cách ≤ 1 m) phía sân của lan can bỏ theo sân; mảnh có cửa là vùng như thường.
-  KHÔNG BẮT: sảnh lớn tường kín có cửa (test E71), nhà xưởng / kho một gian (bao quanh là ngoài nhà, không phải hành lang), phòng có chữ tên.
+  KHÔNG BẮT: sảnh lớn tường kín có cửa (test E71), nhà xưởng / kho một gian (bao quanh là ngoài nhà, không phải hành lang), phòng có chữ tên phòng / căn / sảnh.
+  SỬA 01/12 (review mục 1, CHẶN): cửa đếm theo HỘP ký hiệu cửa chạm dải 0,6 m quanh mặt (một góc / tâm hộp trong mặt hoặc cách viền ≤ 0,6 m, hoặc đỉnh mặt
+  nằm trong hộp): cửa phòng đông người mở RA hành lang (chiều thoát nạn) có hộp nằm phía bên kia tường, tâm hộp cách mặt > 0,5 m nên trước đây đếm 0 cửa
+  (test E71b cửa mở ra, E71c thêm chữ HỘI TRƯỜNG). Chữ tên bất kỳ ("HỘI TRƯỜNG" không có chữ PHÒNG) KHÔNG dùng để loại sân: sân khung 6 chứa 54 chữ
+  (bảng diện tích, ghi chú). Tỉ lệ viền là tường cũng không dùng được: lan can 2 nét nằm trong nét dựng mặt như tường (sân E70: 100 % viền trên nét).
+  Mảnh dựng lại nằm phía NHÀ của lan can (đoạn từ điểm trong mảnh tới điểm gần nhất trên viền sân cắt một nét lan can, `QuaLanCan`) không bỏ theo sân dù
+  không cửa (review mục 10): rải BÁO CHÁY thì mảnh đó là hành lang bên (mở ra sân qua lan can: bỏ, kể cả khi không dài như luật dải hẹp — khung 6:
+  11,47 m² giữa lan can và hàng cửa lớp, tách khỏi hành lang bởi hình một đồ vật); rải SPRINKLER thì giữ vùng (hành lang bên chờ người dùng chốt).
+  Dòng `bo_san_trong=` in thêm `hop=x0,y0,x1,y1;...` từng mặt sân (review mục 12): LỖ THÔNG TẦNG CÓ MÁI quên dấu X trông y như sân (mặt lớn không chữ,
+  bao bởi hành lang có lan can) mà luật 23/11 là vùng riêng ⇒ người dùng duyệt hộp đó ở bước 1; là thông tầng thì vẽ polyline kín PCCC_VUNG ở đó.
   PLUGIN ĐÃ LÀM 01/12 (`SanTamCap.cs` `SanTrong`, test E70, E71). Khung 6 tầng 2: mặt 3333 m² → sân 2890 + dải dấu X "dầm facade" 3 m giữa bồn hoa và
   lan can + 2 mảnh nhỏ (3016,6 m² bỏ); hành lang quanh sân 204 / 110,4 / 83,3 m² + 7 mảnh hành lang phía nam thành hành lang bên.
-  shortcut: chỉ báo cháy (như hành lang bên); khoảng 77,14 m² góc tây nam (trước P. ngoại ngữ, cuối hành lang phía nam, có cửa) vẫn là vùng.
+  MỌI HỆ (phiên chính quyết 01/12 02:45 (a), review mục 5): sân lộ thiên + tam cấp ngoài nhà không vùng cả khi rải SPRINKLER / hệ khác (ngoài trời,
+  không trần để lắp). Hành lang bên + thang hở chỉ bỏ khi rải BÁO CHÁY (sprinkler giữ, chờ người dùng chốt). Khoảng 77,14 m² góc tây nam (trước
+  P. ngoại ngữ, cuối hành lang phía nam, có cửa) vẫn là vùng.
 - TAM CẤP (người dùng chốt 30/11 22:05: "dải 0,6 m đó là bậc tam cấp ... tại vị trí đó có chấm tròn và mũi tên ... tam cấp là do bậc thang này nó nằm
-  ngoài nhà => khu này không cần phải rải vùng"): ĐƯỜNG ĐI BẬC = chấm tròn đặc (donut / nửa donut polyline có bề rộng, hatch SOLID tròn ≤ 0,3 m, vòng
-  ≤ 0,1 m) nằm trên nét thẳng 0,3–4 m, đầu kia là mũi tên (≥ 2 nét 0,1–0,6 m chung đỉnh lệch 20–70°, hai phía), ≥ 2 vạch bậc ≥ 0,5 m vuông góc cắt nét đi,
+  ngoài nhà => khu này không cần phải rải vùng"): ĐƯỜNG ĐI BẬC = chấm tròn đặc (donut / nửa donut: polyline 2 đỉnh cung có bề rộng, ≤ 0,3 m; hatch SOLID
+  tròn và vòng nhỏ CHƯA nhận — review mục 9: bản vẽ thật khung 6 vẽ donut; bản vẽ thật có ~1000 vòng ≤ 0,1 m nằm trên nét, xét hết làm dựng phòng chậm
+  0,3–0,5 s) nằm trên nét thẳng 0,3–4 m, đầu kia là mũi tên (≥ 2 nét 0,1–0,6 m chung đỉnh lệch 20–70°, hai phía), ≥ 2 vạch bậc ≥ 0,5 m vuông góc cắt nét đi,
   cách 0,2–0,5 m. Trùng hộp thang bộ (`ThangBo`) là vế thang trong nhà (luật thang riêng). Chấm (đầu thấp) nằm ngoài mọi phòng = TAM CẤP ngoài nhà:
-  dải đó không vùng, hốc không gộp nó vào sảnh / phòng (`phong_vung.md` "Phòng không vuông vức" (3)); mặt ≤ 30 m² mà dải bậc chiếm ≥ 1/2 bỏ. In
+  dải đó không vùng, hốc không gộp nó vào sảnh / phòng (`phong_vung.md` "Phòng không vuông vức" (3)); mặt ≤ 30 m² mà dải bậc chiếm ≥ 1/2 bỏ, VỚI ĐIỀU
+  KIỆN mặt HỞ ra ngoài nhà (review mục 6): có đoạn viền ≥ 0,9 m (bề rộng một lối đi) không trên nét tường, không trong hộp cửa, phía ngoài 0,6 m không
+  phải phòng nào (`CanhAo`). Tiền sảnh kín (3 tường + cửa ngoài + cửa vào nhà) có bậc + chấm + mũi tên là PHÒNG: giữ vùng (test E69b). In
   `bo_tam_cap=N m2=..`. PLUGIN ĐÃ LÀM 01/12 (`SanTamCap.cs` `GomCham`, `DuongBac`, test E69). Khung 6: sảnh thang + kho trục giữa 34,56 → dải 2,24 m² không
   gộp (thang + kho đó nay xét theo thang hở). Các tam cấp khác trên khung 6 (lối từ sân chào cờ lên hành lang bên, mặt ngoài dãy nhà) nằm trong
   hành lang bên / ngoài mặt bằng nên không đổi số vùng.

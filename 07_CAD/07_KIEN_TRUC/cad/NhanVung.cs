@@ -110,6 +110,7 @@ namespace TKPCCC
             public List<Point2d[]> NetBo;                                                 // LINE xiên trên layer bỏ (trục...): chỉ để nhận dấu X (TachOX), không làm tường
             public List<Point2d[]> NetKhuat;                                              // nét xiên kiểu nét đứt (dấu X nét khuất, OXKhuat): không làm tường
             public List<Point2d> RamChu = new List<Point2d>();                            // chữ RAM / DỐC: ram dốc không vùng (người dùng 28/11)
+            public List<Point2d> ChuBep = new List<Point2d>();                            // chữ BẾP / PANTRY / KITCHEN: chậu trong phòng đó là chậu bếp, không phải lavabo WC (review 01/12)
             public List<KeyValuePair<ObjectId, Extents3d>> Ds = new List<KeyValuePair<ObjectId, Extents3d>>();
             public Extents3d? ToanBo;
             public Dictionary<ObjectId, int> Lop = new Dictionary<ObjectId, int>();      // 0 bỏ, 1 thường, 2 tường
@@ -188,6 +189,7 @@ namespace TKPCCC
             public List<BacTam> Bac = new List<BacTam>();           // đường đi bậc chấm + mũi tên ngoài vế thang bộ (tam cấp, 30/11)
             public List<Point2d[]> RamDoc = new List<Point2d[]>();  // hộp bao hình ram dốc (chevron nét xiên lặp đều, RamDoc): không vùng (người dùng 28/11)
             public List<Point2d> RamChu = new List<Point2d>();      // chữ RAM / DỐC
+            public List<Point2d> ChuBep = new List<Point2d>();      // chữ BẾP / PANTRY / KITCHEN (review 01/12): Rai.cs không bỏ phòng bếp chỉ có chậu giống lavabo
             public List<KeyValuePair<Point2d, string>> TrucNhan = new List<KeyValuePair<Point2d, string>>(); // tâm bóng trục + tên trục (ghép tầng DoiTangKhung, 30/11)
         }
 
@@ -659,6 +661,7 @@ namespace TKPCCC
                     bool thoatNuoc = t.Contains("PHEU") || (RX.Regex.IsMatch(tho, "[iI]\\s*=") && double.IsNaN(phanTram)) || phanTram < 5;
                     bool doc = t.StartsWith("DOC") && !thoatNuoc;
                     if (t.Length <= 12 && (t.StartsWith("RAM") || doc)) n.RamChu.Add(new Point2d(p.X, p.Y));
+                    if (t.Length <= 24 && (t.Contains("BEP") || t.Contains("PANTRY") || t.Contains("KITCHEN"))) n.ChuBep.Add(new Point2d(p.X, p.Y));
                     // Người dùng 23/11 (trường học khung 6): "VS-TĐ HS NỮ", "VS GV NAM" = vệ sinh viết tắt (VS đứng đầu nhãn ngắn).
                     bool vietTat = t.Length <= 16 && t.StartsWith("VS");
                     if (t.Length > 24 || !(t.StartsWith("WC") || vietTat || KHU_KHONG_BAO.Any(k => t.Contains(k)))) return;
@@ -3408,7 +3411,7 @@ namespace TKPCCC
                     if (co.Count > 0 || mat.Count > 0 || (chiTuong && !coTuong)) continue;
                     n.ChiTuong = chiTuong;
                     n.Cua.Clear(); n.GachCheo.Clear(); n.KhuKhong.Clear(); n.KhuChu.Clear(); n.KhuWc.Clear(); n.VatDung.Clear(); n.Sanh.Clear(); n.GiengThang.Clear(); n.MocTruc.Clear(); n.Tron.Clear(); n.ChuNgan.Clear(); n.NhanTruc.Clear();
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     List<Point2d[]> doan = new List<Point2d[]>();
                     n.BoMau = coDam ? damMau : null;
                     n.GomCot = true;
@@ -3588,7 +3591,7 @@ namespace TKPCCC
                 if (co.Count > 0)
                 {
                     n.Mau = null; n.BoMau = null; n.ChiTuong = false; n.DocDam = false; n.LopKhoiDam = null;
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     n.GomCot = true;
                     List<Point2d[]> bo = new List<Point2d[]>();
                     foreach (Entity e in ds) ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, bo);
@@ -3602,6 +3605,7 @@ namespace TKPCCC
                 them.ChuHanhLang = new List<Point2d>(n.ChuHanhLang);
                 them.TenTang = new List<KeyValuePair<Point2d, double>>(n.TenTang);
                 them.RamChu = new List<Point2d>(n.RamChu);
+                them.ChuBep = new List<Point2d>(n.ChuBep);
                 khuKhong = new List<Point2d>(n.KhuKhong);
                 them.KhuChu = new List<Point2d>(n.KhuChu);
                 them.KhuWc = new List<Point2d>(n.KhuWc);

@@ -87,6 +87,13 @@ tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không 
   ≥ 2 nét xiên (chữ V) hoặc chuỗi cong ≥ 0,15 m (tiểu treo có phễu cong thường đã nhận như lòng chậu). Thiết bị cách ≤ 0,25 m gộp một. Loại chỉ để báo:
   có két hoặc thuôn ≥ 1,35 và dài ≥ 0,55 m = bồn cầu, còn lại lavabo. Phòng chứa thiết bị → bỏ (`bo_wc_hinh`, xét sau `bo_khu_khong_bao`), mọi cỡ tới
   150 m² (`WC_HINH_MAX_M2` = trần chữ WC; lớn hơn là dựng thiếu vách WC: giữ vùng, in `wc_hinh_phong_lon=`), cả phòng có chữ tên ("P.105").
+  CHẬU BẾP (review 01/12 mục 7): chậu bếp bo góc R ≥ 70 mm có lỗ thoát, chậu tròn có lỗ thoát khớp hình lavabo; phòng có chữ BẾP / PANTRY / KITCHEN
+  (`ChuBep`) mà thiết bị nhận được CHỈ là "lavabo" (không bồn cầu, không tiểu) là bếp: GIỮ vùng, in `wc_hinh_nghi=N m2=..` (bếp cần đầu báo nhiệt; test
+  E77). Phòng có tên khác (PHÒNG Y TẾ, phòng thí nghiệm) chỉ có lavabo vẫn bỏ theo luật người dùng 30/11 — đã hỏi lại người dùng (review mục 13).
+  SPRINKLER (chốt B 30/11 22:05 "WC không vùng, không đầu báo hoặc đầu phun"; QCVN 10:2025 mục 1.5.11 trừ "phòng tắm, phòng rửa, phòng vệ sinh" khỏi cả
+  chữa cháy tự động lẫn báo cháy tự động, nguyên văn `01_TRI_THUC/01_CHUNG_THUAT_NGU/qcvn10-2025-chung.md`; người dùng 29/10 "không bố trí sprinkler: ...
+  nhà vệ sinh", `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md`): lọc WC (chữ WC, block thiết bị, hình thiết bị, tách WC vẽ hở, mặt con khối
+  WC) áp cả khi rải SPRINKLER từ 01/12 (test E73s); lõi thang máy, buồng thang, sảnh thang máy, hiên, chữ khu L5 vẫn chỉ lọc khi rải báo cháy.
   Mặt chứa thiết bị không gộp vào phòng kề ở `GopMatNho` (a), (b). Kiểm trên bản vẽ thật (30/11): TESTVUNGBCHAY (bồn cầu, lavabo bầu dục, bồn tắm đầu
   tròn nhận; chậu bếp chữ nhật, bếp gas không nhận), hoc_bao_chay khung 4 (Karaoke), 6 (200 thiết bị khối WC trường học), 7 (WC Ban quản lý: bồn cầu
   + lavabo chữ D lỗ thoát bát giác). Chưa nhận: thiết bị vẽ bằng hatch / solid, block không nổ được, tiểu nam chỉ là một nét chữ U không lỗ thoát.
