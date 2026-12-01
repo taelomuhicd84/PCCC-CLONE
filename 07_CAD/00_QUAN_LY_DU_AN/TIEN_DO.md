@@ -3,6 +3,20 @@
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 
+## 01/12 09:15 (MÁY HP, phiên mới): "tiếp tục làm báo cháy" — WORKFLOW 3: SỬA VÒNG 1 → KIỂM LẠI ∥ SOÁT LẠI (≤ 3 vòng)
+- Nhận từ máy ADMIN: workflow2 `wf_f87e45d4-c09` xong D, E1, E2, review max (`12_KET_QUA/NHAN_VUNG_30_11/review/bao_cao.md`: 2 CHẶN, 6 NÊN SỬA,
+  6 GHI CHÚ) ∥ soát ảnh (`soat/bao_cao.md`: 11 SAI LUẬT S1–S11, 6 NGHI, 5 chờ chốt C1–C5). Bước SỬA vòng 1 bị ngắt ~04:13: không báo cáo, chưa commit,
+  phần dở nằm trong cây (SanTamCap.cs, Rai.cs; chưa biên dịch được vì `nhanThem.ChuBep` chưa có).
+- **SECURELOAD MÁY ADMIN VẪN = 0** (workflow2 chưa trả về 1): lần tới mở máy ADMIN phải đặt lại "1". Máy HP SECURELOAD = 0 sẵn (không đổi).
+- Máy HP: AutoCAD ở `C:\Program Files\Autodesk\AutoCAD 2021` (mặc định của chay_thu). Script bản HP: `12_KET_QUA/NHAN_VUNG_30_11/hp_01_12/`
+  (build.ps1, chay.ps1, soat_cong_cu/), script workflow chép ở `hp_01_12/workflow3.js`.
+- Workflow 3: sửa vòng 1 chia 4 agent TUẦN TỰ — (1) mục review, làm tiếp phần dở (`sua/`); (2) hành lang chia ở chỗ không tường / cửa S1, S2, S5
+  (`sua_hanh_lang/`); (3) khung 7 giếng thang máy X, chiếu nghỉ, phòng rác, căn 26,88 bao WC S3, S4, S6 (`sua_khung7/`); (4) khung 6 hành lang bên,
+  mép lam S8–S11 (`sua_khung6/`) → cad-review max kiểm lại (`kiem_lai/`) ∥ soát ảnh lại + ảnh gửi người dùng (`soat2/`, `soat2/anh_gui/`) → còn lỗi thì
+  sửa vòng 2, 3. Chờ chốt (C1, C2, review 11: GIAN PHÒNG ngược luật 26/11 (1), 27/11 mục 6, 28/11 (4)) giữ hành vi, gom hỏi người dùng.
+- Bị ngắt: cùng phiên thì resume `Workflow({scriptPath, resumeFromRunId})`; phiên khác đọc `git log` + các `bao_cao.md`, sửa `workflow3.js` bỏ bước đã xong.
+- Xong: phiên chính `07_CAD\build.bat`, `thu_gui.ps1` (khi không mở AutoCAD; D đổi giao diện mà chưa thử), gửi ảnh `soat2/anh_gui/` cho người dùng chốt, LICH_SU, commit, push.
+
 ## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 ĐANG CHẠY (từ 01/12 ~00:20)
 - **01/12 02:39 TRẠNG THÁI:** D XONG (1ae79fb, chay_thu 278 DAT), E1 XONG (c84fca1, chay_thu 282 DAT; khung 6 68 vùng / 4560,39 m²), E2 hỏng 429
   lúc bắt đầu (chưa sửa gì). Qua giờ reset ⇒ nối lại `Workflow({scriptPath: "c:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\12_KET_QUA\NHAN_VUNG_30_11\admin_30_11\workflow2.js", resumeFromRunId: "wf_f87e45d4-c09"})`
