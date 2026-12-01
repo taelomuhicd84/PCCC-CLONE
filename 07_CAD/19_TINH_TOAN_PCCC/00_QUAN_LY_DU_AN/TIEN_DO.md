@@ -9,7 +9,12 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   phần FP không có / chữ hỏng ghi "CHƯA CÓ NGUYÊN VĂN: cần PDF gốc" ⇒ việc bổ sung khi về máy HP.
 - Worktree đã `git worktree repair` về đường dẫn ADMIN (về máy HP thì chạy lại `git worktree repair 07_CAD/.claude/worktrees/tinh-toan-pccc` từ gốc repo).
 - Script `workflow/buoc1_khung_tri_thuc.js` đã đổi ROOT sang `C:\Users\ADMIN\...`, thêm `ACAD`, nguồn tri thức FP.
-- **Đang chạy từ 21:20, run `wf_d2f7fc89-8f0`** (phiên desktop máy ADMIN `d33838ad`). Cùng phiên bị ngắt: `Workflow({scriptPath: "C:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js", resumeFromRunId: "wf_d2f7fc89-8f0"})`.
+- **Bước 2 đã soạn sẵn**: `workflow/buoc2_phep_tinh.js` (đã chạy khô 5 tình huống, không treo; 75–124 agent). Chạy SAU khi Bước 1 xong và đã đọc `bao_cao/B1F_khung.md`:
+  `Workflow({scriptPath: "<thư mục này>\workflow\buoc2_phep_tinh.js", args: {tri_thuc_moi: [file 1K], chua_chep: [phần 1K thiếu]}})`. Gồm: agent chuẩn bị (script test nhận
+  phụ thuộc + chạy song song an toàn + quy ước `bao_cao/B2_0_quy_uoc.md`); 12 chuỗi (06–15, 17, 18): tri thức → soát 2 góc (trích dẫn, toán) → sửa ≤ 2 vòng → mã (`cad-lap-trinh`)
+  → review 2 góc (`cad-review`: mã / API, công thức / đột biến test) → sửa + xác nhận ≤ 2 vòng; 11, 12 chờ mã 10; 14, 15 chờ mã 13; agent song song KHÔNG commit;
+  cuối: hợp nhất (test toàn bộ, đề xuất khung, commit từng phép tính) → review cuối → sửa.
+- **Đang chạy từ 21:10, run `wf_d2f7fc89-8f0`** (phiên desktop máy ADMIN `d33838ad`). Cùng phiên bị ngắt: `Workflow({scriptPath: "C:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js", resumeFromRunId: "wf_d2f7fc89-8f0"})`.
   Phiên khác: xem `bao_cao/`, `git -C <worktree> log`, file mới trong `01_TRI_THUC/`, bỏ phần đã xong khỏi script rồi chạy lại. Mục 13:50 dưới đây là lần chạy ở máy HP (không ra gì).
 
 ## 01/12 13:50 (máy HP) — BƯỚC 0 XONG, BƯỚC 1 SẴN SÀNG CHẠY
