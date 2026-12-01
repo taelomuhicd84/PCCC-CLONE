@@ -21,6 +21,9 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - **CHỜ NGƯỜI DÙNG CHỐT (mới; ảnh `sua_khung6/anh/`):** C5a góc 77,14 [633138,−169956,644288,−160656] đang GIỮ (góc hành lang bên + khoảng 6,5 x 6,2 m tường ba phía, 2 cửa lớp); C5b đầu bắc dải 73,6
   (y −160156 → −169000, kề phòng 78,31) đang BỎ cùng dải; sảnh T1 51,35 [576899,−167950,583399,−160050] đang GIỮ (mở 7,4 m hai đầu); N4 KHO 8,36 giữ (nếu KHO thật nằm gầm vế trên thì phải vẽ tường ngăn);
   N1 xác nhận dải tây là lô gia. Danh sách chờ chốt cũ (mục MÁY HP bên dưới) vẫn còn hiệu lực.
+- **BỘ ẢNH XEM NHẬN DIỆN (người dùng 01/12 ~22:00: "show ra tất cả bằng ảnh tôi xem bạn nhận diện đúng không đã"):** `12_KET_QUA/NHAN_VUNG_30_11/xem_01_12/` (`INDEX.md`, `index.html`,
+  `anh/` 36 ảnh: khung 3–7, sprinkler khung 6, nhà phố, TESTVUNGBCHAY, P.M01, 44 hình thử, các điểm phóng to + 10 ảnh trước / sau của sửa 4/4; dựng bằng mã `26ff9ad`, chú thích kèm số liệu "KHÔNG vùng" lấy từ log máy).
+  Chạy lại sau khi đổi mã: `sh xem_01_12/chay_het.sh` (≈ 3 phút, tự build DLL; máy không phải ổ F: thì đặt `ACAD_DIR`) rồi `python xem_01_12/ve_het.py` (≈ 15 s). Người dùng đang xem ảnh để chốt (đợi câu trả lời).
 - **CHƯA LÀM của vòng 1:** kiểm lại cad-review + soát ảnh lại (người dùng dặn dừng sau sửa 4/4), `07_CAD\build.bat`, `thu_gui.ps1`, gửi ảnh `soat2/anh_gui/` cho người dùng chốt. Khi người dùng bảo "tiếp": lời giao việc
   `pKiem`, `pSoat` ở `12_KET_QUA/NHAN_VUNG_30_11/hp_01_12/workflow3.js` (đổi `GOC` và đường dẫn máy; thêm `26ff9ad` vào danh sách "ĐÃ XONG"); đề nghị cắt gọn còn nguyên: MỘT review effort high thay kiểm lại max + soát ảnh.
 - Máy ADMIN: AutoCAD `F:\Autodesk\AutoCAD 2021` (đặt `$env:ACAD_DIR` trong CÙNG lệnh khi chạy chay_thu / thu_mcp); SECURELOAD đang = 0 (người dùng đặt từ trước, Claude không đổi được): **XONG VIỆC PHẢI TRẢ VỀ "1"** (nhắc người dùng).
