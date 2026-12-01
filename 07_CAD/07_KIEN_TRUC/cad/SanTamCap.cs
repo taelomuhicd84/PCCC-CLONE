@@ -188,6 +188,53 @@ namespace TKPCCC
             return kq * m;
         }
 
+        /// Sửa vòng 1 (soát 01/12 S8, S9, S10, C5; luật 23/11 "phần nở rộng của chính hành lang đó cũng bỏ" + NGUYÊN TẮC GIAN PHÒNG 01/12): mặt còn lại
+        /// không chữ tên (TenPhong, TenChu), không chứa hộp thang bộ (luật thang riêng), ≤ 250 m² (trần ứng viên hành lang bên), nối với hành lang bên đã
+        /// bỏ qua CẠNH ẢO ≥ 0,9 m (không tường / vách, không hộp cửa: CanhAo; 0,9 m = bề rộng một lối đi) là CÙNG KHOẢNG với hành lang bên: bỏ theo.
+        /// Chỉ bỏ mặt HẸP như hành lang (rộng TB 2A/P ≤ 3,2 m: trần bề rộng ứng viên hành lang bên 3 m + sai số nét) nằm TRÊN ĐƯỜNG hành lang: thông với
+        /// hành lang bên ở ≥ 2 PHÍA (hướng ra của cạnh ảo lệch > 30°; ô góc nối hai dải: khung 6 4,9 / 4,84 / 4,1; ô giữa hai cột trước tam cấp 33,62
+        /// rộng TB 2,73), hoặc chính nó là dải (dài ≥ 4 lần rộng: dải 73,6 nối tiếp qua dải dầm 0,42 m). Mặt rộng hơn là SẢNH / khoảng có tường bao GIỮ
+        /// vùng dù thông hai phía (khung 6 T1 sảnh 51,35 rộng TB 3,57 mở 7,4 m hai đầu; 77,14 góc tây nam sân rộng TB 3,77, phần dưới tường 3 phía có
+        /// cửa lớp: luật 26/11 (1) sảnh thông hành lang là vùng riêng + C5 chờ người dùng chốt). Hốc chỉ thông MỘT phía GIỮ. Cửa phòng mở vào không
+        /// giữ mặt hẹp (hành lang bên cũng có). Lặp tới khi không thêm.
+        static List<List<Point2d>> NoHanhLangBen(List<List<Point2d>> vung, List<List<Point2d>> hlBen, NhanThem them, double m)
+        {
+            List<List<Point2d>> bo = new List<List<Point2d>>(), nguon = new List<List<Point2d>>(hlBen);
+            for (bool doi = true; doi; )
+            {
+                doi = false;
+                foreach (List<Point2d> f in vung)
+                {
+                    double a = Math.Abs(DienTichDaGiac(f)) * m * m;
+                    if (nguon.Contains(f) || a > 250) continue;
+                    if (them.TenPhong.Any(p => TrongDaGiac(f, p)) || them.TenChu.Any(p => TrongDaGiac(f, p))) continue;
+                    if (them.ThangBo.Any(h => TrongDaGiac(f, new Point2d((h[0].X + h[1].X) / 2, (h[0].Y + h[1].Y) / 2)))) continue;
+                    double p0 = 0;
+                    for (int i = 0; i < f.Count; i++) p0 += f[i].GetDistanceTo(f[(i + 1) % f.Count]) * m;
+                    if (p0 <= 0 || 2 * a / p0 > 3.2) continue;
+                    bool dai = TiLeDai(f) >= 4;
+                    // Điểm thử 0,6 m và 1,2 m ngoài cạnh: giữa hai mặt hành lang hay có dải dầm 0,4–0,6 m (khe khép hai bên dầm). Đếm theo HƯỚNG ra của cạnh
+                    // (mỗi mẫu 0,1 m): hai mặt chồng nhau cùng một phía không thành "hai phía".
+                    double nh = 1.5 / m, x0 = f.Min(p => p.X) - nh, y0 = f.Min(p => p.Y) - nh, x1 = f.Max(p => p.X) + nh, y1 = f.Max(p => p.Y) + nh;
+                    List<List<Point2d>> gan = nguon.Where(g => g.Max(p => p.X) >= x0 && g.Min(p => p.X) <= x1 && g.Max(p => p.Y) >= y0 && g.Min(p => p.Y) <= y1).ToList();
+                    if (gan.Count == 0) continue;
+                    List<Vector2d> huong = new List<Vector2d>(); List<int> soMau = new List<int>();
+                    CanhAo(f, them, m, (q, o) =>
+                    {
+                        if (!gan.Any(g => TrongDaGiac(g, o) || TrongDaGiac(g, q + (o - q) * 2))) return false;
+                        Vector2d r = (o - q).GetNormal();
+                        int k = huong.FindIndex(h => h.DotProduct(r) >= 0.87);
+                        if (k < 0) { huong.Add(r); soMau.Add(1); } else soMau[k]++;
+                        return true;
+                    });
+                    int ke = soMau.Count(n => n * 0.1 >= 0.9);
+                    if (ke == 0 || (ke < 2 && !dai)) continue;
+                    bo.Add(f); nguon.Add(f); doi = true;
+                }
+            }
+            return bo;
+        }
+
         /// Mảnh g nằm phía BÊN KIA nét lan can so với sân (review 01/12 mục 10): đoạn từ điểm trong g tới điểm gần nhất trên viền sân cắt một nét lan can.
         static bool QuaLanCan(List<Point2d> g, List<Point2d> san, List<Point2d[]> lanCan)
         {

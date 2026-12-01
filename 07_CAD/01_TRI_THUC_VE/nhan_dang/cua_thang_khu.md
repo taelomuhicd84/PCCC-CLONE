@@ -187,6 +187,14 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   ngoài mép 0,4 m không rơi vào / sát (≤ 0,25 m) phòng nào trên ≥ 60 % một mép dọc, mép kia có phòng ≥ 40 %; không chữ "PHÒNG". Nhận khi mép ngoài
   có lan can (`LanCan` phủ ≥ 50 %), hoặc cùng chuỗi (cùng đường mép ngoài lệch ≤ 0,15 m, hở ≤ 6 m) với dải đã nhận, hoặc chuỗi ≥ 3 dải dài ≥ 12 m
   mà ≥ 2/3 dải không có cửa. Bản chép trường học: nhận đủ 15 dải (5 đoạn hành lang + 10 ô dải 1,65 m).
+  PLUGIN ĐÃ LÀM 01/12 (sửa vòng 1 phần 4/4, soát S8 S9 S10; `SanTamCap.cs` `NoHanhLangBen`, in `bo_no_hanh_lang_ben=N m2=..`, chỉ khi rải báo cháy):
+  PHẦN NỞ / Ô GÓC / ĐOẠN NỐI của hành lang bên bỏ theo (GIAN PHÒNG: không tường / vách / cửa ngăn thì cùng một khoảng). Điều kiện: mặt ≤ 250 m², không
+  chữ tên, không chứa hộp thang bộ, HẸP như hành lang (rộng TB 2A/P ≤ 3,2 m = trần bề rộng hành lang bên 3 m + sai số), thông với hành lang bên đã bỏ qua
+  cạnh ảo ≥ 0,9 m (`CanhAo`: không nét tường / vách, không hộp cửa) ở ≥ 2 PHÍA (hướng lệch > 30°), hoặc chính nó là dải (dài ≥ 4 lần rộng) thông ≥ 1 phía.
+  Lặp (mặt vừa bỏ thành nguồn). Khung 6: ô góc 4,1 / 4,9 / 4,9, ô giữa hai cột trước tam cấp 33,62, dải hành lang đông T2 73,6 (cả đoạn đầu bắc kín hai
+  phía: cùng một hành lang, không tường / cửa cắt ngang) bỏ; 68 → 63 vùng. GIỮ (rộng hơn 3,2 m = sảnh / khoảng có tường bao; luật 26/11 (1) + C5 chờ
+  người dùng chốt): sảnh T1 51,35 (rộng TB 3,57, mở 7,4 m ra hành lang bên và dải ngoài nhà), góc tây nam sân 77,14 (rộng TB 3,77, tường 3 phía, 2 cửa lớp
+  mở vào). Hốc / phòng không chữ chỉ thông MỘT phía (lỗ mở 1 m không cánh) GIỮ (test E82 âm). Rải sprinkler: hành lang bên còn vùng nên phần nở cũng còn.
 - Cùng ca 23/11: buồng thang hở dính hành lang bên + phòng nhỏ dưới gầm thang (P. THIẾT BỊ, KHO 10,57 m²) thành MỘT vùng 35 m² nên luật thang ≥ 50 %
   không bắt. Đúng: tách phòng nhỏ (có chữ tên, cửa riêng) thành vùng riêng và rải; phần thang + chiếu nghỉ + hành lang bên thì bỏ.
   NGƯỜI DÙNG CHỐT LẠI 30/11 22:05: "hành lang bên và thang hở của hành lang bên cũng không cần phải rải vùng"; KHO / P. THIẾT BỊ có chữ tên + cửa riêng là vùng riêng.

@@ -1976,6 +1976,14 @@ namespace TKPCCC
                                 if (boTh.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_thang_ho=" + boTh.Count + " m2=" + string.Join(",", boTh) + (giuTh.Count > 0 ? " giu_phong_gam_thang=" + giuTh.Count + " m2=" + string.Join(",", giuTh) : "")
                                     + " (thang hở dính hành lang bên: thang + chiếu nghỉ + hành lang không vùng; phòng dưới gầm thang có chữ tên + tường / cửa riêng là vùng riêng).");
                             }
+                            // Sửa vòng 1 (soát 01/12 S8–S10): ô góc, phần nở, đoạn nối của hành lang bên (thông qua cạnh không tường / cửa) bỏ theo (SanTamCap.cs NoHanhLangBen).
+                            List<List<Point2d>> noHl = hlBen.Count > 0 ? NoHanhLangBen(vung, hlBen, nhanThem, m) : new List<List<Point2d>>();
+                            if (noHl.Count > 0)
+                            {
+                                vung = vung.Where(f0 => !noHl.Contains(f0)).ToList();
+                                ed.WriteMessage("\n[TKPCCC] bo_no_hanh_lang_ben=" + noHl.Count + " m2=" + string.Join(",", noHl.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 2).ToString(CultureInfo.InvariantCulture)))
+                                    + " (ô góc, phần nở, đoạn nối thông với hành lang bên không qua tường / vách / cửa = cùng khoảng hành lang bên: không đặt đầu báo; cần rải thì bấm điểm trong ô đó).");
+                            }
                             // Người dùng 23/11 (trường học khung 6): mặt con của khối WC (khu rửa tay, khu tiểu, sảnh 7–17 m² tách bởi vách buồng xí) không có chữ,
                             // kề phòng WC vừa bỏ: bỏ theo. Chỉ mặt ≤ 20 m², không chữ tên nào (PHÒNG DỤNG CỤ cạnh WC giữ), không phải dải dài (dài ≤ 3 lần rộng:
                             // hành lang trong nhà sát WC vẫn rải), kề WC (≥ 2 đỉnh cách viền ≤ 0,3 m). Xét sau hành lang bên (dải ngoài cạnh WC đã bỏ ở đó).
