@@ -1055,3 +1055,17 @@ việc tiếp ghi đầu TIEN_DO. Không tự hẹn giờ: chờ người dùng 
   tách WC từ trước (căn bao WC thật là căn 24,88), nửa dưới TM-04 vốn có vùng. Khung 7 117 → 124 vùng, 2060,81 → 2121,98 m²; E73, E74 (ca âm).
   chay_thu 283 DAT TAT CA DAT, thu_mcp 11 DAT, bản vẽ thật 14,20 s. Rà transcript: sạch. E2 trả xong=false chỉ vì mục 4 phụ (giếng thang máy X trong
   cabin 6,81, chiếu nghỉ, phòng rác 5,69) chưa làm ⇒ 03:40 sửa câu kiểm trong script (giữ lời gọi agent, cache), mục 4 chuyển review / sửa; nối lại.
+
+## 2026-12-01 (máy HP, phiên mới 830d4623) — workflow 3 wf_f1ab48f0-1ea: sửa vòng 1 sau review + soát ảnh của workflow2
+- Nhận từ máy ADMIN: review max (2 CHẶN, 6 NÊN SỬA, 6 GHI CHÚ) ∥ soát ảnh (11 SAI LUẬT S1–S11, 6 NGHI, 5 chờ chốt) đã xong; bước sửa ADMIN bị ngắt
+  ~04:13, chưa commit. SECURELOAD máy ADMIN còn 0 (chưa trả về 1). Script build / chạy bản máy HP: `12_KET_QUA/NHAN_VUNG_30_11/hp_01_12/`.
+- Workflow 3: sửa vòng 1 chia 4 agent tuần tự (review; hành lang S1 S2 S5; khung 7 S3 S4 S6; khung 6 S8–S11) → kiểm lại max ∥ soát ảnh lại.
+  Người dùng 10:20: vòng 1 xong thì dừng, ghi tiến độ + lịch sử (script chỉ chạy vòng 1).
+- Sửa 1/4 XONG 09:56 (09bbbef): sân trong đếm cửa theo hộp + tỉ lệ tường (không bắt nhầm hội trường cửa mở ra hành lang), thang hở phải hở ra hành lang
+  bên (phòng kín có thang giữ vùng), tam cấp phải hở ra ngoài nhà (tiền sảnh kín giữ vùng), chậu bếp giữ vùng (`wc_hinh_nghi`), rai_phong MCP / Bot chat
+  tự chặn hai bước (`buoc`), lọc WC + bỏ sân / tam cấp cả khi rải sprinkler (hành lang bên + thang hở sprinkler giữ, chờ chốt); E69 sửa mặt trước hở,
+  E69s E70s E73s E75–E79. Mốc: khung 6 sprinkler 119 → 109 vùng (5986,96 m²); khung 6 báo cháy giữ 68 / 4560,39. chay_thu máy HP 295 DAT, thu_mcp 11 DAT.
+- Sửa 2/4 (hành lang một vùng ở góc chữ L, vòng chữ O, ô giao chữ thập, đoạn nối dọc) bị ngắt hai lần: 10:27 tiến trình Claude Code thoát; 11:13 hết hạn
+  mức 5 giờ (reset 14:10). Phần dở chưa commit (MiengPhong.cs, NhanVung.cs, Rai.cs, chay_thu.ps1 ca E80, luật, README); DLL thử đã cho Karaoke T1 hành
+  lang 116,83, T2 106,02. 14:2x nối lại cùng run (sửa 1/4 lấy cache).
+- Song song cùng máy: phiên desktop c8b026f8 mở dự án con `07_CAD/19_TINH_TOAN_PCCC` (8cb5366, 1f8bc73, ada10b1; mã trong worktree nhánh `tinh-toan-pccc`).

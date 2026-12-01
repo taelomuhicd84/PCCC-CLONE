@@ -15,9 +15,18 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
   (`sua_hanh_lang/`); (3) khung 7 giếng thang máy X, chiếu nghỉ, phòng rác, căn 26,88 bao WC S3, S4, S6 (`sua_khung7/`); (4) khung 6 hành lang bên,
   mép lam S8–S11 (`sua_khung6/`) → cad-review max kiểm lại (`kiem_lai/`) ∥ soát ảnh lại + ảnh gửi người dùng (`soat2/`, `soat2/anh_gui/`) → còn lỗi thì
   sửa vòng 2, 3. Chờ chốt (C1, C2, review 11: GIAN PHÒNG ngược luật 26/11 (1), 27/11 mục 6, 28/11 (4)) giữ hành vi, gom hỏi người dùng.
-- 09:25 chạy run `wf_f1ab48f0-1ea` (lịch kiểm 2 giờ :47, chỉ sống trong phiên này). Bị ngắt: cùng phiên thì
-  `Workflow({scriptPath: "C:\Users\HP\.claude\projects\c--Users-HP-OneDrive-1-Claude-1-TKPCCC\830d4623-fb68-4fc1-9472-501efa22e5a9\workflows\scripts\bao-chay-tiep-hp-01-12-wf_f1ab48f0-1ea.js", resumeFromRunId: "wf_f1ab48f0-1ea"})`;
-  phiên khác đọc `git log` + các `bao_cao.md`, sửa bản chép `hp_01_12/workflow3.js` bỏ bước đã xong rồi chạy.
+- **NGƯỜI DÙNG 10:20: "vòng 1 xong thì dừng lại và ghi tiến độ và history"** ⇒ script chỉ chạy VÒNG 1 (`n <= 1`), xong thì phiên chính ghi file này + LICH_SU,
+  commit, push, báo người dùng; KHÔNG tự chạy vòng 2 (mục cùng tên trong `admin_30_11/CHOT_NGUOI_DUNG.md` dặn agent vòng 2 dừng ngay).
+- Diễn biến run `wf_f1ab48f0-1ea`: 09:56 sửa 1/4 XONG (09bbbef: sân trong đếm cửa theo hộp, thang hở phải hở ra hành lang bên, tam cấp phải hở ra ngoài,
+  chậu bếp giữ vùng, rai_phong tự chặn hai bước `buoc`, lọc WC + sân / tam cấp cho sprinkler; E69 sửa, E69s E70s E73s E75–E79; khung 6 sprinkler 119 → 109
+  vùng 5986,96; chay_thu máy HP 295 DAT, thu_mcp 11 DAT; báo cáo `sua/bao_cao.md`). Sửa 2/4 (hành lang) bị ngắt HAI lần: ~10:27 tiến trình Claude Code
+  thoát; ~11:13 hết hạn mức 5 giờ (reset 14:10). Phần dở CHƯA commit trong cây (MiengPhong.cs +229, NhanVung.cs +77, Rai.cs, chay_thu.ps1 +44 ca E80,
+  phong_vung.md, cua_thang_khu.md, README.md; Karaoke T1 hành lang 116,83, T2 106,02 đã đúng ở DLL thử `sua_hanh_lang/dll2`); file làm việc `sua_hanh_lang/`.
+- 14:2x nối lại (cùng run, sửa 1/4 lấy cache, sửa 2/4 làm tiếp từ diff). Lệnh nối lại cùng phiên (scriptPath phải nằm trong repo):
+  `Workflow({scriptPath: "c:\Users\HP\OneDrive\1_Claude\1_TKPCCC\12_KET_QUA\NHAN_VUNG_30_11\hp_01_12\workflow3.js", resumeFromRunId: "wf_f1ab48f0-1ea"})`;
+  phiên khác đọc `git log` + các `bao_cao.md`, sửa `hp_01_12/workflow3.js` bỏ bước đã xong rồi chạy. Lịch kiểm 2 giờ :47 chỉ sống trong phiên `830d4623`.
+- Song song (cùng máy HP): phiên desktop `c8b026f8` chạy dự án con Tính toán PCCC (worktree `07_CAD/.claude/worktrees/tinh-toan-pccc`, ghi file mới vào
+  `01_TRI_THUC/` gốc, chạy accoreconsole): hai bên không đụng file của nhau; phép đo thời gian bản vẽ thật có thể chậm khi hai bên cùng chạy.
 - Xong: phiên chính `07_CAD\build.bat`, `thu_gui.ps1` (khi không mở AutoCAD; D đổi giao diện mà chưa thử), gửi ảnh `soat2/anh_gui/` cho người dùng chốt, LICH_SU, commit, push.
 
 ## 30/11 23:20 (MÁY ADMIN, PHIÊN MỚI sau khi người dùng đổi tài khoản): "làm tiếp báo cháy đang dở" — WORKFLOW 2 ĐANG CHẠY (từ 01/12 ~00:20)
