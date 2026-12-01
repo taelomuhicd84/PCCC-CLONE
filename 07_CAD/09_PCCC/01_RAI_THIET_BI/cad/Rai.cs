@@ -1669,6 +1669,7 @@ namespace TKPCCC
             HashSet<List<Point2d>> daCo = new HashSet<List<Point2d>>(); // vùng PCCC_VUNG vẽ sẵn dùng thay phòng tự dựng: không vẽ lại
             HashSet<List<Point2d>> daVe = new HashSet<List<Point2d>>(); // phòng đã vẽ (nhiều khoang dầm chung một phòng)
             HashSet<List<Point2d>> coLo = new HashSet<List<Point2d>>(); // vùng có lỗ nối ra viền bằng khe (ChieuThongTang): không làm gọn
+            Dictionary<List<Point2d>, List<Point2d>[]> vongO = new Dictionary<List<Point2d>, List<Point2d>[]>(); // hành lang vòng chữ O (MiengPhong NoiLo): {vòng ngoài, lỗ}
             bool tatCa = false; // Enter = mọi phòng (không bấm điểm từng phòng)
             List<List<Point2d>> xKhong = new List<List<Point2d>>(), xVung = new List<List<Point2d>>(), xMoThem = new List<List<Point2d>>(); // ô X không rải / là vùng riêng / lỗ nhỏ mới (PhanTangX)
             Dictionary<string, Vector2d> doiTang = new Dictionary<string, Vector2d>(); // dời giữa các tầng (PhanTangX tính trên phòng chưa khoét, ChieuThongTang dùng lại)
@@ -1706,6 +1707,7 @@ namespace TKPCCC
                         NhanMieng mieng = new NhanMieng { Ten = nhanThem.TenPhong.Concat(nhanThem.TenChu).ToList(), ChuHanhLang = nhanThem.ChuHanhLang,
                             OX = oX.Concat(nhanThem.OXNho).ToList(), Ram = nhanThem.RamDoc, Bac = nhanThem.Bac };
                         pt = GopMatNho(mat, pt, nhanThem.Doan, khuKhong, nhanThem.VatDung, m, out gopSanh, out gopNho, out oCua, nhanThem.Cua, nhanThem.LanCan, nhanThem.ThongTang, nhanThem.ThangBo, sanhThang, nhanThem.HinhWc.Select(p => p.Key).ToList(), mieng);
+                        foreach (KeyValuePair<List<Point2d>, List<Point2d>[]> kv0 in mieng.VongO) { coLo.Add(kv0.Key); vongO[kv0.Key] = kv0.Value; }
                         if (mieng.Mieng + mieng.Hoc > 0) ed.WriteMessage("\n[TKPCCC] mieng_phong=" + mieng.Mieng + " gop=" + mieng.Gop + " giu=" + mieng.Giu + " hoc=" + mieng.Hoc + (mieng.HanhLang > 0 ? " hanh_lang=" + mieng.HanhLang : "") + " m2=" + string.Join(";", mieng.Ghi)
                             + " (phòng chữ L / T / U chỉ ngăn bằng khe giữa hai góc lõm, hốc tường: một vùng; hành lang, sảnh thang, WC, ô X giữ tách).");
                         if (sanhThang.Count > 0) ed.WriteMessage("\n[TKPCCC] sanh_thang_bo=" + sanhThang.Count + " m2=" + string.Join(",", sanhThang.Select(f0 => Math.Round(Math.Abs(DienTichDaGiac(f0)) * m * m, 1).ToString(CultureInfo.InvariantCulture)))
@@ -2030,7 +2032,9 @@ namespace TKPCCC
                 double tolV = 0.01 / m;
                 vung = vung.Select(d =>
                 {
-                    List<Point2d> g = LamGon(d, LAM_GON_M / m, 0.002 / m);
+                    List<Point2d>[] vo;
+                    // hành lang vòng chữ O: làm gọn vòng ngoài (LamGon khép mất khe nối lỗ 5 mm) rồi nối lỗ lại; không nối được thì giữ nguyên
+                    List<Point2d> g = vongO.TryGetValue(d, out vo) ? (NoiLo(LamGon(vo[0], LAM_GON_M / m, 0.002 / m), vo[1], 0.005 / m, 0.002 / m) ?? d) : LamGon(d, LAM_GON_M / m, 0.002 / m);
                     if (Math.Abs(DienTichDaGiac(g)) <= Math.Abs(DienTichDaGiac(d)) + 0.01 / (m * m)) return g; // không nở: không lấn được
                     if (moc == null) moc = khuKhong.Concat(nhanThem.KhuWc).Concat(nhanThem.TenPhong).Concat(nhanThem.HinhWc.Select(p => p.Key))
                         .Concat(PhongThat(mat, m).Select(f0 => DiemTrongMat(f0))).ToList();

@@ -6,6 +6,11 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - Khe giữa hai đoạn tường thẳng hàng ≤ `HO_CUA_M` (3 m): luôn khép (chỉ khe gần nhất ở mỗi đầu đoạn).
 - Khe 3 m tới `HO_CUA_MAX_M` (12 m): chỉ khép khi có ký hiệu cửa NẰM TRONG khe (hộp cửa phủ ≥ 25 % chiều dài khe), hoặc tường 2 nét hở đúng chỗ đó (khe ≤ 6 m).
   Người dùng 14/11: "cứ có cửa mình khép lại 1 vùng". Khe 11 m có cung nắp bồn cầu chạm một đầu thì không khép (KOCHAM 17/11).
+  Một cửa thuộc ô cửa nó phủ gần trọn (sửa vòng 1, soát 01/12 S5, khung 7 T2 căn 17,41): hộp cửa (gồm cả cung cánh với vào phòng 0,9 m) phủ < 80 % khe
+  mà có khe khác song song, cách > 0,3 m (ngoài bề dày tường), hộp phủ ≥ 80 % (ô cửa thật trên mặt tường) thì cửa không làm khép khe này: khe 4 m giữa
+  hai hộp gen trong căn không còn cắt căn, vùng kéo tới mặt tường hành lang (17,41 → 18,89 m²; cùng kiểu: 7 phòng khung 7 và 6 lớp học khung 6 tới mặt
+  tường có cửa, `NhanVung.cs` `cuaCuaKhe`). Ngưỡng 80 % (không phải 50 %): khe chỉ dài hơn hộp cửa chút ít (lớp học khung 6, hộp phủ 50–79 %) vẫn là khe ảo.
+  CHƯA hết: căn khung 7 T2 [858398..862598] tiền phòng vẫn hụt dải 0,6 m (tường hành lang vẽ một nét + cột, ô cửa thật không thành khe ứng viên). Hai mặt của cùng một ô cửa trên tường 2 nét (cách ≤ 0,3 m) vẫn chung cửa như cũ.
 - Khe chữ T có cửa (cửa giữa đầu tường và tường vuông góc): đầu tường cách hộp cửa ≤ 0,5 m, chiếu tới nét gần nhất trong 12 m, tia cắt hộp cửa thì khép.
   Plugin ĐÃ LÀM 28/11 (TESTVUNGBCHAY lửng, WC sau khu rửa P.M03 bị nuốt): đầu tường 2 nét có NẮP (polyline kín) cũng là đầu tường: điểm đầu chỉ chạm một
   nét nắp vuông góc 50–600 mm, đầu kia của nắp nối mặt tường bên kia đi lùi vào thân (không đi tiếp qua nắp: bậc đổi bề dày tường không phải đầu tường).

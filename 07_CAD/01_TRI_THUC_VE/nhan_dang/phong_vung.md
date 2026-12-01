@@ -168,6 +168,20 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    ngang có lỗ mở không cửa) vẫn là vách: đầu cầu là nắp đầu tường, không phải góc lõm, nên vẫn tách (chờ người dùng xác nhận). Rải hành lang chữ T / L / U
    một vùng phủ đủ mọi nhánh (`PCCC_KT` mù 0 %). Nhà thử hl_T: 28,44 + 12,6 → 41,04 m². Test E65 (T / L / U một vùng, mù 0), E66 (cửa trượt ở miệng
    chữ T, vách + cửa đi cắt ngang: hai vùng).
+   SỬA VÒNG 1 (soát 01/12 S1, S2; `MiengPhong.cs` `gopHl`, bước (f)): (e) cũ đòi HAI đầu cầu là góc lõm nên hành lang gặp nhau ở GÓC chữ L (đầu ngoài
+   của cầu là mép tường thẳng chạy qua), vòng chữ O và ô giữa chữ thập vẫn bị chia ở chỗ không tường / vách / cửa. Nay cầu hành lang hợp lệ khi: không
+   nét thật, không ký hiệu cửa, dài ≥ 0,6 m, mỗi đầu là góc lõm có mặt tường chạy tiếp ≥ 0,6 m theo CẢ hai phương (đo qua bậc lệch ≤ 10 mm) hoặc mép
+   thẳng chạy qua (góc ngoài chữ L), ít nhất một đầu là góc lõm; đầu là NẮP đầu tường chỉ nhận khi cầu rộng hơn ô cửa đi (> `KHE_VACH_M` 1,5 m:
+   khe 2,5 m giữa góc phòng và đầu tường khối thang TESTBCHAY T1, mục "AI vẽ vùng" 2), khe ≤ 1,5 m ở đầu vách lửng vẫn chia ((7)). Hành lang chữ L
+   dựng liền một mặt (khung xoay không hẹp) nhận theo bề rộng 2A/P ≤ 2,5 m và nửa chu vi ≥ 6 lần bề rộng. (f) Ô GIAO: mặt không phải hành lang nối với
+   hành lang qua ≥ 2 cầu hợp lệ (nhiều nhánh, hoặc hai đầu một hành lang = vòng chữ O) gộp làm hành lang; mặt có chữ tên phòng, WC / thiết bị, ô X,
+   thang, tam cấp, sảnh thang bộ, ô kề lỗ thông tầng (luật 27/11 mục 6, C1) không gộp; sảnh chỉ chung MỘT cầu vẫn tách (26/11 (1), C2 chờ chốt).
+   Vòng chữ O là MỘT polyline: lỗ (khối phòng giữa vòng) nối ra viền bằng khe 5 mm (mất ≈ 0,01 m²). Dòng lệnh: `giao a+b+...->m2 [vong]` trong
+   `mieng_phong=`. Kết quả: TESTBCHAY T1 (quét T1 + T2) hành lang 57,24 + 9,72 + 49,88 → MỘT vùng 116,83; T2 60,66 + 9,72 + 35,64 → 106,02 (ô 14,58
+   kề lỗ thông tầng giữ riêng); khung 7 T1 chữ thập 131,22 + 11,70 + 8,96 + 9,30 → 161,18 (sảnh 40,84 giữ riêng); T2 187,35 + 9,30 → 196,65.
+   Test E80 (vòng chữ O một vùng; âm: vách + cửa cắt ngang vòng vẫn 2 vùng, đoạn nối có chữ tên phòng không gộp, sảnh chung MỘT cầu vẫn tách; chữ thập
+   như khung 7 T1 một vùng), E18 (lối dọc 2 m + ô giao + hành lang 14,4 gặp ở góc chữ L: 18 + 10,8 → MỘT vùng 28,8), mốc Karaoke T2 16 → 14 vùng,
+   T1 + T2 30 → 26 vùng.
 (7) VÁCH LỬNG / KHE HỞ KHÔNG CÁNH (người dùng 30/11: "khi rải vùng báo cháy thì tách 2 vùng. Khi mà vùng tính toán diện tích thì 1 vùng thôi"):
    - VÙNG BÁO CHÁY (`PCCC_RAI` quét chọn, `rai_phong`): vách / tường 2 nét có ĐẦU TỰ DO có nắp, thân dài hơn cỡ cột (> 1,2 m), khe từ đầu vách theo
      phương vách tới mặt tường đối diện (nét vuông góc tia) ≤ 1,5 m (`KHE_VACH_M` = cỡ ô cửa đi cánh đơn 0,9–1,2 m + khuôn; NGƯỠNG MỚI, CHỜ NGƯỜI DÙNG
@@ -222,7 +236,8 @@ ra đúng kết quả "Enter mọi phòng" của `PCCC_RAI`. Đối chiếu plug
    (thẳng, L, U, Z, T) là MỘT vùng; chỉ chia ở vách / tường cắt ngang hoặc ô có cửa đi / cửa trượt (mục "Phòng không vuông vức" (6)). Đoạn đi trọn từ
    tường mút này tới tường mút kia, kể cả ô giao ở đầu đoạn. [Cũ 27/11, BỎ: "mỗi đoạn thẳng là MỘT vùng chữ nhật riêng, KHÔNG gộp thành chữ U / L;
    đoạn nối dọc giữa hai hành lang (T1, T2 1,8 x 5,4 m) là vùng riêng; AI sai: vẽ một vùng chữ U 97,9 m²". Ở TESTBCHAY các đoạn đó có tường / cửa ngăn
-   thì vẫn tách; không có thì nay gộp — đối chiếu lại số vùng T1, T2 ở cuối mục này.]
+   thì vẫn tách; không có thì nay gộp — đối chiếu lại số vùng T1, T2 ở cuối mục này.] PLUGIN 01/12 (sửa vòng 1): TESTBCHAY không có tường / cửa ở
+   các chỗ đó: T1 một vùng hành lang vòng chữ O 116,83 m² (quét T1 + T2), T2 một vùng chữ U 106,02 m² (+ ô 14,58 riêng: mục 6).
 2. HÀNH LANG THÔNG RA SẢNH: ranh là mặt tường của phòng kéo dài ở phía XA nhất (T1: mặt ngoài tường phải phòng góc dãy dưới, x 301894). Khoảng hở
    giữa phòng dãy giữa và khối thang (2,5 m) thuộc vùng hành lang: vùng C–B có thêm nhánh lên tới mặt dưới hành lang E–D.
    AI sai: cắt hành lang ở mặt tường phòng dãy giữa (x 299194).

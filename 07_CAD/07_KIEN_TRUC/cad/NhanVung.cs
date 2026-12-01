@@ -2696,7 +2696,38 @@ namespace TKPCCC
                 double[] s = { u.DotProduct(h[0] - a), u.DotProduct(new Point2d(h[1].X, h[0].Y) - a), u.DotProduct(h[1] - a), u.DotProduct(new Point2d(h[0].X, h[1].Y) - a) };
                 return Math.Min(s.Max(), L) - Math.Max(s.Min(), 0) >= 0.25 * L;
             };
-            Func<Point2d, Point2d, Point2d[], bool> cuaTrongKhe = (a, b, h) => cuaTrong(a, b, h, tol * 150);
+            // Sửa vòng 1 (soát 01/12 S5, khung 7 T2 căn 17,41): hộp ký hiệu cửa gồm cả cung cánh với vào phòng 0,9 m nên cắt cả khe 4 m song song giữa hai
+            // hộp gen, 0,4 m trong phòng (hộp phủ 27 % khe): khe đó bị khép như ô cửa, vùng căn hụt dải 3,7 x 0,4 m. Một cửa thuộc khe nó phủ gần trọn: hộp
+            // phủ < 80 % khe mà có khe khác song song hộp phủ ≥ 80 % (ô cửa thật 1,1 m trên mặt tường căn) thì cửa không thuộc khe này. Ngưỡng 80 % (không
+            // phải 50 %): tiền phòng căn [858398,-218665] khung 7 T2 khe 1,6 m chỉ rộng hơn hộp cửa chút ít (hộp phủ 71 %) vẫn hụt dải 1,6 x 0,4 m.
+            Func<Point2d, Point2d, Point2d[], double> phuCua = (a, b, h) =>
+            {
+                double L = a.GetDistanceTo(b);
+                if (L < tol) return 0;
+                Vector2d u = (b - a) / L;
+                double[] s = { u.DotProduct(h[0] - a), u.DotProduct(new Point2d(h[1].X, h[0].Y) - a), u.DotProduct(h[1] - a), u.DotProduct(new Point2d(h[0].X, h[1].Y) - a) };
+                return Math.Max(0, Math.Min(s.Max(), L) - Math.Max(s.Min(), 0)) / L;
+            };
+            Func<Point2d, Point2d, Point2d[], double, bool> cuaCuaKhe = (a, b, h, noi) =>
+            {
+                if (!cuaTrong(a, b, h, noi)) return false;
+                if (phuCua(a, b, h) >= 0.8) return true;
+                Vector2d u = (b - a).GetNormal(), n = u.GetPerpendicularVector();
+                // chỉ khi khe chạy qua LÒNG hộp (cách cả hai mép hộp song song khe ≥ 0,3 m: vùng cung cánh, không phải ô cửa trên mặt tường). Hộp cửa đi
+                // đôi / cửa trượt mỏng 0,2 m nằm trên mặt tường (khung 6 lớp học: 2 cửa mỗi phủ 28-48 % khe 7,7 m dọc hành lang) vẫn khép khe như cũ.
+                double[] sn = { n.DotProduct(h[0] - a), n.DotProduct(new Point2d(h[1].X, h[0].Y) - a), n.DotProduct(h[1] - a), n.DotProduct(new Point2d(h[0].X, h[1].Y) - a) };
+                if (Math.Min(sn.Max(), -sn.Min()) < tol * 150) return true;
+                return !xa.Any(kv =>
+                {
+                    Point2d p = kv.Value[0], q = kv.Value[1];
+                    if ((p.GetDistanceTo(a) <= tol && q.GetDistanceTo(b) <= tol) || (p.GetDistanceTo(b) <= tol && q.GetDistanceTo(a) <= tol)) return false;
+                    Vector2d w = q - p;
+                    // khe kia cách > 0,3 m (ngoài bề dày tường): hai mặt của cùng một ô cửa trên tường 2 nét (khung 7 cửa sổ trượt tường ngoài, khe mặt
+                    // trong dài hơn ô vì nét khung cửa không là tường) vẫn chung cửa như cũ
+                    return w.Length > tol && Math.Abs(u.X * w.Y - u.Y * w.X) <= 0.01 * w.Length && CachDoanVoHan(a, u, p) > tol * 150 && CatHop(p, q, h, noi) && phuCua(p, q, h) >= 0.8;
+                });
+            };
+            Func<Point2d, Point2d, Point2d[], bool> cuaTrongKhe = (a, b, h) => cuaCuaKhe(a, b, h, tol * 150);
             // Karaoke ABC 21/11: tường ngăn hai bên hành lang thẳng hàng -> mặt tường hai bên cùng toạ độ, khe ngang hành lang 1,7 m bị khép như ô cửa,
             // hành lang vỡ 5 vùng. Ở CẢ HAI đầu khe có nét vuông góc chạy liền hai phía (mặt hành lang chạy tiếp qua đầu tường, chữ T) ngay tại đầu khe
             // hoặc cắt ngang khe trong 0,6 m (bề dày tường: khe đi từ mặt hành lang bên này qua tường tới góc phòng bên kia) = khe xuyên không gian liền,
@@ -2751,9 +2782,9 @@ namespace TKPCCC
                 double g = kv.Value[0].GetDistanceTo(kv.Value[1]);
                 if (ganNhat[kv.Key[0]] < g - tol || ganNhat[kv.Key[1]] < g - tol) continue;
                 // khe < 0,7 m không phải hành lang; khe > max(ho, 6 m) không cửa vốn không khép: khỏi xét (bản vẽ thật dựng phòng phải < 10 s)
-                if (g >= tol * 350 && g <= Math.Max(ho, tol * 3000) && dauXuyen(kv.Value[0], kv.Value[1]) && dauXuyen(kv.Value[1], kv.Value[0]) && !(cua != null && cua.Any(h => cuaTrong(kv.Value[0], kv.Value[1], h, tol * 25)))) continue; // hộp cửa nới 50 mm: cửa vách ngang cách khe 0,2 m (Karaoke x 434170) không tính
+                if (g >= tol * 350 && g <= Math.Max(ho, tol * 3000) && dauXuyen(kv.Value[0], kv.Value[1]) && dauXuyen(kv.Value[1], kv.Value[0]) && !(cua != null && cua.Any(h => cuaCuaKhe(kv.Value[0], kv.Value[1], h, tol * 25)))) continue; // hộp cửa nới 50 mm: cửa vách ngang cách khe 0,2 m (Karaoke x 434170) không tính
                 // review 28/11: có ký hiệu cửa trong khe thì vẫn là ô cửa (luật 14/11 "có cửa thì khép"), kể cả khe giữa hai nắp / nắp tới giữa mặt tường
-                bool coCua = cua != null && g >= tol * 300 && cua.Any(h => cuaTrong(kv.Value[0], kv.Value[1], h, tol * 25));
+                bool coCua = cua != null && g >= tol * 300 && cua.Any(h => cuaCuaKhe(kv.Value[0], kv.Value[1], h, tol * 25));
                 if (g >= tol * 300 && !coCua && napDau.Contains(kv.Key[0] / 2) && napDau.Contains(kv.Key[1] / 2)) continue; // khe giữa hai nắp đầu tường: không phải ô cửa
                 // Người dùng 28/11 (TESTVUNGBCHAY tầng 1 P.104: cột trục 3 trên layer trục nên tường hở đúng chỗ cột; khe 2,8 m từ nắp tường ngoài tới mép một hộp
                 // tường nằm chồng trong tường hành lang, phòng chẻ đôi): một đầu là nắp, đầu kia nằm GIỮA một mặt tường vuông góc khe (mặt chạy tiếp ≥ 50 mm cả
@@ -3953,6 +3984,14 @@ namespace TKPCCC
         /// null: không chung cạnh, chỗ chung có nét thật (tường 1 nét, vách), hoặc ra nhiều vòng / chạm điểm.
         static List<Point2d> GopHai(List<Point2d> a, List<Point2d> b, List<Point2d[]> doan, double tol)
         {
+            List<List<Point2d>> v = GopHaiVong(a, b, doan, tol);
+            return v != null && v.Count == 1 ? v[0] : null;
+        }
+
+        /// Như GopHai nhưng trả MỌI vòng của phần gộp (mỗi vòng đã BoThangHang, giữ chiều cạnh: vòng ngoài ngược kim đồng hồ, vòng lỗ thuận):
+        /// hai mặt chung HAI cầu rời (hành lang vòng chữ O quanh khối phòng) ra 2 vòng. null như GopHai (không chung cạnh, nét thật, chạm điểm).
+        static List<List<Point2d>> GopHaiVong(List<Point2d> a, List<Point2d> b, List<Point2d[]> doan, double tol)
+        {
             Func<List<Point2d>, List<Point2d>, List<Point2d>> chen = (f, g) =>
             {
                 List<Point2d> r = new List<Point2d>();
@@ -3992,20 +4031,27 @@ namespace TKPCCC
             if (!bo.Any(x => x)) return null;
             List<Point2d[]> con = canh.Where((c, i) => !bo[i]).ToList();
             if (con.Count < 3) return null;
-            List<Point2d> kq = new List<Point2d>();
+            List<List<Point2d>> vong = new List<List<Point2d>>();
             bool[] dung = new bool[con.Count];
-            int k = 0;
-            for (int n = 0; n < con.Count; n++)
+            for (int dau = 0; dau < con.Count; dau++)
             {
-                dung[k] = true;
-                kq.Add(con[k][0]);
-                Point2d cuoi = con[k][1];
-                int[] tiep = Enumerable.Range(0, con.Count).Where(x => !dung[x] && con[x][0].GetDistanceTo(cuoi) <= tol).ToArray();
-                if (tiep.Length > 1) return null; // chạm điểm: không chắc đi vòng nào
-                if (tiep.Length == 0) { if (n != con.Count - 1 || cuoi.GetDistanceTo(con[0][0]) > tol) return null; break; }
-                k = tiep[0];
+                if (dung[dau]) continue;
+                List<Point2d> kq = new List<Point2d>();
+                int k = dau;
+                while (true)
+                {
+                    dung[k] = true;
+                    kq.Add(con[k][0]);
+                    Point2d cuoi = con[k][1];
+                    int[] tiep = Enumerable.Range(0, con.Count).Where(x => !dung[x] && con[x][0].GetDistanceTo(cuoi) <= tol).ToArray();
+                    if (tiep.Length > 1) return null; // chạm điểm: không chắc đi vòng nào
+                    if (tiep.Length == 0) { if (cuoi.GetDistanceTo(con[dau][0]) > tol) return null; break; }
+                    k = tiep[0];
+                }
+                if (kq.Count < 3) return null;
+                vong.Add(BoThangHang(kq, tol));
             }
-            return BoThangHang(kq, tol);
+            return vong;
         }
 
         /// Thao tác spec "vung_tu_dong": p [[x,y],...] điểm trong từng phòng -> polyline kín trên layer "l" (mặc định PCCC_VUNG).
