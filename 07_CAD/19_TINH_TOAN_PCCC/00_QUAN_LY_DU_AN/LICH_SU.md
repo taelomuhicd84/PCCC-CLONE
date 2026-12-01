@@ -17,3 +17,10 @@ sang phiên mới; usage 5 giờ 90–95 % thì dừng, lưu tiến độ + lị
 - Skill `fp` hoá ra là bộ đổi key gateway (tải script từ mạng rồi chạy): không chạy. Plugin FP AI CAD (`FPCad.bundle`) là khung chat AI vẽ, không có
   phần tính toán; kho tri thức FP dùng qua MCP `fp`.
 - Workflow khảo sát `wf_b2b6632b-c48` (6 agent chỉ đọc) ghi `khao_sat/`.
+- Khảo sát xong (6 agent, khoảng 25 phút): `khao_sat/A_kien_truc_plugin.md`, `B_api_quet_vung.md`, `C1_nuoc_bom.md`, `C2_khoi_thong_gio.md`,
+  `C3_cong_trinh_thoat_nan.md`, `C4_dien_bao_chay.md`. Phát hiện chính: build tự gom thư mục mới (chỉ 2 cấp); lệnh `PCCC_TT_*` đặt trong `partial class Lenh`
+  là đủ, tự chịu chặn bản quyền; quét phòng / thiết bị / ống dùng lại `VungTaiDiem`, `MatChon`, `MaThietBi`; thiếu nguyên văn TCVN 7336, QCVN 06 PL C/E/D,
+  TCVN 5687 PL H, TCVN 13456 trong repo (bản gốc có ở `D:\$.4. QC - TCVN\`); chưa có văn bản cho tải trọng cháy g = Q/S, áp suất nổ (SP 12.13130),
+  thời gian thoát nạn, NFPA. Excel tham khảo: phần lớn có lỗi (chi tiết từng file trong báo cáo C1–C4); `BANG_TINH_PCCC_TONG_HOP.xlsx` đúng nhiều nhất.
+- Chốt thiết kế khung + thứ tự phép tính + điểm chờ người dùng: `KE_HOACH.md`. Script Bước 1: `workflow/buoc1_khung_tri_thuc.js`.
+- Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`); test gốc ở worktree TAT CA DAT. Phiên chuyển sang phiên mới ở 31 % ngữ cảnh.

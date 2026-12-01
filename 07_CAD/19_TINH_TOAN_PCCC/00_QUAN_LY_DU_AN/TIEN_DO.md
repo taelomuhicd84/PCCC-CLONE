@@ -1,16 +1,21 @@
 # Tiến độ dự án con 19_TINH_TOAN_PCCC
 
-Phiên mới: đọc file này trước, rồi `../README.md` (cây thư mục), `KE_HOACH.md` (các bước), `LICH_SU.md` (nhật ký). Luật riêng: `../CLAUDE.md`.
+Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## 01/12 12:30 (máy HP) — BƯỚC 0: KHẢO SÁT (đang chạy)
-- Người dùng giao: plugin AutoCAD tính toán mọi thứ PCCC (danh sách 13 phép tính ở `../README.md`), 5 lưu ý (`../CLAUDE.md`), Excel tham khảo ở
-  `D:\$.4. QC - TCVN\8_TAILIEUHOCTAP\07_Bang tinh Excel` (chỉ tham khảo, có cái sai).
-- Đã có: sổ sách dự án con (CLAUDE.md, README.md, TIEN_DO.md, LICH_SU.md, KE_HOACH.md).
-- Đang chạy: workflow khảo sát `wf_b2b6632b-c48` (6 agent, chỉ đọc): A kiến trúc plugin, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình + thoát nạn,
-  C4 điện + báo cháy + chiếu sáng; mỗi agent ghi `khao_sat/<mã>.md`. Bị ngắt: cùng phiên thì
-  `Workflow({scriptPath: "C:\Users\HP\.claude\projects\C--Users-HP-OneDrive-1-Claude-1-TKPCCC-07-CAD\c8b026f8-990d-49d4-bd5c-a64434dcece9\workflows\scripts\khao-sat-tinh-toan-pccc-wf_b2b6632b-c48.js", resumeFromRunId: "wf_b2b6632b-c48"})`;
-  phiên khác: xem file nào trong `khao_sat/` đã có, chỉ giao lại phần thiếu.
-- Bước tiếp: đọc 6 báo cáo → chốt thiết kế khung chung + thứ tự phép tính vào `KE_HOACH.md` → tạo worktree `tinh-toan-pccc` → workflow viết khung chung (05)
-  → workflow các phép tính (06–18) → review + test → merge `main`, commit, push.
+## 01/12 13:50 (máy HP) — BƯỚC 0 XONG, BƯỚC 1 SẴN SÀNG CHẠY
+- Bước 0 xong: 6 báo cáo khảo sát `khao_sat/` (A kiến trúc plugin, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình + thoát nạn, C4 điện + báo cháy).
+  Thiết kế khung + thứ tự phép tính + điểm chờ người dùng chốt: `KE_HOACH.md`.
+- Mã viết trong worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`, tách từ 8cb5366). Test gốc ở worktree: `chay_thu.ps1` TAT CA DAT
+  (3 phút 19 giây; đặt `TKPCCC_DU_LIEU` = gốc repo cây chính). Worktree đã có `01_TRI_THUC_TINH/00_MAU_TRI_THUC.md` (khuôn file tri thức = nội dung nút ?).
+- **VIỆC TIẾP THEO: chạy Bước 1** `Workflow({scriptPath: "C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js"})`
+  (đã chạy khô: 7 agent). 1F: `cad-lap-trinh` viết khung `05_NEN_TANG_TINH` + `04_KIEM_THU_TINH` + phép tính mẫu 16 → `cad-review` → sửa; song song 1K: 4 agent
+  chép nguyên văn vào `01_TRI_THUC/` gốc (K1 TCVN 7336, K2 QCVN 06 PL C/E/D, K3 TCVN 5687 + EN 12101-6 + ASHRAE + QCVN 13 + SP 7, K4 TCVN 13456 + sửa C.2
+  TCVN 7568-14). Báo cáo agent ghi `bao_cao/`. Bị ngắt: cùng phiên thì resume run id; phiên khác xem `bao_cao/`, `git -C <worktree> log`, file mới trong
+  `01_TRI_THUC/`, sửa script bỏ phần đã xong rồi chạy lại.
+- Sau Bước 1: phiên chính commit file tri thức 1K ở cây chính (chỉ đường dẫn mới), đọc `bao_cao/B1F_khung.md` (API khung) rồi viết workflow Bước 2
+  (12 phép tính, mỗi phép tính: tri thức `01_TRI_THUC_TINH/NN.md` → `cad-lap-trinh` → `cad-review` → sửa; mỗi agent chỉ sửa thư mục phép tính của mình,
+  kiểm bằng `bien_dich_thu.ps1 -PhepTinh NN` + `thu_tinh_toan.ps1 -PhepTinh NN`).
+- Chưa hỏi người dùng các điểm chờ chốt (`KE_HOACH.md` mục cuối): làm trước bằng mặc định + tuỳ chọn trong bảng nhập, hỏi gộp khi báo kết quả.
 - Lưu ý cây chính: phiên VS Code báo cháy (`830d4623`, workflow3 `wf_f1ab48f0-1ea`) hết hạn mức 5 giờ lúc 11:17, reset 14:10, sẽ tự chạy lại và sửa
-  `07_KIEN_TRUC`, `09_PCCC`, `chay_thu.ps1`, `README.md` của 07_CAD. Không đụng các file đó khi chưa commit; mã tính toán viết trong worktree.
+  `07_KIEN_TRUC`, `09_PCCC`, `chay_thu.ps1`, `README.md` của 07_CAD. Không đụng các file đó; merge nhánh `tinh-toan-pccc` vào `main` ở Bước 3 khi họ đã commit.
+- Phiên này (desktop, gateway không giới hạn 5 giờ) dừng ở 31 % ngữ cảnh theo luật 35 %: chuyển sang phiên mới ngữ cảnh sạch chạy Bước 1.
