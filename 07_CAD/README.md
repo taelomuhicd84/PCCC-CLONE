@@ -42,9 +42,10 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │                        03_PHIEN_LICH_SU/ (LichSu.cs hội thoại mới, lịch sử, link phiên; PhienAi.cs đọc phiên, chỗ skill -> cờ CLI, MCP) · 04_DU_AN_SKILL/ (DuAnSkill.cs thư mục dự án, skill; ChonThuMuc.cs) · 05_DINH_KEM/ (DinhKem.cs ảnh, vùng chọn CAD)
 ├─ 13_YOUTUBE/           PLUGIN RIÊNG -> TKPCCC_YouTube.bundle (TKYOUTUBE): BangYoutube.cs · LenhYoutube.cs · GanBrave.cs · webview2/ (3 DLL NuGet 1.0.2903.40) · brave_khung/ (extension Brave)
 ├─ 14_HUB/               Hub.cs -> 16_HUB_CAI_DAT/TKPCCC.Hub.exe (cài mọi thứ: Nền tảng · MCP cad · Bot chat · YouTube; nút "Cài tất cả còn thiếu")
-└─ 15_THU_VIEN_BLOCK/    DÙNG CHUNG, menu Kiến trúc · Xây dựng · PCCC. Phần chung: cad/ Block.cs (PCCC_THEMBLOCK, ảnh xem trước) · ui/ BangBlock.cs (PCCC_BLOCK, 3 tab)
-   └─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block báo cháy)
-                         (sau này 02_KIEN_TRUC/, 03_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
+├─ 15_THU_VIEN_BLOCK/    DÙNG CHUNG, menu Kiến trúc · Xây dựng · PCCC. Phần chung: cad/ Block.cs (PCCC_THEMBLOCK, ảnh xem trước) · ui/ BangBlock.cs (PCCC_BLOCK, 3 tab)
+│  └─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block báo cháy)
+│                        (sau này 02_KIEN_TRUC/, 03_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
+└─ 19_TINH_TOAN_PCCC/    DỰ ÁN CON tính toán PCCC (người dùng giao 01/12): luật riêng CLAUDE.md, tiến độ + nhật ký riêng 00_QUAN_LY_DU_AN/; 05 khung chung, 06–18 mỗi số một phép tính (bảng ở 19_TINH_TOAN_PCCC/README.md)
 ```
 Hạng mục tính năng ↔ trang palette: Quy trình vẽ = 06–08 + `09_PCCC/01` · Báo cháy = `09_PCCC/01` + `02` · Chữa cháy = `09_PCCC/03` · Thống kê = `09_PCCC/05` · Thư viện = 15 · Tiện ích = 10 · Lệnh, Cài đặt = 05.
 

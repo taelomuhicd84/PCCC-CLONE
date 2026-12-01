@@ -2,6 +2,7 @@
 
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
+Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
 ## 01/12 09:15 (MÁY HP, phiên mới): "tiếp tục làm báo cháy" — WORKFLOW 3: SỬA VÒNG 1 → KIỂM LẠI ∥ SOÁT LẠI (≤ 3 vòng)
 - Nhận từ máy ADMIN: workflow2 `wf_f87e45d4-c09` xong D, E1, E2, review max (`12_KET_QUA/NHAN_VUNG_30_11/review/bao_cao.md`: 2 CHẶN, 6 NÊN SỬA,
