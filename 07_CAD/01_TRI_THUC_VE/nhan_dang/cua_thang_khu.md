@@ -53,6 +53,10 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   30/11 (người dùng giao "phòng không vuông vức", nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`, test E58, E59): (a) THANG 2 VẾ nét rời: hai hộp vế
   song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm), chồng ≥ 80 % theo phương kia là MỘT thang: luật 50 % xét trên
   TỔNG hai vế (buồng 3 x 5 m hai vế 4,3 m²: 8,6 / 14,2 → bỏ cả buồng; trước còn vùng 9,9 m²); in thêm `thang_2_ve=N` sau `bo_buong_thang=`.
+  SỬA VÒNG 1 01/12 (review mục 8, soát S6; khung 7 tầng 2 buồng 2,7 x 6 m, hai vế 2,7 + 2,4 m² = 31 %, hai chiếu nghỉ 1,5 / 2,1 m còn vùng 11,16 / 10,35):
+  thang 2 vế (cặp vế như (a), bỏ điều kiện tổng ≥ 50 %) mà hộp hai vế phủ ≥ 90 % BỀ NGANG phòng (đo vuông góc vế) và phần dọc vế còn lại ≤ 2 lần bề ngang
+  (hai chiếu nghỉ, mỗi chiếu sâu cỡ bề ngang buồng) = BUỒNG THANG: bỏ cả phòng, in `buong_2_ve=N` sau `bo_buong_thang=`. Sảnh rộng có thang 2 vế sát
+  một tường (hai vế phủ < 90 % bề ngang) vẫn chỉ khoét vế. Vế xoay (`ThangXoay`) chưa xét. Test E81C, E81D (âm). Khung 7 trước có vùng 11,16 x 2 + 10,35.
   (b) VẾ THANG XIÊN (phòng xoay): hộp vế lấy theo 4 góc thật (phương bậc), khoét và tính diện tích trong hệ trục của vế rồi xoay về; hộp trục toạ độ
   của vế xoay 30° rộng hơn vế (khoét 6,9 m² thay 4 m²).
 - Ô có dấu X (`TachOX`) = giếng thang máy: không rải (`o_x=`). Block thang máy cũng là giếng. (Lỗ thông tầng: xem dòng 23/11 dưới.)
@@ -103,6 +107,11 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   30/11 (nhà thử gieng_X, test E60): dấu X NÉT LIỀN trên layer thường (không phải layer tường, không nét khuất) cỡ giếng nhận là ô X (`OXNho`) CHỈ khi
   bốn đầu X là bốn góc một MẶT KÍN (đỉnh mặt cách đầu X ≤ 50 mm, diện tích mặt lệch hộp X ≤ 5 %) và mặt ≥ 1,5 m²: giếng 1,85 x 1,85 m vách 100
   không vùng (trước thành vùng 3,42 m²). Block ống thoát nước có X ~1 m (trường học khung 6) không có mặt kín riêng cỡ đó: không nhận.
+  SỬA VÒNG 1 01/12 (review mục 8, soát S3; khung 7 hai giếng thang máy 6,81 m² có vùng): X vẽ trong CABIN thang máy (LINE layer trục "1.VTH-TRUC",
+  cabin 1,6 x 2,2 m nét layer thường, cả cụm là block lồng trên layer tường) không trùng mặt giếng 2,2 x 3,1 m. Thêm: mặt kín NHỎ NHẤT chứa tâm X có
+  hộp ≤ 4 x 4 m và ≤ 12 m² (cỡ giếng), X phủ ≥ 40 % mặt đó (cabin chiếm phần lớn giếng), KHÔNG có ký hiệu cửa (cung cánh, block cửa; hộp chồng mặt
+  ≥ 20 %) ⇒ CẢ MẶT là ô X (`OXNho`: không vùng, không làm "giếng thang máy" cho luật sảnh thang). Phòng nhỏ có cửa với bàn / hatch vẽ chéo giữ vùng
+  (E81B); phòng kín KHÔNG cửa mà X phủ gần nửa là hộp, không vùng (E81B2). Test E81A. Thang máy vẽ cửa tầng bằng block cửa có cung cánh: chưa nhận (bấm điểm).
   X vẽ LỆCH (lửng trục 6–7/A–B: nét 6 m và 4,8 m cắt nhau ở 40 % / 58 %, một đầu giữa cạnh) nhận theo MẶT (`OXMat`): mặt kín nhỏ nhất ≥ 1 m² chứa
   giao điểm, bốn đầu nét cách viền ≤ 0,3 m, mỗi nét ≥ 1/2 đường chéo hộp mặt; ô = chính mặt đó (lửng: thông tầng 21,8 m², test E47). X vẽ trùng
   trên hai xref chỉ nhận một lần.

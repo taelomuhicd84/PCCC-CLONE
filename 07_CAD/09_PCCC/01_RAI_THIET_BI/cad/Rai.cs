@@ -1778,6 +1778,10 @@ namespace TKPCCC
                             List<List<Point2d>> thuTach = boKhu.Where(f0 => nuotWc(f0) || (dtM(f0) > 15 && dtM(f0) <= 60)).ToList();
                             HashSet<List<Point2d>> laBoKhu = new HashSet<List<Point2d>>(thuTach);
                             if (locWc) thuTach.AddRange(vung.Where(f0 => !boKhu.Contains(f0) && dtM(f0) > 15 && dtM(f0) <= 150 && nhanThem.HinhWc.Any(p => TrongDaGiac(f0, p.Key))));
+                            // Sửa vòng 1 (soát 01/12 S4, khung 7 T1 căn TM-10 27,93 m²): căn hộ (chữ "CĂN ...") có WC vách hai nét + cửa nhưng WC KHÔNG chữ, không thiết bị
+                            // thì trước không dựng lại, WC nằm trong vùng căn. NGUYÊN TẮC GIAN PHÒNG: vách + cửa là ranh phòng ⇒ mặt căn hộ cũng dựng lại bằng vách hai nét.
+                            if (locWc) thuTach.AddRange(vung.Where(f0 => !thuTach.Contains(f0) && !boKhu.Contains(f0) && dtM(f0) > 15 && dtM(f0) <= 150
+                                && nhanThem.TenCan.Any(p => TrongDaGiac(f0, p) && !nhanThem.ChuLaKhu.Contains(p))));
                             foreach (List<Point2d> f0 in thuTach)
                             {
                                 bool coTen = nuotWc(f0), tuKhu = laBoKhu.Contains(f0);
@@ -2079,6 +2083,7 @@ namespace TKPCCC
                     List<string> khoet = new List<string>(), buong = new List<string>();
                     List<List<Point2d>> conT = new List<List<Point2d>>();
                     int haiVe = 0; // buồng thang chỉ đủ 50 % khi cộng hai vế (in thang_2_ve=)
+                    int buongHaiN = 0; // buồng thang 2 vế phủ trọn bề ngang, chiếu nghỉ hai đầu (in buong_2_ve=)
                     // 30/11 (hình phòng, buồng thang 2 vế nét rời): hai vế song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm),
                     // chồng ≥ 80 % theo phương kia = một thang: luật 50 % xét trên TỔNG hai vế (trước: từng vế 4,3 m² < 50 % buồng 14,2 m², buồng còn vùng 9,9 m²).
                     Func<Point2d[], Point2d[], bool> doiVe = (p, q) =>
@@ -2109,10 +2114,24 @@ namespace TKPCCC
                             if (!trongZ(h)) continue;
                             List<Point2d[]> ve2 = nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).ToList();
                             double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + ve2.Sum(h2 => dtVe(h2));
-                            if (dtH >= 0.5 * dtZ)
+                            // Sửa vòng 1 (review 01/12 mục 8, soát S6; khung 7 tầng 2 buồng 2,7 x 6 m, hai vế 2,7 + 2,4 m² = 31 %, chiếu nghỉ 1,5 / 2,1 m còn vùng
+                            // 11,16 / 10,35): thang 2 vế phủ trọn bề ngang phòng (hộp hai vế ≥ 90 % bề ngang, đo vuông góc vế) và phần dọc vế còn lại
+                            // ≤ 2 lần bề ngang (hai chiếu nghỉ, mỗi chiếu sâu cỡ bề ngang buồng) = BUỒNG THANG: bỏ cả phòng như luật 50 %.
+                            bool buongHai = false;
+                            if (dtH < 0.5 * dtZ && ve2.Count > 0 && !nhanThem.ThangXoay.ContainsKey(h))
+                            {
+                                Point2d[][] ves = new[] { h }.Concat(ve2).ToArray();
+                                double ux0 = ves.Min(q => q[0].X), uy0 = ves.Min(q => q[0].Y), ux1 = ves.Max(q => q[1].X), uy1 = ves.Max(q => q[1].Y);
+                                double zx0 = kq.Min(q => q.X), zy0 = kq.Min(q => q.Y), zx1 = kq.Max(q => q.X), zy1 = kq.Max(q => q.Y);
+                                bool keX = Math.Max(h[0].X, ve2[0][0].X) - Math.Min(h[1].X, ve2[0][1].X) >= -0.05 / m; // hai vế cạnh nhau theo x: vế chạy dọc y
+                                double rong = keX ? zx1 - zx0 : zy1 - zy0, phu = keX ? ux1 - ux0 : uy1 - uy0, du = keX ? (zy1 - zy0) - (uy1 - uy0) : (zx1 - zx0) - (ux1 - ux0);
+                                buongHai = phu >= 0.9 * rong && du <= 2 * rong;
+                            }
+                            if (dtH >= 0.5 * dtZ || buongHai)
                             {
                                 bo = true; buong.Add(Math.Round(dtZ, 1).ToString(CultureInfo.InvariantCulture));
                                 if (ve2.Count > 0 && dtVe(h) < 0.5 * dtZ) haiVe++;
+                                if (buongHai) buongHaiN++;
                                 break;
                             }
                             Point2d[] g4;
@@ -2136,7 +2155,8 @@ namespace TKPCCC
                     vung = conT;
                     if (khoet.Count > 0) ed.WriteMessage("\n[TKPCCC] khoet_thang=" + khoet.Count + " m2=" + string.Join(",", khoet) + " (thang bộ trong phòng khoét ra như lỗ thông tầng: không đặt đầu báo trên thang).");
                     if (buong.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_buong_thang=" + buong.Count + " m2=" + string.Join(",", buong) + " (thang bộ chiếm ≥ 50 % phòng = buồng thang: không đặt đầu báo; cần rải thì vẽ polyline kín " + LAYER_VUNG + " quanh phòng rồi chọn lại)."
-                        + (haiVe > 0 ? " thang_2_ve=" + haiVe + " (thang hai vế song song: xét 50 % trên tổng hai vế)." : ""));
+                        + (haiVe > 0 ? " thang_2_ve=" + haiVe + " (thang hai vế song song: xét 50 % trên tổng hai vế)." : "")
+                        + (buongHaiN > 0 ? " buong_2_ve=" + buongHaiN + " (hai vế phủ trọn bề ngang phòng, phần còn lại là chiếu nghỉ hai đầu: buồng thang)." : ""));
                 }
                 // Người dùng 28/11 (TESTVUNGBCHAY tầng 1 trục 4–5/B–C): sảnh trước thang bộ giữa hai cửa đối nhau bị khe khép ngang sảnh (má cửa ngắn thẳng hàng,
                 // tường giữa hai vế thang thẳng hàng tường dưới) cắt vụn, không mảnh nào thành vùng. Chưa tự dựng (thử nhận má cửa làm sảnh lửng nuốt chiếu

@@ -3244,6 +3244,12 @@ namespace TKPCCC
                     if (x.GetDistanceTo(A.Q) <= 3 * t && x.GetDistanceTo(B.P) <= 3 * t) { E[i] = x; S[j] = x; }
                 }
                 else if (da.DotProduct(db) > 0) S[j] = ChieuLen(A.Q, B.P, db); // bậc lớn ≥ t: cạnh nối vuông góc tại cuối A
+                // Sửa vòng 1 (khung 7 T1 WC căn TM-10 1,4 x 2,5 m, hộp gen 0,85 x 0,4 ở góc): hai cạnh chính NGƯỢC chiều (đầu dải hẹp) không có giao điểm;
+                // bỏ chuỗi cạnh ngắn giữa chúng thì nối chéo cắt góc phòng: dây nối lệch ≥ 15° khỏi phương vuông góc cạnh chính thì giữ chuỗi
+                // (đầu dải có khấc cột / cung cửa nhỏ, dây gần vuông góc: bỏ chuỗi như cũ). Hai cạnh cách nhau < t là khe mỏng quanh đầu tường / cột
+                // (Quyết Thắng: khe 0,2 m, chuỗi túi cột): bỏ chuỗi như cũ (mốc 25 vùng / 57 đầu báo).
+                else if (B.P.GetDistanceTo(A.Q) > tol && Math.Abs(da.DotProduct(B.P - A.Q)) >= 0.26 * B.P.GetDistanceTo(A.Q)
+                    && Math.Abs((B.P - A.Q).DotProduct(new Vector2d(da.Y, -da.X))) >= t) noi[i].AddRange(A.Sau);
             }
             List<Point2d> kq = new List<Point2d>();
             for (int i = 0; i < c.Count; i++) { kq.Add(S[i]); kq.Add(E[i]); kq.AddRange(noi[i]); }
@@ -3584,8 +3590,17 @@ namespace TKPCCC
                     {
                         double ao = Math.Abs(DienTichDaGiac(o)), mm = HeSoMet(db), e = 0.05 / mm;
                         if (ao * mm * mm < 1.5 || trongRam(o) || oX.Concat(them.ThongTang).Concat(them.OXNho).Any(x => TrongDaGiac(x, TamO(o)))) continue;
-                        if (!mat.Any(f => Math.Abs(Math.Abs(DienTichDaGiac(f)) - ao) <= 0.05 * ao && o.All(q => f.Any(v => v.GetDistanceTo(q) <= e)))) continue;
-                        them.OXNho.Add(o);
+                        if (mat.Any(f => Math.Abs(Math.Abs(DienTichDaGiac(f)) - ao) <= 0.05 * ao && o.All(q => f.Any(v => v.GetDistanceTo(q) <= e)))) { them.OXNho.Add(o); continue; }
+                        // Sửa vòng 1 (review 01/12 mục 8, soát S3; khung 7 hoc_bao_chay): X vẽ trong CABIN thang máy (layer trục / thường, 1,6 x 2,2 m) nằm trong giếng
+                        // 2,2 x 3,1 m dựng từ tường: mặt kín nhỏ nhất chứa X cỡ giếng (hộp ≤ 4 x 4 m, ≤ 12 m²), X phủ ≥ 40 % mặt (cabin chiếm phần lớn giếng; bàn,
+                        // hatch vẽ chéo trong phòng nhỏ thì phòng có cửa), KHÔNG có ký hiệu cửa (cung cánh, block cửa) chồng mặt ⇒ cả MẶT là ô X (không rải).
+                        List<Point2d> fx = mat.Where(f => Math.Abs(DienTichDaGiac(f)) >= 0.95 * ao && TrongDaGiac(f, TamO(o))).OrderBy(f => Math.Abs(DienTichDaGiac(f))).FirstOrDefault();
+                        if (fx == null) continue;
+                        double fx0 = fx.Min(q => q.X), fy0 = fx.Min(q => q.Y), fx1 = fx.Max(q => q.X), fy1 = fx.Max(q => q.Y), af = Math.Abs(DienTichDaGiac(fx));
+                        if ((fx1 - fx0) * mm > 4 || (fy1 - fy0) * mm > 4 || af * mm * mm > 12 || ao < 0.4 * af) continue;
+                        if (n.Cua.Any(h => Math.Max(0, Math.Min(h[1].X, fx1) - Math.Max(h[0].X, fx0)) * Math.Max(0, Math.Min(h[1].Y, fy1) - Math.Max(h[0].Y, fy0))
+                            >= 0.2 * (h[1].X - h[0].X) * (h[1].Y - h[0].Y))) continue;
+                        them.OXNho.Add(fx);
                     }
                     if (hopChon != null)
                         mat = mat.Where(v => { Point2d c = DiemTrongMat(v); return c.X >= hopChon[0] && c.X <= hopChon[2] && c.Y >= hopChon[1] && c.Y <= hopChon[3]; }).ToList();
