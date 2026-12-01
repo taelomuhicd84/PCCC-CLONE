@@ -7,7 +7,7 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   Thiết kế khung + thứ tự phép tính + điểm chờ người dùng chốt: `KE_HOACH.md`.
 - Mã viết trong worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`, tách từ 8cb5366). Test gốc ở worktree: `chay_thu.ps1` TAT CA DAT
   (3 phút 19 giây; đặt `TKPCCC_DU_LIEU` = gốc repo cây chính). Worktree đã có `01_TRI_THUC_TINH/00_MAU_TRI_THUC.md` (khuôn file tri thức = nội dung nút ?).
-- **VIỆC TIẾP THEO: chạy Bước 1** `Workflow({scriptPath: "C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js"})`
+- **BƯỚC 1 ĐANG CHẠY từ 13:58** ở phiên desktop c8b026f8 (run `wf_301b8cee-67a`; phiên mới KHÔNG chạy lại kẻo hai agent cùng sửa worktree). Cùng phiên bị ngắt thì `Workflow({scriptPath: ..., resumeFromRunId: "wf_301b8cee-67a"})`. Lệnh gốc: `Workflow({scriptPath: "C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js"})`
   (đã chạy khô: 7 agent). 1F: `cad-lap-trinh` viết khung `05_NEN_TANG_TINH` + `04_KIEM_THU_TINH` + phép tính mẫu 16 → `cad-review` → sửa; song song 1K: 4 agent
   chép nguyên văn vào `01_TRI_THUC/` gốc (K1 TCVN 7336, K2 QCVN 06 PL C/E/D, K3 TCVN 5687 + EN 12101-6 + ASHRAE + QCVN 13 + SP 7, K4 TCVN 13456 + sửa C.2
   TCVN 7568-14). Báo cáo agent ghi `bao_cao/`. Bị ngắt: cùng phiên thì resume run id; phiên khác xem `bao_cao/`, `git -C <worktree> log`, file mới trong
@@ -18,4 +18,5 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 - Chưa hỏi người dùng các điểm chờ chốt (`KE_HOACH.md` mục cuối): làm trước bằng mặc định + tuỳ chọn trong bảng nhập, hỏi gộp khi báo kết quả.
 - Lưu ý cây chính: phiên VS Code báo cháy (`830d4623`, workflow3 `wf_f1ab48f0-1ea`) hết hạn mức 5 giờ lúc 11:17, reset 14:10, sẽ tự chạy lại và sửa
   `07_KIEN_TRUC`, `09_PCCC`, `chay_thu.ps1`, `README.md` của 07_CAD. Không đụng các file đó; merge nhánh `tinh-toan-pccc` vào `main` ở Bước 3 khi họ đã commit.
-- Phiên này (desktop, gateway không giới hạn 5 giờ) dừng ở 31 % ngữ cảnh theo luật 35 %: chuyển sang phiên mới ngữ cảnh sạch chạy Bước 1.
+- Phiên desktop c8b026f8 (gateway, không giới hạn 5 giờ) ở 31 % ngữ cảnh: phiên mới chỉ mở được khi người dùng nhắn (lượt tự động không được mở phiên),
+  nên Bước 1 chạy tại đây; người dùng nhắn lần tới thì chuyển phiên mới ngữ cảnh sạch cho Bước 2.
