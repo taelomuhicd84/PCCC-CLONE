@@ -2,7 +2,18 @@
 
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
+**Người dùng nói "tiếp tục sửa báo cháy" ⇒ đọc CÙNG LÚC 3 file: file này, `LICH_SU.md`, và `07_CAD/00_QUAN_LY_DU_AN/TRUONGHOC_DXF.md` (điều tra truonghoc.dxf + workflow sửa đã soạn sẵn), rồi chạy luôn (người dùng dặn 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
+
+## 01/12 ~23:30 (MÁY ADMIN): truonghoc.dxf ĐÃ ĐIỀU TRA GỐC, CHƯA SỬA MÃ — người dùng: "không cần sửa. lưu tiến độ và history đi. lần sau tôi gọi rồi chạy thôi"
+- **LẦN SAU:** đọc `07_CAD/00_QUAN_LY_DU_AN/TRUONGHOC_DXF.md` (nguyên nhân gốc, tiêu chí đạt, cách chạy lại công cụ) rồi chạy workflow đã soạn sẵn
+  `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/workflow_truonghoc.js` (`Workflow({scriptPath})`; đổi `GOC` nếu không phải máy ADMIN, `BASE` = HEAD lúc chạy): 2 agent cad-lap-trinh (Opus, effort high) tuần tự → cad-review
+  (Opus, max, một lần) → agent sửa CHẶN nếu có; sau đó phiên chính chạy lại chay_thu + thu_mcp (đặt `$env:ACAD_DIR` trong CÙNG lệnh), xem ảnh, ghi sổ, commit, push.
+- **ĐÃ LÀM tối nay (để nhớ):** test truonghoc.dxf (34 vùng SAI, 6042,37 m²); điều tra GỐC bằng DLL gỡ lỗi (log khép khe `XA / GIU / CAUCUOI / MAT`), so với DWG cũ cùng tầng, mô hình raster `flood.py` / `leak.py`; soạn đáp án tham chiếu
+  `truonghoc_01_12/dap_an_tham_chieu_dwg_t2.txt` + `DIEU_TRA_01_12.md` + workflow. GỐC: DXF đã nổ block (mất hộp cửa to), ô mở 4,1 m (cửa đôi + cửa sổ) hộp cửa chỉ phủ 24,4 % < 25 % ⇒ hai phòng học dính sân; khe chữ T 20 mm > dung sai 10 mm
+  ⇒ lỗ X dính phòng 79,98; khe cửa ra ngoài 1,4 m phòng 78,31 bị `dauXuyen` loại ⇒ rò ra ngoài; 7 cầu 2,1 m cắt hành lang tây. Còn chưa rõ: cầu cắt hành lang tây, dải trong phòng 78,31, sảnh 135,50, 137,97.
+- **TRẠNG THÁI CÂY:** KHÔNG đổi mã (HEAD mã vẫn `26ff9ad`); workflow `wf_74551ecc-080` chạy ~6 phút rồi dừng bằng TaskStop theo lời người dùng (agent 1 mới đọc + vẽ ảnh soi `truonghoc_01_12/sua1/anh/soi/`); cây sạch, không còn accoreconsole mồ côi.
+- Việc dở của vòng 1 (kiểm lại cad-review + soát ảnh, `build.bat`, `thu_gui.ps1`, S11 / N1 / N2, chờ chốt C5...) và mục máy ADMIN / SECURELOAD ở dưới vẫn còn hiệu lực: **người dùng nhớ đặt SECURELOAD về "1" khi xong việc.**
 
 ## 01/12 ~21:45 (MÁY ADMIN, phiên mới): "tiếp tục làm báo cháy sửa 4/4. Xong rồi thì dừng task này tôi hỏi xíu nha" — SỬA 4/4 XONG (S8–S10), ĐÃ DỪNG THEO LỜI NGƯỜI DÙNG
 - **TRẠNG THÁI:** commit `26ff9ad` (SanTamCap.cs +47 hàm `NoHanhLangBen`, Rai.cs +8, chay_thu.ps1 ca E82 + mốc khung 6, cua_thang_khu.md +8). Báo cáo
@@ -24,12 +35,13 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - **BỘ ẢNH XEM NHẬN DIỆN (người dùng 01/12 ~22:00: "show ra tất cả bằng ảnh tôi xem bạn nhận diện đúng không đã"):** `12_KET_QUA/NHAN_VUNG_30_11/xem_01_12/` (`INDEX.md`, `index.html`,
   `anh/` 36 ảnh: khung 3–7, sprinkler khung 6, nhà phố, TESTVUNGBCHAY, P.M01, 44 hình thử, các điểm phóng to + 10 ảnh trước / sau của sửa 4/4; dựng bằng mã `26ff9ad`, chú thích kèm số liệu "KHÔNG vùng" lấy từ log máy).
   Chạy lại sau khi đổi mã: `sh xem_01_12/chay_het.sh` (≈ 3 phút, tự build DLL; máy không phải ổ F: thì đặt `ACAD_DIR`) rồi `python xem_01_12/ve_het.py` (≈ 15 s). Người dùng đang xem ảnh để chốt (đợi câu trả lời).
-- **TEST `truonghoc.dxf` (người dùng 01/12 ~22:36: "hãy vẽ vùng trên đây cho tôi xem"; kết quả SAI, CHƯA điều tra gốc):** `07_CAD/04_KIEM_THU/file_cad_test/truonghoc.dxf` (+ `truonghoc.dwg` người dùng lưu cùng lúc, tôi không đụng).
+- **TEST `truonghoc.dxf` (người dùng 01/12 ~22:36: "hãy vẽ vùng trên đây cho tôi xem"; kết quả SAI; gốc ĐÃ điều tra 23:00–23:30, chưa sửa mã: xem `TRUONGHOC_DXF.md`):** `07_CAD/04_KIEM_THU/file_cad_test/truonghoc.dxf` (+ `truonghoc.dwg` người dùng lưu cùng lúc, tôi không đụng).
   File chỉ có MỘT tầng (≈ khung 6 tầng 2: cùng phòng 72,21 / 71,38 / 91,18 / 110,67 / 15,18 m²), KHÔNG phải bản xref của `hoc_bao_chay.dwg`: lớp sạch (`N-TUONG`, `N_THAY*`...), thêm ~4,5 nghìn đối tượng đồ đạc
   (`N-THIET BI`, `N_THIET BI`) + lớp `N-MANH`; INSUNITS = 1 (inch) nhưng hình mm (máy đoán đúng đơn vị). Máy ra 34 vùng, 6042,37 m² (bản DWG cũ cùng tầng: 35 vùng, 2209,41): SAI — sân trong 3349,49 m² dính luôn 2 phòng học
   dãy nam; lỗ thông tầng dấu X + 1 phòng học thành một vùng 689,95; sảnh + thang + hành lang thành vùng 135,50; hành lang trái 83,96 / 57,48 / 9,43 vẫn thành vùng (chỉ nhận 1 dải hành lang bên 73,6, không nhận sân trong);
   nghi 137,97 (hai nhóm bàn, chỉ có đoạn tường ngắn ở mép phải). Nét tường phía bắc hai phòng dính VẪN có (46 m nằm ngang trong 19,5 m) nên không phải thiếu tường: nghi cửa đôi / khe hở vượt ngưỡng khép, hoặc sân trong
-  không nhận khi mặt dính phòng. Hướng điều tra: so từng bước (khép khe cửa, TiLeTuong, CuaCham) giữa bản DXF và bản DWG cũ; cân nhắc đưa `truonghoc.dxf` vào chay_thu làm ca thật khi đã sửa.
+  không nhận khi mặt dính phòng. ĐÃ ĐIỀU TRA (23:00–23:30, `TRUONGHOC_DXF.md` mục 3): ô mở 4,1 m cửa đôi + cửa sổ chỉ được hộp cửa phủ 24,4 % < 25 % nên không khép; khe chữ T 20 mm > dung sai 10 mm; khe cửa ra ngoài 1,4 m bị `dauXuyen` loại;
+  7 cầu 2,1 m cắt hành lang tây; DXF đã nổ block mất hộp cửa to. Khi sửa xong đưa `truonghoc.dxf` vào chay_thu làm ca thật (workflow soạn sẵn đã giao việc này).
   Ảnh + kết quả: `12_KET_QUA/NHAN_VUNG_30_11/xem_01_12/truonghoc/` (`anh/`, `th.kq.json`, `truonghoc_vung.dxf` / `.dwg`; bản sao cạnh file gốc: `file_cad_test/truonghoc_vung.dxf|dwg`). Chạy lại:
   `xem_01_12/dxf_sang_dwg.ps1` (DXF → DWG + phạm vi) rồi `chay_bo.sh` với spec `truonghoc/th.json` (hộp [212000,0,323500,125500]), `dump.ps1`, `ve2.py`.
 - **CHƯA LÀM của vòng 1:** kiểm lại cad-review + soát ảnh lại (người dùng dặn dừng sau sửa 4/4), `07_CAD\build.bat`, `thu_gui.ps1`, gửi ảnh `soat2/anh_gui/` cho người dùng chốt. Khi người dùng bảo "tiếp": lời giao việc
