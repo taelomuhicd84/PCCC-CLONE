@@ -24,3 +24,20 @@ sang phiên mới; usage 5 giờ 90–95 % thì dừng, lưu tiến độ + lị
   thời gian thoát nạn, NFPA. Excel tham khảo: phần lớn có lỗi (chi tiết từng file trong báo cáo C1–C4); `BANG_TINH_PCCC_TONG_HOP.xlsx` đúng nhiều nhất.
 - Chốt thiết kế khung + thứ tự phép tính + điểm chờ người dùng: `KE_HOACH.md`. Script Bước 1: `workflow/buoc1_khung_tri_thuc.js`.
 - Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`); test gốc ở worktree TAT CA DAT. Phiên chuyển sang phiên mới ở 31 % ngữ cảnh.
+
+## 2026-12-01 tối (máy ADMIN) — chạy lại Bước 1, soạn Bước 2, dừng theo người dùng
+Người dùng: "làm tiếp tục"; usage tuần 96–98 % thì dừng ở task gần nhất, ghi tiến độ + lịch sử; ngữ cảnh 35 % thì compact / sang phiên nhánh; cấp toàn quyền.
+21:21 người dùng bảo "dừng và ghi tiến độ và history".
+
+Đã làm:
+- Phát hiện run Bước 1 `wf_301b8cee-67a` ở máy HP không để lại gì (nhánh `tinh-toan-pccc` vẫn 21a970c, không file mới). Máy ADMIN khác máy HP: AutoCAD 2021 ở
+  `F:\Autodesk\AutoCAD 2021` (khoá registry `R24.0\ACAD-4101:409` `AcadLocation`), không có thư viện PDF `D:\$.4. QC - TCVN`; `.git` chung qua OneDrive nên
+  worktree trỏ đường dẫn máy HP ⇒ `git worktree repair` về đường dẫn ADMIN. `chay_thu.ps1` ở worktree với `ACAD_DIR` + `TKPCCC_DU_LIEU`: TAT CA DAT.
+- Kho FP có chữ văn bản theo mục (`vb:tcvn-5687-2024#Phụ lục H`, verified) ⇒ sửa `workflow/buoc1_khung_tri_thuc.js`: ROOT máy ADMIN, `ACAD_DIR`, nguồn tri thức
+  1K = FP + repo, phần thiếu ghi "CHƯA CÓ NGUYÊN VĂN: cần PDF gốc" (ed2cad9). Chạy run `wf_d2f7fc89-8f0` từ 21:10.
+- Soạn `workflow/buoc2_phep_tinh.js` (12 phép tính, mỗi phép tính: tri thức → soát độc lập 2 góc → sửa → mã → review 2 góc → sửa → xác nhận; 11, 12 chờ mã 10;
+  14, 15 chờ mã 13; cuối hợp nhất + review cuối); chạy khô bằng agent giả 5 tình huống (sạch, lỗi mọi nơi, chuỗi 10 chết, 13 còn CHẶN, mã 10 chết): không treo,
+  75–124 agent (37d41e1).
+- Dừng 21:21 (TaskStop). Lúc dừng: K4 xong (`01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md`, từ khoảng 35 key FP laws verified, 10 điểm cần PDF gốc; C.2
+  TCVN 7568-14 trong FP vẫn vỡ ⇒ không sửa); K3 dở (`01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` chép một phần); K1, K2, 1F chưa ra file.
+  Hai file 1K để nguyên, chưa commit (chưa soát; K3 còn dở). Cách chạy tiếp: `TIEN_DO.md` mục 01/12 21:22.

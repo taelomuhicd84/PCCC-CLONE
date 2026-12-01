@@ -2,20 +2,32 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## 01/12 21:15 (máy ADMIN) — BƯỚC 1 CHẠY LẠI Ở MÁY ADMIN
-- Run `wf_301b8cee-67a` ở máy HP KHÔNG để lại gì (nhánh `tinh-toan-pccc` vẫn 21a970c, không có `05_NEN_TANG_TINH`, `bao_cao/`, file mới trong `01_TRI_THUC/`).
-- Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ mọi build / test đặt `ACAD_DIR=F:\Autodesk\AutoCAD 2021` (+ `TKPCCC_DU_LIEU` = gốc repo).
-  KHÔNG có thư viện PDF `D:\$.4. QC - TCVN` (ở máy HP) ⇒ 1K chép từ kho FP (`knowledge_search` mục `vb:<văn bản>#<mục>` + `knowledge_get`, `laws_*`);
-  phần FP không có / chữ hỏng ghi "CHƯA CÓ NGUYÊN VĂN: cần PDF gốc" ⇒ việc bổ sung khi về máy HP.
-- Worktree đã `git worktree repair` về đường dẫn ADMIN (về máy HP thì chạy lại `git worktree repair 07_CAD/.claude/worktrees/tinh-toan-pccc` từ gốc repo).
-- Script `workflow/buoc1_khung_tri_thuc.js` đã đổi ROOT sang `C:\Users\ADMIN\...`, thêm `ACAD`, nguồn tri thức FP.
-- **Bước 2 đã soạn sẵn**: `workflow/buoc2_phep_tinh.js` (đã chạy khô 5 tình huống, không treo; 75–124 agent). Chạy SAU khi Bước 1 xong và đã đọc `bao_cao/B1F_khung.md`:
-  `Workflow({scriptPath: "<thư mục này>\workflow\buoc2_phep_tinh.js", args: {tri_thuc_moi: [file 1K], chua_chep: [phần 1K thiếu]}})`. Gồm: agent chuẩn bị (script test nhận
-  phụ thuộc + chạy song song an toàn + quy ước `bao_cao/B2_0_quy_uoc.md`); 12 chuỗi (06–15, 17, 18): tri thức → soát 2 góc (trích dẫn, toán) → sửa ≤ 2 vòng → mã (`cad-lap-trinh`)
-  → review 2 góc (`cad-review`: mã / API, công thức / đột biến test) → sửa + xác nhận ≤ 2 vòng; 11, 12 chờ mã 10; 14, 15 chờ mã 13; agent song song KHÔNG commit;
-  cuối: hợp nhất (test toàn bộ, đề xuất khung, commit từng phép tính) → review cuối → sửa.
-- **Đang chạy từ 21:10, run `wf_d2f7fc89-8f0`** (phiên desktop máy ADMIN `d33838ad`). Cùng phiên bị ngắt: `Workflow({scriptPath: "C:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js", resumeFromRunId: "wf_d2f7fc89-8f0"})`.
-  Phiên khác: xem `bao_cao/`, `git -C <worktree> log`, file mới trong `01_TRI_THUC/`, bỏ phần đã xong khỏi script rồi chạy lại. Mục 13:50 dưới đây là lần chạy ở máy HP (không ra gì).
+## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
+**Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
+- Người dùng bảo dừng lúc 21:21; run Bước 1 `wf_d2f7fc89-8f0` (khởi chạy 21:10) đã dừng bằng TaskStop. Kết quả lúc dừng:
+  - **K4 XONG** (kết quả trong journal của run): `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` (223 dòng, CHƯA commit, chưa ai soát). FP không có mục văn bản
+    `vb:tcvn-13456-2022`, nên chép từ khoảng 35 key `laws_get` CSDL pccc (verified). Còn 10 điểm cần PDF gốc (5.1.1 câu mở đầu + miễn, 5.1.2 đường > 2 m, 5.1.3 "lõi"/"lỗi",
+    5.1.5 câu dẫn góc 60–90° + tiêu đề cột Bảng 1, 5.1.6, 5.2.1, 5.2.5 cả mục, 5.2.7 dòng h = L/Z, 5.2.9, ngày công bố). TCVN 7568-14:2025 C.2: FP
+    `vb:tcvn-7568-14-2025#C.2.3` vẫn vỡ công thức (chưa chốt Fc có trong công thức không) ⇒ để nguyên `tcvn7568-14-2025.md:671`, cần PDF gốc.
+  - **K3 DỞ**: `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` (170 dòng, chưa commit): H.1 + Bảng H.1 đủ, H.2 tới định nghĩa A, H.3 một phần; FP cắt cuối
+    một số mục ("…"). File `tcvn-5687-2024-muc-7-g7.md` được nhắc nhưng CHƯA có; EN 12101-6, ASHRAE, QCVN 13, SP 7 chưa làm.
+  - **K1** (TCVN 7336), **K2** (QCVN 06 PL C/E/D), **1F** (khung `05_NEN_TANG_TINH` + phép tính 16): chưa ra file nào (worktree vẫn 21a970c, sạch; chưa có `bao_cao/`).
+- Chạy lại Bước 1:
+  - Cùng phiên desktop `d33838ad` (máy ADMIN): `Workflow({scriptPath: "C:\Users\ADMIN\OneDrive\1_Claude\1_TKPCCC\07_CAD\19_TINH_TOAN_PCCC\00_QUAN_LY_DU_AN\workflow\buoc1_khung_tri_thuc.js", resumeFromRunId: "wf_d2f7fc89-8f0"})`
+    (K4 lấy từ cache, các agent khác chạy lại từ đầu).
+  - Phiên khác: sửa `workflow/buoc1_khung_tri_thuc.js` — bỏ K4 khỏi `VIEC_K`; thêm vào prompt K3: "file `tcvn-5687-2024-phu-luc-h.md` đã chép dở, đọc rồi chép TIẾP phần thiếu,
+    không làm lại" — rồi `Workflow({scriptPath: ...})`. Ở máy HP: đổi `ROOT` về `C:\Users\HP\...`, `ACAD` về `C:\Program Files\Autodesk\AutoCAD 2021`, và có thể trả
+    K1–K4 về nguồn PDF thư viện `D:\$.4. QC - TCVN` (khi đó chép luôn các điểm "cần PDF gốc" ở trên).
+- Sau Bước 1: commit file 1K ở cây chính (chỉ đường dẫn mới), đọc `bao_cao/B1F_khung.md`, rồi chạy Bước 2:
+  `Workflow({scriptPath: "<thư mục này>\workflow\buoc2_phep_tinh.js", args: {tri_thuc_moi: [file 1K], chua_chep: [phần 1K thiếu]}})` (đã chạy khô 5 tình huống, không treo;
+  75–124 agent). Gồm: agent chuẩn bị (script test nhận phụ thuộc + chạy song song an toàn + quy ước `bao_cao/B2_0_quy_uoc.md`); 12 chuỗi (06–15, 17, 18): tri thức → soát
+  2 góc (trích dẫn, toán) → sửa ≤ 2 vòng → mã (`cad-lap-trinh`) → review 2 góc (`cad-review`: mã / API, công thức / đột biến test) → sửa + xác nhận ≤ 2 vòng; 11, 12 chờ mã 10;
+  14, 15 chờ mã 13; agent song song KHÔNG commit; cuối: hợp nhất (test toàn bộ, đề xuất khung, commit từng phép tính) → review cuối → sửa.
+- Máy ADMIN: AutoCAD 2021 ở `F:\Autodesk\AutoCAD 2021` ⇒ mọi build / test đặt `ACAD_DIR=F:\Autodesk\AutoCAD 2021` (+ `TKPCCC_DU_LIEU` = gốc repo); `chay_thu.ps1` ở
+  worktree với hai biến đó: TAT CA DAT (01/12 21:1x). KHÔNG có thư viện PDF `D:\$.4. QC - TCVN` (ở máy HP) ⇒ tri thức 1K lấy từ kho FP (`knowledge_search` mục
+  `vb:<văn bản>#<mục>` + `knowledge_get`, `laws_*`); phần FP thiếu / chữ hỏng ghi "CHƯA CÓ NGUYÊN VĂN: cần PDF gốc".
+- Worktree đã `git worktree repair` về đường dẫn ADMIN; về máy HP thì chạy lại `git worktree repair 07_CAD/.claude/worktrees/tinh-toan-pccc` từ gốc repo.
+- Run `wf_301b8cee-67a` ở máy HP (mục 13:50 dưới) KHÔNG để lại gì.
 
 ## 01/12 13:50 (máy HP) — BƯỚC 0 XONG, BƯỚC 1 SẴN SÀNG CHẠY
 - Bước 0 xong: 6 báo cáo khảo sát `khao_sat/` (A kiến trúc plugin, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình + thoát nạn, C4 điện + báo cháy).
