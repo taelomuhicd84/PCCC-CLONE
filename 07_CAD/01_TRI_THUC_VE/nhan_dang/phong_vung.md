@@ -18,6 +18,17 @@ tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không 
   21,08 → 23,74; phòng 2 TM-21 10,08 → 12,04).
 - [02/12 người dùng chốt: GIAN dùng cho diện tích; VÙNG RẢI còn chia tiếp ở BẬC, CHỮ TÊN PHÒNG (kề hành lang / mặt tên khác) và chỗ GẤP KHÚC hành lang,
   dù không tường / vách / cửa. Mục VÙNG MẪU NHÀ PHỐ L8.]
+- Khép khe theo ô cửa (P3 02/12, mốc VUNG_TRUONGHOC_NHAPHO; truonghoc.dxf nổ block: cửa sổ / ngưỡng / khung kính trên layer thường `N_THAY*`, không vào
+  tập nét tường). "Nét ô cửa" = nét layer thường dài ≥ 0,3 m, song song khe, nằm trên đường khe (≤ 10 mm), không thuộc nhóm bậc (bước đều d / 2d hoặc ±d,
+  d 0,18–0,37 m; khung cửa sổ cách 170 / 185 / 200 mm cùng phía không phải bậc). Khe giữa hai đầu tường thẳng hàng là Ô CỬA (khép như có ký hiệu cửa) khi:
+  (1) có cung cánh cửa cắt khe (hộp cung cánh cách khe ≤ 0,35 m, không đòi phủ 25 %) VÀ hợp (hộp cửa ∪ nét ô cửa) phủ ≥ 80 % khe (phòng học: cửa đôi
+  1,0 m + cửa sổ 3,1 m phủ khe 4,1 m); hoặc (2) không cửa: nét ô cửa phủ ≥ 80 % khe VÀ ≥ 80 % một đường song song cách 50–350 mm (ô cửa sổ / cửa kính
+  trong lòng tường, nét trên CẢ hai mặt tường: phòng 78,31). Nét cửa sổ chỉ ở một mặt (dải lam, lô gia ngoài kính: S11 / N1) không khép. Nét ô cửa
+  KHÔNG vào tập dựng mặt (nét lam xiên giữ nguyên). Mã: `phuO`, `laBac` trong `CacMat` (`NhanVung.cs`), tham số `netCua` (= nét lượt chỉ-tường).
+  Test chay_thu E83 (dương: cửa + cửa sổ), E86 (dương: hai mặt), E84 (âm: một mặt), E85 (âm: nhóm bậc).
+- Khe 10–30 mm (P3 02/12; truonghoc lỗ X: đáy khối cột y 44772 và đỉnh hộp 600 x 800 y 44752 cách 20 mm): nối từ MỌI đầu nét (đầu hở hoặc GÓC khối kín)
+  theo tia kéo dài của nét (cos ≥ 0,98) tới nét KHÔNG song song (|sin| ≥ 0,5) không chạm đầu đó. Nét song song cách 20–60 mm (vách hai nét, kính,
+  khung cửa) không nối. ≤ 10 mm giữ luật cũ (điểm gần nhất). Mã: bước 1c `CacMat` (`dTia`). Test chay_thu E87 (dương 20 mm), E88 (âm 40 mm).
 
 ## VÙNG MẪU NHÀ PHỐ (người dùng vẽ tay + chốt 02/12) — L1–L8, THẮNG mọi luật cũ trái nó
 Nguồn: `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (cùng mặt bằng TESTVUNGBCHAY, toạ độ khác); bằng chứng `../mau/hoc-vung-mau-nha-pho.md`,
