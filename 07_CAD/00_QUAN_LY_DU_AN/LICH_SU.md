@@ -1138,3 +1138,9 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   ô cửa truonghoc ở P3; L3–L8 mỗi luật một bước P5 (L8 ngay sau L3 vì L8 cắt GIAN của L3), P5-TH phần truonghoc còn lại; ca chay_thu lấy hình
   `ly_do_vung.md`; 2 cổng ảnh người dùng duyệt trước / sau; bảng model hai chế độ (đang OPUS). Đưa L8 (`b677cc1`) vào runbook. Kiểm liên kết 0 lỗi.
 - TIEN_DO khối đầu: dòng lệnh "tiếp tục sửa báo cháy" trỏ mốc gộp; luật dừng 90 % → 98 % (khớp QUY TẮC SỐ 1 02/12). Chờ người dùng duyệt; chưa mở phiên con.
+
+## 02/12 ~14:06 (máy HP) — VUNG_MAU_NHAPHO đóng
+- P3 lượt 2 (b677cc1): lô gia giặt phơi ngoài nhà (L7 (c)); L8 bậc chia vùng rải, hành lang U / L tách đoạn, diện tích gộp m². P3 lượt 3 (5ed9b9a, người dùng
+  trả lời ở phiên `vungmau-p2`): chữ tên phòng tạo ranh vùng rải (L8 (d)), mọi hành lang gấp khúc tách đoạn thẳng (L8 (b), ngưỡng nhánh 1,5 m là đề xuất),
+  diện tích gộp gian (L8 (c)); mốc sửa mã đổi kỳ vọng E65, E80, E18.
+- Mốc sửa plugin chuyển sang VUNG_TRUONGHOC_NHAPHO (phiên `sua-vung-dieu-phoi`, runbook 95abc48), chờ người dùng duyệt.

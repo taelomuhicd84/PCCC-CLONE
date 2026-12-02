@@ -18,7 +18,7 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - TIẾP: người dùng duyệt ("chốt theo đề xuất") + trả lời 3 câu L8 cuối mục VÙNG MẪU NHÀ PHỐ (hoặc dùng mặc định) ⇒ phiên điều phối làm "Việc khi duyệt",
   mở P1 ∥ P2.
 
-## 02/12 ~13:28 (MÁY HP): VUNG_MAU_NHAPHO — người dùng chốt đủ; P3 XONG (bảng lý do có / không vùng + luật L1–L7); chờ người dùng chốt 2 câu + duyệt mốc sửa plugin; luật hạn mức 98 %, compact 40 %
+## 02/12 ~14:06 (MÁY HP): VUNG_MAU_NHAPHO ĐÓNG — P3 xong, luật L1–L8 trong phong_vung.md; luật hạn mức 98 %, compact 40 %
 - Chốt: ô X không thang ⇒ không vùng (P13, P19, P21; plugin còn gộp sai P19 qua lan can sang ram); sảnh thang bộ lửng P15 không vùng, không gộp; ô X có
   thang ⇒ tầng cao nhất vùng ôm toàn bộ (U14); P9, P20 mặt tiền hở ⇒ ngoài nhà; gộp L1 + L2 vào mốc sửa truonghoc. Chi tiết: runbook
   `07_CAD/00_QUAN_LY_DU_AN/PHIEN_VUNG_MAU_NHAPHO.md` mục P3.
@@ -30,10 +30,8 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
   dấu hiệu plugin đọc được, luật, plugin làm gì, cần sửa), ảnh mã ô `o_tang1.png`, `o_lung.png`; luật L1–L7 vào `nhan_dang/phong_vung.md` mục VÙNG MẪU
   NHÀ PHỐ (L1 mép theo mặt tường phía phòng, L2 ô cửa khép phía phòng, L3 gian phòng, L4 thiết bị bếp không là WC, L5 ô X / thang hở, L6 sảnh thang có
   cửa, L7 ngoài nhà); dòng trỏ L5 / L6 trong `nhan_dang/cua_thang_khu.md`.
-- TIẾP: người dùng chốt 2 câu P3 (lô gia giặt phơi lửng 2,4 m²: mặc định ngoài nhà; "P.giặt" tầng 1 không cửa: mặc định gộp hành lang theo mẫu) ⇒ lập
-  mốc sửa plugin cấp 3 (L1 + L2 gộp truonghoc, L3–L7 bước riêng; ca test lấy hình ở `ly_do_vung.md`; đổi kỳ vọng E46, test lửng 10,17 → 9,84), chế độ
-  OPUS, runbook chờ người dùng duyệt.
-
+- ĐÓNG 02/12 ~14:06: người dùng chốt hết — lô gia ngoài nhà (L7 (c)); bậc, chữ tên phòng, hành lang gấp khúc chia vùng rải, diện tích gộp gian (L8; b677cc1,
+  5ed9b9a). Mốc sửa plugin: `VUNG_TRUONGHOC_NHAPHO` (runbook `PHIEN_TRUONGHOC.md` 95abc48, phiên `sua-vung-dieu-phoi`) chờ người dùng duyệt.
 ## 02/12 ~11:50 (MÁY HP): mốc VUNG_MAU_NHAPHO — đối chiếu vùng mẫu người dùng vẽ tay với vùng plugin, P1 + P2 XONG, CHỜ NGƯỜI DÙNG CHỐT 5 CÂU (chế độ OPUS)
 - Người dùng gửi `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (vùng mẫu = polyline layer 0 trắng): "xem và đối chiếu bạn sai gì,
   học được gì ... Sử dụng opus thay fable". Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_VUNG_MAU_NHAPHO.md` (df06e4a), sổ + nhật ký điều phối
