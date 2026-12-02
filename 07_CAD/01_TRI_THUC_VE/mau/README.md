@@ -14,3 +14,4 @@ KHÔNG sửa file gốc, cần thao tác thì chép ra `12_KET_QUA/<việc>/` (n
 | `mau-so-do-that.md` | sơ đồ nguyên lý trong hồ sơ thật (trang, hộp ký hiệu) |
 | `hoc-video-plugin-16-11.md` | 3 video plugin PCCC khác: giao diện, ý hay |
 | `tham-khao-mcp-hub.md` | ý lấy từ tài liệu MCP Hub AutoCAD |
+| `hoc-vung-mau-nha-pho.md` | vùng mẫu người dùng vẽ tay nhà phố (= TESTVUNGBCHAY) 02/12: mép lệch một bề dày tường ở ô cửa / tường kín, bếp mở gộp, thang hở ôm; luật L1–L5 chờ chốt |
