@@ -1113,3 +1113,8 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Áp khi duyệt: `cad-review` fable / high; `07_CAD/CLAUDE.md` câu review + dòng chế độ tự động; skill `tkpccc-chia-phien` (`SKILL.md`, `luat_phien_con.md`, `mau_runbook.md`) + dòng ở `CLAUDE.md` gốc, `STRUCTURE.md`, `07_CAD/README.md`; `kiem_lien_ket.py` miễn `model` / `effort` cho skill này + coi `bao_cao.md`, `nhat_ky.md`, `SO_PHIEN.md`, `dieu_phoi.md` là file sinh (hết LỖI có sẵn `CLAUDE.md:18`); TIEN_DO dòng 5 + `TRUONGHOC_DXF.md` mục 0 trỏ runbook (workflow cũ bỏ).
 - Kiểm: `kiem_lien_ket.py` 0 LỖI; pytest (06_THAM_DINH_PDF/test, .claude/skills, 10_DRIVE/test) 54 đạt; `npm test` 68 đạt. Không chạy chay_thu / thu_mcp (không đổi mã CAD).
 - Chưa làm / chưa kiểm: chuỗi tự động chưa chạy thật; quyết định riêng truonghoc chờ prompt "Chốt theo đề xuất" (prompt ở đầu TIEN_DO, nên dán sau reset tuần 20:00 02/12).
+
+## 02/12 ~11:50 (máy HP) — mốc VUNG_MAU_NHAPHO: vùng mẫu người dùng vẽ tay vs vùng plugin (chạy TỰ ĐỘNG, chế độ OPUS)
+- Test vùng rải `nha pho.dwg` bằng mã HEAD: 21 vùng, 22 BC_KHOI, trùng mốc 30/11 (kết quả `12_KET_QUA/NHAN_VUNG_30_11/nha_pho_02_12/`). Người dùng thấy mép vùng chưa sát tường, gửi bản mẫu `nha_pho_da_Ve_vung.dwg` (vùng = polyline layer 0 trắng), dặn "Sử dụng opus thay fable".
+- Lập runbook `PHIEN_VUNG_MAU_NHAPHO.md` (P1 Sonnet low dữ liệu → P2 Opus xhigh đối chiếu + rút luật → người dùng chốt), `PHIEN_TRUONGHOC.md` sang chế độ OPUS (df06e4a).
+- P1 XONG: mẫu 14 vùng, plugin 21: KHỚP 6, LỆCH MÉP 5, KHÁC 3, THỪA 6, THIẾU 0 (`12_KET_QUA/VUNG_MAU_NHAPHO/P1_du_lieu/`). P2 đang mở.

@@ -5,6 +5,15 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc truonghoc theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook còn CHỜ DUYỆT thì hỏi một câu "chốt theo đề xuất?"; làm "Việc khi duyệt" rồi tự mở P1 ∥ P2 … P8 (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 02/12 ~11:50 (MÁY HP): mốc VUNG_MAU_NHAPHO — đối chiếu vùng mẫu người dùng vẽ tay với vùng plugin, ĐANG CHẠY TỰ ĐỘNG (chế độ OPUS)
+- Người dùng gửi `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (vùng mẫu = polyline layer 0 trắng): "xem và đối chiếu bạn sai gì,
+  học được gì ... Sử dụng opus thay fable". Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_VUNG_MAU_NHAPHO.md` (df06e4a), sổ + nhật ký điều phối
+  `12_KET_QUA/VUNG_MAU_NHAPHO/`. `PHIEN_TRUONGHOC.md` đổi CHẾ ĐỘ MODEL: OPUS theo cùng lời dặn.
+- P1 (Sonnet low) XONG 11:40: mẫu 14 vùng, plugin 21 (trùng hệt mốc 30/11): KHỚP 6, LỆCH MÉP 5, KHÁC 3 (U1/P1+P5, U5/P7 hụt 5,25 m²,
+  U14/P18 hụt 2,72 m²), THỪA 6 (P9 7,64, P13 2,48, P15 2,5, P19 19,68, P20 11,13, P21 9,4), THIẾU 0. Bảng + ảnh `P1_du_lieu/`.
+- TIẾP: P2 (Opus 5.5 xhigh) tìm gốc từng chỗ, rút luật (ca dương / âm), ghi `01_TRI_THUC_VE/mau/hoc-vung-mau-nha-pho.md`; rồi cổng người dùng
+  chốt luật; sửa plugin là mốc sau (cấp 3). P2 dừng vì hạn mức thì phiên điều phối nhắn nó "làm tiếp" sau reset 5 giờ.
+
 ## 02/12 (MÁY HP): DUYỆT chia phiên theo model + chạy TỰ ĐỘNG một prompt; đóng gói skill `tkpccc-chia-phien`
 - Người dùng duyệt 02/12: (1) chia phiên theo vai + model (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md`; review mốc Fable 5.2 high, chế độ OPUS
   Opus 5.5 max; `cad-review` đổi fable / high); (2) chỉ gõ MỘT prompt, phiên nhận làm phiên điều phối, tự mở phiên con đúng model + effort (mục 6);
