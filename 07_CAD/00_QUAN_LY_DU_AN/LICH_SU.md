@@ -1118,3 +1118,4 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Test vùng rải `nha pho.dwg` bằng mã HEAD: 21 vùng, 22 BC_KHOI, trùng mốc 30/11 (kết quả `12_KET_QUA/NHAN_VUNG_30_11/nha_pho_02_12/`). Người dùng thấy mép vùng chưa sát tường, gửi bản mẫu `nha_pho_da_Ve_vung.dwg` (vùng = polyline layer 0 trắng), dặn "Sử dụng opus thay fable".
 - Lập runbook `PHIEN_VUNG_MAU_NHAPHO.md` (P1 Sonnet low dữ liệu → P2 Opus xhigh đối chiếu + rút luật → người dùng chốt), `PHIEN_TRUONGHOC.md` sang chế độ OPUS (df06e4a).
 - P1 XONG: mẫu 14 vùng, plugin 21: KHỚP 6, LỆCH MÉP 5, KHÁC 3, THỪA 6, THIẾU 0 (`12_KET_QUA/VUNG_MAU_NHAPHO/P1_du_lieu/`). P2 đang mở.
+- P2 (Opus xhigh) XONG 11:48 (a34ccf6): gốc 14 chỗ A 7 / B 4 / C 2; mép plugin theo mặt xa của tường (ô cửa, tường kín, lòng hộp X), bếp mở chưa gộp theo GIAN PHÒNG, thang hở bị khoét; luật L1–L5 chờ chốt (`12_KET_QUA/VUNG_MAU_NHAPHO/P2_doi_chieu/doi_chieu.md`). Chuỗi dừng ở cổng người dùng (5 câu), 5 giờ 88 %.
