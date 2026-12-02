@@ -27,7 +27,7 @@ danh sách. Sổ phiên: `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md
 
 Thứ tự (sổ ghi đúng tên bước):
 **P1** thiết kế ∥ **P2** baseline + ảnh trước → **P3** sửa khép mặt (truonghoc + L1 + L2) → **P4** kiểm chéo → **CỔNG ẢNH 1** →
-**P5-L3 → P5-L8 → P5-L8B → P5-L4 → P5-L5 → P5-L6 → P5-L7 → P5-TH** (mỗi bước MỘT phiên; L8 ngay sau L3 vì L8 cắt GIAN của L3 thành vùng rải;
+**P5-L3 (gộp L4) → P5-L8 → P5-L8B → P5-L5 → P5-L6 → P5-L7 → P5-TH** (P1 sửa 02/12: L4 gộp vào P5-L3, lý do `TH/P1_thiet_ke/thiet_ke.md` mục 5; mỗi bước MỘT phiên; L8 ngay sau L3 vì L8 cắt GIAN của L3 thành vùng rải;
 L8 (b) hành lang gấp khúc tách riêng P5-L8B vì đổi nhiều mốc; P1 được đổi thứ tự / gộp khi có phụ thuộc, sửa bảng mục P5) →
 **P6** review mốc + soát ảnh → (có CHẶN: **P7** → **P6** kiểm lại) → **CỔNG ẢNH 2** → **P8** kiểm độc lập + đóng mốc.
 P4 có CHẶN ⇒ nhắn phiên P3 lượt SỬA LẠI → P4 KIỂM LẠI → cổng 1. P8 thấy LOI / BO mới → P7 → P6 kiểm lại (ảnh đổi thì hỏi lại cổng 2) → P8.
@@ -49,7 +49,7 @@ KIỂM LẠI; cổng 2: P7 → P6 lượt KIỂM LẠI; xong thì hỏi lại c�
 | P3 sửa khép mặt (truonghoc + L1 + L2) | Opus 5.5 · high | Opus 5.5 · high |
 | P4 kiểm chéo + ảnh cổng 1 | Fable 5.2 · medium | Opus 5.5 · high |
 | P5-L3, P5-L8, P5-L8B, P5-L5, P5-L7, P5-TH | Opus 5.5 · high | Opus 5.5 · high |
-| P5-L4, P5-L6 (sửa nhỏ) | Opus 5.5 · medium | Opus 5.5 · medium |
+| P5-L6 (sửa nhỏ; P1 sửa 02/12: P5-L4 gộp vào P5-L3) | Opus 5.5 · medium | Opus 5.5 · medium |
 | P6 review mốc + soát ảnh + ảnh cổng 2 | Fable 5.2 · high | Opus 5.5 · max |
 | P7 sửa chặn | Opus 5.5 · high | Opus 5.5 · high |
 | P8 kiểm độc lập + đóng mốc | Sonnet 5.5 · medium | Sonnet 5.5 · medium |
@@ -97,7 +97,7 @@ Cuối phiên: báo cáo theo mục D, dòng sổ, trả lời tôi ≤ 10 dòng
 ```
 (Lượt kiểm lại: đổi cuối dòng đầu thành "Lượt này: KIỂM LẠI sau P3 sửa lại".)
 
-P5 — Opus 5.5 · high (P5-L4, P5-L6: medium); mỗi bước một phiên, theo thứ tự bảng mục P5:
+P5 — Opus 5.5 · high (P5-L6: medium); mỗi bước một phiên, theo thứ tự bảng mục P5:
 ```text
 [P5 · Opus 5.5 · effort theo bảng chế độ đầu runbook] Mốc VUNG_TRUONGHOC_NHAPHO — SỬA TỪNG LUẬT. Bước: <bước>
 Gốc repo = thư mục chứa 07_CAD (cd về đó trước mọi lệnh). Đọc mục "B. LUẬT CHUNG", mục "P5" (phần chung + đúng dòng của bước này trong bảng; bước P5-TH đọc thêm mục "P5-TH") và mục "D" trong 07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md (grep tiêu đề, đọc đúng đoạn) rồi làm đúng theo đó. Không đọc cả TIEN_DO.md; không mở subagent / workflow.
@@ -342,7 +342,7 @@ RA: `TH/P4_kiem1/bao_cao.md`: ĐẠT / CHẶN (P3 sửa lại trước cổng 1)
 `TH/P4_kiem1/anh_gui/` = bộ ảnh cuối cho CỔNG ẢNH 1 (≤ 8 cặp: chép từ P3 + chỗ P3 bỏ sót) + `chu_thich.md`.
 Lượt KIỂM LẠI (sau P3 sửa lại): chỉ kiểm chỗ sửa + cập nhật `anh_gui/`; ghi `TH/P4_kiem1/kiem_lai.md`; còn CHẶN ⇒ sổ "CHẶN n — CHỜ NGƯỜI DÙNG".
 
-### P5 · Opus 5.5 · high (P5-L4, P5-L6: medium) — SỬA TỪNG LUẬT, mỗi bước MỘT phiên — thư mục `TH/P5_<bước>/` (vd `TH/P5_L3/`)
+### P5 · Opus 5.5 · high (P5-L6: medium) — SỬA TỪNG LUẬT, mỗi bước MỘT phiên — thư mục `TH/P5_<bước>/` (vd `TH/P5_L3/`)
 Vai: như P3 (phiên DUY NHẤT sửa mã; bỏ bước 6 của file vai). Bước đầu bảng làm trước NÊN SỬA rõ ràng P4 chuyển sang (thấy P4 sai thì phản biện có
 bằng chứng).
 Đọc: mục `## P5-<bước>` trong `TH/P1_thiet_ke/thiet_ke.md`; luật của bước trong `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ (+ GIAN PHÒNG); các dòng có luật
@@ -361,11 +361,10 @@ Hàng xếp đúng thứ tự chạy (cổng prompt P5 dựa vào đây).
 
 | Bước | Luật (`phong_vung.md`) | Ca mẫu (`NP/ly_do_vung.md`) | Kỳ vọng chay_thu biết trước (grep) | Chỗ mã gợi ý (P1 chốt) |
 |---|---|---|---|---|
-| P5-L3 | L3 gian phòng cho mọi mặt bằng: hai mặt kề không tường / vách / cửa cánh ⇒ một GIAN, gộp trước `PhongThat`, `GopMatNho`, lọc WC; chữ tên không tạo ranh GIAN (ranh vùng rải: L8 (d)) | dòng có L3 (U1, U5 …) | `nha pho goc`: phòng + dải bếp 15,19 → 20,44; hốc trước thang trái gộp hành lang; P.giặt vẫn tách (`phong_ten` giữ, L8 (d)) | `TachVachHai` (mở ra mọi mặt bằng), `phong_ten` |
+| P5-L3 | L3 gian phòng cho mọi mặt bằng: hai mặt kề không tường / vách / cửa cánh ⇒ một GIAN, gộp trước `PhongThat`, `GopMatNho`, lọc WC; chữ tên không tạo ranh GIAN (ranh vùng rải: L8 (d), làm ngay ở bước này như ngoại lệ gộp) + L4 thiết bị bếp không làm WC (P1 sửa 02/12: gộp P5-L4 vào đây) | dòng có L3, L4 (U1, U5 …) | `nha pho goc`: phòng + dải bếp 15,19 → 20,44; hốc trước thang trái gộp hành lang; P.giặt vẫn tách (`phong_ten` giữ, L8 (d)); dòng `bo_wc_thiet_bi` hết `m2=5.3`; 10 buồng WC vẫn bỏ | `GopGianPhong` mở ra mọi mặt (gọi ngay sau `CacMat`, trước `PhongThat`), cầu có nhãn từ `CacMat`; lọc `bo_wc_thiet_bi` |
 | P5-L8 | L8 (a) bậc trong nhà là ranh vùng rải; (d) chữ tên phòng kề hành lang / mặt tên khác là ranh vùng rải (cả sprinkler; phần không tên gộp mặt có tên); (c) `PCCC_DIENTICH` theo gian, cộng gộp mảnh | dòng có L8 | P.giặt 3,33 → ≈ 3,87; P.M01 lửng vẫn 26,77; diện tích gian hành lang tầng 1 ≈ 19,7 | cắt gian sau L3, `phong_ten`; `TienIch.cs` (`PCCC_DIENTICH`) |
 | P5-L8B | L8 (b) mọi hành lang gấp khúc (L, U, Z, T, chữ thập, O) tách đoạn thẳng khi rải: cắt ở góc lõm theo mặt tường kéo dài, ô góc / ô giao thuộc đoạn dài nhất; nhánh nhô < 1,5 m gộp đoạn kề (ngưỡng đề xuất, chưa chốt) | âm: hốc trước thang trái tầng 1 | E65, E80, E18; Karaoke 123 tầng 2 (14 vùng, tách lại); nhà thử `hinh_phong` hl_T 28,44 + 12,6 | chỗ gộp hành lang của luật (6) 30/11; `Rai.cs` (`tim` hành lang) |
-| P5-L4 | L4 thiết bị bếp không làm WC | dòng có L4 (U5) | dòng `bo_wc_thiet_bi` hết `m2=5.3`; 10 buồng WC vẫn bỏ | lọc `bo_wc_thiet_bi` |
-| P5-L5 | L5 ô X: (a) không thang ⇒ không vùng, (b) có thang ⇒ tầng cao nhất ôm cả ô X + thang, (c) lan can layer cửa là biên | dòng có L5 | `nha pho goc`: bỏ 2,48 / 19,68 / 9,4, ô X có thang lửng 7 → 9,72; `o X lech truc 6-7` đảo | `o_x`, `HinhBac`, `bo_duoi_lo`, `khoet_thang`, `PhanTangX` |
+| P5-L5 | L5 ô X: (a) không thang ⇒ không vùng, (b) có thang ⇒ tầng cao nhất ôm cả ô X + thang, (c) lan can layer cửa là biên; + truonghoc lỗ thông tầng X 19 x 32 m không vùng (P1 gán 02/12) | dòng có L5 | `nha pho goc`: bỏ 2,48 / 19,68 / 9,4, ô X có thang lửng 7 → 9,72; `o X lech truc 6-7` đảo; E24, E31 theo L5 (soát Karaoke T2 61,78 trước) | `o_x`, `HinhBac`, `bo_duoi_lo`, `khoet_thang`, `PhanTangX` |
 | P5-L6 | L6 sảnh / buồng đệm trước thang có cửa cánh ⇒ không vùng, không gộp | dòng có L6 | `sanh thang bo` ca TESTVUNGBCHAY lửng; bỏ 2,5 ở `nha pho goc`; E46 theo P1 | `sanh_thang_bo`, `sanh_thang_bo_vun` |
 | P5-L7 | L7 ngoài nhà: (a) cạnh hở ≥ 1 m kề tam cấp / sân / ngoài đường bao, (b) tầng trên chồng ≥ 50 % không cửa, (c) lô gia mép ngoài không tường / cửa sổ | dòng có L7 (P9, P20, lô gia) | `nha pho goc`: bỏ 7,64, 11,13; dòng `bo_lo_gia=` | `PhanTangX`, `SanTamCap.cs`, `bo_ram_doc`, `bo_san_trong` |
 | P5-TH | truonghoc: mục phân loại P1 gán cho bước này + ca chay_thu truonghoc + sprinkler | — | ca truonghoc mới | mục P5-TH dưới |
