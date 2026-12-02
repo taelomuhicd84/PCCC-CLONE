@@ -48,6 +48,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - `vung_tu_dong` / bấm điểm: cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`. Lệnh này không dùng ký hiệu cửa (chỉ `PCCC_RAI` dùng), nên khe xuyên có má cửa vẫn khép.
 
 ## Thang, giếng, lỗ thông tầng
+- THAY 02/12 (người dùng chốt nhà phố): ô X / thang hở (L5) và sảnh trước thang (L6) theo `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ; thắng dòng
+  L7 20/11 (khoét thang) và luật "ô X tầng cao nhất là vùng" (25/11, 28/11) dưới đây khi trái.
 - Thang bộ (L7, 20/11): block / nét có tên thang (`THANGBO`, `STAIR`...) hoặc HÌNH bậc cách đều (`HinhBac`) -> khoét hộp bao khỏi vùng (nắn sát tường ≤ 0,3 m);
   thang chiếm ≥ 50 % phòng thì bỏ cả phòng (buồng thang). Buồng thang trong sảnh: khoét như lỗ thông tầng.
   30/11 (người dùng giao "phòng không vuông vức", nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`, test E58, E59): (a) THANG 2 VẾ nét rời: hai hộp vế

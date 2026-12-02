@@ -1127,3 +1127,8 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Thêm bước P3 vào runbook VUNG_MAU_NHAPHO (lý do có / không vùng thành điều kiện plugin đọc được, ghi luật vào `nhan_dang/phong_vung.md`).
 - Đổi luật hạn mức: 98 % (thay 90 %); ngữ cảnh 40 % / 400k ⇒ compact (env `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` máy HP). Sửa `CLAUDE.md` gốc,
   `07_CAD/CLAUDE.md`, skill `tkpccc-chia-phien` (SKILL, luat_phien_con, mau_runbook), `PHAN_VAI_MODEL.md`, hai runbook; memory đổi 95 % → 98 %.
+
+## 02/12 ~13:28 (máy HP) — VUNG_MAU_NHAPHO P3 xong
+- P3 (Opus xhigh, phiên `vungmau-p2`, 13:11 → 13:26, commit 9bb92a7): bảng lý do có / không vùng mọi ô hai tầng + luật L1–L7 vào `nhan_dang/phong_vung.md`;
+  đánh dấu THAY luật cũ trái chốt (28/11 (4), E46, phong_ten P.giặt). Kiểm liên kết 0 lỗi; không sửa mã.
+- Phiên điều phối thêm dòng trỏ L5 / L6 vào `nhan_dang/cua_thang_khu.md` mục Thang; 2 câu P3 chờ người dùng chốt.
