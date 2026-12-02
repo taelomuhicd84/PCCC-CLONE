@@ -2,13 +2,23 @@
 
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
-**Người dùng nói "tiếp tục sửa báo cháy" ⇒ đọc CÙNG LÚC 3 file: file này, `LICH_SU.md`, và `07_CAD/00_QUAN_LY_DU_AN/TRUONGHOC_DXF.md` (điều tra truonghoc.dxf + workflow sửa đã soạn sẵn), rồi chạy luôn (người dùng dặn 01/12 ~23:30).**
+**Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc truonghoc theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook còn CHỜ DUYỆT thì hỏi một câu "chốt theo đề xuất?"; làm "Việc khi duyệt" rồi tự mở P1 ∥ P2 … P8 (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 02/12 (MÁY HP): DUYỆT chia phiên theo model + chạy TỰ ĐỘNG một prompt; đóng gói skill `tkpccc-chia-phien`
+- Người dùng duyệt 02/12: (1) chia phiên theo vai + model (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md`; review mốc Fable 5.2 high, chế độ OPUS
+  Opus 5.5 max; `cad-review` đổi fable / high); (2) chỉ gõ MỘT prompt, phiên nhận làm phiên điều phối, tự mở phiên con đúng model + effort (mục 6);
+  (3) đóng gói cho mọi task: skill `tkpccc-chia-phien` (`.claude/skills/tkpccc-chia-phien/`: `SKILL.md`, `luat_phien_con.md`, `mau_runbook.md`).
+- Mốc truonghoc: runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (P1–P8) + sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md`, CHƯA chạy.
+  Quyết định riêng của mốc (gộp review vòng 1, ngoại lệ QUY TẮC SỐ 1 cho P1–P7, S11 / N1 / N2 để mốc sau) duyệt bằng prompt chạy ("Chốt theo đề xuất").
+- 👤 Prompt chạy (chọn Fable 5.2 · high trong menu; nên dán sau reset tuần 20:00 02/12, lúc ghi tuần đang 63 %):
+  `[Phiên điều phối · Fable 5.2 · high] Chốt theo đề xuất. Mốc truonghoc.dxf: chạy TỰ ĐỘNG theo 07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md mục 6, runbook 07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md (làm "Việc khi duyệt" trước): tự mở ngay phiên riêng cho từng bước (không cần thẻ hỏi) đúng model + effort, không hỏi tôi trừ cổng người dùng.`
+- Chưa kiểm: chuỗi tự động chưa chạy thật; giới hạn app (phiên con model + effort ≤ phiên điều phối; lượt giờ hẹn không mở phiên mới ⇒ sau reset
+  người dùng gõ "tiếp") đọc từ mô tả công cụ của app.
+
 ## 01/12 ~23:30 (MÁY ADMIN): truonghoc.dxf ĐÃ ĐIỀU TRA GỐC, CHƯA SỬA MÃ — người dùng: "không cần sửa. lưu tiến độ và history đi. lần sau tôi gọi rồi chạy thôi"
-- **LẦN SAU:** đọc `07_CAD/00_QUAN_LY_DU_AN/TRUONGHOC_DXF.md` (nguyên nhân gốc, tiêu chí đạt, cách chạy lại công cụ) rồi chạy workflow đã soạn sẵn
-  `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/workflow_truonghoc.js` (`Workflow({scriptPath})`; đổi `GOC` nếu không phải máy ADMIN, `BASE` = HEAD lúc chạy): 2 agent cad-lap-trinh (Opus, effort high) tuần tự → cad-review
-  (Opus, max, một lần) → agent sửa CHẶN nếu có; sau đó phiên chính chạy lại chay_thu + thu_mcp (đặt `$env:ACAD_DIR` trong CÙNG lệnh), xem ảnh, ghi sổ, commit, push.
+- **LẦN SAU (sửa 02/12, thay workflow):** chạy theo dòng 5: runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG. Workflow
+  `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/workflow_truonghoc.js` KHÔNG dùng nữa (BASE cũ; runbook thay). Nguyên nhân gốc, tiêu chí đạt, cách chạy lại công cụ: `TRUONGHOC_DXF.md`.
 - **ĐÃ LÀM tối nay (để nhớ):** test truonghoc.dxf (34 vùng SAI, 6042,37 m²); điều tra GỐC bằng DLL gỡ lỗi (log khép khe `XA / GIU / CAUCUOI / MAT`), so với DWG cũ cùng tầng, mô hình raster `flood.py` / `leak.py`; soạn đáp án tham chiếu
   `truonghoc_01_12/dap_an_tham_chieu_dwg_t2.txt` + `DIEU_TRA_01_12.md` + workflow. GỐC: DXF đã nổ block (mất hộp cửa to), ô mở 4,1 m (cửa đôi + cửa sổ) hộp cửa chỉ phủ 24,4 % < 25 % ⇒ hai phòng học dính sân; khe chữ T 20 mm > dung sai 10 mm
   ⇒ lỗ X dính phòng 79,98; khe cửa ra ngoài 1,4 m phòng 78,31 bị `dauXuyen` loại ⇒ rò ra ngoài; 7 cầu 2,1 m cắt hành lang tây. Còn chưa rõ: cầu cắt hành lang tây, dải trong phòng 78,31, sảnh 135,50, 137,97.

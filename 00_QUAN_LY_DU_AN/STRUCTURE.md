@@ -24,6 +24,7 @@ TKPCCC/
 │     ├─ tkpccc-kiem-luat-pdf/ · tkpccc-thuy-luc/ · tkpccc-bao-gia/ · tkpccc-huong-dan/   thẻ module (code ở 04_BACKEND/ 06_THAM_DINH_PDF/ 05_FRONTEND/)
 │     ├─ tkpccc-phoi-hop-model/   scripts/goi_gemini.py: gọi Gemini CLI không giao diện bóc PDF, Claude chỉ đọc JSON kết quả
 │     ├─ tkpccc-quan-ly-drive/    thẻ module Drive (code ở 10_DRIVE/)
+│     ├─ tkpccc-chia-phien/      một prompt → phiên điều phối tự mở phiên con đúng model + effort; luat_phien_con.md, mau_runbook.md
 │     └─ tkpccc-tra-quy-chuan/ · tkpccc-xong-dau-muc/   quy trình chung
 │
 ├─ 00_QUAN_LY_DU_AN/       QUẢN LÝ: STRUCTURE.md (file này) · TIEN_DO.md (việc đang làm, việc tiếp theo; cập nhật mỗi mốc, trước khi hết usage)
@@ -82,7 +83,7 @@ TKPCCC/
 │  │                         · 09_PCCC/ nhóm PCCC (01 rải thiết bị · 02 báo cháy · 03 chữa cháy · 04 sơ đồ · 05 thống kê) · 10 tiện ích · 11 bản quyền
 │  │                         · 12 bot chat (5 mục con) · 13 YouTube · 14 Hub · 15 thư viện block (dùng chung Kiến trúc · Xây dựng · PCCC); trong mỗi mục cad/ -> TKPCCC.Cad.dll, ui/ -> TKPCCC.UI.dll
 │  ├─ build.bat · cai_dat.bat · bin/   build DLL + TKPCCC.Mcp.exe, Hub, KeyGen (bin/ không commit) · liên kết bundle cho AutoCAD tự nạp
-│  └─ TKPCCC*.bundle/        gói AutoCAD tự nạp (DLL do build tạo; PCCC_Blocks.dwg, block_alias.json người dùng sửa)
+│  └─ TKPCCC*.bundle/        gói AutoCAD tự nạp (DLL do build tạo; PCCC_Blocks.dwg, block_alias.json người dùng sửa)
 ├─ 08_BANG_TINH/thuy_luc/  EXCEL MẪU THỦY LỰC (chép từ SKILL-PCCC-NEW): MAU_THUY_LUC_7336.xlsx, o_nhap.json (bản đồ ô nhập), vi_du/
 ├─ 09_SCRIPTS/             xuat_thuy_luc_excel.py (sửa F106 theo B.2.10.12) · kiem_lien_ket.py · chen_hang_cuoi.ps1, hoan_thien_excel.ps1 (UTF-8 có BOM)
 ├─ 10_DRIVE/               QUẢN LÝ GOOGLE DRIVE / ONEDRIVE: drive.py (quét, lịch sử, tìm, dựng cây hồ sơ, xếp file, hoàn tác, chia sẻ qua rclone),

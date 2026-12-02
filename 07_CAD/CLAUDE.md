@@ -9,7 +9,7 @@ Mở Claude Code tại gốc repo hay ngay tại `07_CAD/` đều làm việc đ
 - Tới 95 % hạn mức (người dùng dặn 2026-11-14, thay mức 90 % ngày 11/11; cấp toàn quyền tự làm tiếp): dừng, ghi `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push, hẹn giờ tới lúc reset rồi TỰ làm tiếp việc trong `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, không hỏi người dùng.
 - Skill riêng của CAD ở `07_CAD/.claude/skills/`: `tkpccc-ve-cad` (vẽ qua MCP), `tkpccc-cad-console` (build, kiểm thử, thêm lệnh). Agent riêng ở `07_CAD/.claude/agents/`
   (model và effort ghi ở frontmatter từng file, nguồn duy nhất). Người dùng chốt tối 2026-11-11 (thay các lời dặn trước trong ngày): VIẾT CODE bằng Opus (`cad-lap-trinh`; effort do Claude chọn theo việc:
-  high cho thuật toán và thao tác mới, medium cho sửa nhỏ); REVIEW, kiểm tra bằng Opus effort max (`cad-review`, một lần cuối mỗi mốc; người dùng dặn 2026-11-12 bỏ Fable); chạy dự án thật thì chia việc cho từng agent,
+  high cho thuật toán và thao tác mới, medium cho sửa nhỏ); REVIEW, kiểm tra theo `07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` (người dùng duyệt 2026-12-02, thay lời dặn 12/11 bỏ Fable: review mốc Fable 5.2 high, chế độ OPUS thì Opus max; `cad-review` một lần cuối mỗi mốc); chạy dự án thật thì chia việc cho từng agent,
   model hợp công việc, hợp token mà vẫn giữ chính xác. Phiên chính chỉ điều phối:
   | Agent | Việc | Được làm |
   |---|---|---|
@@ -18,6 +18,8 @@ Mở Claude Code tại gốc repo hay ngay tại `07_CAD/` đều làm việc đ
   | `cad-kiem` | soát bản vẽ sau khi vẽ: đếm, vùng hở, zone, đối chiếu luật | chỉ `doc`, `dem`, `anh`; ghi báo cáo kiểm |
   | `cad-lap-trinh` | sửa plugin C#, thêm thao tác spec và lệnh, chạy bộ test | sửa `07_CAD/05_NEN_TANG` … `15_THU_VIEN_BLOCK`, `07_CAD/04_KIEM_THU`, tài liệu CAD |
   | `cad-review` | review diff của một mốc + chạy lại test, báo CHẶN / NÊN SỬA / GHI CHÚ | chỉ đọc và chạy test, không sửa file |
+- Việc nhiều bước (người dùng duyệt 2026-12-02): người dùng chỉ gõ MỘT prompt; phiên nhận làm phiên điều phối, tự mở phiên con đúng model + effort theo vai
+  (skill `tkpccc-chia-phien`, `07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6). Phiên điều phối: việc dùng plugin Opus 5.5 high; việc sửa mã Fable 5.2 high (chế độ OPUS: Opus 5.5 max).
 - Cây thư mục ĐÁNH SỐ như gốc repo (người dùng giao 26/11), thêm gì thì đặt đúng chỗ và ghi 1 dòng vào `07_CAD/README.md`:
   `00_QUAN_LY_DU_AN/` tiến độ, nhật ký, kế hoạch · `01_TRI_THUC_VE/` ĐẦU NGUỒN tri thức vẽ cho mọi AI (`nhan_dang/` đọc bản vẽ, `ve/` vẽ + quy ước layer, `mau/` bằng chứng học từ bản mẫu; mục lục `01_TRI_THUC_VE/README.md`) · `02_LUAT_VE/` luật nối tới quy chuẩn · `03_DU_LIEU_VE/` dữ liệu vẽ · `04_KIEM_THU/` kiểm thử.
   Từ `05_NEN_TANG/` tới `15_THU_VIEN_BLOCK/`: MỖI SỐ MỘT HẠNG MỤC TÍNH NĂNG; mọi hạng mục riêng của PCCC gom trong nhóm `09_PCCC/` (`01_RAI_THIET_BI` … `05_THONG_KE`, người dùng giao 26/11 chiều; thư viện block `15_THU_VIEN_BLOCK` dùng chung mọi lĩnh vực) của plugin PCCC, bot chat (`12_BOT_CHAT/` chia 5 mục con), YouTube, Hub. Sửa tính năng nào chỉ đọc, chỉ sửa thư mục đó (bảng ở `07_CAD/README.md`).

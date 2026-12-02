@@ -2,12 +2,14 @@
 
 Người dùng 01/12/2026 ~23:30: **"không cần sửa. lưu tiến độ và history đi. lần sau tôi gọi rồi chạy thôi"**. Nên: mã KHÔNG đổi (cây sạch, không có commit mã mới sau `26ff9ad`); điều tra + workflow sửa đã soạn sẵn, chờ gọi.
 
-## 0. LẦN SAU NGƯỜI DÙNG GỌI "tiếp tục sửa báo cháy" → LÀM THẾ NÀY
-1. Đọc 3 file cùng lúc: `TIEN_DO.md` (việc còn dở của vòng 1: S11, N1, N2, C5..., ngưỡng thời gian 15 s theo máy), `LICH_SU.md` (mục 2026-12-01 tối), và file này.
-2. Chạy workflow đã soạn: `Workflow({scriptPath: "12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/workflow_truonghoc.js"})` (đường dẫn tuyệt đối theo máy; bản gốc cũng ở
+## 0. LẦN SAU NGƯỜI DÙNG GỌI "tiếp tục sửa báo cháy" → LÀM THẾ NÀY (sửa 02/12: chia phiên tự động thay workflow)
+1. Chạy runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` ở chế độ TỰ ĐỘNG (`PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh
+   làm phiên điều phối (Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max), runbook còn CHỜ DUYỆT thì hỏi người dùng "chốt theo đề xuất?" một lần,
+   làm "Việc khi duyệt", rồi tự mở P1 ∥ P2 … P8. Các phiên đọc file này (mục 2–6) khi runbook bảo. Kiểm độc lập, ảnh, sổ sách, push: việc của P8.
+2. Workflow CŨ dưới đây KHÔNG dùng nữa (BASE cũ, không có sổ / nhật ký để làm tiếp khi bị ngắt), chỉ giữ để nhớ: `Workflow({scriptPath: "12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/workflow_truonghoc.js"})` (đường dẫn tuyệt đối theo máy; bản gốc cũng ở
    `C:\Users\ADMIN\.claude\projects\...\workflows\scripts\truonghoc-dxf-sua-wf_74551ecc-080.js`). Trước khi chạy: đổi `GOC` nếu không phải máy ADMIN, đặt `BASE` = HEAD lúc đó, kiểm `git status` không có diff lạ trong `07_CAD/`.
    Workflow = 2 agent cad-lap-trinh (Opus, effort high) tuần tự → cad-review (Opus, max, một lần) → agent sửa CHẶN nếu có. Đã chạy thử ~6 phút (agent 1 mới đọc + vẽ vài ảnh soi `truonghoc_01_12/sua1/anh/soi/`), dừng bằng TaskStop theo lời người dùng, không sửa gì trong mã.
-3. Sau workflow: phiên chính chạy lại độc lập chay_thu + thu_mcp (đặt `$env:ACAD_DIR='F:\Autodesk\AutoCAD 2021'` trong CÙNG lệnh), xem ảnh truonghoc, ghi lại TIEN_DO + LICH_SU + file này, commit đúng file, push.
+3. (Cũ, theo workflow) Sau workflow: phiên chính chạy lại độc lập chay_thu + thu_mcp (đặt `$env:ACAD_DIR='F:\Autodesk\AutoCAD 2021'` trong CÙNG lệnh), xem ảnh truonghoc, ghi lại TIEN_DO + LICH_SU + file này, commit đúng file, push.
 4. Việc còn dở khác của vòng 1 (kiểm lại cad-review + soát ảnh, `build.bat`, `thu_gui.ps1`, ảnh gửi người dùng chốt) vẫn như đầu `TIEN_DO.md`.
 - Máy ADMIN: SECURELOAD = 0 (người dùng đặt; Claude không đổi được) — **người dùng nhớ trả về "1" khi xong việc**.
 

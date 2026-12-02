@@ -16,7 +16,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ build.bat · cai_dat.bat   build mọi DLL + exe, chép dữ liệu vào bundle · liên kết 3 bundle vào %APPDATA%\Autodesk\ApplicationPlugins (`/lai` build tự gọi, `/go` gỡ)
 ├─ TKPCCC.bundle/ · TKPCCC_BotChat.bundle/ · TKPCCC_YouTube.bundle/   gói AutoCAD tự nạp + kết quả build (giữ ở gốc: liên kết AutoCAD và Hub trỏ tới đây)
 │
-├─ 00_QUAN_LY_DU_AN/     TIEN_DO.md · LICH_SU.md · TRUONGHOC_DXF.md (điều tra truonghoc.dxf + workflow sửa soạn sẵn; đọc cùng TIEN_DO khi "tiếp tục sửa báo cháy") · KE_HOACH.md · HUONG_DAN_SU_DUNG.md (hướng dẫn kỹ sư: cài, mọi lệnh, mã, layer; sửa lệnh thì sửa cả file này + `DS_LENH`) · viec/ (phiếu việc cũ)
+├─ 00_QUAN_LY_DU_AN/     TIEN_DO.md · LICH_SU.md · TRUONGHOC_DXF.md (điều tra truonghoc.dxf; đọc cùng TIEN_DO khi "tiếp tục sửa báo cháy") · PHIEN_TRUONGHOC.md (runbook chia phiên mốc truonghoc) · PHAN_VAI_MODEL.md (phân vai model, chia phiên, chạy tự động một prompt) · KE_HOACH.md · HUONG_DAN_SU_DUNG.md (hướng dẫn kỹ sư: cài, mọi lệnh, mã, layer; sửa lệnh thì sửa cả file này + `DS_LENH`) · viec/ (phiếu việc cũ)
 ├─ 01_TRI_THUC_VE/       ĐẦU NGUỒN tri thức vẽ cho MỌI AI (mục lục README.md): TU_VUNG.md (từ vựng spec) · vi_du/ · nhan_dang/ (đọc bản vẽ) · ve/ (vẽ + quy ước layer) · mau/ (bằng chứng từ bản mẫu)
 ├─ 02_LUAT_VE/           LUAT.md: việc trên CAD ↔ file quy chuẩn nguyên văn ↔ skill, agent
 ├─ 03_DU_LIEU_VE/        ban_quyen/ (cau_hinh_ban_quyen.json, khoa_cong_khai.xml; khoá riêng KHÔNG ở repo) · ky_hieu/ (ky_hieu.json) · block/ · ong/ · bom/ · mau/ (chờ file người dùng)

@@ -37,7 +37,8 @@ EXT = r'(?:md|py|ts|cs|json|jsonl|ps1|bat|yaml|yml|xlsx|dwg|lsp|txt|mjs|js|html|
 SINH = {'doi_chieu.json', 'doi_chieu.xlsx', 'quy_tac_agent.md', 'cong_trinh.md', 'bang_doi_chieu.md', 'findings.jsonl', 'don_gia.json', 'khao_sat.json',
         'khoi_luong.json', 'tom_tat.json', 'claude_xet.json', 'so_lieu.json', 'mat_bang.json', 'du_an.json', 'block_alias.json', 'phim_tat.txt',
         'report.md', 'cong_trinh.pdf', 'mcp.json', 'hardcopy.log', 'plot.log', 'thoat_nan.py', 'SKILL_quy_trinh_tham_dinh.md',
-        'b1_truc.json', 'b2_tuong.json', 'b3_chi_tiet.json', 'b4_thiet_bi.json', 'b5_tuyen.json', 'b6_so_do.json', 'LICH_SU_DRIVE.md'}
+        'b1_truc.json', 'b2_tuong.json', 'b3_chi_tiet.json', 'b4_thiet_bi.json', 'b5_tuyen.json', 'b6_so_do.json', 'LICH_SU_DRIVE.md',
+        'bao_cao.md', 'nhat_ky.md', 'SO_PHIEN.md', 'dieu_phoi.md'}   # file phiên con / phiên điều phối ghi vào 12_KET_QUA (skill tkpccc-chia-phien)
 NGOAI_REPO = {'03_DU_LIEU/bang', '03_DU_LIEU/ban_ve_mau', 'skills/SKILL_quy_trinh_tham_dinh.md'}   # co o repo SKILL-PCCC-NEW, khong chep sang
 
 
@@ -233,7 +234,7 @@ def khung(f):
 
 
 def phep10():
-    phu_tro = {'tkpccc-bang-doi-chieu', 'tkpccc-ghi-chu-ban-ve', 'tkpccc-tra-quy-chuan', 'tkpccc-phoi-hop-model'}  # CLAUDE.md: không đặt model
+    phu_tro = {'tkpccc-bang-doi-chieu', 'tkpccc-ghi-chu-ban-ve', 'tkpccc-tra-quy-chuan', 'tkpccc-phoi-hop-model', 'tkpccc-chia-phien'}  # CLAUDE.md: không đặt model
     for f in tep('.claude/skills/*/SKILL.md', '07_CAD/.claude/skills/*/SKILL.md', '.claude/agents/*.md', '07_CAD/.claude/agents/*.md'):
         kh = khung(f)
         ten = kh.get('name', '')

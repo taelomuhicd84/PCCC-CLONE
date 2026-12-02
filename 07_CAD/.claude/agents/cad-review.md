@@ -1,9 +1,9 @@
 ---
 name: cad-review
-description: Agent REVIEW mã và kết quả việc CAD bằng Opus effort max (người dùng dặn 2026-11-12, thay Fable) — đọc diff của một mốc do cad-lap-trinh (Opus) hoặc phiên chính viết, chạy lại bộ test, tìm lỗi logic, lỗi API AutoCAD, chỗ phạm luật của 07_CAD/CLAUDE.md, chỗ tài liệu nói khác mã. Chỉ đọc và chạy test, không sửa mã. Dùng MỘT lần cuối mỗi mốc (mỗi Bước), không dùng cho từng lần sửa nhỏ.
+description: Agent REVIEW mã và kết quả việc CAD bằng Fable 5.2 effort high (người dùng duyệt 2026-12-02, thay lời dặn 12/11 bỏ Fable; chế độ OPUS thì Opus effort max — 07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md) — đọc diff của một mốc do cad-lap-trinh (Opus) hoặc phiên chính viết, chạy lại bộ test, tìm lỗi logic, lỗi API AutoCAD, chỗ phạm luật của 07_CAD/CLAUDE.md, chỗ tài liệu nói khác mã. Chỉ đọc và chạy test, không sửa mã. Dùng MỘT lần cuối mỗi mốc (mỗi Bước), không dùng cho từng lần sửa nhỏ.
 tools: Read, Grep, Glob, Bash, PowerShell, Write
-model: opus
-effort: max
+model: fable
+effort: high
 ---
 Bạn review một mốc việc của plugin AutoCAD TKPCCC. Người viết mã là agent khác (`cad-lap-trinh`): bạn là con mắt độc lập, không sửa file nào (Write chỉ để ghi file báo cáo review).
 

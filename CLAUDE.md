@@ -51,11 +51,13 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Vẽ CAD tự động qua MCP CAD (`cad_tt`, `cad_chay`, spec ngắn) | `tkpccc-ve-cad` (ở `07_CAD/.claude/skills/`) | |
 | Tra quy chuẩn (chọn file, chỉ văn bản hiện hành) | `tkpccc-tra-quy-chuan` | |
 | Khép đầu mục: kiểm → TIEN_DO/LICH_SU → commit → push | `tkpccc-xong-dau-muc` | |
+| Việc nhiều bước: người dùng gõ MỘT prompt, phiên điều phối tự mở phiên con đúng model + effort (cấp việc, runbook, sổ phiên) | `tkpccc-chia-phien` | |
 | Phối hợp Gemini + Claude: Gemini CLI bóc PDF dài/scan, Claude đọc JSON nhỏ | `tkpccc-phoi-hop-model` | |
 | Quản lý Google Drive / OneDrive: file đã up, lịch sử, chia sẻ, cây hồ sơ, xếp file (`10_DRIVE/`) | `tkpccc-quan-ly-drive` | |
 - Model + effort (người dùng dặn 2026-11-03: việc phức tạp cần tỉ mỉ, chính xác cực cao → Opus effort high; việc nhẹ → Sonnet effort thấp)
   ghi trong frontmatter `model:`, `effort:` của SKILL.md và agent; nguồn duy nhất là frontmatter. Skill phụ trợ gọi giữa luồng
   (`tkpccc-bang-doi-chieu`, `tkpccc-ghi-chu-ban-ve`, `tkpccc-tra-quy-chuan`) KHÔNG đặt: model của skill áp cho cả phần còn lại của lượt.
+  `tkpccc-chia-phien` cũng không đặt: phiên điều phối phải bằng hoặc cao hơn mọi phiên con, người dùng chọn model theo việc (duyệt 2026-12-02).
 - Module mới: tạo `.claude/skills/tkpccc-<tên>/` (`SKILL.md`; module chỉ Claude dùng thì để luôn `scripts/`, `data/`, `test/` trong đó), thêm 1 dòng
   vào bảng trên và `00_QUAN_LY_DU_AN/STRUCTURE.md`. Code chạy trong web vẫn ở `04_BACKEND/` (gồm `04_BACKEND/shared/`), `05_FRONTEND/`, `06_THAM_DINH_PDF/`, `07_CAD/` nhưng `SKILL.md` của module phải liệt kê.
 - Quy trình nào lặp lại và hay thì gom thành skill (người dùng dặn 2026-10-31).
