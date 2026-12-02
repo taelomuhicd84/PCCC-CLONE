@@ -1,9 +1,22 @@
 # Tiến độ CAD (riêng cho thư mục 07_CAD/)
 
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
-Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
-**Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc truonghoc theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook còn CHỜ DUYỆT thì hỏi một câu "chốt theo đề xuất?"; làm "Việc khi duyệt" rồi tự mở P1 ∥ P2 … P8 (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
+Luật: dùng tới 98 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
+**Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook còn CHỜ DUYỆT thì hỏi một câu "chốt theo đề xuất?"; làm "Việc khi duyệt" rồi tự mở P1 ∥ P2 … P8 (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
+
+## 02/12 ~14:05 (MÁY HP): mốc sửa plugin VUNG_TRUONGHOC_NHAPHO — runbook gộp truonghoc + luật nhà phố L1–L8 (95abc48), CHỜ NGƯỜI DÙNG DUYỆT (chế độ OPUS)
+- Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (giữ tên file): P1 thiết kế (Opus xhigh) ∥ P2 baseline + ảnh trước (Sonnet low) → P3 sửa khép
+  mặt truonghoc + L1 + L2 (Opus high) → P4 kiểm chéo (Opus high) → CỔNG ẢNH 1 → P5 mỗi luật một phiên L3 → L8 → L4 → L5 → L6 → L7 → TH (Opus high;
+  L4, L6 medium) → P6 review + soát ảnh (Opus max) → (P7) → CỔNG ẢNH 2 → P8 đóng mốc (Sonnet medium). Phiên điều phối: Opus 5.5 max.
+- Ca chay_thu lấy hình ở `12_KET_QUA/VUNG_MAU_NHAPHO/P3_ly_do/ly_do_vung.md`. Kỳ vọng đổi biết trước: nhà phố gốc 10,17 → 9,84 (L1); ô X lửng 19,68
+  thành không vùng (L5); sảnh 2,5 không vùng + E46 (L6; hình E46 không có cửa cánh hành lang–sảnh ⇒ P1 chốt ca dương hay âm); P.giặt ≈ 3,87, E65 / E80
+  hành lang L / U (L8).
+- Cổng ảnh: khung 3–7 (4, 5 là Karaoke), TESTVUNGBCHAY / nhà phố, truonghoc có thể đổi ⇒ người dùng duyệt ảnh trước / sau sau P4 và sau P6.
+- Lúc lập: 5 giờ 29 %, tuần 74 % (reset tuần 20:00 hôm nay). `get_usage` báo phiên desktop tự compact ở 97 % (env 40 % chưa có tác dụng) ⇒ phiên con
+  tự dừng ở 40 % ngữ cảnh.
+- TIẾP: người dùng duyệt ("chốt theo đề xuất") + trả lời 3 câu L8 cuối mục VÙNG MẪU NHÀ PHỐ (hoặc dùng mặc định) ⇒ phiên điều phối làm "Việc khi duyệt",
+  mở P1 ∥ P2.
 
 ## 02/12 ~13:28 (MÁY HP): VUNG_MAU_NHAPHO — người dùng chốt đủ; P3 XONG (bảng lý do có / không vùng + luật L1–L7); chờ người dùng chốt 2 câu + duyệt mốc sửa plugin; luật hạn mức 98 %, compact 40 %
 - Chốt: ô X không thang ⇒ không vùng (P13, P19, P21; plugin còn gộp sai P19 qua lan can sang ram); sảnh thang bộ lửng P15 không vùng, không gộp; ô X có

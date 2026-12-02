@@ -1132,3 +1132,9 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - P3 (Opus xhigh, phiên `vungmau-p2`, 13:11 → 13:26, commit 9bb92a7): bảng lý do có / không vùng mọi ô hai tầng + luật L1–L7 vào `nhan_dang/phong_vung.md`;
   đánh dấu THAY luật cũ trái chốt (28/11 (4), E46, phong_ten P.giặt). Kiểm liên kết 0 lỗi; không sửa mã.
 - Phiên điều phối thêm dòng trỏ L5 / L6 vào `nhan_dang/cua_thang_khu.md` mục Thang; 2 câu P3 chờ người dùng chốt.
+
+## 02/12 ~14:05 (máy HP) — runbook mốc VUNG_TRUONGHOC_NHAPHO (gộp truonghoc + luật nhà phố L1–L8)
+- Phiên điều phối (Opus 5.5 max, skill `tkpccc-chia-phien`) sửa `PHIEN_TRUONGHOC.md` thành runbook chung của mốc (commit 95abc48): L1 + L2 sửa chung khép
+  ô cửa truonghoc ở P3; L3–L8 mỗi luật một bước P5 (L8 ngay sau L3 vì L8 cắt GIAN của L3), P5-TH phần truonghoc còn lại; ca chay_thu lấy hình
+  `ly_do_vung.md`; 2 cổng ảnh người dùng duyệt trước / sau; bảng model hai chế độ (đang OPUS). Đưa L8 (`b677cc1`) vào runbook. Kiểm liên kết 0 lỗi.
+- TIEN_DO khối đầu: dòng lệnh "tiếp tục sửa báo cháy" trỏ mốc gộp; luật dừng 90 % → 98 % (khớp QUY TẮC SỐ 1 02/12). Chờ người dùng duyệt; chưa mở phiên con.
