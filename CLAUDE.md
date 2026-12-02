@@ -9,13 +9,14 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-01 (người dùng dặn, THẮNG mọi mức ở dưới, áp cho MỌI việc trong dự án, kể cả `07_CAD/`):**
-  - Cửa sổ 5 giờ chạm **90 %** (thông báo hạn mức trong phiên, hoặc `get_usage` nếu có) ⇒ dừng ở task gần nhất (workflow đang chạy: dừng workflow,
+- **Cập nhật 2026-12-02 (người dùng dặn, thay mức 90 % và 350k của 01/12; THẮNG mọi mức ở dưới, áp cho MỌI việc trong dự án, kể cả `07_CAD/`):**
+  - Cửa sổ 5 giờ chạm **98 %** (thông báo hạn mức trong phiên, hoặc `get_usage` nếu có) ⇒ dừng ở task gần nhất (workflow đang chạy: dừng workflow,
     phần agent làm dở để nguyên cây làm việc), ghi TIEN_DO + LICH_SU (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.
   - Hạn mức 5 giờ reset ⇒ TỰ chạy tiếp, KHÔNG hỏi, không xin quyền (người dùng cấp toàn quyền): hẹn CronCreate một lần vài phút sau giờ reset;
-    chạy tới khi chạm 90 % lần sau, lặp lại tới khi xong.
-  - Ngữ cảnh phiên **> 350k token** ⇒ ghi tiến độ rồi compact hoặc sang phiên mới, tránh phí token. Agent / workflow cũng vậy: ngữ cảnh agent quá
-    350k thì dừng ở việc gần nhất, ghi `bao_cao.md` (dở ở đâu, bước tiếp), để agent mới làm tiếp từ đó.
+    chạy tới khi chạm 98 % lần sau, lặp lại tới khi xong.
+  - Ngữ cảnh phiên tới **40 % cửa sổ (hoặc 400k token, mức nào tới trước)** ⇒ compact: app tự làm nhờ env `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`
+    (`~/.claude/settings.json`; máy chưa đặt thì ghi tiến độ rồi compact tay hoặc sang phiên mới). Agent / workflow cũng vậy: ngữ cảnh agent tới
+    mức đó thì dừng ở việc gần nhất, ghi `bao_cao.md` (dở ở đâu, bước tiếp), để agent mới làm tiếp từ đó.
   - Phiên VS Code không có `get_usage`; extension `11_TIEN_ICH/vscode-usage` chỉ nhập % tay ⇒ dựa vào thông báo hạn mức, lỗi 429 và lịch kiểm định kỳ.
 - Kiểm `get_usage` (ccd_session_mgmt) đầu phiên, sau mỗi việc lớn, trước khi mở agent và giữa các lượt agent.
 - Cửa sổ 5 giờ (hoặc tuần) ≥ 85 % ⇒ **dừng ngay ở việc đang làm**: ghi `00_QUAN_LY_DU_AN/TIEN_DO.md` (dở ở đâu, bước tiếp theo cụ thể, đủ để phiên mới

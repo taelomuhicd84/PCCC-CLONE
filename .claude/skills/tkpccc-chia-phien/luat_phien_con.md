@@ -8,7 +8,7 @@ Nguồn: skill `tkpccc-chia-phien` (người dùng duyệt 02/12/2026); quy trì
 2. Kiểm model (dòng "powered by" trong system prompt) khớp cổng của prompt (nhãn / bảng CHẾ ĐỘ MODEL của runbook). Sai ⇒ ghi sổ
    "DỪNG — sai model", dừng. Effort không tự kiểm được (phiên điều phối hoặc người dùng đặt).
 3. Hạn mức: ToolSearch `select:mcp__ccd_session_mgmt__get_usage` rồi gọi; không có (VS Code) thì dựa vào thông báo hạn mức / lỗi 429.
-   Đã ≥ 90 % cửa sổ 5 giờ ⇒ làm theo mục 4.
+   Đã ≥ 98 % cửa sổ 5 giờ ⇒ làm theo mục 4.
 4. Sổ: trạng thái một bước = dòng CUỐI của bước đó. Kiểm cổng theo prompt; sai / thiếu ⇒ dừng, báo.
 5. Dòng cuối của CHÍNH bước mình là ĐANG CHẠY hoặc DỪNG ⇒ LÀM TIẾP: đọc `nhat_ky.md` + `bao_cao.md` của bước (nếu có) + `git status` + `git diff`;
    diff trong file của mốc là của lượt trước (không phải CAY BAN); không làm lại bước đã ghi xong.
@@ -38,10 +38,10 @@ Nguồn: skill `tkpccc-chia-phien` (người dùng duyệt 02/12/2026); quy trì
   đang mở; chỉ MỘT phiên vẽ vào AutoCAD một lúc; không sửa file bản vẽ gốc của người dùng.
 
 ## 4. Hạn mức
-- Cửa sổ 5 giờ ≥ 90 % hoặc ngữ cảnh > 350k token ⇒ dừng ở bước nhỏ gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây);
+- Cửa sổ 5 giờ ≥ 98 % hoặc ngữ cảnh tới 40 % cửa sổ mà app chưa tự compact ⇒ dừng ở bước nhỏ gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây);
   báo cáo + sổ "DỪNG — hạn mức" / "DỪNG — ngữ cảnh" (dở ở đâu, bước tiếp cụ thể).
 - CÁCH CHẠY: TỰ ĐỘNG (dòng TRẠNG THÁI runbook): KHÔNG tự hẹn giờ; kết thúc lượt, phiên điều phối lo chạy tiếp.
-- CÁCH CHẠY: TAY: ngữ cảnh < 350k ⇒ CronCreate MỘT lần vài phút sau `resetsAt` trong CHÍNH phiên để làm tiếp (QUY TẮC SỐ 1); ≥ 350k ⇒ không hẹn,
+- CÁCH CHẠY: TAY: ngữ cảnh < 40 % ⇒ CronCreate MỘT lần vài phút sau `resetsAt` trong CHÍNH phiên để làm tiếp (QUY TẮC SỐ 1); ≥ 40 % ⇒ không hẹn,
   báo người dùng dán lại đúng prompt vào phiên mới.
 - Tuần: theo runbook; mặc định ≥ 75 % bỏ bước kiểm chéo nhẹ, ≥ 85 % xong bước đang chạy thì dừng chờ reset tuần.
 - QUY TẮC SỐ 1 trong chuỗi: runbook ghi đã duyệt ngoại lệ thì bước giữa chuỗi không ghi TIEN_DO / LICH_SU, không push (trạng thái ở sổ + nhật ký +

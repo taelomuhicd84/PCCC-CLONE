@@ -5,6 +5,18 @@ Luật: dùng tới 90 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc truonghoc theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook còn CHỜ DUYỆT thì hỏi một câu "chốt theo đề xuất?"; làm "Việc khi duyệt" rồi tự mở P1 ∥ P2 … P8 (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 02/12 ~13:09 (MÁY HP): VUNG_MAU_NHAPHO — người dùng chốt đủ; P3 (lý do có / không vùng + ghi luật) chạy sau reset 13:00; luật hạn mức 98 %, compact 40 %
+- Chốt: ô X không thang ⇒ không vùng (P13, P19, P21; plugin còn gộp sai P19 qua lan can sang ram); sảnh thang bộ lửng P15 không vùng, không gộp; ô X có
+  thang ⇒ tầng cao nhất vùng ôm toàn bộ (U14); P9, P20 mặt tiền hở ⇒ ngoài nhà; gộp L1 + L2 vào mốc sửa truonghoc. Chi tiết: runbook
+  `07_CAD/00_QUAN_LY_DU_AN/PHIEN_VUNG_MAU_NHAPHO.md` mục P3.
+- Người dùng yêu cầu: hiểu lý do từng ô có / không vùng thành điều kiện plugin đọc được (dùng plugin tối đa, hạn chế AI).
+- Luật mới (người dùng dặn 02/12; `CLAUDE.md` gốc QUY TẮC SỐ 1, `07_CAD/CLAUDE.md`, skill `tkpccc-chia-phien`, hai runbook): dừng ở 98 % cửa sổ 5 giờ
+  (thay 90 %), reset thì tự chạy tiếp; ngữ cảnh 40 % (hoặc 400k) ⇒ compact. Máy HP đã đặt env `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` trong
+  `~/.claude/settings.json` (máy ADMIN chưa đặt).
+- TIẾP: 13:04 phiên điều phối nhắn phiên `vungmau-p2` làm P3 (Opus xhigh) ⇒ `12_KET_QUA/VUNG_MAU_NHAPHO/P3_ly_do/ly_do_vung.md` + luật vào
+  `01_TRI_THUC_VE/nhan_dang/phong_vung.md` ⇒ báo người dùng ⇒ lập mốc sửa plugin cấp 3 (L1 + L2 gộp truonghoc; ô X, sảnh thang, mặt tiền hở, bếp mở,
+  thang hở), chế độ OPUS.
+
 ## 02/12 ~11:50 (MÁY HP): mốc VUNG_MAU_NHAPHO — đối chiếu vùng mẫu người dùng vẽ tay với vùng plugin, P1 + P2 XONG, CHỜ NGƯỜI DÙNG CHỐT 5 CÂU (chế độ OPUS)
 - Người dùng gửi `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (vùng mẫu = polyline layer 0 trắng): "xem và đối chiếu bạn sai gì,
   học được gì ... Sử dụng opus thay fable". Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_VUNG_MAU_NHAPHO.md` (df06e4a), sổ + nhật ký điều phối

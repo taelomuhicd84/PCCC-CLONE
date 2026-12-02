@@ -30,7 +30,7 @@ hơn), người dùng chọn trong menu theo việc (bảng mục 6); model củ
 - Thư mục mốc (không commit): sổ `12_KET_QUA/<mốc>/SO_PHIEN.md`, nhật ký điều phối `12_KET_QUA/<mốc>/dieu_phoi.md`, mỗi bước một thư mục
   `12_KET_QUA/<mốc>/P<n>_<tên>/` (nhật ký, báo cáo, log, ảnh).
 - Nhật ký điều phối: mỗi lần mở / nhắn lại phiên con một dòng `hh:mm | bước | id phiên | model · effort | mở / nhắn lại | ghi chú`; phiên điều phối
-  mới (khi phiên cũ > 350k) đọc nó + sổ để làm tiếp.
+  mới (khi phiên cũ tới 40 % ngữ cảnh mà app chưa tự compact) đọc nó + sổ để làm tiếp.
 - Tên `<MOC>`: chữ in không dấu, ngắn, nói rõ việc + bản vẽ (vd `RAI_BC_T2_NHAPHO`).
 
 ## Việc ngoài CAD

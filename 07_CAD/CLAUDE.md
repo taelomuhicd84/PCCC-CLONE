@@ -4,7 +4,7 @@ Luật chung nằm ở `CLAUDE.md` gốc repo và vẫn áp dụng. File này ch
 Mở Claude Code tại gốc repo hay ngay tại `07_CAD/` đều làm việc được (`07_CAD/.mcp.json`, `07_CAD/.claude/`).
 
 - **Phiên mới: đọc `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` trước.** Bản đồ thư mục và "sửa gì vào đâu": `07_CAD/README.md`. Kế hoạch tổng: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
-- **Cập nhật 2026-12-01 (thắng 2 dòng dưới):** chạm 90 % cửa sổ 5 giờ thì dừng task gần nhất, ghi 2 file tiến độ + lịch sử CAD, commit, push; reset thì tự chạy tiếp không hỏi; ngữ cảnh phiên / agent > 350k token thì compact hoặc sang phiên mới. Luật đủ: `CLAUDE.md` gốc, QUY TẮC SỐ 1.
+- **Cập nhật 2026-12-02 (thắng các dòng dưới):** chạm 98 % cửa sổ 5 giờ thì dừng task gần nhất, ghi 2 file tiến độ + lịch sử CAD, commit, push; reset thì tự chạy tiếp không hỏi; ngữ cảnh phiên / agent tới 40 % cửa sổ (hoặc 400k token) thì compact (app tự làm nhờ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`). Luật đủ: `CLAUDE.md` gốc, QUY TẮC SỐ 1.
 - Cập nhật 2026-11-16 (thắng dòng dưới): tới 95–98 % dừng task gần nhất, ghi `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit; reset thì làm tiếp ở phiên nhánh ngữ cảnh sạch, không hỏi (luật đủ ở `CLAUDE.md` gốc).
 - Tới 95 % hạn mức (người dùng dặn 2026-11-14, thay mức 90 % ngày 11/11; cấp toàn quyền tự làm tiếp): dừng, ghi `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push, hẹn giờ tới lúc reset rồi TỰ làm tiếp việc trong `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, không hỏi người dùng.
 - Skill riêng của CAD ở `07_CAD/.claude/skills/`: `tkpccc-ve-cad` (vẽ qua MCP), `tkpccc-cad-console` (build, kiểm thử, thêm lệnh). Agent riêng ở `07_CAD/.claude/agents/`

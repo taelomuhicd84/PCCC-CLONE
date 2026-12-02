@@ -10,6 +10,7 @@ Thứ tự: P1 dữ liệu (Sonnet) → P2 đối chiếu + rút luật (Opus) �
 | Phiên | Chế độ FABLE | Chế độ OPUS (đang dùng) |
 |---|---|---|
 | P2 đối chiếu + rút luật | Fable 5.2 · high | Opus 5.5 · xhigh |
+| P3 lý do có / không vùng + ghi luật | Fable 5.2 · high | Opus 5.5 · xhigh |
 
 ## A. Prompt từng phiên
 P1 — Sonnet 5.5 · low:
@@ -44,7 +45,7 @@ mép vùng plugin CHƯA SÁT MẶT TƯỜNG. Cần: plugin sai ở đâu so vớ
 `dump.ps1 -Dwg <dwg> -Out <txt> [-Hop "x0 y0 x1 y1"]` (dump nét / chữ / block), `ve2.py` (vẽ ảnh vùng trên nền dump). Spec `doc` `gi:"vung"`
 `l:"0"` đọc polyline kín layer 0 kèm đỉnh + m²; `doc` `gi:"dt"` cho màu (`mau`, chỉ khi khác ByLayer). Máy không có shapely / ezdxf: dùng numpy +
 `matplotlib.path`. Hộp cả hai tầng trong `nha pho.dwg`: `[-5000,-5000,75000,20000]` (tầng 1 bên trái, tầng lửng bên phải).
-**QUY TẮC SỐ 1.** P1, P2 chạm 90 % cửa sổ 5 giờ ⇒ ghi báo cáo + sổ "DỪNG — hạn mức", kết thúc lượt (không hẹn giờ); phiên điều phối ghi TIEN_DO +
+**QUY TẮC SỐ 1.** P1, P2, P3 chạm 98 % cửa sổ 5 giờ ⇒ ghi báo cáo + sổ "DỪNG — hạn mức", kết thúc lượt (không hẹn giờ); phiên điều phối ghi TIEN_DO +
 LICH_SU CAD, commit, push (một chỗ ghi). P1, P2 không ghi TIEN_DO / LICH_SU, không push.
 **Ngưỡng đối chiếu.** KHỚP: Hausdorff hai biên ≤ 50 mm. LỆCH MÉP: > 50 mm và IoU ≥ 0,8. KHÁC: IoU < 0,8, hoặc một vùng mẫu ứng nhiều vùng plugin
 (hoặc ngược lại). THIẾU: vùng mẫu không có vùng plugin chồng ≥ 20 %. THỪA: vùng plugin không có vùng mẫu chồng ≥ 20 %.
@@ -84,3 +85,22 @@ phố trong `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/CHOT_NGUOI_DUNG.md` (grep "n
    + đường dẫn ảnh, ngày 02/12) vào `07_CAD/01_TRI_THUC_VE/mau/hoc-vung-mau-nha-pho.md` + một dòng bảng `mau/README.md`. KHÔNG sửa `nhan_dang/`.
 5. Commit đúng 2 file trong `07_CAD/01_TRI_THUC_VE/mau/` (message `CAD VUNG_MAU_NHAPHO P2: ...`), không push.
 Đạt khi: mọi chỗ khác của P1 có gốc + loại; luật có ca dương / âm; ≤ 5 câu chốt có đề xuất mặc định. Ghi sổ: XONG.
+
+### P3 · Opus 5.5 · xhigh (chế độ OPUS) — LÝ DO CÓ / KHÔNG VÙNG + GHI LUẬT (≤ 60 phút) — thư mục `VM/P3_ly_do/`
+Chạy tiếp trong phiên P2 (`vungmau-p2`, đã có ngữ cảnh đối chiếu); phiên điều phối dán nguyên mục này làm prompt. Người dùng chốt 02/12 ~12:35:
+1. Ô X (thông tầng) KHÔNG có thang ⇒ tầng đó không có sàn ⇒ không vùng (P13, P19, P21). Plugin còn nhận sai hình P19: gộp ô X với dải sát ram dốc
+   (vượt qua nét lan can) rồi khoét ram (22 → 19,68 m²).
+2. Sảnh trước thang bộ lửng (P15) "có gì đâu" ⇒ không vùng riêng, cũng không gộp vào hành lang.
+3. Thang hở: ô X thông tầng CÓ thang ⇒ ở tầng cao nhất vùng ôm toàn bộ ô X, cả thang (U14); tầng dưới của ô X đó không vùng.
+4. P9 (tầng 1) mặt tiền hở, không cửa nào che chắn ⇒ ngoài nhà, không vùng. P20 (lửng, trên P9) cũng ngoài nhà, không vùng.
+5. Gộp L1 + L2 (mép vùng theo mặt tường phía phòng, khép ô cửa phía phòng) vào mốc sửa truonghoc.
+Người dùng muốn dùng plugin tối đa, hạn chế AI ⇒ mỗi luật là ĐIỀU KIỆN plugin đọc được từ bản vẽ (nét, lớp, block, chữ, cung cửa, bậc thang, nét X,
+cạnh hở không tường / cửa / cửa sổ, diện tích), không phán đoán.
+Việc:
+1. `VM/P3_ly_do/ly_do_vung.md`: bảng MỌI ô của hai tầng (U1–U14, P1–P21 và ô không vùng ở cả hai bên: sân trước, thang, WC, phòng nhỏ dưới P13…):
+   ô · có vùng? · lý do · dấu hiệu plugin đọc được · luật (mã L1–L6 hoặc luật cũ, file:mục) · plugin hiện làm gì · cần sửa gì.
+2. Ghi luật đã chốt vào `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` (điều kiện → hành động, ca dương / âm; sửa luật cũ trái chốt: 28/11 "ô X là vùng"
+   chỉ còn cho ô X có thang, L7 20/11 khoét thang, E46 tách sảnh thang bộ); cập nhật `mau/hoc-vung-mau-nha-pho.md`.
+3. Chỗ vẫn chưa hiểu: không đoán, ghi "Cần người dùng chốt" kèm đề xuất mặc định.
+Được sửa: `VM/P3_ly_do/`, `nhan_dang/phong_vung.md`, `mau/hoc-vung-mau-nha-pho.md`, một dòng `mau/README.md`. Không sửa mã. Commit file tri thức
+(message không dấu `CAD VUNG_MAU_NHAPHO P3: ...`), không push. Báo cáo `VM/P3_ly_do/bao_cao.md` theo `luat_phien_con.md` mục 5.

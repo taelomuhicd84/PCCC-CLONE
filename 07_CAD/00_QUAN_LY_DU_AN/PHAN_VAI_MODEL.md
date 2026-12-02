@@ -69,7 +69,7 @@ dùng ở dòng TRẠNG THÁI; prompt giữ nguyên, chỉ đổi model + effort
 4. Model + effort đặt TRƯỚC lượt đầu: TỰ ĐỘNG thì phiên điều phối đặt lúc mở phiên; TAY thì người dùng chọn trong menu rồi mới dán prompt.
    Phiên tự kiểm model (dòng "powered by" trong system prompt); sai thì dừng.
 5. Phiên con tự làm việc của mình, không mở subagent / workflow / phiên khác (chỉ phiên điều phối mở phiên, để giữ đúng model + hạn mức).
-6. Phiên bị ngắt (hạn mức, ngữ cảnh > 350k): ghi báo cáo + sổ "DỪNG"; gửi LẠI đúng prompt đó (TỰ ĐỘNG: phiên điều phối gửi; TAY: người dùng dán
+6. Phiên bị ngắt (hạn mức, ngữ cảnh tới 40 %): ghi báo cáo + sổ "DỪNG"; gửi LẠI đúng prompt đó (TỰ ĐỘNG: phiên điều phối gửi; TAY: người dùng dán
    vào phiên mới): phiên đọc nhật ký + báo cáo + git diff làm tiếp.
 7. Hai phiên chạy cùng lúc chỉ khi không đụng file nhau (vd phiên chỉ đọc ∥ phiên chỉ chạy test); phiên sửa mã luôn chạy một mình.
 8. Chạy tự động bằng phiên điều phối (mục 6): mở phiên thật, người dùng thấy và can thiệp được từng phiên. Workflow nhiều agent (như
@@ -149,7 +149,7 @@ Muốn chạy TAY thì thay câu "Chạy TỰ ĐỘNG …" bằng "Chạy TAY: l
    dưới; "DỪNG — ngữ cảnh" → phiên mới cùng prompt; DỪNG khác, thiếu dòng sổ, phiên lỗi → `SendMessage` lại đúng prompt cho CHÍNH phiên đó một
    lần (phiên đọc nhật ký làm tiếp); lần hai thì báo người dùng.
 7. Trước mỗi lần mở: `get_usage`, áp luật ngân sách của runbook (vd tuần ≥ 75 % bỏ kiểm chéo nhẹ).
-8. Giữ ngữ cảnh nhỏ: không đọc mã, log, ảnh; không làm hộ phiên con. Ngữ cảnh > 350k ⇒ ghi sổ, báo người dùng mở phiên điều phối mới bằng chính
+8. Giữ ngữ cảnh nhỏ: không đọc mã, log, ảnh; không làm hộ phiên con. Ngữ cảnh tới 40 % mà app chưa tự compact ⇒ ghi sổ, báo người dùng mở phiên điều phối mới bằng chính
    prompt đó (phiên mới đọc sổ + `dieu_phoi.md`, làm tiếp).
 9. Hết chuỗi: báo người dùng ≤ 10 dòng (kết quả, commit, câu cần chốt gom từ các phiên); hỏi có lưu trữ (archive) các phiên con không, chỉ làm
    khi người dùng đồng ý.
@@ -162,10 +162,10 @@ Muốn chạy TAY thì thay câu "Chạy TỰ ĐỘNG …" bằng "Chạy TAY: l
 **Hạn mức và giới hạn của app** (theo luật app ghi cho phiên; chưa chạy thử thật):
 - Lượt do giờ hẹn (CronCreate) đánh thức, và các lượt nối sau nó, KHÔNG được mở phiên mới; chỉ nhắn được phiên đã mở. Lượt người dùng gõ và các
   lượt "phiên con xong" nối liền sau đó thì mở được.
-- Phiên con chạm 90 % cửa sổ 5 giờ: ghi "DỪNG — hạn mức", kết thúc lượt, KHÔNG tự hẹn giờ. Phiên điều phối hẹn CronCreate MỘT lần vài phút sau
+- Phiên con chạm 98 % cửa sổ 5 giờ: ghi "DỪNG — hạn mức", kết thúc lượt, KHÔNG tự hẹn giờ. Phiên điều phối hẹn CronCreate MỘT lần vài phút sau
   `resetsAt`; tới giờ `SendMessage` "làm tiếp" cho đúng phiên đó + `PushNotification` "Đã reset; gõ 'tiếp' vào phiên điều phối". Bước kế chờ
   tới khi người dùng gõ "tiếp" (một lần, chuỗi lại tự chạy).
-- Tới lúc mở bước kế mà 5 giờ ≥ 90 %: chưa mở, hẹn giờ + báo như trên. Tuần ≥ 85 %: chưa mở, báo giờ reset tuần.
+- Tới lúc mở bước kế mà 5 giờ ≥ 90 % (mở phiên con tốn 10–25 %, sẽ chạm mức dừng 98 %): chưa mở, hẹn giờ + báo như trên. Tuần ≥ 85 %: chưa mở, báo giờ reset tuần.
 - Nhiều lần tự gọi lại liền nhau mà người dùng không nhắn gì, hoặc lượt của phiên điều phối lỗi: app có thể giữ tin, chuỗi đứng. Không còn phiên
   con nào chạy mà chuỗi chưa xong ⇒ gõ "tiếp" vào phiên điều phối.
 - Giờ hẹn và tin báo chỉ chạy khi app Claude mở và máy thức. Phiên con thừa hưởng chế độ quyền của phiên điều phối.

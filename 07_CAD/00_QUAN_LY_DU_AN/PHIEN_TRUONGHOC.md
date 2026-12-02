@@ -177,10 +177,10 @@ AutoCAD đã tắt; chay_thu tự biên dịch DLL tạm nên không cần build
 - Repo nằm trong OneDrive: file vừa ghi có thể bị khoá vài giây ⇒ thử lại (cả sổ phiên khi hai phiên cùng ghi).
 - Báo cáo tiếng Việt, ngắn, số liệu cụ thể, đường dẫn ảnh; chưa chạy / chưa đạt thì nói rõ.
 
-**Hạn mức.** Cửa sổ 5 giờ ≥ 90 % hoặc ngữ cảnh > 350k token ⇒ dừng ở bước gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây),
+**Hạn mức.** Cửa sổ 5 giờ ≥ 98 % hoặc ngữ cảnh tới 40 % cửa sổ mà app chưa tự compact ⇒ dừng ở bước gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây),
 báo cáo + sổ "DỪNG — hạn mức" / "DỪNG — ngữ cảnh" (dở ở đâu, bước tiếp cụ thể). Chạy TỰ ĐỘNG (dòng TRẠNG THÁI): KHÔNG tự hẹn giờ, kết thúc
-lượt; phiên điều phối hẹn giờ rồi nhắn làm tiếp (hạn mức) hoặc mở phiên mới cùng prompt (ngữ cảnh). Chạy TAY: ngữ cảnh < 350k thì CronCreate MỘT
-lần, vài phút sau `resetsAt`, trong CHÍNH phiên này để làm tiếp (QUY TẮC SỐ 1); ngữ cảnh ≥ 350k thì không hẹn, báo người dùng dán lại đúng prompt
+lượt; phiên điều phối hẹn giờ rồi nhắn làm tiếp (hạn mức) hoặc mở phiên mới cùng prompt (ngữ cảnh). Chạy TAY: ngữ cảnh < 40 % thì CronCreate MỘT
+lần, vài phút sau `resetsAt`, trong CHÍNH phiên này để làm tiếp (QUY TẮC SỐ 1); ngữ cảnh ≥ 40 % thì không hẹn, báo người dùng dán lại đúng prompt
 vào phiên mới.
 NGOẠI LỆ QUY TẮC SỐ 1 cho P1–P7 (chờ người dùng duyệt, xem TRẠNG THÁI): không ghi TIEN_DO / LICH_SU, không push; trạng thái nằm ở sổ + nhật ký
 + báo cáo (OneDrive đồng bộ). Chỉ P8 ghi sổ sách + push.

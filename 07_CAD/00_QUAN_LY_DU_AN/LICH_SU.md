@@ -1119,3 +1119,11 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Lập runbook `PHIEN_VUNG_MAU_NHAPHO.md` (P1 Sonnet low dữ liệu → P2 Opus xhigh đối chiếu + rút luật → người dùng chốt), `PHIEN_TRUONGHOC.md` sang chế độ OPUS (df06e4a).
 - P1 XONG: mẫu 14 vùng, plugin 21: KHỚP 6, LỆCH MÉP 5, KHÁC 3, THỪA 6, THIẾU 0 (`12_KET_QUA/VUNG_MAU_NHAPHO/P1_du_lieu/`). P2 đang mở.
 - P2 (Opus xhigh) XONG 11:48 (a34ccf6): gốc 14 chỗ A 7 / B 4 / C 2; mép plugin theo mặt xa của tường (ô cửa, tường kín, lòng hộp X), bếp mở chưa gộp theo GIAN PHÒNG, thang hở bị khoét; luật L1–L5 chờ chốt (`12_KET_QUA/VUNG_MAU_NHAPHO/P2_doi_chieu/doi_chieu.md`). Chuỗi dừng ở cổng người dùng (5 câu), 5 giờ 88 %.
+
+## 02/12 ~13:09 (máy HP) — VUNG_MAU_NHAPHO: người dùng chốt; luật hạn mức 98 % + compact 40 %
+- Người dùng trả lời 5 câu chốt. Câu 1 người dùng hỏi lại "vì sao P19 không vùng, không hiểu phải hỏi" ⇒ soi ảnh tầng 1 + lửng, hỏi 2 câu trắc nghiệm,
+  chốt: ô X không thang không vùng (P13, P19, P21), P20 ngoài nhà. Câu 2 sảnh thang bộ không vùng, không gộp; câu 3 ô X có thang ⇒ tầng cao nhất vùng ôm
+  toàn bộ; câu 4 P9 mặt tiền hở = ngoài nhà; câu 5 gộp L1 + L2 vào mốc truonghoc.
+- Thêm bước P3 vào runbook VUNG_MAU_NHAPHO (lý do có / không vùng thành điều kiện plugin đọc được, ghi luật vào `nhan_dang/phong_vung.md`).
+- Đổi luật hạn mức: 98 % (thay 90 %); ngữ cảnh 40 % / 400k ⇒ compact (env `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` máy HP). Sửa `CLAUDE.md` gốc,
+  `07_CAD/CLAUDE.md`, skill `tkpccc-chia-phien` (SKILL, luat_phien_con, mau_runbook), `PHAN_VAI_MODEL.md`, hai runbook; memory đổi 95 % → 98 %.
