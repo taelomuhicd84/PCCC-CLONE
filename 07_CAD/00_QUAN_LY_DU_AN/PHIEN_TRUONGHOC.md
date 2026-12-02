@@ -1,7 +1,7 @@
 # Mốc VUNG_TRUONGHOC_NHAPHO — sửa nhận vùng: truonghoc.dxf + luật vùng mẫu nhà phố L1–L8 — runbook các phiên (lập 02/12/2026, máy HP)
 
-**TRẠNG THÁI: CHỜ NGƯỜI DÙNG DUYỆT. CHẾ ĐỘ MODEL: OPUS (người dùng 02/12 11:35 "Sử dụng opus thay fable"). CÁCH CHẠY: TỰ ĐỘNG.** Khi duyệt, dòng này ghi: ngày duyệt; đúng một trong hai chuỗi
-"gộp review vòng 1: CÓ" / "gộp review vòng 1: KHÔNG"; ngoại lệ QUY TẮC SỐ 1 (mục B) có duyệt không; S11 / N1 / N2 để mốc sau hay không.
+**TRẠNG THÁI: ĐÃ DUYỆT 02/12 14:35 (người dùng "Chốt theo đề xuất"); gộp review vòng 1: KHÔNG (tuần 79 % lúc duyệt); ngoại lệ QUY TẮC SỐ 1: duyệt;
+S11 / N1 / N2: mốc sau. CHẾ ĐỘ MODEL: OPUS (người dùng 02/12 11:35 "Sử dụng opus thay fable"). CÁCH CHẠY: TỰ ĐỘNG.**
 
 Gộp 02/12 chiều (người dùng chốt "L1 + L2 gộp vào mốc truonghoc", "Lập runbook ngay"; plugin tự làm tối đa, hạn chế dùng AI): runbook truonghoc.dxf
 lập sáng 02/12 (chưa chạy) nhận thêm luật vùng mẫu nhà phố L1–L8 (`07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục "VÙNG MẪU NHÀ PHỐ", rút ở mốc

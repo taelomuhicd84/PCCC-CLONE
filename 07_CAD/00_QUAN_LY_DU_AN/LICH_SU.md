@@ -1148,3 +1148,7 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 ## 02/12 ~14:20 (máy HP) — runbook VUNG_TRUONGHOC_NHAPHO theo 3 câu L8 đã chốt (5ed9b9a)
 - `PHIEN_TRUONGHOC.md`: bước 0 "Việc khi duyệt" xong; L8 tách hai bước P5-L8 ((a) bậc, (d) chữ tên phòng, (c) diện tích theo gian) và P5-L8B ((b) mọi
   hành lang gấp khúc, đổi E65, E80, E18, Karaoke 123 tầng 2, nhà thử hl_T); L3 không gộp mặt có tên (`phong_ten` giữ). TIEN_DO khối 14:05 cập nhật.
+
+## 02/12 ~14:35 (máy HP) — người dùng duyệt runbook VUNG_TRUONGHOC_NHAPHO ("Chốt theo đề xuất")
+- Việc khi duyệt: TRẠNG THÁI runbook ĐÃ DUYỆT (gộp review vòng 1 KHÔNG vì tuần 79 %, ngoại lệ QUY TẮC SỐ 1 duyệt, S11 / N1 / N2 mốc sau); CHOT_NGUOI_DUNG
+  mục 02/12; sổ dòng P0 duyệt; TIEN_DO dòng lệnh "tiếp tục sửa báo cháy" trỏ sổ + `dieu_phoi.md`. Điều phối giao phiên mới `thnp-dieuphoi` (Opus 5.5 max).
