@@ -29,6 +29,9 @@ Lượt 2 (~13:35): lô gia giặt phơi lửng = NGOÀI NHÀ; "P.giặt": "Tác
 tách như vậy, để phục vụ việc rải đầu báo. Còn chức năng riêng lẻ tính diện tích phòng hay hành lang thì gộp m2 lại nha" (khối 19,23 người dùng vẽ ôm
 cả P.giặt là vẽ gộp, không phải ý tách vùng).
 
+Lượt 3 (02/12): (1) chữ tên phòng một mình có tạo ranh vùng không: "có. tại vì liên quan rải thiết bị báo cháy và chữa cháy"; (2) phạm vi tách hành
+lang: "mặc định mọi hành lang U,L hay bất kì gấp khúc nào hành lang"; (3) diện tích: "Sẽ có plugin tính diện tích phòng và hành lang. Mặc định gộp đi".
+
 ## Quan sát thêm khi lập bảng mọi ô (P3, 02/12)
 - Ô 3,33 m² có chữ "P.giặt" (layer TEN PHONG), không cửa, thông lối 1,03 m có 2 bậc: 3 nét `NET THAY` cách 260 (y 8625 / 8885 / 9145); nét layer 0
   người dùng vẽ thêm (262E, 1030 mm) trùng đúng nét bậc y 8625 = mặt tường hành lang ⇒ ranh vùng ở bậc giáp hành lang. Bản vẽ không có chữ cao độ.
@@ -42,6 +45,6 @@ cả P.giặt là vẽ gộp, không phải ý tách vùng).
 ## Luật (đã chép lên `../nhan_dang/phong_vung.md` mục "VÙNG MẪU NHÀ PHỐ", chưa có mã)
 L1 mép theo mặt tường phía phòng · L2 ô cửa khép phía phòng (L1 + L2 sửa chung mốc truonghoc) · L3 GIAN PHÒNG cho mọi mặt bằng (gian dùng cho diện tích) ·
 L4 thiết bị bếp không làm WC · L5 ô X: không thang không vùng, có thang vùng ôm cả ô ở tầng cao nhất, lan can layer cửa là biên · L6 sảnh trước thang có
-cửa từ hành lang không vùng · L7 ngoài nhà (cạnh hở ra tam cấp / sân, tầng trên chồng lên ô ngoài nhà, lô gia mép ngoài không tường) · L8 bậc và góc
-hành lang chữ U / L chia vùng rải, diện tích gộp m² cả gian.
+cửa từ hành lang không vùng · L7 ngoài nhà (cạnh hở ra tam cấp / sân, tầng trên chồng lên ô ngoài nhà, lô gia mép ngoài không tường) · L8 bậc, chữ tên
+phòng kề hành lang và mọi chỗ gấp khúc hành lang chia vùng rải, diện tích gộp m² cả gian.
 Bảng mọi ô: `12_KET_QUA/VUNG_MAU_NHAPHO/P3_ly_do/ly_do_vung.md`, ảnh mã ô `o_tang1.png`, `o_lung.png` cùng thư mục.

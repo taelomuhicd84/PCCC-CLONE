@@ -16,6 +16,8 @@ tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không 
 - Plugin (E2 01/12): `GopGianPhong` trong `TachVachHai` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`), in `gop_gian_phong=N` cùng dòng `tach_vach_hai_net`.
   Mặt bằng thường (không qua dựng lại vách hai nét) gộp ô / sảnh nhỏ theo `GopMatNho` như cũ. Test chay_thu khung 7 (tiền phòng TM-03, TM-21 2,52 gộp,
   21,08 → 23,74; phòng 2 TM-21 10,08 → 12,04).
+- [02/12 người dùng chốt: GIAN dùng cho diện tích; VÙNG RẢI còn chia tiếp ở BẬC, CHỮ TÊN PHÒNG (kề hành lang / mặt tên khác) và chỗ GẤP KHÚC hành lang,
+  dù không tường / vách / cửa. Mục VÙNG MẪU NHÀ PHỐ L8.]
 
 ## VÙNG MẪU NHÀ PHỐ (người dùng vẽ tay + chốt 02/12) — L1–L8, THẮNG mọi luật cũ trái nó
 Nguồn: `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (cùng mặt bằng TESTVUNGBCHAY, toạ độ khác); bằng chứng `../mau/hoc-vung-mau-nha-pho.md`,
@@ -33,10 +35,10 @@ L1 + L2 sửa chung mốc truonghoc, người dùng chốt 02/12). Toạ độ m
   Âm: cửa đi cắt ngang hành lang vẫn tách hai vùng (26/11 (2)). Cùng gốc khép ô cửa của mốc truonghoc (`TRUONGHOC_DXF.md` mục 3).
 - L3 GIAN PHÒNG CHO MỌI MẶT BẰNG (mở mục GIAN PHÒNG trên ra ngoài `TachVachHai`). Hai mặt kề mà cạnh chung KHÔNG có nét tường / vách, không ô cửa có
   cánh (cung cánh phủ ≥ 1/2 cạnh), chỉ là khép ảo, nét bậc trong nhà hoặc mép thiết bị ⇒ MỘT vùng; gộp TRƯỚC `PhongThat`, `GopMatNho` và lọc WC theo
-  thiết bị. L3 cho ra GIAN (dùng cho diện tích, L8 (c)); VÙNG RẢI là gian cắt tiếp theo L8 (bậc, góc hành lang). Dương: dải bếp mở 3,5 x 1,55 m
+  thiết bị. L3 cho ra GIAN (dùng cho diện tích, L8 (c)); VÙNG RẢI là gian cắt tiếp theo L8 (bậc, chữ tên phòng, gấp khúc hành lang). Dương: dải bếp mở 3,5 x 1,55 m
   (chậu, tủ lạnh) không tường, không bậc với phòng 15,19 ⇒ một vùng 20,44; hốc 0,9 x 2,65 m trước thang trái tầng 1 (thông hành lang, cửa chỉ ở phía
   thang và phía sân sau) cùng gian hành lang. Âm: sảnh có cửa đi từ hành lang (L6) không gộp; ô nhỏ qua ô cửa có cánh (26/11 (3)) vẫn tách; ô thông
-  lối CÓ bậc ⇒ L8 (a) tách vùng rải ("P.giặt").
+  lối CÓ bậc ⇒ L8 (a) tách vùng rải ("P.giặt"); mặt có chữ tên phòng kề hành lang ⇒ L8 (d) tách vùng rải.
 - L4 THIẾT BỊ BẾP KHÔNG LÀM WC. Lưới phụ `bo_wc_thiet_bi` chỉ xét SAU L3; hình chữ nhật góc vuông (không đoạn cong) và block tên có SINK / TULANH /
   FRIDGE / BEP / STOVE không tính là thiết bị WC khi mặt không có bồn cầu / tiểu nam. Dương: dải bếp 5,3 m² (`bo_wc_thiet_bi m2=5.3`). Âm: 10 buồng WC tầng 1 +
   lửng có bồn cầu (18 thiết bị nhận theo hình) vẫn bỏ.
@@ -67,7 +69,7 @@ L1 + L2 sửa chung mốc truonghoc, người dùng chốt 02/12). Toạ độ m
   gia giặt phơi 2,4 x 1,0 m (máy giặt, phễu thu; cửa 700 từ phòng 21,12 ở y 11837–11937; mép ngoài y 12937–13037 chỉ `NET THAY` 1EAF + `THIET BI`
   1EB0 / 1EB1, không `NA_01.TUONG`); plugin đã không vùng (bỏ vì hẹp), chỉ đổi dòng báo `bo_lo_gia=`. Âm: phòng có mép ngoài là tường hoặc khung cửa sổ
   (phòng 21,12 kề bên: tường chữ nhật kín 2003) vẫn vùng.
-- L8 BẬC VÀ ĐOẠN HÀNH LANG CHIA VÙNG RẢI, DIỆN TÍCH THÌ GỘP (người dùng chốt 02/12 ~13:35, nguyên văn: "Tách phòng riêng, từ bậc thang là tách rồi.
+- L8 BẬC, ĐOẠN HÀNH LANG, CHỮ TÊN CHIA VÙNG RẢI, DIỆN TÍCH THÌ GỘP (người dùng chốt 02/12 ~13:35, lượt 3 ở cuối mục; nguyên văn lượt 2: "Tách phòng riêng, từ bậc thang là tách rồi.
   Tại sao lại vậy. Có 1 số hành lang chữ U và L, cũng nên tách như vậy, để phục vụ việc rải đầu báo. Còn chức năng riêng lẻ tính diện tích phòng hay
   hành lang thì gộp m2 lại nha"). Cùng tinh thần mục "Phòng không vuông vức" (7): rải thì tách, diện tích thì một.
   (a) BẬC (đổi cao độ trong nhà) là RANH VÙNG RẢI dù không tường / cửa. Dấu hiệu: 2–3 nét song song (không layer tường, không layer cửa; thường nét
@@ -77,15 +79,24 @@ L1 + L2 sửa chung mốc truonghoc, người dùng chốt 02/12). Toạ độ m
   mặt lớn. Dương: "P.giặt" tầng 1 (1,4 x 2,4 m, không cửa, lối 1,03 m có 3 nét `NET THAY` 23D9 / 23D8 / 23D7 ở y 8625 / 8885 / 9145, x 12918–14198):
   vùng rải riêng ≈ 3,87 m² (3,33 + dải bậc 0,54), ranh y 8625 = mặt tường hành lang (nét layer 0 người dùng vẽ thêm 262E trùng đúng nét bậc này);
   plugin hiện ra 3,33 (ranh ở nét bậc trên 9145, dải bậc bị bỏ vụn). Âm: ô thông lối không bậc, không tường / cửa vẫn gộp theo L3 (dải bếp 20,44).
-  (b) HÀNH LANG CHỮ U / L (và Z = hai góc L) tách thành ĐOẠN THẲNG khi rải: cắt tại mỗi góc lõm theo đường kéo dài mặt tường góc lõm, ô góc thuộc đoạn
-  dài hơn. THAY (6) "HÀNH LANG MỘT VÙNG" 30/11 cho U / L khi rải (người dùng chưa nói về T, chữ thập, vòng O: giữ (6)); mốc sửa đổi kỳ vọng E65, E80
-  phần L / U. CHỜ NGƯỜI DÙNG XÁC NHẬN phạm vi (câu dưới). Bản nhà phố không có hành lang chữ U / L thuần (hốc trước thang trái tầng 1 là đầu chữ T).
-  (c) DIỆN TÍCH (`PCCC_DIENTICH`, mục "Diện tích phòng"): ranh = GIAN theo L3 (tường, vách, cửa); nét bậc (a) và đường cắt góc hành lang (b) KHÔNG chia;
-  mảnh vùng rải của cùng gian cộng gộp m² (in tổng gian + từng mảnh). Dương: hành lang tầng 1 13,39 + "P.giặt" 3,33 + dải bậc 0,54 + hốc 2,4 = một gian
+  (b) HÀNH LANG GẤP KHÚC tách thành ĐOẠN THẲNG khi rải (người dùng chốt lượt 3: "mọi hành lang U, L hay bất kì gấp khúc nào hành lang"): mọi chỗ hành
+  lang đổi hướng hoặc rẽ nhánh (L, U, Z, T, chữ thập, vòng O). Cắt tại mỗi góc lõm theo đường kéo dài mặt tường góc lõm; ô góc / ô giao thuộc đoạn dài
+  nhất qua nó; nhánh rẽ cắt ở mép đoạn thân. Nhánh nhô khỏi mép đoạn kề < 1,5 m (ngưỡng Claude đề xuất, chỉnh khi có ca) không thành đoạn riêng: gộp vào
+  đoạn kề như hốc. THAY TOÀN BỘ (6) "HÀNH LANG MỘT VÙNG" 30/11 khi rải; mốc sửa đổi kỳ vọng E65, E80, E18 và mốc Karaoke (T2 14 → lại tách). Dương:
+  hành lang chữ L / U / Z / T / chữ thập trong nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/` (hl_T 28,44 + 12,6: hai vùng). Âm: hốc trước thang trái
+  tầng 1 nhô 0,85 m + 0,5 m ở đầu hành lang (< 1,5 m) gộp vào hành lang (khớp mẫu người dùng); hành lang thẳng không chia.
+  (c) DIỆN TÍCH (`PCCC_DIENTICH`, mục "Diện tích phòng"; người dùng chốt lượt 3: "Sẽ có plugin tính diện tích phòng và hành lang. Mặc định gộp đi"):
+  ranh = GIAN theo L3 (tường, vách, cửa); nét bậc (a), chữ tên (d) và đường cắt gấp khúc (b) KHÔNG chia; mảnh vùng rải của cùng gian cộng gộp m²
+  (in tổng gian + từng mảnh). Dương: hành lang tầng 1 13,39 + "P.giặt" 3,33 + dải bậc 0,54 + hốc 2,4 = một gian
   ≈ 19,7 m² (khối người dùng vẽ 19,23); rải vẫn 2 vùng. Âm: ô có tường + cửa riêng tính riêng.
-- Chờ người dùng chốt (02/12 lượt 2): (1) chữ tên phòng MỘT MÌNH (không tường / cửa / bậc) có tạo ranh vùng không — mặc định KHÔNG; (2) L8 (b) tách
-  MỌI hành lang chữ U / L khi rải (thay (6) 30/11 "một vùng") hay chỉ chỗ có bậc — mặc định mọi U / L, vì "để phục vụ việc rải đầu báo"; (3) diện tích
-  "P.giặt" gộp vào gian hành lang (L8 (c), không tường / cửa) hay tính riêng phòng — mặc định gộp.
+  (d) CHỮ TÊN PHÒNG một mình (không tường / cửa / bậc) CŨNG LÀ RANH VÙNG RẢI (người dùng chốt lượt 3: "có. tại vì liên quan rải thiết bị báo cháy và
+  chữa cháy"; áp cả báo cháy lẫn sprinkler). Điều kiện: mặt kín nhỏ nhất (theo khép khe hiện có) chứa chữ tên phòng (định nghĩa tên 28/11 mục Luật vùng:
+  "PHÒNG", "P." + mã / chữ, tên căn) mà mặt kề qua cạnh ảo là HÀNH LANG (dải hẹp / chữ HÀNH LANG) hoặc mặt có chữ tên KHÁC ⇒ hai vùng rải, ranh ở cạnh
+  ảo; không gộp ở L3, GIAN PHÒNG, `GopMatNho`, `MiengPhong`. GIỮ luật `phong_ten` 28/11. Dương: "P.giặt" (chữ + bậc) tách khỏi hành lang. Âm: phần
+  KHÔNG tên của cùng phòng (miệng chữ L / T / U, hốc: P.M01 lửng 5,45 + 21,15 → 26,76 một vùng; tiền phòng không tên của căn TM-21) vẫn gộp vào mặt
+  có tên; chữ số hiệu ("01", "07", "09" layer tên phòng ở lõi thang) và chữ khung tên ngoài mặt bằng không phải tên phòng.
+- Người dùng chốt lượt 3 (02/12): (1) chữ tên một mình tạo ranh: CÓ ⇒ L8 (d); (2) mọi hành lang U, L, bất kì gấp khúc ⇒ L8 (b); (3) diện tích gộp ⇒
+  L8 (c). Còn lại để mốc sửa: ngưỡng nhánh nhô 1,5 m ở (b) là đề xuất của Claude.
 
 ## Quy trình (người dùng dặn 16/11 và 19/11)
 1. Vẽ vùng: polyline kín layer `PCCC_VUNG`, ghi rõ vùng nào bỏ và lý do (lõi thang, sảnh thang máy, buồng thang, WC...), in ảnh gửi người dùng.
@@ -204,8 +215,8 @@ L1 + L2 sửa chung mốc truonghoc, người dùng chốt 02/12). Toạ độ m
   10,17 → 9,84 theo L1 (khoét hộp X theo mặt ngoài tường bao).]
   Tên phòng (người dùng 28/11): chữ "P." + mã / chữ ("P.104", "P.giặt") là tên phòng như chữ có "PHÒNG". Mặt kín nhỏ nhất chứa tên phòng là phòng dù
   `PhongThat` bỏ vì hẹp (`phong_ten=`; P.giặt 1,4 x 2,4 m, 2 bậc ở đáy để ngoài); bếp / bồn rửa trong phòng có tên không làm phòng thành WC.
-  [02/12 người dùng chốt: P.giặt này là vùng rải RIÊNG nhưng tách do BẬC (L8 (a), ranh ở nét bậc thẳng hàng mặt tường hành lang, dải bậc thuộc P.giặt),
-  KHÔNG do chữ; chữ tên một mình có tạo ranh không: chờ chốt, mặc định không (mục VÙNG MẪU NHÀ PHỐ).]
+  [02/12 người dùng chốt: P.giặt này là vùng rải RIÊNG, tách do BẬC (L8 (a), ranh ở nét bậc thẳng hàng mặt tường hành lang, dải bậc thuộc P.giặt) và
+  do CHỮ TÊN (L8 (d): chữ tên một mình cũng tạo ranh với hành lang / mặt tên khác); luật `phong_ten` này GIỮ. Diện tích gộp gian (L8 (c)).]
   CHƯA TỰ DỰNG (chỉ báo `sanh_thang_bo_vun=N m2=a@x,y`): sảnh trước thang bộ bị khe khép ngang cắt vụn (TESTVUNGBCHAY tầng 1 trục 4–5/B–C: hai cửa
   đối nhau qua sảnh có má cửa ngắn thẳng hàng cách 2,3 m, tường giữa hai vế thang thẳng hàng tường dưới; mảnh 1,06 / 0,34 / 1,16 m² không mảnh nào
   thành vùng). Đã thử coi má cửa (chạm hộp cung cánh) là nắp: sảnh lửng nuốt chiếu nghỉ, bỏ. Người dùng vẽ PCCC_VUNG hoặc bấm điểm.
@@ -245,8 +256,8 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    PLUGIN ĐÃ LÀM 01/12 (E1): `bo_tam_cap=1 m2=2.24`; vùng thang + kho đó nay xét theo thang hở (`cua_thang_khu.md`). (Hai câu hành lang L / U / Z / T và vách lửng hở 1 m: người dùng đã trả lời 30/11, mục (6), (7).)
 (6) HÀNH LANG MỘT VÙNG (người dùng 30/11, trả lời hành lang L / U / Z / T: "1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới
    phân vùng"; THAY luật 27/11 "AI vẽ vùng" mục 1 "mỗi đoạn thẳng một vùng"):
-   [02/12 người dùng: "Có 1 số hành lang chữ U và L, cũng nên tách như vậy, để phục vụ việc rải đầu báo" ⇒ mục VÙNG MẪU NHÀ PHỐ L8 (b): U / L tách
-   đoạn thẳng khi rải, diện tích gộp; phạm vi CHỜ CHỐT; T, chữ thập, vòng O giữ đoạn này.] hành lang mọi hình (thẳng, L, U, Z, T, chữ thập) là MỘT vùng. Chỉ chia ở
+   [THAY 02/12, người dùng chốt: "mọi hành lang U, L hay bất kì gấp khúc nào hành lang" tách ĐOẠN THẲNG khi rải ⇒ mục VÙNG MẪU NHÀ PHỐ L8 (b);
+   diện tích gộp (L8 (c)). Đoạn (6) dưới chỉ còn là lịch sử + cách nhận hành lang; mốc sửa đổi E65, E80, E18.] hành lang mọi hình (thẳng, L, U, Z, T, chữ thập) là MỘT vùng. Chỉ chia ở
    vách / tường cắt ngang hành lang (nét thật), hoặc ô có ký hiệu cửa (cửa đi có cung cánh, CỬA TRƯỢT: `cua_thang_khu.md`). Khe thẳng hàng giữa hai góc lõm
    (chữ T, `CacMat` khép như ô cửa) không cửa thì gộp: bước (e) với HAI mặt đều là hành lang (`MiengPhong.cs`, in `hanh_lang=N` trong dòng `mieng_phong=`;
    hành lang đã gộp vẫn là hành lang với các mặt sau). Hành lang + phòng / sảnh vẫn tách (sảnh vào trục 1–2 mục 26/11 (1); sảnh thang 28/11 (4)); ô giao
@@ -288,8 +299,8 @@ Không làm gọn (`LamGon`), không lọc WC / thang: đúng mặt tường. V�
 "xx,xx m²" (dấu phẩy) trong phòng; dòng lệnh in diện tích từng phòng và tổng (`PCCC_DIENTICH phong=N m2=a+b tong=..`). Bản vẽ có layer tường
 (TUONG, WALL, VACH...) thì chỉ dò bằng layer đó (nét `PCCC_VUNG` không làm ranh). Chưa có: ô cửa chữ T (cửa giữa đầu tường và tường vuông góc) không có
 ký hiệu cửa thì không khép (lõi bấm điểm không đọc ký hiệu cửa). Test E67.
-02/12 (người dùng: "chức năng riêng lẻ tính diện tích phòng hay hành lang thì gộp m2 lại"): nét bậc trong nhà và đường cắt góc hành lang chữ U / L
-không chia diện tích; mảnh vùng rải cùng gian cộng gộp (mục VÙNG MẪU NHÀ PHỐ L8 (c)). Bản vẽ không có layer tường thì phải bỏ nét bậc khi dò ranh.
+02/12 (người dùng: "chức năng riêng lẻ tính diện tích phòng hay hành lang thì gộp m2 lại", "Mặc định gộp đi"): nét bậc trong nhà, chữ tên phòng và đường
+cắt gấp khúc hành lang không chia diện tích; mảnh vùng rải cùng gian cộng gộp (mục VÙNG MẪU NHÀ PHỐ L8 (c)). Bản vẽ không có layer tường thì phải bỏ nét bậc khi dò ranh.
 
 ## Soát chỗ hay thiếu vùng sau khi dựng (người dùng khoanh đỏ 21/11, Karaoke 123 tầng 2; AI vẽ bằng chatbot làm y như plugin)
 Dựng xong (`PCCC_RAI` Enter mọi phòng, hoặc `vung_tu_dong`), chụp ảnh và dò từng chỗ sau. Mọi khoảng sàn đi lại được trong phạm vi đều phải nằm trong một vùng,
