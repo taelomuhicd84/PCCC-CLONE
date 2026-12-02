@@ -5,8 +5,21 @@ Luật: dùng tới 98 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook ĐÃ DUYỆT 02/12 14:35, chuỗi đang chạy ở phiên điều phối `thnp-dieuphoi`: phiên đó còn mở thì gõ "tiếp" vào đó; phiên mới thì đọc sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md` + `dieu_phoi.md` cùng thư mục rồi làm tiếp bước đang đứng (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
-## 02/12 ~14:57 (MÁY HP): VUNG_TRUONGHOC_NHAPHO — P1, P2 XONG; P3 đang chạy; chuỗi chờ reset 5 giờ 18:00 (5 giờ 96 %, tuần 83 %)
+## 02/12 ~18:50 (MÁY HP): VUNG_TRUONGHOC_NHAPHO — P3 (a) (b) XONG `60b539b`, L1 L2 chưa; chuỗi chờ reset TUẦN 20:00 (tuần 88 %, 5 giờ 33 %)
 TH = `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/` (sổ `SO_PHIEN.md`, nhật ký điều phối `dieu_phoi.md`).
+- P3 lượt 2 (18:06 → 18:48, Opus high, `thnp-p3`): (a) khép ô cửa (nét cửa sổ + cung cánh cửa đi, hoặc nét hai mặt tường), (b) khe 10–30 mm theo tia từ
+  mọi đầu nét; commit `60b539b` (chỉ `NhanVung.cs`, `chay_thu.ps1`, `phong_vung.md`). chay_thu 312 DAT / 2 LOI / 0 BO, thu_mcp 11 DAT. truonghoc 34 → 37
+  vùng 2296,58 (đáp án DWG 35 / 2209,41); khung 6 63 → 64 vùng (kỳ vọng chay_thu đã đổi, chờ người dùng duyệt ở CỔNG ẢNH 1). Báo cáo
+  `TH/P3_sua1/bao_cao.md`, ảnh `TH/P3_sua1/anh_gui/`.
+- 2 LOI = ca `nha pho goc`, `nha pho: P.101`: file người dùng `07_CAD/04_KIEM_THU/file_cad_test/nha pho.dwg` bị LƯU LẠI 02/12 14:43:53 (424500 → 474934 B;
+  P2 xác nhận không lưu; nghi AutoCAD của người dùng, PID 7124, lúc đóng). Mọi DLL trên bản mới ra 12 vùng 149,22; bản `.bak` 30/11 vẫn 21 vùng 260,36
+  (bản chép `TH/P3_sua1/np_goc_bak.dwg`). CHỜ người dùng: khôi phục từ `.bak` (đề xuất, cất bản 14:43 vào TH trước) hay giữ bản mới.
+- Cây làm việc có diff của phiên khác (Tính PCCC: `20_Tinh_PCCC/`, `05_NEN_TANG/cad/Lenh.cs`, `ui/BangChinh.cs`, `ui/KhoiDongUi.cs`, `build.bat`, `README.md`,
+  bundle, `HUONG_DAN_SU_DUNG.md`): không commit hộ; P3 test trên cây đó (điều phối cho phép 18:06).
+- TIẾP: 20:05 giờ hẹn của phiên điều phối nhắn P3 lượt 3 (L1 + L2). P3 xong ⇒ tuần ≥ 75 % nên sổ "BỎ P4" ⇒ CỔNG ẢNH 1 (`TH/P3_sua1/anh_gui/`) ⇒ P5-L3.
+  Lượt giờ hẹn không mở được phiên mới: người dùng gõ "tiếp" (hoặc trả lời cổng ảnh) vào phiên điều phối thì chuỗi mở tiếp P5.
+
+## 02/12 ~14:57 (MÁY HP): VUNG_TRUONGHOC_NHAPHO — P1, P2 XONG; P3 đang chạy; chuỗi chờ reset 5 giờ 18:00 (5 giờ 96 %, tuần 83 %)
 - P1 XONG 14:51 (Opus xhigh): thiết kế `TH/P1_thiet_ke/thiet_ke.md`; runbook `02607b4` gộp P5-L4 vào P5-L3 ⇒ thứ tự P5: L3 (gộp L4) → L8 → L8B → L5
   → L6 → L7 → TH. 5 câu chốt của P1 chạy "theo đề xuất" (thiet_ke.md mục "Cần người dùng chốt"); người dùng muốn đổi thì gõ vào phiên điều phối.
 - P2 XONG 14:46 (Sonnet low): baseline HEAD 7488e33 chay_thu 309 DAT / 0 LOI, thu_mcp 11 DAT; truonghoc 34 vùng 6042,37 m²; ảnh trước

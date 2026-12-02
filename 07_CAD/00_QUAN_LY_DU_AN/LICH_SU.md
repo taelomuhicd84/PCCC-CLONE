@@ -1159,3 +1159,10 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - P1: thiết kế (a) phủ khe bằng hộp cửa ∪ nét ô cửa, (b) nối chữ T hụt ≤ 30 mm theo phương nét, L2 khép đôi, L1 hậu xử lý, L3–L8; runbook `02607b4`
   gộp P5-L4 vào P5-L3; 5 câu chốt chạy theo đề xuất. P2: baseline chay_thu 309 DAT, thu_mcp 11 DAT, ảnh trước đủ.
 - 5 giờ 96 % lúc ghi (P3 sắp chạm 98 %) ⇒ ghi trước tiến độ, commit, push, hẹn 18:05 nhắn P3 làm tiếp (QUY TẮC SỐ 1).
+
+## 02/12 ~18:50 (máy HP) — VUNG_TRUONGHOC_NHAPHO: P3 (a) (b) `60b539b`, dừng vì tuần 88 %
+- 18:05 giờ hẹn nhắn P3 làm tiếp; P3 dừng vì cây có diff phiên khác (Tính PCCC), điều phối cho làm tiếp (không đụng file lạ, commit theo đường dẫn).
+- P3: (a) khép ô cửa cần cung cánh cửa đi hoặc nét hai mặt tường (bác một phần P1: nét một mặt tách nhầm lô gia khung 6); (b) khe 10–30 mm theo tia
+  từ mọi đầu nét, kể cả góc khối kín (bác P1: lỗ X là khe 20 mm giữa đáy khối cột và hộp 600 x 800). truonghoc 34 → 37 vùng 2296,58; khung 6 63 → 64.
+- Phát hiện `nha pho.dwg` của người dùng bị lưu lại 14:43:53 ⇒ 2 ca nhà phố LOI dù mã không đổi; P2 xác nhận không lưu; chờ người dùng chốt khôi phục.
+- Tuần 88 % ⇒ chuỗi dừng; P3 lượt 3 (L1 + L2) sau reset tuần 20:00 (giờ hẹn 20:05).
