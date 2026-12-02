@@ -1,6 +1,6 @@
 # Mốc truonghoc.dxf — runbook các phiên (lập 02/12/2026, máy HP)
 
-**TRẠNG THÁI: CHỜ NGƯỜI DÙNG DUYỆT. CHẾ ĐỘ MODEL: FABLE. CÁCH CHẠY: TỰ ĐỘNG.** Khi duyệt, dòng này ghi: ngày duyệt; đúng một trong hai chuỗi
+**TRẠNG THÁI: CHỜ NGƯỜI DÙNG DUYỆT. CHẾ ĐỘ MODEL: OPUS (người dùng 02/12 11:35 "Sử dụng opus thay fable"). CÁCH CHẠY: TỰ ĐỘNG.** Khi duyệt, dòng này ghi: ngày duyệt; đúng một trong hai chuỗi
 "gộp review vòng 1: CÓ" / "gộp review vòng 1: KHÔNG"; ngoại lệ QUY TẮC SỐ 1 (mục B) có duyệt không; S11 / N1 / N2 để mốc sau hay không.
 
 Cách chạy TỰ ĐỘNG (mặc định): người dùng dán MỘT prompt vào phiên điều phối (Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max), theo
