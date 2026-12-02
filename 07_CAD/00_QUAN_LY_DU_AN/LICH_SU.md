@@ -1152,3 +1152,10 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 ## 02/12 ~14:35 (máy HP) — người dùng duyệt runbook VUNG_TRUONGHOC_NHAPHO ("Chốt theo đề xuất")
 - Việc khi duyệt: TRẠNG THÁI runbook ĐÃ DUYỆT (gộp review vòng 1 KHÔNG vì tuần 79 %, ngoại lệ QUY TẮC SỐ 1 duyệt, S11 / N1 / N2 mốc sau); CHOT_NGUOI_DUNG
   mục 02/12; sổ dòng P0 duyệt; TIEN_DO dòng lệnh "tiếp tục sửa báo cháy" trỏ sổ + `dieu_phoi.md`. Điều phối giao phiên mới `thnp-dieuphoi` (Opus 5.5 max).
+
+## 02/12 ~14:57 (máy HP) — VUNG_TRUONGHOC_NHAPHO: P1 ∥ P2 xong, P3 chạy, chuỗi chờ reset 5 giờ
+- Phiên điều phối `thnp-dieuphoi` (Opus 5.5 max) mở P1 (Opus xhigh) ∥ P2 (Sonnet low) 14:37, P3 (Opus high) 14:52; nhật ký
+  `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/dieu_phoi.md`.
+- P1: thiết kế (a) phủ khe bằng hộp cửa ∪ nét ô cửa, (b) nối chữ T hụt ≤ 30 mm theo phương nét, L2 khép đôi, L1 hậu xử lý, L3–L8; runbook `02607b4`
+  gộp P5-L4 vào P5-L3; 5 câu chốt chạy theo đề xuất. P2: baseline chay_thu 309 DAT, thu_mcp 11 DAT, ảnh trước đủ.
+- 5 giờ 96 % lúc ghi (P3 sắp chạm 98 %) ⇒ ghi trước tiến độ, commit, push, hẹn 18:05 nhắn P3 làm tiếp (QUY TẮC SỐ 1).

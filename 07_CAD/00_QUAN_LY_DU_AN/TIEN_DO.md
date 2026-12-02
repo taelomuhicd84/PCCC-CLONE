@@ -5,6 +5,18 @@ Luật: dùng tới 98 % hạn mức thì dừng, ghi file này + `07_CAD/00_QUA
 **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook ĐÃ DUYỆT 02/12 14:35, chuỗi đang chạy ở phiên điều phối `thnp-dieuphoi`: phiên đó còn mở thì gõ "tiếp" vào đó; phiên mới thì đọc sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md` + `dieu_phoi.md` cùng thư mục rồi làm tiếp bước đang đứng (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 02/12 ~14:57 (MÁY HP): VUNG_TRUONGHOC_NHAPHO — P1, P2 XONG; P3 đang chạy; chuỗi chờ reset 5 giờ 18:00 (5 giờ 96 %, tuần 83 %)
+TH = `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/` (sổ `SO_PHIEN.md`, nhật ký điều phối `dieu_phoi.md`).
+- P1 XONG 14:51 (Opus xhigh): thiết kế `TH/P1_thiet_ke/thiet_ke.md`; runbook `02607b4` gộp P5-L4 vào P5-L3 ⇒ thứ tự P5: L3 (gộp L4) → L8 → L8B → L5
+  → L6 → L7 → TH. 5 câu chốt của P1 chạy "theo đề xuất" (thiet_ke.md mục "Cần người dùng chốt"); người dùng muốn đổi thì gõ vào phiên điều phối.
+- P2 XONG 14:46 (Sonnet low): baseline HEAD 7488e33 chay_thu 309 DAT / 0 LOI, thu_mcp 11 DAT; truonghoc 34 vùng 6042,37 m²; ảnh trước
+  `TH/P2_baseline/anh_truoc/` (`INDEX.md`).
+- P3 (Opus high, `thnp-p3`) mở 14:52, ĐANG CHẠY: sửa (a) nét ô cửa phủ khe + (b) chữ T 30 mm, đang chạy lại truonghoc / khung 6 / nhà phố; mã sửa dở
+  CHƯA commit trong cây làm việc (phiên khác không commit hộ). Tới 98 % P3 tự ghi sổ "DỪNG — hạn mức".
+- Phiên điều phối `thnp-dieuphoi` hẹn 18:05 nhắn P3 làm tiếp + báo người dùng. Tuần ≥ 75 % ⇒ cuối P3 ghi "BỎ P4", cổng ảnh 1 dùng `TH/P3_sua1/anh_gui/`.
+- TIẾP: sau 18:05 người dùng gõ "tiếp" vào phiên điều phối MỘT lần (lượt do giờ hẹn đánh thức không được mở phiên mới); phiên điều phối đã đóng thì
+  phiên mới đọc sổ + `dieu_phoi.md`, làm tiếp bước đang đứng. Tuần reset 20:00.
+
 ## 02/12 ~14:05 (MÁY HP): mốc sửa plugin VUNG_TRUONGHOC_NHAPHO — runbook gộp truonghoc + luật nhà phố L1–L8 (95abc48, 6d30528), ĐÃ DUYỆT 14:35, chuỗi chạy (chế độ OPUS)
 - Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (giữ tên file): P1 thiết kế (Opus xhigh) ∥ P2 baseline + ảnh trước (Sonnet low) → P3 sửa khép
   mặt truonghoc + L1 + L2 (Opus high) → P4 kiểm chéo (Opus high) → CỔNG ẢNH 1 → P5 mỗi luật một phiên L3 → L8 → L8B → L4 → L5 → L6 → L7 → TH (Opus high;
