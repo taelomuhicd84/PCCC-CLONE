@@ -25,16 +25,23 @@ Nguồn: `07_CAD/04_KIEM_THU/file_cad_test/nha_pho_da_Ve_vung.dwg` (người dù
 4. Hiên mặt tiền tầng 1 7,64 hở, không cửa che ⇒ ngoài nhà; sàn lửng 11,13 trên nó cũng ngoài nhà.
 5. Gộp L1 + L2 vào mốc sửa truonghoc.
 
+Lượt 2 (~13:35): lô gia giặt phơi lửng = NGOÀI NHÀ; "P.giặt": "Tách phòng riêng, từ bậc thang là tách rồi ... Có 1 số hành lang chữ U và L, cũng nên
+tách như vậy, để phục vụ việc rải đầu báo. Còn chức năng riêng lẻ tính diện tích phòng hay hành lang thì gộp m2 lại nha" (khối 19,23 người dùng vẽ ôm
+cả P.giặt là vẽ gộp, không phải ý tách vùng).
+
 ## Quan sát thêm khi lập bảng mọi ô (P3, 02/12)
-- Ô 3,33 m² gộp vào hành lang có chữ "P.giặt" (layer TEN PHONG), không cửa, thông lối 1,03 m có 2 bậc: mẫu gộp dù có tên phòng (luật 28/11 coi là phòng).
+- Ô 3,33 m² có chữ "P.giặt" (layer TEN PHONG), không cửa, thông lối 1,03 m có 2 bậc: 3 nét `NET THAY` cách 260 (y 8625 / 8885 / 9145); nét layer 0
+  người dùng vẽ thêm (262E, 1030 mm) trùng đúng nét bậc y 8625 = mặt tường hành lang ⇒ ranh vùng ở bậc giáp hành lang. Bản vẽ không có chữ cao độ.
+- Lô gia lửng: mép ngoài chỉ có bồn hoa (`NET THAY` + `THIET BI`), không nét tường, không khung cửa sổ; cửa 700 từ phòng ngủ.
 - Sảnh 2,5 m² lửng và sảnh cùng chỗ ở tầng 1 đều có cửa đi có cánh từ hành lang; hốc trước thang trái tầng 1 (mẫu gộp) KHÔNG có cửa phía hành lang.
 - Hiên 7,64: cạnh 3,7 m chỉ là nét thấy (rộng 269) kề tam cấp 8 bậc cách 269; cạnh dưới kề sân có 1290 nét layer `NA_13. CAY` + 20 block cây.
 - 18 thiết bị WC nhận theo hình (10 bồn cầu, 8 lavabo, cờ `TKPCCC_GO_WC`) nằm đúng 10 buồng WC; mọi WC không vùng ở cả mẫu lẫn plugin.
-- Lô gia giặt phơi lửng 2,4 m² (máy giặt, phễu thu, cửa chỉ từ phòng ngủ) không vùng ở cả mẫu lẫn plugin; lý do người dùng chưa nói.
+- Lô gia giặt phơi lửng 2,4 m² (máy giặt, phễu thu, cửa chỉ từ phòng ngủ) không vùng ở cả mẫu lẫn plugin (người dùng chốt lượt 2: ngoài nhà).
 - Ô hatch chevron mặt tiền lửng (plugin gọi ram dốc, `bo_ram_doc 13.4`) nằm trên sân trước tầng 1: nhiều khả năng là mái; kết quả không vùng vẫn đúng.
 
 ## Luật (đã chép lên `../nhan_dang/phong_vung.md` mục "VÙNG MẪU NHÀ PHỐ", chưa có mã)
-L1 mép theo mặt tường phía phòng · L2 ô cửa khép phía phòng (L1 + L2 sửa chung mốc truonghoc) · L3 GIAN PHÒNG cho mọi mặt bằng, chữ tên không tạo ranh ·
+L1 mép theo mặt tường phía phòng · L2 ô cửa khép phía phòng (L1 + L2 sửa chung mốc truonghoc) · L3 GIAN PHÒNG cho mọi mặt bằng (gian dùng cho diện tích) ·
 L4 thiết bị bếp không làm WC · L5 ô X: không thang không vùng, có thang vùng ôm cả ô ở tầng cao nhất, lan can layer cửa là biên · L6 sảnh trước thang có
-cửa từ hành lang không vùng · L7 ngoài nhà (cạnh hở ra tam cấp / sân, tầng trên chồng lên ô ngoài nhà).
+cửa từ hành lang không vùng · L7 ngoài nhà (cạnh hở ra tam cấp / sân, tầng trên chồng lên ô ngoài nhà, lô gia mép ngoài không tường) · L8 bậc và góc
+hành lang chữ U / L chia vùng rải, diện tích gộp m² cả gian.
 Bảng mọi ô: `12_KET_QUA/VUNG_MAU_NHAPHO/P3_ly_do/ly_do_vung.md`, ảnh mã ô `o_tang1.png`, `o_lung.png` cùng thư mục.

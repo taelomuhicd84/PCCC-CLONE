@@ -14,4 +14,4 @@ KHÔNG sửa file gốc, cần thao tác thì chép ra `12_KET_QUA/<việc>/` (n
 | `mau-so-do-that.md` | sơ đồ nguyên lý trong hồ sơ thật (trang, hộp ký hiệu) |
 | `hoc-video-plugin-16-11.md` | 3 video plugin PCCC khác: giao diện, ý hay |
 | `tham-khao-mcp-hub.md` | ý lấy từ tài liệu MCP Hub AutoCAD |
-| `hoc-vung-mau-nha-pho.md` | vùng mẫu người dùng vẽ tay nhà phố (= TESTVUNGBCHAY) + chốt 02/12: mép theo mặt tường phía phòng, ô X không thang không vùng / có thang ôm cả ô, sảnh thang có cửa không vùng, hiên mặt tiền ngoài nhà; luật L1–L7 ở `../nhan_dang/phong_vung.md` |
+| `hoc-vung-mau-nha-pho.md` | vùng mẫu người dùng vẽ tay nhà phố (= TESTVUNGBCHAY) + chốt 02/12: mép theo mặt tường phía phòng, ô X không thang không vùng / có thang ôm cả ô, sảnh thang có cửa không vùng, hiên mặt tiền ngoài nhà; bậc chia vùng rải, lô gia ngoài nhà; luật L1–L8 ở `../nhan_dang/phong_vung.md` |
