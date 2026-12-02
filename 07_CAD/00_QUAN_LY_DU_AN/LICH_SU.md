@@ -1144,3 +1144,7 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   trả lời ở phiên `vungmau-p2`): chữ tên phòng tạo ranh vùng rải (L8 (d)), mọi hành lang gấp khúc tách đoạn thẳng (L8 (b), ngưỡng nhánh 1,5 m là đề xuất),
   diện tích gộp gian (L8 (c)); mốc sửa mã đổi kỳ vọng E65, E80, E18.
 - Mốc sửa plugin chuyển sang VUNG_TRUONGHOC_NHAPHO (phiên `sua-vung-dieu-phoi`, runbook 95abc48), chờ người dùng duyệt.
+
+## 02/12 ~14:20 (máy HP) — runbook VUNG_TRUONGHOC_NHAPHO theo 3 câu L8 đã chốt (5ed9b9a)
+- `PHIEN_TRUONGHOC.md`: bước 0 "Việc khi duyệt" xong; L8 tách hai bước P5-L8 ((a) bậc, (d) chữ tên phòng, (c) diện tích theo gian) và P5-L8B ((b) mọi
+  hành lang gấp khúc, đổi E65, E80, E18, Karaoke 123 tầng 2, nhà thử hl_T); L3 không gộp mặt có tên (`phong_ten` giữ). TIEN_DO khối 14:05 cập nhật.

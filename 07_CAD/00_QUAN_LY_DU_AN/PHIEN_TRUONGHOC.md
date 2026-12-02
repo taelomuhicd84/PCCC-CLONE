@@ -15,8 +15,8 @@ danh sách. Sổ phiên: `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md
 `TRUONGHOC_DXF.md`. Vì sao chia model thế này: `PHAN_VAI_MODEL.md`.
 
 **Việc khi duyệt** (phiên điều phối làm trước khi mở P1 ∥ P2; người dùng nói "chốt theo đề xuất" = nhận mọi mặc định dưới đây):
-0. (L8 đã vào `phong_vung.md` ở `b677cc1`, 02/12 chiều.) Ba câu "Chờ người dùng chốt (02/12 lượt 2)" cuối mục VÙNG MẪU NHÀ PHỐ: người dùng đã trả lời
-   thì ghi câu trả lời vào đúng chỗ đó (commit cùng bước 4); chưa trả lời thì các phiên dùng mặc định ghi ở đó, không chờ.
+0. (xong 02/12 chiều) L8 vào `phong_vung.md` ở `b677cc1`; ba câu lượt 3 người dùng chốt ở `5ed9b9a`: L8 (b) mọi hành lang gấp khúc tách đoạn khi rải,
+   (c) diện tích gộp theo gian, (d) chữ tên phòng một mình cũng tạo ranh vùng rải.
 1. Dòng TRẠNG THÁI: "ĐÃ DUYỆT <ngày giờ>"; "gộp review vòng 1: CÓ" (tuần ≥ 75 % lúc duyệt thì KHÔNG); "ngoại lệ QUY TẮC SỐ 1: duyệt";
    "S11 / N1 / N2: mốc sau"; giữ CHẾ ĐỘ MODEL, CÁCH CHẠY.
 2. `12_KET_QUA/NHAN_VUNG_30_11/admin_30_11/CHOT_NGUOI_DUNG.md`: thêm ở cuối mục "02/12": duyệt runbook gộp (truonghoc + nhà phố L1–L8) + chia phiên,
@@ -27,8 +27,8 @@ danh sách. Sổ phiên: `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md
 
 Thứ tự (sổ ghi đúng tên bước):
 **P1** thiết kế ∥ **P2** baseline + ảnh trước → **P3** sửa khép mặt (truonghoc + L1 + L2) → **P4** kiểm chéo → **CỔNG ẢNH 1** →
-**P5-L3 → P5-L8 → P5-L4 → P5-L5 → P5-L6 → P5-L7 → P5-TH** (mỗi bước MỘT phiên; L8 ngay sau L3 vì L8 cắt GIAN của L3 thành vùng rải; P1 được đổi
-thứ tự / gộp khi có phụ thuộc, sửa bảng mục P5) →
+**P5-L3 → P5-L8 → P5-L8B → P5-L4 → P5-L5 → P5-L6 → P5-L7 → P5-TH** (mỗi bước MỘT phiên; L8 ngay sau L3 vì L8 cắt GIAN của L3 thành vùng rải;
+L8 (b) hành lang gấp khúc tách riêng P5-L8B vì đổi nhiều mốc; P1 được đổi thứ tự / gộp khi có phụ thuộc, sửa bảng mục P5) →
 **P6** review mốc + soát ảnh → (có CHẶN: **P7** → **P6** kiểm lại) → **CỔNG ẢNH 2** → **P8** kiểm độc lập + đóng mốc.
 P4 có CHẶN ⇒ nhắn phiên P3 lượt SỬA LẠI → P4 KIỂM LẠI → cổng 1. P8 thấy LOI / BO mới → P7 → P6 kiểm lại (ảnh đổi thì hỏi lại cổng 2) → P8.
 Mỗi nguồn lỗi (P4, P6, P8, mỗi cổng) tối đa MỘT lượt sửa; còn sai thì người dùng quyết.
@@ -48,7 +48,7 @@ KIỂM LẠI; cổng 2: P7 → P6 lượt KIỂM LẠI; xong thì hỏi lại c�
 | P2 baseline + ảnh trước | Sonnet 5.5 · low | Sonnet 5.5 · low |
 | P3 sửa khép mặt (truonghoc + L1 + L2) | Opus 5.5 · high | Opus 5.5 · high |
 | P4 kiểm chéo + ảnh cổng 1 | Fable 5.2 · medium | Opus 5.5 · high |
-| P5-L3, P5-L5, P5-L7, P5-L8, P5-TH | Opus 5.5 · high | Opus 5.5 · high |
+| P5-L3, P5-L8, P5-L8B, P5-L5, P5-L7, P5-TH | Opus 5.5 · high | Opus 5.5 · high |
 | P5-L4, P5-L6 (sửa nhỏ) | Opus 5.5 · medium | Opus 5.5 · medium |
 | P6 review mốc + soát ảnh + ảnh cổng 2 | Fable 5.2 · high | Opus 5.5 · max |
 | P7 sửa chặn | Opus 5.5 · high | Opus 5.5 · high |
@@ -165,9 +165,9 @@ câu "commit chỉ khi TAT CA DAT" và "trả xong=false / NGU CANH" là định
 bước trước; báo cáo mục D).
 Nhà phố chốt 02/12 (nguyên văn ở `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ, L1–L8, THẮNG luật cũ trái nó): ô X không thang không vùng; ô X có thang: tầng cao
 nhất vùng ôm cả ô X + thang; sảnh trước thang có cửa: không vùng, không gộp; mặt tiền hở + lô gia giặt phơi: ngoài nhà; bếp mở gộp gian phòng, thiết bị
-bếp không là WC; bậc (đổi cao độ) là ranh vùng rải (P.giặt tách do bậc, không do chữ); hành lang chữ U / L tách đoạn để rải, riêng chức năng diện tích
-cộng gộp m² theo gian. Ba câu "Chờ người dùng chốt (02/12 lượt 2)" (chữ tên một mình, phạm vi U / L, diện tích P.giặt): chưa trả lời thì dùng mặc định
-ghi ở đó.
+bếp không là WC; vùng rải còn chia ở bậc (đổi cao độ), chữ tên phòng (kề hành lang / mặt tên khác; cả sprinkler) và mọi chỗ gấp khúc hành lang
+(U, L, Z, T, chữ thập, O) dù không tường / cửa; riêng chức năng diện tích cộng gộp m² theo gian (L3). Ngưỡng nhánh nhô 1,5 m ở L8 (b) là đề xuất của
+Claude, chưa chốt: chỉnh theo ca, ghi vào "Cần người dùng chốt".
 Luật nhận dạng: `07_CAD/01_TRI_THUC_VE/nhan_dang/` (`phong_vung.md`, `cua_thang_khu.md`, `tuong_cot.md`): grep, không đọc cả file.
 
 **Mã.** `07_CAD/07_KIEN_TRUC/cad/NhanVung.cs` (4103 dòng; `ThuNet` 345, `CacMat` 2540–3104, `MatChon` 3389 / 3406; `CacMat` rất nhạy), `SanTamCap.cs`,
@@ -201,8 +201,9 @@ người dùng qua bản chép (chay_thu, `xem_01_12/chay.ps1` tự chép); khô
   19,68, nay có vùng) đảo thành không vùng. L6: ca `TESTVUNGBCHAY lung` … `sanh thang bo` (sảnh 2,5 m², cửa 900 từ hành lang) thành không vùng, không
   gộp + bỏ 2,5 khỏi danh sách nhà phố gốc; E46 (sảnh 2,2 x 1,2 m ngăn hành lang bằng trụ + khe 0,4 m, KHÔNG cửa cánh; kỳ vọng cũ `sanh_thang_bo=1`,
   12 + 2,64) đổi theo L6: P1 chốt thành ca dương (thêm cửa cánh ⇒ chỉ vùng 12) hay ca âm (giữ hình ⇒ gộp 14,64 theo L3). L7 (c): lô gia giặt phơi lửng
-  vốn đã không vùng, chỉ đổi dòng báo thành `bo_lo_gia=`. L8 (a): P.giặt tầng 1 3,33 → ≈ 3,87 (dải bậc về P.giặt); L8 (b): E65, E80 phần hành lang chữ
-  L / U tách đoạn khi rải.
+  vốn đã không vùng, chỉ đổi dòng báo thành `bo_lo_gia=`. L8 (a) + (d): P.giặt tầng 1 3,33 → ≈ 3,87 (dải bậc về P.giặt); P.M01 lửng vẫn một vùng 26,77
+  (phần không tên gộp mặt có tên). L8 (b): E65, E80, E18, mốc Karaoke 123 tầng 2 (14 vùng, tách lại), nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`
+  (hl_T 28,44 + 12,6 hai vùng): mọi hành lang gấp khúc tách đoạn khi rải.
 - Chạy nhanh MỘT bản vẽ (không cả bộ), thư mục `12_KET_QUA/NHAN_VUNG_30_11/xem_01_12/`: `build.ps1 -Out <thư mục> [-Src <thư mục .cs>]`,
   `chay.ps1 -Dll <dll> -Dwg <dwg> -Spec <json> [-Pre <txt>]`, `dump.ps1`, `ve2.py`. Spec trong `xem_01_12/s/` (sinh bởi `lap_spec.py`): khung 3–7 `k3.json`
   … `k7.json` (+ `k6spr.json`; k7 cần `-Pre s/pre_k7.txt`) trên `12_KET_QUA/HOC_BAO_CHAY/cad/hoc_bao_chay.dwg`; nhà phố `np2t.json` trên
@@ -270,8 +271,8 @@ LÀM:
    một mục riêng trong `thiet_ke.md` (tiêu đề `## P5-L3` …) để phiên bước đó chỉ đọc mục của mình.
 4. Gán từng mục phân loại truonghoc (sân trong, hành lang bên / hành lang tây, lỗ thông tầng X 19 × 32 m, sảnh + thang 140,74, 137,97, dải tây 13,24,
    cầu hành lang tây) vào ĐÚNG MỘT bước (L5 / L6 / L7 … hoặc P5-TH), không làm hai lần.
-5. Thứ tự + phụ thuộc các bước P5 (mặc định L3 → L8 → L4 → L5 → L6 → L7 → TH: L3 dựng GIAN, L8 cắt gian thành vùng rải + diện tích gộp theo gian;
-   L4 sau L3): đổi / gộp thì sửa bảng P5 (hàng xếp đúng thứ tự chạy) + mục A, ghi lý do.
+5. Thứ tự + phụ thuộc các bước P5 (mặc định L3 → L8 → L8B → L4 → L5 → L6 → L7 → TH: L3 dựng GIAN, L8 cắt gian thành vùng rải (bậc, chữ tên) +
+   diện tích gộp theo gian, L8B cắt hành lang gấp khúc; L4 sau L3): đổi / gộp thì sửa bảng P5 (hàng xếp đúng thứ tự chạy) + mục A, ghi lý do.
 6. Gốc chưa rõ (#4 bảy cầu 2,1 m cắt hành lang tây, #5 sảnh + thang 140,74, #6 137,97, hai nét dọc 9,3 m trong phòng 78,31): giả thuyết xếp
    theo khả năng + cách P3 kiểm (lệnh / log cụ thể).
 7. Việc để mốc sau S11 / N1 (nét lam xiên `N_THAY*`, lô gia ngoài kính): thiết kế (a) không được làm khó việc đó.
@@ -360,8 +361,9 @@ Hàng xếp đúng thứ tự chạy (cổng prompt P5 dựa vào đây).
 
 | Bước | Luật (`phong_vung.md`) | Ca mẫu (`NP/ly_do_vung.md`) | Kỳ vọng chay_thu biết trước (grep) | Chỗ mã gợi ý (P1 chốt) |
 |---|---|---|---|---|
-| P5-L3 | L3 gian phòng cho mọi mặt bằng: hai mặt kề không tường / vách / cửa cánh ⇒ một GIAN, gộp trước `PhongThat`, `GopMatNho`, lọc WC; chữ tên một mình không tạo ranh (câu chờ chốt, mặc định) | dòng có L3 (U1, U5 …) | `nha pho goc`: phòng + dải bếp 15,19 → 20,44; hành lang + hốc một gian (P.giặt tách ở L8: kỳ vọng tạm, ghi rõ) | `TachVachHai` (mở ra mọi mặt bằng), `phong_ten` |
-| P5-L8 | L8: (a) bậc trong nhà là ranh vùng rải, (b) hành lang chữ U / L tách đoạn thẳng khi rải (phạm vi: câu chờ chốt, mặc định mọi U / L), (c) `PCCC_DIENTICH` theo gian, cộng gộp mảnh | dòng có L8 | P.giặt 3,33 → ≈ 3,87; E65, E80 phần L / U; diện tích gian hành lang tầng 1 ≈ 19,7 | cắt gian sau L3; `Rai.cs` (`tim` hành lang); `TienIch.cs` (`PCCC_DIENTICH`) |
+| P5-L3 | L3 gian phòng cho mọi mặt bằng: hai mặt kề không tường / vách / cửa cánh ⇒ một GIAN, gộp trước `PhongThat`, `GopMatNho`, lọc WC; chữ tên không tạo ranh GIAN (ranh vùng rải: L8 (d)) | dòng có L3 (U1, U5 …) | `nha pho goc`: phòng + dải bếp 15,19 → 20,44; hốc trước thang trái gộp hành lang; P.giặt vẫn tách (`phong_ten` giữ, L8 (d)) | `TachVachHai` (mở ra mọi mặt bằng), `phong_ten` |
+| P5-L8 | L8 (a) bậc trong nhà là ranh vùng rải; (d) chữ tên phòng kề hành lang / mặt tên khác là ranh vùng rải (cả sprinkler; phần không tên gộp mặt có tên); (c) `PCCC_DIENTICH` theo gian, cộng gộp mảnh | dòng có L8 | P.giặt 3,33 → ≈ 3,87; P.M01 lửng vẫn 26,77; diện tích gian hành lang tầng 1 ≈ 19,7 | cắt gian sau L3, `phong_ten`; `TienIch.cs` (`PCCC_DIENTICH`) |
+| P5-L8B | L8 (b) mọi hành lang gấp khúc (L, U, Z, T, chữ thập, O) tách đoạn thẳng khi rải: cắt ở góc lõm theo mặt tường kéo dài, ô góc / ô giao thuộc đoạn dài nhất; nhánh nhô < 1,5 m gộp đoạn kề (ngưỡng đề xuất, chưa chốt) | âm: hốc trước thang trái tầng 1 | E65, E80, E18; Karaoke 123 tầng 2 (14 vùng, tách lại); nhà thử `hinh_phong` hl_T 28,44 + 12,6 | chỗ gộp hành lang của luật (6) 30/11; `Rai.cs` (`tim` hành lang) |
 | P5-L4 | L4 thiết bị bếp không làm WC | dòng có L4 (U5) | dòng `bo_wc_thiet_bi` hết `m2=5.3`; 10 buồng WC vẫn bỏ | lọc `bo_wc_thiet_bi` |
 | P5-L5 | L5 ô X: (a) không thang ⇒ không vùng, (b) có thang ⇒ tầng cao nhất ôm cả ô X + thang, (c) lan can layer cửa là biên | dòng có L5 | `nha pho goc`: bỏ 2,48 / 19,68 / 9,4, ô X có thang lửng 7 → 9,72; `o X lech truc 6-7` đảo | `o_x`, `HinhBac`, `bo_duoi_lo`, `khoet_thang`, `PhanTangX` |
 | P5-L6 | L6 sảnh / buồng đệm trước thang có cửa cánh ⇒ không vùng, không gộp | dòng có L6 | `sanh thang bo` ca TESTVUNGBCHAY lửng; bỏ 2,5 ở `nha pho goc`; E46 theo P1 | `sanh_thang_bo`, `sanh_thang_bo_vun` |
