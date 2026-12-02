@@ -52,6 +52,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   L7 20/11 (khoét thang) và luật "ô X tầng cao nhất là vùng" (25/11, 28/11) dưới đây khi trái.
 - Thang bộ (L7, 20/11): block / nét có tên thang (`THANGBO`, `STAIR`...) hoặc HÌNH bậc cách đều (`HinhBac`) -> khoét hộp bao khỏi vùng (nắn sát tường ≤ 0,3 m);
   thang chiếm ≥ 50 % phòng thì bỏ cả phòng (buồng thang). Buồng thang trong sảnh: khoét như lỗ thông tầng.
+  [THAY 02/12 khi thang nằm TRONG ô X: L5 (b) `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ — tầng cao nhất có ô X đó: MỘT vùng ôm cả ô X lẫn thang, không
+  khoét (lửng nhà phố 9,72); các tầng dưới: không vùng. Thang ngoài ô X giữ dòng này.]
   30/11 (người dùng giao "phòng không vuông vức", nhà thử `12_KET_QUA/NHAN_VUNG_30_11/hinh_phong/`, test E58, E59): (a) THANG 2 VẾ nét rời: hai hộp vế
   song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm), chồng ≥ 80 % theo phương kia là MỘT thang: luật 50 % xét trên
   TỔNG hai vế (buồng 3 x 5 m hai vế 4,3 m²: 8,6 / 14,2 → bỏ cả buồng; trước còn vùng 9,9 m²); in thêm `thang_2_ve=N` sau `bo_buong_thang=`.
@@ -96,6 +98,9 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   plugin TỰ đọc các tầng người dùng quét (tên mặt bằng), "quét tới đâu tính tới đó", không hỏi. Ô X cùng vị trí ở các tầng liền nhau = một cột lỗ thông tầng;
   gọi k là tầng CAO NHẤT có X của cột lỗ.
   (a) Trên k còn tầng đã quét KHÔNG có X ở đó, hoặc k là tầng cao nhất đã quét → lỗ DỪNG ở k: ô X tầng k là vùng riêng, rải đầu báo ở đó.
+  [THAY 02/12, L5 `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ: ô X KHÔNG thang ⇒ tầng đó không có sàn ⇒ không vùng, kể cả ở k (L5 (a); nhà phố lửng 2,48 /
+  19,68 / 9,4); ô X CÓ thang ⇒ ở k một vùng ôm cả ô (L5 (b)). Tầng dưới k vẫn không vùng. Mốc sửa mã soát Karaoke T2 61,78 (gạch 23/11): ô X đó có
+  thang trong hộp thì giữ vùng theo L5 (b); không có thì L5 (a) bỏ vùng, trái lời người dùng 23/11 ⇒ hỏi lại trước khi đổi E24, E31.]
   (b) X lên tới tầng trên cùng của nhà (MÁI / TUM) → thông toàn bộ: không vùng, không đầu báo ở mọi tầng của cột lỗ.
   Các tầng có X thấp hơn k: không vùng. Tầng sàn lỗ (ngay dưới cột lỗ, không có X): chỉ lắp ở tầng k, nên phần nằm dưới ô X được tách khỏi phòng, không vùng
   (NGƯỜI DÙNG CHỐT 30/11: "phòng ngay dưới ô X (tầng trên có X, tầng này không) thì không khoanh vùng"; trước đó là cách hiểu của Claude 28/11).
@@ -149,10 +154,14 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   CÒN (30/11, chờ người dùng): nhà phố lửng trục 1–2/A–B có dấu X 1,8 x 2,65 m nằm ngoài hộp phòng lửng; tầng 1 dưới đó (không gian có cửa từ P.103)
   không dựng thành mặt phòng nên plugin coi là giếng (không vùng; gán ô X cho tầng gần nhất thử 30/11: vẫn giếng) — theo luật lỗ thông tầng nhỏ lửng
   có thể phải có vùng ~4,8 m².
+  [XONG 02/12: mẫu người dùng vẽ tay KHÔNG vùng cả ô X 1,8 x 2,65 m lửng lẫn ô tầng 1 dưới nó (L5 (a), bảng mọi ô T1-B, L-B); plugin đang đúng.]
 - Sảnh thang máy (người dùng 16–17/11): phòng ≤ 30 m² sát giếng thang (cách ≤ 0,6 m) không đặt đầu báo (`bo_sanh_thang=`).
   NGƯỜI DÙNG 21/11 (căn hộ 441, mẫu có đầu báo ở sảnh trước thang máy): chỉ bỏ khi sảnh nằm trong BUỒNG ĐỆM (≤ 2 ký hiệu cửa có tâm trong phòng hoặc
   cách biên ≤ 1 m) hoặc trong BUỒNG THANG (phòng chứa tâm hộp thang bộ). Sảnh tiếp tân, thông tầng, hành lang chung nhiều cửa phòng: RẢI theo mẫu (test E16).
   NGƯỜI DÙNG 28/11 (phong_vung.md 28/11 (4)): sảnh trước THANG BỘ ở đầu hành lang là vùng riêng (không bỏ như sảnh thang máy, không coi là WC riêng).
+  [THAY 02/12, L6 `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ (người dùng: "có gì đâu"): sảnh / buồng đệm sát hộp thang bộ (≤ 0,6 m) hoặc giếng thang máy,
+  ngăn hành lang bằng ô cửa có cánh, không chữ tên, không thiết bị, ≤ 6 m² ⇒ KHÔNG vùng, không gộp hành lang (lửng nhà phố 2,5 m²). Hốc trước thang
+  thông hành lang KHÔNG cửa ⇒ gộp hành lang (L3). Mốc sửa mã đổi E46 `sanh_thang_bo`.]
   Người dùng nhắc lại 21/11: "sảnh thang máy thì không, sảnh tiếp tân hoặc sảnh thì có". Chữ trong phòng thắng phép đoán theo hình: có chữ SẢNH (không kèm
   THANG), TIẾP TÂN, LỄ TÂN thì luôn rải (`Sanh` trong `GomKhu`, test E20); chữ "SẢNH THANG MÁY" chứa THANG MÁY nên bỏ theo `bo_khu_khong_bao`.
 
