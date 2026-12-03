@@ -1166,3 +1166,9 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   từ mọi đầu nét, kể cả góc khối kín (bác P1: lỗ X là khe 20 mm giữa đáy khối cột và hộp 600 x 800). truonghoc 34 → 37 vùng 2296,58; khung 6 63 → 64.
 - Phát hiện `nha pho.dwg` của người dùng bị lưu lại 14:43:53 ⇒ 2 ca nhà phố LOI dù mã không đổi; P2 xác nhận không lưu; chờ người dùng chốt khôi phục.
 - Tuần 88 % ⇒ chuỗi dừng; P3 lượt 3 (L1 + L2) sau reset tuần 20:00 (giờ hẹn 20:05).
+
+## 03/12 ~16:50 (máy HP, Antigravity) — VUNG_TRUONGHOC_NHAPHO: P3 lượt 3 (L1 + L2) tạm dừng ở `dll_l12`, xuất bộ ảnh demo
+- Người dùng gọi "Hãy tiếp tục làm báo cháy. Vẽ vùng chọn vùng chuẩn giúp tôi" trên Antigravity (Gemini 4 Carbon high), sau đó yêu cầu tạm dừng tại task gần nhất, ghi tiến độ + lịch sử và cho xem ảnh demo.
+- P3 lượt 3 (13:28 → 16:50): cài đặt gốc L2 (`KhepDoiOCua` bước 1e) và L1 (`DoiMepL1`, `TaoChanGopLamGon`, `MoRongTuongBaoOX`, `LamGonGoc` giữ khấc ≥ 0,3 m, đọc `Polyline2d` cửa sổ `*U87`), thêm ca `E89–E97` vào `chay_thu.ps1`, cập nhật `phong_vung.md`; gỡ hồi quy Khung 5 (`31/723,75`), Khung 7 (`115/2066,37`), lan can Karaoke, `KhoetOX` và hiệu năng `Polyline2d` trên `Factory 1A4`; biên dịch sạch `dll_l12` (`CSC_OK`), `thu_mcp` 11 DAT.
+- Kết quả trên `dll_l12`: nhà phố 2 tầng (`np_goc_bak.dwg`) khớp đủ các ô L1/L2 (`U1=13,13`, `U2=21,11`, `U4=9,85`, `U8=21,12`, `U9=21,46`, `U11=9,85`, `P15=2,50`; 6 vùng khớp cũ giữ nguyên); `truonghoc.dxf` `37 vùng / 2293,94 m²`; Khung 6 `64 vùng / 4445,58 m²`.
+- Dừng ngay trước lượt chạy chốt `chay_thu.ps1` của `dll_l12`: giữ nguyên 4 file sửa của P3 trên cây làm việc + lưu `TH/P3_sua1/p3_l1l2_do_1650.patch`, xuất bộ ảnh demo trước / sau ở `TH/P3_sua1/anh_gui/` (`01`–`08`).
