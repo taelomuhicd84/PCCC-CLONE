@@ -93,3 +93,14 @@ khu thoáng ngoài nhà; nhận nét theo HÌNH để chạy đúng bản vẽ m
 
 ## Sổ mốc
 - 05/12 ~10:40 bước 0 xong; chờ reset 5 giờ 13:50 để chạy bước 1.
+- 05/12 13:11 phiên nhánh chạy mốc nhận việc; 5 giờ 92 % (reset 13:50) ⇒ hẹn CronCreate một lần 13:55, rồi làm bước 1.
+- 05/12 ~13:55 reset (5 giờ 0 %) ⇒ bước 1 chạy (agent đáp án, ra `12_KET_QUA/VUNG_LOIVUNG_05_12/dap_an/`); S1–S5 chạy bằng Workflow sau khi có đáp án.
+- 05/12 ~14:25 bước 1 XONG (T1 3 vùng 124,49 m²; T2 3 vùng 123,89 m², B5B cách A; TH 17 vùng 562,40 m²; ảnh đã gửi, hỏi B5B không chờ); 5 giờ 17 %.
+  Workflow S1→S5 → review → ca cũ: run `wf_34b9cf5a-97d`, script `C:\Users\HP\.claude\projects\C--Users-HP-OneDrive-1-Claude-1-TKPCCC\26d96d58-83a8-4df2-8253-76396efbad00\workflows\scripts\vung-loivung-s1-s5-wf_34b9cf5a-97d.js`
+  (dừng hạn mức ⇒ resume bằng `resumeFromRunId`; máy khác / phiên khác không có script ⇒ chạy lại từ bước S đầu chưa có commit "CAD VUNG_LOIVUNG Sx").
+- 05/12 15:37 S1 v1 sửa xong (CHƯA commit: NetHinh.cs mới, NhanVung.cs, Rai.cs, chay_thu.ps1, phong_vung.md); kiểm độc lập: CHƯA ĐẠT — hồi quy khung 5, 6
+  hoc_bao_chay (VongTuongCot/OCot cho lượt ChiTuong ≥ 1 phòng chấp nhận, NhanVung.cs:3779), xem `12_KET_QUA/VUNG_LOIVUNG_05_12/S1/kiem.md`.
+  Workflow dừng nhầm (agent kiểm hiểu `dung` = "đúng"; đã sửa schema), 5 giờ 74 % ⇒ resume, chạy S1 v2.
+- 05/12 16:15 S1 v2 xong (khung 5, 6 về HEAD; chay_thu 313 ĐẠT / 5 LỖI); kiểm v2 CHƯA ĐẠT (khung 7 T2 13,35 → 9,84 cắt ở x 855498; khung 6 SPRINKLER
+  +1,48 m² chưa định vị); S1 v3 DỪNG hạn mức (5 giờ 96 %, reset 18:50). Hẹn 18:55: resume `wf_34b9cf5a-97d` với args `{"tu":5,"lan":2}`
+  (lượt gọi thứ 5 = S1 sửa v3; đuôi prompt đổi để không trúng cache "dừng").

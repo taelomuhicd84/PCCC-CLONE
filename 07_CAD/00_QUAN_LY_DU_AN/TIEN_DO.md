@@ -5,6 +5,17 @@ Luật: dùng tới 95 % hạn mức (05/12; ngữ cảnh 35–40 % thì compact
 **Báo cháy từ 05/12: mốc VUNG_LOIVUNG (`loivungBC.dwg`, nhận nét theo HÌNH cho mọi công trình) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mục "Phiên nhánh chạy mốc" + "Sổ mốc"); người dùng nói "tiếp tục sửa báo cháy" / "chạy tiếp báo cháy" ⇒ làm mốc này. Mốc VUNG_TRUONGHOC_NHAPHO dưới đây TẠM DỪNG (người dùng 05/12: "không cần xem và sửa những chỗ cũ").**
 Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook ĐÃ DUYỆT 02/12 14:35, chuỗi đang chạy ở phiên điều phối `thnp-dieuphoi`: phiên đó còn mở thì gõ "tiếp" vào đó; phiên mới thì đọc sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md` + `dieu_phoi.md` cùng thư mục rồi làm tiếp bước đang đứng (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 05/12 16:15 (MÁY HP): mốc VUNG_LOIVUNG — bước 1 XONG, S1 dở vòng 3; DỪNG hạn mức (5 giờ 96 %, reset 18:50), hẹn 18:55 tự chạy tiếp
+- Bước 1 đáp án: `12_KET_QUA/VUNG_LOIVUNG_05_12/dap_an/` (`dap_an.json` nguồn chuẩn; T1 3 vùng 124,49 m²; T2 3 vùng 123,89 m², B5B cách A;
+  TH 17 vùng 562,40 m²); ảnh + câu hỏi B5B đã gửi người dùng (chưa trả lời; đang theo cách A).
+- S1 (phân loại nét theo hình) CHƯA commit, nằm trên cây làm việc: `07_KIEN_TRUC/cad/NetHinh.cs` (mới), `NhanVung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`,
+  `04_KIEM_THU/chay_thu.ps1` (E89 A–E), `01_TRI_THUC_VE/nhan_dang/phong_vung.md`. Vòng 2: chay_thu 313 ĐẠT / 5 LỖI, khung 5, 6 về như HEAD;
+  loivungBC T1 8 vùng / T2 7 / TH 22 (16 phòng TH đúng m²; phần thừa thuộc S2–S4). Báo cáo `12_KET_QUA/VUNG_LOIVUNG_05_12/S1/bao_cao.md`, `kiem.md`.
+- Kiểm độc lập vòng 2 còn 2 lỗi S1: hồi quy khung 7 tầng 2 (vùng 13,35 → 9,84 m², cắt ở x 855498, nghi `Kinh()` NetHinh.cs:137-181);
+  khung 6 SPRINKLER 6069,33 → 6070,81 chưa định vị.
+- TIẾP: CronCreate 18:55 resume Workflow `wf_34b9cf5a-97d` (args `{"tu":5,"lan":2}`, script ghi trong Sổ mốc `PHIEN_LOIVUNG.md`) ⇒ S1 vòng 3 → kiểm →
+  commit S1 → S2…S5 → review → ca cũ. Phiên khác / mất script: làm S1 vòng 3 theo 2 lỗi trên rồi tiếp runbook.
+
 ## 05/12 ~10:45 (MÁY HP): mốc VUNG_LOIVUNG — kế hoạch DUYỆT, bước 0 XONG; bước 1 (đáp án + S1–S5) chạy sau reset 5 giờ 13:50 ở phiên nhánh mới
 - Gốc lỗi + luật người dùng chốt 05/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục LUẬT 05/12; điều tra `12_KET_QUA/VUNG_LOIVUNG_05_12/dieu_tra/` (không commit).
 - Runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`: đáp án tham chiếu loivungBC (T1 ≈ 3, TH ≈ 17 vùng; NGHI B5B T2 hỏi kèm ảnh) → S1 phân loại nét theo hình (`07_KIEN_TRUC/cad/NetHinh.cs` mới) → S2 hatch + khép khe → S3 ngoài nhà / ban công / phòng kín → S4 thang + ô X → S5 mép thông thủy → review + ca cũ cập nhật số + ảnh.

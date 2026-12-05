@@ -1191,3 +1191,13 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Kế hoạch duyệt ⇒ runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (S1 phân loại nét theo hình `NetHinh.cs`, S2 hatch + khép khe, S3 ngoài nhà /
   ban công / phòng kín, S4 thang + ô X, S5 mép thông thủy; Workflow tuần tự, agent kiểm độc lập mỗi bước). Hai lần app tắt giữa chừng (workflow nối lại
   bằng cache). Lúc ghi: 5 giờ 78 %, reset 13:50; bước 1 chạy sau reset ở phiên nhánh mới.
+
+## 2026-12-05 chiều — VUNG_LOIVUNG: bước 1 đáp án xong, S1 hai vòng sửa; dừng hạn mức 96 %
+- Bước 1 (agent Opus high, 17 % cửa sổ 5 giờ): đáp án vùng loivungBC vẽ trên bản sao `12_KET_QUA/VUNG_LOIVUNG_05_12/dap_an/` (T1 3 / 124,49 m²; T2 3 / 123,89 m²;
+  TH 17 / 562,40 m²; mọi cạnh trên nét thật ≤ 10 mm); ảnh gửi người dùng, hỏi B5B (cách A trừ cả buồng / cách B sảnh thang máy 6,55 m²), không chờ.
+- Workflow S1–S5 (`wf_34b9cf5a-97d`): S1 v1 tạo `NetHinh.cs` (bóng trục / thẻ, textbox hatch, dải hatch tường theo hình, kính ≥ 3 nét song song, lan can, nét dưới
+  wipeout); kiểm độc lập bắt hồi quy khung 5 (31 → 23 vùng) và khung 6 (64 → 84, hành lang bên ngoài nhà cắt theo cột). S1 v2: bỏ nhánh ô cột, lượt chỉ-tường
+  chỉ bị bỏ khi dải hatch mới ≥ 1/4 (bỏ hẳn thì khung 6 124 vùng, quá 75 s); khung 5, 6 về HEAD; chay_thu 313 ĐẠT / 5 LỖI. Kiểm v2 còn khung 7 T2 cắt sai.
+- Bài học: trường schema `dung` (dừng) bị agent hiểu là "đúng" ⇒ workflow dừng nhầm; mọi schema nay mô tả rõ. Lượt trả "dừng" nằm trong cache ⇒ resume cần
+  đổi prompt (args `tu`, `lan`).
+- Cửa sổ 5 giờ 96 % lúc 16:10 ⇒ dừng, mã S1 chưa commit (chưa qua kiểm), hẹn 18:55 tự chạy tiếp.
