@@ -3,6 +3,23 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
+## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
+Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà
+không có cửa). Tôi muốn plugin vùng rải phải rải được mọi công trình chứ không phải nhớ lại mấy công trình cũ". Plugin phải nhận nét theo HÌNH,
+tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polyline layer `0`, TH layer `. TEXT`; INSERT layer `tuong` là bóng trục). Điều tra:
+`12_KET_QUA/VUNG_LOIVUNG_05_12/dieu_tra/` (không commit).
+1. Khoảng trống chỉ có cột = MỘT vùng; không suy dầm từ cột thẳng hàng. Dầm thật = nét đứt hoặc liền + tên / kích thước dầm, có mặt cắt dầm để lấy
+   chiều cao (chỉ dùng chia khoang khi rải, `dam_khoang.md`).
+2. Vách kính / cửa sổ giữa hai không gian = ranh vùng. Mép vùng lấy mặt TRONG (thông thủy), không phủ bì ra phía ngoài.
+3. Buồng thang bộ có cửa ⇒ trừ CẢ buồng (vế, chiếu nghỉ, khoảng trước thang trong buồng). Thang hở giữa sảnh ⇒ trừ phần bậc.
+4. Hành lang thoát nạn / lối đi quanh nhà không tường bao (TH chữ L, cos +0.000) ⇒ ngoài nhà, không vùng.
+5. Ban công (lan can + mặt nhà, cửa từ phòng mở ra) ⇒ không vùng. Dải có thang xuống + cửa xếp mở ra ngoài (T2 trục 1–2) ⇒ ngoài nhà.
+6. Phòng kín không cửa ⇒ "phòng không sử dụng", không vùng (mọi cỡ).
+7. Ô X (lỗ / sảnh thông tầng, kể cả thang trong ô X): X ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng CAO NHẤT có X rải vùng
+   (ôm ô X). Thay luật 23/11 (vùng riêng đỉnh sảnh) và L5 (a)(b) 02/12. Chỉ quét một tầng: coi như tầng cao nhất có X ⇒ có vùng + cảnh báo.
+8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.
+9. Giữ: WC không vùng. L8 (chia vùng rải theo bậc / chữ / gấp khúc, 02/12) chưa có mã, để ngoài mốc này.
+
 ## GIAN PHÒNG (người dùng 01/12) — đọc TRƯỚC mọi luật dưới, áp cho plugin và cho AI vẽ vùng bằng spec
 Nguyên văn (01/12, câu C, tiền phòng WC 1,4 x 1,8 m căn TM-21 khung 7): "Tại sao bạn lại nghĩ là 1 phòng riêng, bạn hiểu gian phòng là gì không, phải có
 tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không có gì cả. Gộp lại vùng cho tôi."

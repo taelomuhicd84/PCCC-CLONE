@@ -9,6 +9,10 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
+- **Cập nhật 2026-12-05 (người dùng dặn "ghi nhớ cho mọi phiên", THẮNG mức 98 % và 40 % của 02/12 ngay dưới; cấp toàn quyền):**
+  - Cửa sổ 5 giờ chạm **95 %** ⇒ dừng ở task gần nhất, ghi tiến độ + lịch sử (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.
+  - Ngữ cảnh phiên (hoặc agent) tới **35–40 %** ⇒ TỰ compact hoặc chuyển việc sang phiên nhánh ngữ cảnh sạch (`start_session` "fresh", brief trỏ TIEN_DO).
+  - 5 giờ reset ⇒ TỰ chạy tiếp, không hỏi quyền (CronCreate một lần vài phút sau `resetsAt`).
 - **Cập nhật 2026-12-02 (người dùng dặn, thay mức 90 % và 350k của 01/12; THẮNG mọi mức ở dưới, áp cho MỌI việc trong dự án, kể cả `07_CAD/`):**
   - Cửa sổ 5 giờ chạm **98 %** (thông báo hạn mức trong phiên, hoặc `get_usage` nếu có) ⇒ dừng ở task gần nhất (workflow đang chạy: dừng workflow,
     phần agent làm dở để nguyên cây làm việc), ghi TIEN_DO + LICH_SU (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.

@@ -3,6 +3,12 @@
 Mã: `ThuNet`, `LoaiLop`, `NetLien`, `GhiCotUng`, `TachCot`, `MatChon` trong `07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`. Vẽ tường, cột: `07_CAD/01_TRI_THUC_VE/ve/truc_tuong_cua.md`.
 
 ## Nét nào là tường
+- THAY 05/12 (người dùng: "rải được mọi công trình", `loivungBC.dwg`; `phong_vung.md` mục LUẬT 05/12; mã CHƯA): nhận theo HÌNH, tên layer chỉ là
+  gợi ý phụ. Tường = dải 2 nét song song cách 80–300 mm, dài ≥ 3 lần dày, có hatch phủ dải (không hatch: dải nối vào mạng tường). Cột = đa giác
+  150–1000 có hatch. Kính / cửa sổ = ≥ 3 nét song song cách 20–70 trên đường mặt tường: là RANH vùng. Lan can = cặp cách 30–120 không hatch hoặc
+  nét đơn ở biên ngoài. Bỏ: kích thước, chữ, vòng textbox của hatch, phần bị WIPEOUT che, đối tượng ẩn trong block cửa, block bóng trục, nét trục.
+  Bằng chứng: `loivungBC.dwg` tường T1/T2 polyline kín layer `0` + hatch ANSI31, TH 2 nét layer `. TEXT`; INSERT layer `tuong` là bóng trục. Dòng dưới
+  (lượt chỉ-tường theo tên layer) bị thay khi mã xong.
 - Bản vẽ có layer tên tường (`TUONG`, `WALL`, `VACH`, `COT`, `COLUMN`, danh sách `LOP_TUONG`) thì dựng phòng bằng các layer đó trước.
   Lượt đó không ra phòng thật nào (mặt ≥ 1 m², rộng TB ≥ 1 m) thì dựng lại bằng mọi nét liền.
   Bài học 20/11 (Karaoke ABC, `07_CAD/01_TRI_THUC_VE/mau/hoc-bao-chay-ban-mau.md`): layer `tuong` chỉ chứa block cửa, tường thật trên layer `0`; trước đây "Enter mọi phòng" ra 0 vùng.

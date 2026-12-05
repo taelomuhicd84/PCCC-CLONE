@@ -1172,3 +1172,22 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - P3 lượt 3 (13:28 → 16:50): cài đặt gốc L2 (`KhepDoiOCua` bước 1e) và L1 (`DoiMepL1`, `TaoChanGopLamGon`, `MoRongTuongBaoOX`, `LamGonGoc` giữ khấc ≥ 0,3 m, đọc `Polyline2d` cửa sổ `*U87`), thêm ca `E89–E97` vào `chay_thu.ps1`, cập nhật `phong_vung.md`; gỡ hồi quy Khung 5 (`31/723,75`), Khung 7 (`115/2066,37`), lan can Karaoke, `KhoetOX` và hiệu năng `Polyline2d` trên `Factory 1A4`; biên dịch sạch `dll_l12` (`CSC_OK`), `thu_mcp` 11 DAT.
 - Kết quả trên `dll_l12`: nhà phố 2 tầng (`np_goc_bak.dwg`) khớp đủ các ô L1/L2 (`U1=13,13`, `U2=21,11`, `U4=9,85`, `U8=21,12`, `U9=21,46`, `U11=9,85`, `P15=2,50`; 6 vùng khớp cũ giữ nguyên); `truonghoc.dxf` `37 vùng / 2293,94 m²`; Khung 6 `64 vùng / 4445,58 m²`.
 - Dừng ngay trước lượt chạy chốt `chay_thu.ps1` của `dll_l12`: giữ nguyên 4 file sửa của P3 trên cây làm việc + lưu `TH/P3_sua1/p3_l1l2_do_1650.patch`, xuất bộ ảnh demo trước / sau ở `TH/P3_sua1/anh_gui/` (`01`–`08`).
+
+## 2026-12-05 (máy HP) — loivungBC.dwg: vùng báo cháy sai trên bản vẽ mới ⇒ mốc VUNG_LOIVUNG (nhận nét theo HÌNH), lập kế hoạch + bước 0
+- Người dùng gửi `07_CAD/04_KIEM_THU/file_cad_test/loivungBC.dwg` (T1, T2 nhà phố; TH dãy 14 phòng học): "vẽ lung tung beng", chưa bo sát tường, bỏ khu
+  vực; yêu cầu mỗi gian phòng một polyline (trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu thoáng ngoài nhà không cửa), "rải được mọi công
+  trình chứ không phải nhớ lại mấy công trình cũ"; chỉ giải ca này, không soát ca cũ.
+- Điều tra (workflow `wf_45e468a7-7c5`, 3 agent Opus, chỉ đọc repo; báo cáo + ảnh `12_KET_QUA/VUNG_LOIVUNG_05_12/dieu_tra/`): HEAD = bản người dùng
+  (T1 9, T2 6 vùng trùng file). Gốc: phân loại nét theo TÊN layer (tường T1/T2 polyline layer `0`, TH layer `. TEXT`; INSERT layer `tuong` là bóng trục
+  kéo cả bản vẽ vào lượt chỉ-tường; `A-Door` làm mất nét kính); viền hatch trùng viền cột ⇒ khép khe giữa cột thẳng hàng (chia khoảng trống); vòng
+  textbox hatch + ANSI31 coi "gạch chéo hiện hữu" ⇒ bỏ 12 phòng TH; bậc nét đứt không nhận ⇒ buồng thang có vùng; bóng trục + kích thước khép ô ngoài
+  nhà; cửa kép phủ 13,6 % < 25 % ⇒ mất phòng lớn T2; LamGon 1 m kéo mép ra ngoài. ~200 chú thích vá theo ngày / công trình trong lõi vùng.
+- Người dùng chốt 8 câu (C1–C4 + 4 câu sau): khoảng trống chỉ có cột một vùng (nét đôi nghi dầm thực ra là mép vùng plugin); kính là ranh, mép thông
+  thủy; buồng thang có cửa trừ cả buồng; hành lang thoát nạn ngoài nhà; ban công + dải trục 1–2 T2 ngoài nhà; phòng kín không cửa không vùng; ô X ở
+  mọi tầng không vùng, có tầng không X thì tầng cao nhất có X rải vùng; ca cũ đổi số thì cập nhật + gửi ảnh. Ghi `phong_vung.md` mục LUẬT 05/12,
+  `tuong_cot.md`, `cua_thang_khu.md`.
+- Luật hạn mức mới (người dùng dặn, mọi phiên): 95 % 5 giờ dừng + lưu + push; ngữ cảnh 35–40 % compact / phiên nhánh; reset tự chạy. Ghi `CLAUDE.md` gốc,
+  `07_CAD/CLAUDE.md`, memory `han-muc-95-compact-40`.
+- Kế hoạch duyệt ⇒ runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (S1 phân loại nét theo hình `NetHinh.cs`, S2 hatch + khép khe, S3 ngoài nhà /
+  ban công / phòng kín, S4 thang + ô X, S5 mép thông thủy; Workflow tuần tự, agent kiểm độc lập mỗi bước). Hai lần app tắt giữa chừng (workflow nối lại
+  bằng cache). Lúc ghi: 5 giờ 78 %, reset 13:50; bước 1 chạy sau reset ở phiên nhánh mới.
