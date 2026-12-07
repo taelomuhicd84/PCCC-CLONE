@@ -18,7 +18,13 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   (gấp khúc không có nét). SỬA trong `nut4.py` (bản trong `12_KET_QUA/THU_DIEM_NUT_07_12/`, chạy từ thư mục có `deep.txt` + bản sao dwg,
   dump lại bằng `12_KET_QUA/VUNG_LOIVUNG_05_12/dieu_tra/deep.lsp` nếu mất): ô X tầng này khi không có TREN ⇒ cắt bỏ; bám cạnh hộp X vào
   kính / lan can / tường gần; tìm nguyên nhân gấp khúc V2 trục 2. Rồi gửi lại 2 ảnh chỉ vùng.
-- TIẾP: người dùng OK vòng 4 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
+- 07/12 tối: XONG vòng 5, bản `12_KET_QUA/THU_DIEM_NUT_07_12/nut5.py` (lệnh chạy như nut4; `ve.ps1` + `loc.py` cùng thư mục vẽ bản sao chỉ vùng).
+  Ảnh `12_tang1.png` (9 vùng, chỉ đổi 9,83 → 9,85 vì cột SOLID kẻ thẳng), `13_tang2.png` (7 vùng: P.M01 26,76; P.M02 21,46; P.M03 21,12; hành lang
+  12,49; phòng cạnh ô X 9,85; P.101 8,70; sảnh thang máy 2,86). Sửa: ô X không có tầng trên ⇒ cắt bỏ, cạnh hộp X bám nét gần ≤ 150 rồi đi ra ngoài qua
+  dải nét song song cách ≤ 120 (kính / lan can) và lấy dải đó làm ranh; gốc gấp khúc V2 = ô hatch ANSI31 gạch chéo tường bị nhận là cột ⇒ cột chỉ hatch
+  SOLID; cột 200 cũng kẻ thẳng. Mới thêm (chờ người dùng chốt): chiếu nghỉ 2,3 m² trước vế thang trục 4 (khe trống nhìn ra vế thang) ⇒ bỏ như sảnh trước thang (L6).
+  Đã gửi 2 ảnh, CHỜ người dùng OK.
+- TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
 ## 05/12 16:15 (MÁY HP): mốc VUNG_LOIVUNG — bước 1 XONG, S1 dở vòng 3; DỪNG hạn mức (5 giờ 96 %, reset 18:50), hẹn 18:55 tự chạy tiếp

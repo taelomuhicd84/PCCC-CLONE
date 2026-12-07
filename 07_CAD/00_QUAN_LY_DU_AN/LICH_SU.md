@@ -1201,3 +1201,11 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Bài học: trường schema `dung` (dừng) bị agent hiểu là "đúng" ⇒ workflow dừng nhầm; mọi schema nay mô tả rõ. Lượt trả "dừng" nằm trong cache ⇒ resume cần
   đổi prompt (args `tu`, `lan`).
 - Cửa sổ 5 giờ 96 % lúc 16:10 ⇒ dừng, mã S1 chưa commit (chưa qua kiểm), hẹn 18:55 tự chạy tiếp.
+
+## 2026-12-07 — Thử CÁCH ĐIỂM NÚT (người dùng đề xuất) cho nhà phố, vòng 1–5 (bản thử Python, chưa sửa plugin)
+- Luật chốt ghi `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a (1)–(8). Bản thử `12_KET_QUA/THU_DIEM_NUT_07_12/` (không commit): `nut4.py` vòng 4,
+  `nut5.py` vòng 5 (đọc dump `deep.txt` của bản sao `np.dwg`).
+- Vòng 5 (góp ý tầng lửng chiều 07/12): ô X không có / không quét tầng trên ⇒ không vùng và tách khỏi phòng (P.M01 tách ở vách kính trục 6, P.101 tách phần
+  thang thông tầng, ô X 2,2 x 1,1 tách khỏi phòng cạnh); sảnh thang máy 2,86 giữ; khối mặt tiền trục 7–8 không vùng. Gấp khúc V2 trục 2 do ô hatch ANSI31
+  (gạch chéo tường) bị nhận là cột ⇒ cột chỉ là hatch SOLID. T1 9 vùng (giữ, chỉ 9,83 → 9,85 nhờ cột SOLID kẻ thẳng), T2 7 vùng. Chiếu nghỉ 2,3 m² trước vế
+  thang trục 4 bỏ như sảnh trước thang: chờ người dùng chốt.
