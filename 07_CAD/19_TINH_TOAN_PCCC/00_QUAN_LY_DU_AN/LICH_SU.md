@@ -41,3 +41,22 @@ Người dùng: "làm tiếp tục"; usage tuần 96–98 % thì dừng ở task
 - Dừng 21:21 (TaskStop). Lúc dừng: K4 xong (`01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md`, từ khoảng 35 key FP laws verified, 10 điểm cần PDF gốc; C.2
   TCVN 7568-14 trong FP vẫn vỡ ⇒ không sửa); K3 dở (`01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` chép một phần); K1, K2, 1F chưa ra file.
   Hai file 1K để nguyên, chưa commit (chưa soát; K3 còn dở). Cách chạy tiếp: `TIEN_DO.md` mục 01/12 21:22.
+
+## 2026-12-07 (máy HP) — giao mới: thủy lực + sơ đồ không gian 3D; khảo sát 5 mảng xong
+Người dùng giao (nguyên ý): lấy kho plugin, LISP, mọi thứ của kho tri thức FP; làm plugin tính toán PCCC trong `07_CAD/19_TINH_TOAN_PCCC`, tham khảo
+`07_CAD/20_Tinh_PCCC`; trước mắt làm tính toán thủy lực và 3D sơ đồ không gian tính toán (vẽ luôn sơ đồ không gian); cấu trúc thư mục như thư mục mẹ,
+chia hạng mục rõ để dễ sửa — thủy lực + 3D chỉ là một hạng mục nhỏ trong tính toán PCCC. Dặn thêm: ngữ cảnh tới 40 % thì xong task nhỏ, ghi tiến độ +
+lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` ở `~/.claude/settings.json`, ghi `CLAUDE.md` gốc).
+- Worktree `tinh-toan-pccc`: `git worktree repair` về máy HP, rebase lên main 40e7900 (commit khuôn tri thức thành 48d012d). Mã viết ở đó.
+- Khảo sát (run `wf_e192ece1-633`, 5 agent, ~13 phút): `khao_sat/D_kho_fp.md` (kho FP: có nguyên văn TCVN 7336 PL B, khoá laws Bảng H.5/H.7;
+  không có API .NET chi tiết, không có LISP/plugin vẽ sơ đồ không gian), `E_tham_khao_20.md` (20_: công thức đơn lẻ đúng nhưng tính trên ống giả sinh theo n,
+  không dựng đồ thị ống, Stt bị thay bằng Smin, Z không so với trục bơm ⇒ không dùng kết quả; học cách đọc block lồng/Xref, cao độ, khung xem 3D),
+  `F_loi_thuy_luc_port.md` (19 hàm lõi TS, 15 ca vàng, đề xuất bộ giải cây + đặc tính nút theo B.2.8–B.2.12), `G_api_cad_thuy_luc.md` (API plugin: ống
+  polyline 2D, DN theo layer, không lưu cao độ, chưa có vẽ 3D; 20_ đã sửa 5 file chung), `H_tcvn7336_nguon.md`.
+- Tri thức mới (K1 của kế hoạch cũ): `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md` — nguyên văn TCVN 7336:2021 từ PDF gốc (mục 1, 4,
+  5.1–5.3, 5.4.4, chọn lọc 5.5–5.8, PL A, PL B đủ + Bảng B.1–B.3), lỗi in giữ nguyên đánh [sic]. JSON của 20_ có số sai (nhóm 7 t = 60, omega_max 12/9,
+  DN 200–300 ống dẫn khí và nước, H.7 DN 50 thiếu 3 hàng lăng 19 mm) ⇒ 19_ dựng dữ liệu lại từ file nguyên văn.
+- Điểm chờ chốt (làm mặc định, có tuỳ chọn, hỏi gộp khi báo kết quả): tổn thất theo PL B (không Hazen-Williams); cục bộ 20 % B.3.13; cuộn vòi giữ quy tắc cũ;
+  A_1 = 0,001108 trong ca mẫu nghi gõ thiếu số 0; MPa↔m theo Z = H/100; cao độ phẳng theo tầng + cote/XData (chưa đọc mái dốc); sơ đồ vẽ cả 3D thật và trục đo
+  2D tại điểm chọn; chưa sửa file dùng chung, chưa đụng 20_.
+- Đang chạy: thiết kế `KE_HOACH_THUY_LUC.md` (run `wf_b503d8b7-25a`: kiến trúc sư → 2 phản biện → chỉnh sửa).

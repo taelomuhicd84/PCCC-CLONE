@@ -2,6 +2,17 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
+## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
+- Người dùng 07/12: lấy hết kho FP (plugin, LISP, tri thức); làm TRƯỚC tính thủy lực (sprinkler TCVN 7336:2021 + họng nước vách tường) và
+  SƠ ĐỒ KHÔNG GIAN TÍNH TOÁN 3D (vẽ luôn lên AutoCAD) trong `19_TINH_TOAN_PCCC`, tham khảo `07_CAD/20_Tinh_PCCC` (phiên khác làm 02–03/12, chưa commit).
+  Cấu trúc như thư mục mẹ: thủy lực + 3D chỉ là MỘT hạng mục nhỏ ⇒ `10_THUY_LUC/` (theo bảng `../README.md`) trên khung chung `05_NEN_TANG_TINH/`.
+- Bước cũ (Bước 1 K1–K4 + 1F với phép tính mẫu 16, Bước 2 12 phép tính) TẠM HOÃN; khung 1F làm cùng thủy lực (thủy lực là phép tính mẫu thay 16).
+- Đang chạy: khảo sát 5 mảng (run `wf_e192ece1-633`, phiên VS Code 6b42f63e): R1 kho FP → `khao_sat/D_kho_fp.md`; R2 nguyên văn TCVN 7336:2021 →
+  `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md` + `khao_sat/H_tcvn7336_nguon.md`; R3 đánh giá 20_ → `khao_sat/E_tham_khao_20.md`;
+  R4 đặc tả chuyển lõi `thuy_luc.ts` sang C# → `khao_sat/F_loi_thuy_luc_port.md`; R5 API CAD → `khao_sat/G_api_cad_thuy_luc.md`.
+- Tiếp theo: thiết kế `KE_HOACH_THUY_LUC.md` (+ phản biện) → viết mã trong worktree `tinh-toan-pccc` (cây chính có mã dở S1 báo cháy + 20_ chưa commit,
+  không đụng) → review đối kháng + test → merge `main`, commit, push. Bị ngắt: xem file nào trong `khao_sat/` đã có, chạy lại phần thiếu.
+
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
 - Người dùng bảo dừng lúc 21:21; run Bước 1 `wf_d2f7fc89-8f0` (khởi chạy 21:10) đã dừng bằng TaskStop. Kết quả lúc dừng:

@@ -9,6 +9,9 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
+- **Cập nhật 2026-12-07 (người dùng dặn, giao toàn quyền; THẮNG mọi dòng compact ở dưới):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
+  ghi tiến độ + lịch sử, commit, push rồi **chuyển sang session mới** (brief trỏ TIEN_DO) làm tiếp. **KHÔNG tự auto compact** (mất ngữ cảnh người dùng):
+  đã gỡ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` khỏi `~/.claude/settings.json`. Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ như dòng 05/12.
 - **Cập nhật 2026-12-05 (người dùng dặn "ghi nhớ cho mọi phiên", THẮNG mức 98 % và 40 % của 02/12 ngay dưới; cấp toàn quyền):**
   - Cửa sổ 5 giờ chạm **95 %** ⇒ dừng ở task gần nhất, ghi tiến độ + lịch sử (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.
   - Ngữ cảnh phiên (hoặc agent) tới **35–40 %** ⇒ TỰ compact hoặc chuyển việc sang phiên nhánh ngữ cảnh sạch (`start_session` "fresh", brief trỏ TIEN_DO).
