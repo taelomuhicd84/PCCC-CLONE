@@ -8,6 +8,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump
   `deep.lsp` → nút / cầu / mặt phẳng → luật), ảnh `8_nhapho_T1_vong4.png` (9 vùng). Chưa sửa plugin.
+- 07/12 ~15:20: thêm vách kính → tường vuông góc (V5 9,83), ô tắm kính thuộc WC, chạy cả tầng 2 (lửng) với ô X tầng dưới (luật 7: X mọi tầng
+  bỏ, tầng cao nhất có X giữ vùng ôm X + thang). Ảnh chỉ vùng `10_tang1.png` (9 vùng), `11_tang2.png` (7 vùng). Lệnh chạy (trong thư mục bản thử,
+  `deep.txt` = dump `deep.lsp` của bản sao `nha pho.dwg`): T1 `nut4.py deep.txt kq_t1 1500 3000 34500 14500 "NA_01\.TUONG" 46500 -35000 79500 -24500 -45358 39196`;
+  T2 `nut4.py deep.txt kq_t2 46500 -35000 79500 -24500 "NA_01\.TUONG" 0 0 0 0 0 0 1500 3000 34500 14500 45358 -39196`.
+  Nghi chưa xử lý: T2 sảnh trước thang máy 2,86 còn vùng (L6?), ô X trục 1–2 dưới và khối mặt tiền trục 7–8 chưa ra vùng (vòng hở).
 - TIẾP: người dùng OK vòng 4 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
