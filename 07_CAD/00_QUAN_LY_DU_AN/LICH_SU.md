@@ -1209,3 +1209,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   thang thông tầng, ô X 2,2 x 1,1 tách khỏi phòng cạnh); sảnh thang máy 2,86 giữ; khối mặt tiền trục 7–8 không vùng. Gấp khúc V2 trục 2 do ô hatch ANSI31
   (gạch chéo tường) bị nhận là cột ⇒ cột chỉ là hatch SOLID. T1 9 vùng (giữ, chỉ 9,83 → 9,85 nhờ cột SOLID kẻ thẳng), T2 7 vùng. Chiếu nghỉ 2,3 m² trước vế
   thang trục 4 bỏ như sảnh trước thang: chờ người dùng chốt.
+- Góp ý "ô kính là block nên chưa nhận": dump đã đi sâu block; hụt thật là cửa kính lùa trục 6 (block `*U88`, 2 nét khung + ô tường 3,2 m vượt khe 3 m).
+  Thêm bằng chứng kính = 2 nét song song cách 40–150 trong block / layer CUA, khe 3–6 m chỉ nối khi có bằng chứng này. Vùng 2 tầng không đổi; 3 ảnh soi gửi người dùng.

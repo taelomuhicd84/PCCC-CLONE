@@ -24,6 +24,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   dải nét song song cách ≤ 120 (kính / lan can) và lấy dải đó làm ranh; gốc gấp khúc V2 = ô hatch ANSI31 gạch chéo tường bị nhận là cột ⇒ cột chỉ hatch
   SOLID; cột 200 cũng kẻ thẳng. Mới thêm (chờ người dùng chốt): chiếu nghỉ 2,3 m² trước vế thang trục 4 (khe trống nhìn ra vế thang) ⇒ bỏ như sảnh trước thang (L6).
   Đã gửi 2 ảnh, CHỜ người dùng OK.
+- 07/12 tối (góp ý "ô kính là block"): `deep.txt` ĐÃ đi sâu block (nét kính có trong dữ liệu). Chỗ hụt thật: cửa kính lùa trục 6 lửng (block `*U88`)
+  chỉ có 2 nét khung dài (layer NET KHU) + ô tường 3,2 m > khe 3 m ⇒ không nối. Sửa `nut5.py`: `kinh_cua` = 2 nét song song cách 40–150, phủ ≥ 70 % khe,
+  thuộc layer CUA hoặc block có nét CUA ⇒ kính; khe 3–6 m chỉ nối bằng bằng chứng này (thử nới cho mọi nét thì bắt nhầm tủ bếp, lan can lô gia). Lửng
+  P.101: ranh là lan can thang (layer NET THANG, không phải block); ô X 2,2 x 1,1: cửa sổ block `*U66` đã nhận từ trước. Số vùng 2 tầng KHÔNG đổi; ảnh soi
+  `14_soi_V1_truc6.png`, `15_soi_P101.png`, `16_soi_V6_oX.png` (đỏ = cầu kính, hồng = hộp ô X cắt). Sửa thêm: `lam_gon` xét cả góc cột ở đầu danh sách đỉnh.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
