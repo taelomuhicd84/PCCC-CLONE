@@ -29,6 +29,12 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   thuộc layer CUA hoặc block có nét CUA ⇒ kính; khe 3–6 m chỉ nối bằng bằng chứng này (thử nới cho mọi nét thì bắt nhầm tủ bếp, lan can lô gia). Lửng
   P.101: ranh là lan can thang (layer NET THANG, không phải block); ô X 2,2 x 1,1: cửa sổ block `*U66` đã nhận từ trước. Số vùng 2 tầng KHÔNG đổi; ảnh soi
   `14_soi_V1_truc6.png`, `15_soi_P101.png`, `16_soi_V6_oX.png` (đỏ = cầu kính, hồng = hộp ô X cắt). Sửa thêm: `lam_gon` xét cả góc cột ở đầu danh sách đỉnh.
+- 07/12 tối: người dùng chốt (1) chiếu nghỉ 2,3 trước vế thang bỏ ĐÚNG, (2) khấc P.102 là tường ⇒ đi theo tường (đang đúng). Giao test `truonghoc.dwg`:
+  dump `12_KET_QUA/THU_DIEM_NUT_07_12/truonghoc/dump.ps1` (bản sao, deep.lsp), chạy `nut5.py deep.txt kq_all 205000 5000 330000 125000 "N[-_]TUONG"`
+  (~12 phút, Python O(n²)). Sửa `nut5.py` (nhà phố vẫn 9 / 7 vùng): cung cửa 400–1300 có tỷ lệ block (cửa 2 cánh 1000 cánh 470); khe 3–6 m nối khi phủ ≥ 90 %
+  bằng cánh cửa đóng + đoạn ≥ 2 nét song song khác độ lệch (không layer thiết bị / thang / mảnh); vế thang không lấy nét THIET BI (bàn ghế); WC theo tên
+  (VE SINH / WC / VS, trừ DUNG CU) hoặc ≥ 3 ellipse; tên "SAN" ⇒ sân ngoài nhà bỏ; mảnh < 2,5 m² bỏ. Kết quả 43 vùng 2600,27 m², ảnh `truonghoc/20–22`.
+  Còn: P. học phẩm toàn trường chưa ra vùng (hở về sân); hành lang cánh trái chia mảnh 19,23 theo từng lớp; khối X lớn góc dưới trái (không tầng trên) bỏ.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
