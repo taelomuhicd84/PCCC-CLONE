@@ -46,6 +46,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   chữ MText cách viền ≤ 0,3 m hoặc có điểm kia ở mặt khác không tính; thang hở của hành lang bên (≤ 80 m², gần vế ≤ 0,6 m, chung cạnh hở) bỏ (30/11).
   Kết quả 34 vùng 2097,09 m² (8 dải hành lang bên, 5 chiếu nghỉ thang hở bỏ); nhà phố vẫn 9 / 7. DXF `truonghoc/truonghoc_vung.dxf` (layer PCCC_VUNG,
   PCCC_VUNG_BO + lý do), ảnh `truonghoc/30_vung_tong.png`, `31_canh_nam_sanh.png`. CHỜ người dùng soát DXF.
+- 07/12 tối (3): người dùng soát DXF: mép vùng giật cấp ở cửa (phòng học loại 1 so với loại 2), góc V17 cánh phải, P. học phẩm. Nguyên nhân: cầu ô cửa
+  chỉ dựng ở mặt tường ngoài (vùng lấn bề dày tường 200 ở ô cửa); trụ áp tường / cột không hatch SOLID bị coi là tường. Sửa `nut13.py` `duoi()`: khấc
+  sâu ≤ 0,4 m trên ô mở (cạnh xa nằm trên cầu) dài ≤ 6 m ⇒ kẻ thẳng theo mặt tường; khấc LỒI vào phòng dài ≤ 1,2 m (trụ), hoặc mỏng ≤ 0,15 m dài
+  ≤ 2,5 m sát cột ⇒ kẻ thẳng; hốc LÕM / tường dày thêm không sát cột ⇒ theo tường (P.102 80 mm giữ). Truonghoc 34 vùng 2093,72 m² (22 chữ nhật);
+  nhà phố đổi 4 vùng ở ô cửa / trụ: tầng 1 21,11 → 21,35, 15,92 → 15,68, 3,71 → 4,05; tầng 2 21,46 → 21,69 (`kq13_t1/t2.json`; chuẩn cũ `kq5_*`).
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 

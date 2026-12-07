@@ -1216,3 +1216,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Góp ý truonghoc lượt 2 (07/12 tối): sân trong nuốt hành lang nam + sảnh + P. học phẩm. Thêm cánh cửa vẽ khung, khe xuyên hành lang không khép, tách sân
   bằng nét lan can / mép sàn, hành lang bên + phần nở + thang hở bỏ (luật 23/11, 30/11, 01/12 có sẵn ở `cua_thang_khu.md`). 34 vùng 2097,09 m²; sảnh 45,66
   và P. học phẩm 78,95 có vùng; xuất `truonghoc_vung.dxf`. Thêm lưu trạng thái sau dựng mặt (`LUU` + `chay_tu.py`): thử phần phân loại 25 s thay 12 phút.
+- Soát DXF truonghoc (07/12 tối): mép vùng phải chạy thẳng theo mặt tường, xuyên qua cửa, kẻ thẳng qua trụ / cột; hốc lõm tường vẫn theo tường.
+  Thêm `duoi()` (khấc ô mở ≤ 6 m, khấc lồi ≤ 1,2 m hoặc mỏng sát cột ≤ 2,5 m). Truonghoc 34 vùng 2093,72 m²; nhà phố 4 vùng nhích ở ô cửa, P.102 giữ.
