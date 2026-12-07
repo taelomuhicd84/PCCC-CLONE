@@ -1213,3 +1213,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   Thêm bằng chứng kính = 2 nét song song cách 40–150 trong block / layer CUA, khe 3–6 m chỉ nối khi có bằng chứng này. Vùng 2 tầng không đổi; 3 ảnh soi gửi người dùng.
 - Test `truonghoc.dwg` (người dùng giao 07/12 tối): thêm cửa 2 cánh, khe dài cửa + kính, bàn ghế không phải bậc, WC theo tên / ≥ 3 ellipse, sân ngoài nhà,
   mảnh < 2,5 m². 43 vùng 2600,27 m²; nhà phố không đổi. Chiếu nghỉ 2,3 bỏ và khấc P.102 theo tường: người dùng chốt đúng.
+- Góp ý truonghoc lượt 2 (07/12 tối): sân trong nuốt hành lang nam + sảnh + P. học phẩm. Thêm cánh cửa vẽ khung, khe xuyên hành lang không khép, tách sân
+  bằng nét lan can / mép sàn, hành lang bên + phần nở + thang hở bỏ (luật 23/11, 30/11, 01/12 có sẵn ở `cua_thang_khu.md`). 34 vùng 2097,09 m²; sảnh 45,66
+  và P. học phẩm 78,95 có vùng; xuất `truonghoc_vung.dxf`. Thêm lưu trạng thái sau dựng mặt (`LUU` + `chay_tu.py`): thử phần phân loại 25 s thay 12 phút.

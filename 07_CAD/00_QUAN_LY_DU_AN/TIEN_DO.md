@@ -35,6 +35,17 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   bằng cánh cửa đóng + đoạn ≥ 2 nét song song khác độ lệch (không layer thiết bị / thang / mảnh); vế thang không lấy nét THIET BI (bàn ghế); WC theo tên
   (VE SINH / WC / VS, trừ DUNG CU) hoặc ≥ 3 ellipse; tên "SAN" ⇒ sân ngoài nhà bỏ; mảnh < 2,5 m² bỏ. Kết quả 43 vùng 2600,27 m², ảnh `truonghoc/20–22`.
   Còn: P. học phẩm toàn trường chưa ra vùng (hở về sân); hành lang cánh trái chia mảnh 19,23 theo từng lớp; khối X lớn góc dưới trái (không tầng trên) bỏ.
+- 07/12 tối (2): người dùng góp ý truonghoc: (1) hành lang một vùng liền, trừ chỗ gấp khúc, và đây là HÀNH LANG BÊN phải tự nhận; (2) P. học phẩm là phòng
+  kín có cửa; (3) khối X lớn bỏ ĐÚNG; (4) sảnh giữa P. ngoại ngữ và P. bộ môn KHXH phải có vùng; (5) thang hở ngoài trời xét theo luật + xuất DXF.
+  Lý do cũ: mặt "SÂN" lan qua dải X dầm facade, hành lang nam, sảnh và P. học phẩm (cửa 2 cánh chỉ 1 cánh có cung, khe 5,2 m phủ 86 % < 90 %) rồi bỏ cả.
+  Sửa (`12_KET_QUA/THU_DIEM_NUT_07_12/nut12.py`, chạy nhanh phần sau dựng mặt: `nut10.py ... LUU` rồi `chay_tu.py nut12.py kq.pkl OUT`): cánh cửa vẽ
+  khung 30 mm (cặp nét vuông góc 500–1300 cách 0,6–2,6 m) tính là cửa; khe XUYÊN (dauXuyen 21/11: cả hai đầu chữ T, kể dải trụ 700) không khép ⇒
+  hành lang liền; tách sân bằng nét lan can / mép sàn (≥ 2 m có nét song song 20–300 phủ ≥ 80 %, kéo tới viền ≤ 0,6 m, bỏ nét trùng viền); mảnh phía
+  sân (tường < 20 % chu vi, không cung cửa, không chữ) bỏ theo sân; hành lang bên = mép ≥ 8 m mở ra sân / ngoài nhà (thử 0,4 + 0,9 m, < 40 % trên
+  tường) + mép tường phòng song song cách 0,7–3,3 m ⇒ bỏ dải, cắt theo mặt tường trong; phần nở hẹp (2A/P ≤ 3,2 m) bỏ, rộng hơn giữ (sảnh 45,66);
+  chữ MText cách viền ≤ 0,3 m hoặc có điểm kia ở mặt khác không tính; thang hở của hành lang bên (≤ 80 m², gần vế ≤ 0,6 m, chung cạnh hở) bỏ (30/11).
+  Kết quả 34 vùng 2097,09 m² (8 dải hành lang bên, 5 chiếu nghỉ thang hở bỏ); nhà phố vẫn 9 / 7. DXF `truonghoc/truonghoc_vung.dxf` (layer PCCC_VUNG,
+  PCCC_VUNG_BO + lý do), ảnh `truonghoc/30_vung_tong.png`, `31_canh_nam_sanh.png`. CHỜ người dùng soát DXF.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
