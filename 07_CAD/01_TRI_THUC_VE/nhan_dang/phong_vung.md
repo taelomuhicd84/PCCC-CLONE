@@ -28,7 +28,12 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
    Buồng thang có cửa + sảnh trước thang ≤ 6 m² (L6): không vùng.
    (4) Tầng trên: ghép mặt bằng tầng trên, chiếu ô X xuống ⇒ phần tầng dưới nằm dưới ô X không vùng (V9 trục 1–2, V11, phòng nhỏ dưới ô X 2,3 x 1,1,
    phần P.101 dưới vế thang; phần ngoài ô X giữ vùng).
-   (5) Sảnh sát mặt tiền, vào bằng bậc tam cấp không có cửa ⇒ bỏ (L7).
+   (5) Sảnh sát mặt tiền, vào bằng bậc tam cấp không có cửa ⇒ bỏ (L7). Khối mặt tiền không cửa (ô X cong, ram) ⇒ không vùng.
+   (6) THAY câu cuối luật 7 (người dùng chốt 07/12 chiều): ô X tầng k CHỈ có vùng (ôm ô X) khi tầng k+1 tại vị trí đó CÓ SÀN (không còn dấu X).
+   Không có / không quét tầng trên ⇒ phần ô X KHÔNG vùng (không còn "coi như tầng cao nhất có X ⇒ có vùng + cảnh báo"). Ô X phải TÁCH khỏi
+   phòng: ranh là vách kính / lan can / mép ô X gần nhất (vd nhà phố lửng: V1 tách ở vách kính trục 6, V4 tách phần thông tầng, V6 tách ô X 2,3 x 1,1).
+   (7) Sảnh trước thang máy lửng 2,86 m² (cửa sang phòng): người dùng trả lời "không" cho câu hỏi "có bỏ không" ⇒ GIỮ vùng.
+   (8) Mép vùng phải sát mặt tường: không có gấp khúc khi không có nét (lửng V2 trục 2, V4).
 8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.
 9. Giữ: WC không vùng. L8 (chia vùng rải theo bậc / chữ / gấp khúc, 02/12) chưa có mã, để ngoài mốc này.
 - Mã S1 (nhận nét theo hình, `07_CAD/07_KIEN_TRUC/cad/NetHinh.cs`, gọi từ `ThuNet` / `MatChon`): block bóng trục (vòng 0,2–1 m + vạch / chữ, không hatch)

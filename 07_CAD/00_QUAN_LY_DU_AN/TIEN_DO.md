@@ -13,6 +13,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   `deep.txt` = dump `deep.lsp` của bản sao `nha pho.dwg`): T1 `nut4.py deep.txt kq_t1 1500 3000 34500 14500 "NA_01\.TUONG" 46500 -35000 79500 -24500 -45358 39196`;
   T2 `nut4.py deep.txt kq_t2 46500 -35000 79500 -24500 "NA_01\.TUONG" 0 0 0 0 0 0 1500 3000 34500 14500 45358 -39196`.
   Nghi chưa xử lý: T2 sảnh trước thang máy 2,86 còn vùng (L6?), ô X trục 1–2 dưới và khối mặt tiền trục 7–8 chưa ra vùng (vòng hở).
+- 07/12 ~15:40 người dùng góp ý tầng 2 (ghi ở `phong_vung.md` 8a (5)–(8)): ô X không có sàn tầng trên ⇒ không vùng và phải tách khỏi phòng
+  (V1 ở vách kính trục 6, V4 phần thông tầng, V6 ô X nhỏ); V7 sảnh thang máy giữ; khối mặt tiền không vùng; V2 (trục 2) và V4 chưa sát tường
+  (gấp khúc không có nét). SỬA trong `nut4.py` (bản trong `12_KET_QUA/THU_DIEM_NUT_07_12/`, chạy từ thư mục có `deep.txt` + bản sao dwg,
+  dump lại bằng `12_KET_QUA/VUNG_LOIVUNG_05_12/dieu_tra/deep.lsp` nếu mất): ô X tầng này khi không có TREN ⇒ cắt bỏ; bám cạnh hộp X vào
+  kính / lan can / tường gần; tìm nguyên nhân gấp khúc V2 trục 2. Rồi gửi lại 2 ảnh chỉ vùng.
 - TIẾP: người dùng OK vòng 4 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
