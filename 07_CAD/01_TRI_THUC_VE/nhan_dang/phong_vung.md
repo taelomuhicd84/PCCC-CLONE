@@ -17,8 +17,27 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
 6. Phòng kín không cửa ⇒ "phòng không sử dụng", không vùng (mọi cỡ).
 7. Ô X (lỗ / sảnh thông tầng, kể cả thang trong ô X): X ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng CAO NHẤT có X rải vùng
    (ôm ô X). Thay luật 23/11 (vùng riêng đỉnh sảnh) và L5 (a)(b) 02/12. Chỉ quét một tầng: coi như tầng cao nhất có X ⇒ có vùng + cảnh báo.
+8a. LUẬT 07/12 — CÁCH ĐIỂM NÚT (người dùng đề xuất + chốt 07/12, thử trên `gian phòng.dwg`, `nha pho.dwg` T1; bản thử Python + ảnh ở
+   `12_KET_QUA/THU_DIEM_NUT_07_12/`, `nut4.py`): nút = chỗ 2 nét tường gặp nhau thành góc; nối nút theo nét tường; vòng kín nhỏ nhất = gian.
+   (1) Khe thẳng hàng trên đường tường ≤ 3 m LUÔN nối: có cánh cửa (bản lề ở một đầu khe, cánh đóng dọc khe), cửa sổ / kính (≥ 3 nét song song trong
+   bề dày tường), nét bậc / ngưỡng nằm dọc khe (P.giặt: tách hành lang từ nét bậc đầu tiên), và khe KHÔNG có gì (giữa hai má tường có nắp). Cầu
+   không được cắt ngang nét tường khác; đầu là cột / chữ T thì không phải má tường (tránh chặt vụn hành lang).
+   (2) Cột = ô hatch SOLID nhỏ gần vuông: chỉ dùng khép kín; mép vùng KẺ THẲNG qua cột. Khấc do TƯỜNG / VÁCH thì kẻ theo khấc. Mép hành lang trước
+   miệng giếng thang máy kẻ thẳng (không bo vào giếng).
+   (3) Thang hở trong hành lang: trừ từng vế, vế kéo theo trục tới tường nếu ≤ 1,5 m (chiếu nghỉ); phần trước cửa thang thuộc hành lang.
+   Buồng thang có cửa + sảnh trước thang ≤ 6 m² (L6): không vùng.
+   (4) Tầng trên: ghép mặt bằng tầng trên, chiếu ô X xuống ⇒ phần tầng dưới nằm dưới ô X không vùng (V9 trục 1–2, V11, phòng nhỏ dưới ô X 2,3 x 1,1,
+   phần P.101 dưới vế thang; phần ngoài ô X giữ vùng).
+   (5) Sảnh sát mặt tiền, vào bằng bậc tam cấp không có cửa ⇒ bỏ (L7).
 8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.
 9. Giữ: WC không vùng. L8 (chia vùng rải theo bậc / chữ / gấp khúc, 02/12) chưa có mã, để ngoài mốc này.
+- Mã S1 (nhận nét theo hình, `07_CAD/07_KIEN_TRUC/cad/NetHinh.cs`, gọi từ `ThuNet` / `MatChon`): block bóng trục (vòng 0,2–1 m + vạch / chữ, không hatch)
+  và thẻ / ký hiệu có chữ ≤ 2 m hoặc có WIPEOUT không làm tường, không bật lượt chỉ-tường; vòng textbox của hatch bỏ (cả gạch chéo); nét dưới WIPEOUT
+  bỏ (chỉ WIPEOUT trong block thẻ / cửa: WIPEOUT rời có thể nằm dưới nét); LEADER bỏ; kính = ≥ 3 nét song song cách ≤ 80 mm, dày 40–300 mm trên layer
+  cửa / cửa sổ, hai đầu chạm tường ⇒ ranh phòng; lượt chỉ-tường KHÔNG dựng hatch layer thường (ô cột hatch ngoài nhà sẽ khép khe giữa cột, trái luật 1, 4)
+  mà đếm dải hatch tường (t = 2A/P 0,08–0,3 m, dài ≥ 3t) MỚI (có cạnh ≥ 0,3 m không nằm trên nét tường): ≥ 1/4 số dải ⇒ tên layer không đủ tin, bỏ lượt
+  chỉ-tường, dựng bằng mọi nét (khung 5 hoc_bao_chay: nhận lượt chỉ-tường khi ≥ 1 phòng thì mất vách không hatch, gộp 4 phòng; S1 vòng 2); lan can = cặp 30–120 mm không hatch, gần cùng dài, đầu chạm tường
+  (chỉ đếm `net_hinh lan_can=`, S3 dùng). Test `chay_thu.ps1` E89.
 
 ## GIAN PHÒNG (người dùng 01/12) — đọc TRƯỚC mọi luật dưới, áp cho plugin và cho AI vẽ vùng bằng spec
 Nguyên văn (01/12, câu C, tiền phòng WC 1,4 x 1,8 m căn TM-21 khung 7): "Tại sao bạn lại nghĩ là 1 phòng riêng, bạn hiểu gian phòng là gì không, phải có

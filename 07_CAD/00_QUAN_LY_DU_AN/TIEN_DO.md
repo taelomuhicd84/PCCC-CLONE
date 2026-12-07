@@ -5,6 +5,12 @@ Luật: dùng tới 95 % hạn mức (05/12; ngữ cảnh 35–40 % thì compact
 **Báo cháy từ 05/12: mốc VUNG_LOIVUNG (`loivungBC.dwg`, nhận nét theo HÌNH cho mọi công trình) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mục "Phiên nhánh chạy mốc" + "Sổ mốc"); người dùng nói "tiếp tục sửa báo cháy" / "chạy tiếp báo cháy" ⇒ làm mốc này. Mốc VUNG_TRUONGHOC_NHAPHO dưới đây TẠM DỪNG (người dùng 05/12: "không cần xem và sửa những chỗ cũ").**
 Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook ĐÃ DUYỆT 02/12 14:35, chuỗi đang chạy ở phiên điều phối `thnp-dieuphoi`: phiên đó còn mở thì gõ "tiếp" vào đó; phiên mới thì đọc sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md` + `dieu_phoi.md` cùng thư mục rồi làm tiếp bước đang đứng (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
+- Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump
+  `deep.lsp` → nút / cầu / mặt phẳng → luật), ảnh `8_nhapho_T1_vong4.png` (9 vùng). Chưa sửa plugin.
+- TIẾP: người dùng OK vòng 4 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
+  mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
+
 ## 05/12 16:15 (MÁY HP): mốc VUNG_LOIVUNG — bước 1 XONG, S1 dở vòng 3; DỪNG hạn mức (5 giờ 96 %, reset 18:50), hẹn 18:55 tự chạy tiếp
 - Bước 1 đáp án: `12_KET_QUA/VUNG_LOIVUNG_05_12/dap_an/` (`dap_an.json` nguồn chuẩn; T1 3 vùng 124,49 m²; T2 3 vùng 123,89 m², B5B cách A;
   TH 17 vùng 562,40 m²); ảnh + câu hỏi B5B đã gửi người dùng (chưa trả lời; đang theo cách A).
