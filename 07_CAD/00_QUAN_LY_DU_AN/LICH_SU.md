@@ -1224,3 +1224,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   tâm chữ theo kiểu căn lề (dump `deep2.lsp`). Nhà phố = `kq5`; truonghoc 34 vùng (thêm 26,22 m² cạnh WC chờ xem). `-BOUNDARY` không chạy trong accoreconsole.
 - Thử TraceBoundary (`-BOUNDARY`) trong AutoCAD thật (08/12): mọi layer thì không ra đường bao, 13–60 s/điểm; cô lập layer tường thì nhanh
   (≈ 0,05 s) nhưng có điểm treo AutoCAD > 15 phút. Không dùng làm đường chính.
+- Thử bản vẽ lạ karaoke (08/12): tường là LWPOLYLINE layer `0`, cửa chỉ là khe, tên phòng MTEXT có mã định dạng ⇒ cần nhận layer tường
+  theo hình chứ không theo tên, và đọc chữ MTEXT bỏ mã định dạng. Tầng trệt 13 vùng, lầu 1 11 vùng; hành lang lầu 1 hở ra thang ngoài
+  nhà (khe vuông góc 2 m không cửa) nên mất vùng.

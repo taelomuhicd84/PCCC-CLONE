@@ -77,6 +77,13 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   điểm 1 ra 21,65 m² trong 47–78 ms (vùng Python 21,11: BOUNDARY đi mặt tường ngoài ở ô cửa), nhưng điểm 2 của lượt đủ TREO AutoCAD
   > 15 phút (từ chối COM, RPC_E_CALL_REJECTED) — đúng lỗi người dùng gặp 14/11. Dừng thử, chưa chạy truonghoc. Kết luận: KHÔNG dùng
   TraceBoundary làm đường chính; giữ dựng mặt tự viết. File: `12_KET_QUA/THU_DIEM_NUT_07_12/tb/`.
+- 08/12 chiều: thử nut16 trên bản vẽ lạ `file_cad_test/BẢN VẼ KIÊN TRÚC KARAOKE HOÀNG ANH 1 20-12.dwg` (bản sao, dump deep2 mất 9 phút).
+  Bản vẽ lộn xộn: tường MB cải tạo là LWPOLYLINE layer `0` (+ đầu tường layer `tuong`), không có cánh cửa (cửa = khe), tên phòng MTEXT
+  layer `_TEXT` có mã định dạng chứa `;` ⇒ tiền xử lý `tien_xu.py` (đổi layer TEN PHONG, làm sạch chữ). Chạy regex tường `^(0|tuong)$`:
+  tầng trệt (khung 58000,23000–88000,47000) 13 vùng; lầu 1 (146000,21500–174500,44500) 11 vùng. Hạn chế thấy được: lầu 1 HÀNH LANG
+  mất vùng (đầu hành lang hở 2 m ra thang thoát nạn ngoài nhà, không cửa, khe vuông góc không thẳng hàng nên không nối); tầng trệt
+  P.KỸ THUẬT NƯỚC không vùng (thiếu nét tường phía phải); 2 WC tầng trệt gộp 1 vùng 34,61. DXF nét vùng 0,35 (370 . 35):
+  `12_KET_QUA/THU_DIEM_NUT_07_12/karaoke/karaoke_vung_0812.dxf` + ảnh `01_tang_tret.png`, `02_lau1.png`. Chờ người dùng xem.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
