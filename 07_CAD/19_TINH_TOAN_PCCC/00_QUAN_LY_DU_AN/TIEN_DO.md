@@ -33,6 +33,10 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   tích hợp → mốc → review 5 góc → sửa → chốt) trong worktree `tinh-toan-pccc`. Resume (429/503/phiên chết):
   `Workflow({scriptPath: "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/workflow/tt-thuy-luc-viet-ma.js", resumeFromRunId: "wf_3d558bda-4c8", args: <nội dung
   workflow/tt-thuy-luc-chia-viec.json>})` — args PHẢI giống hệt để lấy cache. Phiên chết hẳn (khác phiên) thì xem `git -C <worktree> log` các commit mốc rồi chạy lại phần thiếu.
+- 08/12 14:40: sóng 1 — W1 XONG (khung, `thu_tinh_toan.ps1 -PhepTinh 05` TAT CA DAT 130 ca), W2 XONG (1 lỗi còn: chờ W3 biên dịch; xin thêm
+  `TsChonSoDau.CanhBao`, tham số `canhBao` cho `ThamSoTl.GhiDe`), W6 XONG (JSON thêm khoá `nguong` 13 ngưỡng có nguyên văn). W3 bị 429 lúc 09:52 (đã viết
+  9 file, `GiaiMang.cs` 74 KB còn lỗi biên dịch) ⇒ 14:40 resume cùng run id + args (W1/W2/W6 lấy cache), ghi chú cho W3 ở `%TEMP%	t_W3ao_cao.md`.
+- Luật mới 08/12 (người dùng): xong mỗi task nhỏ ⇒ ghi sổ + commit + push rồi để app auto compact (memory + CLAUDE.md gốc đã sửa).
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**

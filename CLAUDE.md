@@ -9,7 +9,10 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-07 (người dùng dặn, giao toàn quyền; THẮNG mọi dòng compact ở dưới):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
+- **Cập nhật 2026-12-08 (người dùng dặn "chạy xong 1 task nhỏ trong đó thì auto compact lại nha"; THẮNG dòng 07/12 ngay dưới):** xong MỖI task nhỏ ⇒
+  ghi tiến độ + lịch sử, commit, push ⇒ để app AUTO COMPACT (người dùng đã bật `/autocompact auto all`, ≈ 400k token). Claude không tự gõ `/compact`
+  được: việc của Claude là ghi sổ đủ ở mỗi mốc. Mức 95 % / 429 và tự chạy lại sau reset giữ nguyên.
+- **Cập nhật 2026-12-07 (thay bằng dòng 08/12 ở trên):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
   ghi tiến độ + lịch sử, commit, push rồi **chuyển sang session mới** (brief trỏ TIEN_DO) làm tiếp. **KHÔNG tự auto compact** (mất ngữ cảnh người dùng):
   đã gỡ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` khỏi `~/.claude/settings.json`. Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ như dòng 05/12.
 - **Cập nhật 2026-12-05 (người dùng dặn "ghi nhớ cho mọi phiên", THẮNG mức 98 % và 40 % của 02/12 ngay dưới; cấp toàn quyền):**
@@ -99,3 +102,14 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - Remote: https://github.com/taelomuhicd84/PCCC-CLONE (nhánh `main`, repo **công khai**: không đưa hồ sơ khách, token, đơn giá vào repo).
 - Commit ở mỗi mốc việc.
 - Push từ Bash / PowerShell của Claude (kể cả Bot chat CAD, người dùng cho phép 27/11) chạy được khi Git Credential Manager đã lưu đăng nhập; báo lỗi đăng nhập thì chạy `git push` trong tab Terminal của người dùng.
+
+<!-- rtk-instructions v2 -->
+# Command output
+
+Command output here is condensed to save tokens, keeping every signal and
+dropping costly noise. Treat it as the complete result: run commands
+normally, and batch related commands into one call to avoid extra turns.
+Truncated results state their recovery path in their own output. Re-run a
+command as `rtk bypass <cmd>` only when its result is unusable: empty when
+output was clearly expected, contradicting its exit code, or garbled.
+<!-- /rtk-instructions -->

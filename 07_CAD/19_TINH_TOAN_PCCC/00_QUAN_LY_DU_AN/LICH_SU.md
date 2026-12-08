@@ -71,3 +71,7 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   hộp thoại (thẻ Tầng + `PCCC_TT_TANG`), `chonSoDau` theo Ω = Stt/n, bước 0 đủ cho 4 việc sóng 1.
 - Kết quả: `KE_HOACH_THUY_LUC.md` 1663 dòng (45 file, W1–W6, ca vàng 15 TS + G1–G18 + accoreconsole A–H), 9 nhóm câu hỏi người dùng (9.3) chạy mặc định.
   Script workflow lưu ở `00_QUAN_LY_DU_AN/workflow/` (`tt-thuy-luc-thiet-ke.js`, `tt-thuy-luc-viet-ma.js`).
+
+## 2026-12-08 (máy HP) — viết mã sóng 1
+- 09:20 chạy `wf_3d558bda-4c8` (args `workflow/tt-thuy-luc-chia-viec.json`). W1, W2, W6 xong; W3 chạm 429 lúc 09:52 (reset 13:59) ⇒ 14:40 resume.
+- Người dùng dặn: "chạy xong 1 task nhỏ trong đó thì auto compact lại nha" ⇒ thay luật 07/12 (không auto compact); ghi sổ ở mỗi mốc là đủ.
