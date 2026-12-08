@@ -1,0 +1,191 @@
+// Cửa sổ không chặn "Tính toán PCCC" (lệnh PCCC_TINHTOAN): cột trái liệt kê hạng mục, bên phải trang của hạng mục (UserControl, ITrangTinh).
+// Trang tạo bằng phản chiếu theo tên kiểu ⇒ thêm hạng mục = thêm một dòng bảng HANG_MUC, không sửa chỗ khác. C# 5.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using Autodesk.AutoCAD.Runtime;
+
+// BẮT BUỘC: UI.dll đã có [assembly: CommandClass] khác (BangBlock.cs, BanQuyenUi.cs) ⇒ AutoCAD chỉ quét kiểu đã khai; thiếu dòng này thì
+// PCCC_TINHTOAN báo "Unknown command" (KE_HOACH_THUY_LUC.md mục 3.3).
+[assembly: CommandClass(typeof(TKPCCC.TinhToan.LenhTinhToanUi))]
+
+namespace TKPCCC.TinhToan
+{
+    /// Trang của một hạng mục: làm mới từ phiên (sau quét / sau lệnh).
+    public interface ITrangTinh { void MoLai(); }
+
+    public class LenhTinhToanUi
+    {
+        [CommandMethod("PCCC_TINHTOAN")]
+        public void Mo() { GiaoDien.An(delegate { CuaSoTinhToan.Mo(null); }); }
+    }
+
+    public class CuaSoTinhToan : Form
+    {
+        // {mã, tên hiện, kiểu trang (UserControl, ITrangTinh), file tri thức}. Kiểu rỗng ⇒ hiện mờ "chưa có".
+        static readonly string[][] HANG_MUC = {
+            new string[] { "10", "10 · Thủy lực (sprinkler + họng nước)", "TKPCCC.TinhToan.ThuyLuc.TrangThuyLuc", "10_THUY_LUC.md" },
+            new string[] { "11", "11 · Bọt chữa cháy", "", "" },
+            new string[] { "12", "12 · Bơm", "", "" },
+            new string[] { "13", "13 · Hút khói, bù khí", "", "" },
+            new string[] { "14", "14 · Tăng áp", "", "" },
+            new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
+            new string[] { "16", "16 · Ắc quy báo cháy", "", "" },
+            new string[] { "17", "17 · Độ rọi sự cố", "", "" },
+            new string[] { "18", "18 · Âm thanh báo cháy", "", "" } };
+
+        static CuaSoTinhToan the;
+
+        readonly ListBox ds = new ListBox();
+        readonly Panel trang = new Panel();
+        readonly Label tieuDe = new Label();
+        readonly Dictionary<string, Control> daTao = new Dictionary<string, Control>();
+        string maDang;
+
+        /// Một thể hiện; Application.ShowModelessDialog lần đầu; chọn trang; gọi ITrangTinh.MoLai(). maHangMuc null ⇒ giữ trang đang mở (lần đầu: "10").
+        public static void Mo(string maHangMuc)
+        {
+            bool moi = the == null || the.IsDisposed;
+            if (moi) the = new CuaSoTinhToan();
+            the.Chon(maHangMuc ?? the.maDang ?? HANG_MUC[0][0]);
+            if (moi || !the.Visible) Autodesk.AutoCAD.ApplicationServices.Application.ShowModelessDialog(the);
+            if (the.WindowState == FormWindowState.Minimized) the.WindowState = FormWindowState.Normal;
+            the.Activate();
+        }
+
+        /// "10" ⇒ TimDuLieu.FileTriThuc("10_THUY_LUC.md"); không có hạng mục / file ⇒ null.
+        public static string FileTriThuc(string maHangMuc)
+        {
+            string[] h = Tim(maHangMuc);
+            return h == null || h[3].Length == 0 ? null : TimDuLieu.FileTriThuc(h[3]);
+        }
+
+        static string[] Tim(string ma)
+        {
+            foreach (string[] h in HANG_MUC) if (h[0] == ma) return h;
+            return null;
+        }
+
+        CuaSoTinhToan()
+        {
+            Text = "Tính toán PCCC";
+            Size = new Size(1280, 800);
+            MinimumSize = new Size(800, 500);
+            StartPosition = FormStartPosition.CenterScreen;
+            Font = GiaoDien.Chu;
+            BackColor = GiaoDien.Nen;
+            ForeColor = GiaoDien.ChuDam;
+            ShowInTaskbar = false;
+
+            Panel trai = new Panel();
+            trai.Dock = DockStyle.Left;
+            trai.Width = 240;
+            trai.Padding = new Padding(6);
+            Label lb = new Label();
+            lb.Text = "Hạng mục";
+            lb.Font = GiaoDien.Dam;
+            lb.Dock = DockStyle.Top;
+            lb.Height = 26;
+            ds.Dock = DockStyle.Fill;
+            ds.BorderStyle = BorderStyle.None;
+            ds.BackColor = GiaoDien.The;
+            ds.ForeColor = GiaoDien.ChuDam;
+            ds.DrawMode = DrawMode.OwnerDrawFixed;
+            ds.ItemHeight = 28;
+            foreach (string[] h in HANG_MUC) ds.Items.Add(h[1]);
+            ds.DrawItem += VeMuc;
+            ds.SelectedIndexChanged += delegate
+            {
+                if (ds.SelectedIndex < 0 || dangChon) return;
+                GiaoDien.An(delegate { Chon(HANG_MUC[ds.SelectedIndex][0]); });
+            };
+            trai.Controls.Add(ds);
+            trai.Controls.Add(lb);
+
+            tieuDe.Dock = DockStyle.Top;
+            tieuDe.Height = 30;
+            tieuDe.Font = GiaoDien.Dam;
+            tieuDe.TextAlign = ContentAlignment.MiddleLeft;
+            tieuDe.Padding = new Padding(8, 0, 0, 0);
+            trang.Dock = DockStyle.Fill;
+            trang.Padding = new Padding(4);
+
+            Controls.Add(trang);
+            Controls.Add(tieuDe);
+            Controls.Add(trai);
+
+            GiaoDien.DangMo.Add(this);
+            FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
+        }
+
+        bool dangChon;
+
+        void VeMuc(object s, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            string[] h = HANG_MUC[e.Index];
+            bool co = h[2].Length > 0;
+            bool chon = (e.State & DrawItemState.Selected) != 0;
+            using (SolidBrush nen = new SolidBrush(chon ? GiaoDien.XanhNhat : GiaoDien.The)) e.Graphics.FillRectangle(nen, e.Bounds);
+            string chu = h[1] + (co ? "" : "  (chưa có)");
+            TextRenderer.DrawText(e.Graphics, chu, GiaoDien.Chu, new Rectangle(e.Bounds.X + 6, e.Bounds.Y, e.Bounds.Width - 6, e.Bounds.Height),
+                co ? GiaoDien.ChuDam : GiaoDien.ChuMo, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+        }
+
+        void Chon(string ma)
+        {
+            string[] h = Tim(ma) ?? HANG_MUC[0];
+            maDang = h[0];
+            dangChon = true;
+            try { ds.SelectedIndex = Array.IndexOf(HANG_MUC, h); }
+            finally { dangChon = false; }
+            tieuDe.Text = h[1];
+            Control c;
+            if (!daTao.TryGetValue(h[0], out c) || c.IsDisposed)
+            {
+                c = TaoTrang(h);
+                daTao[h[0]] = c;
+            }
+            trang.SuspendLayout();
+            trang.Controls.Clear(); // trang cũ giữ trong daTao (không Dispose) để quay lại không mất số đang nhập
+            trang.Controls.Add(c);
+            trang.ResumeLayout();
+            ITrangTinh t = c as ITrangTinh;
+            if (t != null) t.MoLai();
+        }
+
+        static Control TaoTrang(string[] h)
+        {
+            string loi = null;
+            if (h[2].Length > 0)
+            {
+                Type kieu = typeof(CuaSoTinhToan).Assembly.GetType(h[2], false);
+                if (kieu != null && typeof(Control).IsAssignableFrom(kieu))
+                {
+                    try
+                    {
+                        Control c = (Control)Activator.CreateInstance(kieu);
+                        c.Dock = DockStyle.Fill;
+                        return c;
+                    }
+                    catch (System.Reflection.TargetInvocationException ex) { loi = (ex.InnerException ?? ex).Message; }
+                    catch (System.Exception ex) { loi = ex.Message; }
+                }
+            }
+            Label l = new Label();
+            l.Dock = DockStyle.Fill;
+            l.TextAlign = ContentAlignment.MiddleCenter;
+            l.ForeColor = GiaoDien.ChuMo;
+            l.Text = loi == null ? h[1] + "\n\nchưa có" : h[1] + "\n\nkhông mở được trang: " + loi;
+            return l;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+                foreach (Control c in daTao.Values) if (!c.IsDisposed && c.Parent == null) c.Dispose(); // trang không đang hiện: Form không tự Dispose
+            base.Dispose(disposing);
+        }
+    }
+}

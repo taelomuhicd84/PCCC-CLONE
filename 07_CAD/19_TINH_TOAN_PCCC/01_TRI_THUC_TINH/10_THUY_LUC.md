@@ -1,0 +1,485 @@
+# 10 — Thủy lực chữa cháy bằng nước (sprinkler TCVN 7336:2021 + họng nước QCVN 10:2025)
+
+File này là nội dung nút **?** của hạng mục 10 trong bảng "Tính toán PCCC" (mỗi dòng bảng mục 3 là đích của nút ? một dòng lưới), nguồn công thức + căn cứ của mã
+`10_THUY_LUC/cad/*.cs` và nguồn ca thử `04_KIEM_THU_TINH/Thu10_*.cs` (mục 7). Khuôn: `00_MAU_TRI_THUC.md`. Thiết kế: `00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md`.
+Bảng số (Bảng 1, 2, 3, B.1, B.2, B.3, H.5, H.6, H.7, Kp, ngưỡng kiểm): `03_DU_LIEU_TINH/thuy_luc_7336.json` — mỗi dòng có `nguon` (file:dòng) và `nguyen_van`.
+
+Trích dẫn ngắn trong file: `[7336:n]` = `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md` dòng n; `[PLH:n]` = `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md`
+dòng n; `[4513:n]` = `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md` dòng n; `[KBT:n]` = `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md`
+dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp quy). `[Cx]` = căn cứ mục 9.
+
+---
+
+## 1. Dùng khi nào
+- Tính thủy lực hệ thống chữa cháy tự động **sprinkler bằng nước** theo Phụ lục B TCVN 7336:2021 — "Phương pháp tính toán thủy lực ... được quy định trong Phụ lục B" `[C1]`,
+  kèm **họng nước chữa cháy trong nhà** (họng vách tường) theo QCVN 10:2025/BCA Phụ lục H khi họng dùng chung hoặc riêng trạm bơm `[C60]`–`[C76]`.
+- Ra: áp, lưu lượng từng đầu / nút / đoạn, Q hệ thống so Bảng 1–3 (B.3.1), cột áp và lưu lượng bơm (B.3.8, B.3.9), thể tích bể (B.3.15, B.3.16, H.2.9, H.1.3.3),
+  vận tốc (B.1.9), áp lớn nhất (5.1.4, B.3.14, 5.2.23, H.2.6), sơ đồ không gian trục đo (B.1.7, B.1.8) + thuyết minh HTML.
+- **Hai chế độ:**
+  - **Theo bản vẽ** — quét mạng ống, đầu phun, tủ họng trong AutoCAD, dựng đồ thị, tự chọn vùng tính và đầu chủ đạo, giải mạng (cây / vòng đơn B.2.12 / giải mạng
+    toàn cục), nhiều tầng tự nối ống đứng.
+  - **Tính nhanh (bảng như web)** — không cần bản vẽ: lưới số liệu như tab Thủy lực của web (`04_BACKEND/shared/src/thuy_luc.ts`, Excel mẫu
+    `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx`), cho số trùng web tới 1e-6 khi tắt "Sửa R4".
+- KHÔNG dùng cho: foam, pre-action, drencher chi tiết, kho giá kệ cao > 5,5 m (TCVN 14496), nhóm 4.2 (chỉ có trị số dung dịch chất tạo bọt), ống nhựa (sức cản theo
+  hãng — B.2.7), Hazen-Williams (không có trong TCVN 7336). Xem mục 8.
+
+## 2. Cách dùng trong AutoCAD
+1. Gõ `PCCC_TINHTOAN` → cửa sổ "Tính toán PCCC" → mục **10 Thủy lực** → chọn **Theo bản vẽ** hoặc **Tính nhanh (bảng như web)**.
+2. **Thẻ Tầng** (nhập trong hộp thoại): mỗi dòng một tầng — Tên | Cao sàn | Cao tim ống | Khung | Gốc. Nút **Chọn trên bản vẽ…** (lệnh `PCCC_TT_TANG`) hỏi 2 góc khung
+   (Enter = cả bản vẽ) rồi **điểm gốc tầng = CÙNG MỘT giao trục trên mọi mặt bằng tầng** (để các tầng chồng đúng vị trí). Cao tim ống bắt buộc (ô cam khi thiếu).
+3. **Quét bản vẽ** (lệnh `PCCC_TT_THUYLUC`, chỉ sáng khi mọi tầng đủ cao tim ống): đọc ModelSpace trong khung từng tầng; nguồn tự chọn, vùng tự động
+   (đổi bằng **Nguồn…** `PCCC_TT_NGUON`, **Vùng…** `PCCC_TT_VUNG`, không cần quét lại). Gõ tay `PCCC_TT_THUYLUC` (hoặc trong .scr) thì lệnh hỏi 7 câu tuần tự.
+4. Kiểm **Số quét được**, **Tham số** (cột Nguồn: Bản vẽ xanh / Nhập trắng / Mặc định xám / Thiếu cam — ô cam phải nhập, ô đỏ ngoài miền), **Đoạn ống** (sửa DN đoạn
+   thiếu), **Ống theo DN** (hàng Bảng B.2), **Về bơm** (đoạn không vẽ trên bản vẽ) → **Tính**.
+5. **Kết quả** (bảng NÚT / ĐOẠN / TỔNG tô màu), **3D** (xoay, zoom, nhấp nút/đoạn), **Lưu phương án** (nhiều vùng / nhóm ⇒ bơm lấy max), **Vẽ sơ đồ + bảng**
+   (`PCCC_TT_SODOKG`: trục đo xiên 2D + 3 bảng Table tại điểm chọn), **Thuyết minh** (HTML in ra PDF).
+
+**Quy ước bản vẽ (plugin đọc được):**
+- **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc layer có chữ ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON; bỏ layer có GIO, DUCT,
+  THAI, XA, DIEN, CAP, THOAT, TT, SODO). Line, Polyline, Arc (cung tính theo độ dài cung).
+- **DN** ưu tiên: tên layer > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu (thẻ Đoạn ống / `PCCC_TT_GAN` Dn).
+- **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR; K ở thuộc tính K / K_FACTOR
+  ("5,6gpm", "80lpm", "K80", số trần: < 2 ⇒ dạng TCVN B.2.2, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5)); không có K ⇒ `TL_K` + CẢNH BÁO K11.
+- **Tủ họng**: block mã `HVT_TU` hoặc tên có HVT / TU CHUA CHAY / HONG NUOC / TU PCCC; gắn vào ống trong `TL_DS_HONG`.
+- **Ống đứng**: vẽ đường tròn trên layer `PCCC_TT_ONGDUNG` tại tâm ống đứng ở MỖI mặt bằng tầng + chữ tên (vd `OD1`) cùng layer trong 1 m; thiếu tên thì khớp theo
+  vị trí tương đối với gốc tầng ≤ 0,5 m (`TL_DS_ONG_DUNG`). Cùng tên ở hai tầng kề ⇒ một đoạn đứng dài = chênh cao tim ống.
+- **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). **Quy ước Z**: Z thật của đối tượng / XData `z`
+  mặc định là cao độ SO VỚI SÀN tầng; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối (plugin cảnh báo khi Z ≥ 0,5 chiều cao tầng mà chưa đổi).
+- **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
+- **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng hoặc chân trục; không có ⇒ đầu ống DN lớn nhất. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
+  tủ ở phần mạng không nối nguồn sprinkler).
+- **Ống nối ngoài bản vẽ** (ống góp, trục từ trạm bơm, ống hút): nhập ở thẻ **Về bơm** (DN, L, cả Q, hút) + `TL_VE_BOM_SO_TRUC` ("đếm số trục, không đoán" [KBT:24]).
+- **Nhiều phương án** (vùng khác nhóm, khu cao hơn): Tính → **Lưu phương án** → đổi nhóm / vùng → Tính lại; bảng PHƯƠNG ÁN lấy max Qbom, max PB [KBT:58].
+
+## 3. Số liệu vào
+Nguồn: **Bản vẽ** (quét) · **Nhập** · **Mặc định** (ghi căn cứ) · **Tinh** (tra bảng; sửa được ⇒ Nhập) · **Thiếu** (bắt buộc, không cho tính). "CNNV" = CHƯA CÓ NGUYÊN VĂN.
+Miền (quy ước plugin, ô ngoài miền tô đỏ): cao độ −50…300 m · chiều cao phòng / xếp / tia 0…60 m · chiều dài, dung sai 0…2 000 m · áp 0…2,5 MPa · lưu lượng 0…500 l/s ·
+i 0…1 l/(s·m²) · diện tích 0…10 000 m² · K dạng lõi 0…100 · DN 15…350 · góc 0…90° · hệ số 0…10. Số nhập kiểu Việt Nam: "3,5" = 3,5; "1.200" = 1200.
+K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
+
+### 3.1 Chế độ theo bản vẽ — tham số (mã `TL_*`)
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Miền | Căn cứ |
+|---|---|---|---|---|---|---|---|
+| TL_NHOM | Nhóm nguy cơ phát sinh cháy | — | — | Nhập (chọn 1 · 2 · 3 · 4.1 · 5 · 6 · 7) | Thiếu | danh sách | Phụ lục A `[C5]`; "phòng KHO trong cơ sở nhóm 1 lấy theo nhóm 2" (PL A CT3 `[C14]`); 4.2 ngoài đợt 1 (chỉ trị số bọt) |
+| TL_HE_SO_PLA | Tải trọng cháy nhóm 2 | — | — | Nhập | "Không" (×1); "> 1400 MJ/m²" ×1,5; "> 2200 MJ/m²" ×2,5 — nhân vào i, Q | hệ số | PL A CT4 `[C15]` (JSON `pla_ct4`) |
+| TL_CAO_PHONG | Chiều cao phòng | H | m | Nhập | rỗng = dưới 10 m (Bảng 1) | 0…60 | Bảng 1 CT4 `[C6]`: H < 10 ⇒ Bảng 1; 10 ≤ H ≤ 20 ⇒ Bảng 3 (nhóm 1–4.1); > 20 ⇒ nhập tay i, Q, S; nhóm 5–7 H > 10 ⇒ ×(1 + 0,1 mỗi 2 m) `[C10]` |
+| TL_CAO_XEP | Chiều cao sắp xếp hàng | h_x | m | Nhập | Thiếu khi nhóm 5–7 | 0…60 (> 5,5 ⇒ lỗi) | Bảng 2 `[C9]`, CT5 `[C11]` |
+| TL_I | Cường độ phun tối thiểu | i | l/(s·m²) | Tinh | tra Bảng 1/2/3 theo nhóm, H, h_x (× hệ số CT3 / PL A CT4) | 0…1 | Bảng 1 `[C5]`, Bảng 2 `[C9]`, Bảng 3 `[C12]` |
+| TL_QMIN | Lưu lượng tối thiểu | Q_H | l/s | Tinh | như TL_I | 0…500 | Bảng 1, 2, 3; B.3.1 `[C30]` |
+| TL_SMIN | Diện tích tính toán tối thiểu | S | m² | Tinh | Bảng 1 / Bảng 3 | 0…10 000 | Bảng 1 `[C5]`, Bảng 3 `[C12]` |
+| TL_T | Thời gian phun tối thiểu | t | min | Tinh | Bảng 1; nhóm 7 "(10-25)⁽²⁾" ⇒ Thiếu (nhập) | 0…2 000 | Bảng 1 + CT1(2) `[C5]`, B.3.15 `[C46]` |
+| TL_L_MAX | Khoảng cách tối đa giữa các đầu | L_max | m | Tinh | Bảng 1 (4 hoặc 3 m) | 0…2 000 | Bảng 1 `[C5]` |
+| TL_CT5 | Giảm Q theo Stt/S khi vùng gồm mọi đầu | — | — | Nhập | "Có" | Có / Không | Bảng 1 CT5 `[C7]`, Bảng 3 CT4 `[C13]` ("có thể giảm") |
+| TL_K | K đầu phun không ghi K | K | theo TL_K_DV | Mặc định | 5,6 gpm/psi^0,5 (bản vẽ). Chế độ tính nhanh mặc định 8 gpm như web (`TS_K`) — HAI mặc định khác nhau | 0…100 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ luôn CẢNH BÁO K11 kiểm catalogue |
+| TL_K_DV | Đơn vị K | — | — | Nhập | gpm/psi^0,5 | gpm/psi^0,5 · l/(min·bar^0,5) · TCVN B.2.2 · l/(s·MPa^0,5) | đổi đơn vị mục 4 bước 1 (định nghĩa đơn vị, không phải điều khoản) |
+| TL_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Tinh | rỗng = Ω·i (q1min [KBT:14]) | 0…500 | B.2.2 `[C20]`; quy tắc 05/11 [KBT:14] |
+| TL_CHENH_DAU | Độ lớn chênh cao tấm phun – tim ống | \|Δz_đ\| | m | Mặc định | 0; dấu theo hướng đầu: xuống −, lên +, ngang 0 | 0…2 000 | B.1.9 gạch 1 "cao độ của đầu phun" `[C18]` |
+| TL_P_MIN_HANG | Áp tối thiểu theo hãng | P_min | MPa | Mặc định | 0,05 (catalogue / tập huấn C07 — CNNV trong TCVN) | 0…2,5 | B.1.9 gạch 4 "phù hợp với thông số theo tài liệu kỹ thuật của nhà sản xuất" `[C18]`; K7 |
+| TL_OMEGA_MAX | Diện tích tối đa một đầu | Ω_max | m² | Mặc định | 12 (nhóm 1–3) / 9 (4.1–7) — quy tắc người dùng 05/11, tập huấn C07; CNNV trong TCVN | 0…10 000 | [KBT:13]; K4 |
+| TL_VUNG | Cách chọn vùng tính | — | — | Bản vẽ (chỉ đọc) | Tự động (thứ tự C07) | Tudong / Dagiac / Chon | mục 4 bước 2; [KBT:23, 60] |
+| TL_LOAI_ONG | Loại ống | — | — | Mặc định | "Đường ống thép dẫn khí và nước" (như lõi web); + "Ống thép hàn điện". DN không có ở loại đã chọn ⇒ hàng mặc định loại kia + CẢNH BÁO | danh sách | Bảng B.2 `[C25]` |
+| TL_PP_TON_THAT | Công thức tổn thất | — | — | Mặc định | "Q²·L/(100·K_T) — Bảng B.2"; + "A·Q²·L/100 — Bảng B.1" | danh sách | B.2.5 `[C21]`, B.3.11 `[C43]` |
+| TL_DO_NHAM | Độ nhám Bảng B.1 | — | — | Mặc định | "lớn nhất"; + "vừa", "nhỏ nhất" (ô "-" ở DN100–150 nhám nhỏ nhất ⇒ lỗi) | danh sách | Bảng B.1 `[C24]` |
+| TL_CUC_BO | Tổn thất cục bộ | P_CB | — | Mặc định | "20 % dọc đường (B.3.13)"; + "Chi tiết (B.3.12)" | danh sách | B.3.13 `[C45]`, B.3.12 `[C44]` |
+| TL_PP_VONG | Cách tính mạng vòng | — | — | Mặc định | "B.2.12 (½ Q mỗi nửa) khi là vòng đơn, còn lại giải mạng"; + "Giải mạng mọi trường hợp (phân lưu thật)" | danh sách | B.2.12 `[C29]`; mục 4 bước 7 (ba dạng giải) |
+| TL_P_CB1 | Tổng tổn thất cục bộ phụ kiện | ΣP_CB1 | MPa | Nhập | Thiếu khi TL_CUC_BO = Chi tiết | 0…2,5 | B.3.9 `[C41]`. Nhập MPa; hệ số catalogue theo m cột nước thì nhập m/100 |
+| TL_P_CB2 | Tổn thất cục bộ bộ điều khiển (van báo động, van cổng) | P_CB2 | MPa | Nhập | Thiếu khi Chi tiết | 0…2,5 | B.3.12 `[C44]`: công thức B.3.12 cho kết quả **m** ⇒ nhập **MPa = m/100**; ξ lấy từ tài liệu kỹ thuật |
+| TL_Z_BOM | Cao độ trục bơm so với ±0,000 | z_B | m | Mặc định | = cao độ sàn THẤP NHẤT đã quét; còn mặc định ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm" | −50…300 | B.3.9 "Z = H/100" `[C41]` |
+| TL_Z_NUOC | Mực nước thấp nhất trong bể | z_n | m | Mặc định | = z_B (P_H = 0); còn mặc định ⇒ CẢNH BÁO "chưa nhập mực nước thấp nhất" | −50…300 | B.3.9 P_H `[C41]` |
+| TL_Q_NGOAI | Lưu lượng chữa cháy ngoài nhà chung bơm | Q_ng | l/s | Mặc định | 0 | 0…500 | B.3.8 `[C40]` (chỉ khi chung bơm; cột áp tuyến ngoài nhà KHÔNG tính) |
+| TL_T_NGOAI | Thời gian chữa cháy ngoài nhà | t_ng | h | Mặc định | 3 (JSON `nguong.t_ngoai_nha_h`; ngoại lệ 2 h / … tự nhập) | 0…2 000 | H.1.3.3 `[C60]` |
+| TL_VI_TRI_BDK | Vị trí bộ điều khiển (kiểm B.3.14) | — | — | Mặc định | "Tại trạm bơm" (áp sau bơm, thiên an toàn); + "Tại điểm nguồn quét" | danh sách | B.3.14 `[C45b]`; K8 |
+| TL_HONG_CO | Có họng nước chữa cháy | — | — | Bản vẽ | Có nếu quét được tủ | Có / Không | H.2.1 `[C61]` |
+| TL_HONG_MACH | Họng chung / riêng mạch sprinkler | — | — | Mặc định | Chung | Chung / Riêng | B.3.8 `[C40]`, 5.2.23 `[C4]`, H.2.15 `[C76]`; [KBT:25] |
+| TL_HONG_SO_TIA | Số tia đồng thời | n_t | tia | Nhập (nút chọn dòng H.5/H.6) | Thiếu | 0…10 | Bảng H.5 `[C62]`, H.6 `[C64]`, H.5 CT1, CT2 `[C63]`, H.2.2 `[C65]`, H.2.4 `[C67]` |
+| TL_HONG_Q_MIN | Lưu lượng tối thiểu một tia | q_min,tia | l/s | Mặc định | 2,5 (quy tắc người dùng 01/11) — dòng H.5/H.6 chọn sẽ ghi đè | 0…500 | Bảng H.5, H.6; [KBT:48] |
+| TL_HONG_Q_THEM | Lưu lượng tăng thêm H.2.3 | Q_them | l/s | Mặc định | 0 (chọn dòng H.2.3 ⇒ 5; theo khối tích gạch 2) | 0…500 | H.2.3 `[C66]` (chỉ cộng vào bơm + bể) |
+| TL_HONG_LOAI_NHA | Loại nhà theo H.2.7 | — | — | Mặc định | "Nhà ở / công cộng / sản xuất ≤ 50 m" (6 m); + "Nhà ở > 50 m" (8), "Công cộng, sản xuất > 50 m" (16), "Hầm đường bộ" (6) | danh sách | H.2.7 `[C69]` (JSON `h27`) |
+| TL_HONG_DN | DN họng | DN_h | mm | Mặc định | 50 | 50 / 65 | Bảng H.7 `[C68]`; H.2.7 CT2 `[C71]` (q > 4 l/s ⇒ DN65) |
+| TL_HONG_LANG | Đường kính đầu lăng | d_l | mm | Mặc định | 13 (thói quen người dùng [KBT:42]); dòng H.7 "-" ⇒ lăng kế 16, 19 + ghi chú | 13 / 16 / 19 | Bảng H.7 `[C68]` |
+| TL_HONG_CAO_TIA | Chiều cao tia nước đặc | h_t | m | Tinh | max(12 [KBT:42], cao tia tối thiểu H.2.7, TL_CAO_PHONG) làm tròn LÊN dòng H.7 | 0…60 | H.2.7 `[C69]`, Bảng H.7 |
+| TL_HONG_L_H7 | Chiều dài cuộn vòi theo cột H.7 | L_H7 | m | Mặc định | 20 | 10 / 15 / 20 | Bảng H.7 `[C68]`, H.2.7 CT1 `[C70]` |
+| TL_HONG_Q_TIA | Lưu lượng lăng | q_t | l/s | Tinh | tra Bảng H.7 (DN, lăng, h_t) | 0…500 | Bảng H.7 `[C68]`; H.2.1 đoạn 2 `[C61]` |
+| TL_HONG_P_LANG | Áp tại họng theo H.7 | P_l | MPa | Tinh | tra Bảng H.7 cột L_H7 | 0…2,5 | Bảng H.7 `[C68]` |
+| TL_HONG_L_VOI | Chiều dài vòi thực | L_v | m | Mặc định | = L_H7 (bán kính phục vụ tủ trên bản vẽ nếu có) | 0…2 000 | [KBT:78], `[C80]` |
+| TL_HONG_KP | Hệ số sức cản vòi | K_p | — | Tinh | theo DN họng: 50 ⇒ 0,012 (vòi 50 mm); 65 ⇒ 0,00385 (vòi 66 mm) | 0…10 | TCVN 4513 6.19 `[C80]` (JSON `kp_voi`) |
+| TL_HONG_CACH_VOI | Cách tính tổn thất vòi | — | — | Mặc định | "Cộng toàn bộ (quy tắc người dùng)"; + "Chỉ phần vượt L_H7 (H.2.7 CT1)" | danh sách | H.2.7 CT1 `[C70]` (H.7 ĐÃ gồm vòi 10/15/20 m); quy tắc [KBT:78] |
+| TL_HONG_CAO_VAN | Cao miệng họng so với sàn | z_v | m | Mặc định | 1,20 | 0…60 | H.2.12 "1,20 m ± 0,15 m" `[C75]` (JSON `h212_cao_van`) |
+| TL_HONG_L_NHANH | Ống nhánh họng khi KHÔNG có tủ trên bản vẽ | L_nh | m | Mặc định | 0 (DN = TL_HONG_DN; tủ ảo đặt tại nguồn) | 0…2 000 | quy ước plugin |
+| TL_HONG_DZ | Chênh cao họng bất lợi so với nguồn (khi không có tủ) | Δz_h | m | Mặc định | 0 | −50…300 | B.3.9 Z `[C41]` |
+| TL_VE_BOM_SO_TRUC | Số trục cấp từ trạm bơm | — | trục | Mặc định | 1 ("đếm số trục, không đoán" [KBT:24]); 2 ⇒ dòng không "cả Q" mang ½ Q | 1 / 2 | B.2.12 `[C29]`; [KBT:24] |
+| TL_Z_THAT | Z thật trên bản vẽ là | — | — | Mặc định | "So với sàn tầng"; + "Tuyệt đối" | danh sách | quy ước plugin |
+| TL_NOI_GIAO | Nối hai ống cắt nhau cùng cao độ | — | — | Mặc định | "Có"; + "Không" | Có / Không | quy ước plugin |
+| TL_DS_NUT | Dung sai gộp nút | — | m | Mặc định | 0,05 | 0…2 000 | quy ước plugin |
+| TL_DS_DAU | Dung sai gắn đầu phun vào ống | — | m | Mặc định | 0,30 | 0…2 000 | quy ước plugin |
+| TL_DS_HONG | Dung sai gắn tủ họng vào ống | — | m | Mặc định | 1,0 | 0…2 000 | quy ước plugin |
+| TL_DS_ONG_DUNG | Dung sai khớp ống đứng giữa các tầng | — | m | Mặc định | 0,5 | 0…2 000 | quy ước plugin |
+| TL_DS_CHU_DN | Khoảng cách chữ DN tới ống | — | m | Mặc định | 0,6 | 0…2 000 | quy ước plugin |
+| TL_SD_GOC | Góc trục y của sơ đồ trục đo | — | ° | Mặc định | 45 | 0…90 | quy ước chọn được, CNNV (B.1.7 chỉ yêu cầu "sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" `[C16]`) |
+| TL_SD_HE_SO | Hệ số biến dạng trục y | — | — | Mặc định | 0,5 | 0…10 | quy ước chọn được, CNNV |
+| TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | 100 | 0…2 000 | quy ước plugin |
+| TL_SD_CAO_CHU | Cao chữ in | — | mm | Mặc định | 2,5 | 0…2 000 | quy ước plugin |
+| TL_SD_TACH_TANG | Khoảng tách tầng thêm trên sơ đồ | — | m | Mặc định | rỗng = tự (độ cao hình chiếu lớn nhất một tầng + 2 m) | 0…2 000 | quy ước plugin |
+
+### 3.2 Chế độ theo bản vẽ — lưới (mã lưới + mã cột)
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Miền | Căn cứ |
+|---|---|---|---|---|---|---|---|
+| TL_TANG | Thẻ Tầng: mỗi dòng một tầng (Tên, Cao sàn, Cao tim ống, Khung, Gốc, Chọn trên bản vẽ…) | — | — | Nhập | "Tầng 1" = cả bản vẽ, gốc (0,0), cao sàn 0, cao tim ống Thiếu | — | mục 2 bước 2; nhiều tầng tự nối ống đứng |
+| TL_TANG_CAO_SAN | Cao độ sàn tầng so với ±0,000 | z_s | m | Nhập | 0 (tầng 1); bắt buộc từ tầng 2 | −50…300 | B.3.9 Z `[C41]` |
+| TL_TANG_CAO_ONG | Cao độ tim ống so với sàn tầng | z_o | m | Nhập | Thiếu (tầng 1); tầng sau = tầng trước | −50…300 | B.1.9 gạch 1 `[C18]` |
+| TL_TANG_KHUNG | Khung quét của tầng (2 góc; Enter = cả bản vẽ) | — | — | Bản vẽ | cả bản vẽ | — | quy ước plugin (UCS khác World ⇒ cảnh báo) |
+| TL_TANG_GOC | Điểm gốc tầng = cùng một giao trục trên mọi mặt bằng | — | — | Bản vẽ | góc dưới trái khung | — | quy ước plugin: các tầng chồng theo gốc |
+| TL_DOAN_DN | Thẻ Đoạn ống: DN từng đoạn (gồm ống đứng, nhánh họng); đoạn thiếu / đoán tô cam | DN | mm | Bản vẽ / Nhập | Thiếu nếu không đọc được | 15…350 | B.2.5 `[C21]`; lỗi chặn "Đoạn thiếu DN" |
+| TL_ONG_HANG_B2 | Thẻ Ống theo DN: hàng Bảng B.2 (OD × dày, K_T) cho mỗi DN có trong mạng | K_T | l⁶/s² | Mặc định | hàng `mac_dinh` của loại TL_LOAI_ONG; không có ⇒ loại kia (tô cam) | — | Bảng B.2 + chú thích "*" `[C25]` |
+| TL_VE_BOM | Thẻ Về bơm: các đoạn từ nguồn quét về bơm KHÔNG vẽ trên bản vẽ (DN, L, cả Q, hút) | — | — | Nhập | không có dòng | — | B.3.10 `[C42]`, B.3.11 `[C43]` |
+| TL_VE_BOM_CA | Đoạn mang cả lưu lượng (ống góp sát bơm) | — | — | Nhập | Không (khi 2 trục) | Có / Không | B.2.12 `[C29]`; [KBT:24] |
+| TL_VE_BOM_HUT | Đoạn là ống hút (kiểm v ≤ 2,8 m/s) | — | — | Nhập | Không | Có / Không | B.1.9 gạch 2 `[C18]` |
+| TL_QUET | Thẻ Số quét được (theo tầng) | — | — | Bản vẽ | — | — | mục 2 |
+| TL_QUET_DAU_LE | Đầu phun không nối ống (xa ống > TL_DS_DAU) | — | đầu | Bản vẽ | — | — | quy ước plugin: kiểm lại vị trí đầu hoặc tăng TL_DS_DAU |
+| TL_QUET_ROI | Phần mạng không nối nguồn | — | đoạn | Bản vẽ | — | — | đầu trong vùng tính mà không nối nguồn ⇒ lỗi chặn |
+| TL_QUET_THIEU_DN | Số đoạn thiếu DN | — | đoạn | Bản vẽ | — | — | sửa ở thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn |
+| TL_QUET_TRONG_BLOCK | Đầu phun nằm trong block lồng / Xref / MINSERT (bỏ qua) | — | đầu | Bản vẽ | — | — | quy ước plugin (đợt 1 không đọc block lồng nhiều cấp) |
+| TL_PHUONG_AN | Bảng phương án đã lưu (nhóm / vùng khác nhau) | — | — | Kết quả | — | — | B.3.8, B.3.9 từng phương án; "bơm chọn = max" [KBT:58] |
+
+### 3.3 Chế độ tính nhanh (mã `TS_*`, như ô web)
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Miền | Căn cứ |
+|---|---|---|---|---|---|---|---|
+| TS_K | K đầu phun | K | theo TS_K_DV | Nhập | 8 gpm/psi^0,5 (như web, KHÁC mặc định 5,6 của TL_K) | 0…100 | B.2.2 `[C20]` |
+| TS_K_DV | Đơn vị K | — | — | Nhập | gpm/psi^0,5 | gpm · l/(s·MPa^0,5) | mục 4 bước 1 |
+| TS_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Nhập | bắt buộc ("q1 đạt Qmin" tự tìm) | 0…500 | B.2.2 `[C20]`; [KBT:14] |
+| TS_QMIN | Lưu lượng tối thiểu | Q_min | l/s | Nhập | bắt buộc | 0…500 | Bảng 1, 3; B.3.1 `[C30]` |
+| TS_Z | Áp do chênh cao đầu – trục bơm | Z | MPa | Nhập | bắt buộc | 0…2,5 | B.3.9 "Z = H/100" `[C41]` |
+| TS_PH | Áp đầu vào bơm | P_H | MPa | Nhập | 0 | 0…2,5 | B.3.9 `[C41]` |
+| TS_Q_NGOAI | Lưu lượng ngoài nhà chung bơm | Q_ng | l/s | Nhập | 0 | 0…500 | B.3.8 `[C40]` |
+| TS_P_VAN | Tổn thất cụm van báo động | P_van | MPa | Nhập | rỗng | 0…2,5 | B.3.12 `[C44]` (catalogue); B.3.13 "bao gồm cả tổn thất trong bộ điều khiển" `[C45]` |
+| TS_CONG_P_VAN | Cộng P_van ngoài 20 % (chỉ khi Sửa R4) | — | — | Nhập | Không | Có / Không | B.3.13 `[C45]`; tập huấn C07 HCB2 (CNNV) |
+| TS_NHOM | Nhóm nguy cơ | — | — | Nhập | bắt buộc (1 · 2 · 3 · 4.1) | danh sách | Phụ lục A, Bảng 1 |
+| TS_S | Diện tích tính toán tối thiểu | S | m² | Nhập | rỗng | 0…10 000 | Bảng 1 `[C5]` |
+| TS_STT | Diện tích tính toán thực tế | Stt | m² | Nhập | rỗng | 0…10 000 | Bảng 1 CT5 `[C7]`; [KBT:11] |
+| TS_N | Số đầu hoạt động theo thiết kế | n | đầu | Nhập | rỗng | 0…10 000 | B.3.2 `[C31]`; [KBT:13] |
+| TS_IMIN | Cường độ phun tối thiểu | i | l/(s·m²) | Nhập | rỗng | 0…1 | Bảng 1 `[C5]` |
+| TS_DOI_XUNG | Nhánh trái đối xứng nhánh phải | — | — | Nhập | tự nhận diện (cùng số đoạn, DN, \|ΔL\| < 0,05 m) | danh sách | B.2.10 / B.2.11 `[C26]`, `[C28]`; [KBT:20] |
+| TS_MOT_PHIA | Nhánh một phía | — | — | Nhập | Không | Có / Không | [KBT:21] |
+| TS_MANG | Mạng vòng / cụt | — | — | Nhập | vòng (như Excel mẫu) | vòng / cụt | B.2.12 `[C29]`; [KBT:22] |
+| TS_VT_RIENG | Họng mạch riêng | — | — | Nhập | Không | Có / Không | [KBT:25] |
+| TS_SUA_R4 | Sửa R4 (chọn số đầu theo bố trí, bể theo Bảng 1, không P_van) | — | — | Nhập | Có (tắt ⇒ khớp web 1e-6) | Có / Không | mục 4 bước 13 |
+| TS_HONG_SO_TIA | Số tia | n_t | tia | Nhập | rỗng = không họng | 0…10 | Bảng H.5, H.6 |
+| TS_HONG_Q_TIA | Lưu lượng lăng (H.7) | q_t | l/s | Nhập | bắt buộc khi có họng | 0…500 | Bảng H.7 `[C68]` |
+| TS_HONG_Q_TIA_H6 | Lưu lượng tối thiểu 1 tia (H.5/H.6) | q_min,tia | l/s | Nhập | 2,5 | 0…500 | Bảng H.5, H.6; [KBT:48] |
+| TS_HONG_P_LANG | Áp tại họng (H.7) | P_l | MPa | Nhập | bắt buộc khi có họng | 0…2,5 | Bảng H.7 `[C68]` |
+| TS_HONG_L_VOI | Chiều dài vòi | L_v | m | Nhập | 20 | 0…2 000 | [KBT:78] |
+| TS_HONG_KP | K_p vòi | K_p | — | Nhập | 0,012 | 0…10 | TCVN 4513 6.19 `[C80]` |
+| TS_HONG_L1 | Ống nhánh họng đoạn 1 | L_1 | m | Nhập | 0 | 0…2 000 | B.2.5 dạng A `[C21]` |
+| TS_HONG_DN1 | DN ống nhánh họng đoạn 1 (A tra Bảng B.1 theo TS_DO_NHAM) | DN_1 | mm | Nhập | rỗng | 15…350 | Bảng B.1 `[C24]` (KHÔNG có ô gõ A) |
+| TS_HONG_L2 | Ống nhánh họng đoạn 2 | L_2 | m | Nhập | 0 | 0…2 000 | B.2.5 `[C21]` |
+| TS_HONG_DN2 | DN ống nhánh họng đoạn 2 | DN_2 | mm | Nhập | rỗng | 15…350 | Bảng B.1 `[C24]` |
+| TS_DO_NHAM | Độ nhám tra A Bảng B.1 | — | — | Nhập | lớn nhất | danh sách | Bảng B.1 `[C24]` |
+| TS_MB_NHOM | Sơ bộ: nhóm | — | — | Nhập | bắt buộc | 1 · 2 · 3 · 4.1 | Bảng 1, 3 |
+| TS_MB_CAO | Sơ bộ: chiều cao phòng | H | m | Nhập | bắt buộc | 0…60 | Bảng 1 CT4 `[C6]` |
+| TS_MB_K | Sơ bộ: K | K | gpm/psi^0,5 | Nhập | 8 | 0…100 | B.2.2 |
+| TS_MB_KC | Sơ bộ: khoảng cách đầu | a | m | Nhập | min(L_max, ⌊√Ω_max·10⌋/10) | 0…2 000 | Bảng 1; [KBT:30] |
+| TS_MB_DAU_NHANH | Sơ bộ: số đầu mỗi nhánh | m | đầu | Nhập | 3 | 0…100 | quy ước lõi web |
+| TS_MB_L_BOM | Sơ bộ: chiều dài ống chính về bơm | L | m | Nhập | bắt buộc | 0…2 000 | B.3.10 `[C42]` |
+| TS_MB_Z | Sơ bộ: chênh cao đầu – trục bơm | H | m | Nhập | bắt buộc | −50…300 | B.3.9 `[C41]` |
+| TS_MB_PH | Sơ bộ: áp đầu vào bơm | P_H | MPa | Nhập | 0 | 0…2,5 | B.3.9 |
+| TS_MB_VONG | Sơ bộ: ống chính mạch vòng | — | — | Nhập | Không | Có / Không | B.2.12 `[C29]` |
+| TS_DOAN_TRAI | Lưới đoạn nhánh trái (đầu xa nhất → nút; DN, L, KT ghi đè, cả Q, nhãn) | — | — | Nhập | — | — | B.2.10 `[C26]` |
+| TS_DOAN_PHAI | Lưới đoạn nhánh phải (trống = đối xứng) | — | — | Nhập | — | — | B.2.11 `[C28]` |
+| TS_DOAN_CHINH | Lưới ống chính giữa các hàng | — | — | Nhập | — | — | B.2.10.10–13 `[C27]` |
+| TS_DOAN_VONG | Lưới vòng / ống về bơm | — | — | Nhập | — | — | B.2.12 `[C29]`, B.3.10 |
+| TS_DOAN_L | Cột chiều dài đoạn | L | m | Nhập | — | 0…2 000 | B.2.5 `[C21]` |
+| TS_DOAN_KT | Cột K_T ghi đè (trống = Bảng B.2 khí–nước theo DN) | K_T | l⁶/s² | Nhập | trống | — | Bảng B.2 `[C25]` |
+| TS_DOAN_CA | Cột "cả Q" (đoạn vòng mang cả lưu lượng) | — | — | Nhập | Không | Có / Không | B.2.12; [KBT:24] |
+| TS_MB | Lưới sơ bộ từ mặt bằng (các ô TS_MB_*) | — | — | Nhập | — | — | mục 4 bước 13 (F17 lõi web) |
+
+## 4. Công thức từng bước
+Đơn vị trong mọi bước: m, MPa, l/s, mm, K_T l⁶/s² (dùng thẳng số Bảng B.2), A s²/l⁶. Áp P (MPa) đo ở TIM ỐNG tại nút. Chiều đi: từ nút xa f về nút gần nguồn g.
+
+### Bước 1 — Thông số thiết kế (tra bảng)
+- Nhóm 1, 2, 3, 4.1: H rỗng hoặc < 10 m ⇒ Bảng 1 `[C5]`; 10 ≤ H ≤ 20 m ⇒ Bảng 3 `[C12]` theo dải (≤ 12 · ≤ 14 · ≤ 16 · ≤ 18 · ≤ 20), t và L_max vẫn Bảng 1
+  (Bảng 1 CT4 `[C6]`); H > 20 m ⇒ lỗi "ngoài Bảng 3: nhập tay i, Q, S". Nhóm 4.2 ⇒ lỗi (chỉ có trị số dung dịch chất tạo bọt).
+- Nhóm 5, 6, 7: S, t, L_max Bảng 1; i, Q (nước) Bảng 2 `[C9]` theo h_x (≤ 1 · ≤ 2 · ≤ 3 · ≤ 4 · ≤ 5,5); h_x > 5,5 ⇒ lỗi (Bảng 2 CT5 `[C11]`); nhóm 7 nước "-" ⇒ lỗi;
+  nhóm 7 t "(10-25)" ⇒ nhập tay. H > 10 m: `hệ số = 1 + 0,1·⌈(H − 10)/2⌉` nhân vào i, Q (Bảng 2 CT3 `[C10]` "tăng 10% cho mỗi 2 m chiều cao tăng thêm";
+  phần lẻ 2 m làm tròn LÊN — CẢNH BÁO chờ người dùng chốt).
+- Nhóm 2 tải trọng cháy: i, Q × 1,5 (> 1400 MJ/m²) hoặc × 2,5 (> 2200 MJ/m²) — PL A CT4 `[C15]`.
+- **Đổi K về dạng lõi** (q = K·√P, l/(s·MPa^0,5)) — định nghĩa đơn vị, KHÔNG phải điều khoản (JSON `k_dau_phun`):
+  `K = K_gpm·0,0630902/√0,00689476` (1 gal/min = 0,0630902 l/s; 1 psi = 0,00689476 MPa) · `K = K_lpm/60/√0,1` (1 bar = 0,1 MPa) · `K = 10·K_B.2.2` (B.2.2 "q1 = 10 · K · √P" `[C20]`).
+  Ví dụ K 5,6 gpm ⇒ 4,254910; K80 l/(min·bar^0,5) ⇒ 4,216370.
+
+### Bước 2 — Vùng tính, Stt, n, Ω, q1, Q yêu cầu
+- Ứng viên = đầu phun nối nguồn, cùng tầng với đầu khởi đầu h0. Bước đầu: `a_n` = trung vị bước giữa hai đầu kề dọc nhánh, `a_d` = trung vị khoảng cách giữa hai nhánh kề,
+  góc = hướng trội của nhánh (thiếu ⇒ 3 m).
+- **Tự động (thứ tự C07)**: đi từ h0 về nguồn; nhánh chứa h0 trước, rồi nhánh đối diện cùng tê, rồi hàng gần kế tiếp; trong mỗi hàng lấy đầu GẦN NÚT ống chính trước
+  ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]). n0 = số đầu nhỏ nhất để Stt ≥ S; tăng n tới khi Q_CT ≥ Q_yc (B.3.1 `[C30]`) hoặc hết đầu. Không tự tăng q1.
+  **Đa giác / Chọn**: vùng = đầu trong đa giác người dùng, Stt = diện tích đa giác.
+- `Stt = diện tích HỢP các ô a_n × a_d tâm tại mỗi đầu` (m²) — "diện tích các đầu hoạt động bố trí trên bản vẽ" [KBT:11] (Smin ≠ Stt). Đa giác khoanh trên sơ đồ chỉ để vẽ.
+- `n = số đầu trong vùng`; `Ω = Stt/n` (m², KẾT QUẢ [KBT:13]; B.3.2 "n ≥ S / Ω" `[C31]`); `q1 = TL_Q1` nếu nhập, ngược lại `q1 = Ω·i` (q1min [KBT:14]).
+- `Q_yc = Q_H·hệ số CT5`; hệ số CT5 = Stt/S chỉ khi bật TL_CT5, vùng gồm MỌI đầu của tầng và Stt < S (Bảng 1 CT5 `[C7]`, Bảng 3 CT4 `[C13]` "có thể giảm"), còn lại 1.
+  Thuyết minh ghi rõ có áp CT5 hay không. Q_sp so đạt = Q_H (Qmintt) — quy tắc người dùng 05/11 [KBT:15].
+
+### Bước 3 — Đầu chủ đạo, áp P1 (B.2.2)
+- `q1 = 10·K·√P` (B.2.2 `[C20]`) ⇒ dạng lõi `P1 = (q1/K)²` (MPa), q1 l/s, K dạng lõi.
+- Đầu bất lợi nhất: ứng viên (a) đầu xa nhất theo chiều dài đường ống từ nguồn, (b) đầu cao nhất (B.1.9 gạch 1 `[C18]`; [KBT:58–59]); khác nhau ⇒ tính cả hai, lấy PB lớn.
+  Trong một vùng, đầu chủ đạo h* = đầu có q_i/q1 NHỎ NHẤT sau khi giải (B.3.4 "đầu phun chủ đạo có áp suất thấp nhất" `[C34]`) — tự ra, không lặp đổi đầu.
+
+### Bước 4 — Tổn thất đoạn ống, áp nút
+- `ΔP = Q²·L/(100·K_T)` hoặc `ΔP = A·Q²·L/100` (MPa; Q l/s, L m, K_T l⁶/s² Bảng B.2, A s²/l⁶ Bảng B.1) — B.2.5 `[C21]`, B.3.11 `[C43]`.
+- `P_g = P_f + ΔP + (z_f − z_g)/100` — B.2.8 "P2 = P1 + P1-2" `[C22]` + phần Z của B.3.9 "Z = H/100" `[C41]` tách theo đoạn. Tổng các (z_f − z_g)/100 từ đầu chủ đạo
+  về bơm đúng bằng Z của B.3.9.
+- Lưu lượng đầu tiếp theo: `q2 = 10·K·√P2` (B.2.9 `[C23]`), dạng lõi `q = K·√P`.
+- Vận tốc: `v = 4·Q/1000/(π·(d/1000)²)` (m/s), d = OD − 2·dày của hàng Bảng B.2 đã chọn, hoặc d tính toán Bảng B.1; ≤ 10 m/s, ống hút ≤ 2,8 m/s (B.1.9 gạch 2 `[C18]`).
+
+### Bước 5 — Nhánh bên: đặc tính B (B.2.10, B.2.11)
+- Hàng đối xứng: `QI = 2·Q2-a` (B.2.10.6 `[C26]`); đặc tính hàng `Bp = QI²/Pa` (B.2.10.9); hàng sau `QII = √(Bp·Pb)` với Pb = Pa + Pa-b (B.2.10.11, B.2.10.12 `[C27]`,
+  dùng áp nút CỦA HÀNG đó [KBT:49]).
+- Hàng bất đối xứng: hai nhánh tính riêng từ cùng P1; lấy áp lớn hơn Pa và điều chỉnh nhánh kia `Q = Q'·√(Pa/P'a)` (B.2.11.3 `[C28]`); `QI = Q_trái + Q_phải` (B.2.11.4).
+- Viết chung mọi nhánh (cùng P0): đầu `B = K²`; qua đoạn sức cản a: `B' = B/(1 + a·B)`; hợp nhánh tại nút: `B = (Σ√B_i)²`; `Q = √(B·P)`. Khi có chênh cao (P0 ≠ 0):
+  `q = K·√(P − P0)`, `P0 = (z_đầu − z_nút)/100` — đây là **DẪN XUẤT** từ B.2.8 + B.2.2 (áp ở tim ống cộng chênh cao), KHÔNG phải điều khoản riêng. Plugin dùng đặc tính đóng
+  này để KIỂM CHÉO kết quả giải mạng (lệch ≤ 1e-9) và để viết thuyết minh theo đúng điều B.2.10/B.2.11; số in ra lấy từ bộ giải.
+
+### Bước 6 — Chọn đầu chủ đạo (B.3.4)
+`h* = argmin_i (q_i/q1)` trên mọi đầu hoạt động sau khi tìm áp nguồn sao cho min q_i/q1 = 1 (B.3.4 `[C34]`). h* khác h0 ⇒ THÔNG TIN "đầu bất lợi về thủy lực khác đầu xa nhất".
+Kiểm K12: min q_i/q1 = 1 ± 1e-9.
+
+### Bước 7 — Ba dạng giải (cây · vòng đơn B.2.12 · giải mạng)
+Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) rồi phân dạng; `kq.CachGiai` ghi dạng đã dùng:
+1. **CAY** — không còn khối vòng: tính như mạng cụt B.2.8–B.2.11 (bước 4–5).
+2. **B212** — mọi khối vòng còn lại là VÒNG ĐƠN, không đầu hoạt động nào nằm trên vòng, vùng tính ở một phía điểm cấp, và TL_PP_VONG = mặc định:
+   B.2.12 "tính toán tương tự như mạng lưới cụt, nhưng ở mức 50% lưu lượng nước tính toán cho mỗi nửa vòng" `[C29]`. Quy ước nút n [KBT:22]: "tính bình thường tới nút
+   cuối vùng (n), sau n mỗi nửa vòng mang ½ lưu lượng"; hai nửa n → x: `P_x,k = P_n + Σ(a·(Q/2)² + dz)`, `P_x = max(P_x,1; P_x,2)` (nửa bất lợi quyết định);
+   vùng nối vòng ở hai điểm ⇒ thử n = a và n = b, lấy PB lớn hơn. Vòng chuyển tiếp (không mang đầu hoạt động) cũng chia ½ Q mỗi nửa.
+3. **GIAI_MANG** — mọi cấu hình khác: hàng nối cả hai nhánh vòng (Hình B.1 C/D), đầu trên chu trình, lưới, khối nhiều vòng (mỗi tầng một vòng + 2 ống đứng nối), vùng hai phía
+   điểm cấp vòng, hoặc chọn "Giải mạng mọi trường hợp". **Câu căn cứ ghi trong thuyết minh:**
+   "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2),
+   Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân lưu theo sức cản thật".
+   Phương trình (cột áp H = P + z/100, MPa): mỗi đoạn u→v `H_u − H_v = a·Q·|Q|`; mỗi đầu mở `q_i = K_i·√max(0, H_i − z_đầu,i/100)`; mỗi nút `Σ Q vào = Σ Q ra + q_i + Q_cố định`.
+   Giải bằng phương pháp gradient toàn cục (GGA, Todini–Pilati 1988, cách EPANET) — đây là PHƯƠNG PHÁP SỐ trên cùng công thức Phụ lục B, không phải điều khoản riêng.
+   Kiểm cân bằng nút ≤ 1e-9 (THÔNG TIN trong thuyết minh). Áp nguồn tìm bằng chia đôi sao cho min q_i/q1 = 1.
+
+### Bước 8 — Họng nước vách tường (H.7, TCVN 4513 6.19, so max tại nút)
+- `QVT = n_t·q_t` (l/s) — q_t lăng tra Bảng H.7 theo chiều cao tia đặc, đường kính lăng, DN họng `[C68]` (H.2.1 "căn cứ vào chiều cao tia nước đặc và đường kính đầu lăng"
+  `[C61]`); dùng cho ống, bơm, bể [KBT:42, 48]. `QH,min = n_t·q_min,tia` (Bảng H.5/H.6) chỉ để kiểm (K9) và vào Q bơm tối thiểu.
+- `L_tính = L_v` (cộng toàn bộ, quy tắc người dùng [KBT:78]) hoặc `max(0, L_v − L_H7)` (H.2.7 CT1 `[C70]`: áp H.7 đã gồm tổn thất cuộn vòi 10/15/20 m).
+- `PVT_tủ = P_l + K_p·q_t²·L_tính/100` (MPa) — `h = Kp · q² · l` (m) TCVN 4513 6.19 `[C80]`, chia 100 đổi m → MPa; K_p 0,012 (vòi 50 mm), 0,00385 (vòi 66 mm).
+- Tủ bất lợi c* = tủ có `R_c = PVT_tủ + Σ_{đường c→nguồn}(a·QVT² + dz)` lớn nhất; cả n_t tia lấy ở c* (thiên an toàn — QUY ƯỚC đơn giản hoá so với H.2.11 CT2
+  "Số tia nước từ mỗi tủ không được lớn hơn 2" và gạch 3 "2 tia phun từ 2 tủ chữa cháy khác nhau" `[C74]`).
+- Họng CHUNG mạch: tại nút rẽ j, `P_j = max(P_sprinkler(j), P_họng(j))` — "Vì không thể có hai áp suất khác nhau tại một điểm, nên lấy giá trị áp suất lớn hơn" (B.2.11.3
+  `[C28]`); áp nút lấy max, KHÔNG cộng [KBT:41]; từ j về nguồn `Q = Q_CT + QVT` (B.3.8 `[C40]`). Không có tủ trên bản vẽ ⇒ tủ ảo tại nguồn (TL_HONG_L_NHANH, TL_HONG_DZ).
+- Họng RIÊNG mạch: ống sprinkler chỉ mang Q_CT; mạch họng tính riêng từ nguồn họng; PB = max(PB_sprinkler, PB_họng) + CẢNH BÁO "nếu bơm riêng thì xét riêng cột áp".
+
+### Bước 9 — Đường về bơm (số trục)
+Mỗi dòng thẻ Về bơm: `Q_d = Q_nguồn` nếu 1 trục hoặc đoạn "cả Q"; `Q_d = Q_nguồn/2` nếu 2 trục ("mỗi trục mang ½ lưu lượng ... chỉ đoạn ống góp sát bơm mang cả lưu lượng"
+[KBT:24]); `P += a·Q_d²` (chênh cao nguồn – bơm vào Z ở bước 10). Dòng "hút" kiểm v ≤ 2,8 m/s. PJ = áp sau dòng cuối.
+
+### Bước 10 — Cột áp bơm PB (B.3.9, B.3.13 / B.3.12)
+- `PB = PDĐ1 + PDĐ2 + ΣPCB1 + PCB2 + PĐP + Z − PH` (B.3.9 `[C41]`), MPa:
+  PDĐ1, PDĐ2 = tổng tổn thất dọc đường ngang, đứng của chuỗi kiểm soát (đường từ đầu chủ đạo — hoặc tủ c* khi họng thắng — về bơm);
+  `PCB = 0,2·(PDĐ1 + PDĐ2)` (B.3.13 "tổn thất cục bộ (bao gồm cả tổn thất trong bộ điều khiển) được giả định bằng 20% tổn thất dọc đường" `[C45]`; 20 % chỉ trên tổn thất DỌC
+  ĐƯỜNG, không nhân P1 [KBT:45]) hoặc `ΣP_CB1 + P_CB2` nhập (Chi tiết, B.3.12 `[C44]`, không cộng 20 %);
+  `PĐP = P1` (hoặc PVT_tủ khi họng kiểm soát); `Z = (z_ĐP − z_B)/100` ("Z = H/100" `[C41]`); `PH = (z_n − z_B)/100` (áp đầu vào bơm; tổn thất ống hút đã ở dòng hút).
+- `PB_m = 100·PB` (m cột nước; cùng quy ước Z = H/100). Chế độ tính nhanh dùng 101,972 như lõi web (lệch ≈ 2 %); thuyết minh in hệ số đã dùng.
+
+### Bước 11 — Lưu lượng bơm (B.3.8 + QBmin)
+`Qbom = max(Q_CT + QVT; Q_yc + QH,min) + Q_them + Q_ng` (l/s) — B.3.8 "Q = QCCTĐ + QTN" `[C40]`; quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25];
+Q_them = H.2.3 `[C66]`; Q_ng > 0 ⇒ CẢNH BÁO "cột áp tuyến ngoài nhà chưa tính". Nhiều phương án ⇒ bơm lấy max Qbom, max PB [KBT:58].
+
+### Bước 12 — Thể tích bể
+`W = 3,6·(t/60)·(Qbom − Q_ng) + 3,6·t_ng·Q_ng` (m³; t phút theo Bảng 1 — B.3.15 "phải tính thời gian chữa cháy theo Bảng 1" `[C46]`; họng cùng thời gian — B.3.16 `[C47]`,
+H.2.9 `[C73]`; t_ng = 3 h — H.1.3.3 `[C60]`). Chỉ có họng (không sprinkler): t = 1 h (H.2.9).
+
+### Bước 12b — Áp lớn nhất ở điểm làm việc (cận trên)
+Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = PB + PH − (z_e − z_B)/100` (bỏ mọi tổn thất ⇒ cận trên, thiên an toàn). So 1 MPa (đầu, K6b — 5.1.4 `[C2]`), 0,4 MPa
+(tủ chung mạch, K10 — 5.2.23 `[C4]`), 0,45 MPa (mọi tủ, K17 — H.2.6 câu cuối `[C72]`). Áp bộ điều khiển (K8, B.3.14 `[C45b]`): "Tại trạm bơm" ⇒ PB + PH; "Tại điểm nguồn" ⇒ P_nguồn.
+Đây là áp ĐỘNG ở lưu lượng tính toán, KHÔNG phải áp thủy tĩnh tại Q = 0 của H.2.6 (cần đường đặc tính bơm — không làm).
+
+### Bước 13 — Chế độ tính nhanh (thuật toán Excel mẫu, lõi web F1–F19)
+1. K = TS_K đổi đơn vị; `P1 = (q1/K)²`. 2. Nhánh trái / phải từ đầu xa: `q_i = K·√P`, `Q += q_i`, `P += ΔP(Q, đoạn)`; đối xứng `QI = 2·Q`, bất đối xứng `QI = Q_t·√(PA/P_t) + Q_p·√(PA/P_p)`,
+`PA = max`, `Bp = QI²/PA`. 3. Ống chính: `P += ΔP(Q, đoạn)` rồi `Q += √(Bp·P)` (áp nút sau đoạn). 4. Họng: `QVT = n_t·q_t`, `PVT = P_l + (L_v·q_t²·K_p + (A_1·L_1 + A_2·L_2)·q_t²)/100`.
+5. Vòng: `Q_cấp = Q_sp + QVT` (chung), mỗi đoạn `P += ΔP(cả Q ? Q_cấp : Q_cấp/2)`; sau đoạn vòng ĐẦU, chung mạch: `P = max(P, PVT)`. PJ = P.
+6. `PB = PJ + 0,2·(PJ − P1) + P_van + Z − PH`; `PB_m = 101,972·PB`; `Qbom = max(Q_sp + QVT, Q_min + n_t·q_min,tia + Q_ng)`; bể `= Qbom·3,6 + Q_ng·2·3,6` (cách web).
+**Sửa R4** (mặc định Có): chọn số đầu Ω từ bố trí (Stt/n, hoặc a_n·a_d, hoặc Ω_max + cảnh báo "cách cũ"); không cộng P_van trừ khi TS_CONG_P_VAN (B.3.13 đã gồm bộ điều khiển);
+bể `3,6·(t/60)·(Qbom − Q_ng) + 3,6·3·Q_ng`, t theo Bảng 1. Dải ghi chú: "Tính nhanh = lõi web (Excel mẫu). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100);
+cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định".
+
+## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
+Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc từ JSON khoá `nguong` (mỗi ngưỡng có nguyên văn).
+| Kiểm | Điều kiện đạt | Căn cứ | Không đạt ⇒ |
+|---|---|---|---|
+| K1 Lưu lượng hệ | Q_CT ≥ Q_yc | B.3.1 `[C30]` | KHÔNG ĐẠT |
+| K2 Cường độ trung bình vùng | Q_CT/Stt ≥ i | B.1.9 gạch 4 `[C18]` | KHÔNG ĐẠT |
+| K3 Diện tích vùng | Stt ≥ S, hoặc vùng gồm mọi đầu (áp CT5 khi bật) | Bảng 1 `[C5]`, CT5 `[C7]` | KHÔNG ĐẠT |
+| K4 Ω = Stt/n | ≤ Ω_max | quy tắc người dùng 05/11 [KBT:13] (C07, CNNV TCVN) | CẢNH BÁO |
+| K5 Vận tốc mọi đoạn có Q (cả về bơm) | v ≤ 10 m/s; ống hút ≤ 2,8 m/s | B.1.9 gạch 2 `[C18]` | KHÔNG ĐẠT |
+| K6 Áp mọi đầu hoạt động | P ≤ 1 MPa | 5.1.4 `[C2]` | KHÔNG ĐẠT |
+| K6b Áp lớn nhất mọi đầu quét được (cận trên bước 12b) | P_max ≤ 1 MPa | 5.1.4 `[C2]` | CẢNH BÁO (liệt kê đầu, "cần giảm áp / chia vùng") |
+| K7 Áp đầu chủ đạo | P1 ≥ P_min hãng | catalogue (CNNV) | CẢNH BÁO |
+| K8 Áp bộ điều khiển | ≤ 1 MPa | B.3.14 `[C45b]` | KHÔNG ĐẠT ("trừ khi thông số kỹ thuật cho phép") |
+| K9 Lăng họng | q_t ≥ q_min,tia | Bảng H.5/H.6 `[C62]`, `[C64]` | CẢNH BÁO |
+| K10 Áp tại họng khi kết hợp (chung mạch): áp họng c* VÀ P_max mọi tủ | ≤ 0,4 MPa | 5.2.23 `[C4]` | CẢNH BÁO (liệt kê tủ "cần giảm áp") |
+| K11 K mặc định | không đầu nào dùng TL_K | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` | CẢNH BÁO |
+| K12 Đầu chủ đạo đúng | min q_i/q1 = 1 ± 1e-9 | B.3.4 `[C34]` | THÔNG TIN |
+| K13 Khoảng cách giữa các đầu (dọc nhánh + giữa nhánh) | ≤ L_max và ≥ 1,5 m | Bảng 1 `[C5]`, 5.2.22 `[C3]`; [KBT:13, 30] | KHÔNG ĐẠT |
+| K14 Họng chung mạch: DN ống tại nút rẽ | ≥ DN65 | H.2.15 `[C76]` | CẢNH BÁO |
+| K15 Tia đặc họng | h_t ≥ max(cao tia tối thiểu H.2.7, cao phòng); DN50 mà q_t > 4 l/s ⇒ dùng DN65 | H.2.7 `[C69]`, CT2 `[C71]` | CẢNH BÁO |
+| K16 Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở c*) | H.2.11 CT2 `[C74]` | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" |
+| K17 Áp giữa van và đầu nối họng (P_max mọi tủ) | ≤ 0,45 MPa | H.2.6 câu cuối `[C72]` | CẢNH BÁO "giải pháp giảm áp lực dư" |
+
+**Lưu ý:** K6b, K10, K17 là CẬN TRÊN ở điểm làm việc (áp động tại lưu lượng tính toán, bỏ mọi tổn thất) — KHÔNG phải áp thủy tĩnh H.2.6 (0,45 / 0,6 MPa tại Q = 0, cần đường
+đặc tính bơm). **Lỗi chặn** (không ra số): i / Q / S / t không hợp lệ (nhóm thiếu, ngoài bảng); không có nguồn; vùng không có đầu; đầu vùng không nối nguồn; đoạn trong phần
+tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có trong B.1; ô "-" Bảng B.1 ở cột độ nhám đã chọn; lỗi nội bộ (không hội tụ, kiểm chéo lệch > 1e-9).
+
+## 6. Cách đọc kết quả
+- **Bảng NÚT**: Nút | Loại | z (m) | P (MPa) | q đầu (l/s) | Q nhánh bên vào (l/s) | Căn cứ. **Bảng ĐOẠN**: Đoạn | DN | d (mm) | L (m) | K_T hoặc A | Q | v | ΔP | Δz/100 |
+  P xa → P gần | Ghi chú (½Q B.2.12, đứng, hút). **Bảng TỔNG**: Q_yc · Q_CT · Stt · n · Ω · q1 · i_tb · P_ĐP · PDĐ1 · PDĐ2 · PCB · Z · PH · PB · PB (m) · Qbom · W bể ·
+  v_max · áp bộ điều khiển · áp họng · áp lớn nhất tủ / đầu. **Bảng PHƯƠNG ÁN** khi đã lưu ≥ 1 phương án.
+- **Màu**: xanh ĐẠT · vàng CẢNH BÁO · đỏ KHÔNG ĐẠT; cột Nguồn ở lưới tham số: xanh Bản vẽ, trắng Nhập, xám Mặc định, cam Thiếu.
+- **Nhãn nút**: số 1, 2, 3… theo thứ tự tính (đầu xa nhất của mỗi nhánh trước), TRÙNG giữa bảng, sơ đồ CAD và khung 3D; đoạn "<nút xa>-<nút gần>"; dòng về bơm B1, B2…;
+  bơm "B". Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét đứt + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
+- **KHÔNG ĐẠT thì sửa gì:**
+  - v > 10 m/s ⇒ tăng DN đúng đoạn đó (thẻ Đoạn ống).
+  - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].
+  - PB > 1 MPa hoặc áp bộ điều khiển > 1 MPa ⇒ giảm áp, chia vùng, tăng DN đường về bơm.
+  - Đoạn thiếu DN ⇒ thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn; đầu lẻ ⇒ kiểm vị trí đầu / TL_DS_DAU; phần mạng rời ⇒ nối ống hoặc ống đứng (`PCCC_TT_ONGDUNG`).
+  - Họng > 0,4 MPa (chung) / > 0,45 MPa ⇒ van giảm áp tại tủ hoặc tách mạch họng.
+
+## 7. Ví dụ tính tay (dùng làm ca thử)
+Số in 6 chữ số sau dấu phẩy; mỗi bước tính từ số CHƯA làm tròn của bước trước. K_T lấy Bảng B.2 "Đường ống thép dẫn khí và nước" (JSON `b2`).
+
+### TT1 — hàng I đối xứng, mạng cụt, cùng cao độ (ca G4 của Thu10_MangOng)
+Số vào: đầu 1 —DN25, 3 m— đầu 2 —DN25, 1,5 m— nút a; nhánh phải giống hệt; a —DN50, 10 m— nguồn; mọi ống cùng cao độ, đầu ngang (Δz_đ = 0);
+K_T DN25 = 3,65, DN50 = 135 (Bảng B.2 `[C25]`); K = 5,6 gpm/psi^0,5; q1 = 1,2 l/s (nhập).
+1. `K = 5,6·0,0630902/√0,00689476` = **4,254910** l/(s·MPa^0,5).
+2. `P1 = (q1/K)² = (1,2/4,254910)²` = **0,079539** MPa (B.2.2).
+3. `ΔP1-2 = Q²·L/(100·K_T) = 1,2²·3/(100·3,65)` = 0,011836 ⇒ `P2 = P1 + ΔP1-2` = **0,091375** MPa (B.2.5, B.2.8).
+4. `q2 = K·√P2 = 4,254910·√0,091375` = **1,286186** l/s (B.2.9) ⇒ `Q2-a = q1 + q2` = 2,486186 l/s (B.2.10.1).
+5. `ΔP2-a = 2,486186²·1,5/(100·3,65)` = 0,025402 ⇒ `Pa = P2 + ΔP2-a` = **0,116777** MPa (B.2.10.3, B.2.10.4).
+6. `QI = 2·Q2-a` = **4,972372** l/s (B.2.10.6); `Bp = QI²/Pa` = **211,724332** (B.2.10.9). Kiểm chéo đặc tính đóng: B qua hai đoạn + hợp hai nhánh = 211,724332, `√(Bp·Pa)` = 4,972372.
+7. `ΔPa-ng = 4,972372²·10/(100·135)` = 0,018314 ⇒ **P_nguồn = 0,135091** MPa (B.3.11).
+8. Vận tốc (d DN25 = 33,5 − 2·2,8 = 27,9 mm; DN50 = 60 − 2·3,0 = 54 mm): v1-2 = 1,962831; v2-a = 4,066637; va-ng = 2,171132 m/s ⇒ ĐẠT K5.
+
+### TT2 — như TT1, nguồn thấp hơn nút a 3,0 m (thêm ống đứng DN50 dài 3 m)
+1. Ống đứng mang QI = 4,972372 l/s: `ΔP_đứng = 4,972372²·3/(100·135)` = 0,005494 MPa.
+2. Chênh cao: `(z_a − z_ng)/100 = 3,0/100` = 0,030000 MPa (B.3.9 "Z = H/100").
+3. `P_nguồn = 0,135091227 + 0,005494331 + 0,03` = **0,170586** MPa — tăng đúng 0,03 + ΔP_đứng = 0,035494 MPa so với TT1. Phần trên nút a (P1 … Pa, QI) không đổi.
+
+### TT3 — họng nước DN50, lăng 16 mm, tia 6 m, vòi 20 m
+1. Bảng H.7 DN50, tia 6 m, lăng 16 mm `[C68]`: q_t = **2,6** l/s; P_l (cột vòi 20 m) = **0,100** MPa.
+2. Cộng toàn bộ vòi (mặc định, [KBT:78]): `h = K_p·q²·l = 0,012·2,6²·20` = 1,622400 m (TCVN 4513 6.19 `[C80]`) ⇒ `PVT = 0,100 + 1,6224/100` = **0,116224** MPa.
+3. Chỉ phần vượt L_H7 (H.2.7 CT1 `[C70]`): L_tính = max(0; 20 − 20) = 0 ⇒ PVT = **0,100000** MPa.
+
+### TT4 — Excel mẫu MAU (chế độ tính nhanh, tắt Sửa R4; = ca vàng T2 khảo sát F mục 2.1–2.2)
+Số vào: K 8 gpm, q1 2,88, Q_min 60, Z 0,15, không đối xứng; nhánh trái (DN; L) = (32; 3), (40; 2,5), (40; 1,2); phải (32; 2,4), (40; 2), (40; 1);
+ống chính (125; 3,55), (125; 4), (125; 3), (125; 3), (100; 3), (100; 2,5), (100; 0,75); họng 2 tia × 2,6 l/s, P_l 0,21, L_v 40, K_p 0,012, L_1 4,2, A_1 0,001108, L_2 20, A_2 8,623e-5;
+vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40 34,5 · DN100 5205 · DN125 16940.
+1. K = **6,078443**; P1 = (2,88/6,078443)² = **0,224492** MPa.
+2. Nhánh trái q = 2,880000 / 2,975163 / 3,125615 ⇒ P nút **0,292469**, Q 8,980778. Nhánh phải q = 2,880000 / 2,956375 / 3,077296 ⇒ P'a 0,279333, Q' 8,913671;
+   điều chỉnh (B.2.11.3) Q = 8,913671·√(0,292469/0,279333) = 9,120848.
+3. PA = **0,292469**; QI = 8,980778 + 9,120848 = **18,101626** l/s; Bp = QI²/PA = **1120,354665**.
+4. Hàng (Q; P): (18,101626; 0,292469) (36,224489; 0,293156) (54,442875; 0,296254) (72,821952; 0,301503) (91,485078; 0,310895) (111,543926; 0,359134)
+   (133,207487; 0,418894) (155,522396; 0,444462) ⇒ **Q_sp = 155,522396** l/s, P_vùng 0,444462.
+5. QVT = 5,2; `PVT = 0,21 + (40·2,6²·0,012 + (0,001108·4,2 + 8,623e-5·20)·2,6²)/100` = **0,242879** MPa; Q_cấp = 160,722396.
+6. Vòng: sau đoạn 85 m (Q_cấp/2) P = 0,768502 (≥ PVT, giữ); 44,3 m ⇒ 0,937384; 34 m ⇒ 1,067000; 4 m cả Q ⇒ **PJ = 1,127995** MPa.
+7. PB = 1,127995 + 0,2·(1,127995 − 0,224492) + 0 + 0,15 − 0 = **1,458696** MPa (> 1 ⇒ cảnh báo B.3.14); Qbom = max(160,722396; 60 + 2·2,5) = **160,722396** l/s.
+Đối chiếu: trùng Excel mẫu `MAU_THUY_LUC_7336.xlsx` qua lõi web (test TS: Qsp 155,4969 ± 0,05; PJ 1,1277 ± 0,005).
+
+## 8. Giới hạn, giả thiết
+- **Không làm (đợt 1):** Hazen-Williams; Hardy-Cross (thay bằng GGA); foam, pre-action, drencher chi tiết; kho giá kệ > 5,5 m; nhóm 4.2; ống nhựa; áp THỦY TĨNH H.2.6 (cần
+  đường đặc tính bơm tại Q = 0 — chỉ kiểm cận trên ở điểm làm việc K6b/K10/K17); kiểm 150 % / 65 % / 140 % đường đặc tính bơm ở chế độ bản vẽ (CNNV, chỉ hiện ở chế độ
+  tính nhanh như web); block lồng nhiều cấp, Xref (chỉ đếm, cảnh báo); chữ cote BOP / +x.xxx; mái dốc, mặt cắt; sơ đồ cho chế độ tính nhanh; xuất Excel; vẽ 3D thật vào CAD.
+- **Ba dạng giải** (mục 4 bước 7): vòng đơn = cung cụt tới n + hai nửa ½ Q — QUY ƯỚC [KBT:22] cho B.2.12; cấu hình khác (Hình B.1 C/D khi hàng nối hai nhánh, lưới, khối
+  nhiều vòng, nhiều cao độ) = giải mạng GGA. Câu căn cứ GIAI_MANG ghi trong thuyết minh: "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công
+  thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2), Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân
+  lưu theo sức cản thật". Giải mạng là PHƯƠNG PHÁP SỐ trên cùng công thức PL B, KHÔNG phải điều khoản riêng. Khối nhiều vòng KHÔNG chia ½ Q theo quy ước (giải phân lưu thật).
+- Đặc tính dạng P0 (`q = K·√(P − P0)`) khi đầu khác cao độ ống: DẪN XUẤT từ B.2.8 + B.2.2, không phải điều khoản.
+- Cả n_t tia lấy ở một tủ bất lợi (khác H.2.11 CT2 / gạch 3 — thiên an toàn). Vòi cộng toàn bộ (mặc định, quy tắc người dùng) dù H.7 đã gồm vòi 10/15/20 m (H.2.7 CT1).
+- P_H: tổn thất hút đã ở dòng "hút" thẻ Về bơm, không trừ lại. PB_m = 100·PB ở chế độ bản vẽ; lõi web 101,972 (lệch ≈ 2 %).
+- K không đơn vị ở thuộc tính block: < 2 ⇒ dạng TCVN, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5) (quy ước plugin, kiểm catalogue).
+- Dung sai quét (TL_DS_*), z ống mặc định theo tầng, ống cắt nhau cùng cao độ nối thành tê: quy ước plugin, sửa được.
+- **Bảng B.2 "K_T, x 10⁻⁶ l⁶/s²"**: plugin dùng THẲNG số trong bảng. Kiểm chéo với dạng A của B.2.5: A_DN125 (nhám lớn nhất) = 8,623e-5 ≈ 1/K_T
+  (1/13190 = 7,58e-5; 1/16940 = 5,9e-5) ⇒ dùng thẳng là nhất quán; "x 10⁻⁶" coi là lỗi in (lập luận `00_QUAN_LY_DU_AN/khao_sat/F_loi_thuy_luc_port.md:405–406`).
+- Stt = diện tích hợp các ô a_n × a_d (đa giác vẽ chỉ để khoanh). Hệ số CT3 Bảng 2: phần lẻ 2 m làm tròn LÊN (chờ người dùng chốt).
+- Ω_max 12 / 9 m², P_min 0,05 MPa: tập huấn C07 / catalogue — CHƯA CÓ NGUYÊN VĂN trong TCVN 7336 (chỉ cảnh báo, không chặn).
+- Kiểu chiếu sơ đồ (trục đo xiên 45°, hệ số 0,5), cỡ chữ: QUY ƯỚC chọn được (không có nguyên văn về hình chiếu trục đo; B.1.7 chỉ yêu cầu sơ đồ không gian).
+
+## 9. Căn cứ (trích nguyên văn)
+TCVN 7336:2021 — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md`; QCVN 10:2025/BCA Phụ lục H — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md`;
+TCVN 4513:1988 6.19 — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md`. Số trong bảng: `03_DU_LIEU_TINH/thuy_luc_7336.json` (nguyên văn từng hàng).
+- `[C1]` TCVN 7336:2021 5.1.5 — "Phương pháp tính toán thủy lực của các hệ thống các hệ thống chữa cháy tự động Sprinkler và Drencher bằng nước hoặc bọt và Sprinkler-Drencher được quy định trong Phụ lục B." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:246`
+- `[C2]` TCVN 7336:2021 5.1.4 — "Áp suất tối đa của đầu phun nước và bọt không được vượt quá 1 MPa, trừ khi có quy định khác đối với đối tượng được bảo vệ cụ thể hoặc nhóm đối tượng tương tự bởi các tài liệu kỹ thuật." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:244`
+- `[C3]` TCVN 7336:2021 5.2.22 — "Khoảng cách giữa các đầu phun không được nhỏ hơn 1,5 m (theo phương ngang)." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:358`
+- `[C4]` TCVN 7336:2021 5.2.23 — "Khi kết hợp với hệ thống họng nước chữa cháy trong nhà thì áp suất tại họng nước không được vượt quá 0,4 MPa; trường hợp áp suất tại họng nước chữa cháy lớn hơn thì phải có giải pháp giảm áp bảo đảm theo yêu cầu." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:360`
+- `[C5]` TCVN 7336:2021 Bảng 1 (+ CHÚ THÍCH 1 (2)) — "Bảng 1 - Các thông số của hệ thống chữa cháy tự động bằng nước, bọt" … "| 1 | 0,08 | - | 10 | - | 60 | 30 | 4 |" … "| 7 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | 90 | (10-25)⁽²⁾ | 3 |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:147,151,158` (đủ 8 hàng: JSON `bang1`)
+- `[C6]` TCVN 7336:2021 Bảng 1 CHÚ THÍCH 4 — "Đối với hệ thống Sprinkler, các giá trị cường độ phun và lưu lượng nước hoặc dung dịch chất tạo bọt, được áp dụng cho các phòng cao dưới 10 m" … "Các thông số quy định của việc lắp đặt cho các phòng có chiều cao từ 10 đến 20 m được thực hiện theo các bảng 2, 3" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:168`
+- `[C7]` TCVN 7336:2021 Bảng 1 CHÚ THÍCH 5 — "Nếu khu vực được bảo vệ thực tế (Stt) nhỏ hơn diện tích tính toán tổi thiểu (S) được quy định trong Bảng 1, thì lưu lượng thực tế có thể giảm theo hệ số K = Stt / S" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:170`
+- `[C9]` TCVN 7336:2021 Bảng 2 — "Bảng 2 - Cường độ phun, lưu lượng của hệ thống chữa cháy tự động bằng nước, bọt cho các phòng trong các nhà kho thuộc nhóm nguy cơ phát sinh cháy 5, 6, 7" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:180` (15 hàng nước: JSON `bang2`)
+- `[C10]` TCVN 7336:2021 Bảng 2 CHÚ THÍCH 3 — "Đối với nhà kho có chiều cao sắp xếp vật liệu, hàng hóa đến 5,5 m và chiều cao phòng hơn 10 m, lưu lượng và cường độ phun nước và dung dịch chất tạo bọt trong nhóm nguy cơ phát sinh cháy cháy nhóm 5, 6, 7 phải tăng 10% cho mỗi 2 m chiều cao tăng thêm của phòng." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:203`
+- `[C11]` TCVN 7336:2021 Bảng 2 CHÚ THÍCH 5 — "Cho phép thiết kế hệ thống chữa cháy tự động với chiều cao sắp xếp vật liệu, hàng hóa hơn 5,5 m sau khi tiến hành các thử nghiệm xác nhận các thông số thiết kế chính" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:207`
+- `[C12]` TCVN 7336:2021 Bảng 3 — "Bảng 3 - Các thông số của hệ thống chữa cháy tự động bằng nước, bọt cho các phòng có chiều cao từ 10 m đến 20 m" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:209` (20 hàng nước: JSON `bang3`)
+- `[C13]` TCVN 7336:2021 Bảng 3 CHÚ THÍCH 4 — "nhỏ hơn diện tích tính toán tối thiểu (S) của hệ thống chữa cháy tự động Sprinkler, Sprinkler-Drecher được quy định trong Bảng 3, thì lưu lượng thực tế có thể giảm theo hệ số K = Stt/ S." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:242`
+- `[C14]` TCVN 7336:2021 Phụ lục A CHÚ THÍCH 3 — "Các thông số của hệ thống chữa cháy bằng nước và bọt cho các phòng kho trong các tòa nhà, cơ sở thuộc nhóm nguy cơ phát sinh cháy nhóm 1 được lấy theo các phòng thuộc nhóm nguy cơ phát sinh cháy nhóm 2." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:501`
+- `[C15]` TCVN 7336:2021 Phụ lục A CHÚ THÍCH 4 — "Đối với nhóm nguy cơ phát sinh cháy nhóm 2, lưu lượng và cường độ phun nước hoặc dung dịch chất tạo bọt phải được tăng lên" … "- 1,5 lần khi tải trọng cháy trên 1400 MJ/m2;" … "- 2,5 lần khi tải trọng cháy cụ thể trên 2200 MJ/m2." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:503,505,507`
+- `[C16]` TCVN 7336:2021 B.1.7 — "Sơ đồ nguyên lý mạng đường ống và mặt bằng vị trí bố trí đầu phun để làm rõ và xác định mạng đường ống đến đối tượng được bảo vệ phải được thể hiện dưới dạng sơ đồ không gian (không bắt buộc phải theo tỷ lệ)." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:535`
+- `[C17]` TCVN 7336:2021 B.1.8 — "Khu vực để tính toán của hệ thống phải được đánh dấu trên sơ đồ tại vị trí bố trí đầu phun chủ đạo." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:537`
+- `[C18]` TCVN 7336:2021 B.1.9 (gạch 1, 2, 3, 4, 7) — "Áp suất yêu cầu tại đầu phun chủ đạo được xác định theo cường độ phun, cao độ của đầu phun trong mạng đường ống và khoảng cách giữa các đầu phun." … "không vượt quá 10 m/s và không quá 2,8 m/s trong ống hút" … "Phải tính toán lưu lượng của mỗi đầu phun trong khu vực tính toán của hệ thống" … "khi tổng lưu lượng và cường độ phun trong khu vực tính toán không nhỏ hơn thông số tại bảng 1, 2, 3 của tiêu chuẩn này" … "Cường độ phun và áp lực của đầu phun chủ đạo phải phù hợp với thông số theo tài liệu kỹ thuật của nhà sản xuất." … "cũng như các ổn thất cục bộ (bao gồm cả trong bộ điều khiển) trong mạng đường ống." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:541,543,545,547,553`
+- `[C19]` TCVN 7336:2021 B.2.1 — "Các đầu phun trên đường ống phân phối của hệ thống chữa cháy thường được bố trí đối xứng, bất đối xứng, theo vòng đối xứng hoặc vòng không đối xứng (Hình B.1)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:563`
+- `[C20]` TCVN 7336:2021 B.2.2 — "Lưu lượng nước chữa cháy (dung dịch chất tạo bọt) qua đầu phun chủ đạo nằm trong khu vực tính toán được xác định theo công thức:" … "q1 = 10 · K · √P" … "K - hệ số hiệu suất của đầu phun, được lấy từ tài liệu kỹ thuật, l/(s.MPa^0,5 );" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:571,573,579`
+- `[C21]` TCVN 7336:2021 B.2.5 — "Tổn thất P1-2 ở đoạn L1-2 được xác định theo công thức:" … "P1-2 = Q²1-2 · L1-2 / (100 · K_T)   hoặc   P1-2 = A · Q²1-2 · L1-2 / 100" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:599,601`
+- `[C22]` TCVN 7336:2021 B.2.8 — "Áp suất tại đầu phun 2:" … "P2 = P1 + P1-2" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:671,673`
+- `[C23]` TCVN 7336:2021 B.2.9 — "Lưu lượng tại đầu phun 2:" … "q2 = 10 · K · √P2" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:675,677`
+- `[C24]` TCVN 7336:2021 Bảng B.1 — "Bảng B.1- Sức cản đơn vị ở các mức độ nhám khác nhau của ống" … "| 100 | 105 | 0,0002674 | 0,000187 | - |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:611,622` (10 hàng: JSON `b1`)
+- `[C25]` TCVN 7336:2021 Bảng B.2 + CHÚ THÍCH — "Bảng B.2- Đặc tính thủy lực của đường ống" … "Đặc tính thủy lực của đường ống K_T, x 10⁻⁶ l⁶/s²" … "CHÚ THÍCH: Các ống có thông số được đánh dấu bằng" … "được sử dụng trong các mạng đường cấp nước bên ngoài." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:626,628,667` (34 hàng: JSON `b2`)
+- `[C26]` TCVN 7336:2021 B.2.10.1, B.2.10.4, B.2.10.6 — "Q2-a = q1 + q2" … "Pa = P2 + P2-a" … "QI = 2 · Q2-a" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:683,695,701`
+- `[C27]` TCVN 7336:2021 B.2.10.9–B.2.10.13 — "BpI = Q²I / Pa" … "Pb = Pa + Pa−b" … "QII = √( Bp1 · Pb )" … "Việc tính toán tất cả các hàng tiếp theo để có được lưu lượng nước tính toán (thực tế) và áp suất tương ứng được thực hiện tương tự như tính toán của hàng II." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:711,719,723,725`
+- `[C28]` TCVN 7336:2021 B.2.11.3, B.2.11.4 — "Vì không thể có hai áp suất khác nhau tại một điểm, nên lấy giá trị áp suất lớn hơn Pa và xác định lưu lượng được điều chỉnh (đã điều chỉnh) cho nhánh phải Q3-a:" … "Q3-a = Q'3-a · √( Pa / P'a )" … "QI = Q2-a + Q3-a" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:733,735,739`
+- `[C29]` TCVN 7336:2021 B.2.12 — "Tính toán mạng vòng đối xứng và bất đối xứng" … "Mạng vòng đối xứng và không đối xứng (Hình B.1, phần C và D) được tính toán tương tự như mạng lưới cụt, nhưng ở mức 50% lưu lượng nước tính toán cho mỗi nửa vòng." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:741,743`
+- `[C30]` TCVN 7336:2021 B.3.1 — "Tính toán hệ thống chữa cháy tự động Sprinkler với điều kiện:" … "QH ≤ QC" … "QH- Lưu lượng cần thiết của hệ thống theo bảng 1, 2, 3 của tiêu chuẩn này;" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:749,751,755`
+- `[C31]` TCVN 7336:2021 B.3.2 — "n ≥ S / Ω" … "Ω - khu vực tính toán theo thiết kế được bảo vệ bởi một đầu phun:" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:761,769`
+- `[C32]` TCVN 7336:2021 B.3.3 + Bảng B.3 — "Đường kính của các phần riêng biệt của đường ống phân phối có thể được chọn theo số lượng đầu phun được lắp đặt trên nó." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:775` (bảng: JSON `b3`, dòng 779–782)
+- `[C34]` TCVN 7336:2021 B.3.4 — "Do áp suất của mỗi đầu phun là khác nhau (đầu phun chủ đạo có áp suất thấp nhất), nên cần xem xét lưu lượng của mỗi đầu phun trong tổng số n đầu phun." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:784`
+- `[C40]` TCVN 7336:2021 B.3.8 — "Đối với đường ống nước chữa cháy kết hợp (hệ thống họng nước chữa cháy trong nhà và hệ thống chữa cháy tự động), được phép lắp đặt chung cụm bơm, với điều kiện cụm bơm này có lưu lượng bằng tổng lưu lượng của từng hệ thống:" … "Q = QCCTĐ + QTN" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:810,812`
+- `[C41]` TCVN 7336:2021 B.3.9 — "PB = PDĐ1 + PDĐ2 + Σ PCB1 + PCB2 + PĐP + Z − PH = PCT − PH" … "Z – Áp suất do chênh lệch độ cao giữa đầu phun với trục của bơm chữa cháy), MPa; Z = H/100" … "PH – áp suất ở đầu vào của máy bơm chữa cháy, MPa" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:818,834,836`
+- `[C42]` TCVN 7336:2021 B.3.10 — "đến máy bơm chữa cháy (hoặc thiết bị cấp nước khác) tổn thất áp lực được tính toán theo chiều dài đường ống có tính đến tổn thất cục bộ, bao gồm các thiết bị điều khiển (van tín hiệu, van)." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:838`
+- `[C43]` TCVN 7336:2021 B.3.11 — "Tổn thất áp lực trong đường ống chính được xác định bằng cách tính tổng tổn thất áp lực từng đoạn ống bằng các công thức:" … "∆Pi = Q² · Li / (100 · KT)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:840,842`
+- `[C44]` TCVN 7336:2021 B.3.12 — "Tổn thất cục bộ tại các thiết bị điều khiển của hệ thống PCB2, m, được xác định theo công thức" … "PCB2 = ξCB2 · γ · Q² = (ξVTH + ξK) · γ · Q²" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:854,858`
+- `[C45]` TCVN 7336:2021 B.3.13 — "Trong tính toán gần đúng, tổn thất cục bộ (bao gồm cả tổn thất trong bộ điều khiển) được giả định bằng 20% tổn thất dọc đường mạng lưới đường ống" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:872`
+- `[C45b]` TCVN 7336:2021 B.3.14 — "Việc tính toán được thực hiện sao cho áp suất tại bộ điều khiển không vượt quá 1 MPa, trừ khi có quy định khác theo thông số kỹ thuật." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:874`
+- `[C46]` TCVN 7336:2021 B.3.15 — "Đối với nhóm đối tượng bảo vệ (Phụ lục A), phải tính thời gian chữa cháy theo Bảng 1." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:876`
+- `[C47]` TCVN 7336:2021 B.3.16 — "Thời gian làm việc của hệ thống họng nước chữa cháy trong nhà kết hợp với hệ thống chữa cháy tự động phải lấy bằng thời gian của hệ thống chữa cháy tự động." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:878`
+- `[C60]` QCVN 10:2025 H.1.3.3 — "Thời gian chữa cháy phải lấy là **3 h**, ngoại trừ những quy định dưới đây:" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:101`
+- `[C61]` QCVN 10:2025 H.2.1 — "Nhà ở, nhà công cộng, nhà hành chính – phụ trợ của công trình công nghiệp phải lắp đặt hệ thống họng nước chữa cháy với lưu lượng nước tối thiểu để chữa cháy xác định theo Bảng H.5; đối với nhà sản xuất và nhà kho thì xác định theo Bảng H.6." … "Khi xác định lưu lượng nước chữa cháy cần thiết, phải căn cứ vào chiều cao tia nước đặc và đường kính đầu lăng phun chữa cháy xác định theo Bảng H.7." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:140,141`
+- `[C62]` QCVN 10:2025 Bảng H.5 — "Bảng H.5 – Số tia phun chữa cháy và lưu lượng nước tối thiểu đối với hệ thống họng nước chữa cháy" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:145` (16 hàng: JSON `h5`)
+- `[C63]` QCVN 10:2025 Bảng H.5 CHÚ THÍCH 1, 2 — "mỗi tia 5 L/s." … "khi thể tích khoang cháy từ 500 đến 5 000 m³: 2 lăng phun và 2,5 L/s cho một tia phun; khi thể tích khoang cháy lớn hơn 5 000 m³: 2 lăng phun và 5 L/s cho một tia phun." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:170,171` (JSON `h5_them`)
+- `[C64]` QCVN 10:2025 Bảng H.6 — "Bảng H.6 – Số tia phun chữa cháy và lưu lượng nước tối thiểu cho chữa cháy trong nhà đối với nhà sản xuất và nhà kho" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:173` (10 hàng × 2 khối tích: JSON `h6`)
+- `[C65]` QCVN 10:2025 H.2.2 — "đối với phần nhà nằm ở chiều cao PCCC trên 50 m phải lấy tương ứng là 4 tia, mỗi tia 2,5 L/s, đối với nhà nhóm F5 hạng nguy hiểm cháy nổ A, B, C có chiều cao PCCC trên 50 m lấy tương ứng là 4 tia, mỗi tia 5 L/s." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:207`
+- `[C66]` QCVN 10:2025 H.2.3 — "lưu lượng nước tối thiểu để tính toán công suất máy bơm và lượng nước dự trữ cho chữa cháy xác định theo Bảng H.6 phải được tăng thêm tùy từng trường hợp như sau:" … "phải tăng thêm 5 L/s;" … "phải tăng thêm 5 L/s với nhà có khối tích đến 10 000 m³." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:208,209,210`
+- `[C67]` QCVN 10:2025 H.2.4 — "Số tia phun chữa cháy cho mỗi điểm cháy lấy là 2 tia đối với các công trình có yêu cầu số tia phun bằng hoặc lớn hơn 2." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:211`
+- `[C68]` QCVN 10:2025 Bảng H.7 — "Bảng H.7 – Lưu lượng nước chữa cháy phụ thuộc theo chiều cao tia nước đặc và đường kính đầu lăng phun chữa cháy" … "Mỗi ô là lưu lượng lăng phun (L/s), sau đó là áp suất (MPa) của họng nước chữa cháy với chiều dài cuộn vòi 10 m / 15 m / 20 m." … "| 6 | - | - | 2,6 | 0,092 / 0,096 / 0,100 | 3,4 | 0,088 / 0,096 / 0,104 |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:186,187,189` (36 ô: JSON `h7`)
+- `[C69]` QCVN 10:2025 H.2.7 — "Chiều cao tối thiểu và bán kính hoạt động của tia nước đặc chữa cháy phải bằng chiều cao của khu vực, tính từ sàn đến điểm cao nhất của xà (trần), nhưng không nhỏ hơn các giá trị sau:" … "có chiều cao PCCC đến 50 m không nhỏ hơn **6 m**;" … "Đối với nhà ở có chiều cao PCCC trên 50 m không nhỏ hơn **8 m**;" … "có chiều cao PCCC trên 50 m không nhỏ hơn **16 m**;" … "Đối với hầm đường bộ không nhỏ hơn **6 m**." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,215,216,217,218`
+- `[C70]` QCVN 10:2025 H.2.7 CHÚ THÍCH 1 — "Áp suất của họng nước chữa cháy phải được tính toán tổn thất của cuộn vòi chữa cháy dài 10, 15 và 20 m." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:219`
+- `[C71]` QCVN 10:2025 H.2.7 CHÚ THÍCH 2 — "Để nhận tia nước đặc lưu lượng đến 4 L/s thì sử dụng họng nước chữa cháy DN 50, đối với lưu lượng lớn hơn phải sử dụng họng DN 65." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:220`
+- `[C72]` QCVN 10:2025 H.2.6 — "Áp suất thủy tĩnh trong hệ thống nước sinh hoạt – chữa cháy đo tại các thiết bị vệ sinh – kỹ thuật đặt ở mức nước thấp nhất không được vượt quá **0,45 MPa**." … "Khi áp suất giữa van và đầu nối của họng nước chữa cháy lớn hơn 0,45 MPa thì phải có giải pháp giảm áp lực dư." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:213`
+- `[C73]` QCVN 10:2025 H.2.9 — "Đối với nhà, công trình chỉ trang bị hệ thống họng nước chữa cháy trong nhà thì thời gian làm việc của họng nước là **1 h**. Đối với hệ thống họng nước chữa cháy trong nhà của các nhà, công trình có trang bị hệ thống chữa cháy tự động bằng nước thì thời gian làm việc của họng nước lấy bằng thời gian làm việc của hệ thống chữa cháy tự động." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:222`
+- `[C74]` QCVN 10:2025 H.2.11 gạch 3 + CHÚ THÍCH 2 — "nhà sản xuất và nhà công cộng có từ 2 tia nước tính toán trở lên cho mỗi điểm thì phải bố trí 2 tia phun từ 2 tủ chữa cháy khác nhau (2 ống đứng khác nhau)." … "CHÚ THÍCH 2: Số tia nước từ mỗi tủ không được lớn hơn 2." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:227,229`
+- `[C75]` QCVN 10:2025 H.2.12 — "Các họng nước chữa cháy được lắp đặt sao cho miệng họng nằm ở độ cao **1,20 m ± 0,15 m** so với mặt sàn" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:231`
+- `[C76]` QCVN 10:2025 H.2.15 — "Tại các khu vực được bảo vệ bằng hệ thống chữa cháy tự động, cho phép lắp đặt họng nước chữa cháy trong nhà trên các đường ống DN 65 hoặc lớn hơn, sau cụm van điều khiển của hệ thống sprinkler bằng nước." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:234`
+- `[C80]` TCVN 4513:1988 6.19 — "`h = Kp · q² · l`" … "| 50 mm | 0,012 |" … "| 66 mm | 0,00385 |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:6,18,19` (JSON `kp_voi`)
+- `[K1]` Quy tắc người dùng đã chốt (KHÔNG phải văn bản) — "H8 **Smin** (Bảng 1) và H9 **Stt** (diện tích tính toán THỰC TẾ = diện tích các đầu hoạt động bố trí trên bản vẽ) là hai số khác nhau" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:11`
+- `[K2]` Quy tắc người dùng đã chốt — "H13 **Ω = Stt / ntt,tk** (công thức, diện tích bảo vệ thực tế của 1 đầu), phải ≤ 12 m² (nhóm 1–3) hoặc ≤ 9 m² (nhóm 4–7)" … "H15 **q1min = Ω × imin**" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:13,14`
+- `[K3]` Quy tắc người dùng đã chốt — "**Qsp = Qmintt (H11)** (người dùng chốt 2026-11-05)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:15`
+- `[K4]` Quy tắc người dùng đã chốt (mạch vòng) — "tính bình thường tới nút cuối vùng (n), sau n mỗi nửa vòng mang ½ lưu lượng về trạm bơm (gần đúng, tập huấn C07)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:22`
+- `[K5]` Quy tắc người dùng đã chốt (vùng tính) — "các nhánh xa (chứa đầu chủ đạo) lấy đầy đủ, hàng cuối chỉ lấy các đầu gần nút ống chính nhất" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:23`
+- `[K6]` Quy tắc người dùng đã chốt (trục cấp) — "công trình có sprinkler thường là 2 trục cấp, mỗi trục mang ½ lưu lượng tới mạng vòng" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:24`
+- `[K7]` Quy tắc người dùng đã chốt (họng) — "tại nút họng rẽ ra, áp cần PVT = áp lăng + tổn thất cuộn vòi + tổn thất ống nhánh + Z; áp cột bơm theo max(đường sprinkler, đường họng)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:41`
+- `[K8]` Quy tắc người dùng đã chốt (cục bộ) — "B.3.13 chỉ 20% tổn thất dọc đường → 20% × (PJ − P1)." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:45`
+- `[K9]` Quy tắc người dùng đã chốt (nhiều vị trí) — "kết quả chọn bơm lấy Q lớn nhất và H lớn nhất của hai trường hợp (bơm Qmax, Hmax)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:58`
+- `[K10]` Quy tắc người dùng đã chốt (vòi) — "Kp (I166) = 0,012 cho vòi DN50 (TCVN 4513-1988 mục 6.19, như mẫu)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:78`
+
+## 10. Đối chiếu Excel tham khảo
+- **Excel mẫu dự án** `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx` (qua lõi web `04_BACKEND/shared/src/thuy_luc.ts`): chế độ tính nhanh chép nguyên lõi, ca TT4 trùng tới 1e-6
+  (tắt Sửa R4). Đã sửa so với mẫu gốc: F106 dùng áp nút b (B.2.10.12, [KBT:49]); cục bộ 20 % trên (PJ − P1) [KBT:45]. Chế độ bản vẽ khác lõi web ở: PB_m hệ số 100 (web 101,972);
+  so áp họng tại NÚT RẼ trước đường về bơm (web: sau đoạn vòng đầu); bể theo t Bảng 1 + 3 h ngoài nhà (web: 60 phút + 2 h); chọn số đầu Ω theo bố trí (web: 12/9 cố định).
+- **Plugin tham khảo `07_CAD/20_Tinh_PCCC` (khảo sát E mục 3.2)** — vì sao số khác: 20_ sinh ống giả thay mạng quét; ghi đè Stt = Smin; vùng tính đặt tâm tại đầu chủ đạo
+  (C07: đi từ đầu chủ đạo về nguồn, hàng cuối lấy đầu gần nút); đầu chủ đạo theo Manhattan; Z trừ cốt sàn thấp nhất thay vì trục bơm; mạch vòng chia đôi cả đoạn về bơm;
+  so áp họng sau đoạn cấp đầu bất kể họng nối ở đâu; hàng sau coi giống hàng I; kiểm 0,4 MPa bằng PB tại bơm; thời gian họng mạch riêng 1 h dù có sprinkler (trái H.2.9);
+  bảng số viết cứng trong mã. Plugin 19_ sửa các điểm trên (giữ cách trình bày sổ bước + HTML).
+- **Excel tham khảo ổ D** (`D:\$.4. QC - TCVN\8_TAILIEUHOCTAP\07_Bang tinh Excel`): chỉ đối chiếu, không phải căn cứ (kết quả soát: `00_QUAN_LY_DU_AN/khao_sat/C1_nuoc_bom.md`).

@@ -1,0 +1,343 @@
+// Khung tính toán PCCC — phần CAD dùng chung (partial class Lenh, mọi thành viên mới bắt đầu TT_): XData app TKPCCC_TT, xoá theo dấu,
+// layer sơ đồ, vẽ Table từ BangKq, hỏi khung / điểm / số VN / từ khoá, mở UI bằng phản chiếu, thư mục kết quả.
+// Chỉ acdbmgd + accoremgd (chạy được trong accoreconsole). C# 5.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using Autodesk.AutoCAD.Colors;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Geometry;
+using TKPCCC.TinhToan;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+
+namespace TKPCCC
+{
+    public partial class Lenh
+    {
+        const string TT_APP = "TKPCCC_TT";
+
+        /// Đăng ký RegApp TKPCCC_TT nếu chưa có (mẫu DangKyAppDam, Dam.cs).
+        static void TT_DamBaoApp(Database db, Transaction tr)
+        {
+            RegAppTable rat = (RegAppTable)tr.GetObject(db.RegAppTableId, OpenMode.ForRead);
+            if (rat.Has(TT_APP)) return;
+            rat.UpgradeOpen();
+            RegAppTableRecord r = new RegAppTableRecord();
+            r.Name = TT_APP;
+            rat.Add(r);
+            tr.AddNewlyCreatedDBObject(r, true);
+        }
+
+        /// XData app TKPCCC_TT dạng chuỗi "khoa=giatri" ⇒ dictionary (khoá chữ thường). Không có ⇒ dictionary rỗng (không null).
+        static Dictionary<string, string> TT_DocXData(Entity e)
+        {
+            Dictionary<string, string> kv = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (e == null) return kv;
+            ResultBuffer rb = e.GetXDataForApplication(TT_APP);
+            if (rb == null) return kv;
+            using (rb)
+            {
+                foreach (TypedValue t in rb.AsArray())
+                {
+                    if (t.TypeCode != (short)DxfCode.ExtendedDataAsciiString) continue;
+                    string s = Convert.ToString(t.Value);
+                    int i = s == null ? -1 : s.IndexOf('=');
+                    if (i <= 0) continue;
+                    kv[s.Substring(0, i).Trim().ToLowerInvariant()] = s.Substring(i + 1);
+                }
+            }
+            return kv;
+        }
+
+        /// Ghi XData app TKPCCC_TT (e đã ForWrite). kv rỗng / null ⇒ xoá XData của app. Mỗi chuỗi tối đa 255 ký tự (giới hạn DXF 1000).
+        static void TT_GhiXData(Database db, Transaction tr, Entity e, Dictionary<string, string> kv)
+        {
+            TT_DamBaoApp(db, tr);
+            using (ResultBuffer rb = new ResultBuffer(new TypedValue((short)DxfCode.ExtendedDataRegAppName, TT_APP)))
+            {
+                if (kv != null)
+                    foreach (KeyValuePair<string, string> p in kv)
+                    {
+                        if (string.IsNullOrEmpty(p.Key)) continue;
+                        string s = p.Key.ToLowerInvariant() + "=" + (p.Value ?? "");
+                        if (s.Length > 255) s = s.Substring(0, 255);
+                        rb.Add(new TypedValue((short)DxfCode.ExtendedDataAsciiString, s));
+                    }
+                e.XData = rb; // chỉ có tên app ⇒ AutoCAD xoá XData của app đó
+            }
+        }
+
+        /// Xoá mọi entity ModelSpace có XData khoa=giaTri; trả số đã xoá. Layer khoá ⇒ mở khoá tạm rồi khoá lại (không ném eOnLockedLayer).
+        static int TT_XoaTheoDau(Database db, Transaction tr, string khoa, string giaTri)
+        {
+            if (string.IsNullOrEmpty(khoa)) return 0;
+            string k = khoa.ToLowerInvariant();
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
+            List<ObjectId> xoa = new List<ObjectId>();
+            foreach (ObjectId id in ms)
+            {
+                Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                if (e == null) continue;
+                string v;
+                if (TT_DocXData(e).TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal)) xoa.Add(id);
+            }
+            if (xoa.Count == 0) return 0;
+            List<LayerTableRecord> khoaLai = new List<LayerTableRecord>();
+            try
+            {
+                foreach (ObjectId id in xoa)
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead, false);
+                    LayerTableRecord l = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
+                    if (l.IsLocked) { l.UpgradeOpen(); l.IsLocked = false; khoaLai.Add(l); }
+                    e.UpgradeOpen();
+                    e.Erase();
+                }
+            }
+            finally
+            {
+                foreach (LayerTableRecord l in khoaLai) l.IsLocked = true;
+            }
+            return xoa.Count;
+        }
+
+        /// DamBaoLayer rồi MỞ băng / bật / mở khoá, đặt lineweight + linetype (đã có thì dùng; chưa có thì nạp acadiso.lin; lỗi ⇒ Continuous).
+        static ObjectId TT_DamBaoLayerSoDo(Database db, Transaction tr, string ten, short mau, LineWeight lw, string linetype)
+        {
+            ObjectId id = DamBaoLayer(db, tr, ten, mau);
+            LayerTableRecord l = (LayerTableRecord)tr.GetObject(id, OpenMode.ForWrite);
+            if (l.IsFrozen && id != db.Clayer) l.IsFrozen = false;
+            if (l.IsOff) l.IsOff = false;
+            if (l.IsLocked) l.IsLocked = false;
+            l.LineWeight = lw;
+            string lt = string.IsNullOrEmpty(linetype) ? "Continuous" : linetype;
+            LinetypeTable ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
+            if (!ltt.Has(lt))
+            {
+                try { db.LoadLineTypeFile(lt, "acadiso.lin"); }
+                catch (System.Exception) { } // không có file .lin / tên lạ: dùng Continuous
+                ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
+            }
+            l.LinetypeObjectId = ltt.Has(lt) ? ltt[lt] : db.ContinuousLinetype;
+            return id;
+        }
+
+        /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (Dat 3, CanhBao 2, KhongDat 1, ThongTin không tô); gắn XData dau.
+        static ObjectId TT_VeBang(Database db, Transaction tr, BlockTableRecord ms, BangKq b, Point3d gocTrenTrai, double caoChu,
+                                  ObjectId lop, Dictionary<string, string> dau)
+        {
+            if (b == null) return ObjectId.Null;
+            if (!(caoChu > 0)) caoChu = 2.5 / Math.Max(1e-9, HeSoMet(db) * 1000); // 2,5 mm in khi người gọi quên cỡ chữ
+            int nCot = b.Cot != null ? b.Cot.Length : 0;
+            foreach (string[] h in b.Hang) if (h != null && h.Length > nCot) nCot = h.Length;
+            if (nCot == 0) nCot = 1;
+            int coDau = b.Cot != null && b.Cot.Length > 0 ? 1 : 0;
+            int nDong = 1 + coDau + b.Hang.Count;
+            ObjectId kieu = DamBaoKieuChu(db, tr);
+
+            Table t = new Table();
+            t.TableStyle = db.Tablestyle;
+            t.Position = gocTrenTrai;
+            if (!lop.IsNull) t.LayerId = lop;
+            t.SetSize(nDong, nCot);
+            if (nCot > 1)
+                try { t.MergeCells(CellRange.Create(t, 0, 0, 0, nCot - 1)); } catch (Autodesk.AutoCAD.Runtime.Exception) { } // kiểu bảng gộp sẵn dòng tiêu đề
+
+            int[] doDai = new int[nCot];
+            t.Cells[0, 0].TextString = b.Ten ?? "";
+            if (coDau == 1)
+                for (int c = 0; c < nCot; c++)
+                {
+                    string s = c < b.Cot.Length ? (b.Cot[c] ?? "") : "";
+                    t.Cells[1, c].TextString = s;
+                    doDai[c] = Math.Max(doDai[c], s.Length);
+                }
+            Color chuToi = Color.FromColorIndex(ColorMethod.ByAci, 250);
+            for (int i = 0; i < b.Hang.Count; i++)
+            {
+                int r = 1 + coDau + i;
+                string[] h = b.Hang[i] ?? new string[0];
+                MucDat m = i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin;
+                short nen = m == MucDat.Dat ? (short)3 : m == MucDat.CanhBao ? (short)2 : m == MucDat.KhongDat ? (short)1 : (short)0;
+                for (int c = 0; c < nCot; c++)
+                {
+                    string s = c < h.Length ? (h[c] ?? "") : "";
+                    t.Cells[r, c].TextString = s;
+                    doDai[c] = Math.Max(doDai[c], s.Length);
+                    if (nen != 0)
+                    {
+                        t.Cells[r, c].BackgroundColor = Color.FromColorIndex(ColorMethod.ByAci, nen);
+                        t.Cells[r, c].ContentColor = chuToi; // chữ đen xám đọc được trên nền xanh / vàng / đỏ
+                    }
+                }
+            }
+            for (int r = 0; r < nDong; r++)
+            {
+                t.Rows[r].Height = caoChu * (r == 0 ? 2.4 : 2.0);
+                for (int c = 0; c < nCot; c++)
+                {
+                    t.Cells[r, c].TextStyleId = kieu;
+                    t.Cells[r, c].TextHeight = r == 0 ? caoChu * 1.25 : caoChu;
+                    t.Cells[r, c].Alignment = r == 0 ? CellAlignment.MiddleCenter : CellAlignment.MiddleLeft;
+                }
+            }
+            int tieuDe = (b.Ten ?? "").Length;
+            double tong = 0;
+            for (int c = 0; c < nCot; c++)
+            {
+                t.Columns[c].Width = caoChu * (Math.Min(60, Math.Max(3, doDai[c])) * 0.75 + 2);
+                tong += t.Columns[c].Width;
+            }
+            double canTieuDe = caoChu * 1.25 * (tieuDe * 0.75 + 2);
+            if (tong < canTieuDe) t.Columns[nCot - 1].Width += canTieuDe - tong; // tiêu đề dài hơn tổng cột
+            t.GenerateLayout();
+            ObjectId id = ms.AppendEntity(t);
+            tr.AddNewlyCreatedDBObject(t, true);
+            if (dau != null && dau.Count > 0) TT_GhiXData(db, tr, t, dau);
+            return id;
+        }
+
+        static Matrix3d TT_Ucs(Editor ed, out bool laWorld)
+        {
+            Matrix3d ucs = ed.CurrentUserCoordinateSystem;
+            laWorld = ucs.IsEqualTo(Matrix3d.Identity);
+            return ucs;
+        }
+
+        /// false = Enter (cả bản vẽ); Esc ⇒ throw. p1, p2 = {min, max} hộp bao WCS của 4 góc (UCS → WCS). UCS khác World ⇒ nhắc đặt UCS World.
+        static bool TT_HoiKhung(Editor ed, string loiNhac, out Point3d p1, out Point3d p2)
+        {
+            p1 = Point3d.Origin; p2 = Point3d.Origin;
+            PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
+            o.AllowNone = true;
+            PromptPointResult r = ed.GetPoint(o);
+            if (r.Status == PromptStatus.None) return false;
+            if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
+            PromptCornerOptions oc = new PromptCornerOptions("\nGóc đối diện: ", r.Value);
+            PromptPointResult r2 = ed.GetCorner(oc);
+            if (r2.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
+            bool laWorld;
+            Matrix3d ucs = TT_Ucs(ed, out laWorld);
+            if (!laWorld) ed.WriteMessage("\n[TKPCCC] Chú ý: UCS khác World — khung quét lấy hộp bao WCS của 4 góc; nên đặt UCS World (lệnh UCS, W) trước khi quét.");
+            Point3d a = r.Value, b = r2.Value;
+            Point3d[] goc = { new Point3d(a.X, a.Y, a.Z), new Point3d(b.X, a.Y, a.Z), new Point3d(b.X, b.Y, a.Z), new Point3d(a.X, b.Y, a.Z) };
+            double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
+            foreach (Point3d g in goc)
+            {
+                Point3d w = g.TransformBy(ucs);
+                x0 = Math.Min(x0, w.X); y0 = Math.Min(y0, w.Y); z0 = Math.Min(z0, w.Z);
+                x1 = Math.Max(x1, w.X); y1 = Math.Max(y1, w.Y); z1 = Math.Max(z1, w.Z);
+            }
+            p1 = new Point3d(x0, y0, z0); p2 = new Point3d(x1, y1, z1);
+            return true;
+        }
+
+        /// Điểm (UCS → WCS). choEnter: Enter ⇒ daEnter = true, trả gốc WCS; Esc ⇒ throw.
+        static Point3d TT_HoiDiem(Editor ed, string loiNhac, bool choEnter, out bool daEnter)
+        {
+            daEnter = false;
+            PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
+            o.AllowNone = choEnter;
+            PromptPointResult r = ed.GetPoint(o);
+            if (r.Status == PromptStatus.None && choEnter) { daEnter = true; return Point3d.Origin; }
+            if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
+            bool laWorld;
+            return r.Value.TransformBy(TT_Ucs(ed, out laWorld));
+        }
+
+        /// Hỏi số kiểu VN (GetString → SoVn.DocSoNhap). Enter ⇒ macDinh (batBuoc mà macDinh NaN ⇒ hỏi lại). Ngoài [min, max] (NaN = không kiểm)
+        /// ⇒ in gợi ý như ThamSo.NgoaiMien rồi hỏi lại. Esc ⇒ throw. Hỏi lại tối đa 10 lần (kịch bản .scr sai không quay vòng mãi).
+        static double TT_HoiSo(Editor ed, string loiNhac, double macDinh, bool batBuoc, double min, double max)
+        {
+            for (int lan = 0; lan < 10; lan++)
+            {
+                PromptStringOptions o = new PromptStringOptions("\n" + loiNhac);
+                o.AllowSpaces = false;
+                PromptResult r = ed.GetString(o);
+                if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
+                string s = (r.StringResult ?? "").Trim();
+                if (s.Length == 0)
+                {
+                    if (batBuoc && double.IsNaN(macDinh)) { ed.WriteMessage("\n[TKPCCC] Bắt buộc nhập một số (kiểu VN: \"3,5\")."); continue; }
+                    return macDinh;
+                }
+                double x = SoVn.DocSoNhap(s);
+                if (double.IsNaN(x)) { ed.WriteMessage("\n[TKPCCC] \"" + s + "\" không đọc được số — gõ kiểu VN, vd \"3,5\" hoặc \"1.200\"."); continue; }
+                ThamSo ts = new ThamSo();
+                ts.Ten = "Giá trị"; ts.GiaTri = s; ts.Min = min; ts.Max = max;
+                string nm = ts.NgoaiMien();
+                if (nm.Length > 0) { ed.WriteMessage("\n[TKPCCC] " + nm + ". Nhập lại."); continue; }
+                return x;
+            }
+            throw new System.Exception("nhập sai số quá 10 lần, dừng lệnh (bản vẽ không đổi)");
+        }
+
+        /// GetKeywords, AllowNone ⇒ macDinh. Từ khoá chỉ viết hoa chữ ĐẦU, chữ đầu khác nhau trong một dấu nhắc (Tudong/Dagiac/Chon, Co/Khong).
+        static string TT_HoiTu(Editor ed, string loiNhac, string[] tuKhoa, string macDinh)
+        {
+            PromptKeywordOptions o = new PromptKeywordOptions("\n" + loiNhac);
+            foreach (string k in tuKhoa) o.Keywords.Add(k);
+            o.AllowNone = true;
+            if (!string.IsNullOrEmpty(macDinh) && Array.IndexOf(tuKhoa, macDinh) >= 0) o.Keywords.Default = macDinh;
+            PromptResult r = ed.GetKeywords(o);
+            if (r.Status == PromptStatus.None) return macDinh;
+            if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
+            return string.IsNullOrEmpty(r.StringResult) ? macDinh : r.StringResult;
+        }
+
+        /// Mở cửa sổ Tính toán PCCC (TKPCCC.UI.dll) bằng phản chiếu: không có UI.dll đã nạp (accoreconsole) ⇒ false.
+        static bool TT_MoUi(string maHangMuc)
+        {
+            foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                if (a.GetName().Name != "TKPCCC.UI") continue;
+                Type t = a.GetType("TKPCCC.TinhToan.CuaSoTinhToan", false);
+                if (t == null) return false;
+                MethodInfo m = t.GetMethod("Mo", BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(string) }, null);
+                if (m == null) return false;
+                try { m.Invoke(null, new object[] { maHangMuc }); return true; }
+                catch (TargetInvocationException ex)
+                {
+                    System.Exception g = ex.InnerException ?? ex;
+                    try
+                    {
+                        var doc = AcApp.DocumentManager.MdiActiveDocument;
+                        if (doc != null) doc.Editor.WriteMessage("\n[TKPCCC] Không mở được cửa sổ Tính toán PCCC: " + g.Message);
+                    }
+                    catch (System.Exception) { }
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        /// <thư mục DWG>\TKPCCC_TinhToan (tạo nếu chưa có); DWG chưa lưu / thư mục không ghi được ⇒ %TEMP%\TKPCCC_TinhToan.
+        static string TT_ThuMucKetQua(Database db)
+        {
+            string tam = Path.Combine(Path.GetTempPath(), "TKPCCC_TinhToan");
+            string f = null;
+            try { f = db.Filename; } catch (System.Exception) { }
+            if (!string.IsNullOrEmpty(f) && f.EndsWith(".dwg", StringComparison.OrdinalIgnoreCase) && File.Exists(f))
+            {
+                try
+                {
+                    string d = Path.Combine(Path.GetDirectoryName(f), "TKPCCC_TinhToan");
+                    Directory.CreateDirectory(d);
+                    return d;
+                }
+                catch (System.Exception) { } // thư mục bản vẽ chỉ đọc
+            }
+            Directory.CreateDirectory(tam);
+            return tam;
+        }
+
+        static void TT_In(Editor ed, string viec, string noiDung)
+        {
+            if (ed == null) return;
+            ed.WriteMessage("\n[TKPCCC_TT] " + viec + " " + noiDung);
+        }
+    }
+}

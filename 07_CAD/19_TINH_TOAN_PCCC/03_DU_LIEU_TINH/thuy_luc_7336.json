@@ -1,0 +1,2252 @@
+{
+ "_mo_ta": "Bảng tra thủy lực cho 19_TINH_TOAN_PCCC/10_THUY_LUC (W6 sinh từ file nguyên văn, KE_HOACH_THUY_LUC.md mục 6.1). Nguồn nguyên văn: 01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md, qcvn10-2025-phu-luc-h.md, tcvn-4513-1988-muc-6-19.md. Mỗi dòng: nguon = <đường dẫn từ gốc repo>:<dòng[,dòng]>, nguyen_van = đúng từng ký tự dòng đó (mảng khi nhiều dòng). Ô \"-\" của bảng = null; \"Theo bảng 2\" = null + theo_bang_2 true. Đơn vị: i l/(s·m²), q l/s, s m², t phút, l_max m, A s²/l⁶, K_T l⁶/s² (dùng thẳng số Bảng B.2), p MPa.",
+ "bang1": [
+  {
+   "nhom": "1",
+   "i": 0.08,
+   "q": 10.0,
+   "s": 60.0,
+   "t_phut": 30.0,
+   "l_max": 4.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:151",
+   "nguyen_van": "| 1 | 0,08 | - | 10 | - | 60 | 30 | 4 |"
+  },
+  {
+   "nhom": "2",
+   "i": 0.12,
+   "q": 30.0,
+   "s": 120.0,
+   "t_phut": 60.0,
+   "l_max": 4.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:152",
+   "nguyen_van": "| 2 | 0,12 | 0,08 | 30 | 20 | 120 | 60 | 4 |"
+  },
+  {
+   "nhom": "3",
+   "i": 0.24,
+   "q": 60.0,
+   "s": 120.0,
+   "t_phut": 60.0,
+   "l_max": 4.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:153",
+   "nguyen_van": "| 3 | 0,24 | 0,12 | 60 | 30 | 120 | 60 | 4 |"
+  },
+  {
+   "nhom": "4.1",
+   "i": 0.3,
+   "q": 110.0,
+   "s": 180.0,
+   "t_phut": 60.0,
+   "l_max": 4.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:154",
+   "nguyen_van": "| 4.1 | 0,3 | 0,15 | 110 | 55 | 180 | 60 | 4 |"
+  },
+  {
+   "nhom": "4.2",
+   "i": null,
+   "q": null,
+   "s": 180.0,
+   "t_phut": 60.0,
+   "l_max": 3.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:155",
+   "nguyen_van": "| 4.2 | - | 0,17 | - | 65 | 180 | 60 | 3 |"
+  },
+  {
+   "nhom": "5",
+   "i": null,
+   "q": null,
+   "theo_bang_2": true,
+   "s": 90.0,
+   "t_phut": 60.0,
+   "l_max": 3.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:156",
+   "nguyen_van": "| 5 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | 90 | 60 | 3 |"
+  },
+  {
+   "nhom": "6",
+   "i": null,
+   "q": null,
+   "theo_bang_2": true,
+   "s": 90.0,
+   "t_phut": 60.0,
+   "l_max": 3.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:157",
+   "nguyen_van": "| 6 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | 90 | 60 | 3 |"
+  },
+  {
+   "nhom": "7",
+   "i": null,
+   "q": null,
+   "theo_bang_2": true,
+   "s": 90.0,
+   "t_phut": null,
+   "t_ghi_chu": "(10-25)⁽²⁾",
+   "l_max": 3.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:158,162",
+   "nguyen_van": [
+    "| 7 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | Theo bảng 2 | 90 | (10-25)⁽²⁾ | 3 |",
+    "CHÚ THÍCH 1: (1) Áp dụng với với hệ thống chữa cháy tự động Sprinkler, hệ thống chữa cháy tự động Sprinkler-Drencher; (2) Thời gian phun của hệ thống chữa cháy tự động bằng bọt bội số nở thấp và trung bình để chữa cháy theo diện tích: 25 min - đối với các phòng thuộc nguy cơ cháy nhóm 7; 15 min - đối với các phòng thuộc hạng nguy hiểm cháy nổ A, B và C1; 10 min - đối với các phòng thuộc hạng nguy hiểm cháy nổ C2 và C3."
+   ]
+  }
+ ],
+ "bang2": [
+  {
+   "nhom": "5",
+   "cao_xep_den": 1,
+   "i": 0.08,
+   "q": 15.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:185,191",
+   "nguyen_van": [
+    "| Đến 1 | 0,08 | 0,04 | 0,16 | 0,08 | - | 0,1 |",
+    "| Đến 1 | 15 | 7,5 | 30 | 15 | - | 18 |"
+   ]
+  },
+  {
+   "nhom": "5",
+   "cao_xep_den": 2,
+   "i": 0.16,
+   "q": 30.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:186,192",
+   "nguyen_van": [
+    "| Trên 1 đến 2 | 0,16 | 0,08 | 0,32 | 0,2 | - | 0,2 |",
+    "| Trên 1 đến 2 | 30 | 15 | 60 | 36 | - | 36 |"
+   ]
+  },
+  {
+   "nhom": "5",
+   "cao_xep_den": 3,
+   "i": 0.24,
+   "q": 45.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:187,193",
+   "nguyen_van": [
+    "| Trên 2 đến 3 | 0,24 | 0,12 | 0,40 | 0,24 | - | 0,3 |",
+    "| Trên 2 đến 3 | 45 | 22,5 | 75 | 45 | - | 54 |"
+   ]
+  },
+  {
+   "nhom": "5",
+   "cao_xep_den": 4,
+   "i": 0.32,
+   "q": 60.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:188,194",
+   "nguyen_van": [
+    "| Trên 3 đến 4 | 0,32 | 0,16 | 0,40 | 0,32 | - | 0,4 |",
+    "| Trên 3 đến 4 | 60 | 30 | 75 | 60 | - | 75 |"
+   ]
+  },
+  {
+   "nhom": "5",
+   "cao_xep_den": 5.5,
+   "i": 0.4,
+   "q": 75.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:189,195",
+   "nguyen_van": [
+    "| Trên 4 đến 5,5 | 0,4 | 0,32 | 0,50 | 0,40 | - | 0,4 |",
+    "| Trên 4 đến 5,5 | 75 | 37,5 | 90 | 75 | - | 75 |"
+   ]
+  },
+  {
+   "nhom": "6",
+   "cao_xep_den": 1,
+   "i": 0.16,
+   "q": 30.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:185,191",
+   "nguyen_van": [
+    "| Đến 1 | 0,08 | 0,04 | 0,16 | 0,08 | - | 0,1 |",
+    "| Đến 1 | 15 | 7,5 | 30 | 15 | - | 18 |"
+   ]
+  },
+  {
+   "nhom": "6",
+   "cao_xep_den": 2,
+   "i": 0.32,
+   "q": 60.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:186,192",
+   "nguyen_van": [
+    "| Trên 1 đến 2 | 0,16 | 0,08 | 0,32 | 0,2 | - | 0,2 |",
+    "| Trên 1 đến 2 | 30 | 15 | 60 | 36 | - | 36 |"
+   ]
+  },
+  {
+   "nhom": "6",
+   "cao_xep_den": 3,
+   "i": 0.4,
+   "q": 75.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:187,193",
+   "nguyen_van": [
+    "| Trên 2 đến 3 | 0,24 | 0,12 | 0,40 | 0,24 | - | 0,3 |",
+    "| Trên 2 đến 3 | 45 | 22,5 | 75 | 45 | - | 54 |"
+   ]
+  },
+  {
+   "nhom": "6",
+   "cao_xep_den": 4,
+   "i": 0.4,
+   "q": 75.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:188,194",
+   "nguyen_van": [
+    "| Trên 3 đến 4 | 0,32 | 0,16 | 0,40 | 0,32 | - | 0,4 |",
+    "| Trên 3 đến 4 | 60 | 30 | 75 | 60 | - | 75 |"
+   ]
+  },
+  {
+   "nhom": "6",
+   "cao_xep_den": 5.5,
+   "i": 0.5,
+   "q": 90.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:189,195",
+   "nguyen_van": [
+    "| Trên 4 đến 5,5 | 0,4 | 0,32 | 0,50 | 0,40 | - | 0,4 |",
+    "| Trên 4 đến 5,5 | 75 | 37,5 | 90 | 75 | - | 75 |"
+   ]
+  },
+  {
+   "nhom": "7",
+   "cao_xep_den": 1,
+   "i": null,
+   "q": null,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:185,191",
+   "nguyen_van": [
+    "| Đến 1 | 0,08 | 0,04 | 0,16 | 0,08 | - | 0,1 |",
+    "| Đến 1 | 15 | 7,5 | 30 | 15 | - | 18 |"
+   ]
+  },
+  {
+   "nhom": "7",
+   "cao_xep_den": 2,
+   "i": null,
+   "q": null,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:186,192",
+   "nguyen_van": [
+    "| Trên 1 đến 2 | 0,16 | 0,08 | 0,32 | 0,2 | - | 0,2 |",
+    "| Trên 1 đến 2 | 30 | 15 | 60 | 36 | - | 36 |"
+   ]
+  },
+  {
+   "nhom": "7",
+   "cao_xep_den": 3,
+   "i": null,
+   "q": null,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:187,193",
+   "nguyen_van": [
+    "| Trên 2 đến 3 | 0,24 | 0,12 | 0,40 | 0,24 | - | 0,3 |",
+    "| Trên 2 đến 3 | 45 | 22,5 | 75 | 45 | - | 54 |"
+   ]
+  },
+  {
+   "nhom": "7",
+   "cao_xep_den": 4,
+   "i": null,
+   "q": null,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:188,194",
+   "nguyen_van": [
+    "| Trên 3 đến 4 | 0,32 | 0,16 | 0,40 | 0,32 | - | 0,4 |",
+    "| Trên 3 đến 4 | 60 | 30 | 75 | 60 | - | 75 |"
+   ]
+  },
+  {
+   "nhom": "7",
+   "cao_xep_den": 5.5,
+   "i": null,
+   "q": null,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:189,195",
+   "nguyen_van": [
+    "| Trên 4 đến 5,5 | 0,4 | 0,32 | 0,50 | 0,40 | - | 0,4 |",
+    "| Trên 4 đến 5,5 | 75 | 37,5 | 90 | 75 | - | 75 |"
+   ]
+  }
+ ],
+ "bang3": [
+  {
+   "nhom": "1",
+   "cao_tu": 10,
+   "cao_den": 12,
+   "i": 0.09,
+   "q": 12.0,
+   "s": 66.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:214,220,230",
+   "nguyen_van": [
+    "| Từ 10 đến 12 | 0,09 | 0,13 | 0,09 | 0,26 | 0,13 | 0,33 | 0,17 | 0,20 |",
+    "| Từ 10 đến 12 | 12 | 35 | 25 | 70 | 35 | 130 | 65 | 95 |",
+    "| Từ 10 đến 12 | 66 | 132 | 132 | 198 | 238 |"
+   ]
+  },
+  {
+   "nhom": "1",
+   "cao_tu": 12,
+   "cao_den": 14,
+   "i": 0.1,
+   "q": 14.0,
+   "s": 72.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:215,221,231",
+   "nguyen_van": [
+    "| Trên 12 đến 14 | 0,1 | 0,14 | 0,1 | 0,29 | 0,14 | 0,36 | 0,18 | 0,22 |",
+    "| Trên 12 đến 14 | 14 | 40 | 30 | 85 | 45 | 155 | 80 | 115 |",
+    "| Trên 12 đến 14 | 72 | 144 | 144 | 216 | 259 |"
+   ]
+  },
+  {
+   "nhom": "1",
+   "cao_tu": 14,
+   "cao_den": 16,
+   "i": 0.11,
+   "q": 17.0,
+   "s": 78.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:216,222,232",
+   "nguyen_van": [
+    "| Trên 14 đến 16 | 0,11 | 0,16 | 0,11 | 0,31 | 0,16 | 0,39 | 0,2 | 0,25 |",
+    "| Trên 14 đến 16 | 17 | 50 | 35 | 95 | 50 | 180 | 90 | 140 |",
+    "| Trên 14 đến 16 | 78 | 156 | 156 | 230 | 276 |"
+   ]
+  },
+  {
+   "nhom": "1",
+   "cao_tu": 16,
+   "cao_den": 18,
+   "i": 0.12,
+   "q": 20.0,
+   "s": 84.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:217,223,233",
+   "nguyen_van": [
+    "| Trên 16 đến 18 | 0,12 | 0,17 | 0,12 | 0,34 | 0,17 | 0,42 | 0,21 | 0,27 |",
+    "| Trên 16 đến 18 | 20 | 57 | 40 | 115 | 60 | 215 | 105 | 165 |",
+    "| Trên 16 đến 18 | 84 | 168 | 168 | 252 | 303 |"
+   ]
+  },
+  {
+   "nhom": "1",
+   "cao_tu": 18,
+   "cao_den": 20,
+   "i": 0.13,
+   "q": 24.0,
+   "s": 90.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:218,224,234",
+   "nguyen_van": [
+    "| Trên 18 đến 20 | 0,13 | 0,18 | 0,13 | 0,36 | 0,18 | 0,45 | 0,23 | 0,30 |",
+    "| Trên 18 đến 20 | 24 | 65 | 50 | 130 | 65 | 240 | 120 | 195 |",
+    "| Trên 18 đến 20 | 90 | 180 | 180 | 270 | 325 |"
+   ]
+  },
+  {
+   "nhom": "2",
+   "cao_tu": 10,
+   "cao_den": 12,
+   "i": 0.13,
+   "q": 35.0,
+   "s": 132.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:214,220,230",
+   "nguyen_van": [
+    "| Từ 10 đến 12 | 0,09 | 0,13 | 0,09 | 0,26 | 0,13 | 0,33 | 0,17 | 0,20 |",
+    "| Từ 10 đến 12 | 12 | 35 | 25 | 70 | 35 | 130 | 65 | 95 |",
+    "| Từ 10 đến 12 | 66 | 132 | 132 | 198 | 238 |"
+   ]
+  },
+  {
+   "nhom": "2",
+   "cao_tu": 12,
+   "cao_den": 14,
+   "i": 0.14,
+   "q": 40.0,
+   "s": 144.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:215,221,231",
+   "nguyen_van": [
+    "| Trên 12 đến 14 | 0,1 | 0,14 | 0,1 | 0,29 | 0,14 | 0,36 | 0,18 | 0,22 |",
+    "| Trên 12 đến 14 | 14 | 40 | 30 | 85 | 45 | 155 | 80 | 115 |",
+    "| Trên 12 đến 14 | 72 | 144 | 144 | 216 | 259 |"
+   ]
+  },
+  {
+   "nhom": "2",
+   "cao_tu": 14,
+   "cao_den": 16,
+   "i": 0.16,
+   "q": 50.0,
+   "s": 156.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:216,222,232",
+   "nguyen_van": [
+    "| Trên 14 đến 16 | 0,11 | 0,16 | 0,11 | 0,31 | 0,16 | 0,39 | 0,2 | 0,25 |",
+    "| Trên 14 đến 16 | 17 | 50 | 35 | 95 | 50 | 180 | 90 | 140 |",
+    "| Trên 14 đến 16 | 78 | 156 | 156 | 230 | 276 |"
+   ]
+  },
+  {
+   "nhom": "2",
+   "cao_tu": 16,
+   "cao_den": 18,
+   "i": 0.17,
+   "q": 57.0,
+   "s": 168.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:217,223,233",
+   "nguyen_van": [
+    "| Trên 16 đến 18 | 0,12 | 0,17 | 0,12 | 0,34 | 0,17 | 0,42 | 0,21 | 0,27 |",
+    "| Trên 16 đến 18 | 20 | 57 | 40 | 115 | 60 | 215 | 105 | 165 |",
+    "| Trên 16 đến 18 | 84 | 168 | 168 | 252 | 303 |"
+   ]
+  },
+  {
+   "nhom": "2",
+   "cao_tu": 18,
+   "cao_den": 20,
+   "i": 0.18,
+   "q": 65.0,
+   "s": 180.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:218,224,234",
+   "nguyen_van": [
+    "| Trên 18 đến 20 | 0,13 | 0,18 | 0,13 | 0,36 | 0,18 | 0,45 | 0,23 | 0,30 |",
+    "| Trên 18 đến 20 | 24 | 65 | 50 | 130 | 65 | 240 | 120 | 195 |",
+    "| Trên 18 đến 20 | 90 | 180 | 180 | 270 | 325 |"
+   ]
+  },
+  {
+   "nhom": "3",
+   "cao_tu": 10,
+   "cao_den": 12,
+   "i": 0.26,
+   "q": 70.0,
+   "s": 132.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:214,220,230",
+   "nguyen_van": [
+    "| Từ 10 đến 12 | 0,09 | 0,13 | 0,09 | 0,26 | 0,13 | 0,33 | 0,17 | 0,20 |",
+    "| Từ 10 đến 12 | 12 | 35 | 25 | 70 | 35 | 130 | 65 | 95 |",
+    "| Từ 10 đến 12 | 66 | 132 | 132 | 198 | 238 |"
+   ]
+  },
+  {
+   "nhom": "3",
+   "cao_tu": 12,
+   "cao_den": 14,
+   "i": 0.29,
+   "q": 85.0,
+   "s": 144.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:215,221,231",
+   "nguyen_van": [
+    "| Trên 12 đến 14 | 0,1 | 0,14 | 0,1 | 0,29 | 0,14 | 0,36 | 0,18 | 0,22 |",
+    "| Trên 12 đến 14 | 14 | 40 | 30 | 85 | 45 | 155 | 80 | 115 |",
+    "| Trên 12 đến 14 | 72 | 144 | 144 | 216 | 259 |"
+   ]
+  },
+  {
+   "nhom": "3",
+   "cao_tu": 14,
+   "cao_den": 16,
+   "i": 0.31,
+   "q": 95.0,
+   "s": 156.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:216,222,232",
+   "nguyen_van": [
+    "| Trên 14 đến 16 | 0,11 | 0,16 | 0,11 | 0,31 | 0,16 | 0,39 | 0,2 | 0,25 |",
+    "| Trên 14 đến 16 | 17 | 50 | 35 | 95 | 50 | 180 | 90 | 140 |",
+    "| Trên 14 đến 16 | 78 | 156 | 156 | 230 | 276 |"
+   ]
+  },
+  {
+   "nhom": "3",
+   "cao_tu": 16,
+   "cao_den": 18,
+   "i": 0.34,
+   "q": 115.0,
+   "s": 168.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:217,223,233",
+   "nguyen_van": [
+    "| Trên 16 đến 18 | 0,12 | 0,17 | 0,12 | 0,34 | 0,17 | 0,42 | 0,21 | 0,27 |",
+    "| Trên 16 đến 18 | 20 | 57 | 40 | 115 | 60 | 215 | 105 | 165 |",
+    "| Trên 16 đến 18 | 84 | 168 | 168 | 252 | 303 |"
+   ]
+  },
+  {
+   "nhom": "3",
+   "cao_tu": 18,
+   "cao_den": 20,
+   "i": 0.36,
+   "q": 130.0,
+   "s": 180.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:218,224,234",
+   "nguyen_van": [
+    "| Trên 18 đến 20 | 0,13 | 0,18 | 0,13 | 0,36 | 0,18 | 0,45 | 0,23 | 0,30 |",
+    "| Trên 18 đến 20 | 24 | 65 | 50 | 130 | 65 | 240 | 120 | 195 |",
+    "| Trên 18 đến 20 | 90 | 180 | 180 | 270 | 325 |"
+   ]
+  },
+  {
+   "nhom": "4.1",
+   "cao_tu": 10,
+   "cao_den": 12,
+   "i": 0.33,
+   "q": 130.0,
+   "s": 198.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:214,220,230",
+   "nguyen_van": [
+    "| Từ 10 đến 12 | 0,09 | 0,13 | 0,09 | 0,26 | 0,13 | 0,33 | 0,17 | 0,20 |",
+    "| Từ 10 đến 12 | 12 | 35 | 25 | 70 | 35 | 130 | 65 | 95 |",
+    "| Từ 10 đến 12 | 66 | 132 | 132 | 198 | 238 |"
+   ]
+  },
+  {
+   "nhom": "4.1",
+   "cao_tu": 12,
+   "cao_den": 14,
+   "i": 0.36,
+   "q": 155.0,
+   "s": 216.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:215,221,231",
+   "nguyen_van": [
+    "| Trên 12 đến 14 | 0,1 | 0,14 | 0,1 | 0,29 | 0,14 | 0,36 | 0,18 | 0,22 |",
+    "| Trên 12 đến 14 | 14 | 40 | 30 | 85 | 45 | 155 | 80 | 115 |",
+    "| Trên 12 đến 14 | 72 | 144 | 144 | 216 | 259 |"
+   ]
+  },
+  {
+   "nhom": "4.1",
+   "cao_tu": 14,
+   "cao_den": 16,
+   "i": 0.39,
+   "q": 180.0,
+   "s": 230.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:216,222,232",
+   "nguyen_van": [
+    "| Trên 14 đến 16 | 0,11 | 0,16 | 0,11 | 0,31 | 0,16 | 0,39 | 0,2 | 0,25 |",
+    "| Trên 14 đến 16 | 17 | 50 | 35 | 95 | 50 | 180 | 90 | 140 |",
+    "| Trên 14 đến 16 | 78 | 156 | 156 | 230 | 276 |"
+   ]
+  },
+  {
+   "nhom": "4.1",
+   "cao_tu": 16,
+   "cao_den": 18,
+   "i": 0.42,
+   "q": 215.0,
+   "s": 252.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:217,223,233",
+   "nguyen_van": [
+    "| Trên 16 đến 18 | 0,12 | 0,17 | 0,12 | 0,34 | 0,17 | 0,42 | 0,21 | 0,27 |",
+    "| Trên 16 đến 18 | 20 | 57 | 40 | 115 | 60 | 215 | 105 | 165 |",
+    "| Trên 16 đến 18 | 84 | 168 | 168 | 252 | 303 |"
+   ]
+  },
+  {
+   "nhom": "4.1",
+   "cao_tu": 18,
+   "cao_den": 20,
+   "i": 0.45,
+   "q": 240.0,
+   "s": 270.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:218,224,234",
+   "nguyen_van": [
+    "| Trên 18 đến 20 | 0,13 | 0,18 | 0,13 | 0,36 | 0,18 | 0,45 | 0,23 | 0,30 |",
+    "| Trên 18 đến 20 | 24 | 65 | 50 | 130 | 65 | 240 | 120 | 195 |",
+    "| Trên 18 đến 20 | 90 | 180 | 180 | 270 | 325 |"
+   ]
+  }
+ ],
+ "b1": [
+  {
+   "dn": 20,
+   "d_tinh": 20.25,
+   "a": [
+    1.643,
+    1.15,
+    0.98
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:615",
+   "nguyen_van": "| 20 | 20,25 | 1,643 | 1,15 | 0,98 |"
+  },
+  {
+   "dn": 25,
+   "d_tinh": 26.0,
+   "a": [
+    0.4367,
+    0.306,
+    0.261
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:616",
+   "nguyen_van": "| 25 | 26 | 0,4367 | 0,306 | 0,261 |"
+  },
+  {
+   "dn": 32,
+   "d_tinh": 34.75,
+   "a": [
+    0.09386,
+    0.0656,
+    0.059
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:617",
+   "nguyen_van": "| 32 | 34,75 | 0,09386 | 0,0656 | 0,059 |"
+  },
+  {
+   "dn": 40,
+   "d_tinh": 40.0,
+   "a": [
+    0.04453,
+    0.0312,
+    0.0277
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:618",
+   "nguyen_van": "| 40 | 40 | 0,04453 | 0,0312 | 0,0277 |"
+  },
+  {
+   "dn": 50,
+   "d_tinh": 52.0,
+   "a": [
+    0.01108,
+    0.0078,
+    0.00698
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:619",
+   "nguyen_van": "| 50 | 52 | 0,01108 | 0,0078 | 0,00698 |"
+  },
+  {
+   "dn": 70,
+   "d_tinh": 67.0,
+   "a": [
+    0.002893,
+    0.00202,
+    0.00187
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:620",
+   "nguyen_van": "| 70 | 67 | 0,002893 | 0,00202 | 0,00187 |"
+  },
+  {
+   "dn": 80,
+   "d_tinh": 79.5,
+   "a": [
+    0.001168,
+    0.00082,
+    0.000755
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:621",
+   "nguyen_van": "| 80 | 79,5 | 0,001168 | 0,00082 | 0,000755 |"
+  },
+  {
+   "dn": 100,
+   "d_tinh": 105.0,
+   "a": [
+    0.0002674,
+    0.000187,
+    null
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:622",
+   "nguyen_van": "| 100 | 105 | 0,0002674 | 0,000187 | - |"
+  },
+  {
+   "dn": 125,
+   "d_tinh": 130.0,
+   "a": [
+    8.623e-05,
+    6.05e-05,
+    null
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:623",
+   "nguyen_van": "| 125 | 130 | 0,00008623 | 0,0000605 | - |"
+  },
+  {
+   "dn": 150,
+   "d_tinh": 155.0,
+   "a": [
+    3.395e-05,
+    2.38e-05,
+    null
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:624",
+   "nguyen_van": "| 150 | 155 | 0,00003395 | 0,0000238 | - |"
+  }
+ ],
+ "b2": [
+  {
+   "loai": "han_dien",
+   "dn": 15,
+   "od": 18.0,
+   "day": 2.0,
+   "kt": 0.0755,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:630",
+   "nguyen_van": "| Ống thép hàn điện | 15 | 18 | 2,0 | 0,0755 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 20,
+   "od": 25.0,
+   "day": 2.0,
+   "kt": 0.75,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:631",
+   "nguyen_van": "| Ống thép hàn điện | 20 | 25 | 2,0 | 0,75 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 25,
+   "od": 32.0,
+   "day": 2.2,
+   "kt": 3.44,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:632",
+   "nguyen_van": "| Ống thép hàn điện | 25 | 32 | 2,2 | 3,44 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 32,
+   "od": 40.0,
+   "day": 2.2,
+   "kt": 13.97,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:633",
+   "nguyen_van": "| Ống thép hàn điện | 32 | 40 | 2,2 | 13,97 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 40,
+   "od": 45.0,
+   "day": 2.2,
+   "kt": 28.7,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:634",
+   "nguyen_van": "| Ống thép hàn điện | 40 | 45 | 2,2 | 28,7 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 50,
+   "od": 57.0,
+   "day": 2.5,
+   "kt": 110.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:635",
+   "nguyen_van": "| Ống thép hàn điện | 50 | 57 | 2,5 | 110 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 65,
+   "od": 76.0,
+   "day": 2.8,
+   "kt": 572.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:636",
+   "nguyen_van": "| Ống thép hàn điện | 65 | 76 | 2,8 | 572 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 80,
+   "od": 89.0,
+   "day": 2.8,
+   "kt": 1429.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:637",
+   "nguyen_van": "| Ống thép hàn điện | 80 | 89 | 2,8 | 1429 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 100,
+   "od": 108.0,
+   "day": 2.8,
+   "kt": 4322.0,
+   "ngoai_nha": false,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:638",
+   "nguyen_van": "| Ống thép hàn điện | 100 | 108 | 2,8 | 4322 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 100,
+   "od": 108.0,
+   "day": 3.0,
+   "kt": 4231.0,
+   "ngoai_nha": false,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:639",
+   "nguyen_van": "| Ống thép hàn điện | 100 | 108 | 3,0 | 4231 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 100,
+   "od": 114.0,
+   "day": 2.8,
+   "kt": 5872.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:640",
+   "nguyen_van": "| Ống thép hàn điện | 100 | 114 | 2,8 | 5872 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 100,
+   "od": 114.0,
+   "day": 3.0,
+   "kt": 5757.0,
+   "ngoai_nha": true,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:641",
+   "nguyen_van": "| Ống thép hàn điện | 100 | 114* | 3,0* | 5757 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 125,
+   "od": 133.0,
+   "day": 3.2,
+   "kt": 13530.0,
+   "ngoai_nha": false,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:642",
+   "nguyen_van": "| Ống thép hàn điện | 125 | 133 | 3,2 | 13530 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 125,
+   "od": 133.0,
+   "day": 3.5,
+   "kt": 13190.0,
+   "ngoai_nha": true,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:643",
+   "nguyen_van": "| Ống thép hàn điện | 125 | 133* | 3,5* | 13190 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 125,
+   "od": 140.0,
+   "day": 3.2,
+   "kt": 18070.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:644",
+   "nguyen_van": "| Ống thép hàn điện | 125 | 140 | 3,2 | 18070 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 150,
+   "od": 152.0,
+   "day": 3.2,
+   "kt": 28690.0,
+   "ngoai_nha": false,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:645",
+   "nguyen_van": "| Ống thép hàn điện | 150 | 152 | 3,2 | 28690 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 150,
+   "od": 159.0,
+   "day": 3.2,
+   "kt": 36920.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:646",
+   "nguyen_van": "| Ống thép hàn điện | 150 | 159 | 3,2 | 36920 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 150,
+   "od": 159.0,
+   "day": 4.0,
+   "kt": 34880.0,
+   "ngoai_nha": true,
+   "mac_dinh": false,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:647",
+   "nguyen_van": "| Ống thép hàn điện | 150 | 159* | 4,0* | 34880 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 200,
+   "od": 219.0,
+   "day": 4.0,
+   "kt": 209900.0,
+   "ngoai_nha": true,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:648",
+   "nguyen_van": "| Ống thép hàn điện | 200 | 219* | 4,0* | 209900 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 250,
+   "od": 273.0,
+   "day": 4.0,
+   "kt": 711300.0,
+   "ngoai_nha": true,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:649",
+   "nguyen_van": "| Ống thép hàn điện | 250 | 273* | 4,0* | 711300 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 300,
+   "od": 325.0,
+   "day": 4.0,
+   "kt": 1856000.0,
+   "ngoai_nha": true,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:650",
+   "nguyen_van": "| Ống thép hàn điện | 300 | 325* | 4,0* | 1856000 |"
+  },
+  {
+   "loai": "han_dien",
+   "dn": 350,
+   "od": 377.0,
+   "day": 5.0,
+   "kt": 4062000.0,
+   "ngoai_nha": true,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:651",
+   "nguyen_van": "| Ống thép hàn điện | 350 | 377* | 5,0* | 4062000 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 15,
+   "od": 21.3,
+   "day": 2.5,
+   "kt": 0.18,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:652",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 15 | 21,3 | 2,5 | 0,18 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 20,
+   "od": 26.8,
+   "day": 2.5,
+   "kt": 0.926,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:653",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 20 | 26,8 | 2,5 | 0,926 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 25,
+   "od": 33.5,
+   "day": 2.8,
+   "kt": 3.65,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:654",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 25 | 33,5 | 2,8 | 3,65 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 32,
+   "od": 42.3,
+   "day": 2.8,
+   "kt": 16.5,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:655",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 32 | 42,3 | 2,8 | 16,5 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 40,
+   "od": 48.0,
+   "day": 3.0,
+   "kt": 34.5,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:656",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 40 | 48 | 3,0 | 34,5 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 50,
+   "od": 60.0,
+   "day": 3.0,
+   "kt": 135.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:657",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 50 | 60 | 3,0 | 135 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 65,
+   "od": 75.5,
+   "day": 3.2,
+   "kt": 517.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:658",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 65 | 75,5 | 3,2 | 517 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 80,
+   "od": 88.5,
+   "day": 3.5,
+   "kt": 1262.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:659",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 80 | 88,5 | 3,5 | 1262 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 90,
+   "od": 101.0,
+   "day": 3.5,
+   "kt": 2725.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:660",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 90 | 101 | 3,5 | 2725 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 100,
+   "od": 114.0,
+   "day": 4.0,
+   "kt": 5205.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:661",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 100 | 114 | 4,0 | 5205 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 125,
+   "od": 140.0,
+   "day": 4.0,
+   "kt": 16940.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:662",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 125 | 140 | 4,0 | 16940 |"
+  },
+  {
+   "loai": "khi_nuoc",
+   "dn": 150,
+   "od": 165.0,
+   "day": 4.0,
+   "kt": 43000.0,
+   "ngoai_nha": false,
+   "mac_dinh": true,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:663",
+   "nguyen_van": "| Đường ống thép dẫn khí và nước | 150 | 165 | 4,0 | 43000 |"
+  }
+ ],
+ "b2_chu_thich": {
+  "sao_la_ngoai_nha": true,
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:667",
+  "nguyen_van": "CHÚ THÍCH: Các ống có thông số được đánh dấu bằng \"*\" được sử dụng trong các mạng đường cấp nước bên ngoài."
+ },
+ "b3": {
+  "tu_05": [
+   {
+    "dn": 20,
+    "so_dau": 1
+   },
+   {
+    "dn": 25,
+    "so_dau": 3
+   },
+   {
+    "dn": 32,
+    "so_dau": 5
+   },
+   {
+    "dn": 40,
+    "so_dau": 9
+   },
+   {
+    "dn": 50,
+    "so_dau": 18
+   },
+   {
+    "dn": 65,
+    "dn_bang": 70,
+    "so_dau": 28
+   },
+   {
+    "dn": 80,
+    "so_dau": 46
+   },
+   {
+    "dn": 100,
+    "so_dau": 80
+   },
+   {
+    "dn": 125,
+    "so_dau": 150
+   },
+   {
+    "dn": 150,
+    "so_dau": null,
+    "ghi_chu": "Trên 150"
+   }
+  ],
+  "den_05": [
+   {
+    "dn": 25,
+    "so_dau": 2
+   },
+   {
+    "dn": 32,
+    "so_dau": 3
+   },
+   {
+    "dn": 40,
+    "so_dau": 5
+   },
+   {
+    "dn": 50,
+    "so_dau": 10
+   },
+   {
+    "dn": 65,
+    "dn_bang": 70,
+    "so_dau": 20
+   },
+   {
+    "dn": 80,
+    "so_dau": 36
+   },
+   {
+    "dn": 100,
+    "so_dau": 75
+   },
+   {
+    "dn": 125,
+    "so_dau": 140
+   },
+   {
+    "dn": 150,
+    "so_dau": null,
+    "ghi_chu": "Trên 140"
+   }
+  ],
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:779,781,782",
+  "nguyen_van": [
+   "| Đường kính của ống, DN | 20 | 25 | 32 | 40 | 50 | 70 | 80 | 100 | 125 | 150 |",
+   "| Số lượng đầu phun nước có áp suất 0,5 MPa trở lên | 1 | 3 | 5 | 9 | 18 | 28 | 46 | 80 | 150 | Trên 150 |",
+   "| Số lượng đầu phun có áp suất đến 0,5 MPa | - | 2 | 3 | 5 | 10 | 20 | 36 | 75 | 140 | Trên 140 |"
+  ]
+ },
+ "h5": [
+  {
+   "doi_tuong": "1. Nhà chung cư, nhà ở tập thể",
+   "dieu_kien": "≤ 16 tầng, khi hành lang chung dài ≤ 10 m",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:148",
+   "nguyen_van": "| ≤ 16 tầng, khi hành lang chung dài ≤ 10 m | 1 | 2,5 |"
+  },
+  {
+   "doi_tuong": "1. Nhà chung cư, nhà ở tập thể",
+   "dieu_kien": "≤ 16 tầng, khi hành lang chung dài > 10 m",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:149",
+   "nguyen_van": "| ≤ 16 tầng, khi hành lang chung dài > 10 m | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "1. Nhà chung cư, nhà ở tập thể",
+   "dieu_kien": "> 16 và ≤ 25 tầng, khi hành lang chung dài ≤ 10 m",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:150",
+   "nguyen_van": "| > 16 và ≤ 25 tầng, khi hành lang chung dài ≤ 10 m | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "1. Nhà chung cư, nhà ở tập thể",
+   "dieu_kien": "> 16 và ≤ 25 tầng, khi hành lang chung dài > 10 m",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:151",
+   "nguyen_van": "| > 16 và ≤ 25 tầng, khi hành lang chung dài > 10 m | 3 | 2,5 |"
+  },
+  {
+   "doi_tuong": "2. Nhà hành chính (1)",
+   "dieu_kien": "≤ 10 tầng và khối tích ≤ 25 000 m³",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:153",
+   "nguyen_van": "| ≤ 10 tầng và khối tích ≤ 25 000 m³ | 1 | 2,5 |"
+  },
+  {
+   "doi_tuong": "2. Nhà hành chính (1)",
+   "dieu_kien": "≤ 10 tầng và khối tích > 25 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:154",
+   "nguyen_van": "| ≤ 10 tầng và khối tích > 25 000 m³ | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "2. Nhà hành chính (1)",
+   "dieu_kien": "> 10 tầng và khối tích ≤ 25 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:155",
+   "nguyen_van": "| > 10 tầng và khối tích ≤ 25 000 m³ | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "2. Nhà hành chính (1)",
+   "dieu_kien": "> 10 tầng và khối tích > 25 000 m³",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:156",
+   "nguyen_van": "| > 10 tầng và khối tích > 25 000 m³ | 3 | 2,5 |"
+  },
+  {
+   "doi_tuong": "3. Phòng câu lạc bộ có sân khấu, nhà hát, rạp chiếu phim, phòng có trang bị thiết bị nghe nhìn (sinh hoạt, hội thảo và tương tự)",
+   "dieu_kien": "≤ 300 chỗ",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:158",
+   "nguyen_van": "| ≤ 300 chỗ | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "3. Phòng câu lạc bộ có sân khấu, nhà hát, rạp chiếu phim, phòng có trang bị thiết bị nghe nhìn (sinh hoạt, hội thảo và tương tự)",
+   "dieu_kien": "> 300 chỗ",
+   "so_tia": 2,
+   "q": 5.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:159",
+   "nguyen_van": "| > 300 chỗ | 2 | 5,0 |"
+  },
+  {
+   "doi_tuong": "4. Ký túc xá và nhà công cộng (ngoại trừ mục 2, 3) (2)",
+   "dieu_kien": "≤ 10 tầng và khối tích ≤ 25 000 m³",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:161",
+   "nguyen_van": "| ≤ 10 tầng và khối tích ≤ 25 000 m³ | 1 | 2,5 |"
+  },
+  {
+   "doi_tuong": "4. Ký túc xá và nhà công cộng (ngoại trừ mục 2, 3) (2)",
+   "dieu_kien": "≤ 10 tầng và khối tích > 25 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:162",
+   "nguyen_van": "| ≤ 10 tầng và khối tích > 25 000 m³ | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "4. Ký túc xá và nhà công cộng (ngoại trừ mục 2, 3) (2)",
+   "dieu_kien": "> 10 tầng và khối tích ≤ 25 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:163",
+   "nguyen_van": "| > 10 tầng và khối tích ≤ 25 000 m³ | 2 | 2,5 |"
+  },
+  {
+   "doi_tuong": "4. Ký túc xá và nhà công cộng (ngoại trừ mục 2, 3) (2)",
+   "dieu_kien": "> 10 tầng và khối tích > 25 000 m³",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:164",
+   "nguyen_van": "| > 10 tầng và khối tích > 25 000 m³ | 3 | 2,5 |"
+  },
+  {
+   "doi_tuong": "5. Nhà hành chính – phụ trợ của công trình công nghiệp có khối tích",
+   "dieu_kien": "≤ 25 000 m³",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:166",
+   "nguyen_van": "| ≤ 25 000 m³ | 1 | 2,5 |"
+  },
+  {
+   "doi_tuong": "5. Nhà hành chính – phụ trợ của công trình công nghiệp có khối tích",
+   "dieu_kien": "> 25 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:167",
+   "nguyen_van": "| > 25 000 m³ | 2 | 2,5 |"
+  }
+ ],
+ "h6": [
+  {
+   "bac_chiu_lua": "I, II",
+   "hang": "A, B, C",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "≤ 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:175",
+   "nguyen_van": "| I, II | A, B, C | S0, S1 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "I, II",
+   "hang": "A, B, C",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "> 150",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:175",
+   "nguyen_van": "| I, II | A, B, C | S0, S1 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "I, II",
+   "hang": "D, E",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "≤ 150",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:176",
+   "nguyen_van": "| I, II | D, E | Không quy định | 1 × 2,5 | 1 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "I, II",
+   "hang": "D, E",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "> 150",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:176",
+   "nguyen_van": "| I, II | D, E | Không quy định | 1 × 2,5 | 1 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "III",
+   "hang": "A, B, C",
+   "cap_ket_cau": "S0",
+   "khoi_tich": "≤ 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:177",
+   "nguyen_van": "| III | A, B, C | S0 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "III",
+   "hang": "A, B, C",
+   "cap_ket_cau": "S0",
+   "khoi_tich": "> 150",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:177",
+   "nguyen_van": "| III | A, B, C | S0 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "III",
+   "hang": "D, E",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "≤ 150",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:178",
+   "nguyen_van": "| III | D, E | S0, S1 | 1 × 2,5 | 2 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "III",
+   "hang": "D, E",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "> 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:178",
+   "nguyen_van": "| III | D, E | S0, S1 | 1 × 2,5 | 2 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "A, B",
+   "cap_ket_cau": "S0",
+   "khoi_tich": "≤ 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:179",
+   "nguyen_van": "| IV | A, B | S0 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "A, B",
+   "cap_ket_cau": "S0",
+   "khoi_tich": "> 150",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:179",
+   "nguyen_van": "| IV | A, B | S0 | 2 × 2,5 | 3 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "C",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "≤ 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:180",
+   "nguyen_van": "| IV | C | S0, S1 | 2 × 2,5 | 2 × 5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "C",
+   "cap_ket_cau": "S0, S1",
+   "khoi_tich": "> 150",
+   "so_tia": 2,
+   "q": 5.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:180",
+   "nguyen_van": "| IV | C | S0, S1 | 2 × 2,5 | 2 × 5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "C",
+   "cap_ket_cau": "S2, S3",
+   "khoi_tich": "≤ 150",
+   "so_tia": 3,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:181",
+   "nguyen_van": "| IV | C | S2, S3 | 3 × 2,5 | 4 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "C",
+   "cap_ket_cau": "S2, S3",
+   "khoi_tich": "> 150",
+   "so_tia": 4,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:181",
+   "nguyen_van": "| IV | C | S2, S3 | 3 × 2,5 | 4 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "D, E",
+   "cap_ket_cau": "S0, S1, S2, S3",
+   "khoi_tich": "≤ 150",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:182",
+   "nguyen_van": "| IV | D, E | S0, S1, S2, S3 | 1 × 2,5 | 2 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "IV",
+   "hang": "D, E",
+   "cap_ket_cau": "S0, S1, S2, S3",
+   "khoi_tich": "> 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:182",
+   "nguyen_van": "| IV | D, E | S0, S1, S2, S3 | 1 × 2,5 | 2 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "V",
+   "hang": "C",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "≤ 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:183",
+   "nguyen_van": "| V | C | Không quy định | 2 × 2,5 | 2 × 5 |"
+  },
+  {
+   "bac_chiu_lua": "V",
+   "hang": "C",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "> 150",
+   "so_tia": 2,
+   "q": 5.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:183",
+   "nguyen_van": "| V | C | Không quy định | 2 × 2,5 | 2 × 5 |"
+  },
+  {
+   "bac_chiu_lua": "V",
+   "hang": "D, E",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "≤ 150",
+   "so_tia": 1,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:184",
+   "nguyen_van": "| V | D, E | Không quy định | 1 × 2,5 | 2 × 2,5 |"
+  },
+  {
+   "bac_chiu_lua": "V",
+   "hang": "D, E",
+   "cap_ket_cau": "Không quy định",
+   "khoi_tich": "> 150",
+   "so_tia": 2,
+   "q": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:184",
+   "nguyen_van": "| V | D, E | Không quy định | 1 × 2,5 | 2 × 2,5 |"
+  }
+ ],
+ "h6_don_vi_khoi_tich": {
+  "don_vi": "1 000 m³",
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:173",
+  "nguyen_van": "**Bảng H.6 – Số tia phun chữa cháy và lưu lượng nước tối thiểu cho chữa cháy trong nhà đối với nhà sản xuất và nhà kho** (nhà có chiều cao PCCC đến 50 m; theo khối tích nhà, 1 000 m³; mỗi ô là số tia × L/s cho một tia)"
+ },
+ "h7": [
+  {
+   "dn_hong": 50,
+   "cao_tia": 6.0,
+   "lang": 16,
+   "q": 2.6,
+   "p": [
+    0.092,
+    0.096,
+    0.1
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:189",
+   "nguyen_van": "| 6 | - | - | 2,6 | 0,092 / 0,096 / 0,100 | 3,4 | 0,088 / 0,096 / 0,104 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 6.0,
+   "lang": 19,
+   "q": 3.4,
+   "p": [
+    0.088,
+    0.096,
+    0.104
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:189",
+   "nguyen_van": "| 6 | - | - | 2,6 | 0,092 / 0,096 / 0,100 | 3,4 | 0,088 / 0,096 / 0,104 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 8.0,
+   "lang": 16,
+   "q": 2.9,
+   "p": [
+    0.12,
+    0.125,
+    0.13
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:190",
+   "nguyen_van": "| 8 | - | - | 2,9 | 0,120 / 0,125 / 0,130 | 4,1 | 0,129 / 0,138 / 0,148 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 8.0,
+   "lang": 19,
+   "q": 4.1,
+   "p": [
+    0.129,
+    0.138,
+    0.148
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:190",
+   "nguyen_van": "| 8 | - | - | 2,9 | 0,120 / 0,125 / 0,130 | 4,1 | 0,129 / 0,138 / 0,148 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 10.0,
+   "lang": 16,
+   "q": 3.3,
+   "p": [
+    0.151,
+    0.157,
+    0.164
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:191",
+   "nguyen_van": "| 10 | - | - | 3,3 | 0,151 / 0,157 / 0,164 | 4,6 | 0,160 / 0,173 / 0,185 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 10.0,
+   "lang": 19,
+   "q": 4.6,
+   "p": [
+    0.16,
+    0.173,
+    0.185
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:191",
+   "nguyen_van": "| 10 | - | - | 3,3 | 0,151 / 0,157 / 0,164 | 4,6 | 0,160 / 0,173 / 0,185 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 12.0,
+   "lang": 13,
+   "q": 2.6,
+   "p": [
+    0.202,
+    0.206,
+    0.21
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:192",
+   "nguyen_van": "| 12 | 2,6 | 0,202 / 0,206 / 0,210 | 3,7 | 0,192 / 0,196 / 0,210 | 5,2 | 0,206 / 0,223 / 0,240 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 12.0,
+   "lang": 16,
+   "q": 3.7,
+   "p": [
+    0.192,
+    0.196,
+    0.21
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:192",
+   "nguyen_van": "| 12 | 2,6 | 0,202 / 0,206 / 0,210 | 3,7 | 0,192 / 0,196 / 0,210 | 5,2 | 0,206 / 0,223 / 0,240 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 12.0,
+   "lang": 19,
+   "q": 5.2,
+   "p": [
+    0.206,
+    0.223,
+    0.24
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:192",
+   "nguyen_van": "| 12 | 2,6 | 0,202 / 0,206 / 0,210 | 3,7 | 0,192 / 0,196 / 0,210 | 5,2 | 0,206 / 0,223 / 0,240 |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 14.0,
+   "lang": 13,
+   "q": 2.8,
+   "p": [
+    0.236,
+    0.241,
+    0.245
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:193",
+   "nguyen_van": "| 14 | 2,8 | 0,236 / 0,241 / 0,245 | 4,2 | 0,248 / 0,255 / 0,263 | - | - |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 14.0,
+   "lang": 16,
+   "q": 4.2,
+   "p": [
+    0.248,
+    0.255,
+    0.263
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:193",
+   "nguyen_van": "| 14 | 2,8 | 0,236 / 0,241 / 0,245 | 4,2 | 0,248 / 0,255 / 0,263 | - | - |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 16.0,
+   "lang": 13,
+   "q": 3.2,
+   "p": [
+    0.316,
+    0.322,
+    0.328
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:194",
+   "nguyen_van": "| 16 | 3,2 | 0,316 / 0,322 / 0,328 | 4,6 | 0,293 / 0,300 / 0,318 | - | - |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 16.0,
+   "lang": 16,
+   "q": 4.6,
+   "p": [
+    0.293,
+    0.3,
+    0.318
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:194",
+   "nguyen_van": "| 16 | 3,2 | 0,316 / 0,322 / 0,328 | 4,6 | 0,293 / 0,300 / 0,318 | - | - |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 18.0,
+   "lang": 13,
+   "q": 3.6,
+   "p": [
+    0.39,
+    0.398,
+    0.406
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:195",
+   "nguyen_van": "| 18 | 3,6 | 0,390 / 0,398 / 0,406 | 5,1 | 0,360 / 0,380 / 0,400 | - | - |"
+  },
+  {
+   "dn_hong": 50,
+   "cao_tia": 18.0,
+   "lang": 16,
+   "q": 5.1,
+   "p": [
+    0.36,
+    0.38,
+    0.4
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:195",
+   "nguyen_van": "| 18 | 3,6 | 0,390 / 0,398 / 0,406 | 5,1 | 0,360 / 0,380 / 0,400 | - | - |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 6.0,
+   "lang": 16,
+   "q": 2.6,
+   "p": [
+    0.088,
+    0.089,
+    0.09
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:197",
+   "nguyen_van": "| 6 | - | - | 2,6 | 0,088 / 0,089 / 0,090 | 3,4 | 0,078 / 0,080 / 0,083 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 6.0,
+   "lang": 19,
+   "q": 3.4,
+   "p": [
+    0.078,
+    0.08,
+    0.083
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:197",
+   "nguyen_van": "| 6 | - | - | 2,6 | 0,088 / 0,089 / 0,090 | 3,4 | 0,078 / 0,080 / 0,083 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 8.0,
+   "lang": 16,
+   "q": 2.9,
+   "p": [
+    0.11,
+    0.112,
+    0.114
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:198",
+   "nguyen_van": "| 8 | - | - | 2,9 | 0,110 / 0,112 / 0,114 | 4,1 | 0,114 / 0,117 / 0,121 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 8.0,
+   "lang": 19,
+   "q": 4.1,
+   "p": [
+    0.114,
+    0.117,
+    0.121
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:198",
+   "nguyen_van": "| 8 | - | - | 2,9 | 0,110 / 0,112 / 0,114 | 4,1 | 0,114 / 0,117 / 0,121 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 10.0,
+   "lang": 16,
+   "q": 3.3,
+   "p": [
+    0.14,
+    0.143,
+    0.146
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:199",
+   "nguyen_van": "| 10 | - | - | 3,3 | 0,140 / 0,143 / 0,146 | 4,6 | 0,143 / 0,147 / 0,151 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 10.0,
+   "lang": 19,
+   "q": 4.6,
+   "p": [
+    0.143,
+    0.147,
+    0.151
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:199",
+   "nguyen_van": "| 10 | - | - | 3,3 | 0,140 / 0,143 / 0,146 | 4,6 | 0,143 / 0,147 / 0,151 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 12.0,
+   "lang": 13,
+   "q": 2.6,
+   "p": [
+    0.198,
+    0.199,
+    0.201
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:200",
+   "nguyen_van": "| 12 | 2,6 | 0,198 / 0,199 / 0,201 | 3,7 | 0,180 / 0,183 / 0,186 | 5,2 | 0,182 / 0,190 / 0,199 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 12.0,
+   "lang": 16,
+   "q": 3.7,
+   "p": [
+    0.18,
+    0.183,
+    0.186
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:200",
+   "nguyen_van": "| 12 | 2,6 | 0,198 / 0,199 / 0,201 | 3,7 | 0,180 / 0,183 / 0,186 | 5,2 | 0,182 / 0,190 / 0,199 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 12.0,
+   "lang": 19,
+   "q": 5.2,
+   "p": [
+    0.182,
+    0.19,
+    0.199
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:200",
+   "nguyen_van": "| 12 | 2,6 | 0,198 / 0,199 / 0,201 | 3,7 | 0,180 / 0,183 / 0,186 | 5,2 | 0,182 / 0,190 / 0,199 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 14.0,
+   "lang": 13,
+   "q": 2.8,
+   "p": [
+    0.23,
+    0.231,
+    0.233
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:201",
+   "nguyen_van": "| 14 | 2,8 | 0,23 / 0,231 / 0,233 | 4,2 | 0,230 / 0,233 / 0,235 | 5,7 | 0,218 / 0,224 / 0,230 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 14.0,
+   "lang": 16,
+   "q": 4.2,
+   "p": [
+    0.23,
+    0.233,
+    0.235
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:201",
+   "nguyen_van": "| 14 | 2,8 | 0,23 / 0,231 / 0,233 | 4,2 | 0,230 / 0,233 / 0,235 | 5,7 | 0,218 / 0,224 / 0,230 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 14.0,
+   "lang": 19,
+   "q": 5.7,
+   "p": [
+    0.218,
+    0.224,
+    0.23
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:201",
+   "nguyen_van": "| 14 | 2,8 | 0,23 / 0,231 / 0,233 | 4,2 | 0,230 / 0,233 / 0,235 | 5,7 | 0,218 / 0,224 / 0,230 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 16.0,
+   "lang": 13,
+   "q": 3.2,
+   "p": [
+    0.31,
+    0.313,
+    0.315
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:202",
+   "nguyen_van": "| 16 | 3,2 | 0,31 / 0,313 / 0,315 | 4,6 | 0,276 / 0,280 / 0,284 | 6,3 | 0,266 / 0,273 / 0,280 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 16.0,
+   "lang": 16,
+   "q": 4.6,
+   "p": [
+    0.276,
+    0.28,
+    0.284
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:202",
+   "nguyen_van": "| 16 | 3,2 | 0,31 / 0,313 / 0,315 | 4,6 | 0,276 / 0,280 / 0,284 | 6,3 | 0,266 / 0,273 / 0,280 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 16.0,
+   "lang": 19,
+   "q": 6.3,
+   "p": [
+    0.266,
+    0.273,
+    0.28
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:202",
+   "nguyen_van": "| 16 | 3,2 | 0,31 / 0,313 / 0,315 | 4,6 | 0,276 / 0,280 / 0,284 | 6,3 | 0,266 / 0,273 / 0,280 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 18.0,
+   "lang": 13,
+   "q": 3.6,
+   "p": [
+    0.38,
+    0.383,
+    0.385
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:203",
+   "nguyen_van": "| 18 | 3,6 | 0,38 / 0,383 / 0,385 | 5,1 | 0,338 / 0,342 / 0,346 | 7,0 | 0,329 / 0,338 / 0,348 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 18.0,
+   "lang": 16,
+   "q": 5.1,
+   "p": [
+    0.338,
+    0.342,
+    0.346
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:203",
+   "nguyen_van": "| 18 | 3,6 | 0,38 / 0,383 / 0,385 | 5,1 | 0,338 / 0,342 / 0,346 | 7,0 | 0,329 / 0,338 / 0,348 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 18.0,
+   "lang": 19,
+   "q": 7.0,
+   "p": [
+    0.329,
+    0.338,
+    0.348
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:203",
+   "nguyen_van": "| 18 | 3,6 | 0,38 / 0,383 / 0,385 | 5,1 | 0,338 / 0,342 / 0,346 | 7,0 | 0,329 / 0,338 / 0,348 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 20.0,
+   "lang": 13,
+   "q": 4.0,
+   "p": [
+    0.464,
+    0.467,
+    0.47
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:204",
+   "nguyen_van": "| 20 | 4,0 | 0,464 / 0,467 / 0,470 | 5,6 | 0,412 / 0,424 / 0,418 | 7,5 | 0,372 / 0,385 / 0,397 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 20.0,
+   "lang": 16,
+   "q": 5.6,
+   "p": [
+    0.412,
+    0.424,
+    0.418
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:204",
+   "nguyen_van": "| 20 | 4,0 | 0,464 / 0,467 / 0,470 | 5,6 | 0,412 / 0,424 / 0,418 | 7,5 | 0,372 / 0,385 / 0,397 |"
+  },
+  {
+   "dn_hong": 65,
+   "cao_tia": 20.0,
+   "lang": 19,
+   "q": 7.5,
+   "p": [
+    0.372,
+    0.385,
+    0.397
+   ],
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:204",
+   "nguyen_van": "| 20 | 4,0 | 0,464 / 0,467 / 0,470 | 5,6 | 0,412 / 0,424 / 0,418 | 7,5 | 0,372 / 0,385 / 0,397 |"
+  }
+ ],
+ "h7_cot_p": {
+  "chieu_dai_voi": [
+   10,
+   15,
+   20
+  ],
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:187",
+  "nguyen_van": "Mỗi ô là lưu lượng lăng phun (L/s), sau đó là áp suất (MPa) của họng nước chữa cháy với chiều dài cuộn vòi 10 m / 15 m / 20 m. Đường kính đầu lăng phun 13 mm, 16 mm, 19 mm. Họng nước chữa cháy DN 50:"
+ },
+ "h5_them": [
+  {
+   "doi_tuong": "Hầm đường bộ (H.5 CHÚ THÍCH 1)",
+   "dieu_kien": "01 tia cho 01 điểm cháy",
+   "so_tia": 1,
+   "q": 5.0,
+   "q_them": 0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:170",
+   "nguyen_van": "CHÚ THÍCH 1: Số tia phun nước và lưu lượng nước cho chữa cháy trong hầm đường bộ phải lấy tương ứng tối thiểu là 01 tia phun chữa cháy cho 01 điểm cháy, mỗi tia 5 L/s."
+  },
+  {
+   "doi_tuong": "Nhà để xe ô tô dạng kín (H.5 CHÚ THÍCH 2)",
+   "dieu_kien": "thể tích khoang cháy từ 500 đến 5 000 m³",
+   "so_tia": 2,
+   "q": 2.5,
+   "q_them": 0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:171",
+   "nguyen_van": "CHÚ THÍCH 2: Số lượng lăng phun chữa cháy và lưu lượng nước tối thiểu cho một tia phun chữa cháy bên trong các nhà để xe ô tô dạng kín phải đảm bảo như sau: khi thể tích khoang cháy từ 500 đến 5 000 m³: 2 lăng phun và 2,5 L/s cho một tia phun; khi thể tích khoang cháy lớn hơn 5 000 m³: 2 lăng phun và 5 L/s cho một tia phun. Cho phép không đặt đường ống cấp nước chữa cháy bên trong đối với các nhà để xe ô tô một và hai tầng dạng ngăn có lối ra ngoài trời trực tiếp từ từng ngăn."
+  },
+  {
+   "doi_tuong": "Nhà để xe ô tô dạng kín (H.5 CHÚ THÍCH 2)",
+   "dieu_kien": "thể tích khoang cháy lớn hơn 5 000 m³",
+   "so_tia": 2,
+   "q": 5.0,
+   "q_them": 0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:171",
+   "nguyen_van": "CHÚ THÍCH 2: Số lượng lăng phun chữa cháy và lưu lượng nước tối thiểu cho một tia phun chữa cháy bên trong các nhà để xe ô tô dạng kín phải đảm bảo như sau: khi thể tích khoang cháy từ 500 đến 5 000 m³: 2 lăng phun và 2,5 L/s cho một tia phun; khi thể tích khoang cháy lớn hơn 5 000 m³: 2 lăng phun và 5 L/s cho một tia phun. Cho phép không đặt đường ống cấp nước chữa cháy bên trong đối với các nhà để xe ô tô một và hai tầng dạng ngăn có lối ra ngoài trời trực tiếp từ từng ngăn."
+  },
+  {
+   "doi_tuong": "Nhà công cộng — phần nhà ở chiều cao PCCC trên 50 m (H.2.2)",
+   "dieu_kien": "tính công suất bơm và nước dự trữ",
+   "so_tia": 4,
+   "q": 2.5,
+   "q_them": 0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:207",
+   "nguyen_van": "**H.2.2** Để tính toán công suất máy bơm và lượng nước dự trữ cho chữa cháy, số tia nước và lưu lượng nước cho chữa cháy trong nhà công cộng đối với phần nhà nằm ở chiều cao PCCC trên 50 m phải lấy tương ứng là 4 tia, mỗi tia 2,5 L/s, đối với nhà nhóm F5 hạng nguy hiểm cháy nổ A, B, C có chiều cao PCCC trên 50 m lấy tương ứng là 4 tia, mỗi tia 5 L/s."
+  },
+  {
+   "doi_tuong": "Nhà nhóm F5 hạng A, B, C chiều cao PCCC trên 50 m (H.2.2)",
+   "dieu_kien": "tính công suất bơm và nước dự trữ",
+   "so_tia": 4,
+   "q": 5.0,
+   "q_them": 0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:207",
+   "nguyen_van": "**H.2.2** Để tính toán công suất máy bơm và lượng nước dự trữ cho chữa cháy, số tia nước và lưu lượng nước cho chữa cháy trong nhà công cộng đối với phần nhà nằm ở chiều cao PCCC trên 50 m phải lấy tương ứng là 4 tia, mỗi tia 2,5 L/s, đối với nhà nhóm F5 hạng nguy hiểm cháy nổ A, B, C có chiều cao PCCC trên 50 m lấy tương ứng là 4 tia, mỗi tia 5 L/s."
+  },
+  {
+   "doi_tuong": "Nhà sản xuất, nhà kho kết cấu dễ hư hỏng khi chịu lửa (H.2.3 gạch 1)",
+   "dieu_kien": "thép không bảo vệ chống cháy bậc III, IV (S2, S3) hoặc kết cấu gỗ: tăng thêm so với Bảng H.6",
+   "so_tia": null,
+   "q": null,
+   "q_them": 5.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:208,209",
+   "nguyen_van": [
+    "**H.2.3** Đối với nhà sản xuất và nhà kho sử dụng dạng kết cấu dễ bị hư hỏng khi chịu tác động của lửa, theo tương ứng với Bảng H.6, lưu lượng nước tối thiểu để tính toán công suất máy bơm và lượng nước dự trữ cho chữa cháy xác định theo Bảng H.6 phải được tăng thêm tùy từng trường hợp như sau:",
+    "- Khi sử dụng kết cấu thép không được bảo vệ chống cháy trong các nhà bậc chịu lửa III, IV (nhóm S2, S3), cũng như kết cấu gỗ tự nhiên hoặc gỗ ép (trong trường hợp này là gỗ đã qua xử lý bảo vệ chống cháy), phải tăng thêm 5 L/s;"
+   ]
+  },
+  {
+   "doi_tuong": "Nhà sản xuất, nhà kho kết cấu dễ hư hỏng khi chịu lửa (H.2.3 gạch 2)",
+   "dieu_kien": "chất cháy bao quanh, bậc IV (S2, S3), khối tích đến 10 000 m³ (lớn hơn: thêm 5 L/s mỗi 100 000 m³ hoặc phần lẻ)",
+   "so_tia": null,
+   "q": null,
+   "q_them": 5.0,
+   "q_them_moi_100000_m3": 5.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:208,210",
+   "nguyen_van": [
+    "**H.2.3** Đối với nhà sản xuất và nhà kho sử dụng dạng kết cấu dễ bị hư hỏng khi chịu tác động của lửa, theo tương ứng với Bảng H.6, lưu lượng nước tối thiểu để tính toán công suất máy bơm và lượng nước dự trữ cho chữa cháy xác định theo Bảng H.6 phải được tăng thêm tùy từng trường hợp như sau:",
+    "- Khi sử dụng vật liệu là chất cháy bao quanh cấu trúc nhà bậc chịu lửa IV (nhóm S2, S3), phải tăng thêm 5 L/s với nhà có khối tích đến 10 000 m³. Khi nhà có khối tích lớn hơn 10 000 m³ thì phải tăng thêm 5 L/s cho mỗi 100 000 m³ tăng thêm hoặc phần lẻ của 100 000 m³ tăng thêm."
+   ]
+  }
+ ],
+ "_mo_ta_h5_them": "so_tia / q = null: dòng chỉ đặt lưu lượng tăng thêm q_them (TL_HONG_Q_THEM), giữ số tia và q đã chọn từ Bảng H.6.",
+ "h27": [
+  {
+   "loai_nha": "nha_den_50",
+   "cao_tia_min": 6.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,215",
+   "nguyen_van": [
+    "**H.2.7** Áp suất tự do của họng nước chữa cháy phải bảo đảm cho chiều cao của tia nước đặc cần thiết để chữa cháy vào mọi thời điểm trong ngày đối với khu vực cao nhất và xa nhất. Chiều cao tối thiểu và bán kính hoạt động của tia nước đặc chữa cháy phải bằng chiều cao của khu vực, tính từ sàn đến điểm cao nhất của xà (trần), nhưng không nhỏ hơn các giá trị sau:",
+    "- Đối với nhà ở, nhà công cộng, nhà sản xuất và nhà phụ trợ của công trình công nghiệp có chiều cao PCCC đến 50 m không nhỏ hơn **6 m**;"
+   ]
+  },
+  {
+   "loai_nha": "nha_o_tren_50",
+   "cao_tia_min": 8.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,216",
+   "nguyen_van": [
+    "**H.2.7** Áp suất tự do của họng nước chữa cháy phải bảo đảm cho chiều cao của tia nước đặc cần thiết để chữa cháy vào mọi thời điểm trong ngày đối với khu vực cao nhất và xa nhất. Chiều cao tối thiểu và bán kính hoạt động của tia nước đặc chữa cháy phải bằng chiều cao của khu vực, tính từ sàn đến điểm cao nhất của xà (trần), nhưng không nhỏ hơn các giá trị sau:",
+    "- Đối với nhà ở có chiều cao PCCC trên 50 m không nhỏ hơn **8 m**;"
+   ]
+  },
+  {
+   "loai_nha": "cong_cong_tren_50",
+   "cao_tia_min": 16.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,217",
+   "nguyen_van": [
+    "**H.2.7** Áp suất tự do của họng nước chữa cháy phải bảo đảm cho chiều cao của tia nước đặc cần thiết để chữa cháy vào mọi thời điểm trong ngày đối với khu vực cao nhất và xa nhất. Chiều cao tối thiểu và bán kính hoạt động của tia nước đặc chữa cháy phải bằng chiều cao của khu vực, tính từ sàn đến điểm cao nhất của xà (trần), nhưng không nhỏ hơn các giá trị sau:",
+    "- Đối với nhà công cộng, nhà sản xuất và nhà phụ trợ của công trình công nghiệp có chiều cao PCCC trên 50 m không nhỏ hơn **16 m**;"
+   ]
+  },
+  {
+   "loai_nha": "ham_duong_bo",
+   "cao_tia_min": 6.0,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,218",
+   "nguyen_van": [
+    "**H.2.7** Áp suất tự do của họng nước chữa cháy phải bảo đảm cho chiều cao của tia nước đặc cần thiết để chữa cháy vào mọi thời điểm trong ngày đối với khu vực cao nhất và xa nhất. Chiều cao tối thiểu và bán kính hoạt động của tia nước đặc chữa cháy phải bằng chiều cao của khu vực, tính từ sàn đến điểm cao nhất của xà (trần), nhưng không nhỏ hơn các giá trị sau:",
+    "- Đối với hầm đường bộ không nhỏ hơn **6 m**."
+   ]
+  }
+ ],
+ "h212_cao_van": {
+  "gia_tri": 1.2,
+  "dung_sai": 0.15,
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:231",
+  "nguyen_van": "**H.2.12** Các họng nước chữa cháy được lắp đặt sao cho miệng họng nằm ở độ cao **1,20 m ± 0,15 m** so với mặt sàn và đặt trong các tủ chữa cháy, được dán niêm phong. Đối với họng nước chữa cháy kép, cho phép lắp đặt 1 họng nằm trên 1 họng nằm dưới, khi đó họng nằm dưới phải lắp có chiều cao không nhỏ hơn 1,0 m tính từ mặt sàn."
+ },
+ "kp_voi": [
+  {
+   "dn_hong": 50,
+   "d_voi": 50,
+   "kp": 0.012,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:18",
+   "nguyen_van": "| 50 mm | 0,012 |"
+  },
+  {
+   "dn_hong": 65,
+   "d_voi": 66,
+   "kp": 0.00385,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:19",
+   "nguyen_van": "| 66 mm | 0,00385 |"
+  }
+ ],
+ "bang2_ct3": {
+  "tang_moi_2m": 0.1,
+  "buoc_m": 2,
+  "tu_cao": 10,
+  "cao_xep_den": 5.5,
+  "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:203",
+  "nguyen_van": "CHÚ THÍCH 3: Đối với nhà kho có chiều cao sắp xếp vật liệu, hàng hóa đến 5,5 m và chiều cao phòng hơn 10 m, lưu lượng và cường độ phun nước và dung dịch chất tạo bọt trong nhóm nguy cơ phát sinh cháy cháy nhóm 5, 6, 7 phải tăng 10% cho mỗi 2 m chiều cao tăng thêm của phòng."
+ },
+ "pla_ct4": [
+  {
+   "nhom": "2",
+   "muc": "tren_1400",
+   "he_so": 1.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:503,505",
+   "nguyen_van": [
+    "CHÚ THÍCH 4: Đối với nhóm nguy cơ phát sinh cháy nhóm 2, lưu lượng và cường độ phun nước hoặc dung dịch chất tạo bọt phải được tăng lên so với các giá trị tiêu chuẩn được đưa ra trong Bảng 1 cho nhóm nguy cơ phát sinh cháy nhóm 2, không nhỏ hơn:",
+    "- 1,5 lần khi tải trọng cháy trên 1400 MJ/m2;"
+   ]
+  },
+  {
+   "nhom": "2",
+   "muc": "tren_2200",
+   "he_so": 2.5,
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:503,507",
+   "nguyen_van": [
+    "CHÚ THÍCH 4: Đối với nhóm nguy cơ phát sinh cháy nhóm 2, lưu lượng và cường độ phun nước hoặc dung dịch chất tạo bọt phải được tăng lên so với các giá trị tiêu chuẩn được đưa ra trong Bảng 1 cho nhóm nguy cơ phát sinh cháy nhóm 2, không nhỏ hơn:",
+    "- 2,5 lần khi tải trọng cháy cụ thể trên 2200 MJ/m2."
+   ]
+  }
+ ],
+ "nguong": {
+  "v_max": {
+   "gia_tri": 10.0,
+   "don_vi": "m/s",
+   "kiem": "K5",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:543",
+   "nguyen_van": "- Đường kính ống được thiết kế cho các phần khác nhau của mạng đường ống phải đảm bảo vận tốc của nước và dung dịch chất tạo bọt trong đường ống không vượt quá 10 m/s và không quá 2,8 m/s trong ống hút; đường kính của đường ống hút được xác định bằng tính toán thủy lực liên quan tới họng hút của máy bơm chữa cháy được sử dụng;"
+  },
+  "v_max_hut": {
+   "gia_tri": 2.8,
+   "don_vi": "m/s",
+   "kiem": "K5",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:543",
+   "nguyen_van": "- Đường kính ống được thiết kế cho các phần khác nhau của mạng đường ống phải đảm bảo vận tốc của nước và dung dịch chất tạo bọt trong đường ống không vượt quá 10 m/s và không quá 2,8 m/s trong ống hút; đường kính của đường ống hút được xác định bằng tính toán thủy lực liên quan tới họng hút của máy bơm chữa cháy được sử dụng;"
+  },
+  "p_dau_max": {
+   "gia_tri": 1.0,
+   "don_vi": "MPa",
+   "kiem": "K6, K6b",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:244",
+   "nguyen_van": "**5.1.4** Áp suất tối đa của đầu phun nước và bọt không được vượt quá 1 MPa, trừ khi có quy định khác đối với đối tượng được bảo vệ cụ thể hoặc nhóm đối tượng tương tự bởi các tài liệu kỹ thuật."
+  },
+  "p_bdk_max": {
+   "gia_tri": 1.0,
+   "don_vi": "MPa",
+   "kiem": "K8",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:874",
+   "nguyen_van": "**B.3.14** Việc tính toán được thực hiện sao cho áp suất tại bộ điều khiển không vượt quá 1 MPa, trừ khi có quy định khác theo thông số kỹ thuật."
+  },
+  "p_hong_ket_hop_max": {
+   "gia_tri": 0.4,
+   "don_vi": "MPa",
+   "kiem": "K10",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:360",
+   "nguyen_van": "**5.2.23** Khi kết hợp với hệ thống họng nước chữa cháy trong nhà thì áp suất tại họng nước không được vượt quá 0,4 MPa; trường hợp áp suất tại họng nước chữa cháy lớn hơn thì phải có giải pháp giảm áp bảo đảm theo yêu cầu."
+  },
+  "kc_dau_min": {
+   "gia_tri": 1.5,
+   "don_vi": "m",
+   "kiem": "K13",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:358",
+   "nguyen_van": "Khoảng cách giữa các đầu phun không được nhỏ hơn 1,5 m (theo phương ngang)."
+  },
+  "p_van_hong_max": {
+   "gia_tri": 0.45,
+   "don_vi": "MPa",
+   "kiem": "K17",
+   "ghi_chu": "số đầu tiên in đậm của H.2.6 (0,45 MPa)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:213",
+   "nguyen_van": "**H.2.6** Áp suất thủy tĩnh trong hệ thống nước sinh hoạt – chữa cháy đo tại các thiết bị vệ sinh – kỹ thuật đặt ở mức nước thấp nhất không được vượt quá **0,45 MPa**. Khi tính toán, nếu áp suất trong hệ thống chữa cháy vượt quá 0,45 MPa thì phải lắp đặt mạng hệ thống chữa cháy riêng. Áp suất thủy tĩnh của hệ thống chữa cháy riêng biệt đo tại họng nước chữa cháy đặt ở mức nước thấp nhất không được vượt quá **0,6 MPa**. Khi áp suất giữa van và đầu nối của họng nước chữa cháy lớn hơn 0,45 MPa thì phải có giải pháp giảm áp lực dư."
+  },
+  "dn_hong_chung_min": {
+   "gia_tri": 65.0,
+   "don_vi": "DN",
+   "kiem": "K14",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:234",
+   "nguyen_van": "**H.2.15** Tại các khu vực được bảo vệ bằng hệ thống chữa cháy tự động, cho phép lắp đặt họng nước chữa cháy trong nhà trên các đường ống DN 65 hoặc lớn hơn, sau cụm van điều khiển của hệ thống sprinkler bằng nước."
+  },
+  "q_tia_dn50_max": {
+   "gia_tri": 4.0,
+   "don_vi": "l/s",
+   "kiem": "K15",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:220",
+   "nguyen_van": "CHÚ THÍCH 2: Để nhận tia nước đặc lưu lượng đến 4 L/s thì sử dụng họng nước chữa cháy DN 50, đối với lưu lượng lớn hơn phải sử dụng họng DN 65. Khi luận chứng kinh tế – kỹ thuật cho phép thì được dùng họng nước chữa cháy DN 50 cho lưu lượng trên 4 L/s."
+  },
+  "so_tia_tu_max": {
+   "gia_tri": 2.0,
+   "don_vi": "tia",
+   "kiem": "K16",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:229",
+   "nguyen_van": "CHÚ THÍCH 2: Số tia nước từ mỗi tủ không được lớn hơn 2."
+  },
+  "t_ngoai_nha_h": {
+   "gia_tri": 3.0,
+   "don_vi": "h",
+   "dung": "TL_T_NGOAI mặc định (H.1.3.3)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:101",
+   "nguyen_van": "**H.1.3.3** Thời gian chữa cháy phải lấy là **3 h**, ngoại trừ những quy định dưới đây:"
+  },
+  "t_hong_rieng_h": {
+   "gia_tri": 1.0,
+   "don_vi": "h",
+   "dung": "bể khi chỉ có họng (H.2.9)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:222",
+   "nguyen_van": "**H.2.9** Đối với nhà, công trình chỉ trang bị hệ thống họng nước chữa cháy trong nhà thì thời gian làm việc của họng nước là **1 h**. Đối với hệ thống họng nước chữa cháy trong nhà của các nhà, công trình có trang bị hệ thống chữa cháy tự động bằng nước thì thời gian làm việc của họng nước lấy bằng thời gian làm việc của hệ thống chữa cháy tự động."
+  },
+  "cuc_bo_ti_le": {
+   "gia_tri": 0.2,
+   "don_vi": "—",
+   "dung": "PCB = 0,2·ΣPDĐ (B.3.13)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:872",
+   "nguyen_van": "**B.3.13** Trong tính toán gần đúng, tổn thất cục bộ (bao gồm cả tổn thất trong bộ điều khiển) được giả định bằng 20% tổn thất dọc đường mạng lưới đường ống; không cần tính trong trường hợp hệ thống chữa cháy tự động bằng bọt khi nồng độ của dung dịch chất tạo bọt đến 10%."
+  }
+ },
+ "_mo_ta_nguong": "Ngưỡng kiểm K1–K17 (KE_HOACH_THUY_LUC.md mục 4.9) và thời gian: bổ sung ngoài lược đồ 6.1 để mã đọc thay vì viết cứng trị số quy chuẩn.",
+ "k_dau_phun": {
+  "gal_min_l_s": 0.0630902,
+  "psi_mpa": 0.00689476,
+  "bar_mpa": 0.1,
+  "tcvn_nhan": 10,
+  "pho_bien_gpm": [
+   5.6,
+   8.0,
+   11.2,
+   16.8,
+   25.2
+  ],
+  "nguon": "định nghĩa đơn vị (khảo sát F mục 5.1; B.2.2 q = 10·K·√P; trùng kTuGpm của 04_BACKEND/shared/src/thuy_luc.ts:66) — không phải điều khoản; K phổ biến là catalogue tham khảo"
+ },
+ "quet": {
+  "layer_ong_co": [
+   "ONG",
+   "PIPE",
+   "SPRINKLER",
+   "SPK"
+  ],
+  "layer_ong_bo": [
+   "GIO",
+   "DUCT",
+   "THAI",
+   "XA",
+   "DIEN",
+   "CAP",
+   "THOAT",
+   "TT",
+   "SODO"
+  ],
+  "khoi_dau_phun": [
+   "SPRINKLER",
+   "SPRINKLE",
+   "DAU PHUN",
+   "DAUPHUN",
+   "SPR"
+  ],
+  "khoi_tu_hong": [
+   "HVT",
+   "TU CHUA CHAY",
+   "HONG NUOC",
+   "TU PCCC"
+  ],
+  "khoi_ong_dung": [
+   "ONG DUNG",
+   "ONGDUNG",
+   "RISER"
+  ],
+  "nguon": "quy ước plugin (không phải quy chuẩn) — người dùng sửa được"
+ }
+}

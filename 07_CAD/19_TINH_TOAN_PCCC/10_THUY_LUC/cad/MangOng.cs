@@ -1,0 +1,141 @@
+using System; using System.Collections.Generic;
+namespace TKPCCC.TinhToan.ThuyLuc
+{
+    // ===== Dữ liệu thô do TT_QuetMangOng đổ ra. X, Y: m trong HỆ CHUNG = (WCS − gốc tầng) × HeSoMet.
+    //       Z: m, NaN = chưa biết; nghĩa theo DauVaoMang.ZThatTuyetDoi (mặc định false = so với SÀN tầng; true = tuyệt đối, chỉ áp cho NguonZ "z") =====
+    public class TangQuet { public int Chi; public string Ten = ""; public double GocX, GocY; /* WCS, đơn vị bản vẽ */
+        public double[] Khung; /* {xmin,ymin,xmax,ymax} WCS đơn vị bản vẽ; null = cả bản vẽ */ public double CaoSan, CaoOng; /* m */ }
+    public class DoanTho { public string Khoa = ""; /* handle + "#" + chỉ số cạnh */ public int Tang; public double X1, Y1, Z1 = double.NaN, X2, Y2, Z2 = double.NaN;
+        public string NguonZ = ""; /* "xdata" | "z" | "" */ public int Dn; public string NguonDn = ""; /* "xdata" "layer" "chu" "nhap" "" */
+        public double KtGhiDe = double.NaN; public bool BoQua; public string Layer = "";
+        public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
+    public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
+        public string NguonK = ""; /* "xdata" "thuoc_tinh" "" */ public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ }
+    public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
+    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
+    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" */ }
+    public class DuLieuQuet
+    {
+        public string BanVe = ""; public double HeSoMet = 1;
+        public List<TangQuet> Tang = new List<TangQuet>();
+        public List<DoanTho> Doan = new List<DoanTho>();
+        public List<DauTho> Dau = new List<DauTho>();
+        public List<HongTho> Hong = new List<HongTho>();
+        public List<OngDungTho> OngDung = new List<OngDungTho>();
+        public List<ChuTho> Chu = new List<ChuTho>();
+        public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
+        public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
+        public List<double[]> UngVienNguon = new List<double[]>(); // {x, y, tang}: tâm block cụm van SPR_VAN_BD / SPR_CTDC (PB day-du G5)
+        public string CachVung = "TuDong";     // "TuDong" | "DaGiac" | "Chon"
+        public List<double[]> DaGiac;          // {x,y} hệ chung; null khi TuDong
+        public int TangVung = -1;
+        public List<string> CanhBao = new List<string>();
+        public int SoOngTrongBlock, SoXref, SoBoQua, SoMInsert, SoDauTrongBlock, SoCung; // SoDauTrongBlock: block không phải đầu nhưng chứa đầu phun (CoThietBi) ⇒ "EXPLODE"
+    }
+
+    // ===== Đồ thị =====
+    public enum LoaiNut { Thuong, DauPhun, Nguon, Hong, OngDung }
+    public class NutMang
+    {
+        public int Id, Tang; public double X, Y, Z;   // Z: m TUYỆT ĐỐI (= CaoSan + cao so với sàn)
+        public LoaiNut Loai;
+        public double K = double.NaN;                 // đầu phun, dạng lõi
+        public double ZDau = double.NaN;              // cao độ tấm phun (đầu phun) / van (họng), m tuyệt đối
+        public int Huong;                             // như DauTho.Huong
+        public string Handle = "", Nhan = "";         // Nhan: số nút trùng bảng (đặt sau khi giải)
+        public List<int> Ke = new List<int>();        // id đoạn kề
+    }
+    public class DoanMang
+    {
+        public int Id, Tu, Toi, Dn; public double L;   // L: m, chiều dài 3D thật
+        public double KtGhiDe = double.NaN;
+        public bool OngDung, NhanhHong;
+        public string Khoa = "", NguonDn = "", Nhan = "";   // Khoa: DoanTho.Khoa | "dung:<tên>#<chỉ số tầng dưới>" | "hong:<handle tủ>" (PB cad N8) — SuaDn dùng
+        public int Khac(int nut) { return nut == Tu ? Toi : Tu; }
+    }
+    public class MangOng
+    {
+        public List<NutMang> Nut = new List<NutMang>();
+        public List<DoanMang> Doan = new List<DoanMang>();
+        public List<TangQuet> Tang = new List<TangQuet>();
+        public int NutNguon = -1;
+        public List<int> NutNguonHong = new List<int>();     // nguồn của mỗi thành phần chỉ có tủ (mạch họng riêng)
+        public List<string> CanhBao = new List<string>();
+        public List<string> DauLe = new List<string>();      // handle đầu phun không nối ống
+        public int SoThanhPhanRoi;                           // thành phần không nối nguồn
+    }
+
+    // ===== Đầu vào bộ giải (ThamSoTl.DocVao điền) =====
+    public class HangB2 { public string Loai = ""; /* "han_dien" | "khi_nuoc" */ public int Dn; public double Od, Day, Kt; public bool NgoaiNha, MacDinh;
+        public string Nguon = ""; public double DTrong() { return Od - 2 * Day; } }
+    public class DoanVeBom { public int Dn; public double L; public bool CaQ; /* đoạn ống góp sát bơm: luôn cả Q */ public bool Hut; public double KtGhiDe = double.NaN; }
+    public class HongTl
+    {
+        public bool Rieng; public int SoTia; public double QTia, QMin1Tia = 2.5, PLang, LVoiH7 = 20, LVoiThuc = 20;
+        public double Kp = double.NaN;                 // NaN ⇒ Bang7336.KpVoi(Dn): DN50 ⇒ 0,012; DN65 (vòi 66 mm) ⇒ 0,00385 (TCVN 4513 6.19) — PB tieu-chuan N4
+        public bool ChiPhanVuot;                       // false = cộng toàn bộ L·q²·Kp (quy tắc người dùng); true = chỉ phần vượt L_H7 (H.2.7 CT1)
+        public int Dn = 50; public double CaoVan = 1.20, LNhanh, DzNguon; // CaoVan: QCVN 10 H.2.12 "1,20 m ± 0,15 m" (PB tieu-chuan N2)
+        public double CaoTia, CaoTiaMin;               // m: chiều cao tia đặc đã chọn (dòng H.7) · tối thiểu H.2.7 theo loại nhà (kiểm K15)
+        public double QThem;                           // l/s cộng thêm H.2.3 (chỉ vào Q bơm + bể, không vào ống)
+    }
+    public class DauVaoMang
+    {
+        public string Nhom = ""; public double CaoPhong = double.NaN, CaoXep = double.NaN;
+        public double I, Qmin, Smin, TPhut, LMax; public string CanCuBang = "";   // ThamSoTl điền (đã gồm hệ số CT3 Bảng 2 / CT4 PL A); GiaiMang KHÔNG tra lại
+        public double KMacDinh;                        // dạng lõi
+        public double Q1 = double.NaN;                 // NaN = tự động Ω·i
+        public double PMinHang = 0.05, OmegaMax = 12;
+        public bool ApDungCt5 = true;                  // Bảng 1 CT5 "có thể giảm" ⇒ tùy chọn (PB tieu-chuan G4)
+        public string CachVung = "TuDong"; public List<double[]> DaGiac; public int TangVung = -1;
+        public string LoaiOng = "khi_nuoc";
+        public Dictionary<int, HangB2> HangOng = new Dictionary<int, HangB2>(); // DN ⇒ hàng B.2 người dùng chọn; thiếu ⇒ Bang7336.OngTheoDn
+        public bool DungA; public int CotNham;          // B.1: 0 lớn nhất, 1 vừa, 2 nhỏ nhất
+        public bool CucBoChiTiet; public double PCB1, PCB2;
+        public double ZBom, ZNuoc;
+        public double ChenhDau;                        // ĐỘ LỚN |Δz| tấm phun – tim ống (m); dấu theo Huong: xuống −, lên +, ngang 0 (PB tieu-chuan N18)
+        public bool ZThatTuyetDoi;                     // Z thật (NguonZ "z", Position.Z) là cao độ tuyệt đối, không cộng CaoSan (PB cad N7)
+        public bool NoiGiao = true;                    // hai ống cắt nhau cùng cao độ ⇒ nối tại giao (PB cad N6)
+        public bool LuonGiaiMang;                      // TL_PP_VONG: true ⇒ mọi khối vòng giải mạng toàn cục (không dùng quy ước ½ Q của B.2.12) — mục 4.3
+        public HongTl Hong;                            // null = không họng
+        public double QNgoai, TNgoaiH = 3;
+        public int SoTruc = 1;                         // số trục cấp từ trạm bơm: 1 ⇒ mọi dòng VeBom cả Q; 2 ⇒ dòng không CaQ mang ½ Q [KBT:24] (PB tieu-chuan N6)
+        public string ViTriBdk = "tram_bom";           // "tram_bom" | "nguon": nơi đặt bộ điều khiển cho K8 (PB tieu-chuan C4)
+        public List<DoanVeBom> VeBom = new List<DoanVeBom>();
+        public double DsNut = 0.05, DsDau = 0.30, DsHong = 1.0, DsOngDung = 0.5, DsChuDn = 0.6;
+        public List<string> CanhBaoVao = new List<string>(); // ThamSoTl.DocVao: ô mặc định cần lưu ý (Z bơm chưa nhập, hệ số CT3…) ⇒ GiaiMang chép vào kq.CanhBao
+        public static DauVaoMang MacDinhQuet() { return new DauVaoMang(); } // chỉ dung sai, cho DungDoThi lúc vừa quét
+    }
+
+    // ===== Kết quả =====
+    public class KqNut { public int Nut; public string Nhan = ""; public LoaiNut Loai; public double Z, P, QDau, QBen; /* QBen: Q nhánh bên vào nút */
+        public string CanCu = "", GhiChu = ""; }
+    public class KqDoan { public int Doan = -1; /* -1 = đoạn về bơm */ public string Nhan = ""; public int Dn; public double D, L, Kt = double.NaN, A = double.NaN,
+        Q, V, DeltaP, DeltaZ, PDau, PCuoi; /* PDau: phía xa nguồn; ΔZ = (z_xa − z_gần)/100 MPa */ public bool NuaVong, Dung, VeBom, Hut;
+        public int DuongVong; /* 0 = không; 1 | 2 = đường thứ mấy của khối vòng (mỗi đường ½ Q); một đoạn có thể có 2 dòng: dòng cung cụt + dòng đường 2 */
+        public string CanCu = "", GhiChu = ""; }
+    public class KetQuaMang
+    {
+        public string Ten = "", Nhom = "";                      // tên phương án (PhienThuyLuc.LuuPhuongAn), nhóm đã dùng
+        public List<string> Loi = new List<string>();          // lỗi chặn: còn lỗi thì các số dưới không dùng
+        public List<string> CanhBao = new List<string>();
+        public int DauChuDao = -1; public double Q1, P1, K1;
+        public List<int> DauHoatDong = new List<int>(); public List<double[]> DaGiacVung = new List<double[]>(); /* {x,y,z} để VẼ (bao lồi) */
+        public double Stt, Omega, Smin, I, Qmin, HeSoCt5 = 1, Qyc, Qct, Itb, BuocN, BuocD; public int N; /* BuocN/BuocD: a_n, a_d (m) của Stt */
+        public int NutE = -1, NutM = -1, NutS = -1;             // gốc phần sprinkler; nút n (đầu cung phía vùng, = m khi nối 1 điểm); nút ra của khối vòng vùng
+        public int SoKhoiVong; public List<string> KhoiBo = new List<string>(); // số khối vòng trên đường cấp; mô tả khối vòng đã bỏ (Q = 0)
+        public string CachGiai = "";                            // "cay" | "b212" | "giai_mang" (mục 4.3) — thuyết minh ghi điều khoản theo dạng
+        public double SaiSoKiemCheo = double.NaN;               // |Q_CT(GGA) − Q_CT(đặc tính đóng)|/Q_CT khi kiểm chéo được (cây / B.2.12, cùng P0)
+        public double PNguon, QNguon, PJ;                       // PJ: áp cuối đường ống về bơm, CHƯA cục bộ, CHƯA Z_bơm, CHƯA P_H (so với lõi TS)
+        public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;
+        public string NhanhQbom = "";                           // "Q_CT + QVT" | "Q_yc + QHmin" (nhánh thắng của max, PB tieu-chuan N5)
+        public double ApBoDieuKhien = double.NaN, ApHong = double.NaN;
+        public double ApTuMax = double.NaN, ApDauMax = double.NaN;  // cận trên áp tĩnh-động ở điểm làm việc của MỌI tủ / MỌI đầu quét được (4.8)
+        public List<string> DsTuVuot = new List<string>(), DsDauVuot = new List<string>(); // "handle: P MPa" — K10, K17 / K6b
+        public int TuHong = -1, NutRe = -1;                     // tủ họng bất lợi, nút rẽ họng
+        public bool HongThang;                                  // áp yêu cầu của họng lớn hơn tại nút rẽ
+        public List<KqNut> Nut = new List<KqNut>();             // chỉ phần tính, thứ tự tính (mục 4.9)
+        public List<KqDoan> Doan = new List<KqDoan>();
+        public List<string> PhuongAnDauChuDao = new List<string>(); // so sánh ứng viên (mục 4.6)
+        public SoTinh So;                                       // TrinhBayTl.DienSo điền
+    }
+}
