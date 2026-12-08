@@ -60,3 +60,14 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   A_1 = 0,001108 trong ca mẫu nghi gõ thiếu số 0; MPa↔m theo Z = H/100; cao độ phẳng theo tầng + cote/XData (chưa đọc mái dốc); sơ đồ vẽ cả 3D thật và trục đo
   2D tại điểm chọn; chưa sửa file dùng chung, chưa đụng 20_.
 - Đang chạy: thiết kế `KE_HOACH_THUY_LUC.md` (run `wf_b503d8b7-25a`: kiến trúc sư → 2 phản biện → chỉnh sửa).
+
+## 2026-12-07 → 08 (máy HP) — thiết kế thủy lực + sơ đồ không gian XONG (bản sửa 3)
+- Người dùng chốt 07/12 11:10 (ponytail ultra hỏi cắt phạm vi, người dùng giữ đủ): plugin có màn XEM 3D riêng, xuất CAD là TRỤC ĐO 2D; mạng có tuỳ chọn
+  nhánh cụt + vòng + nhiều tầng tự nối; CÓ chế độ tính nhanh (chép lõi TS); nhập bằng HỘP THOẠI, mỗi dòng nút "?". Sau đó giao toàn quyền, "làm tiếp".
+- Sự cố: workflow thiết kế chết khi phiên VS Code nạp lại (11:08), chạm hạn mức 429 hai lần (11:51, 20:30), phản biện lỗi 503 một lần ⇒ resume theo cache.
+- 3 phản biện (tiêu chuẩn, CAD/C#, đầy đủ/người dùng): 13 CHẶN + 41 NÊN SỬA, bước sửa xác nhận đúng hết: S1 tự soát SAI (UI.dll đã có
+  `[assembly: CommandClass]` ⇒ lớp lệnh UI 19_ phải khai), `HangB2` hai file, bộ giải "hàm mở" mũ ⇒ đổi sang 3 dạng CAY / B212 / GIAI_MANG (GGA
+  Todini–Pilati, cùng công thức PL B, tìm áp nguồn đơn điệu; đặc tính đóng chỉ để kiểm chéo + thuyết minh), kiểm áp max ở nơi áp cao nhất, nhập tầng vào
+  hộp thoại (thẻ Tầng + `PCCC_TT_TANG`), `chonSoDau` theo Ω = Stt/n, bước 0 đủ cho 4 việc sóng 1.
+- Kết quả: `KE_HOACH_THUY_LUC.md` 1663 dòng (45 file, W1–W6, ca vàng 15 TS + G1–G18 + accoreconsole A–H), 9 nhóm câu hỏi người dùng (9.3) chạy mặc định.
+  Script workflow lưu ở `00_QUAN_LY_DU_AN/workflow/` (`tt-thuy-luc-thiet-ke.js`, `tt-thuy-luc-viet-ma.js`).

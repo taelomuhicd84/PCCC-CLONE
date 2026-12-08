@@ -12,6 +12,23 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   R4 đặc tả chuyển lõi `thuy_luc.ts` sang C# → `khao_sat/F_loi_thuy_luc_port.md`; R5 API CAD → `khao_sat/G_api_cad_thuy_luc.md`.
 - Tiếp theo: thiết kế `KE_HOACH_THUY_LUC.md` (+ phản biện) → viết mã trong worktree `tinh-toan-pccc` (cây chính có mã dở S1 báo cháy + 20_ chưa commit,
   không đụng) → review đối kháng + test → merge `main`, commit, push. Bị ngắt: xem file nào trong `khao_sat/` đã có, chạy lại phần thiếu.
+- **Người dùng CHỐT 07/12 11:10 (thắng mọi mặc định trong thiết kế):** (1) plugin có màn XEM 3D RIÊNG; xuất ra CAD là TRỤC ĐO 2D (vẽ phẳng, trông 3D),
+  KHÔNG vẽ 3D thật vào CAD; (2) mạng ống có đủ tuỳ chọn: nhánh cụt, mạng vòng (B.2.12), NHIỀU TẦNG TỰ NỐI ống đứng giữa các mặt bằng;
+  (3) CÓ chế độ tính nhanh không cần bản vẽ (chép lõi `thuy_luc.ts` sang C#, ca vàng khớp web); (4) nhập liệu bằng HỘP THOẠI, mỗi dòng có nút "?".
+  Thiết kế `wf_b503d8b7-25a` CHẾT lúc 11:08 (phiên bị nạp lại, chưa ghi file) ⇒ 11:35 chạy lại `wf_bad37df1-f24` đã kèm 4 điểm này
+  (script `tt-thuy-luc-thiet-ke-v2.js` trong thư mục phiên); kế hoạch ghi dần vào `KE_HOACH_THUY_LUC.md`. Đừng nạp lại cửa sổ VS Code khi workflow đang chạy.
+  11:51 kiến trúc sư chạm hạn mức (429) sau khi ghi xong mục 1; 15:35 chạy lại `wf_efab5105-ea4` (script `workflow/tt-thuy-luc-thiet-ke.js`, giữ mục 1, viết tiếp 2–9).
+- 16:45 THIẾT KẾ XONG: `KE_HOACH_THUY_LUC.md` (141 KB, mục 1–10; 44 file chia W1–W6; 15 điểm mặc định ở 9.3 chờ người dùng chốt cuối đợt).
+  2 phản biện lỗi 503 ⇒ chạy lại (resume `wf_efab5105-ea4`, thêm phản biện 3 "đầy đủ + người dùng + chia việc"), rồi bước sửa.
+- Viết mã: script `workflow/tt-thuy-luc-viet-ma.js` (đã chạy thử với agent giả): sóng 1 W1∥W2∥W3∥W6 (bước 0 trước) → commit mốc → sóng 2 W4∥W5 → mốc →
+  tích hợp + test (build worktree, chay_thu/thu_mcp/kiem_lien_ket với TKPCCC_DU_LIEU) → mốc → review 5 góc Opus max → kiểm chứng đối kháng → sửa, lặp tới
+  khi hết lỗi (≤ 3 vòng) → chốt commit nhánh `tinh-toan-pccc`. Chạy: `Workflow({scriptPath: <script>, args: {chia_viec: <kết quả thiết kế>}})`;
+  bị 429/503 thì resume `resumeFromRunId` (việc đã xong lấy từ cache). Sau đó phiên điều phối merge `main` (chỉ file 19_), sổ sách, push.
+- 07/12 tối: 3 phản biện XONG (13 CHẶN, 41 NÊN SỬA): S1 sai (UI.dll ĐÃ có `[assembly: CommandClass]` ⇒ lệnh UI 19_ phải khai), `HangB2` khai 2 file,
+  bộ giải "hàm mở" lồng nhau tăng theo hàm mũ (treo), mạng vòng chỉ một nút treo + μ ≥ 2 chặn nhà nhiều tầng, kiểm áp max đặt ở chỗ áp thấp nhất,
+  nhập tầng bằng dòng lệnh trái chốt hộp thoại, `chonSoDau` C# còn Ω 12/9, bước 0 chưa đủ song song. Bước sửa chạm 429 (reset 20:30).
+- 08/12 09:05: resume `wf_efab5105-ea4` chỉ chạy bước sửa (effort xhigh, gợi ý bộ giải toàn cục Newton cho vòng / nhiều tầng / nhiều cao độ + giữ B.2.10/B.2.12
+  để trình bày và kiểm chéo). Xong ⇒ commit kế hoạch ⇒ chạy `workflow/tt-thuy-luc-viet-ma.js` với `args.chia_viec` của bước sửa.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
