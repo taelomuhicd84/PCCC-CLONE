@@ -1220,3 +1220,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   Thêm `duoi()` (khấc ô mở ≤ 6 m, khấc lồi ≤ 1,2 m hoặc mỏng sát cột ≤ 2,5 m). Truonghoc 34 vùng 2093,72 m²; nhà phố 4 vùng nhích ở ô cửa, P.102 giữ.
 - V26 truonghoc (08/12, người dùng): sảnh mở trọn một phía ra hành lang bên, không tường bao ⇒ không vùng. Chữ phòng bên lọt điểm chèn không tính
   là tên. `nut14.py`; truonghoc 33 vùng 2047,97 m², nhà phố không đổi.
+- Nhà phố chốt bản cũ (08/12): khấc có hatch tường là tường. `nut16.py`: không duỗi khấc có hatch tường; ô cửa phải có hai má;
+  tâm chữ theo kiểu căn lề (dump `deep2.lsp`). Nhà phố = `kq5`; truonghoc 34 vùng (thêm 26,22 m² cạnh WC chờ xem). `-BOUNDARY` không chạy trong accoreconsole.

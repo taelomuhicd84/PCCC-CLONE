@@ -58,6 +58,20 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   theo phương đó ⇒ bỏ "sảnh mở trọn một phía ra hành lang bên". Truonghoc 33 vùng 2047,97 m² (chỉ V26 đổi); nhà phố 9 / 7 giống `kq13`. DXF mới
   `truonghoc/truonghoc_vung_0812.dxf` (file cũ đang mở nên không ghi đè). CHƯA ghi luật vào `01_TRI_THUC_VE/nhan_dang/cua_thang_khu.md` (ngoài
   phạm vi phiên thử Python): làm khi đưa vào plugin (`SanTamCap.cs` `NoHanhLangBen`).
+- 08/12 trưa: người dùng CHỐT nhà phố = bản cũ `kq5` (khấc ở 4 vùng là tường có hatch tường, không duỗi). Bộ tham khảo
+  `12_KET_QUA/thamkhao/` (ROOM_DETECTION_SPEC: NTS + .NET 8, viết lại từ đầu) đối chiếu ở `thamkhao/DOI_CHIEU.md`; người dùng giao thử ý A + B.
+  `nut16.py` (cùng thư mục `12_KET_QUA/THU_DIEM_NUT_07_12/`; dump mới `deep2.lsp` thêm kiểu căn lề MTEXT 71/42/43, TEXT 11/72/73):
+  (1) `duoi()` KHÔNG duỗi khấc có hatch tường (vòng hatch không SOLID, mảnh 2A/P ≤ 0,6 m, phủ ≥ 20 % túi khấc; hatch sàn ZIGZAG cả tầng loại);
+  (2) ý A: khấc ô cửa chỉ kẻ thẳng khi đường mới nối HAI MÁ tường (mặt tường chạy tiếp ≤ 1 m hoặc gặp cột ở cả hai đầu); khấc góc không
+  dùng luật ô cửa; khấc lồi có cầu cửa / kính / bậc bên trong không duỗi; ngưỡng mỏng sát cột 150 → 160 (V17 dày 150,003);
+  (3) ý B: tâm chữ thật theo kiểu căn lề (thay điểm chèn + tâm ước); tâm rơi vào mặt đã có tên khác mà đầu chữ ở mặt khác ⇒ lấy đầu chữ;
+  `ten_that()` dùng chung (WC theo tên, thang hở, phần nở, sảnh mở); chữ PHÒNG chỉ chặn hành lang bên khi nằm TRONG dải; cảnh báo
+  `nhieu_ten` / `chu_lot_bien_bo_qua` trong json (trường `co`). Kết quả: nhà phố 9 / 7 GIỐNG `kq5`; truonghoc 34 vùng 2074,19 m² = bản trước
+  + 1 mặt 26,22 m² cạnh WC nam (không tên, không thiết bị; trước bị bỏ "WC theo tên" do điểm chèn chữ lọt) — CHỜ người dùng xem.
+  DXF `truonghoc/truonghoc_vung_0812b.dxf`, `nhapho/nhapho_vung_0812.dxf`. TraceBoundary: `-BOUNDARY` KHÔNG chạy trong accoreconsole (lệnh
+  rỗng, cần AutoCAD có màn hình); AutoCAD người dùng đang mở nên không mở thêm. Soạn sẵn `THU_DIEM_NUT_07_12/tb/thu_boundary_*.lsp`
+  (lệnh TBNP / TBTH, 16 / 34 điểm gieo, ghi diện tích + ms) + bản sao dwg, CHỜ người dùng chạy hoặc cho phép chạy trong AutoCAD đang mở.
+  Chưa ghi luật vào `01_TRI_THUC_VE/` (ngoài phạm vi phiên thử Python).
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
