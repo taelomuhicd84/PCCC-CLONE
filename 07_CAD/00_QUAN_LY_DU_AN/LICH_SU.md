@@ -1227,3 +1227,7 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Thử bản vẽ lạ karaoke (08/12): tường là LWPOLYLINE layer `0`, cửa chỉ là khe, tên phòng MTEXT có mã định dạng ⇒ cần nhận layer tường
   theo hình chứ không theo tên, và đọc chữ MTEXT bỏ mã định dạng. Tầng trệt 13 vùng, lầu 1 11 vùng; hành lang lầu 1 hở ra thang ngoài
   nhà (khe vuông góc 2 m không cửa) nên mất vùng.
+- Karaoke vòng 2 (08/12 tối, người dùng soát): hành lang lầu 1 thật ra kín; mất vùng vì nét tường layer 0 và 0.10-140 vẽ CHỒNG thẳng hàng
+  (không giao điểm, mặt phẳng rối) ⇒ gộp nét chồng. Layer `tuong` ở bản vẽ này là cánh cửa (hình chữ nhật mảnh) + nắp đầu tường; bậc thang
+  nằm ở layer tường; cột vẽ khung + X. Hành lang vòng / chữ U chia theo cạnh khối giữa (người dùng khoanh mẫu lầu 1). Các luật này để cờ vì
+  bật mặc định làm truonghoc đổi.

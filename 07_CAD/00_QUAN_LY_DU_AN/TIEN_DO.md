@@ -84,6 +84,22 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   mất vùng (đầu hành lang hở 2 m ra thang thoát nạn ngoài nhà, không cửa, khe vuông góc không thẳng hàng nên không nối); tầng trệt
   P.KỸ THUẬT NƯỚC không vùng (thiếu nét tường phía phải); 2 WC tầng trệt gộp 1 vùng 34,61. DXF nét vùng 0,35 (370 . 35):
   `12_KET_QUA/THU_DIEM_NUT_07_12/karaoke/karaoke_vung_0812.dxf` + ảnh `01_tang_tret.png`, `02_lau1.png`. Chờ người dùng xem.
+- 08/12 tối: người dùng góp ý karaoke (V12 T1 là sảnh ngoài nhà; V13 trong buồng thang; vùng đi vòng ô cửa; WC không vùng; mất P.KỸ THUẬT NƯỚC;
+  mất sảnh sau; lầu 1 hành lang KHÔNG hở; hành lang lầu 1 phải chia: hành lang trên E-D, hành lang dưới C-B, đoạn trái, đoạn phải).
+  `nut17.py` (sinh từ `nut16.py` bằng `patch17.py`, cả hai ở scratchpad `kr\` + bản chép `12_KET_QUA/THU_DIEM_NUT_07_12/karaoke/`):
+  PHU=<regex> layer chung (0.10-140) chỉ là tường khi có nét song song cách 60–350 mm; bỏ nét phụ vẽ chồng tường chính (≤ 5 mm);
+  GỘP nét thẳng hàng chồng nhau (nét chồng không sinh giao điểm ⇒ mat() đi vòng sai — gốc lỗi "mất hành lang lầu 1", không phải hở);
+  cờ BAC (cụm ≥ 3 nét song song đều 150–400 = bậc thang), LA (hình chữ nhật mảnh 15–60 mm dài 500–1300 = cánh cửa ⇒ hết khấc cửa,
+  co_cua nhận cánh này), COTX (khung + dấu X ≤ 1,5 m = cột), VONG (hành lang vòng/chữ U: kéo cạnh khối giữa theo hướng chủ đạo,
+  cắt tại góc lõm có cạnh khối ≥ 3 m tính cả khấc ≤ 300; tia chỉ tới biên gần nhất, lệch 1 mm). Tiền xử lý `tien_xu.py` thêm chữ WC/VS mọi layer.
+  Lệnh: `nut17.py deep3.txt kq_t1 58000 23000 88000 47000 "^(0|tuong)$" "PHU=^0\.10-140$" LA BAC COTX VONG` (lầu 1: 144500 21500 174500 44500).
+  Kết quả: T1 14 vùng (buồng thang, sảnh ngoài, WC bỏ; P.KT nước 8,85; hành lang chia 4), lầu 1 14 vùng (hành lang trên 44,8 / dưới 34,6 /
+  trái 23,85 / phải 30,9). DXF `karaoke_vung_0812b.dxf` (nét 0,35). Còn: hành lang trên lầu 1 lố 1 m × 0,35 m vào ô mở dải phải; T1 sảnh
+  trái bị cắt ngang theo khối giữa (trên dính hành lang trên). Nhà phố giữ nguyên kq5 (lệch 1 mm). Không cờ: truonghoc xem dòng dưới.
+  Bài học: chưa cờ thì truonghoc đổi (mất phòng 80,26, tổng 2074,19 → 2003,03) ⇒ luật GOP/LA/BAC/COTX/VONG để CỜ, chưa tổng quát.
+  Lệnh karaoke đủ cờ: `... "PHU=^0\.10-140$" GOP LA BAC COTX VONG`. Không cờ: nhà phố GIONG kq5; truonghoc 34 vùng trùng kq16 + 1 mảnh
+  8,8 m² "phần nở cạnh hành lang bên" (30080,10319) — đang chạy lại nut16 (`th\cmp16c.txt`) xem do nut17 hay nut16 không ổn định.
+  TIẾP: người dùng xem `karaoke_vung_0812b.dxf`; tìm luật tổng quát thay cờ (nhận layer tường theo hình cho mọi bản vẽ).
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
