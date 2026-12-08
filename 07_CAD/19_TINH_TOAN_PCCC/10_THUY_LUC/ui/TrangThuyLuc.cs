@@ -397,10 +397,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (string.IsNullOrEmpty(PhienThuyLuc.BanVe) || PhienThuyLuc.DuLieu == null) return false;
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return false;
-            // BanVe có thể là đường dẫn đủ hoặc chỉ tên file (hợp đồng không chốt dạng) ⇒ so tên file.
-            string b = System.IO.Path.GetFileName(PhienThuyLuc.BanVe);
-            return !string.Equals(b, System.IO.Path.GetFileName(doc.Name), StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(b, System.IO.Path.GetFileName(doc.Database.Filename ?? ""), StringComparison.OrdinalIgnoreCase);
+            // PhienThuyLuc.BanVe = Document.Name (PCCC_TT_THUYLUC gán), so y như LenhThuyLuc
+            return !string.Equals(PhienThuyLuc.BanVe, doc.Name ?? "", StringComparison.OrdinalIgnoreCase);
         }
 
         static bool CungKhung(double[] a, double[] b)
@@ -606,6 +604,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DuLieuQuet dq = PhienThuyLuc.DuLieu;
             MangOng m = PhienThuyLuc.Mang;
             if (dq == null) { DongQuet("Chưa quét bản vẽ", "Nhập bảng tầng rồi bấm Quét bản vẽ", "TL_QUET", false); return; }
+            bool[] noiNguon = NutNoiNguon(m);
             for (int t = 0; t < dq.Tang.Count; t++)
             {
                 string ten = "Tầng " + dq.Tang[t].Ten + " (sàn " + SoVn.VietGon(dq.Tang[t].CaoSan, 3) + " m): ";
@@ -628,6 +627,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (KeyValuePair<int, double> kv in theoDn)
                     sb.Append(sb.Length > 0 ? "; " : "").Append(kv.Key > 0 ? "DN" + kv.Key : "chưa DN").Append(": ").Append(SoVn.Viet(kv.Value, 1)).Append(" m");
                 DongQuet(ten + "đầu phun", dau.ToString(), "TL_QUET", dau == 0);
+                if (noiNguon != null)
+                {
+                    int nhan = 0, khong = 0;
+                    foreach (NutMang n in m.Nut)
+                        if (n.Loai == LoaiNut.DauPhun && n.Tang == t) { if (noiNguon[n.Id]) nhan++; else khong++; }
+                    DongQuet(ten + "đầu phun nối nguồn sprinkler · không nối", nhan + " · " + khong, "TL_QUET_ROI", khong > 0);
+                }
                 DongQuet(ten + "đoạn ống", doan.ToString(), "TL_QUET", false);
                 DongQuet(ten + "tổng dài theo DN (mặt bằng)", sb.Length > 0 ? sb.ToString() : "—", "TL_QUET", false);
                 DongQuet(ten + "đoạn thiếu DN", thieu.ToString(), "TL_QUET_THIEU_DN", thieu > 0);
@@ -689,6 +695,25 @@ namespace TKPCCC.TinhToan.ThuyLuc
             CapNhatNut();
         }
 
+        // nút cùng thành phần liên thông với nguồn sprinkler (null = chưa có mạng / chưa có nguồn)
+        static bool[] NutNoiNguon(MangOng m)
+        {
+            if (m == null || m.NutNguon < 0 || m.NutNguon >= m.Nut.Count) return null;
+            bool[] da = new bool[m.Nut.Count];
+            Stack<int> s = new Stack<int>();
+            da[m.NutNguon] = true; s.Push(m.NutNguon);
+            while (s.Count > 0)
+            {
+                int u = s.Pop();
+                foreach (int d in m.Nut[u].Ke)
+                {
+                    int v = m.Doan[d].Khac(u);
+                    if (v >= 0 && v < da.Length && !da[v]) { da[v] = true; s.Push(v); }
+                }
+            }
+            return da;
+        }
+
         void ChonH56()
         {
             List<ThamSo> ds = PhienThuyLuc.DsThamSo;
@@ -701,8 +726,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int i = TrangTinhNhanh.ChonTrongBang(this, "QCVN 10:2025 Bảng H.5 / H.6 — chọn dòng", "Chọn dòng đúng đối tượng ⇒ điền Số tia, q tối thiểu 1 tia, lưu lượng tăng thêm.",
                 new string[] { "Bảng", "Đối tượng", "Điều kiện", "Số tia", "q 1 tia (l/s)", "Q thêm (l/s)", "Nguồn" }, hang, -1);
             if (i < 0) return;
-            Dat(ds, "TL_HONG_SO_TIA", h[i].SoTia.ToString(), h[i]);
-            Dat(ds, "TL_HONG_Q_MIN", SoVn.VietGon(h[i].Q, 3), h[i]);
+            // dòng H.2.3 "lưu lượng tăng thêm" không ghi số tia / q (JSON null ⇒ 0): giữ số tia, q đã chọn
+            if (h[i].SoTia > 0) Dat(ds, "TL_HONG_SO_TIA", h[i].SoTia.ToString(), h[i]);
+            if (h[i].Q > 0) Dat(ds, "TL_HONG_Q_MIN", SoVn.VietGon(h[i].Q, 3), h[i]);
             Dat(ds, "TL_HONG_Q_THEM", SoVn.VietGon(h[i].QThem, 3), h[i]);
             SuaThamSo(null);
         }

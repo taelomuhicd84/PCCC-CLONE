@@ -471,7 +471,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         {
                             TangQuet t = Tang(o.Tang);
                             ni = TaoNut(o.Tang, o.X, o.Y, t.CaoSan + CaoOng(t));
-                            Bao("Ống đứng " + tn + " tầng " + t.Ten + " không chạm ống.");
+                            if (!GanNguon(o.Tang, o.X, o.Y, 2 * dv.DsDau)) // chân ống đứng tại cụm van nguồn: không phải lỗi vẽ
+                                Bao("Ống đứng " + tn + " tầng " + t.Ten + " không chạm ống.");
                         }
                         if (nut[ni].Loai == LoaiNut.Thuong) nut[ni].Loai = LoaiNut.OngDung;
                         if (nut[ni].Handle == "") nut[ni].Handle = o.Handle;
@@ -733,6 +734,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
 
             static double Sq(double x) { return x * x; }
+            // điểm (tang, x, y) nằm trong r của nguồn chọn tay hoặc một cụm van ứng viên
+            bool GanNguon(int tang, double x, double y, double r)
+            {
+                if (dq.Nguon != null && (int)dq.Nguon[2] == tang && Math.Sqrt(Sq(dq.Nguon[0] - x) + Sq(dq.Nguon[1] - y)) <= r) return true;
+                foreach (double[] p in dq.UngVienNguon)
+                    if ((int)p[2] == tang && Math.Sqrt(Sq(p[0] - x) + Sq(p[1] - y)) <= r) return true;
+                return false;
+            }
         }
     }
 }

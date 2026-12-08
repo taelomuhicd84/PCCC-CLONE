@@ -134,7 +134,7 @@ namespace TKPCCC.TinhToan
                 try
                 {
                     Directory.CreateDirectory(thuMuc);
-                    string f = Path.Combine(thuMuc, ten);
+                    string f = KhongTrung(thuMuc, ten);
                     File.WriteAllText(f, html, new UTF8Encoding(true));
                     return f;
                 }
@@ -142,9 +142,18 @@ namespace TKPCCC.TinhToan
                 catch (IOException) { }
             }
             Directory.CreateDirectory(tam);
-            string ft = Path.Combine(tam, ten);
+            string ft = KhongTrung(tam, ten);
             File.WriteAllText(ft, html, new UTF8Encoding(true));
             return ft;
+        }
+
+        // hai lần tính trong cùng một phút: thêm _2, _3… thay vì ghi đè thuyết minh trước
+        static string KhongTrung(string thuMuc, string ten)
+        {
+            string f = Path.Combine(thuMuc, ten);
+            string goc = Path.GetFileNameWithoutExtension(ten), duoi = Path.GetExtension(ten);
+            for (int i = 2; File.Exists(f); i++) f = Path.Combine(thuMuc, goc + "_" + i + duoi);
+            return f;
         }
 
         public static string ChuNguon(NguonSo n)

@@ -328,7 +328,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     SoVn.Viet(d.PB_m, 2), SoVn.Viet(d.VMax, 2), d.Dat ? "Đạt" : "Không đạt" });
             }
             string ghi = "Ω = " + SoVn.Viet(c.Omega, 3) + " m² (" + c.NguonOmega + "); q1 = " + SoVn.Viet(c.Q1, 3) + " l/s; n tối thiểu = " + c.NMin
-                + (c.Chon != null ? "; gợi ý n = " + c.Chon.N : "");
+                + (c.Chon != null ? "; gợi ý n = " + c.Chon.N : "")
+                + (c.CanhBao.Count > 0 ? " — CẢNH BÁO: " + string.Join("; ", c.CanhBao.ToArray()) : "");
             int i = ChonTrongBang(this, "Chọn số đầu phun vùng tính", ghi,
                 new string[] { "n", "Hàng đủ", "Đầu hàng cuối", "Qsp (l/s)", "Qbơm (l/s)", "PB (m)", "v max (m/s)", "Kết luận" }, hang, macDinh);
             if (i < 0 || c.PhuongAn[i].SoLieu == null) return;

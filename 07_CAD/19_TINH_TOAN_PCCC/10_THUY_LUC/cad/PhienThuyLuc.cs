@@ -10,7 +10,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public static class PhienThuyLuc
     {
-        public static string BanVe = "";
+        public static string BanVe = "";   // = Document.Name của bản vẽ đã quét (đường dẫn đủ khi DWG đã lưu, "Drawing1.dwg" khi chưa)
         public static string ThuMucKq = "";
         public static DuLieuQuet DuLieu; public static MangOng Mang; public static List<ThamSo> DsThamSo;
         public static List<DoanVeBom> VeBom = new List<DoanVeBom>(); public static Dictionary<int, HangB2> HangOng = new Dictionary<int, HangB2>();
@@ -22,6 +22,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static int TangDangChon = -1;
 
         public const string BIEN_THAM_SO = "TKPCCC_TT_THAMSO";
+        static List<string> _canhBaoGhiDe = new List<string>(); // của lần GhiDe gần nhất ⇒ Tinh chép vào DauVao.CanhBaoVao
         const string FILE_TRI_THUC = "10_THUY_LUC.md";
 
         static void PhatDoi()
@@ -47,7 +48,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (cungBanVe) GiuNhap(DsThamSo, moi); // quét lại cùng bản vẽ: giữ ô người dùng đã nhập
             DsThamSo = moi;
             string f = Environment.GetEnvironmentVariable(BIEN_THAM_SO);
-            if (!string.IsNullOrEmpty(f)) ThamSoTl.GhiDe(DsThamSo, f, VeBom, HangOng);
+            _canhBaoGhiDe = new List<string>();
+            if (!string.IsNullOrEmpty(f)) ThamSoTl.GhiDe(DsThamSo, f, VeBom, HangOng, _canhBaoGhiDe);
             ThamSoTl.CapNhatTraBang(DsThamSo);
             DuLieu = dq;
             DauVao = null; KetQua = null;
@@ -104,7 +106,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             List<string> loi = new List<string>();
             DauVaoMang dv = null;
-            try { dv = ThamSoTl.DocVao(DsThamSo, DuLieu, VeBom, HangOng, loi); }
+            try { dv = ThamSoTl.DocVao(DsThamSo, DuLieu, VeBom, HangOng, loi); if (dv != null) dv.CanhBaoVao.AddRange(_canhBaoGhiDe); }
             catch (Exception ex) { loi.Add("Đọc tham số lỗi: " + ex.Message); }
             if (dv == null && loi.Count == 0) loi.Add("Không đọc được tham số thủy lực.");
             DauVao = dv;

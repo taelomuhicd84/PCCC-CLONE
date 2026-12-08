@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Runtime.CompilerServices;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
@@ -38,8 +37,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const double Q_MIN_1_TIA = 2.5;        // q tối thiểu 1 tia — quy tắc người dùng 01/11
         const int CAO_TIA_LE = 2;
 
-        // cảnh báo của GhiDe gắn theo danh sách tham số (DocVao chép sang DauVaoMang.CanhBaoVao)
-        static readonly ConditionalWeakTable<List<ThamSo>, List<string>> _cbGhiDe = new ConditionalWeakTable<List<ThamSo>, List<string>>();
 
         public static ThamSo Tim(List<ThamSo> ds, string ma)
         {
@@ -364,18 +361,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 ThamSo tl = Tim(ds, "TL_HONG_Q_TIA");
                 if (tl != null && !string.IsNullOrEmpty(tl.GhiChu) && tl.Nguon == NguonSo.Tinh) dv.CanhBaoVao.Add("Họng: " + tl.GhiChu);
             }
-            List<string> cbGd;
-            if (_cbGhiDe.TryGetValue(ds, out cbGd)) dv.CanhBaoVao.AddRange(cbGd);
             return dv;
         }
 
         // ----- GhiDe (mục 7.5): { "TL_*": "giá trị VN", "_ve_bom": [ {dn, l, ca, hut, kt} ], "_hang_ong": { "125": "han_dien|133|3,5" } } -----
-        public static void GhiDe(List<ThamSo> ds, string fileJson, List<DoanVeBom> veBom, Dictionary<int, HangB2> hangOng)
+        // canhBao (null = bỏ): file thiếu / hỏng, khoá lạ, giá trị sai — người gọi chép vào DauVaoMang.CanhBaoVao
+        public static void GhiDe(List<ThamSo> ds, string fileJson, List<DoanVeBom> veBom, Dictionary<int, HangB2> hangOng, List<string> canhBao)
         {
             if (ds == null) return;
-            List<string> cb = new List<string>();
-            _cbGhiDe.Remove(ds);
-            _cbGhiDe.Add(ds, cb);
+            List<string> cb = canhBao ?? new List<string>();
             if (string.IsNullOrEmpty(fileJson)) return;
             if (!File.Exists(fileJson)) { cb.Add("File ghi đè tham số không tồn tại: " + fileJson); return; }
             Dictionary<string, object> g;

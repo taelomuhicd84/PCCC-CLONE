@@ -367,6 +367,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 k.So("T-R4 (vi) Ω = Ω_max nhóm 5 = 9", c.Omega, 9, TOL);
                 k.Chua("T-R4 (vi) nguồn Ω", c.NguonOmega, "cách cũ");
                 k.Chua("T-R4 (vi) cảnh báo trong mô tả phương án", c.PhuongAn.Count > 0 ? c.PhuongAn[0].SoLieu.MoTa : "", "cách cũ");
+                k.Chua("T-R4 (vi) TsChonSoDau.CanhBao", string.Join("; ", c.CanhBao.ToArray()), "cách cũ");
             }
         }
         static void GanD(List<TsDoan> ds)
@@ -646,7 +647,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 List<ThamSo> d2 = ThamSoTl.TaoMacDinh(dq);
                 List<DoanVeBom> vb = new List<DoanVeBom>(); Dictionary<int, HangB2> ho = new Dictionary<int, HangB2>();
-                ThamSoTl.GhiDe(d2, f, vb, ho);
+                List<string> cbGd = new List<string>();
+                ThamSoTl.GhiDe(d2, f, vb, ho, cbGd);
                 ThamSo tn = ThamSoTl.Tim(d2, "TL_NHOM");
                 k.Dung("P-TL GhiDe ⇒ TL_NHOM = 3, Nguon Nhap", tn.GiaTri == "3" && tn.Nguon == NguonSo.Nhap);
                 k.Dung("P-TL GhiDe ⇒ về bơm 2 dòng (dòng 2 cả Q)", vb.Count == 2 && vb[0].Dn == 125 && vb[0].L == 85 && !vb[0].CaQ && vb[1].CaQ);
@@ -655,14 +657,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 dv = ThamSoTl.DocVao(d2, dq, vb, ho, loi);
                 k.Dung("P-TL GhiDe ⇒ dv.SoTruc 2, q1 2,88, Qmin 60", dv.SoTruc == 2 && Math.Abs(dv.Q1 - 2.88) < 1e-12 && dv.Qmin == 60, Noi(loi));
                 k.Dung("P-TL GhiDe ⇒ dv.VeBom 2 dòng, HangOng[125] giữ", dv.VeBom.Count == 2 && dv.HangOng.ContainsKey(125) && dv.HangOng[125].Kt == 13190);
-                k.Dung("P-TL GhiDe khoá lạ ⇒ cảnh báo", CoChua(dv.CanhBaoVao, "TL_LA"), Noi(dv.CanhBaoVao));
+                k.Dung("P-TL GhiDe khoá lạ ⇒ cảnh báo", CoChua(cbGd, "TL_LA"), Noi(cbGd));
             }
             finally { try { File.Delete(f); } catch (Exception) { } }
             List<ThamSo> d3 = ThamSoTl.TaoMacDinh(dq);
-            ThamSoTl.GhiDe(d3, Path.Combine(Path.GetTempPath(), "khong_co_file_nay_" + Guid.NewGuid().ToString("N") + ".json"), null, null);
+            List<string> cbThieu = new List<string>();
+            ThamSoTl.GhiDe(d3, Path.Combine(Path.GetTempPath(), "khong_co_file_nay_" + Guid.NewGuid().ToString("N") + ".json"), null, null, cbThieu);
+            k.Dung("P-TL GhiDe file thiếu ⇒ cảnh báo, không ném", CoChua(cbThieu, "không tồn tại"), Noi(cbThieu));
             loi = new List<string>();
             dv = ThamSoTl.DocVao(d3, dq, null, null, loi);
-            k.Dung("P-TL GhiDe file thiếu ⇒ cảnh báo, không ném", CoChua(dv.CanhBaoVao, "không tồn tại"), Noi(dv.CanhBaoVao));
             // DN không có trong Bảng B.2 ⇒ lỗi rõ
             DuLieuQuet dq2 = new DuLieuQuet(); DoanTho dt = new DoanTho(); dt.Dn = 400; dq2.Doan.Add(dt);
             Dat(d3, "TL_NHOM", "1");

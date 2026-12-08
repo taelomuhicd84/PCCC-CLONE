@@ -147,6 +147,9 @@ namespace TKPCCC.TinhToan
             k.Dung("K-HTML tên THU_yyyyMMdd_HHmm.html", Regex.IsMatch(Path.GetFileName(f), @"^THU_\d{8}_\d{4}\.html$"), Path.GetFileName(f));
             byte[] b = File.ReadAllBytes(f);
             k.Dung("K-HTML UTF-8 có BOM", b.Length > 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF);
+            string fb = ThuyetMinhHtml.Ghi(s, null, td, "THU");
+            k.Dung("K-HTML hai lần cùng phút không ghi đè (_2)", fb != f && File.Exists(f) && File.Exists(fb)
+                && (Path.GetFileName(fb) == Path.GetFileNameWithoutExtension(f) + "_2.html" || Regex.IsMatch(Path.GetFileName(fb), @"^THU_\d{8}_\d{4}\.html$")), fb);
             try { Directory.Delete(td, true); } catch (Exception) { }
             string f2 = ThuyetMinhHtml.Ghi(s, null, null, "THU");
             string tam = Path.Combine(Path.GetTempPath(), "TKPCCC_TinhToan");

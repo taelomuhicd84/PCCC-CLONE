@@ -100,5 +100,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         public double Omega, Q1; public int NMin; public string NguonOmega = ""; /* "Stt/n" | "a_n·a_d" | "Ω_max (cách cũ)" */
         public TsDongChon Chon; public List<TsDongChon> PhuongAn = new List<TsDongChon>();
+        public List<string> CanhBao = new List<string>(); // Ω > Ω_max, tạm Ω_max cách cũ (mục 4.11); cũng ghi vào SoLieu.MoTa mỗi phương án
     }
 }

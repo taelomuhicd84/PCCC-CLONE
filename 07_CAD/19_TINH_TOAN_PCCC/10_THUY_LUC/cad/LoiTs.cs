@@ -521,7 +521,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (double.IsNaN(sl.S) || !(sl.S > 0)) throw new Exception("Thiếu S (diện tích tính toán tối thiểu) để chọn số đầu");
             if (Rong(sl.NhanhTrai)) throw new Exception("Thiếu nhánh trái để chọn số đầu");
             int nMin = (int)Math.Ceiling(sl.S / om - 1e-9);
-            kq.Omega = om; kq.Q1 = q1; kq.NMin = nMin;
+            kq.Omega = om; kq.Q1 = q1; kq.NMin = nMin; kq.CanhBao.AddRange(canhBao);
 
             List<TsDoan> A = sl.NhanhTrai;
             List<TsDoan> B = sl.MotPhia ? new List<TsDoan>() : (!Rong(sl.NhanhPhai) ? sl.NhanhPhai : A);
