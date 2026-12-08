@@ -29,6 +29,10 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   nhập tầng bằng dòng lệnh trái chốt hộp thoại, `chonSoDau` C# còn Ω 12/9, bước 0 chưa đủ song song. Bước sửa chạm 429 (reset 20:30).
 - 08/12 09:05: resume `wf_efab5105-ea4` chỉ chạy bước sửa (effort xhigh, gợi ý bộ giải toàn cục Newton cho vòng / nhiều tầng / nhiều cao độ + giữ B.2.10/B.2.12
   để trình bày và kiểm chéo). Xong ⇒ commit kế hoạch ⇒ chạy `workflow/tt-thuy-luc-viet-ma.js` với `args.chia_viec` của bước sửa.
+- 08/12 09:25: thiết kế bản sửa 3 XONG + commit 9d13958 (push). ĐANG CHẠY viết mã `wf_3d558bda-4c8` (sóng 1 W1∥W2∥W3∥W6 → mốc → sóng 2 W4∥W5 → mốc →
+  tích hợp → mốc → review 5 góc → sửa → chốt) trong worktree `tinh-toan-pccc`. Resume (429/503/phiên chết):
+  `Workflow({scriptPath: "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/workflow/tt-thuy-luc-viet-ma.js", resumeFromRunId: "wf_3d558bda-4c8", args: <nội dung
+  workflow/tt-thuy-luc-chia-viec.json>})` — args PHẢI giống hệt để lấy cache. Phiên chết hẳn (khác phiên) thì xem `git -C <worktree> log` các commit mốc rồi chạy lại phần thiếu.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
