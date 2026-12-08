@@ -1218,3 +1218,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   và P. học phẩm 78,95 có vùng; xuất `truonghoc_vung.dxf`. Thêm lưu trạng thái sau dựng mặt (`LUU` + `chay_tu.py`): thử phần phân loại 25 s thay 12 phút.
 - Soát DXF truonghoc (07/12 tối): mép vùng phải chạy thẳng theo mặt tường, xuyên qua cửa, kẻ thẳng qua trụ / cột; hốc lõm tường vẫn theo tường.
   Thêm `duoi()` (khấc ô mở ≤ 6 m, khấc lồi ≤ 1,2 m hoặc mỏng sát cột ≤ 2,5 m). Truonghoc 34 vùng 2093,72 m²; nhà phố 4 vùng nhích ở ô cửa, P.102 giữ.
+- V26 truonghoc (08/12, người dùng): sảnh mở trọn một phía ra hành lang bên, không tường bao ⇒ không vùng. Chữ phòng bên lọt điểm chèn không tính
+  là tên. `nut14.py`; truonghoc 33 vùng 2047,97 m², nhà phố không đổi.

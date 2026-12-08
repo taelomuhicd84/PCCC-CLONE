@@ -51,6 +51,13 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   sâu ≤ 0,4 m trên ô mở (cạnh xa nằm trên cầu) dài ≤ 6 m ⇒ kẻ thẳng theo mặt tường; khấc LỒI vào phòng dài ≤ 1,2 m (trụ), hoặc mỏng ≤ 0,15 m dài
   ≤ 2,5 m sát cột ⇒ kẻ thẳng; hốc LÕM / tường dày thêm không sát cột ⇒ theo tường (P.102 80 mm giữ). Truonghoc 34 vùng 2093,72 m² (22 chữ nhật);
   nhà phố đổi 4 vùng ở ô cửa / trụ: tầng 1 21,11 → 21,35, 15,92 → 15,68, 3,71 → 4,05; tầng 2 21,46 → 21,69 (`kq13_t1/t2.json`; chuẩn cũ `kq5_*`).
+- 08/12 sáng: người dùng chốt V26 truonghoc (sảnh 45,66 m² giữa P. ngoại ngữ và P. bộ môn KHXH, trước đó người dùng bảo "có vùng" là hướng nhầm):
+  không có tường bao phía hành lang ⇒ KHÔNG vùng (giải luôn C5 "sảnh mở ra hành lang bên rộng > 3,2 m giữ hay bỏ" ở `cua_thang_khu.md` 01/12).
+  Lý do bản cũ giữ: điểm chèn MText "PHÒNG BỘ MÔN KHXH" lọt vào V26 nên tưởng có tên. Sửa `nut14.py`: `co_ten()` bỏ chữ có điểm kia ở mặt khác;
+  mặt ≤ 250 m², không tên, không gần vế thang, cạnh hở (không tường / cửa / kính / vách) kề hành lang bên đã bỏ dài ≥ 3 m và ≥ 80 % bề rộng mặt
+  theo phương đó ⇒ bỏ "sảnh mở trọn một phía ra hành lang bên". Truonghoc 33 vùng 2047,97 m² (chỉ V26 đổi); nhà phố 9 / 7 giống `kq13`. DXF mới
+  `truonghoc/truonghoc_vung_0812.dxf` (file cũ đang mở nên không ghi đè). CHƯA ghi luật vào `01_TRI_THUC_VE/nhan_dang/cua_thang_khu.md` (ngoài
+  phạm vi phiên thử Python): làm khi đưa vào plugin (`SanTamCap.cs` `NoHanhLangBen`).
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
