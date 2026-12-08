@@ -72,6 +72,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   rỗng, cần AutoCAD có màn hình); AutoCAD người dùng đang mở nên không mở thêm. Soạn sẵn `THU_DIEM_NUT_07_12/tb/thu_boundary_*.lsp`
   (lệnh TBNP / TBTH, 16 / 34 điểm gieo, ghi diện tích + ms) + bản sao dwg, CHỜ người dùng chạy hoặc cho phép chạy trong AutoCAD đang mở.
   Chưa ghi luật vào `01_TRI_THUC_VE/` (ngoài phạm vi phiên thử Python).
+- 08/12 trưa (2): người dùng cho thử TraceBoundary trong AutoCAD ĐANG MỞ (COM `tb/tb_com.ps1` scratchpad: mở bản sao, nạp LISP, chạy lệnh).
+  Kết quả nhà phố: để mọi layer ⇒ 16/16 điểm KHÔNG ra đường bao, 13–60 s mỗi điểm (210 s cả lượt); cô lập layer *TUONG*,*CUA*,*COT* ⇒
+  điểm 1 ra 21,65 m² trong 47–78 ms (vùng Python 21,11: BOUNDARY đi mặt tường ngoài ở ô cửa), nhưng điểm 2 của lượt đủ TREO AutoCAD
+  > 15 phút (từ chối COM, RPC_E_CALL_REJECTED) — đúng lỗi người dùng gặp 14/11. Dừng thử, chưa chạy truonghoc. Kết luận: KHÔNG dùng
+  TraceBoundary làm đường chính; giữ dựng mặt tự viết. File: `12_KET_QUA/THU_DIEM_NUT_07_12/tb/`.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 

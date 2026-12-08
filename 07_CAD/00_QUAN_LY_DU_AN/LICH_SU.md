@@ -1222,3 +1222,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   là tên. `nut14.py`; truonghoc 33 vùng 2047,97 m², nhà phố không đổi.
 - Nhà phố chốt bản cũ (08/12): khấc có hatch tường là tường. `nut16.py`: không duỗi khấc có hatch tường; ô cửa phải có hai má;
   tâm chữ theo kiểu căn lề (dump `deep2.lsp`). Nhà phố = `kq5`; truonghoc 34 vùng (thêm 26,22 m² cạnh WC chờ xem). `-BOUNDARY` không chạy trong accoreconsole.
+- Thử TraceBoundary (`-BOUNDARY`) trong AutoCAD thật (08/12): mọi layer thì không ra đường bao, 13–60 s/điểm; cô lập layer tường thì nhanh
+  (≈ 0,05 s) nhưng có điểm treo AutoCAD > 15 phút. Không dùng làm đường chính.
