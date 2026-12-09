@@ -37,6 +37,14 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   `TsChonSoDau.CanhBao`, tham số `canhBao` cho `ThamSoTl.GhiDe`), W6 XONG (JSON thêm khoá `nguong` 13 ngưỡng có nguyên văn). W3 bị 429 lúc 09:52 (đã viết
   9 file, `GiaiMang.cs` 74 KB còn lỗi biên dịch) ⇒ 14:40 resume cùng run id + args (W1/W2/W6 lấy cache), ghi chú cho W3 ở `%TEMP%	t_W3ao_cao.md`.
 - Luật mới 08/12 (người dùng): xong mỗi task nhỏ ⇒ ghi sổ + commit + push rồi để app auto compact (memory + CLAUDE.md gốc đã sửa).
+- 08/12 chiều–tối: W3 xong ⇒ mốc `1b904b7` (sóng 1) ⇒ W4, W5 xong ⇒ mốc `89b88e8` (sóng 2) ⇒ TÍCH HỢP xong ⇒ mốc `07fcebf` (nhánh `tinh-toan-pccc`, chưa
+  push/merge). Test tích hợp: `thu_tinh_toan.ps1` TAT CA DAT 1370 ca; `bien_dich_thu.ps1` OK (Cad.dll + UI.dll); `thu_cad_tinh.ps1` (accoreconsole quét → tính →
+  vẽ) TAT CA DAT ca A–H; `thu_mcp.ps1` TAT CA DAT; `chay_thu.ps1` 2 LOI ca "nha pho" (07_KIEN_TRUC NhanVung — CÓ SẴN, dựng lại không có 19_ vẫn lỗi);
+  `kiem_lien_ket.py` 1 LOI có sẵn (đường dẫn chết TKPCCC.Mcp.exe) + đúng 8 cảnh báo lệnh chưa khai (dự kiến). Còn: thử tay UI 7.6 trong AutoCAD thật;
+  accoreconsole chưa phủ `PCCC_TT_VUNG` kiểu Chon và `PCCC_TT_NGUON`.
+- Review vòng 1 (5 góc, Opus max) chạm 429 (reset 19:30 08/12) ⇒ 09/12 11:50 resume `wf_3d558bda-4c8` (cùng args): ĐANG CHẠY review → kiểm chứng → sửa → chốt.
+  Sau chốt: phiên điều phối merge `tinh-toan-pccc` vào `main` (chỉ file 19_), cập nhật README 19_ (khối bản đồ W6 ghi trong báo cáo), sổ sách, push,
+  báo người dùng 9 nhóm câu hỏi 9.3 + việc tích hợp file chung 9.2 + thử tay UI.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**

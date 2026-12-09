@@ -75,3 +75,5 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 ## 2026-12-08 (máy HP) — viết mã sóng 1
 - 09:20 chạy `wf_3d558bda-4c8` (args `workflow/tt-thuy-luc-chia-viec.json`). W1, W2, W6 xong; W3 chạm 429 lúc 09:52 (reset 13:59) ⇒ 14:40 resume.
 - Người dùng dặn: "chạy xong 1 task nhỏ trong đó thì auto compact lại nha" ⇒ thay luật 07/12 (không auto compact); ghi sổ ở mỗi mốc là đủ.
+- 08/12: sóng 1 + sóng 2 + tích hợp xong (mốc 1b904b7, 89b88e8, 07fcebf trên nhánh worktree); test hạng mục TAT CA DAT (1370 ca + accoreconsole A–H);
+  bộ chung chỉ còn lỗi có sẵn. Review vòng 1 chạm 429. 09/12 11:50 resume phần review. Người dùng nhắc: xong task gần nhất thì ghi sổ rồi compact.
