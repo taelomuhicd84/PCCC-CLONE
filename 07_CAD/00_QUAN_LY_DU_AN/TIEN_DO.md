@@ -187,8 +187,10 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   Đã gửi `hoanganh2_2matbang_1012.dxf` (chỉ 2 mặt bằng + vùng; lọc đối tượng theo tâm điểm mã 10/11 vì accoreconsole không có vla). Người dùng
   train NHẬN CẦU THANG (thang = dấu chấm + đường chỉ dẫn mũi tên, một khối liền, máy cắt riêng cụm bậc là sai): `hoanganh2/thang.py` nhận T1 CT3
   (2085416–2087921 × −467030…−464527, đến đỉnh mũi tên; bên trái là gầm = kho), T2 CT3 chữ L (2165606–2171906 × −467378…−464528), CT2 hai tầng;
-  CT1 không dấu → không nhận. Gửi `hoanganh2_2matbang_thang_1012.dxf` (layer PCCC_THANG) + ảnh `thang_t1_ct3.png`, `thang_t2_ct3.png`, CHỜ duyệt;
-  duyệt xong đưa vào nut18 (cờ mới: khối thang thay "bậc thang hở", trong vùng thông tầng thì ôm cả khối) + ghi luật (đã ghi nháp ở `vung_diem_nut.md` mục 4).
+  CT1 không dấu → không nhận. Người dùng DUYỆT ⇒ cờ KT (`va_kt.py`, module `thang_kt.py` cạnh nut18): khối thang thay "bậc thang hở"; chạm
+  khoang thông tầng có sàn trên ⇒ ôm vào vùng; khác ⇒ bỏ cả khối. T2 thông tầng 75,37 (trọn khoang + CT3), T1 cả khoang bỏ; T1 15 / T2 16 vùng.
+  Gửi `hoanganh2_2matbang_1012d.dxf` (vùng + PCCC_THANG) + ảnh `_tang1_1012d.png`, `_tang2_1012d.png`. Luật ghi `vung_diem_nut.md` mục 4. Cờ Hoàng Anh 2 thêm KT.
+  Hồi quy KT: karaoke 0,997 / 0,999, nhà phố GIONG, Hưng Hòa 26, truonghoc 34 vùng 2074,19 GIỐNG.
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).

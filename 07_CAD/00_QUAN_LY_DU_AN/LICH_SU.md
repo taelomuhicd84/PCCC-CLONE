@@ -1259,3 +1259,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   Viết bộ logic train gộp `07_CAD/01_TRI_THUC_VE/nhan_dang/vung_diem_nut.md`.
 - 10/12 tối: xuất `hoanganh2_2matbang_1012.dxf` (chỉ 2 mặt bằng + vùng). Người dùng train nhận cầu thang (dấu chấm + đường chỉ dẫn mũi tên, khối liền):
   `thang.py` nhận CT3 hai tầng + CT2, gửi `hoanganh2_2matbang_thang_1012.dxf` (PCCC_THANG) + 2 ảnh chờ duyệt; luật nháp ghi `vung_diem_nut.md` mục 4.
+- 10/12 tối: người dùng duyệt hình thang ⇒ cờ KT vào nut18 (khối thang thay bậc thang hở, ôm vào vùng thông tầng nếu chạm khoang). T2 thông tầng 75,37.
+  DXF `hoanganh2_2matbang_1012d.dxf` đã gửi. Hồi quy giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG.

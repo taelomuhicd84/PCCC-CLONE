@@ -45,12 +45,14 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
   mặt < 10 m² (WCSO). Khu ≥ 3 thiết bị vệ sinh: WC lớn.
 - Buồng thang (phần còn lại < 5 m²) bỏ cả buồng; thang hở: trừ vế thang; chiếu nghỉ / sảnh trước thang ≤ 6 m² có cửa kề buồng thang bỏ (L6).
 - Giếng thang máy, ô X cỡ giếng bỏ.
-- NHẬN CẦU THANG (người dùng 10/12, Hoàng Anh 2 CT3; CHỜ duyệt hình, công cụ `hoanganh2/thang.py`): thang có DẤU (chấm tròn nhỏ ở chân) và ĐƯỜNG CHỈ DẪN
+- NHẬN CẦU THANG (người dùng 10/12, Hoàng Anh 2 CT3; ĐÃ DUYỆT hình, cờ KT trong nut18, mã `hoanganh2/thang_kt.py`, ảnh `thang.py`): thang có DẤU (chấm tròn nhỏ ở chân) và ĐƯỜNG CHỈ DẪN
   có MŨI TÊN; thang là MỘT KHỐI LIỀN, không cắt riêng từng cụm bậc (bản cũ cắt 2 ô "bậc thang hở" trong vùng thông tầng là SAI). Máy: đường chỉ dẫn
   (polyline ≥ 1,5 m, một đầu có chấm / mũi tên) mà mỗi đoạn có ≥ 3 nét bậc cắt vuông góc đều 150–400 (nét bậc dài 0,6–2,5 m, không layer tường / dim /
   trục) ⇒ dải vế = dọc đoạn × trung vị bề rộng bậc; chỗ rẽ thêm chiếu nghỉ; gộp thành một viền. Không có nét đường: dựng chữ L từ chấm tới trục mũi tên
   (đỉnh mũi tên = điểm trên trục đối xứng xa tâm nhất), thử 5 mũi tên gần, giữ đường cắt nhiều bậc nhất. Tầng có vế đi lên trên mặt cắt: khối thang
   dừng ở đỉnh mũi tên, phần vế phía trên là gầm (kho). Thang không dấu / mũi tên (CT1 ngoài nhà, bậc nét đứt) không nhận.
+  Dùng (KT): ô "bậc thang hở" nằm trong khối bị thay bằng khối; khối chạm khoang thông tầng có sàn trên (cách ≤ 300) ⇒ ôm vào vùng thông tầng;
+  khối khác ⇒ cả khối bỏ "khối thang (luật 3)" (Hoàng Anh 2 T2 thông tầng 70,69 → 75,37 m², CT2 bỏ 9,84).
 
 ## 5. Hành lang và sảnh
 - Hành lang = dải hẹp dài, tường 1 hoặc 2 bên, sát mép tường. Hành lang / lối đi THẲNG một đường KHÔNG tách; chỉ tách ở chỗ gấp khúc / nhánh rẽ
@@ -80,7 +82,7 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
 | nhà phố, truonghoc | không cờ (hồi quy: nhà phố t1 9 / t2 7 GIỐNG kq5; truonghoc 34 vùng 2074,19) |
 | karaoke Hoàng Anh 1 | `PHU=^0\.10-140$ GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT` (IoU 0,997 / 0,999 so vùng mẫu) |
 | Hưng Hòa | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT CUAB PHUL` (26 vùng 706,07) |
-| Hoàng Anh 2 | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP MAY NAP PHUL WCSO SANH CHONG CUAR XD` + T1 `XT=t2.json` |
+| Hoàng Anh 2 | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP MAY NAP PHUL WCSO SANH CHONG CUAR XD KT` + T1 `XT=t2.json` |
 - Luật đã tổng quát (không đổi nhà phố / truonghoc khi bật): MAY, NAP, VONG2. Các cờ khác chưa tổng quát: khi đưa vào plugin cần thêm điều kiện
   (vd CAT chỉ khi zigzag nằm trên vế thang thật, CUAB chỉ khi không có cung cửa, THEM chỉ khi mảnh ở NGOÀI tường bao).
 - Mỗi lần thêm luật: để dưới CỜ mới (không đổi kết quả khi không có cờ), chạy hồi quy 4 bản (karaoke `r1.sh`/`r2.sh`, nhà phố `so_np17.sh`, Hưng Hòa,
