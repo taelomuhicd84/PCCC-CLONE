@@ -148,6 +148,17 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   bếp 49,79 + kho 7,37, hành lang chính 53,19 liền, 2 lối giữa dãy 12,96 / 12,15 liền, sảnh 57,6, đoạn hành lang trái 19,12 (sau cửa ngăn).
   DXF `hunghoa/hunghoa_vung_1012b.dxf` + ảnh `..._1012b.png` đã gửi. Hồi quy: karaoke 0,997 / 0,999, nhà phố GIONG, truonghoc 34 vùng 2074,19 GIỐNG kq16.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
+  Người dùng xác nhận: đoạn hành lang trái 19,12 có cửa ngăn ⇒ để riêng là đúng (cửa ngăn = ranh vùng).
+- 10/12 TIẾP (người dùng giao): test `D:\1.DRIVE CÔNG TY\My Drive\1.PHÒNG THIẾT KẾ\1. HỒ SƠ THẨM DUYỆT\9. Năm 2025\1.Karaoke\2. Karaoke Hoàng Anh 2\FILE CAD THIẾT KẾ\KARAOKE HOANG ANH 2 (KIEN TRUC) FINAL 1.dwg`.
+  QUY TRÌNH người dùng: quét TỔNG THỂ + MẶT BẰNG để nhận khu nào thông thoáng với sân ⇒ không rải vùng; RẢI VÙNG trên MẶT BẰNG (từng tầng),
+  KHÔNG rải trên tổng mặt bằng. Đã chép bản sao `12_KET_QUA/THU_DIEM_NUT_07_12/hoanganh2/ha.dwg` + công cụ (nut18.py, deep2.lsp, dump2.ps1,
+  xoay.py, tien_xu.py, doc_chu.py, vl.py, pv.py, ct.py, ra_dxf2.py, ve.ps1). Bước: dump (`powershell -File dump2.ps1`, chạy nền ~6 phút) ⇒
+  `doc_chu.py deep2.txt "M.T B.NG|T.NG|L.U|S.N"` tìm khung tổng thể + từng mặt bằng; đo góc tường (xiên thì `xoay.py`) ⇒ `tien_xu.py` ⇒
+  `nut18.py deep3.txt <ra> x1 y1 x2 y2 "^(0|tuong)$" "PHU=^(0\.10-140|xref)$" GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT CUAB PHUL LUU`
+  (chọn regex tường theo layer bản vẽ) ⇒ `pv.py` xem ⇒ xoay vùng về + `ra_dxf2.py` + `ve.ps1` xuất DXF (nét 0,35) gửi người dùng.
+  Hồi quy sau mỗi lần sửa nut18: karaoke `karaoke/lam/r1.sh k VONG2 HEP THEM MAY NAP CAT` (0,997) + `r2.sh` (0,999), nhà phố `lam/nhapho/so_np17.sh`
+  (GIONG), truonghoc `lam/truonghoc` (34 vùng 2074,19, 13 phút, chạy nền); chép nut18 mới vào các thư mục đó.
+
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
 ## 05/12 16:15 (MÁY HP): mốc VUNG_LOIVUNG — bước 1 XONG, S1 dở vòng 3; DỪNG hạn mức (5 giờ 96 %, reset 18:50), hẹn 18:55 tự chạy tiếp
