@@ -1242,3 +1242,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - `nut18.py` thêm cờ MAY, NAP, VONG2, HEP, THEM, CAT (và sửa BAC: ≥ 3 vị trí nét khác nhau). Kết quả T1 14/14 IoU 0,997, L1 14/14 IoU 0,999.
 - Thử cờ trên nhà phố: MAY, NAP, VONG2 không đổi kết quả (tổng quát được); HEP, THEM, CAT làm đổi ⇒ giữ là cờ. Hồi quy không cờ: nhà phố GIONG; truonghoc 34 vùng 2074,19 m² GIỐNG kq16 (`lam/truonghoc/kq18.json`); mảnh dư 8,8 m² của nut17 đã hết: nut17 dùng lại tên `moi` cho bước VONG, ghi đè danh sách phần nở của hành lang bên ⇒ luật "phần nở hẹp" không chạy (nut18 đổi thành `moi_v`).
 - Gửi người dùng `karaoke_vung_1012.dxf` (nét 0,35) + 2 ảnh. Mã thử ở `12_KET_QUA/` (không commit).
+- 10/12 chiều: test bản vẽ lạ KARAOKE HƯNG HÒA (1 tầng, vẽ xiên 17,78°): xoay dump về thẳng (`xoay.py`), cờ mới CUAB (cửa là block chữ V
+  không cung), VONG2 cho nhánh chữ U (sảnh tiếp tân riêng, bỏ lát cắt sát mép). 29 vùng, sân trước / sân sau không vùng; DXF xoay về
+  tọa độ gốc đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.

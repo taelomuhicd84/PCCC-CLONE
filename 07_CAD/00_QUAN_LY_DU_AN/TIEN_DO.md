@@ -129,6 +129,17 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   GIONG (`lam/nhapho/so_np17.sh` đã đổi sang nut18); truonghoc: 34 vùng 2074,19 m² GIỐNG kq16 (`lam/truonghoc/kq18.json`); mảnh dư 8,8 m² của nut17 đã hết: nut17 dùng lại tên `moi` cho bước VONG, ghi đè danh sách phần nở của hành lang bên ⇒ luật "phần nở hẹp" không chạy (nut18 đổi thành `moi_v`).
   DXF `karaoke/karaoke_vung_1012.dxf` (nét 0,35) + ảnh `01_tang_tret_1012.png`, `02_lau1_1012.png` đã gửi người dùng.
   TIẾP: người dùng xem DXF; đưa luật vào plugin (mốc VUNG_LOIVUNG): MAY, NAP, VONG2 trước (tổng quát), HEP / THEM / CAT cần thêm điều kiện.
+- 10/12 chiều: người dùng giao test bản vẽ lạ `D:\1.DRIVE CÔNG TY\...\2. KARAOKE HƯNG HÒA\file cad\New folder\BVTD KARAOKE HƯNG HÒA 20-02-2025.dwg`
+  (karaoke 1 tầng; dặn "quét tổng thể để biết khu nào giáp sân thì không rải vùng"). Bộ làm việc `12_KET_QUA/THU_DIEM_NUT_07_12/hunghoa/`
+  (bản sao `hh.dwg`, dump `deep2.txt` 6 phút). Bản vẽ XIÊN 17,78° ⇒ `xoay.py` xoay cả dump (nhân ma trận f[7]) về thẳng, chạy, rồi xoay
+  vùng về (+17,78°) khi xuất DXF. Tường layer `0`; cửa là block tên "cua mo 2 canh…/cua 2 canh…" (layer xref, chữ V, không cung) ⇒ cờ mới
+  CUAB (nét block cửa chạm giữa khe, hai đầu là má tường có nắp / đầu tự do, không phải ngã ba qua hành lang). VONG2 thêm cho nhánh "chữ U":
+  ô mở > 2,5 m (sảnh) thì cắt vuông góc ở góc khối (cả hai cạnh ≥ 3 m), bỏ đường cắt chạy sát mép (lát mỏng làm mất mảnh hành lang).
+  Lệnh (trong `hunghoa/`): `nut18.py deep3.txt h1 -272000 -228000 -199000 -196000 "^(0|tuong)$" "PHU=^0\.10-140$" GOP LA BAC COTX VONG VONG2
+  HEP THEM MAY NAP CAT CUAB`. Kết quả 29 vùng: 20 phòng (VIP, bếp 57,2, kỹ thuật, nghỉ nhân viên, trực PCCC 12,0), sảnh tiếp tân 57,6,
+  hành lang chia đoạn (19,12 / 20,72 / 13,6 / 13,6), lối giữa khối 9,13 / 8,56, lối vào WC 6,55 / 6,15; sân trước, sân sau, trạm bơm, bể nước
+  không vùng. DXF `hunghoa/hunghoa_vung_1012.dxf` + ảnh `hunghoa_tang_tret_1012.png` đã gửi. CHƯA có vùng mẫu người dùng để so.
+  Hồi quy sau sửa: karaoke T1 0,997 / L1 0,999; nhà phố GIONG; truonghoc 34 vùng 2074,19 GIỐNG kq16.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
