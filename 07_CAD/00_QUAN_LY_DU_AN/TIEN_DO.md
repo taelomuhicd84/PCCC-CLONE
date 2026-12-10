@@ -100,6 +100,21 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   Lệnh karaoke đủ cờ: `... "PHU=^0\.10-140$" GOP LA BAC COTX VONG`. Không cờ: nhà phố GIONG kq5; truonghoc 34 vùng trùng kq16 + 1 mảnh
   8,8 m² "phần nở cạnh hành lang bên" (30080,10319) — đang chạy lại nut16 (`th\cmp16c.txt`) xem do nut17 hay nut16 không ổn định.
   TIẾP: người dùng xem `karaoke_vung_0812b.dxf`; tìm luật tổng quát thay cờ (nhận layer tường theo hình cho mọi bản vẽ).
+  Kiểm thêm: nut16 chạy lại truonghoc vẫn 34 vùng ⇒ mảnh 8,8 m² (30080,10319) là do nut17 (phần luôn bật), chưa tìm ra.
+- 10/12 (người dùng TRAIN karaoke, vùng đúng tay vẽ ở `07_CAD/04_KIEM_THU/file_cad_test/sửa vùng karaoke.dwg`, KHÔNG sửa file đó):
+  đã bóc 28 vùng mẫu (layer PCCC_VUNG) ra `12_KET_QUA/THU_DIEM_NUT_07_12/karaoke/vung_mau_nguoi_dung.json` ({T1: 14, L1: 14}, đã dời
+  về tọa độ bản vẽ gốc: file sửa lệch (+49365, +13427); `nhan_cu` = chữ vùng cũ của máy nằm trong vùng mẫu). Dump đủ file sửa: scratchpad `kr\sua\deep2.txt`.
+  Góp ý cần thành luật (so từng vùng máy `kr\kq_t1.json`, `kq_t2.json` với vùng mẫu):
+  T1: (1) VIP 6 chưa bó sát tường. (2) HÀNH LANG = dải hẹp dài, tường 1 hoặc 2 bên; hành lang D-E và B-C KHÔNG được lấn sang sảnh lớn,
+  phải sát mép tường. (3) Sảnh lớn là vùng riêng, tách khỏi hành lang (mẫu: sảnh 66,88 m² một khối). (4) T1 V6 (đoạn phải + sảnh sau) lố
+  qua cửa ra ngoài: ngoài cửa là thềm bậc tam cấp ⇒ dừng vùng ở cửa. (5) P.KỸ THUẬT NƯỚC: cầu thang có NÉT CẮT (ảnh người dùng: nét gãy
+  zigzag trên vế thang) mà bên dưới có gian phòng ⇒ bao gian phòng như phòng thường (phòng dưới gầm thang); mẫu 9,52 m².
+  L1: (6) L1 V8 (đoạn trái) là một cái sảnh, không được gấp khúc lấn vào hành lang. (7) Hành lang B-C, D-E như luật (2).
+  (8) L1 V4 (đoạn phải): có cửa ⇒ dừng vùng ở cửa; ngoài cửa là ngoài trời (ban công nếu có chữ BAN CONG), không vùng.
+  Gợi ý người dùng: chú thích cửa (thẻ FD1/D1/D3/W..., layer A-Win-Tags / MTEXT layer 0, có ghi kích thước cửa) giúp biết đâu là cửa gian
+  phòng ⇒ dùng thẻ cửa làm bằng chứng cửa (gần khe nào thì khe đó là cửa).
+  TIẾP: so vùng máy với mẫu (diện tích, lệch biên), viết luật vào nut18 (cờ như nut17, lệnh karaoke có `GOP LA BAC COTX VONG`), đạt ≈ mẫu
+  cả 2 tầng; hồi quy nhà phố (`dn\so_np17.sh` ⇒ GIONG) + truonghoc (13 phút, chạy nền); xuất DXF nét 0,35 (`kr\ra_dxf2.py` + `ve.ps1`).
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 

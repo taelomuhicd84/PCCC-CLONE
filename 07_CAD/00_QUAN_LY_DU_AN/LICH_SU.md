@@ -1231,3 +1231,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   (không giao điểm, mặt phẳng rối) ⇒ gộp nét chồng. Layer `tuong` ở bản vẽ này là cánh cửa (hình chữ nhật mảnh) + nắp đầu tường; bậc thang
   nằm ở layer tường; cột vẽ khung + X. Hành lang vòng / chữ U chia theo cạnh khối giữa (người dùng khoanh mẫu lầu 1). Các luật này để cờ vì
   bật mặc định làm truonghoc đổi.
+- 10/12: người dùng train karaoke bằng file vùng tay vẽ (sửa vùng karaoke.dwg): hành lang là dải hẹp dài, không lấn sảnh; sảnh riêng;
+  vùng dừng ở cửa ra ngoài (thềm, ban công); phòng dưới gầm thang có nét cắt vẫn bao như phòng; thẻ cửa giúp nhận cửa. Luật đổi:
+  ngữ cảnh 45 % chuyển phiên nhánh, 95 % hạn mức lưu + reset tự chạy.
