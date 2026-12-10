@@ -1247,3 +1247,13 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   tọa độ gốc đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
 - 10/12 tối: Hưng Hòa vòng 2 theo góp ý (kho trong bếp tách; hành lang thẳng không tách, chỉ tách chỗ gấp khúc): cờ PHUL, CUAB thêm cánh
   cửa 1 nét, VONG2 chữ U chọn mép chạy tiếp thẳng hàng. 26 vùng, DXF `hunghoa_vung_1012b.dxf` đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
+- 10/12 tối: test KARAOKE HOÀNG ANH 2 (2 tầng, bản thẳng): rải vùng trên tờ mặt bằng ngăn cháy hành lang tầng 1 / 2, tổng mặt bằng chỉ để nhận
+  sân. Không dùng CUAB / CAT / THEM (bắt nhầm ở bản này). Cờ mới WCSO (WC1..9 + WC theo block lavabo / bồn cầu), SANH (tách sảnh lớn khỏi dải
+  hẹp), CHONG (`mat()` tách nút ở cầu chồng nhau: hành lang tầng 2 rò ra ngoài qua cửa D3). Vòng 1 gửi `hoanganh2_vung_1012.dxf`; người dùng góp ý:
+  ô X thông tầng phải có vùng ở tầng 2 (tầng 1 dưới X bỏ) — do chạy từng tầng không kèm khung tầng trên; tiền phòng sau cửa FD1 thuộc phòng hát;
+  sảnh đón sai. Vòng 2: quét kèm tầng trên (T1 kèm T2, T2 kèm áp mái), cờ CUAR (cầu cửa từ cung khớp bán kính cánh) + XD (ô X có sàn trên giữ vùng
+  trước L7). T1 16 vùng (dưới X 61,69 bỏ), T2 16 vùng (thông tầng 70,69). DXF `hoanganh2_vung_1012b.dxf` + 2 ảnh đã gửi. Hồi quy karaoke / nhà phố
+  / Hưng Hòa giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq18 (bản cuối có XT).
+- 10/12 tối (vòng 3): người dùng gửi minh hoạ `vungHA2Train.dwg` (tầng 2 thông tầng + thang = 1 vùng tách hành lang; tầng 1 cả khoang dưới bỏ). Cờ XT
+  chiếu vùng thông tầng tầng trên xuống (kho gầm thang bỏ). T1 15 vùng, T2 16 vùng, khớp bề ngang minh hoạ. DXF `hoanganh2_vung_1012c.dxf` đã gửi.
+  Viết bộ logic train gộp `07_CAD/01_TRI_THUC_VE/nhan_dang/vung_diem_nut.md`.

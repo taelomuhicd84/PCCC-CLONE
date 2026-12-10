@@ -158,6 +158,33 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   (chọn regex tường theo layer bản vẽ) ⇒ `pv.py` xem ⇒ xoay vùng về + `ra_dxf2.py` + `ve.ps1` xuất DXF (nét 0,35) gửi người dùng.
   Hồi quy sau mỗi lần sửa nut18: karaoke `karaoke/lam/r1.sh k VONG2 HEP THEM MAY NAP CAT` (0,997) + `r2.sh` (0,999), nhà phố `lam/nhapho/so_np17.sh`
   (GIONG), truonghoc `lam/truonghoc` (34 vùng 2074,19, 13 phút, chạy nền); chép nut18 mới vào các thư mục đó.
+- 10/12 test Hoàng Anh 2 (`12_KET_QUA/THU_DIEM_NUT_07_12/hoanganh2/`, dump 128k dòng, bản THẲNG không xoay). File không có tờ "mặt bằng
+  kiến trúc" riêng: dùng tờ "MẶT BẰNG NGĂN CHÁY HÀNH LANG TẦNG 1 / 2" (khung T1 `2057000 -478000 2105000 -456000`, T2 `2141000 -477500 2187000 -456500`,
+  T2 → T1 dx −83988 dy 0); áp mái BTCT (sàn kín, không X) `1494000 -486000 1539000 -462000` dx 648206 dy 7372; tổng mặt bằng x≈0,62–0,72 triệu (chỉ
+  nhận sân). Tường `01 - TUONG` + cột `04 - COT`; tên phòng `_TEXT` + `14 -TEXT` (KHO, SẢNH ĐÓN, THÔNG TẦNG, WC1..9), bỏ chữ "TỈ LỆ CỬA TRÊN TƯỜNG
+  NGĂN CHÁY" (`tien_xu.py` bản riêng). Công cụ mới: `tim.py` (chữ theo tọa độ thế giới), `tq.py` (ảnh tổng quan), `ro.py` (loang raster tìm rò).
+  Lệnh (QUÉT KÈM TẦNG TRÊN cho luật 7): T1 `nut18.py deep3.txt t1 <khung T1> "^(01 - TUONG|04 - COT)$" "PHU=^(0\.10-140|xref)$" <khung T2> -83988 0 <cờ>`,
+  T2 `... t2 <khung T2> ... <khung áp mái> 648206 7372 <cờ>`, cờ `GOP LA BAC COTX VONG VONG2 HEP MAY NAP PHUL WCSO SANH CHONG CUAR XD LUU`
+  (KHÔNG CUAB, CAT, THEM: CUAB làm cầu cửa có cung bị xét "khe xuyên" rồi bỏ; CAT bắt 39 "zigzag" giả ở tường vẽ trùng rồi xoá mọi cầu cửa cùng
+  đường; THEM nhận dải hành lang cạnh thang CT3 là thềm). Cờ mới (vá bằng `va_sanh.py`, `va_wc.py`, `va_chong.py`, `va_cuar.py`, `va_xd.py`, `va_xt.py`):
+  WCSO = tên WC có số + WC theo tâm block thiết bị (LAVAB / WASH / TOILET / BỒN CẦU / XÍ BỆT) trong vùng < 10 m²; SANH = vùng tên SẢNH ≥ 40 m²: tia từ
+  đỉnh lõm 0,5–2,8 m = miệng dải hẹp ⇒ cắt, mảnh ≥ 6 m²; CHONG = `mat()` tách nút ở đoạn thẳng hàng chồng nhau (2 cầu cửa chồng ở cửa D3 tầng 2 làm
+  vòng hành lang rò ra ngoài); CUAR = cầu cửa từ cung chỉ khi khe ≈ bán kính cánh (±25 %) hoặc ≈ 2 bán kính + cung thứ 2 ở đầu kia (cánh FD1 mở 90°
+  dọc khe đầu vách WC làm cầu dọc 1,5 m cắt tiền phòng khỏi phòng hát); XD = vùng chứa ô X "tầng trên có sàn" giữ vùng trước luật L7 / luật 6.
+  Vòng 1 (gửi `hoanganh2_vung_1012.dxf`) người dùng góp ý: ô X thông tầng phải có vùng ở TẦNG 2, tầng 1 dưới X không vùng (đã train 23/11, 25/11,
+  luật 7); tiền phòng sau cửa FD1 là một phần phòng hát (vùng kẹp mép tường); sảnh đón sai so với train. Vòng 2 (gửi `hoanganh2_vung_1012b.dxf` +
+  `hoanganh2_tang1_1012b.png`, `_tang2_1012b.png`): T1 16 vùng: 11 phòng hát 21,9–40,37 (đã gồm tiền phòng), hành lang trên 57,24, dưới 30,8, trái 9,72,
+  dải phải (giữa phòng 5 và ô X) 19,09, kho gầm thang CT3 4,61; dưới ô X tầng 2 (sảnh đón) 61,69 BỎ. T2 16 vùng: 11 phòng hát, thông tầng + thang
+  CT3 70,69 (luật 7, mái có sàn), hành lang trên 60,01, dưới 35,32, trái 9,68, dải cạnh thông tầng 13,45. Sân / lối vào phía đông, mái sảnh ngoài
+  cửa D3, thang ngoài CT1 / CT2: không vùng. Khu nhà nhân viên + phòng bơm + máy phát (hạng mục khác) CHƯA rải.
+  Vòng 3 (người dùng gửi minh hoạ `07_CAD/04_KIEM_THU/file_cad_test/vungHA2Train.dwg`, 2 đường PCCC_VUNG): tầng 2 thông tầng + thang CT3 = VÙNG 1
+  tách biệt hành lang kế bên; tầng 1 cả khoang bên dưới (sảnh đón + CT3 + kho) BỎ VÙNG. Cờ mới XT=<kq tầng trên>.json (`va_xt.py`): chiếu vùng
+  thông tầng tầng trên xuống ⇒ kho 4,61 bỏ. So minh hoạ (dời dx 2051056 T1 / 2050919 T2): bề ngang khoang trùng; mép dưới T2 máy thấp hơn 350 mm
+  (bám nét kính ngoài W1). Kết quả T1 15 vùng (dải hành lang 19,09 giữa phòng 5 / phòng 1 và khoang = đúng minh hoạ), T2 16 vùng.
+  Gửi `hoanganh2_vung_1012c.dxf` + `hoanganh2_tang1_1012c.png`, `_tang2_1012c.png`. Người dùng giao "làm 1 bộ logic train từ đó tới giờ" ⇒
+  `07_CAD/01_TRI_THUC_VE/nhan_dang/vung_diem_nut.md` (gộp luật 07/12–10/12 + bộ cờ theo bản vẽ + hồi quy; thêm dòng README) đã gửi.
+  Hồi quy (cờ mới đều có điều kiện): karaoke 0,997 / 0,999, nhà phố GIONG, Hưng Hòa 26 vùng 706,07 như cũ, truonghoc 34 vùng 2074,19 GIỐNG kq18 (bản cuối có XT).
+  TIẾP: người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; hỏi có rải khu nhà nhân viên không; đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
