@@ -115,6 +115,20 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   phòng ⇒ dùng thẻ cửa làm bằng chứng cửa (gần khe nào thì khe đó là cửa).
   TIẾP: so vùng máy với mẫu (diện tích, lệch biên), viết luật vào nut18 (cờ như nut17, lệnh karaoke có `GOP LA BAC COTX VONG`), đạt ≈ mẫu
   cả 2 tầng; hồi quy nhà phố (`dn\so_np17.sh` ⇒ GIONG) + truonghoc (13 phút, chạy nền); xuất DXF nét 0,35 (`kr\ra_dxf2.py` + `ve.ps1`).
+- 10/12 XONG vòng train karaoke: `nut18.py` (thư mục `12_KET_QUA/THU_DIEM_NUT_07_12/karaoke/lam/`, sinh từ nut17, 6 cờ mới) ⇒ T1 14/14 vùng
+  IoU tb 0,997, L1 14/14 IoU tb 0,999 so với vùng mẫu (đo bằng `lam/so.py`, raster 50 mm). Lệnh: `nut18.py deep3.txt k_t1 58000 23000 88000 47000
+  "^(0|tuong)$" "PHU=^0\.10-140$" GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT` (L1: `k_t2 144500 21500 174500 44500`); `lam/r1.sh`, `r2.sh` chạy + so.
+  Cờ: MAY = polyline toàn cung lồi (ĐÁM MÂY SỬA ĐỔI, layer 0.10-140) không phải tường — gốc của nhiều lệch (dây cung mây ôm tường làm mép
+  vùng hụt 200, hành lang B-C mất 3 m²); NAP = nét phụ ngắn ≤ 400 nối 2 đầu tường giữ lại (jog 100 mm); BAC sửa: bậc phải ≥ 3 vị trí nét KHÁC
+  nhau (tường vẽ trùng 2 lần bị tưởng bậc); VONG2 = hành lang vòng: cạnh dài khối giữa kéo thẳng qua ô mở ≤ 2,5 m (cửa vào sảnh sau), ô mở
+  rộng (sảnh) thì cắt vuông góc ở đầu khối ⇒ sảnh 66,80 một khối (mẫu 66,88); HEP = đầu tường có nắp cách tường vuông góc ≤ 450 (đầu tự do
+  ≤ 150) ⇒ nối (khe không lọt người; sảnh sau hết lọt ra thềm); THEM = vùng < 15 m² không tên, ngoài một cạnh ≥ 1 m có ≥ 3 nét bậc đều
+  150–450 ⇒ bỏ "thềm tam cấp ngoài cửa"; CAT = nét cắt zigzag trên vế thang (2 nét ngắn song song ngược chiều) ⇒ bỏ nét bậc / cầu cách
+  zigzag ≤ 400 ⇒ P.KT nước 9,52 = mẫu. Thẻ cửa (góp ý 8) CHƯA cần dùng. Còn lệch nhỏ: T1 sảnh sau 18,08 / mẫu 17,33; L1 đoạn phải 17,31 / 17,33.
+  Nhà phố thử từng cờ: VONG2, MAY, NAP vẫn GIONG (tổng quát được); HEP, THEM, CAT làm đổi ⇒ chỉ để cờ. Không cờ: nhà phố t1 9/9, t2 7/7
+  GIONG (`lam/nhapho/so_np17.sh` đã đổi sang nut18); truonghoc: 34 vùng 2074,19 m² GIỐNG kq16 (`lam/truonghoc/kq18.json`); mảnh dư 8,8 m² của nut17 đã hết: nut17 dùng lại tên `moi` cho bước VONG, ghi đè danh sách phần nở của hành lang bên ⇒ luật "phần nở hẹp" không chạy (nut18 đổi thành `moi_v`).
+  DXF `karaoke/karaoke_vung_1012.dxf` (nét 0,35) + ảnh `01_tang_tret_1012.png`, `02_lau1_1012.png` đã gửi người dùng.
+  TIẾP: người dùng xem DXF; đưa luật vào plugin (mốc VUNG_LOIVUNG): MAY, NAP, VONG2 trước (tổng quát), HEP / THEM / CAT cần thêm điều kiện.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 

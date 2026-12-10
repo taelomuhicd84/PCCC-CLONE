@@ -1234,3 +1234,11 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - 10/12: người dùng train karaoke bằng file vùng tay vẽ (sửa vùng karaoke.dwg): hành lang là dải hẹp dài, không lấn sảnh; sảnh riêng;
   vùng dừng ở cửa ra ngoài (thềm, ban công); phòng dưới gầm thang có nét cắt vẫn bao như phòng; thẻ cửa giúp nhận cửa. Luật đổi:
   ngữ cảnh 45 % chuyển phiên nhánh, 95 % hạn mức lưu + reset tự chạy.
+
+## 2026-12-10 — Train karaoke theo vùng mẫu người dùng: nut18 (bản thử Python, chưa sửa plugin)
+- So vùng máy (nut17) với 28 vùng mẫu tay vẽ bằng `so.py` (IoU raster 50 mm): T1 lệch 5 vùng (IoU tb 0,863), L1 lệch 1 (0,962).
+- Gốc lệch chính: ĐÁM MÂY SỬA ĐỔI (polyline toàn cung, layer 0.10-140) bị đọc như tường; tường vẽ trùng 2 lần bị luật BAC tưởng bậc;
+  nắp 100 mm layer phụ bị loại; hành lang vòng cắt ngang sảnh theo khối giữa; khe ≤ 450 trên đầu tường làm sảnh sau lọt ra thềm.
+- `nut18.py` thêm cờ MAY, NAP, VONG2, HEP, THEM, CAT (và sửa BAC: ≥ 3 vị trí nét khác nhau). Kết quả T1 14/14 IoU 0,997, L1 14/14 IoU 0,999.
+- Thử cờ trên nhà phố: MAY, NAP, VONG2 không đổi kết quả (tổng quát được); HEP, THEM, CAT làm đổi ⇒ giữ là cờ. Hồi quy không cờ: nhà phố GIONG; truonghoc 34 vùng 2074,19 m² GIỐNG kq16 (`lam/truonghoc/kq18.json`); mảnh dư 8,8 m² của nut17 đã hết: nut17 dùng lại tên `moi` cho bước VONG, ghi đè danh sách phần nở của hành lang bên ⇒ luật "phần nở hẹp" không chạy (nut18 đổi thành `moi_v`).
+- Gửi người dùng `karaoke_vung_1012.dxf` (nét 0,35) + 2 ảnh. Mã thử ở `12_KET_QUA/` (không commit).
