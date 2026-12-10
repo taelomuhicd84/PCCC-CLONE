@@ -45,6 +45,12 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
   mặt < 10 m² (WCSO). Khu ≥ 3 thiết bị vệ sinh: WC lớn.
 - Buồng thang (phần còn lại < 5 m²) bỏ cả buồng; thang hở: trừ vế thang; chiếu nghỉ / sảnh trước thang ≤ 6 m² có cửa kề buồng thang bỏ (L6).
 - Giếng thang máy, ô X cỡ giếng bỏ.
+- NHẬN CẦU THANG (người dùng 10/12, Hoàng Anh 2 CT3; CHỜ duyệt hình, công cụ `hoanganh2/thang.py`): thang có DẤU (chấm tròn nhỏ ở chân) và ĐƯỜNG CHỈ DẪN
+  có MŨI TÊN; thang là MỘT KHỐI LIỀN, không cắt riêng từng cụm bậc (bản cũ cắt 2 ô "bậc thang hở" trong vùng thông tầng là SAI). Máy: đường chỉ dẫn
+  (polyline ≥ 1,5 m, một đầu có chấm / mũi tên) mà mỗi đoạn có ≥ 3 nét bậc cắt vuông góc đều 150–400 (nét bậc dài 0,6–2,5 m, không layer tường / dim /
+  trục) ⇒ dải vế = dọc đoạn × trung vị bề rộng bậc; chỗ rẽ thêm chiếu nghỉ; gộp thành một viền. Không có nét đường: dựng chữ L từ chấm tới trục mũi tên
+  (đỉnh mũi tên = điểm trên trục đối xứng xa tâm nhất), thử 5 mũi tên gần, giữ đường cắt nhiều bậc nhất. Tầng có vế đi lên trên mặt cắt: khối thang
+  dừng ở đỉnh mũi tên, phần vế phía trên là gầm (kho). Thang không dấu / mũi tên (CT1 ngoài nhà, bậc nét đứt) không nhận.
 
 ## 5. Hành lang và sảnh
 - Hành lang = dải hẹp dài, tường 1 hoặc 2 bên, sát mép tường. Hành lang / lối đi THẲNG một đường KHÔNG tách; chỉ tách ở chỗ gấp khúc / nhánh rẽ
