@@ -140,6 +140,13 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   hành lang chia đoạn (19,12 / 20,72 / 13,6 / 13,6), lối giữa khối 9,13 / 8,56, lối vào WC 6,55 / 6,15; sân trước, sân sau, trạm bơm, bể nước
   không vùng. DXF `hunghoa/hunghoa_vung_1012.dxf` + ảnh `hunghoa_tang_tret_1012.png` đã gửi. CHƯA có vùng mẫu người dùng để so.
   Hồi quy sau sửa: karaoke T1 0,997 / L1 0,999; nhà phố GIONG; truonghoc 34 vùng 2074,19 GIỐNG kq16.
+- 10/12 tối: người dùng góp ý Hưng Hòa: (a) trong bếp có gian kho nhỏ phải tách; (b) hành lang / lối đi THẲNG một đường thì KHÔNG tách,
+  chỉ tách chỗ gấp khúc / nhánh rẽ. Sửa nut18: gian kho vẽ vách mỏng layer `xref` ⇒ `PHU=^(0\.10-140|xref)$` + cờ PHUL (nét phụ nằm trong
+  block thì không xét tường); CUAB thêm "cánh cửa mở 90° vẽ 1 nét" (la_cua, vách đơn nối tới 1,5 m) và chặn cầu cắt ngang tường; VONG2 nhánh
+  chữ U viết lại: ở mỗi góc lõm chỉ kéo mép nào chạm đúng mép chạy tiếp thẳng hàng phía bên kia miệng (dải thẳng dài nhất), không thì mép
+  dài hơn qua ô mở ≤ 2,5 m. Lệnh: `... "PHU=^(0\.10-140|xref)$" GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT CUAB PHUL`. Kết quả 26 vùng:
+  bếp 49,79 + kho 7,37, hành lang chính 53,19 liền, 2 lối giữa dãy 12,96 / 12,15 liền, sảnh 57,6, đoạn hành lang trái 19,12 (sau cửa ngăn).
+  DXF `hunghoa/hunghoa_vung_1012b.dxf` + ảnh `..._1012b.png` đã gửi. Hồi quy: karaoke 0,997 / 0,999, nhà phố GIONG, truonghoc 34 vùng 2074,19 GIỐNG kq16.
 - TIẾP: người dùng OK vòng 5 ⇒ HỎI "đưa luật nối khe (mục 8a) vào bước S2 báo cháy không?" rồi chạy tiếp mốc VUNG_LOIVUNG (S1 vòng 3 còn dở,
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 

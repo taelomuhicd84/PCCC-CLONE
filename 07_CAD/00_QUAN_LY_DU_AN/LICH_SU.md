@@ -1245,3 +1245,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - 10/12 chiều: test bản vẽ lạ KARAOKE HƯNG HÒA (1 tầng, vẽ xiên 17,78°): xoay dump về thẳng (`xoay.py`), cờ mới CUAB (cửa là block chữ V
   không cung), VONG2 cho nhánh chữ U (sảnh tiếp tân riêng, bỏ lát cắt sát mép). 29 vùng, sân trước / sân sau không vùng; DXF xoay về
   tọa độ gốc đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
+- 10/12 tối: Hưng Hòa vòng 2 theo góp ý (kho trong bếp tách; hành lang thẳng không tách, chỉ tách chỗ gấp khúc): cờ PHUL, CUAB thêm cánh
+  cửa 1 nét, VONG2 chữ U chọn mép chạy tiếp thẳng hàng. 26 vùng, DXF `hunghoa_vung_1012b.dxf` đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
