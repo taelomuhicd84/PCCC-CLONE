@@ -184,7 +184,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   Gửi `hoanganh2_vung_1012c.dxf` + `hoanganh2_tang1_1012c.png`, `_tang2_1012c.png`. Người dùng giao "làm 1 bộ logic train từ đó tới giờ" ⇒
   `07_CAD/01_TRI_THUC_VE/nhan_dang/vung_diem_nut.md` (gộp luật 07/12–10/12 + bộ cờ theo bản vẽ + hồi quy; thêm dòng README) đã gửi.
   Hồi quy (cờ mới đều có điều kiện): karaoke 0,997 / 0,999, nhà phố GIONG, Hưng Hòa 26 vùng 706,07 như cũ, truonghoc 34 vùng 2074,19 GIỐNG kq18 (bản cuối có XT).
-  TIẾP: người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; hỏi có rải khu nhà nhân viên không; đưa bộ logic vào plugin (VUNG_LOIVUNG).
+  TIẾP: người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
 
