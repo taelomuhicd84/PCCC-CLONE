@@ -226,7 +226,12 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   Cờ thêm WCL. 22 vùng: 17 phòng (21–38,6 m²) + phòng 6,94 + hành lang trên 108,58, sảnh + hành lang phải 126,93, hành lang dưới 108,53, lối giữa 13,07.
   NGHI: 2 WC trái mở cửa ra hành lang dưới bị gộp vào 108,53; nhà ở / nhà xe / mái che (tờ khác) CHƯA rải (theo ý "chỉ rải karaoke" ở Hoàng Anh 2, hỏi lại).
   Hồi quy sau WCL: karaoke 0,997 / 0,999, nhà phố GIỐNG.
-  CÒN: (d) Biconsi — dump lần 2 (hạn 2 giờ) đang chạy / xem `biconsi/dump.log` (rỗng = chưa xong); làm tầng điển hình trước. Hạn mức tuần 90 %.
+  (d) NOXH Biconsi CHƯA LÀM ĐƯỢC: `deep2.lsp` dump cả bản (41 MB) quá 30 phút rồi quá 2 giờ (dừng ở 331k dòng `biconsi/deep2.txt`, có tờ kết cấu,
+  "MẶT BẰNG HÚT KHÓI – BÙ KHÍ TẦNG 1..4, MÁI" ở x ≈ −1,27 triệu nhưng KHÔNG có nền kiến trúc ở đó). Không có xref; chữ tiêu đề nằm trong block.
+  LISP nhanh `biconsi/tieude.lsp` (TEXT/MTEXT cấp ngoài) và `ins.lsp` (INSERT cấp ngoài) đều ra file RỖNG dù load xong (`ssget "_X" '((0 . …)(410 . "Model"))`
+  trả nil?) — điều tra trước: thử `(ssget "_X")` không lọc, đếm theo mã 0; tìm block / vị trí tờ "MẶT BẰNG KIẾN TRÚC TẦNG ĐIỂN HÌNH"; rồi sửa `deep2.lsp`
+  chỉ dump INSERT / đối tượng trong khung tờ đó (`ssget "_C"`), làm tầng điển hình trước. Hoặc hỏi người dùng xuất riêng tờ kiến trúc ra file nhỏ.
+  TIẾP: người dùng soát (a)(b)(c), trả lời các chỗ nghi; (b) Hoàng Gia cần train vách kính / cửa kính; (d) Biconsi như trên. Hạn mức tuần 90 % (reset 11/12 22:00).
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
