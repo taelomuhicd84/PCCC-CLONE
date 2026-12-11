@@ -204,6 +204,18 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   khoang dưới bỏ; thang theo dấu + mũi tên). Lệch thì thêm luật dưới CỜ mới + hồi quy 4 bản (karaoke r1/r2, nhà phố so_np17, Hưng Hòa 26 vùng,
   truonghoc 34 vùng 2074,19 ~15 phút nền). Xuất DXF CHỈ các mặt bằng + vùng (mẫu `hoanganh2/ve2mb_d.lsp`: entmake vùng + lọc theo tâm mã 10/11 +
   DXFOUT tên mới) + ảnh, gửi người dùng; báo số vùng từng tầng, chỗ nghi. Hạn mức tuần 84 % (reset 11/12 22:00): chạm 95 % thì ghi sổ, dừng.
+  11/12 SÁNG (phiên nhánh): dump xong cả 4 (`<ten>/deep2.txt`: hoangyen, hoanggia, karaokesv, biconsi). Công cụ chung mới ở `THU_DIEM_NUT_07_12/`:
+  `tien_xu2.py deep2 deep3 <layer tên phòng> [hmin]` (lọc chữ phụ: số bậc, S =, TẬP TRUNG…), `ra_mb.py out.lsp out.dxf "khung;khung" T1=t1.json …
+  [@xoay=góc,cx,cy]` (vùng + xoá ngoài khung + DXFOUT; chạy bằng `<ten>/ve.ps1 mb.lsp ve_mb.dwg`).
+  (c) Karaoke SV XONG, ĐÃ GỬI `karaokesv/karaokesv_vung_1112.dxf` + ảnh `karaokesv_{th,t1,t2,t3,tm}_1112.png`: tờ "MẶT BẰNG CÔNG NĂNG" (hàng y −206000…−191500;
+  hầm 118000–160000, T1 175000–218000, T2 236000–273000, T3 294000–331000, áp mái 351000–388000; dời tầng trên→dưới theo trục: T2→T1 −59627, T3→T2 −58097,
+  AM→T3 −57144, T1→hầm −57487), tường `^(WALL|tuong)$`, tên phòng layer `TEXT`; tổng mặt bằng (x 0–100000, y −280000…−210000, nhà xiên) chỉ có mái kính
+  lấy sáng trên thang, không sân. Cờ = bộ Hoàng Anh 2 + `HOC SOBAC` (luật mới, `vung_diem_nut.md` mục 4 + 5). Kết quả: hầm 3 vùng (173,56 / 106,4 / 35,03),
+  T1 11 (tiếp tân + phòng soạn 70,19 chung một mặt mở; hành lang 29,32 liền; sảnh trái cạnh thang 13,94), T2 11, T3 11, áp mái 11.
+  NGHI / HỎI người dùng: áp mái "phòng ở nhân viên 2" nối sảnh thang qua ô 0,9 m KHÔNG vẽ cánh ⇒ máy gộp 41,2 m² (thang xoắn chưa trừ); hầm dải trên
+  x 146–157 (dốc / lối vào?) gộp vào V2 106,4; T1 tiếp tân + phòng soạn 1 vùng. Hồi quy nut18 mới: karaoke 0,997 / 0,999, nhà phố GIỐNG (Hưng Hòa,
+  truonghoc không chạy lại: 2 cờ mới đều có điều kiện). nut18 mới đã chép `karaoke/lam/` (+ `nhapho/`).
+  CÒN: (a) Hoàng Yến, (b) KS Hoàng Gia, (d) Biconsi (đã dump; chép `karaokesv/nut18.py` sang trước khi chạy). Hạn mức tuần 89 % sau bản (c).
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).

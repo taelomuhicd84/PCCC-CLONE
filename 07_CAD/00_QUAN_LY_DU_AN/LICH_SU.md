@@ -1261,3 +1261,11 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   `thang.py` nhận CT3 hai tầng + CT2, gửi `hoanganh2_2matbang_thang_1012.dxf` (PCCC_THANG) + 2 ảnh chờ duyệt; luật nháp ghi `vung_diem_nut.md` mục 4.
 - 10/12 tối: người dùng duyệt hình thang ⇒ cờ KT vào nut18 (khối thang thay bậc thang hở, ôm vào vùng thông tầng nếu chạm khoang). T2 thông tầng 75,37.
   DXF `hoanganh2_2matbang_1012d.dxf` đã gửi. Hồi quy giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG.
+
+## 2026-12-11 — Test nut18 trên 4 bản vẽ người dùng giao (phiên nhánh; bản thử Python, chưa sửa plugin)
+- Dump 4 bản (Hoàng Yến, KS Hoàng Gia, Karaoke SV, NOXH Biconsi) vào `12_KET_QUA/THU_DIEM_NUT_07_12/<ten>/` (bản sao `ha.dwg`, không đụng file gốc).
+- Công cụ chung `tien_xu2.py` (tên phòng theo layer, lọc chữ phụ) + `ra_mb.py` (DXF chỉ các mặt bằng + vùng).
+- Karaoke SV (5 mặt bằng công năng): 2 cờ mới — HOC (má ô cửa / hốc cửa < 1 m không chẻ hành lang thẳng; hành lang T1 7,55 + 7,71 + 14,06 → 29,32)
+  và SOBAC (thang xoắn nhận theo số bậc, bỏ; chiếu nghỉ ≤ 6 m² kề bỏ theo). Kết quả hầm 3 / T1 11 / T2 11 / T3 11 / áp mái 11; gửi DXF + 5 ảnh.
+  Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG. Luật ghi `vung_diem_nut.md`.
+
