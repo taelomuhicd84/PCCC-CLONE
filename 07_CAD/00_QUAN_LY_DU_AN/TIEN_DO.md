@@ -231,6 +231,11 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   LISP nhanh `biconsi/tieude.lsp` (TEXT/MTEXT cấp ngoài) và `ins.lsp` (INSERT cấp ngoài) đều ra file RỖNG dù load xong (`ssget "_X" '((0 . …)(410 . "Model"))`
   trả nil?) — điều tra trước: thử `(ssget "_X")` không lọc, đếm theo mã 0; tìm block / vị trí tờ "MẶT BẰNG KIẾN TRÚC TẦNG ĐIỂN HÌNH"; rồi sửa `deep2.lsp`
   chỉ dump INSERT / đối tượng trong khung tờ đó (`ssget "_C"`), làm tầng điển hình trước. Hoặc hỏi người dùng xuất riêng tờ kiến trúc ra file nhỏ.
+  11/12 người dùng CHỐT Hoàng Yến: "Tách WC, bỏ nhà ở" ⇒ 2 WC trái (x 1529500–1534500, y 260200–265000, mở cửa ra hành lang dưới) phải là
+  khu WC riêng (bỏ vùng), hành lang dưới không gồm WC; nhà ở / nhà xe / mái che KHÔNG rải (đúng như bản đã gửi). DỪNG ở đây vì hạn mức tuần 95 %
+  (reset 11/12 22:00). VIỆC TIẾP NGAY: soi `hoangyen/` bằng `python ct.py t1.pkl t1.json X 1528500 259500 1541000 266000 c1.png` (đã tạo c1.png) xem vì sao
+  cửa WC không khép (cánh cửa / vách WC trên layer nào), thêm luật dưới cờ mới, chạy lại `nut18` (lệnh trong mục Hoàng Yến ở trên, cờ + WCL), xuất lại
+  `ra_mb.py` + `ve.ps1`, gửi `hoangyen_vung_1112b.dxf` + ảnh, hồi quy karaoke r1/r2 + nhà phố.
   TIẾP: người dùng soát (a)(b)(c), trả lời các chỗ nghi; (b) Hoàng Gia cần train vách kính / cửa kính; (d) Biconsi như trên. Hạn mức tuần 90 % (reset 11/12 22:00).
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 

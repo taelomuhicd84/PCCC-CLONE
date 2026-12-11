@@ -1272,3 +1272,4 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   Gửi DXF + 5 ảnh, CHƯA ĐẠT: sảnh lớn T1 / T2 bao vách kính, sân thượng T5 chưa khép; chờ người dùng chỉ ý.
 - Karaoke Hoàng Yến (1 tầng): cờ WCL (hành lang / sảnh dính WC mở không bỏ cả mặt); 22 vùng; gửi DXF + ảnh. Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG.
 - NOXH Biconsi: dump quá 2 giờ chưa xong (bản 41 MB, mọi thứ trong block); LISP lọc nhanh ra rỗng — để lại bước điều tra trong TIEN_DO.
+- Người dùng chốt Hoàng Yến: tách 2 WC khỏi hành lang dưới, nhà ở không rải. Dừng vì hạn mức tuần 95 % trước khi sửa (bước tiếp trong TIEN_DO).
