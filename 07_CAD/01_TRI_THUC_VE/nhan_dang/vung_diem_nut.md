@@ -43,6 +43,8 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
 ## 4. WC, thang, giếng (không vùng)
 - WC theo tên (WC, WC1…WC9, VS, VỆ SINH; trừ DỤNG CỤ) (WCSO cho tên có số), theo ellipse thiết bị, hoặc theo block lavabo / bồn cầu / xí bệt trong
   mặt < 10 m² (WCSO). Khu ≥ 3 thiết bị vệ sinh: WC lớn.
+- Hành lang / sảnh (tên HÀNH LANG / SẢNH, ≥ 30 m²) dính WC mở cửa ra (cửa WC không khép) KHÔNG bỏ cả mặt theo luật WC (11/12 Karaoke Hoàng Yến:
+  hành lang + sảnh 356,54 m² bị bỏ vì 2 WC trái) (cờ WCL). Còn dở: WC vẫn gộp vào hành lang, cần khép cửa WC.
 - Buồng thang (phần còn lại < 5 m²) bỏ cả buồng; thang hở: trừ vế thang; chiếu nghỉ / sảnh trước thang ≤ 6 m² có cửa kề buồng thang bỏ (L6).
 - Giếng thang máy, ô X cỡ giếng bỏ.
 - NHẬN CẦU THANG (người dùng 10/12, Hoàng Anh 2 CT3; ĐÃ DUYỆT hình, cờ KT trong nut18, mã `hoanganh2/thang_kt.py`, ảnh `thang.py`): thang có DẤU (chấm tròn nhỏ ở chân) và ĐƯỜNG CHỈ DẪN
@@ -91,6 +93,7 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
 | Hưng Hòa | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT CUAB PHUL` (26 vùng 706,07) |
 | Hoàng Anh 2 | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP MAY NAP PHUL WCSO SANH CHONG CUAR XD KT` + T1 `XT=t2.json` |
 | KS Hoàng Gia (11/12, CHƯA ĐẠT) | tường `^(TUONG.*\|Netcat - DMC)$`, `PHU=^(0\|09\.CUA\|0\.10-140)$` (mặt tiền kính nét rời layer cửa), bộ Karaoke SV + `XLC` |
+| Karaoke Hoàng Yến (11/12) | tường `^(tuong\|YQ_DIM)$` (mặt bằng trong block), `PHU=^0$`, bộ KS Hoàng Gia + `WCL` (1 tầng, mái tôn: không kèm tầng trên) |
 | Karaoke SV (11/12) | tường `^(WALL\|tuong)$`, `PHU=^(0\|xref)$` + bộ Hoàng Anh 2 + `HOC SOBAC` (hầm 3, T1 11, T2 11, T3 11, áp mái 11 vùng) |
 - Luật đã tổng quát (không đổi nhà phố / truonghoc khi bật): MAY, NAP, VONG2. Các cờ khác chưa tổng quát: khi đưa vào plugin cần thêm điều kiện
   (vd CAT chỉ khi zigzag nằm trên vế thang thật, CUAB chỉ khi không có cung cửa, THEM chỉ khi mảnh ở NGOÀI tường bao).

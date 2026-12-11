@@ -221,7 +221,12 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   LỖI CÒN (hỏi người dùng): T1 sảnh thoát nạn ~457 m² (vách kính + cửa kính mặt tiền) không khép; T2 sảnh lớn bên trái + ban công không khép;
   T3 phòng góc dưới trái rò, phòng V3 34,84 dính dải hành lang dưới; T5 sân thượng + phòng P2 vách kính gộp 229,42 (sân thượng phải bỏ, phòng giữ).
   Cần train: vách kính (2 nét song song layer cửa) là tường; cửa kính trượt / xoay (ký hiệu thoi) là cửa.
-  CÒN: (a) Hoàng Yến, (d) Biconsi (dump lại nền hạn 2 giờ: lần 1 quá 30 phút). Hạn mức tuần 90 %.
+  (a) Karaoke Hoàng Yến ĐÃ GỬI `hoangyen/hoangyen_vung_1112.dxf` + `hoangyen_karaoke_1112.png`: "MẶT BẰNG KARAOKE" (1 tầng, mái tôn) khung
+  1528000 254000 1564000 286500, tường `^(tuong|YQ_DIM)$` (nằm trong block), tên phòng `tien_xu2 … "^(_TEXT|TEXT|1-text|\. TEXT|chu.*|text.*)$" 150`.
+  Cờ thêm WCL. 22 vùng: 17 phòng (21–38,6 m²) + phòng 6,94 + hành lang trên 108,58, sảnh + hành lang phải 126,93, hành lang dưới 108,53, lối giữa 13,07.
+  NGHI: 2 WC trái mở cửa ra hành lang dưới bị gộp vào 108,53; nhà ở / nhà xe / mái che (tờ khác) CHƯA rải (theo ý "chỉ rải karaoke" ở Hoàng Anh 2, hỏi lại).
+  Hồi quy sau WCL: karaoke 0,997 / 0,999, nhà phố GIỐNG.
+  CÒN: (d) Biconsi — dump lần 2 (hạn 2 giờ) đang chạy / xem `biconsi/dump.log` (rỗng = chưa xong); làm tầng điển hình trước. Hạn mức tuần 90 %.
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
