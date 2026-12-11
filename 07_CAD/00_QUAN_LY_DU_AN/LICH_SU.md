@@ -1268,4 +1268,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Karaoke SV (5 mặt bằng công năng): 2 cờ mới — HOC (má ô cửa / hốc cửa < 1 m không chẻ hành lang thẳng; hành lang T1 7,55 + 7,71 + 14,06 → 29,32)
   và SOBAC (thang xoắn nhận theo số bậc, bỏ; chiếu nghỉ ≤ 6 m² kề bỏ theo). Kết quả hầm 3 / T1 11 / T2 11 / T3 11 / áp mái 11; gửi DXF + 5 ảnh.
   Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG. Luật ghi `vung_diem_nut.md`.
-
+- KS Hoàng Gia (7 mặt bằng): nét phụ layer cửa làm tường (mặt tiền kính), cờ XLC (ô X tầng trên có LAN CAN = sân thượng, tầng dưới giữ vùng).
+  Gửi DXF + 5 ảnh, CHƯA ĐẠT: sảnh lớn T1 / T2 bao vách kính, sân thượng T5 chưa khép; chờ người dùng chỉ ý.

@@ -73,6 +73,8 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
   Luật "sảnh mặt tiền không cửa" (L7) và "kín không cửa" (luật 6) không áp cho vùng này (XD).
 - Tầng DƯỚI ô X: TOÀN BỘ khoang bên dưới vùng thông tầng tầng trên (sảnh, thang, kho gầm thang) BỎ VÙNG, vì đã rải ở đỉnh khoang; dải hành lang
   bên cạnh khoang là vùng hành lang riêng (chiếu vùng thông tầng tầng trên xuống: XT=<kq tầng trên>.json; chỉ chiếu hộp X là thiếu thang + kho).
+- Ô X ở TẦNG TRÊN có chữ "LAN CAN" sát mép (≤ 1,5 m) = sân thượng / mái của tầng đang xét, KHÔNG phải lỗ thông tầng ⇒ tầng dưới giữ vùng
+  (11/12 KS Hoàng Gia: T4 bị bỏ 145,66 + 20,57 m² phòng ngủ dưới sân thượng T5) (cờ XLC).
 - Ô X không có sàn tầng trên ⇒ không vùng và cắt khỏi phòng; ô X ở mọi tầng ⇒ không vùng; ô X cỡ giếng (≤ 4 m, ≤ 12 m²), dài hẹp, > 300 m² ⇒ không vùng.
 
 ## 7. Ngoài nhà, sân, thềm
@@ -88,6 +90,7 @@ Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không
 | karaoke Hoàng Anh 1 | `PHU=^0\.10-140$ GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT` (IoU 0,997 / 0,999 so vùng mẫu) |
 | Hưng Hòa | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP THEM MAY NAP CAT CUAB PHUL` (26 vùng 706,07) |
 | Hoàng Anh 2 | `PHU=^(0\.10-140\|xref)$ GOP LA BAC COTX VONG VONG2 HEP MAY NAP PHUL WCSO SANH CHONG CUAR XD KT` + T1 `XT=t2.json` |
+| KS Hoàng Gia (11/12, CHƯA ĐẠT) | tường `^(TUONG.*\|Netcat - DMC)$`, `PHU=^(0\|09\.CUA\|0\.10-140)$` (mặt tiền kính nét rời layer cửa), bộ Karaoke SV + `XLC` |
 | Karaoke SV (11/12) | tường `^(WALL\|tuong)$`, `PHU=^(0\|xref)$` + bộ Hoàng Anh 2 + `HOC SOBAC` (hầm 3, T1 11, T2 11, T3 11, áp mái 11 vùng) |
 - Luật đã tổng quát (không đổi nhà phố / truonghoc khi bật): MAY, NAP, VONG2. Các cờ khác chưa tổng quát: khi đưa vào plugin cần thêm điều kiện
   (vd CAT chỉ khi zigzag nằm trên vế thang thật, CUAB chỉ khi không có cung cửa, THEM chỉ khi mảnh ở NGOÀI tường bao).

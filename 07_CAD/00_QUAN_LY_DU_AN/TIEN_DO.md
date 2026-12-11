@@ -215,7 +215,13 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   NGHI / HỎI người dùng: áp mái "phòng ở nhân viên 2" nối sảnh thang qua ô 0,9 m KHÔNG vẽ cánh ⇒ máy gộp 41,2 m² (thang xoắn chưa trừ); hầm dải trên
   x 146–157 (dốc / lối vào?) gộp vào V2 106,4; T1 tiếp tân + phòng soạn 1 vùng. Hồi quy nut18 mới: karaoke 0,997 / 0,999, nhà phố GIỐNG (Hưng Hòa,
   truonghoc không chạy lại: 2 cờ mới đều có điều kiện). nut18 mới đã chép `karaoke/lam/` (+ `nhapho/`).
-  CÒN: (a) Hoàng Yến, (b) KS Hoàng Gia, (d) Biconsi (đã dump; chép `karaokesv/nut18.py` sang trước khi chạy). Hạn mức tuần 89 % sau bản (c).
+  (b) KS Hoàng Gia ĐÃ GỬI (CHƯA ĐẠT, chờ người dùng chỉ ý) `hoanggia/hoanggia_vung_1112.dxf` + ảnh `hoanggia_t{1..5}_1112.png`: tờ "MẶT BẰNG TẦNG 1..5,
+  MÁI, MÁI TUM" hàng trên (y ≈ 187000–218000; khung + dời trong `hoanggia/chay.sh`, dời theo lưới trục `Truc - DMC`), tên phòng `tien_xu2 … "^(0\.10-140|Text.*|TEXT.*)$" 130`.
+  Cờ thêm XLC (ô X tầng trên có chữ LAN CAN = sân thượng). Kết quả T1 11, T2 8, T3 19, T4 13, T5 4, mái 1, mái tum 0 vùng.
+  LỖI CÒN (hỏi người dùng): T1 sảnh thoát nạn ~457 m² (vách kính + cửa kính mặt tiền) không khép; T2 sảnh lớn bên trái + ban công không khép;
+  T3 phòng góc dưới trái rò, phòng V3 34,84 dính dải hành lang dưới; T5 sân thượng + phòng P2 vách kính gộp 229,42 (sân thượng phải bỏ, phòng giữ).
+  Cần train: vách kính (2 nét song song layer cửa) là tường; cửa kính trượt / xoay (ký hiệu thoi) là cửa.
+  CÒN: (a) Hoàng Yến, (d) Biconsi (dump lại nền hạn 2 giờ: lần 1 quá 30 phút). Hạn mức tuần 90 %.
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
