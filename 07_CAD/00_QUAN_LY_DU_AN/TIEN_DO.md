@@ -191,6 +191,19 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
   khoang thông tầng có sàn trên ⇒ ôm vào vùng; khác ⇒ bỏ cả khối. T2 thông tầng 75,37 (trọn khoang + CT3), T1 cả khoang bỏ; T1 15 / T2 16 vùng.
   Gửi `hoanganh2_2matbang_1012d.dxf` (vùng + PCCC_THANG) + ảnh `_tang1_1012d.png`, `_tang2_1012d.png`. Luật ghi `vung_diem_nut.md` mục 4. Cờ Hoàng Anh 2 thêm KT.
   Hồi quy KT: karaoke 0,997 / 0,999, nhà phố GIONG, Hưng Hòa 26, truonghoc 34 vùng 2074,19 GIỐNG.
+- 11/12 (người dùng giao, CHUYỂN PHIÊN NHÁNH vì ngữ cảnh 46 %): "test các file này xem vẽ đúng ý vùng gian phòng không" — 4 bản vẽ:
+  (a) `D:\1.DRIVE CÔNG TY\My Drive\1.PHÒNG THIẾT KẾ\1. HỒ SƠ THẨM DUYỆT\8. Năm 2024\1. KARAOKE\KARAOKE HOÀNG YẾN\KT HOÀNG YẾN.dwg`;
+  (b) `07_CAD/04_KIEM_THU/file_cad_test/KIEN TRUC KS HOÀNG GIA (3).dwg`; (c) `07_CAD/04_KIEM_THU/file_cad_test/KTKC KARAOKE SV GĐ 110122.dwg`;
+  (d) `D:\...\9. Năm 2025\19.NOXH BICONSI\1.CAD THIẾT KẾ\final\FINAL KIẾN TRÚC KẾT CẤU BICONSI\FINAL KIẾN TRÚC PCCC BICONSI 04-02.dwg`.
+  CÁCH LÀM (mỗi file một thư mục `12_KET_QUA/THU_DIEM_NUT_07_12/<ten>/`, chép bản sao `ha.dwg` + công cụ từ `hoanganh2/`: dump2.ps1, deep2.lsp,
+  tien_xu.py (bản gốc ở hunghoa/ nếu không cần lọc chữ TỈ LỆ), tim.py, tq.py, vl.py, pv.py, ve_vung.py, ct.py, ro.py, thang_kt.py, thang.py, nut18.py, ra_dxf2.py, ve.ps1, ve2mb_d.lsp mẫu;
+  KHÔNG sửa file gốc): dump nền (6–10 phút) → `tq.py` tổng quan + `tim.py` tìm "MAT BANG|TANG|LAU" ⇒ tổng mặt bằng (chỉ nhận sân) + mặt bằng từng tầng
+  + mái / áp mái; `vl.py` xem layer tường / cửa; đo dx dy giữa các tầng (so hộp phòng giống nhau); chạy nut18 từng tầng KÈM TẦNG TRÊN, bộ cờ khởi
+  đầu như Hoàng Anh 2 (`vung_diem_nut.md` mục 8), bật / tắt cờ theo bản vẽ (CUAB khi cửa là block không cung; CAT/THEM dễ bắt nhầm); soi `pv.py`/`ct.py`
+  theo luật `vung_diem_nut.md` (phòng kẹp mép tường gồm tiền phòng; WC bỏ; hành lang thẳng không tách; sảnh riêng; thông tầng + thang 1 vùng ở tầng trên,
+  khoang dưới bỏ; thang theo dấu + mũi tên). Lệch thì thêm luật dưới CỜ mới + hồi quy 4 bản (karaoke r1/r2, nhà phố so_np17, Hưng Hòa 26 vùng,
+  truonghoc 34 vùng 2074,19 ~15 phút nền). Xuất DXF CHỈ các mặt bằng + vùng (mẫu `hoanganh2/ve2mb_d.lsp`: entmake vùng + lọc theo tâm mã 10/11 +
+  DXFOUT tên mới) + ảnh, gửi người dùng; báo số vùng từng tầng, chỗ nghi. Hạn mức tuần 84 % (reset 11/12 22:00): chạm 95 % thì ghi sổ, dừng.
   TIẾP (cũ): người dùng xem `hoanganh2_vung_1012c.dxf` + `vung_diem_nut.md`; (người dùng chốt 10/12: CHỈ rải karaoke, khu nhà nhân viên + phòng bơm + máy phát KHÔNG rải); đưa bộ logic vào plugin (VUNG_LOIVUNG).
 
   mã S1 chưa commit trên cây làm việc; Workflow `wf_34b9cf5a-97d`, xem Sổ mốc `PHIEN_LOIVUNG.md`).
