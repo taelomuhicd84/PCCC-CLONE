@@ -104,6 +104,11 @@ namespace TKPCCC
             foreach (List<Point2d> c in n.Cau) ThemCanh(canh, c);
             if (canh.Count == 0) return kq;
             LuoiDoan l = new LuoiDoan(canh, 1 / m);
+            // tia ra tới tường bỏ qua cột đứng giữa hành lang (review bước 4: cắt dừng ở cột, hành lang dọc dính mảnh đầu thành chữ L)
+            List<Point2d[]> canhT = new List<Point2d[]>();
+            foreach (KhoiRan k in n.Khoi) if (k.Loai != 2) foreach (List<Point2d> v in k.Vong) ThemCanh(canhT, v);
+            foreach (List<Point2d> c in n.Cau) ThemCanh(canhT, c);
+            LuoiDoan lT = new LuoiDoan(canhT, 1 / m);
             foreach (List<Point2d> f in phong)
             {
                 if (DienTichDaGiac(f) * m * m < 20) continue;
@@ -147,7 +152,9 @@ namespace TKPCCC
                     Vector2d u = ngang ? new Vector2d(1, 0) : new Vector2d(0, 1), v = ngang ? new Vector2d(0, 1) : new Vector2d(-1, 0);
                     Point2d tam = new Point2d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2);
                     double nuaU = ngang ? (h[2] - h[0]) / 2 : (h[3] - h[1]) / 2, nuaV = ngang ? (h[3] - h[1]) / 2 : (h[2] - h[0]) / 2;
-                    bool hanhLang = n.Chu.Any(c => TrongDaGiac(f, c.Key) && !(c.Key.X > h[0] && c.Key.X < h[2] && c.Key.Y > h[1] && c.Key.Y < h[3]) && LaChuHanhLang(c.Value));
+                    // chữ HÀNH LANG / CORRIDOR ngoài cụm thì cắt; chỉ có chữ SẢNH (sảnh lớn có kho giữa, review bước 4) phải là dải vòng ≤ 3 m
+                    bool hanhLang = n.Chu.Any(c => TrongDaGiac(f, c.Key) && !(c.Key.X > h[0] && c.Key.X < h[2] && c.Key.Y > h[1] && c.Key.Y < h[3])
+                        && (c.Value.Contains("HÀNH LANG") || c.Value.Contains("HANH LANG") || c.Value.Contains("CORRIDOR")));
                     if (!hanhLang)
                     {
                         // bề rộng dải vòng ở giữa hai cạnh dài
@@ -163,7 +170,7 @@ namespace TKPCCC
                             double? tv = Tia(canh, l, null, o, -u * su, xa, eps);
                             if (!tv.HasValue || tv.Value > 3 * eL + nuaU) continue;
                             Point2d P = o - u * (su * tv.Value);
-                            double? tr = Tia(canh, l, null, P, u * su, xa, eps);
+                            double? tr = canhT.Count > 0 ? Tia(canhT, lT, null, P, u * su, xa, eps) : null;
                             if (!tr.HasValue || tr.Value <= eL) continue;
                             kq.Add(new[] { P + u * (su * tr.Value), P });
                         }
@@ -255,15 +262,18 @@ namespace TKPCCC
                     string ld;
                     List<Point2d> kia = VungKhoiTaiDiem(n, g2 + ra.GetNormal() * e, out ld);
                     if (kia == null || !CungGian(n, d, kia)) break;
+                    List<Point2d> kiaGoc = kia;
+                    // luật 6: mảnh gốc < 2,5 m² không chữ; chỉ nhập vào MỘT phòng kề (lớn nhất), không thì hai vùng chồng nhau (review bước 4 CHẶN 1)
+                    bool manh = Math.Abs(DienTichDaGiac(kiaGoc)) * m * m < 2.5 && !n.Chu.Any(c => TrongDaGiac(kiaGoc, c.Key));
+                    if (manh) { List<Point2d> chu = ChuManh(n, kiaGoc); manh = chu != null && TrongDaGiac(d, DiemTrongVong(chu, 0.001 / m)); }
                     kia = LamGon(kia, LAM_GON_M / m, 0.002 / m); // so diện tích cùng kiểu với d (đã làm gọn)
                     double ak = Math.Abs(DienTichDaGiac(kia));
-                    bool manh = ak * m * m < 2.5 && !n.Chu.Any(c => TrongDaGiac(kia, c.Key));
                     if (!manh && (ak > ad + 1e-6 * ad || (Math.Abs(ak - ad) <= 1e-6 * ad && SoTam(kia, d) < 0))) break;
                     List<List<Point2d>> h = BoolVung(d, q, BooleanOperationType.BoolUnite, 0.002 / m, null);
                     if (h != null && h.Count == 1) { d = h[0]; nhap++; }
                     if (manh && h != null && h.Count == 1)
                     {
-                        h = BoolVung(d, kia, BooleanOperationType.BoolUnite, 0.002 / m, null);
+                        h = BoolVung(d, kiaGoc, BooleanOperationType.BoolUnite, 0.002 / m, null); // mặt gốc: bản làm gọn của mảnh chữ L có thể nở lấn WC
                         if (h != null && h.Count == 1) { d = h[0]; ad = Math.Abs(DienTichDaGiac(d)); nhap++; }
                     }
                     break;
@@ -272,8 +282,32 @@ namespace TKPCCC
             return d;
         }
 
+        /// Phòng nhận mảnh nhỏ (luật 6): mặt kề mảnh qua ô mở không cửa, cùng gian, diện tích lớn nhất (bằng nhau: SoTam nhỏ hơn). Null: không có.
+        static List<Point2d> ChuManh(NenKhoi n, List<Point2d> manh)
+        {
+            double e = 0.005 / n.M, at = -1;
+            List<Point2d> tot = null;
+            foreach (List<Point2d> q in n.Cau)
+            {
+                if (CoCuaO(n, q)) continue;
+                Point2d[][] dai = { new[] { q[1], q[2] }, new[] { q[3], q[0] } };
+                for (int k = 0; k < 2; k++)
+                {
+                    Point2d g = dai[k][0] + (dai[k][1] - dai[k][0]) * 0.5, g2 = dai[1 - k][0] + (dai[1 - k][1] - dai[1 - k][0]) * 0.5;
+                    if (CachVong(manh, g) > e || (g2 - g).Length <= 0) continue;
+                    string ld;
+                    List<Point2d> f = VungKhoiTaiDiem(n, g2 + (g2 - g).GetNormal() * e, out ld);
+                    if (f == null || !CungGian(n, manh, f)) break;
+                    double a = Math.Abs(DienTichDaGiac(f));
+                    if (tot == null || a > at + 1e-6 * a || (Math.Abs(a - at) <= 1e-6 * a && SoTam(f, tot) < 0)) { tot = f; at = a; }
+                    break;
+                }
+            }
+            return tot;
+        }
+
         /// Ô mở (cầu q) có ký hiệu cửa: hộp cửa cách cầu ≤ 0,3 m và hình chiếu lên phương ô phủ ≥ 60 % chiều dài ô (cánh cửa đi hết bề rộng ô). Cánh cửa WC
-        /// ở tường vuông góc ngay cạnh ô (Hoàng Yến, ô trống VIP 08 – tiền phòng) chỉ phủ một phần: không tính.
+        /// ở tường vuông góc ngay cạnh ô (Hoàng Yến, ô trống VIP 08 – tiền phòng) chỉ phủ một phần: không tính. Cửa 2 cánh vẽ 2 block: hợp các đoạn chiếu.
         static bool CoCuaO(NenKhoi n, List<Point2d> q)
         {
             double m = n.M, e = 0.3 / m;
@@ -282,15 +316,23 @@ namespace TKPCCC
             if (L <= 0) return false;
             Vector2d u = ab / L, w = new Vector2d(-u.Y, u.X);
             double v0 = q.Min(z => (z - q[1]).DotProduct(w)), v1 = q.Max(z => (z - q[1]).DotProduct(w));
+            List<double[]> phu = new List<double[]>();
             foreach (double[] h in n.HopCua)
             {
                 Point2d[] g = { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) };
                 double t0 = g.Min(z => (z - q[1]).DotProduct(u)), t1 = g.Max(z => (z - q[1]).DotProduct(u));
                 double s0 = g.Min(z => (z - q[1]).DotProduct(w)), s1 = g.Max(z => (z - q[1]).DotProduct(w));
                 if (s0 > v1 + e || s1 < v0 - e) continue;
-                if (Math.Min(L, t1) - Math.Max(0, t0) >= 0.6 * L) return true;
+                if (Math.Min(L, t1) > Math.Max(0, t0)) phu.Add(new[] { Math.Max(0, t0), Math.Min(L, t1) });
             }
-            return false;
+            double tong = 0, den = double.MinValue;
+            foreach (double[] r in phu.OrderBy(r => r[0]))
+            {
+                if (r[1] <= den) continue;
+                tong += r[1] - Math.Max(r[0], den);
+                den = r[1];
+            }
+            return tong >= 0.6 * L;
         }
 
         /// So trọng tâm (x rồi y): âm khi a đứng trước b.

@@ -1302,3 +1302,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   `chay_thu.ps1` 316 ĐẠT / 6 LỖI = đúng bộ lỗi baseline (5 cũ + ca đo 16 s > 15 s chập chờn).
 - Bước 4 bản thật (12/12 chiều): bộ chạy `12_KET_QUA/KHOI_CUNG_12_12/b4/ban.py` cho 8 bản (17 tầng), ảnh phủ vùng + bảng `TONG_HOP.md`. Sửa: vách mỏng
   50–80 mm theo phương tường dày (không hạ chung ngưỡng), `rai_phong` khối cứng đọc trong khung ± 15 m (quá 75 s ở bản nhiều tờ).
+- Bước 5 (12/12 chiều, sau reset hạn mức): review mốc khối cứng ra 1 CHẶN (mảnh nhỏ nhập mọi phòng kề ⇒ 2 vùng chồng, rải trùng) + 5 NÊN SỬA; đã sửa CHẶN
+  và 4 NÊN SỬA (sảnh chỉ có chữ không chẻ, tia cắt qua cột, cửa 2 cánh, hợp mảnh gốc), thêm ca hồi quy `kcrv`. `chay_thu` 317 ĐẠT / 5 lỗi cũ + ca thời gian
+  chập chờn, `thu_mcp` đạt. Kế hoạch khối cứng xong bước 0–5; mặc định chưa đổi, chờ người dùng duyệt ảnh bản thật.

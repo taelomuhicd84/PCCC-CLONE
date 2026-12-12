@@ -31,7 +31,7 @@ tên phòng hoặc có cánh cửa thì coi là khác gian (chia như C); mảnh
      ở giữa (đó là cửa sổ / kính).
    - Cột: vòng SOLID / polyline kín 150–1200 mm gần chữ nhật, tròn, chữ I (`OCot`, `GhiCotUng`); khối SOLID dài > 3 lần rộng là vách BTCT.
    - Kính, lan can: `Kinh`, `LanCanHinh` (NetHinh.cs). Bỏ block chú thích (`KhoiChuThich`), chữ, kích thước, nội thất, cửa.
-2. Má cửa và cầu khép: má = cạnh nắp của dải (cạnh 60–400 mm, hai cạnh kề song song cùng chiều; gọt khấc khung cửa ≤ 60 mm trước). Từ mỗi má quét
+2. Má cửa và cầu khép: má = cạnh nắp của dải (cạnh 40–400 mm, từ bước 4 nhận cả đầu vách 50 mm; hai cạnh kề song song cùng chiều; gọt khấc khung cửa ≤ 60 mm trước). Từ mỗi má quét
    theo phương dải tới khối cứng gần nhất; gặp má thẳng hàng hoặc mặt khối vuông góc ⇒ cầu = hình chữ nhật dày bằng dải (không giới hạn rộng).
    Ghi bằng chứng của cầu: cánh / cung cửa (`CungCua` NhanVung.cs:534, cánh `LA`), thẻ cửa.
 3. Lòng phòng: cạnh khối cứng + cầu ⇒ dựng mặt bằng `CacMat` (NhanVung.cs:2580), TẮT các bước khép khe cũ của nó ⇒ bỏ mặt nằm trong khối / cầu

@@ -3,7 +3,7 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
-## GIAN PHÒNG = KHỐI CỨNG (người dùng chốt 12/12 trên `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: ĐANG LÀM, `vung_tu_dong` `"cach":"khoi"` (`07_KIEN_TRUC/cad/KhoiCung.cs`, bước 2 xong 12/12: ca file mẫu 2 × 20,655 m²; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`)
+## GIAN PHÒNG = KHỐI CỨNG (người dùng chốt 12/12 trên `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: bước 0–4 XONG 12/12 (`vung_tu_dong` / `rai_phong` `"cach":"khoi"`, `07_KIEN_TRUC/cad/KhoiCung.cs`; ca file mẫu 2 × 20,655 m²; CHƯA là mặc định; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`)
 Nguyên văn: "1 gian phòng sẽ có cửa ra vào hoặc là 1 ô trống hoặc các cửa cuốn vv... Còn tường là 1 khoảng dày 200-100mm và có nét hatch thông dụng là
 ANSI, cột là 1 cấu kiện chịu lực của công trình và thường hatch bằng nét solid (đôi khi cột nhô ra khỏi tường)". File mẫu: phòng KARAOKE V18 + WC chép từ
 Hoàng Yến, 2 bản (cửa D1 / ô trống); vùng đúng 5,1 × 4,05 = 20,66 m² mỗi bản. Máy cũ (nut18) ra 21,58: dựng từ nét, nét mặt trong hở đầu ở má D1 nên
@@ -25,12 +25,14 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (a) Vách 2 nét mỏng 50–80 mm (vách WC Hoàng Yến 50 mm) cũng là khối cứng khi CÙNG PHƯƠNG (≤ 2°) với tường dày đã có; nắp má cửa bề ngang từ
        40 mm. Không hạ chung ngưỡng 80 mm: nhà phố có cặp nét hatch nổ / nội thất xiên 50–80 mm thành tường giả (P.104 cạnh xiên 13,67).
    (b) Hành lang vòng quanh khối phòng giữa (luật VONG `vung_diem_nut.md` mục 5, hành lang gấp khúc tách đoạn thẳng mục 8b dưới): mặt hành lang
-       (chữ HÀNH LANG / SẢNH ngoài khối, hoặc dải vòng ≤ 3 m) bao cụm khối có phòng ⇒ kéo hai cạnh dài của khối giữa ra tới tường: hai dải dọc cạnh
+       (chữ HÀNH LANG / CORRIDOR ngoài khối, hoặc dải vòng ≤ 3 m; chỉ chữ SẢNH thì phải là dải ≤ 3 m — sảnh lớn có kho giữa không chẻ, hiện chưa
+       ra vùng vì mặt chứa phòng bị bỏ: chờ luật vùng có lỗ) bao cụm khối có phòng; tia ra bỏ qua cột ⇒ kéo hai cạnh dài của khối giữa ra tới tường: hai dải dọc cạnh
        dài liền, hai đầu là sảnh / lối nối riêng (Hoàng Yến: hành lang trên 129,61, dưới 112,81, sảnh 48,98, lối nối 1,35 m 13,09). PCCC_RAI không
        gộp lại hai mảnh qua đường cắt này.
-   (c) Ô mở "có cửa" khi cánh / hộp cửa phủ ≥ 60 % bề rộng ô; cánh cửa WC ở tường vuông góc sát ô không tính (VIP 08: ô trống 1,9 m sang tiền phòng
+   (c) Ô mở "có cửa" khi các cánh / hộp cửa (hợp lại, cửa 2 cánh) phủ ≥ 60 % bề rộng ô; cánh cửa WC ở tường vuông góc sát ô không tính (VIP 08: ô trống 1,9 m sang tiền phòng
        2,28 m² ⇒ 30,78 + dải 0,19 + 2,28 = 33,25 đúng nhãn).
-   (d) PCCC_RAI / rai_phong: nhập dải ô mở (luật 5) và mảnh nhỏ (luật 6) SAU bước làm gọn, như vung_tu_dong.
+   (d) PCCC_RAI / rai_phong: nhập dải ô mở (luật 5) và mảnh nhỏ (luật 6) SAU bước làm gọn, như vung_tu_dong. Mảnh chỉ nhập MỘT phòng kề (lớn
+       nhất), không để hai vùng chồng nhau (review bước 4).
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

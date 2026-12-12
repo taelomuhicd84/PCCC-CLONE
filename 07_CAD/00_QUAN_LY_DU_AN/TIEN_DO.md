@@ -57,7 +57,14 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   lang trên do luật cũ "ngoài trục" (khung trục sai), L1 hành lang lệch; nhà phố hành lang chính T1 mất; trường học −620 m²; Hoàng Gia / SV / HA2 T1 lệch
   số vùng, CHƯA soát từng chỗ (danh sách trong TONG_HOP.md).
 - Bộ thử sau các sửa: `chay_thu.ps1` 317 ĐẠT / 5 LỖI cũ (`buoc5_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT.
-- TIẾP: chờ người dùng xem ảnh + chốt các chỗ lệch; bước 5 review `cad-review` (chưa làm, hạn mức 5 giờ ~90 %); mặc định vẫn cách cũ.
+- Bước 5 XONG (12/12 ~15:10): review mốc (vai `cad-review`, Fable high; báo cáo `12_KET_QUA/KHOI_CUNG_12_12/review_buoc4.md`): 1 CHẶN (mảnh < 2,5 m²
+  nhập vào MỌI phòng kề ⇒ vùng chồng) + 5 NÊN SỬA. Đã sửa: mảnh chỉ nhập phòng kề lớn nhất (`ChuManh`), hợp mảnh gốc; chỉ chữ SẢNH không đủ để cắt vòng
+  (phải dải ≤ 3 m); tia cắt bỏ qua cột; `CoCuaO` hợp đoạn chiếu (cửa 2 cánh); ca hồi quy `kcrv` trong `chay_thu.ps1`. Hoàng Yến giữ 26 / 794,95.
+  Bộ thử: `chay_thu.ps1` 317 ĐẠT / 6 LỖI = 5 cũ + ca đo 15,97 s > 15 s chập chờn (`buoc5b_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT.
+  Để lại (GHI CHÚ review): sảnh lớn có kho giữa (không phải hành lang) chưa ra vùng (mặt chứa phòng bị PhongThat bỏ, cần luật vùng có lỗ); `nenKhoiRai`
+  chưa bọc try/finally (lượt PCCC_RAI sau tự xoá); khung ± 15 m có thể cắt phòng dài; luật 6 có thể nuốt kho nhỏ cửa trượt không ký hiệu.
+- TIẾP: chờ người dùng xem 17 ảnh bản thật (`b4/TONG_HOP.md`) + chốt chỗ lệch (karaoke HA1 khung trục, nhà phố hành lang, trường học, Hoàng Gia / SV /
+  HA2); người dùng duyệt mới đổi mặc định sang khối cứng.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump

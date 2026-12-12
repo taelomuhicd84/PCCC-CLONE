@@ -2433,6 +2433,33 @@ $dsKc = ($vkc | ForEach-Object { "$($_.m2)/$($_.dinh)$(if ($_.nhap_dai) { 'n' })
 Kiem ($kkc -and $kkc.ok -eq $true -and $dsKc -eq '47.04/4,47.04/4,21.24/4,68.44/4,116.44/8nk,75.24/4k,114.84/4k,35.64/4k,48.46/6nk,37.24/4k') `
   "Khoi cung 12/12 ca A-D: A cua sat goc 2 vung, B vach ra hanh lang, C o trong 8 m nhap dai vao vung lon, C' phong - hanh lang dai bo, D tuong trong 7,1 m (vung=$dsKc)"
 
+# 12/12 review buoc 4 khoi cung (12_KET_QUA/KHOI_CUNG_12_12/review_buoc4.md): (1) tien phong 1,6 m2 giua phong A va B, o trong hai ben -> manh chi nhap
+# MOT phong (lon nhat: A 20,02, B 18,42 chi nhap dai), hai vung khong chong; (2) hanh lang vong quanh 2 phong giua, cot dung giua hanh lang: tia cat bo
+# qua cot -> 6 vung 2 x 83,47 / 62,64 / 23,55; (3) cua 2 canh ve 2 block trong o 1,6 m: hop doan chieu -> co cua, dai khong nhap (2 x 44,84).
+('{"ops":[{"op":"tuong","p":[[0,0],[11200,0],[11200,4000],[0,4000]],"kin":true},{"op":"tuong","p":[[5000,0],[5000,500]]},{"op":"tuong","p":[[5000,1400],' +
+   '[5000,4000]]},{"op":"tuong","p":[[6200,0],[6200,500]]},{"op":"tuong","p":[[6200,1400],[6200,4000]]},{"op":"tuong","p":[[5000,1800],[6200,1800]]},{"op"' +
+   ':"chu","l":"TEXT","p":[2500,2000],"t":"PHONG A","cao":300},{"op":"chu","l":"TEXT","p":[8700,2000],"t":"PHONG B","cao":300},{"op":"chu","l":"TEXT","p":' +
+   '[5600,3000],"t":"KHO","cao":300},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,-100.0],[39900.0,-100.0],[39900.0,12100.0],[55000.0,12100.0],[55000.' +
+   '0,11900.0],[40100.0,11900.0],[40100.0,100.0],[55000.0,100.0]]},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,-100.0],[55000.0,100.0],[69900.0,100.0' +
+   '],[69900.0,11900.0],[55000.0,11900.0],[55000.0,12100.0],[70100.0,12100.0],[70100.0,-100.0]]},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,2900.0],' +
+   '[43900.0,2900.0],[43900.0,9100.0],[55000.0,9100.0],[55000.0,8900.0],[44100.0,8900.0],[44100.0,3100.0],[55000.0,3100.0]]},{"op":"net","l":"TUONG","kin"' +
+   ':true,"p":[[55000.0,2900.0],[55000.0,3100.0],[65900.0,3100.0],[65900.0,8900.0],[55000.0,8900.0],[55000.0,9100.0],[66100.0,9100.0],[66100.0,2900.0]]},{' +
+   '"op":"net","l":"TUONG","kin":true,"p":[[54900.0,3000.0],[55100.0,3000.0],[55100.0,9000.0],[54900.0,9000.0]]},{"op":"chu","l":"TEXT","p":[55000,10500],' +
+   '"t":"HANH LANG","cao":300},{"op":"chu","l":"TEXT","p":[49000,6000],"t":"PHONG A","cao":300},{"op":"chu","l":"TEXT","p":[61000,6000],"t":"PHONG B","cao' +
+   '":300},{"op":"net","l":"COT","kin":true,"p":[[41500,8900],[41900,8900],[41900,9300],[41500,9300]]},{"op":"tuong","p":[[90000,0],[102000,0],[102000,800' +
+   '0],[90000,8000]],"kin":true},{"op":"tuong","p":[[90000,4000],[102000,4000]]},{"op":"cua","p":[95600,4000],"w":800,"ve":[95600,3000],"mo":"trai"},{"op"' +
+   ':"cua","p":[96400,4000],"w":800,"ve":[96400,3000],"mo":"phai"},{"op":"rai_phong","ma":"BC_KHOI","hop":[-500,-500,11700,4500],"cach":"khoi","chi_vung":' +
+   'true},{"op":"doc","gi":"vung","hop":[-500,-500,11700,4500]},{"op":"rai_phong","ma":"BC_KHOI","hop":[39500,-500,70500,12500],"cach":"khoi","chi_vung":t' +
+   'rue},{"op":"doc","gi":"vung","hop":[39500,-500,70500,12500]},{"op":"vung_tu_dong","p":[[93000,2000],[93000,6000]],"cach":"khoi","l":"KC_VUNG"}]}') | Set-Content -Encoding ascii "$T\kcrv.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcrv.dwg`"", 'PCCC_SPEC', "$T\kcrv.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcrv.scr"
+$prv = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcrv.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcrv.out.txt"
+if (-not $prv.WaitForExit(180000)) { Stop-Process -Id $prv.Id -Force; throw "accoreconsole qua 3 phut (khoi cung review): $T\kbkcrv.out.txt" }
+$krv = DocKq 'kcrv'
+$drv = if ($krv -and @($krv.doc).Count -ge 2) { @($krv.doc | ForEach-Object { (@($_.ds | ForEach-Object { $_.m2 }) | Sort-Object) -join ',' }) } else { @() }
+$vrv = if ($krv) { (@($krv.vung_tu_dong) | ForEach-Object { "$($_.m2)$(if ($_.nhap_dai) { 'n' })" }) -join ',' } else { '' }
+Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '18.42,20.02' -and $drv[1] -eq '23.55,23.55,62.64,62.64,83.47,83.47' -and $vrv -eq '44.84,44.84') `
+  "Khoi cung review 12/12: manh nho nhap mot phong (khong chong), cot giua hanh lang khong chan cat vong, cua 2 canh la co cua (vung=$($drv -join ' | ') ; $vrv)"
+
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
 $npb = Join-Path "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'
