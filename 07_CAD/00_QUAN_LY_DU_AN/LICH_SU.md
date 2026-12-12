@@ -1307,3 +1307,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   chập chờn, `thu_mcp` đạt. Kế hoạch khối cứng xong bước 0–5; mặc định chưa đổi, chờ người dùng duyệt ảnh bản thật.
 - 12/12 tối: người dùng dặn gom tư duy train vùng khối cứng thành file riêng (dùng mỗi lần train, sau gộp; áp cho plugin lẫn AI vẽ) ⇒
   `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md`: quy trình một vòng train, cách chẩn đoán, 15 bẫy / bug đã gặp, việc chờ chốt.
+- 12/12 tối: người dùng xin DXF để tự xem vùng máy vẽ rồi train tiếp ⇒ `12_KET_QUA/KHOI_CUNG_12_12/dxf/ra_dxf.py` (bản sao `b4/<bản>.dwg`, xoá ngoài khung tầng,
+  vẽ lại vùng KC / nut18 / mẫu tay lên layer riêng kèm chữ m², DXFOUT 2013): 8 file + README, đã gửi. Chạy lại 8 bản bằng DLL sau bước 5 trước khi xuất.

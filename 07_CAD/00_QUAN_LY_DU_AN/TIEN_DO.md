@@ -64,7 +64,10 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   Bộ thử: `chay_thu.ps1` 317 ĐẠT / 6 LỖI = 5 cũ + ca đo 15,97 s > 15 s chập chờn (`buoc5b_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT.
   Để lại (GHI CHÚ review): sảnh lớn có kho giữa (không phải hành lang) chưa ra vùng (mặt chứa phòng bị PhongThat bỏ, cần luật vùng có lỗ); `nenKhoiRai`
   chưa bọc try/finally (lượt PCCC_RAI sau tự xoá); khung ± 15 m có thể cắt phòng dài; luật 6 có thể nuốt kho nhỏ cửa trượt không ký hiệu.
-- TIẾP: chờ người dùng xem 17 ảnh bản thật (`b4/TONG_HOP.md`) + chốt chỗ lệch (karaoke HA1 khung trục, nhà phố hành lang, trường học, Hoàng Gia / SV /
+- 12/12 tối: DXF cho người dùng train: `12_KET_QUA/KHOI_CUNG_12_12/dxf/<bản>_khoi_cung.dxf` (8 bản / 17 tầng, layer `KC_VUNG` đỏ + `KC_CHU` m²,
+  `NUT18_*` tím, `MAU_*` xanh dương, nền chỉ trong khung tầng), `README.md` bảng số. 8 bản chạy lại bằng DLL sau bước 5 (Trường học 1448,36; HA2 T2 15 vùng).
+  Tạo lại: `python ra_dxf.py <bản> ...` rồi `--readme` (accoreconsole sập khi mở DXF ⇒ ảnh soát in từ bản DWG giống DXF, `dxf/_tam/`).
+- TIẾP: chờ người dùng mở DXF (`dxf/README.md`) chỉ chỗ sai để train (đã thấy: trường học vùng cạnh xiên / tam giác, Hoàng Gia T3 V3 xiên) + chốt chỗ lệch (karaoke HA1 khung trục, nhà phố hành lang, trường học, Hoàng Gia / SV /
   HA2); người dùng duyệt mới đổi mặc định sang khối cứng.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
