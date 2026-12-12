@@ -2410,6 +2410,25 @@ if (Test-Path $tgp) {
     "Khoi cung 12/12: TESTVUNGGIANPHONG 2 phong karaoke (co cua D1 / o trong) moi phong 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung (vung=$(($vgp | ForEach-Object { "$($_.m2)/$($_.dinh)" }) -join ','); khoi=$($vgp[0].khoi | ConvertTo-Json -Compress))"
 } else { 'BO    ban ve mau 07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg khong co' }
 
+# 12/12 khoi cung ca tong hop A-D (ban ve moi, tuong ve bang "tuong" kin + vach ho, khong hatch: tuong 2 net noi mang): A cua sat goc ("cua" cat vach,
+# co cung canh) -> 2 vung 47,04, dai o cua khong nhap; B dau vach ra hanh lang 1,4 m -> hanh lang 21,24 + phong 68,44, dai khong nhap (hinh C);
+# C o trong 8 m trong mot phong -> 116,44 (nhap dai 8 x 0,2) + 75,24, khep_dai; C' phong - hanh lang 1,8 m -> 114,84 + 35,64, dai khong nhap;
+# D mang tuong trong 1 ben 7,1 m -> 48,46 (nhap dai) + 37,24, khep_dai.
+('{"ops":[{"op":"tuong","p":[[0,0],[10000,0],[10000,10000],[0,10000]],"kin":true},{"op":"tuong","p":[[0,5000],[10000,5000]]},{"op":"cua","p":[9450,5000],"w":900,"ve":[5000,2500]},{"o' +
+   'p":"tuong","p":[[30000,0],[42000,0],[42000,8000],[30000,8000]],"kin":true},{"op":"tuong","p":[[30000,2000],[40500,2000]]},{"op":"tuong","p":[[60000,0],[80000,0],[80000,10000],[6000' +
+   '0,10000]],"kin":true},{"op":"tuong","p":[[60000,6000],[64000,6000]]},{"op":"tuong","p":[[72000,6000],[80000,6000]]},{"op":"tuong","p":[[90000,0],[110000,0],[110000,8000],[90000,800' +
+   '0]],"kin":true},{"op":"tuong","p":[[90000,6000],[94000,6000]]},{"op":"tuong","p":[[102000,6000],[110000,6000]]},{"op":"tuong","p":[[120000,0],[130000,0],[130000,9000],[120000,9000]' +
+   '],"kin":true},{"op":"tuong","p":[[120000,5000],[122800,5000]]},{"op":"vung_tu_dong","p":[[5000,2500],[5000,7500],[36000,1000],[36000,5000],[70000,3000],[70000,8000],[100000,3000],[' +
+   '100000,7000],[125000,2500],[125000,7000]],"cach":"khoi","l":"KC_VUNG"}]}') | Set-Content -Encoding ascii "$T\kcad.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcad.dwg`"", 'PCCC_SPEC', "$T\kcad.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcad.scr"
+$pkc = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcad.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcad.out.txt"
+if (-not $pkc.WaitForExit(180000)) { Stop-Process -Id $pkc.Id -Force; throw "accoreconsole qua 3 phut (khoi cung A-D): $T\kbkcad.out.txt" }
+$kkc = DocKq 'kcad'
+$vkc = if ($kkc) { @($kkc.vung_tu_dong) } else { @() }
+$dsKc = ($vkc | ForEach-Object { "$($_.m2)/$($_.dinh)$(if ($_.nhap_dai) { 'n' })$(if ($_.khep_dai) { 'k' })" }) -join ','
+Kiem ($kkc -and $kkc.ok -eq $true -and $dsKc -eq '47.04/4,47.04/4,21.24/4,68.44/4,116.44/8nk,75.24/4k,114.84/4k,35.64/4k,48.46/6nk,37.24/4k') `
+  "Khoi cung 12/12 ca A-D: A cua sat goc 2 vung, B vach ra hanh lang, C o trong 8 m nhap dai vao vung lon, C' phong - hanh lang dai bo, D tuong trong 7,1 m (vung=$dsKc)"
+
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
 $npb = Join-Path "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'

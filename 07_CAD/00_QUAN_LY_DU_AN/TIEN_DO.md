@@ -7,7 +7,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0–2 XONG, bước 3 đang làm
+## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0–2 XONG, bước 3 phần 1 (nhập dải, ca A–D) XONG
 - Người dùng gửi `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC chép từ Hoàng Yến, 2 bản cửa D1 / ô trống; vùng đúng
   20,66 m² mỗi bản) và giải thích gian phòng (tường dải 100–200 hatch ANSI, cột SOLID có khi lồi, lối vào là cửa / ô trống / cửa cuốn). Máy cũ
   (nut18) ra V18 = 21,58 vì dựng từ nét: nét mặt trong hở đầu ở má D1, cầu dựng theo mặt ngoài, dải tường trên + phải vào vùng.
@@ -25,11 +25,16 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   cầu đã có chặn cầu sau; tia xuất phát từ mép ngoài cùng của nắp. Ca file mẫu `chay_thu.ps1` ĐẠT: 2 × 20,65 (20,655) m², 4 đỉnh, trùng
   PCCC_VUNG 3D6 / 466 ≤ 1 mm. Bộ chạy lại: 315 ĐẠT / 5 LỖI (cùng 5 lỗi baseline, ca 19 s lần này qua) — `buoc2_chay_thu.txt`. Ảnh
   `12_KET_QUA/KHOI_CUNG_12_12/file_mau_khoi_cung.png`.
-- Bước 3 ĐANG LÀM (mã đã có, chưa kiểm đủ): `NhapDaiMo` (cầu không ký hiệu cửa, hai bên cùng gian ⇒ nhập dải vào vùng lớn; hành lang theo chữ
-  hoặc dải hẹp ≤ 3 m), `HopCua` (block cửa + cung rời), chữ phòng `Chu`. Ca A–D tổng hợp: spec thử ở scratch (5 ô vẽ bằng `tuong` kin + vách hở),
-  lần chạy đầu ca A (cửa sát góc, cửa cắt bằng `cua`) báo không có mặt kín — đang soi. Còn: `rai_phong` / `PCCC_RAI` lựa chọn khối cứng;
-  thêm ca A–D vào `chay_thu.ps1`; bước 4 bản thật (Hoàng Yến V18 phải 20,66…); bước 5 review.
-- TIẾP: soi ca A, xong A–D thì đưa vào `chay_thu.ps1`; rồi `rai_phong` khối cứng (`MatChon` / `Rai.cs`).
+- Bước 3 phần 1 XONG (12/12 ~12:10): `NhapDaiMo` (cầu không ký hiệu cửa, hai bên cùng gian ⇒ nhập dải vào vùng lớn; hành lang theo chữ HÀNH LANG /
+  SẢNH / CORRIDOR hoặc dải hẹp ≤ 3 m, dài ≥ 3 lần; khác tên phòng ⇒ khác gian), `HopCua` (block cửa + cung rời), chữ phòng `Chu`; làm gọn
+  (`LamGon`) TRƯỚC rồi mới nhập dải (không thì khấc 200 mm bị kéo ra mặt ngoài tường); tường 2 nét: nhóm cặp chạm nhau nhận khi chạm khối có sẵn
+  HOẶC tổng dài ≥ 4 m (nhà vẽ toàn 2 nét). Ca A–D tổng hợp trong `chay_thu.ps1` ĐẠT: A 47,04 / 47,04 · B 21,24 / 68,44 · C 116,44 (nhập dải) / 75,24 ·
+  C' 114,84 / 35,64 · D 48,46 (nhập dải) / 37,24, có `khep_dai`. Ảnh `12_KET_QUA/KHOI_CUNG_12_12/ca_A_D.png`. Bộ thử rút gọn 2 ca khối cứng ĐẠT;
+  chưa chạy lại cả `chay_thu.ps1` sau phần này.
+- Còn của bước 3: `rai_phong` / `PCCC_RAI` "Enter mọi phòng" có lựa chọn khối cứng (`MatChon`, `Rai.cs`); chạy lại cả `chay_thu.ps1` + `thu_mcp.ps1`.
+  Bước 4: bản thật (Hoàng Yến V18 phải 20,66; Hoàng Anh 1, nhà phố, truonghoc, Hưng Hòa, Hoàng Anh 2, Karaoke SV, KS Hoàng Gia), ảnh gửi người dùng.
+  Bước 5: review `cad-review`.
+- TIẾP: `rai_phong` khối cứng (`MatChon` / `Rai.cs`), rồi chạy lại cả bộ.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump

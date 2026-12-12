@@ -4277,10 +4277,14 @@ namespace TKPCCC
                         + Lt(ps[i].Y - g.Gy).ToString(CultureInfo.InvariantCulture) + "]: " + lyDo);
                 if (nk != null)
                 {
+                    // làm gọn mặt trước rồi mới nhập dải ô mở: dải sâu 0,1–0,35 m là phần vùng thật, LamGon không được kéo ra mặt ngoài tường
                     int nhap;
-                    d = NhapDaiMo(nk, d, out nhap);
+                    d = LamGon(d, LAM_GON_M / m, 0.002 / m);
                     khepDai.Add(KhepDai(nk, d));
+                    d = BoThangHang(NhapDaiMo(nk, d, out nhap), 0.002 / m);
                     nhapDai.Add(nhap);
+                    ds.Add(d);
+                    continue;
                 }
                 ds.Add(LamGon(d, LAM_GON_M / m, 0.002 / m));
             }

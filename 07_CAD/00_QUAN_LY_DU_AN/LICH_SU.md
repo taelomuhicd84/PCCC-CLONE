@@ -1289,3 +1289,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   2 nét" giả; tia từ nắp xiên chạm khấc của chính nó (xuất phát từ mép ngoài cùng). Đầu tường WC tựa mặt tường phòng không bắc cầu ngang phòng
   (cầu ngắn trước chặn cầu sau). Kết quả 2 × 20,65 m², 4 đỉnh, trùng vùng người dùng. Ca mới trong `chay_thu.ps1`; bộ chạy 315 ĐẠT / 5 LỖI cũ.
 - Bước 3 bắt đầu: nhập dải ô mở cùng gian (`NhapDaiMo`), ghi ký hiệu cửa, tường 2 nét nối mạng cả kiểu chữ T / góc kín.
+- Bước 3 phần 1: ca A–D tổng hợp (tường vẽ bằng `tuong`, không hatch) lộ 2 lỗi và đã sửa: tường 2 nét cần mồi nên cả ô vẽ toàn 2 nét bị bỏ (nhận nhóm
+  cặp chạm nhau dài ≥ 4 m); dải ô mở đã nhập bị `LamGon` kéo ra mặt ngoài tường (làm gọn trước, nhập sau). A–D ra đúng số dự kiến, ca vào `chay_thu.ps1`.

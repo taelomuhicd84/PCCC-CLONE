@@ -125,6 +125,7 @@ namespace TKPCCC
                     string ld;
                     List<Point2d> kia = VungKhoiTaiDiem(n, g2 + ra.GetNormal() * e, out ld);
                     if (kia == null || !CungGian(n, d, kia)) break;
+                    kia = LamGon(kia, LAM_GON_M / m, 0.002 / m); // so diện tích cùng kiểu với d (đã làm gọn)
                     double ak = DienTichDaGiac(kia);
                     if (ak > ad + 1e-6 * ad || (Math.Abs(ak - ad) <= 1e-6 * ad && SoTam(kia, d) < 0)) break;
                     List<List<Point2d>> h = BoolVung(d, q, BooleanOperationType.BoolUnite, 0.002 / m, null);
@@ -166,7 +167,7 @@ namespace TKPCCC
             return a <= 3 && b >= 3 * a && DienTichDaGiac(v) * m * m >= 6;
         }
 
-        /// Số cầu > 6 m có cạnh nằm trên biên vùng d (cảnh báo khep_dai để soát).
+        /// Số cầu > 6 m có cạnh dài nằm trên biên vùng d (cảnh báo khep_dai để soát).
         static int KhepDai(NenKhoi n, List<Point2d> d)
         {
             double e = 0.01 / n.M;
@@ -175,7 +176,8 @@ namespace TKPCCC
             {
                 if (n.CauDai[i] * n.M <= KC_KHEP_DAI_M) continue;
                 List<Point2d> q = n.Cau[i];
-                if (q.Any(x => CachVong(d, x) <= e)) c++;
+                Point2d g1 = q[1] + (q[2] - q[1]) * 0.5, g2 = q[3] + (q[0] - q[3]) * 0.5; // giữa hai cạnh dài
+                if (CachVong(d, g1) <= e || CachVong(d, g2) <= e) c++;
             }
             return c;
         }
@@ -658,30 +660,38 @@ namespace TKPCCC
             // bỏ cặp nằm trong khối đã có (2 nét viền của tường hatch)
             ung = ung.Where(q => !n.Khoi.Any(k => k.Chua(new Point2d((q[0].X + q[2].X) / 2, (q[0].Y + q[2].Y) / 2)))).ToList();
             if (ung.Count == 0) return;
-            if (!n.Khoi.Any(k => k.Loai == 1))
-            {
-                foreach (List<Point2d> q in ung) if (q[0].GetDistanceTo(q[1]) * m >= 1) n.Khoi.Add(new KhoiRan(new List<List<Point2d>> { q }, 1, "2net"));
-                return;
-            }
+            // Nối mạng: cặp i "chạm" khối X khi một điểm trên cạnh nắp của i sát X (≤ 50 mm), hoặc đỉnh của X nằm trong / sát i (chữ T, góc kín).
+            // Nhóm cặp chạm nhau (lan) được nhận khi chạm khối đã có (tường hatch, cột, dải polyline) HOẶC tổng dài ≥ 4 m (nhà vẽ toàn tường 2 nét).
             double e = 0.05 / m;
-            bool[] da = new bool[ung.Count];
-            for (int vong = 0; vong < 8; vong++)
+            List<KhoiRan> kq = ung.Select(q => new KhoiRan(new List<List<Point2d>> { q }, 1, "2net")).ToList();
+            Func<KhoiRan, KhoiRan, bool> cham = (a, b) =>
             {
-                bool them = false;
-                for (int i = 0; i < ung.Count; i++)
-                {
-                    if (da[i]) continue;
-                    List<Point2d> q = ung[i];
-                    // điểm trên hai cạnh nắp (hai đầu + giữa): góc tường kín 2 nét chỉ chạm nhau ở đỉnh nắp
-                    Point2d[] dau = { q[0], q[3], new Point2d((q[0].X + q[3].X) / 2, (q[0].Y + q[3].Y) / 2), q[1], q[2], new Point2d((q[1].X + q[2].X) / 2, (q[1].Y + q[2].Y) / 2) };
-                    double qx0 = q.Min(z => z.X) - e, qy0 = q.Min(z => z.Y) - e, qx1 = q.Max(z => z.X) + e, qy1 = q.Max(z => z.Y) + e;
-                    // hoặc đầu khối khác tựa vào dải (chữ T: tường ngăn đâm vào tường 2 nét)
-                    if (!n.Khoi.Any(k => dau.Any(z => GanKhoi(k, z, e))
-                        || (k.X1 >= qx0 && k.X0 <= qx1 && k.Y1 >= qy0 && k.Y0 <= qy1 && k.Vong.Any(vv => vv.Any(z => TrongDaGiac(q, z) || CachVong(q, z) <= e))))) continue;
-                    da[i] = true; them = true;
-                    n.Khoi.Add(new KhoiRan(new List<List<Point2d>> { q }, 1, "2net"));
-                }
-                if (!them) break;
+                if (a.X1 < b.X0 - e || a.X0 > b.X1 + e || a.Y1 < b.Y0 - e || a.Y0 > b.Y1 + e) return false;
+                List<Point2d> q = a.Vong[0];
+                Point2d[] dau = { q[0], q[3], new Point2d((q[0].X + q[3].X) / 2, (q[0].Y + q[3].Y) / 2), q[1], q[2], new Point2d((q[1].X + q[2].X) / 2, (q[1].Y + q[2].Y) / 2) };
+                return dau.Any(z => GanKhoi(b, z, e)) || b.Vong.Any(vv => vv.Any(z => TrongDaGiac(q, z) || CachVong(q, z) <= e));
+            };
+            int c = kq.Count;
+            int[] goc = Enumerable.Range(0, c).ToArray();
+            Func<int, int> tim = null;
+            tim = x => goc[x] == x ? x : (goc[x] = tim(goc[x]));
+            for (int i = 0; i < c; i++)
+                for (int j = i + 1; j < c; j++)
+                    if (cham(kq[i], kq[j]) || cham(kq[j], kq[i])) goc[tim(j)] = tim(i);
+            Dictionary<int, double> dai = new Dictionary<int, double>();
+            HashSet<int> moi = new HashSet<int>();
+            for (int i = 0; i < c; i++)
+            {
+                int r = tim(i);
+                double l0;
+                dai.TryGetValue(r, out l0);
+                dai[r] = l0 + kq[i].Vong[0][0].GetDistanceTo(kq[i].Vong[0][1]) * m;
+                if (n.Khoi.Any(k => cham(kq[i], k) || cham(k, kq[i]))) moi.Add(r);
+            }
+            for (int i = 0; i < c; i++)
+            {
+                int r = tim(i);
+                if (moi.Contains(r) || dai[r] >= 4) n.Khoi.Add(kq[i]);
             }
         }
 
@@ -841,7 +851,7 @@ namespace TKPCCC
             Dictionary<string, object> t = new Dictionary<string, object> {
                 { "dai_hatch", n.Khoi.Count(k => k.Loai == 1 && k.Nguon == "hatch") }, { "dai_pl", n.Khoi.Count(k => k.Loai == 1 && k.Nguon == "pl") },
                 { "dai_2net", n.Khoi.Count(k => k.Nguon == "2net") }, { "cot", n.Khoi.Count(k => k.Loai == 2) }, { "cau", n.Cau.Count },
-                { "cau_dai", n.CauDai.Count(x => x * n.M > KC_KHEP_DAI_M) }, { "bo_cua", n.BoCua }, { "bo_chu_thich", n.BoChuThich }, { "mat", n.Mat.Count } };
+                { "cau_dai", n.CauDai.Count(x => x * n.M > KC_KHEP_DAI_M) }, { "bo_cua", n.BoCua }, { "ky_hieu_cua", n.HopCua.Count }, { "bo_chu_thich", n.BoChuThich }, { "mat", n.Mat.Count } };
             if (xem)
                 t["ds_khoi"] = n.Khoi.Take(80).Select(k => k.Loai + " " + k.Nguon + " " + k.Vong.Count + ": " + string.Join(" | ", k.Vong.Select(vv => string.Join(" ", vv.Select(q => Lt(q.X - g.Gx).ToString(CultureInfo.InvariantCulture) + "," + Lt(q.Y - g.Gy).ToString(CultureInfo.InvariantCulture)))))).ToList();
             if (xem) t["hatch_bo"] = n.Go;
