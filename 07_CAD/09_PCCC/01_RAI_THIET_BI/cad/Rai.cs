@@ -1637,6 +1637,7 @@ namespace TKPCCC
             int boTruc;
             NhanThem nhanThem; // cột, chữ khu không rải, chữ tên phòng (người dùng 20/11: phân vùng như AI)
             matKhoiCung = tuy.KhoiCung;
+            nenKhoiRai = null;
             try { MatChon(db, conLai, mau.Count > 0 ? mau : null, damMau, giuDam, damThem, hopChon, khoiDam, out vung, out mat, out oX, out gach, out demDam, out khoangChia, out khuKhong, out damSau, out khungTruc, out boTruc, out nhanThem); }
             finally { matKhoiCung = false; }
             if (tuy.KhoiCung) ed.WriteMessage("\n[TKPCCC] cach_vung=khoi (gian phòng = khối cứng, luật 12/12).");
@@ -2066,6 +2067,14 @@ namespace TKPCCC
                     return BoThangHang(new List<Point2d>(d), 0.002 / m);
                 }).ToList();
                 if (giuGoc > 0) ed.WriteMessage("\n[TKPCCC] lam_gon_giu_goc=" + giuGoc + " (làm gọn sẽ lấn sang phòng / WC kề: giữ đường bao theo tường).");
+                // Khối cứng (luật 12/12 số 5, 6): sau làm gọn mới nhập dải ô mở hai bên cùng gian vào vùng lớn, mảnh < 2,5 m² không tên vào phòng kề (như vung_tu_dong).
+                if (tuy.KhoiCung && nenKhoiRai != null)
+                {
+                    int nhapKc = 0;
+                    vung = vung.Select(d => { int kn; List<Point2d> h = NhapDaiMo(nenKhoiRai, d, out kn); nhapKc += kn; return kn > 0 ? BoThangHang(h, 0.002 / m) : d; }).ToList();
+                    if (nhapKc > 0) ed.WriteMessage("\n[TKPCCC] nhap_dai=" + nhapKc + " (khối cứng: dải ô mở hai bên cùng gian nhập vùng lớn, mảnh < 2,5 m² không tên nhập phòng kề).");
+                    nenKhoiRai = null;
+                }
                 if (iSanh.Count > 0) vung = NoiSanhThang(vung, iSanh, m); // sảnh thang bộ chung cạnh hành lang (LamGon bỏ khấc đầu hành lang)
                 // Người dùng 28/11: ô X không bao giờ gộp với phòng kề (khoét hộp ô X khỏi phòng; ô là vùng riêng thì thêm vùng ô); ram dốc không vùng, không
                 // gộp vào vùng kề (chữ RAM / DỐC, hoặc hộp chevron chiếm ≥ 1/2 vùng: bỏ cả vùng; ít hơn: khoét). Sau LamGon: làm gọn không lấp lại hộp đã khoét.

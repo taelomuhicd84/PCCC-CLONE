@@ -213,6 +213,10 @@ namespace TKPCCC
             Func<List<Point2d>, List<Point2d>, bool> hopGan = (a, b) => a.Max(q => q.X) >= b.Min(q => q.X) - gn && b.Max(q => q.X) >= a.Min(q => q.X) - gn
                 && a.Max(q => q.Y) >= b.Min(q => q.Y) - gn && b.Max(q => q.Y) >= a.Min(q => q.Y) - gn;
             Func<List<Point2d>, bool> daDung = f => { Point2d c = DiemTrongMat(f); return kq.Any(z => TrongDaGiac(z, c)); };
+            // Khối cứng (KhoiCung.cs CatVongHanhLang, 12/12): đoạn cắt vòng hành lang quanh khối phòng là ranh vùng (vung_diem_nut.md VONG, phong_vung.md
+            // hành lang gấp khúc tách đoạn thẳng): không gộp hai mặt chung đoạn cắt.
+            Func<List<Point2d>, List<Point2d>, bool> quaCat = (a, b) => nenKhoiRai != null && nenKhoiRai.DsCat.Any(c =>
+                { Point2d gc = c[0] + (c[1] - c[0]) * 0.5; return CachVong(a, gc) <= 0.01 / m && CachVong(b, gc) <= 0.01 / m; });
             // Người dùng 30/11 20:50 (1/) + NGUYÊN TẮC GIAN PHÒNG 01/12: hành lang mọi hình (L, U, O, chữ thập) là MỘT vùng, chỉ chia ở tường / vách / cửa.
             // Cầu hành lang hợp lệ (trên các vòng của phần gộp): dài ≥ 0,6 m, mỗi đầu là GÓC LÕM có mặt tường chạy tiếp ≥ 0,6 m theo CẢ hai phương
             // (chữ T, góc trong chữ L) hoặc mép thẳng chạy qua (ThangQua: góc ngoài chữ L, hai đoạn chung mặt tường ngoài), và ít nhất một đầu là góc lõm.
@@ -239,7 +243,7 @@ namespace TKPCCC
             // Item2 = số cầu. null: không gộp được.
             Func<List<Point2d>, List<Point2d>, Tuple<List<Point2d>, int>> gopHl = (g, f) =>
             {
-                if (!hopGan(f, g) || cauCua(f, g)) return null;
+                if (!hopGan(f, g) || cauCua(f, g) || quaCat(f, g)) return null;
                 List<List<Point2d>> vong = GopHaiVong(g, f, doan, tol);
                 if (vong == null || vong.Count > 2) return null;
                 List<Point2d[]> tp = ThanhPhanCau(f, g, tol);
@@ -333,7 +337,7 @@ namespace TKPCCC
                     for (int j = 0; j < kq.Count; j++)
                     {
                         List<Point2d> g = kq[j];
-                        if (j == i || dt(g) < dt(f) || (dt(g) == dt(f) && j < i) || !hopGan(f, g)) continue;
+                        if (j == i || dt(g) < dt(f) || (dt(g) == dt(f) && j < i) || !hopGan(f, g) || quaCat(f, g)) continue;
                         // Người dùng 30/11 ("1 vùng. Nếu có vách hay tường hoặc cửa trượt hoặc cửa tại hành lang thì mới phân vùng"): HAI mặt đều là hành lang,
                         // chỉ chung cầu không cửa, hai đầu cầu là góc lõm (chữ T, khe thẳng hàng) -> MỘT vùng (thay luật 27/11 "mỗi đoạn thẳng một vùng").
                         // Một mặt hành lang, mặt kia là phòng / sảnh: vẫn tách. Chữ tên trên hai đoạn hành lang không giữ tách.

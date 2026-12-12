@@ -1294,3 +1294,9 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Bước 3 phần 2: `rai_phong` / `PCCC_RAI` lựa chọn khối cứng (spec `cach`, cài đặt `cach_vung`); bộ chạy 317 ĐẠT / 5 LỖI cũ, `thu_mcp` TẤT CẢ ĐẠT.
 - Bước 4 mở đầu: Hoàng Yến V18 = 20,66 m² theo khối cứng (cách cũ 13,39); cả mặt bằng phòng khớp nhãn, thiếu hành lang / sảnh / VIP 08 (ghi chú
   `12_KET_QUA/KHOI_CUNG_12_12/buoc4_ghi_chu.md`). Chuyển phần còn lại sang phiên nhánh mới (ngữ cảnh ~42 %).
+- Bước 4 Hoàng Yến XONG (12/12 chiều): hành lang vòng quanh khối VIP 06–09 là MỘT mặt bao phòng nên PCCC_RAI bỏ (mặt chứa mặt) ⇒ `CatVongHanhLang`
+  (luật VONG: kéo 2 cạnh dài khối giữa ra tới tường, PCCC_RAI / MiengPhong không gộp lại qua đường cắt); vách WC 50 mm không thành khối ⇒ dải 50–350 mm,
+  nắp từ 40 mm; ô trống VIP 08 – tiền phòng bị coi "có cửa" vì cánh cửa WC ở tường vuông góc ⇒ `CoCuaO` (cửa phủ ≥ 60 % bề rộng ô); luật 6 (mảnh < 2,5 m²
+  không tên nhập phòng kề) vào `NhapDaiMo`; `rai_phong` nhập dải / mảnh SAU làm gọn (`nenKhoiRai`). Hoàng Yến 26 vùng 794,95 m² (hành lang 129,61 + 112,81,
+  sảnh 48,98, lối nối 13,09, VIP 08 33,25 = nhãn), WC không vùng. Sửa crash có sẵn `ThemTuong2Net` (khối 3 đỉnh, karaoke Hoàng Anh 1).
+  `chay_thu.ps1` 316 ĐẠT / 6 LỖI = đúng bộ lỗi baseline (5 cũ + ca đo 16 s > 15 s chập chờn).

@@ -21,6 +21,15 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    phòng thì chia như hình C" (dải không thuộc vùng nào, như D1, Dw của file mẫu). Hai bên khác tên phòng hoặc có cánh cửa: coi là khác gian.
 6. Giữ: cột lồi kẻ thẳng theo mặt tường (28/11); cột giữa phòng bỏ qua; WC không vùng; phòng kín không lối vào không vùng (05/12); mảnh < 2,5 m² không
    tên do khép sinh ra (tiền phòng) nhập phòng kề (10/12).
+7. Cách máy làm thêm (bước 4, 12/12, Hoàng Yến; luật người dùng đã chốt, chỉ là cách áp vào khối cứng):
+   (a) Vách mỏng 50–80 mm (vách WC Hoàng Yến 50 mm) cũng là khối cứng: dải dày 50–350 mm; nắp má cửa bề ngang từ 40 mm.
+   (b) Hành lang vòng quanh khối phòng giữa (luật VONG `vung_diem_nut.md` mục 5, hành lang gấp khúc tách đoạn thẳng mục 8b dưới): mặt hành lang
+       (chữ HÀNH LANG / SẢNH ngoài khối, hoặc dải vòng ≤ 3 m) bao cụm khối có phòng ⇒ kéo hai cạnh dài của khối giữa ra tới tường: hai dải dọc cạnh
+       dài liền, hai đầu là sảnh / lối nối riêng (Hoàng Yến: hành lang trên 129,61, dưới 112,81, sảnh 48,98, lối nối 1,35 m 13,09). PCCC_RAI không
+       gộp lại hai mảnh qua đường cắt này.
+   (c) Ô mở "có cửa" khi cánh / hộp cửa phủ ≥ 60 % bề rộng ô; cánh cửa WC ở tường vuông góc sát ô không tính (VIP 08: ô trống 1,9 m sang tiền phòng
+       2,28 m² ⇒ 30,78 + dải 0,19 + 2,28 = 33,25 đúng nhãn).
+   (d) PCCC_RAI / rai_phong: nhập dải ô mở (luật 5) và mảnh nhỏ (luật 6) SAU bước làm gọn, như vung_tu_dong.
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

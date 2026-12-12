@@ -42,7 +42,17 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   Còn: tìm bước bỏ mặt lớn; chia hành lang theo luật đã train; nhập dải ô mở ở đường `rai_phong`; các bản thật khác (Hoàng Anh 1 vùng tay
   `sửa vùng karaoke.dwg`, nhà phố, truonghoc, Hưng Hòa, Hoàng Anh 2, Karaoke SV, KS Hoàng Gia) — số vùng, diện tích, ảnh gửi người dùng;
   người dùng OK mới đổi mặc định. Bước 5: review `cad-review`.
-- TIẾP: bước 4 theo `buoc4_ghi_chu.md` (Hoàng Yến hành lang / sảnh / VIP 08 trước), rồi bản thật khác, bước 5.
+- Bước 4 Hoàng Yến XONG (12/12 chiều, phiên nhánh `khoi-cung` tiếp): 26 vùng 794,95 m² — hành lang trên 129,61, dưới 112,81, sảnh 48,98, lối nối 13,09,
+  VIP 08 33,25 (= nhãn), quầy 6,94, WC không vùng. Mã: `CatVongHanhLang` (hành lang vòng quanh khối phòng, luật VONG), vách 50 mm, `CoCuaO`, luật 6 trong
+  `NhapDaiMo`, `rai_phong` nhập dải / mảnh sau làm gọn (Rai.cs), MiengPhong không gộp qua đường cắt; luật ghi `phong_vung.md` mục khối cứng số 7.
+  Ảnh `12_KET_QUA/KHOI_CUNG_12_12/b4/hoangyen_khoi_cung_v2_vung.png`. `chay_thu.ps1` 316 ĐẠT / 6 LỖI = bộ lỗi baseline (`buoc4_chay_thu.txt`).
+- Bản thật: bộ chạy `12_KET_QUA/KHOI_CUNG_12_12/b4/` (`build.ps1` build DLL vào đó; `python ban.py <ten>` chạy rai_phong khối cứng mọi tầng + ảnh phủ
+  vùng + so nut18 / mẫu ⇒ `ban_<ten>.md`, `<ten>_<tầng>_vung.png`; tên: karaoke nhapho truonghoc hunghoa hoanganh2 karaokesv hoanggia hoangyen;
+  khung = hộp vùng nut18 ± 1,5 m). Đã chạy karaoke Hoàng Anh 1 (đa số phòng khớp mẫu 0,01 m²; T1 mất hành lang trên + phòng góc vì `bo_ngoai_truc`
+  (khung trục sai y 26951..35796, luật cũ 17/11), L1 hành lang trên + dải 6 gộp 107,36 có cạnh xiên, hành lang dưới mất) và nhà phố (T1 8 vùng 80,91 /
+  nut18 9 vùng 107,30; T2 7 vùng 94,86 / nut18 103,24) — CHƯA soát nguyên nhân.
+- TIẾP: chạy 5 bản còn lại (`ban.py`), soát lỗi khối cứng chung (karaoke L1 cạnh xiên, hành lang dưới), gửi ảnh người dùng; rồi bước 5 (review +
+  `chay_thu.ps1` + `thu_mcp.ps1`). Mặc định vẫn cách cũ.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump
