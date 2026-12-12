@@ -1309,3 +1309,9 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md`: quy trình một vòng train, cách chẩn đoán, 15 bẫy / bug đã gặp, việc chờ chốt.
 - 12/12 tối: người dùng xin DXF để tự xem vùng máy vẽ rồi train tiếp ⇒ `12_KET_QUA/KHOI_CUNG_12_12/dxf/ra_dxf.py` (bản sao `b4/<bản>.dwg`, xoá ngoài khung tầng,
   vẽ lại vùng KC / nut18 / mẫu tay lên layer riêng kèm chữ m², DXFOUT 2013): 8 file + README, đã gửi. Chạy lại 8 bản bằng DLL sau bước 5 trước khi xuất.
+
+## 2026-12-12 tối — TRAIN vùng khối cứng vòng 2: đọc bản train Hoàng Yến
+- Người dùng sửa DWG khung "Train" (Hoàng Yến, nhà phố, Hoàng Anh 2) và hỏi: gộp V3 + V4 thì rải có đúng không, karaoke vì sao không theo mẫu tay, nhà phố vì sao không theo nut18.
+- DWG người dùng lưu (Hoàng Yến, Hoàng Anh 2) accoreconsole mở báo ErrorStatus=53; đọc được bằng RECOVER qua STDIN (bẫy 18, `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1`).
+- Hoàng Yến: dải 200 mm dưới đầu tường giữa V3 / V4 gộp vào V4 (đường cắt hành lang là một đường); giữ 2 vùng cho rải theo tim từng đoạn; V16 thêm 2 hốc trước cửa WC (+2,30 m²).
+  Ghi ở `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 4 + 6, 2 câu hỏi chờ chốt. Chưa sửa mã. Người dùng hết giờ: dừng, hôm sau làm nhà phố, Hoàng Anh 2, karaoke.

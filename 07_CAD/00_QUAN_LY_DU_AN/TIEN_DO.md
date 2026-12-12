@@ -8,6 +8,17 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 12/12 tối: TRAIN vùng khối cứng vòng 2 (người dùng sửa DWG khung "Train") — DỪNG sau Hoàng Yến, hôm sau chạy tiếp
+- Người dùng sửa `12_KET_QUA/KHOI_CUNG_12_12/dxf/{hoangyen,nhapho,hoanganh2}_khoi_cung.dwg`. XONG đọc Hoàng Yến: kết quả + 2 câu hỏi chờ chốt ở
+  `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 6 (V3/V4 dải 200 mm dưới đầu tường gộp V4, giữ 2 vùng; V16 thêm 2 hốc trước cửa WC).
+  Chưa sửa mã. Bộ đọc: `12_KET_QUA/KHOI_CUNG_12_12/train/` (`doc.ps1` đọc DWG lỗi ErrorStatus=53 qua RECOVER stdin, bẫy 18; `pt.py`, `ve.py`, dump).
+- TIẾP (theo thứ tự): (1) nhà phố: đã dump `train/nhapho.deep.txt`; khung TRAIN 368F (41813,3..65319,3 × 4042,5..14842,5), khung gốc T1 3103 (1715,9..),
+  lệch ≈ +40097,4 (kiểm lại bằng `pt.py`); người dùng sửa 9 NUT18_VUNG trong khung TRAIN (KC_VUNG ở đó đã xoá) ⇒ so với nut18 + KC gốc, tìm vì sao khối
+  cứng không theo nut18. (2) Hoàng Anh 2: `train/doc.ps1 <dwg> hoanganh2` rồi so khung Train. (3) Karaoke HA1: trả lời vì sao lệch mẫu tay (phòng khớp
+  0,01 m²; T1 mất hành lang trên + phòng góc do luật cũ `bo_ngoai_truc`; L1 hành lang trên + dải 6 gộp 107,36 cạnh xiên, hành lang dưới mất).
+  (4) Sửa `07_KIEN_TRUC/cad/KhoiCung.cs` + `Rai.cs` theo luật chung (cắt hành lang một đường; hốc trước cửa thuộc hành lang; …), chạy lại 4 bản + bộ thử.
+  `truonghoc_khoi_cung.dwg` người dùng cũng lưu 16:14 (đã dump, chưa xem có khung Train không).
+
 ## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0–3 XONG, bước 4 (bản thật) đang làm
 - Người dùng gửi `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC chép từ Hoàng Yến, 2 bản cửa D1 / ô trống; vùng đúng
   20,66 m² mỗi bản) và giải thích gian phòng (tường dải 100–200 hatch ANSI, cột SOLID có khi lồi, lối vào là cửa / ô trống / cửa cuốn). Máy cũ

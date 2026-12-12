@@ -64,6 +64,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 14 | Biến ThreadStatic giữ nền khối của lượt trước | lượt PCCC_RAI thoát sớm để lại `nenKhoiRai` | hiện lượt sau tự xoá; khi sửa tiếp nên bọc try/finally |
 | 15 | Tin số tổng m² để kết luận | tổng gần nut18 nhưng sai chỗ (hai lỗi bù nhau) | luôn nhìn ảnh từng tầng + so từng phòng theo nhãn |
 | 16 | Kiểm DXF xuất ra bằng accoreconsole | accoreconsole sập khi mở MỌI DXF (12/12, phiên DXF) | soát bằng ảnh in từ DWG lưu cùng lúc với DXF; người dùng mở DXF trong AutoCAD |
+| 18 | Đọc DWG người dùng lưu lại từ DXF (Hoàng Yến, Hoàng Anh 2, cả .bak) bằng accoreconsole `/i` | "ErrorStatus=53"; `-INSERT` "*Invalid*"; script `/s` dừng sau RECOVER | đưa lệnh qua STDIN (không `/s`), dòng LF, KHÔNG dòng trống (Enter lặp RECOVER): `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1 <dwg> <ten>` ⇒ `<ten>.deep.txt`; so khung Train bằng `pt.py`, ảnh phủ `ve.py` |
 | 17 | Gửi bảng số cũ sau khi mã đã sửa | DXF (sau bước 5) lệch TONG_HOP cũ: trường học 1448,36 / 1453,76, Hoàng Anh 2 T2 15 / 17 vùng | đổi mã thì chạy lại cả lượt rồi mới xuất / gửi; ghi rõ bảng số thuộc bản DLL nào |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
@@ -74,6 +75,15 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 - Gói spec ≤ 75 s: một tầng một gói, khung sát tầng.
 
 ## 6. Còn mở / chờ người dùng chốt (cập nhật mỗi lần train)
+- TRAIN vòng 2 (12/12 tối, người dùng sửa DWG khung "Train" trong `12_KET_QUA/KHOI_CUNG_12_12/dxf/`). Hoàng Yến (khung Train lệch +54966,1 / 0):
+  (a) V3 / V4: máy cắt hành lang ở đầu tường (mặt x 1558031 / 1558231, đầu y 279210) bằng HAI tia, mỗi mặt một tia ⇒ dải 200 mm (0,89 m²) không
+  vùng; người dùng gộp dải vào V4 (30,56 ⇒ 31,45), V3 giữ 129,61 ⇒ đường cắt hành lang là MỘT đường, dải dưới đầu tường về một bên. Người dùng
+  hỏi gộp V3 + V4 thì rải có đúng không: trả lời GIỮ 2 vùng (chữ L một lưới thì nhánh này lệch tim nhánh kia; người dùng đặt 4 báo khói dọc tim,
+  3 ở V3, 1 ở V4 tại ô giao). (b) V16: máy 112,81 (mép trái x 1534031 nối đầu vách WC) ⇒ người dùng 115,11: thêm 2 hốc trước cửa WC
+  (x 1533033..1534031, y 262710..263982 = 1,27 m² và y 260310..261339 = 1,03 m²); hốc không cửa ra hành lang ⇒ thuộc hành lang. Nguyên nhân máy
+  bỏ hốc CHƯA tìm. 24 vùng khác trùng. Ảnh `12_KET_QUA/KHOI_CUNG_12_12/train/hy_noi_ss.png`, `hy_wc_ss.png` (đỏ máy, xanh người dùng).
+  Hỏi người dùng: (1) dải dưới đầu tường về đoạn đang giữ ô giao, đoạn ngắn hơn, hay bên nào cũng được? (2) chỉ hốc trước WC hay mọi hốc
+  sâu ≤ ~1,5 m mở ra hành lang không cửa ở miệng đều thuộc hành lang?
 - Sảnh lớn có kho / phòng ở giữa (không phải hành lang): vùng có lỗ hay chia? Hiện mất vùng.
 - Karaoke Hoàng Anh 1: khung trục sai làm mất hành lang trên T1; L1 hành lang trên + dải 6 gộp 107,36 có cạnh xiên, hành lang dưới mất.
 - Nhà phố T1 hành lang chính không ra vùng; trường học thiếu ≈ 620 m² so nut18 (hành lang bên / sân); Hoàng Gia, Karaoke SV, Hoàng Anh 2 T1 lệch số
