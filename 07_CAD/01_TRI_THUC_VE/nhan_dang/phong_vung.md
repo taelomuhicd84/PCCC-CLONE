@@ -3,6 +3,8 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
+Tư duy train, bẫy đã gặp, việc chờ chốt của mục này: `train_vung_khoi_cung.md` (đọc trước mỗi lần train).
+
 ## GIAN PHÒNG = KHỐI CỨNG (người dùng chốt 12/12 trên `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: bước 0–4 XONG 12/12 (`vung_tu_dong` / `rai_phong` `"cach":"khoi"`, `07_KIEN_TRUC/cad/KhoiCung.cs`; ca file mẫu 2 × 20,655 m²; CHƯA là mặc định; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`)
 Nguyên văn: "1 gian phòng sẽ có cửa ra vào hoặc là 1 ô trống hoặc các cửa cuốn vv... Còn tường là 1 khoảng dày 200-100mm và có nét hatch thông dụng là
 ANSI, cột là 1 cấu kiện chịu lực của công trình và thường hatch bằng nét solid (đôi khi cột nhô ra khỏi tường)". File mẫu: phòng KARAOKE V18 + WC chép từ

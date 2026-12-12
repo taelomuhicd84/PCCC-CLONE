@@ -1305,3 +1305,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Bước 5 (12/12 chiều, sau reset hạn mức): review mốc khối cứng ra 1 CHẶN (mảnh nhỏ nhập mọi phòng kề ⇒ 2 vùng chồng, rải trùng) + 5 NÊN SỬA; đã sửa CHẶN
   và 4 NÊN SỬA (sảnh chỉ có chữ không chẻ, tia cắt qua cột, cửa 2 cánh, hợp mảnh gốc), thêm ca hồi quy `kcrv`. `chay_thu` 317 ĐẠT / 5 lỗi cũ + ca thời gian
   chập chờn, `thu_mcp` đạt. Kế hoạch khối cứng xong bước 0–5; mặc định chưa đổi, chờ người dùng duyệt ảnh bản thật.
+- 12/12 tối: người dùng dặn gom tư duy train vùng khối cứng thành file riêng (dùng mỗi lần train, sau gộp; áp cho plugin lẫn AI vẽ) ⇒
+  `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md`: quy trình một vòng train, cách chẩn đoán, 15 bẫy / bug đã gặp, việc chờ chốt.

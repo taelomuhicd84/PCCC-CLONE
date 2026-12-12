@@ -1,0 +1,80 @@
+# TƯ DUY TRAIN VÙNG — GIAN PHÒNG = KHỐI CỨNG (file train riêng, bắt đầu 12/12)
+
+Người dùng dặn 12/12: "gom tất cả tư duy train vừa nãy thành 1 file tư duy skill train riêng biệt, sau này sẽ gộp. Do tôi chưa train xong. File train
+này sẽ dùng ở lần training để bạn không quên, train này sau này sẽ làm plugin lẫn vẽ bằng AI, bạn hãy lưu ý khi làm để tránh bug sau này".
+
+- ĐỌC FILE NÀY ĐẦU MỖI LẦN TRAIN VÙNG (plugin `rai_phong` / `PCCC_RAI` / `vung_tu_dong` "cach":"khoi", hoặc AI tự vẽ vùng qua MCP / spec).
+- Luật người dùng chốt vẫn ghi ở `phong_vung.md` mục GIAN PHÒNG = KHỐI CỨNG (điểm 1–7) và `vung_diem_nut.md` (luật phân loại mục 3–7). File này
+  giữ CÁCH TRAIN, CÁCH CHẨN ĐOÁN, BẪY ĐÃ GẶP; không chép lại luật. Khi người dùng train xong: gộp phần còn dùng vào hai file trên, xoá file này.
+- Mỗi lần train thêm: ghi bài học mới vào mục 4 (bẫy) hoặc mục 6 (chờ chốt), có ngày + bản vẽ.
+
+## 1. Mục tiêu và nguyên tắc
+1. Vùng = khoảng sàn bao bởi KHỐI CỨNG (tường dải dày, cột SOLID), ô mở khép theo mặt tường phía phòng. Nhận theo HÌNH, không theo tên layer.
+2. Rải được MỌI công trình, không nhớ riêng từng bản vẽ: mỗi lỗi tìm NGUYÊN NHÂN CHUNG, sửa một chỗ dùng chung; cấm cờ riêng cho một bản
+   (bài học nut18: mỗi bản vẽ một bộ cờ ⇒ vỡ trên bản vẽ lạ).
+3. Cùng một bộ luật cho PLUGIN (C#, `07_CAD/07_KIEN_TRUC/cad/KhoiCung.cs`) và AI VẼ (spec / MCP): AI không tự nghĩ luật khác; luật mới ghi vào
+   `phong_vung.md` trước rồi mới sửa mã.
+4. Kết quả phải: không hai vùng chồng nhau; WC không vùng; mép vùng sát mặt tường (không lấn bề dày tường, trừ dải ô mở theo luật 5);
+   hành lang tách đoạn thẳng ở chỗ gấp khúc / vòng; mặc định plugin vẫn CÁCH CŨ cho tới khi người dùng duyệt.
+
+## 2. Quy trình một vòng train (đã chạy 12/12)
+1. Bản sao: không mở / sửa file gốc của người dùng; chép vào `12_KET_QUA/...` (không commit). AutoCAD người dùng đang mở bản khác thì KHÔNG
+   dùng MCP lên đó: chạy accoreconsole.
+2. Đơn vị: xem `don_vi` trong kết quả; bản ghi INSUNITS inch mà vẽ mm (Hoàng Yến, file mẫu) phải ép `INSUNITS 4` (không thì lỗi "Array
+   dimensions exceeded").
+3. Chạy: `rai_phong` `"cach":"khoi"` `"chi_vung":true` từng tầng một khung (+ `doc` vùng), và `vung_tu_dong` `"cach":"khoi"` tại điểm nghi vấn
+   (`"xem":true` trả khối, cầu, đoạn cắt `ds_cat`). Bộ chạy sẵn `12_KET_QUA/KHOI_CUNG_12_12/b4/`: `build.ps1`, `chay.ps1 <dwg> <ten> 4`,
+   `ban.py <ten>` (mọi tầng + ảnh + so nut18 / mẫu), `in_cs.ps1` (in cửa sổ), `phu.py` (phủ vùng màu + m² lên ảnh).
+4. Nhìn: ảnh phủ vùng màu trong suốt + nhãn m² (đường vùng đỏ trùng màu nét kiến trúc thì không thấy gì). So nhãn S= trên bản vẽ, vùng mẫu tay
+   (karaoke Hoàng Anh 1: `THU_DIEM_NUT_07_12/karaoke/vung_mau_nguoi_dung.json`), kết quả nut18 (`THU_DIEM_NUT_07_12/<ten>/t*.json`).
+5. Chẩn đoán mỗi chỗ thiếu / thừa bằng số: bấm điểm (`vung_tu_dong`) trong phòng thiếu và phòng kề, đọc diện tích từng mảnh, cộng lại so nhãn
+   (VIP 08: 30,78 + dải 0,19 + tiền phòng 2,28 = 33,25 đúng nhãn ⇒ biết ngay thiếu luật nào). `doc` `gi:"dt"` trong hộp để xem nét thật (dày bao nhiêu).
+6. Sửa theo luật chung (mục 3), ghi luật / cách làm vào `phong_vung.md` điểm 7, rồi chạy lại: file mẫu `TESTVUNGGIANPHONG.dwg` + ca A–D + ca
+   review `kcrv` (trong `chay_thu.ps1`) + Hoàng Yến (26 vùng 794,95) + bản vừa sửa; một sửa làm lệch bản khác thì thu hẹp điều kiện.
+7. Cuối mốc: `chay_thu.ps1` (không thêm lỗi so baseline 5 lỗi cũ + ca thời gian chập chờn) + `thu_mcp.ps1`; review mốc (vai `cad-review`,
+   có phá luật bằng ca tổng hợp); gửi ảnh / DXF người dùng duyệt.
+
+## 3. Tư duy chẩn đoán đã dùng (triệu chứng ⇒ nguyên nhân ⇒ cách chung)
+- Mất hẳn một vùng lớn ở PCCC_RAI mà bấm điểm vẫn ra: mặt đó BAO phòng khác (hành lang vòng quanh khối giữa) ⇒ bước "mặt chứa mặt" (`PhongThat`)
+  bỏ ⇒ cắt vòng theo luật VONG (`CatVongHanhLang`). Không phải hành lang (sảnh lớn có kho giữa) thì chưa có luật: hiện mất vùng (chờ "vùng có lỗ").
+- Vùng tràn sang khu khác (hành lang nuốt khu WC rồi bị bỏ cả vì chứa chữ WC): vách ở đó không thành khối (vách 50 mm < ngưỡng) ⇒ đo nét thật.
+- Phòng thiếu đúng một mảnh nhỏ: ô mở bị coi là "có cửa" do ký hiệu cửa của ô KHÁC nằm gần ⇒ cửa phải phủ phần lớn bề rộng ô.
+- Vùng hình lạ có cạnh xiên: thường là "tường giả" từ cặp nét xiên (hatch nổ, nội thất) ⇒ xem có vừa hạ ngưỡng nào không.
+- Phòng đúng hình nhưng bị bỏ: luật phân loại cũ của PCCC_RAI (ngoài khung trục, cụm phụ, WC, thang) chứ không phải khối cứng ⇒ đọc dòng
+  `[TKPCCC] bo_...` trong log trước khi sửa khối.
+- Diện tích lệch nhãn S= vài m²: nhãn kiến trúc có thể gồm phòng phụ khác tên (bếp 31,36 = bếp + quầy lên món) ⇒ khác tên = khác gian, giữ tách
+  (luật 5), ghi chú cho người dùng thay vì ép khớp nhãn.
+
+## 4. BẪY / BUG ĐÃ GẶP — tránh cho cả plugin lẫn AI vẽ
+| # | Bẫy | Hậu quả đã thấy | Cách đúng |
+|---|---|---|---|
+| 1 | Hạ CHUNG ngưỡng bề dày tường (80 ⇒ 50 mm) để bắt vách mỏng | nhà phố: cặp nét hatch nổ / nội thất xiên thành tường, P.104 cạnh xiên 13,67 | vách 50–80 mm chỉ nhận khi CÙNG PHƯƠNG (≤ 2°) với tường dày đã có; dải hatch giữ 80 mm |
+| 2 | Coi ô "có cửa" khi hộp cửa (nới 0,3 m) chạm cầu | cánh cửa WC ở tường vuông góc làm ô trống VIP 08 thành có cửa, mất tiền phòng | cửa phải phủ ≥ 60 % bề rộng ô, HỢP đoạn chiếu mọi hộp (cửa 2 cánh 2 block) |
+| 3 | Nhập mảnh nhỏ (luật 6) vào mọi phòng kề có ô mở sang nó | hai vùng chồng nhau ⇒ rải thiết bị trùng (CHẶN review) | mảnh có MỘT chủ: phòng kề lớn nhất (bằng nhau: trọng tâm x rồi y) |
+| 4 | Làm gọn (LamGon, gộp khấc < 1 m về đường ngoài) SAU khi nhập dải ô mở | dải 0,2 m kéo cả cạnh phòng ra mặt ngoài tường | làm gọn TRƯỚC, nhập dải / mảnh SAU; hợp bằng mặt GỐC của mảnh (bản làm gọn có thể nở lấn WC) |
+| 5 | Bước gộp cũ "hành lang một vùng" (30/11) chạy lại sau khi đã cắt | hành lang chữ U 255,52 gộp lại qua đường cắt | luật mới thắng (hành lang tách đoạn thẳng); bước gộp không được gộp qua đường cắt (`quaCat`) |
+| 6 | Chỉ có chữ SẢNH là coi như hành lang để cắt vòng | sảnh 24 x 16 m có kho giữa bị chẻ 4 | chữ HÀNH LANG / CORRIDOR mới cắt; chỉ chữ SẢNH phải thêm dải vòng ≤ 3 m |
+| 7 | Tia cắt dừng ở khối gần nhất kể cả cột giữa hành lang | hành lang dọc dính mảnh đầu thành chữ L | tia ra tới tường bỏ qua cột (Loai 2) |
+| 8 | Giả định mọi khối có 4 đỉnh (lấy q[3]) | crash "Index out of range" karaoke Hoàng Anh 1 | kiểm số đỉnh trước khi lấy nắp; khối hatch có thể 3 đỉnh |
+| 9 | Đọc khối cứng cả bản vẽ mỗi lượt | bản nhiều tờ (Hoàng Anh 2, Hoàng Gia) quá 75 s, không ra vùng | đọc trong khung chọn ± 15 m (tầm cầu); bấm điểm chưa có khung: chậm, chưa sai |
+| 10 | Nhiều cụm xa nhau trong một khung `rai_phong` | luật "cụm chính" bỏ cụm nhỏ (ca thử mất cả phòng) | mỗi tầng / ca một khung; ca thử đặt cách nhau > 15 m và rải riêng |
+| 11 | Khung trục nhận sai | karaoke HA1 T1 mất hành lang + phòng góc (`bo_ngoai_truc`) | chưa sửa: chờ người dùng chốt; khi soát luôn đọc log `khung_truc` |
+| 12 | Truyền toạ độ âm làm đối số PowerShell `-File` | "-35152" thành tên tham số, ảnh không in | truyền theo tên (`-x0 <số>`) |
+| 13 | In / build song song trên cùng thư mục | ảnh thiếu; DLL bị khoá khi accoreconsole đang chạy | in tuần tự; build xong mới chạy; đổi mã giữa chừng thì chạy lại cả lượt (kết quả cũ là DLL cũ) |
+| 14 | Biến ThreadStatic giữ nền khối của lượt trước | lượt PCCC_RAI thoát sớm để lại `nenKhoiRai` | hiện lượt sau tự xoá; khi sửa tiếp nên bọc try/finally |
+| 15 | Tin số tổng m² để kết luận | tổng gần nut18 nhưng sai chỗ (hai lỗi bù nhau) | luôn nhìn ảnh từng tầng + so từng phòng theo nhãn |
+
+## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
+- Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ
+  người dùng duyệt, gọi lại mới rải). Không tự vẽ polyline vùng bằng tay theo nét khi thao tác trên đã làm được.
+- Sau khi vẽ: `doc` `gi:"vung"` kiểm (a) không vùng nào chồng vùng khác, (b) không vùng trong WC / thang / ô X, (c) hành lang tách đoạn thẳng,
+  (d) phòng có nhãn S= lệch > 1 m² thì soát bằng bấm điểm như mục 2 bước 5, (e) `khep_dai` (cầu > 6 m) thì báo người dùng soát.
+- Gói spec ≤ 75 s: một tầng một gói, khung sát tầng.
+
+## 6. Còn mở / chờ người dùng chốt (cập nhật mỗi lần train)
+- Sảnh lớn có kho / phòng ở giữa (không phải hành lang): vùng có lỗ hay chia? Hiện mất vùng.
+- Karaoke Hoàng Anh 1: khung trục sai làm mất hành lang trên T1; L1 hành lang trên + dải 6 gộp 107,36 có cạnh xiên, hành lang dưới mất.
+- Nhà phố T1 hành lang chính không ra vùng; trường học thiếu ≈ 620 m² so nut18 (hành lang bên / sân); Hoàng Gia, Karaoke SV, Hoàng Anh 2 T1 lệch số
+  vùng — chưa soát. Ảnh + bảng: `12_KET_QUA/KHOI_CUNG_12_12/b4/TONG_HOP.md`; DXF (phiên `dxf-khoi-cung`): `12_KET_QUA/KHOI_CUNG_12_12/dxf/`.
+- Luật 6 có thể nuốt kho nhỏ có cửa trượt không ký hiệu; khung ± 15 m có thể cắt phòng rất dài; chạy từng tầng nên luật ô X nhiều tầng chưa áp.
+- Đổi mặc định PCCC_RAI sang khối cứng: CHỈ khi người dùng duyệt.
