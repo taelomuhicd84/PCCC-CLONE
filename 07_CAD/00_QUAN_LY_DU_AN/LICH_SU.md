@@ -1282,3 +1282,10 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Người dùng chọn "nhận khối cứng trước"; chốt khép hết (đầu tường thẳng hàng mọi độ rộng; đầu tường nhìn sang mặt tường vuông góc luôn khép); dải ô
   mở cùng gian nhập 1 vùng, phòng – hành lang chia như hình C (ảnh minh hoạ A–D trong hội thoại).
 - Ghi luật `01_TRI_THUC_VE/nhan_dang/phong_vung.md` (mục mới), trỏ ở `tuong_cot.md`, `vung_diem_nut.md`; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`.
+- Bước 1: baseline `chay_thu.ps1` 313 ĐẠT / 6 LỖI có sẵn (`12_KET_QUA/KHOI_CUNG_12_12/baseline_chay_thu.txt`).
+- Bước 2 (phiên nhánh): viết `07_KIEN_TRUC/cad/KhoiCung.cs`, nối `vung_tu_dong` `"cach":"khoi"`, `CacMat` cờ `chiDung`. Soi file mẫu gặp 5 chỗ
+  vỡ của bản đầu và sửa: cột 147 mm (hạ ngưỡng 120 mm); đoạn tường ngắn 262 × 100 bị 2A/P tính dày 72 mm (đổi sang nghiệm chữ nhật); khối góc
+  vẽ 2 vòng hatch ghép (hợp vòng, nắp mới lộ); block cửa vẽ cung bằng ELLIPSE, tỉ lệ -1 (thêm ellipse + cung polyline) nên lá cửa thành "tường
+  2 nét" giả; tia từ nắp xiên chạm khấc của chính nó (xuất phát từ mép ngoài cùng). Đầu tường WC tựa mặt tường phòng không bắc cầu ngang phòng
+  (cầu ngắn trước chặn cầu sau). Kết quả 2 × 20,65 m², 4 đỉnh, trùng vùng người dùng. Ca mới trong `chay_thu.ps1`; bộ chạy 315 ĐẠT / 5 LỖI cũ.
+- Bước 3 bắt đầu: nhập dải ô mở cùng gian (`NhapDaiMo`), ghi ký hiệu cửa, tường 2 nét nối mạng cả kiểu chữ T / góc kín.

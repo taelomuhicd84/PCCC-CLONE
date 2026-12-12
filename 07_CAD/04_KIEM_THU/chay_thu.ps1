@@ -2115,6 +2115,42 @@ foreach ($c in @(@(0, '30', 'E81A gieng thang may X trong cabin (layer truc) kho
   Kiem ($v -eq $c[1]) "Sua vong 1 khung 7 (gieng, buong thang, WC can ho): $($c[2]) (vung=$v)"
 }
 
+# E89 (luat 05/12 S1, NetHinh.cs: phan loai net theo HINH, ten layer chi la goi y phu; nha 8 x 5 m tuong 200):
+#   (A) tuong ngoai layer TUONG khong hatch, vach giua layer 0 co hatch ANSI31 (2 dai hatch moi khong net tuong bao >= 1/4 so dai: bo luot chi-tuong, dung moi net; S1 vong 2): HEAD 34,96 -> 17,48 + 16,56;
+#   (B) nha layer 0 + 3 bong truc (block vong r 350 + 4 vach) layer TUONG duoi nha: HEAD vung ma 14,4 ngoai nha -> chu_thich=3, chi 34,96;
+#   (C) kinh 4 net (cach 60/80/60) layer A-WINDOW giua hai doan vach, khe 3,8 m khong cua: HEAD 34,96 -> kinh=4, 17,48 + 16,56;
+#   (D) lan can chu U 2 net cach 50 ngoai tuong phai (layer thuong, khong hatch): lan_can=6 (S3 dung nhan ban cong);
+#   (E) vanh tuong 2 polyline kin + chu giua phong, hatch ANSI37 chon ca chu: vong textbox bo (textbox=1), phong 34,96.
+function RectE89($x1, $y1, $x2, $y2, $h) { $r = @('_.RECTANG', "$x1,$y1", "$x2,$y2"); if ($h) { $r += @('-HATCH', 'P', $h, '100', '0', 'S', 'L', '', '') }; $r }
+function TuongE89($x0, $h) { (RectE89 $x0 0 ($x0 + 8000) 200 $h) + (RectE89 $x0 4800 ($x0 + 8000) 5000 $h) + (RectE89 $x0 200 ($x0 + 200) 4800 $h) + (RectE89 ($x0 + 7800) 200 ($x0 + 8000) 4800 $h) }
+$kbE89 = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\e89.dwg`"", 'OSMODE', '0', '-LAYER', 'M', 'TUONG', '') + (TuongE89 0 $null) +
+  @('-LAYER', 'M', '0', '') + (RectE89 4000 200 4200 2000 'ANSI31') + (RectE89 4000 2900 4200 4800 'ANSI31') + (TuongE89 20000 'ANSI31') +
+  @('-LAYER', 'M', 'TUONG', '', '_.CIRCLE', '20000,-1800', '350', '_.LINE', '20350,-1800', '20572,-1800', '', '_.LINE', '19650,-1800', '19428,-1800', '', '_.LINE', '20000,-1450', '20000,-1228', '',
+  '_.LINE', '20000,-2150', '20000,-2372', '', '_.ZOOM', 'W', '19000,-3000', '29000,1000', '-BLOCK', 'BT', '20000,-1800', 'C', '19400,-2400', '20600,-1200', '',
+  '-INSERT', 'BT', '20000,-1800', '1', '', '0', '-INSERT', 'BT', '24000,-1800', '1', '', '0', '-INSERT', 'BT', '28000,-1800', '1', '', '0', '-LAYER', 'M', '0', '') +
+  (TuongE89 40000 'ANSI31') + (RectE89 44000 200 44200 600 'ANSI31') + (RectE89 44000 4400 44200 4800 'ANSI31') + @('-LAYER', 'M', 'A-WINDOW', '') +
+  @(44000, 44060, 44140, 44200 | ForEach-Object { @('_.LINE', "$_,600", "$_,4400", '') }) + @('-LAYER', 'M', '0', '') + (TuongE89 60000 'ANSI31') +
+  @('-LAYER', 'M', 'LAN_CAN', '', '_.PLINE', '68000,1000', '69500,1000', '69500,4000', '68000,4000', '', '_.PLINE', '68000,1050', '69450,1050', '69450,3950', '68000,3950', '',
+  '-LAYER', 'M', '0', '') + (RectE89 80000 0 88000 5000 $null) + (RectE89 80200 200 87800 4800 $null) +
+  @('_.TEXT', 'J', 'MC', '84000,2500', '600', '0', 'PHONG HOC 01', '_.ZOOM', 'W', '79000,-1000', '89000,6000', '-HATCH', 'P', 'ANSI37', '100', '0', 'S', 'C', '79900,-100', '88100,5100', '', '',
+  '-LAYER', 'S', '0', '', '_.ZOOM', '_E', 'PCCC_SPEC', "$T\e89r.json", '_.QUIT', '_Y')
+$hopE89 = @('[-1000,-3000,9000,6000]', '[19000,-3000,29000,6000]', '[39000,-1000,49000,6000]', '[59000,-1000,71000,6000]', '[79000,-1000,89000,6000]')
+'{"ops":[' + (($hopE89 | ForEach-Object { "{`"op`":`"rai_phong`",`"ma`":`"BC_KHOI`",`"hop`":$_,`"chi_vung`":true},{`"op`":`"doc`",`"gi`":`"vung`",`"hop`":$_}" }) -join ',') + ']}' | Set-Content -Encoding ascii "$T\e89r.json"
+$kbE89 -join "`r`n" | Set-Content -Encoding ascii "$T\kbe89.scr"
+$pE89 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbe89.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbe89.out.txt"
+if (-not $pE89.WaitForExit(180000)) { Stop-Process -Id $pE89.Id -Force; throw "accoreconsole qua 3 phut (E89): $T\kbe89.out.txt" }
+$kE89 = DocKq 'e89r'
+function Vung89($i) { if ($kE89 -and @($kE89.doc).Count -gt $i) { @($kE89.doc[$i].ds | ForEach-Object { [double]$_.m2 } | Sort-Object) -join ',' } else { '' } }
+function Hinh89($i) { if ($kE89 -and @($kE89.rai).Count -gt $i) { [regex]::Match(($kE89.rai[$i].dong -join ' '), 'net_hinh [^(]*').Value } else { '' } }
+foreach ($c in @(@(0, '16.56,17.48', 'tuong_hatch=2', 'E89A tuong khong ten layer: vach layer 0 co hatch van la tuong o luot chi-tuong (HEAD 34,96)'),
+    @(1, '34.96', 'chu_thich=3 ', 'E89B bong truc layer TUONG nhan theo hinh, khong vung ma ngoai nha (HEAD 14,4 + 34,96)'),
+    @(2, '16.56,17.48', 'kinh=4 ', 'E89C kinh 4 net tren layer A-WINDOW la ranh phong (HEAD 34,96)'),
+    @(3, '34.96', 'lan_can=6 ', 'E89D lan can chu U 2 net cach 50 khong hatch: 3 cap'),
+    @(4, '34.96', 'textbox=1 ', 'E89E vong textbox cua hatch bo, khong lam tuong'))) {
+  $v89 = Vung89 $c[0]; $h89 = Hinh89 $c[0]
+  Kiem ($v89 -eq $c[1] -and $h89.Contains($c[2])) "Luat 05/12 S1 net theo hinh: $($c[3]) (vung=$v89 $h89)"
+}
+
 # Thoi gian dung phong tren ban ve that cua nguoi dung (gitignore, chi chay khi co): truoc sua 78 s (23 trieu diem cat), chay rieng 9,7-9,9 s (21/11), ca bo test may ban 11-13 s: moc 15 s.
 $bvThat = Get-ChildItem "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($bvThat) {
@@ -2346,6 +2382,33 @@ Kiem ($ob -match 'don_vi_doi=4->6' -and $kDb -and $kDb.don_vi -eq 'm' -and @($kD
 Kiem ($kDc1 -and $kDc1.don_vi -eq 'mm (doan)' -and $oc1 -match 'cua mm:3\)' -and $kDc2 -and $kDc2.don_vi -eq 'm (doan)' -and $oc2 -match 'cua m:3\)') `
   "E-c don vi: INSUNITS 0 doan theo cua: ban mm '$($kDc1.don_vi)', ban m '$($kDc2.don_vi)'"
 Kiem ($kDd -and $kDd.don_vi -eq 'in' -and $od -notmatch 'don_vi_doi=') "E-d don vi: ban ve inch that (cua 35,4 in, INSUNITS 1) giu in, khong doi (don_vi=$($kDd.don_vi))"
+
+# 12/12 GIAN PHONG = KHOI CUNG (KE_HOACH_KHOI_CUNG.md, phong_vung.md muc GIAN PHONG = KHOI CUNG): TESTVUNGGIANPHONG.dwg (KARAOKE V18 + WC chep tu
+# Hoang Yen, ban trai co cua D1, ban phai o trong). vung_tu_dong "cach":"khoi" moi phong mot diem -> 2 vung 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung ve
+# (3D6 / 466): ke thang qua D1, Dw (ma xien, khac khung cua), cot loi 106 mm; WC khong lay. Ban ve ghi INSUNITS 1 ma ve mm: ep INSUNITS 4. Chi chay khi may co file.
+$tgp = "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg"
+if (Test-Path $tgp) {
+  Copy-Item $tgp "$T\tgp.dwg"
+  '{"ops":[{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","l":"KC_VUNG"},{"op":"doc","gi":"vung","l":"PCCC_VUNG"},{"op":"doc","gi":"vung","l":"KC_VUNG"}]}' |
+    Set-Content -Encoding ascii "$T\tgp.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\tgp.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbgp.scr"
+  $pgp = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\tgp.dwg`" /s `"$T\kbgp.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbgp.out.txt"
+  if (-not $pgp.WaitForExit(180000)) { Stop-Process -Id $pgp.Id -Force; throw "accoreconsole qua 3 phut (TESTVUNGGIANPHONG): $T\kbgp.out.txt" }
+  $kgp = DocKq 'tgp'
+  $vgp = if ($kgp) { @($kgp.vung_tu_dong) } else { @() }
+  $gpMau = if ($kgp -and @($kgp.doc).Count -ge 2) { @($kgp.doc[0].ds) } else { @() }
+  $kcv = if ($kgp -and @($kgp.doc).Count -ge 2) { @($kgp.doc[1].ds) } else { @() }
+  # moi dinh cua vung may cach dinh gan nhat cua vung mau cung phong <= 1 mm
+  function TrungMau($v) {
+    $m0 = @($gpMau | Where-Object { TrongDg $_.p (($v.hop[0] + $v.hop[2]) / 2) (($v.hop[1] + $v.hop[3]) / 2) })
+    if ($m0.Count -ne 1) { return $false }
+    foreach ($q in @($v.p)) { if (-not (@($m0[0].p | Where-Object { [Math]::Abs($_[0] - $q[0]) -le 1 -and [Math]::Abs($_[1] - $q[1]) -le 1 }).Count)) { return $false } }
+    $true
+  }
+  Kiem ($kgp -and $kgp.ok -eq $true -and $vgp.Count -eq 2 -and @($vgp | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and $_.dinh -eq 4 -and $_.cach -eq 'khoi' }).Count -eq 2 -and
+    $kcv.Count -eq 2 -and @($kcv | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and (TrungMau $_) }).Count -eq 2) `
+    "Khoi cung 12/12: TESTVUNGGIANPHONG 2 phong karaoke (co cua D1 / o trong) moi phong 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung (vung=$(($vgp | ForEach-Object { "$($_.m2)/$($_.dinh)" }) -join ','); khoi=$($vgp[0].khoi | ConvertTo-Json -Compress))"
+} else { 'BO    ban ve mau 07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg khong co' }
 
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".

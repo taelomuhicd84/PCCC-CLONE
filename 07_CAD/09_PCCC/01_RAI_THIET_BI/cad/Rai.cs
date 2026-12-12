@@ -1633,6 +1633,7 @@ namespace TKPCCC
             int boTruc;
             NhanThem nhanThem; // cột, chữ khu không rải, chữ tên phòng (người dùng 20/11: phân vùng như AI)
             MatChon(db, conLai, mau.Count > 0 ? mau : null, damMau, giuDam, damThem, hopChon, khoiDam, out vung, out mat, out oX, out gach, out demDam, out khoangChia, out khuKhong, out damSau, out khungTruc, out boTruc, out nhanThem);
+            if (nhanThem.NetHinh.Length > 0) ed.WriteMessage("\n[TKPCCC] net_hinh " + nhanThem.NetHinh + " (luật 05/12: phân loại nét theo hình).");
             if (nhanThem.Cot.Count > 0) ed.WriteMessage("\n[TKPCCC] cot=" + nhanThem.Cot.Count + " (polyline kín nhỏ cùng cỡ lặp thẳng hàng = cột: không khép khe tường từ nét cột).");
             if (khungTruc != null) ed.WriteMessage("\n[TKPCCC] khung_truc x=" + string.Join("..", new[] { khungTruc[0], khungTruc[2] }.Select(t => double.IsNaN(t) ? "?" : Math.Round(t).ToString(CultureInfo.InvariantCulture)))
                 + " y=" + string.Join("..", new[] { khungTruc[1], khungTruc[3] }.Select(t => double.IsNaN(t) ? "?" : Math.Round(t).ToString(CultureInfo.InvariantCulture))));

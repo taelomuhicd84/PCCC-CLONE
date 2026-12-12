@@ -152,6 +152,12 @@ namespace TKPCCC
             public Dictionary<string, bool> Bac = new Dictionary<string, bool>();         // L7: định nghĩa block + tỉ lệ + góc -> có hình bậc (HinhBac)
             public List<Point2d> TenTam = new List<Point2d>();                           // tâm NHÌN THẤY của chữ tên (MText theo khung + căn đoạn): phòng gầm thang (ThangHo, 30/11)
             public List<Point2d> Cham;                                                    // chấm tròn đặc nhỏ: đầu đường đi bậc (GomCham, tam cấp 30/11); null = không gom
+            // Luật 05/12 S1 (NetHinh.cs): nét layer bỏ (kính trên layer cửa), hộp WIPEOUT, vòng hatch đã dựng (lan can không hatch), bộ đếm cho dòng net_hinh.
+            public List<Point2d[]> NetLopBo;
+            public List<Extents3d> Che = new List<Extents3d>();
+            public List<List<Point2d>> HatchVong = new List<List<Point2d>>();
+            public int DemTextbox, DemChuThich, DemTuongHatch;
+            public List<List<Point2d>> DaiHatch = new List<List<Point2d>>();              // dải tường hatch layer thường của lượt chỉ-tường (NetHinh.cs DaiMoi)
         }
 
         /// Ứng viên cột (L1): tâm, hai cạnh hộp bao (m), các đoạn của nó trong danh sách đoạn (cùng mảng, so theo tham chiếu).
@@ -191,6 +197,8 @@ namespace TKPCCC
             public List<Point2d> RamChu = new List<Point2d>();      // chữ RAM / DỐC
             public List<Point2d> ChuBep = new List<Point2d>();      // chữ BẾP / PANTRY / KITCHEN (review 01/12): Rai.cs không bỏ phòng bếp chỉ có chậu giống lavabo
             public List<KeyValuePair<Point2d, string>> TrucNhan = new List<KeyValuePair<Point2d, string>>(); // tâm bóng trục + tên trục (ghép tầng DoiTangKhung, 30/11)
+            public List<Point2d[]> LanCanHinh = new List<Point2d[]>(); // lan can nhận theo hình (NetHinh.cs LanCanHinh): bước S3 (ban công) dùng
+            public string NetHinh = "";                               // dòng đếm phân loại nét theo hình (Rai.cs in "net_hinh")
         }
 
         /// Màu thật của nét: ByLayer theo layer thật, ByBlock theo màu block chứa nó (chaMau; ngoài block coi như 7). "A3" = ACI 3, "R0,255,0" = màu thật.
@@ -387,8 +395,12 @@ namespace TKPCCC
                         && con.Cast<DBObject>().Any(x => x is Entity && CungCua(n, (Entity)x) != null);
                 }
                 catch (System.Exception) { } // không có hộp bao: xử lý như block thường
+                // Luật 05/12 S1: bóng trục / thẻ ký hiệu / cao độ nhận theo HÌNH (loivungBC: bóng trục layer "tuong", thẻ cửa A-Win-Tags) không làm tường;
+                // vẫn gom chữ, vòng trục, WIPEOUT như block cửa (TrongCua).
+                bool chuThich = !blockCua && KhoiChuThich(n, br, con) > 0;
+                if (chuThich) n.DemChuThich++;
                 n.ChiCua = chiCua;
-                n.TrongCua = cuCua || blockCua;
+                n.TrongCua = cuCua || blockCua || chuThich;
                 foreach (DBObject x in con)
                 {
                     Entity c = x as Entity;
@@ -418,14 +430,33 @@ namespace TKPCCC
                 Vector3d vx = b3 - a3;
                 if (Math.Abs(vx.X) > 0.2 * vx.Length && Math.Abs(vx.Y) > 0.2 * vx.Length) ThemDoan(n, n.NetKhuat, new Point2d(a3.X, a3.Y), new Point2d(b3.X, b3.Y));
             }
+            // Luật 05/12 S1: WIPEOUT che nét bên dưới (không thấy khi in); nét liền layer bỏ (cửa, cửa sổ) gom riêng để nhận kính theo hình (Kinh, NetHinh.cs).
+            // Chỉ WIPEOUT trong block thẻ / cửa (vẽ sau nét nền, che thật); WIPEOUT rời có thể nằm dưới nét (DRAWORDER), khung 6 hoc_bao_chay: bỏ 22613 nét sai.
+            if (e is Wipeout) { if (n.TrongCua) try { n.Che.Add(e.GeometricExtents); } catch (System.Exception) { } return; }
+            if (chiCua && !n.TrongCua && n.NetLopBo != null && n.Mau == null && NetLien(n, net))
+            {
+                Line lb = e as Line;
+                Polyline pb = e as Polyline;
+                if (lb != null) ThemDoan(n, n.NetLopBo, new Point2d(lb.StartPoint.X, lb.StartPoint.Y), new Point2d(lb.EndPoint.X, lb.EndPoint.Y));
+                else if (pb != null)
+                    for (int i = 0; i < (pb.Closed ? pb.NumberOfVertices : pb.NumberOfVertices - 1); i++)
+                        if (pb.GetSegmentType(i) == SegmentType.Line)
+                        {
+                            Point3d p0 = pb.GetPoint3dAt(i), p1 = pb.GetPoint3dAt((i + 1) % pb.NumberOfVertices); // WCS: block lật (tỉ lệ âm) pháp tuyến -Z
+                            ThemDoan(n, n.NetLopBo, new Point2d(p0.X, p0.Y), new Point2d(p1.X, p1.Y));
+                        }
+            }
             if (chiCua || n.TrongCua) return;
+            if (e is Leader) return; // đường dẫn chú thích (thẻ cửa TH loivungBC): không phải tường
             Hatch hg = e as Hatch;
             if (hg != null && loai >= 0 && LaGachCheo(hg)) n.GachCheo.AddRange(VongHatch(hg)); // hatch của plugin (PCCC_THOAT_NAN...) không phải công trình hiện hữu
             string kh = n.BoMau != null || n.Mau != null ? KhoaNet(n, lop, mau) : null;
             bool lopDam = kh != null && n.LopKhoiDam != null && n.LopKhoiDam.Contains(kh.Substring(0, kh.IndexOf('|')));
             if (n.BoMau != null && !(e is Hatch) && (n.BoMau.Contains(kh) || lopDam)) return;
             if (n.Mau != null && (e is Hatch || !(n.Mau.Contains(kh) || (n.DocDam && lopDam)))) return;
-            if (n.ChiTuong && loai != 2)
+            // Luật 05/12 S1 (tên layer chỉ là gợi ý phụ): lượt chỉ-tường ĐẾM vòng hatch dải tường trên layer thường (không dựng); có thì lượt bị bỏ (MatChon).
+            bool hinhTuong = n.ChiTuong && loai == 1 && hg != null;
+            if (n.ChiTuong && loai != 2 && !hinhTuong)
             {
                 // trường học 21/11: lan can vẽ polyline hở; Karaoke 123 T2 23/11: polyline KÍN mỏng 60 x 1800 giữa 2 cột (LanCanKin)
                 if (loai != 1 || n.NetPhu == null || !(e is Line || (e is Polyline && (!((Polyline)e).Closed || LanCanKin((Polyline)e, n.Tol))))) return;
@@ -457,6 +488,8 @@ namespace TKPCCC
                     for (int i = 0; i < h.NumberOfLoops; i++)
                     {
                         HatchLoop lp = h.GetLoopAt(i);
+                        if (VongChu(lp)) { n.DemTextbox++; continue; } // luật 05/12 S1: khung quanh chữ (E11)
+                        int dau = ra.Count;
                         if (lp.IsPolyline)
                         {
                             BulgeVertexCollection bv = lp.Polyline;
@@ -468,6 +501,12 @@ namespace TKPCCC
                             }
                         }
                         else foreach (Curve2d c in lp.Curves) ThemCurve2d(n, ra, c);
+                        if (ra.Count - dau < 3) continue;
+                        List<Point2d> v = ra.Skip(dau).Select(s => s[0]).ToList();
+                        n.HatchVong.Add(v);
+                        if (!hinhTuong) continue;
+                        if (VongDaiTuong(v, 0.002 / n.Tol)) n.DaiHatch.Add(v);
+                        ra.RemoveRange(dau, ra.Count - dau);
                     }
                 }
                 else
@@ -1056,6 +1095,7 @@ namespace TKPCCC
                 for (int i = 0; i < h.NumberOfLoops; i++)
                 {
                     HatchLoop lp = h.GetLoopAt(i);
+                    if (VongChu(lp)) continue; // luật 05/12 S1: khung quanh chữ không phải mảng gạch chéo (TH loivungBC: tâm phòng rơi vào textbox)
                     List<Point2d> d = new List<Point2d>();
                     if (lp.IsPolyline) foreach (BulgeVertex v in lp.Polyline) d.Add(v.Vertex);
                     else foreach (Curve2d c in lp.Curves) d.AddRange(c.GetSamplePoints(c is LineSegment2d ? 2 : 9));
@@ -2538,10 +2578,12 @@ namespace TKPCCC
         /// phương vách tới mặt tường đối diện ≤ khepVach (cỡ ô cửa đi KHE_VACH_M), không cần ký hiệu cửa: khép như ô cửa (bước 1b). Diện tích phòng thì không khép.
         /// thang: hộp ký hiệu thang bộ [min, max]; đầu vách trong / sát hộp (≤ 0,6 m) là tường giữa hai vế thang, khe là chiếu nghỉ: không khép.
         static List<List<Point2d>> CacMat(List<Point2d[]> doan0, double tol, double ho, List<Point2d[]> cua = null, double hoCua = 0, HashSet<Point2d[]> khongNoi = null, double khepVach = 0,
-            List<Point2d[]> thang = null, List<Point2d[]> netCua = null)
+            List<Point2d[]> thang = null, List<Point2d[]> netCua = null, bool chiDung = false)
         {
-            List<Point2d[]> doan = new List<Point2d[]>(BoHatchNo(doan0, tol));
+            // chiDung (KhoiCung.cs, luật 12/12): cạnh khối cứng + cầu khép đã đủ, chỉ cắt đoạn và đi mặt; bỏ lọc hatch nổ và mọi bước khép khe 1–1d.
+            List<Point2d[]> doan = chiDung ? new List<Point2d[]>(doan0) : new List<Point2d[]>(BoHatchNo(doan0, tol));
             double tolTh = tol * 5; // lệch khỏi đường thẳng vẫn coi là thẳng hàng (10 mm)
+            if (chiDung) goto dungMat;
             // Review 20/11 (CHẶN 1): nét cột thẳng hàng với nét tường thường (cột đứng trong tường; cửa cuốn để trống giữa hai cột) vẫn khép khe như
             // trước L1: nét tường thẳng hàng phải chạm nét cột (cách ≤ 50 mm). Nét cột không chạm tường thẳng hàng nào (cột giữa lòng xưởng, ô giả
             // Quyết Thắng; tường thẳng hàng ở xa không tính) mới không khép. shortcut: chỉ xét nét ngang / dọc; nét cột xiên vẫn không khép khe.
@@ -3098,6 +3140,7 @@ namespace TKPCCC
                 doan.AddRange(bit);
             }
 
+        dungMat:
             // 2. Cắt mọi đoạn tại giao điểm, chỗ chạm (chữ T hụt ≤ tol) và chỗ chồng nhau thẳng hàng.
             int m = doan.Count;
             List<double>[] tham = new List<double>[m];
@@ -3550,13 +3593,24 @@ namespace TKPCCC
                     else if (ci != null && string.Equals(ci.Layer, LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) co.Add(DaGiacTron(ci, 72)); // vùng tròn (Bố trí nhanh "Tròn")
                     else if (e != null && !(e is Table)) ds.Add(e);
                 }
-                bool coTuong = mau == null && ds.Any(e => LoaiLop(n, e.LayerId) == 2);
+                // Luật 05/12 S1: block chú thích (bóng trục loivungBC đặt layer "tuong") không bật lượt chỉ-tường.
+                Func<Entity, bool> chuThich = e =>
+                {
+                    BlockReference b = e as BlockReference;
+                    if (b == null) return false;
+                    DBObjectCollection c = new DBObjectCollection();
+                    try { b.Explode(c); return KhoiChuThich(n, b, c) > 0; }
+                    catch (System.Exception) { return false; }
+                    finally { foreach (DBObject x in c) x.Dispose(); }
+                };
+                bool coTuong = mau == null && ds.Any(e => LoaiLop(n, e.LayerId) == 2 && !chuThich(e));
                 // Người dùng 17/11: mặt bằng dầm block lại, chép đè lên mặt bằng tầng. Dầm trong block đó (layer nét dầm mẫu, MỌI màu) là dầm, không dựng tường.
                 // Chỉ khi còn khối / tường khác được chọn (cả tờ là một block thì vẫn lọc theo layer + màu như trước).
                 HashSet<string> lopDam = coDam && !khoiDam.IsNull && ds.Any(e => e.ObjectId == khoiDam)
                     && ds.Any(e => e.ObjectId != khoiDam && (e is BlockReference || LoaiLop(n, e.LayerId) == 2))
                     ? new HashSet<string>(damMau.Select(k => k.Substring(0, k.IndexOf('|')))) : null;
                 // Có layer tường / cột thì dựng bằng các layer đó trước, không ra phòng nào mới dùng mọi nét liền (như VungTaiDiem).
+                int htLuot = 0; // số dải tường hatch layer thường của lượt chỉ-tường đã bỏ (in net_hinh)
                 foreach (bool chiTuong in new[] { true, false })
                 {
                     if (co.Count > 0 || mat.Count > 0 || (chiTuong && !coTuong)) continue;
@@ -3572,12 +3626,27 @@ namespace TKPCCC
                     n.NetKhuat = new List<Point2d[]>();
                     n.NetNho = new List<NetNho>();
                     n.Cham = new List<Point2d>();
+                    n.NetLopBo = new List<Point2d[]>(); n.Che.Clear(); n.HatchVong.Clear(); n.DemTextbox = 0; n.DemChuThich = 0; n.DaiHatch.Clear();
                     foreach (Entity e in ds)
                     {
                         if (doan.Count % 64 == 0) KiemEsc();
                         n.LopKhoiDam = lopDam != null && e.ObjectId == khoiDam ? lopDam : null;
                         ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, doan);
                     }
+                    // Luật 05/12 S1 (NetHinh.cs): bỏ nét dưới WIPEOUT, thêm kính trên layer cửa làm ranh, nhận lan can theo hình (cho S3).
+                    int boChe = BoDuoiChe(doan, n.Che);
+                    List<Point2d[]> kinh = Kinh(n.NetLopBo, doan, HeSoMet(db), n.Tol);
+                    n.DemTuongHatch = n.ChiTuong ? DaiMoi(n.DaiHatch, doan, HeSoMet(db)) : 0;
+                    doan.AddRange(kinh);
+                    n.NetLopBo = null;
+                    them.LanCanHinh = LanCanHinh(doan, n.HatchVong, HeSoMet(db));
+                    them.NetHinh = "chu_thich=" + n.DemChuThich + " textbox=" + n.DemTextbox + " che=" + boChe + " kinh=" + kinh.Count + " lan_can=" + them.LanCanHinh.Count
+                        + (n.ChiTuong ? " tuong_hatch=" + n.DemTuongHatch + "/" + n.DaiHatch.Count : htLuot > 0 ? " tuong_hatch=" + htLuot + "(bo_chi_tuong)" : "");
+                    // Luật 05/12 S1 (kiểm S1 vòng 1, khung 5 hoc_bao_chay): dải tường hatch MỚI (không nét tường bao, DaiMoi) ≥ 1/4 số dải hatch layer thường
+                    // ⇒ tên layer không đủ tin, bỏ lượt chỉ-tường (cả khi ra ≥ 1 phòng: nhận thì mất vách không hatch, khuôn cửa layer khác), dựng bằng mọi nét.
+                    // Ít dải mới (khung 6, 7: hatch tô tường layer riêng lệch đầu cột) giữ lượt chỉ-tường như cũ. shortcut: ngưỡng 1/4 thử trên E89A, khung 5/6/7; sai ở bản vẽ mới thì đổi sang so số phòng hai lượt.
+
+                    if (n.ChiTuong && n.DemTuongHatch > 0 && 4 * n.DemTuongHatch >= n.DaiHatch.Count) { htLuot = n.DemTuongHatch; continue; } // bỏ sớm lượt chỉ-tường (xem cuối vòng): khỏi dựng mặt hai lần
                     if (n.NetPhu != null) { List<Point2d[]> lc = LanCan(n.NetPhu, doan, n.Tol, n.NetKin); doan.AddRange(lc); them.LanCan.AddRange(lc); }
                     // Người dùng 23/11: thang vẽ nét rời (bậc trên layer thường) cũng là thang bộ (L7 khoét / bỏ buồng thang).
                     Dictionary<Point2d[], Point2d[]> vXoay = new Dictionary<Point2d[], Point2d[]>();
@@ -4190,27 +4259,50 @@ namespace TKPCCC
             List<Point3d> ps = DsP(g, Lay(o, "p"), "p");
             double m = HeSoMet(g.Db), ho = LaySo(o, "ho", HO_CUA_M / m);
             if (ho < 0) throw new System.Exception("\"ho\" phải ≥ 0");
+            // "cach":"khoi" (luật 12/12, KhoiCung.cs): gian phòng = khối cứng + cầu khép từ má cửa; "cu" (mặc định) = cách dựng từ mọi nét như trước.
+            string cach = LayChu(o, "cach", "cu");
+            if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
+            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false)) : null;
             List<List<Point2d>> ds = new List<List<Point2d>>();
+            List<int> khepDai = new List<int>(), nhapDai = new List<int>();
             for (int i = 0; i < ps.Count; i++)
             {
                 KiemEsc();
                 string lyDo;
-                List<Point2d> d = VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDo);
+                List<Point2d> d = nk != null ? VungKhoiTaiDiem(nk, new Point2d(ps[i].X, ps[i].Y), out lyDo)
+                    : VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDo);
+                if (d == null && nk != null && LayCo(o, "xem", false)) g.KqVung.Add(new Dictionary<string, object> { { "khoi", TomTatKhoi(nk, g, true) } });
                 if (d == null)
                     throw new System.Exception("điểm " + i + " [" + Lt(ps[i].X - g.Gx).ToString(CultureInfo.InvariantCulture) + ","
                         + Lt(ps[i].Y - g.Gy).ToString(CultureInfo.InvariantCulture) + "]: " + lyDo);
+                if (nk != null)
+                {
+                    int nhap;
+                    d = NhapDaiMo(nk, d, out nhap);
+                    khepDai.Add(KhepDai(nk, d));
+                    nhapDai.Add(nhap);
+                }
                 ds.Add(LamGon(d, LAM_GON_M / m, 0.002 / m));
             }
             ObjectId lop = DamBaoLayer(g.Db, g.Tr, LayChu(o, "l", LAYER_VUNG), (short)LaySo(o, "mau", MAU_VUNG));
-            foreach (List<Point2d> d in ds)
+            for (int i = 0; i < ds.Count; i++)
             {
+                List<Point2d> d = ds[i];
                 Polyline plV = PlVung(d, lop);
                 Them(g, plV);
                 VungLenTren(g.Tr, g.Ms, plV);
                 // hop theo gốc của gói, làm tròn RA NGOÀI: dán thẳng vào "hop" của "rai" là lấy đúng polyline này.
-                g.KqVung.Add(new Dictionary<string, object> {
+                Dictionary<string, object> kq = new Dictionary<string, object> {
                     { "m2", Math.Round(DienTichDaGiac(d) * m * m, 2) }, { "dinh", d.Count },
-                    { "hop", new double[] { Math.Floor(d.Min(q => q.X) - g.Gx), Math.Floor(d.Min(q => q.Y) - g.Gy), Math.Ceiling(d.Max(q => q.X) - g.Gx), Math.Ceiling(d.Max(q => q.Y) - g.Gy) } } });
+                    { "hop", new double[] { Math.Floor(d.Min(q => q.X) - g.Gx), Math.Floor(d.Min(q => q.Y) - g.Gy), Math.Ceiling(d.Max(q => q.X) - g.Gx), Math.Ceiling(d.Max(q => q.Y) - g.Gy) } } };
+                if (nk != null)
+                {
+                    kq["cach"] = "khoi";
+                    if (khepDai[i] > 0) kq["khep_dai"] = khepDai[i];
+                    if (nhapDai[i] > 0) kq["nhap_dai"] = nhapDai[i];
+                    if (i == 0) kq["khoi"] = TomTatKhoi(nk, g, LayCo(o, "xem", false));
+                }
+                g.KqVung.Add(kq);
             }
         }
     }

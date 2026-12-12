@@ -7,7 +7,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0 xong, bước 1 (baseline) đang chạy
+## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0–2 XONG, bước 3 đang làm
 - Người dùng gửi `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC chép từ Hoàng Yến, 2 bản cửa D1 / ô trống; vùng đúng
   20,66 m² mỗi bản) và giải thích gian phòng (tường dải 100–200 hatch ANSI, cột SOLID có khi lồi, lối vào là cửa / ô trống / cửa cuốn). Máy cũ
   (nut18) ra V18 = 21,58 vì dựng từ nét: nét mặt trong hở đầu ở má D1, cầu dựng theo mặt ngoài, dải tường trên + phải vào vùng.
@@ -16,7 +16,20 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   Kế hoạch + dữ liệu file mẫu (handle, toạ độ má cửa, vùng đúng, điểm thử): `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`.
 - Bước 1: baseline `chay_thu.ps1` trên cây hiện tại (có S1 dở + diff phiên Tính PCCC) ghi `12_KET_QUA/KHOI_CUNG_12_12/baseline_chay_thu.txt`
   (HEAD ở `baseline_head.txt`; file có dòng `EXIT` cuối là chạy xong).
-- TIẾP: bước 2 — viết `07_KIEN_TRUC/cad/KhoiCung.cs` (khối cứng, má cửa, cầu khép, lòng phòng) theo kế hoạch, ca file mẫu đạt 2 × 20,66 m²; rồi bước 3–5.
+- Bước 1 XONG: baseline 313 ĐẠT / 6 LỖI có sẵn (test báo cháy dựng phòng 19 s > 15 s; hoc_bao_chay khung 7 + khung 6; TESTVUNGBCHAY tầng 1 + lửng;
+  nhà phố gốc × 2) — `12_KET_QUA/KHOI_CUNG_12_12/baseline_chay_thu.txt`.
+- Bước 2 XONG (12/12 ~11:50): `07_KIEN_TRUC/cad/KhoiCung.cs` + `vung_tu_dong` `"cach":"khoi"` (`OpVungTuDong`; `CacMat` thêm cờ `chiDung`
+  bỏ khép khe cũ). Nhận theo HÌNH: dải hatch (bề dày từ A, P coi như chữ nhật, gộp vòng hatch ghép sát bằng `HopVongCham`), polyline kín dải,
+  tường 2 nét nối mạng (`ThemTuong2Net`), cột SOLID / polyline kín 120–1200 mm; bỏ block cửa (cung ARC / ELLIPSE / cung polyline 60–120°,
+  0,4–1,6 m), block chú thích (chữ, ≤ 2 m), layer tắt / PCCC_*. Má cửa = chuỗi nắp 1–4 cạnh (gồm khấc khung cửa, nắp xiên); cầu ngắn xét trước,
+  cầu đã có chặn cầu sau; tia xuất phát từ mép ngoài cùng của nắp. Ca file mẫu `chay_thu.ps1` ĐẠT: 2 × 20,65 (20,655) m², 4 đỉnh, trùng
+  PCCC_VUNG 3D6 / 466 ≤ 1 mm. Bộ chạy lại: 315 ĐẠT / 5 LỖI (cùng 5 lỗi baseline, ca 19 s lần này qua) — `buoc2_chay_thu.txt`. Ảnh
+  `12_KET_QUA/KHOI_CUNG_12_12/file_mau_khoi_cung.png`.
+- Bước 3 ĐANG LÀM (mã đã có, chưa kiểm đủ): `NhapDaiMo` (cầu không ký hiệu cửa, hai bên cùng gian ⇒ nhập dải vào vùng lớn; hành lang theo chữ
+  hoặc dải hẹp ≤ 3 m), `HopCua` (block cửa + cung rời), chữ phòng `Chu`. Ca A–D tổng hợp: spec thử ở scratch (5 ô vẽ bằng `tuong` kin + vách hở),
+  lần chạy đầu ca A (cửa sát góc, cửa cắt bằng `cua`) báo không có mặt kín — đang soi. Còn: `rai_phong` / `PCCC_RAI` lựa chọn khối cứng;
+  thêm ca A–D vào `chay_thu.ps1`; bước 4 bản thật (Hoàng Yến V18 phải 20,66…); bước 5 review.
+- TIẾP: soi ca A, xong A–D thì đưa vào `chay_thu.ps1`; rồi `rai_phong` khối cứng (`MatChon` / `Rai.cs`).
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump
