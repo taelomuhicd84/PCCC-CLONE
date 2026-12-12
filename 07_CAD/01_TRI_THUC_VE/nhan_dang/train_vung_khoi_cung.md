@@ -63,6 +63,8 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 13 | In / build song song trên cùng thư mục | ảnh thiếu; DLL bị khoá khi accoreconsole đang chạy | in tuần tự; build xong mới chạy; đổi mã giữa chừng thì chạy lại cả lượt (kết quả cũ là DLL cũ) |
 | 14 | Biến ThreadStatic giữ nền khối của lượt trước | lượt PCCC_RAI thoát sớm để lại `nenKhoiRai` | hiện lượt sau tự xoá; khi sửa tiếp nên bọc try/finally |
 | 15 | Tin số tổng m² để kết luận | tổng gần nut18 nhưng sai chỗ (hai lỗi bù nhau) | luôn nhìn ảnh từng tầng + so từng phòng theo nhãn |
+| 16 | Kiểm DXF xuất ra bằng accoreconsole | accoreconsole sập khi mở MỌI DXF (12/12, phiên DXF) | soát bằng ảnh in từ DWG lưu cùng lúc với DXF; người dùng mở DXF trong AutoCAD |
+| 17 | Gửi bảng số cũ sau khi mã đã sửa | DXF (sau bước 5) lệch TONG_HOP cũ: trường học 1448,36 / 1453,76, Hoàng Anh 2 T2 15 / 17 vùng | đổi mã thì chạy lại cả lượt rồi mới xuất / gửi; ghi rõ bảng số thuộc bản DLL nào |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
 - Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ
@@ -77,4 +79,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 - Nhà phố T1 hành lang chính không ra vùng; trường học thiếu ≈ 620 m² so nut18 (hành lang bên / sân); Hoàng Gia, Karaoke SV, Hoàng Anh 2 T1 lệch số
   vùng — chưa soát. Ảnh + bảng: `12_KET_QUA/KHOI_CUNG_12_12/b4/TONG_HOP.md`; DXF (phiên `dxf-khoi-cung`): `12_KET_QUA/KHOI_CUNG_12_12/dxf/`.
 - Luật 6 có thể nuốt kho nhỏ có cửa trượt không ký hiệu; khung ± 15 m có thể cắt phòng rất dài; chạy từng tầng nên luật ô X nhiều tầng chưa áp.
+- Trường học: nhiều vùng cạnh xiên / tam giác ở dãy phòng phải và dãy dưới; Hoàng Gia T3 vùng V3 cạnh xiên (soát DXF 12/12) — nghi bẫy 1 / nắp xiên, chưa soát.
+- DXF cho người dùng train: `12_KET_QUA/KHOI_CUNG_12_12/dxf/<ban>_khoi_cung.dxf` (layer `KC_VUNG` đỏ + `KC_CHU` 'V<số> m²', `NUT18_*` tím, `MAU_*` xanh,
+  `KC_KHUNG`); người dùng chỉ chỗ sai theo bản + tầng + số V.
 - Đổi mặc định PCCC_RAI sang khối cứng: CHỈ khi người dùng duyệt.
