@@ -5,6 +5,8 @@ Gom mọi luật người dùng đã chốt khi train bản thử Python `nut4` 
 karaoke Hoàng Anh 2 (vùng minh hoạ `file_cad_test/vungHA2Train.dwg`). Plugin C# CHƯA có các luật này (mốc VUNG_LOIVUNG).
 Luật gốc từng ngày: `phong_vung.md` mục 8a (07/12) + `cua_thang_khu.md`; file này là bản gộp để đưa vào plugin, THẮNG khi mâu thuẫn.
 Mỗi luật ghi: ý người dùng → cách máy làm → cờ `nut18` (không cờ = luôn bật) → bản vẽ đã kiểm.
+THAY 12/12 (người dùng): phần đọc nét (mục 1, 2: cờ PHU, PHUL, GOP, MAY, NAP, LA, CUAB, CUAR, HEP, COTX) sẽ thay bằng nhận KHỐI CỨNG khi mã xong
+(`phong_vung.md` mục GIAN PHÒNG = KHỐI CỨNG, `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`); luật phân loại mục 3–7 giữ.
 
 ## 0. Quy trình (người dùng 10/12)
 1. Quét TỔNG MẶT BẰNG + MẶT BẰNG để biết khu nào thông thoáng với sân / ngoài trời ⇒ không rải vùng. KHÔNG rải trên tổng mặt bằng.

@@ -3,6 +3,8 @@
 Mã: `ThuNet`, `LoaiLop`, `NetLien`, `GhiCotUng`, `TachCot`, `MatChon` trong `07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`. Vẽ tường, cột: `07_CAD/01_TRI_THUC_VE/ve/truc_tuong_cua.md`.
 
 ## Nét nào là tường
+- THAY 12/12 (người dùng; luật đủ `phong_vung.md` mục GIAN PHÒNG = KHỐI CỨNG; mã CHƯA, `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`): tường = dải dày 80–350 mm
+  có hatch (ANSI thường gặp) hoặc 2 nét song song; cột = khối nhỏ hatch SOLID, có thể lồi. Phòng chỉ dựng từ khối cứng; nét khác không bao phòng.
 - THAY 05/12 (người dùng: "rải được mọi công trình", `loivungBC.dwg`; `phong_vung.md` mục LUẬT 05/12; mã CHƯA): nhận theo HÌNH, tên layer chỉ là
   gợi ý phụ. Tường = dải 2 nét song song cách 80–300 mm, dài ≥ 3 lần dày, có hatch phủ dải (không hatch: dải nối vào mạng tường). Cột = đa giác
   150–1000 có hatch. Kính / cửa sổ = ≥ 3 nét song song cách 20–70 trên đường mặt tường: là RANH vùng. Lan can = cặp cách 30–120 không hatch hoặc

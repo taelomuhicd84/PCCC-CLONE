@@ -4,6 +4,19 @@ Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md
 Luật: dùng tới 95 % hạn mức (05/12; ngữ cảnh 35–40 % thì compact hoặc sang phiên nhánh) thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
 **Báo cháy từ 05/12: mốc VUNG_LOIVUNG (`loivungBC.dwg`, nhận nét theo HÌNH cho mọi công trình) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mục "Phiên nhánh chạy mốc" + "Sổ mốc"); người dùng nói "tiếp tục sửa báo cháy" / "chạy tiếp báo cháy" ⇒ làm mốc này. Mốc VUNG_TRUONGHOC_NHAPHO dưới đây TẠM DỪNG (người dùng 05/12: "không cần xem và sửa những chỗ cũ").**
 Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy mốc VUNG_TRUONGHOC_NHAPHO (truonghoc + luật vùng mẫu nhà phố L1–L8, gộp 02/12) theo runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`, chế độ TỰ ĐỘNG (`07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` mục 6, skill `tkpccc-chia-phien`): phiên nhận lệnh làm phiên điều phối (cần Fable 5.2 · high; chế độ OPUS: Opus 5.5 · max; thấp hơn thì báo người dùng đổi trong menu); runbook ĐÃ DUYỆT 02/12 14:35, chuỗi đang chạy ở phiên điều phối `thnp-dieuphoi`: phiên đó còn mở thì gõ "tiếp" vào đó; phiên mới thì đọc sổ `12_KET_QUA/NHAN_VUNG_30_11/truonghoc_01_12/SO_PHIEN.md` + `dieu_phoi.md` cùng thư mục rồi làm tiếp bước đang đứng (người dùng duyệt chia phiên 02/12, thay lệnh 01/12 ~23:30).**Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
+**Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
+nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
+
+## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0 xong, bước 1 (baseline) đang chạy
+- Người dùng gửi `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC chép từ Hoàng Yến, 2 bản cửa D1 / ô trống; vùng đúng
+  20,66 m² mỗi bản) và giải thích gian phòng (tường dải 100–200 hatch ANSI, cột SOLID có khi lồi, lối vào là cửa / ô trống / cửa cuốn). Máy cũ
+  (nut18) ra V18 = 21,58 vì dựng từ nét: nét mặt trong hở đầu ở má D1, cầu dựng theo mặt ngoài, dải tường trên + phải vào vùng.
+- Người dùng chọn "nhận khối cứng trước" và chốt khép: khép hết đầu tường thẳng hàng (mọi độ rộng); đầu tường nhìn sang mặt tường vuông góc luôn
+  khép; dải ô mở cùng gian nhập 1 vùng, phòng – hành lang chia như hình C. Luật: `01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục GIAN PHÒNG = KHỐI CỨNG.
+  Kế hoạch + dữ liệu file mẫu (handle, toạ độ má cửa, vùng đúng, điểm thử): `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`.
+- Bước 1: baseline `chay_thu.ps1` trên cây hiện tại (có S1 dở + diff phiên Tính PCCC) ghi `12_KET_QUA/KHOI_CUNG_12_12/baseline_chay_thu.txt`
+  (HEAD ở `baseline_head.txt`; file có dòng `EXIT` cuối là chạy xong).
+- TIẾP: bước 2 — viết `07_KIEN_TRUC/cad/KhoiCung.cs` (khối cứng, má cửa, cầu khép, lòng phòng) theo kế hoạch, ca file mẫu đạt 2 × 20,66 m²; rồi bước 3–5.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump

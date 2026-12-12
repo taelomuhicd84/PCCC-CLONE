@@ -1273,3 +1273,12 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Karaoke Hoàng Yến (1 tầng): cờ WCL (hành lang / sảnh dính WC mở không bỏ cả mặt); 22 vùng; gửi DXF + ảnh. Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG.
 - NOXH Biconsi: dump quá 2 giờ chưa xong (bản 41 MB, mọi thứ trong block); LISP lọc nhanh ra rỗng — để lại bước điều tra trong TIEN_DO.
 - Người dùng chốt Hoàng Yến: tách 2 WC khỏi hành lang dưới, nhà ở không rải. Dừng vì hạn mức tuần 95 % trước khi sửa (bước tiếp trong TIEN_DO).
+
+## 2026-12-12 — GIAN PHÒNG = KHỐI CỨNG: người dùng giải thích gian phòng trên file mẫu, chọn hướng, duyệt kế hoạch (chưa sửa mã)
+- File mẫu `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC, 2 bản cửa D1 / ô trống, vùng đúng 20,66 m²). Soi bằng `cad_chay doc`:
+  tường layer `YQ_DIM`, block cửa layer `tuong`, hatch tường ANSI layer `0.10-140`, cột SOLID lồi vào phòng 106 mm.
+- Gốc lỗi Hoàng Yến V18 21,58 (= 5,2 × 4,15): nut18 dựng phòng từ nét; nét mặt trong hở đầu ở má D1, cầu dựng theo mặt ngoài nên dải tường trên + phải
+  vào vùng. Vòng hatch tường gốc (đọc trong dump) kín, có khấc khung cửa.
+- Người dùng chọn "nhận khối cứng trước"; chốt khép hết (đầu tường thẳng hàng mọi độ rộng; đầu tường nhìn sang mặt tường vuông góc luôn khép); dải ô
+  mở cùng gian nhập 1 vùng, phòng – hành lang chia như hình C (ảnh minh hoạ A–D trong hội thoại).
+- Ghi luật `01_TRI_THUC_VE/nhan_dang/phong_vung.md` (mục mới), trỏ ở `tuong_cot.md`, `vung_diem_nut.md`; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`.

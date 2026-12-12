@@ -3,6 +3,25 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
+## GIAN PHÒNG = KHỐI CỨNG (người dùng chốt 12/12 trên `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (`00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`)
+Nguyên văn: "1 gian phòng sẽ có cửa ra vào hoặc là 1 ô trống hoặc các cửa cuốn vv... Còn tường là 1 khoảng dày 200-100mm và có nét hatch thông dụng là
+ANSI, cột là 1 cấu kiện chịu lực của công trình và thường hatch bằng nét solid (đôi khi cột nhô ra khỏi tường)". File mẫu: phòng KARAOKE V18 + WC chép từ
+Hoàng Yến, 2 bản (cửa D1 / ô trống); vùng đúng 5,1 × 4,05 = 20,66 m² mỗi bản. Máy cũ (nut18) ra 21,58: dựng từ nét, nét mặt trong hở đầu ở má D1 nên
+dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín. Người dùng chọn hướng "nhận khối cứng trước" (cách kỹ sư đọc bản vẽ).
+1. Phòng = khoảng sàn bao bởi KHỐI CỨNG: tường = dải dày (hatch ANSI thường gặp; mặc định nhận 80–350 mm; hatch kiểu khác hoặc 2 nét song song không
+   hatch vẫn là tường nếu đúng hình dải; vách BTCT tô SOLID dạng dải dài là tường); cột = khối nhỏ hatch SOLID (có thể lồi khỏi tường); vách, kính, lan
+   can (luật cũ). Nhận theo HÌNH, không theo tên layer (file mẫu: nét tường layer `YQ_DIM`, block cửa layer `tuong`).
+2. KHÔNG bao phòng: cánh / cung cửa, thẻ, kích thước, chữ, nội thất, ngưỡng, nét lạ trong ô cửa. Chúng chỉ là bằng chứng có cửa.
+3. Ô mở (cửa đi, ô trống, cửa cuốn, cửa kéo, cửa sổ) đóng bằng đoạn thẳng nối 2 má theo mặt tường phía phòng. Má lấy theo đầu dải tường (vòng hatch
+   kín), không cần nét bịt đầu tường.
+4. Hai đầu tường thẳng hàng đối nhau: KHÉP HẾT, mọi độ rộng ("trước mắt là khép hết đi"). Đầu tường nhìn sang MẶT tường vuông góc (cửa sát góc, đầu
+   vách ra hành lang, một mảng tường trống 1 bên > 6 m): LUÔN khép theo phương tường, tách 2 vùng ("luôn khép, tách ra làm 2 vùng trong và ngoài, cứ có
+   tường là vậy"; mảng tường trống 1 bên: "giống như C"). Khép dài > 6 m ghi cảnh báo để người dùng soát.
+5. Dải bề dày tường nằm trong ô mở: hai bên là MỘT gian phòng ⇒ nhập dải vào 1 trong 2 vùng (mặc định vùng lớn hơn); "1 bên là hành lang và 1 bên gian
+   phòng thì chia như hình C" (dải không thuộc vùng nào, như D1, Dw của file mẫu). Hai bên khác tên phòng hoặc có cánh cửa: coi là khác gian.
+6. Giữ: cột lồi kẻ thẳng theo mặt tường (28/11); cột giữa phòng bỏ qua; WC không vùng; phòng kín không lối vào không vùng (05/12); mảnh < 2,5 m² không
+   tên do khép sinh ra (tiền phòng) nhập phòng kề (10/12).
+
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà
 không có cửa). Tôi muốn plugin vùng rải phải rải được mọi công trình chứ không phải nhớ lại mấy công trình cũ". Plugin phải nhận nét theo HÌNH,
