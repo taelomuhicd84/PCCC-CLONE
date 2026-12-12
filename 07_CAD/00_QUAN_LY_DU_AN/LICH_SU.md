@@ -1291,3 +1291,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Bước 3 bắt đầu: nhập dải ô mở cùng gian (`NhapDaiMo`), ghi ký hiệu cửa, tường 2 nét nối mạng cả kiểu chữ T / góc kín.
 - Bước 3 phần 1: ca A–D tổng hợp (tường vẽ bằng `tuong`, không hatch) lộ 2 lỗi và đã sửa: tường 2 nét cần mồi nên cả ô vẽ toàn 2 nét bị bỏ (nhận nhóm
   cặp chạm nhau dài ≥ 4 m); dải ô mở đã nhập bị `LamGon` kéo ra mặt ngoài tường (làm gọn trước, nhập sau). A–D ra đúng số dự kiến, ca vào `chay_thu.ps1`.
+- Bước 3 phần 2: `rai_phong` / `PCCC_RAI` lựa chọn khối cứng (spec `cach`, cài đặt `cach_vung`); bộ chạy 317 ĐẠT / 5 LỖI cũ, `thu_mcp` TẤT CẢ ĐẠT.
+- Bước 4 mở đầu: Hoàng Yến V18 = 20,66 m² theo khối cứng (cách cũ 13,39); cả mặt bằng phòng khớp nhãn, thiếu hành lang / sảnh / VIP 08 (ghi chú
+  `12_KET_QUA/KHOI_CUNG_12_12/buoc4_ghi_chu.md`). Chuyển phần còn lại sang phiên nhánh mới (ngữ cảnh ~42 %).

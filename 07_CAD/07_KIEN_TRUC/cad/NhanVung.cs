@@ -3748,7 +3748,8 @@ namespace TKPCCC
                     them.Doan = doan;
                     gach = new List<List<Point2d>>(n.GachCheo);
                     if (doan.Count >= 3)
-                        mat = CacMat(doan, n.Tol, HO_CUA_M / HeSoMet(db), n.Cua, HO_CUA_MAX_M / HeSoMet(db), netCot, KHE_VACH_M / HeSoMet(db), n.ThangBo, phu).Select(v => BoThangHang(v, n.Tol)).ToList();
+                        mat = matKhoiCung ? MatKhoiCung(db, tr, hopChon, doan)
+                            : CacMat(doan, n.Tol, HO_CUA_M / HeSoMet(db), n.Cua, HO_CUA_MAX_M / HeSoMet(db), netCot, KHE_VACH_M / HeSoMet(db), n.ThangBo, phu).Select(v => BoThangHang(v, n.Tol)).ToList();
                     // Ô thông tầng không thành mặt kín (Karaoke 123: cạnh trên là thang hở, góc cửa kính hở): dựng mặt từ khung dấu X + nét bên trong
                     // (mép thang, lan can), lấy mặt lớn nhất = đường bao bám mép thang (người dùng 23/11, đường đỏ).
                     foreach (List<Point2d> o in them.ThongTang)

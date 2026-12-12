@@ -1058,6 +1058,9 @@ namespace TKPCCC
                 throw new System.Exception("rai_phong chưa nhận nét phân vùng mẫu / nét dầm mẫu / cỡ dầm chung: gán cỡ dầm bằng op dam (h:[handle], bxh) rồi loai_tran KhongTran");
 
             TuyChonRai t = new TuyChonRai();
+            string cach = LayChu(o, "cach", "cu");
+            if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
+            t.KhoiCung = cach == "khoi";
             double m = HeSoMet(g.Db), h = LaySo(o, "h", 0);
             t.Db = g.Db; t.V = v; t.M = m; t.K = 0.001 / m; t.CachMin = CachMinRai(null, m);
             int heSo = (int)Math.Round(LaySo(o, "k", 100));
@@ -1505,7 +1508,7 @@ namespace TKPCCC
                 Db = db, Ed = new GhiDong(ed.WriteMessage), V = v, M = m, S = s, K = k, Dt = dt, Le = le, TuongMax = tuongMax, CachMin = cachMin,
                 Xem = xem, Tia = tia, KhoangDam = khoangDam, HTran = hTran, LoaiTran = loaiTran, Tc = tc, TheoHang = theoHang,
                 Ids = idsChon, ChiVung = chiVung, HopChon = hopChon, Mau = mau, DamMau = damMau, GiuDam = giuDam, DamThem = damThem, IdDam = idDam,
-                TimTay = timTay, KhoiDam = khoiDam,
+                TimTay = timTay, KhoiDam = khoiDam, KhoiCung = CaiDat.Doc("cach_vung", "cu") == "khoi",
                 HoiDiem = (bool dau, out Point2d diem) =>
                 {
                     diem = Point2d.Origin;
@@ -1556,6 +1559,7 @@ namespace TKPCCC
             public double M, S, K, Dt, Le = -1, TuongMax, CachMin, HTran;
             public bool Xem, Tia, KhoangDam, TheoHang;
             public bool ChiVung;                 // chỉ dựng + vẽ vùng PCCC_VUNG, không rải (bước duyệt vùng của quy trình)
+            public bool KhoiCung;                // dựng phòng theo khối cứng (luật 12/12, KhoiCung.cs): spec "cach":"khoi", lệnh gõ tay cài đặt cach_vung = khoi
             public int LoaiTran;
             public Dictionary<string, object> Tc;
             public ObjectId[] Ids;               // đối tượng quét chọn
@@ -1632,7 +1636,10 @@ namespace TKPCCC
             double[] khungTruc;
             int boTruc;
             NhanThem nhanThem; // cột, chữ khu không rải, chữ tên phòng (người dùng 20/11: phân vùng như AI)
-            MatChon(db, conLai, mau.Count > 0 ? mau : null, damMau, giuDam, damThem, hopChon, khoiDam, out vung, out mat, out oX, out gach, out demDam, out khoangChia, out khuKhong, out damSau, out khungTruc, out boTruc, out nhanThem);
+            matKhoiCung = tuy.KhoiCung;
+            try { MatChon(db, conLai, mau.Count > 0 ? mau : null, damMau, giuDam, damThem, hopChon, khoiDam, out vung, out mat, out oX, out gach, out demDam, out khoangChia, out khuKhong, out damSau, out khungTruc, out boTruc, out nhanThem); }
+            finally { matKhoiCung = false; }
+            if (tuy.KhoiCung) ed.WriteMessage("\n[TKPCCC] cach_vung=khoi (gian phòng = khối cứng, luật 12/12).");
             if (nhanThem.NetHinh.Length > 0) ed.WriteMessage("\n[TKPCCC] net_hinh " + nhanThem.NetHinh + " (luật 05/12: phân loại nét theo hình).");
             if (nhanThem.Cot.Count > 0) ed.WriteMessage("\n[TKPCCC] cot=" + nhanThem.Cot.Count + " (polyline kín nhỏ cùng cỡ lặp thẳng hàng = cột: không khép khe tường từ nét cột).");
             if (khungTruc != null) ed.WriteMessage("\n[TKPCCC] khung_truc x=" + string.Join("..", new[] { khungTruc[0], khungTruc[2] }.Select(t => double.IsNaN(t) ? "?" : Math.Round(t).ToString(CultureInfo.InvariantCulture)))

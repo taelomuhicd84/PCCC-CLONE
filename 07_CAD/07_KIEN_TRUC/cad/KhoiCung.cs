@@ -85,6 +85,31 @@ namespace TKPCCC
             }
         }
 
+        /// Cờ cho MatChon (đặt quanh lời gọi trong Rai.cs, luồng chính AutoCAD): dựng mặt theo khối cứng thay CacMat của nét.
+        [ThreadStatic] static bool matKhoiCung;
+
+        /// Mọi mặt lòng phòng theo khối cứng cho PCCC_RAI / rai_phong: mặt dựng từ khối + cầu, bỏ mặt nằm trong khối / cầu, chỉ giữ mặt có điểm trong
+        /// nằm trong khung chọn (không khung: trong hộp bao các đoạn đã đọc). Dải ô mở cùng gian chưa nhập ở đây (bước sau, vì các bước gộp / làm gọn
+        /// của PCCC_RAI chạy tiếp trên các mặt này).
+        static List<List<Point2d>> MatKhoiCung(Database db, Transaction tr, double[] hopChon, List<Point2d[]> doan)
+        {
+            NenKhoi n = DungNenKhoi(db, tr);
+            double[] hop = hopChon;
+            if (hop == null && doan != null && doan.Count > 0)
+                hop = new[] { doan.Min(s => Math.Min(s[0].X, s[1].X)), doan.Min(s => Math.Min(s[0].Y, s[1].Y)), doan.Max(s => Math.Max(s[0].X, s[1].X)), doan.Max(s => Math.Max(s[0].Y, s[1].Y)) };
+            double e = 0.001 / n.M;
+            List<List<Point2d>> kq = new List<List<Point2d>>();
+            foreach (List<Point2d> v in n.Mat)
+            {
+                if (DienTichDaGiac(v) <= 0) continue;
+                Point2d g = DiemTrongVong(v, e);
+                if (hop != null && (g.X < hop[0] || g.X > hop[2] || g.Y < hop[1] || g.Y > hop[3])) continue;
+                if (n.Khoi.Any(k => k.Chua(g)) || n.Cau.Any(c => TrongDaGiac(c, g))) continue;
+                kq.Add(v);
+            }
+            return kq;
+        }
+
         /// Vùng tại điểm p theo khối cứng: mặt nhỏ nhất chứa p. Null + lý do khi p trong tường / cột / cầu hoặc không có mặt kín.
         static List<Point2d> VungKhoiTaiDiem(NenKhoi n, Point2d p, out string lyDo)
         {

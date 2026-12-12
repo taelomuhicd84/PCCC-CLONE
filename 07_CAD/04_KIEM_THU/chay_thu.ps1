@@ -2389,7 +2389,8 @@ Kiem ($kDd -and $kDd.don_vi -eq 'in' -and $od -notmatch 'don_vi_doi=') "E-d don 
 $tgp = "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg"
 if (Test-Path $tgp) {
   Copy-Item $tgp "$T\tgp.dwg"
-  '{"ops":[{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","l":"KC_VUNG"},{"op":"doc","gi":"vung","l":"PCCC_VUNG"},{"op":"doc","gi":"vung","l":"KC_VUNG"}]}' |
+  '{"ops":[{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","l":"KC_VUNG"},{"op":"doc","gi":"vung","l":"PCCC_VUNG"},{"op":"doc","gi":"vung","l":"KC_VUNG"},' +
+   '{"op":"xoa","l":"PCCC_VUNG"},{"op":"rai_phong","ma":"BC_KHOI","hop":[53800,8800,74200,15600],"chi_vung":true,"cach":"khoi"},{"op":"doc","gi":"vung","hop":[53800,8800,74200,15600]}]}' |
     Set-Content -Encoding ascii "$T\tgp.json"
   (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\tgp.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbgp.scr"
   $pgp = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\tgp.dwg`" /s `"$T\kbgp.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbgp.out.txt"
@@ -2408,6 +2409,9 @@ if (Test-Path $tgp) {
   Kiem ($kgp -and $kgp.ok -eq $true -and $vgp.Count -eq 2 -and @($vgp | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and $_.dinh -eq 4 -and $_.cach -eq 'khoi' }).Count -eq 2 -and
     $kcv.Count -eq 2 -and @($kcv | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and (TrungMau $_) }).Count -eq 2) `
     "Khoi cung 12/12: TESTVUNGGIANPHONG 2 phong karaoke (co cua D1 / o trong) moi phong 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung (vung=$(($vgp | ForEach-Object { "$($_.m2)/$($_.dinh)" }) -join ','); khoi=$($vgp[0].khoi | ConvertTo-Json -Compress))"
+  $rgp = if ($kgp -and @($kgp.doc).Count -ge 3) { @($kgp.doc[2].ds) } else { @() }
+  Kiem ($rgp.Count -eq 2 -and @($rgp | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and (TrungMau $_) }).Count -eq 2 -and ($kgp.rai[0].dong -join ' ') -match 'cach_vung=khoi') `
+    "Khoi cung 12/12: rai_phong chi_vung cach khoi tren file mau -> 2 vung karaoke 20,655 trung vung nguoi dung, WC khong vung (vung=$(($rgp | ForEach-Object { $_.m2 }) -join ','))"
 } else { 'BO    ban ve mau 07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg khong co' }
 
 # 12/12 khoi cung ca tong hop A-D (ban ve moi, tuong ve bang "tuong" kin + vach ho, khong hatch: tuong 2 net noi mang): A cua sat goc ("cua" cat vach,
