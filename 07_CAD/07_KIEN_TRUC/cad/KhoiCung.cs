@@ -1,5 +1,5 @@
 // Gian phòng = KHỐI CỨNG (người dùng chốt 12/12; kế hoạch 07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md, luật 07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md
-// mục GIAN PHÒNG = KHỐI CỨNG). Nhận khối cứng theo HÌNH, không theo tên layer: dải hatch dày 50–350 mm (mọi pattern), tường 2 nét nối vào mạng tường,
+// mục GIAN PHÒNG = KHỐI CỨNG). Nhận khối cứng theo HÌNH, không theo tên layer: dải hatch dày 80–350 mm (mọi pattern), tường 2 nét nối vào mạng tường,
 // cột SOLID / polyline kín 150–1200 mm. Từ má cửa (cạnh nắp của dải) quét theo phương dải tới khối cứng gần nhất => cầu dày bằng dải (không giới hạn
 // rộng, > 6 m ghi khep_dai). Mặt dựng từ cạnh khối + cầu (CacMat chiDung: không khép khe kiểu cũ). Bỏ qua block cửa (cung cánh), block chú thích
 // (chữ, ≤ 2 m), chữ, kích thước, layer tắt / đóng băng và layer PCCC_* của plugin. Chạy song song cách cũ: vung_tu_dong "cach":"khoi".
@@ -14,7 +14,8 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
-        const double KC_DAY_MIN_M = 0.05, KC_DAY_MAX_M = 0.35;   // bề dày dải tường (12/12; vách WC 50 mm Hoàng Yến là ranh phòng)
+        const double KC_DAY_MIN_M = 0.08, KC_DAY_MAX_M = 0.35;   // bề dày dải tường (mặc định 12/12)
+        const double KC_VACH_MIN_M = 0.05;                        // vách 2 nét mỏng (vách WC 50 mm Hoàng Yến), chỉ khi cùng phương tường dày
         const double KC_COT_MIN_M = 0.12, KC_COT_MAX_M = 1.2;    // cạnh cột (file mẫu 12/12: cột 147 x 206)
         const double KC_CAU_MAX_M = 15;                           // tầm quét từ má cửa
         const double KC_KHEP_DAI_M = 6;                           // cầu dài hơn: cảnh báo khep_dai
@@ -52,7 +53,8 @@ namespace TKPCCC
             public List<double> CauDai = new List<double>();                  // chiều dài cầu theo phương dải (đơn vị bản vẽ)
             public List<List<Point2d>> Mat;                                    // mặt dựng từ khối + cầu
             public int BoCua, BoChuThich, CatVong;
-            public List<Point2d[]> DsCat = new List<Point2d[]>();               // đoạn cắt vòng hành lang (soát)
+            public List<Point2d[]> DsCat = new List<Point2d[]>();
+            public double[] Khung;                                             // chỉ đọc trong khung (null: cả bản vẽ)               // đoạn cắt vòng hành lang (soát)
             public List<double[]> HopCua = new List<double[]>();              // hộp bao ký hiệu cửa [x0, y0, x1, y1]: block cửa, cung cánh rời
             public List<KeyValuePair<Point2d, string>> Chu = new List<KeyValuePair<Point2d, string>>(); // chữ ngoài block chú thích (tên phòng)
             public List<string> Go;                                            // xem: hatch bị loại (gỡ lỗi)
@@ -62,9 +64,10 @@ namespace TKPCCC
         }
 
         /// Đọc khối cứng cả bản vẽ, dựng cầu khép và mặt (một lần cho mọi điểm của một thao tác).
-        static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem = false)
+        /// khung [x0, y0, x1, y1]: chỉ đọc đối tượng cấp ngoài có hộp chạm khung (bản vẽ nhiều tờ: Hoàng Anh 2 đọc cả bản vẽ quá 75 s một lượt).
+        static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem = false, double[] khung = null)
         {
-            NenKhoi n = new NenKhoi { Db = db, Tr = tr, M = HeSoMet(db), Go = xem ? new List<string>() : null };
+            NenKhoi n = new NenKhoi { Db = db, Tr = tr, M = HeSoMet(db), Go = xem ? new List<string>() : null, Khung = khung };
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
             DocKhoi(n, ms, Matrix3d.Identity, null, 0);
             ThemTuong2Net(n);
@@ -193,7 +196,8 @@ namespace TKPCCC
         /// (nenKhoiRai), vì các bước gộp / làm gọn của PCCC_RAI chạy tiếp trên các mặt này.
         static List<List<Point2d>> MatKhoiCung(Database db, Transaction tr, double[] hopChon, List<Point2d[]> doan)
         {
-            NenKhoi n = DungNenKhoi(db, tr);
+            double nk = KC_CAU_MAX_M / HeSoMet(db);
+            NenKhoi n = DungNenKhoi(db, tr, false, hopChon == null ? null : new[] { hopChon[0] - nk, hopChon[1] - nk, hopChon[2] + nk, hopChon[3] + nk });
             nenKhoiRai = n;
             double[] hop = hopChon;
             if (hop == null && doan != null && doan.Count > 0)
@@ -402,6 +406,12 @@ namespace TKPCCC
                 if (e == null || !e.Visible) continue;
                 string lop = lopCha != null && e.Layer == "0" ? lopCha : e.Layer;
                 if (LopBoKhoi(n, lop)) continue;
+                if (sau == 0 && n.Khung != null)
+                {
+                    Extents3d x;
+                    try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
+                    if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]) continue;
+                }
                 BlockReference br = e as BlockReference;
                 if (br != null)
                 {
@@ -585,7 +595,7 @@ namespace TKPCCC
         }
 
         /// Dải: bề dày w, dài L từ diện tích A và chu vi P (m², m) coi như chữ nhật L x w (nghiệm nhỏ của L + w = P/2, L w = A; đoạn tường ngắn
-        /// 262 x 100 ở má cửa thì 2A/P chỉ ra 72 mm): w trong 0,05–0,35 m, L ≥ 1,5 w.
+        /// 262 x 100 ở má cửa thì 2A/P chỉ ra 72 mm): w trong 0,08–0,35 m, L ≥ 1,5 w.
         static bool DaiDay(double A, double P)
         {
             double nua = P / 2, dk = nua * nua - 4 * A;
@@ -749,7 +759,7 @@ namespace TKPCCC
         }
 
         /// 2 cột (chỉ khi cotDuoc: SOLID / polyline kín; một vòng, cạnh 0,15–1,2 m, dài ≤ 3 lần rộng, đặc ≥ 50 % hộp);
-        /// 1 dải tường (bề dày quy đổi 2A/P trong 0,05–0,35 m, dài ≥ 3 lần dày); 0 không phải khối cứng.
+        /// 1 dải tường (bề dày quy đổi 2A/P trong 0,08–0,35 m, dài ≥ 3 lần dày); 0 không phải khối cứng.
         static int LoaiDao(List<List<Point2d>> dao, double m, bool cotDuoc, double tru = 0)
         {
             tru *= m;
@@ -781,7 +791,8 @@ namespace TKPCCC
             return DaiDay(A, P - tru) ? 1 : 0;
         }
 
-        /// Tường 2 nét không hatch: cặp nét liền song song cách 50–350 mm (không có nét thứ ba sát hơn: kính, khung cửa sổ), chồng ≥ 0,3 m,
+        /// Tường 2 nét không hatch: cặp nét liền song song cách 80–350 mm, hoặc 50–80 mm khi cùng phương (≤ 2°) với tường dày đã có (vách WC; nét hatch nổ xiên nhà phố
+        /// không nhận) (không có nét thứ ba sát hơn: kính, khung cửa sổ), chồng ≥ 0,3 m,
         /// chưa nằm trong khối đã có, và một cạnh nắp chạm (≤ 50 mm) mạng khối cứng (tường hatch, cột, tường 2 nét đã nhận; lan dần).
         /// Bản vẽ không có dải hatch nào: cặp dài ≥ 1 m nhận luôn. shortcut: nội thất 2 nét cách 50–350 mm kê sát tường (chạm ở đỉnh nắp) cũng nhận là tường.
         static void ThemTuong2Net(NenKhoi n)
@@ -790,7 +801,7 @@ namespace TKPCCC
             List<Point2d[]> ds = n.Net.Where(s => s[0].GetDistanceTo(s[1]) * m >= 0.3).ToList();
             if (ds.Count < 2) return;
             LuoiDoan l = new LuoiDoan(ds, 1 / m);
-            List<List<Point2d>> ung = new List<List<Point2d>>();
+            List<List<Point2d>> ung = new List<List<Point2d>>(), mong = new List<List<Point2d>>();
             for (int i = 0; i < ds.Count; i++)
             {
                 List<KeyValuePair<int, double>> ss = SongSong(ds, l, i, KC_DAY_MAX_M / m, 0.3 / m);
@@ -799,16 +810,20 @@ namespace TKPCCC
                     List<KeyValuePair<int, double>> mot = ss.Where(kv => kv.Value * phia > 0.001 / m).OrderBy(kv => Math.Abs(kv.Value)).ToList();
                     if (mot.Count == 0) continue;
                     KeyValuePair<int, double> j = mot[0];
-                    if (Math.Abs(j.Value) * m < KC_DAY_MIN_M || j.Key < i) continue;
+                    if (Math.Abs(j.Value) * m < KC_VACH_MIN_M || j.Key < i) continue;
                     Point2d a = ds[i][0], b = ds[i][1];
                     double L = a.GetDistanceTo(b);
                     Vector2d u = (b - a) / L, pt = new Vector2d(-u.Y, u.X);
                     double t0 = (ds[j.Key][0] - a).DotProduct(u), t1 = (ds[j.Key][1] - a).DotProduct(u);
                     double ta = Math.Max(0, Math.Min(t0, t1)), tb = Math.Min(L, Math.Max(t0, t1));
                     if ((tb - ta) * m < 0.3) continue;
-                    ung.Add(new List<Point2d> { a + u * ta, a + u * tb, a + u * tb + pt * j.Value, a + u * ta + pt * j.Value });
+                    (Math.Abs(j.Value) * m < KC_DAY_MIN_M ? mong : ung).Add(new List<Point2d> { a + u * ta, a + u * tb, a + u * tb + pt * j.Value, a + u * ta + pt * j.Value });
                 }
             }
+            // vách mỏng: giữ cặp cùng phương với cạnh ≥ 1 m của khối dày (hatch / polyline) hoặc cặp dày vừa nhận
+            List<Vector2d> huong = n.Khoi.Where(k => k.Loai == 1).SelectMany(k => k.Vong).SelectMany(v => v.Select((q, t) => v[(t + 1) % v.Count] - q))
+                .Concat(ung.Select(q => q[1] - q[0])).Where(d => d.Length * m >= 1).Select(d => d.GetNormal()).ToList();
+            ung.AddRange(mong.Where(q => { Vector2d d = (q[1] - q[0]).GetNormal(); return huong.Any(h => Math.Abs(h.X * d.Y - h.Y * d.X) <= 0.035); }));
             // bỏ cặp nằm trong khối đã có (2 nét viền của tường hatch)
             ung = ung.Where(q => !n.Khoi.Any(k => k.Chua(new Point2d((q[0].X + q[2].X) / 2, (q[0].Y + q[2].Y) / 2)))).ToList();
             if (ung.Count == 0) return;

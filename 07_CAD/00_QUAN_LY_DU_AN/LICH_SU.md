@@ -1300,3 +1300,5 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   không tên nhập phòng kề) vào `NhapDaiMo`; `rai_phong` nhập dải / mảnh SAU làm gọn (`nenKhoiRai`). Hoàng Yến 26 vùng 794,95 m² (hành lang 129,61 + 112,81,
   sảnh 48,98, lối nối 13,09, VIP 08 33,25 = nhãn), WC không vùng. Sửa crash có sẵn `ThemTuong2Net` (khối 3 đỉnh, karaoke Hoàng Anh 1).
   `chay_thu.ps1` 316 ĐẠT / 6 LỖI = đúng bộ lỗi baseline (5 cũ + ca đo 16 s > 15 s chập chờn).
+- Bước 4 bản thật (12/12 chiều): bộ chạy `12_KET_QUA/KHOI_CUNG_12_12/b4/ban.py` cho 8 bản (17 tầng), ảnh phủ vùng + bảng `TONG_HOP.md`. Sửa: vách mỏng
+  50–80 mm theo phương tường dày (không hạ chung ngưỡng), `rai_phong` khối cứng đọc trong khung ± 15 m (quá 75 s ở bản nhiều tờ).

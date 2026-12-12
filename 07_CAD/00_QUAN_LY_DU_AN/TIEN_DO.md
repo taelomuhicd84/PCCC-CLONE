@@ -51,8 +51,13 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   khung = hộp vùng nut18 ± 1,5 m). Đã chạy karaoke Hoàng Anh 1 (đa số phòng khớp mẫu 0,01 m²; T1 mất hành lang trên + phòng góc vì `bo_ngoai_truc`
   (khung trục sai y 26951..35796, luật cũ 17/11), L1 hành lang trên + dải 6 gộp 107,36 có cạnh xiên, hành lang dưới mất) và nhà phố (T1 8 vùng 80,91 /
   nut18 9 vùng 107,30; T2 7 vùng 94,86 / nut18 103,24) — CHƯA soát nguyên nhân.
-- TIẾP: chạy 5 bản còn lại (`ban.py`), soát lỗi khối cứng chung (karaoke L1 cạnh xiên, hành lang dưới), gửi ảnh người dùng; rồi bước 5 (review +
-  `chay_thu.ps1` + `thu_mcp.ps1`). Mặc định vẫn cách cũ.
+- Bản thật XONG lượt chạy (12/12 chiều): cả 8 bản có ảnh + bảng `12_KET_QUA/KHOI_CUNG_12_12/b4/TONG_HOP.md` (đã gửi người dùng). Sửa thêm: vách 2 nét
+  mỏng 50–80 mm chỉ nhận khi cùng phương tường dày (ngưỡng chung 50 mm làm nhà phố P.104 ra cạnh xiên), `rai_phong` khối cứng chỉ đọc khối trong khung
+  chọn ± 15 m (Hoàng Anh 2 / Hoàng Gia quá 75 s). Kết quả: Hưng Hòa 26 / 705,60 (nut18 706,07); karaoke HA1 phòng khớp mẫu 0,01 m² nhưng T1 mất hành
+  lang trên do luật cũ "ngoài trục" (khung trục sai), L1 hành lang lệch; nhà phố hành lang chính T1 mất; trường học −620 m²; Hoàng Gia / SV / HA2 T1 lệch
+  số vùng, CHƯA soát từng chỗ (danh sách trong TONG_HOP.md).
+- Bộ thử sau các sửa: `chay_thu.ps1` 317 ĐẠT / 5 LỖI cũ (`buoc5_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT.
+- TIẾP: chờ người dùng xem ảnh + chốt các chỗ lệch; bước 5 review `cad-review` (chưa làm, hạn mức 5 giờ ~90 %); mặc định vẫn cách cũ.
 
 ## 07/12 ~14:50 (MÁY HP): thử CÁCH ĐIỂM NÚT (người dùng đề xuất) — nhà phố T1 vòng 4, chờ người dùng OK
 - Luật chốt 07/12: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a. Bản thử Python `12_KET_QUA/THU_DIEM_NUT_07_12/nut4.py` (deep dump

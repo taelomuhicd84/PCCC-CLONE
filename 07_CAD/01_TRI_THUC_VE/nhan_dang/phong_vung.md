@@ -22,7 +22,8 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
 6. Giữ: cột lồi kẻ thẳng theo mặt tường (28/11); cột giữa phòng bỏ qua; WC không vùng; phòng kín không lối vào không vùng (05/12); mảnh < 2,5 m² không
    tên do khép sinh ra (tiền phòng) nhập phòng kề (10/12).
 7. Cách máy làm thêm (bước 4, 12/12, Hoàng Yến; luật người dùng đã chốt, chỉ là cách áp vào khối cứng):
-   (a) Vách mỏng 50–80 mm (vách WC Hoàng Yến 50 mm) cũng là khối cứng: dải dày 50–350 mm; nắp má cửa bề ngang từ 40 mm.
+   (a) Vách 2 nét mỏng 50–80 mm (vách WC Hoàng Yến 50 mm) cũng là khối cứng khi CÙNG PHƯƠNG (≤ 2°) với tường dày đã có; nắp má cửa bề ngang từ
+       40 mm. Không hạ chung ngưỡng 80 mm: nhà phố có cặp nét hatch nổ / nội thất xiên 50–80 mm thành tường giả (P.104 cạnh xiên 13,67).
    (b) Hành lang vòng quanh khối phòng giữa (luật VONG `vung_diem_nut.md` mục 5, hành lang gấp khúc tách đoạn thẳng mục 8b dưới): mặt hành lang
        (chữ HÀNH LANG / SẢNH ngoài khối, hoặc dải vòng ≤ 3 m) bao cụm khối có phòng ⇒ kéo hai cạnh dài của khối giữa ra tới tường: hai dải dọc cạnh
        dài liền, hai đầu là sảnh / lối nối riêng (Hoàng Yến: hành lang trên 129,61, dưới 112,81, sảnh 48,98, lối nối 1,35 m 13,09). PCCC_RAI không
