@@ -2,6 +2,42 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 14/12 10:55, máy HP)
+
+**Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã xong, tích hợp xong, review vòng 1 xong,
+đã sửa vòng 1 (4 nhóm sửa, test TỪNG nhóm DAT). DỪNG theo người dùng NGAY TRƯỚC bước "test tổng sau sửa" ⇒ việc đầu tiên là chạy lại toàn bộ test.
+
+**MÃ NẰM Ở ĐÂU (chưa merge vào `main`):**
+- Worktree: `C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\.claude\worktrees\tinh-toan-pccc` — nhánh `tinh-toan-pccc` (ĐÃ push GitHub `origin/tinh-toan-pccc`).
+  Máy khác / worktree mất: `git fetch origin` rồi `git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc`.
+- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · **`0ba532b` sửa review vòng 1 (mới nhất, CHƯA test tổng)**.
+- Trong worktree, thư mục `07_CAD/19_TINH_TOAN_PCCC/`:
+  | Thư mục | Nội dung |
+  |---|---|
+  | `05_NEN_TANG_TINH/cad` | khung chung thuần: `SoVn` (số VN), `SoTinh` (tham số / bước / kiểm ĐẠT), `MdHtml`, `ThuyetMinhHtml`, `TimDuLieu`, `MoHinh3D` (+ `PhepChieu` trục đo), `VeGdi` (ảnh PNG), `KhungCad` (helper `TT_*` AutoCAD) |
+  | `05_NEN_TANG_TINH/ui` | `CuaSoTinhToan` (lệnh `PCCC_TINHTOAN`, có `[assembly: CommandClass]`), `CuaSoTroGiup` (nút ?), `LuoiThamSo`, `LuoiKetQua`, `KhungXem3D` (xem 3D GDI+) |
+  | `10_THUY_LUC/cad` | `Bang7336`, `KieuTs`, `LoiTs` (lõi web chép sang C#, chế độ tính nhanh), `ThamSoTs`, `ThamSoTl`, `TrinhBayTs`; mạng ống: `MangOng`, `DungDoThi`, `DacTinh`, `GiaiLuoi` (GGA), `GiaiMang` (3 dạng CAY / B212 / GIAI_MANG), `VungTinh`, `HongBom`, `TrinhBayTl`, `MoHinhThuyLuc`; CAD: `PhienThuyLuc`, `QuetMangOng`, `LenhThuyLuc` (`PCCC_TT_THUYLUC`, `_TANG`, `_GAN`, `_NGUON`, `_VUNG`), `VeSoDoKg` (`PCCC_TT_SODOKG`, trục đo 2D + 3 Table) |
+  | `10_THUY_LUC/ui` | `TrangThuyLuc` (hộp thoại theo bản vẽ: thẻ Tầng, Số quét, Tham số, Đoạn ống, Về bơm, Kết quả, 3D), `TrangTinhNhanh` (tính nhanh như web) |
+  | `01_TRI_THUC_TINH/10_THUY_LUC.md` · `02_LUAT_TINH/LUAT.md` · `03_DU_LIEU_TINH/thuy_luc_7336.json` | nội dung nút ? · luật trỏ nguyên văn · bảng tra TCVN 7336 / QCVN 10 PL H (mỗi dòng có nguồn + nguyên văn) |
+  | `04_KIEM_THU_TINH` | `thu_tinh_toan.ps1` (exe thuần, ~1370 ca), `bien_dich_thu.ps1` (biên dịch cả Cad.dll + UI.dll), `thu_cad_tinh.ps1` + `ThuCadTinh.cs` + `ca/*.json` (accoreconsole ca A–H), `Thu05_Khung`, `Thu10_LoiTs`, `Thu10_MangOng`, `Thu10_CaMau`, `Thu10_Phien` |
+- Ở cây chính (`main`) CHỈ có sổ sách: `00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md` (thiết kế 1663 dòng, nguồn sự thật), `REVIEW_THUY_LUC.md` (lỗi review vòng 1 +
+  việc 4 nhóm sửa đã làm + **15 lỗi còn lại `con_loi`**), `workflow/*.js` (script workflow cũ), `khao_sat/`.
+
+**VIỆC KẾ (theo thứ tự; làm trong worktree, KHÔNG sửa file chung 07_CAD, KHÔNG đụng việc dở của phiên khác ở cây chính):**
+1. Test tổng (trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`): `thu_tinh_toan.ps1` (không tham số), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1`; rồi
+   ở `<worktree>` với `$env:TKPCCC_DU_LIEU='C:\Users\HP\OneDrive\1_Claude\1_TKPCCC'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`, `thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`.
+   Lỗi CÓ SẴN được chấp nhận: chay_thu 2 LOI ca "nha pho" (07_KIEN_TRUC), kiem_lien_ket 1 LOI đường dẫn chết `TKPCCC.Mcp.exe` + đúng 8 cảnh báo lệnh chưa khai.
+   Đỏ do sửa vòng 1 ⇒ sửa tới khi TAT CA DAT.
+2. Xử lý 15 `con_loi` trong `REVIEW_THUY_LUC.md` mục 2 (sửa file nào cũng được trong 19_), test lại, commit mốc trên nhánh.
+3. Review vòng 2 GỌN (2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent chạy cùng lúc — 09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt),
+   kiểm chứng, sửa, test, commit "chốt". Workflow cũ `wf_3d558bda-4c8` KHÔNG resume được ở phiên mới (cache chỉ trong phiên cũ) — viết workflow / agent mới.
+4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`
+   (bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC), TIEN_DO, LICH_SU; commit, push.
+5. Báo người dùng: 9 nhóm câu hỏi mục 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m, sửa lõi web,
+   họng, nhóm 5–7 > 10 m, bơm nhiều phương án, số phận 20_); việc tích hợp file chung 9.2 (DS_LENH, PackageContents 7 lệnh, build.bat chép `tinh_toan`,
+   kiem_lien_ket loại 04_KIEM_THU_TINH); thử tay UI 7.6 (hộp thoại, nút ?, xem 3D) trên AutoCAD thật (`thu_gui.ps1` chỉ khi không mở AutoCAD nào).
+Luật nhịp (14/12): xong mỗi task nhỏ ⇒ ghi TIEN_DO + LICH_SU, commit, push, sang phiên mới.
+
 ## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
 - Người dùng 07/12: lấy hết kho FP (plugin, LISP, tri thức); làm TRƯỚC tính thủy lực (sprinkler TCVN 7336:2021 + họng nước vách tường) và
   SƠ ĐỒ KHÔNG GIAN TÍNH TOÁN 3D (vẽ luôn lên AutoCAD) trong `19_TINH_TOAN_PCCC`, tham khảo `07_CAD/20_Tinh_PCCC` (phiên khác làm 02–03/12, chưa commit).
@@ -50,16 +86,7 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   .scr tầng 1 Enter vẫn hỏi thêm tầng, tủ họng thiếu DN bị bỏ qua im lặng). Kiểm chứng chạm 429 (reset 16:40), mới xác nhận 1 lỗi.
 - 14/12 10:20: resume `wf_3d558bda-4c8` (cùng args) ⇒ ĐANG CHẠY kiểm chứng → sửa → test → review vòng 2 → chốt. Nhánh worktree vẫn ở `07fcebf`, sạch.
 
-### VIỆC KẾ (cho phiên mới — người dùng 14/12: xong task nhỏ là sang phiên mới, gõ "tiếp")
-1. Xem `git -C 07_CAD/.claude/worktrees/tinh-toan-pccc log --oneline -5`: có commit CHỐT ("10_THUY_LUC: tinh thuy luc sprinkler + hong nuoc …") ⇒ sang bước 2.
-   Chưa có (workflow chết giữa chừng; run id chỉ resume được trong phiên đã chạy nó) ⇒ chạy workflow MỚI chỉ gồm review → kiểm chứng → sửa → chốt
-   trên mã hiện có của worktree (lấy phần đó từ `workflow/tt-thuy-luc-viet-ma.js`, bỏ sóng viết mã + tích hợp); giới hạn kiểm chứng ≤ 4 agent cùng lúc
-   (09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt).
-2. Merge nhánh `tinh-toan-pccc` vào `main` CHỈ các file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở của phiên khác: không đụng file khác);
-   cập nhật `19_TINH_TOAN_PCCC/README.md` (khối bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC, W6 ghi trong báo cáo), TIEN_DO, LICH_SU; commit, push.
-3. Báo người dùng: 9 nhóm câu hỏi 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m,
-   sửa lõi web, họng, nhóm 5–7 > 10 m, bơm nhiều phương án, số phận 20_); việc tích hợp file chung 9.2 (DS_LENH, PackageContents 7 lệnh, build.bat chép
-   tinh_toan, kiem_lien_ket loại 04_KIEM_THU_TINH); thử tay UI 7.6 (hộp thoại, nút ?, xem 3D) trên AutoCAD thật.
+- 14/12 10:55: DỪNG theo người dùng sau 4 nhóm sửa vòng 1 (bỏ bước test tổng vừa bắt đầu); mốc `0ba532b` (đã push nhánh). Việc kế: mục ▶ ở đầu file.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**

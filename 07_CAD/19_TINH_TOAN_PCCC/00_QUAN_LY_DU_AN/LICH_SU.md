@@ -79,3 +79,6 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   bộ chung chỉ còn lỗi có sẵn. Review vòng 1 chạm 429. 09/12 11:50 resume phần review. Người dùng nhắc: xong task gần nhất thì ghi sổ rồi compact.
 - 09/12: review vòng 1 xong (11 CHẶN, 27 NÊN SỬA), kiểm chứng chạm 429. 14/12 10:20 resume phần kiểm chứng + sửa + chốt.
 - 14/12: người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha" ⇒ luật mới (CLAUDE.md gốc + memory); TIEN_DO có mục VIỆC KẾ cho phiên mới.
+- 14/12 10:20–10:55: kiểm chứng vòng 1 xong (47 phiếu), 4 nhóm sửa xong (36 việc đã sửa, test từng nhóm DAT, còn 15 con_loi). Người dùng bảo dừng ở task
+  gần nhất ⇒ dừng workflow trước bước test tổng; commit mốc `0ba532b` trên nhánh `tinh-toan-pccc` và push nhánh lên GitHub; xuất lỗi review + việc sửa ra
+  `00_QUAN_LY_DU_AN/REVIEW_THUY_LUC.md`; TIEN_DO có mục "▶ CHẠY TIẾP TÍNH TOÁN" (vị trí mã + 5 việc kế) cho lệnh "chạy tiếp tính toán" ở phiên sau.
