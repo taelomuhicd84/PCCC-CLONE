@@ -45,6 +45,10 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 - Review vòng 1 (5 góc, Opus max) chạm 429 (reset 19:30 08/12) ⇒ 09/12 11:50 resume `wf_3d558bda-4c8` (cùng args): ĐANG CHẠY review → kiểm chứng → sửa → chốt.
   Sau chốt: phiên điều phối merge `tinh-toan-pccc` vào `main` (chỉ file 19_), cập nhật README 19_ (khối bản đồ W6 ghi trong báo cáo), sổ sách, push,
   báo người dùng 9 nhóm câu hỏi 9.3 + việc tích hợp file chung 9.2 + thử tay UI.
+- 09/12 chiều: review vòng 1 XONG cả 5 góc (11 CHẶN + 27 NÊN SỬA; chặn tiêu biểu: Qbom chế độ tính nhanh khi Sửa R4, bảng phương án chụp trước khi Lưu,
+  SuaTang ép cao sàn NaN → 0, đổi loại ống mất hàng đã chọn, thuyết minh thiếu "số thay vào" (TrinhBayTl/TrinhBayTs), Stt bước thuyết minh sai khi vùng đa giác,
+  .scr tầng 1 Enter vẫn hỏi thêm tầng, tủ họng thiếu DN bị bỏ qua im lặng). Kiểm chứng chạm 429 (reset 16:40), mới xác nhận 1 lỗi.
+- 14/12 10:20: resume `wf_3d558bda-4c8` (cùng args) ⇒ ĐANG CHẠY kiểm chứng → sửa → test → review vòng 2 → chốt. Nhánh worktree vẫn ở `07fcebf`, sạch.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
