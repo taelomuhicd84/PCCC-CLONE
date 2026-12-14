@@ -50,6 +50,17 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   .scr tầng 1 Enter vẫn hỏi thêm tầng, tủ họng thiếu DN bị bỏ qua im lặng). Kiểm chứng chạm 429 (reset 16:40), mới xác nhận 1 lỗi.
 - 14/12 10:20: resume `wf_3d558bda-4c8` (cùng args) ⇒ ĐANG CHẠY kiểm chứng → sửa → test → review vòng 2 → chốt. Nhánh worktree vẫn ở `07fcebf`, sạch.
 
+### VIỆC KẾ (cho phiên mới — người dùng 14/12: xong task nhỏ là sang phiên mới, gõ "tiếp")
+1. Xem `git -C 07_CAD/.claude/worktrees/tinh-toan-pccc log --oneline -5`: có commit CHỐT ("10_THUY_LUC: tinh thuy luc sprinkler + hong nuoc …") ⇒ sang bước 2.
+   Chưa có (workflow chết giữa chừng; run id chỉ resume được trong phiên đã chạy nó) ⇒ chạy workflow MỚI chỉ gồm review → kiểm chứng → sửa → chốt
+   trên mã hiện có của worktree (lấy phần đó từ `workflow/tt-thuy-luc-viet-ma.js`, bỏ sóng viết mã + tích hợp); giới hạn kiểm chứng ≤ 4 agent cùng lúc
+   (09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt).
+2. Merge nhánh `tinh-toan-pccc` vào `main` CHỈ các file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở của phiên khác: không đụng file khác);
+   cập nhật `19_TINH_TOAN_PCCC/README.md` (khối bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC, W6 ghi trong báo cáo), TIEN_DO, LICH_SU; commit, push.
+3. Báo người dùng: 9 nhóm câu hỏi 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m,
+   sửa lõi web, họng, nhóm 5–7 > 10 m, bơm nhiều phương án, số phận 20_); việc tích hợp file chung 9.2 (DS_LENH, PackageContents 7 lệnh, build.bat chép
+   tinh_toan, kiem_lien_ket loại 04_KIEM_THU_TINH); thử tay UI 7.6 (hộp thoại, nút ?, xem 3D) trên AutoCAD thật.
+
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**
 - Người dùng bảo dừng lúc 21:21; run Bước 1 `wf_d2f7fc89-8f0` (khởi chạy 21:10) đã dừng bằng TaskStop. Kết quả lúc dừng:

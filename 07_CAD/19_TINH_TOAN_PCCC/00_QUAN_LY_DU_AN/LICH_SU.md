@@ -78,3 +78,4 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - 08/12: sóng 1 + sóng 2 + tích hợp xong (mốc 1b904b7, 89b88e8, 07fcebf trên nhánh worktree); test hạng mục TAT CA DAT (1370 ca + accoreconsole A–H);
   bộ chung chỉ còn lỗi có sẵn. Review vòng 1 chạm 429. 09/12 11:50 resume phần review. Người dùng nhắc: xong task gần nhất thì ghi sổ rồi compact.
 - 09/12: review vòng 1 xong (11 CHẶN, 27 NÊN SỬA), kiểm chứng chạm 429. 14/12 10:20 resume phần kiểm chứng + sửa + chốt.
+- 14/12: người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha" ⇒ luật mới (CLAUDE.md gốc + memory); TIEN_DO có mục VIỆC KẾ cho phiên mới.

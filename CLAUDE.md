@@ -9,7 +9,10 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-08 (người dùng dặn "chạy xong 1 task nhỏ trong đó thì auto compact lại nha"; THẮNG dòng 07/12 ngay dưới):** xong MỖI task nhỏ ⇒
+- **Cập nhật 2026-12-14 (người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha"; THẮNG dòng 08/12 và mức 45 % ngày 10/12):** xong MỖI task nhỏ ⇒
+  ghi tiến độ + lịch sử (kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay), commit, push ⇒ chuyển sang PHIÊN MỚI (`start_session` "fresh" nếu app có; VS Code
+  không có thì báo người dùng mở chat mới gõ "tiếp"). Workflow đang chạy nền thuộc phiên cũ (resume chỉ trong cùng phiên) ⇒ chờ nó xong rồi mới chuyển.
+- **Cập nhật 2026-12-08 (thay bằng dòng 14/12 ở trên):** xong MỖI task nhỏ ⇒
   ghi tiến độ + lịch sử, commit, push ⇒ để app AUTO COMPACT (người dùng đã bật `/autocompact auto all`, ≈ 400k token). Claude không tự gõ `/compact`
   được: việc của Claude là ghi sổ đủ ở mỗi mốc. Mức 95 % / 429 và tự chạy lại sau reset giữ nguyên.
 - **Cập nhật 2026-12-07 (thay bằng dòng 08/12 ở trên):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
