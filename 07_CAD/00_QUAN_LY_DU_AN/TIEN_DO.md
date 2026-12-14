@@ -26,12 +26,22 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
 - Bộ thử (worktree tạm HEAD + 2 file, `b4/thu_wt.sh buoc11`): `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ (dòng LỖI y hệt `buoc9`), ca `kcrv` ĐẠT
   (`12_KET_QUA/KHOI_CUNG_12_12/buoc11_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc11_thu_mcp.txt`).
 - VIỆC KẾ (phiên mới, theo thứ tự; công cụ như mục dưới):
+  (0) MỐC 9a835a0 CHƯA CHỐT — review `cad-review` (Fable high): 3 CHẶN đã chạy thử xác nhận, báo cáo `12_KET_QUA/KHOI_CUNG_12_12/review_14_12_toi2.md`,
+      ca thử `b4_review/` (`chay_moi.ps1 <dll> <ten>`, `rv.json` ca A1, `rv_abc.json` ca A2 + B). Sửa trước mọi việc khác:
+      CHẶN 1 `Mong` = MỌI cặp 2 nét 50–80 mm (vách WC, vách thạch cao) thành dải 8a, vùng nhỏ lấn vách + tường đầu (ca B 10,91 ⇒ 11,15): chỉ lan can
+      giáp khu ô X / thông tầng (vd tập lan can kề khu gom ở `GopKhuX8d`), dải cắt theo đoạn chung; CHẶN 2 `GopKhuX8d` gốc `f0` phải không tên phòng,
+      không hành lang, ≥ 1/2 trong hộp ô (ca A1 phòng có ô X nét đơn + buồng thang ⇒ 90,72 một vùng, đúng: 35,04 + 18); CHẶN 3 bỏ cầu có cửa
+      (`CoCuaO`) khỏi `dai` của `GopKhuX8d` (ca A2 ô X nhập buồng thang sau cửa ⇒ 90,66). NÊN SỬA: `iSanh` chỉ số lệch sau bước đổi danh sách
+      (`Rai.cs` ~2046 / 2111), `n.DsCua = DoanCua(n)` sau khi bỏ cầu 8c, dải 8d xét 10 % / 90 % cạnh như `Dai8a`, thêm ca A1 / A2 / B + 8c + bậc thang
+      vào `chay_thu.ps1`. GHI CHÚ 8–12 trong báo cáo (trongKhu dùng trừ thay giao, hai ô X một khu, docstring lệch). Sửa xong: `b4/chay4.sh`
+      (không lùi số mục này), `b4/thu_wt.sh <ten>`, review lại, commit, push.
   (d) nhà phố T1 (`train/dich.py nhapho`, ảnh phủ đích: `train/phu_dich.py <ten> <png in tu b4/<ten>.dwg bang b4/in_cs.ps1> x0 y0 x1 y1 <ra.png>`; bộ thử trên worktree tạm: `b4/thu_wt.sh <ten_ra>`): tường gen (10,17 / 9,85: tường bao hộp gen
       100–200 mm không thành khối), P.giặt 2,73 / 3,71, hành lang trái 17,05 / 15,52 (người dùng cắt ở y 10942), hành lang phải 8,96 mất
       (`bo_wc_hinh` 5,4), V6 5,30 thừa, P.103 21,48 / 21,11 (làm gọn lấn khấc); P.101 + cửa *U83 chờ câu (i), (j).
   (e') karaoke L1 V1 106,38 méo + hành lang dưới 34,56 mất (bẫy 25).
-  (f) review vai `cad-review` cho các mốc 14/12 (c9a4b73, 2657b30 và mốc này), xuất DXF (`dxf/ra_dxf.py` 8 bản, DXF vòng 2 đã sao ở `dxf/vong2_may/`)
-      cho người dùng train vòng 3 kèm câu (g)–(j).
+  (f) DXF 8 bản ĐÃ xuất 14/12 tối (`12_KET_QUA/KHOI_CUNG_12_12/dxf/<ten>_khoi_cung.dxf`, mã 9a835a0; bản vòng 2 sao ở `dxf/vong2_may/`; DWG
+      người dùng sửa vòng 2 không đụng): gửi người dùng train vòng 3 kèm câu (g)–(j) ở file train mục 6. Review vai `cad-review` mốc 9a835a0:
+      xong, xem (0).
 
 ## 14/12 tối: khối cứng luật 8 — XONG (a) ca `kcrv`, (b) 8b hốc + ranh cửa không má; VIỆC KẾ (c)–(f) bên dưới
 - Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): (1) `NhapDaiMo` / `Dai8a` xét dải ô mở theo biên GỐC `d0` (ca `kcrv` 1:
