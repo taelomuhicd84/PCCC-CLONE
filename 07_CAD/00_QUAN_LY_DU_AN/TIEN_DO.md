@@ -8,16 +8,23 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 12/12 tối: TRAIN vùng khối cứng vòng 2 (người dùng sửa DWG khung "Train") — DỪNG sau Hoàng Yến, hôm sau chạy tiếp
-- Người dùng sửa `12_KET_QUA/KHOI_CUNG_12_12/dxf/{hoangyen,nhapho,hoanganh2}_khoi_cung.dwg`. XONG đọc Hoàng Yến: kết quả + 2 câu hỏi chờ chốt ở
-  `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 6 (V3/V4 dải 200 mm dưới đầu tường gộp V4, giữ 2 vùng; V16 thêm 2 hốc trước cửa WC).
-  Chưa sửa mã. Bộ đọc: `12_KET_QUA/KHOI_CUNG_12_12/train/` (`doc.ps1` đọc DWG lỗi ErrorStatus=53 qua RECOVER stdin, bẫy 18; `pt.py`, `ve.py`, dump).
-- TIẾP (theo thứ tự): (1) nhà phố: đã dump `train/nhapho.deep.txt`; khung TRAIN 368F (41813,3..65319,3 × 4042,5..14842,5), khung gốc T1 3103 (1715,9..),
-  lệch ≈ +40097,4 (kiểm lại bằng `pt.py`); người dùng sửa 9 NUT18_VUNG trong khung TRAIN (KC_VUNG ở đó đã xoá) ⇒ so với nut18 + KC gốc, tìm vì sao khối
-  cứng không theo nut18. (2) Hoàng Anh 2: `train/doc.ps1 <dwg> hoanganh2` rồi so khung Train. (3) Karaoke HA1: trả lời vì sao lệch mẫu tay (phòng khớp
-  0,01 m²; T1 mất hành lang trên + phòng góc do luật cũ `bo_ngoai_truc`; L1 hành lang trên + dải 6 gộp 107,36 cạnh xiên, hành lang dưới mất).
-  (4) Sửa `07_KIEN_TRUC/cad/KhoiCung.cs` + `Rai.cs` theo luật chung (cắt hành lang một đường; hốc trước cửa thuộc hành lang; …), chạy lại 4 bản + bộ thử.
-  `truonghoc_khoi_cung.dwg` người dùng cũng lưu 16:14 (đã dump, chưa xem có khung Train không).
+## 14/12: TRAIN vùng khối cứng vòng 2 — ĐỌC XONG 4 bản + người dùng CHỐT luật; việc kế: SỬA MÃ
+- Người dùng sửa `12_KET_QUA/KHOI_CUNG_12_12/dxf/{hoangyen,nhapho,hoanganh2}_khoi_cung.dwg` (khung "Train"/"TRAIN"; trường học có khung nhưng chưa sửa).
+  Kết quả đọc từng bản + số đích: `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 6. Luật mới: `phong_vung.md` khối cứng điểm 8 (a)–(e).
+  Bộ đọc / so: `12_KET_QUA/KHOI_CUNG_12_12/train/` (`doc.ps1` đọc DWG lỗi ErrorStatus=53, `so.py` / `pt.py` so khung Train, `hop.py` liệt kê nét trong hộp,
+  `ve.py` ảnh phủ đỏ máy / xanh người dùng; dump `*.deep.txt`; ảnh `hy_*_ss.png`, `np_t1_ss.png`, `ha2_t2_ss.png`). Chưa sửa mã.
+- TIẾP: sửa `07_KIEN_TRUC/cad/KhoiCung.cs` + `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` theo `phong_vung.md` khối cứng 8, mỗi lỗi tìm nguyên nhân bằng
+  `vung_tu_dong` `"cach":"khoi"` `"xem":true` trên bản sao (quy trình + bẫy: file train mục 2, 4):
+  (1) 8a cắt hành lang một đường, dải hẹp về hành lang / vùng nhỏ hơn (Hoàng Yến V4 31,45; HA2 hành lang chữ U 59,94 lấy bề dày lan can 60 mm);
+  (2) 8b hốc không cửa ở miệng thuộc hành lang (Hoàng Yến V16 + 2 hốc trước WC, x 1533033..1534031);
+  (3) 8c dải đầu khối phòng 1 vùng, hành lang dừng ở mép khối (karaoke T1 dải trái 66,88; Hoàng Yến V3 / V16 dừng ở x 1552981, dải phải = V20 + 2 đầu);
+  (4) 8d tầng trên cùng ô X + thang 1 vùng (HA2 T2 74,93; hiện chạy từng tầng nên luật 7 chưa áp);
+  (5) 8e lỗi: nội thất `THIET BI` thành tường (nhà phố P.104 / P.101 / P.giặt), khấc tường P.103 bị khép, tường gen 100–200 mm (ô 9,85), cửa không má
+      (ô 5,43 gộp P.102), `bo_ngoai_truc` khung trục sai (karaoke T1), karaoke L1 V1 107,36 méo + hành lang dưới mất; nhà phố V6 5,30 không tên bên
+      trái P.103 người dùng không vùng (chưa rõ lý do: tìm trước, không rõ thì hỏi).
+  Đích: nhà phố T1 = 9 NUT18_VUNG khung TRAIN (107,05); HA2 T2 = 14 KC_VUNG khung TRAIN (506,09); karaoke = mẫu tay; Hoàng Yến theo 8a–8c.
+  Rồi chạy lại 8 bản (`b4/ban.py`), `chay_thu.ps1` (baseline 5 lỗi cũ) + `thu_mcp.ps1`, review `cad-review`, xuất DXF mới cho người dùng train vòng 3.
+  Việc sau (người dùng hỏi 14/12): `rai` hành lang nối tiếp qua ô giao (đầu ở ô giao dùng chung, chia đều dọc tim) cho báo cháy + sprinkler.
 
 ## 12/12 (MÁY HP): GIAN PHÒNG = KHỐI CỨNG — kế hoạch DUYỆT, bước 0–3 XONG, bước 4 (bản thật) đang làm
 - Người dùng gửi `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC chép từ Hoàng Yến, 2 bản cửa D1 / ô trống; vùng đúng

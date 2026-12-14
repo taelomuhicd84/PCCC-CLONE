@@ -64,8 +64,13 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 14 | Biến ThreadStatic giữ nền khối của lượt trước | lượt PCCC_RAI thoát sớm để lại `nenKhoiRai` | hiện lượt sau tự xoá; khi sửa tiếp nên bọc try/finally |
 | 15 | Tin số tổng m² để kết luận | tổng gần nut18 nhưng sai chỗ (hai lỗi bù nhau) | luôn nhìn ảnh từng tầng + so từng phòng theo nhãn |
 | 16 | Kiểm DXF xuất ra bằng accoreconsole | accoreconsole sập khi mở MỌI DXF (12/12, phiên DXF) | soát bằng ảnh in từ DWG lưu cùng lúc với DXF; người dùng mở DXF trong AutoCAD |
-| 18 | Đọc DWG người dùng lưu lại từ DXF (Hoàng Yến, Hoàng Anh 2, cả .bak) bằng accoreconsole `/i` | "ErrorStatus=53"; `-INSERT` "*Invalid*"; script `/s` dừng sau RECOVER | đưa lệnh qua STDIN (không `/s`), dòng LF, KHÔNG dòng trống (Enter lặp RECOVER): `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1 <dwg> <ten>` ⇒ `<ten>.deep.txt`; so khung Train bằng `pt.py`, ảnh phủ `ve.py` |
 | 17 | Gửi bảng số cũ sau khi mã đã sửa | DXF (sau bước 5) lệch TONG_HOP cũ: trường học 1448,36 / 1453,76, Hoàng Anh 2 T2 15 / 17 vùng | đổi mã thì chạy lại cả lượt rồi mới xuất / gửi; ghi rõ bảng số thuộc bản DLL nào |
+| 18 | Đọc DWG người dùng lưu lại từ DXF (Hoàng Yến, Hoàng Anh 2, cả .bak) bằng accoreconsole `/i` | "ErrorStatus=53"; `-INSERT` "*Invalid*"; script `/s` dừng sau RECOVER | đưa lệnh qua STDIN (không `/s`), dòng LF, KHÔNG dòng trống (Enter lặp RECOVER): `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1 <dwg> <ten>` ⇒ `<ten>.deep.txt`; so khung Train bằng `pt.py`, ảnh phủ `ve.py` |
+| 19 | Cắt hành lang ở đầu tường bằng 2 tia (mỗi mặt tường 1 tia) | Hoàng Yến V3 / V4 hở dải 200 mm (0,89 m²) | một đường cắt; dải về hành lang / vùng nhỏ hơn (`phong_vung.md` 8a) |
+| 20 | Polyline kín nội thất (tủ bếp, tủ lạnh, máy giặt layer `THIET BI`) qua cửa "polyline kín dải" | nhà phố P.104 14,38 / 19,18, P.101 3,83 / 8,30 | nội thất không bao phòng (luật 2): tên layer thiết bị / nội thất + block thiết bị là gợi ý loại trừ |
+| 21 | Khấc đổi bề dày tường bị coi là đầu tường, khép ngang phòng (luật 4) | nhà phố P.103 cắt ở y 6742, mảnh dưới 7 m² mất | đầu tường phải là đầu tự do; khấc nối tiếp mặt tường không khép |
+| 22 | Luật bỏ của PCCC_RAI cũ chạy sau khối cứng | karaoke T1 `bo_ngoai_truc` mất hành lang trên 36,18; HA2 T2 khu thang + X bỏ 2 khúc | đọc `dong` trong kq.json (`[TKPCCC] bo_...`); với khối cứng soát từng luật bỏ |
+| 23 | In `dong` của kq.json ra màn hình Windows | UnicodeEncodeError cp1252 | `PYTHONIOENCODING=utf-8` |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
 - Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ
@@ -82,8 +87,30 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
   3 ở V3, 1 ở V4 tại ô giao). (b) V16: máy 112,81 (mép trái x 1534031 nối đầu vách WC) ⇒ người dùng 115,11: thêm 2 hốc trước cửa WC
   (x 1533033..1534031, y 262710..263982 = 1,27 m² và y 260310..261339 = 1,03 m²); hốc không cửa ra hành lang ⇒ thuộc hành lang. Nguyên nhân máy
   bỏ hốc CHƯA tìm. 24 vùng khác trùng. Ảnh `12_KET_QUA/KHOI_CUNG_12_12/train/hy_noi_ss.png`, `hy_wc_ss.png` (đỏ máy, xanh người dùng).
-  Hỏi người dùng: (1) dải dưới đầu tường về đoạn đang giữ ô giao, đoạn ngắn hơn, hay bên nào cũng được? (2) chỉ hốc trước WC hay mọi hốc
-  sâu ≤ ~1,5 m mở ra hành lang không cửa ở miệng đều thuộc hành lang?
+  Đọc tiếp 14/12 (so bằng `train/so.py`, ảnh `train/np_t1_ss.png`, `ha2_t2_ss.png`):
+  (c) Nhà phố T1 (khung TRAIN lệch +40097,4): người dùng lấy 9 vùng nut18, sửa 2 chỗ (hành lang trái cắt ở y 10942, bỏ khúc 10942..11342 sát
+  thang; ô 5,43 mép trái 15616) ⇒ 9 vùng 107,05. Máy lệch vì LỖI trái luật đã chốt: tủ bếp / tủ lạnh / máy giặt (polyline kín layer
+  `NA_07. THIET BI`, block MBTULANH, mb-sink) bị nhận là tường (P.104 14,38 / 19,18; P.101 3,83 / 8,30; P.giặt 2,73 / 3,71; luật 2 "nội thất không
+  bao phòng"); khấc tường P.103 (mặt 10117 ⇒ 10315 tại y 6742) bị khép ngang phòng như đầu tường (luật 4) ⇒ P.103 14,03 / 21,11, mảnh dưới mất;
+  ô 5,43 gộp P.102 (V4 20,84) vì cửa *U83 không có má tường; tường bao gen nước 100–200 mm không nhận ⇒ vùng ôm sát hộp X (10,17 / 9,85);
+  thêm V6 5,30 không tên bên trái P.103 (người dùng không vùng).
+  (d) Hoàng Anh 2 T2 (khung TRAIN lệch +98582,1): giữ 12 vùng máy (phòng 32,00 theo máy, nut18 30,50). Sửa: khu thang + ô thông tầng (X nét
+  DASHDOT layer `19- TIM TRUC`, lan can 60 mm) gom 1 vùng 74,93 (máy 35,15 + mảnh 0,53: khép ngang từ đầu cột, bỏ khúc có thang và khúc dưới);
+  hành lang chữ U 59,51 ⇒ 59,94: lấy bề dày lan can 60 mm (x 2165546..2165606) về hành lang.
+  (e) Karaoke HA1 (mẫu tay 08/12): phòng khớp 0,01 m²; T1 mất hành lang trên 36,18 + phòng góc trên trái do `bo_ngoai_truc` (khung trục sai
+  y 26951..35796); mẫu gom cả dải trái x 61561..65961 (sảnh vào, 4,4 × 15,2 m) thành 1 vùng 66,88, máy cắt theo tia hành lang (V2 27,28, đầu
+  hành lang dưới nhập V3 34,56); bên phải 17,33 + phòng 9,52 gộp V1 24,10. L1: V1 107,36 méo (cạnh xiên), hành lang dưới 34,56 mất,
+  `sanh_thang_bo_vun=3`, `bo_khu_khong_bao` 12,3, `bo_cum` 1.
+  (f) Trường học: khung TRAIN đã chép nhưng chưa sửa vùng.
+  ĐÃ CHỐT 14/12 (luật ghi `phong_vung.md` khối cứng điểm 8): dải hẹp có hành lang thì về hành lang, hai bên hành lang thì về vùng nhỏ hơn;
+  mọi hốc không cửa ở miệng mở ra hành lang thuộc hành lang; dải đầu khối phòng LUÔN 1 vùng (như karaoke); tầng trên cùng có X + mái che
+  ⇒ vùng ôm cả khu (luật 7).
+  Người dùng hỏi thêm: gộp vùng hành lang có giúp tối ưu số thiết bị và rải đều (báo cháy + chữa cháy) không; Hoàng Yến có 4 đầu báo khói mẫu
+  (block "báo khói" layer KC_KHUNG, tâm y 276960, x 1532231 / 1539931 / 1550131 / 1560331). Đã trả lời: GIỮ tách đoạn thẳng, tối ưu ở bước
+  RẢI (đầu ở ô giao dùng chung, chia đều dọc tim); gộp không bớt thiết bị (mẫu: 4 đầu, tách đúng cách cũng 4) mà lưới hộp của vùng chữ L lệch
+  tim một nhánh (V3 + V4 gộp: hàng rơi vào y 278397, lệch 1,4 m). Sprinkler (TCVN 7336 Bảng 1: ≤ 4 m nhóm 1–4.1; tới tường ≤ 1/2 theo 5.2.22)
+  hành lang 4,5 m cần 2 hàng, báo khói 1 hàng (7568-14 5.9.1.1.2 / 5.9.1.1.4: ≤ 10,2 m, ≤ 5,1 m tới tường). Mẫu đạt; góp ý: hai khoảng
+  10,2 m sát giới hạn, nên chia đều; đầu ở ô giao tới đầu trên V4 5,08 m (giới hạn 5,1). VIỆC MỚI cho `rai` hành lang: rải nối tiếp qua ô giao.
 - Sảnh lớn có kho / phòng ở giữa (không phải hành lang): vùng có lỗ hay chia? Hiện mất vùng.
 - Karaoke Hoàng Anh 1: khung trục sai làm mất hành lang trên T1; L1 hành lang trên + dải 6 gộp 107,36 có cạnh xiên, hành lang dưới mất.
 - Nhà phố T1 hành lang chính không ra vùng; trường học thiếu ≈ 620 m² so nut18 (hành lang bên / sân); Hoàng Gia, Karaoke SV, Hoàng Anh 2 T1 lệch số

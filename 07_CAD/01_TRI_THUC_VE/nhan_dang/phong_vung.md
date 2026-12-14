@@ -35,6 +35,21 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        2,28 m² ⇒ 30,78 + dải 0,19 + 2,28 = 33,25 đúng nhãn).
    (d) PCCC_RAI / rai_phong: nhập dải ô mở (luật 5) và mảnh nhỏ (luật 6) SAU bước làm gọn, như vung_tu_dong. Mảnh chỉ nhập MỘT phòng kề (lớn
        nhất), không để hai vùng chồng nhau (review bước 4).
+8. Người dùng chốt 14/12 (train vòng 2 trên DWG khung "Train": Hoàng Yến, nhà phố, Hoàng Anh 2, karaoke HA1; chi tiết
+   `nhan_dang/train_vung_khoi_cung.md` mục 6), THẮNG luật 5 và 7(b) khi mâu thuẫn:
+   (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
+       thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
+       hơn"). Đường cắt hành lang là MỘT đường.
+   (b) Hốc mở ra hành lang, miệng hốc không có cửa ⇒ thuộc hành lang, MỌI độ sâu ("cửa mở ra hành lang mà nên nó thuộc hành lang chứ sao lại
+       bỏ cái hốc này"; Hoàng Yến 2 hốc trước cửa WC nhập V16).
+   (c) Dải đầu khối phòng giữa (không tường ngăn, nối hành lang trên với hành lang dưới) LUÔN là MỘT vùng; hành lang dừng ở mép khối phòng
+       ("luôn như karaoke": karaoke HA1 T1 dải trái 4,4 × 15,2 m = 66,88 m²). Hoàng Yến đổi theo: V3, V16 dừng ở x 1552981, dải phải gồm V20 +
+       hai đầu hành lang.
+   (d) Tầng trên cùng có ô X (thông tầng) + thang, phía trên là mái che ⇒ vùng ôm cả khu ("rải vùng tại vị trí dấu X cao nhất"; Hoàng Anh 2 T2
+       74,93 m²) — luật 7 ngày 07/12 áp cả cho khối cứng; tầng dưới vẫn bỏ ô X.
+   (e) Không đổi luật, chỉ là lỗi máy phải sửa: nội thất (tủ bếp, tủ lạnh, máy giặt: polyline kín / block thiết bị, layer kiểu `THIET BI`) không
+       bao phòng (luật 2); khấc đổi bề dày tường không phải đầu tường (không khép theo luật 4); tường bao gen / hộp kỹ thuật 100–200 mm là khối
+       cứng; cửa đi giữa 2 khoảng là ranh dù không có má tường; luật cũ PCCC_RAI (`bo_ngoai_truc`, buồng / sảnh thang) không được bỏ vùng đúng.
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

@@ -1315,3 +1315,12 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - DWG người dùng lưu (Hoàng Yến, Hoàng Anh 2) accoreconsole mở báo ErrorStatus=53; đọc được bằng RECOVER qua STDIN (bẫy 18, `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1`).
 - Hoàng Yến: dải 200 mm dưới đầu tường giữa V3 / V4 gộp vào V4 (đường cắt hành lang là một đường); giữ 2 vùng cho rải theo tim từng đoạn; V16 thêm 2 hốc trước cửa WC (+2,30 m²).
   Ghi ở `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 4 + 6, 2 câu hỏi chờ chốt. Chưa sửa mã. Người dùng hết giờ: dừng, hôm sau làm nhà phố, Hoàng Anh 2, karaoke.
+
+## 2026-12-14 — TRAIN vùng khối cứng vòng 2: đọc xong 4 bản, người dùng chốt 4 luật
+- Đọc khung Train nhà phố (người dùng lấy nut18, sửa 2 chỗ: 9 vùng 107,05), Hoàng Anh 2 T2 (14 vùng 506,09: khu thang + ô X gom 74,93, hành lang chữ U
+  lấy bề dày lan can), karaoke HA1 (vì sao lệch mẫu tay: `bo_ngoai_truc` khung trục sai, tia cắt hành lang chẻ dải sảnh trái, L1 V1 méo); trường học có khung
+  TRAIN nhưng chưa sửa. Nhà phố lệch nut18 vì lỗi máy: nội thất `THIET BI` thành tường, khấc tường bị khép, tường gen, cửa không má.
+- Người dùng chốt (`phong_vung.md` khối cứng điểm 8): dải hẹp về hành lang / vùng nhỏ hơn; mọi hốc không cửa ở miệng thuộc hành lang; dải đầu khối phòng
+  luôn 1 vùng (như karaoke); tầng trên cùng có X + mái che ⇒ vùng ôm cả khu. Hỏi thêm gộp hành lang để tối ưu: trả lời giữ tách đoạn thẳng, tối ưu ở
+  bước rải (đầu ở ô giao dùng chung); xem 4 đầu báo mẫu Hoàng Yến: đạt TCVN 7568-14, góp ý chia đều (2 khoảng 10,2 m sát giới hạn).
+- Bộ đọc thêm `train/so.py`, `hop.py`; bẫy 19–23 vào file train. Chưa sửa mã: việc kế ở TIEN_DO.
