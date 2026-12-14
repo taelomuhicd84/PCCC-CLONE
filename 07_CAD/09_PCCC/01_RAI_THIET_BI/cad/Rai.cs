@@ -2069,8 +2069,14 @@ namespace TKPCCC
                 }).ToList();
                 if (giuGoc > 0) ed.WriteMessage("\n[TKPCCC] lam_gon_giu_goc=" + giuGoc + " (làm gọn sẽ lấn sang phòng / WC kề: giữ đường bao theo tường).");
                 // Khối cứng (luật 12/12 số 5, 6): sau làm gọn mới nhập dải ô mở hai bên cùng gian vào vùng lớn, mảnh < 2,5 m² không tên vào phòng kề (như vung_tu_dong).
+                List<List<Point2d>> xGom = new List<List<Point2d>>(); // ô X đã thành vùng khu (luật 8d): KhoetOX không khoét / thêm lại
+                List<Point2d[]> bacKc = null; // nét bậc thang của khối cứng (BacThang): nhận buồng thang
                 if (tuy.KhoiCung && nenKhoiRai != null)
                 {
+                    bacKc = nenKhoiRai.Bac;
+                    List<string> ghi8d = new List<string>();
+                    if (tatCa) vung = GopKhuX8d(nenKhoiRai, vung, xVung, nhanThem.TenPhong, xGom, ghi8d);
+                    if (ghi8d.Count > 0) ed.WriteMessage("\n[TKPCCC] khu_x_8d=" + string.Join("; ", ghi8d) + " (tầng trên cùng: ô X thông tầng + thang + chiếu nghỉ kề qua cầu / lan can là MỘT vùng, luật 8d).");
                     int nhapKc = 0;
                     List<List<Point2d>> vungTruoc = vung.ToList(); // luật 8a: dải giữa 2 vùng xét theo vùng trước khi nhập
                     vung = vung.Select(d => { int kn; List<Point2d> h = NhapDaiMo(nenKhoiRai, d, out kn, vungTruoc); nhapKc += kn; return kn > 0 ? BoThangHang(h, 0.002 / m) : d; }).ToList();
@@ -2086,13 +2092,29 @@ namespace TKPCCC
                     if (nhapKc > 0) ed.WriteMessage("\n[TKPCCC] nhap_dai=" + nhapKc + " (khối cứng: dải ô mở hai bên cùng gian nhập vùng lớn, mảnh < 2,5 m² không tên nhập phòng kề).");
                     nenKhoiRai = null;
                 }
+                // Khối cứng: nét bậc không còn làm tường (bẫy 31) nên buồng thang thành một vùng: hộp bao nét bậc trong vùng ≥ 1/2 vùng = buồng thang, bỏ
+                // (người dùng 16/11: không đầu báo trong buồng thang; karaoke HA1 T1 thang CT1 3 vế; khu ô X tầng trên cùng luật 8d giữ).
+                if (bacKc != null && bacKc.Count > 0 && v.he == "BC")
+                {
+                    List<string> ghiB = new List<string>();
+                    vung = vung.Where(f0 =>
+                    {
+                        if (xGom.Any(o => TrongDaGiac(f0, TamO(o)))) return true;
+                        List<Point2d> b = bacKc.Where(s0 => TrongDaGiac(f0, s0[0] + (s0[1] - s0[0]) * 0.5)).SelectMany(s0 => s0).ToList();
+                        double a0 = Math.Abs(DienTichDaGiac(f0));
+                        if (b.Count == 0 || (b.Max(q => q.X) - b.Min(q => q.X)) * (b.Max(q => q.Y) - b.Min(q => q.Y)) < 0.5 * a0) return true;
+                        ghiB.Add(Math.Round(a0 * m * m, 1).ToString(CultureInfo.InvariantCulture));
+                        return false;
+                    }).ToList();
+                    if (ghiB.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_buong_thang_bac=" + ghiB.Count + " m2=" + string.Join(",", ghiB) + " (khối cứng: nét bậc thang phủ ≥ 1/2 vùng = buồng thang: không đặt đầu báo).");
+                }
                 if (iSanh.Count > 0) vung = NoiSanhThang(vung, iSanh, m); // sảnh thang bộ chung cạnh hành lang (LamGon bỏ khấc đầu hành lang)
                 // Người dùng 28/11: ô X không bao giờ gộp với phòng kề (khoét hộp ô X khỏi phòng; ô là vùng riêng thì thêm vùng ô); ram dốc không vùng, không
                 // gộp vào vùng kề (chữ RAM / DỐC, hoặc hộp chevron chiếm ≥ 1/2 vùng: bỏ cả vùng; ít hơn: khoét). Sau LamGon: làm gọn không lấp lại hộp đã khoét.
                 if (tatCa)
                 {
                     List<string> ghiKx = new List<string>(), ghiRam = new List<string>();
-                    vung = KhoetOX(vung, xKhong.Concat(xVung).ToList(), xVung, xMoThem, v.he == "BC" ? nhanThem.RamDoc : new List<Point2d[]>(), mat, m, coLo, ghiKx, ghiRam);
+                    vung = KhoetOX(vung, xKhong.Concat(xVung).Where(o => !xGom.Contains(o)).ToList(), xVung.Where(o => !xGom.Contains(o)).ToList(), xMoThem, v.he == "BC" ? nhanThem.RamDoc : new List<Point2d[]>(), mat, m, coLo, ghiKx, ghiRam);
                     if (v.he == "BC")
                     {
                         List<List<Point2d>> ramChu = vung.Where(f0 => Math.Abs(DienTichDaGiac(f0)) * m * m <= 150 && nhanThem.RamChu.Any(p => TrongDaGiac(f0, p))).ToList();
@@ -2137,6 +2159,7 @@ namespace TKPCCC
                     {
                         List<Point2d> kq = z;
                         bool bo = false;
+                        if (xGom.Any(o => TrongDaGiac(z, TamO(o)))) { conT.Add(z); continue; } // vùng khu ô X tầng trên cùng (8d) ôm cả thang: không khoét, không bỏ
                         Func<Point2d[], bool> trongZ = h =>
                         {
                             // thang 2 vế: tâm hộp rơi vào tường giữa hai vế (vùng buồng thang ôm tường giữa thành chữ U, TESTVUNGBCHAY tầng 1 trục 1–2):

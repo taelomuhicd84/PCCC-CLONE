@@ -78,7 +78,14 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 28 | Coi chữ trong mặt là "tên phòng" | thẻ cửa D1 / Dw, ký hiệu TG (≥ 2 ký tự có chữ cái) cũng vào `n.Chu` ⇒ mọi mặt đều "có tên" | không dùng `n.Chu` để phân phòng có tên; hành lang theo chữ HÀNH LANG / SẢNH hoặc hình dải |
 | 29 | Coi mọi cầu nối 2 đầu tường thẳng hàng là ô cửa (luật 5) | lối đi 4,45 m dưới đầu tường V4 Hoàng Yến nhập vùng lớn | ô thẳng hàng > 3 m là lối đi: luật 8a (`CauMo`) |
 | 30 | Build / chạy test trên cây chung khi phiên khác đang sửa dở | `07_CAD/20_Tinh_PCCC/` chưa commit lỗi biên dịch; file UI sửa dở trỏ vào nó ⇒ `chay_thu.ps1` không build | bộ b4 lọc thư mục đó; `chay_thu.ps1` chạy trên worktree tạm (HEAD + đúng file mình sửa), `TKPCCC_DU_LIEU` trỏ cây chính |
-| 31 | Nét bậc thang (4 nét song song cách đều 250 mm) | thành tường 2 nét, nắp ở x 23722 bắn cầu xiên cắt P.101 nhà phố (5,52 / 8,30) | CHƯA sửa: nhận dãy nét cách đều là bậc thang, không làm tường; ranh P.101 / thang lấy theo gì thì soát |
+| 31 | Nét bậc thang (4 nét song song cách đều 250 mm) | thành tường 2 nét, nắp ở x 23722 bắn cầu xiên cắt P.101 nhà phố (5,52 / 8,30) | ĐÃ sửa 14/12 tối (2) `BacThang`: dãy ≥ 4 nét song song cách đều 0,2–0,35 m (khe kề lệch ≤ 15 mm) không thành tường 2 nét (HA2 2 nét 98 ⇒ 62). Ranh P.101 / thang nhà phố: soát ở (d) |
+| 39 | Bỏ nét bậc khỏi tường làm buồng thang thành MỘT vùng | karaoke HA1 T1 thang CT1 ra vùng 15,61 thừa (trước bị băm vụn rồi bỏ) | khối cứng BC: hộp bao nét bậc trong vùng ≥ 1/2 vùng = buồng thang, bỏ (`bo_buong_thang_bac`); khu ô X 8d giữ |
+| 40 | `doc` trả tối đa 12 đỉnh mỗi vùng | `dich.py` tính diện tích đa giác cắt cụt ⇒ LECH giả (hành lang 59,92 thành 48,58) | so bằng `m2` + `hop` của kq (`dich.py` đã sửa; chung tính trên hộp, ghi `~`) |
+| 41 | Coi mọi mảnh hẹp < 0,25 m là khe tường | phòng 27,30 HA2 mất dải bóng tường 100 mm + khe 58 mm (26,59) | chỉ bỏ khe khi lối vào ngắn (< 1/4 chu vi khe): khe giữa 2 lớp tường ngoài / khung cửa sổ (khu X HA2 lấn 0,27) |
+| 42 | Chiếu nghỉ dải hẹp bị `LaHanhLangKhoi` coi là hành lang theo hình | 8d không gộp đỉnh thang 9,07 (6,3 × 1,44 m) | mặt có nét bậc: chỉ chữ HÀNH LANG mới chặn |
+| 43 | L7 khoét thang chạy sau 8d | vùng khu X mất vế thang 2,3 | vùng chứa tâm ô X đã gom (8d) không khoét, không bỏ buồng thang |
+| 44 | Thử "ngoài nắp" ở giữa dây cung (TimNap, DungCau) | má cửa có khấc cong / lõm (khung cửa FD1 phòng kỹ thuật karaoke HA1 T1): giữa dây cung nằm trong khối (hoặc bản sao hatch + pl của chính má) ⇒ mất nắp, cửa không khép, dải phải 17,33 gộp phòng 9,52 thành 24,10 | thử ở ngoài mép XA NHẤT của chuỗi nắp theo u (f + 1 mm) |
+| 45 | Cầu bóng của đầu tường cụt trong dải đầu khối 8c | karaoke HA1 T1 đầu tường 0,8 m ở y 39992 chẻ sảnh 66,88 thành 47,52 + 19,28 | `CatVongHanhLang` ghi hộp dải 8c (`Dai8c`); cầu bóng chạy dọc bề rộng dải nằm trong hộp thì bỏ (cầu dọc phương kia như Hoàng Yến V3 / V4 giữ) |
 | 32 | Xét dải ô mở theo biên vùng ĐÃ NỞ (sau khi nhập mảnh luật 6) | ca `kcrv` 1: A nhập tiền phòng rồi lấy luôn dải ô mở của B ⇒ hai vùng chồng 0,18 m² (đoạn tường 0,5 m bị nhận là cột nên cầu thành "bóng") | `NhapDaiMo` / `Dai8a` xét dải theo biên GỐC `d0`; dải chỉ kề mảnh vừa nhập thì bên kia tự xét (14/12 tối) |
 | 33 | Bỏ CẢ cặp 2 nét khi tâm cặp nằm trong hatch | Hoàng Yến: 2 nét vách WC y 262610..262710 chạy tiếp từ hatch (tới x 1532983) ra x 1534031 bị bỏ, vách 50 mm nối vào nó cũng rớt (không chạm khối) ⇒ hốc trước WC không khép | `NgoaiKhoi`: chỉ bỏ PHẦN nằm trong khối, giữ đoạn ngoài ≥ 0,3 m, lấn 20 mm vào khối cho khỏi hở khe |
 | 34 | Cửa không má (cửa trong vách mỏng, khung cửa ngắn < 0,3 m) không thành ranh | Hoàng Yến tiền phòng WC + hốc trước WC thành một mặt 4,46 m² | ranh cửa `DoanCua`: block cửa có cung + nét cánh ⇒ đường cánh đóng (vuông góc nét cánh) ở mép khung sau bản lề, kéo hai đầu tới khối / cầu ≤ 0,45 m; cửa nằm trong / sát (≤ 0,1 m) cầu thì bỏ. Lấy phương theo nét cánh, không theo đầu cung (cung ellipse trong block méo ⇒ đường xiên 3–5 cm) |
@@ -117,6 +124,15 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
   hành lang dưới nhập V3 34,56); bên phải 17,33 + phòng 9,52 gộp V1 24,10. L1: V1 107,36 méo (cạnh xiên), hành lang dưới 34,56 mất,
   `sanh_thang_bo_vun=3`, `bo_khu_khong_bao` 12,3, `bo_cum` 1.
   (f) Trường học: khung TRAIN đã chép nhưng chưa sửa vùng.
+  CHỜ NGƯỜI DÙNG (14/12 tối 2, sau sửa 8d / 8c / bậc thang; hỏi ở vòng train 3):
+  (g) Hoàng Anh 2 T2 khu X: máy 73,71 dừng ở mặt dải hatch 200 mm y -464528..-464328 (layer `02 - TUONG HOAN THIEN`, nét THAY phía thang, nét
+      TUONG phía hành lang trên) theo luật 1; khung Train ôm cả dải (74,93). Dải đó là tường thật hay dầm / mép sàn?
+  (h) Karaoke HA1 T1 dải phải 17,98 / 17,33: làm gọn (người dùng 16/11, khấc < 1 m) lấp dải tường 0,2 m ở cửa FD1 và mép trên; phòng KT nước 6,12 /
+      9,52: mẫu tay gồm cả thang CT2, máy khoét thang theo L7 (19/11). Giữ hai luật cũ hay theo mẫu tay?
+  (i) Nhà phố T1 P.101: bỏ nét bậc khỏi tường thì P.101 hở sang khu thang x 23722..27441 (mặt 11,64) và mất vùng; khung TRAIN cắt ở x 23722,
+      khu thang + phần dưới thang không vùng. Ranh x 23722 lấy theo nét nào (cốn thang / lan can?), khu đó là buồng thang?
+  (j) Nhà phố cửa *U83 (ô 5,43 gộp P.102): ranh người dùng là đường x 19116 từ góc tường (19116, 7393) lên má trái cửa (19116, 8942): luật
+      "kéo má cửa thẳng xuống góc tường đối diện" có đúng cho mọi bản không?
   ĐÃ CHỐT 14/12 (luật ghi `phong_vung.md` khối cứng điểm 8): dải hẹp có hành lang thì về hành lang, hai bên hành lang thì về vùng nhỏ hơn;
   mọi hốc không cửa ở miệng mở ra hành lang thuộc hành lang; dải đầu khối phòng LUÔN 1 vùng (như karaoke); tầng trên cùng có X + mái che
   ⇒ vùng ôm cả khu (luật 7).

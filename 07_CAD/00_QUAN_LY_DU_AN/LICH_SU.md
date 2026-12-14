@@ -1346,3 +1346,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 
 ## 2026-12-14 ~14:20 — khối cứng (c)–(f): tạm dừng 92 % usage 5 giờ
 Phiên mở, đọc luật 8 + TIEN_DO + bẫy 1–38; build lại, `chay4.sh hoanganh2` xác nhận baseline HA2 T2 12/14. Chưa sửa mã. Reset 14:50 tự làm tiếp từ (c) 8d.
+
+## 2026-12-14 tối (2) — khối cứng luật 8: (c) 8d khu ô X + lan can, bậc thang, (e) karaoke T1 dải trái / phải
+Phiên tự chạy lại sau reset 14:50 (cron). Sửa `KhoiCung.cs` + `Rai.cs`: `BacThang` (nét bậc không là tường), `GopKhuX8d` (khu ô X tầng trên cùng một vùng), `KhoiRan.Mong` (lan can < 80 mm là dải 8a), bỏ buồng thang theo hộp nét bậc, khe hai lớp tường không nhập, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa (`TimNap` / `DungCau` thử ngoài mép xa nhất). `train/dich.py` so bằng m2 + hộp (doc trả ≤ 12 đỉnh). Số đo: HA2 T2 12 ⇒ 13/14, karaoke T1 11 ⇒ 12/14 (dải phải đã tách), Hoàng Yến 23/26 giữ, L1 10/14, nhà phố 1/9 (P.101 mất: câu (i)). Bẫy 39–45, câu hỏi vòng 3 (g)–(j) ở file train. Chi tiết + việc kế: TIEN_DO mục "14/12 tối (2)".

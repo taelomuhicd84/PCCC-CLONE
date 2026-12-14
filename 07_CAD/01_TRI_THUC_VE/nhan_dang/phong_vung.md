@@ -39,8 +39,11 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    `nhan_dang/train_vung_khoi_cung.md` mục 6), THẮNG luật 5 và 7(b) khi mâu thuẫn. Mã 14/12 (`KhoiCung.cs`): (a) bóng đầu tường về vùng NHỎ hơn
    (`Dai8a`; lan can mỏng chưa), (c) khi dải đầu khối rộng ≥ 3 m (`CatVongHanhLang`), (e) nội thất theo layer, nắp lòi ở khấc (`TuaMat`), không áp
    `bo_ngoai_truc`; 14/12 tối: (b) hốc (`Hoc8b`: miệng không cửa ≤ 3 m, mở trọn một phía, không chữ, chỉ mở ra hành lang đó), cửa không má là ranh
-   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); CHƯA: (d) ô X tầng trên cùng, lan can mỏng, tường gen, bậc thang 2 nét (việc kế
-   ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); 14/12 tối (2): (d) khu ô X (`GopKhuX8d`: vùng chứa tâm ô X vùng riêng + vùng kề
+   qua cầu / vách mỏng, ≥ 1/2 trong hộp ô hoặc có nét bậc, không tên phòng, không hành lang), lan can / vách mỏng < 80 mm là dải 8a (`KhoiRan.Mong`),
+   nét bậc thang không là tường (`BacThang`), buồng thang theo hộp nét bậc ≥ 1/2 vùng bỏ, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa
+   (`TimNap` thử ngoài mép xa nhất); CHƯA: tường gen, cửa *U83 nhà phố, P.101 / khu thang nhà phố, karaoke L1 V1 méo (việc kế ở
+   `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
