@@ -2436,6 +2436,8 @@ Kiem ($kkc -and $kkc.ok -eq $true -and $dsKc -eq '47.04/4,47.04/4,21.24/4,68.44/
 # 12/12 review buoc 4 khoi cung (12_KET_QUA/KHOI_CUNG_12_12/review_buoc4.md): (1) tien phong 1,6 m2 giua phong A va B, o trong hai ben -> manh chi nhap
 # MOT phong (lon nhat: A 20,02, B 18,42 chi nhap dai), hai vung khong chong; (2) hanh lang vong quanh 2 phong giua, cot dung giua hanh lang: tia cat bo
 # qua cot -> 6 vung 2 x 83,47 / 62,64 / 23,55; (3) cua 2 canh ve 2 block trong o 1,6 m: hop doan chieu -> co cua, dai khong nhap (2 x 44,84).
+# 14/12 luat 8c (phong_vung.md khoi cung 8): dai dau khoi rong 3,8 m >= 3 m la MOT vung, hanh lang dung o mep khoi -> 2 x 44,85 / 2 x 62,16 / 2 x 62,64
+# (cot o hanh lang trai nay nam giua dai dau: cot giua vung bo qua); dai o mo chi xet theo bien GOC cua vung (A nhap tien phong roi khong lay dai cua B).
 ('{"ops":[{"op":"tuong","p":[[0,0],[11200,0],[11200,4000],[0,4000]],"kin":true},{"op":"tuong","p":[[5000,0],[5000,500]]},{"op":"tuong","p":[[5000,1400],' +
    '[5000,4000]]},{"op":"tuong","p":[[6200,0],[6200,500]]},{"op":"tuong","p":[[6200,1400],[6200,4000]]},{"op":"tuong","p":[[5000,1800],[6200,1800]]},{"op"' +
    ':"chu","l":"TEXT","p":[2500,2000],"t":"PHONG A","cao":300},{"op":"chu","l":"TEXT","p":[8700,2000],"t":"PHONG B","cao":300},{"op":"chu","l":"TEXT","p":' +
@@ -2457,7 +2459,7 @@ if (-not $prv.WaitForExit(180000)) { Stop-Process -Id $prv.Id -Force; throw "acc
 $krv = DocKq 'kcrv'
 $drv = if ($krv -and @($krv.doc).Count -ge 2) { @($krv.doc | ForEach-Object { (@($_.ds | ForEach-Object { $_.m2 }) | Sort-Object) -join ',' }) } else { @() }
 $vrv = if ($krv) { (@($krv.vung_tu_dong) | ForEach-Object { "$($_.m2)$(if ($_.nhap_dai) { 'n' })" }) -join ',' } else { '' }
-Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '18.42,20.02' -and $drv[1] -eq '23.55,23.55,62.64,62.64,83.47,83.47' -and $vrv -eq '44.84,44.84') `
+Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '18.42,20.02' -and $drv[1] -eq '44.85,44.85,62.16,62.16,62.64,62.64' -and $vrv -eq '44.84,44.84') `
   "Khoi cung review 12/12: manh nho nhap mot phong (khong chong), cot giua hanh lang khong chan cat vong, cua 2 canh la co cua (vung=$($drv -join ' | ') ; $vrv)"
 
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,

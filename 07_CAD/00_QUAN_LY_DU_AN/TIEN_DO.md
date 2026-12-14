@@ -8,7 +8,33 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 14/12 chiều: SỬA MÃ khối cứng theo luật 8 — XONG một phần (8a bóng đầu tường, 8c, 8e nội thất / khấc / ngoài trục); việc kế bên dưới
+## 14/12 tối: khối cứng luật 8 — XONG (a) ca `kcrv`, (b) 8b hốc + ranh cửa không má; VIỆC KẾ (c)–(f) bên dưới
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): (1) `NhapDaiMo` / `Dai8a` xét dải ô mở theo biên GỐC `d0` (ca `kcrv` 1:
+  A nhập tiền phòng rồi lấy luôn dải của B ⇒ hai vùng chồng 0,18 m²; nay lại 18,42 / 20,02); (2) `NgoaiKhoi`: cặp 2 nét chỉ bỏ PHẦN nằm trong khối có
+  sẵn (Hoàng Yến vách WC chạy tiếp ra ngoài hatch); (3) ranh cửa không má `GomDuongCua` + `DoanCua` (đường cánh đóng ở mép khung sau bản lề, kéo hai
+  đầu tới khối / cầu ≤ 0,45 m, bỏ cửa trong ô đã có cầu; xem: `ranh_cua`, `ds_cua`, `ds_hop_cua`); `CoCuaO` bỏ hộp cửa có đường cửa lệch phương ô
+  > 20°; (4) luật 8b `Hoc8b` (miệng không cửa ≤ 3 m, mở trọn một phía, không chữ, chỉ mở ra hành lang đó, ở `rai_phong` không là phần vùng khác lớn
+  hơn), luật 5 lấn 1 mm như 8a; (5) `Rai.cs` bỏ vùng bị vùng khác nhập trọn ở bước nhập dải (vùng kia lớn thêm ≥ 90 %). Bẫy 32–38 file train.
+- `chay_thu.ps1`: ca `kcrv` 2 đổi số theo 8c (44,85 ×2 / 62,16 ×2 / 62,64 ×2), ca 1 giữ 18,42 / 20,02.
+- Số đo (`b4/chay4.sh`, DLL sau sửa): Hoàng Yến 23/26, tổng 798,11 = tổng đích (V16 91,36 = 89,06 theo 8c + hốc 1,27 + 1,03; khung Train chưa có 8c
+  nên `dich.py` vẫn báo LECH V3 / V16 / dải phải); HA2 T2 12/14 (472,01); karaoke T1 11/14 (363,27), L1 10/14 (305,27); nhà phố T1 1/9 (99,51;
+  P.103 21,48, trước 21,35 — soát ở (d)). Không lùi số vùng khớp so với c9a4b73.
+- Bộ thử (worktree tạm HEAD + 3 file, bẫy 30): `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ baseline, ca `kcrv` ĐẠT (`12_KET_QUA/KHOI_CUNG_12_12/buoc9_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc9_thu_mcp.txt`).
+- VIỆC KẾ (phiên mới, theo thứ tự; công cụ như mục dưới):
+  (c) 8d HA2 T2 (tầng trên cùng): máy ra ô X 35,15 [x 2165606..2171906, y -472607..-467028] + 23,08 [y -476468..-472607] + 2 mảnh sảnh thang vụn
+      2,2 (`sanh_thang_bo_vun` y -465248), log `thong_tang=1 m2=64.3(6.3x10.2)@2168756,-471128`; đích 74,93 = x 2165606..2171906 × y -476228..-464334
+      (X + thang + chiếu nghỉ một vùng). Chạy từng tầng nên chưa biết "tầng trên cùng": luật 7 cũ ở `Rai.cs` `PhanTangX` (~dòng 1729, chỉ khi quét
+      nhiều tầng) — chọn cách (cờ spec / quét 2 tầng một khung) rồi gộp mặt ô X + thang kề + mảnh vụn. Sau đó lan can 60 mm x 2165546..2165606 về
+      hành lang chữ U (59,51 ⇒ 59,94; luật 8a "Hoàng Anh 2 thì về hành lang").
+  (d) nhà phố T1 (`dich.py nhapho`): bậc thang 2 nét (bẫy 31, P.101 5,52 / 8,30), tường gen (10,17 / 9,85), cửa *U83 (ô 5,43 gộp P.102 20,83): *U83 là cửa
+      ở TƯỜNG TRÊN (y 8942, bản lề x 19166, đóng về phải tới 19966, hộp 19116..20016 × 8142..9042, đã có cầu nên `DoanCua` bỏ đúng); ranh người dùng là
+      đường x 19116 từ góc tường (19116, 7393) lên má trái cửa (19116, 8942) — cần luật "kéo má cửa xuống góc tường đối diện", hỏi người dùng nếu
+      không rõ; `diem.py nhapho 12000 4000 26000 14000 17366 8167`), P.giặt 2,73 / 3,71, hành lang trái 14,30 / 15,52, hành lang phải
+      mất, V6 5,30 thừa, P.103 21,48 / 21,11.
+  (e) karaoke T1 dải trái 47,52 + 19,28 chưa thành 66,88 (8c), phải 17,33 + 9,52 gộp 24,10; L1 V1 méo 46,17, hành lang dưới 34,56 mất.
+  (f) chạy 8 bản `b4/ban.py`, `chay_thu.ps1` + `thu_mcp.ps1` (worktree tạm), review vai `cad-review`, xuất DXF `dxf/ra_dxf.py` cho người dùng train vòng 3.
+
+## 14/12 chiều: SỬA MÃ khối cứng theo luật 8 — XONG một phần (8a bóng đầu tường, 8c, 8e nội thất / khấc / ngoài trục); việc kế: mục 14/12 tối ở trên
 - Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): (1) layer chứa THIET BI / NOI THAT / FURN không đọc khối;
   (2) `TuaMat`: nắp LÒI 0,5–10 mm khỏi cạnh dài hơn của khối hatch / pl khác không phải đầu tường; (3) khối cứng không áp `bo_ngoai_truc`;
   (4) `CatVongHanhLang` 8c: dải đầu khối ≥ 3 m thì cắt theo đường đầu cụm (lối nối < 3 m cắt như cũ); (5) `Dai8a` + `CauMo`: bóng đầu tường (cầu

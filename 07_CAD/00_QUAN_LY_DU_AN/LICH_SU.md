@@ -1333,3 +1333,13 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Thử rồi bỏ: TuaMat cho mọi nắp sát cạnh dài (mất cầu V4 Hoàng Yến), 8c mọi đầu cụm (chẻ hành lang trái Hoàng Yến), phân "phòng có tên" theo chữ
   (thẻ cửa D1 / Dw cũng là chữ), lan can mỏng theo 8a (khi chưa có 8d thì về khu X sai). Bẫy 24–31 vào file train.
 - `chay_thu.ps1` 317 ĐẠT / 6 LỖI (5 cũ + `kcrv` đổi số theo 8c / 8a, chờ soát), `thu_mcp.ps1` TẤT CẢ ĐẠT. Còn 8b, 8d, lỗi nhà phố, karaoke: TIEN_DO.
+
+## 2026-12-14 tối — Khối cứng luật 8: ca kcrv, 8b hốc, ranh cửa không má
+- Ca `kcrv` 1 (18,42 / 20,2) là LỖI chồng vùng chứ không phải luật 8a đúng: đoạn tường 0,5 m bị nhận là cột nên ô mở thành "bóng đầu tường"; A nhập
+  tiền phòng rồi xét dải theo biên đã nở nên lấy luôn dải của B. Sửa: xét dải theo biên gốc. Ca 2 sửa số mong đợi theo 8c.
+- 8b Hoàng Yến V16: tìm ra 2 nguyên nhân chung — cặp 2 nét chạy tiếp ra ngoài hatch bị bỏ cả cặp (vách WC), cửa WC không má không thành ranh. Sửa
+  `NgoaiKhoi`, ranh cửa (`GomDuongCua` / `DoanCua`), `CoCuaO` theo phương đường cửa, luật 8b `Hoc8b`, lấn 1 mm ở luật 5, bỏ vùng bị nhập trọn ở `Rai.cs`.
+  V16 91,36 (= 89,06 + 1,27 + 1,03), Hoàng Yến tổng 798,11 = tổng đích.
+- Thử rồi bỏ: bỏ nắp "góc chữ L" của cặp 2 nét (`GocL`: HA2 mất 2 hành lang, karaoke L1, nhà phố); 8b không giới hạn miệng / hình (V4 Hoàng Yến, sảnh vào
+  karaoke bị nuốt). Bẫy 32–38 vào file train. Bộ thử: `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ baseline, ca `kcrv` ĐẠT (`12_KET_QUA/KHOI_CUNG_12_12/buoc9_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc9_thu_mcp.txt`). Việc kế (c)–(f): TIEN_DO 07_CAD.
+

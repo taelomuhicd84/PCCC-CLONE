@@ -79,6 +79,13 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 29 | Coi mọi cầu nối 2 đầu tường thẳng hàng là ô cửa (luật 5) | lối đi 4,45 m dưới đầu tường V4 Hoàng Yến nhập vùng lớn | ô thẳng hàng > 3 m là lối đi: luật 8a (`CauMo`) |
 | 30 | Build / chạy test trên cây chung khi phiên khác đang sửa dở | `07_CAD/20_Tinh_PCCC/` chưa commit lỗi biên dịch; file UI sửa dở trỏ vào nó ⇒ `chay_thu.ps1` không build | bộ b4 lọc thư mục đó; `chay_thu.ps1` chạy trên worktree tạm (HEAD + đúng file mình sửa), `TKPCCC_DU_LIEU` trỏ cây chính |
 | 31 | Nét bậc thang (4 nét song song cách đều 250 mm) | thành tường 2 nét, nắp ở x 23722 bắn cầu xiên cắt P.101 nhà phố (5,52 / 8,30) | CHƯA sửa: nhận dãy nét cách đều là bậc thang, không làm tường; ranh P.101 / thang lấy theo gì thì soát |
+| 32 | Xét dải ô mở theo biên vùng ĐÃ NỞ (sau khi nhập mảnh luật 6) | ca `kcrv` 1: A nhập tiền phòng rồi lấy luôn dải ô mở của B ⇒ hai vùng chồng 0,18 m² (đoạn tường 0,5 m bị nhận là cột nên cầu thành "bóng") | `NhapDaiMo` / `Dai8a` xét dải theo biên GỐC `d0`; dải chỉ kề mảnh vừa nhập thì bên kia tự xét (14/12 tối) |
+| 33 | Bỏ CẢ cặp 2 nét khi tâm cặp nằm trong hatch | Hoàng Yến: 2 nét vách WC y 262610..262710 chạy tiếp từ hatch (tới x 1532983) ra x 1534031 bị bỏ, vách 50 mm nối vào nó cũng rớt (không chạm khối) ⇒ hốc trước WC không khép | `NgoaiKhoi`: chỉ bỏ PHẦN nằm trong khối, giữ đoạn ngoài ≥ 0,3 m, lấn 20 mm vào khối cho khỏi hở khe |
+| 34 | Cửa không má (cửa trong vách mỏng, khung cửa ngắn < 0,3 m) không thành ranh | Hoàng Yến tiền phòng WC + hốc trước WC thành một mặt 4,46 m² | ranh cửa `DoanCua`: block cửa có cung + nét cánh ⇒ đường cánh đóng (vuông góc nét cánh) ở mép khung sau bản lề, kéo hai đầu tới khối / cầu ≤ 0,45 m; cửa nằm trong / sát (≤ 0,1 m) cầu thì bỏ. Lấy phương theo nét cánh, không theo đầu cung (cung ellipse trong block méo ⇒ đường xiên 3–5 cm) |
+| 35 | Luật 5 hợp dải chỉ chạm cạnh (như bẫy 27) | Hoàng Yến V16 không nhập được dải miệng hốc | lấn 1 mm vào vùng nhận ở mọi chỗ hợp dải (luật 5, 8a, 8b) |
+| 36 | Nhận "hốc" (luật 8b) quá rộng | V4 Hoàng Yến (lối 4,45 m) nhập dải phải; sảnh vào ngoài nhà karaoke HA1 10,46 m² (miệng 0,65 m, dài 5,2 m) nhập dải trái ⇒ vùng tràn khỏi khung, bị bỏ cả | hốc: miệng ≤ 3 m (ô > 3 m là lối đi, bẫy 29), mở TRỌN một phía (bề ngang dọc miệng ≤ 1,1 × miệng), không chữ, mọi miệng không cửa chỉ ra hành lang đó, nhỏ hơn hành lang, ở `rai_phong` không là phần của vùng khác lớn hơn |
+| 37 | Bỏ nắp 2 nét thẳng hàng cạnh khối khác ("góc chữ L") | HA2 T2 mất 2 hành lang, karaoke L1 mất 2 vùng, nhà phố P.101: cửa sát chỗ giao tường nhìn cục bộ giống góc L | KHÔNG bỏ: nắp góc L bắn tia không chạm gì trong 15 m thì tự không có cầu (đã thử rồi xoá `GocL`, 14/12) |
+| 38 | Bước bỏ vùng trùng lấy một điểm trong sát biên | karaoke HA1 dải trái 47,52 bị xoá vì điểm rơi vào dải cầu hành lang vừa nhập | chỉ bỏ vùng khi vùng nhập nó lớn thêm ≥ 90 % diện tích của nó |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
 - Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ
@@ -94,7 +101,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
   hỏi gộp V3 + V4 thì rải có đúng không: trả lời GIỮ 2 vùng (chữ L một lưới thì nhánh này lệch tim nhánh kia; người dùng đặt 4 báo khói dọc tim,
   3 ở V3, 1 ở V4 tại ô giao). (b) V16: máy 112,81 (mép trái x 1534031 nối đầu vách WC) ⇒ người dùng 115,11: thêm 2 hốc trước cửa WC
   (x 1533033..1534031, y 262710..263982 = 1,27 m² và y 260310..261339 = 1,03 m²); hốc không cửa ra hành lang ⇒ thuộc hành lang. Nguyên nhân máy
-  bỏ hốc CHƯA tìm. 24 vùng khác trùng. Ảnh `12_KET_QUA/KHOI_CUNG_12_12/train/hy_noi_ss.png`, `hy_wc_ss.png` (đỏ máy, xanh người dùng).
+  bỏ hốc CHƯA tìm (14/12 tối: ĐÃ sửa, bẫy 33–36; máy V16 91,36 = 89,06 theo 8c + 1,27 + 1,03). 24 vùng khác trùng. Ảnh `12_KET_QUA/KHOI_CUNG_12_12/train/hy_noi_ss.png`, `hy_wc_ss.png` (đỏ máy, xanh người dùng).
   Đọc tiếp 14/12 (so bằng `train/so.py`, ảnh `train/np_t1_ss.png`, `ha2_t2_ss.png`):
   (c) Nhà phố T1 (khung TRAIN lệch +40097,4): người dùng lấy 9 vùng nut18, sửa 2 chỗ (hành lang trái cắt ở y 10942, bỏ khúc 10942..11342 sát
   thang; ô 5,43 mép trái 15616) ⇒ 9 vùng 107,05. Máy lệch vì LỖI trái luật đã chốt: tủ bếp / tủ lạnh / máy giặt (polyline kín layer

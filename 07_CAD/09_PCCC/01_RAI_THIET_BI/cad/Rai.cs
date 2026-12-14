@@ -2074,6 +2074,15 @@ namespace TKPCCC
                     int nhapKc = 0;
                     List<List<Point2d>> vungTruoc = vung.ToList(); // luật 8a: dải giữa 2 vùng xét theo vùng trước khi nhập
                     vung = vung.Select(d => { int kn; List<Point2d> h = NhapDaiMo(nenKhoiRai, d, out kn, vungTruoc); nhapKc += kn; return kn > 0 ? BoThangHang(h, 0.002 / m) : d; }).ToList();
+                    // vùng bị vùng khác nhập trọn ở bước này (hốc luật 8b, mảnh luật 6 đã là vùng riêng): bỏ, không để hai vùng chồng
+                    List<List<Point2d>> vungSau = vung;
+                    // (chỉ khi vùng kia lớn thêm ≥ 90 % diện tích vùng này: điểm trong sát biên có thể rơi vào dải cầu vừa nhập, karaoke HA1 mất 47,52)
+                    vung = vungSau.Where((d, i) =>
+                    {
+                        Point2d p = DiemTrongVong(vungTruoc[i], 0.001 / m);
+                        double a = Math.Abs(DienTichDaGiac(vungTruoc[i]));
+                        return !vungSau.Where((d2, j) => j != i && !TrongDaGiac(vungTruoc[j], p) && Math.Abs(DienTichDaGiac(d2)) - Math.Abs(DienTichDaGiac(vungTruoc[j])) >= 0.9 * a).Any(d2 => TrongDaGiac(d2, p));
+                    }).ToList();
                     if (nhapKc > 0) ed.WriteMessage("\n[TKPCCC] nhap_dai=" + nhapKc + " (khối cứng: dải ô mở hai bên cùng gian nhập vùng lớn, mảnh < 2,5 m² không tên nhập phòng kề).");
                     nenKhoiRai = null;
                 }

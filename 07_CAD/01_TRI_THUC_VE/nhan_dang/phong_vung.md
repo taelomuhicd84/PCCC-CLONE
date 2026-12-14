@@ -38,7 +38,9 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
 8. Người dùng chốt 14/12 (train vòng 2 trên DWG khung "Train": Hoàng Yến, nhà phố, Hoàng Anh 2, karaoke HA1; chi tiết
    `nhan_dang/train_vung_khoi_cung.md` mục 6), THẮNG luật 5 và 7(b) khi mâu thuẫn. Mã 14/12 (`KhoiCung.cs`): (a) bóng đầu tường về vùng NHỎ hơn
    (`Dai8a`; lan can mỏng chưa), (c) khi dải đầu khối rộng ≥ 3 m (`CatVongHanhLang`), (e) nội thất theo layer, nắp lòi ở khấc (`TuaMat`), không áp
-   `bo_ngoai_truc`; CHƯA: (b) hốc, (d) ô X tầng trên cùng, cửa không má, tường gen, bậc thang 2 nét (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   `bo_ngoai_truc`; 14/12 tối: (b) hốc (`Hoc8b`: miệng không cửa ≤ 3 m, mở trọn một phía, không chữ, chỉ mở ra hành lang đó), cửa không má là ranh
+   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); CHƯA: (d) ô X tầng trên cùng, lan can mỏng, tường gen, bậc thang 2 nét (việc kế
+   ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
