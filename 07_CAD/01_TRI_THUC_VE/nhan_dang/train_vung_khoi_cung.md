@@ -71,6 +71,14 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 21 | Khấc đổi bề dày tường bị coi là đầu tường, khép ngang phòng (luật 4) | nhà phố P.103 cắt ở y 6742, mảnh dưới 7 m² mất | đầu tường phải là đầu tự do; khấc nối tiếp mặt tường không khép |
 | 22 | Luật bỏ của PCCC_RAI cũ chạy sau khối cứng | karaoke T1 `bo_ngoai_truc` mất hành lang trên 36,18; HA2 T2 khu thang + X bỏ 2 khúc | đọc `dong` trong kq.json (`[TKPCCC] bo_...`); với khối cứng soát từng luật bỏ |
 | 23 | In `dong` của kq.json ra màn hình Windows | UnicodeEncodeError cp1252 | `PYTHONIOENCODING=utf-8` |
+| 24 | Đọc layer nội thất như nét kiến trúc | tủ bếp layer `NA_07. THIET BI` thành dải / cột, cắt P.104 ở y 11242 (14,38 / 19,18) | `LopBoKhoi` bỏ layer chứa THIET BI / THIẾT BỊ / NOI THAT / NỘI THẤT / FURN (14/12) |
+| 25 | Polyline tường lòi 2 mm khỏi mặt hatch ở khấc (nhà phố P.103) | nắp giả, cầu khép ngang phòng (14,03 / 21,11) | `TuaMat`: nắp LÒI 0,5–10 mm khỏi cạnh dài hơn của khối hatch / pl khác thì bỏ. Nắp nằm ĐÚNG trên cạnh đó vẫn là đầu tường (Hoàng Yến đầu tường V4: tai má cửa cùng mép; bỏ cả loại này thì mất cầu V4, nhưng lại hết méo karaoke L1 V1 107,36 ⇒ còn thiếu tiêu chí) |
+| 26 | Cắt 8c cho MỌI đầu cụm phòng | Hoàng Yến đầu trái (lối nối 1,35 m) chẻ hành lang trên đang chạy tiếp tới x 1529231 (V3 65,02) | 8c chỉ khi dải đầu khối rộng ≥ 3 m (sảnh); hẹp hơn là lối nối, cắt kéo cạnh dài như cũ |
+| 27 | Region hợp 2 đa giác chỉ chạm cạnh | lệch phần mm ⇒ ra 2 mặt, dải V4 không nhập được | lấn dải 1 mm vào vùng nhận rồi mới hợp (`Dai8a`) |
+| 28 | Coi chữ trong mặt là "tên phòng" | thẻ cửa D1 / Dw, ký hiệu TG (≥ 2 ký tự có chữ cái) cũng vào `n.Chu` ⇒ mọi mặt đều "có tên" | không dùng `n.Chu` để phân phòng có tên; hành lang theo chữ HÀNH LANG / SẢNH hoặc hình dải |
+| 29 | Coi mọi cầu nối 2 đầu tường thẳng hàng là ô cửa (luật 5) | lối đi 4,45 m dưới đầu tường V4 Hoàng Yến nhập vùng lớn | ô thẳng hàng > 3 m là lối đi: luật 8a (`CauMo`) |
+| 30 | Build / chạy test trên cây chung khi phiên khác đang sửa dở | `07_CAD/20_Tinh_PCCC/` chưa commit lỗi biên dịch; file UI sửa dở trỏ vào nó ⇒ `chay_thu.ps1` không build | bộ b4 lọc thư mục đó; `chay_thu.ps1` chạy trên worktree tạm (HEAD + đúng file mình sửa), `TKPCCC_DU_LIEU` trỏ cây chính |
+| 31 | Nét bậc thang (4 nét song song cách đều 250 mm) | thành tường 2 nét, nắp ở x 23722 bắn cầu xiên cắt P.101 nhà phố (5,52 / 8,30) | CHƯA sửa: nhận dãy nét cách đều là bậc thang, không làm tường; ranh P.101 / thang lấy theo gì thì soát |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
 - Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ

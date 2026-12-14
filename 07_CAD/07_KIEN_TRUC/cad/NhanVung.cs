@@ -4263,7 +4263,8 @@ namespace TKPCCC
             // "cach":"khoi" (luật 12/12, KhoiCung.cs): gian phòng = khối cứng + cầu khép từ má cửa; "cu" (mặc định) = cách dựng từ mọi nét như trước.
             string cach = LayChu(o, "cach", "cu");
             if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
-            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false)) : null;
+            // "hop" (khối cứng): chỉ đọc khối trong hộp — bản vẽ nhiều tờ đọc cả bản vẽ quá 75 s (bẫy 9 file train)
+            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), HopOp(g, o)) : null;
             List<List<Point2d>> ds = new List<List<Point2d>>();
             List<int> khepDai = new List<int>(), nhapDai = new List<int>();
             for (int i = 0; i < ps.Count; i++)

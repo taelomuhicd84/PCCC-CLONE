@@ -1324,3 +1324,12 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
   luôn 1 vùng (như karaoke); tầng trên cùng có X + mái che ⇒ vùng ôm cả khu. Hỏi thêm gộp hành lang để tối ưu: trả lời giữ tách đoạn thẳng, tối ưu ở
   bước rải (đầu ở ô giao dùng chung); xem 4 đầu báo mẫu Hoàng Yến: đạt TCVN 7568-14, góp ý chia đều (2 khoảng 10,2 m sát giới hạn).
 - Bộ đọc thêm `train/so.py`, `hop.py`; bẫy 19–23 vào file train. Chưa sửa mã: việc kế ở TIEN_DO.
+
+## 2026-12-14 chiều — Sửa mã vùng khối cứng theo luật 8 (một phần)
+- Bộ đo mới `12_KET_QUA/KHOI_CUNG_12_12/train/dich.py` (vùng máy so khung Train / mẫu tay), `b4/chay4.sh` (4 bản không ảnh), `b4/diem.py` (bấm điểm
+  `vung_tu_dong` khối cứng trong hộp, in cầu / khối); `vung_tu_dong` nhận `"hop"` để đọc khối trong hộp.
+- Sửa: nội thất theo layer (P.104 nhà phố khớp 19,18), nắp lòi ở khấc (`TuaMat`), khối cứng không áp `bo_ngoai_truc` (karaoke T1 hành lang trên + dưới
+  khớp), 8c dải đầu khối ≥ 3 m một vùng (Hoàng Yến dải phải 95,46; lối nối trái giữ), 8a bóng đầu tường về vùng nhỏ hơn (Hoàng Yến V4 31,45 khớp).
+- Thử rồi bỏ: TuaMat cho mọi nắp sát cạnh dài (mất cầu V4 Hoàng Yến), 8c mọi đầu cụm (chẻ hành lang trái Hoàng Yến), phân "phòng có tên" theo chữ
+  (thẻ cửa D1 / Dw cũng là chữ), lan can mỏng theo 8a (khi chưa có 8d thì về khu X sai). Bẫy 24–31 vào file train.
+- `chay_thu.ps1` 317 ĐẠT / 6 LỖI (5 cũ + `kcrv` đổi số theo 8c / 8a, chờ soát), `thu_mcp.ps1` TẤT CẢ ĐẠT. Còn 8b, 8d, lỗi nhà phố, karaoke: TIEN_DO.

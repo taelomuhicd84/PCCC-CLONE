@@ -8,6 +8,26 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 14/12 chiều: SỬA MÃ khối cứng theo luật 8 — XONG một phần (8a bóng đầu tường, 8c, 8e nội thất / khấc / ngoài trục); việc kế bên dưới
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): (1) layer chứa THIET BI / NOI THAT / FURN không đọc khối;
+  (2) `TuaMat`: nắp LÒI 0,5–10 mm khỏi cạnh dài hơn của khối hatch / pl khác không phải đầu tường; (3) khối cứng không áp `bo_ngoai_truc`;
+  (4) `CatVongHanhLang` 8c: dải đầu khối ≥ 3 m thì cắt theo đường đầu cụm (lối nối < 3 m cắt như cũ); (5) `Dai8a` + `CauMo`: bóng đầu tường (cầu
+  không nối 2 đầu tường thẳng hàng, hoặc ô > 3 m) giữa 2 vùng về vùng NHỎ hơn (chỉ ở `rai_phong` / PCCC_RAI); (6) `vung_tu_dong` nhận `"hop"` (đọc khối
+  trong hộp), `ds_khoi` khi xem lọc theo hộp.
+- Đo bằng `12_KET_QUA/KHOI_CUNG_12_12/train/dich.py <ten>` (so vùng máy với khung Train / mẫu tay), chạy nhanh 4 bản `b4/chay4.sh` (≈ 1 phút, không ảnh):
+  Hoàng Yến 23/26 (V4 31,45 khớp; V3 106,87, V16 89,06, dải phải 95,46 theo 8c — khung Train chưa có 8c; còn hốc 8b); HA2 T2 12/14 (8d, lan can chưa);
+  karaoke T1 11/14 (hành lang trên 36,18 + dưới 26,61 khớp; dải trái ra 47,88 + 18,92 chưa thành 66,88; 17,33 + 9,52 gộp 24,10; thừa 4,60 ở 84640,43055);
+  karaoke L1 10/14 (V1 107,36 méo còn — bẫy 25); nhà phố T1 1/9 (P.104 khớp; P.103 21,35 / 21,11 do LamGon kéo ra mặt khấc; còn bậc thang, gen, cửa không má…).
+- Bộ thử (worktree tạm HEAD + 3 file, bẫy 30): `chay_thu.ps1` 317 ĐẠT / 6 LỖI = 5 cũ + ca `kcrv` (`12_KET_QUA/KHOI_CUNG_12_12/buoc8_chay_thu.txt`):
+  ca 2 (hành lang vòng 3,8 m) ra `44.85,44.85,62.16,62.16,62.64,62.64` đúng luật 8c (cũ 23,55 ×2 + 83,47 ×2) ⇒ sửa số mong đợi; ca 1 ra `18.42,20.2`
+  (cũ 20,02: +0,18 = một dải 0,1 × 1,8 m vào vùng 20,02) ⇒ soát: 8a đúng hay đụng luật 6 mảnh nhỏ. `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc8_thu_mcp.txt`).
+- TIẾP (phiên mới, theo thứ tự): (a) soát ca `kcrv` 1 rồi sửa số mong đợi 2 ca trong `chay_thu.ps1`; (b) 8b hốc Hoàng Yến V16 (2 hốc 1,27 + 1,03,
+  x 1533033..1534031): cần ranh theo cửa không má (cửa WC ở y 263982 và 261339, bản lề ở x 1534031) rồi mặt không tên chỉ có một miệng không cửa
+  ra hành lang thì nhập hành lang; (c) 8d HA2 T2 khu thang + X 74,93, rồi lan can 60 mm (vách 2 nét mỏng) về hành lang; (d) nhà phố: bậc thang 2 nét
+  (bẫy 31, P.101 5,52 / 8,30), tường gen (10,17 / 9,85), cửa *U83 không má (5,43 gộp P.102), P.giặt 2,73 / 3,71, hành lang trái 14,30 / 15,52, hành lang
+  phải mất (`bo_wc_hinh` 5,4), V6 5,30 thừa, P.103 LamGon lấn khấc 0,24; (e) karaoke T1 dải trái + phải, L1 V1 méo; (f) chạy 8 bản `b4/ban.py`,
+  `chay_thu.ps1` + `thu_mcp.ps1`, review `cad-review`, xuất DXF `dxf/ra_dxf.py` cho người dùng train vòng 3. Không đổi mặc định PCCC_RAI.
+
 ## 14/12: TRAIN vùng khối cứng vòng 2 — ĐỌC XONG 4 bản + người dùng CHỐT luật; việc kế: SỬA MÃ
 - Người dùng sửa `12_KET_QUA/KHOI_CUNG_12_12/dxf/{hoangyen,nhapho,hoanganh2}_khoi_cung.dwg` (khung "Train"/"TRAIN"; trường học có khung nhưng chưa sửa).
   Kết quả đọc từng bản + số đích: `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 6. Luật mới: `phong_vung.md` khối cứng điểm 8 (a)–(e).
