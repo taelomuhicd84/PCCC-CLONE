@@ -20,6 +20,7 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   nên `dich.py` vẫn báo LECH V3 / V16 / dải phải); HA2 T2 12/14 (472,01); karaoke T1 11/14 (363,27), L1 10/14 (305,27); nhà phố T1 1/9 (99,51;
   P.103 21,48, trước 21,35 — soát ở (d)). Không lùi số vùng khớp so với c9a4b73.
 - Bộ thử (worktree tạm HEAD + 3 file, bẫy 30): `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ baseline, ca `kcrv` ĐẠT (`12_KET_QUA/KHOI_CUNG_12_12/buoc9_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc9_thu_mcp.txt`).
+- 14/12 ~14:20: phiên (c)–(f) mở, usage 5 giờ 92 % nên dừng trước khi sửa mã; build lại + `chay4.sh hoanganh2` xác nhận baseline HA2 T2 12/14 (59,51 / 59,94; 35,15 + 6,14 / 74,93). Reset 14:50 tự chạy tiếp từ (c).
 - VIỆC KẾ (phiên mới, theo thứ tự; công cụ như mục dưới):
   (c) 8d HA2 T2 (tầng trên cùng): máy ra ô X 35,15 [x 2165606..2171906, y -472607..-467028] + 23,08 [y -476468..-472607] + 2 mảnh sảnh thang vụn
       2,2 (`sanh_thang_bo_vun` y -465248), log `thong_tang=1 m2=64.3(6.3x10.2)@2168756,-471128`; đích 74,93 = x 2165606..2171906 × y -476228..-464334

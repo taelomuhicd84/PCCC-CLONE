@@ -1343,3 +1343,6 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Thử rồi bỏ: bỏ nắp "góc chữ L" của cặp 2 nét (`GocL`: HA2 mất 2 hành lang, karaoke L1, nhà phố); 8b không giới hạn miệng / hình (V4 Hoàng Yến, sảnh vào
   karaoke bị nuốt). Bẫy 32–38 vào file train. Bộ thử: `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ baseline, ca `kcrv` ĐẠT (`12_KET_QUA/KHOI_CUNG_12_12/buoc9_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc9_thu_mcp.txt`). Việc kế (c)–(f): TIEN_DO 07_CAD.
 
+
+## 2026-12-14 ~14:20 — khối cứng (c)–(f): tạm dừng 92 % usage 5 giờ
+Phiên mở, đọc luật 8 + TIEN_DO + bẫy 1–38; build lại, `chay4.sh hoanganh2` xác nhận baseline HA2 T2 12/14. Chưa sửa mã. Reset 14:50 tự làm tiếp từ (c) 8d.
