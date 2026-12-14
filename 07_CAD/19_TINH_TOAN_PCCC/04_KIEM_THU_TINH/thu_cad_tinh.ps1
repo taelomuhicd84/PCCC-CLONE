@@ -33,7 +33,7 @@ $env:TKPCCC_TT_DIR = $G19
 $js = Get-Content -Raw -Encoding UTF8 "$G19\03_DU_LIEU_TINH\thuy_luc_7336.json" | ConvertFrom-Json
 $KT50 = [double](@($js.b2 | Where-Object { $_.loai -eq 'khi_nuoc' -and $_.dn -eq 50 -and $_.mac_dinh })[0].kt)
 
-function Chay([string]$ten, [string[]]$dong) {
+function Chay([string]$ten, [string[]]$dong, [string]$mongLoi = '') {
   $scr = @('INSUNITS', '4', 'NETLOAD', "`"$T\dll\TKPCCC.Cad.dll`"", 'NETLOAD', "`"$T\dll\ThuCadTinh.dll`"",
     '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $dong + @('_.QSAVE')
   ($scr -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
@@ -42,7 +42,10 @@ function Chay([string]$ten, [string[]]$dong) {
   if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; Write-Host "LOI   $ten (accoreconsole qua 5 phut: $T\$ten.out.txt)"; $script:loi++; return @() }
   $out = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$ten.out.txt")) -replace "`0", ''
   $sai = @($out -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L.i: ' -or $_ -match '\[THU\] LOI' })
-  Kiem ($sai.Count -eq 0) "F $ten khong ngoai le / loi lenh" ($sai -join ' | ')
+  if ($mongLoi) {
+    $dung = @($sai | Where-Object { $_ -match $mongLoi })
+    Kiem ($sai.Count -ge 1 -and $dung.Count -eq $sai.Count) "F $ten chi loi mong doi ($mongLoi)" ($sai -join ' | ')
+  } else { Kiem ($sai.Count -eq 0) "F $ten khong ngoai le / loi lenh" ($sai -join ' | ') }
   return @($out -split "`r?`n" | Where-Object { $_ -match '\[(TKPCCC_TT|THU)\] ' } | ForEach-Object { $_.Substring($_.IndexOf('[')) })
 }
 # dong "[TKPCCC_TT] <viec> ..." (lenh plugin) / "[THU] <viec> ..." (DLL thu); dau phay giu mang 1 phan tu khi tra ve
@@ -91,6 +94,8 @@ if ($sd.Count -eq 2 -and $ks.Count -eq 2) {
   Kiem ([int](Truong $ks[0] 'n') -eq $ve1) "E so entity so do = ve (dem ca Table)" "$($ks[0]) ve=$ve1"
   Kiem ([int](Truong $sd[1] 'xoa') -eq $ve1) "E ve lai: xoa = ve lan truoc" $sd[1]
   Kiem ((Truong $ks[1] 'n') -eq (Truong $ks[0] 'n')) "E tong entity so do khong doi" "$($ks[0]) / $($ks[1])"
+  # ban ve mm, ti le 1:100, LTSCALE 1: ti le net vung = 100 (gach DASHED in 12,7 mm), Plinegen bat
+  Kiem ((Gan (Truong $ks[0] 'vung_lts') 100 1e-9) -and (Truong $ks[0] 'vung_plinegen') -eq 'True') "E vung tinh: ti le net 100, Plinegen" $ks[0]
 } else { Kiem $false "E SODO" "dong SODO: $($sd.Count), KIEMSODO: $($ks.Count)" }
 $v = Dong $d1 'VUNG'
 Kiem ($v.Count -eq 1 -and (Truong $v[0] 'cach') -eq 'DaGiac') "G PCCC_TT_VUNG doi vung" ($v -join '; ')
@@ -127,6 +132,11 @@ if ($k.Count -eq 4 -and $q.Count -eq 4) {
 } else { Kiem $false "C/H KQ" "co $($k.Count) dong KQ, $($q.Count) dong QUET (mong 4, 4)" }
 $tt = DongThu $d3 'TRANGTHAI'
 Kiem ($tt.Count -eq 1 -and $tt[0] -match 'TuHopThoai=False') "H sau lenh TuHopThoai = false" ($tt -join '; ')
+
+# ===== Lan 3b: C0 dong lenh - tang 1 Enter (ca ban ve) roi Co them tang: phai dung lenh, khong quet =====
+$d5 = Chay 'c0' @('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC', '', '', '0', 'Co', '95000,-10000', '130000,10000', '100000,0', '3,6', '', 'Khong', '', '', '') 'khung'
+$q = Dong $d5 'QUET'; $k = Dong $d5 'KQ'
+Kiem ($q.Count -eq 0 -and $k.Count -eq 0) "C0 tang 1 khong khung + them tang: dung lenh, khong QUET / KQ" "QUET $($q.Count), KQ $($k.Count)"
 
 # ===== Lan 4: D gan XData =====
 $d4 = Chay 'd' (@('THU_TT_DUNG', 'D', 'PCCC_TT_THUYLUC') + $moi1 + @('') +

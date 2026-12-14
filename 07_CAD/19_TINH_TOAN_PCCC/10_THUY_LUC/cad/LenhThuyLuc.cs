@@ -31,7 +31,10 @@ namespace TKPCCC
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
             string banVe = doc.Name ?? "";
             DuLieuQuet cu = PhienThuyLuc.DuLieu != null && string.Equals(PhienThuyLuc.BanVe, banVe, StringComparison.OrdinalIgnoreCase) ? PhienThuyLuc.DuLieu : null;
+            KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
             double heSo = HeSoMet(db);
+            if (db.Insunits == UnitsValue.Inches || db.Insunits == UnitsValue.Feet)
+                ed.WriteMessage("\n[TKPCCC] Cảnh báo: INSUNITS = " + db.Insunits + " — bản vẽ vẽ theo mm / m thì đặt INSUNITS 4 hoặc 6 rồi quét lại (chiều dài ống, Stt đổi theo hệ số này).");
 
             List<TangQuet> tang;
             double[] nguon = null, nguonHong = null;
@@ -70,7 +73,7 @@ namespace TKPCCC
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThuyLuc.DatMoi(dq);
-            TT_In(ed, "QUET", PhienThuyLuc.DongQuet());
+            TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));
             TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
             if (TT_MoUi("10")) return;
             TT_TinhVaIn(ed); // không có UI (accoreconsole): tính với tham số mặc định + file ghi đè
@@ -116,11 +119,10 @@ namespace TKPCCC
                 TangQuet t = tang[i];
                 t.Chi = i;
                 if (string.IsNullOrEmpty(t.Ten)) t.Ten = "Tầng " + (i + 1);
-                if (double.IsNaN(t.CaoSan)) return "Thiếu cao độ sàn của " + t.Ten + " (thẻ Tầng).";
-                if (double.IsNaN(t.CaoOng)) return "Thiếu cao độ tim ống so với sàn của " + t.Ten + " (thẻ Tầng).";
-                if (tang.Count > 1 && t.Khung == null) return t.Ten + " chưa chọn khung: nhiều tầng thì mỗi tầng phải có khung riêng (nút Chọn trên bản vẽ…).";
             }
-            return "";
+            int iThieu;
+            string loi = PhienThuyLuc.ThieuTang(tang, out iThieu);
+            return loi == "" ? "" : loi + " (thẻ Tầng).";
         }
 
         /// Câu 1–4 của mục 1.2. truoc: bảng tầng lần trước cùng bản vẽ (null = lần đầu) ⇒ mặc định = câu trả lời lần trước, Enter = giữ.
@@ -160,8 +162,12 @@ namespace TKPCCC
                 string them = TT_HoiTu(ed, "Thêm tầng [Co/Khong] <" + (truoc != null && i + 1 < truoc.Count ? "Co" : "Khong") + ">: ",
                     new string[] { "Co", "Khong" }, truoc != null && i + 1 < truoc.Count ? "Co" : "Khong");
                 if (them != "Co") break;
+                // Enter = cả bản vẽ chỉ hợp một tầng (mục 1.2): Khung null chứa mọi điểm, TT_TimTang / TT_DiemChung sẽ gán mọi thứ vào tầng này
+                if (t.Khung == null) throw new System.Exception(t.Ten + " chưa có khung (Enter = cả bản vẽ chỉ dùng cho một tầng): nhiều tầng thì chọn khung riêng cho mọi tầng, chạy lại lệnh (bản vẽ không đổi)");
                 if (i >= 49) throw new System.Exception("quá 50 tầng, dừng lệnh (bản vẽ không đổi)");
             }
+            string loi = TT_KiemBangTang(ds); // cùng luật đường hộp thoại (tầng "giữ" lần trước có thể không có khung)
+            if (loi != "") throw new System.Exception(loi + " Dừng lệnh (bản vẽ không đổi).");
             return ds;
         }
 

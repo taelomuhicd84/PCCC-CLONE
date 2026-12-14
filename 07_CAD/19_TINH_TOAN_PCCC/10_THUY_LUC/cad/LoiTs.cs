@@ -17,14 +17,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static double P1_MAX { get { return Bang7336.Nguong("p_dau_max"); } }
         static double CUC_BO { get { return Bang7336.Nguong("cuc_bo_ti_le"); } }
         static double KHOANG_MIN { get { return Bang7336.Nguong("kc_dau_min"); } }
-        static double T_NGOAI_H { get { return Bang7336.Nguong("t_ngoai_nha_h"); } } // chỉ khi SuaR4
+        internal static double T_NGOAI_H { get { return Bang7336.Nguong("t_ngoai_nha_h"); } } // chỉ khi SuaR4
         // Hằng KHÔNG phải trị số quy chuẩn (giữ như lõi TS):
         const double P1_MIN = 0.05;     // Hmin 5 m.c.n theo catalogue hãng — CHƯA CÓ NGUYÊN VĂN văn bản (như TS)
         const double M_MPA = 101.972;   // m cột nước / MPa như lõi web (Excel mẫu)
-        const double Q_TIA_H6_MD = 2.5; // q tối thiểu 1 tia Bảng H.5/H.6 mặc định — quy tắc người dùng 01/11 (như TS)
+        internal const double Q_TIA_H6_MD = 2.5; // q tối thiểu 1 tia Bảng H.5/H.6 mặc định — quy tắc người dùng 01/11 (như TS)
         const double L_VOI_MD = 20;     // cuộn vòi mặc định — quy tắc người dùng 29/10 (như TS)
         const double T_NGOAI_H_TS = 2;  // lõi TS (Excel mẫu): ngoài nhà 2 h — chỉ khi SuaR4 = false
-        const double T_PHUT_MD = 60;    // bể khi không tra được nhóm (như TS: 60 phút)
+        internal const double T_PHUT_MD = 60;    // bể khi không tra được nhóm (như TS: 60 phút)
         // Điểm kiểm đường đặc tính bơm (tập huấn C07 tr.37) — CHƯA CÓ NGUYÊN VĂN văn bản; chỉ hiện ở chế độ tính nhanh như web
         const double BOM_Q150 = 1.5, BOM_H65 = 0.65, BOM_H140 = 1.4;
 
@@ -46,6 +46,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ts.CanCu = ts.CanCu.StartsWith("TCVN 7336:2021 Bảng 3") ? "TCVN 7336 Bảng 3" : "TCVN 7336 Bảng 1";
             return ts;
         }
+
+        // Ω_max 12/9 không có trong Bảng 1 TCVN 7336 (chuỗi TS giữ nguyên khi SuaR4 = false để khớp ca vàng)
+        public const string CC_OMEGA = "quy tắc người dùng 05/11, tập huấn C07 — CHƯA CÓ NGUYÊN VĂN TCVN";
 
         // ===== F2 ===== (JS parseFloat(nhom) < 4 ? 12 : 9 — tập huấn C07 tr.21, CHƯA CÓ NGUYÊN VĂN TCVN)
         public static double OmegaMax(string nhom)
@@ -258,20 +261,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double qMin1 = h != null ? (double.IsNaN(h.QTiaH6) ? Q_TIA_H6_MD : h.QTiaH6) : 0;
             double QHR6 = h != null ? h.SoTia * qMin1 : 0;
             double Qn = Z0(sl.QNgoai);
-            double Qbom = Math.Max(Qsp + QVT, sl.QMin + QHR6 + Qn);
+            double Qbom = Math.Max(Qsp + QVT, sl.QMin + QHR6 + Qn);   // TS (SuaR4 = false): Qn chỉ ở nhánh sau
 
             string cbBe = null;
             double be;
             if (!sua) be = Qbom * 3.6 + Qn * T_NGOAI_H_TS * 3.6;
             else
             {
+                // SuaR4: bơm chung = tổng từng hệ (B.3.8, QCVN 10 H.1.5.3) như HongBom; bể trong nhà theo QbomTrong, KHÔNG trừ Qn
+                double QbomTrong = Math.Max(Qsp + QVT, sl.QMin + QHR6);
+                Qbom = QbomTrong + Qn;
                 double t = TPhutNhom(sl.Nhom);
                 if (double.IsNaN(t))
                 {
                     t = T_PHUT_MD;
                     cbBe = "Không tra được thời gian phun theo nhóm \"" + sl.Nhom + "\" (Bảng 1, B.3.15): tạm t = 60 phút cho thể tích bể";
                 }
-                be = 3.6 * (t / 60) * (Qbom - Qn) + 3.6 * T_NGOAI_H * Qn;          // B.3.15 + QCVN 10 H.1.3.3
+                be = 3.6 * (t / 60) * QbomTrong + 3.6 * T_NGOAI_H * Qn;          // B.3.15 + QCVN 10 H.1.3.3
             }
 
             // ----- vận tốc + dòng đoạn -----
@@ -334,7 +340,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (Qsp < sl.QMin) cb.Add("KHÔNG ĐẠT: Q sprinkler " + F(Qsp, 2) + " < Qmin " + Js(sl.QMin) + " (B.3.1)");
             double omMax = OmegaMaxRegex(sl.Nhom), Stt = double.IsNaN(sl.STt) ? sl.S : sl.STt;
             if (Co(Stt) && Co(sl.N) && Stt / sl.N > omMax + 1e-9)
-                cb.Add("Ω = Stt/n = " + F(Stt / sl.N, 2) + " m2 > " + Js(omMax) + " m2 (TCVN 7336 Bảng 1): tăng số đầu");
+                cb.Add("Ω = Stt/n = " + F(Stt / sl.N, 2) + " m2 > " + Js(omMax) + " m2 (" + (sua ? CC_OMEGA : "TCVN 7336 Bảng 1") + "): tăng số đầu");
             if (sl.VtRieng && QVT != 0) cb.Add("Mạch họng vách tường riêng: kiểm riêng cột áp bơm cho mạch họng (PVT + tổn thất mạch họng + Z)");
             if (h != null && h.QTia + 1e-9 < qMin1)
                 cb.Add("Lăng phun " + Js(h.QTia) + " l/s (Bảng H.7) < tối thiểu " + Js(qMin1) + " l/s/tia (Bảng H.5/H.6): chọn đường kính lăng hoặc chiều cao tia đặc lớn hơn");
@@ -366,7 +372,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             return v;
         }
-        static double TPhutNhom(string nhom)
+        internal static double TPhutNhom(string nhom)
         {
             string ma = Bang7336.MaNhom(nhom);
             if (ma == "") return double.NaN;

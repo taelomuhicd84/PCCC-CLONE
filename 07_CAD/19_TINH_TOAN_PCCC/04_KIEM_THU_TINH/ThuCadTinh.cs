@@ -91,6 +91,7 @@ namespace TKPCCC.ThuTinh
         void KiemSoDo(Editor ed)
         {
             int n = 0; double xmin = double.MaxValue;
+            string vung = ""; // polyline vùng tính: tỉ lệ nét + Plinegen (gạch DASHED in đúng cỡ)
             using (tr = db.TransactionManager.StartTransaction())
             {
                 BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
@@ -104,11 +105,14 @@ namespace TKPCCC.ThuTinh
                     rb.Dispose();
                     if (!laSoDo) continue;
                     n++;
+                    Polyline pl = e as Polyline;
+                    if (pl != null && pl.Layer == "PCCC_TT_SD_VUNG" && vung == "")
+                        vung = " vung_lts=" + pl.LinetypeScale.ToString("R", CultureInfo.InvariantCulture) + " vung_plinegen=" + pl.Plinegen;
                     try { xmin = Math.Min(xmin, e.GeometricExtents.MinPoint.X); } catch (System.Exception) { }
                 }
                 tr.Commit();
             }
-            ed.WriteMessage("\n[THU] SODO n=" + n + " xmin=" + xmin.ToString("R", CultureInfo.InvariantCulture));
+            ed.WriteMessage("\n[THU] SODO n=" + n + " xmin=" + xmin.ToString("R", CultureInfo.InvariantCulture) + vung);
         }
 
         // ---------------- dựng hình ----------------
@@ -204,6 +208,12 @@ namespace TKPCCC.ThuTinh
                 Chuoi(x, 0, 0, 1, new double[] { 1000, 2000, 2400 }, new int[] { 40, 40, 32 });
             }
             Van(x, 0);
+            // ống luồn dây báo cháy (lệnh PCCC_ONG mã ONG_LUON ⇒ layer PCCC_ONG_LUON) cắt 3 nhánh trái: KHÔNG được quét thành ống nước
+            Layer("PCCC_ONG_LUON");
+            Polyline lu = new Polyline();
+            lu.AddVertexAt(0, new Point2d(-500, -500), 0, 0, 0); lu.AddVertexAt(1, new Point2d(10000, -500), 0, 0, 0);
+            lu.Layer = "PCCC_ONG_LUON";
+            Them(lu);
         }
 
         // B: vòng DN100 20 × 10 m, nguồn (cụm van) ở góc (0,0), một hàng 4 đầu DN32 rẽ ở giữa cạnh x = 20 m.

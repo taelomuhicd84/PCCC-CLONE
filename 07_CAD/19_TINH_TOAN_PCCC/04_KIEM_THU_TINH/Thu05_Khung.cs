@@ -292,6 +292,39 @@ namespace TKPCCC.TinhToan
             k.Dung("K-PNG MauAci(7) trắng, lạ ⇒ xám", VeGdi.MauAci(7).ToArgb() == Color.White.ToArgb() && VeGdi.MauAci(77).R == VeGdi.MauAci(77).G);
             byte[] r = VeGdi.Png(new MoHinh3D(), PhepChieu.Xoay(-45, 30), 50, 40);
             k.Dung("K-PNG mô hình rỗng không lỗi", r != null && r.Length > 0);
+
+            // nhãn chữ thường trùng điểm số nút (đầu chủ đạo) KHÔNG bị bỏ: thêm nhãn ⇒ ảnh khác
+            MoHinh3D cd = MoHinhMau();
+            Nhan3 t = new Nhan3(); t.Chu = "Đầu chủ đạo (1): q1 = 2,16 l/s"; t.X = 10; t.Y = 5; t.Mau = 7;
+            cd.Nhan.Add(t);
+            byte[] a1 = VeGdi.Png(MoHinhMau(), PhepChieu.TrucDoXien(45, 0.5), 400, 300), a2 = VeGdi.Png(cd, PhepChieu.TrucDoXien(45, 0.5), 400, 300);
+            bool khac = a1.Length != a2.Length;
+            for (int i = 0; !khac && i < a1.Length; i++) if (a1[i] != a2[i]) khac = true;
+            k.Dung("K-PNG nhãn đầu chủ đạo trùng điểm số nút vẫn vẽ", khac);
+
+            // zoom quá lớn (toạ độ ~1e10 px): Ve không ném OverflowException, không treo; TrongGioi báo vượt
+            MoHinh3D vz = MoHinhMau();
+            VungDaGiac3 vg = new VungDaGiac3(); vg.Mau = 1;
+            vg.Dinh.Add(new double[] { 0, 0, 0 }); vg.Dinh.Add(new double[] { 10, 0, 0 }); vg.Dinh.Add(new double[] { 10, 5, 0 });
+            vz.Vung.Add(vg);
+            PhepChieu pz = PhepChieu.TrucDoXien(45, 0.5);
+            Rectangle kz = new Rectangle(0, 0, 200, 150);
+            VeGdi.VuaKhung(vz, pz, kz, 10);
+            k.Dung("K-PNG TrongGioi sau VuaKhung", VeGdi.TrongGioi(vz, pz, VeGdi.GIOI_PX / 2));
+            pz.TiLe *= 1e9; pz.DichU = -pz.TiLe * 5; pz.DichV = -pz.TiLe * 2;
+            k.Dung("K-PNG TrongGioi zoom 1e9 ⇒ vượt", !VeGdi.TrongGioi(vz, pz, VeGdi.GIOI_PX / 2));
+            DateTime t0 = DateTime.Now;
+            try
+            {
+                using (Bitmap bz = new Bitmap(200, 150))
+                using (Graphics gz = Graphics.FromImage(bz))
+                {
+                    gz.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                    VeGdi.Ve(gz, vz, pz, kz, false, null);
+                }
+                k.Dung("K-PNG zoom 1e9: Ve không lỗi, < 2 s", (DateTime.Now - t0).TotalSeconds < 2, (DateTime.Now - t0).TotalSeconds + " s");
+            }
+            catch (Exception ex) { k.Loi("K-PNG zoom 1e9: Ve ném lỗi", ex.GetType().Name + ": " + ex.Message); }
         }
     }
 }

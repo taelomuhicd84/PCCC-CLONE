@@ -339,8 +339,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 k.Dung("T-R4 (ii) vMax > 8,2843 (TS)", moi.VMax > cu.VMax && cu.VMax > 8.284 && cu.VMax < 8.285, "moi=" + moi.VMax + ", cu=" + cu.VMax);
             }
             // (iii) T2, T3: Qsp, PJ không đổi; PB bỏ P_van (CongPVan = false); bể theo Bảng 1 + ngoài nhà 3 h
-            R4iii(k, "T2", CaMau.Mau(), "3");
-            R4iii(k, "T3", CaMau.KhoLanh(), "1");
+            // số tay T2 (10_THUY_LUC.md TT4, nhóm 3 t = 60 phút, Qn = 10): Qbơm = 155,522396 + 5,2 + 10; bể = 3,6·160,722396 + 3,6·3·10
+            R4iii(k, "T2", CaMau.Mau(), "3", 170.722396, 686.600626);
+            R4iii(k, "T3", CaMau.KhoLanh(), "1", double.NaN, double.NaN);
+            // (iii-b) cảnh báo Ω > Ω_max: TS giữ chữ "Bảng 1"; SuaR4 ghi đúng nguồn (Ω_max không có trong Bảng 1 TCVN 7336)
+            {
+                TsSoLieu g = CaMau.Mau(); g.Nhom = "Nhóm 2"; g.STt = 120; g.N = 8;
+                string cuCb = string.Join("; ", LoiTs.TinhThuyLuc(g).CanhBao.ToArray());
+                g.SuaR4 = true;
+                string moiCb = string.Join("; ", LoiTs.TinhThuyLuc(g).CanhBao.ToArray());
+                k.Chua("T-R4 (iii-b) TS: Ω 15 > 12 (TCVN 7336 Bảng 1)", cuCb, "m2 > 12 m2 (TCVN 7336 Bảng 1)");
+                k.Chua("T-R4 (iii-b) SuaR4: Ω_max CHƯA CÓ NGUYÊN VĂN", moiCb, "m2 > 12 m2 (" + LoiTs.CC_OMEGA + ")");
+                k.Dung("T-R4 (iii-b) SuaR4: không trích Bảng 1 cho Ω", !moiCb.Contains("m2 (TCVN 7336 Bảng 1)"), moiCb);
+            }
             // (iv) L6
             {
                 TsSoLieu s = CaMau.Mau(); s.NhanhPhai = null; s.DoiXungChu = null; s.DoiXung = false;
@@ -377,7 +388,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (HangB2 h in Bang7336.CacHangB2(null, d.Dn))
                     if (!double.IsNaN(d.Kt) && h.Kt == d.Kt) d.D = h.Od - 2 * h.Day;
         }
-        static void R4iii(ThuKiem k, string ten, TsSoLieu s, string nhom)
+        static void R4iii(ThuKiem k, string ten, TsSoLieu s, string nhom, double qbomTay, double beTay)
         {
             s.Nhom = nhom; s.PVan = 0.03; s.QNgoai = 10;
             TsKetQua cu = LoiTs.TinhThuyLuc(s);
@@ -391,7 +402,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.So(ca + " PB = PB(TS) − P_van", moi.PB, cu.PB - 0.03, 1e-12);
             k.So(ca + " PB (cộng P_van) = PB(TS)", moiVan.PB, cu.PB, 1e-12);
             double t = LoiTs.ThongSoNhom(nhom, double.NaN).TPhut;
-            k.So(ca + " bể = 3,6·(t/60)·(Qbơm − Qngoài) + 10,8·Qngoài", moi.BeM3, 3.6 * (t / 60) * (moi.Qbom - 10) + 10.8 * 10, 1e-12);
+            // nhánh Qsp + QVT thắng (Qsp ≫ Qmin): bơm chung = trong nhà + ngoài nhà (B.3.8, QCVN 10 H.1.5.3), bể trong nhà KHÔNG trừ Qngoài
+            k.So(ca + " Qbơm = Qsp + QVT + Qngoài", moi.Qbom, moi.Qsp + moi.QVT + 10, 1e-12);
+            k.So(ca + " bể = 3,6·(t/60)·(Qsp + QVT) + 10,8·Qngoài", moi.BeM3, 3.6 * (t / 60) * (moi.Qsp + moi.QVT) + 10.8 * 10, 1e-12);
+            if (!double.IsNaN(qbomTay)) k.So(ca + " Qbơm = " + qbomTay + " (tính tay)", moi.Qbom, qbomTay, 1e-8);
+            if (!double.IsNaN(beTay)) k.So(ca + " bể = " + beTay + " m³ (tính tay)", moi.BeM3, beTay, 1e-8);
             bool coPVan = false;
             foreach (string c in moi.CanhBao) if (c.Contains("ghi P_van")) coPVan = true;
             k.Dung(ca + " không còn cảnh báo \"ghi P_van\"", !coPVan);
@@ -495,6 +510,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.Dung("B-TRA (7; 4; 2) Loi", Bang7336.TraNhom("7", 4, 2).Loi != "");
             k.Dung("B-TRA (4.2; 4) Loi", Bang7336.TraNhom("4.2", 4, double.NaN).Loi != "");
             k.Chua("B-TRA (1; 21) Loi Bảng 3", Bang7336.TraNhom("1", 21, double.NaN).Loi, "Bảng 3");
+            k.Chua("B-TRA (5; 24; 3) Loi ngoài 5.2.2", Bang7336.TraNhom("5", 24, 3).Loi, "5.2.2");
+            k.Chua("B-TRA (5; 20,5; 3) Loi ngoài 5.2.2", Bang7336.TraNhom("5", 20.5, 3).Loi, "5.2.2");
+            t = Bang7336.TraNhom("5", 20, 3);
+            k.Dung("B-TRA (5; 20; 3) cận trên 20 m vẫn tính, HeSo 1,5", t.Loi == "" && Math.Abs(t.HeSo - 1.5) < 1e-12, "Loi=" + t.Loi + " HeSo=" + t.HeSo);
             k.Dung("B-TRA (5; 4; 6) h_x > 5,5 ⇒ Loi", Bang7336.TraNhom("5", 4, 6).Loi != "");
             k.Dung("B-TRA (5; 4; rỗng) thiếu h_x ⇒ Loi", Bang7336.TraNhom("5", 4, double.NaN).Loi != "");
             k.So("B-TRA HeSoPlA(2; > 1400) = 1,5", Bang7336.HeSoPlA("2", "tren_1400"), 1.5, 1e-12);
@@ -756,6 +775,47 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool tt = false;
             foreach (PhepKiem p in s2.Kiem) if (p.CanCu.Contains("B.3.13") && p.Muc == MucDat.ThongTin) tt = true;
             k.Dung("P-TB SuaR4 ⇒ dòng thông tin B.3.13 (không cộng P_van)", tt);
+            // sửa vòng 1: mọi bước thay SỐ (không để ký hiệu v_max / QBmin / PJ), v_max ghi Q và d của đoạn
+            foreach (SoTinh x in new SoTinh[] { so, s2 })
+            {
+                string bad = "";
+                foreach (BuocTinh b in x.Buoc)
+                {
+                    if (b.ThaySo.Contains("QBmin") || b.ThaySo.Contains("NaN") || b.ThaySo.StartsWith("v_max") || b.CongThuc == "PJ") bad += b.Ten + ": " + b.ThaySo + " | ";
+                    if (b.Ten == "Vận tốc lớn nhất" && !b.ThaySo.StartsWith("v = 4·")) bad += b.Ten + ": " + b.ThaySo + " | ";
+                }
+                k.Dung("P-TB thay số đủ (v_max, Qbơm, PJ) — " + (x == so ? "MAU" : "GOC SuaR4"), bad == "", bad);
+            }
+            BuocTinh bq = null, bj = null;
+            foreach (BuocTinh b in so.Buoc) { if (b.Ten == "Lưu lượng bơm") bq = b; if (b.Ten.StartsWith("Áp cuối đường ống")) bj = b; }
+            k.Dung("P-TB Qbơm thay n_t·q_H6 bằng số", bq != null && bq.ThaySo.Contains(SoVn.VietGon(m.Hong.SoTia, 6) + "·"), bq == null ? "" : bq.ThaySo);
+            k.Dung("P-TB PJ thay P_vùng + max với PVT", bj != null && bj.ThaySo.Contains(SoVn.Viet(kq.Pvung, 6)) && bj.ThaySo.Contains("max(")
+                && bj.ThaySo.Contains(SoVn.Viet(kq.PVT, 6)), bj == null ? "" : bj.ThaySo);
+            // 5.1.4 áp TỐI ĐA: Q1 = 6 ⇒ P1 ≈ 0,974 ≤ 1 nhưng các đầu sau (≤ P_vùng) vượt 1 MPa ⇒ KHÔNG ĐẠT
+            TsSoLieu m6 = CaMau.Mau(); m6.Q1 = 6;
+            TsKetQua kq6 = LoiTs.TinhThuyLuc(m6);
+            SoTinh s6 = TrinhBayTs.Tao(m6, kq6, null);
+            PhepKiem pd = null;
+            foreach (PhepKiem p in s6.Kiem) if (p.CanCu.Contains("5.1.4")) pd = p;
+            k.Dung("P-TB Q1 = 6: P1 ≤ 1 < P_vùng", kq6.P1 <= 1 && kq6.Pvung > 1, kq6.P1 + " / " + kq6.Pvung);
+            k.Dung("P-TB Q1 = 6: kiểm 5.1.4 theo P_vùng ⇒ KHÔNG ĐẠT", pd != null && pd.Muc == MucDat.KhongDat && pd.Ten.Contains("cận trên"), pd == null ? "" : pd.Ten + " " + pd.GiaTri);
+            // ghép vòng 1: SuaR4 ⇒ thuyết minh Qbơm / bể theo công thức lõi (Q_ngoài cộng NGOÀI max; bể theo Qbơm_trong + t_ng)
+            TsSoLieu r = CaMau.Mau(); r.Nhom = "3"; r.QNgoai = 10; r.SuaR4 = true;
+            TsKetQua kr = LoiTs.TinhThuyLuc(r);
+            SoTinh sr = TrinhBayTs.Tao(r, kr, null);
+            BuocTinh rq = null, rb = null;
+            foreach (BuocTinh b in sr.Buoc) { if (b.Ten == "Lưu lượng bơm") rq = b; if (b.Ten == "Thể tích bể") rb = b; }
+            k.Dung("P-TB SuaR4 Qbơm = max(…) + Q_ngoài", rq != null && rq.CongThuc.Contains(") + Q_ngoài") && rq.ThaySo.EndsWith(") + 10"), rq == null ? "" : rq.CongThuc + " | " + rq.ThaySo);
+            k.Dung("P-TB SuaR4 bể thay t, Qbơm_trong, t_ng", rb != null && rb.CongThuc.Contains("Qbơm_trong") && rb.ThaySo.Contains("(60/60)·" + SoVn.Viet(kr.Qbom - 10, 4))
+                && rb.ThaySo.EndsWith("·10") && !rb.ThaySo.Contains("NaN"), rb == null ? "" : rb.ThaySo);
+            // Ω_max không có trong Bảng 1 TCVN 7336 ⇒ căn cứ phép kiểm = CC_OMEGA ở cả hai chế độ
+            foreach (bool sua in new bool[] { false, true })
+            {
+                TsSoLieu o = CaMau.Mau(); o.Nhom = "Nhóm 2"; o.STt = 120; o.N = 8; o.SuaR4 = sua;
+                PhepKiem po = null;
+                foreach (PhepKiem p in TrinhBayTs.Tao(o, LoiTs.TinhThuyLuc(o), null).Kiem) if (p.GhiChu != null && p.GhiChu.StartsWith("Ω = Stt/n")) po = p;
+                k.Dung("P-TB Ω căn cứ CHƯA CÓ NGUYÊN VĂN (SuaR4 = " + sua + ")", po != null && po.CanCu == LoiTs.CC_OMEGA, po == null ? "không có" : po.CanCu);
+            }
         }
     }
 }

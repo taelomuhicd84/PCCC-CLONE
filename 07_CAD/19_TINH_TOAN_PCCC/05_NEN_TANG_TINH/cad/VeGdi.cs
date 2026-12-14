@@ -11,6 +11,24 @@ namespace TKPCCC.TinhToan
 {
     public static class VeGdi
     {
+        /// Toạ độ màn hình tối đa (px) vẽ được: GDI+ ném OverflowException quanh 1e9 px, nét đứt treo hàng giây từ 1e6 px.
+        public const double GIOI_PX = 2e5;
+
+        /// Mọi góc hộp bao mô hình chiếu ra |u|, |v| ≤ gioi (KhungXem3D: kẹp zoom). Mô hình rỗng ⇒ true.
+        public static bool TrongGioi(MoHinh3D mh, PhepChieu pc, double gioi)
+        {
+            if (mh == null || pc == null) return true;
+            double[] h = mh.HopBao();
+            for (int i = 0; i < 8; i++)
+            {
+                double u, v;
+                pc.Chieu(h[(i & 1) == 0 ? 0 : 3], h[(i & 2) == 0 ? 1 : 4], h[(i & 4) == 0 ? 2 : 5], out u, out v);
+                if (!(Math.Abs(u) <= gioi && Math.Abs(v) <= gioi)) return false;   // NaN ⇒ false
+            }
+            return true;
+        }
+
+        static bool Ve0(PointF p) { return Math.Abs(p.X) <= GIOI_PX && Math.Abs(p.Y) <= GIOI_PX; } // NaN ⇒ false
         /// Màu ACI: 1..9 + 30, 40, 140, 210 (đủ cho màu theo DN); khác ⇒ xám. 7 = trắng (Ve tự đổi thành đen trên nền sáng).
         public static Color MauAci(short aci)
         {
@@ -91,8 +109,9 @@ namespace TKPCCC.TinhToan
             {
                 if (vg.Dinh.Count < 2) continue;
                 List<PointF> ds = new List<PointF>();
-                foreach (double[] d in vg.Dinh) if (d != null && d.Length >= 3) ds.Add(Diem(pc, d[0], d[1], d[2], day));
-                if (ds.Count < 2) continue;
+                bool ok = true;
+                foreach (double[] d in vg.Dinh) if (d != null && d.Length >= 3) { PointF q = Diem(pc, d[0], d[1], d[2], day); ok &= Ve0(q); ds.Add(q); }
+                if (ds.Count < 2 || !ok) continue;
                 using (Pen p = new Pen(MauNen(vg.Mau, nenToi), 1.5f))
                 {
                     p.DashStyle = DashStyle.Dash;
@@ -111,12 +130,14 @@ namespace TKPCCC.TinhToan
             {
                 Net3 n = net[i];
                 PointF a = Diem(pc, n.X1, n.Y1, n.Z1, day), b = Diem(pc, n.X2, n.Y2, n.Z2, day);
+                if (!Ve0(a) || !Ve0(b)) continue;
                 using (Pen p = new Pen(MauNen(n.Mau, nenToi), n.Dam ? 2.5f : 1f)) g.DrawLine(p, a, b);
             }
             foreach (KyHieu3 k in mh.KyHieu)
             {
                 double u, v;
                 pc.Chieu(k.X, k.Y, k.Z, out u, out v);
+                if (!Ve0(new PointF((float)u, (float)(day - v)))) continue;
                 using (Pen p = new Pen(MauNen(k.Mau, nenToi), k.Dam ? 2f : 1f))
                     foreach (double[] l in MoHinh3D.NetKyHieu(k.Loai, u, v, 8))
                         g.DrawLine(p, (float)l[0], (float)(day - l[1]), (float)l[2], (float)(day - l[3]));
@@ -131,7 +152,8 @@ namespace TKPCCC.TinhToan
             {
                 if (string.IsNullOrEmpty(t.Chu)) continue;
                 PointF a = Diem(pc, t.X, t.Y, t.Z, day);
-                VeChu(g, f, t.Chu, MauNen(t.Mau, nenToi), a.X, a.Y, t.KhungTron, t.KhungTron, oDaCo);
+                // nhãn chữ thường (đầu chủ đạo, NGUỒN…) lên một dòng trên điểm neo: không đè vòng số nút cùng điểm
+                VeChu(g, f, t.Chu, MauNen(t.Mau, nenToi), a.X, t.KhungTron ? a.Y : a.Y - f.Height, t.KhungTron, t.KhungTron, oDaCo);
             }
         }
 
@@ -142,11 +164,11 @@ namespace TKPCCC.TinhToan
             return new PointF((float)u, (float)(day - v));
         }
 
-        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. Bỏ nhãn khi ô 6 px của điểm neo đã có nhãn.
+        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. Bỏ nhãn khi ô 6 px của điểm neo đã có nhãn CÙNG loại (tron / không).
         static void VeChu(Graphics g, Font f, string chu, Color mau, float x, float y, bool giua, bool tron, HashSet<long> oDaCo)
         {
-            if (float.IsNaN(x) || float.IsNaN(y) || float.IsInfinity(x) || float.IsInfinity(y)) return;
-            long o = ((long)Math.Floor(x / 6.0) << 32) ^ (long)(uint)(int)Math.Floor(y / 6.0);
+            if (!Ve0(new PointF(x, y))) return;
+            long o = ((((long)Math.Floor(x / 6.0) << 32) ^ (long)(uint)(int)Math.Floor(y / 6.0)) << 1) | (tron ? 1L : 0L);
             if (!oDaCo.Add(o)) return;
             SizeF c = g.MeasureString(chu, f);
             float x0 = giua ? x - c.Width / 2 : x + 3, y0 = giua ? y - c.Height / 2 : y - c.Height / 2;

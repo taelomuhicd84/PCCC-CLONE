@@ -6,8 +6,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
     // Mục 4.5: vùng tính — thứ tự C07 (TuDong), đầu trong đa giác, diện tích hợp ô, bao lồi để vẽ, bước đầu, khoảng cách đường ống.
     public static class VungTinh
     {
-        // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi nút v của đường, nhóm con theo nhánh của v (nhóm chứa h0 trước,
-        // rồi nhóm có đầu gần v nhất trước); trong nhóm, đầu gần v trước ("hàng cuối lấy đầu gần nút" [KBT:23, 39, 60]).
+        // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi nút v của đường, MỌI đầu rẽ ra từ v (mọi nhánh / phía của hàng) gộp một nhóm,
+        // h0 trước rồi đầu gần v (theo ống) trước — hai phía chữ T xen kẽ ("hàng cuối chỉ lấy các đầu GẦN NÚT ống chính nhất" [KBT:23, 39, 60]).
         public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe)
         {
             List<int> kq = new List<int>();
@@ -18,37 +18,32 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dictionary<int, int> viTri = new Dictionary<int, int>();
             List<int> duong = new List<int>();
             for (int v = dauChuDao; v >= 0; v = Cha(m, cha, v)) { viTri[v] = duong.Count; duong.Add(v); if (v == nutRe) break; }
-            // khoá nhóm: (vị trí v trên đường, nút con của v phía đầu; −1 = đầu nằm ngay tại v)
-            Dictionary<long, List<int>> nhom = new Dictionary<long, List<int>>();
+            // nhóm theo vị trí v trên đường (đầu nằm ngay tại v hoặc rẽ ra từ v)
+            List<int>[] nhom = new List<int>[duong.Count];
             HashSet<int> daCo = new HashSet<int>();
             List<int> uv = new List<int>(ungVien);
             if (!uv.Contains(dauChuDao)) uv.Add(dauChuDao);
             foreach (int c in uv)
             {
                 if (!daCo.Add(c) || double.IsInfinity(dist[c])) continue;
-                int con = -1, v = c;
-                while (!viTri.ContainsKey(v)) { con = v; v = Cha(m, cha, v); if (v < 0) break; }
+                int v = c;
+                while (!viTri.ContainsKey(v)) { v = Cha(m, cha, v); if (v < 0) break; }
                 if (v < 0) continue;
-                long khoa = (long)viTri[v] * (m.Nut.Count + 1) + (con + 1);
-                List<int> ds;
-                if (!nhom.TryGetValue(khoa, out ds)) { ds = new List<int>(); nhom[khoa] = ds; }
-                ds.Add(c);
+                int t = viTri[v];
+                if (nhom[t] == null) nhom[t] = new List<int>();
+                nhom[t].Add(c);
             }
             for (int t = 0; t < duong.Count; t++)
             {
-                int v = duong[t];
-                List<List<int>> nh = new List<List<int>>();
-                foreach (KeyValuePair<long, List<int>> kv in nhom)
-                    if (kv.Key / (m.Nut.Count + 1) == t) nh.Add(kv.Value);
-                foreach (List<int> ds in nh) ds.Sort(delegate(int a, int b) { int s = (dist[a] - dist[v]).CompareTo(dist[b] - dist[v]); return s != 0 ? s : a.CompareTo(b); });
-                nh.Sort(delegate(List<int> a, List<int> b)
+                if (nhom[t] == null) continue;
+                // dist[] đo từ nút gốc nên dist[a] − dist[v] = chiều dài ống từ v tới a (a rẽ ra từ v)
+                nhom[t].Sort(delegate(int a, int b)
                 {
-                    bool ha = a.Contains(dauChuDao), hb = b.Contains(dauChuDao);
-                    if (ha != hb) return ha ? -1 : 1;
-                    int s = (dist[a[0]] - dist[v]).CompareTo(dist[b[0]] - dist[v]);
-                    return s != 0 ? s : a[0].CompareTo(b[0]);
+                    if ((a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
+                    int s = dist[a].CompareTo(dist[b]);
+                    return s != 0 ? s : a.CompareTo(b);
                 });
-                foreach (List<int> ds in nh) kq.AddRange(ds);
+                kq.AddRange(nhom[t]);
             }
             return kq;
         }
@@ -136,8 +131,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return trong;
         }
 
-        // {a_n, a_d, gocRad}: a_n = trung vị bước giữa hai đầu kề nối thẳng qua ống (không qua đầu khác, chỉ qua nút bậc 2) dọc nhánh;
-        // a_d = trung vị khoảng cách vuông góc giữa hai nhánh kề; gocRad = hướng trội của nhánh; thiếu ⇒ 3 m (quy ước plugin)
+        // {a_n, a_d, gocRad}: a_n = trung vị bước giữa hai đầu kề nối thẳng qua ống (không qua đầu khác) dọc nhánh — đầu nối nhánh bằng
+        // ống ngắn (arm-over) ghép cặp qua nút rẽ của ống ngắn; a_d = trung vị khoảng cách vuông góc giữa hai nhánh kề; gocRad = hướng trội
+        // của nhánh; thiếu ⇒ 3 m (quy ước plugin) + cảnh báo vào m.CanhBao
         public static double[] BuocDau(MangOng m, List<int> dau)
         {
             List<int[]> cap; List<double> kc;
@@ -146,6 +142,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double an = kc.Count > 0 ? TrungVi(kc) : TriSoTl.BUOC_MAC_DINH;
             List<double> khe = KheNhanh(m, dau, cap, goc, null);
             double ad = khe.Count > 0 ? TrungVi(khe) : TriSoTl.BUOC_MAC_DINH;
+            if (m != null && dau != null && dau.Count >= 2 && (kc.Count == 0 || khe.Count == 0))
+            {
+                string cb = "Không đo được " + (kc.Count == 0 ? (khe.Count == 0 ? "a_n, a_d" : "a_n (bước đầu dọc nhánh)") : "a_d (khoảng giữa hai nhánh)") +
+                    " của vùng tính: tạm " + SoVn.VietGon(TriSoTl.BUOC_MAC_DINH, 2) + " m — nhập TL_Q1 hoặc vẽ đa giác vùng tính.";
+                if (!m.CanhBao.Contains(cb)) m.CanhBao.Add(cb);
+            }
             return new double[] { an, ad, goc };
         }
 
@@ -244,30 +246,64 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return o;
         }
 
-        // cặp đầu kề dọc nhánh: đi từ đầu qua các nút Thuong bậc 2 tới một đầu khác của tập
+        // Đầu cụt nối nhánh bằng ống ≤ LMAX_ONG_NGAN = ống ngắn arm-over / ống xuống vẽ trên mặt bằng (quy ước plugin, không phải trị số quy chuẩn).
+        const double LMAX_ONG_NGAN = 1.0;
+
+        // cặp đầu kề dọc nhánh: đi từ điểm gắn của đầu (chính đầu, hoặc nút rẽ / khuỷu cuối ống ngắn của đầu cụt) qua các nút Thuong
+        // bậc 2 tới điểm gắn của một đầu khác của tập; kc = khoảng giữa hai đầu
         static void CapKe(MangOng m, List<int> dau, out List<int[]> cap, out List<double> kc)
         {
             cap = new List<int[]>(); kc = new List<double>();
             if (dau == null) return;
             HashSet<int> tap = new HashSet<int>(dau);
+            Dictionary<int, int> gan = new Dictionary<int, int>(), tay = new Dictionary<int, int>(), dauTai = new Dictionary<int, int>();
+            foreach (int h in tap)
+            {
+                if (m.Nut[h].Ke.Count != 1) continue;
+                int s = m.Nut[h].Ke[0], v = m.Doan[s].Khac(h), buoc = 0;
+                double L = m.Doan[s].L;
+                if (L > LMAX_ONG_NGAN + 1e-9) continue;
+                bool co = false;
+                while (!tap.Contains(v) && m.Nut[v].Loai == LoaiNut.Thuong && m.Nut[v].Ke.Count >= 2 && buoc++ < 100000)
+                {
+                    if (m.Nut[v].Ke.Count >= 3) { co = true; break; }                        // nút rẽ trên nhánh
+                    int sk = m.Nut[v].Ke[0] == s ? m.Nut[v].Ke[1] : m.Nut[v].Ke[0];
+                    if (L + m.Doan[sk].L > LMAX_ONG_NGAN + 1e-9) { co = true; break; }         // khuỷu cuối ống ngắn (đầu cuối nhánh)
+                    s = sk; v = m.Doan[sk].Khac(v); L += m.Doan[sk].L;
+                }
+                if (!co) continue;
+                gan[h] = v; tay[h] = s;
+                dauTai[v] = dauTai.ContainsKey(v) ? -1 : h;   // nhiều đầu chung một nút rẽ: không coi là arm-over
+            }
             HashSet<long> daCo = new HashSet<long>();
             foreach (int h in dau)
             {
-                foreach (int s0 in m.Nut[h].Ke)
+                int g;
+                bool coGan = gan.TryGetValue(h, out g) && dauTai[g] == h;
+                if (!coGan) g = h;
+                foreach (int s0 in m.Nut[g].Ke)
                 {
-                    int truoc = h, s = s0, v = m.Doan[s0].Khac(h), buoc = 0;
-                    while (!tap.Contains(v) && m.Nut[v].Loai == LoaiNut.Thuong && m.Nut[v].Ke.Count == 2 && buoc++ < 100000)
+                    if (coGan && s0 == tay[h]) continue;
+                    int s = s0, v = m.Doan[s0].Khac(g), buoc = 0, h2;
+                    while ((h2 = DauTai(tap, dauTai, v)) < 0 && m.Nut[v].Loai == LoaiNut.Thuong && m.Nut[v].Ke.Count == 2 && buoc++ < 100000)
                     {
-                        int sk = m.Nut[v].Ke[0] == s ? m.Nut[v].Ke[1] : m.Nut[v].Ke[0];
-                        truoc = v; s = sk; v = m.Doan[sk].Khac(v);
+                        s = m.Nut[v].Ke[0] == s ? m.Nut[v].Ke[1] : m.Nut[v].Ke[0];
+                        v = m.Doan[s].Khac(v);
                     }
-                    if (!tap.Contains(v) || v == h) continue;
-                    long khoa = (long)Math.Min(h, v) * (m.Nut.Count + 1) + Math.Max(h, v);
+                    if (h2 < 0 || h2 == h) continue;
+                    long khoa = (long)Math.Min(h, h2) * (m.Nut.Count + 1) + Math.Max(h, h2);
                     if (!daCo.Add(khoa)) continue;
-                    cap.Add(new int[] { Math.Min(h, v), Math.Max(h, v) });
-                    kc.Add(Math.Sqrt(Sq(m.Nut[h].X - m.Nut[v].X) + Sq(m.Nut[h].Y - m.Nut[v].Y)));
+                    cap.Add(new int[] { Math.Min(h, h2), Math.Max(h, h2) });
+                    kc.Add(Math.Sqrt(Sq(m.Nut[h].X - m.Nut[h2].X) + Sq(m.Nut[h].Y - m.Nut[h2].Y)));
                 }
             }
+        }
+        // đầu của tập gắn tại nút v (đầu nằm ngay tại v, hoặc ống ngắn của đúng một đầu rẽ ra từ v); không ⇒ −1
+        static int DauTai(HashSet<int> tap, Dictionary<int, int> dauTai, int v)
+        {
+            if (tap.Contains(v)) return v;
+            int h;
+            return dauTai.TryGetValue(v, out h) ? h : -1;
         }
 
         static double HuongTroi(MangOng m, List<int[]> cap)

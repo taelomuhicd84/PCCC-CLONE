@@ -90,7 +90,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (TsDongDoan d in Loc(kq.Doan, "vòng"))
                 so.ThemBuoc(N5, "Đoạn " + d.Ten + " DN" + d.Dn, "ΔP = Q²·L/(100·K_T) (Q = cả lưu lượng hoặc ½ mỗi nửa vòng)", "Q — l/s; L — m; K_T — l⁶/s²",
                     "ΔP = " + V(d.Q, 4) + "²·" + G(d.L) + "/(100·" + G(d.Kt) + ")", "ΔP = " + V(d.DeltaP, 6) + "; P = " + V(d.PSau, 6), "MPa", T + "B.2.12, B.2.5");
-            so.ThemBuoc(N5, "Áp cuối đường ống (họng song song: lấy max)", "PJ", "MPa", "PJ = " + V(kq.PJ, 6), V(kq.PJ, 6), "MPa", T + "B.2.12; quy tắc người dùng [KBT:41]");
+            // PJ theo đúng trình tự lõi (LoiTs.TinhThuyLuc): cộng ΔP từng đoạn vòng; họng chung (không VtRieng) lấy max với PVT ở đoạn vòng đầu
+            // (không có vòng: max ngay tại vùng tính)
+            bool maxVt = sl.Hong != null && !sl.VtRieng;
+            List<TsDongDoan> dsVong = Loc(kq.Doan, "vòng");
+            string tsPj = V(kq.Pvung, 6);
+            if (dsVong.Count == 0 && maxVt) tsPj = "max(" + tsPj + "; " + V(kq.PVT, 6) + ")";
+            for (int i = 0; i < dsVong.Count; i++)
+            {
+                tsPj += " + " + V(dsVong[i].DeltaP, 6);
+                if (i == 0 && maxVt) tsPj = "max(" + tsPj + "; " + V(kq.PVT, 6) + ")";
+            }
+            so.ThemBuoc(N5, "Áp cuối đường ống (họng song song: lấy max)",
+                maxVt ? "PJ = max(P_vùng + ΔP_vòng 1; PVT) + Σ ΔP_vòng còn lại (không có vòng: PJ = max(P_vùng; PVT))" : "PJ = P_vùng + Σ ΔP_vòng",
+                "P_vùng — áp nút hàng cuối, MPa; ΔP_vòng — MPa; PVT — áp yêu cầu tại họng, MPa", "PJ = " + tsPj, V(kq.PJ, 6), "MPa", T + "B.2.12; quy tắc người dùng [KBT:41]");
 
             // 6. bơm, bể, vận tốc
             const string N6 = "6. Bơm, bể, vận tốc";
@@ -100,11 +113,26 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 "PB = " + V(kq.PJ, 6) + " + 0,2·(" + V(kq.PJ, 6) + " − " + V(kq.P1, 6) + ") + " + G(pVan) + " + " + G(sl.Z) + " − " + G(ph),
                 V(kq.PB, 6) + " (= " + V(kq.PB_m, 3) + " m)", "MPa", T + "B.3.9, B.3.13" + (sua ? "" : "; P_van theo tập huấn C07"));
             double qn = double.IsNaN(sl.QNgoai) ? 0 : sl.QNgoai;
-            so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6 + Q_ngoài)", "l/s",
-                "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + QBmin + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]");
-            so.ThemBuoc(N6, "Thể tích bể", sua ? "W = 3,6·(t/60)·(Qbơm − Q_ngoài) + 3,6·3·Q_ngoài" : "W = 3,6·Qbơm + 3,6·2·Q_ngoài (Excel mẫu)", "Q — l/s; t — phút; W — m³",
-                "Qbơm = " + V(kq.Qbom, 4) + "; Q_ngoài = " + G(qn), V(kq.BeM3, 2), "m³", sua ? T + "B.3.15, B.3.16; QCVN 10:2025 H.1.3.3" : "lõi web (Excel mẫu)");
-            so.ThemBuoc(N6, "Vận tốc lớn nhất", "v = 4·Q/(π·d²)", "Q — m³/s; d — m (đường kính trong Bảng B.2)", "v_max", V(kq.VMax, 3), "m/s", T + "B.1.9");
+            string tsH6 = "0";
+            if (sl.Hong != null) tsH6 = G(sl.Hong.SoTia) + "·" + G(double.IsNaN(sl.Hong.QTiaH6) ? LoiTs.Q_TIA_H6_MD : sl.Hong.QTiaH6);
+            // SuaR4: bơm chung = bơm trong nhà + Q_ngoài (B.3.8, QCVN 10 H.1.5.3), bể theo Qbơm_trong (= LoiTs.TinhThuyLuc)
+            if (sua)
+            {
+                double qTrong = kq.Qbom - qn, tPhut = LoiTs.TPhutNhom(sl.Nhom);
+                if (double.IsNaN(tPhut)) tPhut = LoiTs.T_PHUT_MD;
+                so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6) + Q_ngoài", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; QCVN 10:2025 H.1.5.3; quy tắc người dùng QBmin [KBT:15]");
+                so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·(t/60)·Qbơm_trong + 3,6·t_ng·Q_ngoài", "Q — l/s; t — phút (Bảng 1); t_ng — h; W — m³",
+                    "W = 3,6·(" + G(tPhut) + "/60)·" + V(qTrong, 4) + " + 3,6·" + G(LoiTs.T_NGOAI_H) + "·" + G(qn), V(kq.BeM3, 2), "m³", T + "B.3.15, B.3.16; QCVN 10:2025 H.1.3.3");
+            }
+            else
+            {
+                so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6 + Q_ngoài)", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + " + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]");
+                so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·Qbơm + 3,6·2·Q_ngoài (Excel mẫu)", "Q — l/s; W — m³",
+                    "W = 3,6·" + V(kq.Qbom, 4) + " + 3,6·2·" + G(qn), V(kq.BeM3, 2), "m³", "lõi web (Excel mẫu)");
+            }
+            so.ThemBuoc(N6, "Vận tốc lớn nhất", "v = 4·Q/(π·d²)", "Q — m³/s; d — m (đường kính trong Bảng B.2)", ThaySoVMax(sl, kq), V(kq.VMax, 3), "m/s", T + "B.1.9");
             so.ThemBuoc(N6, "Điểm kiểm đường đặc tính bơm (tham khảo)", "Q150 = 1,5·Qbơm; H(Q150) ≥ 0,65·H; H(0) ≤ 1,4·H", "m³/h; m",
                 "Q150 = " + V(kq.Q150M3h, 2) + " m³/h", "H ≥ " + V(kq.HMin150M, 2) + " m; H(0) ≤ " + V(kq.HMax0M, 2) + " m", "m", "tập huấn C07 — CHƯA CÓ NGUYÊN VĂN văn bản");
 
@@ -123,13 +151,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             so.ThemKiem("Vận tốc", "v ≤ " + G(vMax) + " m/s", V(kq.VMax, 3) + " m/s", kq.VMax <= vMax, false, T + "B.1.9");
             double pBdk = Bang7336.Nguong("p_bdk_max"), pDau = Bang7336.Nguong("p_dau_max");
             so.ThemKiem("Áp tại bộ điều khiển (≈ PB)", "PB ≤ " + G(pBdk) + " MPa", V(kq.PB, 3) + " MPa", kq.PB <= pBdk, true, T + "B.3.14");
-            so.ThemKiem("Áp đầu chủ đạo tối đa", "P1 ≤ " + G(pDau) + " MPa", V(kq.P1, 3) + " MPa", kq.P1 <= pDau, false, T + "5.1.4");
+            // 5.1.4 giới hạn áp TỐI ĐA của đầu: P1 là áp THẤP nhất vùng ⇒ kiểm cận trên P_vùng (áp nút hàng cuối ≥ mọi đầu trong vùng)
+            so.ThemKiem("Áp lớn nhất đầu trong vùng (cận trên)", "P_vùng ≤ " + G(pDau) + " MPa", V(kq.Pvung, 3) + " MPa", kq.Pvung <= pDau, false, T + "5.1.4");
             foreach (string c in kq.CanhBao)
             {
                 if (c.StartsWith("KHÔNG ĐẠT: Q sprinkler") || c.StartsWith("Vận tốc ") || c.StartsWith("PB ") || (c.StartsWith("P1 ") && c.Contains("> 1 MPa"))) continue;
                 PhepKiem pk = so.ThemKiem("Cảnh báo lõi", "", "", false, true, "");
                 pk.GhiChu = c;
                 if (c.Contains("ghi P_van")) pk.CanCu = "tập huấn C07";
+                if (c.StartsWith("Ω = Stt/n")) pk.CanCu = LoiTs.CC_OMEGA; // Ω_max 12/9 không có trong Bảng 1 TCVN 7336
             }
             if (sua && !sl.CongPVan)
             {
@@ -138,6 +168,36 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             return so;
         }
+
+        // Đoạn đạt v_max của lõi: tìm trong bảng đoạn; chế độ sửa (L3) còn xét nhánh hàng I cấp ở áp nút hàng r (Q × √(P_r/PA), hàng không
+        // có số liệu riêng). d trong suy từ v, Q của đoạn (= đúng d lõi đã dùng). Không tìm được (nhánh hàng riêng): ghi rõ.
+        static string ThaySoVMax(TsSoLieu sl, TsKetQua kq)
+        {
+            double tol = 1e-9 * Math.Max(1, kq.VMax);
+            foreach (TsDongDoan d in kq.Doan)
+                if (Math.Abs(d.V - kq.VMax) <= tol) return ThaySoV(d.Q, d.V, d.Ten + " DN" + d.Dn);
+            if (sl.SuaR4)
+            {
+                HashSet<int> rieng = new HashSet<int>();
+                if (sl.HangRieng != null) foreach (TsHang h in sl.HangRieng) if (h != null) rieng.Add(h.ChiSo + 1);
+                if (sl.HangCuoi != null) rieng.Add(kq.Hang.Count - 1);
+                for (int r = 1; r < kq.Hang.Count; r++)
+                {
+                    if (rieng.Contains(r)) continue;
+                    double f = Math.Sqrt(kq.Hang[r][1] / kq.PA);
+                    foreach (TsDongDoan d in kq.Doan)
+                        if ((d.Ten.StartsWith("trái") || d.Ten.StartsWith("phải")) && Math.Abs(d.V * f - kq.VMax) <= tol)
+                            return ThaySoV(d.Q * f, d.V * f, "nhánh hàng " + (r + 1) + ", đoạn " + d.Ten + " DN" + d.Dn + ": Q = " + V(d.Q, 4) + "·√(" + V(kq.Hang[r][1], 6) + "/" + V(kq.PA, 6) + ")");
+                }
+            }
+            return "v_max ở nhánh hàng có số liệu riêng (hàng cuối / hàng riêng) — lõi chưa trả Q, d của đoạn này; xem bảng đoạn ống";
+        }
+        static string ThaySoV(double q, double v, string doan)
+        {
+            double d = Math.Sqrt(4 * q / 1000 / (Math.PI * v));   // m
+            return "v = 4·" + G(q / 1000) + "/(π·" + G(d) + "²) (" + doan + ")";
+        }
+
         static List<TsDongDoan> Loc(List<TsDongDoan> ds, string dau)
         {
             List<TsDongDoan> kq = new List<TsDongDoan>();

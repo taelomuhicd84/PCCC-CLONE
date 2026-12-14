@@ -200,7 +200,8 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
   (Bảng 1 CT4 `[C6]`); H > 20 m ⇒ lỗi "ngoài Bảng 3: nhập tay i, Q, S". Nhóm 4.2 ⇒ lỗi (chỉ có trị số dung dịch chất tạo bọt).
 - Nhóm 5, 6, 7: S, t, L_max Bảng 1; i, Q (nước) Bảng 2 `[C9]` theo h_x (≤ 1 · ≤ 2 · ≤ 3 · ≤ 4 · ≤ 5,5); h_x > 5,5 ⇒ lỗi (Bảng 2 CT5 `[C11]`); nhóm 7 nước "-" ⇒ lỗi;
   nhóm 7 t "(10-25)" ⇒ nhập tay. H > 10 m: `hệ số = 1 + 0,1·⌈(H − 10)/2⌉` nhân vào i, Q (Bảng 2 CT3 `[C10]` "tăng 10% cho mỗi 2 m chiều cao tăng thêm";
-  phần lẻ 2 m làm tròn LÊN — CẢNH BÁO chờ người dùng chốt).
+  phần lẻ 2 m làm tròn LÊN — CẢNH BÁO chờ người dùng chốt). H > 20 m (cao độ cuối Bảng 3, lấy từ JSON) ⇒ lỗi "ngoài phạm vi 5.2.2: nhập tay i, Q"
+  (5.2.2 "Các đầu phun được thiết kế cho các gian phòng có chiều cao không quá 20 m." — `tcvn-7336-2021-thuy-luc.md:290`).
 - Nhóm 2 tải trọng cháy: i, Q × 1,5 (> 1400 MJ/m²) hoặc × 2,5 (> 2200 MJ/m²) — PL A CT4 `[C15]`.
 - **Đổi K về dạng lõi** (q = K·√P, l/(s·MPa^0,5)) — định nghĩa đơn vị, KHÔNG phải điều khoản (JSON `k_dau_phun`):
   `K = K_gpm·0,0630902/√0,00689476` (1 gal/min = 0,0630902 l/s; 1 psi = 0,00689476 MPa) · `K = K_lpm/60/√0,1` (1 bar = 0,1 MPa) · `K = 10·K_B.2.2` (B.2.2 "q1 = 10 · K · √P" `[C20]`).
@@ -212,7 +213,8 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 - **Tự động (thứ tự C07)**: đi từ h0 về nguồn; nhánh chứa h0 trước, rồi nhánh đối diện cùng tê, rồi hàng gần kế tiếp; trong mỗi hàng lấy đầu GẦN NÚT ống chính trước
   ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]). n0 = số đầu nhỏ nhất để Stt ≥ S; tăng n tới khi Q_CT ≥ Q_yc (B.3.1 `[C30]`) hoặc hết đầu. Không tự tăng q1.
   **Đa giác / Chọn**: vùng = đầu trong đa giác người dùng, Stt = diện tích đa giác.
-- `Stt = diện tích HỢP các ô a_n × a_d tâm tại mỗi đầu` (m²) — "diện tích các đầu hoạt động bố trí trên bản vẽ" [KBT:11] (Smin ≠ Stt). Đa giác khoanh trên sơ đồ chỉ để vẽ.
+- TuDong: `Stt = diện tích HỢP các ô a_n × a_d tâm tại mỗi đầu` (m²) — "diện tích các đầu hoạt động bố trí trên bản vẽ" [KBT:11] (Smin ≠ Stt); đa giác khoanh trên sơ đồ chỉ để vẽ.
+  DaGiac / Chọn: `Stt = ½·|Σ(x_i·y_{i+1} − x_{i+1}·y_i)|` của đa giác người dùng (thuyết minh liệt kê đỉnh, m, hệ chung).
 - `n = số đầu trong vùng`; `Ω = Stt/n` (m², KẾT QUẢ [KBT:13]; B.3.2 "n ≥ S / Ω" `[C31]`); `q1 = TL_Q1` nếu nhập, ngược lại `q1 = Ω·i` (q1min [KBT:14]).
 - `Q_yc = Q_H·hệ số CT5`; hệ số CT5 = Stt/S chỉ khi bật TL_CT5, vùng gồm MỌI đầu của tầng và Stt < S (Bảng 1 CT5 `[C7]`, Bảng 3 CT4 `[C13]` "có thể giảm"), còn lại 1.
   Thuyết minh ghi rõ có áp CT5 hay không. Q_sp so đạt = Q_H (Qmintt) — quy tắc người dùng 05/11 [KBT:15].

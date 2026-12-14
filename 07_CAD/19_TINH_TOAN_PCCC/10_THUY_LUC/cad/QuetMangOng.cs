@@ -278,11 +278,11 @@ namespace TKPCCC
             return dn == 70 ? 65 : dn;
         }
 
-        /// Layer ống: bắt đầu "PCCC_ONG", hoặc có token nguyên thuộc layer_ong_co và không token nào thuộc layer_ong_bo (so token, không so chuỗi con).
+        /// Layer ống: không token nào thuộc layer_ong_bo (so token, không so chuỗi con), rồi: đúng "PCCC_ONG" hoặc tiền tố "PCCC_ONG_DN";
+        /// layer plugin "PCCC_ONG_<mã khác>" (PCCC_ + mã vat_tu.json, vd ONG_LUON ống luồn dây) KHÔNG là ống nước; còn lại theo token layer_ong_co.
         static bool TT_LaLayerOng(string layer, TT_QuyUoc qu)
         {
             string l = BoDau(layer ?? "").ToUpperInvariant();
-            if (l.StartsWith("PCCC_ONG", StringComparison.Ordinal)) return true;
             bool co = false;
             foreach (string tk in Regex.Split(l, "[^A-Z0-9]+"))
             {
@@ -290,6 +290,8 @@ namespace TKPCCC
                 if (qu.OngBo.Contains(tk)) return false;
                 if (qu.OngCo.Contains(tk)) co = true;
             }
+            if (l == "PCCC_ONG" || l.StartsWith("PCCC_ONG_DN", StringComparison.Ordinal)) return true;
+            if (l.StartsWith("PCCC_ONG", StringComparison.Ordinal)) return false;
             return co;
         }
 

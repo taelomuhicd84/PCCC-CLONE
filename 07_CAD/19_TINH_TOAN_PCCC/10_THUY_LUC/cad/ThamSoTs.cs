@@ -35,8 +35,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> d = new List<ThamSo>();
             const string TK = "Thiết kế", DP = "Đầu phun", BO = "Bơm, bể", HO = "Họng", MB = "Sơ bộ (mặt bằng)";
-            O(d, "TS_K", DP, "Hệ số K đầu phun", "K", "theo TS_K_DV", "8", NguonSo.MacDinh, 0, 100, "TCVN 7336:2021 B.2.2 (K lấy từ tài liệu kỹ thuật)", "Mặc định 8 gpm/psi^0,5 như web; kiểm catalogue đầu phun");
-            C(d, "TS_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], "định nghĩa đơn vị (q = K·√P)", "");
+            O(d, "TS_K", DP, "Hệ số K đầu phun", "K", "theo TS_K_DV", "8", NguonSo.MacDinh, 0, 100, "TCVN 7336:2021 B.2.2 (K lấy từ tài liệu kỹ thuật)", "Mặc định 8 gpm/psi^0,5 như web; kiểm catalogue đầu phun. K theo B.2.2 (q1 = 10·K·√P) thì nhập 10 × K với đơn vị l/(s·MPa^0,5)");
+            C(d, "TS_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], "định nghĩa đơn vị (q = K·√P)", "l/(s·MPa^0,5) ở đây là K dạng q = K·√P = 10 × K của TCVN 7336:2021 B.2.2 (q1 = 10·K·√P, cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì nhân 10 trước khi nhập");
             O(d, "TS_Q1", DP, "Lưu lượng đầu chủ đạo", "q1", "l/s", "", NguonSo.Tinh, 0, 500, "quy tắc người dùng 05/11: q1 = Ω·i", "Trống = Ω·i_min (Ω = Stt/n hoặc a_n·a_d)");
             O(d, "TS_QMIN", TK, "Lưu lượng tối thiểu Q_H", "Q_min", "l/s", "", NguonSo.Thieu, 0, 500, "TCVN 7336:2021 Bảng 1/2/3, B.3.1", "Trống + chọn nhóm 1–4.1 ⇒ tra Bảng 1 (phòng < 10 m)");
             O(d, "TS_Z", BO, "Chênh cao đầu chủ đạo – trục bơm Z = H/100", "Z", "MPa", "", NguonSo.Thieu, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "");

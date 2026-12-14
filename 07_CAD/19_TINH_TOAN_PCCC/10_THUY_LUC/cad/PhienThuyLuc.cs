@@ -105,6 +105,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return kq;
             }
             List<string> loi = new List<string>();
+            if (CanQuetLai()) loi.Add("Bảng tầng đã đổi khung / gốc / số tầng so với lần quét: bấm Quét bản vẽ (quét lại) rồi Tính.");
             DauVaoMang dv = null;
             try { dv = ThamSoTl.DocVao(DsThamSo, DuLieu, VeBom, HangOng, loi); if (dv != null) dv.CanhBaoVao.AddRange(_canhBaoGhiDe); }
             catch (Exception ex) { loi.Add("Đọc tham số lỗi: " + ex.Message); }
@@ -134,8 +135,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     "°, hệ số " + SoVn.VietGon(SoThamSo("TL_SD_HE_SO", 0.5), 2) + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); số nút, đoạn trùng bảng.";
             }
             catch (Exception ex) { kq.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
-            if (PhuongAn.Count > 0) kq.So.Bang.Add(BangPhuongAn());
             KetQua = kq;
+            CapNhatBangPa();
             PhatDoi();
             return kq;
         }
@@ -217,11 +218,47 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (chi >= 0 && chi < TangNhap.Count) { TangNhap[chi].CaoSan = caoSan; TangNhap[chi].CaoOng = caoOng; }
             if (DuLieu != null && chi >= 0 && chi < DuLieu.Tang.Count)
             {
-                DuLieu.Tang[chi].CaoSan = caoSan; DuLieu.Tang[chi].CaoOng = caoOng;
+                // bảng tầng lệch lần quét (đã xoá / thêm dòng, đổi khung): chỉ số dòng không còn trỏ đúng tầng đã quét ⇒ không ghi DuLieu
+                if (!CanQuetLai()) { DuLieu.Tang[chi].CaoSan = caoSan; DuLieu.Tang[chi].CaoOng = caoOng; DungLai(); }
                 KetQua = null;
-                DungLai();
             }
             PhatDoi();
+        }
+
+        /// Bảng tầng (TangNhap) không còn khớp lần quét (số tầng, khung, gốc) ⇒ phải quét lại. TangNhap rỗng (chưa dùng bảng) ⇒ false.
+        public static bool CanQuetLai()
+        {
+            if (DuLieu == null || TangNhap.Count == 0) return false;
+            if (DuLieu.Tang.Count != TangNhap.Count) return true;
+            for (int i = 0; i < TangNhap.Count; i++)
+            {
+                TangQuet a = TangNhap[i], b = DuLieu.Tang[i];
+                if (!CungKhung(a.Khung, b.Khung) || Math.Abs(a.GocX - b.GocX) > 1e-6 || Math.Abs(a.GocY - b.GocY) > 1e-6) return true;
+            }
+            return false;
+        }
+
+        /// Bảng tầng đủ để quét (dùng chung cho hộp thoại TrangThuyLuc và lệnh TT_KiemBangTang). "" = đủ; i = tầng thiếu (-1 khi đủ).
+        public static string ThieuTang(List<TangQuet> ds, out int i)
+        {
+            for (i = 0; i < ds.Count; i++)
+            {
+                TangQuet t = ds[i];
+                string ten = "Tầng \"" + (string.IsNullOrEmpty(t.Ten) ? (i + 1).ToString() : t.Ten) + "\"";
+                if (double.IsNaN(t.CaoOng)) return ten + " chưa có cao tim ống so với sàn";
+                if (double.IsNaN(t.CaoSan)) return ten + " chưa có cao độ sàn";
+                if (ds.Count > 1 && t.Khung == null) return ten + " chưa chọn khung: nhiều tầng thì mỗi tầng phải có khung riêng (nút Chọn trên bản vẽ…)";
+            }
+            i = -1;
+            return "";
+        }
+
+        static bool CungKhung(double[] a, double[] b)
+        {
+            if (a == null || b == null) return a == b;
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 1e-6) return false;
+            return true;
         }
 
         public static void DatNguon(double[] nguon, double[] nguonHong)
@@ -263,7 +300,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (nh != null && nh.GiaTri != "") KetQua.Nhom = nh.GiaTri;
             int i = TimPa(t);
             if (i >= 0) PhuongAn[i] = KetQua; else PhuongAn.Add(KetQua);
+            CapNhatBangPa();
             PhatDoi();
+        }
+
+        // bảng PHƯƠNG ÁN trong KetQua.So (thuyết minh HTML, Table CAD của PCCC_TT_SODOKG) lập lại theo PhuongAn hiện có — không giữ bảng chụp lúc Tính
+        static void CapNhatBangPa()
+        {
+            if (KetQua == null || KetQua.So == null) return;
+            KetQua.So.Bang.RemoveAll(b => b.Ten == "PHƯƠNG ÁN");
+            if (PhuongAn.Count > 0) KetQua.So.Bang.Add(BangPhuongAn());
         }
 
         static int TimPa(string ten)
@@ -275,7 +321,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static void XoaPhuongAn(string ten)
         {
             int n = PhuongAn.RemoveAll(p => string.Equals(p.Ten, ten, StringComparison.OrdinalIgnoreCase));
-            if (n > 0) PhatDoi();
+            if (n > 0) { CapNhatBangPa(); PhatDoi(); }
         }
 
         public static BangKq BangPhuongAn()
@@ -307,6 +353,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             if (KetQua == null) throw new InvalidOperationException("Chưa có kết quả: bấm Tính (hoặc chạy PCCC_TT_THUYLUC) trước khi ghi thuyết minh.");
             if (KetQua.So == null) { KetQua.So = new SoTinh(); foreach (string l in KetQua.Loi) KetQua.So.GhiChu.Add(l); }
+            CapNhatBangPa();
             string md = null;
             string f = TimDuLieu.FileTriThuc(FILE_TRI_THUC);
             if (f != null) md = MdHtml.LayMuc(TimDuLieu.DocChu(f), 9);

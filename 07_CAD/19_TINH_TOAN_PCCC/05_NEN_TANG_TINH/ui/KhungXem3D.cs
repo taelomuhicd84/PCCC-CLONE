@@ -128,8 +128,17 @@ namespace TKPCCC.TinhToan
             g.TextRenderingHint = TextRenderingHint.AntiAlias;
             MoHinh3D ve = mh;
             if (daKeo && mh.Net.Count > NET_NHIEU) ve = BoNhan(mh);
-            VeGdi.Ve(g, ve, pc, ClientRectangle, toi, GiaoDien.Nho);
-            if (sang != null) VeSang(g);
+            try
+            {
+                VeGdi.Ve(g, ve, pc, ClientRectangle, toi, GiaoDien.Nho);
+                if (sang != null) VeSang(g);
+            }
+            catch (Exception ex) // lỗi GDI+ trong OnPaint: báo một dòng thay hình, không để Panel chết (dấu X đỏ)
+            {
+                g.Clear(toi ? Color.FromArgb(32, 33, 36) : Color.White);
+                TextRenderer.DrawText(g, "Không vẽ được hình (" + ex.Message + "): nhấp đúp để vừa khung.", GiaoDien.Chu, ClientRectangle,
+                    toi ? Color.Gainsboro : Color.DimGray, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
+            }
             string goc = xoay ? "ψ = " + SoVn.VietGon(psi, 1) + "°, θ = " + SoVn.VietGon(theta, 1) + "°" : "trục đo xiên";
             TextRenderer.DrawText(g, goc + "  ·  trái kéo: xoay · phải/giữa kéo: dời · cuộn: zoom · nhấp đúp: vừa khung · nhấp: chọn", GiaoDien.Nho,
                 new Point(4, 4), toi ? Color.Silver : Color.DimGray);
@@ -216,9 +225,12 @@ namespace TKPCCC.TinhToan
             if (mh == null || e.Delta == 0) return;
             double k = Math.Pow(1.15, e.Delta / 120.0);
             double v0 = ClientRectangle.Bottom - e.Y; // điểm dưới con trỏ (hệ u, v) đứng yên
+            double du = pc.DichU, dv = pc.DichV, tl = pc.TiLe;
             pc.DichU = e.X - (e.X - pc.DichU) * k;
             pc.DichV = v0 - (v0 - pc.DichV) * k;
             pc.TiLe *= k;
+            // kẹp zoom: hộp bao mô hình chiếu quá GIOI_PX / 2 thì giữ mức cũ (GDI+ tràn / treo khi toạ độ quá lớn)
+            if (k > 1 && !VeGdi.TrongGioi(mh, pc, VeGdi.GIOI_PX / 2)) { pc.DichU = du; pc.DichV = dv; pc.TiLe = tl; return; }
             Invalidate();
         }
 

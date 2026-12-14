@@ -36,6 +36,7 @@ namespace TKPCCC
             dau["sodo"] = "thuyluc"; dau["pa"] = pa;
             bool enter;
             Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ (góc dưới trái): ", false, out enter);
+            KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs)
             double heSo = HeSoMet(db);
             // cao chữ = cao in × mẫu số tỉ lệ (đơn vị bản vẽ)
             double caoChu = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / heSo;
@@ -162,7 +163,10 @@ namespace TKPCCC
                 }
                 pl.Closed = true;
                 TT_ByLayer(pl, vg.Lop);
-                pl.LinetypeScale = caoChu * 10 / 2.5; // nét đứt thấy được ở tỉ lệ in
+                // gạch DASHED in đúng cỡ trên giấy: tỉ lệ nét = mẫu số tỉ lệ / hệ số m (= caoChu / cao chữ in), bù LTSCALE; Plinegen để cạnh ngắn vẫn đứt
+                double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5);
+                pl.LinetypeScale = caoChu / (caoIn > 0 ? caoIn : 2.5) / Math.Max(1e-9, db.Ltscale);
+                pl.Plinegen = true;
                 ds.Add(pl);
                 if (!string.IsNullOrEmpty(vg.Nhan))
                 {

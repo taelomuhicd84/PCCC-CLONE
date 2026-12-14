@@ -236,8 +236,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 // tủ bất lợi c* = argmax R_c; R_c = PVT + Σ(a·QVT² + dz) trên đường c → nguồn của nó
                 List<int> nguon = new List<int>();
                 if (chung) nguon.Add(src); else { nguon.Add(src); nguon.AddRange(m.NutNguonHong); }
-                List<string> loiOng = new List<string>();
-                int soTu = 0;
                 foreach (int ng in nguon)
                 {
                     double[] dist; int[] cha;
@@ -245,22 +243,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (NutMang n in m.Nut)
                     {
                         if (n.Loai != LoaiNut.Hong || double.IsInfinity(dist[n.Id])) continue;
-                        soTu++;
                         List<int> duong = new List<int>();
                         for (int v = n.Id; v >= 0; v = cha[v] < 0 ? -1 : m.Doan[cha[v]].Khac(v)) { duong.Add(v); if (v == ng) break; }
-                        double r = pvt; bool ok = true;
+                        double r = pvt;
                         for (int i = 0; i + 1 < duong.Count; i++)
                         {
                             int s = DoanGiua(duong[i], duong[i + 1]);
                             Ong o = OngCua(s);
-                            if (o.Loi != "") { loiOng.Add(o.Loi); ok = false; break; }
+                            // tủ nối nguồn mà không tính được R_c ⇒ argmax c* không xác định (4.7.2) ⇒ lỗi chặn (4.9), không bỏ tủ im lặng
+                            if (o.Loi != "") return o.Loi + " (đường tủ " + Ten(n.Id) + ")";
                             r += o.a * qvt * qvt + (m.Nut[duong[i]].Z - m.Nut[duong[i + 1]].Z) / TriSoTl.M_MPA;
                         }
-                        if (!ok) continue;
                         if (cStar < 0 || r > rCStar) { cStar = n.Id; rCStar = r; nguonCStar = ng; duongCStar = duong; }
                     }
                 }
-                if (cStar < 0 && loiOng.Count > 0) return loiOng[0];
                 bool coTuTrenBanVe = false;
                 foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.Hong) coTuTrenBanVe = true;
                 if (cStar < 0)

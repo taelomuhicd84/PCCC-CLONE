@@ -301,6 +301,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     ts.Loi = "Nhóm " + ma + ": Bảng 2 TCVN 7336:2021 không có trị số chữa cháy bằng nước (\"-\") — nhập tay i, Q";
                     return ts;
                 }
+                // 5.2.2: đầu phun chỉ cho phòng cao không quá 20 m = cao độ cuối Bảng 3 (Bảng 1 CT4 "từ 10 đến 20 m … theo các bảng 2, 3")
+                double caoMaxB3 = double.NaN;
+                foreach (B3Cao r in _bang3) if (double.IsNaN(caoMaxB3) || r.CaoDen > caoMaxB3) caoMaxB3 = r.CaoDen;
+                if (!double.IsNaN(caoPhong) && !double.IsNaN(caoMaxB3) && caoPhong > caoMaxB3 + 1e-9)
+                {
+                    ts.Loi = "Phòng cao " + SoVn.VietGon(caoPhong, 2) + " m > " + SoVn.VietGon(caoMaxB3, 2) +
+                             " m: ngoài phạm vi 5.2.2 TCVN 7336:2021 — nhập tay i, Q";
+                    return ts;
+                }
                 ts.I = hang.I; ts.Q = hang.Q;
                 ts.CanCu = "TCVN 7336:2021 Bảng 1 (S, t, L) + Bảng 2 (h_x đến " + SoVn.VietGon(hang.CaoXepDen, 2) + " m)";
                 if (!double.IsNaN(caoPhong) && caoPhong > _ct3TuCao)

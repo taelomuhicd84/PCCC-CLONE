@@ -83,7 +83,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TL_CT5", TK, "Giảm Q theo Stt/S khi vùng gồm mọi đầu (Bảng 1 CT5)", CO_KHONG, "Có", NguonSo.MacDinh, T7336 + "Bảng 1 CHÚ THÍCH 5", "\"có thể giảm\"");
             O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", "5,6", NguonSo.MacDinh, K_MIN, K_MAX, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
                 "Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
-            C(d, "TL_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], NguonSo.MacDinh, "định nghĩa đơn vị (q = K·√P)", "");
+            C(d, "TL_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], NguonSo.MacDinh, "định nghĩa đơn vị (q = K·√P)",
+                "'TCVN B.2.2' = K theo B.2.2 (q1 = 10·K·√P); 'l/(s·MPa^0,5)' = K dạng q = K·√P = 10 × K của B.2.2 (cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì chọn 'TCVN B.2.2'");
             O(d, "TL_Q1", DP, "Lưu lượng đầu chủ đạo", "q1", "l/s", "", NguonSo.Tinh, Q_MIN, Q_MAX, "quy tắc người dùng 05/11: q1 = Ω·i", "Trống = Ω·i");
             O(d, "TL_CHENH_DAU", DP, "Độ lớn chênh cao tấm phun – tim ống", "|Δz_đ|", "m", "0", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước plugin", "Dấu theo hướng đầu: xuống −, lên +, ngang 0");
             O(d, "TL_P_MIN_HANG", DP, "Áp tối thiểu theo hãng", "P_min", "MPa", "0,05", NguonSo.MacDinh, P_MIN, P_MAX, "catalogue / tập huấn C07 — CHƯA CÓ NGUYÊN VĂN", "");
