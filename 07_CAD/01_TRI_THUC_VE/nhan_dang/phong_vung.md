@@ -44,7 +44,8 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    biên khu ô X là dải 8a (`n.LanCan`; vách WC / thạch cao 50–80 mm giữa hai phòng vẫn là tường, review 15/12),
    nét bậc thang không là tường (`BacThang`), buồng thang theo hộp nét bậc ≥ 1/2 vùng bỏ, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa
    (`TimNap` thử ngoài mép xa nhất); 15/12 chiều: (g) dưới (`LamGonKhoi`: làm gọn không lấp khối dải / cầu, nối ở đầu cạnh ngoài, hợp mặt gốc);
-   CHƯA: karaoke L1 V1 méo, luật 15/12 (h)–(j) dưới (việc kế ở
+   (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét);
+   CHƯA: karaoke L1 V1 méo, luật 15/12 (i)–(j) dưới (việc kế ở
    `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ

@@ -8,6 +8,30 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 15/12 chiều (2): SỬA MÃ khối cứng vòng 3 — XONG (2) luật 8(h) thang có mặt cắt (karaoke T1 14/14); VIỆC KẾ (2b) soát 2 thay đổi lạ, rồi (3)–(6)
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): `DuongCatThang` (ở `GomPlKhoi`: polyline hở ≥ 5 đỉnh, đoạn đầu / cuối
+  ≥ 0,2 m nằm trên dây cung 0,6–6 m, đỉnh giữa lệch 30–400 mm) ⇒ `n.CatThang`, không vào nét. `ThangMatCat` (`DungNenKhoi`, trước `ThemTuong2Net`):
+  vế = dãy `BacThang` (nét rời ≥ 0,3 m + cạnh khối pl mỏng 0,2–0,35 m) có bậc cách đường cắt ≤ 0,36 m; hộp vế = bề dài bậc × từ đường cắt tới bậc xa;
+  bỏ khối pl mỏng, chấm ≤ 0,3 m, nét rời trong hộp, nét cốn dọc vế chạm đường cắt; cốn là đuôi dải tường (cạnh đầu trên đường cắt) xén bán đảo về đầu
+  xa; mép bậc đầu xa (chân thang) thành ranh mặt `n.RanhThang` (bẫy 54: thiếu nó phòng tràn lên dải chân thang 15,5); hộp ⇒ `n.ThangCat`, `Rai.cs` L7
+  bỏ qua hộp `ThangBo` chồng ≥ 1/2 với hộp đó (không khoét, KHÔNG bỏ buồng). Tóm tắt khối (`xem`) thêm `thang_cat`. Bẫy 53–54 file train.
+- Số đo: karaoke T1 13 ⇒ 14/14 (phòng KT nước 9,52 khớp; bấm điểm trong phòng và trên thang đều ra 9,52 4 đỉnh); L1 10/14 như cũ. 8 bản so số trước
+  (`b4/g1_15ea9ab/ban_*.md` = DLL 15ea9ab; kết quả `12_KET_QUA/KHOI_CUNG_12_12/buoc15h_8ban.txt`): Hoàng Yến y hệt; nhà phố một vùng 17,77 ⇒ 17,88
+  (hành lang trái, đích 15,52: lùi 0,11, CHƯA rõ vì sao: nhà phố không có đường cắt ở thang; tìm polyline zigzag khác trong khung T1);
+  Hoàng Anh 2 T1 thêm vùng 9,85 (x 2060018..2061618 × y -468778..-462528, 1,6 × 6,25 m; nut18 có 9,72): nghi buồng thang 1 vế có mặt cắt nay
+  được giữ do L7 bỏ qua; luật 16/11 "buồng thang không đầu báo" ⇒ nếu hộp vế ≥ 1/2 vùng thì phải vẫn bỏ buồng (sửa `Rai.cs`: chỉ `continue` khi
+  dtVe(h) < 0,5 dtZ, còn lại để logic buồng thang chạy); Hoàng Gia T? một vùng 14,01 ⇒ 14 (−0,01); karaoke, trường học, karaoke SV, Hưng Hoá y hệt.
+  Bộ thử `thu_wt.sh buoc15h` (một mình; `12_KET_QUA/KHOI_CUNG_12_12/buoc15h_thu.txt`): `chay_thu.ps1` 320 ĐẠT / 5 LỖI = đúng 5 lỗi cũ;
+  `thu_mcp.ps1` TẤT CẢ ĐẠT. (Dọn worktree báo "failed to delete .git/worktrees/wt_kc6: Permission denied": thư mục meta cũ, chạy `git worktree prune`.)
+  Mốc CHƯA review `cad-review` (cuối mốc, việc (6)). Dừng 15/12 ~11:50 vì 5 giờ 100 %; hẹn tự chạy tiếp sau reset 14:30.
+- Thang nhà phố (i): block `A$C45e069d5` layer `NA_02. NET THAY` (xoay 270, x 23722..27416 × y 12163..13042), KHÔNG có đường cắt zigzag; mũi tên "<"
+  ở x 23722..23860; nét khuất `NA_04. NET KHUAT` x 23816 (y 10442..13242) = mép sàn lửng ⇒ (h) không chạm thang này; (i) cần tiêu chí riêng
+  (gợi ý: phòng mở ra khoang thang 3 mặt tường + nét khuất mép sàn lửng / thông tầng ⇒ ranh ở nét bậc gần nhất, khoang bỏ; P.101 8,30 = x 20716..23722
+  × y 10442..13204, khoang thang + gầm x 23722..27441 = 10,27 không vùng). Ảnh crop `hoi_vong3/i_nen.png` vùng x 20500..27800.
+- VIỆC KẾ (phiên mới / sau reset 5 giờ, Opus 5.5 max; công cụ như mục 14/12 tối (2); đo `sh b4/chay4.sh`, 8 bản `sh b4/chay_8h.sh` (ghi
+  `buoc15h_*`: đổi tên ra trước khi chạy lại), bộ thử `sh b4/thu_wt.sh <ten>` MỘT MÌNH):
+  (2b) soát 2 thay đổi lạ ở trên bằng ảnh (`ban.py <ten>` có ảnh, `diem.py` bấm điểm), sửa nếu sai; (3)–(6) như mục "15/12 chiều" dưới (trừ (2) đã xong).
+
 ## 15/12 chiều: SỬA MÃ khối cứng vòng 3 — XONG (1) luật 8(g) làm gọn không lấp tường; VIỆC KẾ (2)–(6) bên dưới (phiên mới)
 - Mã: `07_KIEN_TRUC/cad/NhanVung.cs` `LamGon` / `LamGonGoc` / `BoCotLoi` thêm tham số `cam` (điểm cấm; null = cách cũ y nguyên): không gộp hai cạnh
   song song về đường ngoài khi phủ khối dải / cầu (`LapCam`), bậc giữ thì nối vuông góc ở đầu cạnh NGOÀI (cạnh trong kéo thẳng qua khấc cột), góc giao

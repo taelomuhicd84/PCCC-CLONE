@@ -2074,9 +2074,11 @@ namespace TKPCCC
                 // Khối cứng (luật 12/12 số 5, 6): sau làm gọn mới nhập dải ô mở hai bên cùng gian vào vùng lớn, mảnh < 2,5 m² không tên vào phòng kề (như vung_tu_dong).
                 List<List<Point2d>> xGom = new List<List<Point2d>>(); // ô X đã thành vùng khu (luật 8d): KhoetOX không khoét / thêm lại
                 List<Point2d[]> bacKc = null; // nét bậc thang của khối cứng (BacThang): nhận buồng thang
+                List<Point2d[]> thangCat = null; // hộp vế thang có mặt cắt (luật 8(h), ThangMatCat): L7 không khoét, không bỏ buồng
                 if (tuy.KhoiCung && nenKhoiRai != null)
                 {
                     bacKc = nenKhoiRai.Bac;
+                    thangCat = nenKhoiRai.ThangCat;
                     List<string> ghi8d = new List<string>();
                     if (tatCa) vung = GopKhuX8d(nenKhoiRai, vung, xVung, nhanThem.TenPhong, xGom, ghi8d);
                     if (ghi8d.Count > 0) ed.WriteMessage("\n[TKPCCC] khu_x_8d=" + string.Join("; ", ghi8d) + " (tầng trên cùng: ô X thông tầng + thang + chiếu nghỉ kề qua cầu / lan can là MỘT vùng, luật 8d).");
@@ -2175,6 +2177,9 @@ namespace TKPCCC
                         foreach (Point2d[] h in nhanThem.ThangBo)
                         {
                             if (!trongZ(h)) continue;
+                            // luật 8(h): vế thang có mặt cắt nằm trong phòng (gầm thang là phòng): không khoét, không bỏ phòng
+                            if (thangCat != null && thangCat.Any(c => Math.Min(c[1].X, h[1].X) > Math.Max(c[0].X, h[0].X) && Math.Min(c[1].Y, h[1].Y) > Math.Max(c[0].Y, h[0].Y)
+                                && (Math.Min(c[1].X, h[1].X) - Math.Max(c[0].X, h[0].X)) * (Math.Min(c[1].Y, h[1].Y) - Math.Max(c[0].Y, h[0].Y)) >= 0.5 * (h[1].X - h[0].X) * (h[1].Y - h[0].Y))) continue;
                             List<Point2d[]> ve2 = nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).ToList();
                             double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + ve2.Sum(h2 => dtVe(h2));
                             // Sửa vòng 1 (review 01/12 mục 8, soát S6; khung 7 tầng 2 buồng 2,7 x 6 m, hai vế 2,7 + 2,4 m² = 31 %, chiếu nghỉ 1,5 / 2,1 m còn vùng

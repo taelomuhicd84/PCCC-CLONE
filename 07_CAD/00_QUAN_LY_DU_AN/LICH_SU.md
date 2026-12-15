@@ -1384,3 +1384,13 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   không lùi; 4 bản không train giảm nhẹ theo hướng 8g (trường học 2219,63 ⇒ 2210,63, chưa soát ảnh). `thu_mcp.ps1` TẤT CẢ ĐẠT; `chay_thu.ps1` xem TIEN_DO.
 - Chẩn đoán sẵn (h) thang CT2 (bậc polyline kín, cốn hatch tới đường cắt zigzag, cầu từ đầu cốn) và hướng phân biệt (h) / (i): TIEN_DO mục 15/12 chiều,
   bẫy 52–53 file train. Người dùng dặn thêm: bài học ghi vào file train ("bộ skill mới"), đóng gói skill thì gộp (memory `train-vung-khoi-cung`).
+
+## 2026-12-15 chiều (2) — Khối cứng vòng 3: sửa mã luật 8(h) thang có mặt cắt trong phòng
+- Phiên nhánh làm việc (2) của TIEN_DO "15/12 chiều". Chẩn đoán lại bằng `doc` nét thật: thang CT2 karaoke HA1 T1 = 2 bậc polyline kín 900 × 250 (thành
+  khối dải) + 2 bậc polyline hở (thành tường 2 nét 250 mm, bắn cầu sang tường phải) + đường cắt 96932 (polyline hở, 2 đoạn thẳng hàng + zigzag) + cốn
+  100 mm là bán đảo của hatch tường trên có cạnh đầu nằm đúng trên đường cắt (bắn cầu xuống tường dưới). Mẫu tay 9,52 = chữ nhật 80961..83761 ×
+  27592..30992 gồm cả cốn và vế thang.
+- Mã: `KhoiCung.cs` `DuongCatThang` + `ThangMatCat` + ranh chân thang `RanhThang`; `Rai.cs` L7 bỏ qua hộp vế có mặt cắt. Karaoke T1 13 ⇒ 14/14.
+- Lộ thêm (chưa soát, việc kế 2b): nhà phố hành lang trái 17,77 ⇒ 17,88; Hoàng Anh 2 T1 thêm vùng 9,85 (nghi buồng thang 1 vế được giữ).
+- Thang nhà phố (luật (i)) không có đường cắt zigzag: chỉ mũi tên "<" + nét khuất mép sàn lửng x 23816 ⇒ (i) cần tiêu chí riêng.
+- Dừng ở mức 5 giờ ≈ 93–95 % theo QUY TẮC SỐ 1; hẹn làm tiếp sau reset 14:30.

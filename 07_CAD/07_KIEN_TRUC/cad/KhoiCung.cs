@@ -57,6 +57,9 @@ namespace TKPCCC
             public int BoCua, BoChuThich, CatVong;
             public List<Point2d[]> DsCat = new List<Point2d[]>();
             public List<Point2d[]> Bac = new List<Point2d[]>();                // nét bậc thang (BacThang): nhận khu thang luật 8d
+            public List<Point2d[]> CatThang = new List<Point2d[]>();           // đường cắt thang zigzag (DuongCatThang): luật 8(h)
+            public List<Point2d[]> ThangCat = new List<Point2d[]>();           // hộp [min, max] vế thang có mặt cắt (ThangMatCat): L7 không khoét
+            public List<Point2d[]> RanhThang = new List<Point2d[]>();          // mép bậc đầu xa của vế có mặt cắt (chân thang): ranh mặt như mặt tường
             public List<double[]> Dai8c = new List<double[]>();               // dải đầu khối 8c [x0, y0, x1, y1, ux, uy] (u: bề rộng dải, CatVongHanhLang)
             public double[] Khung;                                             // chỉ đọc trong khung (null: cả bản vẽ)               // đoạn cắt vòng hành lang (soát)
             public List<double[]> HopCua = new List<double[]>();              // hộp bao ký hiệu cửa [x0, y0, x1, y1]: block cửa, cung cánh rời
@@ -78,6 +81,7 @@ namespace TKPCCC
             NenKhoi n = new NenKhoi { Db = db, Tr = tr, M = HeSoMet(db), Go = xem ? new List<string>() : null, Khung = khung };
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
             DocKhoi(n, ms, Matrix3d.Identity, null, 0);
+            if (n.CatThang.Count > 0) ThangMatCat(n);
             ThemTuong2Net(n);
             DungCau(n);
             double tol = 0.002 / n.M;
@@ -86,6 +90,7 @@ namespace TKPCCC
             foreach (List<Point2d> c in n.Cau) ThemCanh(doan, c);
             n.DsCua = DoanCua(n);
             doan.AddRange(n.DsCua);
+            doan.AddRange(n.RanhThang);
             n.Mat = doan.Count < 3 ? new List<List<Point2d>>() : CacMat(doan, tol, 0, chiDung: true).Select(v => BoThangHang(v, tol)).ToList();
             List<Point2d[]> cat = CatVongHanhLang(n);
             // Luật 8c: dải đầu khối LUÔN một vùng: cầu bóng (không phải ô mở) chạy dọc bề rộng dải, nằm trong dải thì bỏ (karaoke HA1 T1: đầu tường
@@ -108,6 +113,7 @@ namespace TKPCCC
                 foreach (List<Point2d> c in n.Cau) ThemCanh(doan, c);
                 n.DsCua = DoanCua(n); // DoanCua tính theo bộ cầu: cửa không má ở cầu vừa bỏ phải thành ranh lại
                 doan.AddRange(n.DsCua);
+                doan.AddRange(n.RanhThang);
             }
             if (cat.Count > 0 || boCau > 0)
             {
@@ -1030,6 +1036,7 @@ namespace TKPCCC
             }
             bool kin = pl.Closed || (d.Count >= 3 && d[0].GetDistanceTo(d[d.Count - 1]) <= 0.002 / n.M);
             if (kin && !pl.Closed) d.RemoveAt(d.Count - 1);
+            if (!kin && DuongCatThang(d, n.M)) { n.CatThang.Add(d.ToArray()); return; } // ký hiệu cắt thang, không phải nét tường (luật 8(h))
             if (kin && d.Count >= 3)
             {
                 d = GonVong(d, 0.0005 / n.M);
@@ -1365,6 +1372,115 @@ namespace TKPCCC
             return kq;
         }
 
+        /// Đường cắt thang (luật 8(h), bẫy 53): polyline hở ≥ 5 đỉnh, đoạn đầu và đoạn cuối (mỗi đoạn ≥ 0,2 m) nằm trên dây cung (lệch ≤ 10 mm), dây
+        /// 0,6–6 m, đỉnh giữa lệch khỏi dây ≤ 0,4 m và có đỉnh lệch ≥ 30 mm (zigzag). shortcut: chỉ polyline; đường cắt vẽ bằng LINE rời chưa nhận.
+        static bool DuongCatThang(List<Point2d> d, double m)
+        {
+            int c = d.Count;
+            if (c < 5) return false;
+            Point2d[] day = { d[0], d[c - 1] };
+            double L = day[0].GetDistanceTo(day[1]) * m, lech = 0;
+            if (L < 0.6 || L > 6 || d[0].GetDistanceTo(d[1]) * m < 0.2 || d[c - 2].GetDistanceTo(d[c - 1]) * m < 0.2) return false;
+            if (CachDoan(day, d[1]) * m > 0.01 || CachDoan(day, d[c - 2]) * m > 0.01) return false;
+            for (int i = 2; i < c - 2; i++) lech = Math.Max(lech, CachDoan(day, d[i]) * m);
+            return lech >= 0.03 && lech <= 0.4;
+        }
+
+        /// Luật 8(h) (người dùng 15/12; karaoke HA1 T1 phòng KT nước 9,52, thang CT2, bẫy 53): thang vẽ có mặt cắt (đường cắt zigzag) nằm trong phòng
+        /// => vế thang không phải khối cứng, vùng phòng phủ qua vế tới mặt tường, L7 không khoét (n.ThangCat). Vế = dãy bậc (BacThang trên nét rời
+        /// ≥ 0,3 m + cạnh khối polyline mỏng 0,2–0,35 m: bậc vẽ polyline kín) có bậc cách đường cắt ≤ 0,36 m; hộp vế = bề dài bậc × từ đường cắt tới
+        /// bậc xa nhất. Bỏ: khối polyline mỏng, chấm đầu thang (cột ≤ 0,3 m) và nét rời trong hộp, nét cốn dọc vế chạm đường cắt; cốn là đuôi dải tường
+        /// (cạnh đầu nằm trên đường cắt) thì xén bán đảo đó về đầu xa của hộp (mặt tường). Mép bậc đầu xa (chân thang) thành ranh mặt (n.RanhThang):
+        /// CT2 chân thang ở dải 1 m phía trên phòng, không tường ngăn; ranh chỉ khép khi hai đầu chạm khối, chân thang giữa phòng thì không chẻ.
+        static void ThangMatCat(NenKhoi n)
+        {
+            double m = n.M, e = 0.01 / m, buoc = 0.36 / m, con = 0.35 / m;
+            foreach (Point2d[] c in n.CatThang)
+            {
+                Func<Point2d, double> cachCat = q => Enumerable.Range(0, c.Length - 1).Min(i => CachDoan(new[] { c[i], c[i + 1] }, q));
+                double cx0 = c.Min(q => q.X) - 6 / m, cy0 = c.Min(q => q.Y) - 6 / m, cx1 = c.Max(q => q.X) + 6 / m, cy1 = c.Max(q => q.Y) + 6 / m;
+                Func<Point2d[], bool> gan = s => Math.Max(s[0].X, s[1].X) >= cx0 && Math.Min(s[0].X, s[1].X) <= cx1 && Math.Max(s[0].Y, s[1].Y) >= cy0 && Math.Min(s[0].Y, s[1].Y) <= cy1;
+                List<KhoiRan> plMong = n.Khoi.Where(k => k.Nguon == "pl" && k.Loai == 1 && k.Vong.Count == 1 && k.Vong[0].Count == 4 && k.X1 >= cx0 && k.X0 <= cx1 && k.Y1 >= cy0 && k.Y0 <= cy1).Where(k =>
+                {
+                    double w = Math.Min(k.Vong[0][0].GetDistanceTo(k.Vong[0][1]), k.Vong[0][1].GetDistanceTo(k.Vong[0][2])) * m;
+                    return w >= 0.2 && w <= 0.35;
+                }).ToList();
+                List<Point2d[]> ds = n.Net.Where(s => s[0].GetDistanceTo(s[1]) * m >= 0.3 && gan(s)).ToList();
+                foreach (KhoiRan k in plMong)
+                    for (int i = 0; i < 4; i++) { Point2d[] s = { k.Vong[0][i], k.Vong[0][(i + 1) % 4] }; if (s[0].GetDistanceTo(s[1]) * m >= 0.3) ds.Add(s); }
+                if (ds.Count < 4) continue;
+                LuoiDoan l = new LuoiDoan(ds, 1 / m);
+                bool[] bac = BacThang(ds, l, m);
+                bool[] da = new bool[ds.Count];
+                for (int g = 0; g < ds.Count; g++)
+                {
+                    if (!bac[g] || da[g] || new[] { ds[g][0], ds[g][1], ds[g][0] + (ds[g][1] - ds[g][0]) * 0.5 }.All(q => cachCat(q) > buoc)) continue;
+                    // dãy bậc: lan qua bậc song song kề (≤ 0,36 m, chồng ≥ 0,3 m)
+                    List<int> ve = new List<int> { g };
+                    da[g] = true;
+                    for (int h = 0; h < ve.Count; h++)
+                        foreach (KeyValuePair<int, double> kv in SongSong(ds, l, ve[h], buoc, 0.3 / m))
+                            if (bac[kv.Key] && !da[kv.Key]) { da[kv.Key] = true; ve.Add(kv.Key); }
+                    Point2d[] dai = ve.Select(i => ds[i]).OrderByDescending(s => s[0].GetDistanceTo(s[1])).First();
+                    Vector2d u = (dai[1] - dai[0]).GetNormal(), t = new Vector2d(-u.Y, u.X);
+                    Func<Point2d, double> fu = q => q.X * u.X + q.Y * u.Y, ft = q => q.X * t.X + q.Y * t.Y;
+                    List<Point2d> dd = ve.SelectMany(i => ds[i]).ToList();
+                    Point2d tamCat = c[0] + (c[c.Length - 1] - c[0]) * 0.5;
+                    if (ft(tamCat) > (dd.Min(ft) + dd.Max(ft)) / 2) { t = t.Negate(); ft = q => q.X * t.X + q.Y * t.Y; } // t: từ đường cắt tới đầu xa
+                    double a0 = dd.Min(fu), a1 = dd.Max(fu), T1 = dd.Max(ft), T0 = dd.Min(ft);
+                    for (int i = 0; i + 1 < c.Length; i++)
+                    {
+                        int so = Math.Max(1, (int)(c[i].GetDistanceTo(c[i + 1]) / e));
+                        for (int z = 0; z <= so; z++) { Point2d q = c[i] + (c[i + 1] - c[i]) * ((double)z / so); if (fu(q) >= a0 - con && fu(q) <= a1 + con) T0 = Math.Min(T0, ft(q)); }
+                    }
+                    Func<Point2d, double, bool> trongVe = (q, nb) => fu(q) >= a0 - nb && fu(q) <= a1 + nb && ft(q) >= T0 - e && ft(q) <= T1 + e;
+                    n.Khoi.RemoveAll(k => (plMong.Contains(k) && k.Vong[0].All(q => trongVe(q, e)))
+                        || (k.Loai == 2 && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= 0.3 && trongVe(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2), e)));
+                    n.Net.RemoveAll(s => (trongVe(s[0], e) && trongVe(s[1], e))
+                        || (Math.Abs(fu(s[1]) - fu(s[0])) <= e && (cachCat(s[0]) <= e || cachCat(s[1]) <= e) && trongVe(s[0], con) && trongVe(s[1], con)));
+                    // cốn là đuôi dải tường: cạnh đầu nằm trên đường cắt => xén bán đảo về đầu xa T1 (mặt tường)
+                    for (int ik = 0; ik < n.Khoi.Count; ik++)
+                    {
+                        KhoiRan k = n.Khoi[ik];
+                        if (k.Loai != 1 || k.X1 < cx0 || k.X0 > cx1 || k.Y1 < cy0 || k.Y0 > cy1) continue;
+                        List<List<Point2d>> vong = k.Vong.ToList();
+                        bool doi = false;
+                        for (int vi = 0, lan = 0; vi < vong.Count; vi++)
+                        {
+                            List<Point2d> v = vong[vi];
+                            int N = v.Count;
+                            for (int i = 0; i < N; i++)
+                            {
+                                int i1 = (i + 1) % N;
+                                if (v[i].GetDistanceTo(v[i1]) <= e || cachCat(v[i]) > e || cachCat(v[i1]) > e || !trongVe(v[i] + (v[i1] - v[i]) * 0.5, con)) continue;
+                                int j = i, kk = i1, di = 0;
+                                while (ft(v[j]) < T1 - e && di++ < 10) j = (j - 1 + N) % N;
+                                while (ft(v[kk]) < T1 - e && di++ < 20) kk = (kk + 1) % N;
+                                int jn = (j + 1) % N, kp = (kk - 1 + N) % N;
+                                if (ft(v[j]) < T1 - e || ft(v[kk]) < T1 - e || j == kk) continue;
+                                Point2d A = v[jn] + (v[j] - v[jn]) * ((T1 - ft(v[jn])) / (ft(v[j]) - ft(v[jn])));
+                                Point2d B = v[kp] + (v[kk] - v[kp]) * ((T1 - ft(v[kp])) / (ft(v[kk]) - ft(v[kp])));
+                                bool hep = A.GetDistanceTo(B) <= 0.4 / m;
+                                for (int z = jn; hep && z != kk; z = (z + 1) % N) hep = trongVe(v[z], con);
+                                if (!hep) continue;
+                                List<Point2d> moi = new List<Point2d>();
+                                for (int z = kk; ; z = (z + 1) % N) { moi.Add(v[z]); if (z == j) break; }
+                                moi.Add(A); moi.Add(B);
+                                vong[vi] = GonVong(moi, 0.0005 / m);
+                                doi = true;
+                                if (++lan < 4) vi--; // vòng vừa xén: soát lại (cốn hai bên vế cùng một vòng)
+                                break;
+                            }
+                        }
+                        if (doi) n.Khoi[ik] = new KhoiRan(vong, k.Loai, k.Nguon) { Mong = k.Mong };
+                    }
+                    Point2d[] goc4 = { new Point2d(0, 0) + u * a0 + t * T0, new Point2d(0, 0) + u * a1 + t * T0, new Point2d(0, 0) + u * a1 + t * T1, new Point2d(0, 0) + u * a0 + t * T1 };
+                    n.ThangCat.Add(new[] { new Point2d(goc4.Min(q => q.X), goc4.Min(q => q.Y)), new Point2d(goc4.Max(q => q.X), goc4.Max(q => q.Y)) });
+                    n.RanhThang.Add(new[] { goc4[3], goc4[2] }); // chân thang (mép bậc xa đường cắt): gầm thang là phòng, phía chân là không gian khác
+                }
+            }
+        }
+
         /// Phần của cặp q (4 đỉnh: q0→q1 dọc nét, q0→q3 bề dày) nằm ngoài mọi khối đã có, đoạn ≥ 0,3 m; mỗi đầu lấn 1 bước dò (20 mm) vào khối cho khỏi hở khe.
         static List<List<Point2d>> NgoaiKhoi(NenKhoi n, List<Point2d> q)
         {
@@ -1577,7 +1693,7 @@ namespace TKPCCC
             Dictionary<string, object> t = new Dictionary<string, object> {
                 { "dai_hatch", n.Khoi.Count(k => k.Loai == 1 && k.Nguon == "hatch") }, { "dai_pl", n.Khoi.Count(k => k.Loai == 1 && k.Nguon == "pl") },
                 { "dai_2net", n.Khoi.Count(k => k.Nguon == "2net") }, { "cot", n.Khoi.Count(k => k.Loai == 2) }, { "cau", n.Cau.Count },
-                { "cau_dai", n.CauDai.Count(x => x * n.M > KC_KHEP_DAI_M) }, { "cat_vong", n.CatVong }, { "ranh_cua", n.DsCua.Count }, { "bo_cua", n.BoCua }, { "ky_hieu_cua", n.HopCua.Count }, { "bo_chu_thich", n.BoChuThich }, { "mat", n.Mat.Count } };
+                { "cau_dai", n.CauDai.Count(x => x * n.M > KC_KHEP_DAI_M) }, { "cat_vong", n.CatVong }, { "thang_cat", n.ThangCat.Count }, { "ranh_cua", n.DsCua.Count }, { "bo_cua", n.BoCua }, { "ky_hieu_cua", n.HopCua.Count }, { "bo_chu_thich", n.BoChuThich }, { "mat", n.Mat.Count } };
             if (xem)
                 t["ds_khoi"] = n.Khoi.Where(k => n.Khung == null || (k.X1 >= n.Khung[0] && k.X0 <= n.Khung[2] && k.Y1 >= n.Khung[1] && k.Y0 <= n.Khung[3])).Take(80).Select(k => k.Loai + " " + k.Nguon + " " + k.Vong.Count + ": " + string.Join(" | ", k.Vong.Select(vv => string.Join(" ", vv.Select(q => Lt(q.X - g.Gx).ToString(CultureInfo.InvariantCulture) + "," + Lt(q.Y - g.Gy).ToString(CultureInfo.InvariantCulture)))))).ToList();
             if (xem) t["hatch_bo"] = n.Go;
