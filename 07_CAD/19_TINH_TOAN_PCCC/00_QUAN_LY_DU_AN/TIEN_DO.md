@@ -34,6 +34,10 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    (`LuuYDau`, `Net3.Ma`, `DauTho.NguonZ`, P_sprinkler / P_họng ở `KetQuaMang`) + tài liệu `10_THUY_LUC.md` bước 13 trong worktree (agent `cad-lap-trinh`, mỗi việc một
    tập file riêng; việc 1 và 2 cùng đụng `05_NEN_TANG_TINH` nhưng khác file). Test như việc 1, commit mốc trên nhánh, push nhánh. Phiên chính sửa `KE_HOACH_THUY_LUC.md`
    theo dòng "TÀI LIỆU" của mục 2a (cây chính, chỉ add đúng file).
+   **15/12 09:38 ĐANG CHẠY** workflow `wf_d4943bc0-4f9` (script `workflow/tt-thuy-luc-con-loi.js`): agent A (`LuuYDau`, `Net3.Ma`, tài liệu bước 13) ∥ agent B
+   (`DauTho.NguonZ`, P_sprinkler / P_họng), tập file riêng, TDD ⇒ agent tích hợp (áp yêu cầu tài liệu, 6 bước test). Agent KHÔNG commit. Bị ngắt: cùng phiên thì
+   resume run id; phiên khác xem `git -C <worktree> status` + `diff` (việc đã sửa), `%TEMP%\tt_A_khung\bao_cao.md`, `%TEMP%\tt_B_mang\bao_cao.md`, rồi chạy
+   lại script đã bỏ phần đã xong (hoặc chạy test việc 1, đạt thì commit mốc).
 3. Review vòng 2 GỌN (2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent chạy cùng lúc — 09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt),
    kiểm chứng, sửa, test, commit "chốt". Workflow cũ `wf_3d558bda-4c8` KHÔNG resume được ở phiên mới (cache chỉ trong phiên cũ) — viết workflow / agent mới.
 4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`
