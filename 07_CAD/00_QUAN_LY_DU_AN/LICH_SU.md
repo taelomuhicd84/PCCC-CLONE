@@ -1371,3 +1371,16 @@ bản máy mới (`b4/in_cs.ps1`; toạ độ âm phải truyền theo tên `-y0
 cắt), máy đúng 73,71; (h) làm gọn không lấp tường hatch ("Tôi đã train rồi mà"), thang có mặt cắt trong phòng KT nước không khoét (9,52); (i) P.101
 nhà phố cắt ở nét gần nhất của mũi tên thang, khu thang dưới tầng lửng không rải; (j) bếp 5,43 + P.102 gộp một vùng. Luật ghi `phong_vung.md` khối
 cứng điểm 8 (f)–(j), nguyên văn + bước "hỏi kèm ảnh khoanh" ở file train. Không đổi mã; việc kế (sửa mã) ở TIEN_DO mục 15/12 trưa.
+
+## 2026-12-15 chiều — Khối cứng vòng 3: sửa mã luật 8(g) làm gọn không lấp tường
+Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng chốt 15/12 (g)–(j). Làm xong (1) 8(g) rồi khép theo QUY TẮC SỐ 1 (ngữ cảnh 35 %).
+- Nguyên nhân: `LamGon` (luật làm gọn 16/11) gộp hai cạnh chính song song lệch < 1 m về đường NGOÀI, trên mặt khối cứng thì lấp dải tường hatch, cột
+  và cầu ô mở của phòng bên (karaoke HA1 T1 dải phải 17,98 / mẫu 17,33: dải 0,2 m mép trên + dải ở cửa FD1 phòng KT nước).
+- Mã: `NhanVung.cs` `LamGon` / `LamGonGoc` / `BoCotLoi` thêm tham số điểm cấm `cam` (null = cách cũ y nguyên); `LapCam` xét trọng tâm chuỗi khấc và
+  mẫu dọc cạnh trong dời ra nửa độ lệch; bậc giữ vì vùng cấm thì nối vuông góc ở đầu cạnh NGOÀI (cạnh trong kéo thẳng qua khấc cột, đúng mẫu tay);
+  góc giao rơi vào tường thì giữ chuỗi. `KhoiCung.cs` `LamGonKhoi` (cấm = khối dải + cầu, cuối hợp với mặt gốc) thay `LamGon` ở `vung_tu_dong`
+  khối, `NhapDaiMo`, `Rai.cs` bước làm gọn khối cứng. Ca 8d review 15/12 trong `chay_thu.ps1` đổi số theo luật (hành lang 22,41 ⇒ 21,99, 57,47 ⇒ 57,05).
+- Kết quả: karaoke T1 12 ⇒ 13/14, nhà phố T1 1 ⇒ 2/9 (gen 9,85 khớp; P.103 21,24 / 21,11; bếp + P.102 20,64 / 20,43), HA2 T2, Hoàng Yến, karaoke L1
+  không lùi; 4 bản không train giảm nhẹ theo hướng 8g (trường học 2219,63 ⇒ 2210,63, chưa soát ảnh). `thu_mcp.ps1` TẤT CẢ ĐẠT; `chay_thu.ps1` xem TIEN_DO.
+- Chẩn đoán sẵn (h) thang CT2 (bậc polyline kín, cốn hatch tới đường cắt zigzag, cầu từ đầu cốn) và hướng phân biệt (h) / (i): TIEN_DO mục 15/12 chiều,
+  bẫy 52–53 file train. Người dùng dặn thêm: bài học ghi vào file train ("bộ skill mới"), đóng gói skill thì gộp (memory `train-vung-khoi-cung`).

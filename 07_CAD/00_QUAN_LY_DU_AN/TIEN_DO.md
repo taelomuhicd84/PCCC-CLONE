@@ -8,6 +8,39 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 15/12 chiều: SỬA MÃ khối cứng vòng 3 — XONG (1) luật 8(g) làm gọn không lấp tường; VIỆC KẾ (2)–(6) bên dưới (phiên mới)
+- Mã: `07_KIEN_TRUC/cad/NhanVung.cs` `LamGon` / `LamGonGoc` / `BoCotLoi` thêm tham số `cam` (điểm cấm; null = cách cũ y nguyên): không gộp hai cạnh
+  song song về đường ngoài khi phủ khối dải / cầu (`LapCam`), bậc giữ thì nối vuông góc ở đầu cạnh NGOÀI (cạnh trong kéo thẳng qua khấc cột), góc giao
+  rơi vào tường thì giữ chuỗi, khấc là tường thì `BoCotLoi` bỏ qua; `KhoiCung.cs` `LamGonKhoi` (cam = khối Loai 1 + cầu, hợp với mặt gốc) dùng ở
+  `vung_tu_dong` khối, `NhapDaiMo` (so diện tích), `Rai.cs` bước làm gọn khi khối cứng. Bẫy 52 file train.
+- Số đo (`b4/chay4.sh`, kết quả `12_KET_QUA/KHOI_CUNG_12_12/buoc14_g1_chay4.txt`; trước: `buoc14_goc_chay4.txt`): karaoke T1 12 ⇒ 13/14 (dải phải 17,33
+  khớp; còn phòng KT nước 6,12 / 9,52 = (2)); nhà phố T1 1 ⇒ 2/9 (gen 9,85 khớp; P.103 21,48 ⇒ 21,24 / 21,11; bếp + P.102 20,83 ⇒ 20,64 / đích MỚI 20,43);
+  karaoke L1 10/14 (V1 106,38 ⇒ 106,45); HA2 T2 13/14 (khu X 73,71 = đích mới, coi như 14/14); Hoàng Yến 23/26 798,13 y hệt. `dich.py` vẫn đọc khung
+  Train cũ: so tay HA2 khu X và bếp + P.102.
+- 4 bản không train (`b4/ban_<ten>.md`; số trước ở `b4/goc_54ce561/`): Hưng Hoá y hệt; karaoke SV −0,09…−0,11 mỗi phòng (T1 251,38 ⇒ 251,09); Hoàng Gia
+  T3 310,85 ⇒ 310,00, T4 383,55 ⇒ 382,68 (đa số giảm 0,04–0,48, một vùng 7,74 ⇒ 8,04), T5 18,27 ⇒ 18,2; trường học 2219,63 ⇒ 2210,63 (các lớp −0,2…−0,4,
+  vùng 57,96 ⇒ 55,40 và 94,98 ⇒ 93,23 lớn nhất). Hướng giảm = không lấp dải tường (8g) nhưng CHƯA soát ảnh: việc (6) in ảnh (`ban.py <ten>` có ảnh)
+  soát trước hết 2 vùng trường học lệch > 1,5 m² và vùng tăng 7,74 ⇒ 8,04 Hoàng Gia.
+- Bộ thử (`b4/thu_wt.sh`, nay chép thêm `NhanVung.cs`, worktree ở scratchpad phiên này): `thu_mcp.ps1` TẤT CẢ ĐẠT; `chay_thu.ps1` 319 ĐẠT / 6 LỖI = 5 cũ
+  + ca 8d review 15/12 (`buoc14g_chay_thu.txt`): hành lang lấp dải tường lệch 70 mm, ĐÚNG luật 8g ⇒ đổi số mong đợi 22,41 ⇒ 21,99, 57,47 ⇒ 57,05.
+  Chạy lại (`buoc14g2_chay_thu.txt`): ca 8d ĐẠT; 6 LỖI = 5 cũ + ca thời gian "test bao chay dựng phòng 24,8 s > 15 s" (chạy song song 4 bản `ban.py`;
+  lần 1 ĐẠT: chập chờn theo tải, cuối mốc chạy bộ thử một mình); `thu_mcp.ps1` TẤT CẢ ĐẠT. Mốc CHƯA review `cad-review` (để cuối mốc, việc (6)).
+- VIỆC KẾ (phiên MỚI, Opus 5.5 max, công cụ như mục 14/12 tối (2); đo: `sh b4/chay4.sh`, bộ thử `sh b4/thu_wt.sh <ten>`):
+  (2) 8(h) karaoke T1 phòng KT nước 6,12 ⇒ 9,52 (thang CT2, x 82711..83861 × y 29761..30992; chẩn đoán xong, bẫy 53 file train): đường cắt = LWPOLYLINE
+      hở 96932 (82711,29761)…(83861,30400): 2 đoạn dài thẳng hàng + zigzag giữa; bậc = pl kín 9692E / 9692F (900 × 250) + pl hở 96930 / 96931 (chỉ 3
+      nét rời nên `BacThang` không bắt, thành cặp 2 nét 30242..30492); cốn 100 mm = đuôi của hatch tường trên x 82761..82861 tới y 29788 (đầu cắt chéo
+      nằm trên đường cắt), cầu "82761,29789 82861,29844 82861,27593 82761,27593" từ đầu cốn xuống tường dưới; mảnh gầm 82861..83761 × 27592..30242 =
+      2,39 bị bỏ. Hướng sửa (KhoiCung.cs `DungNenKhoi`, trước `ThemTuong2Net`): ghi đường cắt ở `GomPlKhoi`; bậc gần / chạm đường cắt (khối pl mỏng
+      0,2–0,35 m xếp chồng + nét rời song song) bỏ khỏi khối / nét; khối có cạnh trên đường cắt: cắt dải cốn (bề rộng đầu cắt) tới đầu kia hộp bậc
+      (`BoolVung` trừ); nét rời trong hộp bậc + dải cốn bỏ; L7 khoét / `bo_buong_thang_bac` bỏ qua hộp thang có mặt cắt (giữ hộp ở biến như `bacKc`).
+  (3) 8(i) nhà phố P.101 8,30 (x 20716..23722): phòng ở ĐẦU thang mở thẳng ra khoang thang (x 23722..27441, 3 mặt tường) ⇒ cắt ở nét bậc gần nhất
+      x 23722, khoang thang bỏ. Phân biệt với (h) (phòng ở SƯỜN thang, tường bao kín): xem thang nhà phố có đường cắt zigzag không (ảnh `hoi_vong3/i.png`
+      thấy dấu "<" ở x ≈ 23750); chưa chắc thì làm theo tiêu chí đầu / sườn thang và hỏi câu (m) kèm ảnh khoanh (file train mục 6).
+  (4) nhà phố còn lại: bếp + P.102 20,64 / 20,43 (hốc cửa sổ, luật 2 05/12), P.giặt 2,73 / 3,71, hành lang trái 17,05 (nay một vùng 17,77 tâm 8666,10768
+      ≥ 12 đỉnh: soát bằng ảnh) / 15,52, hành lang phải 8,96 mất, V6 5,30 thừa, P.103 21,24 / 21,11. (5) karaoke L1 V1 106,45 méo + hành lang dưới (bẫy 25).
+  (6) Cuối mốc: 8 bản (4 bản không train đo ở `b4/ban_<ten>.md`, số trước 8g lưu `b4/goc_54ce561/`), `thu_wt.sh`, review `cad-review`, DXF train vòng 4,
+      hỏi (k), (l), (m) KÈM ẢNH KHOANH gom một lần. Bài học mới ghi file train (người dùng dặn 15/12: ghi vào "bộ skill mới", đóng gói skill thì gộp).
+
 ## 15/12 trưa: TRAIN vùng khối cứng vòng 3 — người dùng CHỐT (g)–(j) (hỏi kèm ảnh khoanh); VIỆC KẾ: SỬA MÃ theo luật 8 (f)–(j)
 - Người dùng đòi "khoanh vào hình rồi hỏi lại": ảnh `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/g.png` … `j.png` (công cụ `hoi_vong3/khoanh.py`, cách làm
   ở file train mục 2 bước 8). Trả lời nguyên văn: file train mục 6; luật: `01_TRI_THUC_VE/nhan_dang/phong_vung.md` khối cứng điểm 8 (f)–(j).

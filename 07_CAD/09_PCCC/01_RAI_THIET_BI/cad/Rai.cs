@@ -2057,7 +2057,9 @@ namespace TKPCCC
                 {
                     List<Point2d>[] vo;
                     // hành lang vòng chữ O: làm gọn vòng ngoài (LamGon khép mất khe nối lỗ 5 mm) rồi nối lỗ lại; không nối được thì giữ nguyên
-                    List<Point2d> g = vongO.TryGetValue(d, out vo) ? (NoiLo(LamGon(vo[0], LAM_GON_M / m, 0.002 / m), vo[1], 0.005 / m, 0.002 / m) ?? d) : LamGon(d, LAM_GON_M / m, 0.002 / m);
+                    // khối cứng (8g 15/12): làm gọn không lấp tường / cầu ô mở, không bỏ phần sàn của mặt gốc
+                    Func<List<Point2d>, List<Point2d>> gon = z => tuy.KhoiCung && nenKhoiRai != null ? LamGonKhoi(nenKhoiRai, z) : LamGon(z, LAM_GON_M / m, 0.002 / m);
+                    List<Point2d> g = vongO.TryGetValue(d, out vo) ? (NoiLo(gon(vo[0]), vo[1], 0.005 / m, 0.002 / m) ?? d) : gon(d);
                     if (Math.Abs(DienTichDaGiac(g)) <= Math.Abs(DienTichDaGiac(d)) + 0.01 / (m * m)) return g; // không nở: không lấn được
                     if (moc == null) moc = khuKhong.Concat(nhanThem.KhuWc).Concat(nhanThem.TenPhong).Concat(nhanThem.HinhWc.Select(p => p.Key))
                         .Concat(PhongThat(mat, m).Select(f0 => DiemTrongMat(f0))).ToList();

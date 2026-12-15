@@ -3286,6 +3286,7 @@ namespace TKPCCC
             public Point2d P, Q;                                  // đầu, cuối cạnh (đa giác ngược chiều kim đồng hồ)
             public List<Point2d> Sau = new List<Point2d>();       // đỉnh của chuỗi cạnh ngắn sau Q, trước cạnh chính kế
             public bool Giu;                                      // chuỗi ngắn dài quá (cung tường cong): giữ nguyên, không nối qua
+            public bool BacCam;                                   // khối cứng: bậc với cạnh kế giữ vì lấp sẽ phủ tường / cầu (nối ở đầu cạnh ngoài)
             public Vector2d Huong { get { return (Q - P).GetNormal(); } }
         }
 
@@ -3294,18 +3295,19 @@ namespace TKPCCC
         /// Làm gọn đa giác vùng (người dùng 16/11): cạnh dài ≥ t là cạnh chính, chuỗi cạnh ngắn giữa hai cạnh chính (khấc cột, cung cửa, gờ)
         /// thay bằng giao điểm hai cạnh đó; hai cạnh chính song song cùng chiều lệch nhau < t (khấc nông) gộp về đường NGOÀI.
         /// Không làm gọn được (ít hơn 3 cạnh chính, ra đa giác tự cắt, diện tích lệch quá 25 %) thì trả đa giác cũ.
-        static List<Point2d> LamGon(List<Point2d> v0, double t, double tol)
+        /// cam (khối cứng, luật 8g 15/12): điểm nằm trong tường / cầu ô mở thì làm gọn không được lấp chỗ đó (null: như cũ).
+        static List<Point2d> LamGon(List<Point2d> v0, double t, double tol, Func<Point2d, bool> cam = null)
         {
-            List<Point2d> g = LamGonGoc(v0, t, tol);
+            List<Point2d> g = LamGonGoc(v0, t, tol, cam);
             // Người dùng 28/11: cột lồi cỡ tới 1,2 m cũng không khấc (BoCotLoi). Làm SAU khi làm gọn: đa giác chưa gọn có ngón hẹp tự chạm (Karaoke 123
             // tầng 1, khe cửa 100 mm kho gầm thang), bỏ khấc trên đó ra đa giác chồng mép, Region không dựng. Kết quả tự cắt / nở quá 25 %: giữ bản cũ.
             if (g.Count < 5) return g;
-            List<Point2d> h = BoCotLoi(DienTichDaGiac(g) < 0 ? Enumerable.Reverse(g).ToList() : g, COT_MAX_M * t / LAM_GON_M, tol); // t = LAM_GON_M theo đơn vị bản vẽ
+            List<Point2d> h = BoCotLoi(DienTichDaGiac(g) < 0 ? Enumerable.Reverse(g).ToList() : g, COT_MAX_M * t / LAM_GON_M, tol, cam); // t = LAM_GON_M theo đơn vị bản vẽ
             double a0 = Math.Abs(DienTichDaGiac(g)), a1 = DienTichDaGiac(h);
             return h.Count >= 3 && a1 >= a0 - tol * tol && a1 <= 1.25 * a0 && !TuCat(h, tol) ? h : g;
         }
 
-        static List<Point2d> LamGonGoc(List<Point2d> v0, double t, double tol)
+        static List<Point2d> LamGonGoc(List<Point2d> v0, double t, double tol, Func<Point2d, bool> cam = null)
         {
             List<Point2d> v = BoThangHang(new List<Point2d>(v0), tol);
             if (v.Count < 5) return v;
@@ -3374,10 +3376,12 @@ namespace TKPCCC
                     // 30/11 (hốc tường 3,5 x 0,8 m): bậc sâu ≥ 0,6 t mà cạnh TRONG dài hơn cỡ cột (> COT_MAX_M) = hốc tường / tường lùi, không phải cột:
                     // giữ bậc (gộp ra đường ngoài thì vùng vượt ra ngoài nhà). Ngưỡng 0,3 t làm đổi 2 vùng đã duyệt TESTVUNGBCHAY nên lấy 0,6 t.
                     if (Math.Abs(lech) >= 0.6 * t - tol && (lech > 0 ? la : lb) > COT_MAX_M * t / LAM_GON_M) continue;
+                    // khối cứng (8g, 15/12): gộp về đường ngoài sẽ phủ tường / cầu ô mở => giữ bậc (karaoke HA1 T1 dải phải lấp dải tường 0,2 m: 17,98 / 17,33)
+                    if (cam != null && LapCam(A, B, lech, ngoai, t, tol, cam)) { A.BacCam = true; continue; }
                     Point2d goc = lech > 0 ? B.P : A.P;
                     A.P = ChieuLen(A.P, goc, da);
                     A.Q = ChieuLen(B.Q, goc, da);
-                    A.Sau = B.Sau; A.Giu = B.Giu;
+                    A.Sau = B.Sau; A.Giu = B.Giu; A.BacCam = B.BacCam;
                     c.RemoveAt(j);
                     gop = true;
                 }
@@ -3398,9 +3402,18 @@ namespace TKPCCC
                 {
                     Vector2d w = B.P - A.P;
                     Point2d x = A.P + da * ((w.X * db.Y - w.Y * db.X) / cheo);
-                    if (x.GetDistanceTo(A.Q) <= 3 * t && x.GetDistanceTo(B.P) <= 3 * t) { E[i] = x; S[j] = x; }
+                    // khối cứng (8g): góc là tường (giao hai cạnh rơi vào khối dải) thì giữ chuỗi theo mặt tường; cột góc phòng vẫn kẻ thẳng
+                    bool gocCam = cam != null && (x.GetDistanceTo(A.Q) > tol || x.GetDistanceTo(B.P) > tol)
+                        && cam(new Point2d((A.Q.X + x.X + B.P.X) / 3, (A.Q.Y + x.Y + B.P.Y) / 3));
+                    if (!gocCam && x.GetDistanceTo(A.Q) <= 3 * t && x.GetDistanceTo(B.P) <= 3 * t) { E[i] = x; S[j] = x; }
+                    else if (cam != null) noi[i].AddRange(A.Sau);
                 }
-                else if (da.DotProduct(db) > 0) S[j] = ChieuLen(A.Q, B.P, db); // bậc lớn ≥ t: cạnh nối vuông góc tại cuối A
+                else if (da.DotProduct(db) > 0)
+                {
+                    // khối cứng (8g): bậc giữ vì vùng cấm => nối vuông góc ở đầu cạnh NGOÀI, cạnh trong kéo thẳng qua khấc cột (mẫu tay karaoke HA1 T1)
+                    if (A.BacCam && (B.P - A.P).DotProduct(new Vector2d(da.Y, -da.X)) > 0) E[i] = ChieuLen(B.P, A.P, da);
+                    else S[j] = ChieuLen(A.Q, B.P, db); // bậc lớn ≥ t: cạnh nối vuông góc tại cuối A
+                }
                 // Sửa vòng 1 (khung 7 T1 WC căn TM-10 1,4 x 2,5 m, hộp gen 0,85 x 0,4 ở góc): hai cạnh chính NGƯỢC chiều (đầu dải hẹp) không có giao điểm;
                 // bỏ chuỗi cạnh ngắn giữa chúng thì nối chéo cắt góc phòng: dây nối lệch ≥ 15° khỏi phương vuông góc cạnh chính thì giữ chuỗi
                 // (đầu dải có khấc cột / cung cửa nhỏ, dây gần vuông góc: bỏ chuỗi như cũ). Hai cạnh cách nhau < t là khe mỏng quanh đầu tường / cột
@@ -3419,13 +3432,28 @@ namespace TKPCCC
             return gon;
         }
 
+        /// Khối cứng (8g): gộp hai cạnh chính song song A, B về đường ngoài có phủ điểm cấm không: trọng tâm chuỗi cạnh ngắn giữa hai cạnh (đuôi tường
+        /// thì cấm, cột thì không), và mẫu dọc cạnh TRONG (mỗi ≤ t/2) dời ra ngoài nửa độ lệch.
+        static bool LapCam(CanhChinh A, CanhChinh B, double lech, Vector2d ngoai, double t, double tol, Func<Point2d, bool> cam)
+        {
+            List<Point2d> ch = new List<Point2d> { A.Q };
+            ch.AddRange(A.Sau);
+            ch.Add(B.P);
+            if (ch.Count > 2 && cam(new Point2d(ch.Average(p => p.X), ch.Average(p => p.Y)))) return true;
+            if (Math.Abs(lech) <= 2 * tol) return false;
+            CanhChinh tr = lech > 0 ? A : B;
+            int k = Math.Max(2, (int)Math.Ceiling(tr.P.GetDistanceTo(tr.Q) / (0.5 * t)));
+            for (int s = 1; s < k; s++) if (cam(tr.P + (tr.Q - tr.P) * ((double)s / k) + ngoai * (Math.Abs(lech) / 2))) return true;
+            return false;
+        }
+
         /// Người dùng 28/11 (tuong_cot.md, THAY ngưỡng "cột lồi ≤ 150 mm" của luật 9f): cột lồi ra bao nhiêu cũng KHÔNG khấc, vùng kẻ thẳng theo mặt tường.
         /// LamGon chỉ bỏ khấc có mọi cạnh < 1 m: cột (hoặc trụ) cỡ tới 1,2 m (COT_MAX_M) lồi vào phòng ≥ 1 m vẫn còn khấc. Ở đây bỏ khấc cỡ cột đó:
         /// (1) giữa tường: cạnh vào vuông góc (rẽ vào lòng vùng) ≤ rongMax, mặt cột song song tường ≤ rongMax, cạnh ra ngược lại, hai chân trên cùng đường tường
         /// (đuôi tường ngăn dài hơn cỡ cột không phải cột: vung_tu_dong "ho 500" hai phòng thông nhau vẫn khấc quanh tường ngăn 3,8 m);
         /// (2) góc phòng: cạnh vào, mặt cột (≤ rongMax) rồi tường kế đi tiếp phương cạnh vào, cạnh vào ≤ rongMax: thay bằng giao điểm hai đường tường.
         /// v ngược chiều kim đồng hồ. shortcut: hộp kỹ thuật, ống gen sát tường ≤ 1,2 m không vẽ dấu X cũng bị lấp vào vùng (ô có X được KhoetOX khoét lại).
-        static List<Point2d> BoCotLoi(List<Point2d> v, double rongMax, double tol)
+        static List<Point2d> BoCotLoi(List<Point2d> v, double rongMax, double tol, Func<Point2d, bool> cam = null)
         {
             v = new List<Point2d>(v);
             bool doi = true;
@@ -3441,6 +3469,7 @@ namespace TKPCCC
                     Vector2d ua = a.GetNormal(), u1 = s1.GetNormal(), u2 = s2.GetNormal();
                     if (Math.Abs(ua.DotProduct(u1)) > 0.02 || ua.X * u1.Y - ua.Y * u1.X <= 0) continue; // vào lòng vùng, vuông góc tường
                     if (Math.Abs(ua.X * c.Y - ua.Y * c.X) > 0.02 * c.Length || ua.DotProduct(c) <= 0 || c.Length > rongMax) continue; // mặt cột
+                    if (cam != null && cam(new Point2d((p1.X + p3.X) / 2, (p1.Y + p3.Y) / 2))) continue; // khối cứng (8g): khấc là tường, không phải cột
                     int[] bo;
                     Point2d? thay = null;
                     if (u2.DotProduct(u1) < -0.98 && s1.Length <= rongMax && Math.Abs(ua.X * (p4.Y - p0.Y) - ua.Y * (p4.X - p0.X)) <= tol * 5) bo = new[] { (i + 2) % n, (i + 3) % n };
@@ -4281,7 +4310,7 @@ namespace TKPCCC
                 {
                     // làm gọn mặt trước rồi mới nhập dải ô mở: dải sâu 0,1–0,35 m là phần vùng thật, LamGon không được kéo ra mặt ngoài tường
                     int nhap;
-                    d = LamGon(d, LAM_GON_M / m, 0.002 / m);
+                    d = LamGonKhoi(nk, d);
                     khepDai.Add(KhepDai(nk, d));
                     d = BoThangHang(NhapDaiMo(nk, d, out nhap), 0.002 / m);
                     nhapDai.Add(nhap);

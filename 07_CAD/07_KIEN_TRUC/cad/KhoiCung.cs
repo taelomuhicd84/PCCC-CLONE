@@ -303,6 +303,17 @@ namespace TKPCCC
             return tot;
         }
 
+        /// Làm gọn vùng khối cứng (luật 8g 15/12: "không lấp ... vì nó là tường có nét hatch", mép vùng luôn sát mặt tường): như LamGon nhưng không lấp
+        /// khối dải (tường, vách, lan can) và cầu ô mở (dải ô mở do NhapDaiMo quyết), không bỏ phần sàn của mặt gốc; cột lồi vẫn kẻ thẳng (luật 6).
+        static List<Point2d> LamGonKhoi(NenKhoi n, List<Point2d> d)
+        {
+            double tol = 0.002 / n.M;
+            Func<Point2d, bool> cam = p => n.Cau.Any(c => TrongDaGiac(c, p)) || n.Khoi.Any(k => k.Loai == 1 && k.Chua(p));
+            List<Point2d> g = LamGon(d, LAM_GON_M / n.M, tol, cam);
+            List<List<Point2d>> h = BoolVung(g, d, BooleanOperationType.BoolUnite, tol, null);
+            return h != null && h.Count == 1 ? BoThangHang(h[0], tol) : g;
+        }
+
         /// Dải bề dày tường trong ô mở (luật 12/12 số 5): cầu không có ký hiệu cửa, hai bên CÙNG một gian (không bên nào là hành lang, không hai tên phòng
         /// khác nhau, bên kia không phải ngoài nhà) => nhập dải vào vùng LỚN hơn (bằng nhau: vùng có trọng tâm nhỏ hơn theo x rồi y). Một bên hành lang,
         /// bên kia phòng, hoặc có cửa: dải để ngoài (hình C, D1 / Dw file mẫu). Luật 6: bên kia là mảnh < 2,5 m² không chữ (tiền phòng trước WC, Hoàng Yến
@@ -352,7 +363,7 @@ namespace TKPCCC
                     // luật 6: mảnh gốc < 2,5 m² không chữ; chỉ nhập vào MỘT phòng kề (lớn nhất), không thì hai vùng chồng nhau (review bước 4 CHẶN 1)
                     bool manh = Math.Abs(DienTichDaGiac(kiaGoc)) * m * m < 2.5 && !n.Chu.Any(c => TrongDaGiac(kiaGoc, c.Key));
                     if (manh) { List<Point2d> chu = ChuManh(n, kiaGoc); manh = chu != null && TrongDaGiac(d, DiemTrongVong(chu, 0.001 / m)); }
-                    kia = LamGon(kia, LAM_GON_M / m, 0.002 / m); // so diện tích cùng kiểu với d (đã làm gọn)
+                    kia = LamGonKhoi(n, kia); // so diện tích cùng kiểu với d (đã làm gọn)
                     double ak = Math.Abs(DienTichDaGiac(kia));
                     if (!manh && (ak > ad + 1e-6 * ad || (Math.Abs(ak - ad) <= 1e-6 * ad && SoTam(kia, d) < 0))) break;
                     // dải lấn 1 mm vào d như Dai8a (bẫy 27: chỉ chạm cạnh, lệch phần mm => Region ra 2 mặt; Hoàng Yến hốc WC không nhập được V16)

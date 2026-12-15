@@ -2505,7 +2505,8 @@ Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '18,35.
   "Khoi cung 8d review 14/12: o X trong phong co ten khoet rieng, buong thang sau cua khong nhap khu X, vach 60 mm la tuong, buong thang theo net bac bo (vung=$($dk8 -join ' | '))"
 
 # Review 15/12 (khoi cung 8d, ca dung trong 04_KIEM_THU\ca_khoi_cung_8d.json, moi ca mot khung cach 40 m): 0 o X + buong thang qua o mo, lan can 60 mm
-# x 0..6000 dai hon canh vung ngan HANH LANG nho hon => lan can ve hanh lang CAT theo canh (22,41), khu 79,53; 1 hanh lang lon hon => dai ve khu (45,07);
+# x 0..6000 dai hon canh vung ngan HANH LANG nho hon => lan can ve hanh lang CAT theo canh (21,99), khu 79,53; 1 hanh lang lon hon => dai ve khu (45,07);
+# (8g 15/12: lam gon khong lap dai tuong 200 mm lech 70 mm so mat lan can: hanh lang ca 0 22,41 => 21,99, ca 1 57,47 => 57,05)
 # 2 o X dung rieng: lan can van ve hanh lang (11,19, khong de ho); 3 vach 60 mm giua khu va PHONG NGU la tuong (16,65); 4 hai o X + buong thang giua =
 # mot vung 101,4; 5 o X net don nam trong mat khong ten (trongKhu bang phep tru) 67,52; 6 vach 70 mm co CUA giua o X va buong thang: o X 34,02 rieng, buong bo.
 Copy-Item "$PSScriptRoot\ca_khoi_cung_8d.json" "$T\kc9.json"
@@ -2514,7 +2515,7 @@ $pk9 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc9.scr`
 if (-not $pk9.WaitForExit(300000)) { Stop-Process -Id $pk9.Id -Force; throw "accoreconsole qua 5 phut (khoi cung 8d review 15/12): $T\kbkc9.out.txt" }
 $kk9 = DocKq 'kc9'
 $dk9 = if ($kk9 -and @($kk9.doc).Count -eq 7) { @($kk9.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
-Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '22.41,79.53|45.07,57.47|11.19,39.85|16.24,16.65,67.93|101.4|67.52|34.02' -and
+Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '21.99,79.53|45.07,57.05|11.19,39.85|16.24,16.65,67.93|101.4|67.52|34.02' -and
   ($kk9.rai[6].dong -join ' ') -match 'bo_buong_thang_bac=1' -and ($kk9.rai[6].dong -join ' ') -notmatch 'khu_x_8d') `
   "Khoi cung 8d review 15/12: lan can bien khu X cat theo canh, ve vung nho hon (ke ca o X dung rieng), vach ke phong co ten la tuong, hai o X mot khu, buong thang vach mong co cua khong nhap (vung=$($dk9 -join ' | '))"
 
