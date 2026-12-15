@@ -53,6 +53,26 @@ CHƯA chạy test tổng sau sửa. Kiểm chứng: 47 phiếu (46 xác nhận l
 - **NEN_SUA** `05_NEN_TANG_TINH/ui/KhungXem3D.cs:221` — Cuộn chuột nhân TiLe với 1,15 mỗi nấc, không có giới hạn. OnPaint (dòng 131) gọi VeGdi.Ve mà không có try/catch, và VeGdi không lọc toạ độ quá lớn hoặc NaN trước DrawLine / DrawPolygon / DrawEllipse. Khi toạ độ chiếu vượt khoảng 1e9 px, GDI+ ném OverflowException ngay trong OnPaint của cửa sổ modeless; ngoại lệ không đi qua GiaoDien.An. Lần vẽ lại nào cũng ném lại, nên hộp lỗi .NET hiện liên tục và có thể phải tắt AutoCAD, mất phần bản vẽ chưa lưu. | Sửa: Kẹp mức zoom: sau pc.TiLe *= k, chiếu hộp bao mô hình; nếu |u| hoặc |v| vượt 1e6 px thì trả về TiLe và Dich cũ. Bọc VeGdi.Ve trong OnPaint bằng try/catch (bắt lỗi thì vẽ một dòng thông báo thay cho hình). Trong VeGdi.Ve bỏ qua các nét có toạ độ NaN hoặc |x| > 1e7.
 - **NEN_SUA** `10_THUY_LUC/cad/VeSoDoKg.cs:165` — Polyline vùng tính (đánh dấu theo B.1.8) trên sơ đồ CAD được đặt LinetypeScale = caoChu·10/2,5 = 1000 (bản vẽ mm, tỉ lệ 1:100, chữ 2,5 mm) và không bật Plinegen. Với nét DASHED (acadiso.lin: gạch 12,7, hở 6,35), gạch dài 12,7 m và khe hở 6,35 m. Vì mẫu nét bắt đầu lại ở mỗi đỉnh, mọi cạnh ngắn hơn 12,7 m vẽ thành nét liền. Kết quả: vùng tính gần như nét liền, khó phân biệt với ống. Công thức này lấy nguyên từ mục 5.4 của kế hoạch; nó lớn hơn mức 'thấy được ở tỉ lệ in' khoảng 10 lần và không tính tới LTSCALE. | Sửa: Đặt pl.LinetypeScale = (caoChu / SoThamSo(TL_SD_CAO_CHU, 2,5)) / Math.Max(1e-9, db.Ltscale) và pl.Plinegen = true. Hệ số này bằng mẫu số tỉ lệ × 0,001 / heSo: 100 với bản vẽ mm, 0,1 với bản vẽ m, cho gạch 12,7 mm trên giấy. Sửa công thức ở mục 5.4 kế hoạch. Thêm vào ca E một phép kiểm CELTSCALE của polyline trên layer PCCC_TT_SD_VUNG.
 
+## 2a. Soát 15/12 trên mã `0ba532b`: con_loi nào còn thật (THẮNG các dòng "Còn lỗi" ở mục 2 dưới, viết lúc từng nhóm sửa xong)
+Test tổng sau sửa vòng 1 (15/12): ĐẠT (xem TIEN_DO). Nhóm sửa chạy sau đã sửa luôn nhiều con_loi của nhóm trước.
+- **ĐÃ SỬA ở `0ba532b` (8):** chuỗi Qbơm / bể khi SuaR4 (`TrinhBayTs.cs:118–126`); `pk.CanCu = LoiTs.CC_OMEGA` (`TrinhBayTs.cs:162`); ghi chú K của `ThamSoTl.cs:87`;
+  nhóm 5–7 > 20 m ở `02_LUAT_TINH/LUAT.md` L3 + `01_TRI_THUC_TINH/10_THUY_LUC.md:203`; `LUON` trong `quet.layer_ong_bo` (JSON); `PhienThuyLuc.ThieuTang` dùng chung
+  (LenhThuyLuc + hộp thoại); `TrangThuyLuc` `bTinh.Enabled` theo `PhienThuyLuc.CanQuetLai()` + chặn sửa tên tầng khi bảng lệch; `10_THUY_LUC.md:215–217` Stt TuDong / DaGiac.
+- **CÒN — MÃ (worktree, 4 việc NEN_SUA):**
+  1. `LuuYDau`: thêm `SoTinh.LuuYDau` (`05_NEN_TANG_TINH/cad/SoTinh.cs`), `ThuyetMinhHtml.Tao` in ngay sau dòng "Chế độ", `TrinhBayTs.cs:22` gán trường này thay `GhiChu.Add`,
+     sửa ca P-TB "GhiChu[0] chứa 101,972" (`Thu10_LoiTs.cs` ~772).
+  2. `Net3.Ma`: thêm trường vào `05_NEN_TANG_TINH/cad/MoHinh3D.cs` (Net3 hiện chỉ có `Nhan`), `KhungXem3D` `TimGan` / `VeSang` so theo `Ma`, `MoHinhThuyLuc` gán `Ma = KqDoan.Nhan`
+     (giữ `Nhan` "DN.." cho sơ đồ CAD, mục 5.2).
+  3. `DauTho.NguonZ`: `DauTho` (`MangOng.cs:12`) chưa có `NguonZ`; `DungDoThi.cs:428` áp `ZThatTuyetDoi` cho cả Z lấy từ XData. Sửa: thêm `NguonZ` cho đầu, gán ở
+     `QuetMangOng.cs` (~197), `ZDau` theo đúng quy tắc của ống (`KE_HOACH_THUY_LUC.md:933`: chỉ NguonZ "z" mới tuyệt đối); thêm ca thử.
+  4. `KetQuaMang` thêm P_sprinkler(j), P_họng(j) (gán trong `GiaiMang.cs`), `TrinhBayTl` bước "So áp tại nút rẽ" in đủ hai số.
+- **CÒN — TÀI LIỆU:** `01_TRI_THUC_TINH/10_THUY_LUC.md` bước 13 (dòng ~302) thêm Qbơm khi Sửa R4 = `max(Q_sp + QVT; Q_min + n_t·q_H6) + Q_ng` (worktree);
+  `KE_HOACH_THUY_LUC.md` (cây chính, phiên chính sửa): 4.11 (~1217–1219) + dòng ~1394 T-R4 (iii) công thức bể / Qbơm SuaR4; 4.10 cận 20 m nhóm 5–7; dòng 925
+  `LaLayerOng` (luật mới: đúng `PCCC_ONG` hoặc tiền tố `PCCC_ONG_DN`, token bỏ xét trước); 4.2 bước 6 `TachTruc` + Z rác (< max(0,1; DsNut) ở tầng trộn) + chặn 1e6 ô;
+  dòng ~1270 (5.4) LinetypeScale vùng = caoChu / cao chữ in / Ltscale + Plinegen; mục 3 / 3.1 / 3.4 hợp đồng `LuuYDau`, `Net3.Ma`, `DauTho.NguonZ` (sau khi làm mã).
+- **BỎ CÓ CHỦ Ý (2):** lớp phòng vệ "ưu tiên khung chứa điểm" ở `TT_TimTang` / `TT_DiemChung` (đã chặn ở `TT_HoiTang`); khoá JSON `nguong.cao_phong_max` (mã lấy max CaoDen Bảng 3 = 20).
+- **BÁO NGƯỜI DÙNG (1):** lõi web `04_BACKEND/src/thuy_luc.ts:148` chuỗi Ω vẫn ghi "(TCVN 7336 Bảng 1)" (gộp vào câu hỏi 9.3 "sửa lõi web").
+
 ## 2. Bốn nhóm sửa (đã ghi vào worktree, test từng nhóm DAT)
 
 ### sua-v1-0 (tat_ca_dat=True)

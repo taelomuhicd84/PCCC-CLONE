@@ -2,15 +2,15 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 14/12 10:55, máy HP)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 15/12, máy HP)
 
 **Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã xong, tích hợp xong, review vòng 1 xong,
-đã sửa vòng 1 (4 nhóm sửa, test TỪNG nhóm DAT). DỪNG theo người dùng NGAY TRƯỚC bước "test tổng sau sửa" ⇒ việc đầu tiên là chạy lại toàn bộ test.
+đã sửa vòng 1 (4 nhóm sửa). **15/12: test tổng sau sửa ĐẠT** (việc 1 dưới) ⇒ việc kế là việc 2 (con_loi còn thật, đã soát: `REVIEW_THUY_LUC.md` mục 2a).
 
 **MÃ NẰM Ở ĐÂU (chưa merge vào `main`):**
 - Worktree: `C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\.claude\worktrees\tinh-toan-pccc` — nhánh `tinh-toan-pccc` (ĐÃ push GitHub `origin/tinh-toan-pccc`).
   Máy khác / worktree mất: `git fetch origin` rồi `git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc`.
-- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · **`0ba532b` sửa review vòng 1 (mới nhất, CHƯA test tổng)**.
+- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · **`0ba532b` sửa review vòng 1 (mới nhất, test tổng 15/12 ĐẠT)**.
 - Trong worktree, thư mục `07_CAD/19_TINH_TOAN_PCCC/`:
   | Thư mục | Nội dung |
   |---|---|
@@ -24,11 +24,16 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   việc 4 nhóm sửa đã làm + **15 lỗi còn lại `con_loi`**), `workflow/*.js` (script workflow cũ), `khao_sat/`.
 
 **VIỆC KẾ (theo thứ tự; làm trong worktree, KHÔNG sửa file chung 07_CAD, KHÔNG đụng việc dở của phiên khác ở cây chính):**
-1. Test tổng (trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`): `thu_tinh_toan.ps1` (không tham số), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1`; rồi
-   ở `<worktree>` với `$env:TKPCCC_DU_LIEU='C:\Users\HP\OneDrive\1_Claude\1_TKPCCC'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`, `thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`.
-   Lỗi CÓ SẴN được chấp nhận: chay_thu 2 LOI ca "nha pho" (07_KIEN_TRUC), kiem_lien_ket 1 LOI đường dẫn chết `TKPCCC.Mcp.exe` + đúng 8 cảnh báo lệnh chưa khai.
-   Đỏ do sửa vòng 1 ⇒ sửa tới khi TAT CA DAT.
-2. Xử lý 15 `con_loi` trong `REVIEW_THUY_LUC.md` mục 2 (sửa file nào cũng được trong 19_), test lại, commit mốc trên nhánh.
+1. ✅ 15/12 — Test tổng trên `0ba532b`: `thu_tinh_toan.ps1` TAT CA DAT **1452 ca**; `bien_dich_thu.ps1` OK (Cad.dll + UI.dll); `thu_cad_tinh.ps1` TAT CA DAT
+   (ca A–H + C0, E mới); `chay_thu.ps1` chỉ 2 LOI có sẵn ca "nha pho"; `thu_mcp.ps1` TAT CA DAT; `kiem_lien_ket.py` 1 LOI có sẵn (`TKPCCC.Mcp.exe`) + đúng 8 cảnh báo
+   lệnh chưa khai (29 cảnh báo khác nằm ngoài 19_, có sẵn: nhánh chỉ đổi 51 file trong 19_). Chạy lại sau mỗi lần sửa — lệnh (≈ 5 phút, chạy TUẦN TỰ, log `%TEMP%\tt_test_tong`):
+   trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`: `thu_tinh_toan.ps1` (không tham số), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1`; rồi ở `<worktree>` với
+   `$env:TKPCCC_DU_LIEU='C:\Users\HP\OneDrive\1_Claude\1_TKPCCC'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`, `thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`.
+   Lỗi CÓ SẴN được chấp nhận: đúng các lỗi vừa kể; lỗi mới ⇒ sửa tới khi đạt.
+2. **VIỆC KẾ:** làm các con_loi CÒN THẬT ở `REVIEW_THUY_LUC.md` **mục 2a** (đã soát 15/12; 15 dòng "Còn lỗi" của mục 2 phần lớn đã sửa): 4 việc mã
+   (`LuuYDau`, `Net3.Ma`, `DauTho.NguonZ`, P_sprinkler / P_họng ở `KetQuaMang`) + tài liệu `10_THUY_LUC.md` bước 13 trong worktree (agent `cad-lap-trinh`, mỗi việc một
+   tập file riêng; việc 1 và 2 cùng đụng `05_NEN_TANG_TINH` nhưng khác file). Test như việc 1, commit mốc trên nhánh, push nhánh. Phiên chính sửa `KE_HOACH_THUY_LUC.md`
+   theo dòng "TÀI LIỆU" của mục 2a (cây chính, chỉ add đúng file).
 3. Review vòng 2 GỌN (2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent chạy cùng lúc — 09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt),
    kiểm chứng, sửa, test, commit "chốt". Workflow cũ `wf_3d558bda-4c8` KHÔNG resume được ở phiên mới (cache chỉ trong phiên cũ) — viết workflow / agent mới.
 4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`

@@ -82,3 +82,10 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - 14/12 10:20–10:55: kiểm chứng vòng 1 xong (47 phiếu), 4 nhóm sửa xong (36 việc đã sửa, test từng nhóm DAT, còn 15 con_loi). Người dùng bảo dừng ở task
   gần nhất ⇒ dừng workflow trước bước test tổng; commit mốc `0ba532b` trên nhánh `tinh-toan-pccc` và push nhánh lên GitHub; xuất lỗi review + việc sửa ra
   `00_QUAN_LY_DU_AN/REVIEW_THUY_LUC.md`; TIEN_DO có mục "▶ CHẠY TIẾP TÍNH TOÁN" (vị trí mã + 5 việc kế) cho lệnh "chạy tiếp tính toán" ở phiên sau.
+
+## 2026-12-15 (máy HP) — test tổng sau sửa vòng 1 ĐẠT; soát lại con_loi
+- Người dùng: "chạy tiếp tính toán", nhắc làm trước bước test tổng bị dừng 14/12.
+- Test tổng trên `0ba532b` (worktree `tinh-toan-pccc`, chạy tuần tự ≈ 5 phút): `thu_tinh_toan` TAT CA DAT 1452 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT;
+  `chay_thu` 2 LOI có sẵn ca "nha pho"; `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 LOI có sẵn + 8 cảnh báo lệnh chưa khai (nhánh chỉ đổi 51 file trong 19_).
+- Soát 15 con_loi trên mã: 8 đã sửa (nhóm sửa sau phủ mục của nhóm trước), 2 bỏ có chủ ý, 1 báo người dùng ⇒ còn 4 việc mã + sửa tài liệu
+  (`REVIEW_THUY_LUC.md` mục 2a). Không đổi mã. Theo luật 14/12: ghi sổ, commit, push rồi sang phiên mới.
