@@ -1350,3 +1350,16 @@ Phiên mở, đọc luật 8 + TIEN_DO + bẫy 1–38; build lại, `chay4.sh ho
 ## 2026-12-14 tối (2) — khối cứng luật 8: (c) 8d khu ô X + lan can, bậc thang, (e) karaoke T1 dải trái / phải
 Phiên tự chạy lại sau reset 14:50 (cron). Sửa `KhoiCung.cs` + `Rai.cs`: `BacThang` (nét bậc không là tường), `GopKhuX8d` (khu ô X tầng trên cùng một vùng), `KhoiRan.Mong` (lan can < 80 mm là dải 8a), bỏ buồng thang theo hộp nét bậc, khe hai lớp tường không nhập, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa (`TimNap` / `DungCau` thử ngoài mép xa nhất). `train/dich.py` so bằng m2 + hộp (doc trả ≤ 12 đỉnh). Số đo: HA2 T2 12 ⇒ 13/14, karaoke T1 11 ⇒ 12/14 (dải phải đã tách), Hoàng Yến 23/26 giữ, L1 10/14, nhà phố 1/9 (P.101 mất: câu (i)). Bẫy 39–45, câu hỏi vòng 3 (g)–(j) ở file train. Chi tiết + việc kế: TIEN_DO mục "14/12 tối (2)".
 Review `cad-review` mốc 9a835a0: 3 CHẶN (vách mỏng 50–80 mm bị coi là lan can; gốc khu X có tên / hành lang; khu X nhập qua cầu có cửa), 4 NÊN SỬA, 5 GHI CHÚ (`12_KET_QUA/KHOI_CUNG_12_12/review_14_12_toi2.md`): mốc CHƯA CHỐT, việc (0) TIEN_DO. DXF 8 bản đã xuất lại (ảnh soát `dxf/_tam` in từ bản mới sau khi sửa `ra_dxf.py`, bẫy 46). Dừng ở ngữ cảnh 45 %.
+
+## 2026-12-15 — khối cứng luật 8: sửa 3 CHẶN + 4 NÊN SỬA của review mốc 9a835a0, chốt mốc
+Phiên nhánh (giao từ phiên điều phối) làm việc (0) của TIEN_DO. Sửa `KhoiCung.cs` + `Rai.cs`:
+- Lan can: chỉ cặp 2 nét mỏng ở BIÊN khu ô X (bên kia không tên phòng, không ngăn bằng cửa; cả ô X đứng riêng) là dải 8a (`n.LanCan`); vách WC /
+  thạch cao 50–80 mm giữa hai phòng là tường. Dải lan can và dải nối trong khu cắt theo đoạn chung với cạnh vùng (`DoanChung`), không lấn tường bao.
+- `GopKhuX8d`: gốc phải không tên phòng, không hành lang, ≥ 1/2 trong hộp ô (phần trong hộp tính bằng phép trừ); không nối qua cầu có cửa và không
+  gom qua cặp mỏng khi giữa hai vùng có ô có cửa; vùng hai bên dải thử ở 10 / 50 / 90 %; ô X thứ hai trong khu vừa gom không bị khoét.
+- `n.DsCua = DoanCua(n)` sau khi bỏ cầu 8c; `Rai.cs` sảnh thang giữ điểm trong, tìm lại chỉ số trước `NoiSanhThang`.
+- `chay_thu.ps1` thêm 2 phép kiểm: `kc8` (ca A1 / A2 / B của review 14/12) và `kc9` (7 ca review 15/12, spec ở `04_KIEM_THU/ca_khoi_cung_8d.json`).
+Review `cad-review` 2 vòng (`12_KET_QUA/KHOI_CUNG_12_12/review_15_12.md`): vòng 1 còn 1 CHẶN (buồng thang vách mỏng có cửa nhập khu X qua đoạn vách
+liền) + 3 NÊN SỬA, đã sửa; vòng 2 không còn CHẶN, 5 GHI CHÚ đọc mã. Kết quả: ca A1 35,28 + 18 (0,24 dải ô mở sang buồng thang, câu (l)), A2 45,24 +
+buồng bỏ, B 18,51 + 10,91; 4 bản train y hệt từng vùng so DXF 9a835a0; trường học 7 lớp và Hoàng Gia 4 vùng nhỏ lại 0,04–0,30 m² (hết lấn vách
+mỏng, về số HEAD 2657b30). `chay_thu.ps1` 320 ĐẠT / 5 LỖI cũ (`buoc13_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT. Bẫy 47–51, câu hỏi (k), (l) vào file train.

@@ -2462,6 +2462,62 @@ $vrv = if ($krv) { (@($krv.vung_tu_dong) | ForEach-Object { "$($_.m2)$(if ($_.nh
 Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '18.42,20.02' -and $drv[1] -eq '44.85,44.85,62.16,62.16,62.64,62.64' -and $vrv -eq '44.84,44.84') `
   "Khoi cung review 12/12: manh nho nhap mot phong (khong chong), cot giua hanh lang khong chan cat vong, cua 2 canh la co cua (vung=$($drv -join ' | ') ; $vrv)"
 
+# Review 14/12 toi (2), sua 15/12 (khoi cung luat 8d): A1 phong co ten chua o X net don + buong thang (25 net bac) ke qua o mo khong cua => phong khoet o
+# (35,28: + dai o mo 0,24 sang buong thang) + o X 18, buong thang bo, KHONG gom khu X (goc f0 co ten); A2 o X mat rieng 45,24, buong thang sau CUA
+# 0,9 m khong nhap (cau co cua) va bi bo; B vach 2 net 60 mm giua 2 phong la TUONG (khong phai lan can dai 8a): 18,51 + 10,91.
+('{"ops":[{"op":"tuong","p":[[0,0],[12000,0],[12000,8000],[0,8000]],"kin":true},{"op":"tuong","p":[[7000,0],[7000,3000]]},{"op":"tuong","p":[[7000,4200]' +
+   ',[7000,8000]]},{"op":"chu","l":"TEXT","p":[1500,7000],"t":"PHONG KHACH","cao":300},{"op":"net","l":"TUONG","p":[[2000,1000],[6000,1000]]},{"op":"net",' +
+   '"l":"TUONG","p":[[6000,1000],[6000,5500]]},{"op":"net","l":"TUONG","p":[[6000,5500],[2000,5500]]},{"op":"net","l":"TUONG","p":[[2000,5500],[2000,1000]' +
+   ']},{"op":"net","l":"TUONG","p":[[2000,1000],[6000,5500]]},{"op":"net","l":"TUONG","p":[[6000,1000],[2000,5500]]},{"op":"net","l":"0","p":[[7400,600],[' +
+   '11600,600]]},{"op":"net","l":"0","p":[[7400,880],[11600,880]]},{"op":"net","l":"0","p":[[7400,1160],[11600,1160]]},{"op":"net","l":"0","p":[[7400,1440' +
+   '],[11600,1440]]},{"op":"net","l":"0","p":[[7400,1720],[11600,1720]]},{"op":"net","l":"0","p":[[7400,2000],[11600,2000]]},{"op":"net","l":"0","p":[[740' +
+   '0,2280],[11600,2280]]},{"op":"net","l":"0","p":[[7400,2560],[11600,2560]]},{"op":"net","l":"0","p":[[7400,2840],[11600,2840]]},{"op":"net","l":"0","p"' +
+   ':[[7400,3120],[11600,3120]]},{"op":"net","l":"0","p":[[7400,3400],[11600,3400]]},{"op":"net","l":"0","p":[[7400,3680],[11600,3680]]},{"op":"net","l":"' +
+   '0","p":[[7400,3960],[11600,3960]]},{"op":"net","l":"0","p":[[7400,4240],[11600,4240]]},{"op":"net","l":"0","p":[[7400,4520],[11600,4520]]},{"op":"net"' +
+   ',"l":"0","p":[[7400,4800],[11600,4800]]},{"op":"net","l":"0","p":[[7400,5080],[11600,5080]]},{"op":"net","l":"0","p":[[7400,5360],[11600,5360]]},{"op"' +
+   ':"net","l":"0","p":[[7400,5640],[11600,5640]]},{"op":"net","l":"0","p":[[7400,5920],[11600,5920]]},{"op":"net","l":"0","p":[[7400,6200],[11600,6200]]}' +
+   ',{"op":"net","l":"0","p":[[7400,6480],[11600,6480]]},{"op":"net","l":"0","p":[[7400,6760],[11600,6760]]},{"op":"net","l":"0","p":[[7400,7040],[11600,7' +
+   '040]]},{"op":"net","l":"0","p":[[7400,7320],[11600,7320]]},{"op":"rai_phong","ma":"BC_KHOI","hop":[-500,-500,12500,8500],"cach":"khoi","chi_vung":true' +
+   '},{"op":"doc","gi":"vung","hop":[-500,-500,12500,8500]},{"op":"tuong","p":[[20000,0],[32000,0],[32000,8000],[20000,8000]],"kin":true},{"op":"tuong","p' +
+   '":[[26000,0],[26000,8000]]},{"op":"cua","p":[26000,4000],"w":900,"ve":[25000,4000],"mo":"trai"},{"op":"net","l":"0","p":[[20100,100],[25900,100],[2590' +
+   '0,7900],[20100,7900]],"kin":true},{"op":"net","l":"0","p":[[20100,100],[25900,7900]]},{"op":"net","l":"0","p":[[25900,100],[20100,7900]]},{"op":"net",' +
+   '"l":"0","p":[[26400,600],[31600,600]]},{"op":"net","l":"0","p":[[26400,880],[31600,880]]},{"op":"net","l":"0","p":[[26400,1160],[31600,1160]]},{"op":"' +
+   'net","l":"0","p":[[26400,1440],[31600,1440]]},{"op":"net","l":"0","p":[[26400,1720],[31600,1720]]},{"op":"net","l":"0","p":[[26400,2000],[31600,2000]]' +
+   '},{"op":"net","l":"0","p":[[26400,2280],[31600,2280]]},{"op":"net","l":"0","p":[[26400,2560],[31600,2560]]},{"op":"net","l":"0","p":[[26400,2840],[316' +
+   '00,2840]]},{"op":"net","l":"0","p":[[26400,3120],[31600,3120]]},{"op":"net","l":"0","p":[[26400,3400],[31600,3400]]},{"op":"net","l":"0","p":[[26400,3' +
+   '680],[31600,3680]]},{"op":"net","l":"0","p":[[26400,3960],[31600,3960]]},{"op":"net","l":"0","p":[[26400,4240],[31600,4240]]},{"op":"net","l":"0","p":' +
+   '[[26400,4520],[31600,4520]]},{"op":"net","l":"0","p":[[26400,4800],[31600,4800]]},{"op":"net","l":"0","p":[[26400,5080],[31600,5080]]},{"op":"net","l"' +
+   ':"0","p":[[26400,5360],[31600,5360]]},{"op":"net","l":"0","p":[[26400,5640],[31600,5640]]},{"op":"net","l":"0","p":[[26400,5920],[31600,5920]]},{"op":' +
+   '"net","l":"0","p":[[26400,6200],[31600,6200]]},{"op":"net","l":"0","p":[[26400,6480],[31600,6480]]},{"op":"net","l":"0","p":[[26400,6760],[31600,6760]' +
+   ']},{"op":"net","l":"0","p":[[26400,7040],[31600,7040]]},{"op":"net","l":"0","p":[[26400,7320],[31600,7320]]},{"op":"tuong","p":[[40000,0],[48000,0],[4' +
+   '8000,4000],[40000,4000]],"kin":true},{"op":"tuong","p":[[45000,0],[45000,4000]],"d":60},{"op":"chu","l":"TEXT","p":[42000,2000],"t":"PHONG NGU","cao":' +
+   '300},{"op":"chu","l":"TEXT","p":[46000,2000],"t":"PHONG LAM VIEC","cao":300},{"op":"rai_phong","ma":"BC_KHOI","hop":[19500,-500,32500,8500],"cach":"kh' +
+   'oi","chi_vung":true},{"op":"doc","gi":"vung","hop":[19500,-500,32500,8500]},{"op":"rai_phong","ma":"BC_KHOI","hop":[39500,-500,48500,4500],"cach":"kho' +
+   'i","chi_vung":true},{"op":"doc","gi":"vung","hop":[39500,-500,48500,4500]}]}') | Set-Content -Encoding ascii "$T\kc8.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc8.dwg`"", 'PCCC_SPEC', "$T\kc8.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc8.scr"
+$pk8 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc8.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc8.out.txt"
+if (-not $pk8.WaitForExit(180000)) { Stop-Process -Id $pk8.Id -Force; throw "accoreconsole qua 3 phut (khoi cung 8d): $T\kbkc8.out.txt" }
+$kk8 = DocKq 'kc8'
+$dk8 = if ($kk8 -and @($kk8.doc).Count -eq 3) { @($kk8.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
+$lk8 = if ($kk8 -and @($kk8.rai).Count -eq 3) { @($kk8.rai | ForEach-Object { $_.dong -join ' ' }) } else { @('', '', '') }
+Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '18,35.28' -and $dk8[1] -eq '45.24' -and $dk8[2] -eq '10.91,18.51' -and
+  $lk8[0] -match 'bo_buong_thang_bac=1' -and $lk8[1] -match 'bo_buong_thang_bac=1' -and ($lk8 -join ' ') -notmatch 'khu_x_8d') `
+  "Khoi cung 8d review 14/12: o X trong phong co ten khoet rieng, buong thang sau cua khong nhap khu X, vach 60 mm la tuong, buong thang theo net bac bo (vung=$($dk8 -join ' | '))"
+
+# Review 15/12 (khoi cung 8d, ca dung trong 04_KIEM_THU\ca_khoi_cung_8d.json, moi ca mot khung cach 40 m): 0 o X + buong thang qua o mo, lan can 60 mm
+# x 0..6000 dai hon canh vung ngan HANH LANG nho hon => lan can ve hanh lang CAT theo canh (22,41), khu 79,53; 1 hanh lang lon hon => dai ve khu (45,07);
+# 2 o X dung rieng: lan can van ve hanh lang (11,19, khong de ho); 3 vach 60 mm giua khu va PHONG NGU la tuong (16,65); 4 hai o X + buong thang giua =
+# mot vung 101,4; 5 o X net don nam trong mat khong ten (trongKhu bang phep tru) 67,52; 6 vach 70 mm co CUA giua o X va buong thang: o X 34,02 rieng, buong bo.
+Copy-Item "$PSScriptRoot\ca_khoi_cung_8d.json" "$T\kc9.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc9.dwg`"", 'PCCC_SPEC', "$T\kc9.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc9.scr"
+$pk9 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc9.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc9.out.txt"
+if (-not $pk9.WaitForExit(300000)) { Stop-Process -Id $pk9.Id -Force; throw "accoreconsole qua 5 phut (khoi cung 8d review 15/12): $T\kbkc9.out.txt" }
+$kk9 = DocKq 'kc9'
+$dk9 = if ($kk9 -and @($kk9.doc).Count -eq 7) { @($kk9.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
+Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '22.41,79.53|45.07,57.47|11.19,39.85|16.24,16.65,67.93|101.4|67.52|34.02' -and
+  ($kk9.rai[6].dong -join ' ') -match 'bo_buong_thang_bac=1' -and ($kk9.rai[6].dong -join ' ') -notmatch 'khu_x_8d') `
+  "Khoi cung 8d review 15/12: lan can bien khu X cat theo canh, ve vung nho hon (ke ca o X dung rieng), vach ke phong co ten la tuong, hai o X mot khu, buong thang vach mong co cua khong nhap (vung=$($dk9 -join ' | '))"
+
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
 $npb = Join-Path "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'

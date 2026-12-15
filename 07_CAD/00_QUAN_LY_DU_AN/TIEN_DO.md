@@ -8,6 +8,22 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 15/12: khối cứng luật 8 — XONG (0) sửa 3 CHẶN + 4 NÊN SỬA review mốc 9a835a0, MỐC CHỐT (review vòng 2 không CHẶN); VIỆC KẾ bên dưới
+- Mã (`KhoiCung.cs`, `Rai.cs`): lan can = cặp 2 nét mỏng ở BIÊN khu ô X (bên kia không tên phòng, không ngăn bằng cửa, kể cả ô X đứng riêng) ⇒
+  `n.LanCan`, dải 8a cắt theo đoạn chung (`DoanChung`); vách WC / thạch cao 50–80 mm giữa hai phòng là tường. `GopKhuX8d`: gốc không tên, không
+  hành lang, ≥ 1/2 trong hộp ô (phép trừ); không nối qua cầu có cửa, không gom qua cặp mỏng khi hai vùng có ô có cửa giữa nhau; dải nối cắt theo
+  đoạn chung; vùng hai bên dải thử 10 / 50 / 90 %; ô X thứ hai trong khu không khoét. `DsCua` dựng lại sau bỏ cầu 8c; `Rai.cs` sảnh thang theo điểm trong.
+- Ca: A1 35,28 + 18 (0,24 = dải ô mở sang buồng thang, câu (l)), A2 45,24 + buồng bỏ, B 18,51 + 10,91; 7 ca review 15/12 (`04_KIEM_THU/ca_khoi_cung_8d.json`).
+- `chay4.sh`: 4 bản train y hệt từng vùng so DXF 9a835a0 (nhà phố 1/9, HA2 T2 13/14, Hoàng Yến 23/26 798,13, karaoke T1 12/14, L1 10/14).
+  Trường học 2220,83 ⇒ 2219,63 (7 lớp hết lấn vách mỏng, về số HEAD 2657b30), Hoàng Gia T3 / T4 / T5 −0,04…−0,30; karaoke SV, Hưng Hoá y hệt.
+- Bộ thử (`b4/thu_wt.sh buoc13`, worktree tạm + 4 file): `chay_thu.ps1` 320 ĐẠT / 5 LỖI cũ (thêm `kc8`, `kc9`), `thu_mcp.ps1` TẤT CẢ ĐẠT.
+- Review `cad-review` (`12_KET_QUA/KHOI_CUNG_12_12/review_15_12.md`): vòng 1 thêm 1 CHẶN (buồng thang vách mỏng có cửa) + 3 NÊN SỬA, đã sửa;
+  vòng 2 không CHẶN, 5 GHI CHÚ đọc mã (quaCua theo thứ tự duyệt; cửa sát góc benDai null; dải noi không nở khi DoanChung null; DoanChung min/max;
+  kc9 chưa kiểm hộp chống lấn tường — nên thêm rv4 CA2 `hop[1] = 100`).
+- DXF 8 bản xuất lại (`12_KET_QUA/KHOI_CUNG_12_12/dxf/`, ảnh soát `dxf/_tam/*.png` 15/12 09:56; bản 9a835a0 ở `dxf/cu_9a835a0/`, so nhãn: `dxf/so_nhan.py`).
+- VIỆC KẾ: (d) nhà phố T1, (e') karaoke L1 như mục dưới; (f) gửi DXF cho người dùng train vòng 3 kèm câu (g)–(l) ở file train mục 6 (mới: (k)
+  vách mỏng giữa khu X và phòng có tên = tường?, (l) dải ô mở phòng ↔ buồng thang về phòng?).
+
 ## 14/12 tối (2): khối cứng luật 8 — XONG (c) 8d khu ô X + lan can, bậc thang, (e) karaoke T1 dải trái / phải; VIỆC KẾ bên dưới
 - Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): (1) `BacThang`: dãy ≥ 4 nét song song cách đều 0,2–0,35 m không
   thành tường 2 nét (bẫy 31), giữ ở `n.Bac`; (2) `GopKhuX8d` (luật 8d, chạy trước nhập dải): vùng chứa tâm ô X vùng riêng + vùng kề qua cầu / vách
@@ -26,7 +42,7 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
 - Bộ thử (worktree tạm HEAD + 2 file, `b4/thu_wt.sh buoc11`): `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ (dòng LỖI y hệt `buoc9`), ca `kcrv` ĐẠT
   (`12_KET_QUA/KHOI_CUNG_12_12/buoc11_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc11_thu_mcp.txt`).
 - VIỆC KẾ (phiên mới, theo thứ tự; công cụ như mục dưới):
-  (0) MỐC 9a835a0 CHƯA CHỐT — review `cad-review` (Fable high): 3 CHẶN đã chạy thử xác nhận, báo cáo `12_KET_QUA/KHOI_CUNG_12_12/review_14_12_toi2.md`,
+  (0) [XONG 15/12, mục trên] MỐC 9a835a0 CHƯA CHỐT — review `cad-review` (Fable high): 3 CHẶN đã chạy thử xác nhận, báo cáo `12_KET_QUA/KHOI_CUNG_12_12/review_14_12_toi2.md`,
       ca thử `b4_review/` (`chay_moi.ps1 <dll> <ten>`, `rv.json` ca A1, `rv_abc.json` ca A2 + B). Sửa trước mọi việc khác:
       CHẶN 1 `Mong` = MỌI cặp 2 nét 50–80 mm (vách WC, vách thạch cao) thành dải 8a, vùng nhỏ lấn vách + tường đầu (ca B 10,91 ⇒ 11,15): chỉ lan can
       giáp khu ô X / thông tầng (vd tập lan can kề khu gom ở `GopKhuX8d`), dải cắt theo đoạn chung; CHẶN 2 `GopKhuX8d` gốc `f0` phải không tên phòng,

@@ -37,10 +37,11 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        nhất), không để hai vùng chồng nhau (review bước 4).
 8. Người dùng chốt 14/12 (train vòng 2 trên DWG khung "Train": Hoàng Yến, nhà phố, Hoàng Anh 2, karaoke HA1; chi tiết
    `nhan_dang/train_vung_khoi_cung.md` mục 6), THẮNG luật 5 và 7(b) khi mâu thuẫn. Mã 14/12 (`KhoiCung.cs`): (a) bóng đầu tường về vùng NHỎ hơn
-   (`Dai8a`; lan can mỏng chưa), (c) khi dải đầu khối rộng ≥ 3 m (`CatVongHanhLang`), (e) nội thất theo layer, nắp lòi ở khấc (`TuaMat`), không áp
+   (`Dai8a`), (c) khi dải đầu khối rộng ≥ 3 m (`CatVongHanhLang`), (e) nội thất theo layer, nắp lòi ở khấc (`TuaMat`), không áp
    `bo_ngoai_truc`; 14/12 tối: (b) hốc (`Hoc8b`: miệng không cửa ≤ 3 m, mở trọn một phía, không chữ, chỉ mở ra hành lang đó), cửa không má là ranh
-   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); 14/12 tối (2): (d) khu ô X (`GopKhuX8d`: vùng chứa tâm ô X vùng riêng + vùng kề
-   qua cầu / vách mỏng, ≥ 1/2 trong hộp ô hoặc có nét bậc, không tên phòng, không hành lang), lan can / vách mỏng < 80 mm là dải 8a (`KhoiRan.Mong`),
+   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); 14/12 tối (2): (d) khu ô X (`GopKhuX8d`: vùng chứa tâm ô X không tên phòng, không hành lang, ≥ 1/2
+   trong hộp ô + vùng kề qua cầu không cửa / vách mỏng, ≥ 1/2 trong hộp ô hoặc có nét bậc, không tên phòng, không hành lang), lan can < 80 mm ở
+   biên khu ô X là dải 8a (`n.LanCan`; vách WC / thạch cao 50–80 mm giữa hai phòng vẫn là tường, review 15/12),
    nét bậc thang không là tường (`BacThang`), buồng thang theo hộp nét bậc ≥ 1/2 vùng bỏ, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa
    (`TimNap` thử ngoài mép xa nhất); CHƯA: tường gen, cửa *U83 nhà phố, P.101 / khu thang nhà phố, karaoke L1 V1 méo (việc kế ở
    `00_QUAN_LY_DU_AN/TIEN_DO.md`):

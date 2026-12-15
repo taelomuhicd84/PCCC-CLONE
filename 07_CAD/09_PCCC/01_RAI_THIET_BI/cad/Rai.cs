@@ -2043,7 +2043,8 @@ namespace TKPCCC
                     }
                 }
                 // Người dùng 16/11: vùng vẽ ra là đa giác gọn (bỏ khấc cột, cung cửa, gờ < 1 m), không bám từng nét tường.
-                List<int> iSanh = Enumerable.Range(0, vung.Count).Where(i => sanhThang.Contains(vung[i])).ToList();
+                // sảnh giữ theo điểm trong (chỉ số lệch sau GopKhuX8d / bỏ vùng nhập trọn / bỏ buồng thang: review 14/12 NÊN SỬA 4); tìm lại trước NoiSanhThang
+                List<Point2d> pSanh = vung.Where(f => sanhThang.Contains(f)).Select(f => DiemTrongVong(f, 0.001 / m)).ToList();
                 // 30/11 (khung 7 tầng 2, WC căn hộ 12 bản block lồng): làm gọn (khấc nông < 1 m gộp về đường NGOÀI) không được lấn sang phòng / WC kề: điểm
                 // dấu hiệu (khu không báo, WC, tên phòng, thiết bị WC) hoặc điểm trong của phòng thật khác nằm trong bản gọn mà không trong bản gốc: giữ bản gốc.
                 List<Point2d> moc = null;
@@ -2108,6 +2109,7 @@ namespace TKPCCC
                     }).ToList();
                     if (ghiB.Count > 0) ed.WriteMessage("\n[TKPCCC] bo_buong_thang_bac=" + ghiB.Count + " m2=" + string.Join(",", ghiB) + " (khối cứng: nét bậc thang phủ ≥ 1/2 vùng = buồng thang: không đặt đầu báo).");
                 }
+                List<int> iSanh = pSanh.Select(p => vung.FindIndex(f => TrongDaGiac(f, p))).Where(i => i >= 0).Distinct().ToList();
                 if (iSanh.Count > 0) vung = NoiSanhThang(vung, iSanh, m); // sảnh thang bộ chung cạnh hành lang (LamGon bỏ khấc đầu hành lang)
                 // Người dùng 28/11: ô X không bao giờ gộp với phòng kề (khoét hộp ô X khỏi phòng; ô là vùng riêng thì thêm vùng ô); ram dốc không vùng, không
                 // gộp vào vùng kề (chữ RAM / DỐC, hoặc hộp chevron chiếm ≥ 1/2 vùng: bỏ cả vùng; ít hơn: khoét). Sau LamGon: làm gọn không lấp lại hộp đã khoét.
