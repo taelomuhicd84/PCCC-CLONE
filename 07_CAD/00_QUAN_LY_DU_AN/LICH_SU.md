@@ -1363,3 +1363,11 @@ Review `cad-review` 2 vòng (`12_KET_QUA/KHOI_CUNG_12_12/review_15_12.md`): vòn
 liền) + 3 NÊN SỬA, đã sửa; vòng 2 không còn CHẶN, 5 GHI CHÚ đọc mã. Kết quả: ca A1 35,28 + 18 (0,24 dải ô mở sang buồng thang, câu (l)), A2 45,24 +
 buồng bỏ, B 18,51 + 10,91; 4 bản train y hệt từng vùng so DXF 9a835a0; trường học 7 lớp và Hoàng Gia 4 vùng nhỏ lại 0,04–0,30 m² (hết lấn vách
 mỏng, về số HEAD 2657b30). `chay_thu.ps1` 320 ĐẠT / 5 LỖI cũ (`buoc13_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT. Bẫy 47–51, câu hỏi (k), (l) vào file train.
+
+## 2026-12-15 trưa — train vùng khối cứng vòng 3: người dùng chốt (g)–(j)
+Hỏi 4 câu (g)–(j) lần đầu bằng chữ + toạ độ: người dùng trả lời "khoanh vào hình rồi hỏi lại" cho cả 4. Làm ảnh khoanh: in cửa sổ quanh từng chỗ từ
+bản máy mới (`b4/in_cs.ps1`; toạ độ âm phải truyền theo tên `-y0`, truyền theo vị trí thì treo 180 s), phủ vùng mẫu + ô lệch + vòng hồng bằng
+`12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/khoanh.py`, gửi 4 ảnh rồi hỏi lại. Người dùng chốt: (g) dải 200 mm HA2 là tường thật có lỗ mở (ảnh minh hoạ mặt
+cắt), máy đúng 73,71; (h) làm gọn không lấp tường hatch ("Tôi đã train rồi mà"), thang có mặt cắt trong phòng KT nước không khoét (9,52); (i) P.101
+nhà phố cắt ở nét gần nhất của mũi tên thang, khu thang dưới tầng lửng không rải; (j) bếp 5,43 + P.102 gộp một vùng. Luật ghi `phong_vung.md` khối
+cứng điểm 8 (f)–(j), nguyên văn + bước "hỏi kèm ảnh khoanh" ở file train. Không đổi mã; việc kế (sửa mã) ở TIEN_DO mục 15/12 trưa.

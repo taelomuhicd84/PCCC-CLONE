@@ -33,6 +33,9 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
    review `kcrv` (trong `chay_thu.ps1`) + Hoàng Yến (26 vùng 794,95) + bản vừa sửa; một sửa làm lệch bản khác thì thu hẹp điều kiện.
 7. Cuối mốc: `chay_thu.ps1` (không thêm lỗi so baseline 5 lỗi cũ + ca thời gian chập chờn) + `thu_mcp.ps1`; review mốc (vai `cad-review`,
    có phá luật bằng ca tổng hợp); gửi ảnh / DXF người dùng duyệt.
+8. HỎI người dùng LUÔN kèm ảnh khoanh từng chỗ (người dùng 15/12: "khoanh vào hình rồi hỏi lại"; chỉ toạ độ thì không trả lời): in cửa sổ quanh chỗ
+   hỏi từ bản máy (`b4/in_cs.ps1` với tham số TÊN `-x0 -y0 -x1 -y1`, toạ độ âm truyền theo vị trí thì treo), phủ vùng mẫu + ô lệch + vòng khoanh
+   bằng `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/khoanh.py` (khai cửa sổ, vòng, nhãn trong bảng `C`), gửi ảnh rồi mới hỏi; mỗi câu nói "xem hình x".
 
 ## 3. Tư duy chẩn đoán đã dùng (triệu chứng ⇒ nguyên nhân ⇒ cách chung)
 - Mất hẳn một vùng lớn ở PCCC_RAI mà bấm điểm vẫn ra: mặt đó BAO phòng khác (hành lang vòng quanh khối giữa) ⇒ bước "mặt chứa mặt" (`PhongThat`)
@@ -130,7 +133,15 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
   hành lang dưới nhập V3 34,56); bên phải 17,33 + phòng 9,52 gộp V1 24,10. L1: V1 107,36 méo (cạnh xiên), hành lang dưới 34,56 mất,
   `sanh_thang_bo_vun=3`, `bo_khu_khong_bao` 12,3, `bo_cum` 1.
   (f) Trường học: khung TRAIN đã chép nhưng chưa sửa vùng.
-  CHỜ NGƯỜI DÙNG (14/12 tối 2, sau sửa 8d / 8c / bậc thang; hỏi ở vòng train 3):
+  ĐÃ CHỐT 15/12 (g)–(j) (hỏi kèm ảnh `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/g.png` … `j.png`; luật ghi `phong_vung.md` khối cứng điểm 8 (f)–(j)):
+  (g) "Tường thật, máy đúng. Tức là mảng tường nằm phía trên, phía hành lang hở 1 lỗ nên tôi không vẽ tường" (ảnh minh hoạ mặt cắt
+      `07_CAD/04_KIEM_THU/file_cad_test/ảnh minh hoạ 1.png`) ⇒ khu X 73,71, HA2 T2 coi như 14/14.
+  (h) "h1: không lấp. Lí do là vì nó là tường có nét hatch. Tôi đã train rồi mà. h2: Theo yêu cầu của tôi thì vùng rải phải sát mép tường, còn thang
+      kia có mặt cắt. Tức là phòng này nằm dưới cầu thang (vẫn còn khoảng trống)=> Bạn phải lấp luôn qua sát mép tường" ⇒ theo mẫu tay 17,33 + 9,52.
+  (i) "ranh lấy theo nét gần nhất của mũi tên thang (do khu này là tầng lửng hoặc thông tầng, nên ta phải lấy luật giống như Hoàng Anh 2). Khu thang
+      này không rải, chỉ tầng lửng rải vùng vị trí đó (lí do xem lại train về sảnh)" ⇒ P.101 8,30, khu thang tầng 1 không vùng (L5 (b)).
+  (j) "Không tách, gộp một vùng" ⇒ bếp 5,43 + P.102 15,00 là MỘT vùng (máy 20,83; còn 0,40 ở hốc cửa sổ).
+  Câu gốc (14/12 tối 2, sau sửa 8d / 8c / bậc thang):
   (g) Hoàng Anh 2 T2 khu X: máy 73,71 dừng ở mặt dải hatch 200 mm y -464528..-464328 (layer `02 - TUONG HOAN THIEN`, nét THAY phía thang, nét
       TUONG phía hành lang trên) theo luật 1; khung Train ôm cả dải (74,93). Dải đó là tường thật hay dầm / mép sàn?
   (h) Karaoke HA1 T1 dải phải 17,98 / 17,33: làm gọn (người dùng 16/11, khấc < 1 m) lấp dải tường 0,2 m ở cửa FD1 và mép trên; phòng KT nước 6,12 /
@@ -139,6 +150,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
       khu thang + phần dưới thang không vùng. Ranh x 23722 lấy theo nét nào (cốn thang / lan can?), khu đó là buồng thang?
   (j) Nhà phố cửa *U83 (ô 5,43 gộp P.102): ranh người dùng là đường x 19116 từ góc tường (19116, 7393) lên má trái cửa (19116, 8942): luật
       "kéo má cửa thẳng xuống góc tường đối diện" có đúng cho mọi bản không?
+  CHỜ NGƯỜI DÙNG (hỏi kèm ảnh khoanh như mục 2 bước 8):
   (k) (15/12, review) Cặp 2 nét mỏng 50–80 mm ở biên khu ô X: máy coi là LAN CAN (dải 8a, về vùng nhỏ hơn) khi bên kia là hành lang / vùng không
       tên; bên kia là PHÒNG CÓ TÊN (vd phòng ngủ cạnh buồng thang hở) thì coi là TƯỜNG, phòng dừng ở mặt phía mình (ca rv2: 16,65, không 16,99). Đúng không?
   (l) (15/12) Ô mở không cửa giữa phòng và buồng thang (bị bỏ theo nét bậc): dải tường trong ô đang về phòng theo luật 5 (ca A1 35,28; trước khi

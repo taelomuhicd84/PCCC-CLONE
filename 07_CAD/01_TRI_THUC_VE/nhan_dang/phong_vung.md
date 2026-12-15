@@ -43,7 +43,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    trong hộp ô + vùng kề qua cầu không cửa / vách mỏng, ≥ 1/2 trong hộp ô hoặc có nét bậc, không tên phòng, không hành lang), lan can < 80 mm ở
    biên khu ô X là dải 8a (`n.LanCan`; vách WC / thạch cao 50–80 mm giữa hai phòng vẫn là tường, review 15/12),
    nét bậc thang không là tường (`BacThang`), buồng thang theo hộp nét bậc ≥ 1/2 vùng bỏ, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa
-   (`TimNap` thử ngoài mép xa nhất); CHƯA: tường gen, cửa *U83 nhà phố, P.101 / khu thang nhà phố, karaoke L1 V1 méo (việc kế ở
+   (`TimNap` thử ngoài mép xa nhất); CHƯA: tường gen, karaoke L1 V1 méo, luật 15/12 (f)–(j) dưới (việc kế ở
    `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
@@ -54,10 +54,23 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        ("luôn như karaoke": karaoke HA1 T1 dải trái 4,4 × 15,2 m = 66,88 m²). Hoàng Yến đổi theo: V3, V16 dừng ở x 1552981, dải phải gồm V20 +
        hai đầu hành lang.
    (d) Tầng trên cùng có ô X (thông tầng) + thang, phía trên là mái che ⇒ vùng ôm cả khu ("rải vùng tại vị trí dấu X cao nhất"; Hoàng Anh 2 T2
-       74,93 m²) — luật 7 ngày 07/12 áp cả cho khối cứng; tầng dưới vẫn bỏ ô X.
+       73,71 m², dừng ở mặt tường có lỗ mở phía hành lang theo (f) 15/12) — luật 7 ngày 07/12 áp cả cho khối cứng; tầng dưới vẫn bỏ ô X.
    (e) Không đổi luật, chỉ là lỗi máy phải sửa: nội thất (tủ bếp, tủ lạnh, máy giặt: polyline kín / block thiết bị, layer kiểu `THIET BI`) không
        bao phòng (luật 2); khấc đổi bề dày tường không phải đầu tường (không khép theo luật 4); tường bao gen / hộp kỹ thuật 100–200 mm là khối
        cứng; cửa đi giữa 2 khoảng là ranh dù không có má tường; luật cũ PCCC_RAI (`bo_ngoai_truc`, buồng / sảnh thang) không được bỏ vùng đúng.
+   Người dùng chốt 15/12 (train vòng 3, hỏi kèm ảnh khoanh `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/*.png`; câu hỏi ở `train_vung_khoi_cung.md` mục 6):
+   (f) Câu (g): tường 2 nét KHÔNG hatch vì có lỗ mở ở cao độ mặt cắt (mảng tường phía trên tới trần; ảnh `07_CAD/04_KIEM_THU/file_cad_test/ảnh minh hoạ 1.png`:
+       hành lang tầng 2 ngăn sảnh thông tầng bằng tường có lỗ) VẪN LÀ TƯỜNG, vùng dừng ở mặt tường ("Tường thật, máy đúng. Tức là mảng tường nằm phía trên,
+       phía hành lang hở 1 lỗ nên tôi không vẽ tường"). Hoàng Anh 2 T2 khu X = 73,71 (máy đúng; khung Train ôm dải 200 mm là vẽ dư).
+   (g) Câu (h1): làm gọn (khấc < 1 m) KHÔNG lấp tường có hatch, mép vùng luôn sát mặt tường ("không lấp. Lí do là vì nó là tường có nét hatch. Tôi đã train
+       rồi mà": 25/11 "hành lang phải bao kẹp sát tường", 07/12 (8) "mép vùng phải sát mặt tường"). Karaoke HA1 T1 dải phải 17,33 (máy 17,98).
+   (h) Câu (h2): thang vẽ có mặt cắt nằm trong phòng, phòng ở dưới thang (gầm thang còn khoảng trống) ⇒ KHÔNG khoét thang (ngoại lệ L7 khoét thang), vùng
+       phòng phủ qua phần thang tới sát mép tường ("thang kia có mặt cắt. Tức là phòng này nằm dưới cầu thang (vẫn còn khoảng trống) => Bạn phải lấp luôn qua
+       sát mép tường"). Karaoke HA1 T1 phòng KT nước 9,52 gồm thang CT2 (máy 6,12).
+   (i) Câu (i): phòng mở thẳng ra khu thang không tường ngăn, khu thang thuộc tầng lửng / thông tầng ⇒ ranh phòng theo nét GẦN NHẤT của mũi tên thang; khu
+       thang không vùng ở tầng này, vùng đặt ở tầng lửng tại vị trí đó (L5 (b) dưới, "lí do xem lại train về sảnh"). Nhà phố T1 P.101 8,30 cắt ở x 23722.
+   (j) Câu (j): hai khoảng thông nhau không tường ngăn (bếp 5,43 + P.102 nhà phố; cửa *U83 ở tường hành lang) ⇒ MỘT vùng, không kéo má cửa để tách ("Không
+       tách, gộp một vùng"); đường x 19116 trong khung TRAIN bỏ. Máy 20,83 đúng cách; đích 20,43, lệch 0,40 ở hốc cửa sổ phải / dưới P.102 (xét theo (g) và luật 2 05/12).
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

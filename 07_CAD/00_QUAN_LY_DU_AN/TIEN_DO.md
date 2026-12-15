@@ -8,6 +8,18 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 15/12 trưa: TRAIN vùng khối cứng vòng 3 — người dùng CHỐT (g)–(j) (hỏi kèm ảnh khoanh); VIỆC KẾ: SỬA MÃ theo luật 8 (f)–(j)
+- Người dùng đòi "khoanh vào hình rồi hỏi lại": ảnh `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/g.png` … `j.png` (công cụ `hoi_vong3/khoanh.py`, cách làm
+  ở file train mục 2 bước 8). Trả lời nguyên văn: file train mục 6; luật: `01_TRI_THUC_VE/nhan_dang/phong_vung.md` khối cứng điểm 8 (f)–(j).
+- Đích đổi: HA2 T2 khu X 73,71 (máy đúng ⇒ HA2 T2 14/14); nhà phố bếp 5,43 + P.102 15,00 = MỘT vùng 20,43 (máy 20,83 đúng cách, lệch 0,40 ở hốc
+  cửa sổ phải / dưới P.102). `train/dich.py` vẫn đọc khung Train cũ nên báo LỆCH 2 chỗ này: so tay theo đích mới.
+- VIỆC KẾ (phiên MỚI, sửa mã Opus 5.5 max theo `PHAN_VAI_MODEL.md` mục 6; công cụ như mục 14/12 tối (2) dưới):
+  (1) 8(g) làm gọn không lấp tường có hatch: karaoke T1 dải phải 17,98 ⇒ 17,33; soát hốc cửa sổ P.102 nhà phố 20,83 ⇒ 20,43 (luật 2 05/12).
+  (2) 8(h) thang có mặt cắt nằm trong phòng thì không khoét: karaoke T1 phòng KT nước 6,12 ⇒ 9,52 (thang CT2).
+  (3) 8(i) phòng mở ra khu thang dưới tầng lửng: ranh = nét gần nhất của mũi tên thang, khu thang tầng 1 bỏ theo L5 (b): nhà phố P.101 8,30.
+  (4) (d) nhà phố còn lại (mục 14/12 tối (2)): tường gen, P.giặt, hành lang trái / phải, V6 5,30, P.103. (5) (e') karaoke L1 V1 méo + hành lang dưới.
+  (6) Cuối mốc: 8 bản + bộ thử + review + xuất DXF train vòng 4; hỏi (k), (l) (file train mục 6) và câu mới KÈM ẢNH KHOANH, gom MỘT lần cùng DXF.
+
 ## 15/12: khối cứng luật 8 — XONG (0) sửa 3 CHẶN + 4 NÊN SỬA review mốc 9a835a0, MỐC CHỐT (review vòng 2 không CHẶN); VIỆC KẾ bên dưới
 - Mã (`KhoiCung.cs`, `Rai.cs`): lan can = cặp 2 nét mỏng ở BIÊN khu ô X (bên kia không tên phòng, không ngăn bằng cửa, kể cả ô X đứng riêng) ⇒
   `n.LanCan`, dải 8a cắt theo đoạn chung (`DoanChung`); vách WC / thạch cao 50–80 mm giữa hai phòng là tường. `GopKhuX8d`: gốc không tên, không
