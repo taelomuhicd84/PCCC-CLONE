@@ -26,8 +26,10 @@ nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng
   (x 274160..277460 × y 46570..51170); lớp dãy phải 68,72–69,38 ⇒ 68,93–69,59; 110,01 ⇒ 111,68; 164,23 ⇒ 166,02; 15,22 ⇒ 15,54; 5,41 ⇒ 5,79.
 - Bộ thử (`sh b4/thu_wt.sh buoc16p`, một mình; worktree nay ở scratchpad phiên này): `chay_thu.ps1` 322 ĐẠT (gồm ca karaoke L1 mới) / 6 LỖI = 5 lỗi cũ + ca
   "Khoi cung 9 (a)-(c) nha pho T1" (P.giặt nay 3,46, ca ghi 3,26: soát ở (5b), đúng thì sửa số ca); `thu_mcp.ps1` TẤT CẢ ĐẠT.
-- DỪNG 16/12 ~15:20 (5 giờ 90 %, reset 19:00). Mốc CHƯA review.
-- VIỆC KẾ (phiên nhánh mới Opus 5.5 max, sau reset; công cụ như mục 14/12 tối (2) + dòng "Số" trên):
+- DỪNG 16/12 ~15:30 THEO LỜI NGƯỜI DÙNG ("lưu tiến độ và history. tạm dừng tại task gần nhất, khi tôi bảo tiếp tục báo cháy ở phiên mới thì hẳn làm tiếp ...
+  Để tôi train tiếp ở phiên tiếp"): KHÔNG tự chạy sau reset; chờ người dùng gõ "tiếp tục báo cháy" ở phiên mới rồi làm (5b). Bài học vòng này đã ghi vào
+  file train (bẫy 69–70, mục 2 bước 9, mục 3 "tìm cầu giả"). Mốc CHƯA review.
+- VIỆC KẾ (phiên mới khi người dùng gõ "tiếp tục báo cháy", Opus 5.5 max; công cụ như mục 14/12 tối (2) + dòng "Số" trên):
   (5b) soát trường học trước (ảnh `phu_cm.py`, in nền `b4/in_cs.ps1 -Dwg <truonghoc.dwg> -Png .. -x0 ..`; `diem.py truonghoc <khung> <x y>` đọc dòng `nap_vui` trong
        `hatch_bo`): vùng 55,4 mất, gộp 92,12, vùng 242,47 nở. 9 (g) bắt sai chỗ nào thì THU HẸP theo hình (vd hai góc phẳng phải cùng MỘT khối tường xuyên qua;
        góc lõm phải là tường chạy tiếp ≥ 0,5 m) rồi chạy lại: `sh b4/chay_8g2.sh <ten>` + so `g3_16n`, `sh chay_so.sh` (đa giác so HEAD), karaoke L1 phải giữ 14/14.

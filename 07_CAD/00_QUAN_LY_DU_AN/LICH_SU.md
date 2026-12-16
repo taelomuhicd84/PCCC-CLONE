@@ -1445,3 +1445,7 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
 - Kết quả: karaoke L1 12 ⇒ 14 vùng khớp mẫu tay 14/14 (366,87), T1 giữ 14/14; Hoàng Yến y hệt; Hưng Hoá 8 phòng về sát mặt tường (VIP 4 = nhãn 23,4). Đổi CHƯA
   soát: trường học 40 ⇒ 37 vùng (mất 55,4, gộp 92,12, vùng 242,47 nở), karaoke SV T1 19,7 ⇒ 20,19, nhà phố P.giặt 3,26 ⇒ 3,46, Hoàng Gia T3 +0,28.
   Công cụ so đa giác với HEAD: `b4_old/`, `chay_so.sh`, `so_cu_moi.py`, `phu_cm.py`. Dừng ở 5 giờ 90 %; việc kế (5b) soát trường học.
+- Người dùng dặn 16/12 ~15:30: "lưu tiến độ và history. tạm dừng tại task gần nhất, khi tôi bảo tiếp tục báo cháy ở phiên mới thì hẳn làm tiếp. ghi nhớ
+  các skill vừa train vào skill train vùng rải mới nha. Để tôi train tiếp ở phiên tiếp" ⇒ dừng, không hẹn tự chạy sau reset (rút thẻ phiên nhánh đã đề xuất);
+  bài học vòng này ghi vào file train `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` (bẫy 69–70, mục 2 bước 9 so đa giác cũ / mới + soát ảnh từng chỗ
+  đổi, mục 3 tìm cầu giả trước khi nghĩ luật mới). Phiên mới "tiếp tục báo cháy" làm (5b) ở TIEN_DO mục "16/12 tối".

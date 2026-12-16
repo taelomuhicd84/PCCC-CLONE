@@ -36,10 +36,18 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 8. HỎI người dùng LUÔN kèm ảnh khoanh từng chỗ (người dùng 15/12: "khoanh vào hình rồi hỏi lại"; chỉ toạ độ thì không trả lời): in cửa sổ quanh chỗ
    hỏi từ bản máy (`b4/in_cs.ps1` với tham số TÊN `-x0 -y0 -x1 -y1`, toạ độ âm truyền theo vị trí thì treo), phủ vùng mẫu + ô lệch + vòng khoanh
    bằng `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/khoanh.py` (khai cửa sổ, vòng, nhãn trong bảng `C`), gửi ảnh rồi mới hỏi; mỗi câu nói "xem hình x".
+9. (16/12 tối) Sau MỖI sửa nhận dạng: 8 bản (`b4/chay_8g2.sh <ten>`, so md chốt gần nhất); bản nào đổi thì so ĐA GIÁC với DLL trước sửa (`b4_old/`
+   `build_old.ps1` dựng từ `src/KhoiCung.cs` bản cũ, `chay_so.sh` chạy cả hai, `so_cu_moi.py <ten>` in vùng chỉ có ở một bên kèm hộp) và soát ẢNH đỏ cũ /
+   xanh mới (`phu_cm.py`) TỪNG chỗ đổi, so nhãn S= (Hưng Hoá VIP 4 22,8 ⇒ 23,4 = nhãn: sửa đúng). Chưa soát hết thì ghi "CHƯA SOÁT" ở TIEN_DO, không
+   lấy làm số chốt. Một sửa đúng cho bản train vẫn có thể lùi bản khác (9 (g) đổi trường học 40 ⇒ 37 vùng).
 
 ## 3. Tư duy chẩn đoán đã dùng (triệu chứng ⇒ nguyên nhân ⇒ cách chung)
 - Mất hẳn một vùng lớn ở PCCC_RAI mà bấm điểm vẫn ra: mặt đó BAO phòng khác (hành lang vòng quanh khối giữa) ⇒ bước "mặt chứa mặt" (`PhongThat`)
   bỏ ⇒ cắt vòng theo luật VONG (`CatVongHanhLang`). Không phải hành lang (sảnh lớn có kho giữa) thì chưa có luật: hiện mất vùng (chờ "vùng có lỗ").
+- Vùng gộp nhiều khúc / hành lang vòng không cắt / dải bị chẻ dọc (16/12 tối, karaoke HA1 L1): tìm CẦU GIẢ trước khi nghĩ luật mới. DLL đủ đỉnh
+  (`b4_diag`; cạnh xiên dài trong ảnh từ `doc` 12 đỉnh là giả, bẫy 40) + `diem.py` đọc dòng `nap A B u= d=` trong `hatch_bo`, `ds_cau`, `ds_khoi` quanh chỗ lạ.
+  Dấu hiệu: cầu dài > 6 m (`cau_dai`), cầu rộng đúng một bề dày tường cắt ngang hành lang, đa giác hành lang có khe hẹp (vòng thành chữ C). Xét hai góc của
+  nắp (lồi / phẳng / lõm, luật 9 (g)) và khối nào ôm đầu tường; sổ cũ đoán "luật 4 ở cột" là SAI, số đo mới là bằng chứng.
 - Vùng tràn sang khu khác (hành lang nuốt khu WC rồi bị bỏ cả vì chứa chữ WC): vách ở đó không thành khối (vách 50 mm < ngưỡng) ⇒ đo nét thật.
 - Phòng thiếu đúng một mảnh nhỏ: ô mở bị coi là "có cửa" do ký hiệu cửa của ô KHÁC nằm gần ⇒ cửa phải phủ phần lớn bề rộng ô.
 - Vùng hình lạ có cạnh xiên: thường là "tường giả" từ cặp nét xiên (hatch nổ, nội thất) ⇒ xem có vừa hạ ngưỡng nào không.
