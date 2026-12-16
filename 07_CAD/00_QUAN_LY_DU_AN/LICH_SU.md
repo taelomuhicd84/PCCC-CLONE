@@ -1413,3 +1413,15 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
 - Soát 8 bản lộ 3 tác dụng phụ, đã thu hẹp: dãy nét tường dài cách đều thành "bậc" (Hoàng Gia T1 23,09 ⇒ 80,36), bậc vẽ khuất trên kho bị coi là mép
   sàn (HA2 T1), tay vịn 50 mm thành nét dọc vế (karaoke L1). Kết thúc: 6 bản y hệt, trường học chỉ đổi thứ tự số trong log. Bẫy 56–60 file train.
 - Soát sẵn nguyên nhân các chỗ lệch nhà phố còn lại bằng đa giác (ghi ở TIEN_DO, việc (4)). Ngữ cảnh 49 % ⇒ chuyển phiên nhánh mới theo luật 15/12.
+
+## 2026-12-16 chiều — Khối cứng vòng 3: (4) nhà phố T1 — cửa sổ là ranh, bậc 3 nét, đọc nét block thiết bị / block động
+- Phiên nhánh làm việc (4) của TIEN_DO "16/12 trưa". Soát bằng bấm điểm + `xem` + dump: 4 nguyên nhân chung (luật đã chốt, ghi `phong_vung.md`
+  khối cứng 9 (a)–(c) trước khi sửa): (a) cửa sổ / vách kính (≥ 3 vị trí nét song song trong bề dày ô) là ranh như ô có cửa (`LaCuaSo` trong `CoCuaO`):
+  bếp + P.102 20,64 ⇒ 20,42 (đích (j) 20,43), P.103 21,24 ⇒ 21,11 khớp; (b) bậc 3 nét (L8 (a)) không ghép tường, ranh ở nét thẳng hàng mặt tường
+  (`Bac3Net`, `n.RanhBac`): P.giặt 2,73 ⇒ 3,26; (c) block trên layer `THIET BI` (thang máy) vẫn lấy hatch + nét layer tường bên trong: hành lang phải
+  8,96 khớp; block động bỏ nét ở trạng thái ẩn (13/13 cửa nhà phố mất đường cửa), ranh cửa không má qua bản lề, cửa 2 cánh nối thành một đường:
+  hành lang trái 17,77 ⇒ 15,50 khớp. Nhà phố T1 7/9 khớp + (j). Thêm `ds_duong_cua` vào `xem`.
+- Còn: P.giặt hộp gen không hiện khi in (câu (n)), V6 lô gia (câu (o)); 4 bản không train đổi số do đường cửa block động nay nhận được (Hoàng Gia,
+  karaoke SV), nhà phố T2, Hoàng Yến V16 +0,17, trường học −1,14: CHƯA soát ảnh (việc kế TIEN_DO). Bẫy 61–65 file train.
+- Bộ thử (một mình, worktree tạm): `chay_thu.ps1` 321 ĐẠT / 5 LỖI cũ, `thu_mcp.ps1` TẤT CẢ ĐẠT. Thêm kiểm 9 (a)–(c) vào ca 8(i) nhà phố (chưa chạy).
+  Dừng ~11:35 theo lời người dùng (5 giờ 96 %), hẹn phiên nhánh tự chạy tiếp sau reset 14:00.

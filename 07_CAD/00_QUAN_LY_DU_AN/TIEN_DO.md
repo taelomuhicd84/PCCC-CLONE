@@ -8,6 +8,30 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 16/12 chiều: SỬA MÃ khối cứng vòng 3 — XONG (4) nhà phố T1 (trừ hộp gen P.giặt, V6: thành câu (n), (o)); VIỆC KẾ (4z), (5), (6) bên dưới (phiên nhánh mới)
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`; luật ghi trước ở `phong_vung.md` khối cứng 9 (a)–(c); bẫy 61–65 file train): (a) `LaCuaSo` trong `CoCuaO`: ô nối
+  2 đầu tường thẳng hàng (CauMo) có ≥ 3 vị trí nét liền song song trong bề dày ô, mỗi vị trí phủ ≥ 30 % ⇒ như ô có cửa (cửa sổ `*U69`, `*U73`);
+  (b) `Bac3Net` (gọi trong `ThemTuong2Net`): đúng 3 nét bậc cách đều 0,2–0,35 m, hai đầu chạm khối ⇒ không ghép tường, ranh `n.RanhBac` ở nét ngoài thẳng
+  hàng mặt tường (đúng một nét như vậy mới áp); (c) `DocKhoi`: block layer nội thất (`LopNoiThat`) vẫn đọc hatch + nét layer tường (`LopTuong`) bên trong
+  (thang máy), `QuetCua` bỏ entity ẩn (block động), `GomDuongCua` ranh qua bản lề, `DoanCua` nối đường cửa 2 cánh; `xem` thêm `ds_duong_cua`.
+- Số (`12_KET_QUA/KHOI_CUNG_12_12/buoc16k_8ban.txt`, bản md ở `b4/g2_16k/`; so `b4/g1_15ea9ab/`): nhà phố T1 9 vùng [3,26 5,3 8,3 8,96 9,85 15,5
+  19,18 20,42 21,11] = 7/9 khớp + bếp + P.102 20,42 (đích (j) 20,43; `dich.py` còn đọc 2 vùng cũ nên báo LECH); P.giặt 3,26 / 3,71 (thiếu dải 0,45 x 13966..14216:
+  hộp gen không in, câu (n)); V6 5,30 thừa (câu (o)). HA2 T2 13/14, Hoàng Yến 23/26, karaoke T1 14/14, L1 10/14 = như cũ; Hưng Hoá, HA2, karaoke y hệt.
+  CHƯA SOÁT ẢNH (đổi do đường cửa block động nay nhận được; tắt sửa bẫy 61 thì Hoàng Gia về y hệt): Hoàng Gia T1 mất dải 15,39 (x -131390..-129794 ×
+  y 193225..202865), T2 16,7 ⇒ 14,43 (mất 1,9 m đầu dưới, x -46075..-44675), T3 43,34 ⇒ 26,38 + 17,03 (x 17166..30867 × y 191711..203611) + vùng mới 8
+  (x 10766..17166 × y 196911..198211), T4 thêm 8 (x 90360..96760 × y 196520..197820); karaoke SV hành lang +0,26, sảnh trái T3 12,29 ⇒ 12 (ranh cửa 2 cánh
+  về bản lề, bẫy 64: đúng theo `*U49`); nhà phố T2 8 ⇒ 7 vùng (mất 3,34; 14,46 ⇒ 14,26; 21,93 ⇒ 21,73: nghi cửa sổ); Hoàng Yến V16 91,36 ⇒ 91,53
+  (không do cửa sổ / bậc / block động: còn bản lề hoặc block thiết bị); trường học 2210,63 ⇒ 2209,49 (vài lớp −0,01…−0,56).
+- Bộ thử (`sh b4/thu_wt.sh buoc16k`, một mình; `buoc16k_chay_thu.txt`, `buoc16k_thu_mcp.txt`): `chay_thu.ps1` 321 ĐẠT / 5 LỖI = đúng 5 lỗi cũ (như `buoc16i`); `thu_mcp.ps1` TẤT CẢ ĐẠT (chạy lúc 11:22–11:30, TRƯỚC khi thêm ca mới dưới).
+  Ca mới chưa chạy: `chay_thu.ps1` trong ca 8(i) nhà phố thêm kiểm 9 (a)–(c) (P.103 21,11 / bếp + P.102 20,42 / P.giặt 3,26 / hành lang phải 8,96 / trái 15,5).
+  Dọn worktree báo "failed to delete .git/worktrees/wt_kc9: Permission denied" ⇒ chạy `git worktree prune`. DỪNG 16/12 ~11:35 theo lời người dùng (5 giờ
+  96 %, reset 14:00); phiên nhánh mới hẹn tự chạy sau reset. Mốc CHƯA review `cad-review`.
+- VIỆC KẾ (phiên nhánh mới, Opus 5.5 max; công cụ như mục 14/12 tối (2); `ban.py` / `diem.py` gọi từ `b4/`; `diem.py` nay in được `ds_duong_cua` qua kq):
+  (4z) soát ẢNH mọi thay đổi ở dòng "CHƯA SOÁT ẢNH" trên (in `b4/in_cs.ps1 -Dwg b4/<ten>.dwg` sau `python ban.py <ten>`, phủ `phu.py`), sửa nếu sai;
+       Hoàng Gia trước (đổi lớn nhất). Cửa nay ra ranh ở nhiều chỗ hơn: soát hành lang bị cửa chẻ / sảnh thang bị tách.
+  (5) karaoke L1 V1 106,45 méo + hành lang dưới 34,56 mất (bẫy 25). (6) như mục 16/12 sáng (8 bản không lùi số so `b4/g2_16k/` sau khi soát (4z),
+  bộ thử một mình, `thu_mcp`, review `cad-review` mốc `ee48eb8`..HEAD, DXF train vòng 4) + hỏi (k), (l), (m), (n), (o) KÈM ẢNH KHOANH (`hoi_vong3/khoanh.py`).
+
 ## 16/12 trưa: SỬA MÃ khối cứng vòng 3 — XONG (3) luật 8(i) nhà phố P.101 8,30; VIỆC KẾ (4)–(6) bên dưới (phiên nhánh mới)
 - Nguyên nhân P.101 mất: đường đi thang (y 12692) + mép vế (12342 / 13042) cách 350 mm thành 2 tường 2 nét giả, cầu từ đầu "tường" x 23722 cắt ngang
   P.101; mặt P.101 + khoang thang tới x 27441 vượt khung đo (`ban.py` khung tới x 25222) nên `doc` không trả dù log "Đã vẽ 8 vùng" (bẫy 60).

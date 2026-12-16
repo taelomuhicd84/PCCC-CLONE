@@ -47,7 +47,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
    phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
    16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
-   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); CHƯA: karaoke L1 V1 méo, (j) hốc cửa sổ P.102 (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động); CHƯA: karaoke L1 V1 méo (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
@@ -84,6 +84,20 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        chạy quá đầu vế 1 m; vế chỉ gồm bậc dài 0,3–3 m) không ghép tường 2 nét (nhà phố: đường đi y 12692 + mép vế cách 350 mm thành tường giả, cầu từ đầu "tường" cắt ngang P.101).
    (j) Câu (j): hai khoảng thông nhau không tường ngăn (bếp 5,43 + P.102 nhà phố; cửa *U83 ở tường hành lang) ⇒ MỘT vùng, không kéo má cửa để tách ("Không
        tách, gộp một vùng"); đường x 19116 trong khung TRAIN bỏ. Máy 20,83 đúng cách; đích 20,43, lệch 0,40 ở hốc cửa sổ phải / dưới P.102 (xét theo (g) và luật 2 05/12).
+9. Cách máy áp thêm (16/12 chiều, nhà phố T1 việc (4); luật đã chốt, chỉ là cách nhận theo hình; mã `KhoiCung.cs`):
+   (a) Ô CỬA SỔ / VÁCH KÍNH là RANH như ô có cửa (luật 2 05/12; 8a(1) 07/12 "cửa sổ / kính: ≥ 3 nét song song trong bề dày tường"): ô nối 2 đầu tường thẳng
+       hàng có ≥ 3 vị trí nét liền song song phương ô nằm trong bề dày ô, mỗi vị trí phủ ≥ 30 % bề rộng ô ⇒ dải bề dày không nhập vùng nào (mép vùng ở mặt
+       trong), mảnh nhỏ / khu ô X không gộp qua. Nhà phố: cửa sổ trượt `*U69` (bếp + P.102; nét x 23716 / 23756 / 23776 / 23816), cửa sổ `*U73` (P.103 – V6).
+   (b) BẬC 3 NÉT (L8 (a)): ĐÚNG 3 nét liền song song cách đều 0,2–0,35 m (khe lệch ≤ 15 mm), dài bằng nhau (± 50 mm), đầu thẳng hàng, hai đầu chạm khối cứng
+       (cắt ngang trọn lối giữa hai tường) ⇒ bậc, không ghép tường 2 nét; ranh = nét ngoài cùng THẲNG HÀNG MẶT TƯỜNG kề (mặt tường chạy tiếp ra ngoài lối
+       đúng theo nét đó ≥ 0,3 m: mặt của khoảng lớn), dải bậc về phía kia (ô nhỏ). Cả hai nét ngoài hay không nét nào thẳng hàng mặt tường ⇒ giữ như cũ
+       (chưa biết mặt lớn). Nhà phố P.giặt: nét y 10442 / 10702 / 10962, ranh y 10442 = mặt tường hành lang. 2 nét: vẫn là tường 2 nét (luật 1, chưa phân
+       biệt được bằng hình); ≥ 4 nét: thang (`BacThang`).
+   (c) ĐỌC NÉT: block đặt trên layer nội thất / thiết bị vẫn lấy HATCH (tường, cột tô) và nét layer tường (tên có TUONG / WALL) bên trong (thang máy nhà
+       phố layer `THIET BI` chứa cột góc + vách giếng: thiếu thì đầu tường 2 nét x 18916 bắn cầu cắt ngang hành lang phải 8,96, giếng hở nuốt hành lang);
+       nét / polyline khác trong block đó (bàn ghế: trường học đọc cả thì mỗi lớp mất ~8 m²) và nét con layer 0 (nhận layer block) vẫn bỏ. Block động: nét ở trạng
+       thái ẩn không đọc (cánh cửa ở các góc mở khác nằm cả trong định nghĩa block ⇒ "cánh dọc cả hai đầu cung", mất đường cửa: nhà phố 13/13 cửa). Ranh
+       cửa không má (8e) đi qua BẢN LỀ = mặt cánh đóng phía cánh mở (nhà phố `*U49` người dùng cắt ở y 10942; khung 100 mm sau bản lề thuộc phía kia).
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

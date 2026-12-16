@@ -2556,6 +2556,11 @@ if (Test-Path -LiteralPath $npb) {
   function DtTaiK($x, $y) { (@($vk | Where-Object { TrongDg $_.p $x $y } | ForEach-Object { $_.m2 })) -join ',' }
   Kiem ((DtTaiK 22219 11823) -eq '8.3' -and (DtTaiK 25500 11000) -eq '' -and $dongK -match 'bo_khoang_thang=1 m2=(9|10)\.\d+@') `
     "Khoi cung 8(i) nha pho T1: P.101 cat o net bac dau mui ten x 23722, khoang thang duoi san lung khong vung (P.101=$(DtTaiK 22219 11823), khoang=$(DtTaiK 25500 11000), $([regex]::Match($dongK, 'bo_khoang_thang=\S+ m2=\S+').Value))"
+  # 16/12 chieu khoi cung 9 (a)-(c) (cung lan chay): cua so *U73 / *U69 la ranh (P.103 21,11; bep + P.102 20,42), bac 3 net P.giat (dai bac ve P.giat 3,26),
+  # block thang may layer THIET BI van doc cot + vach gieng (hanh lang phai 8,96), block dong bo net an + ranh cua qua ban le (hanh lang trai 15,5 cat o y 10942)
+  $mk = @($vk | ForEach-Object { $_.m2 })
+  Kiem (($mk -contains 21.11) -and ($mk -contains 20.42) -and ($mk -contains 3.26) -and ($mk -contains 8.96) -and ($mk -contains 15.5)) `
+    "Khoi cung 9 (a)-(c) nha pho T1: P.103 21,11 / bep+P.102 20,42 / P.giat 3,26 / hanh lang phai 8,96 / trai 15,5 (co: $(($mk | Sort-Object) -join ','))"
 } else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
