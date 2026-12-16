@@ -1394,3 +1394,13 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
 - Lộ thêm (chưa soát, việc kế 2b): nhà phố hành lang trái 17,77 ⇒ 17,88; Hoàng Anh 2 T1 thêm vùng 9,85 (nghi buồng thang 1 vế được giữ).
 - Thang nhà phố (luật (i)) không có đường cắt zigzag: chỉ mũi tên "<" + nét khuất mép sàn lửng x 23816 ⇒ (i) cần tiêu chí riêng.
 - Dừng ở mức 5 giờ ≈ 93–95 % theo QUY TẮC SỐ 1; hẹn làm tiếp sau reset 14:30.
+
+## 2026-12-16 sáng — Khối cứng vòng 3: (2b) soát 2 thay đổi lạ do luật 8(h), thu hẹp luật
+- Soát bằng ảnh in cửa sổ: Hoàng Anh 2 T1 vùng mới 9,85 = buồng thang CT2 (vế phủ trọn bề ngang 1,6 m, cửa D3, nét đứt phía trên đường cắt, bên trái
+  là mép sàn); nhà phố +0,11 m² = khu thang 2 vế cạnh hành lang, máy mở dải tường giữa hai vế phía trên đường cắt. Cả hai không phải "phòng nằm dưới
+  thang" của luật (h).
+- Sửa `ThangMatCat`: chỉ áp khi phòng ở sườn thang (một bên vế có ≥ 0,6 m sàn trống, bỏ qua cốn, rồi chạm tường ≤ 15 m); không áp thì đường cắt vẫn
+  vào nét như cũ. `Rai.cs`: chỉ bỏ bước khoét L7, luật buồng thang ≥ 50 % vẫn chạy. Bẫy 55 file train. Hoàng Anh 2, nhà phố về y hệt số trước 8(h);
+  karaoke T1 vẫn 14/14.
+- Người dùng dặn 15/12 tối: reset thì làm tiếp; ngữ cảnh vượt 40–45 % thì xong task gần nhất rồi tự sang phiên nhánh, không hỏi (memory
+  `han-muc-95-compact-40`).

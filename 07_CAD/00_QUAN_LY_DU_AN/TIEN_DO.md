@@ -8,6 +8,26 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 16/12 sáng: SỬA MÃ khối cứng vòng 3 — XONG (2b) thu hẹp luật 8(h); VIỆC KẾ (3)–(6) bên dưới (phiên nhánh mới)
+- (2b): 2 thay đổi lạ của 8(h) đều SAI luật: Hoàng Anh 2 T1 vùng 9,85 = buồng thang CT2 (vế phủ trọn bề ngang 1,6 m, cửa D3, nét đứt phía trên đường
+  cắt, bên trái mép sàn); nhà phố +0,11 = khu thang 2 vế (máy mở dải tường giữa hai vế trên đường cắt). Sửa `ThangMatCat`: chỉ áp khi phòng ở SƯỜN
+  thang (một bên vế ở 1/4, 1/2, 3/4 dãy bậc có ≥ 0,6 m sàn trống, bỏ qua cốn, rồi chạm tường ≤ 15 m); không áp thì đường cắt vẫn vào nét như cũ.
+  `Rai.cs`: chỉ bỏ bước khoét L7 cho hộp vế có mặt cắt, luật buồng thang ≥ 50 % vẫn chạy. Bẫy 55 file train.
+- Số đo (`b4/chay_8h.sh buoc15h2` ⇒ `12_KET_QUA/KHOI_CUNG_12_12/buoc15h2_8ban.txt`): 8 bản Y HỆT số trước 8(h) (`b4/g1_15ea9ab/`), trừ karaoke T1
+  13 ⇒ 14/14 (`ban_karaoke.md` không ghi tầng này: đo bằng `train/dich.py`, `sh b4/chay4.sh karaoke`). Bộ thử (`buoc15h2_thu.txt`): `chay_thu.ps1`
+  320 ĐẠT / 5 LỖI = đúng 5 lỗi cũ; `thu_mcp.ps1` TẤT CẢ ĐẠT. Mốc CHƯA review `cad-review` (để cuối mốc, việc (6)).
+- VIỆC KẾ (phiên nhánh mới, Opus 5.5 max; công cụ như mục 14/12 tối (2); đo `sh b4/chay4.sh`, 8 bản `sh b4/chay_8h.sh <ten_ra>` (so `b4/g1_15ea9ab/`
+  = trước 8(h), nay cũng là số chốt trừ karaoke T1), bộ thử `sh b4/thu_wt.sh <ten>` MỘT MÌNH; gọi `ban.py` LUÔN từ thư mục `b4/`):
+  (3) 8(i) nhà phố T1 P.101 8,30 = x 20716..23722 × y 10442..13204; khoang thang + gầm x 23722..27441 = 10,27 không vùng. Thang nhà phố = block
+      `A$C45e069d5` layer `NA_02. NET THAY` (xoay 270, x 23722..27416 × y 12163..13042), KHÔNG có đường cắt zigzag, mũi tên "<" ở x 23722..23860,
+      nét khuất `NA_04. NET KHUAT` x 23816 (y 10442..13242) = mép sàn lửng. Đề xuất tiêu chí (ghi `phong_vung.md` trước rồi sửa mã): phòng mở thẳng
+      ra khoang thang (3 mặt tường) + có nét khuất mép sàn lửng / thông tầng trên khoang ⇒ ranh ở nét bậc gần phòng nhất kéo tới hai tường, khoang bỏ
+      (L5 (b)); chưa chắc thì làm theo tiêu chí này và gom câu (m) hỏi người dùng KÈM ẢNH KHOANH ở việc (6).
+  (4) nhà phố còn lại: bếp + P.102 20,64 / 20,43 (hốc cửa sổ, luật 2 05/12), P.giặt 2,73 / 3,71, hành lang trái 17,77 (khối cứng gồm cả dải vế phải
+      khu thang 2 vế x 3216..4166; người dùng cắt ở y 10942 ⇒ 15,52, khu thang không vùng), hành lang phải 8,96 mất, V6 5,30 thừa, P.103 21,24 / 21,11.
+  (5) karaoke L1 V1 106,45 méo + hành lang dưới 34,56 mất (bẫy 25).
+  (6) cuối mốc: 8 bản không lùi số, bộ thử một mình, review `cad-review`, xuất DXF train vòng 4, hỏi (k), (l), (m) + câu mới KÈM ẢNH KHOANH gom một lần.
+
 ## 15/12 chiều (2): SỬA MÃ khối cứng vòng 3 — XONG (2) luật 8(h) thang có mặt cắt (karaoke T1 14/14); VIỆC KẾ (2b) soát 2 thay đổi lạ, rồi (3)–(6)
 - Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`): `DuongCatThang` (ở `GomPlKhoi`: polyline hở ≥ 5 đỉnh, đoạn đầu / cuối
   ≥ 0,2 m nằm trên dây cung 0,6–6 m, đỉnh giữa lệch 30–400 mm) ⇒ `n.CatThang`, không vào nét. `ThangMatCat` (`DungNenKhoi`, trước `ThemTuong2Net`):

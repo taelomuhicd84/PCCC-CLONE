@@ -1036,7 +1036,7 @@ namespace TKPCCC
             }
             bool kin = pl.Closed || (d.Count >= 3 && d[0].GetDistanceTo(d[d.Count - 1]) <= 0.002 / n.M);
             if (kin && !pl.Closed) d.RemoveAt(d.Count - 1);
-            if (!kin && DuongCatThang(d, n.M)) { n.CatThang.Add(d.ToArray()); return; } // ký hiệu cắt thang, không phải nét tường (luật 8(h))
+            if (!kin && DuongCatThang(d, n.M)) n.CatThang.Add(d.ToArray()); // ký hiệu cắt thang (luật 8(h)); vẫn vào nét, ThangMatCat bỏ khi áp
             if (kin && d.Count >= 3)
             {
                 d = GonVong(d, 0.0005 / n.M);
@@ -1427,13 +1427,32 @@ namespace TKPCCC
                     List<Point2d> dd = ve.SelectMany(i => ds[i]).ToList();
                     Point2d tamCat = c[0] + (c[c.Length - 1] - c[0]) * 0.5;
                     if (ft(tamCat) > (dd.Min(ft) + dd.Max(ft)) / 2) { t = t.Negate(); ft = q => q.X * t.X + q.Y * t.Y; } // t: từ đường cắt tới đầu xa
-                    double a0 = dd.Min(fu), a1 = dd.Max(fu), T1 = dd.Max(ft), T0 = dd.Min(ft);
+                    double a0 = dd.Min(fu), a1 = dd.Max(fu), T1 = dd.Max(ft), T0 = dd.Min(ft), b0 = T0;
                     for (int i = 0; i + 1 < c.Length; i++)
                     {
                         int so = Math.Max(1, (int)(c[i].GetDistanceTo(c[i + 1]) / e));
                         for (int z = 0; z <= so; z++) { Point2d q = c[i] + (c[i + 1] - c[i]) * ((double)z / so); if (fu(q) >= a0 - con && fu(q) <= a1 + con) T0 = Math.Min(T0, ft(q)); }
                     }
                     Func<Point2d, double, bool> trongVe = (q, nb) => fu(q) >= a0 - nb && fu(q) <= a1 + nb && ft(q) >= T0 - e && ft(q) <= T1 + e;
+                    // Phòng ở SƯỜN thang (karaoke CT2: vế 0,9 m trong phòng rộng 2,8 m): ít nhất một bên vế còn ≥ 0,6 m sàn trống ở 1/4, 1/2, 3/4 dãy bậc
+                    // (bỏ qua cốn: khối có cạnh nằm trên đường cắt, nét dọc chạm đường cắt). Hai bên đều là tường / nét dọc (buồng thang Hoàng Anh 2 T1 CT2,
+                    // khu thang 2 vế nhà phố có tường giữa hai vế) => không áp 8(h), giữ như cũ (L7 / buồng thang xử lý).
+                    HashSet<KhoiRan> conK = new HashSet<KhoiRan>(n.Khoi.Where(k => k.Loai == 1 && k.X1 >= cx0 && k.X0 <= cx1 && k.Y1 >= cy0 && k.Y0 <= cy1
+                        && k.Vong.Any(v => v.Where((q, i) => cachCat(q) <= e && cachCat(v[(i + 1) % v.Count]) <= e && trongVe(q + (v[(i + 1) % v.Count] - q) * 0.5, con)).Any())));
+                    Func<double, bool> moBen = sg => new[] { 0.25, 0.5, 0.75 }.All(f =>
+                    {
+                        double tt = b0 + (T1 - b0) * f, f0 = sg < 0 ? a0 : a1, f1 = f0 + sg * 0.6 / m;
+                        Point2d p0 = new Point2d(0, 0) + u * f0 + t * tt;
+                        Func<Point2d, bool> vaoKhoi = q => n.Khoi.Any(k => !conK.Contains(k) && q.X >= k.X0 && q.X <= k.X1 && q.Y >= k.Y0 && q.Y <= k.Y1 && k.Chua(q));
+                        for (int z = 1; z <= 30; z++) if (vaoKhoi(p0 + u * (sg * 0.02 / m * z))) return false;
+                        if (n.Net.Any(s => Math.Abs(fu(s[1]) - fu(s[0])) <= e && cachCat(s[0]) > e && cachCat(s[1]) > e
+                            && (fu(s[0]) - f0) * sg > e && (fu(s[0]) - f1) * sg < 0 && tt >= Math.Min(ft(s[0]), ft(s[1])) && tt <= Math.Max(ft(s[0]), ft(s[1])))) return false;
+                        // sàn phòng phải có tường bao (≤ 15 m); không chạm khối nào = khoảng trống ngoài nhà / mép sàn (Hoàng Anh 2 T1 CT2 bên trái)
+                        for (int z = 13; z <= 300; z++) if (vaoKhoi(p0 + u * (sg * 0.05 / m * z))) return true;
+                        return false;
+                    });
+                    if (!moBen(-1) && !moBen(1)) continue;
+                    n.Net.RemoveAll(s => cachCat(s[0]) <= e && cachCat(s[1]) <= e); // nét của chính đường cắt
                     n.Khoi.RemoveAll(k => (plMong.Contains(k) && k.Vong[0].All(q => trongVe(q, e)))
                         || (k.Loai == 2 && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= 0.3 && trongVe(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2), e)));
                     n.Net.RemoveAll(s => (trongVe(s[0], e) && trongVe(s[1], e))

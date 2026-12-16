@@ -2177,9 +2177,6 @@ namespace TKPCCC
                         foreach (Point2d[] h in nhanThem.ThangBo)
                         {
                             if (!trongZ(h)) continue;
-                            // luật 8(h): vế thang có mặt cắt nằm trong phòng (gầm thang là phòng): không khoét, không bỏ phòng
-                            if (thangCat != null && thangCat.Any(c => Math.Min(c[1].X, h[1].X) > Math.Max(c[0].X, h[0].X) && Math.Min(c[1].Y, h[1].Y) > Math.Max(c[0].Y, h[0].Y)
-                                && (Math.Min(c[1].X, h[1].X) - Math.Max(c[0].X, h[0].X)) * (Math.Min(c[1].Y, h[1].Y) - Math.Max(c[0].Y, h[0].Y)) >= 0.5 * (h[1].X - h[0].X) * (h[1].Y - h[0].Y))) continue;
                             List<Point2d[]> ve2 = nhanThem.ThangBo.Where(h2 => h2 != h && doiVe(h, h2) && trongZ(h2)).ToList();
                             double dtZ = Math.Abs(DienTichDaGiac(kq)) * m * m, dtH = dtVe(h) + ve2.Sum(h2 => dtVe(h2));
                             // Sửa vòng 1 (review 01/12 mục 8, soát S6; khung 7 tầng 2 buồng 2,7 x 6 m, hai vế 2,7 + 2,4 m² = 31 %, chiếu nghỉ 1,5 / 2,1 m còn vùng
@@ -2202,6 +2199,9 @@ namespace TKPCCC
                                 if (buongHai) buongHaiN++;
                                 break;
                             }
+                            // luật 8(h): vế thang có mặt cắt nằm trong phòng (gầm thang là phòng): không khoét (buồng thang ≥ 50 % ở trên vẫn bỏ)
+                            if (thangCat != null && thangCat.Any(c => Math.Min(c[1].X, h[1].X) > Math.Max(c[0].X, h[0].X) && Math.Min(c[1].Y, h[1].Y) > Math.Max(c[0].Y, h[0].Y)
+                                && (Math.Min(c[1].X, h[1].X) - Math.Max(c[0].X, h[0].X)) * (Math.Min(c[1].Y, h[1].Y) - Math.Max(c[0].Y, h[0].Y)) >= 0.5 * (h[1].X - h[0].X) * (h[1].Y - h[0].Y))) continue;
                             Point2d[] g4;
                             List<Point2d> t;
                             if (nhanThem.ThangXoay.TryGetValue(h, out g4))
