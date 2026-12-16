@@ -2562,6 +2562,20 @@ if (Test-Path -LiteralPath $npb) {
   Kiem (($mk -contains 21.11) -and ($mk -contains 20.42) -and ($mk -contains 3.26) -and ($mk -contains 8.96) -and ($mk -contains 15.5)) `
     "Khoi cung 9 (a)-(c) nha pho T1: P.103 21,11 / bep+P.102 20,42 / P.giat 3,26 / hanh lang phai 8,96 / trai 15,5 (co: $(($mk | Sort-Object) -join ','))"
 } else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
+# 16/12 toi khoi cung 9 (g)-(h) (karaoke HA1 L1, mau tay 08/12): nap khong tu do khong bac cau (tuong VIP 14/15 hatch xuyen qua tuong hanh lang; mau tuong
+# 100 x 200 giua cot va cua o goc trong chu L); be rong dai dau khoi lay nho nhat (giua dai, giua hai lan) => loi 1,9 m + khoang 2,1 m sau hang cot khong la sanh 8c
+$kab = Get-ChildItem -LiteralPath "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter '*KARAOKE*1 20-12.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($kab) {
+  Copy-Item -LiteralPath $kab.FullName "$T\kal1.dwg"
+  '{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[144459.03,21071.71,174059.03,44271.71],"cach":"khoi","chi_vung":true},{"op":"doc","gi":"vung","hop":[144459.03,21071.71,174059.03,44271.71]}]}' | Set-Content -Encoding ascii "$T\kal1.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\kal1.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkal1.scr"
+  $pkl = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\kal1.dwg`" /s `"$T\kbkal1.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkal1.out.txt"
+  if (-not $pkl.WaitForExit(300000)) { Stop-Process -Id $pkl.Id -Force; throw "accoreconsole qua 5 phut (karaoke L1): $T\kbkal1.out.txt" }
+  $kkl = DocKq 'kal1'
+  $ml = @(if ($kkl -and $kkl.doc) { @($kkl.doc[0].ds) | ForEach-Object { [double]$_.m2 } })
+  Kiem ($ml.Count -eq 14 -and ($ml -contains 44.1) -and ($ml -contains 34.56) -and ($ml -contains 23.96) -and ($ml -contains 17.33)) `
+    "Khoi cung 9 (g)-(h) karaoke HA1 L1: 14 vung khop mau tay, hanh lang tren 44,1 / duoi 34,56 toi tuong dau, dai trai 23,96 / phai 17,33 (truoc: 12 vung, V1 106,45) (co: $(($ml | Sort-Object) -join ','))"
+} else { 'BO    ban karaoke HA1 07_CAD\04_KIEM_THU\file_cad_test\*KARAOKE*1 20-12.dwg khong co' }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
 if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }

@@ -8,6 +8,32 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
+- Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy
+  xuống y 37371.7 xuyên qua tường hành lang (khối riêng x 153759..157259), nắp nằm đúng trên mặt dưới khối kia ⇒ cầu 1,8 m cắt ngang hành lang trên x 156859..157059,
+  vòng hành lang thành chữ C nên `CatVongHanhLang` không cắt. (2) Mẩu tường 100 × 200 x 148059..148159 (giữa cột 147859..148059 và cửa) bị đọc như dải đứng, nắp
+  y 27571.7 (mặt tường ngang ở góc trong chữ L) bắn cầu 9,8 m dọc mặt tường trái ⇒ chẻ dải trái (12,18 + nửa vào V1). Cạnh xiên dài trong ảnh cũ = `doc` cắt 12 đỉnh.
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`; luật ghi trước `phong_vung.md` khối cứng 9 (g)–(h); bẫy 69–70 file train): `DauVui` (trong `DungCau`, sau `TuaMat`): góc nắp
+  LÕM (sát cạnh bên, ngay ngoài nắp có tường khác chạy tiếp ≥ max(bề ngang nắp, 0,15 m)) hoặc HAI góc PHẲNG (hai cạnh bên ngay sau nắp đều trong tường khác) ⇒ không
+  bắc cầu (`xem` ghi `nap_vui`); chỉ khối Loai 1; Hoàng Yến V4 (phẳng + lồi) giữ. `CatVongHanhLang`: bề rộng dải đầu khối đo thêm ở giữa hai làn hành lang, có làn
+  < 3 m thì không phải sảnh 8c (L1: tia giữa xuyên khe hai cột vào khoang 2,1 m = 4 m). Ca mới `chay_thu.ps1` karaoke L1 (14 vùng, 44,1 / 34,56 / 23,96 / 17,33).
+- Số (`12_KET_QUA/KHOI_CUNG_12_12/buoc16p_8ban.txt` so `g2_16k`; đa giác cũ / mới so HEAD d84d7af: `so_cu_moi.txt` — DLL HEAD `b4_old/` (`build_old.ps1`), chạy
+  `sh chay_so.sh`, so `so_cu_moi.py <ten>`, ảnh đỏ cũ / xanh mới `phu_cm.py <ten> <idx tang> <png> x0 y0 x1 y1 <ra>`; `ban1.py <ten> --tang=T1` chạy một tầng):
+  karaoke L1 12 ⇒ 14 vùng KHỚP mẫu 14/14 (366,87), T1 14/14; Hoàng Yến y hệt; HA2 chỉ log T1 `bo_cum` 2 ⇒ 3 phòng. Hưng Hoá 8 phòng nở 30–100 mm về mặt tường
+  (VIP 4 22,8 ⇒ 23,4 = nhãn S=23,4, ĐÃ soát ảnh: ĐÚNG). CHƯA soát ảnh: karaoke SV T1 phòng 19,7 ⇒ 20,19 (= phòng cùng mẫu, nghi đúng); nhà phố P.giặt 3,26 ⇒ 3,46
+  (x tới 14220; đích TRAIN 3,71 gồm hộp gen, câu (n)); Hoàng Gia T3 85,74 ⇒ 86,02 (cùng hộp); trường học 40 ⇒ 37: MẤT 55,4 (x 225960..247740 × y 105720..109940),
+  3,05 + 5,41 (x 245960..249760 × y 111980..117090); 66,05 + 32,25 gộp 92,12 (x 254360..264360 × y 41670..51370); 242,47 ⇒ 279,8 (tới x 286560); thêm 15,07
+  (x 274160..277460 × y 46570..51170); lớp dãy phải 68,72–69,38 ⇒ 68,93–69,59; 110,01 ⇒ 111,68; 164,23 ⇒ 166,02; 15,22 ⇒ 15,54; 5,41 ⇒ 5,79.
+- Bộ thử (`sh b4/thu_wt.sh buoc16p`, một mình; worktree nay ở scratchpad phiên này): `chay_thu.ps1` 322 ĐẠT (gồm ca karaoke L1 mới) / 6 LỖI = 5 lỗi cũ + ca
+  "Khoi cung 9 (a)-(c) nha pho T1" (P.giặt nay 3,46, ca ghi 3,26: soát ở (5b), đúng thì sửa số ca); `thu_mcp.ps1` TẤT CẢ ĐẠT.
+- DỪNG 16/12 ~15:20 (5 giờ 90 %, reset 19:00). Mốc CHƯA review.
+- VIỆC KẾ (phiên nhánh mới Opus 5.5 max, sau reset; công cụ như mục 14/12 tối (2) + dòng "Số" trên):
+  (5b) soát trường học trước (ảnh `phu_cm.py`, in nền `b4/in_cs.ps1 -Dwg <truonghoc.dwg> -Png .. -x0 ..`; `diem.py truonghoc <khung> <x y>` đọc dòng `nap_vui` trong
+       `hatch_bo`): vùng 55,4 mất, gộp 92,12, vùng 242,47 nở. 9 (g) bắt sai chỗ nào thì THU HẸP theo hình (vd hai góc phẳng phải cùng MỘT khối tường xuyên qua;
+       góc lõm phải là tường chạy tiếp ≥ 0,5 m) rồi chạy lại: `sh b4/chay_8g2.sh <ten>` + so `g3_16n`, `sh chay_so.sh` (đa giác so HEAD), karaoke L1 phải giữ 14/14.
+       Soát nốt nhà phố P.giặt, Hoàng Gia T3, karaoke SV T1 bằng ảnh. Xong (5b): chép md mới vào `b4/g4_16p/`, bộ thử một mình, ghi sổ, commit, push.
+  (6) như dưới: `thu_mcp`, review `cad-review` mốc `ee48eb8`..HEAD, DXF train vòng 4, hỏi (k)–(p) KÈM ẢNH KHOANH.
+
 ## 16/12 chiều (2): SỬA MÃ khối cứng vòng 3 — XONG (4z) soát ảnh + 3 sửa (khung cửa, gộp dải qua cửa, chữ tên nhiều dòng); VIỆC KẾ (5), (6) bên dưới
 - Soát ảnh (4z), kết luận: Hoàng Gia T1 dải 15,39 mất = mảnh SẢNH CAFE 586 m² (phần lớn ngoài khung T1) cắt bằng cầu dài 9,6 m, nay `bo_cum` bỏ: ĐÚNG.
   T2 hành lang 16,7 ⇒ 14,43: dừng ở cửa D2 cuối hành lang (8e) ĐÚNG; kho 1,3 × 1,9 = 2,66 m² sau cửa không vùng do ngưỡng `PhongThat` (< 3 m², 2A/P 0,81):

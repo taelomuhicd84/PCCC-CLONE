@@ -1435,3 +1435,13 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   6,5 m) ⇒ xét dòng đầu, tâm theo chiều cao chữ thật (9 (f)): T3 +6, T4 +5 phòng ngủ có vùng. Bẫy 66–68.
 - 8 bản: không lùi số (nhà phố, HA2, karaoke, trường học, Hưng Hoá y hệt; Hoàng Yến về khớp Train). Bộ thử một mình: `chay_thu.ps1` 322 ĐẠT / 5 LỖI cũ,
   `thu_mcp.ps1` TẤT CẢ ĐẠT. Câu hỏi mới (p): kho 2,66 m² sau cửa cuối hành lang Hoàng Gia T2 không vùng (ngưỡng phòng hẹp).
+
+## 2026-12-16 tối — Khối cứng vòng 3: (5) karaoke HA1 L1 14/14 — nắp không tự do không bắc cầu, bề rộng dải đầu khối đo cả hai làn
+- Soát bằng DLL đủ đỉnh (`b4_diag`) + bấm điểm: V1 106,45 do HAI cầu giả (sổ cũ ghi nhầm là luật 4 ở cột): tường VIP 14 / 15 hatch xuyên qua tường hành lang (nắp
+  trên mặt xa) cắt ngang hành lang trên ⇒ vòng thành chữ C, không cắt vòng; mẩu tường 100 × 200 giữa cột và cửa bị đọc như dải đứng ⇒ cầu 9,8 m chẻ dải trái.
+- Luật ghi trước `phong_vung.md` khối cứng 9 (g) (đầu tường phải là đầu tự do: góc nắp lõm hoặc hai góc phẳng ⇒ không bắc cầu; Hoàng Yến V4 phẳng + lồi giữ)
+  và 9 (h) (bề rộng dải đầu khối 8c đo cả giữa hai làn hành lang, lấy nhỏ nhất: khoang sau hàng cột không biến lối 1,9 m thành sảnh). Mã `KhoiCung.cs`
+  (`DauVui`, `CatVongHanhLang`), ca thử karaoke L1 trong `chay_thu.ps1`, bẫy 69–70 file train.
+- Kết quả: karaoke L1 12 ⇒ 14 vùng khớp mẫu tay 14/14 (366,87), T1 giữ 14/14; Hoàng Yến y hệt; Hưng Hoá 8 phòng về sát mặt tường (VIP 4 = nhãn 23,4). Đổi CHƯA
+  soát: trường học 40 ⇒ 37 vùng (mất 55,4, gộp 92,12, vùng 242,47 nở), karaoke SV T1 19,7 ⇒ 20,19, nhà phố P.giặt 3,26 ⇒ 3,46, Hoàng Gia T3 +0,28.
+  Công cụ so đa giác với HEAD: `b4_old/`, `chay_so.sh`, `so_cu_moi.py`, `phu_cm.py`. Dừng ở 5 giờ 90 %; việc kế (5b) soát trường học.

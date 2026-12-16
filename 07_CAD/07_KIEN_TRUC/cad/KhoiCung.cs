@@ -214,12 +214,25 @@ namespace TKPCCC
                         hanhLang = r1.HasValue && r2.HasValue && Math.Max(r1.Value, r2.Value) * m <= 3;
                     }
                     if (!hanhLang) continue;
+                    // giữa hai làn hành lang (tia từ giữa cạnh dài ra tới tường): bề rộng dải đầu khối đo cả ở đó (9 (h))
+                    List<double> lan = new List<double>();
+                    foreach (int sv in new[] { 1, -1 })
+                    {
+                        double? r = Tia(canh, l, null, tam + v * (sv * (nuaV + eL)), v * sv, xa, eps);
+                        if (r.HasValue) lan.Add(sv * (nuaV + eL + r.Value / 2));
+                    }
                     foreach (int su in new[] { 1, -1 })
                     {
                         // dải đầu khối rộng ≥ 3 m (sảnh: karaoke HA1 4,4 m, Hoàng Yến phải 5,05 m) => luật 8c; hẹp hơn là lối nối, hành lang chạy tiếp qua
-                        // (Hoàng Yến trái 1,35 m: hành lang trên liền tới x 1529231) => cắt kéo cạnh dài như cũ
+                        // (Hoàng Yến trái 1,35 m: hành lang trên liền tới x 1529231) => cắt kéo cạnh dài như cũ. Đo ở giữa dải và giữa hai làn, lấy nhỏ nhất:
+                        // khoang sau hàng cột ở phía ngoài lối không làm lối thành sảnh (karaoke HA1 L1 lối 1,9 m + khoang 2,1 m, 9 (h))
                         double? wEnd = canhT.Count > 0 ? Tia(canhT, lT, null, tam + u * (su * (nuaU + eL)), u * su, xa, eps) : null;
                         bool sanhDau = wEnd.HasValue && wEnd.Value * m >= 3;
+                        foreach (double ov in lan)
+                        {
+                            double? wl = sanhDau ? Tia(canhT, lT, null, tam + v * ov + u * (su * (nuaU + eL)), u * su, xa, eps) : null;
+                            if (wl.HasValue && wl.Value * m < 3) sanhDau = false;
+                        }
                         if (sanhDau)
                         {
                             // hộp dải 8c: theo u từ đầu cụm tới tường, theo v giữa hai tường (tia từ giữa dải, chỉ cạnh tường: bỏ cột, bỏ cầu bên trong dải)
@@ -1907,6 +1920,7 @@ namespace TKPCCC
                         Point2d ra = A + (B - A) * 0.5 + nap.Value * (f + 0.001 / m);
                         if (n.Khoi.Any(k2 => k2.Chua(ra))) continue; // đầu tường tựa vào khối khác (tường WC chạm mặt tường phòng): không phải ô mở
                         if (TuaMat(n, k, A, B)) continue;
+                        if (DauVui(n, k, A, B, nap.Value)) { if (n.Go != null) n.Go.Add("nap_vui " + Math.Round(A.X, 1) + "," + Math.Round(A.Y, 1) + " " + Math.Round(B.X, 1) + "," + Math.Round(B.Y, 1)); continue; }
                         double[] d = TiaCau(canh, l, null, A, B, nap.Value, f, xa, eps);
                         if (n.Go != null) n.Go.Add("nap " + Math.Round(A.X, 1) + "," + Math.Round(A.Y, 1) + " " + Math.Round(B.X, 1) + "," + Math.Round(B.Y, 1)
                             + " u=" + Math.Round(nap.Value.X, 2) + "," + Math.Round(nap.Value.Y, 2) + " d=" + (d == null ? "-" : Math.Round(d[0]) + "/" + Math.Round(d[1])));
@@ -1952,6 +1966,26 @@ namespace TKPCCC
                     }
             }
             return false;
+        }
+
+        /// Nắp AB (hướng ra u) không phải đầu tường tự do (phong_vung.md khối cứng 9 (g)): một góc LÕM (sát cạnh bên, ngay ngoài nắp có tường khác chạy tiếp
+        /// mặt bên dải: khấc của tường dày hơn, karaoke HA1 L1 mẩu tường 100 × 200 giữa cột và cửa) hoặc hai góc PHẲNG (hai cạnh bên ngay sau nắp đều trong
+        /// tường khác: tường vẽ xuyên qua tường kia, karaoke HA1 L1 tường VIP 14 / 15 qua tường hành lang). Góc phẳng + góc lồi (Hoàng Yến V4) vẫn là đầu tường.
+        static bool DauVui(NenKhoi n, KhoiRan k, Point2d A, Point2d B, Vector2d u)
+        {
+            double d = 0.005 / n.M;
+            Vector2d ab = B - A, ngang = ab - u * ab.DotProduct(u);
+            if (ngang.Length <= d) return false;
+            ngang = ngang.GetNormal();
+            double sau = Math.Max(ngang.DotProduct(ab), 0.15 / n.M);
+            Func<Point2d, bool> tuong = p => n.Khoi.Any(k2 => k2 != k && k2.Loai == 1 && k2.Chua(p));
+            int phang = 0;
+            foreach (Point2d P in new[] { A - ngang * d, B + ngang * d })
+            {
+                if (tuong(P + u * d) && tuong(P + u * sau)) return true;
+                if (tuong(P - u * d)) phang++;
+            }
+            return phang == 2;
         }
 
         /// Chiều dài cầu từ nắp AB theo u: [ở A, ở B] (tia hai mép lùi 5 mm vào trong + tia giữa); lệch nhau quá 2 bề dày thì lấy ngắn hơn. Không chạm: null.

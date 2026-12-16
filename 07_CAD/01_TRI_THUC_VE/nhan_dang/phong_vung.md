@@ -47,7 +47,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
    phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
    16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
-   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); CHƯA: karaoke L1 V1 méo (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); 16/12 tối: 9 (g) nắp không tự do không bắc cầu (`DauVui`), (h) bề rộng dải đầu khối đo cả giữa hai làn ⇒ karaoke L1 14/14 (trường học đổi theo, CHƯA soát: việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
@@ -108,6 +108,15 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (f) CHỮ TÊN PHÒNG (luật 23/11 "mặt con khối WC không chữ mới bỏ", L8): nhãn nhiều dòng ("PHÒNG NGỦ (S = 16.4m²)" / "Diện tích vật dụng…" / "Số lượng…" /
        "Mật độ…") xét DÒNG ĐẦU có chữ (dòng đầu mã VNI, dòng sau Unicode: bỏ dấu từng dòng); MText khung cao cố định (Hoàng Gia: khung 15,2 m, chữ thật
        1,7 m, TopLeft) lấy tâm theo chiều cao chữ thật, không theo hộp khung (tâm hộp lệch 6,5 m sang phòng dưới). Hoàng Gia T3 thêm 6 phòng ngủ có vùng.
+   (g) ĐẦU TƯỜNG PHẢI LÀ ĐẦU TỰ DO (8e "khấc đổi bề dày không phải đầu tường", luật 4; 16/12 tối, karaoke HA1 L1): nắp dải tường KHÔNG bắc cầu khi
+       (1) một góc nắp LÕM: sát cạnh bên dải, ngay ngoài nắp, có tường khác chạy tiếp mặt bên đó (≥ bề ngang nắp và ≥ 0,15 m) = khấc của tường dày hơn
+       (mẩu tường 100 × 200 giữa cột và cửa ở góc trong chữ L: "nắp" là mặt tường ngang, cầu 9,8 m dọc mặt tường đứng chẻ dải trái 23,96 thành 12,18 + nửa);
+       hoặc (2) cả hai cạnh bên ngay sau nắp đều nằm trong tường khác = tường vẽ XUYÊN qua tường kia, nắp nằm trên mặt xa (tường VIP 14 / 15 hatch xuyên qua
+       tường hành lang: cầu cắt ngang hành lang trên, vòng hành lang thành chữ C nên không cắt vòng, V1 106,45). Một góc phẳng + một góc lồi (tai má cửa
+       cùng mép: Hoàng Yến đầu tường V4) vẫn là đầu tường. Chỉ xét tường, không xét cột (cột lồi giữ như cũ).
+   (h) BỀ RỘNG DẢI ĐẦU KHỐI (8c, ngưỡng 3 m của bẫy 26) đo từ đầu khối phòng giữa tới tường ở GIỮA dải và ở GIỮA HAI LÀN hành lang, lấy NHỎ NHẤT: khoang
+       sau hàng cột ở phía ngoài lối (karaoke HA1 L1: lối 1,9 m + khoang 2,1 m) không làm lối thành sảnh. Mẫu tay L1 (08/12): hành lang trên 44,1 / dưới
+       34,56 chạy tới tường đầu, dải trái 23,96 = lối giữa hai làn + khoang, một vùng. Sảnh thật (karaoke T1 4,4 m, Hoàng Yến phải 5,05 m) đo đâu cũng ≥ 3 m.
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà
