@@ -46,8 +46,8 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (`TimNap` thử ngoài mép xa nhất); 15/12 chiều: (g) dưới (`LamGonKhoi`: làm gọn không lấp khối dải / cầu, nối ở đầu cạnh ngoài, hợp mặt gốc);
    (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
    phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
-   CHƯA: karaoke L1 V1 méo, luật 15/12 (i)–(j) dưới (việc kế ở
-   `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); CHƯA: karaoke L1 V1 méo, (j) hốc cửa sổ P.102 (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
@@ -72,6 +72,16 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        sát mép tường"). Karaoke HA1 T1 phòng KT nước 9,52 gồm thang CT2 (máy 6,12).
    (i) Câu (i): phòng mở thẳng ra khu thang không tường ngăn, khu thang thuộc tầng lửng / thông tầng ⇒ ranh phòng theo nét GẦN NHẤT của mũi tên thang; khu
        thang không vùng ở tầng này, vùng đặt ở tầng lửng tại vị trí đó (L5 (b) dưới, "lí do xem lại train về sảnh"). Nhà phố T1 P.101 8,30 cắt ở x 23722.
+       Cách máy áp (16/12, ĐỀ XUẤT của Claude, chờ người dùng xác nhận câu (m) `train_vung_khoi_cung.md` mục 6; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
+       chạy từng tầng nên máy không thấy ô X tầng trên; nhận "khu thang dưới khoảng thông tầng" khi ĐỦ cả: (1) vế = dãy ≥ 4 nét bậc (`BacThang`); (2) mũi
+       tên ở MỘT đầu vế (≥ 2 nét ngắn 0,05–0,4 m xiên 15–75° so phương vế, hai chiều xiên, trong bề ngang bậc, cách nét bậc đầu ≤ 0,5 m) = đầu trên;
+       (3) nét bậc đầu trên kéo hai phía theo phương bậc chạm khối cứng (≤ 6 m) và phía ngoài đầu trên là sàn trống (phòng mở thẳng ra khu thang);
+       (4) có MỘT nét đứt (nét khuất mép sàn tầng trên) song song nét bậc, cách nét bậc đầu trên ≤ 0,5 m, phủ ≥ 80 % ranh, và trong 1,5 m quanh
+       đầu trên không có nét đứt nào khác ngang khoang (nhiều nét = bậc vẽ khuất phía trên kho dưới thang: Hoàng Anh 2 T1 CT3; trục kéo quá ranh 0,4 m bỏ qua); (5) khu thang là khoang: từ ranh vào theo phương vế chạm tường trong (dài vế + 1,5 m), giữa khoang hai phía chạm
+       tường, không có dấu X (ô X = tầng trên cùng của khoảng thông tầng: luật 8d / L5 (b) giữ vùng). Đủ ⇒ ranh = nét bậc đầu trên kéo tới hai tường
+       (như ranh cửa), mặt chứa vế (khoang) không vùng ở `rai_phong` / PCCC_RAI (`bo_khoang_thang`); bấm điểm vẫn ra mặt khoang. Thiếu một dấu hiệu
+       thì giữ như cũ (L7 khoét thang / buồng thang). Kèm: nét DỌC vế nằm hẳn trong bề ngang bậc (đường đi, nét giữa vế; cách đầu bậc ≥ 0,15 m, không
+       chạy quá đầu vế 1 m; vế chỉ gồm bậc dài 0,3–3 m) không ghép tường 2 nét (nhà phố: đường đi y 12692 + mép vế cách 350 mm thành tường giả, cầu từ đầu "tường" cắt ngang P.101).
    (j) Câu (j): hai khoảng thông nhau không tường ngăn (bếp 5,43 + P.102 nhà phố; cửa *U83 ở tường hành lang) ⇒ MỘT vùng, không kéo má cửa để tách ("Không
        tách, gộp một vùng"); đường x 19116 trong khung TRAIN bỏ. Máy 20,83 đúng cách; đích 20,43, lệch 0,40 ở hốc cửa sổ phải / dưới P.102 (xét theo (g) và luật 2 05/12).
 

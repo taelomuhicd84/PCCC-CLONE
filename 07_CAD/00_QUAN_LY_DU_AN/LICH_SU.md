@@ -1404,3 +1404,12 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   karaoke T1 vẫn 14/14.
 - Người dùng dặn 15/12 tối: reset thì làm tiếp; ngữ cảnh vượt 40–45 % thì xong task gần nhất rồi tự sang phiên nhánh, không hỏi (memory
   `han-muc-95-compact-40`).
+
+## 2026-12-16 trưa — Khối cứng vòng 3: (3) luật 8(i) khoang thang dưới sàn lửng (nhà phố P.101)
+- Phiên nhánh làm việc (3) của TIEN_DO "16/12 sáng". Chẩn đoán: P.101 không mất ở plugin mà vượt khung đo; nguyên nhân gốc là đường đi thang + mép vế
+  cách 350 mm thành tường 2 nét giả, cầu cắt ngang P.101 và nối P.101 với khoang thang thành một mặt 12,09 m².
+- Ghi luật trước (`phong_vung.md` khối cứng 8 (i) "Cách máy áp", đề xuất chờ câu (m)), rồi sửa `KhoiCung.cs`: `VeThang`, `NetDocVe`, `KhoangThang`,
+  nét đứt `n.NetDut`, bỏ layer `DEFPOINTS`; `Rai.cs` log `bo_khoang_thang`. Nhà phố T1 thêm P.101 8,30 khớp đích.
+- Soát 8 bản lộ 3 tác dụng phụ, đã thu hẹp: dãy nét tường dài cách đều thành "bậc" (Hoàng Gia T1 23,09 ⇒ 80,36), bậc vẽ khuất trên kho bị coi là mép
+  sàn (HA2 T1), tay vịn 50 mm thành nét dọc vế (karaoke L1). Kết thúc: 6 bản y hệt, trường học chỉ đổi thứ tự số trong log. Bẫy 56–60 file train.
+- Soát sẵn nguyên nhân các chỗ lệch nhà phố còn lại bằng đa giác (ghi ở TIEN_DO, việc (4)). Ngữ cảnh 49 % ⇒ chuyển phiên nhánh mới theo luật 15/12.

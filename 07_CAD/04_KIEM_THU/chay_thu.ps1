@@ -2542,6 +2542,20 @@ if (Test-Path -LiteralPath $npb) {
     (DtTai 43000 6500) -eq '21.34' -and (DtTai 47478 5475) -eq '2.48' -and (DtTai 61600 11300) -eq '7') `
     "nha pho: P.101 8,3 / phong duoi o X lech khong vung / hanh lang 7,64 / o X duoi ram khong vung / dai 6,66 khong vung / P.M02 21,34 / lung o 2,48 / lung o 7 (truoc: 14,23 / 10,79 / 12,54 / 14,31 / 6,66 / 21,70 / thieu / thieu)"
   $msDv += @([regex]::Matches($onp, 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value })
+  # 16/12 khoi cung luat 8(i) (phong_vung.md khoi cung 8 (i), de xuat cho cau (m)): T1 P.101 mo thang ra khoang thang duoi san lung (mui ten thang
+  # o dau x 23722, net khuat mep san x 23816) => ranh o net bac dau mui ten, P.101 8,3; khoang thang khong vung (bo_khoang_thang 9,82); duong di thang
+  # (y 12692, cach mep ve 350) khong ghep tuong 2 net; may giat / tu lanh layer Defpoints khong la cot. Khung phu ca khoang (khung ban.py cat o x 25222).
+  Copy-Item -LiteralPath $npb "$T\npk.dwg"
+  '{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[1716,4042,29000,14842],"cach":"khoi","chi_vung":true},{"op":"doc","gi":"vung","hop":[1716,4042,29000,14842]}]}' | Set-Content -Encoding ascii "$T\npk.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\npk.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnpk.scr"
+  $pnk = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\npk.dwg`" /s `"$T\kbnpk.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnpk.out.txt"
+  if (-not $pnk.WaitForExit(300000)) { Stop-Process -Id $pnk.Id -Force; throw "accoreconsole qua 5 phut (nha pho khoi cung 8i): $T\kbnpk.out.txt" }
+  $knk = DocKq 'npk'
+  $vk = if ($knk -and $knk.doc) { @($knk.doc[0].ds) } else { @() }
+  $dongK = if ($knk -and $knk.rai) { ($knk.rai[0].dong -join ' ') } else { '' }
+  function DtTaiK($x, $y) { (@($vk | Where-Object { TrongDg $_.p $x $y } | ForEach-Object { $_.m2 })) -join ',' }
+  Kiem ((DtTaiK 22219 11823) -eq '8.3' -and (DtTaiK 25500 11000) -eq '' -and $dongK -match 'bo_khoang_thang=1 m2=(9|10)\.\d+@') `
+    "Khoi cung 8(i) nha pho T1: P.101 cat o net bac dau mui ten x 23722, khoang thang duoi san lung khong vung (P.101=$(DtTaiK 22219 11823), khoang=$(DtTaiK 25500 11000), $([regex]::Match($dongK, 'bo_khoang_thang=\S+ m2=\S+').Value))"
 } else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }

@@ -8,6 +8,38 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 16/12 trưa: SỬA MÃ khối cứng vòng 3 — XONG (3) luật 8(i) nhà phố P.101 8,30; VIỆC KẾ (4)–(6) bên dưới (phiên nhánh mới)
+- Nguyên nhân P.101 mất: đường đi thang (y 12692) + mép vế (12342 / 13042) cách 350 mm thành 2 tường 2 nét giả, cầu từ đầu "tường" x 23722 cắt ngang
+  P.101; mặt P.101 + khoang thang tới x 27441 vượt khung đo (`ban.py` khung tới x 25222) nên `doc` không trả dù log "Đã vẽ 8 vùng" (bẫy 60).
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`; luật `phong_vung.md` khối cứng 8 (i) "Cách máy áp" = ĐỀ XUẤT, chờ câu (m)):
+  `VeThang` (vế = dãy bậc dài 0,3–3 m) + `NetDocVe` (nét dọc vế cách đầu bậc ≥ 0,15 m, không quá đầu vế 1 m: không ghép tường 2 nét); `KhoangThang`
+  (mũi tên một đầu = đầu trên, nét bậc đầu trên kéo tới hai tường ≤ 6 m, phía ngoài sàn trống, MỘT nét đứt mép sàn ≤ 0,5 m phủ ≥ 80 % ranh, khoang
+  ba mặt tường không dấu X) ⇒ ranh vào `n.RanhThang`, mặt khoang bỏ ở `MatKhoiCung` (log `bo_khoang_thang=N m2=..@x,y`; bấm điểm vẫn ra khoang);
+  `n.NetDut` thu nét đứt; `LopBoKhoi` bỏ `DEFPOINTS` (máy giặt / tủ lạnh 600 × 600 thành cột, khấc P.101 7,58). xem thêm `khoang_thang`, `ds_ve`,
+  `ds_doc_ve`, `ds_ranh_thang`. Bẫy 56–60 file train; câu (m) mục 6. Ca thử mới `chay_thu.ps1` (nhà phố khung phủ khoang: P.101 8,3, khoang bỏ).
+- Số đo (`12_KET_QUA/KHOI_CUNG_12_12/buoc16i_8ban.txt`, so `b4/g1_15ea9ab/`): nhà phố T1 thêm P.101 8,3 (KHỚP 3/9); 6 bản y hệt; trường học chỉ đổi
+  thứ tự m² trong dòng `bo_khu_khong_bao`. Lượt giữa lộ 3 lỗi đã sửa: Hoàng Gia T1 23,09 ⇒ 80,36 (dãy nét hành lang 18,5 m thành "bậc", bẫy 57), HA2
+  T1 bỏ khoang 3,91 (bậc vẽ khuất trên kho dưới thang CT3, bẫy 58), karaoke L1 đổi lý do bỏ vùng (tay vịn 50 mm). Bộ thử (`sh b4/chay_8h.sh buoc16i`,
+  một mình; `buoc16i_chay_thu.txt`): `chay_thu.ps1` 321 ĐẠT (gồm ca 8(i) mới) / 5 LỖI = đúng 5 lỗi cũ; `thu_mcp.ps1` TẤT CẢ ĐẠT. Mốc CHƯA review.
+- VIỆC KẾ (phiên nhánh mới, Opus 5.5 max; công cụ như mục 14/12 tối (2); đo `sh b4/chay4.sh nhapho`, 8 bản `sh b4/chay_8h.sh <ten_ra>` so
+  `b4/g1_15ea9ab/` (nhà phố T1 nay có thêm 8,3 là đúng), bộ thử `sh b4/thu_wt.sh <ten>` MỘT MÌNH; `ban.py` / `diem.py` gọi từ `b4/`):
+  (4) nhà phố còn lại — ĐÃ SOÁT bằng đa giác (kq `doc` + khung TRAIN qua `train/dich.py` `dich_deep`), chưa sửa:
+  (4a) bếp + P.102 20,64 / 20,43: thừa đúng dải ô cửa sổ trượt `*U69` x 23716..23816 × y 6242..8442 (0,22 m²): block có khung 40 mm (nét x 23716,
+       23756, 23776, 23816), không cung cánh nên `CoCuaO` không coi là cửa ⇒ `NhapDaiMo` (luật 5) nhập dải vào P.102 (bên kia là mặt khác). Hướng:
+       `CoCuaO` thêm "cửa sổ / vách kính" = ≥ 3 vị trí nét song song phương ô nằm trong bề dày cầu, mỗi vị trí phủ ≥ 30 % bề rộng ô (luật 2 05/12: ô
+       cửa sổ khép phía phòng); ghi luật vào `phong_vung.md` trước; chạy 8 bản soát cửa sổ nội bộ bản khác.
+  (4f) P.103 21,24 / 21,11: thừa dải ô x 4116..4216 × y 6042..7342 (0,13) ở tường trái sang V6 (nét xanh trong ảnh: cửa trượt?) — nghi cùng (4a).
+  (4b) P.giặt 2,73 / 3,71: thiếu dải bậc x 12936..13966 × y 10442..10962 (0,54: 3 nét bậc thành tường 2 nét ⇒ dải hở, không thuộc vùng nào; L8 (a):
+       bậc là ranh, dải bậc thuộc ô nhỏ, ranh ở nét bậc thẳng mặt tường hành lang y 10442) + dải x 13966..14216 × y 11542..13342 (0,45: soát khối).
+  (4c) hành lang trái 17,77 / 15,52: gồm khoang vế phải thang 2 vế x 3216..4166 × y 10942..13242; cửa `*U49` (bản lề 3266,10942, cánh mở xuống tới
+       y 10142, khung 50 × 100 hai bên x 3216..3266 và 4066..4116 × y 10942..11042, pl 50 × 100 x 4116..4166 không thành khối) chưa thành ranh
+       (`DoanCua`) ⇒ soát `xem` `ds_cua` / `ds_hop_cua`; khoang trên ranh có bậc ⇒ `bo_buong_thang_bac` sẽ bỏ. Đích có đường xiên tay (9167 ⇒ 9117).
+  (4d) hành lang phải 8,96 mất (đích x 16816..23716 × y 9043..10342): bấm điểm (20266, 9693) xem mặt gộp với gì (`bo_wc_hinh` 5,4?).
+  (4e) V6 5,30 thừa (x 2116..4116 × y 5542..8192, người dùng không vùng): soát mép trái x 2016..2116 có tường không (nghi ngoài nhà / lô gia L7 (c));
+       không rõ thì thêm câu hỏi ở (6).
+  (5) karaoke L1 V1 106,45 méo + hành lang dưới 34,56 mất (bẫy 25). (6) như mục 16/12 sáng; thêm ảnh câu (m) (`hoi_vong3/khoanh.py` mục 'm', cửa sổ
+  như 'i': x 19500..28800 × y 7800..15240, vòng quanh ranh x 23722 + khoang).
+
 ## 16/12 sáng: SỬA MÃ khối cứng vòng 3 — XONG (2b) thu hẹp luật 8(h); VIỆC KẾ (3)–(6) bên dưới (phiên nhánh mới)
 - (2b): 2 thay đổi lạ của 8(h) đều SAI luật: Hoàng Anh 2 T1 vùng 9,85 = buồng thang CT2 (vế phủ trọn bề ngang 1,6 m, cửa D3, nét đứt phía trên đường
   cắt, bên trái mép sàn); nhà phố +0,11 = khu thang 2 vế (máy mở dải tường giữa hai vế trên đường cắt). Sửa `ThangMatCat`: chỉ áp khi phòng ở SƯỜN
