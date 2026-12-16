@@ -47,7 +47,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
    phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
    16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
-   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động); CHƯA: karaoke L1 V1 méo (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); CHƯA: karaoke L1 V1 méo (việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
@@ -98,6 +98,16 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        nét / polyline khác trong block đó (bàn ghế: trường học đọc cả thì mỗi lớp mất ~8 m²) và nét con layer 0 (nhận layer block) vẫn bỏ. Block động: nét ở trạng
        thái ẩn không đọc (cánh cửa ở các góc mở khác nằm cả trong định nghĩa block ⇒ "cánh dọc cả hai đầu cung", mất đường cửa: nhà phố 13/13 cửa). Ranh
        cửa không má (8e) đi qua BẢN LỀ = mặt cánh đóng phía cánh mở (nhà phố `*U49` người dùng cắt ở y 10942; khung 100 mm sau bản lề thuộc phía kia).
+   (d) KHUNG / NGƯỠNG CỬA KHÔNG THUỘC VÙNG NÀO (16/12 chiều, luật 5 "có cánh cửa: dải không thuộc vùng nào, như D1, Dw file mẫu" áp cho cửa không má;
+       khớp CẢ HAI bản người dùng train): phía cánh mở vùng dừng ở bản lề (c); phía kia vùng dừng ở mặt khung / ngưỡng xa nhất của block cửa (phần block
+       lùi sau đường bản lề 20–250 mm, đo trong bề rộng cánh). Nhà phố `*U49`: hành lang (phía cánh mở) cắt ở bản lề y 10942; Hoàng Yến cửa WC Dw (cánh mở
+       vào WC, bản lề y 264075, ngưỡng 263985..264075): hốc dừng ở 263982 như khung Train (ranh chỉ qua bản lề thì hốc lấn ngưỡng, V16 91,36 ⇒ 91,53).
+       Cửa 2 cánh như vậy (karaoke SV hành lang – sảnh trái). Dải khung giữa hai đường là mảnh < 1 m², không thành vùng.
+   (e) GỘP HAI DẢI (PCCC_RAI bước gộp ô nhỏ, luật 21/11 "hành lang + hành lang ⇒ một"): không gộp qua ô cửa có ký hiệu cửa (26/11, 30/11 "cửa tại hành
+       lang thì mới phân vùng"). Phòng chữ L hẹp (2A/P ≤ 2,5 m) bị coi là dải: Hoàng Gia T4 phòng 26,38 (nhãn 26,4) gộp hành lang qua ranh cửa thành 43,34.
+   (f) CHỮ TÊN PHÒNG (luật 23/11 "mặt con khối WC không chữ mới bỏ", L8): nhãn nhiều dòng ("PHÒNG NGỦ (S = 16.4m²)" / "Diện tích vật dụng…" / "Số lượng…" /
+       "Mật độ…") xét DÒNG ĐẦU có chữ (dòng đầu mã VNI, dòng sau Unicode: bỏ dấu từng dòng); MText khung cao cố định (Hoàng Gia: khung 15,2 m, chữ thật
+       1,7 m, TopLeft) lấy tâm theo chiều cao chữ thật, không theo hộp khung (tâm hộp lệch 6,5 m sang phòng dưới). Hoàng Gia T3 thêm 6 phòng ngủ có vùng.
 
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà

@@ -1020,7 +1020,8 @@ namespace TKPCCC
 
         /// Đường cửa đóng của block cửa: cung cánh (60–120°, 0,4–1,6 m) tâm H = bản lề; đầu cung có nét cánh (dài ≥ 1/2 bán kính, nằm dọc H→đầu đó) là
         /// cánh MỞ, đầu kia là chỗ cánh ĐÓNG => đường cửa H→đầu đóng qua bản lề (mặt cánh đóng phía cánh mở: nhà phố *U49 người dùng cắt ở y 10942, khung
-        /// 100 mm sau bản lề thuộc phía kia; Hoàng Yến cửa WC y 263982 / 261339 khung không lùi sau bản lề). Không rõ cánh mở (không nét cánh, hoặc nét dọc
+        /// 100 mm sau bản lề thuộc phía kia), thêm đường thứ hai ở mặt khung / ngưỡng phía không mở (luật 9(d): Hoàng Yến cửa WC Dw mở vào WC, hốc dừng ở
+        /// mặt ngưỡng y 263982 / 261339, không ở bản lề 264075). Không rõ cánh mở (không nét cánh, hoặc nét dọc
         /// cả hai phía, kể cả cánh ở trạng thái ẩn của block động: QuetCua bỏ) thì bỏ. shortcut: cung cánh rời ngoài block chưa xét.
         static void GomDuongCua(NenKhoi n, BlockReference br, Matrix3d xf, int iHop)
         {
@@ -1044,8 +1045,18 @@ namespace TKPCCC
                 if (l.DotProduct(mo - H) < 0) l = -l;
                 Vector2d u = new Vector2d(-l.Y, l.X);
                 if (u.DotProduct(dong - H) < 0) u = -u;
-                n.DuongCua.Add(new[] { H, H + u * (dong - H).DotProduct(u) });
+                double w = (dong - H).DotProduct(u);
+                n.DuongCua.Add(new[] { H, H + u * w });
                 n.HuongCua[iHop] = u;
+                // luật 9(d) 16/12: khung / ngưỡng không thuộc vùng nào: phía không mở dừng ở mặt khung xa nhất (phần block lùi sau đường bản lề
+                // 20–250 mm trong bề rộng cánh; Hoàng Yến cửa WC Dw ngưỡng 90 mm: hốc dừng ở 263982 như khung Train, không lấn ngưỡng)
+                double lui = 0;
+                foreach (Point2d p in net.SelectMany(s => s).Concat(cung.SelectMany(a => new[] { a[1], a[2] })))
+                {
+                    double t = (p - H).DotProduct(u);
+                    if (t >= -0.1 / m && t <= w + 0.1 / m) lui = Math.Max(lui, (H - p).DotProduct(l));
+                }
+                if (lui * m >= 0.02 && lui * m <= 0.25) n.DuongCua.Add(new[] { H - l * lui, H - l * lui + u * w });
             }
         }
 

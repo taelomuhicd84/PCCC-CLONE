@@ -1425,3 +1425,13 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   karaoke SV), nhà phố T2, Hoàng Yến V16 +0,17, trường học −1,14: CHƯA soát ảnh (việc kế TIEN_DO). Bẫy 61–65 file train.
 - Bộ thử (một mình, worktree tạm): `chay_thu.ps1` 321 ĐẠT / 5 LỖI cũ, `thu_mcp.ps1` TẤT CẢ ĐẠT. Thêm kiểm 9 (a)–(c) vào ca 8(i) nhà phố (chưa chạy).
   Dừng ~11:35 theo lời người dùng (5 giờ 96 %), hẹn phiên nhánh tự chạy tiếp sau reset 14:00.
+
+## 2026-12-16 chiều (2) — Khối cứng vòng 3: (4z) soát ảnh các thay đổi + khung cửa không thuộc vùng nào, không gộp dải qua cửa, chữ tên nhiều dòng
+- Phiên nhánh (hẹn sau reset 14:00; tới nơi đã reset nên làm luôn). Soát ảnh mọi chỗ đổi số ở 4 bản không train + Hoàng Yến + trường học: phần lớn ĐÚNG
+  luật (Hoàng Gia T1 mảnh sảnh cafe, T2 hành lang dừng ở cửa, T3 phòng 26,4 tách hành lang; nhà phố T2 sảnh thang máy bỏ, dải cửa sổ ngoài; trường học dải
+  cửa sổ). Hai chỗ SAI đã sửa theo luật chung: Hoàng Yến hốc WC lấn ngưỡng cửa (ranh chỉ qua bản lề) ⇒ thêm đường ở mặt khung phía không mở (luật 9 (d),
+  khớp cả nhà phố `*U49` lẫn khung Train Hoàng Yến); Hoàng Gia T4 phòng chữ L gộp hành lang qua cửa ở bước gộp "hai dải" ⇒ không gộp qua ô cửa (9 (e)).
+- Khi soát lộ thêm: phòng ngủ Hoàng Gia T3/T4 có nhãn 4 dòng bị bỏ như mặt con khối WC (chữ dài, dòng đầu mã VNI, khung MText cao 15,2 m làm tâm lệch
+  6,5 m) ⇒ xét dòng đầu, tâm theo chiều cao chữ thật (9 (f)): T3 +6, T4 +5 phòng ngủ có vùng. Bẫy 66–68.
+- 8 bản: không lùi số (nhà phố, HA2, karaoke, trường học, Hưng Hoá y hệt; Hoàng Yến về khớp Train). Bộ thử một mình: `chay_thu.ps1` 322 ĐẠT / 5 LỖI cũ,
+  `thu_mcp.ps1` TẤT CẢ ĐẠT. Câu hỏi mới (p): kho 2,66 m² sau cửa cuối hành lang Hoàng Gia T2 không vùng (ngưỡng phòng hẹp).

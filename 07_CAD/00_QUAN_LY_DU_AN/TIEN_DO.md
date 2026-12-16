@@ -8,6 +8,33 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 16/12 chiều (2): SỬA MÃ khối cứng vòng 3 — XONG (4z) soát ảnh + 3 sửa (khung cửa, gộp dải qua cửa, chữ tên nhiều dòng); VIỆC KẾ (5), (6) bên dưới
+- Soát ảnh (4z), kết luận: Hoàng Gia T1 dải 15,39 mất = mảnh SẢNH CAFE 586 m² (phần lớn ngoài khung T1) cắt bằng cầu dài 9,6 m, nay `bo_cum` bỏ: ĐÚNG.
+  T2 hành lang 16,7 ⇒ 14,43: dừng ở cửa D2 cuối hành lang (8e) ĐÚNG; kho 1,3 × 1,9 = 2,66 m² sau cửa không vùng do ngưỡng `PhongThat` (< 3 m², 2A/P 0,81):
+  câu (p) mới. T3 43,34 ⇒ 26,38 + 17,03 + 8: phòng 26,4 tách khỏi hành lang nhờ đường cửa block động ĐÚNG (đường xiên trong ảnh = `doc` cắt 12 đỉnh,
+  bẫy 40; hành lang dưới tách ở vách hộp PCCC 50 mm theo luật 4). T4 vẫn 43,34: `GopMatNho` (b) gộp "hai dải" qua ranh cửa (phòng chữ L 2A/P 2,26 bị coi
+  là dải) ⇒ sửa (e). Karaoke SV hành lang +0,26 (ranh cửa 2 cánh qua bản lề) ⇒ theo (d) về 21,18 / 21,48 / 21,48 như trước, sảnh trái T3 12. Nhà phố T2
+  3,34 mất = SẢNH THANG MÁY kín trước giếng (luật 16–17/11 "sảnh thang máy thì không") ĐÚNG; 14,46 ⇒ 14,26, 21,93 ⇒ 21,73 = dải ô cửa sổ tường ngoài
+  không nhập (9 (a), luật 2 05/12) ĐÚNG. Hoàng Yến V16 +0,17 = hốc lấn ngưỡng cửa WC Dw (cánh mở vào WC, bản lề 264075, ngưỡng 263985..264075; khung Train
+  dừng 263982) SAI ⇒ sửa (d). Trường học −1,14 = 2 phòng học −0,56 dải cửa sổ tường trên (9 (a)) ĐÚNG (+ −0,01).
+- Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`; luật ghi trước `phong_vung.md` khối cứng 9 (d)–(f); bẫy 66–68 file train): (d) `GomDuongCua` thêm
+  đường thứ hai ở mặt khung / ngưỡng phía không mở (phần block lùi sau đường bản lề 20–250 mm trong bề rộng cánh): khung cửa không thuộc vùng nào;
+  (e) `GopMatNho` (b) mọi cặp không gộp qua ô cửa có ký hiệu (`cauCua`; trước chỉ xét ô nhỏ không phải dải); (f) `GomChuKhu` chữ dài > 30 ký tự xét dòng đầu
+  có chữ (nhãn Hoàng Gia 4 dòng, dòng đầu mã VNI); tâm MText theo `ActualHeight` + điểm bám khi khung cao cố định (khung 15,2 m, tâm hộp lệch 6,5 m).
+- Số (`12_KET_QUA/KHOI_CUNG_12_12/buoc16n_8ban.txt` so `b4/g2_16k/`; md mới `b4/g3_16n/`): nhà phố (chỉ 2 dòng log nội bộ), HA2, karaoke, trường học, Hưng Hoá
+  Y HỆT; Hoàng Yến V16 91,36 (khớp Train); Hoàng Gia T2 14,32, T3 16 ⇒ 21 vùng (+6 phòng ngủ 15,57–17,38; 18,33 ⇒ 15,75, đầu hành lang 3 m² thành sảnh thang
+  vụn), T4 16 ⇒ 20 (43,34 ⇒ 26,38 + 17,03, +5 phòng ngủ, P.KỸ THUẬT 3,06 = nhãn 3, bỏ dải sai 7,21), T5 thêm sảnh + hành lang phải 49,1 (trước mất) và
+  hành lang trái 18,2 ⇒ 19,02; karaoke SV hành lang −0,26 ×3. Train: nhà phố 7/9 + (j), HA2 13/14 (g), Hoàng Yến 23/26, karaoke T1 14/14, L1 10/14 = như cũ.
+- Bộ thử (`sh b4/thu_wt.sh buoc16n`, một mình, 4,6 phút; worktree nay ở scratchpad phiên này): `chay_thu.ps1` 322 ĐẠT / 5 LỖI = đúng 5 lỗi cũ (ca 9 (a)–(c)
+  nhà phố ĐẠT); `thu_mcp.ps1` TẤT CẢ ĐẠT. Công cụ mới: `b4/chay_8g2.sh <ten>` (8 bản so `g2_16k`, không bộ thử), `b4/phu_mau.py` (máy đỏ + mẫu tay
+  karaoke xanh), `b4_diag/` (DLL `doc` trả ĐỦ đỉnh: `powershell -File build_diag.ps1` rồi `python ban.py <ten> --khong_anh` trong thư mục đó).
+- Còn mất phòng ở bản không train (CHƯA soát, việc sau, không thuộc (4z)): Hoàng Gia T1 SẢNH KHÁCH SẠN 56,85 (bấm điểm ra, `rai_phong` không), T3/T4 phòng ngủ
+  S=22,6 / 17,45 / 28,58 / 27 / 28,4 (hai dải sai 10,29 / 11,03), S=16,5 có dải sai 7,95; karaoke SV PHÒNG ĐỂ ĐỒ 4 20,18 chỉ 11,46 (cầu từ má cửa chẻ phòng).
+- VIỆC KẾ (cùng phiên nếu ngữ cảnh còn, không thì phiên nhánh mới Opus 5.5 max; công cụ như mục 14/12 tối (2); 8 bản `sh b4/chay_8g2.sh <ten>` rồi so
+  thêm `b4/g3_16n/`): (5) karaoke L1 V1 106,45 = vòng hành lang trên + dải phải 17,33 + hành lang dưới + nửa dải trái (đường xiên dải phải, bẫy 25: nắp
+  nằm đúng trên cạnh khối khác dựng cầu giả, vòng thành chữ C nên 8c không cắt); dải trái 12,18 tách ở cột x 147559 (luật 4) còn mẫu gộp 23,96 (8c).
+  (6) như mục dưới + hỏi (k)–(p) KÈM ẢNH KHOANH.
+
 ## 16/12 chiều: SỬA MÃ khối cứng vòng 3 — XONG (4) nhà phố T1 (trừ hộp gen P.giặt, V6: thành câu (n), (o)); VIỆC KẾ (4z), (5), (6) bên dưới (phiên nhánh mới)
 - Mã (`07_KIEN_TRUC/cad/KhoiCung.cs`; luật ghi trước ở `phong_vung.md` khối cứng 9 (a)–(c); bẫy 61–65 file train): (a) `LaCuaSo` trong `CoCuaO`: ô nối
   2 đầu tường thẳng hàng (CauMo) có ≥ 3 vị trí nét liền song song trong bề dày ô, mỗi vị trí phủ ≥ 30 % ⇒ như ô có cửa (cửa sổ `*U69`, `*U73`);

@@ -848,7 +848,16 @@ namespace TKPCCC
             try
             {
                 string loai = LoaiKhuTen(t);
-                if (t.Length > 30 && loai == null) return;
+                if (t.Length > 30 && loai == null)
+                {
+                    // 16/12 (Hoàng Gia T3/T4 nhãn MText 4 dòng "PHÒNG NGỦ (S = 16.4m²)" / "Diện tích vật dụng…" / "Số lượng…" / "Mật độ…": phòng ngủ bị bỏ
+                    // như mặt con khối WC vì chữ dài không thành tên): chữ nhiều dòng xét dòng đầu; ghi chú dài một dòng vẫn bỏ.
+                    string d1 = (e is MText ? ((MText)e).Text : "").Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(s => s.Trim()).FirstOrDefault(s => s.Length > 0);
+                    if (d1 == null) return;
+                    t = ChuanTen(d1);
+                    if (t.Length > 30) return;
+                    loai = LoaiKhuTen(t);
+                }
                 bool phong = loai == null && t.Contains("PHONG") && !t.Contains("PHONGCHAY"); // review 21/11: "PHÒNG CHÁY CHỮA CHÁY" của khung tên không phải tên phòng
                 // Người dùng 28/11 (TESTVUNGBCHAY tầng 1: "P.104", "P.giặt"): tên phòng viết tắt "P." + mã / chữ cũng là tên phòng.
                 string tho = e is DBText ? ((DBText)e).TextString : e is MText ? ((MText)e).Text : "";
@@ -869,6 +878,14 @@ namespace TKPCCC
                 }
                 Extents3d x = e.GeometricExtents;
                 Point2d c = new Point2d((x.MinPoint.X + x.MaxPoint.X) / 2, (x.MinPoint.Y + x.MaxPoint.Y) / 2);
+                // 16/12: MText khung cao cố định (Hoàng Gia nhãn phòng: khung 15,2 m, chữ thật 1,7 m, TopLeft) => hộp bao theo khung, tâm lệch 6,5 m sang
+                // phòng dưới: tâm đứng theo chiều cao chữ thật (góc 1,8e-5 rad: so sin, không so 0)
+                MText mk = e as MText;
+                if (mk != null && Math.Abs(Math.Sin(mk.Rotation)) < 0.01 && Math.Cos(mk.Rotation) > 0 && mk.ActualHeight > 0 && mk.ActualHeight < x.MaxPoint.Y - x.MinPoint.Y - n.Tol)
+                {
+                    int hang = ((int)mk.Attachment - 1) / 3; // 1..9: hàng Top / Middle / Bottom
+                    c = new Point2d(c.X, hang == 0 ? mk.Location.Y - mk.ActualHeight / 2 : hang == 1 ? mk.Location.Y : mk.Location.Y + mk.ActualHeight / 2);
+                }
                 if (loai != null) { n.KhuTen.Add(new KeyValuePair<Point2d, string>(c, loai)); return; }
                 n.TenChu.Add(c);
                 n.TenPhong.Add(c);
@@ -4125,7 +4142,9 @@ namespace TKPCCC
                         // hành lang nối tiếp CÙNG PHƯƠNG (người dùng 21/11: lối dọc trái vẫn là vùng riêng với hành lang ngang)
                         bool nho = ai <= 4 && aj >= ai, hl = j > i && dai(kq[i]) && dai(kq[j]) && ngang(kq[i]) == ngang(kq[j]);
                         if ((!nho && !hl) || aj <= tot) continue;
-                        if (nho && !hl && cauCua(kq[i], kq[j])) continue; // ô nhỏ vào qua ô cửa có cánh: vùng riêng (người dùng 26/11)
+                        // ô nhỏ vào qua ô cửa có cánh: vùng riêng (người dùng 26/11); hai dải cũng vậy (30/11 "cửa tại hành lang thì mới phân vùng";
+                        // 16/12 Hoàng Gia T4: phòng chữ L 26,38 m² 2A/P 2,26 bị coi là dải, gộp hành lang qua ranh cửa block động thành 43,34)
+                        if (cauCua(kq[i], kq[j])) continue;
                         if (nho && !hl && hinhWc.Any(p => TrongDaGiac(kq[i], p))) continue; // ô nhỏ có lavabo / bồn cầu / tiểu = WC, không gộp (30/11)
                         List<Point2d> g = GopHai(kq[j], kq[i], doan, tol);
                         if (g == null) continue;
