@@ -4,7 +4,7 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 **Phiên mới: đọc `00_QUAN_LY_DU_AN/TIEN_DO.md` trước** (việc đang làm, việc tiếp theo). Cấu trúc thư mục: `00_QUAN_LY_DU_AN/STRUCTURE.md`. Các pha: `00_QUAN_LY_DU_AN/ROADMAP.md`. Nhật ký: `00_QUAN_LY_DU_AN/LICH_SU.md`.
 **Cây gốc đánh số** (người dùng giao 2026-11-25, theo mẫu danh mục công việc DA-GT-2026-01): `00_QUAN_LY_DU_AN` · `01_TRI_THUC` (quy chuẩn nguyên văn) ·
 `02_DIEU_KHOAN` (điều khoản theo chuyên đề) · `03_DU_LIEU` · `04_BACKEND` · `05_FRONTEND` · `06_THAM_DINH_PDF` · `07_CAD` · `08_BANG_TINH` · `09_SCRIPTS` ·
-`10_DRIVE` · `11_TIEN_ICH` · `12_KET_QUA` (không commit). Gốc chỉ giữ file công cụ bắt buộc (`CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`,
+`10_DRIVE` · `11_TIEN_ICH` · `12_KET_QUA` (không commit) · `13_HSNT`. Gốc chỉ giữ file công cụ bắt buộc (`CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`,
 `vitest.config.ts`, `chay.bat`). Mảng mới lấy số kế tiếp, không chèn giữa. Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng của skill.
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
@@ -68,6 +68,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Việc nhiều bước: người dùng gõ MỘT prompt, phiên điều phối tự mở phiên con đúng model + effort (cấp việc, runbook, sổ phiên) | `tkpccc-chia-phien` | |
 | Phối hợp Gemini + Claude: Gemini CLI bóc PDF dài/scan, Claude đọc JSON nhỏ | `tkpccc-phoi-hop-model` | |
 | Quản lý Google Drive / OneDrive: file đã up, lịch sử, chia sẻ, cây hồ sơ, xếp file (`10_DRIVE/`) | `tkpccc-quan-ly-drive` | |
+| Hồ sơ nghiệm thu PCCC từ 2 Excel (khối lượng, đơn vị) ra bộ biên bản y mẫu (`13_HSNT/`) | `tkpccc-hsnt` | |
 - Model + effort (người dùng dặn 2026-11-03: việc phức tạp cần tỉ mỉ, chính xác cực cao → Opus effort high; việc nhẹ → Sonnet effort thấp)
   ghi trong frontmatter `model:`, `effort:` của SKILL.md và agent; nguồn duy nhất là frontmatter. Skill phụ trợ gọi giữa luồng
   (`tkpccc-bang-doi-chieu`, `tkpccc-ghi-chu-ban-ve`, `tkpccc-tra-quy-chuan`) KHÔNG đặt: model của skill áp cho cả phần còn lại của lượt.

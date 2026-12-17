@@ -226,3 +226,8 @@
 
 ## 2026-12-17
 - Ghi chú thẩm định theo mẫu "Ghi chú đối chiếu PCCC" (người dùng giao): `ve --the` thêm panel thẻ KN/ĐC dưới bản vẽ, nhãn mã, link hai chiều, thẻ bìa; panel vẽ vào trang (FreeText mất dấu tiếng Việt), cắt font Arial (40 MB → 2,3 MB), sửa ToUnicode gạch nối / khoảng trắng.
+
+## 2026-12-17 (13_HSNT)
+- Người dùng giao hạng mục 13_HSNT: từ 2 Excel (khối lượng, đơn vị) lập bộ hồ sơ nghiệm thu y mẫu HSNT Xưởng Bình Hòa. Chốt: PowerShell + Word/Excel COM, mẫu .docx có ô {{...}}, bỏ biên bản/O&M của hệ thống không có.
+- Xong: quy_tac_mau.json, hsnt_chung.ps1, tao_mau.ps1 (18 mẫu), doc_chu.ps1. Bài học: Join-Path PSObject làm Word COM treo (ép [string]); $q trùng $Q; văn bản trộn Unicode dựng sẵn/tổ hợp. Chi tiết: 13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md.
+- Xong tiếp: 2 Excel mẫu (tao_excel_mau.ps1), lap_hsnt.ps1 (bỏ file theo hệ thống, khối {{#HE}}, bảng VLĐV cộng theo zone, khối ký 3 bên), chay_thu.ps1 2 ca ĐẠT, skill tkpccc-hsnt.
