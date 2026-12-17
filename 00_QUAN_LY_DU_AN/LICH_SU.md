@@ -223,3 +223,6 @@
 ## 2026-11-26
 - Tri thức (`01_TRI_THUC/`) + điều khoản (`02_DIEU_KHOAN/`) xếp vào 12 hạng mục đánh số chung: 01_CHUNG_THUAT_NGU … 05_THOAT_NAN … 12_BAI_HOC_DU_AN.
   Giữ tên file; liên kết tương đối trong .md tính lại; mã tìm file đệ quy. Kiểm: npm 68, pytest 54, kiem_lien_ket 0 lỗi, build CAD đạt.
+
+## 2026-12-17
+- Ghi chú thẩm định theo mẫu "Ghi chú đối chiếu PCCC" (người dùng giao): `ve --the` thêm panel thẻ KN/ĐC dưới bản vẽ, nhãn mã, link hai chiều, thẻ bìa; panel vẽ vào trang (FreeText mất dấu tiếng Việt), cắt font Arial (40 MB → 2,3 MB), sửa ToUnicode gạch nối / khoảng trắng.

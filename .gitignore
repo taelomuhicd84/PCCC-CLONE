@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 .pytest_cache/
 03_DU_LIEU/don_gia.json
+03_DU_LIEU/mau_note_thamdinh/
 # Ket qua build plugin; giu lai thu vien block va bang gan block do nguoi dung sua
 07_CAD/TKPCCC.bundle/Contents/*.dll
 07_CAD/TKPCCC.bundle/Contents/*.dll.cu*

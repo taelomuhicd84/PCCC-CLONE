@@ -2,6 +2,13 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## XONG 17/12: NOTE THẨM ĐỊNH THEO MẪU "GHI CHÚ ĐỐI CHIẾU PCCC"
+Người dùng giao 17/12: kết quả note thẩm định phải giống mẫu PDF ở `03_DU_LIEU/mau_note_thamdinh/` (hồ sơ khách, đã `.gitignore`).
+- `ghi_chu_pdf.py ve --the`: trang có ghi chú kéo dài xuống, panel thẻ KN (đỏ) / ĐC (xanh đậm) 3 cột, nhãn mã vàng trên bản vẽ, link hai chiều;
+  khoá `bia` (thẻ tóm tắt trang 1), `ma_to`; trường mục `ten`, `vi_tri`, `can_cu`, `ma`, `nhom`. Skill `tkpccc-tham-dinh` bước 6 dùng `--the`.
+- Thử trên `12_KET_QUA/q4_tham_dinh`: 33 thẻ, 2,3 MB (đã cắt font, sửa ToUnicode để tìm "KT-03" được). Kiểm: npm 68, pytest 55, kiem_lien_ket 0 lỗi.
+- VIỆC KẾ: lần thẩm định thật tới, phiên chính viết `bia` 3–9 thẻ theo chủ đề + `ma_to`, xem ảnh panel; người dùng duyệt nội dung thẻ.
+
 ## XONG 26/11: TRI THỨC + ĐIỀU KHOẢN XẾP THEO HẠNG MỤC ĐÁNH SỐ (CHƯA push)
 Người dùng giao 26/11: thư mục con đánh số `01_xxx` (xxx = tên hạng mục), xếp skill, tri thức, điều khoản theo hạng mục (vd Thoát nạn: đường, thang thoát nạn).
 - 45 file chuyển vào 12 hạng mục số chung cho `01_TRI_THUC/` và `02_DIEU_KHOAN/` (bảng ở `00_QUAN_LY_DU_AN/STRUCTURE.md`); giữ tên file; ảnh `hinh/` chia theo hạng mục.

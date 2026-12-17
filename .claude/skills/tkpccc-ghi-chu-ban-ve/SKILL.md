@@ -17,14 +17,27 @@ S=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
 python -X utf8 $S luoi 12_KET_QUA/<da>/ban_ve.pdf --trang 3 --zoom 1.6 -o 12_KET_QUA/<da>/anh/luoi_3.png
 python -X utf8 $S cat  12_KET_QUA/<da>/ban_ve.pdf --trang 3 --vung 400,300,900,700   # vùng px@1.6, phóng 2, lưới nhãn theo tọa độ 1.6
 python -X utf8 $S tim  12_KET_QUA/<da>/ban_ve.pdf "CT1" --zoom 1.6
-python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/ban_ve_ghi_chu.pdf --anh 12_KET_QUA/<da>/anh/ra
+python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/ban_ve_ghi_chu.pdf --anh 12_KET_QUA/<da>/anh/ra [--the]
 ```
 `ve` đọc khoá `ghi_chu` (và `zoom`) của `doi_chieu.json`, hoặc một file chỉ có danh sách mục. Mục sai thì báo `ghi_chu[i]: …` cho từng mục và không ghi file.
+
+## Mẫu thẻ `--the` (THẨM ĐỊNH, người dùng giao 2026-12-17)
+Kết quả thẩm định PHẢI theo mẫu PDF trong `03_DU_LIEU/mau_note_thamdinh/` (hồ sơ khách, chỉ ở máy, không commit):
+- Trang có ghi chú kéo dài xuống, dưới bản vẽ có panel "GHI CHÚ ĐỐI CHIẾU PCCC • <mã tờ> • TRANG nn/tt" + chú giải KN/ĐC, thẻ xếp 3 cột (A3 ngang).
+- Mỗi số khung trên một trang = MỘT thẻ: "<mã> • <nhóm> • <tên>", rồi các đoạn "Vị trí …", "Rà soát …", "PA1: …", "Căn cứ …".
+  Thẻ KN (đỏ #bd1c14) = CHƯA ĐẠT hoặc BỔ SUNG (cần xác nhận); thẻ ĐC (xanh đậm #1c4069) = đối chiếu, có điều kiện.
+- Trên bản vẽ chỉ còn khung nét liền + nhãn mã nền vàng ("KN 5"); callout/leader thành mũi tên từ nhãn mã tới đối tượng; `chu` có số khung chỉ vào thẻ;
+  hình phương án (`tuong`, `cua`, `net`, `cung`, khung có `phuong_an`) vẽ như thường. Bấm nhãn mã sang thẻ, bấm thẻ về chỗ khoanh.
+- Kết luận, tên, căn cứ tự lấy từ dòng bảng đối chiếu cùng số khung (`ket_luan`, `noi_dung`, `khoan_dieu`); "Rà soát" = `noi_dung` các mục không phải phương án.
+- Khoá gốc của `doi_chieu.json`: `bia` = danh sách `{"ten", "noi_dung", "trang"}` (thẻ tóm tắt theo chủ đề ở trang 1, như mẫu; `noi_dung` mở đầu "KN 5, trang 3."),
+  `ma_to` = `{"3": "KT-03"}` (mã tờ đọc ở khung tên). Panel vẽ vào nội dung trang (annotation FreeText mất dấu tiếng Việt); sửa chữ thẻ thì sửa JSON rồi chạy lại `ve`.
 
 ## Đặc tả mục ghi chú
 Tọa độ = px trên ảnh `luoi` ở `zoom` (khoá `zoom` gốc file, mặc định 1 = point PDF), đúng chiều NHÌN THẤY; trang có /Rotate tự đổi.
 Trường chung: `trang` (từ 1), `kieu`, `mau`, `khung` (số = TT của bảng KS hoặc cột Khung khi thẩm định; danh sách = một ghi chú chung cho nhiều dòng), `noi_dung` (comment),
 `phuong_an` ("PA1"), `nhan` (chữ ngắn hiện trên bản vẽ), `nhan_lech` [dx, dy], `zoom` (ghi đè cho riêng mục).
+Cho thẻ `--the` (tuỳ chọn, ghi ở MỘT mục của khung; bỏ thì lấy từ bảng đối chiếu): `ten` (tên ngắn hạng mục), `vi_tri` (đối tượng nằm ở đâu
+trên tờ), `can_cu` (điều khoản), `ma` ("KN 2.1": ghi đè mã KN/ĐC + số khung), `nhom` ("CÓ ĐIỀU KIỆN"). `noi_dung` viết gọn, đủ ý vì in nguyên vào thẻ.
 
 | kieu | Trường riêng | Vẽ ra |
 |---|---|---|
@@ -52,7 +65,7 @@ Màu `mau`: `do` = CHƯA ĐẠT · `cam` = CẦN XÁC NHẬN, thiếu số liệ
    không chỉ tầng điển hình. Ngoại lệ duy nhất: tầng nổi trên của nhà KHÔNG thuộc diện thẩm định có thang hở (mục "Checklist vẽ buồng thang" của `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`).
 4. Trang đầu có mục `chu`: "TƯ VẤN SƠ BỘ PCCC (ngày) – tham khảo, không phải kết luận thẩm định" hoặc "THẨM ĐỊNH SƠ BỘ PCCC (ngày)".
 5. Luôn chạy `ve --anh` rồi XEM ảnh, sửa tọa độ tới khi khung trùng hạng mục và chữ không đè nét chính của bản vẽ.
-6. Chỉ dùng annotation, không vẽ vào nội dung trang (draw_*, insert_text), để người dùng sửa, xoá được.
+6. Chỉ dùng annotation, không vẽ vào nội dung trang (draw_*, insert_text), để người dùng sửa, xoá được. Ngoại lệ duy nhất: panel thẻ của `ve --the`.
 
 ## Đường sang CAD qua MCP (sau này, ROADMAP Pha 6)
 `tuong`, `cua`, `net` là ĐỐI TƯỢNG CÓ NGHĨA (loại, giới hạn chịu lửa, phương án), không phải nét trang trí. Module CAD qua MCP sẽ đọc
@@ -64,6 +77,8 @@ cùng các mục này, đổi tọa độ trang PDF sang mm bản vẽ bằng 2 
 - `neo` cần chữ vector; bản scan thì đọc tọa độ trên ảnh `luoi`.
 - PyMuPDF: giữ biến doc và page khi đọc annot; đối tượng đã bị thu hồi thì Python sập (access violation).
 - Viền mây làm khung to ra vài point.
+- `--the`: trang có panel bị bỏ /Rotate và kéo dài (nội dung, annotation cũ giữ đúng chỗ nhìn thấy); font Arial lấy ở `C:/Windows/Fonts`
+  (máy khác không có thì dùng font sẵn của MuPDF, dấu có thể lệch); font được cắt gọn (`subset_fonts`) để file không phình.
 
 ## Tường quây buồng thang (người dùng dặn 2026-11-06, trong MỌI tình huống)
 Tường buồng thang vẽ cách mép bậc đầu tiên khoảng 900 mm (bằng bề rộng 1 vế, chừa chỗ đứng/mở cửa), KHÔNG sát bậc thang. Cửa EI ở đầu hai vế rộng ≈ 800 mm, mở VÀO buồng thang
