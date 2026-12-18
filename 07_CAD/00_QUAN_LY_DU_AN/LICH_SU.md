@@ -1494,3 +1494,11 @@ Nguyên nhân kb5: phép chặn mới của `PCCC_RAI` gõ tay (`Rai.cs`, cạnh
 thoát sớm, kịch bản không tới `_.QUIT`. Ngưỡng 250 m chốt từ 8 bản train nhà nhỏ là sai. Mốc A CHƯA xong, mã CHƯA commit.
 Sửa giờ ghi sai ở `TIEN_DO.md` mục 18/12 (theo giờ commit: `f8cf8a9` 11:16, `be405cc` 11:31). Ngữ cảnh phiên điều phối 38 % ⇒ ghi sổ, bài học vào
 skill `tkpccc-chon-vung`, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A (lượt 4)".
+
+## 2026-12-18 (13:55) — Mốc A chặn treo XONG (lượt 4): bỏ ngưỡng cạnh khung, bộ thử tới hết file, review 0 CHẶN / 5 NÊN SỬA
+kb5 thật = 2 đối tượng, khung 298 × 1172 m ⇒ `Rai.cs` bỏ điều kiện cạnh khung 250 m (chỉ còn > 25 000 đối tượng); kb5 rải lại như HEAD (9353 ms,
+`mat` 22134). `chay_thu.ps1`: 3 spec chứa đường dẫn có dấu ghi `-Encoding utf8` (ca `pdf trang 99` ĐẠT). Cây chung: 319 ĐẠT / 6 LỖI cũ / 5 BỎ QUA
+(máy không Python: 5 ca PDF KHÔNG kiểm), tới hết file, không ca nào ĐẠT ⇒ LỖI; 8 bản Y HỆT 8/8; `thu_mcp` TẤT CẢ ĐẠT; `thu_gui` không chạy lại.
+`cad-review`: 0 CHẶN, 5 NÊN SỬA chưa sửa (khung ± 30 m đổi kết quả phòng lớn khi thiếu `hop`; `ThuNet` không Dispose khi `KiemEsc` ném; MCP hết giờ
+chưa trả "đang chạy gói trước" khi gói chiếm luồng UI; 2 ca mới kiểm lỏng; `C:\TKPCCC_THU` viết cứng): ghi ở `TIEN_DO.md` mục 18/12 (f).
+Đính chính: ca (b) trên HEAD không "treo", kịch bản hết câu trả lời ở dấu nhắc. Cửa sổ 5 giờ 99 % ⇒ commit, push, phiên nhánh fresh hẹn 15:05 làm mốc C.

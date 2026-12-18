@@ -8,12 +8,15 @@ $GOC = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $GOC_DL = if ($env:TKPCCC_DU_LIEU) { $env:TKPCCC_DU_LIEU } else { $GOC }  # ten rieng: bien PowerShell khong phan biet hoa thuong, $dl o dong ~711 tung ghi de $DL lam 5 ca ban ve that bi BO
 # Moi thu muc so 07_CAD\NN_TEN la mot hang muc tinh nang (26/11): cad\*.cs -> TKPCCC.Cad.dll, ui\*.cs -> TKPCCC.UI.dll (nhu build.bat). Nhom linh vuc (09_PCCC\NN_*) gom ca cap con.
 $CS_CAD = @(Get-ChildItem "$GOC\07_CAD\??_*\cad\*.cs", "$GOC\07_CAD\??_*\??_*\cad\*.cs" | ForEach-Object FullName); $CS_UI = @(Get-ChildItem "$GOC\07_CAD\??_*\ui\*.cs", "$GOC\07_CAD\??_*\??_*\ui\*.cs" | ForEach-Object FullName)
-$T = Join-Path $env:TEMP ('tkpccc_thu_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$T = Join-Path 'C:\TKPCCC_THU' ('tkpccc_thu_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $T | Out-Null
 # Cai dat nguoi dung (kieu dim, layer day...) doc tu file tam, khong dung %APPDATA% cua may: test lap lai duoc.
 $env:TKPCCC_CAI_DAT = "$T\cai_dat.json"
 # Nguoi dung 30/11: PCCC_RAI HAI BUOC (lan 1 chi ve vung). Cac kich ban cu kiem cach rai nen rai mot luot (bien chi cho test); hai buoc kiem o E65-E68 (kbd.scr, khong dat bien).
 $env:TKPCCC_RAI_MOT_BUOC = '1'
+# Ca PDF can python + PyMuPDF; may khong co (python chi la loi tat Microsoft Store) thi bo qua dung cac ca do, khong tinh DAT / LOI.
+$coPy = $false; try { & python -I -c "import fitz" 2>$null | Out-Null; $coPy = ($LASTEXITCODE -eq 0) } catch {}
+$boQua = 0; function BoQua($ten) { "BO QUA (khong co Python) $ten"; $script:boQua++ }
 
 & "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\TKPCCC.Cad.dll" `
   /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
@@ -170,18 +173,18 @@ $env:TKPCCC_CAD_HANG_DOI = "$T\hd"
 # pdf: pdf_ti_le.py tinh ti le cua PDF mau (07_CAD\04_KIEM_THU\tao_pdf_mau.py ve 1:200) tu chuoi kich thuoc; thao tac "pdf" nhap voi ti le do,
 # "doc" doc lai chu da nhap de do khoang cach truc 1-7. Can python co PyMuPDF.
 $pdfMau = "$GOC\07_CAD\04_KIEM_THU\mau_kt.pdf"
-$tlTrang = (& python -I "$GOC\07_CAD\.claude\skills\tkpccc-ve-cad\scripts\pdf_ti_le.py" $pdfMau 1 | ConvertFrom-Json)[0]
+$tlTrang = if ($coPy) { (& python -I "$GOC\07_CAD\.claude\skills\tkpccc-ve-cad\scripts\pdf_ti_le.py" $pdfMau 1 | ConvertFrom-Json)[0] }
 @{ ops = @(@{ op = 'pdf'; file = $pdfMau; trang = 1; tl = $tlTrang.tl; p = @(200000, 0) }, @{ op = 'doc'; gi = 'chu'; l = 'PDF_Text' }) } |
-  ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$T\pdf.json"
+  ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding utf8 "$T\pdf.json"  # utf8: $pdfMau co the co dau (ascii ghi '?'); plugin doc UTF8, bo BOM
 # Ban ky_hieu.json da doi ten layer truc: chung to plugin doc mac dinh tu file du lieu (07_CAD\03_DU_LIEU_VE\ky_hieu), khong dung so cung trong ma.
 (Get-Content -Raw -Encoding UTF8 "$GOC\07_CAD\03_DU_LIEU_VE\ky_hieu\ky_hieu.json") -replace '"layer_truc":\s*"TRUC"', '"layer_truc": "TRUC_T"' |
   Set-Content -Encoding UTF8 "$T\ky_hieu.json"
 # pdf sai so trang (review 2026-11-11: trang 99 cua PDF 1 trang lam -PDFIMPORT hoi lai mai, nuot cac lenh sau) + loi xep theo i:
 # tron sai o i = 0, hai pdf sai o i = 1, 2 (pdf chay truoc moi thao tac khac nen truoc khi xep, loi cua tron dung cuoi).
 @{ ops = @(@{ op = 'tron'; l = 'X'; c = @(0, 0); r = 0 }, @{ op = 'pdf'; file = $pdfMau; trang = 99; tl = 200 }, @{ op = 'pdf'; file = $pdfMau; trang = 0; tl = 200 }) } |
-  ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$T\pdf_sai.json"
+  ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding utf8 "$T\pdf_sai.json"
 # Nhap lan hai: AutoCAD dat nen moi o layer PDF2_*; xoa dung ten layer tra ve o pdf[].l, o goi RIENG, thi nen lan dau con nguyen.
-@{ ops = @(@{ op = 'pdf'; file = $pdfMau; trang = 1; tl = $tlTrang.tl; p = @(200000, 100000) }) } | ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$T\pdf2.json"
+@{ ops = @(@{ op = 'pdf'; file = $pdfMau; trang = 1; tl = $tlTrang.tl; p = @(200000, 100000) }) } | ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding utf8 "$T\pdf2.json"
 '{"ops":[{"op":"xoa","l":"PDF2_Geometry"},{"op":"xoa","l":"PDF2_Text"},{"op":"xoa","l":"PDF2_Solid Fills"},{"op":"doc","gi":"layer","l":"PDF*"}]}' | Set-Content -Encoding ascii "$T\xoa2.json"
 # rai: vung sau loi (9000 x 6000, buoc 4000 x 3000 cho 15 m2 > dt 12) thi khong chen thiet bi cua vung truoc (8000 x 6000, dat).
 '{"goc":[300000,0],"ops":[{"op":"net","l":"VUNG_P","p":[[0,0],[8000,0],[8000,6000],[0,6000]],"kin":true},{"op":"net","l":"VUNG_P","p":[[10000,0],[19000,0],[19000,6000],[10000,6000]],"kin":true},{"op":"rai","ma":"SPR_DAU_DOWN","l":"VUNG_P","buoc":[4000,3000],"dt":12}]}' |
@@ -209,11 +212,12 @@ $tlTrang = (& python -I "$GOC\07_CAD\.claude\skills\tkpccc-ve-cad\scripts\pdf_ti
 '{"goc":[9800000,0],"ops":[{"op":"rai","ma":"SPR_DAU_DOWN","hop":[0,0,6500,4500],"buoc":[4000,3000],"kt":"cheo"}]}' | Set-Content -Encoding ascii "$T\rai_kt_cheo.json"
 # Review 2026-11-12 (dau vao dung nhu review):
 # CHAN: PDF bo doc underlay khong mo duoc (chi khoa sua, co mat khau mo, file hong) thi khong goi -PDFIMPORT (truoc day treo, nuot ca goi sau va QSAVE).
-& python -I "$GOC\07_CAD\04_KIEM_THU\tao_pdf_mau.py" $T
-if ($LASTEXITCODE) { throw 'tao_pdf_mau.py khong tao duoc PDF bao mat' }
+if ($coPy) { & python -I "$GOC\07_CAD\04_KIEM_THU\tao_pdf_mau.py" $T
+if ($LASTEXITCODE) { throw 'tao_pdf_mau.py khong tao duoc PDF bao mat' } }
 @{ ops = @(@{ op = 'pdf'; file = "$T\khoa_sua.pdf"; trang = 1; tl = 200 }, @{ op = 'pdf'; file = "$T\mat_khau.pdf"; trang = 1; tl = 200 },
   @{ op = 'pdf'; file = "$T\hong.pdf"; trang = 1; tl = 200 }, @{ op = 'tron'; l = 'X'; c = @(0, -900000); r = 100 }) } |
   ConvertTo-Json -Depth 5 -Compress | Set-Content -Encoding ascii "$T\pdf_mk.json"
+if (-not $coPy) { foreach ($f in 'pdf', 'pdf2', 'pdf_mk') { '{"ops":[{"op":"dem"}]}' | Set-Content -Encoding ascii "$T\$f.json" } }  # khong co ti le / PDF mau: goi vo hai, kb2.scr giu nguyen thu tu
 # (1) cot: 2 cot cung phia ngoai doan -> 1 doan noi tu chan xa nhat: 3 x 1 + 3 = 6 m, 4 doan (truoc 7 m, 5 doan).
 # (2) truc co dinh thang hang: xuong_ca qua x 3500 chan nam tren doan ke tiep -> khong noi them: 3 + 1,5 + 1,5 = 6 m (truoc 6,5);
 #     cot -> 2 doan 3 m (truoc 3 doan 5 m).
@@ -496,16 +500,16 @@ if ($fa -and (Test-Path $fa)) {
 } else { "LOI   anh khong ra PNG: $T\kb2.out.txt"; $loi++ }
 # --- pdf: ti le tinh tu chuoi kich thuoc; nhap vao phai ra kich thuoc that (truc 1-7 = 41000, khung 1090 pt = 76906 mm o 1:200) ---
 # PDF mau co 3 cap so "ban" (nhip ghi sai, so khong ke nhau cung hang) + chu "1 000 000": phai qua hai vong loc moi ra 200 +- 0,1 %.
-if ([math]::Abs($tlTrang.tl - 200) -le 0.2 -and $tlTrang.cap -ge 9) { "DAT   pdf_ti_le.py: PDF mau ve 1:200 co cap so ban ra tl = $($tlTrang.tl) ($($tlTrang.cap) cap so, tin_cay $($tlTrang.tin_cay))" }
+if (-not $coPy) { BoQua 'pdf_ti_le.py ti le PDF mau 1:200' } elseif ([math]::Abs($tlTrang.tl - 200) -le 0.2 -and $tlTrang.cap -ge 9) { "DAT   pdf_ti_le.py: PDF mau ve 1:200 co cap so ban ra tl = $($tlTrang.tl) ($($tlTrang.cap) cap so, tin_cay $($tlTrang.tin_cay))" }
 else { "LOI   pdf_ti_le.py: tl = $($tlTrang.tl), cap = $($tlTrang.cap), tin_cay = $($tlTrang.tin_cay)"; $loi++ }
-& python -I "$GOC\07_CAD\.claude\skills\tkpccc-ve-cad\scripts\pdf_ti_le.py" $pdfMau 0 | Out-Null
-if ($LASTEXITCODE -eq 2) { 'DAT   pdf_ti_le.py: trang 0 bao loi, khong lang le tra trang cuoi' } else { "LOI   pdf_ti_le.py trang 0: ma thoat $LASTEXITCODE"; $loi++ }
+if (-not $coPy) { BoQua 'pdf_ti_le.py trang 0' } else { & python -I "$GOC\07_CAD\.claude\skills\tkpccc-ve-cad\scripts\pdf_ti_le.py" $pdfMau 0 | Out-Null
+if ($LASTEXITCODE -eq 2) { 'DAT   pdf_ti_le.py: trang 0 bao loi, khong lang le tra trang cuoi' } else { "LOI   pdf_ti_le.py trang 0: ma thoat $LASTEXITCODE"; $loi++ } }
 $kp = if (Test-Path "$T\pdf.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\pdf.kq.json" | ConvertFrom-Json }
 $chuPdf = if ($kp -and $kp.doc) { @($kp.doc[0].ds) } else { @() }
 $t1 = @($chuPdf | Where-Object { $_.t -eq '1' })[0]; $t7 = @($chuPdf | Where-Object { $_.t -eq '7' })[0]
 $truc17 = if ($t1 -and $t7) { [math]::Abs($t7.p[0] - $t1.p[0]) } else { 0 }
 $rongKhung = if ($kp -and $kp.hop) { $kp.hop[2] - $kp.hop[0] } else { 0 }
-if ($kp -and $kp.ok -eq $true -and $kp.pdf[0].n -ge 20 -and [math]::Abs($truc17 - 41000) -le 410 -and [math]::Abs($rongKhung - 76906) -le 769) {
+if (-not $coPy) { BoQua 'pdf nhap truc 1-7 = 41000' } elseif ($kp -and $kp.ok -eq $true -and $kp.pdf[0].n -ge 20 -and [math]::Abs($truc17 - 41000) -le 410 -and [math]::Abs($rongKhung - 76906) -le 769) {
   "DAT   pdf: nhap $($kp.pdf[0].n) doi tuong, truc 1-7 do duoc $truc17 (can 41000 +- 1 %), khung rong $rongKhung"
 } else { "LOI   pdf: n = $($kp.pdf.n), truc 1-7 = $truc17, khung = $rongKhung, loi = $($kp.loi | ConvertTo-Json -Compress -Depth 4): $T\kb2.out.txt"; $loi++ }
 
@@ -515,9 +519,9 @@ $ks = DocKq 'pdf_sai'
 Kiem ($ks -and $ks.ok -eq $false -and $ks.ve -eq 0 -and @($ks.loi).Count -eq 3 -and $ks.loi[0].i -eq 0 -and $ks.loi[1].i -eq 1 -and $ks.loi[2].i -eq 2 -and
   $ks.loi[1].ly_do -match 'trang' -and $ks.loi[2].ly_do -match 'trang') 'pdf trang 99 va trang 0: bao loi, khong goi -PDFIMPORT; loi xep theo i'
 $kp2 = DocKq 'pdf2'; $kx2 = DocKq 'xoa2'
-Kiem ($kp -and $kp2 -and $kx2 -and @($kp2.pdf[0].l | Where-Object { $_ -notmatch '^PDF2_' }).Count -eq 0 -and $kx2.xoa -eq $kp2.pdf[0].n -and
+if (-not $coPy) { BoQua 'pdf nhap lan hai PDF2_*' } else { Kiem ($kp -and $kp2 -and $kx2 -and @($kp2.pdf[0].l | Where-Object { $_ -notmatch '^PDF2_' }).Count -eq 0 -and $kx2.xoa -eq $kp2.pdf[0].n -and
   @($kx2.doc[0].ds | Where-Object { $_.l -match '^PDF2_' }).Count -eq 0 -and ($kx2.doc[0].ds | Measure-Object n -Sum).Sum -eq $kp.pdf[0].n) `
-  "pdf nhap lan hai vao layer PDF2_* ($($kp2.pdf[0].l -join ', ')); xoa dung ten do o goi rieng: xoa $($kx2.xoa), nen lan dau con nguyen"
+  "pdf nhap lan hai vao layer PDF2_* ($($kp2.pdf[0].l -join ', ')); xoa dung ten do o goi rieng: xoa $($kx2.xoa), nen lan dau con nguyen" }
 $krl = DocKq 'rai_loi'
 Kiem ($krl -and $krl.ok -eq $false -and @($krl.loi).Count -eq 1 -and $krl.loi[0].i -eq 2 -and $krl.ve -eq 2 -and -not $krl.rai) 'rai: vung thu hai vuot dt thi khong chen thiet bi nao (ve chi gom 2 polyline)'
 $ktt = DocKq 'tuyen_thu'
@@ -540,8 +544,8 @@ Kiem ($krm -and $krm.rai[3].n -eq 6 -and $krm.rai[3].bx -eq 4000 -and $krm.rai[3
   "rai tim + le 600: doan ra tuong buoc 4000, cach tuong 1000; tim kin 8000 x 6000 ra 8 dau ($($krm.rai[3].tuong -join '/'), $($krm.rai[4].n))"
 # Review 2026-11-12
 $kmk = DocKq 'pdf_mk'
-Kiem ($kmk -and $kmk.ok -eq $false -and $kmk.ve -eq 1 -and @($kmk.loi).Count -eq 3 -and @($kmk.loi | Where-Object { $_.ly_do -match 'PDF' }).Count -eq 3 -and (DocKq 'rv_hang')) `
-  "pdf chi khoa sua / co mat khau / hong: bao loi, khong goi -PDFIMPORT, goi sau van chay ($($kmk.loi.ly_do -join ' | '))"
+if (-not $coPy) { BoQua 'pdf chi khoa sua / co mat khau / hong' } else { Kiem ($kmk -and $kmk.ok -eq $false -and $kmk.ve -eq 1 -and @($kmk.loi).Count -eq 3 -and @($kmk.loi | Where-Object { $_.ly_do -match 'PDF' }).Count -eq 3 -and (DocKq 'rv_hang')) `
+  "pdf chi khoa sua / co mat khau / hong: bao loi, khong goi -PDFIMPORT, goi sau van chay ($($kmk.loi.ly_do -join ' | '))" }
 $krt = DocKq 'rv_tuyen'
 $tt = if ($krt) { @($krt.tuyen) } else { @() }
 Kiem ($krt -and $krt.ok -eq $true -and $tt[0].doan -eq 4 -and $tt[0].m -eq 6 -and $tt[1].doan -eq 4 -and $tt[1].m -eq 6) "tuyen cot: 2 cot cung phia ngoai doan chi 1 doan noi, 6 m ca hai chieu truc ($($tt[0].m) / $($tt[1].m), $($tt[0].doan) doan)"
@@ -2576,6 +2580,31 @@ if ($kab) {
   Kiem ($ml.Count -eq 14 -and ($ml -contains 44.1) -and ($ml -contains 34.56) -and ($ml -contains 23.96) -and ($ml -contains 17.33)) `
     "Khoi cung 9 (g)-(h) karaoke HA1 L1: 14 vung khop mau tay, hanh lang tren 44,1 / duoi 34,56 toi tuong dau, dai trai 23,96 / phai 17,33 (truoc: 12 vung, V1 106,45) (co: $(($ml | Sort-Object) -join ','))"
 } else { 'BO    ban karaoke HA1 07_CAD\04_KIEM_THU\file_cad_test\*KARAOKE*1 20-12.dwg khong co' }
+# 18/12 moc A chong treo (skill tkpccc-chon-vung): (a) khoi cung thieu "hop" doc khung = diem bam +- 30 m, ra y het co "hop";
+# (b) PCCC_RAI go tay qua han gio (TKPCCC_HAN_RAI_GIAY am = het han ngay, chi cho test) => "qua gio", so doi tuong truoc = sau.
+if (Test-Path $tgp) {
+  Copy-Item $tgp "$T\tga.dwg"
+  '{"ops":[{"op":"xoa","l":"PCCC_VUNG"},{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","l":"KC_A"},{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","hop":[53800,8800,74200,15600],"l":"KC_B"},' +
+   '{"op":"doc","gi":"vung","l":"KC_A"},{"op":"doc","gi":"vung","l":"KC_B"}]}' | Set-Content -Encoding ascii "$T\tga.json"
+  $fHan = "$T\han.txt" -replace '\\', '/'
+  $demLsp = "(progn (setq f (open `"$fHan`" `"a`")) (write-line (itoa (sslength (ssget `"X`"))) f) (close f) (princ))"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\tga.json", $demLsp,
+    'PCCC_RAI', 'BC_KHOI', '', '', 'C', '53800,8800', '74200,15600', '', '', $demLsp, '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbga.scr"
+  $env:TKPCCC_HAN_RAI_GIAY = '-1'
+  $pga = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\tga.dwg`" /s `"$T\kbga.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbga.out.txt"
+  Remove-Item Env:TKPCCC_HAN_RAI_GIAY
+  if (-not $pga.WaitForExit(180000)) { Stop-Process -Id $pga.Id -Force; throw "accoreconsole qua 3 phut (moc A chong treo): $T\kbga.out.txt" }
+  $kga = DocKq 'tga'
+  $va = if ($kga -and @($kga.doc).Count -eq 2) { @($kga.doc[0].ds) } else { @() }
+  $vb = if ($kga -and @($kga.doc).Count -eq 2) { @($kga.doc[1].ds) } else { @() }
+  $chuA = ($va | ForEach-Object { ($_.p | ForEach-Object { $_ -join ',' }) -join ';' } | Sort-Object) -join '|'
+  $chuB = ($vb | ForEach-Object { ($_.p | ForEach-Object { $_ -join ',' }) -join ';' } | Sort-Object) -join '|'
+  Kiem ($kga -and $kga.ok -eq $true -and $va.Count -eq 2 -and $chuA -eq $chuB) "Moc A (a): khoi cung thieu hop (khung = diem +- 30 m) ra y het co hop (khong hop: $($va.Count) vung, $(($va | ForEach-Object { $_.m2 }) -join ','); co hop: $(($vb | ForEach-Object { $_.m2 }) -join ','))"
+  $oga = if (Test-Path "$T\kbga.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbga.out.txt")) -replace "`0", '' } else { '' }
+  $dem = @(if (Test-Path $fHan) { Get-Content $fHan })
+  Kiem ($oga -match 'qu. gi.: PCCC_RAI' -and $oga -match '\d+ \S+ \S+, khung \d+ . \d+ m, Esc' -and $dem.Count -eq 2 -and $dem[0] -eq $dem[1]) `
+    "Moc A (b): PCCC_RAI go tay qua han gio => bao qua gio, ban ve khong doi (doi tuong truoc / sau: $($dem -join ' / '))"
+} else { 'BO    ban TESTVUNGGIANPHONG.dwg khong co (moc A chong treo)' }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
 if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }
@@ -2596,4 +2625,5 @@ Kiem ((Test-Path -LiteralPath "$tmVN\ban ve.dwg") -and $kc2 -and $kc2.ok -eq $tr
   'chay_spec.ps1: DWG tuong doi theo $PWD, thu muc co dau: lan 1 tao ban ve, lan 2 mo lai dung ban ve do'
 "Thu muc thu: $T"
 Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAction SilentlyContinue
+if ($boQua) { "BO QUA $boQua ca (khong co Python)" }
 if ($loi) { exit 1 } else { 'TAT CA DAT' }

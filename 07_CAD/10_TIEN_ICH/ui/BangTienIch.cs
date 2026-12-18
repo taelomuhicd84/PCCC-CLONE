@@ -17,7 +17,7 @@ namespace TKPCCC
         // { nhóm, mã tắt, tên, mô tả, lệnh gửi } — lệnh bắt đầu bằng "#" là việc của giao diện (mở trang, mở thư mục).
         static readonly string[][] THE = {
             new[] { "1", "SZ", "Chọn khu vực", "Vẽ polyline kín vùng rải (PCCC_VUNG)", "_.-LAYER\n_M\nPCCC_VUNG\n\n_.PLINE\n" },
-            new[] { "1", "SP", "Nhận diện mặt bằng", "Bấm điểm trong phòng: dựng biên kín", "_.BOUNDARY\n" },
+            new[] { "1", "SP", "Nhận diện mặt bằng", "Bấm điểm trong phòng: dựng biên kín lên PCCC_VUNG", "PCCC_DIENTICH\nVung\n" }, // không dùng _.BOUNDARY gốc: treo, không huỷ được (mốc A 18/12)
             new[] { "1", "TZ", "Tách khu vực", "Cắt vùng bằng đường qua 2 điểm", "PCCC_TACHVUNG\n" },
             new[] { "1", "MZ", "Quản lý khu vực", "Đặt tên vùng, ghi m², tổng m²", "PCCC_KHUVUC\n" },
             new[] { "1", "DT", "Diện tích phòng", "Bấm trong phòng: ranh tường + cửa, ghi m², tổng", "PCCC_DIENTICH\n" },

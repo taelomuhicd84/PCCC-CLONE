@@ -105,6 +105,14 @@ duyệt" khỏi ca chụp trạng thái.
 - Ca thử "mã cũ treo" làm lần chạy "trước" dừng tại đó (bộ thử `throw` khi quá giờ): so ca chỉ tới ca đó, phần sau lấy từ lần "vá".
 - Agent nền bị ngắt vì phiên tắt: kiểm log 0 byte + không còn tiến trình `accoreconsole` / `powershell chay_thu`, rồi `SendMessage` tới agentId để nó
   làm tiếp với ngữ cảnh cũ (rẻ hơn mở agent mới).
+- Lượt 4 (18/12 13:55, mốc A XONG): kb5 = 2 đối tượng, khung 298 × 1172 m ⇒ phép chặn `PCCC_RAI` gõ tay chỉ còn > 25 000 đối tượng, KHÔNG chặn theo
+  cạnh khung. Baseline `chay_thu.ps1` máy không Python: 319 ĐẠT / 6 LỖI cũ / 5 BỎ QUA, tới hết file (máy có Python: 5 ca PDF phải chạy thật).
+- Spec chứa đường dẫn repo có dấu: bộ thử ghi `-Encoding utf8` (plugin đọc `Encoding.UTF8`, nhận BOM); `-Encoding ascii` biến dấu thành `?`.
+- Đính chính dòng "mã cũ treo" ở trên: ca "Moc A (b)" trên HEAD dừng vì kịch bản hết câu trả lời ở dấu nhắc (HEAD chưa có câu hỏi hạn giờ), không phải
+  mã treo. Ca thử mới phải bắt được đúng điểm sửa: thử bằng cách bỏ điểm sửa xem ca có LỖI không (review 18/12: bỏ 7 điểm `KiemEsc` mới ca vẫn ĐẠT).
+- Khung tự đặt ± 30 m khi thiếu `hop` ĐỔI kết quả với phòng có tường cách điểm bấm > 30 m (review 18/12): "không đổi kết quả" phải thử cả phòng lớn,
+  không chỉ 8 bản train. `KiemEsc` ném giữa vòng có đối tượng `Explode` ⇒ phải try/finally `Dispose`. Nợ review mốc A: `TIEN_DO.md` mục 18/12 (f).
+- Review cuối mốc (Fable, tự chạy lại bộ thử) tốn ≈ 10 % cửa sổ 5 giờ, agent viết mã ≈ 3 %: cửa sổ ≥ 85 % thì ghi sổ + commit TRƯỚC khi mở review.
 
 ## Không làm
 `TraceBoundary` trong lõi; đổi lõi; luật mới theo riêng một bản vẽ; đổi hình cầu khép (chỉ gắn cờ nghi); commit file của phiên khác đang dở trên cây

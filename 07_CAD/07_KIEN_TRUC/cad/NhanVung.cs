@@ -352,6 +352,7 @@ namespace TKPCCC
         /// Đoạn thẳng của một đối tượng (cung chia nhỏ). chaLop, chaNet, chaMau: layer, kiểu nét, màu thật của block chứa nó (Null ở model space).
         static void ThuNet(NenVung n, Entity e, ObjectId chaLop, ObjectId chaNet, string chaMau, int sau, List<Point2d[]> ra)
         {
+            if ((++demKiem & 255) == 0) KiemEsc(); // Explode block đệ quy, lặp 2–4 lượt: không có chỗ dừng thì Esc / hạn giờ không ăn
             if (!e.Visible) return;
             // Người dùng 17/11: cả bộ hồ sơ là một block, chọn một tầng thì plugin vẫn đọc mọi tờ (vùng rơi ra ngoài khung, vùng lặp, 9,5 s): bỏ đối tượng ngoài khung.
             if (n.Hop != null)
@@ -3673,12 +3674,14 @@ namespace TKPCCC
                     n.NetNho = new List<NetNho>();
                     n.Cham = new List<Point2d>();
                     n.NetLopBo = new List<Point2d[]>(); n.Che.Clear(); n.HatchVong.Clear(); n.DemTextbox = 0; n.DemChuThich = 0; n.DaiHatch.Clear();
+                    System.Diagnostics.Stopwatch dh = System.Diagnostics.Stopwatch.StartNew();
                     foreach (Entity e in ds)
                     {
                         if (doan.Count % 64 == 0) KiemEsc();
                         n.LopKhoiDam = lopDam != null && e.ObjectId == khoiDam ? lopDam : null;
                         ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, doan);
                     }
+                    msThuNet += dh.ElapsedMilliseconds;
                     // Luật 05/12 S1 (NetHinh.cs): bỏ nét dưới WIPEOUT, thêm kính trên layer cửa làm ranh, nhận lan can theo hình (cho S3).
                     int boChe = BoDuoiChe(doan, n.Che);
                     List<Point2d[]> kinh = Kinh(n.NetLopBo, doan, HeSoMet(db), n.Tol);
@@ -4312,7 +4315,12 @@ namespace TKPCCC
             string cach = LayChu(o, "cach", "cu");
             if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
             // "hop" (khối cứng): chỉ đọc khối trong hộp — bản vẽ nhiều tờ đọc cả bản vẽ quá 75 s (bẫy 9 file train)
-            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), HopOp(g, o)) : null;
+            // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ).
+            double[] khung = HopOp(g, o);
+            double le30 = 30 / m;
+            if (khung == null && ps.Count > 0)
+                khung = new[] { ps.Min(q => q.X) - le30, ps.Min(q => q.Y) - le30, ps.Max(q => q.X) + le30, ps.Max(q => q.Y) + le30 };
+            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), khung) : null;
             List<List<Point2d>> ds = new List<List<Point2d>>();
             List<int> khepDai = new List<int>(), nhapDai = new List<int>();
             for (int i = 0; i < ps.Count; i++)

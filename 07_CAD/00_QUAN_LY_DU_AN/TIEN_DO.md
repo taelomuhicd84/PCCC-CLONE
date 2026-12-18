@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) DỞ: 8 bản Y HỆT, `thu_mcp` + `thu_gui` ĐẠT, `chay_thu.ps1` chạy được không Python NHƯNG lộ HỒI QUY ca kb5 (ngưỡng khung 250 m của `PCCC_RAI`); CÒN sửa ngưỡng, chạy lại, review, commit mã
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); VIỆC KẾ: mốc C (cổng hồi quy đa giác)
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — DỞ: bản vá ĐÃ ÁP vào cây (chưa commit), 8 bản Y HỆT số 16p + bảng ms xong, `thu_mcp` + `thu_gui` ĐẠT; bộ thử `chay_thu.ps1` lộ HỒI QUY ca kb5 (ngưỡng cạnh khung 250 m); CÒN sửa ngưỡng, chạy lại bộ thử, review, commit — xem VIỆC KẾ mốc A (lượt 4) dưới** (18/12 ~12:40) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55) · C cổng hồi quy đa giác —
   CHƯA · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -106,6 +106,40 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   bundle, `20_Tinh_PCCC/`, `README.md`, `HUONG_DAN_SU_DUNG.md`), `git push origin main`. (7) Phiên nhánh fresh làm mốc C. Kiểm nào không đạt thì ghi
   nguyên văn dòng lỗi, không ghi "XONG". Ảnh mã "trước" đủ cây: `C:\Users\ADMIN\AppData\Local\Temp\claude\s\938030967256\scratchpad\head_truoc`
   (mất thì `git archive HEAD -- 07_CAD 03_DU_LIEU | tar -x -C <thư mục>`), script so ca cạnh đó `so_ca.ps1`.
+- 18/12 ~13:55 (lượt 4; `cad-lap-trinh` bước 1–4, `cad-review` một lần) — **mốc A XONG: 0 CHẶN, bộ thử tới hết file, không hồi quy; NỢ 5 NÊN SỬA (f)**:
+  (a) kb5 thật: "2 đối tượng, khung 298 × 1172 m" (N = 2) ⇒ BỎ điều kiện cạnh khung + hằng `RAI_TAY_MAX_KHUNG_M` khỏi phép chặn `PCCC_RAI` gõ tay
+  (`Rai.cs`): chỉ còn > 25 000 đối tượng (+ hạn giờ, Esc, dòng in "N đối tượng, khung W × H"). Thay mọi chỗ ghi "cạnh khung 250 m" ở trên và trong
+  `LICH_SU.md`. kb5 nay: dựng phòng 9353 ms (HEAD 9835), `mat` 22134 = HEAD, rải 1 đầu báo khói / 1 phòng = HEAD.
+  (b) Ca `pdf trang 99`: plugin đọc spec `File.ReadAllText(f, Encoding.UTF8)` ⇒ `chay_thu.ps1` ghi 3 spec chứa `$pdfMau` (`pdf.json`, `pdf_sai.json`,
+  `pdf2.json`) bằng `-Encoding utf8` (có BOM); ca ĐẠT trên đường dẫn có dấu. `pdf.json`, `pdf2.json` thuộc ca PDF: CHƯA kiểm trên máy có Python.
+  (c) `chay_thu.ps1` cây chung lần 4 (`12_KET_QUA/KHOI_CUNG_12_12/moc_A/thu_sau2.log`, 3,5 phút): **319 ĐẠT / 6 LỖI / 5 BỎ QUA, tới hết file**;
+  `cad-review` tự chạy lại ra đúng số đó. Không ca nào ĐẠT ⇒ LỖI; 6 LỖI trùng tên 6 LỖI của HEAD (hoc_bao_chay khung 7; khung 6 SPRINKLER;
+  TESTVUNGBCHAY quét tầng 1 + lửng; nhà phố gốc INSUNITS 1; nhà phố P.101; Khối cứng 9 (a)–(c)). "Moc A (a)" (thiếu `hop` = có `hop`, 20,65), "Moc A (b)"
+  (quá giờ, 55 / 55 đối tượng), kb5 ĐẠT. **5 ca PDF KHÔNG kiểm được (máy không Python).**
+  (d) `chay8.sh sau` 8/8 "Y HET"; `thu_mcp.ps1` `TAT CA DAT` (11); `thu_gui.ps1` không chạy lại (lượt 4 không đổi `ui/`, `Cau.cs`; lượt 3: 28 ĐẠT).
+  (e) ĐÍNH CHÍNH bảng lượt 3: lần "trước" dừng ở ca (b) KHÔNG phải "mã cũ treo": HEAD dựng `tga.dwg` 219 ms; HEAD chưa có câu hỏi hạn giờ nên kịch
+  bản hết câu trả lời ở dấu nhắc "Bấm điểm" (review chạy lại xác nhận).
+  (f) **NỢ mốc A — 5 NÊN SỬA của `cad-review`, CHƯA sửa (đề xuất làm ngay sau mốc C: có cổng hồi quy rồi mới đụng khung)**:
+  1. `NhanVung.cs:4320-4322` `vung_tu_dong` `cach:"khoi"` thiếu `hop`: tường cách mọi điểm bấm > 30 m bị lọc ⇒ phòng 80 × 80 m báo "không có mặt kín
+  bao điểm" (có `hop` ra 6336,16 m²; HEAD đọc cả model space ra vùng). Đúng runbook ± 30 m nhưng ĐỔI kết quả phòng lớn. Sửa: khung tự đặt không ra
+  mặt thì nới khung thử lại; ít nhất câu lỗi ghi "thiếu hop: chỉ đọc ± 30 m quanh điểm, thêm hop".
+  2. `NhanVung.cs:355`, `405-410`: `KiemEsc()` ném giữa đệ quy `ThuNet`, đối tượng `Explode` trong `con` không `Dispose` (rủi ro sập khi finalizer
+  chạy; 3 lần thử chưa sập). Sửa: try/finally Dispose hết `con`.
+  3. `Cau.cs:65-73` + `06_VE_TU_DONG_AI/mcp/Mcp.cs:203,207`: gói chiếm luồng UI (đúng ca treo) thì `Timer` không kêu, MCP vẫn trả "AutoCAD đang
+  bận..." / "Quá thời gian chờ...", việc gửi lại chạy ngay sau gói trước ⇒ yêu cầu "MCP hết giờ trả 'AutoCAD đang chạy gói trước'" CHƯA đạt ở ca đó
+  (theo đọc mã, chưa thử AutoCAD thật). Sửa: `Mcp.cs` thấy file trong `HangDoi.Dang` thì trả câu đó + 1 ca `thu_mcp.ps1`.
+  4. `chay_thu.ps1:2583-2607`: 2 ca mới kiểm lỏng ((b) hạn −1 dừng ở `KiemEsc` có sẵn từ HEAD `NhanVung.cs:3680`: bỏ 7 điểm dừng mới ca vẫn ĐẠT;
+  (a) không chứng minh khung có lọc). Chưa có ca cho lọc trong block (`KhoiCung.cs:926-932`), ngưỡng > 25 000 (`Rai.cs:1520`), từ khoá `Vung`
+  (`TienIch.cs:266-289`). Sửa: lượt hạn 0,05 s, ca block lồng có phần xa khung, kịch bản `PCCC_DIENTICH` + `Vung` rồi `doc` `PCCC_VUNG`, ca vượt ngưỡng.
+  5. `chay_thu.ps1:11`, `thu_mcp.ps1:10`, `thu_gui.ps1:33` viết cứng `C:\TKPCCC_THU` (thư mục tin cậy người dùng chọn cho máy này): đổi sang biến
+  môi trường + 1 dòng tài liệu.
+  GHI CHÚ review (xét cùng lúc): `Rai.cs:1564-1570` quá hạn rồi thì mọi lỗi (cả Esc, lỗi thật) thành "quá giờ"; `Rai.cs:1506-1526` phép chặn
+  > 25 000 nên đặt ngay sau khi chọn (dòng 1334), ngưỡng đếm thô (tầng đã explode > 25 000 bị từ chối); nút SP `VungTaiDiem` chưa khung / hạn giờ
+  (mốc B); `chay_thu.ps1:17` có Python mà hỏng PyMuPDF cũng thành `BO QUA` rồi `TAT CA DAT`; tài liệu chưa ghi `hop` / ± 30 m
+  (`01_TRI_THUC_VE/TU_VUNG.md:48`, `18_MCP/TU_VUNG.md:48`) và từ khoá `Vung` / nút SP (`HUONG_DAN_SU_DUNG.md:142`, `README.md:87`: mốc E). CHƯA kiểm:
+  nhánh `Cau.cs` trên AutoCAD thật, lọc trong block xoay / tỉ lệ lệch, các pha `DungNenKhoi` không điểm dừng (`KhoiCung.cs:92-105`).
+- VIỆC KẾ (18/12 ~13:55; cửa sổ 5 giờ 99 %, reset 15:00 giờ máy ⇒ phiên nhánh fresh hẹn 15:05): **mốc C** (cổng hồi quy đa giác; runbook skill
+  `tkpccc-chon-vung`; máy không Python ⇒ script so IoU bằng node hoặc PowerShell) ⇒ NỢ mốc A (f) 1–5 ⇒ D ⇒ B ⇒ E.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

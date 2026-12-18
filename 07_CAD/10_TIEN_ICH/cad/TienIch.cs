@@ -263,11 +263,16 @@ namespace TKPCCC
             double m = HeSoMet(db), cao = LaySo(NhomKyHieu("chu"), "cao", 250) * 0.001 / m;
             Func<double, string> chu = a => Math.Round(a, 2).ToString("0.00", CultureInfo.InvariantCulture).Replace('.', ',');
             List<double> ds = new List<double>();
+            bool vung = false; // từ khoá Vung (nút SP palette, mốc A 18/12): ranh lên PCCC_VUNG, không chữ m²; thay _.BOUNDARY gốc (treo, không huỷ được)
             while (true)
             {
-                PromptPointOptions po = new PromptPointOptions(ds.Count == 0 ? "\nBấm điểm trong phòng cần tính diện tích: " : "\nBấm điểm trong phòng tiếp theo, Enter = xong: ");
+                bool hoiVung = ds.Count == 0 && !vung;
+                PromptPointOptions po = new PromptPointOptions(hoiVung ? "\nBấm điểm trong phòng cần tính diện tích" // AutoCAD tự nối " [Vung]: "
+                    : ds.Count == 0 ? "\nBấm điểm trong phòng cần vẽ vùng: " : "\nBấm điểm trong phòng tiếp theo, Enter = xong: ");
+                if (hoiVung) po.Keywords.Add("Vung");
                 po.AllowNone = true;
                 PromptPointResult pr = ed.GetPoint(po);
+                if (pr.Status == PromptStatus.Keyword) { vung = true; continue; }
                 if (pr.Status != PromptStatus.OK) break;
                 Point3d q = pr.Value.TransformBy(ed.CurrentUserCoordinateSystem);
                 using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -277,10 +282,11 @@ namespace TKPCCC
                     if (d == null) { ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH: " + lyDo + "."); tr.Commit(); continue; }
                     double a = Math.Abs(DienTichDaGiac(d)) * m * m;
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
-                    ObjectId lop = DamBaoLayer(db, tr, LAYER_DIEN_TICH, 3);
+                    ObjectId lop = vung ? DamBaoLayer(db, tr, LAYER_VUNG, MAU_VUNG) : DamBaoLayer(db, tr, LAYER_DIEN_TICH, 3);
                     Polyline pl = PlVung(d, lop);
                     ms.AppendEntity(pl);
                     tr.AddNewlyCreatedDBObject(pl, true);
+                    if (vung) { tr.Commit(); ds.Add(a); ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH vùng " + ds.Count + " (" + LAYER_VUNG + "): " + chu(a) + " m²"); continue; }
                     Point2d c = DiemTrongMat(d);
                     MText t = new MText();
                     t.Contents = chu(a) + " m²";
@@ -297,7 +303,7 @@ namespace TKPCCC
             }
             if (ds.Count > 0)
                 ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH phong=" + ds.Count + " m2=" + string.Join("+", ds.Select(x => Math.Round(x, 2).ToString(CultureInfo.InvariantCulture)))
-                    + " tong=" + Math.Round(ds.Sum(), 2).ToString(CultureInfo.InvariantCulture) + " (tổng " + chu(ds.Sum()) + " m², layer " + LAYER_DIEN_TICH + ")");
+                    + " tong=" + Math.Round(ds.Sum(), 2).ToString(CultureInfo.InvariantCulture) + " (tổng " + chu(ds.Sum()) + " m², layer " + (vung ? LAYER_VUNG : LAYER_DIEN_TICH) + ")");
         }
 
         static string PhanTram(int a, int b) { return (b == 0 ? 0 : Math.Round(100.0 * a / b, 1)).ToString(CultureInfo.InvariantCulture); }
