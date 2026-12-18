@@ -11,7 +11,7 @@ namespace TKPCCC.TinhToan
     {
         public static void Chay(ThuKiem k)
         {
-            SoNhap(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Tim(k); Chieu(k); Png(k);
+            SoNhap(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Tim(k); Chieu(k); ChonGan(k); Png(k);
         }
 
         static void SoNhap(ThuKiem k)
@@ -140,6 +140,15 @@ namespace TKPCCC.TinhToan
             k.Chua("K-HTML nguồn Mặc định", h, "<td>Mặc định</td>");
             k.Chua("K-HTML phụ lục căn cứ", h, "[C1] nguyên văn");
             k.Dung("K-HTML không phụ lục khi null", ThuyetMinhHtml.Tao(s, null).IndexOf("phu-luc-can-cu", StringComparison.Ordinal) < 0);
+            k.Dung("K-HTML LuuYDau rỗng ⇒ không có khối lưu ý", h.IndexOf("id=\"luu-y\"", StringComparison.Ordinal) < 0);
+            s.LuuYDau = "Tính nhanh <khác> bản vẽ\ndòng 2";
+            string hl = ThuyetMinhHtml.Tao(s, null);
+            int iCd = hl.IndexOf("Chế độ: Theo bản vẽ", StringComparison.Ordinal), iLy = hl.IndexOf("id=\"luu-y\"", StringComparison.Ordinal),
+                iSl = hl.IndexOf("1. Số liệu vào", StringComparison.Ordinal);
+            k.Dung("K-HTML LuuYDau in sau dòng Chế độ, trước 1. Số liệu vào", iCd >= 0 && iLy > iCd && iLy < iSl, iCd + " / " + iLy + " / " + iSl);
+            k.Chua("K-HTML LuuYDau mã hoá + xuống dòng", hl, "Tính nhanh &lt;khác&gt; bản vẽ<br>dòng 2");
+            k.Dung("K-HTML LuuYDau không lặp ở Ghi chú cuối", hl.IndexOf("Tính nhanh &lt;khác&gt;", iSl, StringComparison.Ordinal) < 0);
+            s.LuuYDau = "";
 
             string td = Path.Combine(Path.GetTempPath(), "tt_thu05_" + Guid.NewGuid().ToString("N").Substring(0, 8));
             string f = ThuyetMinhHtml.Ghi(s, null, td, "THU");
@@ -202,6 +211,24 @@ namespace TKPCCC.TinhToan
             k.Dung("K-TIM DocJson null ⇒ NaN, \"\"", double.IsNaN(DocJson.So(DocJson.Lay(d, "z"))) && DocJson.Chu(DocJson.Lay(d, "khong")) == "");
             k.Dung("K-TIM Obj/Mang sai kiểu ⇒ null", DocJson.Obj(m) == null && DocJson.Mang(d) == null);
             k.Nem("K-TIM Doc(file thiếu) báo lỗi", delegate { DocJson.Doc(Path.Combine(Path.GetTempPath(), "khong_co_" + Guid.NewGuid().ToString("N") + ".json")); });
+        }
+
+        // KhungXem3D nhấp chọn (mục 5.5): đoạn trả Net3.Ma (nhãn bảng ĐOẠN), không trả Nhan "DN.."; Ma rỗng không chọn được; bằng nhau ưu tiên nút
+        static void ChonGan(ThuKiem k)
+        {
+            MoHinh3D mh = new MoHinh3D();
+            Net3 a = new Net3(); a.X2 = 2; a.Nhan = "DN50"; a.Ma = "1-2"; mh.Net.Add(a);              // trung điểm (1,0,0)
+            Net3 b = new Net3(); b.Y1 = 5; b.X2 = 2; b.Y2 = 5; b.Nhan = "DN25"; mh.Net.Add(b);         // trung điểm (1,5,0), Ma rỗng
+            Nhan3 t = new Nhan3(); t.Chu = "1"; t.KhungTron = true; mh.Nhan.Add(t);                     // (0,0,0)
+            Nhan3 c = new Nhan3(); c.X = 1; c.Chu = "chữ thường"; mh.Nhan.Add(c);                       // không KhungTron
+            PhepChieu p = PhepChieu.TrucDoXien(90, 1); p.TiLe = 10;                                     // u = 10x; v = 10(y + z)
+            // màn hình (u, 100 − v): nút "1" (0; 100), đoạn a (10; 100), đoạn b (10; 50)
+            k.Chu("K-CHON trung điểm đoạn ⇒ Ma", VeGdi.TimGan(mh, p, 100, 11, 101, 6), "1-2");
+            k.Dung("K-CHON đoạn Ma rỗng ⇒ null", VeGdi.TimGan(mh, p, 100, 10, 50, 6) == null);
+            k.Chu("K-CHON gần nút ⇒ số nút", VeGdi.TimGan(mh, p, 100, 1, 100, 6), "1");
+            k.Chu("K-CHON cách đều nút và đoạn ⇒ nút", VeGdi.TimGan(mh, p, 100, 5, 100, 6), "1");
+            k.Dung("K-CHON ngoài bán kính ⇒ null", VeGdi.TimGan(mh, p, 100, 30, 70, 6) == null);
+            k.Dung("K-CHON mô hình null ⇒ null", VeGdi.TimGan(null, p, 100, 0, 100, 6) == null);
         }
 
         static void Chieu(ThuKiem k)

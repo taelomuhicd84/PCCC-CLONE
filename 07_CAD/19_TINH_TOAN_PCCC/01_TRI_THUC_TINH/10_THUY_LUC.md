@@ -43,8 +43,9 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 - **Tủ họng**: block mã `HVT_TU` hoặc tên có HVT / TU CHUA CHAY / HONG NUOC / TU PCCC; gắn vào ống trong `TL_DS_HONG`.
 - **Ống đứng**: vẽ đường tròn trên layer `PCCC_TT_ONGDUNG` tại tâm ống đứng ở MỖI mặt bằng tầng + chữ tên (vd `OD1`) cùng layer trong 1 m; thiếu tên thì khớp theo
   vị trí tương đối với gốc tầng ≤ 0,5 m (`TL_DS_ONG_DUNG`). Cùng tên ở hai tầng kề ⇒ một đoạn đứng dài = chênh cao tim ống.
-- **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). **Quy ước Z**: Z thật của đối tượng / XData `z`
-  mặc định là cao độ SO VỚI SÀN tầng; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối (plugin cảnh báo khi Z ≥ 0,5 chiều cao tầng mà chưa đổi).
+- **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). **Quy ước Z**: XData `z` (ống và đầu phun)
+  LUÔN là cao độ SO VỚI SÀN tầng. Z thật của đối tượng (Position.Z / toạ độ đỉnh) mặc định cũng so với sàn; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối
+  (chỉ áp cho Z thật, không áp cho XData `z`; plugin cảnh báo khi Z thật ≥ 0,5 chiều cao tầng mà chưa đổi, cho cả ống và đầu phun).
 - **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
 - **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng hoặc chân trục; không có ⇒ đầu ống DN lớn nhất. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
   tủ ở phần mạng không nối nguồn sprinkler).
@@ -267,6 +268,8 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
   "Số tia nước từ mỗi tủ không được lớn hơn 2" và gạch 3 "2 tia phun từ 2 tủ chữa cháy khác nhau" `[C74]`).
 - Họng CHUNG mạch: tại nút rẽ j, `P_j = max(P_sprinkler(j), P_họng(j))` — "Vì không thể có hai áp suất khác nhau tại một điểm, nên lấy giá trị áp suất lớn hơn" (B.2.11.3
   `[C28]`); áp nút lấy max, KHÔNG cộng [KBT:41]; từ j về nguồn `Q = Q_CT + QVT` (B.3.8 `[C40]`). Không có tủ trên bản vẽ ⇒ tủ ảo tại nguồn (TL_HONG_L_NHANH, TL_HONG_DZ).
+  Thuyết minh in hai vế: `P_sprinkler(j)` và `P_họng(j) = P_VT + Σ(a·QVT² + Δz)` trên nhánh c* → j, rồi `P(j) = max`. Giải mạng: j = c*, `P_họng(j) = P_VT`.
+  Tủ ảo: so tại nguồn, `P_họng = P_VT + a_nhánh·QVT² + Δz_nguồn`.
 - Họng RIÊNG mạch: ống sprinkler chỉ mang Q_CT; mạch họng tính riêng từ nguồn họng; PB = max(PB_sprinkler, PB_họng) + CẢNH BÁO "nếu bơm riêng thì xét riêng cột áp".
 
 ### Bước 9 — Đường về bơm (số trục)
@@ -300,7 +303,9 @@ Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = PB + P
 5. Vòng: `Q_cấp = Q_sp + QVT` (chung), mỗi đoạn `P += ΔP(cả Q ? Q_cấp : Q_cấp/2)`; sau đoạn vòng ĐẦU, chung mạch: `P = max(P, PVT)`. PJ = P.
 6. `PB = PJ + 0,2·(PJ − P1) + P_van + Z − PH`; `PB_m = 101,972·PB`; `Qbom = max(Q_sp + QVT, Q_min + n_t·q_min,tia + Q_ng)`; bể `= Qbom·3,6 + Q_ng·2·3,6` (cách web).
 **Sửa R4** (mặc định Có): chọn số đầu Ω từ bố trí (Stt/n, hoặc a_n·a_d, hoặc Ω_max + cảnh báo "cách cũ"); không cộng P_van trừ khi TS_CONG_P_VAN (B.3.13 đã gồm bộ điều khiển);
-bể `3,6·(t/60)·(Qbom − Q_ng) + 3,6·3·Q_ng`, t theo Bảng 1. Dải ghi chú: "Tính nhanh = lõi web (Excel mẫu). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100);
+bơm chung = tổng lưu lượng từng hệ (B.3.8 `[C40]`, như chế độ bản vẽ): `Qbom_trong = max(Q_sp + QVT; Q_min + n_t·q_min,tia)`, `Qbom = Qbom_trong + Q_ng`;
+bể `3,6·(t/60)·Qbom_trong + 3,6·t_ng·Q_ng` (t theo Bảng 1; t_ng = khoá JSON `nguong.t_ngoai_nha_h` = 3 h — H.1.3.3 `[C60]`).
+Khối lưu ý in ở ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào"): "Tính nhanh = lõi web (Excel mẫu). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100);
 cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định".
 
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
@@ -336,7 +341,8 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
   v_max · áp bộ điều khiển · áp họng · áp lớn nhất tủ / đầu. **Bảng PHƯƠNG ÁN** khi đã lưu ≥ 1 phương án.
 - **Màu**: xanh ĐẠT · vàng CẢNH BÁO · đỏ KHÔNG ĐẠT; cột Nguồn ở lưới tham số: xanh Bản vẽ, trắng Nhập, xám Mặc định, cam Thiếu.
 - **Nhãn nút**: số 1, 2, 3… theo thứ tự tính (đầu xa nhất của mỗi nhánh trước), TRÙNG giữa bảng, sơ đồ CAD và khung 3D; đoạn "<nút xa>-<nút gần>"; dòng về bơm B1, B2…;
-  bơm "B". Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét đứt + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
+  bơm "B". Khung 3D: nhấp nút / đoạn phần tính ⇒ hiện P, Q, z, DN, v và tô dòng bảng NÚT / ĐOẠN; chọn dòng bảng ⇒ tô nút / đoạn trên 3D
+  (đoạn nối theo nhãn đoạn; chữ "DN50" trên sơ đồ chỉ để vẽ). Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét đứt + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
 - **KHÔNG ĐẠT thì sửa gì:**
   - v > 10 m/s ⇒ tăng DN đúng đoạn đó (thẻ Đoạn ống).
   - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].

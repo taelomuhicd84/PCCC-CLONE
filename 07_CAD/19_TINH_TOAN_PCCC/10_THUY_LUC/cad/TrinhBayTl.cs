@@ -146,11 +146,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
             so.ThemBuoc(n4, "Lưu lượng họng", "QVT = n_t·q_t", "n_t tia; q_t l/s", h.SoTia + "·" + G(h.QTia, 3), V(kq.QVT, 3), "l/s", H + "Bảng H.5/H.6, H.7");
             so.ThemBuoc(n4, "Áp tại tủ", "PVT = P_lăng + K_p·q_t²·L/100", "K_p; L m (" + (h.ChiPhanVuot ? "phần vượt L_H7, H.2.7 CT1" : "toàn bộ vòi, quy tắc người dùng") + ")",
                 G(h.PLang, 3) + " + " + G(kp, 5) + "·" + G(h.QTia, 3) + "²·" + G(HongBom.LTinh(h), 2) + "/100", V(kq.PVT, 5), "MPa", H + "Bảng H.7; TCVN 4513:1988 6.19");
-            double pRe = double.NaN;
-            foreach (KqNut kn in kq.Nut) if (kn.Nut == kq.NutRe) pRe = kn.P;
-            so.ThemBuoc(n4, "So áp tại nút rẽ", "P(j) = max(P_sprinkler; P_họng) — không cộng, không tăng lưu lượng đầu", "P MPa",
-                "tủ " + NhanCua(nhan, kq.TuHong) + " rẽ tại nút " + NhanCua(nhan, kq.NutRe) + (kq.TuHong < 0 && !h.Rieng ? " (tủ ảo tại nguồn)" : "") + "; P_VT tại tủ = " + V(kq.PVT, 5),
-                (double.IsNaN(pRe) ? "" : "P(j) = " + V(pRe, 5) + " MPa — ") + (kq.HongThang ? "họng quyết định" : "sprinkler quyết định"), "", T + "B.2.11.3; [KBT:25, 41]");
+            string viTri = "tủ " + NhanCua(nhan, kq.TuHong) + " rẽ tại nút " + NhanCua(nhan, kq.NutRe) + (kq.TuHong < 0 && !h.Rieng ? " (tủ ảo tại nguồn)" : "");
+            string thay, ketQua;
+            if (!double.IsNaN(kq.PSpNutRe) && !double.IsNaN(kq.PHongNutRe))
+            {
+                double nhanh = kq.PHongNutRe - kq.PVT;   // Σ(a·QVT² + dz) nhánh c* → j
+                thay = viTri + "; P_sprinkler(j) = " + V(kq.PSpNutRe, 5) + "; P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + V(kq.PVT, 5) +
+                    (nhanh < 0 ? " − " : " + ") + V(Math.Abs(nhanh), 5) + " = " + V(kq.PHongNutRe, 5);
+                ketQua = "P(j) = max(" + V(kq.PSpNutRe, 5) + "; " + V(kq.PHongNutRe, 5) + ") = " + V(Math.Max(kq.PSpNutRe, kq.PHongNutRe), 5) + " MPa — " +
+                    (kq.PHongNutRe > kq.PSpNutRe ? "họng quyết định" : "sprinkler quyết định");
+            }
+            else
+            {
+                double pRe = double.NaN;
+                foreach (KqNut kn in kq.Nut) if (kn.Nut == kq.NutRe) pRe = kn.P;
+                thay = viTri + "; P_VT tại tủ = " + V(kq.PVT, 5);
+                ketQua = (double.IsNaN(pRe) ? "" : "P(j) = " + V(pRe, 5) + " MPa — ") + (kq.HongThang ? "họng quyết định" : "sprinkler quyết định");
+            }
+            so.ThemBuoc(n4, "So áp tại nút rẽ", "P(j) = max(P_sprinkler; P_họng) — không cộng, không tăng lưu lượng đầu", "P MPa", thay, ketQua, "", T + "B.2.11.3; [KBT:25, 41]");
             so.ThemBuoc(n4, "Quy ước số tia", "đặt cả n_t tia ở một tủ bất lợi (thiên an toàn)", "", "n_t = " + h.SoTia, "—", "",
                 "đơn giản hoá so với " + H + "H.2.11 CT2 (≤ 2 tia mỗi tủ, 2 tia từ 2 tủ)");
         }

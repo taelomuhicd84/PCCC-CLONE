@@ -13,7 +13,7 @@ public class Thu10_MangOng
     public static void Chay(ThuKiem k)
     {
         G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k);
-        G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k);
+        G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k);
     }
 
     // ===================== bộ dựng bản vẽ thử =====================
@@ -223,6 +223,8 @@ public class Thu10_MangOng
             k.So("G1b Qbom", k2.Qbom, 160.722396, 1e-6);
             k.Chu("G1b nhanh Qbom", k2.NhanhQbom, "Q_CT + QVT");
             k.Dung("G1b hong khong thang", !k2.HongThang);
+            k.Dung("G1b tủ ảo: sprinkler quyết định ⇒ P_sprinkler(j) = P nguồn ≥ P_họng(j)", Math.Abs(k2.PSpNutRe - k2.PNguon) <= 1e-12 && k2.PSpNutRe >= k2.PHongNutRe,
+                ThuKiem.In(k2.PSpNutRe) + "/" + ThuKiem.In(k2.PHongNutRe));
         }
         // G1c: P lăng 0,9 ⇒ họng thắng tại nguồn
         TsSoLieu s3 = CaMau.Mau(); s3.Hong.PLang = 0.9;
@@ -241,6 +243,12 @@ public class Thu10_MangOng
             double[] L = { 85, 44.3, 34, 4 };
             for (int i = 0; i < 4; i++) { double qd = i == 3 ? q : q / 2; pj += qd * qd * L[i] / (100 * 16940); }
             k.So("G1c PJ tinh tay", k3.PJ, pj, 1e-9);
+            // tủ ảo tại nguồn: so áp tại nguồn (j = nguồn), nhánh ảo L = 0, Δz = 0 ⇒ P_họng(j) = PVT
+            TrinhBayTl.DienSo(k3, m, d3, null);
+            BuocTinh sr = Buoc(k3, "So áp tại nút rẽ");
+            k.Chua("G1c thuyết minh: P_họng(j) = PVT (tủ ảo)", sr == null ? "" : sr.ThaySo, "P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + SoVn.Viet(pvt, 5));
+            k.So("G1c tủ ảo: P_họng(j) = PVT", k3.PHongNutRe, pvt, 1e-12);
+            k.So("G1c tủ ảo: max(…) = P nguồn", Math.Max(k3.PSpNutRe, k3.PHongNutRe), k3.PNguon, 1e-12);
             try
             {
                 TsKetQua ts = LoiTs.TinhThuyLuc(s3);
@@ -666,6 +674,17 @@ public class Thu10_MangOng
         k.Dung("G9d n la a hoac b", kq.NutM == na || kq.NutM == nb);
         k.So("G9d P nguon (max tai j tren nua chua j, sau j Q/2 + QVT)", kq.PNguon, mong, 1e-9);
         k.So("G9d QNguon = Q_CT + QVT", kq.QNguon, Q + qvt, 1e-9);
+        // so áp tại nút rẽ j: P_sprinkler(j) (nửa chứa j, ½ Q) và P_họng(j) tính tay, thuyết minh in cả hai số + max (REVIEW 2a việc 4)
+        double pjSp = c[0] + (kq.NutM == nb ? 10 : 30) / (100 * kt) * Q * Q / 4;
+        TrinhBayTl.DienSo(kq, m, dv, null);
+        BuocTinh sr = Buoc(kq, "So áp tại nút rẽ");
+        k.Chua("G9d thuyết minh: P_sprinkler(j) số tay", sr == null ? "" : sr.ThaySo, "P_sprinkler(j) = " + SoVn.Viet(pjSp, 5));
+        k.Chua("G9d thuyết minh: P_họng(j) = P_VT + … = số tay", sr == null ? "" : sr.ThaySo, "P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + SoVn.Viet(pvt, 5));
+        k.Chua("G9d thuyết minh: P_họng(j) kết quả", sr == null ? "" : sr.ThaySo, " = " + SoVn.Viet(ph, 5));
+        k.Chua("G9d thuyết minh: P(j) = max(…; …) = …", sr == null ? "" : sr.KetQua, "P(j) = max(" + SoVn.Viet(pjSp, 5) + "; " + SoVn.Viet(ph, 5) + ") = " + SoVn.Viet(Math.Max(pjSp, ph), 5));
+        k.So("G9d P_sprinkler(j) = số tay", kq.PSpNutRe, pjSp, 1e-9);
+        k.So("G9d P_họng(j) = số tay", kq.PHongNutRe, ph, 1e-9);
+        k.So("G9d max(…) = P(j) trong giải", Math.Max(kq.PSpNutRe, kq.PHongNutRe), PN(kq, kq.NutRe), 1e-9);
         // giải mạng: PVT thắng ⇒ mọi áp nút dời đều, q_i giữ
         DauVaoMang d2 = Dv("1", 0.08, 1, 6, Kg(5.6)); d2.Q1 = 1.2; d2.LuonGiaiMang = true;
         HongTl h2 = new HongTl(); h2.SoTia = 1; h2.QTia = 2.6; h2.PLang = 0.6; h2.LVoiThuc = 20; h2.Kp = 0.012; h2.Dn = 50; d2.Hong = h2;
@@ -681,6 +700,12 @@ public class Thu10_MangOng
         }
         k.Dung("G9d giai mang: moi dau doi cung mot luong > 0", lech > 0 && mx <= 1e-12, "lech " + ThuKiem.In(lech) + " sai " + ThuKiem.In(mx));
         k.So("G9d giai mang: P tai van = PVT", PN(k2, k2.TuHong), pvt, 1e-9);
+        TrinhBayTl.DienSo(k2, m2, d2, null);
+        BuocTinh s2 = Buoc(k2, "So áp tại nút rẽ");
+        k.Chua("G9d giai mang: thuyết minh P_họng(j) = PVT", s2 == null ? "" : s2.ThaySo, "P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + SoVn.Viet(pvt, 5));
+        k.So("G9d giai mang: P_họng(j) = PVT (j = c*)", k2.PHongNutRe, pvt, 1e-12);
+        k.Dung("G9d giai mang: họng thắng ⇒ P_họng(j) > P_sprinkler(j)", k2.PHongNutRe > k2.PSpNutRe, ThuKiem.In(k2.PSpNutRe));
+        k.So("G9d giai mang: max(…) = P(j) trong giải", Math.Max(k2.PSpNutRe, k2.PHongNutRe), PN(k2, k2.NutRe), 1e-9);
     }
 
     // ===================== G9e Hình B.1 C (hàng nối cả hai nhánh vòng) =====================
@@ -931,6 +956,26 @@ public class Thu10_MangOng
         k.Dung("G12 K17 canh bao (T1 > 0,45)", k17 != null && k17.Muc == MucDat.CanhBao, k17 == null ? "" : k17.GiaTri);
         k.Dung("G12 K14 nut re tren DN50", k14 != null && k14.Muc == MucDat.CanhBao, k14 == null ? "" : k14.GiaTri);
         k.Dung("G12 K16 SoTia 3", k16 != null && k16.Muc == MucDat.CanhBao);
+        BuocTinh sr = Buoc(kq, "So áp tại nút rẽ");
+        k.Dung("G12 cây: P_sprinkler(j), P_họng(j) hữu hạn", !double.IsNaN(kq.PSpNutRe) && !double.IsNaN(kq.PHongNutRe));
+        k.So("G12 cây: max(P_sprinkler(j); P_họng(j)) = P(j) trong giải", Math.Max(kq.PSpNutRe, kq.PHongNutRe), PN(kq, kq.NutRe), 1e-9);
+        k.Chua("G12 cây: thuyết minh in P_sprinkler(j)", sr == null ? "" : sr.ThaySo, "P_sprinkler(j) = " + SoVn.Viet(kq.PSpNutRe, 5));
+        k.Chua("G12 cây: thuyết minh in P_họng(j)", sr == null ? "" : sr.ThaySo, " = " + SoVn.Viet(kq.PHongNutRe, 5));
+        // họng quyết định trên cây (P lăng 0,9): P_họng(j) tính tay = PVT + a·QVT² + Δz nhánh 0,5 m ngang + 1,2 m đứng DN50
+        DauVaoMang d4 = Dv("1", 0.08, 1, 6, Kg(5.6)); d4.Q1 = 1.2; d4.Hong = HongMau(3); d4.Hong.PLang = 0.9;
+        MangOng m4; KetQuaMang k4 = Tinh(HaiTu(), d4, out m4);
+        k.Dung("G12 P lăng 0,9: không lỗi, họng thắng", k4.Loi.Count == 0 && k4.HongThang, Loi(k4));
+        if (k4.Loi.Count == 0)
+        {
+            double ph4 = 0.9 + 0.012 * 2.6 * 2.6 * 20 / 100 + 1.7 / (100 * 135) * Math.Pow(3 * 2.6, 2) + 1.2 / 100;
+            TrinhBayTl.DienSo(k4, m4, d4, null);
+            BuocTinh s4 = Buoc(k4, "So áp tại nút rẽ");
+            k.Chua("G12 P lăng 0,9: thuyết minh P_họng(j) số tay", s4 == null ? "" : s4.ThaySo, "P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + SoVn.Viet(0.9 + 0.012 * 2.6 * 2.6 * 20 / 100, 5));
+            k.Chua("G12 P lăng 0,9: thuyết minh P(j) = max(…) = P_họng(j)", s4 == null ? "" : s4.KetQua, "; " + SoVn.Viet(ph4, 5) + ") = " + SoVn.Viet(ph4, 5));
+            k.So("G12 P lăng 0,9: P(j) trong giải = P_họng(j) tính tay", PN(k4, k4.NutRe), ph4, 1e-9);
+            k.So("G12 P lăng 0,9: P_họng(j) = tính tay", k4.PHongNutRe, ph4, 1e-9);
+            k.Dung("G12 P lăng 0,9: họng quyết định ⇒ P_họng(j) > P_sprinkler(j)", k4.PHongNutRe > k4.PSpNutRe, ThuKiem.In(k4.PSpNutRe));
+        }
         // mạch riêng: thành phần riêng + nguồn họng
         B b = new B();
         b.Chuoi(0, 0, 0, 0, -1, new double[] { 1.5, 3 }, new int[] { 25, 25 }, null);
@@ -949,6 +994,8 @@ public class Thu10_MangOng
         DauVaoMang d3 = Dv("1", 0.08, 1, 6, Kg(5.6)); d3.Q1 = 1.2;
         MangOng m3; KetQuaMang k3 = Tinh(b, d3, out m3);
         k.Dung("G12 rieng: PB = max(PB_sp, PB_VT) >= PB_sp", k3.Loi.Count == 0 && k2.PB >= k3.PB - 1e-12 && k2.PB > k3.PB, ThuKiem.In(k2.PB) + " / " + ThuKiem.In(k3.PB));
+        k.Dung("G12 họng riêng / không họng: P_sprinkler(j), P_họng(j) = NaN", double.IsNaN(k2.PSpNutRe) && double.IsNaN(k2.PHongNutRe) && double.IsNaN(k3.PSpNutRe) && double.IsNaN(k3.PHongNutRe),
+            ThuKiem.In(k2.PSpNutRe) + "/" + ThuKiem.In(k2.PHongNutRe) + " · " + ThuKiem.In(k3.PSpNutRe) + "/" + ThuKiem.In(k3.PHongNutRe));
     }
 
     // ===================== G13 bơm, bể =====================
@@ -1333,5 +1380,29 @@ public class Thu10_MangOng
         b.Ong(0, 0, 0, 1500000, 1500000, 100);
         m = DungDoThi.Dung(b.dq, DauVaoMang.MacDinhQuet());
         k.Dung("G20 P9 ống 1,5e6 m (sai đơn vị) ⇒ dừng, báo INSUNITS", CoChu(m.CanhBao, "INSUNITS"), string.Join(" | ", m.CanhBao.ToArray()));
+    }
+
+    // ===================== G21 cao độ tấm phun theo nguồn Z của đầu (KE_HOACH 4.2 bước 1 + 4; REVIEW 2a việc 3) =====================
+    static double ZDauCua(MangOng m, string h) { int i = NutH(m, h); return i < 0 ? double.NaN : m.Nut[i].ZDau; }
+    static DauTho DauCuoi(B b) { return b.dq.Dau[b.dq.Dau.Count - 1]; }
+
+    static void G21(ThuKiem k)
+    {
+        // tầng 2 sàn 3,6 m; ống chưa có Z (tim ống 0,3 m); đầu XData z 0,3 (so với SÀN) và đầu Z thật 3,9 (Position.Z)
+        B b = new B(); b.Tang(1, "2", 3.6, 0.3);
+        b.Ong(1, 0, 0, 10, 0, 50);
+        string hx = b.Dau(1, 5, 0); DauTho dx = DauCuoi(b); dx.Z = 0.3; dx.NguonZ = "xdata";
+        string hz = b.Dau(1, 10, 0); DauTho dz = DauCuoi(b); dz.Z = 3.9; dz.NguonZ = "z";
+        DauVaoMang tuyet = DauVaoMang.MacDinhQuet(); tuyet.ZThatTuyetDoi = true;
+        MangOng m = DungDoThi.Dung(b.dq, tuyet);
+        k.So("G21 TL_Z_THAT tuyệt đối: đầu XData z 0,3 ⇒ ZDau = 3,6 + 0,3 (XData luôn so với sàn)", ZDauCua(m, hx), 3.9, 1e-12);
+        k.So("G21 TL_Z_THAT tuyệt đối: đầu Z thật 3,9 ⇒ ZDau 3,9", ZDauCua(m, hz), 3.9, 1e-12);
+        m = DungDoThi.Dung(b.dq, DauVaoMang.MacDinhQuet());
+        k.So("G21 so với sàn: đầu XData z 0,3 ⇒ 3,9", ZDauCua(m, hx), 3.9, 1e-12);
+        k.So("G21 so với sàn: đầu Z thật 3,9 ⇒ 3,6 + 3,9", ZDauCua(m, hz), 7.5, 1e-12);
+        k.Dung("G21 so với sàn: đầu Z thật 3,9 ≥ ½ cao tầng ⇒ cảnh báo TUYỆT ĐỐI", CoChu(m.CanhBao, "TUYỆT ĐỐI"), string.Join(" | ", m.CanhBao.ToArray()));
+        dz.Z = double.NaN; dx.Z = 3.0;
+        m = DungDoThi.Dung(b.dq, DauVaoMang.MacDinhQuet());
+        k.Dung("G21 đầu XData z 3,0: không cảnh báo TUYỆT ĐỐI (chỉ Z thật)", !CoChu(m.CanhBao, "TUYỆT ĐỐI"), string.Join(" | ", m.CanhBao.ToArray()));
     }
 }

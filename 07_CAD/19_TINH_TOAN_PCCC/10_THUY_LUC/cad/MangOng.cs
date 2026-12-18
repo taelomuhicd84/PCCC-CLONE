@@ -10,6 +10,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KtGhiDe = double.NaN; public bool BoQua; public string Layer = "";
         public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
     public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
+        public string NguonZ = ""; /* "xdata" | "z" | "" — như DoanTho: ZThatTuyetDoi chỉ áp cho "z" */
         public string NguonK = ""; /* "xdata" "thuoc_tinh" "" */ public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
     public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
@@ -133,6 +134,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> DsTuVuot = new List<string>(), DsDauVuot = new List<string>(); // "handle: P MPa" — K10, K17 / K6b
         public int TuHong = -1, NutRe = -1;                     // tủ họng bất lợi, nút rẽ họng
         public bool HongThang;                                  // áp yêu cầu của họng lớn hơn tại nút rẽ
+        public double PSpNutRe = double.NaN, PHongNutRe = double.NaN; // MPa, hai vế đem so tại nút rẽ j (tủ ảo: j = nguồn): P_sprinkler(j) trước khi so,
+                                                                // P_họng(j) = PVT + Σ(a·QVT² + dz) nhánh c*→j; P(j) = max. NaN = không so (không họng / họng riêng)
         public List<KqNut> Nut = new List<KqNut>();             // chỉ phần tính, thứ tự tính (mục 4.9)
         public List<KqDoan> Doan = new List<KqDoan>();
         public List<string> PhuongAnDauChuDao = new List<string>(); // so sánh ứng viên (mục 4.6)

@@ -855,6 +855,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     // so áp tại nút rẽ: P_hong > P ⇒ lấy P_hong, chuỗi kiểm soát chuyển sang nhánh họng (B.2.11.3; [KBT:41])
                     void SoHong(ref double p, ref Chuoi ch)
                     {
+                        kq.PSpNutRe = p; kq.PHongNutRe = PHong;
                         if (PHong > p)
                         {
                             p = PHong;
@@ -941,6 +942,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     public void TaiNguon()
                     {
                         if (mg.b.hg == null || !mg.b.chung || !mg.b.tuAo) return;
+                        kq.PSpNutRe = P; kq.PHongNutRe = mg.b.rCStar;
                         if (mg.b.rCStar > P)
                         {
                             P = mg.b.rCStar;
@@ -1000,8 +1002,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (b.hg != null && b.chung)
                     {
                         double thieu = 0;
-                        if (cStarTrongMang) { thieu = b.pvt - P[cuc[b.cStar]]; kq.TuHong = b.cStar; kq.NutRe = b.cStar; qNg = qct + b.qvt; }
-                        else if (b.tuAo) { thieu = b.rCStar - pNg; qNg = qct + b.qvt; }
+                        // so tại j = c* (tủ trong mạng, nhánh rỗng ⇒ P_họng(j) = PVT) hoặc tại nguồn (tủ ảo): P(j) = P_sp + max(0; thiếu) = max(P_sp; P_họng)
+                        if (cStarTrongMang) { thieu = b.pvt - P[cuc[b.cStar]]; kq.TuHong = b.cStar; kq.NutRe = b.cStar; qNg = qct + b.qvt; kq.PSpNutRe = P[cuc[b.cStar]]; kq.PHongNutRe = b.pvt; }
+                        else if (b.tuAo) { thieu = b.rCStar - pNg; qNg = qct + b.qvt; kq.PSpNutRe = pNg; kq.PHongNutRe = b.rCStar; }
                         if (thieu > 0) { for (int i = 0; i < P.Length; i++) P[i] += thieu; pNg += thieu; hongThang = true; }
                     }
                     kq.NutE = -1; kq.NutM = -1; kq.NutS = -1;

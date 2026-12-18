@@ -70,37 +70,13 @@ namespace TKPCCC.TinhToan
             Invalidate();
         }
 
-        /// Nhãn nút (Nhan3 KhungTron) hoặc trung điểm Net3 có Nhan gần p nhất trong 6 px; không ⇒ null.
+        /// Nhãn nút (Nhan3 KhungTron) hoặc Ma (nhãn bảng ĐOẠN) của Net3 gần p nhất trong 6 px; không ⇒ null.
         public string TimGan(Point p)
         {
-            if (mh == null) return null;
-            int day = ClientRectangle.Bottom;
-            string tot = null;
-            double dTot = BAN_KINH_CHON * BAN_KINH_CHON + 1e-9;
-            foreach (Nhan3 t in mh.Nhan)
-            {
-                if (!t.KhungTron || string.IsNullOrEmpty(t.Chu)) continue;
-                double d = KhoangCach2(t.X, t.Y, t.Z, p, day);
-                if (d <= dTot) { dTot = d; tot = t.Chu; }
-            }
-            foreach (Net3 n in mh.Net)
-            {
-                if (string.IsNullOrEmpty(n.Nhan)) continue;
-                double d = KhoangCach2((n.X1 + n.X2) / 2, (n.Y1 + n.Y2) / 2, (n.Z1 + n.Z2) / 2, p, day);
-                if (d < dTot) { dTot = d; tot = n.Nhan; }
-            }
-            return tot;
+            return VeGdi.TimGan(mh, pc, ClientRectangle.Bottom, p.X, p.Y, BAN_KINH_CHON);
         }
 
-        double KhoangCach2(double x, double y, double z, Point p, int day)
-        {
-            double u, v;
-            pc.Chieu(x, y, z, out u, out v);
-            double dx = u - p.X, dy = (day - v) - p.Y;
-            return dx * dx + dy * dy;
-        }
-
-        /// Tô nổi nút / đoạn có nhãn đó (vòng tròn đỏ); null ⇒ bỏ tô.
+        /// Tô nổi nút / đoạn (Net3.Ma) có nhãn đó (vòng tròn đỏ); null ⇒ bỏ tô.
         public void ToSang(string nhan)
         {
             sang = string.IsNullOrEmpty(nhan) ? null : nhan;
@@ -160,7 +136,7 @@ namespace TKPCCC.TinhToan
                     if (t.KhungTron && t.Chu == sang) VongDo(g, p, t.X, t.Y, t.Z, day, 12);
                 foreach (Net3 n in mh.Net)
                 {
-                    if (n.Nhan != sang) continue;
+                    if (n.Ma != sang) continue; // sang khác rỗng ⇒ Ma rỗng không bao giờ tô
                     double u1, v1, u2, v2;
                     pc.Chieu(n.X1, n.Y1, n.Z1, out u1, out v1);
                     pc.Chieu(n.X2, n.Y2, n.Z2, out u2, out v2);

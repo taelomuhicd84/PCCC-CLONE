@@ -194,7 +194,8 @@ namespace TKPCCC
                 DauTho d = new DauTho();
                 d.Handle = br.Handle.ToString(); d.Tang = t; TT_HeChung(dq, t, p, out d.X, out d.Y); d.Ma = ma ?? "";
                 double z = TT_SoXd(xd, "z");
-                d.Z = !double.IsNaN(z) ? z : (Math.Abs(p.Z) > 1e-9 ? p.Z * dq.HeSoMet : double.NaN);
+                if (!double.IsNaN(z)) { d.Z = z; d.NguonZ = "xdata"; }
+                else if (Math.Abs(p.Z) > 1e-9) { d.Z = p.Z * dq.HeSoMet; d.NguonZ = "z"; }
                 string m = (ma ?? "").ToUpperInvariant();
                 d.Huong = m.EndsWith("_UP", StringComparison.Ordinal) ? 1 : m.EndsWith("_SIDE", StringComparison.Ordinal) ? 2 : 0;
                 double k = TT_SoXd(xd, "k");

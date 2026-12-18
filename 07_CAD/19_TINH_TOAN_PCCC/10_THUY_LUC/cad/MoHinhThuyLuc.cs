@@ -13,7 +13,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool coKq = kq != null && kq.Loi.Count == 0;
             Dictionary<int, double> nang = NangTang(m, dzTang);
             HashSet<int> doanTinh = new HashSet<int>();
-            if (coKq) foreach (KqDoan d in kq.Doan) if (d.Doan >= 0) doanTinh.Add(d.Doan);
+            Dictionary<int, string> maDoan = new Dictionary<int, string>(); // Net3.Ma = nhãn bảng ĐOẠN; đoạn 2 dòng (khối vòng) lấy dòng đầu
+            if (coKq) foreach (KqDoan d in kq.Doan) if (d.Doan >= 0) { doanTinh.Add(d.Doan); if (!maDoan.ContainsKey(d.Doan)) maDoan[d.Doan] = d.Nhan; }
             HashSet<int> dauHd = new HashSet<int>();
             if (coKq) foreach (int h in kq.DauHoatDong) dauHd.Add(h);
 
@@ -24,7 +25,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 NutMang a = m.Nut[d.Tu], b = m.Nut[d.Toi];
                 Net3 n = new Net3();
                 n.X1 = a.X; n.Y1 = a.Y; n.Z1 = a.Z + Nang(nang, a.Tang); n.X2 = b.X; n.Y2 = b.Y; n.Z2 = b.Z + Nang(nang, b.Tang);
-                if (coKq && doanTinh.Contains(d.Id)) { n.Lop = "PCCC_TT_SD_ONG_DN" + d.Dn; n.Mau = MauDn(d.Dn); n.Dam = true; }
+                if (coKq && doanTinh.Contains(d.Id)) { n.Lop = "PCCC_TT_SD_ONG_DN" + d.Dn; n.Mau = MauDn(d.Dn); n.Dam = true; n.Ma = maDoan[d.Id]; }
                 else if (coKq) { n.Lop = "PCCC_TT_SD_ONG_KHAC"; n.Mau = 8; }
                 else if (d.Dn <= 0) { n.Lop = "PCCC_TT_SD_ONG_THIEU_DN"; n.Mau = 30; }
                 else { n.Lop = "PCCC_TT_SD_ONG_DN" + d.Dn; n.Mau = MauDn(d.Dn); }

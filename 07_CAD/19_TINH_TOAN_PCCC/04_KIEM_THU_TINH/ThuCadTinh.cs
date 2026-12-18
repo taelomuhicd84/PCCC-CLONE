@@ -22,6 +22,7 @@ namespace TKPCCC.ThuTinh
     {
         const string APP = "TKPCCC_TT";
         Database db; Transaction tr; BlockTableRecord ms;
+        string zDau;   // ca C2: XData "z=<zDau>" trên mọi đầu phun; null = không gắn
 
         [CommandMethod("THU_TT_DUNG")]
         public void Dung()
@@ -41,7 +42,8 @@ namespace TKPCCC.ThuTinh
                 }
                 db = doc.Database;
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
-                string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : "C";
+                string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
+                zDau = null;
                 string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";
                 Environment.SetEnvironmentVariable(PhienThuyLuc.BIEN_THAM_SO, Path.Combine(goc, "04_KIEM_THU_TINH", "ca", fileCa + ".json"));
                 XoaPhien();
@@ -60,6 +62,7 @@ namespace TKPCCC.ThuTinh
                         case "B3": CaB(false, true); break;
                         case "C1": Tt1(0, true); break;
                         case "C": CaC(); break;
+                        case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
@@ -160,14 +163,21 @@ namespace TKPCCC.ThuTinh
             Them(p);
         }
 
-        void ChenKhoi(string ten, double x, double y)
+        BlockReference ChenKhoi(string ten, double x, double y)
         {
             BlockReference br = new BlockReference(new Point3d(x, y, 0), Khoi(ten));
             br.Layer = "0";
             Them(br);
+            return br;
         }
 
-        void Dau(double x, double y) { ChenKhoi("SPR_DAU_DOWN", x, y); }
+        void Dau(double x, double y)
+        {
+            BlockReference br = ChenKhoi("SPR_DAU_DOWN", x, y);
+            if (zDau != null)
+                br.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP),
+                                            new TypedValue((int)DxfCode.ExtendedDataAsciiString, "z=" + zDau));
+        }
         void Van(double x, double y) { ChenKhoi("SPR_VAN_BD", x, y); }
 
         void OngDung(double x, double y, string ten, int dn)
@@ -254,6 +264,7 @@ namespace TKPCCC.ThuTinh
         }
 
         // C: TT1 ở tầng 2 (gốc 100 m, 0; sàn +3,6 m), ống đứng OD1 DN50 tại chân ống chính; tầng 1 chỉ có chân ống đứng + cụm van (nguồn)
+        // C2: như C, mọi đầu có XData z=0 (so với SÀN) + ca\C2.json TL_Z_THAT "Tuyệt đối" ⇒ cao độ tấm phun vẫn = sàn 3,6 m như C (DauTho.NguonZ "xdata")
         void CaC()
         {
             Tt1(100000, false);

@@ -59,6 +59,7 @@ namespace TKPCCC.TinhToan
     public class SoTinh
     {
         public string TieuDe, HangMuc, BanVe, CheDo;     // CheDo: "Theo bản vẽ" | "Tính nhanh"
+        public string LuuYDau = "";                     // khối lưu ý in ở ĐẦU thuyết minh (sau dòng Chế độ); "" = không in
         public DateTime Luc = DateTime.Now;
         public List<ThamSo> DsThamSo = new List<ThamSo>();
         public List<BuocTinh> Buoc = new List<BuocTinh>();

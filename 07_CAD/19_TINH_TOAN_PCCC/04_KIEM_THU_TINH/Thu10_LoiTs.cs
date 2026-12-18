@@ -769,7 +769,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool coVanToc = false;
             foreach (PhepKiem p in so.Kiem) if (p.CanCu.Contains("B.1.9") && p.Muc == MucDat.KhongDat) coVanToc = true;
             k.Dung("P-TB phép kiểm vận tốc KHÔNG ĐẠT (B.1.9)", coVanToc);
-            k.Dung("P-TB ghi chú khác biệt tính nhanh", so.GhiChu.Count > 0 && so.GhiChu[0].Contains("101,972"));
+            // thiết kế mục 1.3: ghi chú khác biệt tính nhanh ở MỤC ĐẦU thuyết minh (sau dòng "Chế độ", trước "1. Số liệu vào"), không ở cuối sau Kết luận
+            string htm = ThuyetMinhHtml.Tao(so, null);
+            int iCd = htm.IndexOf("Chế độ: Tính nhanh", StringComparison.Ordinal), iLy = htm.IndexOf("101,972", StringComparison.Ordinal),
+                iSl = htm.IndexOf("1. Số liệu vào", StringComparison.Ordinal);
+            k.Dung("P-TB ghi chú khác biệt tính nhanh ở đầu thuyết minh (sau Chế độ, trước 1. Số liệu vào)", iCd >= 0 && iLy > iCd && iLy < iSl,
+                "Chế độ@" + iCd + ", 101,972@" + iLy + ", 1. Số liệu vào@" + iSl);
+            bool gcCu = false; foreach (string g0 in so.GhiChu) if (g0.Contains("101,972")) gcCu = true;
+            k.Dung("P-TB ghi chú khác biệt nằm ở LuuYDau, không ở GhiChu", so.LuuYDau.Contains("101,972") && !gcCu, so.LuuYDau);
+            k.Chu("P-TB CheDo giữ \"Tính nhanh\"", so.CheDo, "Tính nhanh");
             TsSoLieu g = CaMau.Goc(); g.SuaR4 = true; g.Nhom = "Nhóm 5";
             SoTinh s2 = TrinhBayTs.Tao(g, LoiTs.TinhThuyLuc(g), null);
             bool tt = false;

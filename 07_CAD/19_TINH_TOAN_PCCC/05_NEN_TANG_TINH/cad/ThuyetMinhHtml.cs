@@ -22,6 +22,7 @@ namespace TKPCCC.TinhToan
             h.Append("Bản vẽ: ").Append(M(string.IsNullOrEmpty(so.BanVe) ? "(không có — tính không theo bản vẽ)" : so.BanVe)).Append("<br>")
              .Append("Ngày tính: ").Append(so.Luc.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)).Append("<br>")
              .Append("Chế độ: ").Append(M(string.IsNullOrEmpty(so.CheDo) ? "—" : so.CheDo)).Append("</p>\n");
+            if (!string.IsNullOrEmpty(so.LuuYDau)) h.Append("<blockquote id=\"luu-y\" class=\"canh-bao\"><b>Lưu ý:</b> ").Append(Dong(so.LuuYDau)).Append("</blockquote>\n");
 
             // 1 Số liệu vào
             h.Append("<h2 id=\"so-lieu-vao\">1. Số liệu vào</h2>\n");

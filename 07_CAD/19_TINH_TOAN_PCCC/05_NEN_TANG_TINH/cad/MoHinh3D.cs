@@ -5,7 +5,8 @@ using System.Collections.Generic;
 
 namespace TKPCCC.TinhToan
 {
-    public class Net3 { public double X1, Y1, Z1, X2, Y2, Z2; public string Lop = ""; public short Mau = 7; public bool Dam; public string Nhan = ""; }
+    public class Net3 { public double X1, Y1, Z1, X2, Y2, Z2; public string Lop = ""; public short Mau = 7; public bool Dam; public string Nhan = ""; /* chữ vẽ ("DN50") */
+        public string Ma = ""; /* khoá nối dòng bảng (nhãn đoạn "1-2"); "" = không nối */ }
     public class KyHieu3 { public double X, Y, Z; public string Loai = ""; /* "DAU_XUONG" "DAU_LEN" "DAU_NGANG" "NGUON" "HONG" "ONGDUNG" */ public string Lop = ""; public short Mau = 7; public bool Dam; }
     public class Nhan3 { public double X, Y, Z; public string Chu = ""; public string Lop = ""; public short Mau = 7; public bool KhungTron; /* vòng tròn quanh số nút */ }
     public class VungDaGiac3 { public List<double[]> Dinh = new List<double[]>(); /* {x,y,z} */ public string Lop = ""; public short Mau = 2; public string Nhan = ""; }

@@ -114,22 +114,25 @@ if ($k.Count -eq 3) {
   Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'giai_mang') "B3 hang noi hai nhanh vong: giai_mang" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai)"
 } else { Kiem $false "B KQ" "co $($k.Count) dong KQ, mong 3" }
 
-# ===== Lan 3: C1 (TT1 mot tang), C (hai tang), H (duong hop thoai) =====
+# ===== Lan 3: C1 (TT1 mot tang), C (hai tang), H (duong hop thoai), C2 (C + dau XData z=0, TL_Z_THAT Tuyet doi) =====
 $d3 = Chay 'c' (@('THU_TT_DUNG', 'C1', 'PCCC_TT_THUYLUC') + $moi1 + @('') +
   @('PCCC_TT_VUNG', 'DaGiac', '-1000,-5000', '1000,-5000', '1000,5000', '-1000,5000', '', 'PCCC_TT_THUYLUC') + $giu +
   @('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC') + $hai +
   @('THU_TT_DUNG', 'C', 'PCCC_TT_TANG', '-5000,-10000', '30000,10000', '0,0', 'PCCC_TT_TANG', '95000,-10000', '130000,10000', '100000,0',
-    'THU_TT_DUNG', 'HOPTHOAI', 'PCCC_TT_THUYLUC', 'THU_TT_DUNG', 'TRANGTHAI'))
+    'THU_TT_DUNG', 'HOPTHOAI', 'PCCC_TT_THUYLUC', 'THU_TT_DUNG', 'TRANGTHAI') +
+  @('THU_TT_DUNG', 'C2', 'PCCC_TT_THUYLUC') + $hai)
 $k = Dong $d3 'KQ'; $q = Dong $d3 'QUET'; $tg = Dong $d3 'TANG'
-if ($k.Count -eq 4 -and $q.Count -eq 4) {
-  $c1 = Kq $k[0]; $c1g = Kq $k[1]; $c = Kq $k[2]; $hh = Kq $k[3]
+if ($k.Count -eq 5 -and $q.Count -eq 5) {
+  $c1 = Kq $k[0]; $c1g = Kq $k[1]; $c = Kq $k[2]; $hh = Kq $k[3]; $c2 = Kq $k[4]
   Kiem (Gan $c1g.pnguon 0.135091 1e-5) "C1 TT1 (vung bao 4 dau) pnguon = 0,135091 (tinh tay 10_THUY_LUC.md muc 7)" "thuc=$($c1g.pnguon)"
   Kiem ((Truong $q[2] 'tang') -eq '2' -and (Truong $q[2] 'ong_dung') -eq '1') "C QUET tang=2 ong_dung=1" $q[2]
   $mong = $c1.pnguon + 0.036 + $c.qct * $c.qct * 3.6 / (100 * $KT50)
   Kiem (@($c.loi).Count -eq 0 -and (Gan $c.pnguon $mong 1e-6)) "C pnguon - pnguon(mot tang) = 0,036 + Q^2*3,6/(100*K_T DN50)" "thuc=$($c.pnguon) mong=$mong loi=$(@($c.loi) -join '; ')"
   Kiem ($tg.Count -eq 2 -and $tg[0] -match 'chi=0 ' -and $tg[1] -match 'chi=1 ') "H PCCC_TT_TANG chi=0, chi=1" ($tg -join '; ')
   Kiem ((Truong $q[3] 'tang') -eq '2' -and (Gan $hh.pnguon $c.pnguon 1e-9) -and (Gan $hh.qct $c.qct 1e-9) -and (Gan $hh.pb $c.pb 1e-9)) "H duong hop thoai: QUET tang=2, KQ trung ca C" "pn $($hh.pnguon) / $($c.pnguon)"
-} else { Kiem $false "C/H KQ" "co $($k.Count) dong KQ, $($q.Count) dong QUET (mong 4, 4)" }
+  # XData z cua dau luon so voi SAN (KE_HOACH 4.2 buoc 1 + 4): TL_Z_THAT Tuyet doi khong ap => tam phun = san 3,6 m nhu C (ma cu: z = 0 tuyet doi, pnguon lech ~0,036)
+  Kiem (@($c2.loi).Count -eq 0 -and (Gan $c2.pnguon $c.pnguon 1e-9) -and (Gan $c2.pb $c.pb 1e-9)) "C2 dau XData z=0 + TL_Z_THAT Tuyet doi: KQ trung ca C" "pn $($c2.pnguon) / $($c.pnguon) loi=$(@($c2.loi) -join '; ')"
+} else { Kiem $false "C/H KQ" "co $($k.Count) dong KQ, $($q.Count) dong QUET (mong 5, 5)" }
 $tt = DongThu $d3 'TRANGTHAI'
 Kiem ($tt.Count -eq 1 -and $tt[0] -match 'TuHopThoai=False') "H sau lenh TuHopThoai = false" ($tt -join '; ')
 

@@ -12,7 +12,36 @@ public class Thu10_Phien
         BangPa(k);
         TangLech(k);
         SuaDungVaGiuNhap(k);
+        MoHinhNoiBang(k);
         Xoa();
+    }
+
+    // mục 5.5: nhấp đoạn trên 3D ⇒ tô dòng bảng ĐOẠN — Net3.Ma (khoá nối) phải là nhãn KqDoan ("1-2"), Nhan giữ "DN.." để vẽ chữ (mục 5.2)
+    static void MoHinhNoiBang(ThuKiem k)
+    {
+        Xoa();
+        Mo("phien_a.dwg");
+        KetQuaMang kq = PhienThuyLuc.Tinh();
+        if (!k.Dung("P-3D tính không lỗi", kq.Loi.Count == 0, kq.Loi.Count > 0 ? kq.Loi[0] : "")) return;
+        Dictionary<int, string> nhanDoan = new Dictionary<int, string>();
+        foreach (KqDoan d in kq.Doan) if (d.Doan >= 0 && !nhanDoan.ContainsKey(d.Doan)) nhanDoan[d.Doan] = d.Nhan;
+        MoHinh3D mh = PhienThuyLuc.MoHinh;
+        HashSet<string> nhan = new HashSet<string>(nhanDoan.Values), ma = new HashSet<string>();
+        string sai = ""; int soTinh = 0, soDn = 0;
+        foreach (Net3 n in mh.Net)
+        {
+            if (!string.IsNullOrEmpty(n.Nhan)) { if (n.Nhan.StartsWith("DN")) soDn++; else sai += "Nhan '" + n.Nhan + "' | "; }
+            if (!n.Dam) { if (n.Ma != "") sai += "ngoài phần tính Ma '" + n.Ma + "' | "; continue; } // Dam = đoạn thuộc phần tính
+            soTinh++;
+            if (!nhan.Contains(n.Ma)) sai += "Ma '" + n.Ma + "' | ";
+            else ma.Add(n.Ma);
+        }
+        k.Dung("P-3D mọi đoạn phần tính có Ma = nhãn bảng ĐOẠN, Nhan rỗng hoặc DN..", soTinh == nhanDoan.Count && soTinh > 0 && soDn > 0 && sai == "",
+            soTinh + " nét / " + nhanDoan.Count + " đoạn; " + soDn + " chữ DN; " + sai);
+        k.Dung("P-3D tập Ma phủ hết đoạn phần tính", ma.Count == nhan.Count, ma.Count + " / " + nhan.Count);
+        int coMa = 0;
+        foreach (Net3 n in MoHinhThuyLuc.Tao(PhienThuyLuc.Mang, null, 0).Net) if (n.Ma != "") coMa++;
+        k.Dung("P-3D mô hình chưa tính ⇒ mọi Ma rỗng", coMa == 0, coMa + " nét có Ma");
     }
 
     static void Xoa()

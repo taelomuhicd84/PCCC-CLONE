@@ -86,6 +86,36 @@ namespace TKPCCC.TinhToan
             pc.DichV = le + (h - rh * t) / 2 - vmin * t;
         }
 
+        /// Chọn bằng nhấp (KhungXem3D): số nút (Nhan3 KhungTron) hoặc Ma của Net3 (trung điểm; Ma rỗng bỏ qua) gần (px, py) nhất trong banKinh px;
+        /// bằng nhau ưu tiên nút. Màn hình y = day − v. Không có ⇒ null.
+        public static string TimGan(MoHinh3D mh, PhepChieu pc, int day, double px, double py, double banKinh)
+        {
+            if (mh == null || pc == null) return null;
+            string tot = null;
+            double dTot = banKinh * banKinh + 1e-9;
+            foreach (Nhan3 t in mh.Nhan)
+            {
+                if (!t.KhungTron || string.IsNullOrEmpty(t.Chu)) continue;
+                double d = KhoangCach2(pc, t.X, t.Y, t.Z, px, py, day);
+                if (d <= dTot) { dTot = d; tot = t.Chu; }
+            }
+            foreach (Net3 n in mh.Net)
+            {
+                if (string.IsNullOrEmpty(n.Ma)) continue;
+                double d = KhoangCach2(pc, (n.X1 + n.X2) / 2, (n.Y1 + n.Y2) / 2, (n.Z1 + n.Z2) / 2, px, py, day);
+                if (d < dTot) { dTot = d; tot = n.Ma; }
+            }
+            return tot;
+        }
+
+        static double KhoangCach2(PhepChieu pc, double x, double y, double z, double px, double py, int day)
+        {
+            double u, v;
+            pc.Chieu(x, y, z, out u, out v);
+            double dx = u - px, dy = (day - v) - py;
+            return dx * dx + dy * dy;
+        }
+
         static IEnumerable<double[]> DiemMoHinh(MoHinh3D mh)
         {
             foreach (Net3 n in mh.Net) { yield return new double[] { n.X1, n.Y1, n.Z1 }; yield return new double[] { n.X2, n.Y2, n.Z2 }; }

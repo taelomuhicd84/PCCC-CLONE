@@ -19,8 +19,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (ds != null) so.DsThamSo.AddRange(ds);
             if (sl == null || kq == null) { so.GhiChu.Add("Chưa có kết quả tính."); return so; }
             bool sua = sl.SuaR4;
-            so.GhiChu.Add("Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100); cục bộ 20 % trên (PJ − P1)" +
-                (sua ? "" : "; cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định") + " — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.");
+            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100); cục bộ 20 % trên (PJ − P1)" +
+                (sua ? "" : "; cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định") + " — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
             if (!string.IsNullOrEmpty(sl.MoTa)) so.GhiChu.Add(sl.MoTa);
             if (kq.NhanDien != null) so.GhiChu.Add("Nhận diện: " + string.Join("; ", kq.NhanDien.LyDo.ToArray()));
 

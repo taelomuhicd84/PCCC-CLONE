@@ -425,7 +425,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     n.Loai = LoaiNut.DauPhun; n.K = d.K; n.Huong = d.Huong; n.Handle = d.Handle;
                     TangQuet t = Tang(d.Tang);
                     double dau = d.Huong == 0 ? -1 : (d.Huong == 1 ? 1 : 0);
-                    n.ZDau = double.IsNaN(d.Z) ? n.Z + dau * dv.ChenhDau : (dv.ZThatTuyetDoi ? d.Z : t.CaoSan + d.Z);
+                    // quy tắc bước 1 của ống (4.2): chỉ NguonZ "z" mới tuyệt đối; XData z luôn so với sàn
+                    n.ZDau = double.IsNaN(d.Z) ? n.Z + dau * dv.ChenhDau : ZDoan(t, d.Z, d.NguonZ, "đầu " + d.Handle, false);
                 }
                 if (soLe > 0) m.CanhBao.Add(soLe + " đầu phun không nối ống (cách ống > " + SoVn.VietGon(dv.DsDau, 2) + " m): không tính, có vẽ.");
             }
