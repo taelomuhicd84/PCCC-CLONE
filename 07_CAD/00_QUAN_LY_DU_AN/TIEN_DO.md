@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) mã xong ở BẢN VÁ, CHỜ người dùng mở chặn SECURELOAD để kiểm
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo): bản vá ĐÃ ÁP vào cây (CHƯA commit, CHƯA kiểm), CHỜ người dùng thêm `C:\TKPCCC_THU\...` vào TRUSTEDPATHS
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — DỞ: mã XONG thành BẢN VÁ, CHƯA KIỂM, CHƯA áp vào cây** (18/12 ~11:00) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — DỞ: bản vá ĐÃ ÁP vào cây (chưa commit), biên dịch đạt, CHƯA KIỂM (chờ TRUSTEDPATHS)** (18/12 ~12:10) · C cổng hồi quy đa giác —
   CHƯA · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -40,8 +40,17 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   `C:\TKPCCC_THU` chưa; chưa có thì nhắc người dùng MỘT lần rồi dừng chờ, không tự ghi registry. Máy cũng KHÔNG có Python: `ban.py` đã viết lại bằng node (`moc_A/ban.js`, `moc_A/chay8.sh`); pytest của gốc repo không chạy được ở máy này.
 - CHƯA có: `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1`, 8 bản train (số 16p, karaoke L1 14/14), bảng ms trước / sau, review `cad-review`. Chưa biết lọc
   khung trong block có đổi số vùng không; ca (b) chưa thử thứ tự dấu nhắc; đường `MatKhoiCung` chọn không quét khung chưa có ca riêng.
-- VIỆC KẾ (phiên nhánh, khi người dùng đã mở chặn SECURELOAD): (1) `git apply 12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (HEAD đổi thì `--3way`);
-  (2) ĐO TRƯỚC / SAU ms 8 bản (`sh moc_A/chay8.sh`, so `buoc16p_8ban.txt`); (3) `chay_thu.ps1` (baseline 322 ĐẠT / 6 LỖI cũ), `thu_mcp.ps1`, `thu_gui.ps1`
+- 18/12 ~12:10 (phiên điều phối mốc A), phần KHÔNG cần cổng đã xong: (a) bộ thử build vào `C:\TKPCCC_THU\tkpccc_*` thay `%TEMP%` (một dòng `$T` ở
+  `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1`); (b) bản vá ĐÃ ÁP vào cây chung (`git apply` sạch trên `84cf11d`), CHƯA commit; `Cad.dll` + `UI.dll`
+  biên dịch exit 0 trên cây chung (kể cả 22 file `20_Tinh_PCCC/*/cad` chưa commit của phiên khác: `chay_thu.ps1` build cả chúng); (c) công cụ 8 bản:
+  `sh moc_A/chay8.sh <tên> [gốc cây mã]` chép `ban.js`, `build.ps1`, `ref16p/` (số chuẩn 16p), `b4/chay.ps1`, `PCCC_Blocks.dwg` vào `C:\TKPCCC_THU\b4`
+  rồi build + chạy ở đó, ghi `moc_A/<tên>_8ban.txt` (`b4/chay.ps1` không phải sửa: `$T = $PSScriptRoot`); (d) hai bản mã để đo, là ảnh chụp
+  `84cf11d` bằng `git archive 84cf11d -- ':(glob)07_CAD/**/*.cs' 03_DU_LIEU/vat_tu.json 03_DU_LIEU/khoang_cach_rai.json | tar -x -C <thư mục>` (không
+  worktree, không đụng `.git`): "trước" = ảnh + `node moc_A/truoc.js <thư mục>` (CHỈ Stopwatch `thu_net`, `nen_khoi`), "sau" = ảnh +
+  `git apply --exclude='*.ps1' moc_A.patch`; cả hai biên dịch đạt; (e) CỔNG vẫn đóng 12:05: registry `TRUSTEDPATHS = D:\TOOL\lisp`, NETLOAD
+  `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` trong accoreconsole ⇒ "Unable to load ... assembly". Đã nhắc người dùng MỘT lần, dừng chờ.
+- VIỆC KẾ (khi registry `TRUSTEDPATHS` đã có `C:\TKPCCC_THU`): (1) thử NETLOAD một DLL (`C:\TKPCCC_THU\b4\cong.scr`) trước khi chạy cả bộ;
+  (2) ĐO TRƯỚC / SAU ms 8 bản (`sh moc_A/chay8.sh truoc <ảnh trước>`, `sh moc_A/chay8.sh sau <ảnh sau>`, mọi bản phải "Y HET" so `ref16p`); (3) `chay_thu.ps1` (baseline 322 ĐẠT / 6 LỖI cũ), `thu_mcp.ps1`, `thu_gui.ps1`
   (không có `acad` đang mở), chạy MỘT MÌNH; lệch số thì nới lề lọc khung trong block; (4) `cad-review` một lần; (5) ghi "A — XONG" + ms ở đây, LICH_SU,
   commit chỉ 7 file đó (cây chung có diff phiên Tính PCCC: không commit), push (18/12 push đòi đăng nhập trình duyệt, người dùng nói "để sau": `main` đang
   ahead, người dùng chạy `git push` trong Terminal); (6) phiên nhánh mới làm C.
