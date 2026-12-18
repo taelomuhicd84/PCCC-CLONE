@@ -1449,3 +1449,15 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   các skill vừa train vào skill train vùng rải mới nha. Để tôi train tiếp ở phiên tiếp" ⇒ dừng, không hẹn tự chạy sau reset (rút thẻ phiên nhánh đã đề xuất);
   bài học vòng này ghi vào file train `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` (bẫy 69–70, mục 2 bước 9 so đa giác cũ / mới + soát ảnh từng chỗ
   đổi, mục 3 tìm cầu giả trước khi nghĩ luật mới). Phiên mới "tiếp tục báo cháy" làm (5b) ở TIEN_DO mục "16/12 tối".
+
+## 2026-12-18 — Soát lại cách chọn vùng gian phòng (người dùng giao trước khi làm tiếp báo cháy): kế hoạch mốc A–E, skill nhỏ `tkpccc-chon-vung`
+- Người dùng: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng; tránh treo máy". Chốt: tự động
+  ~90 %, người chỉ sửa gian khó; treo gặp ở BOUNDARY / HATCH gốc và `PCCC_RAI` rải mọi phòng.
+- Soát bằng workflow 8 agent đọc + 1 phản biện (chỉ đọc, không chạy thử). Gốc sai: người dùng vẫn chạy cách cũ (khối cứng không có nút, AI cũng không
+  được dạy `"cach":"khoi"`); 7 đường chọn vùng / 4 lõi; không cổng hồi quy đa giác; cầu khép 15 m không bằng chứng cửa; máy không báo chỗ nghi.
+  Gốc treo: `KhoiCung.cs` không `KiemEsc`, thiếu khung đọc cả model space, lệnh gõ tay không hạn giờ, nút "SP" gửi `_.BOUNDARY` trần.
+- Sửa sổ 08/12: BOUNDARY không treo vô hạn, một điểm chạy 25,9 phút rồi ra biên; 9/16 điểm không ra biên. Vẫn không dùng `TraceBoundary` trong lõi.
+- Quyết (người dùng duyệt kế hoạch): giữ khối cứng; mốc A chặn treo ⇒ C cổng hồi quy ⇒ D việc dở (5b), (6) ⇒ B mặc định khối cứng + soát nhanh ⇒
+  E sửa skill / agent rồi gộp skill nhỏ. Runbook: `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`.
+- Lời dặn mới (ghi `CLAUDE.md` gốc + memory): xong mỗi đầu việc kiểm ngữ cảnh, gần 40 % ⇒ ghi sổ, gom MỘT skill nhỏ, chuyển phiên nhánh, không hỏi;
+  xong task lớn gộp skill. Chưa sửa mã ở phiên này.

@@ -8,6 +8,27 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; VIỆC KẾ mốc A (chặn treo)
+**Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
+mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
+- Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
+  chính xác nhất; tránh treo máy". Chốt (AskUserQuestion): tự động ~90 %, người chỉ soát một ít, cùng lắm sửa gian khó, KHÔNG bấm tay từng phòng;
+  treo gặp ở BOUNDARY / HATCH gốc và `PCCC_RAI` / rải mọi phòng.
+- Soát (workflow 8 agent đọc + 1 phản biện, chỉ đọc mã, CHƯA đo thời gian thật), kết luận đủ ở skill: (1) người dùng vẫn chạy CÁCH CŨ, khối cứng không
+  có nút bật, skill / agent / `18_MCP/TU_VUNG.md` không nhắc `"cach":"khoi"`; (2) 7 đường chọn vùng, 4 lõi dựng; (3) không cổng hồi quy đa giác, đáp án
+  + công cụ so nằm ngoài repo; (4) cầu khép 15 m không cần bằng chứng cửa; (5) máy không báo chỗ nghi, `NhanLai` xoá vùng sửa tay.
+  Treo: `KhoiCung.cs` 0 `KiemEsc`, thiếu `hop` đọc cả model space, khung chỉ lọc cấp ngoài, lệnh gõ tay không hạn giờ, nút "SP" gửi `_.BOUNDARY` trần.
+- SỬA SỔ: lần thử BOUNDARY 08/12 không treo vô hạn mà là MỘT điểm chạy 25,9 phút rồi vẫn ra biên (`12_KET_QUA/THU_DIEM_NUT_07_12/tb/kq_boundary_nhapho.txt:2`);
+  9/16 điểm không ra biên, 1 điểm lệch 9,5 m²; chưa thử boundary set / tắt dò đảo. Vẫn KHÔNG đưa `TraceBoundary` vào lõi.
+- Quyết: giữ khối cứng làm đường tự động, không đổi lõi; thêm chặn treo, cổng hồi quy, bước soát nhanh (`tin_cay`, `PCCC_VUNG_BO`, `Them`), rồi mới
+  đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
+  task lớn gộp skill.
+- Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — CHƯA** (phiên nhánh mở 18/12) · C cổng hồi quy đa giác — CHƯA · D = (5b) + (6) mục 16/12 tối —
+  CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
+- VIỆC KẾ (phiên nhánh, mã do `cad-lap-trinh`): mốc A theo skill mục "Runbook". Lưu ý `05_NEN_TANG/cad/Lenh.cs` đang có diff CHƯA commit của phiên
+  Tính PCCC: chỉ commit phần của mình. Bộ thử chạy MỘT MÌNH. Xong A: ghi sổ mốc ở đây + LICH_SU, commit, push, phiên nhánh mới làm C.
+
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy
   xuống y 37371.7 xuyên qua tường hành lang (khối riêng x 153759..157259), nắp nằm đúng trên mặt dưới khối kia ⇒ cầu 1,8 m cắt ngang hành lang trên x 156859..157059,
