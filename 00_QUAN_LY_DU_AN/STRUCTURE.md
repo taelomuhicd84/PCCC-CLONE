@@ -24,6 +24,7 @@ TKPCCC/
 │     ├─ tkpccc-kiem-luat-pdf/ · tkpccc-thuy-luc/ · tkpccc-bao-gia/ · tkpccc-huong-dan/   thẻ module (code ở 04_BACKEND/ 06_THAM_DINH_PDF/ 05_FRONTEND/)
 │     ├─ tkpccc-phoi-hop-model/   scripts/goi_gemini.py: gọi Gemini CLI không giao diện bóc PDF, Claude chỉ đọc JSON kết quả
 │     ├─ tkpccc-quan-ly-drive/    thẻ module Drive (code ở 10_DRIVE/)
+│     ├─ tkpccc-hsnt/             thẻ module hồ sơ nghiệm thu (code ở 13_HSNT/)
 │     ├─ tkpccc-chia-phien/      một prompt → phiên điều phối tự mở phiên con đúng model + effort; luat_phien_con.md, mau_runbook.md
 │     └─ tkpccc-tra-quy-chuan/ · tkpccc-xong-dau-muc/   quy trình chung
 │
@@ -89,6 +90,8 @@ TKPCCC/
 ├─ 10_DRIVE/               QUẢN LÝ GOOGLE DRIVE / ONEDRIVE: drive.py (quét, lịch sử, tìm, dựng cây hồ sơ, xếp file, hoàn tác, chia sẻ qua rclone),
 │                          cay_du_an.json (cây hồ sơ một dự án PCCC), test/; dữ liệu thật ở 12_KET_QUA/drive/
 ├─ 11_TIEN_ICH/vscode-usage/  extension VS Code đếm usage (tự build bằng vsce)
+├─ 13_HSNT/                HỒ SƠ NGHIỆM THU PCCC: 01_MAU_BIEN_BAN (mẫu .docx có ô {{...}}, cây 1.→7.), 02_DU_LIEU_VAO (2 Excel mẫu),
+│                          03_SCRIPTS (lap_hsnt.ps1, tao_mau.ps1), 04_KIEM_THU; kết quả ở 12_KET_QUA/HSNT_<tên CT>/
 └─ 12_KET_QUA/             KẾT QUẢ TỪNG CÔNG TRÌNH (tự sinh, không commit): 12_KET_QUA/<dự án>/
                            khao_sat.json, khoi_luong.json (bóc từ CAD), khoi_luong_so_bo.json (ước theo khảo sát),
                            thamdinh/ (ban_ve.pdf, ban_ve_annotated.pdf, findings.jsonl, tom_tat.json, claude_xet.json),

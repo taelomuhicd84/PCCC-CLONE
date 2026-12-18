@@ -52,3 +52,6 @@ khoa_rieng*
 
 # Extension VS Code do tay (build lai bang vsce)
 *.vsix
+
+# 13_HSNT: O&M la tai lieu hang (lon, ban quyen), chi giu tren may
+13_HSNT/01_MAU_BIEN_BAN/7.*/*.docx

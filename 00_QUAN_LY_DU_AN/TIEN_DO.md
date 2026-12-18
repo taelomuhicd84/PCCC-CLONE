@@ -2,6 +2,9 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng
+Tiến độ chi tiết + bước kế: `13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md` (đọc file đó để làm tiếp).
+
 ## XONG 17/12: NOTE THẨM ĐỊNH THEO MẪU "GHI CHÚ ĐỐI CHIẾU PCCC"
 Người dùng giao 17/12: kết quả note thẩm định phải giống mẫu PDF ở `03_DU_LIEU/mau_note_thamdinh/` (hồ sơ khách, đã `.gitignore`).
 - `ghi_chu_pdf.py ve --the`: trang có ghi chú kéo dài xuống, panel thẻ KN (đỏ) / ĐC (xanh đậm) 3 cột, nhãn mã vàng trên bản vẽ, link hai chiều;

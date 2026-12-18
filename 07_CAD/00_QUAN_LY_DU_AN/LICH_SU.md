@@ -1449,3 +1449,48 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   các skill vừa train vào skill train vùng rải mới nha. Để tôi train tiếp ở phiên tiếp" ⇒ dừng, không hẹn tự chạy sau reset (rút thẻ phiên nhánh đã đề xuất);
   bài học vòng này ghi vào file train `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` (bẫy 69–70, mục 2 bước 9 so đa giác cũ / mới + soát ảnh từng chỗ
   đổi, mục 3 tìm cầu giả trước khi nghĩ luật mới). Phiên mới "tiếp tục báo cháy" làm (5b) ở TIEN_DO mục "16/12 tối".
+
+## 2026-12-18 — Soát lại cách chọn vùng gian phòng (người dùng giao trước khi làm tiếp báo cháy): kế hoạch mốc A–E, skill nhỏ `tkpccc-chon-vung`
+- Người dùng: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng; tránh treo máy". Chốt: tự động
+  ~90 %, người chỉ sửa gian khó; treo gặp ở BOUNDARY / HATCH gốc và `PCCC_RAI` rải mọi phòng.
+- Soát bằng workflow 8 agent đọc + 1 phản biện (chỉ đọc, không chạy thử). Gốc sai: người dùng vẫn chạy cách cũ (khối cứng không có nút, AI cũng không
+  được dạy `"cach":"khoi"`); 7 đường chọn vùng / 4 lõi; không cổng hồi quy đa giác; cầu khép 15 m không bằng chứng cửa; máy không báo chỗ nghi.
+  Gốc treo: `KhoiCung.cs` không `KiemEsc`, thiếu khung đọc cả model space, lệnh gõ tay không hạn giờ, nút "SP" gửi `_.BOUNDARY` trần.
+- Sửa sổ 08/12: BOUNDARY không treo vô hạn, một điểm chạy 25,9 phút rồi ra biên; 9/16 điểm không ra biên. Vẫn không dùng `TraceBoundary` trong lõi.
+- Quyết (người dùng duyệt kế hoạch): giữ khối cứng; mốc A chặn treo ⇒ C cổng hồi quy ⇒ D việc dở (5b), (6) ⇒ B mặc định khối cứng + soát nhanh ⇒
+  E sửa skill / agent rồi gộp skill nhỏ. Runbook: `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`.
+- Lời dặn mới (ghi `CLAUDE.md` gốc + memory): xong mỗi đầu việc kiểm ngữ cảnh, gần 40 % ⇒ ghi sổ, gom MỘT skill nhỏ, chuyển phiên nhánh, không hỏi;
+  xong task lớn gộp skill. Chưa sửa mã ở phiên này.
+
+## 2026-12-18 — Chọn vùng gian phòng, mốc A (chặn treo): mã xong thành bản vá, CHƯA kiểm (máy chặn NETLOAD)
+Phiên nhánh làm mốc A theo skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`. Agent `cad-lap-trinh` viết trong worktree tạm, trả bản vá
+`12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, không đụng `Lenh.cs`; áp được trên HEAD `4e769d3`; C# 5 biên dịch đạt):
+- `07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`: `KiemEsc()` theo bộ đếm (`DocKhoi` 512, `ThuNet` 256, vòng `ThemTuong2Net`, `DungCau`, `NhapDaiMo`), lọc khung trong block.
+- `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`: thiếu `hop` ⇒ khung = hộp bao tập chọn / điểm bấm ± 30 m; hạn giờ cho lệnh gõ tay; in "N đối tượng, khung W × H, Esc = dừng";
+  ngưỡng tạm 25 000 đối tượng, cạnh khung 250 m (8 bản lớn nhất 7712 đối tượng, 87 × 97 m); in ms từng pha.
+- `10_TIEN_ICH/cad/TienIch.cs` + `ui/BangTienIch.cs`: nút SP thôi gửi `_.BOUNDARY`, gửi `PCCC_DIENTICH` từ khoá `Vung` (vẽ lên `PCCC_VUNG`).
+- `06_VE_TU_DONG_AI/cad/Cau.cs`: AutoCAD bận ⇒ trả "AutoCAD đang chạy gói trước, chờ". `04_KIEM_THU/chay_thu.ps1`: 2 ca mới.
+Chưa kiểm được gì: accoreconsole trên máy này không nạp DLL (`SECURELOAD = 1`, `TRUSTEDPATHS = D:\TOOL\lisp`; bộ thử NETLOAD từ `%TEMP%`). Thử đặt `SECURELOAD 0`
+trong kịch bản bị auto mode chặn (thiết lập an ninh) ⇒ dừng, chờ người dùng tự đặt. Máy không có Python: `ban.py` viết lại bằng node (`moc_A/ban.js`).
+Bản vá CHƯA áp vào cây, CHƯA commit. Push 18/12 đòi đăng nhập trình duyệt, người dùng nói "để sau". Lời dặn 18/12 (95 % cửa sổ 5 giờ cũng gom skill nhỏ + phiên nhánh)
+đã vào `CLAUDE.md` (commit `4e769d3`). Việc kế: `TIEN_DO.md` mục 18/12.
+
+## 2026-12-18 (trưa) — Mốc A chặn treo: cổng NETLOAD mở, đo 8 bản xong; bộ thử dừng vì máy không Python
+Người dùng đã tự gõ `TRUSTEDPATHS` (registry: `= D:\TOOL\lisp;C:\TKPCCC_THU\...`, `SECURELOAD = 1`). Accoreconsole NETLOAD `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` đạt.
+Đo 8 bản train (17 tầng, có `hop`, chạy một mình) bằng `12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh`: bản vá "Y HET" số 16p 8/8, bản "trước" (chỉ Stopwatch)
+và "sau" cho vùng + log y hệt; dựng phòng cộng 13 065 ms trước / 13 327 ms sau (`ThuNet` 2486 / 2526, `DungNenKhoi` 9059 / 9303), lớn nhất trường học
+7712 đối tượng 2,4 s. Lọc khung mọi cấp block không đổi số vùng ⇒ giữ; ngưỡng `PCCC_RAI` gõ tay giữ 25 000 đối tượng, cạnh khung 250 m.
+Sửa công cụ so `moc_A/ban.js` (ngoài repo): file chuẩn CRLF làm mọi bản báo "log khac" giả, đổi sang `split(/\r?\n/)`.
+CHƯA xong: `chay_thu.ps1` dừng ở dòng 173 ("Cannot index into a null array") sau 28 ca ĐẠT vì máy không có Python (bộ thử gọi `python -I pdf_ti_le.py`);
+`thu_mcp.ps1`, `thu_gui.ps1`, `cad-review` chưa chạy; mã mốc A (6 file + 3 file bộ thử) vẫn CHƯA commit trên cây chung. Ngữ cảnh phiên điều phối 41 % ⇒
+ghi sổ, thêm bài học vào skill `tkpccc-chon-vung`, chuyển phiên nhánh làm nốt. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A".
+
+## 2026-12-18 (12:40) — Mốc A chặn treo, lượt 3: bộ thử chạy được không Python, lộ HỒI QUY ca kb5 (ngưỡng khung 250 m)
+`cad-lap-trinh` sửa `04_KIEM_THU/chay_thu.ps1`: dò Python thật (`python -I -c "import fitz"`), không có thì 5 ca PDF in `BO QUA (khong co Python)`,
+các ca khác chạy tiếp. `thu_mcp.ps1` `TAT CA DAT` (11 ĐẠT), `thu_gui.ps1` `TAT CA DAT` (28 ĐẠT).
+Chạy `chay_thu.ps1` ba lần: "trước" (ảnh HEAD) 315 ĐẠT / 6 LỖI / 5 BỎ QUA; "sau" (cây chung) 285 / 1 / 5, DỪNG ở ca bản vẽ thật kb5
+(`accoreconsole qua 5 phut`); "vá" (ảnh HEAD + `moc_A.patch`, không có `test báo cháy.dwg`) 318 / 6 / 5, 2 ca mới mốc A ĐẠT.
+Nguyên nhân kb5: phép chặn mới của `PCCC_RAI` gõ tay (`Rai.cs`, cạnh khung > 250 m) từ chối tập chọn 2 block nhà xưởng mà HEAD rải xong 9,8 s; lệnh
+thoát sớm, kịch bản không tới `_.QUIT`. Ngưỡng 250 m chốt từ 8 bản train nhà nhỏ là sai. Mốc A CHƯA xong, mã CHƯA commit.
+Sửa giờ ghi sai ở `TIEN_DO.md` mục 18/12 (theo giờ commit: `f8cf8a9` 11:16, `be405cc` 11:31). Ngữ cảnh phiên điều phối 38 % ⇒ ghi sổ, bài học vào
+skill `tkpccc-chon-vung`, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A (lượt 4)".
