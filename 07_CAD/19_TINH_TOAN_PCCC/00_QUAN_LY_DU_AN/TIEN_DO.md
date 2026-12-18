@@ -34,7 +34,9 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    (`LuuYDau`, `Net3.Ma`, `DauTho.NguonZ`, P_sprinkler / P_họng ở `KetQuaMang`) + tài liệu `10_THUY_LUC.md` bước 13 trong worktree (agent `cad-lap-trinh`, mỗi việc một
    tập file riêng; việc 1 và 2 cùng đụng `05_NEN_TANG_TINH` nhưng khác file). Test như việc 1, commit mốc trên nhánh, push nhánh. Phiên chính sửa `KE_HOACH_THUY_LUC.md`
    theo dòng "TÀI LIỆU" của mục 2a (cây chính, chỉ add đúng file).
-   **15/12 09:38 ĐANG CHẠY** workflow `wf_d4943bc0-4f9` (script `workflow/tt-thuy-luc-con-loi.js`): agent A (`LuuYDau`, `Net3.Ma`, tài liệu bước 13) ∥ agent B
+   **18/12: ĐANG CHẠY** 2 agent nền (phiên VS Code f336c5f3) làm đúng việc A_khung, B_mang đọc từ `workflow/tt-thuy-luc-con-loi.js` (hằng LUAT + mảng VIEC);
+   xong thì phiên chính chạy 6 bước test, áp yêu cầu tài liệu, commit mốc. Phiên khác KHÔNG chạy trùng khi worktree có thay đổi chưa commit.
+   15/12 09:38 workflow `wf_d4943bc0-4f9` CHẾT vì 429 (cả 2 agent, chưa sửa file nào; worktree vẫn sạch ở `0ba532b`). Mô tả cũ: (script `workflow/tt-thuy-luc-con-loi.js`): agent A (`LuuYDau`, `Net3.Ma`, tài liệu bước 13) ∥ agent B
    (`DauTho.NguonZ`, P_sprinkler / P_họng), tập file riêng, TDD ⇒ agent tích hợp (áp yêu cầu tài liệu, 6 bước test). Agent KHÔNG commit. Bị ngắt: cùng phiên thì
    resume run id; phiên khác xem `git -C <worktree> status` + `diff` (việc đã sửa), `%TEMP%\tt_A_khung\bao_cao.md`, `%TEMP%\tt_B_mang\bao_cao.md`, rồi chạy
    lại script đã bỏ phần đã xong (hoặc chạy test việc 1, đạt thì commit mốc).
