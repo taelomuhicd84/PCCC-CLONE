@@ -108,3 +108,15 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   lời báo bảng tầng đường dòng lệnh; ô cao độ gõ lệch < 0,5 mm; tài liệu 10_THUY_LUC.md bước 2 + K6c, KE_HOACH 4.5 / G10 / K6c.
 - Test tổng (log `%TEMP%\tt_test_tong_1812b`): `thu_tinh_toan` TAT CA DAT 1507 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
   `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 lỗi có sẵn + 37 cảnh báo như cũ. Commit `8436eff` nhánh `tinh-toan-pccc`, đã push.
+
+## 2026-12-18 tối (máy HP) — merge thủy lực vào main (việc 4) XONG
+- Kiểm: nhánh `tinh-toan-pccc` chỉ THÊM 52 file trong 19_ (không đụng file chung); phần 19_ `main` đổi từ gốc chung chỉ là sổ sách ⇒ không trùng.
+- Trong worktree: `git merge --no-ff main` ⇒ `2cb964c` (sạch). Test tổng trên kết quả merge (log `%TEMP%\tt_test_tong_1812c`): `thu_tinh_toan` TAT CA DAT 1507 ca;
+  `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `thu_mcp` TAT CA DAT; `chay_thu` 6 LOI; `kiem_lien_ket` 12 lỗi, 39 cảnh báo.
+- `chay_thu` 6 LOI (trước 2): đối chứng bằng worktree tạm ở `main` HEAD `c23eb5f` (chưa có 19_) ra Y HỆT 6 LOI ⇒ lỗi có sẵn của phiên báo cháy (ca nhận vùng
+  đổi theo `KhoiCung` / `NhanVung` mới), không do 19_. `kiem_lien_ket` 12 lỗi đều ở skill phiên khác (`tkpccc-chon-vung`, `tkpccc-hsnt`, `tkpccc-ghi-chu-ban-ve`,
+  `tkpccc-cad-console`). Danh sách lỗi chấp nhận ghi ở TIEN_DO mục ▶.
+- Cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ thêm 52 file 19_, file dở chưa commit của phiên khác giữ nguyên); `main` = `2cb964c`.
+- Sổ sách: `19/README.md` thêm bảng "Đã có mã" (05 + 10); skill nhỏ mới `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md` (runbook: đọc gì, nơi viết mã,
+  test tổng, cách merge, thêm phép tính mới, bài học; có `model: opus`, `effort: high` vì `kiem_lien_ket` bắt frontmatter skill module); TIEN_DO viết lại mục ▶.
+- Báo người dùng: 17 câu 9.3, GHI CHÚ để lại review vòng 2, thử tay UI 7.6, tích hợp file chung 9.2 (chờ phiên báo cháy rảnh).
