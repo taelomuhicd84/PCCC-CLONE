@@ -1,5 +1,5 @@
 // LoiTs.cs — chép lõi web 04_BACKEND/shared/src/thuy_luc.ts (F1–F19, khảo sát F mục 1.4) sang C# 5: chế độ TÍNH NHANH (mẫu Excel).
-// SuaR4 = false: ĐÚNG như TS (15 ca vàng khớp 1e-6). SuaR4 = true: sửa L2–L6 + chọn số đầu Ω theo bố trí + bể theo Bảng 1 + không cộng P_van (mục 4.11).
+// SuaR4 = false: ĐÚNG như TS (15 ca vàng khớp 1e-6), trừ số mét PB_m / H bơm: 1 MPa = 100 m (người dùng chốt 18/12, web 101,972). SuaR4 = true: sửa L2–L6 + chọn số đầu Ω theo bố trí + bể theo Bảng 1 + không cộng P_van (mục 4.11).
 // Bảng số (Bảng 1, 3, B.2 khí–nước, B.3, Kp vòi, đổi K) đọc qua Bang7336 (JSON nguyên văn). Chuỗi cảnh báo giữ NGUYÊN chữ TS, số InvariantCulture.
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         internal static double T_NGOAI_H { get { return Bang7336.Nguong("t_ngoai_nha_h"); } } // chỉ khi SuaR4
         // Hằng KHÔNG phải trị số quy chuẩn (giữ như lõi TS):
         const double P1_MIN = 0.05;     // Hmin 5 m.c.n theo catalogue hãng — CHƯA CÓ NGUYÊN VĂN văn bản (như TS)
-        const double M_MPA = 101.972;   // m cột nước / MPa như lõi web (Excel mẫu)
+        const double M_MPA = TriSoTl.M_MPA;   // 1 MPa = 100 m (người dùng chốt 18/12, 9.3 #5, như chế độ bản vẽ); lõi web 101,972 ⇒ PB_m, H bơm lệch web ≈ 2 %
         internal const double Q_TIA_H6_MD = 2.5; // q tối thiểu 1 tia Bảng H.5/H.6 mặc định — quy tắc người dùng 01/11 (như TS)
         const double L_VOI_MD = 20;     // cuộn vòi mặc định — quy tắc người dùng 29/10 (như TS)
         const double T_NGOAI_H_TS = 2;  // lõi TS (Excel mẫu): ngoài nhà 2 h — chỉ khi SuaR4 = false

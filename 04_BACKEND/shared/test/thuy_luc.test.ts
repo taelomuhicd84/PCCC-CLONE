@@ -7,7 +7,7 @@ const mau: SoLieuThuyLuc = {
   nhanh_trai: [{ dn: 32, l: 3 }, { dn: 40, l: 2.5 }, { dn: 40, l: 1.2 }],
   nhanh_phai: [{ dn: 32, l: 2.4 }, { dn: 40, l: 2 }, { dn: 40, l: 1 }],
   ong_chinh: [{ dn: 125, l: 3.55 }, { dn: 125, l: 4 }, { dn: 125, l: 3 }, { dn: 125, l: 3 }, { dn: 100, l: 3 }, { dn: 100, l: 2.5 }, { dn: 100, l: 0.75 }],
-  hong: { so_tia: 2, q_tia: 2.6, P_lang: 0.21, L_voi: 40, Kp: 0.012, L_1: 4.2, A_1: 0.001108, L_2: 20, A_2: 8.623e-5 },
+  hong: { so_tia: 2, q_tia: 2.6, P_lang: 0.21, L_voi: 40, Kp: 0.012, L_1: 4.2, A_1: 0.01108, L_2: 20, A_2: 8.623e-5 },
   vong: [{ dn: 125, l: 85 }, { dn: 125, l: 44.3 }, { dn: 125, l: 34 }, { dn: 125, l: 4, ca: true }],
 };
 
@@ -21,7 +21,7 @@ describe("thủy lực TCVN 7336", () => {
     expect(kq.hang[1].Q).toBeCloseTo(18.1 + 18.1, 0); // hàng I + II ≈ 36,2
     expect(kq.Qsp).toBeCloseTo(155.4969, 1);
     expect(kq.PJ).toBeCloseTo(1.1277, 2);
-    expect(kq.PVT).toBeCloseTo(0.2429, 3);
+    expect(kq.PVT).toBeCloseTo(0.2457, 3); // A_1 = 0,01108 (Bảng B.1 DN50; mẫu cũ 0,001108 gõ thiếu số 0 — người dùng chốt 18/12)
     expect(kq.canhBao.join()).toMatch(/1 MPa/);
   });
   it("khớp bản vẽ kho lạnh PCCC-18 sau khi sửa cân bằng nhánh", () => {

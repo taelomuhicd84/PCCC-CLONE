@@ -20,7 +20,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.NhanhPhai = new List<TsDoan> { D(32, 2.4), D(40, 2), D(40, 1) };
             s.OngChinh = new List<TsDoan> { D(125, 3.55), D(125, 4), D(125, 3), D(125, 3), D(100, 3), D(100, 2.5), D(100, 0.75) };
             TsHong h = new TsHong();
-            h.SoTia = 2; h.QTia = 2.6; h.PLang = 0.21; h.LVoi = 40; h.Kp = 0.012; h.L1 = 4.2; h.A1 = 0.001108; h.L2 = 20; h.A2 = 8.623e-5;
+            h.SoTia = 2; h.QTia = 2.6; h.PLang = 0.21; h.LVoi = 40; h.Kp = 0.012; h.L1 = 4.2; h.A1 = 0.01108; h.L2 = 20; h.A2 = 8.623e-5; // A1 = Bảng B.1 DN50 (mẫu cũ 0,001108 gõ thiếu số 0 — người dùng chốt 18/12)
             s.Hong = h;
             s.Vong = new List<TsDoan> { D(125, 85), D(125, 44.3), D(125, 34), D(125, 4, true) };
             return s;

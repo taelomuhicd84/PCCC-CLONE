@@ -284,7 +284,8 @@ Mỗi dòng thẻ Về bơm: `Q_d = Q_nguồn` nếu 1 trục hoặc đoạn "c�
   `PCB = 0,2·(PDĐ1 + PDĐ2)` (B.3.13 "tổn thất cục bộ (bao gồm cả tổn thất trong bộ điều khiển) được giả định bằng 20% tổn thất dọc đường" `[C45]`; 20 % chỉ trên tổn thất DỌC
   ĐƯỜNG, không nhân P1 [KBT:45]) hoặc `ΣP_CB1 + P_CB2` nhập (Chi tiết, B.3.12 `[C44]`, không cộng 20 %);
   `PĐP = P1` (hoặc PVT_tủ khi họng kiểm soát); `Z = (z_ĐP − z_B)/100` ("Z = H/100" `[C41]`); `PH = (z_n − z_B)/100` (áp đầu vào bơm; tổn thất ống hút đã ở dòng hút).
-- `PB_m = 100·PB` (m cột nước; cùng quy ước Z = H/100). Chế độ tính nhanh dùng 101,972 như lõi web (lệch ≈ 2 %); thuyết minh in hệ số đã dùng.
+- `PB_m = 100·PB` (m cột nước; cùng quy ước Z = H/100) ở CẢ HAI chế độ: người dùng chốt 18/12 (9.3 #5) 1 MPa = 100 m; tính bên trong bằng MPa, bước kết quả cuối (PB, kiểm
+  đường đặc tính bơm) in cả MPa và m. Lõi web dùng 101,972 ⇒ số mét plugin thấp hơn web ≈ 1,9 % (không sửa web, 9.3 #6).
 
 ### Bước 11 — Lưu lượng bơm (B.3.8 + QBmin)
 `Qbom = max(Q_CT + QVT; Q_yc + QH,min) + Q_them + Q_ng` (l/s) — B.3.8 "Q = QCCTĐ + QTN" `[C40]`; quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25];
@@ -303,11 +304,11 @@ Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = PB + P
 1. K = TS_K đổi đơn vị; `P1 = (q1/K)²`. 2. Nhánh trái / phải từ đầu xa: `q_i = K·√P`, `Q += q_i`, `P += ΔP(Q, đoạn)`; đối xứng `QI = 2·Q`, bất đối xứng `QI = Q_t·√(PA/P_t) + Q_p·√(PA/P_p)`,
 `PA = max`, `Bp = QI²/PA`. 3. Ống chính: `P += ΔP(Q, đoạn)` rồi `Q += √(Bp·P)` (áp nút sau đoạn). 4. Họng: `QVT = n_t·q_t`, `PVT = P_l + (L_v·q_t²·K_p + (A_1·L_1 + A_2·L_2)·q_t²)/100`.
 5. Vòng: `Q_cấp = Q_sp + QVT` (chung), mỗi đoạn `P += ΔP(cả Q ? Q_cấp : Q_cấp/2)`; sau đoạn vòng ĐẦU, chung mạch: `P = max(P, PVT)`. PJ = P.
-6. `PB = PJ + 0,2·(PJ − P1) + P_van + Z − PH`; `PB_m = 101,972·PB`; `Qbom = max(Q_sp + QVT, Q_min + n_t·q_min,tia + Q_ng)`; bể `= Qbom·3,6 + Q_ng·2·3,6` (cách web).
+6. `PB = PJ + 0,2·(PJ − P1) + P_van + Z − PH`; `PB_m = 100·PB` (web 101,972, xem trên); `Qbom = max(Q_sp + QVT, Q_min + n_t·q_min,tia + Q_ng)`; bể `= Qbom·3,6 + Q_ng·2·3,6` (cách web).
 **Sửa R4** (mặc định Có): chọn số đầu Ω từ bố trí (Stt/n, hoặc a_n·a_d, hoặc Ω_max + cảnh báo "cách cũ"); không cộng P_van trừ khi TS_CONG_P_VAN (B.3.13 đã gồm bộ điều khiển);
 bơm chung = tổng lưu lượng từng hệ (B.3.8 `[C40]`, như chế độ bản vẽ): `Qbom_trong = max(Q_sp + QVT; Q_min + n_t·q_min,tia)`, `Qbom = Qbom_trong + Q_ng`;
 bể `3,6·(t/60)·Qbom_trong + 3,6·t_ng·Q_ng` (t theo Bảng 1; t_ng = khoá JSON `nguong.t_ngoai_nha_h` = 3 h — H.1.3.3 `[C60]`).
-Khối lưu ý in ở ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào"): "Tính nhanh = lõi web (Excel mẫu). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100);
+Khối lưu ý in ở ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào"): "Tính nhanh = lõi web (Excel mẫu), trừ số mét: 1 MPa = 100 m như chế độ bản vẽ (web 101,972 ⇒ lệch ≈ 2 %). Khác chế độ bản vẽ ở:
 cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định".
 
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
@@ -380,7 +381,7 @@ K_T DN25 = 3,65, DN50 = 135 (Bảng B.2 `[C25]`); K = 5,6 gpm/psi^0,5; q1 = 1,2 
 
 ### TT4 — Excel mẫu MAU (chế độ tính nhanh, tắt Sửa R4; = ca vàng T2 khảo sát F mục 2.1–2.2)
 Số vào: K 8 gpm, q1 2,88, Q_min 60, Z 0,15, không đối xứng; nhánh trái (DN; L) = (32; 3), (40; 2,5), (40; 1,2); phải (32; 2,4), (40; 2), (40; 1);
-ống chính (125; 3,55), (125; 4), (125; 3), (125; 3), (100; 3), (100; 2,5), (100; 0,75); họng 2 tia × 2,6 l/s, P_l 0,21, L_v 40, K_p 0,012, L_1 4,2, A_1 0,001108, L_2 20, A_2 8,623e-5;
+ống chính (125; 3,55), (125; 4), (125; 3), (125; 3), (100; 3), (100; 2,5), (100; 0,75); họng 2 tia × 2,6 l/s, P_l 0,21, L_v 40, K_p 0,012, L_1 4,2, A_1 0,01108 (Bảng B.1 DN50; mẫu cũ ghi 0,001108 là gõ thiếu số 0 — người dùng chốt 18/12), L_2 20, A_2 8,623e-5;
 vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40 34,5 · DN100 5205 · DN125 16940.
 1. K = **6,078443**; P1 = (2,88/6,078443)² = **0,224492** MPa.
 2. Nhánh trái q = 2,880000 / 2,975163 / 3,125615 ⇒ P nút **0,292469**, Q 8,980778. Nhánh phải q = 2,880000 / 2,956375 / 3,077296 ⇒ P'a 0,279333, Q' 8,913671;
@@ -388,9 +389,9 @@ vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40
 3. PA = **0,292469**; QI = 8,980778 + 9,120848 = **18,101626** l/s; Bp = QI²/PA = **1120,354665**.
 4. Hàng (Q; P): (18,101626; 0,292469) (36,224489; 0,293156) (54,442875; 0,296254) (72,821952; 0,301503) (91,485078; 0,310895) (111,543926; 0,359134)
    (133,207487; 0,418894) (155,522396; 0,444462) ⇒ **Q_sp = 155,522396** l/s, P_vùng 0,444462.
-5. QVT = 5,2; `PVT = 0,21 + (40·2,6²·0,012 + (0,001108·4,2 + 8,623e-5·20)·2,6²)/100` = **0,242879** MPa; Q_cấp = 160,722396.
+5. QVT = 5,2; `PVT = 0,21 + (40·2,6²·0,012 + (0,01108·4,2 + 8,623e-5·20)·2,6²)/100` = **0,245710** MPa; Q_cấp = 160,722396.
 6. Vòng: sau đoạn 85 m (Q_cấp/2) P = 0,768502 (≥ PVT, giữ); 44,3 m ⇒ 0,937384; 34 m ⇒ 1,067000; 4 m cả Q ⇒ **PJ = 1,127995** MPa.
-7. PB = 1,127995 + 0,2·(1,127995 − 0,224492) + 0 + 0,15 − 0 = **1,458696** MPa (> 1 ⇒ cảnh báo B.3.14); Qbom = max(160,722396; 60 + 2·2,5) = **160,722396** l/s.
+7. PB = 1,127995 + 0,2·(1,127995 − 0,224492) + 0 + 0,15 − 0 = **1,458696** MPa = 100·1,458696 = **145,87 m** (1 MPa = 100 m; web 101,972 ⇒ 148,75 m) (> 1 ⇒ cảnh báo B.3.14); Qbom = max(160,722396; 60 + 2·2,5) = **160,722396** l/s.
 Đối chiếu: trùng Excel mẫu `MAU_THUY_LUC_7336.xlsx` qua lõi web (test TS: Qsp 155,4969 ± 0,05; PJ 1,1277 ± 0,005).
 
 ## 8. Giới hạn, giả thiết
@@ -403,7 +404,7 @@ vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40
   lưu theo sức cản thật". Giải mạng là PHƯƠNG PHÁP SỐ trên cùng công thức PL B, KHÔNG phải điều khoản riêng. Khối nhiều vòng KHÔNG chia ½ Q theo quy ước (giải phân lưu thật).
 - Đặc tính dạng P0 (`q = K·√(P − P0)`) khi đầu khác cao độ ống: DẪN XUẤT từ B.2.8 + B.2.2, không phải điều khoản.
 - Cả n_t tia lấy ở một tủ bất lợi (khác H.2.11 CT2 / gạch 3 — thiên an toàn). Vòi cộng toàn bộ (mặc định, quy tắc người dùng) dù H.7 đã gồm vòi 10/15/20 m (H.2.7 CT1).
-- P_H: tổn thất hút đã ở dòng "hút" thẻ Về bơm, không trừ lại. PB_m = 100·PB ở chế độ bản vẽ; lõi web 101,972 (lệch ≈ 2 %).
+- P_H: tổn thất hút đã ở dòng "hút" thẻ Về bơm, không trừ lại. PB_m = 100·PB ở cả hai chế độ (chốt 18/12); lõi web 101,972 (lệch ≈ 2 %).
 - K không đơn vị ở thuộc tính block: < 2 ⇒ dạng TCVN, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5) (quy ước plugin, kiểm catalogue).
 - Dung sai quét (TL_DS_*), z ống mặc định theo tầng, ống cắt nhau cùng cao độ nối thành tê: quy ước plugin, sửa được.
 - **Bảng B.2 "K_T, x 10⁻⁶ l⁶/s²"**: plugin dùng THẲNG số trong bảng. Kiểm chéo với dạng A của B.2.5: A_DN125 (nhám lớn nhất) = 8,623e-5 ≈ 1/K_T
@@ -487,7 +488,7 @@ TCVN 4513:1988 6.19 — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.m
 
 ## 10. Đối chiếu Excel tham khảo
 - **Excel mẫu dự án** `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx` (qua lõi web `04_BACKEND/shared/src/thuy_luc.ts`): chế độ tính nhanh chép nguyên lõi, ca TT4 trùng tới 1e-6
-  (tắt Sửa R4). Đã sửa so với mẫu gốc: F106 dùng áp nút b (B.2.10.12, [KBT:49]); cục bộ 20 % trên (PJ − P1) [KBT:45]. Chế độ bản vẽ khác lõi web ở: PB_m hệ số 100 (web 101,972);
+  (tắt Sửa R4). Đã sửa so với mẫu gốc: F106 dùng áp nút b (B.2.10.12, [KBT:49]); cục bộ 20 % trên (PJ − P1) [KBT:45]. Plugin khác lõi web ở: PB_m hệ số 100 ở cả hai chế độ (web 101,972; chốt 18/12); chế độ bản vẽ còn khác ở:
   so áp họng tại NÚT RẼ trước đường về bơm (web: sau đoạn vòng đầu); bể theo t Bảng 1 + 3 h ngoài nhà (web: 60 phút + 2 h); chọn số đầu Ω theo bố trí (web: 12/9 cố định).
 - **Plugin tham khảo `07_CAD/20_Tinh_PCCC` (khảo sát E mục 3.2)** — vì sao số khác: 20_ sinh ống giả thay mạng quét; ghi đè Stt = Smin; vùng tính đặt tâm tại đầu chủ đạo
   (C07: đi từ đầu chủ đạo về nguồn, hàng cuối lấy đầu gần nút); đầu chủ đạo theo Manhattan; Z trừ cốt sàn thấp nhất thay vì trục bơm; mạch vòng chia đôi cả đoạn về bơm;

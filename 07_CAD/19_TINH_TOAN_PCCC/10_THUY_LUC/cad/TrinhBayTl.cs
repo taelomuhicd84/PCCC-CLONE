@@ -49,7 +49,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (string s in kq.CanhBao) so.GhiChu.Add(s);
             foreach (string s in kq.KhoiBo) so.GhiChu.Add("Bỏ " + s + " (Q = 0).");
             foreach (string s in kq.PhuongAnDauChuDao) so.GhiChu.Add(s);
-            so.GhiChu.Add("PB (m) = 100·PB theo quy ước Z = H/100 (" + T + "B.3.9); chế độ tính nhanh (lõi web) dùng 101,972 ⇒ lệch ≈ 2 %.");
+            so.GhiChu.Add("PB (m) = 100·PB theo quy ước Z = H/100 (" + T + "B.3.9); 1 MPa = 100 m ở cả hai chế độ (người dùng chốt 18/12); lõi web dùng 101,972 ⇒ số mét lệch web ≈ 2 %.");
             so.GhiChu.Add("Sơ đồ không gian vẽ theo trục đo xiên — kiểu chiếu, góc, hệ số, cỡ chữ là quy ước chọn được (CHƯA CÓ NGUYÊN VĂN về hình chiếu).");
         }
 

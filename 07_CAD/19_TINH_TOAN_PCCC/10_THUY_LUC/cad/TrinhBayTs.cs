@@ -19,7 +19,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (ds != null) so.DsThamSo.AddRange(ds);
             if (sl == null || kq == null) { so.GhiChu.Add("Chưa có kết quả tính."); return so; }
             bool sua = sl.SuaR4;
-            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100); cục bộ 20 % trên (PJ − P1)" +
+            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx), trừ số mét: đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %). " +
+                "Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1)" +
                 (sua ? "" : "; cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định") + " — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
             if (!string.IsNullOrEmpty(sl.MoTa)) so.GhiChu.Add(sl.MoTa);
             if (kq.NhanDien != null) so.GhiChu.Add("Nhận diện: " + string.Join("; ", kq.NhanDien.LyDo.ToArray()));
@@ -109,7 +110,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             const string N6 = "6. Bơm, bể, vận tốc";
             double pVan = sua ? (sl.CongPVan && !double.IsNaN(sl.PVan) ? sl.PVan : 0) : (double.IsNaN(sl.PVan) ? 0 : sl.PVan);
             double ph = double.IsNaN(sl.PH) ? 0 : sl.PH;
-            so.ThemBuoc(N6, "Cột áp bơm", "PB = PJ + 0,2·(PJ − P1) + P_van + Z − P_H", "P — MPa; Z = H/100 — MPa",
+            so.ThemBuoc(N6, "Cột áp bơm", "PB = PJ + 0,2·(PJ − P1) + P_van + Z − P_H", "P — MPa; Z = H/100 — MPa; PB (m) = 100·PB (1 MPa = 100 m)",
                 "PB = " + V(kq.PJ, 6) + " + 0,2·(" + V(kq.PJ, 6) + " − " + V(kq.P1, 6) + ") + " + G(pVan) + " + " + G(sl.Z) + " − " + G(ph),
                 V(kq.PB, 6) + " (= " + V(kq.PB_m, 3) + " m)", "MPa", T + "B.3.9, B.3.13" + (sua ? "" : "; P_van theo tập huấn C07"));
             double qn = double.IsNaN(sl.QNgoai) ? 0 : sl.QNgoai;
@@ -133,8 +134,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     "W = 3,6·" + V(kq.Qbom, 4) + " + 3,6·2·" + G(qn), V(kq.BeM3, 2), "m³", "lõi web (Excel mẫu)");
             }
             so.ThemBuoc(N6, "Vận tốc lớn nhất", "v = 4·Q/(π·d²)", "Q — m³/s; d — m (đường kính trong Bảng B.2)", ThaySoVMax(sl, kq), V(kq.VMax, 3), "m/s", T + "B.1.9");
-            so.ThemBuoc(N6, "Điểm kiểm đường đặc tính bơm (tham khảo)", "Q150 = 1,5·Qbơm; H(Q150) ≥ 0,65·H; H(0) ≤ 1,4·H", "m³/h; m",
-                "Q150 = " + V(kq.Q150M3h, 2) + " m³/h", "H ≥ " + V(kq.HMin150M, 2) + " m; H(0) ≤ " + V(kq.HMax0M, 2) + " m", "m", "tập huấn C07 — CHƯA CÓ NGUYÊN VĂN văn bản");
+            so.ThemBuoc(N6, "Điểm kiểm đường đặc tính bơm (tham khảo)", "Q150 = 1,5·Qbơm; H(Q150) ≥ 0,65·H; H(0) ≤ 1,4·H", "m³/h; H = PB (m) = 100·PB (1 MPa = 100 m)",
+                "Q150 = " + V(kq.Q150M3h, 2) + " m³/h; H = " + V(kq.PB_m, 2) + " m",
+                "H ≥ " + V(kq.HMin150M, 2) + " m (" + V(kq.HMin150M / TriSoTl.M_MPA, 4) + " MPa); H(0) ≤ " + V(kq.HMax0M, 2) + " m (" + V(kq.HMax0M / TriSoTl.M_MPA, 4) + " MPa)", "m", "tập huấn C07 — CHƯA CÓ NGUYÊN VĂN văn bản");
 
             // bảng hàng + đoạn
             BangKq bh = new BangKq(); bh.Ten = "Bảng hàng (nút ống phân phối)"; bh.Cot = new string[] { "Hàng", "Q (l/s)", "P (MPa)" };
