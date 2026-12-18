@@ -5,12 +5,12 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12, máy HP)
 
 **Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã, tích hợp, review vòng 1, sửa vòng 1,
-**18/12 sửa xong 4 con_loi còn thật (việc 2, mốc `9aa6ff2`, test tổng ĐẠT)** ⇒ **VIỆC KẾ = việc 3 (review vòng 2)**.
+18/12 sửa 4 con_loi (việc 2, `9aa6ff2`); **18/12 chiều review vòng 2 + sửa XONG (việc 3, mốc `8436eff`, test tổng ĐẠT)** ⇒ **VIỆC KẾ = việc 4 (merge vào `main`)**.
 
 **MÃ NẰM Ở ĐÂU (chưa merge vào `main`):**
 - Worktree: `C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\.claude\worktrees\tinh-toan-pccc` — nhánh `tinh-toan-pccc` (ĐÃ push GitHub `origin/tinh-toan-pccc`).
   Máy khác / worktree mất: `git fetch origin` rồi `git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc`.
-- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · `0ba532b` sửa review vòng 1 (test tổng 15/12 ĐẠT) · **`9aa6ff2` sửa 4 con_loi (mới nhất, 18/12, test tổng ĐẠT, đã push nhánh)**.
+- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · `0ba532b` sửa review vòng 1 (test tổng 15/12 ĐẠT) · `9aa6ff2` sửa 4 con_loi (18/12) · **`8436eff` chốt review vòng 2 (mới nhất, 18/12 chiều, test tổng ĐẠT, đã push nhánh)**.
 - Trong worktree, thư mục `07_CAD/19_TINH_TOAN_PCCC/`:
   | Thư mục | Nội dung |
   |---|---|
@@ -38,12 +38,13 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    Test tổng (log `%TEMP%\tt_test_tong_1812`): `thu_tinh_toan` TAT CA DAT **1500 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
    `thu_mcp` TAT CA DAT; `kiem_lien_ket` "1 lỗi, 37 cảnh báo" như cũ. Mốc `9aa6ff2` (20 file trong 19_), đã push nhánh.
    Giới hạn biết trước (đưa vào review vòng 2): dòng thứ hai đoạn vòng (hậu tố `/2`) và đoạn về bơm B1… không tô được trên 3D; UI khung 3D chỉ mới kiểm bằng biên dịch.
-3. **VIỆC KẾ:** Review vòng 2 GỌN trên diff `07fcebf..9aa6ff2` (toàn bộ sửa sau tích hợp) — 2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent cùng lúc
-   (09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt), kiểm chứng, sửa, test như việc 1, commit "chốt". Workflow chỉ chạy khi người dùng bật ultracode / bảo dùng workflow;
-   không thì giao bằng Agent (như việc 2). Máy HP: Python 3.12, SECURELOAD=0 ⇒ bộ test chạy nguyên (bài học SECURELOAD / không Python 18/12 của skill `tkpccc-chon-vung` là máy khác).
+3. ✅ 18/12 chiều — Review vòng 2 trên `07fcebf..9aa6ff2`: 2 agent nền (tiêu chuẩn + thuật toán; AutoCAD/C# + UI), 0 CHẶN, 7 NÊN SỬA + 11 GHI CHÚ; phiên chính
+   kiểm chứng rồi sửa 7 NÊN SỬA + 3 GHI CHÚ (chi tiết, phần để lại, chưa kiểm được: `REVIEW_THUY_LUC.md` mục 3). Test tổng (log `%TEMP%\tt_test_tong_1812b`):
+   `thu_tinh_toan` TAT CA DAT **1507 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn; `thu_mcp` TAT CA DAT; `kiem_lien_ket` như cũ. Mốc `8436eff`, đã push nhánh.
+   **⇒ VIỆC KẾ = mục 4.**
 4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`
    (bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC), TIEN_DO, LICH_SU; commit, push.
-5. Báo người dùng: 9 nhóm câu hỏi mục 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m, sửa lõi web,
+5. Báo người dùng: GHI CHÚ để lại của review vòng 2 (`REVIEW_THUY_LUC.md` mục 3, nhất là thao tác "Xác nhận DN" đoán); 9 nhóm câu hỏi mục 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m, sửa lõi web,
    họng, nhóm 5–7 > 10 m, bơm nhiều phương án, số phận 20_); việc tích hợp file chung 9.2 (DS_LENH, PackageContents 7 lệnh, build.bat chép `tinh_toan`,
    kiem_lien_ket loại 04_KIEM_THU_TINH); thử tay UI 7.6 (hộp thoại, nút ?, xem 3D) trên AutoCAD thật (`thu_gui.ps1` chỉ khi không mở AutoCAD nào).
 Luật nhịp (14/12): xong mỗi task nhỏ ⇒ ghi TIEN_DO + LICH_SU, commit, push, sang phiên mới.

@@ -1041,13 +1041,14 @@ Khi mọi P0 = 0 (không chênh cao), cây ⇒ kết quả trùng lõi TS (MAU, 
 ```
 Ứng viên vùng: đầu phun nối nguồn, cùng tầng với đầu khởi đầu h0, (DaGiac/Chon: trong đa giác của TangVung).
 {a_n, a_d, góc} = BuocDau(ứng viên)  — a_n: trung vị bước giữa hai đầu kề nối thẳng qua ống (không qua đầu khác) dọc nhánh; a_d: trung vị khoảng cách vuông góc
-          giữa hai nhánh kề (nhánh = đường chạy mang đầu, hướng trội = góc); thiếu ⇒ 3 m.
+          giữa hai nhánh kề (nhánh = đường chạy mang đầu, hướng trội = góc); đầu cụt nối nhánh bằng ống ngắn ≤ LMAX_ONG_NGAN = 1 m (arm-over / ống xuống
+          vẽ trên mặt bằng — quy ước plugin, KHÔNG phải trị số quy chuẩn) ghép cặp qua nút rẽ của ống ngắn; thiếu ⇒ 3 m (quy ước plugin) + chuỗi cảnh báo
+          trả qua out canhBao (review v2 18/12): TuDong đưa vào canhBao bộ giải ⇒ kq.CanhBao (thuyết minh, dòng KQ); DaGiac / Chon không dùng a_n·a_d cho Stt ⇒ bỏ.
 DaGiac | Chon:  H = đầu trong đa giác; Stt = DienTich(đa giác); h0 = đầu xa nhất (4.6); đa giác vẽ = đa giác người dùng.
-TuDong:   thứ tự O = ThuTuC07(h0):  lấy đường h0 → nguồn (trên mạng chưa tỉa, Dijkstra theo L); với từng nút v trên đường (từ h0 đi về nguồn):
-            đầu ứng viên mà đường về nguồn của nó gặp đường h0 lần đầu tại v chia thành NHÓM CON theo nhánh con của v (mỗi hàng / nhánh một nhóm — PB tieu-chuan G11);
-            nhóm con chứa h0 trước, rồi các nhóm con xếp theo khoảng cách đường ống từ v tới đầu GẦN v nhất của nhóm TĂNG dần (hàng gần trước);
-            trong nhóm xếp theo chiều dài đường ống tới v TĂNG dần (đầu gần nút trước — "hàng cuối lấy đầu gần nút" [KBT:23, 39, 60]);
-          O = nối các nhóm theo thứ tự v. (Lưới hàng nhánh "cây lược": nhóm đầu = nhánh của h0, rồi nhánh đối diện cùng chữ T = hàng I; nhóm sau = hàng II…)
+TuDong:   thứ tự O = ThuTuC07(h0):  lấy đường h0 → nút rẽ (trên mạng chưa tỉa, Dijkstra theo L); với từng nút v trên đường (từ h0 đi về nút rẽ):
+            MỌI đầu ứng viên mà đường về của nó gặp đường h0 lần đầu tại v là MỘT nhóm (cả hai phía tê — mã sửa vòng 1, thay "nhóm con theo nhánh con");
+            trong nhóm: h0 đứng đầu, rồi theo chiều dài đường ống từ v TĂNG dần ⇒ hai phía tê xen kẽ, đầu gần nút trước ("hàng cuối lấy đầu gần nút" [KBT:23, 39, 60]);
+          O = nối các nhóm theo thứ tự v. (Lưới hàng nhánh "cây lược": nhóm đầu = hàng I (nhánh của h0 + nhánh đối diện cùng chữ T, xen kẽ); nhóm sau = hàng II…)
           n0 = số đầu nhỏ nhất để DienTichO(O[0..n0), a_n, a_d, góc) ≥ Smin (hết ứng viên ⇒ lấy tất cả)
           lặp n = n0, n0+1, …:  H = O[0..n);  Stt = DienTichO(H, a_n, a_d, góc);  giải (4.4, 4.6, 4.7)
                                  dừng khi Q_CT ≥ Q_yc hoặc hết ứng viên (⇒ KHÔNG ĐẠT B.3.1). Không tự tăng q1 [KBT:62].
@@ -1155,6 +1156,7 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K5 | Vận tốc mọi đoạn có Q (cả về bơm) | v ≤ 10 m/s; ống hút ≤ 2,8 m/s | B.1.9 gạch 2 [7336:543] | KHÔNG ĐẠT |
 | K6 | Áp mọi đầu hoạt động (đã tính) | P ≤ 1 MPa | 5.1.4 [7336:244] | KHÔNG ĐẠT |
 | K6b | Áp lớn nhất MỌI đầu quét được (cận trên 4.8) | P_max ≤ 1 MPa | 5.1.4 [7336:244] | CẢNH BÁO (liệt kê đầu, "cần giảm áp / chia vùng") |
+| K6c | Tính nhanh: áp lớn nhất đầu trong vùng (cận trên P_vùng = áp nút hàng cuối; `TrinhBayTs`) | P_vùng ≤ 1 MPa | 5.1.4 [7336:244] | CẢNH BÁO (cận trên như K6b; review v2 18/12 hạ từ KHÔNG ĐẠT) |
 | K7 | Áp đầu chủ đạo | P1 ≥ P_min hãng | catalogue (CHƯA CÓ NGUYÊN VĂN) | CẢNH BÁO |
 | K8 | Áp bộ điều khiển (theo TL_VI_TRI_BDK) | ≤ 1 MPa | B.3.14 [7336:874] | KHÔNG ĐẠT (ghi "trừ khi thông số kỹ thuật cho phép") |
 | K9 | Lăng họng | QTia ≥ QMin1Tia | Bảng H.5/H.6 [PLH:145–184] | CẢNH BÁO |
@@ -1441,7 +1443,7 @@ nhánh trái theo −y, nhánh phải theo +y (đoạn i dài L_i, đầu ở m�
 | G9d tủ trên vòng | như G9c + tủ họng chung rẽ ở nút j trên vòng (nửa 1) ⇒ so max tại j trên nửa 1; nửa 1 từ j tới x mang Q/2 + QVT, nửa 2 Q/2; cùng mạng LuonGiaiMang ⇒ 4.7.1b: PVT thắng ⇒ mọi P nút dời đúng một lượng, q_i không đổi |
 | G9e Hình B.1 C (hàng nối hai nhánh vòng) | 3 hàng nối CẢ HAI nhánh vòng (đầu nằm trên chu trình) ⇒ KHÔNG Loi, CachGiai "giai_mang"; cân bằng ≤ 1e-10·Q; PNguon ≤ PNguon của cùng mạng có mỗi hàng cắt khỏi một nhánh (cách tay thiên an toàn cũ); vùng hai phía điểm cấp vòng ⇒ "giai_mang", không Loi |
 | G9f vòng vẽ ≡ `vong` TS (PB tieu-chuan G12) | MAU không họng + VÒNG VẼ từ nút nguồn cũ: nửa 1 = 85 + 44,3 + 34 m DN125, nửa 2 = 100 m DN125, x → nguồn mới 4 m DN125 (cầu) ⇒ PNguon = PJ của `LoiTs.TinhThuyLuc(MAU, hong null)` (rel 1e-6) |
-| G10 TuDong C07 | lược 3 hàng × 6 đầu, Smin nhỏ: vùng = hàng I đủ + đầu GẦN nút của hàng II; ống chính cấp ở GIỮA (hàng hai phía): nhóm con theo hàng, hàng gần trước (PB tieu-chuan G11); tăng n tới Q_CT ≥ Q_yc; Ω = Stt/n; TL_Q1 rỗng ⇒ q1 = Ω·i |
+| G10 TuDong C07 | lược 3 hàng × 6 đầu, Smin nhỏ: vùng = hàng I đủ + đầu GẦN nút của hàng II; ống chính cấp ở GIỮA (hàng hai phía): mọi đầu rẽ từ một nút là một nhóm, theo chiều dài ống từ nút ⇒ đầu 7–10 = (6; ±1,5), (6; ±4,5); tăng n tới Q_CT ≥ Q_yc; Ω = Stt/n; TL_Q1 rỗng ⇒ q1 = Ω·i |
 | G11 CT5 | vùng gồm mọi đầu, Stt < Smin ⇒ HeSoCt5 = Stt/Smin, Q_yc giảm; ApDungCt5 = false ⇒ HeSoCt5 = 1 |
 | G11b Stt hợp ô (PB tieu-chuan N1) | lưới 3 × 3,4 m: vùng 6 đầu hàng I + 2 đầu hàng II (chữ L) ⇒ BuocDau = {3; 3,4}, Stt = 8·3·3,4 = 81,6 (1e-9), KHÔNG bằng diện tích bao lồi |
 | G12 họng | 2 tủ, tủ xa/cao được chọn; P tại nút rẽ = max; từ nút rẽ Q += QVT; mạch riêng (thành phần riêng + nguồn họng) ⇒ trục không cộng QVT, PB = max; tủ tầng thấp gần bơm: P_max > 0,4 ⇒ K10 liệt kê ĐÚNG tủ đó (không phải c*); > 0,45 ⇒ K17; nút rẽ trên ống DN50 ⇒ K14; SoTia 3 ⇒ K16 (PB tieu-chuan C4) |

@@ -160,3 +160,20 @@ Lệnh test:
 - `powershell -ExecutionPolicy Bypass -File %TEMP%\tt_sua_1_2\chay.ps1 -Thu "Thu05_Khung,Thu10_MangOng,Thu10_CaMau,Thu10_LoiTs,Thu10_Phien" (sau khi sửa; chay.ps1 dùng csc C# 5, biên dịch file thuần 05_N` ⇒ TAT CA DAT (1445 ca), gồm G19 (13 ca), G20 (8 ca) và Thu10_Phien (17 ca) mới thêm. Lần chạy đầu có 1 ca LOI do chính ca thử vẽ sai hình (ống đứng cắt thêm một giao chéo); đã sửa ca thử, không phải lỗi mã.
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\bien_dich_thu.ps1 -Ra %TEMP%\tt_sua_1_2\dll` ⇒ OK: TKPCCC.Cad.dll và TKPCCC.UI.dll của cả worktree biên dịch sạch bằng csc v4.0.30319 (chỉ nhận C# 5)
 
+
+## 3. Review vòng 2 (18/12, diff `07fcebf..9aa6ff2`, 2 góc, Opus high) — chốt ở mốc `8436eff`
+Báo cáo gốc của 2 agent (tạm, có thể mất khi dọn): `%TEMP%\claude\s\659948589923\scratchpad\rv2_a\review.md`, `rv2_b\review.md`. 0 CHẶN.
+- **ĐÃ SỬA (10):** `TrinhBayTl` nhãn so áp nút rẽ theo `kq.HongThang` (j trên nửa vòng thua: "sprinkler quyết định (họng lớn hơn tại j nhưng nhánh chứa j không quyết định)");
+  bước "Áp bơm" in PB_sp + bước "Áp bơm — mạch họng riêng" PB = max(PB_sp; PB_VT) có số thay vào (`KetQuaMang.PBVt`, `ThayPBVt`); `VungTinh.BuocDau(m, dau, out canhBao)`
+  ⇒ vùng TuDong đưa cảnh báo "tạm 3 m" vào kq.CanhBao, DaGiac / Chon bỏ (không dùng a_n·a_d cho Stt); `DungDoThi.GanDau` Z thật ≈ 0 (< max(0,1; DsNut)) của đầu ⇒ như NaN
+  + cảnh báo; `TrinhBayTs` kiểm P_vùng ≤ 1 MPa mức CẢNH BÁO (LUAT K6c, như K6b); `QuetMangOng` đếm `SoOngKhac` (layer PCCC_ONG_<khác DN>, trừ token bỏ xét) + cảnh báo,
+  dòng QUET `ong_khac=`; `LenhThuyLuc.TT_KiemBangTang(tang, hopThoai)` (không "Tầng "Tầng 1"", "(thẻ Tầng)" chỉ ở hộp thoại); `TrangThuyLuc.SuaTang` gõ lệch < 0,5 mm
+  ghi lại ô bằng số đang giữ; tài liệu: `10_THUY_LUC.md` bước 2 (arm-over ≤ 1 m quy ước plugin, cảnh báo tạm 3 m, thứ tự C07 mới) + K6c, `LUAT.md` K6c,
+  `KE_HOACH_THUY_LUC.md` 4.5 (BuocDau, ThuTuC07 mới), G10, K6c. Ca thử mới: G11c (cảnh báo qua out + tới kq.CanhBao), G12 riêng (PBVt, bước Áp bơm = PB ca không họng,
+  chuỗi max), G21 (đầu Z 0,001), P-TB Q1 = 6 (CẢNH BÁO), accoreconsole ca A (`ong_khac=1`, LUON không đếm).
+- **ĐỂ LẠI (GHI CHÚ, chưa sửa):** (1) `TrangThuyLuc.SuaDoan`: gõ lại đúng DN đoán không xác nhận được (cờ cam còn) — cần thao tác "Xác nhận DN" riêng (việc UI, hỏi người dùng);
+  (2) `VeGdi.Ve0` bỏ cả nét khi một mút > 2e5 px thay vì cắt theo khung (chỉ khi zoom sát trần rồi kéo xa); (3) `TrinhBayTs` v_max ở hàng số liệu riêng (SuaR4) chỉ in chữ,
+  `ThaySoV` suy d ngược từ v và Q (nên thêm d từ lõi); (4) `TrinhBayTl.ThayCanTren` có thể in handle đầu rời cùng cao độ (số đúng); (5) ca lỏng: `Thu10_MangOng` ~907
+  (đồng nhất thức P_DĐ), ~919 (`CoSo`), `Thu10_Phien` ~143, ~175 (SuaTang / SuaDn chưa so P nguồn số tay); (6) nhãn HongThang chưa có ca dựng "j trên nửa vòng thua".
+- **CHƯA KIỂM ĐƯỢC:** nhánh KiemDonVi khi INSUNITS = inch / feet (ca luôn đặt 4); tỉ lệ nét vùng khi MSLTSCALE / PSLTSCALE; ca C0 các dòng thừa rơi xuống dấu nhắc Command;
+  hộp thoại chạy thật (thử tay 7.6).

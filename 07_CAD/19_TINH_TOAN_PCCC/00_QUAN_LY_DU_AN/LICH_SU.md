@@ -99,3 +99,12 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Phiên chính: áp 2 yêu cầu tài liệu của B vào `10_THUY_LUC.md`, cập nhật `KE_HOACH_THUY_LUC.md` theo hợp đồng mới và các sửa vòng 1; test tổng 1500 ca DAT, các bộ chung
   chỉ lỗi có sẵn; commit `9aa6ff2` trên nhánh, push nhánh. Gộp 10 commit mới của origin/main (phiên CAD + 13_HSNT) bằng merge (cây chính có việc dở phiên khác).
 - Kiểm máy: HP có Python 3.12, SECURELOAD=0 (bài học "SECURELOAD=1 / không Python" 18/12 của phiên CAD là máy khác).
+
+## 2026-12-18 chiều (máy HP) — review vòng 2 (việc 3) XONG, mốc 8436eff
+- 2 agent review nền (Opus high, chỉ đọc) trên diff `07fcebf..9aa6ff2`: góc tiêu chuẩn + thuật toán (0 CHẶN, 7 NÊN SỬA, 6 GHI CHÚ); góc AutoCAD/C# + UI
+  (0 CHẶN, 5 GHI CHÚ; xác nhận 13 lỗi vòng 1 của góc này đã sửa đúng, C# 5 sạch). Báo cáo gốc + phần đã sửa / để lại: `REVIEW_THUY_LUC.md` mục 3.
+- Phiên chính kiểm chứng trên mã rồi sửa: nhãn "So áp tại nút rẽ" theo HongThang; bước PB = max(PB_sp; PB_VT) khi họng riêng mạch; cảnh báo "tạm 3 m" vào kq.CanhBao
+  (chỉ vùng TuDong); đầu phun Z thật ≈ 0 coi như chưa có Z; kiểm P_vùng ≤ 1 hạ CẢNH BÁO (LUAT K6c); cảnh báo layer PCCC_ONG_<khác DN> (QUET ong_khac=);
+  lời báo bảng tầng đường dòng lệnh; ô cao độ gõ lệch < 0,5 mm; tài liệu 10_THUY_LUC.md bước 2 + K6c, KE_HOACH 4.5 / G10 / K6c.
+- Test tổng (log `%TEMP%\tt_test_tong_1812b`): `thu_tinh_toan` TAT CA DAT 1507 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
+  `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 lỗi có sẵn + 37 cảnh báo như cũ. Commit `8436eff` nhánh `tinh-toan-pccc`, đã push.
