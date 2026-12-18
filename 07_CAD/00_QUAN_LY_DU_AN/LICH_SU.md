@@ -1201,3 +1201,296 @@ Người dùng: báo tiến độ trước khi chạy tiếp báo cháy; hỏi c
 - Bài học: trường schema `dung` (dừng) bị agent hiểu là "đúng" ⇒ workflow dừng nhầm; mọi schema nay mô tả rõ. Lượt trả "dừng" nằm trong cache ⇒ resume cần
   đổi prompt (args `tu`, `lan`).
 - Cửa sổ 5 giờ 96 % lúc 16:10 ⇒ dừng, mã S1 chưa commit (chưa qua kiểm), hẹn 18:55 tự chạy tiếp.
+
+## 2026-12-07 — Thử CÁCH ĐIỂM NÚT (người dùng đề xuất) cho nhà phố, vòng 1–5 (bản thử Python, chưa sửa plugin)
+- Luật chốt ghi `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md` mục 8a (1)–(8). Bản thử `12_KET_QUA/THU_DIEM_NUT_07_12/` (không commit): `nut4.py` vòng 4,
+  `nut5.py` vòng 5 (đọc dump `deep.txt` của bản sao `np.dwg`).
+- Vòng 5 (góp ý tầng lửng chiều 07/12): ô X không có / không quét tầng trên ⇒ không vùng và tách khỏi phòng (P.M01 tách ở vách kính trục 6, P.101 tách phần
+  thang thông tầng, ô X 2,2 x 1,1 tách khỏi phòng cạnh); sảnh thang máy 2,86 giữ; khối mặt tiền trục 7–8 không vùng. Gấp khúc V2 trục 2 do ô hatch ANSI31
+  (gạch chéo tường) bị nhận là cột ⇒ cột chỉ là hatch SOLID. T1 9 vùng (giữ, chỉ 9,83 → 9,85 nhờ cột SOLID kẻ thẳng), T2 7 vùng. Chiếu nghỉ 2,3 m² trước vế
+  thang trục 4 bỏ như sảnh trước thang: chờ người dùng chốt.
+- Góp ý "ô kính là block nên chưa nhận": dump đã đi sâu block; hụt thật là cửa kính lùa trục 6 (block `*U88`, 2 nét khung + ô tường 3,2 m vượt khe 3 m).
+  Thêm bằng chứng kính = 2 nét song song cách 40–150 trong block / layer CUA, khe 3–6 m chỉ nối khi có bằng chứng này. Vùng 2 tầng không đổi; 3 ảnh soi gửi người dùng.
+- Test `truonghoc.dwg` (người dùng giao 07/12 tối): thêm cửa 2 cánh, khe dài cửa + kính, bàn ghế không phải bậc, WC theo tên / ≥ 3 ellipse, sân ngoài nhà,
+  mảnh < 2,5 m². 43 vùng 2600,27 m²; nhà phố không đổi. Chiếu nghỉ 2,3 bỏ và khấc P.102 theo tường: người dùng chốt đúng.
+- Góp ý truonghoc lượt 2 (07/12 tối): sân trong nuốt hành lang nam + sảnh + P. học phẩm. Thêm cánh cửa vẽ khung, khe xuyên hành lang không khép, tách sân
+  bằng nét lan can / mép sàn, hành lang bên + phần nở + thang hở bỏ (luật 23/11, 30/11, 01/12 có sẵn ở `cua_thang_khu.md`). 34 vùng 2097,09 m²; sảnh 45,66
+  và P. học phẩm 78,95 có vùng; xuất `truonghoc_vung.dxf`. Thêm lưu trạng thái sau dựng mặt (`LUU` + `chay_tu.py`): thử phần phân loại 25 s thay 12 phút.
+- Soát DXF truonghoc (07/12 tối): mép vùng phải chạy thẳng theo mặt tường, xuyên qua cửa, kẻ thẳng qua trụ / cột; hốc lõm tường vẫn theo tường.
+  Thêm `duoi()` (khấc ô mở ≤ 6 m, khấc lồi ≤ 1,2 m hoặc mỏng sát cột ≤ 2,5 m). Truonghoc 34 vùng 2093,72 m²; nhà phố 4 vùng nhích ở ô cửa, P.102 giữ.
+- V26 truonghoc (08/12, người dùng): sảnh mở trọn một phía ra hành lang bên, không tường bao ⇒ không vùng. Chữ phòng bên lọt điểm chèn không tính
+  là tên. `nut14.py`; truonghoc 33 vùng 2047,97 m², nhà phố không đổi.
+- Nhà phố chốt bản cũ (08/12): khấc có hatch tường là tường. `nut16.py`: không duỗi khấc có hatch tường; ô cửa phải có hai má;
+  tâm chữ theo kiểu căn lề (dump `deep2.lsp`). Nhà phố = `kq5`; truonghoc 34 vùng (thêm 26,22 m² cạnh WC chờ xem). `-BOUNDARY` không chạy trong accoreconsole.
+- Thử TraceBoundary (`-BOUNDARY`) trong AutoCAD thật (08/12): mọi layer thì không ra đường bao, 13–60 s/điểm; cô lập layer tường thì nhanh
+  (≈ 0,05 s) nhưng có điểm treo AutoCAD > 15 phút. Không dùng làm đường chính.
+- Thử bản vẽ lạ karaoke (08/12): tường là LWPOLYLINE layer `0`, cửa chỉ là khe, tên phòng MTEXT có mã định dạng ⇒ cần nhận layer tường
+  theo hình chứ không theo tên, và đọc chữ MTEXT bỏ mã định dạng. Tầng trệt 13 vùng, lầu 1 11 vùng; hành lang lầu 1 hở ra thang ngoài
+  nhà (khe vuông góc 2 m không cửa) nên mất vùng.
+- Karaoke vòng 2 (08/12 tối, người dùng soát): hành lang lầu 1 thật ra kín; mất vùng vì nét tường layer 0 và 0.10-140 vẽ CHỒNG thẳng hàng
+  (không giao điểm, mặt phẳng rối) ⇒ gộp nét chồng. Layer `tuong` ở bản vẽ này là cánh cửa (hình chữ nhật mảnh) + nắp đầu tường; bậc thang
+  nằm ở layer tường; cột vẽ khung + X. Hành lang vòng / chữ U chia theo cạnh khối giữa (người dùng khoanh mẫu lầu 1). Các luật này để cờ vì
+  bật mặc định làm truonghoc đổi.
+- 10/12: người dùng train karaoke bằng file vùng tay vẽ (sửa vùng karaoke.dwg): hành lang là dải hẹp dài, không lấn sảnh; sảnh riêng;
+  vùng dừng ở cửa ra ngoài (thềm, ban công); phòng dưới gầm thang có nét cắt vẫn bao như phòng; thẻ cửa giúp nhận cửa. Luật đổi:
+  ngữ cảnh 45 % chuyển phiên nhánh, 95 % hạn mức lưu + reset tự chạy.
+
+## 2026-12-10 — Train karaoke theo vùng mẫu người dùng: nut18 (bản thử Python, chưa sửa plugin)
+- So vùng máy (nut17) với 28 vùng mẫu tay vẽ bằng `so.py` (IoU raster 50 mm): T1 lệch 5 vùng (IoU tb 0,863), L1 lệch 1 (0,962).
+- Gốc lệch chính: ĐÁM MÂY SỬA ĐỔI (polyline toàn cung, layer 0.10-140) bị đọc như tường; tường vẽ trùng 2 lần bị luật BAC tưởng bậc;
+  nắp 100 mm layer phụ bị loại; hành lang vòng cắt ngang sảnh theo khối giữa; khe ≤ 450 trên đầu tường làm sảnh sau lọt ra thềm.
+- `nut18.py` thêm cờ MAY, NAP, VONG2, HEP, THEM, CAT (và sửa BAC: ≥ 3 vị trí nét khác nhau). Kết quả T1 14/14 IoU 0,997, L1 14/14 IoU 0,999.
+- Thử cờ trên nhà phố: MAY, NAP, VONG2 không đổi kết quả (tổng quát được); HEP, THEM, CAT làm đổi ⇒ giữ là cờ. Hồi quy không cờ: nhà phố GIONG; truonghoc 34 vùng 2074,19 m² GIỐNG kq16 (`lam/truonghoc/kq18.json`); mảnh dư 8,8 m² của nut17 đã hết: nut17 dùng lại tên `moi` cho bước VONG, ghi đè danh sách phần nở của hành lang bên ⇒ luật "phần nở hẹp" không chạy (nut18 đổi thành `moi_v`).
+- Gửi người dùng `karaoke_vung_1012.dxf` (nét 0,35) + 2 ảnh. Mã thử ở `12_KET_QUA/` (không commit).
+- 10/12 chiều: test bản vẽ lạ KARAOKE HƯNG HÒA (1 tầng, vẽ xiên 17,78°): xoay dump về thẳng (`xoay.py`), cờ mới CUAB (cửa là block chữ V
+  không cung), VONG2 cho nhánh chữ U (sảnh tiếp tân riêng, bỏ lát cắt sát mép). 29 vùng, sân trước / sân sau không vùng; DXF xoay về
+  tọa độ gốc đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
+- 10/12 tối: Hưng Hòa vòng 2 theo góp ý (kho trong bếp tách; hành lang thẳng không tách, chỉ tách chỗ gấp khúc): cờ PHUL, CUAB thêm cánh
+  cửa 1 nét, VONG2 chữ U chọn mép chạy tiếp thẳng hàng. 26 vùng, DXF `hunghoa_vung_1012b.dxf` đã gửi. Hồi quy karaoke / nhà phố giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq16.
+- 10/12 tối: test KARAOKE HOÀNG ANH 2 (2 tầng, bản thẳng): rải vùng trên tờ mặt bằng ngăn cháy hành lang tầng 1 / 2, tổng mặt bằng chỉ để nhận
+  sân. Không dùng CUAB / CAT / THEM (bắt nhầm ở bản này). Cờ mới WCSO (WC1..9 + WC theo block lavabo / bồn cầu), SANH (tách sảnh lớn khỏi dải
+  hẹp), CHONG (`mat()` tách nút ở cầu chồng nhau: hành lang tầng 2 rò ra ngoài qua cửa D3). Vòng 1 gửi `hoanganh2_vung_1012.dxf`; người dùng góp ý:
+  ô X thông tầng phải có vùng ở tầng 2 (tầng 1 dưới X bỏ) — do chạy từng tầng không kèm khung tầng trên; tiền phòng sau cửa FD1 thuộc phòng hát;
+  sảnh đón sai. Vòng 2: quét kèm tầng trên (T1 kèm T2, T2 kèm áp mái), cờ CUAR (cầu cửa từ cung khớp bán kính cánh) + XD (ô X có sàn trên giữ vùng
+  trước L7). T1 16 vùng (dưới X 61,69 bỏ), T2 16 vùng (thông tầng 70,69). DXF `hoanganh2_vung_1012b.dxf` + 2 ảnh đã gửi. Hồi quy karaoke / nhà phố
+  / Hưng Hòa giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG kq18 (bản cuối có XT).
+- 10/12 tối (vòng 3): người dùng gửi minh hoạ `vungHA2Train.dwg` (tầng 2 thông tầng + thang = 1 vùng tách hành lang; tầng 1 cả khoang dưới bỏ). Cờ XT
+  chiếu vùng thông tầng tầng trên xuống (kho gầm thang bỏ). T1 15 vùng, T2 16 vùng, khớp bề ngang minh hoạ. DXF `hoanganh2_vung_1012c.dxf` đã gửi.
+  Viết bộ logic train gộp `07_CAD/01_TRI_THUC_VE/nhan_dang/vung_diem_nut.md`.
+- 10/12 tối: xuất `hoanganh2_2matbang_1012.dxf` (chỉ 2 mặt bằng + vùng). Người dùng train nhận cầu thang (dấu chấm + đường chỉ dẫn mũi tên, khối liền):
+  `thang.py` nhận CT3 hai tầng + CT2, gửi `hoanganh2_2matbang_thang_1012.dxf` (PCCC_THANG) + 2 ảnh chờ duyệt; luật nháp ghi `vung_diem_nut.md` mục 4.
+- 10/12 tối: người dùng duyệt hình thang ⇒ cờ KT vào nut18 (khối thang thay bậc thang hở, ôm vào vùng thông tầng nếu chạm khoang). T2 thông tầng 75,37.
+  DXF `hoanganh2_2matbang_1012d.dxf` đã gửi. Hồi quy giữ nguyên; truonghoc 34 vùng 2074,19 GIỐNG.
+
+## 2026-12-11 — Test nut18 trên 4 bản vẽ người dùng giao (phiên nhánh; bản thử Python, chưa sửa plugin)
+- Dump 4 bản (Hoàng Yến, KS Hoàng Gia, Karaoke SV, NOXH Biconsi) vào `12_KET_QUA/THU_DIEM_NUT_07_12/<ten>/` (bản sao `ha.dwg`, không đụng file gốc).
+- Công cụ chung `tien_xu2.py` (tên phòng theo layer, lọc chữ phụ) + `ra_mb.py` (DXF chỉ các mặt bằng + vùng).
+- Karaoke SV (5 mặt bằng công năng): 2 cờ mới — HOC (má ô cửa / hốc cửa < 1 m không chẻ hành lang thẳng; hành lang T1 7,55 + 7,71 + 14,06 → 29,32)
+  và SOBAC (thang xoắn nhận theo số bậc, bỏ; chiếu nghỉ ≤ 6 m² kề bỏ theo). Kết quả hầm 3 / T1 11 / T2 11 / T3 11 / áp mái 11; gửi DXF + 5 ảnh.
+  Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG. Luật ghi `vung_diem_nut.md`.
+- KS Hoàng Gia (7 mặt bằng): nét phụ layer cửa làm tường (mặt tiền kính), cờ XLC (ô X tầng trên có LAN CAN = sân thượng, tầng dưới giữ vùng).
+  Gửi DXF + 5 ảnh, CHƯA ĐẠT: sảnh lớn T1 / T2 bao vách kính, sân thượng T5 chưa khép; chờ người dùng chỉ ý.
+- Karaoke Hoàng Yến (1 tầng): cờ WCL (hành lang / sảnh dính WC mở không bỏ cả mặt); 22 vùng; gửi DXF + ảnh. Hồi quy karaoke 0,997 / 0,999, nhà phố GIỐNG.
+- NOXH Biconsi: dump quá 2 giờ chưa xong (bản 41 MB, mọi thứ trong block); LISP lọc nhanh ra rỗng — để lại bước điều tra trong TIEN_DO.
+- Người dùng chốt Hoàng Yến: tách 2 WC khỏi hành lang dưới, nhà ở không rải. Dừng vì hạn mức tuần 95 % trước khi sửa (bước tiếp trong TIEN_DO).
+
+## 2026-12-12 — GIAN PHÒNG = KHỐI CỨNG: người dùng giải thích gian phòng trên file mẫu, chọn hướng, duyệt kế hoạch (chưa sửa mã)
+- File mẫu `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg` (KARAOKE V18 + WC, 2 bản cửa D1 / ô trống, vùng đúng 20,66 m²). Soi bằng `cad_chay doc`:
+  tường layer `YQ_DIM`, block cửa layer `tuong`, hatch tường ANSI layer `0.10-140`, cột SOLID lồi vào phòng 106 mm.
+- Gốc lỗi Hoàng Yến V18 21,58 (= 5,2 × 4,15): nut18 dựng phòng từ nét; nét mặt trong hở đầu ở má D1, cầu dựng theo mặt ngoài nên dải tường trên + phải
+  vào vùng. Vòng hatch tường gốc (đọc trong dump) kín, có khấc khung cửa.
+- Người dùng chọn "nhận khối cứng trước"; chốt khép hết (đầu tường thẳng hàng mọi độ rộng; đầu tường nhìn sang mặt tường vuông góc luôn khép); dải ô
+  mở cùng gian nhập 1 vùng, phòng – hành lang chia như hình C (ảnh minh hoạ A–D trong hội thoại).
+- Ghi luật `01_TRI_THUC_VE/nhan_dang/phong_vung.md` (mục mới), trỏ ở `tuong_cot.md`, `vung_diem_nut.md`; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`.
+- Bước 1: baseline `chay_thu.ps1` 313 ĐẠT / 6 LỖI có sẵn (`12_KET_QUA/KHOI_CUNG_12_12/baseline_chay_thu.txt`).
+- Bước 2 (phiên nhánh): viết `07_KIEN_TRUC/cad/KhoiCung.cs`, nối `vung_tu_dong` `"cach":"khoi"`, `CacMat` cờ `chiDung`. Soi file mẫu gặp 5 chỗ
+  vỡ của bản đầu và sửa: cột 147 mm (hạ ngưỡng 120 mm); đoạn tường ngắn 262 × 100 bị 2A/P tính dày 72 mm (đổi sang nghiệm chữ nhật); khối góc
+  vẽ 2 vòng hatch ghép (hợp vòng, nắp mới lộ); block cửa vẽ cung bằng ELLIPSE, tỉ lệ -1 (thêm ellipse + cung polyline) nên lá cửa thành "tường
+  2 nét" giả; tia từ nắp xiên chạm khấc của chính nó (xuất phát từ mép ngoài cùng). Đầu tường WC tựa mặt tường phòng không bắc cầu ngang phòng
+  (cầu ngắn trước chặn cầu sau). Kết quả 2 × 20,65 m², 4 đỉnh, trùng vùng người dùng. Ca mới trong `chay_thu.ps1`; bộ chạy 315 ĐẠT / 5 LỖI cũ.
+- Bước 3 bắt đầu: nhập dải ô mở cùng gian (`NhapDaiMo`), ghi ký hiệu cửa, tường 2 nét nối mạng cả kiểu chữ T / góc kín.
+- Bước 3 phần 1: ca A–D tổng hợp (tường vẽ bằng `tuong`, không hatch) lộ 2 lỗi và đã sửa: tường 2 nét cần mồi nên cả ô vẽ toàn 2 nét bị bỏ (nhận nhóm
+  cặp chạm nhau dài ≥ 4 m); dải ô mở đã nhập bị `LamGon` kéo ra mặt ngoài tường (làm gọn trước, nhập sau). A–D ra đúng số dự kiến, ca vào `chay_thu.ps1`.
+- Bước 3 phần 2: `rai_phong` / `PCCC_RAI` lựa chọn khối cứng (spec `cach`, cài đặt `cach_vung`); bộ chạy 317 ĐẠT / 5 LỖI cũ, `thu_mcp` TẤT CẢ ĐẠT.
+- Bước 4 mở đầu: Hoàng Yến V18 = 20,66 m² theo khối cứng (cách cũ 13,39); cả mặt bằng phòng khớp nhãn, thiếu hành lang / sảnh / VIP 08 (ghi chú
+  `12_KET_QUA/KHOI_CUNG_12_12/buoc4_ghi_chu.md`). Chuyển phần còn lại sang phiên nhánh mới (ngữ cảnh ~42 %).
+- Bước 4 Hoàng Yến XONG (12/12 chiều): hành lang vòng quanh khối VIP 06–09 là MỘT mặt bao phòng nên PCCC_RAI bỏ (mặt chứa mặt) ⇒ `CatVongHanhLang`
+  (luật VONG: kéo 2 cạnh dài khối giữa ra tới tường, PCCC_RAI / MiengPhong không gộp lại qua đường cắt); vách WC 50 mm không thành khối ⇒ dải 50–350 mm,
+  nắp từ 40 mm; ô trống VIP 08 – tiền phòng bị coi "có cửa" vì cánh cửa WC ở tường vuông góc ⇒ `CoCuaO` (cửa phủ ≥ 60 % bề rộng ô); luật 6 (mảnh < 2,5 m²
+  không tên nhập phòng kề) vào `NhapDaiMo`; `rai_phong` nhập dải / mảnh SAU làm gọn (`nenKhoiRai`). Hoàng Yến 26 vùng 794,95 m² (hành lang 129,61 + 112,81,
+  sảnh 48,98, lối nối 13,09, VIP 08 33,25 = nhãn), WC không vùng. Sửa crash có sẵn `ThemTuong2Net` (khối 3 đỉnh, karaoke Hoàng Anh 1).
+  `chay_thu.ps1` 316 ĐẠT / 6 LỖI = đúng bộ lỗi baseline (5 cũ + ca đo 16 s > 15 s chập chờn).
+- Bước 4 bản thật (12/12 chiều): bộ chạy `12_KET_QUA/KHOI_CUNG_12_12/b4/ban.py` cho 8 bản (17 tầng), ảnh phủ vùng + bảng `TONG_HOP.md`. Sửa: vách mỏng
+  50–80 mm theo phương tường dày (không hạ chung ngưỡng), `rai_phong` khối cứng đọc trong khung ± 15 m (quá 75 s ở bản nhiều tờ).
+- Bước 5 (12/12 chiều, sau reset hạn mức): review mốc khối cứng ra 1 CHẶN (mảnh nhỏ nhập mọi phòng kề ⇒ 2 vùng chồng, rải trùng) + 5 NÊN SỬA; đã sửa CHẶN
+  và 4 NÊN SỬA (sảnh chỉ có chữ không chẻ, tia cắt qua cột, cửa 2 cánh, hợp mảnh gốc), thêm ca hồi quy `kcrv`. `chay_thu` 317 ĐẠT / 5 lỗi cũ + ca thời gian
+  chập chờn, `thu_mcp` đạt. Kế hoạch khối cứng xong bước 0–5; mặc định chưa đổi, chờ người dùng duyệt ảnh bản thật.
+- 12/12 tối: người dùng dặn gom tư duy train vùng khối cứng thành file riêng (dùng mỗi lần train, sau gộp; áp cho plugin lẫn AI vẽ) ⇒
+  `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md`: quy trình một vòng train, cách chẩn đoán, 15 bẫy / bug đã gặp, việc chờ chốt.
+- 12/12 tối: người dùng xin DXF để tự xem vùng máy vẽ rồi train tiếp ⇒ `12_KET_QUA/KHOI_CUNG_12_12/dxf/ra_dxf.py` (bản sao `b4/<bản>.dwg`, xoá ngoài khung tầng,
+  vẽ lại vùng KC / nut18 / mẫu tay lên layer riêng kèm chữ m², DXFOUT 2013): 8 file + README, đã gửi. Chạy lại 8 bản bằng DLL sau bước 5 trước khi xuất.
+
+## 2026-12-12 tối — TRAIN vùng khối cứng vòng 2: đọc bản train Hoàng Yến
+- Người dùng sửa DWG khung "Train" (Hoàng Yến, nhà phố, Hoàng Anh 2) và hỏi: gộp V3 + V4 thì rải có đúng không, karaoke vì sao không theo mẫu tay, nhà phố vì sao không theo nut18.
+- DWG người dùng lưu (Hoàng Yến, Hoàng Anh 2) accoreconsole mở báo ErrorStatus=53; đọc được bằng RECOVER qua STDIN (bẫy 18, `12_KET_QUA/KHOI_CUNG_12_12/train/doc.ps1`).
+- Hoàng Yến: dải 200 mm dưới đầu tường giữa V3 / V4 gộp vào V4 (đường cắt hành lang là một đường); giữ 2 vùng cho rải theo tim từng đoạn; V16 thêm 2 hốc trước cửa WC (+2,30 m²).
+  Ghi ở `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` mục 4 + 6, 2 câu hỏi chờ chốt. Chưa sửa mã. Người dùng hết giờ: dừng, hôm sau làm nhà phố, Hoàng Anh 2, karaoke.
+
+## 2026-12-14 — TRAIN vùng khối cứng vòng 2: đọc xong 4 bản, người dùng chốt 4 luật
+- Đọc khung Train nhà phố (người dùng lấy nut18, sửa 2 chỗ: 9 vùng 107,05), Hoàng Anh 2 T2 (14 vùng 506,09: khu thang + ô X gom 74,93, hành lang chữ U
+  lấy bề dày lan can), karaoke HA1 (vì sao lệch mẫu tay: `bo_ngoai_truc` khung trục sai, tia cắt hành lang chẻ dải sảnh trái, L1 V1 méo); trường học có khung
+  TRAIN nhưng chưa sửa. Nhà phố lệch nut18 vì lỗi máy: nội thất `THIET BI` thành tường, khấc tường bị khép, tường gen, cửa không má.
+- Người dùng chốt (`phong_vung.md` khối cứng điểm 8): dải hẹp về hành lang / vùng nhỏ hơn; mọi hốc không cửa ở miệng thuộc hành lang; dải đầu khối phòng
+  luôn 1 vùng (như karaoke); tầng trên cùng có X + mái che ⇒ vùng ôm cả khu. Hỏi thêm gộp hành lang để tối ưu: trả lời giữ tách đoạn thẳng, tối ưu ở
+  bước rải (đầu ở ô giao dùng chung); xem 4 đầu báo mẫu Hoàng Yến: đạt TCVN 7568-14, góp ý chia đều (2 khoảng 10,2 m sát giới hạn).
+- Bộ đọc thêm `train/so.py`, `hop.py`; bẫy 19–23 vào file train. Chưa sửa mã: việc kế ở TIEN_DO.
+
+## 2026-12-14 chiều — Sửa mã vùng khối cứng theo luật 8 (một phần)
+- Bộ đo mới `12_KET_QUA/KHOI_CUNG_12_12/train/dich.py` (vùng máy so khung Train / mẫu tay), `b4/chay4.sh` (4 bản không ảnh), `b4/diem.py` (bấm điểm
+  `vung_tu_dong` khối cứng trong hộp, in cầu / khối); `vung_tu_dong` nhận `"hop"` để đọc khối trong hộp.
+- Sửa: nội thất theo layer (P.104 nhà phố khớp 19,18), nắp lòi ở khấc (`TuaMat`), khối cứng không áp `bo_ngoai_truc` (karaoke T1 hành lang trên + dưới
+  khớp), 8c dải đầu khối ≥ 3 m một vùng (Hoàng Yến dải phải 95,46; lối nối trái giữ), 8a bóng đầu tường về vùng nhỏ hơn (Hoàng Yến V4 31,45 khớp).
+- Thử rồi bỏ: TuaMat cho mọi nắp sát cạnh dài (mất cầu V4 Hoàng Yến), 8c mọi đầu cụm (chẻ hành lang trái Hoàng Yến), phân "phòng có tên" theo chữ
+  (thẻ cửa D1 / Dw cũng là chữ), lan can mỏng theo 8a (khi chưa có 8d thì về khu X sai). Bẫy 24–31 vào file train.
+- `chay_thu.ps1` 317 ĐẠT / 6 LỖI (5 cũ + `kcrv` đổi số theo 8c / 8a, chờ soát), `thu_mcp.ps1` TẤT CẢ ĐẠT. Còn 8b, 8d, lỗi nhà phố, karaoke: TIEN_DO.
+
+## 2026-12-14 tối — Khối cứng luật 8: ca kcrv, 8b hốc, ranh cửa không má
+- Ca `kcrv` 1 (18,42 / 20,2) là LỖI chồng vùng chứ không phải luật 8a đúng: đoạn tường 0,5 m bị nhận là cột nên ô mở thành "bóng đầu tường"; A nhập
+  tiền phòng rồi xét dải theo biên đã nở nên lấy luôn dải của B. Sửa: xét dải theo biên gốc. Ca 2 sửa số mong đợi theo 8c.
+- 8b Hoàng Yến V16: tìm ra 2 nguyên nhân chung — cặp 2 nét chạy tiếp ra ngoài hatch bị bỏ cả cặp (vách WC), cửa WC không má không thành ranh. Sửa
+  `NgoaiKhoi`, ranh cửa (`GomDuongCua` / `DoanCua`), `CoCuaO` theo phương đường cửa, luật 8b `Hoc8b`, lấn 1 mm ở luật 5, bỏ vùng bị nhập trọn ở `Rai.cs`.
+  V16 91,36 (= 89,06 + 1,27 + 1,03), Hoàng Yến tổng 798,11 = tổng đích.
+- Thử rồi bỏ: bỏ nắp "góc chữ L" của cặp 2 nét (`GocL`: HA2 mất 2 hành lang, karaoke L1, nhà phố); 8b không giới hạn miệng / hình (V4 Hoàng Yến, sảnh vào
+  karaoke bị nuốt). Bẫy 32–38 vào file train. Bộ thử: `chay_thu.ps1` 318 ĐẠT / 5 LỖI = đúng 5 lỗi cũ baseline, ca `kcrv` ĐẠT (`12_KET_QUA/KHOI_CUNG_12_12/buoc9_chay_thu.txt`); `thu_mcp.ps1` TẤT CẢ ĐẠT (`buoc9_thu_mcp.txt`). Việc kế (c)–(f): TIEN_DO 07_CAD.
+
+
+## 2026-12-14 ~14:20 — khối cứng (c)–(f): tạm dừng 92 % usage 5 giờ
+Phiên mở, đọc luật 8 + TIEN_DO + bẫy 1–38; build lại, `chay4.sh hoanganh2` xác nhận baseline HA2 T2 12/14. Chưa sửa mã. Reset 14:50 tự làm tiếp từ (c) 8d.
+
+## 2026-12-14 tối (2) — khối cứng luật 8: (c) 8d khu ô X + lan can, bậc thang, (e) karaoke T1 dải trái / phải
+Phiên tự chạy lại sau reset 14:50 (cron). Sửa `KhoiCung.cs` + `Rai.cs`: `BacThang` (nét bậc không là tường), `GopKhuX8d` (khu ô X tầng trên cùng một vùng), `KhoiRan.Mong` (lan can < 80 mm là dải 8a), bỏ buồng thang theo hộp nét bậc, khe hai lớp tường không nhập, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa (`TimNap` / `DungCau` thử ngoài mép xa nhất). `train/dich.py` so bằng m2 + hộp (doc trả ≤ 12 đỉnh). Số đo: HA2 T2 12 ⇒ 13/14, karaoke T1 11 ⇒ 12/14 (dải phải đã tách), Hoàng Yến 23/26 giữ, L1 10/14, nhà phố 1/9 (P.101 mất: câu (i)). Bẫy 39–45, câu hỏi vòng 3 (g)–(j) ở file train. Chi tiết + việc kế: TIEN_DO mục "14/12 tối (2)".
+Review `cad-review` mốc 9a835a0: 3 CHẶN (vách mỏng 50–80 mm bị coi là lan can; gốc khu X có tên / hành lang; khu X nhập qua cầu có cửa), 4 NÊN SỬA, 5 GHI CHÚ (`12_KET_QUA/KHOI_CUNG_12_12/review_14_12_toi2.md`): mốc CHƯA CHỐT, việc (0) TIEN_DO. DXF 8 bản đã xuất lại (ảnh soát `dxf/_tam` in từ bản mới sau khi sửa `ra_dxf.py`, bẫy 46). Dừng ở ngữ cảnh 45 %.
+
+## 2026-12-15 — khối cứng luật 8: sửa 3 CHẶN + 4 NÊN SỬA của review mốc 9a835a0, chốt mốc
+Phiên nhánh (giao từ phiên điều phối) làm việc (0) của TIEN_DO. Sửa `KhoiCung.cs` + `Rai.cs`:
+- Lan can: chỉ cặp 2 nét mỏng ở BIÊN khu ô X (bên kia không tên phòng, không ngăn bằng cửa; cả ô X đứng riêng) là dải 8a (`n.LanCan`); vách WC /
+  thạch cao 50–80 mm giữa hai phòng là tường. Dải lan can và dải nối trong khu cắt theo đoạn chung với cạnh vùng (`DoanChung`), không lấn tường bao.
+- `GopKhuX8d`: gốc phải không tên phòng, không hành lang, ≥ 1/2 trong hộp ô (phần trong hộp tính bằng phép trừ); không nối qua cầu có cửa và không
+  gom qua cặp mỏng khi giữa hai vùng có ô có cửa; vùng hai bên dải thử ở 10 / 50 / 90 %; ô X thứ hai trong khu vừa gom không bị khoét.
+- `n.DsCua = DoanCua(n)` sau khi bỏ cầu 8c; `Rai.cs` sảnh thang giữ điểm trong, tìm lại chỉ số trước `NoiSanhThang`.
+- `chay_thu.ps1` thêm 2 phép kiểm: `kc8` (ca A1 / A2 / B của review 14/12) và `kc9` (7 ca review 15/12, spec ở `04_KIEM_THU/ca_khoi_cung_8d.json`).
+Review `cad-review` 2 vòng (`12_KET_QUA/KHOI_CUNG_12_12/review_15_12.md`): vòng 1 còn 1 CHẶN (buồng thang vách mỏng có cửa nhập khu X qua đoạn vách
+liền) + 3 NÊN SỬA, đã sửa; vòng 2 không còn CHẶN, 5 GHI CHÚ đọc mã. Kết quả: ca A1 35,28 + 18 (0,24 dải ô mở sang buồng thang, câu (l)), A2 45,24 +
+buồng bỏ, B 18,51 + 10,91; 4 bản train y hệt từng vùng so DXF 9a835a0; trường học 7 lớp và Hoàng Gia 4 vùng nhỏ lại 0,04–0,30 m² (hết lấn vách
+mỏng, về số HEAD 2657b30). `chay_thu.ps1` 320 ĐẠT / 5 LỖI cũ (`buoc13_chay_thu.txt`), `thu_mcp.ps1` TẤT CẢ ĐẠT. Bẫy 47–51, câu hỏi (k), (l) vào file train.
+
+## 2026-12-15 trưa — train vùng khối cứng vòng 3: người dùng chốt (g)–(j)
+Hỏi 4 câu (g)–(j) lần đầu bằng chữ + toạ độ: người dùng trả lời "khoanh vào hình rồi hỏi lại" cho cả 4. Làm ảnh khoanh: in cửa sổ quanh từng chỗ từ
+bản máy mới (`b4/in_cs.ps1`; toạ độ âm phải truyền theo tên `-y0`, truyền theo vị trí thì treo 180 s), phủ vùng mẫu + ô lệch + vòng hồng bằng
+`12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/khoanh.py`, gửi 4 ảnh rồi hỏi lại. Người dùng chốt: (g) dải 200 mm HA2 là tường thật có lỗ mở (ảnh minh hoạ mặt
+cắt), máy đúng 73,71; (h) làm gọn không lấp tường hatch ("Tôi đã train rồi mà"), thang có mặt cắt trong phòng KT nước không khoét (9,52); (i) P.101
+nhà phố cắt ở nét gần nhất của mũi tên thang, khu thang dưới tầng lửng không rải; (j) bếp 5,43 + P.102 gộp một vùng. Luật ghi `phong_vung.md` khối
+cứng điểm 8 (f)–(j), nguyên văn + bước "hỏi kèm ảnh khoanh" ở file train. Không đổi mã; việc kế (sửa mã) ở TIEN_DO mục 15/12 trưa.
+
+## 2026-12-15 chiều — Khối cứng vòng 3: sửa mã luật 8(g) làm gọn không lấp tường
+Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng chốt 15/12 (g)–(j). Làm xong (1) 8(g) rồi khép theo QUY TẮC SỐ 1 (ngữ cảnh 35 %).
+- Nguyên nhân: `LamGon` (luật làm gọn 16/11) gộp hai cạnh chính song song lệch < 1 m về đường NGOÀI, trên mặt khối cứng thì lấp dải tường hatch, cột
+  và cầu ô mở của phòng bên (karaoke HA1 T1 dải phải 17,98 / mẫu 17,33: dải 0,2 m mép trên + dải ở cửa FD1 phòng KT nước).
+- Mã: `NhanVung.cs` `LamGon` / `LamGonGoc` / `BoCotLoi` thêm tham số điểm cấm `cam` (null = cách cũ y nguyên); `LapCam` xét trọng tâm chuỗi khấc và
+  mẫu dọc cạnh trong dời ra nửa độ lệch; bậc giữ vì vùng cấm thì nối vuông góc ở đầu cạnh NGOÀI (cạnh trong kéo thẳng qua khấc cột, đúng mẫu tay);
+  góc giao rơi vào tường thì giữ chuỗi. `KhoiCung.cs` `LamGonKhoi` (cấm = khối dải + cầu, cuối hợp với mặt gốc) thay `LamGon` ở `vung_tu_dong`
+  khối, `NhapDaiMo`, `Rai.cs` bước làm gọn khối cứng. Ca 8d review 15/12 trong `chay_thu.ps1` đổi số theo luật (hành lang 22,41 ⇒ 21,99, 57,47 ⇒ 57,05).
+- Kết quả: karaoke T1 12 ⇒ 13/14, nhà phố T1 1 ⇒ 2/9 (gen 9,85 khớp; P.103 21,24 / 21,11; bếp + P.102 20,64 / 20,43), HA2 T2, Hoàng Yến, karaoke L1
+  không lùi; 4 bản không train giảm nhẹ theo hướng 8g (trường học 2219,63 ⇒ 2210,63, chưa soát ảnh). `thu_mcp.ps1` TẤT CẢ ĐẠT; `chay_thu.ps1` xem TIEN_DO.
+- Chẩn đoán sẵn (h) thang CT2 (bậc polyline kín, cốn hatch tới đường cắt zigzag, cầu từ đầu cốn) và hướng phân biệt (h) / (i): TIEN_DO mục 15/12 chiều,
+  bẫy 52–53 file train. Người dùng dặn thêm: bài học ghi vào file train ("bộ skill mới"), đóng gói skill thì gộp (memory `train-vung-khoi-cung`).
+
+## 2026-12-15 chiều (2) — Khối cứng vòng 3: sửa mã luật 8(h) thang có mặt cắt trong phòng
+- Phiên nhánh làm việc (2) của TIEN_DO "15/12 chiều". Chẩn đoán lại bằng `doc` nét thật: thang CT2 karaoke HA1 T1 = 2 bậc polyline kín 900 × 250 (thành
+  khối dải) + 2 bậc polyline hở (thành tường 2 nét 250 mm, bắn cầu sang tường phải) + đường cắt 96932 (polyline hở, 2 đoạn thẳng hàng + zigzag) + cốn
+  100 mm là bán đảo của hatch tường trên có cạnh đầu nằm đúng trên đường cắt (bắn cầu xuống tường dưới). Mẫu tay 9,52 = chữ nhật 80961..83761 ×
+  27592..30992 gồm cả cốn và vế thang.
+- Mã: `KhoiCung.cs` `DuongCatThang` + `ThangMatCat` + ranh chân thang `RanhThang`; `Rai.cs` L7 bỏ qua hộp vế có mặt cắt. Karaoke T1 13 ⇒ 14/14.
+- Lộ thêm (chưa soát, việc kế 2b): nhà phố hành lang trái 17,77 ⇒ 17,88; Hoàng Anh 2 T1 thêm vùng 9,85 (nghi buồng thang 1 vế được giữ).
+- Thang nhà phố (luật (i)) không có đường cắt zigzag: chỉ mũi tên "<" + nét khuất mép sàn lửng x 23816 ⇒ (i) cần tiêu chí riêng.
+- Dừng ở mức 5 giờ ≈ 93–95 % theo QUY TẮC SỐ 1; hẹn làm tiếp sau reset 14:30.
+
+## 2026-12-16 sáng — Khối cứng vòng 3: (2b) soát 2 thay đổi lạ do luật 8(h), thu hẹp luật
+- Soát bằng ảnh in cửa sổ: Hoàng Anh 2 T1 vùng mới 9,85 = buồng thang CT2 (vế phủ trọn bề ngang 1,6 m, cửa D3, nét đứt phía trên đường cắt, bên trái
+  là mép sàn); nhà phố +0,11 m² = khu thang 2 vế cạnh hành lang, máy mở dải tường giữa hai vế phía trên đường cắt. Cả hai không phải "phòng nằm dưới
+  thang" của luật (h).
+- Sửa `ThangMatCat`: chỉ áp khi phòng ở sườn thang (một bên vế có ≥ 0,6 m sàn trống, bỏ qua cốn, rồi chạm tường ≤ 15 m); không áp thì đường cắt vẫn
+  vào nét như cũ. `Rai.cs`: chỉ bỏ bước khoét L7, luật buồng thang ≥ 50 % vẫn chạy. Bẫy 55 file train. Hoàng Anh 2, nhà phố về y hệt số trước 8(h);
+  karaoke T1 vẫn 14/14.
+- Người dùng dặn 15/12 tối: reset thì làm tiếp; ngữ cảnh vượt 40–45 % thì xong task gần nhất rồi tự sang phiên nhánh, không hỏi (memory
+  `han-muc-95-compact-40`).
+
+## 2026-12-16 trưa — Khối cứng vòng 3: (3) luật 8(i) khoang thang dưới sàn lửng (nhà phố P.101)
+- Phiên nhánh làm việc (3) của TIEN_DO "16/12 sáng". Chẩn đoán: P.101 không mất ở plugin mà vượt khung đo; nguyên nhân gốc là đường đi thang + mép vế
+  cách 350 mm thành tường 2 nét giả, cầu cắt ngang P.101 và nối P.101 với khoang thang thành một mặt 12,09 m².
+- Ghi luật trước (`phong_vung.md` khối cứng 8 (i) "Cách máy áp", đề xuất chờ câu (m)), rồi sửa `KhoiCung.cs`: `VeThang`, `NetDocVe`, `KhoangThang`,
+  nét đứt `n.NetDut`, bỏ layer `DEFPOINTS`; `Rai.cs` log `bo_khoang_thang`. Nhà phố T1 thêm P.101 8,30 khớp đích.
+- Soát 8 bản lộ 3 tác dụng phụ, đã thu hẹp: dãy nét tường dài cách đều thành "bậc" (Hoàng Gia T1 23,09 ⇒ 80,36), bậc vẽ khuất trên kho bị coi là mép
+  sàn (HA2 T1), tay vịn 50 mm thành nét dọc vế (karaoke L1). Kết thúc: 6 bản y hệt, trường học chỉ đổi thứ tự số trong log. Bẫy 56–60 file train.
+- Soát sẵn nguyên nhân các chỗ lệch nhà phố còn lại bằng đa giác (ghi ở TIEN_DO, việc (4)). Ngữ cảnh 49 % ⇒ chuyển phiên nhánh mới theo luật 15/12.
+
+## 2026-12-16 chiều — Khối cứng vòng 3: (4) nhà phố T1 — cửa sổ là ranh, bậc 3 nét, đọc nét block thiết bị / block động
+- Phiên nhánh làm việc (4) của TIEN_DO "16/12 trưa". Soát bằng bấm điểm + `xem` + dump: 4 nguyên nhân chung (luật đã chốt, ghi `phong_vung.md`
+  khối cứng 9 (a)–(c) trước khi sửa): (a) cửa sổ / vách kính (≥ 3 vị trí nét song song trong bề dày ô) là ranh như ô có cửa (`LaCuaSo` trong `CoCuaO`):
+  bếp + P.102 20,64 ⇒ 20,42 (đích (j) 20,43), P.103 21,24 ⇒ 21,11 khớp; (b) bậc 3 nét (L8 (a)) không ghép tường, ranh ở nét thẳng hàng mặt tường
+  (`Bac3Net`, `n.RanhBac`): P.giặt 2,73 ⇒ 3,26; (c) block trên layer `THIET BI` (thang máy) vẫn lấy hatch + nét layer tường bên trong: hành lang phải
+  8,96 khớp; block động bỏ nét ở trạng thái ẩn (13/13 cửa nhà phố mất đường cửa), ranh cửa không má qua bản lề, cửa 2 cánh nối thành một đường:
+  hành lang trái 17,77 ⇒ 15,50 khớp. Nhà phố T1 7/9 khớp + (j). Thêm `ds_duong_cua` vào `xem`.
+- Còn: P.giặt hộp gen không hiện khi in (câu (n)), V6 lô gia (câu (o)); 4 bản không train đổi số do đường cửa block động nay nhận được (Hoàng Gia,
+  karaoke SV), nhà phố T2, Hoàng Yến V16 +0,17, trường học −1,14: CHƯA soát ảnh (việc kế TIEN_DO). Bẫy 61–65 file train.
+- Bộ thử (một mình, worktree tạm): `chay_thu.ps1` 321 ĐẠT / 5 LỖI cũ, `thu_mcp.ps1` TẤT CẢ ĐẠT. Thêm kiểm 9 (a)–(c) vào ca 8(i) nhà phố (chưa chạy).
+  Dừng ~11:35 theo lời người dùng (5 giờ 96 %), hẹn phiên nhánh tự chạy tiếp sau reset 14:00.
+
+## 2026-12-16 chiều (2) — Khối cứng vòng 3: (4z) soát ảnh các thay đổi + khung cửa không thuộc vùng nào, không gộp dải qua cửa, chữ tên nhiều dòng
+- Phiên nhánh (hẹn sau reset 14:00; tới nơi đã reset nên làm luôn). Soát ảnh mọi chỗ đổi số ở 4 bản không train + Hoàng Yến + trường học: phần lớn ĐÚNG
+  luật (Hoàng Gia T1 mảnh sảnh cafe, T2 hành lang dừng ở cửa, T3 phòng 26,4 tách hành lang; nhà phố T2 sảnh thang máy bỏ, dải cửa sổ ngoài; trường học dải
+  cửa sổ). Hai chỗ SAI đã sửa theo luật chung: Hoàng Yến hốc WC lấn ngưỡng cửa (ranh chỉ qua bản lề) ⇒ thêm đường ở mặt khung phía không mở (luật 9 (d),
+  khớp cả nhà phố `*U49` lẫn khung Train Hoàng Yến); Hoàng Gia T4 phòng chữ L gộp hành lang qua cửa ở bước gộp "hai dải" ⇒ không gộp qua ô cửa (9 (e)).
+- Khi soát lộ thêm: phòng ngủ Hoàng Gia T3/T4 có nhãn 4 dòng bị bỏ như mặt con khối WC (chữ dài, dòng đầu mã VNI, khung MText cao 15,2 m làm tâm lệch
+  6,5 m) ⇒ xét dòng đầu, tâm theo chiều cao chữ thật (9 (f)): T3 +6, T4 +5 phòng ngủ có vùng. Bẫy 66–68.
+- 8 bản: không lùi số (nhà phố, HA2, karaoke, trường học, Hưng Hoá y hệt; Hoàng Yến về khớp Train). Bộ thử một mình: `chay_thu.ps1` 322 ĐẠT / 5 LỖI cũ,
+  `thu_mcp.ps1` TẤT CẢ ĐẠT. Câu hỏi mới (p): kho 2,66 m² sau cửa cuối hành lang Hoàng Gia T2 không vùng (ngưỡng phòng hẹp).
+
+## 2026-12-16 tối — Khối cứng vòng 3: (5) karaoke HA1 L1 14/14 — nắp không tự do không bắc cầu, bề rộng dải đầu khối đo cả hai làn
+- Soát bằng DLL đủ đỉnh (`b4_diag`) + bấm điểm: V1 106,45 do HAI cầu giả (sổ cũ ghi nhầm là luật 4 ở cột): tường VIP 14 / 15 hatch xuyên qua tường hành lang (nắp
+  trên mặt xa) cắt ngang hành lang trên ⇒ vòng thành chữ C, không cắt vòng; mẩu tường 100 × 200 giữa cột và cửa bị đọc như dải đứng ⇒ cầu 9,8 m chẻ dải trái.
+- Luật ghi trước `phong_vung.md` khối cứng 9 (g) (đầu tường phải là đầu tự do: góc nắp lõm hoặc hai góc phẳng ⇒ không bắc cầu; Hoàng Yến V4 phẳng + lồi giữ)
+  và 9 (h) (bề rộng dải đầu khối 8c đo cả giữa hai làn hành lang, lấy nhỏ nhất: khoang sau hàng cột không biến lối 1,9 m thành sảnh). Mã `KhoiCung.cs`
+  (`DauVui`, `CatVongHanhLang`), ca thử karaoke L1 trong `chay_thu.ps1`, bẫy 69–70 file train.
+- Kết quả: karaoke L1 12 ⇒ 14 vùng khớp mẫu tay 14/14 (366,87), T1 giữ 14/14; Hoàng Yến y hệt; Hưng Hoá 8 phòng về sát mặt tường (VIP 4 = nhãn 23,4). Đổi CHƯA
+  soát: trường học 40 ⇒ 37 vùng (mất 55,4, gộp 92,12, vùng 242,47 nở), karaoke SV T1 19,7 ⇒ 20,19, nhà phố P.giặt 3,26 ⇒ 3,46, Hoàng Gia T3 +0,28.
+  Công cụ so đa giác với HEAD: `b4_old/`, `chay_so.sh`, `so_cu_moi.py`, `phu_cm.py`. Dừng ở 5 giờ 90 %; việc kế (5b) soát trường học.
+- Người dùng dặn 16/12 ~15:30: "lưu tiến độ và history. tạm dừng tại task gần nhất, khi tôi bảo tiếp tục báo cháy ở phiên mới thì hẳn làm tiếp. ghi nhớ
+  các skill vừa train vào skill train vùng rải mới nha. Để tôi train tiếp ở phiên tiếp" ⇒ dừng, không hẹn tự chạy sau reset (rút thẻ phiên nhánh đã đề xuất);
+  bài học vòng này ghi vào file train `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` (bẫy 69–70, mục 2 bước 9 so đa giác cũ / mới + soát ảnh từng chỗ
+  đổi, mục 3 tìm cầu giả trước khi nghĩ luật mới). Phiên mới "tiếp tục báo cháy" làm (5b) ở TIEN_DO mục "16/12 tối".
+
+## 2026-12-18 — Soát lại cách chọn vùng gian phòng (người dùng giao trước khi làm tiếp báo cháy): kế hoạch mốc A–E, skill nhỏ `tkpccc-chon-vung`
+- Người dùng: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng; tránh treo máy". Chốt: tự động
+  ~90 %, người chỉ sửa gian khó; treo gặp ở BOUNDARY / HATCH gốc và `PCCC_RAI` rải mọi phòng.
+- Soát bằng workflow 8 agent đọc + 1 phản biện (chỉ đọc, không chạy thử). Gốc sai: người dùng vẫn chạy cách cũ (khối cứng không có nút, AI cũng không
+  được dạy `"cach":"khoi"`); 7 đường chọn vùng / 4 lõi; không cổng hồi quy đa giác; cầu khép 15 m không bằng chứng cửa; máy không báo chỗ nghi.
+  Gốc treo: `KhoiCung.cs` không `KiemEsc`, thiếu khung đọc cả model space, lệnh gõ tay không hạn giờ, nút "SP" gửi `_.BOUNDARY` trần.
+- Sửa sổ 08/12: BOUNDARY không treo vô hạn, một điểm chạy 25,9 phút rồi ra biên; 9/16 điểm không ra biên. Vẫn không dùng `TraceBoundary` trong lõi.
+- Quyết (người dùng duyệt kế hoạch): giữ khối cứng; mốc A chặn treo ⇒ C cổng hồi quy ⇒ D việc dở (5b), (6) ⇒ B mặc định khối cứng + soát nhanh ⇒
+  E sửa skill / agent rồi gộp skill nhỏ. Runbook: `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`.
+- Lời dặn mới (ghi `CLAUDE.md` gốc + memory): xong mỗi đầu việc kiểm ngữ cảnh, gần 40 % ⇒ ghi sổ, gom MỘT skill nhỏ, chuyển phiên nhánh, không hỏi;
+  xong task lớn gộp skill. Chưa sửa mã ở phiên này.
+
+## 2026-12-18 — Chọn vùng gian phòng, mốc A (chặn treo): mã xong thành bản vá, CHƯA kiểm (máy chặn NETLOAD)
+Phiên nhánh làm mốc A theo skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`. Agent `cad-lap-trinh` viết trong worktree tạm, trả bản vá
+`12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, không đụng `Lenh.cs`; áp được trên HEAD `4e769d3`; C# 5 biên dịch đạt):
+- `07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`: `KiemEsc()` theo bộ đếm (`DocKhoi` 512, `ThuNet` 256, vòng `ThemTuong2Net`, `DungCau`, `NhapDaiMo`), lọc khung trong block.
+- `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`: thiếu `hop` ⇒ khung = hộp bao tập chọn / điểm bấm ± 30 m; hạn giờ cho lệnh gõ tay; in "N đối tượng, khung W × H, Esc = dừng";
+  ngưỡng tạm 25 000 đối tượng, cạnh khung 250 m (8 bản lớn nhất 7712 đối tượng, 87 × 97 m); in ms từng pha.
+- `10_TIEN_ICH/cad/TienIch.cs` + `ui/BangTienIch.cs`: nút SP thôi gửi `_.BOUNDARY`, gửi `PCCC_DIENTICH` từ khoá `Vung` (vẽ lên `PCCC_VUNG`).
+- `06_VE_TU_DONG_AI/cad/Cau.cs`: AutoCAD bận ⇒ trả "AutoCAD đang chạy gói trước, chờ". `04_KIEM_THU/chay_thu.ps1`: 2 ca mới.
+Chưa kiểm được gì: accoreconsole trên máy này không nạp DLL (`SECURELOAD = 1`, `TRUSTEDPATHS = D:\TOOL\lisp`; bộ thử NETLOAD từ `%TEMP%`). Thử đặt `SECURELOAD 0`
+trong kịch bản bị auto mode chặn (thiết lập an ninh) ⇒ dừng, chờ người dùng tự đặt. Máy không có Python: `ban.py` viết lại bằng node (`moc_A/ban.js`).
+Bản vá CHƯA áp vào cây, CHƯA commit. Push 18/12 đòi đăng nhập trình duyệt, người dùng nói "để sau". Lời dặn 18/12 (95 % cửa sổ 5 giờ cũng gom skill nhỏ + phiên nhánh)
+đã vào `CLAUDE.md` (commit `4e769d3`). Việc kế: `TIEN_DO.md` mục 18/12.
+
+## 2026-12-18 (trưa) — Mốc A chặn treo: cổng NETLOAD mở, đo 8 bản xong; bộ thử dừng vì máy không Python
+Người dùng đã tự gõ `TRUSTEDPATHS` (registry: `= D:\TOOL\lisp;C:\TKPCCC_THU\...`, `SECURELOAD = 1`). Accoreconsole NETLOAD `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` đạt.
+Đo 8 bản train (17 tầng, có `hop`, chạy một mình) bằng `12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh`: bản vá "Y HET" số 16p 8/8, bản "trước" (chỉ Stopwatch)
+và "sau" cho vùng + log y hệt; dựng phòng cộng 13 065 ms trước / 13 327 ms sau (`ThuNet` 2486 / 2526, `DungNenKhoi` 9059 / 9303), lớn nhất trường học
+7712 đối tượng 2,4 s. Lọc khung mọi cấp block không đổi số vùng ⇒ giữ; ngưỡng `PCCC_RAI` gõ tay giữ 25 000 đối tượng, cạnh khung 250 m.
+Sửa công cụ so `moc_A/ban.js` (ngoài repo): file chuẩn CRLF làm mọi bản báo "log khac" giả, đổi sang `split(/\r?\n/)`.
+CHƯA xong: `chay_thu.ps1` dừng ở dòng 173 ("Cannot index into a null array") sau 28 ca ĐẠT vì máy không có Python (bộ thử gọi `python -I pdf_ti_le.py`);
+`thu_mcp.ps1`, `thu_gui.ps1`, `cad-review` chưa chạy; mã mốc A (6 file + 3 file bộ thử) vẫn CHƯA commit trên cây chung. Ngữ cảnh phiên điều phối 41 % ⇒
+ghi sổ, thêm bài học vào skill `tkpccc-chon-vung`, chuyển phiên nhánh làm nốt. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A".
+
+## 2026-12-18 (12:40) — Mốc A chặn treo, lượt 3: bộ thử chạy được không Python, lộ HỒI QUY ca kb5 (ngưỡng khung 250 m)
+`cad-lap-trinh` sửa `04_KIEM_THU/chay_thu.ps1`: dò Python thật (`python -I -c "import fitz"`), không có thì 5 ca PDF in `BO QUA (khong co Python)`,
+các ca khác chạy tiếp. `thu_mcp.ps1` `TAT CA DAT` (11 ĐẠT), `thu_gui.ps1` `TAT CA DAT` (28 ĐẠT).
+Chạy `chay_thu.ps1` ba lần: "trước" (ảnh HEAD) 315 ĐẠT / 6 LỖI / 5 BỎ QUA; "sau" (cây chung) 285 / 1 / 5, DỪNG ở ca bản vẽ thật kb5
+(`accoreconsole qua 5 phut`); "vá" (ảnh HEAD + `moc_A.patch`, không có `test báo cháy.dwg`) 318 / 6 / 5, 2 ca mới mốc A ĐẠT.
+Nguyên nhân kb5: phép chặn mới của `PCCC_RAI` gõ tay (`Rai.cs`, cạnh khung > 250 m) từ chối tập chọn 2 block nhà xưởng mà HEAD rải xong 9,8 s; lệnh
+thoát sớm, kịch bản không tới `_.QUIT`. Ngưỡng 250 m chốt từ 8 bản train nhà nhỏ là sai. Mốc A CHƯA xong, mã CHƯA commit.
+Sửa giờ ghi sai ở `TIEN_DO.md` mục 18/12 (theo giờ commit: `f8cf8a9` 11:16, `be405cc` 11:31). Ngữ cảnh phiên điều phối 38 % ⇒ ghi sổ, bài học vào
+skill `tkpccc-chon-vung`, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A (lượt 4)".

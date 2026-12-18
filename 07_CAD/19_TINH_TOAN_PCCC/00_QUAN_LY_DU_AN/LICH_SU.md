@@ -60,3 +60,51 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   A_1 = 0,001108 trong ca mẫu nghi gõ thiếu số 0; MPa↔m theo Z = H/100; cao độ phẳng theo tầng + cote/XData (chưa đọc mái dốc); sơ đồ vẽ cả 3D thật và trục đo
   2D tại điểm chọn; chưa sửa file dùng chung, chưa đụng 20_.
 - Đang chạy: thiết kế `KE_HOACH_THUY_LUC.md` (run `wf_b503d8b7-25a`: kiến trúc sư → 2 phản biện → chỉnh sửa).
+
+## 2026-12-07 → 08 (máy HP) — thiết kế thủy lực + sơ đồ không gian XONG (bản sửa 3)
+- Người dùng chốt 07/12 11:10 (ponytail ultra hỏi cắt phạm vi, người dùng giữ đủ): plugin có màn XEM 3D riêng, xuất CAD là TRỤC ĐO 2D; mạng có tuỳ chọn
+  nhánh cụt + vòng + nhiều tầng tự nối; CÓ chế độ tính nhanh (chép lõi TS); nhập bằng HỘP THOẠI, mỗi dòng nút "?". Sau đó giao toàn quyền, "làm tiếp".
+- Sự cố: workflow thiết kế chết khi phiên VS Code nạp lại (11:08), chạm hạn mức 429 hai lần (11:51, 20:30), phản biện lỗi 503 một lần ⇒ resume theo cache.
+- 3 phản biện (tiêu chuẩn, CAD/C#, đầy đủ/người dùng): 13 CHẶN + 41 NÊN SỬA, bước sửa xác nhận đúng hết: S1 tự soát SAI (UI.dll đã có
+  `[assembly: CommandClass]` ⇒ lớp lệnh UI 19_ phải khai), `HangB2` hai file, bộ giải "hàm mở" mũ ⇒ đổi sang 3 dạng CAY / B212 / GIAI_MANG (GGA
+  Todini–Pilati, cùng công thức PL B, tìm áp nguồn đơn điệu; đặc tính đóng chỉ để kiểm chéo + thuyết minh), kiểm áp max ở nơi áp cao nhất, nhập tầng vào
+  hộp thoại (thẻ Tầng + `PCCC_TT_TANG`), `chonSoDau` theo Ω = Stt/n, bước 0 đủ cho 4 việc sóng 1.
+- Kết quả: `KE_HOACH_THUY_LUC.md` 1663 dòng (45 file, W1–W6, ca vàng 15 TS + G1–G18 + accoreconsole A–H), 9 nhóm câu hỏi người dùng (9.3) chạy mặc định.
+  Script workflow lưu ở `00_QUAN_LY_DU_AN/workflow/` (`tt-thuy-luc-thiet-ke.js`, `tt-thuy-luc-viet-ma.js`).
+
+## 2026-12-08 (máy HP) — viết mã sóng 1
+- 09:20 chạy `wf_3d558bda-4c8` (args `workflow/tt-thuy-luc-chia-viec.json`). W1, W2, W6 xong; W3 chạm 429 lúc 09:52 (reset 13:59) ⇒ 14:40 resume.
+- Người dùng dặn: "chạy xong 1 task nhỏ trong đó thì auto compact lại nha" ⇒ thay luật 07/12 (không auto compact); ghi sổ ở mỗi mốc là đủ.
+- 08/12: sóng 1 + sóng 2 + tích hợp xong (mốc 1b904b7, 89b88e8, 07fcebf trên nhánh worktree); test hạng mục TAT CA DAT (1370 ca + accoreconsole A–H);
+  bộ chung chỉ còn lỗi có sẵn. Review vòng 1 chạm 429. 09/12 11:50 resume phần review. Người dùng nhắc: xong task gần nhất thì ghi sổ rồi compact.
+- 09/12: review vòng 1 xong (11 CHẶN, 27 NÊN SỬA), kiểm chứng chạm 429. 14/12 10:20 resume phần kiểm chứng + sửa + chốt.
+- 14/12: người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha" ⇒ luật mới (CLAUDE.md gốc + memory); TIEN_DO có mục VIỆC KẾ cho phiên mới.
+- 14/12 10:20–10:55: kiểm chứng vòng 1 xong (47 phiếu), 4 nhóm sửa xong (36 việc đã sửa, test từng nhóm DAT, còn 15 con_loi). Người dùng bảo dừng ở task
+  gần nhất ⇒ dừng workflow trước bước test tổng; commit mốc `0ba532b` trên nhánh `tinh-toan-pccc` và push nhánh lên GitHub; xuất lỗi review + việc sửa ra
+  `00_QUAN_LY_DU_AN/REVIEW_THUY_LUC.md`; TIEN_DO có mục "▶ CHẠY TIẾP TÍNH TOÁN" (vị trí mã + 5 việc kế) cho lệnh "chạy tiếp tính toán" ở phiên sau.
+
+## 2026-12-15 (máy HP) — test tổng sau sửa vòng 1 ĐẠT; soát lại con_loi
+- Người dùng: "chạy tiếp tính toán", nhắc làm trước bước test tổng bị dừng 14/12.
+- Test tổng trên `0ba532b` (worktree `tinh-toan-pccc`, chạy tuần tự ≈ 5 phút): `thu_tinh_toan` TAT CA DAT 1452 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT;
+  `chay_thu` 2 LOI có sẵn ca "nha pho"; `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 LOI có sẵn + 8 cảnh báo lệnh chưa khai (nhánh chỉ đổi 51 file trong 19_).
+- Soát 15 con_loi trên mã: 8 đã sửa (nhóm sửa sau phủ mục của nhóm trước), 2 bỏ có chủ ý, 1 báo người dùng ⇒ còn 4 việc mã + sửa tài liệu
+  (`REVIEW_THUY_LUC.md` mục 2a). Không đổi mã. Theo luật 14/12: ghi sổ, commit, push rồi sang phiên mới.
+
+## 2026-12-18 (máy HP) — sửa 4 con_loi còn thật (việc 2) XONG, mốc 9aa6ff2
+- Workflow `wf_d4943bc0-4f9` (15/12) chết vì 429 ngay đầu, chưa sửa file. Ultracode đã tắt ⇒ chạy lại bằng 2 agent nền song song, bài giao lấy từ
+  `workflow/tt-thuy-luc-con-loi.js` (hằng LUAT + mảng VIEC, tập file riêng, TDD).
+- A: `SoTinh.LuuYDau` (ghi chú tính nhanh in đầu thuyết minh), `Net3.Ma` + `VeGdi.TimGan` thuần (khung 3D nối bảng ĐOẠN), tài liệu bước 13 (Qbơm / bể Sửa R4, t_ng từ JSON).
+  B: `DauTho.NguonZ` (XData z đầu phun luôn so với sàn; trước đó bật TL_Z_THAT thì bị hiểu tuyệt đối, accoreconsole lệch 0,036 MPa), `KetQuaMang.PSpNutRe/PHongNutRe`
+  (thuyết minh so áp nút rẽ in đủ 2 vế), ca accoreconsole C2. 12 ca mới đỏ trên mã cũ, xanh sau sửa.
+- Phiên chính: áp 2 yêu cầu tài liệu của B vào `10_THUY_LUC.md`, cập nhật `KE_HOACH_THUY_LUC.md` theo hợp đồng mới và các sửa vòng 1; test tổng 1500 ca DAT, các bộ chung
+  chỉ lỗi có sẵn; commit `9aa6ff2` trên nhánh, push nhánh. Gộp 10 commit mới của origin/main (phiên CAD + 13_HSNT) bằng merge (cây chính có việc dở phiên khác).
+- Kiểm máy: HP có Python 3.12, SECURELOAD=0 (bài học "SECURELOAD=1 / không Python" 18/12 của phiên CAD là máy khác).
+
+## 2026-12-18 chiều (máy HP) — review vòng 2 (việc 3) XONG, mốc 8436eff
+- 2 agent review nền (Opus high, chỉ đọc) trên diff `07fcebf..9aa6ff2`: góc tiêu chuẩn + thuật toán (0 CHẶN, 7 NÊN SỬA, 6 GHI CHÚ); góc AutoCAD/C# + UI
+  (0 CHẶN, 5 GHI CHÚ; xác nhận 13 lỗi vòng 1 của góc này đã sửa đúng, C# 5 sạch). Báo cáo gốc + phần đã sửa / để lại: `REVIEW_THUY_LUC.md` mục 3.
+- Phiên chính kiểm chứng trên mã rồi sửa: nhãn "So áp tại nút rẽ" theo HongThang; bước PB = max(PB_sp; PB_VT) khi họng riêng mạch; cảnh báo "tạm 3 m" vào kq.CanhBao
+  (chỉ vùng TuDong); đầu phun Z thật ≈ 0 coi như chưa có Z; kiểm P_vùng ≤ 1 hạ CẢNH BÁO (LUAT K6c); cảnh báo layer PCCC_ONG_<khác DN> (QUET ong_khac=);
+  lời báo bảng tầng đường dòng lệnh; ô cao độ gõ lệch < 0,5 mm; tài liệu 10_THUY_LUC.md bước 2 + K6c, KE_HOACH 4.5 / G10 / K6c.
+- Test tổng (log `%TEMP%\tt_test_tong_1812b`): `thu_tinh_toan` TAT CA DAT 1507 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
+  `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 lỗi có sẵn + 37 cảnh báo như cũ. Commit `8436eff` nhánh `tinh-toan-pccc`, đã push.

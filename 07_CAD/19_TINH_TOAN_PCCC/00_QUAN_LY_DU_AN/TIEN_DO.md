@@ -2,6 +2,53 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12, máy HP)
+
+**Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã, tích hợp, review vòng 1, sửa vòng 1,
+18/12 sửa 4 con_loi (việc 2, `9aa6ff2`); **18/12 chiều review vòng 2 + sửa XONG (việc 3, mốc `8436eff`, test tổng ĐẠT)** ⇒ **VIỆC KẾ = việc 4 (merge vào `main`)**.
+
+**MÃ NẰM Ở ĐÂU (chưa merge vào `main`):**
+- Worktree: `C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\.claude\worktrees\tinh-toan-pccc` — nhánh `tinh-toan-pccc` (ĐÃ push GitHub `origin/tinh-toan-pccc`).
+  Máy khác / worktree mất: `git fetch origin` rồi `git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc`.
+- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · `0ba532b` sửa review vòng 1 (test tổng 15/12 ĐẠT) · `9aa6ff2` sửa 4 con_loi (18/12) · **`8436eff` chốt review vòng 2 (mới nhất, 18/12 chiều, test tổng ĐẠT, đã push nhánh)**.
+- Trong worktree, thư mục `07_CAD/19_TINH_TOAN_PCCC/`:
+  | Thư mục | Nội dung |
+  |---|---|
+  | `05_NEN_TANG_TINH/cad` | khung chung thuần: `SoVn` (số VN), `SoTinh` (tham số / bước / kiểm ĐẠT), `MdHtml`, `ThuyetMinhHtml`, `TimDuLieu`, `MoHinh3D` (+ `PhepChieu` trục đo), `VeGdi` (ảnh PNG), `KhungCad` (helper `TT_*` AutoCAD) |
+  | `05_NEN_TANG_TINH/ui` | `CuaSoTinhToan` (lệnh `PCCC_TINHTOAN`, có `[assembly: CommandClass]`), `CuaSoTroGiup` (nút ?), `LuoiThamSo`, `LuoiKetQua`, `KhungXem3D` (xem 3D GDI+) |
+  | `10_THUY_LUC/cad` | `Bang7336`, `KieuTs`, `LoiTs` (lõi web chép sang C#, chế độ tính nhanh), `ThamSoTs`, `ThamSoTl`, `TrinhBayTs`; mạng ống: `MangOng`, `DungDoThi`, `DacTinh`, `GiaiLuoi` (GGA), `GiaiMang` (3 dạng CAY / B212 / GIAI_MANG), `VungTinh`, `HongBom`, `TrinhBayTl`, `MoHinhThuyLuc`; CAD: `PhienThuyLuc`, `QuetMangOng`, `LenhThuyLuc` (`PCCC_TT_THUYLUC`, `_TANG`, `_GAN`, `_NGUON`, `_VUNG`), `VeSoDoKg` (`PCCC_TT_SODOKG`, trục đo 2D + 3 Table) |
+  | `10_THUY_LUC/ui` | `TrangThuyLuc` (hộp thoại theo bản vẽ: thẻ Tầng, Số quét, Tham số, Đoạn ống, Về bơm, Kết quả, 3D), `TrangTinhNhanh` (tính nhanh như web) |
+  | `01_TRI_THUC_TINH/10_THUY_LUC.md` · `02_LUAT_TINH/LUAT.md` · `03_DU_LIEU_TINH/thuy_luc_7336.json` | nội dung nút ? · luật trỏ nguyên văn · bảng tra TCVN 7336 / QCVN 10 PL H (mỗi dòng có nguồn + nguyên văn) |
+  | `04_KIEM_THU_TINH` | `thu_tinh_toan.ps1` (exe thuần, ~1370 ca), `bien_dich_thu.ps1` (biên dịch cả Cad.dll + UI.dll), `thu_cad_tinh.ps1` + `ThuCadTinh.cs` + `ca/*.json` (accoreconsole ca A–H), `Thu05_Khung`, `Thu10_LoiTs`, `Thu10_MangOng`, `Thu10_CaMau`, `Thu10_Phien` |
+- Ở cây chính (`main`) CHỈ có sổ sách: `00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md` (thiết kế 1663 dòng, nguồn sự thật), `REVIEW_THUY_LUC.md` (lỗi review vòng 1 +
+  việc 4 nhóm sửa đã làm + **15 lỗi còn lại `con_loi`**), `workflow/*.js` (script workflow cũ), `khao_sat/`.
+
+**VIỆC KẾ (theo thứ tự; làm trong worktree, KHÔNG sửa file chung 07_CAD, KHÔNG đụng việc dở của phiên khác ở cây chính):**
+1. ✅ 15/12 — Test tổng trên `0ba532b`: `thu_tinh_toan.ps1` TAT CA DAT **1452 ca**; `bien_dich_thu.ps1` OK (Cad.dll + UI.dll); `thu_cad_tinh.ps1` TAT CA DAT
+   (ca A–H + C0, E mới); `chay_thu.ps1` chỉ 2 LOI có sẵn ca "nha pho"; `thu_mcp.ps1` TAT CA DAT; `kiem_lien_ket.py` 1 LOI có sẵn (`TKPCCC.Mcp.exe`) + đúng 8 cảnh báo
+   lệnh chưa khai (29 cảnh báo khác nằm ngoài 19_, có sẵn: nhánh chỉ đổi 51 file trong 19_). Chạy lại sau mỗi lần sửa — lệnh (≈ 5 phút, chạy TUẦN TỰ, log `%TEMP%\tt_test_tong`):
+   trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`: `thu_tinh_toan.ps1` (không tham số), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1`; rồi ở `<worktree>` với
+   `$env:TKPCCC_DU_LIEU='C:\Users\HP\OneDrive\1_Claude\1_TKPCCC'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`, `thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`.
+   Lỗi CÓ SẴN được chấp nhận: đúng các lỗi vừa kể; lỗi mới ⇒ sửa tới khi đạt.
+2. ✅ 18/12 — 4 con_loi còn thật (`REVIEW_THUY_LUC.md` mục 2a) sửa bằng 2 agent song song (bài giao: `workflow/tt-thuy-luc-con-loi.js`, hằng LUAT + mảng VIEC;
+   workflow `wf_d4943bc0-4f9` 15/12 chết vì 429 trước khi sửa gì): A `SoTinh.LuuYDau` (ghi chú tính nhanh in ĐẦU thuyết minh), `Net3.Ma` + hàm thuần `VeGdi.TimGan`
+   (bấm đoạn trên khung 3D ⇒ dòng bảng ĐOẠN), tài liệu bước 13; B `DauTho.NguonZ` (XData z của đầu phun luôn so với sàn), `KetQuaMang.PSpNutRe` / `PHongNutRe`
+   (thuyết minh "So áp tại nút rẽ" in đủ 2 vế), ca accoreconsole C2. 12 ca mới LỖI trên mã cũ rồi ĐẠT. Phiên chính áp 2 yêu cầu tài liệu của B (`10_THUY_LUC.md`
+   quy ước Z + bước 8) và cập nhật `KE_HOACH_THUY_LUC.md` (hợp đồng 3.1 / 3.3 / 3.4, mục 3.0 XData z, 4.1 LaLayerOng, 4.2 bước 4 + 6, 4.10, 4.11, 5.4, 5.5, 7.3, 7.4).
+   Test tổng (log `%TEMP%\tt_test_tong_1812`): `thu_tinh_toan` TAT CA DAT **1500 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
+   `thu_mcp` TAT CA DAT; `kiem_lien_ket` "1 lỗi, 37 cảnh báo" như cũ. Mốc `9aa6ff2` (20 file trong 19_), đã push nhánh.
+   Giới hạn biết trước (đưa vào review vòng 2): dòng thứ hai đoạn vòng (hậu tố `/2`) và đoạn về bơm B1… không tô được trên 3D; UI khung 3D chỉ mới kiểm bằng biên dịch.
+3. ✅ 18/12 chiều — Review vòng 2 trên `07fcebf..9aa6ff2`: 2 agent nền (tiêu chuẩn + thuật toán; AutoCAD/C# + UI), 0 CHẶN, 7 NÊN SỬA + 11 GHI CHÚ; phiên chính
+   kiểm chứng rồi sửa 7 NÊN SỬA + 3 GHI CHÚ (chi tiết, phần để lại, chưa kiểm được: `REVIEW_THUY_LUC.md` mục 3). Test tổng (log `%TEMP%\tt_test_tong_1812b`):
+   `thu_tinh_toan` TAT CA DAT **1507 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn; `thu_mcp` TAT CA DAT; `kiem_lien_ket` như cũ. Mốc `8436eff`, đã push nhánh.
+   **⇒ VIỆC KẾ = mục 4.**
+4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`
+   (bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC), TIEN_DO, LICH_SU; commit, push.
+5. Báo người dùng: GHI CHÚ để lại của review vòng 2 (`REVIEW_THUY_LUC.md` mục 3, nhất là thao tác "Xác nhận DN" đoán); 9 nhóm câu hỏi mục 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m, sửa lõi web,
+   họng, nhóm 5–7 > 10 m, bơm nhiều phương án, số phận 20_); việc tích hợp file chung 9.2 (DS_LENH, PackageContents 7 lệnh, build.bat chép `tinh_toan`,
+   kiem_lien_ket loại 04_KIEM_THU_TINH); thử tay UI 7.6 (hộp thoại, nút ?, xem 3D) trên AutoCAD thật (`thu_gui.ps1` chỉ khi không mở AutoCAD nào).
+Luật nhịp (14/12): xong mỗi task nhỏ ⇒ ghi TIEN_DO + LICH_SU, commit, push, sang phiên mới.
+
 ## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
 - Người dùng 07/12: lấy hết kho FP (plugin, LISP, tri thức); làm TRƯỚC tính thủy lực (sprinkler TCVN 7336:2021 + họng nước vách tường) và
   SƠ ĐỒ KHÔNG GIAN TÍNH TOÁN 3D (vẽ luôn lên AutoCAD) trong `19_TINH_TOAN_PCCC`, tham khảo `07_CAD/20_Tinh_PCCC` (phiên khác làm 02–03/12, chưa commit).
@@ -12,6 +59,45 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   R4 đặc tả chuyển lõi `thuy_luc.ts` sang C# → `khao_sat/F_loi_thuy_luc_port.md`; R5 API CAD → `khao_sat/G_api_cad_thuy_luc.md`.
 - Tiếp theo: thiết kế `KE_HOACH_THUY_LUC.md` (+ phản biện) → viết mã trong worktree `tinh-toan-pccc` (cây chính có mã dở S1 báo cháy + 20_ chưa commit,
   không đụng) → review đối kháng + test → merge `main`, commit, push. Bị ngắt: xem file nào trong `khao_sat/` đã có, chạy lại phần thiếu.
+- **Người dùng CHỐT 07/12 11:10 (thắng mọi mặc định trong thiết kế):** (1) plugin có màn XEM 3D RIÊNG; xuất ra CAD là TRỤC ĐO 2D (vẽ phẳng, trông 3D),
+  KHÔNG vẽ 3D thật vào CAD; (2) mạng ống có đủ tuỳ chọn: nhánh cụt, mạng vòng (B.2.12), NHIỀU TẦNG TỰ NỐI ống đứng giữa các mặt bằng;
+  (3) CÓ chế độ tính nhanh không cần bản vẽ (chép lõi `thuy_luc.ts` sang C#, ca vàng khớp web); (4) nhập liệu bằng HỘP THOẠI, mỗi dòng có nút "?".
+  Thiết kế `wf_b503d8b7-25a` CHẾT lúc 11:08 (phiên bị nạp lại, chưa ghi file) ⇒ 11:35 chạy lại `wf_bad37df1-f24` đã kèm 4 điểm này
+  (script `tt-thuy-luc-thiet-ke-v2.js` trong thư mục phiên); kế hoạch ghi dần vào `KE_HOACH_THUY_LUC.md`. Đừng nạp lại cửa sổ VS Code khi workflow đang chạy.
+  11:51 kiến trúc sư chạm hạn mức (429) sau khi ghi xong mục 1; 15:35 chạy lại `wf_efab5105-ea4` (script `workflow/tt-thuy-luc-thiet-ke.js`, giữ mục 1, viết tiếp 2–9).
+- 16:45 THIẾT KẾ XONG: `KE_HOACH_THUY_LUC.md` (141 KB, mục 1–10; 44 file chia W1–W6; 15 điểm mặc định ở 9.3 chờ người dùng chốt cuối đợt).
+  2 phản biện lỗi 503 ⇒ chạy lại (resume `wf_efab5105-ea4`, thêm phản biện 3 "đầy đủ + người dùng + chia việc"), rồi bước sửa.
+- Viết mã: script `workflow/tt-thuy-luc-viet-ma.js` (đã chạy thử với agent giả): sóng 1 W1∥W2∥W3∥W6 (bước 0 trước) → commit mốc → sóng 2 W4∥W5 → mốc →
+  tích hợp + test (build worktree, chay_thu/thu_mcp/kiem_lien_ket với TKPCCC_DU_LIEU) → mốc → review 5 góc Opus max → kiểm chứng đối kháng → sửa, lặp tới
+  khi hết lỗi (≤ 3 vòng) → chốt commit nhánh `tinh-toan-pccc`. Chạy: `Workflow({scriptPath: <script>, args: {chia_viec: <kết quả thiết kế>}})`;
+  bị 429/503 thì resume `resumeFromRunId` (việc đã xong lấy từ cache). Sau đó phiên điều phối merge `main` (chỉ file 19_), sổ sách, push.
+- 07/12 tối: 3 phản biện XONG (13 CHẶN, 41 NÊN SỬA): S1 sai (UI.dll ĐÃ có `[assembly: CommandClass]` ⇒ lệnh UI 19_ phải khai), `HangB2` khai 2 file,
+  bộ giải "hàm mở" lồng nhau tăng theo hàm mũ (treo), mạng vòng chỉ một nút treo + μ ≥ 2 chặn nhà nhiều tầng, kiểm áp max đặt ở chỗ áp thấp nhất,
+  nhập tầng bằng dòng lệnh trái chốt hộp thoại, `chonSoDau` C# còn Ω 12/9, bước 0 chưa đủ song song. Bước sửa chạm 429 (reset 20:30).
+- 08/12 09:05: resume `wf_efab5105-ea4` chỉ chạy bước sửa (effort xhigh, gợi ý bộ giải toàn cục Newton cho vòng / nhiều tầng / nhiều cao độ + giữ B.2.10/B.2.12
+  để trình bày và kiểm chéo). Xong ⇒ commit kế hoạch ⇒ chạy `workflow/tt-thuy-luc-viet-ma.js` với `args.chia_viec` của bước sửa.
+- 08/12 09:25: thiết kế bản sửa 3 XONG + commit 9d13958 (push). ĐANG CHẠY viết mã `wf_3d558bda-4c8` (sóng 1 W1∥W2∥W3∥W6 → mốc → sóng 2 W4∥W5 → mốc →
+  tích hợp → mốc → review 5 góc → sửa → chốt) trong worktree `tinh-toan-pccc`. Resume (429/503/phiên chết):
+  `Workflow({scriptPath: "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/workflow/tt-thuy-luc-viet-ma.js", resumeFromRunId: "wf_3d558bda-4c8", args: <nội dung
+  workflow/tt-thuy-luc-chia-viec.json>})` — args PHẢI giống hệt để lấy cache. Phiên chết hẳn (khác phiên) thì xem `git -C <worktree> log` các commit mốc rồi chạy lại phần thiếu.
+- 08/12 14:40: sóng 1 — W1 XONG (khung, `thu_tinh_toan.ps1 -PhepTinh 05` TAT CA DAT 130 ca), W2 XONG (1 lỗi còn: chờ W3 biên dịch; xin thêm
+  `TsChonSoDau.CanhBao`, tham số `canhBao` cho `ThamSoTl.GhiDe`), W6 XONG (JSON thêm khoá `nguong` 13 ngưỡng có nguyên văn). W3 bị 429 lúc 09:52 (đã viết
+  9 file, `GiaiMang.cs` 74 KB còn lỗi biên dịch) ⇒ 14:40 resume cùng run id + args (W1/W2/W6 lấy cache), ghi chú cho W3 ở `%TEMP%	t_W3ao_cao.md`.
+- Luật mới 08/12 (người dùng): xong mỗi task nhỏ ⇒ ghi sổ + commit + push rồi để app auto compact (memory + CLAUDE.md gốc đã sửa).
+- 08/12 chiều–tối: W3 xong ⇒ mốc `1b904b7` (sóng 1) ⇒ W4, W5 xong ⇒ mốc `89b88e8` (sóng 2) ⇒ TÍCH HỢP xong ⇒ mốc `07fcebf` (nhánh `tinh-toan-pccc`, chưa
+  push/merge). Test tích hợp: `thu_tinh_toan.ps1` TAT CA DAT 1370 ca; `bien_dich_thu.ps1` OK (Cad.dll + UI.dll); `thu_cad_tinh.ps1` (accoreconsole quét → tính →
+  vẽ) TAT CA DAT ca A–H; `thu_mcp.ps1` TAT CA DAT; `chay_thu.ps1` 2 LOI ca "nha pho" (07_KIEN_TRUC NhanVung — CÓ SẴN, dựng lại không có 19_ vẫn lỗi);
+  `kiem_lien_ket.py` 1 LOI có sẵn (đường dẫn chết TKPCCC.Mcp.exe) + đúng 8 cảnh báo lệnh chưa khai (dự kiến). Còn: thử tay UI 7.6 trong AutoCAD thật;
+  accoreconsole chưa phủ `PCCC_TT_VUNG` kiểu Chon và `PCCC_TT_NGUON`.
+- Review vòng 1 (5 góc, Opus max) chạm 429 (reset 19:30 08/12) ⇒ 09/12 11:50 resume `wf_3d558bda-4c8` (cùng args): ĐANG CHẠY review → kiểm chứng → sửa → chốt.
+  Sau chốt: phiên điều phối merge `tinh-toan-pccc` vào `main` (chỉ file 19_), cập nhật README 19_ (khối bản đồ W6 ghi trong báo cáo), sổ sách, push,
+  báo người dùng 9 nhóm câu hỏi 9.3 + việc tích hợp file chung 9.2 + thử tay UI.
+- 09/12 chiều: review vòng 1 XONG cả 5 góc (11 CHẶN + 27 NÊN SỬA; chặn tiêu biểu: Qbom chế độ tính nhanh khi Sửa R4, bảng phương án chụp trước khi Lưu,
+  SuaTang ép cao sàn NaN → 0, đổi loại ống mất hàng đã chọn, thuyết minh thiếu "số thay vào" (TrinhBayTl/TrinhBayTs), Stt bước thuyết minh sai khi vùng đa giác,
+  .scr tầng 1 Enter vẫn hỏi thêm tầng, tủ họng thiếu DN bị bỏ qua im lặng). Kiểm chứng chạm 429 (reset 16:40), mới xác nhận 1 lỗi.
+- 14/12 10:20: resume `wf_3d558bda-4c8` (cùng args) ⇒ ĐANG CHẠY kiểm chứng → sửa → test → review vòng 2 → chốt. Nhánh worktree vẫn ở `07fcebf`, sạch.
+
+- 14/12 10:55: DỪNG theo người dùng sau 4 nhóm sửa vòng 1 (bỏ bước test tổng vừa bắt đầu); mốc `0ba532b` (đã push nhánh). Việc kế: mục ▶ ở đầu file.
 
 ## 01/12 21:22 (máy ADMIN) — DỪNG THEO NGƯỜI DÙNG, BƯỚC 1 CHẠY DỞ
 **Việc tiếp theo: chạy lại Bước 1 (cách ở dưới), xong thì chạy Bước 2 (script đã soạn sẵn).**

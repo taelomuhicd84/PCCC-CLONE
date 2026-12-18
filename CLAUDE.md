@@ -4,12 +4,23 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 **Phiên mới: đọc `00_QUAN_LY_DU_AN/TIEN_DO.md` trước** (việc đang làm, việc tiếp theo). Cấu trúc thư mục: `00_QUAN_LY_DU_AN/STRUCTURE.md`. Các pha: `00_QUAN_LY_DU_AN/ROADMAP.md`. Nhật ký: `00_QUAN_LY_DU_AN/LICH_SU.md`.
 **Cây gốc đánh số** (người dùng giao 2026-11-25, theo mẫu danh mục công việc DA-GT-2026-01): `00_QUAN_LY_DU_AN` · `01_TRI_THUC` (quy chuẩn nguyên văn) ·
 `02_DIEU_KHOAN` (điều khoản theo chuyên đề) · `03_DU_LIEU` · `04_BACKEND` · `05_FRONTEND` · `06_THAM_DINH_PDF` · `07_CAD` · `08_BANG_TINH` · `09_SCRIPTS` ·
-`10_DRIVE` · `11_TIEN_ICH` · `12_KET_QUA` (không commit). Gốc chỉ giữ file công cụ bắt buộc (`CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`,
+`10_DRIVE` · `11_TIEN_ICH` · `12_KET_QUA` (không commit) · `13_HSNT`. Gốc chỉ giữ file công cụ bắt buộc (`CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`,
 `vitest.config.ts`, `chay.bat`). Mảng mới lấy số kế tiếp, không chèn giữa. Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng của skill.
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-07 (người dùng dặn, giao toàn quyền; THẮNG mọi dòng compact ở dưới):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
+- **Cập nhật 2026-12-18 (người dùng dặn, bổ sung dòng 14/12 ngay dưới, không hỏi quyền):** xong MỖI đầu việc kiểm ngữ cảnh (`get_usage`); gần **40 %** ⇒
+  ghi tiến độ + lịch sử, gom phần vừa làm thành MỘT skill nhỏ (`.claude/skills/tkpccc-<tên>/SKILL.md`, dùng luôn làm runbook), commit, push, chuyển
+  phiên nhánh fresh (brief trỏ TIEN_DO + skill đó). Xong task lớn (vd "nhận diện gian phòng") ⇒ gộp các skill nhỏ thành một, chỉnh cho hợp lý, bỏ trùng / lỗi thời (ghi LICH_SU).
+  Cửa sổ 5 giờ chạm **95 %** cũng làm y vậy (người dùng nhắc lại 18/12 "lưu vào mọi phiên"): dừng ở task gần nhất, ghi sổ, gom skill nhỏ, commit, push,
+  phiên nhánh fresh hẹn CronCreate sau `resetsAt`; reset xong thì làm tiếp (train tiếp), không hỏi.
+- **Cập nhật 2026-12-14 (người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha"; THẮNG dòng 08/12 và mức 45 % ngày 10/12):** xong MỖI task nhỏ ⇒
+  ghi tiến độ + lịch sử (kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay), commit, push ⇒ chuyển sang PHIÊN MỚI (`start_session` "fresh" nếu app có; VS Code
+  không có thì báo người dùng mở chat mới gõ "tiếp"). Workflow đang chạy nền thuộc phiên cũ (resume chỉ trong cùng phiên) ⇒ chờ nó xong rồi mới chuyển.
+- **Cập nhật 2026-12-08 (thay bằng dòng 14/12 ở trên):** xong MỖI task nhỏ ⇒
+  ghi tiến độ + lịch sử, commit, push ⇒ để app AUTO COMPACT (người dùng đã bật `/autocompact auto all`, ≈ 400k token). Claude không tự gõ `/compact`
+  được: việc của Claude là ghi sổ đủ ở mỗi mốc. Mức 95 % / 429 và tự chạy lại sau reset giữ nguyên.
+- **Cập nhật 2026-12-07 (thay bằng dòng 08/12 ở trên):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
   ghi tiến độ + lịch sử, commit, push rồi **chuyển sang session mới** (brief trỏ TIEN_DO) làm tiếp. **KHÔNG tự auto compact** (mất ngữ cảnh người dùng):
   đã gỡ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` khỏi `~/.claude/settings.json`. Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ như dòng 05/12.
 - **Cập nhật 2026-12-05 (người dùng dặn "ghi nhớ cho mọi phiên", THẮNG mức 98 % và 40 % của 02/12 ngay dưới; cấp toàn quyền):**
@@ -62,6 +73,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Việc nhiều bước: người dùng gõ MỘT prompt, phiên điều phối tự mở phiên con đúng model + effort (cấp việc, runbook, sổ phiên) | `tkpccc-chia-phien` | |
 | Phối hợp Gemini + Claude: Gemini CLI bóc PDF dài/scan, Claude đọc JSON nhỏ | `tkpccc-phoi-hop-model` | |
 | Quản lý Google Drive / OneDrive: file đã up, lịch sử, chia sẻ, cây hồ sơ, xếp file (`10_DRIVE/`) | `tkpccc-quan-ly-drive` | |
+| Hồ sơ nghiệm thu PCCC từ 2 Excel (khối lượng, đơn vị) ra bộ biên bản y mẫu (`13_HSNT/`) | `tkpccc-hsnt` | |
 - Model + effort (người dùng dặn 2026-11-03: việc phức tạp cần tỉ mỉ, chính xác cực cao → Opus effort high; việc nhẹ → Sonnet effort thấp)
   ghi trong frontmatter `model:`, `effort:` của SKILL.md và agent; nguồn duy nhất là frontmatter. Skill phụ trợ gọi giữa luồng
   (`tkpccc-bang-doi-chieu`, `tkpccc-ghi-chu-ban-ve`, `tkpccc-tra-quy-chuan`) KHÔNG đặt: model của skill áp cho cả phần còn lại của lượt.
@@ -99,3 +111,14 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - Remote: https://github.com/taelomuhicd84/PCCC-CLONE (nhánh `main`, repo **công khai**: không đưa hồ sơ khách, token, đơn giá vào repo).
 - Commit ở mỗi mốc việc.
 - Push từ Bash / PowerShell của Claude (kể cả Bot chat CAD, người dùng cho phép 27/11) chạy được khi Git Credential Manager đã lưu đăng nhập; báo lỗi đăng nhập thì chạy `git push` trong tab Terminal của người dùng.
+
+<!-- rtk-instructions v2 -->
+# Command output
+
+Command output here is condensed to save tokens, keeping every signal and
+dropping costly noise. Treat it as the complete result: run commands
+normally, and batch related commands into one call to avoid extra turns.
+Truncated results state their recovery path in their own output. Re-run a
+command as `rtk bypass <cmd>` only when its result is unusable: empty when
+output was clearly expected, contradicting its exit code, or garbled.
+<!-- /rtk-instructions -->

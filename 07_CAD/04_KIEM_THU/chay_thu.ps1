@@ -2115,6 +2115,42 @@ foreach ($c in @(@(0, '30', 'E81A gieng thang may X trong cabin (layer truc) kho
   Kiem ($v -eq $c[1]) "Sua vong 1 khung 7 (gieng, buong thang, WC can ho): $($c[2]) (vung=$v)"
 }
 
+# E89 (luat 05/12 S1, NetHinh.cs: phan loai net theo HINH, ten layer chi la goi y phu; nha 8 x 5 m tuong 200):
+#   (A) tuong ngoai layer TUONG khong hatch, vach giua layer 0 co hatch ANSI31 (2 dai hatch moi khong net tuong bao >= 1/4 so dai: bo luot chi-tuong, dung moi net; S1 vong 2): HEAD 34,96 -> 17,48 + 16,56;
+#   (B) nha layer 0 + 3 bong truc (block vong r 350 + 4 vach) layer TUONG duoi nha: HEAD vung ma 14,4 ngoai nha -> chu_thich=3, chi 34,96;
+#   (C) kinh 4 net (cach 60/80/60) layer A-WINDOW giua hai doan vach, khe 3,8 m khong cua: HEAD 34,96 -> kinh=4, 17,48 + 16,56;
+#   (D) lan can chu U 2 net cach 50 ngoai tuong phai (layer thuong, khong hatch): lan_can=6 (S3 dung nhan ban cong);
+#   (E) vanh tuong 2 polyline kin + chu giua phong, hatch ANSI37 chon ca chu: vong textbox bo (textbox=1), phong 34,96.
+function RectE89($x1, $y1, $x2, $y2, $h) { $r = @('_.RECTANG', "$x1,$y1", "$x2,$y2"); if ($h) { $r += @('-HATCH', 'P', $h, '100', '0', 'S', 'L', '', '') }; $r }
+function TuongE89($x0, $h) { (RectE89 $x0 0 ($x0 + 8000) 200 $h) + (RectE89 $x0 4800 ($x0 + 8000) 5000 $h) + (RectE89 $x0 200 ($x0 + 200) 4800 $h) + (RectE89 ($x0 + 7800) 200 ($x0 + 8000) 4800 $h) }
+$kbE89 = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\e89.dwg`"", 'OSMODE', '0', '-LAYER', 'M', 'TUONG', '') + (TuongE89 0 $null) +
+  @('-LAYER', 'M', '0', '') + (RectE89 4000 200 4200 2000 'ANSI31') + (RectE89 4000 2900 4200 4800 'ANSI31') + (TuongE89 20000 'ANSI31') +
+  @('-LAYER', 'M', 'TUONG', '', '_.CIRCLE', '20000,-1800', '350', '_.LINE', '20350,-1800', '20572,-1800', '', '_.LINE', '19650,-1800', '19428,-1800', '', '_.LINE', '20000,-1450', '20000,-1228', '',
+  '_.LINE', '20000,-2150', '20000,-2372', '', '_.ZOOM', 'W', '19000,-3000', '29000,1000', '-BLOCK', 'BT', '20000,-1800', 'C', '19400,-2400', '20600,-1200', '',
+  '-INSERT', 'BT', '20000,-1800', '1', '', '0', '-INSERT', 'BT', '24000,-1800', '1', '', '0', '-INSERT', 'BT', '28000,-1800', '1', '', '0', '-LAYER', 'M', '0', '') +
+  (TuongE89 40000 'ANSI31') + (RectE89 44000 200 44200 600 'ANSI31') + (RectE89 44000 4400 44200 4800 'ANSI31') + @('-LAYER', 'M', 'A-WINDOW', '') +
+  @(44000, 44060, 44140, 44200 | ForEach-Object { @('_.LINE', "$_,600", "$_,4400", '') }) + @('-LAYER', 'M', '0', '') + (TuongE89 60000 'ANSI31') +
+  @('-LAYER', 'M', 'LAN_CAN', '', '_.PLINE', '68000,1000', '69500,1000', '69500,4000', '68000,4000', '', '_.PLINE', '68000,1050', '69450,1050', '69450,3950', '68000,3950', '',
+  '-LAYER', 'M', '0', '') + (RectE89 80000 0 88000 5000 $null) + (RectE89 80200 200 87800 4800 $null) +
+  @('_.TEXT', 'J', 'MC', '84000,2500', '600', '0', 'PHONG HOC 01', '_.ZOOM', 'W', '79000,-1000', '89000,6000', '-HATCH', 'P', 'ANSI37', '100', '0', 'S', 'C', '79900,-100', '88100,5100', '', '',
+  '-LAYER', 'S', '0', '', '_.ZOOM', '_E', 'PCCC_SPEC', "$T\e89r.json", '_.QUIT', '_Y')
+$hopE89 = @('[-1000,-3000,9000,6000]', '[19000,-3000,29000,6000]', '[39000,-1000,49000,6000]', '[59000,-1000,71000,6000]', '[79000,-1000,89000,6000]')
+'{"ops":[' + (($hopE89 | ForEach-Object { "{`"op`":`"rai_phong`",`"ma`":`"BC_KHOI`",`"hop`":$_,`"chi_vung`":true},{`"op`":`"doc`",`"gi`":`"vung`",`"hop`":$_}" }) -join ',') + ']}' | Set-Content -Encoding ascii "$T\e89r.json"
+$kbE89 -join "`r`n" | Set-Content -Encoding ascii "$T\kbe89.scr"
+$pE89 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbe89.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbe89.out.txt"
+if (-not $pE89.WaitForExit(180000)) { Stop-Process -Id $pE89.Id -Force; throw "accoreconsole qua 3 phut (E89): $T\kbe89.out.txt" }
+$kE89 = DocKq 'e89r'
+function Vung89($i) { if ($kE89 -and @($kE89.doc).Count -gt $i) { @($kE89.doc[$i].ds | ForEach-Object { [double]$_.m2 } | Sort-Object) -join ',' } else { '' } }
+function Hinh89($i) { if ($kE89 -and @($kE89.rai).Count -gt $i) { [regex]::Match(($kE89.rai[$i].dong -join ' '), 'net_hinh [^(]*').Value } else { '' } }
+foreach ($c in @(@(0, '16.56,17.48', 'tuong_hatch=2', 'E89A tuong khong ten layer: vach layer 0 co hatch van la tuong o luot chi-tuong (HEAD 34,96)'),
+    @(1, '34.96', 'chu_thich=3 ', 'E89B bong truc layer TUONG nhan theo hinh, khong vung ma ngoai nha (HEAD 14,4 + 34,96)'),
+    @(2, '16.56,17.48', 'kinh=4 ', 'E89C kinh 4 net tren layer A-WINDOW la ranh phong (HEAD 34,96)'),
+    @(3, '34.96', 'lan_can=6 ', 'E89D lan can chu U 2 net cach 50 khong hatch: 3 cap'),
+    @(4, '34.96', 'textbox=1 ', 'E89E vong textbox cua hatch bo, khong lam tuong'))) {
+  $v89 = Vung89 $c[0]; $h89 = Hinh89 $c[0]
+  Kiem ($v89 -eq $c[1] -and $h89.Contains($c[2])) "Luat 05/12 S1 net theo hinh: $($c[3]) (vung=$v89 $h89)"
+}
+
 # Thoi gian dung phong tren ban ve that cua nguoi dung (gitignore, chi chay khi co): truoc sua 78 s (23 trieu diem cat), chay rieng 9,7-9,9 s (21/11), ca bo test may ban 11-13 s: moc 15 s.
 $bvThat = Get-ChildItem "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter 'test b*o ch*y.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($bvThat) {
@@ -2347,6 +2383,142 @@ Kiem ($kDc1 -and $kDc1.don_vi -eq 'mm (doan)' -and $oc1 -match 'cua mm:3\)' -and
   "E-c don vi: INSUNITS 0 doan theo cua: ban mm '$($kDc1.don_vi)', ban m '$($kDc2.don_vi)'"
 Kiem ($kDd -and $kDd.don_vi -eq 'in' -and $od -notmatch 'don_vi_doi=') "E-d don vi: ban ve inch that (cua 35,4 in, INSUNITS 1) giu in, khong doi (don_vi=$($kDd.don_vi))"
 
+# 12/12 GIAN PHONG = KHOI CUNG (KE_HOACH_KHOI_CUNG.md, phong_vung.md muc GIAN PHONG = KHOI CUNG): TESTVUNGGIANPHONG.dwg (KARAOKE V18 + WC chep tu
+# Hoang Yen, ban trai co cua D1, ban phai o trong). vung_tu_dong "cach":"khoi" moi phong mot diem -> 2 vung 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung ve
+# (3D6 / 466): ke thang qua D1, Dw (ma xien, khac khung cua), cot loi 106 mm; WC khong lay. Ban ve ghi INSUNITS 1 ma ve mm: ep INSUNITS 4. Chi chay khi may co file.
+$tgp = "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg"
+if (Test-Path $tgp) {
+  Copy-Item $tgp "$T\tgp.dwg"
+  '{"ops":[{"op":"vung_tu_dong","p":[[59000,13300],[70800,13300]],"cach":"khoi","l":"KC_VUNG"},{"op":"doc","gi":"vung","l":"PCCC_VUNG"},{"op":"doc","gi":"vung","l":"KC_VUNG"},' +
+   '{"op":"xoa","l":"PCCC_VUNG"},{"op":"rai_phong","ma":"BC_KHOI","hop":[53800,8800,74200,15600],"chi_vung":true,"cach":"khoi"},{"op":"doc","gi":"vung","hop":[53800,8800,74200,15600]}]}' |
+    Set-Content -Encoding ascii "$T\tgp.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\tgp.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbgp.scr"
+  $pgp = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\tgp.dwg`" /s `"$T\kbgp.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbgp.out.txt"
+  if (-not $pgp.WaitForExit(180000)) { Stop-Process -Id $pgp.Id -Force; throw "accoreconsole qua 3 phut (TESTVUNGGIANPHONG): $T\kbgp.out.txt" }
+  $kgp = DocKq 'tgp'
+  $vgp = if ($kgp) { @($kgp.vung_tu_dong) } else { @() }
+  $gpMau = if ($kgp -and @($kgp.doc).Count -ge 2) { @($kgp.doc[0].ds) } else { @() }
+  $kcv = if ($kgp -and @($kgp.doc).Count -ge 2) { @($kgp.doc[1].ds) } else { @() }
+  # moi dinh cua vung may cach dinh gan nhat cua vung mau cung phong <= 1 mm
+  function TrungMau($v) {
+    $m0 = @($gpMau | Where-Object { TrongDg $_.p (($v.hop[0] + $v.hop[2]) / 2) (($v.hop[1] + $v.hop[3]) / 2) })
+    if ($m0.Count -ne 1) { return $false }
+    foreach ($q in @($v.p)) { if (-not (@($m0[0].p | Where-Object { [Math]::Abs($_[0] - $q[0]) -le 1 -and [Math]::Abs($_[1] - $q[1]) -le 1 }).Count)) { return $false } }
+    $true
+  }
+  Kiem ($kgp -and $kgp.ok -eq $true -and $vgp.Count -eq 2 -and @($vgp | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and $_.dinh -eq 4 -and $_.cach -eq 'khoi' }).Count -eq 2 -and
+    $kcv.Count -eq 2 -and @($kcv | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and (TrungMau $_) }).Count -eq 2) `
+    "Khoi cung 12/12: TESTVUNGGIANPHONG 2 phong karaoke (co cua D1 / o trong) moi phong 20,655 m2, 4 dinh, trung PCCC_VUNG nguoi dung (vung=$(($vgp | ForEach-Object { "$($_.m2)/$($_.dinh)" }) -join ','); khoi=$($vgp[0].khoi | ConvertTo-Json -Compress))"
+  $rgp = if ($kgp -and @($kgp.doc).Count -ge 3) { @($kgp.doc[2].ds) } else { @() }
+  Kiem ($rgp.Count -eq 2 -and @($rgp | Where-Object { [Math]::Abs($_.m2 - 20.655) -le 0.01 -and (TrungMau $_) }).Count -eq 2 -and ($kgp.rai[0].dong -join ' ') -match 'cach_vung=khoi') `
+    "Khoi cung 12/12: rai_phong chi_vung cach khoi tren file mau -> 2 vung karaoke 20,655 trung vung nguoi dung, WC khong vung (vung=$(($rgp | ForEach-Object { $_.m2 }) -join ','))"
+} else { 'BO    ban ve mau 07_CAD\04_KIEM_THU\file_cad_test\TESTVUNGGIANPHONG.dwg khong co' }
+
+# 12/12 khoi cung ca tong hop A-D (ban ve moi, tuong ve bang "tuong" kin + vach ho, khong hatch: tuong 2 net noi mang): A cua sat goc ("cua" cat vach,
+# co cung canh) -> 2 vung 47,04, dai o cua khong nhap; B dau vach ra hanh lang 1,4 m -> hanh lang 21,24 + phong 68,44, dai khong nhap (hinh C);
+# C o trong 8 m trong mot phong -> 116,44 (nhap dai 8 x 0,2) + 75,24, khep_dai; C' phong - hanh lang 1,8 m -> 114,84 + 35,64, dai khong nhap;
+# D mang tuong trong 1 ben 7,1 m -> 48,46 (nhap dai) + 37,24, khep_dai.
+('{"ops":[{"op":"tuong","p":[[0,0],[10000,0],[10000,10000],[0,10000]],"kin":true},{"op":"tuong","p":[[0,5000],[10000,5000]]},{"op":"cua","p":[9450,5000],"w":900,"ve":[5000,2500]},{"o' +
+   'p":"tuong","p":[[30000,0],[42000,0],[42000,8000],[30000,8000]],"kin":true},{"op":"tuong","p":[[30000,2000],[40500,2000]]},{"op":"tuong","p":[[60000,0],[80000,0],[80000,10000],[6000' +
+   '0,10000]],"kin":true},{"op":"tuong","p":[[60000,6000],[64000,6000]]},{"op":"tuong","p":[[72000,6000],[80000,6000]]},{"op":"tuong","p":[[90000,0],[110000,0],[110000,8000],[90000,800' +
+   '0]],"kin":true},{"op":"tuong","p":[[90000,6000],[94000,6000]]},{"op":"tuong","p":[[102000,6000],[110000,6000]]},{"op":"tuong","p":[[120000,0],[130000,0],[130000,9000],[120000,9000]' +
+   '],"kin":true},{"op":"tuong","p":[[120000,5000],[122800,5000]]},{"op":"vung_tu_dong","p":[[5000,2500],[5000,7500],[36000,1000],[36000,5000],[70000,3000],[70000,8000],[100000,3000],[' +
+   '100000,7000],[125000,2500],[125000,7000]],"cach":"khoi","l":"KC_VUNG"}]}') | Set-Content -Encoding ascii "$T\kcad.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcad.dwg`"", 'PCCC_SPEC', "$T\kcad.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcad.scr"
+$pkc = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcad.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcad.out.txt"
+if (-not $pkc.WaitForExit(180000)) { Stop-Process -Id $pkc.Id -Force; throw "accoreconsole qua 3 phut (khoi cung A-D): $T\kbkcad.out.txt" }
+$kkc = DocKq 'kcad'
+$vkc = if ($kkc) { @($kkc.vung_tu_dong) } else { @() }
+$dsKc = ($vkc | ForEach-Object { "$($_.m2)/$($_.dinh)$(if ($_.nhap_dai) { 'n' })$(if ($_.khep_dai) { 'k' })" }) -join ','
+Kiem ($kkc -and $kkc.ok -eq $true -and $dsKc -eq '47.04/4,47.04/4,21.24/4,68.44/4,116.44/8nk,75.24/4k,114.84/4k,35.64/4k,48.46/6nk,37.24/4k') `
+  "Khoi cung 12/12 ca A-D: A cua sat goc 2 vung, B vach ra hanh lang, C o trong 8 m nhap dai vao vung lon, C' phong - hanh lang dai bo, D tuong trong 7,1 m (vung=$dsKc)"
+
+# 12/12 review buoc 4 khoi cung (12_KET_QUA/KHOI_CUNG_12_12/review_buoc4.md): (1) tien phong 1,6 m2 giua phong A va B, o trong hai ben -> manh chi nhap
+# MOT phong (lon nhat: A 20,02, B 18,42 chi nhap dai), hai vung khong chong; (2) hanh lang vong quanh 2 phong giua, cot dung giua hanh lang: tia cat bo
+# qua cot -> 6 vung 2 x 83,47 / 62,64 / 23,55; (3) cua 2 canh ve 2 block trong o 1,6 m: hop doan chieu -> co cua, dai khong nhap (2 x 44,84).
+# 14/12 luat 8c (phong_vung.md khoi cung 8): dai dau khoi rong 3,8 m >= 3 m la MOT vung, hanh lang dung o mep khoi -> 2 x 44,85 / 2 x 62,16 / 2 x 62,64
+# (cot o hanh lang trai nay nam giua dai dau: cot giua vung bo qua); dai o mo chi xet theo bien GOC cua vung (A nhap tien phong roi khong lay dai cua B).
+('{"ops":[{"op":"tuong","p":[[0,0],[11200,0],[11200,4000],[0,4000]],"kin":true},{"op":"tuong","p":[[5000,0],[5000,500]]},{"op":"tuong","p":[[5000,1400],' +
+   '[5000,4000]]},{"op":"tuong","p":[[6200,0],[6200,500]]},{"op":"tuong","p":[[6200,1400],[6200,4000]]},{"op":"tuong","p":[[5000,1800],[6200,1800]]},{"op"' +
+   ':"chu","l":"TEXT","p":[2500,2000],"t":"PHONG A","cao":300},{"op":"chu","l":"TEXT","p":[8700,2000],"t":"PHONG B","cao":300},{"op":"chu","l":"TEXT","p":' +
+   '[5600,3000],"t":"KHO","cao":300},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,-100.0],[39900.0,-100.0],[39900.0,12100.0],[55000.0,12100.0],[55000.' +
+   '0,11900.0],[40100.0,11900.0],[40100.0,100.0],[55000.0,100.0]]},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,-100.0],[55000.0,100.0],[69900.0,100.0' +
+   '],[69900.0,11900.0],[55000.0,11900.0],[55000.0,12100.0],[70100.0,12100.0],[70100.0,-100.0]]},{"op":"net","l":"TUONG","kin":true,"p":[[55000.0,2900.0],' +
+   '[43900.0,2900.0],[43900.0,9100.0],[55000.0,9100.0],[55000.0,8900.0],[44100.0,8900.0],[44100.0,3100.0],[55000.0,3100.0]]},{"op":"net","l":"TUONG","kin"' +
+   ':true,"p":[[55000.0,2900.0],[55000.0,3100.0],[65900.0,3100.0],[65900.0,8900.0],[55000.0,8900.0],[55000.0,9100.0],[66100.0,9100.0],[66100.0,2900.0]]},{' +
+   '"op":"net","l":"TUONG","kin":true,"p":[[54900.0,3000.0],[55100.0,3000.0],[55100.0,9000.0],[54900.0,9000.0]]},{"op":"chu","l":"TEXT","p":[55000,10500],' +
+   '"t":"HANH LANG","cao":300},{"op":"chu","l":"TEXT","p":[49000,6000],"t":"PHONG A","cao":300},{"op":"chu","l":"TEXT","p":[61000,6000],"t":"PHONG B","cao' +
+   '":300},{"op":"net","l":"COT","kin":true,"p":[[41500,8900],[41900,8900],[41900,9300],[41500,9300]]},{"op":"tuong","p":[[90000,0],[102000,0],[102000,800' +
+   '0],[90000,8000]],"kin":true},{"op":"tuong","p":[[90000,4000],[102000,4000]]},{"op":"cua","p":[95600,4000],"w":800,"ve":[95600,3000],"mo":"trai"},{"op"' +
+   ':"cua","p":[96400,4000],"w":800,"ve":[96400,3000],"mo":"phai"},{"op":"rai_phong","ma":"BC_KHOI","hop":[-500,-500,11700,4500],"cach":"khoi","chi_vung":' +
+   'true},{"op":"doc","gi":"vung","hop":[-500,-500,11700,4500]},{"op":"rai_phong","ma":"BC_KHOI","hop":[39500,-500,70500,12500],"cach":"khoi","chi_vung":t' +
+   'rue},{"op":"doc","gi":"vung","hop":[39500,-500,70500,12500]},{"op":"vung_tu_dong","p":[[93000,2000],[93000,6000]],"cach":"khoi","l":"KC_VUNG"}]}') | Set-Content -Encoding ascii "$T\kcrv.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcrv.dwg`"", 'PCCC_SPEC', "$T\kcrv.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcrv.scr"
+$prv = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcrv.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcrv.out.txt"
+if (-not $prv.WaitForExit(180000)) { Stop-Process -Id $prv.Id -Force; throw "accoreconsole qua 3 phut (khoi cung review): $T\kbkcrv.out.txt" }
+$krv = DocKq 'kcrv'
+$drv = if ($krv -and @($krv.doc).Count -ge 2) { @($krv.doc | ForEach-Object { (@($_.ds | ForEach-Object { $_.m2 }) | Sort-Object) -join ',' }) } else { @() }
+$vrv = if ($krv) { (@($krv.vung_tu_dong) | ForEach-Object { "$($_.m2)$(if ($_.nhap_dai) { 'n' })" }) -join ',' } else { '' }
+Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '18.42,20.02' -and $drv[1] -eq '44.85,44.85,62.16,62.16,62.64,62.64' -and $vrv -eq '44.84,44.84') `
+  "Khoi cung review 12/12: manh nho nhap mot phong (khong chong), cot giua hanh lang khong chan cat vong, cua 2 canh la co cua (vung=$($drv -join ' | ') ; $vrv)"
+
+# Review 14/12 toi (2), sua 15/12 (khoi cung luat 8d): A1 phong co ten chua o X net don + buong thang (25 net bac) ke qua o mo khong cua => phong khoet o
+# (35,28: + dai o mo 0,24 sang buong thang) + o X 18, buong thang bo, KHONG gom khu X (goc f0 co ten); A2 o X mat rieng 45,24, buong thang sau CUA
+# 0,9 m khong nhap (cau co cua) va bi bo; B vach 2 net 60 mm giua 2 phong la TUONG (khong phai lan can dai 8a): 18,51 + 10,91.
+('{"ops":[{"op":"tuong","p":[[0,0],[12000,0],[12000,8000],[0,8000]],"kin":true},{"op":"tuong","p":[[7000,0],[7000,3000]]},{"op":"tuong","p":[[7000,4200]' +
+   ',[7000,8000]]},{"op":"chu","l":"TEXT","p":[1500,7000],"t":"PHONG KHACH","cao":300},{"op":"net","l":"TUONG","p":[[2000,1000],[6000,1000]]},{"op":"net",' +
+   '"l":"TUONG","p":[[6000,1000],[6000,5500]]},{"op":"net","l":"TUONG","p":[[6000,5500],[2000,5500]]},{"op":"net","l":"TUONG","p":[[2000,5500],[2000,1000]' +
+   ']},{"op":"net","l":"TUONG","p":[[2000,1000],[6000,5500]]},{"op":"net","l":"TUONG","p":[[6000,1000],[2000,5500]]},{"op":"net","l":"0","p":[[7400,600],[' +
+   '11600,600]]},{"op":"net","l":"0","p":[[7400,880],[11600,880]]},{"op":"net","l":"0","p":[[7400,1160],[11600,1160]]},{"op":"net","l":"0","p":[[7400,1440' +
+   '],[11600,1440]]},{"op":"net","l":"0","p":[[7400,1720],[11600,1720]]},{"op":"net","l":"0","p":[[7400,2000],[11600,2000]]},{"op":"net","l":"0","p":[[740' +
+   '0,2280],[11600,2280]]},{"op":"net","l":"0","p":[[7400,2560],[11600,2560]]},{"op":"net","l":"0","p":[[7400,2840],[11600,2840]]},{"op":"net","l":"0","p"' +
+   ':[[7400,3120],[11600,3120]]},{"op":"net","l":"0","p":[[7400,3400],[11600,3400]]},{"op":"net","l":"0","p":[[7400,3680],[11600,3680]]},{"op":"net","l":"' +
+   '0","p":[[7400,3960],[11600,3960]]},{"op":"net","l":"0","p":[[7400,4240],[11600,4240]]},{"op":"net","l":"0","p":[[7400,4520],[11600,4520]]},{"op":"net"' +
+   ',"l":"0","p":[[7400,4800],[11600,4800]]},{"op":"net","l":"0","p":[[7400,5080],[11600,5080]]},{"op":"net","l":"0","p":[[7400,5360],[11600,5360]]},{"op"' +
+   ':"net","l":"0","p":[[7400,5640],[11600,5640]]},{"op":"net","l":"0","p":[[7400,5920],[11600,5920]]},{"op":"net","l":"0","p":[[7400,6200],[11600,6200]]}' +
+   ',{"op":"net","l":"0","p":[[7400,6480],[11600,6480]]},{"op":"net","l":"0","p":[[7400,6760],[11600,6760]]},{"op":"net","l":"0","p":[[7400,7040],[11600,7' +
+   '040]]},{"op":"net","l":"0","p":[[7400,7320],[11600,7320]]},{"op":"rai_phong","ma":"BC_KHOI","hop":[-500,-500,12500,8500],"cach":"khoi","chi_vung":true' +
+   '},{"op":"doc","gi":"vung","hop":[-500,-500,12500,8500]},{"op":"tuong","p":[[20000,0],[32000,0],[32000,8000],[20000,8000]],"kin":true},{"op":"tuong","p' +
+   '":[[26000,0],[26000,8000]]},{"op":"cua","p":[26000,4000],"w":900,"ve":[25000,4000],"mo":"trai"},{"op":"net","l":"0","p":[[20100,100],[25900,100],[2590' +
+   '0,7900],[20100,7900]],"kin":true},{"op":"net","l":"0","p":[[20100,100],[25900,7900]]},{"op":"net","l":"0","p":[[25900,100],[20100,7900]]},{"op":"net",' +
+   '"l":"0","p":[[26400,600],[31600,600]]},{"op":"net","l":"0","p":[[26400,880],[31600,880]]},{"op":"net","l":"0","p":[[26400,1160],[31600,1160]]},{"op":"' +
+   'net","l":"0","p":[[26400,1440],[31600,1440]]},{"op":"net","l":"0","p":[[26400,1720],[31600,1720]]},{"op":"net","l":"0","p":[[26400,2000],[31600,2000]]' +
+   '},{"op":"net","l":"0","p":[[26400,2280],[31600,2280]]},{"op":"net","l":"0","p":[[26400,2560],[31600,2560]]},{"op":"net","l":"0","p":[[26400,2840],[316' +
+   '00,2840]]},{"op":"net","l":"0","p":[[26400,3120],[31600,3120]]},{"op":"net","l":"0","p":[[26400,3400],[31600,3400]]},{"op":"net","l":"0","p":[[26400,3' +
+   '680],[31600,3680]]},{"op":"net","l":"0","p":[[26400,3960],[31600,3960]]},{"op":"net","l":"0","p":[[26400,4240],[31600,4240]]},{"op":"net","l":"0","p":' +
+   '[[26400,4520],[31600,4520]]},{"op":"net","l":"0","p":[[26400,4800],[31600,4800]]},{"op":"net","l":"0","p":[[26400,5080],[31600,5080]]},{"op":"net","l"' +
+   ':"0","p":[[26400,5360],[31600,5360]]},{"op":"net","l":"0","p":[[26400,5640],[31600,5640]]},{"op":"net","l":"0","p":[[26400,5920],[31600,5920]]},{"op":' +
+   '"net","l":"0","p":[[26400,6200],[31600,6200]]},{"op":"net","l":"0","p":[[26400,6480],[31600,6480]]},{"op":"net","l":"0","p":[[26400,6760],[31600,6760]' +
+   ']},{"op":"net","l":"0","p":[[26400,7040],[31600,7040]]},{"op":"net","l":"0","p":[[26400,7320],[31600,7320]]},{"op":"tuong","p":[[40000,0],[48000,0],[4' +
+   '8000,4000],[40000,4000]],"kin":true},{"op":"tuong","p":[[45000,0],[45000,4000]],"d":60},{"op":"chu","l":"TEXT","p":[42000,2000],"t":"PHONG NGU","cao":' +
+   '300},{"op":"chu","l":"TEXT","p":[46000,2000],"t":"PHONG LAM VIEC","cao":300},{"op":"rai_phong","ma":"BC_KHOI","hop":[19500,-500,32500,8500],"cach":"kh' +
+   'oi","chi_vung":true},{"op":"doc","gi":"vung","hop":[19500,-500,32500,8500]},{"op":"rai_phong","ma":"BC_KHOI","hop":[39500,-500,48500,4500],"cach":"kho' +
+   'i","chi_vung":true},{"op":"doc","gi":"vung","hop":[39500,-500,48500,4500]}]}') | Set-Content -Encoding ascii "$T\kc8.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc8.dwg`"", 'PCCC_SPEC', "$T\kc8.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc8.scr"
+$pk8 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc8.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc8.out.txt"
+if (-not $pk8.WaitForExit(180000)) { Stop-Process -Id $pk8.Id -Force; throw "accoreconsole qua 3 phut (khoi cung 8d): $T\kbkc8.out.txt" }
+$kk8 = DocKq 'kc8'
+$dk8 = if ($kk8 -and @($kk8.doc).Count -eq 3) { @($kk8.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
+$lk8 = if ($kk8 -and @($kk8.rai).Count -eq 3) { @($kk8.rai | ForEach-Object { $_.dong -join ' ' }) } else { @('', '', '') }
+Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '18,35.28' -and $dk8[1] -eq '45.24' -and $dk8[2] -eq '10.91,18.51' -and
+  $lk8[0] -match 'bo_buong_thang_bac=1' -and $lk8[1] -match 'bo_buong_thang_bac=1' -and ($lk8 -join ' ') -notmatch 'khu_x_8d') `
+  "Khoi cung 8d review 14/12: o X trong phong co ten khoet rieng, buong thang sau cua khong nhap khu X, vach 60 mm la tuong, buong thang theo net bac bo (vung=$($dk8 -join ' | '))"
+
+# Review 15/12 (khoi cung 8d, ca dung trong 04_KIEM_THU\ca_khoi_cung_8d.json, moi ca mot khung cach 40 m): 0 o X + buong thang qua o mo, lan can 60 mm
+# x 0..6000 dai hon canh vung ngan HANH LANG nho hon => lan can ve hanh lang CAT theo canh (21,99), khu 79,53; 1 hanh lang lon hon => dai ve khu (45,07);
+# (8g 15/12: lam gon khong lap dai tuong 200 mm lech 70 mm so mat lan can: hanh lang ca 0 22,41 => 21,99, ca 1 57,47 => 57,05)
+# 2 o X dung rieng: lan can van ve hanh lang (11,19, khong de ho); 3 vach 60 mm giua khu va PHONG NGU la tuong (16,65); 4 hai o X + buong thang giua =
+# mot vung 101,4; 5 o X net don nam trong mat khong ten (trongKhu bang phep tru) 67,52; 6 vach 70 mm co CUA giua o X va buong thang: o X 34,02 rieng, buong bo.
+Copy-Item "$PSScriptRoot\ca_khoi_cung_8d.json" "$T\kc9.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc9.dwg`"", 'PCCC_SPEC', "$T\kc9.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc9.scr"
+$pk9 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc9.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc9.out.txt"
+if (-not $pk9.WaitForExit(300000)) { Stop-Process -Id $pk9.Id -Force; throw "accoreconsole qua 5 phut (khoi cung 8d review 15/12): $T\kbkc9.out.txt" }
+$kk9 = DocKq 'kc9'
+$dk9 = if ($kk9 -and @($kk9.doc).Count -eq 7) { @($kk9.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
+Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '21.99,79.53|45.07,57.05|11.19,39.85|16.24,16.65,67.93|101.4|67.52|34.02' -and
+  ($kk9.rai[6].dong -join ' ') -match 'bo_buong_thang_bac=1' -and ($kk9.rai[6].dong -join ' ') -notmatch 'khu_x_8d') `
+  "Khoi cung 8d review 15/12: lan can bien khu X cat theo canh, ve vung nho hon (ke ca o X dung rieng), vach ke phong co ten la tuong, hai o X mot khu, buong thang vach mong co cua khong nhap (vung=$($dk9 -join ' | '))"
+
 # 30/11 dau-cuoi: ban chep "nha pho.dwg" GOC (INSUNITS 1 ma ve mm, = TESTVUNGBCHAY doi -12731,5 / -50022) quet 2 tang khong ep don vi: plugin tu doi 1->4,
 # ghep tang (phong + truc), 22 vung trung TESTVUNGBCHAY da duyet; 6 cho lech o ban ghep hong (12_KET_QUA ghep_tang/bao_cao.md muc c) dung "Mong doi".
 $npb = Join-Path "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" 'nha pho.dwg'
@@ -2370,7 +2542,40 @@ if (Test-Path -LiteralPath $npb) {
     (DtTai 43000 6500) -eq '21.34' -and (DtTai 47478 5475) -eq '2.48' -and (DtTai 61600 11300) -eq '7') `
     "nha pho: P.101 8,3 / phong duoi o X lech khong vung / hanh lang 7,64 / o X duoi ram khong vung / dai 6,66 khong vung / P.M02 21,34 / lung o 2,48 / lung o 7 (truoc: 14,23 / 10,79 / 12,54 / 14,31 / 6,66 / 21,70 / thieu / thieu)"
   $msDv += @([regex]::Matches($onp, 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value })
+  # 16/12 khoi cung luat 8(i) (phong_vung.md khoi cung 8 (i), de xuat cho cau (m)): T1 P.101 mo thang ra khoang thang duoi san lung (mui ten thang
+  # o dau x 23722, net khuat mep san x 23816) => ranh o net bac dau mui ten, P.101 8,3; khoang thang khong vung (bo_khoang_thang 9,82); duong di thang
+  # (y 12692, cach mep ve 350) khong ghep tuong 2 net; may giat / tu lanh layer Defpoints khong la cot. Khung phu ca khoang (khung ban.py cat o x 25222).
+  Copy-Item -LiteralPath $npb "$T\npk.dwg"
+  '{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[1716,4042,29000,14842],"cach":"khoi","chi_vung":true},{"op":"doc","gi":"vung","hop":[1716,4042,29000,14842]}]}' | Set-Content -Encoding ascii "$T\npk.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\npk.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnpk.scr"
+  $pnk = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\npk.dwg`" /s `"$T\kbnpk.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnpk.out.txt"
+  if (-not $pnk.WaitForExit(300000)) { Stop-Process -Id $pnk.Id -Force; throw "accoreconsole qua 5 phut (nha pho khoi cung 8i): $T\kbnpk.out.txt" }
+  $knk = DocKq 'npk'
+  $vk = if ($knk -and $knk.doc) { @($knk.doc[0].ds) } else { @() }
+  $dongK = if ($knk -and $knk.rai) { ($knk.rai[0].dong -join ' ') } else { '' }
+  function DtTaiK($x, $y) { (@($vk | Where-Object { TrongDg $_.p $x $y } | ForEach-Object { $_.m2 })) -join ',' }
+  Kiem ((DtTaiK 22219 11823) -eq '8.3' -and (DtTaiK 25500 11000) -eq '' -and $dongK -match 'bo_khoang_thang=1 m2=(9|10)\.\d+@') `
+    "Khoi cung 8(i) nha pho T1: P.101 cat o net bac dau mui ten x 23722, khoang thang duoi san lung khong vung (P.101=$(DtTaiK 22219 11823), khoang=$(DtTaiK 25500 11000), $([regex]::Match($dongK, 'bo_khoang_thang=\S+ m2=\S+').Value))"
+  # 16/12 chieu khoi cung 9 (a)-(c) (cung lan chay): cua so *U73 / *U69 la ranh (P.103 21,11; bep + P.102 20,42), bac 3 net P.giat (dai bac ve P.giat 3,26),
+  # block thang may layer THIET BI van doc cot + vach gieng (hanh lang phai 8,96), block dong bo net an + ranh cua qua ban le (hanh lang trai 15,5 cat o y 10942)
+  $mk = @($vk | ForEach-Object { $_.m2 })
+  Kiem (($mk -contains 21.11) -and ($mk -contains 20.42) -and ($mk -contains 3.26) -and ($mk -contains 8.96) -and ($mk -contains 15.5)) `
+    "Khoi cung 9 (a)-(c) nha pho T1: P.103 21,11 / bep+P.102 20,42 / P.giat 3,26 / hanh lang phai 8,96 / trai 15,5 (co: $(($mk | Sort-Object) -join ','))"
 } else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
+# 16/12 toi khoi cung 9 (g)-(h) (karaoke HA1 L1, mau tay 08/12): nap khong tu do khong bac cau (tuong VIP 14/15 hatch xuyen qua tuong hanh lang; mau tuong
+# 100 x 200 giua cot va cua o goc trong chu L); be rong dai dau khoi lay nho nhat (giua dai, giua hai lan) => loi 1,9 m + khoang 2,1 m sau hang cot khong la sanh 8c
+$kab = Get-ChildItem -LiteralPath "$GOC_DL\07_CAD\04_KIEM_THU\file_cad_test" -Filter '*KARAOKE*1 20-12.dwg' -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($kab) {
+  Copy-Item -LiteralPath $kab.FullName "$T\kal1.dwg"
+  '{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[144459.03,21071.71,174059.03,44271.71],"cach":"khoi","chi_vung":true},{"op":"doc","gi":"vung","hop":[144459.03,21071.71,174059.03,44271.71]}]}' | Set-Content -Encoding ascii "$T\kal1.json"
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\kal1.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkal1.scr"
+  $pkl = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\kal1.dwg`" /s `"$T\kbkal1.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkal1.out.txt"
+  if (-not $pkl.WaitForExit(300000)) { Stop-Process -Id $pkl.Id -Force; throw "accoreconsole qua 5 phut (karaoke L1): $T\kbkal1.out.txt" }
+  $kkl = DocKq 'kal1'
+  $ml = @(if ($kkl -and $kkl.doc) { @($kkl.doc[0].ds) | ForEach-Object { [double]$_.m2 } })
+  Kiem ($ml.Count -eq 14 -and ($ml -contains 44.1) -and ($ml -contains 34.56) -and ($ml -contains 23.96) -and ($ml -contains 17.33)) `
+    "Khoi cung 9 (g)-(h) karaoke HA1 L1: 14 vung khop mau tay, hanh lang tren 44,1 / duoi 34,56 toi tuong dau, dai trai 23,96 / phai 17,33 (truoc: 12 vung, V1 106,45) (co: $(($ml | Sort-Object) -join ','))"
+} else { 'BO    ban karaoke HA1 07_CAD\04_KIEM_THU\file_cad_test\*KARAOKE*1 20-12.dwg khong co' }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
 if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }

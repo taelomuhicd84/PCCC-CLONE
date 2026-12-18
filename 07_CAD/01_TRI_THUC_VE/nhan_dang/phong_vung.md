@@ -3,6 +3,121 @@
 Mã: `MatChon`, `CacMat`, `PhongThat`, `CumChinh`, `VungTaiDiem`, `LamGon` (`07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`); `PCCC_RAI` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác spec `vung_tu_dong` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`).
 Nét nào là tường: `tuong_cot.md`. Cửa, thang, khu bỏ: `cua_thang_khu.md`. Khoang dầm, vì kèo: `dam_khoang.md`.
 
+Tư duy train, bẫy đã gặp, việc chờ chốt của mục này: `train_vung_khoi_cung.md` (đọc trước mỗi lần train).
+
+## GIAN PHÒNG = KHỐI CỨNG (người dùng chốt 12/12 trên `04_KIEM_THU/file_cad_test/TESTVUNGGIANPHONG.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: bước 0–4 XONG 12/12 (`vung_tu_dong` / `rai_phong` `"cach":"khoi"`, `07_KIEN_TRUC/cad/KhoiCung.cs`; ca file mẫu 2 × 20,655 m²; CHƯA là mặc định; kế hoạch `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md`)
+Nguyên văn: "1 gian phòng sẽ có cửa ra vào hoặc là 1 ô trống hoặc các cửa cuốn vv... Còn tường là 1 khoảng dày 200-100mm và có nét hatch thông dụng là
+ANSI, cột là 1 cấu kiện chịu lực của công trình và thường hatch bằng nét solid (đôi khi cột nhô ra khỏi tường)". File mẫu: phòng KARAOKE V18 + WC chép từ
+Hoàng Yến, 2 bản (cửa D1 / ô trống); vùng đúng 5,1 × 4,05 = 20,66 m² mỗi bản. Máy cũ (nut18) ra 21,58: dựng từ nét, nét mặt trong hở đầu ở má D1 nên
+dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín. Người dùng chọn hướng "nhận khối cứng trước" (cách kỹ sư đọc bản vẽ).
+1. Phòng = khoảng sàn bao bởi KHỐI CỨNG: tường = dải dày (hatch ANSI thường gặp; mặc định nhận 80–350 mm; hatch kiểu khác hoặc 2 nét song song không
+   hatch vẫn là tường nếu đúng hình dải; vách BTCT tô SOLID dạng dải dài là tường); cột = khối nhỏ hatch SOLID (có thể lồi khỏi tường); vách, kính, lan
+   can (luật cũ). Nhận theo HÌNH, không theo tên layer (file mẫu: nét tường layer `YQ_DIM`, block cửa layer `tuong`).
+2. KHÔNG bao phòng: cánh / cung cửa, thẻ, kích thước, chữ, nội thất, ngưỡng, nét lạ trong ô cửa. Chúng chỉ là bằng chứng có cửa.
+3. Ô mở (cửa đi, ô trống, cửa cuốn, cửa kéo, cửa sổ) đóng bằng đoạn thẳng nối 2 má theo mặt tường phía phòng. Má lấy theo đầu dải tường (vòng hatch
+   kín), không cần nét bịt đầu tường.
+4. Hai đầu tường thẳng hàng đối nhau: KHÉP HẾT, mọi độ rộng ("trước mắt là khép hết đi"). Đầu tường nhìn sang MẶT tường vuông góc (cửa sát góc, đầu
+   vách ra hành lang, một mảng tường trống 1 bên > 6 m): LUÔN khép theo phương tường, tách 2 vùng ("luôn khép, tách ra làm 2 vùng trong và ngoài, cứ có
+   tường là vậy"; mảng tường trống 1 bên: "giống như C"). Khép dài > 6 m ghi cảnh báo để người dùng soát.
+5. Dải bề dày tường nằm trong ô mở: hai bên là MỘT gian phòng ⇒ nhập dải vào 1 trong 2 vùng (mặc định vùng lớn hơn); "1 bên là hành lang và 1 bên gian
+   phòng thì chia như hình C" (dải không thuộc vùng nào, như D1, Dw của file mẫu). Hai bên khác tên phòng hoặc có cánh cửa: coi là khác gian.
+6. Giữ: cột lồi kẻ thẳng theo mặt tường (28/11); cột giữa phòng bỏ qua; WC không vùng; phòng kín không lối vào không vùng (05/12); mảnh < 2,5 m² không
+   tên do khép sinh ra (tiền phòng) nhập phòng kề (10/12).
+7. Cách máy làm thêm (bước 4, 12/12, Hoàng Yến; luật người dùng đã chốt, chỉ là cách áp vào khối cứng):
+   (a) Vách 2 nét mỏng 50–80 mm (vách WC Hoàng Yến 50 mm) cũng là khối cứng khi CÙNG PHƯƠNG (≤ 2°) với tường dày đã có; nắp má cửa bề ngang từ
+       40 mm. Không hạ chung ngưỡng 80 mm: nhà phố có cặp nét hatch nổ / nội thất xiên 50–80 mm thành tường giả (P.104 cạnh xiên 13,67).
+   (b) Hành lang vòng quanh khối phòng giữa (luật VONG `vung_diem_nut.md` mục 5, hành lang gấp khúc tách đoạn thẳng mục 8b dưới): mặt hành lang
+       (chữ HÀNH LANG / CORRIDOR ngoài khối, hoặc dải vòng ≤ 3 m; chỉ chữ SẢNH thì phải là dải ≤ 3 m — sảnh lớn có kho giữa không chẻ, hiện chưa
+       ra vùng vì mặt chứa phòng bị bỏ: chờ luật vùng có lỗ) bao cụm khối có phòng; tia ra bỏ qua cột ⇒ kéo hai cạnh dài của khối giữa ra tới tường: hai dải dọc cạnh
+       dài liền, hai đầu là sảnh / lối nối riêng (Hoàng Yến: hành lang trên 129,61, dưới 112,81, sảnh 48,98, lối nối 1,35 m 13,09). PCCC_RAI không
+       gộp lại hai mảnh qua đường cắt này.
+   (c) Ô mở "có cửa" khi các cánh / hộp cửa (hợp lại, cửa 2 cánh) phủ ≥ 60 % bề rộng ô; cánh cửa WC ở tường vuông góc sát ô không tính (VIP 08: ô trống 1,9 m sang tiền phòng
+       2,28 m² ⇒ 30,78 + dải 0,19 + 2,28 = 33,25 đúng nhãn).
+   (d) PCCC_RAI / rai_phong: nhập dải ô mở (luật 5) và mảnh nhỏ (luật 6) SAU bước làm gọn, như vung_tu_dong. Mảnh chỉ nhập MỘT phòng kề (lớn
+       nhất), không để hai vùng chồng nhau (review bước 4).
+8. Người dùng chốt 14/12 (train vòng 2 trên DWG khung "Train": Hoàng Yến, nhà phố, Hoàng Anh 2, karaoke HA1; chi tiết
+   `nhan_dang/train_vung_khoi_cung.md` mục 6), THẮNG luật 5 và 7(b) khi mâu thuẫn. Mã 14/12 (`KhoiCung.cs`): (a) bóng đầu tường về vùng NHỎ hơn
+   (`Dai8a`), (c) khi dải đầu khối rộng ≥ 3 m (`CatVongHanhLang`), (e) nội thất theo layer, nắp lòi ở khấc (`TuaMat`), không áp
+   `bo_ngoai_truc`; 14/12 tối: (b) hốc (`Hoc8b`: miệng không cửa ≤ 3 m, mở trọn một phía, không chữ, chỉ mở ra hành lang đó), cửa không má là ranh
+   (`DoanCua`: đường cánh đóng ở mép khung, kéo tới khối ≤ 0,45 m); 14/12 tối (2): (d) khu ô X (`GopKhuX8d`: vùng chứa tâm ô X không tên phòng, không hành lang, ≥ 1/2
+   trong hộp ô + vùng kề qua cầu không cửa / vách mỏng, ≥ 1/2 trong hộp ô hoặc có nét bậc, không tên phòng, không hành lang), lan can < 80 mm ở
+   biên khu ô X là dải 8a (`n.LanCan`; vách WC / thạch cao 50–80 mm giữa hai phòng vẫn là tường, review 15/12),
+   nét bậc thang không là tường (`BacThang`), buồng thang theo hộp nét bậc ≥ 1/2 vùng bỏ, cầu bóng trong dải 8c bỏ (`Dai8c`), nắp lõm khung cửa
+   (`TimNap` thử ngoài mép xa nhất); 15/12 chiều: (g) dưới (`LamGonKhoi`: làm gọn không lấp khối dải / cầu, nối ở đầu cạnh ngoài, hợp mặt gốc);
+   (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
+   phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
+   16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); 16/12 tối: 9 (g) nắp không tự do không bắc cầu (`DauVui`), (h) bề rộng dải đầu khối đo cả giữa hai làn ⇒ karaoke L1 14/14 (trường học đổi theo, CHƯA soát: việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
+       thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
+       hơn"). Đường cắt hành lang là MỘT đường.
+   (b) Hốc mở ra hành lang, miệng hốc không có cửa ⇒ thuộc hành lang, MỌI độ sâu ("cửa mở ra hành lang mà nên nó thuộc hành lang chứ sao lại
+       bỏ cái hốc này"; Hoàng Yến 2 hốc trước cửa WC nhập V16).
+   (c) Dải đầu khối phòng giữa (không tường ngăn, nối hành lang trên với hành lang dưới) LUÔN là MỘT vùng; hành lang dừng ở mép khối phòng
+       ("luôn như karaoke": karaoke HA1 T1 dải trái 4,4 × 15,2 m = 66,88 m²). Hoàng Yến đổi theo: V3, V16 dừng ở x 1552981, dải phải gồm V20 +
+       hai đầu hành lang.
+   (d) Tầng trên cùng có ô X (thông tầng) + thang, phía trên là mái che ⇒ vùng ôm cả khu ("rải vùng tại vị trí dấu X cao nhất"; Hoàng Anh 2 T2
+       73,71 m², dừng ở mặt tường có lỗ mở phía hành lang theo (f) 15/12) — luật 7 ngày 07/12 áp cả cho khối cứng; tầng dưới vẫn bỏ ô X.
+   (e) Không đổi luật, chỉ là lỗi máy phải sửa: nội thất (tủ bếp, tủ lạnh, máy giặt: polyline kín / block thiết bị, layer kiểu `THIET BI`) không
+       bao phòng (luật 2); khấc đổi bề dày tường không phải đầu tường (không khép theo luật 4); tường bao gen / hộp kỹ thuật 100–200 mm là khối
+       cứng; cửa đi giữa 2 khoảng là ranh dù không có má tường; luật cũ PCCC_RAI (`bo_ngoai_truc`, buồng / sảnh thang) không được bỏ vùng đúng.
+   Người dùng chốt 15/12 (train vòng 3, hỏi kèm ảnh khoanh `12_KET_QUA/KHOI_CUNG_12_12/hoi_vong3/*.png`; câu hỏi ở `train_vung_khoi_cung.md` mục 6):
+   (f) Câu (g): tường 2 nét KHÔNG hatch vì có lỗ mở ở cao độ mặt cắt (mảng tường phía trên tới trần; ảnh `07_CAD/04_KIEM_THU/file_cad_test/ảnh minh hoạ 1.png`:
+       hành lang tầng 2 ngăn sảnh thông tầng bằng tường có lỗ) VẪN LÀ TƯỜNG, vùng dừng ở mặt tường ("Tường thật, máy đúng. Tức là mảng tường nằm phía trên,
+       phía hành lang hở 1 lỗ nên tôi không vẽ tường"). Hoàng Anh 2 T2 khu X = 73,71 (máy đúng; khung Train ôm dải 200 mm là vẽ dư).
+   (g) Câu (h1): làm gọn (khấc < 1 m) KHÔNG lấp tường có hatch, mép vùng luôn sát mặt tường ("không lấp. Lí do là vì nó là tường có nét hatch. Tôi đã train
+       rồi mà": 25/11 "hành lang phải bao kẹp sát tường", 07/12 (8) "mép vùng phải sát mặt tường"). Karaoke HA1 T1 dải phải 17,33 (máy 17,98).
+   (h) Câu (h2): thang vẽ có mặt cắt nằm trong phòng, phòng ở dưới thang (gầm thang còn khoảng trống) ⇒ KHÔNG khoét thang (ngoại lệ L7 khoét thang), vùng
+       phòng phủ qua phần thang tới sát mép tường ("thang kia có mặt cắt. Tức là phòng này nằm dưới cầu thang (vẫn còn khoảng trống) => Bạn phải lấp luôn qua
+       sát mép tường"). Karaoke HA1 T1 phòng KT nước 9,52 gồm thang CT2 (máy 6,12).
+   (i) Câu (i): phòng mở thẳng ra khu thang không tường ngăn, khu thang thuộc tầng lửng / thông tầng ⇒ ranh phòng theo nét GẦN NHẤT của mũi tên thang; khu
+       thang không vùng ở tầng này, vùng đặt ở tầng lửng tại vị trí đó (L5 (b) dưới, "lí do xem lại train về sảnh"). Nhà phố T1 P.101 8,30 cắt ở x 23722.
+       Cách máy áp (16/12, ĐỀ XUẤT của Claude, chờ người dùng xác nhận câu (m) `train_vung_khoi_cung.md` mục 6; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
+       chạy từng tầng nên máy không thấy ô X tầng trên; nhận "khu thang dưới khoảng thông tầng" khi ĐỦ cả: (1) vế = dãy ≥ 4 nét bậc (`BacThang`); (2) mũi
+       tên ở MỘT đầu vế (≥ 2 nét ngắn 0,05–0,4 m xiên 15–75° so phương vế, hai chiều xiên, trong bề ngang bậc, cách nét bậc đầu ≤ 0,5 m) = đầu trên;
+       (3) nét bậc đầu trên kéo hai phía theo phương bậc chạm khối cứng (≤ 6 m) và phía ngoài đầu trên là sàn trống (phòng mở thẳng ra khu thang);
+       (4) có MỘT nét đứt (nét khuất mép sàn tầng trên) song song nét bậc, cách nét bậc đầu trên ≤ 0,5 m, phủ ≥ 80 % ranh, và trong 1,5 m quanh
+       đầu trên không có nét đứt nào khác ngang khoang (nhiều nét = bậc vẽ khuất phía trên kho dưới thang: Hoàng Anh 2 T1 CT3; trục kéo quá ranh 0,4 m bỏ qua); (5) khu thang là khoang: từ ranh vào theo phương vế chạm tường trong (dài vế + 1,5 m), giữa khoang hai phía chạm
+       tường, không có dấu X (ô X = tầng trên cùng của khoảng thông tầng: luật 8d / L5 (b) giữ vùng). Đủ ⇒ ranh = nét bậc đầu trên kéo tới hai tường
+       (như ranh cửa), mặt chứa vế (khoang) không vùng ở `rai_phong` / PCCC_RAI (`bo_khoang_thang`); bấm điểm vẫn ra mặt khoang. Thiếu một dấu hiệu
+       thì giữ như cũ (L7 khoét thang / buồng thang). Kèm: nét DỌC vế nằm hẳn trong bề ngang bậc (đường đi, nét giữa vế; cách đầu bậc ≥ 0,15 m, không
+       chạy quá đầu vế 1 m; vế chỉ gồm bậc dài 0,3–3 m) không ghép tường 2 nét (nhà phố: đường đi y 12692 + mép vế cách 350 mm thành tường giả, cầu từ đầu "tường" cắt ngang P.101).
+   (j) Câu (j): hai khoảng thông nhau không tường ngăn (bếp 5,43 + P.102 nhà phố; cửa *U83 ở tường hành lang) ⇒ MỘT vùng, không kéo má cửa để tách ("Không
+       tách, gộp một vùng"); đường x 19116 trong khung TRAIN bỏ. Máy 20,83 đúng cách; đích 20,43, lệch 0,40 ở hốc cửa sổ phải / dưới P.102 (xét theo (g) và luật 2 05/12).
+9. Cách máy áp thêm (16/12 chiều, nhà phố T1 việc (4); luật đã chốt, chỉ là cách nhận theo hình; mã `KhoiCung.cs`):
+   (a) Ô CỬA SỔ / VÁCH KÍNH là RANH như ô có cửa (luật 2 05/12; 8a(1) 07/12 "cửa sổ / kính: ≥ 3 nét song song trong bề dày tường"): ô nối 2 đầu tường thẳng
+       hàng có ≥ 3 vị trí nét liền song song phương ô nằm trong bề dày ô, mỗi vị trí phủ ≥ 30 % bề rộng ô ⇒ dải bề dày không nhập vùng nào (mép vùng ở mặt
+       trong), mảnh nhỏ / khu ô X không gộp qua. Nhà phố: cửa sổ trượt `*U69` (bếp + P.102; nét x 23716 / 23756 / 23776 / 23816), cửa sổ `*U73` (P.103 – V6).
+   (b) BẬC 3 NÉT (L8 (a)): ĐÚNG 3 nét liền song song cách đều 0,2–0,35 m (khe lệch ≤ 15 mm), dài bằng nhau (± 50 mm), đầu thẳng hàng, hai đầu chạm khối cứng
+       (cắt ngang trọn lối giữa hai tường) ⇒ bậc, không ghép tường 2 nét; ranh = nét ngoài cùng THẲNG HÀNG MẶT TƯỜNG kề (mặt tường chạy tiếp ra ngoài lối
+       đúng theo nét đó ≥ 0,3 m: mặt của khoảng lớn), dải bậc về phía kia (ô nhỏ). Cả hai nét ngoài hay không nét nào thẳng hàng mặt tường ⇒ giữ như cũ
+       (chưa biết mặt lớn). Nhà phố P.giặt: nét y 10442 / 10702 / 10962, ranh y 10442 = mặt tường hành lang. 2 nét: vẫn là tường 2 nét (luật 1, chưa phân
+       biệt được bằng hình); ≥ 4 nét: thang (`BacThang`).
+   (c) ĐỌC NÉT: block đặt trên layer nội thất / thiết bị vẫn lấy HATCH (tường, cột tô) và nét layer tường (tên có TUONG / WALL) bên trong (thang máy nhà
+       phố layer `THIET BI` chứa cột góc + vách giếng: thiếu thì đầu tường 2 nét x 18916 bắn cầu cắt ngang hành lang phải 8,96, giếng hở nuốt hành lang);
+       nét / polyline khác trong block đó (bàn ghế: trường học đọc cả thì mỗi lớp mất ~8 m²) và nét con layer 0 (nhận layer block) vẫn bỏ. Block động: nét ở trạng
+       thái ẩn không đọc (cánh cửa ở các góc mở khác nằm cả trong định nghĩa block ⇒ "cánh dọc cả hai đầu cung", mất đường cửa: nhà phố 13/13 cửa). Ranh
+       cửa không má (8e) đi qua BẢN LỀ = mặt cánh đóng phía cánh mở (nhà phố `*U49` người dùng cắt ở y 10942; khung 100 mm sau bản lề thuộc phía kia).
+   (d) KHUNG / NGƯỠNG CỬA KHÔNG THUỘC VÙNG NÀO (16/12 chiều, luật 5 "có cánh cửa: dải không thuộc vùng nào, như D1, Dw file mẫu" áp cho cửa không má;
+       khớp CẢ HAI bản người dùng train): phía cánh mở vùng dừng ở bản lề (c); phía kia vùng dừng ở mặt khung / ngưỡng xa nhất của block cửa (phần block
+       lùi sau đường bản lề 20–250 mm, đo trong bề rộng cánh). Nhà phố `*U49`: hành lang (phía cánh mở) cắt ở bản lề y 10942; Hoàng Yến cửa WC Dw (cánh mở
+       vào WC, bản lề y 264075, ngưỡng 263985..264075): hốc dừng ở 263982 như khung Train (ranh chỉ qua bản lề thì hốc lấn ngưỡng, V16 91,36 ⇒ 91,53).
+       Cửa 2 cánh như vậy (karaoke SV hành lang – sảnh trái). Dải khung giữa hai đường là mảnh < 1 m², không thành vùng.
+   (e) GỘP HAI DẢI (PCCC_RAI bước gộp ô nhỏ, luật 21/11 "hành lang + hành lang ⇒ một"): không gộp qua ô cửa có ký hiệu cửa (26/11, 30/11 "cửa tại hành
+       lang thì mới phân vùng"). Phòng chữ L hẹp (2A/P ≤ 2,5 m) bị coi là dải: Hoàng Gia T4 phòng 26,38 (nhãn 26,4) gộp hành lang qua ranh cửa thành 43,34.
+   (f) CHỮ TÊN PHÒNG (luật 23/11 "mặt con khối WC không chữ mới bỏ", L8): nhãn nhiều dòng ("PHÒNG NGỦ (S = 16.4m²)" / "Diện tích vật dụng…" / "Số lượng…" /
+       "Mật độ…") xét DÒNG ĐẦU có chữ (dòng đầu mã VNI, dòng sau Unicode: bỏ dấu từng dòng); MText khung cao cố định (Hoàng Gia: khung 15,2 m, chữ thật
+       1,7 m, TopLeft) lấy tâm theo chiều cao chữ thật, không theo hộp khung (tâm hộp lệch 6,5 m sang phòng dưới). Hoàng Gia T3 thêm 6 phòng ngủ có vùng.
+   (g) ĐẦU TƯỜNG PHẢI LÀ ĐẦU TỰ DO (8e "khấc đổi bề dày không phải đầu tường", luật 4; 16/12 tối, karaoke HA1 L1): nắp dải tường KHÔNG bắc cầu khi
+       (1) một góc nắp LÕM: sát cạnh bên dải, ngay ngoài nắp, có tường khác chạy tiếp mặt bên đó (≥ bề ngang nắp và ≥ 0,15 m) = khấc của tường dày hơn
+       (mẩu tường 100 × 200 giữa cột và cửa ở góc trong chữ L: "nắp" là mặt tường ngang, cầu 9,8 m dọc mặt tường đứng chẻ dải trái 23,96 thành 12,18 + nửa);
+       hoặc (2) cả hai cạnh bên ngay sau nắp đều nằm trong tường khác = tường vẽ XUYÊN qua tường kia, nắp nằm trên mặt xa (tường VIP 14 / 15 hatch xuyên qua
+       tường hành lang: cầu cắt ngang hành lang trên, vòng hành lang thành chữ C nên không cắt vòng, V1 106,45). Một góc phẳng + một góc lồi (tai má cửa
+       cùng mép: Hoàng Yến đầu tường V4) vẫn là đầu tường. Chỉ xét tường, không xét cột (cột lồi giữ như cũ).
+   (h) BỀ RỘNG DẢI ĐẦU KHỐI (8c, ngưỡng 3 m của bẫy 26) đo từ đầu khối phòng giữa tới tường ở GIỮA dải và ở GIỮA HAI LÀN hành lang, lấy NHỎ NHẤT: khoang
+       sau hàng cột ở phía ngoài lối (karaoke HA1 L1: lối 1,9 m + khoang 2,1 m) không làm lối thành sảnh. Mẫu tay L1 (08/12): hành lang trên 44,1 / dưới
+       34,56 chạy tới tường đầu, dải trái 23,96 = lối giữa hai làn + khoang, một vùng. Sảnh thật (karaoke T1 4,4 m, Hoàng Yến phải 5,05 m) đo đâu cũng ≥ 3 m.
+
 ## LUẬT 05/12 (người dùng chốt trên `loivungBC.dwg`) — THẮNG mọi luật dưới khi mâu thuẫn; mã: CHƯA (mốc VUNG_LOIVUNG, runbook `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md`)
 Yêu cầu nguyên văn: "phải vẽ 1 vùng polyline bao quanh gian phòng (Trừ lỗ thang, lỗ thông tầng, ban công, sảnh thông tầng, khu vực thoáng bên ngoài nhà
 không có cửa). Tôi muốn plugin vùng rải phải rải được mọi công trình chứ không phải nhớ lại mấy công trình cũ". Plugin phải nhận nét theo HÌNH,
@@ -17,8 +132,32 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
 6. Phòng kín không cửa ⇒ "phòng không sử dụng", không vùng (mọi cỡ).
 7. Ô X (lỗ / sảnh thông tầng, kể cả thang trong ô X): X ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng CAO NHẤT có X rải vùng
    (ôm ô X). Thay luật 23/11 (vùng riêng đỉnh sảnh) và L5 (a)(b) 02/12. Chỉ quét một tầng: coi như tầng cao nhất có X ⇒ có vùng + cảnh báo.
+8a. LUẬT 07/12 — CÁCH ĐIỂM NÚT (người dùng đề xuất + chốt 07/12, thử trên `gian phòng.dwg`, `nha pho.dwg` T1; bản thử Python + ảnh ở
+   `12_KET_QUA/THU_DIEM_NUT_07_12/`, `nut4.py`): nút = chỗ 2 nét tường gặp nhau thành góc; nối nút theo nét tường; vòng kín nhỏ nhất = gian.
+   (1) Khe thẳng hàng trên đường tường ≤ 3 m LUÔN nối: có cánh cửa (bản lề ở một đầu khe, cánh đóng dọc khe), cửa sổ / kính (≥ 3 nét song song trong
+   bề dày tường), nét bậc / ngưỡng nằm dọc khe (P.giặt: tách hành lang từ nét bậc đầu tiên), và khe KHÔNG có gì (giữa hai má tường có nắp). Cầu
+   không được cắt ngang nét tường khác; đầu là cột / chữ T thì không phải má tường (tránh chặt vụn hành lang).
+   (2) Cột = ô hatch SOLID nhỏ gần vuông: chỉ dùng khép kín; mép vùng KẺ THẲNG qua cột. Khấc do TƯỜNG / VÁCH thì kẻ theo khấc. Mép hành lang trước
+   miệng giếng thang máy kẻ thẳng (không bo vào giếng).
+   (3) Thang hở trong hành lang: trừ từng vế, vế kéo theo trục tới tường nếu ≤ 1,5 m (chiếu nghỉ); phần trước cửa thang thuộc hành lang.
+   Buồng thang có cửa + sảnh trước thang ≤ 6 m² (L6): không vùng.
+   (4) Tầng trên: ghép mặt bằng tầng trên, chiếu ô X xuống ⇒ phần tầng dưới nằm dưới ô X không vùng (V9 trục 1–2, V11, phòng nhỏ dưới ô X 2,3 x 1,1,
+   phần P.101 dưới vế thang; phần ngoài ô X giữ vùng).
+   (5) Sảnh sát mặt tiền, vào bằng bậc tam cấp không có cửa ⇒ bỏ (L7). Khối mặt tiền không cửa (ô X cong, ram) ⇒ không vùng.
+   (6) THAY câu cuối luật 7 (người dùng chốt 07/12 chiều): ô X tầng k CHỈ có vùng (ôm ô X) khi tầng k+1 tại vị trí đó CÓ SÀN (không còn dấu X).
+   Không có / không quét tầng trên ⇒ phần ô X KHÔNG vùng (không còn "coi như tầng cao nhất có X ⇒ có vùng + cảnh báo"). Ô X phải TÁCH khỏi
+   phòng: ranh là vách kính / lan can / mép ô X gần nhất (vd nhà phố lửng: V1 tách ở vách kính trục 6, V4 tách phần thông tầng, V6 tách ô X 2,3 x 1,1).
+   (7) Sảnh trước thang máy lửng 2,86 m² (cửa sang phòng): người dùng trả lời "không" cho câu hỏi "có bỏ không" ⇒ GIỮ vùng.
+   (8) Mép vùng phải sát mặt tường: không có gấp khúc khi không có nét (lửng V2 trục 2, V4).
 8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.
 9. Giữ: WC không vùng. L8 (chia vùng rải theo bậc / chữ / gấp khúc, 02/12) chưa có mã, để ngoài mốc này.
+- Mã S1 (nhận nét theo hình, `07_CAD/07_KIEN_TRUC/cad/NetHinh.cs`, gọi từ `ThuNet` / `MatChon`): block bóng trục (vòng 0,2–1 m + vạch / chữ, không hatch)
+  và thẻ / ký hiệu có chữ ≤ 2 m hoặc có WIPEOUT không làm tường, không bật lượt chỉ-tường; vòng textbox của hatch bỏ (cả gạch chéo); nét dưới WIPEOUT
+  bỏ (chỉ WIPEOUT trong block thẻ / cửa: WIPEOUT rời có thể nằm dưới nét); LEADER bỏ; kính = ≥ 3 nét song song cách ≤ 80 mm, dày 40–300 mm trên layer
+  cửa / cửa sổ, hai đầu chạm tường ⇒ ranh phòng; lượt chỉ-tường KHÔNG dựng hatch layer thường (ô cột hatch ngoài nhà sẽ khép khe giữa cột, trái luật 1, 4)
+  mà đếm dải hatch tường (t = 2A/P 0,08–0,3 m, dài ≥ 3t) MỚI (có cạnh ≥ 0,3 m không nằm trên nét tường): ≥ 1/4 số dải ⇒ tên layer không đủ tin, bỏ lượt
+  chỉ-tường, dựng bằng mọi nét (khung 5 hoc_bao_chay: nhận lượt chỉ-tường khi ≥ 1 phòng thì mất vách không hatch, gộp 4 phòng; S1 vòng 2); lan can = cặp 30–120 mm không hatch, gần cùng dài, đầu chạm tường
+  (chỉ đếm `net_hinh lan_can=`, S3 dùng). Test `chay_thu.ps1` E89.
 
 ## GIAN PHÒNG (người dùng 01/12) — đọc TRƯỚC mọi luật dưới, áp cho plugin và cho AI vẽ vùng bằng spec
 Nguyên văn (01/12, câu C, tiền phòng WC 1,4 x 1,8 m căn TM-21 khung 7): "Tại sao bạn lại nghĩ là 1 phòng riêng, bạn hiểu gian phòng là gì không, phải có
