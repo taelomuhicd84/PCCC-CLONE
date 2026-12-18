@@ -128,3 +128,14 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Ghi nguyên ý + cách làm vào `KE_HOACH_THUY_LUC.md` cuối 9.3; TIEN_DO mục ▶: đợt C (C1 #4 + #5, C2 QCVN 10 ngoài nhà, C3 K, C4 vòng ½ Q, C5 bỏ 20_ + tích hợp 9.2).
 - Soát cho C5: phần tích hợp 20_ chưa commit (14/12) nằm ở `Lenh.cs`, `KhoiDongUi.cs`, `PackageContents.xml`, `build.bat`, `07_CAD/README.md`, `HUONG_DAN_SU_DUNG.md`;
   20_ và 19_ không trùng lệnh, không trùng thành viên `Lenh` (build cây chính có cả hai vẫn ổn về tên; chưa biên dịch thử cây chính).
+
+## 2026-12-18 khuya (máy HP) — đợt C, task C1 (9.3 #4 + #5) XONG
+- #4: `A_1` 0,001108 ⇒ 0,01108 (Bảng B.1 DN50; ghi chú mẫu "Tra bảng 14 TCVN 4513") ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
+  Excel mẫu `MAU_THUY_LUC_7336.xlsx` (ô nhập I172 + khối phụ S228; ghi bằng `xuat()` của `09_SCRIPTS/xuat_thuy_luc_excel.py` ⇒ công thức giữ, bật tính lại khi mở),
+  `04_BACKEND/shared/test/thuy_luc.test.ts` (PVT 0,2429 ⇒ 0,2457; lõi web không sửa), `Thu10_CaMau.cs`, ví dụ TT4 trong `10_THUY_LUC.md`.
+- #5: `LoiTs.M_MPA` = `TriSoTl.M_MPA` (100) ⇒ chế độ tính nhanh cũng 1 MPa = 100 m; bước kiểm đường đặc tính bơm in H cả m và MPa (bước PB vốn đã in cả hai);
+  lưu ý đầu thuyết minh / dải ghi chú trang tính nhanh / ghi chú chế độ bản vẽ đổi chữ (giữ nhắc web 101,972 ⇒ lệch ≈ 2 %).
+- Ca vàng `Thu10_LoiTs` (80 số đổi, generator tsx cũ đã mất): PVT = 0,24571041656 chạy tsx trên lõi TS; PB_m / HMin150 / HMax0 / cột PB_m của C3 = số TS cũ × 100/101,972
+  (script kiểm |mới − C#| < 1e-9 trước khi thay); ghi chú nguồn ở đầu phần sinh tự động. KE_HOACH_THUY_LUC dòng 89, 1223, 1235 cập nhật theo chốt.
+- Test tổng (`%TEMP%\tt_test_tong_1812d`): `thu_tinh_toan` 1507 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` đúng 6 LOI có sẵn;
+  `kiem_lien_ket` (cây chính) 10 lỗi phiên khác. Commit `4687bb0` nhánh ⇒ `main` fast-forward.

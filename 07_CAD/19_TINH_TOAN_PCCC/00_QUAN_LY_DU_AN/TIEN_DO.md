@@ -2,13 +2,13 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
 **Đang ở đâu:** đợt THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`05_NEN_TANG_TINH` + `10_THUY_LUC`) **ĐÃ MERGE vào `main` 18/12 tối** (fast-forward tới `2cb964c`, 52 file trong 19_;
 trước đó merge `main` vào nhánh trong worktree rồi test tổng). Mã viết xong, review 2 vòng, 0 CHẶN. Người dùng đã chốt 17 câu 9.3 (18/12 tối) ⇒ đợt C dưới.
-- Mã: `main` `07_CAD/19_TINH_TOAN_PCCC/`. Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc` = `2cb964c`) GIỮ để viết mã tiếp khi phiên
+- Mã: `main` `07_CAD/19_TINH_TOAN_PCCC/`. Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc` = `4687bb0`) GIỮ để viết mã tiếp khi phiên
   báo cháy đang sửa cây chính; trước khi viết: trong worktree `git merge main`.
 - Lệnh trong plugin (build `main` tự gom 19_): `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`
   (chưa khai `DS_LENH` / `PackageContents.xml`: việc tích hợp 9.2).
@@ -19,9 +19,14 @@ trước đó merge `main` vào nhánh trong worktree rồi test tổng). Mã vi
   ra y hệt 6 LOI. `kiem_lien_ket`: 12 lỗi đều ở skill phiên khác (`tkpccc-chon-vung` 6 đường dẫn chết + thiếu model/effort, `tkpccc-hsnt` 2, `tkpccc-ghi-chu-ban-ve` 1,
   `tkpccc-cad-console` `TKPCCC.Mcp.exe` 1). Lỗi mới ngoài danh sách này ⇒ sửa tới khi đạt.
 
-**VIỆC KẾ = ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**C1 XONG 18/12 khuya** (`4687bb0`, `main` + nhánh `tinh-toan-pccc`): A_1 = 0,01108 ở 2 JSON vi_du, Excel mẫu (I172, S228), test web, `CaMau`; `LoiTs.M_MPA` = 100;
+lưu ý đầu thuyết minh + bước kiểm bơm in cả MPa và m; ca vàng PVT theo tsx lõi TS, số mét = số TS × 100/101,972; nút ? `10_THUY_LUC.md`. Test tổng (log `%TEMP%\tt_test_tong_1812d`):
+1507 ca DAT, biên dịch OK, accoreconsole DAT, `thu_mcp` DAT, `npm test` 68/68, `chay_thu` đúng 6 LOI có sẵn; `kiem_lien_ket` cây chính 10 lỗi (đều skill phiên khác;
+chạy TRONG worktree thêm 2 lỗi đường dẫn worktree của skill này — bỏ qua); pytest 1 FAIL = `test_kiem_lien_ket` (cùng các lỗi có sẵn đó).
+
+**VIỆC KẾ = C2** (rồi C3, C4, C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
-- C1 — #4 + #5 (nhỏ, làm trước): `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
+- ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
   #5: `LoiTs.M_MPA` 101,972 ⇒ 100 (hệ số chung 1 MPa = 100 m như `HongBom.M_MPA`); bước KẾT QUẢ CUỐI (PB, cột áp bơm, H bơm 65 %/140 %) in cả MPa và m;
   sửa ca vàng `Thu10_LoiTs` (số m lệch web ≈ 2 %: ghi rõ trong ca + nút ?); không sửa web (#6).

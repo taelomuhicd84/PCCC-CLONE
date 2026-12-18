@@ -45,3 +45,7 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
 - Agent song song không commit; phiên chính commit mốc sau khi test tổng đạt.
 - Chưa tích hợp file chung 07_CAD (chờ người dùng): `DS_LENH`, `PackageContents.xml` 7 lệnh, `build.bat` chép `tinh_toan`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`
   (`KE_HOACH_THUY_LUC.md` mục 9.2). 8 cảnh báo "lệnh chưa khai" của `kiem_lien_ket` là do việc này.
+- Đổi số vào ca mẫu / hệ số làm lệch ca vàng `Thu10_LoiTs` (generator tsx 08/12 đã mất, C1 18/12): chạy `thu_tinh_toan.ps1 -PhepTinh 10`, gom dòng `LOI … (thuc=, mong=)`,
+  lấy số mới từ lõi TS bằng `node_modules/.bin/tsx` (script trong scratchpad, import đường dẫn TUYỆT ĐỐI tới `04_BACKEND/shared/src/thuy_luc`), thay bằng script có kiểm
+  |số mới − C#| < 1e-9; số mét (PB_m, HMin150, HMax0, cột PB_m C3) = số TS × 100/101,972 vì plugin 1 MPa = 100 m (web 101,972).
+- `kiem_lien_ket` chạy TRONG worktree báo thêm 2 lỗi "đường dẫn worktree không tồn tại" của skill này: bỏ qua, chạy ở cây chính để đếm lỗi.

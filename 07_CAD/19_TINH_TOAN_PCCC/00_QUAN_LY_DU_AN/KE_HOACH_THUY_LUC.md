@@ -86,7 +86,7 @@ Lưới số liệu như web (`SoLieuTs`: K + đơn vị, q1, Q_min, Z, PH, Q ng
 (nhánh trái, nhánh phải, ống chính, vòng: DN | L | KT ghi đè | cả Q) + lưới sơ bộ (`MatBangTs`). Nút: **Tính · q1 đạt Qmin · Tối ưu DN · Chọn số đầu ·
 Sơ bộ từ mặt bằng · Thuyết minh · ?**. Kết quả hiện như web (Qsp, PJ, PB, PB_m, Qbơm, bể, vMax, cảnh báo nguyên văn chuỗi TS) + bảng hàng + thuyết minh.
 Số khớp web đến 1e-6 tương đối (ca vàng F mục 2) khi tắt `TS_SUA_R4`. Mỗi dòng mọi lưới có nút **?**. Dải ghi chú cố định đầu trang + mục đầu thuyết minh (PB day-du N6):
-"Tính nhanh = lõi web (Excel mẫu). Khác chế độ bản vẽ ở: PB_m dùng 101,972 (bản vẽ 100); cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h,
+"Tính nhanh = lõi web (Excel mẫu), trừ số mét: 1 MPa = 100 m như chế độ bản vẽ (web 101,972 ⇒ lệch ≈ 2 %; ĐỔI 18/12 theo 9.3 #5). Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h,
 chọn số đầu Ω = 12/9 cố định" — kèm căn cứ B.3.13, B.3.15, H.1.3.3.
 
 ---
@@ -1220,7 +1220,7 @@ Cờ `TsSoLieu.SuaR4` (UI mặc định true; ca vàng chạy false = khớp web
 L2/L5 (`hang` = 1 hoặc `ong_chinh` rỗng mà có `hang_cuoi` ⇒ thay hàng I bằng hàng cuối thiếu đầu) · L3 (vận tốc mọi đoạn có lưu lượng, kể cả nhánh phải đã điều chỉnh,
 `hang_rieng`, `hang_cuoi`) · L4 (d trong theo `TsDoan.D`; `ThamSoTs` điền D từ hàng B.2 khớp KT ghi đè, không khớp ⇒ giữ d khí–nước) ·
 L6 (không đối xứng mà thiếu nhánh phải ⇒ Exception "không đối xứng nhưng thiếu nhánh phải"; L6 áp cả khi SuaR4 = false vì TS lỗi chạy).
-L1 (`A_1` = 0,001108 của ca mẫu) GIỮ nguyên trong ca vàng (nạp thẳng `TsHong`); UI tính nhanh KHÔNG có ô A: `TS_HONG_DN1/DN2` + `TS_DO_NHAM` ⇒ A tra Bảng B.1 (PB tieu-chuan N11).
+L1 (`A_1` = 0,001108 của ca mẫu) ĐÃ SỬA 18/12 thành 0,01108 (9.3 #4) ở mọi file mẫu + ca vàng (nạp thẳng `TsHong`); UI tính nhanh KHÔNG có ô A: `TS_HONG_DN1/DN2` + `TS_DO_NHAM` ⇒ A tra Bảng B.1 (PB tieu-chuan N11).
 Thêm khi `SuaR4 = true` (quyết định 6: sửa ở C#, KHÔNG sửa TS; `SuaR4 = false` giữ đúng TS để khớp ca vàng):
 - **Chọn số đầu** (PB tieu-chuan C5, day-du N5 — quy tắc 05/11, SKILL tkpccc-thuy-luc:28 "đừng dùng Ω = 12/9 cố định"): Ω lấy từ số liệu, thứ tự:
   (1) có `TS_STT` và `TS_N` ⇒ Ω = Stt/n ("Stt/n"); (2) có ≥ 2 đoạn nhánh trái và ≥ 1 đoạn ống chính ⇒ Ω = a_n·a_d = `nhanh_trai[0].L × ong_chinh[0].L` ("a_n·a_d");
@@ -1232,7 +1232,7 @@ Thêm khi `SuaR4 = true` (quyết định 6: sửa ở C#, KHÔNG sửa TS; `Sua
   như HongBom); be = 3,6·(t/60)·Qbom_trong + 3,6·t_ng·Q_ngoai, t = `ThongSoNhom(nhom).TPhut` (B.3.15 [7336:876]; nhóm 1 = 30 phút), t_ng = JSON `nguong.t_ngoai_nha_h`
   = 3 h (H.1.3.3 [PLH:101]); nhóm không tra được ⇒ t = 60 + CẢNH BÁO. Cảnh báo Ω = Stt/n trích `LoiTs.CC_OMEGA` ("quy tắc người dùng 05/11, tập huấn C07 — CHƯA CÓ
   NGUYÊN VĂN TCVN"), không trích "TCVN 7336 Bảng 1".
-Chuỗi cảnh báo, PB_m (101,972) và mọi số khác giữ như TS; dải ghi chú khác biệt ở mục 1.3.
+Chuỗi cảnh báo và mọi số khác giữ như TS, trừ PB_m / H bơm dùng 1 MPa = 100 m (ĐỔI 18/12 theo 9.3 #5; ca vàng = số TS × 100/101,972); dải ghi chú khác biệt ở mục 1.3.
 
 ---
 
