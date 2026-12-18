@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo): cổng NETLOAD MỞ, 8 bản Y HỆT + bảng ms XONG; CÒN `chay_thu.ps1` (máy không Python), `thu_mcp`, `thu_gui`, review, commit mã
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) DỞ: 8 bản Y HỆT, `thu_mcp` + `thu_gui` ĐẠT, `chay_thu.ps1` chạy được không Python NHƯNG lộ HỒI QUY ca kb5 (ngưỡng khung 250 m của `PCCC_RAI`); CÒN sửa ngưỡng, chạy lại, review, commit mã
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — DỞ: bản vá ĐÃ ÁP vào cây (chưa commit), 8 bản Y HỆT số 16p + bảng ms xong; CÒN bộ thử (`chay_thu.ps1` dừng vì máy không Python), review, commit — xem VIỆC KẾ mốc A dưới** (18/12 ~13:30) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — DỞ: bản vá ĐÃ ÁP vào cây (chưa commit), 8 bản Y HỆT số 16p + bảng ms xong, `thu_mcp` + `thu_gui` ĐẠT; bộ thử `chay_thu.ps1` lộ HỒI QUY ca kb5 (ngưỡng cạnh khung 250 m); CÒN sửa ngưỡng, chạy lại bộ thử, review, commit — xem VIỆC KẾ mốc A (lượt 4) dưới** (18/12 ~12:40) · C cổng hồi quy đa giác —
   CHƯA · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -40,16 +40,16 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   `C:\TKPCCC_THU` chưa; chưa có thì nhắc người dùng MỘT lần rồi dừng chờ, không tự ghi registry. Máy cũng KHÔNG có Python: `ban.py` đã viết lại bằng node (`moc_A/ban.js`, `moc_A/chay8.sh`); pytest của gốc repo không chạy được ở máy này.
 - CHƯA có: `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1`, 8 bản train (số 16p, karaoke L1 14/14), bảng ms trước / sau, review `cad-review`. Chưa biết lọc
   khung trong block có đổi số vùng không; ca (b) chưa thử thứ tự dấu nhắc; đường `MatKhoiCung` chọn không quét khung chưa có ca riêng.
-- 18/12 ~12:10 (phiên điều phối mốc A), phần KHÔNG cần cổng đã xong: (a) bộ thử build vào `C:\TKPCCC_THU\tkpccc_*` thay `%TEMP%` (một dòng `$T` ở
+- 18/12 ~11:15 (phiên điều phối mốc A; giờ theo commit `f8cf8a9` 11:16), phần KHÔNG cần cổng đã xong: (a) bộ thử build vào `C:\TKPCCC_THU\tkpccc_*` thay `%TEMP%` (một dòng `$T` ở
   `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1`); (b) bản vá ĐÃ ÁP vào cây chung (`git apply` sạch trên `84cf11d`), CHƯA commit; `Cad.dll` + `UI.dll`
   biên dịch exit 0 trên cây chung (kể cả 22 file `20_Tinh_PCCC/*/cad` chưa commit của phiên khác: `chay_thu.ps1` build cả chúng); (c) công cụ 8 bản:
   `sh moc_A/chay8.sh <tên> [gốc cây mã]` chép `ban.js`, `build.ps1`, `ref16p/` (số chuẩn 16p), `b4/chay.ps1`, `PCCC_Blocks.dwg` vào `C:\TKPCCC_THU\b4`
   rồi build + chạy ở đó, ghi `moc_A/<tên>_8ban.txt` (`b4/chay.ps1` không phải sửa: `$T = $PSScriptRoot`); (d) hai bản mã để đo, là ảnh chụp
   `84cf11d` bằng `git archive 84cf11d -- ':(glob)07_CAD/**/*.cs' 03_DU_LIEU/vat_tu.json 03_DU_LIEU/khoang_cach_rai.json | tar -x -C <thư mục>` (không
   worktree, không đụng `.git`): "trước" = ảnh + `node moc_A/truoc.js <thư mục>` (CHỈ Stopwatch `thu_net`, `nen_khoi`), "sau" = ảnh +
-  `git apply --exclude='*.ps1' moc_A.patch`; cả hai biên dịch đạt; (e) CỔNG vẫn đóng 12:05: registry `TRUSTEDPATHS = D:\TOOL\lisp`, NETLOAD
+  `git apply --exclude='*.ps1' moc_A.patch`; cả hai biên dịch đạt; (e) CỔNG vẫn đóng ~11:10: registry `TRUSTEDPATHS = D:\TOOL\lisp`, NETLOAD
   `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` trong accoreconsole ⇒ "Unable to load ... assembly". Đã nhắc người dùng MỘT lần, dừng chờ.
-- 18/12 ~13:30 (phiên điều phối mốc A, lượt 2), ĐÃ XONG: (a) CỔNG MỞ: registry `TRUSTEDPATHS = "= D:\TOOL\lisp;C:\TKPCCC_THU\..."`, `SECURELOAD = 1`;
+- 18/12 ~11:30 (phiên điều phối mốc A, lượt 2; commit `be405cc` 11:31), ĐÃ XONG: (a) CỔNG MỞ: registry `TRUSTEDPATHS = "= D:\TOOL\lisp;C:\TKPCCC_THU\..."`, `SECURELOAD = 1`;
   accoreconsole NETLOAD `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` đạt (`PCCC_HELP` in đủ lệnh). (b) ĐO 8 bản (17 tầng, có khung `hop`, chạy một mình):
   bản vá "Y HET" số 16p 8/8 (karaoke L1 14/14 giữ nguyên); bản "trước" (HEAD `84cf11d` + chỉ Stopwatch) và bản "sau" (bản vá) cho vùng + log Y HỆT nhau
   (so file `moc_A/truoc_8ban.txt` với `moc_A/sau_8ban.txt`, bỏ dòng `thoi_gian`). Lọc khung ở mọi cấp block KHÔNG đổi số vùng ⇒ giữ nguyên, không phải
@@ -70,20 +70,42 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
 - **CHẶN MỚI 18/12 (bộ thử, không phải mã mốc A)**: máy này KHÔNG có Python (`python` chỉ là lối tắt Microsoft Store) mà `04_KIEM_THU/chay_thu.ps1` gọi
   `python -I ... pdf_ti_le.py` / `tao_pdf_mau.py` (cần PyMuPDF) ở dòng 173, 212, 501; `$ErrorActionPreference = 'Stop'` ⇒ bộ thử DỪNG ở dòng 173
   ("Cannot index into a null array") sau 28 ca ĐẠT / 0 LỖI. Baseline 322 ĐẠT / 6 LỖI là số của máy có Python. `thu_mcp.ps1`, `thu_gui.ps1` không gọi Python.
-- VIỆC KẾ mốc A (phiên nhánh làm nốt; mã mốc A vẫn CHƯA commit trên cây chung, 6 file mã y hệt ảnh "sau"
-  `C:\Users\ADMIN\AppData\Local\Temp\claude\s\698227671527\scratchpad\wt_sau`, ảnh "trước" cạnh đó `wt_truoc`; mất thì dựng lại bằng `git archive`, xem skill):
-  (1) `chay_thu.ps1` trên máy không Python: giao `cad-lap-trinh` sửa NHỎ bộ thử — đầu file dò Python thật (`python -I -c "import fitz"` exit 0);
-  không có thì BỎ QUA đúng các ca cần PDF (dòng 173 `$tlTrang` + `pdf.json`, 212 `tao_pdf_mau.py`, 501), mỗi ca in một dòng `BO QUA (khong co Python)`,
-  các ca khác chạy hết; máy có Python thì không đổi gì. KHÔNG tự cài Python (tải + cài phần mềm phải hỏi người dùng; người dùng cài Python + PyMuPDF
-  thì khỏi cần bỏ qua). (2) Vì baseline 322 / 6 không so được trên máy này: chạy bộ thử HAI lần, một mình, tuần tự — "trước" = ảnh chụp HEAD + chỉ phần
-  sửa bộ thử (không có bản vá mốc A; biến `TKPCCC_DU_LIEU` = gốc repo), "sau" = cây chung; đạt khi "sau" không có ca LỖI nào mà "trước" ĐẠT, và 2 ca mới
-  mốc A đạt (khối cứng không `hop` = có `hop`; hạn giờ rất nhỏ ⇒ "quá giờ", bản vẽ không đổi). Lỗi lạ trên cây chung ⇒ nghi 22 file `20_Tinh_PCCC/*/cad`
-  của phiên khác, chạy lại trên ảnh HEAD + bản vá. (3) `thu_mcp.ps1` phải `TAT CA DAT`; `thu_gui.ps1` chỉ khi `Get-Process acad` rỗng. (4) `cad-review`
-  MỘT lần trên diff mốc A (6 file mã + `chay_thu.ps1`), sửa điểm CHẶN, chạy lại phần bị ảnh hưởng. (5) Ghi "A — XONG" ở sổ mốc trên (bảng ms đã có ở
-  đây), thêm mục LICH_SU, bài học vào skill; commit CHỈ file mốc A (6 file mã + `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1` + sổ + skill; cây chung có diff
-  phiên Tính PCCC ở `Lenh.cs`, `05_NEN_TANG/ui/*`, `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs`, `build.bat`, bundle, `20_Tinh_PCCC/`, `README.md`,
-  `HUONG_DAN_SU_DUNG.md`: không commit, không stash, không reset), `git push origin main`. (6) Phiên nhánh fresh làm mốc C. Kiểm nào không đạt thì ghi
-  nguyên văn dòng lỗi, không ghi "XONG".
+- 18/12 ~12:40 (phiên điều phối mốc A, lượt 3; `cad-lap-trinh` sửa + chạy bộ thử) — mốc A CHƯA ĐẠT, bộ thử lộ HỒI QUY ca kb5:
+  (a) `chay_thu.ps1` chạy được trên máy không Python: đầu file dò `python -I -c "import fitz"` ⇒ cờ `$coPy`; không có thì 5 ca PDF in
+  `BO QUA (khong co Python) <tên>` (`pdf_ti_le.py ti le PDF mau 1:200`, `pdf_ti_le.py trang 0`, `pdf nhap truc 1-7 = 41000`, `pdf nhap lan hai PDF2_*`,
+  `pdf chi khoa sua / co mat khau / hong`), `pdf.json` / `pdf2.json` / `pdf_mk.json` thay bằng gói `dem` để `kb2.scr` giữ thứ tự, cuối file in
+  `BO QUA n ca`. Nhánh "có Python" chỉ soát bằng đọc mã. (b) `thu_mcp.ps1` `TAT CA DAT` (11 ĐẠT); `thu_gui.ps1` `TAT CA DAT` (28 ĐẠT, AutoCAD tự tắt).
+  (c) Ba lần chạy `chay_thu.ps1` (log + bảng ở `12_KET_QUA/KHOI_CUNG_12_12/moc_A/`: `thu_truoc.log`, `thu_sau.log`, `thu_va.log`, `so_ca.md`):
+  | Lần | Mã | ĐẠT / LỖI / BỎ QUA | Tới hết file | Ghi chú |
+  |---|---|---|---|---|
+  | trước | ảnh HEAD, đường dẫn ASCII | 315 / 6 / 5 | KHÔNG | dừng ở ca mốc A (b) `accoreconsole qua 3 phut (moc A chong treo)`: mã cũ treo đúng chỗ mốc A sửa |
+  | sau | cây chung | 285 / 1 / 5 | KHÔNG | dừng `accoreconsole qua 5 phut (ban ve that): ...\kb5.out.txt`; kb5 + 34 ca sau nó (gồm 2 ca mốc A) không chạy |
+  | vá | ảnh HEAD + `moc_A.patch`, dữ liệu BỎ `test báo cháy.dwg` | 318 / 6 / 5 | có | 6 LỖI y hệt "trước"; ca mốc A (a), (b) ĐẠT; ca bản vẽ thật không chạy |
+  (d) **HỒI QUY do mã mốc A (CHẶN)**: ca kb5 (`test báo cháy.dwg`, `PCCC_RAI` chọn 2 block `Factory 1A4- 1st`) HEAD rải xong 9,8 s; mã mốc A từ chối
+  ("Vùng chọn quá lớn (> 25000 đối tượng hoặc cạnh khung > 250 m)", `Rai.cs:1520`, hằng `RAI_TAY_MAX_KHUNG_M = 250` dòng 1575), lệnh thoát sớm nên các
+  dòng còn lại của kịch bản rơi vào vòng hỏi "Mã thiết bị cần rải", không tới `_.QUIT` ⇒ quá 5 phút. Chạy riêng kb5 bằng DLL lần "vá" cũng treo ⇒ không
+  do file phiên khác. Ngưỡng cạnh khung 250 m chốt từ 8 bản train (lớn nhất 87 × 97 m) SAI cho nhà xưởng; cạnh khung không quyết định thời gian.
+  CHƯA đọc số N và W × H thật của kb5.
+  (e) 1 ca đổi trạng thái KHÔNG do mã: `pdf trang 99 va trang 0: bao loi, khong goi -PDFIMPORT; loi xep theo i` ĐẠT ở "trước", LỖI ở "sau": bộ thử ghi
+  spec bằng `Set-Content -Encoding ascii`, đường dẫn repo có dấu thành `1.PH?NG THI?T K?` (plugin báo "không thấy file"); trên đường dẫn ASCII ca này ĐẠT.
+  (f) CHƯA kiểm: 34 ca sau kb5 trên cây chung (kể cả ảnh hưởng 22 file `20_Tinh_PCCC/*/cad` của phiên khác); 5 ca PDF; `cad-review` chưa chạy. Mã mốc A +
+  3 file bộ thử vẫn CHƯA commit. Còn thư mục tạm `C:\TKPCCC_THU\kb5_va_566878292` (xoá được).
+- VIỆC KẾ mốc A (lượt 4, phiên nhánh fresh; mã giao `cad-lap-trinh`, lệnh AutoCAD chạy MỘT MÌNH, tuần tự):
+  (1) Đọc `kb5.out.txt` (dòng "N đối tượng, khung W × H") lấy số thật của kb5, ghi vào đây. Sửa `Rai.cs`: đề xuất BỎ điều kiện cạnh khung khỏi phép chặn
+  `PCCC_RAI` gõ tay (giữ 25 000 đối tượng + hạn giờ + Esc + dòng in "N đối tượng, khung W × H", sửa câu báo cho khớp); nếu số đo cho thấy kb5 vượt cả
+  ngưỡng đối tượng thì chốt lại ngưỡng theo số đo. Ca kb5 phải rải lại như HEAD (≈ 10 s, cùng số thiết bị).
+  (2) Ca `pdf trang 99`: ghi spec bằng mã hoá giữ được dấu (nếu plugin đọc được) HOẶC chứng minh HEAD cũng LỖI y vậy khi chạy từ đường dẫn có dấu
+  (khi đó là lỗi có sẵn của bộ thử: ghi sổ, không tính cho mốc A).
+  (3) Chạy lại `chay_thu.ps1` trên cây chung tới HẾT file: không ca nào "trước" ĐẠT mà "sau" LỖI (script so `so_ca.ps1`, bảng `so_ca.md`), 2 ca mốc A
+  ĐẠT, kb5 ĐẠT. Lỗi lạ ở 34 ca sau kb5 ⇒ nghi file phiên Tính PCCC: tách bằng ảnh HEAD + bản vá với dữ liệu ĐỦ (`TKPCCC_DU_LIEU` = gốc repo).
+  (4) Đổi `Rai.cs` ⇒ chạy lại `sh 12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh sau` (8/8 "Y HET") và `thu_mcp.ps1` (`TAT CA DAT`); `thu_gui.ps1` chỉ chạy lại
+  khi đổi `ui/` hoặc `Cau.cs` (và `Get-Process acad` rỗng). Làm lại `moc_A.patch` cho khớp cây.
+  (5) `cad-review` MỘT lần trên diff mốc A (6 file mã + `chay_thu.ps1`), sửa điểm CHẶN, chạy lại phần bị ảnh hưởng.
+  (6) Ghi "A — XONG" ở sổ mốc, mục LICH_SU, bài học skill; commit CHỈ file mốc A (6 file mã + `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1` + sổ + skill;
+  KHÔNG commit, stash, reset file phiên Tính PCCC: `Lenh.cs`, `05_NEN_TANG/ui/*`, `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs`, `build.bat`,
+  bundle, `20_Tinh_PCCC/`, `README.md`, `HUONG_DAN_SU_DUNG.md`), `git push origin main`. (7) Phiên nhánh fresh làm mốc C. Kiểm nào không đạt thì ghi
+  nguyên văn dòng lỗi, không ghi "XONG". Ảnh mã "trước" đủ cây: `C:\Users\ADMIN\AppData\Local\Temp\claude\s\938030967256\scratchpad\head_truoc`
+  (mất thì `git archive HEAD -- 07_CAD 03_DU_LIEU | tar -x -C <thư mục>`), script so ca cạnh đó `so_ca.ps1`.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

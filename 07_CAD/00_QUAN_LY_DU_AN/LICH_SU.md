@@ -1484,3 +1484,13 @@ Sửa công cụ so `moc_A/ban.js` (ngoài repo): file chuẩn CRLF làm mọi b
 CHƯA xong: `chay_thu.ps1` dừng ở dòng 173 ("Cannot index into a null array") sau 28 ca ĐẠT vì máy không có Python (bộ thử gọi `python -I pdf_ti_le.py`);
 `thu_mcp.ps1`, `thu_gui.ps1`, `cad-review` chưa chạy; mã mốc A (6 file + 3 file bộ thử) vẫn CHƯA commit trên cây chung. Ngữ cảnh phiên điều phối 41 % ⇒
 ghi sổ, thêm bài học vào skill `tkpccc-chon-vung`, chuyển phiên nhánh làm nốt. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A".
+
+## 2026-12-18 (12:40) — Mốc A chặn treo, lượt 3: bộ thử chạy được không Python, lộ HỒI QUY ca kb5 (ngưỡng khung 250 m)
+`cad-lap-trinh` sửa `04_KIEM_THU/chay_thu.ps1`: dò Python thật (`python -I -c "import fitz"`), không có thì 5 ca PDF in `BO QUA (khong co Python)`,
+các ca khác chạy tiếp. `thu_mcp.ps1` `TAT CA DAT` (11 ĐẠT), `thu_gui.ps1` `TAT CA DAT` (28 ĐẠT).
+Chạy `chay_thu.ps1` ba lần: "trước" (ảnh HEAD) 315 ĐẠT / 6 LỖI / 5 BỎ QUA; "sau" (cây chung) 285 / 1 / 5, DỪNG ở ca bản vẽ thật kb5
+(`accoreconsole qua 5 phut`); "vá" (ảnh HEAD + `moc_A.patch`, không có `test báo cháy.dwg`) 318 / 6 / 5, 2 ca mới mốc A ĐẠT.
+Nguyên nhân kb5: phép chặn mới của `PCCC_RAI` gõ tay (`Rai.cs`, cạnh khung > 250 m) từ chối tập chọn 2 block nhà xưởng mà HEAD rải xong 9,8 s; lệnh
+thoát sớm, kịch bản không tới `_.QUIT`. Ngưỡng 250 m chốt từ 8 bản train nhà nhỏ là sai. Mốc A CHƯA xong, mã CHƯA commit.
+Sửa giờ ghi sai ở `TIEN_DO.md` mục 18/12 (theo giờ commit: `f8cf8a9` 11:16, `be405cc` 11:31). Ngữ cảnh phiên điều phối 38 % ⇒ ghi sổ, bài học vào
+skill `tkpccc-chon-vung`, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A (lượt 4)".

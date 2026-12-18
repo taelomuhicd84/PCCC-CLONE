@@ -95,6 +95,16 @@ duyệt" khỏi ca chụp trạng thái.
   322 ĐẠT / 6 LỖI là của máy có Python: máy không Python phải so "trước" (ảnh HEAD) với "sau" trên CÙNG máy. Không tự cài Python (hỏi người dùng).
 - Đọc kết quả công cụ: chỉ in số đếm + dòng lệch đã cắt ngắn (`grep -c`, `cut -c1-160 | head`), không `cat` cả file `*_8ban.txt` (một lần in ≈ 10 % ngữ cảnh).
 - Nút SP: lõi bấm điểm có sẵn là `PCCC_DIENTICH` (thêm từ khoá `Vung` vẽ lên `PCCC_VUNG`), không cần lệnh mới.
+- Lượt 3 (18/12 12:40): `chay_thu.ps1` đã tự dò Python (cờ `$coPy`); không có thì 5 ca PDF in `BO QUA (khong co Python)`, không còn dừng ở dòng 173.
+- Ngưỡng chặn MỚI phải thử trên các ca bản vẽ thật của `chay_thu.ps1` (kb5: nhà xưởng `test báo cháy.dwg`, 2 block `Factory 1A4- 1st`) trước khi chốt,
+  không chỉ 8 bản train nhà nhỏ: ngưỡng cạnh khung 250 m của `PCCC_RAI` từ chối kb5 (HEAD rải 9,8 s). Cạnh khung không phải thước đo thời gian.
+- Lệnh thoát sớm giữa kịch bản `.scr` ⇒ các dòng trả lời còn lại rơi vào lệnh / vòng hỏi khác, không tới `_.QUIT`, accoreconsole treo tới khi bộ thử
+  báo `accoreconsole qua N phut`. Gặp dòng đó: đọc `<thư mục build>\<ca>.out.txt` tìm lệnh thoát sớm trước khi nghi vòng lặp trong mã.
+- So "trước" / "sau" phải cùng loại đường dẫn và cùng dữ liệu: ảnh HEAD ở đường dẫn ASCII còn cây chung có dấu ⇒ ca `pdf trang 99` lệch giả (bộ thử
+  ghi spec `-Encoding ascii`); ảnh thiếu `test báo cháy.dwg` thì mọi ca bản vẽ thật bị bỏ, không chứng minh được gì cho chúng.
+- Ca thử "mã cũ treo" làm lần chạy "trước" dừng tại đó (bộ thử `throw` khi quá giờ): so ca chỉ tới ca đó, phần sau lấy từ lần "vá".
+- Agent nền bị ngắt vì phiên tắt: kiểm log 0 byte + không còn tiến trình `accoreconsole` / `powershell chay_thu`, rồi `SendMessage` tới agentId để nó
+  làm tiếp với ngữ cảnh cũ (rẻ hơn mở agent mới).
 
 ## Không làm
 `TraceBoundary` trong lõi; đổi lõi; luật mới theo riêng một bản vẽ; đổi hình cầu khép (chỉ gắn cờ nghi); commit file của phiên khác đang dở trên cây
