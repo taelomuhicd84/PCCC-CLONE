@@ -414,7 +414,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // ---------- bước 4: đầu phun ----------
             void GanDau()
             {
-                int soLe = 0;
+                int soLe = 0, soZRac = 0;
                 foreach (DauTho d in dq.Dau)
                 {
                     double kc;
@@ -426,8 +426,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     TangQuet t = Tang(d.Tang);
                     double dau = d.Huong == 0 ? -1 : (d.Huong == 1 ? 1 : 0);
                     // quy tắc bước 1 của ống (4.2): chỉ NguonZ "z" mới tuyệt đối; XData z luôn so với sàn
-                    n.ZDau = double.IsNaN(d.Z) ? n.Z + dau * dv.ChenhDau : ZDoan(t, d.Z, d.NguonZ, "đầu " + d.Handle, false);
+                    // Z thật ≈ 0 so với sàn (bắt điểm 3D, block chèn ở Z 1 mm): đầu phun không nằm sát sàn ⇒ coi như chưa có Z, như "Z rác" của ống
+                    bool zRac = d.NguonZ == "z" && !dv.ZThatTuyetDoi && Math.Abs(d.Z) < Math.Max(0.1, dsNut);
+                    if (zRac) soZRac++;
+                    n.ZDau = double.IsNaN(d.Z) || zRac ? n.Z + dau * dv.ChenhDau : ZDoan(t, d.Z, d.NguonZ, "đầu " + d.Handle, false);
                 }
+                if (soZRac > 0) m.CanhBao.Add(soZRac + " đầu phun có Z thật ≈ 0 so với sàn (thường do bắt điểm 3D): coi như chưa có Z, lấy cao tim ống ± chênh đầu (TL_CHENH_DAU).");
                 if (soLe > 0) m.CanhBao.Add(soLe + " đầu phun không nối ống (cách ống > " + SoVn.VietGon(dv.DsDau, 2) + " m): không tính, có vẽ.");
             }
 

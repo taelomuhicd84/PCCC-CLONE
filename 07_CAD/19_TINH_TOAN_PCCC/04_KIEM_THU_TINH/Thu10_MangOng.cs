@@ -897,14 +897,12 @@ public class Thu10_MangOng
             DauVaoMang dc = Dv("1", 0.08, 10, 60, Kg(5.6));
             MangOng mc = DungDoThi.Dung(bc.dq, dc);
             List<int> Hc = TatCaDau(mc);
-            double[] bdc = VungTinh.BuocDau(mc, Hc);
+            string cbc; double[] bdc = VungTinh.BuocDau(mc, Hc, out cbc);
             string ten = tay ? "G11c arm-over 0,4 m" : "G11c dau tren ong";
             k.Dung(ten + ": 16 dau", Hc.Count == 16, "n=" + Hc.Count);
             k.So(ten + ": a_n = 3,5", bdc[0], 3.5, 1e-9); k.So(ten + ": a_d = 3,5", bdc[1], 3.5, 1e-9);
             k.So(ten + ": Stt = 196", VungTinh.DienTichO(mc, Hc, bdc[0], bdc[1], bdc[2]), 196, 1e-6);
-            bool cb = false;
-            foreach (string x in mc.CanhBao) if (x.StartsWith("Không đo được")) cb = true;
-            k.Dung(ten + ": khong canh bao tam 3 m", !cb);
+            k.Dung(ten + ": khong canh bao tam 3 m", cbc == "", cbc);
         }
         // một đầu lẻ mỗi nhánh (không có cặp kề) ⇒ tạm 3 m + cảnh báo
         B bl = new B();
@@ -912,11 +910,16 @@ public class Thu10_MangOng
         bl.Chuoi(0, 0, 0, 1, 0, new double[] { 2 }, new int[] { 25 }, null);
         bl.Chuoi(0, 0, 3.5, 1, 0, new double[] { 2 }, new int[] { 25 }, null);
         bl.Nguon(0, 0, 0);
-        MangOng ml = DungDoThi.Dung(bl.dq, Dv("1", 0.08, 10, 60, Kg(5.6)));
-        double[] bdl = VungTinh.BuocDau(ml, TatCaDau(ml));
-        bool cbl = false;
-        foreach (string x in ml.CanhBao) if (x.StartsWith("Không đo được a_n")) cbl = true;
-        k.Dung("G11c khong cap ke => a_n tam 3 + canh bao", bdl[0] == 3 && cbl, string.Join(" | ", ml.CanhBao.ToArray()));
+        DauVaoMang dl = Dv("1", 0.08, 10, 60, Kg(5.6));
+        MangOng ml = DungDoThi.Dung(bl.dq, dl);
+        string cbl; double[] bdl = VungTinh.BuocDau(ml, TatCaDau(ml), out cbl);
+        k.Dung("G11c khong cap ke => a_n tam 3 + canh bao", bdl[0] == 3 && cbl.StartsWith("Không đo được a_n"), cbl);
+        // vùng TuDong dùng 3 m tạm cho Stt, Ω ⇒ cảnh báo phải tới kq.CanhBao (thuyết minh, dòng KQ), không chỉ thẻ Quét (review v2)
+        dl.CachVung = "TuDong";
+        KetQuaMang kl = GiaiMang.Giai(ml, dl);
+        bool cbKq = false;
+        foreach (string x in kl.CanhBao) if (x.StartsWith("Không đo được a_n")) cbKq = true;
+        k.Dung("G11c TuDong: canh bao tam 3 m vao kq.CanhBao", cbKq, string.Join(" | ", kl.CanhBao.ToArray()) + " | loi: " + string.Join(" | ", kl.Loi.ToArray()));
     }
 
     // ===================== G12 họng =====================
@@ -994,6 +997,12 @@ public class Thu10_MangOng
         DauVaoMang d3 = Dv("1", 0.08, 1, 6, Kg(5.6)); d3.Q1 = 1.2;
         MangOng m3; KetQuaMang k3 = Tinh(b, d3, out m3);
         k.Dung("G12 rieng: PB = max(PB_sp, PB_VT) >= PB_sp", k3.Loi.Count == 0 && k2.PB >= k3.PB - 1e-12 && k2.PB > k3.PB, ThuKiem.In(k2.PB) + " / " + ThuKiem.In(k3.PB));
+        // thuyết minh: PB_VT thắng ⇒ bước "Áp bơm" ra PB_sp (= PB của ca không họng k3, số độc lập) + bước PB = max(PB_sp; PB_VT) (review v2)
+        TrinhBayTl.DienSo(k2, m2, d2, null);
+        BuocTinh bp = Buoc(k2, "Áp bơm"), bv = Buoc(k2, "Áp bơm — mạch họng riêng");
+        k.Dung("G12 rieng: PB_VT luu trong kq", !double.IsNaN(k2.PBVt) && Math.Abs(k2.PBVt - k2.PB) < 1e-12, ThuKiem.In(k2.PBVt));
+        k.Dung("G12 rieng: buoc Ap bom = PB_sp cua ca khong hong", bp != null && bp.KetQua == SoVn.Viet(k3.PB, 4), bp == null ? "null" : bp.KetQua);
+        k.Chua("G12 rieng: buoc PB = max(PB_sp; PB_VT)", bv == null ? "" : bv.ThaySo, "PB = max(" + SoVn.Viet(k3.PB, 4) + "; " + SoVn.Viet(k2.PB, 4) + ")");
         k.Dung("G12 họng riêng / không họng: P_sprinkler(j), P_họng(j) = NaN", double.IsNaN(k2.PSpNutRe) && double.IsNaN(k2.PHongNutRe) && double.IsNaN(k3.PSpNutRe) && double.IsNaN(k3.PHongNutRe),
             ThuKiem.In(k2.PSpNutRe) + "/" + ThuKiem.In(k2.PHongNutRe) + " · " + ThuKiem.In(k3.PSpNutRe) + "/" + ThuKiem.In(k3.PHongNutRe));
     }
@@ -1404,5 +1413,12 @@ public class Thu10_MangOng
         dz.Z = double.NaN; dx.Z = 3.0;
         m = DungDoThi.Dung(b.dq, DauVaoMang.MacDinhQuet());
         k.Dung("G21 đầu XData z 3,0: không cảnh báo TUYỆT ĐỐI (chỉ Z thật)", !CoChu(m.CanhBao, "TUYỆT ĐỐI"), string.Join(" | ", m.CanhBao.ToArray()));
+        // Z thật 1 mm so với sàn (block chèn lệch Z): coi như chưa có Z ⇒ ZDau = cao tim ống ± chênh đầu = như đầu Z NaN (review v2), có cảnh báo
+        double zNaN = ZDauCua(m, hz);
+        dz.Z = 0.001; dz.NguonZ = "z";
+        m = DungDoThi.Dung(b.dq, DauVaoMang.MacDinhQuet());
+        k.So("G21 đầu Z thật 0,001 ⇒ như chưa có Z", ZDauCua(m, hz), zNaN, 1e-12);
+        k.Dung("G21 đầu Z thật 0,001: ZDau không sát sàn", Math.Abs(ZDauCua(m, hz) - 3.601) > 0.1, ThuKiem.In(ZDauCua(m, hz)));
+        k.Dung("G21 đầu Z thật 0,001: cảnh báo ≈ 0", CoChu(m.CanhBao, "Z thật ≈ 0"), string.Join(" | ", m.CanhBao.ToArray()));
     }
 }

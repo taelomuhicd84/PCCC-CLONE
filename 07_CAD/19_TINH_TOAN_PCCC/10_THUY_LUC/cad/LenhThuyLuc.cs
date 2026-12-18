@@ -44,7 +44,7 @@ namespace TKPCCC
                 tang = new List<TangQuet>();
                 foreach (TangQuet t in PhienThuyLuc.TangNhap) tang.Add(TT_ChepTang(t));
                 if (tang.Count == 0) { ed.WriteMessage("\n[TKPCCC] Bảng tầng trống: thêm ít nhất một tầng ở thẻ Tầng rồi quét."); return; }
-                string loi = TT_KiemBangTang(tang);
+                string loi = TT_KiemBangTang(tang, true);
                 if (loi != "") { ed.WriteMessage("\n[TKPCCC] " + loi); return; }
             }
             else
@@ -112,17 +112,17 @@ namespace TKPCCC
         }
 
         /// Bảng tầng của hộp thoại đủ để quét: mọi dòng có cao sàn + cao tim ống; nhiều tầng thì mỗi tầng có khung riêng. "" = đủ.
-        static string TT_KiemBangTang(List<TangQuet> tang)
+        static string TT_KiemBangTang(List<TangQuet> tang, bool hopThoai)
         {
+            int iThieu;
+            string loi = PhienThuyLuc.ThieuTang(tang, out iThieu); // trước khi gán tên mặc định: ThieuTang tự bọc "Tầng …", tránh "Tầng "Tầng 1""
             for (int i = 0; i < tang.Count; i++)
             {
                 TangQuet t = tang[i];
                 t.Chi = i;
                 if (string.IsNullOrEmpty(t.Ten)) t.Ten = "Tầng " + (i + 1);
             }
-            int iThieu;
-            string loi = PhienThuyLuc.ThieuTang(tang, out iThieu);
-            return loi == "" ? "" : loi + " (thẻ Tầng).";
+            return loi == "" ? "" : loi + (hopThoai ? " (thẻ Tầng)." : ".");
         }
 
         /// Câu 1–4 của mục 1.2. truoc: bảng tầng lần trước cùng bản vẽ (null = lần đầu) ⇒ mặc định = câu trả lời lần trước, Enter = giữ.
@@ -166,7 +166,7 @@ namespace TKPCCC
                 if (t.Khung == null) throw new System.Exception(t.Ten + " chưa có khung (Enter = cả bản vẽ chỉ dùng cho một tầng): nhiều tầng thì chọn khung riêng cho mọi tầng, chạy lại lệnh (bản vẽ không đổi)");
                 if (i >= 49) throw new System.Exception("quá 50 tầng, dừng lệnh (bản vẽ không đổi)");
             }
-            string loi = TT_KiemBangTang(ds); // cùng luật đường hộp thoại (tầng "giữ" lần trước có thể không có khung)
+            string loi = TT_KiemBangTang(ds, false); // cùng luật đường hộp thoại (tầng "giữ" lần trước có thể không có khung)
             if (loi != "") throw new System.Exception(loi + " Dừng lệnh (bản vẽ không đổi).");
             return ds;
         }

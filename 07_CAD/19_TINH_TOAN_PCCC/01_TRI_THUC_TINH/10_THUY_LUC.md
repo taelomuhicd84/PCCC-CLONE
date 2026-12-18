@@ -210,9 +210,11 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 
 ### Bước 2 — Vùng tính, Stt, n, Ω, q1, Q yêu cầu
 - Ứng viên = đầu phun nối nguồn, cùng tầng với đầu khởi đầu h0. Bước đầu: `a_n` = trung vị bước giữa hai đầu kề dọc nhánh, `a_d` = trung vị khoảng cách giữa hai nhánh kề,
-  góc = hướng trội của nhánh (thiếu ⇒ 3 m).
-- **Tự động (thứ tự C07)**: đi từ h0 về nguồn; nhánh chứa h0 trước, rồi nhánh đối diện cùng tê, rồi hàng gần kế tiếp; trong mỗi hàng lấy đầu GẦN NÚT ống chính trước
-  ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]). n0 = số đầu nhỏ nhất để Stt ≥ S; tăng n tới khi Q_CT ≥ Q_yc (B.3.1 `[C30]`) hoặc hết đầu. Không tự tăng q1.
+  góc = hướng trội của nhánh. Đầu cụt nối nhánh bằng ống ngắn ≤ 1 m (arm-over / ống xuống vẽ trên mặt bằng — quy ước plugin, KHÔNG phải trị số quy chuẩn)
+  được ghép cặp qua nút rẽ của ống ngắn. Không đo được ⇒ tạm 3 m (quy ước plugin) + cảnh báo "Không đo được a_n / a_d … tạm 3 m" in vào thuyết minh và dòng KQ
+  khi vùng Tự động (Stt, Ω, q1 dùng a_n·a_d); vùng Đa giác / Chọn không dùng a_n·a_d cho Stt nên không cảnh báo.
+- **Tự động (thứ tự C07)**: đi từ h0 về nút rẽ ống chính; mỗi nút v trên đường gom MỌI đầu rẽ ra từ v (cả hai phía tê) thành một nhóm, trong nhóm lấy theo chiều dài
+  ống từ v tăng dần (h0 đứng đầu) ⇒ hai phía tê xen kẽ, đầu GẦN NÚT ống chính trước ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]). n0 = số đầu nhỏ nhất để Stt ≥ S; tăng n tới khi Q_CT ≥ Q_yc (B.3.1 `[C30]`) hoặc hết đầu. Không tự tăng q1.
   **Đa giác / Chọn**: vùng = đầu trong đa giác người dùng, Stt = diện tích đa giác.
 - TuDong: `Stt = diện tích HỢP các ô a_n × a_d tâm tại mỗi đầu` (m²) — "diện tích các đầu hoạt động bố trí trên bản vẽ" [KBT:11] (Smin ≠ Stt); đa giác khoanh trên sơ đồ chỉ để vẽ.
   DaGiac / Chọn: `Stt = ½·|Σ(x_i·y_{i+1} − x_{i+1}·y_i)|` của đa giác người dùng (thuyết minh liệt kê đỉnh, m, hệ chung).
@@ -319,6 +321,7 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K5 Vận tốc mọi đoạn có Q (cả về bơm) | v ≤ 10 m/s; ống hút ≤ 2,8 m/s | B.1.9 gạch 2 `[C18]` | KHÔNG ĐẠT |
 | K6 Áp mọi đầu hoạt động | P ≤ 1 MPa | 5.1.4 `[C2]` | KHÔNG ĐẠT |
 | K6b Áp lớn nhất mọi đầu quét được (cận trên bước 12b) | P_max ≤ 1 MPa | 5.1.4 `[C2]` | CẢNH BÁO (liệt kê đầu, "cần giảm áp / chia vùng") |
+| K6c Tính nhanh: áp lớn nhất đầu trong vùng (cận trên P_vùng = áp nút hàng cuối) | P_vùng ≤ 1 MPa | 5.1.4 `[C2]` | CẢNH BÁO (cận trên, như K6b) |
 | K7 Áp đầu chủ đạo | P1 ≥ P_min hãng | catalogue (CNNV) | CẢNH BÁO |
 | K8 Áp bộ điều khiển | ≤ 1 MPa | B.3.14 `[C45b]` | KHÔNG ĐẠT ("trừ khi thông số kỹ thuật cho phép") |
 | K9 Lăng họng | q_t ≥ q_min,tia | Bảng H.5/H.6 `[C62]`, `[C64]` | CẢNH BÁO |
@@ -331,7 +334,7 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K16 Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở c*) | H.2.11 CT2 `[C74]` | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" |
 | K17 Áp giữa van và đầu nối họng (P_max mọi tủ) | ≤ 0,45 MPa | H.2.6 câu cuối `[C72]` | CẢNH BÁO "giải pháp giảm áp lực dư" |
 
-**Lưu ý:** K6b, K10, K17 là CẬN TRÊN ở điểm làm việc (áp động tại lưu lượng tính toán, bỏ mọi tổn thất) — KHÔNG phải áp thủy tĩnh H.2.6 (0,45 / 0,6 MPa tại Q = 0, cần đường
+**Lưu ý:** K6b, K6c, K10, K17 là CẬN TRÊN ở điểm làm việc (áp động tại lưu lượng tính toán, bỏ mọi tổn thất) — KHÔNG phải áp thủy tĩnh H.2.6 (0,45 / 0,6 MPa tại Q = 0, cần đường
 đặc tính bơm). **Lỗi chặn** (không ra số): i / Q / S / t không hợp lệ (nhóm thiếu, ngoài bảng); không có nguồn; vùng không có đầu; đầu vùng không nối nguồn; đoạn trong phần
 tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có trong B.1; ô "-" Bảng B.1 ở cột độ nhám đã chọn; lỗi nội bộ (không hội tụ, kiểm chéo lệch > 1e-9).
 

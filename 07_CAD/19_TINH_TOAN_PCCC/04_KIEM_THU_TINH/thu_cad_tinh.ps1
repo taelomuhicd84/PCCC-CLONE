@@ -66,6 +66,7 @@ $q = Dong $d1 'QUET'; $k = Dong $d1 'KQ'; $sd = Dong $d1 'SODO'
 Kiem ($q.Count -eq 2) "A/G so dong QUET = 2 (PCCC_TT_VUNG khong quet lai)" "co $($q.Count)"
 if ($q.Count -ge 1) {
   Kiem ((Truong $q[0] 'dau') -eq '48' -and (Truong $q[0] 'hong') -eq '0' -and (Truong $q[0] 'thieu_dn') -eq '0') "A QUET dau=48 hong=0 thieu_dn=0" $q[0]
+  Kiem ((Truong $q[0] 'ong_khac') -eq '1') "A QUET ong_khac=1 (PCCC_ONG_SPK dem, PCCC_ONG_LUON khong)" $q[0]
 }
 if ($k.Count -ge 1) {
   $a = Kq $k[0]

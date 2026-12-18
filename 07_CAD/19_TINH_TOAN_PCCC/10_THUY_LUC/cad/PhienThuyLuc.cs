@@ -364,7 +364,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static string DongQuet()
         {
             DuLieuQuet d = DuLieu;
-            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0";
+            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0 ong_khac=0";
             HashSet<string> dung = new HashSet<string>(StringComparer.Ordinal);
             int thieu = 0;
             if (Mang != null)
@@ -375,7 +375,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
             return "tang=" + d.Tang.Count + " doan=" + d.Doan.Count + " dau=" + d.Dau.Count + " hong=" + d.Hong.Count + " ong_dung=" + dung.Count +
                 " thieu_dn=" + thieu + " dau_le=" + (Mang == null ? 0 : Mang.DauLe.Count) + " roi=" + (Mang == null ? 0 : Mang.SoThanhPhanRoi) +
-                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock;
+                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock + " ong_khac=" + d.SoOngKhac;
         }
 
         public static string KqJson()

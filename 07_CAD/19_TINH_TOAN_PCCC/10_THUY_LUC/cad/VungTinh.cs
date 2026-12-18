@@ -133,9 +133,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // {a_n, a_d, gocRad}: a_n = trung vị bước giữa hai đầu kề nối thẳng qua ống (không qua đầu khác) dọc nhánh — đầu nối nhánh bằng
         // ống ngắn (arm-over) ghép cặp qua nút rẽ của ống ngắn; a_d = trung vị khoảng cách vuông góc giữa hai nhánh kề; gocRad = hướng trội
-        // của nhánh; thiếu ⇒ 3 m (quy ước plugin) + cảnh báo vào m.CanhBao
-        public static double[] BuocDau(MangOng m, List<int> dau)
+        // của nhánh; thiếu ⇒ 3 m (quy ước plugin) + canhBao (chỉ vùng TuDong cần: Stt, Ω dùng a_n·a_d; đa giác / Chọn chỉ hiện số)
+        public static double[] BuocDau(MangOng m, List<int> dau) { string cb; return BuocDau(m, dau, out cb); }
+
+        public static double[] BuocDau(MangOng m, List<int> dau, out string canhBao)
         {
+            canhBao = "";
             List<int[]> cap; List<double> kc;
             CapKe(m, dau, out cap, out kc);
             double goc = HuongTroi(m, cap);
@@ -144,9 +147,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double ad = khe.Count > 0 ? TrungVi(khe) : TriSoTl.BUOC_MAC_DINH;
             if (m != null && dau != null && dau.Count >= 2 && (kc.Count == 0 || khe.Count == 0))
             {
-                string cb = "Không đo được " + (kc.Count == 0 ? (khe.Count == 0 ? "a_n, a_d" : "a_n (bước đầu dọc nhánh)") : "a_d (khoảng giữa hai nhánh)") +
+                canhBao = "Không đo được " + (kc.Count == 0 ? (khe.Count == 0 ? "a_n, a_d" : "a_n (bước đầu dọc nhánh)") : "a_d (khoảng giữa hai nhánh)") +
                     " của vùng tính: tạm " + SoVn.VietGon(TriSoTl.BUOC_MAC_DINH, 2) + " m — nhập TL_Q1 hoặc vẽ đa giác vùng tính.";
-                if (!m.CanhBao.Contains(cb)) m.CanhBao.Add(cb);
             }
             return new double[] { an, ad, goc };
         }

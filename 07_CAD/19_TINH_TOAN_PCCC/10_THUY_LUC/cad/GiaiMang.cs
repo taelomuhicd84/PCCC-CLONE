@@ -286,7 +286,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 int tang = m.Nut[h0].Tang;
                 List<int> uv = new List<int>();
                 foreach (int h in ungVien) if (m.Nut[h].Tang == tang) uv.Add(h);
-                double[] buoc = VungTinh.BuocDau(m, uv);
+                string cbBuoc; double[] buoc = VungTinh.BuocDau(m, uv, out cbBuoc);
+                if (cbBuoc != "") Bao(cbBuoc);   // Stt, Ω, q1 dùng 3 m tạm ⇒ phải vào kq.CanhBao (thuyết minh, dòng KQ)
                 List<int> O = VungTinh.ThuTuC07(m, h0, uv, src);
                 int lo = 1, hi = O.Count;
                 if (VungTinh.DienTichO(m, O, buoc[0], buoc[1], buoc[2]) < dv.Smin) lo = O.Count;
@@ -1248,6 +1249,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     double frNhanh = rCStar - pvt - (tuAo ? hg.DzNguon / TriSoTl.M_MPA : (m.Nut[cStar].Z - zNg) / TriSoTl.M_MPA);
                     double pbVt = rCStar + sumVbVt + HongBom.CucBo(dv, frNhanh + sumVbVt) + (zNg - dv.ZBom) / TriSoTl.M_MPA - kq.PH;
                     kq.CanhBao.Add("Mạch họng riêng: PB_VT = " + SoVn.Viet(pbVt, 4) + " MPa; nếu bơm riêng thì xét riêng cột áp.");
+                    kq.PBVt = pbVt;
+                    kq.ThayPBVt = SoVn.Viet(rCStar, 5) + " + " + SoVn.Viet(sumVbVt, 5) + " + " + SoVn.Viet(HongBom.CucBo(dv, frNhanh + sumVbVt), 5) + " + (" +
+                        SoVn.VietGon(zNg, 3) + " − " + SoVn.VietGon(dv.ZBom, 3) + ")/100 − " + SoVn.Viet(kq.PH, 5);
                     kq.TuHong = tuAo ? -1 : cStar;
                     kq.ApHong = pvt + Math.Max(0, Math.Max(kq.PB, pbVt) - pbVt);
                     if (pbVt > kq.PB) kq.PB = pbVt;

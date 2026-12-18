@@ -224,6 +224,11 @@ namespace TKPCCC.ThuTinh
             lu.AddVertexAt(0, new Point2d(-500, -500), 0, 0, 0); lu.AddVertexAt(1, new Point2d(10000, -500), 0, 0, 0);
             lu.Layer = "PCCC_ONG_LUON";
             Them(lu);
+            // nét trên PCCC_ONG_SPK (layer cũ, không phải PCCC_ONG_DN..): không là ống nước nhưng phải đếm cảnh báo (QUET ong_khac=1); LUON thì không đếm
+            Layer("PCCC_ONG_SPK");
+            Line spk = new Line(new Point3d(-500, 500, 0), new Point3d(10000, 500, 0));
+            spk.Layer = "PCCC_ONG_SPK";
+            Them(spk);
         }
 
         // B: vòng DN100 20 × 10 m, nguồn (cụm van) ở góc (0,0), một hàng 4 đầu DN32 rẽ ở giữa cạnh x = 20 m.

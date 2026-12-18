@@ -154,7 +154,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 thay = viTri + "; P_sprinkler(j) = " + V(kq.PSpNutRe, 5) + "; P_họng(j) = P_VT + Σ ΔP(c*→j) ± Δz = " + V(kq.PVT, 5) +
                     (nhanh < 0 ? " − " : " + ") + V(Math.Abs(nhanh), 5) + " = " + V(kq.PHongNutRe, 5);
                 ketQua = "P(j) = max(" + V(kq.PSpNutRe, 5) + "; " + V(kq.PHongNutRe, 5) + ") = " + V(Math.Max(kq.PSpNutRe, kq.PHongNutRe), 5) + " MPa — " +
-                    (kq.PHongNutRe > kq.PSpNutRe ? "họng quyết định" : "sprinkler quyết định");
+                    // nhãn theo HongThang: tại j họng có thể lớn hơn mà nửa vòng chứa j vẫn thua nửa kia (GiaiMang.Di.HaiNua) ⇒ sprinkler quyết định
+                    (kq.HongThang ? "họng quyết định" : kq.PHongNutRe > kq.PSpNutRe ? "sprinkler quyết định (họng lớn hơn tại j nhưng nhánh chứa j không quyết định)" : "sprinkler quyết định");
             }
             else
             {
@@ -198,9 +199,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 "z_ĐP = " + G(zDp, 3) + " (" + (kq.HongThang ? "van tủ họng quyết định" : "tấm phun đầu chủ đạo") + "); z_B = " + G(dv.ZBom, 3) + "; z_n = " + G(dv.ZNuoc, 3) +
                 ": Z = (" + G(zDp, 3) + " − " + G(dv.ZBom, 3) + ")/100; P_H = (" + G(dv.ZNuoc, 3) + " − " + G(dv.ZBom, 3) + ")/100",
                 "Z = " + V(kq.Z, 5) + "; P_H = " + V(kq.PH, 5), "MPa", T + "B.3.9");
-            so.ThemBuoc(n6, "Áp bơm", "PB = P_ĐP + P_DĐ1 + P_DĐ2 + P_CB + Z − P_H", "MPa",
+            bool coVt = !double.IsNaN(kq.PBVt);
+            double pbSp = pDp + kq.PDD1 + kq.PDD2 + kq.PCB + kq.Z - kq.PH;   // = kq.PB trước khi so PB_VT (GiaiMang.HoanTat)
+            so.ThemBuoc(n6, "Áp bơm", (coVt ? "PB_sp" : "PB") + " = P_ĐP + P_DĐ1 + P_DĐ2 + P_CB + Z − P_H", "MPa",
                 G(pDp, 5) + " + " + G(kq.PDD1, 5) + " + " + G(kq.PDD2, 5) + " + " + G(kq.PCB, 5) + " + " + G(kq.Z, 5) + " − " + G(kq.PH, 5),
-                V(kq.PB, 4) + " (" + V(kq.PB_m, 2) + " m)", "MPa", T + "B.3.9");
+                coVt ? V(pbSp, 4) : V(kq.PB, 4) + " (" + V(kq.PB_m, 2) + " m)", "MPa", T + "B.3.9");
+            if (coVt)
+                so.ThemBuoc(n6, "Áp bơm — mạch họng riêng", "PB_VT = R_c* + ΣΔP_Bi(QVT) + P_CB + (z_nguồn họng − z_B)/100 − P_H; PB = max(PB_sp; PB_VT)", "MPa; z m",
+                    "PB_VT = " + kq.ThayPBVt + " = " + V(kq.PBVt, 4) + "; PB = max(" + V(pbSp, 4) + "; " + V(kq.PBVt, 4) + ")",
+                    V(kq.PB, 4) + " (" + V(kq.PB_m, 2) + " m)", "MPa", T + "B.3.8, B.3.9");
             double qhMin = dv.Hong != null ? dv.Hong.SoTia * dv.Hong.QMin1Tia : 0, qThem = dv.Hong != null ? dv.Hong.QThem : 0;
             string nh;
             double qTinh = HongBom.QBomTrong(dv, kq.Qct, kq.Qyc, dv.Hong != null ? kq.QVT : 0, out nh) + dv.QNgoai;

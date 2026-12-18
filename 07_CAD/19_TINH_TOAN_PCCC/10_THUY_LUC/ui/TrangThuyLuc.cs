@@ -477,7 +477,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             thongBao = "";
             // đi qua ô (EditOnEnter) / gõ lại số cũ: không xoá kết quả, không dựng lại mạng (ô hiện số làm tròn 3 chữ số ⇒ dung sai 5e-4)
             double cu = e.ColumnIndex == 1 ? t.CaoSan : t.CaoOng;
-            if (!double.IsNaN(cu) && Math.Abs(x - cu) < 5e-4) { CapNhatNut(); return; }
+            // ghi lại ô bằng số đang giữ: gõ lệch < 0,5 mm thì ô không được hiện số khác dữ liệu
+            if (!double.IsNaN(cu) && Math.Abs(x - cu) < 5e-4) { r.Cells[e.ColumnIndex].Value = SoVn.VietGon(cu, 3); CapNhatNut(); return; }
             double san = e.ColumnIndex == 1 ? x : t.CaoSan, ong = e.ColumnIndex == 2 ? x : t.CaoOng;
             if (double.IsNaN(san))
             {

@@ -806,7 +806,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             PhepKiem pd = null;
             foreach (PhepKiem p in s6.Kiem) if (p.CanCu.Contains("5.1.4")) pd = p;
             k.Dung("P-TB Q1 = 6: P1 ≤ 1 < P_vùng", kq6.P1 <= 1 && kq6.Pvung > 1, kq6.P1 + " / " + kq6.Pvung);
-            k.Dung("P-TB Q1 = 6: kiểm 5.1.4 theo P_vùng ⇒ KHÔNG ĐẠT", pd != null && pd.Muc == MucDat.KhongDat && pd.Ten.Contains("cận trên"), pd == null ? "" : pd.Ten + " " + pd.GiaTri);
+            k.Dung("P-TB Q1 = 6: kiểm 5.1.4 theo P_vùng (cận trên) ⇒ CẢNH BÁO như K6b", pd != null && pd.Muc == MucDat.CanhBao && pd.Ten.Contains("cận trên"), pd == null ? "" : pd.Ten + " " + pd.GiaTri);
             // ghép vòng 1: SuaR4 ⇒ thuyết minh Qbơm / bể theo công thức lõi (Q_ngoài cộng NGOÀI max; bể theo Qbơm_trong + t_ng)
             TsSoLieu r = CaMau.Mau(); r.Nhom = "3"; r.QNgoai = 10; r.SuaR4 = true;
             TsKetQua kr = LoiTs.TinhThuyLuc(r);

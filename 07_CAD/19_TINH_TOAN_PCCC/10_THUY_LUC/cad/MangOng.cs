@@ -31,7 +31,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<double[]> DaGiac;          // {x,y} hệ chung; null khi TuDong
         public int TangVung = -1;
         public List<string> CanhBao = new List<string>();
-        public int SoOngTrongBlock, SoXref, SoBoQua, SoMInsert, SoDauTrongBlock, SoCung; // SoDauTrongBlock: block không phải đầu nhưng chứa đầu phun (CoThietBi) ⇒ "EXPLODE"
+        public int SoOngTrongBlock, SoXref, SoBoQua, SoMInsert, SoDauTrongBlock, SoCung, SoOngKhac; // SoDauTrongBlock: block không phải đầu nhưng chứa đầu phun (CoThietBi) ⇒ "EXPLODE"; SoOngKhac: nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (TT_LaLayerOngKhac)
     }
 
     // ===== Đồ thị =====
@@ -134,6 +134,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> DsTuVuot = new List<string>(), DsDauVuot = new List<string>(); // "handle: P MPa" — K10, K17 / K6b
         public int TuHong = -1, NutRe = -1;                     // tủ họng bất lợi, nút rẽ họng
         public bool HongThang;                                  // áp yêu cầu của họng lớn hơn tại nút rẽ
+        public double PBVt = double.NaN; public string ThayPBVt = ""; // mạch họng riêng: PB_VT + chuỗi số thay vào (GiaiMang.HoanTat); NaN = không có
         public double PSpNutRe = double.NaN, PHongNutRe = double.NaN; // MPa, hai vế đem so tại nút rẽ j (tủ ảo: j = nguồn): P_sprinkler(j) trước khi so,
                                                                 // P_họng(j) = PVT + Σ(a·QVT² + dz) nhánh c*→j; P(j) = max. NaN = không so (không họng / họng riêng)
         public List<KqNut> Nut = new List<KqNut>();             // chỉ phần tính, thứ tự tính (mục 4.9)

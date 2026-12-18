@@ -104,6 +104,7 @@ namespace TKPCCC
             if (dq.SoCung > 0) dq.CanhBao.Add(dq.SoCung + " cạnh cong (Arc / bulge) tính là một đoạn mút–mút, chiều dài = độ dài cung.");
             if (dq.SoXref > 0) dq.CanhBao.Add(dq.SoXref + " Xref không đọc (chỉ đếm): ống / đầu phun trong Xref phải BIND hoặc vẽ lại.");
             if (dq.SoMInsert > 0) dq.CanhBao.Add(dq.SoMInsert + " MINSERT bị bỏ qua: EXPLODE rồi quét lại.");
+            if (dq.SoOngKhac > 0) dq.CanhBao.Add(dq.SoOngKhac + " nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (chỉ nhận PCCC_ONG hoặc PCCC_ONG_DN..): đổi layer hoặc gán XData dn rồi quét lại.");
             if (dq.SoOngTrongBlock > 0) dq.CanhBao.Add(dq.SoOngTrongBlock + " block nằm trên layer ống (nét bên trong không đọc): EXPLODE nếu là ống.");
             return dq;
         }
@@ -113,7 +114,7 @@ namespace TKPCCC
         static void TT_QuetDuong(Entity e, Dictionary<string, string> xd, string layer, DuLieuQuet dq, TT_QuyUoc qu, Transaction tr)
         {
             bool laOng = xd.ContainsKey("dn") || xd.ContainsKey("z") || xd.ContainsKey("kt") || TT_LaLayerOng(layer, qu);
-            if (!laOng) return;
+            if (!laOng) { if (TT_LaLayerOngKhac(layer, qu)) dq.SoOngKhac++; return; }
             if (xd.ContainsKey("bo")) { dq.SoBoQua++; return; }
             // cạnh: {điểm đầu, điểm cuối, độ dài cung (NaN = thẳng)}
             List<Point3d> p1 = new List<Point3d>(), p2 = new List<Point3d>(); List<double> cung = new List<double>();
@@ -294,6 +295,15 @@ namespace TKPCCC
             if (l == "PCCC_ONG" || l.StartsWith("PCCC_ONG_DN", StringComparison.Ordinal)) return true;
             if (l.StartsWith("PCCC_ONG", StringComparison.Ordinal)) return false;
             return co;
+        }
+
+        /// "PCCC_ONG_<khác DN>" không có token bỏ xét (vd PCCC_ONG_SPK của bản vẽ cũ): TT_LaLayerOng loại ⇒ đếm để cảnh báo, không bỏ im lặng.
+        static bool TT_LaLayerOngKhac(string layer, TT_QuyUoc qu)
+        {
+            string l = BoDau(layer ?? "").ToUpperInvariant();
+            if (!l.StartsWith("PCCC_ONG_", StringComparison.Ordinal) || l.StartsWith("PCCC_ONG_DN", StringComparison.Ordinal)) return false;
+            foreach (string tk in Regex.Split(l, "[^A-Z0-9]+")) if (qu.OngBo.Contains(tk)) return false;
+            return true;
         }
 
         /// ten (đã bỏ dấu, hoa) chứa một cụm trong ds như từ nguyên (biên là ký tự ngoài [A-Z0-9] hoặc đầu / cuối).

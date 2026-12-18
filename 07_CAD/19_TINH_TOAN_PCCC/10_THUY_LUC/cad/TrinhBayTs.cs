@@ -152,7 +152,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double pBdk = Bang7336.Nguong("p_bdk_max"), pDau = Bang7336.Nguong("p_dau_max");
             so.ThemKiem("Áp tại bộ điều khiển (≈ PB)", "PB ≤ " + G(pBdk) + " MPa", V(kq.PB, 3) + " MPa", kq.PB <= pBdk, true, T + "B.3.14");
             // 5.1.4 giới hạn áp TỐI ĐA của đầu: P1 là áp THẤP nhất vùng ⇒ kiểm cận trên P_vùng (áp nút hàng cuối ≥ mọi đầu trong vùng)
-            so.ThemKiem("Áp lớn nhất đầu trong vùng (cận trên)", "P_vùng ≤ " + G(pDau) + " MPa", V(kq.Pvung, 3) + " MPa", kq.Pvung <= pDau, false, T + "5.1.4");
+            so.ThemKiem("Áp lớn nhất đầu trong vùng (cận trên)", "P_vùng ≤ " + G(pDau) + " MPa", V(kq.Pvung, 3) + " MPa", kq.Pvung <= pDau, true, T + "5.1.4");   // cận trên (chưa phải áp đầu thật) ⇒ CẢNH BÁO, như K6b chế độ bản vẽ (LUAT.md)
             foreach (string c in kq.CanhBao)
             {
                 if (c.StartsWith("KHÔNG ĐẠT: Q sprinkler") || c.StartsWith("Vận tốc ") || c.StartsWith("PB ") || (c.StartsWith("P1 ") && c.Contains("> 1 MPa"))) continue;
