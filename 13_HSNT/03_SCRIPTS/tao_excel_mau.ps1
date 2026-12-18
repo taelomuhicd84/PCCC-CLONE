@@ -1,4 +1,5 @@
-﻿# Tao 2 file Excel mau dau vao (so lieu GIA) vao 13_HSNT\02_DU_LIEU_VAO. Chay lai khi doi cot / khoa.
+﻿# Tao file Excel mau THONG_TIN_CONG_TRINH_MAU.xlsx (so lieu GIA) vao 13_HSNT\02_DU_LIEU_VAO. Chay lai khi doi khoa.
+# KHOI_LUONG_MAU.xlsx (form THONG KE THIET BI PCCC cua nguoi dung, 18/12) la file chep tay, khong sinh o day.
 param([string]$Ra = (Join-Path $PSScriptRoot '..\02_DU_LIEU_VAO'))
 $ErrorActionPreference = 'Stop'
 $Ra = [IO.Path]::GetFullPath($Ra)
@@ -28,43 +29,7 @@ $donVi = @(
   @('GS', 'Công ty TNHH Tư Vấn Giám Sát Mẫu', 'Số 3 đường E, phường F, Thành phố Hồ Chí Minh', 'Bà', 'Lê Thị C', 'Kỹ thuật'),
   @('TK', 'Công ty TNHH PCCC Thi Công Mẫu', '', '', '', '')
 )
-$khoiLuong = @(
-  @('HE_THONG', 'VI_TRI', 'TEN_THIET_BI', 'DVT', 'SO_LUONG', 'ZONE', 'GHI_CHU'),
-  @('BAO_CHAY', 'Nhà xưởng', 'Tủ trung tâm báo cháy 10 kênh', 'tủ', 1, '', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Đầu báo cháy khói', 'cái', 9, '1', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Chuông báo cháy', 'cái', 1, '1', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Đèn chỉ thị ngoài nhà', 'cái', 3, '1', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Đầu báo cháy khói', 'cái', 20, '2', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Đầu báo cháy nhiệt', 'cái', 3, '2', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Chuông báo cháy', 'cái', 2, '2', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Nút nhấn báo cháy', 'cái', 4, '3', ''),
-  @('BAO_CHAY', 'Nhà xưởng', 'Kết nối van báo động, công tắc dòng chảy', '', '', '4', 'SL trống: chỉ ghi câu zone, không vào bảng'),
-  @('DEN', 'Nhà xưởng', 'Đèn Exit chỉ lối thoát nạn', 'cái', 8, '', ''),
-  @('DEN', 'Nhà xưởng', 'Đèn chiếu sáng sự cố', 'cái', 12, '', ''),
-  @('BINH', 'Nhà xưởng', 'Bình chữa cháy bột ABC 8kg', 'bình', 16, '', ''),
-  @('BINH', 'Nhà xưởng', 'Tủ dụng cụ phá dỡ thô sơ', 'tủ', 1, '', ''),
-  @('BINH', 'Nhà xưởng', 'Tiêu lệnh, nội quy PCCC', 'bộ', 8, '', ''),
-  @('VACH_TUONG', 'Nhà xưởng', 'Cuộn vòi DN50x20m', 'cuộn', 10, '', ''),
-  @('VACH_TUONG', 'Nhà xưởng', 'Van góc DN50', 'cái', 10, '', ''),
-  @('VACH_TUONG', 'Nhà xưởng', 'Lăng phun DN50', 'cái', 10, '', ''),
-  @('VACH_TUONG', 'Nhà xưởng', 'Họng tiếp nước 2 cửa DN65', 'cái', 1, '', ''),
-  @('SPRINKLER', 'Nhà xưởng', 'Đầu phun sprinkler hướng lên, DN20, K=8.0, 68 độ C', 'cái', 180, '', ''),
-  @('SPRINKLER', 'Nhà xưởng', 'Đầu phun sprinkler hướng xuống, DN20, K=8.0, 68 độ C', 'cái', 20, '', ''),
-  @('BOM', 'Phòng bơm', 'Máy bơm động cơ điện chính', 'bộ', 1, '', ''),
-  @('BOM', 'Phòng bơm', 'Máy bơm động cơ diesel dự phòng', 'bộ', 1, '', ''),
-  @('BOM', 'Phòng bơm', 'Máy bơm bù áp', 'bộ', 1, '', '')
-)
-
-function Ghi-Sheet($ws, $rows, [string]$ten) {
-  $ws.Name = $ten
-  $nc = $rows[0].Count
-  $a = New-Object 'object[,]' $rows.Count, $nc
-  for ($i = 0; $i -lt $rows.Count; $i++) { for ($j = 0; $j -lt $nc; $j++) { $a[$i, $j] = $rows[$i][$j] } }
-  $ws.Range('A1').Resize($rows.Count, $nc).Value2 = $a
-  $ws.Rows.Item(1).Font.Bold = $true
-  $ws.UsedRange.Columns.AutoFit() | Out-Null
-  $ws.UsedRange.WrapText = $false
-}
+. "$PSScriptRoot\hsnt_chung.ps1"   # Ghi-Sheet
 
 $x = New-Object -ComObject Excel.Application
 $x.Visible = $false; $x.DisplayAlerts = $false
@@ -76,8 +41,5 @@ try {
   $wb.Worksheets.Item(1).Columns.Item(2).ColumnWidth = 90
   $wb.Worksheets.Item(1).Columns.Item(2).WrapText = $true
   $wb.SaveAs([string](Join-Path $Ra 'THONG_TIN_CONG_TRINH_MAU.xlsx'), 51); $wb.Close($false)
-  $wb = $x.Workbooks.Add()
-  Ghi-Sheet $wb.Worksheets.Item(1) $khoiLuong 'KHOI_LUONG'
-  $wb.SaveAs([string](Join-Path $Ra 'KHOI_LUONG_MAU.xlsx'), 51); $wb.Close($false)
 } finally { $x.Quit() }
 Write-Host "OK $Ra"

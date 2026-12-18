@@ -1,9 +1,11 @@
-﻿# Lap bo ho so nghiem thu PCCC tu 2 file Excel + bo mau 01_MAU_BIEN_BAN.
-# Dung: powershell -ExecutionPolicy Bypass -File lap_hsnt.ps1 -KhoiLuong <KHOI_LUONG.xlsx> -ThongTin <THONG_TIN_CONG_TRINH.xlsx> [-Ra <thu muc>]
+﻿# Lap bo ho so nghiem thu PCCC tu bang thong ke thiet bi (Excel) + thong tin cong trinh + bo mau 01_MAU_BIEN_BAN.
+# Dung: powershell -ExecutionPolicy Bypass -File lap_hsnt.ps1 -KhoiLuong <THONG_KE.xlsx> (-BanVe <BVHC.pdf> | -ThongTin <THONG_TIN.xlsx>) [-Ra <thu muc>]
+#   -BanVe: doc thong tin cong trinh + don vi tu PDF hoan cong, ghi ra <Ra>\THONG_TIN_TU_BAN_VE.xlsx (soat, sua roi chay lai bang -ThongTin).
 # Mac dinh ra 12_KET_QUA\HSNT_<TEN_CT>\ (cay 1. ... 7. y mau). Bien ban / O&M cua he thong cong trinh khong co thi bo.
 param(
   [Parameter(Mandatory = $true)][string]$KhoiLuong,
-  [Parameter(Mandatory = $true)][string]$ThongTin,
+  [string]$ThongTin = '',
+  [string]$BanVe = '',
   [string]$Ra = '',
   [string]$Mau = (Join-Path $PSScriptRoot '..\01_MAU_BIEN_BAN')
 )
@@ -32,6 +34,63 @@ function Doc-Sheet($x, [string]$file, [string]$sheet) {
         $h[$dau[$j - 1]] = $o
       }
       if (-not $rong) { $ds += $h }
+    }
+    return $ds
+  } finally { $wb.Close($false) }
+}
+
+function Xep-He([string]$hm, [string]$ten) {
+  # cot HANG MUC (+ ten thiet bi voi hang muc CHUA CHAY chung) -> he thong
+  if ($hm -match 'BÁO CHÁY') { return 'BAO_CHAY' }
+  if ($hm -match 'EXIT|\bEM\b|ĐÈN|SỰ CỐ|THOÁT NẠN') { return 'DEN' }
+  if ($hm -match 'BÌNH|BAN ĐẦU') { return 'BINH' }
+  if ($hm -match 'SPRINKLER') { return 'SPRINKLER' }
+  if ($hm -match 'BƠM') { return 'BOM' }
+  if ($hm -match 'VÁCH TƯỜNG|HỌNG') { return 'VACH_TUONG' }
+  if ($hm -match 'CHỮA CHÁY') {
+    if ($ten -match 'SPRINKLER|ĐẦU PHUN|VAN BÁO ĐỘNG|CÔNG TẮC DÒNG CHẢY|VAN XẢ KHÍ') { return 'SPRINKLER' }
+    if ($ten -match 'BƠM|BỂ NƯỚC|BÌNH TÍCH ÁP|TỦ ĐIỀU KHIỂN') { return 'BOM' }
+    return 'VACH_TUONG'
+  }
+  throw "HANG MUC khong nhan duoc: '$hm' (dung: BAO CHAY, EXIT-EM, BINH CHUA CHAY, CHUA CHAY, VACH TUONG, SPRINKLER, BOM)"
+}
+
+function Doc-ThongKe($x, [string]$file) {
+  # form THONG KE THIET BI: HANG MUC | STT | TEN THIET BI | <cac khu = vi tri> ... | TONG ; HANG MUC gop o doc
+  $wb = $x.Workbooks.Open([string]$file, 0, $true)
+  try {
+    $v = $wb.Worksheets.Item(1).UsedRange.Value2
+    $nr = $v.GetLength(0); $nc = $v.GetLength(1)
+    $chu = { param($o) ([regex]::Replace(([string]$o).Normalize($NFC), '\s+', ' ')).Trim().ToUpper() }
+    $hd = 0; $cHm = 0; $cTen = 0; $cTong = $nc + 1
+    for ($i = 1; $i -le [Math]::Min($nr, 15) -and -not $hd; $i++) {
+      for ($j = 1; $j -le $nc; $j++) { if ((& $chu $v[$i, $j]) -eq 'TÊN THIẾT BỊ') { $hd = $i; $cTen = $j } }
+    }
+    if (-not $hd) { throw "File $file khong co dong tieu de 'TEN THIET BI'" }
+    for ($j = 1; $j -le $nc; $j++) {
+      $h = & $chu $v[$hd, $j]
+      if ($h -eq 'HẠNG MỤC') { $cHm = $j }
+      if ($h -eq 'TỔNG' -and $j -gt $cTen -and $cTong -gt $nc) { $cTong = $j }
+    }
+    $khu = @(); for ($j = $cTen + 1; $j -lt [Math]::Min($cTong, $nc + 1); $j++) { if (& $chu $v[$hd, $j]) { $khu += , @($j, (Chu-Thuong ([string]$v[$hd, $j]))) } }
+    if (-not $khu) { throw "File $file khong co cot khu (giua TEN THIET BI va TONG)" }
+    $ds = @(); $hm = ''
+    for ($i = $hd + 1; $i -le $nr; $i++) {
+      if ($cHm -and (& $chu $v[$i, $cHm])) { $hm = & $chu $v[$i, $cHm] }
+      $ten = & $chu $v[$i, $cTen]
+      if (-not $ten -or $ten -match '^GHI CHÚ') { continue }
+      $he = Xep-He $hm $ten
+      $cong = 0.0; $co = $false
+      foreach ($k in $khu) {
+        $sl = Doc-So $v[$i, $k[0]]
+        if ($sl) { $ds += [ordered]@{ HE_THONG = $he; VI_TRI = $k[1]; TEN_THIET_BI = (Chu-Thuong ([string]$v[$i, $cTen])); SL = $sl; ZONE = ''; GHI_CHU = '' }; $cong += $sl; $co = $true }
+      }
+      $tong = if ($cTong -le $nc) { Doc-So $v[$i, $cTong] } else { $null }
+      if (-not $co -and $tong) {
+        $ds += [ordered]@{ HE_THONG = $he; VI_TRI = 'Công trình'; TEN_THIET_BI = (Chu-Thuong ([string]$v[$i, $cTen])); SL = $tong; ZONE = ''; GHI_CHU = '' }
+      } elseif ($co -and $null -ne $tong -and [Math]::Abs($tong - $cong) -gt 1e-9) {
+        Write-Warning "Thong ke dong $i '$ten': cot TONG = $tong khac cong cac khu = $cong (lay $cong, xem lai cong thuc TONG)"
+      }
     }
     return $ds
   } finally { $wb.Close($false) }
@@ -89,7 +148,8 @@ function Gop-Ds([string[]]$cac) {
     $k = [string]$r.TEN_THIET_BI
     if ($tong.Contains($k)) { $tong[$k] += $r.SL } else { $tong[$k] = $r.SL }
   }
-  return (@($tong.Keys | ForEach-Object { (Viet-So $tong[$_]) + ' ' + (Thuong-Dau $_) }) -join ', ')
+  $noi = if (@($tong.Keys | Where-Object { $_ -match ',' }).Count) { '; ' } else { ', ' }   # ten co dau phay (Q=.., H=..)
+  return (@($tong.Keys | ForEach-Object { (Viet-So $tong[$_]) + ' ' + (Thuong-Dau $_) }) -join $noi)
 }
 
 # ---------- Word ----------
@@ -158,7 +218,9 @@ function Dung-Bang($doc, [string]$khoa, [string]$he) {
       if ($d.GHI_CHU -and ([string]$gop[$k].GHI_CHU) -notlike "*$($d.GHI_CHU)*") { $gop[$k].GHI_CHU = (@($gop[$k].GHI_CHU, $d.GHI_CHU) | Where-Object { $_ }) -join '; ' }
     } else { $gop[$k] = @{ VI_TRI = $d.VI_TRI; TEN_THIET_BI = $d.TEN_THIET_BI; SL = $d.SL; GHI_CHU = $d.GHI_CHU } }
   }
-  $dong = @($gop.Values)
+  # xep theo vi tri (thu tu xuat hien) de gop o vi tri lien nhau
+  $vt = @(); foreach ($d in $gop.Values) { if ($vt -notcontains [string]$d.VI_TRI) { $vt += [string]$d.VI_TRI } }
+  $dong = @(foreach ($t0 in $vt) { $gop.Values | Where-Object { [string]$_.VI_TRI -eq $t0 } })
   $kqV = $khoa -eq 'BANG_V'
   $dau = if ($kqV) { 2 } else { 1 }
   $nc = if ($kqV) { 7 } else { 5 }
@@ -214,7 +276,13 @@ function Dien-O($doc) {
       for ($vong = 0; $vong -lt 2000; $vong++) {
         if (-not $r.Find.Execute('\{\{[A-Z0-9_]@\}\}', $false, $false, $true, $false, $false, $true, 0)) { break }
         $k = ([string]$r.Text).Trim('{', '}')
-        if ($V.Contains($k)) { $r.Text = ([string]$V[$k]).Replace("`r`n", "`r").Replace("`n", "`r") } else { $thieu += $k }
+        if ($V.Contains($k)) {
+          $r.Text = ([string]$V[$k]).Replace("`r`n", "`r").Replace("`n", "`r")
+          # ten don vi o khoi ky: mau goc co thut le am -> chu bi lem ra ngoai o
+          if ($k -like '*_KY_DON_VI') { $pf = $r.ParagraphFormat; $pf.LeftIndent = 0; $pf.RightIndent = 0; $pf.FirstLineIndent = 0 }
+          # ten nguoi ky dung rieng 1 doan trong o bang ky -> can giua
+          if ($k -like '*_DAI_DIEN' -and $r.Information(12) -and (Chuan-Hoa $r.Paragraphs.Item(1).Range.Text) -eq (Chuan-Hoa ([string]$V[$k]))) { $pf = $r.Paragraphs.Item(1).Format; $pf.Alignment = 1; $pf.LeftIndent = 0; $pf.FirstLineIndent = 0 }
+        } else { $thieu += $k }
         $r.Collapse(0)
       }
       $s = $s.NextStoryRange
@@ -224,26 +292,36 @@ function Dien-O($doc) {
 }
 
 # ---------- chay ----------
-foreach ($f in $KhoiLuong, $ThongTin) { if (-not (Test-Path -LiteralPath $f)) { throw "Khong thay file: $f" } }
+if (-not $ThongTin -and -not $BanVe) { throw 'Can -ThongTin <xlsx> hoac -BanVe <pdf>' }
+foreach ($f in @($KhoiLuong, $ThongTin, $BanVe) | Where-Object { $_ }) { if (-not (Test-Path -LiteralPath $f)) { throw "Khong thay file: $f" } }
 $KhoiLuong = (Resolve-Path -LiteralPath $KhoiLuong).Path
+if (-not $ThongTin) {
+  # thong tin tu ban ve: ghi ra Excel de nguoi dung soat; ten thu muc ra lay theo TEN_CT nen ghi tam truoc
+  $ThongTin = Join-Path $env:TEMP ('hsnt_tt_' + [guid]::NewGuid().ToString('N') + '.xlsx')
+  & "$PSScriptRoot\doc_ban_ve.ps1" -BanVe ((Resolve-Path -LiteralPath $BanVe).Path) -Ra $ThongTin
+  $ttTam = $ThongTin
+}
 $ThongTin = (Resolve-Path -LiteralPath $ThongTin).Path
 $x = New-Object -ComObject Excel.Application
 $x.Visible = $false; $x.DisplayAlerts = $false
 try {
   $CT = Doc-Sheet $x $ThongTin 'CONG_TRINH'
   $DV = Doc-Sheet $x $ThongTin 'DON_VI'
-  $KL = Doc-Sheet $x $KhoiLuong 'KHOI_LUONG'
+  $KL = Doc-ThongKe $x $KhoiLuong
 } finally { $x.Quit() }
 
 $V = @{}
 foreach ($r in $CT) { if ($r.KHOA) { $V[([string]$r.KHOA).Trim()] = if ($null -eq $r.GIA_TRI) { '' } else { [string]$r.GIA_TRI } } }
-foreach ($k in 'TEN_CT', 'DIA_DIEM', 'NGAY_NT') { if (-not $V[$k]) { throw "Sheet CONG_TRINH thieu khoa $k" } }
-foreach ($k in 'TINH_TP', 'GIO_BD', 'GIO_KT', 'SO_PC18', 'QUY_MO', 'TU_BAO_CHAY', 'MO_TA_BAO_CHAY', 'MO_TA_TRAM_BOM', 'MO_TA_BE_NUOC', 'MO_TA_CC_TRONG_NHA', 'ONG_CHINH') { if (-not $V.Contains($k)) { $V[$k] = '' } }
-$ngay = $null
+foreach ($k in 'TEN_CT', 'DIA_DIEM') { if (-not $V[$k]) { throw "Sheet CONG_TRINH thieu khoa $k" } }
+foreach ($k in 'TINH_TP', 'GIO_BD', 'GIO_KT', 'SO_PC18', 'QUY_MO', 'TU_BAO_CHAY', 'MO_TA_BAO_CHAY', 'MO_TA_TRAM_BOM', 'MO_TA_BE_NUOC', 'MO_TA_CC_TRONG_NHA', 'ONG_CHINH', 'NGAY_NT') { if (-not $V.Contains($k)) { $V[$k] = '' } }
+if (-not $V.TINH_TP -and $V.DIA_DIEM -match ',\s*([^,]+)$') { $V.TINH_TP = $Matches[1].Trim().TrimEnd('.') }
+if (-not $V.GIO_BD) { $V.GIO_BD = '8h00' }; if (-not $V.GIO_KT) { $V.GIO_KT = '11h30' }; if (-not $V.SO_PC18) { $V.SO_PC18 = '01/NT' }
 $nt = ($CT | Where-Object { $_.KHOA -eq 'NGAY_NT' }).GIA_TRI
 if ($nt -is [double]) { $ngay = [DateTime]::FromOADate($nt) }
-else { $ngay = [DateTime]::ParseExact(([string]$nt).Trim(), [string[]]@('d/M/yyyy', 'dd/MM/yyyy', 'd-M-yyyy'), [Globalization.CultureInfo]::InvariantCulture, 0) }
-$V['NGAY'] = $ngay.ToString('dd'); $V['THANG'] = $ngay.ToString('MM'); $V['NAM'] = $ngay.ToString('yyyy')
+elseif (([string]$nt).Trim()) { $ngay = [DateTime]::ParseExact(([string]$nt).Trim(), [string[]]@('d/M/yyyy', 'dd/MM/yyyy', 'd-M-yyyy'), [Globalization.CultureInfo]::InvariantCulture, 0) }
+else { $ngay = $null; Write-Warning 'Chua co NGAY_NT: ngay / thang de cham (....) cho dien tay.' }
+if ($ngay) { $V['NGAY'] = $ngay.ToString('dd'); $V['THANG'] = $ngay.ToString('MM'); $V['NAM'] = $ngay.ToString('yyyy') }
+else { $V['NGAY'] = '....'; $V['THANG'] = '....'; $V['NAM'] = [string](Get-Date).Year }
 $g = [regex]::Match($V['GIO_BD'], '^(\d+)\s*h\s*(\d*)$')
 $V['GIO_BD_CHU'] = if ($g.Success) { $g.Groups[1].Value + ' giờ ' + $(if ($g.Groups[2].Value) { $g.Groups[2].Value } else { '00' }) + ' phút' } else { $V['GIO_BD'] }
 $V['TEN_CT_HOA'] = $V['TEN_CT'].ToUpper(); $V['DIA_DIEM_HOA'] = $V['DIA_DIEM'].ToUpper()
@@ -265,26 +343,41 @@ foreach ($k in 'CDT', 'TC', 'GS', 'TK') {
 }
 
 $HE = 'BAO_CHAY', 'DEN', 'BINH', 'VACH_TUONG', 'SPRINKLER', 'BOM'
-foreach ($r in $KL) {
-  $r.HE_THONG = ([string]$r.HE_THONG).Trim().ToUpper()
-  if ($HE -notcontains $r.HE_THONG) { throw "HE_THONG la: '$($r.HE_THONG)' (dung: $($HE -join ', '))" }
-  $r.SL = Doc-So $r.SO_LUONG
-}
 $Co = @{}
 foreach ($h in $HE) { $Co[$h] = @($KL | Where-Object { $_.HE_THONG -eq $h -and $_.SL -gt 0 }).Count -gt 0 }
 
 $V['DS_BAO_CHAY'] = Gop-Ds @('BAO_CHAY'); $V['DS_DEN'] = Gop-Ds @('DEN'); $V['DS_BINH'] = Gop-Ds @('BINH'); $V['DS_CHUA_CHAY'] = Gop-Ds $CHUA_CHAY
 # cau zone: moi zone 1 dong
 $zone = [ordered]@{}
+$coZone = @(Dong-He @('BAO_CHAY') | Where-Object { ([string]$_.ZONE).Trim() }).Count -gt 0
 foreach ($r in (Dong-He @('BAO_CHAY'))) {
-  $z = ([string]$r.ZONE).Trim(); if ($z -eq '') { continue }
+  # khong co cot zone (form thong ke) thi moi khu 1 dong
+  $z = if ($coZone) { ([string]$r.ZONE).Trim() } else { [string]$r.VI_TRI }; if ($z -eq '') { continue }
   if (-not $zone.Contains($z)) { $zone[$z] = @{ lap = @(); khac = @() } }
   if ($null -ne $r.SL) { $zone[$z].lap += (Viet-So $r.SL) + ' ' + (Thuong-Dau ([string]$r.TEN_THIET_BI)) } else { $zone[$z].khac += [string]$r.TEN_THIET_BI }
 }
 $V['DS_ZONE'] = (@($zone.Keys | ForEach-Object {
       $p = @(); if ($zone[$_].lap.Count) { $p += 'Lắp đặt ' + ($zone[$_].lap -join ', ') }; $p += $zone[$_].khac
-      "- Zone ${_}: " + ($p -join '; ') + '.'
+      $(if ($coZone) { "- Zone ${_}: " } else { "- ${_}: " }) + ($p -join '; ') + '.'
     }) -join "`n")
+# cau mo ta con trong (thong tin tu ban ve) -> lap tu bang thong ke
+$tu = @(Dong-He @('BAO_CHAY') | Where-Object { $_.TEN_THIET_BI -match 'trung tâm' }) | Select-Object -First 1
+if (-not $V.TU_BAO_CHAY -and $tu) { $V.TU_BAO_CHAY = Hoa-Dau (([string]$tu.TEN_THIET_BI) -replace '^Tủ\s+', '') }
+if (-not $V.MO_TA_BAO_CHAY -and $tu) {
+  $sl = 0; foreach ($r in (Dong-He @('BAO_CHAY'))) { if ($r.TEN_THIET_BI -eq $tu.TEN_THIET_BI) { $sl += $r.SL } }
+  $V.MO_TA_BAO_CHAY = "Hệ thống báo cháy của công trình là hệ thống báo cháy loại thường, gồm $(Viet-So $sl) $(Thuong-Dau ([string]$tu.TEN_THIET_BI))."
+}
+if (-not $V.MO_TA_TRAM_BOM -and $Co.BOM) { $V.MO_TA_TRAM_BOM = 'gồm ' + (Gop-Ds @('BOM')) + '.' }
+if (-not $V.ONG_CHINH) { $V.ONG_CHINH = 'ống STK' }
+if (-not $V.MO_TA_CC_TRONG_NHA -and ($Co.VACH_TUONG -or $Co.SPRINKLER)) {
+  $ht = @(); if ($Co.VACH_TUONG) { $ht += 'chữa cháy vách tường' }; if ($Co.SPRINKLER) { $ht += 'sprinkler' }
+  $V.MO_TA_CC_TRONG_NHA = "Lắp đặt hệ thống $($ht -join ' kết hợp '), đường ống chính là $($V.ONG_CHINH), gồm: " + (Gop-Ds @('VACH_TUONG', 'SPRINKLER')) + '.'
+}
+if (-not $V.MO_TA_BE_NUOC) { $V.MO_TA_BE_NUOC = 'khối tích chứa nước chữa cháy theo thiết kế dùng để cấp nước cho hệ thống chữa cháy.' }
+if (-not $V.QUY_MO) {
+  $vt = @(); foreach ($r in $KL) { if ($vt -notcontains $r.VI_TRI) { $vt += $r.VI_TRI } }
+  $V.QUY_MO = "Công trình $($V.TEN_CT) gồm các khối nhà sau:`n" + (@($vt | ForEach-Object { "- $_;" }) -join "`n")
+}
 $hm = @(); if ($Co.VACH_TUONG) { $hm += 'hệ thống họng nước chữa cháy trong nhà' }; if ($Co.SPRINKLER) { $hm += 'hệ thống chữa cháy tự động sprinkler' }; if ($Co.BOM) { $hm += 'trạm bơm chữa cháy' }
 $V['HM_CHUA_CHAY'] = Noi-Va $hm; $V['HM_CHUA_CHAY_C'] = Hoa-Dau $V['HM_CHUA_CHAY']
 $hm = @(); if ($Co.BAO_CHAY) { $hm += 'hệ thống báo cháy tự động' }; if ($Co.DEN) { $hm += 'đèn exit, đèn chiếu sáng sự cố' }
@@ -299,6 +392,11 @@ if (-not $Ra) {
   $Ra = Join-Path $PSScriptRoot "..\..\12_KET_QUA\HSNT_$an"
 }
 $Ra = [IO.Path]::GetFullPath($Ra)
+if ($ttTam) {
+  New-Item -ItemType Directory -Force $Ra | Out-Null
+  Move-Item -LiteralPath $ttTam ([string](Join-Path $Ra 'THONG_TIN_TU_BAN_VE.xlsx')) -Force
+  Write-Host "Thong tin lay tu ban ve: $Ra\THONG_TIN_TU_BAN_VE.xlsx (soat, sua roi chay lai voi -ThongTin)"
+}
 Write-Host "He thong co: $(@($HE | Where-Object { $Co[$_] }) -join ', ')"
 Write-Host "Ra: $Ra"
 
@@ -316,6 +414,8 @@ try {
         Xoa-Khoi $doc
         if ($fi.Name -match '^1\.\d ') { Dung-Bang $doc 'BANG_V' $he; Dung-Bang $doc 'BANG_IV' $he }
         $thieu = Dien-O $doc
+        # bang ky (bang cuoi co ten nguoi ky): khong cho tach dong qua trang
+        if ($doc.Tables.Count) { $tk = $doc.Tables.Item($doc.Tables.Count); if ((Chuan-Hoa $tk.Range.Text).Contains((Chuan-Hoa $V.CDT_DAI_DIEN))) { $tk.Rows.AllowBreakAcrossPages = 0 } }
         $doc.SaveAs2($dich, 16)
         if ($thieu) { $bao += "$($thu.Name)\$($fi.Name): thieu o $((@($thieu) | Sort-Object -Unique) -join ', ')" }
         Write-Host "OK  $($thu.Name)\$($fi.Name)"

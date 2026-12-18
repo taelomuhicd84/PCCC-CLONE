@@ -231,3 +231,6 @@
 - Người dùng giao hạng mục 13_HSNT: từ 2 Excel (khối lượng, đơn vị) lập bộ hồ sơ nghiệm thu y mẫu HSNT Xưởng Bình Hòa. Chốt: PowerShell + Word/Excel COM, mẫu .docx có ô {{...}}, bỏ biên bản/O&M của hệ thống không có.
 - Xong: quy_tac_mau.json, hsnt_chung.ps1, tao_mau.ps1 (18 mẫu), doc_chu.ps1. Bài học: Join-Path PSObject làm Word COM treo (ép [string]); $q trùng $Q; văn bản trộn Unicode dựng sẵn/tổ hợp. Chi tiết: 13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md.
 - Xong tiếp: 2 Excel mẫu (tao_excel_mau.ps1), lap_hsnt.ps1 (bỏ file theo hệ thống, khối {{#HE}}, bảng VLĐV cộng theo zone, khối ký 3 bên), chay_thu.ps1 2 ca ĐẠT, skill tkpccc-hsnt.
+
+## 2026-12-18 (13_HSNT)
+- Người dùng gửi form THỐNG KÊ THIẾT BỊ PCCC thật + yêu cầu lấy thông tin công trình từ PDF hoàn công. Đổi KHOI_LUONG_MAU sang form đó; thêm doc_ban_ve.ps1 (pdftotext: bìa + khung tên + bảng tính bình); lap_hsnt -BanVe. Chạy thử Bao Bì Anh Trị đạt; phát hiện ô TỔNG dòng Đèn báo phòng trong file người dùng thiếu cột F (8 thay vì 10). Sửa khối ký (lẹm lề, căn giữa, không tách trang). Chi tiết: 13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md.

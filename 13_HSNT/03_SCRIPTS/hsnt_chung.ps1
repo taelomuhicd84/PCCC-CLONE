@@ -86,3 +86,46 @@ function Mo-Word {
   $w.DisplayAlerts = 0
   return $w
 }
+
+# ---------- chu hoa / thuong (du lieu Excel, ban ve thuong viet IN HOA) ----------
+$VIET_TAT = @('EXIT', 'EM', 'ABC', 'PCCC', 'CO2', 'LED', 'TTBC', 'PVC', 'STK', 'HDPE', 'TNHH', 'MTV', 'CP', 'HT', 'TM', 'DV', 'XD', 'SX', 'XNK', 'KCN', 'KP', 'QL', 'TP.', 'P.', 'Q.', 'TX.', 'TT.')
+function Giu-Nguyen([string]$w) { return ($w -match '\d' -or $w -match '[/=]' -or $VIET_TAT -contains $w.ToUpper().TrimEnd(',', ';')) }
+function Chu-Thuong([string]$s) {
+  # "DAU BAO KHOI DN50" -> "Dau bao khoi DN50": viet thuong, giu so / ky hieu / chu viet tat; chu da co thuong thi giu
+  $s = ([regex]::Replace($s.Normalize([Text.NormalizationForm]::FormC), '\s+', ' ')).Trim()
+  if ($s -cne $s.ToUpper()) { return $s }
+  $o = @($s.Split(' ') | ForEach-Object { if (Giu-Nguyen $_) { $_ } else { $_.ToLower() } })
+  $r = $o -join ' '
+  if ($r.Length) { $r = $r.Substring(0, 1).ToUpper() + $r.Substring(1) }
+  return $r
+}
+function Chu-Ten([string]$s) {
+  # ten nguoi / don vi: "CONG TY TNHH MTV BAO BI KHANG NGUYEN" -> "Cong ty TNHH MTV Bao Bi Khang Nguyen"
+  $s = ([regex]::Replace($s.Normalize([Text.NormalizationForm]::FormC), '\s+', ' ')).Trim().TrimEnd('.')
+  if ($s -cne $s.ToUpper()) { return $s }
+  $o = @($s.Split(' ') | ForEach-Object { if (Giu-Nguyen $_) { $_ } elseif ($_.Length) { $_.Substring(0, 1) + $_.Substring(1).ToLower() } })
+  $r = ($o -join ' ') -replace '^Công Ty ', 'Công ty ' -replace '^Công ty Cổ Phần ', 'Công ty Cổ phần '
+  return $r
+}
+$TU_HANH_CHINH = @('thửa', 'đất', 'số', 'tờ', 'bản', 'đồ', 'phường', 'xã', 'quận', 'huyện', 'tỉnh', 'thị', 'trấn', 'đường', 'khu', 'phố', 'ấp', 'thôn', 'lô', 'cụm', 'công', 'nghiệp', 'thành')
+function Chu-DiaChi([string]$s) {
+  # "THUA DAT SO 905, PHUONG TAN KHANH, TP. HO CHI MINH" -> "Thua dat so 905, phuong Tan Khanh, TP. Ho Chi Minh"
+  $s = ([regex]::Replace($s.Normalize([Text.NormalizationForm]::FormC), '\s+', ' ')).Trim().TrimEnd('.')
+  if ($s -cne $s.ToUpper()) { return $s }
+  $o = @($s.Split(' ') | ForEach-Object {
+      $w = $_.ToLower()
+      if (Giu-Nguyen $_) { $_ } elseif ($TU_HANH_CHINH -contains $w.TrimEnd(',')) { $w } elseif ($w.Length) { $w.Substring(0, 1).ToUpper() + $w.Substring(1) } })
+  $r = $o -join ' '
+  return $r.Substring(0, 1).ToUpper() + $r.Substring(1)
+}
+
+function Ghi-Sheet($ws, $rows, [string]$ten) {
+  $ws.Name = $ten
+  $nc = $rows[0].Count
+  $a = New-Object 'object[,]' $rows.Count, $nc
+  for ($i = 0; $i -lt $rows.Count; $i++) { for ($j = 0; $j -lt $nc; $j++) { $a[$i, $j] = $rows[$i][$j] } }
+  $ws.Range('A1').Resize($rows.Count, $nc).Value2 = $a
+  $ws.Rows.Item(1).Font.Bold = $true
+  $ws.UsedRange.Columns.AutoFit() | Out-Null
+  $ws.UsedRange.WrapText = $false
+}

@@ -20,16 +20,22 @@ Mẫu gốc: `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\6. FILE CAD MẪU\3. 
 - `04_KIEM_THU/chay_thu.ps1`: ca đủ hệ thống (7 kiểm) + ca bỏ SPRINKLER, BOM (3 kiểm) ĐẠT (17/12). Soát bản in 1.2 VLĐV: đúng bố cục, khối ký 3 bên.
 - README, skill `tkpccc-hsnt`, dòng bảng module CLAUDE.md, STRUCTURE, .gitignore O&M.
 
+- 18/12 (người dùng gửi form thật): KHOI_LUONG_MAU.xlsx đổi sang form "THỐNG KÊ THIẾT BỊ PCCC" của người dùng (HẠNG MỤC | STT | TÊN THIẾT BỊ | các khu | TỔNG;
+  CHỮA CHÁY tự tách vách tường / sprinkler / bơm theo tên). `doc_ban_ve.ps1` đọc PDF hoàn công (pdftotext) ⇒ THONG_TIN_TU_BAN_VE.xlsx; `lap_hsnt -BanVe`.
+  Khối ký: tên đơn vị bỏ thụt lề âm, tên người ký căn giữa, dòng bảng ký không tách trang. Chạy thật công trình Bao Bì Anh Trị (Nhà xưởng bao bì) đạt, không sót ô.
+  Kiểm thử 3 ca đạt (ca 3 cần `-BanVe <pdf>`).
 ## BÀI HỌC (đừng lặp)
 - Đường dẫn từ Join-Path là PSObject: đưa thẳng vào Word COM (SaveAs2/Open) thì TREO. Luôn `[string]$path`.
-- PowerShell không phân biệt hoa thường: `$q` trùng `$Q`. Biến luật là `$QUYTAC`, biến lặp `$qr`.
+- PowerShell không phân biệt hoa thường: `$q` trùng `$Q`, `$vai` trùng `$VAI` (lặp lại 18/12!). Đặt tên biến khác hẳn.
+- pdftotext không mở đường dẫn có dấu ⇒ chép PDF sang %TEMP%. Regex Multiline `$` vướng `\r` ⇒ bỏ `\r` khỏi chữ PDF trước.
 - `-ne`/`-eq` coi 2 kiểu Unicode là bằng nhau ⇒ dùng `[string]::Equals(...,Ordinal)`.
 - Văn bản mẫu trộn Unicode dựng sẵn và tổ hợp (trong cùng 1 cụm) ⇒ chạy Dung-San trước mọi luật.
 - Đoạn cuối trong ô bảng không `Range.Delete()` được ⇒ xoá chữ rồi xoá dấu kết đoạn phía trước.
 - Chạy thử Word COM bằng `Start-Process powershell ... -RedirectStandardOutput` + `WaitForExit(timeout)` rồi kill WINWORD mình mở (StartTime gần đây), tránh treo phiên.
 
 
-## VIỆC KẾ (khi người dùng gửi Excel thật)
-1. Chạy: `powershell -ExecutionPolicy Bypass -File 13_HSNT\03_SCRIPTS\lap_hsnt.ps1 -KhoiLuong <kl.xlsx> -ThongTin <tt.xlsx>` ⇒ `12_KET_QUA\HSNT_<tên CT>\`.
-2. Soát bản in vài biên bản (Word ⇒ PDF). Lỗi văn còn biết: khi bỏ mục, số/chữ thứ tự mục có thể nhảy cóc; 2.1 phần tường thuật trộn báo cháy + đèn; cột ký TC có chữ tràn lề trái nhẹ (ô mẫu gốc).
-3. Người dùng sửa mẫu: sửa thẳng `01_MAU_BIEN_BAN/*.docx` (giữ ô {{...}}), hoặc sửa `quy_tac_mau.json` rồi `tao_mau.ps1 -Goc <mẫu gốc>` dựng lại.
+## VIỆC KẾ
+1. Người dùng soát 4 biên bản mẫu đã gửi (1.2, 1.6, 2.1, Báo cáo KQ) của `12_KET_QUA/HSNT_Nhà xưởng bao bì/`; sửa theo góp ý.
+2. Còn biết: danh xưng Ông/Bà không đọc được từ PDF (mặc định Ông); NGAY_NT không có trên bản vẽ; QUY_MO chỉ có diện tích sàn khu có bảng tính bình
+   (thiếu tầng 2 nhà phụ trợ, số tầng, chiều cao); tên người ký trong bảng ký lệch dòng nhau (mẫu gốc); số/chữ mục nhảy cóc khi bỏ mục; 2.1 tường thuật trộn báo cháy + đèn.
+3. Có thể: đọc zone thật từ sơ đồ nguyên lý báo cháy (hiện câu báo cháy chia theo khu, không theo zone).
