@@ -79,6 +79,14 @@ duyệt" khỏi ca chụp trạng thái.
   cậy có sẵn; báo người dùng tự đặt rồi mới chạy.
 - Máy không có Python: công cụ 8 bản dùng bản node `12_KET_QUA/KHOI_CUNG_12_12/moc_A/ban.js` + `chay8.sh`.
 - Cây chung nhiều phiên: agent viết mã trong worktree tạm, trả BẢN VÁ (`git apply --check` trước khi áp), phiên điều phối áp + commit sau khi kiểm đạt.
+- Thử cổng NETLOAD (18/12): đọc registry `HKCU:\Software\Autodesk\AutoCAD\R24.0\ACAD-*\Profiles\*\Variables` (`TRUSTEDPATHS`, `SECURELOAD`), rồi chạy
+  accoreconsole với kịch bản một dòng NETLOAD (`C:\TKPCCC_THU\b4\cong.scr`). Gọi accoreconsole bằng PowerShell `Start-Process`; gọi từ Git Bash thì
+  `/s`, `/l` bị đổi thành đường dẫn, chỉ in "Usage". Bộ thử build vào `C:\TKPCCC_THU\tkpccc_*` (thư mục tin cậy người dùng chọn), không còn `%TEMP%`.
+- Công cụ 8 bản: `sh 12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh <tên> [gốc cây mã]` (tự chép kit vào `C:\TKPCCC_THU\b4`, số chuẩn `moc_A/ref16p/`,
+  mọi bản phải "Y HET"). Đo trước / sau: hai ảnh chụp mã bằng `git archive <commit> -- ':(glob)07_CAD/**/*.cs' 03_DU_LIEU/... | tar -x -C <thư mục>`
+  (không worktree, không đụng `.git` cây chung; `git apply` chạy được ngoài repo), "trước" = ảnh + `node moc_A/truoc.js` (chỉ Stopwatch).
+- `chay_thu.ps1` trên cây chung build cả `20_Tinh_PCCC/*/cad` chưa commit của phiên khác (mẫu `??_*\??_*\cad`): ra lỗi lạ thì chạy lại trên ảnh chụp
+  commit (biến `TKPCCC_DU_LIEU` = gốc repo để lấy bản vẽ thật) trước khi kết luận lỗi do mốc mình.
 - Nút SP: lõi bấm điểm có sẵn là `PCCC_DIENTICH` (thêm từ khoá `Vung` vẽ lên `PCCC_VUNG`), không cần lệnh mới.
 
 ## Không làm
