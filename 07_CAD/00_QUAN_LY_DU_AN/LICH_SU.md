@@ -1474,3 +1474,13 @@ Chưa kiểm được gì: accoreconsole trên máy này không nạp DLL (`SECU
 trong kịch bản bị auto mode chặn (thiết lập an ninh) ⇒ dừng, chờ người dùng tự đặt. Máy không có Python: `ban.py` viết lại bằng node (`moc_A/ban.js`).
 Bản vá CHƯA áp vào cây, CHƯA commit. Push 18/12 đòi đăng nhập trình duyệt, người dùng nói "để sau". Lời dặn 18/12 (95 % cửa sổ 5 giờ cũng gom skill nhỏ + phiên nhánh)
 đã vào `CLAUDE.md` (commit `4e769d3`). Việc kế: `TIEN_DO.md` mục 18/12.
+
+## 2026-12-18 (trưa) — Mốc A chặn treo: cổng NETLOAD mở, đo 8 bản xong; bộ thử dừng vì máy không Python
+Người dùng đã tự gõ `TRUSTEDPATHS` (registry: `= D:\TOOL\lisp;C:\TKPCCC_THU\...`, `SECURELOAD = 1`). Accoreconsole NETLOAD `C:\TKPCCC_THU\b4\TKPCCC.Cad.dll` đạt.
+Đo 8 bản train (17 tầng, có `hop`, chạy một mình) bằng `12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh`: bản vá "Y HET" số 16p 8/8, bản "trước" (chỉ Stopwatch)
+và "sau" cho vùng + log y hệt; dựng phòng cộng 13 065 ms trước / 13 327 ms sau (`ThuNet` 2486 / 2526, `DungNenKhoi` 9059 / 9303), lớn nhất trường học
+7712 đối tượng 2,4 s. Lọc khung mọi cấp block không đổi số vùng ⇒ giữ; ngưỡng `PCCC_RAI` gõ tay giữ 25 000 đối tượng, cạnh khung 250 m.
+Sửa công cụ so `moc_A/ban.js` (ngoài repo): file chuẩn CRLF làm mọi bản báo "log khac" giả, đổi sang `split(/\r?\n/)`.
+CHƯA xong: `chay_thu.ps1` dừng ở dòng 173 ("Cannot index into a null array") sau 28 ca ĐẠT vì máy không có Python (bộ thử gọi `python -I pdf_ti_le.py`);
+`thu_mcp.ps1`, `thu_gui.ps1`, `cad-review` chưa chạy; mã mốc A (6 file + 3 file bộ thử) vẫn CHƯA commit trên cây chung. Ngữ cảnh phiên điều phối 41 % ⇒
+ghi sổ, thêm bài học vào skill `tkpccc-chon-vung`, chuyển phiên nhánh làm nốt. Việc kế: `TIEN_DO.md` mục 18/12, "VIỆC KẾ mốc A".
