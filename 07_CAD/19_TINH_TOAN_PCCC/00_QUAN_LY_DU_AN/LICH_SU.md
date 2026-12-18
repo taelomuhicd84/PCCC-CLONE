@@ -120,3 +120,11 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Sổ sách: `19/README.md` thêm bảng "Đã có mã" (05 + 10); skill nhỏ mới `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md` (runbook: đọc gì, nơi viết mã,
   test tổng, cách merge, thêm phép tính mới, bài học; có `model: opus`, `effort: high` vì `kiem_lien_ket` bắt frontmatter skill module); TIEN_DO viết lại mục ▶.
 - Báo người dùng: 17 câu 9.3, GHI CHÚ để lại review vòng 2, thử tay UI 7.6, tích hợp file chung 9.2 (chờ phiên báo cháy rảnh).
+
+## 2026-12-18 tối (máy HP) — người dùng chốt 17 câu 9.3 (việc 5 xong)
+- Báo người dùng 17 câu `KE_HOACH_THUY_LUC.md` 9.3 + việc treo; người dùng trả lời (giữ 1, 2, 3, 7, 8, 11, 15, 16; sửa A_1 #4; #5 đổi sang m ở kết quả cuối; #6 không
+  sửa web; #9 K theo block / ghi chú, mặc định 5,6, có khu sửa K; #12, #17 chữa cháy ngoài nhà chỉ một vài hạng mục theo QCVN 10:2025/BCA; #13 bỏ 20_ khỏi build;
+  #14 mạch vòng chia ½). Hỏi thêm 2 điểm: #5 hệ số **1 MPa = 100 m**; #10 **giữ xiên, cho chọn góc** (tham số `TL_SD_GOC`, `TL_SD_HE_SO` đã có ⇒ không sửa mã).
+- Ghi nguyên ý + cách làm vào `KE_HOACH_THUY_LUC.md` cuối 9.3; TIEN_DO mục ▶: đợt C (C1 #4 + #5, C2 QCVN 10 ngoài nhà, C3 K, C4 vòng ½ Q, C5 bỏ 20_ + tích hợp 9.2).
+- Soát cho C5: phần tích hợp 20_ chưa commit (14/12) nằm ở `Lenh.cs`, `KhoiDongUi.cs`, `PackageContents.xml`, `build.bat`, `07_CAD/README.md`, `HUONG_DAN_SU_DUNG.md`;
+  20_ và 19_ không trùng lệnh, không trùng thành viên `Lenh` (build cây chính có cả hai vẫn ổn về tên; chưa biên dịch thử cây chính).

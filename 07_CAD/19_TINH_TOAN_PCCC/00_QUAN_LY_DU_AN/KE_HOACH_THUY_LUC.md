@@ -1610,6 +1610,20 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 16. Bơm nhiều phương án (Lưu phương án, lấy max Q, max PB) thay cho "nhóm theo tầng" tự động: đủ dùng?
 17. Q bơm = max(Q_CT + QVT, Q_yc + số tia·2,5) + Q tăng thêm H.2.3 + Q ngoài: đúng cách cộng Q ngoài (cộng vào cả hai nhánh, khác lõi web chỉ cộng nhánh tối thiểu)?
 
+**NGƯỜI DÙNG CHỐT 18/12 tối (THẮNG mặc định trong ngoặc ở trên; nguyên ý trả lời + cách làm):**
+- Giữ mặc định: #1 "đúng" (loại ống + hàng B.2), #2 giữ cục bộ 20 %, #3 giữ cách tính vòi, #7 giữ Ω_max mức CẢNH BÁO, #8 "trước mắt giữ" (một tủ bất lợi),
+  #11 xác nhận ký hiệu nhiều tầng, #15 làm tròn LÊN đúng, #16 bơm nhiều phương án đủ.
+- #4 "Sửa": `A_1 = 0,001108` ⇒ `0,01108` (Bảng B.1 DN50) ở mọi file mẫu / vi_du + đáp số ca thử theo.
+- #5 "Đổi sang m ở mục tính toán kết quả cuối cùng" + hỏi thêm: hệ số **1 MPa = 100 m**. Tính bên trong bằng MPa; bước kết quả cuối (PB, cột áp bơm) in thêm m
+  với hệ số 100. Áp cho cả chế độ tính nhanh (`LoiTs.M_MPA` đang 101,972 như web) ⇒ lệch web ≈ 2 % ở số m (chấp nhận, xem #6).
+- #6 "không": KHÔNG sửa đồng bộ lõi web `thuy_luc.ts` / SKILL-PCCC-NEW.
+- #9: K lấy theo block (thuộc tính) HOẶC ghi chú trên bản vẽ; không có thì mặc định K 5,6 (+ cảnh báo). Khung tính toán có KHU SỬA K (sửa K từng đầu / nhóm đầu).
+- #10 hỏi thêm: "giữ xiên, cho chọn góc" ⇒ trục đo xiên một trục nghiêng; góc + hệ số chọn được = tham số `TL_SD_GOC` (0–90°), `TL_SD_HE_SO` ĐÃ CÓ (thẻ Tham số).
+- #12 "Đúng" (chung bơm, cộng Q bơm, 3 h) NHƯNG chữa cháy ngoài nhà chỉ bắt buộc cho MỘT VÀI hạng mục: theo QCVN 10:2025/BCA ⇒ chỉ cộng Q ngoài khi công trình thuộc diện
+  (tra nguyên văn QCVN 10:2025/BCA, nút ? ghi diện + căn cứ). #17: như #12 — cách cộng Q ngoài làm theo QCVN 10:2025/BCA (tra nguyên văn trước khi đổi).
+- #13 "Bỏ khỏi build": `07_CAD/20_Tinh_PCCC` không vào plugin; `19_` thay thế (trang "Tính PCCC" mở `PCCC_TINHTOAN`).
+- #14 "Mạch vòng là chia 1/2": quy ước B.2.12 (½ Q mỗi nửa) cho MỌI cấu hình vòng, kể cả khối nhiều vòng (thay giải mạng phân lưu thật làm mặc định).
+
 ---
 
 ## 10. Nhật ký phản biện 07/12
