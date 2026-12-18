@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); VIỆC KẾ: mốc C (cổng hồi quy đa giác)
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) ĐANG DỞ 18/12 ~16:05 (cổng chạy được, CHƯA siết, CHƯA review); VIỆC KẾ: làm nốt mốc C
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -25,7 +25,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
 - Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55) · C cổng hồi quy đa giác —
-  CHƯA · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
+  ĐANG DỞ (18/12 ~16:05: cổng chạy được + đã commit, CHƯA siết, CHƯA review; mục "18/12 ~16:05" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
   đếm), `Rai.cs` (khung bắt buộc, hạn giờ, in "N đối tượng, khung W × H", ngưỡng), `10_TIEN_ICH/cad/TienIch.cs` (`PCCC_DIENTICH` từ khoá `Vung`),
@@ -140,6 +140,42 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   nhánh `Cau.cs` trên AutoCAD thật, lọc trong block xoay / tỉ lệ lệch, các pha `DungNenKhoi` không điểm dừng (`KhoiCung.cs:92-105`).
 - VIỆC KẾ (18/12 ~13:55; cửa sổ 5 giờ 99 %, reset 15:00 giờ máy ⇒ phiên nhánh fresh hẹn 15:05): **mốc C** (cổng hồi quy đa giác; runbook skill
   `tkpccc-chon-vung`; máy không Python ⇒ script so IoU bằng node hoặc PowerShell) ⇒ NỢ mốc A (f) 1–5 ⇒ D ⇒ B ⇒ E.
+- 18/12 ~16:05 (phiên điều phối mốc C; `cad-lap-trinh` một lượt ≈ 16 phút) — **mốc C CHƯA XONG: cổng chạy được, mã đã commit; CÒN siết cổng, dòng
+  `README.md`, `cad-review`** (dừng vì ngữ cảnh phiên 46 %, luật 40 %):
+  (a) Baseline sau lần gộp `0d33572` (16 commit phiên Tính toán PCCC), TRƯỚC khi sửa: `chay_thu.ps1` 319 dòng ĐẠT / 6 LỖI / 5 BỎ QUA, tới hết file; 6 tên
+  LỖI y hệt `moc_A/thu_sau2.log` (log `12_KET_QUA/KHOI_CUNG_12_12/moc_C/thu_truoc.log`; đếm dòng có chữ `DAT`, agent đếm cách khác ra 318).
+  (b) Thêm `04_KIEM_THU/cong_vung.cjs` (`.cjs` vì `package.json` gốc đặt `"type":"module"`; tự build như `chay_thu.ps1` vào
+  `C:\TKPCCC_THU\tkpccc_cong_vung`, mỗi DWG một accoreconsole; cờ `--tu_thu`, `--dll <file>`, `--ghi_chup`) và `04_KIEM_THU/cong_vung/dap_an.json`
+  (ngưỡng IoU 0,9; nhóm `duyet` 5 ca, đích giữ nguyên như nguồn `train/dich.py` + `vung_mau_nguoi_dung.json`; nhóm `chup` 12 tầng còn lại của 8 bản =
+  kết quả máy 18/12, CHƯA ai xem). Sửa `06_VE_TU_DONG_AI/cad/Spec.cs`: `doc gi:"vung"` thêm cờ `du_dinh:true` (trả đủ đỉnh; mặc định vẫn 12, bị cắt
+  thì nay thêm `dinh` = tổng số đỉnh), `01_TRI_THUC_VE/TU_VUNG.md` dòng `doc`, `chay_thu.ps1` ca "doc vung 16 dinh" (ca `cat:true` cũ đổi chỉ số
+  `doc` 3 ⇒ 5). KHÔNG đổi lõi nhận vùng. Báo cáo agent: `12_KET_QUA/KHOI_CUNG_12_12/moc_C/bao_cao.md`.
+  (c) Lệnh cổng (từ gốc repo): `node 07_CAD\04_KIEM_THU\cong_vung.cjs`. Phiên điều phối tự chạy lại ~16:00: 78 giây, mã thoát 0, `TONG duyet: DAT 5
+  LOI 0 BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0`. Bảng `duyet`: karaoke T1 14/14, L1 14/14, Hoàng Yến T1 23/26 (3 LỆCH IoU 0,512 / 0,794 / 0,822),
+  **HA2 T2 14/14 (đích runbook 13/14)**, nhà phố T1 7/9 (LỆCH bếp 0,264, P.102 0,736; THỪA máy 5,30 m²).
+  (d) **KHÁC ĐÍCH runbook, chưa coi là đạt "bảng đúng đích"**: đích 14 / 14 / 23 / 13 / 7 của sổ đo bằng tiêu chí cũ (|m²| ≤ 0,05 + hộp bao ≤ 60 mm), không
+  phải IoU. KHÔNG có ngưỡng IoU chung nào ra đúng 5 số đó: HA2 13/14 cần ngưỡng > 0,985 (khu X 74,93 / 73,71), nhà phố 7/9 cần ≤ 0,933. IoU tốt nhất
+  từng vùng đích chia hai cụm ≤ 0,822 và ≥ 0,933 ⇒ agent đặt 0,9. HA2 ra 14 vì khu X IoU 0,985 (người dùng 15/12 đã chốt khu X máy đúng). Nhà phố
+  7/9 TRÙNG SỐ nhưng khác nghĩa: tiêu chí cũ trên máy nay ra **6/9**; cổng đếm P.giặt (đích 3,71 / máy 3,46, IoU 0,933) là KHỚP dù đây là lệch đã
+  biết (mốc D). CHƯA tra vì sao 16/12 ghi 7/9 mà nay tiêu chí cũ ra 6. Yếu điểm: ngưỡng 0,9 ⇒ vùng hỏng < 10 % không bị bắt, kể cả nhóm `chup`
+  ⇒ CHƯA đủ nhạy để làm cổng hồi quy.
+  (e) Kiểm sau sửa (agent chạy, phiên điều phối đếm lại log): `chay_thu.ps1` 320 dòng ĐẠT / 6 LỖI / 5 BỎ QUA (`moc_C/thu_sau.log`; +1 = ca mới, 6 tên
+  LỖI như trước); `thu_mcp.ps1` `TAT CA DAT` (`moc_C/thu_mcp.log`); tự thử IoU 5/5; nhánh `BO QUA` (thiếu DWG) và `LOI` (nâng `dich`) đã thử bằng sửa
+  tạm đáp án. CHƯA: `cad-review`, `build.bat`, `thu_gui.ps1` (không đổi `ui/`), 5 ca PDF (máy không Python), polyline có cung (so như dây cung).
+  (f) Thứ tự sau mốc C: phiên `local_78184fe9` ("CAD mốc A: chặn treo") chuyển lời 18/12: nó hỏi "Sửa nợ khung ± 30 m sau mốc C ... hay sửa ngay
+  trước C?", người dùng trả lời nguyên văn "Sau mốc C" TRONG PHIÊN ĐÓ (transcript phiên đó có tin riêng "Sau mốc C"; người dùng không gõ ở phiên
+  mốc C; phiên `local_b96f9fcc` nói trong phiên nó người dùng chưa trả lời). ⇒ C ⇒ nợ A (nợ 1 khung ± 30 m trước) ⇒ D ⇒ B ⇒ E.
+- VIỆC KẾ (18/12 ~16:05, phiên nhánh fresh; mã giao `cad-lap-trinh`, lệnh AutoCAD MỘT MÌNH; đọc skill `tkpccc-chon-vung` mục "Bài học mốc C"):
+  1. Siết cổng, chỉ sửa `cong_vung.cjs` + `dap_an.json` (không đổi plugin): nhóm `chup` GIỮ khi số vùng bằng nhau và mọi vùng IoU ≥ 0,995, không
+  thì `DOI`; nhóm `duyet` mỗi vùng đích lưu `iou` đo 18/12, nay tụt > 0,005 ⇒ dòng `TUT` + ca `LOI` (mã thoát 1), tăng > 0,005 ⇒ `TANG` (báo cập
+  nhật đáp án); lưu số vùng THỪA từng ca, nhiều hơn ⇒ `LOI`; vùng khớp IoU < 0,99 in `KHOP YEU` (P.giặt, khu X). Thử nhánh `TUT` bằng sửa tạm.
+  Tra nhà phố: in 9 vùng đích (m² đích / máy / IoU), so `moc_A/ref16p/ban_nhapho.md` và mục 16/12 để biết vì sao tiêu chí cũ 7 ⇒ 6; ghi đích
+  cuối cùng kèm lý do, không sửa đích cho khớp máy.
+  2. Thêm 1 dòng `07_CAD/README.md` cho `04_KIEM_THU/cong_vung.cjs` + `cong_vung/` (README đang có diff phiên khác: chỉ commit phần mình bằng
+  `git apply --cached`). Skill mục "Kiểm trước khi báo xong" thêm lệnh cổng.
+  3. `cad-review` MỘT lần (diff các file mốc C từ `0d33572`): 0 CHẶN ⇒ ghi "C — XONG" ở Sổ mốc + `LICH_SU.md`; đổi plugin thì chạy lại
+  `chay_thu.ps1` (320 / 6 / 5) + `thu_mcp.ps1`.
+  4. Rồi NỢ mốc A (f) 1–5 (nợ 1 trước) ⇒ D ⇒ B ⇒ E.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

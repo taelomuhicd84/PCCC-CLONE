@@ -825,7 +825,11 @@ $adG[5] = @(24003, 13000)
  '{"op":"net","l":"PCCC_VUNG","p":[[30000,0],[50000,0],[50000,15000],[30000,15000],[30000,0]]},{"op":"doc","gi":"vung","hop":[29000,-1000,51000,16000]},' +
  # doc "cat":true (27/11, TESTBCHAY T2 tuong ngan WC 349515..349715 dai qua hop soi): mac dinh chi tron hop nen bo sot tuong, cat thi thay.
  '{"op":"net","l":"KT_CAT","kin":true,"p":[[60000,0],[60200,0],[60200,6000],[60000,6000]]},' +
- '{"op":"doc","gi":"dt","l":"KT_CAT","hop":[59500,2000,60700,3000]},{"op":"doc","gi":"dt","l":"KT_CAT","hop":[59500,2000,60700,3000],"cat":true}]}') |
+ '{"op":"doc","gi":"dt","l":"KT_CAT","hop":[59500,2000,60700,3000]},{"op":"doc","gi":"dt","l":"KT_CAT","hop":[59500,2000,60700,3000],"cat":true},' +
+ # doc vung "du_dinh" (cong_vung.cjs 18/12): vung 16 dinh (8 x 6 m tru 3 khac 1 x 1 = 45 m2): mac dinh 12 dinh + "dinh":16, du_dinh tra du 16.
+ '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[70000,20000],[78000,20000],[78000,26000],[77000,26000],[77000,25000],[76000,25000],[76000,26000],[75000,26000],' +
+ '[75000,25000],[74000,25000],[74000,26000],[73000,26000],[73000,25000],[72000,25000],[72000,26000],[70000,26000]]},' +
+ '{"op":"doc","gi":"vung","hop":[69000,19000,79000,27000]},{"op":"doc","gi":"vung","hop":[69000,19000,79000,27000],"du_dinh":true}]}') |
   Set-Content -Encoding ascii "$T\gon.json"
 @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kt.dwg`"",
   'PCCC_SPEC', "$T\kt.json", 'PCCC_SPEC', "$T\kt_dat.json", '-LAYER', 'M', 'ADIM_L', '', '_.ZOOM', '_E', 'OSMODE', '0',
@@ -878,8 +882,11 @@ Kiem ($kgon -and @($kgon.vung_tu_dong).Count -eq 1 -and $kgon.vung_tu_dong[0].di
   "Lam gon vung (nguoi dung 16/11): hoc tran, buoc tuong, khac cot, go cua lap ra duong ngoai, giu loi thang: 6 dinh 290,55 m2 ($($kgon.vung_tu_dong | ConvertTo-Json -Compress -Depth 3))"
 $vgKin = @(if ($kgon -and $kgon.doc) { $kgon.doc[0].ds })  # @() ngoai: if tra 1 phan tu thi PowerShell 5 bo mang
 Kiem ($vgKin.Count -eq 1 -and $vgKin[0].m2 -eq 300) "PCCC_VUNG ve ve dung diem dau ma Closed = 0 van la vung kin 300 m2 ($($vgKin | ConvertTo-Json -Compress -Depth 3))"
-Kiem ($kgon -and @($kgon.doc).Count -eq 3 -and $kgon.doc[1].n -eq 0 -and $kgon.doc[2].n -eq 1) `
+Kiem ($kgon -and @($kgon.doc).Count -eq 5 -and $kgon.doc[1].n -eq 0 -and $kgon.doc[2].n -eq 1) `
   "doc cat:true tra tuong dai vuot hop soi, mac dinh (tron hop) khong tra ($(if ($kgon) { $kgon.doc | ConvertTo-Json -Compress -Depth 2 }))"
+$v16 = @(if ($kgon -and @($kgon.doc).Count -eq 5) { $kgon.doc[3].ds; $kgon.doc[4].ds })
+Kiem ($v16.Count -eq 2 -and @($v16[0].p).Count -eq 12 -and $v16[0].dinh -eq 16 -and @($v16[1].p).Count -eq 16 -and $null -eq $v16[1].dinh -and $v16[1].m2 -eq 45) `
+  "doc vung 16 dinh: mac dinh 12 dinh + dinh 16, du_dinh tra du 16 dinh, 45 m2 ($(@($v16 | ForEach-Object { '' + @($_.p).Count + '/' + $_.dinh + '/' + $_.m2 }) -join ' '))"
 Kiem ($out3 -match 'PCCC_DAYBC he=thuong tin_hieu=10 m=[\d.]+ dtcd=1 chuong=2 m_chuong=[\d.]+ xeo=0') `
   'PCCC_DAYBC he thuong: 1 duong qua 9 dau bao + nut nhan, 1 dien tro cuoi day, chuong 1 duong rieng, khong doan xeo'
 Kiem ($out3 -match 'PCCC_DAYBC he=dia_chi tin_hieu=9 m=[\d.]+ dtcd=1 chuong=2 m_chuong=[\d.]+ vong=4 m_vong=[\d.]+ xeo=0 \(t') `

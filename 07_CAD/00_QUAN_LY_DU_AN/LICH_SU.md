@@ -1502,3 +1502,11 @@ kb5 thật = 2 đối tượng, khung 298 × 1172 m ⇒ `Rai.cs` bỏ điều ki
 `cad-review`: 0 CHẶN, 5 NÊN SỬA chưa sửa (khung ± 30 m đổi kết quả phòng lớn khi thiếu `hop`; `ThuNet` không Dispose khi `KiemEsc` ném; MCP hết giờ
 chưa trả "đang chạy gói trước" khi gói chiếm luồng UI; 2 ca mới kiểm lỏng; `C:\TKPCCC_THU` viết cứng): ghi ở `TIEN_DO.md` mục 18/12 (f).
 Đính chính: ca (b) trên HEAD không "treo", kịch bản hết câu trả lời ở dấu nhắc. Cửa sổ 5 giờ 99 % ⇒ commit, push, phiên nhánh fresh hẹn 15:05 làm mốc C.
+
+## 2026-12-18 (~16:05) — mốc C cổng hồi quy đa giác: cổng chạy được, CHƯA xong
+Baseline sau lần gộp `0d33572`: `chay_thu.ps1` 319 dòng ĐẠT / 6 LỖI cũ / 5 BỎ QUA. `cad-lap-trinh` thêm `04_KIEM_THU/cong_vung.cjs` +
+`04_KIEM_THU/cong_vung/dap_an.json` (5 ca `duyet`, 12 ca `chup`), cờ `du_dinh:true` cho `doc gi:"vung"` (`Spec.cs`, `TU_VUNG.md`, 1 ca `chay_thu.ps1`).
+Lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` (78 giây): karaoke T1 14/14, L1 14/14, Hoàng Yến 23/26, HA2 T2 14/14 (đích sổ 13/14), nhà phố 7/9;
+`chup` 12 GIỮ. Sau sửa: `chay_thu.ps1` 320 / 6 / 5 (không thêm lỗi), `thu_mcp.ps1` `TAT CA DAT`. Chưa đạt: không ngưỡng IoU chung nào ra đúng 5 số
+đích (đích đo bằng m² + hộp bao); nhà phố tiêu chí cũ nay 6/9; ngưỡng 0,9 không bắt hồi quy < 10 %. Chưa `cad-review`, chưa dòng `README.md`.
+Dừng vì ngữ cảnh phiên 46 %: ghi sổ, bài học vào skill `tkpccc-chon-vung`, commit, push, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục "18/12 ~16:05".
