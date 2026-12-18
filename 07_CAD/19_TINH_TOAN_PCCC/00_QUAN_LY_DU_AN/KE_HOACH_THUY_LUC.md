@@ -177,7 +177,7 @@ Bản đồ file cho `19/README.md`: W6 viết khối bản đồ `05_NEN_TANG_T
   ⇒ `BocKhoiLuong` không đếm. Sơ đồ KHÔNG chèn block thư viện (`SPR_DAU_*`) để không bị thống kê là thiết bị thật: ký hiệu vẽ bằng Line.
   Tên layer sơ đồ viết ĐỦ dạng hằng chuỗi (`"PCCC_TT_SD_ONG_KHAC"`, `"PCCC_TT_SD_ONG_DN" + dn`): `Net3/KyHieu3/Nhan3/VungDaGiac3.Lop` = TÊN LAYER ĐỦ (PB cad N1).
 - XData app `TKPCCC_TT` (plugin mới có `TKPCCC_DAM`). Mỗi bản ghi = các chuỗi 1000 dạng `khoa=giatri` (số InvariantCulture):
-  gán dữ liệu: `z=3.2` (m so với SÀN tầng, hoặc tuyệt đối khi `TL_Z_THAT` = tuyệt đối), `dn=50`, `k=4.2549` (dạng lõi), `kt=13190` (K_T ghi đè, chỉ đặt bằng tay/script —
+  gán dữ liệu: `z=3.2` (m LUÔN so với SÀN tầng, ống và đầu phun; `TL_Z_THAT` chỉ áp cho Z thật Position.Z — sửa 18/12), `dn=50`, `k=4.2549` (dạng lõi), `kt=13190` (K_T ghi đè, chỉ đặt bằng tay/script —
   quét đọc vào `DoanTho.KtGhiDe`), `dung=OD1`, `bo=1`; sơ đồ: `sodo=thuyluc` + `pa=<tên phương án>` (rỗng ⇒ `chinh`).
 - Biến môi trường mới: `TKPCCC_TT_DIR` (thư mục gốc chứa `01_TRI_THUC_TINH/`, `03_DU_LIEU_TINH/`), `TKPCCC_TT_THAMSO` (file JSON ghi đè tham số, mục 7.5).
 - Tên lớp đã grep không trùng: SoVn, ChuVn, ThamSo, NguonSo, MucDat, BuocTinh, PhepKiem, BangKq, SoTinh, MdHtml, ThuyetMinhHtml, TimDuLieu, DocJson, MoHinh3D,
@@ -255,6 +255,7 @@ namespace TKPCCC.TinhToan
         public List<PhepKiem> Kiem = new List<PhepKiem>();
         public List<BangKq> Bang = new List<BangKq>();
         public List<string> GhiChu = new List<string>();
+        public string LuuYDau = "";   // 18/12: khối lưu ý in ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào"); "" = không in. Tính nhanh dùng cho ghi chú khác biệt mục 1.3
         public byte[] AnhPng; public string ChuThichAnh;
         public BuocTinh ThemBuoc(string nhom, string ten, string congThuc, string kyHieu, string thaySo, string ketQua, string donVi, string canCu);
         public PhepKiem ThemKiem(string ten, string dieuKien, string giaTri, bool dat, bool chiCanhBao, string canCu); // dat ⇒ Dat; không ⇒ CanhBao|KhongDat
@@ -310,7 +311,8 @@ namespace TKPCCC.TinhToan
     }
 
     // ---------- MoHinh3D.cs ---------- (toạ độ m, Z hướng lên; Lop = TÊN LAYER ĐỦ, CAD dùng thẳng; GDI bỏ qua)
-    public class Net3 { public double X1, Y1, Z1, X2, Y2, Z2; public string Lop = ""; public short Mau = 7; public bool Dam; public string Nhan = ""; }
+    public class Net3 { public double X1, Y1, Z1, X2, Y2, Z2; public string Lop = ""; public short Mau = 7; public bool Dam; public string Nhan = "";
+        public string Ma = ""; }   // 18/12: Nhan = chữ vẽ ("DN50", mục 5.2); Ma = nhãn dòng bảng ĐOẠN ("1-2") để khung 3D nối với bảng; "" = không nối
     public class KyHieu3 { public double X, Y, Z; public string Loai = ""; /* "DAU_XUONG" "DAU_LEN" "DAU_NGANG" "NGUON" "HONG" "ONGDUNG" */ public string Lop = ""; public short Mau = 7; public bool Dam; }
     public class Nhan3 { public double X, Y, Z; public string Chu = ""; public string Lop = ""; public short Mau = 7; public bool KhungTron; /* vòng tròn quanh số nút */ }
     public class VungDaGiac3 { public List<double[]> Dinh = new List<double[]>(); /* {x,y,z} */ public string Lop = ""; public short Mau = 2; public string Nhan = ""; }
@@ -419,7 +421,7 @@ namespace TKPCCC.TinhToan
         public void TrucDoXien(double gocDo, double heSoY);    // nút đặt nhanh
         public void VuaKhung();
         public event Action<string> ChonNhan;                  // nhấp trái (không kéo) ⇒ TimGan; khác null ⇒ phát nhãn — PB day-du N2
-        public string TimGan(Point p);                         // Nhan3 KhungTron hoặc trung điểm Net3 có Nhan gần nhất trong 6 px (theo phép chiếu hiện tại); không ⇒ null
+        public string TimGan(Point p);                         // gọi VeGdi.TimGan (thuần, 18/12): Nhan3 KhungTron (số nút) hoặc Ma của Net3 (trung điểm, bỏ Ma rỗng) gần nhất trong 6 px; cách đều ưu tiên nút; không ⇒ null
         public void ToSang(string nhan);                       // tô nổi nút / đoạn có nhãn đó (vòng tròn đỏ), null ⇒ bỏ tô
     }
 }
@@ -439,7 +441,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KtGhiDe = double.NaN; public bool BoQua; public string Layer = "";
         public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
     public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
-        public string NguonK = ""; /* "xdata" "thuoc_tinh" "" */ public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ }
+        public string NguonK = ""; /* "xdata" "thuoc_tinh" "" */ public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */
+        public string NguonZ = ""; /* 18/12: "xdata" | "z" | "" — như DoanTho; ZThatTuyetDoi chỉ áp cho "z" */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
     public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
     public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" */ }
@@ -556,6 +559,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double SaiSoKiemCheo = double.NaN;               // |Q_CT(GGA) − Q_CT(đặc tính đóng)|/Q_CT khi kiểm chéo được (cây / B.2.12, cùng P0)
         public double PNguon, QNguon, PJ;                       // PJ: áp cuối đường ống về bơm, CHƯA cục bộ, CHƯA Z_bơm, CHƯA P_H (so với lõi TS)
         public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;
+        public double PSpNutRe = double.NaN, PHongNutRe = double.NaN; // 18/12, MPa: hai vế so tại nút rẽ j (P(j) = max). Cây / B.2.12: tại SoHong, P_họng = PVT + Σ(a·QVT² + dz) c*→j;
+                                                                     // giải mạng: j = c*, P_sp = áp GGA trước dời đều, P_họng = PVT; tủ ảo: j = nguồn. NaN: không họng / họng riêng
         public string NhanhQbom = "";                           // "Q_CT + QVT" | "Q_yc + QHmin" (nhánh thắng của max, PB tieu-chuan N5)
         public double ApBoDieuKhien = double.NaN, ApHong = double.NaN;
         public double ApTuMax = double.NaN, ApDauMax = double.NaN;  // cận trên áp tĩnh-động ở điểm làm việc của MỌI tủ / MỌI đầu quét được (4.8)
@@ -912,7 +917,7 @@ foreach id in ModelSpace (KiemEsc() mỗi 500 đối tượng):
      ma = MaThietBi(br, bc) (try/catch ⇒ null).  ten = BoDau(TenBlock).ToUpper()
      cụm van: ma == "SPR_VAN_BD" || ma == "SPR_CTDC" ⇒ UngVienNguon += {heHe(Position), t} (PB day-du G5), rồi xét tiếp như block khác
      đầu phun: ma.StartsWith("SPR_DAU_") || xd có "k" || (ma == null && TenKhop(ten, "khoi_dau_phun"))   // chuỗi có "_" cuối: kiem_lien_ket không bắt (3.0)
-        DauTho{X,Y = heHe(Position), Z = xd z | (Position.Z ≠ 0 ? Z·heSo : NaN), Huong: ma kết thúc "_UP" ⇒ 1, "_SIDE" ⇒ 2, khác 0,
+        DauTho{X,Y = heHe(Position), Z = xd z (NguonZ "xdata") | (Position.Z ≠ 0 ? Z·heSo, NguonZ "z" : NaN, ""), Huong: ma kết thúc "_UP" ⇒ 1, "_SIDE" ⇒ 2, khác 0,
                K = xd k ("xdata") | thuộc tính tag ∈ {K, K_FACTOR, HE_SO_K, K_GPM} qua Bang7336.DocK(chu, true) ("thuoc_tinh") | NaN}
      tủ họng: ma == "HVT_TU" || (ma == null && TenKhop(ten, "khoi_tu_hong")) ⇒ HongTho
      ống đứng: layer == "PCCC_TT_ONGDUNG" || xd có "dung" || TenKhop(ten, "khoi_ong_dung") ⇒ OngDungTho{Ten = xd dung, Dn = xd dn}
@@ -922,8 +927,9 @@ foreach id in ModelSpace (KiemEsc() mỗi 500 đối tượng):
   Circle | DBPoint trên layer PCCC_TT_ONGDUNG hoặc có xd "dung" ⇒ OngDungTho (tâm)
   DBText | MText (MText.Text đã bỏ mã định dạng): khớp ^\s*(?:DN|Ø|%%[cC]|D|PHI)\s*(\d{2,3})\s*(?:mm)?\s*$ ⇒ ChuTho{Loai "dn"};
      trên layer PCCC_TT_ONGDUNG ⇒ ChuTho{Loai "ongdung"}
-LaLayerOng(l): L = BoDau(l).ToUpper(); L bắt đầu "PCCC_ONG" ⇒ đúng; tách token theo ký tự ngoài [A-Z0-9]; đúng khi có token ∈ quet.layer_ong_co
-               và không token nào ∈ quet.layer_ong_bo (tránh lỗi 20_ "ONG" khớp "VONG/DONG/HONG": so token nguyên, không so chuỗi con)
+LaLayerOng(l): L = BoDau(l).ToUpper(); tách token theo ký tự ngoài [A-Z0-9]; có token ∈ quet.layer_ong_bo ⇒ SAI (xét TRƯỚC; JSON có "LUON");
+               L == "PCCC_ONG" hoặc bắt đầu "PCCC_ONG_DN" ⇒ đúng; bắt đầu "PCCC_ONG" khác (ONG_LUON ống luồn dây báo cháy…) ⇒ sai;
+               còn lại đúng khi có token ∈ quet.layer_ong_co (so token nguyên, không so chuỗi con — tránh lỗi 20_ "ONG" khớp "VONG/DONG/HONG"). Sửa vòng 1 (14/12).
 TenKhop(ten, khoa): ten (đã bỏ dấu, hoa) chứa một cụm trong quet.<khoa> như từ nguyên (biên là ký tự ngoài [A-Z0-9] hoặc đầu/cuối)
 ```
 Không duyệt block lồng, không đọc Xref, không đọc cote BOP (mục 1.1). Mọi số đếm bỏ qua vào `DuLieuQuet` để hiện thẻ "Số quét được".
@@ -942,12 +948,17 @@ Không duyệt block lồng, không đọc Xref, không đọc cote BOP (mục 1
    |z_1(X) − z_2(X)| ≤ max(0,1; DsNut) và không đoạn nào có NguonZ "xdata" khác nhau ⇒ tạo nút tại X, tách cả hai. Ngược lại (khác cao độ / NoiGiao tắt) ⇒ không nối.
 4. Gắn đầu phun (DauTho, cùng tầng): điểm gần nhất trên mạng (đoạn hoặc nút) theo khoảng cách bằng; > DsDau ⇒ MangOng.DauLe (không tính, có vẽ, CanhBao);
    điểm đó cách nút có sẵn ≤ DsNut ⇒ dùng nút, ngược lại tách đoạn tại hình chiếu. Nút ⇒ Loai DauPhun, K = DauTho.K (NaN ⇒ GiaiMang dùng KMacDinh), Huong, Handle,
-   ZDau = NaN(DauTho.Z) ? nút.Z + dấu(Huong)·ChenhDau : (cao độ theo quy tắc bước 1 của DauTho.Z);  dấu: xuống −1, lên +1, ngang 0 (PB tieu-chuan N18).
+   ZDau = NaN(DauTho.Z) ? nút.Z + dấu(Huong)·ChenhDau : (DauTho.NguonZ == "z" && dv.ZThatTuyetDoi ? Z : CaoSan + Z) — đúng quy tắc bước 1, kể cả cảnh báo
+   "Z thật có thể là cao độ TUYỆT ĐỐI" (báo một lần, sửa 18/12: trước đó XData z của đầu bị hiểu là tuyệt đối);  dấu: xuống −1, lên +1, ngang 0 (PB tieu-chuan N18).
    Nút đã là đầu ⇒ CanhBao "hai đầu trùng chỗ", bỏ đầu sau.
 5. Gắn tủ họng (HongTho): như bước 4 với DsHong; tạo nút Hong mới tại tâm tủ, Z = CaoSan + Hong.CaoVan (dv.Hong null ⇒ 1,20 — H.2.12), nối bằng đoạn NhanhHong
    DN = HongTho.Dn > 0 ? HongTho.Dn : Hong.Dn (null ⇒ 50), L = khoảng cách bằng + |Δz|, NguonDn "hong", Khoa "hong:<handle>".
 6. Ống đứng: tên = OngDungTho.Ten, rỗng ⇒ chữ ChuTho "ongdung" gần nhất ≤ 1 m; nhóm theo tên, marker không tên nhóm theo vị trí tương đối (khoảng cách bằng ≤ DsOngDung,
-   khác tầng; hợp nhất union–find). Mỗi marker gắn vào mạng tầng mình như bước 4 (DsDau); không chạm ⇒ nút lẻ + CanhBao "ống đứng <tên> tầng <t> không chạm ống".
+   khác tầng; hợp nhất union–find; cụm không tên có hai ký hiệu cùng tầng ⇒ TachTruc: đi từ tầng thấp lên, ghép một-một tham lam theo khoảng cách bằng ≤ DsOngDung,
+   ký hiệu thừa mở trục mới + CanhBao "nên đặt tên trục" — sửa vòng 1). Mỗi marker gắn vào mạng tầng mình như bước 4 (DsDau); không chạm ⇒ nút lẻ + CanhBao "ống đứng <tên> tầng <t> không chạm ống".
+   Sửa vòng 1 (14/12), áp cả bước 1–3: tầng trộn ống Z thật với ống Z NaN mà |Z thật| < max(0,1; DsNut), TL_Z_THAT tắt ⇒ coi Z rác, lấy cao tim ống + CanhBao; Z lệch cao tim ống
+   quá ngưỡng ⇒ CanhBao riêng "Ống <khoá>: Z = … khác cao độ tim ống … không nối". Chỉ số không gian ô 1 m duyệt theo cột (DuyetO, O(Lx + Ly)); vượt 1e6 ô ⇒ dừng,
+   CanhBao "kiểm đơn vị bản vẽ (INSUNITS)".
    Trong nhóm sắp theo CaoSan; nối từng cặp liền nhau bằng đoạn OngDung, L = |Δz| + khoảng cách bằng, Khoa "dung:<tên>#<chỉ số tầng dưới>",
    Dn = Dn marker (bất kỳ marker > 0) | chữ "dn" ≤ 1 m | DN lớn nhất các đoạn chạm nút dưới (NguonDn "lan" ⇒ tô cam thẻ Đoạn ống + CanhBao "DN ống đứng <tên> đoán" — PB tieu-chuan G8) | 0.
 7. Chữ DN (ChuTho "dn", giá trị v): đoạn cùng tầng gần nhất có hình chiếu trong đoạn và khoảng cách bằng ≤ DsChuDn; Dn == 0 ⇒ Dn = v, NguonDn "chu".
@@ -1188,6 +1199,7 @@ nhóm 5, 6, 7:       S, t, LMax từ Bảng 1 [7336:156–158]; i, Q nước t�
                     h_x > 5,5 ⇒ Loi (CT5 Bảng 2 [7336:207]); nhóm 7 nước "-" ⇒ Loi; nhóm 7 t = "(10-25)" ⇒ TL_T Thieu (CT(2) [7336:162]);
                     H > 10 ⇒ HeSo = 1 + 0,1·⌈(H − 10)/2⌉ nhân vào i, Q (CT3 Bảng 2 [7336:203] "tăng 10% cho mỗi 2 m chiều cao tăng thêm"), Nguon Tinh,
                     CanhBao "CT3: phần lẻ 2 m làm tròn LÊN (chờ người dùng chốt)"; người dùng vẫn ghi đè (PB day-du N8).
+                    H > cao độ cuối Bảng 3 (max CaoDen JSON = 20) ⇒ Loi "Phòng cao … m > 20 m: ngoài phạm vi 5.2.2 TCVN 7336:2021 — nhập tay i, Q" (sửa vòng 1).
 Phụ lục A: CT3 [7336:501] (kho trong cơ sở nhóm 1 lấy theo nhóm 2) = ghi chú ở ô chọn nhóm + nút ?; CT4 [7336:503–507] nhóm 2 tải trọng cháy > 1400 / > 2200 MJ/m²
                     ⇒ ThamSoTl nhân i, Q với HeSoPlA (1,5 / 2,5) theo TL_HE_SO_PLA (PB tieu-chuan N9); CanCuBang ghi hệ số đã nhân.
 Ω_max mặc định: nhóm 1–3 ⇒ 12, còn lại 9 (giống LoiTs.OmegaMax).
@@ -1214,8 +1226,10 @@ Thêm khi `SuaR4 = true` (quyết định 6: sửa ở C#, KHÔNG sửa TS; `Sua
   Ω > Ω_max ⇒ CẢNH BÁO (không chặn). Vòng tăng n như TS. GOC ⇒ a_n·a_d = 3·3 = 9 ⇒ q1 = 1,44, nMin = 10 (ca T-R4 (v)).
 - **Cục bộ / P_van** (PB tieu-chuan N10, day-du N6): PB = PJ + 0,2·(PJ − P1) + (CongPVan ? P_van : 0) + Z − PH — B.3.13 "bao gồm cả tổn thất trong bộ điều khiển"
   [7336:872] ⇒ mặc định KHÔNG cộng P_van (quyết định 2); cảnh báo TS #5 "Chưa cộng … ghi P_van" chuyển thành ThongTin trích B.3.13.
-- **Bể**: be = 3,6·(t/60)·(Qbom − Q_ngoai) + 3,6·3·Q_ngoai, t = `ThongSoNhom(nhom).TPhut` (B.3.15 [7336:876]; nhóm 1 = 30 phút), Q ngoài 3 h (H.1.3.3 [PLH:101]);
-  nhóm không tra được ⇒ t = 60 + CẢNH BÁO.
+- **Bơm + bể** (sửa vòng 1, 14/12 — thay công thức cũ trừ Q_ngoai): Qbom_trong = max(Q_sp + QVT; Q_min + n_t·q_H6); Qbom = Qbom_trong + Q_ngoai (B.3.8, H.1.5.3,
+  như HongBom); be = 3,6·(t/60)·Qbom_trong + 3,6·t_ng·Q_ngoai, t = `ThongSoNhom(nhom).TPhut` (B.3.15 [7336:876]; nhóm 1 = 30 phút), t_ng = JSON `nguong.t_ngoai_nha_h`
+  = 3 h (H.1.3.3 [PLH:101]); nhóm không tra được ⇒ t = 60 + CẢNH BÁO. Cảnh báo Ω = Stt/n trích `LoiTs.CC_OMEGA` ("quy tắc người dùng 05/11, tập huấn C07 — CHƯA CÓ
+  NGUYÊN VĂN TCVN"), không trích "TCVN 7336 Bảng 1".
 Chuỗi cảnh báo, PB_m (101,972) và mọi số khác giữ như TS; dải ghi chú khác biệt ở mục 1.3.
 
 ---
@@ -1267,8 +1281,8 @@ Transaction:
   layer VUNG linetype DASHED (ltt.Has trước LoadLineTypeFile acadiso.lin; lỗi ⇒ Continuous) — PB cad G2
   DamBaoKieuChu
   n = TT_VeMoHinh(...):  Net3 ⇒ Line; ký hiệu ⇒ Line theo NetKyHieu; Nhan3 ⇒ DBText cao caoChu (KhungTron ⇒ thêm Circle r = 0,9·caoChu, chữ căn giữa);
-                         Net3.Nhan ⇒ DBText song song hình chiếu đoạn, lệch 0,5·caoChu; VungDaGiac3 ⇒ Polyline kín DASHED (LinetypeScale = caoChu·10/2,5 để nét đứt
-                         thấy được ở tỉ lệ in) + MText nhãn; mọi entity ByLayer, gắn XData dau; vẽ thẳng entity (không qua lệnh ⇒ không dính OSNAP — D mục b7)
+                         Net3.Nhan ⇒ DBText song song hình chiếu đoạn, lệch 0,5·caoChu; VungDaGiac3 ⇒ Polyline kín DASHED (LinetypeScale = caoChu / cao chữ in / max(1e-9; LTSCALE)
+                         — 100 với bản vẽ mm 1:100 — và Plinegen bật, sửa vòng 1; để nét đứt thấy được ở tỉ lệ in) + MText nhãn; mọi entity ByLayer, gắn XData dau; vẽ thẳng entity (không qua lệnh ⇒ không dính OSNAP — D mục b7)
   3 Table từ kq.So.Bang ("NÚT", "ĐOẠN", "TỔNG"; + "PHƯƠNG ÁN" nếu có): góc trên trái x = hop.Max.X + 10·caoChu, y = hop.Max.Y, bảng sau cách 5·caoChu xuống dưới; TT_VeBang(…, dau)
 ve = n + số Table đã vẽ (ĐẾM CẢ Table — để ca E so xoa = ve lần trước — PB cad G9)
 TT_In(ed, "SODO", "ve=<ve> xoa=<xoa> nut=<số nút có nhãn> doan=<số đoạn phần tính> bang=<0|3|4> pa=<pa>")
@@ -1281,7 +1295,8 @@ Chuột trái kéo: ψ += dx·0,6°, θ = kẹp(θ + dy·0,5°, −89°, 89,5°)
 nhấp đúp: `VuaKhung` (84 % khung). Nút "Trục đo xiên" (giống CAD), "Từ trên", "Vừa khung". Không tính lại mô hình khi vẽ (chỉ chiếu); mô hình > 20 000 nét thì bỏ nhãn khi đang kéo.
 Màu theo DN (`VeGdi.MauAci(MauDn)`), số nút / đoạn đúng nhãn bảng, vùng tính nét đứt.
 CHỌN (PB day-du N2): nhấp trái không kéo (dịch < 3 px) ⇒ `TimGan` ⇒ `ChonNhan(nhãn)` ⇒ TrangThuyLuc chọn dòng bảng + hiện tooltip P, Q, z, DN, v của dòng đó;
-chọn dòng bảng ⇒ `ToSang(nhãn)`.
+chọn dòng bảng ⇒ `ToSang(nhãn)`. Nút so theo số nút (`Nhan3`); đoạn so theo `Net3.Ma` = nhãn KqDoan đầu tiên của đoạn (18/12; trước đó so `Nhan` "DN.." nên đoạn
+không nối được). Giới hạn: dòng thứ hai của đoạn vòng (hậu tố `/2`) và đoạn về bơm B1… (không có nét 3D) không tô được.
 
 ---
 
@@ -1437,6 +1452,8 @@ nhánh trái theo −y, nhánh phải theo +y (đoạn i dài L_i, đầu ở m�
 | G17 hiệu năng | lưới 40 × 40 đầu (1 600 đầu, ~3 300 đoạn) TuDong ⇒ Dung + Giai < 5 s |
 | G17b hiệu năng nhiều cao độ (PB cad C2, day-du C3) | như G17, mỗi hàng lệch cao 0,1 m và Z đầu ngẫu nhiên (hạt giống cố định) ±0,3 m ⇒ Dung + Giai < 5 s, cân bằng ≤ 1e-10·Q; lưới 40 × 40 có ống góp hai đầu (lưới thật, LuonGiaiMang) < 5 s |
 | G18 không sửa mạng (PB cad N10) | Giai hai lần trên cùng m với hai vùng DaGiac khác nhau ⇒ số Nut/Doan của m không đổi; số NutMang có Nhan ≠ "" = số KqNut của lần SAU |
+| G19–G20 (sửa vòng 1) | G19: K3 vùng gồm mọi đầu / CT5 tắt, thuyết minh mọi bước có ký hiệu + số thay vào, Stt đa giác; G20: nguồn tự chọn, Z rác, TachTruc, DuyetO + chặn 1e6 ô |
+| G21 + G1b/G1c/G9d/G12 (18/12) | G21: tầng 2 sàn 3,6, đầu XData z 0,3 + TL_Z_THAT tuyệt đối ⇒ ZDau 3,9; Z thật 3,9 ⇒ cảnh báo TUYỆT ĐỐI. Bước "So áp tại nút rẽ": PSpNutRe, PHongNutRe hữu hạn khi họng chung mạch, max = P(j) (1e-9), thuyết minh in cả hai số; họng riêng / không họng ⇒ NaN |
 
 ### 7.4 accoreconsole — `thu_cad_tinh.ps1` + `ThuCadTinh.cs` (W4)
 `bien_dich_thu.ps1` ⇒ DLL thử; csc `ThuCadTinh.cs` (acdbmgd + accoremgd, lệnh `THU_TT_DUNG <ca>`) dựng bản vẽ bằng mã: block định nghĩa tạm tên `SPR_DAU_DOWN`
@@ -1461,6 +1478,8 @@ DaGiac             ; + cac dinh bao moi dau + dong trong (ca A = G1: vung bao mo
 | A cây | hình học MAU (G1) ở mm; ghi đè `ca/A.json` (7.5) | QUET dau=48, hong=0, thieu_dn=0; KQ qct = 155,5224 (rel 1e-5), pnguon = 0,444462, ap_hong = null, ket_luan có; HTML tồn tại, > 5 kB, chứa "TCVN 7336" |
 | B vòng | vòng DN100 + một hàng 4 đầu | KQ loi rỗng, pnguon > P_m, so_khoi_vong = 1, cach_giai "b212"; thêm vòng ở tầng KHÁC không mang vùng ⇒ vẫn giải được (loi rỗng); hàng nối hai nhánh vòng ⇒ loi rỗng, cach_giai "giai_mang" (KqJson thêm khoá "cach_giai") |
 | C hai tầng | TT1 trên tầng 2 (sàn +3,6 m, khung riêng, gốc tầng = cùng giao trục), ống đứng OD1 ở cả hai tầng, nguồn ở tầng 1 | QUET tang=2 ong_dung=1; pnguon(C) − pnguon(cùng mạng một tầng) = 0,036 + ΔP đứng (1e-6) |
+| C0 (sửa vòng 1) | tầng 1 không khung + thêm tầng qua dòng lệnh | lệnh dừng, báo lỗi, không QUET / KQ, không đổi bản vẽ |
+| C2 (18/12) | như C, đầu phun có XData z = 0, `ca\C2.json` đặt `TL_Z_THAT` = Tuyệt đối | KQ trùng ca C (XData z vẫn so với sàn); thu_cad_tinh lần 3 có 5 dòng KQ + 5 dòng QUET |
 | D gán | `THU_TT_DUNG D` vẽ đoạn đích CUỐI CÙNG ⇒ .scr: `PCCC_TT_GAN` · `L` · (Enter) · `Dn` · `65`, rồi quét lại (PB cad N5: không gõ được handle ở Select objects) | đoạn đó DN 65 (QUET thieu_dn giảm); `PCCC_TT_GAN` · `L` · (Enter) · `Xoa` ⇒ trở lại |
 | E sơ đồ | sau ca A: `PCCC_TT_SODOKG` điểm (200000,0) | SODO ve > 0, bang=3, pa=chinh; mọi entity có XData sodo nằm bên phải x ≥ 200000; chạy lại ⇒ xoa = ve lần trước (ve ĐẾM cả 3 Table), tổng entity sodo không đổi |
 | F không UI | toàn bộ trên | không ngoại lệ; `TT_MoUi` trả false |

@@ -89,3 +89,13 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   `chay_thu` 2 LOI có sẵn ca "nha pho"; `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 LOI có sẵn + 8 cảnh báo lệnh chưa khai (nhánh chỉ đổi 51 file trong 19_).
 - Soát 15 con_loi trên mã: 8 đã sửa (nhóm sửa sau phủ mục của nhóm trước), 2 bỏ có chủ ý, 1 báo người dùng ⇒ còn 4 việc mã + sửa tài liệu
   (`REVIEW_THUY_LUC.md` mục 2a). Không đổi mã. Theo luật 14/12: ghi sổ, commit, push rồi sang phiên mới.
+
+## 2026-12-18 (máy HP) — sửa 4 con_loi còn thật (việc 2) XONG, mốc 9aa6ff2
+- Workflow `wf_d4943bc0-4f9` (15/12) chết vì 429 ngay đầu, chưa sửa file. Ultracode đã tắt ⇒ chạy lại bằng 2 agent nền song song, bài giao lấy từ
+  `workflow/tt-thuy-luc-con-loi.js` (hằng LUAT + mảng VIEC, tập file riêng, TDD).
+- A: `SoTinh.LuuYDau` (ghi chú tính nhanh in đầu thuyết minh), `Net3.Ma` + `VeGdi.TimGan` thuần (khung 3D nối bảng ĐOẠN), tài liệu bước 13 (Qbơm / bể Sửa R4, t_ng từ JSON).
+  B: `DauTho.NguonZ` (XData z đầu phun luôn so với sàn; trước đó bật TL_Z_THAT thì bị hiểu tuyệt đối, accoreconsole lệch 0,036 MPa), `KetQuaMang.PSpNutRe/PHongNutRe`
+  (thuyết minh so áp nút rẽ in đủ 2 vế), ca accoreconsole C2. 12 ca mới đỏ trên mã cũ, xanh sau sửa.
+- Phiên chính: áp 2 yêu cầu tài liệu của B vào `10_THUY_LUC.md`, cập nhật `KE_HOACH_THUY_LUC.md` theo hợp đồng mới và các sửa vòng 1; test tổng 1500 ca DAT, các bộ chung
+  chỉ lỗi có sẵn; commit `9aa6ff2` trên nhánh, push nhánh. Gộp 10 commit mới của origin/main (phiên CAD + 13_HSNT) bằng merge (cây chính có việc dở phiên khác).
+- Kiểm máy: HP có Python 3.12, SECURELOAD=0 (bài học "SECURELOAD=1 / không Python" 18/12 của phiên CAD là máy khác).

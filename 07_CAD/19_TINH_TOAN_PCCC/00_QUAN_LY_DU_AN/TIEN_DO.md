@@ -2,15 +2,15 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 15/12, máy HP)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12, máy HP)
 
-**Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã xong, tích hợp xong, review vòng 1 xong,
-đã sửa vòng 1 (4 nhóm sửa). **15/12: test tổng sau sửa ĐẠT** (việc 1 dưới) ⇒ việc kế là việc 2 (con_loi còn thật, đã soát: `REVIEW_THUY_LUC.md` mục 2a).
+**Đang ở đâu:** hạng mục THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`10_THUY_LUC` trên khung `05_NEN_TANG_TINH`) đã viết mã, tích hợp, review vòng 1, sửa vòng 1,
+**18/12 sửa xong 4 con_loi còn thật (việc 2, mốc `9aa6ff2`, test tổng ĐẠT)** ⇒ **VIỆC KẾ = việc 3 (review vòng 2)**.
 
 **MÃ NẰM Ở ĐÂU (chưa merge vào `main`):**
 - Worktree: `C:\Users\HP\OneDrive\1_Claude\1_TKPCCC\07_CAD\.claude\worktrees\tinh-toan-pccc` — nhánh `tinh-toan-pccc` (ĐÃ push GitHub `origin/tinh-toan-pccc`).
   Máy khác / worktree mất: `git fetch origin` rồi `git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc`.
-- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · **`0ba532b` sửa review vòng 1 (mới nhất, test tổng 15/12 ĐẠT)**.
+- Commit trên nhánh: `1b904b7` sóng 1 · `89b88e8` sóng 2 · `07fcebf` tích hợp (test TAT CA DAT) · `0ba532b` sửa review vòng 1 (test tổng 15/12 ĐẠT) · **`9aa6ff2` sửa 4 con_loi (mới nhất, 18/12, test tổng ĐẠT, đã push nhánh)**.
 - Trong worktree, thư mục `07_CAD/19_TINH_TOAN_PCCC/`:
   | Thư mục | Nội dung |
   |---|---|
@@ -30,18 +30,17 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`: `thu_tinh_toan.ps1` (không tham số), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1`; rồi ở `<worktree>` với
    `$env:TKPCCC_DU_LIEU='C:\Users\HP\OneDrive\1_Claude\1_TKPCCC'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`, `thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`.
    Lỗi CÓ SẴN được chấp nhận: đúng các lỗi vừa kể; lỗi mới ⇒ sửa tới khi đạt.
-2. **VIỆC KẾ:** làm các con_loi CÒN THẬT ở `REVIEW_THUY_LUC.md` **mục 2a** (đã soát 15/12; 15 dòng "Còn lỗi" của mục 2 phần lớn đã sửa): 4 việc mã
-   (`LuuYDau`, `Net3.Ma`, `DauTho.NguonZ`, P_sprinkler / P_họng ở `KetQuaMang`) + tài liệu `10_THUY_LUC.md` bước 13 trong worktree (agent `cad-lap-trinh`, mỗi việc một
-   tập file riêng; việc 1 và 2 cùng đụng `05_NEN_TANG_TINH` nhưng khác file). Test như việc 1, commit mốc trên nhánh, push nhánh. Phiên chính sửa `KE_HOACH_THUY_LUC.md`
-   theo dòng "TÀI LIỆU" của mục 2a (cây chính, chỉ add đúng file).
-   **18/12: ĐANG CHẠY** 2 agent nền (phiên VS Code f336c5f3) làm đúng việc A_khung, B_mang đọc từ `workflow/tt-thuy-luc-con-loi.js` (hằng LUAT + mảng VIEC);
-   xong thì phiên chính chạy 6 bước test, áp yêu cầu tài liệu, commit mốc. Phiên khác KHÔNG chạy trùng khi worktree có thay đổi chưa commit.
-   15/12 09:38 workflow `wf_d4943bc0-4f9` CHẾT vì 429 (cả 2 agent, chưa sửa file nào; worktree vẫn sạch ở `0ba532b`). Mô tả cũ: (script `workflow/tt-thuy-luc-con-loi.js`): agent A (`LuuYDau`, `Net3.Ma`, tài liệu bước 13) ∥ agent B
-   (`DauTho.NguonZ`, P_sprinkler / P_họng), tập file riêng, TDD ⇒ agent tích hợp (áp yêu cầu tài liệu, 6 bước test). Agent KHÔNG commit. Bị ngắt: cùng phiên thì
-   resume run id; phiên khác xem `git -C <worktree> status` + `diff` (việc đã sửa), `%TEMP%\tt_A_khung\bao_cao.md`, `%TEMP%\tt_B_mang\bao_cao.md`, rồi chạy
-   lại script đã bỏ phần đã xong (hoặc chạy test việc 1, đạt thì commit mốc).
-3. Review vòng 2 GỌN (2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent chạy cùng lúc — 09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt),
-   kiểm chứng, sửa, test, commit "chốt". Workflow cũ `wf_3d558bda-4c8` KHÔNG resume được ở phiên mới (cache chỉ trong phiên cũ) — viết workflow / agent mới.
+2. ✅ 18/12 — 4 con_loi còn thật (`REVIEW_THUY_LUC.md` mục 2a) sửa bằng 2 agent song song (bài giao: `workflow/tt-thuy-luc-con-loi.js`, hằng LUAT + mảng VIEC;
+   workflow `wf_d4943bc0-4f9` 15/12 chết vì 429 trước khi sửa gì): A `SoTinh.LuuYDau` (ghi chú tính nhanh in ĐẦU thuyết minh), `Net3.Ma` + hàm thuần `VeGdi.TimGan`
+   (bấm đoạn trên khung 3D ⇒ dòng bảng ĐOẠN), tài liệu bước 13; B `DauTho.NguonZ` (XData z của đầu phun luôn so với sàn), `KetQuaMang.PSpNutRe` / `PHongNutRe`
+   (thuyết minh "So áp tại nút rẽ" in đủ 2 vế), ca accoreconsole C2. 12 ca mới LỖI trên mã cũ rồi ĐẠT. Phiên chính áp 2 yêu cầu tài liệu của B (`10_THUY_LUC.md`
+   quy ước Z + bước 8) và cập nhật `KE_HOACH_THUY_LUC.md` (hợp đồng 3.1 / 3.3 / 3.4, mục 3.0 XData z, 4.1 LaLayerOng, 4.2 bước 4 + 6, 4.10, 4.11, 5.4, 5.5, 7.3, 7.4).
+   Test tổng (log `%TEMP%\tt_test_tong_1812`): `thu_tinh_toan` TAT CA DAT **1500 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
+   `thu_mcp` TAT CA DAT; `kiem_lien_ket` "1 lỗi, 37 cảnh báo" như cũ. Mốc `9aa6ff2` (20 file trong 19_), đã push nhánh.
+   Giới hạn biết trước (đưa vào review vòng 2): dòng thứ hai đoạn vòng (hậu tố `/2`) và đoạn về bơm B1… không tô được trên 3D; UI khung 3D chỉ mới kiểm bằng biên dịch.
+3. **VIỆC KẾ:** Review vòng 2 GỌN trên diff `07fcebf..9aa6ff2` (toàn bộ sửa sau tích hợp) — 2–3 góc: tiêu chuẩn + thuật toán; AutoCAD/C# + giao diện; ≤ 4 agent cùng lúc
+   (09/12 mở ~45 agent một lượt ⇒ 429 hàng loạt), kiểm chứng, sửa, test như việc 1, commit "chốt". Workflow chỉ chạy khi người dùng bật ultracode / bảo dùng workflow;
+   không thì giao bằng Agent (như việc 2). Máy HP: Python 3.12, SECURELOAD=0 ⇒ bộ test chạy nguyên (bài học SECURELOAD / không Python 18/12 của skill `tkpccc-chon-vung` là máy khác).
 4. Merge nhánh vào `main` CHỈ file `07_CAD/19_TINH_TOAN_PCCC/` (cây chính có việc dở phiên khác, chỉ add đúng đường dẫn); cập nhật `19_TINH_TOAN_PCCC/README.md`
    (bản đồ 05_NEN_TANG_TINH + 10_THUY_LUC), TIEN_DO, LICH_SU; commit, push.
 5. Báo người dùng: 9 nhóm câu hỏi mục 9.3 của `KE_HOACH_THUY_LUC.md` (vòng B.2.12 vs giải mạng, loại ống mặc định, cục bộ 20 %, vòi, A_1, MPa↔m, sửa lõi web,
