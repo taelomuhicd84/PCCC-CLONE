@@ -34,8 +34,10 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   tượng, cạnh khung 250 m (lớn nhất 8 bản theo `kq.json` 16p: trường học 7712 đối tượng, khung 87 × 97 m).
 - **CHẶN (chờ người dùng)**: máy này (C:\Users\ADMIN, repo trên Google Drive D:) accoreconsole KHÔNG nạp được DLL nào ("Unable to load ... assembly"):
   profile AutoCAD 2021 `SECURELOAD = 1`, `TRUSTEDPATHS = D:\TOOL\lisp`, bộ thử NETLOAD từ `%TEMP%\tkpccc_thu_*`. Đây là thiết lập an ninh: Claude KHÔNG
-  tự đổi, không đi đường vòng. Người dùng chọn: tự gõ `SECURELOAD` = 0 trong AutoCAD, hoặc thêm MỘT thư mục cố định vào TRUSTEDPATHS rồi bộ thử build vào
-  đó. Máy cũng KHÔNG có Python: `ban.py` đã viết lại bằng node (`moc_A/ban.js`, `moc_A/chay8.sh`); pytest của gốc repo không chạy được ở máy này.
+  tự đổi, không đi đường vòng. **Người dùng CHỌN 18/12: THƯ MỤC TIN CẬY** — người dùng tự gõ trong AutoCAD `TRUSTEDPATHS` =
+  `D:\TOOL\lisp;C:\TKPCCC_THU\...` (KHÔNG đặt `SECURELOAD 0`); Claude sửa bộ thử build vào `C:\TKPCCC_THU` thay `%TEMP%` (`chay_thu.ps1` dòng 11 `$T`,
+  `thu_mcp.ps1`, `thu_gui.ps1`, `12_KET_QUA/KHOI_CUNG_12_12/b4/chay.ps1`, `moc_A/chay8.sh`). Phiên làm tiếp: đọc registry (chỉ đọc) xem TRUSTEDPATHS đã có
+  `C:\TKPCCC_THU` chưa; chưa có thì nhắc người dùng MỘT lần rồi dừng chờ, không tự ghi registry. Máy cũng KHÔNG có Python: `ban.py` đã viết lại bằng node (`moc_A/ban.js`, `moc_A/chay8.sh`); pytest của gốc repo không chạy được ở máy này.
 - CHƯA có: `chay_thu.ps1`, `thu_mcp.ps1`, `thu_gui.ps1`, 8 bản train (số 16p, karaoke L1 14/14), bảng ms trước / sau, review `cad-review`. Chưa biết lọc
   khung trong block có đổi số vùng không; ca (b) chưa thử thứ tự dấu nhắc; đường `MatKhoiCung` chọn không quét khung chưa có ca riêng.
 - VIỆC KẾ (phiên nhánh, khi người dùng đã mở chặn SECURELOAD): (1) `git apply 12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (HEAD đổi thì `--3way`);
