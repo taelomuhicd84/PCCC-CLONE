@@ -73,6 +73,14 @@ duyệt" khỏi ca chụp trạng thái.
 + ảnh vùng, hết giờ không gọi lại, cấm `TraceBoundary`, quy trình BOUNDARY tay, phép soát vùng cho `cad-kiem`. Gộp các skill nhỏ của A–D vào đây
 (hoặc `tkpccc-ve-cad`), thêm dòng bảng skill `CLAUDE.md` gốc + `07_CAD/README.md`.
 
+## Bài học mốc A (18/12)
+- Trước khi giao viết mã: chạy thử MỘT lệnh NETLOAD trong accoreconsole. Máy mới thường `SECURELOAD = 1`, `TRUSTEDPATHS` không có `%TEMP%` ⇒ mọi bộ thử
+  CAD báo "Unable to load ... assembly" (không nói lý do). Đây là thiết lập an ninh của người dùng: Claude không tự đổi, không chép DLL vào thư mục tin
+  cậy có sẵn; báo người dùng tự đặt rồi mới chạy.
+- Máy không có Python: công cụ 8 bản dùng bản node `12_KET_QUA/KHOI_CUNG_12_12/moc_A/ban.js` + `chay8.sh`.
+- Cây chung nhiều phiên: agent viết mã trong worktree tạm, trả BẢN VÁ (`git apply --check` trước khi áp), phiên điều phối áp + commit sau khi kiểm đạt.
+- Nút SP: lõi bấm điểm có sẵn là `PCCC_DIENTICH` (thêm từ khoá `Vung` vẽ lên `PCCC_VUNG`), không cần lệnh mới.
+
 ## Không làm
 `TraceBoundary` trong lõi; đổi lõi; luật mới theo riêng một bản vẽ; đổi hình cầu khép (chỉ gắn cờ nghi); commit file của phiên khác đang dở trên cây
 (`05_NEN_TANG/cad/Lenh.cs`, `ui/*`, `build.bat`, bundle, `20_Tinh_PCCC/`, `11_TIEN_ICH/vscode-usage`, `13_HSNT`): sửa trúng file đó thì chỉ commit

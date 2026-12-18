@@ -1461,3 +1461,16 @@ Phiên nhánh (Opus 5.5 max) nhận việc sửa mã theo luật người dùng 
   E sửa skill / agent rồi gộp skill nhỏ. Runbook: `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`.
 - Lời dặn mới (ghi `CLAUDE.md` gốc + memory): xong mỗi đầu việc kiểm ngữ cảnh, gần 40 % ⇒ ghi sổ, gom MỘT skill nhỏ, chuyển phiên nhánh, không hỏi;
   xong task lớn gộp skill. Chưa sửa mã ở phiên này.
+
+## 2026-12-18 — Chọn vùng gian phòng, mốc A (chặn treo): mã xong thành bản vá, CHƯA kiểm (máy chặn NETLOAD)
+Phiên nhánh làm mốc A theo skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`. Agent `cad-lap-trinh` viết trong worktree tạm, trả bản vá
+`12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, không đụng `Lenh.cs`; áp được trên HEAD `4e769d3`; C# 5 biên dịch đạt):
+- `07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`: `KiemEsc()` theo bộ đếm (`DocKhoi` 512, `ThuNet` 256, vòng `ThemTuong2Net`, `DungCau`, `NhapDaiMo`), lọc khung trong block.
+- `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`: thiếu `hop` ⇒ khung = hộp bao tập chọn / điểm bấm ± 30 m; hạn giờ cho lệnh gõ tay; in "N đối tượng, khung W × H, Esc = dừng";
+  ngưỡng tạm 25 000 đối tượng, cạnh khung 250 m (8 bản lớn nhất 7712 đối tượng, 87 × 97 m); in ms từng pha.
+- `10_TIEN_ICH/cad/TienIch.cs` + `ui/BangTienIch.cs`: nút SP thôi gửi `_.BOUNDARY`, gửi `PCCC_DIENTICH` từ khoá `Vung` (vẽ lên `PCCC_VUNG`).
+- `06_VE_TU_DONG_AI/cad/Cau.cs`: AutoCAD bận ⇒ trả "AutoCAD đang chạy gói trước, chờ". `04_KIEM_THU/chay_thu.ps1`: 2 ca mới.
+Chưa kiểm được gì: accoreconsole trên máy này không nạp DLL (`SECURELOAD = 1`, `TRUSTEDPATHS = D:\TOOL\lisp`; bộ thử NETLOAD từ `%TEMP%`). Thử đặt `SECURELOAD 0`
+trong kịch bản bị auto mode chặn (thiết lập an ninh) ⇒ dừng, chờ người dùng tự đặt. Máy không có Python: `ban.py` viết lại bằng node (`moc_A/ban.js`).
+Bản vá CHƯA áp vào cây, CHƯA commit. Push 18/12 đòi đăng nhập trình duyệt, người dùng nói "để sau". Lời dặn 18/12 (95 % cửa sổ 5 giờ cũng gom skill nhỏ + phiên nhánh)
+đã vào `CLAUDE.md` (commit `4e769d3`). Việc kế: `TIEN_DO.md` mục 18/12.
