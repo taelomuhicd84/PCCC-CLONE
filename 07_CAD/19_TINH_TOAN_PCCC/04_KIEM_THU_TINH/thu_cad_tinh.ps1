@@ -1,0 +1,158 @@
+# Thu lenh CAD thuy luc (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H.
+# Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> 4 lan chay accoreconsole (.scr ASCII sinh o %TEMP%) -> doc dong [TKPCCC_TT] + KQ.json.
+# Khong cham bundle, khong mo / dong AutoCAD dang chay. In "DAT <ca>" / "LOI <ca> (...)", cuoi "TAT CA DAT" hoac "CO n LOI" (exit 1).
+# Chay: powershell -ExecutionPolicy Bypass -File thu_cad_tinh.ps1      (file nay chi dung chu ASCII)
+$ErrorActionPreference = 'Stop'
+$ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
+$FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+$G19 = Split-Path -Parent $PSScriptRoot
+$T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Force $T | Out-Null
+$script:loi = 0
+
+function Kiem([bool]$ok, [string]$ca, [string]$chi) {
+  if ($ok) { Write-Host "DAT   $ca" } else { Write-Host "LOI   $ca ($chi)"; $script:loi++ }
+}
+function Gan([object]$thuc, [double]$mong, [double]$tol) {
+  if ($null -eq $thuc) { return $false }
+  return [math]::Abs([double]$thuc - $mong) -le $tol * [math]::Max(1, [math]::Abs($mong))
+}
+
+# ---- bien dich ----
+$kq = & powershell -ExecutionPolicy Bypass -File "$PSScriptRoot\bien_dich_thu.ps1" -Ra "$T\dll"
+$kq | Where-Object { $_ -notmatch 'warning CS' } | Write-Host
+if (-not ($kq -match '^OK ')) { Write-Host "CO LOI BIEN DICH (plugin)"; exit 1 }
+& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\dll\ThuCadTinh.dll" `
+  "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" "/r:$T\dll\TKPCCC.Cad.dll" "$PSScriptRoot\ThuCadTinh.cs"
+if ($LASTEXITCODE) { Write-Host "CO LOI BIEN DICH (ThuCadTinh.cs)"; exit 1 }
+
+# TimDuLieu: nguon_vat_tu.txt cua DLL thu tro cay goc nen phai dat bien nay (PB cad N2)
+$env:TKPCCC_TT_DIR = $G19
+
+# K_T DN50 khi-nuoc doc tu JSON du lieu (khong viet cung tri so quy chuan)
+$js = Get-Content -Raw -Encoding UTF8 "$G19\03_DU_LIEU_TINH\thuy_luc_7336.json" | ConvertFrom-Json
+$KT50 = [double](@($js.b2 | Where-Object { $_.loai -eq 'khi_nuoc' -and $_.dn -eq 50 -and $_.mac_dinh })[0].kt)
+
+function Chay([string]$ten, [string[]]$dong, [string]$mongLoi = '') {
+  $scr = @('INSUNITS', '4', 'NETLOAD', "`"$T\dll\TKPCCC.Cad.dll`"", 'NETLOAD', "`"$T\dll\ThuCadTinh.dll`"",
+    '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $dong + @('_.QSAVE')
+  ($scr -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
+  $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru `
+    -RedirectStandardOutput "$T\$ten.out.txt"
+  if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; Write-Host "LOI   $ten (accoreconsole qua 5 phut: $T\$ten.out.txt)"; $script:loi++; return @() }
+  $out = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$ten.out.txt")) -replace "`0", ''
+  $sai = @($out -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L.i: ' -or $_ -match '\[THU\] LOI' })
+  if ($mongLoi) {
+    $dung = @($sai | Where-Object { $_ -match $mongLoi })
+    Kiem ($sai.Count -ge 1 -and $dung.Count -eq $sai.Count) "F $ten chi loi mong doi ($mongLoi)" ($sai -join ' | ')
+  } else { Kiem ($sai.Count -eq 0) "F $ten khong ngoai le / loi lenh" ($sai -join ' | ') }
+  return @($out -split "`r?`n" | Where-Object { $_ -match '\[(TKPCCC_TT|THU)\] ' } | ForEach-Object { $_.Substring($_.IndexOf('[')) })
+}
+# dong "[TKPCCC_TT] <viec> ..." (lenh plugin) / "[THU] <viec> ..." (DLL thu); dau phay giu mang 1 phan tu khi tra ve
+function Dong([object[]]$ds, [string]$viec) { return ,@($ds | Where-Object { $_ -match "^\[TKPCCC_TT\] $viec " }) }
+function DongThu([object[]]$ds, [string]$viec) { return ,@($ds | Where-Object { $_ -match "^\[THU\] $viec " }) }
+function Kq([string]$d) { $d.Substring($d.IndexOf('{')) | ConvertFrom-Json }
+function Truong([string]$d, [string]$k) { if ($d -match "(?:^| )$k=(\S+)") { $Matches[1] } else { $null } }
+
+$moi1 = @('', '', '0', 'Khong', '', '')      # khung ca ban ve, cao san 0, cao ong 0, them tang, 2 nguon tu chon (con cau vung)
+$giu = @('', '', '', '', '', '', '')          # 7 cau Enter = giu
+$hai = @('-5000,-10000', '30000,10000', '0,0', '', '0', 'Co', '95000,-10000', '130000,10000', '100000,0', '3,6', '', 'Khong', '', '', '')
+
+# ===== Lan 1: A (cay MAU), E (so do), G (doi vung), F =====
+$d1 = Chay 'a' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') +
+  @('PCCC_TT_SODOKG', '200000,0', 'THU_TT_DUNG', 'KIEMSODO', 'PCCC_TT_SODOKG', '200000,0', 'THU_TT_DUNG', 'KIEMSODO') +
+  @('PCCC_TT_VUNG', 'DaGiac', '-1000,-8000', '1000,-8000', '1000,7000', '-1000,7000', '', 'PCCC_TT_THUYLUC') + $giu)
+$q = Dong $d1 'QUET'; $k = Dong $d1 'KQ'; $sd = Dong $d1 'SODO'
+Kiem ($q.Count -eq 2) "A/G so dong QUET = 2 (PCCC_TT_VUNG khong quet lai)" "co $($q.Count)"
+if ($q.Count -ge 1) {
+  Kiem ((Truong $q[0] 'dau') -eq '48' -and (Truong $q[0] 'hong') -eq '0' -and (Truong $q[0] 'thieu_dn') -eq '0') "A QUET dau=48 hong=0 thieu_dn=0" $q[0]
+  Kiem ((Truong $q[0] 'ong_khac') -eq '1') "A QUET ong_khac=1 (PCCC_ONG_SPK dem, PCCC_ONG_LUON khong)" $q[0]
+}
+if ($k.Count -ge 1) {
+  $a = Kq $k[0]
+  Kiem (@($a.loi).Count -eq 0) "A KQ khong loi" (@($a.loi) -join '; ')
+  Kiem (Gan $a.qct 155.522396 1e-5) "A KQ qct = 155,5224" "thuc=$($a.qct)"
+  Kiem (Gan $a.pnguon 0.444462 1e-5) "A KQ pnguon = 0,444462" "thuc=$($a.pnguon)"
+  Kiem ($null -eq $a.ap_hong) "A KQ ap_hong = null" "thuc=$($a.ap_hong)"
+  Kiem ($a.ket_luan -in @('DAT', 'CANH_BAO', 'KHONG_DAT') -and $a.cach_giai -eq 'cay') "A KQ ket_luan + cach_giai cay" "$($a.ket_luan) $($a.cach_giai)"
+} else { Kiem $false "A KQ" "khong co dong KQ" }
+$h = Dong $d1 'HTML'
+if ($h.Count -ge 1) {
+  $f = $h[0].Substring($h[0].IndexOf('HTML ') + 5).Trim()
+  $okH = (Test-Path $f) -and ((Get-Item $f).Length -gt 5000) -and ((Get-Content -Raw -Encoding UTF8 $f) -match 'TCVN 7336')
+  Kiem $okH "A thuyet minh HTML > 5 kB, co 'TCVN 7336'" $f
+} else { Kiem $false "A thuyet minh HTML" "khong co dong HTML" }
+$fj = Join-Path $T 'TKPCCC_TinhToan\KQ.json'
+if ((Test-Path $fj) -and $k.Count -ge 2) {
+  $j = Get-Content -Raw -Encoding UTF8 $fj | ConvertFrom-Json
+  Kiem ((Gan $j.qct (Kq $k[1]).qct 1e-12) -and ([IO.File]::ReadAllBytes($fj)[0] -eq 123)) "A KQ.json = dong KQ cuoi, UTF-8 khong BOM" $fj
+} else { Kiem $false "A KQ.json" "khong co $fj" }
+$ks = DongThu $d1 'SODO'
+if ($sd.Count -eq 2 -and $ks.Count -eq 2) {
+  $ve1 = [int](Truong $sd[0] 've')
+  Kiem ($ve1 -gt 0 -and (Truong $sd[0] 'bang') -eq '3' -and (Truong $sd[0] 'pa') -eq 'chinh') "E SODO ve>0 bang=3 pa=chinh" $sd[0]
+  Kiem ([double](Truong $ks[0] 'xmin') -ge 200000 - 1e-6) "E moi entity so do nam ben phai x >= 200000" $ks[0]
+  Kiem ([int](Truong $ks[0] 'n') -eq $ve1) "E so entity so do = ve (dem ca Table)" "$($ks[0]) ve=$ve1"
+  Kiem ([int](Truong $sd[1] 'xoa') -eq $ve1) "E ve lai: xoa = ve lan truoc" $sd[1]
+  Kiem ((Truong $ks[1] 'n') -eq (Truong $ks[0] 'n')) "E tong entity so do khong doi" "$($ks[0]) / $($ks[1])"
+  # ban ve mm, ti le 1:100, LTSCALE 1: ti le net vung = 100 (gach DASHED in 12,7 mm), Plinegen bat
+  Kiem ((Gan (Truong $ks[0] 'vung_lts') 100 1e-9) -and (Truong $ks[0] 'vung_plinegen') -eq 'True') "E vung tinh: ti le net 100, Plinegen" $ks[0]
+} else { Kiem $false "E SODO" "dong SODO: $($sd.Count), KIEMSODO: $($ks.Count)" }
+$v = Dong $d1 'VUNG'
+Kiem ($v.Count -eq 1 -and (Truong $v[0] 'cach') -eq 'DaGiac') "G PCCC_TT_VUNG doi vung" ($v -join '; ')
+if ($k.Count -ge 2) { $g = Kq $k[1]; Kiem ($g.hoat_dong -eq 6 -and @($g.loi).Count -eq 0) "G hoat_dong = 6 (hang I)" "thuc=$($g.hoat_dong) loi=$(@($g.loi) -join '; ')" }
+else { Kiem $false "G KQ" "khong co dong KQ thu 2" }
+
+# ===== Lan 2: B vong =====
+$d2 = Chay 'b' (@('THU_TT_DUNG', 'B', 'PCCC_TT_THUYLUC') + $moi1 + @('') +
+  @('THU_TT_DUNG', 'B2', 'PCCC_TT_THUYLUC', '-5000,-5000', '50000,20000', '0,0', '', '0', 'Co', '95000,-5000', '150000,20000', '100000,0', '3,6', '', 'Khong', '', '', '') +
+  @('THU_TT_DUNG', 'B3', 'PCCC_TT_THUYLUC') + $moi1 + @(''))
+$k = Dong $d2 'KQ'
+if ($k.Count -eq 3) {
+  $b = Kq $k[0]; $b2 = Kq $k[1]; $b3 = Kq $k[2]
+  Kiem (@($b.loi).Count -eq 0 -and $b.so_khoi_vong -eq 1 -and $b.cach_giai -eq 'b212' -and $b.pnguon -gt $b.p1) "B vong don: so_khoi_vong 1, b212, pnguon > p1" "loi=$(@($b.loi) -join '; ') skv=$($b.so_khoi_vong) $($b.cach_giai) pn=$($b.pnguon) p1=$($b.p1)"
+  Kiem (@($b2.loi).Count -eq 0) "B2 + vong tang khac khong mang vung: giai duoc" "loi=$(@($b2.loi) -join '; ') $($b2.cach_giai)"
+  Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'giai_mang') "B3 hang noi hai nhanh vong: giai_mang" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai)"
+} else { Kiem $false "B KQ" "co $($k.Count) dong KQ, mong 3" }
+
+# ===== Lan 3: C1 (TT1 mot tang), C (hai tang), H (duong hop thoai), C2 (C + dau XData z=0, TL_Z_THAT Tuyet doi) =====
+$d3 = Chay 'c' (@('THU_TT_DUNG', 'C1', 'PCCC_TT_THUYLUC') + $moi1 + @('') +
+  @('PCCC_TT_VUNG', 'DaGiac', '-1000,-5000', '1000,-5000', '1000,5000', '-1000,5000', '', 'PCCC_TT_THUYLUC') + $giu +
+  @('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC') + $hai +
+  @('THU_TT_DUNG', 'C', 'PCCC_TT_TANG', '-5000,-10000', '30000,10000', '0,0', 'PCCC_TT_TANG', '95000,-10000', '130000,10000', '100000,0',
+    'THU_TT_DUNG', 'HOPTHOAI', 'PCCC_TT_THUYLUC', 'THU_TT_DUNG', 'TRANGTHAI') +
+  @('THU_TT_DUNG', 'C2', 'PCCC_TT_THUYLUC') + $hai)
+$k = Dong $d3 'KQ'; $q = Dong $d3 'QUET'; $tg = Dong $d3 'TANG'
+if ($k.Count -eq 5 -and $q.Count -eq 5) {
+  $c1 = Kq $k[0]; $c1g = Kq $k[1]; $c = Kq $k[2]; $hh = Kq $k[3]; $c2 = Kq $k[4]
+  Kiem (Gan $c1g.pnguon 0.135091 1e-5) "C1 TT1 (vung bao 4 dau) pnguon = 0,135091 (tinh tay 10_THUY_LUC.md muc 7)" "thuc=$($c1g.pnguon)"
+  Kiem ((Truong $q[2] 'tang') -eq '2' -and (Truong $q[2] 'ong_dung') -eq '1') "C QUET tang=2 ong_dung=1" $q[2]
+  $mong = $c1.pnguon + 0.036 + $c.qct * $c.qct * 3.6 / (100 * $KT50)
+  Kiem (@($c.loi).Count -eq 0 -and (Gan $c.pnguon $mong 1e-6)) "C pnguon - pnguon(mot tang) = 0,036 + Q^2*3,6/(100*K_T DN50)" "thuc=$($c.pnguon) mong=$mong loi=$(@($c.loi) -join '; ')"
+  Kiem ($tg.Count -eq 2 -and $tg[0] -match 'chi=0 ' -and $tg[1] -match 'chi=1 ') "H PCCC_TT_TANG chi=0, chi=1" ($tg -join '; ')
+  Kiem ((Truong $q[3] 'tang') -eq '2' -and (Gan $hh.pnguon $c.pnguon 1e-9) -and (Gan $hh.qct $c.qct 1e-9) -and (Gan $hh.pb $c.pb 1e-9)) "H duong hop thoai: QUET tang=2, KQ trung ca C" "pn $($hh.pnguon) / $($c.pnguon)"
+  # XData z cua dau luon so voi SAN (KE_HOACH 4.2 buoc 1 + 4): TL_Z_THAT Tuyet doi khong ap => tam phun = san 3,6 m nhu C (ma cu: z = 0 tuyet doi, pnguon lech ~0,036)
+  Kiem (@($c2.loi).Count -eq 0 -and (Gan $c2.pnguon $c.pnguon 1e-9) -and (Gan $c2.pb $c.pb 1e-9)) "C2 dau XData z=0 + TL_Z_THAT Tuyet doi: KQ trung ca C" "pn $($c2.pnguon) / $($c.pnguon) loi=$(@($c2.loi) -join '; ')"
+} else { Kiem $false "C/H KQ" "co $($k.Count) dong KQ, $($q.Count) dong QUET (mong 5, 5)" }
+$tt = DongThu $d3 'TRANGTHAI'
+Kiem ($tt.Count -eq 1 -and $tt[0] -match 'TuHopThoai=False') "H sau lenh TuHopThoai = false" ($tt -join '; ')
+
+# ===== Lan 3b: C0 dong lenh - tang 1 Enter (ca ban ve) roi Co them tang: phai dung lenh, khong quet =====
+$d5 = Chay 'c0' @('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC', '', '', '0', 'Co', '95000,-10000', '130000,10000', '100000,0', '3,6', '', 'Khong', '', '', '') 'khung'
+$q = Dong $d5 'QUET'; $k = Dong $d5 'KQ'
+Kiem ($q.Count -eq 0 -and $k.Count -eq 0) "C0 tang 1 khong khung + them tang: dung lenh, khong QUET / KQ" "QUET $($q.Count), KQ $($k.Count)"
+
+# ===== Lan 4: D gan XData =====
+$d4 = Chay 'd' (@('THU_TT_DUNG', 'D', 'PCCC_TT_THUYLUC') + $moi1 + @('') +
+  @('PCCC_TT_GAN', 'L', '', 'Dn', '65', 'PCCC_TT_THUYLUC') + $giu + @('PCCC_TT_GAN', 'L', '', 'Xoa', 'PCCC_TT_THUYLUC') + $giu)
+$q = Dong $d4 'QUET'; $gn = Dong $d4 'GAN'
+if ($q.Count -eq 3 -and $gn.Count -eq 2) {
+  $t0 = [int](Truong $q[0] 'thieu_dn'); $t1 = [int](Truong $q[1] 'thieu_dn'); $t2 = [int](Truong $q[2] 'thieu_dn')
+  Kiem ($t0 -ge 1 -and $t1 -eq $t0 - 1 -and $gn[0] -match 'n=1 dn=65') "D gan Dn 65: thieu_dn giam" "$t0 -> $t1; $($gn[0])"
+  Kiem ($t2 -eq $t0 -and $gn[1] -match 'n=1 xoa') "D Xoa: tro lai" "$t0 -> $t2; $($gn[1])"
+} else { Kiem $false "D" "co $($q.Count) dong QUET, $($gn.Count) dong GAN (mong 3, 2)" }
+
+Write-Host "Thu muc: $T"
+if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
+Write-Host "TAT CA DAT"
+exit 0

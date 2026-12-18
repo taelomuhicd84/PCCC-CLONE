@@ -1,0 +1,91 @@
+# LUẬT TÍNH — 19_TINH_TOAN_PCCC
+
+Nối mỗi phép tính / phép kiểm của plugin Tính toán PCCC với điều khoản, file nguyên văn (đường dẫn từ gốc repo : dòng) và hàm mã. Trị số quy chuẩn KHÔNG chép ở đây:
+nguyên văn ở `01_TRI_THUC/` gốc repo, số máy đọc ở `03_DU_LIEU_TINH/*.json` (mỗi dòng có `nguon` + `nguyen_van`), công thức + nút ? ở `01_TRI_THUC_TINH/NN_*.md`.
+Mức: **KHÔNG ĐẠT** (kết luận chung KHÔNG ĐẠT) · **CẢNH BÁO** (đạt nhưng phải xem) · **THÔNG TIN** (ghi thuyết minh) · **LỖI CHẶN** (không ra số, báo người dùng sửa số liệu).
+
+---
+
+## 10 — Thủy lực (`10_THUY_LUC/`, tri thức `01_TRI_THUC_TINH/10_THUY_LUC.md`, dữ liệu `03_DU_LIEU_TINH/thuy_luc_7336.json`)
+Viết tắt file: **T** = `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md` · **H** = `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md` ·
+**P** = `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md` · **KBT** = `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md` (quy tắc người dùng).
+Cột "Ngưỡng JSON" = khoá trong `thuy_luc_7336.json` mã phải đọc (không viết cứng trị số).
+
+### 10.1 Phép kiểm K1–K17 (KE_HOACH_THUY_LUC.md mục 4.9)
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Hàm mã |
+|---|---|---|---|---|---|---|
+| K1 | Lưu lượng hệ | Q_CT ≥ Q_yc (Q_yc = Q_H × hệ số CT5) | KHÔNG ĐẠT | TCVN 7336:2021 B.3.1 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:749,751,755` | `GiaiMang.Giai` (vòng tăng n, 4.5) → `TrinhBayTl.DienSo` |
+| K2 | Cường độ trung bình vùng tính | Q_CT / Stt ≥ i | KHÔNG ĐẠT | TCVN 7336:2021 B.1.9 gạch 4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:547` | `GiaiMang.Giai` |
+| K3 | Diện tích vùng tính | Stt (hợp ô a_n × a_d) ≥ S, hoặc vùng gồm mọi đầu (áp CT5 khi TL_CT5 = Có) | KHÔNG ĐẠT | TCVN 7336:2021 Bảng 1 + CT5; Bảng 3 CT4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:147,170,242` | `VungTinh.DienTichO`, `GiaiMang.Giai` |
+| K4 | Ω = Stt / n | ≤ Ω_max (TL_OMEGA_MAX 12 / 9 m²) | CẢNH BÁO | quy tắc người dùng 05/11 (tập huấn C07) — CHƯA CÓ NGUYÊN VĂN trong TCVN | `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:13` | `GiaiMang.Giai` |
+| K5 | Vận tốc mọi đoạn có Q (cả đường về bơm) | v ≤ 10 m/s; dòng "hút" ≤ 2,8 m/s | KHÔNG ĐẠT | TCVN 7336:2021 B.1.9 gạch 2 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:543` | `GiaiMang.Giai` (KqDoan.V). Ngưỡng JSON `nguong.v_max`, `nguong.v_max_hut` |
+| K6 | Áp mọi đầu hoạt động (đã tính) | P ≤ 1 MPa | KHÔNG ĐẠT | TCVN 7336:2021 5.1.4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:244` | `GiaiMang.Giai`. Ngưỡng `nguong.p_dau_max` |
+| K6b | Áp lớn nhất MỌI đầu quét được (cận trên: PB + PH − (z − z_B)/100) | P_max ≤ 1 MPa | CẢNH BÁO (liệt kê đầu, "cần giảm áp / chia vùng") | TCVN 7336:2021 5.1.4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:244` | `GiaiMang.Giai` (ApDauMax, DsDauVuot). Ngưỡng `nguong.p_dau_max` |
+| K6c | Chế độ TÍNH NHANH: áp lớn nhất đầu trong vùng (cận trên P_vùng = áp nút hàng cuối, ≥ mọi đầu trong vùng) | P_vùng ≤ 1 MPa | CẢNH BÁO (cận trên, chưa phải áp đầu thật — như K6b) | TCVN 7336:2021 5.1.4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:244` | `TrinhBayTs.Tao` (TsKetQua.Pvung). Ngưỡng `nguong.p_dau_max` |
+| K7 | Áp đầu chủ đạo | P1 ≥ P_min hãng (TL_P_MIN_HANG) | CẢNH BÁO | B.1.9 gạch 4 (theo tài liệu kỹ thuật nhà sản xuất); trị số 0,05 MPa CHƯA CÓ NGUYÊN VĂN (catalogue / C07) | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:547` | `GiaiMang.Giai` |
+| K8 | Áp tại bộ điều khiển (TL_VI_TRI_BDK: trạm bơm ⇒ PB + PH; điểm nguồn ⇒ P_nguồn) | ≤ 1 MPa | KHÔNG ĐẠT (ghi "trừ khi có quy định khác theo thông số kỹ thuật") | TCVN 7336:2021 B.3.14 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:874` | `GiaiMang.Giai` (ApBoDieuKhien). Ngưỡng `nguong.p_bdk_max` |
+| K9 | Lưu lượng lăng họng | q_t (H.7) ≥ q_min,tia (H.5 / H.6) | CẢNH BÁO | QCVN 10:2025 Bảng H.5, H.6; H.2.1 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:140,145,173` | `GiaiMang.Giai` (dùng `HongBom`) |
+| K10 | Áp tại họng khi kết hợp (chung mạch): ApHong của c* VÀ P_max mọi tủ | ≤ 0,4 MPa | CẢNH BÁO (liệt kê tủ "cần giảm áp") | TCVN 7336:2021 5.2.23 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:360` | `GiaiMang.Giai` (ApHong, ApTuMax, DsTuVuot). Ngưỡng `nguong.p_hong_ket_hop_max` |
+| K11 | K mặc định | không đầu nào dùng TL_K (K không đọc được từ block) | CẢNH BÁO "kiểm K theo catalogue" | TCVN 7336:2021 B.2.2 ("được lấy từ tài liệu kỹ thuật") | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:579` | `GiaiMang.Giai` |
+| K12 | Đầu chủ đạo đúng | min q_i / q1 = 1 ± 1e-9 sau `GiaiTheoQ1` (h* = argmin) | THÔNG TIN | TCVN 7336:2021 B.3.4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:784` | `GiaiLuoi.GiaiTheoQ1`, `GiaiMang.Giai` |
+| K13 | Khoảng cách giữa các đầu vùng tính (dọc nhánh + giữa nhánh) | ≤ L_max (Bảng 1) và ≥ 1,5 m | KHÔNG ĐẠT | TCVN 7336:2021 Bảng 1 (cột khoảng cách tối đa), 5.2.22 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:149,358` | `VungTinh.KiemKhoangCach`. Ngưỡng `bang1[].l_max`, `nguong.kc_dau_min` |
+| K14 | Họng chung mạch: DN ống tại nút rẽ | ≥ DN65 | CẢNH BÁO | QCVN 10:2025 H.2.15 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:234` | `GiaiMang.Giai`. Ngưỡng `nguong.dn_hong_chung_min` |
+| K15 | Tia đặc họng | h_t ≥ max(cao tia tối thiểu H.2.7, cao phòng); DN50 mà q_t > 4 l/s ⇒ dùng DN65 | CẢNH BÁO | QCVN 10:2025 H.2.7 + CHÚ THÍCH 2 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:214,215,216,217,218,220` | `GiaiMang.Giai`, `Bang7336.CaoTiaMin`. Ngưỡng `h27[]`, `nguong.q_tia_dn50_max` |
+| K16 | Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở tủ c*) | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" | QCVN 10:2025 H.2.11 gạch 3 + CHÚ THÍCH 2 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:227,229` | `GiaiMang.Giai`. Ngưỡng `nguong.so_tia_tu_max` |
+| K17 | Áp giữa van và đầu nối họng (P_max mọi tủ, cận trên ở điểm làm việc) | ≤ 0,45 MPa | CẢNH BÁO "giải pháp giảm áp lực dư" (áp thủy tĩnh H.2.6 KHÔNG kiểm — cần đường đặc tính bơm) | QCVN 10:2025 H.2.6 câu cuối | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:213` | `GiaiMang.Giai`. Ngưỡng `nguong.p_van_hong_max` |
+
+### 10.2 Lỗi chặn (`KetQuaMang.Loi` / `ThamSoTl.DocVao` loi — không ra số, thông báo rõ cho người dùng)
+| Mã | Lỗi | Khi nào | Thông báo (ý) | Căn cứ / nguồn | Hàm mã |
+|---|---|---|---|---|---|
+| L1 | Thiếu tham số bắt buộc | ô Nguồn = Thiếu mà cần dùng (TL_NHOM, TL_CAO_XEP nhóm 5–7, TL_T nhóm 7, TL_HONG_SO_TIA khi có họng, TL_P_CB1/2 khi Chi tiết, cao tim ống tầng) | "Thiếu: <Tên> (<Mã>)" | — | `ThamSoTl.DocVao` |
+| L2 | Ô ngoài miền | giá trị ngoài Min/Max mục 3.9 | "<Tên> = x ngoài miền a…b — có phải …?" | quy ước plugin | `ThamSoTl.DocVao` (`ThamSo.NgoaiMien`) |
+| L3 | Nhóm không tra được bảng | nhóm 4.2; nhóm 1–4.1 cao phòng > 20 m; nhóm 5–7 cao phòng > 20 m (cao độ cuối Bảng 3); nhóm 5–7 h_x > 5,5 m; nhóm 7 nước "-" | "nhóm 4.2 chỉ có trị số dung dịch chất tạo bọt" · "ngoài Bảng 3: nhập tay i, Q, S" · "Phòng cao … m > 20 m: ngoài phạm vi 5.2.2 TCVN 7336:2021 — nhập tay i, Q" · "h_x > 5,5 m: Bảng 2 CT5 cần thử nghiệm" | TCVN 7336:2021 5.2.2, Bảng 1, Bảng 2 CT5, Bảng 3 — T:155,158,207,209,290 | `Bang7336.TraNhom` → `ThamSoTl.DocVao` (KHÔNG báo lại ở GiaiMang) |
+| L4 | Không có nguồn | không block cụm van / chân trục, không chọn điểm, mạng rỗng | "chưa có nguồn cấp: chọn bằng nút Nguồn…" | — | `DungDoThi.Dung`, `GiaiMang.Giai` |
+| L5 | Vùng không có đầu / đầu vùng không nối nguồn | đa giác rỗng; đầu thuộc vùng ở phần mạng rời | "vùng tính không có đầu phun" · "đầu <handle> không nối nguồn" | — | `VungTinh`, `GiaiMang.Giai` |
+| L6 | Đoạn thiếu DN | đoạn trong phần tính chưa có DN | "Đoạn thiếu DN: <khoá> tầng <t> — nhập ở thẻ Đoạn ống hoặc PCCC_TT_GAN Dn" | TCVN 7336:2021 B.2.5 — T:599,601 | `GiaiMang.Giai` |
+| L7 | DN không có trong Bảng B.2 / B.1 | DN không có ở CẢ HAI loại ống B.2 (có ở loại kia ⇒ dùng + CẢNH BÁO); dạng A mà DN không có trong B.1; ô "-" của B.1 ở cột độ nhám đã chọn | "DN<x> không có trong Bảng B.2" · "Bảng B.1 DN<x> độ nhám nhỏ nhất: '-'" | TCVN 7336:2021 Bảng B.1, B.2 — T:611,622,626 | `Bang7336.OngTheoDn`, `Bang7336.B1`, `GiaiMang.Giai` |
+| L8 | Thiếu file dữ liệu / dòng thiếu nguyên văn | không tìm thấy `thuy_luc_7336.json`; dòng bảng thiếu `nguon` / `nguyen_van` | "không thấy thuy_luc_7336.json (đã tìm: …)" · "<khoá>[i] thiếu nguon" | — | `Bang7336.Nap` (`TimDuLieu`) |
+| L9 | Lỗi nội bộ bộ giải | GGA không hội tụ; kiểm chéo đặc tính đóng lệch > 1e-9; mất cân bằng nút | "lỗi nội bộ: GGA không hội tụ" · "lỗi nội bộ: hai cách lệch" | KE_HOACH_THUY_LUC.md 4.4 | `GiaiLuoi.Giai`, `GiaiMang.Giai` (không ném ngoại lệ) |
+
+### 10.3 Phép tính ↔ điều khoản (cách ghi bước thuyết minh: công thức → ký hiệu + đơn vị → số thay → kết quả → căn cứ)
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã |
+|---|---|---|---|---|
+| Tra i, Q, S, t, L_max | Bảng 1 (H < 10) / Bảng 3 (10–20 m) / Bảng 2 (nhóm 5–7) | TCVN 7336:2021 Bảng 1 + CT4, Bảng 2, Bảng 3 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:149,168,182,211` | `Bang7336.TraNhom` |
+| Hệ số chiều cao nhóm 5–7 | 1 + 0,1·⌈(H − 10)/2⌉ | Bảng 2 CT3 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:203` | `Bang7336.TraNhom` (JSON `bang2_ct3`) |
+| Hệ số tải trọng cháy nhóm 2 | × 1,5 / × 2,5 | Phụ lục A CT4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:503,505,507` | `Bang7336.HeSoPlA` (JSON `pla_ct4`) |
+| Giảm Q theo Stt/S | Q_yc = Q_H·Stt/S (vùng gồm mọi đầu) | Bảng 1 CT5, Bảng 3 CT4 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:170,242` | `GiaiMang.Giai` |
+| Lưu lượng đầu | q = 10·K·√P (dạng lõi q = K·√P) | B.2.2, B.2.9 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:573,677` | `GiaiLuoi`, `DacTinh.Dau` |
+| Tổn thất đoạn | ΔP = Q²·L/(100·K_T) hoặc A·Q²·L/100 | B.2.5, B.3.11 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:601,842` | `GiaiLuoi`, `LoiTs.TonThat` |
+| Áp nút + chênh cao | P_g = P_f + ΔP + (z_f − z_g)/100 | B.2.8 + B.3.9 (Z = H/100) | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:673,834` | `GiaiLuoi`, `GiaiMang` |
+| Hàng đối xứng / bất đối xứng | QI = 2·Q2-a; Bp = QI²/Pa; QII = √(Bp·Pb); Q = Q'·√(Pa/P'a) | B.2.10.6, B.2.10.9, B.2.10.12, B.2.11.3 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:701,711,723,735` | `DacTinh.Gop`, `LoiTs.TinhThuyLuc` |
+| Vòng đơn | mỗi nửa vòng ½ Q | B.2.12 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:743` | `GiaiMang.Giai` (dạng B212) |
+| Giải mạng (cấu hình khác) | cân bằng nút, áp nút duy nhất, cùng công thức PL B — phương pháp số GGA | B.2.5, B.2.2, B.3.9 (không có điều riêng) | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:601,573,834` | `GiaiLuoi.Giai`, `GiaiLuoi.GiaiTheoQ1` |
+| Vận tốc | v = 4·Q/1000/(π·(d/1000)²) | B.1.9 gạch 2 (giới hạn); B.2.4 (dạng công thức) | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:543,587` | `GiaiMang`, `LoiTs.VanToc` |
+| Họng: lưu lượng, áp | QVT = n_t·q_t; PVT = P_l + K_p·q_t²·L/100 | QCVN 10 H.2.1, Bảng H.7; TCVN 4513 6.19 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:141,187` · `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:6,18,19` | `HongBom.PvtTaiTu`, `Bang7336.ChonH7`, `Bang7336.KpVoi` |
+| Họng so áp tại nút rẽ | P_j = max(P_sp, P_họng) | B.2.11.3 ("lấy giá trị áp suất lớn hơn") | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:733` | `GiaiMang.Giai` |
+| Cục bộ | PCB = 0,2·(PDĐ1 + PDĐ2) hoặc ΣPCB1 + PCB2 | B.3.13; B.3.12 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:872,854,858` | `HongBom.CucBo`. Ngưỡng `nguong.cuc_bo_ti_le` |
+| Cột áp bơm | PB = PDĐ1 + PDĐ2 + ΣPCB1 + PCB2 + PĐP + Z − PH | B.3.9 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:818,834,836` | `GiaiMang.Giai`, `HongBom.PH` |
+| Lưu lượng bơm | Qbom = max(Q_CT + QVT; Q_yc + QH,min) + Q_them + Q_ng | B.3.8; H.2.3; quy tắc QBmin | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:810,812` · `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:208` | `HongBom.QBomTrong` |
+| Thể tích bể | W = 3,6·(t/60)·(Qbom − Q_ng) + 3,6·t_ng·Q_ng | B.3.15, B.3.16; H.2.9; H.1.3.3 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:876,878` · `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:222,101` | `HongBom.TheTichBe`. Ngưỡng `nguong.t_ngoai_nha_h`, `nguong.t_hong_rieng_h` |
+| Sơ đồ không gian + vùng tính | trục đo xiên (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu chiếu) | B.1.7, B.1.8 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:535,537` | `MoHinhThuyLuc.Tao`, `TT_VeMoHinh` |
+| Đổi đơn vị K | gpm: ×0,0630902/√0,00689476; l/(min·bar^0,5): /60/√0,1; TCVN: ×10 | định nghĩa đơn vị (không phải điều khoản); B.2.2 cho thừa số 10 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md:573` | `Bang7336.DoiK`, `Bang7336.DocK` (JSON `k_dau_phun`) |
+
+### 10.4 Quy tắc người dùng đã chốt dùng trong mã (KHÔNG phải văn bản pháp quy — thuyết minh ghi rõ)
+| # | Quy tắc | Nguồn | Dùng ở |
+|---|---|---|---|
+| Q1 | Smin (Bảng 1) ≠ Stt: Stt = diện tích các đầu hoạt động bố trí trên bản vẽ (hợp ô a_n × a_d), không lấy Smin thay Stt | [KBT:11], [KBT:16]; `.claude/skills/tkpccc-thuy-luc/SKILL.md:27` | `VungTinh.DienTichO`, `GiaiMang` |
+| Q2 | Ω = Stt / n là KẾT QUẢ (không gõ 12 / 9); ≤ 12 m² (nhóm 1–3) / 9 m² (nhóm 4–7) | [KBT:13], [KBT:16]; SKILL.md:27–28 | `GiaiMang` (K4), `LoiTs.ChonSoDau` (Sửa R4) |
+| Q3 | q1min = Ω·i; q1 chỉnh được; P1 = (q1/K)² | [KBT:14]; SKILL.md:28 | `ThamSoTl`, `GiaiMang` |
+| Q4 | Qsp so đạt với Q_min (Qmintt Bảng 1); Qtt = Stt·i chỉ tham chiếu | [KBT:15]; SKILL.md:28 | K1 |
+| Q5 | QBmin = n_t × 2,5 (H.5 / H.6) chỉ để kiểm; lưu lượng chạy ống / bơm / bể = n_t × q lăng H.7 theo chiều cao tia đặc; QTK = max(Qtt, QBmin) | [KBT:15], [KBT:42], [KBT:48]; SKILL.md:24 | `HongBom.QBomTrong`, K9 |
+| Q6 | Tổn thất cuộn vòi cộng TOÀN BỘ: h = K_p·q²·L_v (m), /100 ra MPa; K_p 0,012 vòi DN50; L_v = bán kính tủ hoặc 20 / 40 m | [KBT:78]; `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:21,22,23` | `HongBom.PvtTaiTu` (TL_HONG_CACH_VOI mặc định) |
+| Q7 | Họng so áp MAX tại nút rẽ (không cộng áp họng vào áp sprinkler); lưu lượng họng cộng vào đoạn từ nút rẽ về bơm | [KBT:41], [KBT:25] | `GiaiMang` (4.7.1) |
+| Q8 | Cục bộ 20 % chỉ trên ΣΔP dọc đường (không nhân cả P1): 20 %·(PJ − P1) | [KBT:45] | `HongBom.CucBo`, `LoiTs.TinhThuyLuc` |
+| Q9 | 2 trục cấp: mỗi trục ½ Q; đoạn ống góp sát bơm mang cả Q; đếm số trục, không đoán | [KBT:24] | thẻ Về bơm, `TL_VE_BOM_SO_TRUC` |
+| Q10 | Mạch vòng: tính bình thường tới nút cuối vùng (n), sau n mỗi nửa vòng mang ½ Q (vòng đơn B.2.12); công trình lớn ống chính tầng là mạch vòng | [KBT:22], [KBT:57] | `GiaiMang` (dạng B212) |
+| Q11 | Nhiều khu / tầng khác nhóm: tính từng vị trí, bơm lấy Q lớn nhất và H lớn nhất | [KBT:58] | `PhienThuyLuc.BangPhuongAn` |
+| Q12 | Đầu chủ đạo: mạch vòng ≈ nửa chu vi từ điểm cấp; mạch cụt nhánh xa nhất theo đường ống; ưu tiên đầu cao nhất | [KBT:59] | `GiaiMang` (4.6) |
+| Q13 | Vùng tính C07: n ≥ S/Ω tối thiểu; nhánh xa lấy đủ, hàng cuối lấy đầu GẦN NÚT ống chính; thiếu Q thì tăng số đầu (không tự tăng q1; tăng ống không tăng lưu lượng) | [KBT:23], [KBT:39], [KBT:60] | `VungTinh.ThuTuC07`, `GiaiMang` |
+| Q14 | Lăng 13 mm, tia đặc 12 m là lựa chọn thường dùng (q 2,6 l/s) | [KBT:42] | mặc định `TL_HONG_LANG`, `TL_HONG_CAO_TIA` |
+| Q15 | QII dùng áp nút của chính hàng (B.2.10.12), không dùng áp nút a (lỗi F106 Excel mẫu) | [KBT:49]; SKILL.md:23 | `LoiTs.TinhThuyLuc`, `DacTinh` |
+| Q16 | Khoảng cách đầu: a ≤ a_max (Bảng 1), a ≥ 1,5 m (5.2.22), a_n × a_d ≤ 12 / 9 m² | [KBT:30] | K13, K4 |

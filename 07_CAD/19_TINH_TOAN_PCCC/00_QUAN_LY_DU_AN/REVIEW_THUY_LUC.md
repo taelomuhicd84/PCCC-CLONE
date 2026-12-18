@@ -54,6 +54,7 @@ CHƯA chạy test tổng sau sửa. Kiểm chứng: 47 phiếu (46 xác nhận l
 - **NEN_SUA** `10_THUY_LUC/cad/VeSoDoKg.cs:165` — Polyline vùng tính (đánh dấu theo B.1.8) trên sơ đồ CAD được đặt LinetypeScale = caoChu·10/2,5 = 1000 (bản vẽ mm, tỉ lệ 1:100, chữ 2,5 mm) và không bật Plinegen. Với nét DASHED (acadiso.lin: gạch 12,7, hở 6,35), gạch dài 12,7 m và khe hở 6,35 m. Vì mẫu nét bắt đầu lại ở mỗi đỉnh, mọi cạnh ngắn hơn 12,7 m vẽ thành nét liền. Kết quả: vùng tính gần như nét liền, khó phân biệt với ống. Công thức này lấy nguyên từ mục 5.4 của kế hoạch; nó lớn hơn mức 'thấy được ở tỉ lệ in' khoảng 10 lần và không tính tới LTSCALE. | Sửa: Đặt pl.LinetypeScale = (caoChu / SoThamSo(TL_SD_CAO_CHU, 2,5)) / Math.Max(1e-9, db.Ltscale) và pl.Plinegen = true. Hệ số này bằng mẫu số tỉ lệ × 0,001 / heSo: 100 với bản vẽ mm, 0,1 với bản vẽ m, cho gạch 12,7 mm trên giấy. Sửa công thức ở mục 5.4 kế hoạch. Thêm vào ca E một phép kiểm CELTSCALE của polyline trên layer PCCC_TT_SD_VUNG.
 
 ## 2a. Soát 15/12 trên mã `0ba532b`: con_loi nào còn thật (THẮNG các dòng "Còn lỗi" ở mục 2 dưới, viết lúc từng nhóm sửa xong)
+**18/12: 4 việc mã + mục TÀI LIỆU dưới đây ĐÃ LÀM** (mốc `9aa6ff2` nhánh `tinh-toan-pccc`; `KE_HOACH_THUY_LUC.md` đã cập nhật). Còn mở: "BÁO NGƯỜI DÙNG" (lõi web Ω).
 Test tổng sau sửa vòng 1 (15/12): ĐẠT (xem TIEN_DO). Nhóm sửa chạy sau đã sửa luôn nhiều con_loi của nhóm trước.
 - **ĐÃ SỬA ở `0ba532b` (8):** chuỗi Qbơm / bể khi SuaR4 (`TrinhBayTs.cs:118–126`); `pk.CanCu = LoiTs.CC_OMEGA` (`TrinhBayTs.cs:162`); ghi chú K của `ThamSoTl.cs:87`;
   nhóm 5–7 > 20 m ở `02_LUAT_TINH/LUAT.md` L3 + `01_TRI_THUC_TINH/10_THUY_LUC.md:203`; `LUON` trong `quet.layer_ong_bo` (JSON); `PhienThuyLuc.ThieuTang` dùng chung
@@ -159,3 +160,20 @@ Lệnh test:
 - `powershell -ExecutionPolicy Bypass -File %TEMP%\tt_sua_1_2\chay.ps1 -Thu "Thu05_Khung,Thu10_MangOng,Thu10_CaMau,Thu10_LoiTs,Thu10_Phien" (sau khi sửa; chay.ps1 dùng csc C# 5, biên dịch file thuần 05_N` ⇒ TAT CA DAT (1445 ca), gồm G19 (13 ca), G20 (8 ca) và Thu10_Phien (17 ca) mới thêm. Lần chạy đầu có 1 ca LOI do chính ca thử vẽ sai hình (ống đứng cắt thêm một giao chéo); đã sửa ca thử, không phải lỗi mã.
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\bien_dich_thu.ps1 -Ra %TEMP%\tt_sua_1_2\dll` ⇒ OK: TKPCCC.Cad.dll và TKPCCC.UI.dll của cả worktree biên dịch sạch bằng csc v4.0.30319 (chỉ nhận C# 5)
 
+
+## 3. Review vòng 2 (18/12, diff `07fcebf..9aa6ff2`, 2 góc, Opus high) — chốt ở mốc `8436eff`
+Báo cáo gốc của 2 agent (tạm, có thể mất khi dọn): `%TEMP%\claude\s\659948589923\scratchpad\rv2_a\review.md`, `rv2_b\review.md`. 0 CHẶN.
+- **ĐÃ SỬA (10):** `TrinhBayTl` nhãn so áp nút rẽ theo `kq.HongThang` (j trên nửa vòng thua: "sprinkler quyết định (họng lớn hơn tại j nhưng nhánh chứa j không quyết định)");
+  bước "Áp bơm" in PB_sp + bước "Áp bơm — mạch họng riêng" PB = max(PB_sp; PB_VT) có số thay vào (`KetQuaMang.PBVt`, `ThayPBVt`); `VungTinh.BuocDau(m, dau, out canhBao)`
+  ⇒ vùng TuDong đưa cảnh báo "tạm 3 m" vào kq.CanhBao, DaGiac / Chon bỏ (không dùng a_n·a_d cho Stt); `DungDoThi.GanDau` Z thật ≈ 0 (< max(0,1; DsNut)) của đầu ⇒ như NaN
+  + cảnh báo; `TrinhBayTs` kiểm P_vùng ≤ 1 MPa mức CẢNH BÁO (LUAT K6c, như K6b); `QuetMangOng` đếm `SoOngKhac` (layer PCCC_ONG_<khác DN>, trừ token bỏ xét) + cảnh báo,
+  dòng QUET `ong_khac=`; `LenhThuyLuc.TT_KiemBangTang(tang, hopThoai)` (không "Tầng "Tầng 1"", "(thẻ Tầng)" chỉ ở hộp thoại); `TrangThuyLuc.SuaTang` gõ lệch < 0,5 mm
+  ghi lại ô bằng số đang giữ; tài liệu: `10_THUY_LUC.md` bước 2 (arm-over ≤ 1 m quy ước plugin, cảnh báo tạm 3 m, thứ tự C07 mới) + K6c, `LUAT.md` K6c,
+  `KE_HOACH_THUY_LUC.md` 4.5 (BuocDau, ThuTuC07 mới), G10, K6c. Ca thử mới: G11c (cảnh báo qua out + tới kq.CanhBao), G12 riêng (PBVt, bước Áp bơm = PB ca không họng,
+  chuỗi max), G21 (đầu Z 0,001), P-TB Q1 = 6 (CẢNH BÁO), accoreconsole ca A (`ong_khac=1`, LUON không đếm).
+- **ĐỂ LẠI (GHI CHÚ, chưa sửa):** (1) `TrangThuyLuc.SuaDoan`: gõ lại đúng DN đoán không xác nhận được (cờ cam còn) — cần thao tác "Xác nhận DN" riêng (việc UI, hỏi người dùng);
+  (2) `VeGdi.Ve0` bỏ cả nét khi một mút > 2e5 px thay vì cắt theo khung (chỉ khi zoom sát trần rồi kéo xa); (3) `TrinhBayTs` v_max ở hàng số liệu riêng (SuaR4) chỉ in chữ,
+  `ThaySoV` suy d ngược từ v và Q (nên thêm d từ lõi); (4) `TrinhBayTl.ThayCanTren` có thể in handle đầu rời cùng cao độ (số đúng); (5) ca lỏng: `Thu10_MangOng` ~907
+  (đồng nhất thức P_DĐ), ~919 (`CoSo`), `Thu10_Phien` ~143, ~175 (SuaTang / SuaDn chưa so P nguồn số tay); (6) nhãn HongThang chưa có ca dựng "j trên nửa vòng thua".
+- **CHƯA KIỂM ĐƯỢC:** nhánh KiemDonVi khi INSUNITS = inch / feet (ca luôn đặt 4); tỉ lệ nét vùng khi MSLTSCALE / PSLTSCALE; ca C0 các dòng thừa rơi xuống dấu nhắc Command;
+  hộp thoại chạy thật (thử tay 7.6).

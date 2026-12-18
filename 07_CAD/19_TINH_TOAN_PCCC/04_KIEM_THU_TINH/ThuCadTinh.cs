@@ -1,0 +1,290 @@
+// DLL CHỈ CHO THỬ (thu_cad_tinh.ps1, accoreconsole): lệnh THU_TT_DUNG <ca> dựng bản vẽ thủy lực bằng mã (mm, INSUNITS 4) cho các ca 7.4 KE_HOACH_THUY_LUC,
+// đặt file ghi đè tham số TKPCCC_TT_THAMSO = <TKPCCC_TT_DIR>\04_KIEM_THU_TINH\ca\<ca>.json và xoá phiên (mỗi ca bắt đầu sạch).
+// Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất).
+// Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using Autodesk.AutoCAD.ApplicationServices;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
+using Autodesk.AutoCAD.Geometry;
+using Autodesk.AutoCAD.Runtime;
+using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.ThuyLuc;
+using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+
+[assembly: CommandClass(typeof(TKPCCC.ThuTinh.ThuCadTinh))]
+namespace TKPCCC.ThuTinh
+{
+    public class ThuCadTinh
+    {
+        const string APP = "TKPCCC_TT";
+        Database db; Transaction tr; BlockTableRecord ms;
+        string zDau;   // ca C2: XData "z=<zDau>" trên mọi đầu phun; null = không gắn
+
+        [CommandMethod("THU_TT_DUNG")]
+        public void Dung()
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            Editor ed = doc.Editor;
+            PromptResult r = ed.GetString("\nCa: ");
+            if (r.Status != PromptStatus.OK) return;
+            string ca = r.StringResult.Trim().ToUpperInvariant();
+            try
+            {
+                if (ca == "HOPTHOAI") { HopThoai(ed); return; }
+                if (ca == "TRANGTHAI")
+                {
+                    ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon);
+                    return;
+                }
+                db = doc.Database;
+                if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
+                string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
+                zDau = null;
+                string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";
+                Environment.SetEnvironmentVariable(PhienThuyLuc.BIEN_THAM_SO, Path.Combine(goc, "04_KIEM_THU_TINH", "ca", fileCa + ".json"));
+                XoaPhien();
+                db.Insunits = UnitsValue.Millimeters;
+                using (tr = db.TransactionManager.StartTransaction())
+                {
+                    BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                    ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                    foreach (ObjectId id in ms) { Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite); e.Erase(); }
+                    DamBaoApp();
+                    switch (ca)
+                    {
+                        case "A": CaA(); break;
+                        case "B": CaB(false, false); break;
+                        case "B2": CaB(true, false); break;
+                        case "B3": CaB(false, true); break;
+                        case "C1": Tt1(0, true); break;
+                        case "C": CaC(); break;
+                        case "C2": zDau = "0"; CaC(); break;
+                        case "D": CaD(); break;
+                        default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
+                    }
+                    tr.Commit();
+                }
+                ed.WriteMessage("\n[THU] DUNG " + ca + " thamso=" + fileCa + ".json");
+            }
+            catch (System.Exception ex) { ed.WriteMessage("\n[THU] LOI " + ca + ": " + ex.Message); }
+        }
+
+        static void XoaPhien()
+        {
+            PhienThuyLuc.DuLieu = null; PhienThuyLuc.Mang = null; PhienThuyLuc.KetQua = null; PhienThuyLuc.DauVao = null; PhienThuyLuc.MoHinh = null;
+            PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
+            PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
+            PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
+        }
+
+        // Thay nút "Quét bản vẽ" của hộp thoại: điền cao độ 2 dòng bảng tầng (đã chọn khung bằng PCCC_TT_TANG) + bật TuHopThoai.
+        static void HopThoai(Editor ed)
+        {
+            if (PhienThuyLuc.TangNhap.Count != 2) { ed.WriteMessage("\n[THU] LOI HOPTHOAI: can 2 dong bang tang, co " + PhienThuyLuc.TangNhap.Count); return; }
+            PhienThuyLuc.TangNhap[0].CaoSan = 0; PhienThuyLuc.TangNhap[0].CaoOng = 0;
+            PhienThuyLuc.TangNhap[1].CaoSan = 3.6; PhienThuyLuc.TangNhap[1].CaoOng = 0;
+            PhienThuyLuc.TuHopThoai = true;
+            ed.WriteMessage("\n[THU] HOPTHOAI ok");
+        }
+
+        void KiemSoDo(Editor ed)
+        {
+            int n = 0; double xmin = double.MaxValue;
+            string vung = ""; // polyline vùng tính: tỉ lệ nét + Plinegen (gạch DASHED in đúng cỡ)
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead);
+                    ResultBuffer rb = e.GetXDataForApplication(APP);
+                    if (rb == null) continue;
+                    bool laSoDo = false;
+                    foreach (TypedValue t in rb.AsArray()) if (Convert.ToString(t.Value) == "sodo=thuyluc") laSoDo = true;
+                    rb.Dispose();
+                    if (!laSoDo) continue;
+                    n++;
+                    Polyline pl = e as Polyline;
+                    if (pl != null && pl.Layer == "PCCC_TT_SD_VUNG" && vung == "")
+                        vung = " vung_lts=" + pl.LinetypeScale.ToString("R", CultureInfo.InvariantCulture) + " vung_plinegen=" + pl.Plinegen;
+                    try { xmin = Math.Min(xmin, e.GeometricExtents.MinPoint.X); } catch (System.Exception) { }
+                }
+                tr.Commit();
+            }
+            ed.WriteMessage("\n[THU] SODO n=" + n + " xmin=" + xmin.ToString("R", CultureInfo.InvariantCulture) + vung);
+        }
+
+        // ---------------- dựng hình ----------------
+
+        void DamBaoApp()
+        {
+            RegAppTable rat = (RegAppTable)tr.GetObject(db.RegAppTableId, OpenMode.ForRead);
+            if (rat.Has(APP)) return;
+            rat.UpgradeOpen();
+            RegAppTableRecord a = new RegAppTableRecord(); a.Name = APP;
+            rat.Add(a); tr.AddNewlyCreatedDBObject(a, true);
+        }
+
+        void Layer(string ten)
+        {
+            LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
+            if (lt.Has(ten)) return;
+            lt.UpgradeOpen();
+            LayerTableRecord l = new LayerTableRecord(); l.Name = ten;
+            lt.Add(l); tr.AddNewlyCreatedDBObject(l, true);
+        }
+
+        ObjectId Khoi(string ten)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            if (bt.Has(ten)) return bt[ten];
+            bt.UpgradeOpen();
+            BlockTableRecord b = new BlockTableRecord(); b.Name = ten;
+            ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            Circle c = new Circle(Point3d.Origin, Vector3d.ZAxis, 50);
+            c.Layer = "0";
+            b.AppendEntity(c); tr.AddNewlyCreatedDBObject(c, true);
+            return id;
+        }
+
+        void Them(Entity e) { ms.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+
+        void Ong(double x1, double y1, double x2, double y2, int dn)
+        {
+            string l = dn > 0 ? "PCCC_ONG_DN" + dn : "PCCC_ONG";
+            Layer(l);
+            Polyline p = new Polyline();
+            p.AddVertexAt(0, new Point2d(x1, y1), 0, 0, 0); p.AddVertexAt(1, new Point2d(x2, y2), 0, 0, 0);
+            p.Layer = l;
+            Them(p);
+        }
+
+        BlockReference ChenKhoi(string ten, double x, double y)
+        {
+            BlockReference br = new BlockReference(new Point3d(x, y, 0), Khoi(ten));
+            br.Layer = "0";
+            Them(br);
+            return br;
+        }
+
+        void Dau(double x, double y)
+        {
+            BlockReference br = ChenKhoi("SPR_DAU_DOWN", x, y);
+            if (zDau != null)
+                br.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP),
+                                            new TypedValue((int)DxfCode.ExtendedDataAsciiString, "z=" + zDau));
+        }
+        void Van(double x, double y) { ChenKhoi("SPR_VAN_BD", x, y); }
+
+        void OngDung(double x, double y, string ten, int dn)
+        {
+            Layer("PCCC_TT_ONGDUNG");
+            Circle c = new Circle(new Point3d(x, y, 0), Vector3d.ZAxis, 100);
+            c.Layer = "PCCC_TT_ONGDUNG";
+            Them(c);
+            c.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP),
+                                       new TypedValue((int)DxfCode.ExtendedDataAsciiString, "dn=" + dn));
+            DBText t = new DBText();
+            t.Position = new Point3d(x + 150, y + 150, 0); t.Height = 200; t.TextString = ten; t.Layer = "PCCC_TT_ONGDUNG";
+            Them(t);
+        }
+
+        // chuỗi đầu từ (x0,y0) theo (ux,uy): đoạn i dài L[i] (mm) DN dn[i], đầu ở mút xa mỗi đoạn
+        void Chuoi(double x0, double y0, double ux, double uy, double[] L, int[] dn)
+        {
+            double x = x0, y = y0;
+            for (int i = 0; i < L.Length; i++)
+            {
+                double x2 = x + ux * L[i], y2 = y + uy * L[i];
+                Ong(x, y, x2, y2, dn[i]); Dau(x2, y2);
+                x = x2; y = y2;
+            }
+        }
+
+        // A = MAU (CaMau.Mau, Thu10_MangOng.TuTs): 8 hàng, ống chính dọc x, nhánh trái −y, phải +y, nguồn (cụm van) tại T hàng cuối
+        void CaA()
+        {
+            double[] lc = { 3550, 4000, 3000, 3000, 3000, 2500, 750 };
+            int[] dc = { 125, 125, 125, 125, 100, 100, 100 };
+            double x = 0;
+            for (int h = 0; h < 8; h++)
+            {
+                if (h > 0) { Ong(x, 0, x + lc[h - 1], 0, dc[h - 1]); x += lc[h - 1]; }
+                Chuoi(x, 0, 0, -1, new double[] { 1200, 2500, 3000 }, new int[] { 40, 40, 32 });
+                Chuoi(x, 0, 0, 1, new double[] { 1000, 2000, 2400 }, new int[] { 40, 40, 32 });
+            }
+            Van(x, 0);
+            // ống luồn dây báo cháy (lệnh PCCC_ONG mã ONG_LUON ⇒ layer PCCC_ONG_LUON) cắt 3 nhánh trái: KHÔNG được quét thành ống nước
+            Layer("PCCC_ONG_LUON");
+            Polyline lu = new Polyline();
+            lu.AddVertexAt(0, new Point2d(-500, -500), 0, 0, 0); lu.AddVertexAt(1, new Point2d(10000, -500), 0, 0, 0);
+            lu.Layer = "PCCC_ONG_LUON";
+            Them(lu);
+            // nét trên PCCC_ONG_SPK (layer cũ, không phải PCCC_ONG_DN..): không là ống nước nhưng phải đếm cảnh báo (QUET ong_khac=1); LUON thì không đếm
+            Layer("PCCC_ONG_SPK");
+            Line spk = new Line(new Point3d(-500, 500, 0), new Point3d(10000, 500, 0));
+            spk.Layer = "PCCC_ONG_SPK";
+            Them(spk);
+        }
+
+        // B: vòng DN100 20 × 10 m, nguồn (cụm van) ở góc (0,0), một hàng 4 đầu DN32 rẽ ở giữa cạnh x = 20 m.
+        // B2: + tầng 2 (gốc 100 m, 0) một vòng DN100 nối bằng MỘT ống đứng OD2 ở góc (0, 10 m) — vòng chết. B3: + hàng 3 đầu nối HAI cạnh vòng tại x = 10 m.
+        void CaB(bool tang2, bool hangNoi)
+        {
+            Vong(0);
+            Chuoi(20000, 5000, 1, 0, new double[] { 3000, 3000, 3000, 3000 }, new int[] { 32, 32, 32, 32 });
+            Van(0, 0);
+            if (hangNoi)
+            {
+                Ong(10000, 0, 10000, 2500, 32); Dau(10000, 2500);
+                Ong(10000, 2500, 10000, 5000, 32); Dau(10000, 5000);
+                Ong(10000, 5000, 10000, 7500, 32); Dau(10000, 7500);
+                Ong(10000, 7500, 10000, 10000, 32);
+            }
+            if (tang2)
+            {
+                Vong(100000);
+                OngDung(0, 10000, "OD2", 100);
+                OngDung(100000, 10000, "OD2", 100);
+            }
+        }
+
+        void Vong(double x0)
+        {
+            Ong(x0, 0, x0 + 20000, 0, 100); Ong(x0 + 20000, 0, x0 + 20000, 10000, 100);
+            Ong(x0 + 20000, 10000, x0, 10000, 100); Ong(x0, 10000, x0, 0, 100);
+        }
+
+        // TT1 (10_THUY_LUC.md mục 7): T tại (x0,0), mỗi nhánh DN25 1,5 m + 3 m (2 đầu), ống chính DN50 10 m tới (x0 + 10 m, 0)
+        void Tt1(double x0, bool coVan)
+        {
+            Chuoi(x0, 0, 0, -1, new double[] { 1500, 3000 }, new int[] { 25, 25 });
+            Chuoi(x0, 0, 0, 1, new double[] { 1500, 3000 }, new int[] { 25, 25 });
+            Ong(x0, 0, x0 + 10000, 0, 50);
+            if (coVan) Van(x0 + 10000, 0);
+        }
+
+        // C: TT1 ở tầng 2 (gốc 100 m, 0; sàn +3,6 m), ống đứng OD1 DN50 tại chân ống chính; tầng 1 chỉ có chân ống đứng + cụm van (nguồn)
+        // C2: như C, mọi đầu có XData z=0 (so với SÀN) + ca\C2.json TL_Z_THAT "Tuyệt đối" ⇒ cao độ tấm phun vẫn = sàn 3,6 m như C (DauTho.NguonZ "xdata")
+        void CaC()
+        {
+            Tt1(100000, false);
+            OngDung(110000, 0, "OD1", 50);
+            OngDung(10000, 0, "OD1", 50);
+            Van(10000, 0);
+        }
+
+        // D: TT1, ống chính DN50 vẽ CUỐI CÙNG trên layer không DN ("Select objects: L" chọn được) — cụm van vẽ trước
+        void CaD()
+        {
+            Chuoi(0, 0, 0, -1, new double[] { 1500, 3000 }, new int[] { 25, 25 });
+            Chuoi(0, 0, 0, 1, new double[] { 1500, 3000 }, new int[] { 25, 25 });
+            Van(10000, 0);
+            Ong(0, 0, 10000, 0, 0);
+        }
+    }
+}

@@ -76,7 +76,7 @@ TKPCCC/
 │  ├─ scripts/make_sample_pdf.py      PDF mẫu có lỗi cài sẵn
 │  └─ test/                  pytest
 ├─ 07_CAD/                 DỰ ÁN CON AUTOCAD 2021–2024 (C# 5, .NET Framework 4.8): bản đồ đủ ở 07_CAD/README.md, luật riêng 07_CAD/CLAUDE.md
-│  ├─ .claude/ · CLAUDE.md · README.md · .mcp.json   skill riêng (tkpccc-ve-cad, tkpccc-cad-console), agent riêng, luật riêng, bản đồ
+│  ├─ .claude/ · CLAUDE.md · README.md · .mcp.json   skill riêng (tkpccc-ve-cad, tkpccc-cad-console, tkpccc-tinh-toan-pccc), agent riêng, luật riêng, bản đồ
 │  ├─ 00_QUAN_LY_DU_AN/      TIEN_DO.md · LICH_SU.md · KE_HOACH.md · HUONG_DAN_SU_DUNG.md · viec/ (tiến độ, nhật ký riêng của CAD)
 │  ├─ 01_TRI_THUC_VE/ · 02_LUAT_VE/ · 03_DU_LIEU_VE/   ĐẦU NGUỒN tri thức vẽ (TU_VUNG.md, nhan_dang/, ve/, mau/) · LUAT.md · dữ liệu vẽ
 │  ├─ 04_KIEM_THU/           file_cad_test/ (bản vẽ mẫu của khách, không commit) · chay_thu.ps1 (accoreconsole) · thu_mcp.ps1 · thu_bot.ps1 · thu_hub.ps1 · thu_gui.ps1 (AutoCAD thật, không bắt buộc)

@@ -1,0 +1,51 @@
+---
+name: tkpccc-tinh-toan-pccc
+description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
+model: opus
+effort: high
+---
+
+# Tính toán PCCC (skill nhỏ 18/12, gộp vào khi xong đợt thủy lực)
+
+Đường dẫn tính từ `07_CAD/19_TINH_TOAN_PCCC/` (gọi tắt `19/`). Luật: `19/CLAUDE.md` (5 lưu ý người dùng: số thứ tự, công thức + căn cứ nguyên văn,
+nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đồ file: `19/README.md`.
+
+## Đọc trước (không nạp cả repo)
+1. `19/00_QUAN_LY_DU_AN/TIEN_DO.md` mục ▶ đầu file: đang ở đâu, việc kế.
+2. Sửa thủy lực: `19/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md` (≈ 1700 dòng, nguồn sự thật): đọc theo mục bằng `grep -n "^#"`, đừng đọc hết.
+   Lỗi review + phần để lại: `REVIEW_THUY_LUC.md`.
+3. Trị số quy chuẩn: chỉ lấy từ `19/03_DU_LIEU_TINH/*.json` (mỗi dòng có `nguon` + `nguyen_van`) hoặc file nguyên văn `01_TRI_THUC/` gốc; thiếu ⇒ "CHƯA CÓ NGUYÊN VĂN".
+
+## Nơi viết mã
+- Phiên khác sửa cây chính (báo cháy) ⇒ viết mã trong worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`, có trên GitHub).
+  Mất worktree: `git fetch origin; git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc` (máy khác: `git worktree repair`).
+- Sổ sách (`19/CLAUDE.md`, `19/README.md`, `19/00_QUAN_LY_DU_AN/`, skill này) chỉ sửa ở CÂY CHÍNH.
+- `NN_*/cad/*.cs` ⇒ `TKPCCC.Cad.dll` (chỉ `acdbmgd` + `accoremgd`); `NN_*/ui/*.cs` ⇒ `TKPCCC.UI.dll`. C# 5. Lõi tính thuần (không `Autodesk.*`) để file riêng.
+  `build.bat` tự gom `??_*\??_*\cad|ui`: thêm phép tính = thêm thư mục, không sửa build.
+
+## Test tổng (≈ 6 phút, chạy TUẦN TỰ, nên chạy nền)
+Trong `<worktree>\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH`: `thu_tinh_toan.ps1` (không tham số; `-PhepTinh NN` khi chỉ sửa một phép tính),
+`bien_dich_thu.ps1`, `thu_cad_tinh.ps1`. Rồi ở `<worktree>` với `$env:TKPCCC_DU_LIEU='<gốc repo cây chính>'`: `07_CAD\04_KIEM_THU\chay_thu.ps1`,
+`thu_mcp.ps1`, `python -I 09_SCRIPTS/kiem_lien_ket.py`. Chạy nền một script PowerShell gọi lần lượt 6 bước, mỗi bước `*>` một log trong `%TEMP%\tt_test_tong_<ngày>`.
+Lỗi CÓ SẴN được chấp nhận (cập nhật mỗi lần đổi): đoạn "Lỗi CÓ SẴN" ở `TIEN_DO.md` mục ▶. Lỗi lạ: chạy cùng bộ ở `main` HEAD (worktree tạm) đối chứng; lỗi mới do mình ⇒ sửa tới khi đạt.
+
+## Merge nhánh vào main (cách đã làm 18/12, không chạm file dở của phiên khác)
+1. Kiểm: `git diff --stat $(git merge-base main tinh-toan-pccc) tinh-toan-pccc -- . ':!07_CAD/19_TINH_TOAN_PCCC'` phải rỗng; `git diff --cached` ở cây chính rỗng.
+2. Trong worktree: `git merge --no-ff main` ⇒ chạy test tổng trên kết quả merge.
+3. Đạt ⇒ ở cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ cập nhật file của nhánh; file dở của phiên khác giữ nguyên) ⇒ push `main` + nhánh.
+4. Rồi mới commit sổ sách ở cây chính, `git add` đúng đường dẫn `07_CAD/19_TINH_TOAN_PCCC/...` + skill này.
+
+## Thêm phép tính mới (06–18 theo `19/README.md`)
+Thư mục `19/NN_TEN/{cad,ui}` · `01_TRI_THUC_TINH/NN_TEN.md` theo khuôn `00_MAU_TRI_THUC.md` (= nội dung nút ?) · bảng số `03_DU_LIEU_TINH/*.json` có nguyên văn ·
+dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp số tay / ví dụ tiêu chuẩn) · bước tính dùng `SoTinh` (công thức, số thay vào, căn cứ, ĐẠT)
+· thuyết minh `ThuyetMinhHtml` · quét bản vẽ theo mẫu `QuetMangOng` · lệnh `PCCC_TT_*`. Viết mã: agent `cad-lap-trinh`; review mốc: `cad-review`.
+
+## Bài học
+- Workflow nhiều agent hay chết 429 giữa chừng ⇒ việc sửa nhỏ giao 2 agent nền song song (bài giao rõ file sở hữu), phiên chính kiểm chứng + test tổng.
+- Agent song song không commit; phiên chính commit mốc sau khi test tổng đạt.
+- Chưa tích hợp file chung 07_CAD (chờ người dùng): `DS_LENH`, `PackageContents.xml` 7 lệnh, `build.bat` chép `tinh_toan`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`
+  (`KE_HOACH_THUY_LUC.md` mục 9.2). 8 cảnh báo "lệnh chưa khai" của `kiem_lien_ket` là do việc này.
+- Đổi số vào ca mẫu / hệ số làm lệch ca vàng `Thu10_LoiTs` (generator tsx 08/12 đã mất, C1 18/12): chạy `thu_tinh_toan.ps1 -PhepTinh 10`, gom dòng `LOI … (thuc=, mong=)`,
+  lấy số mới từ lõi TS bằng `node_modules/.bin/tsx` (script trong scratchpad, import đường dẫn TUYỆT ĐỐI tới `04_BACKEND/shared/src/thuy_luc`), thay bằng script có kiểm
+  |số mới − C#| < 1e-9; số mét (PB_m, HMin150, HMax0, cột PB_m C3) = số TS × 100/101,972 vì plugin 1 MPa = 100 m (web 101,972).
+- `kiem_lien_ket` chạy TRONG worktree báo thêm 2 lỗi "đường dẫn worktree không tồn tại" của skill này: bỏ qua, chạy ở cây chính để đếm lỗi.

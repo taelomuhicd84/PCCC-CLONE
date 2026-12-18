@@ -68,6 +68,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Hướng dẫn thiết kế B0–B7 | `tkpccc-huong-dan` | |
 | Plugin AutoCAD: build, kiểm thử, thêm lệnh và thao tác spec | `tkpccc-cad-console` (ở `07_CAD/.claude/skills/`) | |
 | Vẽ CAD tự động qua MCP CAD (`cad_tt`, `cad_chay`, spec ngắn) | `tkpccc-ve-cad` (ở `07_CAD/.claude/skills/`) | |
+| Plugin AutoCAD tính toán PCCC (`07_CAD/19_TINH_TOAN_PCCC`: thủy lực + sơ đồ không gian, phép tính 06–18) | `tkpccc-tinh-toan-pccc` (ở `07_CAD/.claude/skills/`) | |
 | Tra quy chuẩn (chọn file, chỉ văn bản hiện hành) | `tkpccc-tra-quy-chuan` | |
 | Khép đầu mục: kiểm → TIEN_DO/LICH_SU → commit → push | `tkpccc-xong-dau-muc` | |
 | Việc nhiều bước: người dùng gõ MỘT prompt, phiên điều phối tự mở phiên con đúng model + effort (cấp việc, runbook, sổ phiên) | `tkpccc-chia-phien` | |

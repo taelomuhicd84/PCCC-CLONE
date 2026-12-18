@@ -89,3 +89,53 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   `chay_thu` 2 LOI có sẵn ca "nha pho"; `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 LOI có sẵn + 8 cảnh báo lệnh chưa khai (nhánh chỉ đổi 51 file trong 19_).
 - Soát 15 con_loi trên mã: 8 đã sửa (nhóm sửa sau phủ mục của nhóm trước), 2 bỏ có chủ ý, 1 báo người dùng ⇒ còn 4 việc mã + sửa tài liệu
   (`REVIEW_THUY_LUC.md` mục 2a). Không đổi mã. Theo luật 14/12: ghi sổ, commit, push rồi sang phiên mới.
+
+## 2026-12-18 (máy HP) — sửa 4 con_loi còn thật (việc 2) XONG, mốc 9aa6ff2
+- Workflow `wf_d4943bc0-4f9` (15/12) chết vì 429 ngay đầu, chưa sửa file. Ultracode đã tắt ⇒ chạy lại bằng 2 agent nền song song, bài giao lấy từ
+  `workflow/tt-thuy-luc-con-loi.js` (hằng LUAT + mảng VIEC, tập file riêng, TDD).
+- A: `SoTinh.LuuYDau` (ghi chú tính nhanh in đầu thuyết minh), `Net3.Ma` + `VeGdi.TimGan` thuần (khung 3D nối bảng ĐOẠN), tài liệu bước 13 (Qbơm / bể Sửa R4, t_ng từ JSON).
+  B: `DauTho.NguonZ` (XData z đầu phun luôn so với sàn; trước đó bật TL_Z_THAT thì bị hiểu tuyệt đối, accoreconsole lệch 0,036 MPa), `KetQuaMang.PSpNutRe/PHongNutRe`
+  (thuyết minh so áp nút rẽ in đủ 2 vế), ca accoreconsole C2. 12 ca mới đỏ trên mã cũ, xanh sau sửa.
+- Phiên chính: áp 2 yêu cầu tài liệu của B vào `10_THUY_LUC.md`, cập nhật `KE_HOACH_THUY_LUC.md` theo hợp đồng mới và các sửa vòng 1; test tổng 1500 ca DAT, các bộ chung
+  chỉ lỗi có sẵn; commit `9aa6ff2` trên nhánh, push nhánh. Gộp 10 commit mới của origin/main (phiên CAD + 13_HSNT) bằng merge (cây chính có việc dở phiên khác).
+- Kiểm máy: HP có Python 3.12, SECURELOAD=0 (bài học "SECURELOAD=1 / không Python" 18/12 của phiên CAD là máy khác).
+
+## 2026-12-18 chiều (máy HP) — review vòng 2 (việc 3) XONG, mốc 8436eff
+- 2 agent review nền (Opus high, chỉ đọc) trên diff `07fcebf..9aa6ff2`: góc tiêu chuẩn + thuật toán (0 CHẶN, 7 NÊN SỬA, 6 GHI CHÚ); góc AutoCAD/C# + UI
+  (0 CHẶN, 5 GHI CHÚ; xác nhận 13 lỗi vòng 1 của góc này đã sửa đúng, C# 5 sạch). Báo cáo gốc + phần đã sửa / để lại: `REVIEW_THUY_LUC.md` mục 3.
+- Phiên chính kiểm chứng trên mã rồi sửa: nhãn "So áp tại nút rẽ" theo HongThang; bước PB = max(PB_sp; PB_VT) khi họng riêng mạch; cảnh báo "tạm 3 m" vào kq.CanhBao
+  (chỉ vùng TuDong); đầu phun Z thật ≈ 0 coi như chưa có Z; kiểm P_vùng ≤ 1 hạ CẢNH BÁO (LUAT K6c); cảnh báo layer PCCC_ONG_<khác DN> (QUET ong_khac=);
+  lời báo bảng tầng đường dòng lệnh; ô cao độ gõ lệch < 0,5 mm; tài liệu 10_THUY_LUC.md bước 2 + K6c, KE_HOACH 4.5 / G10 / K6c.
+- Test tổng (log `%TEMP%\tt_test_tong_1812b`): `thu_tinh_toan` TAT CA DAT 1507 ca; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu` chỉ 2 LOI có sẵn "nha pho";
+  `thu_mcp` TAT CA DAT; `kiem_lien_ket` 1 lỗi có sẵn + 37 cảnh báo như cũ. Commit `8436eff` nhánh `tinh-toan-pccc`, đã push.
+
+## 2026-12-18 tối (máy HP) — merge thủy lực vào main (việc 4) XONG
+- Kiểm: nhánh `tinh-toan-pccc` chỉ THÊM 52 file trong 19_ (không đụng file chung); phần 19_ `main` đổi từ gốc chung chỉ là sổ sách ⇒ không trùng.
+- Trong worktree: `git merge --no-ff main` ⇒ `2cb964c` (sạch). Test tổng trên kết quả merge (log `%TEMP%\tt_test_tong_1812c`): `thu_tinh_toan` TAT CA DAT 1507 ca;
+  `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `thu_mcp` TAT CA DAT; `chay_thu` 6 LOI; `kiem_lien_ket` 12 lỗi, 39 cảnh báo.
+- `chay_thu` 6 LOI (trước 2): đối chứng bằng worktree tạm ở `main` HEAD `c23eb5f` (chưa có 19_) ra Y HỆT 6 LOI ⇒ lỗi có sẵn của phiên báo cháy (ca nhận vùng
+  đổi theo `KhoiCung` / `NhanVung` mới), không do 19_. `kiem_lien_ket` 12 lỗi đều ở skill phiên khác (`tkpccc-chon-vung`, `tkpccc-hsnt`, `tkpccc-ghi-chu-ban-ve`,
+  `tkpccc-cad-console`). Danh sách lỗi chấp nhận ghi ở TIEN_DO mục ▶.
+- Cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ thêm 52 file 19_, file dở chưa commit của phiên khác giữ nguyên); `main` = `2cb964c`.
+- Sổ sách: `19/README.md` thêm bảng "Đã có mã" (05 + 10); skill nhỏ mới `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md` (runbook: đọc gì, nơi viết mã,
+  test tổng, cách merge, thêm phép tính mới, bài học; có `model: opus`, `effort: high` vì `kiem_lien_ket` bắt frontmatter skill module); TIEN_DO viết lại mục ▶.
+- Báo người dùng: 17 câu 9.3, GHI CHÚ để lại review vòng 2, thử tay UI 7.6, tích hợp file chung 9.2 (chờ phiên báo cháy rảnh).
+
+## 2026-12-18 tối (máy HP) — người dùng chốt 17 câu 9.3 (việc 5 xong)
+- Báo người dùng 17 câu `KE_HOACH_THUY_LUC.md` 9.3 + việc treo; người dùng trả lời (giữ 1, 2, 3, 7, 8, 11, 15, 16; sửa A_1 #4; #5 đổi sang m ở kết quả cuối; #6 không
+  sửa web; #9 K theo block / ghi chú, mặc định 5,6, có khu sửa K; #12, #17 chữa cháy ngoài nhà chỉ một vài hạng mục theo QCVN 10:2025/BCA; #13 bỏ 20_ khỏi build;
+  #14 mạch vòng chia ½). Hỏi thêm 2 điểm: #5 hệ số **1 MPa = 100 m**; #10 **giữ xiên, cho chọn góc** (tham số `TL_SD_GOC`, `TL_SD_HE_SO` đã có ⇒ không sửa mã).
+- Ghi nguyên ý + cách làm vào `KE_HOACH_THUY_LUC.md` cuối 9.3; TIEN_DO mục ▶: đợt C (C1 #4 + #5, C2 QCVN 10 ngoài nhà, C3 K, C4 vòng ½ Q, C5 bỏ 20_ + tích hợp 9.2).
+- Soát cho C5: phần tích hợp 20_ chưa commit (14/12) nằm ở `Lenh.cs`, `KhoiDongUi.cs`, `PackageContents.xml`, `build.bat`, `07_CAD/README.md`, `HUONG_DAN_SU_DUNG.md`;
+  20_ và 19_ không trùng lệnh, không trùng thành viên `Lenh` (build cây chính có cả hai vẫn ổn về tên; chưa biên dịch thử cây chính).
+
+## 2026-12-18 khuya (máy HP) — đợt C, task C1 (9.3 #4 + #5) XONG
+- #4: `A_1` 0,001108 ⇒ 0,01108 (Bảng B.1 DN50; ghi chú mẫu "Tra bảng 14 TCVN 4513") ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
+  Excel mẫu `MAU_THUY_LUC_7336.xlsx` (ô nhập I172 + khối phụ S228; ghi bằng `xuat()` của `09_SCRIPTS/xuat_thuy_luc_excel.py` ⇒ công thức giữ, bật tính lại khi mở),
+  `04_BACKEND/shared/test/thuy_luc.test.ts` (PVT 0,2429 ⇒ 0,2457; lõi web không sửa), `Thu10_CaMau.cs`, ví dụ TT4 trong `10_THUY_LUC.md`.
+- #5: `LoiTs.M_MPA` = `TriSoTl.M_MPA` (100) ⇒ chế độ tính nhanh cũng 1 MPa = 100 m; bước kiểm đường đặc tính bơm in H cả m và MPa (bước PB vốn đã in cả hai);
+  lưu ý đầu thuyết minh / dải ghi chú trang tính nhanh / ghi chú chế độ bản vẽ đổi chữ (giữ nhắc web 101,972 ⇒ lệch ≈ 2 %).
+- Ca vàng `Thu10_LoiTs` (80 số đổi, generator tsx cũ đã mất): PVT = 0,24571041656 chạy tsx trên lõi TS; PB_m / HMin150 / HMax0 / cột PB_m của C3 = số TS cũ × 100/101,972
+  (script kiểm |mới − C#| < 1e-9 trước khi thay); ghi chú nguồn ở đầu phần sinh tự động. KE_HOACH_THUY_LUC dòng 89, 1223, 1235 cập nhật theo chốt.
+- Test tổng (`%TEMP%\tt_test_tong_1812d`): `thu_tinh_toan` 1507 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` đúng 6 LOI có sẵn;
+  `kiem_lien_ket` (cây chính) 10 lỗi phiên khác. Commit `4687bb0` nhánh ⇒ `main` fast-forward.

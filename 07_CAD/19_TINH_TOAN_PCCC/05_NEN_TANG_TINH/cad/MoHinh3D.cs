@@ -1,0 +1,131 @@
+// Khung tính toán PCCC — mô hình 3D chung (toạ độ m, Z hướng lên) cho sơ đồ trục đo trên CAD, khung xem 3D và ảnh PNG thuyết minh.
+// Lop = TÊN LAYER ĐỦ (CAD dùng thẳng; GDI bỏ qua). File THUẦN.
+using System;
+using System.Collections.Generic;
+
+namespace TKPCCC.TinhToan
+{
+    public class Net3 { public double X1, Y1, Z1, X2, Y2, Z2; public string Lop = ""; public short Mau = 7; public bool Dam; public string Nhan = ""; /* chữ vẽ ("DN50") */
+        public string Ma = ""; /* khoá nối dòng bảng (nhãn đoạn "1-2"); "" = không nối */ }
+    public class KyHieu3 { public double X, Y, Z; public string Loai = ""; /* "DAU_XUONG" "DAU_LEN" "DAU_NGANG" "NGUON" "HONG" "ONGDUNG" */ public string Lop = ""; public short Mau = 7; public bool Dam; }
+    public class Nhan3 { public double X, Y, Z; public string Chu = ""; public string Lop = ""; public short Mau = 7; public bool KhungTron; /* vòng tròn quanh số nút */ }
+    public class VungDaGiac3 { public List<double[]> Dinh = new List<double[]>(); /* {x,y,z} */ public string Lop = ""; public short Mau = 2; public string Nhan = ""; }
+
+    public class MoHinh3D
+    {
+        public List<Net3> Net = new List<Net3>();
+        public List<KyHieu3> KyHieu = new List<KyHieu3>();
+        public List<Nhan3> Nhan = new List<Nhan3>();
+        public List<VungDaGiac3> Vung = new List<VungDaGiac3>();
+
+        /// {xmin,ymin,zmin,xmax,ymax,zmax}; rỗng ⇒ {0,0,0,0,0,0}.
+        public double[] HopBao()
+        {
+            double[] h = { double.MaxValue, double.MaxValue, double.MaxValue, double.MinValue, double.MinValue, double.MinValue };
+            bool co = false;
+            foreach (Net3 n in Net) { Gop(h, n.X1, n.Y1, n.Z1); Gop(h, n.X2, n.Y2, n.Z2); co = true; }
+            foreach (KyHieu3 k in KyHieu) { Gop(h, k.X, k.Y, k.Z); co = true; }
+            foreach (Nhan3 t in Nhan) { Gop(h, t.X, t.Y, t.Z); co = true; }
+            foreach (VungDaGiac3 v in Vung)
+                foreach (double[] d in v.Dinh)
+                    if (d != null && d.Length >= 3) { Gop(h, d[0], d[1], d[2]); co = true; }
+            return co ? h : new double[6];
+        }
+
+        static void Gop(double[] h, double x, double y, double z)
+        {
+            if (x < h[0]) h[0] = x; if (y < h[1]) h[1] = y; if (z < h[2]) h[2] = z;
+            if (x > h[3]) h[3] = x; if (y > h[4]) h[4] = y; if (z > h[5]) h[5] = z;
+        }
+
+        /// Nét của ký hiệu trong mặt phẳng chiếu (u ngang, v hướng lên), cỡ s, gốc (u, v): danh sách {u1,v1,u2,v2}.
+        /// DAU_XUONG 5 nét (học 20_): chân (u,v)→(u,v−0,36s); tam giác đỉnh dưới (u±0,3s, v−0,36s)→(u, v−0,8s); thanh tấm định hướng
+        /// (u−0,4s, v−0,9s)→(u+0,4s, v−0,9s). DAU_LEN lật dấu v; DAU_NGANG quay 90°. NGUON tam giác 3 nét; HONG chữ nhật + chữ thập; ONGDUNG hình thoi.
+        public static List<double[]> NetKyHieu(string loai, double u, double v, double s)
+        {
+            List<double[]> ds = new List<double[]>();
+            switch (loai ?? "")
+            {
+                case "DAU_XUONG":
+                case "DAU_LEN":
+                case "DAU_NGANG":
+                    double[][] dau = {
+                        new double[] { 0, 0, 0, -0.36 },
+                        new double[] { -0.3, -0.36, 0.3, -0.36 },
+                        new double[] { -0.3, -0.36, 0, -0.8 },
+                        new double[] { 0.3, -0.36, 0, -0.8 },
+                        new double[] { -0.4, -0.9, 0.4, -0.9 } };
+                    foreach (double[] d in dau)
+                    {
+                        double a1 = d[0], b1 = d[1], a2 = d[2], b2 = d[3];
+                        if (loai == "DAU_LEN") { b1 = -b1; b2 = -b2; }
+                        else if (loai == "DAU_NGANG") { double t = a1; a1 = -b1; b1 = t; t = a2; a2 = -b2; b2 = t; } // quay +90°: (a,b) → (−b, a)
+                        ds.Add(new double[] { u + a1 * s, v + b1 * s, u + a2 * s, v + b2 * s });
+                    }
+                    break;
+                case "NGUON":
+                    Da(ds, u, v, s, new double[] { 0, 0.5, -0.45, -0.4, 0.45, -0.4 });
+                    break;
+                case "HONG":
+                    Da(ds, u, v, s, new double[] { -0.5, -0.35, 0.5, -0.35, 0.5, 0.35, -0.5, 0.35 });
+                    ds.Add(new double[] { u - 0.5 * s, v, u + 0.5 * s, v });
+                    ds.Add(new double[] { u, v - 0.35 * s, u, v + 0.35 * s });
+                    break;
+                case "ONGDUNG":
+                    Da(ds, u, v, s, new double[] { 0, 0.5, 0.5, 0, 0, -0.5, -0.5, 0 });
+                    break;
+                default: // loại lạ: dấu cộng nhỏ để vẫn thấy vị trí
+                    ds.Add(new double[] { u - 0.3 * s, v, u + 0.3 * s, v });
+                    ds.Add(new double[] { u, v - 0.3 * s, u, v + 0.3 * s });
+                    break;
+            }
+            return ds;
+        }
+
+        // Đa giác kín từ các đỉnh tương đối {a0,b0,a1,b1,...} (đơn vị s).
+        static void Da(List<double[]> ds, double u, double v, double s, double[] d)
+        {
+            int n = d.Length / 2;
+            for (int i = 0; i < n; i++)
+            {
+                int j = (i + 1) % n;
+                ds.Add(new double[] { u + d[2 * i] * s, v + d[2 * i + 1] * s, u + d[2 * j] * s, v + d[2 * j + 1] * s });
+            }
+        }
+    }
+
+    public class PhepChieu
+    {
+        public double[] M = new double[9]; // hàng 0: u, hàng 1: v, hàng 2: độ sâu (lớn = xa người xem)
+        public double TiLe = 1, DichU, DichV; // áp SAU chiếu
+
+        /// Trục đo xiên: u = x + k·y·cos α; v = z + k·y·sin α; sâu = y.
+        public static PhepChieu TrucDoXien(double gocDo, double heSoY)
+        {
+            double a = gocDo * Math.PI / 180, k = heSoY;
+            PhepChieu p = new PhepChieu();
+            p.M = new double[] { 1, k * Math.Cos(a), 0, 0, k * Math.Sin(a), 1, 0, 1, 0 };
+            return p;
+        }
+
+        /// Trực giao: xoay quanh Z góc yaw ψ (x' = x cos ψ − y sin ψ, y' = x sin ψ + y cos ψ), rồi nghiêng pitch θ (0 = nhìn ngang, 90 = nhìn từ trên):
+        /// u = x'; v = y'·sin θ + z·cos θ; sâu = y'·cos θ − z·sin θ.
+        public static PhepChieu Xoay(double yawDo, double pitchDo)
+        {
+            double y = yawDo * Math.PI / 180, t = pitchDo * Math.PI / 180;
+            double cy = Math.Cos(y), sy = Math.Sin(y), ct = Math.Cos(t), st = Math.Sin(t);
+            PhepChieu p = new PhepChieu();
+            p.M = new double[] { cy, -sy, 0, sy * st, cy * st, ct, sy * ct, cy * ct, -st };
+            return p;
+        }
+
+        /// Đã nhân TiLe + cộng Dich.
+        public void Chieu(double x, double y, double z, out double u, out double v)
+        {
+            u = (M[0] * x + M[1] * y + M[2] * z) * TiLe + DichU;
+            v = (M[3] * x + M[4] * y + M[5] * z) * TiLe + DichV;
+        }
+
+        public double DoSau(double x, double y, double z) { return M[6] * x + M[7] * y + M[8] * z; }
+    }
+}
