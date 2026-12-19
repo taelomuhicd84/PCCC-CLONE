@@ -1,5 +1,5 @@
 // Trang "10 · Thủy lực" của cửa sổ Tính toán PCCC (KE_HOACH_THUY_LUC.md mục 1.2, 3.8): chế độ THEO BẢN VẼ (thẻ Tầng, Số quét được, Tham số,
-// Đoạn ống, Ống theo DN, Về bơm, Kết quả, 3D) và chế độ TÍNH NHANH (TrangTinhNhanh). Mọi lưới có nút ? mỗi dòng (LuoiThamSo.CotHoi / NutHoi,
+// Đoạn ống, Đầu phun (K) — khu sửa K 9.3 #9, Ống theo DN, Về bơm, Kết quả, 3D) và chế độ TÍNH NHANH (TrangTinhNhanh). Mọi lưới có nút ? mỗi dòng (LuoiThamSo.CotHoi / NutHoi,
 // mã lưới mục 3.9). Dữ liệu ở PhienThuyLuc; trang chỉ hiện + gửi lệnh. Nghe PhienThuyLuc.DaDoi, gỡ khi HandleDestroyed / Dispose. C# 5.
 using System;
 using System.Collections.Generic;
@@ -20,11 +20,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly RadioButton rbBanVe = new RadioButton(), rbNhanh = new RadioButton();
         readonly Panel pBanVe = new Panel(), pNoi = new Panel();
         TrangTinhNhanh nhanh;
-        readonly Button bQuet, bTinh, bVe, bTm, bNguon, bVung;
+        readonly Button bQuet, bTinh, bVe, bTm, bNguon, bVung, bGhiK;
         readonly Label trangThai = new Label();
         readonly TabControl the = new TabControl();
-        readonly TabPage tTang, tQuet, tTs, tDoan, tOng, tVeBom, tKq, t3D;
-        readonly DataGridView gTang, gQuet, gDoan, gOng, gVeBom;
+        readonly TabPage tTang, tQuet, tTs, tDoan, tK, tOng, tVeBom, tKq, t3D;
+        readonly DataGridView gTang, gQuet, gDoan, gK, gOng, gVeBom;
+        readonly RadioButton rbNhomK = new RadioButton(), rbDauK = new RadioButton();
         readonly LuoiThamSo luoiTs = new LuoiThamSo();
         readonly Label lNguonVung = new Label(), lKq = new Label(), l3D = new Label();
         readonly LuoiKetQua luoiKq = new LuoiKetQua();
@@ -122,6 +123,30 @@ namespace TKPCCC.TinhToan.ThuyLuc
             GanHoi(gDoan, "TL_DOAN_DN", null);
             gDoan.CellEndEdit += SuaDoan;
             tDoan = The("Đoạn ống", gDoan, null);
+
+            // Đầu phun (K): KHU SỬA K theo nhóm block / từng đầu (9.3 #9); dòng giữ danh sách handle ở Tag
+            gK = Luoi("TL_SUA_K");
+            gK.Columns.Add(Cot("Block (nhóm) · handle đầu", 220, true, null));
+            gK.Columns.Add(Cot("Tầng", 50, true, null));
+            gK.Columns.Add(Cot("Số đầu", 60, true, null));
+            gK.Columns.Add(Cot("K (đơn vị TL_K_DV)", 120, false, "TL_SUA_K"));
+            gK.Columns.Add(Cot("K dạng q = K·√P (l/(s·MPa^0,5))", 170, true, null));
+            gK.Columns.Add(Cot("Nguồn K", 220, true, null));
+            gK.Columns[5].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            GanHoi(gK, "TL_SUA_K", null);
+            gK.CellEndEdit += SuaK;
+            FlowLayoutPanel nk = new FlowLayoutPanel();
+            nk.Dock = DockStyle.Top; nk.Height = 34; nk.WrapContents = false; nk.AutoScroll = true;
+            rbNhomK.Text = "Theo nhóm block"; rbNhomK.AutoSize = true; rbNhomK.Checked = true;
+            rbDauK.Text = "Từng đầu"; rbDauK.AutoSize = true;
+            rbDauK.CheckedChanged += delegate { if (!dangNap) GiaoDien.An(delegate { dangNap = true; try { NapK(); } finally { dangNap = false; } }); };
+            nk.Controls.Add(rbNhomK); nk.Controls.Add(rbDauK);
+            bGhiK = Nut(nk, "Ghi K đã sửa vào bản vẽ", GhiK);
+            Label hdK = new Label();
+            hdK.AutoSize = true; hdK.Padding = new Padding(8, 8, 0, 0);
+            hdK.Text = "Ô K: số theo đơn vị TL_K_DV hoặc kèm đơn vị (5,6gpm · 80lpm). Xoá trống = trả K đọc từ bản vẽ. Ô cam = K đoán từ chữ / mặc định TL_K.";
+            nk.Controls.Add(hdK);
+            tK = The("Đầu phun (K)", gK, nk);
 
             // Ống theo DN
             gOng = Luoi("TL_ONG_HANG_B2");
@@ -383,6 +408,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 NapQuet();
                 NapThamSo();
                 NapDoan();
+                NapK();
                 NapOng();
                 NapVeBom();
                 NapKetQua();
@@ -415,6 +441,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bVe.Enabled = coQuet;
             bTm.Enabled = PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && PhienThuyLuc.KetQua.So != null;
             bNguon.Enabled = bVung.Enabled = coQuet;
+            bGhiK.Enabled = coQuet && PhienThuyLuc.KNhap.Count > 0;
 
             StringBuilder sb = new StringBuilder();
             if (!duCao) sb.Append(thieu).Append(" — bổ sung ở thẻ Tầng (ô cam) rồi bấm Quét bản vẽ.  ");
@@ -630,6 +657,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 DongQuet(ten + "ký hiệu ống đứng", dung.ToString(), "TL_QUET", false);
                 DongQuet(ten + "tủ họng", hong.ToString(), "TL_QUET", false);
             }
+            int[] nk = new int[7]; // XData, thuộc tính, nhãn, tên block, ghi chú chung, sửa tay, mặc định
+            foreach (DauTho d in dq.Dau)
+            {
+                int i = Array.IndexOf(new string[] { "xdata", "thuoc_tinh", "chu", "ten_block", "ghi_chu", "nhap" }, d.NguonK ?? "");
+                nk[i < 0 ? 6 : i]++;
+            }
+            DongQuet("Đầu phun theo nguồn K: XData · thuộc tính · nhãn sát đầu · tên block · ghi chú chung · sửa tay · mặc định TL_K",
+                nk[0] + " · " + nk[1] + " · " + nk[2] + " · " + nk[3] + " · " + nk[4] + " · " + nk[5] + " · " + nk[6], "TL_SUA_K", nk[2] + nk[3] + nk[4] + nk[6] > 0);
             if (m != null)
             {
                 int dungNoi = 0;
@@ -690,6 +725,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 dangNap = true; try { NapOng(); } finally { dangNap = false; }
             }
             if (ts != null && ts.Ma == "TL_VE_BOM_SO_TRUC") { dangNap = true; try { NapVeBom(); } finally { dangNap = false; } }
+            if (ts != null && ts.Ma == "TL_K_DV") { dangNap = true; try { NapK(); } finally { dangNap = false; } }
             if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
             CapNhatNut();
         }
@@ -804,6 +840,96 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return;
             }
             HoanLai(delegate { PhienThuyLuc.SuaDn(khoa, dn); MoLai(); });
+        }
+
+        // ----- Đầu phun (K) -----
+        static string NguonK(string n)
+        {
+            switch (n ?? "")
+            {
+                case "xdata": return "XData";
+                case "thuoc_tinh": return "thuộc tính block";
+                case "chu": return "nhãn chữ sát đầu (đoán)";
+                case "ten_block": return "tên block (đoán)";
+                case "ghi_chu": return "ghi chú chung (đoán)";
+                case "nhap": return "Sửa tay (chưa ghi bản vẽ)";
+                default: return "mặc định TL_K";
+            }
+        }
+
+        void NapK()
+        {
+            XoaHang(gK);
+            DuLieuQuet dq = PhienThuyLuc.DuLieu;
+            if (dq == null) return;
+            string dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo);
+            gK.Columns[3].HeaderText = "K (" + ThamSoTl.DvKChu(PhienThuyLuc.DsThamSo) + ")";
+            double mot = Bang7336.DoiK(1, dvMa); // K dạng lõi của 1 đơn vị đang chọn
+            List<string> thuTu = new List<string>();
+            Dictionary<string, List<DauTho>> nhom = new Dictionary<string, List<DauTho>>(StringComparer.Ordinal);
+            foreach (DauTho d in dq.Dau)
+            {
+                string khoa = rbDauK.Checked ? d.Handle : (d.Ten ?? "");
+                List<DauTho> ds;
+                if (!nhom.TryGetValue(khoa, out ds)) { ds = new List<DauTho>(); nhom[khoa] = ds; thuTu.Add(khoa); }
+                ds.Add(d);
+            }
+            if (!rbDauK.Checked) thuTu.Sort(StringComparer.OrdinalIgnoreCase);
+            foreach (string khoa in thuTu)
+            {
+                List<DauTho> ds = nhom[khoa];
+                DauTho d0 = ds[0];
+                bool cungK = true, cungNguon = true;
+                SortedSet<int> tang = new SortedSet<int>();
+                List<string> handle = new List<string>();
+                foreach (DauTho d in ds)
+                {
+                    handle.Add(d.Handle); tang.Add(d.Tang + 1);
+                    if (d.NguonK != d0.NguonK) cungNguon = false;
+                    if (!(double.IsNaN(d.K) && double.IsNaN(d0.K)) && !(Math.Abs(d.K - d0.K) <= 1e-9 * Math.Max(1, Math.Abs(d0.K)))) cungK = false;
+                }
+                string ten = rbDauK.Checked ? (d0.Ten ?? "") + " · " + d0.Handle : (khoa == "" ? "(không tên)" : khoa);
+                string chuK = !cungK ? "nhiều giá trị" : double.IsNaN(d0.K) ? "" : SoVn.VietGon(d0.K / mot, 4);
+                string chuLoi = !cungK ? "" : double.IsNaN(d0.K) ? "TL_K" : SoVn.VietGon(d0.K, 4);
+                string tg = string.Join(", ", new List<int>(tang).ConvertAll(x => x.ToString()).ToArray());
+                int r = gK.Rows.Add(ten, tg, ds.Count.ToString(), chuK, chuLoi, cungNguon ? NguonK(d0.NguonK) : "nhiều nguồn");
+                gK.Rows[r].Tag = handle;
+                bool doan = !cungNguon || d0.NguonK == "" || d0.NguonK == "chu" || d0.NguonK == "ten_block" || d0.NguonK == "ghi_chu";
+                if (doan) ToO(gK.Rows[r].Cells[3], d0.NguonK == "" && cungNguon ? NEN_CAM : NEN_CAM_NHAT, "K đoán / mặc định — kiểm catalogue rồi nhập K");
+            }
+        }
+
+        void SuaK(object s, DataGridViewCellEventArgs e)
+        {
+            if (dangNap || e.RowIndex < 0 || e.ColumnIndex != 3) return;
+            DataGridViewRow r = gK.Rows[e.RowIndex];
+            List<string> handle = r.Tag as List<string>;
+            if (handle == null) return;
+            string chu = O(r, 3);
+            if (chu == "nhiều giá trị") return; // đi qua ô không sửa
+            double k = double.NaN;
+            if (chu != "")
+            {
+                k = KGhiChu.DocNhap(chu, ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo));
+                if (double.IsNaN(k)) { ToO(r.Cells[3], NEN_DO, "\"" + chu + "\" không đọc được K: gõ số (đơn vị TL_K_DV) hoặc kèm đơn vị, vd 5,6gpm · 80lpm"); return; }
+            }
+            bool nhap = false, giong = true;
+            foreach (DauTho d in PhienThuyLuc.DuLieu.Dau)
+                if (handle.Contains(d.Handle))
+                {
+                    if (d.NguonK == "nhap") nhap = true;
+                    if (double.IsNaN(k) ? !double.IsNaN(d.K) || d.NguonK != "" : !(Math.Abs(d.K - k) <= 1e-9 * Math.Max(1, k))) giong = false;
+                }
+            if (double.IsNaN(k) && !nhap) { if (!giong) HoanLai(MoLai); return; } // xoá ô mà chưa sửa tay: không có gì để trả, nạp lại số cũ
+            if (!double.IsNaN(k) && giong) return;                               // đi qua ô / gõ lại đúng K cũ
+            HoanLai(delegate { PhienThuyLuc.SuaK(handle, k); MoLai(); });
+        }
+
+        void GhiK()
+        {
+            if (!CanPhien("ghi K vào bản vẽ")) return;
+            if (PhienThuyLuc.KNhap.Count == 0) { MessageBox.Show("Chưa sửa K nào ở thẻ Đầu phun (K).", "TKPCCC — Thủy lực"); return; }
+            GiaoDien.GuiLenh("PCCC_TT_GHIK ", "PCCC_TT_GHIK", MoLai);
         }
 
         // ----- Ống theo DN -----

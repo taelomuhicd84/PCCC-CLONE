@@ -21,7 +21,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly string[] LOAI_ONG_MA = { "khi_nuoc", "han_dien" };
         internal static readonly string[] PP_TON_THAT = { "Q²·L/(100·K_T) — Bảng B.2", "A·Q²·L/100 — Bảng B.1" };
         internal static readonly string[] CUC_BO = { "20 % dọc đường (B.3.13)", "Chi tiết (B.3.12)" };
-        internal static readonly string[] PP_VONG = { "B.2.12 (½ Q mỗi nửa) khi là vòng đơn, còn lại giải mạng", "Giải mạng mọi trường hợp (phân lưu thật)" };
+        internal static readonly string[] PP_VONG = { "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)", "Giải mạng mọi trường hợp (phân lưu thật)" };
         internal static readonly string[] VI_TRI_BDK = { "Tại trạm bơm", "Tại điểm nguồn quét" };
         internal static readonly string[] MACH = { "Chung", "Riêng" };
         internal static readonly string[] LOAI_NHA = { "Nhà ở / công cộng / sản xuất ≤ 50 m", "Nhà ở > 50 m", "Công cộng, sản xuất > 50 m", "Hầm đường bộ" };
@@ -151,6 +151,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string Chu(List<ThamSo> ds, string ma) { ThamSo t = Tim(ds, ma); return t == null || t.GiaTri == null ? "" : t.GiaTri.Trim(); }
         static double So(List<ThamSo> ds, string ma) { ThamSo t = Tim(ds, ma); return t == null || Chu(ds, ma) == "" ? double.NaN : t.So(); }
         static int Chon(List<ThamSo> ds, string ma, string[] chon) { int i = Array.IndexOf(chon, Chu(ds, ma)); return i < 0 ? 0 : i; }
+        /// Đơn vị K đang chọn ở TL_K_DV: mã ("gpm" | "lpm_bar" | "tcvn" | "loi") và nhãn — thẻ Đầu phun (K) đọc / hiện K theo đơn vị này.
+        public static string DvKMa(List<ThamSo> ds) { return ds == null ? K_DV_MA[0] : K_DV_MA[Chon(ds, "TL_K_DV", K_DV)]; }
+        public static string DvKChu(List<ThamSo> ds) { return ds == null ? K_DV[0] : K_DV[Chon(ds, "TL_K_DV", K_DV)]; }
         static bool DuocTra(ThamSo t) { return t != null && t.Nguon != NguonSo.Nhap && t.Nguon != NguonSo.BanVe; }
         static void DatTinh(ThamSo t, double x, string canCu, string ghiChu)
         {
@@ -280,7 +283,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double k = Doc(ds, "TL_K", true, loi);
             dv.KMacDinh = double.IsNaN(k) ? double.NaN : Bang7336.DoiK(k, K_DV_MA[Chon(ds, "TL_K_DV", K_DV)]);
             ThamSo tk = Tim(ds, "TL_K");
-            if (tk != null && tk.Nguon == NguonSo.MacDinh)
+            if (tk != null && tk.Nguon == NguonSo.MacDinh && (dq == null || dq.Dau.Exists(x => !(x.K > 0)))) // mọi đầu đã có K (bản vẽ / sửa tay) ⇒ không báo
                 dv.CanhBaoVao.Add("K đầu phun không ghi K lấy mặc định " + tk.GiaTri + " " + Chu(ds, "TL_K_DV") + " (TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue");
             dv.Q1 = Doc(ds, "TL_Q1", false, loi);
             dv.ChenhDau = Doc0(ds, "TL_CHENH_DAU", 0, loi);

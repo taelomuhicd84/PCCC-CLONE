@@ -1,4 +1,5 @@
-// Quét ModelSpace ⇒ DuLieuQuet (mục 4.1 KE_HOACH_THUY_LUC): ống (layer / XData / chữ DN), đầu phun, tủ họng, ống đứng, cụm van, chữ DN.
+// Quét ModelSpace ⇒ DuLieuQuet (mục 4.1 KE_HOACH_THUY_LUC): ống (layer / XData / chữ DN), đầu phun, tủ họng, ống đứng, cụm van, chữ DN,
+// chữ K (nhãn sát đầu / ghi chú chung, 9.3 #9 — gán bằng KGhiChu.Gan cuối lần quét).
 // Đọc theo khung từng tầng (không dùng selection của Editor ⇒ chạy được trong accoreconsole). Không duyệt block lồng, không đọc Xref.
 using System;
 using System.Collections.Generic;
@@ -91,11 +92,14 @@ namespace TKPCCC
                     else { chu = ((MText)e).Text; p = ((MText)e).Location; }
                     bool laDn = TT_RE_CHU_DN.IsMatch(chu ?? "");
                     bool laDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase);
-                    if (!laDn && !laDung) continue;
+                    bool laK = !laDn && !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
+                    bool laKChung = !laDn && !laDung && !laK && KGhiChu.DocChung(chu).Count > 0;
+                    if (!laDn && !laDung && !laK && !laKChung) continue;
                     int t = TT_TimTang(dq, p);
-                    if (t < 0) continue;
+                    if (t < 0 && !laKChung) continue; // ghi chú chung (chú thích, ghi chú chung) thường nằm ngoài khung tầng
                     ChuTho ch = new ChuTho();
-                    ch.Tang = t; TT_HeChung(dq, t, p, out ch.X, out ch.Y); ch.Chu = (chu ?? "").Trim(); ch.Loai = laDn ? "dn" : "ongdung";
+                    ch.Tang = t; if (t >= 0) TT_HeChung(dq, t, p, out ch.X, out ch.Y); ch.Chu = (chu ?? "").Trim();
+                    ch.Loai = laDn ? "dn" : laDung ? "ongdung" : laK ? "k" : "k_chung";
                     dq.Chu.Add(ch);
                 }
             }
@@ -106,6 +110,7 @@ namespace TKPCCC
             if (dq.SoMInsert > 0) dq.CanhBao.Add(dq.SoMInsert + " MINSERT bị bỏ qua: EXPLODE rồi quét lại.");
             if (dq.SoOngKhac > 0) dq.CanhBao.Add(dq.SoOngKhac + " nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (chỉ nhận PCCC_ONG hoặc PCCC_ONG_DN..): đổi layer hoặc gán XData dn rồi quét lại.");
             if (dq.SoOngTrongBlock > 0) dq.CanhBao.Add(dq.SoOngTrongBlock + " block nằm trên layer ống (nét bên trong không đọc): EXPLODE nếu là ống.");
+            KGhiChu.Gan(dq);
             return dq;
         }
 
@@ -193,7 +198,7 @@ namespace TKPCCC
             if ((ma != null && ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase)) || xd.ContainsKey("k") || (ma == null && TT_TenKhop(ten, qu.KhoiDau)))
             {
                 DauTho d = new DauTho();
-                d.Handle = br.Handle.ToString(); d.Tang = t; TT_HeChung(dq, t, p, out d.X, out d.Y); d.Ma = ma ?? "";
+                d.Handle = br.Handle.ToString(); d.Tang = t; TT_HeChung(dq, t, p, out d.X, out d.Y); d.Ma = ma ?? ""; d.Ten = tenGoc ?? "";
                 double z = TT_SoXd(xd, "z");
                 if (!double.IsNaN(z)) { d.Z = z; d.NguonZ = "xdata"; }
                 else if (Math.Abs(p.Z) > 1e-9) { d.Z = p.Z * dq.HeSoMet; d.NguonZ = "z"; }
@@ -202,15 +207,24 @@ namespace TKPCCC
                 double k = TT_SoXd(xd, "k");
                 if (!double.IsNaN(k)) { d.K = k; d.NguonK = "xdata"; }
                 else
+                {
+                    double kNhan = double.NaN; // thuộc tính tag khác mà giá trị là nhãn K ("K80"): dùng khi không có tag K
                     foreach (ObjectId aid in br.AttributeCollection)
                     {
                         AttributeReference ar = tr.GetObject(aid, OpenMode.ForRead) as AttributeReference;
                         if (ar == null) continue;
                         string tag = ar.Tag.ToUpperInvariant();
-                        if (tag != "K" && tag != "K_FACTOR" && tag != "HE_SO_K" && tag != "K_GPM") continue;
+                        if (tag != "K" && tag != "K_FACTOR" && tag != "HE_SO_K" && tag != "K_GPM")
+                        {
+                            if (double.IsNaN(kNhan)) kNhan = KGhiChu.DocNhan(ar.TextString);
+                            continue;
+                        }
                         double kk = Bang7336.DocK(ar.TextString, true);
                         if (!double.IsNaN(kk)) { d.K = kk; d.NguonK = "thuoc_tinh"; break; }
                     }
+                    if (d.NguonK == "" && !double.IsNaN(kNhan)) { d.K = kNhan; d.NguonK = "thuoc_tinh"; }
+                    if (d.NguonK == "") { double kt = KGhiChu.DocTen(tenGoc); if (!double.IsNaN(kt)) { d.K = kt; d.NguonK = "ten_block"; } }
+                }
                 dq.Dau.Add(d);
                 return;
             }

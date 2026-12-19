@@ -112,7 +112,7 @@ if ($k.Count -eq 3) {
   $b = Kq $k[0]; $b2 = Kq $k[1]; $b3 = Kq $k[2]
   Kiem (@($b.loi).Count -eq 0 -and $b.so_khoi_vong -eq 1 -and $b.cach_giai -eq 'b212' -and $b.pnguon -gt $b.p1) "B vong don: so_khoi_vong 1, b212, pnguon > p1" "loi=$(@($b.loi) -join '; ') skv=$($b.so_khoi_vong) $($b.cach_giai) pn=$($b.pnguon) p1=$($b.p1)"
   Kiem (@($b2.loi).Count -eq 0) "B2 + vong tang khac khong mang vung: giai duoc" "loi=$(@($b2.loi) -join '; ') $($b2.cach_giai)"
-  Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'giai_mang') "B3 hang noi hai nhanh vong: giai_mang" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai)"
+  Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'b212') "B3 hang noi hai nhanh vong: b212 (muc 4.3b)" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai)"
 } else { Kiem $false "B KQ" "co $($k.Count) dong KQ, mong 3" }
 
 # ===== Lan 3: C1 (TT1 mot tang), C (hai tang), H (duong hop thoai), C2 (C + dau XData z=0, TL_Z_THAT Tuyet doi) =====
@@ -152,6 +152,18 @@ if ($q.Count -eq 3 -and $gn.Count -eq 2) {
   Kiem ($t2 -eq $t0 -and $gn[1] -match 'n=1 xoa') "D Xoa: tro lai" "$t0 -> $t2; $($gn[1])"
 } else { Kiem $false "D" "co $($q.Count) dong QUET, $($gn.Count) dong GAN (mong 3, 2)" }
 
+# ===== Lan 5: K doc tu chu (9.3 #9): nhan sat dau, ten block, ghi chu chung; sua K + PCCC_TT_GHIK -> quet lai doc XData =====
+$d6 = Chay 'k' (@('THU_TT_DUNG', 'K', 'PCCC_TT_THUYLUC') + $moi1 + @('') + @('THU_TT_DUNG', 'SUAK', 'PCCC_TT_GHIK', 'PCCC_TT_THUYLUC') + $giu)
+$q = Dong $d6 'QUET'; $k = Dong $d6 'KQ'; $gk = Dong $d6 'GHIK'; $sk = DongThu $d6 'SUAK'
+if ($q.Count -eq 2 -and $k.Count -eq 2) {
+  $q0 = $q[0]; $q1 = $q[1]
+  Kiem ((Truong $q0 'dau') -eq '4' -and (Truong $q0 'k_chu') -eq '1' -and (Truong $q0 'k_ten_block') -eq '1' -and (Truong $q0 'k_ghi_chu') -eq '2' -and (Truong $q0 'k_mac_dinh') -eq '0') "K QUET nhan 1, ten block 1, ghi chu chung 2 ('K2' khong la K)" $q0
+  Kiem (@((Kq $k[0]).loi).Count -eq 0) "K KQ khong loi" (@((Kq $k[0]).loi) -join '; ')
+  Kiem ($sk.Count -eq 1 -and $sk[0] -match 'nguon_cu=chu knhap=1') "K SUAK dau nhan (Dau[0]) -> KNhap 1" ($sk -join '; ')
+  Kiem ($gk.Count -eq 1 -and $gk[0] -match 'n=1 thieu=0 khoa=0') "K PCCC_TT_GHIK ghi 1 dau" ($gk -join '; ')
+  Kiem ((Truong $q1 'k_xdata') -eq '1' -and (Truong $q1 'k_chu') -eq '0' -and (Truong $q1 'k_nhap') -eq '0' -and (Truong $q1 'k_ghi_chu') -eq '2') "K quet lai: dau da ghi doc XData k" $q1
+  Kiem (@((Kq $k[1]).loi).Count -eq 0) "K KQ sau ghi khong loi" (@((Kq $k[1]).loi) -join '; ')
+} else { Kiem $false "K" "co $($q.Count) dong QUET, $($k.Count) dong KQ (mong 2, 2)" }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
 Write-Host "TAT CA DAT"

@@ -125,11 +125,31 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string n3 = "3. Mạng vòng";
             if (kq.CachGiai == "b212")
             {
-                double[] p = new double[3]; bool[] co = new bool[3];
-                foreach (KqDoan d in kq.Doan) if (d.NuaVong && d.DuongVong > 0) { p[d.DuongVong] = d.PCuoi; co[d.DuongVong] = true; }
-                so.ThemBuoc(n3, "Vòng đơn: cung + hai nửa", "mỗi nửa vòng mang ½ Q; P_x = max(P_x,1; P_x,2)", "Q l/s; P MPa",
-                    "n = nút " + NhanCua(nhan, kq.NutM) + ", x = nút " + NhanCua(nhan, kq.NutS) + (co[1] ? "; P_x,1 = " + V(p[1], 5) : "") + (co[2] ? "; P_x,2 = " + V(p[2], 5) : ""),
-                    co[1] && co[2] ? V(Math.Max(p[1], p[2]), 5) : "—", "MPa", "TCVN 7336:2021 B.2.12 (quy ước nút n [KBT:22]; nửa bất lợi [KBT:57])");
+                const string CC = "TCVN 7336:2021 B.2.12 [C29] — mỗi nửa vòng ½ Q; quy ước nút n [KBT:22]; nửa bất lợi [KBT:57]";
+                const string QU = "; khối nhiều vòng / hàng nối hai nhánh / lưới: hai nửa = hai đường rời nút ít sức cản nhất, cung = cây cụt nối các điểm vùng — "
+                    + "QUY ƯỚC NGƯỜI DÙNG CHỐT 18/12 (#14), không phải điều khoản riêng";
+                if (kq.NutKhoi.Count == 0) so.ThemBuoc(n3, "Mạng cụt trên đường cấp", "khối vòng chỉ mang nước họng (không có đầu vùng tính phía dưới)", "", "—", "—", "", T + "B.2.8–B.2.11");
+                for (int i = 0; i < kq.NutKhoi.Count; i++)
+                {
+                    int[] kv = kq.NutKhoi[i];
+                    string tx = NhanCua(nhan, kv[1]);
+                    string ten = "Khối vòng " + (i + 1) + ": " + (kv[3] == 0 ? "vòng đơn" : kv[3] == 1 ? "khối nhiều vòng " + kv[2] + " đoạn" : "điểm cấp x giữa vùng tính");
+                    if (kv[3] == 2)
+                    {
+                        so.ThemBuoc(n3, ten, "n = x: mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thiên an toàn)", "", "n = x = nút " + tx, "không chia hai nửa", "", CC + QU);
+                        continue;
+                    }
+                    double[] p = new double[3]; bool[] co = new bool[3];
+                    foreach (KqDoan d in kq.Doan)
+                    {
+                        if (d.KhoiVong != i + 1 || d.DuongVong < 1 || d.DuongVong > 2 || string.IsNullOrEmpty(d.Nhan)) continue;
+                        string nh = d.Nhan.EndsWith("/2") ? d.Nhan.Substring(0, d.Nhan.Length - 2) : d.Nhan;
+                        if (nh.EndsWith("-" + tx)) { p[d.DuongVong] = d.PCuoi; co[d.DuongVong] = true; }
+                    }
+                    so.ThemBuoc(n3, ten + ": cung + hai nửa", "mỗi nửa vòng mang ½ Q; P_x = max(P_x,1; P_x,2)", "Q l/s; P MPa",
+                        "n = nút " + NhanCua(nhan, kv[0]) + ", x = nút " + tx + (co[1] ? "; P_x,1 = " + V(p[1], 5) : "") + (co[2] ? "; P_x,2 = " + V(p[2], 5) : ""),
+                        co[1] && co[2] ? V(Math.Max(p[1], p[2]), 5) : "—", "MPa", kv[3] == 0 ? CC : CC + QU);
+                }
             }
             else if (kq.CachGiai == "giai_mang")
                 so.ThemBuoc(n3, "Mạng vòng / lưới / khối nhiều vòng", "giải mạng (cân bằng nút)", "", "số khối vòng trên đường cấp: " + kq.SoKhoiVong, "phân lưu theo sức cản thật", "",

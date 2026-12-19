@@ -12,7 +12,7 @@ public class Thu10_MangOng
 {
     public static void Chay(ThuKiem k)
     {
-        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k);
+        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k);
         G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k);
     }
 
@@ -596,9 +596,26 @@ public class Thu10_MangOng
         MangOng m; KetQuaMang kq = Tinh(HaiTangVong(false), dv, out m);
         k.Dung("G9b khong loi", kq.Loi.Count == 0, Loi(kq));
         if (kq.Loi.Count > 0) return;
-        k.Dung("G9b giai_mang, SoKhoiVong 1", kq.CachGiai == "giai_mang" && kq.SoKhoiVong == 1, kq.CachGiai + " " + kq.SoKhoiVong);
+        k.Dung("G9b b212 (mục 4.3b), SoKhoiVong 1", kq.CachGiai == "b212" && kq.SoKhoiVong == 1, kq.CachGiai + " " + kq.SoKhoiVong);
         double qd = 0; foreach (KqDoan d in kq.Doan) if (d.Dung) qd += d.Q;
         k.So("G9b tong Q hai ong dung = Q_CT", qd, kq.Qct, 1e-9);
+        // tay: chuỗi 3 đầu từ n = (10;0) tầng 2; hai nửa ít sức cản = qua OD1 và qua OD2, mỗi nửa 10 + 10 + 3,6 + 10 = 33,6 m DN100;
+        // x = nguồn (10;10) tầng 1: P_x = P_n + max(A_1, A_2)·Q²/4 + (z_n − z_x)/100, z_n − z_x = 3,6 m
+        double[] r = Nhanh(Kg(5.6), Math.Pow(1.2 / Kg(5.6), 2), new double[,] { { 3, 3.65 }, { 3, 3.65 }, { 1.5, 16.5 } });
+        double A = 33.6 / (100 * 5205.0);
+        k.So("G9b Q_CT tay", kq.Qct, r[1], 1e-9);
+        k.So("G9b P_x = P_n + max(A1,A2).Q^2/4 + dz (tay)", kq.PNguon, r[0] + A * r[1] * r[1] / 4 + 3.6 / 100, 1e-9);
+        int nd = 0, nv1 = 0, nv2 = 0;
+        foreach (KqDoan d in kq.Doan)
+        {
+            if (!d.Dung) continue;
+            nd++; if (d.DuongVong == 1) nv1++; if (d.DuongVong == 2) nv2++;
+            k.So("G9b ong dung Q = Q_CT/2", d.Q, r[1] / 2, 1e-9);
+        }
+        k.Dung("G9b hai ong dung, moi nua mot ong (KhoiVong 1)", nd == 2 && nv1 == 1 && nv2 == 1 && kq.NutKhoi.Count == 1 && kq.NutKhoi[0][3] == 1, nd + " " + nv1 + " " + nv2);
+        DauVaoMang dg = Dv("1", 0.08, 1, 6, Kg(5.6)); dg.Q1 = 1.2; dg.LuonGiaiMang = true;
+        MangOng mg; KetQuaMang kg = Tinh(HaiTangVong(false), dg, out mg);
+        k.Dung("G9b LuonGiaiMang: giai_mang khong loi", kg.Loi.Count == 0 && kg.CachGiai == "giai_mang", Loi(kg) + " " + kg.CachGiai);
         DauVaoMang d3 = Dv("1", 0.08, 1, 6, Kg(5.6)); d3.Q1 = 1.2;
         MangOng m3; KetQuaMang k3 = Tinh(HaiTangVong(true), d3, out m3);
         k.Dung("G9b + vong tang 3 (1 ong dung): KhoiBo 1", k3.Loi.Count == 0 && k3.KhoiBo.Count == 1, Loi(k3) + " khoibo=" + k3.KhoiBo.Count);
@@ -726,7 +743,14 @@ public class Thu10_MangOng
     {
         DauVaoMang dv = Dv("1", 0.08, 1, 6, Kg(5.6)); dv.Q1 = 1.2;
         MangOng m; KetQuaMang kq = Tinh(HinhC(false), dv, out m);
-        k.Dung("G9e Hinh B.1 C khong loi, giai_mang", kq.Loi.Count == 0 && kq.CachGiai == "giai_mang", Loi(kq) + " " + kq.CachGiai);
+        k.Dung("G9e Hinh B.1 C khong loi, b212 (mục 4.3b)", kq.Loi.Count == 0 && kq.CachGiai == "b212", Loi(kq) + " " + kq.CachGiai);
+        if (kq.Loi.Count == 0)
+        {
+            k.Dung("G9e mot khoi nhieu vong, hang tinh cut (kiem cheo dac tinh dong <= 1e-9)", kq.NutKhoi.Count == 1 && kq.NutKhoi[0][3] == 1 && kq.SaiSoKiemCheo <= 1e-9,
+                kq.NutKhoi.Count + " " + ThuKiem.In(kq.SaiSoKiemCheo));
+            int nua = 0; foreach (KqDoan d in kq.Doan) if (d.DuongVong > 0) nua++;
+            k.Dung("G9e co dong hai nua", nua >= 2, nua.ToString());
+        }
         DauVaoMang d2 = Dv("1", 0.08, 1, 6, Kg(5.6)); d2.Q1 = 1.2;
         MangOng m2; KetQuaMang k2 = Tinh(HinhC(true), d2, out m2);
         k.Dung("G9e cat moi hang: khong loi", k2.Loi.Count == 0, Loi(k2));
@@ -740,7 +764,14 @@ public class Thu10_MangOng
         b3.Nguon(15, 0, 0);
         DauVaoMang d3 = Dv("1", 0.08, 1, 6, Kg(5.6)); d3.Q1 = 1.2;
         MangOng m3; KetQuaMang k3 = Tinh(b3, d3, out m3);
-        k.Dung("G9e vung hai phia diem cap: giai_mang, khong loi", k3.Loi.Count == 0 && k3.CachGiai == "giai_mang", Loi(k3) + " " + k3.CachGiai);
+        k.Dung("G9e vung hai phia diem cap: b212, khong loi", k3.Loi.Count == 0 && k3.CachGiai == "b212", Loi(k3) + " " + k3.CachGiai);
+        if (k3.Loi.Count > 0) return;
+        int nx3 = NutTai(m3, 15, 0, 0);
+        k.Dung("G9e hai phia: n = x = nguon, khong hai nua", k3.NutM == nx3 && k3.NutS == nx3 && k3.NutKhoi.Count == 1 && k3.NutKhoi[0][3] == 2, "n=" + k3.NutM + " x=" + k3.NutS);
+        // tay: cụt hai phía từ x, mỗi phía 7,5 m DN100 + chuỗi 2 đầu (3 + 1,5 m DN25), đối xứng ⇒ đầu xa mỗi phía q1
+        double[] r3 = Nhanh(Kg(5.6), Math.Pow(1.2 / Kg(5.6), 2), new double[,] { { 3, 3.65 }, { 1.5, 3.65 } });
+        k.So("G9e hai phia: Q_CT = 2.Q nhanh (tay)", k3.Qct, 2 * r3[1], 1e-9);
+        k.So("G9e hai phia: P nguon = P_r + a7,5.Q_nhanh^2 (tay)", k3.PNguon, r3[0] + 7.5 / (100 * 5205.0) * r3[1] * r3[1], 1e-9);
     }
 
     // ===================== G9f vòng vẽ ≡ vong TS =====================
@@ -773,6 +804,67 @@ public class Thu10_MangOng
             k.So("G9f P nguon = PJ LoiTs (MAU khong hong)", kq.PNguon, ts.PJ, 1e-6);
         }
         catch (Exception ex) { Console.WriteLine("      (G9f: LoiTs chua dung duoc: " + ex.GetType().Name + ")"); }
+    }
+
+    // ===================== G9g vùng tách ở khớp v trên hai vòng đơn (đoạn tương đương nằm dưới E) =====================
+    // nguồn (0;5) —5 m DN100— v(0;0). Vòng A DN50: v → (−8;0) → (−8;−6) → (−1;−6) → v, e_A = (−8;−6), chuỗi 2 đầu đi −y.
+    // Vòng B DN40: v → (12;0) → (12;−4) → (1;−4) → v, e_B = (12;−4), chuỗi 3 đầu đi −y. E = v.
+    static void G9g(ThuKiem k)
+    {
+        B b = new B();
+        b.Ong(0, 0, 5, 0, 0, 100);
+        b.Ong(0, 0, 0, -8, 0, 50); b.Ong(0, -8, 0, -8, -6, 50); b.Ong(0, -8, -6, -1, -6, 50); b.Ong(0, -1, -6, 0, 0, 50);
+        b.Ong(0, 0, 0, 12, 0, 40); b.Ong(0, 12, 0, 12, -4, 40); b.Ong(0, 12, -4, 1, -4, 40); b.Ong(0, 1, -4, 0, 0, 40);
+        b.Chuoi(0, -8, -6, 0, -1, new double[] { 1.5, 3 }, new int[] { 25, 25 }, null);
+        b.Chuoi(0, 12, -4, 0, -1, new double[] { 1.5, 3, 3 }, new int[] { 25, 25, 25 }, null);
+        b.Nguon(0, 5, 0);
+        DauVaoMang dv = Dv("1", 0.08, 1, 6, Kg(5.6)); dv.Q1 = 1.2;
+        MangOng m; KetQuaMang kq = Tinh(b, dv, out m);
+        k.Dung("G9g khong loi, b212", kq.Loi.Count == 0 && kq.CachGiai == "b212", Loi(kq) + " " + kq.CachGiai);
+        if (kq.Loi.Count > 0) return;
+        int v = NutTai(m, 0, 0, 0);
+        k.Dung("G9g E = v, 2 khoi vong don", kq.NutE == v && kq.NutKhoi.Count == 2 && kq.NutKhoi[0][3] == 0 && kq.NutKhoi[1][3] == 0, "E=" + kq.NutE + " khoi=" + kq.NutKhoi.Count);
+        // tay: mỗi vòng ⇒ đoạn tương đương a_tđ = max(A_1, A_2)/4; A = Σ L/(100·K_T) nửa dài hơn (cùng DN)
+        double K = Kg(5.6), p1 = Math.Pow(1.2 / K, 2);
+        double aA = Math.Max(8 + 6, 7 + Math.Sqrt(37)) / (100 * 135.0) / 4, aB = Math.Max(12 + 4, 11 + Math.Sqrt(17)) / (100 * 34.5) / 4;
+        double[,] cA = { { 3, 3.65 }, { 1.5, 3.65 } }, cB = { { 3, 3.65 }, { 3, 3.65 }, { 1.5, 3.65 } };
+        Func<double, double[,], double, double[]> nhanh = delegate(double p, double[,] c, double a)
+        {
+            double[] r = Nhanh(K, p, c); return new double[] { r[0] + a * r[1] * r[1], r[1] };
+        };
+        double[] fa = nhanh(p1, cA, aA), fb = nhanh(p1, cB, aB);
+        double pv = Math.Max(fa[0], fb[0]);
+        // nhánh không quyết định: chia đôi áp đầu xa tới khi P_v nhánh = P_v
+        double[,] cK = fa[0] < fb[0] ? cA : cB; double aK = fa[0] < fb[0] ? aA : aB;
+        double lo = p1, hi = 4 * pv;
+        for (int i = 0; i < 300; i++) { double mid = (lo + hi) / 2; if (nhanh(mid, cK, aK)[0] < pv) lo = mid; else hi = mid; }
+        double qk = nhanh((lo + hi) / 2, cK, aK)[1];
+        double qA = fa[0] < fb[0] ? qk : fa[1], qB = fa[0] < fb[0] ? fb[1] : qk, qct = qA + qB;
+        k.So("G9g Q_CT (tay)", kq.Qct, qct, 1e-9);
+        k.So("G9g P_v = P_E (tay)", PN(kq, v), pv, 1e-9);
+        k.So("G9g P nguon = P_v + a5.Q^2 (tay)", kq.PNguon, pv + 5 / (100 * 5205.0) * qct * qct, 1e-9);
+        // mỗi khối: hai nửa Q_tđ/2; P cuối nửa tại v; max(P_x,1; P_x,2) = P_x GGA; tổng Q vào v từ hai khối = Q_CT
+        double qVao = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            double qkhoi = kq.NutKhoi[i][0] == NutTai(m, -8, -6, 0) ? qA : qB;
+            double pmax = double.NegativeInfinity; int cuoi = 0; bool qDung = true;
+            foreach (KqDoan d in kq.Doan)
+            {
+                if (d.KhoiVong != i + 1) continue;
+                if (Math.Abs(d.Q - qkhoi / 2) > 1e-9) qDung = false;
+                DoanMang dm = m.Doan[d.Doan];
+                if (dm.Tu == v || dm.Toi == v) { pmax = Math.Max(pmax, d.PCuoi); cuoi++; qVao += d.Q; }
+            }
+            k.Dung("G9g khoi " + (i + 1) + ": moi nua Q_td/2, 2 dong toi v", qDung && cuoi == 2, cuoi.ToString());
+            k.SoTuyetDoi("G9g khoi " + (i + 1) + ": max(P_x,1; P_x,2) = P_x GGA", pmax, PN(kq, v), 1e-9);
+        }
+        k.So("G9g can bang nut v: Q hai khoi = Q_CT", qVao, kq.Qct, 1e-9);
+        k.Dung("G9g kiem cheo dac tinh dong <= 1e-9", kq.SaiSoKiemCheo <= 1e-9, ThuKiem.In(kq.SaiSoKiemCheo));
+        bool duNhan = true; foreach (KqDoan d in kq.Doan) if (string.IsNullOrEmpty(d.Nhan)) duNhan = false;
+        k.Dung("G9g moi dong DOAN co nhan", duNhan);
+        TrinhBayTl.DienSo(kq, m, dv, null);
+        k.Dung("G9g thuyet minh moi khoi mot dong", Buoc(kq, "Khối vòng 1") != null && Buoc(kq, "Khối vòng 2") != null);
     }
 
     // ===================== G10 TuDong C07 =====================
@@ -1252,17 +1344,19 @@ public class Thu10_MangOng
 
     static void G17(ThuKiem k)
     {
-        foreach (int ca in new int[] { 0, 1, 2 })
+        foreach (int ca in new int[] { 0, 1, 2, 3, 4 })
         {
-            B b = Luoi40(ca >= 1, ca == 2, 7);
+            B b = Luoi40(ca == 1 || ca == 2 || ca == 3, ca >= 2, 7);
             DauVaoMang dv = Dv("3", 0.24, 60, 120, Kg(5.6)); dv.CachVung = "TuDong"; dv.Q1 = double.NaN; dv.LuonGiaiMang = ca == 2;
             Stopwatch sw = Stopwatch.StartNew();
             MangOng m; KetQuaMang kq = Tinh(b, dv, out m);
             sw.Stop();
-            string ten = ca == 0 ? "G17 luoi 40x40 TuDong" : ca == 1 ? "G17b nhieu cao do" : "G17b luoi that (ong gop 2 dau, LuonGiaiMang)";
+            string ten = ca == 0 ? "G17 luoi 40x40 TuDong" : ca == 1 ? "G17b nhieu cao do" : ca == 2 ? "G17b luoi that (ong gop 2 dau, LuonGiaiMang)"
+                : ca == 3 ? "G17c luoi that nhieu cao do, B.2.12 mo rong" : "G17c luoi that phang, B.2.12 mo rong";
             k.Dung(ten + " < 5 s, khong loi", kq.Loi.Count == 0 && sw.ElapsedMilliseconds < 5000, Loi(kq) + " " + sw.ElapsedMilliseconds + " ms, n=" + kq.N + ", " + kq.CachGiai);
             if (ca == 1 && kq.Loi.Count == 0) k.Dung("G17b cay nhieu cao do: khong kiem cheo (P0 khac)", double.IsNaN(kq.SaiSoKiemCheo));
             if (ca == 2 && kq.Loi.Count == 0) k.Chu("G17b luoi that: giai_mang", kq.CachGiai, "giai_mang");
+            if (ca >= 3 && kq.Loi.Count == 0) k.Chu("G17c luoi that: b212", kq.CachGiai, "b212");
         }
     }
 

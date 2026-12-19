@@ -1,5 +1,6 @@
 // Lệnh CAD thủy lực (mục 1.2, 3.7 KE_HOACH_THUY_LUC): PCCC_TT_THUYLUC (quét + phiên; không có UI ⇒ tính luôn, in KQ + HTML),
-// PCCC_TT_TANG (chọn khung + gốc một dòng bảng tầng), PCCC_TT_GAN (gán XData), PCCC_TT_NGUON, PCCC_TT_VUNG (đổi nguồn / vùng không quét lại).
+// PCCC_TT_TANG (chọn khung + gốc một dòng bảng tầng), PCCC_TT_GAN (gán XData), PCCC_TT_NGUON, PCCC_TT_VUNG (đổi nguồn / vùng không quét lại),
+// PCCC_TT_GHIK (ghi K sửa ở thẻ Đầu phun (K) vào XData "k", không dấu nhắc).
 // Mọi dấu nhắc gõ được trong .scr (accoreconsole). Sơ đồ PCCC_TT_SODOKG ở VeSoDoKg.cs.
 using System;
 using System.Collections.Generic;
@@ -390,6 +391,44 @@ namespace TKPCCC
             PromptResult r = ed.GetString(o);
             if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
             return r.StringResult ?? "";
+        }
+
+        // ======================= PCCC_TT_GHIK =======================
+        [CommandMethod("PCCC_TT_GHIK")]
+        public void TT_LenhGhiK() { Chay(TT_GhiK); }
+
+        static void TT_GhiK()
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (!TT_KiemPhien(doc)) return;
+            Editor ed = doc.Editor; Database db = doc.Database;
+            if (PhienThuyLuc.KNhap.Count == 0) { TT_In(ed, "GHIK", "n=0 thieu=0 khoa=0"); ed.WriteMessage("\n[TKPCCC] Không có K nào sửa ở thẻ Đầu phun (K)."); return; }
+            List<string> da = new List<string>();
+            int thieu = 0, khoaLayer = 0;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (KeyValuePair<string, double> kv in PhienThuyLuc.KNhap)
+                {
+                    ObjectId id = ObjectId.Null;
+                    long so;
+                    if (!long.TryParse(kv.Key, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out so) || !db.TryGetObjectId(new Handle(so), out id) || id.IsErased)
+                    { thieu++; continue; }
+                    Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                    if (e == null) { thieu++; continue; }
+                    LayerTableRecord l = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
+                    if (l.IsLocked) { khoaLayer++; continue; }
+                    Dictionary<string, string> xd = TT_DocXData(e);
+                    xd["k"] = SoVn.Inv(kv.Value, 6);
+                    e.UpgradeOpen();
+                    TT_GhiXData(db, tr, e, xd);
+                    da.Add(kv.Key);
+                }
+                tr.Commit();
+            }
+            PhienThuyLuc.DaGhiK(da);
+            if (thieu > 0) ed.WriteMessage("\n[TKPCCC] " + thieu + " đầu không còn trên bản vẽ (đã xoá?): giữ K sửa trong phiên.");
+            if (khoaLayer > 0) ed.WriteMessage("\n[TKPCCC] " + khoaLayer + " đầu trên layer khoá: mở khoá rồi ghi lại.");
+            TT_In(ed, "GHIK", "n=" + da.Count + " thieu=" + thieu + " khoa=" + khoaLayer);
         }
 
         // ======================= PCCC_TT_NGUON, PCCC_TT_VUNG =======================

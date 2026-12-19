@@ -1,6 +1,7 @@
 // DLL CHỈ CHO THỬ (thu_cad_tinh.ps1, accoreconsole): lệnh THU_TT_DUNG <ca> dựng bản vẽ thủy lực bằng mã (mm, INSUNITS 4) cho các ca 7.4 KE_HOACH_THUY_LUC,
 // đặt file ghi đè tham số TKPCCC_TT_THAMSO = <TKPCCC_TT_DIR>\04_KIEM_THU_TINH\ca\<ca>.json và xoá phiên (mỗi ca bắt đầu sạch).
-// Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất).
+// Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
+// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
@@ -35,6 +36,14 @@ namespace TKPCCC.ThuTinh
             try
             {
                 if (ca == "HOPTHOAI") { HopThoai(ed); return; }
+                if (ca == "SUAK")
+                {
+                    if (PhienThuyLuc.DuLieu == null || PhienThuyLuc.DuLieu.Dau.Count == 0) { ed.WriteMessage("\n[THU] LOI SUAK: chua co dau phun trong phien"); return; }
+                    string h0 = PhienThuyLuc.DuLieu.Dau[0].Handle, ng = PhienThuyLuc.DuLieu.Dau[0].NguonK;
+                    PhienThuyLuc.SuaK(new List<string> { h0 }, 4.0);
+                    ed.WriteMessage("\n[THU] SUAK h=" + h0 + " nguon_cu=" + ng + " knhap=" + PhienThuyLuc.KNhap.Count);
+                    return;
+                }
                 if (ca == "TRANGTHAI")
                 {
                     ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon);
@@ -64,6 +73,7 @@ namespace TKPCCC.ThuTinh
                         case "C": CaC(); break;
                         case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
+                        case "K": CaK(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -276,6 +286,28 @@ namespace TKPCCC.ThuTinh
             OngDung(110000, 0, "OD1", 50);
             OngDung(10000, 0, "OD1", 50);
             Van(10000, 0);
+        }
+
+        void Chu(double x, double y, string t)
+        {
+            DBText c = new DBText();
+            c.Position = new Point3d(x, y, 0); c.Height = 200; c.TextString = t; c.Layer = "0";
+            Them(c);
+        }
+
+        // K (9.3 #9): TT1 bốn đầu — (0,-1500) có nhãn DText "K80" cách 283 mm (nhãn, vẽ ĐẦU TIÊN ⇒ Dau[0]); (0,-4500) block tên "SPRINKLER K115" (tên block);
+        // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500)
+        void CaK()
+        {
+            Dau(0, -1500); Chu(200, -1300, "K80");
+            ChenKhoi("SPRINKLER K115", 0, -4500);
+            Dau(0, 1500); Dau(0, 4500); Chu(150, 4650, "K2");
+            Ong(0, 0, 0, -1500, 25); Ong(0, -1500, 0, -4500, 25); Ong(0, 0, 0, 1500, 25); Ong(0, 1500, 0, 4500, 25);
+            Ong(0, 0, 10000, 0, 50);
+            Van(10000, 0);
+            MText m = new MText();
+            m.Location = new Point3d(30000, 20000, 0); m.TextHeight = 250; m.Contents = "GHI CHÚ:\\P1. ĐẦU PHUN SPRINKLER K=5,6 68°C"; m.Layer = "0";
+            Them(m);
         }
 
         // D: TT1, ống chính DN50 vẽ CUỐI CÙNG trên layer không DN ("Select objects: L" chọn được) — cụm van vẽ trước

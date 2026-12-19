@@ -14,6 +14,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static string ThuMucKq = "";
         public static DuLieuQuet DuLieu; public static MangOng Mang; public static List<ThamSo> DsThamSo;
         public static List<DoanVeBom> VeBom = new List<DoanVeBom>(); public static Dictionary<int, HangB2> HangOng = new Dictionary<int, HangB2>();
+        // handle đầu phun ⇒ K dạng lõi sửa ở thẻ Đầu phun (K) (9.3 #9); giữ khi quét lại cùng bản vẽ, PCCC_TT_GHIK ghi vào XData "k" rồi bỏ khỏi đây
+        public static Dictionary<string, double> KNhap = new Dictionary<string, double>(StringComparer.Ordinal);
         public static DauVaoMang DauVao; public static KetQuaMang KetQua; public static MoHinh3D MoHinh;
         public static List<KetQuaMang> PhuongAn = new List<KetQuaMang>();
         public static event Action DaDoi;
@@ -42,7 +44,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Bang7336.Nap(null); // thiếu thuy_luc_7336.json ⇒ Exception nêu đường dẫn đã tìm (lệnh in ra)
             string cu = BanVe ?? "";
             bool cungBanVe = string.Equals(cu, dq.BanVe ?? "", StringComparison.OrdinalIgnoreCase) && DsThamSo != null;
-            if (!cungBanVe) { PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); }
+            if (!cungBanVe) { PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); KNhap = new Dictionary<string, double>(StringComparer.Ordinal); }
+            foreach (DauTho d in dq.Dau) { double k; if (KNhap.TryGetValue(d.Handle, out k)) DatKNhap(d, k); }
             BanVe = dq.BanVe ?? "";
             List<ThamSo> moi = ThamSoTl.TaoMacDinh(dq);
             if (cungBanVe) GiuNhap(DsThamSo, moi); // quét lại cùng bản vẽ: giữ ô người dùng đã nhập
@@ -192,6 +195,40 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (DoanTho d in DuLieu.Doan) if (d.Khoa == khoa) { d.Dn = dn; d.NguonDn = "nhap"; }
             KetQua = null;
             DungLai();
+            PhatDoi();
+        }
+
+        /// Sửa K các đầu (handle) ở thẻ Đầu phun (K): k dạng lõi; NaN ⇒ bỏ sửa, trả K đọc từ bản vẽ (KGoc). Dựng lại mạng, bỏ kết quả cũ.
+        public static void SuaK(ICollection<string> handle, double k)
+        {
+            if (DuLieu == null || handle == null || handle.Count == 0) return;
+            HashSet<string> hs = new HashSet<string>(handle, StringComparer.Ordinal);
+            foreach (DauTho d in DuLieu.Dau)
+            {
+                if (!hs.Contains(d.Handle)) continue;
+                if (!double.IsNaN(k)) { KNhap[d.Handle] = k; DatKNhap(d, k); continue; }
+                KNhap.Remove(d.Handle);
+                if (d.NguonK == "nhap") { d.K = d.KGoc; d.NguonK = d.NguonKGoc; }
+            }
+            KetQua = null;
+            DungLai();
+            PhatDoi();
+        }
+
+        static void DatKNhap(DauTho d, double k)
+        {
+            if (d.NguonK != "nhap") { d.KGoc = d.K; d.NguonKGoc = d.NguonK; }
+            d.K = k; d.NguonK = "nhap";
+        }
+
+        /// PCCC_TT_GHIK đã ghi XData "k" cho các handle: K thành của bản vẽ (NguonK "xdata"), bỏ khỏi KNhap.
+        public static void DaGhiK(ICollection<string> handle)
+        {
+            if (DuLieu == null || handle == null || handle.Count == 0) return;
+            HashSet<string> hs = new HashSet<string>(handle, StringComparer.Ordinal);
+            foreach (DauTho d in DuLieu.Dau)
+                if (hs.Contains(d.Handle) && d.NguonK == "nhap") { d.NguonK = "xdata"; d.KGoc = d.K; d.NguonKGoc = "xdata"; }
+            foreach (string h in hs) KNhap.Remove(h);
             PhatDoi();
         }
 
@@ -364,7 +401,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static string DongQuet()
         {
             DuLieuQuet d = DuLieu;
-            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0 ong_khac=0";
+            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0 ong_khac=0 " + DemNguonK(null);
             HashSet<string> dung = new HashSet<string>(StringComparer.Ordinal);
             int thieu = 0;
             if (Mang != null)
@@ -375,7 +412,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
             return "tang=" + d.Tang.Count + " doan=" + d.Doan.Count + " dau=" + d.Dau.Count + " hong=" + d.Hong.Count + " ong_dung=" + dung.Count +
                 " thieu_dn=" + thieu + " dau_le=" + (Mang == null ? 0 : Mang.DauLe.Count) + " roi=" + (Mang == null ? 0 : Mang.SoThanhPhanRoi) +
-                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock + " ong_khac=" + d.SoOngKhac;
+                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock + " ong_khac=" + d.SoOngKhac + " " + DemNguonK(d);
+        }
+
+        /// "k_xdata=.. k_thuoc_tinh=.. k_chu=.. k_ten_block=.. k_ghi_chu=.. k_nhap=.. k_mac_dinh=.." (số đầu theo nguồn K; dòng QUET + thẻ Số quét được).
+        public static string DemNguonK(DuLieuQuet d)
+        {
+            string[] ma = { "xdata", "thuoc_tinh", "chu", "ten_block", "ghi_chu", "nhap", "" };
+            int[] n = new int[ma.Length];
+            if (d != null) foreach (DauTho x in d.Dau) { int i = Array.IndexOf(ma, x.NguonK ?? ""); n[i < 0 ? ma.Length - 1 : i]++; }
+            StringBuilder s = new StringBuilder();
+            for (int i = 0; i < ma.Length; i++) s.Append(i > 0 ? " " : "").Append("k_").Append(ma[i] == "" ? "mac_dinh" : ma[i]).Append('=').Append(n[i]);
+            return s.ToString();
         }
 
         public static string KqJson()

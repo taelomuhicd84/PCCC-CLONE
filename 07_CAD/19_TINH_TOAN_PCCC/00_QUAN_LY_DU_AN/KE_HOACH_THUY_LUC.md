@@ -1005,6 +1005,43 @@ Vào: tập đầu hoạt động H (vùng tính, mục 4.5), tủ bất lợi c
 9. (GIAI_MANG) Không có E / cung / hai nửa: toàn bộ mạng hoạt động (sau bước 1, 3) giải một lần bằng GiaiLuoi (4.4), nguồn = nút nguồn quét.
 ```
 
+### 4.3b B.2.12 MỞ RỘNG cho MỌI cấu hình vòng (C4 — người dùng chốt 18/12 #14 "mạch vòng là chia 1/2"; thiết kế 19/12, THẮNG bước 4–8 của 4.3 khi khác)
+Mặc định `TL_PP_VONG` = "½ Q mỗi nửa cho mọi cấu hình vòng"; "Giải mạng mọi trường hợp" giữ làm tuỳ chọn (`LuonGiaiMang`). Không `LuonGiaiMang` ⇒ dạng chỉ còn "cay" | "b212"
+(mọi trường hợp trước đây ra "giai_mang" nay ra "b212"). VÒNG ĐƠN cho ĐÚNG số cũ (G9, G9c, G9d, G9f giữ đáp số 1e-9).
+**Ý:** mỗi khối vòng B mang nước (sau bước 1, 3) quy về CUNG S (cây cụt trong B nối các điểm vùng vào B) + MỘT **đoạn tương đương** n → x mang dòng chảy qua khối,
+`a_tđ = max(A_1, A_2)/4`, A_k = Σa trên nửa k (vì P_x = P_n + max_k Σa·(Q/2)² + dz; Σdz không phụ thuộc đường, dz_tđ = (z_n − z_x)/100). Quy hết các khối ⇒ mạng hoạt động thành
+CÂY T gốc nguồn ⇒ giải đúng như CAY: E = điểm hợp dòng của H trong T, GGA trên cây con của E (đoạn tương đương là một "ống" a_tđ) + kiểm chéo đặc tính đóng; đi trục E → nguồn:
+ống thật ⇒ `QuaDoan`, đoạn tương đương ⇒ `HaiNua(nửa 1, nửa 2, cung)` (giữ nguyên so họng trên nửa, Q/2 + QVT sau j).
+```
+Khối B (≥ 2 đoạn), x = khớp phía nguồn (chaKhoi; khối gốc: x = nguồn).
+1. R_B = nút v ∈ B dẫn tới vùng: v ∈ H, hoặc v ≠ x là khớp có cây khối–khớp phía dưới chứa đầu thuộc H. R_B rỗng (khối chỉ sống vì c*) ⇒ không quy, không vào T
+   (nhánh họng đi qua như hiện tại). Khối nằm DƯỚI khớp tách vùng (mỗi nhánh mang một phần vùng — trước đây giai_mang) quy y như vậy.
+2. CUNG S = cây Steiner của R_B trong B, trọng số L: Kou–Markowsky–Berman (Dijkstra từ mỗi R trong B · cây khung nhỏ nhất trên khoảng cách · nở thành đường · cây khung
+   nhỏ nhất của hợp · tỉa lá ∉ R_B; hoà ⇒ chỉ số nhỏ hơn). |R_B| = 1 ⇒ S = {e}. Vòng đơn ⇒ S = vòng bỏ khe lớn nhất giữa hai R liên tiếp (x tính là nút thường).
+3. x ∈ S (điểm cấp nằm giữa vùng trên vòng — "vùng hai phía", trước đây giai_mang) ⇒ n = x, KHÔNG có hai nửa: S là cây cụt gốc x, đoạn B ngoài S bỏ (Q = 0).
+   ThongTin "điểm cấp x nằm giữa vùng tính trên vòng: tính mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thiên an toàn)".
+4. x ∉ S ⇒ ĐIỂM VÀO: hai đường RỜI NÚT (chỉ chung x) từ x tới S (S gộp một đích), tổng Σa nhỏ nhất = luồng chi phí nhỏ nhất 2 đơn vị trên đồ thị tách nút
+   (nút ≠ x của B ngoài S: vào → ra sức chứa 1; mỗi đoạn hai chiều sức chứa 1 chi phí a; nút S → đích chi phí 0; Suurballe hoặc Bellman-Ford).
+   Lần 1 cấm vào S tại nút là đầu phun; không đủ 2 đường ⇒ lần 2 cho phép. Hai đường dừng ở n1, n2 ∈ S (có thể trùng).
+   n1 = n2 (luôn vậy khi |R_B| = 1) ⇒ n = n1, nửa k = đường k đảo chiều (n → x).
+   n1 ≠ n2 ⇒ ỨNG VIÊN n ∈ {n1, n2}; n = n1: nửa 1 = đường 1 đảo (n1 → x), nửa 2 = đường trong S n1 → n2 + đường 2 đảo (n2 → x) (đoạn S ghi hậu tố "/2" như hiện tại);
+   n = n2 đối xứng. Vòng đơn ⇒ đúng hai nửa của bản cũ (n = a: nửa thẳng a → x, nửa ngược qua cung a → b → x).
+   Cây T trong B: S gốc n (cung mang Q cộng dồn như ống chính cụt, B.2.10.10–13) + đoạn tương đương n → x.
+5. CHỌN ứng viên: tích các khối có 2 ứng viên ≤ 16 tổ hợp ⇒ giải hết, lấy PB lớn nhất; > 16 ⇒ lần lượt từng khối một lượt (khối khác giữ ứng viên tốt nhất hiện có).
+   Mỗi phương án một dòng PhuongAnDauChuDao như bản cũ ("Nút n = …: PB = … — lấy PB lớn hơn (B.2.12, quy ước [KBT:22])").
+6. Đoạn tương đương nằm TRONG cây con của E (khối dưới khớp tách vùng): Q_tđ lấy từ GGA ⇒ mỗi nửa Q_tđ/2; ghi từng đoạn hai nửa (DuongVong 1/2, P nút trên nửa = P_n + Σ);
+   kiểm max(P_x,1; P_x,2) = P_x của GGA ≤ 1e-9 (không đạt ⇒ kq.Loi "lỗi nội bộ"). Chuỗi kiểm soát qua đoạn tương đương ⇒ cộng các đoạn nửa thắng với Q/2.
+   Đánh số: độ dài đoạn tương đương = L nửa thắng; nút trên hai nửa được nhãn sau đường chính (bảng NÚT / ĐOẠN không dòng nào thiếu nhãn).
+7. HỌNG: tập trục cho DuongToi = nút trục + nút HAI NỬA đã chọn (không phải cả khối); nhánh c* → j có thể đi qua đoạn khối ngoài hai nửa (mang QVT). j trên một nửa ⇒ HaiNua như cũ.
+8. GIAI_MANG chỉ còn khi LuonGiaiMang. Cảnh báo SoTruc = 2 giữ. CachGiai giữ chuỗi "b212" (JSON phiên, UI, ca thử dùng chuỗi này).
+9. Thuyết minh `BuocVong`: MỖI khối một dòng (vòng đơn | khối nhiều vòng m đoạn | x giữa vùng): n, x, P_x,1, P_x,2, lấy max; căn cứ "TCVN 7336:2021 B.2.12 [C29] — mỗi nửa vòng ½ Q;
+   quy ước nút n [KBT:22]; khối nhiều vòng / hàng nối hai nhánh / lưới: hai nửa = hai đường rời nút ít sức cản nhất, cung = cây cụt nối các điểm vùng — QUY ƯỚC NGƯỜI DÙNG
+   CHỐT 18/12 (#14), không phải điều khoản riêng". KqDoan thêm số khối (nhóm dòng theo khối; bản cũ gộp DuongVong của mọi khối vào một).
+```
+Ca thử (`Thu10_MangOng.cs`): G9, G9c, G9d, G9f giữ số cũ · G9b (2 tầng, mỗi tầng một vòng + 2 ống đứng) ⇒ "b212", hai nửa đúng đường ít sức cản, P_x = P_n + max(A_1, A_2)·Q²/4 + dz
+(1e-9), mỗi ống đứng Q_CT/2; bản LuonGiaiMang ⇒ "giai_mang" như cũ · G9e Hình B.1 C ⇒ "b212" không lỗi, hàng tính cụt; vùng hai phía điểm cấp ⇒ "b212", n = x, số tay cụt hai phía ·
+G9g MỚI vùng tách ở khớp trên hai vòng đơn ⇒ "b212", P_x(GGA) = max hai nửa, cân bằng nút, kiểm chéo đặc tính đóng ≤ 1e-9 · G17 ca 0, 1 (lưới, không LuonGiaiMang) ⇒ "b212", < 5 s.
+
 ### 4.4 Giải phần sprinkler: giải mạng GGA + đặc tính đóng để kiểm chéo / trình bày — `GiaiLuoi`, `DacTinh`, `GiaiMang` (W3)
 Bản sửa 3 (PB tieu-chuan C3, cad C2, day-du C3 + hướng phiên điều phối): bỏ "hàm mở" (lồng chia đôi ≈ 50^(số cấp)) VÀ bỏ đặc tính dạng bảng của bản 2; MỌI dạng
 giải bằng CÙNG một bộ giải toàn cục đa thức `GiaiLuoi`; đặc tính dạng đóng chỉ để KIỂM CHÉO và viết thuyết minh đúng điều khoản B.2.10/B.2.11.
@@ -1580,8 +1617,9 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 | R14 | Mã thuần lỡ chứa chữ `Autodesk` (chú thích) ⇒ bị loại khỏi exe thử, lỗi biên dịch khó hiểu | `thu_tinh_toan.ps1` in danh sách file bị loại; review kiểm |
 
 ### 9.2 Việc tích hợp file chung (MỘT commit riêng, khi phiên báo cháy rảnh)
-1. `05_NEN_TANG/cad/Lenh.cs` `DS_LENH`: 7 dòng `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_SODOKG`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG` (tên, việc, cách dùng).
-2. `TKPCCC.bundle/PackageContents.xml`: 7 `<Command Local="…" Global="…"/>` ⇒ hết 7 cảnh báo `kiem_lien_ket`.
+1. `05_NEN_TANG/cad/Lenh.cs` `DS_LENH`: 8 dòng `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_SODOKG`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`,
+   `PCCC_TT_GHIK` (thêm ở C3 19/12) (tên, việc, cách dùng).
+2. `TKPCCC.bundle/PackageContents.xml`: 8 `<Command Local="…" Global="…"/>` ⇒ hết 8 cảnh báo `kiem_lien_ket`.
 3. `build.bat` (ASCII): chép `19_TINH_TOAN_PCCC\01_TRI_THUC_TINH\*` và `03_DU_LIEU_TINH\*` vào `%OUT%\tinh_toan\` (giữ cây con).
 4. `04_KIEM_THU/chay_thu.ps1`: gọi `19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\thu_tinh_toan.ps1` (+ `thu_cad_tinh.ps1` hoặc gộp ca vào bộ chung).
 5. `05_NEN_TANG/ui/BangChinh.cs`: nút / trang mở `PCCC_TINHTOAN` (đang có trang "Tính PCCC" của 20_ — theo quyết định 9.3 #13).
@@ -1619,6 +1657,9 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
   với hệ số 100. Áp cho cả chế độ tính nhanh (`LoiTs.M_MPA` đang 101,972 như web) ⇒ lệch web ≈ 2 % ở số m (chấp nhận, xem #6).
 - #6 "không": KHÔNG sửa đồng bộ lõi web `thuy_luc.ts` / SKILL-PCCC-NEW.
 - #9: K lấy theo block (thuộc tính) HOẶC ghi chú trên bản vẽ; không có thì mặc định K 5,6 (+ cảnh báo). Khung tính toán có KHU SỬA K (sửa K từng đầu / nhóm đầu).
+  ⇒ ĐÃ LÀM (C3, 19/12): `10_THUY_LUC/cad/KGhiChu.cs` (thuần) — thứ tự nguồn: sửa tay > XData `k` > thuộc tính (tag K… hoặc giá trị là nhãn K) > nhãn chữ sát đầu ≤ 1 m
+  (mỗi nhãn một đầu gần nhất) > tên block > ghi chú chung có sprinkler / SPK / đầu phun (một giá trị; nhiều giá trị ⇒ cảnh báo) > `TL_K` + K11; số nguyên trần < 8 không
+  là K. Thẻ "Đầu phun (K)" (nhóm block / từng đầu, giữ khi quét lại cùng bản vẽ), lệnh mới `PCCC_TT_GHIK` ghi XData `k`. Nút ? `TL_SUA_K` + quy ước bản vẽ mục K.
 - #10 hỏi thêm: "giữ xiên, cho chọn góc" ⇒ trục đo xiên một trục nghiêng; góc + hệ số chọn được = tham số `TL_SD_GOC` (0–90°), `TL_SD_HE_SO` ĐÃ CÓ (thẻ Tham số).
 - #12 "Đúng" (chung bơm, cộng Q bơm, 3 h) NHƯNG chữa cháy ngoài nhà chỉ bắt buộc cho MỘT VÀI hạng mục: theo QCVN 10:2025/BCA ⇒ chỉ cộng Q ngoài khi công trình thuộc diện
   (tra nguyên văn QCVN 10:2025/BCA, nút ? ghi diện + căn cứ). #17: như #12 — cách cộng Q ngoài làm theo QCVN 10:2025/BCA (tra nguyên văn trước khi đổi).
@@ -1628,6 +1669,7 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
   #17 giữ `max(...) + Q_ng` (cộng cả hai nhánh) theo H.1.5.3; tính nhanh tắt Sửa R4 giữ cách web. Nút ? `[C81]`–`[C85]`.
 - #13 "Bỏ khỏi build": `07_CAD/20_Tinh_PCCC` không vào plugin; `19_` thay thế (trang "Tính PCCC" mở `PCCC_TINHTOAN`).
 - #14 "Mạch vòng là chia 1/2": quy ước B.2.12 (½ Q mỗi nửa) cho MỌI cấu hình vòng, kể cả khối nhiều vòng (thay giải mạng phân lưu thật làm mặc định).
+  ⇒ THIẾT KẾ C4 (19/12): mục 4.3b (cung Steiner + đoạn tương đương a_tđ = max(A_1, A_2)/4 ⇒ mạng thành cây; hai nửa = hai đường rời nút ít sức cản nhất).
 
 ---
 

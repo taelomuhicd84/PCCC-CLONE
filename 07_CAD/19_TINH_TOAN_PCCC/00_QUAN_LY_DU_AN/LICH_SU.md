@@ -155,3 +155,39 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   (README `07_CAD` dở của phiên khác: lưu patch, trả file, merge, áp lại — không dùng stash chung) ⇒ `ddb6493`; worktree merge `main` ⇒ `b4d8719`; test trên kết quả merge
   (`%TEMP%\tt_test_tong_1912a`): `bien_dich_thu` OK, `chay_thu` đúng 6 LOI có sẵn, `thu_mcp` DAT (lần chạy trước merge có thêm 1 LOI thời gian `dung phong 15006 ms`
   sát ngưỡng 15 s của báo cháy, lần sau DAT); `kiem_lien_ket` 13 ⇒ 12 lỗi (sửa đường dẫn `thuy_luc.ts` trong skill này). `main` ff ⇒ `b4d8719`, push.
+
+## 2026-12-19 (máy HP) — đợt C, task C3 (9.3 #9: K đầu phun theo block HOẶC ghi chú + khu sửa K) XONG
+- Mã (worktree `tinh-toan-pccc`, sau khi fast-forward nhánh lên `origin/main` `7a8660c`): file THUẦN mới `10_THUY_LUC/cad/KGhiChu.cs` — `DocNhan` (nhãn: chữ bắt đầu
+  bằng cụm K, đuôi ≤ 15 ký tự, một cụm), `DocTen` (tên block), `DocChung` (ghi chú có sprinkler / SPK / đầu phun), `DocNhap` (ô sửa K theo `TL_K_DV`), `Gan` (sau quét:
+  mỗi nhãn ⇒ MỘT đầu gần nhất cùng tầng ≤ 1 m; nhãn thắng tên block; ghi chú chung chỉ khi một giá trị, nhiều giá trị ⇒ cảnh báo). Số nguyên trần < 8 ("K1", "K2" tên phòng)
+  không là K. `QuetMangOng`: gom chữ K (ghi chú chung lấy cả ngoài khung tầng), thuộc tính tag khác có giá trị là nhãn K, `DauTho.Ten`. `PhienThuyLuc`: `KNhap` (giữ khi quét
+  lại cùng bản vẽ), `SuaK` (NaN = trả K bản vẽ qua `KGoc`), `DaGhiK`, `DemNguonK` (dòng QUET thêm `k_*`). Lệnh MỚI `PCCC_TT_GHIK` (ghi XData `k` cho đầu đã sửa, không dấu
+  nhắc ⇒ danh sách tích hợp 9.2 nay 8 lệnh). UI `TrangThuyLuc`: thẻ "Đầu phun (K)" (nhóm block / từng đầu, ô cam = K đoán / mặc định, nút "Ghi K đã sửa vào bản vẽ"),
+  thẻ Số quét được thêm dòng nguồn K. `ThamSoTl`: cảnh báo "K lấy mặc định" chỉ khi còn đầu thiếu K; `DvKMa` / `DvKChu` công khai cho UI. Nút ? `10_THUY_LUC.md`:
+  quy ước K 7 bậc + dòng `TL_SUA_K`.
+- Ca thử: `Thu10_KGhiChu.cs` (đọc nhãn / tên / ghi chú / ô sửa, thứ tự nguồn khi gán), `Thu10_Phien` P-K (sửa, quét lại giữ, xoá trả, ghi ⇒ xdata, bản vẽ khác xoá);
+  accoreconsole ca K (DText "K80" sát đầu, block tên "SPRINKLER K115", MText ghi chú chung ngoài vùng, chữ "K2" sát đầu không là K; ca phụ `SUAK` + `PCCC_TT_GHIK` + quét lại ⇒ k_xdata=1).
+- Test (log `%TEMP%\tt_test_tong_1912b`): `thu_tinh_toan` TAT CA DAT **1565 ca** (+49); `thu_cad_tinh` TAT CA DAT (biên dịch Cad + UI OK, +6 ca K); `chay_thu` đúng 6 LOI có sẵn
+  (báo cháy); `thu_mcp` TAT CA DAT; `kiem_lien_ket` cây chính 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2). Lần đầu có 6 cảnh báo `ma-vat-tu` mới do tên
+  ví dụ `SPR_K80…` / `SPR_K115` trông như mã vật tư ⇒ đổi sang `SPRINKLER-K80…` / `SPRINKLER K115`.
+- Không làm (chưa cần): MLeader / Leader chỉ vào đầu; tự khớp nhiều K ghi chú chung theo hướng đầu (lên / xuống / ngang). Không mở agent review (như C1, C2): review mốc
+  `cad-review` để cuối đợt C.
+
+## 2026-12-19 (máy HP) — đợt C, task C4 (9.3 #14: mạch vòng chia ½ Q cho MỌI cấu hình vòng) XONG
+- Thiết kế (phiên chính): `KE_HOACH_THUY_LUC.md` mục **4.3b** — mỗi khối vòng mang nước quy về CUNG S (cây Steiner KMB nối các điểm vùng vào khối, trọng số L) + một
+  ĐOẠN TƯƠNG ĐƯƠNG n → x, `a_tđ = max(A_1, A_2)/4` (hai nửa = hai đường rời nút x → S, Σa nhỏ nhất, luồng chi phí nhỏ nhất 2 đơn vị, ưu tiên không vào S tại đầu phun);
+  x ∈ S (điểm cấp giữa vùng) ⇒ n = x, cụt hai phía, bỏ khe vòng xa nhất. Mạng thành cây ⇒ giải như CAY (GGA + kiểm chéo đặc tính đóng); đi trục dùng `HaiNua` cũ (họng giữ).
+  Ứng viên n (cung chạm hai nửa ở 2 nút): ≤ 16 tổ hợp giải hết lấy PB lớn nhất, nhiều hơn lần lượt từng khối. `giai_mang` chỉ còn khi chọn "Giải mạng mọi trường hợp".
+- Mã (agent general-purpose vai `cad-lap-trinh`, Opus high — agent `cad-lap-trinh` không nạp được khi phiên mở ở gốc repo; worktree, commit `9ca01ab`, ff vào `main`):
+  `GiaiMang.cs` (`PhanDang` chỉ cay/b212/giai_mang-khi-LuonGiaiMang; `QuyKhoi`, `QuyVongDon` (vòng đơn giữ thứ tự vòng như bản cũ ⇒ số cũ chính xác), `QuyKhoiNhieu`;
+  `GiaiCay` viết lại trên cây T, đoạn tương đương DoanGoc = −2−i; `DanhSo` nhận `lCha`; bỏ `RA`, `ChuanBi`, `Bv/xv/chuTrinh`), `MangOng.cs` (`KqDoan.KhoiVong`,
+  `KetQuaMang.NutKhoi` {n, x, số đoạn, loại}), `ThamSoTl.cs` (`PP_VONG[0]` = "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)"), `TrinhBayTl.BuocVong`
+  (mỗi khối một dòng; câu "QUY ƯỚC NGƯỜI DÙNG CHỐT 18/12 (#14)" cho khối nhiều vòng / x giữa vùng). Nút ? `10_THUY_LUC.md` bước 7 + dòng `TL_PP_VONG` + mục giới hạn (phiên chính).
+- Ca thử: G9, G9c, G9d, G9f GIỮ đáp số cũ (không sửa số mong đợi); G9b (2 tầng, mỗi tầng một vòng + 2 ống đứng) ⇒ b212, khối 12 đoạn, A_1 = A_2 = 6,455331e-5 (mỗi nửa qua
+  một ống đứng), P_x = 0,193660, PB = 0,209284, mỗi ống đứng Q_CT/2; G9e Hình B.1 C ⇒ b212 (khối 26 đoạn, 2 ứng viên n: PB 0,1733 / 0,1713, lấy 0,1733; vẫn ≤ bản cắt hàng);
+  vùng hai phía ⇒ b212, n = x, PB = 0,124331; G9g MỚI (vùng tách ở khớp trên hai vòng đơn: đoạn tương đương trong GGA, max hai nửa = P_x GGA ≤ 1e-9, kiểm chéo ≤ 1e-9);
+  G17 ca 0, 1 thực là cây (vẫn "cay") ⇒ thêm ca 3, 4 lưới thật không LuonGiaiMang ⇒ b212 < 5 s; `thu_cad_tinh` ca B3 giai_mang ⇒ b212. Số tay độc lập trong ca thử (1e-9).
+- Test (log `%TEMP%\tt_test_tong_1912c` + báo cáo agent): `thu_tinh_toan` TAT CA DAT **1593 ca** (+28); `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `thu_mcp` TAT CA DAT;
+  `chay_thu` đúng 6 LOI có sẵn (báo cháy); `kiem_lien_ket` 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2).
+- Chưa có ca thử: nhánh > 16 tổ hợp; lần 2 tìm điểm vào (cho vào S tại đầu phun); tủ gắn trên hai nửa của khối nằm dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi`
+  (UI chỉ đọc `CachGiai`); chưa thử bản vẽ thật. Review `cad-review` để cuối đợt C (sau C5).
