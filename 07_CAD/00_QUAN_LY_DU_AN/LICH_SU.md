@@ -1510,3 +1510,14 @@ Lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` (78 giây): karaoke T1 14/14, L1 
 `chup` 12 GIỮ. Sau sửa: `chay_thu.ps1` 320 / 6 / 5 (không thêm lỗi), `thu_mcp.ps1` `TAT CA DAT`. Chưa đạt: không ngưỡng IoU chung nào ra đúng 5 số
 đích (đích đo bằng m² + hộp bao); nhà phố tiêu chí cũ nay 6/9; ngưỡng 0,9 không bắt hồi quy < 10 %. Chưa `cad-review`, chưa dòng `README.md`.
 Dừng vì ngữ cảnh phiên 46 %: ghi sổ, bài học vào skill `tkpccc-chon-vung`, commit, push, chuyển phiên nhánh. Việc kế: `TIEN_DO.md` mục "18/12 ~16:05".
+
+## 2026-12-19 (~10:20) — mốc C cổng hồi quy đa giác: XONG (cổng đã siết, review lần 2 0 CHẶN)
+Siết `04_KIEM_THU/cong_vung.cjs` + `cong_vung/dap_an.json` (plugin, lõi nhận vùng không đổi; đa giác đích y hệt `41a3b4c`): nhóm `chup` `GIU` khi số
+vùng bằng nhau và mọi vùng IoU ≥ 0,995, không thì `DOI`; nhóm `duyet` lưu `iou` từng vùng đích + `thua` + `n_may`, tụt > 0,005 ⇒ `TUT`, tăng ⇒
+`TANG`, vùng máy nhiều hơn ⇒ `LOI`, khớp < 0,99 ⇒ `KHOP YEU`; cờ `--ghi_iou`. `cad-review` lần 1: 3 CHẶN (không kết quả ra `BO QUA` mã 0; bước quét
+20 mm sai hơn ngưỡng; không bắt vùng máy thêm) + 4 NÊN SỬA, đã sửa (`BUOC = 1`, `n_may`, đọc `loi` / `con`, từ chối ghi khi ca hỏng); lần 2 (soát
+phần sửa): 0 CHẶN, 1 NÊN SỬA đã sửa, còn 2 GHI CHÚ. Bảng 19/12 (mã thoát 0, 93 giây): karaoke T1 14/14, L1 14/14, Hoàng Yến 23/26, HA2 T2 14/14
+(sổ 13: khu X IoU 0,985 `KHOP YEU`, tiêu chí cũ vẫn 13), nhà phố 7/9 (gồm P.giặt IoU 0,933 `KHOP YEU`; tiêu chí cũ 6/9; "7/9" ngày 16/12 là đếm
+tay, không hồi quy); `chup` 12 `GIU`. Không có cung ở đích lẫn máy (`shortcut:` + dòng `CUNG?`). `chay_thu.ps1` 320 / 6 / 5 (6 tên LỖI như cũ),
+`thu_mcp.ps1` `TAT CA DAT`. Thêm dòng `07_CAD/README.md`. Skill `tkpccc-chon-vung` CHƯA sửa được (auto mode chặn sửa file skill): bài học ghi ở
+`TIEN_DO.md` mục "19/12 ~10:20" (g). Ngữ cảnh phiên 44 % ⇒ commit, push, phiên nhánh fresh làm NỢ mốc A (f) 1–5.
