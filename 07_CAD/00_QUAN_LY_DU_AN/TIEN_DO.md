@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (CHƯA review; mục "19/12 ~10:45" dưới); VIỆC KẾ: NỢ mốc A (f) 2–5 + review cả 1–5 ⇒ D ⇒ B ⇒ E
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; nợ (f) 1 review ra 1 CHẶN (khung ± 30 m ra vùng SAI) + 3 NÊN SỬA, CHƯA sửa (mục "19/12 ~12:55" dưới); VIỆC KẾ: sửa CHẶN nợ 1 + 3 NÊN SỬA + review lại ⇒ D ⇒ B ⇒ E
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 1 đã sửa 19/12 ~10:45 CHƯA review, nợ 2–5 CHƯA: mục "19/12 ~10:45" dưới) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 XONG review 0 CHẶN 19/12 ~12:55; nợ 1 CÒN 1 CHẶN của review + 3 NÊN SỬA: mục "19/12 ~12:55" dưới) · C cổng hồi quy đa giác —
   **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -264,7 +264,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   thì ghi lý do. Mốc mã đã dò: `KiemEsc` / `hanChot` `05_NEN_TANG/cad/Lenh.cs:119-130` (KHÔNG sửa file này), lọc khung `DocKhoi` `KhoiCung.cs:937-949`,
   `VungTaiDiem` `NhanVung.cs:3528`. Xong khi: cổng mã thoát 0, `chay_thu.ps1` không thêm lỗi so 321 / 6 / 5 (ca mới +ĐẠT), `thu_mcp.ps1` `TAT CA
   DAT`, đổi `thu_gui.ps1` thì chạy nó khi không có AutoCAD mở, review 0 CHẶN, ghi sổ, commit, push ⇒ D ⇒ B ⇒ E.
-- 19/12 ~13:20 (phiên điều phối nợ mốc A lượt 2; `cad-lap-trinh` một lượt ≈ 40 phút, bị ngắt 11:51 vì phiên tắt rồi `SendMessage` làm tiếp; `cad-review`
+- 19/12 ~12:55 (phiên điều phối nợ mốc A lượt 2; `cad-lap-trinh` một lượt ≈ 40 phút, bị ngắt 11:51 vì phiên tắt rồi `SendMessage` làm tiếp; `cad-review`
   MỘT lần) — **nợ (f) 2–5 + 2 ghi chú `Rai.cs`: XONG MÃ + KIỂM, review 0 CHẶN; nợ (f) 1: review ra 1 CHẶN (xem (e), (g))**:
   (a) Nợ 2 (`07_KIEN_TRUC/cad/NhanVung.cs` ~405-420 `ThuNet`): vòng duyệt đối tượng `Explode` nằm trong try/finally, finally `Dispose` cái chưa
   `IsDisposed` và trả lại `ChiCua` / `TrongCua`; kết quả nhận vùng không đổi. Nợ 3 (`06_VE_TU_DONG_AI/mcp/Mcp.cs` ~195-212): MCP hết giờ mà
@@ -299,7 +299,24 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   ĐÍNH CHÍNH sổ: không hồi quy; `d:400` / `d:350` lỗi "không có mặt kín" kể cả có `hop`, giống nhau ở cây làm việc, `76bbcb5`, `a92b36ad` — luật 12/12
   `KC_DAY_MAX_M = 0.35` (`KhoiCung.cs:17`); 6336,16 = 79,6² là phòng 80 m tính MÉP NGOÀI tường dày 200 (hoặc `cach:"cu"`), câu "(= tường dày 400)" ở
   mục 18/12 (f) 1 và 19/12 ~10:45 (c) SAI. Thời gian nới khung đo 1 bản thật (`hoanganh2/ha.dwg`): 15,9 s so với 10,3 s, không quá hạn.
-  (g) ĐANG LÀM (13:20, cùng phiên, cùng 2 agent): sửa CHẶN 1 + NÊN SỬA 2–4 rồi `cad-review` soát lại. Mã nợ 2–5 đã commit TRƯỚC lượt sửa này.
+  (g) DỪNG 13:00 theo QUY TẮC SỐ 1: cửa sổ 5 giờ 98 % (reset 14:20 giờ máy; riêng `cad-review` Fable tự chạy lại cả bộ thử + dựng bản chép mã tốn
+  ≈ 33 % cửa sổ, không phải ≈ 10 %), ngữ cảnh phiên 46 %. Lượt sửa CHẶN 1 + NÊN SỬA 2–4 vừa giao `cad-lap-trinh` thì dừng agent (`TaskStop`): nó mới
+  kịp sửa 9 dòng `KhoiCung.cs:362` (điều kiện nới: mọi đỉnh mặt phải nằm trong khung co `KC_CAU_MAX_M`), CHƯA build, CHƯA kiểm ⇒ ĐÃ GỠ khỏi cây chung,
+  lưu bản vá `12_KET_QUA/KHOI_CUNG_12_12/no_A3/chan1_do.patch` (`git apply` từ gốc repo, đã `--check` áp lại được). Mã nợ 2–5 đã commit `f909f81` +
+  merge `775c6d9`, đã push. Hạn mức hết ~13:00 trước khi kịp commit sổ; reset xong người dùng gõ "tiếp tục" ⇒ làm
+  tiếp CÙNG phiên (app chặn tự mở phiên nhánh).
+- VIỆC KẾ (19/12 ~13:00; sau reset 14:20): (1) agent `cad-lap-trinh` MỚI (agent cũ ngữ cảnh 250k, cache hết hạn ⇒ mở mới rẻ hơn), brief = (e) CHẶN 1 +
+  NÊN SỬA 2–4 ở trên + `no_A2/review.md` + bản vá dở `no_A3/chan1_do.patch` (xét rồi mới dùng); ca mới cho CHẶN 1 = spec sảnh 100 × 10 m ở (e) (không
+  `hop` = có `hop` = 586,04; bỏ điểm sửa trên bản chép ⇒ 978,04 = LỖI); ca thường KHÔNG thêm lần dựng nền; kiểm đủ cổng / `chay_thu.ps1` (baseline 325
+  / 6 / 5) / `thu_mcp.ps1` (12 ca), log `no_A3/`; cổng có `TANG` / `NHAC` / `DOI` thì báo nguyên dòng chờ người xem. (2) `cad-review` soát lại CHỈ phần
+  sửa (diff từ `f909f81`), đọc log agent, chỉ chạy ca mới (KHÔNG chạy lại cả bộ thử: đỡ hạn mức); 0 CHẶN ⇒ ghi "nợ mốc A — XONG" ở Sổ mốc +
+  `LICH_SU.md`, commit, push. (3) Thẻ phiên nhánh fresh mốc D ((5b) + (6) mục "16/12 tối") ⇒ B ⇒ E.
+  Bài học lượt này (chờ gộp skill `tkpccc-chon-vung`; app vẫn chặn sửa file skill): (1) kiểm `get_usage` TRƯỚC và NGAY SAU review; cửa sổ 5 giờ ≥ 60 %
+  thì ghi sổ + commit TRƯỚC khi mở review, brief review nói rõ "đọc log, chỉ chạy lại cổng" nếu cần tiết kiệm; (2) phiên tắt giữa lượt agent:
+  `SendMessage` tới agentId là nó làm tiếp, lần chạy cuối (log 0 byte) chạy lại; (3) dừng agent giữa chừng: xem `git status` phạm vi, mã chưa build
+  thì lưu `.patch` ra `12_KET_QUA/` rồi gỡ khỏi cây chung (phiên khác build cả cây); (4) "khung tự đặt" phải thử ca MẶT CÓ NHƯNG SAI (vách ngoài
+  khung), không chỉ ca không có mặt; (5) số m² ghi sổ kèm cách đo (mép ngoài / tim, dày tường); (6) baseline NAY `chay_thu.ps1` 325 / 6 / 5,
+  `thu_mcp.ps1` 12 ca.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

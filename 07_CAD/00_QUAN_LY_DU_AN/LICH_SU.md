@@ -1530,3 +1530,16 @@ dừng khi không còn đối tượng bị lọc khung (`NenKhoi.NgoaiKhung`); 
 `cong_vung.cjs` mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `DOI`), `chay_thu.ps1` 321 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT`.
 Chưa rõ: ca 6336,16 của review (tường dày 400) agent không dựng lại được. Ngữ cảnh phiên 39 % ⇒ ghi sổ, commit, push, phiên nhánh fresh làm nợ
 (f) 2–5 + `cad-review` cả 1–5. Chi tiết: `TIEN_DO.md` mục "19/12 ~10:45".
+
+## 2026-12-19 (~12:55) — nợ mốc A (f) 2–5 + 2 ghi chú `Rai.cs`: XONG, review 0 CHẶN; nợ (f) 1: review ra 1 CHẶN (chưa sửa)
+`cad-lap-trinh` một lượt (bị ngắt giữa chừng vì phiên tắt, `SendMessage` làm tiếp): nợ 2 `ThuNet` try/finally `Dispose` đối tượng `Explode`
+(`07_KIEN_TRUC/cad/NhanVung.cs`); nợ 3 `06_VE_TU_DONG_AI/mcp/Mcp.cs` hết giờ mà `HangDoi.Dang` còn file thì trả "AutoCAD đang chạy gói trước ..." + 1
+ca `thu_mcp.ps1`; nợ 4 thêm 4 ca `chay_thu.ps1` "No moc A (f) 4" (lọc khung trong block lồng, điểm dừng mới, `PCCC_DIENTICH` + `Vung`, `PCCC_RAI`
+> 25 000), bỏ điểm sửa trên bản chép thì từng ca LỖI; nợ 5 biến môi trường `TKPCCC_THU` (mặc định `C:\TKPCCC_THU`) ở 4 file `04_KIEM_THU`; `Rai.cs`:
+chỉ lỗi hạn giờ mới thành "quá giờ", phép chặn > 25 000 lên ngay sau `GetSelection`. Cổng `cong_vung.cjs` mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` /
+`TANG` / `DOI` / `NHAC`), `chay_thu.ps1` 325 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 12 ca, `thu_gui.ps1` `TAT CA DAT` 28 (bundle cũ).
+`cad-review` (tự chạy lại, số giống): nợ 2–5 0 CHẶN; **CHẶN 1 ở nợ 1**: `NenKhoiQuanhDiem` chỉ nới khung khi điểm không có mặt ⇒ sảnh 100 × 10 m có
+vách ở x = 60 m ra 978,04 m² thay vì 586,04 (hồi quy của mốc A từ `76bbcb5`); 3 NÊN SỬA (`Mcp.cs` file cũ trong `dang`, gói của chính mình, ca (b')
+chưa bắt điểm dừng `KhoiCung.cs`). Đính chính sổ: 6336,16 m² là phòng 80 m tính mép ngoài tường dày 200, không phải tường dày 400 (`d` > 350 không
+thành khối cứng từ luật 12/12, không hồi quy). Dừng 13:00: cửa sổ 5 giờ 98 % (review tốn ≈ 33 %); bản vá CHẶN 1 dở lưu
+`12_KET_QUA/KHOI_CUNG_12_12/no_A3/chan1_do.patch`, đã gỡ khỏi cây chung. Commit `f909f81`. Chi tiết: `TIEN_DO.md` mục "19/12 ~12:55".
