@@ -172,3 +172,22 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   ví dụ `SPR_K80…` / `SPR_K115` trông như mã vật tư ⇒ đổi sang `SPRINKLER-K80…` / `SPRINKLER K115`.
 - Không làm (chưa cần): MLeader / Leader chỉ vào đầu; tự khớp nhiều K ghi chú chung theo hướng đầu (lên / xuống / ngang). Không mở agent review (như C1, C2): review mốc
   `cad-review` để cuối đợt C.
+
+## 2026-12-19 (máy HP) — đợt C, task C4 (9.3 #14: mạch vòng chia ½ Q cho MỌI cấu hình vòng) XONG
+- Thiết kế (phiên chính): `KE_HOACH_THUY_LUC.md` mục **4.3b** — mỗi khối vòng mang nước quy về CUNG S (cây Steiner KMB nối các điểm vùng vào khối, trọng số L) + một
+  ĐOẠN TƯƠNG ĐƯƠNG n → x, `a_tđ = max(A_1, A_2)/4` (hai nửa = hai đường rời nút x → S, Σa nhỏ nhất, luồng chi phí nhỏ nhất 2 đơn vị, ưu tiên không vào S tại đầu phun);
+  x ∈ S (điểm cấp giữa vùng) ⇒ n = x, cụt hai phía, bỏ khe vòng xa nhất. Mạng thành cây ⇒ giải như CAY (GGA + kiểm chéo đặc tính đóng); đi trục dùng `HaiNua` cũ (họng giữ).
+  Ứng viên n (cung chạm hai nửa ở 2 nút): ≤ 16 tổ hợp giải hết lấy PB lớn nhất, nhiều hơn lần lượt từng khối. `giai_mang` chỉ còn khi chọn "Giải mạng mọi trường hợp".
+- Mã (agent general-purpose vai `cad-lap-trinh`, Opus high — agent `cad-lap-trinh` không nạp được khi phiên mở ở gốc repo; worktree, commit `9ca01ab`, ff vào `main`):
+  `GiaiMang.cs` (`PhanDang` chỉ cay/b212/giai_mang-khi-LuonGiaiMang; `QuyKhoi`, `QuyVongDon` (vòng đơn giữ thứ tự vòng như bản cũ ⇒ số cũ chính xác), `QuyKhoiNhieu`;
+  `GiaiCay` viết lại trên cây T, đoạn tương đương DoanGoc = −2−i; `DanhSo` nhận `lCha`; bỏ `RA`, `ChuanBi`, `Bv/xv/chuTrinh`), `MangOng.cs` (`KqDoan.KhoiVong`,
+  `KetQuaMang.NutKhoi` {n, x, số đoạn, loại}), `ThamSoTl.cs` (`PP_VONG[0]` = "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)"), `TrinhBayTl.BuocVong`
+  (mỗi khối một dòng; câu "QUY ƯỚC NGƯỜI DÙNG CHỐT 18/12 (#14)" cho khối nhiều vòng / x giữa vùng). Nút ? `10_THUY_LUC.md` bước 7 + dòng `TL_PP_VONG` + mục giới hạn (phiên chính).
+- Ca thử: G9, G9c, G9d, G9f GIỮ đáp số cũ (không sửa số mong đợi); G9b (2 tầng, mỗi tầng một vòng + 2 ống đứng) ⇒ b212, khối 12 đoạn, A_1 = A_2 = 6,455331e-5 (mỗi nửa qua
+  một ống đứng), P_x = 0,193660, PB = 0,209284, mỗi ống đứng Q_CT/2; G9e Hình B.1 C ⇒ b212 (khối 26 đoạn, 2 ứng viên n: PB 0,1733 / 0,1713, lấy 0,1733; vẫn ≤ bản cắt hàng);
+  vùng hai phía ⇒ b212, n = x, PB = 0,124331; G9g MỚI (vùng tách ở khớp trên hai vòng đơn: đoạn tương đương trong GGA, max hai nửa = P_x GGA ≤ 1e-9, kiểm chéo ≤ 1e-9);
+  G17 ca 0, 1 thực là cây (vẫn "cay") ⇒ thêm ca 3, 4 lưới thật không LuonGiaiMang ⇒ b212 < 5 s; `thu_cad_tinh` ca B3 giai_mang ⇒ b212. Số tay độc lập trong ca thử (1e-9).
+- Test (log `%TEMP%\tt_test_tong_1912c` + báo cáo agent): `thu_tinh_toan` TAT CA DAT **1593 ca** (+28); `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `thu_mcp` TAT CA DAT;
+  `chay_thu` đúng 6 LOI có sẵn (báo cháy); `kiem_lien_ket` 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2).
+- Chưa có ca thử: nhánh > 16 tổ hợp; lần 2 tìm điểm vào (cho vào S tại đầu phun); tủ gắn trên hai nửa của khối nằm dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi`
+  (UI chỉ đọc `CachGiai`); chưa thử bản vẽ thật. Review `cad-review` để cuối đợt C (sau C5).

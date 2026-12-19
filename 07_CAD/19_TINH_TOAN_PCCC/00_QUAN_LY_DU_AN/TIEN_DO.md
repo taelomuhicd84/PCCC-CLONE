@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`))
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -40,9 +40,14 @@ quét lại cùng bản vẽ (`PhienThuyLuc.KNhap`, `SuaK`); nút "Ghi K đã s�
 Dòng QUET thêm `k_xdata= k_thuoc_tinh= k_chu= k_ten_block= k_ghi_chu= k_nhap= k_mac_dinh=`; thẻ Số quét được thêm dòng nguồn K; cảnh báo "K lấy mặc định" chỉ khi còn đầu
 thiếu K. Chưa làm (để sau, chưa ai cần): MLeader / Leader chỉ vào đầu, nhiều K ghi chú chung tự khớp theo hướng đầu (hiện cảnh báo, sửa theo nhóm block).
 Test (log `%TEMP%\tt_test_tong_1912b`): `thu_tinh_toan` 1565 ca DAT; `thu_cad_tinh` DAT (+6 ca K); `chay_thu` đúng 6 LOI có sẵn; `thu_mcp` DAT; `kiem_lien_ket` 12 lỗi phiên khác.
-Review `cad-review` chưa chạy cho C1–C3: chạy MỘT lần cuối đợt C (sau C5).
+**C4 XONG 19/12** (#14; `9ca01ab`, nhánh `tinh-toan-pccc` ⇒ ff `main`, chi tiết LICH_SU 19/12 C4) — thiết kế `KE_HOACH_THUY_LUC.md` mục **4.3b**: mỗi khối vòng = cung S
+(cây Steiner KMB nối điểm vùng) + đoạn tương đương n → x, `a_tđ = max(A_1, A_2)/4` (hai nửa = hai đường rời nút ít sức cản nhất); x ∈ S ⇒ cụt hai phía; mạng thành cây ⇒ giải
+như CAY. `TL_PP_VONG` mặc định "½ Q mỗi nửa cho mọi cấu hình vòng"; `giai_mang` chỉ khi chọn "Giải mạng mọi trường hợp". Vòng đơn giữ số cũ (G9, G9c, G9d, G9f).
+Test (log `%TEMP%\tt_test_tong_1912c`): `thu_tinh_toan` **1593 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 6 LOI có sẵn; `kiem_lien_ket` 12 lỗi phiên khác.
+Chưa có ca thử: > 16 tổ hợp ứng viên, điểm vào lần 2 (vào S tại đầu phun), tủ trên hai nửa của khối dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi` — đưa vào bài review.
+Review `cad-review` chưa chạy cho C1–C4: chạy MỘT lần cuối đợt C (sau C5); C4 là phần nặng nhất ⇒ review đọc kỹ `GiaiMang.QuyKhoi*`, `GiaiCay`, `GiaiCauHinh`.
 
-**VIỆC KẾ = C4** (rồi C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**VIỆC KẾ = C5** (rồi review cuối đợt C). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
@@ -52,7 +57,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   vào Q bơm; plugin chỉ cộng `TL_Q_NGOAI` khi thuộc diện (tham số chọn "thuộc diện" + cảnh báo), nút ? ghi diện + căn cứ; thiếu nguyên văn ⇒ "CHƯA CÓ NGUYÊN VĂN".
 - ~~C3~~ XONG (xem trên) — #9: `QuetMangOng` đọc K theo thuộc tính block (đã có: K, K_FACTOR, HE_SO_K, K_GPM) ⇒ thêm đọc từ GHI CHÚ (chữ "K80", "K=5,6", "K 5.6" gần đầu / trong
   chú thích) ⇒ không có thì `TL_K` 5,6 + cảnh báo (đã có). UI `TrangThuyLuc`: KHU SỬA K (theo đầu / theo nhóm block), ghi XData phiên; ca thử + accoreconsole.
-- C4 — #14: mạch vòng chia ½ Q (B.2.12) cho MỌI cấu hình vòng (cả khối nhiều vòng, mỗi tầng một vòng + 2 ống đứng): đổi mặc định `TL_PP_VONG` + `GiaiMang` dạng B212
+- ~~C4~~ XONG (xem trên) — #14: mạch vòng chia ½ Q (B.2.12) cho MỌI cấu hình vòng (cả khối nhiều vòng, mỗi tầng một vòng + 2 ống đứng): đổi mặc định `TL_PP_VONG` + `GiaiMang` dạng B212
   mở rộng; thiết kế trước (đọc KE_HOACH mục 4 về GiaiMang / B212), agent `cad-lap-trinh` effort high, review `cad-review`.
 - C5 — #13 bỏ `07_CAD/20_Tinh_PCCC` khỏi build + tích hợp file chung 9.2 của 19_ (FILE CHUNG, cây chính): phần sửa dở 14/12 CHƯA COMMIT tích hợp 20_ nằm trong
   `07_CAD/05_NEN_TANG/cad/Lenh.cs`, `05_NEN_TANG/ui/KhoiDongUi.cs`, `TKPCCC.bundle/PackageContents.xml`, `build.bat` (dòng 69–78 chép `tinh_pccc_20`), `07_CAD/README.md`,

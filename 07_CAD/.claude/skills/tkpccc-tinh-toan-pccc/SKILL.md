@@ -56,3 +56,7 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
   `TT_In(ed, "<VIEC>", "k=v ...")` để `thu_cad_tinh.ps1` đọc bằng `Dong`/`Truong`. Ca accoreconsole cần thao tác phiên (không có ở dòng lệnh) ⇒ thêm ca phụ trong
   `ThuCadTinh.cs` (như `SUAK`, `HOPTHOAI`) đặt TRƯỚC đoạn xoá ModelSpace.
 - `kiem_lien_ket` chạy TRONG worktree báo thêm 2 lỗi "đường dẫn worktree không tồn tại" của skill này: bỏ qua, chạy ở cây chính để đếm lỗi.
+- Phiên mở ở GỐC repo không nạp agent `07_CAD/.claude/agents/*` (`cad-lap-trinh`, `cad-review` báo "not found") ⇒ dùng `general-purpose` (model opus, effort theo việc),
+  prompt mở đầu "Vai: agent `cad-lap-trinh` — đọc và theo `07_CAD/.claude/agents/cad-lap-trinh.md`, TRỪ bước 6"; dặn rõ không sửa sổ sách, không commit, không stash.
+- Log PowerShell `*>` là UTF-16: đọc bằng `iconv -f utf-16 -t utf-8 <log> | grep -a "LOI\|TAT CA DAT"`.
+- Mạng vòng (C4, KE_HOACH 4.3b): mọi khối vòng quy về cung + đoạn tương đương ⇒ mạng thành cây; ca vòng đơn G9/G9c/G9d/G9f là CỔNG hồi quy — lệch số ⇒ mã sai, không sửa ca.
