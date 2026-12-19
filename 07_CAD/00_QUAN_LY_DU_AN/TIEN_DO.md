@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; nợ (f) 1 review ra 1 CHẶN (khung ± 30 m ra vùng SAI) + 3 NÊN SỬA, CHƯA sửa (mục "19/12 ~12:55" dưới); VIỆC KẾ: sửa CHẶN nợ 1 + 3 NÊN SỬA + review lại ⇒ D ⇒ B ⇒ E
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; 3 NÊN SỬA của review XONG 19/12 ~15:40; nợ (f) 1 đã vá 2 ca (sảnh, hành lang vòng), review lần 3 CÒN 1 CHẶN (K6 khoang sau cầu `Dai8c`; mục "19/12 ~15:40" dưới); VIỆC KẾ: đóng CHẶN K6 + review ⇒ D ⇒ B ⇒ E
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 XONG review 0 CHẶN 19/12 ~12:55; nợ 1 CÒN 1 CHẶN của review + 3 NÊN SỬA: mục "19/12 ~12:55" dưới) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1 CÒN 1 CHẶN K6 của review lần 3: mục "19/12 ~15:40" dưới) · C cổng hồi quy đa giác —
   **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -317,6 +317,54 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   thì lưu `.patch` ra `12_KET_QUA/` rồi gỡ khỏi cây chung (phiên khác build cả cây); (4) "khung tự đặt" phải thử ca MẶT CÓ NHƯNG SAI (vách ngoài
   khung), không chỉ ca không có mặt; (5) số m² ghi sổ kèm cách đo (mép ngoài / tim, dày tường); (6) baseline NAY `chay_thu.ps1` 325 / 6 / 5,
   `thu_mcp.ps1` 12 ca.
+- 19/12 ~15:40 (cùng phiên sau reset 14:20; `cad-lap-trinh` MỚI 2 lượt ≈ 32 + 12 phút, `cad-review` MỚI lần 2 + lần 3 phạm vi hẹp) — **3 NÊN SỬA của
+  review lần 1: XONG, ĐẠT; nợ (f) 1: đã đóng 2 ca (sảnh, hành lang vòng) + báo lỗi ở ± 240 m, review lần 3 CÒN 1 CHẶN (K6 khoang phụ sau cầu `Dai8c`)
+  ⇒ nợ (f) 1 CHƯA chốt**:
+  (a) Lượt sửa 1 (commit `3ca3810`): `KhoiCung.cs` `NenKhoiQuanhDiem` nới tiếp khi mặt có đỉnh trong dải `KC_CAU_MAX_M` (15 m) sát mép khung (dùng bản
+  vá dở sau khi soát `n.Khung`, `HeSoMet`); sảnh 100 m không `hop` = có `hop` = 586,04; ca mới "No moc A (f) 1 (CHAN 1)". `Mcp.cs` ~197-206 chỉ tính
+  file `dang` ghi ≤ 10 phút; ~217-223 quá hạn + 30 s mà `dang\<gói này>` còn ⇒ "Gói này AutoCAD đã nhận và còn đang chạy... KHÔNG gửi lại"; +2 ca
+  `thu_mcp.ps1`. Ca (b'') `chay_thu.ps1`: `cach_vung = khoi`, 3000 INSERT × 1000 nét, hạn 2 s, ≈ 4,4 s; bỏ 6 `KiemEsc` `KhoiCung.cs` ⇒ LỖI; 4 điểm
+  `:399`, `:1530`, `:1961`, `:1983` không dựng được ca riêng (dựng nền 180 000 cặp tường chỉ 851 ms) = nợ kiểm thử mức GHI CHÚ.
+  (b) Lượt sửa 2 (commit `e031afa`): `NenKhoi.MatGoc` (mặt trước `CatVongHanhLang`, chỉ giữ thêm), `MatNhoNhat` (tách nguyên vòng tìm mặt của
+  `VungKhoiTaiDiem`, review xác nhận y cũ), `MatTrongKhungCo`: mặt của điểm VÀ mặt gốc chứa điểm phải nằm trọn trong khung co 15 m (`KhoiCung.cs`
+  ~380-392); `NhanVung.cs` ~4338-4344: tới ± 240 m mà mặt còn chạm mép và `NgoaiKhung > 0` ⇒ LỖI điểm đó ("mặt kín chạm mép khung tự đặt..." + `thiếu
+  "hop"...`), không vẽ. Ca mới K5 (hành lang vòng 200 × 12 m: không `hop` = có `hop` = 694,44; bỏ điểm sửa ⇒ 44,85), K1 (sảnh 600 m: chưa vách
+  5878,04; thêm vách ⇒ lỗi "240 m"; có `hop` 2938,04).
+  (c) Kiểm (agent + `cad-review` tự chạy lại, giống nhau; log `12_KET_QUA/KHOI_CUNG_12_12/no_A3/`, `no_A4/`): cổng mã thoát 0 `TONG duyet: DAT 5 LOI 0
+  BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0` (82–84 giây), không dòng `TUT` / `TANG` / `DOI` / `NHAC` / `SO VUNG MAY`; `chay_thu.ps1` 329 ĐẠT / 6 LỖI cũ
+  (trùng tên) / 5 BỎ QUA; `thu_mcp.ps1` `TAT CA DAT` 14 ca. **Baseline NAY 329 / 6 / 5, `thu_mcp` 14 ca.** `truonghoc.dwg` hành lang 62 m không `hop`
+  280,32 m² = có `hop`, 2,6–4,5 s. CHƯA: `thu_gui.ps1` / `Mcp.exe` mới trên AutoCAD thật (chưa `build.bat`), UCS khác World, thời gian trên
+  `hoanganh2`, 5 ca PDF.
+  (d) **CHẶN CÒN LẠI (review lần 3, `no_A4/review3.md`, spec đủ ở đó)** `KhoiCung.cs:361-368` + `:112-121`: khoang phụ ngăn với dải đầu khối bằng cầu
+  bóng `Dai8c` là một mặt gốc RIÊNG (không phải mảnh của mặt vòng) ⇒ phép soát `MatGoc` không che. Ca K6 = spec K5 + khoang phụ `x 100..3900, y
+  -5000..-600` + đầu tường cụt `[[0,-600],[1600,-600],[1600,-400],[0,-400]]`, điểm `[2000,-3000]`: không `hop` 63,93 m² `ok:true`; có `hop` 16,72.
+  Cách sửa review ("đóng cả loại"): `CatVongHanhLang` ghi lại các mặt vòng đã sinh đường cắt / hộp `Dai8c`; `MatTrongKhungCo` trả sai khi có mặt vòng
+  không nằm trọn trong khung co mà hộp bao của nó (nới 15 m) giao hộp bao của mặt điểm; + ca K6 (không `hop` = có `hop` = 16,72). GHI CHÚ cùng họ
+  (chỉ đọc mã): tia cắt vòng không dừng ở `DsCua` / `RanhThang` / `RanhBac` (`KhoiCung.cs:250-270`). Theo đọc mã, mã trước lượt này cũng sai K6 (gốc
+  là khung ± 30 m của mốc A, không phải do lượt sửa).
+  (e) GHI CHÚ để dành: gói > 10 phút (thao tác không `KiemEsc`) thì lời gọi khác nhận "AutoCAD đang bận" (không vẽ hai lần);
+  `05_NEN_TANG/ui/BangChinh.cs:216` cũng đọc file cũ trong `dang` (nhãn "đang vẽ"; file phiên khác) ⇒ sửa một chỗ cho cả hai: plugin xoá `dang\*.json`
+  lúc khởi động; lỗi ± 240 m chặn nhầm phòng thật dài > 225 m trong bản nhiều tờ (gỡ bằng `hop`); cùng hình vòng, tường vẽ `tuong` `kin` có `hop` ra
+  369,68 còn `net` ra 694,44 (chưa phân tích); op `vung_tu_dong` chạy sau trong CÙNG gói đọc polyline vùng của op trước trên layer `KC_A` như nét kiến
+  trúc (`truonghoc` 275,86 thay 280,32; có từ trước; ca `kc80`, `kcs` của `chay_thu.ps1` đang nằm trên hành vi này).
+  (f) DỪNG 15:40 theo QUY TẮC SỐ 1: ngữ cảnh phiên 61 % (quá mức 40 %; 2 agent cũng > 200k token) ⇒ ghi sổ, commit, push, thẻ phiên nhánh fresh.
+  **`main` CỤC BỘ đang SAU `origin/main`**: origin (phiên Tính toán PCCC, `5cad9ae`) đổi 6 file đang có diff CHƯA commit của phiên khác trên cây chung
+  (`05_NEN_TANG/cad/Lenh.cs`, `05_NEN_TANG/ui/BangChinh.cs`, `README.md`, `TKPCCC.bundle/PackageContents.xml`, `build.bat`,
+  `00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md`) ⇒ `git merge origin/main` thường bị từ chối. Phiên này đẩy bằng gộp KHÔNG đụng cây làm việc: `git
+  merge-tree --write-tree --name-only HEAD origin/main` (xung đột `LICH_SU.md` vì hai bên cùng thêm cuối file: lấy blob có dấu xung đột, bỏ 3 dòng
+  dấu giữ cả hai mục, `git hash-object -w`, `GIT_INDEX_FILE` tạm + `read-tree` + `update-index --cacheinfo` + `write-tree`) ⇒ `git commit-tree <tree>
+  -p HEAD -p origin/main` ⇒ `git push origin <commit>:main`. CẦN chủ các diff đó (người dùng / phiên Tính PCCC) xử lý thì `main` cục bộ mới gộp
+  thường được; cây chung hiện chạy `chay_thu.ps1` / `thu_mcp.ps1` bản thiếu phần origin vừa thêm (số ĐẠT sau khi gộp có thể lệch).
+- VIỆC KẾ (19/12 ~15:40, phiên nhánh fresh; `cad-lap-trinh` MỚI + `cad-review` MỚI phạm vi hẹp, brief review ghi "đọc log + chạy lại 3 bộ thử, không
+  dựng bản chép trừ khi nghi"): (1) đóng CHẶN K6 theo (d) + ca K6. Nếu review còn ra biến thể "mặt có nhưng sai" nữa thì ĐỔI tiêu chí thay vì vá từng
+  ca: thiếu `hop` ⇒ dựng thêm một cỡ khung và so kết quả điểm (khung N = khung 2N mới trả), chấp nhận +1 lần dựng nền khi thiếu `hop` (đề xuất của
+  phiên điều phối, CHƯA thử, cần đo thời gian trên bản thật). (2) Review 0 CHẶN ⇒ ghi "nợ mốc A — XONG" ở Sổ mốc + `LICH_SU.md`, commit, push (cách đẩy
+  ở (f)). (3) Mốc D ((5b) + (6) mục "16/12 tối") ⇒ B ⇒ E.
+  Bài học lượt này: (1) review phạm vi hẹp + agent mới ≈ 10 % cửa sổ 5 giờ mỗi vòng sửa + soát, rẻ hơn nhiều so với review cả mốc (33 %); (2) khung
+  TỰ ĐẶT là heuristic: mỗi vòng review ra một biến thể (không mặt ⇒ mặt chạm mép ⇒ mặt bị cắt vòng ⇒ khoang sau cầu `Dai8c`) ⇒ sau 2 vòng vá phải
+  cân nhắc đổi tiêu chí; (3) đo có / không `hop` trong CÙNG gói phải vẽ lên layer không phải nét kiến trúc (`PCCC_VUNG`), không thì op sau đọc vùng
+  của op trước; (4) agent bị `TaskStop` vài giây sau khi nhận việc vẫn kịp sửa file: luôn `git status` phạm vi sau khi dừng; (5) `.git/index.lock` 0
+  byte cũ > 1 giờ, không tiến trình `git.exe` nào sinh trước nó còn sống ⇒ khoá chết, xoá rồi commit.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

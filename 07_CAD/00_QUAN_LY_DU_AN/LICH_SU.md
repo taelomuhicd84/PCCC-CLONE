@@ -1543,3 +1543,13 @@ vách ở x = 60 m ra 978,04 m² thay vì 586,04 (hồi quy của mốc A từ `
 chưa bắt điểm dừng `KhoiCung.cs`). Đính chính sổ: 6336,16 m² là phòng 80 m tính mép ngoài tường dày 200, không phải tường dày 400 (`d` > 350 không
 thành khối cứng từ luật 12/12, không hồi quy). Dừng 13:00: cửa sổ 5 giờ 98 % (review tốn ≈ 33 %); bản vá CHẶN 1 dở lưu
 `12_KET_QUA/KHOI_CUNG_12_12/no_A3/chan1_do.patch`, đã gỡ khỏi cây chung. Commit `f909f81`. Chi tiết: `TIEN_DO.md` mục "19/12 ~12:55".
+
+## 2026-12-19 (~15:40) — nợ mốc A: 3 NÊN SỬA của review XONG; nợ (f) 1 vá 2 vòng, review lần 3 CÒN 1 CHẶN (K6)
+Sau reset 14:20, cùng phiên: `cad-lap-trinh` mới 2 lượt + `cad-review` mới lần 2, lần 3 (phạm vi hẹp). Lượt 1 (`3ca3810`): `NenKhoiQuanhDiem` nới
+khung khi mặt chạm dải 15 m sát mép (sảnh 100 m không `hop` = có `hop` = 586,04); `Mcp.cs` chỉ tính file `dang` ≤ 10 phút, gói của chính mình trả
+"KHÔNG gửi lại"; ca (b'') `cach_vung = khoi`. Lượt 2 (`e031afa`): `NenKhoi.MatGoc` + `MatTrongKhungCo` (hành lang vòng 694,44 thay vì 44,85); tới
+± 240 m mà mặt còn chạm mép thì báo lỗi thiếu `hop`; ca K5, K1. Cổng mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `TANG` / `DOI` / `NHAC`),
+`chay_thu.ps1` 329 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 14 ca (agent và review chạy riêng, giống nhau). Review lần 3 còn 1 CHẶN:
+khoang phụ sau cầu `Dai8c` (K6: không `hop` 63,93 m², có `hop` 16,72) ⇒ nợ (f) 1 CHƯA chốt, giao phiên nhánh fresh. Ngữ cảnh phiên 61 % ⇒ dừng.
+`main` cục bộ sau `origin/main` (origin đổi file có diff chưa commit của phiên khác): đẩy bằng `merge-tree` + `commit-tree`, không đụng cây làm việc.
+Chi tiết: `TIEN_DO.md` mục "19/12 ~15:40".
