@@ -38,8 +38,17 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 - **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc layer có chữ ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON; bỏ layer có GIO, DUCT,
   THAI, XA, DIEN, CAP, THOAT, TT, SODO). Line, Polyline, Arc (cung tính theo độ dài cung).
 - **DN** ưu tiên: tên layer > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu (thẻ Đoạn ống / `PCCC_TT_GAN` Dn).
-- **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR; K ở thuộc tính K / K_FACTOR
-  ("5,6gpm", "80lpm", "K80", số trần: < 2 ⇒ dạng TCVN B.2.2, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5)); không có K ⇒ `TL_K` + CẢNH BÁO K11.
+- **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR.
+- **K đầu phun** (người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì mặc định K 5,6 + cảnh báo"), thứ tự ưu tiên:
+  1. Sửa tay ở thẻ **Đầu phun (K)** (`TL_SUA_K`); 2. XData `k` (`PCCC_TT_GAN` K hoặc nút "Ghi K đã sửa vào bản vẽ");
+  3. thuộc tính block K / K_FACTOR / HE_SO_K / K_GPM ("5,6gpm", "80lpm", "K80"), hoặc thuộc tính khác có giá trị là nhãn K;
+  4. **nhãn chữ sát đầu**: chữ bắt đầu bằng "K" + số ("K80", "K=5,6", "K 5.6 gpm", "K80 68°C") cách tâm đầu ≤ 1 m, cùng tầng — mỗi nhãn gán cho MỘT đầu gần nhất;
+  5. **tên block** có cụm K ("SPR_K80_DOWN", "DAU PHUN K5.6");
+  6. **ghi chú chung**: chữ (DText / MText, trong hay ngoài khung tầng) có "sprinkler" / "SPK" / "đầu phun" và cụm K ("Đầu phun sprinkler K=5,6") — chỉ khi cả bản vẽ
+     ghi MỘT giá trị K; nhiều giá trị khác nhau ⇒ cảnh báo, gán theo nhóm block ở thẻ Đầu phun (K);
+  7. không có ⇒ `TL_K` (mặc định 5,6 gpm/psi^0,5) + CẢNH BÁO K11.
+  Đơn vị số trần: có "gpm" / "lpm" / "l/min" theo đó; không thì < 2 ⇒ dạng TCVN B.2.2, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5). Số NGUYÊN trần < 8 ("K1", "K2")
+  không coi là K (thường là tên phòng / mã; K catalogue nhỏ hơn 8 gpm đều có phần lẻ: 2,8 · 4,2 · 5,6). K đọc từ chữ (bước 4–6) là ĐOÁN: thẻ Đầu phun (K) tô cam, kiểm catalogue.
 - **Tủ họng**: block mã `HVT_TU` hoặc tên có HVT / TU CHUA CHAY / HONG NUOC / TU PCCC; gắn vào ống trong `TL_DS_HONG`.
 - **Ống đứng**: vẽ đường tròn trên layer `PCCC_TT_ONGDUNG` tại tâm ống đứng ở MỖI mặt bằng tầng + chữ tên (vd `OD1`) cùng layer trong 1 m; thiếu tên thì khớp theo
   vị trí tương đối với gốc tầng ≤ 0,5 m (`TL_DS_ONG_DUNG`). Cùng tên ở hai tầng kề ⇒ một đoạn đứng dài = chênh cao tim ống.
@@ -139,6 +148,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_QUET | Thẻ Số quét được (theo tầng) | — | — | Bản vẽ | — | — | mục 2 |
 | TL_QUET_DAU_LE | Đầu phun không nối ống (xa ống > TL_DS_DAU) | — | đầu | Bản vẽ | — | — | quy ước plugin: kiểm lại vị trí đầu hoặc tăng TL_DS_DAU |
 | TL_QUET_ROI | Phần mạng không nối nguồn | — | đoạn | Bản vẽ | — | — | đầu trong vùng tính mà không nối nguồn ⇒ lỗi chặn |
+| TL_SUA_K | Thẻ Đầu phun (K): K theo nhóm block (mặc định) hoặc từng đầu; ô K nhập số theo đơn vị `TL_K_DV` hoặc kèm đơn vị ("5,6gpm", "80lpm"); xoá trống = trả K đọc từ bản vẽ; giữ khi quét lại cùng bản vẽ; nút "Ghi K đã sửa vào bản vẽ" (lệnh `PCCC_TT_GHIK`) ghi XData `k` cho các đầu đã sửa. Dòng "Đầu phun theo nguồn K" ở thẻ Số quét được đếm số đầu mỗi nguồn | K | theo TL_K_DV | Bản vẽ / Nhập | theo thứ tự nguồn K ở "Quy ước bản vẽ"; không có ⇒ TL_K | 0…100 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ K đoán / mặc định tô cam, CẢNH BÁO K11 |
 | TL_QUET_THIEU_DN | Số đoạn thiếu DN | — | đoạn | Bản vẽ | — | — | sửa ở thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn |
 | TL_QUET_TRONG_BLOCK | Đầu phun nằm trong block lồng / Xref / MINSERT (bỏ qua) | — | đầu | Bản vẽ | — | — | quy ước plugin (đợt 1 không đọc block lồng nhiều cấp) |
 | TL_PHUONG_AN | Bảng phương án đã lưu (nhóm / vùng khác nhau) | — | — | Kết quả | — | — | B.3.8, B.3.9 từng phương án; "bơm chọn = max" [KBT:58] |

@@ -1,5 +1,5 @@
 // Thu10_Phien.cs — phiên thủy lực (PhienThuyLuc, mã THUẦN) của luồng hộp thoại: bảng tầng lệch lần quét, bảng PHƯƠNG ÁN theo PhuongAn hiện có,
-// SuaTang / SuaDn ống đứng, giữ ô nhập khi quét lại cùng bản vẽ. Mỗi ca xoá trạng thái tĩnh của PhienThuyLuc trước khi chạy.
+// SuaTang / SuaDn ống đứng, SuaK (thẻ Đầu phun (K), 9.3 #9), giữ ô nhập khi quét lại cùng bản vẽ. Mỗi ca xoá trạng thái tĩnh của PhienThuyLuc trước khi chạy.
 using System;
 using System.Collections.Generic;
 using TKPCCC.TinhToan;
@@ -12,6 +12,7 @@ public class Thu10_Phien
         BangPa(k);
         TangLech(k);
         SuaDungVaGiuNhap(k);
+        SuaKPhien(k);
         MoHinhNoiBang(k);
         Xoa();
     }
@@ -159,6 +160,47 @@ public class Thu10_Phien
         k.Dung("P-T ThieuTang thiếu sàn tầng 2", PhienThuyLuc.ThieuTang(ds, out iT).Contains("cao độ sàn") && iT == 1);
         b.CaoSan = 3.6; a.Khung = null;
         k.Dung("P-T ThieuTang 2 tầng, tầng 1 không khung", PhienThuyLuc.ThieuTang(ds, out iT).Contains("khung") && iT == 0);
+    }
+
+    static DauTho DauCua(string h) { foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.Handle == h) return d; return null; }
+
+    // SuaK: mọi đầu ⇒ "nhap" + KNhap + nút mạng mang K; giữ khi quét lại cùng bản vẽ; NaN trả K bản vẽ; DaGhiK ⇒ "xdata"; bản vẽ khác ⇒ xoá
+    static void SuaKPhien(ThuKiem k)
+    {
+        Xoa();
+        Mo("phien_a.dwg");
+        KetQuaMang k1 = PhienThuyLuc.Tinh();
+        if (!k.Dung("P-K tính không lỗi", k1.Loi.Count == 0, k1.Loi.Count > 0 ? k1.Loi[0] : "")) return;
+        DauVaoMang dv0 = ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, PhienThuyLuc.DuLieu, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, new List<string>());
+        k.Dung("P-K đầu không K + TL_K mặc định ⇒ cảnh báo K mặc định", dv0.CanhBaoVao.Exists(c => c.Contains("lấy mặc định")));
+        List<string> moi = new List<string>();
+        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) moi.Add(d.Handle);
+        double kMoi = Bang7336.DoiK(5.6, "gpm") / 2;
+        PhienThuyLuc.SuaK(moi, kMoi);
+        bool nhap = true;
+        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.NguonK != "nhap" || d.K != kMoi) nhap = false;
+        k.Dung("P-K SuaK mọi đầu ⇒ nhap, KNhap đủ, bỏ kết quả cũ", nhap && PhienThuyLuc.KNhap.Count == moi.Count && PhienThuyLuc.KetQua == null, PhienThuyLuc.KNhap.Count + " / " + moi.Count);
+        bool nut = true; int soNut = 0;
+        foreach (NutMang n in PhienThuyLuc.Mang.Nut) if (n.Loai == LoaiNut.DauPhun) { soNut++; if (n.K != kMoi) nut = false; }
+        k.Dung("P-K mạng dựng lại mang K mới", nut && soNut == moi.Count, soNut + " nút đầu");
+        DauVaoMang dv = ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, PhienThuyLuc.DuLieu, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, new List<string>());
+        k.Dung("P-K mọi đầu có K ⇒ không cảnh báo K mặc định", !dv.CanhBaoVao.Exists(c => c.Contains("lấy mặc định")));
+        KetQuaMang k2 = PhienThuyLuc.Tinh();
+        k.Dung("P-K K đổi ⇒ P nguồn đổi", k2.Loi.Count == 0 && Math.Abs(k2.PNguon - k1.PNguon) > 1e-6, k1.PNguon + " → " + k2.PNguon);
+        PhienThuyLuc.DatMoi(Dq("phien_a.dwg"));
+        nhap = true;
+        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.NguonK != "nhap" || d.K != kMoi) nhap = false;
+        k.Dung("P-K quét lại cùng bản vẽ ⇒ giữ K sửa", nhap);
+        PhienThuyLuc.SuaK(new List<string> { moi[0] }, double.NaN);
+        DauTho d0 = DauCua(moi[0]);
+        k.Dung("P-K xoá ô ⇒ trả K bản vẽ (TL_K)", d0.NguonK == "" && double.IsNaN(d0.K) && !PhienThuyLuc.KNhap.ContainsKey(moi[0]), d0.NguonK + " " + d0.K);
+        PhienThuyLuc.DaGhiK(new List<string> { moi[1] });
+        DauTho d1 = DauCua(moi[1]);
+        k.Dung("P-K DaGhiK ⇒ xdata, bỏ khỏi KNhap", d1.NguonK == "xdata" && d1.K == kMoi && !PhienThuyLuc.KNhap.ContainsKey(moi[1]) && PhienThuyLuc.KNhap.Count == moi.Count - 2);
+        PhienThuyLuc.DatMoi(Dq("phien_b.dwg"));
+        nhap = false;
+        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.NguonK == "nhap") nhap = true;
+        k.Dung("P-K bản vẽ khác ⇒ xoá K sửa", PhienThuyLuc.KNhap.Count == 0 && !nhap);
     }
 
     static void SuaDungVaGiuNhap(ThuKiem k)

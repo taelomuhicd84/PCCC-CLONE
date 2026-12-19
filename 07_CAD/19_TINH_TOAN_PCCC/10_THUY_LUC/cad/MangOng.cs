@@ -11,10 +11,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
     public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
         public string NguonZ = ""; /* "xdata" | "z" | "" — như DoanTho: ZThatTuyetDoi chỉ áp cho "z" */
-        public string NguonK = ""; /* "xdata" "thuoc_tinh" "" */ public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ }
+        public string NguonK = ""; /* "xdata" "thuoc_tinh" "chu" (nhãn sát đầu) "ten_block" "ghi_chu" (ghi chú chung) "nhap" (thẻ Đầu phun (K)) "" = TL_K */
+        public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ public string Ten = ""; /* tên block (nhóm của thẻ Đầu phun (K)) */
+        public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
     public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
-    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" */ }
+    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung, Tang −1 = ngoài khung tầng) */ }
     public class DuLieuQuet
     {
         public string BanVe = ""; public double HeSoMet = 1;
