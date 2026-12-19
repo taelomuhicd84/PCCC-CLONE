@@ -45,9 +45,14 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
 ## Bài học
 - Workflow nhiều agent hay chết 429 giữa chừng ⇒ việc sửa nhỏ giao 2 agent nền song song (bài giao rõ file sở hữu), phiên chính kiểm chứng + test tổng.
 - Agent song song không commit; phiên chính commit mốc sau khi test tổng đạt.
-- Chưa tích hợp file chung 07_CAD (chờ người dùng): `DS_LENH`, `PackageContents.xml` 7 lệnh, `build.bat` chép `tinh_toan`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`
+- Chưa tích hợp file chung 07_CAD (chờ người dùng): `DS_LENH`, `PackageContents.xml` 8 lệnh (thêm `PCCC_TT_GHIK` ở C3), `build.bat` chép `tinh_toan`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`
   (`KE_HOACH_THUY_LUC.md` mục 9.2). 8 cảnh báo "lệnh chưa khai" của `kiem_lien_ket` là do việc này.
 - Đổi số vào ca mẫu / hệ số làm lệch ca vàng `Thu10_LoiTs` (generator tsx 08/12 đã mất, C1 18/12): chạy `thu_tinh_toan.ps1 -PhepTinh 10`, gom dòng `LOI … (thuc=, mong=)`,
   lấy số mới từ lõi TS bằng `node_modules/.bin/tsx` (script trong scratchpad, import đường dẫn TUYỆT ĐỐI tới `04_BACKEND/shared/src/thuy_luc.ts` (import bỏ đuôi .ts)), thay bằng script có kiểm
   |số mới − C#| < 1e-9; số mét (PB_m, HMin150, HMax0, cột PB_m C3) = số TS × 100/101,972 vì plugin 1 MPa = 100 m (web 101,972).
+- File lõi THUẦN không được chứa chữ "Autodesk" ở bất cứ đâu, kể cả chú thích (`thu_tinh_toan.ps1` lọc file theo chữ đó ⇒ file bị bỏ, ca thử báo thiếu lớp).
+  Bỏ dấu tiếng Việt trong mã thuần: `ChuVn.BoDau` (05_NEN_TANG_TINH/SoVn.cs), KHÔNG phải `SoVn.BoDau`; `Lenh.BoDau` (chữ thường) chỉ ở file CAD.
+- Thêm lệnh CAD mới (`[CommandMethod]` trong `partial class Lenh`) ⇒ cộng vào danh sách 9.2 (`KE_HOACH_THUY_LUC.md`) + C5 của TIEN_DO; dòng in cho test theo khuôn
+  `TT_In(ed, "<VIEC>", "k=v ...")` để `thu_cad_tinh.ps1` đọc bằng `Dong`/`Truong`. Ca accoreconsole cần thao tác phiên (không có ở dòng lệnh) ⇒ thêm ca phụ trong
+  `ThuCadTinh.cs` (như `SUAK`, `HOPTHOAI`) đặt TRƯỚC đoạn xoá ModelSpace.
 - `kiem_lien_ket` chạy TRONG worktree báo thêm 2 lỗi "đường dẫn worktree không tồn tại" của skill này: bỏ qua, chạy ở cây chính để đếm lỗi.

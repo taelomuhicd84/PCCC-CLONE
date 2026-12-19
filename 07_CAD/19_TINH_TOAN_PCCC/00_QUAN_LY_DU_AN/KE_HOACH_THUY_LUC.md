@@ -1580,8 +1580,9 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 | R14 | Mã thuần lỡ chứa chữ `Autodesk` (chú thích) ⇒ bị loại khỏi exe thử, lỗi biên dịch khó hiểu | `thu_tinh_toan.ps1` in danh sách file bị loại; review kiểm |
 
 ### 9.2 Việc tích hợp file chung (MỘT commit riêng, khi phiên báo cháy rảnh)
-1. `05_NEN_TANG/cad/Lenh.cs` `DS_LENH`: 7 dòng `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_SODOKG`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG` (tên, việc, cách dùng).
-2. `TKPCCC.bundle/PackageContents.xml`: 7 `<Command Local="…" Global="…"/>` ⇒ hết 7 cảnh báo `kiem_lien_ket`.
+1. `05_NEN_TANG/cad/Lenh.cs` `DS_LENH`: 8 dòng `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_SODOKG`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`,
+   `PCCC_TT_GHIK` (thêm ở C3 19/12) (tên, việc, cách dùng).
+2. `TKPCCC.bundle/PackageContents.xml`: 8 `<Command Local="…" Global="…"/>` ⇒ hết 8 cảnh báo `kiem_lien_ket`.
 3. `build.bat` (ASCII): chép `19_TINH_TOAN_PCCC\01_TRI_THUC_TINH\*` và `03_DU_LIEU_TINH\*` vào `%OUT%\tinh_toan\` (giữ cây con).
 4. `04_KIEM_THU/chay_thu.ps1`: gọi `19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\thu_tinh_toan.ps1` (+ `thu_cad_tinh.ps1` hoặc gộp ca vào bộ chung).
 5. `05_NEN_TANG/ui/BangChinh.cs`: nút / trang mở `PCCC_TINHTOAN` (đang có trang "Tính PCCC" của 20_ — theo quyết định 9.3 #13).
@@ -1619,6 +1620,9 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
   với hệ số 100. Áp cho cả chế độ tính nhanh (`LoiTs.M_MPA` đang 101,972 như web) ⇒ lệch web ≈ 2 % ở số m (chấp nhận, xem #6).
 - #6 "không": KHÔNG sửa đồng bộ lõi web `thuy_luc.ts` / SKILL-PCCC-NEW.
 - #9: K lấy theo block (thuộc tính) HOẶC ghi chú trên bản vẽ; không có thì mặc định K 5,6 (+ cảnh báo). Khung tính toán có KHU SỬA K (sửa K từng đầu / nhóm đầu).
+  ⇒ ĐÃ LÀM (C3, 19/12): `10_THUY_LUC/cad/KGhiChu.cs` (thuần) — thứ tự nguồn: sửa tay > XData `k` > thuộc tính (tag K… hoặc giá trị là nhãn K) > nhãn chữ sát đầu ≤ 1 m
+  (mỗi nhãn một đầu gần nhất) > tên block > ghi chú chung có sprinkler / SPK / đầu phun (một giá trị; nhiều giá trị ⇒ cảnh báo) > `TL_K` + K11; số nguyên trần < 8 không
+  là K. Thẻ "Đầu phun (K)" (nhóm block / từng đầu, giữ khi quét lại cùng bản vẽ), lệnh mới `PCCC_TT_GHIK` ghi XData `k`. Nút ? `TL_SUA_K` + quy ước bản vẽ mục K.
 - #10 hỏi thêm: "giữ xiên, cho chọn góc" ⇒ trục đo xiên một trục nghiêng; góc + hệ số chọn được = tham số `TL_SD_GOC` (0–90°), `TL_SD_HE_SO` ĐÃ CÓ (thẻ Tham số).
 - #12 "Đúng" (chung bơm, cộng Q bơm, 3 h) NHƯNG chữa cháy ngoài nhà chỉ bắt buộc cho MỘT VÀI hạng mục: theo QCVN 10:2025/BCA ⇒ chỉ cộng Q ngoài khi công trình thuộc diện
   (tra nguyên văn QCVN 10:2025/BCA, nút ? ghi diện + căn cứ). #17: như #12 — cách cộng Q ngoài làm theo QCVN 10:2025/BCA (tra nguyên văn trước khi đổi).

@@ -155,3 +155,20 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   (README `07_CAD` dở của phiên khác: lưu patch, trả file, merge, áp lại — không dùng stash chung) ⇒ `ddb6493`; worktree merge `main` ⇒ `b4d8719`; test trên kết quả merge
   (`%TEMP%\tt_test_tong_1912a`): `bien_dich_thu` OK, `chay_thu` đúng 6 LOI có sẵn, `thu_mcp` DAT (lần chạy trước merge có thêm 1 LOI thời gian `dung phong 15006 ms`
   sát ngưỡng 15 s của báo cháy, lần sau DAT); `kiem_lien_ket` 13 ⇒ 12 lỗi (sửa đường dẫn `thuy_luc.ts` trong skill này). `main` ff ⇒ `b4d8719`, push.
+
+## 2026-12-19 (máy HP) — đợt C, task C3 (9.3 #9: K đầu phun theo block HOẶC ghi chú + khu sửa K) XONG
+- Mã (worktree `tinh-toan-pccc`, sau khi fast-forward nhánh lên `origin/main` `7a8660c`): file THUẦN mới `10_THUY_LUC/cad/KGhiChu.cs` — `DocNhan` (nhãn: chữ bắt đầu
+  bằng cụm K, đuôi ≤ 15 ký tự, một cụm), `DocTen` (tên block), `DocChung` (ghi chú có sprinkler / SPK / đầu phun), `DocNhap` (ô sửa K theo `TL_K_DV`), `Gan` (sau quét:
+  mỗi nhãn ⇒ MỘT đầu gần nhất cùng tầng ≤ 1 m; nhãn thắng tên block; ghi chú chung chỉ khi một giá trị, nhiều giá trị ⇒ cảnh báo). Số nguyên trần < 8 ("K1", "K2" tên phòng)
+  không là K. `QuetMangOng`: gom chữ K (ghi chú chung lấy cả ngoài khung tầng), thuộc tính tag khác có giá trị là nhãn K, `DauTho.Ten`. `PhienThuyLuc`: `KNhap` (giữ khi quét
+  lại cùng bản vẽ), `SuaK` (NaN = trả K bản vẽ qua `KGoc`), `DaGhiK`, `DemNguonK` (dòng QUET thêm `k_*`). Lệnh MỚI `PCCC_TT_GHIK` (ghi XData `k` cho đầu đã sửa, không dấu
+  nhắc ⇒ danh sách tích hợp 9.2 nay 8 lệnh). UI `TrangThuyLuc`: thẻ "Đầu phun (K)" (nhóm block / từng đầu, ô cam = K đoán / mặc định, nút "Ghi K đã sửa vào bản vẽ"),
+  thẻ Số quét được thêm dòng nguồn K. `ThamSoTl`: cảnh báo "K lấy mặc định" chỉ khi còn đầu thiếu K; `DvKMa` / `DvKChu` công khai cho UI. Nút ? `10_THUY_LUC.md`:
+  quy ước K 7 bậc + dòng `TL_SUA_K`.
+- Ca thử: `Thu10_KGhiChu.cs` (đọc nhãn / tên / ghi chú / ô sửa, thứ tự nguồn khi gán), `Thu10_Phien` P-K (sửa, quét lại giữ, xoá trả, ghi ⇒ xdata, bản vẽ khác xoá);
+  accoreconsole ca K (DText "K80" sát đầu, block tên "SPRINKLER K115", MText ghi chú chung ngoài vùng, chữ "K2" sát đầu không là K; ca phụ `SUAK` + `PCCC_TT_GHIK` + quét lại ⇒ k_xdata=1).
+- Test (log `%TEMP%\tt_test_tong_1912b`): `thu_tinh_toan` TAT CA DAT **1565 ca** (+49); `thu_cad_tinh` TAT CA DAT (biên dịch Cad + UI OK, +6 ca K); `chay_thu` đúng 6 LOI có sẵn
+  (báo cháy); `thu_mcp` TAT CA DAT; `kiem_lien_ket` cây chính 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2). Lần đầu có 6 cảnh báo `ma-vat-tu` mới do tên
+  ví dụ `SPR_K80…` / `SPR_K115` trông như mã vật tư ⇒ đổi sang `SPRINKLER-K80…` / `SPRINKLER K115`.
+- Không làm (chưa cần): MLeader / Leader chỉ vào đầu; tự khớp nhiều K ghi chú chung theo hướng đầu (lên / xuống / ngang). Không mở agent review (như C1, C2): review mốc
+  `cad-review` để cuối đợt C.

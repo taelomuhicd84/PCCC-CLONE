@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`))
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -32,7 +32,17 @@ trên kết quả merge `main` mới (log `%TEMP%\tt_test_tong_1912a`): `bien_di
 (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2; lỗi `thuy_luc` của skill này đã sửa). Lưu ý: `chay_thu` có ca thời gian `Ban ve that test bao chay.dwg dung phong < 15 s` thỉnh thoảng
 trượt sát ngưỡng (15006 ms lần 19/12 sáng; chạy lại DAT) — của báo cháy, không do 19_.
 
-**VIỆC KẾ = C3** (rồi C4, C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**C3 XONG 19/12** (#9 K đầu phun; nhánh `tinh-toan-pccc` ⇒ `main`, xem LICH_SU 19/12) — `KGhiChu.cs` (thuần): K đọc theo thứ tự sửa tay > XData `k` > thuộc tính
+(tag K / K_FACTOR / HE_SO_K / K_GPM, hoặc tag khác có giá trị là nhãn K) > NHÃN chữ sát đầu ("K80", "K=5,6", "K 5.6 gpm", "K80 68°C"; ≤ 1 m, mỗi nhãn một đầu gần nhất)
+> TÊN BLOCK ("SPRINKLER-K80") > GHI CHÚ CHUNG (DText/MText có sprinkler / SPK / đầu phun, trong hay ngoài khung; chỉ khi một giá trị) > `TL_K` + K11. Số nguyên trần < 8 ("K2")
+không là K. Thẻ mới **Đầu phun (K)** (`TrangThuyLuc`): sửa K theo nhóm block / từng đầu, ô K theo đơn vị `TL_K_DV` hoặc kèm đơn vị, xoá trống = trả K bản vẽ, giữ khi
+quét lại cùng bản vẽ (`PhienThuyLuc.KNhap`, `SuaK`); nút "Ghi K đã sửa vào bản vẽ" = lệnh MỚI **`PCCC_TT_GHIK`** (XData `k`, không dấu nhắc ⇒ 9.2 nay 8 lệnh).
+Dòng QUET thêm `k_xdata= k_thuoc_tinh= k_chu= k_ten_block= k_ghi_chu= k_nhap= k_mac_dinh=`; thẻ Số quét được thêm dòng nguồn K; cảnh báo "K lấy mặc định" chỉ khi còn đầu
+thiếu K. Chưa làm (để sau, chưa ai cần): MLeader / Leader chỉ vào đầu, nhiều K ghi chú chung tự khớp theo hướng đầu (hiện cảnh báo, sửa theo nhóm block).
+Test (log `%TEMP%\tt_test_tong_1912b`): `thu_tinh_toan` 1565 ca DAT; `thu_cad_tinh` DAT (+6 ca K); `chay_thu` đúng 6 LOI có sẵn; `thu_mcp` DAT; `kiem_lien_ket` 12 lỗi phiên khác.
+Review `cad-review` chưa chạy cho C1–C3: chạy MỘT lần cuối đợt C (sau C5).
+
+**VIỆC KẾ = C4** (rồi C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
@@ -40,7 +50,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   sửa ca vàng `Thu10_LoiTs` (số m lệch web ≈ 2 %: ghi rõ trong ca + nút ?); không sửa web (#6).
 - ~~C2~~ XONG (xem trên) — #12 + #17: tra NGUYÊN VĂN QCVN 10:2025/BCA (`01_TRI_THUC/` hoặc FP `laws_search` CSDL pccc) diện công trình phải có chữa cháy ngoài nhà và cách cộng Q ngoài
   vào Q bơm; plugin chỉ cộng `TL_Q_NGOAI` khi thuộc diện (tham số chọn "thuộc diện" + cảnh báo), nút ? ghi diện + căn cứ; thiếu nguyên văn ⇒ "CHƯA CÓ NGUYÊN VĂN".
-- C3 — #9: `QuetMangOng` đọc K theo thuộc tính block (đã có: K, K_FACTOR, HE_SO_K, K_GPM) ⇒ thêm đọc từ GHI CHÚ (chữ "K80", "K=5,6", "K 5.6" gần đầu / trong
+- ~~C3~~ XONG (xem trên) — #9: `QuetMangOng` đọc K theo thuộc tính block (đã có: K, K_FACTOR, HE_SO_K, K_GPM) ⇒ thêm đọc từ GHI CHÚ (chữ "K80", "K=5,6", "K 5.6" gần đầu / trong
   chú thích) ⇒ không có thì `TL_K` 5,6 + cảnh báo (đã có). UI `TrangThuyLuc`: KHU SỬA K (theo đầu / theo nhóm block), ghi XData phiên; ca thử + accoreconsole.
 - C4 — #14: mạch vòng chia ½ Q (B.2.12) cho MỌI cấu hình vòng (cả khối nhiều vòng, mỗi tầng một vòng + 2 ống đứng): đổi mặc định `TL_PP_VONG` + `GiaiMang` dạng B212
   mở rộng; thiết kế trước (đọc KE_HOACH mục 4 về GiaiMang / B212), agent `cad-lap-trinh` effort high, review `cad-review`.
@@ -49,7 +59,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   `00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md` (+ `TKPCCC.bundle/Contents/tinh_pccc_20/` chưa track). Cách: TRƯỚC HẾT sao lưu `git diff` các file đó ra patch trong
   `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/` (thư mục chưa track, giữ nguyên 20_ trên đĩa), chỉ gỡ khối liên quan 20_ (không đụng phần khác, vd `BangChinh.cs` 43 dòng không
   nhắc 20_), `build.bat` bỏ `20_*` khỏi vòng gom `??_*\??_*\cad|ui`; rồi làm 9.2 (DS_LENH 7 lệnh, PackageContents 7 lệnh, `build.bat` chép `tinh_toan`, `chay_thu.ps1`
-  gọi `thu_tinh_toan.ps1`, nút "Tính PCCC" ⇒ `PCCC_TINHTOAN`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`). Hỏi người dùng nếu phiên khác còn đang sửa các file đó.
+  gọi `thu_tinh_toan.ps1`, nút "Tính PCCC" ⇒ `PCCC_TINHTOAN`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`). Từ C3 là **8 lệnh**: thêm `PCCC_TT_GHIK`. Hỏi người dùng nếu phiên khác còn đang sửa các file đó.
   Đã soát 18/12: 19_ và 20_ KHÔNG trùng tên lệnh, không trùng thành viên `partial class Lenh` (namespace `TKPCCC.TinhToan*` vs `TKPCCC.TinhPccc20`).
 - Còn treo, chờ người dùng: thử tay UI 7.6 trên AutoCAD thật; thao tác "Xác nhận DN" (REVIEW mục 3 (1)) có làm không.
 - Sau đợt C: phép tính kế (Bước 2 tạm hoãn từ 07/12): soát `workflow/buoc2_phep_tinh.js` theo khung `05_NEN_TANG_TINH` thật, chạy TỪNG phép tính một (429).
