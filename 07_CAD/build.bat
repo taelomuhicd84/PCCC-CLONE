@@ -144,7 +144,8 @@ if not exist "%BIN%" mkdir "%BIN%"
 echo OK: %BIN%\TKPCCC.KeyGen.exe
 rem Nguoi dung 26/11: doi cho / doi ten thu muc du an thi lien ket AutoCAD tu nap van tro ban cu. Build xong tro lai cac lien ket da co ve day,
 rem tru ban build trong worktree / thu muc tam (agent build thu khong duoc chiem lien ket cua AutoCAD that).
-echo %~dp0| findstr /I /C:"\.claude\worktrees\" /C:"\Temp\" >nul || call "%~dp0cai_dat.bat" /lai
+rem 19/12: findstr coi \ la ky tu thoat (ca trong /C:) nen phai viet \\ ; ban "\.claude\worktrees\" cu khong bao gio khop, build worktree da chiem lien ket.
+echo %~dp0| findstr /I /C:"\\.claude\\worktrees\\" /C:"\\Temp\\" >nul || call "%~dp0cai_dat.bat" /lai
 echo Neu AutoCAD dang mo: tat han AutoCAD roi mo lai de nap ban moi.
 exit /b 0
 
