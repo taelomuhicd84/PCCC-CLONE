@@ -61,7 +61,16 @@ namespace TKPCCC
                         { "luc", DateTime.UtcNow.ToString("o") }, { "ban_ve", doc == null ? "" : Path.GetFileName(doc.Name) } }));
                 if (doc == null) return;
                 // Gói spec trước còn chạy (in ảnh, nhập pdf, lệnh PCCC_* có bơm thông điệp): không chạy lồng vào giữa nó.
-                if (Lenh.DangSpec || (doc.CommandInProgress ?? "").StartsWith("PCCC", StringComparison.OrdinalIgnoreCase)) return;
+                // Mốc A 18/12: trả lỗi NGAY cho việc mới (trước đây việc nằm chờ tới hết giờ MCP, AI gọi lại thì chồng việc lên gói đang chạy).
+                if (Lenh.DangSpec || (doc.CommandInProgress ?? "").StartsWith("PCCC", StringComparison.OrdinalIgnoreCase))
+                {
+                    foreach (string f in Directory.GetFiles(HangDoi.Vao, "*.json"))
+                    {
+                        HangDoi.GhiAnToan(Path.Combine(HangDoi.Ra, Path.GetFileName(f)), "{\"ok\":false,\"ve\":0,\"xoa\":0,\"loi\":[{\"i\":-1,\"op\":\"spec\",\"ly_do\":\"AutoCAD đang chạy gói trước (hoặc lệnh PCCC), chờ nó xong rồi mới gọi lại; đừng gửi lại ngay.\"}]}");
+                        File.Delete(f);
+                    }
+                    return;
+                }
                 // Người dùng 26/11: "ra lệnh ở tab đó, qua tab khác thao tác, tab cũ vẫn thực thi". Trước đây tab đang hiện dở lệnh (CMDACTIVE) là
                 // cả hàng đợi đứng, việc của tab cũ chờ tới khi máy chủ MCP báo "đang bận". Nay chỉ việc của tab đang hiện mới chờ lệnh của người dùng;
                 // việc khoá bản vẽ khác chạy nền ngay (Lenh.ChayNen), chỉ chờ khi chính bản đó còn dở lệnh.

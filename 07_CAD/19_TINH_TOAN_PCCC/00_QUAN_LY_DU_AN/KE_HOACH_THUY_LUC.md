@@ -863,6 +863,7 @@ Miền Min/Max (ThamSo.Min/Max, quy ước plugin — PB day-du N10): cao độ 
 | TL_PP_VONG | Ống | Cách tính mạng vòng | "B.2.12 (½ Q mỗi nửa) khi là vòng đơn, còn lại giải mạng" MacDinh; + "Giải mạng mọi trường hợp (phân lưu thật)" (mục 4.3) | LuonGiaiMang |
 | TL_P_CB1 · TL_P_CB2 | Ống | ΣP_CB1 phụ kiện · P_CB2 bộ điều khiển (MPa; nút ?: B.3.12 tính ra m ⇒ nhập m/100; hệ số catalogue tự quy đổi — PB tieu-chuan G2) | Thieu khi Chi tiết | PCB1, PCB2 |
 | TL_Z_BOM · TL_Z_NUOC | Bơm | Cao độ trục bơm z_B · mực nước thấp nhất z_n (m, so với ±0,000) | MacDinh = cao độ sàn THẤP NHẤT đã quét · = z_B (P_H = 0); còn ở MacDinh ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm / mực nước thấp nhất" (PB tieu-chuan N12) | ZBom, ZNuoc |
+| TL_NGOAI_DIEN | Bơm | Thuộc diện cấp nước chữa cháy ngoài nhà (QCVN 10:2025/BCA 2.3.1, Bảng C.1; C2 18/12) | Không (Không ⇒ QNgoai = 0 + cảnh báo) | QNgoai |
 | TL_Q_NGOAI · TL_T_NGOAI | Bơm | Q ngoài nhà chung bơm (l/s) · thời gian (h) | 0 · 3 (QCVN 10 H.1.3.3) | QNgoai, TNgoaiH |
 | TL_VI_TRI_BDK | Bơm | Vị trí bộ điều khiển (kiểm B.3.14) | "Tại trạm bơm" MacDinh (thiên an toàn); + "Tại điểm nguồn quét" | ViTriBdk |
 | TL_HONG_CO · TL_HONG_MACH | Họng | Có họng · mạch Chung/Riêng | Có nếu quét được tủ · Chung | Hong, Rieng |
@@ -884,7 +885,7 @@ Miền Min/Max (ThamSo.Min/Max, quy ước plugin — PB day-du N10): cao độ 
 Nút ? của ô trong lưới dùng mã CỘT nếu có dòng riêng ở mục 3 của `10_THUY_LUC.md`, không thì mã LƯỚI.
 
 Chế độ tính nhanh (`ThamSoTs`, mỗi mã ↔ một trường `TsSoLieu`/`TsMatBang`, mặc định như ô web `04_BACKEND/src/thuy_luc.ts:15–39`): `TS_K`, `TS_K_DV` (gpm | l/(s·MPa^0,5)),
-`TS_Q1`, `TS_QMIN`, `TS_Z`, `TS_PH`, `TS_Q_NGOAI`, `TS_P_VAN`, `TS_CONG_P_VAN` (Không, chỉ khi Sửa R4), `TS_NHOM`, `TS_S`, `TS_STT`, `TS_N`, `TS_IMIN`, `TS_DOI_XUNG`, `TS_MOT_PHIA`, `TS_MANG`, `TS_VT_RIENG`,
+`TS_Q1`, `TS_QMIN`, `TS_Z`, `TS_PH`, `TS_NGOAI_DIEN`, `TS_Q_NGOAI`, `TS_P_VAN`, `TS_CONG_P_VAN` (Không, chỉ khi Sửa R4), `TS_NHOM`, `TS_S`, `TS_STT`, `TS_N`, `TS_IMIN`, `TS_DOI_XUNG`, `TS_MOT_PHIA`, `TS_MANG`, `TS_VT_RIENG`,
 `TS_SUA_R4` (mặc định Có), `TS_HONG_SO_TIA`, `TS_HONG_Q_TIA`, `TS_HONG_Q_TIA_H6`, `TS_HONG_P_LANG`, `TS_HONG_L_VOI`, `TS_HONG_KP`, `TS_HONG_L1`, `TS_HONG_DN1`,
 `TS_HONG_L2`, `TS_HONG_DN2`, `TS_DO_NHAM` (DN ống nhánh họng ⇒ A tra Bảng B.1 theo độ nhám, mặc định "lớn nhất"; KHÔNG có ô gõ A — PB tieu-chuan N11); sơ bộ: `TS_MB_NHOM`, `TS_MB_CAO`, `TS_MB_K`, `TS_MB_KC`, `TS_MB_DAU_NHANH`, `TS_MB_L_BOM`, `TS_MB_Z`, `TS_MB_PH`, `TS_MB_VONG`.
 Lưới đoạn (DN | L | KT ghi đè | cả Q | nhãn | ?) không phải ThamSo: `TrangTinhNhanh` đổi thẳng sang `List<TsDoan>`. Ca vàng nạp `A_1`, `A_2` thẳng vào `TsHong` (không qua `ThamSoTs`).
@@ -1621,6 +1622,10 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 - #10 hỏi thêm: "giữ xiên, cho chọn góc" ⇒ trục đo xiên một trục nghiêng; góc + hệ số chọn được = tham số `TL_SD_GOC` (0–90°), `TL_SD_HE_SO` ĐÃ CÓ (thẻ Tham số).
 - #12 "Đúng" (chung bơm, cộng Q bơm, 3 h) NHƯNG chữa cháy ngoài nhà chỉ bắt buộc cho MỘT VÀI hạng mục: theo QCVN 10:2025/BCA ⇒ chỉ cộng Q ngoài khi công trình thuộc diện
   (tra nguyên văn QCVN 10:2025/BCA, nút ? ghi diện + căn cứ). #17: như #12 — cách cộng Q ngoài làm theo QCVN 10:2025/BCA (tra nguyên văn trước khi đổi).
+  ⇒ ĐÃ LÀM (C2, 18/12 khuya): nguyên văn có sẵn ở `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md` (2.3.1 diện = Phụ lục C; 2.3.2 miễn 400 m; Bảng C.1)
+  và `qcvn10-2025-phu-luc-h.md` (H.1.3.3 3 h + ngoại lệ 2 h / 1 h; H.1.5.3 bể bảo đảm ĐỒNG THỜI trụ ngoài nhà + hệ thống khác). Tham số mới `TL_NGOAI_DIEN` /
+  `TS_NGOAI_DIEN` (Có / Không, mặc định Không): Không ⇒ Q ngoài = 0 + CẢNH BÁO "KHÔNG cộng"; Có mà Q = 0 ⇒ CẢNH BÁO (2.3.2); Có, Q ≤ 20 l/s, t > 1 h ⇒ CẢNH BÁO H.1.3.3.
+  #17 giữ `max(...) + Q_ng` (cộng cả hai nhánh) theo H.1.5.3; tính nhanh tắt Sửa R4 giữ cách web. Nút ? `[C81]`–`[C85]`.
 - #13 "Bỏ khỏi build": `07_CAD/20_Tinh_PCCC` không vào plugin; `19_` thay thế (trang "Tính PCCC" mở `PCCC_TINHTOAN`).
 - #14 "Mạch vòng là chia 1/2": quy ước B.2.12 (½ Q mỗi nửa) cho MỌI cấu hình vòng, kể cả khối nhiều vòng (thay giải mạng phân lưu thật làm mặc định).
 

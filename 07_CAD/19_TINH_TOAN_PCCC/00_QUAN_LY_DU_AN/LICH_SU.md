@@ -139,3 +139,16 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   (script kiểm |mới − C#| < 1e-9 trước khi thay); ghi chú nguồn ở đầu phần sinh tự động. KE_HOACH_THUY_LUC dòng 89, 1223, 1235 cập nhật theo chốt.
 - Test tổng (`%TEMP%\tt_test_tong_1812d`): `thu_tinh_toan` 1507 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` đúng 6 LOI có sẵn;
   `kiem_lien_ket` (cây chính) 10 lỗi phiên khác. Commit `4687bb0` nhánh ⇒ `main` fast-forward.
+
+## 2026-12-18 → 19 (máy HP) — đợt C, task C2 (9.3 #12 + #17: Q ngoài nhà theo QCVN 10:2025/BCA)
+- Nguyên văn có sẵn trong repo (không cần FP): `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md` — 2.3.1 (đối tượng = Phụ lục C), 2.3.2 (miễn khi trụ /
+  bến lấy nước trong 400 m đủ lưu lượng), Bảng C.1 (13 dòng + 3 chú thích); `qcvn10-2025-phu-luc-h.md` — H.1.3.3 (3 h; 2 h bậc I, II có khu vực D, E; 1 h khi Q đến
+  15 l/s F1–F4 / 20 l/s F5), H.1.5.3 (bể bảo đảm đồng thời trụ ngoài nhà + các hệ thống khác).
+- Mã (worktree `tinh-toan-pccc`, 8 file 19_): tham số `TL_NGOAI_DIEN` / `TS_NGOAI_DIEN` (Có / Không, mặc định Không). Chặn ngay chỗ đọc lưới: Không ⇒ Q ngoài = 0
+  (tính nhanh NaN để `GhiRa` không xoá số người dùng nhập) + cảnh báo "KHÔNG cộng"; Có mà Q = 0 ⇒ cảnh báo 2.3.2; Có, Q ≤ 20 l/s, t > 1 h ⇒ cảnh báo H.1.3.3.
+  Lõi giải (`GiaiMang`, `HongBom`, `LoiTs`) giữ nguyên công thức; thêm `TsSoLieu.CanhBaoVao` (LoiTs chép vào `kq.CanhBao`). #17: giữ `max(...) + Q_ng` (= cộng cả hai
+  nhánh) vì H.1.5.3 đòi cấp đồng thời; tính nhanh tắt Sửa R4 giữ cách web (khớp ca vàng). Thuyết minh `TrinhBayTl/Ts` thêm căn cứ diện.
+- Nút ? `10_THUY_LUC.md`: dòng TL/TS_NGOAI_DIEN, TL/TS_Q_NGOAI, TL_T_NGOAI (ngoại lệ), bước 11, trích dẫn `[C81]`–`[C85]` (script soát: 5/5 khớp nguyên văn).
+  `KE_HOACH_THUY_LUC.md`: bảng tham số 3.9 + ghi "ĐÃ LÀM" dưới chốt #12/#17.
+- Test (log `%TEMP%\tt_test_tong_1812e`): `thu_tinh_toan` TAT CA DAT 1516 ca (+9 ca P-TL / P-TS mới); `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT.
+  Phiên 18/12 chết giữa `chay_thu` ⇒ 19/12 chạy lại `chay_thu`, `thu_mcp`, `kiem_lien_ket`; commit + merge sau khi đạt.

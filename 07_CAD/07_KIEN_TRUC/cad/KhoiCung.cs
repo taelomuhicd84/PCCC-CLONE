@@ -291,6 +291,10 @@ namespace TKPCCC
         [ThreadStatic] static bool matKhoiCung;
         /// Nền khối cứng của lượt PCCC_RAI vừa dựng (MatKhoiCung): Rai.cs nhập dải ô mở / mảnh nhỏ vào vùng sau bước làm gọn, như vung_tu_dong.
         [ThreadStatic] static NenKhoi nenKhoiRai;
+        /// ms pha ThuNet (MatChon) và DungNenKhoi của lượt PCCC_RAI: Rai.cs in vào dòng thoi_gian (mốc A 18/12: biết pha nào làm treo).
+        [ThreadStatic] static long msThuNet, msNenKhoi;
+        /// Bộ đếm gọi KiemEsc thưa (DocKhoi, ThuNet, vòng ghép cặp): lệnh chạy trên luồng UI chỉ dừng được (Esc, hạn giờ) ở chỗ có KiemEsc.
+        [ThreadStatic] static int demKiem;
 
         /// Mọi mặt lòng phòng theo khối cứng cho PCCC_RAI / rai_phong: mặt dựng từ khối + cầu, bỏ mặt nằm trong khối / cầu, chỉ giữ mặt có điểm trong
         /// nằm trong khung chọn (không khung: trong hộp bao các đoạn đã đọc). Dải ô mở cùng gian không nhập ở đây: Rai.cs nhập sau bước làm gọn
@@ -298,11 +302,14 @@ namespace TKPCCC
         static List<List<Point2d>> MatKhoiCung(Database db, Transaction tr, double[] hopChon, List<Point2d[]> doan)
         {
             double nk = KC_CAU_MAX_M / HeSoMet(db);
-            NenKhoi n = DungNenKhoi(db, tr, false, hopChon == null ? null : new[] { hopChon[0] - nk, hopChon[1] - nk, hopChon[2] + nk, hopChon[3] + nk });
-            nenKhoiRai = n;
             double[] hop = hopChon;
             if (hop == null && doan != null && doan.Count > 0)
                 hop = new[] { doan.Min(s => Math.Min(s[0].X, s[1].X)), doan.Min(s => Math.Min(s[0].Y, s[1].Y)), doan.Max(s => Math.Max(s[0].X, s[1].X)), doan.Max(s => Math.Max(s[0].Y, s[1].Y)) };
+            System.Diagnostics.Stopwatch dh = System.Diagnostics.Stopwatch.StartNew();
+            // Mốc A 18/12: chọn không quét khung (bấm, L) thì khung = hộp bao tập chọn; trước đây null = đọc CẢ model space (treo ở bản vẽ nhiều tờ).
+            NenKhoi n = DungNenKhoi(db, tr, false, hop == null ? null : new[] { hop[0] - nk, hop[1] - nk, hop[2] + nk, hop[3] + nk });
+            msNenKhoi += dh.ElapsedMilliseconds;
+            nenKhoiRai = n;
             double e = 0.001 / n.M;
             List<List<Point2d>> kq = new List<List<Point2d>>();
             foreach (List<Point2d> v in n.Mat)
@@ -363,6 +370,7 @@ namespace TKPCCC
             bool hl0 = LaHanhLangKhoi(n, d0);
             for (int i = 0; i < n.Cau.Count; i++)
             {
+                if ((++demKiem & 63) == 0) KiemEsc();
                 List<Point2d> q = n.Cau[i];
                 if (CoCuaO(n, q)) continue;
                 if (hl0 && n.CauDai[i] * m <= 3) // miệng > 3 m là lối đi sang khoảng khác (bẫy 29, Hoàng Yến V4), không phải hốc
@@ -895,6 +903,7 @@ namespace TKPCCC
         {
             foreach (ObjectId id in btr)
             {
+                if ((++demKiem & 511) == 0) KiemEsc();
                 Entity e = n.Tr.GetObject(id, OpenMode.ForRead) as Entity;
                 if (e == null || !e.Visible) continue;
                 string lop = lopCha != null && e.Layer == "0" ? lopCha : e.Layer;
@@ -913,6 +922,13 @@ namespace TKPCCC
                     Extents3d x;
                     try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
                     if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]) continue;
+                }
+                else if (n.Khung != null)
+                {
+                    // Mốc A 18/12: cả bộ hồ sơ là MỘT block thì lọc cấp ngoài không bỏ được gì; lọc cả trong block (hộp WCS). Không có hộp: vẫn đọc như trước.
+                    double[] x = null;
+                    try { x = HopWcs(e.GeometricExtents, xf); } catch (System.Exception) { }
+                    if (x != null && (x[2] < n.Khung[0] || x[0] > n.Khung[2] || x[3] < n.Khung[1] || x[1] > n.Khung[3])) continue;
                 }
                 BlockReference br = e as BlockReference;
                 if (br != null)
@@ -1436,6 +1452,7 @@ namespace TKPCCC
             n.DocVe = ds.Where((s, i) => doc[i]).ToList();
             for (int i = 0; i < ds.Count; i++)
             {
+                if ((i & 255) == 0) KiemEsc();
                 if (doc[i] || bac3[i]) continue;
                 List<KeyValuePair<int, double>> ss = SongSong(ds, l, i, KC_DAY_MAX_M / m, 0.3 / m);
                 foreach (int phia in new[] { 1, -1 })
@@ -1483,8 +1500,11 @@ namespace TKPCCC
             Func<int, int> tim = null;
             tim = x => goc[x] == x ? x : (goc[x] = tim(goc[x]));
             for (int i = 0; i < c; i++)
+            {
+                if ((i & 63) == 0) KiemEsc(); // ghép cặp O(n²): bản vẽ lớn chạy lâu nhất ở đây
                 for (int j = i + 1; j < c; j++)
                     if (cham(kq[i], kq[j]) || cham(kq[j], kq[i])) goc[tim(j)] = tim(i);
+            }
             Dictionary<int, double> dai = new Dictionary<int, double>();
             HashSet<int> moi = new HashSet<int>();
             for (int i = 0; i < c; i++)
@@ -1912,6 +1932,7 @@ namespace TKPCCC
                 foreach (List<Point2d> v in k.Vong)
                     foreach (KeyValuePair<int[], Vector2d> nap in TimNap(k, v, m))
                     {
+                        if ((++demKiem & 63) == 0) KiemEsc();
                         Point2d A = v[nap.Key[0]], B = v[nap.Key[1]];
                         double f = 0;
                         for (int q = nap.Key[0]; q != nap.Key[1]; q = (q + 1) % v.Count) f = Math.Max(f, (v[q] - A).DotProduct(nap.Value));
@@ -1933,6 +1954,7 @@ namespace TKPCCC
                 && (CachDoan(new[] { x.Value[0], x.Value[1] }, F0 + (F1 - F0) * 0.5) <= 0.02 / m || CachDoan(new[] { F0, F1 }, x.Value[0] + (x.Value[1] - x.Value[0]) * 0.5) <= 0.02 / m));
             foreach (KeyValuePair<double, Point2d[]> c in ung.OrderBy(x => x.Key))
             {
+                if ((++demKiem & 63) == 0) KiemEsc();
                 Point2d A = c.Value[0], B = c.Value[1];
                 Vector2d u = c.Value[2].GetAsVector();
                 Point2d giua = A + (B - A) * 0.5 + u * (0.001 / m);

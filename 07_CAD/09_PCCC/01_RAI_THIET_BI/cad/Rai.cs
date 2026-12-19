@@ -1503,6 +1503,31 @@ namespace TKPCCC
                     else hopChon = new[] { Math.Min(hopChon[0], p.X), Math.Min(hopChon[1], p.Y), Math.Max(hopChon[2], p.X), Math.Max(hopChon[3], p.Y) };
                 }
             }
+            // Mốc A 18/12: lệnh gõ tay trước đây không hạn giờ (chọn cả bộ hồ sơ là treo máy). Báo cỡ trước khi dựng; quá cỡ thì dừng, bản vẽ không đổi.
+            double[] khungTay = hopChon;
+            if (khungTay == null)
+                using (Transaction trK = db.TransactionManager.StartOpenCloseTransaction())
+                    foreach (ObjectId id in idsChon)
+                    {
+                        Entity eK = trK.GetObject(id, OpenMode.ForRead) as Entity;
+                        Extents3d xK;
+                        try { xK = eK.GeometricExtents; } catch (System.Exception) { continue; }
+                        khungTay = khungTay == null ? new[] { xK.MinPoint.X, xK.MinPoint.Y, xK.MaxPoint.X, xK.MaxPoint.Y }
+                            : new[] { Math.Min(khungTay[0], xK.MinPoint.X), Math.Min(khungTay[1], xK.MinPoint.Y), Math.Max(khungTay[2], xK.MaxPoint.X), Math.Max(khungTay[3], xK.MaxPoint.Y) };
+                    }
+            double wTay = khungTay == null ? 0 : (khungTay[2] - khungTay[0]) * m, hTay = khungTay == null ? 0 : (khungTay[3] - khungTay[1]) * m;
+            ed.WriteMessage("\n[TKPCCC] " + idsChon.Length + " đối tượng, khung " + Math.Round(wTay) + " × " + Math.Round(hTay) + " m, Esc = dừng");
+            // Không chặn theo cạnh khung: nhà xưởng (kb5, 2 block, khung 298 × 1172 m) rải xong ≈ 10 s; thời gian đã có hạn giờ + Esc giữ.
+            if (idsChon.Length > RAI_TAY_MAX_DOI_TUONG)
+            {
+                ed.WriteMessage("\n[TKPCCC] Vùng chọn quá lớn (> " + RAI_TAY_MAX_DOI_TUONG
+                    + " đối tượng): quét từng tầng (khung W quanh một mặt bằng) rồi chạy lại. Bản vẽ không đổi.");
+                return;
+            }
+            // Hạn giờ như gói spec (hanChot); TKPCCC_HAN_RAI_GIAY chỉ cho kiểm thử (âm = hết hạn ngay). Mỗi lần người dùng trả lời dấu nhắc thì tính lại từ đầu (giờ nghĩ không tính).
+            double hanS;
+            if (!double.TryParse(Environment.GetEnvironmentVariable("TKPCCC_HAN_RAI_GIAY") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out hanS) || hanS == 0) hanS = HAN_SPEC_S;
+            Action giaHan = () => { hanChot = (Environment.TickCount + (int)(hanS * 1000)) | 1; }; // | 1: hanChot 0 = không hạn
             TuyChonRai t = new TuyChonRai
             {
                 Db = db, Ed = new GhiDong(ed.WriteMessage), V = v, M = m, S = s, K = k, Dt = dt, Le = le, TuongMax = tuongMax, CachMin = cachMin,
@@ -1516,6 +1541,7 @@ namespace TKPCCC
                     if (dau) po.Keywords.Add("TatCa"); // AutoCAD tự nối " [TatCa]: "
                     po.AllowNone = true;
                     PromptPointResult pr = ed.GetPoint(po);
+                    giaHan();
                     if (pr.Status == PromptStatus.Cancel) return HUY;
                     if (pr.Status == PromptStatus.Keyword || (pr.Status == PromptStatus.None && dau)) return TAT_CA;
                     if (pr.Status != PromptStatus.OK) return XONG;
@@ -1530,11 +1556,23 @@ namespace TKPCCC
                     bo.Keywords.Default = "Khong";
                     bo.AllowNone = true;
                     PromptResult br = ed.GetKeywords(bo);
+                    giaHan();
                     return br.Status == PromptStatus.Cancel ? HUY : br.StringResult == "Co" ? DIEM : XONG;
                 }
             };
-            RaiLoi(t);
+            giaHan();
+            try { RaiLoi(t); }
+            catch (System.Exception)
+            {
+                if (Environment.TickCount - hanChot > 0)
+                    throw new System.Exception("quá giờ: PCCC_RAI chạy quá " + hanS.ToString(CultureInfo.InvariantCulture) + " giây nên đã dừng, bản vẽ không đổi: quét từng tầng (khung nhỏ hơn)");
+                throw;
+            }
+            finally { hanChot = 0; }
         }
+
+        // Ngưỡng PCCC_RAI gõ tay (mốc A 18/12): 8 bản train lớn nhất trường học 7712 đối tượng (đo 16/12); lề ≥ 3 lần.
+        const int RAI_TAY_MAX_DOI_TUONG = 25000;
 
         // ---------- Lõi PCCC_RAI dùng chung: lệnh gõ tay (RaiTay) và thao tác spec "rai_phong" (OpRaiPhong, máy chủ MCP) ----------
 
@@ -1638,6 +1676,7 @@ namespace TKPCCC
             NhanThem nhanThem; // cột, chữ khu không rải, chữ tên phòng (người dùng 20/11: phân vùng như AI)
             matKhoiCung = tuy.KhoiCung;
             nenKhoiRai = null;
+            msThuNet = msNenKhoi = 0;
             try { MatChon(db, conLai, mau.Count > 0 ? mau : null, damMau, giuDam, damThem, hopChon, khoiDam, out vung, out mat, out oX, out gach, out demDam, out khoangChia, out khuKhong, out damSau, out khungTruc, out boTruc, out nhanThem); }
             finally { matKhoiCung = false; }
             if (tuy.KhoiCung) ed.WriteMessage("\n[TKPCCC] cach_vung=khoi (gian phòng = khối cứng, luật 12/12).");
@@ -1661,7 +1700,8 @@ namespace TKPCCC
             timDam.AddRange(timTay);
             if (timDam.Count > 0) ed.WriteMessage("\n[TKPCCC] tim_dam=" + timDam.Count);
             if (khoangChia.Count > 0) ed.WriteMessage("\n[TKPCCC] chia_khoang=" + khoangChia.Count + " (vùng " + LAYER_VUNG + " vẽ sẵn chia theo dầm sâu; nét khoang vẽ trên layer " + LAYER_KHOANG + ")");
-            ed.WriteMessage("\n[TKPCCC] thoi_gian dung_phong=" + dongHo.ElapsedMilliseconds + "ms doi_tuong=" + conLai.Length + " mat=" + mat.Count);
+            ed.WriteMessage("\n[TKPCCC] thoi_gian dung_phong=" + dongHo.ElapsedMilliseconds + "ms doi_tuong=" + conLai.Length + " mat=" + mat.Count
+                + " thu_net=" + msThuNet + "ms nen_khoi=" + msNenKhoi + "ms");
             if (khoangDam && demDam[0] + demDam[1] > 0)
                 ed.WriteMessage("\n[TKPCCC] dam_sau=" + demDam[0] + " dam_nong=" + demDam[1] + " (dầm nông d ≤ 0,3 m bỏ, rải như trần phẳng: 5.9.1.1.6 a)");
             if (oX.Count > 0)
