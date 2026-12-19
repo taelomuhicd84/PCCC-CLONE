@@ -1530,3 +1530,8 @@ dừng khi không còn đối tượng bị lọc khung (`NenKhoi.NgoaiKhung`); 
 `cong_vung.cjs` mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `DOI`), `chay_thu.ps1` 321 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT`.
 Chưa rõ: ca 6336,16 của review (tường dày 400) agent không dựng lại được. Ngữ cảnh phiên 39 % ⇒ ghi sổ, commit, push, phiên nhánh fresh làm nợ
 (f) 2–5 + `cad-review` cả 1–5. Chi tiết: `TIEN_DO.md` mục "19/12 ~10:45".
+
+## 2026-12-19 chiều — file chung đổi do 19_TINH_TOAN_PCCC C5 (chi tiết `19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/LICH_SU.md`)
+`20_Tinh_PCCC` ra khỏi build (`build.bat` + glob `chay_thu`, `thu_mcp`, `thu_ban_quyen`; phần tích hợp 20_ chưa commit 14/12 sao lưu trong `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`);
+8 lệnh `PCCC_TINHTOAN`, `PCCC_TT_*` vào `DS_LENH` + `PackageContents.xml`; palette thêm phân hệ "Tính PCCC" (`PhanHe.TINH_PCCC`); `chay_thu.ps1` cuối gọi thêm 2 bộ thử 19_ (+2 dòng DAT,
+≈ 1,5 phút); `build.bat` chốt chặn worktree / Temp sửa `\\` cho `findstr` (bản cũ không khớp ⇒ build trong worktree từng chiếm liên kết `ApplicationPlugins`).
