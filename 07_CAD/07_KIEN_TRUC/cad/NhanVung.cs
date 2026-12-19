@@ -4323,7 +4323,8 @@ namespace TKPCCC
             string cach = LayChu(o, "cach", "cu");
             if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
             // "hop" (khối cứng): chỉ đọc khối trong hộp — bản vẽ nhiều tờ đọc cả bản vẽ quá 75 s (bẫy 9 file train)
-            // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m, nới tới ± 240 m nếu còn điểm không có mặt (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ).
+            // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m, nới tới ± 240 m nếu còn điểm không có mặt hoặc mặt (cả mặt gốc trước cắt vòng) chạm dải
+            // 15 m sát mép khung (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ); tới ± 240 m vẫn chạm mép mà còn đối tượng ngoài khung thì báo lỗi điểm đó.
             double[] khung = HopOp(g, o);
             double leM = 0; // > 0: khung tự đặt các điểm ± leM m
             NenKhoi nk = cach != "khoi" ? null : khung == null && ps.Count > 0 ? NenKhoiQuanhDiem(g.Db, g.Tr, LayCo(o, "xem", false), ps, out leM)
@@ -4336,8 +4337,11 @@ namespace TKPCCC
                 string lyDo;
                 List<Point2d> d = nk != null ? VungKhoiTaiDiem(nk, new Point2d(ps[i].X, ps[i].Y), out lyDo)
                     : VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDo);
+                // khung tự đặt đã tới ± 240 m mà mặt vẫn chạm dải mép, còn đối tượng ngoài khung: vùng có thể sai (sảnh 600 m ra 5878 thay 2938 m²) => báo, không vẽ
+                bool chamMep = d != null && leM >= 240 && nk.NgoaiKhung > 0 && !MatTrongKhungCo(nk, new Point2d(ps[i].X, ps[i].Y), d);
+                if (chamMep) { d = null; lyDo = "mặt kín chạm mép khung tự đặt (tường / vách ngoài khung không được đọc)"; }
                 if (d == null && nk != null && LayCo(o, "xem", false)) g.KqVung.Add(new Dictionary<string, object> { { "khoi", TomTatKhoi(nk, g, true) } });
-                if (d == null && leM > 0 && nk.NgoaiKhung > 0 && lyDo == KHONG_MAT_KHOI)
+                if (d == null && leM > 0 && nk.NgoaiKhung > 0 && (lyDo == KHONG_MAT_KHOI || chamMep))
                     lyDo += "; thiếu \"hop\": chỉ đọc ± " + leM.ToString(CultureInfo.InvariantCulture) + " m quanh các điểm, thêm \"hop\" bao cả tầng";
                 if (d == null)
                     throw new System.Exception("điểm " + i + " [" + Lt(ps[i].X - g.Gx).ToString(CultureInfo.InvariantCulture) + ","

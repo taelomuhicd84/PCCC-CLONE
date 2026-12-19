@@ -54,6 +54,7 @@ namespace TKPCCC
             public List<double> CauDai = new List<double>();                  // chiều dài cầu theo phương dải (đơn vị bản vẽ)
             public List<bool> CauMo = new List<bool>();                       // cầu nối 2 đầu tường thẳng hàng (ô mở); sai: bóng đầu tường nhìn sang mặt tường
             public List<List<Point2d>> Mat;                                    // mặt dựng từ khối + cầu
+            public List<List<Point2d>> MatGoc;                                 // Mat trước cắt vòng hành lang / bỏ cầu 8c (bước không cục bộ): MatTrongKhungCo
             public int BoCua, BoChuThich, CatVong;
             public List<Point2d[]> DsCat = new List<Point2d[]>();
             public List<Point2d[]> Bac = new List<Point2d[]>();                // nét bậc thang (BacThang): nhận khu thang luật 8d
@@ -103,6 +104,7 @@ namespace TKPCCC
             doan.AddRange(n.RanhThang);
             doan.AddRange(n.RanhBac);
             n.Mat = doan.Count < 3 ? new List<List<Point2d>>() : CacMat(doan, tol, 0, chiDung: true).Select(v => BoThangHang(v, tol)).ToList();
+            n.MatGoc = n.Mat; // chỉ giữ thêm; bước cắt dưới gán n.Mat danh sách mới
             List<Point2d[]> cat = CatVongHanhLang(n);
             // Luật 8c: dải đầu khối LUÔN một vùng: cầu bóng (không phải ô mở) chạy dọc bề rộng dải, nằm trong dải thì bỏ (karaoke HA1 T1: đầu tường
             // cụt 0,8 m ở y 39992 chẻ sảnh 66,88 thành 47,52 + 19,28). Cầu dọc phương kia (nối tường hành lang, Hoàng Yến V3 / V4) giữ.
@@ -336,21 +338,39 @@ namespace TKPCCC
             lyDo = null;
             if (n.Khoi.Any(k => k.Chua(p))) { lyDo = "điểm nằm trong tường / cột (khối cứng)"; return null; }
             if (n.Cau.Any(c => TrongDaGiac(c, p))) { lyDo = "điểm nằm trong ô cửa (cầu khép)"; return null; }
+            List<Point2d> tot = MatNhoNhat(n.Mat, p);
+            if (tot == null) lyDo = KHONG_MAT_KHOI;
+            return tot;
+        }
+
+        static List<Point2d> MatNhoNhat(List<List<Point2d>> ds, Point2d p)
+        {
             List<Point2d> tot = null;
             double dt = double.MaxValue;
-            foreach (List<Point2d> v in n.Mat)
+            foreach (List<Point2d> v in ds)
             {
                 double a = DienTichDaGiac(v);
                 if (a > 0 && a < dt && TrongDaGiac(v, p)) { tot = v; dt = a; }
             }
-            if (tot == null) lyDo = KHONG_MAT_KHOI;
             return tot;
+        }
+
+        /// Khung tự đặt (NenKhoiQuanhDiem): mặt d của điểm p VÀ mặt gốc chứa p (trước cắt vòng hành lang / bỏ cầu 8c) nằm trọn trong khung co KC_CAU_MAX_M
+        /// thì đối tượng bị lọc ngoài khung không đổi được d. Chỉ xét mặt sau cắt thì sai im lặng (review 2 nợ 1: hành lang vòng 200 m, vách chặn làn ngoài
+        /// khung bị lọc ⇒ máy cắt vòng ra 44,85 thay 694,44 m²). Bỏ cầu 8c chỉ nhập các mảnh trong dải của cùng mặt vòng nên mặt gốc che luôn.
+        static bool MatTrongKhungCo(NenKhoi n, Point2d p, List<Point2d> d)
+        {
+            double co = KC_CAU_MAX_M / n.M;
+            Func<List<Point2d>, bool> trong = v => v.All(q => q.X >= n.Khung[0] + co && q.X <= n.Khung[2] - co && q.Y >= n.Khung[1] + co && q.Y <= n.Khung[3] - co);
+            if (!trong(d)) return false;
+            List<Point2d> g = MatNhoNhat(n.MatGoc, p);
+            return g != null && trong(g);
         }
 
         const string KHONG_MAT_KHOI = "không có mặt kín bao điểm theo khối cứng (điểm ở ngoài công trình, hoặc tường không có hatch / không nhận được)";
 
         /// vung_tu_dong "cach":"khoi" thiếu "hop" (nợ mốc A (f) 1): khung = các điểm ± 30 m; còn điểm không có mặt kín (tường cách mọi điểm > 30 m,
-        /// vd phòng 80 × 80 m) hoặc mặt tìm được chạm dải KC_CAU_MAX_M sát mép khung thì nới gấp đôi tới ± 240 m, dừng sớm khi khung đã trùm mọi đối tượng.
+        /// vd phòng 80 × 80 m) hoặc mặt tìm được / mặt gốc trước cắt vòng chạm dải KC_CAU_MAX_M sát mép khung (MatTrongKhungCo) thì nới gấp đôi tới ± 240 m, dừng sớm khi khung đã trùm mọi đối tượng.
         /// Mọi lần dựng chung hạn giờ gói (KiemEsc trong DocKhoi).
         static NenKhoi NenKhoiQuanhDiem(Database db, Transaction tr, bool xem, List<Point3d> ps, out double leM)
         {
@@ -361,13 +381,14 @@ namespace TKPCCC
                 NenKhoi n = DungNenKhoi(db, tr, xem, new[] { ps.Min(q => q.X) - le, ps.Min(q => q.Y) - le, ps.Max(q => q.X) + le, ps.Max(q => q.Y) + le });
                 if (leM >= 240 || n.NgoaiKhung == 0) return n;
                 // Review nợ 1: mặt có nhưng chạm dải KC_CAU_MAX_M sát mép khung thì tường / vách ngoài khung có thể đã bị lọc (sảnh 100 m ra 978 thay 586 m²): nới tiếp.
-                double co = KC_CAU_MAX_M / m;
+                // Tới ± 240 m vẫn chạm mép mà NgoaiKhung > 0: NhanVung báo lỗi điểm đó (MatTrongKhungCo), không vẽ vùng có thể sai.
                 if (ps.All(q =>
                 {
                     string ld;
-                    List<Point2d> d = VungKhoiTaiDiem(n, new Point2d(q.X, q.Y), out ld);
+                    Point2d p = new Point2d(q.X, q.Y);
+                    List<Point2d> d = VungKhoiTaiDiem(n, p, out ld);
                     if (d == null) return ld != KHONG_MAT_KHOI;
-                    return d.All(v => v.X >= n.Khung[0] + co && v.X <= n.Khung[2] - co && v.Y >= n.Khung[1] + co && v.Y <= n.Khung[3] - co);
+                    return MatTrongKhungCo(n, p, d);
                 })) return n;
             }
         }
