@@ -17,8 +17,9 @@ set "CS_CAD="
 set "CS_UI="
 rem 27/11: khong dung "call set": PATH may nguoi dung co c:\HVAC15\SET.BAT nen "call set" chay nham file do (gom rong). Dung delayed expansion.
 setlocal enabledelayedexpansion
-for /d %%g in ("%~dp0??_*") do for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\cad\" set CS_CAD=!CS_CAD! "%%~d\cad\*.cs"
-for /d %%g in ("%~dp0??_*") do for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\ui\" set CS_UI=!CS_UI! "%%~d\ui\*.cs"
+rem Nguoi dung 18/12 (19_TINH_TOAN_PCCC KE_HOACH_THUY_LUC 9.3 #13): 20_Tinh_PCCC KHONG vao plugin (19_ thay the), thu muc giu tren dia.
+for /d %%g in ("%~dp0??_*") do if /i not "%%~nxg"=="20_Tinh_PCCC" for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\cad\" set CS_CAD=!CS_CAD! "%%~d\cad\*.cs"
+for /d %%g in ("%~dp0??_*") do if /i not "%%~nxg"=="20_Tinh_PCCC" for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\ui\" set CS_UI=!CS_UI! "%%~d\ui\*.cs"
 endlocal & set "CS_CAD=%CS_CAD%" & set "CS_UI=%CS_UI%"
 rem 27/11: goi build.bat kieu ".\build.bat" tu PowerShell tung gom rong -> csc chi canh bao CS2008, ra DLL rong 4 KB (lenh PCCC mat). Rong thi dung han.
 if "%CS_CAD%"=="" (echo LOI: khong tim thay NN_*\cad\*.cs tu "%~dp0". Chay bang duong dan day du: "%~f0" & exit /b 1)
@@ -66,6 +67,9 @@ rem Ban chep canh DLL chi cho ban phat hanh khong co repo; AutoCAD dang giu file
 for %%f in (PCCC_Blocks.dwg block_alias.json) do copy /y "%~dp015_THU_VIEN_BLOCK\01_PCCC\%%f" "%OUT%\%%f" >nul 2>&1
 rem Dia chi web app Apps Script cap key, link Google Form (PCCC_BANQUYEN doc canh DLL).
 copy /y "%~dp003_DU_LIEU_VE\ban_quyen\cau_hinh_ban_quyen.json" "%OUT%\cau_hinh_ban_quyen.json" >nul
+rem Tri thuc nut ? va bang so cua 19_TINH_TOAN_PCCC (TimDuLieu doc thu muc DLL\tinh_toan truoc repo), giu cay con 01_TRI_THUC_TINH, 03_DU_LIEU_TINH.
+for %%d in (01_TRI_THUC_TINH 03_DU_LIEU_TINH) do xcopy /e /i /y /q "%~dp019_TINH_TOAN_PCCC\%%d" "%OUT%\tinh_toan\%%d" >nul
+if not exist "%OUT%\tinh_toan\03_DU_LIEU_TINH\thuy_luc_7336.json" (echo LOI: khong chep duoc 19_TINH_TOAN_PCCC vao Contents\tinh_toan & exit /b 1)
 echo OK: %OUT%\TKPCCC.Cad.dll
 
 rem Bang block (lenh PCCC_BLOCK): DLL giao dien rieng vi can acmgd.dll, accoreconsole khong nap duoc nen chi dung trong AutoCAD co giao dien.

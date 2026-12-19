@@ -199,7 +199,8 @@ def phep5_6():
 
 # ---------- 8 + 9. lenh CAD, op spec ----------
 def phep8_9():
-    cs = ''.join(doc(f) for f in tep('07_CAD/??_*/**/*.cs') if '/04_KIEM_THU/' not in f)
+    # ca thu (04_KIEM_THU, 04_KIEM_THU_TINH) khong vao plugin; 20_Tinh_PCCC bo khoi build (nguoi dung 18/12)
+    cs = ''.join(doc(f) for f in tep('07_CAD/??_*/**/*.cs') if not any(x in f for x in ('/04_KIEM_THU/', '/04_KIEM_THU_TINH/', '/20_Tinh_PCCC/')))
     lenh = set(re.findall(r'CommandMethod\(\s*"([A-Z_0-9]+)"', cs))
     layer = set(re.findall(r'"(PCCC_[A-Z0-9_]+)', cs))
     xml = ROOT / '07_CAD/TKPCCC.bundle/PackageContents.xml'
