@@ -103,8 +103,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (dq != null) foreach (TangQuet t in dq.Tang) if (!coTang || t.CaoSan < zSan) { zSan = t.CaoSan; coTang = true; }
             O(d, "TL_Z_BOM", BOM, "Cao độ trục bơm", "z_B", "m", V(zSan), NguonSo.MacDinh, CAO_MIN, CAO_MAX, T7336 + "B.3.9", "Mặc định = cao độ sàn thấp nhất đã quét");
             O(d, "TL_Z_NUOC", BOM, "Mực nước thấp nhất", "z_n", "m", "", NguonSo.MacDinh, CAO_MIN, CAO_MAX, T7336 + "B.3.9", "Trống = z_B (P_H = 0)");
-            O(d, "TL_Q_NGOAI", BOM, "Q ngoài nhà chung bơm", "Q_ngoài", "l/s", "0", NguonSo.MacDinh, Q_MIN, Q_MAX, "QCVN 10:2025 PL H", "");
-            O(d, "TL_T_NGOAI", BOM, "Thời gian chữa cháy ngoài nhà", "t_ngoài", "h", V(Bang7336.Nguong("t_ngoai_nha_h")), NguonSo.MacDinh, 0, 72, "QCVN 10:2025 H.1.3.3", "");
+            C(d, "TL_NGOAI_DIEN", BOM, "Thuộc diện cấp nước chữa cháy ngoài nhà", CO_KHONG, "Không", NguonSo.MacDinh, "QCVN 10:2025/BCA 2.3.1, 2.3.2, Bảng C.1",
+                "Có = loại nhà, quy mô có trong Bảng C.1 và không được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m đủ lưu lượng) ⇒ cộng Q ngoài vào Q bơm");
+            O(d, "TL_Q_NGOAI", BOM, "Q ngoài nhà chung bơm", "Q_ngoài", "l/s", "0", NguonSo.MacDinh, Q_MIN, Q_MAX, "QCVN 10:2025/BCA H.1.2 (Bảng H.2–H.4), H.1.5.3; TCVN 7336:2021 B.3.8",
+                "Chỉ cộng khi TL_NGOAI_DIEN = Có; cột áp tuyến ngoài nhà không tính");
+            O(d, "TL_T_NGOAI", BOM, "Thời gian chữa cháy ngoài nhà", "t_ngoài", "h", V(Bang7336.Nguong("t_ngoai_nha_h")), NguonSo.MacDinh, 0, 72, "QCVN 10:2025 H.1.3.3",
+                "Ngoại lệ H.1.3.3: 2 h (bậc I, II có khu vực hạng D, E); 1 h (Q ngoài đến 15 l/s nhà F1–F4, đến 20 l/s nhà F5)");
             C(d, "TL_VI_TRI_BDK", BOM, "Vị trí bộ điều khiển (kiểm B.3.14)", VI_TRI_BDK, VI_TRI_BDK[0], NguonSo.MacDinh, T7336 + "B.3.14", "Tại trạm bơm: thiên an toàn");
             bool coTu = dq != null && dq.Hong.Count > 0;
             C(d, "TL_HONG_CO", HO, "Có họng nước vách tường", CO_KHONG, coTu ? "Có" : "Không", coTu ? NguonSo.BanVe : NguonSo.MacDinh, "QCVN 10:2025 PL H", "Có nếu quét được tủ");
@@ -322,8 +326,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if ((zb != null && zb.Nguon == NguonSo.MacDinh) || (zn != null && zn.Nguon == NguonSo.MacDinh && Chu(ds, "TL_Z_NUOC") == ""))
                 dv.CanhBaoVao.Add("Chưa nhập cao độ trục bơm / mực nước thấp nhất (TL_Z_BOM, TL_Z_NUOC): tạm z_B = " + SoVn.VietGon(dv.ZBom, 3) +
                     " m, z_n = " + SoVn.VietGon(dv.ZNuoc, 3) + " m");
-            dv.QNgoai = Doc0(ds, "TL_Q_NGOAI", 0, loi);
+            double qNg = Doc0(ds, "TL_Q_NGOAI", 0, loi);
             dv.TNgoaiH = Doc0(ds, "TL_T_NGOAI", dv.TNgoaiH, loi);
+            // 9.3 #12, #17: Q ngoài chỉ cộng khi thuộc diện Phụ lục C (QCVN 10:2025/BCA 2.3.1)
+            dv.QNgoai = Chu(ds, "TL_NGOAI_DIEN") == "Có" ? qNg : 0;
+            if (dv.QNgoai == 0 && qNg > 0)
+                dv.CanhBaoVao.Add("Q ngoài nhà " + SoVn.VietGon(qNg, 3) + " l/s KHÔNG cộng vào Q bơm: TL_NGOAI_DIEN = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)");
+            else if (Chu(ds, "TL_NGOAI_DIEN") == "Có" && qNg <= 0)
+                dv.CanhBaoVao.Add("Thuộc diện cấp nước chữa cháy ngoài nhà (QCVN 10:2025/BCA 2.3.1, Bảng C.1) nhưng Q ngoài = 0: chung bơm thì nhập Q theo H.1.2 (Bảng H.2–H.4); " +
+                    "được miễn nếu trụ / bến lấy nước trong 400 m đủ lưu lượng (2.3.2)");
+            else if (dv.QNgoai > 0 && dv.QNgoai <= 20 && dv.TNgoaiH > 1)
+                dv.CanhBaoVao.Add("Q ngoài " + SoVn.VietGon(dv.QNgoai, 3) + " l/s: H.1.3.3 lấy t = 1 h khi Q theo Bảng H.2–H.4 đến 15 l/s (nhà F1–F4) hoặc đến 20 l/s (F5); đang t = " +
+                    SoVn.VietGon(dv.TNgoaiH, 2) + " h (TL_T_NGOAI)");
             dv.ViTriBdk = Chu(ds, "TL_VI_TRI_BDK") == VI_TRI_BDK[1] ? "nguon" : "tram_bom";
             dv.SoTruc = Chu(ds, "TL_VE_BOM_SO_TRUC") == "2" ? 2 : 1;
             if (veBom != null) foreach (DoanVeBom d in veBom) if (d != null) dv.VeBom.Add(d);

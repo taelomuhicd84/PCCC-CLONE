@@ -598,7 +598,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ---------- P-TL: ThamSoTl ----------
         static readonly string[] MA_TL = { "TL_NHOM", "TL_HE_SO_PLA", "TL_CAO_PHONG", "TL_CAO_XEP", "TL_I", "TL_QMIN", "TL_SMIN", "TL_T", "TL_L_MAX", "TL_CT5",
             "TL_K", "TL_K_DV", "TL_Q1", "TL_CHENH_DAU", "TL_P_MIN_HANG", "TL_OMEGA_MAX", "TL_VUNG", "TL_LOAI_ONG", "TL_PP_TON_THAT", "TL_DO_NHAM", "TL_CUC_BO",
-            "TL_PP_VONG", "TL_P_CB1", "TL_P_CB2", "TL_Z_BOM", "TL_Z_NUOC", "TL_Q_NGOAI", "TL_T_NGOAI", "TL_VI_TRI_BDK", "TL_HONG_CO", "TL_HONG_MACH",
+            "TL_PP_VONG", "TL_P_CB1", "TL_P_CB2", "TL_Z_BOM", "TL_Z_NUOC", "TL_NGOAI_DIEN", "TL_Q_NGOAI", "TL_T_NGOAI", "TL_VI_TRI_BDK", "TL_HONG_CO", "TL_HONG_MACH",
             "TL_HONG_SO_TIA", "TL_HONG_Q_MIN", "TL_HONG_Q_THEM", "TL_HONG_LOAI_NHA", "TL_HONG_DN", "TL_HONG_LANG", "TL_HONG_CAO_TIA", "TL_HONG_L_H7",
             "TL_HONG_Q_TIA", "TL_HONG_P_LANG", "TL_HONG_L_VOI", "TL_HONG_KP", "TL_HONG_CACH_VOI", "TL_HONG_CAO_VAN", "TL_HONG_L_NHANH", "TL_HONG_DZ",
             "TL_VE_BOM_SO_TRUC", "TL_Z_THAT", "TL_NOI_GIAO", "TL_DS_NUT", "TL_DS_DAU", "TL_DS_HONG", "TL_DS_ONG_DUNG", "TL_DS_CHU_DN",
@@ -636,6 +636,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.Chua("P-TL CanCuBang ghi hệ số", dv.CanCuBang, "CHÚ THÍCH 4");
             k.So("P-TL K mặc định 5,6 gpm ⇒ dạng lõi", dv.KMacDinh, 5.6 * 0.0630902 / Math.Sqrt(0.00689476), 1e-9);
             k.Dung("P-TL Z bơm mặc định ⇒ cảnh báo \"cao độ trục bơm\"", CoChua(dv.CanhBaoVao, "cao độ trục bơm"), Noi(dv.CanhBaoVao));
+            // 9.3 #12: Q ngoài chỉ cộng khi thuộc diện Phụ lục C QCVN 10:2025/BCA
+            k.Chu("P-TL TL_NGOAI_DIEN mặc định Không", ThamSoTl.Tim(ds, "TL_NGOAI_DIEN").GiaTri, "Không");
+            Dat(ds, "TL_Q_NGOAI", "10");
+            dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
+            k.So("P-TL Q ngoài 10, không thuộc diện ⇒ QNgoai 0", dv.QNgoai, 0, 1e-12);
+            k.Dung("P-TL không thuộc diện ⇒ cảnh báo \"KHÔNG cộng\"", CoChua(dv.CanhBaoVao, "KHÔNG cộng"), Noi(dv.CanhBaoVao));
+            Dat(ds, "TL_NGOAI_DIEN", "Có");
+            dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
+            k.So("P-TL thuộc diện ⇒ QNgoai 10", dv.QNgoai, 10, 1e-12);
+            k.Dung("P-TL Q 10 ≤ 20 l/s, t 3 h ⇒ cảnh báo H.1.3.3 (1 h)", CoChua(dv.CanhBaoVao, "H.1.3.3"), Noi(dv.CanhBaoVao));
+            Dat(ds, "TL_Q_NGOAI", "0");
+            dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
+            k.Dung("P-TL thuộc diện, Q 0 ⇒ cảnh báo 2.3.2", CoChua(dv.CanhBaoVao, "(2.3.2)"), Noi(dv.CanhBaoVao));
+            Dat(ds, "TL_NGOAI_DIEN", "Không");
             k.Dung("P-TL không họng ⇒ Hong null", dv.Hong == null);
             Dat(ds, "TL_HONG_CO", "Có"); Dat(ds, "TL_HONG_SO_TIA", "2"); Dat(ds, "TL_HONG_DN", "65");
             loi = new List<string>();
@@ -717,6 +731,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.So("P-TS DN2 50 + lớn nhất ⇒ A2 = B1(50).A[0]", sl.Hong.A2, b50.A[0], 1e-15);
             k.So("P-TS DN1 80 + lớn nhất ⇒ A1 = B1(80).A[0] = 0,001168", sl.Hong.A1, 0.001168, 1e-15);
             k.Dung("P-TS b80 khớp", b80 != null && b80.A[0] == sl.Hong.A1);
+            // 9.3 #12: TS_Q_NGOAI chỉ cộng khi TS_NGOAI_DIEN = Có
+            Dat(ds, "TS_Q_NGOAI", "10");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.Dung("P-TS Q ngoài 10, không thuộc diện ⇒ QNgoai NaN", double.IsNaN(sl.QNgoai));
+            k.Dung("P-TS không thuộc diện ⇒ kq.CanhBao \"KHÔNG cộng\"", CoChua(LoiTs.TinhThuyLuc(sl).CanhBao, "KHÔNG cộng"));
+            Dat(ds, "TS_NGOAI_DIEN", "Có");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.So("P-TS thuộc diện ⇒ QNgoai 10", sl.QNgoai, 10, 1e-12);
+            Dat(ds, "TS_Q_NGOAI", "0"); Dat(ds, "TS_NGOAI_DIEN", "Không");
             // q1 trống ⇒ Ω·i (Stt/n)
             Dat(ds, "TS_Q1", ""); Dat(ds, "TS_IMIN", "0,16"); Dat(ds, "TS_STT", "90"); Dat(ds, "TS_N", "15");
             loi = new List<string>();

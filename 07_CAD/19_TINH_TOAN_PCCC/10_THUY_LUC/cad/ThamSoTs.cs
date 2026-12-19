@@ -41,7 +41,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TS_QMIN", TK, "Lưu lượng tối thiểu Q_H", "Q_min", "l/s", "", NguonSo.Thieu, 0, 500, "TCVN 7336:2021 Bảng 1/2/3, B.3.1", "Trống + chọn nhóm 1–4.1 ⇒ tra Bảng 1 (phòng < 10 m)");
             O(d, "TS_Z", BO, "Chênh cao đầu chủ đạo – trục bơm Z = H/100", "Z", "MPa", "", NguonSo.Thieu, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "");
             O(d, "TS_PH", BO, "Áp đầu vào bơm", "P_H", "MPa", "", NguonSo.MacDinh, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "Trống = 0");
-            O(d, "TS_Q_NGOAI", BO, "Lưu lượng chữa cháy ngoài nhà chung bơm", "Q_ngoài", "l/s", "0", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 PL H", "");
+            C(d, "TS_NGOAI_DIEN", BO, "Thuộc diện cấp nước chữa cháy ngoài nhà", CO_KHONG, "Không", "QCVN 10:2025/BCA 2.3.1, 2.3.2, Bảng C.1",
+                "Có = loại nhà, quy mô có trong Bảng C.1 và không được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m đủ lưu lượng) ⇒ cộng Q ngoài vào Q bơm");
+            O(d, "TS_Q_NGOAI", BO, "Lưu lượng chữa cháy ngoài nhà chung bơm", "Q_ngoài", "l/s", "0", NguonSo.MacDinh, 0, 500, "QCVN 10:2025/BCA H.1.2 (Bảng H.2–H.4), H.1.5.3; TCVN 7336:2021 B.3.8",
+                "Chỉ cộng khi TS_NGOAI_DIEN = Có");
             O(d, "TS_P_VAN", BO, "Tổn thất cụm van báo động HCB2", "P_van", "MPa", "", NguonSo.MacDinh, 0, 2.5, "tập huấn C07 (catalogue van) — CHƯA CÓ NGUYÊN VĂN", "Khi Sửa R4: B.3.13 đã gồm tổn thất bộ điều khiển trong 20 %");
             C(d, "TS_CONG_P_VAN", BO, "Cộng P_van ngoài 20 % (chỉ khi Sửa R4)", CO_KHONG, "Không", "TCVN 7336:2021 B.3.13", "");
             ThamSo nh = C(d, "TS_NHOM", TK, "Nhóm nguy cơ phát sinh cháy", NHOM, "", "TCVN 7336:2021 Phụ lục A", "Phòng KHO trong cơ sở nhóm 1 lấy theo nhóm 2 (PL A CT3)");
@@ -145,6 +148,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.Z = SoCan(ds, "TS_Z", loi);
             s.PH = SoTuy(ds, "TS_PH", loi);
             s.QNgoai = SoTuy(ds, "TS_Q_NGOAI", loi);
+            if (!Co(ds, "TS_NGOAI_DIEN") && s.QNgoai > 0)   // 9.3 #12: chỉ cộng khi thuộc diện; NaN ⇒ GhiRa giữ số người dùng nhập trên lưới
+            {
+                s.CanhBaoVao.Add("Q ngoài nhà " + SoVn.VietGon(s.QNgoai, 3) + " l/s KHÔNG cộng vào Q bơm: TS_NGOAI_DIEN = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)");
+                s.QNgoai = double.NaN;
+            }
             s.PVan = SoTuy(ds, "TS_P_VAN", loi);
             s.S = SoTuy(ds, "TS_S", loi); if (double.IsNaN(s.S) && ts != null && Chu(ds, "TS_S") == "") s.S = ts.S;
             s.STt = SoTuy(ds, "TS_STT", loi);

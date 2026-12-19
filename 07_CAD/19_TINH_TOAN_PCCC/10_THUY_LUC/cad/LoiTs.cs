@@ -337,6 +337,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             kq.Dat = Qsp >= sl.QMin && vMax <= V_MAX;
 
             List<string> cb = kq.CanhBao;
+            if (sl.CanhBaoVao != null) cb.AddRange(sl.CanhBaoVao);
             if (Qsp < sl.QMin) cb.Add("KHÔNG ĐẠT: Q sprinkler " + F(Qsp, 2) + " < Qmin " + Js(sl.QMin) + " (B.3.1)");
             double omMax = OmegaMaxRegex(sl.Nhom), Stt = double.IsNaN(sl.STt) ? sl.S : sl.STt;
             if (Co(Stt) && Co(sl.N) && Stt / sl.N > omMax + 1e-9)
