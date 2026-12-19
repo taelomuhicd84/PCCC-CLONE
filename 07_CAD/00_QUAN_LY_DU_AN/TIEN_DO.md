@@ -249,7 +249,12 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   dựng ca (dày tường, lệnh vẽ) mới tái hiện được; (4) script thử nhanh chép ở `12_KET_QUA/KHOI_CUNG_12_12/no_A/`: `thu80.ps1 <gốc>` (build + chạy
   riêng ca 80 m), `thu_spec.ps1 <T> <tên> <spec>` (chạy một spec trên DLL đã build); (5) baseline `chay_thu.ps1` máy này NAY 321 / 6 / 5; (6) 19/12 ~10:50 auto mode
   của app LẠI chặn lệnh sửa `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (không nêu lý do; không lách) ⇒ skill vẫn ghi baseline 322, chưa có
-  lệnh cổng: cần người dùng gõ cho phép sửa file skill đó.
+  lệnh cổng: cần người dùng gõ cho phép sửa file skill đó; (7) 19/12 ~11:00 auto mode cũng chặn `start_session` tự mở phiên ("Destructive or Unwanted
+  Actions"; không lách) ⇒ đã để THẺ phiên "CAD nợ mốc A (f) 2–5 + review" (brief đủ) chờ người dùng bấm; push lần đầu bị từ chối vì phiên Tính toán
+  PCCC vừa đẩy 5 commit (chỉ `19_TINH_TOAN_PCCC/`) ⇒ `git merge --no-edit origin/main` (`7a8660c7`) rồi push được. Baseline 321 / 6 / 5 đo TRƯỚC merge
+  đó: lượt sau so TÊN ca LỖI; (8) sau merge còn sót `.git/index.lock` 0 byte (10:45:05) làm `git add` thoát mã 128: kiểm `Get-CimInstance
+  Win32_Process -Filter "Name='git.exe'"` chỉ còn các `git diff <commit>` treo của app (không ghi index), khoá không đổi sau 3 phút ⇒ khoá chết, xoá
+  file khoá rồi commit lại. Đừng `2>/dev/null` lệnh `git add`: mất câu báo lỗi.
 - VIỆC KẾ (19/12 ~10:45, phiên nhánh fresh; mã giao `cad-lap-trinh`, `cad-review` MỘT lần cuối cho cả nợ 1–5 = diff `76bbcb5`..HEAD của
   `07_KIEN_TRUC/cad/KhoiCung.cs`, `NhanVung.cs`, `04_KIEM_THU/*`, `06_VE_TU_DONG_AI/*`): nợ (f) 2 (`ThuNet` try/finally `Dispose` `con`) ⇒ 3 (`Mcp.cs`
   thấy file trong `HangDoi.Dang` trả "AutoCAD đang chạy gói trước" + 1 ca `thu_mcp.ps1`) ⇒ 4 (siết 2 ca Moc A; ca block lồng có phần xa khung,
