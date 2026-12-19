@@ -4315,12 +4315,11 @@ namespace TKPCCC
             string cach = LayChu(o, "cach", "cu");
             if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
             // "hop" (khối cứng): chỉ đọc khối trong hộp — bản vẽ nhiều tờ đọc cả bản vẽ quá 75 s (bẫy 9 file train)
-            // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ).
+            // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m, nới tới ± 240 m nếu còn điểm không có mặt (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ).
             double[] khung = HopOp(g, o);
-            double le30 = 30 / m;
-            if (khung == null && ps.Count > 0)
-                khung = new[] { ps.Min(q => q.X) - le30, ps.Min(q => q.Y) - le30, ps.Max(q => q.X) + le30, ps.Max(q => q.Y) + le30 };
-            NenKhoi nk = cach == "khoi" ? DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), khung) : null;
+            double leM = 0; // > 0: khung tự đặt các điểm ± leM m
+            NenKhoi nk = cach != "khoi" ? null : khung == null && ps.Count > 0 ? NenKhoiQuanhDiem(g.Db, g.Tr, LayCo(o, "xem", false), ps, out leM)
+                : DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), khung);
             List<List<Point2d>> ds = new List<List<Point2d>>();
             List<int> khepDai = new List<int>(), nhapDai = new List<int>();
             for (int i = 0; i < ps.Count; i++)
@@ -4330,6 +4329,8 @@ namespace TKPCCC
                 List<Point2d> d = nk != null ? VungKhoiTaiDiem(nk, new Point2d(ps[i].X, ps[i].Y), out lyDo)
                     : VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDo);
                 if (d == null && nk != null && LayCo(o, "xem", false)) g.KqVung.Add(new Dictionary<string, object> { { "khoi", TomTatKhoi(nk, g, true) } });
+                if (d == null && leM > 0 && nk.NgoaiKhung > 0 && lyDo == KHONG_MAT_KHOI)
+                    lyDo += "; thiếu \"hop\": chỉ đọc ± " + leM.ToString(CultureInfo.InvariantCulture) + " m quanh các điểm, thêm \"hop\" bao cả tầng";
                 if (d == null)
                     throw new System.Exception("điểm " + i + " [" + Lt(ps[i].X - g.Gx).ToString(CultureInfo.InvariantCulture) + ","
                         + Lt(ps[i].Y - g.Gy).ToString(CultureInfo.InvariantCulture) + "]: " + lyDo);

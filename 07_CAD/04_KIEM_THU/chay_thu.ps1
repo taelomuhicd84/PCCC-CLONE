@@ -2612,6 +2612,20 @@ if (Test-Path $tgp) {
   Kiem ($oga -match 'qu. gi.: PCCC_RAI' -and $oga -match '\d+ \S+ \S+, khung \d+ . \d+ m, Esc' -and $dem.Count -eq 2 -and $dem[0] -eq $dem[1]) `
     "Moc A (b): PCCC_RAI go tay qua han gio => bao qua gio, ban ve khong doi (doi tuong truoc / sau: $($dem -join ' / '))"
 } else { 'BO    ban TESTVUNGGIANPHONG.dwg khong co (moc A chong treo)' }
+# 19/12 no moc A (f) 1: phong 80 x 80 m (4 tuong roi day 200 ghep sat nhau, hop moi tuong cach diem bam 40 m > 30 m) "cach":"khoi" thieu "hop" =>
+# noi khung (+- 60 m) ra y het co "hop" (79,8 x 79,8 = 6368,04; ma 18/12: "khong co mat kin"); diem cach phong 360 m => loi ghi da doc +- 240 m, them
+# "hop", khong ve vung (KC_A chi 1 vung). Tuong day 400 ve bang "tuong" / net kin khong nhan thanh khoi cung (thu 19/12), nen khong dung o day.
+('{"ops":[{"op":"tuong","p":[[-100,0],[80100,0]]},{"op":"tuong","p":[[-100,80000],[80100,80000]]},{"op":"tuong","p":[[0,100],[0,79900]]},' +
+ '{"op":"tuong","p":[[80000,100],[80000,79900]]},{"op":"vung_tu_dong","p":[[40000,40000]],"cach":"khoi","l":"KC_A"},{"op":"vung_tu_dong","p":[[40000,40000]],"cach":"khoi",' +
+ '"hop":[-1000,-1000,81000,81000],"l":"KC_B"},{"op":"vung_tu_dong","p":[[400000,40000]],"cach":"khoi","l":"KC_A"},{"op":"doc","gi":"vung","l":"KC_A"}]}') | Set-Content -Encoding ascii "$T\kc80.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc80.dwg`"", 'PCCC_SPEC', "$T\kc80.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc80.scr"
+$pk8 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc80.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc80.out.txt"
+if (-not $pk8.WaitForExit(180000)) { Stop-Process -Id $pk8.Id -Force; throw "accoreconsole qua 3 phut (no moc A khung 80 m): $T\kbkc80.out.txt" }
+$kk8 = DocKq 'kc80'
+$m8 = @(if ($kk8) { @($kk8.vung_tu_dong) | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" } })
+$l8 = @(if ($kk8) { @($kk8.loi) })
+Kiem ($kk8 -and $m8.Count -eq 2 -and $m8[0] -eq '6368.04@100,100,79900,79900' -and $m8[1] -eq $m8[0] -and $l8.Count -eq 1 -and $l8[0].i -eq 6 -and $l8[0].ly_do -match '240 m quanh .*"hop"' -and
+  @($kk8.doc[0].ds).Count -eq 1) "No moc A (f) 1: phong 80 x 80 m khoi cung thieu hop noi khung ra y het co hop; diem ngoai moi phong bao doc +- 240 m, khong ve (m2=$($m8 -join ','); loi=$($l8 | ForEach-Object { $_.ly_do }))"
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
 if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
 if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }

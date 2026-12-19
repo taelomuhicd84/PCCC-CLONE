@@ -1521,3 +1521,12 @@ phần sửa): 0 CHẶN, 1 NÊN SỬA đã sửa, còn 2 GHI CHÚ. Bảng 19/12 
 tay, không hồi quy); `chup` 12 `GIU`. Không có cung ở đích lẫn máy (`shortcut:` + dòng `CUNG?`). `chay_thu.ps1` 320 / 6 / 5 (6 tên LỖI như cũ),
 `thu_mcp.ps1` `TAT CA DAT`. Thêm dòng `07_CAD/README.md`. Skill `tkpccc-chon-vung` CHƯA sửa được (auto mode chặn sửa file skill): bài học ghi ở
 `TIEN_DO.md` mục "19/12 ~10:20" (g). Ngữ cảnh phiên 44 % ⇒ commit, push, phiên nhánh fresh làm NỢ mốc A (f) 1–5.
+
+## 2026-12-19 (~10:45) — nợ mốc A (f) 1: khung ± 30 m tự nới (XONG MÃ + KIỂM, CHƯA review)
+Phiên điều phối nợ mốc A (mở theo lời người dùng "Mở phiên nợ A" ở phiên mốc C), `cad-lap-trinh` một lượt. `vung_tu_dong` `cach:"khoi"` thiếu `hop`:
+hàm mới `NenKhoiQuanhDiem` (`07_KIEN_TRUC/cad/KhoiCung.cs`) dựng nền ở ± 30 m quanh điểm bấm, còn điểm "không có mặt kín" thì nới ± 60 / 120 / 240 m,
+dừng khi không còn đối tượng bị lọc khung (`NenKhoi.NgoaiKhung`); vẫn không ra thì câu lỗi gợi ý thêm `hop`. Ca thường không thêm lần dựng; chung
+`hanChot` + `KiemEsc`. Ca mới `chay_thu.ps1` "No moc A (f) 1" (phòng 80 × 80 m, 6368,04 m² có / không `hop`; bỏ điểm sửa thì ca LỖI). Cổng
+`cong_vung.cjs` mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `DOI`), `chay_thu.ps1` 321 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT`.
+Chưa rõ: ca 6336,16 của review (tường dày 400) agent không dựng lại được. Ngữ cảnh phiên 39 % ⇒ ghi sổ, commit, push, phiên nhánh fresh làm nợ
+(f) 2–5 + `cad-review` cả 1–5. Chi tiết: `TIEN_DO.md` mục "19/12 ~10:45".

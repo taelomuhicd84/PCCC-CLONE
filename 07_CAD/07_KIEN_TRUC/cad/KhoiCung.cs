@@ -67,6 +67,7 @@ namespace TKPCCC
             public List<string> BoKhoang = new List<string>();                 // "m²@x,y" mặt khoang thang đã bỏ ở MatKhoiCung (log bo_khoang_thang)
             public List<double[]> Dai8c = new List<double[]>();               // dải đầu khối 8c [x0, y0, x1, y1, ux, uy] (u: bề rộng dải, CatVongHanhLang)
             public double[] Khung;                                             // chỉ đọc trong khung (null: cả bản vẽ)               // đoạn cắt vòng hành lang (soát)
+            public int NgoaiKhung;                                             // số đối tượng bỏ vì nằm ngoài Khung (0: khung đã trùm mọi thứ đọc được)
             public List<double[]> HopCua = new List<double[]>();              // hộp bao ký hiệu cửa [x0, y0, x1, y1]: block cửa, cung cánh rời
             public List<Point2d[]> DuongCua = new List<Point2d[]>();          // đường cửa đóng (block cửa có cung + cánh): bản lề -> đầu cánh, ở mép khung
             public List<Point2d[]> DsCua = new List<Point2d[]>();             // ranh cửa không má đã thêm vào mặt (DoanCua)
@@ -342,8 +343,24 @@ namespace TKPCCC
                 double a = DienTichDaGiac(v);
                 if (a > 0 && a < dt && TrongDaGiac(v, p)) { tot = v; dt = a; }
             }
-            if (tot == null) lyDo = "không có mặt kín bao điểm theo khối cứng (điểm ở ngoài công trình, hoặc tường không có hatch / không nhận được)";
+            if (tot == null) lyDo = KHONG_MAT_KHOI;
             return tot;
+        }
+
+        const string KHONG_MAT_KHOI = "không có mặt kín bao điểm theo khối cứng (điểm ở ngoài công trình, hoặc tường không có hatch / không nhận được)";
+
+        /// vung_tu_dong "cach":"khoi" thiếu "hop" (nợ mốc A (f) 1): khung = các điểm ± 30 m; còn điểm không có mặt kín (tường cách mọi điểm > 30 m,
+        /// vd phòng 80 × 80 m) thì nới gấp đôi tới ± 240 m, dừng sớm khi khung đã trùm mọi đối tượng. Mọi lần dựng chung hạn giờ gói (KiemEsc trong DocKhoi).
+        static NenKhoi NenKhoiQuanhDiem(Database db, Transaction tr, bool xem, List<Point3d> ps, out double leM)
+        {
+            double m = HeSoMet(db);
+            for (leM = 30; ; leM *= 2)
+            {
+                double le = leM / m;
+                NenKhoi n = DungNenKhoi(db, tr, xem, new[] { ps.Min(q => q.X) - le, ps.Min(q => q.Y) - le, ps.Max(q => q.X) + le, ps.Max(q => q.Y) + le });
+                if (leM >= 240 || n.NgoaiKhung == 0) return n;
+                if (ps.All(q => { string ld; return VungKhoiTaiDiem(n, new Point2d(q.X, q.Y), out ld) != null || ld != KHONG_MAT_KHOI; })) return n;
+            }
         }
 
         /// Làm gọn vùng khối cứng (luật 8g 15/12: "không lấp ... vì nó là tường có nét hatch", mép vùng luôn sát mặt tường): như LamGon nhưng không lấp
@@ -921,14 +938,14 @@ namespace TKPCCC
                 {
                     Extents3d x;
                     try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
-                    if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]) continue;
+                    if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]) { n.NgoaiKhung++; continue; }
                 }
                 else if (n.Khung != null)
                 {
                     // Mốc A 18/12: cả bộ hồ sơ là MỘT block thì lọc cấp ngoài không bỏ được gì; lọc cả trong block (hộp WCS). Không có hộp: vẫn đọc như trước.
                     double[] x = null;
                     try { x = HopWcs(e.GeometricExtents, xf); } catch (System.Exception) { }
-                    if (x != null && (x[2] < n.Khung[0] || x[0] > n.Khung[2] || x[3] < n.Khung[1] || x[1] > n.Khung[3])) continue;
+                    if (x != null && (x[2] < n.Khung[0] || x[0] > n.Khung[2] || x[3] < n.Khung[1] || x[1] > n.Khung[3])) { n.NgoaiKhung++; continue; }
                 }
                 BlockReference br = e as BlockReference;
                 if (br != null)
