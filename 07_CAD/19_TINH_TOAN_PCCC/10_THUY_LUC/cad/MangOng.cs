@@ -98,7 +98,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double ChenhDau;                        // ĐỘ LỚN |Δz| tấm phun – tim ống (m); dấu theo Huong: xuống −, lên +, ngang 0 (PB tieu-chuan N18)
         public bool ZThatTuyetDoi;                     // Z thật (NguonZ "z", Position.Z) là cao độ tuyệt đối, không cộng CaoSan (PB cad N7)
         public bool NoiGiao = true;                    // hai ống cắt nhau cùng cao độ ⇒ nối tại giao (PB cad N6)
-        public bool LuonGiaiMang;                      // TL_PP_VONG: true ⇒ mọi khối vòng giải mạng toàn cục (không dùng quy ước ½ Q của B.2.12) — mục 4.3
+        public bool LuonGiaiMang;                      // TL_PP_VONG: true ⇒ mọi khối vòng giải mạng toàn cục; false (mặc định) ⇒ mọi cấu hình vòng ½ Q mỗi nửa (B.2.12 mở rộng, mục 4.3b)
         public HongTl Hong;                            // null = không họng
         public double QNgoai, TNgoaiH = 3;
         public int SoTruc = 1;                         // số trục cấp từ trạm bơm: 1 ⇒ mọi dòng VeBom cả Q; 2 ⇒ dòng không CaQ mang ½ Q [KBT:24] (PB tieu-chuan N6)
@@ -115,6 +115,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     public class KqDoan { public int Doan = -1; /* -1 = đoạn về bơm */ public string Nhan = ""; public int Dn; public double D, L, Kt = double.NaN, A = double.NaN,
         Q, V, DeltaP, DeltaZ, PDau, PCuoi; /* PDau: phía xa nguồn; ΔZ = (z_xa − z_gần)/100 MPa */ public bool NuaVong, Dung, VeBom, Hut;
         public int DuongVong; /* 0 = không; 1 | 2 = đường thứ mấy của khối vòng (mỗi đường ½ Q); một đoạn có thể có 2 dòng: dòng cung cụt + dòng đường 2 */
+        public int KhoiVong; /* 0 = không; dòng nửa vòng thuộc khối thứ mấy (KetQuaMang.NutKhoi[KhoiVong − 1]) — thuyết minh nhóm theo khối */
         public string CanCu = "", GhiChu = ""; }
     public class KetQuaMang
     {
@@ -127,6 +128,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public int NutE = -1, NutM = -1, NutS = -1;             // gốc phần sprinkler; nút n (đầu cung phía vùng, = m khi nối 1 điểm); nút ra của khối vòng vùng
         public int SoKhoiVong; public List<string> KhoiBo = new List<string>(); // số khối vòng trên đường cấp; mô tả khối vòng đã bỏ (Q = 0)
         public string CachGiai = "";                            // "cay" | "b212" | "giai_mang" (mục 4.3) — thuyết minh ghi điều khoản theo dạng
+        public List<int[]> NutKhoi = new List<int[]>();         // b212: mỗi khối vòng đã quy {n, x, số đoạn khối, loại 0 vòng đơn | 1 khối nhiều vòng | 2 x giữa vùng (n = x)} (mục 4.3b)
         public double SaiSoKiemCheo = double.NaN;               // |Q_CT(GGA) − Q_CT(đặc tính đóng)|/Q_CT khi kiểm chéo được (cây / B.2.12, cùng P0)
         public double PNguon, QNguon, PJ;                       // PJ: áp cuối đường ống về bơm, CHƯA cục bộ, CHƯA Z_bơm, CHƯA P_H (so với lõi TS)
         public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;

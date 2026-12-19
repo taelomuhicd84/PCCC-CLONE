@@ -21,7 +21,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly string[] LOAI_ONG_MA = { "khi_nuoc", "han_dien" };
         internal static readonly string[] PP_TON_THAT = { "Q²·L/(100·K_T) — Bảng B.2", "A·Q²·L/100 — Bảng B.1" };
         internal static readonly string[] CUC_BO = { "20 % dọc đường (B.3.13)", "Chi tiết (B.3.12)" };
-        internal static readonly string[] PP_VONG = { "B.2.12 (½ Q mỗi nửa) khi là vòng đơn, còn lại giải mạng", "Giải mạng mọi trường hợp (phân lưu thật)" };
+        internal static readonly string[] PP_VONG = { "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)", "Giải mạng mọi trường hợp (phân lưu thật)" };
         internal static readonly string[] VI_TRI_BDK = { "Tại trạm bơm", "Tại điểm nguồn quét" };
         internal static readonly string[] MACH = { "Chung", "Riêng" };
         internal static readonly string[] LOAI_NHA = { "Nhà ở / công cộng / sản xuất ≤ 50 m", "Nhà ở > 50 m", "Công cộng, sản xuất > 50 m", "Hầm đường bộ" };
