@@ -67,6 +67,7 @@ namespace TKPCCC
             public List<KeyValuePair<Point2d, double>> KhoangThang = new List<KeyValuePair<Point2d, double>>(); // tâm vế + diện tích tối đa của khoang thang không vùng (8(i))
             public List<string> BoKhoang = new List<string>();                 // "m²@x,y" mặt khoang thang đã bỏ ở MatKhoiCung (log bo_khoang_thang)
             public List<double[]> Dai8c = new List<double[]>();               // dải đầu khối 8c [x0, y0, x1, y1, ux, uy] (u: bề rộng dải, CatVongHanhLang)
+            public List<List<Point2d>> VongGoc = new List<List<Point2d>>();   // mặt vòng (MatGoc) đã sinh đường cắt / dải 8c: MatTrongKhungCo (review 3 K6)
             public double[] Khung;                                             // chỉ đọc trong khung (null: cả bản vẽ)               // đoạn cắt vòng hành lang (soát)
             public int NgoaiKhung;                                             // số đối tượng bỏ vì nằm ngoài Khung (0: khung đã trùm mọi thứ đọc được)
             public List<double[]> HopCua = new List<double[]>();              // hộp bao ký hiệu cửa [x0, y0, x1, y1]: block cửa, cung cánh rời
@@ -171,6 +172,7 @@ namespace TKPCCC
                 List<Point2d> trong = phong.Where(g => g != f && g.Min(q => q.X) >= fx0 && g.Max(q => q.X) <= fx1 && g.Min(q => q.Y) >= fy0 && g.Max(q => q.Y) <= fy1)
                     .Select(g => DiemTrongVong(g, eL)).Where(p => TrongDaGiac(f, p)).ToList();
                 if (trong.Count == 0) continue;
+                int kq0 = kq.Count, dai0 = n.Dai8c.Count;
                 // khối nằm hẳn trong mặt (có đỉnh ở trong, cách viền > 50 mm), gom cụm theo hộp chạm nhau
                 List<KhoiRan> dao = n.Khoi.Where(k => k.X0 >= fx0 && k.X1 <= fx1 && k.Y0 >= fy0 && k.Y1 <= fy1 && k.Vong[0].Any(q => TrongDaGiac(f, q) && CachVong(f, q) > e)).ToList();
                 List<double[]> cum = new List<double[]>();
@@ -272,6 +274,7 @@ namespace TKPCCC
                         }
                     }
                 }
+                if (kq.Count > kq0 || n.Dai8c.Count > dai0) n.VongGoc.Add(f);
             }
             return kq;
         }
@@ -357,12 +360,15 @@ namespace TKPCCC
 
         /// Khung tự đặt (NenKhoiQuanhDiem): mặt d của điểm p VÀ mặt gốc chứa p (trước cắt vòng hành lang / bỏ cầu 8c) nằm trọn trong khung co KC_CAU_MAX_M
         /// thì đối tượng bị lọc ngoài khung không đổi được d. Chỉ xét mặt sau cắt thì sai im lặng (review 2 nợ 1: hành lang vòng 200 m, vách chặn làn ngoài
-        /// khung bị lọc ⇒ máy cắt vòng ra 44,85 thay 694,44 m²). Bỏ cầu 8c chỉ nhập các mảnh trong dải của cùng mặt vòng nên mặt gốc che luôn.
+        /// khung bị lọc ⇒ máy cắt vòng ra 44,85 thay 694,44 m²). Cắt vòng / bỏ cầu 8c còn đổi được mặt KỀ mặt vòng (review 3 K6: khoang phụ sau cầu 8c là
+        /// mặt gốc riêng, nhập vào dải ra 63,93 thay 16,72): mặt vòng nào ra ngoài khung co mà hộp nới KC_CAU_MAX_M chạm hộp d thì cũng nới.
         static bool MatTrongKhungCo(NenKhoi n, Point2d p, List<Point2d> d)
         {
             double co = KC_CAU_MAX_M / n.M;
             Func<List<Point2d>, bool> trong = v => v.All(q => q.X >= n.Khung[0] + co && q.X <= n.Khung[2] - co && q.Y >= n.Khung[1] + co && q.Y <= n.Khung[3] - co);
             if (!trong(d)) return false;
+            double dx0 = d.Min(q => q.X), dy0 = d.Min(q => q.Y), dx1 = d.Max(q => q.X), dy1 = d.Max(q => q.Y);
+            if (n.VongGoc.Any(v => !trong(v) && v.Min(q => q.X) - co <= dx1 && v.Max(q => q.X) + co >= dx0 && v.Min(q => q.Y) - co <= dy1 && v.Max(q => q.Y) + co >= dy0)) return false;
             List<Point2d> g = MatNhoNhat(n.MatGoc, p);
             return g != null && trong(g);
         }

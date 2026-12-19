@@ -2651,7 +2651,18 @@ Kiem ($kks -and $kks.ok -eq $true -and $ms.Count -eq 2 -and $ms[0] -eq '586.04@1
 ('{"ops":[{"op":"tuong","p":[[0,0],[600000,0],[600000,10000],[0,10000]],"kin":true},{"op":"vung_tu_dong","p":[[10000,5000]],"cach":"khoi"},' +
  '{"op":"tuong","p":[[300000,100],[300000,9900]]},{"op":"vung_tu_dong","p":[[10000,5000]],"cach":"khoi"},' +
  '{"op":"vung_tu_dong","p":[[10000,5000]],"cach":"khoi","hop":[-1000,-1000,601000,11000]}]}') | Set-Content -Encoding ascii "$T\kc600.json"
-(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcv.dwg`"", 'PCCC_SPEC', "$T\kcv.json", '_.ERASE', 'ALL', '', 'PCCC_SPEC', "$T\kc600.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcv.scr"
+# (K6, review 3) K5 + khoang phu x 100..3900, y -5000..-600 ngan voi dai dau khoi bang cau bong (dau tuong cut 1,6 m): khoang phu la mat goc RIENG nen
+# soat mat goc khong che; o +- 30 m thay vong => 8c bo cau => nhap khoang vao dai 63,93. Mat vong ra ngoai khung co, hop cham d => noi; y het co "hop" 16,72.
+('{"ops":[{"op":"net","l":"TUONG","kin":true,"p":[[20000,-100],[4100,-100],[4100,-5200],[-100,-5200],[-100,12100],[20000,12100],[20000,11900],[100,11900],[100,-5000],[3900,-5000],[3900,100],[20000,100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[20000,-100],[20000,100],[199900,100],[199900,11900],[20000,11900],[20000,12100],[200100,12100],[200100,-100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[20000,2900],[3900,2900],[3900,9100],[20000,9100],[20000,8900],[4100,8900],[4100,3100],[20000,3100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[20000,2900],[20000,3100],[195900,3100],[195900,8900],[20000,8900],[20000,9100],[196100,9100],[196100,2900]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[119900,9000],[120100,9000],[120100,12000],[119900,12000]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[119900,0],[120100,0],[120100,3000],[119900,3000]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[0,-600],[1600,-600],[1600,-400],[0,-400]]},' +
+ '{"op":"vung_tu_dong","p":[[2000,-3000]],"cach":"khoi"},{"op":"vung_tu_dong","p":[[2000,-3000]],"cach":"khoi","hop":[-1000,-6000,201000,13000]}]}') | Set-Content -Encoding ascii "$T\kc6.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcv.dwg`"", 'PCCC_SPEC', "$T\kcv.json", '_.ERASE', 'ALL', '', 'PCCC_SPEC', "$T\kc600.json",
+  '_.ERASE', 'ALL', '', 'PCCC_SPEC', "$T\kc6.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcv.scr"
 $pkv = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcv.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcv.out.txt"
 if (-not $pkv.WaitForExit(180000)) { Stop-Process -Id $pkv.Id -Force; throw "accoreconsole qua 3 phut (review 2 no A): $T\kbkcv.out.txt" }
 $kkv = DocKq 'kcv'; $kk6 = DocKq 'kc600'
@@ -2662,6 +2673,10 @@ $m6 = @(if ($kk6) { @($kk6.vung_tu_dong) | ForEach-Object { "$($_.m2)" } })
 $l6 = @(if ($kk6) { @($kk6.loi) })
 Kiem ($kk6 -and $m6.Count -eq 2 -and $m6[0] -eq '5878.04' -and $m6[1] -eq '2938.04' -and $l6.Count -eq 1 -and $l6[0].i -eq 3 -and $l6[0].ly_do -match 'ch\u1ea1m m\u00e9p khung' -and $l6[0].ly_do -match '240 m quanh .*"hop"') `
   "No moc A review 2 (K1): sanh 600 m khung da trum het => 5878,04 khong loi; them vach x = 300 m => +- 240 m van cham mep bao loi thieu hop, khong ve; co hop 2938,04 (m2=$($m6 -join ' | '); loi=$($l6 | ForEach-Object { "$($_.i): $($_.ly_do)" }))"
+$kk7 = DocKq 'kc6'
+$m7 = @(if ($kk7) { @($kk7.vung_tu_dong) | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" } })
+Kiem ($kk7 -and $kk7.ok -eq $true -and $m7.Count -eq 2 -and $m7[0] -eq '16.72@100,-5000,3900,-600' -and $m7[1] -eq $m7[0]) `
+  "No moc A review 3 (K6): khoang phu sau cau 8c canh hanh lang vong, thieu hop noi khung khi mat vong ra ngoai khung co, y het co hop 16,72 m2 (m2=$($m7 -join ' | '))"
 # 19/12 no moc A (f) 4: moi ca bat dung mot diem sua cua moc A (da thu: bo diem sua tren ban chep ma thi ca LOI, 12_KET_QUA\KHOI_CUNG_12_12\no_A2).
 # (a') loc TRONG block (KhoiCung DocKhoi, sau > 0): phong 10 x 10 m trong block B1, B1 + net xa 2 km trong block B2 (mot doi tuong cap ngoai trum khung).
 #      Diem cach phong 400 m: co loc thi khung +- 30..240 m bo phong + net xa (NgoaiKhung > 0) nen loi ghi "240 m quanh ... hop"; khong loc thi khung
