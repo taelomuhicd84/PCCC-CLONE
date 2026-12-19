@@ -215,7 +215,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 "max(" + V(kq.Qct, 3) + " + " + V(kq.QVT, 3) + "; " + V(kq.Qyc, 3) + " + " + V(qhMin, 3) + ") + " + V(qThem, 3) + " + " + V(dv.QNgoai, 3) +
                 " = " + V(qTinh, 3) + " (nhánh thắng: " + nh + ")" +
                 (Math.Abs(qTinh - kq.Qbom) > 1e-9 ? "; bơm lấy Qbom lớn hơn của phương án đầu chủ đạo kia (nhánh " + kq.NhanhQbom + ", xem ghi chú phương án) [KBT:58]" : ""),
-                V(kq.Qbom, 3), "l/s", T + "B.3.8; [KBT:15, 25, 58]; " + H + "H.2.3");
+                V(kq.Qbom, 3), "l/s", T + "B.3.8; [KBT:15, 25, 58]; " + H + "H.2.3; Q_ngoài chỉ khi thuộc diện " + H + "2.3.1, Bảng C.1 (cộng đồng thời: H.1.5.3)");
             string n7 = "7. Bể";
             so.ThemBuoc(n7, "Thể tích nước chữa cháy", "W = 3,6·(t/60)·(Qbom − Q_ngoài) + 3,6·t_ngoài·Q_ngoài", "t phút; t_ngoài h; Q l/s",
                 "3,6·(" + G(dv.TPhut, 0) + "/60)·(" + V(kq.Qbom, 3) + " − " + V(dv.QNgoai, 3) + ") + 3,6·" + G(dv.TNgoaiH, 2) + "·" + V(dv.QNgoai, 3),

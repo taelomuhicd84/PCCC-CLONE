@@ -56,10 +56,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string Nhom = "", MoTa = ""; public double S = double.NaN, STt = double.NaN, N = double.NaN, IMin = double.NaN;
         public bool SuaR4;     // true = sửa L2–L6 + chọn số đầu Ω theo bố trí + bể theo Bảng 1 + không P_van (mục 4.11; UI mặc định true); ca vàng chạy false
         public bool CongPVan;  // chỉ khi SuaR4: true = cộng P_van ngoài 20 %; SuaR4 = false luôn cộng như TS
+        public List<string> CanhBaoVao = new List<string>();  // cảnh báo lúc đọc lưới (ThamSoTs.DocVao) — LoiTs chép vào kq.CanhBao
         public TsSoLieu SaoChep()
         {
             TsSoLieu s = new TsSoLieu();
             s.K = K; s.KGpm = KGpm; s.Q1 = Q1; s.QMin = QMin; s.Z = Z; s.PH = PH; s.QNgoai = QNgoai; s.PVan = PVan;
+            s.CanhBaoVao = new List<string>(CanhBaoVao);
             s.NhanhTrai = TsDoan.ChepDs(NhanhTrai) ?? new List<TsDoan>();
             s.NhanhPhai = TsDoan.ChepDs(NhanhPhai);
             s.OngChinh = TsDoan.ChepDs(OngChinh) ?? new List<TsDoan>();

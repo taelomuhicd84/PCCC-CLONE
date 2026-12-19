@@ -122,14 +122,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double qTrong = kq.Qbom - qn, tPhut = LoiTs.TPhutNhom(sl.Nhom);
                 if (double.IsNaN(tPhut)) tPhut = LoiTs.T_PHUT_MD;
                 so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6) + Q_ngoài", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
-                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; QCVN 10:2025 H.1.5.3; quy tắc người dùng QBmin [KBT:15]");
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; QCVN 10:2025/BCA H.1.5.3 (Q_ngoài chỉ khi thuộc diện 2.3.1, Bảng C.1); quy tắc người dùng QBmin [KBT:15]");
                 so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·(t/60)·Qbơm_trong + 3,6·t_ng·Q_ngoài", "Q — l/s; t — phút (Bảng 1); t_ng — h; W — m³",
                     "W = 3,6·(" + G(tPhut) + "/60)·" + V(qTrong, 4) + " + 3,6·" + G(LoiTs.T_NGOAI_H) + "·" + G(qn), V(kq.BeM3, 2), "m³", T + "B.3.15, B.3.16; QCVN 10:2025 H.1.3.3");
             }
             else
             {
                 so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6 + Q_ngoài)", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
-                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + " + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]");
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + " + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện QCVN 10:2025/BCA 2.3.1, Bảng C.1");
                 so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·Qbơm + 3,6·2·Q_ngoài (Excel mẫu)", "Q — l/s; W — m³",
                     "W = 3,6·" + V(kq.Qbom, 4) + " + 3,6·2·" + G(qn), V(kq.BeM3, 2), "m³", "lõi web (Excel mẫu)");
             }

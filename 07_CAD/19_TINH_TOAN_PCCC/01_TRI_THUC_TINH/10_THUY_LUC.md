@@ -87,8 +87,9 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_P_CB2 | Tổn thất cục bộ bộ điều khiển (van báo động, van cổng) | P_CB2 | MPa | Nhập | Thiếu khi Chi tiết | 0…2,5 | B.3.12 `[C44]`: công thức B.3.12 cho kết quả **m** ⇒ nhập **MPa = m/100**; ξ lấy từ tài liệu kỹ thuật |
 | TL_Z_BOM | Cao độ trục bơm so với ±0,000 | z_B | m | Mặc định | = cao độ sàn THẤP NHẤT đã quét; còn mặc định ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm" | −50…300 | B.3.9 "Z = H/100" `[C41]` |
 | TL_Z_NUOC | Mực nước thấp nhất trong bể | z_n | m | Mặc định | = z_B (P_H = 0); còn mặc định ⇒ CẢNH BÁO "chưa nhập mực nước thấp nhất" | −50…300 | B.3.9 P_H `[C41]` |
-| TL_Q_NGOAI | Lưu lượng chữa cháy ngoài nhà chung bơm | Q_ng | l/s | Mặc định | 0 | 0…500 | B.3.8 `[C40]` (chỉ khi chung bơm; cột áp tuyến ngoài nhà KHÔNG tính) |
-| TL_T_NGOAI | Thời gian chữa cháy ngoài nhà | t_ng | h | Mặc định | 3 (JSON `nguong.t_ngoai_nha_h`; ngoại lệ 2 h / … tự nhập) | 0…2 000 | H.1.3.3 `[C60]` |
+| TL_NGOAI_DIEN | Thuộc diện cấp nước chữa cháy ngoài nhà | — | — | Mặc định | Không. Có = loại nhà + quy mô có trong Bảng C.1 và KHÔNG được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m, đủ lưu lượng). Không mà Q_ng > 0 ⇒ Q_ng KHÔNG cộng + CẢNH BÁO; Có mà Q_ng = 0 ⇒ CẢNH BÁO | Có / Không | 2.3.1 `[C81]`, 2.3.2 `[C82]`, Bảng C.1 `[C83]` (9.3 #12) |
+| TL_Q_NGOAI | Lưu lượng chữa cháy ngoài nhà chung bơm | Q_ng | l/s | Mặc định | 0 | 0…500 | Q theo H.1.2 (Bảng H.2–H.4, `qcvn10-2025-phu-luc-h.md:12–90`); cộng vào Q bơm CHỈ khi TL_NGOAI_DIEN = Có — H.1.5.3 `[C84]`, B.3.8 `[C40]` (chung bơm; cột áp tuyến ngoài nhà KHÔNG tính) |
+| TL_T_NGOAI | Thời gian chữa cháy ngoài nhà | t_ng | h | Mặc định | 3 (JSON `nguong.t_ngoai_nha_h`); ngoại lệ tự nhập: 2 h (bậc I, II có khu vực hạng D, E), 1 h (Q_ng đến 15 l/s nhà F1–F4, đến 20 l/s nhà F5 — Q_ng ≤ 20 mà t > 1 ⇒ CẢNH BÁO) | 0…2 000 | H.1.3.3 `[C60]`, `[C85]` |
 | TL_VI_TRI_BDK | Vị trí bộ điều khiển (kiểm B.3.14) | — | — | Mặc định | "Tại trạm bơm" (áp sau bơm, thiên an toàn); + "Tại điểm nguồn quét" | danh sách | B.3.14 `[C45b]`; K8 |
 | TL_HONG_CO | Có họng nước chữa cháy | — | — | Bản vẽ | Có nếu quét được tủ | Có / Không | H.2.1 `[C61]` |
 | TL_HONG_MACH | Họng chung / riêng mạch sprinkler | — | — | Mặc định | Chung | Chung / Riêng | B.3.8 `[C40]`, 5.2.23 `[C4]`, H.2.15 `[C76]`; [KBT:25] |
@@ -151,7 +152,8 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TS_QMIN | Lưu lượng tối thiểu | Q_min | l/s | Nhập | bắt buộc | 0…500 | Bảng 1, 3; B.3.1 `[C30]` |
 | TS_Z | Áp do chênh cao đầu – trục bơm | Z | MPa | Nhập | bắt buộc | 0…2,5 | B.3.9 "Z = H/100" `[C41]` |
 | TS_PH | Áp đầu vào bơm | P_H | MPa | Nhập | 0 | 0…2,5 | B.3.9 `[C41]` |
-| TS_Q_NGOAI | Lưu lượng ngoài nhà chung bơm | Q_ng | l/s | Nhập | 0 | 0…500 | B.3.8 `[C40]` |
+| TS_NGOAI_DIEN | Thuộc diện cấp nước chữa cháy ngoài nhà | — | — | Nhập | Không (như TL_NGOAI_DIEN: Không mà Q_ng > 0 ⇒ không cộng + CẢNH BÁO) | Có / Không | 2.3.1 `[C81]`, 2.3.2 `[C82]`, Bảng C.1 `[C83]` |
+| TS_Q_NGOAI | Lưu lượng ngoài nhà chung bơm | Q_ng | l/s | Nhập | 0 | 0…500 | B.3.8 `[C40]`, H.1.5.3 `[C84]`; chỉ cộng khi TS_NGOAI_DIEN = Có |
 | TS_P_VAN | Tổn thất cụm van báo động | P_van | MPa | Nhập | rỗng | 0…2,5 | B.3.12 `[C44]` (catalogue); B.3.13 "bao gồm cả tổn thất trong bộ điều khiển" `[C45]` |
 | TS_CONG_P_VAN | Cộng P_van ngoài 20 % (chỉ khi Sửa R4) | — | — | Nhập | Không | Có / Không | B.3.13 `[C45]`; tập huấn C07 HCB2 (CNNV) |
 | TS_NHOM | Nhóm nguy cơ | — | — | Nhập | bắt buộc (1 · 2 · 3 · 4.1) | danh sách | Phụ lục A, Bảng 1 |
@@ -290,6 +292,11 @@ Mỗi dòng thẻ Về bơm: `Q_d = Q_nguồn` nếu 1 trục hoặc đoạn "c�
 ### Bước 11 — Lưu lượng bơm (B.3.8 + QBmin)
 `Qbom = max(Q_CT + QVT; Q_yc + QH,min) + Q_them + Q_ng` (l/s) — B.3.8 "Q = QCCTĐ + QTN" `[C40]`; quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25];
 Q_them = H.2.3 `[C66]`; Q_ng > 0 ⇒ CẢNH BÁO "cột áp tuyến ngoài nhà chưa tính". Nhiều phương án ⇒ bơm lấy max Qbom, max PB [KBT:58].
+**Q_ng chỉ cộng khi công trình THUỘC DIỆN** cấp nước chữa cháy ngoài nhà (người dùng chốt 18/12, 9.3 #12, #17): đối tượng theo Phụ lục C `[C81]` — Bảng C.1 `[C83]`
+(vd bệnh viện từ 5 tầng / 3 000 m², chợ hạng 1–2, trung tâm thương mại, nhà ga, khu dân cư, khu đô thị, khu công nghiệp…; nhà ngoài bảng ⇒ không thuộc diện); được miễn khi
+trụ cấp nước / bến lấy nước trong bán kính 400 m đủ lưu lượng `[C82]`. Cách cộng: Q_ng cộng SAU max (= cộng vào cả hai nhánh) vì nước ngoài nhà cấp ĐỒNG THỜI với
+các hệ thống trong nhà — H.1.5.3 "bảo đảm: thực hiện việc cấp nước chữa cháy từ trụ nước ngoài nhà và các hệ thống chữa cháy khác" `[C84]`. Chế độ tính nhanh tắt Sửa R4
+giữ cách web (Q_ng chỉ ở nhánh Q_min, bể 2 h) để khớp ca vàng.
 
 ### Bước 12 — Thể tích bể
 `W = 3,6·(t/60)·(Qbom − Q_ng) + 3,6·t_ng·Q_ng` (m³; t phút theo Bảng 1 — B.3.15 "phải tính thời gian chữa cháy theo Bảng 1" `[C46]`; họng cùng thời gian — B.3.16 `[C47]`,
@@ -475,6 +482,11 @@ TCVN 4513:1988 6.19 — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.m
 - `[C75]` QCVN 10:2025 H.2.12 — "Các họng nước chữa cháy được lắp đặt sao cho miệng họng nằm ở độ cao **1,20 m ± 0,15 m** so với mặt sàn" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:231`
 - `[C76]` QCVN 10:2025 H.2.15 — "Tại các khu vực được bảo vệ bằng hệ thống chữa cháy tự động, cho phép lắp đặt họng nước chữa cháy trong nhà trên các đường ống DN 65 hoặc lớn hơn, sau cụm van điều khiển của hệ thống sprinkler bằng nước." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:234`
 - `[C80]` TCVN 4513:1988 6.19 — "`h = Kp · q² · l`" … "| 50 mm | 0,012 |" … "| 66 mm | 0,00385 |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.md:6,18,19` (JSON `kp_voi`)
+- `[C81]` QCVN 10:2025/BCA 2.3.1 — "Đối tượng trang bị hệ thống cấp nước chữa cháy ngoài nhà được quy định tại Phụ lục C." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md:6`
+- `[C82]` QCVN 10:2025/BCA 2.3.2 — "Cho phép không trang bị hệ thống cấp nước chữa cháy ngoài nhà khi nhà, công trình nằm trong bán kính **400 m** tính từ trụ cấp nước chữa cháy hoặc từ bến lấy nước của các nguồn nước tự nhiên hoặc nhân tạo … và lưu lượng/trữ lượng nước chữa cháy bảo đảm theo quy định." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md:7`
+- `[C83]` QCVN 10:2025/BCA Bảng C.1 — "Bảng C.1 – Quy định về trang bị hệ thống cấp nước chữa cháy ngoài nhà" … "| 1 | Nhà khám, chữa bệnh, lưu trú bệnh nhân của bệnh viện | Cao từ 5 tầng trở lên hoặc tổng diện tích sàn từ 3 000 m² trở lên |" … "| 2 | Chợ hạng 1, chợ hạng 2, trung tâm thương mại | Không phụ thuộc vào quy mô |" … "| 10 | Khu dân cư trong đô thị và nông thôn; khu đô thị, khu nhà ở, khu công nghiệp, cụm công nghiệp, khu du lịch, khu nghiên cứu, đào tạo, khu thể dục, thể thao | Không phụ thuộc quy mô |" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md:57–72` (đủ 13 dòng + 3 chú thích)
+- `[C84]` QCVN 10:2025/BCA H.1.5.3 — "Thể tích nước chữa cháy trong bồn, bể phải được tính toán để bảo đảm: thực hiện việc cấp nước chữa cháy từ trụ nước ngoài nhà và các hệ thống chữa cháy khác; cung cấp cho các thiết bị chữa cháy chuyên dụng (sprinkler, drencher và tương tự) không có bể riêng; lượng nước tối đa cho sinh hoạt và sản xuất trong suốt quá trình chữa cháy." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:128`
+- `[C85]` QCVN 10:2025/BCA H.1.3.3 (ngoại lệ) — "Đối với nhà bậc chịu lửa I, II với kết cấu và lớp cách nhiệt làm từ vật liệu không cháy có các khu vực thuộc hạng nguy hiểm cháy D và E lấy là 2 h" … "Đối với các nhà có yêu cầu về lưu lượng cho cấp nước chữa cháy ngoài nhà quy định tại Bảng H.2, Bảng H.3, Bảng H.4 đến 15 L/s (cho nhà nhóm F1, F2, F3, F4) và đến 20 L/s (cho nhà nhóm F5) thì thời gian chữa cháy của chúng lấy là 1 h." — `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:102,106`
 - `[K1]` Quy tắc người dùng đã chốt (KHÔNG phải văn bản) — "H8 **Smin** (Bảng 1) và H9 **Stt** (diện tích tính toán THỰC TẾ = diện tích các đầu hoạt động bố trí trên bản vẽ) là hai số khác nhau" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:11`
 - `[K2]` Quy tắc người dùng đã chốt — "H13 **Ω = Stt / ntt,tk** (công thức, diện tích bảo vệ thực tế của 1 đầu), phải ≤ 12 m² (nhóm 1–3) hoặc ≤ 9 m² (nhóm 4–7)" … "H15 **q1min = Ω × imin**" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:13,14`
 - `[K3]` Quy tắc người dùng đã chốt — "**Qsp = Qmintt (H11)** (người dùng chốt 2026-11-05)" — `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md:15`
