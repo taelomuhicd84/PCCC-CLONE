@@ -1543,3 +1543,8 @@ vách ở x = 60 m ra 978,04 m² thay vì 586,04 (hồi quy của mốc A từ `
 chưa bắt điểm dừng `KhoiCung.cs`). Đính chính sổ: 6336,16 m² là phòng 80 m tính mép ngoài tường dày 200, không phải tường dày 400 (`d` > 350 không
 thành khối cứng từ luật 12/12, không hồi quy). Dừng 13:00: cửa sổ 5 giờ 98 % (review tốn ≈ 33 %); bản vá CHẶN 1 dở lưu
 `12_KET_QUA/KHOI_CUNG_12_12/no_A3/chan1_do.patch`, đã gỡ khỏi cây chung. Commit `f909f81`. Chi tiết: `TIEN_DO.md` mục "19/12 ~12:55".
+
+## 2026-12-19 chiều — file chung đổi do 19_TINH_TOAN_PCCC C5 (chi tiết `19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/LICH_SU.md`)
+`20_Tinh_PCCC` ra khỏi build (`build.bat` + glob `chay_thu`, `thu_mcp`, `thu_ban_quyen`; phần tích hợp 20_ chưa commit 14/12 sao lưu trong `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`);
+8 lệnh `PCCC_TINHTOAN`, `PCCC_TT_*` vào `DS_LENH` + `PackageContents.xml`; palette thêm phân hệ "Tính PCCC" (`PhanHe.TINH_PCCC`); `chay_thu.ps1` cuối gọi thêm 2 bộ thử 19_ (+2 dòng DAT,
+≈ 1,5 phút); `build.bat` chốt chặn worktree / Temp sửa `\\` cho `findstr` (bản cũ không khớp ⇒ build trong worktree từng chiếm liên kết `ApplicationPlugins`).
