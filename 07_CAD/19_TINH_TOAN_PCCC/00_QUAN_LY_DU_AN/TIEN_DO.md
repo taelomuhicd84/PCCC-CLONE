@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 mã xong 18/12, test tổng chạy lại 19/12)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -24,13 +24,22 @@ lưu ý đầu thuyết minh + bước kiểm bơm in cả MPa và m; ca vàng P
 1507 ca DAT, biên dịch OK, accoreconsole DAT, `thu_mcp` DAT, `npm test` 68/68, `chay_thu` đúng 6 LOI có sẵn; `kiem_lien_ket` cây chính 10 lỗi (đều skill phiên khác;
 chạy TRONG worktree thêm 2 lỗi đường dẫn worktree của skill này — bỏ qua); pytest 1 FAIL = `test_kiem_lien_ket` (cùng các lỗi có sẵn đó).
 
-**VIỆC KẾ = C2** (rồi C3, C4, C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**C2 MÃ XONG 18/12 (CHƯA COMMIT, nằm trong worktree `tinh-toan-pccc`, 8 file 19_)** — #12 + #17: nguyên văn đã có ở `01_TRI_THUC/08_CHUA_CHAY_NUOC/`
+(`qcvn10-2025-nuoc-chua-chay.md` 2.3.1 diện = Phụ lục C, 2.3.2 miễn 400 m, Bảng C.1; `qcvn10-2025-phu-luc-h.md` H.1.3.3, H.1.5.3). Tham số mới `TL_NGOAI_DIEN` /
+`TS_NGOAI_DIEN` (Có / Không, mặc định Không) ở `ThamSoTl.cs` / `ThamSoTs.cs`: Không ⇒ Q ngoài = 0 (tính nhanh: NaN để lưới giữ số nhập) + CẢNH BÁO "KHÔNG cộng";
+Có mà Q = 0 ⇒ CẢNH BÁO 2.3.2; Có, Q ≤ 20 l/s, t > 1 h ⇒ CẢNH BÁO H.1.3.3 (1 h). Tính nhanh có kênh `TsSoLieu.CanhBaoVao` (`KieuTs.cs`, `LoiTs` chép vào `kq.CanhBao`).
+#17 giữ `max(...) + Q_ng` (cộng cả hai nhánh) theo H.1.5.3; thuyết minh `TrinhBayTl/Ts` ghi căn cứ diện; nút ? `10_THUY_LUC.md` dòng TL/TS_NGOAI_DIEN, bước 11, `[C81]`–`[C85]`
+(script soát: 5/5 trích dẫn khớp nguyên văn). Ca thử mới trong `Thu10_LoiTs` (P-TL, P-TS). Test tổng (log `%TEMP%\tt_test_tong_1812e`): `thu_tinh_toan` TAT CA DAT
+**1516 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu`, `thu_mcp`, `kiem_lien_ket` bị ngắt do phiên chết 18/12 ⇒ CHẠY LẠI 19/12.
+**Còn của C2:** đọc kết quả bước 4–6 (lỗi chỉ được là danh sách CÓ SẴN ở trên) ⇒ commit trong worktree ⇒ merge như skill (`main` ff) ⇒ push `main` + nhánh ⇒ commit sổ sách.
+
+**VIỆC KẾ = C3** (rồi C4, C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
   #5: `LoiTs.M_MPA` 101,972 ⇒ 100 (hệ số chung 1 MPa = 100 m như `HongBom.M_MPA`); bước KẾT QUẢ CUỐI (PB, cột áp bơm, H bơm 65 %/140 %) in cả MPa và m;
   sửa ca vàng `Thu10_LoiTs` (số m lệch web ≈ 2 %: ghi rõ trong ca + nút ?); không sửa web (#6).
-- C2 — #12 + #17: tra NGUYÊN VĂN QCVN 10:2025/BCA (`01_TRI_THUC/` hoặc FP `laws_search` CSDL pccc) diện công trình phải có chữa cháy ngoài nhà và cách cộng Q ngoài
+- ~~C2~~ MÃ XONG (xem trên) — #12 + #17: tra NGUYÊN VĂN QCVN 10:2025/BCA (`01_TRI_THUC/` hoặc FP `laws_search` CSDL pccc) diện công trình phải có chữa cháy ngoài nhà và cách cộng Q ngoài
   vào Q bơm; plugin chỉ cộng `TL_Q_NGOAI` khi thuộc diện (tham số chọn "thuộc diện" + cảnh báo), nút ? ghi diện + căn cứ; thiếu nguyên văn ⇒ "CHƯA CÓ NGUYÊN VĂN".
 - C3 — #9: `QuetMangOng` đọc K theo thuộc tính block (đã có: K, K_FACTOR, HE_SO_K, K_GPM) ⇒ thêm đọc từ GHI CHÚ (chữ "K80", "K=5,6", "K 5.6" gần đầu / trong
   chú thích) ⇒ không có thì `TL_K` 5,6 + cảnh báo (đã có). UI `TrangThuyLuc`: KHU SỬA K (theo đầu / theo nhóm block), ghi XData phiên; ca thử + accoreconsole.
