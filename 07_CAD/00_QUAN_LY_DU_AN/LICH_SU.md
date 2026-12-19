@@ -1553,3 +1553,13 @@ khung khi mặt chạm dải 15 m sát mép (sảnh 100 m không `hop` = có `ho
 khoang phụ sau cầu `Dai8c` (K6: không `hop` 63,93 m², có `hop` 16,72) ⇒ nợ (f) 1 CHƯA chốt, giao phiên nhánh fresh. Ngữ cảnh phiên 61 % ⇒ dừng.
 `main` cục bộ sau `origin/main` (origin đổi file có diff chưa commit của phiên khác): đẩy bằng `merge-tree` + `commit-tree`, không đụng cây làm việc.
 Chi tiết: `TIEN_DO.md` mục "19/12 ~15:40".
+
+## 2026-12-19 (~16:15) — nợ mốc A (f) 1: CHẶN K6 ĐÃ ĐÓNG; review lần 4 CÒN 1 CHẶN (K7C / K7A) ⇒ dừng vá, chờ người dùng chọn cách
+
+Phiên nhánh fresh: `cad-lap-trinh` mới 1 lượt + `cad-review` mới lần 4 (phạm vi hẹp). Sửa (`ceb6efa`): `NenKhoi.VongGoc` (mặt vòng đã sinh đường
+cắt / dải `Dai8c`), `MatTrongKhungCo` nới khung khi mặt vòng ra ngoài khung co mà hộp nới 15 m giao hộp mặt điểm; ca K6 trong `chay_thu.ps1`
+(không `hop` = có `hop` = 16,72; trước 63,93 | 16,72). Cổng mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `TANG` / `DOI` / `NHAC`), `chay_thu.ps1`
+330 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 14 ca (agent và review chạy riêng, giống nhau). Review lần 4 còn 1 CHẶN chiều ngược:
+khung lọc mất thứ làm nên vòng (K7C tường đầu xa 200 m, K7A chữ `HANH LANG` ở 100 m: không `hop` 16,72, có `hop` 63,93) + 1 NÊN SỬA `NhapDaiMo`
+(N2, N3 lệch 0,4 m²) ⇒ nợ (f) 1 CHƯA chốt. Theo lời dặn không vá tiếp từng ca: ghi 4 cách xử lý (cảnh báo thay im lặng / vá theo láng giềng /
+"N = 2N" / buộc `hop`), hỏi người dùng. Tiêu chí "N = 2N" theo hình học không che K7C / K7A (chưa chạy). Chi tiết: `TIEN_DO.md` mục "19/12 ~16:15".

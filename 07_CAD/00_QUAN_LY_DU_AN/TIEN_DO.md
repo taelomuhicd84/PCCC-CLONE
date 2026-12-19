@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; 3 NÊN SỬA của review XONG 19/12 ~15:40; nợ (f) 1 đã vá 2 ca (sảnh, hành lang vòng), review lần 3 CÒN 1 CHẶN (K6 khoang sau cầu `Dai8c`; mục "19/12 ~15:40" dưới); VIỆC KẾ: đóng CHẶN K6 + review ⇒ D ⇒ B ⇒ E
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; 3 NÊN SỬA của review XONG 19/12 ~15:40; nợ (f) 1 đã vá 2 ca (sảnh, hành lang vòng), review lần 3 ra CHẶN K6 (khoang sau cầu `Dai8c`) ĐÃ ĐÓNG 19/12 ~16:15 (`ceb6efa`); review lần 4 CÒN 1 CHẶN (K7C / K7A: khung lọc mất thứ LÀM NÊN vòng) + 1 NÊN SỬA (N2 / N3) ⇒ DỪNG vá từng ca, CHỜ NGƯỜI DÙNG CHỌN cách xử lý khi thiếu `hop` (mục "19/12 ~16:15" dưới, điểm (e)); VIỆC KẾ: làm theo lựa chọn đó ⇒ D ⇒ B ⇒ E
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1 CÒN 1 CHẶN K6 của review lần 3: mục "19/12 ~15:40" dưới) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1: CHẶN K6 của review lần 3 ĐÃ ĐÓNG 19/12 ~16:15, review lần 4 CÒN 1 CHẶN K7C / K7A + 1 NÊN SỬA ⇒ nợ 1 CHƯA XONG, CHỜ NGƯỜI DÙNG CHỌN cách: mục "19/12 ~16:15" dưới) · C cổng hồi quy đa giác —
   **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -365,6 +365,41 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   cân nhắc đổi tiêu chí; (3) đo có / không `hop` trong CÙNG gói phải vẽ lên layer không phải nét kiến trúc (`PCCC_VUNG`), không thì op sau đọc vùng
   của op trước; (4) agent bị `TaskStop` vài giây sau khi nhận việc vẫn kịp sửa file: luôn `git status` phạm vi sau khi dừng; (5) `.git/index.lock` 0
   byte cũ > 1 giờ, không tiến trình `git.exe` nào sinh trước nó còn sống ⇒ khoá chết, xoá rồi commit.
+- 19/12 ~16:15 (phiên nhánh fresh; `cad-lap-trinh` MỚI 1 lượt ≈ 11 phút, `cad-review` MỚI lần 4 phạm vi hẹp ≈ 11 phút) — **CHẶN K6 ĐÃ ĐÓNG; review
+  lần 4 CÒN 1 CHẶN (K7C / K7A) + 1 NÊN SỬA (N2 / N3), cùng loại "không `hop` ≠ có `hop`, im lặng" ⇒ nợ (f) 1 CHƯA chốt; DỪNG vá từng ca, CHỜ NGƯỜI
+  DÙNG CHỌN cách ở (e)**:
+  (a) Sửa (commit `ceb6efa`): `KhoiCung.cs:70` trường `NenKhoi.VongGoc`; `:175`, `:277` `CatVongHanhLang` ghi mặt vòng (mặt TRƯỚC cắt) đã sinh đường
+  cắt hoặc dải `Dai8c`; `:363-371` `MatTrongKhungCo` trả sai khi có mặt vòng không nằm trọn khung co mà hộp bao của nó (nới 15 m) giao hộp bao mặt
+  điểm. `chay_thu.ps1:2653-2679` ca K6 (so chuỗi chặt). `NhanVung.cs` không đổi.
+  (b) Kiểm (agent + `cad-review` tự chạy lại, giống nhau; log `12_KET_QUA/KHOI_CUNG_12_12/no_A5/`): K6 không `hop` | có `hop` = 16,72 | 16,72 (trước
+  63,93 | 16,72); bỏ điểm sửa trên bản chép ngoài cây ⇒ K6 LỖI (`bo_g.log`); K5 694,44, K1, sảnh 586,04, `truonghoc` 280,32 (2,6 s) không đổi. Cổng
+  mã thoát 0 `TONG duyet: DAT 5 LOI 0 BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0` (83–84 giây), không dòng `TUT` / `TANG` / `DOI` / `NHAC` / `SO VUNG
+  MAY`; `chay_thu.ps1` 330 ĐẠT / 6 LỖI cũ (trùng tên `no_A4\thu.log`) / 5 BỎ QUA; `thu_mcp.ps1` `TAT CA DAT` 14 ca. **Baseline NAY 330 / 6 / 5.**
+  CHƯA: `thu_gui.ps1`, `build.bat`, UCS khác World, thời gian trên `hoanganh2`, 5 ca PDF.
+  (c) **CHẶN CÒN LẠI (review lần 4, `no_A5/review4.md`; dựng lại các ca bằng `no_A5/rv4_do.ps1`)** `KhoiCung.cs:371`: điều kiện mới chỉ xét vòng mà
+  bản dựng TRONG KHUNG đã nhận; khung lọc mất thứ LÀM NÊN vòng thì `VongGoc` rỗng, không nới. K7C (K6 bỏ 2 vách x = 120 m, tường đầu xa hành lang x
+  199,9..200,1 m là đối tượng riêng; điểm `[2000,-3000]`): không `hop` 16,72 `ok:true`, có `hop` 63,93. K7A (làn 3,3 m, vòng chỉ nhận nhờ chữ `HANH
+  LANG` ở `[100000,1500]`): 16,72 | 63,93. NÊN SỬA `KhoiCung.cs:453-465` `NhapDaiMo` (dải ô mở nhập hay không tuỳ mặt bên kia cầu): N2 400 | 400,4;
+  N3 400,4 | 400 (lệch 0,4 m²). Theo đọc mã, lỗi có từ mốc A, không phải hồi quy của lượt này (chưa chạy trên `e031afa`). GHI CHÚ: lỗi ± 240 m thêm
+  một ca hợp lệ bị báo thiếu `hop` (phòng cách hành lang vòng thật ≤ 15 m, vòng vươn > 225 m; chưa dựng ca); K7B (khối giữa vẽ 3 đối tượng) CÓ `hop`
+  ra 16,72 thay 63,93 (ngoài nợ này, chưa truy nguyên nhân).
+  (d) Vì sao DỪNG vá: 4 vòng review ra 5 biến thể (không mặt ⇒ mặt chạm mép ⇒ mặt bị cắt vòng ⇒ khoang sau cầu `Dai8c` ⇒ vòng không được nhận).
+  Gốc: kết quả vùng phụ thuộc thứ KHÔNG cục bộ (hành lang có khép vòng không, chữ tên gian, diện tích phòng kề), khung tự đặt nào cũng có ca lệch.
+  Tiêu chí "khung N = khung 2N" (đề xuất ở mục 15:40) theo hình học KHÔNG che K7C / K7A: vật quyết định ở 100–200 m, khung ± 30 và ± 60 m cùng
+  không thấy ⇒ hai kết quả bằng nhau ⇒ vẫn trả 16,72; chỉ che N2 / N3 (vật ở 50–60 m). Lập luận trên số đo của review, CHƯA chạy.
+  (e) **Các cách, người dùng chọn**: (1) [phiên điều phối khuyên] giữ khung như nay, bỏ "im lặng": thiếu `hop` mà còn đối tượng bị lọc (`NgoaiKhung
+  > 0`) ⇒ kết quả kèm cảnh báo "khung tự đặt N m, có `hop` có thể ra khác"; nơi gọi tự động (mốc B, lệnh giao diện) luôn truyền `hop` = tờ / tầng;
+  vài dòng mã, không thêm thời gian chạy; không bảo đảm bằng nhau. (2) Vá theo láng giềng (review 4): `MatTrongKhungCo` soát mặt gốc bên kia mọi cầu
+  trên biên mặt điểm, `null` hoặc ra ngoài khung co ⇒ nới; che K6, K7C, K7A, N2, N3; giá: phòng có cửa ra hành lang dài nới khung thường xuyên (chậm
+  hơn, dễ gặp lỗi ± 240 m ở bản nhiều tờ), phải đo trên bản thật trước; còn hở lý thuyết (cầu cách mặt điểm một mặt trung gian). (3) "N = 2N": + 1
+  lần dựng nền mỗi lần thiếu `hop`, không che K7C / K7A. (4) Thiếu `hop` ⇒ báo lỗi, buộc nơi gọi truyền `hop` (đúng tuyệt đối, đổi hành vi nơi gọi).
+  (f) Git: `main` cục bộ vẫn SAU `origin/main`, đẩy như mục 15:40 (f).
+- VIỆC KẾ (19/12 ~16:15): (1) người dùng chọn cách ở (e) ⇒ phiên nhánh fresh làm theo (`cad-lap-trinh` MỚI + `cad-review` MỚI phạm vi hẹp; ca K7C,
+  K7A, N2, N3 lấy từ `no_A5/rv4_do.ps1`, thêm vào `chay_thu.ps1`); đạt mới ghi "nợ mốc A — XONG" ở Sổ mốc + `LICH_SU.md`. (2) Mốc D ((5b) + (6) mục
+  "16/12 tối") ⇒ B ⇒ E.
+  Bài học lượt này: (1) một lượt sửa + review hẹp tốn 12 % cửa sổ 5 giờ (45 ⇒ 57 %), ngữ cảnh phiên điều phối 28 ⇒ 37 %; (2) brief review hỏi thẳng
+  "còn biến thể nào, nghi thì dựng ca chạy thật" ⇒ 11 phút ra 4 ca có số đo; (3) trước khi nhận một tiêu chí mới, thử nó trên giấy với các ca review
+  vừa ra ("N = 2N" rớt K7C ngay từ hình học, khỏi tốn một lượt agent).
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy
