@@ -123,6 +123,7 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1`: plugin + `PCCC_SPEC`, không cần mở AutoCAD.
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\thu_mcp.ps1`: máy chủ MCP + hàng đợi + plugin, không cần mở AutoCAD.
 - Cả hai phải ra `TAT CA DAT`.
+- `node 07_CAD\04_KIEM_THU\cong_vung.cjs` (từ gốc repo, ≈ 90 giây, không cần mở AutoCAD): cổng hồi quy đa giác nhận vùng gian phòng. So vùng máy với `04_KIEM_THU/cong_vung/dap_an.json` (nhóm `duyet` = đích người dùng duyệt, nhóm `chup` = ảnh chụp kết quả máy); mã thoát 1 khi IoU một vùng tụt quá 0,005, số vùng máy / vùng thừa tăng, ảnh chụp đổi, ca chưa lưu `iou`, hoặc accoreconsole không ra kết quả / kết quả lỗi / bị cắt. Chạy khi sửa lõi nhận vùng; thiếu DWG mẫu thì ca đó `BO QUA`. Cờ: `--tu_thu` (thử logic, không cần AutoCAD), `--ghi_iou` / `--ghi_chup` (ghi lại IoU đã đo / ảnh chụp vào đáp án, CHỈ sau khi người xem kết quả).
 
 ## Dùng
 1. Chạy `07_CAD\build.bat`, rồi `07_CAD\cai_dat.bat` MỘT lần (liên kết bundle để AutoCAD tự nạp mỗi lần mở; gỡ bằng `07_CAD\cai_dat.bat /go` trong cmd / PowerShell thường: sandbox của Claude không đi qua và không xoá được liên kết này).

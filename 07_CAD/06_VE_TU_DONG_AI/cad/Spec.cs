@@ -854,8 +854,10 @@ namespace TKPCCC
             }
             else if (gi == "vung")
             {
-                // Vùng = polyline kín, mặc định trên layer PCCC_VUNG: diện tích m2, hộp bao, đỉnh (tối đa 12).
+                // Vùng = polyline kín, mặc định trên layer PCCC_VUNG: diện tích m2, hộp bao, đỉnh (tối đa 12, "dinh" = tổng;
+                // "du_dinh":true trả đủ đỉnh cho cổng so đa giác 04_KIEM_THU/cong_vung.cjs).
                 double m = HeSoMet(g.Db);
+                int toiDa = LayCo(o, "du_dinh", false) ? int.MaxValue : 12;
                 foreach (Entity e in Loc(g, l ?? "PCCC_VUNG", hop, h, cat))
                 {
                     Polyline pl = e as Polyline;
@@ -863,9 +865,11 @@ namespace TKPCCC
                     if (++n > DOC_TOI_DA) continue;
                     Extents3d x = pl.GeometricExtents;
                     List<object> dinh = new List<object>();
-                    for (int i = 0; i < pl.NumberOfVertices && i < 12; i++) { Point2d q = pl.GetPoint2dAt(i); dinh.Add(new double[] { Lt(q.X), Lt(q.Y) }); }
-                    ds.Add(new Dictionary<string, object> { { "h", pl.Handle.ToString() }, { "m2", Math.Round(pl.Area * m * m, 2) },
-                        { "hop", new double[] { Lt(x.MinPoint.X), Lt(x.MinPoint.Y), Lt(x.MaxPoint.X), Lt(x.MaxPoint.Y) } }, { "p", dinh } });
+                    for (int i = 0; i < pl.NumberOfVertices && i < toiDa; i++) { Point2d q = pl.GetPoint2dAt(i); dinh.Add(new double[] { Lt(q.X), Lt(q.Y) }); }
+                    Dictionary<string, object> v = new Dictionary<string, object> { { "h", pl.Handle.ToString() }, { "m2", Math.Round(pl.Area * m * m, 2) },
+                        { "hop", new double[] { Lt(x.MinPoint.X), Lt(x.MinPoint.Y), Lt(x.MaxPoint.X), Lt(x.MaxPoint.Y) } }, { "p", dinh } };
+                    if (pl.NumberOfVertices > toiDa) v["dinh"] = pl.NumberOfVertices;
+                    ds.Add(v);
                 }
             }
             else if (gi == "chu")

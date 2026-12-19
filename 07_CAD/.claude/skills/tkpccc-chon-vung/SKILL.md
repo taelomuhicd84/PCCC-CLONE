@@ -56,7 +56,8 @@ description: Chọn / nhận vùng gian phòng cho rải báo cháy trong plugin
 
 **Mốc C — cổng hồi quy (trước (5b))**: đáp án đa giác người dùng duyệt (JSON) + MỘT script so IoU vào `04_KIEM_THU/`; một lệnh in bảng khớp / lệch
 (đích: karaoke T1 14/14, L1 14/14, Hoàng Yến 23/26, HA2 13/14, nhà phố 7/9); DWG khách không commit, thiếu file thì bỏ qua ca; tách ca "người dùng
-duyệt" khỏi ca chụp trạng thái.
+duyệt" khỏi ca chụp trạng thái. ĐANG DỞ 18/12: lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` (từ gốc repo, 78 giây) chạy được; còn siết + review,
+xem "Bài học mốc C" và `TIEN_DO.md` mục "18/12 ~16:05".
 
 **Mốc D — việc dở (5b), (6)**: `00_QUAN_LY_DU_AN/TIEN_DO.md` mục "16/12 tối" (trường học 40 ⇒ 37, P.giặt, Hoàng Gia T3, karaoke SV T1; review mốc
 `ee48eb8`..HEAD).
@@ -105,6 +106,28 @@ duyệt" khỏi ca chụp trạng thái.
 - Ca thử "mã cũ treo" làm lần chạy "trước" dừng tại đó (bộ thử `throw` khi quá giờ): so ca chỉ tới ca đó, phần sau lấy từ lần "vá".
 - Agent nền bị ngắt vì phiên tắt: kiểm log 0 byte + không còn tiến trình `accoreconsole` / `powershell chay_thu`, rồi `SendMessage` tới agentId để nó
   làm tiếp với ngữ cảnh cũ (rẻ hơn mở agent mới).
+- Lượt 4 (18/12 13:55, mốc A XONG): kb5 = 2 đối tượng, khung 298 × 1172 m ⇒ phép chặn `PCCC_RAI` gõ tay chỉ còn > 25 000 đối tượng, KHÔNG chặn theo
+  cạnh khung. Baseline `chay_thu.ps1` máy không Python: 319 ĐẠT / 6 LỖI cũ / 5 BỎ QUA, tới hết file (máy có Python: 5 ca PDF phải chạy thật).
+- Spec chứa đường dẫn repo có dấu: bộ thử ghi `-Encoding utf8` (plugin đọc `Encoding.UTF8`, nhận BOM); `-Encoding ascii` biến dấu thành `?`.
+- Đính chính dòng "mã cũ treo" ở trên: ca "Moc A (b)" trên HEAD dừng vì kịch bản hết câu trả lời ở dấu nhắc (HEAD chưa có câu hỏi hạn giờ), không phải
+  mã treo. Ca thử mới phải bắt được đúng điểm sửa: thử bằng cách bỏ điểm sửa xem ca có LỖI không (review 18/12: bỏ 7 điểm `KiemEsc` mới ca vẫn ĐẠT).
+- Khung tự đặt ± 30 m khi thiếu `hop` ĐỔI kết quả với phòng có tường cách điểm bấm > 30 m (review 18/12): "không đổi kết quả" phải thử cả phòng lớn,
+  không chỉ 8 bản train. `KiemEsc` ném giữa vòng có đối tượng `Explode` ⇒ phải try/finally `Dispose`. Nợ review mốc A: `TIEN_DO.md` mục 18/12 (f).
+- Review cuối mốc (Fable, tự chạy lại bộ thử) tốn ≈ 10 % cửa sổ 5 giờ, agent viết mã ≈ 3 %: cửa sổ ≥ 85 % thì ghi sổ + commit TRƯỚC khi mở review.
+
+## Bài học mốc C (18/12, mốc còn dở)
+- Cổng: `04_KIEM_THU/cong_vung.cjs` + `04_KIEM_THU/cong_vung/dap_an.json` (nhóm `duyet` = đích người dùng, nhóm `chup` = máy 18/12 chưa ai xem). Đuôi
+  `.cjs` vì `package.json` gốc đặt `"type":"module"`. Thiếu DWG ⇒ `BO QUA`. Cờ `--tu_thu`, `--dll <file>`, `--ghi_chup`.
+- `doc gi:"vung"` chỉ trả 12 đỉnh: so đa giác phải gọi `du_dinh:true` (`Spec.cs`), không thì IoU sai với vùng nhiều đỉnh.
+- Số đích trong sổ (14 / 14 / 23 / 13 / 7) đo bằng tiêu chí cũ của `train/dich.py` (|m²| ≤ 0,05 + hộp bao ≤ 60 mm), KHÔNG phải IoU: không có ngưỡng IoU
+  chung nào tái hiện đủ 5 số. Đừng chỉnh ngưỡng cho trúng số, đừng sửa đích cho khớp máy: báo nguyên số + khoảng hở IoU.
+- Số khớp trùng đích chưa chắc cùng nghĩa: nhà phố 7/9 ở ngưỡng 0,9 có tính P.giặt (IoU 0,933, lệch đã biết), tiêu chí cũ nay ra 6/9. Phải in từng vùng.
+- Ngưỡng lỏng (0,9) không bắt hồi quy < 10 %: cổng hồi quy phải lưu IoU từng vùng đã đo và báo khi tụt (> 0,005), nhóm `chup` so chặt (≥ 0,995).
+- Phiên điều phối mở đã 31 % ngữ cảnh (công cụ + luật nạp sẵn); một lượt agent + đọc `ban.js`, `dich.py`, đuôi `*_8ban.txt` đưa lên 46 %. Giao agent tự
+  dò công cụ cũ, phiên điều phối chỉ đọc sổ + skill; không in đuôi file `*_8ban.txt`.
+- Phiên khác thuật lời người dùng: ghi sổ kèm phiên nguồn, kiểm bằng `search_session_transcripts` (tìm nguyên văn câu); không ghi "người dùng duyệt"
+  như thể gõ ở phiên mình.
+- Log `chay_thu.ps1` ghi bằng `*>` của PowerShell là UTF-16: đếm bằng `Get-Content | Select-String -CaseSensitive '\bDAT\b'`, `grep` không đọc được.
 
 ## Không làm
 `TraceBoundary` trong lõi; đổi lõi; luật mới theo riêng một bản vẽ; đổi hình cầu khép (chỉ gắn cờ nghi); commit file của phiên khác đang dở trên cây

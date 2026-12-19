@@ -30,7 +30,7 @@ if (Test-Path $PLG) {
     if ((Test-Path "$PLG\$ten") -and -not ($lk | Where-Object { $_ -like "$ten|*" })) { throw "$PLG\$ten la thu muc that (khong phai lien ket): AutoCAD cua lan thu se nap ban do. Doi cho tam roi chay lai." }
   }
 }
-$T = Join-Path $env:TEMP ('tkpccc_gui_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$T = Join-Path 'C:\TKPCCC_THU' ('tkpccc_gui_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory "$T\b" | Out-Null
 Copy-Item "$B\TKPCCC.Cad.dll", "$B\TKPCCC.UI.dll", "$B\vat_tu.json", "$B\ky_hieu.json", "$B\khoang_cach_rai.json", "$B\chon-loai-dau-bao.md" "$T\b"
 # 17/11: YouTube, Bot chat la 2 plugin rieng (bundle rieng): nap tu ban chep, mo bang lenh rieng.
