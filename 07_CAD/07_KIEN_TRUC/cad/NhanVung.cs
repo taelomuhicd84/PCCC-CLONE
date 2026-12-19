@@ -402,14 +402,22 @@ namespace TKPCCC
                 if (chuThich) n.DemChuThich++;
                 n.ChiCua = chiCua;
                 n.TrongCua = cuCua || blockCua || chuThich;
-                foreach (DBObject x in con)
+                try
                 {
-                    Entity c = x as Entity;
-                    if (c != null) ThuNet(n, c, lop, net, mau, sau + 1, ra);
-                    x.Dispose();
+                    foreach (DBObject x in con)
+                    {
+                        Entity c = x as Entity;
+                        if (c != null) ThuNet(n, c, lop, net, mau, sau + 1, ra);
+                        x.Dispose();
+                    }
                 }
-                n.ChiCua = cu;
-                n.TrongCua = cuCua;
+                finally
+                {
+                    // KiemEsc ném giữa đệ quy: phần Explode chưa duyệt không Dispose thì finalizer dọn ngoài luồng chính, AutoCAD có thể sập.
+                    foreach (DBObject x in con) if (!x.IsDisposed) x.Dispose();
+                    n.ChiCua = cu;
+                    n.TrongCua = cuCua;
+                }
                 return;
             }
             // Karaoke 123 tầng 2 (23/11): dấu X lỗ thông tầng vẽ trên layer trục -> gom nét xiên để nhận ô X, không làm tường.

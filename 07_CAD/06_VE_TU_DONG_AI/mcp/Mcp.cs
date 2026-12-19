@@ -194,17 +194,21 @@ namespace TKPCCC
                 }
                 if (DateTime.UtcNow > han)
                 {
+                    // Gói trước chiếm luồng chính thì timer của Cau.cs không kêu, plugin không tự báo được: còn file trong "dang" thì bảo AI chờ, đừng gửi lại.
+                    bool dangChay = false;
+                    try { dangChay = Directory.GetFiles(HangDoi.Dang, "*.json").Length > 0; } catch (Exception) { }
+                    const string choGoi = "AutoCAD đang chạy gói trước, chưa xong. Chờ nó xong (xem dòng lệnh AutoCAD hoặc gọi cad_tt) rồi mới gọi lại; đừng gửi lại ngay.";
                     // Chưa ai nhận: rút việc lại để nó không chạy muộn sau khi đã báo lỗi.
                     try
                     {
                         if (File.Exists(fVao))
                         {
                             File.Delete(fVao);
-                            return "AutoCAD đang bận (dở lệnh khác hoặc đang mở hộp thoại) nên chưa nhận việc. Kết thúc lệnh trong AutoCAD rồi gọi lại.";
+                            return dangChay ? choGoi : "AutoCAD đang bận (dở lệnh khác hoặc đang mở hộp thoại) nên chưa nhận việc. Kết thúc lệnh trong AutoCAD rồi gọi lại.";
                         }
                     }
                     catch (Exception) { }
-                    if (DateTime.UtcNow > han.AddSeconds(30)) return "Quá thời gian chờ AutoCAD trả kết quả; kiểm tra dòng lệnh AutoCAD.";
+                    if (DateTime.UtcNow > han.AddSeconds(30)) return dangChay ? choGoi : "Quá thời gian chờ AutoCAD trả kết quả; kiểm tra dòng lệnh AutoCAD.";
                 }
                 Thread.Sleep(100);
             }

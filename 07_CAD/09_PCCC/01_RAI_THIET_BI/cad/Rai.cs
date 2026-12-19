@@ -1332,6 +1332,13 @@ namespace TKPCCC
             // Bước 1: vùng chọn chưa có PCCC_VUNG -> chỉ nhận + vẽ vùng rồi dừng. Bước 2: đã có PCCC_VUNG (kể cả vùng sửa / vẽ tay) -> hỏi xác nhận rồi rải theo đó.
             // Câu xác nhận thay chỗ câu nét phân vùng mẫu (có vùng thì không dựng mặt, nét mẫu vô nghĩa): kịch bản cũ trả Enter ở đó vẫn khớp.
             ObjectId[] idsChon = qr.Value.GetObjectIds();
+            // Mốc A 18/12 (review: chặn ngay sau khi chọn, trước khi quét vùng / dầm trên cả vùng chọn). Đếm đối tượng cấp ngoài: một block cả bộ hồ sơ vẫn lọt, hạn giờ + Esc giữ.
+            if (idsChon.Length > RAI_TAY_MAX_DOI_TUONG)
+            {
+                ed.WriteMessage("\n[TKPCCC] Vùng chọn quá lớn (> " + RAI_TAY_MAX_DOI_TUONG
+                    + " đối tượng): quét từng tầng (khung W quanh một mặt bằng) rồi chạy lại. Bản vẽ không đổi.");
+                return;
+            }
             List<ObjectId> vungCo = VungTrongChon(db, idsChon);
             bool chiVung = vungCo.Count == 0 && !RaiMotBuoc();
             if (vungCo.Count > 0)
@@ -1518,12 +1525,6 @@ namespace TKPCCC
             double wTay = khungTay == null ? 0 : (khungTay[2] - khungTay[0]) * m, hTay = khungTay == null ? 0 : (khungTay[3] - khungTay[1]) * m;
             ed.WriteMessage("\n[TKPCCC] " + idsChon.Length + " đối tượng, khung " + Math.Round(wTay) + " × " + Math.Round(hTay) + " m, Esc = dừng");
             // Không chặn theo cạnh khung: nhà xưởng (kb5, 2 block, khung 298 × 1172 m) rải xong ≈ 10 s; thời gian đã có hạn giờ + Esc giữ.
-            if (idsChon.Length > RAI_TAY_MAX_DOI_TUONG)
-            {
-                ed.WriteMessage("\n[TKPCCC] Vùng chọn quá lớn (> " + RAI_TAY_MAX_DOI_TUONG
-                    + " đối tượng): quét từng tầng (khung W quanh một mặt bằng) rồi chạy lại. Bản vẽ không đổi.");
-                return;
-            }
             // Hạn giờ như gói spec (hanChot); TKPCCC_HAN_RAI_GIAY chỉ cho kiểm thử (âm = hết hạn ngay). Mỗi lần người dùng trả lời dấu nhắc thì tính lại từ đầu (giờ nghĩ không tính).
             double hanS;
             if (!double.TryParse(Environment.GetEnvironmentVariable("TKPCCC_HAN_RAI_GIAY") ?? "", NumberStyles.Float, CultureInfo.InvariantCulture, out hanS) || hanS == 0) hanS = HAN_SPEC_S;
@@ -1562,9 +1563,10 @@ namespace TKPCCC
             };
             giaHan();
             try { RaiLoi(t); }
-            catch (System.Exception)
+            catch (System.Exception ex)
             {
-                if (Environment.TickCount - hanChot > 0)
+                // Chỉ lỗi hạn giờ của KiemEsc đổi thành câu "quá giờ"; Esc, lỗi thật ném ra sau hạn giữ nguyên (review mốc A).
+                if (ex.Message.StartsWith("gói spec chạy quá", StringComparison.Ordinal))
                     throw new System.Exception("quá giờ: PCCC_RAI chạy quá " + hanS.ToString(CultureInfo.InvariantCulture) + " giây nên đã dừng, bản vẽ không đổi: quét từng tầng (khung nhỏ hơn)");
                 throw;
             }

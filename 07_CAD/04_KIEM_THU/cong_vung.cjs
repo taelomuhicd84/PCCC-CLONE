@@ -10,11 +10,11 @@
 //   --tu_thu: chi chay phep tu thu.  --ghi_chup: ghi lai da giac nhom chup = ket qua may hien tai (chi khi nguoi dung xem DOI va chap nhan).
 //   --ghi_iou: ghi lai "iou", "thua", "n_may" nhom duyet = do hien tai (chi khi TANG / sua plugin co chu y; KHONG doi dich).
 //   Co ca khong ket qua / loi / bi cat => khong ghi gi ca; co TUT / DOI van ghi (nguoi chu dong nhan so moi), in ten ca doi.
-// Thieu DWG => BO QUA. Thu muc chay: C:\TKPCCC_THU\tkpccc_cong_vung (thu muc tin cay, accoreconsole chi NETLOAD duoc tu C:\TKPCCC_THU).
+// Thieu DWG => BO QUA. Thu muc chay: %TKPCCC_THU%\tkpccc_cong_vung (thu muc tin cay, accoreconsole chi NETLOAD duoc tu do; khong dat bien thi C:\TKPCCC_THU).
 const fs = require('fs'), cp = require('child_process'), path = require('path');
 const GOC = path.resolve(__dirname, '..', '..'), FDA = path.join(__dirname, 'cong_vung', 'dap_an.json');
 const ACAD = process.env.ACAD_DIR || 'C:\\Program Files\\Autodesk\\AutoCAD 2021', FW = process.env.WINDIR + '\\Microsoft.NET\\Framework64\\v4.0.30319';
-const T = 'C:\\TKPCCC_THU\\tkpccc_cong_vung', BUOC = 1; // mm: buoc hang quet tinh dien tich giao
+const T = path.join(process.env.TKPCCC_THU || 'C:\\TKPCCC_THU', 'tkpccc_cong_vung'), BUOC = 1; // mm: buoc hang quet tinh dien tich giao
 const NG_CHUP = 0.995, NG_TUT = 0.005, NG_YEU = 0.99;
 
 // shortcut: dien tich lay mau theo hang ngang cach BUOC mm (doan x chinh xac): moi canh ngang sai toi BUOC / H (H = chieu cao phong theo Y, mm),

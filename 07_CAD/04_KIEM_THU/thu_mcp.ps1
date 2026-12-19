@@ -7,7 +7,7 @@ $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $GOC = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 # Moi thu muc so 07_CAD\NN_TEN la mot hang muc tinh nang (26/11): cad\*.cs -> TKPCCC.Cad.dll, ui\*.cs -> TKPCCC.UI.dll (nhu build.bat). Nhom linh vuc (09_PCCC\NN_*) gom ca cap con.
 $CS_CAD = @(Get-ChildItem "$GOC\07_CAD\??_*\cad\*.cs", "$GOC\07_CAD\??_*\??_*\cad\*.cs" | ForEach-Object FullName); $CS_UI = @(Get-ChildItem "$GOC\07_CAD\??_*\ui\*.cs", "$GOC\07_CAD\??_*\??_*\ui\*.cs" | ForEach-Object FullName)
-$T = Join-Path 'C:\TKPCCC_THU' ('tkpccc_mcp_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+$T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_mcp_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $T | Out-Null
 
 & "$FW\csc.exe" /nologo /target:exe /codepage:65001 /out:"$T\TKPCCC.Mcp.exe" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll `
@@ -103,6 +103,20 @@ try {
     if ($viec) { Move-Item $viec.FullName "$T\hd\ra\"; [void]$mcp2.StandardOutput.ReadLineAsync().Wait(15000) }
   }
   finally { $mcp2.StandardInput.Close(); if (-not $mcp2.WaitForExit(5000)) { $mcp2.Kill() } }
+
+  # No moc A (f) 3: goi truoc chiem luong chinh (file nam trong "dang", timer Cau.cs khong keu) thi het gio phai bao "dang chay goi truoc", rut viec khoi "vao".
+  '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
+  '{"ops":[{"op":"dem"}]}' | Set-Content -Encoding ascii "$T\hd\dang\goi_truoc.json"
+  $psi.EnvironmentVariables['TKPCCC_CAD_CHO_GIAY'] = '1'
+  $mcp3 = [Diagnostics.Process]::Start($psi)
+  try {
+    $b = [Text.Encoding]::UTF8.GetBytes((@{ jsonrpc = '2.0'; id = 7; method = 'tools/call'; params = @{ name = 'cad_chay'; arguments = @{ ops = @(@{ op = 'dem' }) } } } | ConvertTo-Json -Depth 20 -Compress) + "`n")
+    $mcp3.StandardInput.BaseStream.Write($b, 0, $b.Length); $mcp3.StandardInput.BaseStream.Flush()
+    $t3 = $mcp3.StandardOutput.ReadLineAsync()
+    $tx = if ($t3.Wait(15000)) { [string]($t3.Result | ConvertFrom-Json).result.content[0].text } else { 'khong tra loi' }
+    Kiem ($tx -match 'AutoCAD \u0111ang ch\u1ea1y g\u00f3i tr\u01b0\u1edbc' -and @(Get-ChildItem "$T\hd\vao\*.json").Count -eq 0) "het gio khi con goi trong 'dang': bao dang chay goi truoc, rut viec ($($tx.Length) ky tu)"
+  }
+  finally { $mcp3.StandardInput.Close(); if (-not $mcp3.WaitForExit(5000)) { $mcp3.Kill() }; Remove-Item "$T\hd\dang\goi_truoc.json" -ErrorAction SilentlyContinue }
 }
 finally { $mcp.StandardInput.Close(); if (-not $mcp.WaitForExit(5000)) { $mcp.Kill() } }
 "Thu muc thu: $T"

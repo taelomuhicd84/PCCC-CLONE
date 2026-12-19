@@ -264,6 +264,42 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   thì ghi lý do. Mốc mã đã dò: `KiemEsc` / `hanChot` `05_NEN_TANG/cad/Lenh.cs:119-130` (KHÔNG sửa file này), lọc khung `DocKhoi` `KhoiCung.cs:937-949`,
   `VungTaiDiem` `NhanVung.cs:3528`. Xong khi: cổng mã thoát 0, `chay_thu.ps1` không thêm lỗi so 321 / 6 / 5 (ca mới +ĐẠT), `thu_mcp.ps1` `TAT CA
   DAT`, đổi `thu_gui.ps1` thì chạy nó khi không có AutoCAD mở, review 0 CHẶN, ghi sổ, commit, push ⇒ D ⇒ B ⇒ E.
+- 19/12 ~13:20 (phiên điều phối nợ mốc A lượt 2; `cad-lap-trinh` một lượt ≈ 40 phút, bị ngắt 11:51 vì phiên tắt rồi `SendMessage` làm tiếp; `cad-review`
+  MỘT lần) — **nợ (f) 2–5 + 2 ghi chú `Rai.cs`: XONG MÃ + KIỂM, review 0 CHẶN; nợ (f) 1: review ra 1 CHẶN (xem (e), (g))**:
+  (a) Nợ 2 (`07_KIEN_TRUC/cad/NhanVung.cs` ~405-420 `ThuNet`): vòng duyệt đối tượng `Explode` nằm trong try/finally, finally `Dispose` cái chưa
+  `IsDisposed` và trả lại `ChiCua` / `TrongCua`; kết quả nhận vùng không đổi. Nợ 3 (`06_VE_TU_DONG_AI/mcp/Mcp.cs` ~195-212): MCP hết giờ mà
+  `HangDoi.Dang` còn `*.json` thì trả "AutoCAD đang chạy gói trước, chưa xong. Chờ nó xong (...) rồi mới gọi lại; đừng gửi lại ngay."; KHÔNG đụng
+  `Cau.cs`; +1 ca `thu_mcp.ps1` ~105-118. Nợ 5: biến môi trường `TKPCCC_THU` (không đặt = `C:\TKPCCC_THU`) ở `chay_thu.ps1:12`, `thu_mcp.ps1:10`,
+  `thu_gui.ps1:33`, `cong_vung.cjs:13,17`; tài liệu = chú thích ASCII `chay_thu.ps1:11` (không có `04_KIEM_THU/README.md`).
+  (b) Nợ 4 (`chay_thu.ps1` mục "No moc A (f) 4", giữ ca (a), (b) cũ, thêm 4 ca): (a') lọc khung trong block lồng; (b') điểm dừng MỚI của mốc A —
+  KHÔNG dùng hạn 0,05 s như sổ yêu cầu (điểm dừng cũ đầu `MatChon` bắt trước) mà block 6 cấp 3·10^7 nét + hạn 3 s, ≈ 30 s; (c') `PCCC_DIENTICH` +
+  `Vung` rồi `doc` `PCCC_VUNG` (1 vùng 96,04 m²); (d') `PCCC_RAI` chọn 25 001 đối tượng bị từ chối. Phép bỏ điểm sửa trên bản chép
+  `C:\TKPCCC_THU\noA2_bo_*`: cả 4 ca + ca `thu_mcp` đều LỖI khi bỏ (log `12_KET_QUA/KHOI_CUNG_12_12/no_A2/bo_*.log`, `mcp_bo_m.log`; script
+  `bo_diem_sua.ps1`, `thu_ca.ps1`, `chep_goc.ps1`, `build_goc.ps1`, `chay_bo.ps1` cùng thư mục).
+  (c) 2 ghi chú `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` ĐÃ sửa: ~1565-1570 chỉ lỗi hạn giờ của `KiemEsc` ("gói spec chạy quá...") mới đổi thành "quá
+  giờ", Esc + lỗi thật giữ nguyên câu; ~1334-1341 phép chặn > 25 000 lên ngay sau `GetSelection`. Ngưỡng VẪN đếm đối tượng cấp ngoài (đếm trong block
+  phải đọc cả block, chậm): giữ, lý do ghi ở chú thích mã.
+  (d) Kiểm (agent chạy, `cad-review` tự chạy lại, hai lần giống nhau; log `no_A2/`): cổng mã thoát 0 `TONG duyet: DAT 5 LOI 0 BO QUA 0 | chup: GIU 12
+  DOI 0 BO QUA 0` (98 giây / 89 giây), không dòng `TUT` / `TANG` / `DOI` / `NHAC` / `SO VUNG MAY`; `chay_thu.ps1` 325 ĐẠT / 6 LỖI / 5 BỎ QUA (≈ 5
+  phút; 6 tên LỖI trùng `no_A\thu.log`; +4 ca mới); `thu_mcp.ps1` `TAT CA DAT` 12 ca; `thu_gui.ps1` (agent chạy lúc không có `acad.exe`) `TAT CA DAT`
+  28 — chạy bằng bundle CŨ (không `build.bat`) nên chỉ kiểm đường dẫn nợ 5, CHƯA kiểm `Mcp.exe` mới trên AutoCAD thật. **Baseline máy này NAY 325 / 6 /
+  5, `thu_mcp` 12 ca.** CHƯA kiểm: `TKPCCC_THU` khác mặc định; nhánh "lỗi thật sau khi hết hạn" của `Rai.cs`; lọc block xoay / tỉ lệ; 5 ca PDF.
+  (e) `cad-review` (chi tiết `12_KET_QUA/KHOI_CUNG_12_12/no_A2/review.md`): **CHẶN 1 (nợ 1)** `KhoiCung.cs:362` `NenKhoiQuanhDiem` chỉ nới khung khi
+  điểm KHÔNG có mặt ⇒ mặt có nhưng SAI: sảnh 100 × 10 m (`tuong` `kin`), vách `[[60000,100],[60000,9900]]`, `vung_tu_dong` `p:[[10000,5000]]`
+  `cach:"khoi"` không `hop` ra 978,04 m² `ok:true`; đúng là 586,04 (có `hop`; mã trước mốc A `a92b36ad` cũng 586,04; `76bbcb5` ra 978,04) = hồi quy
+  của mốc A. Sửa: mặt có hộp bao không nằm trọn trong khung co 15 m (`KC_CAU_MAX_M`) thì cũng nới + 1 ca bằng spec này. **NÊN SỬA**: (2) `Mcp.cs:199`
+  mọi `*.json` trong `dang` đều tính, không ai dọn `dang` ⇒ AutoCAD tắt giữa gói thì mọi lần hết giờ sau báo "đang chạy gói trước" mãi; (3)
+  `Mcp.cs:211` việc đã nhận quá hạn + 30 s: file trong `dang` là CHÍNH gói này mà câu bảo "chờ rồi gọi lại" ⇒ AI gửi lại, vẽ hai lần (theo đọc mã); (4)
+  ca (b') chỉ bắt điểm dừng `NhanVung.cs:355`, 6 điểm dừng `KhoiCung.cs` (`:390`, `:923`, `:1472`, `:1521`, `:1952`, `:1974`) bỏ cả vẫn ĐẠT (ca chạy
+  `cach_vung` = `"cu"`) ⇒ thêm lượt `cach_vung = khoi`. **GHI CHÚ** (8 mục trong file): `Rai.cs:1515-1524` + đầu `RaiLoi` trước hạn giờ chỉ 15–47 ms
+  (không phải chỗ chậm; lệnh dừng 7,3 s sau khi vào `MatChon` dù hạn 3 s, chưa xác định dòng); `KhoiChuThich` `NhanVung.cs:401` chạy trước `try`
+  (lỗi thật ở đó vẫn rò); ca "Moc A (b)" in "khung 0 × 0 m" mà regex vẫn ĐẠT; (b') phụ thuộc tốc độ máy (sai về phía LỖI); `TU_VUNG.md:48` (2 bản)
+  chưa có `hop` / ± 30–240 m (mốc E).
+  (f) Soát thêm nợ 1: (1) CÓ đổi — điểm `[10000,5000]` một mình 978,04, gói cùng điểm buộc nới ± 60 m ra 586,04 (nền rộng mới đúng = CHẶN 1). (2)
+  ĐÍNH CHÍNH sổ: không hồi quy; `d:400` / `d:350` lỗi "không có mặt kín" kể cả có `hop`, giống nhau ở cây làm việc, `76bbcb5`, `a92b36ad` — luật 12/12
+  `KC_DAY_MAX_M = 0.35` (`KhoiCung.cs:17`); 6336,16 = 79,6² là phòng 80 m tính MÉP NGOÀI tường dày 200 (hoặc `cach:"cu"`), câu "(= tường dày 400)" ở
+  mục 18/12 (f) 1 và 19/12 ~10:45 (c) SAI. Thời gian nới khung đo 1 bản thật (`hoanganh2/ha.dwg`): 15,9 s so với 10,3 s, không quá hạn.
+  (g) ĐANG LÀM (13:20, cùng phiên, cùng 2 agent): sửa CHẶN 1 + NÊN SỬA 2–4 rồi `cad-review` soát lại. Mã nợ 2–5 đã commit TRƯỚC lượt sửa này.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy
