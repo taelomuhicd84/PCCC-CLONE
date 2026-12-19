@@ -1553,3 +1553,8 @@ khung khi mặt chạm dải 15 m sát mép (sảnh 100 m không `hop` = có `ho
 khoang phụ sau cầu `Dai8c` (K6: không `hop` 63,93 m², có `hop` 16,72) ⇒ nợ (f) 1 CHƯA chốt, giao phiên nhánh fresh. Ngữ cảnh phiên 61 % ⇒ dừng.
 `main` cục bộ sau `origin/main` (origin đổi file có diff chưa commit của phiên khác): đẩy bằng `merge-tree` + `commit-tree`, không đụng cây làm việc.
 Chi tiết: `TIEN_DO.md` mục "19/12 ~15:40".
+
+## 2026-12-19 chiều — file chung đổi do 19_TINH_TOAN_PCCC C5 (chi tiết `19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/LICH_SU.md`)
+`20_Tinh_PCCC` ra khỏi build (`build.bat` + glob `chay_thu`, `thu_mcp`, `thu_ban_quyen`; phần tích hợp 20_ chưa commit 14/12 sao lưu trong `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`);
+8 lệnh `PCCC_TINHTOAN`, `PCCC_TT_*` vào `DS_LENH` + `PackageContents.xml`; palette thêm phân hệ "Tính PCCC" (`PhanHe.TINH_PCCC`); `chay_thu.ps1` cuối gọi thêm 2 bộ thử 19_ (+2 dòng DAT,
+≈ 1,5 phút); `build.bat` chốt chặn worktree / Temp sửa `\\` cho `findstr` (bản cũ không khớp ⇒ build trong worktree từng chiếm liên kết `ApplicationPlugins`).
