@@ -34,6 +34,8 @@ Lỗi CÓ SẴN được chấp nhận (cập nhật mỗi lần đổi): đoạ
 2. Trong worktree: `git merge --no-ff main` ⇒ chạy test tổng trên kết quả merge.
 3. Đạt ⇒ ở cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ cập nhật file của nhánh; file dở của phiên khác giữ nguyên) ⇒ push `main` + nhánh.
 4. Rồi mới commit sổ sách ở cây chính, `git add` đúng đường dẫn `07_CAD/19_TINH_TOAN_PCCC/...` + skill này.
+5. Push `main` bị từ chối (phiên khác vừa push) mà file dở của phiên khác trùng file upstream sửa: `git diff -- <file> > patch` (scratchpad),
+   `git checkout -- <file>`, `git merge origin/main`, `git apply patch` — KHÔNG dùng stash (chung mọi phiên). Upstream mới ⇒ merge lại vào worktree, test lại bước biên dịch + `chay_thu` + `thu_mcp`.
 
 ## Thêm phép tính mới (06–18 theo `19/README.md`)
 Thư mục `19/NN_TEN/{cad,ui}` · `01_TRI_THUC_TINH/NN_TEN.md` theo khuôn `00_MAU_TRI_THUC.md` (= nội dung nút ?) · bảng số `03_DU_LIEU_TINH/*.json` có nguyên văn ·
@@ -46,6 +48,6 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
 - Chưa tích hợp file chung 07_CAD (chờ người dùng): `DS_LENH`, `PackageContents.xml` 7 lệnh, `build.bat` chép `tinh_toan`, `kiem_lien_ket` loại `04_KIEM_THU_TINH`
   (`KE_HOACH_THUY_LUC.md` mục 9.2). 8 cảnh báo "lệnh chưa khai" của `kiem_lien_ket` là do việc này.
 - Đổi số vào ca mẫu / hệ số làm lệch ca vàng `Thu10_LoiTs` (generator tsx 08/12 đã mất, C1 18/12): chạy `thu_tinh_toan.ps1 -PhepTinh 10`, gom dòng `LOI … (thuc=, mong=)`,
-  lấy số mới từ lõi TS bằng `node_modules/.bin/tsx` (script trong scratchpad, import đường dẫn TUYỆT ĐỐI tới `04_BACKEND/shared/src/thuy_luc`), thay bằng script có kiểm
+  lấy số mới từ lõi TS bằng `node_modules/.bin/tsx` (script trong scratchpad, import đường dẫn TUYỆT ĐỐI tới `04_BACKEND/shared/src/thuy_luc.ts` (import bỏ đuôi .ts)), thay bằng script có kiểm
   |số mới − C#| < 1e-9; số mét (PB_m, HMin150, HMax0, cột PB_m C3) = số TS × 100/101,972 vì plugin 1 MPa = 100 m (web 101,972).
 - `kiem_lien_ket` chạy TRONG worktree báo thêm 2 lỗi "đường dẫn worktree không tồn tại" của skill này: bỏ qua, chạy ở cây chính để đếm lỗi.

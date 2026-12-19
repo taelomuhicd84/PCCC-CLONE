@@ -2,13 +2,13 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 mã xong 18/12, test tổng chạy lại 19/12)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`))
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
 **Đang ở đâu:** đợt THỦY LỰC + SƠ ĐỒ KHÔNG GIAN (`05_NEN_TANG_TINH` + `10_THUY_LUC`) **ĐÃ MERGE vào `main` 18/12 tối** (fast-forward tới `2cb964c`, 52 file trong 19_;
 trước đó merge `main` vào nhánh trong worktree rồi test tổng). Mã viết xong, review 2 vòng, 0 CHẶN. Người dùng đã chốt 17 câu 9.3 (18/12 tối) ⇒ đợt C dưới.
-- Mã: `main` `07_CAD/19_TINH_TOAN_PCCC/`. Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc` = `4687bb0`) GIỮ để viết mã tiếp khi phiên
+- Mã: `main` `07_CAD/19_TINH_TOAN_PCCC/`. Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc` = `b4d8719`) GIỮ để viết mã tiếp khi phiên
   báo cháy đang sửa cây chính; trước khi viết: trong worktree `git merge main`.
 - Lệnh trong plugin (build `main` tự gom 19_): `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`
   (chưa khai `DS_LENH` / `PackageContents.xml`: việc tích hợp 9.2).
@@ -24,14 +24,13 @@ lưu ý đầu thuyết minh + bước kiểm bơm in cả MPa và m; ca vàng P
 1507 ca DAT, biên dịch OK, accoreconsole DAT, `thu_mcp` DAT, `npm test` 68/68, `chay_thu` đúng 6 LOI có sẵn; `kiem_lien_ket` cây chính 10 lỗi (đều skill phiên khác;
 chạy TRONG worktree thêm 2 lỗi đường dẫn worktree của skill này — bỏ qua); pytest 1 FAIL = `test_kiem_lien_ket` (cùng các lỗi có sẵn đó).
 
-**C2 MÃ XONG 18/12 (CHƯA COMMIT, nằm trong worktree `tinh-toan-pccc`, 8 file 19_)** — #12 + #17: nguyên văn đã có ở `01_TRI_THUC/08_CHUA_CHAY_NUOC/`
+**C2 XONG 19/12** (`868a0bd` + merge `b4d8719`, `main` + nhánh `tinh-toan-pccc`) — #12 + #17: nguyên văn có sẵn ở `01_TRI_THUC/08_CHUA_CHAY_NUOC/`
 (`qcvn10-2025-nuoc-chua-chay.md` 2.3.1 diện = Phụ lục C, 2.3.2 miễn 400 m, Bảng C.1; `qcvn10-2025-phu-luc-h.md` H.1.3.3, H.1.5.3). Tham số mới `TL_NGOAI_DIEN` /
-`TS_NGOAI_DIEN` (Có / Không, mặc định Không) ở `ThamSoTl.cs` / `ThamSoTs.cs`: Không ⇒ Q ngoài = 0 (tính nhanh: NaN để lưới giữ số nhập) + CẢNH BÁO "KHÔNG cộng";
-Có mà Q = 0 ⇒ CẢNH BÁO 2.3.2; Có, Q ≤ 20 l/s, t > 1 h ⇒ CẢNH BÁO H.1.3.3 (1 h). Tính nhanh có kênh `TsSoLieu.CanhBaoVao` (`KieuTs.cs`, `LoiTs` chép vào `kq.CanhBao`).
-#17 giữ `max(...) + Q_ng` (cộng cả hai nhánh) theo H.1.5.3; thuyết minh `TrinhBayTl/Ts` ghi căn cứ diện; nút ? `10_THUY_LUC.md` dòng TL/TS_NGOAI_DIEN, bước 11, `[C81]`–`[C85]`
-(script soát: 5/5 trích dẫn khớp nguyên văn). Ca thử mới trong `Thu10_LoiTs` (P-TL, P-TS). Test tổng (log `%TEMP%\tt_test_tong_1812e`): `thu_tinh_toan` TAT CA DAT
-**1516 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT; `chay_thu`, `thu_mcp`, `kiem_lien_ket` bị ngắt do phiên chết 18/12 ⇒ CHẠY LẠI 19/12.
-**Còn của C2:** đọc kết quả bước 4–6 (lỗi chỉ được là danh sách CÓ SẴN ở trên) ⇒ commit trong worktree ⇒ merge như skill (`main` ff) ⇒ push `main` + nhánh ⇒ commit sổ sách.
+`TS_NGOAI_DIEN` (Có / Không, mặc định Không): Không ⇒ Q ngoài = 0 + CẢNH BÁO "KHÔNG cộng"; Có mà Q = 0 ⇒ CẢNH BÁO 2.3.2; Có, Q ≤ 20 l/s, t > 1 h ⇒ CẢNH BÁO H.1.3.3.
+Kênh `TsSoLieu.CanhBaoVao`; #17 giữ `max(...) + Q_ng` theo H.1.5.3; nút ? `[C81]`–`[C85]`. Test: `thu_tinh_toan` **1516 ca** DAT, `thu_cad_tinh` DAT (log `%TEMP%\tt_test_tong_1812e`);
+trên kết quả merge `main` mới (log `%TEMP%\tt_test_tong_1912a`): `bien_dich_thu` OK, `chay_thu` đúng 6 LOI có sẵn, `thu_mcp` DAT. `kiem_lien_ket` cây chính 12 lỗi đều skill phiên khác
+(`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2; lỗi `thuy_luc` của skill này đã sửa). Lưu ý: `chay_thu` có ca thời gian `Ban ve that test bao chay.dwg dung phong < 15 s` thỉnh thoảng
+trượt sát ngưỡng (15006 ms lần 19/12 sáng; chạy lại DAT) — của báo cháy, không do 19_.
 
 **VIỆC KẾ = C3** (rồi C4, C5). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
@@ -39,7 +38,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
   #5: `LoiTs.M_MPA` 101,972 ⇒ 100 (hệ số chung 1 MPa = 100 m như `HongBom.M_MPA`); bước KẾT QUẢ CUỐI (PB, cột áp bơm, H bơm 65 %/140 %) in cả MPa và m;
   sửa ca vàng `Thu10_LoiTs` (số m lệch web ≈ 2 %: ghi rõ trong ca + nút ?); không sửa web (#6).
-- ~~C2~~ MÃ XONG (xem trên) — #12 + #17: tra NGUYÊN VĂN QCVN 10:2025/BCA (`01_TRI_THUC/` hoặc FP `laws_search` CSDL pccc) diện công trình phải có chữa cháy ngoài nhà và cách cộng Q ngoài
+- ~~C2~~ XONG (xem trên) — #12 + #17: tra NGUYÊN VĂN QCVN 10:2025/BCA (`01_TRI_THUC/` hoặc FP `laws_search` CSDL pccc) diện công trình phải có chữa cháy ngoài nhà và cách cộng Q ngoài
   vào Q bơm; plugin chỉ cộng `TL_Q_NGOAI` khi thuộc diện (tham số chọn "thuộc diện" + cảnh báo), nút ? ghi diện + căn cứ; thiếu nguyên văn ⇒ "CHƯA CÓ NGUYÊN VĂN".
 - C3 — #9: `QuetMangOng` đọc K theo thuộc tính block (đã có: K, K_FACTOR, HE_SO_K, K_GPM) ⇒ thêm đọc từ GHI CHÚ (chữ "K80", "K=5,6", "K 5.6" gần đầu / trong
   chú thích) ⇒ không có thì `TL_K` 5,6 + cảnh báo (đã có). UI `TrangThuyLuc`: KHU SỬA K (theo đầu / theo nhóm block), ghi XData phiên; ca thử + accoreconsole.

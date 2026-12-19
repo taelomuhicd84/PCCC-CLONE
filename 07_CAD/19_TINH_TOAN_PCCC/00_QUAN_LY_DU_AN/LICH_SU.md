@@ -151,4 +151,7 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Nút ? `10_THUY_LUC.md`: dòng TL/TS_NGOAI_DIEN, TL/TS_Q_NGOAI, TL_T_NGOAI (ngoại lệ), bước 11, trích dẫn `[C81]`–`[C85]` (script soát: 5/5 khớp nguyên văn).
   `KE_HOACH_THUY_LUC.md`: bảng tham số 3.9 + ghi "ĐÃ LÀM" dưới chốt #12/#17.
 - Test (log `%TEMP%\tt_test_tong_1812e`): `thu_tinh_toan` TAT CA DAT 1516 ca (+9 ca P-TL / P-TS mới); `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT.
-  Phiên 18/12 chết giữa `chay_thu` ⇒ 19/12 chạy lại `chay_thu`, `thu_mcp`, `kiem_lien_ket`; commit + merge sau khi đạt.
+  Phiên 18/12 chết giữa `chay_thu` ⇒ 19/12: commit nhánh `868a0bd` (push), sổ sách `d9a17bd`; remote `main` có 2 commit báo cháy mới ⇒ merge ở cây chính
+  (README `07_CAD` dở của phiên khác: lưu patch, trả file, merge, áp lại — không dùng stash chung) ⇒ `ddb6493`; worktree merge `main` ⇒ `b4d8719`; test trên kết quả merge
+  (`%TEMP%\tt_test_tong_1912a`): `bien_dich_thu` OK, `chay_thu` đúng 6 LOI có sẵn, `thu_mcp` DAT (lần chạy trước merge có thêm 1 LOI thời gian `dung phong 15006 ms`
+  sát ngưỡng 15 s của báo cháy, lần sau DAT); `kiem_lien_ket` 13 ⇒ 12 lỗi (sửa đường dẫn `thuy_luc.ts` trong skill này). `main` ff ⇒ `b4d8719`, push.
