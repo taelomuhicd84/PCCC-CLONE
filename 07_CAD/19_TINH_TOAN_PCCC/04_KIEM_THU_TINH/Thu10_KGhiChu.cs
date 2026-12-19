@@ -38,7 +38,7 @@ public class Thu10_KGhiChu
         k.Dung("KC \"Đầu phun sprinkler K=5,6\" không là NHÃN (là ghi chú chung)", double.IsNaN(KGhiChu.DocNhan("Đầu phun sprinkler K=5,6")));
         k.Dung("KC \"K2000\" ngoài miền", double.IsNaN(KGhiChu.DocNhan("K2000")));
 
-        k.So("KC tên block \"SPR_K80_DOWN\"", KGhiChu.DocTen("SPR_K80_DOWN"), L(80), TOL);
+        k.So("KC tên block \"SPRINKLER-K80-DOWN\"", KGhiChu.DocTen("SPRINKLER-K80-DOWN"), L(80), TOL);
         k.So("KC tên block \"DAU PHUN K5.6\"", KGhiChu.DocTen("DAU PHUN K5.6"), G(5.6), TOL);
         k.Dung("KC tên block \"SPRINKLER\" không K", double.IsNaN(KGhiChu.DocTen("SPRINKLER")));
         k.Dung("KC tên block \"SPK-K2\" không K", double.IsNaN(KGhiChu.DocTen("SPK-K2")));

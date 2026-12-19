@@ -1,6 +1,6 @@
 // K đầu phun đọc từ CHỮ trên bản vẽ (KE_HOACH_THUY_LUC 9.3 #9, người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì
 // mặc định K 5,6 + cảnh báo"). Mã THUẦN (thử ngoài CAD). Thứ tự nguồn K của một đầu: XData "k" > thuộc tính block > NHÃN chữ sát đầu ("K80",
-// "K=5,6", "K 5.6 gpm") > TÊN BLOCK ("SPR_K80") > GHI CHÚ CHUNG có chữ sprinkler / đầu phun (một giá trị duy nhất) > TL_K (cảnh báo K11).
+// "K=5,6", "K 5.6 gpm") > TÊN BLOCK ("SPRINKLER-K80") > GHI CHÚ CHUNG có chữ sprinkler / đầu phun (một giá trị duy nhất) > TL_K (cảnh báo K11).
 // Sửa tay ở thẻ Đầu phun (K) thắng tất cả (PhienThuyLuc.SuaK). Số trần đoán đơn vị như Bang7336.DocK(.., true): < 2 TCVN B.2.2, 2…< 30 gpm, ≥ 30 l/(min·bar^0,5).
 using System;
 using System.Collections.Generic;
@@ -39,7 +39,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return m.Success && R_TRONG.Matches(s).Count == 1 ? Doi(m) : double.NaN;
         }
 
-        /// Tên block có cụm K đứng riêng ("SPR_K80_DOWN", "DAU PHUN K5.6") ⇒ K; không có hoặc nhiều giá trị khác nhau ⇒ NaN.
+        /// Tên block có cụm K đứng riêng ("SPRINKLER-K80-DOWN", "DAU PHUN K5.6") ⇒ K; không có hoặc nhiều giá trị khác nhau ⇒ NaN.
         public static double DocTen(string ten)
         {
             List<double> ds = CacK(Chuan(ten));

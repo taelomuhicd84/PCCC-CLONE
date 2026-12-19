@@ -43,7 +43,7 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   1. Sửa tay ở thẻ **Đầu phun (K)** (`TL_SUA_K`); 2. XData `k` (`PCCC_TT_GAN` K hoặc nút "Ghi K đã sửa vào bản vẽ");
   3. thuộc tính block K / K_FACTOR / HE_SO_K / K_GPM ("5,6gpm", "80lpm", "K80"), hoặc thuộc tính khác có giá trị là nhãn K;
   4. **nhãn chữ sát đầu**: chữ bắt đầu bằng "K" + số ("K80", "K=5,6", "K 5.6 gpm", "K80 68°C") cách tâm đầu ≤ 1 m, cùng tầng — mỗi nhãn gán cho MỘT đầu gần nhất;
-  5. **tên block** có cụm K ("SPR_K80_DOWN", "DAU PHUN K5.6");
+  5. **tên block** có cụm K ("SPRINKLER-K80-DOWN", "DAU PHUN K5.6");
   6. **ghi chú chung**: chữ (DText / MText, trong hay ngoài khung tầng) có "sprinkler" / "SPK" / "đầu phun" và cụm K ("Đầu phun sprinkler K=5,6") — chỉ khi cả bản vẽ
      ghi MỘT giá trị K; nhiều giá trị khác nhau ⇒ cảnh báo, gán theo nhóm block ở thẻ Đầu phun (K);
   7. không có ⇒ `TL_K` (mặc định 5,6 gpm/psi^0,5) + CẢNH BÁO K11.

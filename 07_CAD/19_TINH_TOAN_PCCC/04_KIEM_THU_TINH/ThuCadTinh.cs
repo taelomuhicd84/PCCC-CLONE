@@ -295,12 +295,12 @@ namespace TKPCCC.ThuTinh
             Them(c);
         }
 
-        // K (9.3 #9): TT1 bốn đầu — (0,-1500) có nhãn DText "K80" cách 283 mm (nhãn, vẽ ĐẦU TIÊN ⇒ Dau[0]); (0,-4500) block tên "SPR_K115" (tên block);
+        // K (9.3 #9): TT1 bốn đầu — (0,-1500) có nhãn DText "K80" cách 283 mm (nhãn, vẽ ĐẦU TIÊN ⇒ Dau[0]); (0,-4500) block tên "SPRINKLER K115" (tên block);
         // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500)
         void CaK()
         {
             Dau(0, -1500); Chu(200, -1300, "K80");
-            ChenKhoi("SPR_K115", 0, -4500);
+            ChenKhoi("SPRINKLER K115", 0, -4500);
             Dau(0, 1500); Dau(0, 4500); Chu(150, 4650, "K2");
             Ong(0, 0, 0, -1500, 25); Ong(0, -1500, 0, -4500, 25); Ong(0, 0, 0, 1500, 25); Ong(0, 1500, 0, 4500, 25);
             Ong(0, 0, 10000, 0, 50);
