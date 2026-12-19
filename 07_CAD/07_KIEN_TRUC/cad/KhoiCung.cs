@@ -350,7 +350,8 @@ namespace TKPCCC
         const string KHONG_MAT_KHOI = "không có mặt kín bao điểm theo khối cứng (điểm ở ngoài công trình, hoặc tường không có hatch / không nhận được)";
 
         /// vung_tu_dong "cach":"khoi" thiếu "hop" (nợ mốc A (f) 1): khung = các điểm ± 30 m; còn điểm không có mặt kín (tường cách mọi điểm > 30 m,
-        /// vd phòng 80 × 80 m) thì nới gấp đôi tới ± 240 m, dừng sớm khi khung đã trùm mọi đối tượng. Mọi lần dựng chung hạn giờ gói (KiemEsc trong DocKhoi).
+        /// vd phòng 80 × 80 m) hoặc mặt tìm được chạm dải KC_CAU_MAX_M sát mép khung thì nới gấp đôi tới ± 240 m, dừng sớm khi khung đã trùm mọi đối tượng.
+        /// Mọi lần dựng chung hạn giờ gói (KiemEsc trong DocKhoi).
         static NenKhoi NenKhoiQuanhDiem(Database db, Transaction tr, bool xem, List<Point3d> ps, out double leM)
         {
             double m = HeSoMet(db);
@@ -359,7 +360,15 @@ namespace TKPCCC
                 double le = leM / m;
                 NenKhoi n = DungNenKhoi(db, tr, xem, new[] { ps.Min(q => q.X) - le, ps.Min(q => q.Y) - le, ps.Max(q => q.X) + le, ps.Max(q => q.Y) + le });
                 if (leM >= 240 || n.NgoaiKhung == 0) return n;
-                if (ps.All(q => { string ld; return VungKhoiTaiDiem(n, new Point2d(q.X, q.Y), out ld) != null || ld != KHONG_MAT_KHOI; })) return n;
+                // Review nợ 1: mặt có nhưng chạm dải KC_CAU_MAX_M sát mép khung thì tường / vách ngoài khung có thể đã bị lọc (sảnh 100 m ra 978 thay 586 m²): nới tiếp.
+                double co = KC_CAU_MAX_M / m;
+                if (ps.All(q =>
+                {
+                    string ld;
+                    List<Point2d> d = VungKhoiTaiDiem(n, new Point2d(q.X, q.Y), out ld);
+                    if (d == null) return ld != KHONG_MAT_KHOI;
+                    return d.All(v => v.X >= n.Khung[0] + co && v.X <= n.Khung[2] - co && v.Y >= n.Khung[1] + co && v.Y <= n.Khung[3] - co);
+                })) return n;
             }
         }
 

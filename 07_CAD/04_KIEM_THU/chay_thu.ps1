@@ -2627,6 +2627,17 @@ $m8 = @(if ($kk8) { @($kk8.vung_tu_dong) | ForEach-Object { "$($_.m2)@$($_.hop -
 $l8 = @(if ($kk8) { @($kk8.loi) })
 Kiem ($kk8 -and $m8.Count -eq 2 -and $m8[0] -eq '6368.04@100,100,79900,79900' -and $m8[1] -eq $m8[0] -and $l8.Count -eq 1 -and $l8[0].i -eq 6 -and $l8[0].ly_do -match '240 m quanh .*"hop"' -and
   @($kk8.doc[0].ds).Count -eq 1) "No moc A (f) 1: phong 80 x 80 m khoi cung thieu hop noi khung ra y het co hop; diem ngoai moi phong bao doc +- 240 m, khong ve (m2=$($m8 -join ','); loi=$($l8 | ForEach-Object { $_.ly_do }))"
+# 19/12 no moc A (f) 1 (review CHAN 1): sanh 100 x 10 m, vach x = 60 m cach diem bam 50 m. Diem CO mat o khung +- 30 m nhung vach bi loc khung
+# => truoc khi sua ra 978,04 m2 ok:true (sai); mat cham dai KC_CAU_MAX_M sat mep khung thi phai noi tiep => y het co "hop" = 586,04 m2.
+('{"ops":[{"op":"tuong","p":[[0,0],[100000,0],[100000,10000],[0,10000]],"kin":true},{"op":"tuong","p":[[60000,100],[60000,9900]]},' +
+ '{"op":"vung_tu_dong","p":[[10000,5000]],"cach":"khoi","l":"KC_A"},{"op":"vung_tu_dong","p":[[10000,5000]],"cach":"khoi","hop":[-1000,-1000,101000,11000],"l":"KC_B"}]}') | Set-Content -Encoding ascii "$T\kcs.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcs.dwg`"", 'PCCC_SPEC', "$T\kcs.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcs.scr"
+$pks = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcs.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcs.out.txt"
+if (-not $pks.WaitForExit(180000)) { Stop-Process -Id $pks.Id -Force; throw "accoreconsole qua 3 phut (no moc A sanh 100 m): $T\kbkcs.out.txt" }
+$kks = DocKq 'kcs'
+$ms = @(if ($kks) { @($kks.vung_tu_dong) | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" } })
+Kiem ($kks -and $kks.ok -eq $true -and $ms.Count -eq 2 -and $ms[0] -eq '586.04@100,100,59900,9900' -and $ms[1] -eq $ms[0]) `
+  "No moc A (f) 1 (CHAN 1): sanh 100 m vach cach diem 50 m, khoi cung thieu hop noi khung ra y het co hop 586,04 m2 (m2=$($ms -join ' | '))"
 # 19/12 no moc A (f) 4: moi ca bat dung mot diem sua cua moc A (da thu: bo diem sua tren ban chep ma thi ca LOI, 12_KET_QUA\KHOI_CUNG_12_12\no_A2).
 # (a') loc TRONG block (KhoiCung DocKhoi, sau > 0): phong 10 x 10 m trong block B1, B1 + net xa 2 km trong block B2 (mot doi tuong cap ngoai trum khung).
 #      Diem cach phong 400 m: co loc thi khung +- 30..240 m bo phong + net xa (NgoaiKhung > 0) nen loi ghi "240 m quanh ... hop"; khong loc thi khung
@@ -2669,6 +2680,26 @@ $dnh = @(if (Test-Path "$T\nkms.txt") { Get-Content "$T\nkms.txt" | ForEach-Obje
 $msNh = if ($dnh.Count -eq 2) { [int]$dnh[1][0] - [int]$dnh[0][0] } else { -1 }
 Kiem ($onh -match 'qu. gi.: PCCC_RAI' -and $dnh.Count -eq 2 -and $dnh[0][1] -eq $dnh[1][1]) `
   "No moc A (f) 4 (b'): han 3 s dung giua vong Explode block long 6 cap (bo dem ThuNet), ban ve khong doi ($msNh ms, doi tuong $(($dnh | ForEach-Object { $_[1] }) -join ' / '))"
+# (b'') review no A NEN SUA 4: diem dung MOI trong KhoiCung.cs (DocKhoi, ThemTuong2Net ...): cai_dat cach_vung = khoi, chon CHI 3 net TUONG (chu U) bang !ss;
+#      3000 INSERT block E1 (1000 net lop 0) nam trong khung, khong duoc chon => ThuNet khong doc, chi DungNenKhoi doc. Han 2 s phai bao qua gio va xong
+#      trong 60 s (do 19/12: ~4,4 s); bo 6 KiemEsc cua KhoiCung.cs tren ban chep thi chay > 120 s (12_KET_QUA\KHOI_CUNG_12_12\no_A3).
+Remove-Item "$T\nkms.txt" -ErrorAction SilentlyContinue
+$cdCu = if (Test-Path "$T\cai_dat.json") { [IO.File]::ReadAllText("$T\cai_dat.json") } else { $null }
+'{"cach_vung":"khoi"}' | Set-Content -Encoding ascii "$T\cai_dat.json"
+$lspU = '(progn (foreach s (quote (((0.0 0.0) (10000.0 0.0)) ((0.0 0.0) (0.0 10000.0)) ((10000.0 0.0) (10000.0 10000.0)))) (entmake (list (quote (0 . "LINE")) (quote (8 . "TUONG")) (cons 10 (car s)) (cons 11 (cadr s))))) ' +
+  '(entmake (quote ((0 . "BLOCK") (2 . "E1") (70 . 0) (10 0.0 0.0 0.0)))) (setq i 0) (repeat 1000 (entmake (list (quote (0 . "LINE")) (quote (8 . "0")) (list 10 (+ 2000.0 i) 2000.0 0.0) (list 11 (+ 2000.0 i) 3000.0 0.0))) (setq i (1+ i))) (entmake (quote ((0 . "ENDBLK")))) ' +
+  '(repeat 3000 (entmake (quote ((0 . "INSERT") (8 . "0") (2 . "E1") (10 0.0 0.0 0.0))))) (setq ss (ssget "X" (quote ((8 . "TUONG"))))) (princ))'
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", $lspU, $ghiMs, 'PCCC_RAI', 'BC_KHOI', '', '', '!ss', '', '', $ghiMs, '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnku.scr"
+$env:TKPCCC_HAN_RAI_GIAY = '2'
+$pnu = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbnku.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnku.out.txt"
+Remove-Item Env:TKPCCC_HAN_RAI_GIAY
+$xongNu = $pnu.WaitForExit(60000); if (-not $xongNu) { Stop-Process -Id $pnu.Id -Force; $pnu.WaitForExit() }
+if ($null -eq $cdCu) { Remove-Item "$T\cai_dat.json" -ErrorAction SilentlyContinue } else { [IO.File]::WriteAllText("$T\cai_dat.json", $cdCu) }
+$onu = if (Test-Path "$T\kbnku.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnku.out.txt")) -replace "`0", '' } else { '' }
+$dnu = @(if (Test-Path "$T\nkms.txt") { Get-Content "$T\nkms.txt" | ForEach-Object { , ($_ -split ' ') } })
+$msNu = if ($dnu.Count -eq 2) { [int]$dnu[1][0] - [int]$dnu[0][0] } else { -1 }
+Kiem ($xongNu -and $onu -match 'qu. gi.: PCCC_RAI' -and $dnu.Count -eq 2 -and $dnu[0][1] -eq $dnu[1][1]) `
+  "No moc A (f) 4 (b''): cach_vung = khoi, han 2 s dung trong DungNenKhoi (3 trieu net block khong chon), xong trong 60 s, ban ve khong doi ($msNu ms, doi tuong $(($dnu | ForEach-Object { $_[1] }) -join ' / '))"
 # (d') PCCC_RAI chon > 25 000 doi tuong cap ngoai: tu choi ngay sau khi chon, khong treo, ban ve khong doi.
 Remove-Item "$T\nkms.txt" -ErrorAction SilentlyContinue
 (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '(progn (setq i 0) (repeat 25001 (entmake (list (quote (0 . "POINT")) (list 10 (* (rem i 200) 50.0) (* (/ i 200) 50.0) 0.0))) (setq i (1+ i))) (princ))',

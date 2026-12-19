@@ -195,8 +195,14 @@ namespace TKPCCC
                 if (DateTime.UtcNow > han)
                 {
                     // Gói trước chiếm luồng chính thì timer của Cau.cs không kêu, plugin không tự báo được: còn file trong "dang" thì bảo AI chờ, đừng gửi lại.
+                    // Không ai dọn "dang" (AutoCAD tắt giữa gói thì file nằm lại): chỉ tính file ghi trong 10 phút (File.Move giữ giờ ghi = giờ gửi gói).
                     bool dangChay = false;
-                    try { dangChay = Directory.GetFiles(HangDoi.Dang, "*.json").Length > 0; } catch (Exception) { }
+                    try
+                    {
+                        foreach (FileInfo f in new DirectoryInfo(HangDoi.Dang).GetFiles("*.json"))
+                            if (f.LastWriteTimeUtc > DateTime.UtcNow.AddMinutes(-10)) dangChay = true;
+                    }
+                    catch (Exception) { }
                     const string choGoi = "AutoCAD đang chạy gói trước, chưa xong. Chờ nó xong (xem dòng lệnh AutoCAD hoặc gọi cad_tt) rồi mới gọi lại; đừng gửi lại ngay.";
                     // Chưa ai nhận: rút việc lại để nó không chạy muộn sau khi đã báo lỗi.
                     try
@@ -208,7 +214,13 @@ namespace TKPCCC
                         }
                     }
                     catch (Exception) { }
-                    if (DateTime.UtcNow > han.AddSeconds(30)) return dangChay ? choGoi : "Quá thời gian chờ AutoCAD trả kết quả; kiểm tra dòng lệnh AutoCAD.";
+                    if (DateTime.UtcNow > han.AddSeconds(30))
+                    {
+                        // Plugin đã nhận đúng gói này (Cau.cs chuyển vao -> dang giữ tên): báo "chờ rồi gọi lại" thì AI gửi lại, vẽ hai lần.
+                        if (File.Exists(Path.Combine(HangDoi.Dang, ten)))
+                            return "Gói này AutoCAD đã nhận và còn đang chạy, chưa xong. KHÔNG gửi lại gói này (sẽ vẽ hai lần); chờ rồi kiểm kết quả bằng cad_tt hoặc op doc / dem.";
+                        return dangChay ? choGoi : "Quá thời gian chờ AutoCAD trả kết quả; kiểm tra dòng lệnh AutoCAD.";
+                    }
                 }
                 Thread.Sleep(100);
             }

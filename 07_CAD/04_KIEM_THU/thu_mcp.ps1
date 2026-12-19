@@ -117,6 +117,35 @@ try {
     Kiem ($tx -match 'AutoCAD \u0111ang ch\u1ea1y g\u00f3i tr\u01b0\u1edbc' -and @(Get-ChildItem "$T\hd\vao\*.json").Count -eq 0) "het gio khi con goi trong 'dang': bao dang chay goi truoc, rut viec ($($tx.Length) ky tu)"
   }
   finally { $mcp3.StandardInput.Close(); if (-not $mcp3.WaitForExit(5000)) { $mcp3.Kill() }; Remove-Item "$T\hd\dang\goi_truoc.json" -ErrorAction SilentlyContinue }
+
+  # Review no A NEN SUA 2: file cu (> 10 phut) nam lai trong "dang" (AutoCAD tat giua goi, khong ai don) thi KHONG bao "dang chay goi truoc".
+  '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
+  '{"ops":[{"op":"dem"}]}' | Set-Content -Encoding ascii "$T\hd\dang\goi_cu.json"
+  (Get-Item "$T\hd\dang\goi_cu.json").LastWriteTimeUtc = (Get-Date).ToUniversalTime().AddMinutes(-20)
+  $mcp4 = [Diagnostics.Process]::Start($psi)
+  try {
+    $b = [Text.Encoding]::UTF8.GetBytes((@{ jsonrpc = '2.0'; id = 8; method = 'tools/call'; params = @{ name = 'cad_chay'; arguments = @{ ops = @(@{ op = 'dem' }) } } } | ConvertTo-Json -Depth 20 -Compress) + "`n")
+    $mcp4.StandardInput.BaseStream.Write($b, 0, $b.Length); $mcp4.StandardInput.BaseStream.Flush()
+    $t4 = $mcp4.StandardOutput.ReadLineAsync()
+    $tx = if ($t4.Wait(15000)) { [string]($t4.Result | ConvertFrom-Json).result.content[0].text } else { 'khong tra loi' }
+    Kiem ($tx -match 'AutoCAD \u0111ang b\u1eadn' -and $tx -notmatch 'g\u00f3i tr\u01b0\u1edbc' -and @(Get-ChildItem "$T\hd\vao\*.json").Count -eq 0) "het gio, file cu 20 phut trong 'dang': KHONG bao dang chay goi truoc, bao AutoCAD ban ($($tx.Length) ky tu)"
+  }
+  finally { $mcp4.StandardInput.Close(); if (-not $mcp4.WaitForExit(5000)) { $mcp4.Kill() }; Remove-Item "$T\hd\dang\goi_cu.json" -ErrorAction SilentlyContinue }
+
+  # Review no A NEN SUA 3: plugin DA nhan goi nay (vao -> dang, giu ten) ma qua han + 30 s chua xong => bao "KHONG gui lai goi nay", khong bao "goi truoc".
+  '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
+  $mcp5 = [Diagnostics.Process]::Start($psi)
+  try {
+    $b = [Text.Encoding]::UTF8.GetBytes((@{ jsonrpc = '2.0'; id = 9; method = 'tools/call'; params = @{ name = 'cad_chay'; arguments = @{ ops = @(@{ op = 'dem' }) } } } | ConvertTo-Json -Depth 20 -Compress) + "`n")
+    $mcp5.StandardInput.BaseStream.Write($b, 0, $b.Length); $mcp5.StandardInput.BaseStream.Flush()
+    $viec = $null
+    for ($i = 0; $i -lt 50 -and -not $viec; $i++) { Start-Sleep -Milliseconds 100; $viec = Get-ChildItem "$T\hd\vao\*.json" | Select-Object -First 1 }
+    if ($viec) { Move-Item $viec.FullName "$T\hd\dang\" }
+    $t5 = $mcp5.StandardOutput.ReadLineAsync()
+    $tx = if ($t5.Wait(45000)) { [string]($t5.Result | ConvertFrom-Json).result.content[0].text } else { 'khong tra loi' }
+    Kiem ($viec -and $tx -match 'KH\u00d4NG g\u1eedi l\u1ea1i g\u00f3i n\u00e0y' -and $tx -notmatch 'g\u00f3i tr\u01b0\u1edbc') "qua han + 30 s, goi nay dang chay trong 'dang': bao KHONG gui lai goi nay ($($tx.Length) ky tu)"
+  }
+  finally { $mcp5.StandardInput.Close(); if (-not $mcp5.WaitForExit(5000)) { $mcp5.Kill() }; Remove-Item "$T\hd\dang\*.json" -ErrorAction SilentlyContinue }
 }
 finally { $mcp.StandardInput.Close(); if (-not $mcp.WaitForExit(5000)) { $mcp.Kill() } }
 "Thu muc thu: $T"
