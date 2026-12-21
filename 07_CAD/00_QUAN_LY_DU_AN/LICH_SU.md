@@ -1563,3 +1563,15 @@ cắt / dải `Dai8c`), `MatTrongKhungCo` nới khung khi mặt vòng ra ngoài 
 khung lọc mất thứ làm nên vòng (K7C tường đầu xa 200 m, K7A chữ `HANH LANG` ở 100 m: không `hop` 16,72, có `hop` 63,93) + 1 NÊN SỬA `NhapDaiMo`
 (N2, N3 lệch 0,4 m²) ⇒ nợ (f) 1 CHƯA chốt. Theo lời dặn không vá tiếp từng ca: ghi 4 cách xử lý (cảnh báo thay im lặng / vá theo láng giềng /
 "N = 2N" / buộc `hop`), hỏi người dùng. Tiêu chí "N = 2N" theo hình học không che K7C / K7A (chưa chạy). Chi tiết: `TIEN_DO.md` mục "19/12 ~16:15".
+
+## 2026-12-21 (~09:50) — nợ mốc A (f) 1: vá theo láng giềng XONG MÃ, 3 bộ thử đạt; đo bản thật ra biến thể thứ 6 ⇒ CHƯA chốt, chờ người dùng chọn (1) / (4)
+
+Người dùng chọn 21/12 cách (2) "Vá theo láng giềng". Phiên nhánh fresh: `cad-lap-trinh` mới 1 lượt (đo trước ⇒ sửa ⇒ 4 ca ⇒ đo sau), phiên điều phối
+chạy 3 bộ thử; chưa mở `cad-review`. Sửa (`6666fe7`): `MatTrongKhungCo` soát mặt gốc bên kia mọi cầu có cạnh dài trên biên mặt điểm, `null` hoặc ra
+ngoài khung co thì nới khung; 4 ca trong `chay_thu.ps1`: K7C, K7A không `hop` = có `hop` = 63,93 (trước 16,72 | 63,93), N2 = 400,4, N3 = 400; bản
+chép bỏ điểm sửa thì cả 4 LỖI. K6, K5, K1, sảnh 100 m giữ số cũ. Cổng mã thoát 0 (`DAT 5`, `GIU 12`, không `TUT` / `TANG` / `DOI` / `NHAC`),
+`chay_thu.ps1` 334 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 14 ca. Đo bản thật (`truonghoc`, `hoanganh2`): không lỗi ± 240 m mới,
+phòng cạnh hành lang dài chậm thêm ≈ 2 s (0,8 ⇒ 2,8 s); NHƯNG `truonghoc.dwg` `[259363,46522]` không `hop` 93,78 ≠ có `hop` 92,12, `ok:true` (có
+sẵn từ `ceb6efa`, bản vá không gây, không che; nguyên nhân chưa truy) ⇒ theo luật đã ghi: dừng vá, không chỉnh ngưỡng, hỏi người dùng chọn cách
+(1) cảnh báo thay im lặng hoặc (4) buộc `hop`. Máy đã có Python 3.12 (phiên khác cài 21/12), shell app còn PATH cũ nên lượt này vẫn 5 BỎ QUA.
+Chi tiết: `TIEN_DO.md` mục "21/12 ~09:50".
