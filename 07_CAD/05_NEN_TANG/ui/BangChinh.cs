@@ -1,5 +1,5 @@
 // Palette chính (lệnh PCCC; PCCC_BLOCK, PCCC_HELP mở đúng phân hệ): đầu trang [PCCC] + tên + phiên bản, ô tìm lọc thẻ, thanh dọc chọn phân hệ
-// (Quy trình vẽ · Tiện ích · Báo cháy · Chữa cháy · Thống kê · Thư viện · Lệnh · Cài đặt; nút ☰ đầu trang: menu phân hệ + thu gọn thanh dọc, nhớ `ben_an`), chân trang trạng thái cầu nối MCP + bản vẽ. Chỉ giao diện: lệnh vẽ gửi bằng tên qua GiaoDien.GuiLenh.
+// (Quy trình vẽ · Tiện ích · Báo cháy · Chữa cháy · Thống kê · Tính PCCC · Thư viện · Lệnh · Cài đặt; nút ☰ đầu trang: menu phân hệ + thu gọn thanh dọc, nhớ `ben_an`), chân trang trạng thái cầu nối MCP + bản vẽ. Chỉ giao diện: lệnh vẽ gửi bằng tên qua GiaoDien.GuiLenh.
 // Bot chat, YouTube là plugin riêng từ 17/11 (người dùng: tách 3 plugin cho đỡ rối): 07_CAD/12_BOT_CHAT (TKBOTCHAT), 07_CAD/13_YOUTUBE (TKYOUTUBE).
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace TKPCCC
 {
     public class BangChinh : UserControl
     {
-        public const string QUY_TRINH = "Quy trình vẽ", TIEN_ICH = "Tiện ích", BO_TRI = "Báo cháy", CHUA_CHAY = "Chữa cháy", THONG_KE = "Thống kê", THU_VIEN = "Thư viện", LENH = "Lệnh", CAI_DAT = "Cài đặt";
+        public const string QUY_TRINH = "Quy trình vẽ", TIEN_ICH = "Tiện ích", BO_TRI = "Báo cháy", CHUA_CHAY = "Chữa cháy", THONG_KE = "Thống kê", TINH_PCCC = "Tính PCCC", THU_VIEN = "Thư viện", LENH = "Lệnh", CAI_DAT = "Cài đặt";
         public const string ADIM = "ADIM"; // trang con Dim đối tượng (không có nút ở thanh dọc)
         static PaletteSet ps;
         static BangChinh nd;
@@ -45,7 +45,7 @@ namespace TKPCCC
             return "palette TKPCCC, phân hệ " + nd.dangXem + ".";
         }
 
-        static readonly string[] DS_PHAN_HE = { QUY_TRINH, TIEN_ICH, BO_TRI, CHUA_CHAY, THONG_KE, THU_VIEN, LENH, CAI_DAT };
+        static readonly string[] DS_PHAN_HE = { QUY_TRINH, TIEN_ICH, BO_TRI, CHUA_CHAY, THONG_KE, TINH_PCCC, THU_VIEN, LENH, CAI_DAT };
         readonly TextBox tim = new TextBox();
         readonly Panel noiDung = new Panel();
         readonly FlowLayoutPanel ben = new FlowLayoutPanel();
@@ -81,8 +81,8 @@ namespace TKPCCC
             ben.Padding = new Padding(0, 6, 0, 0);
             // Thanh biểu tượng (ý từ video plugin 16/11): mỗi phân hệ một ô màu có biểu tượng, nhãn ngắn bên dưới.
             string[] ds = DS_PHAN_HE;
-            string[] icon = { "📐", "🔧", "🔔", "💧", "📊", "📚", "⌨", "⚙" };
-            Color[] mau = { GiaoDien.MauLa, GiaoDien.MauDuong, GiaoDien.MauDo, GiaoDien.MauCam, GiaoDien.MauTim, GiaoDien.MauLuc, GiaoDien.MauXam, GiaoDien.MauXam };
+            string[] icon = { "📐", "🔧", "🔔", "💧", "📊", "🧮", "📚", "⌨", "⚙" };
+            Color[] mau = { GiaoDien.MauLa, GiaoDien.MauDuong, GiaoDien.MauDo, GiaoDien.MauCam, GiaoDien.MauTim, GiaoDien.MauHong, GiaoDien.MauLuc, GiaoDien.MauXam, GiaoDien.MauXam };
             for (int i = 0; i < ds.Length; i++)
             {
                 string ten = ds[i];
@@ -226,6 +226,7 @@ namespace TKPCCC
             if (ten == ADIM) return adim = new BangAdim(delegate { ChonTrang(TIEN_ICH); });
             if (ten == CHUA_CHAY) return luoiKhac[ten] = new BangTienIch(PhanHe.CHUA_CHAY, PhanHe.NHOM_CC, PhanHe.NUT_CC, "ChuaChay", delegate(string t) { ChonTrang(t); });
             if (ten == THONG_KE) return luoiKhac[ten] = new BangTienIch(PhanHe.THONG_KE, PhanHe.NHOM_TK, PhanHe.NUT_TK, "ThongKe", delegate(string t) { ChonTrang(t); });
+            if (ten == TINH_PCCC) return luoiKhac[ten] = new BangTienIch(PhanHe.TINH_PCCC, PhanHe.NHOM_TT, PhanHe.NUT_TT, "TinhPccc", delegate(string t) { ChonTrang(t); });
             if (ten == TIEN_ICH) return tienIch = new BangTienIch(delegate(string t) { ChonTrang(t); });
             return dsThe;
         }
