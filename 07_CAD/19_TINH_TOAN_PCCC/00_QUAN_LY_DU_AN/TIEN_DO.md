@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`))
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ VIỆC KẾ = ĐỢT D, bắt đầu D1)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -57,9 +57,34 @@ Test (log `%TEMP%\tt_test_tong_1912d`, worktree = `main`): build OK; `chay_thu` 
 Người dùng chốt 21/12: (1) BỎ `GhimPalette` (`BangChinh.cs` trả về HEAD, bản cũ còn trong `ban_sao_file_chung_1412/`); (2) GỠ hẳn sửa cửa sổ 14/12 dùng `CuaSoCad20`
 ở `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs` (không áp lại). Còn treo: (3) thử tay trang "Tính PCCC" trên AutoCAD thật (build `main` ở cây chính).
 
-**VIỆC KẾ = REVIEW CUỐI ĐỢT C** (`cad-review` một lần cho C1–C5: diff `2cb964c..673630f` phần 19_ + file chung C5; vai `general-purpose` opus
-"Vai: agent `cad-review` — đọc và theo `07_CAD/.claude/agents/cad-review.md`" nếu phiên mở ở gốc repo; đưa vào bài: các ca thử còn thiếu của C4 (dòng "Chưa có ca thử" trên)).
-Review ra CHẶN ⇒ sửa trong worktree (`git merge main` trước), test tổng, merge như skill. Xong ⇒ "Sau đợt C" dưới. **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**REVIEW CUỐI ĐỢT C XONG 21/12** (workflow `wf_52de9a14-ef4`, 4 góc C4 / C3 / C1+C2 / C5 Opus max + 1 kiểm chứng đối kháng, mã `673630f`): **1 CHẶN, 11 NÊN SỬA
+(kiểm chứng: cả 12 ĐÚNG), 19 GHI CHÚ ⇒ CHƯA chốt đợt C.** Bảng + nơi lưu chi tiết: `REVIEW_THUY_LUC.md` mục 4; đủ đầu vào / cách sửa / bằng chứng: `review_dot_c/review_dot_c.json`;
+chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong script rồi chạy). Test tổng cùng mã (log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 327 DAT /
+đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT); `thu_mcp` DAT; liên kết ApplicationPlugins vẫn trỏ cây chính. C5-1 (`.gitignore` thiếu
+`Contents/tinh_toan/`) đã sửa luôn ở cây chính khi ghi sổ.
+
+**VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
+`review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
+effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
+- **D1 (CHẶN)** — C4-1: `GiaiMang.cs:1054–1076` tủ c* dưới đoạn tương đương nằm dưới E ⇒ `DoanGiua` −1 ⇒ IndexOutOfRange (vòng đơn có đầu trên vòng + tủ rẽ trên
+  cung: trước C4 PB 0,674272 MPa, nay lỗi) — đường cha c* → E phải bung đoạn tương đương thành hai nửa (hoặc đi theo cung S); + C4-2 (NÊN SỬA): P_họng trên nửa
+  khối dưới E thiếu phần Q_tđ/2 sprinkler (PB thấp ≈ 0,013 MPa, ca A3p / R2 / A6); + C4-3: ca thử ba nhánh mới (tủ dưới E, `HaiDuongRoi` lần 2, > 16 tổ hợp) dựng từ
+  `review_dot_c/rv_c4/ThuRvC4.cs` (N1–N7) vào `Thu10_MangOng.cs`; + C4-7: KQ.json xuất `NutKhoi`/`KhoiVong`/P_x, siết ca B3 `thu_cad_tinh.ps1:115`.
+  GHI CHÚ cùng file nên làm luôn: C4-4 (đuôi "lấy PB lớn hơn" gắn dòng cuối, tên nút id nội bộ), C4-5 (cảnh báo của tổ hợp bị loại lọt vào kq), C4-6 (có từ trước: `HoanTat:1579` ghi đè ApHong).
+  Cổng hồi quy: G9 / G9c / G9d / G9f giữ số.
+- **D2** — C3-1 (`TrangThuyLuc.cs:921` đi qua ô K là thành "Sửa tay": so theo chữ hiện 4 số lẻ, không theo 1e-9), C3-2 (`KGhiChu.cs:78` ô sửa "K80" phải cùng nghĩa
+  nhãn bản vẽ), C3-3 (`KGhiChu.cs:79` đơn vị lạ ⇒ báo lỗi, không nhận im lặng; nhận nhãn K_DV đang hiện), C3-4 (ca thử nhánh thuộc tính + kNhan; accoreconsole kiểm giá trị K
+  và XData GHIK). GHI CHÚ: C3-5 (đo nhãn theo hình bao chữ), C3-6 (ghi chú chung đầu "K…" bị bỏ im), C3-7 (thuyết minh nêu nguồn K, K11 không "đạt" khi K đoán).
+- **D3** — C12-1 (cảnh báo Q ngoài "KHÔNG cộng" / 2.3.2 / H.1.3.3 phải vào bảng TỔNG + Kiem, không chỉ Ghi chú cuối), C12-2 (ngưỡng 20 l/s, 1 h, cả mức 15 l/s F1–F4
+  của H.1.3.3 ⇒ khối `nguong` JSON có `nguyen_van`, bỏ viết cứng `ThamSoTl.cs:341`), C12-3 (chú thích ngoại lệ H.1.3.3 ở `ThamSoTl.cs:111` + `10_THUY_LUC.md:101`
+  thiếu điều kiện "kết cấu và lớp cách nhiệt không cháy" và mức ≥ 5 h kho gỗ hở: chép đúng nguyên văn). GHI CHÚ: C12-4 (tính nhanh thiếu 2 cảnh báo), C12-5 (tài liệu
+  "tính nhanh = web" lệch từ C2), C12-6 (Excel mẫu: giá trị lưu sẵn I173 / S229 / I180 cũ ⇒ tính lại bằng Excel thật hoặc ghi rõ), C12-8..10 (ví dụ diện "khu…", H.1.5.3
+  là thể tích bể, miền TL_T_NGOAI 0…72). C12-7: file người dùng chưa track `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` còn A_1 = 0,001108 (I207, S263) ⇒ BÁO người dùng, không tự sửa.
+- **D4** — C5-2 (`Lenh.cs:192` DS_LENH + `HUONG_DAN_SU_DUNG.md:209`: PCCC_TT_NGUON Enter = GIỮ điểm đã chọn, không phải tự chọn), C5-3 (`PhanHe.cs:39,41` thẻ palette
+  TANG / TL gọi ngoài hộp thoại: TANG luôn thêm tầng, CaoSan NaN; TL lần đầu chỉ quét — cho thẻ mở hộp thoại hoặc sửa nhánh dòng lệnh). GHI CHÚ: C5-4
+  (`cong_vung.cjs` chưa lọc 20_ — file phiên báo cháy: chỉ báo, hoặc sửa 1 dòng nếu không ai đang sửa), C5-5 (`HUONG_DAN` mục 2 thiếu phân hệ "Tính PCCC"),
+  C5-6 (nút ? layer ống / nút Quét cũ), C5-7 (`19/README.md` xếp `PhienThuyLuc` sai hàng, thiếu ca thử). File chung ở cây chính: soát phiên khác có đang sửa không.
+Xong đợt D ⇒ "Sau đợt C" dưới. **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.

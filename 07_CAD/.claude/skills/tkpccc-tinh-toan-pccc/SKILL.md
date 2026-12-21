@@ -65,4 +65,8 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
 - Phiên mở ở GỐC repo không nạp agent `07_CAD/.claude/agents/*` (`cad-lap-trinh`, `cad-review` báo "not found") ⇒ dùng `general-purpose` (model opus, effort theo việc),
   prompt mở đầu "Vai: agent `cad-lap-trinh` — đọc và theo `07_CAD/.claude/agents/cad-lap-trinh.md`, TRỪ bước 6"; dặn rõ không sửa sổ sách, không commit, không stash.
 - Log PowerShell `*>` là UTF-16: đọc bằng `iconv -f utf-16 -t utf-8 <log> | grep -a "LOI\|TAT CA DAT"`.
+- Review mốc (21/12, đợt C): Workflow 4 góc song song theo commit (vai `cad-review`, `general-purpose` Opus effort max, CHỈ đọc + chương trình thử trong %TEMP%,
+  KHÔNG chạy build / chay_thu / thu_mcp / thu_cad_tinh — phiên chính chạy test tổng nền một lần) + 1 kiểm chứng đối kháng; kết quả qua schema JSON. Chạm 429 ⇒ resume
+  cùng run id (góc xong lấy cache). Lưu JSON + nguồn chương trình thử của reviewer vào `00_QUAN_LY_DU_AN/review_*` (scratchpad bị xoá) để phiên sửa dựng ca thử.
+  `thu_tinh_toan.ps1` chạy song song an toàn (exe ở `%TEMP%\tkpccc_tt_<guid>`); `00_QUAN_LY_DU_AN/review_*` không có thư mục `cad`/`ui` nên build và test không gom các `.cs` thử đó.
 - Mạng vòng (C4, KE_HOACH 4.3b): mọi khối vòng quy về cung + đoạn tương đương ⇒ mạng thành cây; ca vòng đơn G9/G9c/G9d/G9f là CỔNG hồi quy — lệch số ⇒ mã sai, không sửa ca.

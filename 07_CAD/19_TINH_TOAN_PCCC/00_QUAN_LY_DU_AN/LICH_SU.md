@@ -213,3 +213,15 @@ Người dùng: "chạy tiếp tính toán" ⇒ C5 theo chốt 18/12 tối #13 (
 ## 2026-12-21 — người dùng chốt 2 điểm để lại của C5
 "1/ bỏ, 2/ gỡ": `GhimPalette` bỏ (`BangChinh.cs` cây chính trả về HEAD; bản cũ trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/ban_sao_file_chung_1412/`); sửa cửa sổ
 modeless dùng `CuaSoCad20` ở 3 file gỡ hẳn (đã gỡ ở C5, không áp lại). Cây chính 07_CAD hết phần sửa dở của đợt 20_.
+
+## 2026-12-21 — review cuối đợt C (C1–C5): 1 CHẶN, 11 NÊN SỬA ⇒ đợt D
+- Test tổng trên `673630f` (worktree, log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 327 DAT / đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT);
+  `thu_mcp` TAT CA DAT; liên kết ApplicationPlugins vẫn trỏ cây chính.
+- Workflow `wf_52de9a14-ef4` (vai `cad-review`, `general-purpose` Opus effort max, chỉ đọc + chương trình thử trong %TEMP%): 4 góc song song C4 / C3 / C1+C2 / C5 rồi 1 kiểm chứng
+  đối kháng. Góc C4 + kiểm chứng chạm 429 (reset 13:50) ⇒ 15:15 resume cùng run id: 3 góc lấy cache, chạy lại 2 agent.
+- Kết quả: 31 phát hiện — 1 CHẶN (C4-1: tủ họng dưới đoạn tương đương nằm dưới E ⇒ IndexOutOfRange ở `GiaiMang.cs:1076`, chế độ mặc định; trước C4 ra số), 11 NÊN SỬA
+  (C4-2 P_họng thiếu Q_tđ/2; C3-1..4 ô sửa K + ca thử; C12-1..3 cảnh báo Q ngoài chỉ ở Ghi chú, ngưỡng H.1.3.3 viết cứng, chú thích ngoại lệ sai; C5-1..3 `.gitignore`,
+  DS_LENH NGUON, thẻ palette TANG / TL), 19 GHI CHÚ. Kiểm chứng: cả 12 CHẶN + NÊN SỬA ĐÚNG. Phần đúng đã xác nhận: A_1 = 0,01108 khớp Bảng B.1; M_MPA = 100 nhất quán;
+  nguyên văn [C81]–[C85] đúng; 8 lệnh khai đủ, khớp `[CommandMethod]`; bộ lọc 20_ và chốt findstr đúng; vòng đơn giữ số; > 16 tổ hợp khớp vét cạn (2 mạng).
+- Lưu: bảng ở `REVIEW_THUY_LUC.md` mục 4; JSON đủ ở `review_dot_c/review_dot_c.json`; nguồn chương trình thử `review_dot_c/rv_*`. Sửa ngay C5-1 (`.gitignore` thêm
+  `07_CAD/TKPCCC.bundle/Contents/tinh_toan/`). TIEN_DO: việc kế đợt D (D1 CHẶN C4 ⇒ D2 C3 ⇒ D3 C1+C2 ⇒ D4 C5).
