@@ -369,6 +369,21 @@ namespace TKPCCC
             if (!trong(d)) return false;
             double dx0 = d.Min(q => q.X), dy0 = d.Min(q => q.Y), dx1 = d.Max(q => q.X), dy1 = d.Max(q => q.Y);
             if (n.VongGoc.Any(v => !trong(v) && v.Min(q => q.X) - co <= dx1 && v.Max(q => q.X) + co >= dx0 && v.Min(q => q.Y) - co <= dy1 && v.Max(q => q.Y) + co >= dy0)) return false;
+            // Láng giềng (review 4 K7C / K7A, N2 / N3): mặt gốc bên kia mọi cầu có cạnh dài trên biên d quyết vòng hành lang / 8c / NhapDaiMo; không có mặt
+            // (khung lọc mất tường khép) hoặc ra ngoài khung co (vòng, phòng kề bị cắt cụt, chữ HÀNH LANG ngoài khung) thì đối tượng bị lọc đổi được d: nới.
+            double e = 0.005 / n.M;
+            foreach (List<Point2d> c in n.Cau)
+            {
+                Point2d[][] dai = { new[] { c[1], c[2] }, new[] { c[3], c[0] } };
+                for (int k = 0; k < 2; k++)
+                {
+                    Point2d m0 = dai[k][0] + (dai[k][1] - dai[k][0]) * 0.5, m1 = dai[1 - k][0] + (dai[1 - k][1] - dai[1 - k][0]) * 0.5;
+                    Vector2d ra = m1 - m0;
+                    if (ra.Length <= 0 || CachVong(d, m0) > e) continue;
+                    List<Point2d> kia = MatNhoNhat(n.MatGoc, m1 + ra.GetNormal() * e);
+                    if (kia == null || !trong(kia)) return false;
+                }
+            }
             List<Point2d> g = MatNhoNhat(n.MatGoc, p);
             return g != null && trong(g);
         }
@@ -1979,6 +1994,7 @@ namespace TKPCCC
             LuoiDoan l = new LuoiDoan(canh, 1 / m);
             double xa = KC_CAU_MAX_M / m, eps = 0.0005 / m;
             List<KeyValuePair<double, Point2d[]>> ung = new List<KeyValuePair<double, Point2d[]>>(); // (dài, [A, B, u])
+            List<Point2d[]> vui = new List<Point2d[]>(); // nắp DauVui [A, B, u]: góc chữ L (OGocL)
             foreach (KhoiRan k in n.Khoi)
             {
                 if (k.Loai != 1) continue;
@@ -1994,7 +2010,7 @@ namespace TKPCCC
                         Point2d ra = A + (B - A) * 0.5 + nap.Value * (f + 0.001 / m);
                         if (n.Khoi.Any(k2 => k2.Chua(ra))) continue; // đầu tường tựa vào khối khác (tường WC chạm mặt tường phòng): không phải ô mở
                         if (TuaMat(n, k, A, B)) continue;
-                        if (DauVui(n, k, A, B, nap.Value)) { if (n.Go != null) n.Go.Add("nap_vui " + Math.Round(A.X, 1) + "," + Math.Round(A.Y, 1) + " " + Math.Round(B.X, 1) + "," + Math.Round(B.Y, 1)); continue; }
+                        if (DauVui(n, k, A, B, nap.Value)) { vui.Add(new[] { A, B, new Point2d(nap.Value.X, nap.Value.Y) }); if (n.Go != null) n.Go.Add("nap_vui " + Math.Round(A.X, 1) + "," + Math.Round(A.Y, 1) + " " + Math.Round(B.X, 1) + "," + Math.Round(B.Y, 1)); continue; }
                         double[] d = TiaCau(canh, l, null, A, B, nap.Value, f, xa, eps);
                         if (n.Go != null) n.Go.Add("nap " + Math.Round(A.X, 1) + "," + Math.Round(A.Y, 1) + " " + Math.Round(B.X, 1) + "," + Math.Round(B.Y, 1)
                             + " u=" + Math.Round(nap.Value.X, 2) + "," + Math.Round(nap.Value.Y, 2) + " d=" + (d == null ? "-" : Math.Round(d[0]) + "/" + Math.Round(d[1])));
@@ -2014,6 +2030,8 @@ namespace TKPCCC
                 if (n.Cau.Any(q => TrongDaGiac(q, giua))) continue;
                 double[] d = TiaCau(canh, l, canhCau, A, B, u, c.Value[3].X, xa, eps);
                 if (d == null || Math.Max(d[0], d[1]) <= 0.002 / m) continue;
+                double oGoc = OGocL(n, vui, A, B, u);
+                if (oGoc > 0) { d[0] = Math.Min(d[0], oGoc); d[1] = Math.Min(d[1], oGoc); }
                 List<Point2d> q4 = new List<Point2d> { A, B, B + u * d[1], A + u * d[0] };
                 n.Cau.Add(q4);
                 n.CauDai.Add(Math.Max(d[0], d[1]));
@@ -2061,6 +2079,36 @@ namespace TKPCCC
                 if (tuong(P - u * d)) phang++;
             }
             return phang == 2;
+        }
+
+        /// Góc chữ L 2 nét ô góc hở (phong_vung.md khối cứng 9 (g) GÓC CHỮ L): nắp AB (hướng u) chung đỉnh S với một nắp vui [A1, B1, u1] vuông góc, nắp vui
+        /// nằm dọc u từ S, AB nằm dọc u1 từ S; ô góc S, T, T + u w, S + u w (w = bề ngang nắp vui) có mép xa và cạnh phía T trên hai nét lẻ cùng dừng ở góc
+        /// T + u w (nét ngoài hai nhánh gặp nhau khép ô: ô là tường; nét chạy tiếp qua góc là ngã ba, không phải chữ L), ngoài cạnh T không có khối (góc lồi
+        /// thật) => trả w: cầu AB chỉ lấp ô góc. Không thì 0.
+        static double OGocL(NenKhoi n, List<Point2d[]> vui, Point2d A, Point2d B, Vector2d u)
+        {
+            double e = 0.005 / n.M;
+            foreach (Point2d[] x in vui)
+            {
+                Vector2d u1 = x[2].GetAsVector();
+                if (Math.Abs(u1.DotProduct(u)) > 0.02) continue;
+                for (int i = 0; i < 2; i++)
+                    for (int j = 0; j < 2; j++)
+                    {
+                        Point2d S = j == 0 ? A : B, T = j == 0 ? B : A;
+                        if (x[i].GetDistanceTo(S) > e) continue;
+                        Vector2d a = x[1 - i] - S, b = T - S, w = u * a.Length;
+                        if (a.DotProduct(u) < a.Length * 0.98 || b.DotProduct(u1) < b.Length * 0.98) continue;
+                        if (NetDen(n, S + w, T + w, e) && NetDen(n, T, T + w, e) && !n.Khoi.Any(k2 => k2.Chua(T + b.GetNormal() * e + w * 0.5))) return a.Length;
+                    }
+            }
+            return 0;
+        }
+
+        /// Đoạn P0P1 nằm trên một nét lẻ dừng ở P1 (≤ e).
+        static bool NetDen(NenKhoi n, Point2d P0, Point2d P1, double e)
+        {
+            return n.Net.Any(s => CachDoan(s, P0) <= e && (s[0].GetDistanceTo(P1) <= e || s[1].GetDistanceTo(P1) <= e));
         }
 
         /// Chiều dài cầu từ nắp AB theo u: [ở A, ở B] (tia hai mép lùi 5 mm vào trong + tia giữa); lệch nhau quá 2 bề dày thì lấy ngắn hơn. Không chạm: null.

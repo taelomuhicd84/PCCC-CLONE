@@ -113,7 +113,19 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        (mẩu tường 100 × 200 giữa cột và cửa ở góc trong chữ L: "nắp" là mặt tường ngang, cầu 9,8 m dọc mặt tường đứng chẻ dải trái 23,96 thành 12,18 + nửa);
        hoặc (2) cả hai cạnh bên ngay sau nắp đều nằm trong tường khác = tường vẽ XUYÊN qua tường kia, nắp nằm trên mặt xa (tường VIP 14 / 15 hatch xuyên qua
        tường hành lang: cầu cắt ngang hành lang trên, vòng hành lang thành chữ C nên không cắt vòng, V1 106,45). Một góc phẳng + một góc lồi (tai má cửa
-       cùng mép: Hoàng Yến đầu tường V4) vẫn là đầu tường. Chỉ xét tường, không xét cột (cột lồi giữ như cũ).
+       cùng mép: Hoàng Yến đầu tường V4) vẫn là đầu tường. Chỉ xét khối dải (tường hatch / polyline / cặp 2 nét; khối dải dựng từ cặp nét không phải tường,
+       như lan can chiếu nghỉ, cũng tính: máy không phân biệt), không xét cột (cột lồi giữ như cũ).
+       GÓC CHỮ L Ô GÓC HỞ (21/12, review mốc D): tường 2 nét chữ L, mỗi nhánh thành khối tới mép trong nhánh kia, ô góc (bề dày nhánh này × bề dày nhánh
+       kia) không thuộc khối nào; hai nắp vuông góc chung đỉnh trong, cùng giáp ô góc (nắp này nằm dọc hướng ra của nắp kia). CHỈ là ô góc khi NÉT NGOÀI
+       HAI NHÁNH KHÉP Ô: mép xa ô và cạnh ô phía góc lồi nằm trên hai nét vẽ cùng DỪNG ở đỉnh góc lồi (ô là vật liệu tường; nét chạy tiếp qua đỉnh là ngã
+       ba / tường liền, không phải chữ L: trường học ngã ba 200 / 200 ở x 233313, y 112342), và ngay ngoài cạnh phía góc lồi không có khối nào (góc
+       lồi thật). Khi đó nắp nhánh mỏng lõm ⇒ (1) bỏ; nắp kia (không lõm vì nhánh mỏng chạy tiếp ít hơn bề ngang nó, hoặc ít hơn 0,15 m) CHỈ LẤP Ô GÓC:
+       cầu dài bằng bề ngang nắp mỏng, không bắc tiếp (trường học góc P. DỤNG CỤ VỆ SINH 100 / 200: cầu 2,62 m ngang hành lang chẻ hành lang thành mảnh
+       20,99). Ô góc chỉ chung đỉnh mà nét không khép (mặt nắp trống) thì KHÔNG phải ô góc, giữ cầu: trường học có 21 nắp như vậy, cắt cầu thì lộ cầu
+       giả nó từng che (Lý 1 92,12 chẻ lại 66,05 + 34,57). Có khối khác áp vào mặt ngoài cạnh góc lồi (cặp nét giữa mặt tường và khung cửa) thì ô là một
+       phần mặt đầu tường liền, giữ cầu (trường học hành lang trên 279,8, cầu 2,45 m tới thang).
+       Chưa xử lý (21/12): nhánh chữ L chỉ có nét mà không thành khối (trường học cột COT CT cạnh P. DỤNG CỤ: tai 100 trên đầu mẩu tường 100 không ghép
+       thành khối, không có nắp vui) ⇒ đầu mẩu tường vẫn bắc cầu 3,87 m ngang hành lang (`12_KET_QUA/KHOI_CUNG_12_12/moc_D2/bao_cao_sua.md` Lần 2).
    (h) BỀ RỘNG DẢI ĐẦU KHỐI (8c, ngưỡng 3 m của bẫy 26) đo từ đầu khối phòng giữa tới tường ở GIỮA dải và ở GIỮA HAI LÀN hành lang, lấy NHỎ NHẤT: khoang
        sau hàng cột ở phía ngoài lối (karaoke HA1 L1: lối 1,9 m + khoang 2,1 m) không làm lối thành sảnh. Mẫu tay L1 (08/12): hành lang trên 44,1 / dưới
        34,56 chạy tới tường đầu, dải trái 23,96 = lối giữa hai làn + khoang, một vùng. Sảnh thật (karaoke T1 4,4 m, Hoàng Yến phải 5,05 m) đo đâu cũng ≥ 3 m.
