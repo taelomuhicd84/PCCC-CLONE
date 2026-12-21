@@ -4359,6 +4359,10 @@ namespace TKPCCC
                 }
                 ds.Add(LamGon(d, LAM_GON_M / m, 0.002 / m));
             }
+            // Nợ mốc A (f) 1, người dùng chọn 21/12 cách (1): thiếu "hop" mà khung tự đặt (lần dựng cuối) còn lọc đối tượng thì m² có thể lệch im lặng
+            // (truonghoc 93,78 thay 92,12) => kèm cảnh báo ở vùng đầu của op; vùng, m², ok không đổi.
+            string canhBao = leM > 0 && nk.NgoaiKhung > 0 ? "thiếu \"hop\": khung tự đặt ± " + leM.ToString(CultureInfo.InvariantCulture) + " m quanh các điểm, "
+                + nk.NgoaiKhung + " đối tượng ngoài khung không được đọc, m² có thể lệch; truyền \"hop\" = khung tờ / tầng để chắc chắn" : null;
             ObjectId lop = DamBaoLayer(g.Db, g.Tr, LayChu(o, "l", LAYER_VUNG), (short)LaySo(o, "mau", MAU_VUNG));
             for (int i = 0; i < ds.Count; i++)
             {
@@ -4376,6 +4380,7 @@ namespace TKPCCC
                     if (khepDai[i] > 0) kq["khep_dai"] = khepDai[i];
                     if (nhapDai[i] > 0) kq["nhap_dai"] = nhapDai[i];
                     if (i == 0) kq["khoi"] = TomTatKhoi(nk, g, LayCo(o, "xem", false));
+                    if (i == 0 && canhBao != null) kq["canh_bao"] = canhBao;
                 }
                 g.KqVung.Add(kq);
             }

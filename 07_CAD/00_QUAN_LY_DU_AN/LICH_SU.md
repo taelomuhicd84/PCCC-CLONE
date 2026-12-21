@@ -1575,3 +1575,14 @@ phòng cạnh hành lang dài chậm thêm ≈ 2 s (0,8 ⇒ 2,8 s); NHƯNG `truo
 sẵn từ `ceb6efa`, bản vá không gây, không che; nguyên nhân chưa truy) ⇒ theo luật đã ghi: dừng vá, không chỉnh ngưỡng, hỏi người dùng chọn cách
 (1) cảnh báo thay im lặng hoặc (4) buộc `hop`. Máy đã có Python 3.12 (phiên khác cài 21/12), shell app còn PATH cũ nên lượt này vẫn 5 BỎ QUA.
 Chi tiết: `TIEN_DO.md` mục "21/12 ~09:50".
+
+## 2026-12-21 (~10:50) — nợ mốc A (f) 1 XONG theo cách (1) cảnh báo (người dùng chọn 21/12 ~10:00) ⇒ nợ mốc A — XONG
+
+`vung_tu_dong` `cach:"khoi"` thiếu `hop` mà khung tự đặt (lần dựng nền cuối) còn lọc đối tượng (`NgoaiKhung > 0`) ⇒ kết quả op kèm `canh_bao`
+(cỡ khung, số đối tượng ngoài khung, cách gỡ: truyền `hop` = tờ / tầng); `ok`, m², `hop`, vùng vẽ không đổi; có `hop` hoặc không gì bị lọc thì
+không cảnh báo. Sửa `NhanVung.cs:4362-4365`, `:4383` và `Spec.cs:133-136` (dòng `[TKPCCC] canh_bao vung_tu_dong: ...` ở dòng lệnh; `cad_chay` nhận
+qua `.kq.json`); `KhoiCung.cs` không đổi, không vá hình học. 3 ca mới `No moc A canh bao (a)(b)(c)` (bỏ điểm sửa thì (a) LỖI). Bản thật:
+`truonghoc` `[259363,46522]` 93,78 có cảnh báo | 92,12 có `hop` không cảnh báo; các điểm khác giữ m². Cổng mã thoát 0 (`DAT 5`, `GIU 12`),
+`chay_thu.ps1` 337 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 14 ca. `cad-review` lần 5: 0 CHẶN, 2 NÊN SỬA (tài liệu `TU_VUNG.md` chưa
+nhắc `hop` + `canh_bao`; thiếu ca op 2 điểm), 4 GHI CHÚ; lệch im lặng 0 / 74 gói bản thật + 0 / 10 gói dựng, cảnh báo khi có `hop` 0 / 85 op.
+Cảnh báo gần như luôn bật trên bản vẽ nhiều tờ ⇒ mốc B: nơi gọi tự động luôn truyền `hop`. Chi tiết: `TIEN_DO.md` mục "21/12 ~10:50".

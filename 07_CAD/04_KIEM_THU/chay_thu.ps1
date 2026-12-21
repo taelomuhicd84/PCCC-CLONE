@@ -2719,6 +2719,25 @@ foreach ($lgC in @(@('lg7c', '63.93@100,-5000,3901,11900', 'K7C tuong dau xa han
   Kiem ($klg -and $klg.ok -eq $true -and $mlg.Count -eq 2 -and $mlg[0] -eq $lgC[1] -and $mlg[1] -eq $mlg[0]) `
     "No moc A review 4 ($($lgC[2])): thieu hop xet mat goc ben kia moi cau, y het co hop $($lgC[1]) (m2=$($mlg -join ' | '))"
 }
+# 21/12 no moc A canh bao (nguoi dung chon cach (1)): thieu "hop" ma khung tu dat (lan dung cuoi) con loc doi tuong => vung dau cua op kem "canh_bao"
+# (+ dong lenh PCCC_SPEC), m2 / hop / ok khong doi. Phong 10 x 10 m: (c) chua co gi ngoai khung => khong canh bao; them tuong cach 200 m => (a) canh bao
+# "+- 30 m, 1 doi tuong"; (b) co "hop" => khong canh bao. Ca 3 cung 96,04 m2.
+$cbV = '{"op":"vung_tu_dong","p":[[5000,5000]],"cach":"khoi"}'
+('{"ops":[{"op":"tuong","p":[[0,0],[10000,0],[10000,10000],[0,10000]],"kin":true},' + $cbV + ',{"op":"tuong","p":[[200000,0],[210000,0]]},' + $cbV +
+ ',{"op":"vung_tu_dong","p":[[5000,5000]],"cach":"khoi","hop":[-1000,-1000,11000,11000]}]}') | Set-Content -Encoding ascii "$T\kccb.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kccb.dwg`"", 'PCCC_SPEC', "$T\kccb.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkccb.scr"
+$pcb = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkccb.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkccb.out.txt"
+if (-not $pcb.WaitForExit(180000)) { Stop-Process -Id $pcb.Id -Force; throw "accoreconsole qua 3 phut (no moc A canh bao): $T\kbkccb.out.txt" }
+$kcb = DocKq 'kccb'
+$vcb = @(if ($kcb) { @($kcb.vung_tu_dong) })
+$mcb = @($vcb | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" })
+$cbMong = [regex]::Unescape('thi\u1ebfu "hop": khung t\u1ef1 \u0111\u1eb7t \u00b1 30 m quanh c\u00e1c \u0111i\u1ec3m, 1 \u0111\u1ed1i t\u01b0\u1ee3ng ngo\u00e0i khung kh\u00f4ng \u0111\u01b0\u1ee3c \u0111\u1ecdc, m\u00b2 c\u00f3 th\u1ec3 l\u1ec7ch; truy\u1ec1n "hop" = khung t\u1edd / t\u1ea7ng \u0111\u1ec3 ch\u1eafc ch\u1eafn')
+$ocb = if (Test-Path "$T\kbkccb.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbkccb.out.txt")) -replace "`0", '' } else { '' }
+$okCb = $kcb -and $kcb.ok -eq $true -and $mcb.Count -eq 3 -and @($mcb | Where-Object { $_ -eq '96.04@100,100,9900,9900' }).Count -eq 3
+Kiem ($okCb -and $vcb[1].canh_bao -ceq $cbMong -and ([regex]::Matches($ocb, '\[TKPCCC\] canh_bao vung_tu_dong: ')).Count -eq 1) `
+  "No moc A canh bao (a): thieu hop, tuong ngoai khung +- 30 m => canh bao, m2 giu 96,04 (m2=$($mcb -join ' | '); canh_bao=$($vcb | ForEach-Object { $_.canh_bao }))"
+Kiem ($okCb -and $null -eq $vcb[2].canh_bao) "No moc A canh bao (b): co hop => khong canh bao (canh_bao=$(if ($vcb.Count -gt 2) { $vcb[2].canh_bao }))"
+Kiem ($okCb -and $null -eq $vcb[0].canh_bao) "No moc A canh bao (c): thieu hop, khong gi ngoai khung => khong canh bao (canh_bao=$(if ($vcb.Count -gt 0) { $vcb[0].canh_bao }))"
 # 19/12 no moc A (f) 4: moi ca bat dung mot diem sua cua moc A (da thu: bo diem sua tren ban chep ma thi ca LOI, 12_KET_QUA\KHOI_CUNG_12_12\no_A2).
 # (a') loc TRONG block (KhoiCung DocKhoi, sau > 0): phong 10 x 10 m trong block B1, B1 + net xa 2 km trong block B2 (mot doi tuong cap ngoai trum khung).
 #      Diem cach phong 400 m: co loc thi khung +- 30..240 m bo phong + net xa (NgoaiKhung > 0) nen loi ghi "240 m quanh ... hop"; khong loc thi khung

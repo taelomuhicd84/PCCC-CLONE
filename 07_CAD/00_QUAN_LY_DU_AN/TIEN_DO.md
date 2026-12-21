@@ -8,7 +8,7 @@ Cũ (02/12): **Người dùng nói "tiếp tục sửa báo cháy" ⇒ chạy m�
 **Vùng phòng từ 12/12: làm theo `00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (GIAN PHÒNG = KHỐI CỨNG, người dùng duyệt 12/12): thay phần nhận nét của
 nut18 / mốc VUNG_LOIVUNG; luật phân loại đã train giữ. Người dùng nói "tiếp tục sửa vùng" / "chạy tiếp báo cháy" ⇒ làm bước kế của kế hoạch này.**
 
-## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; 3 NÊN SỬA của review XONG 19/12 ~15:40; nợ (f) 1 đã vá 2 ca (sảnh, hành lang vòng), review lần 3 ra CHẶN K6 (khoang sau cầu `Dai8c`) ĐÃ ĐÓNG 19/12 ~16:15 (`ceb6efa`); review lần 4 CÒN 1 CHẶN (K7C / K7A: khung lọc mất thứ LÀM NÊN vòng) + 1 NÊN SỬA (N2 / N3) ⇒ DỪNG vá từng ca; NGƯỜI DÙNG CHỌN 21/12 cách (2) "vá theo láng giềng" (mục "21/12 ~09:05" dưới), CHƯA sửa mã; VIỆC KẾ: đo thời gian bản thật + vá + review ⇒ D ⇒ B ⇒ E
+## 18/12: SOÁT cách chọn vùng gian phòng (người dùng giao) — XONG soát + kế hoạch ĐÃ DUYỆT; mốc A (chặn treo) XONG 18/12 ~13:55 (review 0 CHẶN, NỢ 5 NÊN SỬA); mốc C (cổng hồi quy đa giác) XONG 19/12 ~10:20 (cổng đã siết, review lần 2 0 CHẶN; mục "19/12 ~10:20" dưới); nợ mốc A (f) 1 khung ± 30 m XONG MÃ + KIỂM 19/12 ~10:45 (mục "19/12 ~10:45" dưới); nợ (f) 2–5 XONG, review 0 CHẶN 19/12 ~12:55; 3 NÊN SỬA của review XONG 19/12 ~15:40; nợ (f) 1 đã vá 2 ca (sảnh, hành lang vòng), review lần 3 ra CHẶN K6 (khoang sau cầu `Dai8c`) ĐÃ ĐÓNG 19/12 ~16:15 (`ceb6efa`); review lần 4 CÒN 1 CHẶN (K7C / K7A: khung lọc mất thứ LÀM NÊN vòng) + 1 NÊN SỬA (N2 / N3) ⇒ DỪNG vá từng ca; NGƯỜI DÙNG CHỌN 21/12 cách (2) "vá theo láng giềng" (mục "21/12 ~09:05" dưới), vá XONG `6666fe7`; đo bản thật ra biến thể thứ 6 ⇒ NGƯỜI DÙNG CHỌN 21/12 ~10:00 cách (1) cảnh báo; **nợ mốc A — XONG 21/12 ~10:50** (trường `canh_bao`, 3 bộ thử đạt, review lần 5 0 CHẶN; mục "21/12 ~10:50" dưới); VIỆC KẾ: D ⇒ B ⇒ E
 **Người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md` (kết quả soát + runbook
 mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "Sổ mốc" dưới. (5b), (6) của mục 16/12 tối nay là mốc D.**
 - Người dùng 18/12: "review bữa giờ làm sao tôi sai chọn vùng gian phòng, có người dùng boundary; xem lại skill + tính năng để chọn vùng đúng,
@@ -24,7 +24,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   đổi mặc định sang khối cứng. Lời dặn mới 18/12 (đã ghi `CLAUDE.md` gốc QUY TẮC SỐ 1): gần 40 % ngữ cảnh ⇒ ghi sổ, gom skill nhỏ, phiên nhánh; xong
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
-- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1: CHẶN K6 của review lần 3 ĐÃ ĐÓNG 19/12 ~16:15, review lần 4 CÒN 1 CHẶN K7C / K7A + 1 NÊN SỬA ⇒ nợ 1 CHƯA XONG; người dùng CHỌN 21/12 cách (2) vá theo láng giềng: mục "21/12 ~09:05" dưới; 21/12 ~09:50 vá láng giềng XONG MÃ `6666fe7` + 3 bộ thử đạt, NHƯNG đo bản thật ra biến thể thứ 6 (`truonghoc` 93,78 | 92,12, có sẵn từ `ceb6efa`) ⇒ nợ 1 VẪN CHƯA XONG, DỪNG vá, mục "21/12 ~09:50" dưới; NGƯỜI DÙNG CHỌN 21/12 ~10:00 cách (1) cảnh báo, CHƯA sửa mã: mục "21/12 ~10:00" dưới) · C cổng hồi quy đa giác —
+- Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1: CHẶN K6 của review lần 3 ĐÃ ĐÓNG 19/12 ~16:15, review lần 4 CÒN 1 CHẶN K7C / K7A + 1 NÊN SỬA ⇒ nợ 1 CHƯA XONG; người dùng CHỌN 21/12 cách (2) vá theo láng giềng: mục "21/12 ~09:05" dưới; 21/12 ~09:50 vá láng giềng XONG MÃ `6666fe7` + 3 bộ thử đạt, NHƯNG đo bản thật ra biến thể thứ 6 (`truonghoc` 93,78 | 92,12, có sẵn từ `ceb6efa`) ⇒ nợ 1 VẪN CHƯA XONG, DỪNG vá, mục "21/12 ~09:50" dưới; NGƯỜI DÙNG CHỌN 21/12 ~10:00 cách (1) cảnh báo: mục "21/12 ~10:00" dưới; **nợ mốc A — XONG 21/12 ~10:50**: thiếu `hop` mà khung còn lọc đối tượng ⇒ `canh_bao`, 3 bộ thử đạt, review lần 5 0 CHẶN, mục "21/12 ~10:50" dưới) · C cổng hồi quy đa giác —
   **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
@@ -475,6 +475,48 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   khác có `hop` mà KHÔNG có cảnh báo, nghi thì dựng ca"). 0 CHẶN ⇒ ghi "nợ mốc A — XONG" ở Sổ mốc + dòng tiêu đề mục 18/12 + `LICH_SU.md`, commit,
   push. Review ra đường lệch không cảnh báo ⇒ sửa ĐIỀU KIỆN cảnh báo (không vá hình học), tối đa 1 lượt nữa rồi hỏi người dùng.
   (5) Mốc D ((5b) + (6) mục "16/12 tối") ⇒ B ⇒ E.
+- 21/12 ~10:50 (phiên nhánh fresh; `cad-lap-trinh` MỚI 1 lượt ≈ 14 phút + `cad-review` MỚI hẹp 1 lượt ≈ 20 phút; 3 bộ thử phiên điều phối tự chạy) —
+  **nợ mốc A (f) 1 — XONG theo cách (1) cảnh báo; nợ mốc A — XONG**:
+  (a) Sửa: `NhanVung.cs:4362-4365` dựng chuỗi khi `leM > 0 && nk.NgoaiKhung > 0` (`nk` = nền lần dựng CUỐI, sau mọi lần nới); `NhanVung.cs:4383` gắn
+  `kq["canh_bao"]` vào vùng đầu của op (`i == 0`, cùng chỗ `khoi`). `Spec.cs:133-136` (`07_CAD/06_VE_TU_DONG_AI/cad/`): sau dòng `[TKPCCC] SPEC ...` thêm
+  dòng `[TKPCCC] canh_bao vung_tu_dong: <chuỗi>` (tới dòng lệnh `PCCC_SPEC` và `ChayNen`); tới `cad_chay` qua `.kq.json` (`Mcp.cs:188-193` trả nguyên
+  JSON). `KhoiCung.cs` KHÔNG đổi; không vá hình học, không đổi ngưỡng. Tên trường `canh_bao` (kết quả op chưa có quy ước cảnh báo nào ngoài `loi`;
+  lấy theo `CanhBao` / `canh_bao` của 19_TINH_TOAN_PCCC). Chuỗi: `thiếu "hop": khung tự đặt ± N m quanh các điểm, K đối tượng ngoài khung không được
+  đọc, m² có thể lệch; truyền "hop" = khung tờ / tầng để chắc chắn`.
+  (b) Ca thử `chay_thu.ps1:2722-2740` (so `-ceq` nguyên chuỗi): `No moc A canh bao (a)` thiếu `hop` + tường ngoài khung ⇒ có cảnh báo `± 30 m, 1 đối
+  tượng`; `(b)` có `hop` ⇒ không; `(c)` thiếu `hop`, không gì bị lọc ⇒ không; cả 3 `96.04@100,100,9900,9900`. Bản chép bỏ điểm sửa (ngoài cây, đã xoá)
+  ⇒ (a) LỖI, (b) (c) ĐẠT (`no_A7/bo.log`).
+  (c) Bản thật (`no_A7/do_sau.log`; m² không `hop` | có `hop`): `truonghoc` `[259363,46522]` 93,78 | 92,12, thiếu `hop` CÓ cảnh báo `± 30 m, 7567 đối
+  tượng`; `[227514,53000]` 280,32, `[278133,113091]` 70,25, `[305278,71042]` 68,93: bằng nhau, không cảnh báo; `hoanganh2` T2 `[2148506,-473978]`
+  24,3 và `[2175506,-460078]` 27,3: bằng nhau, CÓ cảnh báo (`± 60 m`, 33015 / 33120 đối tượng); điểm lỗi không mặt như cũ. Có `hop` ⇒ không điểm nào
+  cảnh báo. Không điểm nào đổi m²; thời gian trong nhiễu (dài nhất ≈ 3,8 s).
+  (d) 3 bộ thử (`no_A7/`, `exit.txt` `cong 0 / thu 1 / mcp 0`): cổng `TONG duyet: DAT 5 LOI 0 BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0 | 94 giay`, không
+  dòng `TUT` / `TANG` / `DOI` / `NHAC` / `SO VUNG MAY`; `chay_thu.ps1` 337 ĐẠT (334 + 3 ca mới) / 6 LỖI cũ (Compare-Object với `no_A4\thu.log` rỗng) /
+  5 BỎ QUA (shell app vẫn chưa có Python trong PATH); `thu_mcp.ps1` `TAT CA DAT` 14 ca. **Baseline NAY 337 / 6 / 5.**
+  (e) `cad-review` lần 5 (`no_A7/review5.md`, script + log `rv5_*`): **0 CHẶN · 2 NÊN SỬA · 4 GHI CHÚ**. Lệch mà im lặng: 0 / 74 gói bản thật (`truonghoc`
+  38 gói: 26 bằng nhau không cảnh báo, 10 bằng nhau có cảnh báo, 2 lệch đều CÓ cảnh báo; `karaokesv` T2 14 / 14, `hoanggia` T3 22 / 22 bằng nhau, có
+  cảnh báo) + 0 / 10 gói tự dựng. Có `hop` mà ra `canh_bao`: 0 / 85 op. Khung chỉ lọc ở `KhoiCung.cs:992`, `:999`, cả hai đều đếm `NgoaiKhung`. Op 2
+  điểm: cảnh báo ở vùng 0. Không file nào phân tích dòng `[TKPCCC] SPEC`; 87 `.kq.json` hợp lệ; `csc` C# 5 mã thoát 0. Điểm lệch MỚI (có cảnh báo):
+  `truonghoc` `[269213,46372]` 95,04 | 93,38, `± 30 m, 7435 đối tượng`.
+  NÊN SỬA (CHƯA làm, chuyển mốc B): (1) `07_CAD/01_TRI_THUC_VE/TU_VUNG.md:48` + `07_CAD/18_MCP/TU_VUNG.md:48` chưa ghi `hop` cho `cach:"khoi"`, khung tự
+  đặt, trường `canh_bao`; (2) 3 ca mới đều op một điểm ⇒ bỏ `i == 0 &&` ở `NhanVung.cs:4383` vẫn ĐẠT: thêm một ca op 2 điểm.
+  GHI CHÚ: cảnh báo gần như LUÔN bật trên bản vẽ nhiều tờ dù m² đúng (một vòng tròn cách 200 m cũng gây) ⇒ chỉ hết khi nơi gọi truyền `hop`;
+  `Spec.cs:174` đuôi ` (bản vẽ nền …)` nay nằm sau dòng cảnh báo cuối (chỉ đọc mã).
+  (f) CHƯA kiểm: hatch ngoài khung (chưa có ca riêng), UCS khác World, `INSUNITS` 0 / inch; `ChayNen` và `cad_chay` qua máy chủ MCP thật (chỉ đọc mã);
+  `thu_gui.ps1`, `build.bat`; bản thật mới quét 3 / 17 tầng của `dap_an.json`; nguyên nhân hình học của lệch 1,66 m² (không truy, theo cách (1)).
+  (g) Hạn mức lượt này: cửa sổ 5 giờ 48 ⇒ 61 %, tuần Fable 82 ⇒ 85 % (reset 24/12 ~01:00), ngữ cảnh phiên điều phối 30 ⇒ 39 % ⇒ chuyển phiên nhánh.
+- VIỆC KẾ (21/12 ~10:50, phiên nhánh fresh):
+  (1) Mốc D = (5b) + (6) mục "16/12 tối" (runbook skill `07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md`, chỉ đọc) ⇒ B ⇒ E.
+  (2) YÊU CẦU CỦA MỐC B (từ nợ mốc A): nơi gọi tự động (lệnh giao diện, nút bật khối cứng) LUÔN truyền `hop` = tờ / tầng và hiện `canh_bao` cho người
+  dùng. Hiện KHÔNG có mã C# nào tự sinh op `vung_tu_dong` (`rai_phong` / `PCCC_RAI` không đi qua `NenKhoiQuanhDiem`) ⇒ chưa có nơi gọi nào phải sửa;
+  tài liệu chưa nhắc `hop` + `canh_bao`: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md:48`, `07_CAD/18_MCP/TU_VUNG.md:48`,
+  `07_CAD/01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md:25`, `:134`, `07_CAD/.claude/skills/tkpccc-ve-cad/SKILL.md:34`, `:43` (file skill: auto mode
+  của app chặn sửa `.claude/skills`, người dùng sửa tay hoặc cấp quyền). Thêm ca op 2 điểm (NÊN SỬA (2) ở trên).
+  (3) Tuần Fable 85 %: mỗi lượt `cad-lap-trinh` + `cad-review` ≈ 13 % cửa sổ 5 giờ, ≈ 3 % tuần ⇒ mốc D chia lượt nhỏ, tới 95 % thì dừng theo QUY TẮC SỐ 1.
+  Bài học lượt này: (1) cách "cảnh báo" đóng trong MỘT lượt mã + MỘT lượt review (4 vòng vá hình học trước đó không đóng được) ⇒ lệch còn lại cỡ
+  1–2 % mà nơi gọi tránh được bằng tham số thì báo, đừng vá; (2) review quét bản thật theo `dap_an.json` (74 gói) ra thêm điểm lệch mà ca dựng không
+  thấy ⇒ lần review hình học nào cũng nên quét ≥ 1 tầng bản thật không `hop` | có `hop`; (3) script review ghi `.scr` thiếu xuống dòng cuối làm
+  accoreconsole kẹt ở `_.QUIT` ⇒ `.scr` luôn kết thúc bằng dòng trống.
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy
