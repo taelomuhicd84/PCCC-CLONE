@@ -195,6 +195,20 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_SPEC` | Chạy file spec JSON (như Claude gọi `cad_chay`) | Nhập đường dẫn .json; kết quả `<tên>.kq.json` |
 | `PCCC_BANQUYEN` | Bản quyền | Email, Đăng ký hoặc dán key, Kích hoạt |
 
+### 4.8. Tính toán PCCC (`19_TINH_TOAN_PCCC`, phân hệ "Tính PCCC" trên palette)
+
+Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/`). Bản đồ file: `19_TINH_TOAN_PCCC/README.md`.
+
+| Lệnh | Việc | Cách dùng |
+|---|---|---|
+| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
+| `PCCC_TT_THUYLUC` | Quét mạng ống rồi tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính |
+| `PCCC_TT_TANG` | Khung + điểm gốc một tầng | 2 góc khung, điểm gốc = giao trục chung |
+| `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị |
+| `PCCC_TT_GHIK` | Ghi K đã sửa (thẻ Đầu phun (K)) vào bản vẽ | Không hỏi |
+| `PCCC_TT_NGUON`, `PCCC_TT_VUNG` | Đổi nguồn cấp / vùng tính, không quét lại | Bấm điểm nguồn (Enter = tự chọn); vùng Tudong / Dagiac / Chon |
+| `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Chạy sau `PCCC_TT_THUYLUC`, bấm điểm đặt |
+
 ## 5. Mã vật tư thường dùng
 
 Nguồn duy nhất: `03_DU_LIEU/vat_tu.json`.
