@@ -191,3 +191,37 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   `chay_thu` đúng 6 LOI có sẵn (báo cháy); `kiem_lien_ket` 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2).
 - Chưa có ca thử: nhánh > 16 tổ hợp; lần 2 tìm điểm vào (cho vào S tại đầu phun); tủ gắn trên hai nửa của khối nằm dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi`
   (UI chỉ đọc `CachGiai`); chưa thử bản vẽ thật. Review `cad-review` để cuối đợt C (sau C5).
+
+## 2026-12-19 chiều (máy HP) — C5: bỏ 20_Tinh_PCCC khỏi build + tích hợp file chung 9.2 (`06ed59a`, `9a815a2`, `673630f`)
+Người dùng: "chạy tiếp tính toán" ⇒ C5 theo chốt 18/12 tối #13 ("Bỏ khỏi build": 20_ không vào plugin, 19_ thay thế, trang "Tính PCCC" mở `PCCC_TINHTOAN`).
+- Soát: diff chưa commit ở 10 file chung 07_CAD (sửa lần cuối 12/12 và 14/12, không phiên nào đụng từ đó) đều là tích hợp 20_; `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs`
+  dùng lớp `CuaSoCad20` của 20_ (bỏ 20_ khỏi build thì không biên dịch được). Sao lưu `git diff` ra `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch`
+  (kiểm `git apply --check -R` OK) + bản sao 10 file `ban_sao_file_chung_1412/`, rồi trả 9 file về HEAD. `BangChinh.cs`: giữ trang "Tính PCCC" (hằng `TINH_PCCC`, nút 🧮 màu hồng),
+  thay `TrangHubTinh20` bằng `BangTienIch(PhanHe.TINH_PCCC, ...)`; phần `GhimPalette` (không thuộc 20_) để nguyên ngoài commit (commit bằng blob `hash-object` + `update-index`).
+- Mã: `DS_LENH` + `PackageContents.xml` 8 lệnh; `PhanHe.TINH_PCCC` 8 thẻ (nhóm 1 Tính toán: TINHTOAN, THUYLUC, SODOKG; nhóm 2 Sửa số liệu: TANG, GAN, GHIK, NGUON, VUNG);
+  `build.bat` lọc `20_Tinh_PCCC` ở vòng gom + `xcopy` 19_ `01_TRI_THUC_TINH`, `03_DU_LIEU_TINH` vào `Contents\tinh_toan` (kiểm có `thuy_luc_7336.json`); glob biên dịch của `chay_thu`,
+  `thu_mcp`, `thu_ban_quyen`, `bien_dich_thu` lọc 20_; `chay_thu.ps1` cuối gọi `thu_tinh_toan.ps1` + `thu_cad_tinh.ps1` (in dòng LOI, Kiem theo mã thoát); `kiem_lien_ket`
+  phep8_9 loại `04_KIEM_THU_TINH`, `20_Tinh_PCCC` vào SKIP; `HUONG_DAN_SU_DUNG.md` 4.8; README 07_CAD "Tính PCCC = 19".
+- Sự cố + sửa: `build.bat` trong worktree gọi `cai_dat.bat /lai` dù có chốt chặn ⇒ liên kết `ApplicationPlugins\TKPCCC*.bundle` của AutoCAD trỏ sang worktree. Nguyên nhân CÓ SẴN:
+  `findstr /C:"\.claude\worktrees\"` — `findstr` coi `\` là ký tự thoát (cả trong /C:) nên không bao giờ khớp (cả `\Temp\`). Trả liên kết về cây chính (`cai_dat.bat /lai` ở cây
+  chính), sửa thành `\\` (thử 4 đường dẫn bằng .bat tạm, build lại trong worktree: liên kết giữ nguyên).
+- Test (log `%TEMP%\tt_test_tong_1912d`, worktree = `main` `06ed59a`): build OK 4 s; `chay_thu` 327 / 6 / 5 (6 LOI có sẵn của báo cháy, +2 dòng 19_: `thu_tinh_toan` 1593 ca DAT,
+  `thu_cad_tinh` DAT); `thu_mcp` TAT CA DAT; `thu_gui` lần 1 LOI `cad_tt` đầu tiên (các gọi MCP sau DAT), chạy lại TAT CA DAT; `kiem_lien_ket` 12 lỗi (skill phiên khác), 31 cảnh báo
+  (trước khi đưa 20_ vào SKIP: 62, 31 cái của 20_).
+- Để lại cho người dùng: `GhimPalette` chưa commit; sửa cửa sổ modeless 3 file dùng `CuaSoCad20` (trong patch); thử tay trang "Tính PCCC". Việc kế: review cuối đợt C.
+
+## 2026-12-21 — người dùng chốt 2 điểm để lại của C5
+"1/ bỏ, 2/ gỡ": `GhimPalette` bỏ (`BangChinh.cs` cây chính trả về HEAD; bản cũ trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/ban_sao_file_chung_1412/`); sửa cửa sổ
+modeless dùng `CuaSoCad20` ở 3 file gỡ hẳn (đã gỡ ở C5, không áp lại). Cây chính 07_CAD hết phần sửa dở của đợt 20_.
+
+## 2026-12-21 — review cuối đợt C (C1–C5): 1 CHẶN, 11 NÊN SỬA ⇒ đợt D
+- Test tổng trên `673630f` (worktree, log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 327 DAT / đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT);
+  `thu_mcp` TAT CA DAT; liên kết ApplicationPlugins vẫn trỏ cây chính.
+- Workflow `wf_52de9a14-ef4` (vai `cad-review`, `general-purpose` Opus effort max, chỉ đọc + chương trình thử trong %TEMP%): 4 góc song song C4 / C3 / C1+C2 / C5 rồi 1 kiểm chứng
+  đối kháng. Góc C4 + kiểm chứng chạm 429 (reset 13:50) ⇒ 15:15 resume cùng run id: 3 góc lấy cache, chạy lại 2 agent.
+- Kết quả: 31 phát hiện — 1 CHẶN (C4-1: tủ họng dưới đoạn tương đương nằm dưới E ⇒ IndexOutOfRange ở `GiaiMang.cs:1076`, chế độ mặc định; trước C4 ra số), 11 NÊN SỬA
+  (C4-2 P_họng thiếu Q_tđ/2; C3-1..4 ô sửa K + ca thử; C12-1..3 cảnh báo Q ngoài chỉ ở Ghi chú, ngưỡng H.1.3.3 viết cứng, chú thích ngoại lệ sai; C5-1..3 `.gitignore`,
+  DS_LENH NGUON, thẻ palette TANG / TL), 19 GHI CHÚ. Kiểm chứng: cả 12 CHẶN + NÊN SỬA ĐÚNG. Phần đúng đã xác nhận: A_1 = 0,01108 khớp Bảng B.1; M_MPA = 100 nhất quán;
+  nguyên văn [C81]–[C85] đúng; 8 lệnh khai đủ, khớp `[CommandMethod]`; bộ lọc 20_ và chốt findstr đúng; vòng đơn giữ số; > 16 tổ hợp khớp vét cạn (2 mạng).
+- Lưu: bảng ở `REVIEW_THUY_LUC.md` mục 4; JSON đủ ở `review_dot_c/review_dot_c.json`; nguồn chương trình thử `review_dot_c/rv_*`. Sửa ngay C5-1 (`.gitignore` thêm
+  `07_CAD/TKPCCC.bundle/Contents/tinh_toan/`). TIEN_DO: việc kế đợt D (D1 CHẶN C4 ⇒ D2 C3 ⇒ D3 C1+C2 ⇒ D4 C5).

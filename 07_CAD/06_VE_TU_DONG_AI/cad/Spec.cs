@@ -130,8 +130,10 @@ namespace TKPCCC
             HangDoi.GhiAnToan(fKq, js.Serialize(kq));
             if (tuHangDoi) { try { File.Delete(f); } catch (System.Exception) { } }
             zoom = zoom && tuHangDoi;
-            IList loi = Lay(kq, "loi") as IList;
-            return "\n[TKPCCC] SPEC ve=" + kq["ve"] + " xoa=" + kq["xoa"] + " loi=" + (loi == null ? 0 : loi.Count) + " -> " + fKq;
+            IList loi = Lay(kq, "loi") as IList, vung = Lay(kq, "vung_tu_dong") as IList;
+            string cb = ""; // "canh_bao" của vung_tu_dong (NhanVung.cs): hiện cả ở dòng lệnh, không chỉ trong .kq.json
+            if (vung != null) foreach (object v in vung) { Dictionary<string, object> dv = v as Dictionary<string, object>; if (dv != null && Lay(dv, "canh_bao") != null) cb += "\n[TKPCCC] canh_bao vung_tu_dong: " + dv["canh_bao"]; }
+            return "\n[TKPCCC] SPEC ve=" + kq["ve"] + " xoa=" + kq["xoa"] + " loi=" + (loi == null ? 0 : loi.Count) + " -> " + fKq + cb;
         }
 
         static Dictionary<string, object> KqLoi(string lyDo)
