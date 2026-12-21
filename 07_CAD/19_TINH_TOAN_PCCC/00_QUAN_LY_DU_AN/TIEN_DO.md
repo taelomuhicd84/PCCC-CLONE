@@ -54,9 +54,8 @@ Review `cad-review` chưa chạy cho C1–C4: chạy MỘT lần cuối đợt C
 build trong worktree đã trỏ liên kết `ApplicationPlugins\TKPCCC*.bundle` sang worktree (đã trả về cây chính bằng `cai_dat.bat /lai`; sửa thành `\\`, thử lại: không đụng liên kết).
 Test (log `%TEMP%\tt_test_tong_1912d`, worktree = `main`): build OK; `chay_thu` 327 DAT / đúng 6 LOI có sẵn / 5 bỏ qua (+2 dòng 19_: 1593 ca DAT, `thu_cad_tinh` DAT); `thu_mcp` DAT;
 `thu_gui` lần 1 LOI `cad_tt` đầu tiên (chập chờn), chạy lại TAT CA DAT (palette, PCCC_HELP 51 lệnh); `kiem_lien_ket` 12 lỗi đều skill phiên khác, 31 cảnh báo.
-Để lại cho người dùng: (1) `05_NEN_TANG/ui/BangChinh.cs` còn phần `GhimPalette` (sửa palette tự thu 14/12, không thuộc 20_) CHƯA COMMIT trong cây chính — giữ hay bỏ;
-(2) sửa cửa sổ chủ / modeless 14/12 ở `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs` dùng lớp `CuaSoCad20` của 20_ ⇒ đã gỡ (có trong patch); muốn giữ thì chuyển
-`CuaSoCad20` vào `05_NEN_TANG` rồi áp lại; (3) thử tay trang "Tính PCCC" trên AutoCAD thật (build `main` ở cây chính).
+Người dùng chốt 21/12: (1) BỎ `GhimPalette` (`BangChinh.cs` trả về HEAD, bản cũ còn trong `ban_sao_file_chung_1412/`); (2) GỠ hẳn sửa cửa sổ 14/12 dùng `CuaSoCad20`
+ở `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs` (không áp lại). Còn treo: (3) thử tay trang "Tính PCCC" trên AutoCAD thật (build `main` ở cây chính).
 
 **VIỆC KẾ = REVIEW CUỐI ĐỢT C** (`cad-review` một lần cho C1–C5: diff `2cb964c..673630f` phần 19_ + file chung C5; vai `general-purpose` opus
 "Vai: agent `cad-review` — đọc và theo `07_CAD/.claude/agents/cad-review.md`" nếu phiên mở ở gốc repo; đưa vào bài: các ca thử còn thiếu của C4 (dòng "Chưa có ca thử" trên)).

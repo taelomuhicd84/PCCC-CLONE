@@ -209,3 +209,7 @@ Người dùng: "chạy tiếp tính toán" ⇒ C5 theo chốt 18/12 tối #13 (
   `thu_cad_tinh` DAT); `thu_mcp` TAT CA DAT; `thu_gui` lần 1 LOI `cad_tt` đầu tiên (các gọi MCP sau DAT), chạy lại TAT CA DAT; `kiem_lien_ket` 12 lỗi (skill phiên khác), 31 cảnh báo
   (trước khi đưa 20_ vào SKIP: 62, 31 cái của 20_).
 - Để lại cho người dùng: `GhimPalette` chưa commit; sửa cửa sổ modeless 3 file dùng `CuaSoCad20` (trong patch); thử tay trang "Tính PCCC". Việc kế: review cuối đợt C.
+
+## 2026-12-21 — người dùng chốt 2 điểm để lại của C5
+"1/ bỏ, 2/ gỡ": `GhimPalette` bỏ (`BangChinh.cs` cây chính trả về HEAD; bản cũ trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/ban_sao_file_chung_1412/`); sửa cửa sổ
+modeless dùng `CuaSoCad20` ở 3 file gỡ hẳn (đã gỡ ở C5, không áp lại). Cây chính 07_CAD hết phần sửa dở của đợt 20_.
