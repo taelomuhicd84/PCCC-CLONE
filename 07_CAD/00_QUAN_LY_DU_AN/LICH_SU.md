@@ -1638,3 +1638,9 @@ che; dạng khác, chưa sửa). Mảnh 20,99 không phải 21,3 của `bo_khu_k
 Bộ thử với mã lần 2 (log `12_KET_QUA/KHOI_CUNG_12_12/moc_D2/`): cổng mã thoát 0 (`DAT 5 LOI 0`, `GIU 12 DOI 0`); `chay_thu.ps1` 341 ĐẠT (338 + 3
 ca mới) / 5 LỖI cũ / không lỗi mới; `thu_mcp.ps1` `TAT CA DAT`. Review hẹp CHƯA (tuần Fable 96 %, dời sau reset 24/12 ~01:00); DXF train vòng 4 +
 câu hỏi (k)–(p) CHƯA. Chi tiết + VIỆC KẾ (cầu giả thứ hai, 3 bộ thử, review hẹp, DXF + câu hỏi): `TIEN_DO.md` mục "21/12 ~15:15".
+
+## 2026-12-21 (~16:20) — vẽ lại khung từ PDF scan `lo.pdf` ra DWG; skill mới `tkpccc-pdf-scan-cad`
+Người dùng gửi `lo.pdf` (2 trang ảnh scan, khung thép FR1, FR2 TL 1/150), cần file CAD chính xác, không khung tên, cách nào đỡ token thì làm.
+Chọn Python + ezdxf (không MCP): hiệu chỉnh theo 9 trục + cao độ (sai ≤ 1 px ≈ 40 mm), đo điểm ảnh, dựng theo kích thước ghi + bảng tiết diện,
+chồng hình lên scan soát 10 ảnh, DXF → DWG bằng accoreconsole, in PNG soát. Kết quả `12_KET_QUA/lo_khung/` (không commit).
+Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy trình gom thành skill `07_CAD/.claude/skills/tkpccc-pdf-scan-cad/` (runbook + 4 script đo/xem).
