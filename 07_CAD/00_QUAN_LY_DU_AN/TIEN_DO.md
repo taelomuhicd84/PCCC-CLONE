@@ -25,7 +25,7 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   task lớn gộp skill.
 - Chưa biết: thời gian thật của khối cứng có khung; máy người dùng đang chạy cách nào (máy này không có `%APPDATA%\TKPCCC`).
 - Sổ mốc (chi tiết từng mốc ở skill): **A chặn treo — XONG: mã đã commit, bộ thử tới hết file không hồi quy, review 0 CHẶN; NỢ 5 NÊN SỬA của review — xem mục "18/12 ~13:55 (lượt 4)" dưới** (18/12 ~13:55; nợ 2–5 + 3 NÊN SỬA XONG 19/12 ~15:40; nợ 1: CHẶN K6 của review lần 3 ĐÃ ĐÓNG 19/12 ~16:15, review lần 4 CÒN 1 CHẶN K7C / K7A + 1 NÊN SỬA ⇒ nợ 1 CHƯA XONG; người dùng CHỌN 21/12 cách (2) vá theo láng giềng: mục "21/12 ~09:05" dưới; 21/12 ~09:50 vá láng giềng XONG MÃ `6666fe7` + 3 bộ thử đạt, NHƯNG đo bản thật ra biến thể thứ 6 (`truonghoc` 93,78 | 92,12, có sẵn từ `ceb6efa`) ⇒ nợ 1 VẪN CHƯA XONG, DỪNG vá, mục "21/12 ~09:50" dưới; NGƯỜI DÙNG CHỌN 21/12 ~10:00 cách (1) cảnh báo: mục "21/12 ~10:00" dưới; **nợ mốc A — XONG 21/12 ~10:50**: thiếu `hop` mà khung còn lọc đối tượng ⇒ `canh_bao`, 3 bộ thử đạt, review lần 5 0 CHẶN, mục "21/12 ~10:50" dưới) · C cổng hồi quy đa giác —
-  **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — CHƯA · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
+  **C — XONG** (19/12 ~10:20: cổng đã siết, review lần 1 3 CHẶN đã sửa, review lần 2 0 CHẶN; lệnh `node 07_CAD\04_KIEM_THU\cong_vung.cjs` mã thoát 0; mục "19/12 ~10:20" dưới) · D = (5b) + (6) mục 16/12 tối — DỞ (21/12 ~12:00: (5b) soát xong, mã plugin không sửa, 7 / 8 chỗ ĐÚNG, chỗ (a) hành lang trường học 55,4 CHỜ NGƯỜI DÙNG; (6) CHƯA; mục "21/12 ~12:00" dưới) · B mặc định khối cứng + soát nhanh — CHƯA · E sửa skill / agent / tài liệu + gộp skill nhỏ — CHƯA.
 - Mốc A 18/12 (`cad-lap-trinh`): bản vá `12_KET_QUA/KHOI_CUNG_12_12/moc_A/moc_A.patch` (7 file, +120 / −10, KHÔNG đụng `Lenh.cs`; `git apply --check` trên
   HEAD `4e769d3` đạt; C# 5 biên dịch `Cad.dll` + `UI.dll` exit 0), báo cáo đủ `moc_A/moc_A_bao_cao.md`. Sửa: `KhoiCung.cs`, `NhanVung.cs` (`KiemEsc` theo bộ
   đếm), `Rai.cs` (khung bắt buộc, hạn giờ, in "N đối tượng, khung W × H", ngưỡng), `10_TIEN_ICH/cad/TienIch.cs` (`PCCC_DIENTICH` từ khoá `Vung`),
@@ -517,6 +517,44 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   1–2 % mà nơi gọi tránh được bằng tham số thì báo, đừng vá; (2) review quét bản thật theo `dap_an.json` (74 gói) ra thêm điểm lệch mà ca dựng không
   thấy ⇒ lần review hình học nào cũng nên quét ≥ 1 tầng bản thật không `hop` | có `hop`; (3) script review ghi `.scr` thiếu xuống dòng cuối làm
   accoreconsole kẹt ở `_.QUIT` ⇒ `.scr` luôn kết thúc bằng dòng trống.
+- 21/12 ~12:00 (phiên nhánh fresh; `cad-lap-trinh` MỚI 1 lượt ≈ 26 phút; 3 bộ thử phiên điều phối tự chạy) —
+  **mốc D (5b) SOÁT XONG, mã plugin KHÔNG sửa; chỗ (a) CHỜ NGƯỜI DÙNG; (6) CHƯA ⇒ mốc D CHƯA XONG**:
+  (a) Đo NAY (`12_KET_QUA/KHOI_CUNG_12_12/moc_D/`: báo cáo `bao_cao_5b.md`, công cụ `do.ps1`, `thu.ps1`, `so.cjs`, `ve.cjs`, `anh.ps1`, `sua.ps1`; DLL bản
+  chép `C:\TKPCCC_THU\moc_D\` nay / kg / kb / sua, chạy lại bằng tham số `nobuild`): `truonghoc` 37 vùng; tắt 9 (g) trên bản chép ⇒ 40 vùng ⇒ toàn bộ
+  chênh 40 ⇒ 37 do 9 (g) (`DauVui`), 9 (h) không đổi gì ở bản này; 3 bản lẻ mỗi bản khác đúng 1 phòng.
+  (b) Kết luận từng chỗ (của `cad-lap-trinh` theo ảnh in nền + hình học; phiên điều phối CHƯA xem ảnh, `cad-review` CHƯA, người dùng CHƯA xem):
+  hành lang 55,4 MẤT (x 225960..247740 × y 105720..109940) — **CẦN NGƯỜI DÙNG**: muốn về 55,4 phải bật lại CẢ HAI nắp (góc chữ L tường 2 nét ở
+  x 234762, không phải đầu tường; và trụ của buồng thang); chỉ thu hẹp ở góc L thì 55,4 vẫn không về; bỏ hai cầu giả thì hành lang thông sảnh nhỏ, qua
+  nét bậc `N-THAY1` rồi ra ngoài nhà (ảnh `moc_D/a_can_nguoi_dung.png`: đỏ cũ, xanh mới, thoi tím = nắp `nap_vui`) ·
+  buồng thang 3,05 + 5,41 MẤT — ĐÚNG (trụ 100 × 200 giữa cặp nét `net thay 1` đọc là tường; cầu cũ 1,65 m và 2,28 m là cầu giả) ·
+  Phòng Bộ môn Lý 1 66,05 + 32,25 ⇒ 92,12 — ĐÚNG (một phòng, không có tường ở x 260923; cầu cũ do trụ áp tường x 263982..264542) ·
+  hành lang trên 242,47 ⇒ 279,8 — ĐÚNG (đầu tường ngăn x 274062 tựa tường hành lang; cầu cũ 3 m cắt ngang hành lang, không có tường) ·
+  P. Chuẩn bị thêm 15,07 — ĐÚNG (phòng có tên, tường, cửa) ·
+  nhà phố T1 P.giặt 3,26 ⇒ 3,46 — ĐÚNG (hốc 250 × 796 giữa hai hộp, không có tường ở x 13966; đích TRAIN 3,71 cũng chứa hốc) ·
+  Hoàng Gia T3 85,74 ⇒ 86,02 — ĐÚNG (khấc tường 100 / 200, vùng nay tới mặt tường thật) · karaoke SV T1 19,7 ⇒ 20,19 — ĐÚNG (khấc 200 × 100).
+  (c) Sửa DUY NHẤT: `07_CAD/04_KIEM_THU/chay_thu.ps1` ca "Khoi cung 9 (a)-(c) nha pho T1" 3,26 ⇒ 3,46 + 2 dòng chú thích ASCII. `KhoiCung.cs`, `NhanVung.cs`
+  KHÔNG đổi ⇒ không ca thử mã mới, không đo điểm thiếu `hop` | có `hop` (không tiêu chí mới nào cần nhận).
+  (d) 3 bộ thử (`moc_D/`, `exit.txt` `cong 0 / thu 1 / mcp 0`): cổng `TONG duyet: DAT 5 LOI 0 BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0 | 92 giay`, không dòng
+  `TUT` / `TANG` / `DOI` / `NHAC` / `SO VUNG MAY`; `chay_thu.ps1` 338 ĐẠT / 5 LỖI cũ (Compare-Object với `no_A4\thu.log`: chỉ MẤT đúng ca nhà phố T1,
+  không lỗi mới) / 5 BỎ QUA (shell app vẫn chưa có Python trong PATH); `thu_mcp.ps1` `TAT CA DAT`. **Baseline NAY 338 / 5 / 5.**
+  (e) CHƯA kiểm: `truonghoc` dãy phòng phải 68,72–69,38 ⇒ 68,93–69,59 (mới xem một ảnh `z_f.png`, dải 130 mm cạnh cột chưa kết luận), 110,01 ⇒ 111,68,
+  164,23 ⇒ 166,02, 15,22 ⇒ 15,54, 5,41 ⇒ 5,79; vì sao `rai_phong` bỏ vùng hành lang 59,32 khi chỉ mở góc L; karaoke L1 / T1, Hoàng Yến, Hưng Hoá không
+  chạy lại (mã không đổi; ca karaoke L1 trong `chay_thu.ps1` ĐẠT); DLL đo dựng từ cây làm việc, gồm `Lenh.cs` chưa commit của phiên khác; mã 9 (g)–(h)
+  của 16/12 CHƯA TỪNG qua `cad-review`.
+  (f) Hạn mức lượt này: cửa sổ 5 giờ 63 ⇒ 69 % (trước khi chạy bộ thử), tuần Fable 86 ⇒ 87 %, ngữ cảnh phiên điều phối 29 ⇒ ≈ 40 % ⇒ chuyển phiên nhánh.
+- VIỆC KẾ (21/12 ~12:00, phiên nhánh fresh):
+  (1) HỎI NGƯỜI DÙNG chỗ (a), gửi kèm `moc_D/a_can_nguoi_dung.png`: hành lang trường học x 225960..247740 × y 105720..109940 có cần vùng đầu báo không?
+  CÓ ⇒ kết thúc ở nét bậc y 105721 hay ở mép buồng thang (đây là LUẬT MỚI, không phải nới 9 (g); ghi `phong_vung.md` trước rồi mới sửa mã);
+  KHÔNG ⇒ coi là hành lang bên hở một mép (agent dẫn QCVN 10 1.5.11, CHƯA tra nguyên văn: tra bằng skill `tkpccc-tra-quy-chuan` trước khi ghi luật).
+  (2) (6) mục "16/12 tối": MỘT `cad-review` MỚI, phạm vi = diff mốc D từ `853ce33` (chỉ số ca nhà phố T1) + mã 9 (g)–(h) của 16/12 (`DauVui`,
+  `CatVongHanhLang`, mốc `ee48eb8`..commit 16/12 tối, chưa từng review) + soát lại bằng ảnh các kết luận ĐÚNG ở (b) và các chỗ CHƯA kiểm ở (e) + quét
+  ≥ 1 tầng bản thật theo `dap_an.json`; báo cáo `moc_D/review.md`. Rồi xuất DXF train vòng 4, gom câu hỏi (k)–(p) KÈM ẢNH KHOANH (`hoi_vong3/khoanh.py`)
+  hỏi người dùng MỘT lần cùng câu (a).
+  (3) Đủ: người dùng trả lời (a) + `cad-review` 0 CHẶN + 3 bộ thử đạt ⇒ ghi "D — XONG" ở Sổ mốc + dòng tiêu đề mục 18/12 + `LICH_SU.md`. Rồi mốc B (kèm
+  yêu cầu ở VIỆC KẾ (2) mục "21/12 ~10:50") ⇒ E.
+  Bài học lượt này: (1) soát "đổi số vùng" bằng cách TẮT luật nghi ngờ trên bản chép DLL rồi so từng chỗ ⇒ biết chắc luật nào gây, một lượt agent là
+  xong; (2) chỗ muốn "về số cũ" mà phải bật lại cầu giả thì không vá: đó là câu hỏi luật cho người dùng; (3) ca thử ghi số cũ chỉ sửa khi hình học
+  chứng minh số mới (ghi bằng chứng ngay trong chú thích ca).
 
 ## 16/12 tối: SỬA MÃ khối cứng vòng 3 — (5) karaoke L1 14/14 (luật 9 (g)–(h)); trường học đổi 40 ⇒ 37 vùng CHƯA SOÁT; VIỆC KẾ (5b), (6) bên dưới
 - Nguyên nhân L1 (soát bằng `b4_diag` đủ đỉnh + `diem.py`): HAI cầu giả, không phải luật 4 ở cột như sổ cũ ghi. (1) Tường VIP 14 / 15 là một khối hatch lớn chạy

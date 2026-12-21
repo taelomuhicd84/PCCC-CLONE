@@ -2570,9 +2570,11 @@ if (Test-Path -LiteralPath $npb) {
     "Khoi cung 8(i) nha pho T1: P.101 cat o net bac dau mui ten x 23722, khoang thang duoi san lung khong vung (P.101=$(DtTaiK 22219 11823), khoang=$(DtTaiK 25500 11000), $([regex]::Match($dongK, 'bo_khoang_thang=\S+ m2=\S+').Value))"
   # 16/12 chieu khoi cung 9 (a)-(c) (cung lan chay): cua so *U73 / *U69 la ranh (P.103 21,11; bep + P.102 20,42), bac 3 net P.giat (dai bac ve P.giat 3,26),
   # block thang may layer THIET BI van doc cot + vach gieng (hanh lang phai 8,96), block dong bo net an + ranh cua qua ban le (hanh lang trai 15,5 cat o y 10942)
+  # 21/12 (moc D 5b): P.giat 3,26 => 3,46 do luat 9 (g): day nap hop polyline 13966..14216 x 12343..13442 tua tuong hatch x 14216 chay tiep (goc lom) nen
+  # khong bac cau 1,9 m xuong san; hoc 250 x 796 giua hop do va hop ky thuat X ben duoi khong co tuong o x 13966 => thuoc P.giat (anh moc_D/p_nhapho.png)
   $mk = @($vk | ForEach-Object { $_.m2 })
-  Kiem (($mk -contains 21.11) -and ($mk -contains 20.42) -and ($mk -contains 3.26) -and ($mk -contains 8.96) -and ($mk -contains 15.5)) `
-    "Khoi cung 9 (a)-(c) nha pho T1: P.103 21,11 / bep+P.102 20,42 / P.giat 3,26 / hanh lang phai 8,96 / trai 15,5 (co: $(($mk | Sort-Object) -join ','))"
+  Kiem (($mk -contains 21.11) -and ($mk -contains 20.42) -and ($mk -contains 3.46) -and ($mk -contains 8.96) -and ($mk -contains 15.5)) `
+    "Khoi cung 9 (a)-(c) nha pho T1: P.103 21,11 / bep+P.102 20,42 / P.giat 3,46 / hanh lang phai 8,96 / trai 15,5 (co: $(($mk | Sort-Object) -join ','))"
 } else { 'BO    ban chep nha pho 07_CAD\04_KIEM_THU\file_cad_test\nha pho.dwg khong co' }
 # 16/12 toi khoi cung 9 (g)-(h) (karaoke HA1 L1, mau tay 08/12): nap khong tu do khong bac cau (tuong VIP 14/15 hatch xuyen qua tuong hanh lang; mau tuong
 # 100 x 200 giua cot va cua o goc trong chu L); be rong dai dau khoi lay nho nhat (giua dai, giua hai lan) => loi 1,9 m + khoang 2,1 m sau hang cot khong la sanh 8c

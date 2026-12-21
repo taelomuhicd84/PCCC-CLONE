@@ -1586,3 +1586,16 @@ qua `.kq.json`); `KhoiCung.cs` không đổi, không vá hình học. 3 ca mới
 `chay_thu.ps1` 337 / 6 / 5 (6 tên LỖI như cũ), `thu_mcp.ps1` `TAT CA DAT` 14 ca. `cad-review` lần 5: 0 CHẶN, 2 NÊN SỬA (tài liệu `TU_VUNG.md` chưa
 nhắc `hop` + `canh_bao`; thiếu ca op 2 điểm), 4 GHI CHÚ; lệch im lặng 0 / 74 gói bản thật + 0 / 10 gói dựng, cảnh báo khi có `hop` 0 / 85 op.
 Cảnh báo gần như luôn bật trên bản vẽ nhiều tờ ⇒ mốc B: nơi gọi tự động luôn truyền `hop`. Chi tiết: `TIEN_DO.md` mục "21/12 ~10:50".
+
+## 2026-12-21 (~12:00) — mốc D (5b) soát xong, mã plugin không sửa; chỗ (a) chờ người dùng; (6) chưa ⇒ mốc D CHƯA XONG
+
+Soát thay đổi sau luật 9 (g)–(h) (16/12): `truonghoc` 37 vùng, tắt 9 (g) trên bản chép ra 40 ⇒ toàn bộ chênh do 9 (g) (`DauVui`). Kết luận của
+`cad-lap-trinh` theo ảnh in nền + hình học (chưa qua `cad-review`, người dùng chưa xem): buồng thang 3,05 + 5,41 mất, Phòng Bộ môn Lý 1 gộp 92,12,
+hành lang trên 242,47 ⇒ 279,8, P. Chuẩn bị thêm 15,07, nhà phố T1 P.giặt 3,26 ⇒ 3,46, Hoàng Gia T3 85,74 ⇒ 86,02, karaoke SV T1 19,7 ⇒ 20,19: ĐÚNG.
+Hành lang 55,4 mất (x 225960..247740 × y 105720..109940): CẦN NGƯỜI DÙNG (muốn về số cũ phải bật lại hai cầu giả; bỏ cầu giả thì hành lang thông ra
+ngoài nhà qua nét bậc) ⇒ không vá, hỏi luật.
+Sửa duy nhất: `07_CAD/04_KIEM_THU/chay_thu.ps1` ca "Khoi cung 9 (a)-(c) nha pho T1" 3,26 ⇒ 3,46. `KhoiCung.cs`, `NhanVung.cs` không đổi.
+3 bộ thử (`12_KET_QUA/KHOI_CUNG_12_12/moc_D/`): cổng mã thoát 0 `TONG duyet: DAT 5 LOI 0 BO QUA 0 | chup: GIU 12 DOI 0 BO QUA 0`; `chay_thu.ps1`
+338 ĐẠT / 5 LỖI cũ / 5 BỎ QUA (baseline mới; ca nhà phố T1 hết LỖI, không lỗi mới); `thu_mcp.ps1` `TAT CA DAT`.
+Còn lại của mốc D: người dùng trả lời câu (a); (6) = `cad-review` (gồm mã 9 (g)–(h) chưa từng review), DXF train vòng 4, câu hỏi (k)–(p) kèm ảnh
+khoanh. Chi tiết + VIỆC KẾ: `TIEN_DO.md` mục "21/12 ~12:00".
