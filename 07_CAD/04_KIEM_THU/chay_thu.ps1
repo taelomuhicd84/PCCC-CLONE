@@ -2590,6 +2590,30 @@ if ($kab) {
   Kiem ($ml.Count -eq 14 -and ($ml -contains 44.1) -and ($ml -contains 34.56) -and ($ml -contains 23.96) -and ($ml -contains 17.33)) `
     "Khoi cung 9 (g)-(h) karaoke HA1 L1: 14 vung khop mau tay, hanh lang tren 44,1 / duoi 34,56 toi tuong dau, dai trai 23,96 / phai 17,33 (truoc: 12 vung, V1 106,45) (co: $(($ml | Sort-Object) -join ','))"
 } else { 'BO    ban karaoke HA1 07_CAD\04_KIEM_THU\file_cad_test\*KARAOKE*1 20-12.dwg khong co' }
+# 21/12 khoi cung 9 (g) ca dung (review moc D, NEN SUA 3), moi nha 20 x 10 m tuong kin: A goc lom = tuong 100 noi tuong 200 lech nhau (chung mat y 5000),
+# hai nap deu khong bac cau doc mat tuong kia (tat 9 (g): 95,04 / 93,06); B hai goc phang = vach 100 ve xuyen qua tuong hanh lang 200, nap tren mat xa
+# khong bac cau ngang hanh lang (tat 9 (g): 47 + 46,06); C goc chu L o goc ho (CHAN 1, OGocL): nhanh ngang 100 + nhanh dung 200 ve 2 net, net ngoai khep
+# o goc => nap nhanh day chi lap o goc, khong cau ngang hanh lang (truoc: 38,61 | 95,86).
+('{"ops":[{"op":"tuong","p":[[0,0],[20000,0],[20000,10000],[0,10000]],"kin":true},{"op":"net","l":"TUONG","kin":true,"p":[[100,5000],[10000,5000],[10000,5100],' +
+ '[100,5100]]},{"op":"net","l":"TUONG","kin":true,"p":[[10000,4800],[19900,4800],[19900,5000],[10000,5000]]},' +
+ '{"op":"tuong","p":[[30000,0],[50000,0],[50000,10000],[30000,10000]],"kin":true},{"op":"net","l":"TUONG","kin":true,"p":[[30100,5000],[49900,5000],[49900,5200],' +
+ '[30100,5200]]},{"op":"net","l":"TUONG","kin":true,"p":[[40000,100],[40100,100],[40100,5200],[40000,5200]]},' +
+ '{"op":"vung_tu_dong","p":[[5000,8000],[5000,2000]],"cach":"khoi","hop":[-500,-500,20500,10500]},' +
+ '{"op":"vung_tu_dong","p":[[35000,8000],[45000,8000],[35000,2000],[45000,2000]],"cach":"khoi","hop":[29500,-500,50500,10500]},' +
+ '{"op":"tuong","p":[[60000,0],[80000,0],[80000,10000],[60000,10000]],"kin":true},{"op":"net","l":"TUONG","p":[[60100,6000],[70200,6000]]},' +
+ '{"op":"net","l":"TUONG","p":[[60100,5900],[70000,5900]]},{"op":"net","l":"TUONG","p":[[70000,100],[70000,5900]]},{"op":"net","l":"TUONG","p":[[70200,100],[70200,6000]]},' +
+ '{"op":"vung_tu_dong","p":[[65000,8000],[75000,8000],[65000,3000]],"cach":"khoi","hop":[59500,-500,80500,10500]}]}') | Set-Content -Encoding ascii "$T\kcg.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcg.dwg`"", 'PCCC_SPEC', "$T\kcg.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcg.scr"
+$pkg = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcg.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcg.out.txt"
+if (-not $pkg.WaitForExit(180000)) { Stop-Process -Id $pkg.Id -Force; throw "accoreconsole qua 3 phut (khoi cung 9 (g) ca dung): $T\kbkcg.out.txt" }
+$kkg = DocKq 'kcg'
+$vg = @(if ($kkg) { @($kkg.vung_tu_dong) | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" } })
+Kiem ($kkg -and $kkg.ok -eq $true -and ($vg[0..1] -join ' | ') -eq '96.03@100,5000,19900,9900 | 95.04@100,100,19900,5000') `
+  "Khoi cung 9 (g) ca dung A goc lom: tuong 100 noi tuong 200 lech, khong cau doc mat tuong, tren 96,03 / duoi 95,04 (co: $($vg[0..1] -join ' | '))"
+Kiem ($kkg -and ($vg[2..5] -join ' | ') -eq '93.06@30100,5200,49900,9900 | 93.06@30100,5200,49900,9900 | 48.51@30100,100,40000,5000 | 48.02@40100,100,49900,5000') `
+  "Khoi cung 9 (g) ca dung B hai goc phang: vach xuyen tuong hanh lang, hanh lang mot vung 93,06, hai phong 48,51 / 48,02 (co: $($vg[2..5] -join ' | '))"
+Kiem ($kkg -and ($vg[6..8] -join ' | ') -eq '134.45@60100,100,79900,9900 | 134.45@60100,100,79900,9900 | 57.42@60100,100,70000,5900') `
+  "Khoi cung 9 (g) ca dung C goc chu L o goc ho: khong cau ngang hanh lang, tren + phai mot vung, phong duoi trai rieng (co: $($vg[6..8] -join ' | '))"
 # 18/12 moc A chong treo (skill tkpccc-chon-vung): (a) khoi cung thieu "hop" doc khung = diem bam +- 30 m, ra y het co "hop";
 # (b) PCCC_RAI go tay qua han gio (TKPCCC_HAN_RAI_GIAY am = het han ngay, chi cho test) => "qua gio", so doi tuong truoc = sau.
 if (Test-Path $tgp) {

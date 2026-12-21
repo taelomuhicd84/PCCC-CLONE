@@ -1616,3 +1616,20 @@ khối Loai 1 trong khi `phong_vung.md:116` ghi "chỉ xét tường"; 9 (g)–(
 
 Mã plugin KHÔNG sửa lượt này; DXF train vòng 4 + câu hỏi (k)–(p) CHƯA làm (chờ sửa CHẶN vì vùng `truonghoc` có thể đổi). Hạn mức: cửa sổ 5 giờ
 74 ⇒ 94 %, tuần Fable 88 ⇒ 93 %. Chi tiết + VIỆC KẾ (sửa CHẶN, 3 bộ thử, review hẹp, DXF + câu hỏi): `TIEN_DO.md` mục "21/12 ~14:00".
+
+## 2026-12-21 (~15:15) — mốc D: CHẶN 1 sửa MỘT PHẦN (cầu góc chữ L hết, còn cầu giả thứ hai 3,87 m); 3 bộ thử đạt ⇒ mốc D CHƯA XONG
+
+Hai `cad-lap-trinh` (Opus). Lần 1 DỪNG: luật "nắp chung đỉnh với nắp vui vuông góc" khớp 21 nắp `truonghoc`, đổi Lý 1 92,12 ⇒ 67,95, sinh vùng lạ
+698,26 ⇒ gỡ mã về HEAD. Lần 2 (mã giữ): `07_KIEN_TRUC/cad/KhoiCung.cs` thêm `OGocL` + `NetDen` (`:2084–2112`), cắt cầu chỉ còn lấp ô góc khi hai
+nét ngoài cùng dừng ở đỉnh góc lồi và ngoài cạnh góc lồi không có khối (`:2033–2034`); luật ghi trước ở `phong_vung.md:118–128`, bẫy 71 file train.
+NÊN SỬA 2: sửa câu tài liệu thành "chỉ xét khối dải" (mã không đổi). NÊN SỬA 3: 3 ca dựng 9 (g) ở `chay_thu.ps1:2593–2616` (A góc lõm, B hai góc
+phẳng, C góc chữ L ô góc hở).
+
+Đo thật trước | sau: mọi điểm phải giữ trùng số (Lý 1 93,78 / 92,12, Lý 2, hành lang trên 279,8, karaoke L1 14 / 14, nhà phố 3,46, Hoàng Gia T3
+86,02, karaoke SV T1 20,19, Hoàng Yến 26 vùng); `rai_phong` `truonghoc` 75 dòng không lệch. Cầu góc 2,62 m hết, nhưng `truonghoc` [230000,107000]
+20,99 ⇒ 22,9 (không về "không vùng"): còn cầu giả thứ hai 3,87 m ở x 235163..235263 từ mẩu tường 100 cạnh cột COT CT (có sẵn, trước bị cầu góc
+che; dạng khác, chưa sửa). Mảnh 20,99 không phải 21,3 của `bo_khu_khong_bao`; vùng 63,39 ⇒ 63 là PHÒNG HỌC LOẠI 2 cánh phải (mép trái lùi 170 mm).
+
+Bộ thử với mã lần 2 (log `12_KET_QUA/KHOI_CUNG_12_12/moc_D2/`): cổng mã thoát 0 (`DAT 5 LOI 0`, `GIU 12 DOI 0`); `chay_thu.ps1` 341 ĐẠT (338 + 3
+ca mới) / 5 LỖI cũ / không lỗi mới; `thu_mcp.ps1` `TAT CA DAT`. Review hẹp CHƯA (tuần Fable 96 %, dời sau reset 24/12 ~01:00); DXF train vòng 4 +
+câu hỏi (k)–(p) CHƯA. Chi tiết + VIỆC KẾ (cầu giả thứ hai, 3 bộ thử, review hẹp, DXF + câu hỏi): `TIEN_DO.md` mục "21/12 ~15:15".
