@@ -1599,3 +1599,20 @@ Sửa duy nhất: `07_CAD/04_KIEM_THU/chay_thu.ps1` ca "Khoi cung 9 (a)-(c) nha 
 338 ĐẠT / 5 LỖI cũ / 5 BỎ QUA (baseline mới; ca nhà phố T1 hết LỖI, không lỗi mới); `thu_mcp.ps1` `TAT CA DAT`.
 Còn lại của mốc D: người dùng trả lời câu (a); (6) = `cad-review` (gồm mã 9 (g)–(h) chưa từng review), DXF train vòng 4, câu hỏi (k)–(p) kèm ảnh
 khoanh. Chi tiết + VIỆC KẾ: `TIEN_DO.md` mục "21/12 ~12:00".
+
+## 2026-12-21 (~14:00) — mốc D: người dùng chốt (a) "Không cần vùng"; `cad-review` 1 CHẶN / 3 NÊN SỬA ⇒ mốc D CHƯA XONG
+
+Người dùng trả lời câu (a) (hành lang trường học x 225960..247740 × y 105720..109940), nguyên văn: "Không cần vùng" ⇒ giữ không vùng, không bật
+lại cầu giả để về 55,4. Người dùng chỉ chốt "không cần vùng"; lý do "hành lang bên hở một mép" + QCVN 10 1.5.11 là lời agent, chưa tra nguyên văn,
+chưa ghi thành luật ở `phong_vung.md`.
+
+MỘT `cad-review` (Fable, ≈ 17 phút, không sửa file repo; báo cáo `12_KET_QUA/KHOI_CUNG_12_12/moc_D/review.md`): 1 CHẶN / 3 NÊN SỬA / 6 GHI CHÚ.
+CHẶN 1 `07_KIEN_TRUC/cad/KhoiCung.cs:2075` (nhánh góc lõm `DauVui`): góc chữ L tường 2 nét, ô góc hở, hai nhánh dày khác nhau ⇒ 9 (g) bỏ cầu nắp
+nhánh mỏng nhưng nắp nhánh dày vẫn bắc cầu 2,62 m ngang hành lang (`truonghoc` x 234763..234963, không có tường): `vung_tu_dong` [230000,107000]
+trả 20,99 m². NÊN SỬA: "40 ⇒ 37" là số `doc vung` (`rai_phong` vẽ 43 ⇒ 38; P. Chuẩn bị cũ đã có 14,75, không phải "không vùng"); `:2071` nhận mọi
+khối Loai 1 trong khi `phong_vung.md:116` ghi "chỉ xét tường"; 9 (g)–(h) thiếu ca dựng từng nhánh. Kiểm lại độc lập 7 / 7 kết luận ĐÚNG của (5b)
+đồng ý về kết quả (tự đo 5 chỗ), 2 lời giải thích sai; 5,41 ⇒ 5,79 không kết luận được. Quét bản thật: karaoke L1 14 / 14; `truonghoc` 37 điểm,
+2 lệch thiếu | có `hop` (đều có `canh_bao`). Bộ thử kiểm theo log `moc_D/`: 338 ĐẠT / 5 LỖI cũ / 5 BỎ QUA, cổng DAT 5 GIU 12, `thu_mcp` TAT CA DAT.
+
+Mã plugin KHÔNG sửa lượt này; DXF train vòng 4 + câu hỏi (k)–(p) CHƯA làm (chờ sửa CHẶN vì vùng `truonghoc` có thể đổi). Hạn mức: cửa sổ 5 giờ
+74 ⇒ 94 %, tuần Fable 88 ⇒ 93 %. Chi tiết + VIỆC KẾ (sửa CHẶN, 3 bộ thử, review hẹp, DXF + câu hỏi): `TIEN_DO.md` mục "21/12 ~14:00".
