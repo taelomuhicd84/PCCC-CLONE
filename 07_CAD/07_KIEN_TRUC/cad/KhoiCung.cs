@@ -369,6 +369,21 @@ namespace TKPCCC
             if (!trong(d)) return false;
             double dx0 = d.Min(q => q.X), dy0 = d.Min(q => q.Y), dx1 = d.Max(q => q.X), dy1 = d.Max(q => q.Y);
             if (n.VongGoc.Any(v => !trong(v) && v.Min(q => q.X) - co <= dx1 && v.Max(q => q.X) + co >= dx0 && v.Min(q => q.Y) - co <= dy1 && v.Max(q => q.Y) + co >= dy0)) return false;
+            // Láng giềng (review 4 K7C / K7A, N2 / N3): mặt gốc bên kia mọi cầu có cạnh dài trên biên d quyết vòng hành lang / 8c / NhapDaiMo; không có mặt
+            // (khung lọc mất tường khép) hoặc ra ngoài khung co (vòng, phòng kề bị cắt cụt, chữ HÀNH LANG ngoài khung) thì đối tượng bị lọc đổi được d: nới.
+            double e = 0.005 / n.M;
+            foreach (List<Point2d> c in n.Cau)
+            {
+                Point2d[][] dai = { new[] { c[1], c[2] }, new[] { c[3], c[0] } };
+                for (int k = 0; k < 2; k++)
+                {
+                    Point2d m0 = dai[k][0] + (dai[k][1] - dai[k][0]) * 0.5, m1 = dai[1 - k][0] + (dai[1 - k][1] - dai[1 - k][0]) * 0.5;
+                    Vector2d ra = m1 - m0;
+                    if (ra.Length <= 0 || CachVong(d, m0) > e) continue;
+                    List<Point2d> kia = MatNhoNhat(n.MatGoc, m1 + ra.GetNormal() * e);
+                    if (kia == null || !trong(kia)) return false;
+                }
+            }
             List<Point2d> g = MatNhoNhat(n.MatGoc, p);
             return g != null && trong(g);
         }
