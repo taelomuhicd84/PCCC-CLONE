@@ -85,19 +85,19 @@ namespace TKPCCC.TinhToan.AcQuy
         public static List<ThamSo> TaoMacDinh()
         {
             List<ThamSo> d = new List<ThamSo>();
-            const string TU = "Tủ trung tâm (theo catalogue)", TG = "Thời gian, hệ số", CH = "Thiết bị đã chọn (trống = chỉ in trị số cần đạt)";
+            const string TU = "Tủ (theo catalogue)", TG = "Thời gian, hệ số", CH = "Kiểm hàng đã chọn";
             O(d, "AQ_TEN", TU, "Tên tủ", "", "", "Tủ trung tâm báo cháy", NguonSo.MacDinh, double.NaN, double.NaN, "", "In ở tiêu đề bảng; mỗi tên một bảng trên bản vẽ");
             O(d, "AQ_IQ_TU", TU, "Dòng tĩnh của tủ", "I_tủ,q", "mA", "", NguonSo.Thieu, 0, IA_MAX, PL + "C.1.1 a", "Tủ tự tiêu thụ lúc thường trực, chưa kể thiết bị nối vào");
             O(d, "AQ_IA_TU", TU, "Dòng của tủ khi báo cháy", "I_tủ,a", "mA", "", NguonSo.Thieu, 0, IA_MAX, PL + "C.1.1 b", "Tủ tự tiêu thụ lúc báo cháy, chưa kể thiết bị nối vào");
-            O(d, "AQ_IQ_PHU", TU, "Phụ tải phụ trợ, lúc thường trực", "IQANC", "mA", "0", NguonSo.MacDinh, 0, IA_MAX, TC + "5.13; Phụ lục C, công thức C.4", "Thiết bị khác ăn nguồn của tủ (bộ quay số, khoá từ, rơ le...)");
-            O(d, "AQ_IA_PHU", TU, "Phụ tải phụ trợ, khi báo cháy", "I_ANC,a", "mA", "0", NguonSo.MacDinh, 0, IA_MAX, TC + "5.13; Phụ lục C, C.1.1 b", "");
+            O(d, "AQ_IQ_PHU", TU, "Phụ trợ, thường trực", "IQANC", "mA", "0", NguonSo.MacDinh, 0, IA_MAX, TC + "5.13; Phụ lục C, công thức C.4", "Thiết bị khác ăn nguồn của tủ (bộ quay số, khoá từ, rơ le...)");
+            O(d, "AQ_IA_PHU", TU, "Phụ trợ, báo cháy", "I_ANC,a", "mA", "0", NguonSo.MacDinh, 0, IA_MAX, TC + "5.13; Phụ lục C, C.1.1 b", "Thiết bị khác ăn nguồn của tủ, lúc báo cháy");
             O(d, "AQ_TQ", TG, "Thời gian thường trực", "TQ", "h", V(H("tq_h")), NguonSo.MacDinh, 0, 1000, TC + "5.13", "Ít nhất " + V(H("tq_h")) + " h");
             O(d, "AQ_TA", TG, "Thời gian báo cháy", "TA", "h", V(H("ta_h")), NguonSo.MacDinh, 0, 100, TC + "5.13", "Ít nhất " + V(H("ta_h")) + " h");
-            O(d, "AQ_FC", TG, "Hệ số giảm dung lượng khi phóng ở IA", "Fc", "", V(H("fc")), NguonSo.MacDinh, 1, 10, PL + "C.1.1 c", "Trị điển hình " + V(H("fc")) + "; nhỏ hơn phải có số liệu hãng ắc quy");
+            O(d, "AQ_FC", TG, "Hệ số giảm dung lượng", "Fc", "", V(H("fc")), NguonSo.MacDinh, 1, 10, PL + "C.1.1 c", "Của ắc quy khi phóng điện ở IA. Trị điển hình " + V(H("fc")) + "; nhỏ hơn phải có số liệu hãng ắc quy");
             O(d, "AQ_HS", TG, "Hệ số hư hỏng ắc quy", "", "", V(H("hs")), NguonSo.MacDinh, double.NaN, double.NaN, PL + "công thức C.1", "Hằng số của công thức, không sửa").ChiDoc = true;
-            O(d, "AQ_C_CHON", CH, "Dung lượng ắc quy chọn", "C_chọn", "Ah", "", NguonSo.MacDinh, 0, 1e5, PL + "C.1.1 d", "Mắc nối tiếp ra 24 V: dung lượng Ah của một bình, không cộng");
-            O(d, "AQ_I_NAP", CH, "Dòng nạp của tủ", "I_nạp", "A", "", NguonSo.MacDinh, 0, 1e4, PL + "C.2.3", "");
-            O(d, "AQ_I_NGUON", CH, "Dòng ra của bộ nguồn chính", "I_nguồn", "A", "", NguonSo.MacDinh, 0, 1e4, PL + "C.3", "");
+            O(d, "AQ_C_CHON", CH, "Dung lượng ắc quy chọn", "C_chọn", "Ah", "", NguonSo.MacDinh, 0, 1e5, PL + "C.1.1 d", "Trống = chỉ in trị số cần. Mắc nối tiếp ra 24 V: dung lượng Ah của một bình, không cộng");
+            O(d, "AQ_I_NAP", CH, "Dòng nạp của tủ", "I_nạp", "A", "", NguonSo.MacDinh, 0, 1e4, PL + "C.2.3", "Trống = chỉ in trị số cần");
+            O(d, "AQ_I_NGUON", CH, "Dòng ra nguồn chính", "I_nguồn", "A", "", NguonSo.MacDinh, 0, 1e4, PL + "C.3", "Trống = chỉ in trị số cần");
             return d;
         }
 

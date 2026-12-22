@@ -39,8 +39,8 @@ namespace TKPCCC.TinhToan.AcQuy
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
             g.EditMode = DataGridViewEditMode.EditOnEnter;
             g.ShowCellToolTips = true;
-            string[] ten = { "Mã", "Thiết bị", "SL", "SL báo động", "Iq (µA/cái)", "Ia (mA/cái)" };
-            int[] rong = { 100, 180, 50, 85, 85, 85 };
+            string[] ten = { "Mã", "Thiết bị", "SL", "Báo động", "Iq (µA/cái)", "Ia (mA/cái)" };
+            int[] rong = { 90, 180, 40, 85, 85, 85 };
             for (int c = 0; c < ten.Length; c++)
             {
                 DataGridViewTextBoxColumn cot = GiaoDien.Cot(ten[c], rong[c], c >= C_SL);
@@ -168,7 +168,8 @@ namespace TKPCCC.TinhToan.AcQuy
                 sb.Append("IQ = ").Append(SoVn.VietGon(kq.Iq, 3)).Append(" A;  IA = ").Append(SoVn.VietGon(kq.Ia, 3)).Append(" A\r\n");
                 sb.Append("Dòng nạp IC ≥ ").Append(SoVn.VietGon(kq.CanNap, 3)).Append(" A;  nguồn chính IPSE ≥ ").Append(SoVn.VietGon(kq.CanNguon, 3)).Append(" A");
                 foreach (PhepKiem p in kq.So.Kiem)
-                    if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao) sb.Append("\r\n  • ").Append(p.Ten).Append(": ").Append(string.IsNullOrEmpty(p.GhiChu) ? p.GiaTri + ", cần " + p.DieuKien : p.GhiChu);
+                    if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao) 
+                        sb.Append("\r\n  • ").Append(p.Ten).Append(": ").Append(p.GiaTri).Append(" (cần ").Append(p.DieuKien).Append("). ").Append(p.GhiChu);
                 tomTat.ForeColor = kl == MucDat.KhongDat ? Color.DarkRed : GiaoDien.ChuDam;
                 luoiKq.Nap(kq.So.Bang, kq.So.Kiem);
             }
