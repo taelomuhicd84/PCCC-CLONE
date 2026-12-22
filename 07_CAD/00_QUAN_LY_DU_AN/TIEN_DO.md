@@ -731,6 +731,14 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   Bỏ `HopBocCot` thì hành lang tây Hoàng Gia T3, T4 thành một vùng 25,10 (người dùng đã duyệt: hộp PCCC là tường) nhưng trường học THÊM vùng giả 45,51 m² ở (286843..298083, 38972..54222): phải hết trước khi vào cây.
   Đang ở VÒNG SỬA CUỐI, ngoài cây: đề bài `moc_D4/c1s/brief_sua.md`, lượt phá `c1s/brief_pha.md`. **Bàn giao đủ, phiên mới chỉ cần đọc `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/ban_giao_2.md`.** Còn CHẶN sau vòng này thì dừng, hỏi người dùng.
   Đóng mốc D xong làm `moc_D4/T3_thieu_vung.md` trước mục (2) ở dưới.
+(i) 22/12 ~22:15, người dùng xem ảnh Hoàng Gia T3 rồi giao thẳng (thắng thứ tự cũ "xong mốc D mới sửa T3"): hai góc so le "1 vùng hết đi"; vùng 6 (KHO) phải theo mặt tường, khoét hộp kỹ thuật;
+hành lang không được tách vùng riêng; rải thử theo tiêu chuẩn cho xem; gom mọi train báo cháy về MỘT skill và plugin. Lời + cách hiểu: 9 (g) `phong_vung.md`, hai dòng 22/12 ~22:00.
+- Thước mới (AutoCAD thật): `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/do_tang.py <thư mục DLL> T3 T4 T5` so vùng máy với 68 + 50 đầu báo kỹ sư đã tự đặt. Mốc c1: T3 đúng 12/20 phòng, 16 đầu ngoài vùng; T4 12/17, 12 đầu.
+  `cong17.sh` = cổng 17 tầng + danh sách vùng đổi. Cả hai giữ khoá "một accoreconsole" (`acad1.ps1`, `khoa.ps1`).
+- Đang chạy ngoài cây mã (đề bài `moc_T3/brief.md`, bản nộp `moc_T3/<tên>/`, mã `C:/TKPCCC_THU/moc_T3/<tên>`): `hop` (hộp PCCC, kỹ thuật, gen là khối đặc; hành lang một vùng), `net` (vách kính, góc kính cong), `nhan` (KHO, chữ WC,
+  bàn không phải lavabo), `rai` (rải + kiểm TCVN 7568-14), `gom` (skill `tkpccc-bao-chay`). Song song: agent sửa `c1s` (góc chữ L, vẫn ở `moc_D4/c1s`).
+- Kế: ghép bốn bản vá + c1s + `moc_D3/sau_D/goc_dac_*` (góc WC đặc: phòng 22,6; 27,6; 28,4) ⇒ hai agent phá + bác bỏ ⇒ vào cây, mặc định khối cứng cho lệnh và AI (mốc B) ⇒ `cad-review` ⇒ ảnh rải thử gửi người dùng.
+
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.
