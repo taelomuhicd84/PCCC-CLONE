@@ -48,6 +48,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - `vung_tu_dong` / bấm điểm: cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`. Lệnh này không dùng ký hiệu cửa (chỉ `PCCC_RAI` dùng), nên khe xuyên có má cửa vẫn khép.
 
 ## Thang, giếng, lỗ thông tầng
+- HỘP PCCC (tủ chữa cháy vách tường) là TƯỜNG, người dùng chốt 22/12: tường nối thẳng qua, trong hộp bỏ trống. Lời nguyên văn và cách nhận: `phong_vung.md` mục 9 (g).
 - THANG ĐI TỚI TẦNG NÀO (người dùng 22/12 tối, trả lời câu (m); nguyên văn: "Bạn phải xem thang đó đi tới tàng mấy. Ví dụ thang tới tàng 2 là dừng. Trong khi
   đó nhà có 5 tầng, thì chỉ khu thang tầng và 1 là không rải thôi"; tin gõ thiếu một số; Claude đọc là "tầng 2 và 1", người dùng xác nhận "Đúng" cùng tối): khu thang chỉ
   bỏ ở các tầng thang ĐI QUA, từ tầng chân tới tầng đầu trên, kể cả tầng đầu trên dù phía trên là sàn kín. Tầng cao hơn không còn thang ⇒ sàn thường, rải

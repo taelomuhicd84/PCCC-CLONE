@@ -721,6 +721,10 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   Cả hai giữ 17 tầng thật như cuoi7. Báo cáo, luật viết sẵn, ca thử, bản vá: `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/c1`, `c2`; mã và DLL: `C:\TKPCCC_THU\moc_D3\v4\c1`, `c2`.
   Đang chạy: hai agent tìm cách phá (`moc_D4/pha_c1`, `pha_c2`, tới khoảng 21:45); chấm AutoCAD thật `moc_D4/cham_acad.sh c1 c2` ⇒ `moc_D4/cham_acad.log`, nhãn `v4c1`, `v4c2`.
   Chọn cách nào: trước hết không có lỗi CHẶN, rồi tới ít nhà sai, rồi ít ngoại lệ. Sau đó làm bước 2–4 của "Sửa thêm" ở VIỆC KẾ (0) ngay dưới.
+  (h) ~21:30 phần còn lại của mốc D ở phiên nhánh "CAD mốc D vòng 4" (bàn giao `moc_D4/ban_giao.md`, sổ `moc_D4/dieu_phoi.md`). Người dùng chốt HỘP PCCC LÀ TƯỜNG (9 (g) `phong_vung.md`).
+  AutoCAD thật: c1, c2 đều giữ 115/115, duyệt 72/72, cổng duyệt 5/5; hai điểm trường học không ra vùng. Nhóm chụp đổi 5 tầng mỗi cách (`moc_D3/cong_v4c1.txt`, `cong_v4c2.txt`); c1 thêm vùng giả 45,51 ở trường học.
+  (i) NỢ MỚI, làm ngay sau mốc D: người dùng hỏi vì sao Hoàng Gia T3 thiếu vùng. Lý do từng phòng, bằng chứng, cách sửa: `moc_D4/T3_thieu_vung.md` (ảnh `pdf_hoang_gia/T3_ly_do_thieu.png`).
+  Bốn gốc: cầu giả từ góc WC / hộp PCCC; vách kính không thành khối (`ThemTuong2Net` chỉ xét nét gần nhất, `ARC` bị đọc là cánh cửa); chữ WC / KHO xét theo điểm chèn; bàn có nửa vòng tròn bị nhận là lavabo.
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.
