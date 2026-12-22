@@ -57,7 +57,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TS_MOT_PHIA", TK, "Đầu phun chỉ một phía ống phân phối", CO_KHONG, "Không", "TCVN 7336:2021 B.2.10", "");
             C(d, "TS_MANG", TK, "Ống từ vùng tính về bơm", MANG, MANG[0], "TCVN 7336:2021 B.2.12", "");
             C(d, "TS_VT_RIENG", HO, "Họng vách tường mạch riêng", CO_KHONG, "Không", "Excel mẫu H181", "");
-            C(d, "TS_SUA_R4", TK, "Sửa R4 (L2–L6, Ω theo bố trí, bể Bảng 1, không P_van)", CO_KHONG, "Có", "KE_HOACH_THUY_LUC.md mục 4.11", "Tắt = đúng như web (Excel mẫu)");
+            C(d, "TS_SUA_R4", TK, "Sửa R4 (L2–L6, Ω theo bố trí, bể Bảng 1, không P_van)", CO_KHONG, "Có", "KE_HOACH_THUY_LUC.md mục 4.11", "Tắt = như web (Excel mẫu), trừ đổi MPa ra m và Q ngoài nhà");
             O(d, "TS_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", NguonSo.MacDinh, 0, 10, "QCVN 10:2025 Bảng H.5/H.6", "Trống = không có họng");
             O(d, "TS_HONG_Q_TIA", HO, "Lưu lượng 1 lăng (Bảng H.7)", "q_tia", "l/s", "", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.7", "");
             O(d, "TS_HONG_Q_TIA_H6", HO, "Lưu lượng tối thiểu 1 tia (Bảng H.5/H.6)", "q_H6", "l/s", "2,5", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.5/H.6; quy tắc người dùng 01/11", "");
@@ -148,11 +148,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.Z = SoCan(ds, "TS_Z", loi);
             s.PH = SoTuy(ds, "TS_PH", loi);
             s.QNgoai = SoTuy(ds, "TS_Q_NGOAI", loi);
-            if (!Co(ds, "TS_NGOAI_DIEN") && s.QNgoai > 0)   // 9.3 #12: chỉ cộng khi thuộc diện; NaN ⇒ GhiRa giữ số người dùng nhập trên lưới
-            {
-                s.CanhBaoVao.Add("Q ngoài nhà " + SoVn.VietGon(s.QNgoai, 3) + " l/s KHÔNG cộng vào Q bơm: TS_NGOAI_DIEN = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)");
-                s.QNgoai = double.NaN;
-            }
+            bool dien = Co(ds, "TS_NGOAI_DIEN");   // 9.3 #12: chỉ cộng khi thuộc diện
+            string nhac = HongBom.NhacNgoai(dien, s.QNgoai, s.SuaR4 ? LoiTs.T_NGOAI_H : LoiTs.T_NGOAI_H_TS, "TS_NGOAI_DIEN", "tính nhanh: cố định");
+            if (nhac != "") s.CanhBaoVao.Add(nhac);
+            if (!dien && s.QNgoai > 0) s.QNgoai = double.NaN;   // NaN ⇒ GhiRa giữ số người dùng nhập trên lưới
             s.PVan = SoTuy(ds, "TS_P_VAN", loi);
             s.S = SoTuy(ds, "TS_S", loi); if (double.IsNaN(s.S) && ts != null && Chu(ds, "TS_S") == "") s.S = ts.S;
             s.STt = SoTuy(ds, "TS_STT", loi);

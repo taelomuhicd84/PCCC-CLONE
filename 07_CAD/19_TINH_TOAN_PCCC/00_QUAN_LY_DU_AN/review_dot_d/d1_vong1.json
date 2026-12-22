@@ -1,0 +1,367 @@
+[
+ {
+  "goc": null,
+  "agent": "ad2744db00524e034",
+  "ket_qua": {
+   "tom_tat": "Góc B: không có lỗi CHẶN; theo góc này D1 đủ để merge. Bảy mục C4-1…C4-7 chạy lại (hoặc đọc mã) đúng hướng sửa, riêng C4-5 mới sửa một phần (B-1). Fuzz 8.634 mạng: 0 lỗi nội bộ, 0 NaN, 0 dòng ĐOẠN trùng, 0 nút / đoạn ma; mọi dòng khớp P_cuối − P_đầu = ΔP + Δz ≤ 1e-9. Hiệu năng ngang bản trước D1: 480 đầu / 20 tủ hết 0,05–0,28 s, ca nặng nhất 4,65 s (trước 5,08 s), không treo. Nên sửa trước hoặc ngay sau merge, chỉ là chữ, không đổi số: B-1 cảnh báo của phương án bị loại còn lọt vào thuyết minh; B-2 ghi \"½ Q\" ở dòng thật ra mang ½ Q + QVT. Còn lại là ghi chú.",
+   "phat_hien": [
+    {
+     "ma": "B-1",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 301,
+     "loi": "C4-5 chỉ tách cảnh báo giữa các tổ hợp n. Cảnh báo của các vòng lặp n bị bỏ trong TuDong (dòng 301–309) và của phương án (a)/(b) bị loại vẫn nằm trong canhBao, dòng 134 chép hết vào phương án chọn. Thuyết minh nêu sai đầu bất lợi, sai vị trí tủ. Rò rỉ có từ trước D1, không đổi số.",
+     "dau_vao": "W1 (ThuB3.cs dòng 67): hai tầng, TuDong, Smin 6, Qmin 6, PLang 0,05. Thêm: lưới 12x10, 3 tủ, TuDong.",
+     "bang_chung": "W1: chọn PA (b), cách giải cay, 0 khối vòng, DoiAp = NaN, tủ rẽ trên trục (0;5), vẫn in \"tủ họng bất lợi rẽ trong vùng sprinkler\". Lưới 12x10: in 3 dòng \"đầu bất lợi\" D189, D190, D191; chỉ D191 đúng. Vòng 480 đầu Qmin 400: in \"Bỏ 7 / 6 / 5 khối vòng\" cùng lúc, KhoiBo có 5. Fuzz TuDong 2 tầng 2.910 mạng: 181 dòng sai đầu, 37 mạng sai dòng tủ.",
+     "cach_sua": "Cắt canhBao/daBao theo từng lần GiaiCauHinh và từng TuDong (cùng cách GiaiCayRieng), chỉ giữ của n và phương án được chọn; thêm W1 vào Thu10_MangOng."
+    },
+    {
+     "ma": "B-2",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 1456,
+     "loi": "Dòng ĐOẠN sau nút rẽ j trên nửa vòng mang ½ Q + QVT nhưng ghi chú vẫn là \"½ Q, nửa vòng k\". TrinhBayTl.cs dòng 155 viết \"mỗi nửa vòng mang ½ Q\", dòng 177 viết \"qua vòng chia đôi\". Người thẩm tra tính lại bằng ½ Q không ra ΔP, P_x đã in.",
+     "dau_vao": "T3: mạng R2, tủ (30,5;5), PLang 0,6.",
+     "bang_chung": "Đoạn 9-10 và 10-5: Q = 5,0240 l/s, ghi chú \"½ Q, nửa vòng 1\"; ½·4,848 = 2,424, phải cộng QVT 2,600 mới ra 5,024. Mã: `if (duongVong > 0) k.GhiChu = \"½ Q, nửa vòng \" + duongVong;`. Fuzz ba chế độ: 490 / 612 / 1.472 dòng như vậy.",
+     "cach_sua": "Ghi \"½ Q + QVT, nửa vòng k\" khi q của đoạn có QVT; thêm vào bước \"cung + hai nửa\" và viTri câu \"nửa chứa nút rẽ họng: ½ Q + QVT từ nút rẽ về nguồn\"."
+    },
+    {
+     "ma": "B-3",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 98,
+     "loi": "Giải mạng + tủ ảo tại nguồn: bước \"Dời áp\" luôn viết \"sau khi giải vùng với Q_sprinkler + QVT\", nhưng khi tủ ảo thì ống trong vùng chỉ mang Q_CT, QVT chỉ cộng ở nguồn. Câu giải thích sai, số đúng.",
+     "dau_vao": "T8 (ThuB.cs): LuonGiaiMang, không có tủ trên bản vẽ, họng quyết định.",
+     "bang_chung": "Đoạn 9-10 sát nguồn: Q = 4,8050 l/s = Q_CT, không có 2,6 l/s của họng. GiaiMang.cs dòng 1363: `else if (b.tuAo) { thieu = b.rCStar - pNg; qNg = qct + b.qvt; …`.",
+     "cach_sua": "Tủ ảo thì viết \"sau khi giải vùng với Q_sprinkler (họng cộng tại nguồn)\"."
+    },
+    {
+     "ma": "B-4",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 552,
+     "loi": "Ghi chú KhoiBo in số nút nội bộ qua b.Ten(id), trong khi bảng NÚT dùng nhãn đánh lại ⇒ trùng số nhưng khác nút. Cùng loại với C4-4, có từ trước D1.",
+     "dau_vao": "Vòng 6 khối × 48 đầu, 12 tủ, TuDong; và các mạng fuzz có khối bị bỏ.",
+     "bang_chung": "In \"khối vòng 11 đoạn quanh (nút 3) không mang đầu hoạt động\", \"(nút 61)\", \"(nút 119)\"… Trong fuzz có ca \"(nút 1)\", mà nút 1 của bảng NÚT là đầu chủ đạo; gặp 4 / 16 / 166 lần ở ba chế độ.",
+     "cach_sua": "In toạ độ (x;y) hoặc handle của nút, không in id nội bộ."
+    },
+    {
+     "ma": "B-5",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 364,
+     "loi": "K14 (DN ống tại nút rẽ họng) cho hai kết luận trên cùng một mạng tùy cách giải khi tủ nối qua ống nhánh vẽ tay. Giải mạng đặt NutRe = nút tủ (GiaiMang.cs dòng 1362), DnTaiNut chỉ lùi qua đoạn NhanhHong nên đo DN của chính ống nhánh. Đã có trước D1.",
+     "dau_vao": "Vòng DN100 30×10 m, tủ (33,3;5) nối bằng ống DN50 vẽ tay 3 m rẽ tại (30;5).",
+     "bang_chung": "b212: j = (30;5), K14 = DN100, Đạt. Giải mạng: j = (33,3;5), K14 = DN50, Cảnh báo. PB gần như nhau: 0,631883 và 0,631813 MPa.",
+     "cach_sua": "Giải mạng: tìm nút rẽ như b212 (nút đầu tiên từ tủ có mang nước sprinkler) rồi mới xét K14 và in \"rẽ tại nút\"."
+    },
+    {
+     "ma": "B-6",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 301,
+     "loi": "TuDong tăng n từng đầu một, mỗi n giải lại toàn bộ tổ hợp, nhân hai phương án. Mạng rất lớn với Qmin cao sẽ đứng giao diện vài giây. Không treo, không do D1.",
+     "dau_vao": "10 vòng × 48 = 480 đầu, 20 tủ, TuDong, Qmin 400 l/s (cực đoan).",
+     "bang_chung": "4.652 ms (N dừng ở 210, 5 khối vòng); mã trước D1 (9ca01ab) cùng ca 5.083 ms. Các ca còn lại ≤ 283 ms.",
+     "cach_sua": "Không cần sửa cho D1. Nếu muốn nhanh hơn: ước n từ Qyc/Qct của lần giải trước rồi lùi lại để lấy n nhỏ nhất đạt."
+    }
+   ],
+   "da_kiem": [
+    "Đọc toàn bộ GiaiMang.cs (1.661 dòng) và nơi gọi / tiêu thụ: TrinhBayTl.cs, GiaiLuoi.cs, MangOng.cs, PhienThuyLuc.cs (KqJson), MoHinhThuyLuc.cs, VeSoDoKg.cs, ui/TrangThuyLuc.cs. Nghĩa của P, Q, QBen, nhãn ở bảng và sơ đồ không đổi, không thấy lỗi.",
+    "C4-1 đạt: R1 0,706162; A1 0,685656; A1h 0,912756; A7 0,667557; C1 + tủ 0,800021 MPa, đều ≥ giải mạng (0,674272; 0,656734; 0,872600; 0,654611; 0,660572). Không còn IndexOutOfRange; lưới 12x10 TuDong ở mã cũ báo \"Index was outside the bounds\", mã D1 giải được.",
+    "C4-2 đạt: A3p 2,075308 ≥ 2,053759; R2 0,652065 ≥ 0,649172; A6 0,659971 ≥ 0,650568; A3 0,675308 ≥ 0,653759; có dòng báo tủ rẽ trong vùng.",
+    "C4-3 đạt: có ca G9h, G9i, G9k; B5 = 0,426131; B7 = 0,637949 MPa. Bộ ThuRvC4 (gồm vét cạn 4–6 vòng): DAT 300, LOI 0.",
+    "C4-4 đạt: B4 in 16 dòng phương án, chỉ dòng được chọn (0,2705) có đuôi \"lấy PB lớn hơn\", tên theo nhãn bảng NÚT. C4-5 đạt giữa các tổ hợp n, còn rò ở B-1. C4-6 đạt: A4 ApHong = 0,616224 = PVT.",
+    "C4-7 đạt bằng đọc hai phía: thu_cad_tinh.ps1 dòng 115 đọc `khoi`, `loai`, trùng khóa KqJson xuất.",
+    "Fuzz ThuB2, ba chế độ DaGiac / TuDong / TuDong 2 tầng: 2.862 / 2.862 / 2.910 mạng, mỗi chế độ ≥ 1.500 mạng có tủ trong vùng. 0 lỗi nội bộ, 0 dòng trùng, 0 nút / đoạn ma, 0 thiếu nhãn, 0 NaN; ĐOẠN tự khớp ≤ 1e-9. Áp ĐOẠN và NÚT chỉ lệch ở nút rẽ / nguồn khi họng quyết định trên trục (quy ước cũ B.2.11.3).",
+    "Đọc 9 thuyết minh T1–T9, cộng tay lại PB của T1, T2, T3, T9: khớp (0,5468; 1,0518; 0,6521; 0,7062 MPa).",
+    "Hiệu năng ThuB3, mã D1 so với 9ca01ab: 288 đầu / 12 tủ 81 so với 62 ms; 480 đầu / 20 tủ 283 so với 198 ms (10 khối vòng, giải lần lượt, 11 dòng phương án); lưới 400 đầu 59 so với 46 ms; TuDong Qmin 400 4.652 so với 5.083 ms. Mỗi ca đo một lần.",
+    "thu_tinh_toan.ps1 -PhepTinh 10 -Thu Thu10_MangOng: TAT CA DAT (389 ca).",
+    "C# 5: các file thuần biên dịch được bằng csc v4.0.30319, không chứa \"Autodesk\"; thu_cad_tinh.ps1 không có ký tự ngoài ASCII.",
+    "Chương trình thử: <thư mục tạm>\\kc_b\\ (chay.ps1, ThuRv.cs, ThuRvC4.cs, ThuB.cs, ThuB2.cs, ThuB3.cs; kết quả out_*.txt; bản so với mã cũ ở cu2\\out.txt). Repo sạch, không sửa file nào."
+   ],
+   "chua_kiem": [
+    "Không chạy thu_cad_tinh.ps1 (ca B3) trong accoreconsole, build.bat, chay_thu.ps1, thu_mcp.ps1, thu_gui.ps1: bị cấm vì phiên chính đang chạy test tổng.",
+    "Không mở giao diện, không xem hình sơ đồ 3D bằng mắt; chỉ đọc mã TrangThuyLuc.cs và VeSoDoKg.cs.",
+    "Không xét cách chọn tủ bất lợi c* và tính đúng của quy ước b212 (thuộc góc khác).",
+    "Không đối chiếu PB của các mạng đo hiệu năng (288–480 đầu, lưới) với giải mạng; chỉ xem thời gian và không lỗi.",
+    "Ghi nhận khác đề bài, không coi là lỗi: GiaiLuoi.cs dòng 31 dùng TOL_Q = 1e-10 (đề ghi 1e-12), sau đó chạy thêm một bước Newton."
+   ]
+  }
+ },
+ {
+  "goc": null,
+  "agent": "a6697b492fc599d6b",
+  "ket_qua": {
+   "tom_tat": "Phép tính D1 đúng. Đáp số tay G7c, G9h R1/R2/R3/M7a tính lại độc lập bằng Python khớp tới 1e-9; 27.290 lượt giải lưới ngẫu nhiên không có lỗi nội bộ, không sai bất biến nào tôi thêm.\n\nCó 1 CHẶN, có từ TRƯỚC D1 nên merge D1 không làm xấu đi: tủ bất lợi c* chọn theo R_c chỉ tính QVT, nên thêm một tủ có thể làm PB tụt từ 0,5052 xuống 0,2875 MPa. Nên sửa trước khi giao số cho người dùng.\n\nNÊN SỬA trước merge: K6 báo \"đạt\" khi bảng NÚT ghi áp đầu > 1 MPa; câu \"qua vòng chia đôi\" sai khi tủ nằm trên nửa vòng; bước \"Dời áp\" dẫn B.2.11.3 cho phần điều này nói ngược lại; K14 chỉ kiểm tủ c* và cho hai kết luận khác nhau giữa hai cách giải.\n\nTest: 28 đột biến mới, 16 không bị bắt; 6 cái là lỗ hổng đáng vá (C-7, C-8). KE_HOACH: gộp 8 mục cập nhật (C-11 đến C-18).",
+   "phat_hien": [
+    {
+     "ma": "C-1",
+     "muc": "CHAN",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 257,
+     "loi": "c* = argmax R_c, R_c chỉ cộng a·QVT², bỏ lưu lượng sprinkler chảy cùng ống. Tủ ở xa trên ống chính có thể thua tủ gần trên nhánh cụt DN50, nên PB thấp hơn mức tủ xa cần. Có từ trước D1 (mã 83f128d cũng sai), không do D1 gây ra. 10_THUY_LUC.md:287 lại ghi \"thiên an toàn\".",
+     "dau_vao": "Nguồn (0;0), DN100 tới (5;0), ống chính DN65 tới (47;0), 6 nhánh 2 đầu (DN32/25) tại x = 37, 41, 45; TU_A cuối nhánh DN50 dài 20 m từ (5;0); TU_B tại (47;0,3); P_lăng 0,21; q1 1,2.",
+     "bang_chung": "PB: chỉ TU_A 0,2875; chỉ TU_B 0,5052; cả hai 0,2875 MPa (c* = TU_A, K14 Đạt). DN80: 0,2547 / 0,3468 / 0,2547. Python độc lập: 0,2875 và 0,5053. Lưới ngẫu nhiên có 2 tủ, 6.876 lượt: 1.113 lượt PB thấp hơn tủ nặng nhất, 676 lượt quá 1 %, nặng nhất −64,6 %.",
+     "cach_sua": "Giải lần lượt với từng tủ nối nguồn (hoặc vài tủ R_c lớn nhất), lấy phương án PB lớn nhất, như cách chọn ứng viên n. Thêm ca: PB(nhiều tủ) ≥ max PB(từng tủ)."
+    },
+    {
+     "ma": "C-2",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 294,
+     "loi": "K6 (KHÔNG ĐẠT, 5.1.4) tính áp đầu bằng (q/K)². D1 dời đều áp nút của vùng thêm DoiAp nhưng giữ q, nên K6 xét áp TRƯỚC khi dời: báo \"đạt\" trong khi bảng NÚT in áp đầu > 1 MPa. Trước D1 chỉ dạng giai_mang bị; nay cây và b212 cũng bị. K6b có cảnh báo, nhưng chỉ ở mức CẢNH BÁO.",
+     "dau_vao": "CayTuRv(−10,5; −7), DvRv(HongRv(0,6), false).",
+     "bang_chung": "Bảng NÚT: áp đầu lớn nhất 1,0462 MPa, DoiAp 0,5476; K6 = \"đạt\". Lưới ngẫu nhiên: 276 / 27.290 lượt giải có áp đầu > 1 MPa mà K6 đạt.",
+     "cach_sua": "p = (q/K)² + (kq.DoiAp > 0 ? kq.DoiAp : 0). Thêm ca K6 KHÔNG ĐẠT khi họng quyết định."
+    },
+    {
+     "ma": "C-3",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 177,
+     "loi": "Tủ rẽ TRÊN NỬA vòng dưới E: thuyết minh ghi \"từ nút rẽ về nguồn ống mang Q_sprinkler + QVT, qua vòng chia đôi\", tức (Q + QVT)/2 mỗi nửa. Mã tính nửa chứa j mang Q/2 + QVT, nửa kia Q/2. Câu chữ mâu thuẫn bảng ĐOẠN; ghi chú đoạn (\"½ Q, nửa vòng 1\") và dòng \"mỗi nửa vòng mang ½ Q\" ở nhóm 3 cũng vậy.",
+     "dau_vao": "R2: VongDauRv(30,5; 5), P_lăng 0,6.",
+     "bang_chung": "Đoạn 9-10 và 10-5: Q = 5,0240 = 4,848/2 + 2,6, ghi chú \"½ Q, nửa vòng 1\"; nửa kia 2,4240. Theo câu chữ phải là (4,848 + 2,6)/2 = 3,724. Đột biến đổi hẳn câu này vẫn đạt 389 ca.",
+     "cach_sua": "Khi j nằm trên nửa: \"nửa vòng chứa nút rẽ mang ½ Q_sprinkler + QVT từ nút rẽ tới x, nửa kia ½ Q (quy ước plugin, nặng hơn [KBT:25])\"; ghi chú các đoạn sau j \"½ Q + QVT\"."
+    },
+    {
+     "ma": "C-4",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 98,
+     "loi": "Bước \"Dời áp … lưu lượng đầu giữ nguyên\" dẫn \"B.2.11.3; [KBT:25, 41]\". B.2.11.3 chỉ đỡ phần lấy áp lớn hơn, rồi yêu cầu ĐIỀU CHỈNH lưu lượng nhánh kia; KBT:25 và 41 không nói giữ lưu lượng. Giữ q là quy ước plugin nhưng đang ghi như điều khoản. 10_THUY_LUC.md:289 cắt trích dẫn đúng trước vế này. Ngoài ra B.3.8 chỉ nói lưu lượng cụm bơm, không nói ống trong vùng.",
+     "dau_vao": "Mọi ca họng rẽ trong vùng và quyết định, vd M7a P_lăng 0,6.",
+     "bang_chung": "Nguyên văn B.2.11.3: \"nên lấy giá trị áp suất lớn hơn Pa và xác định lưu lượng được điều chỉnh (đã điều chỉnh) cho nhánh phải Q3-a: Q3-a = Q'3-a · √( Pa / P'a )\".",
+     "cach_sua": "Căn cứ: \"lấy áp lớn hơn: B.2.11.3; giữ lưu lượng đầu: QUY ƯỚC plugin, không phải điều khoản\". Thêm một gạch ở mục 8 của 10_THUY_LUC.md."
+    },
+    {
+     "ma": "C-5",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 313,
+     "loi": "H.2.15 áp cho MỌI họng lắp trên ống của hệ sprinkler (\"trên các đường ống DN 65 hoặc lớn hơn\"). K14 chỉ xét nút rẽ của c*, nên tủ khác nối vào hàng DN25 vẫn ra \"Đạt\", không cảnh báo. K10 thì đã liệt kê mọi tủ. Lỗi có từ trước D1.",
+     "dau_vao": "Cây ở ca \"G9h K14 ống về phía nguồn\", kéo nhánh DN50 tới (−60;0): TU_A (−60;0,3), TU_B (10,5;−0,7) trên hàng DN25.",
+     "bang_chung": "Hai tủ: K14 = \"DN65 Đạt\". Chỉ để TU_B: K14 = \"DN25 CẢNH BÁO\".",
+     "cach_sua": "Xét DN ống tại nút nối của mọi tủ nối nguồn, liệt kê tủ < DN65 như K10."
+    },
+    {
+     "ma": "C-6",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 364,
+     "loi": "Dạng giai_mang: DnTaiNut rơi về \"mọi đoạn chạm nút\", trái định nghĩa mới của K14 trong 10_THUY_LUC.md:361 (\"ống từ nút rẽ về phía nguồn\"). Cùng bản vẽ, đổi TL_PP_VONG thì kết luận K14 đổi.",
+     "dau_vao": "Vòng DN100 30 × 10, hai hàng DN25 rẽ tại (6;0), (15;0); tủ (6;0,4) nối đúng nút (6;0); nguồn (25;13).",
+     "bang_chung": "b212: \"DN100 Đạt\". Giải mạng: \"DN25 CẢNH BÁO\".",
+     "cach_sua": "Sau khi chuyển j sang nút tủ nối vào, tìm lại dòng \"<nhãn nút đó>-…\" (chiều xa → gần) trước khi rơi về mọi đoạn."
+    },
+    {
+     "ma": "C-7",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/Thu10_MangOng.cs",
+     "dong": 1239,
+     "loi": "SoatTu thiếu 2 bất biến nên đột biến sống sót đủ 389 ca: (a) áp dòng ĐOẠN phải bằng áp nút trong bảng NÚT (trừ dòng vào j và đường nửa vòng); (b) V = vận tốc theo Q của dòng. G9k có 1–2 tủ nhưng không kiểm c* là tủ nặng nhất (xem C-1).",
+     "dau_vao": "(a) GiaiMang.cs: g.DoanP(…, kl.P[i], kl.P[cuc[cha[v]]], …) thay cho P[…]. (b) k.V = VanToc(q − QVT) với ống mang QVT khi họng chung.",
+     "bang_chung": "Cả hai đột biến: \"TAT CA DAT (389 ca)\". Mã hiện tại đúng: 27.290 lượt giải ngẫu nhiên không vi phạm hai bất biến này.",
+     "cach_sua": "Thêm hai phép so vào vòng foreach KqDoan của SoatTu (dung sai 1e-9)."
+    },
+    {
+     "ma": "C-8",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/Thu10_MangOng.cs",
+     "dong": 1116,
+     "loi": "Ca \"G9h K14 giải mạng: DN50\" gần rỗng: nhánh tủ DN50 và cạnh vòng DN50 cùng số, nên không phân biệt được \"ống mang tủ\" với \"ống nhánh\" như chú thích nói. Tương tự, ca KqJson (dòng 1186) và PxKhoi chỉ so max(px1, px2); số in ở bước \"Dời áp\" không ca nào kiểm.",
+     "dau_vao": "Đột biến: K14 giải mạng lấy cả ống nhánh; đảo px1/px2 trong GiaiMang hoặc trong KqJson; K14 lấy DN lớn nhất; bước Dời áp in PVT thay DoiAp.",
+     "bang_chung": "Cả năm đột biến: \"TAT CA DAT (389 ca)\".",
+     "cach_sua": "Ca K14 giải mạng dùng vòng DN65 hoặc DN80 với nhánh DN50; so px1, px2 với PCuoi của dòng DuongVong 1, 2; kiểm KetQua bước Dời áp = DoiAp."
+    },
+    {
+     "ma": "C-9",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md",
+     "dong": 431,
+     "loi": "Câu \"có họng hay không tỷ lệ như nhau\" không đúng với tủ rẽ trên trục / ngoài vùng. Mục 9 chưa có trích nguyên văn [KBT:25], dù D1 dựa vào nó ở 4 chỗ.",
+     "dau_vao": "MangNgau hạt 0–11999, P_lăng: không họng / 0,6 / 0,05.",
+     "bang_chung": "PB thấp hơn giải mạng: không họng 281/6458 = 4,35 %; họng trong vùng 494/11338 = 4,36 %; họng ngoài vùng 134/1752 = 7,65 %. Quá 1 %: 0,17 / 0,21 / 0,34 %. grep \"7336.md:25\" trong file: 0 dòng.",
+     "cach_sua": "\"… họng rẽ trong vùng tỷ lệ như không họng; họng rẽ trên trục khoảng 8 %, quá 1 % khoảng 0,3 %\". Thêm [K11] trích nguyên văn KBT:25."
+    },
+    {
+     "ma": "C-10",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 97,
+     "loi": "Tủ ẢO + giải mạng: bước \"Dời áp\" ghi \"sau khi giải vùng với Q_sprinkler + QVT\", nhưng bài giải chỉ có Q_sprinkler; QVT chỉ cộng tại nguồn.",
+     "dau_vao": "VongDauRv bỏ tủ, HongRv(0,6), LuonGiaiMang = true.",
+     "bang_chung": "Đoạn cuối 9-10 về nguồn Q = 4,8050 = Q_CT, còn Q nguồn = 7,405; bước Dời áp vẫn in câu trên.",
+     "cach_sua": "Khi kq.TuHong < 0: \"sau khi giải vùng với Q_sprinkler (tủ ảo tại nguồn)\"."
+    },
+    {
+     "ma": "C-11",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1004,
+     "loi": "4.3 bước 8 còn mô tả cách cũ (so áp tại E).",
+     "bang_chung": "\"Họng rẽ trong cây con của E ⇒ CanhBao \"so áp họng tại E\", coi nút rẽ = E.\" Mã D1: j = nút có nước đầu tiên (GiaiMang.GiaiCay).",
+     "cach_sua": "Thay bằng: \"Họng rẽ trong cây con của E ⇒ j = nút có nước sprinkler ĐẦU TIÊN gặp khi đi từ c*; QVT đi trong bài giải của vùng (4.7.1c), ThongTin \"tủ họng bất lợi rẽ trong vùng sprinkler …\". Họng rẽ ở nút trên trục / nửa vòng trên trục ⇒ 4.7.1.\""
+    },
+    {
+     "ma": "C-12",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1022,
+     "loi": "4.3b bước 3 và 5 (dòng 1022, 1031) chưa theo D1.",
+     "bang_chung": "Dòng 1022 còn \"(thiên an toàn)\"; dòng 1031 \"Mỗi phương án một dòng … như bản cũ\". Mã: đuôi \"lấy PB lớn hơn\" chỉ ở dòng được chọn, n in theo nhãn, cảnh báo giữ riêng từng tổ hợp.",
+     "cach_sua": "1022: \"… bỏ khe vòng xa nhất (thường thiên an toàn)\". 1031: \"Mỗi phương án một dòng PhuongAnDauChuDao, n in theo NHÃN bảng NÚT của phương án được chọn; đuôi \"— lấy PB lớn hơn (B.2.12, quy ước [KBT:22])\" chỉ ở dòng được chọn; cảnh báo của tổ hợp bị loại không vào kq.CanhBao.\""
+    },
+    {
+     "ma": "C-13",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1032,
+     "loi": "4.3b bước 6 và 7 (dòng 1032–1035) chưa có tủ trên nửa vòng dưới E.",
+     "bang_chung": "Dòng 1032 \"mỗi nửa Q_tđ/2\"; dòng 1035 \"tập trục cho DuongToi = nút trục + nút HAI NỬA\". Mã: đích = S ∪ trục ∪ nút hai nửa của mọi khối.",
+     "cach_sua": "Bước 6 thêm: \"Tủ rẽ tại j trên nửa k: Q_tđ/2 từ n tới j, Q_tđ/2 + QVT từ j tới x; GGA dùng hai ống A_trước/4, A_sau/4 qua nút phụ j (lấy ra 2·QVT, x trả lại QVT); nửa kia nặng hơn ⇒ giải lại một lần với A_kia/4. Áp cuối hai nửa ghi PxKhoi.\" Bước 7: \"HỌNG: đích của DuongToi = nút có nước sprinkler (S, trục, nút hai nửa của MỌI khối); nhánh c* → j mang QVT; j dưới E ⇒ 4.7.1c, còn lại ⇒ 4.7.1.\""
+    },
+    {
+     "ma": "C-14",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1062,
+     "loi": "4.4: dòng 1048 (mạng con S), 1057 (đầu đóng / mở), 1062 (dừng), 1068 (kiểm chéo) chưa theo D1.",
+     "bang_chung": "Mã: TOL_Q 1e-10; nhận khi tl ≤ 1e-6 và tl > 0,7·tl vòng trước; Q = 0 ⇒ q = K·√max(0, H − H_đầu); kiểm chéo bỏ khi họng rẽ dưới E.",
+     "cach_sua": "1048 thêm: \"tủ rẽ dưới E ⇒ QCoDinh(j) = QVT; nhánh chỉ dẫn tới tủ không vào S\". 1057: \"(đầu mở Q_l ≤ 0 ⇒ đóng; vòng sau mở lại theo áp hiện tại q = K·√max(0, H − H_đầu))\". 1062: \"dừng khi Σ|ΔQ|/Σ|Q| ≤ 1e-10, hoặc đã ≤ 1e-6 mà không giảm nữa (nền nhiễu số thực); thêm 1 vòng sau khi đạt\". 1068: \"(CAY / B212, mọi P0 bằng nhau, họng không rẽ trong vùng)\"."
+    },
+    {
+     "ma": "C-15",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1114,
+     "loi": "4.7.1 / 4.7.1b thiếu ca họng rẽ dưới E và trường DoiAp.",
+     "bang_chung": "Dòng 1114 \"Q = Q_CT; P = P_E\"; mã: di.Q = qct + (duoiE ? qvt : 0), di.P = P[0] đã dời.",
+     "cach_sua": "1114: \"Q = Q_CT (+ QVT khi họng rẽ dưới E); P = P_E (đã dời nếu họng quyết định)\". Thêm \"4.7.1c HỌNG RẼ DƯỚI E: giải S với QVT lấy ra tại j; thiếu = max(0; P_họng(j) − P_sp(j)) (j trên nửa vòng: cộng tổn thất j → x với Q/2 + QVT rồi so tại x); mọi áp nút của S dời đều thêm thiếu, giữ q_i (quy ước 4.7.1b); kq.DoiAp = thiếu\". 1134 thêm \"kq.DoiAp = max(0; thiếu)\"."
+    },
+    {
+     "ma": "C-16",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1146,
+     "loi": "4.7.2: định nghĩa c* \"thiên an toàn\" không đúng (C-1). Dòng 1152 (ApHong) vẫn đúng với mã.",
+     "bang_chung": "Xem C-1: PB 0,2875 so với 0,5052 MPa.",
+     "cach_sua": "Sau khi sửa C-1: \"Tủ bất lợi c*: giải lần lượt với từng tủ nối nguồn, lấy tủ cho PB LỚN NHẤT (R_c chỉ để xếp thứ tự thử, vì R_c bỏ qua Q_sprinkler chảy cùng ống); cả SoTia tia lấy ở c* …\". Chưa sửa thì bỏ chữ \"thiên an toàn\", ghi rõ giới hạn."
+    },
+    {
+     "ma": "C-17",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1205,
+     "loi": "K14 (dòng 1205, cùng 02_LUAT_TINH/LUAT.md:32), hợp đồng KetQuaMang (dòng 559–562) và KQ.json (dòng 798) thiếu phần D1 thêm.",
+     "bang_chung": "1205: \"DN ống tại nút rẽ j\". Khối KetQuaMang ở 3.4 không có DoiAp, PxKhoi, NutKhoi; dòng 798 không có \"khoi\".",
+     "cach_sua": "1205, LUAT 32: \"Họng chung mạch: DN ống từ nút rẽ j về phía nguồn\". 3.4 thêm: \"DoiAp (MPa; NaN = họng rẽ trên trục / không họng; 0 = sprinkler quyết định); NutKhoi {n, x, số đoạn, loại}; PxKhoi {P_x,1; P_x,2}\". 798 thêm: \"\"khoi\":[{\"n\",\"x\",\"loai\",\"so_doan\",\"px1\",\"px2\"}]\"."
+    },
+    {
+     "ma": "C-18",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md",
+     "dong": 1476,
+     "loi": "Bảng ca thử thiếu G7c, G9g, G9h, G9i, G9k. G9b, G9e (dòng 1479, 1482) và R6 (dòng 1607) còn ghi \"giai_mang\" là mặc định, trái 4.3b.",
+     "bang_chung": "Dòng 1479: \"⇒ CachGiai \"giai_mang\"\"; dòng 1041 đã ghi \"b212\".",
+     "cach_sua": "Thêm: \"G7c GGA: đầu đóng mở lại, nhánh cụt Q = 0 ⇒ hội tụ, số tay 1e-9 | G9h tủ rẽ dưới E (R1, nửa vòng, M7a) số tay 1e-9; B5, B7 = vét cạn; C1; KqJson khoi | G9i quét tủ mọi ống 7 cấu hình: bất biến SoatTu, cây = giải mạng, vòng ≥ giải mạng − 1 % | G9k 500 lưới ngẫu nhiên: không lỗi nội bộ, SoatTu, cây = giải mạng\". Sửa G9b, G9e: \"b212\"."
+    }
+   ],
+   "da_kiem": [
+    "Thư mục chương trình thử: <thư mục tạm>\\kc_c (dl.py tính độc lập; P1.cs–P4.cs và bd.py; mut.py đột biến; cu\\ là mã 83f128d). Không sửa gì trong repo.",
+    "thu_tinh_toan.ps1 -PhepTinh 10 -Thu Thu10_MangOng: TAT CA DAT (389 ca).",
+    "Tính lại bằng Python, không dùng mã plugin: G7c hai ca; G9h R1, R2 (30;5), R3 (28;10), M7a với P_lăng 0,6 và 0,05 (8 ca). P nguồn, Q nguồn khớp tới 1e-9. Riêng R2, R3 P_lăng 0,6: hai ứng viên n hoà PB nên P_sprinkler(j) phụ thuộc n được chọn, không phải lỗi.",
+    "Đọc nguyên văn B.2.2, B.2.5, B.2.8, B.2.11.3, B.2.12, B.3.8, B.3.9, B.3.11, 5.2.23, H.2.15, KBT:22/25/41: các trích C28, C29, C40, C76, K4, K7 trong 10_THUY_LUC.md đúng chữ và đúng số điều. Không còn đoạn nào ở bước 8 mô tả cách cũ (so tại E).",
+    "Bất biến thêm trên lưới ngẫu nhiên hạt 0–14999, P_lăng 0,6 và 0,05, 27.290 lượt giải được: không lỗi nội bộ; áp dòng = áp nút, P(j) = max trong thuyết minh, V theo Q, PxKhoi = bảng ĐOẠN, P_x = max hai nửa: 0 vi phạm. Các lượt còn lại lỗi đúng (đầu hoặc nguồn không nối) hoặc không có đầu.",
+    "28 đột biến mới (27 lượt chạy trong mut.py + bản gốc đối chứng; D07 và D18 gần như tương đương mã gốc). 11 bị bắt, 16 sống sót: D01, D03–D07, D12, D13, D15–D18, D23, D24, E25–E27 trong đó một số chỉ đổi chữ hoặc thứ tự nhãn. Đáng vá: C-7, C-8.",
+    "Điều kiện bỏ qua im lặng: G9i không bỏ ca nào mà không ghi lỗi; G9k bỏ mạng có Loi không chứa \"nội bộ\", 500 hạt đầu còn 896 lượt giải được (ngưỡng 700) nên không rỗng.",
+    "Lưu ý bài giao ghi ngưỡng GGA 1e-12; mã và KE_HOACH đều là 1e-10."
+   ],
+   "chua_kiem": [
+    "Chưa thử cách sửa C-1 (giải từng tủ) nên chưa biết thời gian chạy trên lưới lớn G17.",
+    "Chưa chạy accoreconsole, thu_cad_tinh, chay_thu, thu_mcp (bị cấm); KqJson chỉ đọc mã và qua ca G9h.",
+    "Tổng 28 đột biến gồm cả bản đối chứng; số sống sót có thể lệch 1 so với danh sách mã liệt kê, xem lại bằng mut.py. D03 (j = E đi theo nhánh trong vùng) cho PB như cũ, chỉ đổi bảng áp, tôi không xếp là lỗi.",
+    "Vế \"sau cụm van điều khiển\" của H.2.15 không được K14 kiểm; tôi chưa tìm ca gây sai.",
+    "Chưa rà các chỗ ngoài phần D1 trong 10_THUY_LUC.md (Bảng 1–3, H.5–H.7, bể, bơm)."
+   ]
+  }
+ },
+ {
+  "goc": null,
+  "agent": "a7f04f038f1c0fb9d",
+  "ket_qua": {
+   "tom_tat": "Phần D1 sửa C4-1…C4-7 đúng về thủy lực. Bộ đối chứng Python riêng khớp mã trên 72 ca tay và 5 500 mạng ngẫu nhiên, trừ các ca hoà và 4 mạng phi vật lý bộ đối chứng không giải được. Cây thuần trùng giải mạng.\nCòn một lỗi CHẶN có từ trước D1, ngoài C4-1…7: từ hai tủ trở lên, c* chọn theo R_c chỉ có QVT nên lấy nhầm tủ gần nguồn. Ví dụ một tầng ra PB 0,2138 thay vì 0,2906 MPa.\nLuật dừng \"không còn giảm\" an toàn: lệch áp tối đa 2,6e-9 MPa.\nD1 không làm xấu số nào tôi thử, nhưng nên sửa A-1 (và A-2, vài dòng) trước khi merge. Đường ống nay mang Q_sp + QVT, nên chọn sai tủ làm hụt nhiều hơn trước.",
+   "phat_hien": [
+    {
+     "ma": "A-1",
+     "muc": "CHAN",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 257,
+     "loi": "Từ hai tủ trở lên: c* = argmax R_c, với R_c chỉ tính a·QVT² (dòng 255). Ống chính thật mang Q_sp + QVT, nên tủ cuối ống chính bị thua tủ gần nguồn có nhánh dài hơn hoặc cao hơn chút. PB thấp hơn khi tính riêng tủ xa: thêm một tủ lại làm PB giảm. Giải mạng dùng chung c* nên cũng sai, không lộ khi so hai cách. Có từ trước D1; KE_HOACH 4.7.2 ghi đúng công thức này.",
+     "dau_vao": "Nguồn –DN100 5 m– b –DN100 40 m– v – 3 hàng cách 3 m (DN100/80/80), mỗi bên 3 đầu (1,5 m DN40; 3 m DN32; 3 m DN25) –DN65 1,5 m, DN50 2 m– tủ A. Tủ B rẽ tại b, DN50 8 m, cùng cao độ A (−1,5). 1 tia 2,6 l/s, PLang 0,2, Kp 0,012, vòi 20 m, q1 1,2, K 4,255. Dựng: haitu.py thucte(0; 0,2; 8).",
+     "bang_chung": "Mã: hai tủ PB = 0,21382 (c* = B); chỉ tủ A 0,29063; chỉ tủ B 0,21382; đối chứng riêng ra đúng ba số này. Hụt 0,0768 MPa (26 %). Với PNguon của mã (0,21172), bộ giải năng lượng cho áp van tủ A = 0,1413, cần 0,2162. PLang 0,05 (họng không quyết định): 0,18548 so với 0,20292. 1 500 mạng có 2–3 tủ: 396 mạng PB thấp hơn max từng tủ, 340 mạng thấp quá 1 %. Bản 83f128d cũng ra 0,21382.",
+     "cach_sua": "Họng chung: giải GiaiCay / GiaiToanMang cho từng tủ ứng viên (gộp các tủ cùng nút rẽ, giữ R_c nhánh lớn nhất), lấy PB lớn nhất. Họng riêng giữ R_c như cũ. Thêm ca thử: PB(nhiều tủ) ≥ PB(từng tủ)."
+    },
+    {
+     "ma": "A-2",
+     "muc": "NEN_SUA",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+     "dong": 354,
+     "loi": "Hai ứng viên n cho PB bằng nhau (họng quyết định ở nút không phụ thuộc n, hoặc đầu bất lợi ở nhánh khác) thì `r.PB > tot.PB` giữ ứng viên đầu, dù Q_CT nhỏ hơn. Q bơm và bể thấp hơn ứng viên kia. Phương án (a)/(b) ở dòng 127 có lấy Qbom lớn nhất [KBT:58], ứng viên n thì không. Dòng 367 cùng lỗi. Có từ trước D1.",
+     "dau_vao": "hoa2.py: nguồn –DN100 5 m– x; vòng DN50 x–a 10 m, a–m 6, m–b 9, b–x 12. Tại a hai hàng 2 đầu (DN32, 25), tại b một hàng 3 đầu và một hàng 2 đầu DN25. Tủ rẽ ngay tại nguồn, DN50 1 m, PLang 0,45 hoặc 0,6.",
+     "bang_chung": "PLang 0,6: hai ứng viên cùng PB = 0,616825; mã chọn Q_CT 13,9053 (Qbom 16,5053), ứng viên kia 15,7636, giải mạng 14,768. Vậy thấp hơn cả giải mạng. Ngẫu nhiên: 42/1 075 mạng có từ hai ứng viên bị hoà PB, 21 mạng chọn Q_CT nhỏ hơn quá 0,1 %, xấu nhất hạt x1159: 20,996 so với 25,686 l/s.",
+     "cach_sua": "Hoà PB (≤ 1e-9) thì chọn Q_CT lớn hơn; hoặc lấy Qbom, WBe lớn nhất của mọi ứng viên như dòng 127."
+    },
+    {
+     "ma": "A-3",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+     "dong": 145,
+     "loi": "Không phải lỗi D1, chỉ bổ sung số cho quy ước b212 đã chốt: thống kê \"0,2 % lưới thấp hơn quá 1 %\" không đúng cho kiểu mạng khác. Trên mạng ngẫu nhiên của tôi tỉ lệ cao hơn, có mạng thấp hơn giải mạng 12–15 %. Phần lớn là khối loại 2 (x giữa vùng, cắt khe), đúng chỗ thuyết minh ghi \"thường thiên an toàn\".",
+     "dau_vao": "tl.py / l2.py: cây ghép vòng đơn, mỗi vòng một DN 50–100, ống cấp DN80–100. Mạng xấu: hạt x3471 không tủ (soi3.py 3471), x5221 có tủ.",
+     "bang_chung": "Có tủ: 194/2 221 mạng thấp hơn, 27 thấp quá 1 % (23 có khối loại 2), xấu nhất 0,7951 so với 0,9045 (−12,1 %). Không tủ: 242/2 210 thấp hơn, 41 quá 1 % (29 loại 2); x3471: 0,4444 so với 0,5223 (−14,9 %).",
+     "cach_sua": "Báo người dùng con số này khi ghi sổ. Có thể thêm cảnh báo khi khối loại 2 cho PB thấp hơn giải mạng."
+    },
+    {
+     "ma": "A-4",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiLuoi.cs",
+     "dong": 266,
+     "loi": "GGA còn báo \"không hội tụ\" ở vài lưới VÒNG ống lớn, ngắn, lưu lượng nhỏ: mọi đoạn của vòng có 2a|Q| < G_MIN nên hội tụ bậc nhất, tỉ số ≈ 0,99, hết 100 vòng. Ngoài ra ngưỡng SaiSo 1e-9 (GiaiMang 1033, 1343) chặt hơn mức dừng 1e-6 nên hiếm khi chặn nghiệm đã đúng. Chỉ có thể gặp ở giải mạng tuỳ chọn; b212 / cây giải trên cây.",
+     "dau_vao": "luoi.py sinh(293): 8 nút, 11 ống, a từ 2,7e-9 đến 5,9e-6, hai đầu phun.",
+     "bang_chung": "GiaiTheoQ1 trên 20 000 lưới, q1 = 1,2: mã mới 79 lỗi, bản 83f128d 548 lỗi; không lưới nào mới hỏng mà cũ chạy được. SaiSo > 1e-9: 27/60 000 lưới ở q1 2,5 (bản cũ 23). Chạy qua GiaiMang, cả hai chế độ, 3 000 mạng ống DN100–150: 0 lỗi.",
+     "cach_sua": "Không cần cho D1. Khi làm: hạ G_MIN theo ΣQ, hoặc nhận hội tụ theo dư áp ống ≤ 1e-12 MPa."
+    },
+    {
+     "ma": "A-5",
+     "muc": "GHI_CHU",
+     "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiLuoi.cs",
+     "dong": 31,
+     "loi": "Đề bài D1 ghi dừng khi Σ|ΔQ|/Σ|Q| ≤ 1e-12; mã là TOL_Q = 1e-10, trùng KE_HOACH dòng 1062. Kết quả không ảnh hưởng, chỉ cần ghi sổ đúng số.",
+     "dau_vao": "Đọc mã.",
+     "bang_chung": "GiaiLuoi.cs:31 `const double TOL_Q = 1e-10;`. Lệch áp so với bộ giải năng lượng ≤ 2,6e-9 MPa.",
+     "cach_sua": "Ghi 1e-10 trong sổ D1, thêm luật \"≤ 1e-6 và không còn giảm\" vào KE_HOACH 4.4."
+    }
+   ],
+   "da_kiem": [
+    "Chương trình thử ở <thư mục tạm>\\kc_a\\: KcA.cs + dung.ps1 (gọi mã thật), dungcu.ps1 (bản 83f128d), dc.py (bộ đối chứng riêng: Newton theo q từng đầu, không gọi / chép GiaiMang, GiaiLuoi).",
+    "Mục 1 — tay.py: 36 cấu hình × PLang 0,6 / 0,05 = 72 ca. Gồm: j trên ống chính, trên hàng, trên cung S; j giữa nửa nặng, nửa nhẹ; j = n, j = x; hai vòng nối tiếp (tủ ở vòng trên, vòng dưới, cầu nối); khối loại 2 (S, khe, x); nhánh dài dz +9, +7, −3, −4; DN khác nhau hai nửa; vòng nghiêng; đầu trên vòng; vòng trên trục; tủ trên ống; tủ sau vòng chỉ có tủ; hai tủ. Lệch PB, PNguon tối đa 7e-16 MPa, lệch q ≤ 4e-15 l/s, j trùng ở mọi ca. Riêng 26_hai_tu: đối chứng dùng cùng luật R_c nên khớp, xem A-1.",
+    "PB mã / đối chứng, mẫu PLang 0,6: 01 cây 0,74656758; 06 nửa nặng 0,64377268; 08 cung S 0,68457062; 09 j = n1 0,69290341; 11 j = x 0,61891308; 19 nửa nhẹ 0,61938491; 20 nối tiếp trên 0,62512529, dưới 0,66867930; 21 loại 2 S 0,63845430; 22 đầu trên vòng 0,63765664. Hai bên trùng tới chữ số in ra; bảng đủ: chạy tay.py.",
+    "Mục 2 — ngau.py, 2 000 hạt cây ghép vòng đơn, nhiều cao độ, K khác nhau, 1–3 tủ: ≈ 30 s cả đối chứng (mã 16,5 s). 0 lỗi, 0 vi phạm cân bằng nút, áp dọc đoạn, q = K√P, min q = q1, ApHong ≥ PVT. PB, PNguon, Q từng ống, P từng nút khớp ≤ 1e-9; 24 hạt hoà không so được Q: 22 hoà PB (A-2), 2 hoà nút rẽ. 513 mạng cây: lệch PB so với GiaiToanMang tối đa 7,4e-13.",
+    "cuoi.py: P_sprinkler(j), P_họng(j) in ra khớp đối chứng trên 1 951 mạng, lệch ≤ 1,8e-12 MPa.",
+    "phuc.py, khối nhiều vòng: 4 499 mạng (3 077 có khối nhiều vòng), 0 lỗi, 0 vi phạm bất biến. Lấy n, hai nửa, cung từ mã rồi tự tính lại: khớp ≤ 1e-9, trừ ≈ 100 hạt có hai đường tủ → j bằng số đoạn, 1 hạt mơ hồ và 4 hạt áp > 800 MPa mà bộ đối chứng của tôi không hội tụ.",
+    "Mục 3 — luoi.py: 590 lưới vòng có chênh cao, đầu đóng / mở, so với cực tiểu năng lượng theo q và lưu lượng vòng: lệch áp tối đa 8,7e-10 MPa. sscu.py: cả 1 598 lưới (trong 20 000) dừng bằng luật \"không còn giảm\" lệch áp tối đa 2,6e-9 MPa, lệch Q tối đa 1,0e-3 l/s. Không tìm được lưới lệch > 1e-6 MPa.",
+    "Đầu mở lại theo áp: so với bản 83f128d, số lưới không hội tụ giảm (q1 0,8: 965 còn 308; q1 1,2: 548 còn 79 trên 20 000), không có ca nào mới hỏng.",
+    "Chạy lại thu_tinh_toan.ps1 -PhepTinh 10 -Thu Thu10_MangOng: TAT CA DAT (389 ca). Repo sạch (git status rỗng)."
+   ],
+   "chua_kiem": [
+    "Ngẫu nhiên không vẽ qua DungDoThi: tôi dựng thẳng MangOng, K_T đặt bằng KtGhiDe; tra Bảng B.1 / B.2 không nằm trong đối chứng.",
+    "Vùng TuDong (C07) có tủ, SoTruc = 2, cục bộ chi tiết, họng riêng, tủ ảo: không đối chứng.",
+    "Khối nhiều vòng: chỉ kiểm cấu trúc và số theo n, hai nửa, cung mã đã chọn; không kiểm cây Steiner hay hai đường rời nút có ít sức cản nhất (phần C4).",
+    "Nhánh > 16 tổ hợp ứng viên: không nhắm riêng.",
+    "Không chạy chay_thu.ps1, thu_mcp.ps1, thu_cad_tinh.ps1, thu_gui.ps1 (bị cấm); thuyết minh TrinhBayTl và KqJson chỉ đọc lướt."
+   ]
+  }
+ }
+]
