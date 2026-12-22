@@ -129,6 +129,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public int SoKhoiVong; public List<string> KhoiBo = new List<string>(); // số khối vòng trên đường cấp; mô tả khối vòng đã bỏ (Q = 0)
         public string CachGiai = "";                            // "cay" | "b212" | "giai_mang" (mục 4.3) — thuyết minh ghi điều khoản theo dạng
         public List<int[]> NutKhoi = new List<int[]>();         // b212: mỗi khối vòng đã quy {n, x, số đoạn khối, loại 0 vòng đơn | 1 khối nhiều vòng | 2 x giữa vùng (n = x)} (mục 4.3b)
+        public List<double[]> PxKhoi = new List<double[]>();    // song song NutKhoi: {P_x,1; P_x,2} áp cuối hai nửa (MPa); NaN khi loại 2 (không hai nửa)
         public double SaiSoKiemCheo = double.NaN;               // |Q_CT(GGA) − Q_CT(đặc tính đóng)|/Q_CT khi kiểm chéo được (cây / B.2.12, cùng P0)
         public double PNguon, QNguon, PJ;                       // PJ: áp cuối đường ống về bơm, CHƯA cục bộ, CHƯA Z_bơm, CHƯA P_H (so với lõi TS)
         public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;
@@ -141,6 +142,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double PBVt = double.NaN; public string ThayPBVt = ""; // mạch họng riêng: PB_VT + chuỗi số thay vào (GiaiMang.HoanTat); NaN = không có
         public double PSpNutRe = double.NaN, PHongNutRe = double.NaN; // MPa, hai vế đem so tại nút rẽ j (tủ ảo: j = nguồn): P_sprinkler(j) trước khi so,
                                                                 // P_họng(j) = PVT + Σ(a·QVT² + dz) nhánh c*→j; P(j) = max. NaN = không so (không họng / họng riêng)
+        public double DoiAp = double.NaN;                       // MPa: họng rẽ TRONG phần giải mạng (dưới E, hoặc giai_mang) ⇒ mọi áp nút của phần đó đã dời đều thêm lượng này
+                                                                // (0 = sprinkler quyết định), lưu lượng đầu giữ nguyên; NaN = họng rẽ trên trục / không họng
         public List<KqNut> Nut = new List<KqNut>();             // chỉ phần tính, thứ tự tính (mục 4.9)
         public List<KqDoan> Doan = new List<KqDoan>();
         public List<string> PhuongAnDauChuDao = new List<string>(); // so sánh ứng viên (mục 4.6)

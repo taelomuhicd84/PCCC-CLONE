@@ -112,7 +112,8 @@ if ($k.Count -eq 3) {
   $b = Kq $k[0]; $b2 = Kq $k[1]; $b3 = Kq $k[2]
   Kiem (@($b.loi).Count -eq 0 -and $b.so_khoi_vong -eq 1 -and $b.cach_giai -eq 'b212' -and $b.pnguon -gt $b.p1) "B vong don: so_khoi_vong 1, b212, pnguon > p1" "loi=$(@($b.loi) -join '; ') skv=$($b.so_khoi_vong) $($b.cach_giai) pn=$($b.pnguon) p1=$($b.p1)"
   Kiem (@($b2.loi).Count -eq 0) "B2 + vong tang khac khong mang vung: giai duoc" "loi=$(@($b2.loi) -join '; ') $($b2.cach_giai)"
-  Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'b212') "B3 hang noi hai nhanh vong: b212 (muc 4.3b)" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai)"
+  $kb3 = @($b3.khoi | Where-Object { $_.loai -eq 1 })
+  Kiem (@($b3.loi).Count -eq 0 -and $b3.cach_giai -eq 'b212' -and $kb3.Count -ge 1) "B3 hang noi hai nhanh vong: b212, co khoi loai 1 (muc 4.3b)" "loi=$(@($b3.loi) -join '; ') $($b3.cach_giai) khoi=$(@($b3.khoi | ForEach-Object { $_.loai }) -join ',')"
 } else { Kiem $false "B KQ" "co $($k.Count) dong KQ, mong 3" }
 
 # ===== Lan 3: C1 (TT1 mot tang), C (hai tang), H (duong hop thoai), C2 (C + dau XData z=0, TL_Z_THAT Tuyet doi) =====

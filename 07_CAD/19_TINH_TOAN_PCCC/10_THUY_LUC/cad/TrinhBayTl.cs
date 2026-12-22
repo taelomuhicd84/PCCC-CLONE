@@ -93,6 +93,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 string xa = d.Nhan.Substring(0, d.Nhan.IndexOf('-'));
                 if (!theoXa.ContainsKey(xa)) theoXa[xa] = d;
             }
+            if (kq.DoiAp > 0)
+                so.ThemBuoc(n2, "Dời áp do họng quyết định (mục 4)", "P nút = P nút (sprinkler) + ΔP_họng; lưu lượng đầu giữ nguyên", "P MPa",
+                    "ΔP_họng = phần áp họng còn thiếu sau khi giải vùng với Q_sprinkler + QVT; áp các đoạn dưới đây đã cộng ΔP_họng", V(kq.DoiAp, 5), "MPa", T + "B.2.11.3; [KBT:25, 41]");
             string cur = NhanCua(nhan, kq.DauChuDao);
             int dem = 0;
             KqDoan dd;
@@ -112,6 +115,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             else if (!double.IsNaN(kq.SaiSoKiemCheo))
                 so.ThemBuoc(n2, "Nhánh bên: đặc tính B (kiểm chéo)", "B = (Σ√B_i)²; Q = √(B·(P − P0)); qua đoạn B' = B/(1 + a·B)", "B l²/(s²·MPa)",
                     "Q_CT(đặc tính) so với Q_CT(giải nút): sai số " + kq.SaiSoKiemCheo.ToString("E2", CultureInfo.InvariantCulture), "Q_CT = " + V(kq.Qct, 3) + " l/s", "", T + "B.2.10.6, B.2.10.9, B.2.10.12, B.2.11.3");
+            else if (!double.IsNaN(kq.DoiAp))
+                so.ThemBuoc(n2, "Nhánh bên: cân bằng nút", "mỗi nút: Σ Q vào = Σ Q ra + q đầu + QVT (tại nút rẽ họng); q = K·√(P − P0); ΔP = Q²·L/(100·K_T)", "Q l/s",
+                    "giải cân bằng nút (đặc tính đóng B không gộp được khi ống trong vùng mang thêm QVT)", "Q_CT = " + V(kq.Qct, 3) + " l/s", "", T + "B.2.2, B.2.5, B.2.8, B.3.8; [KBT:25]");
             else
                 so.ThemBuoc(n2, "Nhánh bên khác cao độ", "q = K·√(P − P0), P0 = (z_đầu − z_ống)/100 (dẫn xuất từ B.2.2 + B.2.8)", "", "giải cân bằng nút (đặc tính đóng không gộp được khi P0 khác nhau)",
                     "Q_CT = " + V(kq.Qct, 3) + " l/s", "", T + "B.2.2, B.2.8, B.2.9");
@@ -136,7 +142,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     string ten = "Khối vòng " + (i + 1) + ": " + (kv[3] == 0 ? "vòng đơn" : kv[3] == 1 ? "khối nhiều vòng " + kv[2] + " đoạn" : "điểm cấp x giữa vùng tính");
                     if (kv[3] == 2)
                     {
-                        so.ThemBuoc(n3, ten, "n = x: mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thiên an toàn)", "", "n = x = nút " + tx, "không chia hai nửa", "", CC + QU);
+                        so.ThemBuoc(n3, ten, "n = x: mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thường thiên an toàn)", "", "n = x = nút " + tx, "không chia hai nửa", "", CC + QU);
                         continue;
                     }
                     double[] p = new double[3]; bool[] co = new bool[3];
@@ -167,6 +173,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             so.ThemBuoc(n4, "Áp tại tủ", "PVT = P_lăng + K_p·q_t²·L/100", "K_p; L m (" + (h.ChiPhanVuot ? "phần vượt L_H7, H.2.7 CT1" : "toàn bộ vòi, quy tắc người dùng") + ")",
                 G(h.PLang, 3) + " + " + G(kp, 5) + "·" + G(h.QTia, 3) + "²·" + G(HongBom.LTinh(h), 2) + "/100", V(kq.PVT, 5), "MPa", H + "Bảng H.7; TCVN 4513:1988 6.19");
             string viTri = "tủ " + NhanCua(nhan, kq.TuHong) + " rẽ tại nút " + NhanCua(nhan, kq.NutRe) + (kq.TuHong < 0 && !h.Rieng ? " (tủ ảo tại nguồn)" : "");
+            // tủ rẽ trong vùng sprinkler (dưới E): QVT đi trong bài giải của vùng (GiaiMang.GiaiCay)
+            if (!double.IsNaN(kq.DoiAp) && kq.CachGiai != "giai_mang") viTri += " (trong vùng sprinkler: từ nút rẽ về nguồn ống mang Q_sprinkler + QVT, qua vòng chia đôi)";
             string thay, ketQua;
             if (!double.IsNaN(kq.PSpNutRe) && !double.IsNaN(kq.PHongNutRe))
             {
@@ -175,7 +183,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     (nhanh < 0 ? " − " : " + ") + V(Math.Abs(nhanh), 5) + " = " + V(kq.PHongNutRe, 5);
                 ketQua = "P(j) = max(" + V(kq.PSpNutRe, 5) + "; " + V(kq.PHongNutRe, 5) + ") = " + V(Math.Max(kq.PSpNutRe, kq.PHongNutRe), 5) + " MPa — " +
                     // nhãn theo HongThang: tại j họng có thể lớn hơn mà nửa vòng chứa j vẫn thua nửa kia (GiaiMang.Di.HaiNua) ⇒ sprinkler quyết định
-                    (kq.HongThang ? "họng quyết định" : kq.PHongNutRe > kq.PSpNutRe ? "sprinkler quyết định (họng lớn hơn tại j nhưng nhánh chứa j không quyết định)" : "sprinkler quyết định");
+                    (kq.HongThang ? "họng quyết định" : kq.PHongNutRe > kq.PSpNutRe ? "sprinkler quyết định (họng lớn hơn tại j nhưng nhánh chứa j không quyết định)" : "sprinkler quyết định") +
+                    (kq.DoiAp > 0 ? "; mọi áp nút vùng tính dời đều +" + V(kq.DoiAp, 5) + " MPa, lưu lượng đầu giữ nguyên" : "");
             }
             else
             {
@@ -301,7 +310,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         ok, true, T + "5.2.23");
                     if (kq.NutRe >= 0)
                     {
-                        int dn = DnTaiNut(m, kq, kq.NutRe);
+                        int dn = DnTaiNut(m, kq, kq.NutRe, NhanCua(nhan, kq.NutRe));
                         so.ThemKiem("K14 DN ống tại nút rẽ họng", "≥ DN65", "DN" + dn, dn >= TriSoTl.DN_HONG_MIN, true, H + "H.2.15");
                     }
                 }
@@ -345,9 +354,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? v : double.NaN;
         }
 
-        // DN nhỏ nhất của các đoạn (không phải nhánh họng) chạm nút rẽ trong phần tính
-        static int DnTaiNut(MangOng m, KetQuaMang kq, int j)
+        // DN nhỏ nhất của đoạn từ nút rẽ về phía nguồn (dòng "j-…"); không có (j = nguồn, giải mạng j = tủ ⇒ xét nút tủ nối vào) ⇒ mọi đoạn phần tính chạm nút, trừ nhánh họng
+        static int DnTaiNut(MangOng m, KetQuaMang kq, int j, string nhanJ)
         {
+            int dnNguon = 0;
+            foreach (KqDoan d in kq.Doan)
+                if (d.Doan >= 0 && !m.Doan[d.Doan].NhanhHong && d.Dn > 0 && d.Nhan.StartsWith(nhanJ + "-") && (dnNguon == 0 || d.Dn < dnNguon)) dnNguon = d.Dn;
+            if (dnNguon > 0) return dnNguon;
+            if (m.Nut[j].Ke.Count == 1 && m.Doan[m.Nut[j].Ke[0]].NhanhHong) j = m.Doan[m.Nut[j].Ke[0]].Khac(j);
             HashSet<int> tinh = new HashSet<int>();
             foreach (KqDoan d in kq.Doan) if (d.Doan >= 0) tinh.Add(d.Doan);
             int dn = 0;

@@ -270,7 +270,7 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
      và n = b (nửa thứ hai đi ngược qua cung), lấy PB lớn hơn. Vòng đơn: hai nửa chính là hai cung tròn của vòng (y như cách tay).
    - **Đoạn tương đương**: `P_x = P_n + max(A_1; A_2)·Q²/4 + Δz/100`, A_k = Σa trên nửa k ⇒ cả mạng thành mạng cụt; nhiều khối (vòng chuyển tiếp, vùng tách ở một nút
      phía trên các vòng) tính lần lượt như vậy.
-   - Điểm cấp x nằm giữa vùng tính trên vòng ⇒ tính mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thiên an toàn, THÔNG TIN trong thuyết minh).
+   - Điểm cấp x nằm giữa vùng tính trên vòng ⇒ tính mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thường thiên an toàn — giới hạn ở mục 8; THÔNG TIN trong thuyết minh).
    Khối nhiều vòng, hàng nối hai nhánh, lưới: cách chọn cung + hai nửa là QUY ƯỚC NGƯỜI DÙNG CHỐT 18/12 (#14), không phải điều khoản riêng (thuyết minh ghi rõ).
 3. **GIAI_MANG** — chỉ khi chọn TL_PP_VONG = "Giải mạng mọi trường hợp" (để so sánh với phân lưu thật). **Câu căn cứ ghi trong thuyết minh:**
    "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2),
@@ -290,6 +290,11 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
   `[C28]`); áp nút lấy max, KHÔNG cộng [KBT:41]; từ j về nguồn `Q = Q_CT + QVT` (B.3.8 `[C40]`). Không có tủ trên bản vẽ ⇒ tủ ảo tại nguồn (TL_HONG_L_NHANH, TL_HONG_DZ).
   Thuyết minh in hai vế: `P_sprinkler(j)` và `P_họng(j) = P_VT + Σ(a·QVT² + Δz)` trên nhánh c* → j, rồi `P(j) = max`. Giải mạng: j = c*, `P_họng(j) = P_VT`.
   Tủ ảo: so tại nguồn, `P_họng = P_VT + a_nhánh·QVT² + Δz_nguồn`.
+  **Tủ rẽ trong vùng sprinkler** (nút rẽ nằm dưới điểm hợp dòng E): j = nút có nước sprinkler đầu tiên gặp khi đi từ tủ. Từ j về nguồn mọi ống mang `Q_sprinkler + QVT`,
+  qua vòng chia đôi [KBT:25]: QVT là lưu lượng lấy ra cố định tại j trong bài giải cân bằng nút của vùng (đặc tính đóng B không gộp được nên không có dòng kiểm chéo).
+  j trên một nửa vòng ⇒ nửa đó mang `Q/2` từ n tới j, `Q/2 + QVT` từ j tới x; P_x lấy nửa lớn hơn (như nửa vòng chứa j trên trục).
+  So áp tại j [KBT:41]: `ΔP_họng = max(0; P_họng(j) − P_sprinkler(j))` (j trên nửa vòng: cộng tổn thất j → x rồi so tại x). `ΔP_họng > 0` ⇒ họng quyết định, mọi áp nút của
+  vùng dời đều thêm ΔP_họng, lưu lượng đầu giữ nguyên (như giải mạng). Áp tại van c* (5.2.23) = `P(j) − Σ(a·QVT² + Δz)` trên nhánh c* → j.
 - Họng RIÊNG mạch: ống sprinkler chỉ mang Q_CT; mạch họng tính riêng từ nguồn họng; PB = max(PB_sprinkler, PB_họng) + CẢNH BÁO "nếu bơm riêng thì xét riêng cột áp".
 
 ### Bước 9 — Đường về bơm (số trục)
@@ -353,7 +358,7 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K11 K mặc định | không đầu nào dùng TL_K | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` | CẢNH BÁO |
 | K12 Đầu chủ đạo đúng | min q_i/q1 = 1 ± 1e-9 | B.3.4 `[C34]` | THÔNG TIN |
 | K13 Khoảng cách giữa các đầu (dọc nhánh + giữa nhánh) | ≤ L_max và ≥ 1,5 m | Bảng 1 `[C5]`, 5.2.22 `[C3]`; [KBT:13, 30] | KHÔNG ĐẠT |
-| K14 Họng chung mạch: DN ống tại nút rẽ | ≥ DN65 | H.2.15 `[C76]` | CẢNH BÁO |
+| K14 Họng chung mạch: DN ống tại nút rẽ (ống từ nút rẽ về phía nguồn) | ≥ DN65 | H.2.15 `[C76]` | CẢNH BÁO |
 | K15 Tia đặc họng | h_t ≥ max(cao tia tối thiểu H.2.7, cao phòng); DN50 mà q_t > 4 l/s ⇒ dùng DN65 | H.2.7 `[C69]`, CT2 `[C71]` | CẢNH BÁO |
 | K16 Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở c*) | H.2.11 CT2 `[C74]` | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" |
 | K17 Áp giữa van và đầu nối họng (P_max mọi tủ) | ≤ 0,45 MPa | H.2.6 câu cuối `[C72]` | CẢNH BÁO "giải pháp giảm áp lực dư" |
@@ -423,7 +428,8 @@ vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40
   tính nhanh như web); block lồng nhiều cấp, Xref (chỉ đếm, cảnh báo); chữ cote BOP / +x.xxx; mái dốc, mặt cắt; sơ đồ cho chế độ tính nhanh; xuất Excel; vẽ 3D thật vào CAD.
 - **Ba dạng giải** (mục 4 bước 7): mặc định MỌI khối vòng = cung cụt tới n + hai nửa ½ Q — QUY ƯỚC [KBT:22] cho B.2.12, mở rộng cho khối nhiều vòng / hàng nối hai nhánh /
   lưới theo người dùng chốt 18/12 (hai nửa = hai đường rời nút ít sức cản nhất; thường thiên an toàn so với phân lưu thật, không chứng minh cho mọi mạng — muốn so thì chọn
-  "Giải mạng mọi trường hợp"); giải mạng GGA chỉ khi chọn tuỳ chọn đó. Câu căn cứ GIAI_MANG ghi trong thuyết minh: "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công
+  "Giải mạng mọi trường hợp". Quét lưới ống ngẫu nhiên 22/12: khoảng 4 % số mạng vòng có PB thấp hơn giải mạng, 0,2 % thấp hơn quá 1 %, có họng hay không tỷ lệ như nhau;
+  ca nặng nhất gặp được thấp hơn 11 %); giải mạng GGA chỉ khi chọn tuỳ chọn đó. Câu căn cứ GIAI_MANG ghi trong thuyết minh: "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công
   thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2), Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân
   lưu theo sức cản thật". Giải mạng là PHƯƠNG PHÁP SỐ trên cùng công thức PL B, KHÔNG phải điều khoản riêng.
 - Đặc tính dạng P0 (`q = K·√(P − P0)`) khi đầu khác cao độ ống: DẪN XUẤT từ B.2.8 + B.2.2, không phải điều khoản.

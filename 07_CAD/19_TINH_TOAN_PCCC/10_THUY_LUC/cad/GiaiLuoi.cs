@@ -29,8 +29,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         const int MAX_VONG = 100;
         const double TOL_Q = 1e-10;
-        const double TOL_H = 1e-12;       // MPa (= 1e-7 mm cột nước): cột áp coi như đứng yên
-        const double TOL_Q_NEN = 1e-6;
+        const double TOL_Q_NEN = 1e-6;    // dưới mức này mà ΔQ không giảm nữa = nền nhiễu số thực
         // Gradient tối thiểu 2a|Q| (MPa per l/s), như RQtol của EPANET: đoạn Q ≈ 0 không làm p = 1/g bùng nổ (nghiệm điểm bất động KHÔNG đổi, chỉ đổi tốc độ hội tụ)
         const double G_MIN = 1e-7;
 
@@ -255,7 +254,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double[][] Ao = new double[n][];
                 for (int k = 0; k < n; k++) { Lv[k] = new double[cotHang[k].Length]; Ao[k] = new double[cotHang[k].Length]; }
                 double[] Ad = new double[n], F = new double[n], w = new double[n];
-                double gMin = G_MIN;
+                double gMin = G_MIN, tlTruoc = double.PositiveInfinity;
                 int vongDat = -1;
                 int vong;
                 for (vong = 1; vong <= MAX_VONG; vong++)
@@ -289,13 +288,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
                     if (!PhanTich(Ad, Ao, D, Lv, w)) { kq.Loi = "lỗi nội bộ: ma trận GGA suy biến"; return kq; }
                     GiaiHe(D, Lv, F);
-                    double dHMax = vong == 1 ? double.PositiveInfinity : 0;
-                    for (int i = 0; i < N; i++)
-                    {
-                        double h = viTri[i] < 0 ? hNg : F[viTri[i]];
-                        if (vong > 1) dHMax = Math.Max(dHMax, Math.Abs(h - H[i]));
-                        H[i] = h;
-                    }
+                    for (int i = 0; i < N; i++) H[i] = viTri[i] < 0 ? hNg : F[viTri[i]];
                     double tongDQ = 0, tongQ = 0;
                     for (int i = 0; i < soDoan; i++)
                     {
@@ -307,13 +300,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         if (!Mo(i)) continue;
                         double qm = Qe[i] - ye[i] + pe[i] * (H[i] - hBe[i]);
+                        if (Qe[i] == 0) qm = l.K[i] * Math.Sqrt(Math.Max(0, H[i] - hBe[i]));   // đầu đóng mở lại theo áp: từ q ≈ 0 thì 1/(2Rq) rất lớn, Newton dao động
                         if (qm < 0) qm = 0;
                         tongDQ += Math.Abs(qm - Qe[i]); tongQ += Math.Abs(qm); Qe[i] = qm;
                     }
                     if (double.IsNaN(tongDQ)) { kq.Loi = "lỗi nội bộ: GGA ra NaN"; return kq; }
-                    // Đoạn sức cản nhỏ mang Q gần 0 có p = 1/(2a|Q|) rất lớn ⇒ ΔQ dừng ở nền nhiễu số thực (~1e-8 tương đối) dù cột áp đã đứng yên:
-                    // nhận hội tụ khi cột áp mọi nút đổi ≤ TOL_H giữa hai vòng và ΔQ ≤ TOL_Q_NEN (mạng vòng / lưới, G9e).
-                    bool dat = tongQ == 0 || tongDQ / tongQ <= TOL_Q || (dHMax <= TOL_H && tongDQ / tongQ <= TOL_Q_NEN);
+                    // Đoạn mang Q gần 0 (nhánh cụt, vòng chết) có p = 1/(2a|Q|) rất lớn ⇒ ΔQ dừng ở nền nhiễu số thực (1e-10…1e-8 tương đối), không về 0:
+                    // nhận hội tụ khi ΔQ ≤ TOL_Q_NEN và không giảm nữa (Newton đang hội tụ thì mỗi vòng giảm ít nhất một nửa) (G7c, G9e).
+                    double tl = tongQ == 0 ? 0 : tongDQ / tongQ;
+                    bool dat = tl <= TOL_Q || (tl <= TOL_Q_NEN && tl > 0.7 * tlTruoc);
+                    tlTruoc = tl;
                     if (vongDat >= 0) break;                       // đã thêm 1 vòng Newton sau khi đạt
                     if (dat) vongDat = vong;
                 }
