@@ -335,7 +335,7 @@ namespace TKPCCC
                         Bang7336.Nap(null);
                         for (int lan = 0; ; lan++)
                         {
-                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | 4,25 = l/(s·MPa^0,5)): ");
+                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | K80 | 4,25 = l/(s·MPa^0,5)): ");
                             double kk = Bang7336.DocK(s, false);
                             if (!double.IsNaN(kk) && kk > 0 && kk <= 100) { giaTri = SoVn.Inv(kk, 6); break; }
                             if (lan >= 9) throw new System.Exception("K nhập sai quá 10 lần, dừng lệnh (bản vẽ không đổi)");

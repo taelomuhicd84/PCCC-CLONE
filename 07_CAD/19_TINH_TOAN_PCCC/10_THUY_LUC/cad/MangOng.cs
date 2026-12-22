@@ -16,7 +16,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
     public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
-    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung, Tang −1 = ngoài khung tầng) */ }
+    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
+        public double[] Hop; /* nhãn K: hình bao chữ {x1,y1,x2,y2}, m, hệ chung; null = chỉ biết điểm chèn X, Y */ }
     public class DuLieuQuet
     {
         public string BanVe = ""; public double HeSoMet = 1;
@@ -43,6 +44,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public int Id, Tang; public double X, Y, Z;   // Z: m TUYỆT ĐỐI (= CaoSan + cao so với sàn)
         public LoaiNut Loai;
         public double K = double.NaN;                 // đầu phun, dạng lõi
+        public string NguonK = "";                    // như DauTho.NguonK
         public double ZDau = double.NaN;              // cao độ tấm phun (đầu phun) / van (họng), m tuyệt đối
         public int Huong;                             // như DauTho.Huong
         public string Handle = "", Nhan = "";         // Nhan: số nút trùng bảng (đặt sau khi giải)

@@ -37,7 +37,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return 0;
         }
 
-        class NutT { public int Tang; public double X, Y, Z; public LoaiNut Loai; public double K = double.NaN, ZDau = double.NaN; public int Huong; public string Handle = ""; }
+        class NutT { public int Tang; public double X, Y, Z; public LoaiNut Loai; public double K = double.NaN, ZDau = double.NaN; public int Huong; public string Handle = "", NguonK = ""; }
         class DoanT
         {
             public int A, B, Tang, Dn; public string NguonDn = "", Khoa = "", NguonZ = "";
@@ -429,7 +429,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (ni < 0) { m.DauLe.Add(d.Handle); soLe++; continue; }
                     NutT n = nut[ni];
                     if (n.Loai == LoaiNut.DauPhun) { Bao("Hai đầu phun trùng chỗ: bỏ đầu " + d.Handle + " (giữ " + n.Handle + ")."); continue; }
-                    n.Loai = LoaiNut.DauPhun; n.K = d.K; n.Huong = d.Huong; n.Handle = d.Handle;
+                    n.Loai = LoaiNut.DauPhun; n.K = d.K; n.NguonK = d.NguonK; n.Huong = d.Huong; n.Handle = d.Handle;
                     TangQuet t = Tang(d.Tang);
                     double dau = d.Huong == 0 ? -1 : (d.Huong == 1 ? 1 : 0);
                     // quy tắc bước 1 của ống (4.2): chỉ NguonZ "z" mới tuyệt đối; XData z luôn so với sàn
@@ -836,7 +836,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (!giu) continue;
                     NutT t = nut[i];
                     NutMang n = new NutMang();
-                    n.Id = m.Nut.Count; n.Tang = t.Tang; n.X = t.X; n.Y = t.Y; n.Z = t.Z; n.Loai = t.Loai; n.K = t.K; n.ZDau = t.ZDau;
+                    n.Id = m.Nut.Count; n.Tang = t.Tang; n.X = t.X; n.Y = t.Y; n.Z = t.Z; n.Loai = t.Loai; n.K = t.K; n.NguonK = t.NguonK; n.ZDau = t.ZDau;
                     n.Huong = t.Huong; n.Handle = t.Handle;
                     if (n.Loai == LoaiNut.Hong) n.ZDau = t.Z;
                     moi[i] = n.Id;
