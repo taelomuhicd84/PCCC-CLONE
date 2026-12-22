@@ -93,13 +93,14 @@ namespace TKPCCC
                     bool laDn = TT_RE_CHU_DN.IsMatch(chu ?? "");
                     bool laDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase);
                     bool laK = !laDn && !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
-                    bool laKChung = !laDn && !laDung && !laK && KGhiChu.DocChung(chu).Count > 0;
+                    bool laKChung = !laDn && !laDung && KGhiChu.DocChung(chu).Count > 0; // "K115 SPRINKLER": vừa nhãn vừa ghi chú chung
                     if (!laDn && !laDung && !laK && !laKChung) continue;
                     int t = TT_TimTang(dq, p);
                     if (t < 0 && !laKChung) continue; // ghi chú chung (chú thích, ghi chú chung) thường nằm ngoài khung tầng
                     ChuTho ch = new ChuTho();
                     ch.Tang = t; if (t >= 0) TT_HeChung(dq, t, p, out ch.X, out ch.Y); ch.Chu = (chu ?? "").Trim();
                     ch.Loai = laDn ? "dn" : laDung ? "ongdung" : laK ? "k" : "k_chung";
+                    if (laK && t >= 0) ch.Hop = TT_HopChu(dq, t, e);
                     dq.Chu.Add(ch);
                 }
             }
@@ -192,7 +193,7 @@ namespace TKPCCC
             if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC")
             {
                 double x, y; TT_HeChung(dq, t, p, out x, out y);
-                dq.UngVienNguon.Add(new double[] { x, y, t });
+                dq.UngVienNguon.Add(new double[] { x, y, t, ma == "SPR_CTDC" ? 1 : 0 });
                 return;
             }
             if ((ma != null && ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase)) || xd.ContainsKey("k") || (ma == null && TT_TenKhop(ten, qu.KhoiDau)))
@@ -268,6 +269,19 @@ namespace TKPCCC
         {
             TangQuet tq = dq.Tang[t];
             x = (p.X - tq.GocX) * dq.HeSoMet; y = (p.Y - tq.GocY) * dq.HeSoMet;
+        }
+
+        /// Hình bao chữ, song song trục, hệ chung (m); AutoCAD không tính được (chữ rỗng, thiếu font) ⇒ null.
+        static double[] TT_HopChu(DuLieuQuet dq, int t, Entity e)
+        {
+            try
+            {
+                Extents3d h = e.GeometricExtents;
+                double[] k = new double[4];
+                TT_HeChung(dq, t, h.MinPoint, out k[0], out k[1]); TT_HeChung(dq, t, h.MaxPoint, out k[2], out k[3]);
+                return k;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { return null; }
         }
 
         static double TT_SoXd(Dictionary<string, string> xd, string khoa)

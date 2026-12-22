@@ -285,6 +285,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ThamSo tk = Tim(ds, "TL_K");
             if (tk != null && tk.Nguon == NguonSo.MacDinh && (dq == null || dq.Dau.Exists(x => !(x.K > 0)))) // mọi đầu đã có K (bản vẽ / sửa tay) ⇒ không báo
                 dv.CanhBaoVao.Add("K đầu phun không ghi K lấy mặc định " + tk.GiaTri + " " + Chu(ds, "TL_K_DV") + " (TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue");
+            int soDoan = dq == null ? 0 : dq.Dau.FindAll(x => KGhiChu.LaDoan(x.NguonK)).Count;
+            if (soDoan > 0)
+                dv.CanhBaoVao.Add(soDoan + " đầu phun lấy K đoán từ chữ trên bản vẽ (nhãn sát đầu, tên block, ghi chú chung; TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue rồi nhập K ở thẻ Đầu phun (K)");
             dv.Q1 = Doc(ds, "TL_Q1", false, loi);
             dv.ChenhDau = Doc0(ds, "TL_CHENH_DAU", 0, loi);
             dv.PMinHang = Doc0(ds, "TL_P_MIN_HANG", dv.PMinHang, loi);
