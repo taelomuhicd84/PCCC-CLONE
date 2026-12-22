@@ -645,7 +645,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dat(ds, "TL_NGOAI_DIEN", "Có");
             dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
             k.So("P-TL thuộc diện ⇒ QNgoai 10", dv.QNgoai, 10, 1e-12);
-            k.Dung("P-TL Q 10 ≤ 20 l/s, t 3 h ⇒ cảnh báo H.1.3.3 (1 h)", CoChua(dv.CanhBaoVao, "H.1.3.3"), Noi(dv.CanhBaoVao));
+            k.Dung("P-TL Q 10 ≤ 20 l/s, t 3 h ⇒ cảnh báo H.1.3.3 (1 h)", CoChua(dv.CanhBaoVao, "H.1.3.3 cho lấy 1 h") && CoChua(dv.CanhBaoVao, "bể trữ 3 h (TL_T_NGOAI)"), Noi(dv.CanhBaoVao));
+            k.Dung("P-TL câu K18 nằm đúng một lần trong cảnh báo", dv.CanhBaoVao.FindAll(delegate(string x) { return x == dv.NhacNgoai; }).Count == 1, dv.NhacNgoai);
+            Dat(ds, "TL_T_NGOAI", "1");
+            dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
+            k.Dung("P-TL t 1 h ⇒ TNgoaiH 1, câu K18 theo t đó", dv.TNgoaiH == 1 && dv.NhacNgoai.Contains("bể trữ 1 h") && !dv.NhacNgoai.Contains("H.1.3.3"), dv.TNgoaiH + ": " + dv.NhacNgoai);
+            Dat(ds, "TL_T_NGOAI", "3");
             Dat(ds, "TL_Q_NGOAI", "0");
             dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
             k.Dung("P-TL thuộc diện, Q 0 ⇒ cảnh báo 2.3.2", CoChua(dv.CanhBaoVao, "(2.3.2)"), Noi(dv.CanhBaoVao));
@@ -739,6 +744,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dat(ds, "TS_NGOAI_DIEN", "Có");
             sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
             k.So("P-TS thuộc diện ⇒ QNgoai 10", sl.QNgoai, 10, 1e-12);
+            k.Dung("P-TS như web: bể trữ nước ngoài nhà 2 h", CoChua(sl.CanhBaoVao, "bể trữ 2 h (tính nhanh: cố định)"), Noi(sl.CanhBaoVao));
+            Dat(ds, "TS_SUA_R4", "Có");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.Dung("P-TS đã sửa R4: 3 h, nhắc mức 1 h của H.1.3.3", CoChua(sl.CanhBaoVao, "bể trữ 3 h (tính nhanh: cố định)") && CoChua(sl.CanhBaoVao, "H.1.3.3 cho lấy 1 h"), Noi(sl.CanhBaoVao));
+            Dat(ds, "TS_SUA_R4", "Không"); Dat(ds, "TS_Q_NGOAI", "0");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.Dung("P-TS thuộc diện, Q 0 ⇒ nhắc 2.3.2", CoChua(sl.CanhBaoVao, "(2.3.2)"), Noi(sl.CanhBaoVao));
             Dat(ds, "TS_Q_NGOAI", "0"); Dat(ds, "TS_NGOAI_DIEN", "Không");
             // q1 trống ⇒ Ω·i (Stt/n)
             Dat(ds, "TS_Q1", ""); Dat(ds, "TS_IMIN", "0,16"); Dat(ds, "TS_STT", "90"); Dat(ds, "TS_N", "15");
