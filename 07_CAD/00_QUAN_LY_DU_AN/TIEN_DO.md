@@ -715,7 +715,12 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   (e) Thước đo mới cho sau mốc D: đầu báo người dùng đặt mà không nằm trong vùng máy nào ở Hoàng Gia (cuoi7): T3 16/68, T4 12/50, T5 11/39, T2 1/14.
   (f) ~21:00 người dùng TRẢ LỜI cả ba câu, luật ở `cua_thang_khu.md` mục Thang (hai gạch đầu): khu thang bỏ ở mọi tầng thang đi qua, tầng cao hơn rải như thường (câu (m) khép, nét khuất không phải bằng chứng);
   sân tầng 4 trục 5–7 bỏ vì HỞ TRỜI, nhận bằng dấu X ở mặt bằng tầng trên, mặt cắt, mặt đứng; lối phải tầng 5 hở ngoài trời, sơ đồ ghi 19 là nhầm. Luật 11/12 ở `vung_diem_nut.md` coi sân đó là phòng ngủ: đã sửa.
-  NỢ MÃ mới (sau mốc D): khối cứng chạy từng tầng nên không thấy dấu X tầng trên, đang vẽ thừa 146,44 m² ở sân tầng 4 Hoàng Gia (đa giác thứ ba của T4 trong `dap_an.json`, nhóm `chup`).
+  NỢ MÃ mới (sau mốc D): khối cứng chạy từng tầng nên không thấy dấu X tầng trên, đang vẽ thừa 146,44 m² ở sân tầng 4 Hoàng Gia (đa giác thứ ba của T4 trong `dap_an.json`, nhóm `chup`), và thiếu vùng ở sân tầng 5 trục C–D có mái (8 đầu báo).
+  (g) ~21:15 hai cách đã nộp, đều NGOÀI cây mã, chưa cách nào vào plugin. Số đo ngoài AutoCAD (cuoi7 đang commit: 1.752 / 2.918 nhà ngẫu nhiên, 628 / 842 nhà vẽ tay):
+  c1 (vá tiếp, viết lại `DungCau`): 1.943 và 679; hành lang tây Hoàng Gia T3, T4 thành một vùng 24,4 (đúng hơn); ca AD phải đổi đáp thành một vùng 44,5. c2 (khép ô thật trước): 2.048 và 668; hành lang tây T3, T4 vẫn bị chẻ.
+  Cả hai giữ 17 tầng thật như cuoi7. Báo cáo, luật viết sẵn, ca thử, bản vá: `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/c1`, `c2`; mã và DLL: `C:\TKPCCC_THU\moc_D3\v4\c1`, `c2`.
+  Đang chạy: hai agent tìm cách phá (`moc_D4/pha_c1`, `pha_c2`, tới khoảng 21:45); chấm AutoCAD thật `moc_D4/cham_acad.sh c1 c2` ⇒ `moc_D4/cham_acad.log`, nhãn `v4c1`, `v4c2`.
+  Chọn cách nào: trước hết không có lỗi CHẶN, rồi tới ít nhà sai, rồi ít ngoại lệ. Sau đó làm bước 2–4 của "Sửa thêm" ở VIỆC KẾ (0) ngay dưới.
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.

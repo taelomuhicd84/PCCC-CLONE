@@ -49,7 +49,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 
 ## Thang, giếng, lỗ thông tầng
 - THANG ĐI TỚI TẦNG NÀO (người dùng 22/12 tối, trả lời câu (m); nguyên văn: "Bạn phải xem thang đó đi tới tàng mấy. Ví dụ thang tới tàng 2 là dừng. Trong khi
-  đó nhà có 5 tầng, thì chỉ khu thang tầng và 1 là không rải thôi"; tin gõ thiếu một số, đọc là "tầng 2 và 1" vì bản vẽ của họ đúng như vậy): khu thang chỉ
+  đó nhà có 5 tầng, thì chỉ khu thang tầng và 1 là không rải thôi"; tin gõ thiếu một số; Claude đọc là "tầng 2 và 1", người dùng xác nhận "Đúng" cùng tối): khu thang chỉ
   bỏ ở các tầng thang ĐI QUA, từ tầng chân tới tầng đầu trên, kể cả tầng đầu trên dù phía trên là sàn kín. Tầng cao hơn không còn thang ⇒ sàn thường, rải
   như phòng, không trừ gì. Một nét khuất ở đầu thang KHÔNG chứng minh phía trên là khoảng trống, chỉ giúp tìm ranh phòng.
   Bằng chứng: Hoàng Gia thang trục E / 5–6 chỉ đi tầng 1 lên tầng 2: hai tầng đó không đầu báo trong thang; tầng 3 phòng 17,45 m² và sảnh phủ lên đúng chỗ
