@@ -735,9 +735,17 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
 hành lang không được tách vùng riêng; rải thử theo tiêu chuẩn cho xem; gom mọi train báo cháy về MỘT skill và plugin. Lời + cách hiểu: 9 (g) `phong_vung.md`, hai dòng 22/12 ~22:00.
 - Thước mới (AutoCAD thật): `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/do_tang.py <thư mục DLL> T3 T4 T5` so vùng máy với 68 + 50 đầu báo kỹ sư đã tự đặt. Mốc c1: T3 đúng 12/20 phòng, 16 đầu ngoài vùng; T4 12/17, 12 đầu.
   `cong17.sh` = cổng 17 tầng + danh sách vùng đổi. Cả hai giữ khoá "một accoreconsole" (`acad1.ps1`, `khoa.ps1`).
-- Đang chạy ngoài cây mã (đề bài `moc_T3/brief.md`, bản nộp `moc_T3/<tên>/`, mã `C:/TKPCCC_THU/moc_T3/<tên>`): `hop` (hộp PCCC, kỹ thuật, gen là khối đặc; hành lang một vùng), `net` (vách kính, góc kính cong), `nhan` (KHO, chữ WC,
-  bàn không phải lavabo), `rai` (rải + kiểm TCVN 7568-14), `gom` (skill `tkpccc-bao-chay`). Song song: agent sửa `c1s` (góc chữ L, vẫn ở `moc_D4/c1s`).
-- Kế: ghép bốn bản vá + c1s + `moc_D3/sau_D/goc_dac_*` (góc WC đặc: phòng 22,6; 27,6; 28,4) ⇒ hai agent phá + bác bỏ ⇒ vào cây, mặc định khối cứng cho lệnh và AI (mốc B) ⇒ `cad-review` ⇒ ảnh rải thử gửi người dùng.
+- Kết quả tới 23:45 (AutoCAD thật; mỗi bản riêng trên gốc c1, đều giữ duyệt 5/5, người dùng duyệt 72/72). Bản nộp: `moc_T3/<tên>/bao_cao.md`.
+  `rai`: rải thử T3 trên 20 vùng đúng vẽ tay: 32 đầu nhiệt, 20/20 vùng đạt TCVN 7568-14 (`rai/kiem_rai.py`); ảnh `rai/rai_sau.png` đã gửi người dùng 23:36, chờ ý kiến. Sửa đầu lẻ sát tường, hàng hụt, số dim đè.
+  `hop`: hành lang T3 72,82, T4 73,02, mỗi tầng MỘT vùng; hai vùng cần soi: T5 49,10 + 19,02 thành 71,18; T4 146,44 thành 155,48.
+  `nhan`: KHO T3 3,06 m², 6 đỉnh, khoét ô kỹ thuật (đúng vùng 6 người dùng chỉ); KHO T1 3,00; chữ đọc theo hộp chữ thay điểm chèn. `net`: phòng 17 và 28,58 có vùng, góc kính cong.
+  `goc`: 22,6; 27,6 một vùng, hành lang karaoke SV liền. `c1s`: 0 nhà hồi quy so cuoi7 (chạy chéo 1.450 / 1.786), còn lỗi karaoke SV T1 (31,92 thò đuôi + vùng giả 3,16; 5,38).
+  `gom`: nháp skill `tkpccc-bao-chay`, `luat_hien_hanh.md`, danh sách chỗ trỏ tên cũ; CHƯA chép vào repo, nhãn [CHỜ GHÉP] gỡ khi mã vào cây.
+- Đang chạy: agent `gop` ghép cả sáu + mặc định khối cứng + dòng `ten_khong_vung` (đề bài `moc_T3/gop/de_bai.md`, mã `C:/TKPCCC_THU/moc_T3/gop`), agent `c1s` chữa lỗi cuối.
+- VIỆC KẾ sau khi `gop` nộp: (1) hai agent phá + tự bác bỏ theo `moc_D4/c1s/brief_pha.md` trên bản ghép (thêm: hốc tường thật bị coi là hộp, vách kính, chữ tên); (2) `cad-lap-trinh` áp `gop/cay.diff` vào cây, ca thử vào `chay_thu.ps1`
+  (đặt `{"cach_vung":"cu"}` trong `cai_dat.json` của bộ test cho ca cũ), `chay_thu.ps1` chỉ còn 5 lỗi cũ, `thu_mcp.ps1` đạt; (3) `cad-review`; (4) ảnh rải thử T3, T4 bằng vùng máy tự nhận gửi người dùng;
+  (5) chép skill + `luat_hien_hanh.md`, xoá `tkpccc-chon-vung`, sửa chỗ trỏ theo `gom/thay_tham_chieu.md`; (6) khép mốc D + B.
+- Câu để hỏi người dùng kèm ảnh, chưa hỏi: hành lang vòng quanh khối phòng (Hoàng Yến, karaoke HA1) giữ nhiều vùng như bản đã duyệt hay một vùng; hai đoạn hành lang có bậc hoặc chữ tên ở giữa; ô thông tầng 61,78 m² karaoke 123 T2.
 
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
