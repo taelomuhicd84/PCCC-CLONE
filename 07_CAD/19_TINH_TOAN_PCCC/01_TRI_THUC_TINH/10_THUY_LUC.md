@@ -19,7 +19,7 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   - **Theo bản vẽ** — quét mạng ống, đầu phun, tủ họng trong AutoCAD, dựng đồ thị, tự chọn vùng tính và đầu chủ đạo, giải mạng (cây / vòng đơn B.2.12 / giải mạng
     toàn cục), nhiều tầng tự nối ống đứng.
   - **Tính nhanh (bảng như web)** — không cần bản vẽ: lưới số liệu như tab Thủy lực của web (`04_BACKEND/shared/src/thuy_luc.ts`, Excel mẫu
-    `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx`), cho số trùng web tới 1e-6 khi tắt "Sửa R4".
+    `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx`), cho số trùng web tới 1e-6 khi tắt "Sửa R4", trừ số mét và Q ngoài nhà (mục 4 bước 13).
 - KHÔNG dùng cho: foam, pre-action, drencher chi tiết, kho giá kệ cao > 5,5 m (TCVN 14496), nhóm 4.2 (chỉ có trị số dung dịch chất tạo bọt), ống nhựa (sức cản theo
   hãng — B.2.7), Hazen-Williams (không có trong TCVN 7336). Xem mục 8.
 
@@ -27,16 +27,18 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 1. Gõ `PCCC_TINHTOAN` → cửa sổ "Tính toán PCCC" → mục **10 Thủy lực** → chọn **Theo bản vẽ** hoặc **Tính nhanh (bảng như web)**.
 2. **Thẻ Tầng** (nhập trong hộp thoại): mỗi dòng một tầng — Tên | Cao sàn | Cao tim ống | Khung | Gốc. Nút **Chọn trên bản vẽ…** (lệnh `PCCC_TT_TANG`) hỏi 2 góc khung
    (Enter = cả bản vẽ) rồi **điểm gốc tầng = CÙNG MỘT giao trục trên mọi mặt bằng tầng** (để các tầng chồng đúng vị trí). Cao tim ống bắt buộc (ô cam khi thiếu).
-3. **Quét bản vẽ** (lệnh `PCCC_TT_THUYLUC`, chỉ sáng khi mọi tầng đủ cao tim ống): đọc ModelSpace trong khung từng tầng; nguồn tự chọn, vùng tự động
-   (đổi bằng **Nguồn…** `PCCC_TT_NGUON`, **Vùng…** `PCCC_TT_VUNG`, không cần quét lại). Gõ tay `PCCC_TT_THUYLUC` (hoặc trong .scr) thì lệnh hỏi 7 câu tuần tự.
+3. **Quét bản vẽ** (lệnh `PCCC_TT_THUYLUC`, chỉ sáng khi mọi tầng đủ cao sàn, cao tim ống, và có từ 2 tầng thì tầng nào cũng có khung): đọc ModelSpace trong khung từng tầng; nguồn tự chọn, vùng tự động
+   (đổi bằng **Nguồn…** `PCCC_TT_NGUON`, **Vùng…** `PCCC_TT_VUNG`, không cần quét lại). Gõ tay `PCCC_TT_THUYLUC` (hoặc trong .scr) thì lệnh hỏi
+   7 câu tuần tự; lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập trong cửa sổ.
 4. Kiểm **Số quét được**, **Tham số** (cột Nguồn: Bản vẽ xanh / Nhập trắng / Mặc định xám / Thiếu cam — ô cam phải nhập, ô đỏ ngoài miền), **Đoạn ống** (sửa DN đoạn
    thiếu), **Ống theo DN** (hàng Bảng B.2), **Về bơm** (đoạn không vẽ trên bản vẽ) → **Tính**.
 5. **Kết quả** (bảng NÚT / ĐOẠN / TỔNG tô màu), **3D** (xoay, zoom, nhấp nút/đoạn), **Lưu phương án** (nhiều vùng / nhóm ⇒ bơm lấy max), **Vẽ sơ đồ + bảng**
    (`PCCC_TT_SODOKG`: trục đo xiên 2D + 3 bảng Table tại điểm chọn), **Thuyết minh** (HTML in ra PDF).
 
 **Quy ước bản vẽ (plugin đọc được):**
-- **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc layer có chữ ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON; bỏ layer có GIO, DUCT,
-  THAI, XA, DIEN, CAP, THOAT, TT, SODO). Line, Polyline, Arc (cung tính theo độ dài cung).
+- **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc đúng `PCCC_ONG`; layer khác thì tên phải có một TỪ TRỌN ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON).
+  Xét trước: tên có từ GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO (`quet.layer_ong_bo`) ⇒ không phải ống. `PCCC_ONG_<chữ khác DN>` (vd `PCCC_ONG_SPK` của bản vẽ cũ) cũng không
+  phải ống ⇒ CẢNH BÁO kèm số nét bị bỏ. Đọc Line, Polyline, Arc (cung tính theo độ dài cung).
 - **DN** ưu tiên: tên layer > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu (thẻ Đoạn ống / `PCCC_TT_GAN` Dn).
 - **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR.
 - **K đầu phun** (người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì mặc định K 5,6 + cảnh báo"), thứ tự ưu tiên:
@@ -178,7 +180,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TS_MOT_PHIA | Nhánh một phía | — | — | Nhập | Không | Có / Không | [KBT:21] |
 | TS_MANG | Mạng vòng / cụt | — | — | Nhập | vòng (như Excel mẫu) | vòng / cụt | B.2.12 `[C29]`; [KBT:22] |
 | TS_VT_RIENG | Họng mạch riêng | — | — | Nhập | Không | Có / Không | [KBT:25] |
-| TS_SUA_R4 | Sửa R4 (chọn số đầu theo bố trí, bể theo Bảng 1, không P_van) | — | — | Nhập | Có (tắt ⇒ khớp web 1e-6) | Có / Không | mục 4 bước 13 |
+| TS_SUA_R4 | Sửa R4 (chọn số đầu theo bố trí, bể theo Bảng 1, không P_van) | — | — | Nhập | Có (tắt ⇒ khớp web 1e-6, trừ số mét và Q ngoài nhà) | Có / Không | mục 4 bước 13 |
 | TS_HONG_SO_TIA | Số tia | n_t | tia | Nhập | rỗng = không họng | 0…10 | Bảng H.5, H.6 |
 | TS_HONG_Q_TIA | Lưu lượng lăng (H.7) | q_t | l/s | Nhập | bắt buộc khi có họng | 0…500 | Bảng H.7 `[C68]` |
 | TS_HONG_Q_TIA_H6 | Lưu lượng tối thiểu 1 tia (H.5/H.6) | q_min,tia | l/s | Nhập | 2,5 | 0…500 | Bảng H.5, H.6; [KBT:48] |
@@ -278,7 +280,7 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
      vẽ ngược chiều hay theo thứ tự khác, vẽ liền hay cắt thành nhiều khúc, dời, xoay hay lật gương cả bản vẽ đều không đổi kết quả. Ngoại lệ:
      · từ ba đầu ống trở lên, hoặc hai chỗ rẽ, nằm sát nhau cỡ dung sai `TL_DS_NUT`: đầu nào gộp vào nút nào còn theo thứ tự vẽ, chiều dài ống lệch vài mm; ống vẽ chồng lên nhau (có cảnh báo "chồng");
      · lật gương nhà đối xứng hẳn có tủ họng ở một bên: lưới đều, vòng đều lệch 0,2 % số lượt, nhiều nhất 1,7 %;
-     · lật gương khi vùng tính TỰ ĐỘNG chỉ có 1–2 đầu nên không đo được bước: lưới lệch 54 trong 3 810 lượt (có lượt gấp đôi); cây, vòng, nhiều tầng 17 trong 10 647 lượt.
+     · lật gương khi vùng tính TỰ ĐỘNG chỉ có 1–2 đầu nên không đo được bước: lưới lệch 54 trong 3 810 lượt (có lượt gấp đôi); cây, vòng, nhiều tầng 17 trong khoảng 10 600 lượt (có lượt gấp gần 4 lần).
      Vùng đa giác và "Giải mạng mọi trường hợp" không lệch lượt nào (1 300 mạng ngẫu nhiên, lật ba kiểu).
      Vòng đơn: cung = vòng bỏ khe dài nhất giữa hai điểm rẽ liên tiếp; hai khe dài bằng nhau ⇒ bỏ khe đi qua điểm cấp x, không có thì bỏ khe ít tổn thất hơn, rồi khe để lại nhánh cụt dài hơn (phía bất lợi).
    - **Hai nửa** = hai đường KHÔNG chung nút (trừ hai đầu) từ điểm cấp x tới cung, tổng sức cản Σa nhỏ nhất; cung chạm hai nửa ở hai nút khác nhau a, b ⇒ thử n = a
@@ -594,7 +596,7 @@ TCVN 4513:1988 6.19 — `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-muc-6-19.m
 
 ## 10. Đối chiếu Excel tham khảo
 - **Excel mẫu dự án** `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx` (qua lõi web `04_BACKEND/shared/src/thuy_luc.ts`): chế độ tính nhanh chép nguyên lõi, ca TT4 trùng tới 1e-6
-  (tắt Sửa R4). Đã sửa so với mẫu gốc: F106 dùng áp nút b (B.2.10.12, [KBT:49]); cục bộ 20 % trên (PJ − P1) [KBT:45]. Plugin khác lõi web ở: PB_m hệ số 100 ở cả hai chế độ (web 101,972; chốt 18/12); chế độ bản vẽ còn khác ở:
+  (tắt Sửa R4). Đã sửa so với mẫu gốc: F106 dùng áp nút b (B.2.10.12, [KBT:49]); cục bộ 20 % trên (PJ − P1) [KBT:45]. Plugin khác lõi web ở: PB_m hệ số 100 ở cả hai chế độ (web 101,972; chốt 18/12); Q ngoài nhà chỉ cộng khi thuộc diện (web luôn cộng); chế độ bản vẽ còn khác ở:
   so áp họng tại NÚT RẼ trước đường về bơm (web: sau đoạn vòng đầu); bể theo t Bảng 1 + 3 h ngoài nhà (web: 60 phút + 2 h); chọn số đầu Ω theo bố trí (web: 12/9 cố định).
 - **Plugin tham khảo `07_CAD/20_Tinh_PCCC` (khảo sát E mục 3.2)** — vì sao số khác: 20_ sinh ống giả thay mạng quét; ghi đè Stt = Smin; vùng tính đặt tâm tại đầu chủ đạo
   (C07: đi từ đầu chủ đạo về nguồn, hàng cuối lấy đầu gần nút); đầu chủ đạo theo Manhattan; Z trừ cốt sàn thấp nhất thay vì trục bơm; mạch vòng chia đôi cả đoạn về bơm;

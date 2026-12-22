@@ -438,9 +438,20 @@
         if (dv.Hong != null && !rieng && (!(kq.ApHong >= kq.PVT - 1e-9) || (kq.HongThang && kq.PHongNutRe >= kq.PSpNutRe && Math.Abs(kq.ApHong - kq.PVT) > 1e-9))) return "ApHong " + kq.ApHong + " PVT " + kq.PVT;
         return HaiDuong(kq, m, dv);
     }
+    // D3: mạch họng RIÊNG có vòng chọn tủ theo GIẢI MẠNG, số vào PB_VT là ½ QVT mỗi nửa ⇒ "nhiều tủ = lớn nhất của từng tủ" chỉ còn đúng khi giải mạng; dạng ½ Q: PB_VT phải đủ cho MỌI tủ tính theo giải mạng.
+    // Bỏ ống về bơm để phần đổi theo Q_CT không lẫn vào. "bo" = có lượt không giải được
+    static string SoatTuRieng(MangOng m, DauVaoMang dv, List<int> tuM)
+    {
+        List<DoanVeBom> vb = dv.VeBom; dv.VeBom = new List<DoanVeBom>(); KetQuaMang nua = GiaiMang.Giai(m, dv); dv.LuonGiaiMang = true; KetQuaMang that = GiaiMang.Giai(m, dv);
+        bool loi = nua.Loi.Count > 0 || that.Loi.Count > 0; double mx = double.NegativeInfinity;
+        foreach (int c in tuM) { foreach (int v in tuM) m.Nut[v].Loai = v == c ? LoaiNut.Hong : LoaiNut.Thuong; KetQuaMang k1 = GiaiMang.Giai(m, dv); if (k1.Loi.Count > 0) loi = true; else if (k1.TuHong >= 0) mx = Math.Max(mx, k1.PBVt); }
+        foreach (int v in tuM) m.Nut[v].Loai = LoaiNut.Hong; dv.LuonGiaiMang = false; dv.VeBom = vb; if (loi || double.IsNegativeInfinity(mx)) return "bo";
+        if (Math.Abs(that.PBVt - mx) > 1e-9) return "giai mang: nhieu tu " + that.PBVt + " / lon nhat tung tu " + mx;
+        return nua.PBVt < mx - 1e-9 ? "1/2 QVT: " + nua.PBVt + " < giai mang tung tu " + mx : "";
+    }
     public static void A_NhieuTang(int tu, int den, string tep)
     {
-        int n = 0, loi = 0, bb = 0, nhieu = 0, saiDg = 0, saiTd = 0, nTd = 0, inRa = 0, thapTd = 0; double xauTd = 0, tMax = 0; Dictionary<string, int> dem = new Dictionary<string, int>(); System.IO.StreamWriter w = tep == "" ? null : new System.IO.StreamWriter(tep, false, new System.Text.UTF8Encoding(false));
+        int n = 0, loi = 0, bb = 0, nhieu = 0, saiDg = 0, saiTd = 0, nTd = 0, inRa = 0, thapTd = 0, nRg = 0, saiRg = 0, boRg = 0; double xauTd = 0, tMax = 0; Dictionary<string, int> dem = new Dictionary<string, int>(); System.IO.StreamWriter w = tep == "" ? null : new System.IO.StreamWriter(tep, false, new System.Text.UTF8Encoding(false));
         for (int hat = tu; hat < den; hat++)
             for (int cach = 0; cach < 3; cach++)
                 foreach (bool rieng in new bool[] { false, true })
@@ -450,13 +461,14 @@
                     if (k.Loi.Count > 0) { loi++; string q = k.Loi[0]; if (q.Contains("nội bộ") && inRa++ < 12) Console.WriteLine("NOI BO " + vt + " " + q); q = q.Length > 34 ? q.Substring(0, 34) : q; int c; dem.TryGetValue(q, out c); dem[q] = c + 1; continue; }
                     n++; string s = Soat2(k, m, dv); if (s != "" && bb++ < 6) Console.WriteLine("BAT BIEN " + vt + " " + k.CachGiai + " " + s);
                     if (dv.Hong == null) continue; List<int> tuM = new List<int>(); foreach (NutMang v in m.Nut) if (v.Loai == LoaiNut.Hong) tuM.Add(v.Id); if (tuM.Count < 2) continue;
+                    if (rieng && cach != 1) { string e0 = SoatTuRieng(m, dv, tuM); if (e0 == "bo") boRg++; else { nRg++; if (e0 != "" && saiRg++ < 6) Console.WriteLine("TU RIENG " + vt + " " + e0); } continue; }
                     double mx = 0, qx = 0; bool lo1 = false; foreach (int c in tuM) { foreach (int v in tuM) m.Nut[v].Loai = v == c ? LoaiNut.Hong : LoaiNut.Thuong; KetQuaMang k1 = GiaiMang.Giai(m, dv); if (k1.Loi.Count > 0) { lo1 = true; continue; } if (k1.TuHong < 0) continue; mx = Math.Max(mx, k1.PB); qx = Math.Max(qx, k1.Qbom); } foreach (int v in tuM) m.Nut[v].Loai = LoaiNut.Hong;
                     if (mx == 0 || lo1) continue; double e = Math.Max(Math.Abs(k.PB / mx - 1), Math.Abs(k.Qbom / qx - 1));
                     if (cach < 2) { nhieu++; if (e > 1e-9 && saiDg++ < 6) Console.WriteLine("NHIEU TU " + vt + " PB " + k.PB + "/" + mx + " Q " + k.Qbom + "/" + qx); }
                     else { nTd++; double e2 = k.PB / mx - 1, e3 = k.Qbom / qx - 1; if (Math.Max(Math.Abs(e2), Math.Abs(e3)) > 1e-9) saiTd++; if (Math.Min(e2, e3) < -1e-9) { thapTd++; if (Math.Min(e2, e3) < xauTd) { xauTd = Math.Min(e2, e3); Console.WriteLine("TU DONG THAP HON 1 TU " + vt + " PB " + k.PB + "/" + mx + " Q " + k.Qbom + "/" + qx + " N " + k.N); } } }
                 }
         if (w != null) w.Close();
-        Console.WriteLine("NhieuTang " + tu + "-" + den + ": giai duoc " + n + ", loi " + loi + ", bat bien sai " + bb + "; da giac/giai mang nhieu tu " + nhieu + " sai " + saiDg + "; tu dong nhieu tu " + nTd + " khac max tung tu " + saiTd + ", thap hon " + thapTd + " (nang nhat " + (100 * xauTd).ToString("0.00") + " %); lau nhat " + tMax.ToString("0.00") + " s");
+        Console.WriteLine("NhieuTang " + tu + "-" + den + ": giai duoc " + n + ", loi " + loi + ", bat bien sai " + bb + "; da giac/giai mang nhieu tu " + nhieu + " sai " + saiDg + "; tu dong nhieu tu " + nTd + " khac max tung tu " + saiTd + ", thap hon " + thapTd + " (nang nhat " + (100 * xauTd).ToString("0.00") + " %); hong rieng 1/2 Q nhieu tu " + nRg + " khong du cho tu nao do " + saiRg + " (bo " + boRg + "); lau nhat " + tMax.ToString("0.00") + " s");
         foreach (KeyValuePair<string, int> p in dem) Console.WriteLine("   loi: " + p.Value + " x " + p.Key);
     }
 

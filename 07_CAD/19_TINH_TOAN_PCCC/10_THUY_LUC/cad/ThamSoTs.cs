@@ -57,7 +57,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TS_MOT_PHIA", TK, "Đầu phun chỉ một phía ống phân phối", CO_KHONG, "Không", "TCVN 7336:2021 B.2.10", "");
             C(d, "TS_MANG", TK, "Ống từ vùng tính về bơm", MANG, MANG[0], "TCVN 7336:2021 B.2.12", "");
             C(d, "TS_VT_RIENG", HO, "Họng vách tường mạch riêng", CO_KHONG, "Không", "Excel mẫu H181", "");
-            C(d, "TS_SUA_R4", TK, "Sửa R4 (L2–L6, Ω theo bố trí, bể Bảng 1, không P_van)", CO_KHONG, "Có", "KE_HOACH_THUY_LUC.md mục 4.11", "Tắt = đúng như web (Excel mẫu)");
+            C(d, "TS_SUA_R4", TK, "Sửa R4 (L2–L6, Ω theo bố trí, bể Bảng 1, không P_van)", CO_KHONG, "Có", "KE_HOACH_THUY_LUC.md mục 4.11", "Tắt = như web (Excel mẫu), trừ đổi MPa ra m và Q ngoài nhà");
             O(d, "TS_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", NguonSo.MacDinh, 0, 10, "QCVN 10:2025 Bảng H.5/H.6", "Trống = không có họng");
             O(d, "TS_HONG_Q_TIA", HO, "Lưu lượng 1 lăng (Bảng H.7)", "q_tia", "l/s", "", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.7", "");
             O(d, "TS_HONG_Q_TIA_H6", HO, "Lưu lượng tối thiểu 1 tia (Bảng H.5/H.6)", "q_H6", "l/s", "2,5", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.5/H.6; quy tắc người dùng 01/11", "");

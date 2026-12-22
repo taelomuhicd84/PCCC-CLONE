@@ -11,6 +11,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string V(double x, int le) { return SoVn.Viet(x, le); }
         static string G(double x) { return SoVn.VietGon(x, 6); }
 
+        public const string KHAC_WEB = "đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %); Q ngoài nhà chỉ tính khi thuộc diện (TS_NGOAI_DIEN = Có; web luôn cộng)";
+
         public static SoTinh Tao(TsSoLieu sl, TsKetQua kq, List<ThamSo> ds)
         {
             SoTinh so = new SoTinh();
@@ -19,7 +21,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (ds != null) so.DsThamSo.AddRange(ds);
             if (sl == null || kq == null) { so.GhiChu.Add("Chưa có kết quả tính."); return so; }
             bool sua = sl.SuaR4;
-            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx), trừ hai chỗ: đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %); Q ngoài nhà chỉ tính khi thuộc diện (TS_NGOAI_DIEN = Có; web luôn cộng). " +
+            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx), trừ hai chỗ: " + KHAC_WEB + ". " +
                 "Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1)" +
                 (sua ? "" : "; cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định") + " — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
             if (!string.IsNullOrEmpty(sl.MoTa)) so.GhiChu.Add(sl.MoTa);
