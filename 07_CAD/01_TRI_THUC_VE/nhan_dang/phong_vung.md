@@ -123,7 +123,9 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
          nhà phố, hai khoảng thông nhau không tường ngăn): "Không tách, gộp một vùng".
        - 26/11 (1), 10/12 (hành lang là dải hẹp dài, không lấn sảnh, sảnh riêng), 14/12 (8 (c)): hành lang mở ra sảnh / gian rộng hơn vẫn là hai vùng, hành lang
          dừng ở miệng.
-       CÁCH MÁY HIỂU (ghép các lời trên, CHỜ người dùng xem ảnh, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
+       - 22/12 tối (câu 1 vòng 4, bếp Hưng Hòa một vùng 49,84 m², Hoàng Gia T5 31,92 m²): "đúng". Câu 3 (hai góc chữ L lệch nhau quá một bề dày tường, giữa để trống;
+         ảnh `n2`): "hai vùng", tách ở chỗ hở (mã CHƯA, đang làm ở vòng sửa 4).
+       CÁCH MÁY HIỂU (ghép các lời trên; người dùng xác nhận 22/12 tối, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
        trống thì theo 01/12 và 15/12 (gộp). Người dùng nói khác thì đổi điều 2 dưới đây.
        MÁY NHẬN HÌNH (mọi trị số dưới đây do MÁY đặt, đổi được khi có bản mẫu; mã `DungCau`). Mặc định là KHÉP, chỉ nhận ra MỘT hình để gộp:
        1. Góc chữ L (`OGocL`): tường 2 nét, hai nắp vuông góc chung đỉnh trong, ô góc (bề dày nhánh này × nhánh kia) không thuộc khối nào, ngoài góc lồi không có

@@ -705,6 +705,14 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   (j) Đã xuất 8 DXF vòng 4 bằng `cuoi7` và gửi người dùng ba câu + ảnh lúc 17:28 (`moc_D/hoi_vong4/cau_hoi.md`, `dxf/`). Chưa trả lời.
   (k) Ba lượt sửa, lượt nào cũng sinh lỗi chặn mới (4 ⇒ 1 ⇒ 2): luật đang là tia dò + nhiều ngoại lệ. Trước khi vá tiếp nên thử cách ít ngoại lệ hơn: khép hết ô cửa / ô tới cột TRƯỚC, rồi mới đo nắp góc chữ L theo khối + cầu đã khép
   (tia gặp ô đã khép thì dừng, khỏi cần `oCua`, `toiCot`, `oTrongVach` riêng). Mới là ý, CHƯA thử; vướng đã biết: thứ tự bắc cầu (điều 5 của 9 (g)).
+- 22/12 ~20:20 (phiên `08311ee3`, vòng sửa 4; ultracode, Opus 5.6 max) — **mốc D: NGƯỜI DÙNG CHỌN "SỬA THÊM MỘT VÒNG" và trả lời ba câu; đang chạy hai workflow**:
+  (a) Câu 1 "đúng": bếp Hưng Hòa một vùng 49,84, Hoàng Gia T5 31,92 ⇒ `--ghi_chup` hai tầng đó khi mã vòng 4 đã vào cây. Câu 3 "hai vùng": hai góc chữ L lệch nhau thì tách ở chỗ hở (H3b).
+  Câu 2 (nét khuất đầu thang): CHƯA trả lời, người dùng bảo xem bản vẽ thiết kế khách sạn Hoàng Gia trước (PDF 95 trang ở thư mục hồ sơ của họ, mặt bằng báo cháy trang 41–45), học cách họ rải từng vùng, không hiểu thì hỏi ngay.
+  (b) Đề bài chung cho mọi agent, hợp đồng H1–H7, mức CHẶN / NÊN SỬA: `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/brief.md`. Bộ đo gộp ngoài AutoCAD, khoảng một phút: `C:\TKPCCC_THU\moc_D3\v4\cham_chung.sh <bộ riêng> <src> <nhãn>`.
+  (c) Workflow `wf_aa24df2b-87e`: c1 (vá tiếp), c2 (khép ô thật trước rồi mới đo góc chữ L), mỗi cách một agent khác tìm cách phá; kết quả ở `moc_D4/c1`, `c2`, `pha_c1`, `pha_c2`. Workflow `wf_b02da679-568`: đọc PDF, kết quả `moc_D4/pdf_hoang_gia/`.
+  (d) ~20:40 PDF đọc XONG, đã bác bỏ: bài học ở `01_TRI_THUC_VE/mau/hoc-cach-rai-khach-san.md`. Đã hỏi người dùng ba câu (CHỜ trả lời): khu thang không đặt đầu báo dù phía trên trống hay sàn kín, nét khuất chỉ để tìm ranh phòng, đúng không
+  (thay câu 2); sân thượng T4 trục 5–7 bỏ vì hở trời hay vì không công năng; lối 1,0 m bên phải thang T5 có vẽ sót 2 đầu không (sơ đồ ghi 19, mặt bằng 17). Câu (p) đã có lời đáp: ô 1,3 × 1,9 m thuộc phòng 22,34 m².
+  (e) Thước đo mới cho sau mốc D: đầu báo người dùng đặt mà không nằm trong vùng máy nào ở Hoàng Gia (cuoi7): T3 16/68, T4 12/50, T5 11/39, T2 1/14.
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.
