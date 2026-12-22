@@ -13,6 +13,7 @@ public class Thu10_Phien
         TangLech(k);
         SuaDungVaGiuNhap(k);
         SuaKPhien(k);
+        NguonKVaoThuyetMinh(k);
         MoHinhNoiBang(k);
         Xoa();
     }
@@ -186,7 +187,9 @@ public class Thu10_Phien
         DauVaoMang dv = ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, PhienThuyLuc.DuLieu, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, new List<string>());
         k.Dung("P-K mọi đầu có K ⇒ không cảnh báo K mặc định", !dv.CanhBaoVao.Exists(c => c.Contains("lấy mặc định")));
         KetQuaMang k2 = PhienThuyLuc.Tinh();
-        k.Dung("P-K K đổi ⇒ P nguồn đổi", k2.Loi.Count == 0 && Math.Abs(k2.PNguon - k1.PNguon) > 1e-6, k1.PNguon + " → " + k2.PNguon);
+        if (!k.Dung("P-K K mới tính không lỗi", k2.Loi.Count == 0, k2.Loi.Count > 0 ? k2.Loi[0] : "")) return;
+        k.So("P-K trước khi đổi K: P nguồn = tính tay", k1.PNguon, PTay(Bang7336.DoiK(5.6, "gpm"), k1.Q1), 1e-9);
+        k.So("P-K sau khi đổi K: P nguồn = tính tay với K mới", k2.PNguon, PTay(kMoi, k2.Q1), 1e-9);
         PhienThuyLuc.DatMoi(Dq("phien_a.dwg"));
         nhap = true;
         foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.NguonK != "nhap" || d.K != kMoi) nhap = false;
@@ -201,6 +204,51 @@ public class Thu10_Phien
         nhap = false;
         foreach (DauTho d in PhienThuyLuc.DuLieu.Dau) if (d.NguonK == "nhap") nhap = true;
         k.Dung("P-K bản vẽ khác ⇒ xoá K sửa", PhienThuyLuc.KNhap.Count == 0 && !nhap);
+    }
+
+    // P tại nguồn của Dq tính tay, 6 đầu đều hoạt động: hàng DN25 (y = 2,7) từ đầu xa nhất về T(0;0), hàng DN50 dò áp đầu xa cho áp tại T bằng nhau, rồi ống đứng 3,6 m + ống nguồn 5 m
+    static double PTay(double kDau, double q1)
+    {
+        double k25 = Kt(25), k50 = Kt(50), q, qB, p = Hang(kDau, (q1 / kDau) * (q1 / kDau), k25, out q);
+        p += q * q * 2.7 / (100 * k50);
+        double lo = 0, hi = p;
+        for (int i = 0; i < 200; i++) { double g = (lo + hi) / 2; if (Hang(kDau, g, k50, out qB) < p) lo = g; else hi = g; }
+        Hang(kDau, lo, k50, out qB);
+        return p + (q + qB) * (q + qB) * (3.6 + 5) / (100 * k50) + 3.6 / 100;
+    }
+    // hàng 3 đầu cách 3 m tính từ đầu xa (áp p): áp tại gốc hàng, q = tổng lưu lượng
+    static double Hang(double kDau, double p, double kt, out double q)
+    {
+        q = 0;
+        for (int i = 0; i < 3; i++) { q += kDau * Math.Sqrt(p); p += q * q * 3 / (100 * kt); }
+        return p;
+    }
+    static double Kt(int dn) { return Bang7336.OngMacDinh("khi_nuoc", dn).Kt; }
+
+    // C3-7: K đoán phải thấy được trong kết quả (K11, bước P1, cảnh báo), hết khi người dùng nhập K
+    static void NguonKVaoThuyetMinh(ThuKiem k)
+    {
+        Xoa();
+        Mo("phien_a.dwg");
+        double k80 = Bang7336.DoiK(80, "lpm_bar");
+        string[] nguon = { "chu", "ten_block", "ghi_chu", "thuoc_tinh", "xdata", "thuoc_tinh" };
+        List<string> moi = new List<string>();
+        for (int i = 0; i < 6; i++) { DauTho d = PhienThuyLuc.DuLieu.Dau[i]; d.K = k80; d.NguonK = nguon[i]; moi.Add(d.Handle); }
+        KetQuaMang kq = PhienThuyLuc.Tinh();
+        if (!k.Dung("P-N tính không lỗi", kq.Loi.Count == 0, kq.Loi.Count > 0 ? kq.Loi[0] : "")) return;
+        PhepKiem k11 = kq.So.Kiem.Find(c => c.Ten.StartsWith("K11"));
+        k.Dung("P-N 3 đầu K đoán ⇒ K11 CẢNH BÁO, đếm đúng 3", k11.Muc == MucDat.CanhBao && k11.GiaTri.StartsWith("3 đầu"), k11.Muc + " " + k11.GiaTri);
+        k.Dung("P-N cảnh báo K đoán vào kết quả, không báo K mặc định", kq.CanhBao.Exists(c => c.StartsWith("3 đầu phun lấy K đoán")) && !kq.CanhBao.Exists(c => c.Contains("lấy mặc định")), string.Join(" | ", kq.CanhBao.ToArray()));
+        string nguonChuDao = PhienThuyLuc.DuLieu.Dau.Find(d => d.Handle == PhienThuyLuc.Mang.Nut[kq.DauChuDao].Handle).NguonK;
+        k.Dung("P-N bước P1 ghi nguồn K của đầu chủ đạo", kq.So.Buoc.Exists(b => b.Ten == "Áp đầu chủ đạo" && b.CanCu.EndsWith("K đầu chủ đạo: " + KGhiChu.TenNguon(nguonChuDao))), KGhiChu.TenNguon(nguonChuDao));
+        PhienThuyLuc.DuLieu.Dau[5].K = double.NaN; PhienThuyLuc.DuLieu.Dau[5].NguonK = "";
+        kq = PhienThuyLuc.Tinh();
+        k11 = kq.So.Kiem.Find(c => c.Ten.StartsWith("K11"));
+        k.Dung("P-N vừa K mặc định vừa K đoán ⇒ K11 nêu cả hai", k11.Muc == MucDat.CanhBao && k11.GiaTri.Contains("K mặc định") && k11.GiaTri.Contains("3 đầu"), k11.GiaTri);
+        PhienThuyLuc.SuaK(moi, k80);
+        kq = PhienThuyLuc.Tinh();
+        k11 = kq.So.Kiem.Find(c => c.Ten.StartsWith("K11"));
+        k.Dung("P-N nhập K ở thẻ ⇒ K11 đạt, hết cảnh báo", k11.Muc == MucDat.Dat && !kq.CanhBao.Exists(c => c.Contains("K đoán") || c.Contains("lấy mặc định")), k11.GiaTri + " | " + string.Join(" | ", kq.CanhBao.ToArray()));
     }
 
     static void SuaDungVaGiuNhap(ThuKiem k)

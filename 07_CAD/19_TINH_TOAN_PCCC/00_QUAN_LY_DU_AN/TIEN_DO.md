@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`))
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`, trên `main`) ⇒ VIỆC KẾ = D3)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -10,14 +10,15 @@ Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/sk
 trước đó merge `main` vào nhánh trong worktree rồi test tổng). Mã viết xong, review 2 vòng, 0 CHẶN. Người dùng đã chốt 17 câu 9.3 (18/12 tối) ⇒ đợt C dưới.
 - Mã: `main` `07_CAD/19_TINH_TOAN_PCCC/`. Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc` = `b4d8719`) GIỮ để viết mã tiếp khi phiên
   báo cháy đang sửa cây chính; trước khi viết: trong worktree `git merge main`.
-- Lệnh trong plugin (build `main` tự gom 19_): `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`
-  (chưa khai `DS_LENH` / `PackageContents.xml`: việc tích hợp 9.2).
+- Lệnh trong plugin (build `main` tự gom 19_): `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`,
+  `PCCC_TT_GHIK` — đã khai `DS_LENH` + `PackageContents.xml`, có trang palette "Tính PCCC" (C5). `20_Tinh_PCCC` KHÔNG còn trong build.
 - Test tổng 18/12 tối trên kết quả merge (log `%TEMP%\tt_test_tong_1812c`): `thu_tinh_toan` TAT CA DAT **1507 ca**; `bien_dich_thu` OK; `thu_cad_tinh` TAT CA DAT;
   `thu_mcp` TAT CA DAT; `chay_thu` 6 LOI; `kiem_lien_ket` 12 lỗi, 39 cảnh báo.
 - **Lỗi CÓ SẴN được chấp nhận** (không do 19_): `chay_thu` đúng 6 LOI ca nhận vùng báo cháy — `hoc_bao_chay khung 7`, `hoc_bao_chay khung 6 SPRINKLER`,
   `TESTVUNGBCHAY quet tang 1 + lung`, `nha pho goc (INSUNITS 1)`, `nha pho: P.101 8,3`, `Khoi cung 9 (a)-(c)`; đối chứng: chạy ở `main` HEAD `c23eb5f` (chưa có 19_)
-  ra y hệt 6 LOI. `kiem_lien_ket`: 12 lỗi đều ở skill phiên khác (`tkpccc-chon-vung` 6 đường dẫn chết + thiếu model/effort, `tkpccc-hsnt` 2, `tkpccc-ghi-chu-ban-ve` 1,
+  ra y hệt 6 LOI. **Từ 22/12 (mốc D báo cháy đã vào nhánh) còn 5 LOI**: danh sách trên trừ `Khoi cung 9 (a)-(c)`. `kiem_lien_ket`: 12 lỗi đều ở skill phiên khác (`tkpccc-chon-vung` 6 đường dẫn chết + thiếu model/effort, `tkpccc-hsnt` 2, `tkpccc-ghi-chu-ban-ve` 1,
   `tkpccc-cad-console` `TKPCCC.Mcp.exe` 1). Lỗi mới ngoài danh sách này ⇒ sửa tới khi đạt.
+  Lưu ý 21/12 chiều: phiên báo cháy (mốc D, `b13d397`) báo `chay_thu` 341 / 5 LOI ⇒ sau `git merge main` vào worktree danh sách LOI có sẵn đổi: đối chứng bằng `chay_thu` ở `main` HEAD, lấy danh sách đó.
 
 **C1 XONG 18/12 khuya** (`4687bb0`, `main` + nhánh `tinh-toan-pccc`): A_1 = 0,01108 ở 2 JSON vi_du, Excel mẫu (I172, S228), test web, `CaMau`; `LoiTs.M_MPA` = 100;
 lưu ý đầu thuyết minh + bước kiểm bơm in cả MPa và m; ca vàng PVT theo tsx lõi TS, số mét = số TS × 100/101,972; nút ? `10_THUY_LUC.md`. Test tổng (log `%TEMP%\tt_test_tong_1812d`):
@@ -46,8 +47,64 @@ như CAY. `TL_PP_VONG` mặc định "½ Q mỗi nửa cho mọi cấu hình vò
 Test (log `%TEMP%\tt_test_tong_1912c`): `thu_tinh_toan` **1593 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 6 LOI có sẵn; `kiem_lien_ket` 12 lỗi phiên khác.
 Chưa có ca thử: > 16 tổ hợp ứng viên, điểm vào lần 2 (vào S tại đầu phun), tủ trên hai nửa của khối dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi` — đưa vào bài review.
 Review `cad-review` chưa chạy cho C1–C4: chạy MỘT lần cuối đợt C (sau C5); C4 là phần nặng nhất ⇒ review đọc kỹ `GiaiMang.QuyKhoi*`, `GiaiCay`, `GiaiCauHinh`.
+**C5 XONG 19/12** (#13 + 9.2; `06ed59a`, `9a815a2`, `673630f` trên `main` + nhánh, chi tiết LICH_SU 19/12 C5) — phần tích hợp 20_ chưa commit 14/12 (10 file chung) SAO LƯU ở
+`07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` + `ban_sao_file_chung_1412/` (chưa track) rồi gỡ; `build.bat` + glob của `chay_thu`, `thu_mcp`,
+`thu_ban_quyen`, `bien_dich_thu` lọc bỏ `20_Tinh_PCCC`; 8 lệnh vào `DS_LENH` + `PackageContents.xml`; trang "Tính PCCC" = lưới 8 thẻ (`PhanHe.TINH_PCCC`); `build.bat` chép
+`Contents\tinh_toan\{01_TRI_THUC_TINH,03_DU_LIEU_TINH}`; `chay_thu.ps1` gọi `thu_tinh_toan.ps1` + `thu_cad_tinh.ps1`; `kiem_lien_ket` loại `04_KIEM_THU_TINH`, `20_Tinh_PCCC` vào SKIP;
+`HUONG_DAN_SU_DUNG.md` 4.8. Sửa thêm lỗi CÓ SẴN của `build.bat`: chốt worktree / Temp viết `\.claude\worktrees\` mà `findstr` coi `\` là ký tự thoát ⇒ không bao giờ khớp,
+build trong worktree đã trỏ liên kết `ApplicationPlugins\TKPCCC*.bundle` sang worktree (đã trả về cây chính bằng `cai_dat.bat /lai`; sửa thành `\\`, thử lại: không đụng liên kết).
+Test (log `%TEMP%\tt_test_tong_1912d`, worktree = `main`): build OK; `chay_thu` 327 DAT / đúng 6 LOI có sẵn / 5 bỏ qua (+2 dòng 19_: 1593 ca DAT, `thu_cad_tinh` DAT); `thu_mcp` DAT;
+`thu_gui` lần 1 LOI `cad_tt` đầu tiên (chập chờn), chạy lại TAT CA DAT (palette, PCCC_HELP 51 lệnh); `kiem_lien_ket` 12 lỗi đều skill phiên khác, 31 cảnh báo.
+Người dùng chốt 21/12: (1) BỎ `GhimPalette` (`BangChinh.cs` trả về HEAD, bản cũ còn trong `ban_sao_file_chung_1412/`); (2) GỠ hẳn sửa cửa sổ 14/12 dùng `CuaSoCad20`
+ở `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs` (không áp lại). Còn treo: (3) thử tay trang "Tính PCCC" trên AutoCAD thật (build `main` ở cây chính).
 
-**VIỆC KẾ = C5** (rồi review cuối đợt C). **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
+**REVIEW CUỐI ĐỢT C XONG 21/12** (workflow `wf_52de9a14-ef4`, 4 góc C4 / C3 / C1+C2 / C5 Opus max + 1 kiểm chứng đối kháng, mã `673630f`): **1 CHẶN, 11 NÊN SỬA
+(kiểm chứng: cả 12 ĐÚNG), 19 GHI CHÚ ⇒ CHƯA chốt đợt C.** Bảng + nơi lưu chi tiết: `REVIEW_THUY_LUC.md` mục 4; đủ đầu vào / cách sửa / bằng chứng: `review_dot_c/review_dot_c.json`;
+chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong script rồi chạy). Test tổng cùng mã (log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 327 DAT /
+đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT); `thu_mcp` DAT; liên kết ApplicationPlugins vẫn trỏ cây chính. C5-1 (`.gitignore` thiếu
+`Contents/tinh_toan/`) đã sửa luôn ở cây chính khi ghi sổ.
+
+**D1 XONG 22/12** (`5ca5dd2` D1, `776ea73` D1b, `3f975ea` D1c, `ed7f27d` D1d, `b3348c9` D1e, `ded44e5` D1f, `415bebf` D1g, cuối `626d3c3`; `main` + nhánh; chi tiết LICH_SU 22/12, `REVIEW_THUY_LUC.md` mục 5, `KE_HOACH_THUY_LUC.md` 4.2 bước 10,
+4.3b, 4.7.1, 4.7.1c, 4.7.2, 4.7.3):
+- C4-1 … C4-7 sửa hết. Tủ rẽ trong vùng: QVT lấy ra đúng nút rẽ trong giải mạng, so áp tại đó [KBT:25], [KBT:41] (không cần hỏi thêm người dùng).
+- Ba vòng kiểm chứng tìm thêm lỗi CÓ TỪ TRƯỚC, sửa luôn: (1) tủ bất lợi = tủ cho PB lớn nhất, mỗi tủ là một trường hợp tính đủ với vùng riêng (trước chọn theo tổn thất riêng của họng, PB thấp
+  8–19 %); (2) cột áp bơm so HAI ĐƯỜNG đi trọn tới bơm, mỗi đường 20 % của chính nó (trước so tại nút rẽ rồi bỏ một đường, PB thấp tới 8,9 %); (3) họng riêng nhiều mạch khác tầng chọn tủ theo PB_VT;
+  (4) Qbom lớn nhất của mọi phương án; (5) vùng tự động: mọi vị trí nút n phải đủ Q_yc ⇒ số đầu không đổi theo P lăng; (6) K6 (cả họng riêng cùng bơm), K14, cảnh báo đúng phương án được chọn; phương án (b) lỗi ⇒ lỗi chặn;
+  (7) khối nhiều vòng nối nhau (> 4 khối hai vị trí nút n): bộ phương án thử không theo P lăng; (8) hết "lỗi nội bộ: cân bằng khối lượng" ở bản vẽ cao độ gốc lớn; (9) thêm cảnh báo: tủ khai RIÊNG mà vẽ trên ống
+  sprinkler (PB thấp 7–18 %), tủ rời nguồn bị bỏ, nhiều nguồn như nhau (hai block của một cụm van ≤ 3 m tính là một);
+  (10) đa giác vùng bắt điểm đúng đầu phun từng bỏ sót IM LẶNG đầu trên cạnh (6/12 đầu); (11) nhiều đầu xa như nhau (nhà đối xứng) tính hết, lấy PB lớn nhất (trước chọn theo toạ độ: 0,108 thay vì 0,151);
+  (12) họng RIÊNG cùng bơm: ống về bơm đánh dấu "cả Q" / "hút" mang Q_CT + QVT ở cả hai cột áp ⇒ người dùng phải đánh dấu ống chung hai mạch; (13) tủ ở đoạn vòng không có nước sprinkler: QVT đi đường ít sức
+  cản nhất; (14) van báo động được chọn làm nguồn trước công tắc dòng chảy. Tốc độ: 80 tủ 5 tầng ≈ 1 s, 320 tủ 20 tầng ≈ 4,5 s.
+- Xoá vẽ lại một ống đúng chỗ cũ, vẽ ngược chiều, vẽ liền hay cắt khúc, theo thứ tự khác, nhà xoay, lật gương, toạ độ VN2000 ⇒ kết quả không đổi (trước: ≈ 5 % mạng nhiều vòng đổi PB, chia khúc một ống của
+  lưới đều 3 × 3 đổi PB ở 13 % số lưới). Ngoại lệ còn lại và số đo: `10_THUY_LUC.md` mục 4 bước 7.
+- Test: `thu_tinh_toan` **1827 ca** DAT (132 đột biến: 128 đỏ, 4 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212d`).
+- Cần nhớ khi trả lời người dùng: ½ Q (chốt 18/12 #14, giữ nguyên) lệch giải mạng cả hai phía; **HỆ LƯỚI (hàng nối cả hai ống góp) cao hơn 4–60 lần ⇒ nên chọn "Giải mạng mọi trường hợp"**.
+  Số đo ở `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8. Plugin CHƯA cảnh báo (làm ở D3).
+
+**D2 XONG 22/12** (`ac8b4ad`, `main` + nhánh; chi tiết LICH_SU 22/12 D2, `REVIEW_THUY_LUC.md` mục 6) — K đầu phun, C3-1 … C3-7 sửa hết:
+- Đi qua ô K không còn đổi nguồn K (so theo chữ đang hiện); K đoán gõ lại KÈM đơn vị = xác nhận. "K80" ở ô sửa, `PCCC_TT_GAN` và nhãn bản vẽ ra một K; đơn vị lạ ⇒ từ chối.
+- Nhãn đo từ mép hình bao chữ; "K115 SPRINKLER" vừa là nhãn vừa là ghi chú chung; nhãn không gắn được ⇒ báo. K11 CẢNH BÁO khi có K đoán; bước P1 ghi nguồn K của đầu chủ đạo (`NutMang.NguonK`).
+- Test: `thu_tinh_toan` **1910 ca** DAT (52 đột biến: 51 đỏ, 1 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT (+ ca đọc K từng đầu, thuộc tính block, XData GHIK); `thu_mcp` DAT; `chay_thu` đúng
+  5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212e`).
+
+**VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
+`review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
+effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
+- ~~D1 (CHẶN)~~ XONG 22/12 (xem trên).
+- ~~D2~~ XONG 22/12 (xem trên).
+- **D3** — C12-1 (cảnh báo Q ngoài "KHÔNG cộng" / 2.3.2 / H.1.3.3 phải vào bảng TỔNG + Kiem, không chỉ Ghi chú cuối), C12-2 (ngưỡng 20 l/s, 1 h, cả mức 15 l/s F1–F4
+  của H.1.3.3 ⇒ khối `nguong` JSON có `nguyen_van`, bỏ viết cứng `ThamSoTl.cs:341`), C12-3 (chú thích ngoại lệ H.1.3.3 ở `ThamSoTl.cs:111` + `10_THUY_LUC.md:101`
+  thiếu điều kiện "kết cấu và lớp cách nhiệt không cháy" và mức ≥ 5 h kho gỗ hở: chép đúng nguyên văn). GHI CHÚ: C12-4 (tính nhanh thiếu 2 cảnh báo), C12-5 (tài liệu
+  "tính nhanh = web" lệch từ C2), C12-6 (Excel mẫu: giá trị lưu sẵn I173 / S229 / I180 cũ ⇒ tính lại bằng Excel thật hoặc ghi rõ), C12-8..10 (ví dụ diện "khu…", H.1.5.3
+  là thể tích bể, miền TL_T_NGOAI 0…72).
+  THÊM TỪ D1 (cùng nhóm cảnh báo): (a) dạng b212 ⇒ giải thêm một lần giai_mang cùng vùng, cùng tủ và CẢNH BÁO hai phía: PB thấp hơn giải mạng quá 1 % (phần lớn khối có x giữa vùng) ·
+  PB cao hơn nhiều lần (hệ lưới) ⇒ gợi ý "Giải mạng mọi trường hợp"; (b) GGA "không hội tụ" ở vài mạng nhiều vòng, đoạn cực ngắn, lưu lượng nhỏ (A-4, `review_dot_d/d1_vong1.json`);
+  (c) mạch họng RIÊNG có vòng: tính MỘT đường ngắn nhất theo chiều dài mang cả QVT, không ½ Q (trái quy ước #14), không giải mạng dù chọn "Giải mạng" ⇒ PB_VT cao hơn thật tới 2,23 lần (thiên an toàn). C12-7: file người dùng chưa track `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` còn A_1 = 0,001108 (I207, S263) ⇒ BÁO người dùng, không tự sửa.
+- **D4** — C5-2 (`Lenh.cs:192` DS_LENH + `HUONG_DAN_SU_DUNG.md:209`: PCCC_TT_NGUON Enter = GIỮ điểm đã chọn, không phải tự chọn), C5-3 (`PhanHe.cs:39,41` thẻ palette
+  TANG / TL gọi ngoài hộp thoại: TANG luôn thêm tầng, CaoSan NaN; TL lần đầu chỉ quét — cho thẻ mở hộp thoại hoặc sửa nhánh dòng lệnh). GHI CHÚ: C5-4
+  (`cong_vung.cjs` chưa lọc 20_ — file phiên báo cháy: chỉ báo, hoặc sửa 1 dòng nếu không ai đang sửa), C5-5 (`HUONG_DAN` mục 2 thiếu phân hệ "Tính PCCC"),
+  C5-6 (nút ? layer ống / nút Quét cũ), C5-7 (`19/README.md` xếp `PhienThuyLuc` sai hàng, thiếu ca thử). File chung ở cây chính: soát phiên khác có đang sửa không.
+Xong đợt D ⇒ "Sau đợt C" dưới. **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,
   `04_BACKEND/shared/test/thuy_luc.test.ts` (đáp số web theo; `npm test`), `19/04_KIEM_THU_TINH/Thu10_CaMau.cs`, ví dụ trong `19/01_TRI_THUC_TINH/10_THUY_LUC.md`.
@@ -59,7 +116,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   chú thích) ⇒ không có thì `TL_K` 5,6 + cảnh báo (đã có). UI `TrangThuyLuc`: KHU SỬA K (theo đầu / theo nhóm block), ghi XData phiên; ca thử + accoreconsole.
 - ~~C4~~ XONG (xem trên) — #14: mạch vòng chia ½ Q (B.2.12) cho MỌI cấu hình vòng (cả khối nhiều vòng, mỗi tầng một vòng + 2 ống đứng): đổi mặc định `TL_PP_VONG` + `GiaiMang` dạng B212
   mở rộng; thiết kế trước (đọc KE_HOACH mục 4 về GiaiMang / B212), agent `cad-lap-trinh` effort high, review `cad-review`.
-- C5 — #13 bỏ `07_CAD/20_Tinh_PCCC` khỏi build + tích hợp file chung 9.2 của 19_ (FILE CHUNG, cây chính): phần sửa dở 14/12 CHƯA COMMIT tích hợp 20_ nằm trong
+- ~~C5~~ XONG (xem trên) — #13 bỏ `07_CAD/20_Tinh_PCCC` khỏi build + tích hợp file chung 9.2 của 19_ (FILE CHUNG, cây chính): phần sửa dở 14/12 CHƯA COMMIT tích hợp 20_ nằm trong
   `07_CAD/05_NEN_TANG/cad/Lenh.cs`, `05_NEN_TANG/ui/KhoiDongUi.cs`, `TKPCCC.bundle/PackageContents.xml`, `build.bat` (dòng 69–78 chép `tinh_pccc_20`), `07_CAD/README.md`,
   `00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md` (+ `TKPCCC.bundle/Contents/tinh_pccc_20/` chưa track). Cách: TRƯỚC HẾT sao lưu `git diff` các file đó ra patch trong
   `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/` (thư mục chưa track, giữ nguyên 20_ trên đĩa), chỉ gỡ khối liên quan 20_ (không đụng phần khác, vd `BangChinh.cs` 43 dòng không
@@ -68,7 +125,7 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
   Đã soát 18/12: 19_ và 20_ KHÔNG trùng tên lệnh, không trùng thành viên `partial class Lenh` (namespace `TKPCCC.TinhToan*` vs `TKPCCC.TinhPccc20`).
 - Còn treo, chờ người dùng: thử tay UI 7.6 trên AutoCAD thật; thao tác "Xác nhận DN" (REVIEW mục 3 (1)) có làm không.
 - Sau đợt C: phép tính kế (Bước 2 tạm hoãn từ 07/12): soát `workflow/buoc2_phep_tinh.js` theo khung `05_NEN_TANG_TINH` thật, chạy TỪNG phép tính một (429).
-Luật nhịp (14/12): xong mỗi task nhỏ ⇒ ghi TIEN_DO + LICH_SU, commit, push, sang phiên mới.
+Luật nhịp (22/12, `CLAUDE.md` gốc QUY TẮC SỐ 1): xong mỗi việc ⇒ ghi TIEN_DO + LICH_SU, commit, push rồi làm luôn việc kế trong cùng phiên; ngữ cảnh 80 % mới sang phiên mới.
 
 ## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
 - Người dùng 07/12: lấy hết kho FP (plugin, LISP, tri thức); làm TRƯỚC tính thủy lực (sprinkler TCVN 7336:2021 + họng nước vách tường) và

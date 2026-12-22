@@ -534,21 +534,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             return double.NaN;
         }
+        /// Chữ ghi K ⇒ K dạng lõi l/(s·MPa^0,5); không đọc được ⇒ NaN. Đơn vị nhận: gpm · lpm, l/min, l/(min·bar^0,5), lít/phút · TCVN · l/(s·MPa^0,5).
+        /// laThuocTinh (thuộc tính block, nhãn trên bản vẽ): đơn vị trống hoặc lạ ⇒ đoán theo độ lớn. Gõ tay: đơn vị lạ hoặc chữ lạ trước số ⇒ NaN;
+        /// không đơn vị thì "K80" đọc như nhãn "K80" (đoán theo độ lớn), số trần là dạng lõi.
         public static double DocK(string chu, bool laThuocTinh)
         {
-            if (string.IsNullOrEmpty(chu)) return double.NaN;
-            string s = chu.Trim().ToLowerInvariant();
+            string s = ChuVn.BoDau(chu).ToLowerInvariant();
             Match m = Regex.Match(s, @"\d[\d.,]*");
             if (!m.Success) return double.NaN;
             double x = SoVn.DocSoNhap(m.Value);
             if (double.IsNaN(x) || x <= 0) return double.NaN;
-            string duoi = s.Substring(m.Index + m.Length).Replace(" ", "");
+            string truoc = Regex.Replace(s.Substring(0, m.Index), @"\s", ""), duoi = Regex.Replace(s.Substring(m.Index + m.Length), @"\s", "").TrimStart('(');
+            bool coK = Regex.IsMatch(truoc, @"^(hesok|k([-_]?factor)?)[-=:]*$");
+            if (!laThuocTinh && truoc != "" && !coK) return double.NaN;
             string dv;
             if (duoi.StartsWith("gpm")) dv = "gpm";
-            else if (duoi.StartsWith("lpm") || duoi.StartsWith("l/min") || duoi.StartsWith("l/ph")) dv = "lpm_bar";
-            else if (duoi.StartsWith("tcvn")) dv = "tcvn";
-            else if (laThuocTinh) dv = x < 2 ? "tcvn" : x < 30 ? "gpm" : "lpm_bar"; // < 2 TCVN B.2.2; 2…< 30 gpm; ≥ 30 l/(min·bar^0,5)
-            else dv = "loi";
+            else if (Regex.IsMatch(duoi, @"^(lpm|l(it)?/\(?(min|(phut|ph|p)(?![a-z])))")) dv = "lpm_bar";
+            else if (!laThuocTinh && duoi.StartsWith("tcvn")) dv = "tcvn"; // bản vẽ: "K=5.6 TCVN 6305" là tên tiêu chuẩn, không phải đơn vị
+            else if (Regex.IsMatch(duoi, @"^l(it)?/\(?s.*mpa")) dv = laThuocTinh && x < 2 ? "tcvn" : "loi"; // bản vẽ ghi K của B.2.2 (0,42) cũng dùng đơn vị này
+            else if (laThuocTinh || (coK && duoi == "")) dv = x < 2 ? "tcvn" : x < 30 ? "gpm" : "lpm_bar"; // < 2 TCVN B.2.2; 2…< 30 gpm; ≥ 30 l/(min·bar^0,5)
+            else if (duoi == "") dv = "loi";
+            else return double.NaN;
             return DoiK(x, dv);
         }
 
