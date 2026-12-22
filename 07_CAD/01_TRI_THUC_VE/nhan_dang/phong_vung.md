@@ -18,7 +18,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    kín), không cần nét bịt đầu tường.
 4. Hai đầu tường thẳng hàng đối nhau: KHÉP HẾT, mọi độ rộng ("trước mắt là khép hết đi"). Đầu tường nhìn sang MẶT tường vuông góc (cửa sát góc, đầu
    vách ra hành lang, một mảng tường trống 1 bên > 6 m): LUÔN khép theo phương tường, tách 2 vùng ("luôn khép, tách ra làm 2 vùng trong và ngoài, cứ có
-   tường là vậy"; mảng tường trống 1 bên: "giống như C"). Khép dài > 6 m ghi cảnh báo để người dùng soát.
+   tường là vậy"; mảng tường trống 1 bên: "giống như C"). Khép dài > 6 m ghi cảnh báo để người dùng soát. Đầu tường ở góc chữ L: 9 (g).
 5. Dải bề dày tường nằm trong ô mở: hai bên là MỘT gian phòng ⇒ nhập dải vào 1 trong 2 vùng (mặc định vùng lớn hơn); "1 bên là hành lang và 1 bên gian
    phòng thì chia như hình C" (dải không thuộc vùng nào, như D1, Dw của file mẫu). Hai bên khác tên phòng hoặc có cánh cửa: coi là khác gian.
 6. Giữ: cột lồi kẻ thẳng theo mặt tường (28/11); cột giữa phòng bỏ qua; WC không vùng; phòng kín không lối vào không vùng (05/12); mảnh < 2,5 m² không
@@ -47,7 +47,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
    (h) dưới (`DuongCatThang` + `ThangMatCat`: đường cắt zigzag ⇒ bậc, cốn trong hộp vế không là khối, chân thang là ranh, L7 không khoét; CHỈ khi
    phòng ở sườn thang: một bên vế có ≥ 0,6 m sàn trống có tường bao; buồng thang / khu thang hai bên kín giữ như cũ, luật buồng thang ≥ 50 % vẫn bỏ);
    16/12: (i) dưới (`VeThang` + `NetDocVe`: nét dọc vế không ghép tường; `KhoangThang`: ranh nét bậc đầu mũi tên, khoang không vùng; Defpoints
-   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); 16/12 tối: 9 (g) nắp không tự do không bắc cầu (`DauVui`), (h) bề rộng dải đầu khối đo cả giữa hai làn ⇒ karaoke L1 14/14 (trường học đổi theo, CHƯA soát: việc kế ở `00_QUAN_LY_DU_AN/TIEN_DO.md`):
+   không đọc; tiêu chí ĐỀ XUẤT, chờ câu (m)); 16/12 chiều: 9 dưới (cửa sổ là ranh ⇒ (j) bếp + P.102 20,42; bậc 3 nét; đọc nét block thiết bị / block động; (d) khung cửa không thuộc vùng nào, (e) không gộp dải qua cửa, (f) chữ tên nhiều dòng); 16/12 tối: 9 (g) nắp không tự do không bắc cầu (`DauVui`), (h) bề rộng dải đầu khối đo cả giữa hai làn ⇒ karaoke L1 14/14 (trường học đổi theo, ĐÃ soát 21/12: `rai_phong` vẽ 43 ⇒ 38 vùng; 7/7 kết luận ĐÚNG được `cad-review` đồng ý; hành lang 55,4 mất, người dùng chốt "Không cần vùng"; mảnh nửa vế thang 5,41 ⇒ 5,79 là lỗi máy (q), chưa sửa):
    (a) Dải hẹp giữa 2 vùng mà không phải tường (bóng đầu tường khi cắt hành lang, bề dày lan can / vách kính mỏng) KHÔNG để hở: có hành lang
        thì nhập về hành lang ("Hoàng Anh 2 thì về hành lang"), hai bên đều là hành lang thì nhập vùng NHỎ hơn ("Hoàng Yến thì nhập về bên nhỏ
        hơn"). Đường cắt hành lang là MỘT đường.
@@ -115,17 +115,42 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        tường hành lang: cầu cắt ngang hành lang trên, vòng hành lang thành chữ C nên không cắt vòng, V1 106,45). Một góc phẳng + một góc lồi (tai má cửa
        cùng mép: Hoàng Yến đầu tường V4) vẫn là đầu tường. Chỉ xét khối dải (tường hatch / polyline / cặp 2 nét; khối dải dựng từ cặp nét không phải tường,
        như lan can chiếu nghỉ, cũng tính: máy không phân biệt), không xét cột (cột lồi giữ như cũ).
-       GÓC CHỮ L Ô GÓC HỞ (21/12, review mốc D): tường 2 nét chữ L, mỗi nhánh thành khối tới mép trong nhánh kia, ô góc (bề dày nhánh này × bề dày nhánh
-       kia) không thuộc khối nào; hai nắp vuông góc chung đỉnh trong, cùng giáp ô góc (nắp này nằm dọc hướng ra của nắp kia). CHỈ là ô góc khi NÉT NGOÀI
-       HAI NHÁNH KHÉP Ô: mép xa ô và cạnh ô phía góc lồi nằm trên hai nét vẽ cùng DỪNG ở đỉnh góc lồi (ô là vật liệu tường; nét chạy tiếp qua đỉnh là ngã
-       ba / tường liền, không phải chữ L: trường học ngã ba 200 / 200 ở x 233313, y 112342), và ngay ngoài cạnh phía góc lồi không có khối nào (góc
-       lồi thật). Khi đó nắp nhánh mỏng lõm ⇒ (1) bỏ; nắp kia (không lõm vì nhánh mỏng chạy tiếp ít hơn bề ngang nó, hoặc ít hơn 0,15 m) CHỈ LẤP Ô GÓC:
-       cầu dài bằng bề ngang nắp mỏng, không bắc tiếp (trường học góc P. DỤNG CỤ VỆ SINH 100 / 200: cầu 2,62 m ngang hành lang chẻ hành lang thành mảnh
-       20,99). Ô góc chỉ chung đỉnh mà nét không khép (mặt nắp trống) thì KHÔNG phải ô góc, giữ cầu: trường học có 21 nắp như vậy, cắt cầu thì lộ cầu
-       giả nó từng che (Lý 1 92,12 chẻ lại 66,05 + 34,57). Có khối khác áp vào mặt ngoài cạnh góc lồi (cặp nét giữa mặt tường và khung cửa) thì ô là một
-       phần mặt đầu tường liền, giữ cầu (trường học hành lang trên 279,8, cầu 2,45 m tới thang).
-       Chưa xử lý (21/12): nhánh chữ L chỉ có nét mà không thành khối (trường học cột COT CT cạnh P. DỤNG CỤ: tai 100 trên đầu mẩu tường 100 không ghép
-       thành khối, không có nắp vui) ⇒ đầu mẩu tường vẫn bắc cầu 3,87 m ngang hành lang (`12_KET_QUA/KHOI_CUNG_12_12/moc_D2/bao_cao_sua.md` Lần 2).
+       GÓC CHỮ L Ở Ô MỞ (viết lại 22/12)
+       LỜI NGƯỜI DÙNG (máy và AI không tự đổi):
+       - 12/12 (luật 4): hai đầu tường thẳng hàng đối nhau "khép hết", mọi độ rộng; đầu tường nhìn sang mặt tường "luôn khép, tách ra làm 2 vùng trong và ngoài,
+         cứ có tường là vậy".
+       - 01/12 (mục GIAN PHÒNG): "phải có tường hoặc vách hoặc cửa đi qua, còn vị trí đó có gì? không có gì cả. Gộp lại vùng cho tôi." 15/12 (câu (j), bếp + P.102
+         nhà phố, hai khoảng thông nhau không tường ngăn): "Không tách, gộp một vùng".
+       - 26/11 (1), 10/12 (hành lang là dải hẹp dài, không lấn sảnh, sảnh riêng), 14/12 (8 (c)): hành lang mở ra sảnh / gian rộng hơn vẫn là hai vùng, hành lang
+         dừng ở miệng.
+       CÁCH MÁY HIỂU (ghép các lời trên, CHỜ người dùng xem ảnh, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
+       trống thì theo 01/12 và 15/12 (gộp). Người dùng nói khác thì đổi điều 2 dưới đây.
+       MÁY NHẬN HÌNH (mọi trị số dưới đây do MÁY đặt, đổi được khi có bản mẫu; mã `DungCau`). Mặc định là KHÉP, chỉ nhận ra MỘT hình để gộp:
+       1. Góc chữ L (`OGocL`): tường 2 nét, hai nắp vuông góc chung đỉnh trong, ô góc (bề dày nhánh này × nhánh kia) không thuộc khối nào, ngoài góc lồi không có
+          khối. Hai nét ngoài cùng DỪNG quanh giao điểm hai mặt ngoài, sai tới 0,12 m (góc vát, bo, vẽ vượt); nét chạy tiếp qua góc là ngã ba, không phải góc chữ L.
+          Nhánh kia quá ngắn để thành khối thì nhận bằng nét (`OGocNet`): nét ngoài và nét trong dừng ở góc, đầu kia dừng ở mặt một tường khác.
+          HỘP BỌC CỘT (hai nhánh ≤ 1,2 m, có cột cách góc trong ≤ 0,3 m; `HopBocCot`) KHÔNG tính là góc chữ L: bắc cầu như má cột (trường học dãy cột y 51672,
+          Hoàng Gia x 17166). Hộp kỹ thuật cùng cỡ mà không có cột vẫn là góc chữ L.
+       2. Nắp ở góc chữ L KHÔNG bắc cầu, chỉ lấp ô góc, khi đủ HAI điều (đo theo khối cứng, không theo cầu đã dựng):
+          (a) mép xa là MẶT TƯỜNG chạy qua cả hai bên dải cầu (`MatChayQua`): không trùng nắp tự do đối hướng nào, và đi dọc mép đó ra mỗi bên 0,6 m (dò từng 0,047 m,
+              bước lẻ để điểm dò không rơi đúng mép vật vẽ số chẵn) thì sau mép luôn còn tường hoặc cửa nối tiếp tường (ô ≤ 3 m giữa hai nắp đối nhau, tính từ
+              nắp, không theo cầu nào bắc trước), hoặc gặp tường ngang (góc phòng). Mép xa là cột thì dò từ mép cột: cột nằm trong tường chạy suốt vẫn là
+              mặt tường. Hụt một bên là MÁ ô mở: đầu tường, góc tường, cột, trụ, mẩu tường, tường bo. Mức 0,6 m: Hoàng Gia T5 hộp PCCC (góc 183086, 204982) nhìn
+              sang cột góc hết ở cách dải 0,50 m, dò 0,5 m thì mất vùng 49,10 m²;
+          (b) dải TRỐNG HẲN sau ô góc (`DaiTrong`): không nét chạy dọc dải (vách kính, cửa sổ, lan can, nét bậc, cạnh mẩu tường), không nét ngang NGẮN đậy kín dải
+              (đầu mẩu tường, thò ra mỗi bên ≤ 0,35 m), không cửa. Nét ngang chạy suốt (mép sàn) không tính là vật.
+       3. TRỪ KHI là miệng HÀNH LANG (`HanhLang`): miệng ≤ 3 m, phần dọc nhánh kia hẹp bằng miệng (≤ 1,3 lần, đo đủ 6 chỗ cách nhau nửa bề rộng) suốt từ 3 lần bề rộng
+          miệng trở lên, bên kia góc rộng hơn 1,2 lần ⇒ bắc trọn cầu ở miệng. Một chỗ đo rộng ra là phòng, không phải hành lang (khe cạnh bán đảo dài 2,8 lần:
+          gộp). Bản mẫu chỉ có tới 2,3 lần (gộp) và từ 7 lần (tách), mức 3 nằm giữa. Hai bên rộng ngang nhau là hành lang bẻ góc, không tách (trường học
+          2,52 / 2,40 m, dài 3,5 lần).
+       4. Mọi hình khác: bắc trọn cầu như đầu tường tự do, ngắn trước. Nắp LÕM ở góc chữ L (nhánh thẳng hàng mỏng hơn; dày ĐÚNG bằng ngưỡng ở (1), thường
+          là hai nhánh bằng nhau, thì là nắp tự do, vẽ hướng nào cũng vậy) xét sau nắp tự do; riêng nắp lõm, MỘT nét dọc nối thẳng mặt ngoài nhánh kia coi là mép sàn, không phải vật (trường học
+          y 105722, chưa hỏi người dùng).
+       5. Thứ tự, hai lượt: mọi cầu ở 4 trước; sau cùng mới tới các nắp ở 2, NGẮN TRƯỚC: miệng hành lang (3) thì bắc trọn, không thì chỉ lấp ô góc, nắp lõm thì bỏ
+          (lấp sớm thì chiếm ô góc của nắp nhánh kia, mất cầu thật; ngắn trước thì miệng hành lang bắc xong rồi nắp kia cùng góc mới lấp ô).
+       CÒN NỢ: hai góc chữ L vẽ polyline KÍN đối nhau (ô góc nằm trong khối, không có nắp) chưa khép; tường đúng 350 mm chưa nhận; trụ, mẩu tường má dài hơn dải
+       cầu quá 0,6 m về CẢ hai bên bị đọc là mặt tường; mẩu tường < 0,3 m giữa góc và cửa (cửa phòng vệ sinh cách góc 100–300 mm) không thành khối nên không nhận
+       ra góc chữ L, cầu vẫn cắt phòng (đề thử nhóm này sai 31/38).
    (h) BỀ RỘNG DẢI ĐẦU KHỐI (8c, ngưỡng 3 m của bẫy 26) đo từ đầu khối phòng giữa tới tường ở GIỮA dải và ở GIỮA HAI LÀN hành lang, lấy NHỎ NHẤT: khoang
        sau hàng cột ở phía ngoài lối (karaoke HA1 L1: lối 1,9 m + khoang 2,1 m) không làm lối thành sảnh. Mẫu tay L1 (08/12): hành lang trên 44,1 / dưới
        34,56 chạy tới tường đầu, dải trái 23,96 = lối giữa hai làn + khoang, một vùng. Sảnh thật (karaoke T1 4,4 m, Hoàng Yến phải 5,05 m) đo đâu cũng ≥ 3 m.
