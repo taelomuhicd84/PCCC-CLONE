@@ -9,12 +9,16 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
 (người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-18 (người dùng dặn, bổ sung dòng 14/12 ngay dưới, không hỏi quyền):** xong MỖI đầu việc kiểm ngữ cảnh (`get_usage`); gần **40 %** ⇒
+- **Cập nhật 2026-12-22 (người dùng dặn, KHÔNG hỏi quyền; THẮNG mọi mức ngữ cảnh 35–50 % / 400k ở các dòng dưới, ở "Nhịp làm việc", trong skill và runbook,
+  THẮNG cả lệnh "xong mỗi task nhỏ thì sang phiên mới" ngày 14/12):** ngữ cảnh phiên đạt **80 %** (≈ 320k token trên cửa sổ 400k) thì MỚI ghi sổ, gom skill nhỏ,
+  commit, push rồi chuyển phiên nhánh fresh. Dưới 80 %: xong việc nào ghi sổ, commit, push việc đó rồi TỰ chạy tiếp việc kế ngay trong phiên, không hỏi.
+  Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ nguyên.
+- **Cập nhật 2026-12-18 (người dùng dặn, bổ sung dòng 14/12 ngay dưới, không hỏi quyền; mức 40 % thay bằng 80 % ở dòng 22/12):** xong MỖI đầu việc kiểm ngữ cảnh (`get_usage`); gần **40 %** ⇒
   ghi tiến độ + lịch sử, gom phần vừa làm thành MỘT skill nhỏ (`.claude/skills/tkpccc-<tên>/SKILL.md`, dùng luôn làm runbook), commit, push, chuyển
   phiên nhánh fresh (brief trỏ TIEN_DO + skill đó). Xong task lớn (vd "nhận diện gian phòng") ⇒ gộp các skill nhỏ thành một, chỉnh cho hợp lý, bỏ trùng / lỗi thời (ghi LICH_SU).
   Cửa sổ 5 giờ chạm **95 %** cũng làm y vậy (người dùng nhắc lại 18/12 "lưu vào mọi phiên"): dừng ở task gần nhất, ghi sổ, gom skill nhỏ, commit, push,
   phiên nhánh fresh hẹn CronCreate sau `resetsAt`; reset xong thì làm tiếp (train tiếp), không hỏi.
-- **Cập nhật 2026-12-14 (người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha"; THẮNG dòng 08/12 và mức 45 % ngày 10/12):** xong MỖI task nhỏ ⇒
+- **Cập nhật 2026-12-14 (người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha"; THẮNG dòng 08/12 và mức 45 % ngày 10/12; thay bằng dòng 22/12 ở trên):** xong MỖI task nhỏ ⇒
   ghi tiến độ + lịch sử (kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay), commit, push ⇒ chuyển sang PHIÊN MỚI (`start_session` "fresh" nếu app có; VS Code
   không có thì báo người dùng mở chat mới gõ "tiếp"). Workflow đang chạy nền thuộc phiên cũ (resume chỉ trong cùng phiên) ⇒ chờ nó xong rồi mới chuyển.
 - **Cập nhật 2026-12-08 (thay bằng dòng 14/12 ở trên):** xong MỖI task nhỏ ⇒
