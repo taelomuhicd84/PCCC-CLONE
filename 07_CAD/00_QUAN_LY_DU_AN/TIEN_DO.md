@@ -737,7 +737,8 @@ hành lang không được tách vùng riêng; rải thử theo tiêu chuẩn ch
   `cong17.sh` = cổng 17 tầng + danh sách vùng đổi. Cả hai giữ khoá "một accoreconsole" (`acad1.ps1`, `khoa.ps1`).
 - Kết quả tới 23:45 (AutoCAD thật; mỗi bản riêng trên gốc c1, đều giữ duyệt 5/5, người dùng duyệt 72/72). Bản nộp: `moc_T3/<tên>/bao_cao.md`.
   `rai`: rải thử T3 trên 20 vùng đúng vẽ tay: 32 đầu nhiệt, 20/20 vùng đạt TCVN 7568-14 (`rai/kiem_rai.py`); ảnh `rai/rai_sau.png` đã gửi người dùng 23:36, chờ ý kiến. Sửa đầu lẻ sát tường, hàng hụt, số dim đè.
-  `hop`: hành lang T3 72,82, T4 73,02, mỗi tầng MỘT vùng; hai vùng cần soi: T5 49,10 + 19,02 thành 71,18; T4 146,44 thành 155,48.
+  `hop`: hành lang T3 72,82, T4 73,02, mỗi tầng MỘT vùng, lòng hộp ra khỏi vùng; mã `HopDac.cs` 260 dòng, ngưỡng lòng hộp ≤ 0,65 × 0,87 m chỉnh theo 17 tầng (người phá phải thử hai phía).
+  T5 49,10 + 19,02 thành 71,18: chấp nhận, vì bản PDF của kỹ sư là hành lang 34,6 + sảnh 34,8, bản cũ cắt sai chỗ. T4 sân thượng 146,44 thành 155,48: không mái, kỹ sư không đặt đầu báo; máy chưa biết chỗ nào có mái, ghi nợ.
   `nhan`: KHO T3 3,06 m², 6 đỉnh, khoét ô kỹ thuật (đúng vùng 6 người dùng chỉ); KHO T1 3,00; chữ đọc theo hộp chữ thay điểm chèn. `net`: phòng 17 và 28,58 có vùng, góc kính cong.
   `goc`: 22,6; 27,6 một vùng, hành lang karaoke SV liền. `c1s`: 0 nhà hồi quy so cuoi7 (chạy chéo 1.450 / 1.786), còn lỗi karaoke SV T1 (31,92 thò đuôi + vùng giả 3,16; 5,38).
   `gom`: nháp skill `tkpccc-bao-chay`, `luat_hien_hanh.md`, danh sách chỗ trỏ tên cũ; CHƯA chép vào repo, nhãn [CHỜ GHÉP] gỡ khi mã vào cây.
