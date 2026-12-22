@@ -1655,3 +1655,10 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Người dùng chốt: hộp PCCC như tường, nối thẳng qua, trong hộp bỏ trống. Ghi `phong_vung.md` 9 (g), `cua_thang_khu.md`; đã chuyển lời cho phiên đang đóng mốc D.
 - Truy từng phòng thiếu ở T3 bằng nhật ký plugin và nét gốc trong DWG: cầu giả từ góc WC và góc hộp PCCC, vách kính không thành khối, chữ WC / KHO xét theo điểm chèn, bàn bị nhận là lavabo. Chưa sửa mã.
 - Cách cũ (11/12) có đủ vùng ở 17,04; 22,59; 27,2; 27,61; kho 3,06; hành lang trên 40,94 một vùng. Dùng được để đối chiếu, tô nghi ở mốc B; không đổi lõi.
+
+## 22/12 ~21:45 — CAD mốc D vòng sửa 4: soát phá hai cách, chọn c1 làm gốc cho vòng sửa cuối
+
+- Hai agent phá tìm ra mỗi cách sáu lỗi CHẶN ở nhà tự dựng; 17 tầng thật không vùng đang đúng nào đổi thành sai. Số và lý do chọn: `TIEN_DO.md` mục 22/12 ~20:20 (h).
+- Bài học: báo cáo phá của từng cách chỉ nói về cách đó. Chạy chéo nhà phá của bên này cho bên kia mới lộ c1 cũng hỏng hai nhóm nặng nhất của c2. Từ nay chọn giữa hai bản thì chấm cả hai trên HỢP của mọi bộ phá (`C:\TKPCCC_THU\moc_D3\v4\cheo`, khoảng một phút).
+- Bài học: vùng giả 45,51 m² ở trường học chỉ lộ khi so danh sách vùng AutoCAD (`moc_D4/so_vung.py`); số "giữ 115 / 115" và cổng duyệt không đếm vùng THÊM. Mỗi lần chấm phải đọc cả danh sách vùng thêm.
+- Chưa đổi mã trong cây.
