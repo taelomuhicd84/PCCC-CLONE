@@ -2593,7 +2593,11 @@ if ($kab) {
 # 21/12 khoi cung 9 (g) ca dung (review moc D, NEN SUA 3), moi nha 20 x 10 m tuong kin: A goc lom = tuong 100 noi tuong 200 lech nhau (chung mat y 5000),
 # hai nap deu khong bac cau doc mat tuong kia (tat 9 (g): 95,04 / 93,06); B hai goc phang = vach 100 ve xuyen qua tuong hanh lang 200, nap tren mat xa
 # khong bac cau ngang hanh lang (tat 9 (g): 47 + 46,06); C goc chu L o goc ho (CHAN 1, OGocL): nhanh ngang 100 + nhanh dung 200 ve 2 net, net ngoai khep
-# o goc => nap nhanh day chi lap o goc, khong cau ngang hanh lang (truoc: 38,61 | 95,86).
+# o goc => nap nhanh day chi lap o goc, khong cau ngang hanh lang (truoc: 38,61 | 95,86); D goc chu L ma nhanh kia CHI CO NET (22/12, OGocNet): mau tuong
+# 100 dai 400 tren cot + tai 100 dai 300 noi vao tuong 200 (net trong 200 < 0,3 m nen khong thanh khoi) => dau mau tuong chi lap o goc, khong cau 4,9 m ngang hanh lang (truoc: 41,44 | 93,9).
+# E..N (22/12): goc chu L phai GIU cau khi mep xa la ma (E, F, J, K, L goc chu L doi dien; G cot) hoac trong o co vat ve san (H, I); M, N la mat tuong chay
+# suot, giua trong nen MOT vung (vach xuyen tuong hanh lang, cot nam trong tuong khong phai ma), nhanh dai 3,9 m = 1,95 lan mieng 2,0 m nen khong phai
+# mieng hanh lang: 13,8 x 7,9 - 3,9 x 5,9 = 86,01. Ky vong tinh tu hinh hoc: phong + dai o mo (be day tuong x khoang giua hai nap).
 ('{"ops":[{"op":"tuong","p":[[0,0],[20000,0],[20000,10000],[0,10000]],"kin":true},{"op":"net","l":"TUONG","kin":true,"p":[[100,5000],[10000,5000],[10000,5100],' +
  '[100,5100]]},{"op":"net","l":"TUONG","kin":true,"p":[[10000,4800],[19900,4800],[19900,5000],[10000,5000]]},' +
  '{"op":"tuong","p":[[30000,0],[50000,0],[50000,10000],[30000,10000]],"kin":true},{"op":"net","l":"TUONG","kin":true,"p":[[30100,5000],[49900,5000],[49900,5200],' +
@@ -2602,7 +2606,63 @@ if ($kab) {
  '{"op":"vung_tu_dong","p":[[35000,8000],[45000,8000],[35000,2000],[45000,2000]],"cach":"khoi","hop":[29500,-500,50500,10500]},' +
  '{"op":"tuong","p":[[60000,0],[80000,0],[80000,10000],[60000,10000]],"kin":true},{"op":"net","l":"TUONG","p":[[60100,6000],[70200,6000]]},' +
  '{"op":"net","l":"TUONG","p":[[60100,5900],[70000,5900]]},{"op":"net","l":"TUONG","p":[[70000,100],[70000,5900]]},{"op":"net","l":"TUONG","p":[[70200,100],[70200,6000]]},' +
- '{"op":"vung_tu_dong","p":[[65000,8000],[75000,8000],[65000,3000]],"cach":"khoi","hop":[59500,-500,80500,10500]}]}') | Set-Content -Encoding ascii "$T\kcg.json"
+ '{"op":"vung_tu_dong","p":[[65000,8000],[75000,8000],[65000,3000]],"cach":"khoi","hop":[59500,-500,80500,10500]},' +
+ '{"op":"tuong","p":[[90000,0],[110000,0],[110000,10000],[90000,10000]],"kin":true},{"op":"net","l":"TUONG","kin":true,"p":[[90100,5700],[100000,5700],[100000,100],' +
+ '[100200,100],[100200,5900],[90100,5900]]},{"op":"net","l":"TUONG","kin":true,"p":[[100200,4300],[100500,4300],[100500,4600],[100200,4600]]},{"op":"net","l":"TUONG","p":[[100200,5100],[100500,5100]]},{"op":"net","l":"TUONG","p":[[100500,4600],[100500,5100]]},' +
+ '{"op":"net","l":"TUONG","p":[[100200,5000],[100400,5000]]},{"op":"net","l":"TUONG","p":[[100400,4600],[100400,5000]]},' +
+ '{"op":"vung_tu_dong","p":[[95000,8000],[105000,8000],[105000,2000],[95000,2000]],"cach":"khoi","hop":[89500,-500,110500,10500]},' +
+ '{"op":"tuong","p":[[120000,0],[140000,0],[140000,10000],[120000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[120100,5200],[127000,5200],[127000,100]]},{"op":"net","l":"TUONG","p":[[120100,5000],[126900,5000],[126900,100]]},' +
+ '{"op":"net","l":"TUONG","p":[[139900,5200],[129000,5200],[129000,100]]},{"op":"net","l":"TUONG","p":[[139900,5000],[129100,5000],[129100,100]]},' +
+ '{"op":"vung_tu_dong","p":[[128000,2500],[130000,8000]],"cach":"khoi","hop":[119500,-500,140500,10500]},' +
+ '{"op":"tuong","p":[[150000,0],[170000,0],[170000,10000],[150000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[150100,5200],[158100,5200],[158100,100]]},{"op":"net","l":"TUONG","p":[[150100,5000],[158000,5000],[158000,100]]},' +
+ '{"op":"net","l":"TUONG","p":[[169900,5200],[162000,5200],[162000,100]]},{"op":"net","l":"TUONG","p":[[169900,5000],[162100,5000],[162100,100]]},' +
+ '{"op":"vung_tu_dong","p":[[160000,2500],[160000,8000]],"cach":"khoi","hop":[149500,-500,170500,10500]},' +
+ '{"op":"tuong","p":[[180000,0],[200000,0],[200000,10000],[180000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[180100,5200],[187000,5200],[187000,100]]},{"op":"net","l":"TUONG","p":[[180100,5000],[186900,5000],[186900,100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[189000,4900],[189400,4900],[189400,5300],[189000,5300]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[189400,5000],[199900,5000],[199900,5200],[189400,5200]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[189100,100],[189300,100],[189300,4900],[189100,4900]]},' +
+ '{"op":"vung_tu_dong","p":[[188000,2500],[190000,8000]],"cach":"khoi","hop":[179500,-500,200500,10500]},' +
+ '{"op":"tuong","p":[[210000,0],[230000,0],[230000,10000],[210000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[210100,6000],[220100,6000],[220100,100]]},{"op":"net","l":"TUONG","p":[[210100,5800],[220000,5800],[220000,100]]},' +
+ '{"op":"net","l":"TUONG","p":[[220100,5880],[229900,5880]]},{"op":"net","l":"TUONG","p":[[220100,5920],[229900,5920]]},' +
+ '{"op":"vung_tu_dong","p":[[225000,8000],[225000,3000]],"cach":"khoi","hop":[209500,-500,230500,10500]},' +
+ '{"op":"tuong","p":[[240000,0],[260000,0],[260000,10000],[240000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[240100,7200],[259900,7200],[259900,7400],[240100,7400]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[246800,6000],[247000,6000],[247000,7200],[246800,7200]]},' +
+ '{"op":"net","l":"TUONG","p":[[240100,6000],[250200,6000],[250200,100]]},{"op":"net","l":"TUONG","p":[[240100,5900],[250000,5900],[250000,100]]},' +
+ '{"op":"net","l":"TUONG","p":[[250100,6000],[250100,7200]]},' +
+ '{"op":"vung_tu_dong","p":[[248500,6600],[255000,3000]],"cach":"khoi","hop":[239500,-500,260500,10500]},' +
+ '{"op":"tuong","p":[[270000,0],[290000,0],[290000,10000],[270000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[270100,4000],[278000,4000],[278000,9900],[277800,9900],[277800,4200],[270100,4200]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[280000,4000],[289900,4000],[289900,4200],[280200,4200],[280200,9900],[280000,9900]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[277100,3700],[277400,3700],[277400,4000],[277100,4000]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[280600,3700],[280900,3700],[280900,4000],[280600,4000]]},' +
+ '{"op":"net","l":"TUONG","p":[[277400,3700],[277900,3700],[277900,4000]]},{"op":"net","l":"TUONG","p":[[277400,3800],[277800,3800],[277800,4000]]},' +
+ '{"op":"net","l":"TUONG","p":[[280600,3700],[280100,3700],[280100,4000]]},{"op":"net","l":"TUONG","p":[[280600,3800],[280200,3800],[280200,4000]]},' +
+ '{"op":"vung_tu_dong","p":[[279000,7000],[273000,2000]],"cach":"khoi","hop":[269500,-500,290500,10500]},' +
+ '{"op":"tuong","p":[[300000,0],[320000,0],[320000,10000],[300000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[300100,4800],[307000,4800],[307000,9900]]},{"op":"net","l":"TUONG","p":[[300100,5000],[306800,5000],[306800,9900]]},' +
+ '{"op":"net","l":"TUONG","p":[[319900,4800],[309000,4800],[309000,9900]]},{"op":"net","l":"TUONG","p":[[319900,5000],[309200,5000],[309200,9900]]},' +
+ '{"op":"vung_tu_dong","p":[[308000,7500],[310000,2000]],"cach":"khoi","hop":[299500,-500,320500,10500]},' +
+ '{"op":"tuong","p":[[330000,0],[350000,0],[350000,10000],[330000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[330100,5100],[337000,5100],[337000,100]]},{"op":"net","l":"TUONG","p":[[330100,5000],[336800,5000],[336800,100]]},' +
+ '{"op":"net","l":"TUONG","p":[[349900,5100],[339000,5100],[339000,100]]},{"op":"net","l":"TUONG","p":[[349900,5000],[339200,5000],[339200,100]]},' +
+ '{"op":"vung_tu_dong","p":[[338000,2500],[340000,8000]],"cach":"khoi","hop":[329500,-500,350500,10500]},' +
+ '{"op":"tuong","p":[[360000,0],[374000,0],[374000,10000],[360000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[360100,6000],[364000,6000],[364000,100]]},{"op":"net","l":"TUONG","p":[[360100,5900],[363800,5900],[363800,100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[360100,8000],[373900,8000],[373900,8200],[360100,8200]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[363850,8000],[363950,8000],[363950,9900],[363850,9900]]},' +
+ '{"op":"vung_tu_dong","p":[[362000,7000],[369000,3000]],"cach":"khoi","hop":[359500,-500,374500,10500]},' +
+ '{"op":"tuong","p":[[390000,0],[404000,0],[404000,10000],[390000,10000]],"kin":true},' +
+ '{"op":"net","l":"TUONG","p":[[390100,6000],[394000,6000],[394000,100]]},{"op":"net","l":"TUONG","p":[[390100,5900],[393800,5900],[393800,100]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[390100,8000],[393700,8000],[393700,8200],[390100,8200]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[394100,8000],[403900,8000],[403900,8200],[394100,8200]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[393700,7900],[394100,7900],[394100,8300],[393700,8300]]},' +
+ '{"op":"net","l":"TUONG","kin":true,"p":[[393850,8300],[393950,8300],[393950,9900],[393850,9900]]},' +
+ '{"op":"vung_tu_dong","p":[[392000,7000],[399000,3000]],"cach":"khoi","hop":[389500,-500,404500,10500]}]}') | Set-Content -Encoding ascii "$T\kcg.json"
 (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcg.dwg`"", 'PCCC_SPEC', "$T\kcg.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcg.scr"
 $pkg = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcg.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcg.out.txt"
 if (-not $pkg.WaitForExit(180000)) { Stop-Process -Id $pkg.Id -Force; throw "accoreconsole qua 3 phut (khoi cung 9 (g) ca dung): $T\kbkcg.out.txt" }
@@ -2614,6 +2674,70 @@ Kiem ($kkg -and ($vg[2..5] -join ' | ') -eq '93.06@30100,5200,49900,9900 | 93.06
   "Khoi cung 9 (g) ca dung B hai goc phang: vach xuyen tuong hanh lang, hanh lang mot vung 93,06, hai phong 48,51 / 48,02 (co: $($vg[2..5] -join ' | '))"
 Kiem ($kkg -and ($vg[6..8] -join ' | ') -eq '134.45@60100,100,79900,9900 | 134.45@60100,100,79900,9900 | 57.42@60100,100,70000,5900') `
   "Khoi cung 9 (g) ca dung C goc chu L o goc ho: khong cau ngang hanh lang, tren + phai mot vung, phong duoi trai rieng (co: $($vg[6..8] -join ' | '))"
+Kiem ($kkg -and ($vg[9..12] -join ' | ') -eq '135.46@90100,100,109900,9900 | 135.46@90100,100,109900,9900 | 135.46@90100,100,109900,9900 | 55.44@90100,100,100000,5700') `
+  "Khoi cung 9 (g) ca dung D goc chu L nhanh kia chi co net: khong cau ngang hanh lang, tren + phai mot vung, phong duoi trai rieng (co: $($vg[9..12] -join ' | '))"
+foreach ($cg in @(
+  @('E o mo 2,0 m hai ma goc L 200 x 100', 13, '9.8@127000,100,129000,5000 | 93.5@120100,5000,139900,9900'),
+  @('F o mo 3,9 m hai ma goc L', 15, '19.11@158100,100,162000,5000 | 93.88@150100,5000,169900,9900'),
+  @('G ma kia la cot 400', 17, '10.29@187000,100,189100,5000 | 93.48@180100,5000,199900,9900'),
+  @('H vach kinh noi tiep goc L', 19, '79.2@210100,5800,229900,9900 | 55.86@220100,100,229900,5800'),
+  @('I mep bac noi tiep goc L', 21, '3.6@247000,6000,250000,7200 | 69.13@250000,100,259900,7200'),
+  @('J hai hop ky thuat (nhanh chi co net) doi nhau qua o mo', 23, '12.44@277400,3800,280600,9900 | 77.22@270100,100,289900,4000'),
+  @('K hai ma goc L 200 x 200 (lat guong)', 25, '9.8@307000,5000,309000,9900 | 93.54@300100,100,319900,5000'),
+  @('L hai ma goc L 100 x 200 (nhanh thang hang mong hon)', 27, '9.8@337000,100,339000,5000 | 95.28@330100,5000,349900,9900'),
+  @('M goc L nhin sang nap HAI GOC PHANG (vach xuyen tuong hanh lang): khong bac cau', 29, '86.01@360100,100,373900,8000 | 86.01@360100,100,373900,8000'),
+  @('N goc L nhin sang COT nam trong tuong hanh lang chay suot hai ben: khong bac cau', 31, '86.01@390100,100,403900,8000 | 86.01@390100,100,403900,8000'))) {
+  Kiem ($kkg -and $kkg.ok -eq $true -and ($vg[$cg[1]..($cg[1] + 1)] -join ' | ') -eq $cg[2]) "Khoi cung 9 (g) luat 4 truoc, ca $($cg[0]): $($cg[2]) (co: $($vg[$cg[1]..($cg[1] + 1)] -join ' | '))"
+}
+# 22/12 khoi cung 9 (g) goc chu L, O..AG (dap an tinh tu hinh hoc va luat, khong lay tu may). TACH = khep o mieng: co ma (O, S, AD, AE), co vat ve san trong o
+# (R, U, V, AG), mieng hanh lang dai 7,4 lan be rong (Y). GOP = goc chu L nhin sang mat tuong, giua trong (W, X, AB, AC, AF). Moi nha hai diem bam, m2 trong khoang
+# [phan long - 0,05 ; phan long + dai be day tuong o mieng + goc tuong + 0,05] vi luat 5 cho dai thuoc ben nao cung duoc.
+# Cua cua V: ve hai net tam, cat bang `cua`, xoa mau thua (canh + cung that, goc L va mat tuong kia con nguyen).
+# AB 7,8 x 5,8 - 2,1 x 2,5 = 39,99; AC 7,8 x 5,8 - 0,9 x 0,8 = 44,52 (nhan toi 45,24: buoc lam gon ke
+# thang khac duoi 1 m, phu ca hop); AD trai 0,8 x 5,0 = 4,0, phai 6,9 x 5,8 = 40,02, dai 0,1 x 5,0; AE trai 2,8 x 2,4 = 6,72,
+# phai 6,8 x 8,8 - 0,51 x 3,4 = 58,11, dai 0,2 x 2,4 (nhu hop PCCC Hoang Gia T5: do ma 0,5 m thi mat vung).
+# AF 13,2 x 8,0 - 4,2 x 6,5 = 78,3: khe dai 2,8 lan chua toi 3 lan nen khong phai hanh lang (do du 6 cho; lay 5 / 6 thi tach nham); AG trai 2,6 x 1,2 = 3,12,
+# phai 6,2 x 4,0 = 24,8, dai 0,2 x 1,2, goc 0,2 x 0,2: nap day dung bang nhanh kia, lom hay khong tuy huong ve (DauVui 3), o huong nay tung gop nham.
+# NO CU, sai o moi ban nen khong dat ca: P goc L doi cot o goc phong; Q tru 400 giua hai o mo; T hai goc L polyline kin doi nhau; Z cua cach goc 100; AA tuong day 350.
+('{"ops":[' +
+ '{"op":"tuong","p":[[0,0],[8000,0],[8000,8500],[0,8500]],"kin":true},{"op":"net","l":"TUONG","p":[[100,4200],[5000,4200],[5000,100]]},{"op":"net","l":"TUONG","p":[[100,4000],[4900,4000],[4900,100]]},{"op":"net","l":"TUONG","p":[[7900,4200],[7700,4200],[7700,4000],[7900,4000]]},{"op":"vung_tu_dong","p":[[6400,2000],[4000,6300]],"cach":"khoi","hop":[-500,-500,8500,9000]},' +
+ '{"op":"tuong","p":[[90000,0],[98000,0],[98000,7000],[90000,7000]],"kin":true},{"op":"net","l":"TUONG","p":[[90100,3200],[96900,3200],[96900,100]]},{"op":"net","l":"TUONG","p":[[90100,3000],[96800,3000],[96800,100]]},{"op":"net","l":"KHUNG_BAO","kin":true,"p":[[96900,2980],[96950,2980],[96950,3220],[96900,3220]]},{"op":"net","l":"KHUNG_BAO","kin":true,"p":[[97850,2980],[97900,2980],[97900,3220],[97850,3220]]},{"op":"vung_tu_dong","p":[[97400,1500],[94000,5000]],"cach":"khoi","hop":[89500,-500,98500,7500]},' +
+ '{"op":"tuong","p":[[120000,0],[132000,0],[132000,9000],[120000,9000]],"kin":true},{"op":"net","l":"TUONG","p":[[120100,4200],[125000,4200],[125000,100]]},{"op":"net","l":"TUONG","p":[[120100,4000],[124900,4000],[124900,100]]},{"op":"net","l":"TUONG","p":[[127000,100],[127000,3900],[127010.2,3977.6],[127040.2,4050],[127087.9,4112.1],[127150,4159.8],[127222.4,4189.8],[127300,4200],[131900,4200]]},{"op":"net","l":"TUONG","p":[[127200,100],[127200,4000],[131900,4000]]},{"op":"vung_tu_dong","p":[[126000,2000],[126000,6500]],"cach":"khoi","hop":[119500,-500,132500,9500]},' +
+ '{"op":"tuong","p":[[180000,0],[188000,0],[188000,8500],[180000,8500]],"kin":true},{"op":"net","l":"TUONG","p":[[180100,4200],[185000,4200],[185000,100]]},{"op":"net","l":"TUONG","p":[[180100,4000],[184900,4000],[184900,100]]},{"op":"net","l":"VACH_KINH","kin":true,"p":[[185010,4070],[187890,4070],[187890,4120],[185010,4120]]},{"op":"vung_tu_dong","p":[[186400,2000],[184000,6300]],"cach":"khoi","hop":[179500,-500,188500,9000]},' +
+ '{"op":"tuong","p":[[210000,0],[218000,0],[218000,7000],[210000,7000]],"kin":true},{"op":"net","l":"TUONG","p":[[210100,2900],[216700,2900],[216700,100]]},{"op":"net","l":"TUONG","p":[[210100,2700],[216600,2700],[216600,100]]},{"op":"net","l":"TUONG","p":[[216650,2700],[217950,2700]]},{"op":"net","l":"TUONG","p":[[216650,2900],[217950,2900]]},{"op":"cua","p":[217300,2800],"w":1200,"ve":[217300,5000]},{"op":"xoa","l":"TUONG","hop":[216640,2690,216701,2910]},{"op":"xoa","l":"TUONG","hop":[217899,2690,217960,2910]},{"op":"vung_tu_dong","p":[[217300,1300],[213000,5000]],"cach":"khoi","hop":[209500,-500,218500,7500]},' +
+ '{"op":"tuong","p":[[240000,0],[248000,0],[248000,7000],[240000,7000]],"kin":true},{"op":"net","l":"TUONG","p":[[240100,2900],[246700,2900],[246700,100]]},{"op":"net","l":"TUONG","p":[[240100,2700],[246600,2700],[246600,100]]},{"op":"vung_tu_dong","p":[[247300,1300],[243000,5000]],"cach":"khoi","hop":[239500,-500,248500,7500]},' +
+ '{"op":"tuong","p":[[270000,0],[278000,0],[278000,6000],[270000,6000]],"kin":true},{"op":"net","l":"TUONG","p":[[270100,2600],[272200,2600],[272200,100]]},{"op":"net","l":"TUONG","p":[[270100,2500],[272100,2500],[272100,100]]},{"op":"vung_tu_dong","p":[[271000,4500],[276000,1200]],"cach":"khoi","hop":[269500,-500,278500,6500]},' +
+ '{"op":"tuong","p":[[300000,0],[318000,0],[318000,9000],[300000,9000]],"kin":true},{"op":"net","l":"TUONG","p":[[300100,7400],[311200,7400],[311200,100]]},{"op":"net","l":"TUONG","p":[[300100,7200],[311000,7200],[311000,100]]},{"op":"vung_tu_dong","p":[[305000,8200],[314500,4000]],"cach":"khoi","hop":[299500,-500,318500,9500]},' +
+ '{"op":"tuong","p":[[390000,0],[398000,0],[398000,6000],[390000,6000]],"kin":true},{"op":"net","l":"TUONG","p":[[390100,2600],[392150,2600],[392200,2550],[392200,100]]},{"op":"net","l":"TUONG","p":[[390100,2500],[392100,2500],[392100,100]]},{"op":"vung_tu_dong","p":[[391000,4500],[396000,1200]],"cach":"khoi","hop":[389500,-500,398500,6500]},' +
+ '{"op":"tuong","p":[[420000,0],[428000,0],[428000,6000],[420000,6000]],"kin":true},{"op":"net","l":"TUONG","p":[[420100,900],[421000,900],[421000,100]]},{"op":"net","l":"TUONG","p":[[420100,800],[420900,800],[420900,100]]},{"op":"vung_tu_dong","p":[[420500,3500],[425000,1000]],"cach":"khoi","hop":[419500,-500,428500,6500]},' +
+ '{"op":"tuong","p":[[450000,0],[458000,0],[458000,6000],[450000,6000]],"kin":true},{"op":"net","l":"TUONG","p":[[450100,900],[451000,900],[451000,100]]},{"op":"net","l":"TUONG","p":[[450100,800],[450900,800],[450900,100]]},{"op":"net","l":"COT","kin":true,"p":[[450400,300],[450800,300],[450800,700],[450400,700]]},{"op":"vung_tu_dong","p":[[450500,3500],[455000,1000]],"cach":"khoi","hop":[449500,-500,458500,6500]},' +
+ '{"op":"tuong","p":[[480000,0],[490000,0],[490000,9000],[480000,9000]],"kin":true},{"op":"net","l":"TUONG","p":[[480100,3100],[483100,3100],[483100,100]]},{"op":"net","l":"TUONG","p":[[480100,2900],[482900,2900],[482900,100]]},{"op":"net","l":"TUONG","p":[[480100,5500],[483210,5500]]},{"op":"net","l":"TUONG","p":[[480100,5700],[483210,5700]]},{"op":"net","l":"COT","kin":true,"p":[[483210,5500],[483610,5500],[483610,5900],[483210,5900]]},{"op":"net","l":"TUONG","p":[[483310,5900],[483310,8900]]},{"op":"net","l":"TUONG","p":[[483610,5900],[483610,8900]]},{"op":"vung_tu_dong","p":[[481500,4300],[486500,2000]],"cach":"khoi","hop":[479500,-500,490500,9500]},' +
+ '{"op":"tuong","p":[[510000,0],[523400,0],[523400,8200],[510000,8200]],"kin":true},{"op":"net","l":"TUONG","p":[[514100,100],[514100,6600],[518300,6600],[518300,100]]},{"op":"net","l":"TUONG","p":[[514300,100],[514300,6400],[518100,6400],[518100,100]]},{"op":"vung_tu_dong","p":[[512100,2100],[520800,2100]],"cach":"khoi","hop":[509500,-500,523900,8700]},' +
+ '{"op":"tuong","p":[[540000,0],[549200,0],[549200,4200],[540000,4200]],"kin":true},{"op":"net","l":"TUONG","p":[[549100,1300],[546300,1300],[546300,4100]]},{"op":"net","l":"TUONG","p":[[549100,1500],[546500,1500],[546500,4100]]},{"op":"net","l":"VACH_KINH","p":[[546300,1300],[546300,100]]},{"op":"vung_tu_dong","p":[[547800,670],[543170,2700]],"cach":"khoi","hop":[539500,-500,549700,4700]}]}') | Set-Content -Encoding ascii "$T\kcgm.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kcgm.dwg`"", 'PCCC_SPEC', "$T\kcgm.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkcgm.scr"
+$pkgm = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkcgm.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkcgm.out.txt"
+if (-not $pkgm.WaitForExit(180000)) { Stop-Process -Id $pkgm.Id -Force; throw "accoreconsole qua 3 phut (khoi cung goc chu L O..AG): $T\kbkcgm.out.txt" }
+$kkgm = DocKq 'kcgm'
+Kiem ($kkgm -and $kkgm.ok -eq $true) "Khoi cung goc chu L O..AG: goi spec chay sach (loi: $(@($kkgm.loi | Where-Object { $_ } | ForEach-Object { "$($_.i) $($_.op)" }) -join ', '))"
+foreach ($cg in @(
+  @('O TACH: goc L doi mau tuong ngan 200, o 2,7 m', 0, 11.26, 11.96, 32.71, 33.41),
+  @('R TACH: khung bao 50 x 240 hai ma, khong canh, ben kia mat tuong', 90000, 2.85, 3.18, 28.81, 29.14),
+  @('S TACH: goc L doi ma bo tron R300', 120000, 7.75, 8.57, 55.41, 56.23),
+  @('U TACH: vach kinh 50 ho 10 mm hai dau, ben kia mat tuong', 180000, 11.26, 11.98, 32.71, 33.43),
+  @('V TACH: cua di 1,2 m co canh, ben kia mat tuong chay suot', 210000, 3.07, 3.45, 31.15, 31.53),
+  @('W GOP: dung nha V bo cua: hoc 1,2 x 2,8 m trong han', 240000, 34.51, 34.61, 34.51, 34.61),
+  @('X GOP: phong chu L quanh phong ve sinh 2,0 x 2,4, trong han', 270000, 39.94, 40.04, 39.94, 40.04),
+  @('Y TACH: hanh lang 1,5 m dai 11,1 m (7,4 lan) mo ra sanh', 300000, 16.3, 16.75, 58.91, 59.36),
+  @('AB GOP: goc chu L vat 50 mm, ben kia mat tuong, trong han', 390000, 39.94, 40.04, 39.94, 40.04),
+  @('AC GOP: hop ky thuat 0,9 x 0,8 o goc phong, khong cot ben trong', 420000, 44.47, 45.29, 44.47, 45.29),
+  @('AD TACH: hop 0,9 x 0,8 BOC COT 400, van bac cau', 450000, 3.95, 4.56, 39.97, 40.58),
+  @('AE TACH: ma lech, cot goc doi dien het o cach dai cau 0,51 m', 480000, 6.67, 7.29, 58.05, 58.68),
+  @('AF GOP: khe 1,5 m canh ban dao, doc 4,2 m (2,8 lan), hai ben deu rong', 510000, 78.25, 78.35, 78.25, 78.35),
+  @('AG TACH: goc L hai nhanh day bang nhau, vach kinh mot net trong o, ve quay 180 do', 540000, 3.07, 3.45, 24.75, 25.13))) {
+  $vgm = @(if ($kkgm) { @($kkgm.vung_tu_dong) | Where-Object { $_ -and $_.hop[0] -ge ($cg[1] - 500) -and $_.hop[0] -lt ($cg[1] + 29500) } })
+  Kiem ($vgm.Count -eq 2 -and $vgm[0].m2 -ge $cg[2] -and $vgm[0].m2 -le $cg[3] -and $vgm[1].m2 -ge $cg[4] -and $vgm[1].m2 -le $cg[5]) `
+    "Khoi cung goc chu L, ca $($cg[0]): $($cg[2])..$($cg[3]) | $($cg[4])..$($cg[5]) m2 (co: $(@($vgm | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" }) -join ' | '))"
+}
 # 18/12 moc A chong treo (skill tkpccc-chon-vung): (a) khoi cung thieu "hop" doc khung = diem bam +- 30 m, ra y het co "hop";
 # (b) PCCC_RAI go tay qua han gio (TKPCCC_HAN_RAI_GIAY am = het han ngay, chi cho test) => "qua gio", so doi tuong truoc = sau.
 if (Test-Path $tgp) {
@@ -2764,6 +2888,20 @@ Kiem ($okCb -and $vcb[1].canh_bao -ceq $cbMong -and ([regex]::Matches($ocb, '\[T
   "No moc A canh bao (a): thieu hop, tuong ngoai khung +- 30 m => canh bao, m2 giu 96,04 (m2=$($mcb -join ' | '); canh_bao=$($vcb | ForEach-Object { $_.canh_bao }))"
 Kiem ($okCb -and $null -eq $vcb[2].canh_bao) "No moc A canh bao (b): co hop => khong canh bao (canh_bao=$(if ($vcb.Count -gt 2) { $vcb[2].canh_bao }))"
 Kiem ($okCb -and $null -eq $vcb[0].canh_bao) "No moc A canh bao (c): thieu hop, khong gi ngoai khung => khong canh bao (canh_bao=$(if ($vcb.Count -gt 0) { $vcb[0].canh_bao }))"
+# (d) 22/12: MOT op HAI diem o hai phong (10 x 10 va 6 x 10 m chung vach), tuong ngoai khung => canh_bao chi o vung DAU cua op, dong lenh in 1 lan
+# ((a)-(c) deu op mot diem: bo "i == 0 &&" o NhanVung.cs van DAT). Goi rieng vi (a) dem dong canh_bao cua ca lan chay kccb.
+('{"ops":[{"op":"tuong","p":[[0,0],[16000,0],[16000,10000],[0,10000]],"kin":true},{"op":"tuong","p":[[10000,100],[10000,9900]]},' +
+ '{"op":"tuong","p":[[200000,0],[210000,0]]},{"op":"vung_tu_dong","p":[[5000,5000],[13000,5000]],"cach":"khoi"}]}') | Set-Content -Encoding ascii "$T\kccd.json"
+(@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kccd.dwg`"", 'PCCC_SPEC', "$T\kccd.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkccd.scr"
+$pcd = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkccd.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkccd.out.txt"
+if (-not $pcd.WaitForExit(180000)) { Stop-Process -Id $pcd.Id -Force; throw "accoreconsole qua 3 phut (no moc A canh bao (d)): $T\kbkccd.out.txt" }
+$kcd = DocKq 'kccd'
+$vcd = @(if ($kcd) { @($kcd.vung_tu_dong) })
+$mcd = @($vcd | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" }) -join ' | '
+$ocd = if (Test-Path "$T\kbkccd.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbkccd.out.txt")) -replace "`0", '' } else { '' }
+$ncd = ([regex]::Matches($ocd, '\[TKPCCC\] canh_bao vung_tu_dong: ')).Count
+Kiem ($kcd -and $kcd.ok -eq $true -and $mcd -eq '96.04@100,100,9900,9900 | 56.84@10100,100,15900,9900' -and $vcd[0].canh_bao -ceq $cbMong -and $null -eq $vcd[1].canh_bao -and $ncd -eq 1) `
+  "No moc A canh bao (d): mot op hai diem => canh bao chi o vung dau, dong lenh in 1 lan (m2=$mcd; so vung co canh_bao=$(@($vcd | Where-Object { $_.canh_bao }).Count); so dong lenh=$ncd)"
 # 19/12 no moc A (f) 4: moi ca bat dung mot diem sua cua moc A (da thu: bo diem sua tren ban chep ma thi ca LOI, 12_KET_QUA\KHOI_CUNG_12_12\no_A2).
 # (a') loc TRONG block (KhoiCung DocKhoi, sau > 0): phong 10 x 10 m trong block B1, B1 + net xa 2 km trong block B2 (mot doi tuong cap ngoai trum khung).
 #      Diem cach phong 400 m: co loc thi khung +- 30..240 m bo phong + net xa (NgoaiKhung > 0) nen loi ghi "240 m quanh ... hop"; khong loc thi khung
