@@ -268,3 +268,17 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
 - C3-7: nguồn K theo tới kết quả (`NutMang.NguonK`): K11 CẢNH BÁO kèm số đầu có K đoán, bước P1 ghi nguồn K của đầu chủ đạo.
 - 52 đột biến: 51 đỏ, 1 không đổi kết quả. Test tổng (log `%TEMP%\tt_test_tong_2212e`): build OK; `thu_tinh_toan` **1910 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT,
   đúng 5 LOI có sẵn, 5 bỏ qua. Chưa làm: bấm thử thẻ Đầu phun (K) trên AutoCAD thật (việc treo 7.6).
+
+## 2026-12-22 (máy HP) — D3: nước ngoài nhà (C12), K19 đối chiếu giải mạng, mạch họng riêng có vòng, GGA (`7fd2345`)
+- C12: câu nhắc nước ngoài nhà nay là phép kiểm K18 + dòng trong bảng TỔNG (trước chỉ nằm ở Ghi chú cuối thuyết minh); đủ ngoại lệ H.1.3.3; ngưỡng đọc từ JSON. Viết K18 mới lộ: ống hút, ống góp sát bơm
+  chưa mang Q ngoài nhà ⇒ vận tốc hút và tổn thất thấp hơn thật, sửa luôn.
+- K19: số ½ Q luôn được so với giải mạng cùng vùng, cùng tủ. Đo trên vòng cỡ thật: DN100 cao hơn giữa 1,14 lần (tối đa 1,48); DN80 1,46 (2,83); DN65 1,86 (4,98: PB 0,854 so với 0,171 MPa) ⇒ ngưỡng 1,5 lần
+  cảnh báo đúng vòng dài ống nhỏ và hệ lưới, không kêu ở vòng DN100.
+- Mạch họng riêng có vòng: mỗi nửa ½ QVT (trước một đường mang cả QVT, cao hơn thật tới 2,23 lần). Chọn tủ theo giải mạng: theo ½ QVT thì tủ sát chỗ cấp của vòng lại nặng nhất.
+- GGA: ống ngắn cỡ lớn mang lưu lượng nhỏ làm 100 vòng lặp không xong. Hạ dần gradient tối thiểu: ma trận suy biến ⇒ bỏ; tính tuyến tính dưới ngưỡng: 0 lưới không ra. Bản đầu đổi công thức đúng lúc vừa
+  hội tụ làm sai số còn 6,7e-6 MPa: tự bắt bằng bộ quét, sửa bằng cờ `tuyen`. Mạng thường: kết quả y như cũ từng chữ số.
+- Excel mẫu: tính lại bằng Excel thật trên bản sao rồi chỉ vá 6 giá trị lưu sẵn + 1 chuỗi căn cứ trong file gốc.
+- Quét ngẫu nhiên trên mã cuối: P lăng tăng dần 52 130 lượt không chỗ nhảy; K14 41 832 tủ khớp; vẽ lại, cắt khúc, xoay, lật gương như mốc D1g; nhiều tầng: 2 369 mạng họng chung hoặc giải mạng bằng lớn nhất
+  của từng tủ, 2 081 mạng họng riêng ½ Q có PB_VT đủ cho mọi tủ (bất biến của bộ quét sửa theo cách chọn tủ mới, `them.cs` `SoatTuRieng`).
+- Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212f`): build OK; `thu_tinh_toan` **1927 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` 387 DAT,
+  đúng 5 LOI có sẵn, 5 bỏ qua. 51 đột biến: 48 đỏ, 3 không đổi kết quả.

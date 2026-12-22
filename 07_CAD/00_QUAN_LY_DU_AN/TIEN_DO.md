@@ -725,6 +725,12 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   AutoCAD thật: c1, c2 đều giữ 115/115, duyệt 72/72, cổng duyệt 5/5; hai điểm trường học không ra vùng. Nhóm chụp đổi 5 tầng mỗi cách (`moc_D3/cong_v4c1.txt`, `cong_v4c2.txt`); c1 thêm vùng giả 45,51 ở trường học.
   (i) NỢ MỚI, làm ngay sau mốc D: người dùng hỏi vì sao Hoàng Gia T3 thiếu vùng. Lý do từng phòng, bằng chứng, cách sửa: `moc_D4/T3_thieu_vung.md` (ảnh `pdf_hoang_gia/T3_ly_do_thieu.png`).
   Bốn gốc: cầu giả từ góc WC / hộp PCCC; vách kính không thành khối (`ThemTuong2Net` chỉ xét nét gần nhất, `ARC` bị đọc là cánh cửa); chữ WC / KHO xét theo điểm chèn; bàn có nửa vòng tròn bị nhận là lavabo.
+  (h) ~21:45 (phiên nhánh của `08311ee3`): hai báo cáo phá đều còn CHẶN, mỗi cách sáu lỗi. Chạy chéo 1.786 nhà phá của cả hai bên: cuoi7 đúng 1.255, c1 937, c2 bỏ `HopBocCot` 948; hai cách CÙNG hỏng trụ giữa hai cửa
+  và hai góc chữ L thẳng hàng có ô sát góc, là chỗ cuoi7 đúng. **CHỌN c1 làm gốc**: sáu lỗi của nó đều có bản vá đã thử (154 / 158 nhà đúng lại, nhà ngẫu nhiên 1.941, 17 tầng y hệt); c2 có một lỗi chưa ai vá được và
+  dời mép vùng đã duyệt (Hoàng Gia T5 31,92 thành 32,40; nhà phố T2 6,60 thành 7,20). AutoCAD thật: c1, c2, c2 bỏ `HopBocCot` đều giữ 115 / 115, duyệt 72 / 72, cổng duyệt 5 / 5.
+  Bỏ `HopBocCot` thì hành lang tây Hoàng Gia T3, T4 thành một vùng 25,10 (người dùng đã duyệt: hộp PCCC là tường) nhưng trường học THÊM vùng giả 45,51 m² ở (286843..298083, 38972..54222): phải hết trước khi vào cây.
+  Đang ở VÒNG SỬA CUỐI, ngoài cây: đề bài `moc_D4/c1s/brief_sua.md`, lượt phá `c1s/brief_pha.md`. **Bàn giao đủ, phiên mới chỉ cần đọc `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/ban_giao_2.md`.** Còn CHẶN sau vòng này thì dừng, hỏi người dùng.
+  Đóng mốc D xong làm `moc_D4/T3_thieu_vung.md` trước mục (2) ở dưới.
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.

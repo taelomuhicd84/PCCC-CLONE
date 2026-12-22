@@ -872,7 +872,7 @@ Miền Min/Max (ThamSo.Min/Max, quy ước plugin — PB day-du N10): cao độ 
 | TL_P_CB1 · TL_P_CB2 | Ống | ΣP_CB1 phụ kiện · P_CB2 bộ điều khiển (MPa; nút ?: B.3.12 tính ra m ⇒ nhập m/100; hệ số catalogue tự quy đổi — PB tieu-chuan G2) | Thieu khi Chi tiết | PCB1, PCB2 |
 | TL_Z_BOM · TL_Z_NUOC | Bơm | Cao độ trục bơm z_B · mực nước thấp nhất z_n (m, so với ±0,000) | MacDinh = cao độ sàn THẤP NHẤT đã quét · = z_B (P_H = 0); còn ở MacDinh ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm / mực nước thấp nhất" (PB tieu-chuan N12) | ZBom, ZNuoc |
 | TL_NGOAI_DIEN | Bơm | Thuộc diện cấp nước chữa cháy ngoài nhà (QCVN 10:2025/BCA 2.3.1, Bảng C.1; C2 18/12) | Không (Không ⇒ QNgoai = 0 + cảnh báo) | QNgoai |
-| TL_Q_NGOAI · TL_T_NGOAI | Bơm | Q ngoài nhà chung bơm (l/s) · thời gian (h) | 0 · 3 (QCVN 10 H.1.3.3) | QNgoai, TNgoaiH |
+| TL_Q_NGOAI · TL_T_NGOAI | Bơm | Q ngoài nhà chung bơm (l/s) · thời gian (h) | 0 · 3, miền 0…72 (QCVN 10 H.1.3.3) | QNgoai, TNgoaiH; câu nhắc K18 `NhacNgoai` (`HongBom.NhacNgoai`, chung hai chế độ; D3) |
 | TL_VI_TRI_BDK | Bơm | Vị trí bộ điều khiển (kiểm B.3.14) | "Tại trạm bơm" MacDinh (thiên an toàn); + "Tại điểm nguồn quét" | ViTriBdk |
 | TL_HONG_CO · TL_HONG_MACH | Họng | Có họng · mạch Chung/Riêng | Có nếu quét được tủ · Chung | Hong, Rieng |
 | TL_HONG_SO_TIA · TL_HONG_Q_MIN · TL_HONG_Q_THEM | Họng | Số tia (n_t) · q tối thiểu 1 tia (l/s) · lưu lượng tăng thêm H.2.3 (l/s) | Thieu (Bảng H.5/H.6, H.5 CT2, H.2.2, H.2.4; nút chọn dòng) · 2,5 (quy tắc người dùng 01/11) · 0 (dòng H.2.3 đặt 5 / theo khối tích) | SoTia, QMin1Tia, QThem |
@@ -1067,6 +1067,7 @@ Khối B (≥ 2 đoạn), x = khớp phía nguồn (chaKhoi; khối gốc: x = n
 9. Thuyết minh `BuocVong`: MỖI khối một dòng (vòng đơn | khối nhiều vòng m đoạn | x giữa vùng): n, x, P_x,1, P_x,2, lấy max; căn cứ "TCVN 7336:2021 B.2.12 [C29] — mỗi nửa vòng ½ Q;
    quy ước nút n [KBT:22]; khối nhiều vòng / hàng nối hai nhánh / lưới: hai nửa = hai đường rời nút ít sức cản nhất, cung = cây cụt nối các điểm vùng — QUY ƯỚC NGƯỜI DÙNG
    CHỐT 18/12 (#14), không phải điều khoản riêng". KqDoan thêm số khối (nhóm dòng theo khối; bản cũ gộp DuongVong của mọi khối vào một).
+10. ĐỐI CHIẾU (D3 22/12): `CachGiai` = "b212" ⇒ `DoiChieuMang` giải mạng thêm một lần, cùng vùng H, cùng h*, cùng tủ c* ⇒ `PBMang`, `QctMang` (`LoiMang` khi giải không ra) ⇒ K19 (4.9). Số vào bơm vẫn là ½ Q.
 ```
 Ca thử (`Thu10_MangOng.cs`): G9, G9c, G9d, G9f giữ số cũ · G9b (2 tầng, mỗi tầng một vòng + 2 ống đứng) ⇒ "b212", hai nửa đúng đường ít sức cản, P_x = P_n + max(A_1, A_2)·Q²/4 + dz
 (1e-9), mỗi ống đứng Q_CT/2; bản LuonGiaiMang ⇒ "giai_mang" như cũ · G9e Hình B.1 C ⇒ "b212" không lỗi, hàng tính cụt; vùng hai phía điểm cấp ⇒ "b212", n = x, số tay cụt hai phía ·
@@ -1092,6 +1093,8 @@ lặp k = 1..100:
   dừng khi Σ|ΔQ|/Σ|Q| ≤ 1e-10, hoặc đã ≤ 1e-6 mà vòng này còn hơn 0,7 lần vòng trước (nền nhiễu số thực của đoạn Q ≈ 0; Newton đang hội tụ thì giảm nhanh hơn — D1);
      thêm 1 vòng Newton sau khi đạt ⇒ sai số ≪ 1e-9 cho kiểm chéo; GiaiMang kiểm SaiSo cân bằng nút ≤ `SAI_SO_MAX` = 1e-6 (D1d: đoạn Q ≈ 0 có
      p = 1/G_MIN = 1e7 nên riêng làm tròn H đã lệch 1e-9; ngưỡng 1e-9 cũ báo "lỗi nội bộ" ở mạng hợp lệ, dễ gặp khi cao độ gốc lớn)
+  quá VONG_TUYEN = 20 vòng mà chưa xong (D3): đoạn có g_l < G_TUYEN = 1e-8 tính tuyến tính ΔH = ½·G_TUYEN·Q (p_l = 2/G_TUYEN, y_l = Q_l); lệch ≤ ½·1e-8·|Q| MPa. Lý do: đoạn ngắn cỡ lớn mang
+     lưu lượng nhỏ có g_l < G_MIN, mỗi vòng chỉ sửa được g_l/G_MIN phần sai. Đã thử và BỎ: hạ dần G_MIN (ma trận suy biến, còn sót mạng không ra)
 không hội tụ ⇒ KqLuoi.Loi "lỗi nội bộ: GGA không hội tụ" (GiaiMang chép vào kq.Loi, không ném)
 ```
 **Tìm áp nguồn theo q1** (`GiaiTheoQ1`): f(P_ng) = min_i q_i(P_ng)/q1 − 1 tăng đơn điệu theo P_ng (mạng thụ động, mọi cột áp tăng theo cột áp nguồn).
@@ -1104,7 +1107,7 @@ Q_CT(đóng) = XayDung(E).Q(P_E của GGA);  kq.SaiSoKiemCheo = |Q_CT(đóng) �
 ```
 Gộp cùng P0 `B = (Σ√B_i)²` chính là B.2.10.6 QI = 2·Q2-a, B.2.10.9 Bp = Q²/Pa, B.2.10.12 Q = √(Bp·Pb), B.2.11.3 Q' = Q·√(Pa/P'a) [7336:699–739] viết chung;
 qua đoạn B' = B/(1 + a·B), P0' = P0 + dz. Thuyết minh bước 2 (4.9) viết theo các điều đó, SỐ lấy từ GGA (trùng ≤ 1e-9). Khác P0 (nhiều cao độ) hoặc GIAI_MANG ⇒
-`Gop` trả null, không kiểm chéo; thuyết minh ghi "giải mạng (cân bằng nút), cùng công thức PL B" + kiểm cân bằng nút ≤ 1e-9 (PhepKiem ThongTin).
+`Gop` trả null, không kiểm chéo; thuyết minh ghi "giải mạng (cân bằng nút), cùng công thức PL B" + mất cân bằng nút ≤ 1e-6 lần Q nguồn (lớn hơn ⇒ lỗi chặn).
 Khi mọi P0 = 0 (không chênh cao), cây ⇒ kết quả trùng lõi TS (MAU, GOC) tới sai số làm tròn — ca vàng bắt buộc của bộ giải (mục 7.3 ca G1–G3).
 
 ### 4.5 Vùng tính, Stt, n, Ω, q1, Q yêu cầu — `VungTinh`, `GiaiMang` (W3)
@@ -1201,7 +1204,8 @@ Tủ bất lợi c*, CHUNG mạch (D1b, D1c 22/12) ⇒ mỗi tủ nối nguồn 
            Đã thử và BỎ: gom tủ theo nút nối (sai với vòng chỉ có tủ, hai phía rẽ khác nhau); một vùng chung cho mọi tủ (thêm đầu cho tủ này làm đổi kết quả của tủ kia);
            thêm đầu tới khi mọi tủ cùng đủ K1, K2 (vùng to vô lý). PhuongAnDauChuDao ghi 6 tủ PB lớn nhất + tủ cho Qbom lớn nhất.
            RIÊNG mạch ⇒ c* = argmax PB_VT, PB_VT = R_c + cục bộ của chính mạch đó + z nguồn họng/100 (D1c: mỗi tầng có thể một mạch, chọn theo R_c làm PB_VT thấp 0,4473 → 0,2485 MPa);
-           R_c = PVT_tu + Σ_{đường c→nguồn}[a·QVT² + dz]. (Cả SoTia tia lấy ở c*: nhánh mang QVT — thiên an toàn;
+           R_c = PVT_tu + Σ_{đường c→nguồn}[a·Q² + dz], Q = QVT; mạch có VÒNG (D3, `Mang.MaHong`): qua khối vòng mỗi nửa ½ QVT, lấy nửa tổn thất lớn hơn (LuonGiaiMang ⇒ giải mạng), CHỌN c* theo
+           số giải mạng (theo ½ QVT thì tủ sát chỗ cấp của vòng nặng nhất). Một tủ: ½ QVT ≥ giải mạng luôn đúng (phân lưu thật tiêu hao ít nhất). (Cả SoTia tia lấy ở c*: nhánh mang QVT — thiên an toàn;
            thuyết minh GHI RÕ là quy ước đơn giản hoá so với H.2.11 CT2 "số tia từ mỗi tủ không lớn hơn 2" và gạch 3 "2 tia từ 2 tủ khác nhau" [PLH:227–229] — PB tieu-chuan G5)
 Không có tủ trên bản vẽ ⇒ tủ ảo tại nguồn: R = PVT_tu + a_nh·QVT² + DzNguon/100, a_nh theo LNhanh, DN = Hong.Dn
 Mạch RIÊNG: trục sprinkler chỉ mang Q_CT; mạng họng giải riêng từ nguồn họng (MangOng.NutNguonHong của thành phần chứa c*; tủ cùng thành phần nguồn sprinkler mà chọn
@@ -1210,10 +1214,10 @@ Mạch RIÊNG: trục sprinkler chỉ mang Q_CT; mạng họng giải riêng t�
 ApHong (5.2.23): áp tại van tủ c* trong kịch bản tính = P(j) − Σ nhánh(j→c*) − dz  (≥ PVT_tu)
 ```
 **4.7.3 Đường về bơm** (thẻ "Về bơm", phần KHÔNG vẽ trên bản vẽ, như `vong` của lõi TS): mỗi dòng DoanVeBom:
-`Q_d = (SoTruc == 1 || CaQ) ? QNguon : QNguon/2` (PB tieu-chuan N6: mặc định 1 trục ⇒ cả Q, không chia đôi hai lần), `P += a·Q_d²`
+`Q_d = (CaQ || Hut) ? QNguon + QVT (họng riêng) + QNgoai : SoTruc == 1 ? QNguon : QNguon/2` (PB tieu-chuan N6: mặc định 1 trục ⇒ cả Q, không chia đôi hai lần; QNgoai: D3), `P += a·Q_d²`
 (không Δz: chênh cao nguồn – bơm vào Z ở 4.8). SoTruc = 2 mà phần tính đã có vòng (B212 chia ½ / GIAI_MANG phân lưu) ⇒ CanhBao "đã xét vòng trên bản vẽ; 2 trục cấp chia thêm — kiểm lại".
 Họng RIÊNG mạch cùng bơm (D1f; [KBT:24], [KBT:41]): dòng đánh dấu `CaQ` (ống góp sát bơm) hoặc `Hut` mang Q_CT + QVT ở CẢ PB_sp và PB_VT; dòng không đánh dấu tính cho từng mạch
-+ câu nhắc "ống chung hai mạch phải đánh dấu". Cảnh báo khi khai RIÊNG mà tủ rẽ từ ống đang cấp đầu phun (`GhiDnTu`; PB thấp hơn thật 7–18 %) và khi có tủ không nối nguồn (D1e).
++ câu nhắc "ống chung hai mạch phải đánh dấu" (có Q ngoài nhà cũng nhắc). Cảnh báo khi khai RIÊNG mà tủ rẽ từ ống đang cấp đầu phun (`GhiDnTu`; PB thấp hơn thật 7–18 %) và khi có tủ không nối nguồn (D1e).
 Dòng `Hut` kiểm v ≤ 2,8 m/s. `PJ` = P sau dòng cuối (so với PJ lõi TS khi mạng phẳng).
 **So HAI ĐƯỜNG ở bơm** (`HoanTat`, D1c 22/12; [KBT:41] "áp cột bơm theo max(đường sprinkler, đường họng)"): mỗi đường t tính đủ mọi số hạng của nó,
 `PB_t = P_ĐP,t + PDĐ_t + 0,2·PDĐ_t + (z_ĐP,t − z_B)/100 − P_H` (B.3.13: 20 % tổn thất dọc đường của CHÍNH đường đó; đường về bơm tính vào cả hai) ⇒ `PB = max(PB_0; PB_1)`;
@@ -1232,7 +1236,7 @@ PB   = P_ĐP + PDĐ1 + PDĐ2 + PCB + Z − PH     — B.3.9 [7336:818]
 PB_m = 100·PB  (cùng quy ước Z = H/100; lõi TS dùng 101,972 ⇒ lệch ≈ 2 %; thuyết minh CẢ HAI chế độ in hệ số đã dùng — PB tieu-chuan G6)
 QHmin = Hong ? SoTia·QMin1Tia : 0
 Qbom = max(Q_CT + QVT, Q_yc + QHmin) + QThem + QNgoai   — B.3.8 [7336:810–814] + quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25]
-       (PB tieu-chuan N5); NhanhQbom ghi nhánh thắng; QNgoai > 0 ⇒ CanhBao "cột áp tuyến ngoài nhà chưa tính"; QThem = H.2.3 [PLH:208–210] (chỉ bơm + bể)
+       (PB tieu-chuan N5); NhanhQbom ghi nhánh thắng; nước ngoài nhà ⇒ K18; QThem = H.2.3 [PLH:208–210] (chỉ bơm + bể)
 W_bể = 3,6·(TPhut/60)·(Qbom − QNgoai) + 3,6·TNgoaiH·QNgoai  (m³)  — B.3.15 [7336:876] (t theo Bảng 1), B.3.16 [7336:878] (họng cùng t), H.2.9 [PLH:222], H.1.3.3 [PLH:101]
 ApBoDieuKhien (B.3.14 ≤ 1 MPa [7336:874]; PB tieu-chuan C4):  ViTriBdk "tram_bom" ⇒ PB + PH (áp sau bơm, thiên an toàn);  "nguon" ⇒ PNguon (áp tại điểm nguồn quét)
 ÁP LỚN NHẤT ở điểm làm việc (PB tieu-chuan C4 — kiểm ở chỗ áp CAO, không chỉ chỗ áp thấp): với MỌI tủ / MỌI đầu phun quét được nối nguồn (kể cả ngoài vùng):
@@ -1269,6 +1273,8 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K15 | Tia đặc họng | CaoTia ≥ max(CaoTiaMin H.2.7, cao phòng); DN50 mà QTia > 4 l/s ⇒ dùng DN65 | H.2.7 [PLH:214–218], CT2 [PLH:220] | CẢNH BÁO (PB tieu-chuan N3) |
 | K16 | Số tia ở một tủ | SoTia ≤ 2 (plugin đặt cả SoTia ở c*) | H.2.11 CT2 [PLH:229] | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" (PB tieu-chuan G5) |
 | K17 | Áp giữa van và đầu nối họng (P_max mọi tủ, 4.8) | ≤ 0,45 MPa | QCVN 10 H.2.6 câu cuối [PLH:213] | CẢNH BÁO "giải pháp giảm áp lực dư" (áp thủy tĩnh H.2.6 không kiểm — mục 1.1) |
+| K18 | Nước chữa cháy ngoài nhà (hiện khi thuộc diện hoặc đã nhập Q ngoài; D3) | không có mức đạt: câu `NhacNgoai` (cộng / KHÔNG cộng, Q = 0, giờ bể so H.1.3.3, cột áp tuyến ngoài nhà chưa tính) + dòng TỔNG | 2.3.1, 2.3.2, Bảng C.1; H.1.3.3 [PLH:101–106]; H.1.5.3 [PLH:128] | CẢNH BÁO |
+| K19 | ½ Q mỗi nửa vòng so với giải mạng (chỉ dạng b212; D3) | PB + PH và Q_CT ≥ 99 % giải mạng; PB + PH ≤ 1,5 lần (`TriSoTl.MANG_THIEU`, `MANG_DU`) | ½ Q: chốt 18/12 #14; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; `LoiMang` ⇒ THÔNG TIN |
 
 v = 4·Q/1000/(π·(d/1000)²), d = đường kính trong của hàng Bảng B.2 đã chọn (OD − 2·dày) hoặc d tính toán Bảng B.1 (sửa L4 của F).
 
@@ -1470,7 +1476,7 @@ Chạy ngoài repo (bản phát hành): `build.bat` chép `01_TRI_THUC_TINH\` + 
 | 2 Cách dùng trong AutoCAD | luồng mục 1.2–1.3 rút gọn + **quy ước bản vẽ**: layer ống (`PCCC_ONG_DNxx` hoặc tên có token ONG/PIPE…, mục 4.1), DN (layer > chữ "DN50" ≤ 0,6 m > lan theo đường chạy), đầu phun (mã `SPR_DAU_*`, tên block, K ở thuộc tính K/K_FACTOR), tủ `HVT_TU`, **ống đứng**: vẽ đường tròn trên layer `PCCC_TT_ONGDUNG` tại tâm ống đứng ở MỖI mặt bằng tầng + chữ tên (vd `OD1`) trên cùng layer trong 1 m (thiếu tên thì khớp theo vị trí tương đối với gốc tầng ≤ 0,5 m), **gốc tầng** = cùng một giao trục trên mọi mặt bằng, cao độ (sàn tầng + tim ống; `PCCC_TT_GAN CaoDo` cho đoạn khác cao), **quy ước Z**: Z thật / XData z mặc định là cao độ SO VỚI SÀN tầng; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối (plugin cảnh báo khi Z ≥ 0,5 cao tầng), **ống cắt nhau** cùng cao độ được nối (tê chữ thập; `TL_NOI_GIAO`), cung / Arc tính một đoạn theo độ dài cung, nguồn = cụm van (`SPR_VAN_BD`/`SPR_CTDC`) / chân trục, nguồn mạch họng riêng, ống nối ngoài bản vẽ nhập ở thẻ Về bơm (số trục cấp), nhiều phương án (Lưu phương án) |
 | 3 Số liệu vào | bảng `Mã \| Tên \| Ký hiệu \| Đơn vị \| Lấy từ \| Mặc định \| Miền \| Căn cứ`, MỖI mã của mục 3.9 (TL_*, TS_* VÀ mã LƯỚI / mã CỘT lưới) một dòng, cột Mã đầu tiên viết trần (không dấu `) ⇒ neo `r-tl-nhom`; dòng TL_K / TS_K ghi rõ mặc định khác nhau (5,6 gpm bản vẽ, 8 gpm tính nhanh như web); TL_P_CB1/2 ghi "B.3.12 ra m, nhập MPa = m/100"; TL_NHOM ghi PL A CT3 |
 | 4 Công thức từng bước | Bước 1 tra bảng (4.10, hệ số CT3 Bảng 2 / CT4 PL A) · 2 vùng tính, Stt = hợp ô a_n × a_d, n, Ω, q1 (4.5) · 3 đầu chủ đạo, P1 (B.2.2) · 4 đoạn ống ΔP (B.2.5/B.3.11), áp nút (B.2.8) · 5 nhánh bên: đặc tính B (B.2.10.9, B.2.10.12, B.2.11.3) và dạng P0 khi có chênh cao (ghi rõ là DẪN XUẤT từ B.2.8 + B.2.2, không phải điều khoản) · 6 chọn đầu chủ đạo (B.3.4; h* = argmin q_i/q1) · 7 ba dạng giải (4.3): vòng đơn B.2.12 + quy ước cung / hai nửa [KBT:22]; giải mạng GGA (phương trình 4.4, nói rõ là phương pháp số trên cùng công thức PL B) · 8 họng (H.7, TCVN 4513 6.19, max tại nút) · 9 về bơm (số trục [KBT:24]) · 10 PB (B.3.9, B.3.13 / B.3.12) · 11 Q bơm (B.3.8 + QBmin [KBT:15]) · 12 bể (B.3.15–16, H.2.9, H.1.3.3) · 12b áp lớn nhất tủ / đầu · 13 chế độ tính nhanh = thuật toán Excel mẫu (F mục 1.4 tóm tắt) |
-| 5 Kiểm tra | bảng K1–K17 (mục 4.9), nói rõ K6b/K10/K17 là cận trên ở điểm làm việc (không phải áp thủy tĩnh H.2.6) |
+| 5 Kiểm tra | bảng K1–K19 (mục 4.9), nói rõ K6b/K10/K17 là cận trên ở điểm làm việc (không phải áp thủy tĩnh H.2.6) |
 | 6 Cách đọc kết quả | 3 bảng, màu, sơ đồ, nhãn nút; KHÔNG ĐẠT thì sửa gì (v > 10: tăng DN đoạn đó; Q_CT < Q_yc: tăng DN đường chính / kiểm K / thêm đầu; PB > 1 MPa: giảm áp, chia vùng; đoạn thiếu DN: thẻ Đoạn ống / `PCCC_TT_GAN Dn`) |
 | 7 Ví dụ tính tay (= ca thử) | **TT1** (W3 dùng làm ca G4): hàng I đối xứng, mỗi nhánh 2 đầu: đầu 1 —DN25, 3 m— đầu 2 —DN25, 1,5 m— nút a; nhánh phải giống hệt; a —DN50, 10 m— nguồn; cùng cao độ; ống thép dẫn khí và nước (K_T DN25 = 3,65, DN50 = 135); K = 5,6 gpm/psi^0,5; q1 = 1,2 l/s nhập. W6 tính từng bước, 6 chữ số (kiến trúc sư đã chạy kiểm: K = 4,254910; P1 = 0,079539; P2 = 0,091375; q2 = 1,286186; Pa = 0,116777; QI = 4,972372; Bp = 211,7243; P_nguồn = 0,135091 MPa). **TT2** = TT1 nhưng nguồn thấp hơn a 3,0 m (ống đứng DN50 3 m) ⇒ P_nguồn tăng đúng 0,03 + ΔP đoạn đứng. **TT3** họng: DN50, lăng 16 mm, tia 6 m, vòi 20 m ⇒ q = 2,6 l/s, P = 0,100 MPa (H.7); cộng toàn bộ vòi: 0,012·2,6²·20 = 1,6224 m ⇒ PVT = 0,116224 MPa; chỉ phần vượt ⇒ 0,100. **TT4** = Excel mẫu (MAU, F mục 2.1) ⇒ Qsp 155,522396 l/s, PJ 1,127995 MPa |
 | 8 Giới hạn, giả thiết | mục 1.1 cột "Không làm"; ba dạng giải (4.3): vòng đơn = cung cụt + hai nửa ½ Q — QUY ƯỚC [KBT:22] cho B.2.12; cấu hình khác (Hình B.1 C khi hàng nối hai nhánh, lưới, khối nhiều vòng, nhiều cao độ) = giải mạng GGA, cùng công thức PL B, phân lưu thật (KHÔNG phải điều khoản riêng — ghi rõ trong thuyết minh); cả số tia lấy ở một tủ bất lợi (khác H.2.11 CT2, thiên an toàn); P_H: tổn thất hút ở dòng Hut; PB_m = 100·PB (lõi web 101,972: lệch 2 %); K không đơn vị ở thuộc tính block (< 2 TCVN, < 30 gpm, ≥ 30 lpm); dung sai quét; z ống mặc định theo tầng; **Bảng B.2 "K_T, x 10⁻⁶"**: dùng thẳng số trong bảng — kiểm chéo A ≈ 1/K_T (A_DN125 = 8,623e-5 ≈ 1/13190), "x 10⁻⁶" coi là lỗi in (chép lập luận F_loi_thuy_luc_port.md:405–406 — PB tieu-chuan G1); Stt = hợp ô a_n × a_d (đa giác vẽ chỉ để khoanh) |
@@ -1478,7 +1484,7 @@ Chạy ngoài repo (bản phát hành): `build.bat` chép `01_TRI_THUC_TINH\` + 
 | 10 Đối chiếu Excel | `08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx` (qua lõi web, ca TT4); điểm khác của 20_ (E mục 3.2) để người dùng biết vì sao kết quả khác |
 
 ### 6.3 `02_LUAT_TINH/LUAT.md` (W6)
-Bảng: `Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Hàm mã` cho K1–K17 (mục 4.9) và các lỗi chặn; thêm mục
+Bảng: `Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Hàm mã` cho K1–K19 (mục 4.9) và các lỗi chặn; thêm mục
 "Quy tắc người dùng đã chốt dùng trong mã" (Smin ≠ Stt; Ω = Stt/n là kết quả; q1min = Ω·i; Qsp so Qmintt; QBmin 2,5 l/s, QTK = max(Qtt, QBmin); vòi cộng toàn bộ; họng so áp max tại nút;
 20 % trên ΣΔP dọc đường; 2 trục cấp ½ Q; mạch vòng: cụt tới n, sau n mỗi nửa ½ Q; nhiều khu nhóm khác ⇒ bơm lấy max; lăng 13 mm tia 12 m thường dùng; hàng cuối lấy đầu gần nút) — mỗi quy tắc trỏ `[KBT:n]` / `SKILL.md tkpccc-thuy-luc`.
 
