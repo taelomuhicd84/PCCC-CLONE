@@ -740,9 +740,10 @@ hành lang không được tách vùng riêng; rải thử theo tiêu chuẩn ch
   `hop`: hành lang T3 72,82, T4 73,02, mỗi tầng MỘT vùng, lòng hộp ra khỏi vùng; mã `HopDac.cs` 260 dòng, ngưỡng lòng hộp ≤ 0,65 × 0,87 m chỉnh theo 17 tầng (người phá phải thử hai phía).
   T5 49,10 + 19,02 thành 71,18: chấp nhận, vì bản PDF của kỹ sư là hành lang 34,6 + sảnh 34,8, bản cũ cắt sai chỗ. T4 sân thượng 146,44 thành 155,48: không mái, kỹ sư không đặt đầu báo; máy chưa biết chỗ nào có mái, ghi nợ.
   `nhan`: KHO T3 3,06 m², 6 đỉnh, khoét ô kỹ thuật (đúng vùng 6 người dùng chỉ); KHO T1 3,00; chữ đọc theo hộp chữ thay điểm chèn. `net`: phòng 17 và 28,58 có vùng, góc kính cong.
-  `goc`: 22,6; 27,6 một vùng, hành lang karaoke SV liền. `c1s`: 0 nhà hồi quy so cuoi7 (chạy chéo 1.450 / 1.786), còn lỗi karaoke SV T1 (31,92 thò đuôi + vùng giả 3,16; 5,38).
+  `goc`: 22,6; 27,6 một vùng, hành lang karaoke SV liền. `c1s` CHỐT 23/12 00:05 (`V4/c1s/snap/33_chot3d.cs`, báo cáo `moc_D4/c1s/`): 0 nhà hồi quy so cuoi7 (chạy chéo 1.499 / 1.786; cuoi7 1.327), hết lỗi karaoke SV T1;
+  AutoCAD thật 5/5, 115/115, 72/72. CÒN một vùng MỚI so cuoi7: trường học 33,76 m² ở (286843, 51172), hành lang hở trước phòng HỌC PHẨM; bản `goc` làm plugin tự loại nó, bản ghép phải KHÔNG còn vùng này (so bằng `so_vung.py cuoi7 <nhãn>`).
   `gom`: nháp skill `tkpccc-bao-chay`, `luat_hien_hanh.md`, danh sách chỗ trỏ tên cũ; CHƯA chép vào repo, nhãn [CHỜ GHÉP] gỡ khi mã vào cây.
-- Đang chạy: agent `gop` ghép cả sáu + mặc định khối cứng + dòng `ten_khong_vung` (đề bài `moc_T3/gop/de_bai.md`, mã `C:/TKPCCC_THU/moc_T3/gop`), agent `c1s` chữa lỗi cuối.
+- Đang chạy: agent `gop` ghép cả sáu + mặc định khối cứng + dòng `ten_khong_vung` (đề bài `moc_T3/gop/de_bai.md`, mã `C:/TKPCCC_THU/moc_T3/gop`), gốc bước 0 là bản c1s chốt.
 - VIỆC KẾ sau khi `gop` nộp: (1) hai agent phá + tự bác bỏ theo `moc_D4/c1s/brief_pha.md` trên bản ghép (thêm: hốc tường thật bị coi là hộp, vách kính, chữ tên); (2) `cad-lap-trinh` áp `gop/cay.diff` vào cây, ca thử vào `chay_thu.ps1`
   (đặt `{"cach_vung":"cu"}` trong `cai_dat.json` của bộ test cho ca cũ), `chay_thu.ps1` chỉ còn 5 lỗi cũ, `thu_mcp.ps1` đạt; (3) `cad-review`; (4) ảnh rải thử T3, T4 bằng vùng máy tự nhận gửi người dùng;
   (5) chép skill + `luat_hien_hanh.md`, xoá `tkpccc-chon-vung`, sửa chỗ trỏ theo `gom/thay_tham_chieu.md`; (6) khép mốc D + B.
