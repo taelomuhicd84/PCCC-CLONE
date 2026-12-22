@@ -201,13 +201,15 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 
 | Lệnh | Việc | Cách dùng |
 |---|---|---|
-| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
+| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, ắc quy báo cháy | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
 | `PCCC_TT_THUYLUC` | Quét mạng ống để tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính; quét xong cửa sổ tự mở, bấm Tính. Lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập ở cửa sổ: đã nhập ở đó thì bấm **Quét bản vẽ** trong cửa sổ |
 | `PCCC_TT_TANG` | Thêm một tầng vào bảng tầng của cửa sổ | 2 góc khung, điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng. Sửa tầng đã có: nút **Chọn trên bản vẽ…** trong cửa sổ |
 | `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị |
 | `PCCC_TT_GHIK` | Ghi K đã sửa (thẻ Đầu phun (K)) vào bản vẽ | Không hỏi |
 | `PCCC_TT_NGUON`, `PCCC_TT_VUNG` | Đổi nguồn cấp / vùng tính, không quét lại | Bấm điểm nguồn (Enter = giữ nguồn đang dùng); vùng Tudong / Dagiac / Chon |
 | `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Chạy sau `PCCC_TT_THUYLUC`, bấm điểm đặt |
+| `PCCC_TT_ACQUY` | Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C) | Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ tự mở, nhập dòng tĩnh / dòng báo cháy theo catalogue (nhớ theo mã thiết bị), kết quả tính lại ngay |
+| `PCCC_TT_ACQUY_BANG` | Vẽ hai bảng THIẾT BỊ, KẾT QUẢ của phép tính ắc quy (layer `PCCC_TT_BANG`) | Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ |
 
 ## 5. Mã vật tư thường dùng
 

@@ -35,9 +35,10 @@ namespace TKPCCC
 
         // Phân hệ "Tính PCCC" = dự án con 19_TINH_TOAN_PCCC (người dùng chốt 18/12, KE_HOACH_THUY_LUC 9.3 #13: 20_Tinh_PCCC bỏ khỏi build).
         public static readonly string[][] TINH_PCCC = {
-            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực TCVN 7336, sơ đồ 3D, nút ? công thức + căn cứ", "PCCC_TINHTOAN\n" },
+            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, ắc quy báo cháy; nút ? công thức + căn cứ", "PCCC_TINHTOAN\n" },
             new[] { "1", "TL", "Quét thủy lực", "Hỏi lại bảng tầng; xong cửa sổ tự mở, bấm Tính", "PCCC_TT_THUYLUC\n" },
             new[] { "1", "SD", "Sơ đồ không gian", "Vẽ trục đo 2D + 3 bảng lên bản vẽ", "PCCC_TT_SODOKG\n" },
+            new[] { "1", "AQ", "Ắc quy báo cháy", "Quét thiết bị của một tủ: dung lượng, dòng nạp, thuyết minh", "PCCC_TT_ACQUY\n" },
             new[] { "2", "TANG", "Thêm tầng", "Khung + gốc, vào bảng tầng của cửa sổ", "PCCC_TT_TANG\n" },
             new[] { "2", "GAN", "Gán dữ liệu thủy lực", "Cao độ, DN, K, ống đứng, bỏ đoạn", "PCCC_TT_GAN\n" },
             new[] { "2", "K", "Ghi K vào bản vẽ", "Ghi K đã sửa ở thẻ Đầu phun (K)", "PCCC_TT_GHIK\n" },

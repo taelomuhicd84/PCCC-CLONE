@@ -1,0 +1,53 @@
+{
+ "_mo_ta": "Trị số của phép tính 16 (ắc quy dự phòng tủ trung tâm báo cháy). Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Dòng điện tủ, thiết bị KHÔNG có ở đây: lấy theo catalogue, người dùng nhập.",
+ "hang_so": {
+  "tq_h": {
+   "gia_tri": 24,
+   "don_vi": "h",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:593",
+   "nguyen_van": "5.13 Cấp nguồn Trung tâm của hệ thống báo cháy phải có hai nguồn điện độc lập: Một nguồn 220 V xoay chiều và một nguồn là ắc quy dự phòng. Dung lượng của ắc quy dự phòng phải bảo đảm ít nhất 24 h cho thiết bị hoạt động ở chế độ thường trực và 30 min khi có cháy. Khi sử dụng ắc quy làm nguồn điện, ắc quy phải được nạp điện tự động (Phụ lục C đưa ra các tính toán dùng làm ví dụ về dung lượng của ác quy, dòng điện nạp và nguồn cấp điện khi tính toán công suất của nguồn cấp điện, công suất này phải bao gồm bất cứ các phụ tải phụ trợ vào được cấp điện bởi thiết bị cấp điện)."
+  },
+  "ta_h": {
+   "gia_tri": 0.5,
+   "don_vi": "h",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:593",
+   "nguyen_van": "5.13 Cấp nguồn Trung tâm của hệ thống báo cháy phải có hai nguồn điện độc lập: Một nguồn 220 V xoay chiều và một nguồn là ắc quy dự phòng. Dung lượng của ắc quy dự phòng phải bảo đảm ít nhất 24 h cho thiết bị hoạt động ở chế độ thường trực và 30 min khi có cháy. Khi sử dụng ắc quy làm nguồn điện, ắc quy phải được nạp điện tự động (Phụ lục C đưa ra các tính toán dùng làm ví dụ về dung lượng của ác quy, dòng điện nạp và nguồn cấp điện khi tính toán công suất của nguồn cấp điện, công suất này phải bao gồm bất cứ các phụ tải phụ trợ vào được cấp điện bởi thiết bị cấp điện)."
+  },
+  "fc": {
+   "gia_tri": 2,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:659",
+   "nguyen_van": "CHÚ THÍCH: Hệ số giảm dung lượng điển hình là 2."
+  },
+  "hs": {
+   "gia_tri": 1.25,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:661",
+   "nguyen_van": "d) Dung lượng của ắc quy có mức phóng điện 20 h, C20 ở 15 °C đến 30 °C phải được xác định theo công thức (C.1). C20 = 1,25[(IQ x TQ) + Fc(IA x TA)] (C.1) Trong đó: 1,25 Là hệ số gây hư hỏng ắc quy; IQ Là dòng điện tổng ở tải trọng tĩnh; TQ Là thời gian của nguồn điện dự phòng ở tải trọng tĩnh (thường là 24 h); Fc Là hệ số giảm dung lượng của ắc quy ở lA; IA Là dòng điện tổng ở điều kiện báo cháy; TA Là thời gian của nguồn điện dự phòng ở phụ tải toàn tải (thường là 0,5 h)."
+  },
+  "tq_nap_h": {
+   "gia_tri": 5,
+   "don_vi": "h",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:667",
+   "nguyen_van": "C.2.1 Dòng điện nạp của ắc quy nên nạp lại cho ắc quy đã phóng điện trong 24 h để có đủ dung lượng duy trì hệ thống báo cháy trong 5 h với tải trọng tĩnh bình thường, theo sau là 30 min ở điều kiện báo cháy."
+  },
+  "ta_nap_h": {
+   "gia_tri": 0.5,
+   "don_vi": "h",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:667",
+   "nguyen_van": "C.2.1 Dòng điện nạp của ắc quy nên nạp lại cho ắc quy đã phóng điện trong 24 h để có đủ dung lượng duy trì hệ thống báo cháy trong 5 h với tải trọng tĩnh bình thường, theo sau là 30 min ở điều kiện báo cháy."
+  },
+  "t_nap_h": {
+   "gia_tri": 24,
+   "don_vi": "h",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:667",
+   "nguyen_van": "C.2.1 Dòng điện nạp của ắc quy nên nạp lại cho ắc quy đã phóng điện trong 24 h để có đủ dung lượng duy trì hệ thống báo cháy trong 5 h với tải trọng tĩnh bình thường, theo sau là 30 min ở điều kiện báo cháy."
+  },
+  "hs_nap": {
+   "gia_tri": 1.25,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:671",
+   "nguyen_van": "C.2.3 Dòng điện nạp nhỏ nhất lC được tính toán theo công thức C.2. IC = 1,25[(IQ x 5) + (IA x 0,5)]/24 (C.2) Trong đó: 1,25 là hệ số nâng thêm để tránh tổn thất trong quá trình nạp; IQ là dòng điện tổng ở tải trọng tĩnh; Fc Là hệ số giảm dung lượng của ắc quy ở lA; IA Là dòng điện tổng ở điều kiện báo cháy;"
+  }
+ }
+}

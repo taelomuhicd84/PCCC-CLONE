@@ -658,7 +658,7 @@ namespace TKPCCC
             double tq = LaySo(ng, "tq", 0), ta = LaySo(ng, "ta", 0), fc = LaySo(ng, "fc", 0), hs = LaySo(ng, "hs", 0), tqNap = LaySo(ng, "tq_nap", 0), tNap = LaySo(ng, "t_nap", 0), iTu = LaySo(ng, "i_tu", 0);
             if (tNap <= 0) throw new System.Exception("\"nguon.t_nap\" phải > 0");
             double iq = iTu + tbs.Sum(t => t.Sl * t.Iq) / 1000, ia = iTu + tbs.Sum(t => t.Sl * t.Ia); // mA
-            double c20 = hs * (iq / 1000 * tq + fc * (ia / 1000 * ta)), ic = hs * (iq / 1000 * tqNap + ia / 1000 * ta) / tNap, ipse = iq / 1000 + ic;
+            double c20 = TinhToan.AcQuy.TinhAcQuy.C20(iq / 1000, ia / 1000, tq, ta, fc, hs), ic = TinhToan.AcQuy.TinhAcQuy.DongNap(iq / 1000, ia / 1000, tqNap, ta, tNap, hs), ipse = iq / 1000 + ic;
             g.KqNguon = new Dictionary<string, object> { { "iq_ma", Math.Round(iq, 6) }, { "ia_ma", Math.Round(ia, 6) }, { "c20_ah", Math.Round(c20, 6) }, { "ic_a", Math.Round(ic, 6) }, { "ipse_a", Math.Round(ipse, 6) } };
 
             double x0 = 49.3, x2 = 526, x1 = x0 + 1.7 * (x2 - x0) / (tbs.Count + 1.7), cw = (x2 - x1) / tbs.Count;

@@ -200,6 +200,23 @@ namespace TKPCCC
             return id;
         }
 
+        /// Vẽ các bảng vào ModelSpace, từ trên xuống, cách nhau 5 lần cao chữ, layer lop (màu 7); trả số bảng.
+        static int TT_VeCacBang(Database db, Transaction tr, List<BangKq> bang, Point3d gocTrenTrai, double caoChu, string lop, Dictionary<string, string> dau)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+            ObjectId idLop = TT_DamBaoLayerSoDo(db, tr, lop, 7, LineWeight.ByLineWeightDefault, "Continuous");
+            double y = gocTrenTrai.Y;
+            foreach (BangKq b in bang)
+            {
+                Table tb = (Table)tr.GetObject(TT_VeBang(db, tr, ms, b, new Point3d(gocTrenTrai.X, y, gocTrenTrai.Z), caoChu, idLop, dau), OpenMode.ForRead);
+                double day = double.NaN;
+                try { day = tb.GeometricExtents.MinPoint.Y; } catch (System.Exception) { }
+                y = (double.IsNaN(day) ? y - tb.Height : day) - 5 * caoChu;
+            }
+            return bang.Count;
+        }
+
         static Matrix3d TT_Ucs(Editor ed, out bool laWorld)
         {
             Matrix3d ucs = ed.CurrentUserCoordinateSystem;
