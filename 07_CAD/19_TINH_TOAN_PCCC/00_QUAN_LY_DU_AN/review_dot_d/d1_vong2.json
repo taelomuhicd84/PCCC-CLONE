@@ -1,0 +1,113 @@
+{
+ "mo_ta": "Kiểm chứng vòng 2 của D1 (workflow wf_c6295ead-6a1, hai góc A tính đúng / B test + tài liệu, trên mã 776ea73). Hai agent bị ngắt vì hết hạn mức 5 giờ trước khi trả kết quả; phát hiện dưới đây lấy từ bản ghi của chúng, phiên chính kiểm lại từng điểm rồi mới sửa. Dòng cuối: phiên chính tự quét thêm.",
+ "phat_hien": [
+  {
+   "ma": "2A-1",
+   "muc": "CHAN (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs ChuanBiHong, HoanTat",
+   "mo_ta": "Họng RIÊNG nhiều mạch khác tầng: chọn tủ theo R_c (PVT + tổn thất + chênh cao tới nguồn họng) nhưng PB_VT còn cộng cao độ nguồn và 20 % cục bộ của chính mạch đó, nên chọn sai tủ.",
+   "so_lieu": "Tầng 1: ống họng DN50 dài 32 m; tầng 2 sàn cao 20 m: DN50 dài 30 m; PLang 0,2. Chỉ tủ tầng 1: PB 0,248534; chỉ tủ tầng 2: 0,447332; cả hai: 0,248534 (thiếu 0,199 MPa).",
+   "xu_ly": "SỬA 3f975ea: c* = tủ cho PB_VT lớn nhất (ca G9n)"
+  },
+  {
+   "ma": "2A-2 = 2B-P1",
+   "muc": "NEN_SUA (hồi quy của D1b)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs OngCua",
+   "mo_ta": "Cảnh báo tra Bảng B.2 chỉ phát ở lần tra đầu; phương án tra đầu bị loại thì cảnh báo mất ở phương án được chọn. Gặp khi DN đọc từ chữ trên bản vẽ (DN200 ống khí nước).",
+   "so_lieu": "DN200 (0;0)–(40;0), Q_yc 9 ⇒ N 7, PB 0,163673, không còn dòng \"DN200: Bảng B.2 không có …\".",
+   "xu_ly": "SỬA 3f975ea: mỗi lần dùng ống thì báo lại"
+  },
+  {
+   "ma": "2A-3 = 2B-P2",
+   "muc": "NEN_SUA (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs TuDong",
+   "mo_ta": "Cảnh báo \"không đo được a_d, tạm 3 m\" của phương án đầu chủ đạo bị loại vẫn lẫn vào kết quả.",
+   "so_lieu": "Chọn (a) PB 0,1687, vùng (a) đo được a_n = a_d = 3 nhưng vẫn in cảnh báo của (b).",
+   "xu_ly": "SỬA 3f975ea: tách cảnh báo cả ở mức (a)/(b)"
+  },
+  {
+   "ma": "2A-4",
+   "muc": "NEN_SUA (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/VungTinh.cs ThuTuC07, Dijkstra",
+   "mo_ta": "So chiều dài không có dung sai: nhiễu số thực quyết định khi hai phía dài bằng nhau, nên vẽ ngược chiều một nhánh hay nhà xoay làm đổi vùng tính.",
+   "so_lieu": "PB 0,293136 ↔ 0,293608 khi vẽ nhánh ngược chiều; toạ độ cỡ 1,2e9 mm: 7/5989 ca đổi, tới 75 %.",
+   "xu_ly": "SỬA 3f975ea: dung sai 1e-6 m, chiều dài làm tròn 0,1 mm, hoà thì theo toạ độ (quét lại 0 ca đổi)"
+  },
+  {
+   "ma": "2A-5",
+   "muc": "NEN_SUA (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/DungDoThi.cs GanVao, nguồn tự chọn",
+   "mo_ta": "Tủ / đầu cách đều hai ống, và nguồn tự chọn khi nhiều đầu ống như nhau, vẫn lấy theo thứ tự vẽ.",
+   "so_lieu": "Tủ (0,5; 0,5) cách đều hai ống: PB 0,233299 ↔ 0,231258; hai đầu hở DN80: 0,174552 ↔ 0,179325.",
+   "xu_ly": "SỬA 3f975ea: hoà ⇒ theo toạ độ; nhiều nguồn như nhau ⇒ CẢNH BÁO chọn lại nguồn"
+  },
+  {
+   "ma": "2A-6",
+   "muc": "GHI_CHU",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs",
+   "mo_ta": "Một tủ giải lỗi thì cả kết quả lỗi mà không nói tủ nào; phương án (b) lỗi thì bị bỏ im lặng.",
+   "so_lieu": "",
+   "xu_ly": "SỬA 3f975ea: lỗi nêu tên tủ; (b) lỗi ⇒ lỗi chặn"
+  },
+  {
+   "ma": "2A-7",
+   "muc": "GHI_CHU",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs GhiDnTu",
+   "mo_ta": "Tủ nằm đúng trên ống (nhánh dài 0): K14 lấy DN của chính nhánh tủ.",
+   "so_lieu": "",
+   "xu_ly": "SỬA 3f975ea: bỏ qua nút khô"
+  },
+  {
+   "ma": "2A-8 = 2B-T8",
+   "muc": "NEN_SUA",
+   "tep": "19/10_THUY_LUC/cad/TrinhBayTl.cs K6",
+   "mo_ta": "Họng quyết định khi rẽ trên trục: K6 không cộng phần áp đầu tăng thêm.",
+   "so_lieu": "",
+   "xu_ly": "SỬA 3f975ea: cộng số lớn hơn trong DoiAp và PBHong − PBSp"
+  },
+  {
+   "ma": "2A-9",
+   "muc": "GHI_CHU (lý thuyết)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs LCung",
+   "mo_ta": "Trọng số hoà âm khi tổng khoảng cách vượt 1e6 m (chỉ khi sai đơn vị).",
+   "so_lieu": "",
+   "xu_ly": "GIỮ: DungDoThi chặn 1e6 ô lưới trước đó"
+  },
+  {
+   "ma": "2B-T7",
+   "muc": "NEN_SUA (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs Di, HoanTat",
+   "mo_ta": "So áp họng và áp sprinkler tại nút rẽ rồi bỏ đường nhỏ hơn. Hai đường có 20 % cục bộ khác nhau nên đường bị bỏ có thể mới là đường quyết định bơm.",
+   "so_lieu": "PB thấp tới 8,9 % khi họng vừa đủ thắng.",
+   "xu_ly": "SỬA 3f975ea: hai đường đi trọn tới bơm, mỗi đường 20 % của chính nó, lấy lớn hơn [KBT:41]"
+  },
+  {
+   "ma": "2B-P3",
+   "muc": "NEN_SUA",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs MoiTu, TrinhBayTl.cs",
+   "mo_ta": "Bước lưu lượng bơm trỏ \"xem ghi chú phương án\" nhưng ghi chú (6 tủ) không có số Qbom đó khi nhiều tủ.",
+   "so_lieu": "8 tủ: Qbom 19,128 không có ở ghi chú nào.",
+   "xu_ly": "SỬA 3f975ea: luôn ghi thêm tủ cho Qbom lớn nhất"
+  },
+  {
+   "ma": "2B-đột biến",
+   "muc": "NEN_SUA",
+   "tep": "19/04_KIEM_THU_TINH/Thu10_MangOng.cs",
+   "mo_ta": "Dòng mã hỏng mà test vẫn xanh: Qbom / W bể / nhánh Qbom giữa (a) và (b); cảnh báo vùng tự động; vùng hết đầu với nhiều tủ; K14 khi lật gương và khi tủ nối thẳng nguồn; thứ tự danh sách tủ; câu căn cứ.",
+   "so_lieu": "44 đột biến: 34 bị bắt, 10 lọt.",
+   "xu_ly": "THÊM CA ở 3f975ea (G9h, G9k, G9l, G9n)"
+  },
+  {
+   "ma": "tự quét 22/12 chiều",
+   "muc": "NEN_SUA (có từ trước)",
+   "tep": "19/10_THUY_LUC/cad/GiaiMang.cs GiaiMotTu, TuDong",
+   "mo_ta": "Vòng có hai vị trí nút n: vùng tự động chỉ xét Q_yc ở vị trí có PB lớn hơn, nên số đầu đổi theo áp tại lăng. Mạch họng riêng in PB_sp của vị trí nhẹ hơn.",
+   "so_lieu": "P lăng 0,15 → 0,2 MPa: N 10 → 9, PB 0,5329 → 0,4379. PB_sp in 0,1644 thay vì 0,2170.",
+   "xu_ly": "SỬA 3f975ea: mọi vị trí n phải đủ Q_yc; hoà PB thì lấy PB_sp lớn hơn (2 ca mới, quét 64 636 lượt không còn chỗ nhảy)"
+  }
+ ],
+ "chua_kiem": [
+  "Góc A: bộ sinh mạng nhiều tầng riêng; đối chiếu PB bằng chương trình Python độc lập ⇒ vòng 3 làm",
+  "Góc B: đọc hết 14 bản thuyết minh đã in; đo lại số thống kê mục 8 ⇒ phiên chính và vòng 3 làm"
+ ]
+}

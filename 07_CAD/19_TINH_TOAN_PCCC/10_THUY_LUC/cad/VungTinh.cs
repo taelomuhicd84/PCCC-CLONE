@@ -6,54 +6,52 @@ namespace TKPCCC.TinhToan.ThuyLuc
     // Mục 4.5: vùng tính — thứ tự C07 (TuDong), đầu trong đa giác, diện tích hợp ô, bao lồi để vẽ, bước đầu, khoảng cách đường ống.
     public static class VungTinh
     {
-        // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi nút v của đường, MỌI đầu rẽ ra từ v (mọi nhánh / phía của hàng) gộp một nhóm,
-        // h0 trước rồi đầu gần v (theo ống) trước — hai phía chữ T xen kẽ ("hàng cuối chỉ lấy các đầu GẦN NÚT ống chính nhất" [KBT:23, 39, 60]).
+        // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi chỗ rẽ của đường, MỌI đầu rẽ ra (mọi nhánh / phía của hàng) gộp một nhóm,
+        // h0 trước rồi đầu gần chỗ rẽ (theo ống) trước — hai phía chữ T xen kẽ ("hàng cuối chỉ lấy các đầu GẦN NÚT ống chính nhất" [KBT:23, 39, 60]).
+        // Hai đường về gốc bằng hệt nhau (h0 giữa cạnh xa của vòng) ⇒ đi CẢ HAI, nhóm theo khoảng cách từ h0 tới chỗ rẽ: chọn một đường theo toạ độ thì nhà lật gương cho vùng khác
         public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe)
         {
             List<int> kq = new List<int>();
             if (m == null || dauChuDao < 0 || nutRe < 0) return kq;
-            double[] dist; int[] cha;
-            Dijkstra(m, nutRe, out dist, out cha);
-            if (double.IsInfinity(dist[dauChuDao])) { kq.Add(dauChuDao); return kq; }
-            Dictionary<int, int> viTri = new Dictionary<int, int>();
-            List<int> duong = new List<int>();
-            for (int v = dauChuDao; v >= 0; v = Cha(m, cha, v)) { viTri[v] = duong.Count; duong.Add(v); if (v == nutRe) break; }
-            // nhóm theo vị trí v trên đường (đầu nằm ngay tại v hoặc rẽ ra từ v)
-            List<int>[] nhom = new List<int>[duong.Count];
-            HashSet<int> daCo = new HashSet<int>();
-            List<int> uv = new List<int>(ungVien);
-            if (!uv.Contains(dauChuDao)) uv.Add(dauChuDao);
-            foreach (int c in uv)
+            double[] dist, can, distH, canH; int[] cha; List<int> xaDan = new List<int>();
+            Dijkstra(m, nutRe, out dist, out cha, out can, xaDan);
+            double D = dist[dauChuDao], C = can[dauChuDao];
+            if (double.IsInfinity(D)) { kq.Add(dauChuDao); return kq; }
+            Dijkstra(m, dauChuDao, out distH, out cha, out canH);
+            // re[v]: từ h0 tới chỗ v rẽ khỏi đường; xa dần gốc nên nút phía gốc của v đã có re
+            double[] re = new double[m.Nut.Count]; bool[] co = new bool[m.Nut.Count];
+            foreach (int v in xaDan)
             {
-                if (!daCo.Add(c) || double.IsInfinity(dist[c])) continue;
-                int v = c;
-                while (!viTri.ContainsKey(v)) { v = Cha(m, cha, v); if (v < 0) break; }
-                if (v < 0) continue;
-                int t = viTri[v];
-                if (nhom[t] == null) nhom[t] = new List<int>();
-                nhom[t].Add(c);
-            }
-            for (int t = 0; t < duong.Count; t++)
-            {
-                if (nhom[t] == null) continue;
-                // dist[] đo từ nút gốc nên dist[a] − dist[v] = chiều dài ống từ v tới a (a rẽ ra từ v)
-                nhom[t].Sort(delegate(int a, int b)
+                re[v] = D - dist[v];
+                if (dist[v] + distH[v] > D + 2 * TriSoTl.HOA || can[v] + canH[v] < C * (1 - 2e-5))
                 {
-                    if ((a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
-                    int s = dist[a].CompareTo(dist[b]);
-                    return s != 0 ? s : a.CompareTo(b);
-                });
-                kq.AddRange(nhom[t]);
+                    re[v] = double.PositiveInfinity;
+                    foreach (int s in m.Nut[v].Ke) { int u = m.Doan[s].Khac(v); if (co[u] && dist[u] + m.Doan[s].L <= dist[v] + TriSoTl.HOA) re[v] = Math.Min(re[v], re[u]); }
+                }
+                co[v] = true;
             }
+            HashSet<int> uv = new HashSet<int>(ungVien); uv.Add(dauChuDao);
+            foreach (int c in uv) if (!double.IsInfinity(dist[c])) kq.Add(c);
+            kq.Sort(delegate(int a, int b)
+            {
+                int s = Tron(re[a]).CompareTo(Tron(re[b]));
+                if (s == 0 && (a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
+                if (s == 0) s = Tron(dist[a]).CompareTo(Tron(dist[b]));   // dist đo từ gốc: cùng chỗ rẽ thì hơn kém nhau đúng bằng chiều dài nhánh. Hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
+                if (s == 0) s = Bac(can[b]).CompareTo(Bac(can[a]));
+                return s != 0 ? s : a.CompareTo(b);
+            });
             return kq;
         }
+
+        // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật
+        static double Tron(double x) { return Math.Round(x + 3.09017e-5, 4); }
 
         public static List<int> TrongDaGiac(MangOng m, List<double[]> daGiac, int tang)
         {
             List<int> kq = new List<int>();
             if (m == null || daGiac == null || daGiac.Count < 3) return kq;
             foreach (NutMang n in m.Nut)
-                if (n.Loai == LoaiNut.DauPhun && (tang < 0 || n.Tang == tang) && Trong(daGiac, n.X, n.Y)) kq.Add(n.Id);
+                if (n.Loai == LoaiNut.DauPhun && (tang < 0 || n.Tang == tang) && (Trong(daGiac, n.X, n.Y) || TrenCanh(daGiac, n.X, n.Y))) kq.Add(n.Id);
             return kq;
         }
 
@@ -119,6 +117,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return Math.Abs(s) / 2;
         }
 
+        // đa giác bắt điểm vào đúng đầu phun: đầu trên cạnh (lệch ≤ 1 mm) thuộc vùng — Trong() chỉ nhận cạnh trái / dưới, bỏ sót im lặng đầu trên cạnh phải / trên
+        static bool TrenCanh(List<double[]> d, double x, double y)
+        {
+            for (int i = 0; i < d.Count; i++)
+            {
+                double[] a = d[i], b = d[(i + 1) % d.Count]; double ux = b[0] - a[0], uy = b[1] - a[1], l2 = ux * ux + uy * uy;
+                double t = l2 > 0 ? Math.Max(0, Math.Min(1, ((x - a[0]) * ux + (y - a[1]) * uy) / l2)) : 0, dx = a[0] + t * ux - x, dy = a[1] + t * uy - y;
+                if (dx * dx + dy * dy <= 1e-6) return true;
+            }
+            return false;
+        }
+
         public static bool Trong(List<double[]> d, double x, double y)
         {
             if (d == null || d.Count < 3) return false;
@@ -160,12 +170,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<int[]> cap; List<double> kc;
             CapKe(m, dau, out cap, out kc);
             for (int i = 0; i < cap.Count; i++)
-                if (kc[i] > lMax + 1e-9 || kc[i] < TriSoTl.KC_MIN - 1e-9)
+                if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
             List<string[]> dai = new List<string[]>();
             List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, cap), dai);
             for (int i = 0; i < khe.Count; i++)
-                if (khe[i] > lMax + 1e-9 || khe[i] < TriSoTl.KC_MIN - 1e-9)
+                if (khe[i] > lMax + TriSoTl.HOA || khe[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(dai[i][0] + "–" + dai[i][1] + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
             return kq;
         }
@@ -178,10 +188,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ===== nội bộ =====
-        internal static void Dijkstra(MangOng m, int tu, out double[] dist, out int[] doanCha)
+        internal static void Dijkstra(MangOng m, int tu, out double[] dist, out int[] doanCha) { double[] can; Dijkstra(m, tu, out dist, out doanCha, out can); }
+
+        // can[v] = Σ L/DN⁵ dọc đường, chỉ để phân xử khi chiều dài BẰNG nhau: lấy phía ống nhỏ (bất lợi); phân xử bằng toạ độ thì nhà lật gương cho kết quả khác, có khi thấp hơn nửa
+        // xaDan (nếu cần): các nút theo thứ tự xa dần tu, nút cha luôn đứng trước
+        internal static void Dijkstra(MangOng m, int tu, out double[] dist, out int[] doanCha, out double[] can, List<int> xaDan = null)
         {
             int N = m.Nut.Count;
-            dist = new double[N]; doanCha = new int[N];
+            dist = new double[N]; doanCha = new int[N]; can = new double[N];
             for (int i = 0; i < N; i++) { dist[i] = double.PositiveInfinity; doanCha[i] = -1; }
             if (tu < 0 || tu >= N) return;
             dist[tu] = 0;
@@ -192,18 +206,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 double d; int u = h.Lay(out d);
                 if (xong[u]) continue;
-                xong[u] = true;
+                xong[u] = true; if (xaDan != null) xaDan.Add(u);
                 foreach (int s in m.Nut[u].Ke)
                 {
                     DoanMang dm = m.Doan[s];
                     int v = dm.Khac(u);
-                    double nd = d + dm.L;
-                    if (nd < dist[v]) { dist[v] = nd; doanCha[v] = s; h.Them(nd, v); }
+                    if (xong[v]) continue;
+                    double nd = d + dm.L, nc = can[u] + (dm.Dn > 0 ? dm.L / Math.Pow(dm.Dn, 5) : 0);
+                    int c = nd < dist[v] - TriSoTl.HOA ? 1 : nd > dist[v] + TriSoTl.HOA ? -1 : Bac(nc).CompareTo(Bac(can[v]));
+                    // hoà cả hai ⇒ qua nút chỉ số nhỏ = toạ độ nhỏ (DungDoThi.XuatMang)
+                    if (c > 0 || (c == 0 && u < m.Doan[doanCha[v]].Khac(v))) { dist[v] = Math.Min(dist[v], nd); can[v] = nc; doanCha[v] = s; h.Them(dist[v], v); }
                 }
             }
         }
 
-        static int Cha(MangOng m, int[] doanCha, int v) { return doanCha[v] < 0 ? -1 : m.Doan[doanCha[v]].Khac(v); }
+        // mức sức cản làm tròn tới 1e-5 (nhiễu số thực không lật)
+        static double Bac(double can) { return can > 0 ? Math.Round(Math.Log(can) + 3.09017e-6, 5) : double.NegativeInfinity; }
+        // a xa hơn b (> 0): đường dài hơn, bằng nhau thì ống nhỏ hơn; 0 = như nhau
+        internal static int SoXa(double[] dist, double[] can, int a, int b) { return Math.Abs(dist[a] - dist[b]) > TriSoTl.HOA ? dist[a].CompareTo(dist[b]) : Bac(can[a]).CompareTo(Bac(can[b])); }
 
         // hàng đợi ưu tiên nhị phân (khoá double, giá trị int)
         internal class DongUuTien
@@ -310,13 +330,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         static double HuongTroi(MangOng m, List<int[]> cap)
         {
-            double sc = 0, ss = 0;
+            double sc = 0, ss = 0, c0 = 0, s0 = 0;
             foreach (int[] c in cap)
             {
                 double t = Math.Atan2(m.Nut[c[1]].Y - m.Nut[c[0]].Y, m.Nut[c[1]].X - m.Nut[c[0]].X);
-                sc += Math.Cos(2 * t); ss += Math.Sin(2 * t);
+                sc += Math.Cos(2 * t); ss += Math.Sin(2 * t); if (c0 == 0 && s0 == 0) { c0 = sc; s0 = ss; }
             }
-            if (sc == 0 && ss == 0) return 0;
+            if (cap.Count == 0) return 0;
+            if (sc * sc + ss * ss < 1e-12 * cap.Count * cap.Count) { sc = c0; ss = s0; }      // nhánh ngang và nhánh dọc nhiều bằng nhau: lấy theo cặp đầu tiên (TuDong đưa vào theo thứ tự C07 ⇒ nhánh của đầu chủ đạo), không để nhiễu số thực chọn
             double g = 0.5 * Math.Atan2(ss, sc);
             if (Math.Abs(g) < 1e-12) g = 0;
             return g;
