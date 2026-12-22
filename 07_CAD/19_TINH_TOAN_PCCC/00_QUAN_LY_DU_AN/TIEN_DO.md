@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`, trên `main`) ⇒ VIỆC KẾ = D3)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`), D3 XONG 22/12 (`7fd2345`, trên `main`) ⇒ VIỆC KẾ = D4)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -79,7 +79,7 @@ chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong
   lưới đều 3 × 3 đổi PB ở 13 % số lưới). Ngoại lệ còn lại và số đo: `10_THUY_LUC.md` mục 4 bước 7.
 - Test: `thu_tinh_toan` **1827 ca** DAT (132 đột biến: 128 đỏ, 4 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212d`).
 - Cần nhớ khi trả lời người dùng: ½ Q (chốt 18/12 #14, giữ nguyên) lệch giải mạng cả hai phía; **HỆ LƯỚI (hàng nối cả hai ống góp) cao hơn 4–60 lần ⇒ nên chọn "Giải mạng mọi trường hợp"**.
-  Số đo ở `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8. Plugin CHƯA cảnh báo (làm ở D3).
+  Số đo ở `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8, 8.1. Plugin cảnh báo ở K19 (D3).
 
 **D2 XONG 22/12** (`ac8b4ad`, `main` + nhánh; chi tiết LICH_SU 22/12 D2, `REVIEW_THUY_LUC.md` mục 6) — K đầu phun, C3-1 … C3-7 sửa hết:
 - Đi qua ô K không còn đổi nguồn K (so theo chữ đang hiện); K đoán gõ lại KÈM đơn vị = xác nhận. "K80" ở ô sửa, `PCCC_TT_GAN` và nhãn bản vẽ ra một K; đơn vị lạ ⇒ từ chối.
@@ -87,19 +87,18 @@ chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong
 - Test: `thu_tinh_toan` **1910 ca** DAT (52 đột biến: 51 đỏ, 1 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT (+ ca đọc K từng đầu, thuộc tính block, XData GHIK); `thu_mcp` DAT; `chay_thu` đúng
   5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212e`).
 
+**D3 XONG 22/12** (`7fd2345`, `main` + nhánh; chi tiết LICH_SU 22/12 D3, `REVIEW_THUY_LUC.md` mục 7):
+- K18 nước ngoài nhà (phép kiểm + dòng bảng TỔNG, chung câu nhắc hai chế độ, ngưỡng H.1.3.3 từ JSON); ống về bơm "cả Q" / "hút" mang thêm Q ngoài nhà.
+- K19: ½ Q luôn so với giải mạng cùng vùng, cùng tủ; CẢNH BÁO khi thấp hơn quá 1 % hoặc áp sau bơm cao hơn quá 1,5 lần ⇒ người dùng chọn "Giải mạng mọi trường hợp". Vòng dài DN65, DN80 và hệ lưới hay gặp.
+- Mạch họng riêng có vòng: mỗi nửa ½ QVT. GGA hết trường hợp không hội tụ. Excel mẫu: hết giá trị lưu sẵn cũ.
+- Test: `thu_tinh_toan` **1927 ca** DAT (51 đột biến: 48 đỏ, 3 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` đúng 5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212f`).
+
 **VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
 `review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
 effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
 - ~~D1 (CHẶN)~~ XONG 22/12 (xem trên).
 - ~~D2~~ XONG 22/12 (xem trên).
-- **D3** — C12-1 (cảnh báo Q ngoài "KHÔNG cộng" / 2.3.2 / H.1.3.3 phải vào bảng TỔNG + Kiem, không chỉ Ghi chú cuối), C12-2 (ngưỡng 20 l/s, 1 h, cả mức 15 l/s F1–F4
-  của H.1.3.3 ⇒ khối `nguong` JSON có `nguyen_van`, bỏ viết cứng `ThamSoTl.cs:341`), C12-3 (chú thích ngoại lệ H.1.3.3 ở `ThamSoTl.cs:111` + `10_THUY_LUC.md:101`
-  thiếu điều kiện "kết cấu và lớp cách nhiệt không cháy" và mức ≥ 5 h kho gỗ hở: chép đúng nguyên văn). GHI CHÚ: C12-4 (tính nhanh thiếu 2 cảnh báo), C12-5 (tài liệu
-  "tính nhanh = web" lệch từ C2), C12-6 (Excel mẫu: giá trị lưu sẵn I173 / S229 / I180 cũ ⇒ tính lại bằng Excel thật hoặc ghi rõ), C12-8..10 (ví dụ diện "khu…", H.1.5.3
-  là thể tích bể, miền TL_T_NGOAI 0…72).
-  THÊM TỪ D1 (cùng nhóm cảnh báo): (a) dạng b212 ⇒ giải thêm một lần giai_mang cùng vùng, cùng tủ và CẢNH BÁO hai phía: PB thấp hơn giải mạng quá 1 % (phần lớn khối có x giữa vùng) ·
-  PB cao hơn nhiều lần (hệ lưới) ⇒ gợi ý "Giải mạng mọi trường hợp"; (b) GGA "không hội tụ" ở vài mạng nhiều vòng, đoạn cực ngắn, lưu lượng nhỏ (A-4, `review_dot_d/d1_vong1.json`);
-  (c) mạch họng RIÊNG có vòng: tính MỘT đường ngắn nhất theo chiều dài mang cả QVT, không ½ Q (trái quy ước #14), không giải mạng dù chọn "Giải mạng" ⇒ PB_VT cao hơn thật tới 2,23 lần (thiên an toàn). C12-7: file người dùng chưa track `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` còn A_1 = 0,001108 (I207, S263) ⇒ BÁO người dùng, không tự sửa.
+- ~~D3~~ XONG 22/12 (xem trên). C12-7 còn lại: BÁO người dùng file chưa track `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` còn A_1 = 0,001108 (I207, S263), không tự sửa.
 - **D4** — C5-2 (`Lenh.cs:192` DS_LENH + `HUONG_DAN_SU_DUNG.md:209`: PCCC_TT_NGUON Enter = GIỮ điểm đã chọn, không phải tự chọn), C5-3 (`PhanHe.cs:39,41` thẻ palette
   TANG / TL gọi ngoài hộp thoại: TANG luôn thêm tầng, CaoSan NaN; TL lần đầu chỉ quét — cho thẻ mở hộp thoại hoặc sửa nhánh dòng lệnh). GHI CHÚ: C5-4
   (`cong_vung.cjs` chưa lọc 20_ — file phiên báo cháy: chỉ báo, hoặc sửa 1 dòng nếu không ai đang sửa), C5-5 (`HUONG_DAN` mục 2 thiếu phân hệ "Tính PCCC"),

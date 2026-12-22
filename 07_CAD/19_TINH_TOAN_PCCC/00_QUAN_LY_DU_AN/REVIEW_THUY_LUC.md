@@ -265,6 +265,8 @@ Trước khi chạy đặt `TKPCCC_DU_LIEU` = gốc repo, `TKPCCC_TT_DIR` = thư
 | `nho nx ny <bước> [lat]` · `vnho nx ny <bước> [lat]` | lưới đều nx × ny nút · vòng đơn đều nx × ny ô: VÉT mọi cách đặt đầu, chỗ cấp nguồn, vị trí tủ; mỗi ống liền so với hai khúc, hoặc (`lat`) so với bản lật gương |
 | `lat a b <số dòng in>` | lật gương ba kiểu, 4 lĩnh vực mạng (cây, vòng, lưới, nhiều tầng) × 3 cách tính: đếm lượt đổi, mức đổi lớn nhất |
 | `20 0 0` · `t 0 0` | diện tích vùng ở toạ độ lớn · thời gian |
+| `k19 a b` · `k19t 0 0` | ½ Q so với giải mạng như K19 tính: mạng ngẫu nhiên · vòng chữ nhật cỡ thật 24–72 m, DN65 / 80 / 100, 0 / 1 / 3 ống ngang |
+| `gga a b <nút> <ống>` | bộ giải GGA trên lưới nhỏ, sức cản từ thường tới cực nhỏ: số lưới không ra, mất cân bằng nút, sai cột áp |
 
 ## 6. Đợt D, việc D2 (22/12): sửa C3-1 … C3-7 (`ac8b4ad`)
 
@@ -276,3 +278,23 @@ Trước khi chạy đặt `TKPCCC_DU_LIEU` = gốc repo, `TKPCCC_TT_DIR` = thư
 | C3-5 | khoảng cách nhãn đo từ hình bao chữ (`ChuTho.Hop`, `TT_HopChu`) | `Thu10_KGhiChu`, `ThuCadTinh` |
 | C3-6 | chữ vừa là nhãn vừa là ghi chú chung; nhãn không gắn được ⇒ báo | `Thu10_KGhiChu` |
 | C3-7 | `NutMang.NguonK` ⇒ K11 CẢNH BÁO khi K đoán, bước P1 ghi nguồn K | `Thu10_Phien` (NguonKVaoThuyetMinh) |
+
+## 7. Đợt D, việc D3 (22/12): nước ngoài nhà, đối chiếu giải mạng, mạch họng riêng có vòng, GGA (`7fd2345`)
+
+| Mã | Xử lý | Ca thử giữ |
+|---|---|---|
+| C12-1, C12-4 | một câu nhắc chung hai chế độ (`HongBom.NhacNgoai`) ⇒ phép kiểm K18 + dòng trong bảng TỔNG; tính nhanh: dòng "Cảnh báo lõi" | `Thu10_MangOng` G9r, `Thu10_LoiTs` P-TL, P-TS |
+| C12-2 | 1 h, 15 l/s, 20 l/s đọc từ JSON `nguong` có nguyên văn | G9r (biên 15, 20 l/s; 1 h, 3 h) |
+| C12-3, C12-8 … C12-10 | chú thích ô, nút ?: đủ ngoại lệ H.1.3.3 (kèm kho gỗ hở ≥ 5 h), mục 10 Bảng C.1 = hạ tầng khu, chú thích (3), "suy ra từ H.1.5.3 + B.3.8", miền 0…72 | 124 trích dẫn của mục 9 so khớp nguyên văn bằng máy |
+| C12-5 | lời "tính nhanh = web" ghi đủ hai chỗ khác (số mét, Q ngoài) | P-TS |
+| C12-6 | `MAU_THUY_LUC_7336.xlsx`: 6 giá trị lưu sẵn cũ (I173, I180, L184, S229, S230, S238) + căn cứ Bảng B.1 ở L172, L178, V228 | Excel thật tính lại 471 ô công thức: 0 lệch |
+| C12-7 | file chưa track của người dùng còn A_1 = 0,001108 (I207, S263): chỉ báo | |
+| 1A-3, 1C-9 | K19: ½ Q luôn so với giải mạng cùng vùng, cùng tủ | G9r |
+| 1A-4 | ống gần như không tổn thất tính tuyến tính sau 20 vòng lặp | G9r; quét `gga` 55 000 lưới, 0 lưới không ra (mã cũ: 17 % ở lưới có đoạn cực ngắn) |
+| 3A-2 | mạch họng riêng có vòng: ½ QVT mỗi nửa, chọn tủ theo giải mạng; bước "Áp cần tại nguồn họng" trong thuyết minh | G9r |
+| tự tìm (có từ trước) | ống hút, ống góp sát bơm không mang Q ngoài nhà ⇒ vận tốc hút, tổn thất thấp hơn thật | G9r |
+| tự tìm (có từ trước) | thuyết minh ghi "sai số cân bằng nút ≤ 1e-9", mã bảo đảm 1e-6 ⇒ sửa chữ | |
+
+51 đột biến: 48 đỏ, 3 không đổi kết quả. Số đo ½ Q / giải mạng: `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8.1.
+Quét ngẫu nhiên trên mã D3: mọi kiểu ở bảng mục 5, 0 lỗi nội bộ, 0 sai bất biến. Kiểu `nt` đổi bất biến cho mạch họng RIÊNG dạng ½ Q: tủ chọn theo giải mạng nên "nhiều tủ = lớn nhất của từng tủ"
+không còn đúng (bản cũ báo 107 mạng); bất biến đúng là PB_VT đủ cho MỌI tủ tính theo giải mạng: 2 081 mạng, 0 thiếu.
