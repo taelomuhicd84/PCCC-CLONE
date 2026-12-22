@@ -6,8 +6,8 @@ $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $GOC = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 # Ban ve that (file_cad_test, 12_KET_QUA khong commit) lay tu goc repo nay hoac TKPCCC_DU_LIEU (worktree git dung chung du lieu cay chinh).
 $GOC_DL = if ($env:TKPCCC_DU_LIEU) { $env:TKPCCC_DU_LIEU } else { $GOC }  # ten rieng: bien PowerShell khong phan biet hoa thuong, $dl o dong ~711 tung ghi de $DL lam 5 ca ban ve that bi BO
-# Moi thu muc so 07_CAD\NN_TEN la mot hang muc tinh nang (26/11): cad\*.cs -> TKPCCC.Cad.dll, ui\*.cs -> TKPCCC.UI.dll (nhu build.bat). Nhom linh vuc (09_PCCC\NN_*) gom ca cap con.
-$CS_CAD = @(Get-ChildItem "$GOC\07_CAD\??_*\cad\*.cs", "$GOC\07_CAD\??_*\??_*\cad\*.cs" | ForEach-Object FullName); $CS_UI = @(Get-ChildItem "$GOC\07_CAD\??_*\ui\*.cs", "$GOC\07_CAD\??_*\??_*\ui\*.cs" | ForEach-Object FullName)
+# Moi thu muc so 07_CAD\NN_TEN la mot hang muc tinh nang (26/11): cad\*.cs -> TKPCCC.Cad.dll, ui\*.cs -> TKPCCC.UI.dll (nhu build.bat). Nhom linh vuc (09_PCCC\NN_*) gom ca cap con. 20_Tinh_PCCC KHONG gom (nguoi dung 18/12, nhu build.bat).
+$CS_CAD = @(Get-ChildItem "$GOC\07_CAD\??_*\cad\*.cs", "$GOC\07_CAD\??_*\??_*\cad\*.cs" | Where-Object { $_.FullName -notlike "*\20_Tinh_PCCC\*" } | ForEach-Object FullName); $CS_UI = @(Get-ChildItem "$GOC\07_CAD\??_*\ui\*.cs", "$GOC\07_CAD\??_*\??_*\ui\*.cs" | Where-Object { $_.FullName -notlike "*\20_Tinh_PCCC\*" } | ForEach-Object FullName)
 # Thu muc tin cay cho accoreconsole NETLOAD (chay_thu, thu_mcp, thu_gui, cong_vung.cjs): bien moi truong TKPCCC_THU, khong dat thi C:\TKPCCC_THU.
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_thu_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $T | Out-Null
@@ -2992,6 +2992,13 @@ try {
 $kc2 = if (Test-Path -LiteralPath "$tmVN\s2.kq.json") { Get-Content -Raw -Encoding UTF8 -LiteralPath "$tmVN\s2.kq.json" | ConvertFrom-Json }
 Kiem ((Test-Path -LiteralPath "$tmVN\ban ve.dwg") -and $kc2 -and $kc2.ok -eq $true -and $kc2.doc[0].ds[0].l -eq 'X' -and $kc2.doc[0].ds[0].n -eq 1) `
   'chay_spec.ps1: DWG tuong doi theo $PWD, thu muc co dau: lan 1 tao ban ve, lan 2 mo lai dung ban ve do'
+# 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2 muc 4): ca phep tinh thuan (exe ngoai AutoCAD) + ca lenh PCCC_TT_* trong accoreconsole; in dong LOI cua chung.
+foreach ($s in 'thu_tinh_toan.ps1', 'thu_cad_tinh.ps1') {
+  $o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$GOC\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\$s")
+  $ma = $LASTEXITCODE
+  $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
+  Kiem ($ma -eq 0) "19_TINH_TOAN_PCCC ${s}: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
+}
 "Thu muc thu: $T"
 Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAction SilentlyContinue
 if ($boQua) { "BO QUA $boQua ca (khong co Python)" }
