@@ -265,3 +265,14 @@ Trước khi chạy đặt `TKPCCC_DU_LIEU` = gốc repo, `TKPCCC_TT_DIR` = thư
 | `nho nx ny <bước> [lat]` · `vnho nx ny <bước> [lat]` | lưới đều nx × ny nút · vòng đơn đều nx × ny ô: VÉT mọi cách đặt đầu, chỗ cấp nguồn, vị trí tủ; mỗi ống liền so với hai khúc, hoặc (`lat`) so với bản lật gương |
 | `lat a b <số dòng in>` | lật gương ba kiểu, 4 lĩnh vực mạng (cây, vòng, lưới, nhiều tầng) × 3 cách tính: đếm lượt đổi, mức đổi lớn nhất |
 | `20 0 0` · `t 0 0` | diện tích vùng ở toạ độ lớn · thời gian |
+
+## 6. Đợt D, việc D2 (22/12): sửa C3-1 … C3-7 (`ac8b4ad`)
+
+| Mã | Xử lý | Ca thử giữ |
+|---|---|---|
+| C3-1 | so theo chữ đang hiện (`KGhiChu.HienK`, `GiuK`), không theo số làm tròn | `Thu10_KGhiChu` nhóm ô sửa, `Thu10_Phien` (PTay) |
+| C3-2, C3-3 | một hàm `Bang7336.DocK` cho ô sửa, `PCCC_TT_GAN`, thuộc tính, nhãn; đơn vị lạ ⇒ từ chối | `Thu10_KGhiChu` |
+| C3-4 | ca thử thuộc tính + `kNhan`; accoreconsole đọc K từng đầu, XData GHIK | `Thu10_KGhiChu`, `ThuCadTinh` (KDAU) |
+| C3-5 | khoảng cách nhãn đo từ hình bao chữ (`ChuTho.Hop`, `TT_HopChu`) | `Thu10_KGhiChu`, `ThuCadTinh` |
+| C3-6 | chữ vừa là nhãn vừa là ghi chú chung; nhãn không gắn được ⇒ báo | `Thu10_KGhiChu` |
+| C3-7 | `NutMang.NguonK` ⇒ K11 CẢNH BÁO khi K đoán, bước P1 ghi nguồn K | `Thu10_Phien` (NguonKVaoThuyetMinh) |

@@ -257,3 +257,14 @@ trừ 3A-2 (mạch họng riêng có vòng, thiên an toàn) ⇒ D3 (từng dòn
   103 796 lưới đều, vòng đều không đổi; lật gương 1 300 mạng × 3 kiểu: vùng đa giác, giải mạng không đổi; vùng tự động 1–2 đầu không đo được bước còn lệch (số đo ở `10_THUY_LUC.md`).
 - Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212d`): build OK; `thu_tinh_toan` **1827 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 5 LOI có sẵn của báo cháy.
   `thu_gui` không chạy (AutoCAD của người dùng đang mở).
+
+## 2026-12-22 (máy HP) — D2: K đầu phun (`ac8b4ad`)
+Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
+- C3-1: bấm vào ô K rồi đi ra là K đoán / K XData thành "Sửa tay" ⇒ chỉ coi là sửa khi CHỮ khác chữ đang hiện (`KGhiChu.HienK`, `GiuK`); gõ lại đúng số KÈM đơn vị = xác nhận K đoán.
+- C3-2, C3-3: ô sửa "K80" đọc thành 80 gpm (K lớn gấp 14–19 lần nhãn cùng chữ), đơn vị lạ nhận im lặng ⇒ `Bang7336.DocK` một chỗ cho ô sửa, `PCCC_TT_GAN`, thuộc tính, nhãn; đơn vị lạ ⇒ từ chối, báo lỗi.
+  Bản vá đầu coi "TCVN" trên bản vẽ là đơn vị ("K=5.6 TCVN 6305" ⇒ K gấp 13 lần): tự bắt bằng ca thử, sửa trước khi commit.
+- C3-4: thêm ca thử nhánh thuộc tính + `kNhan`; accoreconsole đọc giá trị K từng đầu, thuộc tính block và XData `PCCC_TT_GHIK` ghi.
+- C3-5: khoảng cách nhãn – đầu đo từ mép hình bao chữ (đối chứng: tắt hộp chữ ⇒ 4 LOI trong accoreconsole). C3-6: chữ "K115 SPRINKLER" vừa là nhãn vừa là ghi chú chung, nhãn không gắn được đầu nào ⇒ báo.
+- C3-7: nguồn K theo tới kết quả (`NutMang.NguonK`): K11 CẢNH BÁO kèm số đầu có K đoán, bước P1 ghi nguồn K của đầu chủ đạo.
+- 52 đột biến: 51 đỏ, 1 không đổi kết quả. Test tổng (log `%TEMP%\tt_test_tong_2212e`): build OK; `thu_tinh_toan` **1910 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT,
+  đúng 5 LOI có sẵn, 5 bỏ qua. Chưa làm: bấm thử thẻ Đầu phun (K) trên AutoCAD thật (việc treo 7.6).

@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3` trên `main`) ⇒ VIỆC KẾ = D2)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`, trên `main`) ⇒ VIỆC KẾ = D3)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -81,13 +81,17 @@ chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong
 - Cần nhớ khi trả lời người dùng: ½ Q (chốt 18/12 #14, giữ nguyên) lệch giải mạng cả hai phía; **HỆ LƯỚI (hàng nối cả hai ống góp) cao hơn 4–60 lần ⇒ nên chọn "Giải mạng mọi trường hợp"**.
   Số đo ở `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8. Plugin CHƯA cảnh báo (làm ở D3).
 
+**D2 XONG 22/12** (`ac8b4ad`, `main` + nhánh; chi tiết LICH_SU 22/12 D2, `REVIEW_THUY_LUC.md` mục 6) — K đầu phun, C3-1 … C3-7 sửa hết:
+- Đi qua ô K không còn đổi nguồn K (so theo chữ đang hiện); K đoán gõ lại KÈM đơn vị = xác nhận. "K80" ở ô sửa, `PCCC_TT_GAN` và nhãn bản vẽ ra một K; đơn vị lạ ⇒ từ chối.
+- Nhãn đo từ mép hình bao chữ; "K115 SPRINKLER" vừa là nhãn vừa là ghi chú chung; nhãn không gắn được ⇒ báo. K11 CẢNH BÁO khi có K đoán; bước P1 ghi nguồn K của đầu chủ đạo (`NutMang.NguonK`).
+- Test: `thu_tinh_toan` **1910 ca** DAT (52 đột biến: 51 đỏ, 1 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT (+ ca đọc K từng đầu, thuộc tính block, XData GHIK); `thu_mcp` DAT; `chay_thu` đúng
+  5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212e`).
+
 **VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
 `review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
 effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
 - ~~D1 (CHẶN)~~ XONG 22/12 (xem trên).
-- **D2** — C3-1 (`TrangThuyLuc.cs:921` đi qua ô K là thành "Sửa tay": so theo chữ hiện 4 số lẻ, không theo 1e-9), C3-2 (`KGhiChu.cs:78` ô sửa "K80" phải cùng nghĩa
-  nhãn bản vẽ), C3-3 (`KGhiChu.cs:79` đơn vị lạ ⇒ báo lỗi, không nhận im lặng; nhận nhãn K_DV đang hiện), C3-4 (ca thử nhánh thuộc tính + kNhan; accoreconsole kiểm giá trị K
-  và XData GHIK). GHI CHÚ: C3-5 (đo nhãn theo hình bao chữ), C3-6 (ghi chú chung đầu "K…" bị bỏ im), C3-7 (thuyết minh nêu nguồn K, K11 không "đạt" khi K đoán).
+- ~~D2~~ XONG 22/12 (xem trên).
 - **D3** — C12-1 (cảnh báo Q ngoài "KHÔNG cộng" / 2.3.2 / H.1.3.3 phải vào bảng TỔNG + Kiem, không chỉ Ghi chú cuối), C12-2 (ngưỡng 20 l/s, 1 h, cả mức 15 l/s F1–F4
   của H.1.3.3 ⇒ khối `nguong` JSON có `nguyen_van`, bỏ viết cứng `ThamSoTl.cs:341`), C12-3 (chú thích ngoại lệ H.1.3.3 ở `ThamSoTl.cs:111` + `10_THUY_LUC.md:101`
   thiếu điều kiện "kết cấu và lớp cách nhiệt không cháy" và mức ≥ 5 h kho gỗ hở: chép đúng nguyên văn). GHI CHÚ: C12-4 (tính nhanh thiếu 2 cảnh báo), C12-5 (tài liệu

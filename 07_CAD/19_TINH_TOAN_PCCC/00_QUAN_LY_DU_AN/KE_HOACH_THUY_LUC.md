@@ -1262,7 +1262,7 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K8 | Áp bộ điều khiển (theo TL_VI_TRI_BDK) | ≤ 1 MPa | B.3.14 [7336:874] | KHÔNG ĐẠT (ghi "trừ khi thông số kỹ thuật cho phép") |
 | K9 | Lăng họng | QTia ≥ QMin1Tia | Bảng H.5/H.6 [PLH:145–184] | CẢNH BÁO |
 | K10 | Áp tại họng khi kết hợp (chung mạch): ApHong của c* VÀ P_max MỌI tủ (4.8) | ≤ 0,4 MPa | 5.2.23 [7336:360] | CẢNH BÁO (liệt kê tủ "cần giảm áp") |
-| K11 | K mặc định | không đầu nào dùng TL_K | B.2.2 "lấy từ tài liệu kỹ thuật" [7336:579] | CẢNH BÁO |
+| K11 | Nguồn K | không đầu nào dùng TL_K, không đầu nào có K ĐOÁN (nhãn chữ, tên block, ghi chú chung — D2) | B.2.2 "lấy từ tài liệu kỹ thuật" [7336:579] | CẢNH BÁO |
 | K12 | Đầu chủ đạo đúng | min q_i/q1 = 1 ± 1e-9 sau GiaiTheoQ1 (h* = argmin) | B.3.4 [7336:784] | THÔNG TIN |
 | K13 | Khoảng cách giữa các đầu (đầu vùng tính, dọc nhánh + giữa nhánh) | ≤ L_max (Bảng 1) và ≥ 1,5 m | Bảng 1 [7336:149–158], 5.2.22 [7336:358]; [KBT:13, 30] | KHÔNG ĐẠT (PB tieu-chuan N7) |
 | K14 | Họng chung mạch: DN ống sprinkler mà TỪNG tủ rẽ vào (`DnTu`: ống kế, về phía nguồn, sau nút đầu tiên trên đường tủ → nguồn có nước tới đầu phun bất kỳ; hai phía dài bằng nhau ⇒ DN nhỏ hơn) | mọi tủ ≥ DN65 | QCVN 10 H.2.15 [PLH:234] | CẢNH BÁO, liệt kê tủ (PB tieu-chuan N13, day-du N9; D1b) |
@@ -1683,7 +1683,7 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 | R9 | JSON lệch nguyên văn | test B-NAP so từng `nguyen_van` với file tri thức; trị số không có nguyên văn để người dùng nhập (CNNV) |
 | R10 | UI: WebBrowser (IE), luồng | HTML/CSS đơn giản + `X-UA-Compatible IE=edge`; `PhienThuyLuc.DaDoi` gọi trên luồng AutoCAD, UI dùng `BeginInvoke` khi cần; `GiaoDien.An` bọc lỗi |
 | R11 | Bản phát hành chưa có dữ liệu cạnh DLL (build.bat chưa chép) | `TimDuLieu` đi qua repo (`nguon_vat_tu.txt`); bản cài không repo sẽ báo rõ "không tìm thấy thuy_luc_7336.json" tới khi làm 9.2 #3 |
-| R12 | K ghi ở thuộc tính block không đơn vị ⇒ đoán sai | quy tắc < 2 ⇒ TCVN, < 30 ⇒ gpm, ≥ 30 ⇒ l/(min·bar^0,5); hiện nguồn K từng đầu ở thẻ Số quét; K11 cảnh báo |
+| R12 | K ghi ở thuộc tính block không đơn vị ⇒ đoán sai | quy tắc < 2 ⇒ TCVN, < 30 ⇒ gpm, ≥ 30 ⇒ l/(min·bar^0,5), dùng chung cho nhãn, thuộc tính, ô sửa có chữ K (D2: `Bang7336.DocK`; đơn vị lạ ⇒ từ chối); hiện nguồn K từng đầu ở thẻ Số quét, thẻ Đầu phun (K), bước P1; K11 cảnh báo |
 | R13 | `kiem_lien_ket` cảnh báo 8 lệnh chưa khai (7 lệnh + `THU_TT_DUNG`) | chấp nhận đợt này (chỉ CẢNH BÁO), hết khi làm 9.2 #2, #10 |
 | R15 | Áp cao ở tủ / đầu gần bơm bị bỏ sót (kiểm ở chỗ áp thấp) | cận trên P_max mọi tủ / đầu quét được (4.8), K6b, K10, K17 |
 | R16 | Nhập "3.200" thành 3 200 (docSoVN) | ThamSo.Min/Max + gợi ý "có phải 3,2?" ở lưới, DocVao, TT_HoiSo |
@@ -1732,7 +1732,7 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 - #6 "không": KHÔNG sửa đồng bộ lõi web `thuy_luc.ts` / SKILL-PCCC-NEW.
 - #9: K lấy theo block (thuộc tính) HOẶC ghi chú trên bản vẽ; không có thì mặc định K 5,6 (+ cảnh báo). Khung tính toán có KHU SỬA K (sửa K từng đầu / nhóm đầu).
   ⇒ ĐÃ LÀM (C3, 19/12): `10_THUY_LUC/cad/KGhiChu.cs` (thuần) — thứ tự nguồn: sửa tay > XData `k` > thuộc tính (tag K… hoặc giá trị là nhãn K) > nhãn chữ sát đầu ≤ 1 m
-  (mỗi nhãn một đầu gần nhất) > tên block > ghi chú chung có sprinkler / SPK / đầu phun (một giá trị; nhiều giá trị ⇒ cảnh báo) > `TL_K` + K11; số nguyên trần < 8 không
+  (đo từ mép hình bao chữ — D2; mỗi nhãn một đầu gần nhất) > tên block > ghi chú chung có sprinkler / SPK / đầu phun (một giá trị; nhiều giá trị ⇒ cảnh báo) > `TL_K` + K11; số nguyên trần < 8 không
   là K. Thẻ "Đầu phun (K)" (nhóm block / từng đầu, giữ khi quét lại cùng bản vẽ), lệnh mới `PCCC_TT_GHIK` ghi XData `k`. Nút ? `TL_SUA_K` + quy ước bản vẽ mục K.
 - #10 hỏi thêm: "giữ xiên, cho chọn góc" ⇒ trục đo xiên một trục nghiêng; góc + hệ số chọn được = tham số `TL_SD_GOC` (0–90°), `TL_SD_HE_SO` ĐÃ CÓ (thẻ Tham số).
 - #12 "Đúng" (chung bơm, cộng Q bơm, 3 h) NHƯNG chữa cháy ngoài nhà chỉ bắt buộc cho MỘT VÀI hạng mục: theo QCVN 10:2025/BCA ⇒ chỉ cộng Q ngoài khi công trình thuộc diện
