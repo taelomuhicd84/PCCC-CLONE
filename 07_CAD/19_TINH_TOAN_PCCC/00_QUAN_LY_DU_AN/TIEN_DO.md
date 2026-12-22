@@ -64,6 +64,10 @@ chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong
 đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT); `thu_mcp` DAT; liên kết ApplicationPlugins vẫn trỏ cây chính. C5-1 (`.gitignore` thiếu
 `Contents/tinh_toan/`) đã sửa luôn ở cây chính khi ghi sổ.
 
+**D1 MÃ XONG 22/12 sáng, ĐANG KIỂM CHỨNG** (phiên f0973258): mã + test đã commit ở nhánh `tinh-toan-pccc` (chưa vào `main`), `thu_tinh_toan` 1680 ca DAT, `bien_dich_thu` OK.
+Bị ngắt ⇒ còn thiếu: (1) kiểm chứng đối kháng (thủy lực độc lập / đọc mã + báo cáo / tài liệu + test) và sửa CHẶN, NÊN SỬA; (2) test tổng trên kết quả merge như skill
+(`git merge --no-ff main` trong worktree trước); (3) `git merge --ff-only tinh-toan-pccc` ở `main`, ghi sổ (LICH_SU, KE_HOACH 4.3 bước 8, 4.3b bước 6–7, 4.7.1, 4.7.1b, K14).
+
 **VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
 `review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
 effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
