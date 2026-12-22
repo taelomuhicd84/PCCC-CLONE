@@ -2,7 +2,7 @@
 
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 
-## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`), D3 XONG 22/12 (`7fd2345`, trên `main`) ⇒ VIỆC KẾ = D4)
+## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này; ghi 18/12 tối, máy HP; C1 xong 18/12 khuya; C2 XONG 19/12 (`b4d8719` trên `main`); C3 XONG 19/12; C4 XONG 19/12 (`9ca01ab` trên `main`); C5 XONG 19/12 (`673630f` trên `main`); REVIEW CUỐI ĐỢT C XONG 21/12: 1 CHẶN + 11 NÊN SỬA ⇒ ĐỢT D; D1 XONG 22/12 (`626d3c3`), D2 XONG 22/12 (`ac8b4ad`), D3 XONG 22/12 (`7fd2345`, trên `main`) ⇒ D4 XONG 22/12 (`0c41141`) ⇒ VIỆC KẾ = REVIEW CUỐI ĐỢT D)
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -93,16 +93,17 @@ chương trình thử của reviewer: `review_dot_c/rv_*` (sửa `$S`/`$W` trong
 - Mạch họng riêng có vòng: mỗi nửa ½ QVT. GGA hết trường hợp không hội tụ. Excel mẫu: hết giá trị lưu sẵn cũ.
 - Test: `thu_tinh_toan` **1927 ca** DAT (51 đột biến: 48 đỏ, 3 không đổi kết quả); `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` đúng 5 LOI có sẵn (log `%TEMP%\tt_test_tong_2212f`).
 
-**VIỆC KẾ = ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
+**D4 XONG 22/12** (`0c41141`, `main` + nhánh; `REVIEW_THUY_LUC.md` mục 8) — chỉ chữ: thẻ palette, trợ giúp lệnh, hướng dẫn, nút ? mục 2, README; `cong_vung.cjs` lọc 20_. `thu_gui` lần 1 một LOI (lần gọi đếm qua MCP trả rỗng, chập chờn như hôm trước), chạy lại TAT CA DAT (28).
+
+**VIỆC KẾ = REVIEW CUỐI ĐỢT D** (một lần, < 5 agent, Opus max, vai `cad-review`): phần sửa từ D1g (`415bebf`), D2 (`ac8b4ad`), D3 (`7fd2345`), D4 (`0c41141`); D1–D1f đã có ba vòng kiểm chứng. Rồi sửa, test tổng, merge.
+
+**ĐỢT D: SỬA THEO REVIEW CUỐI ĐỢT C** (mỗi Dn một task nhỏ, thứ tự dưới; mã 19_ trong worktree, `git merge main` trước; đọc dòng của mã đó trong
 `review_dot_c/review_dot_c.json` (trường `dau_vao`, `cach_sua`, `bang_chung`) + kết luận kiểm chứng; viết mã: `general-purpose` opus "Vai: agent `cad-lap-trinh`"
 effort high; xong: `thu_tinh_toan.ps1 -PhepTinh 10` + test tổng, merge như skill; review lại MỘT lần cuối đợt D, chỉ phần sửa):
 - ~~D1 (CHẶN)~~ XONG 22/12 (xem trên).
 - ~~D2~~ XONG 22/12 (xem trên).
 - ~~D3~~ XONG 22/12 (xem trên). C12-7 còn lại: BÁO người dùng file chưa track `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` còn A_1 = 0,001108 (I207, S263), không tự sửa.
-- **D4** — C5-2 (`Lenh.cs:192` DS_LENH + `HUONG_DAN_SU_DUNG.md:209`: PCCC_TT_NGUON Enter = GIỮ điểm đã chọn, không phải tự chọn), C5-3 (`PhanHe.cs:39,41` thẻ palette
-  TANG / TL gọi ngoài hộp thoại: TANG luôn thêm tầng, CaoSan NaN; TL lần đầu chỉ quét — cho thẻ mở hộp thoại hoặc sửa nhánh dòng lệnh). GHI CHÚ: C5-4
-  (`cong_vung.cjs` chưa lọc 20_ — file phiên báo cháy: chỉ báo, hoặc sửa 1 dòng nếu không ai đang sửa), C5-5 (`HUONG_DAN` mục 2 thiếu phân hệ "Tính PCCC"),
-  C5-6 (nút ? layer ống / nút Quét cũ), C5-7 (`19/README.md` xếp `PhienThuyLuc` sai hàng, thiếu ca thử). File chung ở cây chính: soát phiên khác có đang sửa không.
+- ~~D4~~ XONG 22/12 (xem trên).
 Xong đợt D ⇒ "Sau đợt C" dưới. **ĐỢT C: sửa theo chốt người dùng 18/12 tối** (nguyên ý + cách làm: `KE_HOACH_THUY_LUC.md` cuối mục 9.3, khối "NGƯỜI DÙNG CHỐT 18/12 tối").
 Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commit, push, sang phiên mới). Mã 19_ viết trong worktree (`git merge main` trước), merge như skill.
 - ~~C1~~ XONG (xem trên) — #4 + #5: `A_1 0,001108 ⇒ 0,01108` ở `08_BANG_TINH/thuy_luc/vi_du/mat_bang_so_bo.json`, `so_lieu_nha_may_nhua.json`,

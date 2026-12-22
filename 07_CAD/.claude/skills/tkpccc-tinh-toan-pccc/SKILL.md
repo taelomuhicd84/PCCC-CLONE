@@ -48,7 +48,7 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
 ## Bài học
 - Workflow nhiều agent hay chết 429 giữa chừng ⇒ việc sửa nhỏ giao 2 agent nền song song (bài giao rõ file sở hữu), phiên chính kiểm chứng + test tổng.
 - Agent song song không commit; phiên chính commit mốc sau khi test tổng đạt.
-- Tích hợp file chung XONG C5 19/12 (`KE_HOACH_THUY_LUC.md` 9.2): `20_Tinh_PCCC` KHÔNG vào build (lọc trong `build.bat` + glob 4 script thử); `build.bat` chép
+- Tích hợp file chung XONG C5 19/12 (`KE_HOACH_THUY_LUC.md` 9.2): `20_Tinh_PCCC` KHÔNG vào build (lọc trong `build.bat`, 3 script thử `.ps1` và `cong_vung.cjs`); `build.bat` chép
   `01_TRI_THUC_TINH` + `03_DU_LIEU_TINH` vào `Contents\tinh_toan` (`TimDuLieu` đọc bản chép TRƯỚC repo ⇒ sửa tri thức xong phải build lại mới thấy trong AutoCAD).
 - File chung có phần dở của phiên khác (vd `BangChinh.cs` `GhimPalette` 14/12) ⇒ commit riêng phần mình bằng blob: dựng file = `git show HEAD:<f>` + hunk của mình
   (script trong scratchpad), `git hash-object -w --path=<f> <tạm>`, `git update-index --cacheinfo 100644,<hash>,<f>`; phần dở để nguyên ngoài commit.

@@ -282,3 +282,9 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
   của từng tủ, 2 081 mạng họng riêng ½ Q có PB_VT đủ cho mọi tủ (bất biến của bộ quét sửa theo cách chọn tủ mới, `them.cs` `SoatTuRieng`).
 - Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212f`): build OK; `thu_tinh_toan` **1927 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` 387 DAT,
   đúng 5 LOI có sẵn, 5 bỏ qua. 51 đột biến: 48 đỏ, 3 không đổi kết quả.
+
+## 2026-12-22 (máy HP) — D4: chữ trên palette, trợ giúp, tài liệu dùng (`0c41141`)
+- C5-2 … C5-7 + phần sót của C12-5 (từng dòng: `REVIEW_THUY_LUC.md` mục 8). Không đổi phép tính, không đổi cách chạy lệnh.
+- Bộ quét loạt báo lệch 107 + 159 lượt ở loại `nt`: không phải lỗi mã, bất biến cũ hết đúng sau D3. Thay bất biến, chạy lại 0 lệch (2 369 lưới chung / giải mạng, 2 081 lưới mạch họng riêng ½ Q).
+- C5-3 chọn sửa chữ: bảng tầng nhập ở cửa sổ chưa gắn với bản vẽ nào trước lần quét đầu, lấy nó làm mặc định cho lệnh có thể áp khung tầng của bản vẽ khác.
+- Test tổng (log `%TEMP%\tt_test_tong_2212g`): build OK; `thu_tinh_toan` 1927 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua. `thu_gui` lần 1 một LOI (lần gọi đếm qua MCP trả rỗng, chập chờn như hôm trước), chạy lại TAT CA DAT (28).

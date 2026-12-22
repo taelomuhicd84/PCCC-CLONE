@@ -298,3 +298,17 @@ Trước khi chạy đặt `TKPCCC_DU_LIEU` = gốc repo, `TKPCCC_TT_DIR` = thư
 51 đột biến: 48 đỏ, 3 không đổi kết quả. Số đo ½ Q / giải mạng: `01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8.1.
 Quét ngẫu nhiên trên mã D3: mọi kiểu ở bảng mục 5, 0 lỗi nội bộ, 0 sai bất biến. Kiểu `nt` đổi bất biến cho mạch họng RIÊNG dạng ½ Q: tủ chọn theo giải mạng nên "nhiều tủ = lớn nhất của từng tủ"
 không còn đúng (bản cũ báo 107 mạng); bất biến đúng là PB_VT đủ cho MỌI tủ tính theo giải mạng: 2 081 mạng, 0 thiếu.
+
+## 8. Đợt D, việc D4 (22/12): chữ trên palette, trợ giúp, tài liệu dùng (`0c41141`)
+
+| Mã | Xử lý |
+|---|---|
+| C5-2 | `DS_LENH`, `HUONG_DAN_SU_DUNG.md`: `PCCC_TT_NGUON` Enter = giữ nguồn đang dùng |
+| C5-3 | sửa CHỮ, giữ cách chạy: thẻ "Quét thủy lực" ghi rõ hỏi lại bảng tầng, quét xong mở cửa sổ bấm Tính; thẻ "Thêm tầng" ghi rõ thêm vào bảng tầng của cửa sổ. Không lấy bảng tầng đang có làm mặc định: trước lần quét đầu plugin chưa biết bảng đó nhập cho bản vẽ nào, dùng lại có thể áp khung của bản vẽ khác |
+| C5-4 | `cong_vung.cjs` lọc `20_Tinh_PCCC` như `build.bat` và ba script thử |
+| C5-5 | hướng dẫn mục 2 có đủ 9 phân hệ |
+| C5-6 | nút ? mục 2: điều kiện nút Quét, 7 câu hỏi ghi đè bảng tầng, luật nhận layer ống đúng như mã |
+| C5-7 | `README.md`: `PhienThuyLuc`, `KGhiChu` về hàng lõi thuần; đường tìm dữ liệu; đủ file ca thử |
+| C12-5 (sót ở D3) | câu "khác web ở đâu" còn sai ở dải vàng trang Tính nhanh và ba dòng nút ? ⇒ gom vào một hằng `TrinhBayTs.KHAC_WEB` (đổi MPa ra m; Q ngoài nhà), thuyết minh và dải vàng cùng đọc |
+| Ghi chú nút ? | ngoại lệ khi lật gương: vùng tự động chỉ 1–2 đầu có lượt gấp gần 4 lần (quét loạt D3) |
+| Bộ quét loạt | `quet/them.cs`: bất biến "nhiều tủ = lớn nhất từng tủ" sai từ khi D3 đổi cách chọn tủ ở mạch họng riêng có vòng (½ Q) ⇒ thay bằng "áp in ra đủ cho mọi tủ khi tính theo giải mạng" (`SoatTuRieng`) |
