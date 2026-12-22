@@ -1617,6 +1617,7 @@ chạy đủ 7.7, sửa lệch hợp đồng (ghi lại người sửa), review 
 | R14 | Mã thuần lỡ chứa chữ `Autodesk` (chú thích) ⇒ bị loại khỏi exe thử, lỗi biên dịch khó hiểu | `thu_tinh_toan.ps1` in danh sách file bị loại; review kiểm |
 
 ### 9.2 Việc tích hợp file chung (MỘT commit riêng, khi phiên báo cháy rảnh)
+**ĐÃ LÀM C5 19/12** (`06ed59a` trên `main`): mục 1–5, 8, 10 xong; 6 không cần; 7 để sau; 9 giữ nguyên. Thêm ngoài danh sách: `build.bat` + glob biên dịch của `chay_thu`, `thu_mcp`, `thu_ban_quyen`, `bien_dich_thu` bỏ `20_Tinh_PCCC` (#13); trang "Tính PCCC" = lưới thẻ `BangTienIch` (`PhanHe.TINH_PCCC`, 8 thẻ); `HUONG_DAN_SU_DUNG.md` 4.8.
 1. `05_NEN_TANG/cad/Lenh.cs` `DS_LENH`: 8 dòng `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_SODOKG`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`,
    `PCCC_TT_GHIK` (thêm ở C3 19/12) (tên, việc, cách dùng).
 2. `TKPCCC.bundle/PackageContents.xml`: 8 `<Command Local="…" Global="…"/>` ⇒ hết 8 cảnh báo `kiem_lien_ket`.
