@@ -72,7 +72,10 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        sát mép tường"). Karaoke HA1 T1 phòng KT nước 9,52 gồm thang CT2 (máy 6,12).
    (i) Câu (i): phòng mở thẳng ra khu thang không tường ngăn, khu thang thuộc tầng lửng / thông tầng ⇒ ranh phòng theo nét GẦN NHẤT của mũi tên thang; khu
        thang không vùng ở tầng này, vùng đặt ở tầng lửng tại vị trí đó (L5 (b) dưới, "lí do xem lại train về sảnh"). Nhà phố T1 P.101 8,30 cắt ở x 23722.
-       Cách máy áp (16/12, ĐỀ XUẤT của Claude, chờ người dùng xác nhận câu (m) `train_vung_khoi_cung.md` mục 6; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
+       [Câu (m) TRẢ LỜI 22/12 tối: xem thang đi tới tầng mấy, bỏ khu thang ở mọi tầng thang đi qua (`cua_thang_khu.md` mục Thang). Ranh và khoang không vùng như
+       dưới giữ nguyên; điều kiện (4) một nét khuất không phải bằng chứng "phía trên trống", chỉ còn để phân biệt với kho dưới thang. Muốn bỏ hay nới (4) phải
+       chấm lại 8 bản và ca Hoàng Anh 2 T1 CT3.]
+       Cách máy áp (16/12, đề xuất của Claude; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
        chạy từng tầng nên máy không thấy ô X tầng trên; nhận "khu thang dưới khoảng thông tầng" khi ĐỦ cả: (1) vế = dãy ≥ 4 nét bậc (`BacThang`); (2) mũi
        tên ở MỘT đầu vế (≥ 2 nét ngắn 0,05–0,4 m xiên 15–75° so phương vế, hai chiều xiên, trong bề ngang bậc, cách nét bậc đầu ≤ 0,5 m) = đầu trên;
        (3) nét bậc đầu trên kéo hai phía theo phương bậc chạm khối cứng (≤ 6 m) và phía ngoài đầu trên là sàn trống (phòng mở thẳng ra khu thang);
@@ -125,6 +128,10 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
          dừng ở miệng.
        - 22/12 tối (câu 1 vòng 4, bếp Hưng Hòa một vùng 49,84 m², Hoàng Gia T5 31,92 m²): "đúng". Câu 3 (hai góc chữ L lệch nhau quá một bề dày tường, giữa để trống;
          ảnh `n2`): "hai vùng", tách ở chỗ hở (mã CHƯA, đang làm ở vòng sửa 4).
+       - 22/12 ~21:25 (Hoàng Gia T3, T4, hành lang dưới bị máy chẻ ở hộp PCCC): "Hộp PCCC chỉ là 1 lõm vừa đủ để tủ chữa cháy vách tường cho nó không lồi ra khỏi tường thôi,
+         vậy nên tại vị trí đó bạn phải mặc định là như tường á, tường nối thẳng qua nhau luôn và bỏ trống vùng hộp chữa cháy đó." ⇒ HỘP PCCC LÀ TƯỜNG: miệng hộp khép thẳng
+         theo mặt tường, trong hộp không vùng và không thuộc phòng hay hành lang; góc hộp KHÔNG bắc cầu ra phòng, ra hành lang. Nhận theo hình (hốc nông sát tường hoặc bọc cột),
+         chữ "PCCC" chỉ là gợi ý. Thắng ngoại lệ HỘP BỌC CỘT ở điều 1 dưới đây (mã CHƯA, đang làm ở vòng sửa 4).
        CÁCH MÁY HIỂU (ghép các lời trên; người dùng xác nhận 22/12 tối, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
        trống thì theo 01/12 và 15/12 (gộp). Người dùng nói khác thì đổi điều 2 dưới đây.
        MÁY NHẬN HÌNH (mọi trị số dưới đây do MÁY đặt, đổi được khi có bản mẫu; mã `DungCau`). Mặc định là KHÉP, chỉ nhận ra MỘT hình để gộp:

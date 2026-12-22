@@ -79,6 +79,8 @@ THAY 12/12 (người dùng): phần đọc nét (mục 1, 2: cờ PHU, PHUL, GOP
   bên cạnh khoang là vùng hành lang riêng (chiếu vùng thông tầng tầng trên xuống: XT=<kq tầng trên>.json; chỉ chiếu hộp X là thiếu thang + kho).
 - Ô X ở TẦNG TRÊN có chữ "LAN CAN" sát mép (≤ 1,5 m) = sân thượng / mái của tầng đang xét, KHÔNG phải lỗ thông tầng ⇒ tầng dưới giữ vùng
   (11/12 KS Hoàng Gia: T4 bị bỏ 145,66 + 20,57 m² phòng ngủ dưới sân thượng T5) (cờ XLC).
+  [SỬA 22/12, người dùng trả lời: 145,66 là SÂN THƯỢNG tầng 4 hở trời, không phải phòng ngủ ⇒ KHÔNG vùng; 20,57 là P. kỹ thuật có tường, cửa riêng ⇒ giữ.
+  Dưới ô X tầng trên: phần sàn trống bỏ, phòng có tường và cửa giữ. Luật: `cua_thang_khu.md` mục Thang, gạch HỞ TRỜI.]
 - Ô X không có sàn tầng trên ⇒ không vùng và cắt khỏi phòng; ô X ở mọi tầng ⇒ không vùng; ô X cỡ giếng (≤ 4 m, ≤ 12 m²), dài hẹp, > 300 m² ⇒ không vùng.
 
 ## 7. Ngoài nhà, sân, thềm
