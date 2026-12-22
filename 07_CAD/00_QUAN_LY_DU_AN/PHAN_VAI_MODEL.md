@@ -1,5 +1,10 @@
 # Phân vai model + chia phiên cho việc CAD — người dùng duyệt 02/12/2026
 
+**CẬP NHẬT 22/12/2026 (người dùng dặn: "Tôi chuyển đổi toàn bộ khâu nào liên quan fable 5.2 thì đổi sang opus 5.6 effort max ultracode nha"; THẮNG mọi chỗ còn ghi
+Fable trong file này và trong runbook cũ).** CHẾ ĐỘ OPUS là mặc định: điều phối việc sửa mã, thiết kế luật, kiểm chéo, review mốc (`cad-review`) chạy Opus 5.6 · max,
+kiểu ultracode (Workflow nhiều agent song song + bước bác bỏ; `accoreconsole` vẫn một tiến trình một lúc). Không chờ hạn mức "Weekly · Fable" nữa. Chỉ dùng Fable khi
+người dùng nói "dùng lại fable".
+
 Model + effort của từng agent: nguồn duy nhất vẫn là frontmatter `07_CAD/.claude/agents/*.md`. File này ghi CÁCH CHIA PHIÊN và lý do;
 mục 3 đã áp 02/12. Đóng gói: skill `tkpccc-chia-phien` (`.claude/skills/tkpccc-chia-phien/`: luật chung phiên con, mẫu runbook). Runbook của mốc đang làm: `PHIEN_TRUONGHOC.md` (cùng thư mục).
 
@@ -36,11 +41,11 @@ Kiểm chứng 02/12: runbook đã thử bằng 2 agent đọc lạnh (Sonnet đ
 ## 2. Bảng phân vai (dự án 07_CAD)
 | # | Việc | Phiên / agent | Model · effort | Vì sao |
 |---|---|---|---|---|
-| 1 | Phiên điều phối = prompt duy nhất của người dùng: xếp cấp, lập runbook + sổ, tự mở từng phiên con, đọc sổ, mở bước kế (mục 6); cấp 0 làm luôn | phiên điều phối (mở suốt chuỗi; chỉ đọc sổ + tóm tắt báo cáo) | bằng hoặc cao hơn mọi phiên con: việc dùng plugin Opus 5.5 · high; việc sửa mã Fable 5.2 · high (chế độ OPUS: Opus 5.5 · max) | app chỉ cho mở phiên con có model + effort ≤ phiên mở nó; Sonnet dễ xếp sai cấp |
-| 2 | Thiết kế luật nhận dạng / thuật toán trước khi code (giả mã, ca dương + âm, câu hỏi người dùng) | phiên thiết kế | Fable 5.2 · high | sai ở đây mất 1–2 phiên Opus |
+| 1 | Phiên điều phối = prompt duy nhất của người dùng: xếp cấp, lập runbook + sổ, tự mở từng phiên con, đọc sổ, mở bước kế (mục 6); cấp 0 làm luôn | phiên điều phối (mở suốt chuỗi; chỉ đọc sổ + tóm tắt báo cáo) | bằng hoặc cao hơn mọi phiên con: việc dùng plugin Opus 5.5 · high; việc sửa mã Opus 5.6 · max | app chỉ cho mở phiên con có model + effort ≤ phiên mở nó; Sonnet dễ xếp sai cấp |
+| 2 | Thiết kế luật nhận dạng / thuật toán trước khi code (giả mã, ca dương + âm, câu hỏi người dùng) | phiên thiết kế | Opus 5.6 · max | sai ở đây mất 1–2 phiên Opus |
 | 3 | Điều tra gốc lỗi (DLL gỡ lỗi, log, raster), sửa mã C#, thêm ca chay_thu | `cad-lap-trinh` | Opus 5.5 · high (medium nếu sửa nhỏ) | nhiều lần gọi công cụ; Opus rẻ bằng nửa Fable |
-| 4 | Kiểm chéo nhẹ sau mỗi phiên code (đọc báo cáo + diff + ảnh, tối đa 2 lần chạy nhanh) | phiên kiểm chéo | Fable 5.2 · medium | khác model người viết; chỉ đọc nên rẻ |
-| 5 | Review mốc: phán đoán luật, soi mã, phá luật tối đa 3 ca | `cad-review` | Fable 5.2 · high (không có Fable: Opus 5.5 · max) | khâu khó nhất của dự án |
+| 4 | Kiểm chéo nhẹ sau mỗi phiên code (đọc báo cáo + diff + ảnh, tối đa 2 lần chạy nhanh) | phiên kiểm chéo | Opus 5.6 · max | cùng model người viết: phải là agent mới, tự đọc mã trước khi đọc báo cáo |
+| 5 | Review mốc: phán đoán luật, soi mã, phá luật tối đa 3 ca | `cad-review` | Opus 5.6 · max | khâu khó nhất của dự án |
 | 6 | Đo baseline, chạy lại chay_thu + thu_mcp độc lập, dựng lại bộ ảnh xem, build.bat, thu_gui | phiên kiểm máy | Sonnet 5.5 · low | máy móc, chạy lâu, ít suy luận |
 | 7 | Ghi TIEN_DO / LICH_SU / sổ phiên, commit, push (`tkpccc-xong-dau-muc`) | phiên đóng mốc | Sonnet 5.5 · medium | cần đúng số, không cần suy luận sâu |
 | 8 | Soát ảnh nhận diện theo luật | phiên soát ảnh (mốc nhỏ: gộp vào review mốc) | Opus 5.5 · high | đọc nhiều ảnh + luật |
@@ -50,8 +55,7 @@ Kiểm chứng 02/12: runbook đã thử bằng 2 agent đọc lạnh (Sonnet đ
 | 12 | Tìm chỗ dùng hàm, liệt kê file, kiểm đường dẫn | phiên đang mở, hoặc Haiku 5.5 · low | | rẻ nhất |
 | 13 | Đọc PDF dài / trang scan | Gemini CLI (`tkpccc-phoi-hop-model`) | — | tiết kiệm hạn mức Claude |
 
-Chế độ OPUS (người dùng nói "fable thay bằng opus", hoặc menu không có Fable): mọi việc Fable chuyển sang Opus 5.5 và tăng một nấc effort vì
-người kiểm cùng model với người viết mã: thiết kế xhigh, kiểm chéo high, review mốc max. "dùng lại fable" thì trở về. Runbook ghi chế độ đang
+Chế độ OPUS (mặc định từ 22/12): mọi việc Fable chuyển sang Opus 5.6 · max vì người kiểm cùng model với người viết mã. "dùng lại fable" thì trở về. Runbook ghi chế độ đang
 dùng ở dòng TRẠNG THÁI; prompt giữ nguyên, chỉ đổi model + effort (TỰ ĐỘNG: phiên điều phối đặt, mục 6; TAY: menu).
 
 ## 3. Đổi so với luật cũ (đã áp 02/12)
@@ -84,7 +88,7 @@ P1–P8 là MỘT runbook cho MỘT mốc (sửa nhận vùng trên truonghoc.dx
 |---|---|---|
 | 0 | Hỏi nhanh, sửa nhỏ 1 file, đọc kết quả | làm thẳng trong phiên đang mở; không runbook |
 | 1 | Dùng plugin / công cụ: phân vùng + rải thiết bị báo cháy một bản vẽ, chạy spec, bóc khối lượng | rải thiết bị: Sonnet low nhận vùng (plugin bước 1, `cad-ve`) → NGƯỜI DÙNG duyệt / sửa tay vùng → Opus high chia zone + lập spec (`cad-thiet-ke`) → Sonnet low vẽ (`cad-ve`) → Sonnet medium soát (`cad-kiem`). Vùng sai do plugin: sửa tay để dự án chạy tiếp + mở mốc cấp 3 sửa plugin. Điều kiện: AutoCAD mở bản vẽ, plugin đã nạp, MCP `cad` nối được |
-| 2 | Sửa / thêm tính năng mã vừa, không đụng lõi nhận dạng | Opus high code → Fable medium kiểm chéo → Sonnet medium kiểm độc lập + đóng mốc |
+| 2 | Sửa / thêm tính năng mã vừa, không đụng lõi nhận dạng | Opus high code → Opus 5.6 max kiểm chéo → Sonnet medium kiểm độc lập + đóng mốc |
 | 3 | Sửa lõi / luật nhận dạng / thuật toán rủi ro cao | đủ P1–P8 như `PHIEN_TRUONGHOC.md` |
 | 4 | Rà diện rộng: soát ảnh mọi bản vẽ mốc, review nhiều mốc, tra nhiều nguồn | một workflow ultracode nhỏ (≤ 5 agent), khi tuần còn nhiều |
 
@@ -118,7 +122,7 @@ và chỉ áp từ lượt sau, nên không dùng. Vì vậy phiên điều ph�
 | Việc | Chế độ FABLE | Chế độ OPUS |
 |---|---|---|
 | Dùng plugin (phân vùng, rải thiết bị, vẽ, bóc khối lượng), hỏi nhanh: cấp 0–1 | Opus 5.5 · high | Opus 5.5 · high |
-| Sửa / thêm mã plugin: cấp 2–3; hoặc chưa rõ cấp | Fable 5.2 · high | Opus 5.5 · max |
+| Sửa / thêm mã plugin: cấp 2–3; hoặc chưa rõ cấp | Fable 5.2 · high | Opus 5.6 · max |
 
 Prompt (nhãn đầu ghi đúng model + effort đã chọn, để phiên điều phối biết mức của mình):
 ```text
@@ -137,7 +141,7 @@ Muốn chạy TAY thì thay câu "Chạy TỰ ĐỘNG …" bằng "Chạy TAY: l
    Commit runbook (đúng file) trước khi mở phiên con, để phiên con không thấy cây bẩn.
 3. So mức: bước nào cần model / effort cao hơn nhãn của mình ⇒ dừng, báo người dùng đổi model + effort CỦA PHIÊN ĐIỀU PHỐI trong menu rồi gõ "chạy".
 4. Mở phiên con: `start_session` với `initiation: "user_asked"` (prompt người dùng đã yêu cầu tự mở), `context: "fresh"`, `use_worktree: false`,
-   `model` + `effort` theo nhãn / bảng chế độ của runbook (id: `claude-fable-5-2`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`;
+   `model` + `effort` theo nhãn / bảng chế độ của runbook (id: `claude-fable-5-2`, `claude-opus-5-6`, `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`;
    phiên con tự dừng ở cổng nếu sai model), `name` `<mốc>-p<n>`, `title` "P<n> <mốc> · <model> <effort>", `prompt` = NGUYÊN VĂN prompt mục A
    đọc lại từ file lúc mở (P1 có thể đã sửa; dòng trả lời câu hỏi P1: "theo đề xuất"), `background` = 2–3 câu: mốc, đường dẫn runbook, sổ.
    Bước song song (vd P1 ∥ P2) mở trong CÙNG một lượt. Ghi `<thư mục mốc>/dieu_phoi.md` một dòng mỗi lần mở / nhắn lại: giờ, bước, id phiên,
