@@ -1863,6 +1863,18 @@ public class Thu10_MangOng
             B b = MangHaiTu(-1); b.dq.Nguon = null; b.dq.UngVienNguon.Clear(); b.dq.UngVienNguon.Add(new double[] { 0, 0, 0 }); b.dq.UngVienNguon.Add(new double[] { x, 0, 0 });
             kq = Tinh(b, DvRv(null, false), out m); k.Dung("G9o hai block cum van cach " + x + " m", kq.Loi.Count == 0 && CoChu(m.CanhBao, "cụm van như nhau") == (x > 3), Loi(kq) + string.Join(" | ", m.CanhBao.ToArray()));
         }
+        // --- khai họng RIÊNG mà tủ vẽ trên ống sprinkler (PB thấp hơn thật) ⇒ cảnh báo; tủ có ống riêng tách từ nguồn thì không. Tủ rời nguồn không bị bỏ im lặng
+        {
+            HongTl h = HongRv(0.2); h.Rieng = true; kq = Tinh(MangHaiTu(2), DvRv(h, false), out m); string cb = kq.CanhBao.Find(delegate(string s) { return s.StartsWith("Khai mạch họng RIÊNG"); }) ?? "";
+            k.Dung("G9o khai rieng, tu tren ong sprinkler: canh bao ca hai tu", cb.Contains("2 tủ") && cb.Contains("TUA") && cb.Contains("TUB"), Loi(kq) + string.Join(" | ", kq.CanhBao.ToArray()));
+            B b = MangHaiTu(-1); b.Ong(0, 0, 0, 0, -30, 50); TuTen(b, 0, 0, -30, "TR"); kq = Tinh(b, DvRv(h, false), out m);
+            k.Dung("G9o khai rieng, ong hong tach tu nguon: khong canh bao", kq.Loi.Count == 0 && m.Nut[kq.TuHong].Handle == "TR" && !CoChu(kq.CanhBao, "Khai mạch họng RIÊNG"), Loi(kq) + string.Join(" | ", kq.CanhBao.ToArray()));
+            foreach (bool roi in new bool[] { false, true })
+            {
+                b = MangHaiTu(0); if (roi) { b.Ong(0, 100, 50, 110, 50, 50); TuTen(b, 0, 110, 50, "TROI"); } kq = Tinh(b, DvRv(HongRv(0.2), false), out m); cb = kq.CanhBao.Find(delegate(string s) { return s.Contains("KHÔNG được tính"); }) ?? "";
+                k.Dung("G9o tu roi nguon: " + (roi ? "canh bao" : "khong co thi khong bao"), kq.Loi.Count == 0 && (roi ? cb.StartsWith("1 tủ họng") && cb.Contains("TROI") : cb == ""), Loi(kq) + string.Join(" | ", kq.CanhBao.ToArray()));
+            }
+        }
         // --- cao độ gốc lớn (Đà Lạt 1500 m), giải mạng có đoạn Q ≈ 0: từng báo "lỗi nội bộ: cân bằng khối lượng lệch 1E-9"; kết quả như đặt gốc 0
         {
             string sai = ""; double lech = 0; int so = 0;

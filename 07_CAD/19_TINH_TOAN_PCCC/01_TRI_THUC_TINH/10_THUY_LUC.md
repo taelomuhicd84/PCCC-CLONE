@@ -294,6 +294,7 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
 - Tủ bất lợi c*: họng CHUNG mạch ⇒ mỗi tủ nối nguồn là MỘT trường hợp tính đủ từ vùng tính tới bơm, lấy tủ cho PB LỚN NHẤT; bơm lấy Qbom lớn nhất, PB lớn nhất của
   mọi trường hợp [KBT:58] (PB, Qbom các tủ nặng nhất ghi ở Ghi chú thuyết minh). Không chọn theo tổn thất riêng của họng được: ống từ nút rẽ về nguồn mang Q_sprinkler + QVT.
   Họng RIÊNG mạch ⇒ tủ cho PB_VT lớn nhất: `R_c = PVT_tủ + Σ_{đường c→nguồn}(a·QVT² + dz)` cộng cục bộ và cao độ nguồn của chính mạch đó (mỗi tầng có thể một mạch).
+  Tủ không nối nguồn nào trong khi tủ khác có nối ⇒ không được tính, CẢNH BÁO nêu tên.
   Cả n_t tia lấy ở c* (thiên an toàn — QUY ƯỚC đơn giản hoá so với H.2.11 CT2
   "Số tia nước từ mỗi tủ không được lớn hơn 2" và gạch 3 "2 tia phun từ 2 tủ chữa cháy khác nhau" `[C74]`).
 - Họng CHUNG mạch: tại nút rẽ j, `P_j = max(P_sprinkler(j), P_họng(j))` — "Vì không thể có hai áp suất khác nhau tại một điểm, nên lấy giá trị áp suất lớn hơn" (B.2.11.3
@@ -309,7 +310,7 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
   vùng dời đều thêm ΔP_họng, lưu lượng đầu giữ nguyên (như giải mạng) — QUY ƯỚC plugin, không phải điều khoản: B.2.11.3 viết tiếp là tăng lưu lượng nhánh áp nhỏ hơn
   theo `√(Pa/P'a)`; plugin theo [KBT:41] `[K7]` (áp lấy max, lưu lượng họng cộng từ nút rẽ về bơm). K6 xét áp đầu đã cộng số lớn hơn trong ΔP_họng và PB − PB_sprinkler (họng riêng cùng bơm cũng vậy). Áp tại van c* (5.2.23) = `P(j) − Σ(a·QVT² + Δz)` trên nhánh c* → j.
 - Họng RIÊNG mạch: ống sprinkler chỉ mang Q_CT, vùng tính và PB_sp y như khi không có họng; mạch họng tính riêng từ nguồn họng; PB = max(PB_sp; PB_VT) + CẢNH BÁO "nếu bơm riêng
-  thì xét riêng cột áp".
+  thì xét riêng cột áp". Khai RIÊNG mà tủ lại vẽ rẽ từ ống đang cấp đầu phun ⇒ CẢNH BÁO: ống đó thật ra mang cả hai lưu lượng [KBT:25], PB tính ra thấp hơn thật (mạng thử: thấp 7–18 %).
 
 ### Bước 9 — Đường về bơm (số trục)
 Mỗi dòng thẻ Về bơm: `Q_d = Q_nguồn` nếu 1 trục hoặc đoạn "cả Q"; `Q_d = Q_nguồn/2` nếu 2 trục ("mỗi trục mang ½ lưu lượng ... chỉ đoạn ống góp sát bơm mang cả lưu lượng"
@@ -395,7 +396,7 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
   - v > 10 m/s ⇒ tăng DN đúng đoạn đó (thẻ Đoạn ống).
   - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].
   - PB > 1 MPa hoặc áp bộ điều khiển > 1 MPa ⇒ giảm áp, chia vùng, tăng DN đường về bơm.
-  - Đoạn thiếu DN ⇒ thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn; đầu lẻ ⇒ kiểm vị trí đầu / TL_DS_DAU; phần mạng rời ⇒ nối ống hoặc ống đứng (`PCCC_TT_ONGDUNG`).
+  - Đoạn thiếu DN ⇒ thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn; đầu lẻ ⇒ kiểm vị trí đầu / TL_DS_DAU; phần mạng rời, tủ họng không nối nguồn ⇒ nối ống hoặc ống đứng (`PCCC_TT_ONGDUNG`).
   - Họng > 0,4 MPa (chung) / > 0,45 MPa ⇒ van giảm áp tại tủ hoặc tách mạch họng.
 
 ## 7. Ví dụ tính tay (dùng làm ca thử)

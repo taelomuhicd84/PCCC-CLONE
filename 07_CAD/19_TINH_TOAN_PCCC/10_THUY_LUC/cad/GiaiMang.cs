@@ -55,7 +55,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // họng
             HongTl hg; bool chung; double qvt = 0, pvt = double.NaN;
             int cStar = -1; bool tuAo; double rCStar = double.NaN; int nguonCStar = -1;
-            List<KeyValuePair<double, List<int>>> dsTu = new List<KeyValuePair<double, List<int>>>();   // chung mạch: {cột áp chỉ có QVT; đường tủ → nguồn} mọi tủ, giảm dần
+            List<KeyValuePair<double, List<int>>> dsTu = new List<KeyValuePair<double, List<int>>>();   // mọi tủ nối nguồn SPRINKLER: {cột áp chỉ có QVT; đường tủ → nguồn}, giảm dần
             double aNhanhAo = 0;
 
             public Bo(MangOng m, DauVaoMang dv)
@@ -251,7 +251,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (double.IsNaN(pvt)) return "Họng nước: áp tại họng chưa tính được (TL_HONG_P_LANG, TL_HONG_KP).";
                 // R_c = PVT + Σ(a·QVT² + dz) trên đường c → nguồn của nó. Họng riêng: tủ bất lợi c* = argmax PB_VT (HoanTat) — các mạch khác cao độ nguồn, khác tổn thất cục bộ
                 // nên R_c không đủ; chung mạch: MoiTu chọn theo PB
-                List<int> nguon = new List<int>(); double vtStar = double.NegativeInfinity;
+                List<int> nguon = new List<int>(); double vtStar = double.NegativeInfinity; HashSet<int> daNoi = new HashSet<int>();
                 if (chung) nguon.Add(src); else { nguon.Add(src); nguon.AddRange(m.NutNguonHong); }
                 foreach (int ng in nguon)
                 {
@@ -260,6 +260,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (NutMang n in m.Nut)
                     {
                         if (n.Loai != LoaiNut.Hong || double.IsInfinity(dist[n.Id])) continue;
+                        daNoi.Add(n.Id);
                         List<int> duong = new List<int>();
                         for (int v = n.Id; v >= 0; v = cha[v] < 0 ? -1 : m.Doan[cha[v]].Khac(v)) { duong.Add(v); if (v == ng) break; }
                         double r = pvt, ma = 0;
@@ -274,12 +275,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         }
                         double vt = r + HongBom.CucBo(dv, ma) + m.Nut[ng].Z / TriSoTl.M_MPA;      // PB_VT bỏ phần như nhau ở mọi tủ (về bơm, Z_B, P_H)
                         if (vt > vtStar) { cStar = n.Id; rCStar = r; nguonCStar = ng; vtStar = vt; }
-                        if (chung) dsTu.Add(new KeyValuePair<double, List<int>>(vt, duong));
+                        if (ng == src) dsTu.Add(new KeyValuePair<double, List<int>>(vt, duong));
                     }
                 }
                 dsTu.Sort(delegate(KeyValuePair<double, List<int>> a, KeyValuePair<double, List<int>> b) { int s = b.Key.CompareTo(a.Key); return s != 0 ? s : a.Value[0].CompareTo(b.Value[0]); });
-                bool coTuTrenBanVe = false;
-                foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.Hong) coTuTrenBanVe = true;
+                bool coTuTrenBanVe = false; List<string> roi = new List<string>();
+                foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.Hong) { coTuTrenBanVe = true; if (!daNoi.Contains(n.Id)) roi.Add(Ten(n.Id)); }
+                if (cStar >= 0 && roi.Count > 0) Bao(roi.Count + " tủ họng không nối " + (chung ? "nguồn sprinkler" : "nguồn nào") + ", KHÔNG được tính: " + KeTen(roi) + " (nối ống hoặc chọn lại nguồn).");
                 if (cStar < 0)
                 {
                     tuAo = true;
@@ -342,7 +344,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // shortcut: mỗi tủ giải lại trọn vùng (320 tủ, vùng nới 11 → 26 đầu ≈ 5 s); cần nhanh hơn thì chỉ giải tủ có nhánh nặng nhất trong các tủ cùng nút rẽ j
             KetQuaMang MoiTu(Func<KetQuaMang> giai)
             {
-                if (dsTu.Count <= 1) return giai();
+                if (!chung || dsTu.Count <= 1) return giai();
                 List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<string>> dsCb = new List<List<string>>(); List<string> dong = new List<string>();
                 foreach (KeyValuePair<double, List<int>> t in dsTu)
                 {
@@ -365,6 +367,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return tot;
             }
 
+            static string KeTen(List<string> ds) { return string.Join(", ", ds.Take(6).ToArray()) + (ds.Count > 6 ? ", …" : ""); }
+
             // K14 (H.2.15), từng tủ chung mạch: DN ống sprinkler nó rẽ vào = ống kế (về phía nguồn) sau nút đầu tiên trên đường tủ → nguồn có nước tới đầu phun BẤT KỲ, kể cả đầu ngoài vùng tính;
             // hai đường về nguồn dài bằng nhau (rẽ đúng giữa vòng) ⇒ DN nhỏ hơn
             void GhiDnTu(KetQuaMang kq)
@@ -384,6 +388,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
                     kq.DnTu.Add(new int[] { t.Value[0], dn });
                 }
+                if (!chung && kq.DnTu.Count > 0)
+                    Bao("Khai mạch họng RIÊNG nhưng " + kq.DnTu.Count + " tủ rẽ từ ống đang cấp đầu phun: " + KeTen(kq.DnTu.Select(delegate(int[] t) { return Ten(t[0]); }).ToList())
+                        + ". Ống chung thật ra mang cả hai lưu lượng nên cột áp tính ra THẤP hơn thật ⇒ chọn Mạch họng = Chung, hoặc vẽ ống họng tách từ nguồn.");
             }
 
             // qNho: Q_CT nhỏ nhất của các vị trí nút n đã thử. Vùng tự động xét đủ Q_yc theo số này: theo vị trí có PB lớn hơn thì số đầu của vùng đổi theo P lăng
