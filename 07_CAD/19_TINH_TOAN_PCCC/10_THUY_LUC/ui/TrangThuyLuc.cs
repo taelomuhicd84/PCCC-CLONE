@@ -843,20 +843,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ----- Đầu phun (K) -----
-        static string NguonK(string n)
-        {
-            switch (n ?? "")
-            {
-                case "xdata": return "XData";
-                case "thuoc_tinh": return "thuộc tính block";
-                case "chu": return "nhãn chữ sát đầu (đoán)";
-                case "ten_block": return "tên block (đoán)";
-                case "ghi_chu": return "ghi chú chung (đoán)";
-                case "nhap": return "Sửa tay (chưa ghi bản vẽ)";
-                default: return "mặc định TL_K";
-            }
-        }
-
         void NapK()
         {
             XoaHang(gK);
@@ -864,7 +850,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (dq == null) return;
             string dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo);
             gK.Columns[3].HeaderText = "K (" + ThamSoTl.DvKChu(PhienThuyLuc.DsThamSo) + ")";
-            double mot = Bang7336.DoiK(1, dvMa); // K dạng lõi của 1 đơn vị đang chọn
             List<string> thuTu = new List<string>();
             Dictionary<string, List<DauTho>> nhom = new Dictionary<string, List<DauTho>>(StringComparer.Ordinal);
             foreach (DauTho d in dq.Dau)
@@ -889,13 +874,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (!(double.IsNaN(d.K) && double.IsNaN(d0.K)) && !(Math.Abs(d.K - d0.K) <= 1e-9 * Math.Max(1, Math.Abs(d0.K)))) cungK = false;
                 }
                 string ten = rbDauK.Checked ? (d0.Ten ?? "") + " · " + d0.Handle : (khoa == "" ? "(không tên)" : khoa);
-                string chuK = !cungK ? "nhiều giá trị" : double.IsNaN(d0.K) ? "" : SoVn.VietGon(d0.K / mot, 4);
+                string chuK = !cungK ? "nhiều giá trị" : KGhiChu.HienK(d0.K, dvMa);
                 string chuLoi = !cungK ? "" : double.IsNaN(d0.K) ? "TL_K" : SoVn.VietGon(d0.K, 4);
                 string tg = string.Join(", ", new List<int>(tang).ConvertAll(x => x.ToString()).ToArray());
-                int r = gK.Rows.Add(ten, tg, ds.Count.ToString(), chuK, chuLoi, cungNguon ? NguonK(d0.NguonK) : "nhiều nguồn");
+                int r = gK.Rows.Add(ten, tg, ds.Count.ToString(), chuK, chuLoi, !cungNguon ? "nhiều nguồn" : d0.NguonK == "nhap" ? "Sửa tay (chưa ghi bản vẽ)" : KGhiChu.TenNguon(d0.NguonK));
                 gK.Rows[r].Tag = handle;
-                bool doan = !cungNguon || d0.NguonK == "" || d0.NguonK == "chu" || d0.NguonK == "ten_block" || d0.NguonK == "ghi_chu";
-                if (doan) ToO(gK.Rows[r].Cells[3], d0.NguonK == "" && cungNguon ? NEN_CAM : NEN_CAM_NHAT, "K đoán / mặc định — kiểm catalogue rồi nhập K");
+                bool doan = !cungNguon || d0.NguonK == "" || KGhiChu.LaDoan(d0.NguonK);
+                if (doan) ToO(gK.Rows[r].Cells[3], d0.NguonK == "" && cungNguon ? NEN_CAM : NEN_CAM_NHAT, "K đoán / mặc định — kiểm catalogue rồi nhập K; đúng K đang hiện thì gõ lại kèm đơn vị để xác nhận, vd 5,6gpm · 80lpm");
             }
         }
 
@@ -905,12 +890,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DataGridViewRow r = gK.Rows[e.RowIndex];
             List<string> handle = r.Tag as List<string>;
             if (handle == null) return;
-            string chu = O(r, 3);
+            string chu = O(r, 3), dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo);
             if (chu == "nhiều giá trị") return; // đi qua ô không sửa
             double k = double.NaN;
             if (chu != "")
             {
-                k = KGhiChu.DocNhap(chu, ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo));
+                k = KGhiChu.DocNhap(chu, dvMa);
                 if (double.IsNaN(k)) { ToO(r.Cells[3], NEN_DO, "\"" + chu + "\" không đọc được K: gõ số (đơn vị TL_K_DV) hoặc kèm đơn vị, vd 5,6gpm · 80lpm"); return; }
             }
             bool nhap = false, giong = true;
@@ -918,7 +903,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (handle.Contains(d.Handle))
                 {
                     if (d.NguonK == "nhap") nhap = true;
-                    if (double.IsNaN(k) ? !double.IsNaN(d.K) || d.NguonK != "" : !(Math.Abs(d.K - k) <= 1e-9 * Math.Max(1, k))) giong = false;
+                    if (double.IsNaN(k) ? !double.IsNaN(d.K) || d.NguonK != "" : !KGhiChu.GiuK(d, chu, k, dvMa)) giong = false;
                 }
             if (double.IsNaN(k) && !nhap) { if (!giong) HoanLai(MoLai); return; } // xoá ô mà chưa sửa tay: không có gì để trả, nạp lại số cũ
             if (!double.IsNaN(k) && giong) return;                               // đi qua ô / gõ lại đúng K cũ
