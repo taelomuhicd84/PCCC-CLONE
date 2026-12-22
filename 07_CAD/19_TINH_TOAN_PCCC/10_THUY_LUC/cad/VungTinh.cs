@@ -40,7 +40,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 nhom[t].Sort(delegate(int a, int b)
                 {
                     if ((a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
-                    int s = dist[a].CompareTo(dist[b]);
+                    int s = Math.Round(dist[a], 4).CompareTo(Math.Round(dist[b], 4));   // hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
                     return s != 0 ? s : a.CompareTo(b);
                 });
                 kq.AddRange(nhom[t]);
@@ -160,12 +160,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<int[]> cap; List<double> kc;
             CapKe(m, dau, out cap, out kc);
             for (int i = 0; i < cap.Count; i++)
-                if (kc[i] > lMax + 1e-9 || kc[i] < TriSoTl.KC_MIN - 1e-9)
+                if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
             List<string[]> dai = new List<string[]>();
             List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, cap), dai);
             for (int i = 0; i < khe.Count; i++)
-                if (khe[i] > lMax + 1e-9 || khe[i] < TriSoTl.KC_MIN - 1e-9)
+                if (khe[i] > lMax + TriSoTl.HOA || khe[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(dai[i][0] + "–" + dai[i][1] + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
             return kq;
         }
@@ -197,8 +197,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     DoanMang dm = m.Doan[s];
                     int v = dm.Khac(u);
+                    if (xong[v]) continue;
                     double nd = d + dm.L;
-                    if (nd < dist[v]) { dist[v] = nd; doanCha[v] = s; h.Them(nd, v); }
+                    // hai đường dài bằng nhau ⇒ qua nút chỉ số nhỏ = toạ độ nhỏ (DungDoThi.XuatMang)
+                    if (nd < dist[v] - TriSoTl.HOA || (nd <= dist[v] + TriSoTl.HOA && u < m.Doan[doanCha[v]].Khac(v))) { dist[v] = Math.Min(dist[v], nd); doanCha[v] = s; h.Them(dist[v], v); }
                 }
             }
         }

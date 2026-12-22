@@ -61,5 +61,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // quy ước plugin (không phải quy chuẩn)
         public const double TI_LE_DUNG = 0.7;   // đoạn |Δz| ≥ 0,7·L coi là đứng (PDĐ2)
         public const double BUOC_MAC_DINH = 3;  // a_n, a_d khi không đo được (mục 4.5)
+        public const double HOA = 1e-6;         // m, m²: hai chiều dài / diện tích tính từ toạ độ lệch nhau không quá mức này là bằng nhau (nhiễu số thực ở toạ độ VN2000 ≈ 1e-9)
     }
 }
