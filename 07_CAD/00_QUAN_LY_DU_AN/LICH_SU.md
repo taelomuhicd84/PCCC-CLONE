@@ -1639,3 +1639,4 @@ Người dùng gửi `lo.pdf` (2 trang ảnh scan, khung thép FR1, FR2 TL 1/150
 Chọn Python + ezdxf (không MCP): hiệu chỉnh theo 9 trục + cao độ (sai ≤ 1 px ≈ 40 mm), đo điểm ảnh, dựng theo kích thước ghi + bảng tiết diện,
 chồng hình lên scan soát 10 ảnh, DXF → DWG bằng accoreconsole, in PNG soát. Kết quả `12_KET_QUA/lo_khung/` (không commit).
 Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy trình gom thành skill `07_CAD/.claude/skills/tkpccc-pdf-scan-cad/` (runbook + 4 script đo/xem).
+- 22/12 ~12:00: mốc D CHƯA XONG. Cầu giả 3,87 m trường học hết (`OGocNet`, chưa commit), 3 bộ thử đạt; soát thêm bằng DLL ra CHẶN C1 (ô mở giữa hai góc chữ L không khép, hồi quy từ `b13d397`), đang sửa. `TU_VUNG.md` thêm `hop`, `canh_bao`. Chi tiết: `TIEN_DO.md` mục 22/12.
