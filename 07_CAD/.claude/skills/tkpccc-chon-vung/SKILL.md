@@ -86,7 +86,7 @@ xem "Bài học mốc C" và `TIEN_DO.md` mục "18/12 ~16:05".
 - Công cụ 8 bản: `sh 12_KET_QUA/KHOI_CUNG_12_12/moc_A/chay8.sh <tên> [gốc cây mã]` (tự chép kit vào `C:\TKPCCC_THU\b4`, số chuẩn `moc_A/ref16p/`,
   mọi bản phải "Y HET"). Đo trước / sau: hai ảnh chụp mã bằng `git archive <commit> -- ':(glob)07_CAD/**/*.cs' 03_DU_LIEU/... | tar -x -C <thư mục>`
   (không worktree, không đụng `.git` cây chung; `git apply` chạy được ngoài repo), "trước" = ảnh + `node moc_A/truoc.js` (chỉ Stopwatch).
-- `chay_thu.ps1` trên cây chung build cả `20_Tinh_PCCC/*/cad` chưa commit của phiên khác (mẫu `??_*\??_*\cad`): ra lỗi lạ thì chạy lại trên ảnh chụp
+- `chay_thu.ps1` trên cây chung build cả mã chưa commit của phiên khác (mẫu `??_*\??_*\cad`; riêng `20_Tinh_PCCC` đã lọc từ 19/12): ra lỗi lạ thì chạy lại trên ảnh chụp
   commit (biến `TKPCCC_DU_LIEU` = gốc repo để lấy bản vẽ thật) trước khi kết luận lỗi do mốc mình.
 - Số đo 18/12 (8 bản, 17 tầng, có `hop`): bản vá Y HỆT số 16p 8/8, trước = sau; dựng phòng cộng 13,1 s / 13,3 s (`ThuNet` 2,5 s, `DungNenKhoi` 9,1–9,3 s),
   lớn nhất trường học 7712 đối tượng 2,4 s. `KiemEsc` theo bộ đếm và lọc khung mọi cấp block không đổi số vùng, không làm chậm. Bảng ở `TIEN_DO.md` mục 18/12.

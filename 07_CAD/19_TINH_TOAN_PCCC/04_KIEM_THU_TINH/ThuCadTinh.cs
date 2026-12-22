@@ -1,7 +1,7 @@
 // DLL CHỈ CHO THỬ (thu_cad_tinh.ps1, accoreconsole): lệnh THU_TT_DUNG <ca> dựng bản vẽ thủy lực bằng mã (mm, INSUNITS 4) cho các ca 7.4 KE_HOACH_THUY_LUC,
 // đặt file ghi đè tham số TKPCCC_TT_THAMSO = <TKPCCC_TT_DIR>\04_KIEM_THU_TINH\ca\<ca>.json và xoá phiên (mỗi ca bắt đầu sạch).
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
-// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi).
+// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
@@ -42,6 +42,13 @@ namespace TKPCCC.ThuTinh
                     string h0 = PhienThuyLuc.DuLieu.Dau[0].Handle, ng = PhienThuyLuc.DuLieu.Dau[0].NguonK;
                     PhienThuyLuc.SuaK(new List<string> { h0 }, 4.0);
                     ed.WriteMessage("\n[THU] SUAK h=" + h0 + " nguon_cu=" + ng + " knhap=" + PhienThuyLuc.KNhap.Count);
+                    return;
+                }
+                if (ca == "KDAU")
+                {
+                    if (PhienThuyLuc.DuLieu != null)
+                        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau)
+                            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KDAU o={0:0.0},{1:0.0} nguon={2} k={3:F6}", d.X, d.Y, d.NguonK == "" ? "mac_dinh" : d.NguonK, d.K));
                     return;
                 }
                 if (ca == "TRANGTHAI")
@@ -295,14 +302,35 @@ namespace TKPCCC.ThuTinh
             Them(c);
         }
 
+        // chữ canh phải, đuôi tại (x, y): Position do AutoCAD tính = đầu trái chữ
+        void ChuPhai(double x, double y, string t)
+        {
+            DBText c = new DBText();
+            c.Height = 200; c.TextString = t; c.Layer = "0"; c.HorizontalMode = TextHorizontalMode.TextRight; c.AlignmentPoint = new Point3d(x, y, 0);
+            Them(c); c.AdjustAlignment(db);
+        }
+
+        void DauTt(string ten, double x, double y, string tag, string gt)
+        {
+            BlockReference br = ChenKhoi(ten, x, y);
+            AttributeReference a = new AttributeReference(new Point3d(x + 60, y, 0), gt, tag, db.Textstyle);
+            a.Height = 100;
+            br.AttributeCollection.AppendAttribute(a); tr.AddNewlyCreatedDBObject(a, true);
+        }
+
         // K (9.3 #9): TT1 bốn đầu — (0,-1500) có nhãn DText "K80" cách 283 mm (nhãn, vẽ ĐẦU TIÊN ⇒ Dau[0]); (0,-4500) block tên "SPRINKLER K115" (tên block);
-        // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500)
+        // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500).
+        // Nhánh x = 5000 (C3-4, C3-5): (5000,-1500) thuộc tính K = 80; (5000,-4500) thuộc tính TYPE = K115; (5000,1500) nhãn "K115 68°C" canh phải viết bên trái,
+        // điểm chèn chữ gần đầu (2600,1500) hơn — đầu này không ghi K ⇒ ghi chú chung
         void CaK()
         {
             Dau(0, -1500); Chu(200, -1300, "K80");
             ChenKhoi("SPRINKLER K115", 0, -4500);
             Dau(0, 1500); Dau(0, 4500); Chu(150, 4650, "K2");
             Ong(0, 0, 0, -1500, 25); Ong(0, -1500, 0, -4500, 25); Ong(0, 0, 0, 1500, 25); Ong(0, 1500, 0, 4500, 25);
+            DauTt("SPRINKLER A1", 5000, -1500, "K", "80"); DauTt("SPRINKLER A2", 5000, -4500, "TYPE", "K115");
+            Dau(5000, 1500); Dau(2600, 1500); ChuPhai(4800, 1600, "K115 68%%dC");
+            Ong(5000, 0, 5000, -1500, 25); Ong(5000, -1500, 5000, -4500, 25); Ong(5000, 0, 5000, 1500, 25); Ong(5000, 1500, 2600, 1500, 25);
             Ong(0, 0, 10000, 0, 50);
             Van(10000, 0);
             MText m = new MText();
