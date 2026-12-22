@@ -23,7 +23,9 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
 - `NN_*/cad/*.cs` ⇒ `TKPCCC.Cad.dll` (chỉ `acdbmgd` + `accoremgd`); `NN_*/ui/*.cs` ⇒ `TKPCCC.UI.dll`. C# 5. Lõi tính thuần (không `Autodesk.*`) để file riêng.
   `build.bat` tự gom `??_*\??_*\cad|ui`: thêm phép tính = thêm thư mục, không sửa build.
 
-## Test tổng (≈ 6 phút, chạy TUẦN TỰ, nên chạy nền)
+## Test tổng (≈ 7 phút, chạy nền)
+Một lệnh: `powershell -NoProfile -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-tinh-toan-pccc\scripts\test_tong.ps1 -W <worktree> -Log %TEMP%\tt_test_tong_<ngày> -Main <gốc repo cây chính>`
+(build, rồi `chay_thu` + `thu_mcp` SONG SONG, cuối in dòng LOI và số đếm). Trong lúc chờ không sửa file nào trong worktree.
 Từ C5 (19/12) `07_CAD\04_KIEM_THU\chay_thu.ps1` tự gọi `thu_tinh_toan.ps1` + `thu_cad_tinh.ps1` của 19_ (dòng `DAT/LOI 19_TINH_TOAN_PCCC thu_*.ps1` cuối log).
 Test tổng ở `<worktree>` với `$env:TKPCCC_DU_LIEU='<gốc repo cây chính>'`: `07_CAD\build.bat` (worktree tự bỏ `cai_dat`) · `chay_thu.ps1` · `thu_mcp.ps1` ·
 `thu_gui.ps1` (chỉ khi sửa giao diện, không có AutoCAD nào mở) · rồi ở cây chính `python -I 09_SCRIPTS/kiem_lien_ket.py`. Chạy nền một script PowerShell gọi lần lượt,
@@ -69,4 +71,10 @@ dòng `02_LUAT_TINH/LUAT.md` · ca thử `04_KIEM_THU_TINH/ThuNN_*.cs` (đáp s�
   KHÔNG chạy build / chay_thu / thu_mcp / thu_cad_tinh — phiên chính chạy test tổng nền một lần) + 1 kiểm chứng đối kháng; kết quả qua schema JSON. Chạm 429 ⇒ resume
   cùng run id (góc xong lấy cache). Lưu JSON + nguồn chương trình thử của reviewer vào `00_QUAN_LY_DU_AN/review_*` (scratchpad bị xoá) để phiên sửa dựng ca thử.
   `thu_tinh_toan.ps1` chạy song song an toàn (exe ở `%TEMP%\tkpccc_tt_<guid>`); `00_QUAN_LY_DU_AN/review_*` không có thư mục `cad`/`ui` nên build và test không gom các `.cs` thử đó.
+- Sửa bộ giải (D1, 22/12), năm cách kiểm bắt được lỗi mà ca tính tay không thấy: (1) một tính chất độc lập trên mạng ngẫu nhiên (nhiều tủ: PB = lớn nhất khi chỉ để TỪNG tủ); (2) cùng bản vẽ,
+  đổi thứ tự vẽ / đảo chiều / CẮT KHÚC / xoay / LẬT GƯƠNG / dời gốc ⇒ kết quả y nguyên (cắt khúc lộ mọi chỗ để nhiễu số thực chọn, lật gương lộ mọi chỗ "hoà nhau thì lấy theo toạ độ"; thử trên LƯỚI ĐỀU vét hết, mạng
+  ngẫu nhiên ít khi hoà); (3) tính lại bằng cách khác hẳn (Python; cộng lại từ bảng đã in); (4) đột biến từng dòng mã mới, dòng nào hỏng mà test vẫn xanh ⇒ thêm ca;
+  (5) TĂNG DẦN một số liệu vào (P lăng), xem PB có nhảy không: bắt được lỗi mà bốn cách kia bỏ sót. Bộ quét: `19/00_QUAN_LY_DU_AN/review_dot_d/quet/` (cách chạy: `REVIEW_THUY_LUC.md` mục 5).
+- Bẫy của bộ giải: so hai phương án ở GIỮA đường (tại nút rẽ) rồi bỏ một thì sai khi phần cộng sau đó khác nhau (20 % cục bộ, cao độ nguồn) ⇒ mang cả hai tới bơm rồi mới so; "hoà nhau" phải so có dung sai rồi phân xử bằng tính chất của chính mạng
+  (xa nguồn hơn, ống nhỏ hơn, `TrucHoa`), chỉ số nhỏ = toạ độ là bước cuối; gom phương án để bớt lần giải phải chứng minh tương đương trước; thử nhiều phương án thì tách cảnh báo từng phương án (`Rieng`) và lấy Qbom lớn nhất.
 - Mạng vòng (C4, KE_HOACH 4.3b): mọi khối vòng quy về cung + đoạn tương đương ⇒ mạng thành cây; ca vòng đơn G9/G9c/G9d/G9f là CỔNG hồi quy — lệch số ⇒ mã sai, không sửa ca.

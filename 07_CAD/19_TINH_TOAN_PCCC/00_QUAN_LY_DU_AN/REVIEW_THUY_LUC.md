@@ -223,3 +223,45 @@ Test tổng cùng mã (log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 32
 
 Điều reviewer CHƯA kiểm (tóm): thẻ Đầu phun (K) và hộp thoại chưa chạy trên AutoCAD thật; GHIK nhánh layer khoá / Undo; INSUNITS ≠ 4 cho nhãn K;
 sơ đồ không gian khi đoạn có 2 dòng KqDoan (cung + "/2"); mạch họng riêng + nhiều tủ dưới E; > 16 tổ hợp mới thử 2 mạng (khớp vét cạn).
+
+## 5. Đợt D, việc D1 (22/12): sửa C4-1 … C4-7 + lỗi có từ trước tìm được khi kiểm chứng
+
+Chi tiết từng phát hiện: `review_dot_d/d1_vong1.json` (3 góc, mã `5ca5dd2`), `d1_vong2.json` (2 góc, mã `776ea73`), `d1_vong3.json` (2 góc, mã `3f975ea`).
+| Mã | Mức | Xử lý |
+|---|---|---|
+| C4-1 … C4-7 (mục 4) | 1 CHẶN, 1 NÊN SỬA, 5 GHI CHÚ | sửa ở `5ca5dd2`, ba vòng kiểm chứng xác nhận |
+| 1A-1 = 1C-1 (có từ trước) | CHẶN | tủ bất lợi chọn theo R_c ⇒ mỗi tủ một trường hợp, lấy PB lớn nhất (`776ea73`, `3f975ea`; ca G9l) |
+| 1A-2, 1B-1, 1B-2, 1B-6 | NÊN SỬA / GHI CHÚ | Qbom lớn nhất của ứng viên n; tách cảnh báo từng phương án; vùng tự động; `776ea73` |
+| 1C-2 … 1C-8, 1C-10, 1B-3, 1B-5 | NÊN SỬA / GHI CHÚ | thuyết minh, K6, K14, ca thử; `776ea73` |
+| 1A-3, 1C-9 | GHI CHÚ | ½ Q có thể thấp hơn giải mạng: ghi số đo ở `10_THUY_LUC.md` mục 8; cảnh báo trong plugin ⇒ D3 |
+| 1A-4 | GHI CHÚ | GGA không hội tụ ở vài mạng cực đoan ⇒ D3 |
+| 1C-11 … 1C-18 | GHI CHÚ | `KE_HOACH_THUY_LUC.md` cập nhật 22/12 |
+| 2A-1 (có từ trước) | CHẶN | họng riêng khác tầng ⇒ chọn tủ theo PB_VT; `3f975ea`, ca G9n |
+| 2A-2 … 2A-8, 2B-P1 … P3, 2B-T7, 2B-T8, ca thử thiếu | NÊN SỬA / GHI CHÚ | sửa hết ở `3f975ea` (từng dòng: `d1_vong2.json`, trường `xu_ly`) |
+| 2A-9 | GHI CHÚ | giữ: chỉ xảy ra khi sai đơn vị bản vẽ, đã có chặn ở `DungDoThi` |
+| 3A-1, 3A-3, 3B-4, 3B-6, 3B-13 … 3B-15 | NÊN SỬA / GHI CHÚ | sửa ở `ded44e5` (D1f), ca G9p |
+| 3A-2 | NÊN SỬA | mạch họng RIÊNG có vòng: tính một đường mang cả QVT, PB_VT cao hơn thật tới 2,23 lần (thiên an toàn) ⇒ D3 |
+| 3A-4 … 3A-6, 3B-1 … 3B-3, 3B-5, 3B-12 | NÊN SỬA / GHI CHÚ | sửa ở `ed7f27d` (D1d), `b3348c9` (D1e), ca G9o |
+| 3B-7 … 3B-11 | NÊN SỬA | ca thử thiếu ⇒ nhóm G9p (43 ca) |
+| tự tìm sau vòng 3 (có từ trước) | NÊN SỬA | cắt khúc ống đổi PB ở lưới, vòng đều ⇒ `TrucHoa`, dung sai (`415bebf`, D1g; ca G9q) |
+| 3B-16 | GHI CHÚ | kế hoạch đã sửa; khoá `pnguon` / `pj` của KQ.json giữ nguyên (chưa nơi nào đọc) |
+
+Vòng 3: bộ tính độc lập viết riêng bằng Python khớp plugin ≤ 6e-11 ở hơn 8 000 lượt (cây, một vòng ½ Q, giải mạng, vùng tự động, nhiều tầng, họng chung và riêng); 22 phát hiện, 0 CHẶN. Sửa ở D1d, D1e, D1f,
+trừ 3A-2 (mạch họng riêng có vòng, thiên an toàn) ⇒ D3 (từng dòng: `review_dot_d/d1_vong3.json`, trường `xu_ly`).
+
+**Bộ quét ngẫu nhiên** `review_dot_d/quet/` (không nằm trong bộ thử thường): `powershell -ExecutionPolicy Bypass -File bd.ps1` ⇒ `%TEMP%\tt_quet\quet.exe` (`-G19 <thư mục 19_>` để quét bản khác).
+Trước khi chạy đặt `TKPCCC_DU_LIEU` = gốc repo, `TKPCCC_TT_DIR` = thư mục `19_TINH_TOAN_PCCC`. Lệnh: `quet.exe <kiểu> <hạt đầu> <hạt cuối> [thêm]`; mỗi lần đổi hạt, hạt cũ đã xanh không nói lên gì.
+| Kiểu | Kiểm |
+|---|---|
+| `1 a b <tủ thêm>` | đa giác, nhiều tủ: PB, Qbom = lớn nhất của từng tủ; bất biến `SoatTu`; K14 so với cách tính bằng hai đường rời nút |
+| `2 a b` | vùng tự động nhiều tủ: như trên, mỗi tủ vùng riêng; PB hai đường tính lại từ bảng NÚT / ĐOẠN đã in |
+| `3 a b` · `10 a b` · `11 0 0` | ½ Q so với giải mạng: phía thấp hơn · phân bố · hệ lưới |
+| `12 a b <tủ thêm>` | bơm chọn theo tủ nặng nhất, lấy nước ở tủ khác: lưu lượng đầu thật so với Q_CT đã tính (K1) |
+| `14 a b` | tăng dần P lăng: PB không giảm, không tăng nhanh hơn P lăng |
+| `16 a b` | họng riêng: vùng, Q_CT, PB_sp y như mạng không họng |
+| `nt a b` | nhiều tầng, ống đứng, vòng chỉ có họng, mạch riêng, đường về bơm, K / cao độ lẫn lộn |
+| `ve a b <0\|1\|2\|3>` · `xoay a b <xa mm>` · `15 a b <xa mm>` · `9 nx ny phần dn dx dy` | xáo thứ tự / đảo chiều / cả hai / cắt khúc + cả hai · nhà xoay ở toạ độ xa · lưới xoay · soi gương |
+| `cat a b <số dòng in>` | cắt khúc mọi ống ở chỗ bất kỳ + xáo thứ tự, đảo chiều: 4 lĩnh vực mạng × 3 cách tính. Bỏ qua mạng có ống vẽ chồng hoặc chỗ rẽ gộp nút (cắt khúc làm đổi chính mạng ống) |
+| `nho nx ny <bước> [lat]` · `vnho nx ny <bước> [lat]` | lưới đều nx × ny nút · vòng đơn đều nx × ny ô: VÉT mọi cách đặt đầu, chỗ cấp nguồn, vị trí tủ; mỗi ống liền so với hai khúc, hoặc (`lat`) so với bản lật gương |
+| `lat a b <số dòng in>` | lật gương ba kiểu, 4 lĩnh vực mạng (cây, vòng, lưới, nhiều tầng) × 3 cách tính: đếm lượt đổi, mức đổi lớn nhất |
+| `20 0 0` · `t 0 0` | diện tích vùng ở toạ độ lớn · thời gian |

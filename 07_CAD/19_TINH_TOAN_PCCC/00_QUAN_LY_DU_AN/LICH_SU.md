@@ -225,3 +225,35 @@ modeless dùng `CuaSoCad20` ở 3 file gỡ hẳn (đã gỡ ở C5, không áp 
   nguyên văn [C81]–[C85] đúng; 8 lệnh khai đủ, khớp `[CommandMethod]`; bộ lọc 20_ và chốt findstr đúng; vòng đơn giữ số; > 16 tổ hợp khớp vét cạn (2 mạng).
 - Lưu: bảng ở `REVIEW_THUY_LUC.md` mục 4; JSON đủ ở `review_dot_c/review_dot_c.json`; nguồn chương trình thử `review_dot_c/rv_*`. Sửa ngay C5-1 (`.gitignore` thêm
   `07_CAD/TKPCCC.bundle/Contents/tinh_toan/`). TIEN_DO: việc kế đợt D (D1 CHẶN C4 ⇒ D2 C3 ⇒ D3 C1+C2 ⇒ D4 C5).
+
+## 2026-12-22 (máy HP) — D1: tủ họng trong vùng sprinkler, tủ bất lợi, cột áp bơm hai đường, kết quả không theo cách vẽ (`5ca5dd2`, `776ea73`, `3f975ea`, `ed7f27d`, `b3348c9`, `ded44e5`, `415bebf`, `626d3c3`)
+Người dùng: "chạy tiếp tính toán" ⇒ đợt D, việc D1 (C4-1 … C4-7 của review 21/12).
+- **D1 (`5ca5dd2`)**: nút rẽ j = nút có nước sprinkler đầu tiên gặp khi đi từ tủ c* (mạng con, trục, hai nửa của mọi khối). j dưới E ⇒ QVT là lưu lượng lấy ra cố định tại j trong giải mạng; j trên
+  nửa của khối dưới E ⇒ nút phụ lấy ra 2·QVT, x trả lại QVT; họng quyết định ⇒ dời đều áp vùng, giữ lưu lượng đầu. Hết IndexOutOfRange (C4-1), P_họng đủ phần sprinkler (C4-2), ca thử + KQ.json
+  "khoi" (C4-3, C4-7), dòng phương án / cảnh báo / ApHong theo phương án được chọn (C4-4 … C4-6). GiaiLuoi: đầu đang đóng mở lại bằng K·√(H − H_đầu); dừng khi tới nền nhiễu số thực.
+- **Kiểm chứng vòng 1** (`wf_c2209b80-34c`, 3 góc: thủy lực độc lập bằng Python / mã + báo cáo / test + tài liệu): C4-1 … C4-7 ĐÚNG; hai góc cùng tìm một lỗi CHẶN CÓ TỪ TRƯỚC (tủ bất lợi chọn theo
+  R_c) + 12 NÊN SỬA + 16 GHI CHÚ.
+- **D1b (`776ea73`)**: thử lấy nước ở từng tủ, PB và Qbom lớn nhất; cảnh báo của phương án bị loại không lẫn vào kết quả; K6, K14 sửa; đánh số nút, ống theo toạ độ (trước: xoá vẽ lại ống làm đổi PB ở 4,7 %
+  mạng nhiều vòng, tới 5,8 lần). Bản đầu gom tủ theo nút nối để bớt lần giải là SAI (vòng chỉ có tủ) ⇒ bỏ, giải đủ từng tủ.
+- **Kiểm chứng vòng 2** (`wf_c6295ead-6a1`, 2 góc trên `776ea73`, chạm hạn mức 5 giờ ⇒ lấy phát hiện từ bản ghi agent): 1 CHẶN có từ trước (họng riêng khác tầng chọn sai tủ: PB 0,2485 thay vì 0,4473 MPa),
+  1 hồi quy của D1b (mất cảnh báo Bảng B.2), 6 NÊN SỬA, 3 GHI CHÚ, 10 dòng mã chưa có ca thử giữ.
+- **D1c (`3f975ea`)**: sửa hết vòng 2. Cột áp bơm = max hai đường đi trọn tới bơm, mỗi đường 20 % của chính nó [KBT:41]; mỗi tủ một trường hợp, vùng riêng; họng riêng chọn tủ theo PB_VT; hoà nhau có dung sai
+  1e-6 m rồi theo toạ độ; nhiều nguồn như nhau ⇒ cảnh báo; phương án (b) lỗi ⇒ lỗi chặn. Tự quét "tăng dần P lăng" lộ thêm một lỗi có từ trước mà mọi cách kiểm khác bỏ sót: vùng tự động có vòng hai vị trí
+  nút n chỉ xét Q_yc ở một vị trí ⇒ P lăng 0,15 → 0,2 MPa làm số đầu 10 → 9, PB 0,5329 → 0,4379; nay xét mọi vị trí.
+- **Kiểm chứng vòng 3** (`wf_510d80ac-17c`, 2 góc trên `3f975ea`): bộ tính độc lập viết riêng bằng Python khớp plugin ≤ 6e-11 ở hơn 8 000 lượt (cây, một vòng ½ Q, giải mạng, vùng tự động, nhiều tầng, họng chung và riêng); 22 phát hiện, 0 CHẶN. Sửa ở D1d, D1e, D1f,
+trừ 3A-2 (mạch họng riêng có vòng, thiên an toàn) ⇒ D3 (từng dòng: `review_dot_d/d1_vong3.json`, trường `xu_ly`).
+- **D1d (`ed7f27d`)**: nhiều tủ chậm gấp 9,6 (320 tủ: 1,2 → 11,6 s) ⇒ sắp nhãn vùng một lần, còn 4,5 s; > 4 khối hai vị trí nút n: leo hai lượt (theo đường đầu phun, theo đường họng), so với thử hết tổ hợp còn 1/150 mạng lệch
+  (0,8 %; trước 4 mạng, tới 1,8 %); hoà nhau ở khối nhiều vòng lấy cung có tổng sức cản hai nửa gần nhau hơn; C07 làm tròn lệch biên; ngưỡng cân bằng khối lượng 1e-6; K6 cho họng riêng cùng bơm; cụm van ≤ 3 m là một chỗ.
+- **D1e (`b3348c9`)**: hai chỗ im lặng có từ trước do bộ tính độc lập tìm ra: khai họng RIÊNG mà tủ vẽ trên ống sprinkler (PB thấp 7–18 %), tủ rời nguồn bị bỏ (ống hở 0,4 m ⇒ PB thấp 8,6 %) ⇒ CẢNH BÁO nêu tên tủ.
+- **D1f (`ded44e5`)**: phần còn lại của vòng 3 và những gì phép thử LẬT GƯƠNG lộ ra: hoà nhau phân xử theo ống nhỏ hơn thay vì toạ độ; đầu xa như nhau tính từng đầu; tủ trên đoạn vòng khô đi đường ít sức cản
+  nhất; họng riêng cùng bơm ống chung mang cả hai lưu lượng; đa giác bắt điểm; van báo động trước công tắc dòng chảy; > 4 khối vòng thêm lượt tìm Q_CT nhỏ nhất. Thử bỏ bớt đầu "đối xứng" cho nhanh là SAI
+  (lệch 51 %) ⇒ bỏ, tính đủ. 118 đột biến: 21 cái lọt lần đầu ⇒ thêm 9 ca, siết 6 ca (lộ thêm 1 lỗi: báo cảnh báo DN của ống không dùng), nay 114 đỏ, 4 không đổi kết quả.
+- **D1g (`415bebf`)**: phép thử CẮT KHÚC (vẽ liền so với chia nhiều khúc) lộ lỗi có từ trước: ống dài đều thì nhiều cách đi bằng hệt nhau, nhiễu số thực 1e-16 chọn thay, nên chia một ống thành hai khúc đổi PB ở
+  494/3 708 lưới đều 3 × 3 (13 %, tới 6,7 %), 37/13 120 lưới ngẫu nhiên (tới 15 %), 1 % vòng đơn đều. Sửa ở bốn chỗ chọn (khe bỏ của vòng đơn, cung, hai nửa, chỗ nhánh tủ nối vào): so có dung sai, bằng nhau thì
+  phân xử theo hai trục của chính mạng (`TrucHoa`). Bản đầu phân xử theo trục X, Y của bản vẽ: hết lỗi cắt khúc nhưng nhà lật gương lệch nhiều hơn (8 → 23 lượt trong 3 810, tới 28 %) ⇒ đổi sang trục của mạng, nay
+  vùng đa giác lật gương 0 lượt lệch. 14 đột biến, 14 đỏ.
+- Quét ngẫu nhiên trên mã cuối (`review_dot_d/quet/`, kiểu quét ở `REVIEW_THUY_LUC.md` mục 5): 0 lỗi nội bộ, 0 sai bất biến; nhiều tủ: PB = lớn nhất của từng tủ (13 752 mạng đa giác, 3 318 mạng vùng tự động);
+  K14 41 832 tủ khớp cách tính khác; nhiều tầng 5 492 mạng; họng riêng 3 859 mạng; tăng dần P lăng 52 169 lượt không chỗ nhảy; vẽ lại / xoay / toạ độ VN2000 39 669 lần so không đổi; cắt khúc 69 514 lần so +
+  103 796 lưới đều, vòng đều không đổi; lật gương 1 300 mạng × 3 kiểu: vùng đa giác, giải mạng không đổi; vùng tự động 1–2 đầu không đo được bước còn lệch (số đo ở `10_THUY_LUC.md`).
+- Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212d`): build OK; `thu_tinh_toan` **1827 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 5 LOI có sẵn của báo cháy.
+  `thu_gui` không chạy (AutoCAD của người dùng đang mở).
