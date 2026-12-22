@@ -68,11 +68,11 @@ thong_so_cong_trinh.json (có trích nguồn)  ◄── Opus 5.5 high soát đ�
 | Báo giá, thủy lực | Tính | `04_BACKEND/shared/` + Excel mẫu | 0 token | Đã khớp Excel của người dùng |
 | Thủy lực | Sửa lõi tính | skill `tkpccc-thuy-luc` | Opus 5.5 high | Sai là sai bơm |
 | Điều phối | Chia việc, đọc kết quả, quyết định | phiên đầu não | model phiên chính; giữ ngữ cảnh nhỏ | Mỗi lượt đầu não đọc lại cả ngữ cảnh |
-| Review lớn | Soát lại phát hiện NGHIÊM TRỌNG / CAO trước khi sửa | Fable 5.2 | high / xhigh, chỉ mảng quyết định kết quả PCCC | Rất tốn: 3 phiên soát ≈ 30 % hạn mức Fable tuần |
+| Review lớn | Soát lại phát hiện NGHIÊM TRỌNG / CAO trước khi sửa | Opus 5.6 (người dùng dặn 22/12, thay Fable 5.2) | max, chỉ mảng quyết định kết quả PCCC | Rất tốn: 3 phiên soát ≈ 30 % hạn mức Fable tuần |
 | Khép mốc | Tiến độ, lịch sử, commit | skill `tkpccc-xong-dau-muc` | Sonnet 5.5 low | |
 
 Số đo 15/11 (gói Pro): một phiên review Opus 5.5 xhigh ≈ 13 % cửa sổ 5 giờ; sáu phiên song song ≈ 78 %; một cửa sổ 5 giờ đầy ≈ 13 % hạn mức tuần;
-ba phiên Fable 5.2 soát vòng 2 đưa hạn mức Fable tuần từ 12 % lên 42 %. Vì vậy: Fable chỉ dùng soát điểm quyết định; sửa mã dùng Opus / Sonnet; đọc nhiều và tra mạng giao `agy`.
+ba phiên Fable 5.2 soát vòng 2 đưa hạn mức Fable tuần từ 12 % lên 42 %. Vì vậy: soát điểm quyết định dùng Opus 5.6 max (22/12, thay Fable); sửa mã dùng Opus / Sonnet; đọc nhiều và tra mạng giao `agy`.
 
 ## 4. Hàng việc
 

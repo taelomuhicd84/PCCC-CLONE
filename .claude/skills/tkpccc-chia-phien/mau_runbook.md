@@ -6,14 +6,14 @@ Runbook đủ cho cấp 3 (tham khảo cách viết cổng, phạm vi, tiêu ch�
 ````text
 # <Mốc> — runbook các phiên (lập <dd/mm/yyyy>, máy <HP | ADMIN>)
 
-**TRẠNG THÁI: ĐÃ DUYỆT <dd/mm hh:mm> (prompt người dùng). CHẾ ĐỘ MODEL: FABLE. CÁCH CHẠY: TỰ ĐỘNG.**
+**TRẠNG THÁI: ĐÃ DUYỆT <dd/mm hh:mm> (prompt người dùng). CHẾ ĐỘ MODEL: OPUS (mặc định từ 22/12). CÁCH CHẠY: TỰ ĐỘNG.**
 Luật chung mọi phiên con: `.claude/skills/tkpccc-chia-phien/luat_phien_con.md` (runbook này thắng khi khác).
 Sổ: `12_KET_QUA/<mốc>/SO_PHIEN.md`. Thư mục mốc: `12_KET_QUA/<mốc>/` (mỗi bước `P<n>_<tên>/`).
 Thứ tự: P1 <…> → P2 <…> → …; cổng người dùng: <sau bước nào, hỏi gì>.
 
 | Phiên | Chế độ FABLE | Chế độ OPUS |        ← chỉ khi chuỗi có bước Fable
 |---|---|---|
-| P<n> <tên> | Fable 5.2 · <effort> | Opus 5.5 · <effort + 1 nấc> |
+| P<n> <tên> | Fable 5.2 · <effort> | Opus 5.6 · max |
 
 ## A. Prompt từng phiên
 P<n> — <model> · <effort>:
@@ -50,15 +50,15 @@ Người dùng không sửa bản vẽ khi P1 / P3 đang vẽ. Vùng sai do plug
 đề nghị một mốc cấp 3 sửa plugin (thẻ đề xuất, không tự mở).
 
 ## Chuỗi mẫu cấp 2 — sửa / thêm tính năng mã vừa (không đụng lõi nhận dạng)
-Phiên điều phối: Fable 5.2 · high (chế độ OPUS: Opus 5.5 · high).
+Phiên điều phối: Opus 5.6 · max (người dùng dặn 22/12, thay Fable 5.2).
 
 | Bước | Model · effort | Vai | Việc | Cổng |
 |---|---|---|---|---|
 | P1 code | Opus 5.5 · high | `cad-lap-trinh` (phiên duy nhất, tự chạy test) | sửa gốc + ca test dương / âm, chạy bộ test | — |
-| P2 kiểm chéo | Fable 5.2 · medium (OPUS: Opus 5.5 · high) | chỉ đọc | báo cáo + diff + ảnh, ≤ 2 lần chạy nhanh; ĐẠT / CHẶN n | P1 XONG không hồi quy |
+| P2 kiểm chéo | Opus 5.6 · max | chỉ đọc | báo cáo + diff + ảnh, ≤ 2 lần chạy nhanh; ĐẠT / CHẶN n | P1 XONG không hồi quy |
 | P1 lượt 2 → P2 kiểm lại | như trên | | chỉ khi CHẶN, tối đa một lượt (nhắn lại phiên P1, hoặc phiên mới cùng vai nếu P1 tới 40 % ngữ cảnh); còn CHẶN thì người dùng quyết | P2 CHẶN n |
 | P3 đóng mốc | Sonnet 5.5 · medium | `tkpccc-xong-dau-muc` | chạy lại test độc lập, TIEN_DO / LICH_SU, commit, push | P2 ĐẠT |
 
 ## Cấp 3 — sửa lõi / luật nhận dạng
 Theo `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md`: P1 thiết kế ∥ P2 baseline → P3 sửa → P4 kiểm chéo → P5 sửa → P6 review mốc → (P7 sửa CHẶN →
-P6 kiểm lại) → P8 đóng mốc. Phiên điều phối: Fable 5.2 · high (chế độ OPUS: Opus 5.5 · max).
+P6 kiểm lại) → P8 đóng mốc. Phiên điều phối: Opus 5.6 · max (người dùng dặn 22/12, thay Fable 5.2).

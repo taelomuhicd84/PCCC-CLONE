@@ -22,7 +22,7 @@ Gói Claude đang dùng là **Pro** (hạn mức nhỏ), nên thiết kế phả
 | Việc bấm tay hằng ngày | Bảng nút trong CAD, 0 token |
 | PDF → CAD | Lệnh `PDFIMPORT` có sẵn của AutoCAD + chỉnh tỉ lệ 2 điểm, 0 token |
 | Ngữ cảnh phình (hook, plugin, skill, MCP khác) | Khung chat trong CAD gọi AI ở chế độ gầy: chỉ công cụ CAD + từ vựng spec |
-| Model đắt | Mặc định Sonnet effort low (Gemini 4 Argon trở lên; không dùng Haiku, Gemini Flash: người dùng dặn 14/11) cho việc vẽ. Opus/Fable chỉ khi cần cân nhắc thiết kế |
+| Model đắt | Mặc định Sonnet effort low (Gemini 4 Argon trở lên; không dùng Haiku, Gemini Flash: người dùng dặn 14/11) cho việc vẽ. Opus chỉ khi cần cân nhắc thiết kế |
 | Hết hạn mức giữa chừng | Mọi trạng thái nằm trong file (spec đã chạy, `TIEN_DO`), AI khác (Gemini) mở lên làm tiếp được |
 
 ## 3. Kiến trúc
@@ -97,7 +97,7 @@ Mỗi giai đoạn là một đầu mục: kiểm → ghi `07_CAD/00_QUAN_LY_DU_
 
 ## 9. Luật làm việc
 - Mức dừng vì hạn mức: xem `07_CAD/CLAUDE.md` (từ 2026-11-11 là 90 %, lưu + push rồi tự làm tiếp khi usage hồi).
-- Code các giai đoạn nên chạy Sonnet (đúng frontmatter skill CAD). Fable/Opus chỉ cần cho thuật toán G3, G5.
+- Code các giai đoạn nên chạy Sonnet (đúng frontmatter skill CAD). Opus chỉ cần cho thuật toán G3, G5.
 
 ## 10. Lấy gì từ ảnh tham khảo
 - FP AI: khung chat trong CAD, chọn model + effort, đồng hồ token, 1 bước Undo, bảng ✓ tự kiểm, "thêm dự án để vẽ theo số thật".

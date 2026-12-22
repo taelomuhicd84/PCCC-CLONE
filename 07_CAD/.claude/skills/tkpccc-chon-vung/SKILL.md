@@ -113,7 +113,7 @@ xem "Bài học mốc C" và `TIEN_DO.md` mục "18/12 ~16:05".
   mã treo. Ca thử mới phải bắt được đúng điểm sửa: thử bằng cách bỏ điểm sửa xem ca có LỖI không (review 18/12: bỏ 7 điểm `KiemEsc` mới ca vẫn ĐẠT).
 - Khung tự đặt ± 30 m khi thiếu `hop` ĐỔI kết quả với phòng có tường cách điểm bấm > 30 m (review 18/12): "không đổi kết quả" phải thử cả phòng lớn,
   không chỉ 8 bản train. `KiemEsc` ném giữa vòng có đối tượng `Explode` ⇒ phải try/finally `Dispose`. Nợ review mốc A: `TIEN_DO.md` mục 18/12 (f).
-- Review cuối mốc (Fable, tự chạy lại bộ thử) tốn ≈ 10 % cửa sổ 5 giờ, agent viết mã ≈ 3 %: cửa sổ ≥ 85 % thì ghi sổ + commit TRƯỚC khi mở review.
+- Review cuối mốc (Opus 5.6 max từ 22/12, thay Fable; tự chạy lại bộ thử) tốn ≈ 10 % cửa sổ 5 giờ, agent viết mã ≈ 3 %: cửa sổ ≥ 85 % thì ghi sổ + commit TRƯỚC khi mở review.
 
 ## Bài học mốc C (18/12, mốc còn dở)
 - Cổng: `04_KIEM_THU/cong_vung.cjs` + `04_KIEM_THU/cong_vung/dap_an.json` (nhóm `duyet` = đích người dùng, nhóm `chup` = máy 18/12 chưa ai xem). Đuôi
