@@ -2051,13 +2051,13 @@ namespace TKPCCC
             // cầu ô mở: cạnh xa của cầu trùng (≤ 20 mm) nắp đối hướng của đầu tường khác; không thì là bóng đầu tường nhìn sang mặt tường (luật 8a)
             Func<Point2d, Point2d, Vector2d, bool> oMo = (F0, F1, u) => ung.Any(x => x.Value[2].GetAsVector().DotProduct(u) < -0.98
                 && (CachDoan(new[] { x.Value[0], x.Value[1] }, F0 + (F1 - F0) * 0.5) <= 0.02 / m || CachDoan(new[] { F0, F1 }, x.Value[0] + (x.Value[1] - x.Value[0]) * 0.5) <= 0.02 / m));
-            // ô cửa ≤ 3 m giữa hai nắp đối nhau, tính trước từ nắp (không theo cầu đã bắc: tuỳ cầu nào ngắn hơn): MatChayQua coi là tường chạy tiếp
+            // ô cửa ≤ 3 m giữa hai nắp đối nhau, hoặc giữa một nắp và CỘT (toiCot: cửa, vách kính sát mép cột), tính trước từ nắp (không theo cầu đã bắc: tuỳ cầu nào ngắn hơn): MatChayQua coi là tường chạy tiếp
             Func<Point2d[], bool> toiCot = x => { Vector2d ux = x[2].GetAsVector(); Point2d F = x[0] + (x[1] - x[0]) * 0.5 + ux * (Math.Max(x[4].X, x[4].Y) + 0.01 / m); return n.Khoi.Any(k => k.Loai == 2 && k.Chua(F)); };
             List<List<Point2d>> oCua = ung.Where(x => x.Key * m <= 3 && (toiCot(x.Value) || oMo(x.Value[0] + x.Value[2].GetAsVector() * x.Value[4].X, x.Value[1] + x.Value[2].GetAsVector() * x.Value[4].Y, x.Value[2].GetAsVector())))
                 .Select(x => new List<Point2d> { x.Value[0], x.Value[1], x.Value[1] + x.Value[2].GetAsVector() * x.Value[4].Y, x.Value[0] + x.Value[2].GetAsVector() * x.Value[4].X }).ToList();
             List<List<Point2d>> nhuong = new List<List<Point2d>>(); // cầu dọc vách hành lang (tới cột, tường cuối sảnh) chiếm ô góc của miệng hành lang: bỏ
             // cầu q dọc vách hành lang là Ô MỞ trong vách, không phải gian ngoài miệng: bên kia, hoặc sau MỘT cột, là đầu tường đối hướng hay tường chạy tiếp cùng
-            // phương mà phía hành lang (h) vẫn trống
+            // phương mà phía hành lang (h) vẫn trống; khối ở đầu xa dày quá 0,4 m theo h (tường cuối sảnh liền vách thành chữ T) là gian ngoài miệng, không tính
             Func<List<Point2d>, Vector2d, Vector2d, bool> oTrongVach = (q, uq, h) =>
             {
                 Vector2d nua = (q[2] - q[3]) * 0.5, e1 = uq * (0.01 / m);
@@ -2316,7 +2316,7 @@ namespace TKPCCC
 
         /// Miệng dải cầu của góc chữ L g = { S, T, S + u w } là miệng HÀNH LANG mở ra gian rộng hơn (phong_vung.md khối cứng 9 (g) 3): miệng ≤ 3 m (như
         /// LaHanhLang), phần dọc nhánh kia hẹp bằng miệng (≤ 1,3 lần ở 6 chỗ đo, trừ một chỗ là hốc tường) suốt từ 3 lần bề rộng miệng trở lên, phần bên kia góc rộng hơn
-        /// 1,2 lần (không kể cột đứng sát miệng). d: mức mép xa theo khối cứng.
+        /// 1,2 lần (gặp cột thì đo cạnh cột, không xuyên qua cột). d: mức mép xa theo khối cứng.
         /// shortcut: bên kia rộng 1–1,2 lần thì coi là hành lang bẻ góc (trường học 2,52 / 2,40 m), không tách; sửa số khi người dùng chỉ ca khác.
         static bool HanhLang(NenKhoi n, List<Point2d[]> canh, LuoiDoan l, List<Point2d[]> canhCau, Point2d[] g, Vector2d u, double d, double m, double eps)
         {
@@ -2342,7 +2342,7 @@ namespace TKPCCC
             if (Enumerable.Range(1, 6).Any(i => !hep[i] && (i == 6 || !hep[i - 1] || !hep[i + 1]))) return false;
             Point2d o = g[1] + u * (w / 2) + v * mm;
             double r = tia(o, v, KC_CAU_MAX_M / m);
-            KhoiRan cot = n.Khoi.FirstOrDefault(k => k.Loai == 2 && k.Chua(o + v * (r + mm))); // cột đứng sát miệng không làm gian bên kia hẹp lại: đo tiếp sau cột
+            KhoiRan cot = n.Khoi.FirstOrDefault(k => k.Loai == 2 && k.Chua(o + v * (r + mm))); // cột không làm gian bên kia hẹp lại: đo lại sát hai cạnh cột, lấy số lớn (cột đứng riêng: tia đi qua; cột trong tường: gặp mặt tường)
             if (cot != null) r = new[] { u, -u }.Max(h => tia(o + h * (Math.Max(w / 2, cot.Vong[0].Max(z => (z - o).DotProduct(h))) + 10 * mm), v, KC_CAU_MAX_M / m));
             return r > 1.2 * rong;
         }

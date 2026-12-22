@@ -696,10 +696,23 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   trục góc thì hành lang nhập vào sảnh; nhóm C cùng gốc (nhìn xuyên ô mở sang đồ vật phòng bên). Sửa thử `C:\TKPCCC_THU\moc_D3\fz\lay_thu.cs`, `pha3.cs`: 1.773, nhưng 3 nhà xấu đi, chưa rút gọn, chưa AutoCAD.
   (e) `cuoi7` (mã trong cây), AutoCAD thật: 60 nhà nhắm chỗ yếu đúng 53; đề mù 274 / 394, 326 / 366, 218 / 395; 17 tầng giữ 115 / 115, duyệt 72 / 72, 258 vùng; hai điểm trường học sạch.
   (f) Bộ thử: chay_thu 375 đạt, đúng 5 lỗi cũ; thu_mcp TAT CA DAT; cổng duyệt 5 / 5, nhóm chụp đổi 2 tầng (sửa đúng, chờ người dùng xem ảnh).
-- VIỆC KẾ (22/12 ~17:20; đọc hai mục trên trước):
-  (0) Người dùng nói "đóng mốc" ⇒ ghi "D — XONG" vào Sổ mốc (dòng 28) + tiêu đề (dòng 11), nhóm B, C thành nợ. "Sửa thêm" ⇒ một vòng nữa cho B, C (rút gọn 3 + 5 nhà xấu đi trước) rồi `cad-review` hẹp. Chưa trả lời thì vẫn làm (1), (2).
-  (1) Chạy riêng 9 (g) với `cuoi7` + bấm hai điểm trường học (cách: `moc_D3/bao_cao_5.md`), thêm ca: hành lang bẻ góc có cột, nhà 7a, 9a (toạ độ ở `review_hep_2.md`); `run3.ps1`; soát chéo 15 dòng `cuoi6` + `rv2`. Rồi KHÔNG sửa mã nữa: `moc_D/hoi_vong4/chay_dxf.ps1 -ChayCong -NhanDoi`,
-  điền `[ĐO LẠI]` ở `cau_hoi.md`, vẽ lại hai ảnh trước / sau bằng nhãn `cuoi7`, gửi người dùng MỘT lần ba câu + ảnh + DXF. Câu 1 "đúng" ⇒ `cong_vung.cjs --ghi_chup` hai tầng Hưng Hòa T1, Hoàng Gia T5. Câu 3 "hai vùng" ⇒ `moc_D3/cuoi5/hai_goc_lech.diff` (`patch -F3 --binary -p1`).
+  (g) 22/12 ~17:50: soát chéo lượt 3 phần vá cuối (`moc_D2/review_hep_3.md`, ngoài AutoCAD) ra **2 CHẶN MỚI do `rv2` sinh ra, ĐANG nằm trong mã đã commit (020201f)**; `cuoi5` không có hai lỗi này:
+  (D) `toiCot`: cột ĐỨNG RIÊNG cách đầu tường tới 3 m bị coi là tường chạy tiếp ⇒ hai gian nhập làm một (22 nhà 20/20 ⇒ 0/20, 3 nhà trước mốc D cũng đúng); (E) `oTrongVach`: phòng / sảnh mở hết bề ngang ra hành lang,
+  má bên kia là một khối chữ L ⇒ hành lang bị chẻ (18 nhà). 17 tầng thật: 0 tầng có hình này. Sửa thử 3 chỗ `C:\TKPCCC_THU\moc_D3\rv3\src_wdc` chữa cả hai, chưa AutoCAD, chưa ai soát. Mảnh đo cạnh cột (`HanhLang`) đứng vững.
+  (h) 2.918 nhà ngẫu nhiên: `cuoi7` đúng trọn 1.752, không nhà nào kém `cuoi5` (máy của người soát, 2.810 nhà: 9 nhà kém, đều do (D)). Sửa nhóm A, B, C đo lại trên `cuoi7`: chép thẳng bản sửa cũ thì hỏng 781 nhà;
+  sửa lại (`gop\fz7\lay_thu8.cs`) thì 1.939, 3 nhà xấu đi. Số và cách làm: `moc_D3/nhom_ABC.md`.
+  (i) Thêm 10 ca AO..AX, bỏ mảnh nào thì đúng ca của mảnh đó đỏ (AutoCAD thật; cuối `moc_D3/bao_cao_5.md`). Bộ thử trên cây này: chay_thu 385 đạt, đúng 5 lỗi cũ; thu_mcp TAT CA DAT; cổng duyệt 5 / 5, nhóm chụp vẫn đổi 2 tầng chờ người dùng.
+  (j) Đã xuất 8 DXF vòng 4 bằng `cuoi7` và gửi người dùng ba câu + ảnh lúc 17:28 (`moc_D/hoi_vong4/cau_hoi.md`, `dxf/`). Chưa trả lời.
+  (k) Ba lượt sửa, lượt nào cũng sinh lỗi chặn mới (4 ⇒ 1 ⇒ 2): luật đang là tia dò + nhiều ngoại lệ. Trước khi vá tiếp nên thử cách ít ngoại lệ hơn: khép hết ô cửa / ô tới cột TRƯỚC, rồi mới đo nắp góc chữ L theo khối + cầu đã khép
+  (tia gặp ô đã khép thì dừng, khỏi cần `oCua`, `toiCot`, `oTrongVach` riêng). Mới là ý, CHƯA thử; vướng đã biết: thứ tự bắc cầu (điều 5 của 9 (g)).
+- VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
+  (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
+  "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.
+  3. `cham_het.sh <nhãn> <dll>` + bấm hai điểm trường học + `run3.ps1`. 4. `cad-review` bằng agent MỚI, không phải người viết bản vá. Còn CHẶN thì lại dừng hỏi.
+  "Đóng mốc" ⇒ vẫn áp `wdc` (hai lỗi ở (g) là hồi quy) rồi làm 3, 4; ghi "D — XONG" vào Sổ mốc (dòng 28) + tiêu đề (dòng 11); A, B, C và phần còn lại thành nợ.
+  Bộ đo ngoài AutoCAD: `C:\TKPCCC_THU\moc_D3\gop\fz7\so7.py` (2.918 nhà, khoảng 40 giây một đợt; cách chạy ở `nhom_ABC.md`); `C:\TKPCCC_THU\moc_D3\rv3` (nhà nhắm từng mảnh, mu1, mu3, ca kcgm; cách chạy ở cuối `review_hep_3.md`).
+  (1) Ba câu ở `cau_hoi.md`: câu 1 "đúng" ⇒ chạy `cong_vung.cjs --ghi_chup` cho hai tầng Hưng Hòa T1, Hoàng Gia T5 (đọc đầu file đó), "sai" ⇒ đổi điều 2 của 9 (g); câu 2 = câu (m) thang nhà phố, "chưa đủ" ⇒ đòi thêm dấu X tầng trên;
+  câu 3 "hai vùng" ⇒ `moc_D3/cuoi5/hai_goc_lech.diff` (`patch -F3 --binary -p1`), "một vùng" ⇒ bỏ diff. KHÔNG hỏi lại hành lang trái trường học (người dùng đã nói không cần vùng).
   (2) Bản vá viết sẵn cho lỗi ở BẢN VẼ THẬT, ghép bằng `C:\TKPCCC_THU\moc_D3\gop\gop.sh <cây src> <nhãn> <bản vá…>` (thứ tự p n o5 A C t1 t2 g1 g2 g4 g5a g5b; g1 phải ghép tay một đoạn cuối `HanhLang`; cùng chỗ `rv2` sửa). p, o, A, C đã chấm riêng: ĐÚNG; n phải đi kèm t1; t2 có thể khép
   hành lang trái trường học (không cần vùng): xem trước khi nhận; g2 phải đi kèm g4. Mô tả: `moc_D3/sau_D/va.md`, `tuong_ngan.md`, `goc_dac.md`. Mỗi bản: `cham_het.sh <nhãn> <dll>` (≈ 4 phút) + hai điểm trường học ⇒ không ca nào từ đúng thành sai ⇒ vào mã ⇒ 3 bộ thử ⇒ commit.
   (3) Hành lang bẻ góc rồi mở ra sảnh, đoạn cuối dưới 3 lần (`n1_hanh_lang_be_goc.png`): theo lời 10/12 là vùng riêng ⇒ đo theo cả lối đi. Phòng học 5, KHXH chờ khe lún 20 mm. Nợ khác: CÒN NỢ của 9 (g). Rồi mốc B ⇒ E.
