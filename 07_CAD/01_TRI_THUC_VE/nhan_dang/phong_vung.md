@@ -72,7 +72,10 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        sát mép tường"). Karaoke HA1 T1 phòng KT nước 9,52 gồm thang CT2 (máy 6,12).
    (i) Câu (i): phòng mở thẳng ra khu thang không tường ngăn, khu thang thuộc tầng lửng / thông tầng ⇒ ranh phòng theo nét GẦN NHẤT của mũi tên thang; khu
        thang không vùng ở tầng này, vùng đặt ở tầng lửng tại vị trí đó (L5 (b) dưới, "lí do xem lại train về sảnh"). Nhà phố T1 P.101 8,30 cắt ở x 23722.
-       Cách máy áp (16/12, ĐỀ XUẤT của Claude, chờ người dùng xác nhận câu (m) `train_vung_khoi_cung.md` mục 6; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
+       [Câu (m) TRẢ LỜI 22/12 tối: xem thang đi tới tầng mấy, bỏ khu thang ở mọi tầng thang đi qua (`cua_thang_khu.md` mục Thang). Ranh và khoang không vùng như
+       dưới giữ nguyên; điều kiện (4) một nét khuất không phải bằng chứng "phía trên trống", chỉ còn để phân biệt với kho dưới thang. Muốn bỏ hay nới (4) phải
+       chấm lại 8 bản và ca Hoàng Anh 2 T1 CT3.]
+       Cách máy áp (16/12, đề xuất của Claude; mã `KhoiCung.cs` `VeThang`, `KhoangThang`):
        chạy từng tầng nên máy không thấy ô X tầng trên; nhận "khu thang dưới khoảng thông tầng" khi ĐỦ cả: (1) vế = dãy ≥ 4 nét bậc (`BacThang`); (2) mũi
        tên ở MỘT đầu vế (≥ 2 nét ngắn 0,05–0,4 m xiên 15–75° so phương vế, hai chiều xiên, trong bề ngang bậc, cách nét bậc đầu ≤ 0,5 m) = đầu trên;
        (3) nét bậc đầu trên kéo hai phía theo phương bậc chạm khối cứng (≤ 6 m) và phía ngoài đầu trên là sàn trống (phòng mở thẳng ra khu thang);

@@ -197,6 +197,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
   (m) (16/12) Luật (i) máy chỉ áp khi ĐỦ: mũi tên ở đầu vế sát phòng; MỘT nét khuất (mép sàn tầng trên) ngang khoang sát đầu đó; khoang ba mặt tường,
       không dấu X ⇒ ranh = nét bậc đầu mũi tên kéo tới hai tường, khoang không vùng (nhà phố P.101 8,30). Thiếu dấu hiệu (thang lên tầng trên bình
       thường, không nét mép sàn) thì giữ cũ (L7 khoét thang / buồng thang). Đúng chưa, có trường hợp nào khác cũng cắt như (i)? Hỏi kèm ảnh khoanh.
+      TRẢ LỜI 22/12 tối: không dựa vào nét khuất, xem thang đi tới tầng mấy; khu thang bỏ ở mọi tầng thang đi qua (`cua_thang_khu.md` mục Thang).
   (n) (16/12 chiều) Nhà phố P.giặt: hộp gen 250 × 1100 ở góc trên phải (2 hình chữ nhật xref `gen nuoc` layer `NA_17. TEN PHONG`, X nét khuất) KHÔNG
       hiện khi in; khung TRAIN vẽ P.giặt phủ qua hộp (3,71), máy khoét theo L1 / `o_x_net_khuat` (3,26). Hộp này bỏ (vùng phủ qua) hay khoét?
   (o) (16/12 chiều) Nhà phố V6 5,30 (sau P.103, cửa đi + cửa sổ từ P.103): mép ngoài x 2016..2116 là polyline kín 100 × 2550 layer `NA_02. NET THAY`
@@ -204,6 +205,7 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
       cho khối cứng (đề xuất: dải KHÔNG hatch nằm trên đường bao ngoài, hai đầu nối tường hatch ⇒ tường thấp; mặt sau nó không tên ⇒ lô gia, không vùng).
   (p) (16/12 chiều (2)) Hoàng Gia T2: kho 1,3 × 1,9 m = 2,66 m² sau cửa D2 cuối hành lang 1,4 m (không tên, không cửa sổ). Máy KHÔNG vùng vì ngưỡng phòng
       (rộng trung bình 2A/P ≥ 1 m hoặc ≥ 3 m²; hộp kỹ thuật hẹp bỏ). Phòng nhỏ có cửa như vậy có cần vùng (đặt đầu báo) không? (cửa x -46075..-44675, y 194661)
+      LỜI ĐÁP 22/12 (bản thẩm duyệt của người dùng, trang 42): không phải kho mà là lối vào phòng 22,34 m², có 1 đầu báo trong ô ⇒ thuộc vùng phòng đó.
   ĐÃ CHỐT 14/12 (luật ghi `phong_vung.md` khối cứng điểm 8): dải hẹp có hành lang thì về hành lang, hai bên hành lang thì về vùng nhỏ hơn;
   mọi hốc không cửa ở miệng mở ra hành lang thuộc hành lang; dải đầu khối phòng LUÔN 1 vùng (như karaoke); tầng trên cùng có X + mái che
   ⇒ vùng ôm cả khu (luật 7).

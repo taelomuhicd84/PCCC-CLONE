@@ -48,6 +48,20 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 - `vung_tu_dong` / bấm điểm: cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`. Lệnh này không dùng ký hiệu cửa (chỉ `PCCC_RAI` dùng), nên khe xuyên có má cửa vẫn khép.
 
 ## Thang, giếng, lỗ thông tầng
+- THANG ĐI TỚI TẦNG NÀO (người dùng 22/12 tối, trả lời câu (m); nguyên văn: "Bạn phải xem thang đó đi tới tàng mấy. Ví dụ thang tới tàng 2 là dừng. Trong khi
+  đó nhà có 5 tầng, thì chỉ khu thang tầng và 1 là không rải thôi"; tin gõ thiếu một số, đọc là "tầng 2 và 1" vì bản vẽ của họ đúng như vậy): khu thang chỉ
+  bỏ ở các tầng thang ĐI QUA, từ tầng chân tới tầng đầu trên, kể cả tầng đầu trên dù phía trên là sàn kín. Tầng cao hơn không còn thang ⇒ sàn thường, rải
+  như phòng, không trừ gì. Một nét khuất ở đầu thang KHÔNG chứng minh phía trên là khoảng trống, chỉ giúp tìm ranh phòng.
+  Bằng chứng: Hoàng Gia thang trục E / 5–6 chỉ đi tầng 1 lên tầng 2: hai tầng đó không đầu báo trong thang; tầng 3 phòng 17,45 m² và sảnh phủ lên đúng chỗ
+  đó, đo 1825 / 1825 từ tường trục E. Claude rút thêm từ cùng bản vẽ: khu thang của một tầng là phần thang VẼ ở mặt bằng tầng đó; kho dưới vế (tầng 1) và
+  phòng ngủ nằm trên vế đầu (tầng 2) vẫn rải. Giữ: thang nằm trong ô X thông tầng (L5 (b), khối cứng 8 (d)) thì tầng cao nhất có X vẫn một vùng ôm cả ô.
+- HỞ TRỜI (người dùng 22/12 tối: "nhìn mặt cắt hay đứng hoặc là mặt bằng tầng trên (thấy dấu X tại vị trí đó là không có mái che hay sàn tức là hở trời)"):
+  chỗ nằm dưới dấu X của mặt bằng TẦNG TRÊN (hoặc mặt bằng mái), hoặc mặt cắt / mặt đứng cho thấy phía trên không sàn không mái ⇒ không vùng, không đầu báo.
+  Không quyết bằng chữ "SÂN THƯỢNG": Hoàng Gia tầng 5 có hai chỗ cùng chữ đó, trục C–D có mái (mặt bằng mái không X) ⇒ 8 đầu báo; dải B–C và trục 5–7 dưới
+  dấu X của mặt bằng mái ⇒ không. Tầng 4 trục 5–7 dưới dấu X của tầng 5 (DWG có, PDF trang 11 không vẽ; mặt đứng 1–7 trang 21 cho thấy không sàn) ⇒ không.
+  Dấu X đó trùm cả P. kỹ thuật 21 m² tầng 4: phòng có tường và cửa riêng ⇒ vẫn là vùng (người dùng đặt 1 đầu khói). Lối 1,0 m có lan can bên phải thang
+  tầng 5 ⇒ không ("hành lang đó nó hở ngoài trời mà"), dù mép mái phủ qua.
+  MÃ CHƯA: khối cứng chạy từng tầng, không đọc ô X tầng trên; đang vẽ thừa vùng 146,44 m² ở sân tầng 4 Hoàng Gia.
 - THAY 05/12 (thắng dòng 02/12 ngay dưới; `phong_vung.md` mục LUẬT 05/12, mã CHƯA): buồng thang bộ có cửa ⇒ trừ CẢ buồng; thang hở giữa sảnh ⇒
   trừ phần bậc; bậc nhận cả nét đứt và polyline kín bậc. Ô X: có ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng cao nhất có X rải vùng
   ôm ô X; quét một tầng ⇒ có vùng + cảnh báo. Ban công (lan can + mặt nhà), lối đi / hành lang thoát nạn quanh nhà không tường bao ⇒ ngoài nhà,
