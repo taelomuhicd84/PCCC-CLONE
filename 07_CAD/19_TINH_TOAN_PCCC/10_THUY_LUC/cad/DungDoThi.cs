@@ -780,7 +780,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         double kc;
                         int thu = GanVao((int)dq.NguonHong[2], dq.NguonHong[0], dq.NguonHong[1], r, true, out kc);
-                        if (thu >= 0 && tp[thu] == c) nh = GanVao((int)dq.NguonHong[2], dq.NguonHong[0], dq.NguonHong[1], r, false, out kc);
+                        if (thu >= 0 && thu < tp.Length && tp[thu] == c) nh = GanVao((int)dq.NguonHong[2], dq.NguonHong[0], dq.NguonHong[1], r, false, out kc);
                     }
                     if (nh < 0)
                     {

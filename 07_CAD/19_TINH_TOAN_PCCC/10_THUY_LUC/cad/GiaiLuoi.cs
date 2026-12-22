@@ -20,6 +20,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         public double[] P; /* MPa tim ống */ public double[] Q; /* theo Doan, dấu u→v */ public double[] QDau; public double QNguon;
         public int SoVong; public double SaiSo; /* max |mất cân bằng nút| / QNguon */ public string Loi = "";
+        public double LechAp;   // MPa: Σ |ΔH − a·Q²| của các đoạn tính tuyến tính (G_TUYEN) = mức lệch lớn nhất giữa hiệu áp nút và tổng tổn thất dọc một đường; 0 khi không dùng nhánh đó
     }
 
     // Mục 4.4: GGA (Todini–Pilati 1988, cách EPANET). Cột áp H = P + z/100 (MPa).
@@ -333,6 +334,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     mx = Math.Max(mx, Math.Abs(canBang[i] - kq.QDau[i] - qcd[i]));
                 }
                 kq.SaiSo = kq.QNguon > 0 ? mx / kq.QNguon : mx;
+                if (tuyen)
+                    for (int i = 0; i < soDoan; i++) { double q = Math.Abs(Q[i]), a = Math.Max(l.A[i], 1e-14); if (2 * a * q < G_TUYEN) kq.LechAp += (G_TUYEN / 2 - a * q) * q; }
                 return kq;
             }
 
