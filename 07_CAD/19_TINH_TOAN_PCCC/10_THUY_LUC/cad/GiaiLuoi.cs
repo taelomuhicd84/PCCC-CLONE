@@ -33,6 +33,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public const double SAI_SO_MAX = 1e-6;   // KqLuoi.SaiSo cho phép: đoạn Q ≈ 0 có p = 1/G_MIN nên riêng làm tròn H (1e-16) đã lệch cỡ 1e-9; ngưỡng 1e-9 từng báo lỗi mạng hợp lệ
         // Gradient tối thiểu 2a|Q| (MPa per l/s), như RQtol của EPANET: đoạn Q ≈ 0 không làm p = 1/g bùng nổ (nghiệm điểm bất động KHÔNG đổi, chỉ đổi tốc độ hội tụ)
         const double G_MIN = 1e-7;
+        // Đoạn ngắn cỡ lớn (DN150 dài 0,3 m) có 2a|Q| < G_MIN: mỗi vòng chỉ sửa được 2a|Q|/G_MIN phần sai, 100 vòng không xong ⇒ quá VONG_TUYEN vòng (mạng thường xong trước đó) thì đoạn có
+        // 2a|Q| < G_TUYEN tính ΔH = ½·G_TUYEN·Q: Newton chạy đúng bậc, ΔH lệch ≤ ½·G_TUYEN·|Q| (Q = 10 l/s: 5e-8 MPa). G_TUYEN nhỏ hơn nữa thì làm tròn H lộ ra ở cân bằng nút
+        const int VONG_TUYEN = 20; const double G_TUYEN = 1e-8;
 
         public static KqLuoi Giai(LuoiCon l, double pNguon, KqLuoi khoiDau)
         {
@@ -255,7 +258,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double[][] Ao = new double[n][];
                 for (int k = 0; k < n; k++) { Lv[k] = new double[cotHang[k].Length]; Ao[k] = new double[cotHang[k].Length]; }
                 double[] Ad = new double[n], F = new double[n], w = new double[n];
-                double gMin = G_MIN, tlTruoc = double.PositiveInfinity;
+                double tlTruoc = double.PositiveInfinity; bool tuyen = false;
                 int vongDat = -1;
                 int vong;
                 for (vong = 1; vong <= MAX_VONG; vong++)
@@ -264,8 +267,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     for (int i = 0; i < soDoan; i++)
                     {
                         double a = Math.Max(l.A[i], 1e-14);
-                        double g = Math.Max(2 * a * Math.Abs(Q[i]), gMin);
-                        p[i] = 1 / g; y[i] = p[i] * a * Q[i] * Math.Abs(Q[i]);
+                        double g = 2 * a * Math.Abs(Q[i]);
+                        if (tuyen && g < G_TUYEN) { p[i] = 2 / G_TUYEN; y[i] = Q[i]; }
+                        else { p[i] = 1 / Math.Max(g, tuyen ? G_TUYEN : G_MIN); y[i] = p[i] * a * Q[i] * Math.Abs(Q[i]); }
                         int u = l.Doan[i][0], v = l.Doan[i][1];
                         if (u == v) continue;
                         int pu = viTri[u], pv = viTri[v];
@@ -312,7 +316,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     bool dat = tl <= TOL_Q || (tl <= TOL_Q_NEN && tl > 0.7 * tlTruoc);
                     tlTruoc = tl;
                     if (vongDat >= 0) break;                       // đã thêm 1 vòng Newton sau khi đạt
-                    if (dat) vongDat = vong;
+                    if (dat) vongDat = vong; else if (vong == VONG_TUYEN) tuyen = true;
                 }
                 if (vongDat < 0) { kq.Loi = "lỗi nội bộ: GGA không hội tụ"; kq.SoVong = MAX_VONG; return kq; }
                 kq.SoVong = Math.Min(vong, MAX_VONG);

@@ -601,3 +601,58 @@
                 }
         Console.WriteLine("Quet16 " + tu + "-" + den + ": " + n + " mang (" + hai + " co hai vi tri nut n), sai " + sai + "; duong hong quyet dinh, ong chung mang Q lon hon nen lay phuong an khac " + doiPa);
     }
+
+    // k19) tỉ số áp sau bơm (PB + P_H) và Q_CT của ½ Q so với giải mạng (số ngưỡng MANG_THIEU, MANG_DU): mạng ngẫu nhiên theo loại khối, rồi mặt bằng giống thật
+    static void InK19(string ten, List<double> p, List<double> q)
+    {
+        if (p.Count == 0) return; p.Sort(); q.Sort(); int n = p.Count; Func<List<double>, double, string> pv = delegate(List<double> a, double t) { return a[Math.Min(n - 1, (int)(t * n))].ToString("0.000"); };
+        Func<List<double>, double, bool, string> tl = delegate(List<double> a, double t, bool tren) { return (100.0 * a.FindAll(delegate(double v) { return tren ? v > t : v < t; }).Count / n).ToString("0.0") + " %"; };
+        Console.WriteLine(ten + ": " + n + " mang; ap nho nhat " + pv(p, 0) + " giua " + pv(p, 0.5) + " p90 " + pv(p, 0.9) + " p99 " + pv(p, 0.99) + " lon nhat " + p[n - 1].ToString("0.00") + "; < 0,99: " + tl(p, 0.99, false) + ", > 1,2: " + tl(p, 1.2, true) + ", > 1,5: " + tl(p, 1.5, true) + ", > 2: " + tl(p, 2, true) +
+            "; Q_CT nho nhat " + pv(q, 0) + " giua " + pv(q, 0.5) + " p99 " + pv(q, 0.99) + ", < 0,99: " + tl(q, 0.99, false));
+    }
+    public static void K19Ngau(int tu, int den)
+    {
+        List<double>[] p = { new List<double>(), new List<double>(), new List<double>() }, q = { new List<double>(), new List<double>(), new List<double>() }; int hong = 0;
+        for (int hat = tu; hat < den; hat++) foreach (double pl in new double[] { 0, 0.6 })
+        {
+            B b = MangNgau(hat); if (b.dq.Dau.Count == 0) continue; MangOng m; KetQuaMang k = Tinh(b, DvRv(pl > 0 ? HongRv(pl) : null, false), out m); if (k.Loi.Count > 0 || k.CachGiai != "b212") continue; if (k.LoiMang != "") { hong++; continue; }
+            int l = 0; foreach (int[] kv in k.NutKhoi) l = Math.Max(l, kv[3]); p[l].Add((k.PB + k.PH) / (k.PBMang + k.PH)); q[l].Add(k.Qct / k.QctMang);
+        }
+        InK19("k19 vong don", p[0], q[0]); InK19("k19 nhieu vong, x ngoai vung", p[1], q[1]); InK19("k19 x giua vung", p[2], q[2]); Console.WriteLine("k19 giai mang khong ra: " + hong);
+    }
+    // vòng chính W × H DN dnV, nhánh DN40/32/25 cách 3 m vào phía trong, mỗi nhánh 3 đầu; cau ống DN dnV nối ngang chia đều; nguồn ở góc hoặc giữa cạnh ngắn; vùng 4 hoặc 6 nhánh ở mọi vị trí dọc cạnh dài
+    static B VongThat(double W, double H, int dnV, int cau, bool goc)
+    {
+        B b = new B(); double y0 = goc ? 0 : H / 2; b.Nguon(-6, y0, 0); b.Ong(0, -6, y0, 0, y0, 100); b.Ong(0, 0, 0, W, 0, dnV); b.Ong(0, 0, H, W, H, dnV); b.Ong(0, W, 0, W, H, dnV); b.Ong(0, 0, y0, 0, H, dnV); if (!goc) b.Ong(0, 0, 0, 0, y0, dnV);
+        for (int c = 1; c <= cau; c++) b.Ong(0, W * c / (cau + 1), 0, W * c / (cau + 1), H, dnV);
+        for (double x = 1.5; x < W; x += 3) { double x1 = x; for (int c = 1; c <= cau; c++) if (Math.Abs(x - W * c / (cau + 1)) < 0.2) x1 = x + 0.4; b.Chuoi(0, x1, 0, 0, 1, new double[] { 1.5, 3, 3 }, new int[] { 40, 32, 25 }, null); }
+        return b;
+    }
+    public static void K19That()
+    {
+        foreach (int cau in new int[] { 0, 1, 3 }) foreach (int dnV in new int[] { 65, 80, 100 })
+        {
+            List<double> p = new List<double>(), q = new List<double>(); double xau = 0; string vd = "";
+            foreach (double W in new double[] { 24, 48, 72 }) foreach (double H in new double[] { 12, 24 }) foreach (bool goc in new bool[] { true, false }) foreach (int nh in new int[] { 4, 6 }) for (double x = 0; x + 3 * nh <= W; x += 6)
+            {
+                DauVaoMang dv = DvRv(null, false); dv.DaGiac = new List<double[]> { new double[] { x, -1 }, new double[] { x + 3 * nh, -1 }, new double[] { x + 3 * nh, 9 }, new double[] { x, 9 } };
+                MangOng m; KetQuaMang k = Tinh(VongThat(W, H, dnV, cau, goc), dv, out m); if (k.Loi.Count > 0 || k.CachGiai != "b212") { Console.WriteLine("k19t " + k.CachGiai + " " + Loi(k)); continue; }
+                double e = (k.PB + k.PH) / (k.PBMang + k.PH); p.Add(e); q.Add(k.Qct / k.QctMang); if (e > xau) { xau = e; vd = W + "x" + H + (goc ? " goc" : " giua") + " x=" + x + ", " + nh + " nhanh: PB " + k.PB.ToString("0.000") + " / " + k.PBMang.ToString("0.000"); }
+            }
+            InK19("k19t vong DN" + dnV + ", " + cau + " ong noi ngang", p, q); Console.WriteLine("     nang nhat " + vd);
+        }
+    }
+    // gga) GiaiLuoi trên lưới nhỏ, sức cản từ thường tới cực nhỏ: số lưới không ra, sai số cân bằng nút, sai số cột áp
+    public static void QuetGga(int tu, int den, int N, int M)
+    {
+        foreach (double[] lg in new double[][] { new double[] { -8.57, -5.23 }, new double[] { -10, -4 }, new double[] { -12, -2 }, new double[] { -7, -3 }, new double[] { -9, -8 } }) foreach (int soDau in new int[] { 2, 5 })
+        {
+            int hong = 0, vong = 0; double cb = 0, nl = 0;
+            for (int hat = tu; hat < den; hat++)
+            {
+                LuoiCon l = LuoiNgau(hat, N, M, soDau * (N / 8), lg[0], lg[1]); double p; KqLuoi k = GiaiLuoi.GiaiTheoQ1(l, 1.2, out p); if (k.Loi != "" || k.SaiSo > GiaiLuoi.SAI_SO_MAX) { hong++; continue; } cb = Math.Max(cb, k.SaiSo); vong = Math.Max(vong, k.SoVong);
+                for (int i = 0; i < l.Doan.Count; i++) { int u = l.Doan[i][0], v = l.Doan[i][1]; nl = Math.Max(nl, Math.Abs(k.P[u] - k.P[v] + (l.Z[u] - l.Z[v]) / 100 - l.A[i] * k.Q[i] * Math.Abs(k.Q[i]))); }
+            }
+            Console.WriteLine("gga lg a " + lg[0] + ".." + lg[1] + ", " + soDau * (N / 8) + " dau: " + (den - tu) + " luoi, khong ra " + hong + ", vong lap max " + vong + ", can bang " + cb.ToString("E1") + ", cot ap " + nl.ToString("E1") + " MPa");
+        }
+    }

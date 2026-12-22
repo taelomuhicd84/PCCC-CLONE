@@ -185,7 +185,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             vb.Controls.Add(lTruc); vb.Controls.Add(cbSoTruc);
             Nut(vb, "?", delegate { LuoiThamSo.NutHoi(fileMd, "TL_VE_BOM_SO_TRUC", "Số trục cấp"); });
             Label hdVb = new Label(); hdVb.AutoSize = true; hdVb.Padding = new Padding(8, 8, 0, 0);
-            hdVb.Text = "Các đoạn từ nguồn quét về bơm (thứ tự từ nguồn). 2 trục ⇒ dòng không \"cả Q\" mang ½ Q.";
+            hdVb.Text = "Thứ tự từ nguồn về bơm. \"Cả Q\", \"ống hút\" = đoạn chung mọi mạch cùng bơm; 2 trục ⇒ dòng còn lại mang ½ Q.";
             vb.Controls.Add(hdVb);
             tVeBom = The("Về bơm", gVeBom, vb);
 

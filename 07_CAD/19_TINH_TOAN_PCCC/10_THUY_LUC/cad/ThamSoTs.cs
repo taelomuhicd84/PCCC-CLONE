@@ -148,11 +148,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.Z = SoCan(ds, "TS_Z", loi);
             s.PH = SoTuy(ds, "TS_PH", loi);
             s.QNgoai = SoTuy(ds, "TS_Q_NGOAI", loi);
-            if (!Co(ds, "TS_NGOAI_DIEN") && s.QNgoai > 0)   // 9.3 #12: chỉ cộng khi thuộc diện; NaN ⇒ GhiRa giữ số người dùng nhập trên lưới
-            {
-                s.CanhBaoVao.Add("Q ngoài nhà " + SoVn.VietGon(s.QNgoai, 3) + " l/s KHÔNG cộng vào Q bơm: TS_NGOAI_DIEN = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)");
-                s.QNgoai = double.NaN;
-            }
+            bool dien = Co(ds, "TS_NGOAI_DIEN");   // 9.3 #12: chỉ cộng khi thuộc diện
+            string nhac = HongBom.NhacNgoai(dien, s.QNgoai, s.SuaR4 ? LoiTs.T_NGOAI_H : LoiTs.T_NGOAI_H_TS, "TS_NGOAI_DIEN", "tính nhanh: cố định");
+            if (nhac != "") s.CanhBaoVao.Add(nhac);
+            if (!dien && s.QNgoai > 0) s.QNgoai = double.NaN;   // NaN ⇒ GhiRa giữ số người dùng nhập trên lưới
             s.PVan = SoTuy(ds, "TS_P_VAN", loi);
             s.S = SoTuy(ds, "TS_S", loi); if (double.IsNaN(s.S) && ts != null && Chu(ds, "TS_S") == "") s.S = ts.S;
             s.STt = SoTuy(ds, "TS_STT", loi);

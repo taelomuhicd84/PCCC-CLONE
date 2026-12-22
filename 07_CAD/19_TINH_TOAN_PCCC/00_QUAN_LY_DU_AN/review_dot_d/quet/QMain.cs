@@ -28,6 +28,9 @@ public static class QMain
             case "lat": T.A_Lat(tu, den, (int)them, false); break;
             case "cat": T.A_Lat(tu, den, (int)them, true); break;
             case "t": T.ThoiGian(); break;
+            case "k19": T.K19Ngau(tu, den); break;
+            case "k19t": T.K19That(); break;
+            case "gga": T.QuetGga(tu, den, (int)them, int.Parse(a[4])); break;
             default: System.Console.WriteLine("khong co kieu " + a[0]); return 1;
         }
         System.Console.WriteLine(sw.Elapsed.TotalSeconds.ToString("0.0") + " s");
