@@ -751,7 +751,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     return "";
                 }
 
-                // vòng đơn: S = vòng bỏ khe lớn nhất giữa hai R liên tiếp (x tính là nút thường; hoà ⇒ bỏ khe qua x, giữ đúng bản B.2.12 cũ; hai khe khác hoà ⇒ bỏ khe ít tổn thất hơn, như LCung)
+                // vòng đơn: S = vòng bỏ khe lớn nhất giữa hai R liên tiếp (x tính là nút thường; hoà ⇒ bỏ khe qua x, giữ đúng bản B.2.12 cũ)
                 string QuyVongDon(KhoiQuy kv, List<int> r)
                 {
                     kv.Loai = 0;
@@ -764,11 +764,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     pos.Sort();
                     int p0 = pos[0], pk = pos[pos.Count - 1];
                     double khe = cum[c] - cum[pk] + cum[p0]; int bi = -1;
+                    // hai khe dài bằng nhau: bỏ khe ít tổn thất hơn (như LCung), vẫn bằng ⇒ bỏ khe để lại nhánh cụt dài hơn (bất lợi); có dung sai ⇒ ống cắt khúc không đổi cung
+                    Func<int, int, bool> boTruoc = delegate(int i, int j)
+                    {
+                        double s = cumA[pos[j + 1]] - cumA[pos[j]] - cumA[pos[i + 1]] + cumA[pos[i]];
+                        if (Math.Abs(s) > 1e-9 * cumA[c]) return s > 0;
+                        return Math.Max(cum[pos[i]], cum[c] - cum[pos[i + 1]]) > Math.Max(cum[pos[j]], cum[c] - cum[pos[j + 1]]) + TriSoTl.HOA;
+                    };
                     for (int i = 0; i + 1 < pos.Count; i++)
                     {
                         double g = cum[pos[i + 1]] - cum[pos[i]];
-                        bool hoa = bi >= 0 && Math.Abs(g - khe) <= TriSoTl.HOA;
-                        if (hoa ? cumA[pos[i + 1]] - cumA[pos[i]] < cumA[pos[bi + 1]] - cumA[pos[bi]] : g > khe + TriSoTl.HOA) { khe = g; bi = i; }
+                        if (bi >= 0 && Math.Abs(g - khe) <= TriSoTl.HOA ? boTruoc(i, bi) : g > khe + TriSoTl.HOA) { khe = g; bi = i; }
                     }
                     if (bi < 0 && p0 > 0)
                     {   // x ∉ S: cung ct[p0..pk]; n = a (p0) hoặc b (pk); nửa 1 không qua cung, nửa 2 ngược qua cung
@@ -808,13 +814,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     List<int>[] ke = new List<int>[nut.Count];
                     for (int i = 0; i < nut.Count; i++) ke[i] = new List<int>();
                     foreach (int s in khoiDoan[k]) { ke[id[m.Doan[s].Tu]].Add(s); ke[id[m.Doan[s].Toi]].Add(s); }
+                    Func<int, double> lech = TrucHoa(kv, r);
                     if (r.Count == 1) kv.SNut.Add(r[0]);
                     else
                     {
                         int nr = r.Count;
+                        r.Sort(delegate(int a, int c) { int s = Math.Round(lech(a), 6).CompareTo(Math.Round(lech(c), 6)); return s != 0 ? s : a.CompareTo(c); });
                         double[][] d = new double[nr][]; int[][] tr = new int[nr][];
-                        for (int a = 0; a < nr; a++) DijkstraKhoi(id[r[a]], nut, ke, out d[a], out tr[a]);
-                        // cây khung nhỏ nhất trên khoảng cách (Prim; hoà ⇒ chỉ số nhỏ hơn), nở thành đường
+                        for (int a = 0; a < nr; a++) DijkstraKhoi(id[r[a]], nut, ke, lech, out d[a], out tr[a]);
+                        // cây khung nhỏ nhất trên khoảng cách (Prim; hoà ⇒ điểm đứng trước theo TrucHoa), nở thành đường
                         bool[] trong = new bool[nr]; double[] tot = new double[nr]; int[] tu = new int[nr];
                         for (int a = 0; a < nr; a++) { tot[a] = double.PositiveInfinity; tu[a] = -1; }
                         tot[0] = 0;
@@ -822,11 +830,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         for (int lan = 0; lan < nr; lan++)
                         {
                             int c = -1;
-                            for (int a = 0; a < nr; a++) if (!trong[a] && (c < 0 || tot[a] < tot[c])) c = a;
+                            for (int a = 0; a < nr; a++) if (!trong[a] && (c < 0 || tot[a] < tot[c] - HOA_CUNG)) c = a;
                             trong[c] = true;
                             if (tu[c] >= 0)
                                 for (int v = id[r[c]]; tr[tu[c]][v] >= 0; v = id[m.Doan[tr[tu[c]][v]].Khac(nut[v])]) hop.Add(tr[tu[c]][v]);
-                            for (int a = 0; a < nr; a++) if (!trong[a] && d[c][id[r[a]]] < tot[a]) { tot[a] = d[c][id[r[a]]]; tu[a] = c; }
+                            for (int a = 0; a < nr; a++) if (!trong[a] && d[c][id[r[a]]] < tot[a] - HOA_CUNG) { tot[a] = d[c][id[r[a]]]; tu[a] = c; }
                         }
                         // cây khung nhỏ nhất của hợp (Kruskal), tỉa lá ∉ R_B
                         List<int> ds = new List<int>(hop);
@@ -857,8 +865,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
                     if (kv.SNut.Contains(kv.X)) { kv.Loai = 2; kv.UngVien.Add(kv.X); kv.Nua.Add(null); return ""; }
                     string loi;
-                    List<int>[] p = HaiDuongRoi(kv, nut, id, true, out loi);       // lần 1: cấm vào S tại nút là đầu phun
-                    if (loi == "" && p == null) p = HaiDuongRoi(kv, nut, id, false, out loi);
+                    List<int>[] p = HaiDuongRoi(kv, nut, id, lech, true, out loi);       // lần 1: cấm vào S tại nút là đầu phun
+                    if (loi == "" && p == null) p = HaiDuongRoi(kv, nut, id, lech, false, out loi);
                     if (loi != "") return loi;
                     if (p == null) return "lỗi nội bộ: khối vòng tại " + b.Ten(kv.X) + " không có hai đường rời nút tới cung.";
                     List<int> r1 = new List<int>(p[0]), r2 = new List<int>(p[1]);
@@ -875,15 +883,37 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
 
                 // chiều dài khi chọn cung S; hai cây dài bằng nhau ⇒ cây xa nguồn hơn (tránh x như vòng đơn), rồi cây ống nhỏ hơn: phía an toàn và không đổi khi xoay, dời bản vẽ;
-                // còn hoà (đối xứng) ⇒ chỉ số nhỏ = toạ độ nhỏ (DungDoThi.XuatMang)
+                // còn hoà ⇒ TrucHoa
+                // lệch cỡ nhiễu số thực là hoà (nhỏ hơn phần phân xử theo DN ở trên): ống vẽ liền hay cắt khúc cho cùng cung
+                const double HOA_CUNG = 5e-9;           // m
                 double LCung(int s) { return m.Doan[s].L * (1 - 1e-6 * (b.distSrc[m.Doan[s].Tu] + b.distSrc[m.Doan[s].Toi]) + 1e-9 * m.Doan[s].Dn); }
+
+                // số đo phân xử khi hoà nhau: toạ độ theo trục của CHÍNH mạng (trục 1 từ x tới trọng tâm các điểm rẽ, trục 2 về phía khối nặng hơn) ⇒ xoay, lật gương nhà cho cùng kết quả;
+                // tuyến tính ⇒ cộng dồn dọc ống cắt khúc không đổi. Cân đối hẳn thì theo nguồn, rồi theo trục bản vẽ
+                Func<int, double> TrucHoa(KhoiQuy kv, List<int> r)
+                {
+                    NutMang x = m.Nut[kv.X], ng = m.Nut[b.src];
+                    double ux = 0, uy = 0, ben = 0, l;
+                    foreach (int v in r) { ux += m.Nut[v].X - x.X; uy += m.Nut[v].Y - x.Y; }
+                    if (Math.Abs(ux) + Math.Abs(uy) < 1e-3) { ux = ng.X - x.X; uy = ng.Y - x.Y; }
+                    if (Math.Abs(ux) + Math.Abs(uy) < 1e-3) { ux = 1; uy = 0; }
+                    l = Math.Sqrt(ux * ux + uy * uy); ux /= l; uy /= l;
+                    foreach (int s in khoiDoan[kv.K])
+                    {
+                        NutMang p = m.Nut[m.Doan[s].Tu], q = m.Nut[m.Doan[s].Toi];
+                        ben += m.Doan[s].L * ((p.Y + q.Y - 2 * x.Y) * ux - (p.X + q.X - 2 * x.X) * uy);
+                    }
+                    if (Math.Abs(ben) < 1e-3) ben = (ng.Y - x.Y) * ux - (ng.X - x.X) * uy;
+                    double c = ben < 0 ? -0.618 : 0.618;
+                    return delegate(int v) { NutMang q = m.Nut[v]; double dx = q.X - x.X, dy = q.Y - x.Y; return dx * ux + dy * uy + c * (dy * ux - dx * uy); };
+                }
 
                 static int Re(int[] g, int v) { while (g[v] != v) { g[v] = g[g[v]]; v = g[v]; } return v; }
 
-                void DijkstraKhoi(int tu, List<int> nut, List<int>[] ke, out double[] d, out int[] tr)
+                void DijkstraKhoi(int tu, List<int> nut, List<int>[] ke, Func<int, double> lech, out double[] d, out int[] tr)
                 {
                     int n = nut.Count;
-                    d = new double[n]; tr = new int[n];
+                    d = new double[n]; tr = new int[n]; double[] dl = new double[n];     // dl: Σ lech dọc đường, phân xử hoà nhau
                     for (int i = 0; i < n; i++) { d[i] = double.PositiveInfinity; tr[i] = -1; }
                     Dictionary<int, int> id = new Dictionary<int, int>();
                     for (int i = 0; i < n; i++) id[nut[i]] = i;
@@ -898,14 +928,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         foreach (int s in ke[u])
                         {
                             int v = id[m.Doan[s].Khac(nut[u])];
-                            double nd = du + LCung(s);
-                            if (nd < d[v]) { d[v] = nd; tr[v] = s; h.Them(nd, v); }
+                            if (xong[v]) continue;
+                            double nd = du + LCung(s), nl = dl[u] + m.Doan[s].L * (lech(nut[u]) + lech(nut[v]));
+                            if (nd < d[v] - HOA_CUNG || (nd <= d[v] + HOA_CUNG && nl < dl[v] - 1e-6)) { d[v] = Math.Min(d[v], nd); dl[v] = nl; tr[v] = s; h.Them(d[v], v); }
                         }
                     }
                 }
 
                 // luồng chi phí nhỏ nhất 2 đơn vị trên đồ thị tách nút (Dijkstra có thế vị): 2 đường rời nút x → S (S gộp một đích), chi phí a
-                List<int>[] HaiDuongRoi(KhoiQuy kv, List<int> nut, Dictionary<int, int> id, bool camDau, out string loi)
+                List<int>[] HaiDuongRoi(KhoiQuy kv, List<int> nut, Dictionary<int, int> id, Func<int, double> lech, bool camDau, out string loi)
                 {
                     loi = "";
                     int n = nut.Count, dich = 2 * n, V = 2 * n + 1;
@@ -924,12 +955,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (kv.SNut.Contains(v)) { if (!(camDau && m.Nut[v].Loai == LoaiNut.DauPhun)) them(2 * i, dich, 2, 0); }
                         else them(2 * i, 2 * i + 1, 1, 0);
                     }
+                    // ô lưới đều: nhiều cách đi cùng Σa ⇒ phân xử bằng phần thêm rất nhỏ (TrucHoa); để nhiễu số thực quyết thì cắt khúc một ống làm PB đổi tới 15 %
                     foreach (int s in khoiDoan[kv.K])
                     {
                         Ong o = b.OngCua(s);
                         if (o.Loi != "") { loi = o.Loi; return null; }
                         int u = id[m.Doan[s].Tu], v = id[m.Doan[s].Toi];
-                        them(2 * u + 1, 2 * v, 1, o.a); them(2 * v + 1, 2 * u, 1, o.a);
+                        double a = o.a * (1 + 5e-8 * (lech(m.Doan[s].Tu) + lech(m.Doan[s].Toi)));
+                        them(2 * u + 1, 2 * v, 1, a); them(2 * v + 1, 2 * u, 1, a);
                     }
                     int nguon = 2 * id[kv.X] + 1;
                     double[] the = new double[V];
@@ -1311,9 +1344,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (j >= 0 && d0 > dj * (1 + 1e-6)) break;
                         if (!xong.Add(u)) continue;
                         if (dich.Contains(u))
-                        {   // tủ đúng giữa khe: hai đầu khe ngang nhau ⇒ rẽ vào nút xa nguồn hơn
+                        {   // tủ đúng giữa khe: hai đầu khe ngang nhau ⇒ rẽ vào nút xa nguồn hơn, vẫn bằng ⇒ nút chỉ số nhỏ (không để nhiễu số thực chọn)
+                            int xa = j < 0 ? 1 : VungTinh.SoXa(b.distSrc, b.canSrc, u, j);
                             if (j < 0) dj = d0;
-                            if (j < 0 || VungTinh.SoXa(b.distSrc, b.canSrc, u, j) > 0) j = u;
+                            if (xa > 0 || (xa == 0 && u < j)) j = u;
                             continue;
                         }
                         foreach (int s in m.Nut[u].Ke)

@@ -13,7 +13,7 @@ public class Thu10_MangOng
 {
     public static void Chay(ThuKiem k)
     {
-        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k); G9h(k); G9i(k); G9k(k); G9l(k); G9m(k); G9n(k); G9o(k); G9p(k);
+        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k); G9h(k); G9i(k); G9k(k); G9l(k); G9m(k); G9n(k); G9o(k); G9p(k); G9q(k);
         G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k);
     }
 
@@ -2329,6 +2329,92 @@ public class Thu10_MangOng
             B b = MangHaiTu(-1); foreach (DoanTho d in b.dq.Doan) if (d.Dn == 100) d.Dn = 50; TuTen(b, 0, 20, 0.2, ""); DauVaoMang dv = DvRv(HongRv(0.6), false); MangOng m; KetQuaMang kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) return Loi(kq);
             TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K14"); return p != null && p.GiaTri.StartsWith("nút ") ? "" : p == null ? "không có K14" : p.GiaTri;
         });
+    }
+
+    // ===================== G9q cắt khúc ống, lật gương nhà không đổi kết quả (22/12) =====================
+    // lưới ô 4 × 4 m cùng DN80, nút v = ny·cột + hàng, đầu treo ở các nút có bit trong dau, nguồn cấp vào nút ng; tu: 0 không có, 1..3 tủ cạnh một ống
+    static B LuoiDeu(int nx, int ny, int dau, int ng, int tu)
+    {
+        B b = new B();
+        for (int v = 0; v < nx * ny; v++)
+        {
+            double x = 4 * (v / ny), y = 4 * (v % ny);
+            if (v / ny + 1 < nx) b.Ong(0, x, y, x + 4, y, 80);
+            if (v % ny + 1 < ny) b.Ong(0, x, y, x, y + 4, 80);
+            if ((dau >> v & 1) == 1) b.Chuoi(0, x, y, 0.6, 0.8, new double[] { 1.5 }, new int[] { 25 }, null);
+        }
+        double xn = 4 * (ng / ny), yn = 4 * (ng % ny); b.Ong(0, xn, yn, xn - 1.2, yn - 1.6, 100); b.Nguon(xn - 1.2, yn - 1.6, 0);
+        if (tu > 0) TuTen(b, 0, new double[] { 1.6, 4.2, 6.4 }[tu - 1], new double[] { 0.2, 1.6, 4.2 }[tu - 1], "TU");
+        return b;
+    }
+    // vòng đơn nx × ny ô 4 m cùng DN80, nút đánh số dọc vòng từ góc (0; 0); tu: 0 không có, 1..2 tủ giữa một cạnh
+    static B VongDeu(int nx, int ny, int dau, int ng, int tu)
+    {
+        B b = new B(); List<double[]> q = new List<double[]>();
+        for (int i = 0; i < nx; i++) q.Add(new double[] { 4 * i, 0 });
+        for (int j = 0; j < ny; j++) q.Add(new double[] { 4 * nx, 4 * j });
+        for (int i = nx; i > 0; i--) q.Add(new double[] { 4 * i, 4 * ny });
+        for (int j = ny; j > 0; j--) q.Add(new double[] { 0, 4 * j });
+        for (int v = 0; v < q.Count; v++)
+        {
+            double[] a = q[v], c = q[(v + 1) % q.Count]; b.Ong(0, a[0], a[1], c[0], c[1], 80);
+            if ((dau >> v & 1) == 1) b.Chuoi(0, a[0], a[1], 0.6, 0.8, new double[] { 1.5 }, new int[] { 25 }, null);
+        }
+        double xn = q[ng][0], yn = q[ng][1]; b.Ong(0, xn, yn, xn - 1.2, yn - 1.6, 100); b.Nguon(xn - 1.2, yn - 1.6, 0);
+        if (tu > 0) { double[] a = q[2 * tu - 1], c = q[2 * tu % q.Count]; TuTen(b, 0, a[0] + 0.4 * (c[0] - a[0]) + 0.05 * (c[1] - a[1]), a[1] + 0.4 * (c[1] - a[1]) - 0.05 * (c[0] - a[0]), "TU"); }
+        return b;
+    }
+    // mỗi ống của lưới, vòng vẽ thành hai khúc 1,2 + 2,8 m
+    static void CatDoi(B b)
+    {
+        foreach (DoanTho d in b.dq.Doan.ToArray())
+        {
+            if (Math.Abs(d.X2 - d.X1) + Math.Abs(d.Y2 - d.Y1) < 3.9) continue;
+            double x = d.X1 + 0.3 * (d.X2 - d.X1), y = d.Y1 + 0.3 * (d.Y2 - d.Y1), x2 = d.X2, y2 = d.Y2;
+            d.X2 = x; d.Y2 = y; b.Ong(d.Tang, x, y, x2, y2, d.Dn);
+        }
+    }
+    // lật gương cả bản vẽ: 0 trái phải, 1 trên dưới, 2 qua đường chéo
+    static void Lat(B b, int kieu)
+    {
+        Func<double, double, double[]> q = delegate(double x, double y) { return kieu == 0 ? new double[] { -x, y } : kieu == 1 ? new double[] { x, -y } : new double[] { y, x }; };
+        foreach (DoanTho d in b.dq.Doan) { double[] u = q(d.X1, d.Y1), v = q(d.X2, d.Y2); d.X1 = u[0]; d.Y1 = u[1]; d.X2 = v[0]; d.Y2 = v[1]; }
+        foreach (DauTho d in b.dq.Dau) { double[] u = q(d.X, d.Y); d.X = u[0]; d.Y = u[1]; }
+        foreach (HongTho d in b.dq.Hong) { double[] u = q(d.X, d.Y); d.X = u[0]; d.Y = u[1]; }
+        foreach (OngDungTho d in b.dq.OngDung) { double[] u = q(d.X, d.Y); d.X = u[0]; d.Y = u[1]; }
+        foreach (ChuTho d in b.dq.Chu) { double[] u = q(d.X, d.Y); d.X = u[0]; d.Y = u[1]; }
+        foreach (double[] g in new double[][] { b.dq.Nguon, b.dq.NguonHong }) if (g != null) { double[] u = q(g[0], g[1]); g[0] = u[0]; g[1] = u[1]; }
+        foreach (double[] g in b.dq.UngVienNguon) { double[] u = q(g[0], g[1]); g[0] = u[0]; g[1] = u[1]; }
+        if (b.dq.DaGiac != null) foreach (double[] g in b.dq.DaGiac) { double[] u = q(g[0], g[1]); g[0] = u[0]; g[1] = u[1]; }
+    }
+    static void G9q(ThuKiem k)
+    {
+        // ống đều thì nhiều cách đi bằng nhau; để nhiễu số thực chọn thì cắt khúc ống cho PB khác (13 % số lưới 3 × 3, 1 % số vòng đơn), chọn theo trục X, Y của bản vẽ thì nhà lật gương cho PB khác.
+        // Mỗi ca lộ một chỗ chọn: khe bỏ của vòng đơn, hai nửa vòng, cung, chỗ nhánh tủ nối vào. {nx, ny, đầu, nguồn, tủ, 0 cắt khúc | 1 lật gương}; nx âm = vòng đơn
+        foreach (int[] c in new int[][] {
+            new int[] { -4, 1, 157, 1, 0, 0 }, new int[] { -3, 1, 201, 7, 1, 0 }, new int[] { 3, 2, 39, 3, 2, 0 }, new int[] { 3, 2, 56, 0, 0, 0 }, new int[] { 3, 2, 38, 0, 2, 0 }, new int[] { 3, 2, 54, 4, 3, 0 },
+            new int[] { 3, 3, 366, 4, 1, 0 }, new int[] { 3, 3, 171, 8, 0, 0 }, new int[] { 3, 3, 484, 8, 1, 0 },
+            new int[] { 4, 2, 6, 5, 0, 1 }, new int[] { 3, 3, 15, 7, 0, 1 }, new int[] { 3, 3, 29, 3, 0, 1 }, new int[] { 3, 3, 29, 6, 0, 1 }, new int[] { 3, 3, 229, 4, 0, 1 }, new int[] { 3, 3, 1, 8, 2, 1 }, new int[] { 3, 3, 8, 5, 3, 1 } })
+        {
+            Func<B> dung = delegate { return c[0] < 0 ? VongDeu(-c[0], c[1], c[2], c[3], c[4]) : LuoiDeu(c[0], c[1], c[2], c[3], c[4]); }; Func<B, KetQuaMang> giai = delegate(B b) { MangOng m; return Tinh(b, DvRv(c[4] > 0 ? HongRv(0.35) : null, false), out m); };
+            KetQuaMang k1 = giai(dung()); string lech = k1.Loi.Count > 0 || k1.CachGiai != "b212" ? k1.CachGiai + " " + Loi(k1) : "";
+            for (int l = 0; l < (c[5] == 0 ? 1 : 3); l++)
+            {
+                B b2 = dung(); if (c[5] == 0) CatDoi(b2); else Lat(b2, l); KetQuaMang k2 = giai(b2);
+                if (k2.Loi.Count > 0 || Math.Abs(k1.PB / k2.PB - 1) > 1e-9 || Math.Abs(k1.Qbom / k2.Qbom - 1) > 1e-9) lech += l + ": PB " + ThuKiem.In(k1.PB) + " / " + ThuKiem.In(k2.PB) + ", Qbom " + ThuKiem.In(k1.Qbom) + " / " + ThuKiem.In(k2.Qbom) + " " + Loi(k2) + " ";
+            }
+            k.Dung("G9q " + (c[0] < 0 ? "vong " : "luoi ") + Math.Abs(c[0]) + "x" + c[1] + " dau " + c[2] + " nguon " + c[3] + " tu " + c[4] + (c[5] == 0 ? ": ong ve lien = ong cat khuc" : ": nha lat guong cung ket qua"), lech == "", lech);
+        }
+        // vòng 40 m, đầu rẽ ở 4, 16, 20, 32, 36 m tính từ nguồn: hai khe 12 m bằng nhau ⇒ bỏ khe 4–16, còn nhánh cụt 24 m mang 4 trong 5 đầu (bỏ khe 20–32 thì nhánh dài nhất 20 m, 3 đầu);
+        // đánh số dọc vòng theo chiều ngược lại cũng vậy
+        double[] pb = new double[2]; string sai = "";
+        for (int i = 0; i < 2; i++)
+        {
+            MangOng m; KetQuaMang kq = Tinh(VongDeu(4, 1, i == 0 ? 601 : 211, 5, 0), DvRv(null, false), out m); pb[i] = kq.PB; double dai = 0, lon = 0;
+            foreach (KqDoan d in kq.Doan) if (!d.VeBom && d.Dn == 80) { dai += d.L; lon = Math.Max(lon, d.Q); }
+            if (kq.Loi.Count > 0 || Math.Abs(dai - 28) > 1e-9 || !(lon > 0.7 * kq.Qct)) sai += i + ": " + dai + " m, Q " + lon + "/" + kq.Qct + " " + Loi(kq) + " ";
+        }
+        k.Dung("G9q vong don hai khe bang nhau: bo khe de lai nhanh cut dai hon, khong theo chieu danh so", sai == "" && Math.Abs(pb[0] / pb[1] - 1) <= 1e-12, sai + ThuKiem.In(pb[0]) + " / " + ThuKiem.In(pb[1]));
     }
 
     // ===================== G10 TuDong C07 =====================

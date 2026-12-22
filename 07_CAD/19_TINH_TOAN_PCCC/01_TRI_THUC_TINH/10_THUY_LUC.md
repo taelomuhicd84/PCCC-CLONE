@@ -270,12 +270,14 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
    cuối vùng (n), sau n mỗi nửa vòng mang ½ lưu lượng"; hai nửa n → x: `P_x,k = P_n + Σ(a·(Q/2)² + dz)`, `P_x = max(P_x,1; P_x,2)` (nửa bất lợi quyết định).
    Cách làm cho mọi khối vòng (vòng đơn, khối nhiều vòng — mỗi tầng một vòng + 2 ống đứng —, hàng nối cả hai nhánh vòng Hình B.1 C/D, lưới):
    - **Cung** = cây cụt ngắn nhất trong khối nối các điểm vùng tính vào khối (đầu phun nằm trên khối, hoặc điểm rẽ nhánh mang đầu); trên cung tính như ống chính cụt (Q cộng dồn).
-     Hai cây dài bằng nhau ⇒ lấy cây xa nguồn hơn (không đi qua điểm cấp x — phía an toàn, như vòng đơn), vẫn bằng ⇒ cây ống nhỏ hơn (phía an toàn); đối xứng hẳn mới theo
-     toạ độ. Nút và ống đánh số theo toạ độ, hai chiều dài lệch nhau cỡ sai số số thực coi là bằng nhau ⇒ xoá vẽ lại đúng chỗ cũ, vẽ ngược chiều hay theo thứ tự khác, dời hay
-     xoay cả bản vẽ đều không đổi cách chọn cung (trừ khi từ ba đầu ống trở lên nằm sát nhau cỡ dung sai `TL_DS_NUT`: đầu nào gộp vào nút nào còn theo thứ tự vẽ). Nhà lật gương cho cùng kết quả,
-     trừ lưới tính ½ Q: hai phía một ô chữ nhật luôn dài bằng nhau, cùng DN thì cung còn theo toạ độ (lật 1 300 mạng ngẫu nhiên
-     theo ba kiểu: lưới với vùng đa giác lệch 8 trong 3 810 lượt, nhiều nhất 8,6 %; lưới với vùng tự động 66 trong 3 810 lượt, có lượt lệch gấp đôi; cây, vòng, nhiều tầng: vùng đa giác
-     không lệch, vùng tự động 17 trong 10 600 lượt; "Giải mạng mọi trường hợp" không lệch lượt nào).
+     Hai cây dài bằng nhau ⇒ lấy cây xa nguồn hơn (không đi qua điểm cấp x — phía an toàn, như vòng đơn), vẫn bằng ⇒ cây ống nhỏ hơn (phía an toàn); lưới đều, đối xứng hẳn thì phân xử theo hai
+     trục của CHÍNH mạng: từ điểm cấp x về phía các điểm rẽ, và vuông góc với trục đó về phía khối nặng hơn. Hai chiều dài lệch nhau cỡ sai số số thực coi là bằng nhau ⇒ xoá vẽ lại đúng chỗ cũ,
+     vẽ ngược chiều hay theo thứ tự khác, vẽ liền hay cắt thành nhiều khúc, dời, xoay hay lật gương cả bản vẽ đều không đổi kết quả. Ngoại lệ:
+     · từ ba đầu ống trở lên, hoặc hai chỗ rẽ, nằm sát nhau cỡ dung sai `TL_DS_NUT`: đầu nào gộp vào nút nào còn theo thứ tự vẽ, chiều dài ống lệch vài mm; ống vẽ chồng lên nhau (có cảnh báo "chồng");
+     · lật gương nhà đối xứng hẳn có tủ họng ở một bên: lưới đều, vòng đều lệch 0,2 % số lượt, nhiều nhất 1,7 %;
+     · lật gương khi vùng tính TỰ ĐỘNG chỉ có 1–2 đầu nên không đo được bước: lưới lệch 54 trong 3 810 lượt (có lượt gấp đôi); cây, vòng, nhiều tầng 17 trong 10 647 lượt.
+     Vùng đa giác và "Giải mạng mọi trường hợp" không lệch lượt nào (1 300 mạng ngẫu nhiên, lật ba kiểu).
+     Vòng đơn: cung = vòng bỏ khe dài nhất giữa hai điểm rẽ liên tiếp; hai khe dài bằng nhau ⇒ bỏ khe đi qua điểm cấp x, không có thì bỏ khe ít tổn thất hơn, rồi khe để lại nhánh cụt dài hơn (phía bất lợi).
    - **Hai nửa** = hai đường KHÔNG chung nút (trừ hai đầu) từ điểm cấp x tới cung, tổng sức cản Σa nhỏ nhất; cung chạm hai nửa ở hai nút khác nhau a, b ⇒ thử n = a
      và n = b (nửa thứ hai đi ngược qua cung), lấy PB lớn hơn, Qbom lớn nhất của các ứng viên [KBT:58]. Vòng đơn: hai nửa chính là hai cung tròn của vòng (y như cách tay).
      Tới 4 khối có hai vị trí n ⇒ thử mọi tổ hợp; nhiều hơn ⇒ đổi lần lượt từng khối tới khi không khá hơn nữa, làm riêng cho đường đầu phun, đường họng (PB lớn nhất) và Q_CT nhỏ nhất (đủ Q_yc). So với thử hết
