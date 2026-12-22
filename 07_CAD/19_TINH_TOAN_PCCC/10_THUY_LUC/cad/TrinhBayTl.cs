@@ -297,8 +297,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             so.ThemKiem("K5 Vận tốc", "v ≤ 10 m/s; ống hút ≤ 2,8 m/s", vVuot.Count == 0 ? "v_max = " + V(kq.VMax, 2) + " m/s" : string.Join("; ", vVuot.ToArray()), vVuot.Count == 0, false, T + "B.1.9 gạch 2");
             List<string> pVuot = new List<string>(); bool kMd = false; 
-            // họng quyết định cột áp (rẽ trong vùng hay trên trục) ⇒ áp đầu tăng thêm phần chênh hai đường, q giữ nguyên; không thấp hơn áp đã ghi ở bảng NÚT (DoiAp)
-            double doi = Math.Max(kq.DoiAp > 0 ? kq.DoiAp : 0, kq.PBHong > kq.PBSp ? kq.PBHong - kq.PBSp : 0);
+            // họng quyết định cột áp (chung mạch hay mạch riêng cùng bơm) ⇒ áp đầu tăng thêm phần chênh hai đường, q giữ nguyên; không thấp hơn áp đã ghi ở bảng NÚT (DoiAp)
+            double doi = Math.Max(kq.DoiAp > 0 ? kq.DoiAp : 0, kq.PB - kq.PBSp);
             foreach (int h in kq.DauHoatDong)
             {
                 double k = m.Nut[h].K > 0 ? m.Nut[h].K : dv.KMacDinh;

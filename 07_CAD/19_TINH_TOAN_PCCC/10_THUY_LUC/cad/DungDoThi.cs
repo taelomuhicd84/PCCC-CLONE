@@ -702,6 +702,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int DnKeMax(List<int>[] ke, int u) { int d = 0; foreach (int s in ke[u]) d = Math.Max(d, doan[s].Dn); return d; }
 
             // ---------- bước 9: nguồn ----------
+            const double CUM_VAN = 3;      // m: van báo động và công tắc dòng chảy liền nhau là MỘT cụm, không báo "2 cụm van như nhau"
             void ChonNguon()
             {
                 int ng = -1;
@@ -728,7 +729,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         double z = nut[ni].Z;
                         int s = tot < 0 ? 1 : c.CompareTo(dauTot);
                         if (s == 0 && Math.Abs(z - zTot) > TriSoTl.HOA) s = z < zTot ? 1 : -1;
-                        if (s == 0) { soHoa++; if (GanHon(0, p[0], p[1], 0, dq.UngVienNguon[tot][0], dq.UngVienNguon[tot][1])) s = 1; } else if (s > 0) soHoa = 0;
+                        if (s == 0)
+                        {
+                            double[] p0 = dq.UngVienNguon[tot];
+                            if (Math.Abs(p[0] - p0[0]) + Math.Abs(p[1] - p0[1]) > CUM_VAN) soHoa++;
+                            if (GanHon(0, p[0], p[1], 0, p0[0], p0[1])) s = 1;
+                        }
+                        else if (s > 0) soHoa = 0;
                         if (s > 0) { tot = u; dauTot = c; zTot = z; }
                     }
                     if (tot >= 0)

@@ -40,13 +40,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 nhom[t].Sort(delegate(int a, int b)
                 {
                     if ((a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
-                    int s = Math.Round(dist[a], 4).CompareTo(Math.Round(dist[b], 4));   // hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
+                    int s = Tron(dist[a]).CompareTo(Tron(dist[b]));   // hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
                     return s != 0 ? s : a.CompareTo(b);
                 });
                 kq.AddRange(nhom[t]);
             }
             return kq;
         }
+
+        // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật
+        static double Tron(double x) { return Math.Round(x + 3.09017e-5, 4); }
 
         public static List<int> TrongDaGiac(MangOng m, List<double[]> daGiac, int tang)
         {

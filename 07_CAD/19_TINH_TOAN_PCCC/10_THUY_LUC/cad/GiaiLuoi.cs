@@ -30,6 +30,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const int MAX_VONG = 100;
         const double TOL_Q = 1e-10;
         const double TOL_Q_NEN = 1e-6;    // dưới mức này mà ΔQ không giảm nữa = nền nhiễu số thực
+        public const double SAI_SO_MAX = 1e-6;   // KqLuoi.SaiSo cho phép: đoạn Q ≈ 0 có p = 1/G_MIN nên riêng làm tròn H (1e-16) đã lệch cỡ 1e-9; ngưỡng 1e-9 từng báo lỗi mạng hợp lệ
         // Gradient tối thiểu 2a|Q| (MPa per l/s), như RQtol của EPANET: đoạn Q ≈ 0 không làm p = 1/g bùng nổ (nghiệm điểm bất động KHÔNG đổi, chỉ đổi tốc độ hội tụ)
         const double G_MIN = 1e-7;
 

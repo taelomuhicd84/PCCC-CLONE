@@ -13,7 +13,7 @@ public class Thu10_MangOng
 {
     public static void Chay(ThuKiem k)
     {
-        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k); G9h(k); G9i(k); G9k(k); G9l(k); G9m(k); G9n(k);
+        G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k); G9h(k); G9i(k); G9k(k); G9l(k); G9m(k); G9n(k); G9o(k);
         G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k);
     }
 
@@ -1792,6 +1792,91 @@ public class Thu10_MangOng
             k.Dung("G9n K14 tu re ngay tai nguon: khong xet", kq.Loi.Count == 0 && kq.DnTu.Count == 0 && Kiem(kq, "K14") == null, Loi(kq));
             b = MangHaiTu(-1); b.dq.Tang.Clear(); b.Tang(0, "1", 0, 1.2); TuTen(b, 0, 20, 0, "TU1"); dv = DvRv(HongRv(0.6), false); kq = Tinh(b, dv, out m); if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null);
             PhepKiem p = kq.Loi.Count == 0 ? Kiem(kq, "K14") : null; k.Dung("G9n K14 nhanh tu dai 0: DN100 cua ong chinh", p != null && p.GiaTri == "DN100", Loi(kq) + (p == null ? "" : p.GiaTri));
+        }
+    }
+
+    // ===================== G9o > 4 khối hai vị trí nút n, xoay / dời bản vẽ, K6 họng riêng, cụm van, cao độ gốc lớn (soát vòng 3, 22/12) =====================
+    // 6 vòng 6 × 6 m nối tiếp: {DN nửa dưới, cạnh phải trên, nóc phải, nóc trái, cạnh trái trên, ống nối vòng sau; nhánh đầu rẽ cách cạnh trái (m); DN từng đoạn nhánh}
+    static B ChuoiVong6()
+    {
+        B b = new B(); b.Ong(0, -3, 3, 0, 3, 65); b.Nguon(-3, 3, 0); TuTen(b, 0, 21, 6.3, "TU1");
+        int[][] v = { new int[] { 50, 50, 50, 50, 50, 65, 6, 25, 32, 25 }, new int[] { 50, 50, 65, 40, 65, 65, 3, 25, 32 }, new int[] { 50, 40, 32, 40, 32, 50, 3, 25 },
+            new int[] { 50, 32, 40, 32, 40, 65, 3, 25, 32 }, new int[] { 65, 32, 32, 32, 32, 50, 6, 32, 32, 32 }, new int[] { 50, 50, 40, 40, 40, 0, 6, 25 } };
+        for (int i = 0; i < v.Length; i++)
+        {
+            double x = 9 * i; int[] d = v[i];
+            b.Ong(0, x, 3, x, 0, d[0]); b.Ong(0, x, 0, x + 6, 0, d[0]); b.Ong(0, x + 6, 0, x + 6, 3, d[0]); b.Ong(0, x + 6, 3, x + 6, 6, d[1]);
+            b.Ong(0, x + 6, 6, x + 3, 6, d[2]); b.Ong(0, x + 3, 6, x, 6, d[3]); b.Ong(0, x, 6, x, 3, d[4]);
+            if (d[5] > 0) b.Ong(0, x + 6, 3, x + 9, 3, d[5]);
+            double[] l = new double[d.Length - 7]; int[] dn = new int[l.Length]; for (int t = 0; t < l.Length; t++) { l[t] = t == 0 ? 1.5 : 3; dn[t] = d[7 + t]; }
+            b.Chuoi(0, x + d[6], 6, 0, 1, l, dn, null);
+        }
+        return b;
+    }
+
+    static void G9o(ThuKiem k)
+    {
+        MangOng m; KetQuaMang kq;
+        // --- hơn 4 khối có hai vị trí nút n ⇒ thử lần lượt: leo theo PB chung thì tổ hợp đã thử, số đầu của vùng đổi theo P lăng (10 đầu ở 0,02; 11 đầu ở 0,8)
+        {
+            int[] n = new int[2]; string[] th = new string[2];
+            for (int i = 0; i < 2; i++)
+            {
+                kq = Tinh(ChuoiVong6(), DvTd(HongRv(i == 0 ? 0.02 : 0.8), 6, 20.6965), out m); if (kq.Loi.Count > 0) { k.Loi("G9o chuoi 6 vong", Loi(kq)); return; }
+                List<string> ds = new List<string>(); foreach (string s in kq.PhuongAnDauChuDao) if (s.StartsWith("Nút n")) ds.Add(s.Substring(s.IndexOf("Qbom")).Split(' ')[2]);
+                ds.Sort(string.CompareOrdinal); n[i] = kq.N; th[i] = string.Join(" ", ds.ToArray());
+            }
+            k.Dung("G9o chuoi 6 vong: to hop da thu, so dau cua vung khong theo P lang", n[0] == n[1] && th[0] == th[1] && th[0].Split(' ').Length >= 6, n[0] + " / " + n[1] + " | " + th[0] + " | " + th[1]);
+        }
+        // --- xoay, dời, lật bản vẽ (toạ độ cỡ VN2000) không đổi kết quả: khối nhiều vòng có hai cung dài bằng nhau, một bên DN50, một bên DN100 (lệch 9 %); đầu cách đều 8450/8 mm (mép làm tròn 0,1 mm)
+        {
+            Dictionary<string, int> cung = new Dictionary<string, int>(), c07 = new Dictionary<string, int>();
+            for (int g = 0; g < 60; g++)
+            {
+                double c = Math.Cos(Math.PI * g / 180), s = Math.Sin(Math.PI * g / 180); int lat = g % 2 == 0 ? 1 : -1; B b = new B();
+                Func<double, double, double[]> q = delegate(double x, double y) { x *= lat; return new double[] { (1200345678 + 137.0 * g + (x * c - y * s) * 1000) * 0.001, (589123456 + 91.0 * g + (x * s + y * c) * 1000) * 0.001 }; };
+                Action<double, double, double, double, int> ong = delegate(double x1, double y1, double x2, double y2, int dn) { double[] a = q(x1, y1), d = q(x2, y2); b.Ong(0, a[0], a[1], d[0], d[1], dn); };
+                Action<double, double> dau = delegate(double x, double y) { double[] a = q(x, y); b.Dau(0, a[0], a[1]); };
+                foreach (int h in new int[] { -1, 1 }) { int dn = h < 0 ? 50 : 100; ong(0, 0, 6 * h, 0, dn); ong(6 * h, 0, 6 * h, 6, dn); ong(6 * h, 6, 6 * h, 12, dn); ong(6 * h, 12, 0, 12, dn); ong(6 * h, 6, 0, 6, dn); }
+                ong(0, 0, 0, -5, 100); double[] ng = q(0, -5); b.Nguon(ng[0], ng[1], 0);
+                ong(0, 6, 0, 8, 32); dau(0, 8); ong(0, 12, 0, 13.5, 32); dau(0, 13.5); ong(0, 13.5, 0, 16.5, 25); dau(0, 16.5);
+                kq = Tinh(b, DvRv(null, false), out m); cung[Loi(kq) + kq.PB.ToString("0.00000")] = 1;
+
+                c = Math.Cos(Math.PI / 6); s = Math.Sin(Math.PI / 6); lat = 1;      // hai bên chỉ khác DN: hoà ⇒ theo toạ độ, nên ca này chỉ dời, không xoay
+                b = new B(); ng = q(0, 0); b.Nguon(ng[0], ng[1], 0); ong(0, 0, 17, 0, 80); ong(17, 0, 20, 0, 50);
+                for (int i = 0; i < 3; i++) { ong(20, i == 0 ? 0 : 3 * i - 1.5, 20, 1.5 + 3 * i, 32); dau(20, 1.5 + 3 * i); }
+                foreach (int h in new int[] { -1, 1 }) { ong(17, 0, 17, h * 1.05625, h > 0 ? 20 : 40); dau(17, h * 1.05625); ong(17, h * 1.05625, 17, h * 4.05625, h > 0 ? 20 : 40); dau(17, h * 4.05625); }
+                kq = Tinh(b, DvTd(null, 34, 1), out m); c07[Loi(kq) + kq.N + " " + kq.PB.ToString("0.00000")] = 1;
+            }
+            k.Dung("G9o xoay, lat ban ve: khoi nhieu vong chon cung nhu nhau", cung.Count == 1, string.Join(" | ", new List<string>(cung.Keys).ToArray()));
+            k.Dung("G9o doi ban ve: dau cach deu 8450/8 mm khong lat thu tu C07", c07.Count == 1, string.Join(" | ", new List<string>(c07.Keys).ToArray()));
+        }
+        // --- họng RIÊNG cùng bơm quyết định cột áp ⇒ đầu phun cũng chịu áp đó (K6)
+        {
+            B b = MangHaiTu(-1); b.Ong(0, 100, 0, 110, 0, 50); TuTen(b, 0, 110, 0, "TR"); HongTl h = HongRv(1.1); h.Rieng = true; DauVaoMang dv = DvRv(h, false);
+            kq = Tinh(b, dv, out m); if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem k6 = kq.Loi.Count == 0 ? Kiem(kq, "K6") : null;
+            k.Dung("G9o K6 hong rieng cung bom quyet dinh", k6 != null && kq.PB > kq.PBSp && k6.Muc == MucDat.KhongDat, Loi(kq) + (k6 == null ? "" : k6.GiaTri));
+        }
+        // --- van báo động + công tắc dòng chảy liền nhau là một cụm: không cảnh báo; hai cụm cách xa thì có
+        foreach (double x in new double[] { 0, 0.6, 12 })
+        {
+            B b = MangHaiTu(-1); b.dq.Nguon = null; b.dq.UngVienNguon.Clear(); b.dq.UngVienNguon.Add(new double[] { 0, 0, 0 }); b.dq.UngVienNguon.Add(new double[] { x, 0, 0 });
+            kq = Tinh(b, DvRv(null, false), out m); k.Dung("G9o hai block cum van cach " + x + " m", kq.Loi.Count == 0 && CoChu(m.CanhBao, "cụm van như nhau") == (x > 3), Loi(kq) + string.Join(" | ", m.CanhBao.ToArray()));
+        }
+        // --- cao độ gốc lớn (Đà Lạt 1500 m), giải mạng có đoạn Q ≈ 0: từng báo "lỗi nội bộ: cân bằng khối lượng lệch 1E-9"; kết quả như đặt gốc 0
+        {
+            string sai = ""; double lech = 0; int so = 0;
+            for (int hat = 0; hat < 300; hat++)
+            {
+                double[] pb = new double[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    B b = MangNgau(hat); foreach (TangQuet t in b.dq.Tang) t.CaoSan += i * 1500; DauVaoMang dv = DvRv(null, true); dv.ZBom += i * 1500; dv.ZNuoc += i * 1500;
+                    kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) { if (i == 1 || Loi(kq).Contains("lỗi nội bộ")) { if (sai == "") sai = "hạt " + hat + " " + Loi(kq); } break; }
+                    pb[i] = kq.PB; if (i == 1) { so++; lech = Math.Max(lech, Math.Abs(pb[1] - pb[0])); }
+                }
+            }
+            k.Dung("G9o cao do goc 1500 m, giai mang " + so + " mang", sai == "" && so > 200 && lech <= 1e-7, sai + " lech " + lech.ToString("E1"));
         }
     }
 
