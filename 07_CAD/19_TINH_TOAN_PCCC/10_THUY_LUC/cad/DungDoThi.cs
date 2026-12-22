@@ -792,9 +792,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (KeyValuePair<int, int> kv in dauRoi)
                     m.CanhBao.Add("Phần mạng không nối nguồn: " + kv.Value + " đầu phun không được tính (nối ống hoặc chọn lại nguồn).");
 
+                // đánh số theo toạ độ (làm tròn mm), không theo thứ tự vẽ: bộ giải hoà nhau thì lấy chỉ số nhỏ ⇒ xoá vẽ lại ống y chỗ cũ không đổi kết quả
                 int[] moi = new int[nut.Count];
-                for (int i = 0; i < nut.Count; i++) moi[i] = -1;
-                for (int i = 0; i < nut.Count; i++)
+                List<int> ttNut = new List<int>(), ttDoan = new List<int>();
+                for (int i = 0; i < nut.Count; i++) { moi[i] = -1; ttNut.Add(i); }
+                ttNut.Sort(delegate(int a, int b)
+                {
+                    NutT p = nut[a], q = nut[b];
+                    int c = p.Tang.CompareTo(q.Tang);
+                    if (c == 0) c = Math.Round(p.X, 3).CompareTo(Math.Round(q.X, 3));
+                    if (c == 0) c = Math.Round(p.Y, 3).CompareTo(Math.Round(q.Y, 3));
+                    if (c == 0) c = Math.Round(p.Z, 3).CompareTo(Math.Round(q.Z, 3));
+                    return c != 0 ? c : a.CompareTo(b);
+                });
+                foreach (int i in ttNut)
                 {
                     bool giu = ke[i].Count > 0 || i == nguonSp || nguonHong.Contains(i) || nut[i].Loai == LoaiNut.OngDung;
                     if (!giu) continue;
@@ -806,10 +817,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     moi[i] = n.Id;
                     m.Nut.Add(n);
                 }
-                for (int i = 0; i < doan.Count; i++)
+                for (int i = 0; i < doan.Count; i++) if (doan[i].Song) ttDoan.Add(i);
+                ttDoan.Sort(delegate(int a, int b)
+                {
+                    DoanT p = doan[a], q = doan[b];
+                    int c = Math.Min(moi[p.A], moi[p.B]).CompareTo(Math.Min(moi[q.A], moi[q.B]));
+                    if (c == 0) c = Math.Max(moi[p.A], moi[p.B]).CompareTo(Math.Max(moi[q.A], moi[q.B]));
+                    if (c == 0) c = p.Dn.CompareTo(q.Dn);
+                    return c != 0 ? c : a.CompareTo(b);
+                });
+                foreach (int i in ttDoan)
                 {
                     DoanT s = doan[i];
-                    if (!s.Song) continue;
                     DoanMang d = new DoanMang();
                     d.Id = m.Doan.Count; d.Tu = moi[s.A]; d.Toi = moi[s.B]; d.Dn = s.Dn; d.KtGhiDe = s.Kt;
                     d.OngDung = s.OngDung; d.NhanhHong = s.NhanhHong; d.Khoa = s.Khoa; d.NguonDn = s.Dn > 0 ? s.NguonDn : "";
