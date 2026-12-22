@@ -702,6 +702,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int DnKeMax(List<int>[] ke, int u) { int d = 0; foreach (int s in ke[u]) d = Math.Max(d, doan[s].Dn); return d; }
 
             // ---------- bước 9: nguồn ----------
+            static int LaCtdc(double[] p) { return p.Length > 3 && p[3] == 1 ? 1 : 0; }
             const double CUM_VAN = 3;      // m: van báo động và công tắc dòng chảy liền nhau là MỘT cụm, không báo "2 cụm van như nhau"
             void ChonNguon()
             {
@@ -728,6 +729,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         int c; dauTp.TryGetValue(tp0[ni], out c);
                         double z = nut[ni].Z;
                         int s = tot < 0 ? 1 : c.CompareTo(dauTot);
+                        if (s == 0) s = LaCtdc(dq.UngVienNguon[tot]).CompareTo(LaCtdc(p));      // công tắc dòng chảy đặt SAU van báo động: lấy nó làm nguồn thì bỏ sót ống từ van tới nó
                         if (s == 0 && Math.Abs(z - zTot) > TriSoTl.HOA) s = z < zTot ? 1 : -1;
                         if (s == 0)
                         {

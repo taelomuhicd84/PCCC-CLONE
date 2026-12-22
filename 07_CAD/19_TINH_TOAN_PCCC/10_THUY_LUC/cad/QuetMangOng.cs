@@ -192,7 +192,7 @@ namespace TKPCCC
             if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC")
             {
                 double x, y; TT_HeChung(dq, t, p, out x, out y);
-                dq.UngVienNguon.Add(new double[] { x, y, t });
+                dq.UngVienNguon.Add(new double[] { x, y, t, ma == "SPR_CTDC" ? 1 : 0 });
                 return;
             }
             if ((ma != null && ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase)) || xd.ContainsKey("k") || (ma == null && TT_TenKhop(ten, qu.KhoiDau)))

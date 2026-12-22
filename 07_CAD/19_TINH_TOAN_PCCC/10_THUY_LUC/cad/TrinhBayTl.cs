@@ -184,7 +184,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // tủ rẽ trong vùng sprinkler (dưới E): QVT đi trong bài giải của vùng (GiaiMang.GiaiCay); rẽ trên nửa vòng (dưới E hoặc trên trục): QVT chỉ đi nửa đó
             bool trenNua = kq.Doan.Exists(NuaThemQvt);
             if (trenNua) viTri += " (trên nửa vòng: nửa này mang ½ Q_sprinkler tới nút rẽ, ½ Q_sprinkler + QVT từ nút rẽ tới nút x cuối nửa vòng, nửa kia ½ Q_sprinkler; từ x về nguồn ống mang Q_sprinkler + QVT)";
-            else if (!double.IsNaN(kq.DoiAp) && kq.CachGiai != "giai_mang") viTri += " (trong vùng sprinkler: từ nút rẽ về nguồn ống mang Q_sprinkler + QVT" + (kq.SoKhoiVong > 0 ? ", qua vòng mỗi nửa mang một nửa" : "") + ")";
+            else if (!double.IsNaN(kq.DoiAp) && kq.CachGiai != "giai_mang") viTri += " (trong vùng sprinkler: từ nút rẽ về nguồn ống mang thêm QVT" + (kq.SoKhoiVong > 0 ? "; ống qua vòng thì mỗi nửa mang một nửa" : "") + ")";
             string thay, ketQua;
             if (!double.IsNaN(kq.PSpNutRe) && !double.IsNaN(kq.PHongNutRe))
             {
@@ -199,7 +199,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 thay = "P_VT tại tủ = " + V(kq.PVT, 5);
                 ketQua = "mạch họng riêng, không có nút rẽ: so PB_VT với PB_sp ở mục 6";
             }
-            so.ThemBuoc(n4, "So áp tại nút rẽ", "P(j) = max(P_sprinkler; P_họng) — không cộng, không tăng lưu lượng đầu", "P MPa", thay, ketQua, "", T + CC_SO);
+            so.ThemBuoc(n4, "So áp tại nút rẽ", h.Rieng ? "hai mạch không chung ống: so cột áp ở bơm" : "P(j) = max(P_sprinkler; P_họng) — không cộng, không tăng lưu lượng đầu", "P MPa", thay, ketQua, "", T + CC_SO);
             so.ThemBuoc(n4, "Quy ước số tia", "đặt cả n_t tia ở một tủ bất lợi (thiên an toàn)", "", "n_t = " + h.SoTia, "—", "",
                 "đơn giản hoá so với " + H + "H.2.11 CT2 (≤ 2 tia mỗi tủ, 2 tia từ 2 tủ)");
         }
@@ -363,9 +363,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             int i = s.LastIndexOf(": ");
             if (i < 0) return double.NaN;
-            string t = s.Substring(i + 2).Replace(" MPa", "").Trim();
-            double v;
-            return double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? v : double.NaN;
+            return SoVn.DocSoNhap(s.Substring(i + 2).Replace(" MPa", "").Trim());
         }
 
         static string TenLoai(LoaiNut l)

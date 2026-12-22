@@ -28,7 +28,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<ChuTho> Chu = new List<ChuTho>();
         public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
         public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
-        public List<double[]> UngVienNguon = new List<double[]>(); // {x, y, tang}: tâm block cụm van SPR_VAN_BD / SPR_CTDC (PB day-du G5)
+        public List<double[]> UngVienNguon = new List<double[]>(); // {x, y, tang[, 1 = SPR_CTDC]}: tâm block cụm van SPR_VAN_BD / công tắc dòng chảy SPR_CTDC (PB day-du G5)
         public string CachVung = "TuDong";     // "TuDong" | "DaGiac" | "Chon"
         public List<double[]> DaGiac;          // {x,y} hệ chung; null khi TuDong
         public int TangVung = -1;
