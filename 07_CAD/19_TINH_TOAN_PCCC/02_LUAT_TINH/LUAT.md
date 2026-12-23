@@ -112,6 +112,7 @@ Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết 
 | A7 | Phụ tải toàn tải | mọi thiết bị cùng báo động (n_b = n) | CẢNH BÁO "ghi rõ lý do vào hồ sơ" | Phụ lục C, C.1.1 b | B:655 | — |
 | A8 | Đơn vị dòng điện | Ia ≥ Iq (đổi cùng ra mA) | CẢNH BÁO "kiểm lại đơn vị" | — (bắt gõ nhầm) | — | — |
 | A9 | Số tủ trong vùng quét | một tủ `BC_TT` | CẢNH BÁO "quét lại vùng của từng tủ" | — (mỗi tủ một ắc quy) | — | — |
+| A10 | Thiết bị nối vào tủ | có ít nhất một loại, số lượng > 0 | CẢNH BÁO "mới tính dòng của riêng tủ" | — (bắt quên quét) | — | — |
 
 ### 16.2 Lỗi chặn (`KqAcQuy.Loi`: không ra số, không vẽ bảng, không ghi thuyết minh)
 Thiếu dòng của tủ (`AQ_IQ_TU`, `AQ_IA_TU`) hoặc Iq, Ia của một loại thiết bị; ô không phải số, sai đơn vị của cột, vượt miền nhập; số lượng không nguyên; số báo động lớn hơn số lượng;

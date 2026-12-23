@@ -238,6 +238,9 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_KT` | Dim sau khi rải (đổi ở trang Cài đặt) |
 | `PCCC_KIEM`, `PCCC_KIEM_MU` | Khoanh đỏ của lệnh kiểm tra |
 | `PCCC_NHAN` | Chữ DN, nhãn |
+| `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
+| `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, vẽ lại cùng tên tủ thì thay |
 
 ## 7. Lưu ý đã gặp khi thiết kế thật
 

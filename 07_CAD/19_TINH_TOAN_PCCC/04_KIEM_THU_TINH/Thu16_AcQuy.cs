@@ -192,6 +192,8 @@ public class Thu16_AcQuy
             && LuuY().Contains("đã bỏ dòng: Đầu báo nhiệt") && LuuY().Contains("gõ lại: Đầu báo khói"), LuuY());
         Quet("c.dwg", T("BC_KHOI", "Đầu báo khói", "24", "59", "40"));
         k.Dung("AQ-Q quét lại y nguyên: hết lưu ý", PhienAcQuy.LuuY.Count == 0, LuuY());
+        Quet("d.dwg", T("BC_KHOI", "Đầu báo khói", "5", "", ""));
+        k.Dung("AQ-Q bản vẽ khác cũng có đầu báo khói: không báo nhầm là dòng đã xoá", PhienAcQuy.Tb.Count == 1 && PhienAcQuy.LuuY.Count == 0, LuuY());
         PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
     }
     static void Quet(string banVe, params TbAcQuy[] d) { PhienAcQuy.DatQuet(banVe, new List<TbAcQuy>(d), 1); }
