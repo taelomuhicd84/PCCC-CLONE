@@ -25,7 +25,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         /// Đổi KqNut.Nhan, KqDoan.Nhan (và nhãn trên mạng) sang tên theo khuôn hồ sơ: đầu phun trên đường chủ đạo 1, 2, 3…; chỗ lưu lượng hoặc ống đổi A, B, C…; về bơm D, E, F…; nút khác đánh số tiếp.
-        /// Xếp lại bảng NÚT, ĐOẠN: đường chủ đạo trước. Gọi ngay sau GiaiMang.Giai; gọi lại không đổi gì thêm.
+        /// Xếp lại bảng NÚT, ĐOẠN: đường chủ đạo trước. DienSo tự gọi; gọi trước đó hay gọi lại không đổi gì thêm.
         public static void DatTenNut(MangOng m, KetQuaMang kq)
         {
             if (m == null || kq == null || kq.Loi.Count > 0 || kq.Nut.Count == 0) return;
@@ -131,6 +131,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (m == null || dv == null) so.ThemKiem("Lỗi chặn — chưa tính được", "có mạng và số liệu vào", "thiếu", false, false, "");
                 return;
             }
+            DatTenNut(m, kq);
             Dictionary<int, string> nhan = new Dictionary<int, string>();
             foreach (KqNut kn in kq.Nut) nhan[kn.Nut] = kn.Nhan;
 
