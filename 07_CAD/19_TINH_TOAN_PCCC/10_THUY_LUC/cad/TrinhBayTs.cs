@@ -12,8 +12,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string G(double x) { return SoVn.VietGon(x, 6); }
 
         public const string KHAC_WEB = "đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %); Q ngoài nhà chỉ tính khi thuộc diện (TS_NGOAI_DIEN = Có; web luôn cộng)";
-        public const string R4_BAT = "Sửa R4 = Có (mặc định): số đầu Ω theo bố trí, không cộng P_van, Q ngoài nhà cộng đủ vào Q bơm, bể theo t Bảng 1 + ngoài nhà 3 h";
-        public const string R4_TAT = "Sửa R4 = Không (y web): số đầu Ω = 12/9 cố định, cộng P_van, Q ngoài nhà chỉ ở nhánh Q_min, bể 60 phút + ngoài nhà 2 h";
+        public const string R4_BAT = "Sửa R4 = Có (mặc định): số đầu chọn theo Ω của bố trí, chỉ cộng P_van khi TS_CONG_P_VAN = Có, Q ngoài nhà cộng đủ vào Q bơm, bể theo t Bảng 1 + ngoài nhà 3 h, vận tốc xét mọi nhánh";
+        public const string R4_TAT = "Sửa R4 = Không (y web): số đầu chọn theo Ω = 12/9 cố định, cộng P_van, Q ngoài nhà chỉ ở nhánh Q_min, bể 60 phút + ngoài nhà 2 h, vận tốc bỏ nhánh phải";
         public const string CC_LUU_Y = "Khác chế độ bản vẽ: cục bộ 20 % trên (PJ − P1) — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
 
         public static SoTinh Tao(TsSoLieu sl, TsKetQua kq, List<ThamSo> ds)
@@ -45,7 +45,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (TsDongDoan d in kq.Doan)
             {
                 if (!d.Ten.StartsWith("trái") && !d.Ten.StartsWith("phải")) continue;
-                double tang = khongDx ? Math.Sqrt(kq.PA / (d.Ten.StartsWith("trái") ? kq.PNutTrai : kq.PNutPhai)) : 1;      // lõi trả Q, P của nhánh áp nhỏ SAU khi nâng về PA
+                double tang = khongDx && sua ? Math.Sqrt(kq.PA / (d.Ten.StartsWith("trái") ? kq.PNutTrai : kq.PNutPhai)) : 1;      // Sửa R4 = Có: lõi trả Q, P của nhánh áp nhỏ SAU khi nâng về PA; = Không: số chưa nâng, như web
                 so.ThemBuoc(N2, "Đoạn " + d.Ten + " DN" + d.Dn, "ΔP = Q²·L/(100·K_T); P_sau = P_trước + ΔP", "Q — l/s; L — m; K_T — l⁶/s² (Bảng B.2); ΔP — MPa",
                     "ΔP = " + V(d.Q, 4) + "²·" + G(d.L) + "/(100·" + G(d.Kt) + ")" + (tang > 1 + 1e-9 ? "; Q đã nhân " + V(tang, 4) + " = √(PA/P nút nhánh), P nhân bình phương số đó: xem bước điều chỉnh về áp lớn hơn" : ""),
                     "ΔP = " + V(d.DeltaP, 6) + "; P = " + V(d.PSau, 6), "MPa", T + "B.2.5, B.2.8" + (tang > 1 + 1e-9 ? ", B.2.11.3" : ""));

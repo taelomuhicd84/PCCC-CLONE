@@ -186,7 +186,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             vb.Controls.Add(lTruc); vb.Controls.Add(cbSoTruc);
             Nut(vb, "?", delegate { LuoiThamSo.NutHoi(fileMd, "TL_VE_BOM_SO_TRUC", "Số trục cấp"); });
             Label hdVb = new Label(); hdVb.AutoSize = true; hdVb.Padding = new Padding(8, 8, 0, 0);
-            hdVb.Text = "Thứ tự từ nguồn về bơm. \"Cả Q\", \"ống hút\" = đoạn chung mọi mạch cùng bơm; 2 trục ⇒ dòng còn lại mang ½ Q.";
+            hdVb.Text = "Thứ tự từ nguồn về bơm. \"Cả Q\", \"ống hút\" = đoạn chung mọi mạch cùng bơm; 2 trục ⇒ dòng còn lại mang ½ Q. Bỏ một dòng: xoá trống các ô số của dòng đó.";
             vb.Controls.Add(hdVb);
             tVeBom = The("Về bơm", gVeBom, vb);
 
@@ -1052,7 +1052,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 if (r.IsNewRow) continue;
                 string sDn = O(r, 0), sL = O(r, 1), sKt = O(r, 4), loi, dong = "Về bơm dòng " + (r.Index + 1);
-                if (sDn == "" && sL == "" && sKt == "") continue;
+                if (sDn == "" && sL == "" && sKt == "") { foreach (int c in new int[] { 0, 1, 4 }) ToO(r.Cells[c], Color.Empty, ""); continue; } // xoá trống = bỏ dòng
                 bool ok = true;
                 double dn = DocDn(sDn, out loi);
                 if (double.IsNaN(dn)) { BaoSai(r.Cells[0], dong, loi); ok = false; } else ToO(r.Cells[0], Color.Empty, "");

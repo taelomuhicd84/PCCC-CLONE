@@ -2576,7 +2576,9 @@ public class Thu10_MangOng
         });
         ca("vong rieng: tu bat loi chon theo giai mang (tu xa), khong phai tu sat cho cap co mot nua dai gan tron vong", delegate
         {
-            MangOng m; KetQuaMang kq = Tinh(VongRieng(65, 2.0, 500.0, "GAN", 40.0, 520.0, "XA"), DvRv(HongRieng(0.6), false), out m); if (kq.Loi.Count > 0) return Loi(kq); return m.Nut[kq.TuHong].Handle == "XA" ? "" : m.Nut[kq.TuHong].Handle;
+            MangOng m, m1; KetQuaMang kq = Tinh(VongRieng(65, 2.0, 500.0, "GAN", 40.0, 520.0, "XA"), DvRv(HongRieng(0.6), false), out m), gan = Tinh(VongRieng(65, 2.0, 500.0, "GAN"), DvRv(HongRieng(0.6), false), out m1); if (kq.Loi.Count + gan.Loi.Count > 0) return Loi(kq) + Loi(gan);
+            if (m.Nut[kq.TuHong].Handle != "XA" || !(gan.Rc > kq.Rc + 1e-3)) return m.Nut[kq.TuHong].Handle + " " + kq.Rc + " / " + gan.Rc; string noi = "; theo ½ QVT thì tủ (handle GAN) cần " + SoVn.Viet(gan.Rc, 5) + ",";
+            return kq.ThayRc.Contains("tủ bất lợi chọn theo giải mạng") && kq.ThayRc.Contains(noi) && !gan.ThayRc.Contains("theo ½ QVT thì") ? "" : kq.ThayRc + " | " + gan.ThayRc;      // kiểm tay theo ½ QVT ra tủ khác: thuyết minh phải nói trước
         });
         ca("vong rieng thieu DN: bao loi ro, ca hai cach giai", delegate
         {
@@ -2585,16 +2587,23 @@ public class Thu10_MangOng
         });
         ca("mach hong rieng ngau nhien: PB_VT theo 1/2 QVT khong thap hon giai mang cua tu nao; giai mang = tu bat loi nhat", delegate
         {
-            int n = 0, vong = 0;
+            int n = 0, vong = 0, coCau = 0;
             for (int hat = 0; hat < 250; hat++)
             {
                 MangOng m; DauVaoMang d0 = DvRv(HongRieng(0.6), false), d1 = DvRv(HongRieng(0.6), true); KetQuaMang nua = Tinh(RiengNgau(hat, 3), d0, out m); d1.DaGiac = d0.DaGiac; KetQuaMang gm = GiaiMang.Giai(m, d1);
                 string l = Loi(nua) + Loi(gm); if (l.Contains("nội bộ") || l.Contains("không ra")) return "hạt " + hat + ": " + l; if (l != "" || nua.TuHong < 0) continue;        // TuHong < 0: không tủ nào nối nguồn họng
-                List<int> tu = new List<int>(); foreach (NutMang x in m.Nut) if (x.Loai == LoaiNut.Hong) tu.Add(x.Id); double mx = 0;
-                foreach (int c in tu) { foreach (int v in tu) m.Nut[v].Loai = v == c ? LoaiNut.Hong : LoaiNut.Thuong; KetQuaMang kq = GiaiMang.Giai(m, d1); if (kq.Loi.Count == 0 && kq.TuHong == c) mx = Math.Max(mx, kq.PBVt); }      // từng tủ một, cùng mạng
+                List<int> tu = new List<int>(); foreach (NutMang x in m.Nut) if (x.Loai == LoaiNut.Hong) tu.Add(x.Id); double mx = 0, mxN = 0, rcN = 0; int cN = -1;
+                foreach (int c in tu)      // từng tủ một, cùng mạng
+                {
+                    foreach (int v in tu) m.Nut[v].Loai = v == c ? LoaiNut.Hong : LoaiNut.Thuong; KetQuaMang kq = GiaiMang.Giai(m, d1); if (kq.Loi.Count == 0 && kq.TuHong == c) mx = Math.Max(mx, kq.PBVt);
+                    kq = GiaiMang.Giai(m, d0); if (kq.Loi.Count == 0 && kq.TuHong == c && kq.PBVt > mxN) { mxN = kq.PBVt; rcN = kq.Rc; cN = c; }
+                }
+                // tủ khác nặng hơn theo ½ QVT thì thuyết minh nêu đúng tủ đó và R_c của nó
+                bool cau = nua.ThayRc.Contains("; theo ½ QVT thì tủ "), canCau = nua.ThayRc.Contains("½ QVT)") && mxN > nua.PBVt + 1e-6; if (cau) coCau++;
+                if (cau != canCau || (cau && !nua.ThayRc.Contains((m.Nut[cN].Handle != "" ? "(handle " + m.Nut[cN].Handle + ")" : "") + " cần " + SoVn.Viet(rcN, 5) + ","))) return "hạt " + hat + ": " + nua.ThayRc + " | nặng nhất theo ½ QVT " + m.Nut[cN].Handle + " " + rcN + " PB_VT " + mxN + " / " + nua.PBVt;
                 n++; if (nua.ThayRc.Contains("½ QVT")) vong++; if (!(nua.PBVt >= mx - 1e-9 && Math.Abs(gm.PBVt - mx) <= 1e-9)) return "hạt " + hat + ": ½ QVT " + nua.PBVt + ", giải mạng " + gm.PBVt + ", từng tủ " + mx;
             }
-            return n > 150 && vong > 80 ? "" : n + " mạng, " + vong + " có vòng";
+            return n > 150 && vong > 80 && coCau > 20 ? "" : n + " mạng, " + vong + " có vòng, " + coCau + " có tủ khác nặng hơn theo ½ QVT";
         });
 
         // ----- GGA: đoạn ngắn cỡ lớn, lưu lượng nhỏ (A-4) -----
@@ -2712,7 +2721,7 @@ public class Thu10_MangOng
                 KetQuaMang nua = giai(false), gm = giai(true); if (nua.Loi.Count + gm.Loi.Count > 0) return tt + Loi(nua) + Loi(gm);
                 if (nua.LoiMang != "" || !(Math.Abs(nua.PBMang - gm.PB) <= 1e-9 && Math.Abs(nua.QctMang - gm.Qct) <= 1e-8)) return tt + nua.LoiMang + nua.PBMang + " / " + gm.PB;
                 PhepKiem p = Kiem(nua, "K19"); if (p == null || !p.GiaTri.Contains("áp sau bơm gấp " + SoVn.VietGon((nua.PB + nua.PH) / (gm.PB + gm.PH), 3) + " lần")) return tt + (p == null ? "không có K19" : p.GiaTri); if (Kiem(gm, "K19") != null || !double.IsNaN(gm.PBMang)) return tt + "giải mạng mà có K19";
-                BuocTinh b1 = Buoc(nua, "Áp cần tại nguồn họng"), b2 = Buoc(gm, "Áp cần tại nguồn họng"); int i = b1.ThaySo.IndexOf("cả đường mất "); if (i < 0 || !b2.ThaySo.Contains(b1.ThaySo.Substring(i + 13) + " (giải mạng)")) return tt + b1.ThaySo + " | " + b2.ThaySo;
+                BuocTinh b1 = Buoc(nua, "Áp cần tại nguồn họng"), b2 = Buoc(gm, "Áp cần tại nguồn họng"); int i = b1.ThaySo.IndexOf("cả đường mất "); if (i < 0 || !b2.ThaySo.Contains(b1.ThaySo.Substring(i + 13).Split(';')[0] + " (giải mạng)")) return tt + b1.ThaySo + " | " + b2.ThaySo;
                 if (!b1.CanCu.Contains("B.2.12 [KBT:22]") || b1.CanCu.Contains("TL_PP_VONG") || !b2.CanCu.Contains("TL_PP_VONG")) return tt + b1.CanCu + " | " + b2.CanCu;
                 n++; if (nua.PBVt > nua.PBSp && nua.PBVt > gm.PBVt * 1.005) vt++;
             }
