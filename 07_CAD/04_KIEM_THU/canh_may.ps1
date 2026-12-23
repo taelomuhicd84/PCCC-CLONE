@@ -3,12 +3,13 @@
 # 12 giay = 35.000 luong, 2,4 GB, vai phut la het RAM (man hinh xanh 0xEF). Script nao goi accoreconsole thi bat canh ngay sau khi tao thu muc thu:
 #   Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"<repo>\07_CAD\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`""
 # Tat khi: file ra (<ten>.out.txt canh <ten>.scr) dung yen 2 giay o "Invalid point." (luc ket co luot keu bip, co luot im), hoac taskhostw > 1500 luong,
-# hoac RAM trong < 1,2 GB. Ket im o cho hoi khac khong hai may: script goi tu tat bang WaitForExit(han). CHI tat accoreconsole co duong dan thu muc thu do trong dong lenh. Moi lan tat ghi <ThuMuc>\canh_may.txt.
+# hoac RAM trong < 1,2 GB (may it RAM: dat bien TKPCCC_RAM_MIN, don vi GB, vd 0.5). Ket im o cho hoi khac khong hai may: script goi tu tat bang WaitForExit(han). CHI tat accoreconsole co duong dan thu muc thu do trong dong lenh. Moi lan tat ghi <ThuMuc>\canh_may.txt.
 # Cha thoat (ke ca Ctrl+C, bi tat ngang) thi tat accoreconsole con sot cua luot do roi tu thoat.
 param([Parameter(Mandatory = $true)][int]$Cha, [Parameter(Mandatory = $true)][string]$ThuMuc)
 $ThuMuc = $ThuMuc.TrimEnd('\') + '\'
 function AcadCuaToi { Get-CimInstance Win32_Process -Filter "Name='accoreconsole.exe'" | Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($ThuMuc, [StringComparison]::OrdinalIgnoreCase) -ge 0 } }
 $dung = @{}
+$ramMin = if ($env:TKPCCC_RAM_MIN) { [double]$env:TKPCCC_RAM_MIN } else { 1.2 }
 function KetHoiDiem($p) {
   if ($p.CommandLine -notmatch '/s\s+"?([^"]+?)\.scr') { return $false }
   try { $f = [IO.File]::Open($Matches[1] + '.out.txt', 'Open', 'Read', 'ReadWrite') } catch { return $false }
@@ -30,7 +31,7 @@ while ($tr -and -not $tr.HasExited) {
   if (-not (Get-Process accoreconsole -ErrorAction SilentlyContinue)) { continue }
   $lu = (Get-Process taskhostw -ErrorAction SilentlyContinue | ForEach-Object { $_.Threads.Count } | Measure-Object -Maximum).Maximum
   $ram = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1)
-  if ($lu -gt 1500 -or $ram -lt 1.2) { TatAcad "taskhostw $lu luong, RAM trong $ram GB" (AcadCuaToi); continue }
+  if ($lu -gt 1500 -or $ram -lt $ramMin) { TatAcad "taskhostw $lu luong, RAM trong $ram GB" (AcadCuaToi); continue }
   TatAcad 'dung o Invalid point.' @(AcadCuaToi | Where-Object { KetHoiDiem $_ })
 }
 TatAcad 'tien trinh cha da thoat' (AcadCuaToi)
