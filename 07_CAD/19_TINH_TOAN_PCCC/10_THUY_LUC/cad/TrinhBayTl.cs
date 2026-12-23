@@ -592,8 +592,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 gom.TryGetValue(s, out k); gom[s] = k + 1;
             }
-            // tên hiện trong bảng: nửa vòng quay lại nút đã qua thì áp ở đó khác lần trước ⇒ thêm dấu ′
-            List<string> hien = new List<string> { dau }; foreach (KqDoan d in cd) { string t = NutGan(d); while (hien.Contains(t)) t += "′"; hien.Add(t); }
+            // tên hiện trong bảng: nửa vòng quay lại nút đã qua thì áp ở đó khác lần trước ⇒ thêm dấu '
+            List<string> hien = new List<string> { dau }; foreach (KqDoan d in cd) { string t = NutGan(d); while (hien.Contains(t)) t += "'"; hien.Add(t); }
             Func<string, List<KqDoan>> nhap = delegate(string g) { return kq.Doan.FindAll(delegate(KqDoan x) { return !x.VeBom && !LaAo(m, x) && x.DuongVong == 0 && !string.IsNullOrEmpty(x.Nhan) && NutGan(x) == g && !cd.Contains(x); }); };
             // nhập vào bằng ống to như ống chính = phía kia của ống chính, không phải một nhánh
             Func<KqDoan, KqDoan, KqDoan, bool> laNhanh = delegate(KqDoan x, KqDoan truoc, KqDoan sau) { return qua.ContainsKey(x) && !(x.Dn > truoc.Dn && x.Dn >= sau.Dn); };
@@ -653,7 +653,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (qk > 1e-9) kh.Add(Math.Abs(qk - kq.QVT) < 1e-6 ? "Lưu lượng họng nước vách tường QVT = " + V(qk, 3) + " l/s" : "Nước từ đường ống khác của mạng: Q = " + V(qk, 3) + " l/s");
                         qg += qn + qc + qk;
                         if (kh.Count > 0 && qn + qc + qk > 0 && !(trongI && qc + qk == 0)) kh.Add("Tổng lưu lượng tại nút " + ganH + ": q" + ganH + " = " + V(qg, 3) + " l/s");
-                        if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng" + (hien.Exists(delegate(string t) { return t.EndsWith("′"); }) ? " (dấu ′: nút đã qua, áp tính lại theo nửa vòng này)" : ""));
+                        if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng" + (hien.Exists(delegate(string t) { return t.EndsWith("'"); }) ? " (dấu ': nút đã qua, áp tính lại theo nửa vòng này)" : ""));
                         else if (qg - sau.Q > 1e-6) kh.Add("Nước chia theo nhiều đường của mạng (cân bằng nút): đường này " + V(sau.Q, 3) + " l/s");
                     }
                     if (sau.PDau - pg > 1e-6) { kh.Add("Lấy áp suất lớn hơn: đường đầu phun " + V(pg, 5) + ", đường họng nước " + V(sau.PDau, 5) + " MPa (" + T + "B.2.11.3)"); pg = sau.PDau; }

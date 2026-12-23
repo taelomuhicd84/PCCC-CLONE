@@ -153,7 +153,7 @@ public class Thu10_TrinhBay
                     if (c.Length != 2 || c[0][0] != 'P' || c[0].Contains("-")) continue;
                     if (ap.TryGetValue(c[0], out cu) && cu != c[1]) lech += c[0] + ": " + cu + " / " + c[1] + "; "; ap[c[0]] = c[1];
                 }
-        k.Dung("TB cung: nút đi qua lần hai có dấu ′, một tên một áp suất", lech == "" && Het(b).Contains("′ = "), lech);
+        k.Dung("TB cung: nút đi qua lần hai có dấu ', một tên một áp suất", lech == "" && Het(b).Contains("' = "), lech);
     }
 
     static void HongRieng(ThuKiem k)
