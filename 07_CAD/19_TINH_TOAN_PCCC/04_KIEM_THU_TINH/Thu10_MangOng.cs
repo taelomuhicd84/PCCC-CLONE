@@ -2182,11 +2182,12 @@ public class Thu10_MangOng
         });
         ca("dau ngoai duong chinh co hai duong ve nguon: xep theo cho re gan dau chu dao, ke ca nha lat guong", delegate
         {
+            // ba nhánh 1 đầu khác phương: không có hai nhánh nào cạnh nhau ⇒ a_d tạm 3 m, mỗi ô 9 m²: S = 15 lấy đúng 2 đầu
             foreach (int h in new int[] { 1, -1 })
             {
                 B b = new B(); b.Nguon(-2 * h, 0, 0); double[] x = { -2, 2, 3.5, 5, 14 }; for (int t = 0; t + 1 < x.Length; t++) b.Ong(0, x[t] * h, 0, x[t + 1] * h, 0, 65); b.Ong(0, 2 * h, 0, 2 * h, 5, 50); b.Ong(0, 2 * h, 5, 5 * h, 5, 50); b.Ong(0, 5 * h, 5, 5 * h, 0, 50);
                 b.Chuoi(0, 14 * h, 0, h, 0, new double[] { 1.5 }, new int[] { 32 }, null); b.Chuoi(0, 5 * h, 5, 0, 1, new double[] { 1.5 }, new int[] { 25 }, null); b.Chuoi(0, 3.5 * h, 0, 0, -1, new double[] { 1.5 }, new int[] { 25 }, null);
-                MangOng m; KetQuaMang kq = Tinh(b, DvTd(null, 20, 1), out m); if (kq.Loi.Count > 0) return Loi(kq); if (kq.N != 2 || !kq.DauHoatDong.Contains(NutTai(m, 5 * h, 6.5, 0))) return "lật " + h + ": " + kq.N + " đầu, không có đầu rẽ tại x = 5";
+                MangOng m; KetQuaMang kq = Tinh(b, DvTd(null, 15, 1), out m); if (kq.Loi.Count > 0) return Loi(kq); if (kq.N != 2 || !kq.DauHoatDong.Contains(NutTai(m, 5 * h, 6.5, 0))) return "lật " + h + ": " + kq.N + " đầu, không có đầu rẽ tại x = 5";
             }
             return "";
         });
