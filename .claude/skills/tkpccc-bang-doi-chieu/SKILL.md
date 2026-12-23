@@ -10,7 +10,7 @@ Phát triển module này: chỉ sửa trong thư mục này.
 | `data/A*.json`, `data/B*.json`, `data/KT*.json`, `data/index.json` | bảng gốc chép từ SKILL-PCCC-NEW 24743f9 (`03_DU_LIEU/bang`): A, B theo mẫu chính thức Đồng Nai; KT dựng từ bộ bảng cũ theo công năng + chiều cao |
 | `data/KS.json` | khung khảo sát – tư vấn của TKPCCC (người dùng chốt 2026-11-02) |
 | `scripts/bang_doi_chieu.py` | CLI: danhmuc, chon, khung, dong, tim, lamviec, job, gop, kiem, xlsx, md, bcks |
-| `03_DU_LIEU/mau_bao_cao/BCKS_mau.xlsx` (gốc repo) | mẫu báo cáo khảo sát MẶC ĐỊNH (từ BCKS kho hoá chất, chốt 2026-11-03): 4 mục THÔNG TIN, PHÁP LÝ, HỆ THỐNG, TƯ VẤN; `BCKS_mau_7muc.xlsx` mẫu cũ 7 mục |
+| `03_DU_LIEU/mau_bao_cao/BCKS_mau.xlsx` (gốc repo) | mẫu báo cáo khảo sát MẶC ĐỊNH (từ BCKS kho hoá chất, chốt 2026-11-06): 8 hạng mục, xem LOGIC BCKS; mẫu cũ `BCKS_mau_4muc.xlsx`, `BCKS_mau_7muc.xlsx` |
 | `test/test_bang_doi_chieu.py` | `python -m pytest .claude/skills/tkpccc-bang-doi-chieu/test -q` |
 
 ## Chọn bảng
@@ -69,7 +69,7 @@ Nội dung lấy từ khoá `bcks` của `doi_chieu.json`, viết theo văn phon
 ```json
 "bcks": {"tieu_de": {"ten_cong_trinh": "", "khach_hang": "", "dia_diem": ""},
          "muc": {"thong_tin": "Quy mô: … \n- Công năng: …", "phap_ly": "", "khoang_cach": "", "giao_thong": "", "thoat_nan": "",
-                 "he_thong": "", "tu_van": ""},
+                 "ngan_chay": "", "he_thong": "", "tu_van": ""},
          "ghi_chu": {"thoat_nan": {"chu": "- Tầng trệt: …", "anh": [{"trang": 1, "hop": [x0, y0, x1, y1], "rong": 620}]}}}
 ```
 - `ghi_chu.<mục>.anh`: vùng cắt từ `ban_ve_ghi_chu.pdf` (chưa có thì `ban_ve.pdf`), tọa độ như mục ghi chú PDF (px ảnh lưới ở `zoom`);

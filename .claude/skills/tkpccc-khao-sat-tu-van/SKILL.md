@@ -1,6 +1,6 @@
 ---
 name: tkpccc-khao-sat-tu-van
-description: Lập BÁO CÁO KHẢO SÁT – TƯ VẤN PCCC khi khách gửi bản vẽ PDF hoặc thông tin bằng chữ — bảng đối chiếu KS có ô Kết luận và phương án, comment + vẽ phương án lên chính PDF (đóng kín buồng thang, cửa chống cháy, tường mới…), xuất Excel, gửi bảng đầy đủ trong tin nhắn. Dùng khi người dùng nói khảo sát, tư vấn, sơ bộ thiết kế PCCC, đánh giá nhanh công trình, hoặc gửi bản vẽ hỏi "có đạt không, sửa thế nào" mà không yêu cầu thẩm định đầy đủ.
+description: Lập BÁO CÁO KHẢO SÁT – TƯ VẤN PCCC khi khách gửi bản vẽ PDF hoặc thông tin bằng chữ — bảng đối chiếu KS có ô Kết luận và phương án, comment + vẽ phương án lên chính PDF (đóng kín buồng thang, cửa chống cháy, tường mới…), xuất Excel, gửi file bảng đối chiếu. Dùng khi người dùng nói khảo sát, tư vấn, sơ bộ thiết kế PCCC, đánh giá nhanh công trình, hoặc gửi bản vẽ hỏi "có đạt không, sửa thế nào" mà không yêu cầu thẩm định đầy đủ.
 model: opus
 effort: high
 ---
@@ -18,8 +18,7 @@ Không đọc cả `01_TRI_THUC/`: mở file theo cột "Tra ở" của từng d
   TT | Nội dung đối chiếu | Nội dung thiết kế | Quy định | Khoản Điều | Kết luận (ĐẠT / CHƯA ĐẠT / CẦN XÁC NHẬN / KHÔNG ÁP DỤNG + lý do có số + giải pháp).
   Mỗi dòng là hạng mục CÓ trên bản vẽ; phương án mình đề xuất (PA1, PA2, thang ngoài nhà…) và kiến thức dùng để tư vấn (vd thang hở loại 2)
   ghi thành NOTE TRÊN BẢN VẼ (khung số = TT), không thành dòng riêng và không nhồi vào ô Kết luận: ô Kết luận chỉ một câu ngắn kiểu "không đảm bảo <mục>" (người dùng dặn 2026-11-06, chi tiết skill `tkpccc-bang-doi-chieu`). Mẫu: `12_KET_QUA/canho/tu_van_thiet_ke.md` (bản 6, chỉ có trên máy người dùng).
-- Bảng ĐẦY ĐỦ ra FILE (`bang_doi_chieu.md` + Excel), không dán vào chat (người dùng dặn 2026-11-03; trước đó 02/11 dặn gửi đủ dòng trong tin nhắn,
-  vì từng thiếu dòng 1–7 thông tin công trình: file phải đủ dòng).
+- Bảng ĐẦY ĐỦ ra FILE (`bang_doi_chieu.md` + Excel), không dán vào chat (người dùng dặn 2026-11-03). File phải đủ dòng, kể cả dòng 1–7 thông tin công trình.
 - Khoanh và ghi chú lên CHÍNH PDF bản vẽ, khung đánh số trùng TT. Không chỉ trả văn bản chung chung.
 - Việc của Claude là BÁO CÁO (nhận diện, đánh giá, phương án, khả thi, căn cứ); chấp nhận hay không là việc người dùng: không hỏi người dùng
   chọn, kể cả câu hỏi cuối lượt; điểm luật không rõ thì ghi "cần người dùng xem xét". Thiếu kiến thức thì nhờ người dùng train.

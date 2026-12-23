@@ -234,3 +234,12 @@
 
 ## 2026-12-18 (13_HSNT)
 - Người dùng gửi form THỐNG KÊ THIẾT BỊ PCCC thật + yêu cầu lấy thông tin công trình từ PDF hoàn công. Đổi KHOI_LUONG_MAU sang form đó; thêm doc_ban_ve.ps1 (pdftotext: bìa + khung tên + bảng tính bình); lap_hsnt -BanVe. Chạy thử Bao Bì Anh Trị đạt; phát hiện ô TỔNG dòng Đèn báo phòng trong file người dùng thiếu cột F (8 thay vì 10). Sửa khối ký (lẹm lề, căn giữa, không tách trang). Chi tiết: 13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md.
+
+## 2026-12-24
+- Người dùng giao rà `CLAUDE.md` và các skill, tìm luật cũ hoặc thừa (theo bài "Getting the most out of Opus 5.6"), dán thêm bốn dòng cách làm việc.
+- `CLAUDE.md` gốc: QUY TẮC SỐ 1 từ 14 dòng cập nhật chồng nhau (31/10 tới 22/12) còn đúng luật đang dùng: ngữ cảnh 80 %, cửa sổ 5 giờ 95 %, reset thì tự làm tiếp. Các mức đã gỡ: 85 % (31/10), 90 % (11/11),
+  50 % ngữ cảnh (15/11), 98 % và 40 % (02/12), 35–40 % (05/12), đổi phiên sau mỗi việc nhỏ (14/12). Thêm mục "Cách làm việc". Kiểm thử cả bộ chỉ chạy một lần ở cuối. 17,5 KB còn 12 KB; `07_CAD/CLAUDE.md` 7,7 còn 5,6 KB.
+- Skill và agent: sửa mười ba file còn ghi mức cũ, model cũ, lệnh trái luật hiện hành: `tkpccc-xong-dau-muc` (bỏ `git add -A`, bỏ mở phiên mới sau mỗi đầu mục), `tkpccc-chia-phien` (3 file), `tkpccc-tham-dinh`,
+  `tkpccc-khao-sat-tu-van`, `tkpccc-bang-doi-chieu`, `tkpccc-bao-gia`, `tkpccc-thuy-luc`, agent `cad-review` (đường dẫn `git diff` trỏ thư mục không còn, ra rỗng), `web-frontend`, `PHAN_VAI_MODEL.md` (gỡ mục 1, 3), `19_TINH_TOAN_PCCC/CLAUDE.md`.
+- Để người dùng quyết, chưa sửa: cắt `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (3.030 dòng, 510 KB, phiên nào cũng phải đọc); bỏ hẳn chế độ FABLE trong `PHAN_VAI_MODEL.md`; `tkpccc-cad-console` ghim Sonnet trong khi luật viết mã là Opus;
+  phiên con có được mở Workflow không; `cad-kiem` soát sau mỗi bước hay hai lần; `build.bat` có chạy được khi AutoCAD đang mở không (hai chỗ ghi khác nhau).

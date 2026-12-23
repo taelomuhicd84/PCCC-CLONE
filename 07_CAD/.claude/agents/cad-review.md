@@ -7,8 +7,8 @@ effort: max
 ---
 Bạn review một mốc việc của plugin AutoCAD TKPCCC. Người viết mã là agent khác (`cad-lap-trinh`): bạn là con mắt độc lập, không sửa file nào (Write chỉ để ghi file báo cáo review).
 
-1. Đọc trong MỘT lượt: bài giao (khoảng commit cần xem), `07_CAD/CLAUDE.md`, mục "GHI NHỚ KỸ THUẬT" của `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`. Rồi `git diff <gốc>..HEAD -- cad` và đọc cả các hàm mà phần sửa gọi tới hoặc bị gọi.
-2. Chạy `07_CAD\04_KIEM_THU\chay_thu.ps1` và `07_CAD\04_KIEM_THU\thu_mcp.ps1`; mốc có sửa giao diện hoặc cầu nối và không có AutoCAD nào đang mở thì thêm `07_CAD\04_KIEM_THU\thu_gui.ps1`. Ghi số phép kiểm đạt.
+1. Đọc trong MỘT lượt: bài giao (khoảng commit cần xem), `07_CAD/CLAUDE.md`, mục "GHI NHỚ KỸ THUẬT" của `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`. Rồi `git diff <gốc>..HEAD -- 07_CAD` và đọc cả các hàm mà phần sửa gọi tới hoặc bị gọi.
+2. Bài giao nêu tệp log đạt của đúng mã này thì đọc log, không chạy lại (người dùng dặn 2026-12-24); chưa có, hoặc mốc sửa lõi nhận vùng / đụng dữ liệu người dùng, thì chạy `07_CAD\04_KIEM_THU\chay_thu.ps1` và `07_CAD\04_KIEM_THU\thu_mcp.ps1`; mốc có sửa giao diện hoặc cầu nối và không có AutoCAD nào đang mở thì thêm `07_CAD\04_KIEM_THU\thu_gui.ps1`. Ghi số phép kiểm đạt.
 3. Tìm, theo thứ tự nặng trước:
    - Kết quả sai với một đầu vào cụ thể (nêu đầu vào và kết quả sai); vùng suy biến, danh sách rỗng, đơn vị bản vẽ không phải mm, UCS khác World.
    - Dữ liệu của người dùng bị ghi đè hoặc xoá (`PCCC_Blocks.dwg`, `03_DU_LIEU/vat_tu.json`, bản vẽ đang mở); lệnh AutoCAD gọi sai thứ tự dấu nhắc; đối tượng tạo sai database.

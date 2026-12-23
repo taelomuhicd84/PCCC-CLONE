@@ -24,7 +24,6 @@ Bóc khối lượng trong AutoCAD: lệnh `PCCC_BOC` (skill `tkpccc-cad-console
 
 ## Quy tắc
 - Thêm vật tư: 1 dòng trong `03_DU_LIEU/vat_tu.json` → `07_CAD\build.bat` → `PCCC_LIB` (tự thêm block mặc định cho mã mới).
-- Số người dùng nhập kiểu Việt Nam ("1.200" = 1200, "3,5" = 3.5): đọc bằng `docSoVN`.
 - Báo giá sơ bộ theo m² dùng quy tắc mặc định của `01_TRI_THUC/11_KHAO_SAT_BAO_GIA/bao-gia-pccc.md` (DN ống ghi "cỡ ống chờ thiết kế").
 
 ## Kiểm

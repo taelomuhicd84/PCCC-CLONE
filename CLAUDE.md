@@ -8,54 +8,25 @@ Bộ công cụ thiết kế PCCC: plugin AutoCAD 2021 + runner Node + web nội
 `vitest.config.ts`, `chay.bat`). Mảng mới lấy số kế tiếp, không chèn giữa. Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng của skill.
 
 ## QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI: gần hết usage thì lưu và đẩy GitHub, không chờ nhắc
-(người dùng dặn 2026-10-31, nhắc lại 2026-11-01 và 2026-11-03 "ghi nhớ mãi mãi")
-- **Cập nhật 2026-12-22 (người dùng dặn, KHÔNG hỏi quyền; THẮNG mọi mức ngữ cảnh 35–50 % / 400k ở các dòng dưới, ở "Nhịp làm việc", trong skill và runbook,
-  THẮNG cả lệnh "xong mỗi task nhỏ thì sang phiên mới" ngày 14/12):** ngữ cảnh phiên đạt **80 %** (≈ 320k token trên cửa sổ 400k) thì MỚI ghi sổ, gom skill nhỏ,
-  commit, push rồi chuyển phiên nhánh fresh. Dưới 80 %: xong việc nào ghi sổ, commit, push việc đó rồi TỰ chạy tiếp việc kế ngay trong phiên, không hỏi.
-  Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ nguyên.
-- **Cập nhật 2026-12-18 (người dùng dặn, bổ sung dòng 14/12 ngay dưới, không hỏi quyền; mức 40 % thay bằng 80 % ở dòng 22/12):** xong MỖI đầu việc kiểm ngữ cảnh (`get_usage`); gần **40 %** ⇒
-  ghi tiến độ + lịch sử, gom phần vừa làm thành MỘT skill nhỏ (`.claude/skills/tkpccc-<tên>/SKILL.md`, dùng luôn làm runbook), commit, push, chuyển
-  phiên nhánh fresh (brief trỏ TIEN_DO + skill đó). Xong task lớn (vd "nhận diện gian phòng") ⇒ gộp các skill nhỏ thành một, chỉnh cho hợp lý, bỏ trùng / lỗi thời (ghi LICH_SU).
-  Cửa sổ 5 giờ chạm **95 %** cũng làm y vậy (người dùng nhắc lại 18/12 "lưu vào mọi phiên"): dừng ở task gần nhất, ghi sổ, gom skill nhỏ, commit, push,
-  phiên nhánh fresh hẹn CronCreate sau `resetsAt`; reset xong thì làm tiếp (train tiếp), không hỏi.
-- **Cập nhật 2026-12-14 (người dùng dặn "xong task nhỏ thì nhảy sang phiên mới làm nha"; THẮNG dòng 08/12 và mức 45 % ngày 10/12; thay bằng dòng 22/12 ở trên):** xong MỖI task nhỏ ⇒
-  ghi tiến độ + lịch sử (kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay), commit, push ⇒ chuyển sang PHIÊN MỚI (`start_session` "fresh" nếu app có; VS Code
-  không có thì báo người dùng mở chat mới gõ "tiếp"). Workflow đang chạy nền thuộc phiên cũ (resume chỉ trong cùng phiên) ⇒ chờ nó xong rồi mới chuyển.
-- **Cập nhật 2026-12-08 (thay bằng dòng 14/12 ở trên):** xong MỖI task nhỏ ⇒
-  ghi tiến độ + lịch sử, commit, push ⇒ để app AUTO COMPACT (người dùng đã bật `/autocompact auto all`, ≈ 400k token). Claude không tự gõ `/compact`
-  được: việc của Claude là ghi sổ đủ ở mỗi mốc. Mức 95 % / 429 và tự chạy lại sau reset giữ nguyên.
-- **Cập nhật 2026-12-07 (thay bằng dòng 08/12 ở trên):** ngữ cảnh phiên tới khoảng **40 %** ⇒ làm xong task nhỏ đang dở,
-  ghi tiến độ + lịch sử, commit, push rồi **chuyển sang session mới** (brief trỏ TIEN_DO) làm tiếp. **KHÔNG tự auto compact** (mất ngữ cảnh người dùng):
-  đã gỡ `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40` khỏi `~/.claude/settings.json`. Mức 95 % cửa sổ 5 giờ và tự chạy lại sau reset giữ như dòng 05/12.
-- **Cập nhật 2026-12-05 (người dùng dặn "ghi nhớ cho mọi phiên", THẮNG mức 98 % và 40 % của 02/12 ngay dưới; cấp toàn quyền):**
-  - Cửa sổ 5 giờ chạm **95 %** ⇒ dừng ở task gần nhất, ghi tiến độ + lịch sử (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.
-  - Ngữ cảnh phiên (hoặc agent) tới **35–40 %** ⇒ TỰ compact hoặc chuyển việc sang phiên nhánh ngữ cảnh sạch (`start_session` "fresh", brief trỏ TIEN_DO).
-  - 5 giờ reset ⇒ TỰ chạy tiếp, không hỏi quyền (CronCreate một lần vài phút sau `resetsAt`).
-- **Cập nhật 2026-12-02 (người dùng dặn, thay mức 90 % và 350k của 01/12; THẮNG mọi mức ở dưới, áp cho MỌI việc trong dự án, kể cả `07_CAD/`):**
-  - Cửa sổ 5 giờ chạm **98 %** (thông báo hạn mức trong phiên, hoặc `get_usage` nếu có) ⇒ dừng ở task gần nhất (workflow đang chạy: dừng workflow,
-    phần agent làm dở để nguyên cây làm việc), ghi TIEN_DO + LICH_SU (việc CAD: 2 file của `07_CAD/00_QUAN_LY_DU_AN/`), commit, push.
-  - Hạn mức 5 giờ reset ⇒ TỰ chạy tiếp, KHÔNG hỏi, không xin quyền (người dùng cấp toàn quyền): hẹn CronCreate một lần vài phút sau giờ reset;
-    chạy tới khi chạm 98 % lần sau, lặp lại tới khi xong.
-  - Ngữ cảnh phiên tới **40 % cửa sổ (hoặc 400k token, mức nào tới trước)** ⇒ compact: app tự làm nhờ env `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40`
-    (`~/.claude/settings.json`; máy chưa đặt thì ghi tiến độ rồi compact tay hoặc sang phiên mới). Agent / workflow cũng vậy: ngữ cảnh agent tới
-    mức đó thì dừng ở việc gần nhất, ghi `bao_cao.md` (dở ở đâu, bước tiếp), để agent mới làm tiếp từ đó.
-  - Phiên VS Code không có `get_usage`; extension `11_TIEN_ICH/vscode-usage` chỉ nhập % tay ⇒ dựa vào thông báo hạn mức, lỗi 429 và lịch kiểm định kỳ.
-- Kiểm `get_usage` (ccd_session_mgmt) đầu phiên, sau mỗi việc lớn, trước khi mở agent và giữa các lượt agent.
-- Cửa sổ 5 giờ (hoặc tuần) ≥ 85 % ⇒ **dừng ngay ở việc đang làm**: ghi `00_QUAN_LY_DU_AN/TIEN_DO.md` (dở ở đâu, bước tiếp theo cụ thể, đủ để phiên mới
-  làm tiếp không cần hội thoại này) + `00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push (skill `tkpccc-xong-dau-muc`); báo người dùng giờ reset.
-- Dự tính trước: việc sắp làm có thể đẩy usage qua 85 % (vd mở agent ≈ 10–25 % mỗi agent) thì lưu + push TRƯỚC khi làm.
-- Việc CAD (thư mục `07_CAD/`, người dùng dặn 2026-11-10): tiến độ và nhật ký lưu RIÊNG ở `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`
-  (`00_QUAN_LY_DU_AN/TIEN_DO.md` gốc chỉ trỏ tới); tới 95 % (người dùng dặn 2026-11-14, thay mức 90 % ngày 11/11 cho việc CAD) thì dừng, ghi 2 file đó, commit, push, hẹn giờ tới lúc reset rồi TỰ làm tiếp, không hỏi người dùng.
-  `07_CAD/` là dự án con (người dùng dặn 2026-11-11): luật riêng `07_CAD/CLAUDE.md`, bản đồ thư mục `07_CAD/README.md`, skill và agent riêng trong `07_CAD/.claude/`.
-- Cập nhật 2026-11-16 (người dùng dặn, thắng mọi mức ở dưới): cửa sổ 5 giờ tới 95–98 % ⇒ dừng ở task gần nhất, ghi tiến độ + lịch sử, commit;
-  khi usage reset lần tiếp theo thì phân nhánh phiên, xoá đoạn chat của phiên nhánh mới (= `start_session` context "fresh", brief trỏ tới TIEN_DO) và làm tiếp, KHÔNG hỏi quyền.
-  Cách hẹn: lúc dừng tạo luôn phiên nhánh fresh, brief bảo nó CronCreate một lần vài phút sau `resetsAt` rồi mới làm.
-- Cập nhật 2026-11-15, áp cho MỌI việc (thắng các mức ở trên khi mâu thuẫn): cửa sổ 5 giờ tới 85–95 % mà chưa xong ⇒ dừng ở task gần nhất,
-  ghi tiến độ + lịch sử (đủ để làm tiếp), commit, hẹn giờ (CronCreate một lần, vài phút sau `resetsAt`) rồi TỰ làm tiếp khi reset, không hỏi,
-  không xin quyền; lặp lại tới khi xong. Ngữ cảnh phiên > 50 % ⇒ đẩy việc sang phiên nhánh (mỗi agent một phiên nhánh, chạy song song;
-  phiên nhánh > 50 % thì compact); không đẩy được thì compact phiên rồi chạy tiếp.
-  Phiên nhánh thừa hưởng model app ghi cho phiên mẹ: cần model khác thì `set_session_model` TRƯỚC khi gửi việc. Mỗi đợt chỉ mở 2–3 phiên
-  (15/11: sáu phiên review song song tốn ≈ 78 % cửa sổ 5 giờ).
+(người dùng dặn 31/10, 01/11, 03/11 "ghi nhớ mãi mãi"; mức đang dùng: 95 % từ 05/12, 80 % từ 22/12. Các mức cũ đã gỡ ngày 24/12, tra ở `00_QUAN_LY_DU_AN/LICH_SU.md` và git.)
+- **Ngữ cảnh phiên đạt 80 %** (≈ 320k token trên cửa sổ 400k): ghi tiến độ + lịch sử, kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay; gom phần vừa làm thành một skill nhỏ
+  (`.claude/skills/tkpccc-<tên>/SKILL.md`, dùng luôn làm runbook); commit, push; chuyển phiên nhánh `start_session` "fresh", brief trỏ TIEN_DO + skill đó.
+  **Dưới 80 %:** xong việc nào ghi sổ, commit, push việc đó rồi TỰ làm việc kế ngay trong phiên, không hỏi.
+- **Cửa sổ 5 giờ chạm 95 %:** dừng ở task gần nhất (workflow đang chạy thì dừng, phần làm dở để nguyên cây làm việc), ghi tiến độ + lịch sử, commit, push, hẹn CronCreate MỘT lần
+  vài phút sau `resetsAt`. Reset xong TỰ làm tiếp, không hỏi, không xin quyền (người dùng cấp toàn quyền); lặp lại tới khi xong.
+- Kiểm `get_usage` (ccd_session_mgmt) đầu phiên, sau mỗi việc lớn, trước khi mở agent. Việc sắp làm có thể vượt 95 % (mỗi agent ≈ 10–25 % cửa sổ 5 giờ) thì lưu + push TRƯỚC.
+  Phiên VS Code không có `get_usage`: dựa vào thông báo hạn mức và lỗi 429.
+- Workflow chạy nền chỉ resume được trong cùng phiên: chờ nó xong rồi mới chuyển phiên. Phiên nhánh thừa hưởng model của phiên mẹ: cần model khác thì `set_session_model`
+  TRƯỚC khi gửi việc. Mỗi đợt chỉ mở 2–3 phiên.
+- Xong task lớn (vd "nhận diện gian phòng"): gộp các skill nhỏ thành một, bỏ chỗ trùng, lỗi thời (ghi LICH_SU).
+- Việc CAD (`07_CAD/`, dự án con): tiến độ và nhật ký lưu RIÊNG ở `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md` (`00_QUAN_LY_DU_AN/TIEN_DO.md` gốc chỉ
+  trỏ tới); luật riêng `07_CAD/CLAUDE.md`, bản đồ thư mục `07_CAD/README.md`, skill và agent riêng trong `07_CAD/.claude/`.
+
+## Cách làm việc (người dùng dặn 2026-12-24)
+- Test phần vừa sửa một lần, cuối cùng chạy cả bộ một lần.
+- Đừng tự đo hiệu năng hay chạy lại test đã qua.
+- Thấy việc khác thì ghi ra, đừng tự làm.
+- Lỗi khó hoặc thay đổi rủi ro thì cứ kiểm tra kỹ.
 
 ## Mỗi module là một skill (người dùng dặn 2026-11-02: sửa module nào thì chỉ vào đó, đỡ tốn token)
 Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và các file nó liệt kê; không đọc cả repo.
@@ -104,7 +75,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - `03_DU_LIEU/vat_tu.json` là nguồn DUY NHẤT của danh mục vật tư (plugin + báo giá).
 - Số người dùng nhập kiểu Việt Nam ("1.200" = 1200, "3,5" = 3.5): đọc bằng `docSoVN` (`04_BACKEND/shared/src/bao_gia.ts`).
 - Plugin AutoCAD: **chỉ C# 5**, chỉ tham chiếu `acdbmgd` + `accoremgd` (chi tiết skill `tkpccc-cad-console`).
-- Kiểm tra trước khi báo xong: `npm test`, `python -m pytest 06_THAM_DINH_PDF/test .claude/skills 10_DRIVE/test -q` và
+- Chạy cả bộ MỘT lần ở cuối việc, trước khi báo xong: `npm test`, `python -m pytest 06_THAM_DINH_PDF/test .claude/skills 10_DRIVE/test -q` và
   `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` (không cần mở AutoCAD, nhưng máy phải cài AutoCAD 2021).
 - Repo tham khảo (công khai từ 2026-11-01): `taelomuhicd84/SKILL-PCCC-NEW` (web thẩm định theo bảng đối chiếu A/B/KT, agent m01–m18,
   thủy lực), `taelomuhicd84/PcccVipPro` (module `pccc`: agent thẩm định, `tools/thuy_luc.py`, `thoat_nan.py`), `taelomuhicd84/PCCC`
@@ -113,7 +84,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - File `.bat`/`.ps1` chỉ dùng chữ ASCII; `.ps1` buộc có chữ Việt thì lưu UTF-8 có BOM (như `09_SCRIPTS/chen_hang_cuoi.ps1`).
 
 ## Nhịp làm việc (người dùng dặn 2026-10-31)
-**Xong mỗi đầu mục: chạy skill `tkpccc-xong-dau-muc`** (lưu tiến độ, push, rồi xoá ngữ cảnh và làm tiếp việc kế trong `00_QUAN_LY_DU_AN/TIEN_DO.md`).
+**Xong mỗi đầu mục: chạy skill `tkpccc-xong-dau-muc`** (lưu tiến độ, push, rồi làm tiếp việc kế trong `00_QUAN_LY_DU_AN/TIEN_DO.md`).
 
 ## Git / GitHub
 - Remote: https://github.com/taelomuhicd84/PCCC-CLONE (nhánh `main`, repo **công khai**: không đưa hồ sơ khách, token, đơn giá vào repo).
