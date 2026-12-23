@@ -437,7 +437,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DuLieu.DaGiac = c == "TuDong" ? null : daGiac;
             DuLieu.TangVung = c == "TuDong" ? -1 : tang;
             ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_VUNG");
-            if (t != null) { t.GiaTri = c; t.Nguon = NguonSo.BanVe; }
+            if (t != null) { t.GiaTri = ThamSoTl.TenVung(c); t.Nguon = NguonSo.BanVe; }
             KetQua = null;
             PhatDoi();
         }

@@ -509,7 +509,7 @@ namespace TKPCCC
             Editor ed = doc.Editor;
             DuLieuQuet dq = PhienThuyLuc.DuLieu;
             string cach; List<double[]> dg; int t;
-            if (!TT_HoiVung(ed, dq.Tang, dq.HeSoMet, true, out cach, out dg, out t)) { ed.WriteMessage("\n[TKPCCC] Giữ vùng hiện tại (" + dq.CachVung + ")."); return; }
+            if (!TT_HoiVung(ed, dq.Tang, dq.HeSoMet, true, out cach, out dg, out t)) { ed.WriteMessage("\n[TKPCCC] Giữ vùng hiện tại (" + ThamSoTl.TenVung(dq.CachVung) + ")."); return; }
             PhienThuyLuc.DatVung(cach, dg, t);
             TT_In(ed, "VUNG", "cach=" + cach + " dinh=" + (dg == null ? 0 : dg.Count) + " tang=" + t);
         }

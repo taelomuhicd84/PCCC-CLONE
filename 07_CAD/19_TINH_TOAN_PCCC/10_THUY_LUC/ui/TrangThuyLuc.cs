@@ -927,7 +927,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 gDoan.Rows[r].Tag = khoa;
                 dong[khoa] = r;
                 if (d.Dn <= 0) ToO(gDoan.Rows[r].Cells[5], NEN_CAM, "Thiếu DN — nhập DN (lỗi chặn khi tính)");
-                else if (d.NguonDn == "chu" || d.NguonDn == "") ToO(gDoan.Rows[r].Cells[5], NEN_CAM_NHAT, "DN đoán (chữ gần ống / mặc định) — kiểm lại");
+                else if (d.NguonDn == "chu" || d.NguonDn == "lan" || d.NguonDn == "") ToO(gDoan.Rows[r].Cells[5], NEN_CAM_NHAT, "DN đoán (chữ gần ống / lan từ ống liền / mặc định) — kiểm lại");
             }
         }
 
@@ -938,6 +938,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 case "xdata": return "XData";
                 case "layer": return "layer";
                 case "chu": return "chữ DN (đoán)";
+                case "lan": return "theo ống liền (đoán)";
                 case "nhap": return "Nhập";
                 default: return "—";
             }

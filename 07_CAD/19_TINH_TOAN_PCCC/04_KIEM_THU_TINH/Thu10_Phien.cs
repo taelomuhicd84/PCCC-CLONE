@@ -208,9 +208,9 @@ public class Thu10_Phien
     static void QuetLaiVung(ThuKiem k)
     {
         Xoa();
-        Mo("v.dwg"); DatSo("TL_VUNG", "DaGiac"); DatSo("TL_SMIN", "77");
+        Mo("v.dwg"); DatSo("TL_VUNG", "Đa giác tự bấm"); DatSo("TL_SMIN", "77");
         PhienThuyLuc.DatMoi(Dq("v.dwg"));
-        k.Dung("P-V quét lại: TL_VUNG theo lần quét, ô khác giữ", ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_VUNG").GiaTri == "TuDong" && ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_SMIN").GiaTri == "77",
+        k.Dung("P-V quét lại: TL_VUNG theo lần quét, ô khác giữ", ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_VUNG").GiaTri == "Tự động (bất lợi nhất)" && ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_SMIN").GiaTri == "77",
             ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_VUNG").GiaTri + " " + ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_SMIN").GiaTri);
     }
 

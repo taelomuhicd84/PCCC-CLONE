@@ -35,7 +35,7 @@ namespace TKPCCC.TinhToan
                 + "blockquote{margin:6px 0;padding:2px 10px;border-left:3px solid #aaa;color:#444}"
                 + ".nho{color:#555;font-size:11px}.ket-luan{font-size:16px;font-weight:bold;padding:6px;display:inline-block}"
                 + ".dat{color:#1a7f1a}.canh-bao{color:#b07800}.khong-dat{color:#c0201a}img{max-width:100%}"
-                + "@page{size:A4;margin:15mm 12mm}@media print{body{margin:0;font-size:11px}h2{page-break-after:avoid}"
+                + "@page{size:A4;margin:15mm 12mm}@media print{body{margin:0;font-size:11px}h2,h3{page-break-after:avoid}"
                 + "tr,img{page-break-inside:avoid}table{font-size:10px}}";
         }
 

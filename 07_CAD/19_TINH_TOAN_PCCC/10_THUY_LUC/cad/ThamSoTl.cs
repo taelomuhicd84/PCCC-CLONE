@@ -16,7 +16,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly string[] CO_KHONG = { "Có", "Không" };
         internal static readonly string[] K_DV = { "gpm/psi^0,5", "l/(min·bar^0,5)", "TCVN B.2.2", "l/(s·MPa^0,5)" };
         static readonly string[] K_DV_MA = { "gpm", "lpm_bar", "tcvn", "loi" };
-        static readonly string[] VUNG = { "TuDong", "DaGiac", "Chon" };
+        static readonly string[] VUNG = { "Tự động (bất lợi nhất)", "Đa giác tự bấm", "Đường kín đã chọn" };
+        internal static string TenVung(string cach) { return VUNG[cach == "DaGiac" ? 1 : cach == "Chon" ? 2 : 0]; }
         internal static readonly string[] LOAI_ONG = { "Đường ống thép dẫn khí và nước", "Ống thép hàn điện" };
         static readonly string[] LOAI_ONG_MA = { "khi_nuoc", "han_dien" };
         internal static readonly string[] PP_TON_THAT = { "Q²·L/(100·K_T) — Bảng B.2", "A·Q²·L/100 — Bảng B.1" };
@@ -96,7 +97,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_CHENH_DAU", DP, "Độ lớn chênh cao tấm phun – tim ống", "|Δz_đ|", "m", "0", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước plugin", "Dấu theo hướng đầu: xuống −, lên +, ngang 0");
             O(d, "TL_P_MIN_HANG", DP, "Áp tối thiểu theo hãng", "P_min", "MPa", "0,05", NguonSo.MacDinh, P_MIN, P_MAX, "catalogue / tập huấn C07 — CHƯA CÓ NGUYÊN VĂN", "");
             O(d, "TL_OMEGA_MAX", DP, "Diện tích tối đa một đầu", "Ω_max", "m²", "", NguonSo.Tinh, S_MIN, S_MAX, "quy tắc người dùng 05/11, tập huấn C07 — CHƯA CÓ NGUYÊN VĂN TCVN", "12 (nhóm 1–3) / 9 (4.1–7)");
-            ThamSo vung = C(d, "TL_VUNG", VU, "Cách chọn vùng tính", VUNG, dq == null || string.IsNullOrEmpty(dq.CachVung) ? "TuDong" : dq.CachVung,
+            ThamSo vung = C(d, "TL_VUNG", VU, "Cách chọn vùng tính", VUNG, TenVung(dq == null ? null : dq.CachVung),
                 NguonSo.BanVe, "lệnh PCCC_TT_THUYLUC / PCCC_TT_VUNG", "Đổi bằng nút Vùng…");
             vung.ChiDoc = true;
             C(d, "TL_LOAI_ONG", ONG, "Loại ống", LOAI_ONG, LOAI_ONG[0], NguonSo.MacDinh, T7336 + "Bảng B.2", "DN không có ở loại đã chọn ⇒ hàng mặc định loại kia + cảnh báo");

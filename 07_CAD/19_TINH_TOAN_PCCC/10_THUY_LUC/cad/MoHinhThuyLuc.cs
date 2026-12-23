@@ -377,12 +377,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // tên nút: chỉ đường từ đầu chủ đạo về nguồn
+        // tên nút: chỉ đường từ đầu chủ đạo về nguồn; nút nối mang số không có trong bảng hồ sơ ⇒ không ghi
         void TenNut()
         {
             Dictionary<int, string> ten = new Dictionary<int, string>();
             foreach (KqNut k in kq.Nut) if (k.Nut >= 0 && k.Nut < m.Nut.Count && !ten.ContainsKey(k.Nut)) ten[k.Nut] = k.Nhan;
-            foreach (int u in DuongChuDao()) if (ten.ContainsKey(u) && ten[u] != "") DatCanh(uv[u], ten[u], 1.3 * c, "NUT", 7);
+            foreach (int u in DuongChuDao())
+                if (ten.ContainsKey(u) && ten[u] != "" && ((m.Nut[u].Loai != LoaiNut.Thuong && m.Nut[u].Loai != LoaiNut.OngDung) || !char.IsDigit(ten[u][0]))) DatCanh(uv[u], ten[u], 1.3 * c, "NUT", 7);
         }
 
         List<int> DuongChuDao()

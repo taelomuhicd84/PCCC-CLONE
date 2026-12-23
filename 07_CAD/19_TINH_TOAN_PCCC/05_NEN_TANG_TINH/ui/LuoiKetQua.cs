@@ -121,12 +121,20 @@ namespace TKPCCC.TinhToan
             if (c.IsEmpty) return;
             r.DefaultCellStyle.BackColor = c;
             r.DefaultCellStyle.ForeColor = Color.Black;
-            r.DefaultCellStyle.SelectionBackColor = ControlPaint.Dark(c, 0.15f);
+            r.DefaultCellStyle.SelectionBackColor = Color.FromArgb(c.R * 4 / 5, c.G * 4 / 5, c.B * 4 / 5);
             r.DefaultCellStyle.SelectionForeColor = Color.Black;
         }
 
         void Them(DataGridView g, string ten)
         {
+            foreach (DataGridViewRow r in g.Rows)
+            {
+                int dong = 1;
+                foreach (DataGridViewCell o in r.Cells) dong = Math.Max(dong, Convert.ToString(o.Value).Split('\n').Length);
+                if (dong == 1) continue;
+                r.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                r.Height += (dong - 1) * (GiaoDien.Chu.Height + 1);
+            }
             TabPage p = CuaSoTinhToan.The(ten);
             p.Controls.Add(g);
             the.TabPages.Add(p);

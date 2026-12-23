@@ -54,7 +54,7 @@ namespace TKPCCC.TinhToan
             if (so.DsThamSo.Count == 0) h.Append("<p>(không có tham số)</p>\n");
             else
             {
-                h.Append("<table>\n<tr><th>Mã</th><th>Tên</th><th>Ký hiệu</th><th>Giá trị</th><th>Đơn vị</th><th>Nguồn</th><th>Căn cứ</th></tr>\n");
+                h.Append("<table>\n<thead><tr><th>Mã</th><th>Tên</th><th>Ký hiệu</th><th>Giá trị</th><th>Đơn vị</th><th>Nguồn</th><th>Căn cứ</th></tr></thead>\n");
                 string nhom = null;
                 foreach (ThamSo t in so.DsThamSo)
                 {
@@ -91,7 +91,7 @@ namespace TKPCCC.TinhToan
             {
                 soNhom++;
                 h.Append("<h3>").Append(hoSo ? "" : "3.").Append(soNhom).Append(". ").Append(M(nh.Length == 0 ? "Tính toán" : nh)).Append("</h3>\n");
-                h.Append("<table>\n<tr><th>TT</th><th>Nội dung</th><th>Công thức</th><th>Ký hiệu, đơn vị</th><th>Thay số</th><th>Kết quả</th><th>Căn cứ</th></tr>\n");
+                h.Append("<table>\n<thead><tr><th>TT</th><th>Nội dung</th><th>Công thức</th><th>Ký hiệu, đơn vị</th><th>Thay số</th><th>Kết quả</th><th>Căn cứ</th></tr></thead>\n");
                 int tt = 0;
                 foreach (BuocTinh b in so.Buoc)
                 {
@@ -119,7 +119,7 @@ namespace TKPCCC.TinhToan
         static void VietBang(StringBuilder h, BangKq b)
         {
             h.Append(b.HoSo ? "<table class=\"ho-so\">\n" : "<table>\n");
-            if (b.Cot != null) { h.Append("<tr>"); foreach (string c in b.Cot) h.Append("<th>").Append(Dong(c)).Append("</th>"); h.Append("</tr>\n"); }
+            if (b.Cot != null) { h.Append("<thead><tr>"); foreach (string c in b.Cot) h.Append("<th>").Append(Dong(c)).Append("</th>"); h.Append("</tr></thead>\n"); }
             for (int i = 0; i < b.Hang.Count; i++)
             {
                 h.Append("<tr").Append(Lop(i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin)).Append(">");
@@ -143,7 +143,7 @@ namespace TKPCCC.TinhToan
             if (so.Kiem.Count == 0) h.Append("<p>(không có phép kiểm)</p>\n");
             else
             {
-                h.Append("<table>\n<tr><th>Kiểm</th><th>Điều kiện</th><th>Giá trị</th><th>Kết luận</th><th>Căn cứ</th><th>Ghi chú</th></tr>\n");
+                h.Append("<table>\n<thead><tr><th>Kiểm</th><th>Điều kiện</th><th>Giá trị</th><th>Kết luận</th><th>Căn cứ</th><th>Ghi chú</th></tr></thead>\n");
                 foreach (PhepKiem k in so.Kiem)
                     h.Append("<tr").Append(Lop(k.Muc)).Append(">").Append(O(k.Ten)).Append(O(k.DieuKien)).Append(O(k.GiaTri)).Append(O(SoTinh.ChuMuc(k.Muc)))
                      .Append(O(k.CanCu)).Append(O(k.GhiChu)).Append("</tr>\n");
