@@ -12,8 +12,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public class TrangTinhNhanh : UserControl
     {
-        const string DAI_GHI_CHU = "Tính nhanh = lõi web (Excel mẫu), trừ số mét: 1 MPa = 100 m như chế độ bản vẽ (web 101,972 ⇒ lệch ≈ 2 %). Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1); "
-            + "[chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
+        const string DAI_GHI_CHU = "Tính nhanh theo thuật toán lõi web (Excel mẫu). Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
         const int SO_HANG_TOI_DA = 8;  // như web chonSoDau(sl, soHangToiDa = 8)
         const int C_NHAN = 0, C_DN = 1, C_L = 2, C_KT = 3, C_CA = 4, C_HOI = 5;
         static readonly Color NEN_LOI = Color.FromArgb(255, 170, 170);
@@ -35,7 +34,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             Label ghiChu = new Label();
             ghiChu.Dock = DockStyle.Top;
-            ghiChu.Height = 38;
+            ghiChu.Height = 54;
             ghiChu.Padding = new Padding(6, 2, 6, 2);
             ghiChu.BackColor = Color.FromArgb(255, 243, 205);
             ghiChu.ForeColor = Color.Black;

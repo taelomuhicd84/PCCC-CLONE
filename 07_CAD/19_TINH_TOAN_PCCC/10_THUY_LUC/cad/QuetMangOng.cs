@@ -32,12 +32,7 @@ namespace TKPCCC
                 dq.Tang.Add(c);
             }
             BoiCanh bc = new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias(), HeSo = heSo };
-            TT_QuyUoc qu = new TT_QuyUoc();
-            qu.OngCo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_co"), StringComparer.Ordinal);
-            qu.OngBo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_bo"), StringComparer.Ordinal);
-            qu.KhoiDau = Bang7336.QuyUocQuet("khoi_dau_phun");
-            qu.KhoiTu = Bang7336.QuyUocQuet("khoi_tu_hong");
-            qu.KhoiDung = Bang7336.QuyUocQuet("khoi_ong_dung");
+            TT_QuyUoc qu = TT_DocQuyUoc();
 
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
@@ -93,13 +88,14 @@ namespace TKPCCC
                     bool laDn = TT_RE_CHU_DN.IsMatch(chu ?? "");
                     bool laDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase);
                     bool laK = !laDn && !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
-                    bool laKChung = !laDn && !laDung && !laK && KGhiChu.DocChung(chu).Count > 0;
+                    bool laKChung = !laDn && !laDung && KGhiChu.DocChung(chu).Count > 0; // "K115 SPRINKLER": vừa nhãn vừa ghi chú chung
                     if (!laDn && !laDung && !laK && !laKChung) continue;
                     int t = TT_TimTang(dq, p);
                     if (t < 0 && !laKChung) continue; // ghi chú chung (chú thích, ghi chú chung) thường nằm ngoài khung tầng
                     ChuTho ch = new ChuTho();
                     ch.Tang = t; if (t >= 0) TT_HeChung(dq, t, p, out ch.X, out ch.Y); ch.Chu = (chu ?? "").Trim();
                     ch.Loai = laDn ? "dn" : laDung ? "ongdung" : laK ? "k" : "k_chung";
+                    if (laK && t >= 0) ch.Hop = TT_HopChu(dq, t, e);
                     dq.Chu.Add(ch);
                 }
             }
@@ -110,11 +106,24 @@ namespace TKPCCC
             if (dq.SoMInsert > 0) dq.CanhBao.Add(dq.SoMInsert + " MINSERT bị bỏ qua: EXPLODE rồi quét lại.");
             if (dq.SoOngKhac > 0) dq.CanhBao.Add(dq.SoOngKhac + " nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (chỉ nhận PCCC_ONG hoặc PCCC_ONG_DN..): đổi layer hoặc gán XData dn rồi quét lại.");
             if (dq.SoOngTrongBlock > 0) dq.CanhBao.Add(dq.SoOngTrongBlock + " block nằm trên layer ống (nét bên trong không đọc): EXPLODE nếu là ống.");
+            if (dq.SoKSai > 0) dq.CanhBao.Add(dq.SoKSai + " đầu phun có K trong XData / thuộc tính block không đọc được hoặc ngoài miền " + KGhiChu.MIEN
+                + ": bỏ số đó, K lấy theo nguồn kế tiếp — kiểm ở thẻ Đầu phun (K).");
             KGhiChu.Gan(dq);
             return dq;
         }
 
         class TT_QuyUoc { public HashSet<string> OngCo, OngBo; public string[] KhoiDau, KhoiTu, KhoiDung; }
+
+        static TT_QuyUoc TT_DocQuyUoc()
+        {
+            TT_QuyUoc qu = new TT_QuyUoc();
+            qu.OngCo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_co"), StringComparer.Ordinal);
+            qu.OngBo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_bo"), StringComparer.Ordinal);
+            qu.KhoiDau = Bang7336.QuyUocQuet("khoi_dau_phun");
+            qu.KhoiTu = Bang7336.QuyUocQuet("khoi_tu_hong");
+            qu.KhoiDung = Bang7336.QuyUocQuet("khoi_ong_dung");
+            return qu;
+        }
 
         static void TT_QuetDuong(Entity e, Dictionary<string, string> xd, string layer, DuLieuQuet dq, TT_QuyUoc qu, Transaction tr)
         {
@@ -185,17 +194,16 @@ namespace TKPCCC
             Point3d p = br.Position;
             int t = TT_TimTang(dq, p);
             if (t < 0) return;
-            string ma = null;
-            try { ma = MaThietBi(br, bc); } catch (System.Exception) { ma = null; }
+            string ma = TT_MaKhoi(br, bc);
             string tenGoc = TenBlock(br, tr);
             string ten = BoDau(tenGoc).ToUpperInvariant();
             if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC")
             {
                 double x, y; TT_HeChung(dq, t, p, out x, out y);
-                dq.UngVienNguon.Add(new double[] { x, y, t });
+                dq.UngVienNguon.Add(new double[] { x, y, t, ma == "SPR_CTDC" ? 1 : 0 });
                 return;
             }
-            if ((ma != null && ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase)) || xd.ContainsKey("k") || (ma == null && TT_TenKhop(ten, qu.KhoiDau)))
+            if (TT_LaDau(ma, ten, qu) || (xd.ContainsKey("k") && TT_NhanK(br, xd, bc, qu) == 0))
             {
                 DauTho d = new DauTho();
                 d.Handle = br.Handle.ToString(); d.Tang = t; TT_HeChung(dq, t, p, out d.X, out d.Y); d.Ma = ma ?? ""; d.Ten = tenGoc ?? "";
@@ -204,7 +212,8 @@ namespace TKPCCC
                 else if (Math.Abs(p.Z) > 1e-9) { d.Z = p.Z * dq.HeSoMet; d.NguonZ = "z"; }
                 string m = (ma ?? "").ToUpperInvariant();
                 d.Huong = m.EndsWith("_UP", StringComparison.Ordinal) ? 1 : m.EndsWith("_SIDE", StringComparison.Ordinal) ? 2 : 0;
-                double k = TT_SoXd(xd, "k");
+                double k = KGhiChu.TrongMien(TT_SoXd(xd, "k"));
+                bool saiK = xd.ContainsKey("k") && double.IsNaN(k); // bản trước 23/12 có thể đã ghi "80 lpm" thành 80 dạng lõi
                 if (!double.IsNaN(k)) { d.K = k; d.NguonK = "xdata"; }
                 else
                 {
@@ -219,23 +228,25 @@ namespace TKPCCC
                             if (double.IsNaN(kNhan)) kNhan = KGhiChu.DocNhan(ar.TextString);
                             continue;
                         }
-                        double kk = Bang7336.DocK(ar.TextString, true);
+                        double kk = KGhiChu.DocThuocTinh(tag, ar.TextString);
                         if (!double.IsNaN(kk)) { d.K = kk; d.NguonK = "thuoc_tinh"; break; }
+                        if (ar.TextString.Trim() != "") saiK = true;
                     }
                     if (d.NguonK == "" && !double.IsNaN(kNhan)) { d.K = kNhan; d.NguonK = "thuoc_tinh"; }
                     if (d.NguonK == "") { double kt = KGhiChu.DocTen(tenGoc); if (!double.IsNaN(kt)) { d.K = kt; d.NguonK = "ten_block"; } }
                 }
+                if (saiK) dq.SoKSai++;
                 dq.Dau.Add(d);
                 return;
             }
-            if (ma == "HVT_TU" || (ma == null && TT_TenKhop(ten, qu.KhoiTu)))
+            if (TT_LaTu(ma, ten, qu))
             {
                 HongTho h = new HongTho();
                 h.Handle = br.Handle.ToString(); h.Tang = t; TT_HeChung(dq, t, p, out h.X, out h.Y); h.Dn = TT_DnXd(xd);
                 dq.Hong.Add(h);
                 return;
             }
-            if (string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || TT_TenKhop(ten, qu.KhoiDung))
+            if (TT_LaDung(layer, xd, ten, qu))
             {
                 OngDungTho o = new OngDungTho();
                 o.Handle = br.Handle.ToString(); o.Tang = t; TT_HeChung(dq, t, p, out o.X, out o.Y);
@@ -250,6 +261,31 @@ namespace TKPCCC
                 dq.SoDauTrongBlock++;
                 if (daBao.Add(tenGoc)) dq.CanhBao.Add("Block \"" + tenGoc + "\" chứa thiết bị (có thể đầu phun) — không đọc bên trong: EXPLODE rồi quét lại.");
             }
+        }
+
+        static string TT_MaKhoi(BlockReference br, BoiCanh bc) { try { return MaThietBi(br, bc); } catch (System.Exception) { return null; } }
+
+        static bool TT_LaDau(string ma, string ten, TT_QuyUoc qu)
+        {
+            return ma != null ? ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase) : TT_TenKhop(ten, qu.KhoiDau);
+        }
+
+        static bool TT_LaTu(string ma, string ten, TT_QuyUoc qu) { return ma != null ? ma == "HVT_TU" : TT_TenKhop(ten, qu.KhoiTu); }
+
+        static bool TT_LaDung(string layer, Dictionary<string, string> xd, string ten, TT_QuyUoc qu)
+        {
+            return string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || TT_TenKhop(ten, qu.KhoiDung);
+        }
+
+        /// Đối tượng nhận K (PCCC_TT_GAN, lúc quét): 1 = đầu phun; 0 = block lạ, có XData k thì quét là đầu phun; -1 = không nhận: không phải block, Xref,
+        /// MINSERT, tủ họng, ống đứng, thiết bị khác, block chứa thiết bị.
+        static int TT_NhanK(Entity e, Dictionary<string, string> xd, BoiCanh bc, TT_QuyUoc qu)
+        {
+            BlockReference br = e as BlockReference;
+            if (br == null || br is Table || br is MInsertBlock || ((BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)).IsFromExternalReference) return -1;
+            string ma = TT_MaKhoi(br, bc), ten = BoDau(TenBlock(br, bc.Tr)).ToUpperInvariant();
+            if (TT_LaDau(ma, ten, qu)) return 1;
+            return ma != null || TT_LaTu(ma, ten, qu) || TT_LaDung(br.Layer ?? "", xd, ten, qu) || CoThietBi(br.BlockTableRecord, bc) ? -1 : 0;
         }
 
         /// Tầng đầu tiên có khung chứa điểm (khung null = cả bản vẽ); không có ⇒ −1.
@@ -268,6 +304,24 @@ namespace TKPCCC
         {
             TangQuet tq = dq.Tang[t];
             x = (p.X - tq.GocX) * dq.HeSoMet; y = (p.Y - tq.GocY) * dq.HeSoMet;
+        }
+
+        /// Hình bao chữ, song song trục, hệ chung (m); AutoCAD không tính được (chữ rỗng, thiếu font) ⇒ null.
+        /// MText: GeometricExtents là KHUNG kéo lúc vẽ, thường rộng hơn chữ ⇒ tách tạm thành từng dòng chữ (Explode, không ghi bản vẽ) rồi lấy bao chung.
+        static double[] TT_HopChu(DuLieuQuet dq, int t, Entity e)
+        {
+            DBObjectCollection dong = new DBObjectCollection();
+            try
+            {
+                Extents3d h = new Extents3d();
+                if (e is MText) { e.Explode(dong); foreach (DBObject o in dong) h.AddExtents(((Entity)o).GeometricExtents); }
+                else h = e.GeometricExtents;
+                double[] k = new double[4];
+                TT_HeChung(dq, t, h.MinPoint, out k[0], out k[1]); TT_HeChung(dq, t, h.MaxPoint, out k[2], out k[3]);
+                return k;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { return null; }
+            finally { foreach (DBObject o in dong) o.Dispose(); }
         }
 
         static double TT_SoXd(Dictionary<string, string> xd, string khoa)
