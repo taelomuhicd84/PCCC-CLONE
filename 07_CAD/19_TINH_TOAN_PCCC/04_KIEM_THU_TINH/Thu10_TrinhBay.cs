@@ -101,6 +101,9 @@ public class Thu10_TrinhBay
         BomChon c1 = TrinhBayTl.ChonBom(kq, Dv()); k.Chua("TB bơm chọn", Het(Bang(kq, 2)), "Q = " + SoVn.VietGon(c1.Q, 2) + " l/s (" + SoVn.VietGon(c1.Q * 3.6, 2) + " m³/h); H = " + SoVn.VietGon(c1.H, 1) + " m");
         k.Chua("TB bể", Het(Bang(kq, 3)), SoVn.Viet(kq.WBe, 2));
 
+        k.Chua("TB Q bơm = lớn hơn của Qtt, QBmin", Het(Bang(kq, 2)), "Trị số lớn hơn của Qtt, QBmin");
+        kq.Qbom += 5; TrinhBayTl.DienSo(kq, m, Dv(), null); k.Chua("TB Q bơm lấy của vùng khác thì nói rõ", Het(Bang(kq, 2)), "Phương án vùng tính khác cần lưu lượng lớn hơn");
+
         // gọi lại: tên không đổi; câu so phương án đổi số nút theo
         DauVaoMang dv = Dv(); m = DungDoThi.Dung(q, dv); dv.CachVung = "DaGiac"; dv.DaGiac = new List<double[]> { new double[] { 1, -3 }, new double[] { 11, -3 }, new double[] { 11, 11 }, new double[] { 1, 11 } };
         kq = GiaiMang.Giai(m, dv); int nA = -1; foreach (NutMang n in m.Nut) if (Math.Abs(n.X - 9) + Math.Abs(n.Y) < 1e-6) nA = n.Id;
