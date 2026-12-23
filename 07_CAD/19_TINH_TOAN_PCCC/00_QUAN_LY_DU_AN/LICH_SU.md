@@ -295,3 +295,6 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
 - Kiểm: 135 công thức trùng mẫu, Excel tính lại không lỗi, U44 = 495,08 Pa trùng số tính độc lập; đổi ô nhập thì kết quả đổi đúng; in A4 ra 2 trang (mẫu ở 66 % ra 4 trang; 59 % là mức lớn nhất còn vừa).
 - Hai agent soát độc lập (so gói file với mẫu; tính lại và soát README): file không lệch mẫu ngoài 5 chỗ đã khai, README sửa theo 5 góp ý. Không chạy `chay_thu`, `thu_mcp` vì không sửa mã.
 - Không sửa lỗi của mẫu (người dùng dặn giữ nguyên công thức): 8 chỗ cần chốt ghi ở `README.md` cùng thư mục.
+- Cùng ngày, người dùng chọn "Sửa lỗi mẫu": sửa ngay trong bảng Excel (danh sách ở `README.md` cùng thư mục; bản y mẫu ở commit `19b394f`). Tổng 495,08 thành 499,30 Pa; thêm 3 dòng
+  phụ kiện theo CT 30, số lượng để 0 chờ người dùng điền. Kiểm: 167 công thức không ô lỗi; so từng ô với bản trước chỉ khác chỗ định sửa; ba ca thử khớp số tính riêng; in vẫn 2 trang.
+- Agent soát chỉ ra 5 bẫy nhập liệu làm thiếu cột áp mà không báo (G33 không theo G32, phụ kiện thiếu Co, đổi cỡ ống, chèn dòng dưới cùng, U49 là chữ); đã bịt và thử từng ca trong Excel.

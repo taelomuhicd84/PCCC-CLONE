@@ -128,8 +128,8 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
 Luật nhịp (22/12, `CLAUDE.md` gốc QUY TẮC SỐ 1): xong mỗi việc ⇒ ghi TIEN_DO + LICH_SU, commit, push rồi làm luôn việc kế trong cùng phiên; ngữ cảnh 80 % mới sang phiên mới.
 
 ## 23/12 (máy ADMIN) — CỘT ÁP QUẠT HÚT KHÓI: bảng tính Excel XONG, plugin chờ người dùng giao
-`13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/`: `BANG_TINH_COT_AP_QUAT.xlsx` (y mẫu người dùng gửi) + `README.md` (ô nhập, công thức từng cột, 8 chỗ của mẫu cần chốt).
-Việc kế khi người dùng giao plugin: chốt 8 chỗ đó trước (nặng nhất: chưa tính co / tê / côn), rồi viết mã ở `13_HUT_KHOI_BU_KHI/cad`, `ui`
+`13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/`: `BANG_TINH_COT_AP_QUAT.xlsx` (hình thức theo mẫu người dùng, đã sửa lỗi của mẫu) + `README.md` (chỗ đã sửa, ô nhập, công thức từng cột).
+Việc kế khi người dùng giao plugin: hỏi 2 điều còn chờ ở cuối `README.md` (số co / tê / côn, tính theo nhiệt độ nào), rồi viết mã ở `13_HUT_KHOI_BU_KHI/cad`, `ui`
 (build chỉ gom hai cấp thư mục, `01_COT_AP_QUAT/cad` sẽ không được gom).
 
 ## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
