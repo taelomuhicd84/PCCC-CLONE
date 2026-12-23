@@ -300,7 +300,7 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
 - Agent soát chỉ ra 5 bẫy nhập liệu làm thiếu cột áp mà không báo (G33 không theo G32, phụ kiện thiếu Co, đổi cỡ ống, chèn dòng dưới cùng, U49 là chữ); đã bịt và thử từng ca trong Excel.
 - Cùng ngày, người dùng giao tính cột áp cho một tầng hầm thật theo bản vẽ PDF. Bóc tuyến hai lần độc lập (chiều dài trùng tới 0,01 m), tra hệ số phụ kiện có nguồn, tính ở lưu lượng bản vẽ 2 000 m³/h:
   203,8 Pa với ống xả tạm lấy 5 m, quạt 250 Pa đủ tới khi ống xả dài 25,3 m (10,8 m nếu có louver 30 Pa). Excel và số tính riêng trùng nhau; 175 công thức không ô lỗi; bốn ca đổi số đầu vào chạy đúng.
-- Bản vẽ đó nhân lưu lượng khói H.2 với A/1600, cùng loại lỗi đã ghi ở `khao_sat/C2_khoi_thong_gio.md` mục 4.4: 19 316 còn 1 622 m³/h. Agent phản biện không bác được. Đã báo người dùng, chưa tính lại.
+- Bản vẽ đó nhân lưu lượng khói H.2 với A/1600, cùng loại lỗi đã ghi ở `khao_sat/C2_khoi_thong_gio.md` mục 4.4: 19 316 còn 1 622 m³/h. Agent phản biện không bác được. Đã báo; người dùng chốt giữ 2 000 m³/h.
 
 ## 2026-12-23 (máy HP) — review cuối đợt D: 43 phát hiện, sửa hết ⇒ ĐỢT D XONG (`ae2626f` … `73f5d12`)
 Một lượt review (3 góc Opus max: bộ giải; K + phiên + giao diện; căn cứ + chữ + Excel) + 1 kiểm chứng đối kháng: 43/43 ĐÚNG (2 CHẶN, 26 NÊN SỬA, 15 GHI CHÚ), thêm 2 do người kiểm chứng tìm. Bảng từng mã: `REVIEW_THUY_LUC.md` mục 9.
