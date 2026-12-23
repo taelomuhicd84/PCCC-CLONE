@@ -61,6 +61,23 @@ namespace TKPCCC.TinhToan
             return h == null || h[3].Length == 0 ? null : TimDuLieu.FileTriThuc(h[3]);
         }
 
+        /// Dải nút / chữ (Label AutoSize) đầu trang, đầu thẻ: cửa sổ hẹp thì xuống dòng và cao lên, không cuộn ngang che nút.
+        public static FlowLayoutPanel Dai(params Control[] con)
+        {
+            FlowLayoutPanel p = new FlowLayoutPanel();
+            p.Dock = DockStyle.Top; p.AutoSize = true; p.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            p.Controls.AddRange(con);
+            return p;
+        }
+
+        /// Nền thẻ mặc định là màu hệ thống (sáng) còn chữ thừa hưởng ChuDam: kiểu tối thành chữ trắng trên nền sáng.
+        public static TabPage The(string ten)
+        {
+            TabPage p = new TabPage(ten);
+            p.BackColor = GiaoDien.Nen;
+            return p;
+        }
+
         static string[] Tim(string ma)
         {
             foreach (string[] h in HANG_MUC) if (h[0] == ma) return h;

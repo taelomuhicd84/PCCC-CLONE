@@ -19,6 +19,7 @@ namespace TKPCCC.TinhToan
         readonly DataGridView g;
         readonly ToolTip goiY = new ToolTip();
         List<ThamSo> ds = new List<ThamSo>();
+        bool dangVe; // VeDong đang gán ô: không phải người dùng sửa (Nap gọi trước khi có cửa sổ thì BeginInvoke ném lỗi)
 
         public LuoiThamSo()
         {
@@ -43,7 +44,7 @@ namespace TKPCCC.TinhToan
             };
             g.CellValueChanged += delegate(object s, DataGridViewCellEventArgs e)
             {
-                if (e.RowIndex >= 0 && e.ColumnIndex == C_GT && g.Rows[e.RowIndex].Cells[C_GT] is DataGridViewComboBoxCell) SauSua(s, e);
+                if (!dangVe && e.RowIndex >= 0 && e.ColumnIndex == C_GT && g.Rows[e.RowIndex].Cells[C_GT] is DataGridViewComboBoxCell) SauSua(s, e);
             };
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; }; // giá trị lạ trong hộp chọn: không hộp lỗi
             g.CellContentClick += delegate(object s, DataGridViewCellEventArgs e)
@@ -107,7 +108,9 @@ namespace TKPCCC.TinhToan
             ThamSo ts = (ThamSo)r.Tag;
             DataGridViewComboBoxCell cb = r.Cells[C_GT] as DataGridViewComboBoxCell;
             if (cb != null && !string.IsNullOrEmpty(ts.GiaTri) && !cb.Items.Contains(ts.GiaTri)) cb.Items.Add(ts.GiaTri);
-            if (!Equals(r.Cells[C_GT].Value, ts.GiaTri)) r.Cells[C_GT].Value = ts.GiaTri;
+            dangVe = true;
+            try { if (!Equals(r.Cells[C_GT].Value, ts.GiaTri)) r.Cells[C_GT].Value = ts.GiaTri; }
+            finally { dangVe = false; }
             r.Cells[C_TEN].Value = ts.Ten;
             r.Cells[C_KH].Value = ts.KyHieu;
             r.Cells[C_DV].Value = ts.DonVi;

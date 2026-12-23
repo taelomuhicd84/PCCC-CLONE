@@ -125,7 +125,7 @@ namespace TKPCCC.TinhToan
 
         void Them(DataGridView g, string ten)
         {
-            TabPage p = new TabPage(ten);
+            TabPage p = CuaSoTinhToan.The(ten);
             p.Controls.Add(g);
             the.TabPages.Add(p);
         }
