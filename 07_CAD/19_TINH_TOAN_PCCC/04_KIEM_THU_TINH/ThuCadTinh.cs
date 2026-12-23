@@ -350,13 +350,13 @@ namespace TKPCCC.ThuTinh
         }
 
         // KM = K + MText có khung kéo rộng hơn chữ: "K80" chèn (3000,1800), khung 2500 phủ qua đầu (5000,1500) mà chữ thật sát đầu (2600,1500); "K115" khung 6400
-        // có mép phải sát đầu (0,4500) mà chữ thật cách 5,7 m. Đầu (2600,4500) thuộc tính K = "5.600" (kiểu Mỹ, đọc ra 5600). Tủ HVT_TU. Block lạ GHE_NGOI vẽ
+        // có mép phải sát đầu (0,4500) mà chữ thật cách 5,7 m. Đầu (2600,4500) thuộc tính K = "5.600" (kiểu Mỹ, đọc ra 5600). Tủ HVT_TU đã mang XData k (bản trước 23/12 ghi K cho mọi block được chọn): vẫn là tủ. Block lạ GHE_NGOI vẽ
         // CUỐI CÙNG ("Select objects: L"), cách ống 0,7 m
         void CaKm()
         {
             NhanM(3000, 1800, 2500, "K80"); NhanM(-6500, 4600, 6400, "K115");
             Ong(2600, 1500, 2600, 4500, 25); DauTt("SPRINKLER A3", 2600, 4500, "K", "5.600");
-            ChenKhoi("HVT_TU", 7000, 500);
+            ChenKhoi("HVT_TU", 7000, 500).XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "k=4"));
             ChenKhoi("GHE_NGOI", 8000, 700);
         }
 

@@ -151,22 +151,30 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // bằng PB (họng riêng quyết định) thì theo PB_sp: người dùng tách bơm sẽ lấy số đó
             static bool NangHon(KetQuaMang a, KetQuaMang b) { return a.PB > b.PB || (a.PB == b.PB && a.PBSp > b.PBSp); }
 
-            // K19: ½ Q mỗi nửa vòng là QUY ƯỚC (#14), lệch phân lưu thật về cả hai phía ⇒ giải mạng thêm một lần, cùng vùng, cùng tủ
+            // K19: ½ Q mỗi nửa vòng là QUY ƯỚC (#14), lệch phân lưu thật về cả hai phía ⇒ giải mạng thêm, cùng vùng. Tủ bất lợi theo giải mạng có khi là tủ khác ⇒ giải với từng tủ chung mạch, lấy PB lớn nhất;
+            // Q_CT so ở tủ đã chọn
             void DoiChieuMang(KetQuaMang chon)
             {
                 if (rcNua && double.IsNaN(rcMang)) { chon.LoiMang = "mạch họng riêng: giải mạng không ra"; return; }
-                if (chung && !tuAo) cStar = chon.TuHong;       // hai phương án (a), (b): cStar đang là tủ của phương án tính sau
                 double rc = rCStar; if (rcNua) rCStar = rcMang;
-                List<string> bo;
-                KetQuaMang r = Rieng(delegate
+                List<int> cacTu = new List<int>();
+                if (chung && !tuAo) foreach (KeyValuePair<double, List<int>> t in dsTu) cacTu.Add(t.Value[0]); else cacTu.Add(cStar);
+                foreach (int tu in cacTu)
                 {
-                    KetQuaMang k = Sao(chon); k.CachGiai = "giai_mang";
-                    Mang am = new Mang(this, chon.DauHoatDong); string l = am.TiaVaKhoi();
-                    if (l != "") { k.Loi.Add(l); return k; }
-                    return am.GiaiToanMang(k, chon.DauChuDao);
-                }, out bo);
-                rCStar = rc;
-                if (r.Loi.Count > 0) chon.LoiMang = r.Loi[0]; else { chon.PBMang = r.PB; chon.QctMang = r.Qct; }
+                    cStar = tu;
+                    List<string> bo;
+                    KetQuaMang r = Rieng(delegate
+                    {
+                        KetQuaMang k = Sao(chon); k.CachGiai = "giai_mang";
+                        Mang am = new Mang(this, chon.DauHoatDong); string l = am.TiaVaKhoi();
+                        if (l != "") { k.Loi.Add(l); return k; }
+                        return am.GiaiToanMang(k, chon.DauChuDao);
+                    }, out bo);
+                    if (r.Loi.Count > 0) { chon.LoiMang = r.Loi[0]; chon.PBMang = chon.QctMang = double.NaN; break; }
+                    if (cacTu.Count == 1 || tu == chon.TuHong) chon.QctMang = r.Qct;
+                    if (!(r.PB <= chon.PBMang)) { chon.PBMang = r.PB; chon.TuMang = cacTu.Count == 1 || tu == chon.TuHong ? "" : Ten(tu); }      // PBMang ban đầu NaN
+                }
+                rCStar = rc; if (chung && !tuAo) cStar = chon.TuHong;
             }
 
             // bơm lấy Q lớn nhất, H lớn nhất của các phương án [KBT:58]
@@ -372,12 +380,40 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return tot;
             }
 
+            // Hàng cuối chỉ lấy một phần mà có đầu hoà nhau (hai phía chữ T, hai nửa vòng): lấy đầu nào cũng đúng C07 ⇒ tính từng cách, giữ PB lớn nhất. Chọn theo thứ tự vẽ thì nhà xoay, lật gương ra PB khác (tới 74 %)
             KetQuaMang TuDong(int h0)
             {
-                List<int> uv = CungTang(h0);
-                List<int> O = VungTinh.ThuTuC07(m, h0, uv, src);
+                List<int> uv = CungTang(h0), O = VungTinh.ThuTuC07(m, h0, uv, src);
                 string cbBuoc; double[] buoc = VungTinh.BuocDau(m, O, out cbBuoc);
                 if (cbBuoc != "") Bao(cbBuoc);   // Stt, Ω, q1 dùng 3 m tạm ⇒ phải vào kq.CanhBao (thuyết minh, dòng KQ)
+                KetQuaMang tot = null; List<string> cbTot = null; List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<int>> daTinh = new List<List<int>>(); List<int[]> soDau = new List<int[]>();
+                for (int c = 0; c < VungTinh.CACH_XEP.Length; c++)
+                {
+                    if (c > 0) O = VungTinh.ThuTuC07(m, h0, uv, src, c);
+                    bool trung = false;
+                    for (int i = 0; i < daTinh.Count && !trung; i++) trung = VungTinh.CungTap(daTinh[i], O, soDau[i][0] - 1, soDau[i][1]);
+                    if (trung) continue;
+                    int[] n = new int[2]; List<string> cb; KetQuaMang r = Rieng(delegate { return TuDongTheo(h0, O, buoc, n); }, out cb);
+                    if (r.Loi.Count > 0) { cbTot = cb; tot = r; break; }
+                    ds.Add(r); daTinh.Add(O); soDau.Add(n);
+                    if (tot == null || NangHon(r, tot)) { tot = r; cbTot = cb; }
+                }
+                foreach (string s in cbTot) Bao(s);
+                if (tot.Loi.Count > 0) return tot;
+                bool khac = false; List<string> dong = new List<string>();
+                foreach (KetQuaMang r in ds)
+                {
+                    khac |= Math.Abs(r.PB - tot.PB) > 1e-9 || Math.Abs(r.Qbom - tot.Qbom) > 1e-9;
+                    dong.Add("PB = " + SoVn.Viet(r.PB, 4) + " MPa, Qbom = " + SoVn.Viet(r.Qbom, 3) + " l/s");
+                }
+                foreach (KetQuaMang r in ds) LayQLonHon(tot, r);
+                if (khac) tot.PhuongAnDauChuDao.Add("Hàng cuối của vùng chỉ lấy một phần các đầu ngang nhau (cùng khoảng cách, cùng cỡ ống): " + dong.Count + " cách lấy — " + string.Join("; ", dong.ToArray()) + ". Chọn PB lớn nhất.");
+                return tot;
+            }
+
+            // vùng = n đầu đầu tiên của O, n nhỏ nhất đủ S và đủ Q_yc; soDau: n nhỏ nhất, lớn nhất đã xét
+            KetQuaMang TuDongTheo(int h0, List<int> O, double[] buoc, int[] soDau)
+            {
                 int lo = 1, hi = O.Count; double sMin = dv.Smin - TriSoTl.HOA;
                 if (VungTinh.DienTichO(m, O, buoc[0], buoc[1], buoc[2]) < sMin) lo = O.Count;
                 else
@@ -386,11 +422,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         int mid = (lo + hi) / 2;
                         if (VungTinh.DienTichO(m, O.GetRange(0, mid), buoc[0], buoc[1], buoc[2]) >= sMin) hi = mid; else lo = mid + 1;
                     }
+                soDau[0] = soDau[1] = lo;
                 return MoiTu(delegate
                 {
                     KetQuaMang kq = null; List<string> cb = null; double qNho = 0;
                     for (int n = lo; n <= O.Count; n++)
                     {
+                        soDau[1] = Math.Max(soDau[1], n);
                         List<int> H = O.GetRange(0, n);
                         double stt = VungTinh.DienTichO(m, H, buoc[0], buoc[1], buoc[2]);
                         kq = Rieng(delegate { return GiaiMotTu(H, h0, stt, buoc, out qNho); }, out cb);
@@ -1874,7 +1912,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     double zNg = tuAo ? m.Nut[src].Z : m.Nut[nguonCStar].Z;
                     double frNhanh = rCStar - pvt - (tuAo ? hg.DzNguon / TriSoTl.M_MPA : (m.Nut[cStar].Z - zNg) / TriSoTl.M_MPA);
                     double pbVt = rCStar + sumVbVt + HongBom.CucBo(dv, frNhanh + sumVbVt) + (zNg - dv.ZBom) / TriSoTl.M_MPA - kq.PH;
-                    kq.CanhBao.Add("Mạch họng riêng: PB_VT = " + SoVn.Viet(pbVt, 4) + " MPa; nếu bơm riêng thì xét riêng cột áp." + (rieng ? " Cùng bơm: ống về bơm không đánh dấu 'cả Q' / 'hút' đang tính cho từng mạch riêng; ống chung hai mạch phải đánh dấu." : ""));
+                    kq.CanhBao.Add("Mạch họng riêng: PB_VT = " + SoVn.Viet(pbVt, 4) + " MPa" + (tuAo ? "" : ", nguồn họng " + Ten(nguonCStar)) + "; nếu bơm riêng thì xét riêng cột áp." + (rieng ? " Cùng bơm: ống về bơm không đánh dấu 'cả Q' / 'hút' đang tính cho từng mạch riêng; ống chung hai mạch phải đánh dấu." : ""));
                     kq.PBVt = pbVt; kq.Rc = rCStar; kq.ThayRc = thayRc;
                     kq.ThayPBVt = SoVn.Viet(rCStar, 5) + " + " + SoVn.Viet(sumVbVt, 5) + " + " + SoVn.Viet(HongBom.CucBo(dv, frNhanh + sumVbVt), 5) + " + (" +
                         SoVn.VietGon(zNg, 3) + " − " + SoVn.VietGon(dv.ZBom, 3) + ")/100 − " + Ngoac(kq.PH);

@@ -146,7 +146,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<int[]> DnTu = new List<int[]>();            // họng chung mạch, MỌI tủ nối nguồn: {nút tủ, DN ống sprinkler tủ rẽ vào (ống từ chỗ rẽ về nguồn)} — K14; tủ nối thẳng nguồn không ghi
         public bool HongThang;                                  // đường họng quyết định cột áp bơm (PBHong > PBSp); PDD1, PDD2, PCB, Z, PJ là của đường quyết định
         public double PBSp = double.NaN, PBHong = double.NaN; public string ThayPBHai = ""; // PB theo đường đầu phun / đường họng, mỗi đường cộng cục bộ của chính nó [KBT:41]; PBHong = NaN khi không có họng chung mạch
-        public double PBMang = double.NaN, QctMang = double.NaN; public string LoiMang = ""; // b212: cùng vùng, cùng tủ tính bằng giải mạng để đối chiếu (K19)
+        public double PBMang = double.NaN, QctMang = double.NaN; public string TuMang = ""; public string LoiMang = ""; // b212: cùng vùng tính bằng giải mạng để đối chiếu (K19): PB lớn nhất qua mọi tủ chung mạch, TuMang = tủ cho PB đó nếu khác tủ đã chọn; Q_CT ở tủ đã chọn
         public double Rc = double.NaN; public string ThayRc = ""; // mạch họng riêng: áp cần tại nguồn họng của tủ bất lợi + số thay vào
         public double PBVt = double.NaN; public string ThayPBVt = ""; // mạch họng riêng: PB_VT + chuỗi số thay vào (GiaiMang.HoanTat); NaN = không có
         public double PSpNutRe = double.NaN, PHongNutRe = double.NaN; // MPa, hai vế đem so tại nút rẽ j (tủ ảo: j = nguồn): P_sprinkler(j) trước khi so,

@@ -774,6 +774,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 int[] tp = ThanhPhan(k2);
                 HashSet<int> tpTu = new HashSet<int>();
                 for (int i = 0; i < nut.Count; i++) if (nut[i].Loai == LoaiNut.Hong && (ng < 0 || tp[i] != tp[ng])) tpTu.Add(tp[i]);
+                List<string> tuLay = new List<string>();     // mạch họng riêng không có nguồn người dùng bấm
                 foreach (int c in tpTu)
                 {
                     int nh = -1;
@@ -783,7 +784,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         int thu = GanVao((int)dq.NguonHong[2], dq.NguonHong[0], dq.NguonHong[1], r, true, out kc);
                         if (thu >= 0 && thu < tp.Length && tp[thu] == c) nh = GanVao((int)dq.NguonHong[2], dq.NguonHong[0], dq.NguonHong[1], r, false, out kc);
                     }
-                    if (nh < 0)
+                    bool tu = nh < 0;
+                    if (tu)
                     {
                         List<int>[] ke = KeNut(); int soHoa = 0;
                         for (int i = 0; i < nut.Count; i++)
@@ -796,9 +798,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (soHoa > 0) BaoHoa("nguồn mạch họng riêng", "đầu ống hở", soHoa + 1, nut[nh]);
                     }
                     if (nh < 0) { Bao("Mạch họng riêng không có đầu ống để làm nguồn: tủ trong mạch đó tính như tủ ảo."); continue; }
+                    if (tu) tuLay.Add("(" + SoVn.VietGon(nut[nh].X, 2) + "; " + SoVn.VietGon(nut[nh].Y, 2) + ")" + (dq.Tang.Count > 1 ? " tầng " + dq.Tang[nut[nh].Tang].Ten : ""));
                     nut[nh].Loai = LoaiNut.Nguon;
                     nguonHong.Add(nh);
                 }
+                // một mạch, chưa bấm nguồn: tự lấy là bình thường. Còn lại thường do ống vẽ hở: bỏ sót tổn thất đoạn phía trước mà PB vẫn ra
+                if (tuLay.Count > 0 && (dq.NguonHong != null || tpTu.Count > 1))
+                    Bao(tuLay.Count + " mạch họng riêng " + (dq.NguonHong != null ? "không nối tới nguồn họng đã chọn" : "rời nhau") + ", tự lấy nguồn tại đầu ống hở " +
+                        string.Join(", ", tuLay.GetRange(0, Math.Min(6, tuLay.Count)).ToArray()) + (tuLay.Count > 6 ? ", …" : "") + " (m): nối lại ống nếu vẽ hở, hoặc chọn lại nguồn.");
             }
             void BaoHoa(string gi, string cho, int so, NutT n) { Bao(so + " " + cho + " như nhau để làm " + gi + ": tạm lấy " + cho + " tại (" + SoVn.VietGon(n.X, 2) + "; " + SoVn.VietGon(n.Y, 2) + " m) — chọn nguồn bằng nút Nguồn…."); }
             int nguonSp = -1; List<int> nguonHong = new List<int>();

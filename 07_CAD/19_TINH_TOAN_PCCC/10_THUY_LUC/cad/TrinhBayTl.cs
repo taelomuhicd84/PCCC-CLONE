@@ -358,7 +358,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double apMang = kq.PBMang + kq.PH, ap = kq.PB + kq.PH;      // áp sau bơm: luôn dương, không phụ thuộc mực nước bể
                 bool thieu = ap < (1 - TriSoTl.MANG_THIEU) * apMang || kq.Qct < (1 - TriSoTl.MANG_THIEU) * kq.QctMang, thua = ap > TriSoTl.MANG_DU * apMang;
                 PhepKiem k19 = so.ThemKiem("K19 Đối chiếu ½ Q mỗi nửa vòng với giải mạng", "áp sau bơm (PB + P_H), Q_CT không thấp hơn quá " + G(100 * TriSoTl.MANG_THIEU, 0) + " %; áp sau bơm không cao hơn quá " + G(TriSoTl.MANG_DU, 1) + " lần",
-                    kq.LoiMang != "" ? "không đối chiếu được: " + kq.LoiMang : "PB " + V(kq.PB, 4) + " / giải mạng " + V(kq.PBMang, 4) + " MPa, áp sau bơm gấp " + G(ap / apMang, 3) + " lần; Q_CT " + V(kq.Qct, 3) + " / " + V(kq.QctMang, 3) + " l/s" +
+                    kq.LoiMang != "" ? "không đối chiếu được: " + kq.LoiMang : "PB " + V(kq.PB, 4) + " / giải mạng " + V(kq.PBMang, 4) + " MPa" + (kq.TuMang != "" ? " ở tủ " + kq.TuMang : "") + ", áp sau bơm gấp " + G(ap / apMang, 3) + " lần; Q_CT " + V(kq.Qct, 3) + " / " + V(kq.QctMang, 3) + " l/s" +
                     (thieu ? " — THẤP hơn giải mạng, bơm có thể thiếu" : thua ? " — cao hơn nhiều (½ Q đi trọn nửa vòng dài, hoặc dồn qua ít ống của hệ lưới)" : "") + (thieu || thua ? " ⇒ chọn \"" + ThamSoTl.PP_VONG[1] + "\" (TL_PP_VONG)" : ""),
                     !thieu && !thua, true, "½ Q: quy ước người dùng chốt 18/12 [KBT:22]; ngưỡng: quy ước plugin");
                 if (kq.LoiMang != "") k19.Muc = MucDat.ThongTin;

@@ -9,7 +9,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi chỗ rẽ của đường, MỌI đầu rẽ ra (mọi nhánh / phía của hàng) gộp một nhóm,
         // h0 trước rồi đầu gần chỗ rẽ (theo ống) trước — hai phía chữ T xen kẽ ("hàng cuối chỉ lấy các đầu GẦN NÚT ống chính nhất" [KBT:23, 39, 60]).
         // Hai đường về gốc bằng hệt nhau (h0 giữa cạnh xa của vòng) ⇒ đi CẢ HAI, nhóm theo khoảng cách từ h0 tới chỗ rẽ: chọn một đường theo toạ độ thì nhà lật gương cho vùng khác
-        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe)
+        // cach: các đầu hoà nhau (cùng chỗ rẽ, cùng khoảng cách, cùng cỡ ống) xếp theo CACH_XEP[cach]. Vùng chỉ lấy một phần nhóm hoà nhau thì 6 cách này đủ MỌI cách lấy ở nhóm tới 4 đầu
+        // shortcut: nhóm quá 4 đầu (lưới đều nhiều vòng) xếp theo từng bốn đầu, chưa đủ mọi cách lấy
+        public static readonly int[][] CACH_XEP = { new int[] { 0, 1, 2, 3 }, new int[] { 1, 2, 3, 0 }, new int[] { 2, 3, 0, 1 }, new int[] { 3, 0, 1, 2 }, new int[] { 0, 2, 1, 3 }, new int[] { 1, 3, 0, 2 } };
+
+        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe, int cach = 0)
         {
             List<int> kq = new List<int>();
             if (m == null || dauChuDao < 0 || nutRe < 0) return kq;
@@ -32,15 +36,34 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             HashSet<int> uv = new HashSet<int>(ungVien); uv.Add(dauChuDao);
             foreach (int c in uv) if (!double.IsInfinity(dist[c])) kq.Add(c);
-            kq.Sort(delegate(int a, int b)
+            Comparison<int> soSanh = delegate(int a, int b)
             {
                 int s = Tron(re[a]).CompareTo(Tron(re[b]));
                 if (s == 0 && (a == dauChuDao) != (b == dauChuDao)) return a == dauChuDao ? -1 : 1;
                 if (s == 0) s = Tron(dist[a]).CompareTo(Tron(dist[b]));   // dist đo từ gốc: cùng chỗ rẽ thì hơn kém nhau đúng bằng chiều dài nhánh. Hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
-                if (s == 0) s = Bac(can[b]).CompareTo(Bac(can[a]));
-                return s != 0 ? s : a.CompareTo(b);
-            });
+                return s != 0 ? s : Bac(can[b]).CompareTo(Bac(can[a]));
+            };
+            kq.Sort(delegate(int a, int b) { int s = soSanh(a, b); return s != 0 ? s : a.CompareTo(b); });
+            for (int i = 0, j = 0; cach > 0 && i < kq.Count; i = j)
+            {
+                while (j < kq.Count && soSanh(kq[i], kq[j]) == 0) j++;
+                List<int> hoa = kq.GetRange(i, j - i);
+                for (int b = 0, t = i; b < hoa.Count; b += 4) foreach (int x in CACH_XEP[cach]) if (b + x < hoa.Count) kq[t++] = hoa[b + x];
+            }
             return kq;
+        }
+
+        // với mọi n trong [tu; den]: n đầu đầu tiên của a và của b là cùng một tập
+        internal static bool CungTap(List<int> a, List<int> b, int tu, int den)
+        {
+            HashSet<int> le = new HashSet<int>();      // đầu mới có ở một bên
+            for (int n = 1; n <= den; n++)
+            {
+                if (!le.Remove(a[n - 1])) le.Add(a[n - 1]);
+                if (!le.Remove(b[n - 1])) le.Add(b[n - 1]);
+                if (n >= tu && le.Count > 0) return false;
+            }
+            return true;
         }
 
         // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật
@@ -151,7 +174,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             canhBao = "";
             List<int[]> cap; List<double> kc;
             CapKe(m, dau, out cap, out kc);
-            double goc = HuongTroi(m, cap);
+            double goc = HuongTroi(m, dau, cap);
             double an = kc.Count > 0 ? TrungVi(kc) : TriSoTl.BUOC_MAC_DINH;
             List<double> khe = KheNhanh(m, dau, cap, goc, null);
             double ad = khe.Count > 0 ? TrungVi(khe) : TriSoTl.BUOC_MAC_DINH;
@@ -173,7 +196,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
             List<string[]> dai = new List<string[]>();
-            List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, cap), dai);
+            List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, dau, cap), dai);
             for (int i = 0; i < khe.Count; i++)
                 if (khe[i] > lMax + TriSoTl.HOA || khe[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(dai[i][0] + "–" + dai[i][1] + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
@@ -328,8 +351,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return dauTai.TryGetValue(v, out h) ? h : -1;
         }
 
-        static double HuongTroi(MangOng m, List<int[]> cap)
+        // không có cặp nào (mỗi nhánh một đầu) ⇒ theo ống nối vào đầu: đặt cứng trục X thì bản vẽ xoay 90° đo ra bước khác
+        static double HuongTroi(MangOng m, List<int> dau, List<int[]> cap)
         {
+            if (cap.Count == 0 && dau != null)
+            {
+                cap = new List<int[]>();
+                foreach (int h in dau) foreach (int s in m.Nut[h].Ke) { int v = m.Doan[s].Khac(h); if (Sq(m.Nut[v].X - m.Nut[h].X) + Sq(m.Nut[v].Y - m.Nut[h].Y) > 1e-6) cap.Add(new int[] { h, v }); }
+            }
             double sc = 0, ss = 0, c0 = 0, s0 = 0;
             foreach (int[] c in cap)
             {
