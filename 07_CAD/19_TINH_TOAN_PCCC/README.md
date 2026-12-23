@@ -27,14 +27,14 @@ Công thức + căn cứ của phép tính `NN` nằm ở `01_TRI_THUC_TINH/NN_*
 │  └─ 01_COT_AP_QUAT/           cột áp quạt hút khói: bảng tính Excel theo mẫu người dùng (23/12), chưa có mã plugin
 ├─ 14_TANG_AP/                  tăng áp buồng thang, buồng đệm, giếng thang máy
 ├─ 15_THONG_GIO_TU_NHIEN/       thoát khói / thông gió tự nhiên
-├─ 16_AC_QUY_BAO_CHAY/          dung lượng ắc quy dự phòng báo cháy
+├─ 16_AC_QUY_BAO_CHAY/          dung lượng ắc quy dự phòng + bộ nguồn của tủ trung tâm báo cháy (có mã 23/12)
 ├─ 17_DO_ROI_SU_CO/             độ rọi đèn chiếu sáng sự cố, đèn exit (mô phỏng bản đồ lux + ảnh)
 └─ 18_AM_THANH_BAO_CHAY/        mức âm thanh còi, loa báo cháy (mô phỏng bản đồ dB + ảnh)
    (phép tính sau này lấy số kế tiếp: 19_...)
 ```
 Thư mục phép tính được tạo khi có mã; danh sách trên là kế hoạch (`00_QUAN_LY_DU_AN/KE_HOACH.md`).
 
-## Đã có mã: khung `05` + phép tính `10` thủy lực và sơ đồ không gian (đợt C 18/12, đợt D sửa theo review 23/12)
+## Đã có mã: khung `05` + phép tính `10` thủy lực và sơ đồ không gian (đợt C 18/12, đợt D sửa theo review 23/12) + phép tính `16` ắc quy báo cháy (23/12)
 Thiết kế, hợp đồng hàm, ca thử: `00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.md` (nguồn sự thật). Lỗi review và phần để lại: `00_QUAN_LY_DU_AN/REVIEW_THUY_LUC.md`. Quy trình: skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/`.
 | Thư mục | File | Sửa gì vào đâu |
 |---|---|---|
@@ -43,7 +43,9 @@ Thiết kế, hợp đồng hàm, ca thử: `00_QUAN_LY_DU_AN/KE_HOACH_THUY_LUC.
 | `10_THUY_LUC/cad` lõi thuần | `Bang7336`, `KieuTs`, `LoiTs` (lõi web `thuy_luc.ts` chép sang C#, chế độ tính nhanh), `ThamSoTs`, `ThamSoTl`, `TrinhBayTs`, `MangOng`, `DungDoThi`, `DacTinh`, `GiaiLuoi` (GGA), `GiaiMang` (CAY / B212 / GIAI_MANG), `VungTinh`, `HongBom`, `TrinhBayTl`, `MoHinhThuyLuc`, `KGhiChu` (hàm đọc K DUY NHẤT: ô gõ, nhãn, tên block, thuộc tính, ghi chú chung), `PhienThuyLuc` (phiên: số quét, mạng, tham số, kết quả, phương án, bảng tầng) | công thức TCVN 7336, giải mạng nhánh cụt / vòng / nhiều tầng, họng + bơm, thuyết minh |
 | `10_THUY_LUC/cad` AutoCAD | `QuetMangOng` (quét ống, đầu phun, họng, chữ K), `LenhThuyLuc` (`PCCC_TT_THUYLUC`, `_TANG`, `_GAN`, `_NGUON`, `_VUNG`, `_GHIK`), `VeSoDoKg` (`PCCC_TT_SODOKG`: trục đo 2D + 3 bảng) | quét bản vẽ, lệnh, vẽ kết quả lên CAD |
 | `10_THUY_LUC/ui` | `TrangThuyLuc` (thẻ Tầng, Số quét, Tham số, Đoạn ống, Đầu phun (K), Ống theo DN, Về bơm, Kết quả, 3D), `TrangTinhNhanh` (tính nhanh như web) | hộp thoại |
-| `01_TRI_THUC_TINH` | `00_MAU_TRI_THUC.md` (khuôn), `10_THUY_LUC.md` (nội dung nút ?) | công thức + căn cứ hiện cho người dùng |
-| `02_LUAT_TINH` · `03_DU_LIEU_TINH` | `LUAT.md` (trỏ nguyên văn) · `thuy_luc_7336.json` (bảng tra TCVN 7336 / QCVN 10 PL H, mỗi dòng có nguồn + nguyên văn, khoá `nguong`) | trị số quy chuẩn: chỉ ở JSON, có nguyên văn |
-| `04_KIEM_THU_TINH` | `thu_tinh_toan.ps1` (exe thuần, ≈ 2080 ca: `ThuChung`, `Thu05_Khung`, `Thu10_LoiTs`, `Thu10_MangOng`, `Thu10_CaMau`, `Thu10_KGhiChu`, `Thu10_Phien`), `bien_dich_thu.ps1` (biên dịch Cad.dll + UI.dll), `thu_cad_tinh.ps1` + `ThuCadTinh.cs` + `ca/*.json` (accoreconsole quét → tính → vẽ), `thu_trang.ps1` + `trang/` (dựng trang giao diện thật ngoài AutoCAD trên desktop ẩn) | thêm ca thử khi sửa lõi, lệnh, giao diện |
+| `16_AC_QUY_BAO_CHAY/cad` | `TinhAcQuy` (công thức C.1–C.5, thuần; sơ đồ nguyên lý `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` dùng chung C20 và IC), `PhienAcQuy` (phiên: bảng thiết bị, tham số `AQ_*`, phép kiểm, thuyết minh; thuần), `LenhAcQuy` (`PCCC_TT_ACQUY`, `PCCC_TT_ACQUY_BANG`) | TCVN 7568-14:2025 5.13 + Phụ lục C |
+| `16_AC_QUY_BAO_CHAY/ui` | `TrangAcQuy` (lưới thiết bị, lưới tham số, kết quả; tính lại sau mỗi ô sửa) | hộp thoại |
+| `01_TRI_THUC_TINH` | `00_MAU_TRI_THUC.md` (khuôn), `10_THUY_LUC.md`, `16_AC_QUY_BAO_CHAY.md` (nội dung nút ?) | công thức + căn cứ hiện cho người dùng |
+| `02_LUAT_TINH` · `03_DU_LIEU_TINH` | `LUAT.md` (trỏ nguyên văn) · `thuy_luc_7336.json` (bảng tra TCVN 7336 / QCVN 10 PL H, mỗi dòng có nguồn + nguyên văn, khoá `nguong`) · `ac_quy_7568_14.json` (TCVN 7568-14 5.13 + PL C) | trị số quy chuẩn: chỉ ở JSON, có nguyên văn |
+| `04_KIEM_THU_TINH` | `thu_tinh_toan.ps1` (exe thuần, ≈ 2290 ca: `ThuChung`, `Thu05_Khung`, `Thu10_LoiTs`, `Thu10_MangOng`, `Thu10_CaMau`, `Thu10_KGhiChu`, `Thu10_Phien`, `Thu16_AcQuy`), `bien_dich_thu.ps1` (biên dịch Cad.dll + UI.dll), `thu_cad_tinh.ps1` + `ThuCadTinh.cs` + `ca/*.json` (accoreconsole quét → tính → vẽ), `thu_trang.ps1` + `trang/` (dựng trang giao diện thật ngoài AutoCAD trên desktop ẩn) | thêm ca thử khi sửa lõi, lệnh, giao diện |
 | `00_QUAN_LY_DU_AN/review_dot_d/quet` | `quet_het.sh` (63 bộ quét ngẫu nhiên của bộ giải), `bd.ps1`, `QMain.cs`, `them.cs`, `rv/` | chạy khi sửa `VungTinh`, `GiaiMang`, `GiaiLuoi`, `HongBom`, `DungDoThi` |

@@ -1,6 +1,6 @@
 ---
 name: tkpccc-tinh-toan-pccc
-description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
+description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D, phép tính 16 ắc quy báo cháy (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
 model: opus
 effort: high
 ---
@@ -25,7 +25,7 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
 ## Test
 - Nhanh, chạy SONG SONG trong một lệnh (≈ 45 giây): `19/04_KIEM_THU_TINH/` `thu_tinh_toan.ps1 [-PhepTinh NN]` (lõi thuần), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1` (accoreconsole), `thu_trang.ps1` (trang giao diện thật ngoài AutoCAD, desktop ẩn).
 - Test tổng (≈ 8 phút, nền): `powershell -NoProfile -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-tinh-toan-pccc\scripts\test_tong.ps1 -W <worktree> -Log %TEMP%\tt_test_tong_<ngày> -Main <gốc repo cây chính>`
-  (build, `chay_thu` + `thu_mcp` song song, in dòng LOI và số đếm; `chay_thu` tự gọi ba script `thu_tinh_toan`, `thu_cad_tinh`, `thu_trang`). Trong lúc chờ không sửa file nào trong worktree.
+  (máy còn dưới ~1,7 GB RAM trống: đặt `TKPCCC_RAM_MIN=0.5` trước, không thì `canh_may.ps1` tắt accoreconsole và ra hàng loạt LOI giả; build, `chay_thu` + `thu_mcp` song song, in dòng LOI và số đếm; `chay_thu` tự gọi ba script `thu_tinh_toan`, `thu_cad_tinh`, `thu_trang`). Trong lúc chờ không sửa file nào trong worktree.
 - Sửa giao diện ⇒ thêm `07_CAD\04_KIEM_THU\thu_gui.ps1` khi không có `acad.exe` nào mở; bước gọi MCP chập chờn, LOI thì chạy lại một lần.
 - Rồi ở cây chính `python -I 09_SCRIPTS/kiem_lien_ket.py`. Lỗi lạ: chạy cùng bộ ở `main` HEAD đối chứng; lỗi mới do mình ⇒ sửa tới khi đạt.
 - Sửa bộ giải thủy lực ⇒ thêm `bash 19/00_QUAN_LY_DU_AN/review_dot_d/quet/quet_het.sh` (63 bộ, ≈ 3,5 phút): mọi số "doi", "sai", "loi" phải bằng 0.
@@ -35,7 +35,7 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
 1. `git diff --cached` ở cây chính rỗng. Trong worktree: `git merge main` ⇒ test tổng trên kết quả merge.
 2. Đạt ⇒ ở cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ cập nhật file của nhánh) ⇒ commit sổ sách bằng `git add` đúng đường dẫn ⇒ push `main` + nhánh.
 3. Push `main` bị từ chối (phiên khác vừa push): `git merge origin/main`; file dở của phiên khác trùng file upstream sửa ⇒ `git diff -- <file> > patch`, `git checkout -- <file>`, merge, `git apply patch`. KHÔNG dùng stash (chung mọi phiên).
-4. Build lại plugin ở cây chính (`07_CAD\build.bat`) khi AutoCAD đóng: DLL trong bundle không commit. `TimDuLieu` đọc bản chép `Contents\tinh_toan` TRƯỚC repo ⇒ sửa tri thức xong phải build mới thấy trong AutoCAD.
+4. Đóng gói cho người dùng = `07_CAD\build.bat` ở cây chính (gọi bằng đường dẫn đủ, AutoCAD đang mở vẫn được: DLL bị giữ thì đổi tên; người dùng phải tắt hẳn AutoCAD rồi mở lại). Kiểm gói: `scripts/thu_goi.ps1`. DLL trong bundle không commit. `TimDuLieu` đọc bản chép `Contents\tinh_toan` TRƯỚC repo ⇒ sửa tri thức xong phải build mới thấy trong AutoCAD.
 
 ## Thêm phép tính mới (06–18 theo `19/README.md`)
 Thư mục `19/NN_TEN/{cad,ui}` · `01_TRI_THUC_TINH/NN_TEN.md` theo khuôn `00_MAU_TRI_THUC.md` (= nội dung nút ?) · bảng số `03_DU_LIEU_TINH/*.json` có nguyên văn · dòng `02_LUAT_TINH/LUAT.md` · ca thử `ThuNN_*.cs`
@@ -60,6 +60,10 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 **Phiên, giao diện, bản vẽ**
 - Nhận bản vẽ bằng dấu trong `Document.UserData`, không bằng tên (Lưu tên khác đổi tên). Số người dùng sửa tay phải sống qua lần quét lại cùng bản vẽ; số vừa gán vào bản vẽ thì thắng.
 - Ô không đọc được: đỏ, giữ chữ, báo tên ô, chặn Tính; không lặng lẽ dùng số cũ. Một đại lượng gõ được ở nhiều nơi ⇒ một hàm đọc; chặn theo miền vật lý để lộ nhầm đơn vị.
+- Ô số chỉ nhận đúng một số: đọc bằng `SoVn.DocO` (đọc "số đầu tiên trong chữ" từng cho "12V 7Ah" = 12 Ah, ĐẠT).
+- `DataGridView` `EditOnEnter`: bấm lướt qua ô cũng ra `CellEndEdit`; `Rows.Clear()` lúc đang gõ bắn `CellEndEdit` của lưới cũ ⇒ cờ "đang nạp" + `CancelEdit` trước khi nạp. Gỡ `TabPage` đang chọn hoặc nạp lưới kết quả thì
+  con trỏ bị cướp khỏi ô đang nhập. Lệnh trên bản vẽ chạy khi còn ô đang gõ ⇒ cửa sổ `Deactivate` phải chốt ô.
+- Bảng trên bản vẽ: nền tô bằng màu thật (`Color.FromRgb`), màu ACI in qua `monochrome.ctb` thành đen đặc; lề ô của kiểu bảng là số tuyệt đối ⇒ đặt theo cao chữ. Sửa bảng thì in thử ra PNG bằng `monochrome.ctb` rồi XEM.
 - `GeometricExtents` của MText là khung kéo, không phải chữ ⇒ `Explode`. Quét chọn kiểu cửa sổ trong accoreconsole cần `_.ZOOM _E` trước.
 - Câu nói cùng một điều ở nhiều chỗ ⇒ một hằng. Đổi chữ cũng cần ca thử, ở mọi chế độ. Bảng trong tài liệu nên có ca so với mã (`Thu10_LoiTs` cột Miền).
 
@@ -67,6 +71,8 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - File lõi THUẦN không chứa chữ "Autodesk", kể cả chú thích (`thu_tinh_toan.ps1` lọc theo chữ đó). Bỏ dấu tiếng Việt trong mã thuần: `ChuVn.BoDau`.
 - Sửa file CRLF bằng Edit hoặc Python `newline=''` (`sed -i` của Git Bash làm mất CRLF); `.ps1`, `.bat` chỉ ASCII; `.sh` cần `.gitattributes` `eol=lf`. Sửa Excel mẫu ở mức XML rồi so mọi ô khác (openpyxl ghi lại làm hỏng hình, công thức).
 - Ca vàng `Thu10_LoiTs` lấy từ lõi TS: `node_modules/.bin/tsx`, import đường dẫn tuyệt đối `04_BACKEND/shared/src/thuy_luc.ts`; số mét = số TS × 100/101,972 (plugin 1 MPa = 100 m).
+- PowerShell không phân biệt hoa thường tên biến (`$nhom = @()` xoá luôn `$NHOM`); script gom ca phải canh "đủ N lần chạy". Python `subprocess` + accoreconsole: cháu giữ ống dẫn thì treo ⇒ ghi ra file, `taskkill /T /F`.
+- Ảnh trang giao diện: đặt `THU_ANH=<thư mục>` rồi chạy `thu_trang.ps1` (chụp ở 1280×800 và cỡ nhỏ nhất).
 - Log PowerShell `*>` là UTF-16: `iconv -f utf-16 -t utf-8`. `git … failed to delete .git/worktrees/wt*: Permission denied` vô hại.
 - Commit phần mình trong file chung đang có phần dở của phiên khác: dựng blob (`git show HEAD:<f>` + hunk của mình), `git hash-object -w --path=<f>`, `git update-index --cacheinfo`.
 

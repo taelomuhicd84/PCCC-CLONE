@@ -7,31 +7,40 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
-**Đang ở đâu (23/12, máy HP):** khung chung `05_NEN_TANG_TINH` + phép tính `10_THUY_LUC` (thủy lực, sơ đồ không gian) XONG trên `main`: đợt C (17 điểm người dùng chốt 18/12) và **ĐỢT D (sửa theo review) XONG 23/12
-(`73f5d12`)**, review cuối đợt D 43 phát hiện + 2, sửa hết (`REVIEW_THUY_LUC.md` mục 9). Đang chuyển sang các phép tính còn lại (Bước 2 của `KE_HOACH.md`).
+**Đang ở đâu (23/12 tối, máy HP): NGƯNG THEO LỜI NGƯỜI DÙNG, chờ người dùng thử plugin** ("chạy xong là chạy xong tính toán thuỷ lực là ngưng rồi đóng plugin cho tôi test trước nha").
+- XONG trên `main` và đã đóng vào plugin (`07_CAD\build.bat` ở cây chính, DLL 23/12 19:13): khung chung `05_NEN_TANG_TINH`; phép tính `10_THUY_LUC` (thủy lực, sơ đồ không gian: đợt C 18/12, đợt D 23/12, `REVIEW_THUY_LUC.md` mục 9);
+  phép tính `16_AC_QUY_BAO_CHAY` (23/12). KHÔNG tự làm phép tính kế khi người dùng chưa bảo làm tiếp.
 - Mã viết trong worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`, có trên GitHub); trước khi viết: `git merge main` trong worktree. Sổ sách sửa ở cây chính.
-- Lệnh: `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`, `PCCC_TT_GHIK`; trang palette "Tính PCCC". `20_Tinh_PCCC` không vào build.
-- Test tổng gần nhất (log `%TEMP%\tt_test_tong_1223`): build OK; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua (trong đó `thu_tinh_toan` 2077 ca, `thu_cad_tinh` DAT); `thu_mcp` DAT; `thu_trang` 57 ca DAT; `npm test` 68 DAT; `pytest` 54 DAT, 1 LOI có sẵn (bộ soát liên kết). Chưa chạy `thu_gui`, chưa build lại DLL ở cây chính: AutoCAD đang mở.
+- Lệnh: `PCCC_TINHTOAN`, `PCCC_TT_THUYLUC`, `PCCC_TT_TANG`, `PCCC_TT_GAN`, `PCCC_TT_NGUON`, `PCCC_TT_VUNG`, `PCCC_TT_SODOKG`, `PCCC_TT_GHIK`, `PCCC_TT_ACQUY`, `PCCC_TT_ACQUY_BANG`; trang palette "Tính PCCC". `20_Tinh_PCCC` không vào build.
+- Test tổng gần nhất trên mã đã đóng gói (log `%TEMP%\tt_test_tong_dong_goi`): build OK; `chay_thu` 475 DAT, 6 LOI đều ở phần nhận vùng báo cháy (danh sách ngay dưới), trong đó `thu_tinh_toan` 2291 ca, `thu_cad_tinh`, `thu_trang` DAT; `thu_mcp` TAT CA DAT; `npm test` 68 DAT; `pytest` 54 DAT, 1 LOI có sẵn (bộ soát liên kết, tài liệu phiên khác).
+- Chưa kiểm: `thu_gui` (AutoCAD của người dùng đang mở); mã phép tính 16 sau khi sửa theo review chưa có người soát độc lập lần hai (thay bằng 86 đột biến, chỉ 2 không bắt được vì không đổi kết quả).
+- Máy HP thường chỉ còn 1–1,5 GB RAM trống: `canh_may.ps1` (mặc định 1,2 GB) tắt mọi accoreconsole của `chay_thu`, `thu_mcp` ⇒ đặt biến `TKPCCC_RAM_MIN=0.5` rồi mới chạy.
 
-**VIỆC KẾ = PHÉP TÍNH 16 (ắc quy báo cháy, TCVN 7568-14:2025 5.13 + Phụ lục C).** Bản nháp đã viết và thử lõi (2001 ca), ở nhánh cục bộ `tt16` (máy HP, tách từ `da979cc`): lõi `TinhAcQuy`, `PhienAcQuy`, `LenhAcQuy`, trang `TrangAcQuy`,
-`ac_quy_7568_14.json`, `16_AC_QUY_BAO_CHAY.md`, `Thu16_AcQuy.cs`. Còn: ghép vào `tinh-toan-pccc`, nhận bản vẽ bằng `Document.UserData` như thủy lực, thêm trang vào `thu_trang.ps1`, một lượt review Opus max, test tổng + `thu_gui`, merge.
-Sau đó theo thứ tự `KE_HOACH.md`: 18 âm thanh, 09 thoát nạn, 08 giao thông chữa cháy, rồi 11, 12, 07, 06, 13, 14, 15, 17. Mỗi lần MỘT phép tính: tri thức nguyên văn → mã + ca thử → review một lần → test tổng → merge → ghi sổ → push.
+**VIỆC KẾ**
+1. Người dùng báo lỗi khi thử ⇒ sửa trước: tái hiện thành ca `thu_cad_tinh` / `thu_trang`, sửa ở worktree, test tổng, merge, build lại.
+2. Người dùng bảo làm tiếp ⇒ PHÉP TÍNH 18 (âm thanh báo cháy, có bản đồ màu + PNG). Đã tra sẵn, chưa viết mã:
+   - Căn cứ: còi TCVN 7568-14:2025 5.11.2.1 (`01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` dòng 517–549); loa QCVN 10:2025 H.4 (`01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md` dòng 24–31); khảo sát `khao_sat/C4_dien_bao_chay.md` mục 3, `khao_sat/B_api_quet_vung.md`.
+   - Mô hình: L = Lref − 20·log10(r/rref), cộng năng lượng các nguồn, lưới 0,5 m. Mức âm của thiết bị, suy giảm qua tường / cửa, ồn nền: người dùng nhập (CHƯA CÓ NGUYÊN VĂN).
+3. Sau đó theo thứ tự `KE_HOACH.md`: 09 thoát nạn, 08 giao thông chữa cháy, rồi 11, 12, 07, 06, 13, 14, 15, 17. Mỗi lần MỘT phép tính: tri thức nguyên văn → mã + ca thử → review một lần → test tổng → merge → ghi sổ → push.
 
 **Lỗi CÓ SẴN được chấp nhận** (không do 19_; lỗi khác danh sách này ⇒ sửa tới khi đạt):
-- `chay_thu` đúng 5 LOI nhận vùng báo cháy: `hoc_bao_chay khung 7`, `hoc_bao_chay khung 6 SPRINKLER`, `TESTVUNGBCHAY quet tang 1 + lung`, `nha pho goc (INSUNITS 1)`, `nha pho: P.101 8,3`. Phiên báo cháy sắp đưa bản nhận vùng mới vào `main`
-  ⇒ danh sách sẽ đổi: đối chứng bằng `chay_thu` ở `main` HEAD.
-- `kiem_lien_ket` ở cây chính: 15 lỗi, 31 cảnh báo, đều ở skill / tài liệu phiên khác. `thu_gui`: bước gọi MCP thỉnh thoảng trả rỗng, chạy lại một lần.
+- `chay_thu` đúng 6 LOI nhận vùng báo cháy: `hoc_bao_chay khung 7`, `hoc_bao_chay khung 6 SPRINKLER`, `TESTVUNGBCHAY quet tang 1 + lung`, `nha pho goc (INSUNITS 1)`, `nha pho: P.101 8,3`, và từ bản nhận vùng mới 23/12 (`3b82251`)
+  thêm `Ban ve that test bao chay.dwg` (bản vẽ không commit, máy HP có: `PCCC_RAI` chạm hạn 75 giây; đã ghi cho phiên báo cháy ở `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`). Phiên báo cháy đổi mã thì đối chứng bằng `chay_thu` ở `main` HEAD.
+- `kiem_lien_ket` ở cây chính: 5 lỗi, 32 cảnh báo, đều ở skill / tài liệu phiên khác. `thu_gui`: bước gọi MCP thỉnh thoảng trả rỗng, chạy lại một lần.
 
 **Cần nhớ khi trả lời người dùng**
 - ½ Q mỗi nửa vòng (người dùng chốt 18/12 #14) lệch giải mạng cả hai phía; hệ LƯỚI cao hơn 4–60 lần, vòng dài DN65–DN80 tới 5 lần ⇒ nên chọn "Giải mạng mọi trường hợp". Plugin cảnh báo ở K19. Số đo: `../01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8.
 - Ống chung của mạch họng riêng và sprinkler (hút, ống góp) phải đánh dấu "cả Q" / "hút" ở thẻ Về bơm.
 
 **Còn treo, chờ người dùng**
-1. Thử tay trang "Tính PCCC" trên AutoCAD thật (`KE_HOACH_THUY_LUC.md` 7.6), gồm hai bản vẽ cùng mở, sơ đồ không gian, thẻ Đầu phun (K).
+1. Thử tay trang "Tính PCCC" trên AutoCAD thật (`KE_HOACH_THUY_LUC.md` 7.6), gồm hai bản vẽ cùng mở, sơ đồ không gian, thẻ Đầu phun (K), trang 16 Ắc quy. ĐANG CHỜ (23/12).
 2. Thao tác "Xác nhận DN" (`REVIEW_THUY_LUC.md` mục 3 (1)) có làm không.
 3. File của người dùng `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` (chưa track) còn A_1 = 0,001108 ở I207, S263 (đúng là 0,01108): không tự sửa.
 4. Năm điểm cuối `KE_HOACH.md` (lõi thủy lực (a), áp suất dư trên cửa, văn bản thiếu, catalogue thiết bị, mẫu thuyết minh): làm trước bằng mặc định + tuỳ chọn.
 5. Cột áp quạt hút khói (mục dưới): số co / tê / côn trên tuyến bất lợi nhất; tính theo khí tiêu chuẩn hay nhiệt độ khói.
+
+**Phép tính 16: chỗ biết mà để lại** (nhỏ, không sai số): chép bảng `PCCC_TT_ACQUY_BANG` sang chỗ khác rồi vẽ lại cùng tên tủ thì bản chép cũng bị thay; tên tủ quá 249 ký tự; bấm Esc ở dòng mới còn lại một dòng trống;
+chuyển bản vẽ khi cửa sổ đang mở thì dòng tóm tắt đổi ở lần bấm kế.
 
 ## 23/12 (máy ADMIN) — CỘT ÁP QUẠT HÚT KHÓI: bảng tính Excel XONG, plugin chờ người dùng giao
 `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/`: `BANG_TINH_COT_AP_QUAT.xlsx` (hình thức theo mẫu người dùng, đã sửa lỗi của mẫu) + `README.md` (chỗ đã sửa, ô nhập, công thức từng cột).
