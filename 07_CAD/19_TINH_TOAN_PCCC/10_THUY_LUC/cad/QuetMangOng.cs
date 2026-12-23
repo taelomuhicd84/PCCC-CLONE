@@ -1,4 +1,5 @@
-// Quét ModelSpace ⇒ DuLieuQuet (mục 4.1 KE_HOACH_THUY_LUC): ống (layer / XData / chữ DN), đầu phun, tủ họng, ống đứng, cụm van, chữ DN,
+// Quét ModelSpace ⇒ DuLieuQuet (mục 4.1 KE_HOACH_THUY_LUC): gom nét, block, vòng tròn, chữ trong khung các tầng, NhanDang quyết cái nào là ống, đầu phun,
+// tủ họng, ống đứng, rồi đổ ra ống, đầu phun, tủ họng, ống đứng, cụm van, chữ DN,
 // chữ K (nhãn sát đầu / ghi chú chung, 9.3 #9 — gán bằng KGhiChu.Gan cuối lần quét).
 // Đọc theo khung từng tầng (không dùng selection của Editor ⇒ chạy được trong accoreconsole). Không duyệt block lồng, không đọc Xref.
 using System;
@@ -15,10 +16,7 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_LAYER_ONGDUNG = "PCCC_TT_ONGDUNG";
-        static readonly int[] TT_DN_HOP_LE = { 15, 20, 25, 32, 40, 50, 65, 70, 80, 90, 100, 125, 150, 200, 250, 300 };
-        static readonly Regex TT_RE_LAYER_PCCC = new Regex(@"^PCCC_ONG_DN(\d+)", RegexOptions.IgnoreCase);
-        static readonly Regex TT_RE_LAYER_DN = new Regex(@"(?:^|[^A-Z0-9])(?:DN|D|Ø|PHI)\s*(\d{2,3})(?![0-9])");
-        static readonly Regex TT_RE_CHU_DN = new Regex(@"^\s*(?:DN|Ø|%%[cC]|D|PHI)\s*(\d{2,3})\s*(?:mm)?\s*$", RegexOptions.IgnoreCase);
+        static readonly int[] TT_DN_HOP_LE = NhanDang.DN_HOP_LE;
 
         static DuLieuQuet TT_QuetMangOng(Database db, Transaction tr, List<TangQuet> tang, double heSo)
         {
@@ -36,7 +34,8 @@ namespace TKPCCC
 
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
-            Dictionary<ObjectId, bool> bang = new Dictionary<ObjectId, bool>();
+            Dictionary<ObjectId, int> bang = new Dictionary<ObjectId, int>(); // layer ⇒ màu, −1 = đóng băng
+            TT_GomQuet g = new TT_GomQuet(); g.Dq = dq; g.Tr = tr; g.Bc = bc; g.Qu = qu; g.Nd = new NhanDang(qu); g.Nd.NguoiDung = PhienThuyLuc.Nhan;
             HashSet<string> daBao = new HashSet<string>(StringComparer.Ordinal);
             int dem = 0, soSpline = 0, soPl2d = 0;
             foreach (ObjectId id in ms)
@@ -44,37 +43,38 @@ namespace TKPCCC
                 if (++dem % 500 == 0) KiemEsc();
                 Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
                 if (e == null) continue;
-                bool dongBang;
-                if (!bang.TryGetValue(e.LayerId, out dongBang))
+                int mauLayer;
+                if (!bang.TryGetValue(e.LayerId, out mauLayer))
                 {
                     LayerTableRecord l = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
-                    dongBang = l.IsFrozen;
-                    bang[e.LayerId] = dongBang;
+                    bang[e.LayerId] = mauLayer = l.IsFrozen ? -1 : TT_Mau(l.Color, 7);
                 }
-                if (dongBang) continue;
+                if (mauLayer < 0) continue;
                 string layer = e.Layer ?? "";
                 if (layer.StartsWith("PCCC_TT_SD", StringComparison.OrdinalIgnoreCase) || layer.StartsWith("PCCC_SODO", StringComparison.OrdinalIgnoreCase)) continue;
                 Dictionary<string, string> xd = TT_DocXData(e);
                 if (xd.ContainsKey("sodo")) continue;
 
-                if (e is Polyline2d) { if (xd.Count > 0 || TT_LaLayerOng(layer, qu)) soPl2d++; continue; }
-                if (e is Spline) { if (xd.Count > 0 || TT_LaLayerOng(layer, qu)) soSpline++; continue; }
+                if (e is Polyline2d) { if (xd.Count > 0 || NhanDang.LaLayerOng(layer, qu)) soPl2d++; continue; }
+                if (e is Spline) { if (xd.Count > 0 || NhanDang.LaLayerOng(layer, qu)) soSpline++; continue; }
                 if (e is Line || e is Polyline || e is Polyline3d || e is Arc)
                 {
-                    TT_QuetDuong(e, xd, layer, dq, qu, tr);
+                    TT_GomDuong(g, e, xd, layer, TT_Mau(e.Color, mauLayer));
                     continue;
                 }
                 if (e is Table) continue; // Table kế thừa BlockReference
                 BlockReference br = e as BlockReference;
-                if (br != null) { TT_QuetKhoi(br, xd, layer, dq, qu, bc, tr, daBao); continue; }
+                if (br != null) { TT_GomKhoi(g, br, xd, layer); continue; }
                 if (e is Circle || e is DBPoint)
                 {
-                    if (!string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) && !xd.ContainsKey("dung")) continue;
                     Point3d c = e is Circle ? ((Circle)e).Center : ((DBPoint)e).Position;
-                    int t = TT_TimTang(dq, c);
+                    double r = e is Circle ? ((Circle)e).Radius * heSo : 0;
+                    bool dung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung");
+                    int t = dung || (r > 0 && r <= NhanDang.R_DUNG_MAX) ? TT_TimTang(dq, c) : -1;
                     if (t < 0) continue;
+                    if (!dung) { TronNd tn = new TronNd(); tn.Tang = t; tn.R = r; TT_HeChung(dq, t, c, out tn.X, out tn.Y); g.Nd.Tron.Add(tn); g.Tron.Add(e); continue; }
                     OngDungTho o = new OngDungTho();
-                    o.Handle = e.Handle.ToString(); o.Tang = t; TT_HeChung(dq, t, c, out o.X, out o.Y);
+                    o.Handle = e.Handle.ToString(); o.Tang = t; o.R = r; TT_HeChung(dq, t, c, out o.X, out o.Y);
                     string v; o.Ten = xd.TryGetValue("dung", out v) ? v.Trim() : "";
                     o.Dn = TT_DnXd(xd);
                     dq.OngDung.Add(o);
@@ -85,20 +85,32 @@ namespace TKPCCC
                     string chu; Point3d p;
                     if (e is DBText) { chu = ((DBText)e).TextString; p = ((DBText)e).Position; }
                     else { chu = ((MText)e).Text; p = ((MText)e).Location; }
-                    bool laDn = TT_RE_CHU_DN.IsMatch(chu ?? "");
+                    bool laDn = TT_GomChuDn(g, e, chu ?? "", p);
+                    if (laDn) continue;
                     bool laDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase);
-                    bool laK = !laDn && !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
-                    bool laKChung = !laDn && !laDung && KGhiChu.DocChung(chu).Count > 0; // "K115 SPRINKLER": vừa nhãn vừa ghi chú chung
-                    if (!laDn && !laDung && !laK && !laKChung) continue;
+                    bool laK = !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
+                    bool laKChung = !laDung && KGhiChu.DocChung(chu).Count > 0; // "K115 SPRINKLER": vừa nhãn vừa ghi chú chung
+                    if (NhanDang.NhanChuThich(chu) != "") TT_ThemChuThich(g.ChuCt, chu, e);
+                    if (!laDung && !laK && !laKChung) continue;
                     int t = TT_TimTang(dq, p);
                     if (t < 0 && !laKChung) continue; // ghi chú chung (chú thích, ghi chú chung) thường nằm ngoài khung tầng
                     ChuTho ch = new ChuTho();
                     ch.Tang = t; if (t >= 0) TT_HeChung(dq, t, p, out ch.X, out ch.Y); ch.Chu = (chu ?? "").Trim();
-                    ch.Loai = laDn ? "dn" : laDung ? "ongdung" : laK ? "k" : "k_chung";
+                    ch.Loai = laDung ? "ongdung" : laK ? "k" : "k_chung";
                     if (laK && t >= 0) ch.Hop = TT_HopChu(dq, t, e);
                     dq.Chu.Add(ch);
                 }
             }
+            g.Nd.DocChuThich(g.MauCt, g.ChuCt);
+            g.Nd.Chay();
+            for (int i = 0; i < g.Net.Count; i++) if (g.Nd.Net[i].Ong) TT_DoDuong(g, g.Net[i], g.Nd.Net[i]);
+            for (int i = 0; i < g.Khoi.Count; i++) TT_DoKhoi(g, g.Khoi[i], g.Nd.Khoi[i], daBao);
+            for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; TT_ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R); }
+            if (!dq.Chu.Exists(delegate(ChuTho c) { return c.Loai == "k_chung"; })) dq.Chu.AddRange(g.KTrongKhoi);
+            dq.UngVien = g.Nd.UngVien; dq.CanhBao.AddRange(g.Nd.CanhBao);
+            int soHinh = g.Nd.Net.FindAll(delegate(NetNd n) { return n.Bo && !g.Nd.NguoiDung.ContainsKey("M:" + n.Layer + "|" + n.Mau) && !g.Nd.NguoiDung.ContainsKey("L:" + n.Layer) && NhanDang.LaKieuOng(g.Nd, n); }).Count;
+            if (soHinh > 0) { dq.SoBoQua += soHinh; dq.CanhBao.Add(soHinh + " đám mây khoanh vùng / ký hiệu ngắt ống vẽ cùng kiểu nét với ống: bỏ qua."); }
+            if (g.Ngoai.Count > 0) dq.CanhBao.Add("Cỡ ống ghi theo đường kính ngoài, đổi sang DN theo Bảng B.2 TCVN 7336: " + string.Join(", ", new List<string>(g.Ngoai).ToArray()) + ".");
             if (soPl2d > 0) dq.CanhBao.Add(soPl2d + " polyline kiểu cũ (Polyline2d) trên layer ống bị bỏ qua: dùng lệnh CONVERT rồi quét lại.");
             if (soSpline > 0) { dq.SoBoQua += soSpline; dq.CanhBao.Add(soSpline + " spline trên layer ống bị bỏ qua: vẽ lại bằng Line / Polyline."); }
             if (dq.SoCung > 0) dq.CanhBao.Add(dq.SoCung + " cạnh cong (Arc / bulge) tính là một đoạn mút–mút, chiều dài = độ dài cung.");
@@ -112,38 +124,48 @@ namespace TKPCCC
             return dq;
         }
 
-        class TT_QuyUoc { public HashSet<string> OngCo, OngBo; public string[] KhoiDau, KhoiTu, KhoiDung; }
+        class TT_QuyUoc : QuyUocNd { }
+        static TT_QuyUoc TT_DocQuyUoc() { return new TT_QuyUoc(); }
 
-        static TT_QuyUoc TT_DocQuyUoc()
+        /// Số liệu gom ở lượt đi ModelSpace; Net, Khoi, Tron song song với danh sách cùng tên của Nd.
+        class TT_GomQuet
         {
-            TT_QuyUoc qu = new TT_QuyUoc();
-            qu.OngCo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_co"), StringComparer.Ordinal);
-            qu.OngBo = new HashSet<string>(Bang7336.QuyUocQuet("layer_ong_bo"), StringComparer.Ordinal);
-            qu.KhoiDau = Bang7336.QuyUocQuet("khoi_dau_phun");
-            qu.KhoiTu = Bang7336.QuyUocQuet("khoi_tu_hong");
-            qu.KhoiDung = Bang7336.QuyUocQuet("khoi_ong_dung");
-            return qu;
+            public DuLieuQuet Dq; public Transaction Tr; public BoiCanh Bc; public TT_QuyUoc Qu; public NhanDang Nd;
+            public List<TT_NetCad> Net = new List<TT_NetCad>(); public List<TT_KhoiCad> Khoi = new List<TT_KhoiCad>(); public List<Entity> Tron = new List<Entity>();
+            public List<MauCt> MauCt = new List<MauCt>(); public List<ChuCt> ChuCt = new List<ChuCt>(); public List<ChuTho> KTrongKhoi = new List<ChuTho>();
+            public Dictionary<string, TT_HinhKhoi> Hinh = new Dictionary<string, TT_HinhKhoi>(); public SortedDictionary<string, bool> Ngoai0 = new SortedDictionary<string, bool>(StringComparer.Ordinal);
+            public Dictionary<string, int> Layer = new Dictionary<string, int>(); // 1 = ống theo tên, 2 = PCCC_ONG_<khác DN>, 0 = còn lại
+            public ICollection<string> Ngoai { get { return Ngoai0.Keys; } }
+        }
+        class TT_NetCad { public Entity E; public Dictionary<string, string> Xd; public Point3d[] P; public double[] Cung; /* độ dài cung từng cạnh, đơn vị bản vẽ; NaN = thẳng */ }
+        class TT_KhoiCad { public BlockReference Br; public Dictionary<string, string> Xd; public TT_HinhKhoi Hinh; }
+
+        /// Màu thật: số ACI; màu RGB ⇒ 1000 + RGB; ByLayer / ByBlock ⇒ macDinh.
+        static int TT_Mau(Autodesk.AutoCAD.Colors.Color c, int macDinh)
+        {
+            if (c.IsByLayer || c.IsByBlock) return macDinh;
+            return c.IsByAci ? c.ColorIndex : 1000 + (c.Red << 16 | c.Green << 8 | c.Blue);
         }
 
-        static void TT_QuetDuong(Entity e, Dictionary<string, string> xd, string layer, DuLieuQuet dq, TT_QuyUoc qu, Transaction tr)
+        static void TT_GomDuong(TT_GomQuet g, Entity e, Dictionary<string, string> xd, string layer, int mau)
         {
-            bool laOng = xd.ContainsKey("dn") || xd.ContainsKey("z") || xd.ContainsKey("kt") || TT_LaLayerOng(layer, qu);
-            if (!laOng) { if (TT_LaLayerOngKhac(layer, qu)) dq.SoOngKhac++; return; }
-            if (xd.ContainsKey("bo")) { dq.SoBoQua++; return; }
-            // cạnh: {điểm đầu, điểm cuối, độ dài cung (NaN = thẳng)}
-            List<Point3d> p1 = new List<Point3d>(), p2 = new List<Point3d>(); List<double> cung = new List<double>();
-            if (e is Line) { Line l = (Line)e; p1.Add(l.StartPoint); p2.Add(l.EndPoint); cung.Add(double.NaN); }
-            else if (e is Arc) { Arc a = (Arc)e; p1.Add(a.StartPoint); p2.Add(a.EndPoint); cung.Add(a.Length); }
+            int loai;
+            if (!g.Layer.TryGetValue(layer, out loai)) g.Layer[layer] = loai = NhanDang.LaLayerOng(layer, g.Qu) ? 1 : NhanDang.LaLayerOngKhac(layer, g.Qu) ? 2 : 0;
+            bool coXd = xd.ContainsKey("dn") || xd.ContainsKey("z") || xd.ContainsKey("kt");
+            if (!coXd && loai == 2 && !g.Nd.NguoiDung.ContainsKey("L:" + layer) && !g.Nd.NguoiDung.ContainsKey("M:" + layer + "|" + mau)) { g.Dq.SoOngKhac++; return; }
+            if (xd.ContainsKey("bo")) { if (coXd || loai == 1) g.Dq.SoBoQua++; return; }
+            TT_NetCad c = new TT_NetCad(); c.E = e; c.Xd = xd;
+            NetNd n = new NetNd(); n.Layer = layer; n.Mau = mau; n.Xd = coXd;
+            if (e is Line) { Line l = (Line)e; c.P = new Point3d[] { l.StartPoint, l.EndPoint }; c.Cung = new double[] { double.NaN }; }
+            else if (e is Arc) { Arc a = (Arc)e; c.P = new Point3d[] { a.StartPoint, a.EndPoint }; c.Cung = new double[] { a.Length }; }
             else if (e is Polyline)
             {
                 Polyline pl = (Polyline)e;
-                int n = pl.NumberOfVertices, soCanh = pl.Closed ? n : n - 1;
-                for (int i = 0; i < soCanh; i++)
-                {
-                    Point3d a = pl.GetPoint3dAt(i), b = pl.GetPoint3dAt((i + 1) % n);
-                    double bu = pl.GetBulgeAt(i);
-                    p1.Add(a); p2.Add(b); cung.Add(Math.Abs(bu) > 1e-12 ? TT_DaiCung(a.DistanceTo(b), bu) : double.NaN);
-                }
+                int m = pl.NumberOfVertices;
+                n.Kin = pl.Closed; c.P = new Point3d[m]; c.Cung = new double[Math.Max(0, pl.Closed ? m : m - 1)];
+                if (m > 0) n.Rong = pl.GetStartWidthAt(0) * g.Dq.HeSoMet;
+                for (int i = 0; i < m; i++) c.P[i] = pl.GetPoint3dAt(i);
+                for (int i = 0; i < c.Cung.Length; i++) { double bu = pl.GetBulgeAt(i); c.Cung[i] = Math.Abs(bu) > 1e-12 ? TT_DaiCung(c.P[i].DistanceTo(c.P[(i + 1) % m]), bu) : double.NaN; }
             }
             else
             {
@@ -151,28 +173,44 @@ namespace TKPCCC
                 List<Point3d> dinh = new List<Point3d>();
                 foreach (ObjectId vid in p3)
                 {
-                    PolylineVertex3d v = tr.GetObject(vid, OpenMode.ForRead) as PolylineVertex3d;
+                    PolylineVertex3d v = g.Tr.GetObject(vid, OpenMode.ForRead) as PolylineVertex3d;
                     if (v != null && v.VertexType != Vertex3dType.ControlVertex) dinh.Add(v.Position);
                 }
-                int soCanh = p3.Closed ? dinh.Count : dinh.Count - 1;
-                for (int i = 0; i < soCanh && dinh.Count > 1; i++) { p1.Add(dinh[i]); p2.Add(dinh[(i + 1) % dinh.Count]); cung.Add(double.NaN); }
+                n.Kin = p3.Closed; c.P = dinh.ToArray(); c.Cung = new double[Math.Max(0, p3.Closed ? dinh.Count : dinh.Count - 1)];
+                for (int i = 0; i < c.Cung.Length; i++) c.Cung[i] = double.NaN;
             }
-            if (p1.Count == 0) return;
-            int t = TT_TimTang(dq, new Point3d((p1[0].X + p2[0].X) / 2, (p1[0].Y + p2[0].Y) / 2, 0));
-            if (t < 0) return;
-            double zXd = TT_SoXd(xd, "z"), kt = TT_SoXd(xd, "kt");
-            int dn = TT_DnXd(xd); string nguonDn = dn > 0 ? "xdata" : "";
-            if (dn == 0) { dn = TT_DnTuLayer(layer); if (dn > 0) nguonDn = "layer"; }
-            string h = e.Handle.ToString();
-            for (int i = 0; i < p1.Count; i++)
+            if (c.P.Length < 2) return;
+            n.Tang = TT_TimTang(g.Dq, new Point3d((c.P[0].X + c.P[1].X) / 2, (c.P[0].Y + c.P[1].Y) / 2, 0));
+            if (n.Tang < 0) return;
+            n.X = new double[c.P.Length]; n.Y = new double[c.P.Length];
+            for (int i = 0; i < c.P.Length; i++) TT_HeChung(g.Dq, n.Tang, c.P[i], out n.X[i], out n.Y[i]);
+            int cong = 0; foreach (double x in c.Cung) if (!double.IsNaN(x)) cong++;
+            n.Cong = (double)cong / c.Cung.Length;
+            g.Net.Add(c); g.Nd.Net.Add(n);
+        }
+
+        static void TT_DoDuong(TT_GomQuet g, TT_NetCad c, NetNd n)
+        {
+            DuLieuQuet dq = g.Dq;
+            double zXd = TT_SoXd(c.Xd, "z"), kt = TT_SoXd(c.Xd, "kt");
+            int dn = TT_DnXd(c.Xd); string nguonDn = dn > 0 ? "xdata" : "";
+            if (dn == 0)
             {
+                bool chuDn, ngoai;
+                dn = NhanDang.DnTuLayer(n.Layer, out chuDn, out ngoai); if (dn > 0) nguonDn = "layer";
+                if (ngoai) g.Ngoai0["layer \"" + n.Layer + "\" ⇒ DN" + dn] = true;
+            }
+            string h = c.E.Handle.ToString();
+            for (int i = 0; i < c.Cung.Length; i++)
+            {
+                Point3d p1 = c.P[i], p2 = c.P[(i + 1) % c.P.Length];
                 DoanTho d = new DoanTho();
-                d.Khoa = h + "#" + i; d.Tang = t; d.Layer = layer;
-                TT_HeChung(dq, t, p1[i], out d.X1, out d.Y1); TT_HeChung(dq, t, p2[i], out d.X2, out d.Y2);
+                d.Khoa = h + "#" + i; d.Tang = n.Tang; d.Layer = n.Layer; d.Ky = n.Ky;
+                TT_HeChung(dq, n.Tang, p1, out d.X1, out d.Y1); TT_HeChung(dq, n.Tang, p2, out d.X2, out d.Y2);
                 if (!double.IsNaN(zXd)) { d.Z1 = zXd; d.Z2 = zXd; d.NguonZ = "xdata"; }
-                else if (Math.Abs(p1[i].Z) > 1e-9 || Math.Abs(p2[i].Z) > 1e-9) { d.Z1 = p1[i].Z * dq.HeSoMet; d.Z2 = p2[i].Z * dq.HeSoMet; d.NguonZ = "z"; }
+                else if (Math.Abs(p1.Z) > 1e-9 || Math.Abs(p2.Z) > 1e-9) { d.Z1 = p1.Z * dq.HeSoMet; d.Z2 = p2.Z * dq.HeSoMet; d.NguonZ = "z"; }
                 d.Dn = dn; d.NguonDn = nguonDn; d.KtGhiDe = kt;
-                if (!double.IsNaN(cung[i])) { d.LCung = cung[i] * dq.HeSoMet; dq.SoCung++; }
+                if (!double.IsNaN(c.Cung[i])) { d.LCung = c.Cung[i] * dq.HeSoMet; dq.SoCung++; }
                 dq.Doan.Add(d);
             }
         }
@@ -185,33 +223,185 @@ namespace TKPCCC
             return s < 1e-12 ? c : c / (2 * s) * th;
         }
 
-        static void TT_QuetKhoi(BlockReference br, Dictionary<string, string> xd, string layer, DuLieuQuet dq, TT_QuyUoc qu, BoiCanh bc,
-                                Transaction tr, HashSet<string> daBao)
+        // ===== hình trong định nghĩa block =====
+        const int TT_HINH_MAX = 3000; // hơn chừng này đối tượng: mặt bằng, khung tên — không phải thiết bị, khỏi đọc hết
+
+        /// Hình của một định nghĩa block, toạ độ và đơn vị của định nghĩa.
+        class TT_HinhKhoi
         {
-            BlockTableRecord btr = (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
+            public bool Co, TamPhu, CoTu; public Extents3d Hop; public double R; public int So;
+            public List<ChuTho> Dn = new List<ChuTho>(); // chữ cỡ ống trong block: X, Y, Goc theo định nghĩa
+            public bool Lon { get { return So > TT_HINH_MAX; } }
+            public Point3d Tam { get { return new Point3d((Hop.MinPoint.X + Hop.MaxPoint.X) / 2, (Hop.MinPoint.Y + Hop.MaxPoint.Y) / 2, 0); } }
+            public double Canh { get { return Co ? Math.Max(Hop.MaxPoint.X - Hop.MinPoint.X, Hop.MaxPoint.Y - Hop.MinPoint.Y) : 0; } }
+            public void Them(Extents3d h) { if (Co) Hop.AddExtents(h); else { Hop = h; Co = true; } }
+        }
+
+        /// Block của người dùng thường có điểm chèn cách hình hàng km ⇒ tâm = tâm hộp hình, bỏ chữ, kích thước, vòng tròn tầm phủ (R > 5 m theo tỉ lệ chèn sc).
+        static TT_HinhKhoi TT_DocHinh(TT_GomQuet g, ObjectId btr, double sc)
+        {
+            string khoa = btr.Handle + "|" + sc.ToString("0.###", CultureInfo.InvariantCulture); TT_HinhKhoi h;
+            if (g.Hinh.TryGetValue(khoa, out h)) return h;
+            g.Hinh[khoa] = h = new TT_HinhKhoi();
+            List<MauCt> mau = new List<MauCt>(); List<ChuCt> chu = new List<ChuCt>(); List<double[]> tron = new List<double[]>();
+            TT_DuyetHinh(g, h, h, btr, Matrix3d.Identity, sc, 0, mau, chu, tron);
+            foreach (double[] c in tron) // vòng tròn bao trọn hình = ký hiệu ống đứng
+                if (!h.Lon && Math.Abs(c[0] - h.Tam.X) <= 0.05 * c[2] && Math.Abs(c[1] - h.Tam.Y) <= 0.05 * c[2] && 2 * c[2] >= 0.95 * h.Canh) h.R = Math.Max(h.R, c[2]);
+            g.Nd.DocChuThich(mau, chu);
+            foreach (ChuCt c in chu)
+                if (NhanDang.NhanChuThich(c.Chu).StartsWith("dau", StringComparison.Ordinal) && KGhiChu.DocChung(c.Chu).Count > 0)
+                { ChuTho k = new ChuTho(); k.Tang = -1; k.Chu = c.Chu.Trim(); k.Loai = "k_chung"; g.KTrongKhoi.Add(k); }
+            return h;
+        }
+
+        // goc: định nghĩa đang đọc (đếm chung, chữ DN); h: hộp của block con đang đi
+        static void TT_DuyetHinh(TT_GomQuet g, TT_HinhKhoi goc, TT_HinhKhoi h, ObjectId btr, Matrix3d m, double sc, int sau, List<MauCt> mau, List<ChuCt> chu, List<double[]> tron)
+        {
+            foreach (ObjectId id in (BlockTableRecord)g.Tr.GetObject(btr, OpenMode.ForRead))
+            {
+                if (++goc.So > TT_HINH_MAX) return;
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead, false) as Entity;
+                if (e == null || !e.Visible || e is AttributeDefinition || e is Dimension || e is Leader || e is MLeader || e is Wipeout || e is Table) continue;
+                if (e is DBText || e is MText)
+                {
+                    string s = e is DBText ? ((DBText)e).TextString : ((MText)e).Text; Point3d p = (e is DBText ? ((DBText)e).Position : ((MText)e).Location).TransformBy(m);
+                    bool ngoai; int dn = NhanDang.DnTuChu(s, out ngoai);
+                    if (dn > 0)
+                    {
+                        double a = e is DBText ? ((DBText)e).Rotation : TT_GocMText((MText)e); Vector3d v = new Vector3d(Math.Cos(a), Math.Sin(a), 0).TransformBy(m);
+                        ChuTho c = new ChuTho(); c.X = p.X; c.Y = p.Y; c.Goc = Math.Atan2(v.Y, v.X); c.Chu = "DN" + dn; c.Loai = "dn"; goc.Dn.Add(c);
+                    }
+                    else if (NhanDang.NhanChuThich(s) != "")
+                    {
+                        ChuCt c = new ChuCt(); c.Chu = s; c.Cao = (e is DBText ? ((DBText)e).Height : ((MText)e).TextHeight) * m.GetScale(); c.X = p.X; c.Y = p.Y;
+                        TT_NeoTrai(e, m, c); chu.Add(c);
+                    }
+                    continue;
+                }
+                BlockReference br = e as BlockReference;
+                if (br != null)
+                {
+                    if (sau >= 5) continue;
+                    string ten = TenBlock(br, g.Tr); TT_HinhKhoi con = new TT_HinhKhoi(); Matrix3d mc = m * br.BlockTransform;
+                    TT_DuyetHinh(g, goc, con, br.BlockTableRecord, mc, sc, sau + 1, mau, chu, tron);
+                    if (con.Co) { h.Them(con.Hop); MauCt k = new MauCt(); k.Ten = ten; k.X = con.Tam.X; k.Y = con.Tam.Y; k.Co = con.Canh; mau.Add(k); }
+                    if (NhanDang.TenKhop(ten, g.Qu.KhoiTu)) goc.CoTu = true;
+                    if (con.TamPhu) goc.TamPhu = true;
+                    continue;
+                }
+                Circle o = e as Circle;
+                if (o != null)
+                {
+                    double r = o.Radius * m.GetScale(); Point3d c = o.Center.TransformBy(m);
+                    if (r * sc * g.Dq.HeSoMet > 5) { h.TamPhu = true; goc.TamPhu = true; continue; }
+                    tron.Add(new double[] { c.X, c.Y, r });
+                }
+                try { Extents3d x = e.GeometricExtents; x.TransformBy(m); h.Them(x); }
+                catch (Autodesk.AutoCAD.Runtime.Exception) { } // đối tượng rỗng, không có hộp
+            }
+        }
+
+        static double TT_GocMText(MText t) { Vector3d v = t.Direction; return Math.Atan2(v.Y, v.X); }
+
+        // mép trái, giữa chữ (chữ căn giữa / phải: điểm chèn không nằm ở mép trái)
+        static void TT_NeoTrai(Entity e, Matrix3d m, ChuCt c)
+        {
+            try
+            {
+                Extents3d x = e.GeometricExtents; x.TransformBy(m); c.X = x.MinPoint.X;
+                c.Y = e is MText ? x.MaxPoint.Y - c.Cao / 2 : (x.MinPoint.Y + x.MaxPoint.Y) / 2;
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { }
+        }
+
+        static void TT_ThemChuThich(List<ChuCt> ds, string chu, Entity e)
+        {
+            ChuCt c = new ChuCt(); c.Chu = chu; c.Cao = e is DBText ? ((DBText)e).Height : ((MText)e).TextHeight;
+            Point3d p = e is DBText ? ((DBText)e).Position : ((MText)e).Location; c.X = p.X; c.Y = p.Y;
+            TT_NeoTrai(e, Matrix3d.Identity, c); ds.Add(c);
+        }
+
+        /// Chữ chỉ ghi cỡ ống ⇒ ChuTho "dn" đặt ở TÂM chữ, hướng thật; MText nhiều dòng: mỗi dòng có cỡ một ChuTho. false = không phải chữ cỡ ống.
+        static bool TT_GomChuDn(TT_GomQuet g, Entity e, string chu, Point3d p)
+        {
+            bool ngoai, co = false;
+            foreach (string s in chu.Split('\n')) if (NhanDang.DnTuChu(s, out ngoai) > 0) co = true;
+            if (!co) return false;
+            int t = TT_TimTang(g.Dq, p);
+            if (t < 0) return true;
+            DBText dt = e as DBText;
+            if (dt != null) { double[] k = TT_HopChu(g.Dq, t, e); TT_ThemChuDn(g, t, chu, p, k, dt.Rotation); return true; }
+            DBObjectCollection manh = new DBObjectCollection(); int so = 0;
+            try
+            {
+                e.Explode(manh);
+                foreach (DBObject o in manh)
+                {
+                    DBText d = o as DBText;
+                    if (d != null && NhanDang.DnTuChu(d.TextString, out ngoai) > 0) { TT_ThemChuDn(g, t, d.TextString, d.Position, TT_HopChu(g.Dq, t, d), d.Rotation); so++; }
+                }
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { }
+            finally { foreach (DBObject o in manh) o.Dispose(); }
+            if (so == 0) // một dòng bị tách theo định dạng ("DN" + "25")
+                foreach (string s in chu.Split('\n')) if (NhanDang.DnTuChu(s, out ngoai) > 0) { TT_ThemChuDn(g, t, s, p, TT_HopChu(g.Dq, t, e), TT_GocMText((MText)e)); break; }
+            return true;
+        }
+
+        static void TT_ThemChuDn(TT_GomQuet g, int t, string chu, Point3d p, double[] hop, double goc)
+        {
+            bool ngoai; int dn = NhanDang.DnTuChu(chu, out ngoai);
+            ChuTho c = new ChuTho(); c.Tang = t; c.Loai = "dn"; c.Goc = goc; c.Chu = ngoai ? "DN" + dn : chu.Trim();
+            if (ngoai) g.Ngoai0["chữ \"" + chu.Trim() + "\" ⇒ DN" + dn] = true;
+            if (hop != null) { c.X = (hop[0] + hop[2]) / 2; c.Y = (hop[1] + hop[3]) / 2; } else TT_HeChung(g.Dq, t, p, out c.X, out c.Y);
+            g.Dq.Chu.Add(c);
+            ChuNd n = new ChuNd(); n.Tang = t; n.X = c.X; n.Y = c.Y; n.Goc = goc; g.Nd.Chu.Add(n);
+        }
+
+        static void TT_GomKhoi(TT_GomQuet g, BlockReference br, Dictionary<string, string> xd, string layer)
+        {
+            DuLieuQuet dq = g.Dq;
+            BlockTableRecord btr = (BlockTableRecord)g.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
             if (btr.IsFromExternalReference || btr.IsDependent) { dq.SoXref++; return; }
             if (br is MInsertBlock) { dq.SoMInsert++; return; }
-            Point3d p = br.Position;
-            int t = TT_TimTang(dq, p);
-            if (t < 0) return;
-            string ma = TT_MaKhoi(br, bc);
-            string tenGoc = TenBlock(br, tr);
-            string ten = BoDau(tenGoc).ToUpperInvariant();
-            if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC")
-            {
-                double x, y; TT_HeChung(dq, t, p, out x, out y);
-                dq.UngVienNguon.Add(new double[] { x, y, t, ma == "SPR_CTDC" ? 1 : 0 });
-                return;
-            }
-            if (TT_LaDau(ma, ten, qu) || (xd.ContainsKey("k") && TT_NhanK(br, xd, bc, qu) == 0))
+            string ma = TT_MaKhoi(br, g.Bc), ten = TenBlock(br, g.Tr);
+            double sc = Math.Abs(br.ScaleFactors.X);
+            TT_KhoiCad c = new TT_KhoiCad(); c.Br = br; c.Xd = xd; c.Hinh = TT_DocHinh(g, br.BlockTableRecord, sc);
+            // block của chính plugin: điểm chèn là tâm
+            Point3d p = ma != null || !c.Hinh.Co || c.Hinh.Lon ? br.Position : c.Hinh.Tam.TransformBy(br.BlockTransform);
+            KhoiNd k = new KhoiNd(); k.Ten = ten ?? ""; k.Layer = layer; k.Ma = ma; k.Co = c.Hinh.Lon ? 1000 : c.Hinh.Canh * sc * dq.HeSoMet; k.R = c.Hinh.R * sc * dq.HeSoMet;
+            k.TamPhu = c.Hinh.TamPhu; k.CoTu = c.Hinh.CoTu;
+            MauCt mau = new MauCt(); mau.Ten = k.Ten; mau.X = p.X; mau.Y = p.Y; mau.Co = c.Hinh.Canh * sc; g.MauCt.Add(mau);
+            k.Tang = TT_TimTang(dq, p);
+            if (k.Tang < 0) return;
+            TT_HeChung(dq, k.Tang, p, out k.X, out k.Y);
+            if (ma == "SPR_VAN_BD" || ma == "SPR_CTDC") { dq.UngVienNguon.Add(new double[] { k.X, k.Y, k.Tang, ma == "SPR_CTDC" ? 1 : 0 }); return; }
+            k.XdDau = xd.ContainsKey("k") && TT_NhanK(br, xd, g.Bc, g.Qu) == 0;
+            k.XdDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung");
+            g.Khoi.Add(c); g.Nd.Khoi.Add(k);
+        }
+
+        // ký hiệu trục vẽ bằng nhiều vòng tròn đồng tâm, hoặc block + vòng tròn: chỉ giữ một
+        static void TT_ThemDung(DuLieuQuet dq, string handle, int tang, double x, double y, double r)
+        {
+            foreach (OngDungTho o in dq.OngDung)
+                if (o.Tang == tang && Math.Abs(o.X - x) < 0.05 && Math.Abs(o.Y - y) < 0.05) { o.R = Math.Max(o.R, r); return; }
+            OngDungTho m = new OngDungTho(); m.Handle = handle; m.Tang = tang; m.X = x; m.Y = y; m.R = r; dq.OngDung.Add(m);
+        }
+
+        static void TT_DoKhoi(TT_GomQuet g, TT_KhoiCad c, KhoiNd b, HashSet<string> daBao)
+        {
+            DuLieuQuet dq = g.Dq; BlockReference br = c.Br; Dictionary<string, string> xd = c.Xd; Transaction tr = g.Tr;
+            string ma = b.Ma, tenGoc = b.Ten;
+            if (b.Nhan.StartsWith("dau", StringComparison.Ordinal))
             {
                 DauTho d = new DauTho();
-                d.Handle = br.Handle.ToString(); d.Tang = t; TT_HeChung(dq, t, p, out d.X, out d.Y); d.Ma = ma ?? ""; d.Ten = tenGoc ?? "";
+                d.Handle = br.Handle.ToString(); d.Tang = b.Tang; d.X = b.X; d.Y = b.Y; d.Ma = ma ?? ""; d.Ten = tenGoc;
+                Point3d p = br.Position;
                 double z = TT_SoXd(xd, "z");
                 if (!double.IsNaN(z)) { d.Z = z; d.NguonZ = "xdata"; }
                 else if (Math.Abs(p.Z) > 1e-9) { d.Z = p.Z * dq.HeSoMet; d.NguonZ = "z"; }
-                string m = (ma ?? "").ToUpperInvariant();
-                d.Huong = m.EndsWith("_UP", StringComparison.Ordinal) ? 1 : m.EndsWith("_SIDE", StringComparison.Ordinal) ? 2 : 0;
+                d.Huong = b.Nhan == "dau_len" ? 1 : b.Nhan == "dau_ngang" ? 2 : 0;
                 double k = KGhiChu.TrongMien(TT_SoXd(xd, "k"));
                 bool saiK = xd.ContainsKey("k") && double.IsNaN(k); // bản trước 23/12 có thể đã ghi "80 lpm" thành 80 dạng lõi
                 if (!double.IsNaN(k)) { d.K = k; d.NguonK = "xdata"; }
@@ -239,24 +429,34 @@ namespace TKPCCC
                 dq.Dau.Add(d);
                 return;
             }
-            if (TT_LaTu(ma, ten, qu))
+            if (b.Nhan == "tu")
             {
                 HongTho h = new HongTho();
-                h.Handle = br.Handle.ToString(); h.Tang = t; TT_HeChung(dq, t, p, out h.X, out h.Y); h.Dn = TT_DnXd(xd);
+                h.Handle = br.Handle.ToString(); h.Tang = b.Tang; h.X = b.X; h.Y = b.Y; h.Dn = TT_DnXd(xd);
                 dq.Hong.Add(h);
                 return;
             }
-            if (TT_LaDung(layer, xd, ten, qu))
+            if (b.Nhan == "dung")
             {
+                double r = b.R > 0 ? b.R : b.Co <= 2 * NhanDang.R_DUNG_MAX ? b.Co / 2 : 0;
+                if (!b.XdDung) { TT_ThemDung(dq, br.Handle.ToString(), b.Tang, b.X, b.Y, r); return; }
                 OngDungTho o = new OngDungTho();
-                o.Handle = br.Handle.ToString(); o.Tang = t; TT_HeChung(dq, t, p, out o.X, out o.Y);
+                o.Handle = br.Handle.ToString(); o.Tang = b.Tang; o.X = b.X; o.Y = b.Y; o.R = r;
                 string v; o.Ten = xd.TryGetValue("dung", out v) ? v.Trim() : "";
                 o.Dn = TT_DnXd(xd);
                 dq.OngDung.Add(o);
                 return;
             }
-            if (TT_LaLayerOng(layer, qu)) { dq.SoOngTrongBlock++; return; }
-            if (ma == null && CoThietBi(br.BlockTableRecord, bc))
+            if (b.Nhan == "khong" && ma == null) return; // người dùng bỏ
+            if (!c.Hinh.Lon)
+                foreach (ChuTho n in c.Hinh.Dn) // chữ cỡ ống nằm trong block
+                {
+                    Vector3d v = new Vector3d(Math.Cos(n.Goc), Math.Sin(n.Goc), 0).TransformBy(br.BlockTransform);
+                    ChuTho m = new ChuTho(); m.Tang = b.Tang; m.Chu = n.Chu; m.Loai = "dn"; m.Goc = Math.Atan2(v.Y, v.X);
+                    TT_HeChung(dq, b.Tang, new Point3d(n.X, n.Y, 0).TransformBy(br.BlockTransform), out m.X, out m.Y); dq.Chu.Add(m);
+                }
+            if (NhanDang.LaLayerOng(b.Layer, g.Qu)) { dq.SoOngTrongBlock++; return; }
+            if (ma == null && CoThietBi(br.BlockTableRecord, g.Bc))
             {
                 dq.SoDauTrongBlock++;
                 if (daBao.Add(tenGoc)) dq.CanhBao.Add("Block \"" + tenGoc + "\" chứa thiết bị (có thể đầu phun) — không đọc bên trong: EXPLODE rồi quét lại.");
@@ -267,14 +467,14 @@ namespace TKPCCC
 
         static bool TT_LaDau(string ma, string ten, TT_QuyUoc qu)
         {
-            return ma != null ? ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase) : TT_TenKhop(ten, qu.KhoiDau);
+            return ma != null ? ma.StartsWith("SPR_DAU_", StringComparison.OrdinalIgnoreCase) : NhanDang.TenKhop(ten, qu.KhoiDau);
         }
 
-        static bool TT_LaTu(string ma, string ten, TT_QuyUoc qu) { return ma != null ? ma == "HVT_TU" : TT_TenKhop(ten, qu.KhoiTu); }
+        static bool TT_LaTu(string ma, string ten, TT_QuyUoc qu) { return ma != null ? ma == "HVT_TU" : NhanDang.TenKhop(ten, qu.KhoiTu); }
 
         static bool TT_LaDung(string layer, Dictionary<string, string> xd, string ten, TT_QuyUoc qu)
         {
-            return string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || TT_TenKhop(ten, qu.KhoiDung);
+            return string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung") || NhanDang.TenKhop(ten, qu.KhoiDung);
         }
 
         /// Đối tượng nhận K (PCCC_TT_GAN, lúc quét): 1 = đầu phun; 0 = block lạ, có XData k thì quét là đầu phun; -1 = không nhận: không phải block, Xref,
@@ -283,7 +483,7 @@ namespace TKPCCC
         {
             BlockReference br = e as BlockReference;
             if (br == null || br is Table || br is MInsertBlock || ((BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)).IsFromExternalReference) return -1;
-            string ma = TT_MaKhoi(br, bc), ten = BoDau(TenBlock(br, bc.Tr)).ToUpperInvariant();
+            string ma = TT_MaKhoi(br, bc), ten = TenBlock(br, bc.Tr);
             if (TT_LaDau(ma, ten, qu)) return 1;
             return ma != null || TT_LaTu(ma, ten, qu) || TT_LaDung(br.Layer ?? "", xd, ten, qu) || CoThietBi(br.BlockTableRecord, bc) ? -1 : 0;
         }
@@ -335,54 +535,6 @@ namespace TKPCCC
         {
             double x = TT_SoXd(xd, "dn");
             return double.IsNaN(x) || x <= 0 ? 0 : (int)Math.Round(x);
-        }
-
-        /// "PCCC_ONG_DN50" hoặc chữ DN/D/Ø/PHI + số trong tên layer (đã bỏ dấu, hoa); chỉ nhận DN hợp lệ (70 ⇒ 65).
-        static int TT_DnTuLayer(string layer)
-        {
-            Match m = TT_RE_LAYER_PCCC.Match(layer ?? "");
-            if (!m.Success) m = TT_RE_LAYER_DN.Match(BoDau(layer ?? "").ToUpperInvariant());
-            if (!m.Success) return 0;
-            int dn = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
-            if (Array.IndexOf(TT_DN_HOP_LE, dn) < 0) return 0;
-            return dn == 70 ? 65 : dn;
-        }
-
-        /// Layer ống: không token nào thuộc layer_ong_bo (so token, không so chuỗi con), rồi: đúng "PCCC_ONG" hoặc tiền tố "PCCC_ONG_DN";
-        /// layer plugin "PCCC_ONG_<mã khác>" (PCCC_ + mã vat_tu.json, vd ONG_LUON ống luồn dây) KHÔNG là ống nước; còn lại theo token layer_ong_co.
-        static bool TT_LaLayerOng(string layer, TT_QuyUoc qu)
-        {
-            string l = BoDau(layer ?? "").ToUpperInvariant();
-            bool co = false;
-            foreach (string tk in Regex.Split(l, "[^A-Z0-9]+"))
-            {
-                if (tk.Length == 0) continue;
-                if (qu.OngBo.Contains(tk)) return false;
-                if (qu.OngCo.Contains(tk)) co = true;
-            }
-            if (l == "PCCC_ONG" || l.StartsWith("PCCC_ONG_DN", StringComparison.Ordinal)) return true;
-            if (l.StartsWith("PCCC_ONG", StringComparison.Ordinal)) return false;
-            return co;
-        }
-
-        /// "PCCC_ONG_<khác DN>" không có token bỏ xét (vd PCCC_ONG_SPK của bản vẽ cũ): TT_LaLayerOng loại ⇒ đếm để cảnh báo, không bỏ im lặng.
-        static bool TT_LaLayerOngKhac(string layer, TT_QuyUoc qu)
-        {
-            string l = BoDau(layer ?? "").ToUpperInvariant();
-            if (!l.StartsWith("PCCC_ONG_", StringComparison.Ordinal) || l.StartsWith("PCCC_ONG_DN", StringComparison.Ordinal)) return false;
-            foreach (string tk in Regex.Split(l, "[^A-Z0-9]+")) if (qu.OngBo.Contains(tk)) return false;
-            return true;
-        }
-
-        /// ten (đã bỏ dấu, hoa) chứa một cụm trong ds như từ nguyên (biên là ký tự ngoài [A-Z0-9] hoặc đầu / cuối).
-        static bool TT_TenKhop(string ten, string[] ds)
-        {
-            foreach (string c in ds)
-            {
-                if (string.IsNullOrEmpty(c)) continue;
-                if (Regex.IsMatch(ten, "(?:^|[^A-Z0-9])" + Regex.Escape(c.ToUpperInvariant()) + "(?:$|[^A-Z0-9])")) return true;
-            }
-            return false;
         }
     }
 }

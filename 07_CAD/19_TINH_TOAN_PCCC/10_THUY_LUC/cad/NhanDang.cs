@@ -64,7 +64,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly Regex RE_PCCC = new Regex(@"^PCCC_ONG_DN(\d+)", RegexOptions.IgnoreCase);
         static readonly Regex RE_CO = new Regex(@"(?:(?<dn>(?<![A-Z])DN)|(?<![A-Z0-9])(?:D|Ø|Φ|PHI))[\s_.-]*(\d{2,3})(?![0-9])");
         static readonly Regex RE_CHU = new Regex(@"^\s*(?:ONG\s+(?:CHINH\s+|NHANH\s+)?(?:MACH\s+VONG\s+)?)?(?<dn>DN|D|Ø|Φ|PHI|%%C)\s*(\d{2,3})\s*(?:MM)?\s*$");
-        static readonly int[] DN_HOP_LE = { 15, 20, 25, 32, 40, 50, 65, 70, 80, 90, 100, 125, 150, 200, 250, 300 };
+        public static readonly int[] DN_HOP_LE = { 15, 20, 25, 32, 40, 50, 65, 70, 80, 90, 100, 125, 150, 200, 250, 300 };
 
         static string Hoa(string s) { return ChuVn.BoDau(s ?? "").ToUpperInvariant(); }
 
@@ -494,6 +494,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ===== danh sách cho người dùng =====
+        /// Nét bỏ vì hình dạng mà cùng kiểu với ống đã nhận (để báo đã bỏ bao nhiêu).
+        public static bool LaKieuOng(NhanDang nd, NetNd n) { return nd.lyDo.ContainsKey("M:" + n.Layer + "|" + n.Mau); }
+
         void LapUngVien()
         {
             Dictionary<string, UngVien> ds = new Dictionary<string, UngVien>(StringComparer.OrdinalIgnoreCase); Dictionary<UngVien, double> diem = new Dictionary<UngVien, double>();
