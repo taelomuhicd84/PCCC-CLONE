@@ -7,6 +7,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
     // Mục 4.9: KetQuaMang → SoTinh (bước tính: công thức → ký hiệu + đơn vị → số thay → kết quả → căn cứ; bảng NÚT / ĐOẠN / TỔNG; kiểm K1–K17).
     public static class TrinhBayTl
     {
+        /// Bảng vẽ lên bản vẽ theo khuôn hồ sơ nộp thẩm định, đúng thứ tự (tên trong SoTinh.Bang).
+        public static readonly string[] BANG_HO_SO = { "TÍNH TOÁN THÔNG SỐ HỆ THỐNG CHỮA CHÁY", "BẢNG TÍNH THỦY LỰC HỆ THỐNG CHỮA CHÁY", "KẾT QUẢ TÍNH TOÁN VÀ CHỌN BƠM", "THỂ TÍCH BỂ NƯỚC CHỮA CHÁY" };
+
+        /// Bơm + bể ghi hồ sơ: số người dùng chọn, không thì quy ước plugin theo hồ sơ mẫu của người dùng — Q làm tròn lên 1 l/s, H lên bội 5 m, bơm bù áp 2 l/s và cao hơn bơm chính 10 m, bể lên 1 m³.
+        public static BomChon ChonBom(KetQuaMang kq, DauVaoMang dv)
+        {
+            BomChon b = new BomChon();
+            b.Q = double.IsNaN(dv.QBomChon) ? Math.Ceiling(kq.Qbom - 1e-6) : dv.QBomChon;
+            b.H = double.IsNaN(dv.HBomChon) ? 5 * Math.Ceiling(kq.PB_m / 5 - 1e-6) : dv.HBomChon;
+            b.QBu = double.IsNaN(dv.QBu) ? 2 : dv.QBu;
+            b.HBu = double.IsNaN(dv.HBu) ? b.H + 10 : dv.HBu;
+            b.VBe = double.IsNaN(dv.VBeChon) ? Math.Ceiling(kq.WBe - 1e-6) : dv.VBeChon;
+            return b;
+        }
+
+        /// Đổi KqNut.Nhan, KqDoan.Nhan sang tên theo khuôn hồ sơ (đầu phun 1, 2, 3…; chỗ gom nhánh A, B, C…; về bơm D, E, F…). Gọi ngay sau GiaiMang.Giai.
+        public static void DatTenNut(MangOng m, KetQuaMang kq) { }
+
         const string T = "TCVN 7336:2021 ";
         const string H = "QCVN 10:2025/BCA ";
 

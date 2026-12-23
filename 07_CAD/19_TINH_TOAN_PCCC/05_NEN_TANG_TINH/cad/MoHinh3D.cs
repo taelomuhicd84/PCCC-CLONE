@@ -108,6 +108,14 @@ namespace TKPCCC.TinhToan
             return p;
         }
 
+        /// Trục đo đều (30°/30°, tỉ lệ 1:1 cả ba trục): u = (x − y)·cos 30°; v = (x + y)·sin 30° + z — kiểu sơ đồ không gian trong hồ sơ người dùng nộp.
+        public static PhepChieu TrucDoDeu()
+        {
+            PhepChieu p = new PhepChieu(); double c = Math.Cos(Math.PI / 6);
+            p.M = new double[] { c, -c, 0, 0.5, 0.5, 1, 0.5, 0.5, -1 };
+            return p;
+        }
+
         /// Trực giao: xoay quanh Z góc yaw ψ (x' = x cos ψ − y sin ψ, y' = x sin ψ + y cos ψ), rồi nghiêng pitch θ (0 = nhìn ngang, 90 = nhìn từ trên):
         /// u = x'; v = y'·sin θ + z·cos θ; sâu = y'·cos θ − z·sin θ.
         public static PhepChieu Xoay(double yawDo, double pitchDo)
