@@ -246,6 +246,11 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        d. tổng m² lớn hơn trên 10 % thắng;
        e. cùng số vùng: không chỗ nào khác nhau thì khối cứng, có chỗ khác thì giữ cách cũ. Khác số vùng: điểm = số vùng + 2 × số phòng để trống (vùng ≥ 2 m² của cách kia mà cách này phủ
           dưới 20 %), ít điểm hơn thắng, bằng điểm thì ít vùng hơn.
+       GHÉP THEO CỤM (23/12 chiều, `GhepCum` trong `Rai.cs`): cách thắng của cả khung vẫn có chỗ sai mà cách kia đúng, nên chọn xong thì xét tiếp từng cụm vùng chồng nhau (phần chung ≥ 10 % vùng nhỏ).
+       Cụm lấy theo cách thua khi: chữ `S = … m²` trong phòng khớp cách thua hơn (lệch ≤ 25 % và ít hơn cách thắng trên 5 %, nhiều phiếu hơn), hoặc cách thua có vùng chứa tên phòng (kể cả SẢNH)
+       mà cách thắng để ngoài và không chữ S nào khớp cách thắng. Không đổi, chỉ ghi `can_soat`: tổng m² cụm còn dưới 85 %, đè vùng bên cạnh quá 0,1 m², phòng đang chia khoang. Không ghép khi điều a, b quyết định.
+       In `ghep_cum=<n>: <m² cũ> => <m² mới>@x,y vì S=.. | tên ..`. Đo 31 khung thật: Hoàng Gia T1 (lễ tân 10,6 ⇒ 23,1; phòng ngủ 12,8 ⇒ 14,6; kho 1,8 ⇒ 3,0), karaoke SV T3 (PHÒNG VIP 16 tách khỏi hành lang),
+       Hoàng Anh 2 T1 (10 phòng, trước chạy theo nét tủ, bồn), Hoàng Gia T2, T5 và Karaoke 123 T2 mỗi tầng một phòng; các khung khác và 15 khung lạ y nguyên. Nợ: chữ `S = …` đứng riêng nằm trong block chưa đọc.
        Khối cứng chạy quá 30 giây (không tính lúc chờ người bấm) thì dừng, lấy cách cũ, in "chưa so được hai cách". Dòng `cach_vung=` in cách đã chọn và vì sao; `can_soat=` là chỗ hai cách khác nhau
        (tối đa 30): vùng chỉ cách kia có, vùng bên này trùm từ hai vùng bên kia. Soát mấy chỗ đó trước.
        Đổi tay: từ khoá `Doicach` ở chỗ hỏi điểm của `PCCC_RAI`; spec `"cach":"tu" | "khoi" | "cu"`; cài đặt `cach_vung`. Bấm điểm (`PCCC_RAI`, `vung_tu_dong`, `PCCC_DIENTICH` từ khoá Vung): khối cứng
@@ -286,6 +291,11 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
    NGƯỜI DÙNG 23/12, trả lời câu "Ô dấu X lớn không có thang, khi quét một tầng, có rải đầu báo không?": "Không rải" ⇒ quét MỘT tầng, ô X không có thang thì không
    vùng, không đầu báo, kể cả ô to cỡ sảnh (Hoàng Gia T5 173,5 m²; đến 23/12 máy vẫn vẽ vùng theo lời 23/11). Ô X có thang: một vùng ôm cả ô (L5 (b)). Trên có trần mà cần
    đầu báo thì bấm một điểm trong ô. Mã 23/12, in `bo_o_x_lon=N m2=..`.
+   Quét NHIỀU tầng (23/12 chiều, suy từ câu trên và luật 07/12): ô X lớn ở tầng CAO NHẤT đã quét cũng xét như vậy, không thang thì không vùng; ô đó vẫn chiếu xuống tầng dưới (`ChieuThongTang`), nên sân
+   thượng hở trời nằm dưới dấu X của tầng trên hết vùng. Phòng có tên (PHÒNG / P. / KHO) nằm trọn dưới dấu X mà dấu X còn trùm mặt khác là phòng có mái riêng: giữ vùng, in `mai_rieng=`; dấu X trùng đúng một
+   phòng thì bỏ như 30/11. Quét riêng một tầng thì máy không biết phía trên có mái: spec thêm `"hop_tren"` = khung mặt bằng tầng ngay trên (chỉ đọc dấu X, không vẽ vùng ở đó). Hoàng Gia T4 kèm `hop_tren` T5:
+   17 vùng, phòng đúng 17 / 17, P.KT 20,69 còn, sân 155 m² hết vùng. Chỉ quét riêng T4 thì sân vẫn có vùng: xoá tay hoặc quét lại kèm tầng 5.
+   Ô X lớn mà chỉ MỘT trong hai cách nhận vùng nhận ra và bỏ thì cách kia cũng bỏ (vùng nằm ≥ 80 % trong ô), ghi ở `can_soat`; chỉ có khi máy tự chọn, ép `"cach"` thì không.
    (7) Sảnh trước thang máy lửng 2,86 m² (cửa sang phòng): người dùng trả lời "không" cho câu hỏi "có bỏ không" ⇒ GIỮ vùng.
    (8) Mép vùng phải sát mặt tường: không có gấp khúc khi không có nét (lửng V2 trục 2, V4).
 8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.
