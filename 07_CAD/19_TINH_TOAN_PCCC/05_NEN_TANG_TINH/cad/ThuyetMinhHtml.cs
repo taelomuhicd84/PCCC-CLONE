@@ -130,7 +130,7 @@ namespace TKPCCC.TinhToan
                     int dong = 1; if (b.HoSo && c == 0) while (i + dong < b.Hang.Count && b.Hang[i + dong][0] == "") dong++;
                     int trai = b.Cot != null && c == o.Length - 1 ? Math.Max(1, b.Cot.Length - c) : 1;
                     h.Append("<td").Append(dong > 1 ? " rowspan=\"" + dong + "\"" : "").Append(trai > 1 ? " colspan=\"" + trai + "\"" : "")
-                     .Append(b.HoSo && (o[c] ?? "").Split('\n').Max(x => x.Length) > 24 ? " class=\"trai\"" : "").Append(">").Append(Dong(o[c])).Append("</td>");
+                     .Append(b.HoSo && (trai > 1 || !b.CanGiua(c, o.Length, (o[c] ?? "").Split('\n').Max(x => x.Length))) ? " class=\"trai\"" : "").Append(">").Append(Dong(o[c])).Append("</td>");
                 }
                 h.Append("</tr>\n");
             }

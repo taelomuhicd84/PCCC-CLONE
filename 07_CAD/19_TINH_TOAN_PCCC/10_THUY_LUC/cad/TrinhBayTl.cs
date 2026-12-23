@@ -546,7 +546,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Hang(r, "Cột áp theo đường đầu phun", "P_B1", V(kq.PBSp, 4), "MPa", T + "B.3.9");
                 Hang(r, "Cột áp theo đường họng nước", "P_B2", V(hai, 4), "MPa", T + "B.3.9; gồm lăng + cuộn vòi " + V(kq.PVT, 4) + " MPa, tính riêng, không cộng vào đường đầu phun");
             }
-            Hang(r, "Cột áp bơm yêu cầu" + (kq.ChiHong || double.IsNaN(hai) ? "" : hai > kq.PBSp ? " (đường họng quyết định)" : " (đường đầu phun quyết định)"), "P_B", V(kq.PB, 4), "MPa", "= " + V(kq.PB_m, 1) + " m cột nước");
+            Hang(r, "Cột áp bơm yêu cầu" + (kq.ChiHong || double.IsNaN(hai) ? "" : hai > kq.PBSp ? " (đường họng quyết định)" : " (đường đầu phun quyết định)"), "P_B", V(kq.PB, 4), "MPa", V(kq.PB_m, 1) + " m cột nước");
             BomChon c = ChonBom(kq, dv); string chinh = "Q = " + G(c.Q, 2) + " l/s (" + G(3.6 * c.Q, 2) + " m³/h); H = " + G(c.H, 1) + " m";
             MucDat du = c.Q < kq.Qbom - 1e-6 || c.H < kq.PB_m - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin;
             string cc = du == MucDat.ThongTin ? "Q ≥ QB; H ≥ P_B; " + T + "B.3.8, B.3.9" : "KHÔNG ĐỦ: cần Q ≥ " + V(kq.Qbom, 2) + " l/s, H ≥ " + V(kq.PB_m, 1) + " m";

@@ -196,7 +196,7 @@ namespace TKPCCC
                 {
                     t.Cells[r, c].TextStyleId = kieu;
                     t.Cells[r, c].TextHeight = r == 0 ? caoChu * 1.25 : caoChu;
-                    t.Cells[r, c].Alignment = r == 0 || b.HoSo && doDai[c] <= 24 ? CellAlignment.MiddleCenter : CellAlignment.MiddleLeft;
+                    t.Cells[r, c].Alignment = r == 0 || b.CanGiua(c, nCot, doDai[c]) ? CellAlignment.MiddleCenter : CellAlignment.MiddleLeft;
                 }
             }
             for (int i = 0, tren = 0; i < b.Hang.Count; i++)
