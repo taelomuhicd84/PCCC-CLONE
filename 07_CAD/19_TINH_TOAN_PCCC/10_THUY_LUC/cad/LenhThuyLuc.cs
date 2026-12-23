@@ -158,9 +158,9 @@ namespace TKPCCC
                 else { t.Khung = null; t.GocX = 0; t.GocY = 0; } // tầng 1, Enter lần đầu: cả ModelSpace, gốc (0,0)
 
                 double sanMd = cu != null ? cu.CaoSan : i == 0 ? 0 : double.NaN;
-                t.CaoSan = TT_HoiSo(ed, "Cao độ sàn tầng (m) <" + TT_MacDinhSo(sanMd, "bắt buộc") + ">: ", sanMd, true, TT_CAO_MIN, TT_CAO_MAX);
+                t.CaoSan = TT_HoiSo(ed, "Cao độ sàn tầng (m) <" + TT_MacDinhSo(sanMd, "bắt buộc") + ">: ", "m", sanMd, true, TT_CAO_MIN, TT_CAO_MAX);
                 double ongMd = cu != null ? cu.CaoOng : i > 0 ? ds[i - 1].CaoOng : double.NaN;
-                t.CaoOng = TT_HoiSo(ed, "Cao độ tim ống so với sàn (m) <" + TT_MacDinhSo(ongMd, "bắt buộc") + ">: ", ongMd, true, TT_CAO_MIN, TT_CAO_MAX);
+                t.CaoOng = TT_HoiSo(ed, "Cao độ tim ống so với sàn (m) <" + TT_MacDinhSo(ongMd, "bắt buộc") + ">: ", "m", ongMd, true, TT_CAO_MIN, TT_CAO_MAX);
                 ds.Add(t);
                 string them = TT_HoiTu(ed, "Thêm tầng [Co/Khong] <" + (truoc != null && i + 1 < truoc.Count ? "Co" : "Khong") + ">: ",
                     new string[] { "Co", "Khong" }, truoc != null && i + 1 < truoc.Count ? "Co" : "Khong");
@@ -327,14 +327,14 @@ namespace TKPCCC
             {
                 case "Caodo":
                     khoa = "z";
-                    giaTri = SoVn.Inv(TT_HoiSo(ed, "Cao độ tim ống / đầu so với SÀN tầng (m): ", double.NaN, true, TT_CAO_MIN, TT_CAO_MAX), 4);
+                    giaTri = SoVn.Inv(TT_HoiSo(ed, "Cao độ tim ống / đầu so với SÀN tầng (m): ", "m", double.NaN, true, TT_CAO_MIN, TT_CAO_MAX), 4);
                     break;
                 case "Dn":
                     {
                         khoa = "dn";
                         for (int lan = 0; ; lan++)
                         {
-                            double x = TT_HoiSo(ed, "DN (mm), vd 50: ", double.NaN, true, 15, 350);
+                            double x = TT_HoiSo(ed, "DN (mm), vd 50: ", "mm", double.NaN, true, 15, 350);
                             int dn = (int)Math.Round(x);
                             if (Math.Abs(x - dn) < 1e-9 && Array.IndexOf(TT_DN_HOP_LE, dn) >= 0) { giaTri = (dn == 70 ? 65 : dn).ToString(CultureInfo.InvariantCulture); break; }
                             if (lan >= 9) throw new System.Exception("DN nhập sai quá 10 lần, dừng lệnh (bản vẽ không đổi)");

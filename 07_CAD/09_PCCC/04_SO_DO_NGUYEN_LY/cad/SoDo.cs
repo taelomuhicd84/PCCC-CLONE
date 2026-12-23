@@ -651,14 +651,15 @@ namespace TKPCCC
         }
 
         /// Bảng tính nguồn tủ trung tâm theo phụ lục C TCVN 7568-14:2025 (công thức C.1, C.2, C.3 chép ở 01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md), hệ số lấy từ spec:
-        /// C20 = hs[(IQ × TQ) + FC(IA × TA)]; IC = hs[(IQ × tq_nap) + (IA × TA)] / t_nap; IPSE = IQ + IC. IQ, IA gồm dòng tủ i_tu.
+        /// C20 = hs[(IQ × TQ) + FC(IA × TA)]; IC = hs[(IQ × tq_nap) + (IA × ta_nap)] / t_nap; IPSE = IQ + IC. IQ, IA gồm dòng tủ i_tu.
+        /// ta_nap (không ghi = 0,5 h) là 30 min báo cháy của C.2.1, không đổi theo TA.
         static void VeBangNguon(GoiSpec g, Dictionary<string, object> ng, List<TbNguon> tbs, int nzTu, double y0, double S, Func<double, double, Point3d> M,
             Func<double, double, double, double, Polyline> Ke, Func<Point3d, string, double, AttachmentPoint, double, MText> ChuM)
         {
-            double tq = LaySo(ng, "tq", 0), ta = LaySo(ng, "ta", 0), fc = LaySo(ng, "fc", 0), hs = LaySo(ng, "hs", 0), tqNap = LaySo(ng, "tq_nap", 0), tNap = LaySo(ng, "t_nap", 0), iTu = LaySo(ng, "i_tu", 0);
-            if (tNap <= 0) throw new System.Exception("\"nguon.t_nap\" phải > 0");
+            double tq = LaySo(ng, "tq", 0), ta = LaySo(ng, "ta", 0), fc = LaySo(ng, "fc", 0), hs = LaySo(ng, "hs", 0), tqNap = LaySo(ng, "tq_nap", 0), taNap = LaySo(ng, "ta_nap", 0.5), tNap = LaySo(ng, "t_nap", 0), iTu = LaySo(ng, "i_tu", 0);
+            if (tNap <= 0 || taNap <= 0) throw new System.Exception("\"nguon.t_nap\", \"nguon.ta_nap\" phải > 0");
             double iq = iTu + tbs.Sum(t => t.Sl * t.Iq) / 1000, ia = iTu + tbs.Sum(t => t.Sl * t.Ia); // mA
-            double c20 = TinhToan.AcQuy.TinhAcQuy.C20(iq / 1000, ia / 1000, tq, ta, fc, hs), ic = TinhToan.AcQuy.TinhAcQuy.DongNap(iq / 1000, ia / 1000, tqNap, ta, tNap, hs), ipse = iq / 1000 + ic;
+            double c20 = TinhToan.AcQuy.TinhAcQuy.C20(iq / 1000, ia / 1000, tq, ta, fc, hs), ic = TinhToan.AcQuy.TinhAcQuy.DongNap(iq / 1000, ia / 1000, tqNap, taNap, tNap, hs), ipse = iq / 1000 + ic;
             g.KqNguon = new Dictionary<string, object> { { "iq_ma", Math.Round(iq, 6) }, { "ia_ma", Math.Round(ia, 6) }, { "c20_ah", Math.Round(c20, 6) }, { "ic_a", Math.Round(ic, 6) }, { "ipse_a", Math.Round(ipse, 6) } };
 
             double x0 = 49.3, x2 = 526, x1 = x0 + 1.7 * (x2 - x0) / (tbs.Count + 1.7), cw = (x2 - x1) / tbs.Count;
@@ -693,11 +694,11 @@ namespace TKPCCC
             O(x0, x1, 7, Dam("TỔNG DÒNG BÁO CHÁY " + a + " (mA)"), ch); O(x1, x2, 7, SoVN(ia, "0.###"), ch);
             O(x0, x1, 8, Dam("DUNG LƯỢNG ẮC QUY C" + Duoi("20") + " (Ah)\\PC" + Duoi("20") + "=" + hsT + "[(" + q + "xT" + Duoi("Q") + ")+F" + Duoi("C") + "(" + a + "xT" + Duoi("A") + ")]"), ch);
             O(x1, x2, 8, SoVN(c20, "0.#####"), ch);
-            O(x0, x1, 9, Dam("DÒNG ĐIỆN NẠP I" + Duoi("C") + " (A)\\PI" + Duoi("C") + "=" + hsT + "[(" + q + "x" + Sb(tqNap) + ")+(" + a + "x" + Sb(ta) + ")]/" + Sb(tNap)), ch);
+            O(x0, x1, 9, Dam("DÒNG ĐIỆN NẠP I" + Duoi("C") + " (A)\\PI" + Duoi("C") + "=" + hsT + "[(" + q + "x" + Sb(tqNap) + ")+(" + a + "x" + Sb(taNap) + ")]/" + Sb(tNap)), ch);
             O(x1, x2, 9, SoVN(ic, "0.###"), ch);
             O(x0, x1, 10, Dam("DÒNG ĐIỆN TỔNG (A)\\PI" + Duoi("PSE") + "=" + q + "+I" + Duoi("C")), ch);
             O(x1, x2, 10, SoVN(ipse, "0.##"), ch);
-            string kl = LayChu(ng, "ket_luan", "chọn ắc quy dự phòng có dung lượng ≥ " + SoVN(Math.Ceiling(c20 * 100) / 100, "0.##") + " Ah");
+            string kl = LayChu(ng, "ket_luan", "chọn ắc quy dự phòng có dung lượng ≥ " + SoVN(TinhToan.AcQuy.TinhAcQuy.LamTronLen(c20, 2), "0.##") + " Ah");
             ChuM(M(58, y[rh.Length] + 17.9), E("Kết luận: " + kl), 12.1, AttachmentPoint.TopLeft, 365);
         }
 

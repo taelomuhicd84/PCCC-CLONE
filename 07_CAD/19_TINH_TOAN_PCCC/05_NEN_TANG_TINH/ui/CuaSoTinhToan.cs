@@ -115,6 +115,15 @@ namespace TKPCCC.TinhToan
             Controls.Add(tieuDe);
             Controls.Add(trai);
 
+            // Sang AutoCAD khi ô còn đang gõ: ghi số đó trước, không thì lệnh gõ bên đó chạy với số cũ. Validate đóng ô, nên quay lại thì mở ra để gõ tiếp.
+            Deactivate += delegate { Validate(); };
+            Activated += delegate
+            {
+                Control c = this;
+                while (c is ContainerControl) c = ((ContainerControl)c).ActiveControl;
+                DataGridView g = c as DataGridView;
+                if (g != null && g.CurrentCell != null && g.EditMode == DataGridViewEditMode.EditOnEnter) g.BeginEdit(true);
+            };
             GiaoDien.DangMo.Add(this);
             FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
         }

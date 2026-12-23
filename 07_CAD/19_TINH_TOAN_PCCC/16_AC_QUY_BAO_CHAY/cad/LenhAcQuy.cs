@@ -27,6 +27,8 @@ namespace TKPCCC
             so.MessageForAdding = "\nChọn vùng thiết bị báo cháy của MỘT tủ trung tâm <Enter = cả model space>: ";
             PromptSelectionResult sr = ed.GetSelection(so);
             if (sr.Status == PromptStatus.Cancel) return;
+            if (sr.Status != PromptStatus.OK) ed.WriteMessage("\n[TKPCCC] Không chọn đối tượng nào: đếm cả model space, kể cả layer đang tắt, đóng băng.");
+            KiemDonVi(doc); // block trùng vị trí nhận theo mm: INSUNITS sai thì module đặt sát nhau bị coi là copy đè
             FileDanhMuc dm = DocDanhMuc();
             KetQua dem;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -37,12 +39,13 @@ namespace TKPCCC
                 tr.Commit();
             }
             List<TbAcQuy> tb = new List<TbAcQuy>();
+            List<string> la = new List<string>(); // mã không có trong danh mục, không phải BC_*: không biết có phải thiết bị báo cháy không
             int soTu = 0, tong = 0;
             foreach (string ma in MaDaDem(dem, dm))
             {
                 VatTu v = TimMa(dm, ma);
-                if (v == null ? !ma.StartsWith("BC_", StringComparison.OrdinalIgnoreCase) : v.he != "BC" || v.loai != "block") continue;
                 int n = (int)Math.Round(dem.Tong[ma]);
+                if (v == null ? !ma.StartsWith("BC_", StringComparison.OrdinalIgnoreCase) : v.he != "BC" || v.loai != "block") { if (v == null) la.Add(ma + " (" + n + ")"); continue; }
                 if (string.Equals(ma, "BC_TT", StringComparison.OrdinalIgnoreCase)) { soTu += n; continue; }
                 TbAcQuy t = new TbAcQuy();
                 t.Ma = ma; t.Ten = v == null ? ma : v.ten; t.Sl = n.ToString(CultureInfo.InvariantCulture);
@@ -50,6 +53,7 @@ namespace TKPCCC
                 tb.Add(t);
                 tong += n;
             }
+            if (la.Count > 0) ed.WriteMessage("\n[TKPCCC] Chú ý: không tính mã ngoài danh mục " + string.Join(", ", la.ToArray()) + "; là thiết bị báo cháy thì gán lại mã bằng PCCC_GAN.");
             if (tb.Count == 0)
             {
                 ed.WriteMessage("\n[TKPCCC] Vùng chọn không có thiết bị báo cháy nào (block BC_* của thư viện, hoặc block đã gán mã bằng PCCC_GAN): số liệu giữ nguyên.");
@@ -63,7 +67,7 @@ namespace TKPCCC
             PhienAcQuy.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_ACQUY] = PhienAcQuy.DauBanVe;
             foreach (string s in PhienAcQuy.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
-            TT_In(ed, "ACQUY", "thiet_bi=" + tong + " loai=" + tb.Count + " tu=" + soTu + " trung=" + dem.Trung);
+            TT_In(ed, "ACQUY", "thiet_bi=" + tong + " loai=" + tb.Count + " tu=" + soTu + " trung=" + dem.Trung + " la=" + la.Count);
             if (TT_MoUi("16")) return;
             KqAcQuy kq = PhienAcQuy.Tinh(); // không có UI (accoreconsole)
             TT_In(ed, "ACQUY_KQ", PhienAcQuy.KqJson(kq));
@@ -102,7 +106,7 @@ namespace TKPCCC
             Point3d goc = TT_HoiDiem(ed, "Điểm chèn bảng (góc trên trái): ", false, out enter);
             KiemDonVi(doc);
             double cao = 0.25 / HeSoMet(db); // chữ in 2,5 mm ở tỉ lệ 1/100, như PCCC_BANG
-            cao = TT_HoiSo(ed, "Chiều cao chữ (đơn vị bản vẽ) <" + SoVn.VietGon(cao, 6) + ">: ", cao, false, 1e-6, double.NaN);
+            cao = TT_HoiSo(ed, "Chiều cao chữ (đơn vị bản vẽ) <" + SoVn.VietGon(cao, 6) + ">: ", "", cao, false, 1e-6, double.NaN);
             string ten = PhienAcQuy.Tim(PhienAcQuy.Ts, "AQ_TEN").GiaTri.Trim();
             foreach (BangKq b in kq.So.Bang) b.Ten = "TÍNH ẮC QUY DỰ PHÒNG — " + ten + ": " + b.Ten;
             Dictionary<string, string> dau = new Dictionary<string, string>();

@@ -578,7 +578,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 string[] o = dong.Split('|');
                 if (o.Length >= 10 && (o[1].Trim().StartsWith("TL_") || o[1].Trim().StartsWith("TS_")) && !mien.ContainsKey(o[1].Trim())) mien[o[1].Trim()] = o[o.Length - 3].Trim();
             }
-            List<string> lechMien = new List<string>(); List<ThamSo> moi = new List<ThamSo>(ds); moi.AddRange(ThamSoTs.TaoMacDinh());
+            List<string> lechMien = new List<string>(); List<ThamSo> moi = new List<ThamSo>(ds); moi.AddRange(ThamSoTs.TaoMacDinh()); k.CoMien("K-O tham số TL_*, TS_*:", moi);
             foreach (ThamSo t in moi)
             {
                 string o; if (!mien.TryGetValue(t.Ma, out o)) { lechMien.Add(t.Ma + ": không có trong bảng"); continue; }

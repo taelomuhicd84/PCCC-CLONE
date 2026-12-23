@@ -63,16 +63,24 @@ public static partial class ThuTrangTl
     static void Kt(string ten, bool dat, string thay) { if (!dat) loiSo++; Console.WriteLine((dat ? "DAT  " : "LOI  ") + ten + (dat ? "" : "  << " + thay)); }
     static string Tt() { return F<Label>("trangThai").Text; }
     static int Hang(DataGridView g, int cot, string chu) { for (int i = 0; i < g.Rows.Count; i++) if (Convert.ToString(g.Rows[i].Cells[cot].Value) == chu) return i; return -1; }
-    public static int Main()
+    /// Tham số "tl" / "aq": chỉ trang 10 / trang 16 và cửa sổ; bỏ trống = cả hai.
+    public static int Main(string[] a)
     {
-        banAn = CreateDesktop("tkpccc_thu_trang", IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
+        chi = a.Length > 0 ? a[0] : "";
+        banAn = CreateDesktop("tkpccc_thu_trang" + chi, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
         int ma = 1; Thread c = new Thread(delegate() { if (SetThreadDesktop(banAn)) ma = Chay(); else Console.WriteLine("LOI  khong dung duoc desktop rieng: " + Marshal.GetLastWin32Error()); });
         c.SetApartmentState(ApartmentState.MTA); c.Start(); c.Join(); return ma;   // luồng STA đã có sẵn cửa sổ ẩn của COM nên không đổi desktop được (lỗi 170)
     }
+    static string chi = "";
     static int Chay()
     {
         Console.OutputEncoding = new UTF8Encoding(false); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start(); Bang7336.Nap(null);
+        if (chi != "aq") ChayTl(); if (chi != "tl") ChayAq();
+        Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
+    }
+    static void ChayTl()
+    {
         Form f = new Form(); f.Size = new Size(1200, 760); tr = new TrangThuyLuc(); f.Controls.Add(tr); f.Show(); Bom();
         DataGridView gK = F<DataGridView>("gK"), gDoan = F<DataGridView>("gDoan"), gTang = F<DataGridView>("gTang"), gVb = F<DataGridView>("gVeBom"); TabControl the = F<TabControl>("the"); Button bTinh = F<Button>("bTinh"), bQuet = F<Button>("bQuet"), bGhiK = F<Button>("bGhiK");
         string h; double k80 = Bang7336.DoiK(80, "lpm_bar");
@@ -108,12 +116,12 @@ public static partial class ThuTrangTl
             Kt("  quet lai: DN 80 con", dt.Dn == 80 && O(gDoan, r, 5).StartsWith("'80'"), dt.Dn + " " + O(gDoan, r, 5));
             Go(gDoan, r, 5, ""); Roi(gDoan, r); Bom(); dt = PhienThuyLuc.DuLieu.Doan.Find(delegate(DoanTho d) { return d.Khoa == kh; }); Kt("  xoa trong: ve DN 50 cua ban ve", dt.Dn == 50 && !PhienThuyLuc.DnDaSua(kh) && O(gDoan, r, 5).StartsWith("'50'"), dt.Dn + " " + O(gDoan, r, 5));
         }
-        Moi(); the.SelectedTab = F<TabPage>("tDoan"); Bom(); { int r = Hang(gDoan, 5, "50"); Go(gDoan, r, 5, "DN65"); Roi(gDoan, r); Bom(); Kt("DN go 'DN65': doc 65", O(gDoan, r, 5) == "'65' khong mau", O(gDoan, r, 5)); }
+        Moi(); the.SelectedTab = F<TabPage>("tDoan"); Bom(); { int r = Hang(gDoan, 5, "50"); Go(gDoan, r, 5, "DN65"); Roi(gDoan, r); Bom(); Kt("DN go 'DN65': doc 65", O(gDoan, r, 5) == "'65' khong mau", O(gDoan, r, 5)); foreach (string s in new string[] { "50x3", "50 m", "2 ống 50" }) { Go(gDoan, r, 5, s); Roi(gDoan, r); Bom(); Kt("DN go '" + s + "': do, khong doc thanh 50", O(gDoan, r, 5) == "'" + s + "' DO", O(gDoan, r, 5)); } }
         // ----- 5. tầng: cao độ gõ sai chặn Quét + Tính; xoá trống cao tim ống: Tính tắt -----
         Moi(); the.SelectedTab = F<TabPage>("tTang"); Bom(); Go(gTang, 0, 2, "ba met"); Roi(gTang, 0); Bom(); Kt("Tang cao tim ong go sai: do", O(gTang, 0, 2) == "'ba met' DO", O(gTang, 0, 2)); int nLenh = GiaoDienLenh(); bQuet.PerformClick(); Bom(); h = Hop(); Kt("  Quet bi chan", h.Contains("Còn ô đỏ") && GiaoDienLenh() == nLenh, h); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh bi chan", h.Contains("Còn ô đỏ"), h);
         Go(gTang, 0, 2, ""); Roi(gTang, 0); Bom(); Kt("  xoa trong: cam, Quet + Tinh tat", !bTinh.Enabled && !bQuet.Enabled, O(gTang, 0, 2) + " " + bTinh.Enabled + bQuet.Enabled); Go(gTang, 0, 2, "3,2"); Roi(gTang, 0); Bom(); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  go 3,2: tinh duoc, cao do moi", h == "khong hop thoai" && PhienThuyLuc.DuLieu.Tang[0].CaoOng == 3.2 && Kq().StartsWith("PB"), h + Kq() + PhienThuyLuc.DuLieu.Tang[0].CaoOng);
         // ----- 6. về bơm: dòng sai chặn Tính; xoá dòng thì hết chặn -----
-        Moi(); the.SelectedTab = F<TabPage>("tVeBom"); Bom(); Go(gVb, 0, 0, "100"); gVb.CurrentCell = gVb.Rows[0].Cells[1]; Bom(); Go(gVb, 0, 1, "muoi"); gVb.CurrentCell = gVb.Rows[0].Cells[0]; Bom(); Kt("Ve bom: L go sai: do", O(gVb, 0, 1) == "'muoi' DO", O(gVb, 0, 1));
+        Moi(); the.SelectedTab = F<TabPage>("tVeBom"); Bom(); Go(gVb, 0, 0, "100"); gVb.CurrentCell = gVb.Rows[0].Cells[1]; Bom(); foreach (string s in new string[] { "12 + 8", "2x10", "10 cm", "muoi" }) { Go(gVb, 0, 1, s); gVb.CurrentCell = gVb.Rows[0].Cells[0]; Bom(); Kt("Ve bom: L go '" + s + "': do", O(gVb, 0, 1) == "'" + s + "' DO", O(gVb, 0, 1)); }
         bTinh.PerformClick(); Bom(); h = Hop(); Kt("  chan Tinh", h.Contains("Về bơm dòng 1") && PhienThuyLuc.KetQua == null, h + Kq()); the.SelectedTab = F<TabPage>("tVeBom"); Bom();
         Go(gVb, 0, 1, "10"); gVb.CurrentCell = gVb.Rows[0].Cells[0]; Bom(); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  go lai 10: tinh duoc, 1 doan ve bom", h == "khong hop thoai" && PhienThuyLuc.VeBom.Count == 1 && Kq().StartsWith("PB"), h + Kq() + PhienThuyLuc.VeBom.Count); string pbCo = Kq();
         the.SelectedTab = F<TabPage>("tVeBom"); Bom(); Go(gVb, 0, 1, "muoi"); gVb.CurrentCell = gVb.Rows[0].Cells[0]; Bom(); Go(gVb, 0, 1, ""); gVb.CurrentCell = gVb.Rows[0].Cells[0]; Bom(); Go(gVb, 0, 0, ""); gVb.CurrentCell = gVb.Rows[0].Cells[1]; Bom(); Kt("  xoa trong dong dang do: khong con o do", O(gVb, 0, 0).EndsWith("khong mau") && O(gVb, 0, 1).EndsWith("khong mau"), O(gVb, 0, 0) + O(gVb, 0, 1));
@@ -130,7 +138,7 @@ public static partial class ThuTrangTl
         // ----- 8. lưu tên khác: phiên còn; bản vẽ khác: chặn -----
         Moi(); Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument.Name = "b.dwg"; tr.MoLai(); Bom(); Kt("Ban ve khac: bao, chan Tinh", Tt().Contains("BẢN VẼ KHÁC"), Tt()); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chan", h.Contains("bản vẽ khác") && PhienThuyLuc.KetQua == null, h);
         Lenh.LuuTenKhac = true; tr.MoLai(); Bom(); Kt("Luu ten khac: khong bao ban ve khac, phien theo ten moi", !Tt().Contains("BẢN VẼ KHÁC") && PhienThuyLuc.BanVe == "b.dwg", Tt() + PhienThuyLuc.BanVe); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chay", h == "khong hop thoai" && Kq().StartsWith("PB"), h + Kq());
-        f.Close(); ChayAq(); Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
+        f.Close();
     }
     static int GiaoDienLenh() { return ((List<string>)typeof(TrangThuyLuc).Assembly.GetType("TKPCCC.GiaoDien").GetField("Lenh").GetValue(null)).Count; }
 }

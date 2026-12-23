@@ -107,16 +107,18 @@ Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết 
 | A2 | Thời gian báo cháy | TA ≥ 0,5 h | KHÔNG ĐẠT | TCVN 7568-14:2025 5.13 | B:593 | `ta_h` |
 | A3 | Dung lượng ắc quy đã chọn | C_chọn ≥ C20 (đã làm tròn lên 0,01 Ah) | KHÔNG ĐẠT; chưa nhập ⇒ CẢNH BÁO "chọn ≥ …" | Phụ lục C, C.1.1 d, công thức C.1 | B:661 | — |
 | A4 | Dòng nạp của tủ | I_nạp ≥ IC (đã làm tròn lên 0,001 A) | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN "cần ≥ …" | Phụ lục C, C.2.1, C.2.3 | B:667, 671 | — |
-| A5 | Dòng ra bộ nguồn chính | I_nguồn ≥ IPSE (đã làm tròn lên 0,001 A) | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN "cần ≥ …" | Phụ lục C, C.3 | B:673 | — |
+| A5 | Dòng ra bộ nguồn chính (tĩnh + nạp ắc quy) | I_nguồn ≥ IPSE (đã làm tròn lên 0,001 A) | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN "cần ≥ …" | Phụ lục C, C.3 | B:673 | — |
 | A6 | Hệ số giảm dung lượng | Fc ≥ 2 | CẢNH BÁO "phải có số liệu của hãng ắc quy" | Phụ lục C, C.1.1 c + CHÚ THÍCH | B:657, 659 | `fc` |
 | A7 | Phụ tải toàn tải | mọi thiết bị cùng báo động (n_b = n) | CẢNH BÁO "ghi rõ lý do vào hồ sơ" | Phụ lục C, C.1.1 b | B:655 | — |
-| A8 | Đơn vị dòng điện | Ia ≥ Iq (đổi cùng ra mA) | CẢNH BÁO "kiểm lại đơn vị" | — (bắt gõ nhầm) | — | — |
+| A8 | Đơn vị dòng điện | Ia ≥ Iq (đổi cùng ra mA), tủ cũng vậy; dòng khác 0 không nhỏ bất thường (Iq 1 µA; Ia 0,1 mA, không có Iq thì 1 mA; tủ 1 mA) | CẢNH BÁO "kiểm lại đơn vị" | — (bắt gõ nhầm, ngưỡng của plugin) | — | — |
 | A9 | Số tủ trong vùng quét | một tủ `BC_TT` | CẢNH BÁO "quét lại vùng của từng tủ" | — (mỗi tủ một ắc quy) | — | — |
 | A10 | Thiết bị nối vào tủ | có ít nhất một loại, số lượng > 0 | CẢNH BÁO "mới tính dòng của riêng tủ" | — (bắt quên quét) | — | — |
+| A11 | Dòng ra bộ nguồn chính (khi báo cháy) | I_nguồn ≥ IA (đã làm tròn lên 0,001 A) | CẢNH BÁO "phần thiếu lấy từ ắc quy, kiểm catalogue tủ"; chưa nhập ⇒ không xét | TCVN 7568-14:2025 5.13 "hai nguồn điện độc lập" (C.3 chỉ xét điều kiện tĩnh) | B:593, 673 | — |
 
 ### 16.2 Lỗi chặn (`KqAcQuy.Loi`: không ra số, không vẽ bảng, không ghi thuyết minh)
-Thiếu dòng của tủ (`AQ_IQ_TU`, `AQ_IA_TU`) hoặc Iq, Ia của một loại thiết bị; ô không phải số, sai đơn vị của cột, vượt miền nhập; số lượng không nguyên; số báo động lớn hơn số lượng;
-số liệu đang giữ quét từ bản vẽ khác. Dòng điện KHÔNG có trị số mặc định: TCVN không cho, plugin không đoán.
+Thiếu dòng của tủ (`AQ_IQ_TU`, `AQ_IA_TU`) hoặc Iq, Ia của một loại thiết bị; ô không phải MỘT số (`SoVn.DocO`), sai đơn vị của ô, vượt miền nhập; số lượng không nguyên; số báo động lớn hơn số lượng.
+Dòng điện KHÔNG có trị số mặc định: TCVN không cho, plugin không đoán.
+Số liệu đang giữ quét từ bản vẽ khác: trang vẫn hiện số kèm dòng "SỐ LIỆU CỦA BẢN VẼ KHÁC", chặn Vẽ bảng và Thuyết minh (nút và lệnh).
 
 ### 16.3 Phép tính ↔ điều khoản
 | Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
@@ -126,6 +128,6 @@ số liệu đang giữ quét từ bản vẽ khác. Dòng điện KHÔNG có tr
 | Dung lượng ắc quy | C20 = 1,25·[(IQ·TQ) + Fc·(IA·TA)] | Phụ lục C, công thức C.1 | B:661 | `TinhAcQuy.C20` | `hs` |
 | Dòng nạp nhỏ nhất | IC = 1,25·[(IQ·5) + (IA·0,5)]/24 (không có Fc) | Phụ lục C, công thức C.2 | B:667, 671 | `TinhAcQuy.DongNap` | `hs_nap`, `tq_nap_h`, `ta_nap_h`, `t_nap_h` |
 | Dòng nguồn chính | IPSE = IQ + IC | Phụ lục C, công thức C.3 | B:673 | `Tinh` | — |
-| Bảng nguồn của sơ đồ nguyên lý (`so_do`) | cùng C20 | như trên | B:661 | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` gọi `TinhAcQuy` | — |
+| Bảng nguồn của sơ đồ nguyên lý (`so_do`) | cùng C20 và IC (`ta_nap` 0,5 h, không theo `ta`) | như trên | B:661, 667, 671 | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` gọi `TinhAcQuy` | — |
 
 Phần không báo động (n − n_b) vẫn ăn dòng tĩnh là suy từ mạch điện, KHÔNG phải câu chữ của tiêu chuẩn; chỉ có tác dụng khi người dùng nhập n_b < n (luôn kèm cảnh báo A7).

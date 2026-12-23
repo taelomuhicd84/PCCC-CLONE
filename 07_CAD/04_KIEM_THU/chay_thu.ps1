@@ -253,6 +253,8 @@ Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do.json" "$T\so_do.json"
 $opBc = ([IO.File]::ReadAllText("$GOC\07_CAD\01_TRI_THUC_VE\vi_du\so_do_bc.json")); $opBc = $opBc.Substring($opBc.IndexOf('{"op":"so_do"')); $opBc = $opBc.Substring(0, $opBc.LastIndexOf(','))
 [IO.File]::WriteAllText("$T\so_do_bc_ng.json", '{"goc":[1800000,0],"ops":[' + ((@(@('"hs":1.25', '"hs":-1.25'), @('"hs":1.25', '"hs":0'), @('"tq":24,', '"tq":-24,'),
   @('"sl":59', '"sl":-59'), @('"zone_tu":15', '"zone_tu":5')) | ForEach-Object { $opBc.Replace($_[0], $_[1]) }) -join ',') + ']}')
+# ta 1 h: C20 doi, IC khong doi (30 min cua cong thuc C.2 co dinh, khoa rieng ta_nap).
+[IO.File]::WriteAllText("$T\so_do_bc_ta.json", '{"goc":[1900000,0],"ops":[' + $opBc.Replace('"ta":0.5', '"ta":1') + ']}')
 '{"goc":[1400000,0],"ops":[{"op":"so_do","he":"bc","toi_da":25,"tang":[{"cot":0,"zone":[{"dem":{"BC_KHOI":20,"BC_NHIET":6,"BC_NUTAN":1}}]}]},{"op":"so_do","he":"bc","tang":[{"cot":0,"dem":{"BC_KHOI":2}}]}]}' |
   Set-Content -Encoding ascii "$T\so_do_bc_loi.json"
 # Review 12/11d NEN SUA 2: spr nhan dem chep tu ket qua dem (ca BC, ong, day) chi ghi ma SPR; ma la, so <= 0 bao loi.
@@ -354,7 +356,7 @@ $bamTv = (Get-FileHash "$T\PCCC_Blocks.dwg").Hash
   'PCCC_SPEC', "$T\khoa_sai.json", 'PCCC_SPEC', "$T\khoa_dung.json", 'PCCC_SPEC', "$T\anh.json", 'PCCC_SPEC', "$T\pdf_sai.json", 'PCCC_SPEC', "$T\pdf.json",
   'PCCC_SPEC', "$T\pdf2.json", 'PCCC_SPEC', "$T\xoa2.json", 'PCCC_SPEC', "$T\rai_loi.json", 'PCCC_SPEC', "$T\tuyen_thu.json", 'PCCC_SPEC', "$T\nhan.json",
   'PCCC_SPEC', "$T\rai_moi.json", 'PCCC_SPEC', "$T\rai_kt.json", 'PCCC_SPEC', "$T\rai_kt_cheo.json", 'PCCC_SPEC', "$T\pdf_mk.json", 'PCCC_SPEC', "$T\rv_tuyen.json", 'PCCC_SPEC', "$T\hoa.json", 'PCCC_SPEC', "$T\hoa_doc.json",
-  'PCCC_SPEC', "$T\rv_hang.json", 'PCCC_SPEC', "$T\rv2.json", 'PCCC_SPEC', "$T\van.json", 'PCCC_SPEC', "$T\sua.json", 'PCCC_SPEC', "$T\bang_mb.json", 'PCCC_SPEC', "$T\so_do.json", 'PCCC_SPEC', "$T\so_do_loi.json", 'PCCC_SPEC', "$T\so_do_bc.json", 'PCCC_SPEC', "$T\so_do_bc_loi.json", 'PCCC_SPEC', "$T\so_do_bc_ng.json",
+  'PCCC_SPEC', "$T\rv_hang.json", 'PCCC_SPEC', "$T\rv2.json", 'PCCC_SPEC', "$T\van.json", 'PCCC_SPEC', "$T\sua.json", 'PCCC_SPEC', "$T\bang_mb.json", 'PCCC_SPEC', "$T\so_do.json", 'PCCC_SPEC', "$T\so_do_loi.json", 'PCCC_SPEC', "$T\so_do_bc.json", 'PCCC_SPEC', "$T\so_do_bc_loi.json", 'PCCC_SPEC', "$T\so_do_bc_ng.json", 'PCCC_SPEC', "$T\so_do_bc_ta.json",
   'PCCC_SPEC', "$T\so_do_loc.json", 'PCCC_SPEC', "$T\so_do_bc2.json", 'INSUNITS', '6', 'PCCC_SPEC', "$T\so_do_m.json", 'INSUNITS', '1', 'PCCC_SPEC', "$T\rai_inch.json", 'INSUNITS', '0', 'PCCC_SPEC', "$T\rai_unitless.json", 'INSUNITS', '4', 'PCCC_SPEC', "$T\rai_xien.json", 'PCCC_SPEC', "$T\rai_hep.json",
   'RECTANG', '3000000,0', '3030600,20400', 'PCCC_RAI', 'BC_KHOI', '', '', 'L', '', '', '',
   'RECTANG', '3200000,0', '3230600,20400', 'PCCC_RAI', 'BC_KHOI', 'HeSo', '50', '', '', 'L', '', '', '',
@@ -666,6 +668,8 @@ Kiem (@($hlTren).Count -eq 1 -and @($hlTren | Where-Object { $_ -lt 2 }).Count -
 # IA = 100 + 59 x 40 + 24 x 40 + 28 x 14,5 + 3 x 30 + 11 x 15 = 4081 mA; C20 = 1,25 x (0,103481 x 24 + 2 x 4,081 x 0,5) = 8,20568 Ah;
 # IC = 1,25 x (0,103481 x 5 + 4,081 x 0,5) / 24 = 0,13322 A; IPSE = 0,103481 + 0,13322 = 0,2367 A (bang ghi 0.24).
 $ng = if ($ksb) { $ksb.nguon }
+$ngTa = (DocKq 'so_do_bc_ta').nguon
+Kiem ($ngTa -and [math]::Abs($ngTa.c20_ah - 13.30693) -lt 1e-5 -and [math]::Abs($ngTa.ic_a - 0.133224) -lt 1e-6) "so_do bc ta 1 h: C20 13,30693 Ah, IC van 0,133224 A ($($ngTa | ConvertTo-Json -Compress))"
 Kiem ($ng -and [math]::Abs($ng.ia_ma - 4081) -lt 1e-6 -and [math]::Abs($ng.iq_ma - 103.481) -lt 1e-6 -and [math]::Abs($ng.c20_ah - 8.20568) -lt 1e-6 -and
   [math]::Abs($ng.ic_a - 0.133224) -lt 1e-6 -and [math]::Abs($ng.ipse_a - 0.236705) -lt 1e-6) `
   "so_do bc bang tinh nguon dung trang 11: IA 4081 mA, IQ 103,481 mA, C20 8,20568 Ah, IC 0,133 A, IPSE 0,24 A (thay $($ng | ConvertTo-Json -Compress))"

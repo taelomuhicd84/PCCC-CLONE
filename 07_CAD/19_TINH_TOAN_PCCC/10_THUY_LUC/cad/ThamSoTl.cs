@@ -48,7 +48,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static ThamSo O(List<ThamSo> ds, string ma, string nhom, string ten, string ky, string dv, string gt, NguonSo ng, double min, double max, string canCu, string ghiChu)
         {
             ThamSo t = new ThamSo();
-            t.Ma = ma; t.Nhom = nhom; t.Ten = ten; t.KyHieu = ky; t.DonVi = dv; t.GiaTri = gt; t.GiaTriMacDinh = gt; t.Nguon = ng;
+            t.Ma = ma; t.Nhom = nhom; t.Ten = ten; t.KyHieu = ky; t.DonVi = dv; t.GiaTri = gt; t.GiaTriMacDinh = gt; t.Nguon = t.NguonTrong = ng;
             t.Min = min; t.Max = max; t.CanCu = canCu ?? ""; t.GhiChu = ghiChu ?? "";
             ds.Add(t);
             return t;
@@ -236,7 +236,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return double.NaN;
             }
             double x = t.So();
-            if (double.IsNaN(x)) { loi.Add(t.Ten + " (" + ma + "): \"" + t.GiaTri + "\" không phải số"); return double.NaN; }
+            if (double.IsNaN(x) && t.NgoaiMien() == "") loi.Add(t.Ten + " (" + ma + "): \"" + t.GiaTri + "\" không phải số"); // ô đỏ: DocVao đã ghi lý do
             return x;
         }
         static double Doc0(List<ThamSo> ds, string ma, double macDinh, List<string> loi)

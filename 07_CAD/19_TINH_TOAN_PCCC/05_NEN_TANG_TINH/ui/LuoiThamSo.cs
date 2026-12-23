@@ -35,6 +35,7 @@ namespace TKPCCC.TinhToan
             g.Columns.Add(GiaoDien.Cot("Nguồn", 90, true));
             g.Columns.Add(CotHoi());
             g.Columns[C_TEN].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            g.Columns[C_TEN].MinimumWidth = 120; // cửa sổ hẹp: thanh cuộn ngang, không để cột Tên co về 0
             g.CellEndEdit += SauSua;
             g.CurrentCellDirtyStateChanged += delegate
             {
@@ -152,7 +153,7 @@ namespace TKPCCC.TinhToan
             if (ts == null || ts.ChiDoc) return;
             string moi = Convert.ToString(r.Cells[C_GT].Value ?? "").Trim();
             if (moi == (ts.GiaTri ?? "") && ts.Nguon != NguonSo.Thieu) return;
-            if (moi.Length == 0) { ts.GiaTri = ts.GiaTriMacDinh ?? ""; ts.Nguon = ts.GiaTri.Length == 0 ? NguonSo.Thieu : NguonSo.MacDinh; }
+            if (moi.Length == 0) { ts.GiaTri = ts.GiaTriMacDinh ?? ""; ts.Nguon = ts.GiaTri.Length == 0 ? ts.NguonTrong : NguonSo.MacDinh; }
             else if (moi == ts.GiaTri) return; // ô Thiếu rời đi mà không gõ gì
             else { ts.GiaTri = moi; ts.Nguon = NguonSo.Nhap; }
             // Báo SAU khi lưới xong sự kiện sửa (người nghe có thể gọi LamMoi / Nap: tránh gọi lồng SetCurrentCellAddressCore).

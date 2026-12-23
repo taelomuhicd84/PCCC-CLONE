@@ -3,7 +3,7 @@
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
-// AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè), AQTU (thay ô tham số tủ của trang 16),
+// AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -83,6 +83,7 @@ namespace TKPCCC.ThuTinh
                     for (int i = 0; i < gt.Length; i += 2) PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), gt[i]).GiaTri = gt[i + 1];
                     return;
                 }
+                if (ca == "AQTEN") { PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), "AQ_TEN").GiaTri = "Tủ 2"; return; }
                 string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
                 zDau = null;
                 string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";
@@ -108,10 +109,12 @@ namespace TKPCCC.ThuTinh
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
                         case "AQ": CaAcQuy(); break;
+                        case "AQM": CaAcQuyMet(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
                 }
+                if (ca == "AQM") db.UpdateExt(true); // khổ bản vẽ là căn cứ đoán đơn vị (Lenh.KiemDonVi)
                 ed.WriteMessage("\n[THU] DUNG " + ca + " thamso=" + fileCa + ".json");
             }
             catch (System.Exception ex) { ed.WriteMessage("\n[THU] LOI " + ca + ": " + ex.Message); }
@@ -130,9 +133,28 @@ namespace TKPCCC.ThuTinh
         void CaAcQuy()
         {
             string[] ma = { "BC_COI_DEN", "BC_NHIET", "BC_KHOI", "BC_NUTAN", "BC_CHI_THI", "BC_TT", "SPR_DAU_DOWN" };
-            int[] n = { 28, 59, 24, 3, 11, 1, 5 };
+            int[] n = { 28, 59, 23, 3, 11, 1, 5 };
             for (int h = 0; h < ma.Length; h++) for (int i = 0; i < n[h]; i++) ChenKhoi(ma[h], i * 1000, h * 1000);
+            DauTt("DAU_BAO_CU", 23000, 2000, "MA_VT", "bc_khoi"); // mã gõ tay chữ thường ở thuộc tính: vẫn là BC_KHOI, đủ 24
+            DauTt("THIET_BI_LA", 0, 9000, "MA_VT", "XYZ-01");     // mã ngoài danh mục: không tính, có báo
             ChenKhoi("BC_KHOI", 0, 2000); // copy đè: không đếm
+        }
+
+        void CaAcQuyMet()
+        {
+            for (int i = 0; i < 10; i++) ChenKhoi("BC_NUTAN", i * 0.3, 0); // 10 cái cách nhau 0,3 m
+            ChenKhoi("BC_NUTAN", 60, 0);
+            DauTt("THIET_BI_LA", 50, 0, "MA_VT", "BC_LA");                 // mã BC_ ngoài danh mục: vẫn là thiết bị báo cháy
+            string trong = "BC_NUTAN";                                     // LONG_1 > ... > LONG_5 > BC_NUTAN: quá độ sâu được quét, phải báo
+            for (int i = 5; i >= 1; i--)
+            {
+                BlockTableRecord b = (BlockTableRecord)tr.GetObject(Khoi("LONG_" + i), OpenMode.ForWrite);
+                BlockReference br = new BlockReference(Point3d.Origin, Khoi(trong));
+                br.Layer = "0";
+                b.AppendEntity(br); tr.AddNewlyCreatedDBObject(br, true);
+                trong = b.Name;
+            }
+            ChenKhoi("LONG_1", 40, 0);
         }
 
         void KiemAcQuy(Editor ed)
@@ -144,8 +166,8 @@ namespace TKPCCC.ThuTinh
                 {
                     Table t = tr.GetObject(id, OpenMode.ForRead) as Table;
                     if (t == null) continue;
-                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} de={6}", t.Layer, t.Rows.Count,
-                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[0, 0].TextString));
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} nen={6} de={7}", t.Layer, t.Rows.Count,
+                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[t.Rows.Count - 1, 0].BackgroundColor, t.Cells[0, 0].TextString));
                 }
                 tr.Commit();
             }

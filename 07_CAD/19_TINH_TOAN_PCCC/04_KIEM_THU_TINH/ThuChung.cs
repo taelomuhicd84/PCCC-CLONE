@@ -69,6 +69,15 @@ namespace TKPCCC.TinhToan
             return false;
         }
 
+        /// Mọi ô số của danh sách có miền: không có thì NgoaiMien trả "", chữ gõ sai thành "thiếu" hoặc bị bỏ im lặng.
+        public void CoMien(string ca, List<ThamSo> ds)
+        {
+            List<string> thieu = new List<string>();
+            foreach (ThamSo t in ds)
+                if (t.LuaChon == null && t.Kiem == null && !t.ChiDoc && double.IsNaN(t.Min) && double.IsNaN(t.Max) && (!string.IsNullOrEmpty(t.DonVi) || !double.IsNaN(t.So()))) thieu.Add(t.Ma);
+            Dung(ca + " mọi ô số có miền (" + ds.Count + " tham số)", thieu.Count == 0 && ds.Count > 0, string.Join(", ", thieu.ToArray()));
+        }
+
         /// Mọi "nguyen_van" của JSON 03_DU_LIEU_TINH phải có NGUYÊN ở dòng ghi trong "nguon" (<đường dẫn từ gốc repo>:<dòng[,dòng]>), ít nhất itNhat chuỗi.
         public void NguyenVan(string ca, object json, int itNhat)
         {

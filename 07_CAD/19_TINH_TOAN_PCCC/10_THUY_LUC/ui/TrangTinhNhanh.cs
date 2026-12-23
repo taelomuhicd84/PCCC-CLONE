@@ -143,16 +143,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         static string O(DataGridViewRow r, int c) { return Convert.ToString(r.Cells[c].Value ?? "").Trim(); }
 
+        static double So(DataGridViewRow r, int c, out string loi) { return SoVn.DocO(O(r, c), c == C_DN ? "mm" : c == C_L ? "m" : "", out loi); }
+
         // Tô đỏ ô sai ngay khi rời ô; trả thông báo lỗi ("" = đúng / trống).
         static string KiemO(DataGridView g, DataGridViewRow r, int c)
         {
             if (r.IsNewRow || c < C_DN || c > C_KT) return "";
-            string s = O(r, c), loi = "";
-            if (s.Length > 0)
+            string loi;
+            double x = So(r, c, out loi);
+            if (!double.IsNaN(x))
             {
-                double x = SoVn.DocSoNhap(s);
-                if (double.IsNaN(x)) loi = "\"" + s + "\" không phải số";
-                else if (c == C_DN && (x < 15 || x > 350 || Math.Abs(x - Math.Round(x)) > 1e-9)) loi = "DN phải là số nguyên 15…350 mm";
+                if (c == C_DN && (x < 15 || x > 350 || Math.Abs(x - Math.Round(x)) > 1e-9)) loi = "DN phải là số nguyên 15…350 mm";
                 else if (c == C_L && (x <= 0 || x > 2000)) loi = "L phải trong (0; 2 000] m";
                 else if (c == C_KT && (x <= 0)) loi = "K_T phải > 0";
             }
@@ -171,19 +172,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (r.IsNewRow) continue;
                 if (O(r, C_NHAN) == "" && O(r, C_DN) == "" && O(r, C_L) == "" && O(r, C_KT) == "") continue;
                 bool sai = false;
+                string l;
                 for (int c = C_DN; c <= C_KT; c++)
                 {
-                    string l = KiemO(g, r, c);
+                    l = KiemO(g, r, c);
                     if (l.Length > 0) { loi.Add(ten + " dòng " + (r.Index + 1) + ": " + l); sai = true; }
                 }
                 if (sai) continue;
                 TsDoan d = new TsDoan();
                 d.Nut = O(r, C_NHAN);
-                double dn = SoVn.DocSoNhap(O(r, C_DN));
+                double dn = So(r, C_DN, out l);
                 d.Dn = double.IsNaN(dn) ? 0 : (int)Math.Round(dn);
-                double l2 = SoVn.DocSoNhap(O(r, C_L));
+                double l2 = So(r, C_L, out l);
                 d.L = double.IsNaN(l2) ? 0 : l2;
-                d.Kt = O(r, C_KT) == "" ? double.NaN : SoVn.DocSoNhap(O(r, C_KT));
+                d.Kt = So(r, C_KT, out l);
                 d.Ca = r.Cells[C_CA].Value is bool && (bool)r.Cells[C_CA].Value;
                 kq.Add(d); // DN / L thiếu: ThamSoTs.DocVao báo "thiếu DN", "L phải > 0"
             }

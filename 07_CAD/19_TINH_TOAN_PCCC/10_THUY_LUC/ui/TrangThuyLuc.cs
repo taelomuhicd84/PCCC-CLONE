@@ -319,12 +319,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             o.ToolTipText = tip ?? "";
         }
 
-        // Đọc số kiểu VN trong miền [min; max]; sai ⇒ NaN + lời báo (kèm gợi ý khi "3.200" bị đọc là 3 200).
-        static double DocSo(string s, double min, double max, out string loi)
+        // Đọc ô theo donVi trong miền [min; max]; sai ⇒ NaN + lời báo (kèm gợi ý khi "3.200" bị đọc là 3 200).
+        static double DocSo(string s, string donVi, double min, double max, out string loi)
         {
-            loi = "";
-            double x = SoVn.DocSoNhap(s);
-            if (double.IsNaN(x)) { loi = "\"" + s + "\" không phải số (viết kiểu VN: 3,2)"; return double.NaN; }
+            double x = SoVn.DocO(s, donVi, out loi);
+            if (loi.Length > 0) return double.NaN;
             if (x < min || x > max)
             {
                 loi = "Ngoài miền [" + SoVn.VietGon(min, 3) + "; " + SoVn.VietGon(max, 3) + "]: \"" + s + "\" đọc là " + SoVn.VietGon(x, 3);
@@ -337,7 +336,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static double DocDn(string s, out string loi)
         {
             if (s.Length == 0) { loi = "Thiếu DN"; return double.NaN; }
-            double x = DocSo(s, DN_MIN, DN_MAX, out loi);
+            double x = DocSo(s, "mm", DN_MIN, DN_MAX, out loi);
             if (!double.IsNaN(x) && Math.Abs(x - Math.Round(x)) > 1e-9) { loi = "DN phải là số nguyên (mm)"; return double.NaN; }
             return x;
         }
@@ -522,7 +521,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             else
             {
-                x = DocSo(chu, CAO_MIN, CAO_MAX, out loi);
+                x = DocSo(chu, "m", CAO_MIN, CAO_MAX, out loi);
                 if (double.IsNaN(x)) { BaoSai(r.Cells[e.ColumnIndex], "Tầng " + t.Ten, loi); return; }
             }
             ToO(r.Cells[e.ColumnIndex], Color.Empty, "");
@@ -1056,13 +1055,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 bool ok = true;
                 double dn = DocDn(sDn, out loi);
                 if (double.IsNaN(dn)) { BaoSai(r.Cells[0], dong, loi); ok = false; } else ToO(r.Cells[0], Color.Empty, "");
-                double l = sL == "" ? double.NaN : DocSo(sL, 0, L_MAX, out loi);
+                double l = sL == "" ? double.NaN : DocSo(sL, "m", 0, L_MAX, out loi);
                 if (sL == "") loi = "Thiếu L";
                 if (double.IsNaN(l) || l <= 0) { BaoSai(r.Cells[1], dong, l <= 0 ? "L phải > 0" : loi); ok = false; } else ToO(r.Cells[1], Color.Empty, "");
                 double kt = double.NaN;
                 if (sKt != "")
                 {
-                    kt = DocSo(sKt, 1e-9, 1e12, out loi);
+                    kt = DocSo(sKt, "", 1e-9, 1e12, out loi);
                     if (double.IsNaN(kt)) { BaoSai(r.Cells[4], dong, loi); ok = false; } else ToO(r.Cells[4], Color.Empty, "");
                 }
                 if (!ok) { sai++; continue; }
