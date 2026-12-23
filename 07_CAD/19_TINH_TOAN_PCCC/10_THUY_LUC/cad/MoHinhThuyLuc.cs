@@ -462,6 +462,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     double g = Math.PI / 4 + j * Math.PI / 12, u = um + r * Math.Cos(g) + Math.Sign(Math.Round(Math.Cos(g), 6)) * w / 2, v = vm + r * Math.Sin(g);
                     double d = Cham(u, v, 0, w + 2 * c, ho + c) + r / (400 * c);
+                    if (d < tot && dich.Length == 2) // mũi tên không đè tên nút sát đích
+                    {
+                        double gm = Math.Atan2(v + ho / 2 - 1.75 * cao - vm, u - Math.Sign(u - um) * w / 2 - um);
+                        d += Cham(um + 2 * c * Math.Cos(gm), vm + 2 * c * Math.Sin(gm), gm, 3 * c, 0.8 * c) >= DAY ? 1 : 0;
+                    }
                     if (d < tot) { tot = d; ut = u; vt = v; }
                 }
             for (int i = 0; i < dong.Length; i++) Chu(ut - w / 2, vt + ho / 2 - (i + 0.5) * 1.8 * cao, cao, 0, -1, dong[i], "GHI_CHU", 7);
