@@ -13,7 +13,7 @@ $T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Sub
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -321,6 +321,21 @@ Kiem ($chu -match ': 1 block l.ng s.u h.n 4 t.ng') "AQM thiet bi long qua sau: c
 Kiem ($bg.Count -eq 2 -and $bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=0$' -and $kb.Count -eq 4 -and $kb[0] -match ' tren=-5 duoi=-8 cao=0.25 le=0.5 nen= ' -and $kb[1] -match ' nen=198,239,206 ') "AQM hai tu hai bo bang, ve o layout bi tu choi, bon bang o model con nguyen, chu 0,25 m, dong ket luan nen mau that (in monochrome.ctb khong den)" "$($bg -join '; ') / $($kb -join '; ')"
 }
 $env:TKPCCC_CAI_DAT = $null
+
+# ===== Lan 11: PCCC_TT_SODOBOM - ve, ve lai thay ban cu, quet lai khong nhan net so do la ong; chua co phien: bao va khong ve =====
+if (Can 'p') {
+$d13 = Chay 'p' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') +
+  @('PCCC_TT_SODOBOM', '200000,0', 'PCCC_TT_SODOBOM', '0,-20000', 'PCCC_TT_THUYLUC') + $giu)
+$q = Dong $d13 'QUET'; $k = Dong $d13 'KQ'; $sb = Dong $d13 'SODOBOM'
+if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
+  $a = Kq $k[0]; $ve = [int](Truong $sb[0] 've')
+  Kiem ($ve -gt 200 -and (Truong $sb[0] 'xoa') -eq '0' -and (Truong $sb[0] 'ra') -eq '2' -and [double](Truong $sb[0] 'q') -ge $a.qct -and [int](Truong $sb[0] 'dn_hut') -ge [int](Truong $sb[0] 'dn_day')) "P PCCC_TT_SODOBOM ve so do 2 truc (TL_VE_BOM_SO_TRUC mac dinh), Q bom >= Q_CT" $sb[0]
+  Kiem ([int](Truong $sb[1] 'xoa') -eq $ve -and [int](Truong $sb[1] 've') -eq $ve) "P ve lai: xoa het ban cu, ve lai du" $sb[1]
+  Kiem ($q[1] -eq $q[0] -and (Kq $k[1]).qct -eq $a.qct) "P quet lai co so do nam trong khung: khong nhan net so do" "$($q[0]) / $($q[1])"
+} else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }
+$d14 = Chay 'p0' @('PCCC_TT_SODOBOM') 'ch.a c. phi.n'
+Kiem ((Dong $d14 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
+}
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
 Write-Host "TAT CA DAT"
