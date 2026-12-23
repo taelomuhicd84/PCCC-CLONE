@@ -14,6 +14,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Mép vùng sát MẶT TƯỜNG phía phòng; làm gọn không lấp tường có hatch · 27/11, 02/12 (L1), 15/12 "không lấp. Lí do là vì nó là tường có nét hatch" · K `LamGonKhoi` · PV 68, 333, 667
 - Khấc đổi bề dày tường không phải đầu tường: không bắc cầu từ đó · 14/12, 16/12 · K `TuaMat`, `DauVui` · PV 61, 114
 - Bậc sâu, hốc tường, tường xiên, tường cong: giữ nguyên, không kẻ thẳng · 30/11 "phòng không vuông vức" · C `LamGonGoc` · PV 536, 540
+- Mây khoanh sửa đổi (REVCLOUD) không phải tường dù nằm layer tường · 23/12, Hoàng Anh 2 T1 · CÓ `MayKhoanh` (`NetHinh.cs`), in `net_hinh … may=N` · PV 303
 - Nội thất, thiết bị, thẻ, kích thước, nét Defpoints không bao phòng; block thiết bị vẫn lấy hatch và nét layer tường bên trong · 12/12, 16/12 · K `LopBoKhoi` · PV 16, 61, 99
 - Vách: vùng dừng ở mặt vách phía mình. Lan can: vùng chạm tới sảnh · 27/11 "khi nào đó là vách thì mới chạm tới mép vách, còn lan can thì chạm tới sảnh luôn" · C `LanCanKin`, K `Dai8a` · PV 688
 - Vách kính, cửa sổ giữa hai không gian là ranh; mép vùng ở mặt trong · 05/12 · K (≥ 3 nét song song) · PV 91, 264
@@ -126,9 +127,9 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 
 ## 17. Chọn cách nhận vùng theo từng bản vẽ (PV 240)
 - Không cách nào đúng cho mọi bản vẽ: plugin dựng CẢ HAI cách (khối cứng, cách cũ) rồi giữ một · 23/12, thứ tự do phiên điều phối đặt, người dùng chưa duyệt từng số · CÓ `RaiTuChon`, `ChonKhoi` (`Rai.cs`)
-- Thứ tự: cách có vùng; không xé vụn; ít tên phòng ngoài vùng; phủ thêm trên 10 % sàn; cùng số vùng mà khác chỗ thì giữ cách cũ; khác số vùng thì ít mảnh và ít phòng để trống hơn
+- Thứ tự: cách có vùng; không xé vụn; ít tên phòng ngoài vùng; phủ thêm trên 10 % sàn; cùng số vùng thì khối cứng, trừ khi có cách để trống một phòng thì giữ cách cũ (ban công để trống là đúng); khác số vùng thì ít mảnh và ít phòng để trống hơn
 - Chọn xong thì ghép từng cụm phòng theo cách kia khi chữ `S = … m²` hoặc tên phòng cho thấy cách kia đúng hơn; máy in `ghep_cum` · 23/12, số đo thật, người dùng chưa duyệt từng số · CÓ `GhepCum` (`Rai.cs`)
-- Soát trước ở hai danh sách máy in: `can_soat` (chỗ hai cách khác nhau), `ten_khong_vung` (tên phòng chưa có vùng)
+- Soát trước ở hai danh sách máy in: `can_soat` (chỗ hai cách khác nhau, phòng bị bỏ trống một phần), `ten_khong_vung` (tên phòng chưa có vùng)
 - Đổi tay: `"cach":"khoi"` / `"cu"` trong spec, từ khoá `Doicach` của `PCCC_RAI`, cài đặt `cach_vung`
 - Nợ: khung lớn quá 30 giây thì lấy cách cũ, không có `can_soat`; nhà phố quét riêng tầng 1 có thể lấy khối cứng, sót dải trước cửa hai cánh
 

@@ -12,6 +12,32 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
+        /// Mây khoanh vùng sửa đổi (REVCLOUD) theo hình: từ 8 đoạn cung 110° cùng chiều (REVCLOUD luôn vẽ cung 110°, bulge tan 27,5° = 0,5206), chiếm từ 80 % số đoạn, quá nửa số đỉnh nối hai cung gãy tiếp tuyến ≥ 45° (mũi nhọn).
+        /// Tường cong ghép nhiều cung tiếp tuyến liền, lan can vỏ sò, tường hốc vòm, tường cọc nhồi (cung khác 110°) nên không dính. Hoàng Anh 2 T1: mây layer "01 - TUONG" chắn hành lang 33 m², cắt chéo sảnh.
+        /// shortcut: block tỉ lệ X khác Y bị Explode thành elip nên cách cũ không nhận ra mây bên trong; gặp bản vẽ thật thì đọc polyline từ BlockTableRecord.
+        static bool MayKhoanh(Polyline pl)
+        {
+            int nv = pl.NumberOfVertices, so = pl.Closed ? nv : nv - 1;
+            if (so < 8) return false;
+            List<double[]> d = new List<double[]>(); // phương dây cung, nửa góc ở tâm (dấu theo bulge, 0 = đoạn thẳng)
+            for (int i = 0; i < so; i++)
+            {
+                Vector2d v = pl.GetPoint2dAt((i + 1) % nv) - pl.GetPoint2dAt(i);
+                if (v.Length > 1e-9) d.Add(new[] { v.Angle, 2 * Math.Atan(pl.GetBulgeAt(i)) }); // đỉnh trùng: không phải đoạn
+            }
+            int trai = d.Count(x => Math.Abs(Math.Tan(x[1] / 2) - 0.5206) < 0.005), phai = d.Count(x => Math.Abs(Math.Tan(x[1] / 2) + 0.5206) < 0.005);
+            if (Math.Max(trai, phai) < 8 || Math.Max(trai, phai) < 0.8 * d.Count) return false;
+            int noi = 0, gay = 0;
+            for (int i = pl.Closed ? 0 : 1; i < d.Count; i++)
+            {
+                double[] a = d[(i + d.Count - 1) % d.Count], b = d[i];
+                if (Math.Abs(a[1]) <= 1e-6 || Math.Abs(b[1]) <= 1e-6) continue;
+                noi++;
+                if (Math.Abs(Math.IEEERemainder(b[0] - b[1] - a[0] - a[1], 2 * Math.PI)) >= Math.PI / 4) gay++;
+            }
+            return 2 * gay > noi;
+        }
+
         /// Block chú thích theo hình (D10): 1 = bóng trục (vòng 0,2–1 m, không hatch, mọi nét khác trong 2,2 r quanh tâm, có chữ hoặc vạch thò ra ngoài vòng);
         /// 2 = thẻ / ký hiệu (có WIPEOUT, cỡ ≤ 3 m; hoặc có chữ, cỡ ≤ 2 m, không cung cánh cửa, không ô cột 4 cạnh 0,15–1 m); 0 = không phải.
         /// Cỡ = hộp bao các đối tượng thấy được trừ LEADER.

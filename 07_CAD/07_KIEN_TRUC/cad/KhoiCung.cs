@@ -1113,6 +1113,7 @@ namespace TKPCCC
                 if (h != null) { GomHatchKhoi(n, h, xf); continue; }
                 if (trongNoiThat && !LopTuong(lop)) continue;
                 Polyline pl = e as Polyline;
+                if (pl != null && MayKhoanh(pl)) continue; // mây khoanh sửa đổi (NetHinh.cs); số đã bỏ in ở net_hinh (ThuNet đọc cùng nguồn)
                 if (pl != null) { GomPlKhoi(n, pl, xf, NetDutKhoi(n, e, lop), LopTuong(lop)); continue; }
                 Line ln = e as Line;
                 if (ln != null) { (NetDutKhoi(n, e, lop) ? n.NetDut : n.Net).Add(new[] { P2K(ln.StartPoint, xf), P2K(ln.EndPoint, xf) }); continue; }
