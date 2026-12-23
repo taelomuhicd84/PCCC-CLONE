@@ -191,3 +191,10 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
   `chay_thu` đúng 6 LOI có sẵn (báo cháy); `kiem_lien_ket` 12 lỗi đều skill phiên khác (`tkpccc-chon-vung` 10, `tkpccc-hsnt` 2).
 - Chưa có ca thử: nhánh > 16 tổ hợp; lần 2 tìm điểm vào (cho vào S tại đầu phun); tủ gắn trên hai nửa của khối nằm dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi`
   (UI chỉ đọc `CachGiai`); chưa thử bản vẽ thật. Review `cad-review` để cuối đợt C (sau C5).
+
+## 2026-12-23 (máy ADMIN) — 13/01 cột áp quạt hút khói: bảng tính Excel theo mẫu người dùng
+- Người dùng giao: lập hạng mục tính cột áp trong hạng mục hút khói, bảng Excel giữ nguyên công thức và hình thức như file mẫu gửi kèm; plugin làm sau.
+- Làm: `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/BANG_TINH_COT_AP_QUAT.xlsx`, sửa thẳng XML của mẫu (thư viện `openpyxl` làm mất 6 ô chữ công thức). Khác mẫu 5 chỗ, ghi ở `README.md` cùng thư mục.
+- Kiểm: 135 công thức trùng mẫu, Excel tính lại không lỗi, U44 = 495,08 Pa trùng số tính độc lập; đổi ô nhập thì kết quả đổi đúng; in A4 ra 2 trang (mẫu ở 66 % ra 4 trang; 59 % là mức lớn nhất còn vừa).
+- Hai agent soát độc lập (so gói file với mẫu; tính lại và soát README): file không lệch mẫu ngoài 5 chỗ đã khai, README sửa theo 5 góp ý. Không chạy `chay_thu`, `thu_mcp` vì không sửa mã.
+- Không sửa lỗi của mẫu (người dùng dặn giữ nguyên công thức): 8 chỗ cần chốt ghi ở `README.md` cùng thư mục.
