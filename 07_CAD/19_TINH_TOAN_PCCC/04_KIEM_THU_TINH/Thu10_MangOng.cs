@@ -1668,8 +1668,8 @@ public class Thu10_MangOng
         {
             DauVaoMang dv = DvTd(null, 60, 5); dv.Q1 = double.NaN; kq = Tinh(HaiTangOd(65, 50), dv, out m);
             k.Dung("G9n chon (a): khong lan canh bao cua (b)", kq.Loi.Count == 0 && m.Nut[kq.DauChuDao].Tang == 0 && !CoChu(kq.CanhBao, "tạm 3 m"), Loi(kq) + string.Join(" | ", kq.CanhBao.ToArray()));
-            dv = DvTd(null, 60, 5); dv.Q1 = double.NaN; kq = Tinh(HaiTangOd(100, 25), dv, out m); double qa = 0; foreach (string s in kq.PhuongAnDauChuDao) if (s.StartsWith("(a)")) qa = SoVn.DocSoNhap(s.Substring(s.IndexOf("Qbom = ") + 7).Replace(" l/s", ""));
-            k.Dung("G9n chon (b): con canh bao cua (b), Qbom va be theo (a)", kq.Loi.Count == 0 && m.Nut[kq.DauChuDao].Tang == 1 && CoChu(kq.CanhBao, "tạm 3 m") && kq.Qbom > 1.5 * kq.Qct && Math.Abs(kq.Qbom - qa) <= 6e-4 && Math.Abs(kq.WBe - 3.6 * kq.Qbom) <= 1e-9,
+            dv = DvTd(null, 60, 5); dv.Q1 = double.NaN; kq = Tinh(HaiTangOd(100, 25), dv, out m); double qa = 0; foreach (string s in kq.PhuongAnDauChuDao) if (s.StartsWith("(a)") || s.StartsWith("(c)")) qa = Math.Max(qa, SoVn.DocSoNhap(s.Substring(s.IndexOf("Qbom = ") + 7).Replace(" l/s", "")));
+            k.Dung("G9n chon (b): con canh bao cua (b), Qbom va be theo phuong an Q lon nhat", kq.Loi.Count == 0 && m.Nut[kq.DauChuDao].Tang == 1 && CoChu(kq.CanhBao, "tạm 3 m") && kq.Qbom > 1.5 * kq.Qct && Math.Abs(kq.Qbom - qa) <= 6e-4 && Math.Abs(kq.WBe - 3.6 * kq.Qbom) <= 1e-9,
                 Loi(kq) + ThuKiem.In(kq.Qbom) + " / " + ThuKiem.In(qa) + " W " + ThuKiem.In(kq.WBe) + " " + string.Join(" | ", kq.CanhBao.ToArray()));
             if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null); BuocTinh qb = kq.Loi.Count == 0 ? Buoc(kq, "Lưu lượng bơm") : null;
             k.Dung("G9n chon (b): thuyet minh noi Qbom lay cua phuong an khac", qb != null && qb.ThaySo.Contains("phương án khác") && qb.KetQua == SoVn.Viet(kq.Qbom, 3), qb == null ? "" : qb.ThaySo);
@@ -2182,11 +2182,12 @@ public class Thu10_MangOng
         });
         ca("dau ngoai duong chinh co hai duong ve nguon: xep theo cho re gan dau chu dao, ke ca nha lat guong", delegate
         {
+            // ba nhánh 1 đầu khác phương: không có hai nhánh nào cạnh nhau ⇒ a_d tạm 3 m, mỗi ô 9 m²: S = 15 lấy đúng 2 đầu
             foreach (int h in new int[] { 1, -1 })
             {
                 B b = new B(); b.Nguon(-2 * h, 0, 0); double[] x = { -2, 2, 3.5, 5, 14 }; for (int t = 0; t + 1 < x.Length; t++) b.Ong(0, x[t] * h, 0, x[t + 1] * h, 0, 65); b.Ong(0, 2 * h, 0, 2 * h, 5, 50); b.Ong(0, 2 * h, 5, 5 * h, 5, 50); b.Ong(0, 5 * h, 5, 5 * h, 0, 50);
                 b.Chuoi(0, 14 * h, 0, h, 0, new double[] { 1.5 }, new int[] { 32 }, null); b.Chuoi(0, 5 * h, 5, 0, 1, new double[] { 1.5 }, new int[] { 25 }, null); b.Chuoi(0, 3.5 * h, 0, 0, -1, new double[] { 1.5 }, new int[] { 25 }, null);
-                MangOng m; KetQuaMang kq = Tinh(b, DvTd(null, 20, 1), out m); if (kq.Loi.Count > 0) return Loi(kq); if (kq.N != 2 || !kq.DauHoatDong.Contains(NutTai(m, 5 * h, 6.5, 0))) return "lật " + h + ": " + kq.N + " đầu, không có đầu rẽ tại x = 5";
+                MangOng m; KetQuaMang kq = Tinh(b, DvTd(null, 15, 1), out m); if (kq.Loi.Count > 0) return Loi(kq); if (kq.N != 2 || !kq.DauHoatDong.Contains(NutTai(m, 5 * h, 6.5, 0))) return "lật " + h + ": " + kq.N + " đầu, không có đầu rẽ tại x = 5";
             }
             return "";
         });
@@ -2843,6 +2844,7 @@ public class Thu10_MangOng
         });
         ca("vung tu dong, nhanh ca hai phia vong (toi 4 dau ngang nhau): PB lon nhat cua moi cach lay, 8 huong nhu nhau", delegate
         {
+            GiaiMang.VungMax = 0; try {      // vét cạn chỉ cho vùng lấy từ đầu xa nhất: tắt vùng (c)
             int[] lech = new int[5];
             for (int hat = 0; hat < 80; hat++)
             {
@@ -2851,9 +2853,11 @@ public class Thu10_MangOng
                 if (s != "") return "hạt " + hat + ": " + s; if (ra[2] > 0 && ra[1] - ra[0] > 1e-6) lech[(int)ra[2]]++;
             }
             return lech[2] > 0 && lech[3] > 0 && lech[4] > 0 ? "" : "số ca có nhóm 2, 3, 4 đầu mà PB các cách lấy khác nhau: " + lech[2] + " " + lech[3] + " " + lech[4];
+            } finally { GiaiMang.VungMax = 120; }
         });
         ca("noi vung vi thieu Q, dau ngang nhau: PB, Qbom lon nhat qua MOI chuoi lay (vet can: xoa bot dau roi tinh ca nha), 8 huong nhu nhau", delegate
         {
+            GiaiMang.VungMax = 0; try {      // vét cạn chỉ cho vùng lấy từ đầu xa nhất: tắt vùng (c)
             int noi = 0, ba = 0;
             for (int hat = 0; hat < 60; hat++)
             {
@@ -2893,6 +2897,7 @@ public class Thu10_MangOng
                 if (!(Math.Abs(k0.PB / pb - 1) <= 1e-9) || !(Math.Abs(k0.Qbom / qb - 1) <= 1e-9)) return "hạt " + hat + ": PB " + k0.PB + ", vét cạn " + pb + "; Qbom " + k0.Qbom + ", vét cạn " + qb;
             }
             return noi > 20 && ba > 20 ? "" : "số nhà phải nới vùng " + noi + ", có nhóm từ 3 đầu " + ba;
+            } finally { GiaiMang.VungMax = 120; }
         });
         ca("moi nhanh mot dau (khong cap dau nao ke doc nhanh): khoang hai nhanh do vuong goc voi ong noi vao dau, khong theo truc X ban ve", delegate
         {

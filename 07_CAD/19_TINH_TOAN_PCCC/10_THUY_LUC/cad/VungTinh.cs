@@ -144,7 +144,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // {a_n, a_d, gocRad}: a_n = trung vị bước giữa hai đầu kề nối thẳng qua ống (không qua đầu khác) dọc nhánh — đầu nối nhánh bằng
-        // ống ngắn (arm-over) ghép cặp qua nút rẽ của ống ngắn; a_d = trung vị khoảng cách vuông góc giữa hai nhánh kề; gocRad = hướng trội
+        // ống ngắn (arm-over) ghép cặp qua nút rẽ của ống ngắn; a_d = trung vị khoảng cách vuông góc giữa hai nhánh NẰM CẠNH NHAU (KheNhanh); gocRad = hướng trội
         // của nhánh; thiếu ⇒ 3 m (quy ước plugin) + canhBao (chỉ vùng TuDong cần: Stt, Ω dùng a_n·a_d; đa giác / Chọn chỉ hiện số)
         public static double[] BuocDau(MangOng m, List<int> dau) { string cb; return BuocDau(m, dau, out cb); }
 
@@ -155,7 +155,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             CapKe(m, dau, out cap, out kc);
             double goc = HuongTroi(m, dau, cap);
             double an = kc.Count > 0 ? TrungVi(kc) : TriSoTl.BUOC_MAC_DINH;
-            List<double> khe = KheNhanh(m, dau, cap, goc, null);
+            List<double> khe = KheNhanh(m, dau, cap, goc, an, null);
             double ad = khe.Count > 0 ? TrungVi(khe) : TriSoTl.BUOC_MAC_DINH;
             if (m != null && dau != null && dau.Count >= 2 && (kc.Count == 0 || khe.Count == 0))
             {
@@ -175,7 +175,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
             List<string[]> dai = new List<string[]>();
-            List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, dau, cap), dai);
+            List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, dau, cap), TriSoTl.BUOC_MAC_DINH, dai);
             for (int i = 0; i < khe.Count; i++)
                 if (khe[i] > lMax + TriSoTl.HOA || khe[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(dai[i][0] + "–" + dai[i][1] + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
@@ -351,36 +351,51 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return g;
         }
 
-        // khoảng vuông góc giữa hai nhánh kề (nhánh = nhóm đầu nối bởi cặp kề); khe < 0,1 m coi là cùng đường (hai phía chữ T)
-        static List<double> KheNhanh(MangOng m, List<int> dau, List<int[]> cap, double goc, List<string[]> dai)
+        // Khoảng vuông góc từ mỗi khoảng đầu trên nhánh sang nhánh song song GẦN NHẤT ở từng phía mà hình chiếu dọc nhánh phủ nhau (mỗi khoảng đầu một số ⇒ trung vị tự theo số đầu); < 0,1 m là cùng đường.
+        // Chiếu chung mọi nhánh lên một phương thì nhánh phía kia ống chính, phòng khác, nhánh cụt xen giữa làm a_d nhỏ hơn thật ⇒ Ω, q1, PB thấp: KHÔNG an toàn.
+        // Khe > 6 m, hoặc > 4,5 m và hơn 1,5 lần khe phía kia, là sang phòng khác, không phải bước nhánh (quy ước plugin).
+        // Nhánh 1 đầu chỉ dùng khi không còn gì khác. dai != null (K13): mọi cặp nhánh, kể cả nhánh 1 đầu, mỗi cặp một dòng
+        static List<double> KheNhanh(MangOng m, List<int> dau, List<int[]> cap, double goc, double an, List<string[]> dai)
         {
             List<double> kq = new List<double>();
             if (dau == null || dau.Count == 0) return kq;
             Dictionary<int, int> me = new Dictionary<int, int>();
             foreach (int h in dau) me[h] = h;
-            foreach (int[] c in cap) { int a = Goc(me, c[0]), b = Goc(me, c[1]); if (a != b) me[a] = b; }
-            Dictionary<int, double[]> tam = new Dictionary<int, double[]>();
-            foreach (int h in dau)
+            HashSet<int> coCap = new HashSet<int>(); List<double[]> ds = new List<double[]>();     // {x, y giữa khoảng; hướng; nửa dài; đầu}
+            foreach (int[] c in cap)
             {
-                int r = Goc(me, h);
-                double[] t;
-                if (!tam.TryGetValue(r, out t)) { t = new double[3]; tam[r] = t; }
-                t[0] += m.Nut[h].X; t[1] += m.Nut[h].Y; t[2] += 1;
+                NutMang p = m.Nut[c[0]], q = m.Nut[c[1]]; double l = Math.Sqrt(Sq(p.X - q.X) + Sq(p.Y - q.Y));
+                int a = Goc(me, c[0]), b = Goc(me, c[1]); if (a != b) me[a] = b;
+                coCap.Add(c[0]); coCap.Add(c[1]);
+                if (l > 0.1) ds.Add(new double[] { (p.X + q.X) / 2, (p.Y + q.Y) / 2, (q.X - p.X) / l, (q.Y - p.Y) / l, l / 2, c[0] });
             }
-            double nx = -Math.Sin(goc), ny = Math.Cos(goc);
-            List<double[]> lech = new List<double[]>();
-            foreach (KeyValuePair<int, double[]> kv in tam)
-                lech.Add(new double[] { (kv.Value[0] * nx + kv.Value[1] * ny) / kv.Value[2], kv.Key });
-            lech.Sort(delegate(double[] a, double[] b) { return a[0].CompareTo(b[0]); });
-            for (int i = 0; i + 1 < lech.Count; i++)
+            HashSet<string> daKe = new HashSet<string>();
+            for (int lan = dai != null ? 1 : 0; lan < 2 && kq.Count == 0; lan++)
             {
-                double k = lech[i + 1][0] - lech[i][0];
-                if (k < 0.1) continue;
-                kq.Add(k);
-                if (dai != null) dai.Add(new string[] { m.Nut[(int)lech[i][1]].Handle, m.Nut[(int)lech[i + 1][1]].Handle });
+                if (lan == 1) foreach (int h in me.Keys) if (!coCap.Contains(h)) ds.Add(new double[] { m.Nut[h].X, m.Nut[h].Y, Math.Cos(goc), Math.Sin(goc), an / 2, h });
+                foreach (double[] a in ds)
+                {
+                    double[] gan = { double.PositiveInfinity, double.PositiveInfinity }; int[] kia = new int[2];
+                    foreach (double[] b in ds)
+                    {
+                        double dx = b[0] - a[0], dy = b[1] - a[1], v = a[2] * dy - a[3] * dx; int phia = v > 0 ? 1 : 0;
+                        if (Math.Abs(v) < 0.1 || Math.Abs(v) >= gan[phia] || Math.Abs(a[2] * dx + a[3] * dy) > a[4] + b[4] - 0.1
+                            || Math.Abs(a[2] * b[3] - a[3] * b[2]) > LECH_SONG_SONG || m.Nut[(int)a[5]].Tang != m.Nut[(int)b[5]].Tang) continue;
+                        gan[phia] = Math.Abs(v); kia[phia] = (int)b[5];
+                    }
+                    for (int t = 0; t < 2; t++)
+                    {
+                        if (double.IsInfinity(gan[t])) continue;
+                        if (dai == null) { if (gan[t] <= 2 * TriSoTl.BUOC_MAC_DINH && gan[t] <= Math.Max(1.5 * gan[1 - t], 1.5 * TriSoTl.BUOC_MAC_DINH)) kq.Add(gan[t]); continue; }
+                        int r1 = Goc(me, (int)a[5]), r2 = Goc(me, kia[t]);
+                        if (!daKe.Add(Math.Min(r1, r2) + " " + Math.Max(r1, r2) + " " + Math.Round(gan[t], 1))) continue;
+                        kq.Add(gan[t]); dai.Add(new string[] { m.Nut[(int)a[5]].Handle, m.Nut[kia[t]].Handle });
+                    }
+                }
             }
             return kq;
         }
+        const double LECH_SONG_SONG = 0.1736;   // sin 10°: hai nhánh lệch hướng không quá mức này là song song (quy ước plugin)
 
         static int Goc(Dictionary<int, int> me, int x) { while (me[x] != x) { me[x] = me[me[x]]; x = me[x]; } return x; }
 
