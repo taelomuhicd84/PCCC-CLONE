@@ -6,14 +6,14 @@ Chốt 01/12 13:40 sau khảo sát (`khao_sat/A…C4`). Yêu cầu và 5 lưu ý
 | Bước | Việc | Ai | Xong khi |
 |---|---|---|---|
 | 0 | Khảo sát 6 báo cáo `khao_sat/` | xong 01/12 | A kiến trúc, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình, C4 điện |
-| 1F | Khung chung `05_NEN_TANG_TINH` + test `04_KIEM_THU_TINH` + phép tính mẫu 16 (ắc quy) chạy trọn | `cad-lap-trinh` → `cad-review` → sửa | quét → tính → bảng → thuyết minh → nút ? chạy với 16; test đạt |
+| 1F | Khung chung `05_NEN_TANG_TINH` + test `04_KIEM_THU_TINH` + phép tính đầu tiên | XONG 18/12 bằng phép tính 10 (người dùng 07/12 đổi thứ tự: thủy lực + sơ đồ không gian làm trước); sửa theo review tới 23/12 (đợt D) | thiết kế thật: `KE_HOACH_THUY_LUC.md` |
 | 1K | Chép NGUYÊN VĂN tri thức còn thiếu vào `01_TRI_THUC/` gốc (song song 1F, cây chính) | agent thường (có MCP fp) | K1 TCVN 7336:2021; K2 QCVN 06 PL C, E, D + 3.1.10, 3.4.8, 3.4.10; K3 TCVN 5687:2024 PL H, G.7, mục 7 + công thức EN 12101-6, ASHRAE; K4 TCVN 13456:2022 + sửa C.2 TCVN 7568-14 |
-| 2 | 12 phép tính còn lại, mỗi phép tính một chuỗi: tri thức `01_TRI_THUC_TINH/NN.md` → mã → review → sửa | agent thường → `cad-lap-trinh` → `cad-review` → `cad-lap-trinh` | mỗi phép tính có ca thử có đáp số, `thu_tinh_toan.ps1` + `bien_dich_thu.ps1` đạt |
+| 2 (ĐANG LÀM, kế: 16) | 12 phép tính còn lại, làm TỪNG phép tính một, mỗi phép tính một chuỗi: tri thức `01_TRI_THUC_TINH/NN.md` → mã → review → sửa | agent thường → `cad-lap-trinh` → `cad-review` → `cad-lap-trinh` | mỗi phép tính có ca thử có đáp số, `thu_tinh_toan.ps1` + `bien_dich_thu.ps1` đạt |
 | 3 | Tích hợp: lệnh vào `DS_LENH` (`Lenh.cs`), `PackageContents.xml`, nút mở trên palette chính (`BangChinh.cs`), `build.bat` chép `01_TRI_THUC_TINH` + `03_DU_LIEU_TINH` vào bundle, `HUONG_DAN_SU_DUNG.md`, `chay_thu.ps1` gọi test tính toán, `02_LUAT_TINH/LUAT.md`, skill `tkpccc-tinh-toan-pccc` | `cad-lap-trinh` + `cad-review` | `chay_thu.ps1`, `thu_mcp.ps1` TAT CA DAT; merge `main` (sau khi phiên báo cháy commit) |
 
 Script workflow từng bước lưu ở `workflow/` (phiên nào cũng chạy được: `Workflow({scriptPath: "<đường dẫn tuyệt đối>"})`).
 
-## Thiết kế khung chung (05_NEN_TANG_TINH) — chốt
+## Thiết kế khung chung (05_NEN_TANG_TINH) — chốt 01/12, khung thật khác vài chỗ: theo mã `05_NEN_TANG_TINH` và phép tính 10
 - Mỗi phép tính = lớp con của `PhepTinh` (namespace `TKPCCC.TinhToan`): số, mã, tên, file tri thức; `ThamSoMacDinh()` (tham số đơn + bảng tham số, mỗi tham số
   có mã, tên, ký hiệu, đơn vị, giá trị, nguồn Bản vẽ / Nhập / Mặc định, căn cứ); `Tinh()` thuần toán → `KetQuaTinh` (các bước: công thức, số thay vào, kết
   quả, căn cứ; các phép kiểm ĐẠT / KHÔNG ĐẠT; lưới mô phỏng; đồ thị; kết luận). Khung tìm lớp con bằng phản chiếu: thêm phép tính không sửa file chung.

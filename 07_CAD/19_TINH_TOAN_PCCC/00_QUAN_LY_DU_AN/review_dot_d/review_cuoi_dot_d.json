@@ -1,0 +1,827 @@
+{
+ "kq": [
+  {
+   "goc": "A",
+   "r": {
+    "findings": [
+     {
+      "ma": "A-1",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:799-808, 924-942 (câu tài liệu: 01_TRI_THUC_TINH\\10_THUY_LUC.md:278-284)",
+      "mo_ta": "Phân xử hoà của D1g không nhìn SỐ ĐẦU PHUN, nên nhà đối xứng về vị trí nhánh nhưng số đầu hai bên lệch thì chỉ XOAY cả bản vẽ là PB đổi. Vòng đơn: hai khe dài nhất bằng nhau (cùng tổn thất, cùng chiều dài nhánh cụt) thì giữ khe gặp trước theo chiều đánh số. Nhiều vòng: TrucHoa lấy trọng tâm điểm rẽ không nhân số đầu, `ben` tính theo chiều dài ống, nên nhà đối xứng rơi về trục bản vẽ (c = +0,618). Tài liệu dòng 280 nói \"dời, xoay hay lật gương cả bản vẽ đều không đổi kết quả\", dòng 284 nói \"Vùng đa giác ... không lệch lượt nào\"; không có ngoại lệ nào cho việc xoay. Hiện tượng có từ trước D1g (vòng đơn 132/200 bộ tải, sau D1g 130/200; 2 vòng 145 xuống 44): D1g nhằm sửa mà chưa hết, còn câu tài liệu là của D1g. Bộ quét của D1g (VongDeu, LuoiDeu) mỗi nút tối đa 1 đầu nên không gặp. Hầu hết các bản đều cao hơn giải mạng (thiên an toàn), trừ ví dụ 4×2 ô ở phần bằng chứng.",
+      "dau_vao": "Nhà 24×12 m, vòng DN65, nguồn giữa cạnh dài dưới (ống cấp DN100 dài 5 m), nhánh tại x = 2, 6, 10, 14, 18, 22 m trên hai cạnh dài; số đầu cạnh dưới 2,0,2,2,2,2, cạnh trên 2,2,2,2,1,1; K 5,6 gpm, q1 1,2 l/s, vùng đa giác cả nhà (20 đầu), không tủ, cách ½ Q. Tính ở góc 0, rồi xoay cả bản vẽ 135° hoặc 180°.",
+      "bang_chung": "Chạy lại trên mã hiện tại: góc 0 PB 0,25421, Qbom 30,504; xoay 135° và 180° PB 0,28887, Qbom 31,309 (+13,6 %); giải mạng cả ba bản 0,15092. Quét 200 bộ tải, CHỈ xoay: vòng đơn đổi 130/200 (tới 13,6 % DN65, 7,1 % DN80, 2,1 % DN100); hai vòng 24×16 m đổi 44/200 (tới 42,9 % DN65, 23,1 % DN80, 7,6 % DN100). Lật gương vòng đơn: 249/400 lượt; 2–4 vòng không tủ: 12–19 % số bộ tải, tới 77 % ở DN65, 45 % ở DN80, 16,5 % ở DN100. Nguồn ở góc, nhà xoay, chỉ cắt đôi hai ống kề nguồn: 288/3 960 lượt đổi, tới 43 % (DN40, 320°, tải 1,3,4: 0,33111 / 0,23163, giải mạng 0,18318). Có bản thấp hơn giải mạng 5,6 %: vòng 4×2 ô 4 m DN40, tải 1,2,4: 0,16298 so với giải mạng 0,17262, bản lật 0,22664. Ngoại lệ ghi \"có tủ họng ở một bên ... nhiều nhất 1,7 %\": đo được 27,5 % (lưới 4×3 ô 6 m DN50, tủ ở góc: 1,54096 / 1,11758), và 14/2 985 lưới đổi khi chỉ xoay + cắt khúc, không lật.",
+      "cach_sua": "Đã thử trên bản chép ngoài repo: (a) vòng đơn hoà thì so tổn thất ước của hai nhánh cụt còn lại với Q tỉ lệ ΣK phía sau (Σa·(ΣK)²), giữ bên lớn hơn; (b) TrucHoa nhân ΣK vào trọng tâm và vào `ben`. Kết quả: xoay 130/200 còn 1/200 (0,0 %), 44/200 còn 0; lật 249/400 còn 3/400 (≤ 0,2 %); cắt khúc còn 0; nhiều vòng không tủ còn 0; 1 782 ca thử thuần vẫn đạt. Còn sót nhà có tủ một bên 1–10/150. Thêm ca vào nhóm G9q có số đầu hai bên lệch nhau. Nếu không sửa mã thì sửa câu tài liệu dòng 280–284 cho đúng số đo.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "A-2",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\VungTinh.cs:41 (gọi từ GiaiMang.cs:349; tài liệu 10_THUY_LUC.md:280, 283)",
+      "mo_ta": "Vùng TỰ ĐỘNG (mặc định): khi đầu cuối cùng của vùng hoà với đầu đối xứng ở phía bên kia, ThuTuC07 phân xử bằng chỉ số nút (`return s != 0 ? s : a.CompareTo(b);`), mà chỉ số nút theo toạ độ. Xoay cả bản vẽ 180° thì vùng nhận đầu khác và PB khác; plugin không thử cả hai để lấy phía bất lợi (TuDongHoa chỉ thử các đầu CHỦ ĐẠO hoà nhau). Tài liệu chỉ ghi ngoại lệ lật gương khi vùng có 1–2 đầu. Phép phân xử này có từ trước đợt D (đã có ở 673630f); câu tài liệu là của D1g và D4.",
+      "dau_vao": "Nhà 16×20 m, vòng DN80, nguồn giữa cạnh dưới, nhánh tại x = 1,6; 4,8; 8; 11,2; 14,4 m trên hai cạnh, mỗi nhánh 3 đầu, riêng nhánh dưới x = 1,6 không có đầu; S 180 m², vùng tự động, không tủ, cách ½ Q. Tính ở góc 0, rồi xoay cả bản vẽ 180°.",
+      "bang_chung": "Góc 0 và 90°: PB 0,25838; góc 180°, 270° và bản lật gương: PB 0,35547 (+37,6 %). Cả hai bản N = 19 đầu, Stt 182,4 m², giải mạng 0,1528 / 0,1530. Đầu thứ 19 là (4,8; 1,5) hoặc (11,2; 1,5). Cùng nhà với DN100: 0,15361 / 0,17440 (+13,5 %), K19 báo Đạt ở cả hai bản nên không có cảnh báo nào. Ví dụ hai: nhà 22,4×20 m DN65, S 120 m², nhánh trên x = 17,6 không có đầu, 13 đầu: 0,24251 / 0,26178. Quét 150 nhà mỗi mức S, số nhà đổi PB khi xoay 180°: S 60: 7; S 90: 4; S 120: 14 (tới 7,9 %); S 180: 26 (5 nhà do A-1; tới 59,7 % ở DN65); S 240: 42 (16 nhà do A-1; tới 20,8 %). Mạng cây không tủ: 0/200.",
+      "cach_sua": "Khi đầu thứ n và n+1 của vùng hoà nhau thì tính cả hai thứ tự (chỉ số xuôi và ngược), lấy phương án NangHon, Qbom qua LayQLonHon, giống cách TuDongHoa đang làm với các đầu chủ đạo hoà nhau. Đã thử cùng cách sửa A-1 trên bản chép ngoài repo: còn 0/150 ở S 60, 90, 120; 1/150 ở S 180; 2/150 ở S 240 (≤ 0,4 %); 1 782 ca thử thuần vẫn đạt. Nếu không sửa thì thêm ngoại lệ này vào 10_THUY_LUC.md.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "A-3",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:1833 (do GiaiLuoi.cs:36-38, 271)",
+      "mo_ta": "Hồi quy của 7fd2345: chọn \"Giải mạng mọi trường hợp\" với vòng DN250 / DN300 có đoạn ống ngắn (tê hai phía lệch nhau 0,06–0,5 m) thì cả bản tính bị LỖI CHẶN; ở cách ½ Q thì K19 thành \"không đối chiếu được\". Nhánh `tuyen` mới của GGA tính ΔH = ½·G_TUYEN·Q cho đoạn 2a|Q| < 1e-8, lệch tới 9,24e-9 MPa mỗi đoạn so với a·Q²; phép kiểm đồng nhất thức PB ở dòng 1833 lại cộng a·Q² dọc đường với ngưỡng 1e-9 nên báo sai. Số của bộ giải là đúng, chỉ phép kiểm quá chặt.",
+      "dau_vao": "Ví dụ 1: vòng 96×24 m DN300 thép hàn điện, nhánh hai phía lệch nhau 0,1 m, 2 đầu mỗi nhánh, K 8 gpm, q1 1,9 l/s, vùng đa giác x 39,2…51,2 m, chọn \"Giải mạng mọi trường hợp\". Ví dụ 2: vòng 72×24 m DN250, lệch 0,1 m, 1 đầu mỗi nhánh, nguồn giữa cạnh dài, vùng x 39,2…48,2 m.",
+      "bang_chung": "Ví dụ 1: \"lỗi nội bộ: đồng nhất thức PB lệch -5.64E-007\"; ví dụ 2: \"lỗi nội bộ: đồng nhất thức PB lệch -1.59E-007\". 6 000 vòng ngẫu nhiên: DN300 lỗi 92/1 499, DN250 10/1 500, DN200 và DN150 0. Bộ 3 000 vòng DN250/300: mã hiện tại 94 lỗi, GGA trước D3 chỉ 2 lỗi (\"GGA không hội tụ\"). Nới ngưỡng phép kiểm: 0 lỗi, PB lệch bản GGA cũ ≤ 6,9e-7 MPa. K19 không đối chiếu được: 121/8 000 lượt ½ Q với DN200–300. Các ca G9r về GGA chỉ thử riêng GiaiLuoi, không đi qua bước cộng PB nên không thấy.",
+      "cach_sua": "Trong phép kiểm, cộng ΔH thật của bộ giải dọc đường thay cho a·Q², hoặc khi giải mạng thì đặt dung sai 1e-9 + ½·G_TUYEN·Σ|Q| của các đoạn trên đường. Thêm một ca thử tính trọn mạng (không chỉ GiaiLuoi) với vòng DN300 có tê lệch 0,1 m.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "A-4",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\DungDoThi.cs:783",
+      "mo_ta": "Nguồn họng bấm vào GIỮA ống (không trùng đầu ống) và bản vẽ có từ 2 mạch họng riêng trở lên: vòng lặp cho mạch thứ nhất đã chèn nút mới vào ống, nên ở mạch thứ hai `thu` lớn hơn độ dài mảng `tp` và `tp[thu]` ném lỗi vượt mảng. Cả bản tính hỏng, kể cả phần sprinkler, kèm thông báo chỉ sai chỗ. Vòng lặp phía dưới (dòng 791) đã có chặn `tp.Length <= i`, dòng 783 thì không. Mã có từ 1b904b7 (08/12).",
+      "dau_vao": "Hai mạch họng riêng, mỗi mạch là ống thẳng DN65 dài 20 m, một ở tầng 1 và một ở tầng 2, không nối nhau, tầng 1 vẽ trước; nguồn họng bấm tại (5; 300) hoặc (10; 300) trên ống tầng 1 (ống từ x = 0 tới x = 20).",
+      "bang_chung": "Cảnh báo: \"Lỗi dựng mạng ống từ dữ liệu quét: Index was outside the bounds of the array. — kiểm tra bảng tầng / quét lại.\"; lỗi: \"Không có nguồn sprinkler: chọn nguồn (nút Nguồn… / PCCC_TT_NGUON).\" Cùng bản vẽ, bấm đúng đầu ống x = 0 hoặc x = 20, hoặc vẽ tầng 2 trước: tính được, PB_VT 0,42480. Chỉ có một mạch, bấm x = 5: PB_VT 0,38130.",
+      "cach_sua": "Sửa điều kiện dòng 783 thành `thu >= 0 && thu < tp.Length && tp[thu] == c` (nút mới chèn thuộc mạch đã xử lý xong nên bỏ qua là đúng). Thêm ca thử hai mạch họng riêng với nguồn họng bấm giữa ống.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "A-5",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:153-165",
+      "mo_ta": "K19 chỉ giải mạng với đúng tủ bất lợi của cách ½ Q (`cStar = chon.TuHong`). Khi tủ khác mới là tủ bất lợi theo giải mạng thì K19 báo Đạt trong khi PB ½ Q thấp hơn PB mà \"Giải mạng mọi trường hợp\" cho ra. K19 sinh ra để báo đúng trường hợp ½ Q thiếu, nên đây là chỗ sót của chính phép đối chiếu. Chỉ gặp khi vùng đa giác hoặc chọn đầu, có từ 2 tủ họng chung; vùng tự động không gặp.",
+      "dau_vao": "Vòng 24×12 m DN65, nguồn giữa cạnh dưới, nhánh x = 2, 6, 10, 14, 18, 22 m, số đầu dưới 2,1,1,2,0,1, trên 2,1,2,2,1,0; họng chung 1 tia 2,6 l/s, P lăng 0,15; tủ T1 rẽ tại (20; 0) nhánh 2 m, tủ T2 rẽ tại (24; 6) nhánh 2 m; vùng đa giác cả nhà.",
+      "bang_chung": "Cách ½ Q: PB 0,20437 ở tủ T1, K19 = Đạt, \"PB 0,2044 / giải mạng 0,2024 MPa; Q_CT 21,455 / 19,487 l/s\". Đổi sang \"Giải mạng mọi trường hợp\": PB 0,21349 ở tủ T2, tức ½ Q thiếu 4,3 % mà không có cảnh báo. 4 000 nhà vòng có 2–3 tủ: ½ Q thấp hơn giải mạng quá 1 % ở 156 nhà, K19 bắt 146, bỏ sót 10, nặng nhất 7,1 % (0,19795 / 0,21317). Bộ thứ hai 8 395 lượt: 199 thiếu, sót 18. Vùng tự động: sót 0 trong 10 133 + 6 000 lượt.",
+      "cach_sua": "Đối chiếu với PB giải mạng LỚN NHẤT qua mọi tủ (dùng lại vòng duyệt tủ sẵn có với cách giải mạng). Nếu không muốn tốn thêm thời gian thì ghi rõ ở K19 là chỉ đối chiếu tại tủ nào.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "A-6",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:153-165, 1847-1855",
+      "mo_ta": "Có mạch họng RIÊNG có vòng thì số \"giải mạng\" K19 in ra không phải giải mạng: lượt đối chiếu vẫn dùng rCStar tính theo ½ QVT, nên khi mạch họng quyết định thì PBMang = PB_VT của ½ Q, hai số luôn bằng nhau và K19 luôn Đạt. Ngoài ra sprinkler dạng cây + họng riêng có vòng thì không có dòng K19 dù PB_VT đang theo ½ QVT.",
+      "dau_vao": "Sprinkler vòng DN65 40 m + mạch họng riêng vòng DN50 40×20 m, tủ GAN rẽ tại (2; 500), P lăng 0,35, cách ½ Q.",
+      "bang_chung": "K19 = Đạt, \"PB 0,3987 / giải mạng 0,3987 MPa; Q_CT 5,020 / 5,011 l/s\". Chọn \"Giải mạng mọi trường hợp\" thật: PB = PB_VT = 0,38187. 6 000 mạng ngẫu nhiên có họng riêng: 1 816/1 998 mạng có K19 in số \"giải mạng\" khác số giải mạng thật, tới 31,5 % (0,30663 / 0,23313); 3 709 mạng sprinkler dạng cây không có dòng K19. Kết luận Đạt / cảnh báo của K19 không sai ở mạng nào. PB_VT che việc PB sprinkler theo ½ Q thấp hơn giải mạng quá 1 % ở 5/6 000 mạng, nặng nhất 1,3 %. Các ca G9r cho K19 chỉ có họng chung.",
+      "cach_sua": "Giữ thêm R_c theo giải mạng (`that` của MaHong) của tủ được chọn và dùng nó cho PB_VT trong lượt đối chiếu; hiện dòng K19 cả khi chỉ mạch họng riêng có vòng. Thêm ca K19 với họng riêng.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "A-7",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:302-314, 1545-1567 (thuyết minh: TrinhBayTl.cs:249-250)",
+      "mo_ta": "Mạch họng riêng có vòng: tủ bất lợi được CHỌN theo giải mạng nhưng số IN ra tính theo ½ QVT. Vì vậy một tủ khác có thể cần áp cao hơn theo chính công thức đang in, và thêm một tủ ở xa thì PB_VT lại GIẢM. Chú thích dòng 1545–1546 (PB_VT của tủ được chọn đủ cho mọi tủ) đúng về phân lưu thật: 0 tủ thiếu áp theo giải mạng. Nhưng thuyết minh chỉ ghi \"tủ bất lợi XA\", không nói tủ này chọn theo giải mạng (chỉ tài liệu nói), nên người kiểm tay theo công thức sẽ ra tủ khác và số khác.",
+      "dau_vao": "Vòng họng riêng DN50 40×20 m, nguồn họng (−5; 500), P lăng 0,15, cách ½ Q. Lượt 1 chỉ có tủ GAN tại (2; 500). Lượt 2 thêm tủ XA tại (40; 520).",
+      "bang_chung": "Chỉ GAN: PB_VT 0,19866, \"0,16622 + 0,00226 (ống một đường, QVT) + 0,01477 (qua vòng: nửa bất lợi, ½ QVT) [giải mạng: 0,00304] + (1,2 − 0)/100 = 0,19525\". GAN + XA: PB_VT 0,18994, tủ bất lợi XA, \"0,16622 + 0,00226 (ống một đường, QVT) + 0,00751 (qua vòng: nửa bất lợi, ½ QVT) [giải mạng: 0,00977] + (1,2 − 0)/100 = 0,18799\", nhỏ hơn 0,19525 của tủ GAN. Chương trình Python độc lập trên 1 500 mạng: 301 mạng có tủ khác cần cao hơn số in, nặng nhất 22,9 % (0,25311 / 0,31096).",
+      "cach_sua": "Chọn một: (a) lấy PB_VT = giá trị lớn nhất theo ½ QVT qua mọi tủ, đúng công thức đang in; hoặc (b) giữ cách chọn hiện tại nhưng ghi trong bước R_c \"tủ bất lợi chọn theo giải mạng\" và in kèm số ½ QVT lớn nhất của các tủ còn lại.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "A-8",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\04_KIEM_THU_TINH\\Thu10_MangOng.cs:2195, 2865",
+      "mo_ta": "Bộ ca thử thuần vẫn đạt đủ 1 782 ca khi cố ý sửa sai mã ở 6 chỗ làm đổi kết quả. Nặng nhất là ca tên \"vong don, hai khe dai bang nhau: bo khe it ton that, nuoc di phia ong nho\": nó chỉ so các bản xoay / lật với nhau, không kiểm mã đã bỏ đúng khe ít tổn thất, nên đảo hẳn dấu so sánh vẫn đạt. Mã hiện tại ở cả 6 chỗ là ĐÚNG; đây là lỗ hổng của ca thử. Ba chỗ (tủ ảo + giải mạng, giờ chữa cháy ngoài nhà của bể, ApHong mạch riêng) thuộc mã cũ hơn đợt D.",
+      "dau_vao": "59 chỗ sửa sai cố ý trên bản chép ngoài repo của GiaiMang, GiaiLuoi, HongBom, TrinhBayTl, ThamSoTl, mỗi lần một chỗ, chạy cả bộ Thu10_*; rồi so kết quả trên 9 519 mạng ngẫu nhiên. Ví dụ: GiaiMang.cs:802 đổi `return s > 0;` thành `return s < 0;`.",
+      "bang_chung": "46/59 bị bắt, 13 lọt. Lọt mà đổi kết quả: (1) GiaiMang.cs:802 đảo dấu: vòng nửa DN40 nửa DN65 PB 0,29873 thành 0,10742, thấp hơn cả giải mạng 0,11013. (2) GiaiMang.cs:1602 bỏ `+ b.qvt` (tủ ảo + giải mạng): PB thấp tới 17,9 % (0,11485 thành 0,09425). (3) HongBom.cs:56 thay TNgoaiH bằng 3 cố định: Q ngoài 20 l/s trong 1 h, bể 72 thành 216 m³; ca G13 W bể (dòng 2865) chỉ dùng 3 h. (4) GiaiMang.cs:920 đảo dấu số hạng 1e-9·Dn: 33/9 519 mạng đổi, tới −45,3 % (3,59712 thành 1,96676). (5) GiaiMang.cs:899 bỏ lượt cấm đi qua đầu phun: 173/9 519 mạng đổi, tới +220 %. (6) GiaiMang.cs:1854 ApHong mạch riêng = PVT: chỉ lộ ở bảng tổng. Bảy chỗ lọt còn lại không đổi PB hoặc chỉ đổi cách phân xử hoà.",
+      "cach_sua": "Thêm ca so với số tính tay: vòng nửa DN40 nửa DN65 có hai khe bằng nhau (kiểm đúng khe bị bỏ), tủ ảo + \"Giải mạng mọi trường hợp\", bể nước với TNgoaiH 1 h và 2 h, khối nhiều vòng có hai cung dài bằng nhau khác cỡ ống, và ApHong của mạch riêng khi PB sprinkler lớn hơn PB_VT.",
+      "co_tu_truoc": false
+     }
+    ],
+    "da_kiem": [
+     "Mục 1, mạch họng riêng có vòng: viết chương trình Python độc lập (giải mạng Newton theo vòng + duyệt mọi cặp đường không chung nút), 1 500 mạng × 2 cách giải = 3 000 lượt (2 960 lượt có vòng). R_c, PB_VT (lệch ≤ 1e-8), tủ được chọn, Q / V / ΔP ống về bơm, Qbom, W bể: 0 lượt sai. Số ½ QVT không lần nào thấp hơn giải mạng.",
+     "Mục 2, K19 có làm đổi kết quả chính không: so bản có và không có lượt đối chiếu trên 8 896 lượt (4 747 lượt theo ½ Q): mọi trường của KetQuaMang (trừ PBMang, QctMang, LoiMang) và nhãn nút, đoạn đều giống hệt. Thời gian thêm 20–40 ms ở mạng thường (83 lên 122 ms, 38 lên 59 ms), với 5 và 20 tủ không đo thấy khác biệt.",
+     "Mục 2, K19 có bỏ sót không: 11 740 mạng vùng đa giác có từ 2 tủ, 8 395 lượt nhà vòng, 10 133 + 6 000 lượt vùng tự động (phát hiện A-5, A-6).",
+     "Mục 3, đường về bơm: bảng 144 tổ hợp (không họng / họng chung / họng riêng × nước ngoài nhà 0 hoặc 15 l/s × không đánh dấu / cả Q / hút × 1–2 trục × cục bộ 20 % hoặc chi tiết × 2 mức P lăng) so với tính tay: lệch ≤ 1,8e-15. 8 117 mạng ngẫu nhiên: phần PB thêm đúng bằng (1,2 hoặc 1)·Σa·Q², 0 sai. Tủ ảo 5 412 lượt: lệch ≤ 2,2e-16.",
+     "Mục 3, ngưỡng nước ngoài nhà (HongBom.NhacNgoai) khớp nguyên văn QCVN 10:2025 mục H.1.3.3 (1 h tới 15 / 20 l/s, còn lại 3 h; trường hợp 5 h nằm trong chú thích tham số).",
+     "Mục 4, nhánh `tuyen` của GiaiLuoi: lưới 12, 40, 200 nút × 3 thứ tự đánh số: 0 lần không hội tụ (GGA trước D3 hỏng 116 và 22 lần), PB lệch theo thứ tự ≤ 3,4e-8 MPa, sai số tổn thất ≤ 5,8e-8, cân bằng nút ≤ 1e-8, q = K√P đúng. Lỗi duy nhất là phép kiểm ở A-3.",
+     "Mục 5, vẽ lại bản vẽ (D1g): lưới ngẫu nhiên 0 lần đổi trong 4 116 và 4 236 lượt mỗi kiểu; nhà thật xoay 7 góc, nguồn giữa cạnh, cắt khúc / đảo chiều / xáo thứ tự: 0 lần đổi trong 2 × 18 900 lượt; 2 985 lưới đối xứng chỉ cắt khúc hoặc chỉ xáo thứ tự: 0 lần đổi; mạng cây vùng tự động không tủ: 0 lần đổi. Các lượt có đổi nằm ở A-1, A-2.",
+     "Mục 6, sửa sai cố ý: 59 chỗ ở GiaiMang, GiaiLuoi, HongBom, TrinhBayTl, ThamSoTl trên bộ thử thuần Thu10_* (mã gốc đạt đủ 1 782 ca): 46 bị bắt, 13 lọt, 6 chỗ lọt làm đổi kết quả (A-8).",
+     "Chạy lại lần cuối trên mã hiện tại (HEAD abdc7a8) mọi ví dụ của A-1, A-2, A-4, A-5, A-6, A-7: ra đúng số đã ghi. Ví dụ A-3 lấy từ kết quả đã lưu của cùng mã.",
+     "Không sửa, không xoá, không commit gì trong repo ở cả hai cây; bản chép và chương trình thử nằm ở %TEMP%\\tt_rvd2\\A\\, ghi chép đầy đủ ở bao_cao.md trong thư mục đó (mã A-x trong file ấy là mã nháp, thứ tự khác danh sách này; bảng đổi mã ở cuối file)."
+    ],
+    "chua_kiem": [
+     "Giao diện palette, LenhThuyLuc.cs, KGhiChu và phần chữ của D2, D4 (thuộc góc khác).",
+     "Không mở AutoCAD, không chạy chay_thu.ps1 và thu_gui.ps1 (theo lệnh cấm của nhiệm vụ).",
+     "GhiDnTu, ApDauMax / ApTuMax, ApBoDieuKhien: chỉ đọc, chưa tính lại bằng chương trình độc lập.",
+     "Chưa sửa sai cố ý trên VungTinh.cs, MangOng.cs, DungDoThi.cs; hai chỗ dự định ở GiaiMang.cs không áp được vì đoạn chữ xuất hiện hai lần.",
+     "Vùng tự động: chỉ kiểm tính không đổi khi xoay / lật, chưa đối chiếu việc chọn đầu với chương trình độc lập.",
+     "Cách sửa A-1 và A-2 mới là bản thử ngoài repo: đã qua 1 782 ca thuần và các bộ quét của tôi, chưa qua ca thử CAD; nhà đối xứng có tủ một bên vẫn còn đổi 1–10/150 bộ tải. Cách sửa A-3 mới thử phần nới ngưỡng; cách sửa A-4 tới A-8 chưa thử.",
+     "Thời gian chạy thêm của K19 mới đo tới 20 tủ."
+    ]
+   }
+  },
+  {
+   "goc": "B",
+   "r": {
+    "findings": [
+     {
+      "ma": "B-13",
+      "muc": "CHAN",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/QuetMangOng.cs:275-285 (gọi ở dòng 103)",
+      "mo_ta": "TT_HopChu lấy Entity.GeometricExtents làm mép chữ. Với MText, GeometricExtents trả KHUNG RỘNG người dùng kéo khi vẽ (Width), không phải mép chữ thật, trái với 10_THUY_LUC.md:47 \"MÉP CHỮ cách tâm đầu ≤ 1 m\". Lệnh MTEXT luôn bắt kéo khung nên khung rộng hơn chữ là chuyện thường. Hậu quả: nhãn K bám sang đầu kế và đẩy nhãn đúng của đầu đó, đầu có nhãn thật thì rơi về ghi chú chung hoặc TL_K. Không có cảnh báo riêng, chỉ có câu chung \"kiểm K đoán\". Đây là lỗi do D2 (ac8b4ad) đưa vào: bản trước D2 đo từ điểm chèn đọc đúng đầu A của ca này.",
+      "dau_vao": "Bản vẽ ca K của ThuCadTinh (THU_TT_DUNG K, mm). Thêm MText \"K80\" cao 250, điểm chèn (3000;1800), mép chữ cách đầu A (2,6;1,5 m) 0,4 m. Đầu B (5;1,5 m) có nhãn K115 riêng. Chạy hai lần, chỉ khác bề rộng khung MText: 700 mm và 2500 mm.",
+      "bang_chung": "accoreconsole, mã abdc7a8. Khung 700 (cad1/mt3dc.utf8.txt): \"KDAU o=2.6,1.5 nguon=chu k=4.216370\", \"o=5.0,1.5 nguon=chu k=6.061032\", qct 11,2177, pb 0,193357 (đúng). Khung 2500 (cad1/mt3.utf8.txt): \"o=2.6,1.5 nguon=ghi_chu k=4.254910\", \"o=5.0,1.5 nguon=chu k=4.216370\", qct 10,7598, pb 0,187998 (cả hai đầu sai K). Plugin dựng từ 5332064 (ngay trước D2), cùng bản vẽ khung 2500: \"o=2.6,1.5 nguon=chu k=4.216370\" (đầu A đúng). Ca mt1: MText \"K115\" khung 6400 mm, chữ thật dài 776 mm, mép chữ thật cách đầu (0;4,5) 5,72 m mà đầu đó vẫn nhận \"nguon=chu k=6.061032\". Ca mt4 đo trực tiếp: \"MT 'K80' W=2500 ActualW=579 ... Extents=3000;1545 5500;1800\"; GetBoundingPoints cũng trả khung 2500.",
+      "cach_sua": "Với MText tính hộp từ Location, Attachment, Rotation và ActualWidth, ActualHeight (không dùng GeometricExtents hay GetBoundingPoints); DBText giữ như cũ. Thêm vào ca K của thu_cad_tinh.ps1 một MText nhãn có khung rộng hơn chữ.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "B-11",
+      "muc": "CHAN",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/PhienThuyLuc.cs:46-47 (chặn ở LenhThuyLuc.cs:258, TrangThuyLuc.cs:427, 558)",
+      "mo_ta": "Phiên nhận bản vẽ bằng Document.Name. Lưu lần đầu (Drawing1.dwg) hoặc Lưu tên khác làm tên đổi, cùng một bản vẽ thành \"bản vẽ khác\". Từ đó Tính, Nguồn, Vùng, Sơ đồ, Ghi K đều bị từ chối và người dùng bị bảo quét lại. Quét lại thì DatMoi xoá hết số đã nhập: K sửa tay, tham số TL_*, đoạn Về bơm, hàng ống chọn tay, phương án đã lưu, không báo gì. Không còn đường nào giữ lại số đã nhập.",
+      "dau_vao": "Bản vẽ mới chưa lưu, quét, sửa K một đầu ở thẻ Đầu phun (K) (THU_TT_DUNG SUAK), lưu lần đầu, chạy PCCC_TT_GHIK, rồi quét lại như thông báo hướng dẫn. Bản thuần: TL_K = 8, TL_NHOM = 2, một đoạn Về bơm, một K sửa tay, đổi BanVe từ Drawing1.dwg sang D:\\du an\\MB.dwg.",
+      "bang_chung": "accoreconsole (cad1/luudau.utf8.txt): \"SUAK ... knhap=1\"; sau SAVEAS: \"[TKPCCC] Lỗi: phiên thủy lực thuộc bản vẽ khác (Drawing1.dwg): quét lại bằng PCCC_TT_THUYLUC.\"; quét lại: \"k_nhap=0\", đầu đã sửa về \"nguon=chu k=4.216370\". Lưu tên khác luu1.dwg thành luu2.dwg cho kết quả y hệt (cad1/luu1.utf8.txt). Chạy thuần p2 V6: \"truoc luu: ... nguon='nhap' KNhap=1 TL_K=8 NHOM=2 VeBom=1\"; \"sau luu + quet lai: ... nguon='' KNhap=0 TL_K=5,6 NHOM='' VeBom=0\".",
+      "cach_sua": "Nhận bản vẽ theo chính Document / Database đang mở (hoặc Database.FingerprintGuid cộng sự kiện lưu xong thì cập nhật PhienThuyLuc.BanVe), không theo tên file. Tối thiểu: trước khi DatMoi xoá số đã nhập thì hỏi hoặc in cảnh báo.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-6",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LenhThuyLuc.cs:390 (câu nhắc K ở dòng 338, đọc ở dòng 339)",
+      "mo_ta": "PCCC_TT_GAN hỏi K bằng TT_HoiChu với AllowSpaces = false nên dấu cách = Enter. Gõ số cách đơn vị thì phần số bị nhận ngay như K dạng lõi, đơn vị rơi ra thành lệnh lạ. Cùng chữ đó ở ô sửa K, thuộc tính và nhãn đọc đúng, và nút ? (dòng 47) nêu \"K 5.6 gpm\" là cách viết hợp lệ. Kết quả thiếu áp mà K11 vẫn \"đạt\" vì nguồn là XData. Thêm nữa, số trần ở lệnh này = dạng lõi, trong khi nút ? dòng 53-54 nói số không đơn vị được đoán theo độ lớn.",
+      "dau_vao": "PCCC_TT_GAN, chọn đầu phun, K, gõ \"80 lpm\"; \"K 80\"; \"5,6 gpm\". Rồi gán cho cả 8 đầu của ca K: \"5,6gpm\" so với \"5,6 gpm\".",
+      "bang_chung": "accoreconsole gan1, gan2: \"80 lpm\" cho \"GAN n=1 k=80.000000\" rồi \"Unknown command \"LPM\"\" (đúng phải 4,216370); \"K 80\" cho \"\"K\" không đọc được K\" rồi nhận luôn 80: \"GAN n=1 k=80.000000\"; \"5,6 gpm\" cho \"GAN n=1 k=5.600000\" (đúng 4,254910). Cả 8 đầu: gan3a \"5,6gpm\" p1 0,079539, pb 0,180991; gan3b \"5,6 gpm\" p1 0,045918, pb 0,152449 (thấp hơn 15,8 %), chỉ 1 cảnh báo như ca đúng.",
+      "cach_sua": "Đặt AllowSpaces = true cho câu hỏi K (kết thúc bằng Enter). Ghi rõ ở nút ? rằng số trần ở lệnh này là dạng lõi, ở ô sửa là theo TL_K_DV.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-7",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/ui/TrangThuyLuc.cs:899 (ô K), :831 (ô DN)",
+      "mo_ta": "Gõ K hoặc DN không đọc được thì ô chỉ tô đỏ rồi return, không đặt thongBao như SuaTang. Bấm Tính ngay sau đó thì plugin tính bằng số CŨ, MoLai nạp lại số cũ và xoá luôn màu đỏ, chuyển sang thẻ Kết quả. Người dùng không có dấu hiệu nào cho biết số vừa gõ đã bị bỏ.",
+      "dau_vao": "6 đầu có XData k = 80 lpm. Ở thẻ Đầu phun (K) gõ \"115 metric\", \"K 115 (80°C)\" hoặc \"5.6 US\" rồi bấm Tính. Ở thẻ Đoạn ống gõ DN \"5O\" (chữ O) rồi bấm Tính.",
+      "bang_chung": "Chạy form thật ngoài màn hình (g1/g1.kq.txt): \"go 'K 115 (80°C)': o='K 115 (80°C)' DO\", dòng trạng thái không đổi; \"bam Tinh: o='5,5493' khong mau | PB=0.1559818 K dau 0=4.21637/'xdata' | the dang mo=Kết quả | (khong hop thoai)\". K115 đúng ra cho PB 0,172976. DN: \"go '5O': DO\", \"bam Tinh: o='50' khong mau | PB=0.1559818 ... (khong hop thoai)\".",
+      "cach_sua": "Khi đọc lỗi thì đặt thongBao như SuaTang; Tinh() còn ô đỏ chưa sửa thì dừng và nêu ô đó, không nạp lại lưới đè lên chữ người dùng gõ.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-12",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/PhienThuyLuc.cs:173-199 (SuaDn), 41-60 (DatMoi)",
+      "mo_ta": "DN sửa ở thẻ Đoạn ống mất khi quét lại CÙNG bản vẽ, trong khi K sửa tay và mọi ô tham số được giữ. SuaDn chỉ ghi vào DuLieu, không có chỗ nhớ như KNhap. Không cảnh báo; nút ? dòng TL_DOAN_DN (10_THUY_LUC.md:148) không nói, còn dòng TL_SUA_K ghi \"giữ khi quét lại cùng bản vẽ\" nên người dùng dễ hiểu DN cũng vậy.",
+      "dau_vao": "Mạng mẫu Thu10_Phien, nhánh O4 DN25 (XData). Sửa DN40 ở thẻ Đoạn ống, Tính, rồi quét lại cùng bản vẽ, Tính.",
+      "bang_chung": "p3.exe: \"sua the Doan ong DN40: O4#0 DN40 nguon='nhap' ... PB=0.07968014\"; \"quet lai cung ban ve: O4#0 DN25 nguon='xdata' mang DN25 KNhap=6 => ... PB=0.1559819\"; danh sách cảnh báo sau quét lại không có câu nào nhắc DN. KNhap = 6 cho thấy K vẫn được giữ.",
+      "cach_sua": "Giữ DN đã sửa theo khoá đoạn (handle#chỉ số, tên ống đứng, handle tủ) và áp lại trong DatMoi như KNhap; hoặc ít nhất in cảnh báo số DN sửa bị bỏ và ghi vào dòng TL_DOAN_DN.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-14",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LenhThuyLuc.cs:364-378; QuetMangOng.cs:199",
+      "mo_ta": "PCCC_TT_GAN K ghi XData k lên MỌI đối tượng được chọn, còn lúc quét thì block bất kỳ có XData k được coi là đầu phun (điều kiện xd.ContainsKey(\"k\")). Quét chọn cả vùng để gán K làm tủ họng và block nội thất thành đầu phun: tủ biến mất khỏi mạch họng, số đầu và diện tích vùng tính đổi. Lệnh không báo, nút ? không nói XData k biến block thành đầu phun.",
+      "dau_vao": "Ca K thêm một tủ họng mã HVT_TU và một block \"GHE_NGOI\". Chọn cả vùng bằng cửa sổ, PCCC_TT_GAN, K, 5,6gpm, rồi quét lại.",
+      "bang_chung": "accoreconsole hong1: trước \"QUET ... dau=8 hong=1\", KQ \"hoat_dong\":8, qbom 29,85, pb 0,192111; \"GAN n=24 k=4.254910\"; sau \"QUET ... dau=10 hong=0 ... dau_le=1\", KQ \"hoat_dong\":9, qbom 27, pb 0,190326. KDAU có thêm \"o=7.0,0.0 nguon=xdata\" và \"o=8.0,0.7 nguon=xdata\" (tủ và ghế).",
+      "cach_sua": "Khi khoa = \"k\" chỉ ghi vào BlockReference là đầu phun (mã SPR_DAU_* hoặc tên khớp quy ước), đếm và in số đối tượng bỏ qua. Muốn cho phép block lạ thành đầu phun thì hỏi riêng và ghi vào nút ?.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-2",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/ThamSoTl.cs:284-285",
+      "mo_ta": "Ô TL_K ở thẻ Tham số đọc bằng DocSoNhap (lấy số đầu tiên trong chữ) rồi nhân theo TL_K_DV, bỏ qua đơn vị gõ kèm. \"80lpm\" với đơn vị gpm thành 80 gpm = 60,78 dạng lõi, ô không đỏ, không hộp thoại. Cùng chữ đó ở thẻ Đầu phun (K), PCCC_TT_GAN, nhãn đọc ra 4,216. D2 đã gom ba đường này về một hàm (C3-2, C3-3) nhưng sót ô TL_K.",
+      "dau_vao": "TL_K_DV = gpm/psi^0,5 (mặc định), gõ TL_K = \"80lpm\", \"K80\" hoặc \"80 l/(min·bar^0,5)\" rồi Tính.",
+      "bang_chung": "g1.exe: \"TL_K go '80lpm': o='80lpm' khong mau\", \"bam Tinh: PB=33.02955 ... KMacDinh=60.78443 | (khong hop thoai)\". p1.exe: cả ba chuỗi cho Qct=180.1774, PB=33.02955. Đúng phải KMacDinh 4,21637, PB 0,1559818. TL_K = \"K115\": \"LOI: K đầu phun không ghi K = K115 ngoài miền [0; 100] (TL_K)\".",
+      "cach_sua": "Đọc TL_K bằng KGhiChu.DocNhap(chuỗi, mã đơn vị) như ô sửa K; đọc không được thì tô đỏ và báo lỗi.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-1",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/ThamSoTl.cs:66, 84",
+      "mo_ta": "Miền 0…100 của TL_K áp lên SỐ GÕ chứ không lên K dạng lõi, trong khi 10_THUY_LUC.md:88 ghi miền \"0…100 (dạng lõi)\". Vì vậy K115, K161, K200 theo đơn vị l/(min·bar^0,5) bị chặn tính bằng thông báo ngoài miền dù K dạng lõi chỉ 6 đến 10,5.",
+      "dau_vao": "TL_K = 115 hoặc 161, TL_K_DV = l/(min·bar^0,5), bấm Tính.",
+      "bang_chung": "p1.exe: \"TL_K='115' TL_K_DV='l/(min·bar^0,5)' => LOI: K đầu phun không ghi K = 115 ngoài miền [0; 100] (TL_K) | KMacDinh=6.061032\"; \"TL_K='161' ... LOI ... | KMacDinh=8.485445\".",
+      "cach_sua": "Kiểm miền sau khi đổi về dạng lõi (dùng luôn KGhiChu.DocNhap như B-2), bỏ Min/Max trên số trần của ô TL_K.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-4",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/QuetMangOng.cs:223-224",
+      "mo_ta": "Thuộc tính block K / K_FACTOR / HE_SO_K / K_GPM đọc bằng DocK(.., true) mà không chặn miền (0; 100] như nhãn, ô sửa, PCCC_TT_GAN; chữ đứng trước số cũng nhận tuỳ ý. Số viết ba lẻ kiểu Mỹ thành hàng nghìn, chữ mã hiệu thành K. K11 báo \"đạt\" vì nguồn thuộc tính không phải K đoán.",
+      "dau_vao": "Thuộc tính K = \"5.600\", \"80.000\", \"SPK-01\", \"DN15 K80\", \"1/2\" K80\".",
+      "bang_chung": "p1.exe: \"thuoc tinh K='5.600' => K=295.1459 => ... Qct=3527.25 ... PB=12039.12 MPa ... K11 Dat: đạt\"; \"K='80.000' => K=4216.37 => LOI: lỗi nội bộ: GGA không hội tụ\"; \"K='SPK-01' => K=10 => ... PB=0.2784851 MPa ... KetLuan=CanhBao | K11 Dat: đạt\" (sai im lặng). Bảng k1: \"DN15 K80\" ra 11,3971, \"1/2\" K80\" ra 10 (đúng 4,21637).",
+      "cach_sua": "Áp cùng miền K_LOI_MAX như KGhiChu; ngoài miền hoặc có tiền tố không phải K thì thử đọc như nhãn, không được thì bỏ và cảnh báo handle.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-17",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs:69 (ThemKhac), 39 (DocNhan), 46 (DocTen)",
+      "mo_ta": "Một K ghi ở cả hai hệ đơn vị theo kiểu catalogue (\"K=8.0 (K115)\", \"K5.6 (K80)\") bị coi là hai K khác nhau vì so sai lệch 1e-9, dù hai số chỉ lệch 0,3 % đến 0,9 %. Ghi chú chung: không gán, mọi đầu lấy TL_K 5,6 kèm câu \"nhiều K khác nhau\". Nhãn sát đầu: bị bỏ im lặng, không tính là nhãn lẻ. Tên block: không đọc.",
+      "dau_vao": "Ghi chú chung \"ĐẦU PHUN SPRINKLER K=8.0 (K115), 68°C\", đầu phun không ghi K, TL_K mặc định; so với cùng ghi chú chỉ có \"K=8.0\". Nhãn \"K5.6 (K80)\".",
+      "bang_chung": "k2/haidv.exe: \"K=8.0 (K115)\" cho nguồn '' PB=0.156042 Qct=5.79081, \"Ghi chú chung ghi nhiều K khác nhau (6,0784; 6,061 l/(s·MPa^0,5)): 6 đầu không ghi K lấy TL_K\"; \"K=8.0\" cho nguồn 'ghi_chu' K 6.078443 PB=0.173248 Qct=7.412339. Nhãn \"K8.0 (K115)\", \"K5.6 (K80)\" ra NaN; tên block \"SPRINKLER K8.0 (K115)\" ra NaN.",
+      "cach_sua": "Trong ThemKhac coi hai K lệch dưới khoảng 1 % là một (giữ số đọc trước); DocNhan cho phép hai cụm K nếu cùng giá trị theo ngưỡng đó.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-8",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/Bang7336.cs:553-554; 01_TRI_THUC_TINH/10_THUY_LUC.md:53-54",
+      "mo_ta": "Cùng một chuỗi, nhãn / thuộc tính và ô sửa / PCCC_TT_GAN vẫn đọc ra hai K, mà nút ? chỉ ghi có đơn vị \"thì theo đó\". (a) \"0,42 l/(s·MPa^0,5)\": bản vẽ ra 4,2 (coi là K của B.2.2), gõ tay ra 0,42, lệch 10 lần. (b) \"K=5.6 TCVN 6305\": bản vẽ ra 4,2549 (TCVN là tên tiêu chuẩn), gõ tay ra 56, lệch 13 lần; nút ? vẫn liệt kê \"TCVN\" là đơn vị cho cả hai. (c) \"K1\", \"K2\", \"K4\" gõ tay được nhận 10; 1,5196; 3,0392 trong khi dòng 54-55 nói không coi là K. D2 viết lại nhánh này nhưng giữ khác biệt cũ.",
+      "dau_vao": "Ô K thẻ Đầu phun: \"K=0,42 l/(s·MPa^0,5)\" và \"K=5.6 TCVN 6305\"; cùng chữ làm nhãn sát đầu.",
+      "bang_chung": "p1.exe: \"'K=0,42 l/(s·MPa^0,5)': nhan=4.2 thuoc tinh=4.2 o sua=0.42 PCCC_TT_GAN=0.42\", PB 0,1559613 so với 2,487108 MPa; \"'K=5.6 TCVN 6305': nhan=4.25491 thuoc tinh=4.25491 o sua=56 PCCC_TT_GAN=56\", PB 0,1560422 so với 24,90984 MPa.",
+      "cach_sua": "Cho gõ tay cùng luật với bản vẽ ở hai trường hợp này (đơn vị l/(s·MPa^0,5) với số < 2 là K của B.2.2; \"TCVN\" theo sau bởi số hiệu là tên tiêu chuẩn), hoặc ghi rõ ba khác biệt vào nút ? mục 2 và chú thích ô K.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-3",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs:18",
+      "mo_ta": "MAU_K không nhận dấu \"(\" trước đơn vị nên nhãn, tên block, ghi chú chung ghi đơn vị trong ngoặc bị đoán theo độ lớn, trong khi Bang7336.DocK (ô sửa, thuộc tính, PCCC_TT_GAN) đã bỏ dấu ngoặc này. Chỉ sai khi độ lớn đoán ra đơn vị khác đơn vị ghi: K dưới 30 theo l/(min·bar^0,5), từ 30 theo gpm, dưới 2 theo gpm. Nút ? dòng 53 nói có đơn vị thì theo đơn vị. D2 mở rộng MAU_K nhưng sót chỗ này.",
+      "dau_vao": "Nhãn \"K=33.6 (gpm/psi^0.5)\", \"K=25 (l/min·bar^0,5)\", \"K = 28 (l/phut)\", \"K=1.4 (gpm)\".",
+      "bang_chung": "p1.exe: \"'K=33.6 (gpm/psi^0.5)': nhan=1.770875 thuoc tinh=25.52946 o sua=25.52946 GAN=25.52946\"; \"'K=25 (l/min·bar^0,5)': nhan=18.99513 thuoc tinh=1.317616\"; \"'K = 28 (l/phut)': nhan=21.27455 thuoc tinh=1.47573\"; \"'K=1.4 (gpm)': nhan=14 thuoc tinh=1.063727\".",
+      "cach_sua": "Thêm \\(?\\s* trước nhóm đơn vị của MAU_K; thêm 2 chuỗi trên vào Thu10_KGhiChu (nhãn = thuộc tính = ô sửa).",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-18",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/Thu10_Phien.cs:260; thu_cad_tinh.ps1:148, 157",
+      "mo_ta": "Đột biến ở phiên và lệnh: các thao tác sửa số liệu chính của hộp thoại có thể hỏng hoàn toàn mà cả bộ vẫn đạt (1927 ca thuần + 60 ca accoreconsole). Không ca nào gọi SuaDn cho ống nằm, nhánh họng, ống đứng không tên; không ca nào kiểm xoá trống ô K trả K của nhãn, bản vẽ khác thì xoá Về bơm, quét lại hoặc sửa tầng thì bỏ kết quả cũ, đổi nguồn mạch họng, PCCC_TT_GAN K, PCCC_TT_NGUON. Khác mục \"để lại (5)\" của review vòng 2 (chỉ nói hai ca SuaTang / SuaDn ống đứng chưa so số).",
+      "dau_vao": "Đột biến trên bản chép: P06 SuaDn ống nằm không gán Dn; P05 nhánh \"hong:\" không gán; P07 bỏ nhóm ống đứng không tên; P01/P02 bỏ KGoc; P03 bản vẽ khác không xoá VeBom, HangOng; P08/P09 không bỏ KetQua; P10 DatNguon bỏ nguonHong; C08 PCCC_TT_GAN K bỏ qua đơn vị; C09 PCCC_TT_NGUON không đổi gì.",
+      "bang_chung": "Từng đột biến: \"SONG exit=0 TAT CA DAT (1927 ca)\". accoreconsole đặt cùng lúc 18 đột biến (gồm P01, P03, P05…P10): \"exit 0 ... DAT: 60, TAT CA DAT\"; C08 + C09: \"TAT CA DAT\". Sai số chứng minh (gốc so với đột biến): sửa nhánh DN25 thành 32 rồi Tính PB 0,088018 / 0,156042; mở bản vẽ khác sau khi có Về bơm DN50 dài 100 m PB 0,156042 / 0,454118; xoá trống ô K đầu có nhãn K80: 'chu' 4,21637 / TL_K; Tính rồi quét lại: \"da bo\" / \"CON GIU (PB 0.156042)\".",
+      "cach_sua": "Thêm vào Thu10_Phien: SuaDn khoá ống nằm, \"hong:\", ống đứng không tên với P nguồn tính tay; SuaK rồi NaN trên đầu có nguồn \"chu\"; DatMoi bản vẽ khác với VeBom, HangOng khác rỗng; KetQua == null sau DatMoi, SuaTang. Thêm vào thu_cad_tinh.ps1 một lượt PCCC_TT_GAN K \"5,6gpm\" (KDAU = 4,254910) và một lượt PCCC_TT_NGUON.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-19",
+      "muc": "NEN_SUA",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/Thu10_KGhiChu.cs:23-110, 200-228",
+      "mo_ta": "Đột biến ở phần đọc K: nhiều luật đã chốt hoặc ghi ở nút ? không có ca giữ. Thứ tự nguồn \"thuộc tính thắng nhãn\" (người dùng chốt 18/12) không được thử vì ca KG chỉ có đầu XData. Ca \"tầng khác\" cho hai đầu cùng toạ độ, đầu tầng 0 đứng trước nên bỏ điều kiện cùng tầng vẫn đạt. Các ngưỡng 2 và 30, luật số nguyên < 8, đơn vị TL_K_DV và K riêng của đầu ở phép kiểm K6 cũng không có ca nào đỏ.",
+      "dau_vao": "Đột biến: K04 nhãn đè thuộc tính (KGhiChu.cs:144); K08 bỏ kiểm cùng tầng (:138); D01/D04 ngưỡng 30 thành 45 / 21, D02 ngưỡng 2 thành 1 (Bang7336.cs:555); K01 \"< 8\" thành \"< 3\" (:29); K02 đuôi 15 thành 80 ký tự (:19); K03 tên block nhiều K lấy cái đầu (:46); K12 tên \"BLOCK80\" thành K80 (:20); T01 TL_K_DV luôn gpm (ThamSoTl.cs:285); B02 K6 dùng K mặc định (TrinhBayTl.cs:308).",
+      "bang_chung": "Tất cả: \"SONG exit=0 TAT CA DAT (1927 ca)\", và vẫn đạt trong accoreconsole (60 ca). Gốc so với đột biến: đầu có thuộc tính K = 4 kèm nhãn K115: 4 / 6,061; nhãn K115 ở tầng 2: gán đầu tầng 2 / gán đầu tầng 1; \"K40\" 2,108 / 30,392; \"K25.2\" 19,147 / 1,328; \"K1,33\" 13,3 / 1,0105; \"K5\" không phải K / 3,799; TL_K 80 l/(min·bar^0,5): PB 0,155982 / 33,02955; 6 đầu K = 0,5: K6 \"KhongDat 1: 1,68 MPa…\" / \"Dat đạt\". Đối chứng bị bắt đúng: K06, K07, K09, K10, K13, B01, G01, T02, P11, P12 (ca thuần), K05, C02 (ca CAD).",
+      "cach_sua": "Thêm ca: Gan với đầu nguồn \"thuoc_tinh\" có nhãn sát; hai đầu cùng toạ độ khác tầng, nhãn ở tầng 1; \"K40\", \"K28\", \"K25.2\", \"K1,33\", \"K5\", \"K7\"; tên block có hai K và \"BLOCK80\"; DocVao với TL_K 80 đơn vị l/(min·bar^0,5); K6 với đầu có K riêng nhỏ.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-15",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/05_NEN_TANG/cad/Lenh.cs:194; 07_CAD/05_NEN_TANG/ui/PhanHe.cs:40; 07_CAD/00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md:210",
+      "mo_ta": "PCCC_TT_SODOKG ghi \"Vẽ sơ đồ không gian tính toán (trục đo 2D + 3 bảng)\", \"Chạy sau PCCC_TT_THUYLUC, bấm điểm đặt sơ đồ\". Trong AutoCAD có giao diện, lệnh quét chỉ mở cửa sổ chứ không tính (LenhThuyLuc.cs:79), nên làm đúng chữ thì chỉ ra mạng trần, không số nút, không bảng. D4 đã sửa dòng quét thành \"bấm Tính\" nhưng sót dòng này. Lệnh có in cảnh báo nên hậu quả nhỏ.",
+      "dau_vao": "Quét, chưa bấm Tính (mô phỏng trong accoreconsole bằng SUAK để bỏ kết quả), chạy PCCC_TT_SODOKG.",
+      "bang_chung": "sd1.utf8.txt: \"[TKPCCC] Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (màu theo DN, không số nút, không bảng).\"; \"SODO ve=65 xoa=0 nut=0 doan=0 bang=0 pa=chinh\".",
+      "cach_sua": "Sửa ba chỗ thành \"Chạy sau khi bấm Tính trong cửa sổ; chưa tính thì chỉ vẽ mạng\".",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-7b",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/ui/TrangThuyLuc.cs:909",
+      "mo_ta": "Ô K đang đỏ vì gõ sai, gõ lại đúng số cũ thì SuaK return ở nhánh \"giữ nguyên\" mà không trả màu, ô vẫn đỏ kèm lời báo lỗi của chữ đã xoá. SuaDoan thì có trả màu.",
+      "dau_vao": "Đầu có XData 80 lpm (ô hiện 5,5493): gõ \"115 metric\", rồi gõ lại \"5,5493\" hoặc \"80lpm\".",
+      "bang_chung": "g1.kq.txt: \"go lai '5,5493' (dung so cu): o='5,5493' DO tip=\"115 metric\" không đọc được K: ...\"; \"go '80lpm': o='80lpm' DO nguon=XData\".",
+      "cach_sua": "Trước khi return ở dòng 909 gọi nạp lại dòng (HoanLai(MoLai)) hoặc trả màu và ToolTip của ô.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-9",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs:19; 01_TRI_THUC_TINH/10_THUY_LUC.md:47",
+      "mo_ta": "Nhãn có phần đuôi dài hơn 15 ký tự bị bỏ hẳn, không vào đếm \"nhãn K cách mọi đầu\", nút ? không nói giới hạn này. Đầu phun lấy ghi chú chung hoặc TL_K; K11 vẫn cảnh báo nên không im lặng hoàn toàn, nhưng người dùng không biết nhãn của mình bị bỏ.",
+      "dau_vao": "Nhãn sát đầu \"K80 141°C hướng lên\", \"K= 5.6 theo TCVN 7336:2021\", MText \"K80\\P68°C\\PHƯỚNG XUỐNG\".",
+      "bang_chung": "p1.exe: \"'K80 141°C hướng lên': nhan=NaN\"; k1/kq.txt cho hai chuỗi còn lại cũng NaN ở đường nhãn, trong khi \"K80 68°C DN15 SR\" ra 4,21637.",
+      "cach_sua": "Ghi giới hạn 15 ký tự vào nút ? dòng 47, và cảnh báo số chữ bắt đầu bằng cụm K sát đầu mà bị bỏ vì đuôi dài.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-5",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/QuetMangOng.cs:217-224",
+      "mo_ta": "Thuộc tính tag K_GPM vẫn bị đoán đơn vị theo độ lớn dù tên tag đã nói gpm.",
+      "dau_vao": "Tag K_GPM = \"33.6\" (đầu K33,6 gpm), \"1.4\".",
+      "bang_chung": "p1.exe: \"'33.6': ... thuoc tinh=1.770875\" (đúng 25,52946); \"'1.4': ... thuoc tinh=14\" (đúng 1,063727).",
+      "cach_sua": "Tag K_GPM và số không kèm đơn vị thì đọc theo gpm.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-10",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md:42",
+      "mo_ta": "Nút ? ghi \"DN ưu tiên: tên layer > chữ \"DN50\" … > lan theo đường chạy … > Thiếu (thẻ Đoạn ống / PCCC_TT_GAN Dn)\", bỏ sót XData dn. Theo mã, XData dn do PCCC_TT_GAN ghi đứng TRƯỚC tên layer, nên người dùng đọc nút ? sẽ tưởng gán Dn chỉ có tác dụng khi đoạn thiếu DN.",
+      "dau_vao": "Đoạn ống trên layer PCCC_ONG_DN50 được gán PCCC_TT_GAN Dn 65.",
+      "bang_chung": "QuetMangOng.cs:296 \"double x = TT_SoXd(xd, \"dn\");\" đọc XData trước khi suy từ layer; trích dòng 42 như trên không nhắc XData, trong khi mục K ngay dưới (dòng 45) có nhắc.",
+      "cach_sua": "Thêm \"XData dn (PCCC_TT_GAN Dn) >\" vào đầu thứ tự ở dòng 42.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "B-16",
+      "muc": "GHI_CHU",
+      "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LenhThuyLuc.cs:384",
+      "mo_ta": "PCCC_TT_GAN in \"Dữ liệu gán áp dụng ở lần quét sau\", nhưng đầu đang có K sửa tay chưa ghi thì K sửa tay vẫn thắng sau khi quét lại, K vừa gán không có tác dụng và không báo. Thứ tự này đúng theo nút ?, chỉ câu in ra là sai.",
+      "dau_vao": "Sửa tay một đầu 80 lpm, chưa ghi; PCCC_TT_GAN K = 115 lpm cho đầu đó; quét lại.",
+      "bang_chung": "p2 V3: \"GAN K=115lpm (XData 6,061) khi KNhap=4,2164: quet lai Dau0 D5 K=4.21637 nguon='nhap' KGoc=6.061032/'xdata' KNhap=1\".",
+      "cach_sua": "Khi gán K cho handle đang có trong KNhap thì bỏ handle đó khỏi KNhap, hoặc in thêm \"n đầu đang có K sửa tay ở thẻ Đầu phun (K): K sửa tay vẫn được dùng\".",
+      "co_tu_truoc": true
+     }
+    ],
+    "da_kiem": [
+     "Mã kiểm: nhánh tinh-toan-pccc tại abdc7a8, cây 07_CAD/.claude/worktrees/tinh-toan-pccc; không sửa gì trong hai cây. Báo cáo ghi dần và mọi chương trình thử, kết quả: %TEMP%/tt_rvd2/B/bao_cao.md (thư mục B).",
+     "Mục 1 DocK: 289 chuỗi thật qua bốn đường (nhãn, thuộc tính, ô sửa, PCCC_TT_GAN) + tên block, ghi chú chung. Đúng và trùng nhau ở mọi đường: K80, K=80, K 80, K-80, K:80 (4,2164), K5.6 / K=5,6 có hoặc không gpm (4,2549), K115, K8.0, K11.2, K25.2, K57, K161, K200, K=0,42, K=1,33, lpm, l/min/bar^0.5, lít/phút.bar^1/2, l/(min·bar^0,5). Từ chối đúng: TK80, KT 80, K80A, K80x80, K1-80, KHO 80, K=80mm. Hệ số đổi gpm, lpm, TCVN B.2.2 khớp định nghĩa. Chỗ lệch: B-1, B-2, B-3, B-4, B-5, B-6, B-8, B-9, B-17.",
+     "Mục 2 vòng đời K (PhienThuyLuc thuần + accoreconsole): không ghi K, sửa, đi qua ô, xoá trống, quét lại, GHIK, quét lại, xác nhận K đoán, đổi nhãn bản vẽ khi còn K sửa tay, đổi TL_K_DV, đổi bản vẽ, block bị xoá: K, NguonK, KGoc, KNhap, K11 đúng ở mọi bước. Chỗ hỏng: B-11, B-12, B-16.",
+     "Mục 3 khớp nhãn: mép chữ cách đúng 1,000 m thì gán, 1,000001 m thì không gán và có cảnh báo; bản vẽ mét và mm cho cùng kết quả tới số cuối (PB 0,19211063336540427); MText nhiều dòng; một nhãn giữa hai đầu chỉ gán một đầu; hai nhãn cạnh một đầu lấy nhãn gần; nhãn vừa là ghi chú chung; nhãn ngoài khung tầng. Chữ xoay song song trục đúng; xoay chéo 15 đến 75 độ và dài gần bằng bước đầu phun thì 300 / 12 672 trường hợp dựng ngẫu nhiên bám nhầm đầu kế vì hộp bao song song trục (hiếm; cùng chỗ sửa với B-13).",
+     "Mục 4 TrangThuyLuc: đọc mã + chạy form thật ngoài màn hình với lớp AutoCAD giả: sửa theo nhóm và từng đầu, ô \"nhiều giá trị\", xoá trống, đổi đơn vị, số kiểu Việt Nam, đi qua ô: đúng, không ngoại lệ nào làm sập palette. Chỗ hỏng: B-7, B-7b, B-2.",
+     "Mục 5 D4: đọc cả diff 0c41141, so từng câu mới với mã. Đúng: điều kiện nút Quét sáng, lần quét đầu hỏi lại và ghi đè bảng tầng, Enter giữ nguồn, 7 câu hỏi, cửa sổ tự mở, tên nút và tên thẻ trong ngoặc kép, 9 phân hệ và nút thu gọn thanh dọc, luật nhận layer ống và danh sách layer bỏ, luật PCCC_ONG_<khác DN>, cong_vung.cjs lọc 20_Tinh_PCCC giống build.bat và ba script thử, hằng KHAC_WEB dùng chung. Luật chọn nguồn ở nút ? khớp DungDoThi.cs. Các dòng cũ của bảng lệnh và mục 2 lệch: B-10, B-15.",
+     "Mục 6 đột biến: 39 đột biến trên bản chép mã (36 chạy cả bộ thuần 1927 ca, các đột biến sống chạy thêm accoreconsole 60 ca, 3 đột biến riêng cho lệnh CAD); mã gốc đạt cả hai bộ. 13 bị bắt, 3 tương đương, còn lại sống và đã chứng minh sai kết quả bằng chương trình đối chứng: gộp ở B-18, B-19.",
+     "Đối chiếu danh sách đã chốt và để sau trong REVIEW_THUY_LUC.md, TIEN_DO.md, LICH_SU.md: không phát hiện nào ở trên trùng mục đã ghi."
+    ],
+    "chua_kiem": [
+     "AutoCAD có giao diện thật (bấm thử palette, thẻ Đầu phun (K), lưu file trong lúc palette mở): chỉ chạy form ngoài màn hình và accoreconsole theo đúng giới hạn được giao.",
+     "MLeader / Leader chỉ vào đầu phun (sổ đã ghi để sau).",
+     "Chữ thiếu font hoặc rỗng làm GeometricExtents ném lỗi (nhánh trả null): đọc mã, chưa dựng được ca.",
+     "Thuộc tính hằng (constant attribute) của block và block động, layer tắt / đóng băng khi đọc nhãn K.",
+     "B-10 (thứ tự XData dn trước tên layer) kết luận từ đọc mã, chưa chạy riêng một ca layer DN50 có XData dn 65.",
+     "Phần thủy lực của D1g và D3 (nước ngoài nhà, K19, mạch họng riêng có vòng, GGA) thuộc góc khác; ở đây chỉ chạy qua bộ ca sẵn có."
+    ]
+   }
+  },
+  {
+   "goc": "C",
+   "r": {
+    "findings": [
+     {
+      "ma": "C-1",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\ThamSoTs.cs:152",
+      "mo_ta": "Câu cảnh báo nước ngoài nhà (HongBom.NhacNgoai, HongBom.cs:46) sai ở chế độ tính nhanh khi TS_SUA_R4 = Không. Câu ghi \"Q ngoài nhà … tính vào Q bơm\", nhưng LoiTs.cs:264 chỉ đặt Q ngoài trong nhánh Q_min của max(…). Khi nhánh Qsp + QVT thắng thì Q bơm không tăng, hoặc chỉ tăng một phần. Người dùng đọc sẽ tưởng bơm đã gồm nước ngoài nhà (phía kém an toàn). Tài liệu cũng tự mâu thuẫn: 10_THUY_LUC.md mục 4 bước 11 viết \"K18 ghi rõ Q_ng đã tính hay không\", rồi ngay sau đó \"tắt Sửa R4 giữ cách web (Q_ng chỉ ở nhánh Q_min, bể 2 h)\". Lõi giữ logic web là điều đã chốt; lỗi chỉ ở câu chữ. Ca thử Thu10_LoiTs.cs:749 chỉ xét chữ \"bể trữ 2 h\", không xét Q bơm có tăng, nên không bắt được.",
+      "dau_vao": "Tính nhanh: TS_NHOM 1, TS_Z 0,1, TS_Q1 0,96, TS_QMIN 10, TS_NGOAI_DIEN Có, TS_Q_NGOAI 10 (rồi 15), TS_SUA_R4 Không; nhánh trái DN25 3 m + DN32 3 m + DN40 1,5 m; ống chính DN65 3 m + DN80 3 m; vòng DN100 40 m.",
+      "bang_chung": "Q ngoài 10: bước tính in \"Qbơm = max(20,2995 + 0,000; 10 + 0 + 10) = 20,2995 l/s\", bằng đúng khi Q ngoài = 0; cùng bản in đó cảnh báo ghi \"Q ngoài nhà 10 l/s tính vào Q bơm, bể trữ 2 h (tính nhanh: cố định); cột áp tuyến ngoài nhà CHƯA tính, kiểm riêng\". Q ngoài 15: Qbơm = 25,0000, tức chỉ thêm 4,70 l/s. TS_SUA_R4 = Có thì đúng: 30,2995 và 35,2995.",
+      "cach_sua": "Khi SuaR4 = false, câu nhắc phải nói Q ngoài chỉ nằm trong nhánh Q_min (cách web), kèm số l/s thật sự được cộng, hoặc ghi \"chưa cộng đủ vào Q bơm\". Thêm ca thử so Qbơm có và không có Q ngoài với câu in ra.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-2",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:360",
+      "mo_ta": "K19 in \"PB x / giải mạng y MPa\" nhưng ĐẠT / CẢNH BÁO xét áp sau bơm PB + P_H (dòng 357–358). Cả cột điều kiện lẫn cột giá trị đều không nói là áp sau bơm; chỉ 10_THUY_LUC.md:412 và LUAT.md:37 nói. Khi mực nước bể khác trục bơm, hai số in ra trái với kết luận. Phép xét đúng, chữ in sai đại lượng.",
+      "dau_vao": "TL_NHOM 1, TL_CAO_PHONG 4, về bơm DN100 30 m, TL_Z_BOM 0. (a) vòng DN80 24×24 m, TL_Z_NUOC 3; (b) như (a), TL_Z_NUOC 5; (c) vòng DN65 24×12 m, TL_Z_NUOC −5.",
+      "bang_chung": "Điều kiện in: \"không thấp hơn quá 1 %, không cao hơn quá 1,5 lần\". (a) \"PB 0,0457 / giải mạng 0,0264 MPa\" = 1,73 lần mà ĐẠT (tỉ số áp sau bơm 1,34). (b) \"PB 0,0257 / giải mạng 0,0064 MPa\" = 4,0 lần mà ĐẠT. (c) \"PB 0,1500 / giải mạng 0,1139 MPa\" = 1,32 lần mà CẢNH BÁO \"cao hơn nhiều\" (tỉ số áp sau bơm 1,56).",
+      "cach_sua": "In áp sau bơm (PB + P_H) của cả hai cách và ghi rõ tên trong cột điều kiện, ví dụ \"áp sau bơm 0,0757 / giải mạng 0,0564 MPa\". Có thể kèm PB trong ngoặc.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-3",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:171",
+      "mo_ta": "Chọn \"Giải mạng mọi trường hợp\" trên mạng VÒNG ĐƠN thì thuyết minh ghi căn cứ sai: \"cấu hình không có dạng Hình B.1 A–D nên B.2.12 không áp trực tiếp\" (dòng 116 và 171; tài liệu 10_THUY_LUC.md:296 và :487 ghi y vậy). Vòng đơn chính là đối tượng của B.2.12. Chữ có từ 1b904b7, nhưng K19 của D3 nay chủ động bảo người dùng chuyển sang cách này nên câu sai sẽ hay ra bản nộp. Căn cứ đúng: người dùng chọn phân lưu thật thay cho mức 50 % của B.2.12.",
+      "dau_vao": "Vòng đơn DN65 24×12 m (Thu10_MangOng: VongThat(24, 12, 65, 0, true)), TL_NHOM 1, TL_CAO_PHONG 4, về bơm DN100 30 m, TL_PP_VONG = \"Giải mạng mọi trường hợp (phân lưu thật)\".",
+      "bang_chung": "Bản in: \"cấu hình không có dạng Hình B.1 A–D nên B.2.12 không áp trực tiếp — cùng công thức Phụ lục B TCVN 7336:2021\", PB 0,0639. Cùng mạng này với ½ Q lại ghi \"vòng đơn: cung + hai nửa\", căn cứ B.2.12, PB 0,1000. Nguyên văn B.2.12 (tcvn-7336-2021-thuy-luc.md:743): \"Mạng vòng đối xứng và không đối xứng (Hình B.1, phần C và D) được tính toán tương tự như mạng lưới cụt, nhưng ở mức 50% lưu lượng nước tính toán cho mỗi nửa vòng.\"",
+      "cach_sua": "Đổi câu ở dòng 116, 171 và 10_THUY_LUC.md:296, :487 thành: \"người dùng chọn giải mạng (phân lưu theo sức cản thật) thay cho mức 50 % mỗi nửa vòng của B.2.12; cùng công thức Phụ lục B\". Chỉ giữ câu \"không có dạng Hình B.1\" cho khối nhiều vòng hoặc lưới.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-4",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTs.cs:24",
+      "mo_ta": "Lưu ý đầu thuyết minh tính nhanh và dải vàng trên màn hình (TrangTinhNhanh.cs:15) ghi \"Tính nhanh = lõi web (Excel mẫu…), trừ hai chỗ\" (đổi MPa ra m; Q ngoài nhà). Câu này chỉ đúng khi TS_SUA_R4 = Không, trong khi mặc định là Có. Ở mặc định, kết quả còn khác web ở thể tích bể (thời gian theo Bảng 1, ngoài nhà 3 h), cách cộng Q ngoài sau max, và không cộng P_van. Ghi chú của chính tham số TS_SUA_R4 (\"Tắt = như web\") và 10_THUY_LUC.md:183 thì đúng. C12-5 của đợt C báo việc này, D3/D4 sửa chưa hết.",
+      "dau_vao": "Bộ số của C-1, TS_SUA_R4 để mặc định (Có), Q ngoài 0 / 10 / 15; so với lõi web chạy bằng tsx (04_BACKEND/shared/src/thuy_luc.ts, tinhThuyLuc) cùng số vào.",
+      "bang_chung": "Q ngoài 0: web bể 73,08 m³, plugin 36,54 m³. Q ngoài 10: web Qbơm 20,30 l/s, plugin 30,30 l/s. Q ngoài 15: web 25,00 l/s, plugin 35,30 l/s. Bản in của plugin ở cả các ca này vẫn mở đầu \"Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx), trừ hai chỗ: đổi 1 MPa = 100 m … ; Q ngoài nhà chỉ tính khi thuộc diện\". Đặt TS_SUA_R4 = Không thì Qsp, PB, Qbơm, bể, v_max trùng web.",
+      "cach_sua": "Khi Sửa R4 = Có, câu phải kể thêm các chỗ khác web (bể theo Bảng 1 + ngoài nhà 3 h, Q ngoài cộng sau max, không cộng P_van, Ω theo bố trí). Dải vàng dùng chung một câu dựng theo trạng thái Sửa R4.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-5",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:1570",
+      "mo_ta": "Bước \"Áp cần tại nguồn họng\" (mạch họng riêng có vòng): số trong \"[giải mạng: …]\" là tổng tổn thất từ tủ về nguồn (cả ống một đường lẫn vòng, dòng 1567), nhưng được in sát ngay sau số của riêng phần vòng. Đọc thành phần vòng ½ QVT nhỏ hơn giải mạng, tức cách tính thiếu áp, trái với 10_THUY_LUC.md:331 \"Với một tủ, ½ QVT không bao giờ thấp hơn giải mạng\".",
+      "dau_vao": "Ca 04: vòng sprinkler + mạch họng riêng thành vòng DN65 (VongRieng), tủ T1 (30; 520), T2 (10; 500), 2 tia, TL_HONG_MACH Riêng, SoTruc 2, Q ngoài 20.",
+      "bang_chung": "Bản in: \"0,22622 + 0,00902 (ống một đường, QVT) + 0,00915 (qua vòng: nửa bất lợi, ½ QVT) [giải mạng: 0,01671] + (1,2 − 0)/100 = 0,25640\". 0,01671 phải so với 0,00902 + 0,00915 = 0,01817 (½ Q cao hơn, đúng tài liệu), không phải với 0,00915.",
+      "cach_sua": "Ghi rõ phạm vi, ví dụ \"[cả hai phần theo giải mạng: 0,01671]\", hoặc đặt sau tổng của hai phần.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-6",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:252",
+      "mo_ta": "Bước \"Áp bơm — mạch họng riêng\" ghi công thức \"PB_VT = R_c* + ΣΔP_Bi(QVT) + …\". Từ D3, ống về bơm đánh dấu \"cả Q\" hoặc \"hút\" mang Q_CT + QVT + Q ngoài nhà (GiaiMang.cs:1810), nên thay số theo công thức ghi ra không được kết quả in. Số tính đúng, nhãn công thức cũ (từ 8436eff) chưa sửa theo.",
+      "dau_vao": "Ca 04 (như C-5): SoTruc 2; B1 DN100 30 m; B2 DN125 6 m cả Q; B3 DN150 4 m hút; QVT 5,2; Q_CT 10,785; Q ngoài 20.",
+      "bang_chung": "Bản in: \"PB_VT = 0,25640 + 0,00618 + 0,00487 + …\". Tính theo công thức ghi (QVT = 5,2; B1 mang ½ QVT): 0,00051. Số thật: 0,00039 (½ QVT) + 0,00459 + 0,00120 (đều ở 35,985 l/s) = 0,00618.",
+      "cach_sua": "Đổi thành \"ΣΔP_Bi (B_i không đánh dấu: QVT chia số trục; cả Q / hút: Q_CT + QVT + Q_ngoài)\", hoặc in tổng ba số của mạch họng.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-7",
+      "muc": "NEN_SUA",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:435",
+      "mo_ta": "Bảng TỔNG khi mạch họng RIÊNG quyết định cột áp: các dòng P_ĐP, P_DĐ, P_CB, Z / P_H vẫn là của đường sprinkler, và dòng \"Áp tại điểm quyết định\" ghi \"đầu chủ đạo\", trong khi dòng PB in PB_VT. Cộng các thành phần không ra PB, và bảng nói sai điểm quyết định. Các bước trong thuyết minh thì đúng và đủ (có PB_sp, PB_VT, max).",
+      "dau_vao": "(a) Vòng sprinkler DN65 24×12 m + mạch họng riêng 60×40 m DN50, 2 tia (CHaiVong), Z_bơm 0; (b) ca 04 như C-5.",
+      "bang_chung": "(a) TỔNG: P_ĐP 0,02863 \"đầu chủ đạo\", P_DĐ 0,05945 / 0, P_CB 0,01189, Z / P_H 0 / 0, cộng = 0,1000; dòng PB 0,3177. (b) 0,03897 + 0,05191 + 0,01038 + 0,01 + 0,01 = 0,1213; dòng PB 0,2875. Tính lại 1425 mạng ngẫu nhiên: lệch kiểu này ở 442 trong 473 mạng có mạch họng riêng; mọi mạng khác cộng khớp.",
+      "cach_sua": "Khi PB_VT > PB_sp: thêm hai dòng PB_sp và PB_VT (kèm \"mạch họng riêng quyết định\"), hoặc in thành phần của đường họng và ghi điểm quyết định là tủ.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-8",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:250",
+      "mo_ta": "Căn cứ của bước R_c* luôn in \"B.2.5, B.2.12 [KBT:22], B.3.9\", kể cả khi mạch họng không có vòng nào, hoặc khi phần mạng tính bằng giải mạng (không dùng ½ Q của B.2.12).",
+      "dau_vao": "Ca 09: họng riêng không có tủ trên bản vẽ (tủ ảo, một ống nhánh). Ca 10: mạch họng riêng có vòng, TL_PP_VONG = Giải mạng mọi trường hợp.",
+      "bang_chung": "Ca 09: \"0,22622 + 0,03004 + (3)/100 = 0,28627\" | căn cứ \"TCVN 7336:2021 B.2.5, B.2.12 [KBT:22], B.3.9\". Ca 10: \"0,22622 + 0,01671 (giải mạng) + (1,2 − 0)/100 = 0,25493\" | cùng căn cứ đó.",
+      "cach_sua": "Chỉ thêm \"B.2.12 [KBT:22]\" khi mạch họng có vòng và đang dùng cách ½ Q.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-9",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:355",
+      "mo_ta": "K19 khi mạch họng riêng có vòng: số in là \"giải mạng\" vẫn dùng PB_VT tính bằng ½ QVT, nên hai bên luôn bằng nhau khi họng quyết định; đó không phải kết quả giải mạng. Ngoài ra, sprinkler dạng cây + mạch họng riêng có vòng thì không có dòng K19, dù ½ QVT đang được dùng; 10_THUY_LUC.md:412 ghi điều kiện là \"chỉ khi có vòng và đang dùng cách ½ Q\". Lệch nhỏ và ở phía an toàn.",
+      "dau_vao": "(a) Vòng DN65 24×12 m + mạch họng riêng 60×40 m DN50; (b) như (a), mạch họng 40×20 m DN65; (c) sprinkler cây + mạch họng riêng có vòng. Mỗi mạng chạy cả ½ Q và Giải mạng mọi trường hợp.",
+      "bang_chung": "(a) K19 in \"PB 0,3177 / giải mạng 0,3177 MPa\"; chạy giải mạng thật cho PB 0,3113. (b) K19 in \"PB 0,2626 / giải mạng 0,2626 MPa\"; thật 0,2609. (c) CachGiai = cay, không có K19; PB 0,261907 so với giải mạng 0,260141.",
+      "cach_sua": "Tính PBMang với R_c của mạch họng theo giải mạng (MaHong đã có sẵn số này ở biến that), hoặc ghi rõ trong K19 \"mạch họng riêng giữ ½ QVT\" và sửa câu điều kiện ở 10_THUY_LUC.md:412.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-10",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:444",
+      "mo_ta": "Dòng \"Vận tốc lớn nhất\" ở bảng TỔNG chỉ so 10 m/s, nên tô ĐẠT cả khi chính vận tốc đó là của ống hút vượt 2,8 m/s và K5 đã KHÔNG ĐẠT.",
+      "dau_vao": "Ống hút DN50 4 m (đánh dấu hút), Q 10,45 l/s, TL_Z_NUOC −3.",
+      "bang_chung": "K5: \"v ≤ 10 m/s; ống hút ≤ 2,8 m/s\" | \"B2: 4,56 m/s\" | KHÔNG ĐẠT. Bảng TỔNG: \"Vận tốc lớn nhất | v_max | 4,56 | m/s\" mức Dat.",
+      "cach_sua": "Lấy mức của dòng TỔNG theo kết quả K5 (vVuot.Count == 0).",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-11",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\GiaiMang.cs:1883",
+      "mo_ta": "ApLonNhat xét mọi nút tủ họng, kể cả tủ không nối nguồn; đầu phun thì có kiểm noiSp (dòng 1890), tủ thì không. Kết quả: tủ vừa bị báo \"KHÔNG được tính\" vẫn làm K10, K17 cảnh báo cần giảm áp. Trái 10_THUY_LUC.md:372 \"Với MỌI tủ / MỌI đầu quét được nối nguồn\".",
+      "dau_vao": "Mạng có họng chung mạch, thêm tủ TU_ROI trên một đoạn ống DN50 rời (không nối mạng) ở tầng có cao sàn −30 m.",
+      "bang_chung": "Cảnh báo: \"1 tủ họng không nối nguồn sprinkler, KHÔNG được tính: (handle TU_ROI)\". Cùng lượt: K10 \"tủ bất lợi 0,2262; cần giảm áp: TU_ROI: 0,5566 MPa\" CẢNH BÁO; K17 \"giải pháp giảm áp lực dư: TU_ROI: 0,5566 MPa\" CẢNH BÁO.",
+      "cach_sua": "Bỏ qua tủ không nối nguồn sprinkler lẫn nguồn họng riêng trong ApLonNhat, như đã làm với đầu phun.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-12",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\01_TRI_THUC_TINH\\10_THUY_LUC.md:85",
+      "mo_ta": "Bảng tham số ở mục 3 ghi miền và tính bắt buộc khác mã ở vài dòng (đã so đủ 101 tham số; các dòng còn lại khớp).",
+      "dau_vao": "So 10_THUY_LUC.md dòng 85, 136, 166–169, 174, 199, 202 với ThamSoTl.cs:81, :144 và ThamSoTs.cs:12, :40–43, :50, :76, :79.",
+      "bang_chung": "TL_T: tài liệu 0…2 000, mã 0…600. TL_SD_TI_LE: 0…2 000 / 1…10 000. TS_Z, TS_PH, TS_MB_PH: 0…2,5 / −2,5…2,5. TS_MB_DAU_NHANH: 0…100 / 1…100. TS_Q1 và TS_QMIN: tài liệu \"bắt buộc\", mã cho để trống (\"Trống = Ω·i_min\"; \"Trống + chọn nhóm 1–4.1 ⇒ tra Bảng 1\"). TS_NHOM: tài liệu \"bắt buộc (1 · 2 · 3 · 4.1)\", mã có danh sách 1, 2, 3, 4.1, 5, 6, 7 và cho để trống.",
+      "cach_sua": "Sửa các dòng này trong 10_THUY_LUC.md theo mã.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-13",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTl.cs:442",
+      "mo_ta": "H.1.5.3 (quy định THỂ TÍCH nước trong bể) được ghi làm căn cứ cho việc cộng LƯU LƯỢNG bơm, không ghi là suy ra: dòng TỔNG \"— trong đó nước ngoài nhà\" (:442), bước Qbom (:262 \"cộng đồng thời: H.1.5.3\"), bước Qbơm của tính nhanh (TrinhBayTs.cs). Tài liệu nội bộ thì nói rõ đây là suy ra. Ngược lại, dòng \"Thể tích bể\" ở TỔNG (:443), nơi H.1.5.3 và H.1.3.3 áp dụng thật, chỉ ghi TCVN 7336 B.3.15.",
+      "dau_vao": "Ca 04, TL_NGOAI_DIEN Có, Q ngoài 20 l/s, 3 h.",
+      "bang_chung": "TỔNG: \"— trong đó nước ngoài nhà (xem K18) | Q_ngoài | 20,000 | l/s | QCVN 10:2025/BCA 2.3.1, H.1.5.3\"; \"Thể tích bể | W | 244,77 | m³ | TCVN 7336:2021 B.3.15\" (trong đó 216 m³ là nước ngoài nhà). 10_THUY_LUC.md:363–365: \"Đây là SUY RA: H.1.5.3 nói về thể tích bể … không có câu nào nói riêng về lưu lượng bơm\". Nguyên văn H.1.5.3: \"Thể tích nước chữa cháy trong bồn, bể phải được tính toán để bảo đảm: thực hiện việc cấp nước chữa cháy từ trụ nước ngoài nhà và các hệ thống chữa cháy khác; …\"",
+      "cach_sua": "Ở dòng lưu lượng ghi \"2.3.1, Bảng C.1; cộng đồng thời: suy ra từ H.1.5.3 và TCVN 7336 B.3.8\". Khi có Q ngoài, thêm \"QCVN 10:2025/BCA H.1.3.3, H.1.5.3\" vào dòng W của bảng TỔNG.",
+      "co_tu_truoc": false
+     },
+     {
+      "ma": "C-14",
+      "muc": "GHI_CHU",
+      "file": "08_BANG_TINH\\thuy_luc\\MAU_THUY_LUC_7336.xlsx (sheet 1: J22, V216; sheet 2: G111, K115, K116, M94)",
+      "mo_ta": "Còn căn cứ ghi sai trong ô, có từ trước đợt D. J22 dẫn Bảng H.6 cho nước chữa cháy NGOÀI nhà. V216 dẫn H6 cho lưu lượng lăng 2,6 l/s, trong khi ô cùng số L160 ghi đúng H7. Sheet 2 còn trích QCVN 06:2021/BXD (khao_sat/C1_nuoc_bom.md:306, :366 đã xếp SAI, hết hiệu lực ở file khác của người dùng). M94 cộng sai số.",
+      "dau_vao": "Đọc các ô nêu trên của bản chép file mẫu.",
+      "bang_chung": "B22 \"+ Lưu lượng tối thiểu cho họng chữa cháy ngoài nhà …\" | J22 \"(Bảng H.6 QCVN 10:2025/BCA)\"; nguyên văn tên Bảng H.6: \"… cho chữa cháy trong nhà đối với nhà sản xuất và nhà kho\" (ngoài nhà là H.2–H.4). L160 \"Bảng H7\" và V216 \"Bảng H6\" cho cùng 2,6 l/s. K115 \"(Bảng 12- QCVN 06:2021/BXD…\", K116 \"(Bảng 9- QCVN 06:2021/BXD…\", G111 \"(Bảng 13 QCVN06:2021/BXD…\". M94 \"PHR+PLP = 0,004+0,199 = 0,239\"; ô L110 cho PHR = 0,04004.",
+      "cach_sua": "J22 đổi thành Bảng H.2–H.4 (nhà sản xuất: H.3, H.4); V216 đổi thành Bảng H.7; sheet 2 đổi sang bảng tương ứng của QCVN 10:2025/BCA; M94 sửa 0,004 thành 0,04.",
+      "co_tu_truoc": true
+     },
+     {
+      "ma": "C-15",
+      "muc": "GHI_CHU",
+      "file": "07_CAD\\19_TINH_TOAN_PCCC\\10_THUY_LUC\\cad\\TrinhBayTs.cs:46",
+      "mo_ta": "Thuyết minh tính nhanh, hàng I hai nhánh không đối xứng, Sửa R4 = Có: các dòng \"Đoạn trái / phải\" của nhánh yếu hơn in Q, ΔP, P SAU khi nhân √(PA/P'a) (LoiTs.cs:286–309), nhưng đứng trước bước điều chỉnh và không ghi gì. Công thức \"P_sau = P_trước + ΔP\" tính từ P1 vì vậy không ra số in, và Q đoạn đầu khác q1. Kết quả cuối vẫn đúng.",
+      "dau_vao": "Ca ngẫu nhiên 14: TS_Q1 1,324; TS_QMIN 27; nhánh trái 4 đoạn DN25/32/40/50 dài 3 m; nhánh phải 1 đoạn DN25 1,5 m; ống chính DN65 + DN80; TS_SUA_R4 mặc định.",
+      "bang_chung": "P1 = 0,047445. \"Đoạn phải 1 DN25: ΔP = 1,8200²·1,5/(100·3,65) = 0,013613; P = 0,103265\", trong khi 0,047445 + 0,013613 = 0,061058. Bước sau lại in \"nhánh phải q = 1,3240; P_nút = 0,054649\". Quét 600 bộ số: 64 nhánh như vậy; mọi bước khác tính lại khớp.",
+      "cach_sua": "Thêm vào tên hoặc căn cứ của các dòng đó \"(sau điều chỉnh về PA, B.2.11.3)\", hoặc đưa bước điều chỉnh lên trước.",
+      "co_tu_truoc": true
+     }
+    ],
+    "da_kiem": [
+     "Kết luận chung: không có phát hiện mức CHẶN. Số tính ra đúng ở mọi bước đã tính lại; lỗi nằm ở câu chữ, căn cứ, bảng tổng hợp.",
+     "Mục 1, trích dẫn: 135 câu trích ở mục 9 của 10_THUY_LUC.md và 196 nguyen_van trong thuy_luc_7336.json đối chiếu tự động đúng dòng nguồn: 0 sai. 741 số trong bảng JSON khớp dòng trích. 137 chỗ dẫn file:dòng của LUAT.md in ra đọc từng dòng: 0 sai.",
+     "Mục 1, đọc nguyên văn: 2.3.1, 2.3.2, Bảng C.1, H.1.2, H.1.3.3, H.1.4.7, H.1.5.3, H.2.2–H.2.7, H.2.12, H.2.15, B.2.12, B.3.8–B.3.16, Bảng B.1. Căn cứ của các tham số trong ThamSoTl.cs và mọi [KBT:n] dùng trong tài liệu, mã: đúng chỗ, trừ các mục đã báo.",
+     "Mục 2, K18: 70 tổ hợp (thuộc diện Có / Không × Q 0 / 15 / 18 / 20 / 25 × t 0 / 1 / 2 / 3 / 72; tính nhanh cả Sửa R4 Có / Không). Chế độ bản vẽ và tính nhanh Sửa R4 = Có: đúng (Q bơm tăng đúng Q ngoài, bể tăng đúng 3,6·t·Q, bảng TỔNG khớp, đúng một dòng K18). Tính nhanh Sửa R4 = Không: sai câu chữ (C-1).",
+     "Mục 3, K19: câu chữ hai phía, ngưỡng 1 % và 1,5 lần, chỉ hiện ở dạng b212, mực nước bể −5 / 0 / 3 / 5 / 10 m. Kết luận xét trên số chưa làm tròn.",
+     "Mục 4, thuyết minh chế độ bản vẽ: 10 ca xuất ra (cây; vòng; họng chung + Q ngoài; họng riêng có vòng + 2 trục + Q ngoài; giải mạng; cục bộ chi tiết; tủ ảo…) và 1425 mạng ngẫu nhiên, tính lại bằng Python chỉ từ chữ in ra: 28 182 dòng ĐOẠN, 7139 bước đường chủ đạo, 2195 bước về bơm, 473 R_c*, 473 PB_VT, 1425 Q bơm, bể, P_CB, Z, P_H, P_max: khớp. Đọc bằng mắt 8 ca: đơn vị đúng, dòng \"cả Q + Q ngoài nhà\" đúng (16,39 + 15 = 31,39; 10,785 + 5,2 + 20 = 35,985).",
+     "HTML của 10 ca so với dữ liệu bước, phép kiểm, bảng: đủ dòng, đủ chữ (chỉ không in cột ghi chú tham số).",
+     "Thuyết minh tính nhanh: 600 bộ số ngẫu nhiên, tính lại mọi bước từ chữ in ra (2627 đoạn nhánh, 1225 hàng, PVT, PJ, PB, Q bơm, bể, v_max, Q150): khớp, trừ cách ghi ở C-15.",
+     "Mục 5: 101 tham số (tên, đơn vị, mặc định, miền, danh sách) so với mã; tài liệu các bước 7, 8, 9, 11, 12, 13 và K1–K19 so với GiaiMang, HongBom, LoiTs, TrinhBayTl. Tính nhanh Sửa R4 = Không trùng lõi web (chạy tsx) ở Qsp, PB, Q bơm, bể, v_max.",
+     "Mục 5, số đo 8.1: chạy lại đủ kiểu quét k19t (9 dòng × 156 mạng): khớp bảng. Kiểu k19 với hạt giống mới 500000–503000 (3250 mạng): vòng đơn giữa 1,02, quá 1,5 lần 5,1 %; nhiều vòng giữa 1,17, quá 1,5 lần 29,4 %; thấp hơn 1 %: áp 0–0,1 %, Q_CT 0,4–1,6 % (cùng cỡ với tài liệu).",
+     "Tài liệu D1g (chọn cung vòng đơn, thứ tự phân xử) đối chiếu mã: khớp. Tài liệu D2 (nhãn K, ghi chú chung, đơn vị, K11): khớp; chạy thật 32 chuỗi mẫu đều ra đúng như tài liệu.",
+     "Tài liệu D4: lời nhắc PCCC_TT_THUYLUC, PCCC_TT_TANG, PCCC_TT_NGUON, điều kiện nút Quét, luật nhận layer ống (danh sách từ trong JSON), HUONG_DAN_SU_DUNG.md, PhanHe.cs đối chiếu mã lệnh: khớp.",
+     "Mục 6, Excel mẫu: tính lại toàn bộ bằng Excel ẩn trên bản chép: 474 ô công thức (sổ ghi 471), 0 lệch, 45 ô rỗng ở cả hai bên. So bản trước và sau 7fd2345: chỉ đổi 3 ô căn cứ (L172, L178, V228) và 6 giá trị lưu sẵn (I173, I180, L184, S229, S230, S238). Hệ số 0,01108 (DN50) và 0,00008623 (DN125) đúng cột độ nhám lớn nhất của Bảng B.1.",
+     "Không sửa gì trong hai cây repo (git status không đổi). File tạm và nhật ký: %TEMP%\\tt_rvd2\\C\\bao_cao.md. Trong thư mục tạm này tôi có tạo lại các file kết quả của lượt trước (ngau\\, ca\\, gocc.exe, them_c.cs, CMain.cs)."
+    ],
+    "chua_kiem": [
+     "Excel: căn cứ \"TCVN 4513-1988, mục 6.14\" (L173, L179, V229, V236) và \"bảng 15\" (V235). Kho chỉ có nguyên văn mục 6.19 nên không đối chiếu được.",
+     "K19 khi giải mạng không ra (LoiMang): chỉ đọc mã (ra THÔNG TIN, đúng tài liệu). Không mạng nào trong các lượt quét làm giải mạng thất bại; ca thử sẵn có gán tay trạng thái này.",
+     "Số đo 8.1 của nguyên bộ 13 003 mạng ngẫu nhiên và số đo lật gương của D1g (3 810 và 10 600 lượt): không chạy lại đủ, chỉ lấy mẫu như đã ghi.",
+     "Giao diện palette, bảng vẽ ra bản vẽ, thứ tự lời nhắc khi chạy lệnh thật: chỉ đối chiếu mã, không mở AutoCAD.",
+     "Hiệu lực pháp lý của QCVN 06:2021/BXD (C-14) dựa vào ghi chép sẵn trong khao_sat/C1_nuoc_bom.md, không tra lại văn bản thay thế.",
+     "README và 2 skill sửa ở da979cc: ngoài phạm vi bốn commit được giao."
+    ]
+   }
+  }
+ ],
+ "kiem": {
+  "ket_luan": [
+   {
+    "ma": "A-1",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tự dựng nhà 24×12 m, vòng DN65, số đầu 202222 / 222211, cách ½ Q. Góc 0/30/45/90: PB 0,25421, Qbom 30,504. Góc 135/180/270: PB 0,28887, Qbom 31,308. Giải mạng là 0,15092 ở mọi góc. DN80: 0,16481 / 0,17650; DN100: 0,12114 / 0,12365, K19 Đạt cả hai. 300 bộ tải: xoay làm đổi PB ở 165 bộ, tới 17,7 % (DN65), 8,8 % (DN80), 2,5 % (DN100); mạng 2–3 vòng tới 86 %. Có ca đổi sang phía thiếu: vòng 16×4 DN40, nguồn ở góc, 0,41539, lật gương còn 0,33251, thấp hơn giải mạng 0,36219 (−8,2 %). Không thuộc quy ước #14, vì 10_THUY_LUC.md:280, :284 hứa xoay, lật không đổi kết quả.",
+    "cach_sua": "GiaiMang.cs khoảng 799–805 (boTruoc): hai khe dài bằng nhau thì so tổn thất ước Σa·(ΣK)² của hai nhánh cụt còn lại, lấy phía nặng. Khoảng 924–942 (TrucHoa): nhân trọng số ΣK khi tính trục phân xử. Đã thử trên bản chép %TEMP%\\tt_rvd2\\V\\ma_a1\\GiaiMang.cs: 1927 ca đạt. Còn sót 1–7/120 nhà khi có tủ họng ở một bên, cần ghi vào phần ngoại lệ của tài liệu. Thêm ca G9q xoay 180° với số đầu hai bên lệch nhau."
+   },
+   {
+    "ma": "A-2",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. Nhà 16×20 m, tải 03333/33333, S 180, vùng tự động, xoay 180°: DN80 0,25838 / 0,35547 (+37,6 %); DN65 0,48009 / 0,76666; DN100 0,15361 / 0,17440, K19 Đạt cả hai bản. Quét 120 nhà mỗi mức S, số nhà đổi PB: S60 13, S90 1, S120 23, S180 28, S240 37; nặng nhất 74 % (DN65). Sửa A-1 xong vẫn còn 13/1/23/24/16, nên đây là lỗi riêng. Gốc: VungTinh.ThuTuC07 phân xử cuối cùng bằng chỉ số nút (a.CompareTo(b)), mà chỉ số theo toạ độ.",
+    "cach_sua": "Khi đầu thứ n và n+1 của vùng hoà nhau thì tính cả hai thứ tự (chỉ số xuôi và ngược), lấy NangHon, Qbom qua LayQLonHon, như TuDongHoa đang làm với các đầu chủ đạo hoà nhau. Chỗ sửa: VungTinh.cs:41 và GiaiMang.cs:354. Bản thử %TEMP%\\tt_rvd2\\V\\ma_a8 (gồm cả A-1): 0/120 nhà đổi, 1927 ca đạt. Không sửa thì phải thêm ngoại lệ này vào 10_THUY_LUC.md:280–283."
+   },
+   {
+    "ma": "A-3",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Hồi quy của 7fd2345. Vòng 96×24 DN300, tê lệch 0,1 m, K8, q1 1,9, chọn Giải mạng: LỖI CHẶN \"đồng nhất thức PB lệch -5.19E-007\"; ở cách ½ Q thì K19 \"không đối chiếu được\". Vòng 72×24 DN250: −1,64E-007. GGA trước D3 ra 0,15703 / 0,08665. Chạy lại 250 lượt mỗi kiểu nguồn: DN300 lỗi 42 (nguồn góc) và 72 (nguồn giữa), DN250 lỗi 1 và 17, DN150 và DN200 không lỗi. Số của bộ giải đúng, chỉ phép kiểm 1e-9 ở dòng 1833 quá chặt so với sai số tuyến tính hoá G_TUYEN.",
+    "cach_sua": "GiaiMang.cs:1833: dung sai 1e-6 khi kq.CachGiai == \"giai_mang\", giữ 1e-9 cho cách khác (hoặc 1e-9 + ½·G_TUYEN·Σ|Q| dọc đường). Đã thử trên bản chép (%TEMP%\\tt_rvd2\\V\\sua1): 0 lỗi / 2 000 lượt, PB trùng bản GGA cũ, 1927 ca đạt. Thêm ca giải trọn mạng vòng DN300 có tê lệch 0,1 m (các ca GGA hiện chỉ gọi riêng GiaiLuoi)."
+   },
+   {
+    "ma": "A-4",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. Hai mạch họng riêng, bấm nguồn họng vào GIỮA ống (x = 5 hoặc 10 trên ống 20 m): \"Index was outside the bounds of the array\", kèm lỗi \"Không có nguồn sprinkler\". Bấm ở đầu ống thì ra PB_VT 0,42480. Hai mạch cùng một tầng (y = 300 và y = 340) cũng vỡ. Chỉ một mạch thì không sao (0,38130). Gốc: mảng tp tính trước khi GanVao lần đầu tách ống và thêm nút mới; mạch thứ hai đọc tp[thu] ngoài mảng.",
+    "cach_sua": "DungDoThi.cs:783: `if (thu >= 0 && thu < tp.Length && tp[thu] == c)` (dòng 790 đã có chặn kiểu này). Đã thử trên bản chép: mọi vị trí bấm đều ra số (0,42480 và 0,38208), 1927 ca đạt. Thêm ca hai mạch họng riêng, nguồn bấm giữa ống."
+   },
+   {
+    "ma": "A-5",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Hiếm gặp. Nhà 24×12 DN65, tải 211201/212210, tủ T1 (20;2), T2 (22;6), họng chung, P lăng 0,15: ½ Q ra PB 0,20437 ở T1, K19 Đạt \"0,2044 / giải mạng 0,2024\"; chọn Giải mạng ra 0,21349 ở T2, tức thiếu 4,3 % mà không báo. Chỉ vẽ T2 thì K19 cảnh báo đúng. 3 000 nhà 2 tủ của tôi: 16 nhà thiếu quá 1 %, K19 sót 1. Cố bác bỏ: 10_THUY_LUC.md:301 có ghi \"cùng tủ họng\" và ca G9r cố ý khoá \"đúng tủ của phương án được chọn\", nhưng mục đích của K19 là bắt đúng trường hợp này nên vẫn là chỗ sót.",
+    "cach_sua": "GiaiMang.cs:153–165 (DoiChieuMang): họng chung thì giải mạng cho từng tủ trong dsTu, lấy PB lớn nhất, xong trả cStar = chon.TuHong. Bản thử %TEMP%\\tt_rvd2\\V\\sua4: ca trên thành CẢNH BÁO, sót 1 → 0. Phải đổi theo ca Thu10_MangOng.cs:2528 (1926/1927 ca đạt, chỉ ca này đỏ) và câu :301. Nếu không làm thì tối thiểu ghi tên tủ đã đối chiếu vào K19."
+   },
+   {
+    "ma": "A-6",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Sprinkler vòng DN65 + mạch họng riêng vòng DN50, tủ GAN: P lăng 0,35 in \"0,3987 / giải mạng 0,3987\", giải mạng thật 0,38187; P lăng 0,15: 0,1987 / thật 0,18187. 900 mạng ngẫu nhiên: số \"giải mạng\" in sai cả 900, tới 35,6 %. Nặng hơn reviewer nói: kết luận K19 SAI ở 3/900 mạng, ví dụ vòng họng DN40, tải 01210/10011: Đạt với \"0,3336 / 0,2456\" trong khi giải mạng thật 0,19481, tức 1,71 lần > 1,5. Sprinkler dạng cây + họng riêng có vòng: không có dòng K19. Gốc: lượt đối chiếu vẫn dùng rCStar theo ½ QVT.",
+    "cach_sua": "GiaiMang.cs:314 và :333: giữ thêm rMang = rTh (R_c* giải mạng của tủ được chọn, đã tính sẵn). DoiChieuMang: tạm đặt rCStar = rMang quanh lượt Rieng(...) rồi trả lại. Bản thử %TEMP%\\tt_rvd2\\V\\sua3: 900/900 số đúng, kết luận sai 3 → 0, 1927 ca đạt. Hiện K19 cả khi chỉ mạch họng riêng có vòng, hoặc ghi rõ ở 10_THUY_LUC.md:412. Thêm ca K19 với họng riêng."
+   },
+   {
+    "ma": "A-7",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Vòng họng riêng DN50 40×20 m, P lăng 0,15: chỉ có tủ GAN thì PB_VT 0,19866; thêm tủ XA (40;520) thì PB_VT GIẢM còn 0,18994, tủ bất lợi XA. 900 mạng từ 2 tủ trở lên: mạng nào cũng có tủ khác nặng hơn theo ½ QVT, tới 15,1 %. Nhưng số in ra không lần nào thấp hơn giải mạng (0/900), nên bơm không thiếu. Tài liệu bước 8 và REVIEW mục 7 có ghi \"chọn theo giải mạng\", còn thuyết minh thì không, nên người kiểm tay theo công thức đang in sẽ ra tủ khác. Chỉ cần sửa chữ.",
+    "cach_sua": "Phương án (b), không đổi số. TrinhBayTl.cs:249–250, bước \"Áp cần tại nguồn họng\": thêm \"tủ bất lợi chọn theo giải mạng\"; nếu có tủ khác nặng hơn theo ½ QVT thì in kèm số ½ QVT lớn nhất của các tủ còn lại. Làm chung một lượt với C-5, C-8 (cùng bước này)."
+   },
+   {
+    "ma": "A-8",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tự dựng lại 6 đột biến, lần nào cả 1927 ca cũng ĐẠT, trong khi số đổi hẳn: (1) GiaiMang.cs:802 đổi dấu: 0,16332 → 0,09290; (2) :1602 bỏ b.qvt: 0,40355 → 0,36270 (tủ ảo + giải mạng + về bơm DN80 30 m); (3) HongBom.cs:56 thay TNgoaiH bằng 3: bể 170,58 → 314,58 m³ (20 l/s, 1 h); (4) :920 đảo dấu 1e-9·Dn: 421/3 000 lưới đổi, tới −87 % (2,7329 → 0,3559); (5) :899 bỏ cấm đi qua đầu phun: 60/3 000, tới −79,9 %; (6) :1854 ApHong: 0,47713 → 0,16622.",
+    "cach_sua": "Mỗi chỗ thêm một ca có số tính tay, dùng luôn đầu vào ở cột lý do: vòng nửa DN40 nửa DN65 tải 001100/001100; tủ ảo + giải mạng + đoạn về bơm; bể có Q ngoài với t_ngoài = 1 h; lưới có hai cây dài bằng nhau khác DN; lưới mà đường ngắn nhất đi qua đầu phun; ApHong của họng riêng khi sprinkler quyết định cột áp."
+   },
+   {
+    "ma": "B-13",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "accoreconsole, plugin tự biên dịch. MText \"K80\" khung rộng 2500 (ActualWidth 463) chèn (400;1800), đầu A (0;1500), đầu C (3000;1500) có nhãn riêng: Extents trải 400…2900 nên đầu A mất nhãn, về K mặc định, không có cảnh báo nhãn lẻ. Khung rộng 0 thì A = 4,216370 (đúng). Khung nằm bên trái, chữ thật cách đầu 2,24 m vẫn bị gán, trái luật ≤ 1 m ở 10_THUY_LUC.md:47. Hạ từ CHAN: không im lặng. K lấy từ chữ hoặc mặc định luôn có K11 CẢNH BÁO, dòng nhắc kiểm catalogue, ô cam; và chỉ sai khi khung kéo tới gần đầu kế (nhãn cách đầu 0,25 m thì khung rộng không sao).",
+    "cach_sua": "QuetMangOng.cs:275–285 (TT_HopChu): với MText tính hộp từ Location, Attachment, Rotation, ActualWidth, ActualHeight, không dùng GeometricExtents; DBText giữ như cũ. Thêm vào ca K của thu_cad_tinh.ps1 một MText nhãn có khung rộng hơn chữ."
+   },
+   {
+    "ma": "B-11",
+    "dung": "DUNG",
+    "muc": "CHAN",
+    "ly_do": "Có từ trước đợt D. accoreconsole: Drawing1.dwg, SAVEAS thành luu_a.dwg, chạy tiếp thì \"Lỗi: phiên thủy lực thuộc bản vẽ khác (Drawing1.dwg): quét lại bằng PCCC_TT_THUYLUC\". Làm đúng theo thông báo thì mất hết số đã nhập: KNhap 1 → 0, TL_K 8 → 5,6, TL_NHOM 2 → trống, TL_CAO_PHONG 4 → trống, VeBom 1 → 0, phương án 1 → 0, không một câu báo. Lưu lần đầu và Lưu tên khác là thao tác thường ngày; không còn đường nào giữ số. Đúng định nghĩa \"mất dữ liệu người dùng\". Điểm giảm nhẹ: không ra số sai im lặng, vì thiếu nhóm thì chặn.",
+    "cach_sua": "Phần CAD nhớ Database (hoặc Document) lúc quét. Khi tên khác mà vẫn là Database đó thì cập nhật PhienThuyLuc.BanVe theo tên mới, hoặc nghe Database.SaveComplete. Không dùng riêng FingerprintGuid, vì bản sao file trùng mã. Các chỗ đang so tên: PhienThuyLuc.cs:46–47, LenhThuyLuc.cs:36 và :258, TrangThuyLuc.cs:427 và :558, VeSoDoKg.cs. Tối thiểu: DatMoi sắp xoá số đã nhập thì phải hỏi hoặc in cảnh báo."
+   },
+   {
+    "ma": "B-6",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "accoreconsole, PCCC_TT_GAN K: gõ \"80 lpm\" thì ghi k = 80.000000 rồi báo Unknown command \"LPM\"; \"5,6 gpm\" ghi 5.600000 (đúng phải là 4,254910); \"K 80\" thì chữ \"K\" không đọc được, sau đó nhận 80. Phím cách kết thúc lời nhắc nên đơn vị rơi mất, còn số trần bị hiểu là dạng lõi l/(s·MPa^0,5). K sai 19 lần (80 thay 4,216).",
+    "cach_sua": "LenhThuyLuc.cs khoảng 387 (TT_HoiChu): đặt AllowSpaces = true (hàm này dùng cho cả K và tên ống đứng, có lợi cho cả hai). Lời nhắc ghi rõ số trần hiểu là l/(s·MPa^0,5), kèm ví dụ \"80 lpm\"."
+   },
+   {
+    "ma": "B-7",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Chạy form thật ngoài màn hình. Ô K gõ \"K8.0 (115)\": ô đỏ, bấm Tính vẫn ra PB 0,09217 với K cũ 4,216370 (K115 đúng cho 0,08178), không hộp thoại, ô tự về \"5,5493\". DN gõ \"5O\" (chữ O): tính tiếp với DN50 cũ, PB 0,09217. Phần \"DN65\" đọc được, không lỗi. Người dùng tin số mình vừa gõ đã vào bản tính.",
+    "cach_sua": "TrangThuyLuc.cs: SuaK (:899) và SuaDoan (:831) đặt thongBao + gọi CapNhatNut khi không đọc được, như SuaTang (:501) đang làm. Tinh(): còn ô đỏ ở gK hoặc gDoan thì dừng và báo ô nào."
+   },
+   {
+    "ma": "B-12",
+    "dung": "DUNG",
+    "muc": "CHAN",
+    "ly_do": "Có từ trước đợt D. Mạng 8 đầu: sửa ống chính DN65 → DN50 ở thẻ Đoạn ống, PB 0,2469; quét lại CÙNG bản vẽ thì DN về 65, PB 0,1715 (thấp hơn 31 %), không cảnh báo, trong khi K sửa tay và TL_Q1, TL_CAO_PHONG vẫn giữ. Nút ? dòng TL_DOAN_DN (10_THUY_LUC.md:148) không nói; dòng TL_SUA_K lại ghi \"giữ khi quét lại\" nên dễ hiểu DN cũng giữ. Nâng từ NEN_SUA: số người dùng gõ bị mất im lặng, có thể làm bơm chọn thiếu, quét lại là thao tác hay làm.",
+    "cach_sua": "PhienThuyLuc.SuaDn (:173–199): nhớ DN theo khoá đoạn (handle#i, \"dung:\", \"hong:\") như KNhap; DatMoi (:41–60) áp lại khi cùng bản vẽ, xoá khi khác bản vẽ. Tối thiểu: DatMoi in cảnh báo \"n đoạn có DN sửa tay đã bỏ\" và ghi vào :148. Thêm ca DatMoi hai lần sau SuaDn."
+   },
+   {
+    "ma": "B-14",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. accoreconsole: PCCC_TT_GAN K chọn ALL rồi quét lại: số đầu 6 → 8 (tủ HVT_TU và block GHE_NGOI thành đầu phun), số họng 1 → 0. Lệnh chỉ in số đối tượng đã gán, không nói đã gán cho ống, tủ, bàn ghế; nút ? không nói XData k biến block thành đầu phun. Undo được nên không xếp CHAN.",
+    "cach_sua": "LenhThuyLuc.cs:364–378: khoá \"k\" chỉ ghi lên BlockReference là đầu phun (mã SPR_DAU_* hoặc tên khớp quy ước), in số đối tượng bỏ qua. QuetMangOng.cs:199 (TT_QuetKhoi): xét mã HVT_TU trước điều kiện xd.ContainsKey(\"k\")."
+   },
+   {
+    "ma": "B-2",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Ô đơn vị để gpm, TL_K gõ \"80lpm\", \"80 lpm\", \"K80\" hoặc \"80 l/(min·bar^0,5)\": KMacDinh 60,784425 (hiểu là 80 gpm), PB 5,5092 MPa, ô không đỏ. Đúng phải là 4,216370, PB 0,0621718. Cũng chữ đó gõ ở thẻ Đầu phun (K) thì đọc đúng. Ô TS_K của tính nhanh bị y hệt: \"80 lpm\" và \"K80\" cho K 60,784, PB 1,6361 (5,6 gpm cho 0,1888).",
+    "cach_sua": "ThamSoTl.cs:284–285: đọc bằng KGhiChu.DocNhap(GiaTri, K_DV_MA[...]) thay cho Doc + DoiK. Sửa cùng cách ở ThamSoTs.cs:133–134 (TS_K). Bản thử phần TL_K %TEMP%\\tt_rvd2\\V\\sua5: cả 12 cách gõ ra đúng, 1927 ca đạt. Thêm ca DocVao với \"80 lpm\"."
+   },
+   {
+    "ma": "B-1",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "TL_K 115 hoặc 161, đơn vị l/(min·bar^0,5) (cả khi gõ \"115 lpm\"): LỖI \"K = 115 ngoài miền [0; 100]\", trong khi đổi ra dạng lõi là 6,061032 và 8,485445, đều hợp lệ. 80 và 100 thì chạy. K115, K161 là đầu phun thông dụng. Tài liệu :88 ghi miền \"(dạng lõi)\", tức mã xét miền trên số gõ là sai. TS_K \"115 lpm\" cũng bị chặn y vậy.",
+    "cach_sua": "Sửa cùng B-2: ThamSoTl.cs:84 nới miền số gõ của TL_K (bản thử đặt 0…1000), kiểm (0; 100] sau khi đổi sang dạng lõi (DocNhap đã làm). Bản thử: 115 cho PB 0,0517847, 161 cho 0,0539548, 1927 ca đạt. Làm tương tự với TS_K ở ThamSoTs.cs:38."
+   },
+   {
+    "ma": "B-4",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. Thuộc tính K \"5.600\" đọc thành 295,1459, PB 13 754 MPa, K11 Đạt; \"80.000\" đọc thành 4 216, ra lỗi nội bộ; \"SPK-01\" đọc thành 10, PB 0,05957, K11 Đạt (sai im lặng); \"DN15 K80\" ra 11,397 và `1/2\" K80` ra 10, đúng là 4,216370. Nhãn, ô sửa và tên block đều đọc đúng hoặc từ chối các chuỗi này. K11 \"đạt\" vì nguồn thuộc tính không tính là đoán.",
+    "cach_sua": "QuetMangOng.cs:223–224: đọc như nhãn hoặc cụm K trước (KGhiChu.DocNhan, DocTen); không có cụm K thì mới dùng DocK, và chỉ nhận khi chữ là số thuần hoặc số kèm đơn vị; áp K_LOI_MAX. Không đọc được thì bỏ thuộc tính và cảnh báo tên block, handle."
+   },
+   {
+    "ma": "B-17",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Ghi chú chung \"Đầu phun sprinkler K=8.0 (K115)\" bị coi là \"nhiều K khác nhau (6,0784; 6,061)\", cả 8 đầu rơi về TL_K 5,6: PB 0,0617251 thay cho 0,0517567. \"K5.6 (K80)\" cũng vậy. Nhãn và tên block \"K8.0 (K115)\" ra NaN. Đây là cách ghi K phổ biến (hệ Anh kèm hệ mét), hai số chỉ lệch tối đa 0,91 %.",
+    "cach_sua": "KGhiChu.cs: ThemKhac dùng dung sai 1 % (0.01·k) thay 1e-9; DocNhan dùng CacK(s).Count == 1 thay cho đếm số cụm. Bản thử %TEMP%\\tt_rvd2\\V\\sua5: ghi chú, nhãn, tên block đều đọc đúng, 1927 ca đạt. Thêm ca cặp 5.6 (80), 8.0 (115)."
+   },
+   {
+    "ma": "B-8",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Số đúng như báo: \"K=0,42 l/(s·MPa^0,5)\" nhãn và thuộc tính ra 4,2 còn ô sửa ra 0,42; \"K=5.6 TCVN 6305\" 4,25491 / 56; \"K1\", \"K2\", \"K4\" gõ tay ra 10; 1,5196; 3,0392. Hạ mức: khác nhau là cố ý, có ghi chú trong mã (Bang7336.cs:553, :554) vì bản vẽ và ô nhập có ngữ cảnh khác nhau; gõ sai thì lộ ngay (PB khoảng 2,5 MPa, ô hiện lại số đã đổi).",
+    "cach_sua": "Không đổi mã. 10_THUY_LUC.md:53–54 thêm một câu: ở ô nhập, đơn vị l/(s·MPa^0,5) là K dạng q = K·√P, không phải K của B.2.2; \"TCVN\" sau số ở ô nhập là đơn vị B.2.2."
+   },
+   {
+    "ma": "B-3",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "\"K=33.6 (gpm/psi^0.5)\" nhãn 1,770875 / thuộc tính 25,529; \"K=25 (l/min·bar^0,5)\" 18,995 / 1,3176; \"K = 28 (l/phut)\" 21,27 / 1,4757; \"K=1.4 (gpm)\" 14 / 1,0637. Hạ mức: chỉ sai khi đơn vị trong ngoặc trái với đoán theo độ lớn (gpm ≥ 30 hoặc < 2; lpm < 30), hiếm có trong hồ sơ. K5,6…K28 (gpm) và K57 trở lên (lpm) trong ngoặc đọc đúng, và K11 vẫn cảnh báo K đoán.",
+    "cach_sua": "Sửa một dòng: KGhiChu.cs:18 (MAU_K) thêm `\\(?\\s*` trước nhóm đơn vị. Bản thử sua5: cả 4 chuỗi trên đọc đúng ở nhãn, tên block, ghi chú chung; 1927 ca đạt. Thêm một ca có đơn vị trong ngoặc."
+   },
+   {
+    "ma": "B-18",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tự dựng lại trên bản chép: P03 (bản vẽ khác không xoá VeBom, HangOng), P05 (nhánh hong: không gán DN), P06 (SuaDn ống nằm không gán), P01b (bỏ lưu KGoc), P07, P08, P09 (không bỏ KetQua), P10 (DatNguon bỏ nguonHong): lần nào cũng 1927 ca ĐẠT. Kiểu P01 bỏ gán d.K = KGoc thì bộ thử bắt được. Hai đột biến lệnh C08, C09 tôi chưa tự chạy lại trong accoreconsole.",
+    "cach_sua": "Thu10_Phien: thêm ca SuaDn cho ống nằm, \"hong:\", ống đứng không tên, so PB tính tay; SuaK rồi xoá trống trên đầu có nguồn \"chu\"; DatMoi bản vẽ khác khi VeBom, HangOng khác rỗng; KetQua == null sau DatMoi và SuaTang; DatNguon có nguonHong. thu_cad_tinh.ps1: một lượt PCCC_TT_GAN K \"5,6gpm\" (KDAU = 4,254910) và một lượt PCCC_TT_NGUON."
+   },
+   {
+    "ma": "B-19",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tự dựng lại 11 đột biến phần đọc K: K01 (< 8 thành < 3), K02 (đuôi 15 thành 80), K03 (tên nhiều K lấy cái đầu), K04b (nhãn đè thuộc tính), K08b (bỏ điều kiện cùng tầng), K12b (BLOCK80 thành K80), D01, D04 (ngưỡng 30), D02 (ngưỡng 2), T01 (TL_K_DV luôn gpm), B02 (K6 dùng K mặc định): lần nào cũng 1927 ca ĐẠT. Trong đó có luật người dùng chốt 18/12 (thuộc tính thắng nhãn).",
+    "cach_sua": "Thêm ca vào Thu10_KGhiChu: đầu nguồn \"thuoc_tinh\" có nhãn sát; hai đầu cùng toạ độ khác tầng, nhãn ở tầng 1; \"K40\", \"K28\", \"K25.2\", \"K1,33\", \"K5\", \"K7\"; tên block có hai K và \"BLOCK80\"; DocVao với TL_K 80 đơn vị l/(min·bar^0,5); phép kiểm K6 với đầu có K riêng nhỏ."
+   },
+   {
+    "ma": "B-15",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Lenh.cs:194 và HUONG_DAN_SU_DUNG.md:210 ghi \"Chạy sau PCCC_TT_THUYLUC, bấm điểm đặt\", nhưng khi có giao diện thì PCCC_TT_THUYLUC chỉ quét, chưa tính (LenhThuyLuc.cs:79). PhanHe.cs:40 cũng không nói. Người làm theo chữ sẽ được sơ đồ chỉ có mạng, không số. Nhẹ, vì lệnh vẽ có in cảnh báo \"vẽ CHỈ MẠNG\".",
+    "cach_sua": "Sửa chữ ở ba chỗ: \"Chạy sau khi bấm Tính (chưa Tính thì chỉ vẽ mạng)\"."
+   },
+   {
+    "ma": "B-7b",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Form thật: ô K gõ \"abc\" thì đỏ, gõ lại đúng số cũ \"5,5493\" thì ô vẫn đỏ và chú giải lỗi cũ còn nguyên, dù số đã hợp lệ. Không ảnh hưởng kết quả tính. Sẽ thành phiền thật nếu sửa B-7 theo hướng còn ô đỏ thì không cho Tính.",
+    "cach_sua": "TrangThuyLuc.cs khoảng 909: trả màu ô và xoá chú giải trước nhánh return \"không đổi gì\" (GiuK). Bắt buộc làm cùng B-7."
+   },
+   {
+    "ma": "B-9",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "\"K80 141°C hướng lên\", \"K80 68°C hướng xuống\", \"K= 5.6 theo TCVN 7336:2021\", \"K80\\P68°C\\PHƯỚNG XUỐNG\" đều ra nhãn NaN vì đuôi dài hơn 15 ký tự, và không vào số đếm \"nhãn K cách mọi đầu\". 10_THUY_LUC.md:47 không nói giới hạn này. Đầu phun rơi về ghi chú chung hoặc TL_K; K11 vẫn cảnh báo.",
+    "cach_sua": "Ghi giới hạn 15 ký tự vào 10_THUY_LUC.md:47, và đếm vào cảnh báo số chữ bắt đầu bằng cụm K nằm sát đầu mà bị bỏ vì đuôi dài (KGhiChu.cs:19, nơi phân loại ở QuetMangOng.cs:95)."
+   },
+   {
+    "ma": "B-5",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Có từ trước đợt D. Thuộc tính tên K_GPM giá trị \"33.6\" ra 1,770875 (đúng 25,529459); \"1.4\" ra 14 (đúng 1,063727). Tên thuộc tính đã nói rõ đơn vị mà mã vẫn đoán theo độ lớn. Chỉ sai khi K ≥ 30 hoặc < 2 gpm; K 2,8…28 đọc đúng.",
+    "cach_sua": "QuetMangOng.cs:223: tag == \"K_GPM\" và chữ là số trần thì dùng Bang7336.DoiK(số, \"gpm\"). Sửa chung với B-4."
+   },
+   {
+    "ma": "B-10",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Trích hai bên: QuetMangOng.TT_QuetDuong lấy `int dn = TT_DnXd(xd)` trước, bằng 0 mới tới `TT_DnTuLayer(layer)`; 10_THUY_LUC.md:42 mô tả thứ tự nguồn DN bắt đầu từ tên layer, không nhắc XData dn do PCCC_TT_GAN ghi. Mã hợp lý (số gán tay thắng), chỉ tài liệu thiếu.",
+    "cach_sua": "10_THUY_LUC.md:42: thêm \"XData dn (PCCC_TT_GAN Dn) >\" vào đầu chuỗi thứ tự."
+   },
+   {
+    "ma": "B-16",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Đầu có K sửa tay 4,0 chưa ghi; PCCC_TT_GAN 115lpm rồi quét lại: đầu đó vẫn nguồn nhap, k = 4,0; các đầu khác nhận XData 6,061. Thứ tự này đúng tài liệu (sửa tay thắng), nhưng lệnh in \"Dữ liệu gán áp dụng ở lần quét sau\" là sai với riêng đầu đó và không báo.",
+    "cach_sua": "LenhThuyLuc.cs:384: thêm vế \"trừ n đầu đang có K sửa tay ở thẻ Đầu phun (K)\" khi có handle nằm trong KNhap."
+   },
+   {
+    "ma": "C-1",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tính nhanh, Sửa R4 = Không, thuộc diện = Có, Q ngoài 5 hoặc 10: Qbom 20,2995, y như Q ngoài 0 (\"max(20,2995 + 0,000; 10 + 0 + 10) = 20,2995\"), mà cảnh báo ghi \"Q ngoài nhà 10 l/s tính vào Q bơm\". Q ngoài 15 mới ra 25. Chạy lõi web thật: 20,2995 / 20,2995 / 25, trùng khớp. Vậy số là cách web đã chốt và đã ghi ở tài liệu bước 11, chỉ câu nhắc nói sai. Sửa R4 = Có: 30,2995, đúng với câu nhắc.",
+    "cach_sua": "ThamSoTs.cs:152 / HongBom.NhacNgoai: khi SuaR4 = false đổi câu thành \"chỉ cộng vào vế Q_min + Q_H,min (cách web), có thể không làm tăng Q bơm\". Không đổi số. Thêm ca ở Thu10_LoiTs.cs khoảng dòng 749 cho Sửa R4 = Không."
+   },
+   {
+    "ma": "C-2",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tự chạy qua phiên (nhóm 1, cao phòng 4, về bơm DN100 30 m, z_B 0). Vòng DN80 24×24, z_n 5: in \"PB 0,0581 / giải mạng 0,0277\" (2,10 lần) mà ĐẠT, vì tỉ số áp sau bơm chỉ 1,391. z_n 3: 0,0781 / 0,0477 (1,64 lần) mà ĐẠT. Chiều ngược, DN65 24×12, z_n −5: 0,1862 / 0,1329 (1,40 lần) mà CẢNH BÁO \"cao hơn nhiều\" (1,642). Phép xét PB + P_H đúng (PB có thể âm khi bể cao); 10_THUY_LUC.md:412 có nói \"áp sau bơm\" nhưng bản in không nói, nên hai số in ra trái với kết luận.",
+    "cach_sua": "TrinhBayTl.cs:360: in hai biến đã có sẵn, \"áp sau bơm (PB + P_H) \" + V(ap, 4) + \" / giải mạng \" + V(apMang, 4). Cột điều kiện ghi \"áp sau bơm và Q_CT không thấp hơn quá…, áp sau bơm không cao hơn quá…\". Sửa ca kiểm chữ K19 theo."
+   },
+   {
+    "ma": "C-3",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. Tự dựng ĐÚNG sơ đồ Hình B.1 phần C (hai ống chính nối thành vòng, hàng cắt cả hai nhánh, 12 đầu, PB 0,09202) và phần D (9 đầu, 0,08933), chọn Giải mạng: thuyết minh vẫn ghi \"cấu hình không có dạng Hình B.1 A–D nên B.2.12 không áp trực tiếp\". Vòng đơn 24×12 cũng vậy. Mạng cụt không bị. Nguyên văn B.2.12 (tcvn-7336-2021-thuy-luc.md:743) nói chính Hình B.1 C, D. Câu này viết khi giải mạng chỉ dùng cho cấu hình lạ; nay là tuỳ chọn cho mọi vòng và K19 còn khuyên chọn, nên câu sai sẽ vào bản nộp.",
+    "cach_sua": "Đổi câu ở TrinhBayTl.cs:116, :171 và 10_THUY_LUC.md:296, :487 thành: \"người dùng chọn giải mạng (phân lưu theo sức cản thật) thay cho mức 50 % mỗi nửa vòng của B.2.12; cùng công thức Phụ lục B\". Một câu dùng chung cho mọi cấu hình, khỏi phải phân loại."
+   },
+   {
+    "ma": "C-4",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Sửa R4 = Có là mặc định, nhưng khối lưu ý vẫn ghi \"Tính nhanh = lõi web…, trừ hai chỗ\". Chạy lõi web thật để so: Q ngoài 0: bể 36,54 m³, web 73,08; Q ngoài 10: Qbom 30,2995, web 20,2995, bể web 145,08; Q ngoài 15: 35,2995, web 25. Người đối chiếu với web theo câu này sẽ tưởng plugin sai.",
+    "cach_sua": "TrinhBayTs.cs:24 và TrangTinhNhanh.cs:15: dựng câu theo SuaR4. Tắt: giữ câu cũ. Bật: \"công thức lõi web, đã sửa theo R4 (bể, Q ngoài nhà, cục bộ, số đầu…) nên Qbom, bể khác web\"."
+   },
+   {
+    "ma": "C-5",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Tủ GAN in \"0,16622 + 0,00226 (ống một đường, QVT) + 0,01477 (qua vòng: nửa bất lợi, ½ QVT) [giải mạng: 0,00304]\"; cùng mạng ở chế độ Giải mạng in \"0,16622 + 0,00304 (giải mạng)\", tức 0,00304 là cả ống một đường lẫn vòng. Rõ nhất ở tủ XA: phần vòng 0,00751 đứng cạnh \"[giải mạng: 0,00977]\", đọc thành ½ QVT thiếu 23 %, trong khi 0,00226 + 0,00751 = 0,00977, hai cách bằng nhau. Chỉ là số tham khảo, không đổi kết quả tính.",
+    "cach_sua": "GiaiMang.cs:1570: \" [giải mạng cả hai phần: \" + ... + \"]\". Làm chung lượt với A-7, C-8."
+   },
+   {
+    "ma": "C-6",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Họng riêng, ống góp cả Q DN100 6 m + ống hút DN150 4 m, Q_CT 30,965, QVT 2,6: in PB_VT = 0,39525 + 0,01404 + …, còn thay số theo nhãn \"ΣΔP_Bi(QVT)\" chỉ được 0,00008. Có Q ngoài 20 l/s: in 0,03574. Số tính đúng (GiaiMang.cs:1810 cho ống chung mang Q_CT + QVT + Q ngoài, đúng tài liệu :336), nhưng nhãn công thức cũ nên người kiểm tay lệch 1,4–3,6 m cột nước.",
+    "cach_sua": "TrinhBayTl.cs:252: ghi \"ΣΔP_Bi\" bỏ \"(QVT)\", thêm vào cột ký hiệu: \"ống cả Q, ống hút mang Q_CT + QVT + Q_ngoài; ống khác mang QVT chia số trục\"."
+   },
+   {
+    "ma": "C-7",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Có từ trước đợt D. Họng riêng P lăng 0,15: bảng TỔNG ghi P_ĐP 0,07954 \"đầu chủ đạo\", P_DĐ 0,04643, P_CB 0,00929, Z / P_H 0, cộng 0,1353, mà dòng PB là 0,2000. P lăng 0,35: vẫn các số đó, PB 0,4000. Điểm quyết định thật là tủ họng nên nhãn \"Áp tại điểm quyết định … đầu chủ đạo\" sai. Các bước thuyết minh có giải thích đủ, nhưng lệnh sơ đồ chỉ vẽ các bảng NÚT, ĐOẠN, TỔNG vào bản vẽ (VeSoDoKg.cs:58), người đọc bản vẽ không thấy lời giải thích.",
+    "cach_sua": "TrinhBayTl.cs:435–441: khi !double.IsNaN(kq.PBVt) thêm hai dòng \"Áp bơm theo đường sprinkler PB_sp\" và \"Áp bơm theo mạch họng riêng PB_VT\", ghi dòng nào quyết định; nhãn dòng P_ĐP đổi thành \"Áp tại đầu chủ đạo\" khi PB_VT > PB_sp. Không đổi số."
+   },
+   {
+    "ma": "C-8",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Mạch họng riêng dạng CÂY, không vòng (một tủ, ống DN50 40 m): bước \"Áp cần tại nguồn họng\" vẫn ghi căn cứ \"B.2.5, B.2.12 [KBT:22], B.3.9\". Chọn Giải mạng, phần thay số ghi \"(giải mạng)\", căn cứ vẫn B.2.12 [KBT:22]. Cả hai trường hợp đều không dùng mức 50 % của B.2.12.",
+    "cach_sua": "TrinhBayTl.cs:250: chỉ thêm \"B.2.12 [KBT:22]\" khi kq.ThayRc có phần ½ QVT; dạng cây ghi B.2.5, B.3.9; giải mạng ghi cùng câu đã sửa ở C-3."
+   },
+   {
+    "ma": "C-9",
+    "dung": "DUNG",
+    "muc": "NEN_SUA",
+    "ly_do": "Trùng A-6: cùng gốc (rCStar theo ½ QVT còn dùng trong lượt đối chiếu), cùng chỗ sửa. Chạy lại: P lăng 0,15 in \"0,1987 / giải mạng 0,1987\", giải mạng thật 0,18187; 900/900 mạng in sai số giải mạng, 3 mạng sai cả kết luận.",
+    "cach_sua": "Sửa một lần theo A-6. Không làm riêng."
+   },
+   {
+    "ma": "C-10",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Có từ trước đợt D. Ống hút DN65 4 m, 8,26 m/s: K5 KHÔNG ĐẠT (giới hạn ống hút 2,8), dòng \"Vận tốc lớn nhất\" ở bảng TỔNG lại tô ĐẠT. DN80 (5,94) và DN100 (3,51) cũng vậy; DN50 13,52 m/s thì cả hai KHÔNG ĐẠT. Giữ GHI_CHU vì kết luận chung vẫn KHÔNG ĐẠT và bảng ĐOẠN vẫn tô đỏ đúng dòng ống hút.",
+    "cach_sua": "TrinhBayTl.cs:444: lấy mức theo bảng ĐOẠN vừa dựng (bd.MucHang có KhongDat thì dòng v_max KHÔNG ĐẠT), khỏi so lại 10 m/s."
+   },
+   {
+    "ma": "C-11",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Có từ trước đợt D. Họng CHUNG mạch, thêm TU_ROI trên ống rời ở tầng cao sàn −30: báo \"1 tủ họng không nối nguồn sprinkler, KHÔNG được tính\", nhưng K10, K17 vẫn \"cần giảm áp: TU_ROI: 0,5212 MPa\" và P_max bảng TỔNG 0,5212 (không có tủ này thì 0,2212, cả hai Đạt). Trái 10_THUY_LUC.md:372 \"được nối nguồn\". Cảnh báo thừa, lệch về phía an toàn. Họng RIÊNG thì không phải lỗi: mạch rời được tự cho một nguồn nên tủ đó có tính.",
+    "cach_sua": "GiaiMang.cs:1883: `if (n.Loai == LoaiNut.Hong && ((hg != null && hg.Rieng) || noiSp[n.Id]))`, cùng cách nhánh đầu phun đang làm ở dòng 1890."
+   },
+   {
+    "ma": "C-12",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Đọc hai bên. TL_T: tài liệu 0…2 000, mã 0…600. TL_SD_TI_LE (:136): 0…2 000, mã 1…10 000. TS_Z, TS_PH, TS_MB_PH: 0…2,5, mã −2,5…2,5. TS_MB_DAU_NHANH: 0…100, mã 1…100. TS_Q1, TS_QMIN: tài liệu \"bắt buộc\", mã cho trống (Ω·i_min; tra Bảng 1). TS_NHOM: tài liệu \"bắt buộc (1·2·3·4.1)\", mã nhận thêm 5, 6, 7 và cho trống. Nút ? hiện chính các dòng này. Mã hợp lý hơn (chênh cao có thể âm).",
+    "cach_sua": "Sửa 10_THUY_LUC.md theo mã, không đổi mã. Nên thêm một ca so miền trong bảng tài liệu với danh sách tham số để khỏi lệch lại."
+   },
+   {
+    "ma": "C-13",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Q ngoài 20 l/s: bước Qbom ghi \"(cộng đồng thời: H.1.5.3)\", dòng TỔNG \"trong đó nước ngoài nhà\" dẫn H.1.5.3. Nguyên văn H.1.5.3 (qcvn10-2025-phu-luc-h.md:128) nói về THỂ TÍCH nước trong bể; chính 10_THUY_LUC.md:363 ghi đây là SUY RA, còn bản in không nói. Ngược lại dòng W 271,74 m³ (có 216 m³ ngoài nhà) ở TỔNG chỉ ghi B.3.15. Là phần còn lại của C12-9: đã sửa ở tài liệu, chưa sửa ở thuyết minh.",
+    "cach_sua": "TrinhBayTl.cs:262, :442 và TrinhBayTs.cs:127: \"cộng đồng thời: suy ra từ H.1.5.3 và B.3.8\". TrinhBayTl.cs:443: khi có Q ngoài thêm \"QCVN 10:2025/BCA H.1.3.3, H.1.5.3\" vào căn cứ dòng W."
+   },
+   {
+    "ma": "C-14",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Có từ trước đợt D; đọc bằng openpyxl trên bản chép, hai cây cùng một file. B22 \"ngoài nhà\" mà J22 dẫn Bảng H.6 (tên bảng: \"…cho chữa cháy trong nhà…\"; ngoài nhà là H.2–H.4). Cùng số 2,6 l/s một tia: L160 ghi H7, V216 ghi H6. Sheet 2: G111, K115, K116 còn dẫn Bảng 13, 12, 9 QCVN 06:2021/BXD. M94 ghi \"0,004+0,199 = 0,239\" trong khi L110 cho PHR = 0,04004. Chỉ sai chữ, không ô nào làm sai số.",
+    "cach_sua": "08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx: J22 → Bảng H.2–H.4; V216 → Bảng H7; G111 → Bảng H.7, K115 → Bảng H.6, K116 → Bảng H.3 hoặc H.4 của QCVN 10:2025/BCA; M94 \"0,004\" → \"0,04\". Ghi bằng xuat() của 09_SCRIPTS/xuat_thuy_luc_excel.py để giữ công thức."
+   },
+   {
+    "ma": "C-15",
+    "dung": "DUNG",
+    "muc": "GHI_CHU",
+    "ly_do": "Hàng cuối không đối xứng, Sửa R4 = Có (trái DN25/32/40/50, phải DN25 1,5 m): dòng \"Đoạn phải 1 DN25\" in Q 1,8200, ΔP 0,013613, P 0,103265, trong khi P1 0,047445 + 0,013613 = 0,061058, và P nút phải trước điều chỉnh là 0,054649. Q, P đã nhân √(PA/P'a) được in TRƯỚC bước điều chỉnh nên người đọc cộng không khớp. Kết quả cuối đúng.",
+    "cach_sua": "TrinhBayTs.cs:46: ở các dòng đoạn bên phải, khi có điều chỉnh, thêm \"(sau điều chỉnh B.2.11.3)\", hoặc chuyển bước điều chỉnh lên trước các dòng đoạn này."
+   }
+  ],
+  "them": [
+   "NEN_SUA (nghiêng CHAN vì bơm thiếu áp mà im lặng), DungDoThi.cs:774–799: mạch họng RIÊNG bị hở ống thì phần rời tự thành một mạch khác, nguồn tự lấy ở đầu hở, không cảnh báo. Đầu vào: ống DN50 150 m, tủ GAN (5;498), tủ XA (154;500), nguồn họng (−5;500), 1 tia 2,6 l/s, P lăng 0,15. Vẽ liền: PB 0,27227 (tủ XA). Hở 0,2 m tại x = 150: PB 0,19117, thấp 29,8 %; P lăng 0,35: 0,47227 → 0,38394. Cảnh báo duy nhất vẫn là câu chung 'Mạch họng riêng: PB_VT = …'. Cùng kiểu hở ống khi họng CHUNG thì có báo '1 tủ họng không nối nguồn sprinkler, KHÔNG được tính', đầu phun rời cũng có báo. Cùng gốc: điểm nguồn họng bấm không dính mạch nào ((200;200), hoặc (5;0) trên ống sprinkler) bị bỏ qua im lặng, plugin lấy (−5;500), trong khi nguồn sprinkler bấm trượt thì có báo 'không chạm mạng ống'. Việc tự chọn nguồn cho mỗi mạch là thiết kế đã ghi (KE_HOACH_THUY_LUC.md:979), cái thiếu là lời báo. Sửa nhỏ nhất: ở nhánh tự chọn nguồn, khi (dq.NguonHong != null || tpTu.Count > 1) thì Bao('Mạch họng riêng tự lấy nguồn tại đầu ống (x; y)…: kiểm ống hở hoặc chọn lại nguồn'). Đã thử trên bản chép %TEMP%\\tt_rvd2\\V\\sua2\\DungDoThi.cs: báo đúng cả hai trường hợp, bấm đúng nguồn hoặc Enter với một mạch thì không báo, 1927 ca đạt.",
+   "NEN_SUA, ThamSoTs.cs:38 và :133–134: ô TS_K của tính nhanh có đúng lỗi B-1, B-2 mà reviewer chỉ nêu cho TL_K. Đơn vị để gpm, gõ '80 lpm', '80lpm' hoặc 'K80': KGpm = 80, K lõi 60,784425, P1 0,000249, PB 1,6361 MPa, không báo lỗi; '5,6 gpm' cho K 4,254910, PB 0,18878. Gõ '115 lpm': lỗi 'ngoài miền [0; 100]'. Sửa cùng lượt B-1, B-2 bằng KGhiChu.DocNhap."
+  ]
+ }
+}
