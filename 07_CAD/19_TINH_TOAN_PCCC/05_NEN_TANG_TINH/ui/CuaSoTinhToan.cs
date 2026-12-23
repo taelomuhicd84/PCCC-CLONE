@@ -31,7 +31,7 @@ namespace TKPCCC.TinhToan
             new string[] { "13", "13 · Hút khói, bù khí", "", "" },
             new string[] { "14", "14 · Tăng áp", "", "" },
             new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
-            new string[] { "16", "16 · Ắc quy báo cháy", "", "" },
+            new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },
             new string[] { "17", "17 · Độ rọi sự cố", "", "" },
             new string[] { "18", "18 · Âm thanh báo cháy", "", "" } };
 
@@ -115,6 +115,15 @@ namespace TKPCCC.TinhToan
             Controls.Add(tieuDe);
             Controls.Add(trai);
 
+            // Sang AutoCAD khi ô còn đang gõ: ghi số đó trước, không thì lệnh gõ bên đó chạy với số cũ. Validate đóng ô, nên quay lại thì mở ra để gõ tiếp.
+            Deactivate += delegate { Validate(); };
+            Activated += delegate
+            {
+                Control c = this;
+                while (c is ContainerControl) c = ((ContainerControl)c).ActiveControl;
+                DataGridView g = c as DataGridView;
+                if (g != null && g.CurrentCell != null && g.EditMode == DataGridViewEditMode.EditOnEnter) g.BeginEdit(true);
+            };
             GiaoDien.DangMo.Add(this);
             FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
         }

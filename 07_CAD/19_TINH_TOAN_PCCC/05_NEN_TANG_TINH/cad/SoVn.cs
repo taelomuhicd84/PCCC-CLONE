@@ -11,6 +11,8 @@ namespace TKPCCC.TinhToan
     {
         static readonly Regex R_NHAP = new Regex(@"-?\d[\d.,\s]*");
         static readonly Regex R_COTE = new Regex(@"[+\-]?\d+(?:[.,]\d+)?");
+        // cả ô là một số: nhóm nghìn cách trống / chấm / phẩy (kèm phần lẻ), ",5", "3,5", "3.5", "35", "35."; phần còn lại phải là đơn vị
+        static readonly Regex R_O = new Regex(@"^([+\-\u2212]?)(\d{1,3}(?:[ \u00A0\u202F]\d{3})+(?:,\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:,\d{3}){2,}|\d*[.,]\d+|\d+[.,]?)(?![\d.,])(.*)$");
         static readonly NumberFormatInfo VN = TaoVn();
 
         static NumberFormatInfo TaoVn()
@@ -47,6 +49,26 @@ namespace TKPCCC.TinhToan
             double x;
             if (!double.TryParse(t, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out x)) return double.NaN;
             return (double.IsNaN(x) || double.IsInfinity(x)) ? double.NaN : x;
+        }
+
+        /// Ô người dùng gõ: CẢ ô phải là MỘT số (đọc như DocSoNhap), kèm hoặc không kèm đúng đơn vị của ô; ô theo mm nhận cả "DN65". Ô trống ⇒ NaN, loi "".
+        /// DocSoNhap lấy số ĐẦU rồi bỏ phần sau ("12V 7Ah" = 12, "500 mA" ở ô theo A = 500, "5x20" = 5, ",5" = 5): chỉ dùng cho chữ trên bản vẽ, trong file.
+        public static double DocO(string s, string donVi, out string loi)
+        {
+            loi = "";
+            string t = (s ?? "").Trim(), dv = donVi ?? "";
+            if (t.Length == 0) return double.NaN;
+            Match m = R_O.Match(dv == "mm" && t.StartsWith("DN", StringComparison.OrdinalIgnoreCase) ? t.Substring(2).TrimStart() : t);
+            string so = m.Groups[2].Value, sau = ChuanDv(m.Groups[3].Value);
+            double x = m.Success && (sau.Length == 0 || sau == ChuanDv(dv)) ? DocSoNhap((so[0] == '.' || so[0] == ',' ? "0" : "") + so) : double.NaN;
+            if (double.IsNaN(x)) loi = "\"" + t + "\" không đọc được, ô này chỉ nhận một số" + (dv.Length == 0 || dv == "—" ? "" : " theo " + dv);
+            return m.Groups[1].Value == "-" || m.Groups[1].Value == "\u2212" ? -x : x;
+        }
+
+        // đơn vị viết kiểu nào cũng về một dạng: "L/s.m2" = "l/(s·m²)", "µA" = "uA"
+        static string ChuanDv(string s)
+        {
+            return Regex.Replace(s.ToLowerInvariant().Replace('\u00B5', 'u').Replace('\u03BC', 'u').Replace('²', '2').Replace('³', '3'), @"[\s().·*]", "");
         }
 
         /// Chữ cote trên bản vẽ: "+3.500"=3,5, "-1,20"=-1,2, "±0.000"/"%%p0.000"=0, "BOP:+3.50"=3,5, "EL 12.40"=12,4, "1.200"=1,2.

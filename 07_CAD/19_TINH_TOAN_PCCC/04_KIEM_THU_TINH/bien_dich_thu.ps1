@@ -10,8 +10,8 @@ $CAD = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)   # ...\07_CAD
 $GOC = Split-Path -Parent $CAD                                   # goc repo / worktree
 if (-not (Test-Path "$ACAD\acdbmgd.dll")) { Write-Host "LOI: khong thay AutoCAD 2021 o $ACAD (dat ACAD_DIR)"; exit 1 }
 
-$CS_CAD = @(Get-ChildItem "$CAD\??_*\cad\*.cs", "$CAD\??_*\??_*\cad\*.cs" -ErrorAction SilentlyContinue | ForEach-Object FullName)
-$CS_UI = @(Get-ChildItem "$CAD\??_*\ui\*.cs", "$CAD\??_*\??_*\ui\*.cs" -ErrorAction SilentlyContinue | ForEach-Object FullName)
+$CS_CAD = @(Get-ChildItem "$CAD\??_*\cad\*.cs", "$CAD\??_*\??_*\cad\*.cs" -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike "*\20_Tinh_PCCC\*" } | ForEach-Object FullName)
+$CS_UI = @(Get-ChildItem "$CAD\??_*\ui\*.cs", "$CAD\??_*\??_*\ui\*.cs" -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike "*\20_Tinh_PCCC\*" } | ForEach-Object FullName)
 if (-not $CS_CAD.Count -or -not $CS_UI.Count) { Write-Host "LOI: khong gom duoc file cad / ui tu $CAD"; exit 1 }
 
 $T = if ($Ra) { $Ra } else { Join-Path $env:TEMP ('tkpccc_tt_' + [guid]::NewGuid().ToString('N').Substring(0, 8)) }
