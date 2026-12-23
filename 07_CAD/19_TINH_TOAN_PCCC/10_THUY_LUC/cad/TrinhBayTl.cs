@@ -83,6 +83,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return ra;
         }
 
+        /// Tên các nút từ đầu chủ đạo về nguồn, đúng đường của bảng hồ sơ.
+        internal static List<string> TenDuongChuDao(MangOng m, KetQuaMang kq)
+        {
+            List<string> ra = new List<string> { NhanDau(kq) };
+            foreach (KqDoan d in ChuoiVeNguon(m, kq, ra[0], null)) ra.Add(NutGan(d));
+            return ra.Where(delegate(string s) { return s != ""; }).Distinct().ToList();     // nửa vòng quay lại trên cung đã đi: mỗi nút một lần
+        }
+
         static Dictionary<string, KqNut> TheoNhan(KetQuaMang kq) { Dictionary<string, KqNut> d = new Dictionary<string, KqNut>(); foreach (KqNut n in kq.Nut) d[n.Nhan] = n; return d; }
         // nơi bắt đầu đường tính: đầu phun chủ đạo; mạng chỉ có họng: tủ bất lợi
         static string NhanDau(KetQuaMang kq) { int v = kq.ChiHong ? kq.TuHong : kq.DauChuDao; foreach (KqNut n in kq.Nut) if (n.Nut == v) return n.Nhan; return ""; }

@@ -377,34 +377,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // tên nút: chỉ đường từ đầu chủ đạo về nguồn; nút nối mang số không có trong bảng hồ sơ ⇒ không ghi
+        // tên nút: chỉ đường của bảng hồ sơ, từ đầu chủ đạo về nguồn; nút nối mang số không có trong bảng ⇒ không ghi
         void TenNut()
         {
-            Dictionary<int, string> ten = new Dictionary<int, string>();
-            foreach (KqNut k in kq.Nut) if (k.Nut >= 0 && k.Nut < m.Nut.Count && !ten.ContainsKey(k.Nut)) ten[k.Nut] = k.Nhan;
-            foreach (int u in DuongChuDao())
-                if (ten.ContainsKey(u) && ten[u] != "" && ((m.Nut[u].Loai != LoaiNut.Thuong && m.Nut[u].Loai != LoaiNut.OngDung) || !char.IsDigit(ten[u][0]))) DatCanh(uv[u], ten[u], 1.3 * c, "NUT", 7);
-        }
-
-        List<int> DuongChuDao()
-        {
-            HashSet<int> tinh = new HashSet<int>();
-            foreach (KqDoan d in kq.Doan) if (d.Doan >= 0) tinh.Add(d.Doan);
-            int dau = kq.DauChuDao >= 0 ? kq.DauChuDao : kq.TuHong;
-            List<int> kqDuong = new List<int>();
-            if (dau < 0) return kqDuong;
-            Dictionary<int, int> truoc = new Dictionary<int, int>(); truoc[dau] = -1;
-            Queue<int> q = new Queue<int>(); q.Enqueue(dau);
-            int cuoi = -1;
-            while (q.Count > 0 && cuoi < 0)
+            foreach (string t in TrinhBayTl.TenDuongChuDao(m, kq))
             {
-                int u = q.Dequeue();
-                if (u == m.NutNguon || m.NutNguonHong.Contains(u)) { cuoi = u; break; }
-                foreach (int s in m.Nut[u].Ke) { int w = m.Doan[s].Khac(u); if (tinh.Contains(s) && !truoc.ContainsKey(w)) { truoc[w] = u; q.Enqueue(w); } }
+                KqNut k = kq.Nut.Find(x => x.Nhan == t);
+                if (k == null || k.Nut < 0 || k.Nut >= m.Nut.Count) continue;
+                LoaiNut l = m.Nut[k.Nut].Loai;
+                if ((l != LoaiNut.Thuong && l != LoaiNut.OngDung) || !char.IsDigit(t[0])) DatCanh(uv[k.Nut], t, 1.3 * c, "NUT", 7);
             }
-            for (int u = cuoi; u >= 0; u = truoc[u]) kqDuong.Add(u);
-            kqDuong.Reverse();
-            return kqDuong;
         }
 
         // ===== khu vực tính toán =====

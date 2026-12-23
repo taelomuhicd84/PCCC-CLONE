@@ -12,6 +12,7 @@ public class Thu10_SoDo
     public static void Chay(ThuKiem k)
     {
         HaiTang(k);
+        TenTrenVong(k);
         ChuaTinh(k);
         ChiCoHong(k);
         TachTang(k);
@@ -55,6 +56,22 @@ public class Thu10_SoDo
     static int Dem(HinhPhang h, string lop) { return h.Net.FindAll(n => n.Lop == "PCCC_TT_SD_" + lop).Count; }
     static List<ChuPhang> ChuLop(HinhPhang h, string lop) { return h.Chu.FindAll(t => t.Lop == "PCCC_TT_SD_" + lop); }
     static bool CoChu(HinhPhang h, string con) { return h.Chu.Exists(t => t.Chu.Contains(con)); }
+
+    // mạch vòng, nửa dài đổi cỡ ở góc: chữ cái trên sơ đồ là các nút của đường trong bảng hồ sơ, không phải đường ngắn nhất về nguồn
+    static void TenTrenVong(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); q.Nguon = new double[] { 0, -10, 0 };
+        Ong(q, 0, 0, -10, 0, 0, 100); Ong(q, 0, 0, 0, 0, 24, 100); Ong(q, 0, 0, 0, 40, 0, 80); Ong(q, 0, 40, 0, 40, 24, 65); Ong(q, 0, 40, 24, 0, 24, 65); Ong(q, 0, 0, 24, 0, 48, 80);
+        for (int i = 1; i <= 8; i++) for (int b = -1; b <= 1; b += 2)
+            {
+                Ong(q, 0, 0, 24 + 3 * i, 9 * b, 24 + 3 * i, 32);
+                for (int j = 1; j <= 3; j++) { DauTho d = new DauTho(); d.Handle = "D" + q.Dau.Count; d.X = 3 * j * b; d.Y = 24 + 3 * i; q.Dau.Add(d); }
+            }
+        DauVaoMang dv = Dv(); MangOng m = DungDoThi.Dung(q, dv); KetQuaMang kq = GiaiMang.Giai(m, dv); TrinhBayTl.DatTenNut(m, kq);
+        PhepChieu pc = PhepChieu.TrucDoDeu(); HinhPhang h = SoDoKg.Dung(m, kq, dv, pc, MoHinhThuyLuc.DzTangTuDong(m, pc), 0.25);
+        List<string> ten = ChuLop(h, "NUT").ConvertAll(t => t.Chu); KqNut goc = kq.Nut.Find(n => n.Nut >= 0 && Math.Abs(m.Nut[n.Nut].X - 40) < 0.01 && Math.Abs(m.Nut[n.Nut].Y) < 0.01);
+        k.Dung("SD tên nút theo đường bảng hồ sơ (nửa vòng bất lợi)", kq.Loi.Count == 0 && goc != null && char.IsLetter(goc.Nhan[0]) && ten.Contains(goc.Nhan) && new HashSet<string>(ten).Count == ten.Count, (goc == null ? "?" : goc.Nhan) + " | " + string.Join(" ", ten.ToArray()));
+    }
 
     static void HaiTang(ThuKiem k)
     {
