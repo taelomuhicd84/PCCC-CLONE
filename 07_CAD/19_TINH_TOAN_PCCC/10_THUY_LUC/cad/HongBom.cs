@@ -50,10 +50,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return s;
         }
 
-        // m³ = 3,6·(TPhut/60)·qBomTrong + 3,6·TNgoaiH·QNgoai (B.3.15, B.3.16, QCVN 10 H.2.9, H.1.3.3); 3,6 = đổi l/s·h → m³
-        public static double TheTichBe(DauVaoMang dv, double qBomTrong)
+        // tPhut: thời gian chữa cháy của hệ thống (TL_T), chỉ có họng nước thì 1 h (QCVN 10 H.2.9). m³ = 3,6·(tPhut/60)·qBomTrong + 3,6·TNgoaiH·QNgoai (B.3.15, B.3.16, QCVN 10 H.2.9, H.1.3.3); 3,6 = đổi l/s·h → m³
+        public static double TheTichBe(DauVaoMang dv, double qBomTrong, double tPhut)
         {
-            return 3.6 * (dv.TPhut / 60.0) * qBomTrong + 3.6 * dv.TNgoaiH * dv.QNgoai;
+            return 3.6 * (tPhut / 60.0) * qBomTrong + 3.6 * dv.TNgoaiH * dv.QNgoai;
         }
     }
 
@@ -73,6 +73,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static int SO_TIA_TU_MAX { get { return (int)Math.Round(Bang7336.Nguong("so_tia_tu_max")); } }        // H.2.11 CT2 PLH:229
         public static int DN_HONG_MIN { get { return (int)Math.Round(Bang7336.Nguong("dn_hong_chung_min")); } }      // H.2.15 PLH:234
         public static double Q_HONG_DN50 { get { return Bang7336.Nguong("q_tia_dn50_max"); } }        // H.2.7 CT2 PLH:220
+        public static double T_HONG_H { get { return Bang7336.Nguong("t_hong_rieng_h"); } }           // QCVN 10 H.2.9: nhà chỉ có họng nước
         // quy ước plugin (không phải quy chuẩn)
         public const double TI_LE_DUNG = 0.7;   // đoạn |Δz| ≥ 0,7·L coi là đứng (PDĐ2)
         public const double BUOC_MAC_DINH = 3;  // a_n, a_d khi không đo được (mục 4.5)
