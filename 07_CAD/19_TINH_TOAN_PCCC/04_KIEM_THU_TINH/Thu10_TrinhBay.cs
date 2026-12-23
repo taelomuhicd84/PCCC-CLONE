@@ -181,7 +181,7 @@ public class Thu10_TrinhBay
         m = DungDoThi.Dung(q, dv); foreach (DoanMang d in m.Doan) if (d.Tu == m.NutNguon || d.Toi == m.NutNguon) d.Khoa = MangOng.KHOA_NGUON_AO;
         KetQuaMang kq = GiaiMang.Giai(m, dv); TrinhBayTl.DatTenNut(m, kq); TrinhBayTl.DienSo(kq, m, dv, null);
         k.Chu("TB cạnh ảo không in", Cot(Bang(kq, 1), 1, " "), "1-2 2-3 3-4 4-A A-B B-C C-D D-E E-F");
-        k.Chu("TB cạnh ảo không ở bảng ĐOẠN", kq.So.Bang.Find(delegate(BangKq b) { return b.Ten == "ĐOẠN"; }).Hang.Count.ToString(), (kq.Doan.Count - 1).ToString());
+        k.Chu("TB cạnh ảo không ở bảng ĐOẠN", kq.So.Bang.Find(delegate(BangKq b) { return b.Ten == "ĐOẠN"; }).Hang.Count.ToString(), kq.Doan.FindAll(delegate(KqDoan d) { return d.VeBom || m.Doan[d.Doan].Khoa != MangOng.KHOA_NGUON_AO; }).Count.ToString()); // bộ giải có thể đã bỏ sẵn dòng cạnh ảo
     }
 
     static void Html(ThuKiem k)
