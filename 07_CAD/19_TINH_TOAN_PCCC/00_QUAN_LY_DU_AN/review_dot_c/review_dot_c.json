@@ -1,0 +1,519 @@
+{
+ "review": [
+  {
+   "goc": "C4",
+   "tom_tat": "Review C4 (9ca01ab, = HEAD 673630f cho 10_THUY_LUC): 1 CHẶN, 1 NÊN SỬA, 5 GHI CHÚ. Có CHẶN nên chưa được chốt mốc.\n\nCHẶN (GiaiMang.cs:1057→1076): tủ họng chung mạch nằm dưới một đoạn tương đương ở dưới E thì kq.Loi \"lỗi nội bộ: Index was outside the bounds of the array.\", ở chế độ mặc định. Trước C4 các mạng này ra số (giải mạng). Ca dễ gặp nhất: một vòng đơn có đầu phun nằm trên vòng và tủ rẽ trên cung (R1: trước C4 PB 0,674272 MPa, nay lỗi).\n\nNÊN SỬA: tủ nằm trên một nửa của khối dưới E thì P_họng(E) chỉ tính QVT, bỏ phần Q/2 sprinkler trong nửa đó. Họng quyết định thì PB thấp hơn số giải mạng trước C4 khoảng 0,013 MPa (A3p, R2, A6), và ca A3, R2 không có cảnh báo.\n\nBốn mục bắt buộc soát:\n- (a) Trên 16 tổ hợp: không lỗi, không treo; B5 và B7 khớp vét cạn 32 và 128 tổ hợp.\n- (b) Điểm vào lần 2: đúng số (C1, P_x khớp tay). Nhưng khi n là đầu phun, E dời lên x, nên mạng đó dính lỗi CHẶN và lỗi NÊN SỬA.\n- (c) Tủ dưới E: ra lỗi CHẶN và lỗi NÊN SỬA.\n- (d) KQ.json thiếu khối; ca B3 kiểm lỏng.\n\nPhần không có lỗi:\n- Vòng đơn giữ số cũ, vì quy tắc khe giống bản cũ.\n- Vòng lồng / chung cạnh (theta), 2 tầng + 2 ống đứng, vùng 2 tầng có S qua ống đứng, A1 ≠ A2: không lỗi; b212 ≥ giải mạng khi không có họng.\n- Luật C# 5, file thuần, ASCII của .ps1: đạt.\n\nCách tự chạy lại: C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\rv_c4\\chay.ps1 -Ban moi|cu|brute, biến môi trường RV_CASE = 2, 3 hoặc 4.",
+   "chua_kiem": [
+    "Theo bài giao, không chạy build.bat / chay_thu / thu_mcp / thu_cad_tinh / accoreconsole. Đã chạy thu_tinh_toan.ps1 -PhepTinh 10 trên HEAD: TAT CA DAT (1593 ca).",
+    "Giao diện TrangThuyLuc (hiển thị khối, nút ? bước 7) và thuyết minh HTML ngoài nhóm \"3. Mạng vòng\": chưa xem.",
+    "Sơ đồ không gian (MoHinhThuyLuc / VeSoDoKg) khi một đoạn có 2 dòng KqDoan (dòng cung và dòng \"/2\", hoặc dòng nửa dưới E): chưa kiểm.",
+    "Nhánh > 16 tổ hợp: chưa chứng minh luôn ra PB lớn nhất. Mới thử 2 mạng (B5, B7), cả hai khớp vét cạn.",
+    "Hiệu năng lưới lớn có nhiều khối 2 ứng viên ở TuDong: chỉ đo tới 7 khối (≤ 25 ms) và G17c của bộ test.",
+    "Mạch họng riêng (Rieng) và nhiều tủ khi khối nằm dưới E: chưa dựng ca.",
+    "Q = 0 qua khối: không dựng được đầu vào hợp lệ. q1 = 0 bị chặn ở GiaiCauHinh; mọi đầu thuộc H có q ≥ q1 > 0.",
+    "Mạng rời: chỉ đọc mã (TiaVaKhoi báo \"không nối nguồn\"), chưa dựng ca."
+   ]
+  },
+  {
+   "goc": "C3",
+   "tom_tat": "Review C3 (c308b97 + cc1d0e5, HEAD 673630f): 0 CHẶN, 4 NÊN SỬA, 3 GHI CHÚ ⇒ không có gì chặn chốt mốc. Đọc nhãn K đúng cho mọi mẫu được giao. Đổi gpm sang lpm đúng hệ số 14,416, lấy từ JSON. Ghép nhãn – đầu so theo mét sau HeSoMet. GHIK có đăng ký RegApp, ghi trong một transaction, bỏ qua layer khoá và đầu đã xoá. Bản build C# 5 biên dịch OK. Lỗi nằm ở ô sửa K của thẻ Đầu phun (K), đều đã chạy exe thử xác nhận. (1) Chỉ đi qua ô là K đoán / XData (nhãn K80, tên block K115, XData 6 số lẻ) đổi thành 'Sửa tay': kết quả bị xoá, mất tô cam, bấm Ghi K là K đoán thành XData. Nguyên nhân: so 1e-9 với số hiện 4 số lẻ (TrangThuyLuc.cs:921). (2) Gõ 'K80' ra 80 gpm (gấp 14,4 lần), trái nghĩa nhãn 'K80' = 80 lpm trên bản vẽ (KGhiChu.cs:78). (3) Đơn vị lạ ('80 l/(min·bar^0,5)', '80 lít/phút') được nhận như K dạng lõi, lớn gấp 19 lần (KGhiChu.cs:79). (4) Không có ca thử nhánh thuộc tính; ca accoreconsole chỉ đếm nguồn, không kiểm giá trị K hay XData ghi ra. Ghi chú: nhãn đo từ điểm chèn chữ nên có thể gán nhầm đầu khi chữ canh phải; ghi chú chung bắt đầu bằng 'K' bị bỏ không báo; thuyết minh ghi K11 'đạt' cả khi K lấy từ chữ đoán, không nêu nguồn K.",
+   "chua_kiem": [
+    "Không chạy build.bat / chay_thu / thu_mcp / thu_cad_tinh (phiên chính đang chạy nền). Đã chạy bien_dich_thu.ps1 vào thư mục tạm riêng: OK, TKPCCC.Cad.dll + TKPCCC.UI.dll biên dịch bằng csc 4.0.30319 (C# 5), vậy KGhiChu / PhienThuyLuc / TrangThuyLuc / LenhThuyLuc không có cú pháp sau C# 5. KGhiChu.cs không chứa chữ 'Autodesk'. thu_cad_tinh.ps1 chỉ dùng ASCII. Hệ số đổi K (gpm/lpm = 14,416) lấy từ JSON k_dau_phun, không viết cứng.",
+    "Thẻ Đầu phun (K) chưa chạy trên AutoCAD / WinForms thật. Lỗi đi qua ô được tái hiện bằng cách chép đúng phép hiện của NapK và phép so của SuaK với các hàm thuần thật, chưa thử bấm trên lưới.",
+    "PCCC_TT_GHIK chưa chạy các nhánh: layer khoá, đầu đã xoá, bản vẽ khác, Undo sau khi ghi. Chỉ đọc mã: TT_GhiXData gọi TT_DamBaoApp (có đăng ký RegApp TKPCCC_TT); một transaction commit sau vòng lặp; nút gửi lệnh qua GiaoDien.GuiLenh nên tài liệu tự khoá; TT_KiemPhien chặn bản vẽ khác; đầu trong xref không được quét nên không bị ghi. Còn để ý (không báo): Undo sau GHIK làm phiên lệch bản vẽ; KNhap của đầu đã xoá giữ nút Ghi K bật mãi.",
+    "R_NHAN với INSUNITS ≠ 4: đọc mã thấy toạ độ đổi sang m bằng HeSoMet trước khi so (KiemDonVi đã gọi đầu PCCC_TT_THUYLUC), nhưng chưa chạy ca INSUNITS 0 / 1 / 6. Ca accoreconsole luôn đặt INSUNITS 4.",
+    "Chưa thử: DBText canh lề (Position so với AlignmentPoint), thuộc tính nhiều dòng (MText attribute), block động ghi K bằng trạng thái Visibility, thuộc tính hằng / chữ nằm trong định nghĩa block, MLeader chỉ vào đầu. Theo TIEN_DO các phần này chưa đọc (chủ ý 'chưa làm').",
+    "Phân tích chuỗi được giao đều chạy đúng (exe thử): K80, K=5,6, K5,6, K 5.6 gpm, K-80, K=80 LPM, K 8.0, K8.0 gpm, K80 68°C ⇒ đúng trị; K80/K115 và K80 K115 ⇒ bỏ; 68°C, DN25 ⇒ không là K. Còn để ý (không báo, thuộc quy ước người dùng đã nhận ở 9.3 #9): 'K 1.4' ⇒ đọc theo B.2.2 = 14; 'K10' (có thể là tên khung / phòng) ⇒ đọc thành 10 gpm.",
+    "Không soát C1, C2, C4, C5 và mọi commit ngoài c308b97, cc1d0e5 (góc review khác)."
+   ]
+  },
+  {
+   "goc": "C12",
+   "tom_tat": "C1 + C2 không có lỗi CHẶN: 0 CHẶN, 3 NÊN SỬA, 7 GHI CHÚ. Chạy thu_tinh_toan -PhepTinh 10 trên worktree 673630f: TAT CA DAT (1593 ca).\n\nC1 – trị số và đơn vị đúng:\n- A_1 = 0,01108 khớp Bảng B.1 TCVN 7336, DN50, cột độ nhám lớn nhất (dòng 619). Số này hợp lý về vật lý; còn 0,001108 thì không khớp ô nào của bảng.\n- Trong mã, JSON, test và 6 file xlsx đã track không còn 0,001108. Chỉ còn trong sổ lịch sử và khảo sát, cộng 1 file Excel chưa track của người dùng.\n- Mọi chỗ đổi MPa↔m trong 19_ đều dùng TriSoTl.M_MPA = 100. Con số 101,972 chỉ còn trong câu nhắc web (cố ý).\n- Ca vàng kiểm chặt (TOL 1e-6). PB_m, H65, H140 bằng số TS × 100/101,972, khớp tính tay. PVT = 0,24571041656 khớp tính tay.\n\nC2 – nguyên văn đúng, cách hiểu đúng:\n- Câu trích [C81]–[C85] khớp nguyên văn và số dòng.\n- Cách hiểu 2.3.1 (diện theo Phụ lục C), 2.3.2 (miễn khi trụ hoặc bến lấy nước trong 400 m đủ lưu lượng) và H.1.5.3 (cấp đồng thời) là đúng.\n\nPhát hiện chính:\n1. Cảnh báo \\\"KHÔNG cộng\\\" ở chế độ bản vẽ chỉ nằm trong Ghi chú, in sau Kết luận. Nó không có ở bảng TỔNG trên CAD / UI, không là phép kiểm. Ca thử: quên cờ ⇒ Qbom 4,97 thay vì 24,97 l/s, bể 8,95 thay vì 224,95 m³.\n2. Ngưỡng 20 L/s và 1 h của H.1.3.3 viết cứng trong ThamSoTl.cs:341, và gộp mức 15 L/s cho nhà F1–F4 vào 20.\n3. Chú thích ngoại lệ H.1.3.3 bỏ điều kiện \\\"kết cấu và lớp cách nhiệt không cháy\\\" của mức 2 h, và bỏ mức ≥ 5 h cho kho gỗ hở.\n\nCác GHI CHÚ khác: tính nhanh thiếu 2 trong 3 cảnh báo; Excel mẫu còn giá trị lưu sẵn cũ và căn cứ cũ; tài liệu \\\"tính nhanh = web\\\" lệch mã; ví dụ diện \\\"khu…\\\" dễ hiểu nhầm; H.1.5.3 là điều về thể tích bể, cách cộng lưu lượng bơm chỉ là suy ra; miền TL_T_NGOAI trong tài liệu lệch mã.\n\nKhông sửa file nào trong repo hay worktree. Exe thử nằm ở C:\\\\Users\\\\HP\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\066733678036\\\\scratchpad\\\\rv_c12.",
+   "chua_kiem": [
+    "Theo bài giao, không chạy build.bat / chay_thu / thu_mcp / thu_cad_tinh. Cũng không chạy npm test / vitest, để tránh ghi cache vào repo. PVT của test web chỉ kiểm bằng tính tay: 0,24571041656 (toBeCloseTo(0.2457, 3) vẫn phân biệt được số cũ 0,24288).",
+    "Không mở Excel thật để xem MAU_THUY_LUC_7336.xlsx có tự tính lại khi mở hay không; chỉ thấy fullCalcOnLoad=\"1\" trong workbook.xml.",
+    "Bảng 14 TCVN 4513-1988 (căn cứ ghi trong Excel) không có trong 01_TRI_THUC, nên chưa đối chiếu được 0,01108 với bảng đó. Số này chỉ đã đối chiếu với TCVN 7336 Bảng B.1 dòng 619.",
+    "Không chạy hộp thoại TrangThuyLuc / TrangTinhNhanh. Kết luận về chỗ hiện cảnh báo dựa trên đọc mã cộng SoTinh do exe thử sinh ra. Không sinh file HTML thuyết minh; vị trí mục Ghi chú lấy theo ThuyetMinhHtml.cs:115.",
+    "Không tra kho FP (laws_search); diện Bảng C.1 và H.1.3.3 chỉ đối chiếu với 01_TRI_THUC/08_CHUA_CHAY_NUOC.",
+    "Chưa kiểm các trị số C1 / C2 trong 20_Tinh_PCCC (đã gỡ khỏi build ở C5) và trong lõi web thuy_luc.ts (người dùng chốt #6 là không sửa web)."
+   ]
+  },
+  {
+   "goc": "C5",
+   "tom_tat": "Review C5 (06ed59a, 9a815a2, 673630f): 0 CHẶN, 3 NÊN SỬA, 4 GHI CHÚ. Không có CHẶN nên mốc chốt được nếu chấp nhận.\n\nCác điểm tích hợp đã kiểm và đúng:\n- Tên lệnh: DS_LENH, PackageContents và PhanHe đều có đúng 8 lệnh, khớp từng tên với [CommandMethod] thật trong 19_. Không thiếu, không thừa, không trùng lệnh khác của plugin.\n- TimDuLieu tìm đúng <DLL>\\tinh_toan, cùng đường build.bat chép tới (đã thử bằng hàm thuần).\n- Bộ lọc 20_ của build.bat so đúng tên `20_Tinh_PCCC`, không lọc nhầm thư mục khác. Thử trên cây giả: `09_PCCC\\20_X` và `20_tinh_pccc_cu` vẫn được gom.\n- Chốt findstr `\\\\` đúng cú pháp. Thử bằng cmd thật: bản mới khớp đường worktree và Temp, không khớp cây chính; bản cũ không bao giờ khớp.\n- Mọi .bat/.ps1 đã sửa chỉ có chữ ASCII.\n- chay_thu.ps1 lấy đúng mã thoát của 2 script 19_: script con thoát 1 khi có LOI hoặc ngoại lệ, nên không báo DAT khi con chết giữa chừng.\n- kiem_lien_ket loại 04_KIEM_THU_TINH chỉ bớt THU_TT_DUNG (lệnh thử, không vào plugin), không che lỗi thật.\n- Không còn mảnh 20_ (TinhPccc20, CuaSoCad20, tinh_pccc_20, GhimPalette) trong mã được build ở HEAD.\n\nBa lỗi NÊN SỬA:\n1. .gitignore thiếu Contents/tinh_toan/. Skill xong-dau-muc dùng `git add -A`, nên bản sao này sẽ bị commit lên repo công khai.\n2. HUONG_DAN 4.8 và DS_LENH ghi PCCC_TT_NGUON 'Enter = tự chọn', nhưng mã thật là giữ nguồn đang dùng (chạy accoreconsole đã xác nhận).\n3. Thẻ palette TANG luôn thêm một tầng mới. Thẻ TL ở lần quét đầu ghi đè bảng tầng của cửa sổ, và trong AutoCAD có giao diện chỉ quét chứ không tính (accoreconsole đã xác nhận).\n\nBốn GHI CHÚ:\n- cong_vung.cjs vẫn gom 22 file của 20_ (biên dịch thử đã xác nhận).\n- HUONG_DAN mục 2 thiếu phân hệ 'Tính PCCC'.\n- Nút ? 10_THUY_LUC.md: luật layer ống và điều kiện bật nút Quét đã cũ.\n- README 19_: xếp PhienThuyLuc sai hàng, danh sách ca thử thiếu, chưa ghi phần C5.\n\nBằng chứng chạy thử nằm ở %TEMP%\\tkpccc_rv_c5_492cc4fb\\n.out.utf8.txt và C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\rv_c5\\.",
+   "chua_kiem": [
+    "Không chạy build.bat / chay_thu.ps1 / thu_mcp.ps1 / thu_cad_tinh.ps1 / thu_gui.ps1 / thu_ban_quyen.ps1 (theo bài giao). Có chạy bien_dich_thu.ps1 -Ra vào thư mục riêng %TEMP%\\tkpccc_rv_c5_492cc4fb và MỘT lần accoreconsole với .scr của mình (không chạm repo, worktree, bundle, liên kết ApplicationPlugins; 3 liên kết vẫn trỏ cây chính)",
+    "Trang palette 'Tính PCCC' trên AutoCAD có giao diện: thu_gui không đếm thẻ lưới này (cũng như Chữa cháy, Thống kê). TIEN_DO đã ghi việc 'thử tay' còn treo",
+    "Chặn bản quyền (build phat_hanh, /define:BAN_QUYEN) với 8 lệnh mới: chỉ suy từ mã (BanQuyen.Chan veto mọi lệnh PCCC* ngoài LENH_TU_DO), chưa chạy",
+    "Nút ? 10_THUY_LUC.md: chỉ đối chiếu mục 2, bảng 3.1 (TL_PP_VONG, TL_NGOAI_DIEN, TL_SUA_K), bước 7, 10–13, TT4 với mã. Chưa soát hết bảng mục 3, mục 5–10 và đúng sai công thức C1–C4 (thuộc góc review khác)",
+    "Khi bản chép Contents\\tinh_toan lệch repo: hành vi này có chủ ý, skill đã ghi ('sửa tri thức xong phải build lại'). xcopy không xoá file đã xoá ở nguồn. Không báo thành phát hiện",
+    "Đường MCP / accoreconsole dùng DLL bundle cho lệnh 19_: 19_ chưa có op MCP (9.2 mục 7 để sau). TimDuLieu chỉ thử bằng hàm thuần ThuMucGoc(env, dll): bundle worktree ra ...\\Contents\\tinh_toan, file JSON có; thư mục chỉ có nguon_vat_tu.txt ra repo 19_; liên kết ApplicationPlugins (bundle cây chính chưa build lại sau C5) ra repo 19_",
+    "Lỗi C1–C4 trong mã tính và REVIEW_THUY_LUC cũ: không xét lại (ngoài góc C5)"
+   ]
+  }
+ ],
+ "phat_hien": [
+  {
+   "ma": "C4-1",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+   "dong": 1057,
+   "muc": "CHAN",
+   "loi": "Tủ bất lợi c* nằm trong cây con của E, nhưng đường cha từ c* lên E đi qua một đoạn tương đương n → x (khối vòng nằm DƯỚI E). Khi đó nhanhHong có cặp (n, x) không kề nhau, nên DoanGiua (dòng 1075) trả −1 và b.OngCua(−1) (dòng 1076) ném IndexOutOfRange. Kết quả: kq.Loi = \"lỗi nội bộ: Index was outside the bounds of the array.\", không ra số, ở chế độ MẶC ĐỊNH TL_PP_VONG. Trước C4 các cấu hình này là giai_mang và có số. Lỗi xảy ra cả với VÒNG ĐƠN có đầu phun nằm ngay trên vòng: khi n ∈ H, dòng 922 dời E = cha[n] = x, nên đoạn tương đương rơi xuống dưới E. Cũng xảy ra khi đi lần 2 (điểm vào S là đầu phun). Lỗi chỉ có khi trên bản vẽ có tủ, họng chung mạch. Tủ ảo không bị.",
+   "dau_vao": "R1: vòng đơn DN50 (0;0)-(30;0)-(30;10)-(0;10); 4 đầu NẰM TRÊN cạnh dưới tại x = 6, 9, 12, 15; ống DN100 (25;10)→(25;13), nguồn (25;13); tủ TU1 (10,5;−0,5) rẽ trên cung giữa hai đầu; HongTl SoTia 1, QTia 2,6, PLang 0,6, LVoiThuc 20, Kp 0,012, DN50; DaGiac bao mọi đầu; q1 = 1,2; K 5,6 gpm. Các ca khác cùng lỗi: A1 (nguồn (0;5) DN100 → v(0;0); vòng A DN50 v→(−12;0)→(−12;−6)→(−1;−6)→v, hai hàng 2 đầu rẽ tại (−10;−6) và (−4;−6); vòng B DN40 như G9g; tủ (−7;−6,5) trên cung S của A; E = v); A1h (tủ (−10,5;−9) trên hàng của vòng A); A7 (vòng sâu dưới cầu v→w, tủ trên S); C1 + tủ (lưới 2 vòng, đầu trên ống giữa x = 10, tủ (10,5;5)).",
+   "cach_sua": "Ở nhánh cuc.ContainsKey(b.cStar) (dòng 1054–1060), không dựng nhanhHong theo cha khi đường đi qua bước có doanCha ≤ −2. Cách đầy đủ: thay mỗi bước tương đương bằng dãy nút của nửa thắng nuaTd[it][thangTd[it]] và tính trên nửa đó với Q_tđ/2 + QVT như Di.HaiNua. Cách tối thiểu: dùng DuongToi(b.cStar, {E}, ∅, −1), là BFS trên đoạn thật đã có ở dòng 1066. SoHong (1169) và GhiNhanh (1183) dùng cùng nhanhHong nên phải sửa cùng lúc. Thêm ca thử R1 và A1 vào Thu10_MangOng.",
+   "da_chay_thu": true,
+   "bang_chung": "Chương trình thử riêng (C# 5, csc v4, biên dịch các file thuần của worktree), ở C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\rv_c4\\ThuRv.cs + chay.ps1. Kết quả thực trên mã C4: R1, A1, A1h, A7, C1+tủ đều trả kq.Loi \"lỗi nội bộ: Index was outside the bounds of the array.\"; stack trace: Bo.OngCua ← Mang.GiaiCay ← GiaiCauHinh. Kết quả đúng: mã trước C4 (git archive 9ca01ab~1), cùng đầu vào, mặc định, cho R1 PB = 0,674272 MPa; A1 0,656734; A1h 0,872600; C1+tủ 0,660572. Mã C4 với LuonGiaiMang cũng ra đúng các số này (A7g 0,654611). Cùng mạng nhưng không có tủ (R0, A5) thì b212 chạy bình thường."
+  },
+  {
+   "ma": "C4-2",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+   "dong": 1078,
+   "muc": "NEN_SUA",
+   "loi": "Tủ c* rẽ trên một NỬA của khối có đoạn tương đương nằm dưới E. Khi đó j = E, tìm qua DuongToi lần 1 (dòng 1063) hoặc lần 2 (1066). P_họng(j) = PVT + Σ(a·QVT² + dz) chỉ tính với QVT, bỏ phần Q_tđ/2 sprinkler cùng chảy trong nửa đó. Trên trục thì Di.HaiNua có cộng Q/2 + QVT. Nên khi họng quyết định, PB ra THẤP hơn số mặc định trước C4 (giải mạng, đã gồm QVT), tức thiên không an toàn. Ca nào j tìm được ngay ở DuongToi lần 1 (A3, R2) thì còn thiếu cảnh báo \"so áp họng tại E\", người dùng không biết đây là gần đúng. Trước C4 các cấu hình này đều là giai_mang.",
+   "dau_vao": "A3p: mạng A1, tủ (−12,5;−3) trên nửa của vòng A đi qua (−12;0), PLang 2,0. R2: vòng R0 (4 đầu trên vòng), tủ (30,5;5), PLang 0,6. A6: nguồn (0;5) → v(0;0) có nhánh cây 2 đầu, cầu DN65 v→w(0;−3), vòng DN50 dưới w (x = w ≠ E = v), hai hàng tại (6;−9) và (1;−9), tủ (8,5;−6).",
+   "cach_sua": "Với đoạn của nhanhHong thuộc một nửa của đoạn tương đương dưới E, tính pHong bằng a·(Q_tđ/2 + QVT)², lấy Q_tđ từ GGA: kl.Q của đoạn tương đương. Hoặc so áp tại j trên nửa, rồi đi tiếp nửa đó tới x với Q/2 + QVT, như Di.HaiNua. Luôn gọi Bao \"so áp họng tại E\" khi j = E mà c* không nằm trên trục. Thêm ca thử: PB(b212) ≥ PB(LuonGiaiMang) cho A3p và R2.",
+   "da_chay_thu": true,
+   "bang_chung": "Mã C4, mặc định, HongThang = True ở cả ba ca: A3p PB = 2,040322 MPa, trong khi giải mạng (mặc định trước C4, và LuonGiaiMang) = 2,053759, thấp hơn 0,013437. R2: 0,635638 so với 0,649172 (−0,013534). A6: 0,637572 so với 0,650568 (−0,012996). Trong A3 và R2, kq.CanhBao không có dòng \"so áp họng tại E\". Đối chứng không họng: A5 b212 0,261844 ≥ 0,261221 (đúng chiều)."
+  },
+  {
+   "ma": "C4-3",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/Thu10_MangOng.cs",
+   "dong": 812,
+   "muc": "GHI_CHU",
+   "loi": "Ba nhánh mới của C4 chưa có ca thử nào: tủ trên khối có đoạn tương đương nằm dưới E (G9g không có tủ), HaiDuongRoi lần 2, và nhánh > 16 tổ hợp. Đây là khe để lọt lỗi CHẶN ở trên. Tôi đã tự thử nhánh > 16 và lần 2: không lỗi, không treo, số đúng.",
+   "dau_vao": "B5 (5 vòng), B7 (7 vòng) treo dưới ống góp, mỗi vòng 2 hàng bất đối xứng, DaGiac mọi đầu; B7 TuDong (Qmin 30, Smin 400). C1: lưới 2 vòng, 4 đầu nằm trên ống giữa x = 10, nguồn (0;5).",
+   "cach_sua": "Thêm vào Thu10_MangOng: B5 (so với vét cạn hoặc chặn dưới), C1 (P_x = P_n + max(A1,A2)·Q²/4 + dz), R1, A1, A3p.",
+   "da_chay_thu": true,
+   "bang_chung": "B5: chạy tuần tự PB = 0,426131; vét cạn 32 tổ hợp (bản sao GiaiMang đặt ngưỡng 12) cũng 0,426131. B7: tuần tự 0,637949 = vét cạn 128 tổ hợp. Thời gian 6–24 ms. C1 đi lần 2 (n = đầu (10;8)): P_n 0,104738 + A_2·Q²/4 = 0,0048773·5,05479²/4 = 0,031155, ra 0,135893 = P_x của bộ giải."
+  },
+  {
+   "ma": "C4-4",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+   "dong": 368,
+   "muc": "GHI_CHU",
+   "loi": "Đuôi \"— lấy PB lớn hơn\" luôn nối vào dòng ứng viên CUỐI (mask cuối, hoặc khối cuối ở chế độ tuần tự), không phải dòng được chọn. Tên n in bằng id nội bộ \"(nút 49)\" (dòng 376), không khớp nhãn trong bảng và trong thuyết minh (\"nút 15\"). Bản trước C4 gộp hai số vào một dòng nên không lẫn. C4 có tới 16 dòng.",
+   "dau_vao": "B4: 4 vòng dưới ống góp, 16 tổ hợp.",
+   "cach_sua": "Đánh dấu dòng có PB = tot.PB. Dùng nhãn nút sau DanhNhan, hoặc dùng handle.",
+   "da_chay_thu": true,
+   "bang_chung": "B4: dòng cuối \"Nút n = (nút 46), (nút 34), (nút 21), (nút 8): PB = 0,2703 MPa — lấy PB lớn hơn\", trong khi PB được chọn là 0,270499 (dòng thứ 5). Thuyết minh nhóm 3 ghi \"n = nút 15, x = nút 16\"."
+  },
+  {
+   "ma": "C4-5",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+   "dong": 967,
+   "muc": "GHI_CHU",
+   "loi": "Mỗi tổ hợp ứng viên đều gọi b.Bao vào danh sách cảnh báo chung (dòng 967, 1059, 1068). Vì vậy cảnh báo của tổ hợp bị loại vẫn lọt vào kq.CanhBao của phương án được chọn. Cơ chế này có từ bản 2 ứng viên, C4 nhân lên tới 16 tổ hợp.",
+   "dau_vao": "C1 (lưới, đầu trên ống giữa).",
+   "cach_sua": "Giữ cảnh báo riêng cho từng lần GiaiCay, chỉ chép cảnh báo của phương án được chọn.",
+   "da_chay_thu": true,
+   "bang_chung": "C1: kq.CanhBao có cả \"(handle D6) khác đầu xa nhất (handle D7)\" và \"(handle D9) khác đầu xa nhất (handle D7)\", trong khi h* của kết quả là D6 (10;2)."
+  },
+  {
+   "ma": "C4-6",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/GiaiMang.cs",
+   "dong": 1579,
+   "muc": "GHI_CHU",
+   "loi": "Lỗi có TỪ TRƯỚC C4, không có trong REVIEW_THUY_LUC. Khi c* nằm trong cây con của E, GhiNhanh đặt kq.ApHong = p[0] (≈ PVT), nhưng HoanTat dòng 1579 ghi đè bằng g.nut[c*].P, là áp GGA của kịch bản chỉ có sprinkler. Kết luận K10 không đổi nhờ DsTuVuot (cận trên), nhưng con số \"tủ bất lợi …\" của K10 và dòng \"Áp tại họng bất lợi\" (5.2.23) in sai.",
+   "dau_vao": "A4: mạng A1, vùng chỉ gồm 4 đầu của vòng A (DaGiac x ∈ [−20; −2]), tủ (−7;−6,5) trên cung S, E = n.",
+   "cach_sua": "HoanTat chỉ lấy g.nut[cStar].P khi chưa có ApHong từ GhiNhanh. Hoặc trong GhiNhanh gọi g.DatP(c*, p[0]).",
+   "da_chay_thu": true,
+   "bang_chung": "A4: HongThang = True, PVT = 0,616224, nhưng ApHong = 0,106150. Mã trước C4 cũng ra 0,106150."
+  },
+  {
+   "ma": "C4-7",
+   "goc": "C4",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/PhienThuyLuc.cs",
+   "dong": 449,
+   "muc": "GHI_CHU",
+   "loi": "Mục (d): KQ.json không xuất NutKhoi, KhoiVong, hay P_x,1 / P_x,2 của từng khối. Ca accoreconsole B3 (thu_cad_tinh.ps1:115) chỉ kiểm cach_giai = 'b212'. Từ C4 mọi cấu hình vòng đều ra 'b212', nên ca này vẫn đạt khi quy khối sai (kiểm lỏng).",
+   "dau_vao": "Mọi mạng có vòng, chạy qua PCCC_TINHTOAN hoặc MCP.",
+   "cach_sua": "Thêm \"khoi\":[{n, x, loai, so_doan}] vào KqJson. B3 kiểm loai = 1 (khối nhiều vòng).",
+   "da_chay_thu": false,
+   "bang_chung": "Chỉ đọc mã, chưa chạy: KqJson (dòng 429–460) chỉ có so_khoi_vong và cach_giai."
+  },
+  {
+   "ma": "C3-1",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/ui/TrangThuyLuc.cs",
+   "dong": 921,
+   "muc": "NEN_SUA",
+   "loi": "Thẻ Đầu phun (K): chỉ cần đi qua ô K là K đoán hoặc K XData đổi thành 'Sửa tay'. Lưới đặt EditOnEnter nên CellEndEdit chạy cả khi chỉ bấm vào ô rồi rời đi. NapK (dòng 892) hiện K = VietGon(K/mot, 4), tức 4 số lẻ theo đơn vị TL_K_DV. SuaK đọc lại ô rồi so |d.K − k| ≤ 1e-9·max(1,k). K gốc không viết đúng được bằng 4 số lẻ của đơn vị đang chọn thì phép so sai ⇒ PhienThuyLuc.SuaK chạy. Hậu quả: NguonK chu / ten_block / xdata thành 'nhap', KNhap đầy, KetQua = null, mất tô cam 'K đoán — kiểm catalogue', nút 'Ghi K đã sửa vào bản vẽ' bật. Bấm nút đó thì K đoán thành XData vĩnh viễn, lần quét sau hiện nguồn 'XData'. Với TL_K_DV mặc định (gpm), lỗi gặp ở nhãn 'K80' / 'K115' (cách ghi phổ biến nhất), ở tên block K115, và ở cả K XData do GHIK / GAN ghi (6 số lẻ). Cùng loại lỗi 'đi qua ô' mà SuaTang / SuaDoan đã sửa ở vòng 2.",
+   "dau_vao": "Nhóm block có nhãn 'K80' (K = 4,21637 l/(s·MPa^0,5)), TL_K_DV = gpm/psi^0,5 (mặc định): ô hiện '5,5493'. Bấm vào ô rồi bấm ra chỗ khác, không gõ gì.",
+   "cach_sua": "Làm như SuaTang / SuaDoan: coi là đi qua ô khi chữ trong ô trùng chữ NapK đã hiện. Cách làm: so VietGon(d.K/mot, 4) của từng đầu với chữ ô, hoặc lấy dung sai bằng nửa đơn vị số lẻ cuối (|d.K − k| ≤ 0,5e-4·mot). Thêm ca thử thuần cho quy tắc này.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử riêng ở %TEMP%\\claude\\...\\scratchpad\\rv_c3: biên dịch các file thuần 05_NEN_TANG_TINH\\cad + 10_THUY_LUC\\cad bằng csc C# 5, chép đúng phép hiện của NapK và phép so của SuaK. Kết quả: 'nhan K80 (chu): K=4.2163702 o hien \"5,5493\" doc lai 4.2163876 giong=False'; 'ten block SPRINKLER K115: o hien \"7,9771\" giong=False'; 'XData k=4.254910: o hien \"5,6\" doc lai 4.2549098 giong=False'; chỉ 'K 5.6 gpm' ra giong=True. Phiên 6 đầu nguồn 'chu' sau SuaK: nguon[0]=nhap, KNhap=6, KetQua=null, dòng nguồn 'k_chu=0 … k_nhap=6'. Đúng phải là: giữ nguồn chu, KNhap 0, giữ kết quả."
+  },
+  {
+   "ma": "C3-2",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs",
+   "dong": 78,
+   "muc": "NEN_SUA",
+   "loi": "Cùng chữ 'K80' mà ô sửa K và nhãn trên bản vẽ đọc ra hai nghĩa. DocNhap bỏ chữ 'k' rồi đọc số trần theo TL_K_DV. Với gpm mặc định, 'K80' = 80 gpm/psi^0,5 = 60,78 dạng lõi, và miền (0;100] vẫn nhận. DocNhan('K80') của cùng tính năng lại ra 80 l/(min·bar^0,5) = 4,2164. Như vậy K lớn gấp 14,4 lần, P1 = (q1/K)² nhỏ đi khoảng 208 lần, PB ra thấp (thiên không an toàn). Chỉ còn K7 (P_min hãng) cảnh báo gián tiếp. 'K0,42' ra 0,319 thay vì 4,2 (dạng B.2.2).",
+   "dau_vao": "Gõ 'K80' (hoặc '80') vào ô K của thẻ Đầu phun (K) khi TL_K_DV = gpm/psi^0,5. Người dùng thấy ô hiện 5,5493 cho nhóm nhãn K80 nên dễ gõ lại 'K80'.",
+   "cach_sua": "Chữ có tiền tố K mà không ghi đơn vị thì đọc theo quy tắc nhãn (KGhiChu.DocNhan hoặc Bang7336.DocK(s, true)). Số trần theo gpm mà ≥ 30 (ngoài dải K catalogue gpm) thì tô đỏ hỏi lại, không nhận. Thêm ca 'K80' vào Thu10_KGhiChu (hiện chỉ có 'K=8', dưới 30 nên hai cách đọc trùng nhau).",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử: NHAP gpm [K80] => 60.784425 (DocNhan cùng chữ => 4.216370); NHAP gpm [80] => 60.784425; NHAP gpm [K0,42] => 0.319118 (DocNhan => 4.2). Đúng phải: 4.216370 (hoặc báo lỗi)."
+  },
+  {
+   "ma": "C3-3",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs",
+   "dong": 79,
+   "muc": "NEN_SUA",
+   "loi": "Ô sửa K gặp chữ đơn vị lạ thì nhận im lặng như K dạng lõi. DocNhap gọi Bang7336.DocK(s, false). Đuôi không phải gpm / lpm / l/min / l/ph / tcvn thì rơi vào dv = \"loi\" (Bang7336.cs:551), số giữ nguyên làm K dạng lõi. Ngay cả nhãn đơn vị TL_K_DV hiện ở tiêu đề cột ('l/(min·bar^0,5)') cũng không nhận. PCCC_TT_GAN K dùng chung DocK(s, false): lỗi đã có sẵn ở đó, C3 mở thêm một đường vào mới.",
+   "dau_vao": "'80 l/(min·bar^0,5)', '80 L/(min.bar^0.5)', '80 lít/phút', '80 l/p' đều ra K = 80 dạng lõi. Đúng là 4,2164, tức đang lớn gấp 19 lần.",
+   "cach_sua": "DocNhap: có chữ mà đuôi không thuộc danh sách đơn vị đã biết thì trả NaN (ô tô đỏ). Trong DocK, nhận thêm 'l/(min', 'lít/phút' / 'lit/phut' là lpm_bar. Thêm ca thử vào Thu10_KGhiChu.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử: NHAP gpm [80 l/(min·bar^0,5)] => 80; [80 L/(min.bar^0.5)] => 80; [80 lít/phút] => 80; [80 l/p] => 80. Đối chứng: [80lpm] => 4.216370."
+  },
+  {
+   "ma": "C3-4",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/04_KIEM_THU_TINH/thu_cad_tinh.ps1",
+   "dong": 155,
+   "muc": "NEN_SUA",
+   "loi": "Có nhánh mới không có ca thử, có ca thử kiểm lỏng. (a) Nhánh thuộc tính của QuetMangOng.cs:211-225 (tag K / K_FACTOR / HE_SO_K / K_GPM, cùng nhánh MỚI kNhan: tag khác mà giá trị là nhãn K) không có ca nào, cả thuần lẫn accoreconsole. (b) Ca K trong accoreconsole (dòng 155-166) chỉ kiểm SỐ ĐẦU theo nguồn (k_chu=1, k_ten_block=1, k_ghi_chu=2, sau ghi k_xdata=1) và 'n=1' của GHIK. Không kiểm giá trị K của đầu nào (nhãn K80 ⇒ 4,2164; tên block K115 ⇒ 6,0610; ghi chú K=5,6 ⇒ 4,2549), cũng không kiểm XData 'k' ghi ra bằng 4 sau SUAK. Vì vậy GHIK ghi sai đơn vị hay ghi nhầm KGoc vẫn ra ĐẠT. (c) Thu10_Phien 'P-K K đổi ⇒ P nguồn đổi' chỉ kiểm |ΔP| > 1e-6, không so với số tính tay.",
+   "dau_vao": "Block đầu phun có thuộc tính TYPE = 'K115' (không có tag K) hoặc K = '80'. Hoặc mã GHIK ghi K theo gpm thay cho dạng lõi: bộ thử hiện tại vẫn ĐẠT.",
+   "cach_sua": "Thêm vào CaK một block có AttributeDefinition (tag K = '80'; một block khác tag TYPE = 'K115'), kiểm k_thuoc_tinh=2. Cho THU SUAK in K của Dau[0] sau khi quét lại (hoặc in XData 'k'), so với 4 ± 1e-6. Ca thuần P-K so P nguồn với số tính tay.",
+   "da_chay_thu": false,
+   "bang_chung": "grep 'Attribute|thuoc_tinh|K_FACTOR|HE_SO_K' trong 04_KIEM_THU_TINH chỉ ra dòng đếm 'k_thuoc_tinh=0' của Thu10_KGhiChu.cs:95. CaK (ThuCadTinh.cs) chỉ dựng Dau(), DBText, ChenKhoi('SPRINKLER K115'), không có thuộc tính. Các Kiem ở thu_cad_tinh.ps1:160-165 chỉ so Truong đếm và chuỗi 'n=1 thieu=0 khoa=0'."
+  },
+  {
+   "ma": "C3-5",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/KGhiChu.cs",
+   "dong": 102,
+   "muc": "GHI_CHU",
+   "loi": "Khoảng cách nhãn – đầu đo từ ĐIỂM CHÈN của chữ, không từ hình bao chữ. QuetMangOng.cs:91-92 lấy DBText.Position (đầu trái đường chân chữ, kể cả chữ canh phải) và MText.Location (điểm neo, mặc định góc trên trái). Nhãn viết bên TRÁI đầu (canh phải, đuôi dài) có điểm chèn cách chính đầu của nó > 1 m, nhưng có thể ≤ 1 m tới đầu bên cạnh ⇒ gán nhầm đầu. R_NHAN so theo mét sau HeSoMet (KiemDonVi đã gọi), nên INSUNITS m / cm / mm đều đúng: chỗ hở chỉ là điểm đo.",
+   "dau_vao": "Đầu A (0;0) và đầu B (−2,4;0) cùng tầng. Nhãn 'K115 68°C' canh phải, kết thúc cách A 0,2 m, rộng khoảng 1,6 m ⇒ điểm chèn (−1,8;0,1).",
+   "cach_sua": "Đo từ tâm GeometricExtents của chữ (hoặc điểm gần nhất của hình bao): QuetMangOng ghi điểm đó vào ChuTho.X/Y. Thêm ca thử chữ canh phải.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử gọi KGhiChu.Gan với dữ liệu trên ra 'GHEP A: (rỗng) NaN | B: chu 6.0610': nhãn của A bị gán cho B. Phần CAD (Position của DBText canh phải nằm ở đầu trái) là theo API AutoCAD, chưa chạy accoreconsole để xác nhận."
+  },
+  {
+   "ma": "C3-6",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/QuetMangOng.cs",
+   "dong": 95,
+   "muc": "GHI_CHU",
+   "loi": "Ghi chú chung bắt đầu bằng cụm K, đuôi ≤ 15 ký tự ('K115 SPRINKLER', 'K = 5,6 (ĐẦU PHUN)') bị xếp là NHÃN vì laK thắng laKChung. Nằm ngoài khung tầng thì bị bỏ ngay ở dòng 99. Nằm trong khung mà cách mọi đầu > 1 m thì Gan bỏ. Chữ đó không vào danh sách ghi chú chung và không có cảnh báo nào; đầu rơi về TL_K (K11 có báo). Các cách viết 'SPRINKLER K-FACTOR 5.6', 'K FACTOR = 80', 'HỆ SỐ K ĐẦU PHUN = 5,6' cũng không nhận và rơi về TL_K.",
+   "dau_vao": "MText 'K115 SPRINKLER' trong ô ghi chú, nằm trong hoặc ngoài khung tầng.",
+   "cach_sua": "Chữ vừa đọc được là nhãn vừa có SPRINKLER / SPK / ĐẦU PHUN thì thêm luôn vào k_chung (hoặc nhãn không ghép được đầu nào mà có từ khoá thì chuyển sang ghi chú chung). Đếm số nhãn K không ghép được để cảnh báo. Nhận thêm dạng 'K-FACTOR' / 'HỆ SỐ K'.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử: DocNhan('K115 SPRINKLER') khác NaN nên bị xếp loại 'k'. Gan với nhãn ở (30;20), đầu A ở (0;0): A nguon='' K=NaN, 0 cảnh báo. DocChung('SPRINKLER K-FACTOR 5.6') n=0; ('SPRINKLER K FACTOR = 80') n=0; ('HỆ SỐ K ĐẦU PHUN = 5,6') n=0."
+  },
+  {
+   "ma": "C3-7",
+   "goc": "C3",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+   "dong": 318,
+   "muc": "GHI_CHU",
+   "loi": "Thuyết minh không ghi K lấy từ đâu. K11 báo 'đạt — mọi đầu có K theo catalogue' cả khi K lấy từ nhãn chữ / tên block / ghi chú chung (UI gọi là 'đoán', tô cam). Các cảnh báo 'N đầu phun lấy K từ nhãn chữ sát đầu…' và '…theo ghi chú chung' (KGhiChu.cs:119-127) chỉ nằm trong dq.CanhBao: in ở dòng lệnh và thẻ Số quét được. Chúng không vào dv.CanhBaoVao, nên không có trong kq.CanhBao, HTML hay KQ JSON (GiaiMang.cs:133-134 chỉ chép dv.CanhBaoVao + cảnh báo khi giải). Bước 'Áp đầu chủ đạo P1 = (q1/K)²' chỉ ghi căn cứ 'B.2.2', không nêu K của đầu chủ đạo lấy từ nguồn nào. Dòng TL_SUA_K của 10_THUY_LUC.md ('K đoán / mặc định tô cam, CẢNH BÁO K11') đọc được là K đoán cũng bật K11, trong khi mã chỉ bật K11 cho K mặc định.",
+   "dau_vao": "Bản vẽ chỉ có nhãn 'K80' sát mỗi đầu ⇒ thuyết minh ghi K11 'đạt' và không dòng nào nói K là đoán.",
+   "cach_sua": "ThamSoTl.DocVao chép cảnh báo nguồn K đoán của dq vào dv.CanhBaoVao, hoặc cho K11 đếm đầu hoạt động có NguonK chu / ten_block / ghi_chu và báo mức CẢNH BÁO. Bước P1 ghi nguồn K của đầu chủ đạo. Sửa lại câu chữ dòng TL_SUA_K cho khớp mã.",
+   "da_chay_thu": false,
+   "bang_chung": "Đọc mã: TrinhBayTl.cs:282-283 chỉ đặt kMd khi !(K > 0). KGhiChu.Gan chỉ ghi vào dq.CanhBao. grep 'dq.CanhBao|DuLieu.CanhBao' trong 10_THUY_LUC chỉ ra QuetMangOng/KGhiChu (ghi) và LenhThuyLuc.cs:78 + TrangThuyLuc.cs:681 (in / hiện), không có chỗ nào chép sang kết quả."
+  },
+  {
+   "ma": "C12-1",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/TrinhBayTl.cs",
+   "dong": 49,
+   "muc": "NEN_SUA",
+   "loi": "Ở chế độ bản vẽ, cảnh báo C2 \"Q ngoài nhà X l/s KHÔNG cộng vào Q bơm: TL_NGOAI_DIEN = Không\" chỉ được đưa vào so.GhiChu. Hai cảnh báo còn lại (\"Có mà Q = 0\" theo 2.3.2 và cảnh báo H.1.3.3) cũng vậy. GhiChu được in ở cuối thuyết minh, sau mục \"6. Kết luận\" (ThuyetMinhHtml.cs:115). Cảnh báo không thành PhepKiem nên Kết luận không đổi. Nó cũng không có trong bảng TỔNG (bảng này được vẽ lên CAD qua VeSoDoKg.cs:58 và hiện ở LuoiKetQua), và không in ra dòng lệnh (dòng KQ chỉ đếm canh_bao). Dòng TỔNG \"Lưu lượng bơm\" (dòng 416) chỉ ghi Qbom kèm căn cứ B.3.8. Hậu quả: người dùng nhập TL_Q_NGOAI nhưng quên đổi cờ (mặc định Không) thì Q bơm và bể đều thiếu mà gần như không có dấu hiệu nào. Chế độ tính nhanh với cùng đầu vào lại ra PhepKiem \"Cảnh báo lõi\" mức CẢNH BÁO (TrinhBayTs), nên hai chế độ báo khác nhau.",
+   "dau_vao": "Mạng TT1 (2 nhánh DN25 1,5 + 3 m, ống DN50 10 m), TL_NHOM 1, TL_K 5,6, TL_Q_NGOAI 20, TL_NGOAI_DIEN để mặc định \"Không\".",
+   "cach_sua": "Trong TrinhBayTl.DienSo, thêm PhepKiem mức CẢNH BÁO (căn cứ QCVN 10:2025/BCA 2.3.1, Bảng C.1, 2.3.2) cho 2 trường hợp: Q nhập > 0 mà cờ Không, và cờ Có mà Q = 0. Có thể làm như TrinhBayTs: chép các cảnh báo Q ngoài vào Kiem. Thêm dòng TỔNG \"Lưu lượng ngoài nhà Q_ngoài\" ghi số nhập và cộng / KHÔNG cộng. Muốn giữ số nhập thì thêm trường DauVaoMang.QNgoaiNhap, gán ở ThamSoTl.DocVao. Thêm ca thử kiểm Kiem / TỔNG khi quên cờ.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử ngoài repo: C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\rv_c12\\src\\ThuRvC12.cs, biên dịch cùng file thuần của worktree 673630f.\n- Ca A (cờ Không, Q 20): Qbom 4,972 l/s, W 8,95 m³.\n- Ca B (cờ Có, Q 20): Qbom 24,972 l/s, W 224,95 m³.\n- Ca A: \"KHÔNG cộng\" có trong kq.CanhBao và so.GhiChu. Không có trong so.Kiem, không có trong bảng NÚT / ĐOẠN / TỔNG.\n- Dòng TỔNG ca A: \"Lưu lượng bơm ; Qbom ; 4,972 (Q_CT + QVT) ; l/s ; TCVN 7336:2021 B.3.8\".\n- Kết luận ca A là CẢNH BÁO, nhưng chỉ do K11.\n- Tính nhanh (cờ Không, Q 10): có PhepKiem CẢNH BÁO \"KHÔNG cộng\"."
+  },
+  {
+   "ma": "C12-2",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/ThamSoTl.cs",
+   "dong": 341,
+   "muc": "NEN_SUA",
+   "loi": "Ngưỡng của H.1.3.3 viết cứng trong mã: `dv.QNgoai <= 20 && dv.TNgoaiH > 1` (20 L/s và 1 h). Đây là phạm luật \"trị số quy chuẩn chỉ lấy từ 03_DU_LIEU_TINH/*.json, có nguon + nguyen_van\". Chính chú thích của TriSoTl (HongBom.cs:46–47) cũng ghi \"không viết cứng trong mã\". Thêm nữa, H.1.3.3 có hai ngưỡng: 15 L/s cho nhà F1–F4 và 20 L/s cho nhà F5. Mã gộp thành 20, nên nhà F1–F4 có Q từ 15 đến 20 L/s vẫn bị nhắc \"lấy 1 h\" dù ngoại lệ không áp dụng. Câu cảnh báo có ghi cả hai mức, nên đây chỉ là cảnh báo thừa.",
+   "dau_vao": "TL_NGOAI_DIEN Có, TL_Q_NGOAI 18, TL_T_NGOAI 3 (nhà F1–F4).",
+   "cach_sua": "Thêm vào thuy_luc_7336.json các khoá nguong, ví dụ q_ngoai_1h_f1_f4 = 15, q_ngoai_1h_f5 = 20, t_ngoai_1h = 1. Mỗi khoá ghi nguon qcvn10-2025-phu-luc-h.md:106 và nguyen_van là câu dòng 106. Đọc qua Bang7336.Nguong / TriSoTl. Câu cảnh báo vẫn nêu cả hai mức, vì plugin không biết nhóm F.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử: cờ Có, Q 18, t 3 ⇒ có cảnh báo H.1.3.3. Cờ Có, Q 20,5 ⇒ không có. Khối nguong trong JSON chỉ có t_ngoai_nha_h = 3 h, không có khoá nào cho 15 / 20 L/s hay 1 h."
+  },
+  {
+   "ma": "C12-3",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/ThamSoTl.cs",
+   "dong": 111,
+   "muc": "NEN_SUA",
+   "loi": "Phần tóm tắt ngoại lệ H.1.3.3 ở chú thích ô TL_T_NGOAI (lưới tham số) và ở cột Mặc định của 01_TRI_THUC_TINH/10_THUY_LUC.md:101 sai điều kiện và thiếu mục.\n(a) Ngoại lệ 2 h chỉ ghi \"bậc I, II có khu vực hạng D, E\", bỏ mất điều kiện \"với kết cấu và lớp cách nhiệt làm từ vật liệu không cháy\".\n(b) Bỏ hẳn ngoại lệ làm TĂNG thời gian: \"kho dạng hở chứa vật liệu từ gỗ – không nhỏ hơn 5 h\". Cũng bỏ ngoại lệ 1 h cho nhà trẻ / mầm non (F4.1, F4.3) ở nông thôn.\nTheo chú thích này, người dùng có thể nhập 2 h cho nhà bậc II hạng D/E làm vách panel lõi EPS/PU (lớp cách nhiệt cháy được), khiến bể thiếu 3,6·1·Q_ng. Với bãi gỗ hở, mặc định 3 h nhỏ hơn 5 h bắt buộc mà không có gợi ý nào.",
+   "dau_vao": "Kho bậc II, hạng D, vách sandwich lõi EPS, Q_ng 20 l/s. Người dùng gõ TL_T_NGOAI = 2 theo chú thích ⇒ W thiếu 3,6·1·20 = 72 m³ so với 3 h.",
+   "cach_sua": "Sửa chú thích ở ThamSoTl.cs:111 và ô ở 10_THUY_LUC.md:101 thành: 2 h khi bậc I, II, kết cấu VÀ lớp cách nhiệt không cháy, có khu vực hạng D, E; 1 h khi Q đến 15 l/s (F1–F4) hoặc đến 20 l/s (F5); 1 h cho nhà trẻ / mầm non F4.1, F4.3 ở nông thôn (bậc I, II, ≤ 3 tầng, ≤ 500 m²); kho hở chứa vật liệu từ gỗ ≥ 5 h. Thêm vào [C85] các câu ở dòng 103 và 105.",
+   "da_chay_thu": false,
+   "bang_chung": "qcvn10-2025-phu-luc-h.md:102: \"Đối với nhà bậc chịu lửa I, II với kết cấu và lớp cách nhiệt làm từ vật liệu không cháy có các khu vực thuộc hạng nguy hiểm cháy D và E lấy là 2 h\".\nqcvn10-2025-phu-luc-h.md:105: \"Đối với kho dạng hở chứa vật liệu từ gỗ – không nhỏ hơn 5 h\".\nThamSoTl.cs:111 ghi: \"Ngoại lệ H.1.3.3: 2 h (bậc I, II có khu vực hạng D, E); 1 h (Q ngoài đến 15 l/s nhà F1–F4, đến 20 l/s nhà F5)\".\n[C85] có đủ câu 2 h nhưng không có câu 5 h. Đây là đối chiếu chữ, không có ca chạy."
+  },
+  {
+   "ma": "C12-4",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/ThamSoTs.cs",
+   "dong": 151,
+   "muc": "GHI_CHU",
+   "loi": "Chế độ tính nhanh chỉ có 1 trong 3 cảnh báo C2 (\"KHÔNG cộng\"). Thiếu cảnh báo \"Có mà Q = 0\" (2.3.2) và cảnh báo \"Q ≤ 20 l/s, t > 1 h\" (H.1.3.3). Tính nhanh cũng không có ô thời gian ngoài nhà: bể dùng cố định t_ngoai_nha_h = 3 h khi bật Sửa R4, hoặc 2 h khi tắt. Hệ quả: nhà F1–F4 có Q_ng ≤ 15 l/s thì bể dư 2 h·Q_ng; kho gỗ hở (cần ≥ 5 h) thì thiếu mà không có cảnh báo.",
+   "dau_vao": "TS_SUA_R4 Có, TS_NGOAI_DIEN Có, TS_Q_NGOAI 10 (rồi 0).",
+   "cach_sua": "Thêm hai cảnh báo này vào s.CanhBaoVao trong ThamSoTs.DocVao, giống ThamSoTl, dùng chung khoá ngưỡng JSON nêu ở phát hiện ThamSoTl.cs:341. Hoặc thêm ô TS_T_NGOAI.",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử:\n- Tính nhanh, cờ Có, Q 10: Qbom 165,522, bể 667,88 m³. Bể hơn ca cờ Không đúng 108 m³ = 3,6·3·10, tức t = 3 h. Không có cảnh báo H.1.3.3.\n- Tính nhanh, cờ Có, Q 0: không có cảnh báo 2.3.2."
+  },
+  {
+   "ma": "C12-5",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LoiTs.cs",
+   "dong": 2,
+   "muc": "GHI_CHU",
+   "loi": "Tài liệu nói khác mã. Chú thích đầu LoiTs.cs (\"SuaR4 = false: ĐÚNG như TS …, trừ số mét\"), LuuYDau ở TrinhBayTs.cs:22, 10_THUY_LUC.md:334 và KE_HOACH dòng 1273 đều nói tính nhanh = lõi web, chỉ khác số mét. Từ C2 điều này không còn đúng: khi TS_Q_NGOAI > 0 mà TS_NGOAI_DIEN = Không, web vẫn cộng Q_ng còn plugin thì bỏ. LuuYDau không nhắc chuyện thuộc diện.",
+   "dau_vao": "TS_SUA_R4 Không, TS_QMIN 200, TS_Q_NGOAI 10, TS_NGOAI_DIEN Không.",
+   "cach_sua": "Thêm vào LuuYDau, chú thích LoiTs và 10_THUY_LUC.md:334 câu: \"Q ngoài chỉ cộng khi TS_NGOAI_DIEN = Có (web luôn cộng)\".",
+   "da_chay_thu": true,
+   "bang_chung": "Exe thử (C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\rv_c12\\src2\\ThuRvC12b.cs):\n- Cờ Không: Qbom 205, bể 738.\n- Cờ Có (đúng cách web): Qbom 215, bể 846.\n- LuuYDau không chứa chữ \"thuộc diện\"."
+  },
+  {
+   "ma": "C12-6",
+   "goc": "C12",
+   "file": "08_BANG_TINH/thuy_luc/MAU_THUY_LUC_7336.xlsx",
+   "dong": 173,
+   "muc": "GHI_CHU",
+   "loi": "I172 / S228 được sửa thẳng trong XML, không tính lại, nên giá trị lưu sẵn của các ô công thức phụ thuộc vẫn là số cũ: I173 = 0,031458336 (đúng phải là 0,31458336), S229 = 0,03370536 (đúng 0,3370536), I180 PVT = 0,22665516632 (đúng 0,22948641656). File đã đặt fullCalcOnLoad=\"1\" nên Excel sẽ tính lại khi mở. Nhưng công cụ đọc giá trị lưu sẵn (openpyxl data_only, ExcelJS .result, xem trước file) vẫn thấy số cũ. Ngoài ra, ô căn cứ L172 / L178 / V228 vẫn ghi \"Tra bảng 14 của TCVN 4513-1988\", trong khi số 0,01108 lấy theo TCVN 7336 Bảng B.1. Bảng 14 của TCVN 4513 không có trong 01_TRI_THUC (chỉ có mục 6.19), nên căn cứ này không đối chiếu được.",
+   "dau_vao": "Đọc MAU_THUY_LUC_7336.xlsx bằng openpyxl data_only=True.",
+   "cach_sua": "Mở bằng Excel (hoặc LibreOffice headless) cho tính lại rồi lưu. Đổi L172 / L178 / V228 thành \"TCVN 7336:2021 Bảng B.1 (độ nhám lớn nhất)\".",
+   "da_chay_thu": true,
+   "bang_chung": "So bản trước 4687bb0 với bản hiện tại: chỉ 2 ô đổi là I172 và S228 (0,001108 ⇒ 0,01108). Đã gỡ calcChain.xml và đặt calcPr fullCalcOnLoad=\"1\".\nGiá trị lưu sẵn đọc được: I173 = 0.03145833600000001 (công thức =I172*I170*I171^2 cho 0,01108·4,2·2,6² = 0,31458336), S229 = 0.033705360000000004, I180 = 0.22665516632.\nKhông còn ô nào bằng 0,001108 trong 6 file xlsx đã track."
+  },
+  {
+   "ma": "C12-7",
+   "goc": "C12",
+   "file": "08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx",
+   "dong": 207,
+   "muc": "GHI_CHU",
+   "loi": "File mẫu của người dùng, chưa track, nằm ở cây chính và không có trong worktree. File này vẫn có A_1 = 0,001108 ở 'SP chung voi HR'!I207 và S263. Điều này trái chốt #4 (\"sửa ở mọi file mẫu\"). C1 không thấy vì file chưa vào repo.",
+   "dau_vao": "Đọc ô bằng openpyxl (chỉ đọc).",
+   "cach_sua": "Người dùng tự sửa I207 và S263 thành 0,01108. Đây là file chưa track của người dùng nên không tự sửa.",
+   "da_chay_thu": true,
+   "bang_chung": "Kết quả quét: \"SP chung voi HR I207 0.001108\" và \"SP chung voi HR S263 0.001108\"."
+  },
+  {
+   "ma": "C12-8",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md",
+   "dong": 312,
+   "muc": "GHI_CHU",
+   "loi": "Nút ? lấy \"khu dân cư, khu đô thị, khu công nghiệp\" làm ví dụ thuộc diện. Đó là mục 10 Bảng C.1, áp cho hạ tầng của khu (trụ dọc đường cách nhau ≤ 150 m theo H.1.4.7), không phải cho từng nhà trong khu. Nút ? cũng thiếu chú thích (3) của Bảng C.1: \"Không yêu cầu đối với các nhà, công trình nằm trong các khu công nghiệp, cụm công nghiệp\" (áp cho mục 9a–9c). Chữ \"nhà ga\" cũng rộng hơn mục 3, ví dụ bến xe khách không có trong bảng. Người dùng có thể chọn Có cho mọi nhà trong khu công nghiệp hoặc khu dân cư, làm Q bơm và bể lớn hơn cần thiết. Đây là thiết kế dư, không phải thiếu.",
+   "dau_vao": "Nhà xưởng lắp ráp ô tô nằm trong khu công nghiệp: đọc ví dụ \"khu công nghiệp\" rồi chọn TL_NGOAI_DIEN = Có.",
+   "cach_sua": "Ghi rõ mục 10 áp cho hạ tầng khu (H.1.4.7). Thêm chú thích (3) của Bảng C.1. Thay \"nhà ga\" bằng đúng các loại liệt kê ở mục 3.",
+   "da_chay_thu": false,
+   "bang_chung": "qcvn10-2025-nuoc-chua-chay.md:71 (mục 10) và :72 (chú thích (3)). qcvn10-2025-phu-luc-h.md:122 (mục 10: trụ dọc đường, khoảng cách tối đa 150 m). Đây là đối chiếu cách hiểu, không có ca chạy."
+  },
+  {
+   "ma": "C12-9",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md",
+   "dong": 313,
+   "muc": "GHI_CHU",
+   "loi": "[C84] H.1.5.3 quy định THỂ TÍCH bể: đủ cho trụ ngoài nhà, các hệ thống khác, sprinkler không có bể riêng, và lượng nước sinh hoạt / sản xuất lớn nhất trong lúc chữa cháy. Điều này không nói về lưu lượng bơm. Cách tính \"Qbom = max(...) + Q_ng\" là suy ra (hợp lý, cùng nguyên tắc cộng của B.3.8), nhưng nút ? trình bày như căn cứ trực tiếp. Công thức bể cũng không có phần nước sinh hoạt / sản xuất của H.1.5.3; chỉ đúng khi bể chỉ trữ nước chữa cháy.",
+   "dau_vao": "Bể dùng chung nước sinh hoạt với chữa cháy.",
+   "cach_sua": "Ghi \"suy ra từ H.1.5.3 + B.3.8\". Thêm vào mục 8 (Giới hạn) giả thiết \"bể chỉ trữ nước chữa cháy\".",
+   "da_chay_thu": false,
+   "bang_chung": "qcvn10-2025-phu-luc-h.md:128, câu nằm trong mục H.1.5 \"Các yêu cầu đối với bồn, bể trữ nước cho chữa cháy ngoài nhà\". Đây là đối chiếu chữ."
+  },
+  {
+   "ma": "C12-10",
+   "goc": "C12",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md",
+   "dong": 101,
+   "muc": "GHI_CHU",
+   "loi": "Tài liệu ghi miền của TL_T_NGOAI là \"0…2 000\" h, còn mã (ThamSoTl.cs:110) đặt Min 0, Max 72. Lệch này có từ trước C2; C2 có viết lại dòng này nhưng giữ nguyên miền.",
+   "dau_vao": "Gõ TL_T_NGOAI = 100.",
+   "cach_sua": "Sửa ô miền trong tài liệu thành \"0…72\".",
+   "da_chay_thu": false,
+   "bang_chung": "ThamSoTl.cs:110: O(d, \"TL_T_NGOAI\", ..., 0, 72, ...). Tài liệu dòng 101 ghi \"0…2 000\"."
+  },
+  {
+   "ma": "C5-1",
+   "goc": "C5",
+   "file": ".gitignore",
+   "dong": 38,
+   "muc": "NEN_SUA",
+   "loi": "build.bat (C5, dòng 71) chép 01_TRI_THUC_TINH + 03_DU_LIEU_TINH vào 07_CAD/TKPCCC.bundle/Contents/tinh_toan/, nhưng .gitignore không có dòng nào cho thư mục này. Mọi bản chép khác cạnh DLL đều đã có trong .gitignore (dòng 8–44). Skill tkpccc-xong-dau-muc dùng `git add -A`, và danh sách soát của skill không nhắc thư mục này. Hệ quả: một bản sao của tri thức + bảng số 19_ sẽ bị commit lên repo công khai rồi lệch dần với bản gốc. kiem_lien_ket không bắt được vì SKIP có TKPCCC.bundle và phep11 không so các bản chép này. Thư mục cũ Contents/tinh_pccc_20/ (từ thời build 20_) cũng đang nằm chưa track ở cây chính.",
+   "dau_vao": "Chạy 07_CAD\\build.bat ở cây chính hoặc worktree, rồi `git add -A` (bước của tkpccc-xong-dau-muc).",
+   "cach_sua": "Thêm `07_CAD/TKPCCC.bundle/Contents/tinh_toan/` (và `07_CAD/TKPCCC.bundle/Contents/tinh_pccc_20/`) vào .gitignore, ngay sau dòng 38. Có thể xoá thư mục tinh_pccc_20 cũ ở bundle cây chính.",
+   "da_chay_thu": true,
+   "bang_chung": "Worktree sau build: `git status` ra `?? 07_CAD/TKPCCC.bundle/Contents/tinh_toan/`. `git check-ignore -v 07_CAD/TKPCCC.bundle/Contents/tinh_toan/03_DU_LIEU_TINH/thuy_luc_7336.json` thoát 1 (không bị bỏ qua). Cây chính lúc mở phiên: `?? 07_CAD/TKPCCC.bundle/Contents/tinh_pccc_20/`. Mong đợi: bị bỏ qua như vat_tu.json, ky_hieu.json…"
+  },
+  {
+   "ma": "C5-2",
+   "goc": "C5",
+   "file": "07_CAD/05_NEN_TANG/cad/Lenh.cs",
+   "dong": 192,
+   "muc": "NEN_SUA",
+   "loi": "DS_LENH (hiện ở PCCC_HELP và ô tìm của palette) ghi PCCC_TT_NGUON 'Bấm điểm nguồn sprinkler, nguồn họng (Enter = tự chọn)'. HUONG_DAN_SU_DUNG.md:209 cũng ghi 'Bấm điểm nguồn (Enter = tự chọn)'. Mã thật: TT_Nguon gọi TT_HoiNguon với coTruoc = true (LenhThuyLuc.cs:181,184), nên Enter = GIỮ nguồn đang dùng. Đã bấm điểm tay thì Enter giữ điểm đó, không trả về tự chọn. Thêm nữa: một tầng, khung = cả bản vẽ (Khung null) thì TT_DiemChung luôn trả một điểm, và quét lại cùng bản vẽ thì Enter cũng là giữ. Vì vậy trong phiên không có cách nào trở lại nguồn tự chọn, trái với lời tài liệu.",
+   "dau_vao": "PCCC_TT_THUYLUC (Enter khung, Enter, 0, Khong, nguồn sprinkler 0,0, Enter, Enter), rồi PCCC_TT_NGUON, Enter, Enter.",
+   "cach_sua": "Sửa Lenh.cs:192 và HUONG_DAN_SU_DUNG.md:209 thành 'Enter = giữ nguồn đang dùng'. Nếu cần trả về tự chọn thì đó là quyết định riêng (hiện mã không có đường này).",
+   "da_chay_thu": true,
+   "bang_chung": "accoreconsole với DLL dựng từ worktree (bien_dich_thu.ps1 -Ra vào %TEMP%\\tkpccc_rv_c5_492cc4fb, log n.out.utf8.txt). Dấu nhắc in ra 'Điểm nguồn cấp sprinkler (cụm van / chân trục) <Enter = giữ điểm đã chọn>:', rồi `[TKPCCC_TT] NGUON nguon=0.000,0.000@0 nguon_hong=tu_chon`. Theo tài liệu phải ra nguon=tu_chon. Với nguồn 0,0, pnguon = 0,356; nguồn tự chọn (van) cho số khác."
+  },
+  {
+   "ma": "C5-3",
+   "goc": "C5",
+   "file": "07_CAD/05_NEN_TANG/ui/PhanHe.cs",
+   "dong": 41,
+   "muc": "NEN_SUA",
+   "loi": "Hai thẻ palette 'Tính PCCC' (C5) đi đường dòng lệnh (TuHopThoai = false), làm khác lời ghi trên thẻ và trong tài liệu. (1) Thẻ 'Khung + gốc tầng' (nhóm '2. SỬA SỐ LIỆU QUÉT', mô tả 'Chọn khung, điểm gốc một tầng'): ngoài hộp thoại thì TangDangChon = -1, nên PCCC_TT_TANG luôn THÊM một tầng mới (LenhThuyLuc.cs:277 ThemTang). Từ tầng 2, dòng mới có CaoSan NaN và không có khung, nên ThieuTang khoá nút Quét của cửa sổ. (2) Thẻ 'Quét và tính thủy lực' (dòng 39): lần quét đầu của bản vẽ, PCCC_TT_THUYLUC bỏ qua bảng tầng đã có (dòng 53 truyền null khi chưa có phiên), rồi GHI ĐÈ bảng đó bằng câu trả lời gõ tay (dòng 62). Bảng tầng nhập ở cửa sổ, hoặc khung vừa chọn bằng thẻ TANG, mất hết. (3) Trong AutoCAD có giao diện, lệnh này chỉ quét rồi mở cửa sổ (TT_MoUi trả true), không tính. DS_LENH:188–189 ('…rồi tính thủy lực', 'Chọn khung + điểm gốc một tầng cho sơ đồ thủy lực') và HUONG_DAN:206 không nói các điều trên.",
+   "dau_vao": "Phiên 1 tầng có sẵn, bấm thẻ TANG 2 lần. Hoặc: phiên mới, thẻ TANG chọn khung -5000,-10000 → 30000,10000, gốc 0,0, rồi thẻ 'Quét và tính thủy lực'.",
+   "cach_sua": "Bỏ thẻ TANG khỏi PhanHe.TINH_PCCC (đây là lệnh phụ của nút 'Chọn trên bản vẽ…' trong cửa sổ), hoặc đổi chữ thành 'Thêm tầng (khung + gốc) vào bảng tầng của cửa sổ'. Thẻ TL: đổi chữ thành 'Quét thủy lực (hỏi lại bảng tầng, mở cửa sổ để Tính)', hoặc trỏ sang PCCC_TINHTOAN. Sửa DS_LENH:188–189 và HUONG_DAN:206 cho khớp.",
+   "da_chay_thu": true,
+   "bang_chung": "Cùng lần chạy accoreconsole: TRANGTHAI tang_nhap=1, rồi `[TKPCCC_TT] TANG chi=1 khung=ca_ban_ve`, tang_nhap=2, rồi `TANG chi=2`, tang_nhap=3. Phiên mới: `TANG chi=0 khung=-5000.000,-10000.000,30000.000,10000.000`, rồi PCCC_TT_THUYLUC hỏi 'Tầng 1 - góc thứ nhất khung quét <Enter = cả bản vẽ>' (không đưa khung đã chọn làm mặc định), Enter, sau đó tang_nhap=1 (bảng đã thay bằng tầng khung null, theo dòng 62)."
+  },
+  {
+   "ma": "C5-4",
+   "goc": "C5",
+   "file": "07_CAD/04_KIEM_THU/cong_vung.cjs",
+   "dong": 147,
+   "muc": "GHI_CHU",
+   "loi": "Có một bộ gom mã thứ 5 chưa lọc 20_Tinh_PCCC. cong_vung.cjs (cổng hồi quy của phiên báo cháy) tự build TKPCCC.Cad.dll từ mọi 07_CAD/NN_*/cad và NN_*/NN_*/cad mà không bỏ 20_Tinh_PCCC. C5 chỉ lọc build.bat + 4 script ps1 (skill tkpccc-tinh-toan-pccc dòng 49 cũng ghi '4 script thử'). Ở cây chính, DLL thử của cổng vì vậy có thêm 22 file của 20_ (lệnh PCCC_TT20_*, PCCC_GAN_CAO_DO…), khác DLL phát hành. Tài liệu phiên báo cháy cũng đã cũ sau C5: 07_CAD/.claude/skills/tkpccc-chon-vung/SKILL.md:89 và 07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md:45 vẫn ghi 'chay_thu.ps1 build cả 20_Tinh_PCCC/*/cad'.",
+   "dau_vao": "node 07_CAD\\04_KIEM_THU\\cong_vung.cjs (không --dll) ở cây chính, nơi có 07_CAD/20_Tinh_PCCC chưa track.",
+   "cach_sua": "Dòng 147 (và vòng con dòng 149): thêm `&& f !== '20_Tinh_PCCC'` vào filter. Báo phiên báo cháy sửa SKILL.md:89 và TIEN_DO:45.",
+   "da_chay_thu": true,
+   "bang_chung": "Gom file y hệt logic cong_vung.cjs trên cây chính: 82 file .cs, trong đó 22 file thuộc 20_Tinh_PCCC (05_NEN_TANG_TINH/cad/DocCatalogue20.cs … 12_DIEN_PCCC/cad/LoiDienPccc20.cs). csc ra mã 0, tức 20_ đã vào DLL thử. Mong đợi: 60 file như build.bat."
+  },
+  {
+   "ma": "C5-5",
+   "goc": "C5",
+   "file": "07_CAD/00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md",
+   "dong": 22,
+   "muc": "GHI_CHU",
+   "loi": "Mục 2 'Bắt đầu' liệt kê 8 phân hệ (Quy trình vẽ, Tiện ích, Báo cháy, Chữa cháy, Thống kê, Thư viện, Lệnh, Cài đặt). Mã sau C5 có 9: BangChinh.cs:48 DS_PHAN_HE có thêm TINH_PCCC 'Tính PCCC', nằm giữa Thống kê và Thư viện. C5 đã sửa chú thích BangChinh và 07_CAD/README nhưng bỏ sót dòng này.",
+   "dau_vao": "Người dùng đọc HUONG_DAN mục 2 rồi mở palette PCCC.",
+   "cach_sua": "Thêm 'Tính PCCC' sau 'Thống kê' ở dòng 22.",
+   "da_chay_thu": false,
+   "bang_chung": "Đọc mã: BangChinh.cs:48 `DS_PHAN_HE = { QUY_TRINH, TIEN_ICH, BO_TRI, CHUA_CHAY, THONG_KE, TINH_PCCC, THU_VIEN, LENH, CAI_DAT }`. HUONG_DAN:22 không có Tính PCCC."
+  },
+  {
+   "ma": "C5-6",
+   "goc": "C5",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/10_THUY_LUC.md",
+   "dong": 38,
+   "muc": "GHI_CHU",
+   "loi": "Nút ? mục 2 nói khác mã. (a) Dòng 38–39 ghi ống là 'layer PCCC_ONG_DN<xx> hoặc layer có chữ ONG / PIPE / SPRINKLER / SPK', và danh sách bỏ không có LUON. Mã QuetMangOng.cs:299–311 xét token bỏ TRƯỚC (JSON layer_ong_bo có LUON), rồi loại MỌI layer PCCC_ONG_<khác DN>. Ví dụ PCCC_ONG_SPK có cả ONG và SPK nhưng không được quét là ống, chỉ đếm ong_khac + cảnh báo. (b) Dòng 30 ghi 'chỉ sáng khi mọi tầng đủ cao tim ống'. PhienThuyLuc.ThieuTang (dòng 279–288) còn đòi cao độ sàn, và nhiều tầng thì tầng nào cũng phải có khung.",
+   "dau_vao": "Bản vẽ vẽ ống trên layer PCCC_ONG_SPK (đúng theo nút ?), hoặc 2 tầng có một tầng chưa chọn khung.",
+   "cach_sua": "Dòng 38–39: 'đúng PCCC_ONG hoặc tiền tố PCCC_ONG_DN; layer PCCC_ONG_<khác DN> không là ống (cảnh báo ong_khac); layer khác theo token ONG/PIPE/SPRINKLER/SPK; bỏ GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO (xét trước)'. Dòng 30: thêm cao sàn + khung khi nhiều tầng.",
+   "da_chay_thu": true,
+   "bang_chung": "accoreconsole ca A (ThuCadTinh.cs:237–240 vẽ một polyline trên PCCC_ONG_SPK) ra QUET `doan=55 … ong_khac=1`: nét PCCC_ONG_SPK không vào mạng. JSON quet.layer_ong_bo = [GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO]."
+  },
+  {
+   "ma": "C5-7",
+   "goc": "C5",
+   "file": "07_CAD/19_TINH_TOAN_PCCC/README.md",
+   "dong": 43,
+   "muc": "GHI_CHU",
+   "loi": "Bản đồ file nói khác mã. (1) Dòng 43 xếp `PhienThuyLuc` vào '10_THUY_LUC/cad AutoCAD' với ghi '(XData phiên)'. Thật ra file THUẦN: dòng 1 ghi 'THUẦN — không tham chiếu thư viện CAD', không có chữ Autodesk, được biên dịch vào exe thuần (Thu10_Phien), và không quản XData. (2) Dòng 47: danh sách ca thử thiếu `Thu10_KGhiChu` (thêm ở C3) và còn ghi '≈ 1500 ca' (C4: 1593). (3) README chưa nhắc phần C5: trang palette 'Tính PCCC', và `TimDuLieu` đọc `Contents\\tinh_toan` TRƯỚC repo (dòng 40 chỉ ghi 'tìm 03_DU_LIEU_TINH/*.json'). Chỉ skill có ghi 'sửa tri thức xong phải build lại'.",
+   "dau_vao": "Người sửa mã tra README để biết file nào thuần / phải build lại.",
+   "cach_sua": "Chuyển PhienThuyLuc sang hàng 'lõi thuần' (bỏ 'XData phiên'). Thêm Thu10_KGhiChu, bỏ hoặc cập nhật số ca. Dòng 40 thêm thứ tự tìm 'env TKPCCC_TT_DIR → <DLL>\\tinh_toan (build.bat chép) → repo'.",
+   "da_chay_thu": false,
+   "bang_chung": "grep -c Autodesk PhienThuyLuc.cs = 0. ls 04_KIEM_THU_TINH có Thu10_KGhiChu.cs. README worktree và cây chính giống nhau (chỉ khác CRLF)."
+  }
+ ],
+ "kiem_chung": {
+  "ket_qua": [
+   {
+    "ma": "C4-1",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "CHAN",
+    "ly_do": "Nhánh cuc.ContainsKey(b.cStar) ở GiaiMang.cs:1054–1058 dựng nhanhHong bằng cách đi theo cha[] của cây T. Có trường hợp đường c* → E đi qua một đoạn tương đương (doanCha ≤ −2): hai nút n và x không kề nhau. Khi đó Mang.DoanGiua (1138–1142) gọi tiếp Bo.DoanGiua (277–281) và nhận −1. b.OngCua(−1) ở dòng 1076 ném IndexOutOfRange, Giai bắt lại thành kq.Loi \"lỗi nội bộ\". Thiết kế 4.3b không có ca này: bước 7 chỉ nói tới đường DuongToi trên tập trục. Thử không có ca nào phủ. Đây là chế độ mặc định TL_PP_VONG nên người dùng không nhận được số nào. Trước C4, các cấu hình này giải mạng và có số. Sửa tối thiểu bằng DuongToi(c*, {E}, ∅, −1) thì hết ném lỗi, nhưng vẫn còn lỗi hụt áp của C4-2.",
+    "bang_chung": "Chương trình thử riêng: C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\kc\\Kc.cs và chay.ps1, biên dịch các file thuần của worktree 673630f bằng csc C# 5. Mã trước C4 lấy bằng git archive c8ff237 vào kc\\cu. Chạy mã 673630f ở chế độ mặc định, ba đầu vào đều ra \"lỗi nội bộ: Index was outside the bounds of the array.\": R1 (vòng DN50 30×10, 4 đầu nằm trên cạnh dưới tại x = 6, 9, 12, 15, nguồn (25;13) qua DN100, tủ (10,5;−0,5)); A1 (hai vòng dưới khớp v, tủ (−7;−6,5)); A1h (tủ (−10,5;−9)). Bản sao vá catch để in StackTrace cho chuỗi: OngCua ← Mang.GiaiCay ← GiaiCauHinh ← Chay ← Giai. Cùng đầu vào, chạy LuonGiaiMang ra PB: R1 0,674272; A1 0,656734; A1h 0,872600 MPa. Mã trước C4 ở chế độ mặc định ra đúng các số này (giai_mang). Đối chứng R0 (không có tủ): b212 chạy bình thường."
+   },
+   {
+    "ma": "C4-2",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Tủ rẽ trên một nửa của khối nằm dưới E thì không thuộc T, vì đoạn nửa bị đánh dấu ngoai. DuongToi lần 1 đi dọc nửa tới E = x (ca R2, A3p), lần 2 đi qua cầu (ca A6). pHong (dòng 1072–1079) chỉ cộng a·QVT² trên các đoạn nửa, trong khi các đoạn đó còn mang Q_tđ/2 sprinkler. Như vậy trái mục 4.7.1 (\"từ j tới x nửa k mang Q/2 + QVT\") và 4.3b bước 7 (\"j trên một nửa ⇒ HaiNua như cũ\"). Di.HaiNua trên trục thì làm đúng (dòng 1228). Ngoài ra, nhánh DuongToi lần 1 không gọi Bao \"so áp họng tại E\", trong khi 4.3 bước 8 bắt buộc cảnh báo khi họng rẽ dưới E. Không phải thiết kế đã chốt: TIEN_DO ghi rõ ca \"tủ trên hai nửa của khối dưới E\" chưa có ca thử và giao cho review. PB hụt khoảng 2 %, thiên không an toàn, nhưng vẫn ra số nên để NEN_SUA.",
+    "bang_chung": "Dùng Kc.cs như C4-1. Mã 673630f, PB mặc định so với LuonGiaiMang (LuonGiaiMang trùng mặc định trước C4, đã kiểm bằng kc\\cu): R2, tủ (30,5;5): 0,635638 so với 0,649172. A3p, tủ (−12,5;−3), PLang 2: 2,040322 so với 2,053759. A6, tủ (8,5;−6): 0,637572 so với 0,650568 MPa. Cả ba ca HongThang = True, j = E. Cảnh báo \"so áp họng tại E\": R2 không có, A3p không có, A6 có. Ước tay ca R2: phần bị bỏ Σa·[(Q/2 + QVT)² − QVT²] trên 2 đoạn DN50 dài 5 m (a = 3,704e-4), Q/2 ≈ 2,48, QVT = 2,6 ⇒ ≈ 0,0141 MPa. Số này khớp độ hụt đo được 0,0135."
+   },
+   {
+    "ma": "C3-1",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Luoi() đặt EditOnEnter (TrangThuyLuc.cs:264), nên chỉ đi qua ô K là CellEndEdit đã gọi SuaK. NapK hiện K bằng VietGon(K/mot, 4) (dòng 892). SuaK đọc lại chữ đã làm tròn đó rồi so |d.K − k| ≤ 1e-9·max(1, k) (dòng 921), nên phép so sai và PhienThuyLuc.SuaK (202–216) chạy. Hậu quả: NguonK thành \"nhap\", KNhap đầy, KetQua = null, mất tô cam. Bấm nút Ghi K thì DaGhiK đổi K đoán thành XData. SuaTang (505–508) và SuaDoan (835–840) đã có chốt cho trường hợp đi qua ô; SuaK thì chưa.",
+    "bang_chung": "Chương trình thử C:\\Users\\HP\\AppData\\Local\\Temp\\claude\\s\\066733678036\\scratchpad\\kc\\KcK.cs chép đúng phép hiện của NapK và phép so của SuaK, biên dịch cùng file thuần 673630f. Đơn vị gpm: nhãn K80 có K = 4,2163702, ô hiện \"5,5493\", đọc lại 4,2163876 ⇒ giong = False. Tên block K115: ô \"7,9771\" ⇒ False. XData 4.254910 (6 số lẻ như GHIK ghi bằng SoVn.Inv): ô \"5,6\", đọc lại 4,2549098 ⇒ False. Nhãn \"K 5.6 gpm\" ⇒ True. Đơn vị lpm_bar: K80 và K115 ra True, nhưng \"K 5.6 gpm\" hiện \"80,7312\" ⇒ False. Chưa thử tay WinForms; kết luận dựa trên đọc mã cộng phép so đã tái hiện."
+   },
+   {
+    "ma": "C3-2",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "DocNhap (KGhiChu.cs:78–79) bỏ tiền tố K rồi đọc số trần theo TL_K_DV. DocNhan trong cùng tính năng lại đọc \"K80\" theo quy tắc nhãn: từ 30 trở lên là l/(min·bar^0,5). Nút ? (10_THUY_LUC.md:44–45) dạy \"K80\" là một cách ghi K hợp lệ. Dòng TL_SUA_K (151) chỉ nói \"số theo TL_K_DV hoặc kèm đơn vị\", không nhắc tiền tố K. Miền (0;100] dạng lõi vẫn nhận 60,78. Số trần \"80\" đọc theo gpm là đúng thiết kế (giống TL_K, miền 0…100), không phải lỗi. Lỗi nằm ở tiền tố K: cùng một chữ mà ô sửa và nhãn đọc ra hai nghĩa, ô sửa cho K lớn gấp 14,4 lần và không báo gì.",
+    "bang_chung": "KcK.cs, đơn vị gpm. DocNhap(\"K80\") = 60,7844252, còn DocNhan(\"K80\") = 4,2163702. DocNhap(\"K0,42\") = 0,3191182, còn DocNhan = 4,2. DocNhap(\"K=8\") = 6,0784425, trùng DocNhan vì dưới 30. Vì vậy ca 'K=8' hiện có trong Thu10_KGhiChu không bắt được lỗi này."
+   },
+   {
+    "ma": "C3-3",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Chữ có chữ cái thì DocNhap gọi Bang7336.DocK(s, false) (537–553). Đuôi không bắt đầu bằng gpm, lpm, l/min, l/ph hay tcvn thì dv = \"loi\", số giữ nguyên làm K dạng lõi, không báo lỗi. Ngay chính nhãn đơn vị K_DV[1] \"l/(min·bar^0,5)\" (ThamSoTl.cs:17), đang hiện ở tiêu đề cột khi chọn đơn vị đó, cũng rơi vào nhánh này. Lỗi đã có sẵn ở PCCC_TT_GAN; C3 mở thêm một đường vào.",
+    "bang_chung": "KcK.cs, đơn vị gpm. DocNhap trả 80 cho cả bốn chữ \"80 l/(min·bar^0,5)\", \"80 L/(min.bar^0.5)\", \"80 lít/phút\", \"80 l/p\". Đối chứng: \"80lpm\" và \"80 l/min\" ra 4,2163702, là số đúng."
+   },
+   {
+    "ma": "C3-4",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "(a) Nhánh kNhan ở QuetMangOng.cs:211–225 là mới ở C3 (git diff c308b97~1..c308b97); nhánh tag K/K_FACTOR có từ trước. Cả hai không có ca thử: CaK (ThuCadTinh.cs:300–311) không tạo AttributeDefinition, Thu10_KGhiChu chỉ đếm k_thuoc_tinh=0. (b) thu_cad_tinh.ps1:160–165 chỉ so số đếm theo nguồn và chuỗi SUAK/GHIK. Không ca nào so giá trị K của đầu hay XData k sau SUAK, nên GHIK ghi sai đơn vị vẫn ĐẠT. (c) Thu10_Phien.cs:189 chỉ kiểm |ΔP| > 1e-6. Phần (c) cùng loại với các ca lỏng REVIEW vòng 2 mục 3 \"ĐỂ LẠI (5)\" đã xếp GHI CHÚ; phần (a) và (b) là mới.",
+    "bang_chung": "grep 'Attribute|thuoc_tinh|K_FACTOR|HE_SO_K|K_GPM' trong 04_KIEM_THU_TINH chỉ ra Thu10_KGhiChu.cs:95 (chuỗi đếm k_thuoc_tinh=0). Đã đọc CaK và các dòng Kiem ở thu_cad_tinh.ps1:155–166. Không cần chạy thử: đọc mã là đủ."
+   },
+   {
+    "ma": "C12-1",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Chế độ bản vẽ: ThamSoTl.cs:336–343 đưa 3 cảnh báo Q ngoài vào dv.CanhBaoVao. Chúng đi qua GiaiMang.cs:133 vào kq.CanhBao, rồi TrinhBayTl.cs:49 chỉ chép vào so.GhiChu. GhiChu in sau mục \"6. Kết luận\" (ThuyetMinhHtml.cs:115). Kiem và bảng TỔNG không có cảnh báo này. Ở UI, NapKetQua chỉ hiện số đếm cảnh báo; LuoiKetQua chỉ hiện Bang và Kiem. Bước Qbơm (TrinhBayTl.cs:233–235) in \"+ 0,000\" mà không nhắc số đã nhập. Chế độ tính nhanh thì TrinhBayTs.cs:157–163 biến mọi kq.CanhBao thành PhepKiem \"Cảnh báo lõi\" mức CẢNH BÁO. 10_THUY_LUC.md:99 và 101 ghi \"CẢNH BÁO\", cùng nghĩa với mức của K11, nên chế độ bản vẽ nói khác tài liệu và khác chế độ tính nhanh.",
+    "bang_chung": "Đọc mã: đường đi của chuỗi cảnh báo là xác định, không có nhánh khác. Chưa chạy lại ca TT1; các số Qbom 4,972 / 24,972 l/s của reviewer chưa kiểm lại."
+   },
+   {
+    "ma": "C12-2",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "ThamSoTl.cs:341 viết cứng `dv.QNgoai <= 20 && dv.TNgoaiH > 1`, tức 20 l/s và 1 h của H.1.3.3. Khối nguong trong thuy_luc_7336.json chỉ có t_ngoai_nha_h. Chính chú thích TriSoTl (HongBom.cs:46) ghi \"không viết cứng trong mã\". Đây là phạm luật trị số quy chuẩn, thêm ở C2 (868a0bd). Phần 15/20 L/s chỉ gây một cảnh báo thừa, vì câu cảnh báo đã nêu cả hai mức; đây là ý phụ.",
+    "bang_chung": "grep 't_ngoai|q_ngoai|ngoai_1h' trong JSON chỉ ra t_ngoai_nha_h (dòng 2177). Nguyên văn ở qcvn10-2025-phu-luc-h.md:106. git log -S cho thấy commit thêm là 868a0bd."
+   },
+   {
+    "ma": "C12-3",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Chú thích ô TL_T_NGOAI (ThamSoTl.cs:111) và ô Mặc định ở 10_THUY_LUC.md:101 có ba chỗ sai so với nguyên văn H.1.3.3. (1) Ngoại lệ 2 h bỏ điều kiện \"kết cấu và lớp cách nhiệt làm từ vật liệu không cháy\", nên ngoại lệ bị nới rộng và bể có thể thiếu nước. (2) Bỏ ngoại lệ kho dạng hở chứa vật liệu từ gỗ (không nhỏ hơn 5 h). (3) Bỏ ngoại lệ 1 h cho nhà trẻ, mầm non F4.1, F4.3 ở nông thôn. [C85] (10_THUY_LUC.md:506) cũng thiếu các dòng 103 và 105. Trái lưu ý 2 của 19_/CLAUDE.md (trích nguyên văn). Thêm ở C2.",
+    "bang_chung": "Đối chiếu chữ, không có ca chạy. 01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:101–106, so với ThamSoTl.cs:111: \"Ngoại lệ H.1.3.3: 2 h (bậc I, II có khu vực hạng D, E); 1 h (Q ngoài đến 15 l/s nhà F1–F4, đến 20 l/s nhà F5)\"."
+   },
+   {
+    "ma": "C5-1",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "build.bat:71 (thêm ở C5) chép 19_ vào Contents\\tinh_toan. .gitignore ở cả worktree lẫn cây chính (main e7a40e1) không có dòng nào bỏ qua thư mục này, trong khi mọi bản chép cạnh DLL khác đều đã bị bỏ qua (dòng 8–38). Skill tkpccc-xong-dau-muc dòng 27 chạy `git add -A`, danh sách soát không nhắc thư mục này. Hệ quả: một bản sao tri thức và bảng số sẽ vào repo công khai, trùng nguồn với bản gốc.",
+    "bang_chung": "Trong worktree, git status --short ra `?? 07_CAD/TKPCCC.bundle/Contents/tinh_toan/`. git check-ignore -v .../tinh_toan/03_DU_LIEU_TINH/thuy_luc_7336.json thoát 1 ở cả worktree và cây chính. grep 'tinh_toan|tinh_pccc_20' trong .gitignore của cây chính không ra dòng nào."
+   },
+   {
+    "ma": "C5-2",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "TT_Nguon (LenhThuyLuc.cs:445–446) gọi TT_HoiNguon với coTruoc = true. Khi Enter, hàm trả truoc (dòng 184), tức giữ nguồn đang dùng; dấu nhắc in \"<Enter = giữ điểm đã chọn>\". DS_LENH (Lenh.cs:192, thêm ở 06ed59a) và HUONG_DAN_SU_DUNG.md:209 lại ghi \"Enter = tự chọn\", là sai. Với một tầng và khung null, TT_DiemChung (190–199) luôn trả một điểm, nên trong phiên không có đường quay về nguồn tự chọn. Phần thiếu đường quay về này có từ trước C5; phần chữ sai là của C5.",
+    "bang_chung": "Đọc mã. Không chạy lại accoreconsole vì bộ test CAD đang chạy nền ở phiên chính."
+   },
+   {
+    "ma": "C5-3",
+    "ket_luan": "DUNG",
+    "muc_sau_kiem": "NEN_SUA",
+    "ly_do": "Thẻ palette (PhanHe.cs:39, 41, thêm ở C5) gọi lệnh từ ngoài hộp thoại. (1) Thẻ TANG: TT_Tang (LenhThuyLuc.cs:271–279) chạy với TangDangChon = −1 (chỉ hộp thoại đặt giá trị này, TrangThuyLuc.cs:530), nên luôn gọi ThemTang. Từ tầng 2, dòng mới có CaoSan NaN (PhienThuyLuc.cs:239), và ThieuTang (279–288) khoá nút Quét. (2) Thẻ TL, lần quét đầu: cu = null nên TT_HoiTang(ed, null) bỏ bảng tầng đã có (dòng 53), rồi ghi đè TangNhap (62–63). (3) Có UI thì TT_MoUi trả true (dòng 79), nên lệnh chỉ quét rồi mở cửa sổ, không tính. Chữ trên thẻ, DS_LENH:188–189 và HUONG_DAN:206 không nói các điều này. Người dùng chỉ chốt trang mở PCCC_TINHTOAN (9.3 #13); danh sách 8 thẻ là lựa chọn của người viết mã, và chốt 21/12 không đụng tới thẻ.",
+    "bang_chung": "Đọc mã đường lệnh. Không chạy lại accoreconsole."
+   }
+  ]
+ },
+ "goc_chet": []
+}
