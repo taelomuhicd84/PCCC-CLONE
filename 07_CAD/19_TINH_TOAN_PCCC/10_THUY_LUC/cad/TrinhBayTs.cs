@@ -11,6 +11,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string V(double x, int le) { return SoVn.Viet(x, le); }
         static string G(double x) { return SoVn.VietGon(x, 6); }
 
+        public const string KHAC_WEB = "đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %); Q ngoài nhà chỉ tính khi thuộc diện (TS_NGOAI_DIEN = Có; web luôn cộng)";
+        public const string R4_BAT = "Sửa R4 = Có (mặc định): số đầu chọn theo Ω của bố trí, chỉ cộng P_van khi TS_CONG_P_VAN = Có, Q ngoài nhà cộng đủ vào Q bơm, bể theo t Bảng 1 + ngoài nhà 3 h, vận tốc xét mọi nhánh";
+        public const string R4_TAT = "Sửa R4 = Không (y web): số đầu chọn theo Ω = 12/9 cố định, cộng P_van, Q ngoài nhà chỉ ở nhánh Q_min, bể 60 phút + ngoài nhà 2 h, vận tốc bỏ nhánh phải";
+        public const string CC_LUU_Y = "Khác chế độ bản vẽ: cục bộ 20 % trên (PJ − P1) — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
+
         public static SoTinh Tao(TsSoLieu sl, TsKetQua kq, List<ThamSo> ds)
         {
             SoTinh so = new SoTinh();
@@ -19,9 +24,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (ds != null) so.DsThamSo.AddRange(ds);
             if (sl == null || kq == null) { so.GhiChu.Add("Chưa có kết quả tính."); return so; }
             bool sua = sl.SuaR4;
-            so.LuuYDau = "Tính nhanh = lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx), trừ số mét: đổi 1 MPa = 100 m như chế độ bản vẽ (web dùng 101,972 ⇒ PB (m), H bơm lệch web ≈ 2 %). " +
-                "Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1)" +
-                (sua ? "" : "; cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định") + " — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
+            so.LuuYDau = "Tính nhanh theo thuật toán lõi web (Excel mẫu MAU_THUY_LUC_7336.xlsx). Khác web: " + KHAC_WEB + ". " + (sua ? R4_BAT : R4_TAT) + ". " + CC_LUU_Y;
             if (!string.IsNullOrEmpty(sl.MoTa)) so.GhiChu.Add(sl.MoTa);
             if (kq.NhanDien != null) so.GhiChu.Add("Nhận diện: " + string.Join("; ", kq.NhanDien.LyDo.ToArray()));
 
@@ -38,16 +41,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // 2. nhánh hàng I
             const string N2 = "2. Nhánh hàng I (tính ngược từ đầu xa)";
             int nTrai = kq.QTrai == null ? 0 : kq.QTrai.Length;
+            bool khongDx = kq.NhanDien != null && !kq.NhanDien.DoiXung && !kq.NhanDien.MotPhia && kq.QPhai != null;
             foreach (TsDongDoan d in kq.Doan)
             {
                 if (!d.Ten.StartsWith("trái") && !d.Ten.StartsWith("phải")) continue;
+                double tang = khongDx && sua ? Math.Sqrt(kq.PA / (d.Ten.StartsWith("trái") ? kq.PNutTrai : kq.PNutPhai)) : 1;      // Sửa R4 = Có: lõi trả Q, P của nhánh áp nhỏ SAU khi nâng về PA; = Không: số chưa nâng, như web
                 so.ThemBuoc(N2, "Đoạn " + d.Ten + " DN" + d.Dn, "ΔP = Q²·L/(100·K_T); P_sau = P_trước + ΔP", "Q — l/s; L — m; K_T — l⁶/s² (Bảng B.2); ΔP — MPa",
-                    "ΔP = " + V(d.Q, 4) + "²·" + G(d.L) + "/(100·" + G(d.Kt) + ")", "ΔP = " + V(d.DeltaP, 6) + "; P = " + V(d.PSau, 6), "MPa", T + "B.2.5, B.2.8");
+                    "ΔP = " + V(d.Q, 4) + "²·" + G(d.L) + "/(100·" + G(d.Kt) + ")" + (tang > 1 + 1e-9 ? "; Q đã nhân " + V(tang, 4) + " = √(PA/P nút nhánh), P nhân bình phương số đó: xem bước điều chỉnh về áp lớn hơn" : ""),
+                    "ΔP = " + V(d.DeltaP, 6) + "; P = " + V(d.PSau, 6), "MPa", T + "B.2.5, B.2.8" + (tang > 1 + 1e-9 ? ", B.2.11.3" : ""));
             }
             if (nTrai > 0)
                 so.ThemBuoc(N2, "Lưu lượng từng đầu nhánh trái", "q_i = K·√P_i", "P_i — MPa", "q = " + DayVn(kq.QTrai, 4),
                     "Q_nhánh = " + V(kq.QNhanhTrai, 4) + "; P_nút = " + V(kq.PNutTrai, 6), "l/s; MPa", T + "B.2.2, B.2.9, B.2.10.1");
-            bool khongDx = kq.NhanDien != null && !kq.NhanDien.DoiXung && !kq.NhanDien.MotPhia && kq.QPhai != null;
             if (khongDx)
             {
                 so.ThemBuoc(N2, "Lưu lượng từng đầu nhánh phải", "q_i = K·√P_i", "P_i — MPa", "q = " + DayVn(kq.QPhai, 4),
@@ -122,7 +127,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double qTrong = kq.Qbom - qn, tPhut = LoiTs.TPhutNhom(sl.Nhom);
                 if (double.IsNaN(tPhut)) tPhut = LoiTs.T_PHUT_MD;
                 so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6) + Q_ngoài", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
-                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; QCVN 10:2025/BCA H.1.5.3 (Q_ngoài chỉ khi thuộc diện 2.3.1, Bảng C.1); quy tắc người dùng QBmin [KBT:15]");
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện " + TrinhBayTl.CC_NGOAI);
                 so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·(t/60)·Qbơm_trong + 3,6·t_ng·Q_ngoài", "Q — l/s; t — phút (Bảng 1); t_ng — h; W — m³",
                     "W = 3,6·(" + G(tPhut) + "/60)·" + V(qTrong, 4) + " + 3,6·" + G(LoiTs.T_NGOAI_H) + "·" + G(qn), V(kq.BeM3, 2), "m³", T + "B.3.15, B.3.16; QCVN 10:2025 H.1.3.3");
             }

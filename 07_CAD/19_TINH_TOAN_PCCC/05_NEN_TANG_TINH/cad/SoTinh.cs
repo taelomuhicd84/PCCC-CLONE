@@ -19,6 +19,7 @@ namespace TKPCCC.TinhToan
         public string[] LuaChon;     // null = ô tự do; khác null = hộp chọn
         public bool ChiDoc;
         public double Min = double.NaN, Max = double.NaN;   // miền hợp lệ (NaN = không kiểm)
+        public Func<string> Kiem;                           // kiểm riêng thay Min / Max (K đầu phun: số kèm đơn vị, miền xét sau khi đổi đơn vị); "" = hợp lệ
 
         public double So() { return SoVn.DocSoNhap(GiaTri); }
         public string Neo() { return "r-" + ChuVn.Slug(Ma); }
@@ -28,6 +29,7 @@ namespace TKPCCC.TinhToan
         public string NgoaiMien()
         {
             if (string.IsNullOrEmpty(GiaTri) || GiaTri.Trim().Length == 0 || LuaChon != null) return "";
+            if (Kiem != null) return Kiem();
             if (double.IsNaN(Min) && double.IsNaN(Max)) return "";
             double x = So();
             string ten = string.IsNullOrEmpty(Ten) ? (Ma ?? "") : Ten;
