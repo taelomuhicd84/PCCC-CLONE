@@ -9,7 +9,7 @@ public class Thu10_DoThiThat
 {
     public static void Chay(ThuKiem k)
     {
-        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); TrucDung(k); HaiTo(k); Nguon(k);
+        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); OngVuot(k); TrucDung(k); HaiTo(k); Nguon(k);
     }
 
     class B
@@ -128,6 +128,22 @@ public class Thu10_DoThiThat
         k.Dung("DT đứt 0,3 m thẳng hàng + hụt 0,15 m tới thân ống ⇒ nối, báo 2 chỗ có toạ độ", SoTp(m, LoaiNut.DauPhun) == 1 && Co(m, "Tự nối 2 chỗ") && Co(m, "(7,85; 0)"), Cb(m));
         b = new B(); b.Ong(0, 0, 4, 0, 50); b.Ong(4.6, 0, 8, 0, 50); b.Ong(0, 3, 4, 3, 50); b.Ong(4.3, 3.1, 8, 3.1, 50); b.Ong(4.3, 6, 4.3, 9, 50); b.Ong(0, 6, 4, 6, 50); b.Dau(8, 0); m = b.Mang();
         k.Dung("DT đứt 0,6 m / lệch ngang 0,1 m / vuông góc không chạm ⇒ không tự nối", !Co(m, "Tự nối") && m.Doan.Count == 6, m.Doan.Count + " " + Cb(m));
+    }
+
+    static void OngVuot(ThuKiem k)
+    {
+        // nhánh DN25 cấp từ ống chính x = 0, đi ngang trên hai ống cấp DN80 x = 1; 1,25 ⇒ chỉ nối ở đầu mút
+        B b = new B(); b.Ong(0, -5, 0, 5, 80); b.Ong(1, -5, 1, 5, 80); b.Ong(1.25, -5, 1.25, 5, 80); b.Ong(0, 5, 1.25, 5, 80); DoanTho n = b.Ong(4, 0, 0, 0, 25); b.Dau(4, 0); b.dq.Nguon = new double[] { 1, -5, 0 };
+        MangOng m = b.Mang();
+        k.Dung("DT nhánh nhỏ đã cấp từ đầu mút vượt ống lớn ⇒ không nối tại chỗ cắt, một dòng báo", !m.Nut.Exists(delegate(NutMang p) { return p.Y == 0 && p.X > 0.5 && p.X < 2; }) && m.Nut.Exists(delegate(NutMang p) { return p.X == 0 && p.Y == 0 && p.Ke.Count == 3; })
+            && SoTp(m, LoaiNut.DauPhun) == 1 && m.CanhBao.FindAll(delegate(string c) { return c.Contains("vượt qua ống lớn"); }).Count == 1 && Co(m, "(1; 0), (1,25; 0)"), Cb(m));
+        n.X2 = -0.5; m = b.Mang();      // đầu mút không nằm trên ống lớn nào ⇒ nối mọi chỗ cắt như cũ
+        k.Dung("DT nhánh cắt ngang, chưa có chỗ cấp ở đầu mút ⇒ vẫn nối", m.Nut.FindAll(delegate(NutMang p) { return p.Y == 0 && p.Ke.Count == 4; }).Count == 3 && !Co(m, "vượt qua"), Cb(m));
+        n.X2 = 0; n.Dn = 65; m = b.Mang();
+        k.Dung("DT hai ống lệch một cấp cỡ ⇒ vẫn nối tại chỗ cắt", m.Nut.FindAll(delegate(NutMang p) { return p.Y == 0 && p.Ke.Count == 4; }).Count == 2, Cb(m));
+        // nhánh gấp khúc: cạnh kia của cùng nét chạm ống chính
+        b = new B(); b.Ong(0, -5, 0, 5, 80); b.Ong(0, 3, 9, 3, 80); n = b.Ong(0, 0, 4, 0, 25); n.Khoa = "P#0"; n = b.Ong(4, 0, 4, 6, 25); n.Khoa = "P#1"; b.Dau(4, 6); b.dq.Nguon = new double[] { 0, -5, 0 }; m = b.Mang();
+        k.Dung("DT nhánh gấp khúc đã cấp ở cạnh trước ⇒ không nối chỗ vượt", !m.Nut.Exists(delegate(NutMang p) { return p.X == 4 && p.Y == 3; }) && SoTp(m, LoaiNut.DauPhun) == 1, Cb(m));
     }
 
     static string So(double x) { return Math.Round(x, 2).ToString(System.Globalization.CultureInfo.InvariantCulture); }

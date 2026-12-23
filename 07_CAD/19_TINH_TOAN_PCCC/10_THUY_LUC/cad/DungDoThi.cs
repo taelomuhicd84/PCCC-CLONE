@@ -407,8 +407,29 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Dictionary<long, List<int>> luoi = new Dictionary<long, List<int>>();
                 int soDoan = doan.Count;
                 for (int i = 0; i < soDoan; i++) if (doan[i].Song) DangKyDoan(luoi, i, 0);
-                HashSet<long> daXet = new HashSet<long>();
+                HashSet<long> daXet = new HashSet<long>(); List<string> vuot = new List<string>();
                 double dzMax = Math.Max(0.1, dsNut);
+                Dictionary<string, List<int>> cap = new Dictionary<string, List<int>>(StringComparer.Ordinal);   // nét ⇒ các ống lớn hơn nó ≥ 2 cấp có đầu mút của nó nằm trên
+                for (int i = 0; i < soDoan; i++)
+                {
+                    DoanT s = doan[i]; if (!s.Song || s.Dn == 0) continue;
+                    foreach (int u in new int[] { s.A, s.B })
+                    {
+                        List<int> ds; NutT n = nut[u];
+                        for (int o = 0; o < 9; o++)
+                        {
+                            if (!luoi.TryGetValue(Khoa(s.Tang, (long)Math.Floor(n.X + (o % 3 - 1) * dsNut), (long)Math.Floor(n.Y + (o / 3 - 1) * dsNut)), out ds)) continue;
+                            foreach (int j in ds)
+                            {
+                                if (!LonHan(doan[j], s) || (doan[j].To & s.To) == 0) continue;
+                                NutT a = nut[doan[j].A], b = nut[doan[j].B]; double rx = b.X - a.X, ry = b.Y - a.Y, t = Math.Max(0, Math.Min(1, ((n.X - a.X) * rx + (n.Y - a.Y) * ry) / Math.Max(1e-12, rx * rx + ry * ry)));
+                                if (Kc(a.X + t * rx, a.Y + t * ry, n.X, n.Y) > dsNut || Math.Abs(a.Z + t * (b.Z - a.Z) - n.Z) > dzMax) continue;
+                                List<int> c; if (!cap.TryGetValue(Net(s.Khoa), out c)) cap[Net(s.Khoa)] = c = new List<int>();
+                                c.Add(j);
+                            }
+                        }
+                    }
+                }
                 foreach (List<int> ds in luoi.Values)
                     for (int p = 0; p < ds.Count; p++)
                         for (int q = p + 1; q < ds.Count; q++)
@@ -431,9 +452,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             if (t * l1 <= dsNut || (1 - t) * l1 <= dsNut || u * l2 <= dsNut || (1 - u) * l2 <= dsNut) continue;
                             double z1 = a.Z + t * (b.Z - a.Z), z2 = c.Z + u * (d.Z - c.Z);
                             if (Math.Abs(z1 - z2) > dzMax) continue;
+                            // ống nhỏ đã lấy nước ở đầu mút từ ống lớn khác: chỗ cắt này là nó đi vượt qua, không phải tê
+                            int nho = LonHan(s2, s1) ? i : LonHan(s1, s2) ? j : -1; List<int> tu;
+                            if (nho >= 0 && cap.TryGetValue(Net(doan[nho].Khoa), out tu) && tu.Exists(k => k != i && k != j)) { NutT v = new NutT(); v.Tang = s1.Tang; v.X = x; v.Y = y; vuot.Add(Cho(v)); continue; }
                             LayNut(s1.Tang, x, y, 0.5 * (z1 + z2));
                         }
+                if (vuot.Count > 0) Bao(vuot.Count + " chỗ ống nhỏ vượt qua ống lớn (nhỏ hơn ≥ 2 cấp, đã lấy nước ở đầu mút từ ống lớn khác): không nối, tại " + Ke(vuot) + " — nếu là tê thì tách ống nhỏ tại chỗ giao.");
             }
+            static bool LonHan(DoanT a, DoanT b) { return a.Dn > b.Dn && b.Dn > 0 && Lech(a.Dn, b.Dn) >= 2; }
 
             void TachChuT()
             {
