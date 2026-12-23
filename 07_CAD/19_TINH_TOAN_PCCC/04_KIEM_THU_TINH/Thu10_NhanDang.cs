@@ -100,6 +100,21 @@ public class Thu10_NhanDang
         k.Dung("ND3 vài nét ngắn cùng màu: không là ống", !kh.Ong);
         B tr = new B().Mang("0", 7, "$.2.8DN32", 7, "ZZ1", 6); tr.Chu(1, 1.3, 0); tr.Chay();
         k.Dung("ND3 màu trắng / xám không nói lên gì: không lan theo màu", !tr.Nd.Net[0].Ong);
+        // mạch vòng + hai ống chính layer 0; nhánh chỉ CẮT NGANG ống chính; ống chính thứ hai vẽ hụt / lố mạch vòng 0,15 m
+        B c = new B(); NetNd truc = c.Net("0", 240, 9, -3, 9, 33), vong = c.Net("0", 240, 0, 0, 30, 0, 30, 30, 0, 30), c1 = c.Net("0", 240, 8, 0, 8, 30), c2 = c.Net("0", 240, 22, 0.15, 22, 30.15); vong.Kin = true;
+        for (int i = 0; i < 9; i++) foreach (int x in new int[] { 8, 22 })
+        {
+            c.Net("$.2.8DN32", 240, x - 5, 2 + 3 * i, x + 2, 2 + 3 * i); c.Net("$.2.8DN32", 240, x + 2, 2 + 3 * i, x + 5, 2 + 3 * i);
+            for (int j = -4; j <= 4; j += 4) c.Khoi("ZZ1", x + j, 2 + 3 * i, 0.4);
+        }
+        c.Chu(4, 2.2, 0); c.Chay();
+        k.Dung("ND3 nhánh cắt ngang ống chính: nhận mạch vòng và ống chính", vong.Ong && c1.Ong);
+        k.Dung("ND3 ống chính hở mạch vòng 0,15 m, nối 9 nhánh đang rời: nhận", c2.Ong);
+        k.Dung("ND3 nét cùng kiểu kéo dài quá mạng 3 m (trục): không", !truc.Ong);
+        // mạng đã liền: phòng vẽ cùng màu, cắt ngang ống nhưng không chạm bằng đầu mút
+        B p = new B().Mang("DN100", 1, "$.2.8DN32", 1, "ZZ1", 6); for (int i = 0; i < 5; i++) p.Net("0", 1, 1.5, 3 * i, 8, 3 * i, 8, 3 * i + 2, 1.5, 3 * i + 2).Kin = true;
+        p.Net("0", 1, 1.5, 0, 1.5, 20); p.Net("0", 1, 9.1, 0.5, 9.1, 17); p.Chu(1, 1.3, 0); p.Chay();
+        k.So("ND3 mạng đã liền, tường cùng màu cắt qua: không nhận thêm", p.Ong, 7, 0);
     }
 
     static void LayerKhong(ThuKiem k)
