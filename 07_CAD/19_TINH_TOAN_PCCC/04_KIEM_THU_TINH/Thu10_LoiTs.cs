@@ -617,8 +617,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (string m in MA_TL) if (!ma.Contains(m)) thieu.Add(m);
             k.Dung("P-TL đủ " + MA_TL.Length + " mã TL_* mục 3.9", thieu.Count == 0, "thiếu: " + Noi(thieu));
             List<string> khongMien = new List<string>();
-            foreach (ThamSo t in ds) if (t.LuaChon == null && (double.IsNaN(t.Min) || double.IsNaN(t.Max))) khongMien.Add(t.Ma);
-            k.Dung("P-TL mọi ô số có Min/Max", khongMien.Count == 0, Noi(khongMien));
+            foreach (ThamSo t in ds) if (t.LuaChon == null && t.Kiem == null && (double.IsNaN(t.Min) || double.IsNaN(t.Max))) khongMien.Add(t.Ma); // TL_K: miền xét sau khi đổi đơn vị (Kiem)
+            k.Dung("P-TL mọi ô số có Min/Max hoặc phép kiểm riêng", khongMien.Count == 0, Noi(khongMien));
             k.Chu("P-TL TL_HONG_CAO_VAN mặc định 1,2 (H.2.12)", ThamSoTl.Tim(ds, "TL_HONG_CAO_VAN").GiaTri, "1,2");
             List<string> loi = new List<string>();
             ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi);

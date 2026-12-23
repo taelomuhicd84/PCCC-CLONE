@@ -82,15 +82,103 @@ public class Thu10_KGhiChu
             k.So("KC PCCC_TT_GAN \"" + s + "\"", Bang7336.DocK(s, false), L(80), TOL);
         }
         k.So("KC ô sửa \"K0,42\" ⇒ dạng TCVN B.2.2", KGhiChu.DocNhap("K0,42", "gpm"), 4.2, TOL);
-        k.So("KC ô sửa số trần \"80\" vẫn theo TL_K_DV", KGhiChu.DocNhap("80", "gpm"), G(80), TOL);
-        string[] maDv = { "gpm", "lpm_bar", "tcvn", "loi" };
+        k.So("KC ô sửa số trần \"25,2\" vẫn theo TL_K_DV", KGhiChu.DocNhap("25,2", "gpm"), G(25.2), TOL);
+        k.Dung("KC ô sửa số trần \"80\" khi đang chọn gpm = 60,8 dạng lõi: ngoài miền, câu báo nêu đơn vị đang chọn",
+            double.IsNaN(KGhiChu.DocNhap("80", "gpm")) && KGhiChu.LoiNhap("80", "gpm", "gpm/psi^0,5").Contains("\"80\" gpm/psi^0,5") && KGhiChu.LoiNhap("80", "lpm_bar", "x") == "");
+        string[] maDv = { "gpm", "lpm_bar", "tcvn", "loi" }; double[] soDv = { 5.5, 80, 0.55, 5.5 };
         for (int i = 0; i < maDv.Length; i++)
-            k.So("KC số + nhãn đơn vị của TL_K_DV \"" + ThamSoTl.K_DV[i] + "\"", KGhiChu.DocNhap("5,5 " + ThamSoTl.K_DV[i], maDv[(i + 1) % 4]), Bang7336.DoiK(5.5, maDv[i]), TOL);
+            k.So("KC số + nhãn đơn vị của TL_K_DV \"" + ThamSoTl.K_DV[i] + "\"", KGhiChu.DocNhap(SoVn.VietGon(soDv[i], 2) + " " + ThamSoTl.K_DV[i], maDv[(i + 1) % 4]), Bang7336.DoiK(soDv[i], maDv[i]), TOL);
         foreach (string s in new string[] { "80xyz", "80 psi", "80 l/s", "80 l/phi", "-5", "DN80", "T80", "80 68°C", "K80 psi" })
             k.Dung("KC chữ lạ \"" + s + "\" ⇒ NaN (ô sửa, PCCC_TT_GAN)", double.IsNaN(KGhiChu.DocNhap(s, "gpm")) && double.IsNaN(Bang7336.DocK(s, false)));
         k.So("KC thuộc tính K = \"5.6 US\": đơn vị lạ ⇒ đoán theo độ lớn", Bang7336.DocK("5.6 US", true), G(5.6), TOL);
         k.So("KC thuộc tính K = \"80 l/(min·bar^0,5)\"", Bang7336.DocK("80 l/(min·bar^0,5)", true), L(80), TOL);
         k.So("KC thuộc tính K = \"4,2 l/(s·MPa^0,5)\"", Bang7336.DocK("4,2 l/(s·MPa^0,5)", true), 4.2, TOL);
+
+        // B-8: một chuỗi, mọi đường đọc (nhãn, thuộc tính, ô sửa ở 4 đơn vị, PCCC_TT_GAN) ra MỘT số
+        foreach (KeyValuePair<string, double> c2 in new Dictionary<string, double> {
+            { "K=0,42 l/(s·MPa^0,5)", 4.2 }, { "0,42 l/(s·MPa^0,5)", 4.2 }, { "K=5.6 TCVN 6305", double.NaN }, { "K=8 (gpm)", G(8) }, { "K 20 (l/min)", L(20) },
+            { "K=160 (lpm)", L(160) }, { "K = 25,2 gpm", G(25.2) }, { "K=0,35 TCVN", Bang7336.DoiK(0.35, "tcvn") }, { "K80", L(80) } })
+        {
+            bool co = !double.IsNaN(c2.Value); // "TCVN 6305" là tên tiêu chuẩn: ô nhập (không đoán đơn vị) từ chối, nhãn / thuộc tính đoán 5,6 gpm
+            List<double> doc = new List<double> { KGhiChu.DocNhap(c2.Key, "gpm"), KGhiChu.DocNhap(c2.Key, "lpm_bar"), KGhiChu.DocNhap(c2.Key, "tcvn"), KGhiChu.DocNhap(c2.Key, "loi") };
+            if (co) { doc.Add(KGhiChu.DocThuocTinh("K", c2.Key)); if (c2.Key.StartsWith("K")) doc.Add(KGhiChu.DocNhan(c2.Key)); }
+            string ra = ""; bool dung = true;
+            foreach (double x in doc) { ra += x.ToString("R") + " "; if (co ? !(Math.Abs(x - c2.Value) <= TOL) : !double.IsNaN(x)) dung = false; }
+            k.Dung("KC \"" + c2.Key + "\": mọi đường đọc cùng một số", dung, ra + "mong " + c2.Value);
+        }
+        // B-3: đơn vị trong ngoặc thắng đoán theo độ lớn, ở cả tên block và ghi chú chung
+        k.So("KC tên block \"SPRINKLER K20 (LPM)\"", KGhiChu.DocTen("SPRINKLER K20 (LPM)"), L(20), TOL);
+        k.So("KC ghi chú chung \"Đầu phun K=20 (l/min.bar0,5)\"", KGhiChu.DocChung("Đầu phun K=20 (l/min.bar0,5)")[0], L(20), TOL);
+        // B-17: một K ghi ở hai hệ đơn vị là MỘT K, lấy số nhỏ hơn dù ghi trước hay sau; hai K thật khác nhau vẫn là hai
+        foreach (string[] c3 in new string[][] { new string[] { "K=8.0 (K115)", "K115 (K=8.0)" }, new string[] { "K5.6 (K80)", "K80 (K5.6)" }, new string[] { "K=11.2 / K160", "K160 / K=11.2" } })
+        {
+            double a = KGhiChu.DocNhan(c3[0]), b = KGhiChu.DocNhan(c3[1]);
+            string so = c3[0].Substring(1).TrimStart('=').Split(' ')[0]; double gpm = G(SoVn.DocSoNhap(so.Replace('.', ','))), lpm = L(c3[0].Contains("115") ? 115 : c3[0].Contains("160") ? 160 : 80);
+            k.Dung("KC \"" + c3[0] + "\" = \"" + c3[1] + "\" = số nhỏ hơn của hai hệ", Math.Abs(a - Math.Min(gpm, lpm)) <= TOL && a == b, a + " | " + b + " mong " + Math.Min(gpm, lpm));
+        }
+        k.Dung("KC ghi chú chung \"sprinkler K=8.0 (K115)\" ⇒ một giá trị", KGhiChu.DocChung("sprinkler K=8.0 (K115)").Count == 1);
+        k.Dung("KC \"K80 K1\" (kèm mã khác) không là nhãn", double.IsNaN(KGhiChu.DocNhan("K80 K1")));
+        // ranh giới của luật đoán: 7 không là K, 8 là gpm; dưới 2 là TCVN; 29,9 là gpm, 30 là l/(min·bar^0,5); đuôi nhãn 20 ký tự
+        k.Dung("KC ranh giới \"K7\" không là K, \"K7,9\" là 7,9 gpm", double.IsNaN(KGhiChu.DocNhan("K7")) && Math.Abs(KGhiChu.DocNhan("K7,9") - G(7.9)) < TOL);
+        k.So("KC ranh giới \"K1,9\" ⇒ TCVN B.2.2", KGhiChu.DocNhan("K1,9"), 19, TOL);
+        k.So("KC ranh giới \"K2,0\" ⇒ 2 gpm", KGhiChu.DocNhan("K2,0"), G(2), TOL);
+        k.So("KC ranh giới \"K29,9\" ⇒ gpm", KGhiChu.DocNhan("K29,9"), G(29.9), TOL);
+        k.So("KC ranh giới \"K30\" ⇒ l/(min·bar^0,5)", KGhiChu.DocNhan("K30"), L(30), TOL);
+        k.So("KC đuôi nhãn đúng 20 ký tự vẫn là nhãn", KGhiChu.DocNhan("K80 " + new string('A', 19)), L(80), TOL);
+        k.Dung("KC đuôi nhãn 21 ký tự không là nhãn", double.IsNaN(KGhiChu.DocNhan("K80 " + new string('A', 20))));
+        foreach (string s in new string[] { "K80 141°C hướng lên", "K80 68°C hướng xuống", "K80\r\n68°C\r\nHƯỚNG XUỐNG" }) k.So("KC nhãn có nhiệt độ, hướng lắp: \"" + s + "\"", KGhiChu.DocNhan(s), L(80), TOL);
+        k.So("KC nhãn \"K= 5.6 theo TCVN 7336:2021\"", KGhiChu.DocNhan("K= 5.6 theo TCVN 7336:2021"), G(5.6), TOL);
+        foreach (string s in new string[] { "K80A", "K80A K115", "BLOCK80", "K100x50" }) k.Dung("KC \"" + s + "\": không là nhãn", double.IsNaN(KGhiChu.DocNhan(s)), "" + KGhiChu.DocNhan(s));
+        foreach (string s in new string[] { "BLOCK80", "SPK80", "K80A" }) k.Dung("KC tên block \"" + s + "\": cụm K không đứng riêng ⇒ không K", double.IsNaN(KGhiChu.DocTen(s)), "" + KGhiChu.DocTen(s));
+        k.Dung("KC tên block hai K khác nhau \"SPK-K80-K115\" ⇒ không K", double.IsNaN(KGhiChu.DocTen("SPK-K80-K115")));
+        // B-4, B-5: thuộc tính block
+        foreach (string s in new string[] { "5.600", "1.120", "DN80", "T80", "SP5.6", "", "abc", "0", "600", "0,05", "K80 / K115" })
+            k.Dung("KC thuộc tính K = \"" + s + "\" ⇒ không dùng", double.IsNaN(KGhiChu.DocThuocTinh("K", s)), KGhiChu.DocThuocTinh("K", s).ToString());
+        k.So("KC thuộc tính K = \"Ø15 K80\" ⇒ cụm K", KGhiChu.DocThuocTinh("K", "Ø15 K80"), L(80), TOL);
+        k.So("KC thuộc tính K = '1/2\" K80' ⇒ cụm K, không phải số đầu", KGhiChu.DocThuocTinh("K", "1/2\" K80"), L(80), TOL);
+        k.So("KC thuộc tính K_GPM = \"1.4\" ⇒ gpm dù < 2", KGhiChu.DocThuocTinh("K_GPM", "1.4"), G(1.4), TOL);
+        k.So("KC thuộc tính K_GPM = \"33,6\" ⇒ gpm dù ≥ 30", KGhiChu.DocThuocTinh("K_GPM", "33,6"), G(33.6), TOL);
+        k.So("KC thuộc tính K = \"33,6\" ⇒ đoán theo độ lớn", KGhiChu.DocThuocTinh("K", "33,6"), L(33.6), TOL);
+        k.So("KC thuộc tính K_GPM = \"80\" (ghi nhầm) ⇒ l/(min·bar^0,5)", KGhiChu.DocThuocTinh("K_GPM", "80"), L(80), TOL);
+        // miền [1; 30] dạng lõi, cả hai đầu
+        k.Dung("KC miền K: 1 và 30 trong, 0,999 và 30,001 ngoài", KGhiChu.TrongMien(1) == 1 && KGhiChu.TrongMien(30) == 30 && double.IsNaN(KGhiChu.TrongMien(0.999)) && double.IsNaN(KGhiChu.TrongMien(30.001)));
+        ThamSoTlVaTs(k);
+    }
+
+    // B-1, B-2: ô TL_K, TS_K, TS_MB_K đọc như ô sửa K (kèm đơn vị thì theo đơn vị), miền tính trên K dạng lõi
+    static void ThamSoTlVaTs(ThuKiem k)
+    {
+        foreach (string[] c in new string[][] { new string[] { "115", "1" }, new string[] { "161", "1" }, new string[] { "80lpm", "0" }, new string[] { "K80", "0" }, new string[] { "5,6 gpm", "1" }, new string[] { "4,25", "3" } })
+        {
+            List<ThamSo> ds = ThamSoTl.TaoMacDinh(null); int dv = int.Parse(c[1]);
+            ThamSoTl.Tim(ds, "TL_K_DV").GiaTri = ThamSoTl.K_DV[dv];
+            ThamSo t = ThamSoTl.Tim(ds, "TL_K"); t.GiaTri = c[0]; t.Nguon = NguonSo.Nhap;
+            double mong = KGhiChu.DocNhap(c[0], ThamSoTl.DvKMa(ds));
+            DauVaoMang dv7 = ThamSoTl.DocVao(ds, null, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), new List<string>());
+            k.Dung("KC TL_K = \"" + c[0] + "\" (" + ThamSoTl.K_DV[dv] + "): không đỏ, K mặc định = ô sửa K", t.NgoaiMien() == "" && !double.IsNaN(mong) && dv7.KMacDinh == mong, t.NgoaiMien() + " " + dv7.KMacDinh + " mong " + mong);
+        }
+        foreach (string[] c in new string[][] { new string[] { "80", "0" }, new string[] { "0,42", "1" }, new string[] { "80xyz", "0" }, new string[] { "50", "3" } })
+        {
+            List<ThamSo> ds = ThamSoTl.TaoMacDinh(null); int dv = int.Parse(c[1]);
+            ThamSoTl.Tim(ds, "TL_K_DV").GiaTri = ThamSoTl.K_DV[dv];
+            ThamSo t = ThamSoTl.Tim(ds, "TL_K"); t.GiaTri = c[0]; t.Nguon = NguonSo.Nhap;
+            List<string> loi = new List<string>();
+            ThamSoTl.DocVao(ds, null, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi);
+            k.Dung("KC TL_K = \"" + c[0] + "\" (" + ThamSoTl.K_DV[dv] + "): ô đỏ + lỗi chặn", t.NgoaiMien() != "" && loi.Exists(l => l.Contains(c[0])), t.NgoaiMien() + " | " + string.Join(" | ", loi.ToArray()));
+        }
+        foreach (string ma in new string[] { "TS_K", "TS_MB_K" })
+        {
+            List<ThamSo> ds = ThamSoTs.TaoMacDinh();
+            ThamSo t = ThamSoTl.Tim(ds, ma); string goc = t.GiaTri;
+            t.GiaTri = "80 lpm"; k.Dung("KC " + ma + " = \"80 lpm\" không đỏ", t.NgoaiMien() == "", t.NgoaiMien());
+            t.GiaTri = "80xyz"; k.Dung("KC " + ma + " = \"80xyz\" đỏ", t.NgoaiMien() != "");
+            t.GiaTri = goc; k.Dung("KC " + ma + " mặc định không đỏ", t.NgoaiMien() == "", t.NgoaiMien());
+            // gõ kèm đơn vị khác đơn vị đang chọn (gpm): số vào phép tính theo đơn vị đã gõ
+            t.GiaTri = "80 lpm"; double v;
+            if (ma == "TS_K") { TsSoLieu s = ThamSoTs.DocVao(ds, new List<TsDoan>(), new List<TsDoan>(), new List<TsDoan>(), new List<TsDoan>(), new List<string>()); v = double.IsNaN(s.KGpm) ? s.K : G(s.KGpm); }
+            else v = G(ThamSoTs.DocMatBang(ds, new List<string>()).KGpm);
+            k.So("KC " + ma + " = \"80 lpm\": K vào phép tính", v, L(80), 1e-12);
+        }
     }
 
     // C3-1: ô K bật soạn thảo ngay khi con trỏ vào ô (EditOnEnter) ⇒ SuaK chạy cả khi chỉ đi qua; ô chỉ có 4 số lẻ nên so số là hụt
@@ -201,6 +289,24 @@ public class Thu10_KGhiChu
         k.Dung("KG nhãn sát đầu thắng tên block", d2.NguonK == "chu" && Math.Abs(d2.K - G(5.6)) < 1e-12, d2.NguonK + " " + d2.K);
         k.Dung("KG đầu không nhãn ⇒ ghi chú chung", d3.NguonK == "ghi_chu" && Math.Abs(d3.K - G(8)) < 1e-12, d3.NguonK + " " + d3.K);
         k.Dung("KG tầng khác: nhãn tầng 0 không gán, lấy ghi chú chung", d4.NguonK == "ghi_chu", d4.NguonK);
+        // đầu tầng 1 đứng TRƯỚC trong danh sách và gần nhãn hơn: nhãn tầng 0 vẫn phải về đầu tầng 0
+        DuLieuQuet d2t = new DuLieuQuet();
+        DauTho t1 = Dau(d2t, "T1", 1, 0.1, 0, double.NaN, ""), t0 = Dau(d2t, "T0", 0, 0, 0, double.NaN, "");
+        Chu(d2t, 0, 0.1, 0, "K80", "k");
+        KGhiChu.Gan(d2t);
+        k.Dung("KG hai tầng chồng nhau: nhãn tầng 0 về đầu tầng 0", t0.NguonK == "chu" && t1.NguonK == "", Nguon(t0) + " | " + Nguon(t1));
+        // người dùng chốt 18/12: thuộc tính block thắng nhãn
+        DuLieuQuet dtt = new DuLieuQuet();
+        DauTho tt = Dau(dtt, "TT", 0, 0, 0, L(80), "thuoc_tinh");
+        Chu(dtt, 0, 0.1, 0, "K115", "k");
+        KGhiChu.Gan(dtt);
+        k.Dung("KG thuộc tính block thắng nhãn sát đầu", tt.NguonK == "thuoc_tinh" && tt.K == L(80), Nguon(tt));
+        // ghi chú chung chỉ cho đầu chưa có K nào
+        DuLieuQuet dtb = new DuLieuQuet();
+        DauTho tb = Dau(dtb, "TB", 0, 0, 0, L(115), "ten_block");
+        Chu(dtb, -1, 0, 0, "Đầu phun sprinkler K = 8", "k_chung");
+        KGhiChu.Gan(dtb);
+        k.Dung("KG tên block thắng ghi chú chung", tb.NguonK == "ten_block" && tb.K == L(115), Nguon(tb));
         k.Dung("KG nhãn xa > 1 m không gán (lấy ghi chú chung)", d5.NguonK == "ghi_chu", d5.NguonK);
         k.Dung("KG cảnh báo nhãn + ghi chú chung + nhãn lẻ", dq.CanhBao.Count == 3 && dq.CanhBao[0].Contains("nhãn") && dq.CanhBao[1].Contains("ghi chú chung") && dq.CanhBao[2].StartsWith("1 nhãn K"), string.Join(" | ", dq.CanhBao.ToArray()));
         k.Dung("KG đếm nguồn K (DemNguonK)", PhienThuyLuc.DemNguonK(dq) == "k_xdata=1 k_thuoc_tinh=0 k_chu=2 k_ten_block=0 k_ghi_chu=3 k_nhap=0 k_mac_dinh=0", PhienThuyLuc.DemNguonK(dq));

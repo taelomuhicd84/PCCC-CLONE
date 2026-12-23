@@ -63,7 +63,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // Miền Min/Max (quy ước plugin, mục 3.9)
         const double CAO_MIN = -50, CAO_MAX = 300, H_MIN = 0, H_MAX = 60, L_MIN = 0, L_MAX = 2000, P_MIN = 0, P_MAX = 2.5,
-                     Q_MIN = 0, Q_MAX = 500, I_MIN = 0, I_MAX = 1, S_MIN = 0, S_MAX = 10000, K_MIN = 0, K_MAX = 100, HSO_MIN = 0, HSO_MAX = 10;
+                     Q_MIN = 0, Q_MAX = 500, I_MIN = 0, I_MAX = 1, S_MIN = 0, S_MAX = 10000, HSO_MIN = 0, HSO_MAX = 10;
 
         public static List<ThamSo> TaoMacDinh(DuLieuQuet dq)
         {
@@ -81,8 +81,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_T", TK, "Thời gian phun tối thiểu", "t", "min", "", NguonSo.Thieu, 0, 600, T7336 + "Bảng 1", "");
             O(d, "TL_L_MAX", TK, "Khoảng cách tối đa giữa các đầu phun", "L_max", "m", "", NguonSo.Thieu, L_MIN, L_MAX, T7336 + "Bảng 1", "");
             C(d, "TL_CT5", TK, "Giảm Q theo Stt/S khi vùng gồm mọi đầu (Bảng 1 CT5)", CO_KHONG, "Có", NguonSo.MacDinh, T7336 + "Bảng 1 CHÚ THÍCH 5", "\"có thể giảm\"");
-            O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", "5,6", NguonSo.MacDinh, K_MIN, K_MAX, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
-                "Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
+            ThamSo tK = O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", "5,6", NguonSo.MacDinh, double.NaN, double.NaN, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
+                "Số theo đơn vị TL_K_DV hoặc kèm đơn vị (80lpm). Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
+            tK.Kiem = delegate { return KGhiChu.LoiNhap(tK.GiaTri, DvKMa(d), DvKChu(d)); };
             C(d, "TL_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], NguonSo.MacDinh, "định nghĩa đơn vị (q = K·√P)",
                 "'TCVN B.2.2' = K theo B.2.2 (q1 = 10·K·√P); 'l/(s·MPa^0,5)' = K dạng q = K·√P = 10 × K của B.2.2 (cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì chọn 'TCVN B.2.2'");
             O(d, "TL_Q1", DP, "Lưu lượng đầu chủ đạo", "q1", "l/s", "", NguonSo.Tinh, Q_MIN, Q_MAX, "quy tắc người dùng 05/11: q1 = Ω·i", "Trống = Ω·i");
@@ -281,8 +282,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             dv.CanCuBang = string.Join(" ", canCu.ToArray());
             if (ts != null && ts.CanhBao != "") dv.CanhBaoVao.Add(ts.CanhBao);
             // ----- đầu phun -----
-            double k = Doc(ds, "TL_K", true, loi);
-            dv.KMacDinh = double.IsNaN(k) ? double.NaN : Bang7336.DoiK(k, K_DV_MA[Chon(ds, "TL_K_DV", K_DV)]);
+            dv.KMacDinh = double.IsNaN(Doc(ds, "TL_K", true, loi)) ? double.NaN : KGhiChu.DocNhap(Chu(ds, "TL_K"), DvKMa(ds)); // ngoài miền: NgoaiMien đã báo
             ThamSo tk = Tim(ds, "TL_K");
             if (tk != null && tk.Nguon == NguonSo.MacDinh && (dq == null || dq.Dau.Exists(x => !(x.K > 0)))) // mọi đầu đã có K (bản vẽ / sửa tay) ⇒ không báo
                 dv.CanhBaoVao.Add("K đầu phun không ghi K lấy mặc định " + tk.GiaTri + " " + Chu(ds, "TL_K_DV") + " (TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue");

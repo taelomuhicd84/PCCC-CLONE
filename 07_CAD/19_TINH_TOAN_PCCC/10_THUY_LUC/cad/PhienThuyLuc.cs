@@ -10,12 +10,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public static class PhienThuyLuc
     {
-        public static string BanVe = "";   // = Document.Name của bản vẽ đã quét (đường dẫn đủ khi DWG đã lưu, "Drawing1.dwg" khi chưa)
+        public static string BanVe = "";   // = Document.Name của bản vẽ đã quét (đường dẫn đủ khi DWG đã lưu, "Drawing1.dwg" khi chưa); lưu tên khác ⇒ DoiTen
+        // dấu riêng của lần quét, PCCC_TT_THUYLUC đặt cả vào Document.UserData: lưu tên khác vẫn nhận ra bản vẽ của phiên (Lenh.TT_CungBanVe)
+        public static string DauBanVe = "";
         public static string ThuMucKq = "";
         public static DuLieuQuet DuLieu; public static MangOng Mang; public static List<ThamSo> DsThamSo;
         public static List<DoanVeBom> VeBom = new List<DoanVeBom>(); public static Dictionary<int, HangB2> HangOng = new Dictionary<int, HangB2>();
         // handle đầu phun ⇒ K dạng lõi sửa ở thẻ Đầu phun (K) (9.3 #9); giữ khi quét lại cùng bản vẽ, PCCC_TT_GHIK ghi vào XData "k" rồi bỏ khỏi đây
         public static Dictionary<string, double> KNhap = new Dictionary<string, double>(StringComparer.Ordinal);
+        // DN sửa ở thẻ Đoạn ống ⇒ {DN, số cạnh của đường lúc sửa}; khoá "<handle>#<cạnh>" | "dung:<handle ký hiệu>" | "hong:<handle tủ>"; giữ khi quét lại cùng bản vẽ
+        public static Dictionary<string, int[]> DnNhap = new Dictionary<string, int[]>(StringComparer.Ordinal);
         public static DauVaoMang DauVao; public static KetQuaMang KetQua; public static MoHinh3D MoHinh;
         public static List<KetQuaMang> PhuongAn = new List<KetQuaMang>();
         public static event Action DaDoi;
@@ -44,8 +48,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Bang7336.Nap(null); // thiếu thuy_luc_7336.json ⇒ Exception nêu đường dẫn đã tìm (lệnh in ra)
             string cu = BanVe ?? "";
             bool cungBanVe = string.Equals(cu, dq.BanVe ?? "", StringComparison.OrdinalIgnoreCase) && DsThamSo != null;
-            if (!cungBanVe) { PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); KNhap = new Dictionary<string, double>(StringComparer.Ordinal); }
+            if (!cungBanVe) { PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); KNhap = new Dictionary<string, double>(StringComparer.Ordinal); DnNhap = new Dictionary<string, int[]>(StringComparer.Ordinal); }
             foreach (DauTho d in dq.Dau) { double k; if (KNhap.TryGetValue(d.Handle, out k)) DatKNhap(d, k); }
+            BoDnLech(dq);
+            ApDn(dq);
             BanVe = dq.BanVe ?? "";
             List<ThamSo> moi = ThamSoTl.TaoMacDinh(dq);
             if (cungBanVe) GiuNhap(DsThamSo, moi); // quét lại cùng bản vẽ: giữ ô người dùng đã nhập
@@ -58,6 +64,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DauVao = null; KetQua = null;
             DungLai();
             PhatDoi();
+        }
+
+        /// Bản vẽ của phiên vừa lưu sang tên khác: vẫn phiên đó, chỉ đổi tên hiện và thư mục ghi kết quả.
+        public static void DoiTen(string ten, string thuMucKq)
+        {
+            BanVe = ten; ThuMucKq = thuMucKq;
+            if (DuLieu != null) DuLieu.BanVe = ten;
+            if (KetQua != null && KetQua.So != null) KetQua.So.BanVe = ten;
         }
 
         // ô Nguon = Nhap của danh sách cũ chép sang danh sách mới (cùng mã), trừ ô do bản vẽ quyết định (TL_VUNG)
@@ -170,32 +184,84 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ---------------- sửa không quét lại ----------------
 
+        /// Sửa DN một dòng thẻ Đoạn ống (khoa = DoanMang.Khoa; ống đứng: cả trục). dn = 0 ⇒ bỏ số sửa, trả DN của bản vẽ. Dựng lại mạng, bỏ kết quả cũ.
         public static void SuaDn(string khoa, int dn)
         {
             if (DuLieu == null || string.IsNullOrEmpty(khoa)) return;
-            if (khoa.StartsWith("dung:", StringComparison.Ordinal))
-            {
-                string ten = khoa.Substring(5);
-                int h = ten.LastIndexOf('#');
-                if (h >= 0) ten = ten.Substring(0, h);
-                // marker cùng nhóm: theo tên, và theo handle các nút của mọi đoạn "dung:<tên>#…" (nhóm không tên ghép theo vị trí)
-                HashSet<string> handle = new HashSet<string>(StringComparer.Ordinal);
-                if (Mang != null)
-                    foreach (DoanMang d in Mang.Doan)
-                        if (d.Khoa.StartsWith("dung:" + ten + "#", StringComparison.Ordinal)) { handle.Add(Mang.Nut[d.Tu].Handle); handle.Add(Mang.Nut[d.Toi].Handle); }
-                foreach (OngDungTho o in DuLieu.OngDung)
-                    if ((o.Ten != "" && o.Ten == ten) || handle.Contains(o.Handle)) o.Dn = dn;
-            }
-            else if (khoa.StartsWith("hong:", StringComparison.Ordinal))
-            {
-                string hd = khoa.Substring(5);
-                foreach (HongTho t in DuLieu.Hong) if (t.Handle == hd) t.Dn = dn;
-            }
-            else
-                foreach (DoanTho d in DuLieu.Doan) if (d.Khoa == khoa) { d.Dn = dn; d.NguonDn = "nhap"; }
+            foreach (string k in KhoaDn(khoa))
+                if (dn > 0) DnNhap[k] = new int[] { dn, SoCanh(DuLieu, k) }; else DnNhap.Remove(k);
+            ApDn(DuLieu);
             KetQua = null;
             DungLai();
             PhatDoi();
+        }
+
+        /// Dòng thẻ Đoạn ống đang mang DN sửa tay.
+        public static bool DnDaSua(string khoa) { return KhoaDn(khoa).Exists(k => DnNhap.ContainsKey(k)); }
+
+        // khoá dòng thẻ Đoạn ống ⇒ khoá của DnNhap; ống đứng "dung:<tên trục>#<tầng>" ⇒ handle mọi ký hiệu của trục (tên trục không tên "?1" đổi theo lần quét)
+        static List<string> KhoaDn(string khoa)
+        {
+            List<string> ds;
+            if (!khoa.StartsWith("dung:", StringComparison.Ordinal)) return new List<string> { khoa };
+            return Mang != null && Mang.KyHieuDung.TryGetValue(khoa.Substring(0, khoa.LastIndexOf('#')), out ds) ? ds.ConvertAll(h => "dung:" + h) : new List<string>();
+        }
+
+        // số cạnh đã quét của đường mang khoá "<handle>#<cạnh>"; 0 = ống đứng, tủ, hoặc đường không có trong lần quét
+        static int SoCanh(DuLieuQuet dq, string khoa)
+        {
+            string dau = khoa.Substring(0, khoa.LastIndexOf('#') + 1);
+            return dau == "" ? 0 : dq.Doan.FindAll(d => d.Khoa.StartsWith(dau, StringComparison.Ordinal)).Count;
+        }
+
+        // Polyline đổi số cạnh từ lúc sửa DN ⇒ chỉ số cạnh không còn trỏ đúng đoạn: bỏ DN sửa tay của đường đó và báo.
+        // shortcut: không so toạ độ; đảo chiều polyline (REVERSE) giữ nguyên số cạnh nên DN sang cạnh đối xứng — thêm so toạ độ khi có người gặp
+        static void BoDnLech(DuLieuQuet dq)
+        {
+            int bo = 0;
+            foreach (string k in new List<string>(DnNhap.Keys))
+            {
+                int n = SoCanh(dq, k);
+                if (n != 0 && n != DnNhap[k][1]) { DnNhap.Remove(k); bo++; }
+            }
+            if (bo > 0) dq.CanhBao.Add(bo + " DN sửa tay ở thẻ Đoạn ống đã bỏ vì polyline đổi số cạnh từ lúc sửa: kiểm lại DN rồi nhập lại.");
+        }
+
+        // trả mọi chỗ về DN của bản vẽ rồi ghi lại các DN đang sửa (gọi bao nhiêu lần cũng như một)
+        static void ApDn(DuLieuQuet dq)
+        {
+            int[] v;
+            foreach (DoanTho d in dq.Doan)
+            {
+                if (d.DnGoc >= 0) { d.Dn = d.DnGoc; d.NguonDn = d.NguonDnGoc; d.DnGoc = -1; }
+                if (DnNhap.TryGetValue(d.Khoa, out v)) { d.DnGoc = d.Dn; d.NguonDnGoc = d.NguonDn; d.Dn = v[0]; d.NguonDn = "nhap"; }
+            }
+            foreach (OngDungTho o in dq.OngDung)
+            {
+                if (o.DnGoc >= 0) { o.Dn = o.DnGoc; o.DnGoc = -1; }
+                if (DnNhap.TryGetValue("dung:" + o.Handle, out v)) { o.DnGoc = o.Dn; o.Dn = v[0]; }
+            }
+            foreach (HongTho t in dq.Hong)
+            {
+                if (t.DnGoc >= 0) { t.Dn = t.DnGoc; t.DnGoc = -1; }
+                if (DnNhap.TryGetValue("hong:" + t.Handle, out v)) { t.DnGoc = t.Dn; t.Dn = v[0]; }
+            }
+        }
+
+        /// PCCC_TT_GAN vừa ghi / xoá dữ liệu gán của các handle: bỏ K, DN đang sửa tay của chúng để lần quét sau lấy đúng số vừa gán. Trả số đối tượng có số bị bỏ.
+        public static int BoNhap(ICollection<string> handle, bool k, bool dn)
+        {
+            HashSet<string> hs = new HashSet<string>(handle, StringComparer.Ordinal), bo = new HashSet<string>(StringComparer.Ordinal);
+            if (k) foreach (string h in hs) if (KNhap.Remove(h)) bo.Add(h);
+            if (!dn) return bo.Count;
+            if (Mang != null) foreach (List<string> truc in Mang.KyHieuDung.Values) if (truc.Exists(h => hs.Contains(h))) hs.UnionWith(truc); // gán một ký hiệu là gán cả trục
+            foreach (string kh in new List<string>(DnNhap.Keys))
+            {
+                int j = kh.LastIndexOf('#');
+                string h = j >= 0 ? kh.Substring(0, j) : kh.Substring(kh.IndexOf(':') + 1);
+                if (hs.Contains(h)) { DnNhap.Remove(kh); bo.Add(h); }
+            }
+            return bo.Count;
         }
 
         /// Sửa K các đầu (handle) ở thẻ Đầu phun (K): k dạng lõi; NaN ⇒ bỏ sửa, trả K đọc từ bản vẽ (KGoc). Dựng lại mạng, bỏ kết quả cũ.

@@ -7,6 +7,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double[] Khung; /* {xmin,ymin,xmax,ymax} WCS đơn vị bản vẽ; null = cả bản vẽ */ public double CaoSan, CaoOng; /* m */ }
     public class DoanTho { public string Khoa = ""; /* handle + "#" + chỉ số cạnh */ public int Tang; public double X1, Y1, Z1 = double.NaN, X2, Y2, Z2 = double.NaN;
         public string NguonZ = ""; /* "xdata" | "z" | "" */ public int Dn; public string NguonDn = ""; /* "xdata" "layer" "chu" "nhap" "" */
+        public int DnGoc = -1; public string NguonDnGoc = ""; /* DN, nguồn DN của bản vẽ khi Dn đang là số sửa tay; -1 = không sửa (PhienThuyLuc.SuaDn) */
         public double KtGhiDe = double.NaN; public bool BoQua; public string Layer = "";
         public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
     public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
@@ -14,8 +15,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string NguonK = ""; /* "xdata" "thuoc_tinh" "chu" (nhãn sát đầu) "ten_block" "ghi_chu" (ghi chú chung) "nhap" (thẻ Đầu phun (K)) "" = TL_K */
         public string Ma = ""; public int Huong; /* 0 xuống, 1 lên, 2 ngang */ public string Ten = ""; /* tên block (nhóm của thẻ Đầu phun (K)) */
         public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
-    public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */ }
-    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn; }
+    public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */
+        public int DnGoc = -1; /* như DoanTho.DnGoc */ }
+    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ }
     public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
         public double[] Hop; /* nhãn K: hình bao chữ {x1,y1,x2,y2}, m, hệ chung; null = chỉ biết điểm chèn X, Y */ }
     public class DuLieuQuet
@@ -34,7 +36,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<double[]> DaGiac;          // {x,y} hệ chung; null khi TuDong
         public int TangVung = -1;
         public List<string> CanhBao = new List<string>();
-        public int SoOngTrongBlock, SoXref, SoBoQua, SoMInsert, SoDauTrongBlock, SoCung, SoOngKhac; // SoDauTrongBlock: block không phải đầu nhưng chứa đầu phun (CoThietBi) ⇒ "EXPLODE"; SoOngKhac: nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (TT_LaLayerOngKhac)
+        public int SoOngTrongBlock, SoXref, SoBoQua, SoMInsert, SoDauTrongBlock, SoCung, SoOngKhac, SoKSai; // SoKSai: đầu phun có K trong XData / thuộc tính mà không dùng được; SoDauTrongBlock: block không phải đầu nhưng chứa đầu phun (CoThietBi) ⇒ "EXPLODE"; SoOngKhac: nét trên layer PCCC_ONG_<khác DN> không coi là ống nước (TT_LaLayerOngKhac)
     }
 
     // ===== Đồ thị =====
@@ -68,6 +70,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> CanhBao = new List<string>();
         public List<string> DauLe = new List<string>();      // handle đầu phun không nối ống
         public int SoThanhPhanRoi;                           // thành phần không nối nguồn
+        public Dictionary<string, List<string>> KyHieuDung = new Dictionary<string, List<string>>(); // "dung:<tên trục>" ⇒ handle các ký hiệu của trục (PhienThuyLuc.SuaDn)
     }
 
     // ===== Đầu vào bộ giải (ThamSoTl.DocVao điền) =====

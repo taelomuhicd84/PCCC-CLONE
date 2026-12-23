@@ -457,7 +457,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     NutT a = nut[ni], b = nut[nh];
                     DoanT s = new DoanT();
                     s.A = ni; s.B = nh; s.Tang = h.Tang; s.NhanhHong = true;
-                    s.Dn = h.Dn > 0 ? h.Dn : mau.Dn; s.NguonDn = "hong"; s.Khoa = "hong:" + h.Handle;
+                    s.Dn = h.Dn > 0 ? h.Dn : mau.Dn; s.NguonDn = h.DnGoc >= 0 ? "nhap" : "hong"; s.Khoa = "hong:" + h.Handle;
                     s.LCo = Math.Sqrt(Sq(a.X - b.X) + Sq(a.Y - b.Y)) + Math.Abs(a.Z - b.Z);
                     ThemDoan(s);
                 }
@@ -536,9 +536,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         nutDung.Add(ni); moc.Add(i);
                     }
                     if (nutDung.Count < 2) { if (nutDung.Count == 1) Bao("Ống đứng " + tn + " chỉ có ở một tầng: chưa nối tầng nào."); continue; }
+                    m.KyHieuDung["dung:" + tn] = moc.ConvertAll(i => dq.OngDung[i].Handle);
                     // DN: ký hiệu > chữ "dn" ≤ 1 m > DN lớn nhất các đoạn chạm nút dưới ("lan", đoán) > 0
                     int dn = 0; string nguon = "";
-                    foreach (int i in moc) if (dq.OngDung[i].Dn > 0) { dn = ChuanDn(dq.OngDung[i].Dn); nguon = "xdata"; break; }
+                    foreach (int i in moc) if (dq.OngDung[i].Dn > 0) { dn = ChuanDn(dq.OngDung[i].Dn); nguon = dq.OngDung[i].DnGoc >= 0 ? "nhap" : "xdata"; break; }
                     if (dn == 0)
                         foreach (int i in moc)
                         {

@@ -187,11 +187,11 @@ namespace TKPCCC
             new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
             new[] { "PCCC_TT_THUYLUC", "Quét mạng ống sprinkler / họng nước để tính thủy lực TCVN 7336", "Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn cấp, vùng tính (hỏi lại cả bảng tầng đã nhập ở cửa sổ); quét xong cửa sổ PCCC_TINHTOAN tự mở, bấm Tính" },
             new[] { "PCCC_TT_TANG", "Thêm một tầng (khung + điểm gốc) vào bảng tầng của cửa sổ tính toán", "Bấm 2 góc khung (Enter = cả bản vẽ), rồi điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng" },
-            new[] { "PCCC_TT_GAN", "Gán dữ liệu thủy lực cho ống, đầu phun còn thiếu (cao độ, DN, K, ống đứng, bỏ đoạn)", "Chọn đối tượng, chọn Caodo/Dn/K/Ongdung/Bo/Xoa, nhập giá trị" },
+            new[] { "PCCC_TT_GAN", "Gán dữ liệu thủy lực cho ống, đầu phun còn thiếu (cao độ, DN, K, ống đứng, bỏ đoạn)", "Chọn đối tượng, chọn Caodo/Dn/K/Ongdung/Bo/Xoa, nhập giá trị; K chỉ ghi cho đầu phun, bỏ qua tủ họng, ống đứng, thiết bị khác" },
             new[] { "PCCC_TT_GHIK", "Ghi hệ số K đã sửa trong cửa sổ tính toán vào bản vẽ", "Không hỏi gì: ghi K của thẻ Đầu phun (K) vào từng đầu phun" },
             new[] { "PCCC_TT_NGUON", "Đổi nguồn cấp nước của phiên thủy lực, không quét lại", "Bấm điểm nguồn sprinkler, nguồn họng (Enter = giữ nguồn đang dùng)" },
             new[] { "PCCC_TT_VUNG", "Đổi vùng tính toán của phiên thủy lực, không quét lại", "Tudong (vùng bất lợi nhất), Dagiac (bấm đỉnh) hoặc Chon (polyline kín)" },
-            new[] { "PCCC_TT_SODOKG", "Vẽ sơ đồ không gian tính toán (trục đo 2D + 3 bảng) lên bản vẽ", "Chạy sau PCCC_TT_THUYLUC, bấm điểm đặt sơ đồ" },
+            new[] { "PCCC_TT_SODOKG", "Vẽ sơ đồ không gian tính toán (trục đo 2D + 3 bảng) lên bản vẽ", "Bấm Tính trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt sơ đồ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };
 
         /// TKPCCC.UI.dll gán khi nạp trong AutoCAD có giao diện: PCCC_HELP mở bảng lệnh thay cho in chữ.

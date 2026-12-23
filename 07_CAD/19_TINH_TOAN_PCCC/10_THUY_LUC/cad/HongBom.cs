@@ -36,14 +36,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // Nước chữa cháy ngoài nhà (9.3 #12, #17: chỉ tính khi thuộc diện Phụ lục C): câu CẢNH BÁO dùng chung hai chế độ; "" = không có gì phải xem
-        internal static string NhacNgoai(bool thuocDien, double q, double tH, string maDien, string maT)
+        internal static string NhacNgoai(bool thuocDien, double q, double tH, string maDien, string maT, string congVao = "tính vào Q bơm")
         {
             string sq = SoVn.VietGon(q, 3) + " l/s";
             if (!thuocDien) return q > 0 ? "Q ngoài nhà " + sq + " KHÔNG cộng vào Q bơm: " + maDien + " = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)" : "";
             if (!(q > 0)) return "Thuộc diện cấp nước chữa cháy ngoài nhà (QCVN 10:2025/BCA 2.3.1, Bảng C.1) nhưng Q ngoài = 0: chung bơm thì nhập Q theo H.1.2 (Bảng H.2–H.4); " +
                 "được miễn nếu trụ / bến lấy nước trong 400 m đủ lưu lượng (2.3.2)";
             double t1 = Bang7336.Nguong("t_ngoai_1h"), t3 = Bang7336.Nguong("t_ngoai_nha_h"), q4 = Bang7336.Nguong("q_ngoai_1h_f1_f4"), q5 = Bang7336.Nguong("q_ngoai_1h_f5");
-            string s = "Q ngoài nhà " + sq + " tính vào Q bơm, bể trữ " + SoVn.VietGon(tH, 2) + " h (" + maT + "); cột áp tuyến ngoài nhà CHƯA tính, kiểm riêng", h1 = SoVn.VietGon(t1, 2) + " h", h3 = SoVn.VietGon(t3, 2) + " h";
+            string s = "Q ngoài nhà " + sq + " " + congVao + ", bể trữ " + SoVn.VietGon(tH, 2) + " h (" + maT + "); cột áp tuyến ngoài nhà CHƯA tính, kiểm riêng", h1 = SoVn.VietGon(t1, 2) + " h", h3 = SoVn.VietGon(t3, 2) + " h";
             if (tH < t1) s += ". H.1.3.3 không có mức nào dưới " + h1;
             else if (tH < t3) s += q > q4 ? ". Dưới " + h3 + " chỉ khi thuộc ngoại lệ H.1.3.3" : "";
             else if (q <= q5) s += ". H.1.3.3 cho lấy " + h1 + " khi Q theo Bảng H.2–H.4 đến " + SoVn.VietGon(q4, 1) + " l/s (nhà F1–F4) hoặc đến " + SoVn.VietGon(q5, 1) + " l/s (nhà F5)";

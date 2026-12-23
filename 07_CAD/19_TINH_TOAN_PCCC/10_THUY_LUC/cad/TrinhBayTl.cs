@@ -132,7 +132,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const string CC_SO = "B.2.11.3 (lấy áp lớn hơn); [KBT:25, 41]; giữ nguyên lưu lượng đầu: quy ước plugin, không phải điều khoản";
 
         const string CC_GIAI_MANG = "phương pháp số, người dùng chọn (TL_PP_VONG) thay cho 50 % lưu lượng mỗi nửa vòng của B.2.12; cùng công thức " + T + "B.2.2, B.2.5, B.3.9";
-        const string CC_NGOAI = H + "2.3.1, Bảng C.1; cộng đồng thời: suy ra từ B.3.8 và H.1.5.3 (nói về thể tích bể), không có câu riêng cho lưu lượng bơm";
+        internal const string CC_NGOAI = H + "2.3.1, Bảng C.1; cộng đồng thời: suy ra từ B.3.8 và H.1.5.3 (nói về thể tích bể), không có câu riêng cho lưu lượng bơm";
 
         // dòng nửa vòng sau nút rẽ họng (GiaiMang.Di.HaiNua): mang ½ Q + QVT
         static bool NuaThemQvt(KqDoan d) { return d.DuongVong > 0 && d.GhiChu.Contains("+ QVT"); }

@@ -1,7 +1,8 @@
 // DLL CHỈ CHO THỬ (thu_cad_tinh.ps1, accoreconsole): lệnh THU_TT_DUNG <ca> dựng bản vẽ thủy lực bằng mã (mm, INSUNITS 4) cho các ca 7.4 KE_HOACH_THUY_LUC,
 // đặt file ghi đè tham số TKPCCC_TT_THAMSO = <TKPCCC_TT_DIR>\04_KIEM_THU_TINH\ca\<ca>.json và xoá phiên (mỗi ca bắt đầu sạch).
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
-// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên).
+// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
+// DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
@@ -53,7 +54,15 @@ namespace TKPCCC.ThuTinh
                 }
                 if (ca == "TRANGTHAI")
                 {
-                    ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon);
+                    ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon
+                        + " knhap=" + PhienThuyLuc.KNhap.Count + " k_sai=" + (PhienThuyLuc.DuLieu == null ? 0 : PhienThuyLuc.DuLieu.SoKSai) + " ban_ve=" + Path.GetFileName(PhienThuyLuc.BanVe));
+                    return;
+                }
+                if (ca == "DAUMAT" || ca == "DAUKHAC")
+                {
+                    doc.UserData.Remove("TKPCCC_TT_PHIEN");
+                    if (ca == "DAUKHAC") PhienThuyLuc.BanVe = "khac.dwg";
+                    ed.WriteMessage("\n[THU] " + ca + " ok");
                     return;
                 }
                 db = doc.Database;
@@ -81,6 +90,7 @@ namespace TKPCCC.ThuTinh
                         case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
                         case "K": CaK(); break;
+                        case "KM": CaK(); CaKm(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -95,6 +105,7 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.DuLieu = null; PhienThuyLuc.Mang = null; PhienThuyLuc.KetQua = null; PhienThuyLuc.DauVao = null; PhienThuyLuc.MoHinh = null;
             PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
             PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
+            PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
             PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
         }
 
@@ -335,6 +346,24 @@ namespace TKPCCC.ThuTinh
             Van(10000, 0);
             MText m = new MText();
             m.Location = new Point3d(30000, 20000, 0); m.TextHeight = 250; m.Contents = "GHI CHÚ:\\P1. ĐẦU PHUN SPRINKLER K=5,6 68°C"; m.Layer = "0";
+            Them(m);
+        }
+
+        // KM = K + MText có khung kéo rộng hơn chữ: "K80" chèn (3000,1800), khung 2500 phủ qua đầu (5000,1500) mà chữ thật sát đầu (2600,1500); "K115" khung 6400
+        // có mép phải sát đầu (0,4500) mà chữ thật cách 5,7 m. Đầu (2600,4500) thuộc tính K = "5.600" (kiểu Mỹ, đọc ra 5600). Tủ HVT_TU. Block lạ GHE_NGOI vẽ
+        // CUỐI CÙNG ("Select objects: L"), cách ống 0,7 m
+        void CaKm()
+        {
+            NhanM(3000, 1800, 2500, "K80"); NhanM(-6500, 4600, 6400, "K115");
+            Ong(2600, 1500, 2600, 4500, 25); DauTt("SPRINKLER A3", 2600, 4500, "K", "5.600");
+            ChenKhoi("HVT_TU", 7000, 500);
+            ChenKhoi("GHE_NGOI", 8000, 700);
+        }
+
+        void NhanM(double x, double y, double khung, string t)
+        {
+            MText m = new MText();
+            m.Location = new Point3d(x, y, 0); m.TextHeight = 250; m.Width = khung; m.Contents = t; m.Layer = "0";
             Them(m);
         }
 

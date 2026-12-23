@@ -204,10 +204,10 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
 | `PCCC_TT_THUYLUC` | Quét mạng ống để tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính; quét xong cửa sổ tự mở, bấm Tính. Lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập ở cửa sổ: đã nhập ở đó thì bấm **Quét bản vẽ** trong cửa sổ |
 | `PCCC_TT_TANG` | Thêm một tầng vào bảng tầng của cửa sổ | 2 góc khung, điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng. Sửa tầng đã có: nút **Chọn trên bản vẽ…** trong cửa sổ |
-| `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị |
+| `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị. K chỉ ghi cho đầu phun (gõ kèm đơn vị được: `80 lpm`, `5,6 gpm`; số trần là l/(s·MPa^0,5)), bỏ qua tủ họng, ống đứng, thiết bị khác |
 | `PCCC_TT_GHIK` | Ghi K đã sửa (thẻ Đầu phun (K)) vào bản vẽ | Không hỏi |
 | `PCCC_TT_NGUON`, `PCCC_TT_VUNG` | Đổi nguồn cấp / vùng tính, không quét lại | Bấm điểm nguồn (Enter = giữ nguồn đang dùng); vùng Tudong / Dagiac / Chon |
-| `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Chạy sau `PCCC_TT_THUYLUC`, bấm điểm đặt |
+| `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Bấm **Tính** trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt |
 
 ## 5. Mã vật tư thường dùng
 
