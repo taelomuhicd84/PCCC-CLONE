@@ -1,10 +1,25 @@
 # Tiến độ CAD (riêng cho thư mục 07_CAD/)
 
 Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
-Luật: dùng tới 95 % hạn mức (05/12; ngữ cảnh 35–40 % thì compact hoặc sang phiên nhánh) thì dừng, ghi file này + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`, commit, push; usage hồi lại thì tự làm tiếp, không hỏi (`07_CAD/CLAUDE.md`).
+Hạn mức, ngữ cảnh: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
 **BÁO CHÁY (nhận vùng, rải, dây, sơ đồ, sửa mã nhận vùng): người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" / "train vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`, rồi làm VIỆC KẾ ở mục "23/12: PLUGIN TỰ CHỌN" ngay dưới. Đây là chỗ trỏ DUY NHẤT.**
 Các runbook cũ chỉ còn để tra: `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mốc 05/12), `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (02/12, tạm dừng 05/12 theo lời người dùng "không cần xem và sửa những chỗ cũ"), `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (12/12).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
+
+## 24/12: SO VÙNG MÁY VỚI BẢN VẼ ĐÃ DUYỆT (đang làm)
+- Người dùng 24/12: "chỗ nào có đầu báo thì mới có vùng rải, nếu mà bạn nhận diện sai thì kiểm tra lại". Đáp án đọc từ hồ sơ thẩm duyệt của chính các bản vẽ đang thử; 15 mặt bằng, 552 đầu báo.
+  Công cụ (chỉ trên máy ADMIN, không commit): `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/duyet/so_duyet.py` (`chay <thư mục DLL> <ra> [tu|khoi|cu] [khung]`, `so <ra>`), đáp án `dau_duyet.json`, dựng lại bằng `lap_dap_an.py`.
+  SÓT = đầu báo duyệt ngoài vùng; THỪA = vùng không có đầu báo duyệt; HỞ = mảng ≥ 12 m² của vùng mà không đầu báo nào phủ.
+- Bản `e339a05` (đang trong plugin): sót 35, thừa 26, hở 4. Khớp hết: Hoàng Anh 2 tầng 2, Hoàng Gia tầng 2, ba nhà Vân Hồng. Sai và gốc:
+  - Hoàng Anh 2 tầng 1: phần dưới ô thông tầng vẫn có vùng (31 m²), vì tên "MẶT BẰNG … TẦNG n" nằm ngoài khung quét và quét một tầng thì không tự tìm tầng trên ⇒ phần G.
+  - Tân Tường Khang tầng 1: 11 đầu báo ngoài vùng; cách `khoi` nhận đúng cả xưởng nhưng `MatKhongRai` thử đúng một điểm tâm, rơi vào dải hatch thoát nạn nên bỏ cả xưởng. Tầng 2: bốn vùng mái che ngoài tường ⇒ phần K.
+  - Căn hộ Hoàng Văn Thụ (nhà phố mẫu): hiên trước tam cấp, dưới ô X của lửng, dải 1,2 m giữa hai vách kính (G, K); đoạn hành lang tầng 1, sảnh trước thang máy tầng lửng (L).
+  - Hoàng Gia tầng 1: góc sảnh bị cung cửa cắt (L).
+  - Trường học tầng 2 (= trường Nguyễn Huệ): năm phòng học cánh trái + phòng bộ môn KHXH không ra vùng (12 đầu báo), hành lang bên quanh sân lại có vùng (M).
+- Bảy phần sửa trên gốc `e339a05`, mỗi phần một thư mục `moc_T3/hop_cua/<chữ>` (đề bài, `ma.diff`, `thu.diff`, báo cáo, bài soát), mã và DLL ở `C:/TKPCCC_THU/moc_T3/hop_cua/<chữ>`: A hộp cạnh cửa làm mất dải phòng, B thang xoay, C đọc chữ S, E dấu soát trên bản vẽ (C, E đã soát xong), G, K, L, M như trên.
+  D (thang bị xén) BỎ khỏi lượt này: làm Hoàng Anh 2 tầng 2 mất một đầu báo đúng.
+- VIỆC KẾ: nhận G, K, L, M, A, B; phần nào còn lỗi chặn thì để lại. `gom/do_gop.sh <src…>` ghép + đo 46 mặt bằng, `so_duyet.py`, `vao_cay.py cam` + `ghep.sh thu` + bộ thử một lần, một lượt `cad-review`, `vao_cay.py vao`, ghi luật + sổ, commit, `ghep.sh day`, `nap_plugin.sh`.
+- Người dùng cần chốt: P.giặt tầng 1 căn hộ Hoàng Văn Thụ bản duyệt KHÔNG có đầu báo (tầng hầm thì có), còn mẫu người dùng vẽ tay 02/12 có vùng: giữ vùng như hiện nay.
 
 ## 23/12: PLUGIN TỰ CHỌN CÁCH NHẬN VÙNG — mốc D XONG, phần đổi mặc định của mốc B XONG, mốc E XONG (skill `tkpccc-bao-chay`)
 - Vì sao: đổi hẳn mặc định sang khối cứng làm sai vùng người dùng đã duyệt theo cách cũ (khung 5–7 `hoc_bao_chay`, Karaoke 123, Quyết Thắng); giữ cách cũ thì khách sạn Hoàng Gia thiếu vùng, chẻ hành lang, lòi hộp kỹ thuật.
