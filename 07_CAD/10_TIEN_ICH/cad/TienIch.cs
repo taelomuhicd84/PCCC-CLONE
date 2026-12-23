@@ -251,9 +251,9 @@ namespace TKPCCC
         const string LAYER_DIEN_TICH = "PCCC_DIEN_TICH";
 
         /// DT "Diện tích phòng" (người dùng 30/11: "khi mà vùng tính toán diện tích thì 1 vùng thôi"): bấm điểm trong phòng (lặp, Enter = xong).
-        /// Ranh phòng = mặt kín nhỏ nhất quanh điểm dựng từ tường (lõi VungTaiDiem như bấm điểm của PCCC_RAI): ô cửa giữa hai má tường thẳng hàng
-        /// (≤ 3 m) là ranh; vách lửng / khe hở không cánh KHÔNG khép (khác PCCC_RAI) nên một phòng. Vẽ ranh trên layer PCCC_DIEN_TICH (không phải
-        /// PCCC_VUNG) + chữ "xx,xx m²" ở trong phòng; dòng lệnh in diện tích từng phòng và tổng.
+        /// Tính diện tích: ranh là mặt kín nhỏ nhất quanh điểm dựng từ nét tường (VungTaiDiem): ô cửa giữa hai má tường thẳng hàng
+        /// (≤ 3 m) là ranh; vách lửng / khe hở không cánh KHÔNG khép (khác PCCC_RAI; người dùng 02/12: "Mặc định gộp đi") nên một phòng. Vẽ ranh trên layer PCCC_DIEN_TICH (không phải
+        /// PCCC_VUNG) + chữ "xx,xx m²" ở trong phòng; dòng lệnh in diện tích từng phòng và tổng. Từ khoá Vung: ranh vùng rải theo khối cứng (VungKhoiGon) như PCCC_RAI (cach_vung = tu: điểm khối cứng không ra vùng thì lấy cách cũ), trừ khi cài đặt cach_vung = cu.
         static void DienTichPhong()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -278,8 +278,20 @@ namespace TKPCCC
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
                     string lyDo;
-                    List<Point2d> d = VungTaiDiem(db, tr, new Point2d(q.X, q.Y), HO_CUA_M / m, out lyDo);
+                    double leM = 0;
+                    int khep, nhap;
+                    Point2d p = new Point2d(q.X, q.Y);
+                    NenKhoi nk = CachVung() == "cu" || !vung ? null : NenKhoiQuanhDiem(db, tr, false, new List<Point3d> { q }, out leM);
+                    List<Point2d> d = nk == null ? VungTaiDiem(db, tr, p, HO_CUA_M / m, out lyDo) : VungKhoiGon(nk, leM, p, out khep, out nhap, out lyDo);
+                    if (d == null && nk != null && CachVung() == "tu")
+                    {
+                        string lyDoCu;
+                        d = VungTaiDiem(db, tr, p, HO_CUA_M / m, out lyDoCu);
+                        if (d != null) { nk = null; ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH: khối cứng không ra vùng ở điểm này (" + lyDo + "): lấy cách cũ."); }
+                    }
                     if (d == null) { ed.WriteMessage("\n[TKPCCC] PCCC_DIENTICH: " + lyDo + "."); tr.Commit(); continue; }
+                    if (nk != null && leM >= 240 && nk.NgoaiKhung > 0 && !MatTrongKhungCo(nk, p, VungKhoiTaiDiem(nk, p, out lyDo)))
+                        ed.WriteMessage("\n[TKPCCC] CẢNH BÁO: phòng mở ra khoảng trống, bản vẽ còn nét cách điểm bấm hơn 240 m chưa đọc: soát lại ranh vùng vừa vẽ.");
                     double a = Math.Abs(DienTichDaGiac(d)) * m * m;
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
                     ObjectId lop = vung ? DamBaoLayer(db, tr, LAYER_VUNG, MAU_VUNG) : DamBaoLayer(db, tr, LAYER_DIEN_TICH, 3);

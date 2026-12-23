@@ -1657,3 +1657,15 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Bài học: báo cáo phá của từng cách chỉ nói về cách đó. Chạy chéo nhà phá của bên này cho bên kia mới lộ c1 cũng hỏng hai nhóm nặng nhất của c2. Từ nay chọn giữa hai bản thì chấm cả hai trên HỢP của mọi bộ phá (`C:\TKPCCC_THU\moc_D3\v4\cheo`, khoảng một phút).
 - Bài học: vùng giả 45,51 m² ở trường học chỉ lộ khi so danh sách vùng AutoCAD (`moc_D4/so_vung.py`); số "giữ 115 / 115" và cổng duyệt không đếm vùng THÊM. Mỗi lần chấm phải đọc cả danh sách vùng thêm.
 - Chưa đổi mã trong cây.
+
+## 2026-12-23 — Nhận vùng: plugin tự chọn cách theo từng bản vẽ; hộp là tường; mọi train báo cháy về một skill
+- Người dùng 22/12 ~22:00: "1 vùng hết đi" (góc chữ L so le); vùng 6 Hoàng Gia T3 "chưa đi theo đường tường, có hộp kỹ thuật lòi mà"; "Các vùng hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha"; "Thử test rải đầu báo theo tiêu chuẩn tôi xem";
+  "tất cả các train trong vẽ CAD báo cháy phải gom về 1 skill và plugin sao cho nhận diện oke nhá".
+- Người dùng 23/12 ~14:18, trả lời câu "Ô dấu X lớn không có thang, khi quét một tầng, có rải đầu báo không?": "Không rải". Trước đó máy theo lời 23/11 (Karaoke 123 T2) nên Hoàng Gia T5 có vùng 173,5 m² và 6 đầu báo ở chỗ hở trời.
+- Làm: sáu bản vá riêng (`goc`, `hop`, `net`, `nhan`, `rai`, `rai2`) ghép lại, hai lượt tìm lỗi (620 hình thử), một vòng sửa, một người soát lại, rồi thêm phần tự chọn cách. Hoàng Gia đo bằng 118 đầu báo kỹ sư đã đặt: T3 từ 12 / 20 phòng đúng lên 20 / 20,
+  T4 12 / 17 lên 17 / 17, T5 4 / 4, không đầu báo nào ngoài vùng.
+- Quyết: KHÔNG đổi hẳn mặc định sang khối cứng. Đối chiếu với các khung người dùng đã duyệt cho thấy không cách nào đúng cho mọi bản vẽ, nên plugin dựng cả hai rồi giữ một. Luật chọn dựng từ 23 khung thật, thử thêm 15 khung lạ.
+- Bài học: (1) luật "ít vùng hơn thì thắng" thưởng cho cách BỎ SÓT phòng; so hai cách phải tính cả số phòng để trống. (2) Bộ test ép cách cho một số ca đã che đúng ca mà luật chọn sai; ép cách thì phải ghi vì sao và soát lại khi đổi luật.
+  (3) Bản vá khép ô ở cột (B1) đúng 8 ca tự dựng nhưng cắt ngang một hành lang thật; ca tự dựng không thay được bản vẽ thật. (4) Lượt soát không đặt hạn giờ đã chạy hơn hai giờ; từ nay mỗi lượt soát có hạn 15–20 phút.
+- MÁY SẬP 23/12 04:57 (màn hình xanh): `accoreconsole` kẹt ở chỗ hỏi điểm kêu bíp liên tục, dịch vụ âm thanh Windows mở luồng tới hết RAM. Bộ canh `07_CAD/04_KIEM_THU/canh_may.ps1` nay tự bật trong `chay_thu.ps1`, `thu_mcp.ps1`, `cong_vung.cjs` và các script chạy accoreconsole khác.
+- Skill: `tkpccc-chon-vung` gộp vào `tkpccc-bao-chay` (nhận vùng, soát, rải, kiểm, dây, sơ đồ, cách sửa mã); mục lục luật một dòng `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md`; ba câu "tiếp tục sửa báo cháy" ở đầu `TIEN_DO.md` nay một chỗ trỏ.

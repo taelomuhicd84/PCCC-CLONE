@@ -14,6 +14,7 @@ Bạn soát bản vẽ đang mở. CHỈ ĐỌC: với `cad_chay` chỉ dùng th
 3. Đối chiếu:
    - Số thiết bị từng mã so với số dự kiến trong báo cáo thiết kế; chiều dài tuyến có khác thường không (0 m, hoặc gấp đôi do vẽ trùng).
    - Kết quả `rai` của spec: `ho` > 0 (vùng chưa phủ), `m2` vượt `dt`, bước vượt `s`.
+   - Báo cháy: soát vùng theo bảng (b) của skill `tkpccc-bao-chay` (`ten_khong_vung`, `can_soat`, hành lang bị chẻ, hộp kỹ thuật lòi); đầu báo theo bốn số ở bước 4 của skill đó: `ho` = 0, `bx` / `by`, `tuong`, `cheo`.
    - Zone báo cháy: số đầu báo mỗi zone, zone có lấn sang khu vực khác không (LUAT BC-04).
    - Nhìn ảnh: thiết bị nằm ngoài phòng, tuyến cắt qua phòng khác, chữ đè nhau, thiếu nhãn DN hoặc nhãn zone.
 4. Trị số để so lấy ở báo cáo thiết kế (đã ghi căn cứ). Báo cáo thiếu căn cứ thì mở file mà `07_CAD/02_LUAT_VE/LUAT.md` trỏ tới, không so theo trí nhớ.

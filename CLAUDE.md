@@ -72,6 +72,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Hướng dẫn thiết kế B0–B7 | `tkpccc-huong-dan` | |
 | Plugin AutoCAD: build, kiểm thử, thêm lệnh và thao tác spec | `tkpccc-cad-console` (ở `07_CAD/.claude/skills/`) | |
 | Vẽ CAD tự động qua MCP CAD (`cad_tt`, `cad_chay`, spec ngắn) | `tkpccc-ve-cad` (ở `07_CAD/.claude/skills/`) | |
+| Báo cháy trên CAD, một chỗ duy nhất: nhận vùng gian phòng, rải đầu báo, chuông nút đèn, dây zone, sơ đồ; sửa mã nhận vùng | `tkpccc-bao-chay` (ở `07_CAD/.claude/skills/`) | |
 | Plugin AutoCAD tính toán PCCC (`07_CAD/19_TINH_TOAN_PCCC`: thủy lực + sơ đồ không gian, phép tính 06–18) | `tkpccc-tinh-toan-pccc` (ở `07_CAD/.claude/skills/`) | |
 | Vẽ lại bản vẽ từ PDF scan ra DWG/DXF 1:1 (Python + ezdxf, đo điểm ảnh, chồng hình soát) | `tkpccc-pdf-scan-cad` (ở `07_CAD/.claude/skills/`) | |
 | Tra quy chuẩn (chọn file, chỉ văn bản hiện hành) | `tkpccc-tra-quy-chuan` | |
@@ -83,6 +84,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - Model + effort (người dùng dặn 2026-11-03: việc phức tạp cần tỉ mỉ, chính xác cực cao → Opus effort high; việc nhẹ → Sonnet effort thấp)
   ghi trong frontmatter `model:`, `effort:` của SKILL.md và agent; nguồn duy nhất là frontmatter. Skill phụ trợ gọi giữa luồng
   (`tkpccc-bang-doi-chieu`, `tkpccc-ghi-chu-ban-ve`, `tkpccc-tra-quy-chuan`) KHÔNG đặt: model của skill áp cho cả phần còn lại của lượt.
+  `tkpccc-bao-chay` cũng không đặt: vừa dùng để vẽ, vừa dùng để sửa mã nên không ghim được một model.
   `tkpccc-chia-phien` cũng không đặt: phiên điều phối phải bằng hoặc cao hơn mọi phiên con, người dùng chọn model theo việc (duyệt 2026-12-02).
 - Module mới: tạo `.claude/skills/tkpccc-<tên>/` (`SKILL.md`; module chỉ Claude dùng thì để luôn `scripts/`, `data/`, `test/` trong đó), thêm 1 dòng
   vào bảng trên và `00_QUAN_LY_DU_AN/STRUCTURE.md`. Code chạy trong web vẫn ở `04_BACKEND/` (gồm `04_BACKEND/shared/`), `05_FRONTEND/`, `06_THAM_DINH_PDF/`, `07_CAD/` nhưng `SKILL.md` của module phải liệt kê.

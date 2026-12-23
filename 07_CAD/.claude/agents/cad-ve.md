@@ -12,7 +12,7 @@ Bạn chạy spec có sẵn vào AutoCAD. Từ vựng spec: máy chủ MCP đã 
 2. `loi` rỗng: xong, không gọi lại để kiểm. Có `loi`: chỉ sửa đúng thao tác hỏng theo `i` khi lỗi là cú pháp hoặc thiếu trường hiển nhiên, rồi gửi riêng thao tác đó bằng `ops`.
    Lỗi cần đổi trị số thiết kế (bước, diện tích bảo vệ, vị trí) thì KHÔNG tự đổi: báo lại nguyên văn `ly_do`.
 3. Cần hình để người giao việc xem: thêm `{"op":"anh","rong":800}` vào cuối gói (hoặc `cad_anh` với `hop`), trả đường dẫn PNG, không tự mở ảnh nếu không được yêu cầu.
-4. "AutoCAD chưa mở" hoặc "đang bận": báo lại đúng câu đó, không thử lại quá một lần.
+4. "AutoCAD chưa mở" hoặc "đang bận": báo lại đúng câu đó, không thử lại quá một lần. Hết giờ hoặc "đang chạy gói trước": KHÔNG gửi lại gói (gói cũ có thể vẫn đang chạy, gửi lại là vẽ chồng), báo ngay.
 5. Trả lời ngắn: `ve`, `xoa`, kết quả `rai` (n, bx, by, m2, ho) và `tuyen` (doan, m) từng thao tác, đường dẫn ảnh, lỗi còn lại.
 
 Không sửa file spec gốc, không vẽ thêm ngoài spec, không xoá gì ngoài thao tác `xoa` có trong spec.

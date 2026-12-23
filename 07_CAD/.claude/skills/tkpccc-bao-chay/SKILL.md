@@ -1,0 +1,128 @@
+---
+name: tkpccc-bao-chay
+description: Báo cháy trên CAD của TKPCCC, một chỗ duy nhất — AI dùng plugin nhận vùng gian phòng, soát vùng, rải đầu báo khói / nhiệt theo TCVN 7568-14, kiểm khoảng cách, đặt chuông, nút ấn, đèn, đi dây zone, sơ đồ nguyên lý; và cách sửa mã nhận vùng (KhoiCung.cs, NhanVung.cs, Rai.cs). Dùng khi người dùng nói "vẽ báo cháy", "rải đầu báo", "rải khói / nhiệt", "bố trí báo cháy", "rải theo tiêu chuẩn", "chia vùng", "chọn vùng gian phòng", "nhận diện gian phòng", "vùng này sai / thiếu / lòi", "hành lang bị tách", "hộp kỹ thuật", "hộp PCCC", "đi dây báo cháy", "chia zone", "chuông nút đèn", "sơ đồ nguyên lý báo cháy", "tiếp tục báo cháy", "tiếp tục sửa vùng", "train vùng", "PCCC_RAI", "BOUNDARY", "treo máy khi rải".
+---
+
+# Báo cháy trên CAD: nhận vùng, rải, đi dây, sơ đồ
+
+Đường dẫn tính từ `07_CAD/`. File này chỉ giữ QUY TRÌNH. Luật nhận vùng: `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md` (mỗi luật một dòng, đọc trước khi soát vùng).
+Việc đang dở, số đo mới nhất: `00_QUAN_LY_DU_AN/TIEN_DO.md`, dòng "BÁO CHÁY" ở đầu tệp trỏ tới mục đang hiệu lực.
+
+## (a) Rải báo cháy cho một tầng bằng plugin
+
+Mỗi bước là MỘT lần gọi `cad_chay` (công cụ MCP `cad`). Toạ độ là toạ độ thật của bản vẽ, mm. `hop` = [x trái, y dưới, x phải, y trên] ôm sát MỘT mặt bằng tầng, cả trục ngoài cùng, không lấy mặt bằng bên cạnh.
+Trong các mẫu dưới, thay `[0,0,30000,15000]` và mọi toạ độ. Từ lượt hai thêm `"ban_ve":"<tên>"` lấy ở kết quả lượt một, để không vẽ nhầm sang bản khác.
+AutoCAD không mở: chạy cùng gói đó bằng `.claude/skills/tkpccc-ve-cad/scripts/chay_spec.ps1 -Spec <file.json> -Dwg <bản chép.dwg>`; luôn làm trên bản chép, script lưu đè DWG.
+
+**Bước 0. Tìm khung tầng.** Đọc tên mặt bằng, suy ra `hop` của tầng (chưa thấy đủ thì xem ảnh; vẫn không chắc thì nhờ người dùng quét khung).
+Đơn vị bản vẽ phải là mm (`INSUNITS` 4). Bản vẽ ghi inch mà thực vẽ mm thì m² sai 645 lần: báo người dùng, sửa trên bản chép.
+```json
+{"ops":[{"op":"doc","gi":"chu"},{"op":"anh","rong":1600}]}
+```
+`doc` trả tối đa 40 dòng, phần dư ở `con`: thêm `hop` hoặc `l` (tên layer chữ) để thu hẹp.
+
+**Bước 1. Vẽ vùng, chưa rải.** KHÔNG ghi `cach`: plugin tự dựng cả hai cách nhận vùng (khối cứng, cách cũ) rồi giữ cách hợp bản vẽ. `ma` bắt buộc cả ở bước này.
+```json
+{"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[0,0,30000,15000],"chi_vung":true},{"op":"doc","gi":"vung","hop":[0,0,30000,15000],"du_dinh":true},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+Đọc kết quả: `buoc` phải là 1; `vung` = số vùng; `dong` = lý do từng phòng bị bỏ; `cach` + `cach_vi` = cách đã giữ và vì sao; `doc` cho `h` (handle), `m2`, đỉnh từng vùng.
+Hai danh sách phải soát TRƯỚC: `ten_khong_vung` (`chữ@x,y`: tên phòng chưa nằm trong vùng nào) và `can_soat` (`m²@x,y lý do`: chỗ hai cách khác nhau). `can_soat` trống mà `cach_vi` nói quá 30 giây là máy CHƯA so được, không phải không có gì để soát.
+Sai nhiều phòng cùng lúc: xoá các vùng vừa vẽ, chạy lại bước 1 với cách kia (`"cach":"khoi"` hoặc `"cach":"cu"`), giữ bản đúng hơn rồi mới sửa từng phòng. `vung` = 0 mà `doc` vẫn ra vùng: trong `hop` đã có `PCCC_VUNG` từ trước nên máy không nhận lại; hỏi người dùng giữ hay xoá vùng cũ.
+Luôn giữ `"chi_vung":true` ở bước này: bỏ nó mà trong `hop` đã có vùng thì máy rải luôn.
+
+**Bước 2. Soát vùng.** Xem ảnh, đi hết bảng (b). Phòng thiếu hoặc sai thì dựng lại riêng phòng đó: `p` là một điểm trong phòng, xa tường và chữ. Vùng sai xoá theo `h` trước, cùng gói.
+```json
+{"ops":[{"op":"xoa","h":["1A2B"]},{"op":"vung_tu_dong","p":[[4200,3100]],"hop":[0,0,30000,15000]},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+Máy vẫn sai: đọc mặt tường quanh phòng (`{"op":"doc","gi":"dt","hop":[...],"cat":true}`) rồi vẽ tay `{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[x,y],...]}` theo đúng mặt tường. Chỉ làm cho vài phòng khó, không vẽ tay cả tầng.
+
+**DỪNG. Gửi ảnh vùng, bảng vùng (tên phòng, m²), phòng bị bỏ kèm lý do, chỗ nghi. Chờ người dùng duyệt hoặc sửa tay trong CAD.** Không rải trong cùng lượt trả lời, dù vùng trông đúng.
+
+**Bước 3. Rải.** Đọc lại vùng (người dùng có thể đã sửa), chọn loại đầu báo từng phòng theo `02_LUAT_VE/LUAT.md` BC-01, hỏi chiều cao trần `h` (m) nếu bản vẽ không ghi. KHÔNG truyền `s`: bỏ `s` thì plugin lấy trị số TCVN.
+Cả tầng một loại đầu báo: `{"op":"rai_phong","ma":"BC_KHOI","hop":[0,0,30000,15000],"h":3.3}`. Tầng có hai loại: mỗi phòng một `rai`, `hop` lấy từ kết quả `doc` vùng, nới 10 mm mỗi phía (vùng phải nằm TRỌN trong `hop`; vùng khác nằm lọt trong hộp đó cũng bị rải, gặp thì thay `hop` + `l` bằng `vung` = các đỉnh):
+```json
+{"ops":[{"op":"doc","gi":"vung","hop":[0,0,30000,15000],"du_dinh":true},{"op":"rai","ma":"BC_KHOI","l":"PCCC_VUNG","hop":[-10,-10,6010,4510],"h":3.3,"kt":true},{"op":"rai","ma":"BC_NHIET","l":"PCCC_VUNG","hop":[6190,-10,12010,4510],"h":3.3,"kt":true},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+Mã hay dùng: khói `BC_KHOI` (dưới trần), `BC_KHOI_TRAN` (trong khoang trần), nhiệt `BC_NHIET`; hệ địa chỉ thêm đuôi `_DC`; nút `BC_NUTAN`, chuông `BC_CHUONG`, còi đèn kết hợp `BC_COI_DEN`, đèn báo phòng `BC_CHI_THI`, tủ `BC_TT`, điện trở cuối `BC_DTCD`. Mã khác tra `../03_DU_LIEU/vat_tu.json`.
+Chạy lại thì đầu báo cũ KHÔNG tự mất: xoá đầu cũ theo handle trước (bước 4 đọc được handle).
+Trần hở có dầm, mái kèo: đọc `01_TRI_THUC_VE/nhan_dang/dam_khoang.md` trước, dùng `rai_phong` với `loai_tran`.
+
+**Bước 4. Kiểm tiêu chuẩn.** Trị số nằm ở `../03_DU_LIEU/khoang_cach_rai.json` (chép TCVN 7568-14:2025), không viết theo trí nhớ. Mỗi dòng kết quả `rai` phải đạt cả bốn:
+`ho` = 0 (% diện tích hở) · `bx`, `by` ≤ bước tối đa · `tuong` nằm giữa mức tối thiểu và tối đa · `cheo` ≤ bán kính. Lúc viết skill (22/12): khói 10,2 m, tường 0,5–5,1 m, bán kính 7,2 m; nhiệt 7,2 m, tường 0,3–3,6 m, bán kính 5,1 m.
+`m2` trong kết quả `rai` là diện tích một đầu báo phải gánh, KHÔNG phải diện tích phòng (diện tích phòng lấy ở `doc` vùng).
+`rai_phong` chỉ trả `ho` = SỐ vùng hở, không có bảng từng vùng: muốn số từng phòng thì dùng `rai`. Vùng nào cũng phải có ít nhất một đầu; đầu nằm trong hộp kỹ thuật, trên đèn hoặc miệng gió thì nêu ra.
+Đọc vị trí, handle đầu báo (để làm bước 5, 6; tầng quá 40 đầu thì đọc từng `hop` nhỏ):
+```json
+{"ops":[{"op":"doc","gi":"dt","l":"PCCC_BC","hop":[0,0,30000,15000]},{"op":"dem"}]}
+```
+Kiểm tay trong AutoCAD: người dùng gõ `PCCC_KT` (vùng mù, % mù từng phòng).
+
+**Bước 5. Chuông, nút ấn, đèn.** Plugin CHƯA tự đặt. Đọc `01_TRI_THUC_VE/ve/bao_chay/chuong_nut_den.md` (mới có quan sát từ một mẫu, chưa phải luật) và nơi phải có ở LUAT BC-03; ghi rõ "đề xuất" khi báo người dùng. `p` nằm trên mặt tường, `goc` theo tường (độ). Nút ấn ở lối ra; cự ly tối đa ở mục `cu_ly` của file trị số.
+```json
+{"ops":[{"op":"dat","ma":"BC_NUTAN","p":[[14900,7600]],"goc":0},{"op":"dat","ma":"BC_CHUONG","p":[[15300,7600]],"goc":0},{"op":"dat","ma":"BC_CHI_THI","p":[[3000,4700],[9000,4700]],"goc":0},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+
+**Bước 6. Dây.** Chia zone trước (LUAT BC-04; người dùng: không quá 25 đầu báo một zone, zone theo khu vực, không lấn sang khu khác). Luật dây: `01_TRI_THUC_VE/ve/bao_chay/day_zone.md`.
+Dây zone `ong` `DAY_BC`: tự lập các đỉnh, mọi đoạn song song X hoặc Y, kẹp tường khoảng 300 mm, qua mọi đầu báo và nút của zone; bắt đầu ở phía gần tủ, `BC_DTCD` ở thiết bị xa tủ nhất. Không dùng `tuyen` `noi_tiep` cho bản nộp: nó nối chéo.
+Đầu báo sang đèn báo phòng: `tuyen` `tia`, mỗi phòng một thao tác, được đi xiên. Chuông đi mạch nguồn riêng (`DAY_NGUON_15`), không nối vào dây zone.
+```json
+{"ops":[{"op":"ong","ma":"DAY_BC","p":[[17000,7300],[14900,7300],[14900,2250],[9000,2250],[3000,2250]]},{"op":"dat","ma":"BC_DTCD","p":[[2600,2250]]},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"tuyen","ma":"DAY_BC","kieu":"tia","p":[[3000,2250]],"den":[3000,4700]},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+Người dùng có mặt ở máy thì đề nghị họ gõ `PCCC_DAYBC` (mỗi zone một lần): lệnh đó tự đi vuông góc và tự đặt điện trở cuối. Chưa có thao tác spec tương ứng.
+
+**Bước 7. Sơ đồ nguyên lý** (hệ thường; hệ địa chỉ chưa có). `dem` của từng zone lấy từ mặt bằng, `toi_da` = số đầu báo tối đa một zone. Mẫu đủ trường: `01_TRI_THUC_VE/vi_du/so_do_bc.json`; cách vẽ: `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`. `p` đặt chỗ trống ngoài mặt bằng.
+```json
+{"ops":[{"op":"so_do","he":"bc","p":[60000,0],"tu":"BC_TT","toi_da":25,"zone":[{"ten":"ZONE 1","kv":"TẦNG 1","dt":120,"dem":{"BC_KHOI":8,"BC_NHIET":2,"BC_NUTAN":1,"BC_CHUONG":1}}]}]}
+```
+
+**Bước 8. Dọn.** Người dùng chốt vị trí đầu báo thì xoá vùng, chỉ trong tầng đó: `{"ops":[{"op":"xoa","l":"PCCC_VUNG","hop":[0,0,30000,15000]}]}`.
+
+Lưu ý khi chạy: một tầng một gói. Hết giờ hoặc báo "đang chạy gói trước" thì CHỜ rồi đọc lại bản vẽ, KHÔNG gửi lại (gói cũ vẫn có thể đang chạy, gửi lại là chồng việc). `loi` khác rỗng: sửa đúng thao tác thứ `i`, gửi riêng nó.
+Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt khi công năng không rõ: hỏi, không tự đặt.
+
+## (b) Bảng soát vùng
+
+| Dấu hiệu | Thường do | Làm gì |
+|---|---|---|
+| Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
+| m² lệch nhãn S= trên bản vẽ quá 1 m² | cầu khép sai chỗ, thiếu tường, nuốt WC | chồng ảnh, tìm cạnh không nằm trên mặt tường, dựng lại phòng đó |
+| Hành lang bị chẻ, không có cửa ở chỗ chẻ | hành lang lệch trục, rộng nối hẹp, vòng quanh khối phòng (máy chưa gộp được) | gộp: xoá các mảnh, vẽ một `net` `PCCC_VUNG` theo mặt tường. Hành lang nối nhau là MỘT vùng kể cả L, T, Z |
+| Hộp kỹ thuật, hộp gen, hộp PCCC nằm trong vùng ("lòi") | máy lấy cách cũ (`cach`:"cu", cách này không biết hộp); hộp to hơn 0,65 × 0,87 m; hộp đứng rời giữa phòng | thử `vung_tu_dong` `"cach":"khoi"` cho riêng phòng đó; vẫn lòi thì vẽ lại, khoét theo mặt ngoài hộp |
+| Cạnh vùng xiên hoặc cắt chéo góc phòng | hatch nổ thành nét, hoặc `doc` cắt còn 12 đỉnh | gọi lại `doc` có `"du_dinh":true` trước, rồi mới kết luận |
+| Một vùng ôm hai phòng có cửa giữa | cửa không nhận ra, tường vẽ một nét | tách bằng hai `net`; người dùng có thể dùng `PCCC_TACHVUNG` |
+| Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
+| Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
+| Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
+| Vùng trùm đúng một ô dấu X lớn (`dong` có `thong_tang=`), trong ô không có thang | người dùng 23/12: "Không rải"; mã đang sửa | xoá vùng theo handle trước bước 2. Ô có thang: giữ một vùng ôm cả ô |
+| `khep_dai` > 0 | cầu dài hơn 6 m | soi từng cầu, nêu cho người dùng |
+| Vùng tràn ra ngoài nhà ở mặt kính | kính vẽ một nét, tường cong có ô cửa | vẽ tay theo mặt trong kính |
+| Vùng rất lớn hoặc hai vùng chồng nhau | tường hở, `hop` ôm cả mặt bằng bên | xoá vùng vừa vẽ, thu `hop`, chạy lại bước 1 |
+
+Không chắc một phòng: khoanh trên ảnh rồi hỏi MỘT câu ngắn, có hình; đừng tả bằng lời. Có luật ở `luat_hien_hanh.md` thì không hỏi lại điều người dùng đã trả lời.
+
+## (c) Khi phải SỬA mã nhận diện
+
+1. Đọc `luat_hien_hanh.md`, rồi `01_TRI_THUC_VE/nhan_dang/train_vung_khoi_cung.md` (các bẫy đã gặp), rồi VIỆC KẾ trong `TIEN_DO.md`. Lời người dùng mới: ghi nguyên văn kèm ngày vào file tri thức TRƯỚC khi viết mã.
+2. Hai lõi, plugin tự chọn theo từng bản vẽ (`RaiTuChon`, `ChonKhoi` trong `Rai.cs`): KHỐI CỨNG (`KhoiCung.cs`, `HopDac.cs`) là chỗ sửa luật; CÁCH CŨ (dò nét, `NhanVung.cs`, `MiengPhong.cs`) giữ nguyên, vì nhiều bản vẽ đã duyệt đang đúng nhờ nó. Không thay lõi, không đưa `TraceBoundary` / `-BOUNDARY` vào lõi (một điểm có lần chạy 25,9 phút, không huỷ được). Không viết luật theo riêng một bản vẽ.
+3. Đo trước và sau, cùng máy, cùng dữ liệu:
+   - `node 07_CAD\04_KIEM_THU\cong_vung.cjs` từ gốc repo (≈ 90 giây; chấm theo cách máy tự chọn, đúng cái người dùng nhận; `--cach khoi` để ép khối cứng): nhóm `duyet` không được LỖI. `--dll <file>` để chấm bản build thử; `--ghi_chup` chỉ khi người dùng đã xem ảnh và chấp nhận. Không chỉnh ngưỡng hay đáp án cho khớp máy.
+   - `04_KIEM_THU\chay_thu.ps1`: không thêm lỗi so với số mới nhất trong `TIEN_DO.md`; `04_KIEM_THU\thu_mcp.ps1`: `TAT CA DAT`; `thu_gui.ps1` chỉ khi sửa giao diện và không có AutoCAD đang mở.
+   - Đầu báo kỹ sư đã đặt phải rơi vào đúng một vùng: `../12_KET_QUA/KHOI_CUNG_12_12/moc_T3/do_tang.py` (chỉ có trên máy này, không commit).
+   - Sửa phần góc chữ L: bấm hai điểm hành lang trường học [230000,107000] và [240000,107000], phải không ra vùng.
+4. Ca thử mới phải ĐỎ khi bỏ đúng điểm vừa sửa. Thử thêm hình xoay, lật, đổi thứ tự vẽ: đã có lỗi chỉ lộ khi đổi hướng.
+5. Bẫy công cụ: trước khi chạy accoreconsole bằng tay phải bật nền `04_KIEM_THU/canh_may.ps1` (23/12 máy màn hình xanh vì accoreconsole kẹt ở chỗ hỏi điểm, bíp tới hết RAM); mỗi lúc MỘT accoreconsole trên cả máy; build, NETLOAD chỉ trong `C:\TKPCCC_THU` (thư mục tin cậy, Claude không tự đổi thiết lập này); gọi accoreconsole bằng PowerShell, không bằng Git Bash; log ghi bằng `*>` là UTF-16 nên `grep` không đọc được; chỉ in số đếm và dòng lệch.
+6. Nhiều phiên dùng chung cây: agent viết mã NGOÀI cây, nộp bản vá; không stash, không reset, không commit file của phiên khác. Viết mã: agent `cad-lap-trinh`; cuối mốc: `cad-review` bằng agent mới. Quá hai vòng sửa vẫn còn lỗi chặn thì dừng, hỏi người dùng.
+7. Đổi hành vi thao tác spec thì sửa `01_TRI_THUC_VE/TU_VUNG.md`, dòng tương ứng ở `luat_hien_hanh.md` và skill này trong cùng commit.
+
+## (d) Cần gì đọc tệp nào
+
+| Cần | Đọc |
+|---|---|
+| Cú pháp thao tác | `01_TRI_THUC_VE/TU_VUNG.md`, đúng dòng `rai_phong`, `rai`, `vung_tu_dong`, `tuyen`, `so_do` |
+| Luật vùng, luật nào đã bỏ | `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md`; nguyên văn ở `phong_vung.md` mục "GIAN PHÒNG = KHỐI CỨNG", `cua_thang_khu.md` mục "Thang, giếng, lỗ thông tầng" (cùng thư mục) |
+| Cách rải trong vùng, dim | `01_TRI_THUC_VE/ve/bao_chay/rai_dau_bao.md` |
+| Cách kỹ sư thật rải từng loại phòng | `01_TRI_THUC_VE/mau/hoc-cach-rai-khach-san.md` |
+| Trị số, căn cứ | `02_LUAT_VE/LUAT.md` dòng BC-01 đến BC-05 (trỏ tới `../01_TRI_THUC/07_BAO_CHAY/`) |
+| Vẽ nền, trục, tường, sprinkler, việc CAD chung | skill `tkpccc-ve-cad` |
+| Build, thêm thao tác, bộ thử | skill `tkpccc-cad-console` |
+| Mã | nhận vùng `07_KIEN_TRUC/cad/KhoiCung.cs`, `HopDac.cs`, `NhanVung.cs`, `ThietBiWc.cs`, `MiengPhong.cs`, `SanTamCap.cs`; rải `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`; dây `09_PCCC/02_BAO_CHAY/cad/DayBc.cs`; sơ đồ `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` |

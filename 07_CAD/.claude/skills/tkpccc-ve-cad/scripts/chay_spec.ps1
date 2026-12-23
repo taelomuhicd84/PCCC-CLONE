@@ -29,6 +29,7 @@ if (Test-Path -LiteralPath $Dwg) {
   $kb = @('INSUNITS', '4', 'NETLOAD', "`"$DLL`"", '_.SAVEAS', '2018', "`"$dwgT`"", 'PCCC_SPEC', $specT, '_.QSAVE'); $mo = ''
 }
 $kb -join "`r`n" | Set-Content -Encoding ascii "$T\kb.scr"
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$GOC\07_CAD\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`""  # accoreconsole ket o cho hoi diem lam het RAM (23/12)
 $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "$mo/s `"$T\kb.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb.out.txt"
 if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; throw "accoreconsole qua 5 phut: $T\kb.out.txt" }
 if (-not (Test-Path "$T\spec.kq.json")) { throw "PCCC_SPEC khong ghi ket qua, xem $T\kb.out.txt" }

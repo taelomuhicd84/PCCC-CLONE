@@ -1,6 +1,6 @@
 # 07_CAD/01_TRI_THUC_VE/ve — VẼ lại / vẽ mới trong AutoCAD
 
-Cú pháp thao tác spec: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md`. Nhận dạng bản gốc trước khi vẽ: `07_CAD/01_TRI_THUC_VE/nhan_dang/`. Quy trình từng bước (PDF -> bản vẽ, rải, đi dây): skill `07_CAD/.claude/skills/tkpccc-ve-cad/SKILL.md`.
+Cú pháp thao tác spec: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md`. Nhận dạng bản gốc trước khi vẽ: `07_CAD/01_TRI_THUC_VE/nhan_dang/`. Quy trình từng bước (PDF -> bản vẽ, rải, đi dây): skill `07_CAD/.claude/skills/tkpccc-ve-cad/SKILL.md`, riêng báo cháy skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`.
 
 | File | Nội dung |
 |---|---|

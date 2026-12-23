@@ -1,6 +1,6 @@
 # Rải đầu báo cháy (khói, nhiệt) trong vùng
 
-Mã: `LuoiVung`, `DoiVao`, `PhuKin`, `KtLuoi` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`); thao tác `rai` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`), lệnh `PCCC_RAI`. Vùng: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md`.
+Mã: `LuoiVung`, `DoiVao`, `PhuKin`, `CatNgang` (`07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs`), dim `KtLuoi` (`07_CAD/08_KICH_THUOC/cad/DimRai.cs`); thao tác `rai` (`07_CAD/01_TRI_THUC_VE/TU_VUNG.md`), lệnh `PCCC_RAI`. Vùng: `07_CAD/01_TRI_THUC_VE/nhan_dang/phong_vung.md`.
 
 ## Trị số
 - Đầu báo khói, nhiệt (`BC_KHOI`, `BC_KHOI_TRAN`, `BC_NHIET`): theo TCVN 7568-14:2025, trị số + nguyên văn ở `03_DU_LIEU/khoang_cach_rai.json` gốc repo (một chỗ duy nhất).
@@ -22,6 +22,23 @@ Mã: `LuoiVung`, `DoiVao`, `PhuKin`, `KtLuoi` (`07_CAD/09_PCCC/01_RAI_THIET_BI/c
   lẫn thao tác `rai`; in `manh=N`): vùng đặc < 70 % hộp bao thì cắt thẳng theo trục qua đỉnh lõm (cạnh kề ≥ 0,5 m), chọn đường cắt làm mảnh đặc nhất,
   hoà thì giữ dải dài nhất liền (hành lang chính không bị cắt); mảnh ≥ 90 % hộp hoặc < 8 m² thì thôi. Phòng khấc WC (đặc 80–90 %) vẫn một lưới.
   Test E32. Cùng ngày: dim của thao tác `rai` `kt`:true gán kiểu như `PCCC_RAI` (mặc định bản vẽ rồi gán kiểu): trước hiện "3150.0000".
+- CẮT DẢI KHI RẢI (người dùng 22/12: "Các vùng hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha"; mã 23/12 `CatNgang`, thay cách chọn đường cắt theo độ đặc của 25/11). Hành lang chữ L, T, Z,
+  chữ thập là MỘT vùng `PCCC_VUNG`; chỉ lúc rải mới cắt thành dải thẳng, mỗi dải một hàng giữa bề rộng:
+  - mỗi góc lõm một đường cắt, ô giao thuộc đoạn DÀI hơn: hàng chính chạy suốt qua ngã ba (Hoàng Gia T3 hành lang dưới 14,85 m: 2475 | 4950 | 4950 | 2475, hai bên 600 | 600; trước 3074 | 6100 | 3075,
+    ngách phải thêm một đầu). Quá nửa đoạn đó nằm trong ô giao thì đó là phòng: giữ nguyên phòng, cắt nhánh ở miệng (sảnh Hoàng Gia T5);
+  - hai đoạn so le nối qua cổ hẹp hơn 0,8 bề rộng: cắt ở cổ. Hốc sâu dưới 1,5 m mở hết bề rộng: gộp vào đoạn kề (hành lang tới 3 m chỉ gộp khi hàng giữa phủ tới đáy hốc);
+  - toạ độ lệch tới 2 mm dồn làm một trước khi cắt; mảnh dưới 1 m² nhập lại mảnh bên. Các số 0,8; quá nửa; 1,5 m do MÁY đặt, không phải trị số quy chuẩn;
+  - hệ quả đã nhận: Karaoke 123 T1 hành lang vòng 116,83 m² rải 8 đầu khói thay 7 (dải trên nay 31,8 m, dài hơn 3 × 10,2).
+  Chưa làm: hành lang vòng khép kín quanh khối phòng (viền tự chạm) vẫn một lưới lệch hàng; vùng xiên chưa thử.
+- NGƯỜI DÙNG 22/12 (Hoàng Gia tầng 3): "Nhưng mà tôi thắc mắc là bạn có rải được không. Thử test rải đầu báo theo tiêu chuẩn tôi xem." Chỗ đặt sau lưới và phủ kín
+  (`DoiHang`, `CanGiua`, `PhanPhong` trong `Rai.cs`; chỉ khi rải theo trị số tiêu chuẩn, không có `buoc`, `dt`, `le`, `theo_hang`; vùng tới 16 đầu):
+  - Hàng hụt một dải hẹp thì DỜI TRỌN HÀNG (cột), không bù một đầu sát tường: sảnh chữ L 86 m² hàng dưới hụt 225 mm, trước bù đầu thứ tư cách tường 0,3 m
+    (và cách đầu kề 7,43 m > 7,2 m); nay hàng dưới về giữa khúc trái (3200 | 3200), 3 đầu phủ kín.
+  - Đầu lẻ (không chung hàng, cột) đứng GIỮA PHẦN PHÒNG chứa nó, không phải giữa hộp bao: phòng khấc WC ở giữa phần phòng, nhánh vào phòng 1,4–1,5 m ở giữa bề rộng
+    nhánh (700 | 700, trước cách tường 300–500). Tới giữa mà hở góc ngách thì dừng ở chỗ xa nhất còn phủ. Kỹ sư đặt y vậy: phòng 15,6; 16,9; 17 trùng đầu của kỹ sư 1–3 mm
+    (trước lệch 850 mm).
+  - Hành lang một hàng mà rộng hẹp khác nhau: hàng vẫn THẲNG, đi giữa bề rộng của số đầu nhiều nhất, hoà thì giữa khúc hẹp (hành lang dọc 1,5 m / 1,2 m: 600 | 600, trước 450 | 750).
+- Kiểm đầu báo đã rải theo tiêu chuẩn, đo trong vùng không xuyên tường: `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/rai/kiem_rai.py <thư mục kết quả> <tên>` (chỉ có trên máy này).
 
 ## Khoang dầm (trần hở)
 - Loại trần, cách đọc dầm: `07_CAD/01_TRI_THUC_VE/nhan_dang/dam_khoang.md`.
@@ -33,6 +50,8 @@ Mã: `LuoiVung`, `DoiVao`, `PhuKin`, `KtLuoi` (`07_CAD/09_PCCC/01_RAI_THIET_BI/c
 - Ngang: MỘT chuỗi cho các thiết bị chung tập cột x (tường → TB → … → tường); hàng khác cùng các x đó không dim lại. Dọc: MỘT chuỗi trên một cột.
 - Đường dim đặt gần hàng / cột thiết bị (ngay trên hàng đầu tiên, sát cột), không đẩy ra xa ngoài mép công trình.
 - Chỉ thiết bị lệch lưới mới dim thêm: tới tường gần nhất và tới cột thiết bị gần nhất. Áp cả `kt_chuoi`, `PCCC_ADIM`.
+- Đoạn dim ngắn (600 | 600, 700 | 700, 575 | 575): số luôn nằm giữa đoạn của nó (`Dimtix`), AutoCAD không được đẩy ra ngoài đè số đoạn kề. Phòng nhỏ, nhánh hẹp mà số chuỗi
+  đứng đè số chuỗi ngang thì đổi phía chuỗi (`SoDe` trong `DimRai.cs`); hoà thì giữ phía tránh cột như cũ (23/12).
 - NGƯỜI DÙNG 23/11 (Karaoke 123 tầng 2, ảnh `12_KET_QUA/HOC_BAO_CHAY/anh/k4t2_nguoidung_23_11.png`: dấu X xanh lá = bác bỏ, dấu ✓ = đúng):
   hành lang hẹp vừa đủ MỘT hàng đầu báo thì đặt hàng đó ĐÚNG GIỮA bề rộng hành lang; dim ngang (tường – đầu báo – tường, vd 900 | 900) CHỈ MỘT LẦN cho
   cả hành lang (✓ ở hành lang trên), không lặp ở từng đầu báo; dọc hành lang giữ một chuỗi. Không để số dim đè lên nhau; không đặt đường dim / số dim
