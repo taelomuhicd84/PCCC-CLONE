@@ -53,6 +53,21 @@ bề ngang một trang A4), bỏ đường dẫn máy cũ lưu trong file.
 
 Đối chứng (Excel và tính riêng ngoài Excel bằng nhau): chưa có phụ kiện U47 = 499,30 Pa; 2 co cong ở đoạn đầu 658,43 Pa; thêm 1 co vát 1 105,51 Pa, V49 báo "KHÔNG ĐỦ".
 
+## Hệ số phụ kiện đã tra (23/12, khi áp bảng cho công trình đầu tiên)
+"ASHRAE" ở đây là phụ lục Fitting Loss Coefficients của sách Principles of HVAC, 9th Ed. (https://xp20.ashrae.org/SupplementalFiles/PHVAC9/Fitting_Loss_Coefficients.pdf); đã xem ảnh trang.
+| Phụ kiện | Co | Nguồn |
+|---|---|---|
+| Hợp lưu 90° tại miệng hút gắn trên ống, tính cho ống chính, theo áp động sau hợp lưu | 0,53 khi miệng góp 1/2 lưu lượng; 0,41 khi góp 1/3 | ASHRAE 5-3, bảng Main (tê ống tròn, As = Ac) |
+| Khí rẽ vào đầu ống tại miệng cuối | 1,1 | ASHRAE 5-3, bảng Branch, Qb/Qc = 1, Ab/Ac = 1 |
+| Côn chữ nhật sang tròn, vào quạt | 0,11 theo áp động phía tròn | ASHRAE 4-6, Re = 10^5, L/D = 1 |
+| Côn tròn sang chữ nhật, ra quạt | 0,33 theo áp động phía tròn (mức trên) | ASHRAE 4-5, 45°, A1/Ao = 2 là nhỏ nhất của bảng |
+| Xả thẳng ra trời | 1,0 | ASHRAE 2-1, vận tốc đều |
+| Van chặn lửa 400x200, mở hết | 1,041 | Mandik FDMA, TPM 018/01, bảng 11.1.1 |
+
+- Côn: đổi về áp động của ống thì nhân Co với (A ống / A cổ quạt)².
+- Miệng hút 400x200 ở 667 m³/h: khoảng 18 Pa khi OBD mở hết, 45 Pa khi mở một nửa (Grada G-170); khoảng 31 Pa (Holyoake RL25, không ghi có OBD). Mức 30 Pa của mẫu dùng tạm được.
+- Tuyến ít hơn 11 đoạn ống: chép A43:V43 đè lên các dòng ống thừa để làm dòng phụ kiện, khỏi xoá hay chèn dòng.
+
 ## Còn chờ người dùng trước khi làm plugin
 1. Số lượng và loại co, tê, côn trên tuyến bất lợi nhất: chưa điền thì tổng 499,30 Pa còn thiếu phần này.
 2. Tính theo khí tiêu chuẩn (1,204 kg/m³, `Re = 66,4·Dh·V`) như mẫu hay theo nhiệt độ khói. Giữ như mẫu thì G phải là lưu lượng thể tích ở nhiệt độ khói (cùng file C2, mục HK9).
