@@ -9,6 +9,7 @@ $G19 = Split-Path -Parent $PSScriptRoot
 $T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
+$LUONG_MAX = 1500
 
 function Kiem([bool]$ok, [string]$ca, [string]$chi) {
   if ($ok) { Write-Host "DAT   $ca" } else { Write-Host "LOI   $ca ($chi)"; $script:loi++ }
@@ -39,7 +40,13 @@ function Chay([string]$ten, [string[]]$dong, [string]$mongLoi = '') {
   ($scr -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
   $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru `
     -RedirectStandardOutput "$T\$ten.out.txt"
-  if (-not $p.WaitForExit(300000)) { Stop-Process -Id $p.Id -Force; Write-Host "LOI   $ten (accoreconsole qua 5 phut: $T\$ten.out.txt)"; $script:loi++; return @() }
+  # Het kich ban ma con dau nhac thi accoreconsole keu bip lien tuc, moi tieng them mot luong taskhostw: 23/12 da lam sap may (12 giay an 2,4 GB) => dung som
+  $han = (Get-Date).AddMinutes(5); $vi = ''
+  while (-not $vi -and -not $p.WaitForExit(500)) {
+    $luong = (Get-Process taskhostw -ErrorAction SilentlyContinue | ForEach-Object { $_.Threads.Count } | Measure-Object -Maximum).Maximum
+    if ($luong -gt $LUONG_MAX) { $vi = "taskhostw $luong luong, kich ban thieu cau tra loi?" } elseif ((Get-Date) -gt $han) { $vi = 'qua 5 phut' }
+  }
+  if ($vi) { Stop-Process -Id $p.Id -Force; Write-Host "LOI   $ten (accoreconsole ${vi}: $T\$ten.out.txt)"; $script:loi++; return @() }
   $out = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$ten.out.txt")) -replace "`0", ''
   $sai = @($out -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L.i: ' -or $_ -match '\[THU\] LOI' })
   if ($mongLoi) {

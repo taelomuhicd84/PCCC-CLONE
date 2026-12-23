@@ -1,4 +1,4 @@
-// Chay bo quet: <exe> <kieu> <hat dau> <hat cuoi> [them]. Bang kieu: ../../REVIEW_THUY_LUC.md muc 5.
+// Chay bo quet: <exe> <kieu> <hat dau> <hat cuoi> [them]; <exe> <ten ham> [tham so...] goi thang ham do. Bang kieu: ../../REVIEW_THUY_LUC.md muc 5; ca bo: quet_het.sh.
 using T = Thu10_MangOng;
 public static class QMain
 {
@@ -6,6 +6,13 @@ public static class QMain
     {
         System.Console.OutputEncoding = new System.Text.UTF8Encoding(false);
         System.Diagnostics.Stopwatch sw = System.Diagnostics.Stopwatch.StartNew();
+        System.Reflection.MethodInfo ham = typeof(T).GetMethod(a[0], System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+        if (ham != null)
+        {
+            System.Reflection.ParameterInfo[] p = ham.GetParameters(); object[] ts = new object[p.Length];
+            for (int i = 0; i < p.Length; i++) ts[i] = System.Convert.ChangeType(a[i + 1], p[i].ParameterType, System.Globalization.CultureInfo.InvariantCulture);
+            ham.Invoke(null, ts); System.Console.WriteLine(sw.Elapsed.TotalSeconds.ToString("0.0") + " s"); return 0;
+        }
         int tu = int.Parse(a[1]), den = int.Parse(a[2]); double them = a.Length > 3 ? double.Parse(a[3], System.Globalization.CultureInfo.InvariantCulture) : 0;
         switch (a[0])
         {
