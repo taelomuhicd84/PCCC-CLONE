@@ -63,7 +63,7 @@ public static partial class ThuTrangTl
     static void Kt(string ten, bool dat, string thay) { if (!dat) loiSo++; Console.WriteLine((dat ? "DAT  " : "LOI  ") + ten + (dat ? "" : "  << " + thay)); }
     static string Tt() { return F<Label>("trangThai").Text; }
     static int Hang(DataGridView g, int cot, string chu) { for (int i = 0; i < g.Rows.Count; i++) if (Convert.ToString(g.Rows[i].Cells[cot].Value) == chu) return i; return -1; }
-    /// Tham số "tl" / "aq": chỉ trang 10 / trang 16 và cửa sổ; bỏ trống = cả hai.
+    /// Tham số "tl" / "aq" / "xem": chỉ trang 10 / trang 16 và cửa sổ / nhìn được mọi trang (ThuTrangXem.cs); bỏ trống = tất cả.
     public static int Main(string[] a)
     {
         chi = a.Length > 0 ? a[0] : "";
@@ -76,7 +76,7 @@ public static partial class ThuTrangTl
     {
         Console.OutputEncoding = new UTF8Encoding(false); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start(); Bang7336.Nap(null);
-        if (chi != "aq") ChayTl(); if (chi != "tl") ChayAq();
+        if (chi == "" || chi == "tl") ChayTl(); if (chi == "" || chi == "aq") ChayAq(); if (chi == "" || chi == "xem") ChayXem();
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
     static void ChayTl()
@@ -140,5 +140,5 @@ public static partial class ThuTrangTl
         Lenh.LuuTenKhac = true; tr.MoLai(); Bom(); Kt("Luu ten khac: khong bao ban ve khac, phien theo ten moi", !Tt().Contains("BẢN VẼ KHÁC") && PhienThuyLuc.BanVe == "b.dwg", Tt() + PhienThuyLuc.BanVe); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chay", h == "khong hop thoai" && Kq().StartsWith("PB"), h + Kq());
         f.Close();
     }
-    static int GiaoDienLenh() { return ((List<string>)typeof(TrangThuyLuc).Assembly.GetType("TKPCCC.GiaoDien").GetField("Lenh").GetValue(null)).Count; }
+    static int GiaoDienLenh() { return Autodesk.AutoCAD.ApplicationServices.Document.Gui.Count; }
 }

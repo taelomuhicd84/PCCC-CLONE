@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace TKPCCC.TinhToan
@@ -19,6 +20,7 @@ namespace TKPCCC.TinhToan
         readonly DataGridView g;
         readonly ToolTip goiY = new ToolTip();
         List<ThamSo> ds = new List<ThamSo>();
+        bool dangVe; // VeDong đang gán ô: không phải người dùng sửa (Nap gọi trước khi có cửa sổ thì BeginInvoke ném lỗi)
 
         public LuoiThamSo()
         {
@@ -43,7 +45,7 @@ namespace TKPCCC.TinhToan
             };
             g.CellValueChanged += delegate(object s, DataGridViewCellEventArgs e)
             {
-                if (e.RowIndex >= 0 && e.ColumnIndex == C_GT && g.Rows[e.RowIndex].Cells[C_GT] is DataGridViewComboBoxCell) SauSua(s, e);
+                if (!dangVe && e.RowIndex >= 0 && e.ColumnIndex == C_GT && g.Rows[e.RowIndex].Cells[C_GT] is DataGridViewComboBoxCell) SauSua(s, e);
             };
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; }; // giá trị lạ trong hộp chọn: không hộp lỗi
             g.CellContentClick += delegate(object s, DataGridViewCellEventArgs e)
@@ -107,10 +109,13 @@ namespace TKPCCC.TinhToan
             ThamSo ts = (ThamSo)r.Tag;
             DataGridViewComboBoxCell cb = r.Cells[C_GT] as DataGridViewComboBoxCell;
             if (cb != null && !string.IsNullOrEmpty(ts.GiaTri) && !cb.Items.Contains(ts.GiaTri)) cb.Items.Add(ts.GiaTri);
-            if (!Equals(r.Cells[C_GT].Value, ts.GiaTri)) r.Cells[C_GT].Value = ts.GiaTri;
+            dangVe = true;
+            try { if (!Equals(r.Cells[C_GT].Value, ts.GiaTri)) r.Cells[C_GT].Value = ts.GiaTri; }
+            finally { dangVe = false; }
             r.Cells[C_TEN].Value = ts.Ten;
             r.Cells[C_KH].Value = ts.KyHieu;
-            r.Cells[C_DV].Value = ts.DonVi;
+            ThamSo dv = (ts.DonVi ?? "").StartsWith("theo ", StringComparison.Ordinal) ? ds.Find(x => x != null && x.Ma == ts.DonVi.Substring(5)) : null; // "theo TL_K_DV": hiện đơn vị đang chọn ở ô đó
+            r.Cells[C_DV].Value = dv == null ? ts.DonVi : dv.GiaTri;
             r.Cells[C_NGUON].Value = ThuyetMinhHtml.ChuNguon(ts.Nguon);
             r.Cells[C_GT].ReadOnly = ts.ChiDoc;
             Color nen;
@@ -128,6 +133,7 @@ namespace TKPCCC.TinhToan
             if (ngoai.Length > 0) tip = ngoai + "\n" + tip;
             if (!double.IsNaN(ts.Min) || !double.IsNaN(ts.Max))
                 tip += "\nMiền hợp lệ: [" + (double.IsNaN(ts.Min) ? "-∞" : SoVn.VietGon(ts.Min, 6)) + "; " + (double.IsNaN(ts.Max) ? "+∞" : SoVn.VietGon(ts.Max, 6)) + "]";
+            tip = DeDoc(ds, tip);
             r.Cells[C_GT].ToolTipText = tip.Trim();
             r.Cells[C_TEN].ToolTipText = tip.Trim();
             r.Cells[C_NGUON].ToolTipText = string.IsNullOrEmpty(ts.CanCu) ? "" : "Căn cứ: " + ts.CanCu;
@@ -160,9 +166,20 @@ namespace TKPCCC.TinhToan
             BeginInvoke((MethodInvoker)delegate
             {
                 if (IsDisposed) return;
-                VeDong(r);
+                LamMoi(); // cả lưới: dòng khác có thể hiện đơn vị theo ô vừa đổi
                 Action<ThamSo> h = DaSua;
                 if (h != null) GiaoDien.An(delegate { h(ts); });
+            });
+        }
+
+        /// Câu của lõi tính kèm mã ô: "(TL_K)" bỏ, "TL_K" đứng trong câu thay bằng tên ô.
+        public static string DeDoc(List<ThamSo> ds, string s)
+        {
+            return Regex.Replace(s ?? "", @"\s*\(T[LS]_[A-Z0-9_]+\)|\bT[LS]_[A-Z0-9_]+", delegate(Match m)
+            {
+                if (m.Value[0] != 'T') return "";
+                ThamSo t = ds == null ? null : ds.Find(x => x != null && x.Ma == m.Value);
+                return t == null ? m.Value : "ô \"" + t.Ten + "\"";
             });
         }
 

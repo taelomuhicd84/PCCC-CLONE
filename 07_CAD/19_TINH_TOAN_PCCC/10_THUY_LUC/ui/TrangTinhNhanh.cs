@@ -12,7 +12,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public class TrangTinhNhanh : UserControl
     {
-        const string DAI_GHI_CHU = "Tính nhanh theo thuật toán lõi web (Excel mẫu). Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
+        const string DAI_GHI_CHU = "Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
         const int SO_HANG_TOI_DA = 8;  // như web chonSoDau(sl, soHangToiDa = 8)
         const int C_NHAN = 0, C_DN = 1, C_L = 2, C_KT = 3, C_CA = 4, C_HOI = 5;
         static readonly Color NEN_LOI = Color.FromArgb(255, 170, 170);
@@ -23,6 +23,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly TextBox tomTat = new TextBox();
         readonly LuoiKetQua luoiKq = new LuoiKetQua();
         readonly TabControl the = new TabControl();
+        readonly ToolTip goiY = new ToolTip();
         TabPage theKq;
         string fileMd;
         TsSoLieu slCuoi; TsKetQua kqCuoi;
@@ -33,18 +34,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             fileMd = CuaSoTinhToan.FileTriThuc("10");
 
             Label ghiChu = new Label();
-            ghiChu.Dock = DockStyle.Top;
-            ghiChu.Height = 54;
+            ghiChu.AutoSize = true;
             ghiChu.Padding = new Padding(6, 2, 6, 2);
             ghiChu.BackColor = Color.FromArgb(255, 243, 205);
             ghiChu.ForeColor = Color.Black;
-            ghiChu.Text = DAI_GHI_CHU;
+            ghiChu.Text = "Tính nhanh theo thuật toán lõi web (Excel mẫu); có vài điểm khác web, rê chuột vào đây để đọc.";
+            goiY.AutoPopDelay = 30000;
+            goiY.SetToolTip(ghiChu, LuoiThamSo.DeDoc(ds, DAI_GHI_CHU).Replace(". ", ".\n"));
 
-            FlowLayoutPanel nut = new FlowLayoutPanel();
-            nut.Dock = DockStyle.Top;
-            nut.Height = 34;
-            nut.WrapContents = false;
-            nut.AutoScroll = true;
+            FlowLayoutPanel nut = CuaSoTinhToan.Dai();
             Nut(nut, "Tính", delegate { Tinh(); });
             Nut(nut, "q1 đạt Qmin", Q1DatQmin);
             Nut(nut, "Tối ưu DN", ToiUuDn);
@@ -69,10 +67,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             tomTat.ReadOnly = true;
             tomTat.ScrollBars = ScrollBars.Vertical;
             tomTat.Dock = DockStyle.Top;
-            tomTat.Height = 150;
+            tomTat.Height = 130;
             tomTat.Font = GiaoDien.Chu;
+            tomTat.BackColor = GiaoDien.The; // ô chỉ đọc mặc định nền hệ thống (sáng)
+            tomTat.ForeColor = GiaoDien.ChuDam;
             tomTat.Text = "Nhập số liệu bên trái + các đoạn, rồi bấm Tính.";
-            theKq = new TabPage("Kết quả");
+            theKq = CuaSoTinhToan.The("Kết quả");
             luoiKq.Dock = DockStyle.Fill;
             theKq.Controls.Add(luoiKq);
             theKq.Controls.Add(tomTat);
@@ -85,7 +85,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             chia.Panel2.Controls.Add(the);
             Controls.Add(chia);
             Controls.Add(nut);
-            Controls.Add(ghiChu);
+            Controls.Add(CuaSoTinhToan.Dai(ghiChu));
             Load += delegate { if (chia.Width > 500) chia.SplitterDistance = chia.Width * 45 / 100; };
         }
 
@@ -101,7 +101,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void The(DataGridView g, string ten)
         {
-            TabPage p = new TabPage(ten);
+            TabPage p = CuaSoTinhToan.The(ten);
             p.Controls.Add(g);
             the.TabPages.Add(p);
         }
@@ -110,6 +110,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         DataGridView LuoiDoan(string maLuoi)
         {
             DataGridView g = GiaoDien.Bang();
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             g.Tag = maLuoi;
             g.AllowUserToAddRows = true;
             g.AllowUserToDeleteRows = true;
@@ -130,7 +131,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             g.CellEndEdit += delegate(object s, DataGridViewCellEventArgs e) { if (e.RowIndex >= 0) KiemO(g, g.Rows[e.RowIndex], e.ColumnIndex); };
             g.CellContentClick += delegate(object s, DataGridViewCellEventArgs e)
             {
-                if (e.RowIndex >= 0 && e.ColumnIndex == C_HOI) GiaoDien.An(delegate { LuoiThamSo.NutHoi(fileMd, maLuoi, "Lưới đoạn " + maLuoi); });
+                if (e.RowIndex >= 0 && e.ColumnIndex == C_HOI) GiaoDien.An(delegate { LuoiThamSo.NutHoi(fileMd, maLuoi, "Lưới đoạn ống"); });
             };
             g.ColumnHeaderMouseClick += delegate(object s, DataGridViewCellMouseEventArgs e)
             {
@@ -223,8 +224,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void BaoLoi(string dau, List<string> loi)
         {
             StringBuilder sb = new StringBuilder(dau);
-            foreach (string l in loi) sb.Append("\r\n  • ").Append(l);
-            tomTat.ForeColor = Color.DarkRed;
+            foreach (string l in loi) sb.Append("\r\n  • ").Append(LuoiThamSo.DeDoc(ds, l));
+            tomTat.ForeColor = GiaoDien.Do;
             tomTat.Text = sb.ToString();
             the.SelectedTab = theKq;
         }
@@ -264,9 +265,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (kq.CanhBao.Count > 0)
             {
                 sb.Append("Cảnh báo:");
-                foreach (string c in kq.CanhBao) sb.Append("\r\n  • ").Append(c);
+                foreach (string c in kq.CanhBao) sb.Append("\r\n  • ").Append(LuoiThamSo.DeDoc(ds, c));
             }
-            tomTat.ForeColor = kq.Dat ? GiaoDien.ChuDam : Color.DarkRed;
+            tomTat.ForeColor = kq.Dat ? GiaoDien.ChuDam : GiaoDien.Do;
             tomTat.Text = sb.ToString();
             SoTinh so = TrinhBayTs.Tao(sl, kq, null);
             luoiKq.Nap(so.Bang, so.Kiem);

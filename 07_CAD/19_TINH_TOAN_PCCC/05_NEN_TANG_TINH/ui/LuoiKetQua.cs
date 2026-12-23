@@ -18,6 +18,7 @@ namespace TKPCCC.TinhToan
         public LuoiKetQua()
         {
             the.Dock = DockStyle.Fill;
+            the.Visible = false; // chưa có bảng: bộ thẻ trống là một mảng sáng ở kiểu tối
             Controls.Add(the);
             Dock = DockStyle.Fill;
         }
@@ -73,6 +74,7 @@ namespace TKPCCC.TinhToan
                     Them(g, ten);
                 }
             if (cu.SelectedIndex > 0 && cu.SelectedIndex < the.TabPages.Count) the.SelectedIndex = cu.SelectedIndex;
+            the.Visible = the.TabPages.Count > 0;
             Controls.Add(the);
             Controls.Remove(cu);
             cu.Dispose();
@@ -125,7 +127,7 @@ namespace TKPCCC.TinhToan
 
         void Them(DataGridView g, string ten)
         {
-            TabPage p = new TabPage(ten);
+            TabPage p = CuaSoTinhToan.The(ten);
             p.Controls.Add(g);
             the.TabPages.Add(p);
         }
