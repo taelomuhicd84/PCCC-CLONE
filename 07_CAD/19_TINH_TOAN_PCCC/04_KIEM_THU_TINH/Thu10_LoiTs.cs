@@ -619,6 +619,21 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<string> khongMien = new List<string>();
             foreach (ThamSo t in ds) if (t.LuaChon == null && t.Kiem == null && (double.IsNaN(t.Min) || double.IsNaN(t.Max))) khongMien.Add(t.Ma); // TL_K: miền xét sau khi đổi đơn vị (Kiem)
             k.Dung("P-TL mọi ô số có Min/Max hoặc phép kiểm riêng", khongMien.Count == 0, Noi(khongMien));
+            // nút ? hiện chính bảng này: cột Miền phải đúng Min … Max của ô, hộp chọn thì không ghi miền số
+            Dictionary<string, string> mien = new Dictionary<string, string>();
+            foreach (string dong in TimDuLieu.DocChu(TimDuLieu.FileTriThuc("10_THUY_LUC.md")).Split('\n'))
+            {
+                string[] o = dong.Split('|');
+                if (o.Length >= 10 && (o[1].Trim().StartsWith("TL_") || o[1].Trim().StartsWith("TS_")) && !mien.ContainsKey(o[1].Trim())) mien[o[1].Trim()] = o[o.Length - 3].Trim();
+            }
+            List<string> lechMien = new List<string>(); List<ThamSo> moi = new List<ThamSo>(ds); moi.AddRange(ThamSoTs.TaoMacDinh());
+            foreach (ThamSo t in moi)
+            {
+                string o; if (!mien.TryGetValue(t.Ma, out o)) { lechMien.Add(t.Ma + ": không có trong bảng"); continue; }
+                string can = t.Kiem != null ? "1…30 (dạng lõi)" : double.IsNaN(t.Min) ? "" : SoVn.VietGon(t.Min, 3).Replace('-', '−') + "…" + SoVn.VietGon(t.Max, 3).Replace(".", " ");
+                if (can == "" ? Regex.IsMatch(o, @"\d…\d") : o.Replace("\u00a0", " ") != can && !(t.LuaChon == null && o.StartsWith(can + " ("))) lechMien.Add(t.Ma + ": bảng \"" + o + "\", mã \"" + can + "\"");
+            }
+            k.Dung("P-TL P-TS cột Miền của 10_THUY_LUC.md đúng Min … Max trong mã (" + moi.Count + " tham số)", lechMien.Count == 0 && mien.Count > 90, Noi(lechMien));
             k.Chu("P-TL TL_HONG_CAO_VAN mặc định 1,2 (H.2.12)", ThamSoTl.Tim(ds, "TL_HONG_CAO_VAN").GiaTri, "1,2");
             List<string> loi = new List<string>();
             ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi);

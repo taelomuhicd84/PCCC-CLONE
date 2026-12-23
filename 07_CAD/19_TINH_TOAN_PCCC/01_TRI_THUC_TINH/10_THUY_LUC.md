@@ -39,19 +39,24 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 - **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc đúng `PCCC_ONG`; layer khác thì tên phải có một TỪ TRỌN ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON).
   Xét trước: tên có từ GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO (`quet.layer_ong_bo`) ⇒ không phải ống. `PCCC_ONG_<chữ khác DN>` (vd `PCCC_ONG_SPK` của bản vẽ cũ) cũng không
   phải ống ⇒ CẢNH BÁO kèm số nét bị bỏ. Đọc Line, Polyline, Arc (cung tính theo độ dài cung).
-- **DN** ưu tiên: tên layer > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu (thẻ Đoạn ống / `PCCC_TT_GAN` Dn).
+- **DN** ưu tiên: sửa tay ở thẻ **Đoạn ống** (giữ khi quét lại cùng bản vẽ; xoá trống = trả DN của bản vẽ) > XData `dn` (`PCCC_TT_GAN` Dn; gán sau thì bỏ số đang sửa tay của đoạn đó) > tên layer
+  > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu.
 - **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR.
 - **K đầu phun** (người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì mặc định K 5,6 + cảnh báo"), thứ tự ưu tiên:
-  1. Sửa tay ở thẻ **Đầu phun (K)** (`TL_SUA_K`); 2. XData `k` (`PCCC_TT_GAN` K hoặc nút "Ghi K đã sửa vào bản vẽ");
+  1. Sửa tay ở thẻ **Đầu phun (K)** (`TL_SUA_K`); 2. XData `k` (`PCCC_TT_GAN` K hoặc nút "Ghi K đã sửa vào bản vẽ"). Block lạ được gán K thì lần quét sau tính là đầu phun; tủ họng, ống đứng,
+     thiết bị khác của thư viện không nhận K;
   3. thuộc tính block K / K_FACTOR / HE_SO_K / K_GPM ("5,6gpm", "80lpm", "K80"), hoặc thuộc tính khác có giá trị là nhãn K;
-  4. **nhãn chữ sát đầu**: chữ bắt đầu bằng "K" / "K-FACTOR" + số ("K80", "K=5,6", "K 5.6 gpm", "K80 68°C"), MÉP CHỮ cách tâm đầu ≤ 1 m, cùng tầng — mỗi nhãn gán cho MỘT
+  4. **nhãn chữ sát đầu**: chữ bắt đầu bằng "K" / "K-FACTOR" + số, đuôi sau đó tối đa 20 ký tự ("K80", "K=5,6", "K 5.6 gpm", "K80 68°C"), MÉP CHỮ cách tâm đầu ≤ 1 m, cùng tầng — mỗi nhãn gán cho MỘT
      đầu gần nhất (chữ dài nằm giữa hai đầu: hơi ưu tiên đầu phía điểm chèn). Nhãn cách mọi đầu > 1 m mà còn đầu không ghi K ⇒ cảnh báo kèm số nhãn;
   5. **tên block** có cụm K ("SPRINKLER-K80-DOWN", "DAU PHUN K5.6");
   6. **ghi chú chung**: chữ (DText / MText, trong hay ngoài khung tầng) có "sprinkler" / "SPK" / "đầu phun" và cụm K ("Đầu phun sprinkler K=5,6",
      "K115 SPRINKLER", "SPRINKLER K-FACTOR 5.6", "HỆ SỐ K ĐẦU PHUN = 5,6") — chỉ khi cả bản vẽ ghi MỘT giá trị K; nhiều giá trị khác nhau ⇒ cảnh báo, gán theo nhóm block ở thẻ Đầu phun (K);
   7. không có ⇒ `TL_K` (mặc định 5,6 gpm/psi^0,5) + CẢNH BÁO K11.
-  Đơn vị: có "gpm" / "lpm" / "l/min" / "l/(min·bar^0,5)" / "lít/phút" / "TCVN" / "l/(s·MPa^0,5)" thì theo đó (gõ tay mà đơn vị khác
-  các chữ này ⇒ từ chối); không ghi thì < 2 ⇒ dạng TCVN B.2.2, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5). Số NGUYÊN trần < 8 ("K1", "K2")
+  Đơn vị: có "gpm" / "lpm" / "l/min" / "l/(min·bar^0,5)" / "lít/phút" / "l/(s·MPa^0,5)" ngay sau số (có hay không có dấu ngoặc) thì theo đó; số < 2 ghi "l/(s·MPa^0,5)" là K của B.2.2.
+  Gõ tay còn nhận "TCVN", "TCVN B.2.2", "TCVN 7336" = K của B.2.2 (trên bản vẽ, "TCVN …" sau số là tên tiêu chuẩn, không phải đơn vị); gõ tay mà đơn vị khác các chữ này ⇒ từ chối.
+  Không ghi đơn vị ("K80", thuộc tính "80"): < 2 ⇒ dạng TCVN B.2.2, 2…< 30 ⇒ gpm/psi^0,5, ≥ 30 ⇒ l/(min·bar^0,5). Số trần gõ ở ô K thì theo đơn vị đang chọn (`TL_K_DV`), gõ ở `PCCC_TT_GAN` là dạng lõi.
+  Một K ghi hai hệ đơn vị ("K=8.0 (K115)", "K5.6 (K80)") là một K, lấy số nhỏ hơn (áp cần cao hơn). K đổi ra dạng lõi phải nằm trong [1; 30] l/(s·MPa^0,5) (quy ước plugin, để chặn nhầm đơn vị):
+  ngoài miền thì chữ trên bản vẽ không coi là K, ô nhập tô đỏ và không cho tính. Số NGUYÊN trần < 8 ("K1", "K2") trên bản vẽ
   không coi là K (thường là tên phòng / mã; K catalogue nhỏ hơn 8 gpm đều có phần lẻ: 2,8 · 4,2 · 5,6). K đọc từ chữ (bước 4–6) là ĐOÁN: thẻ Đầu phun (K)
   tô cam, thuyết minh ghi nguồn K của đầu chủ đạo, K11 CẢNH BÁO; kiểm catalogue rồi nhập K ở thẻ Đầu phun (K) thì hết.
 - **Tủ họng**: block mã `HVT_TU` hoặc tên có HVT / TU CHUA CHAY / HONG NUOC / TU PCCC; gắn vào ống trong `TL_DS_HONG`.
@@ -62,14 +67,15 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   (chỉ áp cho Z thật, không áp cho XData `z`; plugin cảnh báo khi Z thật ≥ 0,5 chiều cao tầng mà chưa đổi, cho cả ống và đầu phun).
 - **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
 - **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng hoặc chân trục; không có ⇒ đầu ống DN lớn nhất; nhiều chỗ như nhau ⇒ tạm lấy một chỗ + CẢNH BÁO, chọn lại bằng **Nguồn…** (van báo động và công tắc dòng chảy cách nhau ≤ 3 m tính là một chỗ). Nhiều cụm trên cùng mạng: van báo động trước công tắc dòng chảy (công tắc đặt sau van, lấy nó làm nguồn thì sót đoạn ống từ van tới nó), rồi chỗ thấp hơn. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
-  tủ ở phần mạng không nối nguồn sprinkler).
+  tủ ở phần mạng không nối nguồn sprinkler). Mạch không nối tới nguồn họng đã bấm (vẽ hở ống, bấm lệch), hoặc nhiều mạch rời nhau mà chưa bấm nguồn, thì plugin lấy nguồn ở đầu ống hở của mạch đó
+  và CẢNH BÁO kèm toạ độ: đoạn từ chỗ hở về bơm không được tính nên PB thấp hơn thật, phải nối lại ống hoặc chọn lại nguồn.
 - **Ống nối ngoài bản vẽ** (ống góp, trục từ trạm bơm, ống hút): nhập ở thẻ **Về bơm** (DN, L, cả Q, hút) + `TL_VE_BOM_SO_TRUC` ("đếm số trục, không đoán" [KBT:24]).
 - **Nhiều phương án** (vùng khác nhóm, khu cao hơn): Tính → **Lưu phương án** → đổi nhóm / vùng → Tính lại; bảng PHƯƠNG ÁN lấy max Qbom, max PB [KBT:58].
 
 ## 3. Số liệu vào
 Nguồn: **Bản vẽ** (quét) · **Nhập** · **Mặc định** (ghi căn cứ) · **Tinh** (tra bảng; sửa được ⇒ Nhập) · **Thiếu** (bắt buộc, không cho tính). "CNNV" = CHƯA CÓ NGUYÊN VĂN.
 Miền (quy ước plugin, ô ngoài miền tô đỏ): cao độ −50…300 m · chiều cao phòng / xếp / tia 0…60 m · chiều dài, dung sai 0…2 000 m · áp 0…2,5 MPa · lưu lượng 0…500 l/s ·
-i 0…1 l/(s·m²) · diện tích 0…10 000 m² · K dạng lõi 0…100 · DN 15…350 · góc 0…90° · hệ số 0…10. Số nhập kiểu Việt Nam: "3,5" = 3,5; "1.200" = 1200.
+i 0…1 l/(s·m²) · diện tích 0…10 000 m² · K dạng lõi 1…30 · DN 15…350 · góc 0…90° · hệ số 0…10. Số nhập kiểu Việt Nam: "3,5" = 3,5; "1.200" = 1200. Ô đỏ ở bất kỳ thẻ nào cũng chặn nút Tính.
 K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 
 ### 3.1 Chế độ theo bản vẽ — tham số (mã `TL_*`)
@@ -82,10 +88,10 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_I | Cường độ phun tối thiểu | i | l/(s·m²) | Tinh | tra Bảng 1/2/3 theo nhóm, H, h_x (× hệ số CT3 / PL A CT4) | 0…1 | Bảng 1 `[C5]`, Bảng 2 `[C9]`, Bảng 3 `[C12]` |
 | TL_QMIN | Lưu lượng tối thiểu | Q_H | l/s | Tinh | như TL_I | 0…500 | Bảng 1, 2, 3; B.3.1 `[C30]` |
 | TL_SMIN | Diện tích tính toán tối thiểu | S | m² | Tinh | Bảng 1 / Bảng 3 | 0…10 000 | Bảng 1 `[C5]`, Bảng 3 `[C12]` |
-| TL_T | Thời gian phun tối thiểu | t | min | Tinh | Bảng 1; nhóm 7 "(10-25)⁽²⁾" ⇒ Thiếu (nhập) | 0…2 000 | Bảng 1 + CT1(2) `[C5]`, B.3.15 `[C46]` |
+| TL_T | Thời gian phun tối thiểu | t | min | Tinh | Bảng 1; nhóm 7 "(10-25)⁽²⁾" ⇒ Thiếu (nhập) | 0…600 | Bảng 1 + CT1(2) `[C5]`, B.3.15 `[C46]` |
 | TL_L_MAX | Khoảng cách tối đa giữa các đầu | L_max | m | Tinh | Bảng 1 (4 hoặc 3 m) | 0…2 000 | Bảng 1 `[C5]` |
 | TL_CT5 | Giảm Q theo Stt/S khi vùng gồm mọi đầu | — | — | Nhập | "Có" | Có / Không | Bảng 1 CT5 `[C7]`, Bảng 3 CT4 `[C13]` ("có thể giảm") |
-| TL_K | K đầu phun không ghi K | K | theo TL_K_DV | Mặc định | 5,6 gpm/psi^0,5 (bản vẽ). Chế độ tính nhanh mặc định 8 gpm như web (`TS_K`) — HAI mặc định khác nhau | 0…100 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ luôn CẢNH BÁO K11 kiểm catalogue |
+| TL_K | K đầu phun không ghi K | K | theo TL_K_DV | Mặc định | 5,6 gpm/psi^0,5 (bản vẽ). Chế độ tính nhanh mặc định 8 gpm như web (`TS_K`) — HAI mặc định khác nhau. Gõ kèm đơn vị được ("80lpm") | 1…30 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ luôn CẢNH BÁO K11 kiểm catalogue |
 | TL_K_DV | Đơn vị K | — | — | Nhập | gpm/psi^0,5 | gpm/psi^0,5 · l/(min·bar^0,5) · TCVN B.2.2 · l/(s·MPa^0,5) | đổi đơn vị mục 4 bước 1 (định nghĩa đơn vị, không phải điều khoản) |
 | TL_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Tinh | rỗng = Ω·i (q1min [KBT:14]) | 0…500 | B.2.2 `[C20]`; quy tắc 05/11 [KBT:14] |
 | TL_CHENH_DAU | Độ lớn chênh cao tấm phun – tim ống | \|Δz_đ\| | m | Mặc định | 0; dấu theo hướng đầu: xuống −, lên +, ngang 0 | 0…2 000 | B.1.9 gạch 1 "cao độ của đầu phun" `[C18]` |
@@ -133,7 +139,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_DS_CHU_DN | Khoảng cách chữ DN tới ống | — | m | Mặc định | 0,6 | 0…2 000 | quy ước plugin |
 | TL_SD_GOC | Góc trục y của sơ đồ trục đo | — | ° | Mặc định | 45 | 0…90 | quy ước chọn được, CNNV (B.1.7 chỉ yêu cầu "sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" `[C16]`) |
 | TL_SD_HE_SO | Hệ số biến dạng trục y | — | — | Mặc định | 0,5 | 0…10 | quy ước chọn được, CNNV |
-| TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | 100 | 0…2 000 | quy ước plugin |
+| TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | 100 | 1…10 000 | quy ước plugin |
 | TL_SD_CAO_CHU | Cao chữ in | — | mm | Mặc định | 2,5 | 0…2 000 | quy ước plugin |
 | TL_SD_TACH_TANG | Khoảng tách tầng thêm trên sơ đồ | — | m | Mặc định | rỗng = tự (độ cao hình chiếu lớn nhất một tầng + 2 m) | 0…2 000 | quy ước plugin |
 
@@ -145,15 +151,15 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_TANG_CAO_ONG | Cao độ tim ống so với sàn tầng | z_o | m | Nhập | Thiếu (tầng 1); tầng sau = tầng trước | −50…300 | B.1.9 gạch 1 `[C18]` |
 | TL_TANG_KHUNG | Khung quét của tầng (2 góc; Enter = cả bản vẽ) | — | — | Bản vẽ | cả bản vẽ | — | quy ước plugin (UCS khác World ⇒ cảnh báo) |
 | TL_TANG_GOC | Điểm gốc tầng = cùng một giao trục trên mọi mặt bằng | — | — | Bản vẽ | góc dưới trái khung | — | quy ước plugin: các tầng chồng theo gốc |
-| TL_DOAN_DN | Thẻ Đoạn ống: DN từng đoạn (gồm ống đứng, nhánh họng); đoạn thiếu / đoán tô cam | DN | mm | Bản vẽ / Nhập | Thiếu nếu không đọc được | 15…350 | B.2.5 `[C21]`; lỗi chặn "Đoạn thiếu DN" |
+| TL_DOAN_DN | Thẻ Đoạn ống: DN từng đoạn (gồm ống đứng, nhánh họng); đoạn thiếu / đoán tô cam. DN sửa tay giữ khi quét lại cùng bản vẽ; xoá trống = trả DN của bản vẽ | DN | mm | Bản vẽ / Nhập | Thiếu nếu không đọc được | 15…350 | B.2.5 `[C21]`; lỗi chặn "Đoạn thiếu DN" |
 | TL_ONG_HANG_B2 | Thẻ Ống theo DN: hàng Bảng B.2 (OD × dày, K_T) cho mỗi DN có trong mạng | K_T | l⁶/s² | Mặc định | hàng `mac_dinh` của loại TL_LOAI_ONG; không có ⇒ loại kia (tô cam) | — | Bảng B.2 + chú thích "*" `[C25]` |
-| TL_VE_BOM | Thẻ Về bơm: các đoạn từ nguồn quét về bơm KHÔNG vẽ trên bản vẽ (DN, L, cả Q, hút) | — | — | Nhập | không có dòng | — | B.3.10 `[C42]`, B.3.11 `[C43]` |
+| TL_VE_BOM | Thẻ Về bơm: các đoạn từ nguồn quét về bơm KHÔNG vẽ trên bản vẽ (DN, L, cả Q, hút). Xoá trống các ô số của một dòng = bỏ dòng đó | — | — | Nhập | không có dòng | — | B.3.10 `[C42]`, B.3.11 `[C43]` |
 | TL_VE_BOM_CA | Đoạn mang cả lưu lượng (ống góp sát bơm). Đoạn CHUNG nhiều mạch cùng bơm phải đánh dấu "cả Q" hoặc "hút": khi đó mang Q_CT + QVT của mạch họng riêng + Q_ng | — | — | Nhập | Không (khi 2 trục) | Có / Không | B.2.12 `[C29]`; [KBT:24] |
 | TL_VE_BOM_HUT | Đoạn là ống hút: luôn mang cả lưu lượng như "cả Q", kiểm v ≤ 2,8 m/s | — | — | Nhập | Không | Có / Không | B.1.9 gạch 2 `[C18]` |
 | TL_QUET | Thẻ Số quét được (theo tầng) | — | — | Bản vẽ | — | — | mục 2 |
 | TL_QUET_DAU_LE | Đầu phun không nối ống (xa ống > TL_DS_DAU) | — | đầu | Bản vẽ | — | — | quy ước plugin: kiểm lại vị trí đầu hoặc tăng TL_DS_DAU |
 | TL_QUET_ROI | Phần mạng không nối nguồn | — | đoạn | Bản vẽ | — | — | đầu trong vùng tính mà không nối nguồn ⇒ lỗi chặn |
-| TL_SUA_K | Thẻ Đầu phun (K): K theo nhóm block (mặc định) hoặc từng đầu; ô K nhập số theo đơn vị `TL_K_DV`, hoặc kèm đơn vị ("5,6gpm", "80lpm"), hoặc như nhãn ("K80": đoán đơn vị theo độ lớn); K đoán mà đúng catalogue thì gõ lại kèm đơn vị để xác nhận; xoá trống = trả K đọc từ bản vẽ; giữ khi quét lại cùng bản vẽ; nút "Ghi K đã sửa vào bản vẽ" (lệnh `PCCC_TT_GHIK`) ghi XData `k` cho các đầu đã sửa. Dòng "Đầu phun theo nguồn K" ở thẻ Số quét được đếm số đầu mỗi nguồn | K | theo TL_K_DV | Bản vẽ / Nhập | theo thứ tự nguồn K ở "Quy ước bản vẽ"; không có ⇒ TL_K | 0…100 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ K đoán / mặc định tô cam, CẢNH BÁO K11 |
+| TL_SUA_K | Thẻ Đầu phun (K): K theo nhóm block (mặc định) hoặc từng đầu; ô K nhập số theo đơn vị `TL_K_DV`, hoặc kèm đơn vị ("5,6gpm", "80lpm"), hoặc như nhãn ("K80": đoán đơn vị theo độ lớn); K đoán mà đúng catalogue thì gõ lại kèm đơn vị để xác nhận; xoá trống = trả K đọc từ bản vẽ; giữ khi quét lại cùng bản vẽ; nút "Ghi K đã sửa vào bản vẽ" (lệnh `PCCC_TT_GHIK`) ghi XData `k` cho các đầu đã sửa. Dòng "Đầu phun theo nguồn K" ở thẻ Số quét được đếm số đầu mỗi nguồn | K | theo TL_K_DV | Bản vẽ / Nhập | theo thứ tự nguồn K ở "Quy ước bản vẽ"; không có ⇒ TL_K | 1…30 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ K đoán / mặc định tô cam, CẢNH BÁO K11 |
 | TL_QUET_THIEU_DN | Số đoạn thiếu DN | — | đoạn | Bản vẽ | — | — | sửa ở thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn |
 | TL_QUET_TRONG_BLOCK | Đầu phun nằm trong block lồng / Xref / MINSERT (bỏ qua) | — | đầu | Bản vẽ | — | — | quy ước plugin (đợt 1 không đọc block lồng nhiều cấp) |
 | TL_PHUONG_AN | Bảng phương án đã lưu (nhóm / vùng khác nhau) | — | — | Kết quả | — | — | B.3.8, B.3.9 từng phương án; "bơm chọn = max" [KBT:58] |
@@ -161,17 +167,17 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 ### 3.3 Chế độ tính nhanh (mã `TS_*`, như ô web)
 | Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Miền | Căn cứ |
 |---|---|---|---|---|---|---|---|
-| TS_K | K đầu phun | K | theo TS_K_DV | Nhập | 8 gpm/psi^0,5 (như web, KHÁC mặc định 5,6 của TL_K) | 0…100 | B.2.2 `[C20]` |
+| TS_K | K đầu phun | K | theo TS_K_DV | Nhập | 8 gpm/psi^0,5 (như web, KHÁC mặc định 5,6 của TL_K). Gõ kèm đơn vị được | 1…30 (dạng lõi) | B.2.2 `[C20]` |
 | TS_K_DV | Đơn vị K | — | — | Nhập | gpm/psi^0,5 | gpm · l/(s·MPa^0,5) | mục 4 bước 1 |
-| TS_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Nhập | bắt buộc ("q1 đạt Qmin" tự tìm) | 0…500 | B.2.2 `[C20]`; [KBT:14] |
-| TS_QMIN | Lưu lượng tối thiểu | Q_min | l/s | Nhập | bắt buộc | 0…500 | Bảng 1, 3; B.3.1 `[C30]` |
-| TS_Z | Áp do chênh cao đầu – trục bơm | Z | MPa | Nhập | bắt buộc | 0…2,5 | B.3.9 "Z = H/100" `[C41]` |
-| TS_PH | Áp đầu vào bơm | P_H | MPa | Nhập | 0 | 0…2,5 | B.3.9 `[C41]` |
+| TS_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Nhập | trống = Ω·i_min (Ω = Stt/n, hoặc a_n·a_d theo đoạn nhập); nút "q1 đạt Qmin" tự tìm | 0…500 | B.2.2 `[C20]`; [KBT:14] |
+| TS_QMIN | Lưu lượng tối thiểu | Q_min | l/s | Nhập | trống + đã chọn nhóm 1–4.1 ⇒ tra Bảng 1 (phòng dưới 10 m); nhóm khác phải nhập | 0…500 | Bảng 1, 3; B.3.1 `[C30]` |
+| TS_Z | Áp do chênh cao đầu – trục bơm | Z | MPa | Nhập | bắt buộc | −2,5…2,5 | B.3.9 "Z = H/100" `[C41]` |
+| TS_PH | Áp đầu vào bơm | P_H | MPa | Nhập | 0 | −2,5…2,5 | B.3.9 `[C41]` |
 | TS_NGOAI_DIEN | Thuộc diện cấp nước chữa cháy ngoài nhà | — | — | Nhập | Không (như TL_NGOAI_DIEN, cùng các CẢNH BÁO) | Có / Không | 2.3.1 `[C81]`, 2.3.2 `[C82]`, Bảng C.1 `[C83]` |
 | TS_Q_NGOAI | Lưu lượng ngoài nhà chung bơm | Q_ng | l/s | Nhập | 0 | 0…500 | B.3.8 `[C40]`, H.1.5.3 `[C84]`; chỉ cộng khi TS_NGOAI_DIEN = Có. Không có ô thời gian: bể tính 3 h (tắt Sửa R4: 2 h như web), ngoại lệ H.1.3.3 `[C85]` thì CẢNH BÁO nhắc |
 | TS_P_VAN | Tổn thất cụm van báo động | P_van | MPa | Nhập | rỗng | 0…2,5 | B.3.12 `[C44]` (catalogue); B.3.13 "bao gồm cả tổn thất trong bộ điều khiển" `[C45]` |
 | TS_CONG_P_VAN | Cộng P_van ngoài 20 % (chỉ khi Sửa R4) | — | — | Nhập | Không | Có / Không | B.3.13 `[C45]`; tập huấn C07 HCB2 (CNNV) |
-| TS_NHOM | Nhóm nguy cơ | — | — | Nhập | bắt buộc (1 · 2 · 3 · 4.1) | danh sách | Phụ lục A, Bảng 1 |
+| TS_NHOM | Nhóm nguy cơ | — | — | Nhập | 1 · 2 · 3 · 4.1 (tra Bảng 1) · 5 · 6 · 7 (nhập tay Q_min, S, i); để trống được khi đã nhập các số đó | danh sách | Phụ lục A, Bảng 1 |
 | TS_S | Diện tích tính toán tối thiểu | S | m² | Nhập | rỗng | 0…10 000 | Bảng 1 `[C5]` |
 | TS_STT | Diện tích tính toán thực tế | Stt | m² | Nhập | rỗng | 0…10 000 | Bảng 1 CT5 `[C7]`; [KBT:11] |
 | TS_N | Số đầu hoạt động theo thiết kế | n | đầu | Nhập | rỗng | 0…10 000 | B.3.2 `[C31]`; [KBT:13] |
@@ -194,12 +200,12 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TS_DO_NHAM | Độ nhám tra A Bảng B.1 | — | — | Nhập | lớn nhất | danh sách | Bảng B.1 `[C24]` |
 | TS_MB_NHOM | Sơ bộ: nhóm | — | — | Nhập | bắt buộc | 1 · 2 · 3 · 4.1 | Bảng 1, 3 |
 | TS_MB_CAO | Sơ bộ: chiều cao phòng | H | m | Nhập | bắt buộc | 0…60 | Bảng 1 CT4 `[C6]` |
-| TS_MB_K | Sơ bộ: K | K | gpm/psi^0,5 | Nhập | 8 | 0…100 | B.2.2 |
+| TS_MB_K | Sơ bộ: K | K | gpm/psi^0,5 | Nhập | 8. Gõ kèm đơn vị được | 1…30 (dạng lõi) | B.2.2 |
 | TS_MB_KC | Sơ bộ: khoảng cách đầu | a | m | Nhập | min(L_max, ⌊√Ω_max·10⌋/10) | 0…2 000 | Bảng 1; [KBT:30] |
-| TS_MB_DAU_NHANH | Sơ bộ: số đầu mỗi nhánh | m | đầu | Nhập | 3 | 0…100 | quy ước lõi web |
+| TS_MB_DAU_NHANH | Sơ bộ: số đầu mỗi nhánh | m | đầu | Nhập | 3 | 1…100 | quy ước lõi web |
 | TS_MB_L_BOM | Sơ bộ: chiều dài ống chính về bơm | L | m | Nhập | bắt buộc | 0…2 000 | B.3.10 `[C42]` |
 | TS_MB_Z | Sơ bộ: chênh cao đầu – trục bơm | H | m | Nhập | bắt buộc | −50…300 | B.3.9 `[C41]` |
-| TS_MB_PH | Sơ bộ: áp đầu vào bơm | P_H | MPa | Nhập | 0 | 0…2,5 | B.3.9 |
+| TS_MB_PH | Sơ bộ: áp đầu vào bơm | P_H | MPa | Nhập | 0 | −2,5…2,5 | B.3.9 |
 | TS_MB_VONG | Sơ bộ: ống chính mạch vòng | — | — | Nhập | Không | Có / Không | B.2.12 `[C29]` |
 | TS_DOAN_TRAI | Lưới đoạn nhánh trái (đầu xa nhất → nút; DN, L, KT ghi đè, cả Q, nhãn) | — | — | Nhập | — | — | B.2.10 `[C26]` |
 | TS_DOAN_PHAI | Lưới đoạn nhánh phải (trống = đối xứng) | — | — | Nhập | — | — | B.2.11 `[C28]` |
@@ -227,11 +233,13 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 
 ### Bước 2 — Vùng tính, Stt, n, Ω, q1, Q yêu cầu
 - Ứng viên = đầu phun nối nguồn, cùng tầng với đầu khởi đầu h0. Bước đầu: `a_n` = trung vị bước giữa hai đầu kề dọc nhánh, `a_d` = trung vị khoảng cách giữa hai nhánh kề,
-  góc = hướng trội của nhánh (nhánh ngang và nhánh dọc nhiều bằng nhau, như nhà chữ L ⇒ hướng nhánh của đầu chủ đạo). Đầu cụt nối nhánh bằng ống ngắn ≤ 1 m (arm-over / ống xuống vẽ trên mặt bằng — quy ước plugin, KHÔNG phải trị số quy chuẩn)
+  góc = hướng trội của nhánh (nhánh ngang và nhánh dọc nhiều bằng nhau, như nhà chữ L ⇒ hướng nhánh của đầu chủ đạo; mỗi nhánh chỉ một đầu ⇒ hướng ống nối vào các đầu). Đầu cụt nối nhánh bằng ống ngắn ≤ 1 m (arm-over / ống xuống vẽ trên mặt bằng — quy ước plugin, KHÔNG phải trị số quy chuẩn)
   được ghép cặp qua nút rẽ của ống ngắn. Không đo được ⇒ tạm 3 m (quy ước plugin) + cảnh báo "Không đo được a_n / a_d … tạm 3 m" in vào thuyết minh và dòng KQ
   khi vùng Tự động (Stt, Ω, q1 dùng a_n·a_d); vùng Đa giác / Chọn không dùng a_n·a_d cho Stt nên không cảnh báo.
 - **Tự động (thứ tự C07)**: đi từ h0 về nút rẽ ống chính; mỗi nút v trên đường gom MỌI đầu rẽ ra từ v (cả hai phía tê) thành một nhóm, trong nhóm lấy theo chiều dài
-  ống từ v tăng dần (h0 đứng đầu) ⇒ hai phía tê xen kẽ, đầu GẦN NÚT ống chính trước ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]); hai đầu cách v như nhau ⇒ phía ống nhỏ trước. Hai đường về nguồn bằng hệt nhau (h0 ở giữa cạnh xa của vòng) ⇒ đi CẢ HAI,
+  ống từ v tăng dần (h0 đứng đầu) ⇒ hai phía tê xen kẽ, đầu GẦN NÚT ống chính trước ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]); hai đầu cách v như nhau ⇒ phía ống nhỏ trước.
+  Cùng khoảng cách, cùng cỡ ống (hai phía chữ T, hai nửa vòng) ⇒ lấy đầu nào trước cũng đúng C07: khi vùng chỉ lấy một phần các đầu ngang nhau thì tính MỌI cách lấy, kể cả khi phải nới vùng thêm đầu,
+  giữ PB lớn nhất và Qbom lớn nhất (Ghi chú "Hàng cuối của vùng chỉ lấy một phần các đầu ngang nhau"; đủ mọi cách khi có tới 8 đầu ngang nhau). Hai đường về nguồn bằng hệt nhau (h0 ở giữa cạnh xa của vòng) ⇒ đi CẢ HAI,
   nhóm theo khoảng cách từ h0 tới chỗ rẽ. n0 = số đầu nhỏ nhất để Stt ≥ S; tăng n tới khi Q_CT ≥ Q_yc (B.3.1 `[C30]`) hoặc hết đầu. Không tự tăng q1.
   Vòng có hai vị trí nút n (bước 7) ⇒ cả hai vị trí đều phải đủ Q_yc, nhờ vậy số đầu của vùng không đổi theo áp tại lăng. Họng chung mạch ⇒ mỗi tủ là một trường hợp
   tính riêng (bước 8), vùng có số đầu của riêng trường hợp đó.
@@ -275,30 +283,29 @@ Plugin tỉa nhánh không mang nước, tìm khối vòng (khối song liên) r
    cuối vùng (n), sau n mỗi nửa vòng mang ½ lưu lượng"; hai nửa n → x: `P_x,k = P_n + Σ(a·(Q/2)² + dz)`, `P_x = max(P_x,1; P_x,2)` (nửa bất lợi quyết định).
    Cách làm cho mọi khối vòng (vòng đơn, khối nhiều vòng — mỗi tầng một vòng + 2 ống đứng —, hàng nối cả hai nhánh vòng Hình B.1 C/D, lưới):
    - **Cung** = cây cụt ngắn nhất trong khối nối các điểm vùng tính vào khối (đầu phun nằm trên khối, hoặc điểm rẽ nhánh mang đầu); trên cung tính như ống chính cụt (Q cộng dồn).
-     Hai cây dài bằng nhau ⇒ lấy cây xa nguồn hơn (không đi qua điểm cấp x — phía an toàn, như vòng đơn), vẫn bằng ⇒ cây ống nhỏ hơn (phía an toàn); lưới đều, đối xứng hẳn thì phân xử theo hai
-     trục của CHÍNH mạng: từ điểm cấp x về phía các điểm rẽ, và vuông góc với trục đó về phía khối nặng hơn. Hai chiều dài lệch nhau cỡ sai số số thực coi là bằng nhau ⇒ xoá vẽ lại đúng chỗ cũ,
-     vẽ ngược chiều hay theo thứ tự khác, vẽ liền hay cắt thành nhiều khúc, dời, xoay hay lật gương cả bản vẽ đều không đổi kết quả. Ngoại lệ:
-     · từ ba đầu ống trở lên, hoặc hai chỗ rẽ, nằm sát nhau cỡ dung sai `TL_DS_NUT`: đầu nào gộp vào nút nào còn theo thứ tự vẽ, chiều dài ống lệch vài mm; ống vẽ chồng lên nhau (có cảnh báo "chồng");
-     · lật gương nhà đối xứng hẳn có tủ họng ở một bên: lưới đều, vòng đều lệch 0,2 % số lượt, nhiều nhất 1,7 %;
-     · lật gương khi vùng tính TỰ ĐỘNG chỉ có 1–2 đầu nên không đo được bước: lưới lệch 54 trong 3 810 lượt (có lượt gấp đôi); cây, vòng, nhiều tầng 17 trong khoảng 10 600 lượt (có lượt gấp gần 4 lần).
-     Vùng đa giác và "Giải mạng mọi trường hợp" không lệch lượt nào (1 300 mạng ngẫu nhiên, lật ba kiểu).
      Vòng đơn: cung = vòng bỏ khe dài nhất giữa hai điểm rẽ liên tiếp; hai khe dài bằng nhau ⇒ bỏ khe đi qua điểm cấp x, không có thì bỏ khe ít tổn thất hơn, rồi khe để lại nhánh cụt dài hơn (phía bất lợi).
+     Khối nhiều vòng: hai cây dài bằng nhau ⇒ lấy cây xa nguồn hơn (không đi qua điểm cấp x, như vòng đơn), vẫn bằng ⇒ cây ống nhỏ hơn (phía an toàn), rồi theo hai trục của CHÍNH mạng: từ điểm cấp x
+     về phía các điểm rẽ, và vuông góc với trục đó về phía khối nặng hơn.
+     Vẫn bằng hẳn (khối đối xứng qua điểm cấp x, số đầu hai bên có thể khác nhau) ⇒ tính CẢ HAI cung, lấy PB lớn hơn (Ghi chú ghi "bỏ khe …" hoặc "cung phía đối xứng").
+     Hai chiều dài lệch nhau cỡ sai số số thực coi là bằng nhau. Nhờ vậy xoá vẽ lại đúng chỗ cũ, vẽ ngược chiều hay theo thứ tự khác, vẽ liền hay cắt thành nhiều khúc, dời, xoay hay lật gương cả bản vẽ
+     đều không đổi kết quả (bộ quét ngẫu nhiên 23/12: 0 lượt đổi). Ngoại lệ: từ ba đầu ống trở lên, hoặc hai chỗ rẽ, nằm sát nhau cỡ dung sai `TL_DS_NUT` (đầu nào gộp vào nút nào còn theo thứ tự vẽ,
+     chiều dài ống lệch vài mm); ống vẽ chồng lên nhau (có cảnh báo "chồng"); vùng tự động có trên 8 đầu ngang nhau.
    - **Hai nửa** = hai đường KHÔNG chung nút (trừ hai đầu) từ điểm cấp x tới cung, tổng sức cản Σa nhỏ nhất; cung chạm hai nửa ở hai nút khác nhau a, b ⇒ thử n = a
      và n = b (nửa thứ hai đi ngược qua cung), lấy PB lớn hơn, Qbom lớn nhất của các ứng viên [KBT:58]. Vòng đơn: hai nửa chính là hai cung tròn của vòng (y như cách tay).
-     Tới 4 khối có hai vị trí n ⇒ thử mọi tổ hợp; nhiều hơn ⇒ đổi lần lượt từng khối tới khi không khá hơn nữa, làm riêng cho đường đầu phun, đường họng (PB lớn nhất) và Q_CT nhỏ nhất (đủ Q_yc). So với thử hết
+     Tới 16 tổ hợp (cung, n) của các khối ⇒ thử hết; nhiều hơn ⇒ đổi lần lượt từng khối tới khi không khá hơn nữa, làm riêng cho đường đầu phun, đường họng (PB lớn nhất) và Q_CT nhỏ nhất (đủ Q_yc). So với thử hết
      mọi tổ hợp, 300 lượt chuỗi ngẫu nhiên 6–8 vòng: PB, Qbom không lượt nào thấp hơn; Q_CT nhỏ nhất cao hơn thật ở 2 lượt, 0,04 %.
    - **Đoạn tương đương**: `P_x = P_n + max(A_1; A_2)·Q²/4 + Δz/100`, A_k = Σa trên nửa k ⇒ cả mạng thành mạng cụt; nhiều khối (vòng chuyển tiếp, vùng tách ở một nút
      phía trên các vòng) tính lần lượt như vậy.
    - Điểm cấp x nằm giữa vùng tính trên vòng ⇒ tính mạng cụt hai phía từ x, bỏ khe vòng xa nhất (thường thiên an toàn — giới hạn ở mục 8; THÔNG TIN trong thuyết minh).
    Khối nhiều vòng, hàng nối hai nhánh, lưới: cách chọn cung + hai nửa là QUY ƯỚC NGƯỜI DÙNG CHỐT 18/12 (#14), không phải điều khoản riêng (thuyết minh ghi rõ).
-3. **GIAI_MANG** — chỉ khi chọn TL_PP_VONG = "Giải mạng mọi trường hợp" (để so sánh với phân lưu thật). **Câu căn cứ ghi trong thuyết minh:**
-   "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2),
-   Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân lưu theo sức cản thật".
+3. **GIAI_MANG** — chỉ khi chọn TL_PP_VONG = "Giải mạng mọi trường hợp" (phân lưu thật: cân bằng lưu lượng tại nút, mỗi nút một áp). **Câu căn cứ ghi trong thuyết minh:**
+   "phương pháp số, người dùng chọn (TL_PP_VONG) thay cho 50 % lưu lượng mỗi nửa vòng của B.2.12; cùng công thức TCVN 7336:2021 B.2.2, B.2.5, B.3.9".
    Phương trình (cột áp H = P + z/100, MPa): mỗi đoạn u→v `H_u − H_v = a·Q·|Q|`; mỗi đầu mở `q_i = K_i·√max(0, H_i − z_đầu,i/100)`; mỗi nút `Σ Q vào = Σ Q ra + q_i + Q_cố định`.
    Giải bằng phương pháp gradient toàn cục (GGA, Todini–Pilati 1988, cách EPANET) — đây là PHƯƠNG PHÁP SỐ trên cùng công thức Phụ lục B, không phải điều khoản riêng.
    Kiểm mất cân bằng nút ≤ 1e-6 lần Q nguồn, lớn hơn ⇒ lỗi chặn. Áp nguồn tìm bằng chia đôi sao cho min q_i/q1 = 1. Sau 20 vòng lặp chưa xong thì ống gần như không tổn thất
-   (2a·|Q| < 1e-8 MPa·s/l) tính tuyến tính: áp lệch không quá ½·1e-8·|Q| MPa, không thấy ở số in ra.
-Cách ½ Q (dạng 2) lệch phân lưu thật về cả hai phía ⇒ plugin luôn giải mạng thêm một lần, cùng vùng tính, cùng tủ họng, để ĐỐI CHIẾU (K19, mục 5; số đo ở mục 8). Số vào bơm vẫn là ½ Q.
+   (2a·|Q| < 1e-8 MPa·s/l) tính tuyến tính: áp lệch không quá ½·1e-8·|Q| MPa mỗi đoạn, không thấy ở số in ra; phép kiểm chéo PB cộng đúng mức lệch đó vào dung sai (vòng DN250, DN300 có đoạn ngắn).
+Cách ½ Q (dạng 2) lệch phân lưu thật về cả hai phía ⇒ plugin luôn giải mạng thêm, cùng vùng tính, để ĐỐI CHIẾU (K19, mục 5; số đo ở mục 8). Họng chung mạch: giải với TỪNG tủ, lấy áp lớn nhất, vì tủ
+bất lợi theo giải mạng có khi là tủ khác. Số vào bơm vẫn là ½ Q.
 
 ### Bước 8 — Họng nước vách tường (H.7, TCVN 4513 6.19, so max tại nút)
 - `QVT = n_t·q_t` (l/s) — q_t lăng tra Bảng H.7 theo chiều cao tia đặc, đường kính lăng, DN họng `[C68]` (H.2.1 "căn cứ vào chiều cao tia nước đặc và đường kính đầu lăng"
@@ -328,7 +335,8 @@ Cách ½ Q (dạng 2) lệch phân lưu thật về cả hai phía ⇒ plugin lu
   thì xét riêng cột áp". Khai RIÊNG mà tủ lại vẽ rẽ từ ống đang cấp đầu phun ⇒ CẢNH BÁO: ống đó thật ra mang cả hai lưu lượng [KBT:25], PB tính ra thấp hơn thật (mạng thử: thấp 7–18 %).
   **Mạch họng riêng CÓ VÒNG**: ống một đường mang QVT; qua khối vòng thì mỗi nửa mang ½ QVT, lấy nửa tổn thất lớn hơn (B.2.12 `[C29]`, cùng quy ước #14 với ống sprinkler; khối nhiều
   vòng: hai nửa = hai đường rời nút ít sức cản nhất, như bước 7). "Giải mạng mọi trường hợp" ⇒ lấy số giải mạng. Tủ bất lợi CHỌN THEO GIẢI MẠNG ở cả hai cách: theo ½ QVT thì tủ
-  sát chỗ cấp của vòng lại nặng nhất, vì một nửa của nó dài gần trọn vòng. Với một tủ, ½ QVT không bao giờ thấp hơn giải mạng: phân lưu thật là cách chia tiêu hao ít nhất nên
+  sát chỗ cấp của vòng lại nặng nhất, vì một nửa của nó dài gần trọn vòng. Khi đó bước R_c* ghi thêm "theo ½ QVT thì tủ … cần …, nhưng theo giải mạng không hơn tủ này" (vì vậy thêm một tủ ở xa có thể làm
+  PB_VT in ra giảm chút ít). K19 lấy áp cần của mạch họng theo giải mạng để so. Với một tủ, ½ QVT không bao giờ thấp hơn giải mạng: phân lưu thật là cách chia tiêu hao ít nhất nên
   `ΔP_thật·QVT ≤ (A_1 + A_2)·(QVT/2)³`, tức `ΔP_thật ≤` trung bình cộng tổn thất hai nửa `≤` nửa lớn hơn. Lấy nước ở nhiều điểm (vùng sprinkler) thì không còn đúng — vì vậy có K19.
 
 ### Bước 9 — Đường về bơm (số trục)
@@ -381,9 +389,10 @@ Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = PB + P
 **Sửa R4** (mặc định Có): chọn số đầu Ω từ bố trí (Stt/n, hoặc a_n·a_d, hoặc Ω_max + cảnh báo "cách cũ"); không cộng P_van trừ khi TS_CONG_P_VAN (B.3.13 đã gồm bộ điều khiển);
 bơm chung = tổng lưu lượng từng hệ (B.3.8 `[C40]`, như chế độ bản vẽ): `Qbom_trong = max(Q_sp + QVT; Q_min + n_t·q_min,tia)`, `Qbom = Qbom_trong + Q_ng`;
 bể `3,6·(t/60)·Qbom_trong + 3,6·t_ng·Q_ng` (t theo Bảng 1; t_ng = khoá JSON `nguong.t_ngoai_nha_h` = 3 h — H.1.3.3 `[C60]`).
-Khối lưu ý in ở ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào"): "Tính nhanh = lõi web (Excel mẫu), trừ hai chỗ: đổi 1 MPa = 100 m như chế độ bản vẽ (web 101,972 ⇒ lệch ≈ 2 %);
-Q ngoài nhà chỉ tính khi thuộc diện (TS_NGOAI_DIEN = Có; web luôn cộng). Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1); [chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h,
-chọn số đầu Ω = 12/9 cố định".
+Vận tốc xét mọi nhánh; nhánh nhẹ hơn của hàng bất đối xứng kiểm vận tốc theo lưu lượng đã nâng `√(PA/P)`.
+**Tắt Sửa R4** (y web): Ω = 12/9 cố định, cộng P_van, Q_ng chỉ ở nhánh Q_min, bể 60 phút + ngoài nhà 2 h, vận tốc bỏ nhánh phải và không nâng lưu lượng.
+Khối lưu ý in ở ĐẦU thuyết minh (ngay sau dòng "Chế độ", trước "1. Số liệu vào") ghi hai chỗ khác web ở cả hai lựa chọn (đổi 1 MPa = 100 m, web 101,972 ⇒ lệch ≈ 2 %; Q ngoài nhà chỉ tính khi
+TS_NGOAI_DIEN = Có, web luôn cộng), rồi ghi đúng lựa chọn Sửa R4 đang dùng và chỗ khác chế độ bản vẽ (cục bộ 20 % trên PJ − P1).
 
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
 Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc từ JSON khoá `nguong` (mỗi ngưỡng có nguyên văn).
@@ -409,7 +418,7 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K16 Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở c*) | H.2.11 CT2 `[C74]` | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" |
 | K17 Áp giữa van và đầu nối họng (P_max mọi tủ) | ≤ 0,45 MPa | H.2.6 câu cuối `[C72]` | CẢNH BÁO "giải pháp giảm áp lực dư" |
 | K18 Nước chữa cháy ngoài nhà (chỉ hiện khi thuộc diện hoặc đã nhập Q_ng) | không có mức "đạt": luôn phải xem. Ghi Q_ng cộng hay KHÔNG cộng vào Q bơm; thuộc diện mà Q_ng = 0; bể trữ mấy giờ so với H.1.3.3; cột áp tuyến ngoài nhà chưa tính | 2.3.1 `[C81]`, 2.3.2 `[C82]`, H.1.3.3 `[C60]`, `[C85]`, H.1.5.3 `[C84]` | CẢNH BÁO |
-| K19 ½ Q mỗi nửa vòng so với giải mạng (chỉ khi có vòng và đang dùng cách ½ Q) | áp sau bơm và Q_CT không thấp hơn giải mạng quá 1 %; áp sau bơm không cao hơn quá 1,5 lần | ½ Q: người dùng chốt 18/12 [KBT:22]; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; giải mạng không ra ⇒ THÔNG TIN |
+| K19 ½ Q mỗi nửa vòng so với giải mạng (chỉ khi đang dùng cách ½ Q và mạng sprinkler hoặc mạch họng riêng có vòng). Áp sau bơm = PB + P_H, giải mạng lấy số lớn nhất qua mọi tủ; Q_CT so ở tủ đã chọn | áp sau bơm và Q_CT không thấp hơn giải mạng quá 1 %; áp sau bơm không cao hơn quá 1,5 lần | ½ Q: người dùng chốt 18/12 [KBT:22]; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; giải mạng không ra ⇒ THÔNG TIN |
 
 **Lưu ý:** K6b, K6c, K10, K17 là CẬN TRÊN ở điểm làm việc (áp động tại lưu lượng tính toán, bỏ mọi tổn thất) — KHÔNG phải áp thủy tĩnh H.2.6 (0,45 / 0,6 MPa tại Q = 0, cần đường
 đặc tính bơm). **Lỗi chặn** (không ra số): i / Q / S / t không hợp lệ (nhóm thiếu, ngoài bảng); không có nguồn; vùng không có đầu; đầu vùng không nối nguồn; đoạn trong phần
@@ -417,7 +426,7 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
 
 ## 6. Cách đọc kết quả
 - **Bảng NÚT**: Nút | Loại | z (m) | P (MPa) | q đầu (l/s) | Q nhánh bên vào (l/s) | Căn cứ. **Bảng ĐOẠN**: Đoạn | DN | d (mm) | L (m) | K_T hoặc A | Q | v | ΔP | Δz/100 |
-  P xa → P gần | Ghi chú (½Q B.2.12, đứng, hút). **Bảng TỔNG**: Q_yc · Q_CT · Stt · n · Ω · q1 · i_tb · P_ĐP · PDĐ1 · PDĐ2 · PCB · Z · PH · PB · PB (m) · Qbom (dòng "trong đó nước ngoài nhà" khi có K18) · W bể ·
+  P xa → P gần | Ghi chú (½Q B.2.12, đứng, hút). **Bảng TỔNG**: Q_yc · Q_CT · Stt · n · Ω · q1 · i_tb · P_ĐP · PDĐ1 · PDĐ2 · PCB · Z · PH · PB_sp / PB_VT (khi có mạch họng riêng; các số hạng P_ĐP … PH là của đường sprinkler) · PB · PB (m) · Qbom (dòng "trong đó nước ngoài nhà" khi có K18) · W bể ·
   v_max · áp bộ điều khiển · áp họng · áp lớn nhất tủ / đầu. **Bảng PHƯƠNG ÁN** khi đã lưu ≥ 1 phương án.
 - **Có mạch vòng**: xem K19 trước. "cao hơn nhiều" ⇒ bơm chọn theo số ½ Q dư nhiều, thường vì vòng dài mà ống nhỏ (DN65, DN80) hoặc hệ lưới; "THẤP hơn giải mạng" ⇒ bơm có thể thiếu.
   Cả hai ⇒ đặt TL_PP_VONG = "Giải mạng mọi trường hợp" rồi tính lại.
@@ -483,9 +492,8 @@ vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40
   cây ghép vòng đơn mỗi vòng một DN khoảng 10 % số mạng, quá 1 % ở hơn 1 % số mạng, nặng nhất thấp hơn 15 %, phần lớn là khối có điểm cấp x nằm giữa vùng tính).
   Phía ngược lại, **HỆ LƯỚI (hàng đầu phun nối cả hai ống góp)**: ½ Q dồn nước cả vùng qua một hàng nên PB cao hơn giải mạng NHIỀU LẦN (đo 22/12: hai ống góp DN100 cách
   30 m, 8 hàng × 9 đầu, vùng 16 đầu; hàng DN50: thường 4–6 lần, tới 13 lần; hàng DN40: thường 10–19 lần, tới 60 lần) ⇒ hệ lưới nên chọn "Giải mạng mọi trường hợp".
-  Vòng đơn: hai cách chỉ gần nhau khi ống vòng đủ lớn — bảng 8.1. Kết quả lấy theo giải mạng chỉ khi chọn tuỳ chọn đó. Câu căn cứ GIAI_MANG ghi trong thuyết minh: "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công
-  thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2), Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân
-  lưu theo sức cản thật". Giải mạng là PHƯƠNG PHÁP SỐ trên cùng công thức PL B, KHÔNG phải điều khoản riêng.
+  Vòng đơn: hai cách chỉ gần nhau khi ống vòng đủ lớn — bảng 8.1. Kết quả lấy theo giải mạng chỉ khi chọn tuỳ chọn đó; giải mạng là PHƯƠNG PHÁP SỐ trên cùng công thức
+  Phụ lục B, KHÔNG phải điều khoản riêng (câu căn cứ ở mục 4 bước 7).
 - Đặc tính dạng P0 (`q = K·√(P − P0)`) khi đầu khác cao độ ống: DẪN XUẤT từ B.2.8 + B.2.2, không phải điều khoản.
 - K1, K2 xét ở tủ được chọn (PB lớn nhất). Cũng bơm đó mà lấy nước ở tủ khác thì lưu lượng đầu phun thật thường cao hơn; quét 8 062 trường hợp ngẫu nhiên 22/12, thấp hơn Q_CT đã
   tính: giải mạng 3,5 % số trường hợp, thiếu nhiều nhất 1,8 %; cách B.2.12 2 % số trường hợp, thiếu quá 1 % ở 0,3 % số trường hợp, thiếu nhiều nhất 6 %.
