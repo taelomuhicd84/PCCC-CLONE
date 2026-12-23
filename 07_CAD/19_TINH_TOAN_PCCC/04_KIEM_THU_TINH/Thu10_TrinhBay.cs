@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); Vong(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -122,6 +122,20 @@ public class Thu10_TrinhBay
         k.Chua("TB lăng, cuộn vòi", Het(Bang(kq, 0)), "P_LP + P_HR|0,2100 + 0,0162"); k.Chua("TB cột áp hai đường", r, "gồm lăng + cuộn vòi 0,2262 MPa"); k.Chua("TB đường quyết định", r, kq.HongThang ? "đường họng quyết định" : "đường đầu phun quyết định");
         k.Chu("TB không cộng áp lăng vào đường đầu phun", Gia(Bang(kq, 2), "P_B"), SoVn.Viet(Math.Max(kq.PBSp, kq.PBHong), 4)); k.Dung("TB vòng: không ô rỗng", Sach(kq));
         double v = 0; foreach (string[] h in Bang(kq, 3).Hang) if (h[0].StartsWith("I")) v += So(h[3]); k.SoTuyetDoi("TB bể = họng + ngoài + sprinkler", v, kq.WBe, 0.02);
+    }
+
+    // ba nhánh rẽ thẳng từ ống của vòng: đường chủ đạo đi hết cung tới nút n rồi quay lại trên chính cung đó khi đi nửa vòng
+    static void Cung(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); TangQuet t = new TangQuet(); t.Ten = "1"; t.CaoOng = 6; q.Tang.Add(t); MangOng m; double[] y = { 1.1, 4.1, 7.1 }; int[] dn = { 40, 32, 25 };
+        Nhanh(q, 9, 1, y, dn); Nhanh(q, 6, 1, new double[] { 1.1, 4.1, 7.1, 10.1 }, new int[] { 40, 32, 25, 25 }); Nhanh(q, 3, 1, y, dn); Ong(q, 9, 0, 6, 0, 80); Ong(q, 6, 0, 3, 0, 80);
+        Ong(q, 3, 0, -10, 0, 80); Ong(q, -10, 0, -10, -30, 80); Ong(q, -10, -30, 30, -30, 80); Ong(q, 30, -30, 30, 0, 65); Ong(q, 30, 0, 9, 0, 80); Ong(q, -5, -30, -5, -35, 80); q.Nguon = new double[] { -5, -35, 0 };
+        KetQuaMang kq = Tinh(q, Dv(), out m); BangKq b = Bang(kq, 1); string[] cd = Cot(b, 3, " ").Split(' '); string s = Het(b);
+        k.Dung("TB cung: có hai lần đi qua cùng nút", kq.CachGiai == "b212" && kq.Doan.Exists(delegate(KqDoan d) { return d.Nhan.EndsWith("/2"); }), kq.CachGiai);
+        k.Chu("TB cung: đủ N đầu", cd[cd.Length - 1], kq.N.ToString()); k.Chua("TB cung: nước từ phía kia của ống chính không tính vào nhánh", s, "phía kia của ống chính");
+        HashSet<string> chu = new HashSet<string>(); foreach (KqNut n in kq.Nut) if (char.IsLetter(n.Nhan[0])) chu.Add(n.Nhan);
+        bool lien = true; for (int i = 0; i < chu.Count; i++) lien &= chu.Contains(((char)('A' + i)).ToString());
+        k.Dung("TB cung: chữ cái liên tục", lien, string.Join(" ", new List<string>(chu).ToArray()));
     }
 
     static void HongRieng(ThuKiem k)
