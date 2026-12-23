@@ -4,6 +4,7 @@ Mỗi file một đối tượng; sửa luật nhận dạng nào thì mở đú
 
 | File | Nhận gì |
 |---|---|
+| `luat_hien_hanh.md` | MỤC LỤC mọi luật vùng còn hiệu lực, mỗi luật một dòng, kèm bảng luật đã bỏ; đọc TRƯỚC `phong_vung.md` |
 | `don_vi.md` | đơn vị bản vẽ (INSUNITS sai hoặc Unitless): đoán theo cửa có cánh, luật khổ cũ |
 | `truc.md` | bóng trục, nét trục, khung trục; vùng chỉ trong trục ngoài cùng |
 | `tuong_cot.md` | nét nào là tường, layer tường, hatch, cột theo hình (L1), kẹp mặt tường bỏ cột lồi, nội thất |

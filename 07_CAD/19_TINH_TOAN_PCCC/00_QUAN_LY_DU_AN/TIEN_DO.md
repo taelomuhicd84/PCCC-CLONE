@@ -36,6 +36,7 @@ Sau đó theo thứ tự `KE_HOACH.md`: 18 âm thanh, 09 thoát nạn, 08 giao t
 ## 23/12 (máy ADMIN) — CỘT ÁP QUẠT HÚT KHÓI: bảng tính Excel XONG, plugin chờ người dùng giao
 `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/`: `BANG_TINH_COT_AP_QUAT.xlsx` (hình thức theo mẫu người dùng, đã sửa lỗi của mẫu) + `README.md` (chỗ đã sửa, ô nhập, công thức từng cột).
 Việc kế khi người dùng giao plugin: hỏi 2 điều còn chờ ở cuối `README.md` đó, rồi viết mã ở `13_HUT_KHOI_BU_KHI/cad`, `ui` (build chỉ gom hai cấp thư mục, `01_COT_AP_QUAT/cad` sẽ không được gom).
+Đã áp bảng cho một tầng hầm thật (file ở `12_KET_QUA/`, không commit); hệ số phụ kiện đã tra ghi ở `README.md`. Người dùng chốt giữ lưu lượng bản vẽ 2 000 m³/h; còn chờ ống xả, catalogue miệng và van.
 
 ## Tri thức nguyên văn còn thiếu cho các phép tính sau (từ Bước 1K, 01/12)
 - `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` (223 dòng, CHƯA commit, chưa soát): còn 10 điểm phải đối chiếu PDF gốc (5.1.1, 5.1.2, 5.1.3, 5.1.5 + Bảng 1, 5.1.6, 5.2.1, 5.2.5, 5.2.7, 5.2.9, ngày công bố) ⇒ phép tính 17.

@@ -236,7 +236,7 @@ def khung(f):
 
 
 def phep10():
-    phu_tro = {'tkpccc-bang-doi-chieu', 'tkpccc-ghi-chu-ban-ve', 'tkpccc-tra-quy-chuan', 'tkpccc-phoi-hop-model', 'tkpccc-chia-phien'}  # CLAUDE.md: không đặt model
+    phu_tro = {'tkpccc-bang-doi-chieu', 'tkpccc-ghi-chu-ban-ve', 'tkpccc-tra-quy-chuan', 'tkpccc-phoi-hop-model', 'tkpccc-chia-phien', 'tkpccc-bao-chay'}  # CLAUDE.md: không đặt model
     for f in tep('.claude/skills/*/SKILL.md', '07_CAD/.claude/skills/*/SKILL.md', '.claude/agents/*.md', '07_CAD/.claude/agents/*.md'):
         kh = khung(f)
         ten = kh.get('name', '')

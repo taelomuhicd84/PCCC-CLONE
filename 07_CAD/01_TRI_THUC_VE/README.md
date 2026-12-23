@@ -1,6 +1,6 @@
 # 07_CAD/01_TRI_THUC_VE — ĐẦU NGUỒN DUY NHẤT tri thức vẽ CAD của TKPCCC
 
-Mọi AI (Claude Code, Bot chat, Gemini, agent `07_CAD/.claude/agents/*`, skill `tkpccc-ve-cad`, `tkpccc-cad-console`) và mọi luồng (DWG -> vẽ lại, PDF -> bản vẽ qua MCP CAD)
+Mọi AI (Claude Code, Bot chat, Gemini, agent `07_CAD/.claude/agents/*`, skill `tkpccc-bao-chay`, `tkpccc-ve-cad`, `tkpccc-cad-console`) và mọi luồng (DWG -> vẽ lại, PDF -> bản vẽ qua MCP CAD)
 đọc ở đây. Skill và agent chỉ giữ QUY TRÌNH, trỏ về file ở đây. Một luật một chỗ: sửa luật nào thì vào thẳng file đó.
 Trị số quy chuẩn không chép vào đây: `07_CAD/02_LUAT_VE/LUAT.md` trỏ tới nguyên văn trong `01_TRI_THUC/`, `02_DIEU_KHOAN/` gốc; trị số rải thiết bị ở `03_DU_LIEU/khoang_cach_rai.json`.
 

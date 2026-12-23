@@ -34,6 +34,7 @@ namespace TKPCCC
                     // như KtSauRai (người dùng 25/11: dim spec hiện 4 số lẻ): mặc định bản vẽ rồi gán kiểu, kiểu mới áp đủ định dạng số
                     d.SetDatabaseDefaults(g.Db);
                     d.DimensionStyle = kieu;
+                    d.Dimtix = true; // đoạn ngắn (600 | 600, 700 | 700): số luôn nằm giữa đoạn của nó, không để AutoCAD đẩy ra ngoài đè số đoạn kề
                     if (!coKieu) d.Dimscale = cao / 2.5; // chưa chọn kiểu: cỡ chữ theo ky_hieu.json
                     d.LayerId = l;
                     Them(g, d);
@@ -90,21 +91,33 @@ namespace TKPCCC
                     if (s != 0) { cotChinh = c; raY = s; break; }
                 }
             }
-            kq.AddRange(ChuoiTuong(vung, xs, hangChinh[0].Y, hangChinh[0].X, true, raX, kieu, false, canh));
-            kq.AddRange(ChuoiTuong(chuyen, ys, cotChinh[0].X, cotChinh[0].Y, false, raY, kieu, false, canhT));
-            // Hàng (cột) có thiết bị lệch lưới: ≥ 2 thiết bị (rải so le) thì một chuỗi cho cả hàng; một thiết bị thì chuỗi riêng tường – thiết bị – lưới.
-            foreach (List<Point3d> h in hang)
-            {
-                if (h == hangChinh || h.All(p => xs.Any(x => Math.Abs(x - p.X) <= eps))) continue;
-                if (h.Count >= 2) kq.AddRange(ChuoiTuong(vung, h.Select(p => p.X).ToList(), h[0].Y, h[0].X, true, ra, kieu, false, canh));
-                else kq.AddRange(ChuoiTuong(vung, xs, h[0].Y, h[0].X, true, ra, kieu, true, canh));
-            }
-            foreach (List<Point3d> c in cot)
-            {
-                if (c == cotChinh || c.All(p => ys.Any(y => Math.Abs(y - p.Y) <= eps))) continue;
-                if (c.Count >= 2) kq.AddRange(ChuoiTuong(chuyen, c.Select(p => p.Y).ToList(), c[0].X, c[0].Y, false, ra, kieu, false, canhT));
-                else kq.AddRange(ChuoiTuong(chuyen, ys, c[0].X, c[0].Y, false, ra, kieu, true, canhT));
-            }
+            // Người dùng 23/11 "không để số dim đè lên nhau": phòng nhỏ, nhánh hẹp thì số chuỗi đứng đè số chuỗi ngang. Thử đổi phía hai chuỗi, lấy cách ít số đè nhau
+            // nhất, hoà thì giữ phía mặc định (đã tránh cột ở trên).
+            int itDe = int.MaxValue;
+            foreach (int dx in new[] { 1, -1 })
+                foreach (int dy in new[] { 1, -1 })
+                {
+                    if (itDe == 0) continue;
+                    List<Dimension> ds = new List<Dimension>();
+                    ds.AddRange(ChuoiTuong(vung, xs, hangChinh[0].Y, hangChinh[0].X, true, raX * dx, kieu, false, canh));
+                    ds.AddRange(ChuoiTuong(chuyen, ys, cotChinh[0].X, cotChinh[0].Y, false, raY * dy, kieu, false, canhT));
+                    // Hàng (cột) có thiết bị lệch lưới: ≥ 2 thiết bị (rải so le) thì một chuỗi cho cả hàng; một thiết bị thì chuỗi riêng tường – thiết bị – lưới.
+                    foreach (List<Point3d> h in hang)
+                    {
+                        if (h == hangChinh || h.All(p => xs.Any(x => Math.Abs(x - p.X) <= eps))) continue;
+                        if (h.Count >= 2) ds.AddRange(ChuoiTuong(vung, h.Select(p => p.X).ToList(), h[0].Y, h[0].X, true, ra * dx, kieu, false, canh));
+                        else ds.AddRange(ChuoiTuong(vung, xs, h[0].Y, h[0].X, true, ra * dx, kieu, true, canh));
+                    }
+                    foreach (List<Point3d> c in cot)
+                    {
+                        if (c == cotChinh || c.All(p => ys.Any(y => Math.Abs(y - p.Y) <= eps))) continue;
+                        if (c.Count >= 2) ds.AddRange(ChuoiTuong(chuyen, c.Select(p => p.Y).ToList(), c[0].X, c[0].Y, false, ra * dy, kieu, false, canhT));
+                        else ds.AddRange(ChuoiTuong(chuyen, ys, c[0].X, c[0].Y, false, ra * dy, kieu, true, canhT));
+                    }
+                    int de = SoDe(ds, cao);
+                    if (de < itDe) { itDe = de; foreach (Dimension d in kq) d.Dispose(); kq = ds; }
+                    else foreach (Dimension d in ds) d.Dispose();
+                }
             if (cheo)
                 foreach (Point2d[] c in CheoGoc(vung, diem))
                 {
@@ -113,6 +126,25 @@ namespace TKPCCC
                     kq.Add(new AlignedDimension(a, b, new Point3d((a.X + b.X) / 2, (a.Y + b.Y) / 2, 0), "", kieu));
                 }
             return kq;
+        }
+
+        /// Số cặp chữ số đè nhau: ô chữ ước lượng nằm giữa đoạn, trên đường dim 0,3 cỡ chữ, mỗi chữ số rộng 0,76 cỡ chữ (đo trên ảnh in kiểu PCCC_KT).
+        static int SoDe(List<Dimension> ds, double cao)
+        {
+            List<double[]> o = new List<double[]>();
+            foreach (RotatedDimension d in ds.OfType<RotatedDimension>())
+            {
+                bool doc = d.Rotation > 0.1;
+                Point3d a = d.XLine1Point, b = d.XLine2Point, l = d.DimLinePoint;
+                double L = doc ? Math.Abs(b.Y - a.Y) : Math.Abs(b.X - a.X), w = 0.38 * cao * Math.Round(L).ToString(CultureInfo.InvariantCulture).Length;
+                double g = doc ? (a.Y + b.Y) / 2 : (a.X + b.X) / 2;
+                o.Add(doc ? new[] { l.X - 1.3 * cao, g - w, l.X - 0.3 * cao, g + w } : new[] { g - w, l.Y + 0.3 * cao, g + w, l.Y + 1.3 * cao });
+            }
+            int n = 0;
+            for (int i = 0; i < o.Count; i++)
+                for (int j = 0; j < i; j++)
+                    if (Math.Min(o[i][2], o[j][2]) - Math.Max(o[i][0], o[j][0]) > 0.1 * cao && Math.Min(o[i][3], o[j][3]) - Math.Max(o[i][1], o[j][1]) > 0.1 * cao) n++;
+            return n;
         }
 
         /// Thiết bị gom theo X (doX, thành cột) hoặc Y (thành hàng): toạ độ liền nhau cách ≤ eps là một nhóm, phần tử đầu là mốc.
@@ -185,6 +217,7 @@ namespace TKPCCC
             {
                 d.SetDatabaseDefaults(db);
                 d.DimensionStyle = kieu;
+                d.Dimtix = true; // như KtRai
                 if (!coKieu) d.Dimscale = cao / 2.5; // chưa chọn kiểu: cỡ chữ theo ky_hieu.json như thao tác kt
                 d.LayerId = lop;
                 ms.AppendEntity(d);

@@ -105,6 +105,7 @@ namespace TKPCCC
             public Transaction Tr;
             public double Tol;                                                            // sai số nối điểm (2 mm)
             public bool ChiTuong;                                                         // chỉ lấy layer tường, cột (+ PCCC_VUNG)
+            public List<Point2d[]> BacKin = new List<Point2d[]>();                        // lượt chỉ-tường: cạnh dài polyline kín cỡ bậc thang trên layer thường (chỉ OXCoThang dùng)
             public List<Point2d[]> NetPhu;                                                // lượt chỉ-tường: LINE layer thường gom riêng, nhận lan can 2 nét (LanCan)
             public HashSet<Point2d[]> NetKin;                                             // cạnh polyline kín mỏng trong NetPhu (LanCanKin): ngưỡng dài 1,2 m thay 2 m
             public List<Point2d[]> NetBo;                                                 // LINE xiên trên layer bỏ (trục...): chỉ để nhận dấu X (TachOX), không làm tường
@@ -144,12 +145,15 @@ namespace TKPCCC
             public List<Point2d> TenPhong = new List<Point2d>();                         // L8: tâm chữ có "PHÒNG" (tên phòng)
             public List<Point2d> TenChu = new List<Point2d>();                           // L5b: tâm chữ tên bất kỳ (≥ 3 chữ cái: KHO, BẢO VỆ...), không phải chữ khu
             public HashSet<Point2d> ChuLaKhu = new HashSet<Point2d>();                   // điểm TenChu / TenPhong sinh từ chính chữ khu (WC, VỆ SINH...): không là tên khác (30/11)
+            public List<KeyValuePair<List<Point2d>, string>> TenHop = new List<KeyValuePair<List<Point2d>, string>>(); // hộp chữ nhìn thấy (HopChu) + chữ nguyên văn của tên phòng, KHO, trừ tên khu WC / thang (22/12)
+            public List<KeyValuePair<Point2d, string>> ChuTho = new List<KeyValuePair<Point2d, string>>(); // mọi chữ ≥ 3 chữ cái, nguyên văn (chỉ để in kèm bo_o_x_lon, 23/12)
             public List<Point2d> TenCan = new List<Point2d>();                           // tâm chữ tên căn "CĂN TM-20", "CĂN HỘ 12" (30/11)
             public List<Point2d> ChuHanhLang = new List<Point2d>();                      // chữ HÀNH LANG: mặt đó giữ tách ở GopMatNho (e) (30/11)
             public List<Point2d[]> ThangBo = new List<Point2d[]>();                      // L7: hộp bao [min, max] ký hiệu thang bộ (GomKhu)
             public Dictionary<Point2d[], Point2d[]> ThangXoay = new Dictionary<Point2d[], Point2d[]>(); // vế thang nét rời xiên: hộp ThangBo -> 4 góc thật (ThangRoi, 30/11)
             public List<KeyValuePair<Point2d, double>> TenTang = new List<KeyValuePair<Point2d, double>>(); // tên mặt bằng "MẶT BẰNG ... TẦNG n": tâm, số tầng (GomTenTang)
             public Dictionary<string, bool> Bac = new Dictionary<string, bool>();         // L7: định nghĩa block + tỉ lệ + góc -> có hình bậc (HinhBac)
+            public Dictionary<Point2d, Point2d> ChuChen = new Dictionary<Point2d, Point2d>(); // tâm chữ nhìn thấy (WC, KHO, tên phòng) -> điểm chèn: chữ tràn khỏi ô hẹp (ChuVeO)
             public List<Point2d> TenTam = new List<Point2d>();                           // tâm NHÌN THẤY của chữ tên (MText theo khung + căn đoạn): phòng gầm thang (ThangHo, 30/11)
             public List<Point2d> Cham;                                                    // chấm tròn đặc nhỏ: đầu đường đi bậc (GomCham, tam cấp 30/11); null = không gom
             // Luật 05/12 S1 (NetHinh.cs): nét layer bỏ (kính trên layer cửa), hộp WIPEOUT, vòng hatch đã dựng (lan can không hatch), bộ đếm cho dòng net_hinh.
@@ -174,8 +178,13 @@ namespace TKPCCC
             public List<Point2d> Cot = new List<Point2d>();
             public List<KeyValuePair<Point2d, string>> KhuTen = new List<KeyValuePair<Point2d, string>>();
             public List<Point2d> TenPhong = new List<Point2d>();
+            public List<KeyValuePair<List<Point2d>, string>> TenHop = new List<KeyValuePair<List<Point2d>, string>>(); // xem NenVung (22/12)
+            public List<KeyValuePair<Point2d, string>> ChuTho = new List<KeyValuePair<Point2d, string>>(); // xem NenVung (23/12)
             public List<Point2d> TenChu = new List<Point2d>();      // L5b (review 21/11): phòng có chữ tên bất kỳ không bỏ theo mái che
             public HashSet<Point2d> ChuLaKhu = new HashSet<Point2d>(); public List<Point2d> TenCan = new List<Point2d>(); // xem NenVung (30/11)
+            public Dictionary<Point2d, Point2d> ChuDoi = new Dictionary<Point2d, Point2d>(); // tâm chữ tràn sang ô bên -> điểm chèn trong ô của nó (ChuVeO)
+            public Point2d ChuO(List<Point2d> hop) { Point2d t = TamO(hop), c; return ChuDoi.TryGetValue(t, out c) ? c : t; }
+            public List<Point2d[]> BacKin = new List<Point2d[]>();  // xem NenVung
             public List<Point2d[]> NetPhu = new List<Point2d[]>();  // nét layer thường lượt chỉ-tường: vách hai nét trong mặt nuốt WC (VachHaiNet, 30/11)
             public List<Point2d> ChuHanhLang = new List<Point2d>(); // chữ HÀNH LANG (GopMatNho (e), 30/11)
             public List<Point2d[]> ThangBo = new List<Point2d[]>(); // L7: hộp bao ký hiệu thang bộ, khoét khỏi vùng
@@ -286,6 +295,7 @@ namespace TKPCCC
             if (l == null || l.IsFrozen || l.IsOff) k = 0;
             // Vùng đã dựng là nét thường (không bật chế độ chỉ-tường): vùng lớn cả tầng không được nuốt phòng bấm bên trong.
             else if (string.Equals(l.Name, LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) k = 1;
+            else if (l.Name.StartsWith("PCCC_VUNG_", StringComparison.OrdinalIgnoreCase)) k = -2; // chữ tên vùng do người dùng ghi (PCCC_VUNG_CHU, PCCC_KHUVUC): chỉ đọc chữ
             else if (l.Name.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase)) k = -1;       // thiết bị, ống, kích thước của plugin (không xem cả ký hiệu cửa)
             else if (LOP_BO.Any(x => t.Contains(x))) k = 0;
             else if (LOP_TUONG.Any(x => t.Contains(x))) k = 2;
@@ -364,6 +374,7 @@ namespace TKPCCC
                 catch (System.Exception) { } // không có hộp bao: vẫn đọc
             ObjectId lop = !chaLop.IsNull && e.LayerId == n.Db.LayerZero ? chaLop : e.LayerId;
             int loai = LoaiLop(n, lop);
+            if (loai == -2 && (e is DBText || e is MText)) { GomKhu(n, e, lop); return; }
             if (loai < 0 && n.Mau == null) return;
             // Layer bỏ (cửa, nội thất...) không có nét mẫu: không lấy nét tường nhưng vẫn gom ký hiệu cửa. Có nét mẫu thì chỉ lọc theo mẫu (nét vùng có thể nằm trên layer bất kỳ).
             // Nét trong block layer bỏ mà layer RIÊNG là tường vẫn lấy (KOCHAM 16/11: block lõi thang "CORE" đặt trên layer "HANA FURNITURE",
@@ -468,6 +479,7 @@ namespace TKPCCC
             if (n.ChiTuong && loai != 2 && !hinhTuong)
             {
                 // trường học 21/11: lan can vẽ polyline hở; Karaoke 123 T2 23/11: polyline KÍN mỏng 60 x 1800 giữa 2 cột (LanCanKin)
+                if (loai == 1 && n.NetPhu != null && NetLien(n, net)) GomBacKin(n, e as Polyline);
                 if (loai != 1 || n.NetPhu == null || !(e is Line || (e is Polyline && (!((Polyline)e).Closed || LanCanKin((Polyline)e, n.Tol))))) return;
                 ra = n.NetPhu;
             }
@@ -646,7 +658,7 @@ namespace TKPCCC
         static readonly string[] KHU_KHONG_BAO = { "THANGMAY", "LIFT", "ELEVATOR", "THANGBO", "STAIR", "TOILET", "VESINH", "LAVABO", "BONCAU", "XIBET", "URINAL", "TIEUNAM" };
 
         /// Người dùng dặn 16/11: lõi thang máy, buồng thang, WC không đặt đầu báo. Dấu hiệu: block (tên, layer) thang máy, thang bộ, thiết bị vệ sinh
-        /// (tâm hộp bao); chữ tên phòng WC, VỆ SINH, THANG MÁY, THANG BỘ (điểm chèn). Sảnh thang máy cũng không đặt đầu báo (người dùng dặn tối 16/11).
+        /// (tâm hộp bao); chữ tên phòng WC, VỆ SINH, THANG MÁY, THANG BỘ (tâm chữ nhìn thấy). Sảnh thang máy cũng không đặt đầu báo (người dùng dặn tối 16/11).
         static void GomKhu(NenVung n, Entity e, ObjectId lop)
         {
             try
@@ -690,16 +702,20 @@ namespace TKPCCC
                 else if (dt != null || mt != null)
                 {
                     string t = ChuanTen(dt != null ? dt.TextString : mt.Text);
-                    int c0 = n.TenChu.Count;
+                    int c0 = n.TenChu.Count, h0 = n.TenHop.Count;
                     GomChuKhu(n, e, t);
-                    Point3d p = dt != null ? dt.Position : mt.Location;
                     // Người dùng 21/11: sảnh thang máy không rải; sảnh, sảnh tiếp tân thì rải ("SẢNH THANG MÁY" chứa THANG MAY: bỏ theo KhuKhong bên dưới).
-                    if (t.Length <= 24 && ((t.Contains("SANH") && !t.Contains("THANG")) || t.Contains("TIEPTAN") || t.Contains("LETAN"))) n.Sanh.Add(new Point2d(p.X, p.Y));
+                    if (t.Length <= 24 && ((t.Contains("SANH") && !t.Contains("THANG")) || t.Contains("TIEPTAN") || t.Contains("LETAN"))) n.Sanh.Add(TamO(HopChu(e)));
                     // Người dùng 28/11: chữ RAM / DỐC (nhãn ngắn: "RAM DỐC", "DỐC 1:8", "RAMP") = ram dốc, không vùng.
                     // Review 28/11 + lần 2 (30/11): "DỐC 1%", "DỐC i=2%", "DỐC VỀ PHỄU" là nhãn dốc thoát nước sàn, không phải ram; "DỐC LÊN", "DỐC 1:8",
                     // "DỐC 15%" vẫn là ram (luật người dùng: chữ RAM / DỐC). Người dùng chốt 30/11: độ dốc < 5 % = thoát nước. Review lần 3: số sau "i=" xét cùng
                     // ngưỡng ("DỐC i=15%", "DỐC LÊN i=12%" là ram); "i=" không kèm số là thoát nước; "i=0,02" (không %, ≤ 1) là tỉ số = 2 %.
                     string tho = dt != null ? dt.TextString : mt.Text;
+                    if (t.Count(char.IsLetter) >= 3)
+                    {
+                        Point3d q = dt == null ? mt.Location : dt.Justify == AttachmentPoint.BaseLeft ? dt.Position : dt.AlignmentPoint;
+                        n.ChuTho.Add(new KeyValuePair<Point2d, string>(dt == null ? TamMText(mt) : new Point2d(q.X, q.Y), tho));
+                    }
                     RX.Match mi = RX.Regex.Match(tho, "[iI]\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(%?)"), pc = RX.Regex.Match(tho, "(\\d+(?:[.,]\\d+)?)\\s*%");
                     double so, phanTram = double.NaN;
                     if (mi.Success && double.TryParse(mi.Groups[1].Value.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out so))
@@ -708,14 +724,18 @@ namespace TKPCCC
                         phanTram = so;
                     bool thoatNuoc = t.Contains("PHEU") || (RX.Regex.IsMatch(tho, "[iI]\\s*=") && double.IsNaN(phanTram)) || phanTram < 5;
                     bool doc = t.StartsWith("DOC") && !thoatNuoc;
-                    if (t.Length <= 12 && (t.StartsWith("RAM") || doc)) n.RamChu.Add(new Point2d(p.X, p.Y));
-                    if (t.Length <= 24 && (t.Contains("BEP") || t.Contains("PANTRY") || t.Contains("KITCHEN"))) n.ChuBep.Add(new Point2d(p.X, p.Y));
+                    if (t.Length <= 12 && (t.StartsWith("RAM") || doc)) n.RamChu.Add(TamO(HopChu(e)));
+                    if (t.Length <= 24 && (t.Contains("BEP") || t.Contains("PANTRY") || t.Contains("KITCHEN"))) n.ChuBep.Add(TamO(HopChu(e)));
                     // Người dùng 23/11 (trường học khung 6): "VS-TĐ HS NỮ", "VS GV NAM" = vệ sinh viết tắt (VS đứng đầu nhãn ngắn).
                     bool vietTat = t.Length <= 16 && t.StartsWith("VS");
                     if (t.Length > 24 || !(t.StartsWith("WC") || vietTat || KHU_KHONG_BAO.Any(k => t.Contains(k)))) return;
-                    n.KhuKhong.Add(new Point2d(p.X, p.Y));
+                    // 22/12 (Hoàng Gia T3 phòng 22,6): MText "WC" khung 1,05 m căn giữa, điểm chèn lọt qua vách 25 mm sang phòng ngủ => cả phòng bị bỏ như WC: xét tâm chữ.
+                    Point2d tam = TamO(HopChu(e));
+                    n.ChuChen[tam] = DiemChen(e, HopChu(e));
+                    n.KhuKhong.Add(tam);
+                    n.TenHop.RemoveRange(h0, n.TenHop.Count - h0);
                     for (int i = c0; i < n.TenChu.Count; i++) n.ChuLaKhu.Add(n.TenChu[i]);
-                    if (t.StartsWith("WC") || vietTat || t.Contains("VESINH") || t.Contains("TOILET")) { n.KhuChu.Add(new Point2d(p.X, p.Y)); n.KhuWc.Add(new Point2d(p.X, p.Y)); }
+                    if (t.StartsWith("WC") || vietTat || t.Contains("VESINH") || t.Contains("TOILET")) { n.KhuChu.Add(tam); n.KhuWc.Add(tam); }
                 }
             }
             catch (System.Exception) { } // block hỏng, không có hộp bao: bỏ
@@ -777,7 +797,7 @@ namespace TKPCCC
         /// 0,6–2,5 m, trung điểm thẳng hàng (lệch dọc ≤ 0,1 m), cách đều 0,2–0,4 m (như HinhBac). k = mét / đơn vị bản vẽ.
         /// shortcut: gom theo góc 1° + chiều dài 5 cm rồi theo vị trí dọc; lam che nắng, sọc gạch lát cách đều 0,2–0,4 m dài 0,6–2,5 m cũng ra "vế thang"
         /// nhưng chỉ khoét / bỏ phòng chứa tâm hộp (lam nằm ngoài phòng).
-        static List<Point2d[]> ThangRoi(List<Point2d[]> s, double k, Dictionary<Point2d[], Point2d[]> xoay = null)
+        static List<Point2d[]> ThangRoi(List<Point2d[]> s, double k, Dictionary<Point2d[], Point2d[]> xoay = null, int soBac = 6)
         {
             List<Point2d[]> kq = new List<Point2d[]>();
             Dictionary<string, List<Point2d[]>> nhom = new Dictionary<string, List<Point2d[]>>();
@@ -795,7 +815,7 @@ namespace TKPCCC
             }
             foreach (List<Point2d[]> ds in nhom.Values)
             {
-                if (ds.Count < 6) continue;
+                if (ds.Count < soBac) continue;
                 Vector2d u = (ds[0][1] - ds[0][0]).GetNormal(), n = u.GetPerpendicularVector();
                 // (vị trí dọc trung điểm, vị trí ngang, nét)
                 List<Tuple<double, double, Point2d[]>> v = ds.Select(q => { Vector2d mq = (q[0] + (q[1] - q[0]) * 0.5).GetAsVector(); return Tuple.Create(u.DotProduct(mq) * k, n.DotProduct(mq) * k, q); })
@@ -807,7 +827,7 @@ namespace TKPCCC
                     while (i1 + 1 < v.Count && v[i1 + 1].Item1 - v[i1].Item1 <= 0.05 && v[i1 + 1].Item1 - v[i0].Item1 <= 0.1) i1++;
                     List<Tuple<double, double, Point2d[]>> cot = v.GetRange(i0, i1 - i0 + 1).OrderBy(t => t.Item2).ToList();
                     i0 = i1 + 1;
-                    if (cot.Count < 6) continue;
+                    if (cot.Count < soBac) continue;
                     int dau = 0; double buoc = 0;
                     for (int j = 1; j <= cot.Count; j++)
                     {
@@ -815,7 +835,7 @@ namespace TKPCCC
                         if (j < cot.Count && gp < 0.01) continue;
                         bool deu = gp >= 0.2 && gp <= 0.4 && (j - dau == 1 || Math.Abs(gp - buoc) <= 0.03);
                         if (deu) { if (j - dau == 1) buoc = gp; continue; }
-                        if (j - dau >= 6)
+                        if (j - dau >= soBac)
                         {
                             IEnumerable<Point2d> d = cot.GetRange(dau, j - dau).SelectMany(t => t.Item3);
                             Point2d[] hop = { new Point2d(d.Min(p => p.X), d.Min(p => p.Y)), new Point2d(d.Max(p => p.X), d.Max(p => p.Y)) };
@@ -836,6 +856,91 @@ namespace TKPCCC
             return kq;
         }
 
+        /// L5 (b): ô X có thang = tâm một hộp thang bộ nằm trong ô, hoặc ≥ 4 nét bậc (ThangRoi) có đầu nằm trong ô hay cách mép ô ≤ 80 mm:
+        /// thang chạy dọc mép ô, chỉ ngăn bằng lan can 60 mm, là một khu với ô (Karaoke 123 tầng 2). Đầu hẹp hộp thang chạm mép ô (Hoàng Gia tầng 5) thì không.
+        static bool OXCoThang(List<Point2d> o, NhanThem them, double m)
+        {
+            Func<Point2d, bool> trong = p => TrongDaGiac(o, p) || CachVien(o, p) <= 0.08 / m;
+            return them.ThangBo.Any(h => TrongDaGiac(o, h[0] + (h[1] - h[0]) * 0.5))
+                || ThangRoi(BoTrungBac(them.NetPhu.Concat(them.Doan).Concat(them.BacKin).Where(q => trong(q[0]) || trong(q[1])), m), m, null, 4).Count > 0;
+        }
+
+        /// Nét cỡ bậc (0,6–2,5 m) vẽ trùng, cạnh chung hai bậc chữ nhật, mũi bậc hai nét: trung điểm cách nhau ≤ 60 mm và cùng phương chỉ giữ một (ThangRoi đứt chuỗi ở cặp nét trùng).
+        static List<Point2d[]> BoTrungBac(IEnumerable<Point2d[]> s, double m)
+        {
+            List<Point2d[]> kq = new List<Point2d[]>();
+            foreach (Point2d[] q in s)
+            {
+                double L = q[0].GetDistanceTo(q[1]);
+                if (L * m < 0.6 || L * m > 2.5) continue;
+                Point2d g = q[0] + (q[1] - q[0]) * 0.5; Vector2d u = (q[1] - q[0]) / L;
+                if (!kq.Any(r => Math.Abs(r[0].GetDistanceTo(r[1]) - L) <= 0.05 / m && (r[0] + (r[1] - r[0]) * 0.5).GetDistanceTo(g) <= 0.06 / m
+                    && Math.Abs((r[1] - r[0]).DotProduct(u)) >= 0.99 * r[0].GetDistanceTo(r[1]))) kq.Add(q);
+            }
+            return kq;
+        }
+
+        /// Bậc thang vẽ hình chữ nhật kín (0,2–0,4 x 0,6–2,5 m): hai cạnh dài.
+        static void GomBacKin(NenVung n, Polyline pl)
+        {
+            if (pl == null || !pl.Closed || pl.NumberOfVertices != 4) return;
+            double k = 0.002 / n.Tol;
+            for (int i = 0; i < 4; i++) if (pl.GetSegmentType(i) != SegmentType.Line) return;
+            double a = pl.GetLineSegment2dAt(0).Length * k, b = pl.GetLineSegment2dAt(1).Length * k;
+            if (Math.Min(a, b) < 0.2 || Math.Min(a, b) > 0.4 || Math.Max(a, b) < 0.6 || Math.Max(a, b) > 2.5) return;
+            for (int i = a > b ? 0 : 1; i < 4; i += 2) { LineSegment2d s = pl.GetLineSegment2dAt(i); ThemDoan(n, n.BacKin, s.StartPoint, s.EndPoint); }
+        }
+
+        /// Diện tích phần chung của f và o, cắt f theo từng tam giác của o (CatNua). Không qua Region: hai mép gần trùng (lệch 0,01–2 mm) vẫn đúng.
+        static double DtChung(List<Point2d> f, List<Point2d> o)
+        {
+            double s = 0;
+            for (int i = 1; i + 1 < o.Count; i++)
+            {
+                List<Point2d> t = new List<Point2d> { o[0], o[i], o[i + 1] }, g = f;
+                double dau = Math.Sign(DienTichDaGiac(t));
+                if (dau == 0) continue;
+                if (dau < 0) t.Reverse();
+                for (int k = 0; k < 3 && g.Count > 0; k++) g = CatNua(g, t[k], t[(k + 1) % 3]);
+                if (g.Count >= 3) s += dau * Math.Abs(DienTichDaGiac(g));
+            }
+            return Math.Abs(s);
+        }
+
+        /// ≥ 1/2 diện tích vùng f nằm trong o.
+        static bool NuaTrong(List<Point2d> f, List<Point2d> o)
+        {
+            return DtChung(f, o) >= 0.5 * Math.Abs(DienTichDaGiac(f));
+        }
+
+        /// Kéo đỉnh ô X lệch ≤ 2 mm về đỉnh / cạnh vùng f: Region trừ hai mép gần trùng (lệch 0,01–2 mm) hay mất mảnh.
+        static List<Point2d> BamMep(List<Point2d> o, List<Point2d> f, double tol)
+        {
+            return o.Select(p =>
+            {
+                Point2d q = f.OrderBy(z => z.GetDistanceTo(p)).First();
+                if (q.GetDistanceTo(p) <= 2 * tol) return q;
+                for (int i = 0; i < f.Count; i++)
+                {
+                    Vector2d d = f[(i + 1) % f.Count] - f[i];
+                    double L2 = d.LengthSqrd, t = L2 < 1e-12 ? -1 : (p - f[i]).DotProduct(d) / L2;
+                    if (t > 0 && t < 1 && (f[i] + d * t).GetDistanceTo(p) <= tol) return f[i] + d * t;
+                }
+                return p;
+            }).ToList();
+        }
+
+        /// f trừ o. Tổng mảnh còn lại lệch |f| - DtChung quá 0,2 m² + 0,2 % |f| = Region hỏng (mép lệch 0,01–2 mm): trừ lại bằng ô đã kéo mép (BamMep);
+        /// vẫn hỏng: null, người gọi giữ nguyên f. Không kéo mép khi phép trừ đầu đã đúng (nhà xoay 30 độ kéo vào thì sai).
+        static List<List<Point2d>> TruVung(List<Point2d> f, List<Point2d> o, double tol, HashSet<List<Point2d>> lo)
+        {
+            double aF = Math.Abs(DienTichDaGiac(f)), con = aF - DtChung(f, o), cho = 0.2 * (tol / 0.002) * (tol / 0.002) + 0.002 * aF; // tol = 2 mm
+            Func<List<List<Point2d>>, bool> dung = l => l != null && Math.Abs(l.Sum(g => Math.Abs(DienTichDaGiac(g))) - con) <= cho;
+            List<List<Point2d>> kq = BoolVung(f, o, BooleanOperationType.BoolSubtract, tol, lo);
+            if (!dung(kq)) kq = BoolVung(f, BamMep(o, f, tol), BooleanOperationType.BoolSubtract, tol, lo);
+            return dung(kq) ? kq : con <= cho ? new List<List<Point2d>>() : null;
+        }
+
         // L5 (người dùng duyệt 19/11, xưởng Quyết Thắng): khu có chữ này không rải đầu báo (mái che không công năng, công trình hiện hữu không gạch chéo,
         // phòng bơm PCCC đứng riêng). Chữ đã bỏ dấu, bỏ ký tự không phải chữ số (ChuanTen).
         static readonly string[][] KHU_TEN = { new[] { "MAICHE", "mái che" }, new[] { "KHONGCOCONGNANG", "không có công năng" }, new[] { "HIENHUU", "hiện hữu" },
@@ -848,6 +953,52 @@ namespace TKPCCC
             // Trường học khung 6 (21/11): "PHÒNG BỘ MÔN" bỏ dấu, bỏ cách = PHONGBOMON chứa PHONGBOM, 3 phòng học bị bỏ như phòng bơm.
             foreach (string[] k in KHU_TEN) if (t.Contains(k[0]) && !(k[0].EndsWith("BOM") && t.Contains(k[0] + "ON"))) return k[1];
             return null;
+        }
+
+        /// Hộp chữ NHÌN THẤY (4 góc, theo góc xoay). MText có khung rộng / cao cố định thì điểm chèn và hộp bao là của KHUNG, chữ thật nằm chỗ khác
+        /// (Hoàng Gia "KHO (S = 3m²)": khung 4,27 m chèn ngoài hành lang, chữ 1,58 m căn giữa nằm gọn trong kho): lấy bề rộng, cao chữ thật, đặt theo điểm bám,
+        /// căn đoạn (\pxqc, \pxqr), thụt đầu dòng (\pi). Dàn chữ chậm: chỉ gọi cho chữ đã khớp từ khoá.
+        static List<Point2d> HopChu(Entity e)
+        {
+            MText mt = e as MText;
+            if (mt == null || mt.ActualWidth <= 0 || mt.ActualHeight <= 0)
+            {
+                Extents3d x = e.GeometricExtents;
+                return new List<Point2d> { new Point2d(x.MinPoint.X, x.MinPoint.Y), new Point2d(x.MaxPoint.X, x.MinPoint.Y), new Point2d(x.MaxPoint.X, x.MaxPoint.Y), new Point2d(x.MinPoint.X, x.MaxPoint.Y) };
+            }
+            double w = mt.ActualWidth, h = mt.ActualHeight, khung = Math.Max(mt.Width, w);
+            int cot = ((int)mt.Attachment - 1) % 3, hang = ((int)mt.Attachment - 1) / 3; // 1..9: hàng Top / Middle / Bottom, cột Left / Center / Right
+            RX.Match can = RX.Regex.Match(mt.Contents, @"\\p[^;]*?q([lcrjd])");
+            string c = can.Success ? can.Groups[1].Value : cot == 1 ? "c" : cot == 2 ? "r" : "l";
+            double thut = RX.Regex.Matches(mt.Contents, @"\\pi([\d.]+)").Cast<RX.Match>().Select(z => double.Parse(z.Groups[1].Value, CultureInfo.InvariantCulture)).DefaultIfEmpty(0).Min();
+            double x0 = -cot * khung / 2 + (c == "c" ? (khung - w) / 2 : c == "r" ? khung - w : Math.Min(thut, khung - w)), y1 = hang * h / 2;
+            Vector2d u = new Vector2d(Math.Cos(mt.Rotation), Math.Sin(mt.Rotation)), v = new Vector2d(-u.Y, u.X);
+            Point2d g = new Point2d(mt.Location.X, mt.Location.Y) + u * x0 + v * (y1 - h);
+            return new List<Point2d> { g, g + u * w, g + u * w + v * h, g + v * h };
+        }
+
+        /// Điểm chèn của chữ có hộp nhìn thấy hop. MText khung rộng căn giữa chèn xa chữ (Hoàng Gia T1 "KHO (S = 3m²)": chèn ở ô bên trái, chữ nằm gọn trong kho):
+        /// điểm chèn cách chữ quá nửa chiều cao chữ không nói lên ô của chữ, trả tâm chữ.
+        static Point2d DiemChen(Entity e, List<Point2d> hop)
+        {
+            DBText d = e as DBText;
+            Point3d q = d == null ? ((MText)e).Location : d.Justify == AttachmentPoint.BaseLeft ? d.Position : d.AlignmentPoint;
+            Point2d p = new Point2d(q.X, q.Y);
+            double cao = d == null ? ((MText)e).TextHeight : d.Height;
+            return TrongDaGiac(hop, p) || CachVong(hop, p) <= cao / 2 ? p : TamO(hop);
+        }
+
+        /// Tâm chữ và điểm chèn rơi vào hai ô khác nhau: chữ tràn khỏi ô quá hẹp (chữ WC, KHO dài hơn bề ngang ô), nó thuộc ô NHỎ hơn. Trả điểm đại diện của chữ.
+        /// Lòng tường hai nét, hộp gen (hẹp hơn HOP_SAU_M, < 1 m²) không phải ô của chữ.
+        /// Có nền khối cứng: giữa hai ô phải có tường hay cửa; chỉ cách nhau dải khép tưởng tượng thì chữ nằm trọn trong một phòng (karaoke SV T3), giữ tâm chữ.
+        static Point2d ChuVeO(List<List<Point2d>> mat, Point2d tam, Point2d chen, double m, NenKhoi nk = null)
+        {
+            List<Point2d> a = MatNhoNhat(mat, tam), b = a == null ? null : MatNhoNhat(mat, chen);
+            if (b == null || ReferenceEquals(a, b) || DienTichDaGiac(b) >= DienTichDaGiac(a)) return tam;
+            int buoc = (int)Math.Ceiling(tam.GetDistanceTo(chen) * m / 0.02);
+            if (nk != null && !Enumerable.Range(1, buoc).Select(i => tam + (chen - tam) * (i / (double)buoc))
+                .Any(p => nk.Khoi.Any(k => k.Chua(p)) || nk.Cau.Any(q => TrongDaGiac(q, p) && CoCuaO(nk, q)))) return tam;
+            return DienTichDaGiac(b) * m * m >= 1 && RongHepNhat(b) * m >= HOP_SAU_M ? chen : tam;
         }
 
         /// Chữ khu không rải (L5), chữ tên phòng có "PHÒNG" (L8: phòng có tên thì không bỏ vì nằm ngoài trục / cụm nhỏ) và chữ tên bất kỳ ≥ 3 chữ cái
@@ -880,25 +1031,28 @@ namespace TKPCCC
                     if (t.Count(char.IsLetter) < 3) return;
                     DBText d = e as DBText;
                     Point3d q = d == null ? ((MText)e).Location : (d.Justify == AttachmentPoint.BaseLeft ? d.Position : d.AlignmentPoint);
+                    // 22/12 (Hoàng Gia T3 "KHO (S = 3m²)"): KHO là tên phòng, ô kho nhỏ vẫn là phòng (Rai.cs phong_ten). Không vào TenPhong: nhà kho lớn vẫn chia theo vì kèo.
+                    bool kho = RX.Regex.IsMatch(tho, @"^\s*KHO(?!\p{L})", RX.RegexOptions.IgnoreCase);
+                    if (kho || t.Contains("HANHLANG"))
+                    {
+                        List<Point2d> hk = HopChu(e);
+                        n.ChuChen[TamO(hk)] = DiemChen(e, hk);
+                        n.TenChu.Add(TamO(hk)); n.TenTam.Add(TamO(hk));
+                        if (kho) n.TenHop.Add(new KeyValuePair<List<Point2d>, string>(hk, tho)); else n.ChuHanhLang.Add(TamO(hk));
+                        return;
+                    }
                     n.TenChu.Add(new Point2d(q.X, q.Y));
                     n.TenTam.Add(d == null ? TamMText((MText)e) : new Point2d(q.X, q.Y));
-                    if (t.Contains("HANHLANG")) n.ChuHanhLang.Add(new Point2d(q.X, q.Y));
                     return;
                 }
-                Extents3d x = e.GeometricExtents;
-                Point2d c = new Point2d((x.MinPoint.X + x.MaxPoint.X) / 2, (x.MinPoint.Y + x.MaxPoint.Y) / 2);
-                // 16/12: MText khung cao cố định (Hoàng Gia nhãn phòng: khung 15,2 m, chữ thật 1,7 m, TopLeft) => hộp bao theo khung, tâm lệch 6,5 m sang
-                // phòng dưới: tâm đứng theo chiều cao chữ thật (góc 1,8e-5 rad: so sin, không so 0)
-                MText mk = e as MText;
-                if (mk != null && Math.Abs(Math.Sin(mk.Rotation)) < 0.01 && Math.Cos(mk.Rotation) > 0 && mk.ActualHeight > 0 && mk.ActualHeight < x.MaxPoint.Y - x.MinPoint.Y - n.Tol)
-                {
-                    int hang = ((int)mk.Attachment - 1) / 3; // 1..9: hàng Top / Middle / Bottom
-                    c = new Point2d(c.X, hang == 0 ? mk.Location.Y - mk.ActualHeight / 2 : hang == 1 ? mk.Location.Y : mk.Location.Y + mk.ActualHeight / 2);
-                }
+                List<Point2d> hop = HopChu(e);
+                Point2d c = TamO(hop);
+                n.ChuChen[c] = DiemChen(e, hop);
                 if (loai != null) { n.KhuTen.Add(new KeyValuePair<Point2d, string>(c, loai)); return; }
                 n.TenChu.Add(c);
                 n.TenPhong.Add(c);
-                n.TenTam.Add(e is MText ? TamMText((MText)e) : c);
+                n.TenHop.Add(new KeyValuePair<List<Point2d>, string>(hop, tho));
+                n.TenTam.Add(c);
             }
             catch (System.Exception) { } // chữ không có hộp bao: bỏ
         }
@@ -1853,7 +2007,7 @@ namespace TKPCCC
         /// DoiTang) và xét ô X theo CỘT LỖ (ô X cùng vị trí ở các tầng liền nhau), k = tầng cao nhất có X của cột:
         /// tầng dưới k: không vùng; k là MÁI / TUM: không vùng ở mọi tầng; ô thông tầng lớn ở k: vùng riêng; ô cỡ giếng ở k: X ở MỌI tầng quét được
         /// = giếng / hộp kỹ thuật (không vùng), còn tầng ngay dưới đáy cột là phòng có cửa không X = lỗ thông tầng nhỏ (vùng riêng, moThem).
-        /// Cột lỗ lên tới ram dốc: không vùng. Không ghép được tầng (quét một tầng): giếng / X nét khuất nhỏ không vùng, ô thông tầng lớn là vùng (như cũ).
+        /// Cột lỗ lên tới ram dốc: không vùng. Không ghép được tầng (quét một tầng): giếng / X nét khuất nhỏ không vùng, ô thông tầng lớn vào vungX, RaiLoi bỏ ô không có thang (23/12).
         /// khong: ô X không rải (MatKhongRai, khoét khỏi phòng kề); vungX: ô X là vùng riêng; moThem: ô nhỏ vừa thành lỗ thông tầng (cần dựng vùng).
         /// ram: hộp ram dốc (chỉ truyền khi rải báo cháy; review 28/11: sprinkler vẫn có vùng ở ram và sảnh dưới ram).
         static void PhanTangX(List<List<Point2d>> pt, List<List<Point2d>> mat, NhanThem them, List<List<Point2d>> oX, double m,
@@ -1938,8 +2092,10 @@ namespace TKPCCC
         /// mang tâm ô thì phần khoét ra thành vùng; ô nhỏ vừa thành lỗ thông tầng (moThem) không dính phòng nào thì lấy mặt kín nhỏ nhất quanh tâm ô.
         /// Ram: vùng chung ≥ 1/2 với hộp ram thì bỏ cả vùng.
         /// Vùng có điểm trong nằm trong ô X mà rộng hơn 1,3 lần ô là phòng dính ô (không phải chính ô): người gọi giữ lại (MatKhongRai bỏ qua) để khoét ở đây.
+        /// boO (23/12 "Không rải"): ô X lớn không thang, trừ khỏi cả vùng là chính ô; phần ngoài ô giữ khi rộng TB ≥ 0,6 m (hành lang 1,0 m; vòng thừa 0,5 m
+        /// quanh dấu X vẽ thụt thì bỏ). Không trừ được thì giữ nguyên vùng, ghi vào ghiHong.
         static List<List<Point2d>> KhoetOX(List<List<Point2d>> vung, List<List<Point2d>> xs, List<List<Point2d>> vungX, List<List<Point2d>> moThem, List<Point2d[]> ram,
-            List<List<Point2d>> mat, double m, HashSet<List<Point2d>> lo, List<string> ghiX, List<string> ghiRam)
+            List<List<Point2d>> mat, double m, HashSet<List<Point2d>> lo, List<string> ghiX, List<string> ghiRam, List<List<Point2d>> boO, List<string> ghiHong)
         {
             double tol = 0.002 / m;
             List<List<Point2d>> kq = new List<List<Point2d>>(vung);
@@ -1948,7 +2104,7 @@ namespace TKPCCC
             foreach (Tuple<List<Point2d>, bool> x in ds)
             {
                 List<Point2d> o = x.Item1;
-                bool laRam = x.Item2;
+                bool laRam = x.Item2, laBo = boO.Contains(o);
                 double aO = Math.Abs(DienTichDaGiac(o)) * m * m;
                 Point2d c = TamO(o);
                 List<List<Point2d>> giaoO = new List<List<Point2d>>();
@@ -1956,24 +2112,33 @@ namespace TKPCCC
                 foreach (List<Point2d> f in kq.ToList())
                 {
                     if (f.Max(q => q.X) < o.Min(q => q.X) || f.Min(q => q.X) > o.Max(q => q.X) || f.Max(q => q.Y) < o.Min(q => q.Y) || f.Min(q => q.Y) > o.Max(q => q.Y)) continue;
-                    if (!laRam && TrongDaGiac(o, DiemTrongMat(f)) && Math.Abs(DienTichDaGiac(f)) <= 1.3 * Math.Abs(DienTichDaGiac(o))) continue; // chính ô X (MatKhongRai / vùng thông tầng đã xét)
+                    if (!laRam && !laBo && TrongDaGiac(o, DiemTrongMat(f)) && Math.Abs(DienTichDaGiac(f)) <= 1.3 * Math.Abs(DienTichDaGiac(o))) continue; // chính ô X (MatKhongRai / vùng thông tầng đã xét)
                     // phần chung: nhỏ hơn giữa giao và (vùng trừ phần còn lại). Giao Region trùng mép khít có thể rỗng; phép trừ trùng mép có thể mất mảnh
                     // (ô X vẽ hai lần trên hai xref: lần khoét thứ hai trừ ra rỗng, mất cả phòng 10,17 m2, khung 3 hoc_bao_chay 28/11).
-                    List<List<Point2d>> con = BoolVung(f, o, BooleanOperationType.BoolSubtract, tol, lo);
-                    if (con == null) continue;
+                    double aF = dt(f), aC = DtChung(f, o) * m * m;
+                    if (aC < 0.2) continue;
+                    List<List<Point2d>> con = TruVung(f, o, tol, lo);
+                    if (con == null)
+                    {
+                        if (aC >= 0.25 * aO || aC >= 0.5 * aF)
+                            (laBo ? ghiHong : laRam ? ghiRam : ghiX).Add(Math.Round(aF, 1).ToString(CultureInfo.InvariantCulture) + "@" + ToaDoGon(DiemTrongMat(f)) + (laBo ? "" : "->chưa trừ được"));
+                        continue;
+                    }
                     List<List<Point2d>> giao = BoolVung(f, o, BooleanOperationType.BoolIntersect, tol, new HashSet<List<Point2d>>());
-                    double aF = dt(f), aG = aF - con.Sum(g => dt(g));
-                    if (giao != null) aG = Math.Min(aG, giao.Sum(g => dt(g)));
+                    double aG = laBo ? aC : aF - con.Sum(g => dt(g));
+                    if (giao != null && !laBo) aG = Math.Min(aG, giao.Sum(g => dt(g)));
                     if (laRam && aG >= 0.5 * aF)
                     {
                         kq.Remove(f);
-                        ghiRam.Add(Math.Round(aF, 1).ToString(CultureInfo.InvariantCulture));
+                        ghiRam.Add(Math.Round(aF, 1).ToString(CultureInfo.InvariantCulture) + "@" + ToaDoGon(DiemTrongMat(f)));
                         continue;
                     }
-                    if (aG < 0.2 || (!laRam && aG < 0.25 * aO)) continue;
+                    if (aG < 0.2 || (!laRam && aG < 0.25 * aO && !(laBo && aG >= 0.5 * aF))) continue;
                     // hộp ô X lệch mặt tường 0,1 mm: Region trừ ra gai mỏng dọc cạnh (P.101 lửng: gai 3,6 m, 2A/P tụt dưới 1 m, PhongThat bỏ cả phòng)
-                    Func<List<List<Point2d>>, List<List<Point2d>>> sach = l => PhongThat(l.Select(g => BoGai(g, tol)).Where(g => g.Count >= 3).ToList(), m);
-                    List<List<Point2d>> con1 = sach(con);
+                    // ô vừa bỏ: thêm 2A/P ≥ 0,6 m, vòng thừa 0,5 m quanh dấu X vẽ thụt không phải hành lang
+                    Func<List<List<Point2d>>, double, List<List<Point2d>>> sach = (l, rong) => PhongThat(l.Select(g => BoGai(g, tol)).Where(g => g.Count >= 3).ToList(), m, 1, rong)
+                        .Where(g => !laBo || 2 * dt(g) >= 0.6 * ChuVi(g) * m).ToList();
+                    List<List<Point2d>> con1 = sach(con, 1);
                     // Review 28/11 (CHẶN 1, TESTVUNGBCHAY tầng 1 trục 7–8: ô X 4,5 x 3,2 m cách tường phải 0,39 m): mảnh còn lại kéo đuôi hẹp 0,39 m dọc mép
                     // ô, 2A/P < 1 m, PhongThat bỏ cả dải 1,5 x 4,4 m trước cửa. Mảnh ≥ 1 m² bị bỏ thì trừ dải khe ≤ 1 m (= rongMin của PhongThat; review lần 2:
                     // 0,5 m còn mất mảnh khi đuôi 0,55 m) giữa mép ô và cạnh phòng song song
@@ -1983,16 +2148,28 @@ namespace TKPCCC
                         List<Point2d> oc = new List<Point2d>(o), fc = new List<Point2d>(f);
                         if (DienTichDaGiac(oc) < 0) oc.Reverse();
                         if (DienTichDaGiac(fc) < 0) fc.Reverse();
-                        List<List<Point2d>> con2 = sach(TruDai(con, DaiKhe(oc, fc, 1 / m, tol), tol, lo));
+                        List<List<Point2d>> con2 = sach(TruDai(con, DaiKhe(oc, fc, 1 / m, tol), tol, lo), 1);
                         if (con2.Sum(g => dt(g)) > con1.Sum(g => dt(g))) con1 = con2;
+                        if (laBo && con1.Count < con.Count(g => dt(g) >= 1))
+                        {
+                            // hành lang 1,0–1,2 m sát ô vừa bỏ: xét lại với rộng TB 0,6 m, khe ≤ 0,6 m; trừ khe khỏi f trước rồi mới trừ ô (phần bọc quanh ô có khe nối lỗ, Region không dựng được)
+                            foreach (List<List<Point2d>> l in new[] { con, TruDai(new List<List<Point2d>> { f }, DaiKhe(oc, fc, 0.6 / m, tol), tol, lo).SelectMany(g => TruVung(g, o, tol, lo) ?? new List<List<Point2d>>()).ToList() })
+                            {
+                                con2 = sach(l, 0.6);
+                                if (con2.Sum(g => dt(g)) > con1.Sum(g => dt(g))) con1 = con2;
+                            }
+                        }
                     }
+                    string boPhan = laBo ? string.Join("", con.Where(g => dt(g) >= 1 && !con1.Any(h => TrongDaGiac(g, DiemTrongMat(h))))
+                        .Select(g => " bo " + Math.Round(dt(g), 1).ToString(CultureInfo.InvariantCulture) + "@" + ToaDoGon(DiemTrongMat(g)))) : "";
                     con = con1;
                     int vt = kq.IndexOf(f);
                     kq.RemoveAt(vt);
                     kq.InsertRange(vt, con);
                     khoet = true;
                     if (giao != null) giaoO.AddRange(giao);
-                    (laRam ? ghiRam : ghiX).Add(Math.Round(aF, 2).ToString(CultureInfo.InvariantCulture) + "->" + string.Join("+", con.Select(g => Math.Round(dt(g), 2).ToString(CultureInfo.InvariantCulture))));
+                    if (!laBo || con.Count > 0 || boPhan != "") // vùng chỉ gồm ô vừa bỏ: bo_o_x_lon đã nêu
+                        (laRam ? ghiRam : ghiX).Add(Math.Round(aF, 2).ToString(CultureInfo.InvariantCulture) + "->" + string.Join("+", con.Select(g => Math.Round(dt(g), 2).ToString(CultureInfo.InvariantCulture))) + boPhan);
                 }
                 // ô X là vùng riêng mà chưa có vùng: phần khoét ra (lớn nhất) hoặc mặt kín nhỏ nhất quanh tâm ô
                 if (laRam || !vungX.Contains(o) || (giaoO.Count == 0 && !moThem.Contains(o) && !khoet) || kq.Any(f => TrongDaGiac(f, c) && TrongDaGiac(o, DiemTrongMat(f)))) continue;
@@ -3445,7 +3622,7 @@ namespace TKPCCC
                 // (đầu dải có khấc cột / cung cửa nhỏ, dây gần vuông góc: bỏ chuỗi như cũ). Hai cạnh cách nhau < t là khe mỏng quanh đầu tường / cột
                 // (Quyết Thắng: khe 0,2 m, chuỗi túi cột): bỏ chuỗi như cũ (mốc 25 vùng / 57 đầu báo).
                 else if (B.P.GetDistanceTo(A.Q) > tol && Math.Abs(da.DotProduct(B.P - A.Q)) >= 0.26 * B.P.GetDistanceTo(A.Q)
-                    && Math.Abs((B.P - A.Q).DotProduct(new Vector2d(da.Y, -da.X))) >= t) noi[i].AddRange(A.Sau);
+                    && Math.Abs((B.P - A.Q).DotProduct(new Vector2d(da.Y, -da.X))) >= t - tol) noi[i].AddRange(A.Sau);
             }
             List<Point2d> kq = new List<Point2d>();
             for (int i = 0; i < c.Count; i++) { kq.Add(S[i]); kq.Add(E[i]); kq.AddRange(noi[i]); }
@@ -3671,7 +3848,7 @@ namespace TKPCCC
                     if (co.Count > 0 || mat.Count > 0 || (chiTuong && !coTuong)) continue;
                     n.ChiTuong = chiTuong;
                     n.Cua.Clear(); n.GachCheo.Clear(); n.KhuKhong.Clear(); n.KhuChu.Clear(); n.KhuWc.Clear(); n.VatDung.Clear(); n.Sanh.Clear(); n.GiengThang.Clear(); n.MocTruc.Clear(); n.Tron.Clear(); n.ChuNgan.Clear(); n.NhanTruc.Clear();
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.BacKin.Clear(); n.ThangXoay.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     List<Point2d[]> doan = new List<Point2d[]>();
                     n.BoMau = coDam ? damMau : null;
                     n.GomCot = true;
@@ -3717,7 +3894,7 @@ namespace TKPCCC
                     // Người dùng 30/11 22:05: chấm tròn + mũi tên = đường đi bậc; ngoài vế thang bộ là tam cấp (SanTamCap.cs DuongBac).
                     them.Bac = n.Cham.Count == 0 ? new List<BacTam>() : DuongBac(phu.Concat(doan).ToList(), n.Cham, n.ThangBo, HeSoMet(db));
                     n.Cham = null;
-                    them.NetPhu = phu;
+                    them.NetPhu = phu; them.BacKin = new List<Point2d[]>(n.BacKin);
                     n.NetPhu = null; n.NetBo = null; n.NetKhuat = null;
                     n.GomCot = false;
                     n.LopKhoiDam = null;
@@ -3878,7 +4055,7 @@ namespace TKPCCC
                 if (co.Count > 0)
                 {
                     n.Mau = null; n.BoMau = null; n.ChiTuong = false; n.DocDam = false; n.LopKhoiDam = null;
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenChu.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     n.GomCot = true;
                     List<Point2d[]> bo = new List<Point2d[]>();
                     foreach (Entity e in ds) ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, bo);
@@ -3887,7 +4064,7 @@ namespace TKPCCC
                     TachCot(n, them.Cot);
                 }
                 them.KhuTen = new List<KeyValuePair<Point2d, string>>(n.KhuTen);
-                them.TenPhong = new List<Point2d>(n.TenPhong);
+                them.TenPhong = new List<Point2d>(n.TenPhong); them.TenHop = new List<KeyValuePair<List<Point2d>, string>>(n.TenHop); them.ChuTho = new List<KeyValuePair<Point2d, string>>(n.ChuTho);
                 them.TenChu = new List<Point2d>(n.TenChu); them.TenTam = new List<Point2d>(n.TenTam); them.ChuLaKhu = new HashSet<Point2d>(n.ChuLaKhu); them.TenCan = new List<Point2d>(n.TenCan);
                 them.ChuHanhLang = new List<Point2d>(n.ChuHanhLang);
                 them.TenTang = new List<KeyValuePair<Point2d, double>>(n.TenTang);
@@ -3896,6 +4073,18 @@ namespace TKPCCC
                 khuKhong = new List<Point2d>(n.KhuKhong);
                 them.KhuChu = new List<Point2d>(n.KhuChu);
                 them.KhuWc = new List<Point2d>(n.KhuWc);
+                double mc = HeSoMet(db);
+                foreach (KeyValuePair<Point2d, Point2d> kv in n.ChuChen)
+                {
+                    Point2d q = ChuVeO(mat, kv.Key, kv.Value, mc, matKhoiCung ? nenKhoiRai : null);
+                    if (q != kv.Key) them.ChuDoi[kv.Key] = q;
+                }
+                if (them.ChuDoi.Count > 0)
+                {
+                    foreach (List<Point2d> l in new[] { khuKhong, them.KhuChu, them.KhuWc, them.TenPhong, them.TenChu, them.TenTam, them.ChuHanhLang })
+                        for (int i = 0; i < l.Count; i++) { Point2d q; if (them.ChuDoi.TryGetValue(l[i], out q)) l[i] = q; }
+                    foreach (Point2d t in them.ChuLaKhu.Where(them.ChuDoi.ContainsKey).ToList()) them.ChuLaKhu.Add(them.ChuDoi[t]);
+                }
                 tr.Commit();
             }
         }
@@ -4319,54 +4508,70 @@ namespace TKPCCC
             List<Point3d> ps = DsP(g, Lay(o, "p"), "p");
             double m = HeSoMet(g.Db), ho = LaySo(o, "ho", HO_CUA_M / m);
             if (ho < 0) throw new System.Exception("\"ho\" phải ≥ 0");
-            // "cach":"khoi" (luật 12/12, KhoiCung.cs): gian phòng = khối cứng + cầu khép từ má cửa; "cu" (mặc định) = cách dựng từ mọi nét như trước.
-            string cach = LayChu(o, "cach", "cu");
-            if (cach != "cu" && cach != "khoi") throw new System.Exception("\"cach\" phải là \"cu\" hoặc \"khoi\"");
+            // "cach":"khoi" (luật 12/12, KhoiCung.cs): gian phòng = khối cứng + cầu khép từ má cửa; "cu" = cách dựng từ mọi nét như trước ("ho" chỉ dùng ở "cu");
+            // "tu" (mặc định 23/12): khối cứng trước, điểm nào khối cứng không ra vùng thì lấy cách cũ (kết quả "cach":"cu" + "cach_vi").
+            string cach = CachOp(o);
             // "hop" (khối cứng): chỉ đọc khối trong hộp — bản vẽ nhiều tờ đọc cả bản vẽ quá 75 s (bẫy 9 file train)
             // Mốc A 18/12: thiếu "hop" thì khung = hộp các điểm ± 30 m, nới tới ± 240 m nếu còn điểm không có mặt hoặc mặt (cả mặt gốc trước cắt vòng) chạm dải
             // 15 m sát mép khung (trước đây đọc cả model space: treo ở bản vẽ nhiều tờ); tới ± 240 m vẫn chạm mép mà còn đối tượng ngoài khung thì báo lỗi điểm đó.
             double[] khung = HopOp(g, o);
             double leM = 0; // > 0: khung tự đặt các điểm ± leM m
-            NenKhoi nk = cach != "khoi" ? null : khung == null && ps.Count > 0 ? NenKhoiQuanhDiem(g.Db, g.Tr, LayCo(o, "xem", false), ps, out leM)
+            NenKhoi nk = cach == "cu" ? null : khung == null && ps.Count > 0 ? NenKhoiQuanhDiem(g.Db, g.Tr, LayCo(o, "xem", false), ps, out leM)
                 : DungNenKhoi(g.Db, g.Tr, LayCo(o, "xem", false), khung);
             List<List<Point2d>> ds = new List<List<Point2d>>();
+            List<List<Point2d>> goc = new List<List<Point2d>>(); // mặt trước khi nhập dải, hốc
             List<int> khepDai = new List<int>(), nhapDai = new List<int>();
+            Dictionary<int, string> layCu = new Dictionary<int, string>(); // "tu": điểm lấy cách cũ -> vì sao khối cứng không ra
             for (int i = 0; i < ps.Count; i++)
             {
                 KiemEsc();
                 string lyDo;
-                List<Point2d> d = nk != null ? VungKhoiTaiDiem(nk, new Point2d(ps[i].X, ps[i].Y), out lyDo)
+                int khep = 0, nhap = 0;
+                List<Point2d> d = nk != null ? VungKhoiGon(nk, leM, new Point2d(ps[i].X, ps[i].Y), out khep, out nhap, out lyDo)
                     : VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDo);
-                // khung tự đặt đã tới ± 240 m mà mặt vẫn chạm dải mép, còn đối tượng ngoài khung: vùng có thể sai (sảnh 600 m ra 5878 thay 2938 m²) => báo, không vẽ
-                bool chamMep = d != null && leM >= 240 && nk.NgoaiKhung > 0 && !MatTrongKhungCo(nk, new Point2d(ps[i].X, ps[i].Y), d);
-                if (chamMep) { d = null; lyDo = "mặt kín chạm mép khung tự đặt (tường / vách ngoài khung không được đọc)"; }
                 if (d == null && nk != null && LayCo(o, "xem", false)) g.KqVung.Add(new Dictionary<string, object> { { "khoi", TomTatKhoi(nk, g, true) } });
-                if (d == null && leM > 0 && nk.NgoaiKhung > 0 && (lyDo == KHONG_MAT_KHOI || chamMep))
+                if (d == null && leM > 0 && nk.NgoaiKhung > 0 && (lyDo == KHONG_MAT_KHOI || lyDo == CHAM_MEP_KHOI))
                     lyDo += "; thiếu \"hop\": chỉ đọc ± " + leM.ToString(CultureInfo.InvariantCulture) + " m quanh các điểm, thêm \"hop\" bao cả tầng";
+                if (d == null && cach == "tu")
+                {
+                    string lyDoCu;
+                    d = VungTaiDiem(g.Db, g.Tr, new Point2d(ps[i].X, ps[i].Y), ho, out lyDoCu);
+                    if (d != null) { d = LamGon(d, LAM_GON_M / m, 0.002 / m); layCu[i] = "khối cứng: " + lyDo; }
+                }
                 if (d == null)
                     throw new System.Exception("điểm " + i + " [" + Lt(ps[i].X - g.Gx).ToString(CultureInfo.InvariantCulture) + ","
                         + Lt(ps[i].Y - g.Gy).ToString(CultureInfo.InvariantCulture) + "]: " + lyDo);
                 if (nk != null)
                 {
-                    // làm gọn mặt trước rồi mới nhập dải ô mở: dải sâu 0,1–0,35 m là phần vùng thật, LamGon không được kéo ra mặt ngoài tường
-                    int nhap;
-                    d = LamGonKhoi(nk, d);
-                    khepDai.Add(KhepDai(nk, d));
-                    d = BoThangHang(NhapDaiMo(nk, d, out nhap), 0.002 / m);
+                    khepDai.Add(khep);
                     nhapDai.Add(nhap);
                     ds.Add(d);
+                    goc.Add(layCu.ContainsKey(i) ? d : VungKhoiTaiDiem(nk, new Point2d(ps[i].X, ps[i].Y), out lyDo));
                     continue;
                 }
                 ds.Add(LamGon(d, LAM_GON_M / m, 0.002 / m));
+            }
+            // điểm bấm trong hốc, mảnh đã được vùng của điểm khác nhập trọn (luật 8b, 6): không vẽ hai vùng chồng nhau (như Rai.cs, bước nhập dải); vùng kia ghi "gom_diem".
+            // Xét vùng lớn trước; điểm đã gom điểm khác thì không bị gom, điểm đã bị gom thì không gom ai: hai mảnh nhập chéo nhau vẫn còn đúng một vùng.
+            int[] gom = Enumerable.Repeat(-1, ds.Count).ToArray();
+            int[] lonTruoc = Enumerable.Range(0, ds.Count).OrderByDescending(i => Math.Abs(DienTichDaGiac(ds[i]))).ToArray();
+            if (nk != null) foreach (int i in lonTruoc)
+            {
+                if (gom.Contains(i)) continue;
+                Point2d p = DiemTrongVong(goc[i], 0.001 / m);
+                double a = Math.Abs(DienTichDaGiac(goc[i]));
+                gom[i] = lonTruoc.Where(j => j != i && gom[j] < 0 && !TrongDaGiac(goc[j], p) && Math.Abs(DienTichDaGiac(ds[j])) - Math.Abs(DienTichDaGiac(goc[j])) >= 0.9 * a && TrongDaGiac(ds[j], p)).DefaultIfEmpty(-1).First();
             }
             // Nợ mốc A (f) 1, người dùng chọn 21/12 cách (1): thiếu "hop" mà khung tự đặt (lần dựng cuối) còn lọc đối tượng thì m² có thể lệch im lặng
             // (truonghoc 93,78 thay 92,12) => kèm cảnh báo ở vùng đầu của op; vùng, m², ok không đổi.
             string canhBao = leM > 0 && nk.NgoaiKhung > 0 ? "thiếu \"hop\": khung tự đặt ± " + leM.ToString(CultureInfo.InvariantCulture) + " m quanh các điểm, "
                 + nk.NgoaiKhung + " đối tượng ngoài khung không được đọc, m² có thể lệch; truyền \"hop\" = khung tờ / tầng để chắc chắn" : null;
             ObjectId lop = DamBaoLayer(g.Db, g.Tr, LayChu(o, "l", LAYER_VUNG), (short)LaySo(o, "mau", MAU_VUNG));
+            bool dau = true;
             for (int i = 0; i < ds.Count; i++)
             {
                 List<Point2d> d = ds[i];
+                if (gom[i] >= 0) continue;
                 Polyline plV = PlVung(d, lop);
                 Them(g, plV);
                 VungLenTren(g.Tr, g.Ms, plV);
@@ -4376,12 +4581,15 @@ namespace TKPCCC
                     { "hop", new double[] { Math.Floor(d.Min(q => q.X) - g.Gx), Math.Floor(d.Min(q => q.Y) - g.Gy), Math.Ceiling(d.Max(q => q.X) - g.Gx), Math.Ceiling(d.Max(q => q.Y) - g.Gy) } } };
                 if (nk != null)
                 {
-                    kq["cach"] = "khoi";
+                    kq["cach"] = layCu.ContainsKey(i) ? "cu" : "khoi";
+                    if (layCu.ContainsKey(i)) kq["cach_vi"] = layCu[i];
                     if (khepDai[i] > 0) kq["khep_dai"] = khepDai[i];
                     if (nhapDai[i] > 0) kq["nhap_dai"] = nhapDai[i];
-                    if (i == 0) kq["khoi"] = TomTatKhoi(nk, g, LayCo(o, "xem", false));
-                    if (i == 0 && canhBao != null) kq["canh_bao"] = canhBao;
+                    if (dau) kq["khoi"] = TomTatKhoi(nk, g, LayCo(o, "xem", false));
+                    if (dau && canhBao != null) kq["canh_bao"] = canhBao;
+                    if (gom.Contains(i)) kq["gom_diem"] = Enumerable.Range(0, gom.Length).Where(j => gom[j] == i).ToArray();
                 }
+                dau = false;
                 g.KqVung.Add(kq);
             }
         }

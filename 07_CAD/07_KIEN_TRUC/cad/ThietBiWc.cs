@@ -21,6 +21,7 @@ namespace TKPCCC
             public bool Kin, Xien;          // nét kín; đoạn thẳng xiên (chữ V của tiểu nam)
             public bool LoNho;              // vòng / cung tròn nhỏ (lỗ thoát, dấu vòi): tròn Ø 0,015–0,12 m, cung bán kính 0,008–0,06 m quét ≥ 150°
             public Point2d Tam;             // tâm vòng / cung nhỏ
+            public Point2d? TamCung;        // tâm cung tròn hở (ARC, polyline một khúc cung)
         }
 
         // Layer không bao giờ chứa thiết bị vệ sinh: cửa, cột, trục, kích thước (xét phần tên sau "$n$" / "|" của xref).
@@ -67,6 +68,7 @@ namespace TKPCCC
                 else if (a != null)
                 {
                     q.DaiCong = q.Dai; if (a.Radius >= r07) q.DaiCongTo = q.Dai;
+                    q.TamCung = new Point2d(a.Center.X, a.Center.Y);
                     if (a.Radius * k >= 0.008 && a.Radius * k <= 0.06 && a.TotalAngle >= 150 * Math.PI / 180) { q.LoNho = true; q.Tam = new Point2d(a.Center.X, a.Center.Y); }
                 }
                 else if (e is Circle)
@@ -87,6 +89,7 @@ namespace TKPCCC
                         double L = c.Radius * Math.Abs(c.EndAngle - c.StartAngle);
                         q.DaiCong += L;
                         if (c.Radius >= r07) q.DaiCongTo += L;
+                        if (so == 1) q.TamCung = c.Center;
                     }
                     if (q.Kin && q.DaiCong >= 0.6 * q.Dai && Math.Max(w, h) <= 0.12 && Math.Max(w, h) >= 0.015) { q.LoNho = true; q.Tam = new Point2d((q.X0 + q.X1) / 2, (q.Y0 + q.Y1) / 2); }
                     if (pl.NumberOfVertices == 2 && q.DaiCong == 0)
@@ -107,6 +110,7 @@ namespace TKPCCC
             public double Dai, DaiCong, DaiCongTo, W, H; // W, H: cạnh hộp bao theo mét
             public int SoXien, SoNet;
             public bool Kin;
+            public Point2d? TamCung;  // mọi nét là cung tròn CÙNG TÂM; khác thì null
             public double Dl { get { return Math.Max(W, H); } }
             public double Dn { get { return Math.Min(W, H); } }
             public Point2d Tam { get { return new Point2d((X0 + X1) / 2, (Y0 + Y1) / 2); } }
@@ -119,6 +123,8 @@ namespace TKPCCC
         /// - LÒNG CHẬU: chuỗi cong, cạnh ngắn ≥ 0,2, cạnh dài 0,28–0,85. Là thiết bị khi có MỘT trong: (a) lòng con cong (≥ 0,12 m) nằm trong hộp lòng chậu;
         ///   (b) lỗ thoát tròn nhỏ trong hộp lòng chậu; (c) két nước: hình cạnh dài 0,3–0,65, cạnh ngắn 0,08–0,32, đặt ngang ở một đầu trục dài của lòng chậu thuôn
         ///   (dài / rộng ≥ 1,15), cách ≤ 0,12. Lòng chậu tròn đều (dài / rộng ≤ 1,08) phải có lỗ thoát (chậu cây vẽ hai vòng tròn lồng nhau không tính).
+        ///   Lòng con chỉ là cung tròn hở trong một cung tròn hở khác (hai cung đồng dạng = lưng ghế cong cạnh bàn, Hoàng Gia T3 block bàn + ghế r 200 / 180, 22/12)
+        ///   không phải chậu: phải có lỗ thoát hoặc két.
         ///   Loại (chỉ để báo): có két, hoặc thuôn ≥ 1,35 và dài ≥ 0,55 = bồn cầu; còn lại lavabo (tiểu treo có phễu cong cũng ra lavabo).
         /// - TIỂU NAM: khung (chuỗi gần thẳng, phần cong ≤ 30 %) hai cạnh 0,28–0,6, dài / rộng ≤ 1,8, chứa lỗ thoát tròn nhỏ VÀ (≥ 2 nét xiên hoặc một chuỗi cong ≥ 0,15).
         /// - Thiết bị cách nhau ≤ 0,25 m gộp một.
@@ -162,8 +168,9 @@ namespace TKPCCC
             {
                 int g = goc(i);
                 ChuoiNet c;
-                if (!nhom.TryGetValue(g, out c)) nhom[g] = c = new ChuoiNet();
                 NetNho q = ds[i];
+                if (!nhom.TryGetValue(g, out c)) nhom[g] = c = new ChuoiNet { TamCung = q.TamCung };
+                if (c.TamCung != null && (q.TamCung == null || c.TamCung.Value.GetDistanceTo(q.TamCung.Value) > o)) c.TamCung = null;
                 c.X0 = Math.Min(c.X0, q.X0); c.Y0 = Math.Min(c.Y0, q.Y0); c.X1 = Math.Max(c.X1, q.X1); c.Y1 = Math.Max(c.Y1, q.Y1);
                 c.Dai += q.Dai; c.DaiCong += q.DaiCong; c.DaiCongTo += q.DaiCongTo; c.SoNet++;
                 if (q.Xien) c.SoXien++;
@@ -225,7 +232,7 @@ namespace TKPCCC
                 List<ChuoiNet> quanh = gan(b.X0 - m35, b.Y0 - m35, b.X1 + m35, b.Y1 + m35);
                 // 30/11 (TESTBCHAY T1, trụ tay vịn thang xoắn: chuỗi cong 0,6 x 0,52 chứa vòng tròn kín Ø 0,22): vòng tròn đều kín nhỏ hơn 1/2 lòng chậu
                 // không phải lòng con (lòng lavabo / bồn cầu cùng dáng, ≥ 0,6 lòng ngoài; dấu vòi tròn nhỏ đã là lỗ thoát).
-                bool conLong = quanh.Any(c => c != b && cong(c) && !lo(c) && c.Dl >= 0.12 && c.Dl <= b.Dl - 0.02 && !(c.Kin && c.Dl <= 1.08 * c.Dn && c.Dl < 0.5 * b.Dl)
+                bool conLong = quanh.Any(c => c != b && cong(c) && !lo(c) && !(b.TamCung != null && !b.Kin && c.TamCung != null && !c.Kin) && c.Dl >= 0.12 && c.Dl <= b.Dl - 0.02 && !(c.Kin && c.Dl <= 1.08 * c.Dn && c.Dl < 0.5 * b.Dl)
                     && c.X0 >= b.X0 - m3 && c.X1 <= b.X1 + m3 && c.Y0 >= b.Y0 - m3 && c.Y1 <= b.Y1 + m3);
                 bool loThoat = coLo(b.X0 - m5, b.Y0 - m5, b.X1 + m5, b.Y1 + m5);
                 bool doc = b.H >= b.W; // trục dài của lòng chậu theo phương Y

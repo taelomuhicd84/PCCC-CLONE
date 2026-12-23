@@ -1,4 +1,4 @@
-// Cong hoi quy da giac "nhan dien gian phong": chay rai_phong chi_vung cach khoi tung tang (nhu moc_A/ban.js), doc vung du_dinh,
+// Cong hoi quy da giac "nhan dien gian phong": chay rai_phong chi_vung cach "tu" (mac dinh nguoi dung nhan; --cach khoi | cu de ep) tung tang (nhu moc_A/ban.js), doc vung du_dinh,
 // so voi dap an cong_vung/dap_an.json bang IoU. Moi vung dich lay vung may IoU lon nhat, KHOP khi IoU >= dap_an.nguong.
 // Nhom "duyet" (nguoi dung duyet): k < dich => LOI. Moi vung dich co "iou" luu (do voi plugin luc ghi): tut > NG_TUT => dong TUT + LOI, tang > NG_TUT
 // => dong TANG (cap nhat dap an bang --ghi_iou, khong loi); "thua" luu = so vung may khong ghep dich nao VA IoU < 0,01 voi moi dich, nay nhieu hon => LOI;
@@ -6,7 +6,7 @@
 // khop ma IoU < NG_YEU => KHOP YEU.
 // Nhom "chup" (chup trang thai may, chua duyet): GIU khi so vung bang nhau va ghep mot-mot moi vung IoU >= NG_CHUP, khong thi DOI (can nguoi xem).
 // Ma thoat 1: co ca duyet LOI, ca khong ket qua / kq.loi / kq bi cat (con), hoac ca chup DOI (tru khi --ghi_chup). Nguong dung chung moi ca, khong chinh rieng.
-// Chay (tu goc repo, PowerShell): node 07_CAD\04_KIEM_THU\cong_vung.cjs [--tu_thu] [--dll <TKPCCC.Cad.dll co san>] [--ghi_chup] [--ghi_iou]
+// Chay (tu goc repo, PowerShell): node 07_CAD\04_KIEM_THU\cong_vung.cjs [--tu_thu] [--cach khoi] [--dll <TKPCCC.Cad.dll co san>] [--ghi_chup] [--ghi_iou]
 //   --tu_thu: chi chay phep tu thu.  --ghi_chup: ghi lai da giac nhom chup = ket qua may hien tai (chi khi nguoi dung xem DOI va chap nhan).
 //   --ghi_iou: ghi lai "iou", "thua", "n_may" nhom duyet = do hien tai (chi khi TANG / sua plugin co chu y; KHONG doi dich).
 //   Co ca khong ket qua / loi / bi cat => khong ghi gi ca; co TUT / DOI van ghi (nguoi chu dong nhan so moi), in ten ca doi.
@@ -139,7 +139,7 @@ if (process.argv.includes('--tu_thu')) process.exit(0);
 const da = JSON.parse(fs.readFileSync(FDA, 'utf8'));
 const ca = da.duyet.map(c => Object.assign({ nhom: 'duyet' }, c)).concat(da.chup.map(c => Object.assign({ nhom: 'chup' }, c)));
 fs.mkdirSync(T, { recursive: true });
-const t0 = Date.now(), iDll = process.argv.indexOf('--dll');
+const t0 = Date.now(), iDll = process.argv.indexOf('--dll'), iCach = process.argv.indexOf('--cach'), CACH = iCach > 0 ? process.argv[iCach + 1] : 'tu';
 if (iDll > 0) fs.copyFileSync(process.argv[iDll + 1], T + '\\TKPCCC.Cad.dll');
 else { // build nhu chay_thu.ps1: moi 07_CAD\NN_*\cad\*.cs va 07_CAD\NN_*\NN_*\cad\*.cs + HangDoi.cs, tru 20_Tinh_PCCC (khong vao plugin)
   try { fs.unlinkSync(T + '\\TKPCCC.Cad.dll'); } catch (e) { } // build hong thi khong chay nham DLL cu; chi xoa o nhanh build (--dll co the tro dung file nay)
@@ -159,11 +159,13 @@ for (const [f, d] of [['vat_tu.json', '03_DU_LIEU'], ['khoang_cach_rai.json', '0
 // Mot accoreconsole cho moi DWG, cac tang theo thu tu ban.js (khung tang tang dan theo x).
 const env = Object.assign({}, process.env, { TKPCCC_CAI_DAT: T + '\\cai_dat.json', TKPCCC_RAI_MOT_BUOC: '1' });
 const dwgs = [...new Set(ca.map(c => c.dwg))];
+// canh_may.ps1: tat accoreconsole ket o cho hoi diem truoc khi no lam sap may (nhu chay_thu.ps1); tu thoat khi node thoat.
+cp.spawnSync('powershell', ['-NoProfile', '-Command', `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "${path.join(__dirname, 'canh_may.ps1').replace(/'/g, "''")}" -Cha ${process.pid} -ThuMuc "${T}"'`], { stdio: 'ignore' });
 dwgs.forEach((dwg, k) => {
   const ds = ca.filter(c => c.dwg === dwg).sort((a, b) => a.hop[0] - b.hop[0]), goc = path.join(GOC, dwg);
   if (!fs.existsSync(goc)) { ds.forEach(c => c.bo = 'thieu ' + dwg); return; }
   const ten = 'b' + k, ops = [];
-  ds.forEach((c, i) => { c.i = i; ops.push({ op: 'rai_phong', ma: 'BC_KHOI', hop: c.hop, chi_vung: true, cach: 'khoi' }, { op: 'doc', gi: 'vung', hop: c.hop, l: 'PCCC_VUNG', du_dinh: true }); });
+  ds.forEach((c, i) => { c.i = i; ops.push({ op: 'rai_phong', ma: 'BC_KHOI', hop: c.hop, chi_vung: true, cach: CACH }, { op: 'doc', gi: 'vung', hop: c.hop, l: 'PCCC_VUNG', du_dinh: true }); });
   fs.writeFileSync(`${T}\\${ten}.json`, JSON.stringify({ ops }));
   fs.copyFileSync(goc, `${T}\\${ten}.dwg`);
   try { fs.unlinkSync(`${T}\\${ten}.kq.json`); } catch (e) { }
@@ -173,7 +175,7 @@ dwgs.forEach((dwg, k) => {
   fs.closeSync(out);
   let kq = null;
   try { kq = JSON.parse(fs.readFileSync(`${T}\\${ten}.kq.json`, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { }
-  ds.forEach(c => { const r = ketQua(kq, c.i); c.may = r.may; if (r.loi) c.loi = `${r.loi} (${T}\\${ten}.out.txt)`; });
+  ds.forEach(c => { const r = ketQua(kq, c.i); c.may = r.may; c.cach = ((kq && kq.rai && kq.rai[c.i]) || {}).cach; if (r.loi) c.loi = `${r.loi} (${T}\\${ten}.out.txt)`; });
 });
 
 const ghiChup = process.argv.includes('--ghi_chup'), ghiIou = process.argv.includes('--ghi_iou');
@@ -181,7 +183,7 @@ const ra = [], dem = { duyet: [0, 0, 0], chup: [0, 0, 0] }, hong = [], doi = [];
 let khoi = '', nhac = false;
 for (const c of ca) {
   if (khoi !== c.nhom) { khoi = c.nhom; ra.push(khoi === 'duyet' ? `== DUYET (nguoi dung duyet), nguong IoU ${da.nguong} ==` : '== CHUP (trang thai may, CHUA duyet) =='); }
-  const nhan = `${c.ten} ${c.tang}: `, d = dem[c.nhom];
+  const nhan = `${c.ten} ${c.tang}${c.cach ? ' [' + c.cach + ']' : ''}: `, d = dem[c.nhom];
   if (c.bo) { ra.push(nhan + 'BO QUA (' + c.bo + ')'); d[2]++; continue; }
   if (c.loi) { ra.push(nhan + 'LOI (' + c.loi + ')'); d[1]++; hong.push(nhan.slice(0, -2)); continue; }
   const may = c.may.map(z => z.p), dong = [];

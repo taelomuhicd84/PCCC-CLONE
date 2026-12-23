@@ -94,6 +94,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   mẫu không có thiết bị = sân / khoảng trống); còn lại là sảnh / lỗ thông tầng: rải như vùng thường. Dấu X từ nguồn mới (layer bỏ, layer thường lượt
   chỉ-tường) CHỈ nhận khi là thông tầng (trường học có 40 block "ống thoát nước" vẽ dấu X ~1 m: nhận làm giếng thì bỏ nhầm 5 phòng sát nó). Ô thông tầng không thành mặt kín (Karaoke: cạnh trên là thang hở, góc cửa kính hở) thì dựng mặt từ khung X + nét trong ô (mép thang, lan can),
   lấy mặt lớn nhất (`MatThongTang`): Karaoke T2 61,78 m² khấc theo vế thang. Test E24. shortcut: lỗ thông tầng nhỏ cỡ giếng hay dài hẹp vẫn bỏ (bấm điểm).
+- NGƯỜI DÙNG 23/12 "Không rải" (nguyên văn câu hỏi ở `phong_vung.md` 8a (6)): THAY gạch 23/11 ngay trên khi chỉ quét MỘT tầng và ô dấu X KHÔNG có thang: không vùng, không
+  đầu báo. Ô có thang vẫn một vùng: tâm hộp thang nằm trong ô, hoặc từ 4 nét bậc có đầu nằm trong ô hay cách mép ô ≤ 80 mm (Karaoke 123 T2: thang sát ngoài mép ô, cách 60 mm). Quét nhiều tầng: các gạch 25/11, 28/11, 30/11 dưới đây.
 - NGƯỜI DÙNG 25/11 (Karaoke 123, quét tầng 1 + tầng 2 một lần; "tại trục (A-B)/4 tầng 1 chưa bao đúng vùng rải"): các tầng trên có dấu X lỗ thông tầng
   mà tầng dưới KHÔNG có dấu X ở đó (tầng dưới là sàn đáy sảnh) thì VÙNG RẢI của tầng dưới ở chỗ đó NHƯ CÁC TẦNG TRÊN: tách riêng đúng đường bao vùng
   ô X tầng trên (đầu báo / đầu phun lắp ở đỉnh sảnh); phần còn lại của phòng tầng dưới là vùng riêng, lắp ở trần tầng đó. Tầng dưới không có tường ngăn

@@ -285,7 +285,7 @@ namespace TKPCCC
             try
             {
                 double w = mt.Width;
-                if (w <= 0 || Math.Abs(mt.Rotation) > 1e-6) return new Point2d(l.X, l.Y);
+                if (w <= 0 || Math.Cos(mt.Rotation) < 0.9999) return new Point2d(l.X, l.Y);
                 string nd = mt.Contents ?? "";
                 double h = mt.TextHeight, aw = Math.Min(w, 0.7 * h * Math.Min(nd.Length, 40));
                 int a = (int)mt.Attachment; // 1..9: hàng Top / Middle / Bottom, cột Left / Center / Right

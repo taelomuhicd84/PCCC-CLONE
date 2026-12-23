@@ -1662,3 +1662,38 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Bài học: báo cáo phá của từng cách chỉ nói về cách đó. Chạy chéo nhà phá của bên này cho bên kia mới lộ c1 cũng hỏng hai nhóm nặng nhất của c2. Từ nay chọn giữa hai bản thì chấm cả hai trên HỢP của mọi bộ phá (`C:\TKPCCC_THU\moc_D3\v4\cheo`, khoảng một phút).
 - Bài học: vùng giả 45,51 m² ở trường học chỉ lộ khi so danh sách vùng AutoCAD (`moc_D4/so_vung.py`); số "giữ 115 / 115" và cổng duyệt không đếm vùng THÊM. Mỗi lần chấm phải đọc cả danh sách vùng thêm.
 - Chưa đổi mã trong cây.
+
+## 2026-12-23 — Nhận vùng: plugin tự chọn cách theo từng bản vẽ; hộp là tường; mọi train báo cháy về một skill
+- Người dùng 22/12 ~22:00: "1 vùng hết đi" (góc chữ L so le); vùng 6 Hoàng Gia T3 "chưa đi theo đường tường, có hộp kỹ thuật lòi mà"; "Các vùng hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha"; "Thử test rải đầu báo theo tiêu chuẩn tôi xem";
+  "tất cả các train trong vẽ CAD báo cháy phải gom về 1 skill và plugin sao cho nhận diện oke nhá".
+- Người dùng 23/12 ~14:18, trả lời câu "Ô dấu X lớn không có thang, khi quét một tầng, có rải đầu báo không?": "Không rải". Trước đó máy theo lời 23/11 (Karaoke 123 T2) nên Hoàng Gia T5 có vùng 173,5 m² và 6 đầu báo ở chỗ hở trời.
+- Làm: sáu bản vá riêng (`goc`, `hop`, `net`, `nhan`, `rai`, `rai2`) ghép lại, hai lượt tìm lỗi (620 hình thử), một vòng sửa, một người soát lại, rồi thêm phần tự chọn cách. Hoàng Gia đo bằng 118 đầu báo kỹ sư đã đặt: T3 từ 12 / 20 phòng đúng lên 20 / 20,
+  T4 12 / 17 lên 17 / 17, T5 4 / 4, không đầu báo nào ngoài vùng.
+- Quyết: KHÔNG đổi hẳn mặc định sang khối cứng. Đối chiếu với các khung người dùng đã duyệt cho thấy không cách nào đúng cho mọi bản vẽ, nên plugin dựng cả hai rồi giữ một. Luật chọn dựng từ 23 khung thật, thử thêm 15 khung lạ.
+- Bài học: (1) luật "ít vùng hơn thì thắng" thưởng cho cách BỎ SÓT phòng; so hai cách phải tính cả số phòng để trống. (2) Bộ test ép cách cho một số ca đã che đúng ca mà luật chọn sai; ép cách thì phải ghi vì sao và soát lại khi đổi luật.
+  (3) Bản vá khép ô ở cột (B1) đúng 8 ca tự dựng nhưng cắt ngang một hành lang thật; ca tự dựng không thay được bản vẽ thật. (4) Lượt soát không đặt hạn giờ đã chạy hơn hai giờ; từ nay mỗi lượt soát có hạn 15–20 phút.
+- MÁY SẬP 23/12 04:57 (màn hình xanh): `accoreconsole` kẹt ở chỗ hỏi điểm kêu bíp liên tục, dịch vụ âm thanh Windows mở luồng tới hết RAM. Bộ canh `07_CAD/04_KIEM_THU/canh_may.ps1` nay tự bật trong `chay_thu.ps1`, `thu_mcp.ps1`, `cong_vung.cjs` và các script chạy accoreconsole khác.
+- Skill: `tkpccc-chon-vung` gộp vào `tkpccc-bao-chay` (nhận vùng, soát, rải, kiểm, dây, sơ đồ, cách sửa mã); mục lục luật một dòng `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md`; ba câu "tiếp tục sửa báo cháy" ở đầu `TIEN_DO.md` nay một chỗ trỏ.
+
+## 2026-12-23 (chiều) — Bản tự chọn vào plugin và GitHub; luật ô dấu X bị giữ lại sau lượt soát
+- Bản "tự chọn cách" (3b82251) dựng xong lúc 15:06, thay DLL trên máy; rải lại Hoàng Gia T3, T4, T5 bằng đúng DLL đó ra y như ảnh đã gửi (20, 18, 8 vùng; 32, 31, 17 đầu; mọi vùng đạt khoảng cách). Ghép với 78 commit tính toán PCCC, qua đủ bộ thử, đẩy `2848e10`.
+- 21 LOI tính toán ở lượt ghép đầu là do chỗ thử (thiếu `01_TRI_THUC`; DLL thử nằm ở thư mục tạm của Windows nên accoreconsole không nạp), không phải do mã: đủ thư mục, đổi `TEMP` thì 2077 + 86 ca đạt.
+- Luật ô dấu X ("Không rải"): viết xong, `chay_thu.ps1` 463 DAT chỉ còn 5 LOI cũ, `thu_mcp.ps1` đạt, 38 khung thật không mất phòng nào. Hai người soát độc lập (một phá bằng AutoCAD 103 hình, một đọc mã) vẫn ra 3 chỗ làm mất vùng (dấu X lệch mép 0,01–2 mm; bậc thang vẽ trùng nét hoặc chữ nhật kín; hành lang 1,0–1,2 m), nên KHÔNG đưa vào. Bản vá có sẵn, đề bài `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/ox/sua3.md`.
+- Bài học: (1) ca tự dựng của người viết mã đều có mép khít tuyệt đối, nên phép trừ Region hỏng vì lệch 0,1 mm chỉ lộ khi người khác cố ý dời hình; ca thử hình học phải có thêm bản lệch 0,1 mm. (2) Hàm trả danh sách rỗng khi hỏng thì chỗ gọi tưởng là "trừ hết": phải so diện tích trước và sau.
+- Hạn mức tuần chạm 95 % lúc 16:09: dừng, ghi sổ, đẩy; hẹn 24/12 01:07 làm tiếp.
+
+## 2026-12-23 (~16:30) — Đối chiếu lại mốc D: cổng hồi quy chưa sạch, hai tầng tự chọn nhầm cách
+- Phiên đề xuất thẻ mốc D (21/12) đối chiếu báo cáo "mốc D xong" với log và mã, chỉ đọc: mã `3b82251` khớp bản đã thử; `chay_thu.ps1` 447 DAT / 5 LOI cũ, `thu_mcp.ps1` TAT CA DAT đúng như báo; nhưng `cong_vung.cjs` thoát mã 1 (nhóm chụp GIU 1, DOI 11), sổ chưa ghi.
+- Hai tầng sai do bước tự chọn lấy cách cũ: Hoàng Gia T1 mất vùng SẢNH 23,09 m², karaoke SV T3 phòng 16,40 m² nhập vào hành lang (66,02 m²); khối cứng đúng ở cả hai. Nguyên nhân: `demU` bỏ chữ `SẢNH`, rồi luật tổng m² chọn cách lớn hơn. Chưa sửa mã; việc kế (0) ở `TIEN_DO.md`.
+- Bài học: báo cáo chỉ nêu "nhóm duyệt 5 / 5" thì che mất 11 tầng đổi; luôn ghi trọn dòng `TONG` và mã thoát của cổng.
+
+## 2026-12-23 (chiều) — Ô dấu X lớn không có thang: quét một tầng thì không vùng
+- **Ô dấu X lớn (23/12 chiều, người dùng "Không rải")**: quét MỘT tầng, ô X không có thang ⇒ không vùng, không đầu báo; in `bo_o_x_lon=N m2=..` kèm cỡ, toạ độ, chữ nằm trong ô. Có thang (tâm hộp thang trong ô, hoặc từ 4 nét bậc chạm ô hay cách mép ô ≤ 80 mm) vẫn một vùng ôm cả ô.
+  Hành lang, sảnh, phòng dính ô qua lan can một nét chỉ bị trừ phần ô, kể cả hành lang 1,0 m và dấu X vẽ lệch mép tường tới 2 mm (`TruVung`: so diện tích trước và sau, Region hỏng thì trừ lại; vẫn hỏng thì giữ nguyên vùng và in "chưa trừ được").
+  Chữ PHÒNG / P. / KHO nằm trong ô thì giữ phòng. Hai nét chia giữa phòng (dấu cộng) không phải dấu X. Quét nhiều tầng không đổi.
+  Kết quả: Hoàng Gia T5 từ 8 vùng 17 đầu còn 7 vùng 11 đầu, 211,7 m², phòng đúng 4 / 4; T3, T4 y nguyên (32, 31 đầu). 23 khung + 15 khung lạ: chỉ mất đúng ô X không thang, trừ một khung: TESTVUNGBCHAY tầng 1 quét riêng đổi từ `khoi` sang `cu`, ra 11 vùng = 12 vùng ghi sổ 30/11 bớt ô X 14,31;
+  so với bản 15:06 thì có thêm dải trước cửa 6,66 m², mất phòng kín 5,30 m² @15848,56890 (in ở `can_soat`).
+  `chay_thu.ps1` 472 DAT, 5 LOI cũ; `thu_mcp.ps1` 14 DAT, TAT CA DAT. Ba lượt soát độc lập: lượt 2 ra 3 chỗ làm mất vùng, đã sửa; lượt 3 (17:07) chạy lại 127 hình cũ, thêm 12 hình mới, 19 khung thật: 0 lỗi chặn.
+  Nợ của luật này: thang XOAY trong ô X không được nhận là thang nên ô bị bỏ; phòng tên HỘI TRƯỜNG, BẾP... bị nét chéo cắt góc thì bị bỏ (xem chữ trong `[ ]` của `bo_o_x_lon`); hai tầng mà tên mặt bằng không ghi số tầng bị coi là một tầng; lan can polyline kín quanh ô X, hoặc dấu X vẽ thụt 0,3 m đủ bốn phía, thì không nhận ra ô (như cũ);
+  `KhoetOX` (`NhanVung.cs`, đoạn "xét lại với rộng TB 0,6 m") đếm số mảnh thay vì so diện tích: mảnh rộng dính đoạn hẹp ≤ 1,0 m thì đoạn hẹp bị cắt mà không in (suy từ mã, có hình thử trong `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/ox/soat3.json`); hai ô X rời giữa cùng một sảnh: nhánh "chưa trừ được" chưa hình nào chạy tới;
+  `ChonKhoi` (`Rai.cs`) gặp hoà số vùng thì luôn lấy `cu`, không xét cách nào để trống phòng (khung trên, và `hbk` khung 0 hoà 14–14 có chỗ 26,3 m² chỉ `khoi` có): đổi luật hoà phải đo lại cả 38 khung.
