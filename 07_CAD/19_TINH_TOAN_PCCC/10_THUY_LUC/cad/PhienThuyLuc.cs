@@ -447,6 +447,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
             So(s, "pnguon", k.PNguon); So(s, "pj", k.PJ); So(s, "pb", k.PB); So(s, "pb_m", k.PB_m); So(s, "qbom", k.Qbom);
             So(s, "be", k.WBe); So(s, "vmax", k.VMax); So(s, "ap_hong", k.ApHong);
             s.Append(",\"so_khoi_vong\":").Append(k.SoKhoiVong);
+            // khối vòng đã quy (mục 4.3b): n, x theo nhãn nút (như chu_dao), loại 0 vòng đơn | 1 khối nhiều vòng | 2 x giữa vùng; px1/px2 áp cuối hai nửa (null khi loại 2)
+            s.Append(",\"khoi\":[");
+            for (int i = 0; i < k.NutKhoi.Count; i++)
+            {
+                int[] kv = k.NutKhoi[i];
+                double[] px = i < k.PxKhoi.Count ? k.PxKhoi[i] : new double[] { double.NaN, double.NaN };
+                if (i > 0) s.Append(',');
+                s.Append("{\"n\":").Append(Chuoi(NhanNut(kv[0]))).Append(",\"x\":").Append(Chuoi(NhanNut(kv[1])))
+                 .Append(",\"loai\":").Append(kv[3]).Append(",\"so_doan\":").Append(kv[2]);
+                So(s, "px1", px[0]); So(s, "px2", px[1]);
+                s.Append('}');
+            }
+            s.Append(']');
             s.Append(",\"cach_giai\":").Append(Chuoi(k.CachGiai));
             s.Append(",\"pa\":").Append(PhuongAn.Count);
             string kl = "KHONG_DAT";
@@ -458,6 +471,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             s.Append(",\"ket_luan\":\"").Append(kl).Append("\"}");
             return s.ToString();
         }
+
+        static string NhanNut(int v) { return Mang != null && v >= 0 && v < Mang.Nut.Count ? Mang.Nut[v].Nhan : ""; }
 
         static void So(StringBuilder s, string khoa, double x)
         {
