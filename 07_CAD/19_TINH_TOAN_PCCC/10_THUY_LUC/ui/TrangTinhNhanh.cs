@@ -12,7 +12,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public class TrangTinhNhanh : UserControl
     {
-        const string DAI_GHI_CHU = "Tính nhanh theo thuật toán lõi web (Excel mẫu). Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
+        const string DAI_GHI_CHU = "Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
         const int SO_HANG_TOI_DA = 8;  // như web chonSoDau(sl, soHangToiDa = 8)
         const int C_NHAN = 0, C_DN = 1, C_L = 2, C_KT = 3, C_CA = 4, C_HOI = 5;
         static readonly Color NEN_LOI = Color.FromArgb(255, 170, 170);
@@ -23,6 +23,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly TextBox tomTat = new TextBox();
         readonly LuoiKetQua luoiKq = new LuoiKetQua();
         readonly TabControl the = new TabControl();
+        readonly ToolTip goiY = new ToolTip();
         TabPage theKq;
         string fileMd;
         TsSoLieu slCuoi; TsKetQua kqCuoi;
@@ -37,7 +38,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ghiChu.Padding = new Padding(6, 2, 6, 2);
             ghiChu.BackColor = Color.FromArgb(255, 243, 205);
             ghiChu.ForeColor = Color.Black;
-            ghiChu.Text = DAI_GHI_CHU;
+            ghiChu.Text = "Tính nhanh theo thuật toán lõi web (Excel mẫu); có vài điểm khác web, rê chuột vào đây để đọc.";
+            goiY.AutoPopDelay = 30000;
+            goiY.SetToolTip(ghiChu, LuoiThamSo.DeDoc(ds, DAI_GHI_CHU).Replace(". ", ".\n"));
 
             FlowLayoutPanel nut = CuaSoTinhToan.Dai();
             Nut(nut, "Tính", delegate { Tinh(); });
@@ -64,7 +67,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             tomTat.ReadOnly = true;
             tomTat.ScrollBars = ScrollBars.Vertical;
             tomTat.Dock = DockStyle.Top;
-            tomTat.Height = 150;
+            tomTat.Height = 130;
             tomTat.Font = GiaoDien.Chu;
             tomTat.BackColor = GiaoDien.The; // ô chỉ đọc mặc định nền hệ thống (sáng)
             tomTat.ForeColor = GiaoDien.ChuDam;
@@ -221,7 +224,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void BaoLoi(string dau, List<string> loi)
         {
             StringBuilder sb = new StringBuilder(dau);
-            foreach (string l in loi) sb.Append("\r\n  • ").Append(l);
+            foreach (string l in loi) sb.Append("\r\n  • ").Append(LuoiThamSo.DeDoc(ds, l));
             tomTat.ForeColor = GiaoDien.Do;
             tomTat.Text = sb.ToString();
             the.SelectedTab = theKq;
@@ -262,7 +265,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (kq.CanhBao.Count > 0)
             {
                 sb.Append("Cảnh báo:");
-                foreach (string c in kq.CanhBao) sb.Append("\r\n  • ").Append(c);
+                foreach (string c in kq.CanhBao) sb.Append("\r\n  • ").Append(LuoiThamSo.DeDoc(ds, c));
             }
             tomTat.ForeColor = kq.Dat ? GiaoDien.ChuDam : GiaoDien.Do;
             tomTat.Text = sb.ToString();

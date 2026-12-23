@@ -661,6 +661,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 PhienThuyLuc.DaDoi -= nghe;
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (IsDisposed) return;
+                thongBao = "";
                 MoLai();
                 Action sau = doi ? xong : khongDoi;
                 if (sau != null) sau();
@@ -790,14 +791,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 DongQuet(ten + "ký hiệu ống đứng", dung.ToString(), "TL_QUET", false);
                 DongQuet(ten + "tủ họng", hong.ToString(), "TL_QUET", false);
             }
-            int[] nk = new int[7]; // XData, thuộc tính, nhãn, tên block, ghi chú chung, sửa tay, mặc định
-            foreach (DauTho d in dq.Dau)
-            {
-                int i = Array.IndexOf(new string[] { "xdata", "thuoc_tinh", "chu", "ten_block", "ghi_chu", "nhap" }, d.NguonK ?? "");
-                nk[i < 0 ? 6 : i]++;
-            }
-            DongQuet("Đầu phun theo nguồn K: XData · thuộc tính · nhãn sát đầu · tên block · ghi chú chung · sửa tay · mặc định",
-                nk[0] + " · " + nk[1] + " · " + nk[2] + " · " + nk[3] + " · " + nk[4] + " · " + nk[5] + " · " + nk[6], "TL_SUA_K", nk[2] + nk[3] + nk[4] + nk[6] > 0);
+            string[] maK = { "xdata", "thuoc_tinh", "chu", "ten_block", "ghi_chu", "nhap", "" }, tenK = { "gán sẵn", "thuộc tính block", "nhãn cạnh đầu", "tên block", "ghi chú chung", "sửa tay", "chưa có (lấy K ở thẻ Tham số)" };
+            List<string> nk = new List<string>();
+            for (int i = 0; i < maK.Length; i++) { int n = dq.Dau.FindAll(d => (d.NguonK ?? "") == maK[i]).Count; if (n > 0) nk.Add(n + " " + tenK[i]); }
+            DongQuet("K đầu phun lấy từ", nk.Count == 0 ? "—" : string.Join("; ", nk.ToArray()), "TL_SUA_K", dq.Dau.Exists(d => d.NguonK != "xdata" && d.NguonK != "thuoc_tinh" && d.NguonK != "nhap"));
             if (m != null)
             {
                 int dungNoi = 0;
@@ -1185,15 +1182,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ----- Kết quả + phương án -----
-        /// Câu của lõi tính kèm mã ô: "(TL_K)" bỏ, "TL_K" đứng trong câu thay bằng tên ô.
-        static string DeDoc(string s)
-        {
-            return Regex.Replace(s ?? "", @"\s*\(TL_[A-Z0-9_]+\)|TL_[A-Z0-9_]+", delegate(Match m)
-            {
-                ThamSo t = PhienThuyLuc.DsThamSo == null || m.Value[0] != 'T' ? null : ThamSoTl.Tim(PhienThuyLuc.DsThamSo, m.Value);
-                return m.Value[0] != 'T' ? "" : t == null ? m.Value : "ô \"" + t.Ten + "\"";
-            });
-        }
+        static string DeDoc(string s) { return LuoiThamSo.DeDoc(PhienThuyLuc.DsThamSo, s); }
 
         static string ViecCanLam(string loi)
         {
