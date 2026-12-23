@@ -73,6 +73,9 @@ public class Thu10_DoThiThat
         // chữ DN40 của các nhánh đặt sát ống vòng DN125 (cách nhánh tới 1,2 m)
         b = new B(); b.Ong(0, 0, 30, 0, 125); b.Chu(3, 0.4, 0, 125); for (int i = 0; i < 4; i++) { b.Ong(6 + 6 * i, 1, 6 + 6 * i, 4, 40); b.Chu(4.9 + 6 * i, 0.2, double.NaN, 40); } m = b.Mang();
         k.Dung("DT chữ của nhánh đặt sát ống vòng ⇒ ống vòng giữ cỡ", Dn(m, 15, 0) == 125 && Dn(m, 6, 2) == 40, Dn(m, 15, 0) + "/" + Dn(m, 6, 2));
+        // chữ DN32 nằm giữa ống chính chưa biết cỡ (0,3 m) và nhánh layer DN32 song song (0,4 m) ⇒ của nhánh
+        b = new B(); b.Ong(0, 0, 20, 0, 0); b.Ong(2, 0.7, 8, 0.7, 32); b.Chu(5, 0.3, 0, 32); b.Chu(15, 0.3, 0, 125); m = b.Mang();
+        k.Dung("DT chữ khớp cỡ layer thắng ống chưa biết cỡ", Dn(m, 5, 0) == 125 && Dn(m, 5, 0.7) == 32, Dn(m, 5, 0) + "/" + Dn(m, 5, 0.7));
         b = new B(); b.Ong(0, 0, 10, 0, 0); b.Dau(10, 0); b.Chu(5, 0.3, double.NaN, 40); m = b.Mang();
         k.Dung("DT chữ không biết hướng ⇒ ống gần nhất như cũ", Dn(m, 5, 0) == 40);
     }

@@ -895,7 +895,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             HashSet<ChuTho> chuCuaOng = new HashSet<ChuTho>();
             static bool CoDinh(DoanT s) { return s.Dn > 0 && (s.NguonDn == "xdata" || s.NguonDn == "nhap" || s.NguonDn == "chu"); }
             // m, quy ước plugin: chữ cách ống tới CHU_XA vẫn nhận khi chỉ có một ống hợp hướng, hợp cỡ quanh nó; tới CHU_KHOP khi khớp đúng cỡ layer của ống
-            const double CHU_XA = 0.95, CHU_KHOP = 1.5, PHAT_CAP = 0.3;      // PHAT_CAP: mỗi cấp cỡ lệch layer coi như xa thêm 0,3 m
+            const double CHU_XA = 0.95, CHU_KHOP = 1.5, PHAT_CAP = 0.3;      // PHAT_CAP: mỗi cấp cỡ lệch layer (chưa biết cỡ, không song song: một cấp) coi như xa thêm 0,3 m
 
             // Chữ DN ⇒ ống song song gần nhất, lệch cấp cỡ với layer thì kém ưu tiên; chữ khớp đúng cỡ layer của ống không song song sát đó là chữ của ống ấy.
             // Rồi lan theo dãy ống cùng chữ ký. Chữ thắng layer; riêng chữ lẻ khác layer ≥ 2 cấp mà không chữ nào khác cùng dãy đồng ý (hoặc chữ hợp layer nhiều hơn) thì giữ layer.
@@ -923,7 +923,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                                 double d = Kc(a.X + t * rx, a.Y + t * ry, c.X, c.Y);
                                 bool ss = double.IsNaN(c.Goc) || Math.Abs(rx * Math.Sin(c.Goc) - ry * Math.Cos(c.Goc)) <= 0.17 * l;   // sin 10°
                                 if (d > (s.Dn == v ? CHU_KHOP : CHU_XA) || (!ss && s.Dn != v)) continue;
-                                uv.Add(new double[] { d + PHAT_CAP * (ss ? s.Dn > 0 ? Lech(s.Dn, v) : 0 : 1), d, i, ((c.X - a.X) * ry - (c.Y - a.Y) * rx) / l * (rx + 1e-9 * ry < 0 ? -1 : 1), ss ? 1 : 0 });
+                                uv.Add(new double[] { d + PHAT_CAP * (ss && s.Dn > 0 ? Lech(s.Dn, v) : 1), d, i, ((c.X - a.X) * ry - (c.Y - a.Y) * rx) / l * (rx + 1e-9 * ry < 0 ? -1 : 1), ss ? 1 : 0 });
                             }
                         }
                     if (uv.Count == 0) continue;
