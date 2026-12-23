@@ -1669,3 +1669,10 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
   (3) Bản vá khép ô ở cột (B1) đúng 8 ca tự dựng nhưng cắt ngang một hành lang thật; ca tự dựng không thay được bản vẽ thật. (4) Lượt soát không đặt hạn giờ đã chạy hơn hai giờ; từ nay mỗi lượt soát có hạn 15–20 phút.
 - MÁY SẬP 23/12 04:57 (màn hình xanh): `accoreconsole` kẹt ở chỗ hỏi điểm kêu bíp liên tục, dịch vụ âm thanh Windows mở luồng tới hết RAM. Bộ canh `07_CAD/04_KIEM_THU/canh_may.ps1` nay tự bật trong `chay_thu.ps1`, `thu_mcp.ps1`, `cong_vung.cjs` và các script chạy accoreconsole khác.
 - Skill: `tkpccc-chon-vung` gộp vào `tkpccc-bao-chay` (nhận vùng, soát, rải, kiểm, dây, sơ đồ, cách sửa mã); mục lục luật một dòng `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md`; ba câu "tiếp tục sửa báo cháy" ở đầu `TIEN_DO.md` nay một chỗ trỏ.
+
+## 2026-12-23 (chiều) — Bản tự chọn vào plugin và GitHub; luật ô dấu X bị giữ lại sau lượt soát
+- Bản "tự chọn cách" (3b82251) dựng xong lúc 15:06, thay DLL trên máy; rải lại Hoàng Gia T3, T4, T5 bằng đúng DLL đó ra y như ảnh đã gửi (20, 18, 8 vùng; 32, 31, 17 đầu; mọi vùng đạt khoảng cách). Ghép với 78 commit tính toán PCCC, qua đủ bộ thử, đẩy `2848e10`.
+- 21 LOI tính toán ở lượt ghép đầu là do chỗ thử (thiếu `01_TRI_THUC`; DLL thử nằm ở thư mục tạm của Windows nên accoreconsole không nạp), không phải do mã: đủ thư mục, đổi `TEMP` thì 2077 + 86 ca đạt.
+- Luật ô dấu X ("Không rải"): viết xong, `chay_thu.ps1` 463 DAT chỉ còn 5 LOI cũ, `thu_mcp.ps1` đạt, 38 khung thật không mất phòng nào. Hai người soát độc lập (một phá bằng AutoCAD 103 hình, một đọc mã) vẫn ra 3 chỗ làm mất vùng (dấu X lệch mép 0,01–2 mm; bậc thang vẽ trùng nét hoặc chữ nhật kín; hành lang 1,0–1,2 m), nên KHÔNG đưa vào. Bản vá có sẵn, đề bài `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/ox/sua3.md`.
+- Bài học: (1) ca tự dựng của người viết mã đều có mép khít tuyệt đối, nên phép trừ Region hỏng vì lệch 0,1 mm chỉ lộ khi người khác cố ý dời hình; ca thử hình học phải có thêm bản lệch 0,1 mm. (2) Hàm trả danh sách rỗng khi hỏng thì chỗ gọi tưởng là "trừ hết": phải so diện tích trước và sau.
+- Hạn mức tuần chạm 95 % lúc 16:09: dừng, ghi sổ, đẩy; hẹn 24/12 01:07 làm tiếp.
