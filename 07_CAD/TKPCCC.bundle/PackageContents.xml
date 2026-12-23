@@ -62,6 +62,8 @@
         <Command Local="PCCC_TT_NGUON" Global="PCCC_TT_NGUON" />
         <Command Local="PCCC_TT_VUNG" Global="PCCC_TT_VUNG" />
         <Command Local="PCCC_TT_SODOKG" Global="PCCC_TT_SODOKG" />
+        <Command Local="PCCC_TT_ACQUY" Global="PCCC_TT_ACQUY" />
+        <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
       </Commands>
     </ComponentEntry>
   </Components>

@@ -31,7 +31,7 @@ namespace TKPCCC.TinhToan
             new string[] { "13", "13 · Hút khói, bù khí", "", "" },
             new string[] { "14", "14 · Tăng áp", "", "" },
             new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
-            new string[] { "16", "16 · Ắc quy báo cháy", "", "" },
+            new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },
             new string[] { "17", "17 · Độ rọi sự cố", "", "" },
             new string[] { "18", "18 · Âm thanh báo cháy", "", "" } };
 

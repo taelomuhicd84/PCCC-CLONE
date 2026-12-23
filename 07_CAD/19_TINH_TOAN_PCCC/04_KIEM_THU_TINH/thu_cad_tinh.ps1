@@ -1,4 +1,4 @@
-# Thu lenh CAD thuy luc (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H.
+# Thu lenh CAD thuy luc + ac quy (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16.
 # Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> cac lan chay accoreconsole (.scr ASCII sinh o %TEMP%) -> doc dong [TKPCCC_TT] + KQ.json.
 # Khong cham bundle, khong mo / dong AutoCAD dang chay. In "DAT <ca>" / "LOI <ca> (...)", cuoi "TAT CA DAT" hoac "CO n LOI" (exit 1).
 # Chay: powershell -ExecutionPolicy Bypass -File thu_cad_tinh.ps1      (file nay chi dung chu ASCII)
@@ -227,6 +227,29 @@ if ($k.Count -eq 2 -and $ng.Count -eq 1) {
   Kiem ((Truong $ng[0] 'nguon') -eq '5.000,0.000@0' -and (Truong $ng[0] 'nguon_hong') -eq 'tu_chon') "N PCCC_TT_NGUON nhan diem" $ng[0]
   Kiem (@($n1.loi).Count -eq 0 -and (Gan $n1.qct $n0.qct 1e-9) -and (Gan ($n0.pnguon - $n1.pnguon) ($n0.qct * $n0.qct * 5 / (100 * $KT50)) 1e-6)) "N doi nguon: pnguon giam dung Q^2*5/(100*K_T DN50)" "$($n0.pnguon) -> $($n1.pnguon)"
 } else { Kiem $false "N" "co $($k.Count) dong KQ, $($ng.Count) dong NGUON (mong 2, 1)" }
+
+# ===== Lan 9: AQ phep tinh 16 (01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md muc 7): dong dien nho trong cai_dat.json, chua co dong tu -> thieu; du -> so; ve bang hai lan khong nhan doi =====
+$env:TKPCCC_CAI_DAT = "$T\cai_dat.json"
+'{ "aq_iq_BC_NHIET": "35", "aq_ia_BC_NHIET": "40", "aq_iq_BC_KHOI": "59", "aq_ia_BC_KHOI": "40", "aq_iq_BC_COI_DEN": "0", "aq_ia_BC_COI_DEN": "14,5", "aq_iq_BC_NUTAN": "0", "aq_ia_BC_NUTAN": "30", "aq_iq_BC_CHI_THI": "0", "aq_ia_BC_CHI_THI": "15" }' |
+  Set-Content -Encoding ascii $env:TKPCCC_CAI_DAT
+$d11 = Chay 'aq' @('THU_TT_DUNG', 'AQ', 'PCCC_TT_ACQUY', '', 'PCCC_TT_ACQUY_BANG', 'THU_TT_DUNG', 'AQTU', 'PCCC_TT_ACQUY', '', '_.ZOOM', '_E', 'PCCC_TT_ACQUY', 'W', '-500,500', '100000,1500', '',
+  'PCCC_TT_ACQUY', '', 'PCCC_TT_ACQUY_BANG', '0,-5000', '', 'PCCC_TT_ACQUY_BANG', '1000,-5000', '500', 'THU_TT_DUNG', 'KIEMAQ',
+  'THU_TT_DUNG', 'AQTAY', '_.SAVEAS', '2018', "`"$T\aq2.dwg`"", 'PCCC_TT_ACQUY_BANG', '1000,-5000', '500', 'PCCC_TT_ACQUY', '')
+$env:TKPCCC_CAI_DAT = $null
+$q = Dong $d11 'ACQUY'; $k = Dong $d11 'ACQUY_KQ'; $bg = Dong $d11 'ACQUY_BANG'; $kb = DongThu $d11 'KIEMAQ'
+if ($q.Count -eq 5 -and $k.Count -eq 5 -and $bg.Count -eq 3 -and $kb.Count -eq 2) {
+  Kiem ($q[0] -match 'thiet_bi=125 loai=5 tu=1 trung=1$') "AQ quet 125 thiet bi, 5 loai, 1 tu, bo 1 copy de, bo dau phun" $q[0]
+  $k0 = Kq $k[0]; $k1 = Kq $k[1]; $k2 = Kq $k[2]
+  Kiem (@($k0.loi).Count -eq 2 -and $null -eq $k0.c20_ah) "AQ chua nhap dong tu: bao thieu 2 so, khong ra so" $k[0]
+  Kiem ((Gan $k1.iq_a 0.103481 1e-9) -and (Gan $k1.ia_a 4.081 1e-9) -and (Gan $k1.c20_ah 8.20568 1e-9) -and (Gan $k1.ic_a 0.133224 1e-6) -and (Gan $k1.ipse_a 0.236705 1e-6) -and $k1.ket_luan -eq 'Dat') "AQ so = vi du tinh tay" $k[1]
+  Kiem ($q[2] -match 'thiet_bi=59 loai=1 tu=0' -and (Gan $k2.ia_a 2.46 1e-9)) "AQ quet cua so: chi 59 dau nhiet" "$($q[2]); $($k[2])"
+  Kiem ($bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=2$') "AQ ve lai: thay bang cu" ($bg -join '; ')
+  $t1 = [double](Truong $kb[0] 'duoi'); $t2 = [double](Truong $kb[1] 'tren')
+  Kiem ($kb[0] -match 'lop=PCCC_TT_BANG dong=9 x=1000 .* cao=500 .*THI.T B' -and $kb[1] -match 'lop=PCCC_TT_BANG dong=6 x=1000 ' -and $t2 -lt $t1) "AQ hai bang dat dung cho, khong de nhau, cao chu 500" ($kb -join '; ')
+  Kiem ($bg[2] -match 'bang=2 xoa=2$') "AQ luu ten khac: van ve bang duoc" $bg[2]
+  $k4 = Kq $k[4]
+  Kiem ((Gan $k4.ia_a (4.081 + 6 * 0.04 + 0.1) 1e-9) -and (Gan $k4.iq_a (0.103481 + 6 * 0.000035 + 0.01) 1e-9)) "AQ luu ten khac roi quet lai: con so luong sua tay 65 va dong them tay" $k[4]
+} else { Kiem $false "AQ" "ACQUY $($q.Count), KQ $($k.Count), BANG $($bg.Count), KIEMAQ $($kb.Count) (mong 5, 5, 3, 2)" }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
 Write-Host "TAT CA DAT"

@@ -51,23 +51,13 @@ namespace TKPCCC
                 ve = TT_VeMoHinh(db, tr, mh, pc, goc, caoChu, dau, coKq, out hop);
                 if (coKq && kq.So != null)
                 {
-                    BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-                    BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
-                    ObjectId lopBang = TT_DamBaoLayerSoDo(db, tr, "PCCC_TT_SD_BANG", 7, LineWeight.ByLineWeightDefault, "Continuous");
-                    double x = hop.MaxPoint.X + 10 * caoChu, y = hop.MaxPoint.Y;
-                    string[] ten = { "NÚT", "ĐOẠN", "TỔNG", "PHƯƠNG ÁN" };
-                    foreach (string t in ten)
+                    List<BangKq> bang = new List<BangKq>();
+                    foreach (string t in new string[] { "NÚT", "ĐOẠN", "TỔNG", "PHƯƠNG ÁN" })
                     {
-                        BangKq b = null;
-                        foreach (BangKq bb in kq.So.Bang) if (bb.Ten == t) { b = bb; break; }
-                        if (b == null) continue;
-                        ObjectId id = TT_VeBang(db, tr, ms, b, new Point3d(x, y, 0), caoChu, lopBang, dau);
-                        soBang++;
-                        Table tb = (Table)tr.GetObject(id, OpenMode.ForRead);
-                        double day = double.NaN;
-                        try { day = tb.GeometricExtents.MinPoint.Y; } catch (System.Exception) { }
-                        y = (double.IsNaN(day) ? y - tb.Height : day) - 5 * caoChu;
+                        BangKq b = kq.So.Bang.Find(delegate(BangKq bb) { return bb.Ten == t; });
+                        if (b != null) bang.Add(b);
                     }
+                    soBang = TT_VeCacBang(db, tr, bang, new Point3d(hop.MaxPoint.X + 10 * caoChu, hop.MaxPoint.Y, 0), caoChu, "PCCC_TT_SD_BANG", dau);
                 }
                 tr.Commit();
             }

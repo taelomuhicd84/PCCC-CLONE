@@ -254,23 +254,13 @@ namespace TKPCCC
 
         const string TT_DAU_PHIEN = "TKPCCC_TT_PHIEN"; // khoá trong Document.UserData
 
-        static bool TT_MangDau(Document d) { return PhienThuyLuc.DauBanVe != "" && d.UserData[TT_DAU_PHIEN] as string == PhienThuyLuc.DauBanVe; }
-
-        /// Phiên thủy lực có và thuộc doc: theo dấu đặt vào Document.UserData lúc quét, nên lưu tên khác vẫn là bản vẽ đó (tên của phiên đổi theo).
-        /// Không bản vẽ đang mở nào mang dấu (đóng rồi mở lại) ⇒ theo tên.
+        /// Phiên thủy lực có và thuộc doc (bản vẽ đã lưu tên khác: tên của phiên đổi theo).
         public static bool TT_CungBanVe(Document doc)
         {
-            if (PhienThuyLuc.DuLieu == null) return false;
+            if (PhienThuyLuc.DuLieu == null || !TT_CungBanVe(doc, TT_DAU_PHIEN, PhienThuyLuc.DauBanVe, PhienThuyLuc.BanVe)) return false;
             string ten = doc.Name ?? "";
-            bool cungTen = string.Equals(PhienThuyLuc.BanVe, ten, StringComparison.OrdinalIgnoreCase);
-            if (TT_MangDau(doc))
-            {
-                if (!cungTen) PhienThuyLuc.DoiTen(ten, TT_ThuMucKetQua(doc.Database));
-                return true;
-            }
-            foreach (Document d in AcApp.DocumentManager) if (TT_MangDau(d)) return false;
-            if (cungTen) doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
-            return cungTen;
+            if (!string.Equals(PhienThuyLuc.BanVe, ten, StringComparison.OrdinalIgnoreCase)) PhienThuyLuc.DoiTen(ten, TT_ThuMucKetQua(doc.Database));
+            return true;
         }
 
         /// Phiên thủy lực có và thuộc bản vẽ hiện hành; không ⇒ in lỗi, false.

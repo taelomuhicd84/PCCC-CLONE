@@ -93,3 +93,38 @@ Cột "Ngưỡng JSON" = khoá trong `thuy_luc_7336.json` mã phải đọc (kh�
 | Q14 | Lăng 13 mm, tia đặc 12 m là lựa chọn thường dùng (q 2,6 l/s) | [KBT:42] | mặc định `TL_HONG_LANG`, `TL_HONG_CAO_TIA` |
 | Q15 | QII dùng áp nút của chính hàng (B.2.10.12), không dùng áp nút a (lỗi F106 Excel mẫu) | [KBT:49]; SKILL.md:23 | `LoiTs.TinhThuyLuc`, `DacTinh` |
 | Q16 | Khoảng cách đầu: a ≤ a_max (Bảng 1), a ≥ 1,5 m (5.2.22), a_n × a_d ≤ 12 / 9 m² | [KBT:30] | K13, K4 |
+
+---
+
+## 16 — Ắc quy báo cháy (`16_AC_QUY_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/ac_quy_7568_14.json`)
+Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`. Hàm mã ở `16_AC_QUY_BAO_CHAY/cad/PhienAcQuy.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết minh nói rõ hai mức này.
+
+### 16.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON |
+|---|---|---|---|---|---|---|
+| A1 | Thời gian thường trực | TQ ≥ 24 h | KHÔNG ĐẠT | TCVN 7568-14:2025 5.13 | B:593 | `tq_h` |
+| A2 | Thời gian báo cháy | TA ≥ 0,5 h | KHÔNG ĐẠT | TCVN 7568-14:2025 5.13 | B:593 | `ta_h` |
+| A3 | Dung lượng ắc quy đã chọn | C_chọn ≥ C20 (đã làm tròn lên 0,01 Ah) | KHÔNG ĐẠT; chưa nhập ⇒ CẢNH BÁO "chọn ≥ …" | Phụ lục C, C.1.1 d, công thức C.1 | B:661 | — |
+| A4 | Dòng nạp của tủ | I_nạp ≥ IC (đã làm tròn lên 0,001 A) | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN "cần ≥ …" | Phụ lục C, C.2.1, C.2.3 | B:667, 671 | — |
+| A5 | Dòng ra bộ nguồn chính | I_nguồn ≥ IPSE (đã làm tròn lên 0,001 A) | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN "cần ≥ …" | Phụ lục C, C.3 | B:673 | — |
+| A6 | Hệ số giảm dung lượng | Fc ≥ 2 | CẢNH BÁO "phải có số liệu của hãng ắc quy" | Phụ lục C, C.1.1 c + CHÚ THÍCH | B:657, 659 | `fc` |
+| A7 | Phụ tải toàn tải | mọi thiết bị cùng báo động (n_b = n) | CẢNH BÁO "ghi rõ lý do vào hồ sơ" | Phụ lục C, C.1.1 b | B:655 | — |
+| A8 | Đơn vị dòng điện | Ia ≥ Iq (đổi cùng ra mA) | CẢNH BÁO "kiểm lại đơn vị" | — (bắt gõ nhầm) | — | — |
+| A9 | Số tủ trong vùng quét | một tủ `BC_TT` | CẢNH BÁO "quét lại vùng của từng tủ" | — (mỗi tủ một ắc quy) | — | — |
+
+### 16.2 Lỗi chặn (`KqAcQuy.Loi`: không ra số, không vẽ bảng, không ghi thuyết minh)
+Thiếu dòng của tủ (`AQ_IQ_TU`, `AQ_IA_TU`) hoặc Iq, Ia của một loại thiết bị; ô không phải số, sai đơn vị của cột, vượt miền nhập; số lượng không nguyên; số báo động lớn hơn số lượng;
+số liệu đang giữ quét từ bản vẽ khác. Dòng điện KHÔNG có trị số mặc định: TCVN không cho, plugin không đoán.
+
+### 16.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Dòng tĩnh tổng | IQ = IQWS + IQANC; IQWS = I_tủ,q + Σ n·Iq/1000 | Phụ lục C, C.1.1 a; C.3, công thức C.4 | B:653, 673 | `Tinh` | — |
+| Dòng báo cháy tổng | IA = I_tủ,a + I_ANC,a + Σ [n_b·Ia + (n − n_b)·Iq/1000] | Phụ lục C, C.1.1 b | B:655 | `Tinh` | — |
+| Dung lượng ắc quy | C20 = 1,25·[(IQ·TQ) + Fc·(IA·TA)] | Phụ lục C, công thức C.1 | B:661 | `TinhAcQuy.C20` | `hs` |
+| Dòng nạp nhỏ nhất | IC = 1,25·[(IQ·5) + (IA·0,5)]/24 (không có Fc) | Phụ lục C, công thức C.2 | B:667, 671 | `TinhAcQuy.DongNap` | `hs_nap`, `tq_nap_h`, `ta_nap_h`, `t_nap_h` |
+| Dòng nguồn chính | IPSE = IQ + IC | Phụ lục C, công thức C.3 | B:673 | `Tinh` | — |
+| Bảng nguồn của sơ đồ nguyên lý (`so_do`) | cùng C20 | như trên | B:661 | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` gọi `TinhAcQuy` | — |
+
+Phần không báo động (n − n_b) vẫn ăn dòng tĩnh là suy từ mạch điện, KHÔNG phải câu chữ của tiêu chuẩn; chỉ có tác dụng khi người dùng nhập n_b < n (luôn kèm cảnh báo A7).

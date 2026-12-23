@@ -442,55 +442,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool motMd = true; string sai = "";
             foreach (KeyValuePair<string, int> kv in md) if (kv.Value != 1) { motMd = false; sai += kv.Key + "=" + kv.Value + " "; }
             k.Dung("B-NAP đúng một mac_dinh mỗi (loại, DN)", motMd, sai);
-            // gốc repo = thư mục chứa 01_TRI_THUC (TKPCCC_TT_DIR\..\..)
-            string goc19 = TimDuLieu.ThuMucGoc();
-            string goc = goc19 == null ? null : Directory.GetParent(Directory.GetParent(goc19).FullName).FullName;
-            if (!k.Dung("B-NAP gốc repo có 01_TRI_THUC", goc != null && Directory.Exists(Path.Combine(goc, "01_TRI_THUC")))) return;
-            int dem = 0; List<string> loi = new List<string>();
-            Dictionary<string, string[]> nho = new Dictionary<string, string[]>();
-            DuyetNguyenVan(g, "", goc, nho, ref dem, loi);
-            k.Dung("B-NAP mọi nguyen_van có NGUYÊN ở dòng nguon (" + dem + " chuỗi)", loi.Count == 0 && dem > 100,
-                loi.Count + " lỗi: " + string.Join(" || ", loi.GetRange(0, Math.Min(5, loi.Count)).ToArray()));
-        }
-        static void DuyetNguyenVan(object o, string duong, string goc, Dictionary<string, string[]> nho, ref int dem, List<string> loi)
-        {
-            Dictionary<string, object> d = DocJson.Obj(o);
-            if (d != null)
-            {
-                object nv = DocJson.Lay(d, "nguyen_van");
-                string ng = DocJson.Chu(DocJson.Lay(d, "nguon"));
-                Match m = Regex.Match(ng, @"^([^:]+\.md):([\d,\-\s]+)\z");
-                if (nv != null && m.Success)
-                {
-                    string file = Path.Combine(goc, m.Groups[1].Value.Replace('/', Path.DirectorySeparatorChar));
-                    string[] dong;
-                    if (!nho.TryGetValue(file, out dong))
-                    {
-                        dong = File.Exists(file) ? Regex.Split(File.ReadAllText(file, System.Text.Encoding.UTF8), "\r?\n") : null;
-                        nho[file] = dong;
-                    }
-                    List<string> cho = new List<string>();
-                    if (dong != null)
-                        foreach (string p in m.Groups[2].Value.Split(','))
-                        {
-                            string[] ab = p.Trim().Split('-');
-                            int a = int.Parse(ab[0]), b = ab.Length > 1 ? int.Parse(ab[1]) : a;
-                            for (int x = a; x <= b; x++) if (x >= 1 && x <= dong.Length) cho.Add(dong[x - 1]);
-                        }
-                    object[] ds = DocJson.Mang(nv);
-                    if (ds == null) ds = new object[] { nv };
-                    foreach (object s in ds)
-                    {
-                        dem++;
-                        string chu = DocJson.Chu(s);
-                        if (!cho.Contains(chu)) loi.Add(duong + " \"" + (chu.Length > 60 ? chu.Substring(0, 60) : chu) + "\" không có ở " + ng);
-                    }
-                }
-                foreach (KeyValuePair<string, object> kv in d) DuyetNguyenVan(kv.Value, duong + "." + kv.Key, goc, nho, ref dem, loi);
-                return;
-            }
-            object[] mg = DocJson.Mang(o);
-            if (mg != null) for (int i = 0; i < mg.Length; i++) DuyetNguyenVan(mg[i], duong + "[" + i + "]", goc, nho, ref dem, loi);
+            k.NguyenVan("B-NAP", g, 101);
         }
 
         // ---------- B-TRA ----------

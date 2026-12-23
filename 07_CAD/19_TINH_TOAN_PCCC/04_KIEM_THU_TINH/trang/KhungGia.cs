@@ -1,4 +1,4 @@
-// Khung giả thay AutoCAD, Lenh, BanQuyen, GiaoDien cho thu_trang.ps1: đủ để dựng TrangThuyLuc thật ngoài AutoCAD. Trang gọi thêm hàm nào thì thêm vào đây.
+// Khung giả thay AutoCAD, Lenh, BanQuyen, GiaoDien cho thu_trang.ps1: đủ để dựng trang thật (TrangThuyLuc, TrangAcQuy) ngoài AutoCAD. Trang gọi thêm hàm nào thì thêm vào đây.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -10,10 +10,15 @@ namespace Autodesk.AutoCAD.ApplicationServices
     public class DocumentCollection { public Document MdiActiveDocument = new Document(); }
     public static class Application { public static DocumentCollection DocumentManager = new DocumentCollection(); public static void ShowModelessDialog(Form f) { } }
 }
+namespace Autodesk.AutoCAD.ApplicationServices.Core
+{
+    public static class Application { public static DocumentCollection DocumentManager { get { return Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; } } }
+}
 namespace TKPCCC
 {
     // bản thật: dấu trong Document.UserData (LenhThuyLuc.cs); ở đây theo tên, DoiTen giả lập "đã lưu tên khác"
-    public class Lenh { public static bool LuuTenKhac; public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); } }
+    public class Lenh { public static bool LuuTenKhac; public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); }
+        public static bool TT_AcQuyCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { return !TKPCCC.TinhToan.AcQuy.PhienAcQuy.KhacBanVe(d.Name); } }
     static class BanQuyen { public static bool ChoChay() { return true; } }
     static class GiaoDien
     {
@@ -41,5 +46,5 @@ namespace TKPCCC
 namespace TKPCCC.TinhToan
 {
     public interface ITrangTinh { void MoLai(); }
-    public static class CuaSoTinhToan { public static string FileTriThuc(string ma) { return TimDuLieu.FileTriThuc("10_THUY_LUC.md"); } }
+    public static class CuaSoTinhToan { public static string FileTriThuc(string ma) { return TimDuLieu.FileTriThuc(ma == "16" ? "16_AC_QUY_BAO_CHAY.md" : "10_THUY_LUC.md"); } }
 }

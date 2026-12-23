@@ -3,6 +3,8 @@
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
+// AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè), AQTU (thay ô tham số tủ của trang 16),
+// AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
@@ -14,6 +16,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.AcQuy;
 using TKPCCC.TinhToan.ThuyLuc;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -67,6 +70,19 @@ namespace TKPCCC.ThuTinh
                 }
                 db = doc.Database;
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
+                if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
+                if (ca == "AQTAY")
+                {
+                    PhienAcQuy.Tb.Find(delegate(TbAcQuy t) { return t.Ma == "BC_NHIET"; }).Sl = "65";
+                    TbAcQuy them = new TbAcQuy(); them.Ten = "Bộ quay số"; them.Sl = "1"; them.Iq = "10000"; them.Ia = "100"; PhienAcQuy.Tb.Add(them);
+                    return;
+                }
+                if (ca == "AQTU")
+                {
+                    string[] gt = { "AQ_IQ_TU", "100", "AQ_IA_TU", "100", "AQ_C_CHON", "9" };
+                    for (int i = 0; i < gt.Length; i += 2) PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), gt[i]).GiaTri = gt[i + 1];
+                    return;
+                }
                 string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
                 zDau = null;
                 string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";
@@ -91,6 +107,7 @@ namespace TKPCCC.ThuTinh
                         case "D": CaD(); break;
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
+                        case "AQ": CaAcQuy(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -107,6 +124,31 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
             PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
             PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
+            PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
+        }
+
+        void CaAcQuy()
+        {
+            string[] ma = { "BC_COI_DEN", "BC_NHIET", "BC_KHOI", "BC_NUTAN", "BC_CHI_THI", "BC_TT", "SPR_DAU_DOWN" };
+            int[] n = { 28, 59, 24, 3, 11, 1, 5 };
+            for (int h = 0; h < ma.Length; h++) for (int i = 0; i < n[h]; i++) ChenKhoi(ma[h], i * 1000, h * 1000);
+            ChenKhoi("BC_KHOI", 0, 2000); // copy đè: không đếm
+        }
+
+        void KiemAcQuy(Editor ed)
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    Table t = tr.GetObject(id, OpenMode.ForRead) as Table;
+                    if (t == null) continue;
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} de={6}", t.Layer, t.Rows.Count,
+                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[0, 0].TextString));
+                }
+                tr.Commit();
+            }
         }
 
         // Thay nút "Quét bản vẽ" của hộp thoại: điền cao độ 2 dòng bảng tầng (đã chọn khung bằng PCCC_TT_TANG) + bật TuHopThoai.

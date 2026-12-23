@@ -11,7 +11,7 @@ using System.Windows.Forms;
 using TKPCCC;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.ThuyLuc;
-public static class ThuTrangTl
+public static partial class ThuTrangTl
 {
     delegate bool CB(IntPtr h, IntPtr l);
     [DllImport("user32.dll")] static extern bool EnumWindows(CB cb, IntPtr l);
@@ -130,7 +130,7 @@ public static class ThuTrangTl
         // ----- 8. lưu tên khác: phiên còn; bản vẽ khác: chặn -----
         Moi(); Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument.Name = "b.dwg"; tr.MoLai(); Bom(); Kt("Ban ve khac: bao, chan Tinh", Tt().Contains("BẢN VẼ KHÁC"), Tt()); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chan", h.Contains("bản vẽ khác") && PhienThuyLuc.KetQua == null, h);
         Lenh.LuuTenKhac = true; tr.MoLai(); Bom(); Kt("Luu ten khac: khong bao ban ve khac, phien theo ten moi", !Tt().Contains("BẢN VẼ KHÁC") && PhienThuyLuc.BanVe == "b.dwg", Tt() + PhienThuyLuc.BanVe); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chay", h == "khong hop thoai" && Kq().StartsWith("PB"), h + Kq());
-        f.Close(); Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
+        f.Close(); ChayAq(); Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
     static int GiaoDienLenh() { return ((List<string>)typeof(TrangThuyLuc).Assembly.GetType("TKPCCC.GiaoDien").GetField("Lenh").GetValue(null)).Count; }
 }

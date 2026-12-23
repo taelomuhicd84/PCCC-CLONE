@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -17,6 +18,19 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_APP = "TKPCCC_TT";
+
+        /// doc có phải bản vẽ mà một phiên tính đã quét: theo dấu (mỗi lần quét một dấu) đặt vào Document.UserData[khoa], nên lưu tên khác vẫn là bản vẽ đó.
+        /// Không bản vẽ đang mở nào mang dấu (đóng rồi mở lại) ⇒ theo tên.
+        static bool TT_CungBanVe(Document doc, string khoa, string dau, string tenPhien)
+        {
+            if (TT_MangDau(doc, khoa, dau)) return true;
+            foreach (Document d in AcApp.DocumentManager) if (TT_MangDau(d, khoa, dau)) return false;
+            if (!string.Equals(tenPhien, doc.Name ?? "", StringComparison.OrdinalIgnoreCase)) return false;
+            doc.UserData[khoa] = dau;
+            return true;
+        }
+
+        static bool TT_MangDau(Document d, string khoa, string dau) { return dau.Length > 0 && d.UserData[khoa] as string == dau; }
 
         /// Đăng ký RegApp TKPCCC_TT nếu chưa có (mẫu DangKyAppDam, Dam.cs).
         static void TT_DamBaoApp(Database db, Transaction tr)
@@ -198,6 +212,23 @@ namespace TKPCCC
             tr.AddNewlyCreatedDBObject(t, true);
             if (dau != null && dau.Count > 0) TT_GhiXData(db, tr, t, dau);
             return id;
+        }
+
+        /// Vẽ các bảng vào ModelSpace, từ trên xuống, cách nhau 5 lần cao chữ, layer lop (màu 7); trả số bảng.
+        static int TT_VeCacBang(Database db, Transaction tr, List<BangKq> bang, Point3d gocTrenTrai, double caoChu, string lop, Dictionary<string, string> dau)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+            ObjectId idLop = TT_DamBaoLayerSoDo(db, tr, lop, 7, LineWeight.ByLineWeightDefault, "Continuous");
+            double y = gocTrenTrai.Y;
+            foreach (BangKq b in bang)
+            {
+                Table tb = (Table)tr.GetObject(TT_VeBang(db, tr, ms, b, new Point3d(gocTrenTrai.X, y, gocTrenTrai.Z), caoChu, idLop, dau), OpenMode.ForRead);
+                double day = double.NaN;
+                try { day = tb.GeometricExtents.MinPoint.Y; } catch (System.Exception) { }
+                y = (double.IsNaN(day) ? y - tb.Height : day) - 5 * caoChu;
+            }
+            return bang.Count;
         }
 
         static Matrix3d TT_Ucs(Editor ed, out bool laWorld)
