@@ -3046,8 +3046,8 @@ try {
 $kc2 = if (Test-Path -LiteralPath "$tmVN\s2.kq.json") { Get-Content -Raw -Encoding UTF8 -LiteralPath "$tmVN\s2.kq.json" | ConvertFrom-Json }
 Kiem ((Test-Path -LiteralPath "$tmVN\ban ve.dwg") -and $kc2 -and $kc2.ok -eq $true -and $kc2.doc[0].ds[0].l -eq 'X' -and $kc2.doc[0].ds[0].n -eq 1) `
   'chay_spec.ps1: DWG tuong doi theo $PWD, thu muc co dau: lan 1 tao ban ve, lan 2 mo lai dung ban ve do'
-# 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2 muc 4): ca phep tinh thuan (exe ngoai AutoCAD) + ca lenh PCCC_TT_* trong accoreconsole; in dong LOI cua chung.
-foreach ($s in 'thu_tinh_toan.ps1', 'thu_cad_tinh.ps1') {
+# 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2 muc 4): ca phep tinh thuan (exe ngoai AutoCAD) + ca lenh PCCC_TT_* trong accoreconsole + trang giao dien tren desktop an; in dong LOI cua chung.
+foreach ($s in 'thu_tinh_toan.ps1', 'thu_cad_tinh.ps1', 'thu_trang.ps1') {
   $o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$GOC\07_CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\$s")
   $ma = $LASTEXITCODE
   $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }

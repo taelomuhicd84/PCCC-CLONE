@@ -20,6 +20,7 @@ public static class ThuTrangTl
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern IntPtr CreateDesktop(string ten, IntPtr tb, IntPtr cd, int co, uint quyen, IntPtr bm);
     [DllImport("user32.dll", SetLastError = true)] static extern bool SetThreadDesktop(IntPtr h);
     static IntPtr banAn;
@@ -34,7 +35,10 @@ public static class ThuTrangTl
             {
                 uint p; GetWindowThreadProcessId(h, out p); if (p != me) return true; StringBuilder c = new StringBuilder(64); GetClassName(h, c, 64); if (c.ToString() != "#32770") return true; string chu = "";
                 EnumChildWindows(h, delegate(IntPtr k, IntPtr l2) { StringBuilder c2 = new StringBuilder(64), t = new StringBuilder(2000); GetClassName(k, c2, 64); GetWindowText(k, t, 2000); if (c2.ToString() == "Static" && t.Length > 0) chu += t; return true; }, IntPtr.Zero);
-                lock (hop) hop.Add(chu); PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero); Thread.Sleep(60); return true;
+                if (chu == "") return true;   // hộp vừa tạo, chưa có chữ (máy bận): đợi lượt sau, đóng lúc này thì mất nội dung
+                lock (hop) hop.Add(chu); PostMessage(h, 0x0010, IntPtr.Zero, IntPtr.Zero);
+                for (int i = 0; i < 400 && IsWindow(h); i++) Thread.Sleep(5);   // đợi đóng hẳn, không ghi một hộp hai lần
+                return true;
             }, IntPtr.Zero);
         }
     }
