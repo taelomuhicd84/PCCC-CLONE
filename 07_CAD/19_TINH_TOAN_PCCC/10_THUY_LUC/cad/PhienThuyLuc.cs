@@ -181,8 +181,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             try
             {
                 PhepChieu pc = PhepChieuSoDo();
-                kq.So.AnhPng = VeGdi.Png(MoHinhThuyLuc.Tao(Mang, kq, DzTang(pc)), pc, 1600, 1000);
-                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); số nút, đoạn trùng bảng.";
+                kq.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, kq, dv, pc, DzTang(pc), 0), 2400, 2400);
+                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
             }
             catch (Exception ex) { kq.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
             KetQua = kq;
@@ -217,13 +217,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static bool SoDoXien() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KIEU"); return t != null && t.GiaTri == ThamSoTl.SD_KIEU[1]; }
 
         /// Chữ chú thích của kiểu sơ đồ đang chọn.
-        internal static string TenKieuSoDo()
+        public static string TenKieuSoDo()
         {
             return SoDoXien() ? "trục đo xiên góc " + SoVn.VietGon(SoThamSo("TL_SD_GOC", 45), 1) + "°, hệ số " + SoVn.VietGon(SoThamSo("TL_SD_HE_SO", 0.5), 2) : "trục đo đều 30°/30°";
         }
 
-        /// Phép chiếu của sơ đồ theo TL_SD_KIEU — chung cho CAD và ảnh thuyết minh.
-        internal static PhepChieu PhepChieuSoDo()
+        /// Phép chiếu của sơ đồ theo TL_SD_KIEU — chung cho CAD, ảnh thuyết minh và khung xem 3D.
+        public static PhepChieu PhepChieuSoDo()
         {
             if (!SoDoXien()) return PhepChieu.TrucDoDeu();
             return PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5));

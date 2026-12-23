@@ -91,6 +91,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_T | Thời gian phun tối thiểu | t | min | Tinh | Bảng 1; nhóm 7 "(10-25)⁽²⁾" ⇒ Thiếu (nhập) | 0…600 | Bảng 1 + CT1(2) `[C5]`, B.3.15 `[C46]` |
 | TL_L_MAX | Khoảng cách tối đa giữa các đầu | L_max | m | Tinh | Bảng 1 (4 hoặc 3 m) | 0…2 000 | Bảng 1 `[C5]` |
 | TL_CT5 | Giảm Q theo Stt/S khi vùng gồm mọi đầu | — | — | Nhập | "Có" | Có / Không | Bảng 1 CT5 `[C7]`, Bảng 3 CT4 `[C13]` ("có thể giảm") |
+| TL_STT_THUC | Diện tích thực khu vực được bảo vệ (khi nhỏ hơn S) | S_tt | m² | Nhập | rỗng = theo vùng tính | 1…10 000 | Bảng 1 CT5 `[C7]`: giảm Q theo S_tt/S; không nhỏ hơn S ⇒ bỏ qua + cảnh báo |
 | TL_K | K đầu phun không ghi K | K | theo TL_K_DV | Mặc định | 5,6 gpm/psi^0,5 (bản vẽ). Chế độ tính nhanh mặc định 8 gpm như web (`TS_K`) — HAI mặc định khác nhau. Gõ kèm đơn vị được ("80lpm") | 1…30 (dạng lõi) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` ⇒ luôn CẢNH BÁO K11 kiểm catalogue |
 | TL_K_DV | Đơn vị K | — | — | Nhập | gpm/psi^0,5 | gpm/psi^0,5 · l/(min·bar^0,5) · TCVN B.2.2 · l/(s·MPa^0,5) | đổi đơn vị mục 4 bước 1 (định nghĩa đơn vị, không phải điều khoản) |
 | TL_Q1 | Lưu lượng đầu chủ đạo | q1 | l/s | Tinh | rỗng = Ω·i (q1min [KBT:14]) | 0…500 | B.2.2 `[C20]`; quy tắc 05/11 [KBT:14] |
@@ -111,6 +112,11 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_Q_NGOAI | Lưu lượng chữa cháy ngoài nhà chung bơm | Q_ng | l/s | Mặc định | 0 | 0…500 | Q theo H.1.2 (Bảng H.2–H.4, `qcvn10-2025-phu-luc-h.md:12–90`). CHỈ tính khi TL_NGOAI_DIEN = Có: cộng vào Q bơm, và ống về bơm đánh dấu "cả Q" / "hút" mang thêm Q_ng — suy ra từ H.1.5.3 `[C84]` và B.3.8 `[C40]` (chung bơm; cột áp tuyến ngoài nhà KHÔNG tính, K18) |
 | TL_T_NGOAI | Thời gian chữa cháy ngoài nhà | t_ng | h | Mặc định | 3 (JSON `nguong.t_ngoai_nha_h`). Ngoại lệ tự nhập: 2 h — bậc I, II, kết cấu VÀ lớp cách nhiệt từ vật liệu không cháy, có khu vực hạng D và E; 1 h — Q_ng đến 15 l/s (nhà F1–F4), đến 20 l/s (nhà F5), hoặc nhà trẻ, F4.1, F4.3 ở nông thôn, bậc I, II không cháy, không quá 3 tầng, đến 500 m²; kho hở chứa vật liệu từ gỗ: không nhỏ hơn 5 h. K18 nhắc khi t và Q_ng không hợp nhau | 0…72 | H.1.3.3 `[C60]`, `[C85]` |
 | TL_VI_TRI_BDK | Vị trí bộ điều khiển (kiểm B.3.14) | — | — | Mặc định | "Tại trạm bơm" (áp sau bơm, thiên an toàn); + "Tại điểm nguồn quét" | danh sách | B.3.14 `[C45b]`; K8 |
+| TL_BOM_Q | Q bơm chính chọn | Q_b | l/s | Nhập | rỗng = Q tính làm tròn lên 1 l/s | 0…500 | quy ước plugin theo hồ sơ mẫu của người dùng; nhỏ hơn Q tính ⇒ cảnh báo |
+| TL_BOM_H | H bơm chính chọn | H_b | m | Nhập | rỗng = cột áp tính làm tròn lên bội 5 m | 0…300 | quy ước plugin theo hồ sơ mẫu của người dùng; nhỏ hơn cột áp tính ⇒ cảnh báo |
+| TL_BU_Q | Q bơm bù áp chọn | Q_bù | l/s | Nhập | rỗng = 2 l/s | 0…500 | quy ước plugin theo hồ sơ mẫu của người dùng |
+| TL_BU_H | H bơm bù áp chọn | H_bù | m | Nhập | rỗng = H bơm chính + 10 m | 0…300 | quy ước plugin theo hồ sơ mẫu của người dùng |
+| TL_BE | Thể tích bể chọn | V_bể | m³ | Nhập | rỗng = thể tích tính làm tròn lên 1 m³ | 0…10 000 | quy ước plugin theo hồ sơ mẫu của người dùng; nhỏ hơn thể tích tính ⇒ cảnh báo |
 | TL_HONG_CO | Có họng nước chữa cháy | — | — | Bản vẽ | Có nếu quét được tủ | Có / Không | H.2.1 `[C61]` |
 | TL_HONG_MACH | Họng chung / riêng mạch sprinkler | — | — | Mặc định | Chung | Chung / Riêng | B.3.8 `[C40]`, 5.2.23 `[C4]`, H.2.15 `[C76]`; [KBT:25] |
 | TL_HONG_SO_TIA | Số tia đồng thời | n_t | tia | Nhập (nút chọn dòng H.5/H.6) | Thiếu | 0…10 | Bảng H.5 `[C62]`, H.6 `[C64]`, H.5 CT1, CT2 `[C63]`, H.2.2 `[C65]`, H.2.4 `[C67]` |
@@ -137,6 +143,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_DS_HONG | Dung sai gắn tủ họng vào ống | — | m | Mặc định | 1,0 | 0…2 000 | quy ước plugin |
 | TL_DS_ONG_DUNG | Dung sai khớp ống đứng giữa các tầng | — | m | Mặc định | 0,5 | 0…2 000 | quy ước plugin |
 | TL_DS_CHU_DN | Khoảng cách chữ DN tới ống | — | m | Mặc định | 0,6 | 0…2 000 | quy ước plugin |
+| TL_SD_KIEU | Kiểu sơ đồ không gian | — | — | Mặc định | "Trục đo đều 30°/30°" (như hồ sơ mẫu của người dùng); + "Trục đo xiên (góc α, hệ số k)" dùng TL_SD_GOC, TL_SD_HE_SO | danh sách | quy ước chọn được, CNNV (B.1.7 không quy định kiểu hình chiếu `[C16]`) |
 | TL_SD_GOC | Góc trục y của sơ đồ trục đo | — | ° | Mặc định | 45 | 0…90 | quy ước chọn được, CNNV (B.1.7 chỉ yêu cầu "sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" `[C16]`) |
 | TL_SD_HE_SO | Hệ số biến dạng trục y | — | — | Mặc định | 0,5 | 0…10 | quy ước chọn được, CNNV |
 | TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | 100 | 1…10 000 | quy ước plugin |

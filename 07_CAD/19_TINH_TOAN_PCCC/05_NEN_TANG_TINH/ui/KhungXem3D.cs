@@ -18,7 +18,8 @@ namespace TKPCCC.TinhToan
         MoHinh3D mh;
         PhepChieu pc = PhepChieu.Xoay(-45, 30);
         double psi = -45, theta = 30;
-        bool xoay = true;                 // false = đang ở trục đo xiên (không xoay được tới khi kéo chuột trái)
+        bool xoay = true;                 // false = đang nhìn theo kiểu chiếu của sơ đồ (tới khi kéo chuột trái)
+        string tenChieu = "";
         bool daVua;
         Point chuotXuong, chuotTruoc;
         MouseButtons nutXuong = MouseButtons.None;
@@ -44,10 +45,10 @@ namespace TKPCCC.TinhToan
             Invalidate();
         }
 
-        /// Đặt nhanh trục đo xiên (giống sơ đồ CAD), rồi vừa khung.
-        public void TrucDoXien(double gocDo, double heSoY)
+        /// Nhìn theo kiểu chiếu của sơ đồ vẽ ra CAD, rồi vừa khung.
+        public void NhuSoDo(PhepChieu chieu, string ten)
         {
-            pc = PhepChieu.TrucDoXien(gocDo, heSoY);
+            pc = chieu; tenChieu = ten;
             xoay = false;
             VuaKhung();
         }
@@ -115,7 +116,7 @@ namespace TKPCCC.TinhToan
                 TextRenderer.DrawText(g, "Không vẽ được hình (" + ex.Message + "): nhấp đúp để vừa khung.", GiaoDien.Chu, ClientRectangle,
                     toi ? Color.Gainsboro : Color.DimGray, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
             }
-            string goc = xoay ? "ψ = " + SoVn.VietGon(psi, 1) + "°, θ = " + SoVn.VietGon(theta, 1) + "°" : "trục đo xiên";
+            string goc = xoay ? "ψ = " + SoVn.VietGon(psi, 1) + "°, θ = " + SoVn.VietGon(theta, 1) + "°" : tenChieu;
             TextRenderer.DrawText(g, goc + "  ·  trái kéo: xoay · phải/giữa kéo: dời · cuộn: zoom · nhấp đúp: vừa khung · nhấp: chọn", GiaoDien.Nho,
                 new Point(4, 4), toi ? Color.Silver : Color.DimGray);
         }

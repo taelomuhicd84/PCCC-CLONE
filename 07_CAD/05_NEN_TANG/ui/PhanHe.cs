@@ -37,7 +37,8 @@ namespace TKPCCC
         public static readonly string[][] TINH_PCCC = {
             new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, ắc quy báo cháy; nút ? công thức + căn cứ", "PCCC_TINHTOAN\n" },
             new[] { "1", "TL", "Quét thủy lực", "Hỏi lại bảng tầng; xong cửa sổ tự mở, bấm Tính", "PCCC_TT_THUYLUC\n" },
-            new[] { "1", "SD", "Sơ đồ không gian", "Bấm Tính trước; vẽ trục đo 2D + 3 bảng lên bản vẽ", "PCCC_TT_SODOKG\n" },
+            new[] { "1", "SD", "Sơ đồ không gian", "Bấm Tính trước; vẽ trục đo 2D + 4 bảng hồ sơ lên bản vẽ", "PCCC_TT_SODOKG\n" },
+            new[] { "1", "SB", "Sơ đồ nguyên lý bơm", "Bấm Tính trước; cụm bơm, bể, bảng bơm chữa cháy", "PCCC_TT_SODOBOM\n" },
             new[] { "1", "AQ", "Ắc quy báo cháy", "Quét thiết bị của một tủ: dung lượng, dòng nạp, thuyết minh", "PCCC_TT_ACQUY\n" },
             new[] { "2", "TANG", "Thêm tầng", "Khung + gốc, vào bảng tầng của cửa sổ", "PCCC_TT_TANG\n" },
             new[] { "2", "GAN", "Gán dữ liệu thủy lực", "Cao độ, DN, K, ống đứng, bỏ đoạn", "PCCC_TT_GAN\n" },

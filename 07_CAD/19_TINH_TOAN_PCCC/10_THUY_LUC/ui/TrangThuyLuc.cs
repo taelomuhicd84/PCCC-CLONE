@@ -229,7 +229,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             // 3D
             FlowLayoutPanel n3 = CuaSoTinhToan.Dai();
-            Nut(n3, "Trục đo xiên", delegate { k3d.TrucDoXien(SoTs("TL_SD_GOC", 45), SoTs("TL_SD_HE_SO", 0.5)); });
+            Nut(n3, "Như sơ đồ", delegate { k3d.NhuSoDo(PhienThuyLuc.PhepChieuSoDo(), PhienThuyLuc.TenKieuSoDo()); });
             Nut(n3, "Từ trên", k3d.TuTren);
             Nut(n3, "Vừa khung", k3d.VuaKhung);
             l3D.AutoSize = true; l3D.Padding = new Padding(8, 8, 0, 0);
@@ -397,13 +397,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (oSai.Count == 0) return false;
             MessageBox.Show("Còn ô đỏ gõ sai, số đó chưa được dùng:\n\n• " + string.Join("\n• ", new List<string>(oSai.Values).ToArray()) + "\n\nSửa ô đỏ rồi bấm lại.", "TKPCCC — Thủy lực");
             return true;
-        }
-
-        double SoTs(string ma, double macDinh)
-        {
-            ThamSo t = PhienThuyLuc.DsThamSo == null ? null : ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma);
-            double x = t == null ? double.NaN : t.So();
-            return double.IsNaN(x) ? macDinh : x;
         }
 
         // ================= nghe phiên =================

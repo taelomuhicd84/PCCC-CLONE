@@ -3413,7 +3413,7 @@ public class Thu10_MangOng
         k.Dung("G16 dzTang 5 => tang 2 nang 5", nang);
         k.Dung("G16 MauDn(50) = 3, (125) = 210", MoHinhThuyLuc.MauDn(50) == 3 && MoHinhThuyLuc.MauDn(125) == 210);
         TrinhBayTl.DienSo(kq, m, dv, null);
-        k.Dung("G16 SoTinh: 3 bang NUT/DOAN/TONG + buoc", kq.So != null && kq.So.Bang.Count == 3 && kq.So.Buoc.Count >= 10, kq.So == null ? "null" : kq.So.Bang.Count + " bang " + kq.So.Buoc.Count + " buoc");
+        k.Dung("G16 SoTinh: 4 bang ho so + NUT/DOAN/TONG + buoc", kq.So != null && kq.So.Bang.Count == 7 && kq.So.Buoc.Count >= 10, kq.So == null ? "null" : kq.So.Bang.Count + " bang " + kq.So.Buoc.Count + " buoc");
     }
 
     // ===================== G17 hiệu năng =====================

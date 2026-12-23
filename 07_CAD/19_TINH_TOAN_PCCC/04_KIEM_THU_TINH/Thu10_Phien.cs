@@ -95,12 +95,23 @@ public class Thu10_Phien
         Xoa(); Mo("s.dwg");
         double u, v, u2, v2;
         PhienThuyLuc.PhepChieuSoDo().Chieu(1, 0, 0, out u, out v); PhepChieu.TrucDoDeu().Chieu(1, 0, 0, out u2, out v2);
-        double dz = PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo());
         k.Dung("P-SD mặc định trục đo đều, chú thích ảnh theo kiểu", u == u2 && v == v2 && PhienThuyLuc.Tinh().So.ChuThichAnh.Contains("trục đo đều 30°/30°"));
         DatSo("TL_SD_KIEU", "Trục đo xiên (góc α, hệ số k)");
         PhienThuyLuc.PhepChieuSoDo().Chieu(1, 0, 0, out u, out v);
         k.Dung("P-SD trục đo xiên: x nằm ngang, chú thích có góc", Math.Abs(v) < 1e-9 && Math.Abs(u - 1) < 1e-9 && PhienThuyLuc.Tinh().So.ChuThichAnh.Contains("trục đo xiên góc 45°"));
-        k.Dung("P-SD khoảng tách tầng theo phép chiếu đang chọn", Math.Abs(PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo()) - dz) > 1e-6);
+        // hai tầng, ống tầng trên lùi 10 m theo y: trục đo đều chồng 7 m, trục đo xiên 45° × 0,5 chỉ chồng 0,54 m
+        MangOng m = new MangOng();
+        for (int t = 0; t < 2; t++)
+        {
+            TangQuet tq = new TangQuet(); tq.Chi = t; tq.CaoSan = 3 * t; m.Tang.Add(tq);
+            for (int i = 0; i < 2; i++) { NutMang n = new NutMang(); n.X = 10 * i; n.Y = 10 - 10 * t; n.Z = 3 * t; n.Tang = t; m.Nut.Add(n); }
+            DoanMang d = new DoanMang(); d.Tu = 2 * t; d.Toi = 2 * t + 1; m.Doan.Add(d);
+        }
+        PhienThuyLuc.Mang = m;
+        double xien = PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo());
+        DatSo("TL_SD_KIEU", ThamSoTl.SD_KIEU[0]);
+        double deu = PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo());
+        k.Dung("P-SD khoảng tách tầng theo phép chiếu đang chọn", deu > xien + 5, SoVn.VietGon(deu, 2) + " / " + SoVn.VietGon(xien, 2));
     }
 
     // chú thích chung "K = 8.0" là gpm/psi^0,5, thành trị số điền sẵn của TL_K (xoá trống ô cũng về số này)
