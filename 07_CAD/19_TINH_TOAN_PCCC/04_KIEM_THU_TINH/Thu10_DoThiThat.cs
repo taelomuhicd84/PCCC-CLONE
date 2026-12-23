@@ -100,6 +100,18 @@ public class Thu10_DoThiThat
         k.Dung("DT nhánh không chữ ⇒ cỡ đa số cùng chữ ký nét", Dn(m, 15, 2) == 50 && Co(m, "cùng kiểu nét"), Dn(m, 15, 2) + " " + Cb(m));
         b.dq.Chu[b.dq.Chu.Count - 1].Chu = "DN32"; m = b.Mang();
         k.Dung("DT không có đa số tuyệt đối ⇒ thiếu DN, không đoán", Dn(m, 15, 2) == 0, Dn(m, 15, 2).ToString());
+        // ống chính một polyline hai cạnh DN100, giữa hai chỗ rẽ có chữ DN50 của nhánh đặt sát hơn ống chính
+        b = new B(); b.Ong(0, 0, 0, 20, 0, 0, "v").Khoa = "P#0"; b.Ong(0, 20, 0, 20, 20, 0, "v").Khoa = "P#1"; foreach (int x in new int[] { 6, 12 }) { b.Ong(0, x, 0, x, 4, 25, "n"); b.Dau(x, 4); } b.Ong(0, 20, 4, 24, 4, 25, "n"); b.Dau(24, 4);
+        b.Chu(3, 0.3, 0, 100); b.Chu(9, 0.3, 0, 50); b.Chu(20.3, 15, DOC, 100); m = b.Mang();
+        k.Dung("DT chữ nhỏ kẹp giữa hai quãng lớn trên một polyline ⇒ bỏ chữ, báo có toạ độ", Dn(m, 3, 0) == 100 && Dn(m, 9, 0) == 100 && Dn(m, 16, 0) == 100 && Dn(m, 20, 2) == 100 && Co(m, "DN50 (9; 0,3)"), Dn(m, 9, 0) + "/" + Dn(m, 16, 0) + " " + Cb(m));
+        b.dq.Chu[1].Chu = "DN80"; m = b.Mang();
+        k.Dung("DT quãng giữa nhỏ hơn một cấp ⇒ theo chữ", Dn(m, 9, 0) == 80 && Dn(m, 3, 0) == 100, Dn(m, 9, 0).ToString());
+        b.dq.Chu[1].Chu = "DN50"; b.dq.Chu[2].Chu = "DN32"; m = b.Mang();
+        k.Dung("DT cỡ nhỏ dần theo dòng chảy ⇒ theo chữ", Dn(m, 9, 0) == 50 && Dn(m, 20, 15) == 32, Dn(m, 9, 0) + "/" + Dn(m, 20, 15));
+        // quãng thiếu cỡ: cạnh cùng polyline (xa, có chữ) trước, ống khác cùng nét đâm thẳng vào (gần, có chữ) sau
+        b = new B(); b.Ong(0, 0, 0, 20, 0, 0, "v").Khoa = "P#0"; b.Ong(0, 20, 0, 20, 20, 0, "v").Khoa = "P#1"; b.Ong(0, 20, 0, 24, 0, 0, "v"); foreach (int x in new int[] { 4, 8, 12, 16 }) { b.Ong(0, x, 0, x, 4, 25, "n"); b.Dau(x, 4); }
+        b.Chu(20.3, 15, DOC, 100); b.Chu(22, 0.3, 0, 50); m = b.Mang();
+        k.Dung("DT quãng thiếu cỡ lấy cỡ cạnh cùng polyline trước", Dn(m, 2, 0) == 100 && Dn(m, 18, 0) == 100 && Dn(m, 22, 0) == 50, Dn(m, 2, 0) + "/" + Dn(m, 18, 0) + "/" + Dn(m, 22, 0));
     }
 
     static void LayerVaChu(ThuKiem k)

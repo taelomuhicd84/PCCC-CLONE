@@ -999,6 +999,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         int n; so.TryGetValue(day[kv.Key], out n); so[day[kv.Key]] = n + 1;
                     }
 
+                Dictionary<int, KeyValuePair<int, string>> layerGoc = new Dictionary<int, KeyValuePair<int, string>>(); Dictionary<int, double[]> choChu = new Dictionary<int, double[]>();   // đoạn ⇒ DN trước khi có chữ | chữ đã nhận
                 Queue<int> hang = new Queue<int>(); int[] layer = new int[doan.Count]; List<string> le = new List<string>();
                 for (int i = 0; i < layer.Length; i++) layer[i] = doan[i].NguonDn == "layer" ? doan[i].Dn : 0;
                 foreach (KeyValuePair<int, List<double[]>> kv in chu)
@@ -1006,6 +1007,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     DoanT s = doan[kv.Key]; int xa, gan; soXa.TryGetValue(day[kv.Key], out xa); soGan.TryGetValue(day[kv.Key], out gan);
                     if (s.NguonDn == "xdata" || s.NguonDn == "nhap") continue;
                     double[] tot = null; int nTot = 0;
+                    layerGoc[kv.Key] = new KeyValuePair<int, string>(s.Dn, s.NguonDn);
                     foreach (double[] c in kv.Value)
                     {
                         if (layer[kv.Key] > 0 && Lech(layer[kv.Key], (int)c[0]) >= 2 && (xa < 2 || xa <= gan)) { le.Add("chữ DN" + c[0] + " cạnh ống layer DN" + layer[kv.Key] + " (" + SoVn.VietGon(c[2], 1) + "; " + SoVn.VietGon(c[3], 1) + ")"); continue; }
@@ -1013,16 +1015,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (tot == null || n > nTot || (n == nTot && c[1] < tot[1])) { tot = c; nTot = n; }
                     }
                     if (tot == null) continue;
-                    s.Dn = (int)tot[0]; s.NguonDn = "chu"; hang.Enqueue(kv.Key);
+                    s.Dn = (int)tot[0]; s.NguonDn = "chu"; hang.Enqueue(kv.Key); choChu[kv.Key] = tot;
                 }
-                HashSet<int> daLan = new HashSet<int>(hang);
-                while (hang.Count > 0)
+                // cỡ nhỏ kẹp giữa hai quãng lớn hơn ≥ 2 cấp của cùng đường ống: chữ của ống khác đặt sát hơn
+                List<int> lac = new List<int>(); foreach (int i in hang) if (KepGiua(ke, i)) lac.Add(i);
+                List<string> keLac = new List<string>();
+                foreach (int i in lac) { keLac.Add("DN" + doan[i].Dn + " (" + SoVn.VietGon(choChu[i][2], 2) + "; " + SoVn.VietGon(choChu[i][3], 2) + ")"); doan[i].Dn = layerGoc[i].Key; doan[i].NguonDn = layerGoc[i].Value; }
+                if (lac.Count > 0) Bao(lac.Count + " chữ DN nhỏ nằm giữa hai quãng lớn hơn của cùng một ống: coi là chữ của ống khác, bỏ — " + Ke(keLac) + " — sai thì sửa ở thẻ Đoạn ống.");
+                HashSet<int> daLan = new HashSet<int>(hang); daLan.ExceptWith(lac);
+                foreach (bool cungNet in new bool[] { true, false })      // cạnh cùng polyline trước, rồi mới sang ống khác
+                for (hang = new Queue<int>(daLan); hang.Count > 0; )
                 {
                     int i = hang.Dequeue();
                     foreach (int[] t in TiepTheo(ke, i, true))
                     {
                         DoanT s = doan[t[0]];
-                        if (CoDinh(s) || daLan.Contains(t[0])) continue;
+                        if (CoDinh(s) || daLan.Contains(t[0]) || (cungNet && Net(s.Khoa) != Net(doan[i].Khoa))) continue;
                         // nhánh rẽ lớn hơn cấp vào giữa dãy: bên kia có thể cỡ khác
                         bool lon = false; foreach (int x in ke[t[1]]) if (x != i && x != t[0] && doan[x].Dn > doan[i].Dn) lon = true;
                         if (lon) continue;
@@ -1039,6 +1047,28 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     Bao("Layer và chữ ghi cỡ khác nhau, lấy theo CHỮ — " + string.Join("; ", ds.ToArray()) + ". Kiểm ở thẻ Đoạn ống.");
                 }
                 if (le.Count > 0) Bao(le.Count + " chữ DN lẻ khác xa layer, giữ theo layer: " + Ke(le) + " — sai thì sửa ở thẻ Đoạn ống.");
+            }
+
+            // đi từ mỗi đầu đoạn i theo cùng nét (hoặc qua nút 2 ống): hai phía gặp hai quãng khác nhau có cỡ chắc chắn lớn hơn i ≥ 2 cấp
+            bool KepGiua(List<int>[] ke, int i)
+            {
+                List<HashSet<int>> phia = new List<HashSet<int>>();
+                foreach (int dau in new int[] { doan[i].A, doan[i].B })
+                {
+                    HashSet<int> lon = new HashSet<int>(), da = new HashSet<int> { i }; Stack<int> st = new Stack<int>(); st.Push(i); phia.Add(lon);
+                    while (st.Count > 0)
+                    {
+                        int s = st.Pop();
+                        foreach (int[] t in TiepTheo(ke, s, true))
+                        {
+                            DoanT q = doan[t[0]];
+                            if ((s == i && t[1] != dau) || (ke[t[1]].Count != 2 && Net(q.Khoa) != Net(doan[s].Khoa)) || !da.Add(t[0])) continue;
+                            if (CoDinh(q) && q.Dn > doan[i].Dn && KhacXa(q.Dn, doan[i].Dn)) lon.Add(t[0]); else st.Push(t[0]);
+                        }
+                    }
+                }
+                foreach (int a in phia[0]) foreach (int b in phia[1]) if (a != b) return true;
+                return false;
             }
 
             // {đoạn, nút chung} nối tiếp đoạn s: qua co (nút 2 ống), cạnh kề của cùng nét, hoặc thẳng hàng; cungKy = chỉ khi cùng chữ ký nét
