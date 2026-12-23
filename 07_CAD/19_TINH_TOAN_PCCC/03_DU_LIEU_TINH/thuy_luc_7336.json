@@ -2256,18 +2256,68 @@
    "SPRINKLE",
    "DAU PHUN",
    "DAUPHUN",
-   "SPR"
+   "SPR",
+   "SPINKLER",
+   "DPHUN",
+   "GDSS",
+   "DPHX"
   ],
   "khoi_tu_hong": [
    "HVT",
    "TU CHUA CHAY",
    "HONG NUOC",
-   "TU PCCC"
+   "TU PCCC",
+   "GFDFGDFG"
   ],
   "khoi_ong_dung": [
    "ONG DUNG",
    "ONGDUNG",
-   "RISER"
+   "RISER",
+   "=100"
+  ],
+  "layer_net_bo": [
+   "TEXT",
+   "CHU",
+   "GHI",
+   "DIM",
+   "KICH",
+   "RANH",
+   "HATCH",
+   "TRUC",
+   "GRID",
+   "KHUNG",
+   "TUONG",
+   "WALL",
+   "COT",
+   "THEP",
+   "CUA",
+   "MANH",
+   "THAY",
+   "CAT",
+   "BAO",
+   "BC",
+   "CABLE",
+   "SMOKE"
+  ],
+  "khoi_khong_phai_dau": [
+   "VAN",
+   "VALVE",
+   "TEE",
+   "CO",
+   "CUT",
+   "ELBOW",
+   "RED",
+   "GIA DO",
+   "GIA TREO",
+   "DONG HO",
+   "CONG TAC",
+   "BINH",
+   "DEN",
+   "BAO",
+   "KHOI",
+   "NHIET",
+   "COI",
+   "CHUONG"
   ],
   "nguon": "quy ước plugin (không phải quy chuẩn) — người dùng sửa được"
  }
