@@ -41,7 +41,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
     public class NhanDang
     {
-        public const double R_TREN_ONG = 0.05, CO_DAU_MAX = 1.5, R_DUNG_MAX = 0.2, R_NOI = 0.5;
+        public const double R_TREN_ONG = 0.05, CO_DAU_MAX = 1.5, R_DUNG_MAX = 0.2, R_TRON_MAX = 0.35, R_NOI = 0.5;
         public const int SO_KHOI_MIN = 10, SO_UNG_VIEN = 30;
         static readonly int[] MAU_NEN = { 0, 7, 8, 9 }; // trắng, xám: màu mặc định của nền kiến trúc, "cùng màu ống" không nói lên gì
 
@@ -482,10 +482,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 int[] c;
                 if (b.Nhan == "" && b.TamPhu && tu.TryGetValue(b.Ten, out c) && c[1] >= 0.5 * c[0] && c[1] > 0) { b.Nhan = "tu"; lyDo["K:" + b.Ten] = "có vòng tầm phủ, ống chạm " + c[1] + "/" + c[0] + " cái"; }
-                // ký hiệu trục đứng: vòng tròn nhỏ tâm ở đầu ống
+                // ký hiệu trục đứng: vòng tròn nhỏ tâm ở đầu ống (block tròn to hơn có thể là đầu phun ít bản; vòng tròn rời thì không)
                 else if (b.Nhan == "" && b.R > 0.02 && b.R <= R_DUNG_MAX && !TenKhop(b.Ten, qu.KhoiBo) && CoMut(mut, b.Tang, b.X, b.Y, 0.02)) { b.Nhan = "dung"; lyDo["K:" + b.Ten] = "vòng tròn nhỏ, tâm ở đầu ống"; }
             }
-            foreach (TronNd t in Tron) t.Dung = t.R > 0.02 && t.R <= R_DUNG_MAX && CoMut(mut, t.Tang, t.X, t.Y, 0.02);
+            foreach (TronNd t in Tron) t.Dung = t.R > 0.02 && t.R <= R_TRON_MAX && CoMut(mut, t.Tang, t.X, t.Y, 0.02);
         }
         static bool CoMut(List<double[]> mut, int tang, double x, double y, double r)
         {
@@ -533,7 +533,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (!ds.TryGetValue(khoa, out u))
                 {
                     ds[khoa] = u = new UngVien(); u.Khoa = khoa; u.Ten = b.Ten; u.NguoiDung = NguoiGan(khoa) != null;
-                    string ld; u.LyDo = lyDo.TryGetValue(khoa, out ld) ? ld : ""; diem[u] = u.NguoiDung ? 1e6 : b.Co > CO_DAU_MAX || b.Co <= 0 ? -100 : 0;
+                    string ld; u.LyDo = lyDo.TryGetValue(khoa, out ld) ? ld : ""; diem[u] = u.NguoiDung ? 1e6 : b.Co > CO_DAU_MAX || b.Co < 0.05 || TenKhop(b.Ten, qu.KhoiBo) ? -1e4 : 0;
                 }
                 u.So++; diem[u]++;
                 if (b.Nhan != "") { u.Nhan = b.Nhan; if (b.Nhan != "khong" && !u.DaDung) { u.DaDung = true; diem[u] += 1e5; } }

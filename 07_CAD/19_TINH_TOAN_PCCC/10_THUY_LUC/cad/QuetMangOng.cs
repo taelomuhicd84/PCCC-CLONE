@@ -70,7 +70,7 @@ namespace TKPCCC
                     Point3d c = e is Circle ? ((Circle)e).Center : ((DBPoint)e).Position;
                     double r = e is Circle ? ((Circle)e).Radius * heSo : 0;
                     bool dung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase) || xd.ContainsKey("dung");
-                    int t = dung || (r > 0 && r <= NhanDang.R_DUNG_MAX) ? TT_TimTang(dq, c) : -1;
+                    int t = dung || (r > 0 && r <= NhanDang.R_TRON_MAX) ? TT_TimTang(dq, c) : -1;
                     if (t < 0) continue;
                     if (!dung) { TronNd tn = new TronNd(); tn.Tang = t; tn.R = r; TT_HeChung(dq, t, c, out tn.X, out tn.Y); g.Nd.Tron.Add(tn); g.Tron.Add(e); continue; }
                     OngDungTho o = new OngDungTho();
