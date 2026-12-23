@@ -2697,14 +2697,14 @@ public class Thu10_MangOng
         ca("mach hong rieng ho ong, bam truot nguon hong: bao noi tu lay nguon", delegate
         {
             // {hở (m), x nguồn họng bấm (NaN = chưa bấm), 1 = phải báo}
-            foreach (double[] c in new double[][] { new double[] { 0, -5, 0 }, new double[] { 0.2, -5, 1 }, new double[] { 0.2, double.NaN, 1 }, new double[] { 0, 90, 1 }, new double[] { 0, double.NaN, 0 } })
+            foreach (double[] c in new double[][] { new double[] { 0, -5, 0 }, new double[] { 0.7, -5, 1 }, new double[] { 0.7, double.NaN, 1 }, new double[] { 0, 90, 1 }, new double[] { 0, double.NaN, 0 } })
             {
                 B b = MangHaiTu(-1); b.Ong(0, -5, 300, 150, 300, 50); b.Ong(0, 150 + c[0], 300, 154, 300, 50); b.Ong(0, 5, 300, 5, 298, 50); TuTen(b, 0, 5, 298, "GAN"); TuTen(b, 0, 154, 300, "XA");
                 if (!double.IsNaN(c[1])) b.dq.NguonHong = new double[] { c[1], c[1] > 0 ? 100 : 300, 0 };
                 MangOng m; KetQuaMang kq = Tinh(b, DvRv(HongRieng(0.15), false), out m); if (kq.Loi.Count > 0) return Loi(kq); string s = c[0] + "/" + c[1] + ": ";
                 string bao = m.CanhBao.Find(delegate(string t) { return t.Contains("tự lấy nguồn tại đầu ống hở"); }) ?? "", hong = kq.CanhBao.Find(delegate(string t) { return t.StartsWith("Mạch họng riêng: PB_VT"); }) ?? "";
-                if ((bao != "") != (c[2] == 1)) return s + "báo '" + bao + "'"; if (c[0] > 0 && !bao.Contains("(150,2; 300)")) return s + bao;
-                if (!hong.Contains("nguồn họng (nút tại " + (m.Nut[kq.TuHong].Handle == "XA" && c[0] > 0 ? "150,2" : "-5") + "; 300 m)")) return s + hong;
+                if ((bao != "") != (c[2] == 1)) return s + "báo '" + bao + "'"; if (c[0] > 0 && !bao.Contains("(150,7; 300)")) return s + bao;
+                if (!hong.Contains("nguồn họng (nút tại " + (m.Nut[kq.TuHong].Handle == "XA" && c[0] > 0 ? "150,7" : "-5") + "; 300 m)")) return s + hong;
             }
             return "";
         });
@@ -3323,7 +3323,7 @@ public class Thu10_MangOng
         m = DungDoThi.Dung(b.dq, dv);
         k.Dung("G15 dau giua doan => tach", m.Doan.Count == 2 && NutTai(m, 3, 0, 0) >= 0 && m.Nut[NutTai(m, 3, 0, 0)].Loai == LoaiNut.DauPhun);
         k.Dung("G15 dau cach 0,5 m => DauLe", m.DauLe.Contains(le));
-        // chữ DN50 ⇒ đoạn gần, lan qua co, dừng ở đầu phun
+        // chữ DN50 ⇒ đoạn gần, lan qua co và qua đầu phun (dãy ống thẳng)
         b = new B(); b.Ong(0, 0, 0, 5, 0, 0); b.Ong(0, 5, 0, 5, 5, 0); b.Dau(0, 5, 5); b.Ong(0, 5, 5, 5, 8, 0);
         ChuTho ch = new ChuTho(); ch.Loai = "dn"; ch.Chu = "DN50"; ch.X = 2; ch.Y = 0.3; b.dq.Chu.Add(ch);
         m = DungDoThi.Dung(b.dq, dv);
@@ -3335,7 +3335,7 @@ public class Thu10_MangOng
             else if (Math.Max(u.Y, v.Y) <= 5 + 1e-9) dn2 = d.Dn;
             else dn3 = d.Dn;
         }
-        k.Dung("G15 chu DN50 => doan gan (chu), lan qua co (lan), dung o dau", dn1 == 50 && ng1 == "chu" && dn2 == 50 && dn3 == 0, dn1 + "/" + ng1 + "/" + dn2 + "/" + dn3);
+        k.Dung("G15 chu DN50 => doan gan (chu), lan qua co, qua dau phun (lan)", dn1 == 50 && ng1 == "chu" && dn2 == 50 && dn3 == 50, dn1 + "/" + ng1 + "/" + dn2 + "/" + dn3);
         // ống đứng 2 tầng: theo tên và theo vị trí
         b = new B(); b.Tang(1, "2", 3.6, 0);
         b.Ong(0, 0, 0, 5, 0, 50); b.Ong(1, 0, 0, 5, 0, 50); b.Ong(0, 0, 3, 5, 3, 50); b.Ong(1, 0.2, 3, 5, 3, 50);
