@@ -2181,6 +2181,27 @@
    "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:101",
    "nguyen_van": "**H.1.3.3** Thời gian chữa cháy phải lấy là **3 h**, ngoại trừ những quy định dưới đây:"
   },
+  "t_ngoai_1h": {
+   "gia_tri": 1.0,
+   "don_vi": "h",
+   "dung": "K18: t_ngoài khi Q ngoài nhỏ (H.1.3.3)",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:106",
+   "nguyen_van": "- Đối với các nhà có yêu cầu về lưu lượng cho cấp nước chữa cháy ngoài nhà quy định tại Bảng H.2, Bảng H.3, Bảng H.4 đến 15 L/s (cho nhà nhóm F1, F2, F3, F4) và đến 20 L/s (cho nhà nhóm F5) thì thời gian chữa cháy của chúng lấy là 1 h."
+  },
+  "q_ngoai_1h_f1_f4": {
+   "gia_tri": 15.0,
+   "don_vi": "l/s",
+   "dung": "K18: Q ngoài tới mức này, nhà F1–F4 ⇒ 1 h",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:106",
+   "nguyen_van": "- Đối với các nhà có yêu cầu về lưu lượng cho cấp nước chữa cháy ngoài nhà quy định tại Bảng H.2, Bảng H.3, Bảng H.4 đến 15 L/s (cho nhà nhóm F1, F2, F3, F4) và đến 20 L/s (cho nhà nhóm F5) thì thời gian chữa cháy của chúng lấy là 1 h."
+  },
+  "q_ngoai_1h_f5": {
+   "gia_tri": 20.0,
+   "don_vi": "l/s",
+   "dung": "K18: Q ngoài tới mức này, nhà F5 ⇒ 1 h",
+   "nguon": "01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:106",
+   "nguyen_van": "- Đối với các nhà có yêu cầu về lưu lượng cho cấp nước chữa cháy ngoài nhà quy định tại Bảng H.2, Bảng H.3, Bảng H.4 đến 15 L/s (cho nhà nhóm F1, F2, F3, F4) và đến 20 L/s (cho nhà nhóm F5) thì thời gian chữa cháy của chúng lấy là 1 h."
+  },
   "t_hong_rieng_h": {
    "gia_tri": 1.0,
    "don_vi": "h",
@@ -2196,7 +2217,7 @@
    "nguyen_van": "**B.3.13** Trong tính toán gần đúng, tổn thất cục bộ (bao gồm cả tổn thất trong bộ điều khiển) được giả định bằng 20% tổn thất dọc đường mạng lưới đường ống; không cần tính trong trường hợp hệ thống chữa cháy tự động bằng bọt khi nồng độ của dung dịch chất tạo bọt đến 10%."
   }
  },
- "_mo_ta_nguong": "Ngưỡng kiểm K1–K17 (KE_HOACH_THUY_LUC.md mục 4.9) và thời gian: bổ sung ngoài lược đồ 6.1 để mã đọc thay vì viết cứng trị số quy chuẩn.",
+ "_mo_ta_nguong": "Ngưỡng kiểm K1–K18 (KE_HOACH_THUY_LUC.md mục 4.9) và thời gian: bổ sung ngoài lược đồ 6.1 để mã đọc thay vì viết cứng trị số quy chuẩn.",
  "k_dau_phun": {
   "gal_min_l_s": 0.0630902,
   "psi_mpa": 0.00689476,

@@ -617,8 +617,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (string m in MA_TL) if (!ma.Contains(m)) thieu.Add(m);
             k.Dung("P-TL đủ " + MA_TL.Length + " mã TL_* mục 3.9", thieu.Count == 0, "thiếu: " + Noi(thieu));
             List<string> khongMien = new List<string>();
-            foreach (ThamSo t in ds) if (t.LuaChon == null && (double.IsNaN(t.Min) || double.IsNaN(t.Max))) khongMien.Add(t.Ma);
-            k.Dung("P-TL mọi ô số có Min/Max", khongMien.Count == 0, Noi(khongMien));
+            foreach (ThamSo t in ds) if (t.LuaChon == null && t.Kiem == null && (double.IsNaN(t.Min) || double.IsNaN(t.Max))) khongMien.Add(t.Ma); // TL_K: miền xét sau khi đổi đơn vị (Kiem)
+            k.Dung("P-TL mọi ô số có Min/Max hoặc phép kiểm riêng", khongMien.Count == 0, Noi(khongMien));
+            // nút ? hiện chính bảng này: cột Miền phải đúng Min … Max của ô, hộp chọn thì không ghi miền số
+            Dictionary<string, string> mien = new Dictionary<string, string>();
+            foreach (string dong in TimDuLieu.DocChu(TimDuLieu.FileTriThuc("10_THUY_LUC.md")).Split('\n'))
+            {
+                string[] o = dong.Split('|');
+                if (o.Length >= 10 && (o[1].Trim().StartsWith("TL_") || o[1].Trim().StartsWith("TS_")) && !mien.ContainsKey(o[1].Trim())) mien[o[1].Trim()] = o[o.Length - 3].Trim();
+            }
+            List<string> lechMien = new List<string>(); List<ThamSo> moi = new List<ThamSo>(ds); moi.AddRange(ThamSoTs.TaoMacDinh());
+            foreach (ThamSo t in moi)
+            {
+                string o; if (!mien.TryGetValue(t.Ma, out o)) { lechMien.Add(t.Ma + ": không có trong bảng"); continue; }
+                string can = t.Kiem != null ? "1…30 (dạng lõi)" : double.IsNaN(t.Min) ? "" : SoVn.VietGon(t.Min, 3).Replace('-', '−') + "…" + SoVn.VietGon(t.Max, 3).Replace(".", " ");
+                if (can == "" ? Regex.IsMatch(o, @"\d…\d") : o.Replace("\u00a0", " ") != can && !(t.LuaChon == null && o.StartsWith(can + " ("))) lechMien.Add(t.Ma + ": bảng \"" + o + "\", mã \"" + can + "\"");
+            }
+            k.Dung("P-TL P-TS cột Miền của 10_THUY_LUC.md đúng Min … Max trong mã (" + moi.Count + " tham số)", lechMien.Count == 0 && mien.Count > 90, Noi(lechMien));
             k.Chu("P-TL TL_HONG_CAO_VAN mặc định 1,2 (H.2.12)", ThamSoTl.Tim(ds, "TL_HONG_CAO_VAN").GiaTri, "1,2");
             List<string> loi = new List<string>();
             ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi);
@@ -645,7 +660,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dat(ds, "TL_NGOAI_DIEN", "Có");
             dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
             k.So("P-TL thuộc diện ⇒ QNgoai 10", dv.QNgoai, 10, 1e-12);
-            k.Dung("P-TL Q 10 ≤ 20 l/s, t 3 h ⇒ cảnh báo H.1.3.3 (1 h)", CoChua(dv.CanhBaoVao, "H.1.3.3"), Noi(dv.CanhBaoVao));
+            k.Dung("P-TL Q 10 ≤ 20 l/s, t 3 h ⇒ cảnh báo H.1.3.3 (1 h)", CoChua(dv.CanhBaoVao, "H.1.3.3 cho lấy 1 h") && CoChua(dv.CanhBaoVao, "bể trữ 3 h (TL_T_NGOAI)"), Noi(dv.CanhBaoVao));
+            k.Dung("P-TL câu K18 nằm đúng một lần trong cảnh báo", dv.CanhBaoVao.FindAll(delegate(string x) { return x == dv.NhacNgoai; }).Count == 1, dv.NhacNgoai);
+            Dat(ds, "TL_T_NGOAI", "1");
+            dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
+            k.Dung("P-TL t 1 h ⇒ TNgoaiH 1, câu K18 theo t đó", dv.TNgoaiH == 1 && dv.NhacNgoai.Contains("bể trữ 1 h") && !dv.NhacNgoai.Contains("H.1.3.3"), dv.TNgoaiH + ": " + dv.NhacNgoai);
+            Dat(ds, "TL_T_NGOAI", "3");
             Dat(ds, "TL_Q_NGOAI", "0");
             dv = ThamSoTl.DocVao(ds, dq, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi = new List<string>());
             k.Dung("P-TL thuộc diện, Q 0 ⇒ cảnh báo 2.3.2", CoChua(dv.CanhBaoVao, "(2.3.2)"), Noi(dv.CanhBaoVao));
@@ -739,6 +759,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dat(ds, "TS_NGOAI_DIEN", "Có");
             sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
             k.So("P-TS thuộc diện ⇒ QNgoai 10", sl.QNgoai, 10, 1e-12);
+            k.Dung("P-TS như web: bể trữ nước ngoài nhà 2 h", CoChua(sl.CanhBaoVao, "bể trữ 2 h (tính nhanh: cố định)"), Noi(sl.CanhBaoVao));
+            k.Dung("P-TS như web: Q ngoài chỉ ở nhánh Q_min, câu nhắc nói Q bơm có thể THIẾU", CoChua(sl.CanhBaoVao, "Q bơm có thể THIẾU") && !CoChua(sl.CanhBaoVao, "tính vào Q bơm"), Noi(sl.CanhBaoVao));
+            Dat(ds, "TS_SUA_R4", "Có");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.Dung("P-TS đã sửa R4: 3 h, nhắc mức 1 h của H.1.3.3", CoChua(sl.CanhBaoVao, "bể trữ 3 h (tính nhanh: cố định)") && CoChua(sl.CanhBaoVao, "H.1.3.3 cho lấy 1 h"), Noi(sl.CanhBaoVao));
+            k.Dung("P-TS đã sửa R4: câu nhắc nói Q ngoài tính vào Q bơm", CoChua(sl.CanhBaoVao, "tính vào Q bơm") && !CoChua(sl.CanhBaoVao, "THIẾU"), Noi(sl.CanhBaoVao));
+            Dat(ds, "TS_SUA_R4", "Không"); Dat(ds, "TS_Q_NGOAI", "0");
+            sl = ThamSoTs.DocVao(ds, m.NhanhTrai, m.NhanhPhai, m.OngChinh, m.Vong, loi = new List<string>());
+            k.Dung("P-TS thuộc diện, Q 0 ⇒ nhắc 2.3.2", CoChua(sl.CanhBaoVao, "(2.3.2)"), Noi(sl.CanhBaoVao));
             Dat(ds, "TS_Q_NGOAI", "0"); Dat(ds, "TS_NGOAI_DIEN", "Không");
             // q1 trống ⇒ Ω·i (Stt/n)
             Dat(ds, "TS_Q1", ""); Dat(ds, "TS_IMIN", "0,16"); Dat(ds, "TS_STT", "90"); Dat(ds, "TS_N", "15");
@@ -803,6 +832,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool gcCu = false; foreach (string g0 in so.GhiChu) if (g0.Contains("101,972")) gcCu = true;
             k.Dung("P-TB ghi chú khác biệt nằm ở LuuYDau, không ở GhiChu", so.LuuYDau.Contains("101,972") && !gcCu, so.LuuYDau);
             k.Chu("P-TB CheDo giữ \"Tính nhanh\"", so.CheDo, "Tính nhanh");
+            foreach (bool sua in new bool[] { false, true })
+            {
+                TsSoLieu x = CaMau.Mau(); x.SuaR4 = sua; string ly = TrinhBayTs.Tao(x, LoiTs.TinhThuyLuc(x), null).LuuYDau;
+                k.Dung("P-TB lưu ý đầu trang đúng chế độ đang tính, SuaR4 " + sua, ly.Contains("Sửa R4 = Có") == sua && ly.Contains("Sửa R4 = Không") == !sua, ly);
+            }
+            // Sửa R4 = Có: nhánh áp nhỏ in Q, P đã nâng về PA ⇒ từng đoạn ghi hệ số nhân, chia lại cho hệ số thì đoạn đầu ra đúng q1 người dùng nhập. = Không: số chưa nâng, không ghi gì
+            foreach (bool sua in new bool[] { false, true })
+            {
+            TsSoLieu y = CaMau.Mau(); y.SuaR4 = sua; TsKetQua ky = LoiTs.TinhThuyLuc(y); int nang = 0; string q1Lai = "";
+            foreach (BuocTinh b in TrinhBayTs.Tao(y, ky, null).Buoc)
+            {
+                System.Text.RegularExpressions.Match x = System.Text.RegularExpressions.Regex.Match(b.ThaySo, @"^ΔP = ([\d,]+)².*Q đã nhân ([\d,]+) = ");
+                if (!x.Success) continue;
+                if (nang++ == 0) q1Lai = SoVn.Viet(SoVn.DocSoNhap(x.Groups[1].Value) / SoVn.DocSoNhap(x.Groups[2].Value), 2);
+            }
+            k.Dung("P-TB nhánh áp nhỏ ghi hệ số nâng ở mọi đoạn đã nâng, chia lại ra q1, SuaR4 " + sua, sua ? nang == (ky.PNutTrai < ky.PNutPhai ? ky.QTrai : ky.QPhai).Length && q1Lai == SoVn.Viet(y.Q1, 2) : nang == 0, nang + " đoạn, q1 " + q1Lai);
+            }
             TsSoLieu g = CaMau.Goc(); g.SuaR4 = true; g.Nhom = "Nhóm 5";
             SoTinh s2 = TrinhBayTs.Tao(g, LoiTs.TinhThuyLuc(g), null);
             bool tt = false;

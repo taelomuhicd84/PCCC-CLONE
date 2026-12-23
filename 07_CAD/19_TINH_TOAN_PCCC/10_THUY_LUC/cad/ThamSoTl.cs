@@ -63,7 +63,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // Miền Min/Max (quy ước plugin, mục 3.9)
         const double CAO_MIN = -50, CAO_MAX = 300, H_MIN = 0, H_MAX = 60, L_MIN = 0, L_MAX = 2000, P_MIN = 0, P_MAX = 2.5,
-                     Q_MIN = 0, Q_MAX = 500, I_MIN = 0, I_MAX = 1, S_MIN = 0, S_MAX = 10000, K_MIN = 0, K_MAX = 100, HSO_MIN = 0, HSO_MAX = 10;
+                     Q_MIN = 0, Q_MAX = 500, I_MIN = 0, I_MAX = 1, S_MIN = 0, S_MAX = 10000, HSO_MIN = 0, HSO_MAX = 10;
 
         public static List<ThamSo> TaoMacDinh(DuLieuQuet dq)
         {
@@ -81,8 +81,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_T", TK, "Thời gian phun tối thiểu", "t", "min", "", NguonSo.Thieu, 0, 600, T7336 + "Bảng 1", "");
             O(d, "TL_L_MAX", TK, "Khoảng cách tối đa giữa các đầu phun", "L_max", "m", "", NguonSo.Thieu, L_MIN, L_MAX, T7336 + "Bảng 1", "");
             C(d, "TL_CT5", TK, "Giảm Q theo Stt/S khi vùng gồm mọi đầu (Bảng 1 CT5)", CO_KHONG, "Có", NguonSo.MacDinh, T7336 + "Bảng 1 CHÚ THÍCH 5", "\"có thể giảm\"");
-            O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", "5,6", NguonSo.MacDinh, K_MIN, K_MAX, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
-                "Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
+            ThamSo tK = O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", "5,6", NguonSo.MacDinh, double.NaN, double.NaN, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
+                "Số theo đơn vị TL_K_DV hoặc kèm đơn vị (80lpm). Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
+            tK.Kiem = delegate { return KGhiChu.LoiNhap(tK.GiaTri, DvKMa(d), DvKChu(d)); };
             C(d, "TL_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], NguonSo.MacDinh, "định nghĩa đơn vị (q = K·√P)",
                 "'TCVN B.2.2' = K theo B.2.2 (q1 = 10·K·√P); 'l/(s·MPa^0,5)' = K dạng q = K·√P = 10 × K của B.2.2 (cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì chọn 'TCVN B.2.2'");
             O(d, "TL_Q1", DP, "Lưu lượng đầu chủ đạo", "q1", "l/s", "", NguonSo.Tinh, Q_MIN, Q_MAX, "quy tắc người dùng 05/11: q1 = Ω·i", "Trống = Ω·i");
@@ -108,7 +109,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_Q_NGOAI", BOM, "Q ngoài nhà chung bơm", "Q_ngoài", "l/s", "0", NguonSo.MacDinh, Q_MIN, Q_MAX, "QCVN 10:2025/BCA H.1.2 (Bảng H.2–H.4), H.1.5.3; TCVN 7336:2021 B.3.8",
                 "Chỉ cộng khi TL_NGOAI_DIEN = Có; cột áp tuyến ngoài nhà không tính");
             O(d, "TL_T_NGOAI", BOM, "Thời gian chữa cháy ngoài nhà", "t_ngoài", "h", V(Bang7336.Nguong("t_ngoai_nha_h")), NguonSo.MacDinh, 0, 72, "QCVN 10:2025 H.1.3.3",
-                "Ngoại lệ H.1.3.3: 2 h (bậc I, II có khu vực hạng D, E); 1 h (Q ngoài đến 15 l/s nhà F1–F4, đến 20 l/s nhà F5)");
+                "Ngoại lệ H.1.3.3: 2 h — bậc I, II, kết cấu và lớp cách nhiệt từ vật liệu không cháy, có khu vực hạng D và E; 1 h — Q ngoài đến 15 l/s (nhà F1–F4), đến 20 l/s (nhà F5), " +
+                "hoặc nhà trẻ, F4.1, F4.3 ở nông thôn, bậc I, II không cháy, không quá 3 tầng, đến 500 m²; kho hở chứa vật liệu từ gỗ: không nhỏ hơn 5 h");
             C(d, "TL_VI_TRI_BDK", BOM, "Vị trí bộ điều khiển (kiểm B.3.14)", VI_TRI_BDK, VI_TRI_BDK[0], NguonSo.MacDinh, T7336 + "B.3.14", "Tại trạm bơm: thiên an toàn");
             bool coTu = dq != null && dq.Hong.Count > 0;
             C(d, "TL_HONG_CO", HO, "Có họng nước vách tường", CO_KHONG, coTu ? "Có" : "Không", coTu ? NguonSo.BanVe : NguonSo.MacDinh, "QCVN 10:2025 PL H", "Có nếu quét được tủ");
@@ -280,11 +282,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             dv.CanCuBang = string.Join(" ", canCu.ToArray());
             if (ts != null && ts.CanhBao != "") dv.CanhBaoVao.Add(ts.CanhBao);
             // ----- đầu phun -----
-            double k = Doc(ds, "TL_K", true, loi);
-            dv.KMacDinh = double.IsNaN(k) ? double.NaN : Bang7336.DoiK(k, K_DV_MA[Chon(ds, "TL_K_DV", K_DV)]);
+            dv.KMacDinh = double.IsNaN(Doc(ds, "TL_K", true, loi)) ? double.NaN : KGhiChu.DocNhap(Chu(ds, "TL_K"), DvKMa(ds)); // ngoài miền: NgoaiMien đã báo
             ThamSo tk = Tim(ds, "TL_K");
             if (tk != null && tk.Nguon == NguonSo.MacDinh && (dq == null || dq.Dau.Exists(x => !(x.K > 0)))) // mọi đầu đã có K (bản vẽ / sửa tay) ⇒ không báo
                 dv.CanhBaoVao.Add("K đầu phun không ghi K lấy mặc định " + tk.GiaTri + " " + Chu(ds, "TL_K_DV") + " (TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue");
+            int soDoan = dq == null ? 0 : dq.Dau.FindAll(x => KGhiChu.LaDoan(x.NguonK)).Count;
+            if (soDoan > 0)
+                dv.CanhBaoVao.Add(soDoan + " đầu phun lấy K đoán từ chữ trên bản vẽ (nhãn sát đầu, tên block, ghi chú chung; TCVN 7336:2021 B.2.2: lấy từ tài liệu kỹ thuật) — kiểm catalogue rồi nhập K ở thẻ Đầu phun (K)");
             dv.Q1 = Doc(ds, "TL_Q1", false, loi);
             dv.ChenhDau = Doc0(ds, "TL_CHENH_DAU", 0, loi);
             dv.PMinHang = Doc0(ds, "TL_P_MIN_HANG", dv.PMinHang, loi);
@@ -329,18 +333,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if ((zb != null && zb.Nguon == NguonSo.MacDinh) || (zn != null && zn.Nguon == NguonSo.MacDinh && Chu(ds, "TL_Z_NUOC") == ""))
                 dv.CanhBaoVao.Add("Chưa nhập cao độ trục bơm / mực nước thấp nhất (TL_Z_BOM, TL_Z_NUOC): tạm z_B = " + SoVn.VietGon(dv.ZBom, 3) +
                     " m, z_n = " + SoVn.VietGon(dv.ZNuoc, 3) + " m");
-            double qNg = Doc0(ds, "TL_Q_NGOAI", 0, loi);
-            dv.TNgoaiH = Doc0(ds, "TL_T_NGOAI", dv.TNgoaiH, loi);
-            // 9.3 #12, #17: Q ngoài chỉ cộng khi thuộc diện Phụ lục C (QCVN 10:2025/BCA 2.3.1)
-            dv.QNgoai = Chu(ds, "TL_NGOAI_DIEN") == "Có" ? qNg : 0;
-            if (dv.QNgoai == 0 && qNg > 0)
-                dv.CanhBaoVao.Add("Q ngoài nhà " + SoVn.VietGon(qNg, 3) + " l/s KHÔNG cộng vào Q bơm: TL_NGOAI_DIEN = Không (QCVN 10:2025/BCA 2.3.1, Bảng C.1)");
-            else if (Chu(ds, "TL_NGOAI_DIEN") == "Có" && qNg <= 0)
-                dv.CanhBaoVao.Add("Thuộc diện cấp nước chữa cháy ngoài nhà (QCVN 10:2025/BCA 2.3.1, Bảng C.1) nhưng Q ngoài = 0: chung bơm thì nhập Q theo H.1.2 (Bảng H.2–H.4); " +
-                    "được miễn nếu trụ / bến lấy nước trong 400 m đủ lưu lượng (2.3.2)");
-            else if (dv.QNgoai > 0 && dv.QNgoai <= 20 && dv.TNgoaiH > 1)
-                dv.CanhBaoVao.Add("Q ngoài " + SoVn.VietGon(dv.QNgoai, 3) + " l/s: H.1.3.3 lấy t = 1 h khi Q theo Bảng H.2–H.4 đến 15 l/s (nhà F1–F4) hoặc đến 20 l/s (F5); đang t = " +
-                    SoVn.VietGon(dv.TNgoaiH, 2) + " h (TL_T_NGOAI)");
+            double qNg = Doc0(ds, "TL_Q_NGOAI", 0, loi); bool dien = Chu(ds, "TL_NGOAI_DIEN") == "Có";
+            dv.TNgoaiH = Doc0(ds, "TL_T_NGOAI", Bang7336.Nguong("t_ngoai_nha_h"), loi);
+            dv.QNgoai = dien ? qNg : 0;       // 9.3 #12, #17: chỉ cộng khi thuộc diện Phụ lục C (QCVN 10:2025/BCA 2.3.1)
+            dv.NhacNgoai = HongBom.NhacNgoai(dien, qNg, dv.TNgoaiH, "TL_NGOAI_DIEN", "TL_T_NGOAI");
+            if (dv.NhacNgoai != "") dv.CanhBaoVao.Add(dv.NhacNgoai);
             dv.ViTriBdk = Chu(ds, "TL_VI_TRI_BDK") == VI_TRI_BDK[1] ? "nguon" : "tram_bom";
             dv.SoTruc = Chu(ds, "TL_VE_BOM_SO_TRUC") == "2" ? 2 : 1;
             if (veBom != null) foreach (DoanVeBom d in veBom) if (d != null) dv.VeBom.Add(d);
