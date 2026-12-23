@@ -9,11 +9,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi chỗ rẽ của đường, MỌI đầu rẽ ra (mọi nhánh / phía của hàng) gộp một nhóm,
         // h0 trước rồi đầu gần chỗ rẽ (theo ống) trước — hai phía chữ T xen kẽ ("hàng cuối chỉ lấy các đầu GẦN NÚT ống chính nhất" [KBT:23, 39, 60]).
         // Hai đường về gốc bằng hệt nhau (h0 giữa cạnh xa của vòng) ⇒ đi CẢ HAI, nhóm theo khoảng cách từ h0 tới chỗ rẽ: chọn một đường theo toạ độ thì nhà lật gương cho vùng khác
-        // cach: các đầu hoà nhau (cùng chỗ rẽ, cùng khoảng cách, cùng cỡ ống) xếp theo CACH_XEP[cach]. Vùng chỉ lấy một phần nhóm hoà nhau thì 6 cách này đủ MỌI cách lấy ở nhóm tới 4 đầu
-        // shortcut: nhóm quá 4 đầu (lưới đều nhiều vòng) xếp theo từng bốn đầu, chưa đủ mọi cách lấy
-        public static readonly int[][] CACH_XEP = { new int[] { 0, 1, 2, 3 }, new int[] { 1, 2, 3, 0 }, new int[] { 2, 3, 0, 1 }, new int[] { 3, 0, 1, 2 }, new int[] { 0, 2, 1, 3 }, new int[] { 1, 3, 0, 2 } };
-
-        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe, int cach = 0)
+        // nhom (nếu cần): nhom[i] = vị trí đứng đầu nhóm hoà nhau (cùng chỗ rẽ, cùng khoảng cách, cùng cỡ ống) có đầu thứ i; trong nhóm lấy đầu nào trước cũng đúng C07
+        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe, List<int> nhom = null)
         {
             List<int> kq = new List<int>();
             if (m == null || dauChuDao < 0 || nutRe < 0) return kq;
@@ -44,26 +41,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return s != 0 ? s : Bac(can[b]).CompareTo(Bac(can[a]));
             };
             kq.Sort(delegate(int a, int b) { int s = soSanh(a, b); return s != 0 ? s : a.CompareTo(b); });
-            for (int i = 0, j = 0; cach > 0 && i < kq.Count; i = j)
-            {
-                while (j < kq.Count && soSanh(kq[i], kq[j]) == 0) j++;
-                List<int> hoa = kq.GetRange(i, j - i);
-                for (int b = 0, t = i; b < hoa.Count; b += 4) foreach (int x in CACH_XEP[cach]) if (b + x < hoa.Count) kq[t++] = hoa[b + x];
-            }
+            if (nhom != null) for (int i = 0; i < kq.Count; i++) nhom.Add(i > 0 && soSanh(kq[nhom[i - 1]], kq[i]) == 0 ? nhom[i - 1] : i);
             return kq;
-        }
-
-        // với mọi n trong [tu; den]: n đầu đầu tiên của a và của b là cùng một tập
-        internal static bool CungTap(List<int> a, List<int> b, int tu, int den)
-        {
-            HashSet<int> le = new HashSet<int>();      // đầu mới có ở một bên
-            for (int n = 1; n <= den; n++)
-            {
-                if (!le.Remove(a[n - 1])) le.Add(a[n - 1]);
-                if (!le.Remove(b[n - 1])) le.Add(b[n - 1]);
-                if (n >= tu && le.Count > 0) return false;
-            }
-            return true;
         }
 
         // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật

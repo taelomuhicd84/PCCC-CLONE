@@ -2852,6 +2852,48 @@ public class Thu10_MangOng
             }
             return lech[2] > 0 && lech[3] > 0 && lech[4] > 0 ? "" : "số ca có nhóm 2, 3, 4 đầu mà PB các cách lấy khác nhau: " + lech[2] + " " + lech[3] + " " + lech[4];
         });
+        ca("noi vung vi thieu Q, dau ngang nhau: PB, Qbom lon nhat qua MOI chuoi lay (vet can: xoa bot dau roi tinh ca nha), 8 huong nhu nhau", delegate
+        {
+            int noi = 0, ba = 0;
+            for (int hat = 0; hat < 60; hat++)
+            {
+                Random r = new Random(hat); string[] t = { "", "" }; for (int i = 0; i < 20; i++) t[i % 2] += r.Next(8) == 0 || i == 14 ? "0" : "1";
+                int mam = r.Next(), it = r.Next(4, 12); double qm = 1.2 * it * (1.1 + 0.4 * r.NextDouble());
+                Func<B> nha = delegate { B x = NhaBaDau(16, 8, xs5, t[0], t[1], 50, 50, true); Random rk = new Random(mam); foreach (DauTho d in x.dq.Dau) if (rk.Next(3) == 0) d.K = Kg(8); return x; };
+                MangOng m0 = null; KetQuaMang k0 = null;
+                for (int l = 0; l < 8; l++)
+                {
+                    B b = nha(); if ((l & 1) != 0) Lat(b, 0); if ((l & 2) != 0) Lat(b, 1); if ((l & 4) != 0) Lat(b, 2); MangOng m; KetQuaMang kq = Tinh(b, DvTd(null, 9.6 * it - 1, qm), out m); if (kq.Loi.Count > 0) return "hạt " + hat + ": " + Loi(kq);
+                    if (l == 0) { m0 = m; k0 = kq; } else if (!(Math.Abs(kq.PB / k0.PB - 1) <= 1e-9) || !(Math.Abs(kq.Qbom / k0.Qbom - 1) <= 1e-9)) return "hạt " + hat + " hướng " + l + ": PB " + kq.PB + " / " + k0.PB + ", Qbom " + kq.Qbom + " / " + k0.Qbom;
+                }
+                // mỗi tập đầu: {PB, Qbom, Q nhỏ nhất của các vị trí nút n}. Mỗi đầu chiếm 3,2 x 3 = 9,6 m² ⇒ đủ S khi có it đầu
+                Dictionary<string, double[]> giai = new Dictionary<string, double[]>(); string loi = ""; double pb = 0, qb = 0; int dauXet = 0;
+                Action<List<int>, List<int>, List<int>> lay = null;
+                lay = delegate(List<int> O, List<int> nhom, List<int> tap)
+                {
+                    if (loi != "") return;
+                    if (tap.Count >= it || tap.Count == O.Count)
+                    {
+                        List<string> ten = tap.ConvertAll(delegate(int i) { return m0.Nut[O[i]].Handle; }); ten.Sort(string.CompareOrdinal); string khoa = string.Join(" ", ten); double[] v;
+                        if (!giai.TryGetValue(khoa, out v))
+                        {
+                            B a = nha(); a.dq.Dau.RemoveAll(delegate(DauTho d) { return !ten.Contains(d.Handle); }); MangOng ma; KetQuaMang ka = Tinh(a, DvRv(null, false), out ma); if (ka.Loi.Count > 0) { loi = Loi(ka); return; }
+                            v = new double[] { ka.PB, ka.Qbom, ka.Qct };
+                            foreach (string s in ka.PhuongAnDauChuDao) if (s.StartsWith("Nút n = ")) { string q = s.Substring(s.IndexOf("Qbom = ") + 7); v[2] = Math.Min(v[2], double.Parse(q.Substring(0, q.IndexOf(' ')).Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture)); }
+                            giai[khoa] = v;
+                        }
+                        if (v[2] >= qm || tap.Count == O.Count) { pb = Math.Max(pb, v[0]); qb = Math.Max(qb, v[1]); return; }
+                        dauXet++;
+                    }
+                    int n = tap.Count; for (int i = nhom[n]; i < O.Count && nhom[i] == nhom[n]; i++) if (!tap.Contains(i)) lay(O, nhom, new List<int>(tap) { i });
+                };
+                double[] dist, can; int[] cha; VungTinh.Dijkstra(m0, m0.NutNguon, out dist, out cha, out can); int xa = k0.DauHoatDong[0];
+                foreach (int h in TatCaDau(m0)) if (VungTinh.SoXa(dist, can, h, xa) == 0) { List<int> nhom = new List<int>(), O = VungTinh.ThuTuC07(m0, h, TatCaDau(m0), m0.NutNguon, nhom); lay(O, nhom, new List<int>()); for (int i = 2; i < it + 2 && i < O.Count; i++) if (nhom[i] == i - 2) { ba++; break; } }
+                if (loi != "") return "hạt " + hat + ": " + loi; if (dauXet > 0) noi++;
+                if (!(Math.Abs(k0.PB / pb - 1) <= 1e-9) || !(Math.Abs(k0.Qbom / qb - 1) <= 1e-9)) return "hạt " + hat + ": PB " + k0.PB + ", vét cạn " + pb + "; Qbom " + k0.Qbom + ", vét cạn " + qb;
+            }
+            return noi > 20 && ba > 20 ? "" : "số nhà phải nới vùng " + noi + ", có nhóm từ 3 đầu " + ba;
+        });
         ca("moi nhanh mot dau (khong cap dau nao ke doc nhanh): khoang hai nhanh do vuong goc voi ong noi vao dau, khong theo truc X ban ve", delegate
         {
             for (int l = 0; l < 2; l++)

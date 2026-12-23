@@ -384,40 +384,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return tot;
             }
 
-            // Hàng cuối chỉ lấy một phần mà có đầu hoà nhau (hai phía chữ T, hai nửa vòng): lấy đầu nào cũng đúng C07 ⇒ tính từng cách, giữ PB lớn nhất. Chọn theo thứ tự vẽ thì nhà xoay, lật gương ra PB khác (tới 74 %)
+            // Vùng = lấy dần từng đầu theo C07 tới khi đủ S và đủ Q_yc. Đầu hoà nhau (hai phía chữ T, hai nửa vòng): lấy đầu nào trước cũng đúng C07 ⇒ thử MỌI cách lấy, giữ PB lớn nhất.
+            // Chọn theo thứ tự vẽ thì nhà xoay, lật gương ra PB khác (tới 74 %)
             KetQuaMang TuDong(int h0)
             {
-                List<int> uv = CungTang(h0), O = VungTinh.ThuTuC07(m, h0, uv, src);
+                List<int> nhom = new List<int>(), O = VungTinh.ThuTuC07(m, h0, CungTang(h0), src, nhom);
                 string cbBuoc; double[] buoc = VungTinh.BuocDau(m, O, out cbBuoc);
                 if (cbBuoc != "") Bao(cbBuoc);   // Stt, Ω, q1 dùng 3 m tạm ⇒ phải vào kq.CanhBao (thuyết minh, dòng KQ)
-                KetQuaMang tot = null; List<string> cbTot = null; List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<int>> daTinh = new List<List<int>>(); List<int[]> soDau = new List<int[]>();
-                for (int c = 0; c < VungTinh.CACH_XEP.Length; c++)
-                {
-                    if (c > 0) O = VungTinh.ThuTuC07(m, h0, uv, src, c);
-                    bool trung = false;
-                    for (int i = 0; i < daTinh.Count && !trung; i++) trung = VungTinh.CungTap(daTinh[i], O, soDau[i][0] - 1, soDau[i][1]);
-                    if (trung) continue;
-                    int[] n = new int[2]; List<string> cb; KetQuaMang r = Rieng(delegate { return TuDongTheo(h0, O, buoc, n); }, out cb);
-                    if (r.Loi.Count > 0) { cbTot = cb; tot = r; break; }
-                    ds.Add(r); daTinh.Add(O); soDau.Add(n);
-                    if (tot == null || NangHon(r, tot)) { tot = r; cbTot = cb; }
-                }
-                foreach (string s in cbTot) Bao(s);
-                if (tot.Loi.Count > 0) return tot;
-                bool khac = false; List<string> dong = new List<string>();
-                foreach (KetQuaMang r in ds)
-                {
-                    khac |= Math.Abs(r.PB - tot.PB) > 1e-9 || Math.Abs(r.Qbom - tot.Qbom) > 1e-9;
-                    dong.Add("PB = " + SoVn.Viet(r.PB, 4) + " MPa, Qbom = " + SoVn.Viet(r.Qbom, 3) + " l/s");
-                }
-                foreach (KetQuaMang r in ds) LayQLonHon(tot, r);
-                if (khac) tot.PhuongAnDauChuDao.Add("Hàng cuối của vùng chỉ lấy một phần các đầu ngang nhau (cùng khoảng cách, cùng cỡ ống): " + dong.Count + " cách lấy — " + string.Join("; ", dong.ToArray()) + ". Chọn PB lớn nhất.");
-                return tot;
-            }
-
-            // vùng = n đầu đầu tiên của O, n nhỏ nhất đủ S và đủ Q_yc; soDau: n nhỏ nhất, lớn nhất đã xét
-            KetQuaMang TuDongTheo(int h0, List<int> O, double[] buoc, int[] soDau)
-            {
                 int lo = 1, hi = O.Count; double sMin = dv.Smin - TriSoTl.HOA;
                 if (VungTinh.DienTichO(m, O, buoc[0], buoc[1], buoc[2]) < sMin) lo = O.Count;
                 else
@@ -426,24 +399,50 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         int mid = (lo + hi) / 2;
                         if (VungTinh.DienTichO(m, O.GetRange(0, mid), buoc[0], buoc[1], buoc[2]) >= sMin) hi = mid; else lo = mid + 1;
                     }
-                soDau[0] = soDau[1] = lo;
                 return MoiTu(delegate
                 {
-                    KetQuaMang kq = null; List<string> cb = null; double qNho = 0;
-                    for (int n = lo; n <= O.Count; n++)
+                    List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<string>> dsCb = new List<List<string>>();
+                    // cho: các cách lấy còn thiếu S hoặc thiếu Q (vị trí trong O, tăng dần). Nhóm có đầu thứ lo là nhóm đầu tiên có thể chỉ lấy một phần
+                    List<List<int>> cho = new List<List<int>> { Enumerable.Range(0, nhom[lo - 1]).ToList() };
+                    for (int n = nhom[lo - 1]; cho.Count > 0; n++)
                     {
-                        soDau[1] = Math.Max(soDau[1], n);
-                        List<int> H = O.GetRange(0, n);
-                        double stt = VungTinh.DienTichO(m, H, buoc[0], buoc[1], buoc[2]);
-                        kq = Rieng(delegate { return GiaiMotTu(H, h0, stt, buoc, out qNho); }, out cb);
-                        if (kq.Loi.Count > 0) return kq;
-                        if (qNho >= kq.Qyc - 1e-12) break;
+                        List<List<int>> moi = new List<List<int>>(); HashSet<string> da = new HashSet<string>();
+                        foreach (List<int> c in cho)
+                            for (int i = nhom[n]; i < O.Count && nhom[i] == nhom[n] && da.Count < CACH_MAX; i++)
+                            {
+                                List<int> t = new List<int>(c); t.Add(i); t.Sort();
+                                if (c.Contains(i) || !da.Add(string.Join(" ", t.Skip(nhom[n])))) continue;
+                                List<int> H = t.ConvertAll(delegate(int x) { return O[x]; });
+                                double stt = VungTinh.DienTichO(m, H, buoc[0], buoc[1], buoc[2]), qNho = 0; List<string> cb;
+                                if (stt < sMin && n + 1 < O.Count) { moi.Add(t); continue; }
+                                KetQuaMang r = Rieng(delegate { return GiaiMotTu(H, h0, stt, buoc, out qNho); }, out cb);
+                                if (r.Loi.Count > 0) return r;
+                                if (qNho < r.Qyc - 1e-12 && n + 1 < O.Count) { moi.Add(t); continue; }
+                                ds.Add(r); dsCb.Add(cb);
+                            }
+                        cho = moi;
                     }
-                    foreach (string s in cb) Bao(s);      // vùng ít đầu hơn đã bỏ thì bỏ luôn cảnh báo của nó
-                    foreach (double[] p in VungTinh.BaoLoiO(m, kq.DauHoatDong, buoc[0], buoc[1], buoc[2]))
-                        kq.DaGiacVung.Add(new double[] { p[0], p[1], m.Nut[kq.DauChuDao].ZDau });
-                    return kq;
+                    KetQuaMang tot = ds[0], q = tot;
+                    foreach (KetQuaMang r in ds) { if (NangHon(r, tot)) tot = r; if (r.Qbom > q.Qbom) q = r; }
+                    foreach (string s in dsCb[ds.IndexOf(tot)]) Bao(s);      // cách lấy đã bỏ thì bỏ luôn cảnh báo của nó
+                    if (ds.Exists(delegate(KetQuaMang r) { return Math.Abs(r.PB - tot.PB) > 1e-9 || Math.Abs(r.Qbom - tot.Qbom) > 1e-9; }))
+                        tot.PhuongAnDauChuDao.Add("Hàng cuối của vùng chỉ lấy một phần các đầu ngang nhau (cùng khoảng cách, cùng cỡ ống): " + ds.Count + " cách lấy — " + Ke(ds, q, "cách", delegate { return ""; }) + ". Chọn PB lớn nhất.");
+                    LayQLonHon(tot, q);
+                    foreach (double[] p in VungTinh.BaoLoiO(m, tot.DauHoatDong, buoc[0], buoc[1], buoc[2])) tot.DaGiacVung.Add(new double[] { p[0], p[1], m.Nut[tot.DauChuDao].ZDau });
+                    return tot;
                 });
+            }
+            // shortcut: mỗi bước xét tối đa 70 cách lấy, đủ MỌI cách ở nhóm tới 8 đầu ngang nhau; lưới đều nhiều vòng có nhóm lớn hơn thì nâng số này (thời gian tăng theo)
+            const int CACH_MAX = 70;
+
+            // PB giảm dần: 6 phương án đầu và phương án có Qbom lớn nhất (q)
+            static string Ke(List<KetQuaMang> ds, KetQuaMang q, string loai, Func<KetQuaMang, string> ten)
+            {
+                List<string> dong = new List<string>();
+                foreach (KetQuaMang r in ds.OrderByDescending(delegate(KetQuaMang x) { return x.PB; }))
+                    if (dong.Count < 6 || ReferenceEquals(r, q)) dong.Add(ten(r) + "PB = " + SoVn.Viet(r.PB, 4) + " MPa, Qbom = " + SoVn.Viet(r.Qbom, 3) + " l/s");
+                if (ds.Count > dong.Count) dong.Add("… " + (ds.Count - dong.Count) + " " + loai + " còn lại PB, Qbom không lớn hơn");
+                return string.Join("; ", dong);
             }
 
             // ==================== từng tủ họng ====================
@@ -453,7 +452,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             KetQuaMang MoiTu(Func<KetQuaMang> giai)
             {
                 if (!chung || dsTu.Count <= 1) return giai();
-                List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<string>> dsCb = new List<List<string>>(); List<string> dong = new List<string>();
+                List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<string>> dsCb = new List<List<string>>();
                 foreach (KeyValuePair<double, List<int>> t in dsTu)
                 {
                     cStar = t.Value[0];
@@ -461,17 +460,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (r.Loi.Count > 0) { r.Loi[0] += " (khi lấy nước ở tủ " + Ten(cStar) + ")"; return r; }
                     ds.Add(r); dsCb.Add(cb);
                 }
-                List<KetQuaMang> xep = new List<KetQuaMang>(ds);
-                xep.Sort(delegate(KetQuaMang a, KetQuaMang b) { int s = b.PB.CompareTo(a.PB); return s != 0 ? s : ds.IndexOf(a).CompareTo(ds.IndexOf(b)); });
-                KetQuaMang tot = xep[0], q = tot; bool khacN = false;
-                foreach (KetQuaMang r in xep) { if (r.Qbom > q.Qbom) q = r; if (r.N != tot.N) khacN = true; }
+                KetQuaMang tot = ds[0], q; bool khacN = false;
+                foreach (KetQuaMang r in ds) if (r.PB > tot.PB) tot = r;
+                q = tot; foreach (KetQuaMang r in ds) { if (r.Qbom > q.Qbom) q = r; if (r.N != tot.N) khacN = true; }
                 foreach (string s in dsCb[ds.IndexOf(tot)]) Bao(s);
-                for (int i = 0; i < xep.Count; i++)
-                    if (i < 6 || ReferenceEquals(xep[i], q)) dong.Add(Ten(xep[i].TuHong) + (khacN ? ", vùng " + xep[i].N + " đầu:" : "") + " PB = " + SoVn.Viet(xep[i].PB, 4) + " MPa, Qbom = " + SoVn.Viet(xep[i].Qbom, 3) + " l/s");
-                if (xep.Count > dong.Count) dong.Add("… " + (xep.Count - dong.Count) + " tủ còn lại PB, Qbom không lớn hơn");
+                string dong = Ke(ds, q, "tủ", delegate(KetQuaMang r) { return Ten(r.TuHong) + (khacN ? ", vùng " + r.N + " đầu: " : " "); });
                 LayQLonHon(tot, q);
                 cStar = tot.TuHong;
-                tot.PhuongAnDauChuDao.Add("Tủ họng bất lợi: thử lấy nước ở từng tủ — " + string.Join("; ", dong.ToArray()) + ". Chọn tủ " + Ten(tot.TuHong) + " (PB lớn nhất); bơm lấy Qbom lớn nhất, PB lớn nhất [KBT:58].");
+                tot.PhuongAnDauChuDao.Add("Tủ họng bất lợi: thử lấy nước ở từng tủ — " + dong + ". Chọn tủ " + Ten(tot.TuHong) + " (PB lớn nhất); bơm lấy Qbom lớn nhất, PB lớn nhất [KBT:58].");
                 return tot;
             }
 
