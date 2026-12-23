@@ -25,6 +25,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static event Action DaDoi;
         public static List<TangQuet> TangNhap = new List<TangQuet>();
         public static bool TuHopThoai;
+        // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét bản vẽ khác ⇒ xoá
+        public static Dictionary<string, string> Nhan = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        /// nhan "" = bỏ gán. Lần quét sau mới có tác dụng.
+        public static void DatNhan(string khoa, string nhan) { if (string.IsNullOrEmpty(nhan)) Nhan.Remove(khoa); else Nhan[khoa] = nhan; }
         public static int TangDangChon = -1;
 
         public const string BIEN_THAM_SO = "TKPCCC_TT_THAMSO";

@@ -9,6 +9,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string NguonZ = ""; /* "xdata" | "z" | "" */ public int Dn; public string NguonDn = ""; /* "xdata" "layer" "chu" "nhap" "" */
         public int DnGoc = -1; public string NguonDnGoc = ""; /* DN, nguồn DN của bản vẽ khi Dn đang là số sửa tay; -1 = không sửa (PhienThuyLuc.SuaDn) */
         public double KtGhiDe = double.NaN; public bool BoQua; public string Layer = "";
+        public string Ky = ""; /* chữ ký nét "layer|màu|bề rộng" (NhanDang): đoạn không có nhãn DN lấy DN của các đoạn cùng chữ ký; "" = không biết */
         public double LCung = double.NaN; /* m; cạnh cong (bulge / Arc): độ dài cung, NaN = thẳng */ }
     public class DauTho { public string Handle = ""; public int Tang; public double X, Y, Z = double.NaN; public double K = double.NaN; /* dạng lõi */
         public string NguonZ = ""; /* "xdata" | "z" | "" — như DoanTho: ZThatTuyetDoi chỉ áp cho "z" */
@@ -17,11 +18,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */
         public int DnGoc = -1; /* như DoanTho.DnGoc */ }
-    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ }
-    public class ChuTho { public int Tang; public double X, Y; public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
+    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public double R; /* m, bán kính ngoài của ký hiệu; 0 = không biết: ống cắt ở mép ký hiệu vẫn nối vào tâm */ public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ }
+    public class ChuTho { public int Tang; public double X, Y; /* chữ DN: tâm chữ */ public double Goc = double.NaN; /* rad, hướng chữ trong hệ chung; NaN = không biết */ public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
         public double[] Hop; /* nhãn K: hình bao chữ {x1,y1,x2,y2}, m, hệ chung; null = chỉ biết điểm chèn X, Y */ }
+    /// Kiểu nét / tên block trong khung các tầng mà máy đã nhận hoặc còn ngờ: thẻ "Số quét được" hiện để người dùng nhận bằng một lần bấm (PhienThuyLuc.DatNhan) rồi quét lại.
+    public class UngVien
+    {
+        public string Khoa = "";      // khoá của PhienThuyLuc.Nhan: "L:<layer>" cả layer | "M:<layer>|<màu>" nét của layer có màu đó | "K:<tên block>"
+        public string Ten = "";       // chữ hiện: tên layer (kèm màu) / tên block
+        public string LyDo = "";      // dấu hiệu máy thấy ("tên có DN25", "448 cái nằm trên ống", "chú thích: ĐẦU PHUN SPRINKLER K = 8.0")
+        public int So;                // số nét / số block trong khung các tầng
+        public string Nhan = "";      // "ong" | "dau" (hướng xuống) | "dau_len" | "dau_ngang" | "tu" | "dung" (ống đứng) | "khong" (bỏ) | "" (chưa nhận)
+        public bool DaDung;           // lần quét này đã đọc theo Nhan
+        public bool NguoiDung;        // Nhan do người dùng gán
+    }
     public class DuLieuQuet
     {
+        public List<UngVien> UngVien = new List<UngVien>();
         public string BanVe = ""; public double HeSoMet = 1;
         public List<TangQuet> Tang = new List<TangQuet>();
         public List<DoanTho> Doan = new List<DoanTho>();
@@ -30,6 +43,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<OngDungTho> OngDung = new List<OngDungTho>();
         public List<ChuTho> Chu = new List<ChuTho>();
         public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
+        public List<double[]> NguonThem = new List<double[]>(); // {x, y, tang} chỗ nước vào thứ 2, 3… của mạng sprinkler (hai trục cấp từ một ống góp): cùng áp với Nguon
         public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
         public List<double[]> UngVienNguon = new List<double[]>(); // {x, y, tang[, 1 = SPR_CTDC]}: tâm block cụm van SPR_VAN_BD / công tắc dòng chảy SPR_CTDC (PB day-du G5)
         public string CachVung = "TuDong";     // "TuDong" | "DaGiac" | "Chon"
@@ -62,6 +76,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     }
     public class MangOng
     {
+        public const string KHOA_NGUON_AO = "nguon_ao";      // DoanMang.Khoa của cạnh ảo nối NguonThem vào NutNguon (ống góp: tổn thất ≈ 0) — không vẽ, không in bảng, không hỏi DN
         public List<NutMang> Nut = new List<NutMang>();
         public List<DoanMang> Doan = new List<DoanMang>();
         public List<TangQuet> Tang = new List<TangQuet>();
@@ -94,6 +109,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double Q1 = double.NaN;                 // NaN = tự động Ω·i
         public double PMinHang = 0.05, OmegaMax = 12;
         public bool ApDungCt5 = true;                  // Bảng 1 CT5 "có thể giảm" ⇒ tùy chọn (PB tieu-chuan G4)
+        public double SttThuc = double.NaN;            // TL_STT_THUC, m²: diện tích thực được bảo vệ (khu vực nhỏ hơn S) người dùng khai ⇒ Bảng 1 CT5 giảm Q theo SttThuc/S; NaN = theo vùng tính
         public string CachVung = "TuDong"; public List<double[]> DaGiac; public int TangVung = -1;
         public string LoaiOng = "khi_nuoc";
         public Dictionary<int, HangB2> HangOng = new Dictionary<int, HangB2>(); // DN ⇒ hàng B.2 người dùng chọn; thiếu ⇒ Bang7336.OngTheoDn
@@ -127,6 +143,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string Ten = "", Nhom = "";                      // tên phương án (PhienThuyLuc.LuuPhuongAn), nhóm đã dùng
         public List<string> Loi = new List<string>();          // lỗi chặn: còn lỗi thì các số dưới không dùng
         public List<string> CanhBao = new List<string>();
+        public bool ChiHong;                                    // mạng không có đầu phun: chỉ tính họng nước (PB = PBVt, Qbom = QVT + ngoài nhà); các số sprinkler để NaN / 0
         public int DauChuDao = -1; public double Q1, P1, K1;
         public List<int> DauHoatDong = new List<int>(); public List<double[]> DaGiacVung = new List<double[]>(); /* {x,y,z} để VẼ (bao lồi) */
         public double Stt, Omega, Smin, I, Qmin, HeSoCt5 = 1, Qyc, Qct, Itb, BuocN, BuocD; public int N; /* BuocN/BuocD: a_n, a_d (m) của Stt */
