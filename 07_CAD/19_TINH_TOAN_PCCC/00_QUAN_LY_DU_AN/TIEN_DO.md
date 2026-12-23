@@ -127,6 +127,11 @@ Mỗi task dưới = một task nhỏ (xong ⇒ test liên quan, ghi sổ, commi
 - Sau đợt C: phép tính kế (Bước 2 tạm hoãn từ 07/12): soát `workflow/buoc2_phep_tinh.js` theo khung `05_NEN_TANG_TINH` thật, chạy TỪNG phép tính một (429).
 Luật nhịp (22/12, `CLAUDE.md` gốc QUY TẮC SỐ 1): xong mỗi việc ⇒ ghi TIEN_DO + LICH_SU, commit, push rồi làm luôn việc kế trong cùng phiên; ngữ cảnh 80 % mới sang phiên mới.
 
+## 23/12 (máy ADMIN) — CỘT ÁP QUẠT HÚT KHÓI: bảng tính Excel XONG, plugin chờ người dùng giao
+`13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/`: `BANG_TINH_COT_AP_QUAT.xlsx` (y mẫu người dùng gửi) + `README.md` (ô nhập, công thức từng cột, 8 chỗ của mẫu cần chốt).
+Việc kế khi người dùng giao plugin: chốt 8 chỗ đó trước (nặng nhất: chưa tính co / tê / côn), rồi viết mã ở `13_HUT_KHOI_BU_KHI/cad`, `ui`
+(build chỉ gom hai cấp thư mục, `01_COT_AP_QUAT/cad` sẽ không được gom).
+
 ## 07/12 (máy HP) — VIỆC MỚI: THỦY LỰC + SƠ ĐỒ KHÔNG GIAN 3D (người dùng giao, thay thứ tự cũ)
 - Người dùng 07/12: lấy hết kho FP (plugin, LISP, tri thức); làm TRƯỚC tính thủy lực (sprinkler TCVN 7336:2021 + họng nước vách tường) và
   SƠ ĐỒ KHÔNG GIAN TÍNH TOÁN 3D (vẽ luôn lên AutoCAD) trong `19_TINH_TOAN_PCCC`, tham khảo `07_CAD/20_Tinh_PCCC` (phiên khác làm 02–03/12, chưa commit).

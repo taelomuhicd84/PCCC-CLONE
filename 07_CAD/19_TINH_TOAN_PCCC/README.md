@@ -24,6 +24,7 @@ Công thức + căn cứ của phép tính `NN` nằm ở `01_TRI_THUC_TINH/NN_*
 ├─ 11_BOT_FOAM/                 chữa cháy bằng bọt đầu kín / đầu hở, bội số nở thấp – trung – cao
 ├─ 12_BOM/                      công suất bơm, đường đặc tính, ghép song song / nối tiếp, điểm làm việc
 ├─ 13_HUT_KHOI_BU_KHI/          hút khói, bù khí, chọn quạt (lưu lượng + cột áp)
+│  └─ 01_COT_AP_QUAT/           cột áp quạt hút khói: bảng tính Excel theo mẫu người dùng (23/12), chưa có mã plugin
 ├─ 14_TANG_AP/                  tăng áp buồng thang, buồng đệm, giếng thang máy
 ├─ 15_THONG_GIO_TU_NHIEN/       thoát khói / thông gió tự nhiên
 ├─ 16_AC_QUY_BAO_CHAY/          dung lượng ắc quy dự phòng báo cháy
