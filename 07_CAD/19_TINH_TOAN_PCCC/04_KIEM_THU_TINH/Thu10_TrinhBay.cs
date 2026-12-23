@@ -60,7 +60,8 @@ public class Thu10_TrinhBay
     static string Gia(BangKq b, string ky) { foreach (string[] h in b.Hang) if (h[1] == ky) return h[2]; return ""; }
     static double So(string s) { return double.Parse(s.Replace(".", "").Replace(',', '.'), CultureInfo.InvariantCulture); }
     static double SauBang(string s, string ten) { foreach (string x in s.Split('\n')) if (x.StartsWith(ten + " = ")) return So(x.Substring(ten.Length + 3)); return double.NaN; }
-    static bool Sach(KetQuaMang kq) { for (int i = 0; i < 4; i++) { string s = Het(Bang(kq, i)); if (s.Contains("NaN") || s.Contains("—") || s.Contains("[KBT") || s.Contains("|=") || s.StartsWith("=") || s.Contains("\n=")) return false; // ô mở đầu bằng "=" là công thức của Table: hiện #### } return true; }
+    // ô mở đầu bằng "=" là công thức của Table trong AutoCAD: hiện "####"
+    static bool Sach(KetQuaMang kq) { for (int i = 0; i < 4; i++) { string s = Het(Bang(kq, i)); if (s.Contains("NaN") || s.Contains("—") || s.Contains("[KBT") || s.Contains("|=") || s.StartsWith("=") || s.Contains("\n=")) return false; } return true; }
 
     static void Cut(ThuKiem k)
     {
