@@ -460,12 +460,26 @@ namespace TKPCCC.ThuTinh
             DatTam(tu, X, Y, -10000, 200, 1, 0); DatTam(dung, X, Y, -20000, 0, 1, 0);
             MText m = new MText(); m.Location = new Point3d(-300, 5000, 0); m.TextHeight = 250; m.Width = 9000; m.Rotation = Math.PI / 2; m.Contents = "DN80"; m.Layer = "0"; Them(m);
             m = new MText(); m.Location = new Point3d(1000, 700, 0); m.TextHeight = 250; m.Width = 6000; m.Contents = "L=9m\\PDN25"; m.Layer = "0"; Them(m);
+            // mũi chỉ kiểu Leader không còn liên kết với chữ: hai câu chồng nhau; câu cỡ ống đứng xuống dòng; MLeader; chữ không mũi
+            ChuM("Trục đứng DN100\\Pkết nối mạch vòng DN125", -18000, 3000); ChuM("DN32", -18000, 2050); MuiVe(-19900, 100, -18000, 2150);
+            ChuM("TRỤC ĐỨNG\\PDN65", -14000, -2000); MuiVe(-15000, -200, -14000, -2700);
+            ChuM("KẾT NỐI VỀ CỤM BƠM PCCC", -26000, 3000); MuiVe(-20500, 0, -26000, 2600);
+            ChuM("PHÒNG BƠM", -30000, -5000); ChuM("CHI TIẾT PHÒNG BƠM", -30000, -7000);
+            MLeader ml = new MLeader(); ml.SetDatabaseDefaults(db); ml.ContentType = ContentType.MTextContent;
+            MText mt = new MText(); mt.SetDatabaseDefaults(db); mt.TextHeight = 250; mt.Contents = "HỌNG TIẾP NƯỚC"; mt.Location = new Point3d(-3000, -4000, 0); ml.MText = mt;
+            int dong = ml.AddLeaderLine(new Point3d(-3000, -4000, 0)); ml.AddFirstVertex(dong, new Point3d(-5000, -1000, 0)); ml.Layer = "0"; Them(ml);
             BlockTableRecord ct = (BlockTableRecord)tr.GetObject(KhoiVe("ZZ_CT", ChuVe("ĐẦU PHUN SPINKLER HƯỚNG LÊN, K = 8.0", 3000, 0), ChuVe("TỦ CHỮA CHÁY", 3000, -2000)), OpenMode.ForWrite);
             foreach (KeyValuePair<ObjectId, double> x in new Dictionary<ObjectId, double> { { dau, 0 }, { tu, -2000 } })
             {
                 BlockReference b = new BlockReference(new Point3d(1000 - X, x.Value - Y, 0), x.Key); ct.AppendEntity(b); tr.AddNewlyCreatedDBObject(b, true);
             }
             DatTam(ct.ObjectId, 0, 0, 300000, 300000, 1, 0);
+        }
+
+        void ChuM(string t, double x, double y) { MText m = new MText(); m.Location = new Point3d(x, y, 0); m.TextHeight = 250; m.Contents = t; m.Layer = "0"; Them(m); }
+        void MuiVe(double x, double y, double x2, double y2)
+        {
+            Leader l = new Leader(); l.SetDatabaseDefaults(db); l.AppendVertex(new Point3d(x, y, 0)); l.AppendVertex(new Point3d(x2 - 800, y2, 0)); l.AppendVertex(new Point3d(x2, y2, 0)); l.Layer = "0"; Them(l);
         }
 
         Polyline Net(string layer, int mau, bool kin, params double[] xy)
@@ -499,10 +513,12 @@ namespace TKPCCC.ThuTinh
             ed.WriteMessage("\n[THU] ND dau=" + string.Join(";", d.ToArray())); d.Clear();
             foreach (HongTho x in q.Hong) d.Add(string.Format(c, "{0:0.000},{1:0.000}", x.X, x.Y));
             ed.WriteMessage("\n[THU] ND tu=" + string.Join(";", d.ToArray())); d.Clear();
-            foreach (OngDungTho x in q.OngDung) d.Add(string.Format(c, "{0:0.000},{1:0.000},{2:0.000}", x.X, x.Y, x.R));
+            foreach (OngDungTho x in q.OngDung) d.Add(string.Format(c, "{0:0.000},{1:0.000},{2:0.000},DN{3}", x.X, x.Y, x.R, x.Dn));
             ed.WriteMessage("\n[THU] ND dung=" + string.Join(";", d.ToArray())); d.Clear();
             foreach (ChuTho x in q.Chu) if (x.Loai == "dn") d.Add(string.Format(c, "{0}@{1:0.0},{2:0.0},{3:0.00}", x.Chu, x.X, x.Y, x.Goc));
             ed.WriteMessage("\n[THU] ND chu=" + string.Join(";", d.ToArray())); d.Clear();
+            foreach (ChuTho x in q.Chu) if (x.Loai == "bom" || x.Loai == "tiep_nuoc") d.Add(string.Format(c, "{0}@{1:0.0},{2:0.0}", x.Loai, x.X, x.Y));
+            d.Sort(StringComparer.Ordinal); ed.WriteMessage("\n[THU] ND nuoc=" + string.Join(";", d.ToArray())); d.Clear();
             foreach (DoanTho x in q.Doan) if (!d.Contains(x.Ky + ":" + x.Dn)) d.Add(x.Ky + ":" + x.Dn);
             ed.WriteMessage("\n[THU] ND ky=" + string.Join(";", d.ToArray()) + " doan=" + q.Doan.Count); d.Clear();
             foreach (UngVien x in q.UngVien) d.Add(x.Khoa + "=" + x.Nhan + (x.DaDung ? "*" : "") + (x.NguoiDung ? "!" : ""));

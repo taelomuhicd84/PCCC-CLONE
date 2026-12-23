@@ -329,17 +329,18 @@ $env:TKPCCC_CAI_DAT = $null
 if (Can 'nd') {
 $d13 = Chay 'nd' (@('THU_TT_DUNG', 'ND', 'PCCC_TT_THUYLUC') + $moi1 + @('') + @('THU_TT_DUNG', 'NDIN', 'THU_TT_DUNG', 'NDKHONG', 'PCCC_TT_THUYLUC') + $giu + @('THU_TT_DUNG', 'NDIN'))
 $q = Dong $d13 'QUET'; $n = DongThu $d13 'ND'
-if ($q.Count -eq 2 -and $n.Count -eq 12) {
+if ($q.Count -eq 2 -and $n.Count -eq 14) {
   Kiem ((Truong $q[0] 'dau') -eq '12' -and (Truong $q[0] 'hong') -eq '1' -and (Truong $q[0] 'dau_le') -eq '0' -and (Truong $q[0] 'k_ghi_chu') -eq '12') "ND QUET 12 dau, 1 tu, 0 dau le, K theo bang chu thich trong block" $q[0]
   $vt = foreach ($i in 0..3) { foreach ($k in 1..3) { "$(3 * $k).000,$(3 * $i).000,1" } }
   Kiem ((($n[0] -replace '^.*dau=').Split(';') | Sort-Object) -join ';' -eq (($vt | Sort-Object) -join ';')) "ND tam hinh dung tren ong (lat, xoay), huong len theo chu thich" $n[0]
   Kiem ($n[1] -match 'tu=-10\.000,0\.200$') "ND tu: tam hinh, bo vong tam phu 40 m" $n[1]
-  Kiem ($n[2] -match 'dung=-20\.000,0\.000,0\.078$') "ND ong dung '100': mot ky hieu, R = 0,078" $n[2]
-  Kiem ($n[3] -match 'DN80@-0\.[0-3],5\.[2-6],1\.57' -and $n[3] -match 'DN25@1\.[2-6],0\.[0-3],0\.00' -and ($n[3] -split ';').Count -eq 2) "ND chu DN: tam va huong that cua MText khung rong, lay dong co DN" $n[3]
-  Kiem ($n[4] -match '0\|240\|0:0' -and $n[4] -match 'DN25\|240\|0:25' -and $n[4] -match 'doan=6$') "ND 6 ong: ong chinh layer 0 cung mau, khong lay dam may" $n[4]
-  Kiem ($n[5] -match 'K:ZZ_DAU=dau_len\*' -and $n[5] -match 'M:0\|240=ong\*' -and $n[5] -match 'K:ZZ_TU=tu\*') "ND danh sach kieu da nhan" $n[5]
-  Kiem ((Truong $q[1] 'dau') -eq '0' -and $n[11] -match 'K:ZZ_DAU=khong!') "ND nguoi dung bo block ZZ_DAU roi quet lai: 0 dau" "$($q[1]); $($n[11])"
-} else { Kiem $false "ND" "co $($q.Count) dong QUET, $($n.Count) dong ND (mong 2, 12)" }
+  Kiem ($n[2] -match 'dung=-20\.000,0\.000,0\.078,DN100;-15\.000,0\.000,0\.000,DN65$') "ND ong dung '100': mot ky hieu, R = 0,078, co theo mui chi (cau tren, khong phai DN32 ben duoi); mui cham ong khong ky hieu: them ong dung DN65" $n[2]
+  Kiem ($n[3] -match 'DN80@-0\.[0-3],5\.[2-6],1\.57' -and $n[3] -match 'DN25@1\.[2-6],0\.[0-3],0\.00' -and ($n[3] -split ';').Count -eq 3 -and $n[3] -notmatch 'DN65|DN100') "ND chu DN: tam va huong that cua MText khung rong, lay dong co DN" $n[3]
+  Kiem ($n[4] -match 'nuoc=bom@-20\.5,0\.0;bom@-2[0-9]\.[0-9],-5\.[0-9];tiep_nuoc@-5\.0,-1\.0$') "ND cho nuoc vao tai dau mui / tam chu, hong tiep nuoc (MLeader), bo ten chi tiet" $n[4]
+  Kiem ($n[5] -match '0\|240\|0:0' -and $n[5] -match 'DN25\|240\|0:25' -and $n[5] -match 'doan=6$') "ND 6 ong: ong chinh layer 0 cung mau, khong lay dam may" $n[5]
+  Kiem ($n[6] -match 'K:ZZ_DAU=dau_len\*' -and $n[6] -match 'M:0\|240=ong\*' -and $n[6] -match 'K:ZZ_TU=tu\*') "ND danh sach kieu da nhan" $n[6]
+  Kiem ((Truong $q[1] 'dau') -eq '0' -and $n[13] -match 'K:ZZ_DAU=khong!') "ND nguoi dung bo block ZZ_DAU roi quet lai: 0 dau" "$($q[1]); $($n[13])"
+} else { Kiem $false "ND" "co $($q.Count) dong QUET, $($n.Count) dong ND (mong 2, 14)" }
 }
 
 # ===== Lan 12: PCCC_TT_SODOBOM - ve, ve lai thay ban cu, quet lai khong nhan net so do la ong; chua co phien: bao va khong ve =====
