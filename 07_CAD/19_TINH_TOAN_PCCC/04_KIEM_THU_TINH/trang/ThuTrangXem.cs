@@ -115,6 +115,7 @@ public static partial class ThuTrangTl
         PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.DatMoi(Rong()); doc.Xong(false); Bom(); h = Hop();
         Kt("  ra 0 ong: tu mo the So quet duoc, chi cach lam, khong bao chon nguon", the.SelectedTab == F<TabPage>("tQuet") && Tt().Contains("0 đoạn ống") && Tt().Contains("Nhận là") && !Tt().Contains("chọn nguồn") && h == "khong hop thoai", Tt() + h);
         Kt("  bang ung vien du 4 dong, goi y chua dung to cam", gUv.Visible && gUv.Rows.Count == 4 && O(gUv, 0, 2).StartsWith("'Ống'") && O(gUv, 1, 2) == "'Tự động' khong mau" && !O(gUv, 0, 2).EndsWith("khong mau") && O(gUv, 3, 3).StartsWith("'Đang dùng'"), O(gUv, 0, 2) + O(gUv, 1, 2) + O(gUv, 3, 3));
+        Kt("  khong keu chon lai nguon khi chua co ong", Hang(F<DataGridView>("gQuet"), 0, "Cảnh báo mạng") < 0, "con dong canh bao mang");
         bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh khi 0 ong: noi cach nhan, khong noi nguon", h.Contains("Nhận là") && !h.Contains("guồn") && PhienThuyLuc.KetQua == null, h);
         gUv.Rows[1].Cells[2].Value = "Bỏ"; gUv.Rows[2].Cells[2].Value = "Đầu phun lên"; int n = gui.Count; NutAq(tr, "Nhận và quét lại").PerformClick(); Bom(); h = Hop();
         Kt("Nhan va quet lai: nhan theo dong da chon, dong may dang dung de tu dong", gui.Count == n + 1 && gui[n] == "PCCC_TT_THUYLUC" && PhienThuyLuc.Nhan.Count == 3 && PhienThuyLuc.Nhan["L:M-PIPE"] == "ong" && PhienThuyLuc.Nhan["M:NET|3"] == "khong" && PhienThuyLuc.Nhan["K:KH1"] == "dau_len", string.Join(",", new List<string>(PhienThuyLuc.Nhan.Keys).ToArray()) + h);

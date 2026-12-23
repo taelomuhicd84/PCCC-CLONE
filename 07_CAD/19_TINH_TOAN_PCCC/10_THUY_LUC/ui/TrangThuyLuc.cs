@@ -809,7 +809,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DongQuet("Xref · MINSERT · đối tượng bỏ qua · cạnh cong", dq.SoXref + " · " + dq.SoMInsert + " · " + dq.SoBoQua + " · " + dq.SoCung, "TL_QUET_TRONG_BLOCK",
                 dq.SoXref + dq.SoMInsert > 0);
             foreach (string c in dq.CanhBao) DongQuet("Cảnh báo quét", DeDoc(c), "TL_QUET", true);
-            if (m != null) foreach (string c in m.CanhBao) DongQuet("Cảnh báo mạng", DeDoc(c), "TL_QUET", true);
+            if (m != null && !ThieuMang()) foreach (string c in m.CanhBao) DongQuet("Cảnh báo mạng", DeDoc(c), "TL_QUET", true);
         }
 
         // ----- Tham số -----
@@ -835,7 +835,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (dq.CachVung == "DaGiac" || dq.CachVung == "Chon")
                 return (dq.CachVung == "DaGiac" ? "đa giác bấm" : "polyline chọn") + " (" + (dq.DaGiac == null ? 0 : dq.DaGiac.Count) + " đỉnh"
                     + (dq.TangVung >= 0 ? ", tầng " + (dq.TangVung + 1) : "") + ")";
-            return "tự động (C07)";
+            return "tự động";
         }
 
         void SuaThamSo(ThamSo ts)
