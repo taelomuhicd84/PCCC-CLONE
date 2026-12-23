@@ -160,7 +160,7 @@ namespace TKPCCC
             public List<Point2d[]> NetLopBo;
             public List<Extents3d> Che = new List<Extents3d>();
             public List<List<Point2d>> HatchVong = new List<List<Point2d>>();
-            public int DemTextbox, DemChuThich, DemTuongHatch;
+            public int DemTextbox, DemChuThich, DemTuongHatch, DemMay;
             public List<List<Point2d>> DaiHatch = new List<List<Point2d>>();              // dải tường hatch layer thường của lượt chỉ-tường (NetHinh.cs DaiMoi)
         }
 
@@ -377,6 +377,7 @@ namespace TKPCCC
             int loai = LoaiLop(n, lop);
             if (loai == -2 && (e is DBText || e is MText)) { GomKhu(n, e, lop); return; }
             if (loai < 0 && n.Mau == null) return;
+            if (e is Polyline && MayKhoanh((Polyline)e)) { n.DemMay++; return; } // mây khoanh sửa đổi (NetHinh.cs): không phải nét công trình, dù nằm layer tường
             // Layer bỏ (cửa, nội thất...) không có nét mẫu: không lấy nét tường nhưng vẫn gom ký hiệu cửa. Có nét mẫu thì chỉ lọc theo mẫu (nét vùng có thể nằm trên layer bất kỳ).
             // Nét trong block layer bỏ mà layer RIÊNG là tường vẫn lấy (KOCHAM 16/11: block lõi thang "CORE" đặt trên layer "HANA FURNITURE",
             // tường AAP-TUONG bên trong bị bỏ nên PCCC_RAI gộp lõi thang + sảnh vào văn phòng).
@@ -3897,7 +3898,7 @@ namespace TKPCCC
                     n.NetKhuat = new List<Point2d[]>();
                     n.NetNho = new List<NetNho>();
                     n.Cham = new List<Point2d>();
-                    n.NetLopBo = new List<Point2d[]>(); n.Che.Clear(); n.HatchVong.Clear(); n.DemTextbox = 0; n.DemChuThich = 0; n.DaiHatch.Clear();
+                    n.NetLopBo = new List<Point2d[]>(); n.Che.Clear(); n.HatchVong.Clear(); n.DemTextbox = 0; n.DemChuThich = 0; n.DemMay = 0; n.DaiHatch.Clear();
                     System.Diagnostics.Stopwatch dh = System.Diagnostics.Stopwatch.StartNew();
                     foreach (Entity e in ds)
                     {
@@ -3913,7 +3914,7 @@ namespace TKPCCC
                     doan.AddRange(kinh);
                     n.NetLopBo = null;
                     them.LanCanHinh = LanCanHinh(doan, n.HatchVong, HeSoMet(db));
-                    them.NetHinh = "chu_thich=" + n.DemChuThich + " textbox=" + n.DemTextbox + " che=" + boChe + " kinh=" + kinh.Count + " lan_can=" + them.LanCanHinh.Count
+                    them.NetHinh = "chu_thich=" + n.DemChuThich + " textbox=" + n.DemTextbox + " che=" + boChe + " may=" + n.DemMay + " kinh=" + kinh.Count + " lan_can=" + them.LanCanHinh.Count
                         + (n.ChiTuong ? " tuong_hatch=" + n.DemTuongHatch + "/" + n.DaiHatch.Count : htLuot > 0 ? " tuong_hatch=" + htLuot + "(bo_chi_tuong)" : "");
                     // Luật 05/12 S1 (kiểm S1 vòng 1, khung 5 hoc_bao_chay): dải tường hatch MỚI (không nét tường bao, DaiMoi) ≥ 1/4 số dải hatch layer thường
                     // ⇒ tên layer không đủ tin, bỏ lượt chỉ-tường (cả khi ra ≥ 1 phòng: nhận thì mất vách không hatch, khuôn cửa layer khác), dựng bằng mọi nét.

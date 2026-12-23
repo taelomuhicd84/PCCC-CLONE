@@ -244,15 +244,15 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        b. số vùng gấp hơn 3 lần VÀ mỗi vùng trung bình nhỏ hơn 1/3 cách kia là xé vụn: lấy cách kia (trường học: 606 vùng 7,6 m² với 36 vùng 61 m²);
        c. ít tên phòng nằm ngoài vùng hơn thắng (`ten_khong_vung`; chữ SẢNH không tính vì sảnh thường cố ý không vùng);
        d. tổng m² lớn hơn trên 10 % thắng;
-       e. cùng số vùng: không chỗ nào khác nhau thì khối cứng, có chỗ khác thì giữ cách cũ. Khác số vùng: điểm = số vùng + 2 × số phòng để trống (vùng ≥ 2 m² của cách kia mà cách này phủ
-          dưới 20 %), ít điểm hơn thắng, bằng điểm thì ít vùng hơn.
+       e. cùng số vùng: có cách để trống một phòng thì giữ cách cũ, không thì khối cứng (biên sát mặt tường hơn, kể cả khi hai cách chia / gộp khác nhau; khung thật dựa vào: Hoàng Anh 2 T2). Khác số vùng: điểm = số vùng + 2 × số phòng để trống, ít điểm hơn thắng, bằng điểm thì ít vùng hơn.
+          Phòng để trống = vùng ≥ 2 m² của cách kia mà cách này phủ dưới 20 %, trừ BAN CÔNG (`LaBanCong`: dải dài ≥ 2 lần sâu, một cạnh dài nằm trên lan can, ngoài lan can không còn vùng nào; Karaoke L1 11 m²). Tường 110 hai nét không hatch hay mặt kính cũng khớp hình ban công: chỉ ảnh hưởng điểm chọn, chỗ đó vẫn in ở `can_soat`.
        GHÉP THEO CỤM (23/12 chiều, `GhepCum` trong `Rai.cs`): cách thắng của cả khung vẫn có chỗ sai mà cách kia đúng, nên chọn xong thì xét tiếp từng cụm vùng chồng nhau (phần chung ≥ 10 % vùng nhỏ).
        Cụm lấy theo cách thua khi: chữ `S = … m²` trong phòng khớp cách thua hơn (lệch ≤ 25 % và ít hơn cách thắng trên 5 %, nhiều phiếu hơn), hoặc cách thua có vùng chứa tên phòng (kể cả SẢNH)
        mà cách thắng để ngoài và không chữ S nào khớp cách thắng. Không đổi, chỉ ghi `can_soat`: tổng m² cụm còn dưới 85 %, đè vùng bên cạnh quá 0,1 m², phòng đang chia khoang. Không ghép khi điều a, b quyết định.
        In `ghep_cum=<n>: <m² cũ> => <m² mới>@x,y vì S=.. | tên ..`. Đo 31 khung thật: Hoàng Gia T1 (lễ tân 10,6 ⇒ 23,1; phòng ngủ 12,8 ⇒ 14,6; kho 1,8 ⇒ 3,0), karaoke SV T3 (PHÒNG VIP 16 tách khỏi hành lang),
        Hoàng Anh 2 T1 (10 phòng, trước chạy theo nét tủ, bồn), Hoàng Gia T2, T5 và Karaoke 123 T2 mỗi tầng một phòng; các khung khác và 15 khung lạ y nguyên. Nợ: chữ `S = …` đứng riêng nằm trong block chưa đọc.
        Khối cứng chạy quá 30 giây (không tính lúc chờ người bấm) thì dừng, lấy cách cũ, in "chưa so được hai cách". Dòng `cach_vung=` in cách đã chọn và vì sao; `can_soat=` là chỗ hai cách khác nhau
-       (tối đa 30): vùng chỉ cách kia có, vùng bên này trùm từ hai vùng bên kia. Soát mấy chỗ đó trước.
+       (tối đa 30): vùng chỉ cách kia có, vùng bên này trùm từ hai vùng bên kia, phòng bị bỏ trống một phần (mảng ≥ 2 m²). Soát mấy chỗ đó trước.
        Đổi tay: từ khoá `Doicach` ở chỗ hỏi điểm của `PCCC_RAI`; spec `"cach":"tu" | "khoi" | "cu"`; cài đặt `cach_vung`. Bấm điểm (`PCCC_RAI`, `vung_tu_dong`, `PCCC_DIENTICH` từ khoá Vung): khối cứng
        trước, điểm nào không ra vùng thì điểm đó lấy cách cũ và in một dòng. `PCCC_DIENTICH` thường giữ cách cũ, gộp qua vách lửng (mục "Diện tích phòng").
        `vung_tu_dong` nhiều điểm: điểm nằm trong mảnh đã nhập vào vùng của điểm khác thì gom vào vùng đó (`gom_diem`), mỗi điểm thuộc đúng một vùng vẽ ra.
@@ -302,7 +302,7 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
 9. Giữ: WC không vùng. L8 (chia vùng rải theo bậc / chữ / gấp khúc, 02/12) chưa có mã, để ngoài mốc này.
 - Mã S1 (nhận nét theo hình, `07_CAD/07_KIEN_TRUC/cad/NetHinh.cs`, gọi từ `ThuNet` / `MatChon`): block bóng trục (vòng 0,2–1 m + vạch / chữ, không hatch)
   và thẻ / ký hiệu có chữ ≤ 2 m hoặc có WIPEOUT không làm tường, không bật lượt chỉ-tường; vòng textbox của hatch bỏ (cả gạch chéo); nét dưới WIPEOUT
-  bỏ (chỉ WIPEOUT trong block thẻ / cửa: WIPEOUT rời có thể nằm dưới nét); LEADER bỏ; kính = ≥ 3 nét song song cách ≤ 80 mm, dày 40–300 mm trên layer
+  bỏ (chỉ WIPEOUT trong block thẻ / cửa: WIPEOUT rời có thể nằm dưới nét); LEADER bỏ; MÂY KHOANH SỬA ĐỔI (REVCLOUD) bỏ ở cả hai cách, kể cả trong block, dù nằm layer tường (23/12, `MayKhoanh`, in `may=N`): polyline từ 8 cung 110° cùng chiều (bulge 0,5206), chiếm ≥ 80 % số đoạn, quá nửa số đỉnh nối hai cung gãy ≥ 45°; Hoàng Anh 2 T1 hành lang 18,5 x 1,8 m bị chắn mất. Lan can vỏ sò, hốc vòm, tường cọc nhồi (cung khác 110°) vẫn là tường. Chưa nhận: mây trong block tỉ lệ X khác Y (cách cũ), Polyline2d đời cũ, mây vẽ tay; kính = ≥ 3 nét song song cách ≤ 80 mm, dày 40–300 mm trên layer
   cửa / cửa sổ, hai đầu chạm tường ⇒ ranh phòng; lượt chỉ-tường KHÔNG dựng hatch layer thường (ô cột hatch ngoài nhà sẽ khép khe giữa cột, trái luật 1, 4)
   mà đếm dải hatch tường (t = 2A/P 0,08–0,3 m, dài ≥ 3t) MỚI (có cạnh ≥ 0,3 m không nằm trên nét tường): ≥ 1/4 số dải ⇒ tên layer không đủ tin, bỏ lượt
   chỉ-tường, dựng bằng mọi nét (khung 5 hoc_bao_chay: nhận lượt chỉ-tường khi ≥ 1 phòng thì mất vách không hatch, gộp 4 phòng; S1 vòng 2); lan can = cặp 30–120 mm không hatch, gần cùng dài, đầu chạm tường

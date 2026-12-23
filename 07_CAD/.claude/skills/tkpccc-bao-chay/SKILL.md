@@ -27,7 +27,7 @@ AutoCAD không mở: chạy cùng gói đó bằng `.claude/skills/tkpccc-ve-cad
 ```
 Đọc kết quả: `buoc` phải là 1; `vung` = số vùng; `dong` = lý do từng phòng bị bỏ; `cach` + `cach_vi` = cách đã giữ và vì sao; `doc` cho `h` (handle), `m2`, đỉnh từng vùng.
 `ghep_cum` (có thì mới in): các phòng plugin đã tự lấy theo cách kia vì chữ `S = … m²` hoặc tên phòng khớp hơn (`m² trước => m² sau@x,y vì …`); chỉ cần liếc lại, không phải lỗi.
-Hai danh sách phải soát TRƯỚC: `ten_khong_vung` (`chữ@x,y`: tên phòng chưa nằm trong vùng nào) và `can_soat` (`m²@x,y lý do`: chỗ hai cách khác nhau). `can_soat` trống mà `cach_vi` nói quá 30 giây là máy CHƯA so được, không phải không có gì để soát.
+Hai danh sách phải soát TRƯỚC: `ten_khong_vung` (`chữ@x,y`: tên phòng chưa nằm trong vùng nào) và `can_soat` (`m²@x,y lý do`: chỗ hai cách khác nhau; "bỏ trống một phần" = phòng chỉ có vùng ở một phần, thiếu đúng mảng m² đó). `can_soat` trống mà `cach_vi` nói quá 30 giây là máy CHƯA so được, không phải không có gì để soát.
 Sai nhiều phòng cùng lúc: xoá các vùng vừa vẽ, chạy lại bước 1 với cách kia (`"cach":"khoi"` hoặc `"cach":"cu"`), giữ bản đúng hơn rồi mới sửa từng phòng. `vung` = 0 mà `doc` vẫn ra vùng: trong `hop` đã có `PCCC_VUNG` từ trước nên máy không nhận lại; hỏi người dùng giữ hay xoá vùng cũ.
 Luôn giữ `"chi_vung":true` ở bước này: bỏ nó mà trong `hop` đã có vùng thì máy rải luôn.
 
@@ -91,6 +91,7 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 | Hộp kỹ thuật, hộp gen, hộp PCCC nằm trong vùng ("lòi") | máy lấy cách cũ (`cach`:"cu", cách này không biết hộp); hộp to hơn 0,65 × 0,87 m; hộp đứng rời giữa phòng | thử `vung_tu_dong` `"cach":"khoi"` cho riêng phòng đó; vẫn lòi thì vẽ lại, khoét theo mặt ngoài hộp |
 | Cạnh vùng xiên hoặc cắt chéo góc phòng | hatch nổ thành nét, hoặc `doc` cắt còn 12 đỉnh | gọi lại `doc` có `"du_dinh":true` trước, rồi mới kết luận |
 | Một vùng ôm hai phòng có cửa giữa | cửa không nhận ra, tường vẽ một nét | tách bằng hai `net`; người dùng có thể dùng `PCCC_TACHVUNG` |
+| Hành lang, sảnh thiếu một khúc hoặc bị cắt chéo dọc một dải răng cưa | mây khoanh sửa đổi. Máy tự bỏ mây REVCLOUD (`dong`: `net_hinh … may=N`); mây vẽ tay hoặc nằm trong block co giãn lệch thì chưa nhận | xoá mây trên bản chép rồi chạy lại bước 1, hoặc vẽ tay khúc thiếu |
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
 | Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
