@@ -46,6 +46,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ---------------- quét / dựng ----------------
 
+        /// Trước khi quét: lần quét trước nếu cùng bản vẽ; bản vẽ khác ⇒ null và bỏ các nhãn "Nhận là" của bản vẽ cũ.
+        public static DuLieuQuet BatDauQuet(bool cungBanVe)
+        {
+            if (cungBanVe) return DuLieu;
+            Nhan.Clear();
+            return null;
+        }
+
+        /// Quét lại từ hộp thoại (không hỏi nguồn, vùng): khung và gốc các tầng không đổi thì giữ nguồn, vùng đã chọn. false = phải bỏ (khung đã đổi). Gọi trước DatMoi.
+        public static bool GiuNguonVung(DuLieuQuet moi)
+        {
+            DuLieuQuet cu = DuLieu;
+            if (CanQuetLai()) return cu.Nguon == null && cu.NguonHong == null && cu.CachVung == "TuDong";
+            moi.Nguon = cu.Nguon; moi.NguonThem = cu.NguonThem; moi.NguonHong = cu.NguonHong;
+            moi.CachVung = cu.CachVung; moi.DaGiac = cu.DaGiac; moi.TangVung = cu.TangVung;
+            return true;
+        }
+
         public static void DatMoi(DuLieuQuet dq)
         {
             if (dq == null) throw new ArgumentNullException("dq");
@@ -56,6 +74,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (DauTho d in dq.Dau) { double k; if (KNhap.TryGetValue(d.Handle, out k)) DatKNhap(d, k); }
             BoDnLech(dq);
             ApDn(dq);
+            BaoTrong(dq);
             BanVe = dq.BanVe ?? "";
             List<ThamSo> moi = ThamSoTl.TaoMacDinh(dq);
             if (cungBanVe) GiuNhap(DsThamSo, moi); // quét lại cùng bản vẽ: giữ ô người dùng đã nhập
@@ -68,6 +87,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DauVao = null; KetQua = null;
             DungLai();
             PhatDoi();
+        }
+
+        // không nhận được gì thì nói ngay việc phải làm; đứng đầu danh sách vì dòng lệnh chỉ in 12 cảnh báo
+        static void BaoTrong(DuLieuQuet dq)
+        {
+            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm Quét bản vẽ.";
+            if (dq.Dau.Count == 0)
+                dq.CanhBao.Insert(0, dq.Hong.Count > 0 ? "Không nhận được đầu phun nào: chỉ tính họng nước. Bản vẽ có đầu phun thì" + LAM : "Không nhận được đầu phun, tủ họng nào:" + LAM);
+            if (dq.Doan.Count == 0) dq.CanhBao.Insert(0, "Không nhận được ống nào:" + LAM);
         }
 
         /// Bản vẽ của phiên vừa lưu sang tên khác: vẫn phiên đó, chỉ đổi tên hiện và thư mục ghi kết quả.
@@ -142,6 +170,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 Mang = DungDoThi.Dung(DuLieu, dv);
                 kq = GiaiMang.Giai(Mang, dv);
+                TrinhBayTl.DatTenNut(Mang, kq); // trước DienSo, mô hình, KqJson: mọi nơi cùng một bộ tên nút
+                if (kq.Loi.Count == 0) KiemBomChon(kq, dv);
                 kq.Nhom = dv.Nhom;
                 TrinhBayTl.DienSo(kq, Mang, dv, DsThamSo);
             }
@@ -152,14 +182,26 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 PhepChieu pc = PhepChieuSoDo();
                 kq.So.AnhPng = VeGdi.Png(MoHinhThuyLuc.Tao(Mang, kq, DzTang(pc)), pc, 1600, 1000);
-                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — trục đo xiên góc " + SoVn.VietGon(SoThamSo("TL_SD_GOC", 45), 1) +
-                    "°, hệ số " + SoVn.VietGon(SoThamSo("TL_SD_HE_SO", 0.5), 2) + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); số nút, đoạn trùng bảng.";
+                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); số nút, đoạn trùng bảng.";
             }
             catch (Exception ex) { kq.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
             KetQua = kq;
             CapNhatBangPa();
             PhatDoi();
             return kq;
+        }
+
+        // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
+        static void KiemBomChon(KetQuaMang kq, DauVaoMang dv)
+        {
+            SoChon(kq, "Bơm chọn không đủ: Q", dv.QBomChon, kq.Qbom, "l/s", "TL_BOM_Q");
+            SoChon(kq, "Bơm chọn không đủ: H", dv.HBomChon, kq.PB_m, "m", "TL_BOM_H");
+            SoChon(kq, "Bể chọn không đủ: V", dv.VBeChon, kq.WBe, "m³", "TL_BE");
+        }
+
+        static void SoChon(KetQuaMang kq, string dau, double chon, double can, string dv, string ma)
+        {
+            if (chon < can - 1e-6) kq.CanhBao.Add(dau + " chọn " + SoVn.VietGon(chon, 2) + " " + dv + " < " + SoVn.VietGon(can, 2) + " " + dv + " cần theo tính toán (" + ma + ")");
         }
 
         /// Số của ô tham số mã ma (ô trống / sai ⇒ giá trị mặc định của ô ⇒ duPhong). Dùng cho tham số sơ đồ.
@@ -172,9 +214,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return double.IsNaN(x) ? duPhong : x;
         }
 
-        /// Phép chiếu trục đo xiên của sơ đồ (TL_SD_GOC, TL_SD_HE_SO) — chung cho CAD và ảnh thuyết minh.
+        static bool SoDoXien() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KIEU"); return t != null && t.GiaTri == ThamSoTl.SD_KIEU[1]; }
+
+        /// Chữ chú thích của kiểu sơ đồ đang chọn.
+        internal static string TenKieuSoDo()
+        {
+            return SoDoXien() ? "trục đo xiên góc " + SoVn.VietGon(SoThamSo("TL_SD_GOC", 45), 1) + "°, hệ số " + SoVn.VietGon(SoThamSo("TL_SD_HE_SO", 0.5), 2) : "trục đo đều 30°/30°";
+        }
+
+        /// Phép chiếu của sơ đồ theo TL_SD_KIEU — chung cho CAD và ảnh thuyết minh.
         internal static PhepChieu PhepChieuSoDo()
         {
+            if (!SoDoXien()) return PhepChieu.TrucDoDeu();
             return PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5));
         }
 
@@ -368,10 +419,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return true;
         }
 
-        public static void DatNguon(double[] nguon, double[] nguonHong)
+        /// nguonThem: chỗ nước vào thứ 2, 3… (null = không có); chỉ có nghĩa khi đã chỉ nguồn thứ nhất.
+        public static void DatNguon(double[] nguon, double[] nguonHong, List<double[]> nguonThem = null)
         {
             if (DuLieu == null) return;
-            DuLieu.Nguon = nguon; DuLieu.NguonHong = nguonHong;
+            DuLieu.Nguon = nguon; DuLieu.NguonHong = nguonHong; DuLieu.NguonThem = nguon == null || nguonThem == null ? new List<double[]>() : nguonThem;
             KetQua = null;
             DungLai();
             PhatDoi();
@@ -471,7 +523,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static string DongQuet()
         {
             DuLieuQuet d = DuLieu;
-            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0 ong_khac=0 " + DemNguonK(null);
+            if (d == null) return "tang=0 doan=0 dau=0 hong=0 ong_dung=0 thieu_dn=0 dau_le=0 roi=0 minsert=0 dau_trong_block=0 ong_khac=0 chi_hong=0 nguon_them=0 nhan=" + Nhan.Count + " " + DemNguonK(null);
             HashSet<string> dung = new HashSet<string>(StringComparer.Ordinal);
             int thieu = 0;
             if (Mang != null)
@@ -482,7 +534,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
             return "tang=" + d.Tang.Count + " doan=" + d.Doan.Count + " dau=" + d.Dau.Count + " hong=" + d.Hong.Count + " ong_dung=" + dung.Count +
                 " thieu_dn=" + thieu + " dau_le=" + (Mang == null ? 0 : Mang.DauLe.Count) + " roi=" + (Mang == null ? 0 : Mang.SoThanhPhanRoi) +
-                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock + " ong_khac=" + d.SoOngKhac + " " + DemNguonK(d);
+                " minsert=" + d.SoMInsert + " dau_trong_block=" + d.SoDauTrongBlock + " ong_khac=" + d.SoOngKhac +
+                " chi_hong=" + (ThamSoTl.ChiHong(d) ? 1 : 0) + " nguon_them=" + d.NguonThem.Count + " nhan=" + Nhan.Count + " " + DemNguonK(d);
         }
 
         /// "k_xdata=.. k_thuoc_tinh=.. k_chu=.. k_ten_block=.. k_ghi_chu=.. k_nhap=.. k_mac_dinh=.." (số đầu theo nguồn K; dòng QUET + thẻ Số quét được).
@@ -509,6 +562,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (Mang != null) foreach (NutMang n in Mang.Nut) if (n.Loai == LoaiNut.DauPhun) dau++;
             string chuDao = Mang != null && k.DauChuDao >= 0 && k.DauChuDao < Mang.Nut.Count ? Mang.Nut[k.DauChuDao].Nhan : "";
             s.Append(",\"canh_bao\":").Append(k.CanhBao.Count);
+            s.Append(",\"chi_hong\":").Append(k.ChiHong ? "true" : "false");
+            s.Append(",\"nguon_them\":").Append(DuLieu == null ? 0 : DuLieu.NguonThem.Count);
+            s.Append(",\"nhan\":").Append(Nhan.Count);
             s.Append(",\"dau\":").Append(dau);
             s.Append(",\"doan\":").Append(Mang == null ? 0 : Mang.Doan.Count);
             s.Append(",\"hoat_dong\":").Append(k.DauHoatDong.Count);

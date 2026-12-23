@@ -31,14 +31,14 @@ namespace TKPCCC
             bool hopThoai = PhienThuyLuc.TuHopThoai;
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
             string banVe = doc.Name ?? "";
-            DuLieuQuet cu = TT_CungBanVe(doc) ? PhienThuyLuc.DuLieu : null;
+            DuLieuQuet cu = PhienThuyLuc.BatDauQuet(TT_CungBanVe(doc));
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
             double heSo = HeSoMet(db);
             if (db.Insunits == UnitsValue.Inches || db.Insunits == UnitsValue.Feet)
                 ed.WriteMessage("\n[TKPCCC] Cảnh báo: INSUNITS = " + db.Insunits + " — bản vẽ vẽ theo mm / m thì đặt INSUNITS 4 hoặc 6 rồi quét lại (chiều dài ống, Stt đổi theo hệ số này).");
 
             List<TangQuet> tang;
-            double[] nguon = null, nguonHong = null;
+            double[] nguon = null, nguonHong = null; List<double[]> nguonThem = new List<double[]>();
             string cach = "TuDong"; List<double[]> daGiac = null; int tangVung = -1;
             if (hopThoai)
             {
@@ -53,6 +53,7 @@ namespace TKPCCC
                 tang = TT_HoiTang(ed, cu != null ? PhienThuyLuc.TangNhap : null);
                 bool giu;
                 nguon = TT_HoiNguon(ed, "Điểm nguồn cấp sprinkler (cụm van / chân trục)", tang, heSo, cu == null ? null : cu.Nguon, cu != null, out giu);
+                if (!giu) nguonThem = TT_HoiNguonThem(ed, nguon, tang, heSo); else if (cu != null) nguonThem = cu.NguonThem;
                 nguonHong = TT_HoiNguon(ed, "Điểm nguồn mạch họng riêng", tang, heSo, cu == null ? null : cu.NguonHong, cu != null, out giu);
                 if (!TT_HoiVung(ed, tang, heSo, cu != null, out cach, out daGiac, out tangVung))
                 {
@@ -70,8 +71,10 @@ namespace TKPCCC
                 tr.Commit();
             }
             dq.BanVe = banVe;
-            dq.Nguon = nguon; dq.NguonHong = nguonHong;
+            dq.Nguon = nguon; dq.NguonThem = nguonThem; dq.NguonHong = nguonHong;
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
+            if (hopThoai && cu != null && !PhienThuyLuc.GiuNguonVung(dq))
+                dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThuyLuc.DatMoi(dq);
             PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
@@ -187,6 +190,21 @@ namespace TKPCCC
             double[] c = TT_DiemChung(p, tang, heSo);
             if (c == null) ed.WriteMessage("\n[TKPCCC] Điểm nguồn nằm ngoài khung mọi tầng: dùng tự chọn.");
             return c;
+        }
+
+        /// Đã chỉ nguồn thứ nhất: hỏi tiếp chỗ nước vào thứ 2, 3… (hai trục cấp từ một ống góp), Enter = hết. Nguồn tự chọn (null) ⇒ không hỏi: kịch bản cũ giữ nguyên thứ tự câu.
+        static List<double[]> TT_HoiNguonThem(Editor ed, double[] nguon, List<TangQuet> tang, double heSo)
+        {
+            List<double[]> ds = new List<double[]>();
+            while (nguon != null)
+            {
+                bool enter;
+                Point3d p = TT_HoiDiem(ed, "Chỗ nước vào thứ " + (ds.Count + 2) + " (nhiều trục cấp từ một ống góp) <Enter = hết>: ", true, out enter);
+                if (enter) break;
+                double[] c = TT_DiemChung(p, tang, heSo);
+                if (c == null) ed.WriteMessage("\n[TKPCCC] Điểm nằm ngoài khung mọi tầng: bỏ."); else ds.Add(c);
+            }
+            return ds;
         }
 
         static double[] TT_DiemChung(Point3d p, List<TangQuet> tang, double heSo)
@@ -469,9 +487,10 @@ namespace TKPCCC
             DuLieuQuet dq = PhienThuyLuc.DuLieu;
             bool g1, g2;
             double[] n1 = TT_HoiNguon(ed, "Điểm nguồn cấp sprinkler (cụm van / chân trục)", dq.Tang, dq.HeSoMet, dq.Nguon, true, out g1);
+            List<double[]> them = g1 ? dq.NguonThem : TT_HoiNguonThem(ed, n1, dq.Tang, dq.HeSoMet);
             double[] n2 = TT_HoiNguon(ed, "Điểm nguồn mạch họng riêng", dq.Tang, dq.HeSoMet, dq.NguonHong, true, out g2);
-            PhienThuyLuc.DatNguon(n1, n2);
-            TT_In(ed, "NGUON", "nguon=" + TT_ChuDiem(n1) + " nguon_hong=" + TT_ChuDiem(n2));
+            PhienThuyLuc.DatNguon(n1, n2, them);
+            TT_In(ed, "NGUON", "nguon=" + TT_ChuDiem(n1) + " nguon_them=" + (them.Count == 0 ? "0" : string.Join(";", them.ConvertAll<string>(TT_ChuDiem).ToArray())) + " nguon_hong=" + TT_ChuDiem(n2));
             TT_InCanhBao(ed, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao, null);
         }
 

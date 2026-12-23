@@ -275,13 +275,18 @@ Kiem ($gk.Count -eq 0) "KHAC phien cua ban ve khac: PCCC_TT_GHIK khong ghi gi" (
 
 # ===== Lan 8: PCCC_TT_NGUON doi nguon ve giua ong chinh DN50 (10 m con 5 m) =====
 if (Can 'n') {
-$d10 = Chay 'n' (@('THU_TT_DUNG', 'C1', 'PCCC_TT_THUYLUC') + $moi1 + @('') + @('PCCC_TT_NGUON', '5000,0', '', 'PCCC_TT_THUYLUC') + $giu)
+$d10 = Chay 'n' (@('THU_TT_DUNG', 'C1', 'PCCC_TT_THUYLUC') + $moi1 + @('') + @('PCCC_TT_NGUON', '5000,0', '', '', 'PCCC_TT_THUYLUC') + $giu)
 $k = Dong $d10 'KQ'; $ng = Dong $d10 'NGUON'
 if ($k.Count -eq 2 -and $ng.Count -eq 1) {
   $n0 = Kq $k[0]; $n1 = Kq $k[1]
   Kiem ((Truong $ng[0] 'nguon') -eq '5.000,0.000@0' -and (Truong $ng[0] 'nguon_hong') -eq 'tu_chon') "N PCCC_TT_NGUON nhan diem" $ng[0]
   Kiem (@($n1.loi).Count -eq 0 -and (Gan $n1.qct $n0.qct 1e-9) -and (Gan ($n0.pnguon - $n1.pnguon) ($n0.qct * $n0.qct * 5 / (100 * $KT50)) 1e-6)) "N doi nguon: pnguon giam dung Q^2*5/(100*K_T DN50)" "$($n0.pnguon) -> $($n1.pnguon)"
 } else { Kiem $false "N" "co $($k.Count) dong KQ, $($ng.Count) dong NGUON (mong 2, 1)" }
+# nguon thu 2: PCCC_TT_THUYLUC hoi sau nguon da chi; Enter o PCCC_TT_NGUON giu ca hai; quet lai tu hop thoai (khung khong doi) giu ca hai
+$d13 = Chay 'n2' (@('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC') + $hai[0..11] + @('0,0', '5000,0', '', '', '') + @('THU_TT_DUNG', 'HOPTHOAI', 'PCCC_TT_THUYLUC', 'PCCC_TT_NGUON', '', ''))
+$q = Dong $d13 'QUET'; $ng = Dong $d13 'NGUON'
+Kiem ($q.Count -eq 2 -and (Truong $q[0] 'nguon_them') -eq '1' -and (Truong $q[1] 'nguon_them') -eq '1') "N2 nguon thu 2 giu khi quet lai tu hop thoai" ($q -join '; ')
+Kiem ($ng.Count -eq 1 -and (Truong $ng[0] 'nguon') -eq '0.000,0.000@0' -and (Truong $ng[0] 'nguon_them') -eq '5.000,0.000@0') "N2 PCCC_TT_NGUON Enter giu ca hai nguon" ($ng -join '; ')
 }
 
 # ===== Lan 9: AQ phep tinh 16 (01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md muc 7): dong dien nho trong cai_dat.json, chua co dong tu -> thieu; du -> so; ve bang hai lan khong nhan doi =====

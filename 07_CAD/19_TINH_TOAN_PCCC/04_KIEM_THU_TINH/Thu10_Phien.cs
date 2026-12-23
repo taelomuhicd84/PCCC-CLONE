@@ -23,7 +23,97 @@ public class Thu10_Phien
         BoKetQuaCu(k);
         NguonKVaoThuyetMinh(k);
         MoHinhNoiBang(k);
+        NguonNhanQuetLai(k);
+        ChiHong(k);
+        BomChonVaDienTich(k);
+        KieuSoDo(k);
+        KChuThich(k);
         Xoa();
+    }
+
+    static bool Co(List<string> ds, string con) { return ds.Exists(s => s.Contains(con)); }
+
+    // hộp thoại quét lại không hỏi nguồn, vùng: khung không đổi thì giữ, đổi thì bỏ; nhãn "Nhận là" chỉ sống trong một bản vẽ
+    static void NguonNhanQuetLai(ThuKiem k)
+    {
+        Xoa(); Mo("n.dwg");
+        double[] ng = { -5, 0, 0 }, ng2 = { 0, 0, 0 };
+        PhienThuyLuc.DatNguon(ng, null, new List<double[]> { ng2 });
+        PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { 0, 0 }, new double[] { 9, 0 }, new double[] { 9, 3 } }, 1);
+        k.Dung("P-N nguồn thêm vào dữ liệu quét, DongQuet, KqJson", PhienThuyLuc.DuLieu.NguonThem.Count == 1 && PhienThuyLuc.DongQuet().Contains(" nguon_them=1 "), PhienThuyLuc.DongQuet());
+        DuLieuQuet moi = Dq("n.dwg"); moi.Nguon = null;
+        k.Dung("P-N quét lại cùng khung: giữ nguồn, nguồn thêm, vùng", PhienThuyLuc.GiuNguonVung(moi) && moi.Nguon == ng && moi.NguonThem.Count == 1 && moi.NguonThem[0] == ng2 && moi.CachVung == "DaGiac" && moi.DaGiac.Count == 3 && moi.TangVung == 1);
+        PhienThuyLuc.TangNhap[1].GocX += 1;
+        moi = Dq("n.dwg"); moi.Nguon = null;
+        k.Dung("P-N đổi gốc tầng: bỏ nguồn, vùng và báo", !PhienThuyLuc.GiuNguonVung(moi) && moi.Nguon == null && moi.NguonThem.Count == 0 && moi.CachVung == "TuDong");
+        PhienThuyLuc.DatNguon(null, null, new List<double[]> { ng2 });
+        k.Dung("P-N nguồn tự chọn thì không có nguồn thêm", PhienThuyLuc.DuLieu.NguonThem.Count == 0);
+        PhienThuyLuc.DatNhan("L:ONG", "ong");
+        k.Dung("P-N cùng bản vẽ giữ nhãn", PhienThuyLuc.BatDauQuet(true) == PhienThuyLuc.DuLieu && PhienThuyLuc.Nhan.Count == 1 && PhienThuyLuc.DongQuet().Contains(" nhan=1 "));
+        k.Dung("P-N bản vẽ khác xoá nhãn", PhienThuyLuc.BatDauQuet(false) == null && PhienThuyLuc.Nhan.Count == 0);
+    }
+
+    // bản vẽ chỉ có tủ: không hỏi số liệu sprinkler; không có gì thì vẫn hỏi và chỉ chỗ sửa
+    static void ChiHong(ThuKiem k)
+    {
+        Xoa();
+        DuLieuQuet dq = DqDn("h.dwg", true); dq.Dau.Clear();
+        PhienThuyLuc.DatMoi(dq);
+        DatSo("TL_HONG_SO_TIA", "2");
+        List<string> loi = new List<string>();
+        ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, dq, null, null, loi);
+        k.Dung("P-H chỉ có tủ: không thiếu số nào của sprinkler", loi.Count == 0, string.Join(" | ", loi.ToArray()));
+        k.Dung("P-H chỉ có tủ: lưới không ô nào tô thiếu", !PhienThuyLuc.DsThamSo.Exists(t => t.Nguon == NguonSo.Thieu));
+        k.Dung("P-H DongQuet chi_hong=1 + cảnh báo nêu thẻ Số quét được", PhienThuyLuc.DongQuet().Contains(" chi_hong=1 ") && dq.CanhBao[0].Contains("chỉ tính họng nước") && dq.CanhBao[0].Contains("Số quét được"));
+        Xoa();
+        DuLieuQuet trong = Dq("h2.dwg"); trong.Dau.Clear(); trong.Doan.Clear();
+        PhienThuyLuc.DatMoi(trong);
+        ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, trong, null, null, loi = new List<string>());
+        k.Dung("P-H quét trống: cảnh báo ống rồi tới đầu phun, vẫn hỏi nhóm nguy cơ", trong.CanhBao[0].StartsWith("Không nhận được ống") && trong.CanhBao[1].StartsWith("Không nhận được đầu phun, tủ") && Co(loi, "(TL_NHOM)"));
+    }
+
+    static void BomChonVaDienTich(ThuKiem k)
+    {
+        Xoa(); Mo("b.dwg");
+        KetQuaMang kq = PhienThuyLuc.Tinh();
+        k.Dung("P-B ô bơm trống: để ChonBom tự chọn, không cảnh báo", double.IsNaN(PhienThuyLuc.DauVao.QBomChon) && double.IsNaN(PhienThuyLuc.DauVao.VBeChon) && !Co(kq.CanhBao, "không đủ"));
+        DatSo("TL_BOM_Q", "0,5"); DatSo("TL_BOM_H", "300"); DatSo("TL_BU_Q", "1"); DatSo("TL_BU_H", "90"); DatSo("TL_BE", "0,1");
+        kq = PhienThuyLuc.Tinh();
+        BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao);
+        k.Dung("P-B số chọn vào ChonBom", b.Q == 0.5 && b.H == 300 && b.QBu == 1 && b.HBu == 90 && b.VBe == 0.1);
+        k.Dung("P-B Q, bể nhỏ hơn tính ⇒ cảnh báo; H đủ ⇒ không", Co(kq.CanhBao, "(TL_BOM_Q)") && Co(kq.CanhBao, "(TL_BE)") && !Co(kq.CanhBao, "(TL_BOM_H)"), string.Join(" | ", kq.CanhBao.ToArray()));
+        double s = PhienThuyLuc.DauVao.Smin;
+        k.Dung("P-B diện tích thực trống = NaN", double.IsNaN(PhienThuyLuc.DauVao.SttThuc));
+        DatSo("TL_STT_THUC", "24"); PhienThuyLuc.Tinh();
+        k.So("P-B diện tích thực 24 m² vào DauVaoMang", PhienThuyLuc.DauVao.SttThuc, 24, 1e-12);
+        DatSo("TL_STT_THUC", SoVn.VietGon(s + 1, 2)); PhienThuyLuc.Tinh();
+        k.Dung("P-B diện tích thực ≥ S: bỏ qua + cảnh báo", double.IsNaN(PhienThuyLuc.DauVao.SttThuc) && Co(PhienThuyLuc.DauVao.CanhBaoVao, "TL_STT_THUC"));
+    }
+
+    static void KieuSoDo(ThuKiem k)
+    {
+        Xoa(); Mo("s.dwg");
+        double u, v, u2, v2;
+        PhienThuyLuc.PhepChieuSoDo().Chieu(1, 0, 0, out u, out v); PhepChieu.TrucDoDeu().Chieu(1, 0, 0, out u2, out v2);
+        double dz = PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo());
+        k.Dung("P-SD mặc định trục đo đều, chú thích ảnh theo kiểu", u == u2 && v == v2 && PhienThuyLuc.Tinh().So.ChuThichAnh.Contains("trục đo đều 30°/30°"));
+        DatSo("TL_SD_KIEU", "Trục đo xiên (góc α, hệ số k)");
+        PhienThuyLuc.PhepChieuSoDo().Chieu(1, 0, 0, out u, out v);
+        k.Dung("P-SD trục đo xiên: x nằm ngang, chú thích có góc", Math.Abs(v) < 1e-9 && Math.Abs(u - 1) < 1e-9 && PhienThuyLuc.Tinh().So.ChuThichAnh.Contains("trục đo xiên góc 45°"));
+        k.Dung("P-SD khoảng tách tầng theo phép chiếu đang chọn", Math.Abs(PhienThuyLuc.DzTang(PhienThuyLuc.PhepChieuSoDo()) - dz) > 1e-6);
+    }
+
+    // chú thích chung "K = 8.0" là gpm/psi^0,5, thành trị số điền sẵn của TL_K (xoá trống ô cũng về số này)
+    static void KChuThich(ThuKiem k)
+    {
+        Xoa();
+        DuLieuQuet dq = Dq("k.dwg");
+        ChuTho c = new ChuTho(); c.Tang = -1; c.Loai = "k_chung"; c.Chu = "ĐẦU PHUN SPRINKLER K = 8.0"; dq.Chu.Add(c);
+        KGhiChu.Gan(dq); PhienThuyLuc.DatMoi(dq);
+        ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_K");
+        k.Dung("P-K8 TL_K điền sẵn 8 gpm theo chú thích", t.GiaTri == "8" && t.GiaTriMacDinh == "8" && t.Nguon == NguonSo.BanVe, t.GiaTri + " " + t.Nguon);
+        List<string> loi = new List<string>();
+        k.So("P-K8 K dạng lõi", ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, dq, null, null, loi).KMacDinh, Bang7336.DoiK(8, "gpm"), 1e-9);
     }
 
     // mục 5.5: nhấp đoạn trên 3D ⇒ tô dòng bảng ĐOẠN — Net3.Ma (khoá nối) phải là nhãn KqDoan ("1-2"), Nhan giữ "DN.." để vẽ chữ (mục 5.2)
@@ -60,7 +150,7 @@ public class Thu10_Phien
         PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
         PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
         PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
-        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
+        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
     }
 
     // 2 tầng (sàn 0 và 3,6, tim ống 0): tầng 1 ống nguồn + ống đứng OD1 DN50; tầng 2 nhánh 2 × 3 đầu
