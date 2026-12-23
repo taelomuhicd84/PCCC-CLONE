@@ -55,7 +55,8 @@ namespace TKPCCC.TinhToan
     public class BangKq
     {
         public string Ten; public string[] Cot;
-        public List<string[]> Hang = new List<string[]>();
+        public bool HoSo;       // bảng theo khuôn hồ sơ nộp: ô đầu trống = gộp với ô trên; thuyết minh xếp theo thứ tự hồ sơ
+        public List<string[]> Hang = new List<string[]>();     // hàng ít ô hơn số cột: ô cuối trải hết các cột còn lại
         public List<MucDat> MucHang = new List<MucDat>();
         public void Them(MucDat muc, params string[] o) { Hang.Add(o); MucHang.Add(muc); }
     }

@@ -139,7 +139,7 @@ namespace TKPCCC
             return id;
         }
 
-        /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (xanh, vàng, đỏ nhạt như trang; ThongTin không tô); gắn XData dau.
+        /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (vàng, đỏ nhạt như trang; đạt, ThongTin không tô: bảng nộp nền trắng); gắn XData dau.
         /// Nền, chữ là màu thật: màu ACI in bằng monochrome.ctb ra đen hết, mất chữ của dòng kết luận.
         static ObjectId TT_VeBang(Database db, Transaction tr, BlockTableRecord ms, BangKq b, Point3d gocTrenTrai, double caoChu,
                                   ObjectId lop, Dictionary<string, string> dau)
@@ -171,8 +171,8 @@ namespace TKPCCC
                 for (int c = 0; c < nCot; c++)
                 {
                     string s = c < b.Cot.Length ? (b.Cot[c] ?? "") : "";
-                    t.Cells[1, c].TextString = s;
-                    doDai[c] = Math.Max(doDai[c], s.Length);
+                    t.Cells[1, c].TextString = s.Replace("\n", "\\P");
+                    foreach (string x in s.Split('\n')) doDai[c] = Math.Max(doDai[c], x.Length);
                 }
             Color chuDen = Color.FromRgb(0, 0, 0);
             for (int i = 0; i < b.Hang.Count; i++)
@@ -180,12 +180,12 @@ namespace TKPCCC
                 int r = 1 + coDau + i;
                 string[] h = b.Hang[i] ?? new string[0];
                 MucDat m = i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin;
-                Color nen = m == MucDat.Dat ? Color.FromRgb(198, 239, 206) : m == MucDat.CanhBao ? Color.FromRgb(255, 235, 156) : m == MucDat.KhongDat ? Color.FromRgb(255, 199, 206) : null;
+                Color nen = m == MucDat.CanhBao ? Color.FromRgb(255, 235, 156) : m == MucDat.KhongDat ? Color.FromRgb(255, 199, 206) : null;
                 for (int c = 0; c < nCot; c++)
                 {
                     string s = c < h.Length ? (h[c] ?? "") : "";
-                    t.Cells[r, c].TextString = s;
-                    doDai[c] = Math.Max(doDai[c], s.Length);
+                    t.Cells[r, c].TextString = s.Replace("\n", "\\P");
+                    if (h.Length == nCot || c < h.Length - 1) foreach (string x in s.Split('\n')) doDai[c] = Math.Max(doDai[c], x.Length); // ô trải nhiều cột tự xuống dòng
                     if (nen != null) { t.Cells[r, c].BackgroundColor = nen; t.Cells[r, c].ContentColor = chuDen; }
                 }
             }
@@ -196,8 +196,16 @@ namespace TKPCCC
                 {
                     t.Cells[r, c].TextStyleId = kieu;
                     t.Cells[r, c].TextHeight = r == 0 ? caoChu * 1.25 : caoChu;
-                    t.Cells[r, c].Alignment = r == 0 ? CellAlignment.MiddleCenter : CellAlignment.MiddleLeft;
+                    t.Cells[r, c].Alignment = r == 0 || b.HoSo && doDai[c] <= 24 ? CellAlignment.MiddleCenter : CellAlignment.MiddleLeft;
                 }
+            }
+            for (int i = 0, tren = 0; i < b.Hang.Count; i++)
+            {
+                int r0 = 1 + coDau, n = b.Hang[i] == null ? 0 : b.Hang[i].Length;
+                if (n > 0 && n < nCot) { t.MergeCells(CellRange.Create(t, r0 + i, n - 1, r0 + i, nCot - 1)); t.Cells[r0 + i, n - 1].Alignment = CellAlignment.MiddleLeft; }
+                if (!b.HoSo || n == 0) continue;
+                if (b.Hang[i][0] != "") tren = i;
+                if (i > tren && (i + 1 == b.Hang.Count || b.Hang[i + 1][0] != "")) t.MergeCells(CellRange.Create(t, r0 + tren, 0, r0 + i, 0));
             }
             int tieuDe = (b.Ten ?? "").Length;
             double tong = 0;
