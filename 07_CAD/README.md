@@ -47,7 +47,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │                        (sau này 02_KIEN_TRUC/, 03_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
 └─ 19_TINH_TOAN_PCCC/    DỰ ÁN CON tính toán PCCC (người dùng giao 01/12): luật riêng CLAUDE.md, tiến độ + nhật ký riêng 00_QUAN_LY_DU_AN/; 05 khung chung, 06–18 mỗi số một phép tính (bảng ở 19_TINH_TOAN_PCCC/README.md)
 ```
-Hạng mục tính năng ↔ trang palette: Quy trình vẽ = 06–08 + `09_PCCC/01` · Báo cháy = `09_PCCC/01` + `02` · Chữa cháy = `09_PCCC/03` · Thống kê = `09_PCCC/05` · Thư viện = 15 · Tiện ích = 10 · Lệnh, Cài đặt = 05.
+Hạng mục tính năng ↔ trang palette: Quy trình vẽ = 06–08 + `09_PCCC/01` · Báo cháy = `09_PCCC/01` + `02` · Chữa cháy = `09_PCCC/03` · Thống kê = `09_PCCC/05` · Tính PCCC = 19 · Thư viện = 15 · Tiện ích = 10 · Lệnh, Cài đặt = 05.
 
 ## Vẽ tự động chạy thế nào
 ```

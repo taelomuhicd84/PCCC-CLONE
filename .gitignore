@@ -36,6 +36,8 @@ plot.log
 07_CAD/TKPCCC.bundle/Contents/mau-thuyet-minh-pccc.md
 07_CAD/TKPCCC.bundle/Contents/MOD_dau_bao_khoi_khoang_dam.md
 07_CAD/TKPCCC.bundle/Contents/ong_nhanh_dn.json
+# ban chep tri thuc + du lieu 19_TINH_TOAN_PCCC do build.bat tao (review dot C, C5-1)
+07_CAD/TKPCCC.bundle/Contents/tinh_toan/
 
 # Ban quyen: khoa rieng KHONG BAO GIO vao repo (repo cong khai)
 *.pem
