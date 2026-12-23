@@ -329,7 +329,7 @@ $d13 = Chay 'p' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', 
 $q = Dong $d13 'QUET'; $k = Dong $d13 'KQ'; $sb = Dong $d13 'SODOBOM'
 if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
   $a = Kq $k[0]; $ve = [int](Truong $sb[0] 've')
-  Kiem ($ve -gt 200 -and (Truong $sb[0] 'xoa') -eq '0' -and (Truong $sb[0] 'ra') -eq '2' -and [double](Truong $sb[0] 'q') -ge $a.qct -and [int](Truong $sb[0] 'dn_hut') -ge [int](Truong $sb[0] 'dn_day')) "P PCCC_TT_SODOBOM ve so do 2 truc (TL_VE_BOM_SO_TRUC mac dinh), Q bom >= Q_CT" $sb[0]
+  Kiem ($ve -gt 200 -and (Truong $sb[0] 'xoa') -eq '0' -and (Truong $sb[0] 'ra') -eq '2' -and [double](Truong $sb[0] 'q') -ge $a.qct -and [int](Truong $sb[0] 'dn_hut') -ge [int](Truong $sb[0] 'dn_day')) "P PCCC_TT_SODOBOM ve so do 2 truc (ca\A.json khai 2), Q bom >= Q_CT" $sb[0]
   Kiem ([int](Truong $sb[1] 'xoa') -eq $ve -and [int](Truong $sb[1] 've') -eq $ve) "P ve lai: xoa het ban cu, ve lai du" $sb[1]
   Kiem ($q[1] -eq $q[0] -and (Kq $k[1]).qct -eq $a.qct) "P quet lai co so do nam trong khung: khong nhan net so do" "$($q[0]) / $($q[1])"
 } else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }

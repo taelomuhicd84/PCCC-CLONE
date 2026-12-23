@@ -226,7 +226,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<string> gc = new List<string>();
             gc.Add("Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.");
             gc.Add("DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9),");
-            gc.Add("ống đẩy không nhỏ hơn ống ra trục: kiểm lại.");
+            gc.Add("ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn DN100: kiểm lại.");
             gc.Add("DN đường xả, mồi nước, cấp nước bể, họng tiếp nước: trị số thường dùng, chưa tính: kiểm lại.");
             h.Viet(0, -126, "Ghi chú:");
             for (int i = 0; i < gc.Count; i++) h.Viet(0, -131 - 4.5 * i, (i == 2 ? "  " : "- ") + gc[i]);
