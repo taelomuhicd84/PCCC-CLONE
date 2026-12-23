@@ -129,17 +129,31 @@ public class Thu10_TrinhBay
     }
 
     // ba nhánh rẽ thẳng từ ống của vòng: đường chủ đạo đi hết cung tới nút n rồi quay lại trên chính cung đó khi đi nửa vòng
+    static KetQuaMang TinhCung(int dnGiua, out MangOng m)
+    {
+        DuLieuQuet q = new DuLieuQuet(); TangQuet t = new TangQuet(); t.Ten = "1"; t.CaoOng = 6; q.Tang.Add(t); double[] y = { 1.1, 4.1, 7.1 }; int[] dn = { 40, 32, 25 };
+        Nhanh(q, 9, 1, y, dn); Nhanh(q, 6, 1, new double[] { 1.1, 4.1, 7.1, 10.1 }, new int[] { 40, 32, 25, 25 }); Nhanh(q, 3, 1, y, dn); Ong(q, 9, 0, 6, 0, 80); Ong(q, 6, 0, 3, 0, dnGiua);
+        Ong(q, 3, 0, -10, 0, 80); Ong(q, -10, 0, -10, -30, 80); Ong(q, -10, -30, 30, -30, 80); Ong(q, 30, -30, 30, 0, 65); Ong(q, 30, 0, 9, 0, 80); Ong(q, -5, -30, -5, -35, 80); q.Nguon = new double[] { -5, -35, 0 };
+        return Tinh(q, Dv(), out m);
+    }
     static void Cung(ThuKiem k)
     {
-        DuLieuQuet q = new DuLieuQuet(); TangQuet t = new TangQuet(); t.Ten = "1"; t.CaoOng = 6; q.Tang.Add(t); MangOng m; double[] y = { 1.1, 4.1, 7.1 }; int[] dn = { 40, 32, 25 };
-        Nhanh(q, 9, 1, y, dn); Nhanh(q, 6, 1, new double[] { 1.1, 4.1, 7.1, 10.1 }, new int[] { 40, 32, 25, 25 }); Nhanh(q, 3, 1, y, dn); Ong(q, 9, 0, 6, 0, 80); Ong(q, 6, 0, 3, 0, 80);
-        Ong(q, 3, 0, -10, 0, 80); Ong(q, -10, 0, -10, -30, 80); Ong(q, -10, -30, 30, -30, 80); Ong(q, 30, -30, 30, 0, 65); Ong(q, 30, 0, 9, 0, 80); Ong(q, -5, -30, -5, -35, 80); q.Nguon = new double[] { -5, -35, 0 };
-        KetQuaMang kq = Tinh(q, Dv(), out m); BangKq b = Bang(kq, 1); string[] cd = Cot(b, 3, " ").Split(' '); string s = Het(b);
+        MangOng m; KetQuaMang kq = TinhCung(80, out m); BangKq b = Bang(kq, 1); string[] cd = Cot(b, 3, " ").Split(' '); string s = Het(b);
         k.Dung("TB cung: có hai lần đi qua cùng nút", kq.CachGiai == "b212" && kq.Doan.Exists(delegate(KqDoan d) { return d.Nhan.EndsWith("/2"); }), kq.CachGiai);
         k.Chu("TB cung: đủ N đầu", cd[cd.Length - 1], kq.N.ToString()); k.Chua("TB cung: nước từ phía kia của ống chính không tính vào nhánh", s, "phía kia của ống chính");
         HashSet<string> chu = new HashSet<string>(); foreach (KqNut n in kq.Nut) if (char.IsLetter(n.Nhan[0])) chu.Add(n.Nhan);
         bool lien = true; for (int i = 0; i < chu.Count; i++) lien &= chu.Contains(((char)('A' + i)).ToString());
         k.Dung("TB cung: chữ cái liên tục", lien, string.Join(" ", new List<string>(chu).ToArray()));
+
+        // cung đổi cỡ giữa chừng: bảng dừng ở nút đã qua, áp ở đó khác lần trước
+        kq = TinhCung(65, out m); b = Bang(kq, 1); Dictionary<string, string> ap = new Dictionary<string, string>(); string lech = "";
+        foreach (string[] h in b.Hang) foreach (string o in h) foreach (string x in o.Split('\n'))
+                {
+                    string[] c = x.Split(new string[] { " = " }, StringSplitOptions.None); string cu;
+                    if (c.Length != 2 || c[0][0] != 'P' || c[0].Contains("-")) continue;
+                    if (ap.TryGetValue(c[0], out cu) && cu != c[1]) lech += c[0] + ": " + cu + " / " + c[1] + "; "; ap[c[0]] = c[1];
+                }
+        k.Dung("TB cung: nút đi qua lần hai có dấu ′, một tên một áp suất", lech == "" && Het(b).Contains("′ = "), lech);
     }
 
     static void HongRieng(ThuKiem k)

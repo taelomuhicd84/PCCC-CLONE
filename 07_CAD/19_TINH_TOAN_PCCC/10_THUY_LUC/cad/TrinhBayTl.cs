@@ -592,6 +592,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 gom.TryGetValue(s, out k); gom[s] = k + 1;
             }
+            // tên hiện trong bảng: nửa vòng quay lại nút đã qua thì áp ở đó khác lần trước ⇒ thêm dấu ′
+            List<string> hien = new List<string> { dau }; foreach (KqDoan d in cd) { string t = NutGan(d); while (hien.Contains(t)) t += "′"; hien.Add(t); }
             Func<string, List<KqDoan>> nhap = delegate(string g) { return kq.Doan.FindAll(delegate(KqDoan x) { return !x.VeBom && !LaAo(m, x) && x.DuongVong == 0 && !string.IsNullOrEmpty(x.Nhan) && NutGan(x) == g && !cd.Contains(x); }); };
             // nhập vào bằng ống to như ống chính = phía kia của ống chính, không phải một nhánh
             Func<KqDoan, KqDoan, KqDoan, bool> laNhanh = delegate(KqDoan x, KqDoan truoc, KqDoan sau) { return qua.ContainsKey(x) && !(x.Dn > truoc.Dn && x.Dn >= sau.Dn); };
@@ -602,14 +604,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i + 1 < cd.Count; i++) if (!giuaNua(i) && nut[NutGan(cd[i])].Loai != LoaiNut.DauPhun && nhap(NutGan(cd[i])).Exists(delegate(KqDoan x) { return laNhanh(x, cd[i], cd[i + 1]); })) cuoiNhanh = i;
             for (int i = 0; i < het.Count; i++)
             {
-                KqDoan d = het[i], e = d; string xa = NutXa(d), gc = d.GhiChu; double L = d.L, dp = d.DeltaP, dz = d.DeltaZ; int k;
+                KqDoan d = het[i], e = d; string xa = NutXa(d), xaH = d.VeBom ? xa : hien[i], gc = d.GhiChu; double L = d.L, dp = d.DeltaP, dz = d.DeltaZ; int k;
                 if (d.VeBom) dem = kq.N; else if (gom.TryGetValue(xa, out k)) { dem += k; gom.Remove(xa); }
                 while (i + 1 < het.Count && !d.VeBom && !het[i + 1].VeBom && CungOng(d, het[i + 1]) && nut[NutXa(het[i + 1])].Loai != LoaiNut.DauPhun)
                 {
                     e = het[++i]; L += e.L; dp += e.DeltaP; dz += e.DeltaZ;
                     if (!gc.Contains(e.GhiChu)) gc += (gc == "" ? "" : "; ") + e.GhiChu;
                 }
-                string gan = NutGan(e), doan = xa + "-" + gan; KqDoan sau = i + 1 < het.Count ? het[i + 1] : null;
+                string gan = NutGan(e), ganH = e.VeBom ? gan : hien[i + 1], doan = xaH + "-" + ganH; KqDoan sau = i + 1 < het.Count ? het[i + 1] : null;
                 bool dauPhun = nut.ContainsKey(xa) && nut[xa].Loai == LoaiNut.DauPhun, ganDau = !d.VeBom && nut[gan].Loai == LoaiNut.DauPhun;
                 string cot0 = trongI ? "I" : i <= cuoiNhanh ? LaMa(nhanh + 1) : d.VeBom ? "Về bơm" : "Ống cấp";
 
@@ -619,7 +621,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 else if (sau.VeBom)
                 {
                     if (kq.QNguon - d.Q > 1e-6) kh.Add("Nước vào mạng ở nhiều chỗ từ một ống góp: tổng lưu lượng Q = " + V(kq.QNguon, 3) + " l/s");
-                    if (sau.PDau < pg - 1e-6) kh.Add("Đường họng nước quyết định cột áp bơm: từ đây tính theo áp suất của đường họng P" + gan + " = " + V(sau.PDau, 5) + " MPa");
+                    if (sau.PDau < pg - 1e-6) kh.Add("Đường họng nước quyết định cột áp bơm: từ đây tính theo áp suất của đường họng P" + ganH + " = " + V(sau.PDau, 5) + " MPa");
                 }
                 else
                 {
@@ -640,28 +642,28 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (trongI && !ganDau)
                         {
                             string qi = "Q" + doan + (qn > 0 ? " + Q phía bên kia (" + soDau + " đầu phun) = " + V(d.Q, 3) + " + " + V(qn, 3) : ""); double q = d.Q + qn;
-                            kh.Add("Nhánh I: QI = " + qi + " = " + V(q, 3) + " l/s; đặc tính thủy lực Bp1 = QI²/P" + gan + " = " + So0(q * q / pg));
+                            kh.Add("Nhánh I: QI = " + qi + " = " + V(q, 3) + " l/s; đặc tính thủy lực Bp1 = QI²/P" + ganH + " = " + So0(q * q / pg));
                         }
                         else if (qn > 0)
                         {
                             nhanh++; string n = LaMa(nhanh);
-                            kh.Add("Nhánh " + n + " (" + soDau + " đầu phun): Q" + n + " = √(Bp" + nhanh + "·P" + gan + ") = " + V(qn, 3) + " l/s; đặc tính thủy lực Bp" + nhanh + " = Q" + n + "²/P" + gan + " = " + So0(qn * qn / pg));
+                            kh.Add("Nhánh " + n + " (" + soDau + " đầu phun): Q" + n + " = √(Bp" + nhanh + "·P" + ganH + ") = " + V(qn, 3) + " l/s; đặc tính thủy lực Bp" + nhanh + " = Q" + n + "²/P" + ganH + " = " + So0(qn * qn / pg));
                         }
                         if (qc > 0) kh.Add("Nước từ phía kia của ống chính (" + dauKia + " đầu phun): Q = " + V(qc, 3) + " l/s");
                         if (qk > 1e-9) kh.Add(Math.Abs(qk - kq.QVT) < 1e-6 ? "Lưu lượng họng nước vách tường QVT = " + V(qk, 3) + " l/s" : "Nước từ đường ống khác của mạng: Q = " + V(qk, 3) + " l/s");
                         qg += qn + qc + qk;
-                        if (kh.Count > 0 && qn + qc + qk > 0 && !(trongI && qc + qk == 0)) kh.Add("Tổng lưu lượng tại nút " + gan + ": q" + gan + " = " + V(qg, 3) + " l/s");
-                        if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng");
+                        if (kh.Count > 0 && qn + qc + qk > 0 && !(trongI && qc + qk == 0)) kh.Add("Tổng lưu lượng tại nút " + ganH + ": q" + ganH + " = " + V(qg, 3) + " l/s");
+                        if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng" + (hien.Exists(delegate(string t) { return t.EndsWith("′"); }) ? " (dấu ′: nút đã qua, áp tính lại theo nửa vòng này)" : ""));
                         else if (qg - sau.Q > 1e-6) kh.Add("Nước chia theo nhiều đường của mạng (cân bằng nút): đường này " + V(sau.Q, 3) + " l/s");
                     }
                     if (sau.PDau - pg > 1e-6) { kh.Add("Lấy áp suất lớn hơn: đường đầu phun " + V(pg, 5) + ", đường họng nước " + V(sau.PDau, 5) + " MPa (" + T + "B.2.11.3)"); pg = sau.PDau; }
                 }
-                if (kh.Count > 0) kh[0] = "Cân bằng lưu lượng tại nút " + gan + ": áp suất P" + gan + " = " + V(pg, 5) + " MPa\n" + kh[0];
+                if (kh.Count > 0) kh[0] = "Cân bằng lưu lượng tại nút " + ganH + ": áp suất P" + ganH + " = " + V(pg, 5) + " MPa\n" + kh[0];
 
-                string q0 = d.VeBom ? "" : "q" + xa + " = " + V(dauPhun ? nut[xa].QDau : qTai, 3) + "\n";
+                string q0 = d.VeBom ? "" : "q" + xaH + " = " + V(dauPhun ? nut[xa].QDau : qTai, 3) + "\n";
                 b.Them(QuaNhanh(d) ? MucDat.KhongDat : MucDat.ThongTin, cot0 == cot0Truoc ? "" : cot0, doan, q0 + "Q" + doan + " = " + V(d.Q, 3), kq.ChiHong ? "" : dem.ToString(),
                     d.Dn.ToString(), G(d.D, 1), V(d.V, 3), G(L, 3), !double.IsNaN(d.Kt) ? So0(d.Kt) : "A = " + G(d.A, 7),
-                    "P" + xa + " = " + V(d.PDau, 5) + "\nP" + doan + " = " + V(dp, 5) + (Math.Abs(dz) > 5e-6 ? "\nΔZ = " + V(dz, 5) : "") + (kh.Count > 0 || sau == null || sau.VeBom && !d.VeBom ? "\nP" + gan + " = " + V(e.PCuoi, 5) : ""), gc);
+                    "P" + xaH + " = " + V(d.PDau, 5) + "\nP" + doan + " = " + V(dp, 5) + (Math.Abs(dz) > 5e-6 ? "\nΔZ = " + V(dz, 5) : "") + (kh.Count > 0 || sau == null || sau.VeBom && !d.VeBom ? "\nP" + ganH + " = " + V(e.PCuoi, 5) : ""), gc);
                 if (kh.Count > 0) b.Them(MucDat.ThongTin, "", string.Join("\n", kh.ToArray()));
                 cot0Truoc = cot0; qTai = qg; if (!d.VeBom && !ganDau) trongI = false;
             }
