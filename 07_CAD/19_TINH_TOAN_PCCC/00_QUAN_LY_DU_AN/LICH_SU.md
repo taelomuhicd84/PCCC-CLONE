@@ -288,3 +288,13 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
 - Bộ quét loạt báo lệch 107 + 159 lượt ở loại `nt`: không phải lỗi mã, bất biến cũ hết đúng sau D3. Thay bất biến, chạy lại 0 lệch (2 369 lưới chung / giải mạng, 2 081 lưới mạch họng riêng ½ Q).
 - C5-3 chọn sửa chữ: bảng tầng nhập ở cửa sổ chưa gắn với bản vẽ nào trước lần quét đầu, lấy nó làm mặc định cho lệnh có thể áp khung tầng của bản vẽ khác.
 - Test tổng (log `%TEMP%\tt_test_tong_2212g`): build OK; `thu_tinh_toan` 1927 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua. `thu_gui` lần 1 một LOI (lần gọi đếm qua MCP trả rỗng, chập chờn như hôm trước), chạy lại TAT CA DAT (28).
+
+## 2026-12-23 (máy ADMIN) — 13/01 cột áp quạt hút khói: bảng tính Excel theo mẫu người dùng
+- Người dùng giao: lập hạng mục tính cột áp trong hạng mục hút khói, bảng Excel giữ nguyên công thức và hình thức như file mẫu gửi kèm; plugin làm sau.
+- Làm: `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/BANG_TINH_COT_AP_QUAT.xlsx`, sửa thẳng XML của mẫu (thư viện `openpyxl` làm mất 6 ô chữ công thức). Khác mẫu 5 chỗ, ghi ở `README.md` cùng thư mục.
+- Kiểm: 135 công thức trùng mẫu, Excel tính lại không lỗi, U44 = 495,08 Pa trùng số tính độc lập; đổi ô nhập thì kết quả đổi đúng; in A4 ra 2 trang (mẫu ở 66 % ra 4 trang; 59 % là mức lớn nhất còn vừa).
+- Hai agent soát độc lập (so gói file với mẫu; tính lại và soát README): file không lệch mẫu ngoài 5 chỗ đã khai, README sửa theo 5 góp ý. Không chạy `chay_thu`, `thu_mcp` vì không sửa mã.
+- Không sửa lỗi của mẫu (người dùng dặn giữ nguyên công thức): 8 chỗ cần chốt ghi ở `README.md` cùng thư mục.
+- Cùng ngày, người dùng chọn "Sửa lỗi mẫu": sửa ngay trong bảng Excel (danh sách ở `README.md` cùng thư mục; bản y mẫu ở commit `19b394f`). Tổng 495,08 thành 499,30 Pa; thêm 3 dòng
+  phụ kiện theo CT 30, số lượng để 0 chờ người dùng điền. Kiểm: 167 công thức không ô lỗi; so từng ô với bản trước chỉ khác chỗ định sửa; ba ca thử khớp số tính riêng; in vẫn 2 trang.
+- Agent soát chỉ ra 5 bẫy nhập liệu làm thiếu cột áp mà không báo (G33 không theo G32, phụ kiện thiếu Co, đổi cỡ ống, chèn dòng dưới cùng, U49 là chữ); đã bịt và thử từng ca trong Excel.
