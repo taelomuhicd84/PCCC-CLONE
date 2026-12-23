@@ -731,6 +731,35 @@ mốc A ⇒ C ⇒ D ⇒ B ⇒ E) rồi làm mốc CHƯA XONG đầu tiên ở "S
   Bỏ `HopBocCot` thì hành lang tây Hoàng Gia T3, T4 thành một vùng 25,10 (người dùng đã duyệt: hộp PCCC là tường) nhưng trường học THÊM vùng giả 45,51 m² ở (286843..298083, 38972..54222): phải hết trước khi vào cây.
   Đang ở VÒNG SỬA CUỐI, ngoài cây: đề bài `moc_D4/c1s/brief_sua.md`, lượt phá `c1s/brief_pha.md`. **Bàn giao đủ, phiên mới chỉ cần đọc `12_KET_QUA/KHOI_CUNG_12_12/moc_D4/ban_giao_2.md`.** Còn CHẶN sau vòng này thì dừng, hỏi người dùng.
   Đóng mốc D xong làm `moc_D4/T3_thieu_vung.md` trước mục (2) ở dưới.
+(i) 22/12 ~22:15, người dùng xem ảnh Hoàng Gia T3 rồi giao thẳng (thắng thứ tự cũ "xong mốc D mới sửa T3"): hai góc so le "1 vùng hết đi"; vùng 6 (KHO) phải theo mặt tường, khoét hộp kỹ thuật;
+hành lang không được tách vùng riêng; rải thử theo tiêu chuẩn cho xem; gom mọi train báo cháy về MỘT skill và plugin. Lời + cách hiểu: 9 (g) `phong_vung.md`, hai dòng 22/12 ~22:00.
+- Thước mới (AutoCAD thật): `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/do_tang.py <thư mục DLL> T3 T4 T5` so vùng máy với 68 + 50 đầu báo kỹ sư đã tự đặt. Mốc c1: T3 đúng 12/20 phòng, 16 đầu ngoài vùng; T4 12/17, 12 đầu.
+  `cong17.sh` = cổng 17 tầng + danh sách vùng đổi. Cả hai giữ khoá "một accoreconsole" (`acad1.ps1`, `khoa.ps1`).
+- Kết quả tới 23:45 (AutoCAD thật; mỗi bản riêng trên gốc c1, đều giữ duyệt 5/5, người dùng duyệt 72/72). Bản nộp: `moc_T3/<tên>/bao_cao.md`.
+  `rai`: rải thử T3 trên 20 vùng đúng vẽ tay: 32 đầu nhiệt, 20/20 vùng đạt TCVN 7568-14 (`rai/kiem_rai.py`); ảnh `rai/rai_sau.png` đã gửi người dùng 23:36, chờ ý kiến. Sửa đầu lẻ sát tường, hàng hụt, số dim đè.
+  `hop`: hành lang T3 72,82, T4 73,02, mỗi tầng MỘT vùng, lòng hộp ra khỏi vùng; mã `HopDac.cs` 260 dòng, ngưỡng lòng hộp ≤ 0,65 × 0,87 m chỉnh theo 17 tầng (người phá phải thử hai phía).
+  T5 49,10 + 19,02 thành 71,18: chấp nhận, vì bản PDF của kỹ sư là hành lang 34,6 + sảnh 34,8, bản cũ cắt sai chỗ. T4 sân thượng 146,44 thành 155,48: không mái, kỹ sư không đặt đầu báo; máy chưa biết chỗ nào có mái, ghi nợ.
+  `nhan`: KHO T3 3,06 m², 6 đỉnh, khoét ô kỹ thuật (đúng vùng 6 người dùng chỉ); KHO T1 3,00; chữ đọc theo hộp chữ thay điểm chèn. `net`: phòng 17 và 28,58 có vùng, góc kính cong.
+  `goc`: 22,6; 27,6 một vùng, hành lang karaoke SV liền. `c1s` CHỐT 23/12 00:05 (`V4/c1s/snap/33_chot3d.cs`, báo cáo `moc_D4/c1s/`): 0 nhà hồi quy so cuoi7 (chạy chéo 1.499 / 1.786; cuoi7 1.327), hết lỗi karaoke SV T1;
+  AutoCAD thật 5/5, 115/115, 72/72. CÒN một vùng MỚI so cuoi7: trường học 33,76 m² ở (286843, 51172), hành lang hở trước phòng HỌC PHẨM; bản `goc` làm plugin tự loại nó, bản ghép phải KHÔNG còn vùng này (so bằng `so_vung.py cuoi7 <nhãn>`).
+  `gom`: nháp skill `tkpccc-bao-chay`, `luat_hien_hanh.md`, danh sách chỗ trỏ tên cũ; CHƯA chép vào repo, nhãn [CHỜ GHÉP] gỡ khi mã vào cây.
+- GHÉP XONG 23/12 00:20 (`moc_T3/gop/bao_cao.md`, `cay.diff` áp vào cây bằng `patch -p1 --binary`, DLL `C:/TKPCCC_THU/moc_T3/gop`), AutoCAD thật: T3 20/20 phòng, T4 17/17, T5 4/4, 0 đầu báo của kỹ sư nằm ngoài vùng;
+  hành lang 72,82 / 73,02 m² mỗi tầng một vùng; KHO 3,06; duyệt 5/5, 72/72, giữ 113/115 (hai ca phòng 16,4 nay tới đúng mặt kính, đáp án cũ do máy chụp); so cuoi7 không vùng giả mới, vùng 33,76 trường học đã hết đúng lý do.
+  Đã có trong bản này: khối cứng là MẶC ĐỊNH (`cach_vung` = `cu` để quay về), dòng `ten_khong_vung`. Ảnh rải bằng vùng máy tự nhận `gop/T3_rai.png` đã gửi người dùng 00:25.
+  Nợ: ca BB (sảnh mở hết bề ngang ra hành lang bị `nhap_dai` nhập lại), ba vùng trường học sai như cũ (278,83; 15,23; 166,03), trường học dựng chậm gấp đôi (6,1 s), 10 nhà thử P13a kém.
+- TÌM LỖI XONG 23/12 03:30 (620 hình thử, AutoCAD thật; `gop/bac_bo.md`, `gop/pha1_ca.json`, `pha2_ca.json`): hai lỗi CHẶN, đều ở lệnh ĐO DIỆN TÍCH, không ở rải: (P2-1) bấm điểm ở bản vẽ có vật cách hơn 240 m thì báo lỗi oan (Hoàng Anh 2 T1 9/9 lần bấm);
+  (P2-2) `PCCC_DIENTICH` tách ở vách lửng, trái lời "Mặc định gộp đi". Bộ test cũ chạy trên bản ghép lộ thêm: WC 3,6 m² của `TESTVUNGGIANPHONG.dwg` thành vùng; một mảnh 2,0 m² ở ca `kcrv`.
+- `rai2` XONG: hành lang dưới T3 một dãy 2475 - 4950 - 4950 - 2475 chạy suốt qua ngã ba; hành lang T5 một dãy ba đầu; mọi vùng T2–T5 ĐẠT, số đầu không tăng (`moc_T3/rai2/`, chỉ đổi `Rai.cs`). Karaoke 123 T1 hành lang vòng 116,83 m² rải 8 đầu khói thay 7 (ô góc thuộc đoạn dài nhất, luật 30/11): nhận.
+- MÁY SẬP 23/12 04:57 (màn hình xanh `0xEF`, hết RAM), workflow `wf_633e65a1-dcb` dừng giữa chừng; mã đang sửa còn nguyên trên đĩa. Gốc đã tái hiện: `accoreconsole` hết kịch bản mà còn đứng ở chỗ hỏi điểm
+  thì kêu bíp liên tục, mỗi tiếng bíp `taskhostw` (âm thanh hệ thống) mở một luồng, 12 giây = 35.000 luồng, 2,4 GB. Trước MỌI đợt chạy accoreconsole: bật nền `moc_T3/canh_may.ps1` (tắt accoreconsole thử khi
+  `taskhostw` > 1500 luồng hoặc RAM trống < 1,2 GB; đã thử, tắt sau 2,8 giây). Bản dùng chung cho repo `07_CAD/04_KIEM_THU/canh_may.ps1` do agent `thu` viết, vào cây cùng `chay_thu.diff`.
+- CHẠY TIẾP từ 23/12 09:40: workflow `wf_bc604aaa-86d`, phần dở và luật chạy AutoCAD ở `moc_T3/tiep.md`; lại bị ngắt thì mở agent mới với đúng tệp đó + đề bài dưới đây.
+- Việc của workflow này (lượt đầu `wf_633e65a1-dcb` 03:42, nay `wf_bc604aaa-86d`): vòng sửa DUY NHẤT `moc_T3/chot/` (đề bài `chot/de_bai.md`, mục A1–A9, B1–B5), bộ test mặc định mới `moc_T3/thu/`, rồi một người phá hẹp (`chot/pha3_ca.json`). Còn CHẶN thì dừng, hỏi người dùng. CHƯA áp gì vào cây mã.
+- VIỆC KẾ sau khi `gop` nộp: (1) hai agent phá + tự bác bỏ theo `moc_D4/c1s/brief_pha.md` trên bản ghép (thêm: hốc tường thật bị coi là hộp, vách kính, chữ tên); (2) `cad-lap-trinh` áp `gop/cay.diff` vào cây, ca thử vào `chay_thu.ps1`
+  (đặt `{"cach_vung":"cu"}` trong `cai_dat.json` của bộ test cho ca cũ), `chay_thu.ps1` chỉ còn 5 lỗi cũ, `thu_mcp.ps1` đạt; (3) `cad-review`; (4) ảnh rải thử T3, T4 bằng vùng máy tự nhận gửi người dùng;
+  (5) chép skill + `luat_hien_hanh.md`, xoá `tkpccc-chon-vung`, sửa chỗ trỏ theo `gom/thay_tham_chieu.md`; (6) khép mốc D + B.
+- Câu để hỏi người dùng kèm ảnh, chưa hỏi: hành lang vòng quanh khối phòng (Hoàng Yến, karaoke HA1) giữ nhiều vùng như bản đã duyệt hay một vùng; hai đoạn hành lang có bậc hoặc chữ tên ở giữa; ô thông tầng 61,78 m² karaoke 123 T2.
+
 - VIỆC KẾ (22/12 ~17:50; đọc các mục trên trước):
   (0) CHỜ NGƯỜI DÙNG: đóng mốc D hay sửa thêm một vòng (đã hỏi 17:28 và ~17:50; đề xuất: sửa thêm, vì hai lỗi ở (g) là do bản vá). KHÔNG sửa mã khối cứng trước khi có câu trả lời.
   "Sửa thêm" ⇒ 1. workflow 2 agent làm NGOÀI cây, mỗi agent một cách: vá tiếp (`wdc` + A + B, C của `lay_thu8.cs`) và cách (k); chấm cùng bộ đo dưới. 2. Chọn một, `cad-lap-trinh` ghi luật rồi viết vào mã, thêm ca BA, BB (`rv3/ca_BA.json`, `ca_BB.json`) + ca cho A, B, C.

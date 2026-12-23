@@ -132,6 +132,12 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
          vậy nên tại vị trí đó bạn phải mặc định là như tường á, tường nối thẳng qua nhau luôn và bỏ trống vùng hộp chữa cháy đó." ⇒ HỘP PCCC LÀ TƯỜNG: miệng hộp khép thẳng
          theo mặt tường, trong hộp không vùng và không thuộc phòng hay hành lang; góc hộp KHÔNG bắc cầu ra phòng, ra hành lang. Nhận theo hình (hốc nông sát tường hoặc bọc cột),
          chữ "PCCC" chỉ là gợi ý. Thắng ngoại lệ HỘP BỌC CỘT ở điều 1 dưới đây (mã CHƯA, đang làm ở vòng sửa 4).
+       - 22/12 ~22:00 (ảnh `hoi_so_le`: hai góc chữ L so le, A hở 1,2 m lệch 0,9 m; B hở 3,0 m lệch 0,6 m; C phòng ngủ 3,3 × 5 m có WC và hộp gen ở hai góc chéo): "1 vùng hết đi."
+         ⇒ hai góc chữ L lệch nhau quá 0,35 m là MỘT vùng, lối rộng hay hẹp cũng vậy; chỉ còn hình `n2` (lệch 0,3 m, gần như thẳng hàng) là "hai vùng" (mã CHƯA).
+       - 22/12 ~22:00 (Hoàng Gia T3, ảnh `T3_ly_do_thieu`; vùng 6 = phòng KHO): "Bạn hãy xem vùng 6 ở phiên trước nó chưa chuẩn (chưa đi theo đường tường, có hộp kỹ thuật lòi mà). Các vùng
+         hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha." ⇒ (1) vùng đi sát mặt tường, KHOÉT hộp kỹ thuật (ô dấu X) và hộp PCCC lấn vào góc phòng: hộp kỹ thuật, hộp gen cũng là
+         TƯỜNG như hộp PCCC; (2) hành lang nối hành lang không qua cửa, không qua tường là MỘT vùng `PCCC_VUNG`, kể cả chữ L, T, Z (thay phần "tách đoạn thẳng" của mục 8 (b) ở bước VẼ VÙNG);
+         đoạn thẳng chỉ cắt lúc RẢI, mỗi đoạn một hàng giữa bề rộng (`LuoiTach`). Hành lang mở ra sảnh rộng hơn, cửa ngang hành lang: vẫn tách như trước (mã CHƯA).
        CÁCH MÁY HIỂU (ghép các lời trên; người dùng xác nhận 22/12 tối, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
        trống thì theo 01/12 và 15/12 (gộp). Người dùng nói khác thì đổi điều 2 dưới đây.
        MÁY NHẬN HÌNH (mọi trị số dưới đây do MÁY đặt, đổi được khi có bản mẫu; mã `DungCau`). Mặc định là KHÉP, chỉ nhận ra MỘT hình để gộp:
