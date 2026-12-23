@@ -55,6 +55,8 @@ namespace TKPCCC.ThuTinh
                             ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KDAU o={0:0.0},{1:0.0} nguon={2} k={3:F6}", d.X, d.Y, d.NguonK == "" ? "mac_dinh" : d.NguonK, d.K));
                     return;
                 }
+                if (ca == "NDKHONG") { PhienThuyLuc.DatNhan("K:ZZ_DAU", "khong"); return; }
+                if (ca == "NDIN") { InNhanDang(ed); return; }
                 if (ca == "TRANGTHAI")
                 {
                     ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon
@@ -108,6 +110,7 @@ namespace TKPCCC.ThuTinh
                         case "D": CaD(); break;
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
+                        case "ND": CaNd(); break;
                         case "AQ": CaAcQuy(); break;
                         case "AQM": CaAcQuyMet(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -126,7 +129,7 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
             PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
             PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
-            PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
+            PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
             PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
         }
 
@@ -431,6 +434,74 @@ namespace TKPCCC.ThuTinh
             MText m = new MText();
             m.Location = new Point3d(x, y, 0); m.TextHeight = 250; m.Width = khung; m.Contents = t; m.Layer = "0";
             Them(m);
+        }
+
+        // ND = bản vẽ kiểu người dùng: block tên vô nghĩa, hình cách điểm chèn hàng trăm mét, chèn xoay + lật; nhánh trên layer DN, ống chính layer 0 cùng màu; đám mây
+        // khoanh vùng; tủ kèm vòng tầm phủ 40 m; trục đứng "100"; bảng chú thích là một block chứa block mẫu + chữ; chữ DN là MText khung rộng, xoay, hai dòng
+        void CaNd()
+        {
+            const double X = 500000, Y = 80000;
+            Net("0", 240, false, 0, 0, 0, 12000); Net("0", 240, false, 0, 0, -20000, 0);
+            ObjectId dau = KhoiVe("ZZ_DAU", new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 150), new Line(new Point3d(X - 150, Y, 0), new Point3d(X + 150, Y, 0)), ChuVe("SP", X + 400, Y));
+            ObjectId tu = KhoiVe("ZZ_TU", new Line(new Point3d(X - 600, Y - 200, 0), new Point3d(X + 600, Y + 200, 0)), new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 40000));
+            ObjectId dung = KhoiVe("100", new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 78), new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 71));
+            for (int i = 0; i < 4; i++)
+            {
+                Net("$.2.9DN25", 240, false, 0, 3000 * i, 9000, 3000 * i);
+                for (int k = 1; k <= 3; k++) DatTam(dau, X, Y, 3000 * k, 3000 * i, k == 2 ? -1.5 : 1.5, i * Math.PI / 2);
+            }
+            Polyline may = Net("$.2.9DN25", 240, true, 2000, -1000, 5000, -1000, 8000, -1000, 8000, 1000, 8000, 4000, 5000, 4000, 2000, 4000, 2000, 1000);
+            for (int i = 0; i < may.NumberOfVertices; i++) may.SetBulgeAt(i, 0.5);
+            DatTam(tu, X, Y, -10000, 200, 1, 0); DatTam(dung, X, Y, -20000, 0, 1, 0);
+            MText m = new MText(); m.Location = new Point3d(-300, 5000, 0); m.TextHeight = 250; m.Width = 9000; m.Rotation = Math.PI / 2; m.Contents = "DN80"; m.Layer = "0"; Them(m);
+            m = new MText(); m.Location = new Point3d(1000, 700, 0); m.TextHeight = 250; m.Width = 6000; m.Contents = "L=9m\\PDN25"; m.Layer = "0"; Them(m);
+            BlockTableRecord ct = (BlockTableRecord)tr.GetObject(KhoiVe("ZZ_CT", ChuVe("ĐẦU PHUN SPINKLER HƯỚNG LÊN, K = 8.0", 3000, 0), ChuVe("TỦ CHỮA CHÁY", 3000, -2000)), OpenMode.ForWrite);
+            foreach (KeyValuePair<ObjectId, double> x in new Dictionary<ObjectId, double> { { dau, 0 }, { tu, -2000 } })
+            {
+                BlockReference b = new BlockReference(new Point3d(1000 - X, x.Value - Y, 0), x.Key); ct.AppendEntity(b); tr.AddNewlyCreatedDBObject(b, true);
+            }
+            DatTam(ct.ObjectId, 0, 0, 300000, 300000, 1, 0);
+        }
+
+        Polyline Net(string layer, int mau, bool kin, params double[] xy)
+        {
+            Layer(layer); Polyline p = new Polyline();
+            for (int i = 0; i < xy.Length; i += 2) p.AddVertexAt(i / 2, new Point2d(xy[i], xy[i + 1]), 0, 0, 0);
+            p.Closed = kin; p.Layer = layer; p.ColorIndex = mau; Them(p); return p;
+        }
+
+        static DBText ChuVe(string t, double x, double y) { DBText c = new DBText(); c.Position = new Point3d(x, y, 0); c.Height = 300; c.TextString = t; return c; }
+
+        ObjectId KhoiVe(string ten, params Entity[] hinh)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); BlockTableRecord b = new BlockTableRecord(); b.Name = ten;
+            ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            foreach (Entity e in hinh) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            return id;
+        }
+
+        // chèn sao cho điểm (gx, gy) của định nghĩa rơi đúng (x, y); tl < 0 = lật theo trục x
+        void DatTam(ObjectId khoi, double gx, double gy, double x, double y, double tl, double goc)
+        {
+            BlockReference b = new BlockReference(Point3d.Origin, khoi); b.ScaleFactors = new Scale3d(tl, Math.Abs(tl), Math.Abs(tl)); b.Rotation = goc; b.Layer = "0";
+            Point3d t = new Point3d(gx, gy, 0).TransformBy(b.BlockTransform); b.Position = new Point3d(x - t.X, y - t.Y, 0); Them(b);
+        }
+
+        static void InNhanDang(Editor ed)
+        {
+            DuLieuQuet q = PhienThuyLuc.DuLieu; CultureInfo c = CultureInfo.InvariantCulture; List<string> d = new List<string>();
+            foreach (DauTho x in q.Dau) d.Add(string.Format(c, "{0:0.000},{1:0.000},{2}", x.X, x.Y, x.Huong)); d.Sort(StringComparer.Ordinal);
+            ed.WriteMessage("\n[THU] ND dau=" + string.Join(";", d.ToArray())); d.Clear();
+            foreach (HongTho x in q.Hong) d.Add(string.Format(c, "{0:0.000},{1:0.000}", x.X, x.Y));
+            ed.WriteMessage("\n[THU] ND tu=" + string.Join(";", d.ToArray())); d.Clear();
+            foreach (OngDungTho x in q.OngDung) d.Add(string.Format(c, "{0:0.000},{1:0.000},{2:0.000}", x.X, x.Y, x.R));
+            ed.WriteMessage("\n[THU] ND dung=" + string.Join(";", d.ToArray())); d.Clear();
+            foreach (ChuTho x in q.Chu) if (x.Loai == "dn") d.Add(string.Format(c, "{0}@{1:0.0},{2:0.0},{3:0.00}", x.Chu, x.X, x.Y, x.Goc));
+            ed.WriteMessage("\n[THU] ND chu=" + string.Join(";", d.ToArray())); d.Clear();
+            foreach (DoanTho x in q.Doan) if (!d.Contains(x.Ky + ":" + x.Dn)) d.Add(x.Ky + ":" + x.Dn);
+            ed.WriteMessage("\n[THU] ND ky=" + string.Join(";", d.ToArray()) + " doan=" + q.Doan.Count); d.Clear();
+            foreach (UngVien x in q.UngVien) d.Add(x.Khoa + "=" + x.Nhan + (x.DaDung ? "*" : "") + (x.NguoiDung ? "!" : ""));
+            ed.WriteMessage("\n[THU] ND ung=" + string.Join(";", d.ToArray()));
         }
 
         // D: TT1, ống chính DN50 vẽ CUỐI CÙNG trên layer không DN ("Select objects: L" chọn được) — cụm van vẽ trước
