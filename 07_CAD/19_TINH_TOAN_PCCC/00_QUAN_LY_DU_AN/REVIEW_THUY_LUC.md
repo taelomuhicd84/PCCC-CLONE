@@ -312,3 +312,38 @@ không còn đúng (bản cũ báo 107 mạng); bất biến đúng là PB_VT đ
 | C12-5 (sót ở D3) | câu "khác web ở đâu" còn sai ở dải vàng trang Tính nhanh và ba dòng nút ? ⇒ gom vào một hằng `TrinhBayTs.KHAC_WEB` (đổi MPa ra m; Q ngoài nhà), thuyết minh và dải vàng cùng đọc |
 | Ghi chú nút ? | ngoại lệ khi lật gương: vùng tự động chỉ 1–2 đầu có lượt gấp gần 4 lần (quét loạt D3) |
 | Bộ quét loạt | `quet/them.cs`: bất biến "nhiều tủ = lớn nhất từng tủ" sai từ khi D3 đổi cách chọn tủ ở mạch họng riêng có vòng (½ Q) ⇒ thay bằng "áp in ra đủ cho mọi tủ khi tính theo giải mạng" (`SoatTuRieng`) |
+
+## 9. Review cuối đợt D (22–23/12, mã `da979cc`, workflow `wf_6af59a74-e98`: 3 góc Opus max + 1 kiểm chứng đối kháng)
+
+43 phát hiện, kiểm chứng: cả 43 ĐÚNG (2 CHẶN, 26 NÊN SỬA, 15 GHI CHÚ) + 2 do người kiểm chứng tìm thêm. **Sửa hết** (`ae2626f`, `e6e0830`, `091e1d2`, `9785abc`, `22ab2ed`, `54fe1f4`, `10e0083`, `61bca2e`, `73f5d12`).
+Đủ đầu vào, bằng chứng, cách sửa: `review_dot_d/review_cuoi_dot_d.json`.
+
+| Mã | Sai gì | Xử lý | Ca thử giữ |
+|---|---|---|---|
+| A-1 | nhà đối xứng về vị trí nhánh, số đầu hai bên lệch: chỉ xoay bản vẽ là PB đổi (vòng đơn tới 34 %, khối nhiều vòng 80 %) | hai khe, hai cách đi bằng hẳn nhau ⇒ tính cả hai, lấy PB lớn | G9s; quét `RvR`, `RvS`, `RvD` |
+| A-2 | vùng tự động, hàng cuối lấy dở các đầu ngang nhau: chọn theo số hiệu nút, xoay 180° đổi PB tới 74 % | tính mọi cách lấy, đi theo tập đầu (tới 8 đầu ngang nhau) | G9t, vét cạn 60 nhà; quét `TdLat` |
+| A-3 | "Giải mạng mọi trường hợp" với DN250, DN300 có hai tê lệch vài cm: lỗi chặn | sai số của đoạn tính tuyến tính vào phép kiểm cân bằng | G9s; quét `RvL`, `RvL3` |
+| A-4 | nguồn họng bấm giữa ống + hai mạch họng riêng: vượt mảng, hỏng cả bản tính | duyệt theo danh sách nút hiện có | G9s |
+| A-5 | K19 chỉ giải mạng ở tủ của cách ½ Q, bỏ sót tủ nặng nhất theo giải mạng | giải ở mọi tủ, in tên tủ | G9t; quét `RvK2` |
+| A-6, C-9 | mạch họng riêng có vòng: K19 so số ½ QVT với chính nó; sprinkler cây thì không có K19 | R_c* của giải mạng; có K19 cả khi sprinkler là cây | G9s |
+| A-7 | tủ chọn theo giải mạng, số in theo ½ QVT: tủ khác có thể nặng hơn theo số in | thuyết minh nêu tủ đó và R_c của nó; giữ cách chọn (0 tủ thiếu áp theo giải mạng) | G9r |
+| A-8 | 6 đột biến đổi kết quả mà bộ thử vẫn đạt | thêm ca có đáp số tay (G9t) | 6 đột biến đó nay đỏ |
+| B-11 CHẶN | "Lưu tên khác" ⇒ phiên coi là bản vẽ khác, quét lại mất hết số nhập tay | nhận bản vẽ bằng dấu trong `Document.UserData` | `thu_trang` mục 8, `thu_cad_tinh` |
+| B-12 CHẶN | DN sửa tay mất khi quét lại cùng bản vẽ, không báo | `PhienThuyLuc.DnNhap`; ống vừa gán bằng `PCCC_TT_GAN` thì số gán thắng | `Thu10_Phien`, `thu_trang` mục 4 |
+| B-1 … B-6, B-8, B-9, B-17, V-2 | cùng một chữ K, mỗi chỗ đọc ra một số (tới 14 lần): `TL_K`, `TS_K`, thuộc tính, nhãn, tên block, lệnh gán (dấu cách = Enter) | một hàm đọc `KGhiChu` / `Bang7336.DocK` cho mọi nơi; chặn ngoài 1…30 l/(s·MPa^0,5); "K8.0 (K115)" là một K | `Thu10_KGhiChu`, `thu_cad_tinh`, `thu_trang` mục 1, 7 |
+| B-7, B-7b | ô K, DN gõ sai: Tính vẫn chạy bằng số cũ và xoá màu đỏ | ô đỏ giữ chữ, chặn Quét / Tính, hộp thoại kể tên ô | `thu_trang` mục 1–6 |
+| B-10, B-15, B-16 | chữ nút ?, trợ giúp, dòng lệnh lệch mã | sửa chữ | |
+| B-13 | nhãn MText đo theo khung kéo, bám sang đầu kế | đo theo chữ thật (`Explode`) | `thu_cad_tinh` |
+| B-14 | gán K biến tủ họng, thiết bị khác thành đầu phun | chỉ ghi lên đầu phun; block lạ thì báo tên | `Thu10_Phien`, `thu_cad_tinh` |
+| B-18, B-19 | nhiều luật của phiên, của phần đọc K không có ca giữ | thêm ca | đột biến 67/68 đỏ, 1 không đổi kết quả |
+| C-1, C-4, C-15 | thuyết minh tính nhanh nói sai khi Sửa R4 bật / tắt | câu theo đúng chế độ | `Thu10_LoiTs` cả hai chế độ |
+| C-2, C-5 … C-8, C-10, C-11 | số in khác số đem so; bảng TỔNG không cộng ra PB khi họng riêng quyết định; tủ không nối nguồn vẫn vào K10, K17 | in đúng đại lượng, thêm dòng PB_sp / PB_VT | G9s |
+| C-3, C-13 | căn cứ giải mạng, căn cứ cộng nước ngoài nhà ghi như điều khoản | ghi rõ "phương pháp số", "suy ra từ" | |
+| C-12 | miền tham số ở nút ? lệch mã | sửa + ca so 101 tham số với mã | `Thu10_LoiTs` |
+| C-14 | mẫu Excel dẫn QCVN 06:2021 và nhầm bảng ở 6 ô | sửa ở mức XML; K115 ghi rõ Bảng H.6 đòi 2 × 2,5 l/s, mẫu lấy 2 × 5 l/s | so 8 926 ô: chỉ 6 ô đổi |
+| V-1 | mạch họng riêng vẽ hở ống: phần rời tự lấy nguồn ở đầu hở, PB thấp 29,8 %, không báo | cảnh báo kèm toạ độ, tầng | G9s |
+
+Lỗi tự tìm trong lúc sửa: sáu cách xếp cố định cho A-2 còn sót 1 nhà trong 6 000 (hạt 870, PB lệch 1 % khi lật) ⇒ đổi sang vét theo tập đầu.
+Quét ngẫu nhiên trên mã cuối, 63 bộ quét: 0 lượt đổi, 0 sai bất biến, 0 lỗi nội bộ. Chạy lại cả 63 bộ (đo 3 phút 20 giây): `bash review_dot_d/quet/quet_het.sh`.
+Thử mới: `04_KIEM_THU_TINH/thu_trang.ps1` dựng trang "Tính PCCC" thật ngoài AutoCAD trên desktop ẩn, 57 ca (ba bản mã phá thử đều bị bắt).
+Chưa thử được tự động: hai bản vẽ cùng mở, thao tác thật trên AutoCAD (7.6), nhãn K bằng MLeader.

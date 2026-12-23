@@ -733,7 +733,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     }
     public static class VungTinh                                                                        // mục 4.5
     {
-        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe);  // nutRe: nút gốc phía nguồn (E tạm = nguồn)
+        public static List<int> ThuTuC07(MangOng m, int dauChuDao, List<int> ungVien, int nutRe, List<int> nhom = null);  // nutRe: nút gốc phía nguồn (E tạm = nguồn); nhom[i] = chỗ bắt đầu nhóm đầu ngang nhau chứa O[i] (review cuối đợt D)
         public static List<int> TrongDaGiac(MangOng m, List<double[]> daGiac, int tang);
         public static double DienTichO(MangOng m, List<int> dau, double an, double ad, double gocRad); // diện tích HỢP các ô chữ nhật an × ad (trục xoay gocRad
                                                                          // = hướng nhánh) tâm tại mỗi đầu — Stt (PB tieu-chuan N1)
@@ -977,12 +977,14 @@ Không duyệt block lồng, không đọc Xref, không đọc cote BOP (mục 1
    dq.Nguon null ⇒ (a) UngVienNguon chạm mạng ≤ 2·DsDau (thành phần có nhiều đầu phun nhất, rồi van báo động trước công tắc dòng chảy — D1f, rồi Z thấp nhất) ⇒ nút Nguon; (b) không có ⇒ ứng viên = nút bậc 1
    loại Thuong; xếp: DN đoạn kề lớn nhất ↓, Z ↑, tầng ↑ ⇒ chọn đầu.
    Nguồn mạch họng riêng (PB tieu-chuan N17): mỗi thành phần KHÔNG chứa nguồn sprinkler mà có tủ ⇒ nguồn = dq.NguonHong nếu nằm trong thành phần đó, ngược lại
-   nút bậc 1 Thuong có DN đoạn kề lớn nhất ⇒ MangOng.NutNguonHong; thành phần này KHÔNG đếm vào SoThanhPhanRoi.
+   nút bậc 1 Thuong có DN đoạn kề lớn nhất ⇒ MangOng.NutNguonHong; thành phần này KHÔNG đếm vào SoThanhPhanRoi. Tự lấy đầu ống hở, hay điểm bấm không chạm mạch họng nào ⇒ CanhBao kèm toạ độ, tầng (review cuối đợt D, V-1:
+   ống họng vẽ hở 0,2 m từng làm PB thấp 29,8 % mà không báo).
 10. BFS từ nguồn (và từng nguồn họng): thành phần không chứa nguồn mà có đầu phun ⇒ SoThanhPhanRoi++ + CanhBao. Đánh Id liên tục; Ke đầy đủ.
     Id nút theo (tầng, x, y, z làm tròn mm), Id đoạn theo (nút nhỏ, nút lớn, DN), không theo thứ tự vẽ (D1b 22/12): bộ giải hoà nhau thì lấy chỉ số nhỏ, trước đó xoá vẽ lại
     một ống đúng chỗ cũ làm PB đổi ở ≈ 5 % mạng nhiều vòng (tới 5,8 lần) — ca G9m.
     HOÀ NHAU (D1c 22/12): hai chiều dài / diện tích lệch ≤ `TriSoTl.HOA` = 1e-6 là bằng nhau (nhiễu số thực ở toạ độ VN2000 ≈ 1e-9) ⇒ hai đường / hai khe của vòng dài bằng nhau: phía ỐNG NHỎ hơn
-    (Σ L/DN⁵, `Bac` — phía bất lợi, và nhà lật gương cho cùng kết quả: D1f), bằng hẳn mới theo toạ độ: điểm gắn đầu / tủ / nguồn `GanHon` (x nhỏ, rồi y nhỏ), Dijkstra lấy nút trước có Id nhỏ, `ThuTuC07` so chiều dài làm tròn 0,1 mm (mốc lệch 0,03 mm để khoảng chia đều kiểu 8450/8 mm không rơi đúng mép — D1d). Nhiều ứng viên nguồn như nhau (cụm van cùng số đầu + cùng Z, hay đầu ống hở cùng DN + cùng Z) ⇒ lấy theo
+    (Σ L/DN⁵, `Bac` — phía bất lợi, và nhà lật gương cho cùng kết quả: D1f). Hai khe của vòng, hai cách đi trong khối nhiều vòng bằng hẳn nhau (nhà đối xứng, tải hai bên có thể lệch) ⇒ tính CẢ HAI, lấy PB lớn (review cuối đợt D, A-1; trước đó
+    xoay bản vẽ là PB đổi tới 34 % ở vòng đơn, 80 % ở khối nhiều vòng). Còn lại bằng hẳn mới theo toạ độ: điểm gắn đầu / tủ / nguồn `GanHon` (x nhỏ, rồi y nhỏ), Dijkstra lấy nút trước có Id nhỏ, `ThuTuC07` so chiều dài làm tròn 0,1 mm (mốc lệch 0,03 mm để khoảng chia đều kiểu 8450/8 mm không rơi đúng mép — D1d). Nhiều ứng viên nguồn như nhau (cụm van cùng số đầu + cùng Z, hay đầu ống hở cùng DN + cùng Z) ⇒ lấy theo
     toạ độ + CanhBao "chọn nguồn bằng nút Nguồn…" (`BaoHoa`); hai block cách ≤ `CUM_VAN` = 3 m (van báo động + công tắc dòng chảy) là MỘT cụm, không cảnh báo (D1d). Còn lại theo thứ tự vẽ (hiếm, không sửa): từ ba đầu ống trở lên nằm sát nhau cỡ `TL_DS_NUT`.
     L: giữ đúng L của bước 5–6 cho đoạn NhanhHong, OngDung (KHÔNG ghi đè — PB tieu-chuan G7); đoạn khác theo bước 1.
 ```
@@ -1004,7 +1006,7 @@ Vào: tập đầu hoạt động H (vùng tính, mục 4.5), tủ bất lợi c
                + 2 ống đứng nối — PB tieu-chuan C2), vùng hai phía điểm cấp vòng, hoặc LuonGiaiMang. kq.CachGiai ghi dạng.
    Thuyết minh theo dạng: CAY ⇒ "B.2.8–B.2.11"; B212 ⇒ "B.2.12 [7336:741–743]: tính như mạng cụt, 50 % lưu lượng mỗi nửa vòng (quy ước nút n [KBT:22])";
    GIAI_MANG ⇒ "phương pháp giải mạng (cân bằng lưu lượng tại nút, áp nút duy nhất), CÙNG công thức Phụ lục B: ΔP = Q²·L/(100·K_T) (B.2.5/B.3.11), q = K·√P (B.2.2),
-   Z = H/100 (B.3.9); cấu hình này không có dạng của Hình B.1 A–D nên B.2.12 không áp trực tiếp — phân lưu theo sức cản thật".
+   Z = H/100 (B.3.9); lưu lượng mỗi nhánh vòng theo sức cản thật, thay cho quy ước 50 % mỗi nửa vòng của B.2.12 [7336:741–743]" (chữ in: `TrinhBayTl.CC_GIAI_MANG`; review cuối đợt D, C-3: vòng đơn cũng là đối tượng của B.2.12).
 5. (B212) Khối vòng vùng B_v = khối vòng trên đường nguồn → H GẦN H nhất (CAY ⇒ r = nguồn, sang bước 7). R_A = nút của B_v có cây con (ngoài B_v) chứa đầu thuộc H.
 6. (B212) CUNG (quy ước B.2.12 theo [KBT:22] "tính bình thường tới nút cuối vùng (n), sau n mỗi nửa vòng mang ½ lưu lượng" — PB tieu-chuan C1):
    |R_A| = 1 ⇒ cung = {m}, n = m.  |R_A| ≥ 2 ⇒ B_v bỏ x là một đường; cung = đoạn ngắn nhất của đường đó chứa mọi R_A (luôn có với vòng đơn), hai đầu a, b.
@@ -1067,7 +1069,8 @@ Khối B (≥ 2 đoạn), x = khớp phía nguồn (chaKhoi; khối gốc: x = n
 9. Thuyết minh `BuocVong`: MỖI khối một dòng (vòng đơn | khối nhiều vòng m đoạn | x giữa vùng): n, x, P_x,1, P_x,2, lấy max; căn cứ "TCVN 7336:2021 B.2.12 [C29] — mỗi nửa vòng ½ Q;
    quy ước nút n [KBT:22]; khối nhiều vòng / hàng nối hai nhánh / lưới: hai nửa = hai đường rời nút ít sức cản nhất, cung = cây cụt nối các điểm vùng — QUY ƯỚC NGƯỜI DÙNG
    CHỐT 18/12 (#14), không phải điều khoản riêng". KqDoan thêm số khối (nhóm dòng theo khối; bản cũ gộp DuongVong của mọi khối vào một).
-10. ĐỐI CHIẾU (D3 22/12): `CachGiai` = "b212" ⇒ `DoiChieuMang` giải mạng thêm một lần, cùng vùng H, cùng h*, cùng tủ c* ⇒ `PBMang`, `QctMang` (`LoiMang` khi giải không ra) ⇒ K19 (4.9). Số vào bơm vẫn là ½ Q.
+10. ĐỐI CHIẾU (D3 22/12): `CachGiai` = "b212", hoặc mạch họng RIÊNG có vòng tính ½ QVT ⇒ `DoiChieuMang` giải mạng thêm, cùng vùng H, cùng h*, ở MỌI tủ chung mạch, lấy PB lớn nhất (review cuối đợt D, A-5; trước đó chỉ tủ của cách ½ Q);
+    mạch họng riêng: R_c* của giải mạng, không lấy lại số ½ QVT (A-6, C-9) ⇒ `PBMang`, `QctMang`, tên tủ (`LoiMang` khi giải không ra) ⇒ K19 (4.9). Số vào bơm vẫn là ½ Q.
 ```
 Ca thử (`Thu10_MangOng.cs`): G9, G9c, G9d, G9f giữ số cũ · G9b (2 tầng, mỗi tầng một vòng + 2 ống đứng) ⇒ "b212", hai nửa đúng đường ít sức cản, P_x = P_n + max(A_1, A_2)·Q²/4 + dz
 (1e-9), mỗi ống đứng Q_CT/2; bản LuonGiaiMang ⇒ "giai_mang" như cũ · G9e Hình B.1 C ⇒ "b212" không lỗi, hàng tính cụt; vùng hai phía điểm cấp ⇒ "b212", n = x, số tay cụt hai phía ·
@@ -1125,6 +1128,8 @@ TuDong:   thứ tự O = ThuTuC07(h0):  lấy đường h0 → nút rẽ (trên 
           Hai đường về gốc bằng hệt nhau (h0 giữa cạnh xa của vòng đối xứng) ⇒ đi CẢ HAI, nhóm xếp theo khoảng cách từ h0 tới chỗ rẽ (D1f). a_n, a_d, góc đo trên O (đầu của h0 trước).
           O = nối các nhóm theo thứ tự v. (Lưới hàng nhánh "cây lược": nhóm đầu = hàng I (nhánh của h0 + nhánh đối diện cùng chữ T, xen kẽ); nhóm sau = hàng II…)
           n0 = số đầu nhỏ nhất để DienTichO(O[0..n0), a_n, a_d, góc) ≥ Smin (hết ứng viên ⇒ lấy tất cả)
+          HÀNG CUỐI lấy dở một nhóm đầu ngang nhau (cùng chỗ rẽ, cùng khoảng cách, cùng cỡ ống) ⇒ tính MỌI cách lấy, đi theo TẬP đầu từng mức (mỗi tập giải một lần), kể cả khi vùng còn phải nới vì thiếu S hay Q; giữ PB lớn nhất, Qbom lớn nhất
+            (review cuối đợt D, A-2; `CACH_MAX` = 70 cách, đủ mọi cách tới 8 đầu ngang nhau; trước đó theo số hiệu nút, xoay nhà 180° làm PB đổi tới 74 %). Sáu cách xếp cố định là KHÔNG đủ: sót 1 trong 6 000 nhà ngẫu nhiên.
           lặp n = n0, n0+1, …:  H = O[0..n);  Stt = DienTichO(H, a_n, a_d, góc);  giải (4.4, 4.6, 4.7)
                                  dừng khi Q_CT ≥ Q_yc ở MỌI phương án nút n (`qNho`, 4.3b bước 5) hoặc hết ứng viên (⇒ KHÔNG ĐẠT B.3.1). Không tự tăng q1 [KBT:62].
           Họng CHUNG mạch: cả vòng lặp n chạy riêng cho TỪNG tủ (`MoiTu`, 4.7.2) ⇒ mỗi tủ một vùng, số đầu của riêng nó (D1c). Họng RIÊNG mạch: vùng y như khi không có họng.
@@ -1274,7 +1279,7 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K16 | Số tia ở một tủ | SoTia ≤ 2 (plugin đặt cả SoTia ở c*) | H.2.11 CT2 [PLH:229] | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" (PB tieu-chuan G5) |
 | K17 | Áp giữa van và đầu nối họng (P_max mọi tủ, 4.8) | ≤ 0,45 MPa | QCVN 10 H.2.6 câu cuối [PLH:213] | CẢNH BÁO "giải pháp giảm áp lực dư" (áp thủy tĩnh H.2.6 không kiểm — mục 1.1) |
 | K18 | Nước chữa cháy ngoài nhà (hiện khi thuộc diện hoặc đã nhập Q ngoài; D3) | không có mức đạt: câu `NhacNgoai` (cộng / KHÔNG cộng, Q = 0, giờ bể so H.1.3.3, cột áp tuyến ngoài nhà chưa tính) + dòng TỔNG | 2.3.1, 2.3.2, Bảng C.1; H.1.3.3 [PLH:101–106]; H.1.5.3 [PLH:128] | CẢNH BÁO |
-| K19 | ½ Q mỗi nửa vòng so với giải mạng (chỉ dạng b212; D3) | PB + PH và Q_CT ≥ 99 % giải mạng; PB + PH ≤ 1,5 lần (`TriSoTl.MANG_THIEU`, `MANG_DU`) | ½ Q: chốt 18/12 #14; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; `LoiMang` ⇒ THÔNG TIN |
+| K19 | ½ Q mỗi nửa vòng so với giải mạng (dạng b212, hoặc mạch họng riêng có vòng; D3) | áp SAU BƠM PB + PH (in đúng số đem so; giải mạng lấy tủ nặng nhất) và Q_CT (cùng tủ) ≥ 99 % giải mạng; PB + PH ≤ 1,5 lần (`TriSoTl.MANG_THIEU`, `MANG_DU`) | ½ Q: chốt 18/12 #14; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; `LoiMang` ⇒ THÔNG TIN |
 
 v = 4·Q/1000/(π·(d/1000)²), d = đường kính trong của hàng Bảng B.2 đã chọn (OD − 2·dày) hoặc d tính toán Bảng B.1 (sửa L4 của F).
 

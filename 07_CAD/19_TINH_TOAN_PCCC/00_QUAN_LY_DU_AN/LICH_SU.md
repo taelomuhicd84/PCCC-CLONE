@@ -298,3 +298,18 @@ Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
 - Cùng ngày, người dùng chọn "Sửa lỗi mẫu": sửa ngay trong bảng Excel (danh sách ở `README.md` cùng thư mục; bản y mẫu ở commit `19b394f`). Tổng 495,08 thành 499,30 Pa; thêm 3 dòng
   phụ kiện theo CT 30, số lượng để 0 chờ người dùng điền. Kiểm: 167 công thức không ô lỗi; so từng ô với bản trước chỉ khác chỗ định sửa; ba ca thử khớp số tính riêng; in vẫn 2 trang.
 - Agent soát chỉ ra 5 bẫy nhập liệu làm thiếu cột áp mà không báo (G33 không theo G32, phụ kiện thiếu Co, đổi cỡ ống, chèn dòng dưới cùng, U49 là chữ); đã bịt và thử từng ca trong Excel.
+
+## 2026-12-23 (máy HP) — review cuối đợt D: 43 phát hiện, sửa hết ⇒ ĐỢT D XONG (`ae2626f` … `73f5d12`)
+Một lượt review (3 góc Opus max: bộ giải; K + phiên + giao diện; căn cứ + chữ + Excel) + 1 kiểm chứng đối kháng: 43/43 ĐÚNG (2 CHẶN, 26 NÊN SỬA, 15 GHI CHÚ), thêm 2 do người kiểm chứng tìm. Bảng từng mã: `REVIEW_THUY_LUC.md` mục 9.
+- **Bộ giải**: nhà đối xứng mà tải hai bên lệch thì xoay bản vẽ làm PB đổi (tới 34 % vòng đơn, 80 % khối nhiều vòng) ⇒ hai khe bằng hẳn nhau thì tính cả hai. Vùng tự động lấy dở một nhóm đầu ngang nhau thì xoay 180° đổi PB
+  tới 74 % ⇒ tính mọi cách lấy. Bản sửa đầu dùng sáu cách xếp cố định: bộ quét còn bắt được 1 nhà trong 6 000 (hạt 870) ⇒ đổi sang vét theo TẬP đầu, vừa đủ vừa nhanh hơn (480 đầu + 120 tủ: 2,05 s còn 1,20 s).
+- **K19** giải mạng ở mọi tủ chung mạch; mạch họng riêng có vòng so bằng số giải mạng của chính nó (trước đó so ½ QVT với ½ QVT nên luôn "đạt").
+- **Mạch họng riêng vẽ hở ống** (người kiểm chứng tìm): phần rời tự lấy nguồn ở đầu hở, PB thấp 29,8 % mà không báo ⇒ cảnh báo kèm toạ độ.
+- **Phiên**: "Lưu tên khác" từng làm mất mọi số nhập tay ⇒ nhận bản vẽ bằng dấu trong `Document.UserData`. DN sửa tay nay giữ khi quét lại. Ô đỏ chặn nút Tính thay vì lặng lẽ tính bằng số cũ.
+- **K đầu phun**: một chữ đọc ra một số ở mọi nơi; chặn ngoài 1…30 l/(s·MPa^0,5) (nhầm đơn vị); nhãn MText đo theo chữ thật; gán K không biến tủ họng thành đầu phun.
+- **Chữ, căn cứ**: 15 chỗ của nhóm C; mẫu Excel 6 ô còn dẫn QCVN 06:2021 hoặc nhầm bảng (chỉ sửa chữ, 8 926 ô khác nguyên).
+- Thử mới: `thu_trang.ps1` dựng trang "Tính PCCC" thật ngoài AutoCAD trên desktop ẩn (57 ca, 18 s); `thu_cad_tinh.ps1` tự dừng `accoreconsole` khi `taskhostw` vượt 1 500 luồng (phiên báo cháy 23/12: hết kịch bản mà còn dấu
+  nhắc thì kêu bíp vô hạn, sập máy); bộ quét cuối gom một lệnh `review_dot_d/quet/quet_het.sh`.
+- Test tổng (log `%TEMP%\tt_test_tong_1223`): build OK; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua (trong đó `thu_tinh_toan` 2077 ca, `thu_cad_tinh` DAT); `thu_mcp` DAT; `thu_trang` 57 ca DAT; `npm test` 68 DAT; `pytest` 54 DAT, 1 LOI có sẵn (bộ soát liên kết). Bộ quét 63 bộ: 0 đổi, 0 sai bất biến, 3 phút 20 giây.
+- Sau test tổng: `chay_thu.ps1` gọi thêm `thu_trang.ps1`. Lần chạy đầu lúc máy bận ra 3 LOI giả (đọc hộp thoại trước khi nó có chữ) ⇒ sửa bộ thử, 8 lần chạy cùng lúc với bộ quét đều đạt.
+- CHƯA làm: `thu_gui` và build lại DLL ở cây chính (AutoCAD đang mở bản vẽ của người dùng).
