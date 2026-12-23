@@ -83,7 +83,8 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 
 ## 10. Ô dấu X, thông tầng
 - Ô X ở tầng k chỉ có vùng khi tầng k+1 ngay trên đó CÓ SÀN; không quét tầng trên thì không vùng · 07/12 · C `PhanTangX` (phải quét nhiều tầng) · PV 283
-- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh · 02/12 (L5a), 23/12 "Không rải" · CÓ `Rai.cs` (in `bo_o_x_lon=`) · PV 283, 351
+- Sân, sân thượng hở trời dưới dấu X của tầng trên: không vùng khi quét kèm tầng trên (`"hop_tren"` hoặc hai khung trong `hop`); phòng có tên có mái riêng thì giữ (`mai_rieng`) · 23/12 · CÓ `ChieuThongTang` (`NhanVung.cs`) · PV 283
+- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh, và ở tầng cao nhất khi quét nhiều tầng · 02/12 (L5a), 23/12 "Không rải" · CÓ `Rai.cs` (in `bo_o_x_lon=`) · PV 283, 351
 - Ô X có thang ở tầng cao nhất: MỘT vùng ôm cả ô lẫn thang · 02/12 (L5b), 14/12 "rải vùng tại vị trí dấu X cao nhất" · K `GopKhuX8d` · PV 59
 - Phần phòng nằm ngay dưới ô X của tầng trên: không vùng · 30/11 · C `ChieuThongTang`; cách khối cứng chạy từng tầng nên CHƯA · CT 123
 - Ô X tách khỏi phòng kề ở vách kính, lan can hoặc mép ô · 07/12 · C, K `LanCan` · PV 283
@@ -126,6 +127,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 ## 17. Chọn cách nhận vùng theo từng bản vẽ (PV 240)
 - Không cách nào đúng cho mọi bản vẽ: plugin dựng CẢ HAI cách (khối cứng, cách cũ) rồi giữ một · 23/12, thứ tự do phiên điều phối đặt, người dùng chưa duyệt từng số · CÓ `RaiTuChon`, `ChonKhoi` (`Rai.cs`)
 - Thứ tự: cách có vùng; không xé vụn; ít tên phòng ngoài vùng; phủ thêm trên 10 % sàn; cùng số vùng mà khác chỗ thì giữ cách cũ; khác số vùng thì ít mảnh và ít phòng để trống hơn
+- Chọn xong thì ghép từng cụm phòng theo cách kia khi chữ `S = … m²` hoặc tên phòng cho thấy cách kia đúng hơn; máy in `ghep_cum` · 23/12, số đo thật, người dùng chưa duyệt từng số · CÓ `GhepCum` (`Rai.cs`)
 - Soát trước ở hai danh sách máy in: `can_soat` (chỗ hai cách khác nhau), `ten_khong_vung` (tên phòng chưa có vùng)
 - Đổi tay: `"cach":"khoi"` / `"cu"` trong spec, từ khoá `Doicach` của `PCCC_RAI`, cài đặt `cach_vung`
 - Nợ: khung lớn quá 30 giây thì lấy cách cũ, không có `can_soat`; nhà phố quét riêng tầng 1 có thể lấy khối cứng, sót dải trước cửa hai cánh

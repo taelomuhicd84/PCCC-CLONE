@@ -303,6 +303,13 @@ namespace TKPCCC
         [ThreadStatic] static bool matKhoiCung;
         /// Nền khối cứng của lượt PCCC_RAI vừa dựng (MatKhoiCung): Rai.cs nhập dải ô mở / mảnh nhỏ vào vùng sau bước làm gọn, như vung_tu_dong.
         [ThreadStatic] static NenKhoi nenKhoiRai;
+        /// rai_phong nhiều khung ("hop":[[...],...], "hop_tren"): mọi khung được đọc, HopChon là hộp trùm; null = một khung. Đặt quanh RaiTheoCach ở OpRaiPhong.
+        [ThreadStatic] static List<double[]> khungRai;
+        /// Hộp nằm ngoài mọi khung (nới noi): thứ vẽ giữa hai mặt bằng, không đọc.
+        static bool NgoaiKhungRai(double x0, double y0, double x1, double y1, double noi)
+        {
+            return khungRai != null && !khungRai.Any(h => x1 >= h[0] - noi && x0 <= h[2] + noi && y1 >= h[1] - noi && y0 <= h[3] + noi);
+        }
         /// ms pha ThuNet (MatChon) và DungNenKhoi của lượt PCCC_RAI: Rai.cs in vào dòng thoi_gian (mốc A 18/12: biết pha nào làm treo).
         [ThreadStatic] static long msThuNet, msNenKhoi;
         /// Bộ đếm gọi KiemEsc thưa (DocKhoi, ThuNet, vòng ghép cặp): lệnh chạy trên luồng UI chỉ dừng được (Esc, hạn giờ) ở chỗ có KiemEsc.
@@ -328,7 +335,7 @@ namespace TKPCCC
             {
                 if (DienTichDaGiac(v) <= 0) continue;
                 Point2d g = DiemTrongVong(v, e);
-                if (hop != null && (g.X < hop[0] || g.X > hop[2] || g.Y < hop[1] || g.Y > hop[3])) continue;
+                if (hop != null && (g.X < hop[0] || g.X > hop[2] || g.Y < hop[1] || g.Y > hop[3]) || NgoaiKhungRai(g.X, g.Y, g.X, g.Y, 0)) continue;
                 if (n.Khoi.Any(k => k.Chua(g)) || n.Cau.Any(c => TrongDaGiac(c, g))) continue;
                 double a = DienTichDaGiac(v);
                 if (n.KhoangThang.Any(kv => a <= kv.Value && TrongDaGiac(v, kv.Key))) // luật 8(i)
@@ -1069,14 +1076,16 @@ namespace TKPCCC
                 {
                     Extents3d x;
                     try { x = e.GeometricExtents; } catch (System.Exception) { continue; }
-                    if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]) { n.NgoaiKhung++; continue; }
+                    if (x.MaxPoint.X < n.Khung[0] || x.MinPoint.X > n.Khung[2] || x.MaxPoint.Y < n.Khung[1] || x.MinPoint.Y > n.Khung[3]
+                        || NgoaiKhungRai(x.MinPoint.X, x.MinPoint.Y, x.MaxPoint.X, x.MaxPoint.Y, KC_CAU_MAX_M / n.M)) { n.NgoaiKhung++; continue; }
                 }
                 else if (n.Khung != null)
                 {
                     // Mốc A 18/12: cả bộ hồ sơ là MỘT block thì lọc cấp ngoài không bỏ được gì; lọc cả trong block (hộp WCS). Không có hộp: vẫn đọc như trước.
                     double[] x = null;
                     try { x = HopWcs(e.GeometricExtents, xf); } catch (System.Exception) { }
-                    if (x != null && (x[2] < n.Khung[0] || x[0] > n.Khung[2] || x[3] < n.Khung[1] || x[1] > n.Khung[3])) { n.NgoaiKhung++; continue; }
+                    if (x != null && (x[2] < n.Khung[0] || x[0] > n.Khung[2] || x[3] < n.Khung[1] || x[1] > n.Khung[3]
+                        || NgoaiKhungRai(x[0], x[1], x[2], x[3], KC_CAU_MAX_M / n.M))) { n.NgoaiKhung++; continue; }
                 }
                 BlockReference br = e as BlockReference;
                 if (br != null)

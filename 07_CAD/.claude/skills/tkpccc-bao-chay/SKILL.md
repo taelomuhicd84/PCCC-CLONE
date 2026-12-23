@@ -26,6 +26,7 @@ AutoCAD không mở: chạy cùng gói đó bằng `.claude/skills/tkpccc-ve-cad
 {"ops":[{"op":"rai_phong","ma":"BC_KHOI","hop":[0,0,30000,15000],"chi_vung":true},{"op":"doc","gi":"vung","hop":[0,0,30000,15000],"du_dinh":true},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
 Đọc kết quả: `buoc` phải là 1; `vung` = số vùng; `dong` = lý do từng phòng bị bỏ; `cach` + `cach_vi` = cách đã giữ và vì sao; `doc` cho `h` (handle), `m2`, đỉnh từng vùng.
+`ghep_cum` (có thì mới in): các phòng plugin đã tự lấy theo cách kia vì chữ `S = … m²` hoặc tên phòng khớp hơn (`m² trước => m² sau@x,y vì …`); chỉ cần liếc lại, không phải lỗi.
 Hai danh sách phải soát TRƯỚC: `ten_khong_vung` (`chữ@x,y`: tên phòng chưa nằm trong vùng nào) và `can_soat` (`m²@x,y lý do`: chỗ hai cách khác nhau). `can_soat` trống mà `cach_vi` nói quá 30 giây là máy CHƯA so được, không phải không có gì để soát.
 Sai nhiều phòng cùng lúc: xoá các vùng vừa vẽ, chạy lại bước 1 với cách kia (`"cach":"khoi"` hoặc `"cach":"cu"`), giữ bản đúng hơn rồi mới sửa từng phòng. `vung` = 0 mà `doc` vẫn ra vùng: trong `hop` đã có `PCCC_VUNG` từ trước nên máy không nhận lại; hỏi người dùng giữ hay xoá vùng cũ.
 Luôn giữ `"chi_vung":true` ở bước này: bỏ nó mà trong `hop` đã có vùng thì máy rải luôn.
@@ -93,6 +94,7 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
 | Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
+| Sân thượng, sân trong hở trời vẫn có vùng khi quét riêng một tầng | máy không biết phía trên có mái | xoá vùng, chạy lại bước 1 với `"hop_tren":[x1,y1,x2,y2]` = khung mặt bằng tầng ngay trên (chỉ đọc dấu X, không vẽ gì ở đó); nhiều tầng một lượt: `"hop":[[..],[..]]`, mỗi khung có tên mặt bằng ghi số tầng |
 | Ô dấu X lớn không có vùng (`dong` có `bo_o_x_lon=`) | người dùng 23/12 "Không rải": quét một tầng, ô X không có thang thì không vùng | để vậy. Sảnh thông tầng trong nhà, trên có trần mà cần đầu báo: `vung_tu_dong` `p` giữa ô, ghi chú lắp ở đỉnh sảnh |
 | `khep_dai` > 0 | cầu dài hơn 6 m | soi từng cầu, nêu cho người dùng |
 | Vùng tràn ra ngoài nhà ở mặt kính | kính vẽ một nét, tường cong có ô cửa | vẽ tay theo mặt trong kính |
