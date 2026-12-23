@@ -56,7 +56,7 @@ namespace TKPCCC.TinhToan
         {
             if (aci == 7) return nenToi ? Color.White : Color.Black;
             Color c = MauAci(aci);
-            if (!nenToi && (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) > 170)
+            if (!nenToi && (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) > 140)
                 c = Color.FromArgb((int)(c.R * 0.7), (int)(c.G * 0.7), (int)(c.B * 0.7));
             return c;
         }
@@ -207,6 +207,61 @@ namespace TKPCCC.TinhToan
             {
                 float r = Math.Max(c.Width, c.Height) / 2 + 1;
                 using (Pen p = new Pen(mau, 1f)) g.DrawEllipse(p, x - r, y - r, 2 * r, 2 * r);
+            }
+        }
+
+        /// PNG nền trắng của hình phẳng: rộng rong px, cao theo đúng tỉ lệ hình (không chừa khoảng trống), tối đa caoMax px.
+        public static byte[] Png(HinhPhang h, int rong, int caoMax)
+        {
+            const double LE = 15;
+            double[] b = h.Hop();
+            double w = Math.Max(1e-6, b[2] - b[0]), c = Math.Max(1e-6, b[3] - b[1]), tl = Math.Min((rong - 2 * LE) / w, (caoMax - 2 * LE) / c);
+            using (Bitmap bmp = new Bitmap((int)Math.Ceiling(w * tl + 2 * LE), (int)Math.Ceiling(c * tl + 2 * LE), PixelFormat.Format32bppArgb))
+            using (Graphics g = Graphics.FromImage(bmp))
+            using (StringFormat sf = new StringFormat(StringFormat.GenericTypographic))
+            {
+                g.Clear(Color.White);
+                g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias;
+                Func<double, double, PointF> P = delegate(double u, double v) { return new PointF((float)(LE + (u - b[0]) * tl), (float)(LE + (b[3] - v) * tl)); };
+                foreach (NetPhang n in h.Net)
+                {
+                    LopPhang l = h.Lop[n.Lop];
+                    List<PointF> ds = new List<PointF>();
+                    int m = n.Dinh.Count;
+                    for (int i = 0; i < m; i++)
+                    {
+                        double[] p = n.Dinh[i], q = n.Dinh[(i + 1) % m];
+                        ds.Add(P(p[0], p[1]));
+                        if (p.Length < 3 || p[2] == 0 || (i == m - 1 && !n.Kin)) continue;
+                        double a = 4 * Math.Atan(p[2]), du = q[0] - p[0], dv = q[1] - p[1], k = 0.5 / Math.Tan(a / 2); // tâm cung = trung điểm dây + k·pháp tuyến trái
+                        double u0 = (p[0] + q[0]) / 2 - k * dv, v0 = (p[1] + q[1]) / 2 + k * du;
+                        for (int j = 1; j < 8; j++)
+                        {
+                            double t = a * j / 8, x = p[0] - u0, y = p[1] - v0;
+                            ds.Add(P(u0 + x * Math.Cos(t) - y * Math.Sin(t), v0 + x * Math.Sin(t) + y * Math.Cos(t)));
+                        }
+                    }
+                    using (Pen but = new Pen(MauNen(l.Mau, false), l.Net >= 30 ? 2.6f : 1.1f))
+                    {
+                        if (l.Dut) but.DashStyle = DashStyle.Dash;
+                        if (n.Kin) g.DrawPolygon(but, ds.ToArray()); else if (ds.Count > 1) g.DrawLines(but, ds.ToArray());
+                    }
+                }
+                foreach (ChuPhang t in h.Chu)
+                {
+                    float em = (float)(t.Cao * tl / 0.716); // chữ hoa Arial cao 0,716 em
+                    if (em < 1) continue;
+                    using (Font f = new Font("Arial", em, GraphicsUnit.Pixel))
+                    using (SolidBrush but = new SolidBrush(MauNen(h.Lop[t.Lop].Mau, false)))
+                    {
+                        PointF p = P(t.U, t.V);
+                        float r = g.MeasureString(t.Chu, f, p, sf).Width;
+                        g.TranslateTransform(p.X, p.Y); g.RotateTransform((float)(-t.Goc * 180 / Math.PI));
+                        g.DrawString(t.Chu, f, but, -(t.Can + 1) * r / 2, -0.547f * em, sf);
+                        g.ResetTransform();
+                    }
+                }
+                using (MemoryStream ms = new MemoryStream()) { bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
             }
         }
 

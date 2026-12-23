@@ -1,4 +1,4 @@
-// PCCC_TT_SODOKG: sơ đồ không gian = TRỤC ĐO XIÊN 2D vẽ thẳng entity lên ModelSpace tại điểm người dùng chọn + bảng NÚT / ĐOẠN / TỔNG (+ PHƯƠNG ÁN)
+// PCCC_TT_SODOKG: sơ đồ không gian (hình phẳng SoDoKg) vẽ thẳng entity lên ModelSpace tại điểm người dùng chọn + bốn bảng hồ sơ TrinhBayTl.BANG_HO_SO
 // (mục 5.4 KE_HOACH_THUY_LUC). Không vẽ 3D thật, không đổi view, không chèn block thư viện (ký hiệu bằng Line ⇒ không bị thống kê là thiết bị).
 using System;
 using System.Collections.Generic;
@@ -27,10 +27,9 @@ namespace TKPCCC
             if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { ed.WriteMessage("\n[TKPCCC] Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
             KetQuaMang kq = PhienThuyLuc.KetQua;
             bool coKq = kq != null && kq.Loi.Count == 0;
-            if (!coKq) ed.WriteMessage("\n[TKPCCC] Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (màu theo DN, không số nút, không bảng).");
+            if (!coKq) ed.WriteMessage("\n[TKPCCC] Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
             PhepChieu pc = PhienThuyLuc.PhepChieuSoDo();
             double dz = PhienThuyLuc.DzTang(pc);
-            MoHinh3D mh = MoHinhThuyLuc.Tao(PhienThuyLuc.Mang, coKq ? kq : null, dz);
             string pa = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
             Dictionary<string, string> dau = new Dictionary<string, string>();
             dau["sodo"] = "thuyluc"; dau["pa"] = pa;
@@ -42,17 +41,19 @@ namespace TKPCCC
             double caoChu = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / heSo;
             if (!(caoChu > 0)) caoChu = 2.5 / 1000.0 * 100 / heSo;
 
+            HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo);
+
             int ve, xoa, soBang = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 TT_DamBaoApp(db, tr);
                 xoa = TT_XoaTheoDau(db, tr, "pa", pa);
                 Extents3d hop;
-                ve = TT_VeMoHinh(db, tr, mh, pc, goc, caoChu, dau, coKq, out hop);
+                ve = TT_VeHinhPhang(db, tr, hinh, goc, caoChu, dau, out hop);
                 if (coKq && kq.So != null)
                 {
                     List<BangKq> bang = new List<BangKq>();
-                    foreach (string t in new string[] { "NÚT", "ĐOẠN", "TỔNG", "PHƯƠNG ÁN" })
+                    foreach (string t in TrinhBayTl.BANG_HO_SO)
                     {
                         BangKq b = kq.So.Bang.Find(delegate(BangKq bb) { return bb.Ten == t; });
                         if (b != null) bang.Add(b);
@@ -67,108 +68,37 @@ namespace TKPCCC
             TT_In(ed, "SODO", "ve=" + (ve + soBang) + " xoa=" + xoa + " nut=" + nut + " doan=" + doan + " bang=" + soBang + " pa=" + pa);
         }
 
-        /// Vẽ mô hình (mục 5.3): Net3 ⇒ Line; ký hiệu ⇒ Line theo NetKyHieu; Nhan3 ⇒ DBText (+ Circle khi KhungTron); Net3.Nhan ⇒ chữ song song đoạn;
-        /// VungDaGiac3 ⇒ Polyline kín nét đứt + MText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. Trả số entity; hop = hộp bao.
-        static int TT_VeMoHinh(Database db, Transaction tr, MoHinh3D mh, PhepChieu pc, Point3d goc, double caoChu, out Extents3d hop)
+        /// Hình phẳng (m) ⇒ Line / Polyline / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.
+        /// Trả số entity; hop = hộp bao.
+        static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop)
         {
-            KetQuaMang kq = PhienThuyLuc.KetQua;
-            bool coKq = kq != null && kq.Loi.Count == 0;
-            Dictionary<string, string> dau = new Dictionary<string, string>();
-            dau["sodo"] = "thuyluc"; dau["pa"] = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
-            return TT_VeMoHinh(db, tr, mh, pc, goc, caoChu, dau, coKq, out hop);
-        }
-
-        static int TT_VeMoHinh(Database db, Transaction tr, MoHinh3D mh, PhepChieu pc, Point3d goc, double caoChu, Dictionary<string, string> dau,
-                               bool coKq, out Extents3d hop)
-        {
-            double heSo = HeSoMet(db);
-            pc.TiLe = 1.0 / heSo; pc.DichU = 0; pc.DichV = 0;
-            TT_DamBaoApp(db, tr);
+            double tl = 1.0 / HeSoMet(db);
             ObjectId kieu = DamBaoKieuChu(db, tr);
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
-
-            // layer (tên đủ) ⇒ màu đối tượng đầu tiên; ống phần tính 0,35 mm; VUNG nét đứt
-            Dictionary<string, short> mau = new Dictionary<string, short>(StringComparer.OrdinalIgnoreCase);
-            foreach (Net3 n in mh.Net) if (!mau.ContainsKey(n.Lop)) mau[n.Lop] = n.Mau;
-            foreach (KyHieu3 k in mh.KyHieu) if (!mau.ContainsKey(k.Lop)) mau[k.Lop] = k.Mau;
-            foreach (Nhan3 n in mh.Nhan) if (!mau.ContainsKey(n.Lop)) mau[n.Lop] = n.Mau;
-            foreach (VungDaGiac3 v in mh.Vung) if (!mau.ContainsKey(v.Lop)) mau[v.Lop] = v.Mau;
-            Dictionary<string, ObjectId> lop = new Dictionary<string, ObjectId>(StringComparer.OrdinalIgnoreCase);
-            foreach (KeyValuePair<string, short> p in mau)
-            {
-                if (string.IsNullOrEmpty(p.Key)) continue;
-                bool ongTinh = coKq && p.Key.StartsWith("PCCC_TT_SD_ONG_DN", StringComparison.OrdinalIgnoreCase);
-                bool vung = p.Key.EndsWith("_VUNG", StringComparison.OrdinalIgnoreCase);
-                lop[p.Key] = TT_DamBaoLayerSoDo(db, tr, p.Key, p.Value, ongTinh ? LineWeight.LineWeight035 : LineWeight.ByLineWeightDefault, vung ? "DASHED" : "Continuous");
-            }
+            foreach (KeyValuePair<string, LopPhang> p in hinh.Lop)
+                TT_DamBaoLayerSoDo(db, tr, p.Key, p.Value.Mau, p.Value.Net > 0 ? (LineWeight)p.Value.Net : LineWeight.ByLineWeightDefault, p.Value.Dut ? "DASHED" : "Continuous");
+            double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5);
+            // DASHED (12,7 mm) quá thưa so với chữ: một phần tư; bù LTSCALE
+            double tlNet = 0.25 * caoChu / (caoIn > 0 ? caoIn : 2.5) / Math.Max(1e-9, db.Ltscale);
 
             List<Entity> ds = new List<Entity>();
-            double s = 1.2 * caoChu;
-            foreach (Net3 n in mh.Net)
+            foreach (NetPhang n in hinh.Net)
             {
-                double u1, v1, u2, v2;
-                pc.Chieu(n.X1, n.Y1, n.Z1, out u1, out v1); pc.Chieu(n.X2, n.Y2, n.Z2, out u2, out v2);
-                if (Math.Abs(u1 - u2) + Math.Abs(v1 - v2) > 1e-9) ds.Add(TT_Net(u1, v1, u2, v2, n.Lop));
-                if (string.IsNullOrEmpty(n.Nhan)) continue;
-                double goc_ = Math.Atan2(v2 - v1, u2 - u1);
-                if (goc_ > Math.PI / 2) goc_ -= Math.PI; else if (goc_ <= -Math.PI / 2) goc_ += Math.PI;
-                double um = (u1 + u2) / 2 - Math.Sin(goc_) * 0.5 * caoChu, vm = (v1 + v2) / 2 + Math.Cos(goc_) * 0.5 * caoChu;
-                ds.Add(TT_Chu(um, vm, n.Nhan, caoChu * 0.8, goc_, n.Lop, kieu, TextHorizontalMode.TextCenter, TextVerticalMode.TextBottom));
-            }
-            foreach (KyHieu3 k in mh.KyHieu)
-            {
-                double u, v;
-                pc.Chieu(k.X, k.Y, k.Z, out u, out v);
-                foreach (double[] g in MoHinh3D.NetKyHieu(k.Loai, u, v, s))
-                    if (Math.Abs(g[0] - g[2]) + Math.Abs(g[1] - g[3]) > 1e-12) ds.Add(TT_Net(g[0], g[1], g[2], g[3], k.Lop));
-            }
-            foreach (Nhan3 n in mh.Nhan)
-            {
-                if (string.IsNullOrEmpty(n.Chu)) continue;
-                double u, v;
-                pc.Chieu(n.X, n.Y, n.Z, out u, out v);
-                if (n.KhungTron)
+                Entity e;
+                if (n.Dinh.Count == 2 && n.Dinh[0][2] == 0) e = new Line(new Point3d(n.Dinh[0][0] * tl, n.Dinh[0][1] * tl, 0), new Point3d(n.Dinh[1][0] * tl, n.Dinh[1][1] * tl, 0));
+                else
                 {
-                    Circle c = new Circle(new Point3d(u, v, 0), Vector3d.ZAxis, 0.9 * caoChu);
-                    TT_ByLayer(c, n.Lop);
-                    ds.Add(c);
-                    ds.Add(TT_Chu(u, v, n.Chu, caoChu * 0.8, 0, n.Lop, kieu, TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid));
+                    Polyline pl = new Polyline();
+                    for (int i = 0; i < n.Dinh.Count; i++) pl.AddVertexAt(i, new Point2d(n.Dinh[i][0] * tl, n.Dinh[i][1] * tl), n.Dinh[i][2], 0, 0);
+                    pl.Closed = n.Kin; e = pl;
                 }
-                else ds.Add(TT_Chu(u + 0.3 * caoChu, v + 0.3 * caoChu, n.Chu, caoChu, 0, n.Lop, kieu, TextHorizontalMode.TextLeft, TextVerticalMode.TextBase));
+                TT_ByLayer(e, n.Lop);
+                if (hinh.Lop[n.Lop].Dut) e.LinetypeScale = tlNet;
+                ds.Add(e);
             }
-            foreach (VungDaGiac3 vg in mh.Vung)
-            {
-                if (vg.Dinh.Count < 3) continue;
-                Polyline pl = new Polyline();
-                double uMax = double.MinValue, vMax = double.MinValue, uTai = 0;
-                for (int i = 0; i < vg.Dinh.Count; i++)
-                {
-                    double[] d = vg.Dinh[i];
-                    double u, v;
-                    pc.Chieu(d[0], d[1], d.Length > 2 ? d[2] : 0, out u, out v);
-                    pl.AddVertexAt(i, new Point2d(u, v), 0, 0, 0);
-                    if (v > vMax) { vMax = v; uTai = u; }
-                    uMax = Math.Max(uMax, u);
-                }
-                pl.Closed = true;
-                TT_ByLayer(pl, vg.Lop);
-                // gạch DASHED in đúng cỡ trên giấy: tỉ lệ nét = mẫu số tỉ lệ / hệ số m (= caoChu / cao chữ in), bù LTSCALE; Plinegen để cạnh ngắn vẫn đứt
-                double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5);
-                pl.LinetypeScale = caoChu / (caoIn > 0 ? caoIn : 2.5) / Math.Max(1e-9, db.Ltscale);
-                pl.Plinegen = true;
-                ds.Add(pl);
-                if (!string.IsNullOrEmpty(vg.Nhan))
-                {
-                    MText mt = new MText();
-                    mt.Location = new Point3d(uTai, vMax + 2 * caoChu, 0);
-                    mt.TextHeight = caoChu; mt.TextStyleId = kieu;
-                    mt.Attachment = AttachmentPoint.BottomLeft;
-                    mt.Contents = vg.Nhan.Replace("\\", "\\\\").Replace("{", "\\{").Replace("}", "\\}");
-                    TT_ByLayer(mt, vg.Lop);
-                    ds.Add(mt);
-                }
-            }
+            foreach (ChuPhang t in hinh.Chu)
+                ds.Add(TT_Chu(t.U * tl, t.V * tl, t.Chu, t.Cao * tl, t.Goc, t.Lop, kieu, t.Can < 0 ? TextHorizontalMode.TextLeft : t.Can > 0 ? TextHorizontalMode.TextRight : TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid));
 
             // ghi vào ModelSpace ở vị trí tạm, đo hộp bao thật (chữ, vòng tròn) rồi dời cả khối về goc
             double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
@@ -194,13 +124,6 @@ namespace TKPCCC
             foreach (Entity e in ds) e.TransformBy(doi);
             hop = new Extents3d(new Point3d(goc.X, goc.Y, 0), new Point3d(goc.X + (x1 - x0), goc.Y + (y1 - y0), 0));
             return ds.Count;
-        }
-
-        static Line TT_Net(double u1, double v1, double u2, double v2, string lop)
-        {
-            Line l = new Line(new Point3d(u1, v1, 0), new Point3d(u2, v2, 0));
-            TT_ByLayer(l, lop);
-            return l;
         }
 
         static DBText TT_Chu(double u, double v, string chu, double cao, double gocRad, string lop, ObjectId kieu, TextHorizontalMode ngang, TextVerticalMode doc)
