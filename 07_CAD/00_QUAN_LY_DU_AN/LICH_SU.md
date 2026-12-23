@@ -1676,3 +1676,8 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Luật ô dấu X ("Không rải"): viết xong, `chay_thu.ps1` 463 DAT chỉ còn 5 LOI cũ, `thu_mcp.ps1` đạt, 38 khung thật không mất phòng nào. Hai người soát độc lập (một phá bằng AutoCAD 103 hình, một đọc mã) vẫn ra 3 chỗ làm mất vùng (dấu X lệch mép 0,01–2 mm; bậc thang vẽ trùng nét hoặc chữ nhật kín; hành lang 1,0–1,2 m), nên KHÔNG đưa vào. Bản vá có sẵn, đề bài `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/ox/sua3.md`.
 - Bài học: (1) ca tự dựng của người viết mã đều có mép khít tuyệt đối, nên phép trừ Region hỏng vì lệch 0,1 mm chỉ lộ khi người khác cố ý dời hình; ca thử hình học phải có thêm bản lệch 0,1 mm. (2) Hàm trả danh sách rỗng khi hỏng thì chỗ gọi tưởng là "trừ hết": phải so diện tích trước và sau.
 - Hạn mức tuần chạm 95 % lúc 16:09: dừng, ghi sổ, đẩy; hẹn 24/12 01:07 làm tiếp.
+
+## 2026-12-23 (~16:30) — Đối chiếu lại mốc D: cổng hồi quy chưa sạch, hai tầng tự chọn nhầm cách
+- Phiên đề xuất thẻ mốc D (21/12) đối chiếu báo cáo "mốc D xong" với log và mã, chỉ đọc: mã `3b82251` khớp bản đã thử; `chay_thu.ps1` 447 DAT / 5 LOI cũ, `thu_mcp.ps1` TAT CA DAT đúng như báo; nhưng `cong_vung.cjs` thoát mã 1 (nhóm chụp GIU 1, DOI 11), sổ chưa ghi.
+- Hai tầng sai do bước tự chọn lấy cách cũ: Hoàng Gia T1 mất vùng SẢNH 23,09 m², karaoke SV T3 phòng 16,40 m² nhập vào hành lang (66,02 m²); khối cứng đúng ở cả hai. Nguyên nhân: `demU` bỏ chữ `SẢNH`, rồi luật tổng m² chọn cách lớn hơn. Chưa sửa mã; việc kế (0) ở `TIEN_DO.md`.
+- Bài học: báo cáo chỉ nêu "nhóm duyệt 5 / 5" thì che mất 11 tầng đổi; luôn ghi trọn dòng `TONG` và mã thoát của cổng.
