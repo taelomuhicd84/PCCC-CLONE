@@ -187,8 +187,8 @@ namespace TKPCCC.ThuTinh
 
         void KiemSoDo(Editor ed)
         {
-            int n = 0; double xmin = double.MaxValue;
-            string vung = ""; // polyline vùng tính: tỉ lệ nét + Plinegen (gạch DASHED in đúng cỡ)
+            int n = 0, may = 0, tren = 0, bang = 0; double xmin = double.MaxValue;
+            string noi = ""; // nét đứt nối tầng / tỉ lệ nét
             using (tr = db.TransactionManager.StartTransaction())
             {
                 BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
@@ -203,13 +203,18 @@ namespace TKPCCC.ThuTinh
                     if (!laSoDo) continue;
                     n++;
                     Polyline pl = e as Polyline;
-                    if (pl != null && pl.Layer == "PCCC_TT_SD_VUNG" && vung == "")
-                        vung = " vung_lts=" + pl.LinetypeScale.ToString("R", CultureInfo.InvariantCulture) + " vung_plinegen=" + pl.Plinegen;
+                    if (pl != null && pl.Layer == "PCCC_TT_SD_VUNG" && pl.Closed && pl.HasBulges) may++;
+                    if (e.Layer == "PCCC_TT_SD_NOI_TANG" && noi == "") noi = " noi_lts=" + e.LinetypeScale.ToString("R", CultureInfo.InvariantCulture);
+                    DBText dt = e as DBText;
+                    if (dt != null && dt.Layer == "PCCC_TT_SD_TIEU_DE") tren++;
+                    if (e is Table) bang++;
                     try { xmin = Math.Min(xmin, e.GeometricExtents.MinPoint.X); } catch (System.Exception) { }
                 }
                 tr.Commit();
             }
-            ed.WriteMessage("\n[THU] SODO n=" + n + " xmin=" + xmin.ToString("R", CultureInfo.InvariantCulture) + vung);
+            int hs = 0; // số bảng hồ sơ phiên đang có: sơ đồ phải vẽ đủ
+            foreach (string t in TrinhBayTl.BANG_HO_SO) if (PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.So.Bang.Exists(delegate(BangKq b) { return b.Ten == t; })) hs++;
+            ed.WriteMessage("\n[THU] SODO n=" + n + " xmin=" + xmin.ToString("R", CultureInfo.InvariantCulture) + " may=" + may + " tieu_de=" + tren + " bang=" + bang + " bang_hs=" + hs + noi);
         }
 
         // ---------------- dựng hình ----------------

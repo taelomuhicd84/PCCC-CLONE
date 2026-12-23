@@ -536,8 +536,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (double[][] d in new double[][][] { new double[][] { o1, o2 }, new double[][] { o2, o3 }, new double[][] { o3, o4 } }) can.Add(new double[] { d[0][0], d[0][1], d[1][0], d[1][1], 1 });
                 if (dn > 0) GhiDn(o1, o2, dn, false);
             }
-            Khoi(T, p - a / 2, p + a / 2, q - a / 2, q + a / 2, z0, cao);
-            Khoi(T, p - 2.5 * a, p - a / 2, q - a / 2, q + a / 2, z0, cao);
+            Khoi(T, p - 2.5 * a, p + a / 2, q - a / 2, q + a / 2, z0, cao);
+            double[] n1 = T(p - a / 2, q - a / 2, z0), n2 = T(p - a / 2, q - a / 2, z0 + cao), n3 = T(p - a / 2, q + a / 2, z0 + cao); // vách ngăn bơm | bể
+            Net("PHONG_BOM", 7, 0, false, n1[0], n1[1], n2[0], n2[1], n3[0], n3[1]);
             // tên nằm giữa mặt trên, dọc theo cạnh dài
             double[] t1 = T(p - a / 2, q, z0 + cao), t2 = T(p - 2.5 * a, q, z0 + cao), d1 = T(p, q - a / 2, z0);
             double goc = Math.Atan2(t1[1] - t2[1], t1[0] - t2[0]); if (Math.Abs(goc) > Math.PI / 2) goc += goc > 0 ? -Math.PI : Math.PI;

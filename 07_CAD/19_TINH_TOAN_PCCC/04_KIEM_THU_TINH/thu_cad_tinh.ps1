@@ -134,13 +134,12 @@ if ((Test-Path $fj) -and $k.Count -ge 2) {
 $ks = DongThu $d1 'SODO'
 if ($sd.Count -eq 2 -and $ks.Count -eq 2) {
   $ve1 = [int](Truong $sd[0] 've')
-  Kiem ($ve1 -gt 0 -and (Truong $sd[0] 'bang') -eq '3' -and (Truong $sd[0] 'pa') -eq 'chinh') "E SODO ve>0 bang=3 pa=chinh" $sd[0]
+  Kiem ($ve1 -gt 0 -and (Truong $sd[0] 'bang') -eq (Truong $ks[0] 'bang_hs') -and (Truong $ks[0] 'bang') -eq (Truong $ks[0] 'bang_hs') -and (Truong $sd[0] 'pa') -eq 'chinh') "E SODO ve>0, ve du bang ho so, pa=chinh" $sd[0]
   Kiem ([double](Truong $ks[0] 'xmin') -ge 200000 - 1e-6) "E moi entity so do nam ben phai x >= 200000" $ks[0]
   Kiem ([int](Truong $ks[0] 'n') -eq $ve1) "E so entity so do = ve (dem ca Table)" "$($ks[0]) ve=$ve1"
   Kiem ([int](Truong $sd[1] 'xoa') -eq $ve1) "E ve lai: xoa = ve lan truoc" $sd[1]
   Kiem ((Truong $ks[1] 'n') -eq (Truong $ks[0] 'n')) "E tong entity so do khong doi" "$($ks[0]) / $($ks[1])"
-  # ban ve mm, ti le 1:100, LTSCALE 1: ti le net vung = 100 (gach DASHED in 12,7 mm), Plinegen bat
-  Kiem ((Gan (Truong $ks[0] 'vung_lts') 100 1e-9) -and (Truong $ks[0] 'vung_plinegen') -eq 'True') "E vung tinh: ti le net 100, Plinegen" $ks[0]
+  Kiem ((Truong $ks[0] 'may') -eq '1' -and (Truong $ks[0] 'tieu_de') -eq '1') "E may khoanh vung tinh (cung kin) + tieu de" $ks[0]
 } else { Kiem $false "E SODO" "dong SODO: $($sd.Count), KIEMSODO: $($ks.Count)" }
 $v = Dong $d1 'VUNG'
 Kiem ($v.Count -eq 1 -and (Truong $v[0] 'cach') -eq 'DaGiac') "G PCCC_TT_VUNG doi vung" ($v -join '; ')
