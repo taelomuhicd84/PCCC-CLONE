@@ -13,6 +13,9 @@ $T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Sub
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
+if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
 function Kiem([bool]$ok, [string]$ca, [string]$chi) {
   if ($ok) { Write-Host "DAT   $ca" } else { Write-Host "LOI   $ca ($chi)"; $script:loi++ }
@@ -37,7 +40,7 @@ if (-not $Dll) {
 if (-not $Chi) {
   $song = [math]::Max(1, [math]::Min(3, [math]::Floor(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024 - 700) / 350)))
   $nhom = @(); $ra = @()
-  foreach ($n in 'a,c0,luu,aq,n', 'b,c,d', 'k,khac,aqm') {
+  foreach ($n in $LUOT) {
     while (@($nhom | Where-Object { -not $_.p.HasExited }).Count -ge $song) { Start-Sleep -Milliseconds 200 }
     $f = "$T\nhom_$($nhom.Count).txt"
     $p = Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Chi $n -Dll `"$Dll`"" -NoNewWindow -PassThru -RedirectStandardOutput $f -RedirectStandardError "$f.loi"
@@ -301,7 +304,7 @@ if ($q.Count -eq 6 -and $k.Count -eq 6 -and $bg.Count -eq 3 -and $kb.Count -eq 2
   Kiem ($q[2] -match 'thiet_bi=59 loai=1 tu=0' -and (Gan $k2.ia_a 2.46 1e-9)) "AQ quet cua so: chi 59 dau nhiet" "$($q[2]); $($k[2])"
   Kiem ($bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=2$') "AQ ve lai: thay bang cu" ($bg -join '; ')
   $t1 = [double](Truong $kb[0] 'duoi'); $t2 = [double](Truong $kb[1] 'tren')
-  Kiem ($kb[0] -match 'lop=PCCC_TT_BANG dong=9 x=1000 .* cao=500 .*THI.T B' -and $kb[1] -match 'lop=PCCC_TT_BANG dong=7 x=1000 ' -and $t2 -lt $t1) "AQ hai bang dat dung cho, khong de nhau, cao chu 500" ($kb -join '; ')
+  Kiem ($kb[0] -match 'lop=PCCC_TT_BANG dong=9 x=1000 .* cao=500 le=0.5 .*THI.T B' -and $kb[1] -match 'lop=PCCC_TT_BANG dong=7 x=1000 ' -and $t2 -lt $t1) "AQ hai bang dat dung cho, khong de nhau, cao chu 500" ($kb -join '; ')
   Kiem ($bg[2] -match 'bang=2 xoa=2$') "AQ luu ten khac: van ve bang duoc" $bg[2]
   $k4 = Kq $k[4]
   Kiem ((Gan $k4.ia_a (4.081 + 6 * 0.04 + 0.1) 1e-9) -and (Gan $k4.iq_a (0.103481 + 6 * 0.000035 + 0.01) 1e-9)) "AQ luu ten khac roi quet lai: con so luong sua tay 65 va dong them tay" $k[4]
@@ -315,7 +318,7 @@ $q = Dong $d12 'ACQUY'; $bg = Dong $d12 'ACQUY_BANG'; $kb = DongThu $d12 'KIEMAQ
 Kiem ($q.Count -eq 1 -and $q[0] -match 'thiet_bi=12 loai=2 tu=0 trung=0 la=0$') "AQM ban ve theo met, INSUNITS sai: dem du 11 nut an + 1 ma BC_ ngoai danh muc, khong bo cai nao" ($q -join '; ')
 $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\aqm.out.txt"))
 Kiem ($chu -match ': 1 block l.ng s.u h.n 4 t.ng') "AQM thiet bi long qua sau: co bao" (@($chu -split "`r?`n") -match 'block l' -join ' | ')
-Kiem ($bg.Count -eq 2 -and $bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=0$' -and $kb.Count -eq 4 -and $kb[0] -match ' cao=0.25 nen= ' -and $kb[1] -match ' nen=198,239,206 ') "AQM hai tu hai bo bang, ve o layout bi tu choi, bon bang o model con nguyen, chu 0,25 m, dong ket luan nen mau that (in monochrome.ctb khong den)" "$($bg -join '; ') / $($kb -join '; ')"
+Kiem ($bg.Count -eq 2 -and $bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=0$' -and $kb.Count -eq 4 -and $kb[0] -match ' tren=-5 duoi=-8 cao=0.25 le=0.5 nen= ' -and $kb[1] -match ' nen=198,239,206 ') "AQM hai tu hai bo bang, ve o layout bi tu choi, bon bang o model con nguyen, chu 0,25 m, dong ket luan nen mau that (in monochrome.ctb khong den)" "$($bg -join '; ') / $($kb -join '; ')"
 }
 $env:TKPCCC_CAI_DAT = $null
 Write-Host "Thu muc: $T"

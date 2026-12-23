@@ -158,6 +158,8 @@ namespace TKPCCC
             t.Position = gocTrenTrai;
             if (!lop.IsNull) t.LayerId = lop;
             t.SetSize(nDong, nCot);
+            t.HorizontalCellMargin = 0.5 * caoChu; // lề của kiểu bảng là số tuyệt đối (1,5): bản vẽ mm chữ dính vạch ("8,94" nhìn như "3,94"), bản vẽ mét ô phình ra
+            t.VerticalCellMargin = 0.2 * caoChu;
             if (nCot > 1)
                 try { t.MergeCells(CellRange.Create(t, 0, 0, 0, nCot - 1)); } catch (Autodesk.AutoCAD.Runtime.Exception) { } // kiểu bảng gộp sẵn dòng tiêu đề
 

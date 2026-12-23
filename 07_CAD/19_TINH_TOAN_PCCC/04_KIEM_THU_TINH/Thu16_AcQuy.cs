@@ -149,6 +149,7 @@ public class Thu16_AcQuy
         KetLuan(k, "đủ mọi số", Tinh(Mau(), "AQ_C_CHON", "9", "AQ_I_NAP", "0,2", "AQ_I_NGUON", "5"), "Ắc quy chọn|9|Ah|C_chọn ≥ C20", "Kết luận|ĐẠT||các phép kiểm đã nhập số đều đạt", MucDat.Dat);
         KetLuan(k, "chưa chọn ắc quy", q, "Ắc quy chọn|chưa chọn||C_chọn ≥ C20", "Kết luận|CẢNH BÁO||Dung lượng ắc quy", MucDat.CanhBao);
         KetLuan(k, "ắc quy đủ mà TQ 12 h, dòng nạp thiếu", Tinh(Mau(), "AQ_TQ", "12", "AQ_C_CHON", "100", "AQ_I_NAP", "0,1"), "Ắc quy chọn|100|Ah|C_chọn ≥ C20", "Kết luận|KHÔNG ĐẠT||Thời gian thường trực; Dòng nạp của tủ", MucDat.KhongDat);
+        k.Chu("AQ-K C20 = 6,653465 (TQ = 12 h): cần ghi 6,66, không làm tròn gần nhất", Kiem(Tinh(Mau(), "AQ_TQ", "12"), "Dung lượng ắc quy").DieuKien, "C_chọn ≥ C20 = 6,66 Ah");
         k.Chu("AQ-K TQ = 12 h ⇒ KHÔNG ĐẠT", Muc(Tinh(Mau(), "AQ_TQ", "12", "AQ_C_CHON", "100"), "Thời gian thường trực"), "KhongDat");
         k.Chu("AQ-K TA = 0,25 h ⇒ KHÔNG ĐẠT", Muc(Tinh(Mau(), "AQ_TA", "0,25", "AQ_C_CHON", "100"), "Thời gian báo cháy"), "KhongDat");
         k.Chu("AQ-K Fc = 1,5 ⇒ CẢNH BÁO", Muc(Tinh(Mau(), "AQ_FC", "1,5"), "Hệ số giảm dung lượng"), "CanhBao");
@@ -158,7 +159,7 @@ public class Thu16_AcQuy
         k.Chu("AQ-K Ia < Iq ⇒ CẢNH BÁO đơn vị", Muc(Tinh(nham), "Đơn vị dòng điện"), "CanhBao");
         k.Chu("AQ-K bảng mẫu: không báo đơn vị", Muc(q, "Đơn vị dòng điện"), "(không có)");
         foreach (string[] c in new string[][] { new string[] { "0,035", "40", "CanhBao" }, new string[] { "35", "0,04", "CanhBao" }, new string[] { "0", "0,0145", "CanhBao" }, new string[] { "0", "0", "(không có)" },
-            new string[] { "0", "1", "(không có)" }, new string[] { "5000", "4", "CanhBao" }, new string[] { "5000", "5", "(không có)" }, new string[] { "50", "0,1", "(không có)" }, new string[] { "50", "0,05", "(không có)" }, new string[] { "50", "0,06", "CanhBao" } })
+            new string[] { "0", "0,5", "CanhBao" }, new string[] { "0", "1", "(không có)" }, new string[] { "5000", "4", "CanhBao" }, new string[] { "5000", "5", "(không có)" }, new string[] { "50", "0,1", "(không có)" }, new string[] { "50", "0,05", "(không có)" }, new string[] { "50", "0,06", "CanhBao" } })
         {
             nham = Mau(); nham[0].Iq = c[0]; nham[0].Ia = c[1];
             KqAcQuy r = Tinh(nham); PhepKiem dv = Kiem(r, "Đơn vị dòng điện");

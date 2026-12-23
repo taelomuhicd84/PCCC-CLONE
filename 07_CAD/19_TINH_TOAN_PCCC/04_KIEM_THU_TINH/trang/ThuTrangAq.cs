@@ -70,7 +70,16 @@ public static partial class ThuTrangTl
         Go(g, 0, 4, "35 µA"); Roi(g, 0); Bom(); Kt("  go lai '35 µA': tinh lai, het do", tt.Text.Contains("8,21") && O(g, 0, 4).EndsWith("khong mau"), O(g, 0, 4) + tt.Text);
 
         Go(g, 0, 2, "24 + 35"); Roi(g, 0); Bom(); Kt("AQ so luong go phep cong: do, khong tinh theo 24", Do(g.Rows[0].Cells[2]) && tt.Text.StartsWith("Chưa tính được"), O(g, 0, 2) + tt.Text); Go(g, 0, 2, "59"); Roi(g, 0); Bom();
-        Go(g, 0, 3, "99"); Roi(g, 0); Bom(); Kt("AQ so bao dong 99 > so luong 59: o do, noi vi sao", Do(g.Rows[0].Cells[3]) && g.Rows[0].Cells[3].ToolTipText == "lớn hơn số lượng", O(g, 0, 3) + g.Rows[0].Cells[3].ToolTipText); Go(g, 0, 3, ""); Roi(g, 0); Bom();
+        Go(g, 0, 3, "99"); Roi(g, 0); Bom(); Kt("AQ so bao dong 99 > so luong 59: o do, noi vi sao", Do(g.Rows[0].Cells[3]) && g.Rows[0].Cells[3].ToolTipText == "lớn hơn số lượng", O(g, 0, 3) + g.Rows[0].Cells[3].ToolTipText);
+        Go(g, 0, 3, "20"); Roi(g, 0); Bom(); Kt("AQ 20 / 59 dau nhiet bao dong: IA = 2,522365, chon >= 6,26 Ah", tt.Text.Contains("≥ 6,26 Ah") && tt.Text.Contains("Phụ tải toàn tải"), tt.Text); Go(g, 0, 3, ""); Roi(g, 0); Bom();
+        Go(g, 4, 2, "0"); Roi(g, 4); Go(g, 4, 4, ""); Roi(g, 4); Bom(); Kt("AQ so luong 0: khong doi dong dien, van tinh", !Cam(g.Rows[4].Cells[4]) && !tt.Text.StartsWith("Chưa tính được"), O(g, 4, 4) + tt.Text); Go(g, 4, 4, "0"); Roi(g, 4); Go(g, 4, 2, "11"); Roi(g, 4); Bom();
+        // lần bấm đầu bỏ qua: luồng thử là MTA nên WebBrowser của cửa sổ trợ giúp không dựng được, các lần sau vẫn ghi neo
+        foreach (string[] m in new string[][] { new string[] { "1", null }, new string[] { "1", "r-aq-tb" }, new string[] { "3", "r-aq-tb-slbao" }, new string[] { "5", "r-aq-tb-ia" } })
+        {
+            typeof(DataGridView).GetMethod("OnColumnHeaderMouseClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { new DataGridViewCellMouseEventArgs(int.Parse(m[0]), -1, 2, 2, new MouseEventArgs(MouseButtons.Left, 1, 2, 2, 0)) }); Bom();
+            string neo = Convert.ToString(typeof(CuaSoTroGiup).GetField("neoCho", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)); if (m[1] != null) Kt("AQ bam tieu de cot " + g.Columns[int.Parse(m[0])].HeaderText + ": tro giup dung muc", neo == m[1], neo);
+        }
+        ((Form)typeof(CuaSoTroGiup).GetField("khung", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Close(); Bom();
 
         // ----- 4. số lượng sửa tay qua lần quét lại -----
         Go(g, 0, 2, "65"); Roi(g, 0); Bom(); QuetAq("aq.dwg", "59");

@@ -142,6 +142,8 @@ namespace TKPCCC.ThuTinh
 
         void CaAcQuyMet()
         {
+            TableStyle ts = (TableStyle)tr.GetObject(db.Tablestyle, OpenMode.ForWrite); // lề ô 1,5 đơn vị như bản vẽ tạo từ acadiso.dwt
+            foreach (string h in new string[] { "_TITLE", "_HEADER", "_DATA" }) ts.SetMargin(CellMargins.Left | CellMargins.Top | CellMargins.Right | CellMargins.Bottom, 1.5, h);
             for (int i = 0; i < 10; i++) ChenKhoi("BC_NUTAN", i * 0.3, 0); // 10 cái cách nhau 0,3 m
             ChenKhoi("BC_NUTAN", 60, 0);
             DauTt("THIET_BI_LA", 50, 0, "MA_VT", "BC_LA");                 // mã BC_ ngoài danh mục: vẫn là thiết bị báo cháy
@@ -166,8 +168,8 @@ namespace TKPCCC.ThuTinh
                 {
                     Table t = tr.GetObject(id, OpenMode.ForRead) as Table;
                     if (t == null) continue;
-                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} nen={6} de={7}", t.Layer, t.Rows.Count,
-                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[t.Rows.Count - 1, 0].BackgroundColor, t.Cells[0, 0].TextString));
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} le={6:0.##} nen={7} de={8}", t.Layer, t.Rows.Count,
+                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[2, 0].Borders.Left.Margin / t.Cells[2, 0].TextHeight, t.Cells[t.Rows.Count - 1, 0].BackgroundColor, t.Cells[0, 0].TextString));
                 }
                 tr.Commit();
             }
