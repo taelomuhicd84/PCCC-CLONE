@@ -1440,7 +1440,7 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   '_.ARC', 'C', '3050500,1200', '3051400,1200', 'A', '90',
   'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3039500,-500', '3052700,4700', '', '', '',
   # E47 (nguoi dung 28/11 lung truc 6-7/A-B): phong 5 x 4,85 m co dau X NET KHUAT ve LECH (net 6 m va 4,8 m cat nhau o 40 % / 58 %, mot dau giua canh trai):
-  #    OXKhuat khong nhan; nhan theo mat (OXMat) -> o thong tang (thong_tang=1).
+  #    OXKhuat khong nhan; nhan theo mat (OXMat) -> o thong tang (thong_tang=1). Nguoi dung 23/12: quet mot tang, o khong thang => 0 vung.
   '(princ "\n==E47==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3059000,-1000', '3066000,6000', '_.RECTANG', '3060000,0', '3065000,4850',
   '-LAYER', 'M', 'NETKHUAT', '', '_.LINE', '3060000,0', '3063500,4850', '', '_.LINE', '3063400,0', '3060000,3350', '',
   '-LAYER', 'S', '0', '', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3059500,-500', '3065500,5350', '', '', '',
@@ -1452,12 +1452,12 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   '_.RECTANG', '3070000,2800', '3072800,2900', '_.RECTANG', '3073000,2800', '3078000,2900', '_.RECTANG', '3073000,-100', '3073100,0',
   '-LAYER', 'S', '0', '', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3069500,-500', '3078500,3400', '', '', '',
   # E49 (review 28/11 CHAN 1, TESTVUNGBCHAY tang 1 truc 7-8): phong chu L 22,21 m2 (4,89 x 3,18 + dai 1,525 x 4,365), dau X net khuat 4,5 x 3,2 m goc duoi
-  #    trai cach tuong phai 0,39 m. Truoc sua: manh con lai co duoi hep 0,39 m bi PhongThat bo, chi con vung o 14,33. Ky vong: o 14,33 + dai 6,63 m2.
+  #    trai cach tuong phai 0,39 m. Truoc sua: manh con lai co duoi hep 0,39 m bi PhongThat bo, chi con vung o 14,33. Ky vong: dai 6,63 m2 (nguoi dung 23/12: o X 14,33 khong thang, quet mot tang => khong vung).
   '(princ "\n==E49==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3089000,-1000', '3096000,8500',
   '_.PLINE', '3090000,0', '3094890,0', '3094890,7545', '3093365,7545', '3093365,3180', '3090000,3180', 'C',
   '-LAYER', 'M', 'NETKHUAT', '', '_.LINE', '3090000,0', '3094500,3200', '', '_.LINE', '3090000,3200', '3094500,0', '',
   '-LAYER', 'S', '0', '', 'PCCC_RAI', 'BC_KHOI', '', '', 'C', '3089500,-500', '3095500,8000', '', '', '',
-  # E49b (review lan 2 30/11): nhu E49 nhung tuong phai cach mep o X 0,55 m. Truoc sua (dai khe 0,5 m): manh 9,08 m2 van bi bo. Ky vong: o 14,33 + 7,32 m2.
+  # E49b (review lan 2 30/11): nhu E49 nhung tuong phai cach mep o X 0,55 m. Truoc sua (dai khe 0,5 m): manh 9,08 m2 van bi bo. Ky vong: 7,32 m2 (23/12: o X khong vung).
   '(princ "\n==E49b==")', '-LAYER', 'M', 'TUONG', '', '_.ZOOM', 'W', '3209000,-1000', '3217000,8500',
   '_.PLINE', '3210000,0', '3215050,0', '3215050,7545', '3213365,7545', '3213365,3180', '3210000,3180', 'C',
   '-LAYER', 'M', 'NETKHUAT', '', '_.LINE', '3210000,0', '3214500,3200', '', '_.LINE', '3210000,3200', '3214500,0', '',
@@ -1731,7 +1731,7 @@ $e46 = CaRv 'E46'
 Kiem ($e46 -match 'sanh_thang_bo=1 ' -and @(DtVung $e46 | Where-Object { $_ -ge 11.8 -and $_ -le 12 }).Count -eq 1 -and (DtVung $e46) -contains 2.64) `
   "Nguoi dung 28/11: sanh truoc thang bo o dau hanh lang la vung rieng chung canh: 12 + 2,64 m2, khong gop 14,64 (vung=$((DtVung $e46) -join ','))"
 $e47 = CaRv 'E47'
-Kiem ($e47 -match 'thong_tang=1 m2=24\.\d\(5x4\.\d\)' -and (DtVung $e47).Count -eq 1 -and @(DtVung $e47 | Where-Object { $_ -ge 24 -and $_ -le 24.5 }).Count -eq 1) "Nguoi dung 28/11: dau X net khuat ve lech (cat nhau 40 % / 58 %) nhan theo mat kin: o thong tang ($([regex]::Match($e47, 'thong_tang=\S+ m2=\S+').Value))"
+Kiem ($e47 -match 'thong_tang=1 m2=24\.\d\(5x4\.\d\)' -and $e47 -match 'bo_o_x_lon=1 m2=24\.\d\(5x4\.\d\)@' -and (DtVung $e47).Count -eq 0) "Nguoi dung 28/11: dau X net khuat ve lech (cat nhau 40 % / 58 %) nhan theo mat kin: o thong tang; 23/12: quet mot tang, khong thang => khong vung ($([regex]::Match($e47, 'bo_o_x_lon=\S+ m2=\S+').Value))"
 $e48 = CaRv 'E48'
 Kiem ((DtVung $e48).Count -eq 1 -and (DtVung $e48) -contains 22.4) "Nguoi dung 28/11: khe tu nap tuong toi diem giua mat tuong vuong goc (xuyen long phong) khong khep: 1 vung 22,4 m2 (vung=$((DtVung $e48) -join ','))"
 $e50 = CaRv 'E50'
@@ -1786,11 +1786,11 @@ Kiem ((DtVung $e52).Count -eq 1 -and (DtVung $e52) -contains 24) "Review 28/11 (
 $e53 = CaRv 'E53'
 Kiem ((DtVung $e53).Count -eq 2 -and @(DtVung $e53 | Where-Object { $_ -ge 312 -and $_ -le 313 }).Count -eq 2) "Review 28/11 (muc 4): 2 truc CENTER cheo trong nha xoay 45 do khong thanh dau X: 2 vung 312,5 m2 (vung=$((DtVung $e53) -join ','))"
 $e49b = CaRv 'E49b'
-Kiem ((DtVung $e49b).Count -eq 2 -and @(DtVung $e49b | Where-Object { $_ -ge 14.2 -and $_ -le 14.5 }).Count -eq 1 -and @(DtVung $e49b | Where-Object { $_ -ge 7.2 -and $_ -le 7.45 }).Count -eq 1) `
-  "Review lan 2 30/11 (CHAN): duoi hep 0,55 m (rong hon dai khe 0,5 m cu) van giu manh con lai: o 14,33 + 7,32 m2 (vung=$((DtVung $e49b) -join ','))"
+Kiem ((DtVung $e49b).Count -eq 1 -and @(DtVung $e49b | Where-Object { $_ -ge 7.2 -and $_ -le 7.45 }).Count -eq 1) `
+  "Review lan 2 30/11 (CHAN): duoi hep 0,55 m (rong hon dai khe 0,5 m cu) van giu manh con lai: 7,32 m2; 23/12: o X khong vung (vung=$((DtVung $e49b) -join ','))"
 $e49 = CaRv 'E49'
-Kiem ((DtVung $e49).Count -eq 2 -and @(DtVung $e49 | Where-Object { $_ -ge 14.2 -and $_ -le 14.5 }).Count -eq 1 -and @(DtVung $e49 | Where-Object { $_ -ge 6.5 -and $_ -le 6.7 }).Count -eq 1) `
-  "Review 28/11 (CHAN 1): khoet o X khoi phong chu L, manh con lai duoi hep 0,39 m van giu dai 1,5 x 4,4 m: o 14,33 + 6,63 m2 (vung=$((DtVung $e49) -join ',')) $([regex]::Match($e49, 'tach_o_x=\S+ m2=\S+').Value)"
+Kiem ($e49 -match 'bo_o_x_lon=1 m2=14\.4\(' -and (DtVung $e49).Count -eq 1 -and @(DtVung $e49 | Where-Object { $_ -ge 6.5 -and $_ -le 6.7 }).Count -eq 1) `
+  "Review 28/11 (CHAN 1): khoet o X khoi phong chu L, manh con lai duoi hep 0,39 m van giu dai 1,5 x 4,4 m: 6,63 m2; 23/12: o X khong thang khong vung (vung=$((DtVung $e49) -join ',')) $([regex]::Match($e49, 'tach_o_x=\S+ m2=\S+').Value)"
 $e25 = CaRv 'E25'
 $ktd = @([regex]::Matches($e25, 'KTD (-?\d+),(-?\d+) (-?\d+),(-?\d+) (-?\d+),(-?\d+)') | ForEach-Object { , @($_.Groups[1..6] | ForEach-Object { [double]$_.Value }) })
 $ktN = @($ktd | Where-Object { $_[3] -eq $_[5] }); $ktD = @($ktd | Where-Object { $_[2] -eq $_[4] })
@@ -2375,11 +2375,13 @@ if (Test-Path $tvb) {
     "TESTVUNGBCHAY quet tang 1 + lung: o X lung (truc 6-7, truc 3-4) co vung, tang 1 duoi o X khong vung ($([regex]::Match($dong2, 'o_x_nhieu_tang=[^\x28]*').Value)$([regex]::Match($dong2, 'chieu_thong_tang=[^\x28]*').Value))"
   # Review 28/11 (CHAN 1): tang 1 truc 7-8 o X net khuat 14,31 m2 @43108,57314 duoi ram lung; dai 1,5 x 4,4 m truoc cua 2 canh canh thang (ngoai o X,
   # x 44223-45748) phai la vung rieng ca khi quet mot tang (o X la vung thong tang rieng) lan quet 2 tang (o X khong vung: mai_ram, nguoi dung chot 28/11).
+  # Nguoi dung 23/12: quet mot tang, o X khong thang khong vung; dai truoc cua van la vung (hoac can_soat chi cho).
   # 23/12: tu chon lay khoi cung thi dai khong co vung, luc do can_soat phai chi dung cho (diem nam trong dai).
   $cs1 = @(if ($ktv -and @($ktv.rai).Count -ge 3) { $ktv.rai[2].can_soat | Where-Object { $_ -match '^6\.[5-8]\d*@(\d+)(?:\.\d+)?,(\d+)' -and [int]$Matches[1] -ge 44223 -and [int]$Matches[1] -le 45748 -and [int]$Matches[2] -ge 58500 -and [int]$Matches[2] -le 64500 } })
+  $dong1 = if ($ktv -and @($ktv.rai).Count -ge 3) { ($ktv.rai[2].dong -join ' ') } else { '' }
   $d1 = @(VungTai $v1 44900 61000); $o1 = @(VungTai $v1 43108 57314); $d2 = @(VungTai $v2 44900 61000)
-  Kiem ((($d1.Count -eq 1 -and $d1[0].m2 -ge 6.5 -and $d1[0].m2 -le 6.8) -or ($d1.Count -eq 0 -and $cs1.Count -eq 1)) -and $o1.Count -eq 1 -and @($d1 | Where-Object { $_.h -eq $o1[0].h }).Count -eq 0 -and $o1[0].m2 -ge 14.0 -and $o1[0].m2 -le 14.4) `
-    "TESTVUNGBCHAY quet tang 1 (truc 1-8): dai truoc cua 2 canh truc 7-8 vung rieng $(($d1 | ForEach-Object { $_.m2 }) -join ',') m2 (~6,66) hoac can_soat chi dung cho ($($cs1 -join '; ')), o X thong tang $(($o1 | ForEach-Object { $_.m2 }) -join ',') m2 (~14,31)"
+  Kiem ((($d1.Count -eq 1 -and $d1[0].m2 -ge 6.5 -and $d1[0].m2 -le 6.8) -or ($d1.Count -eq 0 -and $cs1.Count -eq 1)) -and $o1.Count -eq 0 -and $dong1 -match 'bo_o_x_lon=\d+ m2=\S*14\.\d\(') `
+    "TESTVUNGBCHAY quet tang 1 (truc 1-8): dai truoc cua 2 canh truc 7-8 vung rieng $(($d1 | ForEach-Object { $_.m2 }) -join ',') m2 (~6,66) hoac can_soat chi dung cho ($($cs1 -join '; ')), o X 14,31 khong thang khong vung ($([regex]::Match($dong1, 'bo_o_x_lon=\S+ m2=\S+').Value))"
   # Review lan 2 (30/11): dai nay nam ~5 m2 duoi o X thong tang lung 13 m2 @80251,60497. Theo luat hien hanh (phan duoi o X tang tren khong vung:
   # NGUOI DUNG CHOT 30/11) quet 2 tang dai bi bo (5,04 duoi o + 1,62 manh vun), bao chay va sprinkler cung ket qua.
   Kiem ($d2.Count -eq 0 -and @(VungTai $v2 43108 57314).Count -eq 0 -and $dong2 -match 'm2=6\.66-> bo_duoi_lo=5\.04 bo_vun=1\.62' -and $dongS -match 'm2=6\.66-> bo_duoi_lo=5\.04') `
@@ -2500,7 +2502,7 @@ Kiem ($krv -and $krv.ok -eq $true -and $drv.Count -eq 2 -and $drv[0] -eq '2,18.4
   "Khoi cung review 12/12: manh nho nhap mot phong (khong chong), cot giua hanh lang khong chan cat vong, cua 2 canh la co cua (vung=$($drv -join ' | ') ; $vrv)"
 
 # Review 14/12 toi (2), sua 15/12 (khoi cung luat 8d): A1 phong co ten chua o X net don + buong thang (25 net bac) ke qua o mo khong cua => phong khoet o
-# (35,28: + dai o mo 0,24 sang buong thang) + o X 18, buong thang bo, KHONG gom khu X (goc f0 co ten); A2 o X mat rieng 45,24, buong thang sau CUA
+# (35,28: + dai o mo 0,24 sang buong thang), buong thang bo, KHONG gom khu X (goc f0 co ten); A2 o X mat rieng 45,24; nguoi dung 23/12: o X khong thang, quet mot tang => o 18 va 45,24 khong vung, buong thang sau CUA
 # 0,9 m khong nhap (cau co cua) va bi bo; B vach 2 net 60 mm giua 2 phong la TUONG (khong phai lan can dai 8a): 18,51 + 10,91.
 ('{"ops":[{"op":"tuong","p":[[0,0],[12000,0],[12000,8000],[0,8000]],"kin":true},{"op":"tuong","p":[[7000,0],[7000,3000]]},{"op":"tuong","p":[[7000,4200]' +
    ',[7000,8000]]},{"op":"chu","l":"TEXT","p":[1500,7000],"t":"PHONG KHACH","cao":300},{"op":"net","l":"TUONG","p":[[2000,1000],[6000,1000]]},{"op":"net",' +
@@ -2537,8 +2539,8 @@ if (-not $pk8.WaitForExit(180000)) { Stop-Process -Id $pk8.Id -Force; throw "acc
 $kk8 = DocKq 'kc8'
 $dk8 = if ($kk8 -and @($kk8.doc).Count -eq 3) { @($kk8.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
 $lk8 = if ($kk8 -and @($kk8.rai).Count -eq 3) { @($kk8.rai | ForEach-Object { $_.dong -join ' ' }) } else { @('', '', '') }
-Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '18,35.28' -and $dk8[1] -eq '45.24' -and $dk8[2] -eq '10.91,18.51' -and
-  $lk8[0] -match 'bo_buong_thang_bac=1' -and $lk8[1] -match 'bo_buong_thang_bac=1' -and ($lk8 -join ' ') -notmatch 'khu_x_8d') `
+Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '35.28' -and $dk8[1] -eq '' -and $dk8[2] -eq '10.91,18.51' -and
+  $lk8[0] -match 'bo_buong_thang_bac=1' -and $lk8[1] -match 'bo_buong_thang_bac=1' -and $lk8[0] -match 'bo_o_x_lon=1 ' -and $lk8[1] -match 'bo_o_x_lon=1 ' -and ($lk8 -join ' ') -notmatch 'khu_x_8d') `
   "Khoi cung 8d review 14/12: o X trong phong co ten khoet rieng, buong thang sau cua khong nhap khu X, vach 60 mm la tuong, buong thang theo net bac bo (vung=$($dk8 -join ' | '))"
 
 # Review 15/12 (khoi cung 8d, ca dung trong 04_KIEM_THU\ca_khoi_cung_8d.json, moi ca mot khung cach 40 m): 0 o X + buong thang qua o mo, lan can 60 mm
@@ -2546,13 +2548,15 @@ Kiem ($kk8 -and $kk8.ok -eq $true -and $dk8.Count -eq 3 -and $dk8[0] -eq '18,35.
 # (8g 15/12: lam gon khong lap dai tuong 200 mm lech 70 mm so mat lan can: hanh lang ca 0 22,41 => 21,99, ca 1 57,47 => 57,05)
 # 2 o X dung rieng: lan can van ve hanh lang (11,19, khong de ho); 3 vach 60 mm giua khu va PHONG NGU la tuong (16,65); 4 hai o X + buong thang giua =
 # mot vung 101,4; 5 o X net don nam trong mat khong ten (trongKhu bang phep tru) 67,52; 6 vach 70 mm co CUA giua o X va buong thang: o X 34,02 rieng, buong bo.
+# Nguoi dung 23/12: quet mot tang, o X khong thang khong vung => ca 2 bo o 39,85, ca 6 bo o 34,02 (vung con lai nhu cu).
 Copy-Item "$PSScriptRoot\ca_khoi_cung_8d.json" "$T\kc9.json"
 (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\kc9.dwg`"", 'PCCC_SPEC', "$T\kc9.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbkc9.scr"
 $pk9 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbkc9.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbkc9.out.txt"
 if (-not $pk9.WaitForExit(300000)) { Stop-Process -Id $pk9.Id -Force; throw "accoreconsole qua 5 phut (khoi cung 8d review 15/12): $T\kbkc9.out.txt" }
 $kk9 = DocKq 'kc9'
 $dk9 = if ($kk9 -and @($kk9.doc).Count -eq 7) { @($kk9.doc | ForEach-Object { (@($_.ds | ForEach-Object { [double]$_.m2 }) | Sort-Object | ForEach-Object { $_.ToString([Globalization.CultureInfo]::InvariantCulture) }) -join ',' }) } else { @() }
-Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '21.99,79.53|45.07,57.05|11.19,39.85|16.24,16.65,67.93|101.4|67.52|34.02' -and
+Kiem ($kk9 -and $kk9.ok -eq $true -and ($dk9 -join '|') -eq '21.99,79.53|45.07,57.05|11.19|16.24,16.65,67.93|101.4|67.52|' -and
+  ($kk9.rai[2].dong -join ' ') -match 'bo_o_x_lon=1 ' -and ($kk9.rai[6].dong -join ' ') -match 'bo_o_x_lon=1 ' -and
   ($kk9.rai[6].dong -join ' ') -match 'bo_buong_thang_bac=1' -and ($kk9.rai[6].dong -join ' ') -notmatch 'khu_x_8d') `
   "Khoi cung 8d review 15/12: lan can bien khu X cat theo canh, ve vung nho hon (ke ca o X dung rieng), vach ke phong co ten la tuong, hai o X mot khu, buong thang vach mong co cua khong nhap (vung=$($dk9 -join ' | '))"
 
@@ -2974,6 +2978,74 @@ foreach ($c in @(@('TC1', 1, 'cach_vung=cu \(t\S+ ch\S+n', 'tu chon'), @('TC2', 
   Kiem ($gocTc -gt 0 -and $d.Count -eq 2 -and $d[0] -match "/$($c[1])$" -and $d[1] -eq "$gocTc/0" -and $o -match $c[2]) "PCCC_RAI go tay, $($c[3]): $($c[1]) vung, mot buoc Undo tra ve $gocTc doi tuong (co: $($d -join ' ; '))" }
 $o = CaTc 'TC5'
 Kiem (@(DemTc $o).Count -eq 1 -and @(DemTc $o)[0] -match '/1$' -and $o -match 'c\S+ch c\S+') "PCCC_DIENTICH Vung bam phong mot net: khoi cung khong ra, lui ve cach cu va bao mot dong (co: $((DemTc $o) -join ' ; '))"
+# Nguoi dung 23/12 "Khong rai" (L5 (a), phong_vung.md): quet MOT tang, o dau X lon khong co thang = khong vung, ca hai cach, moi he; bam diem trong o van ra vung.
+#   1 o X 6 x 5 (lan can layer 0) giua sanh 16 x 12: khoet o; 2 o X = ca mat 8 x 6 canh phong 24 m2; 3 nhu 2 co 4 bac 1,2 m cach 0,3 trong o: giu vung; 4 nhu 3 chi 3 bac: bo; (700000) 7 bac dung ngoai o, dau bac cach mep o 60 mm (Karaoke 123 tang 2): giu vung; (800000) bac song song mep o, chi bac dau nam tren mep (Hoang Gia tang 5): bo;
+#   5 nhu 2 co chu PHONG HOP: net cheo khac, giu phong; 6 nhu 2 co chu SANH: bo; 7 phong 12 x 6 o X 8 x 6 sat mot dau (o = 2/3 phong, phong rong hon 1,3 lan o): khoet, con 24 m2.
+#   (900000, 1000000: nguoi soat 23/12) hanh lang 10 x 1,5 sat o X 10 x 6, lan can mot net, mat chung <= 1,3 lan o: bo o, giu hanh lang 15 m2, co hay khong chu HANH LANG; (1100000) phong vuong 12 x 12 co hai net chia giua
+#   (dau CONG, khong phai dau X): giu tron 144 m2; (1200000) chu HOI TRUONG khong thuoc loai ten phong: van bo o, chu in kem trong [ ]; cuoi: o X co tam ngoai khung quet thi khong in.
+#   (1300000 tro di, vong soat cuoi 23/12) dau X lech mep 0,1 mm (Region tru hong): hanh lang 15, nha ong 19,2 + 21,6, chu PHONG KHACH ngoai o khong giu o; hanh lang rong 1,0 m; hai o X hai ben hanh lang; tuong TUONG + bac trung net / bac chu nhat kin / mui bac 30 mm = co thang
+#   (cach khoi tach o theo bac kin / mui bac nhu truoc 23/12: phan tu thu 6 la m2 rieng cua khoi); dau X ve hai lan trung khit: in mot lan.
+function NetOx($x0, $y0, $x1, $y1) { "{`"op`":`"net`",`"l`":`"0`",`"p`":[[$x0,$y0],[$x1,$y1]]}" }
+function OxCheo($x0, $y0, $x1, $y1) { "$(NetOx $x0 $y0 $x1 $y1),$(NetOx $x0 $y1 $x1 $y0)" }
+function OxMat($x) { "$(PhongTc $x 8000 6000),$(OxCheo $x 0 ($x + 8000) 6000),$(PhongTc ($x + 9000) 4000 6000)" }
+function OxHl($x, $r = 1500, $e = 0) { "$(Hcn 'TUONG' ($x - 200) -200 ($x + 10200) (6200 + $r)),$(Hcn 'TUONG' $x 0 ($x + 10000) (6000 + $r)),$(NetOx $x 6000 ($x + 10000) 6000),$(OxCheo ($x + $e) $e ($x + 10000 + $e) (6000 + $e)),$(Hcn 'TUONG' ($x + 10800) -200 ($x + 15200) 6200),$(Hcn 'TUONG' ($x + 11000) 0 ($x + 15000) 6000)" }
+function OxOng($x) { "$(Hcn 'TUONG' ($x - 200) -200 ($x + 5000) 13900),$(Hcn 'TUONG' $x 0 ($x + 4800) 4000),$(Hcn 'TUONG' $x 4200 ($x + 4800) 13700),$(NetOx $x 9200 ($x + 4800) 9200),$(OxCheo ($x + 0.1) 4200.1 ($x + 4800.1) 9200.1)" }
+function OxMatT($x) { "$(Hcn 'TUONG' ($x - 200) -200 ($x + 8200) 6200),$(Hcn 'TUONG' $x 0 ($x + 8000) 6000),$(OxCheo $x 0 ($x + 8000) 6000),$(Hcn 'TUONG' ($x + 8800) -200 ($x + 13200) 6200),$(Hcn 'TUONG' ($x + 9000) 0 ($x + 13000) 6000)" }
+function OxBac($x, $n) { (0..($n - 1) | ForEach-Object { NetOx ($x + 600) (1500 + 300 * $_) ($x + 1800) (1500 + 300 * $_) }) -join ',' }
+function OxChu($x, $t) { "{`"op`":`"chu`",`"l`":`"CHU`",`"p`":[$($x + 4000),4500],`"t`":`"$t`",`"cao`":200,`"can`":`"giua`"}" }
+$dsOx = @(  # ten, x0, cac m2 (tang dan), bo_o_x_lon, hinh
+  @('giua sanh, khoet khoi sanh', 0, '162', '30(6x5)@8000,5500', "$(Hcn 'TUONG' -200 -200 16200 12200),$(Hcn 'TUONG' 0 0 16000 12000),$(NetOx 5000 3000 11000 3000),$(NetOx 11000 3000 11000 8000),$(NetOx 11000 8000 5000 8000),$(NetOx 5000 8000 5000 3000),$(OxCheo 5000 3000 11000 8000)"),
+  @('bang ca mat', 100000, '24', '48(8x6)@104000,3000', (OxMat 100000)),
+  @('co 4 bac thang: giu vung', 200000, '24,48', '', "$(OxMat 200000),$(OxBac 200000 4)"),
+  @('thang 7 bac ke o qua lan can 60 mm: giu vung', 700000, '24,48', '', "$(OxMat 700000),$((0..6 | ForEach-Object { NetOx (700600 + 250 * $_) 6060 (700600 + 250 * $_) 7500 }) -join ',')"),
+  @('thang 10 bac chi cham mep o bang dau hep: bo', 800000, '24', '48(8x6)@804000,3000', "$(OxMat 800000),$((0..9 | ForEach-Object { NetOx 803000 (6000 + 280 * $_) 804200 (6000 + 280 * $_) }) -join ',')"),
+  @('chi 3 bac: khong phai thang', 300000, '24', '48(8x6)@304000,3000', "$(OxMat 300000),$(OxBac 300000 3)"),
+  @('phong co ten bi net cheo: giu phong', 400000, '24,48', '', "$(OxMat 400000),$(OxChu 400000 'PHONG HOP')"),
+  @('chu SANH khong phai ten phong', 500000, '24', '48(8x6)@504000,3000', "$(OxMat 500000),$(OxChu 500000 'SANH')"),
+  @('phong dai hon o: giu phan ngoai o', 600000, '24', '48(8x6)@604000,3000', "$(Hcn '0' 599800 -200 612200 6200),$(Hcn '0' 600000 0 612000 6000),$(OxCheo 600000 0 608000 6000)"),
+  @('hanh lang hep dinh o qua lan can mot net: giu hanh lang', 900000, '15,24', '60(10x6)@905000,3000', (OxHl 900000)),
+  @('nhu tren, co chu HANH LANG', 1000000, '15,24', '60(10x6)@1005000,3000', "$(OxHl 1000000),{`"op`":`"chu`",`"l`":`"CHU`",`"p`":[1005000,6750],`"t`":`"HANH LANG`",`"cao`":200,`"can`":`"giua`"}"),
+  @('hai net chia giua phong vuong (dau cong): giu tron phong', 1100000, '18,18,18,18,72', '', "$(Hcn 'TUONG' 1099800 -200 1112200 12200),$(Hcn 'TUONG' 1100000 0 1112000 12000),$(NetOx 1106000 0 1106000 12000),$(NetOx 1100000 6000 1112000 6000)"),
+  @('chu HOI TRUONG', 1200000, '24', '48(8x6)@1204000,3000', "$(OxMat 1200000),$(OxChu 1200000 'HOI TRUONG')"),
+  @('hanh lang 10 x 1,5, dau X lech mep 0,1 mm', 1300000, '15,24', '60(10x6)@1305000,3000', (OxHl 1300000 1500 0.1)),
+  @('nha ong 4,8 m, dau X lech 0,1 mm: giu sanh', 1400000, '19.2,21.6', '24(4.8x5)@1402400,6700', (OxOng 1400000)),
+  @('nhu tren, chu PHONG KHACH ngoai o: van bo o', 1500000, '19.2,21.6', '24(4.8x5)@1502400,6700', "$(OxOng 1500000),{`"op`":`"chu`",`"l`":`"CHU`",`"p`":[1502400,11450],`"t`":`"PHONG KHACH`",`"cao`":200,`"can`":`"giua`"}"),
+  @('hanh lang rong 1,0 m sat o', 1600000, '10,24', '60(10x6)@1605000,3000', (OxHl 1600000 1000)),
+  @('hai o X hai ben hanh lang 10 x 1,5: chi con hanh lang', 1700000, '15', '60(10x6)@1705000,3000;60(10x6)@1705000,10500', "$(Hcn 'TUONG' 1699800 -200 1710200 13700),$(Hcn 'TUONG' 1700000 0 1710000 13500),$(NetOx 1700000 6000 1710000 6000),$(NetOx 1700000 7500 1710000 7500),$(OxCheo 1700000 0 1710000 6000),$(OxCheo 1700000 7500 1710000 13500)"),
+  @('tuong TUONG, 7 bac ve trung khit: giu vung', 1800000, '24,48', '', "$(OxMatT 1800000),$(OxBac 1800000 7),$(OxBac 1800000 7)"),
+  @('tuong TUONG, 10 bac chu nhat kin: giu vung', 1900000, '24,48', '', "$(OxMatT 1900000),$((0..9 | ForEach-Object { Hcn '0' 1900600 (1500 + 300 * $_) 1901800 (1800 + 300 * $_) }) -join ',')", '13.9,13.9,14.9,24'),
+  @('tuong TUONG, 10 bac mui bac hai net cach 30 mm: giu vung', 2000000, '24,48', '', "$(OxMatT 2000000),$((0..9 | ForEach-Object { NetOx 2000600 (1500 + 300 * $_) 2001800 (1500 + 300 * $_); NetOx 2000600 (1530 + 300 * $_) 2001800 (1530 + 300 * $_) }) -join ',')", '12.2,14.4,24'),
+  @('dau X ve hai lan trung khit: in mot lan', 2100000, '24', '48(8x6)@2104000,3000', "$(OxMat 2100000),$(OxCheo 2100000 0 2108000 6000)"))
+$opOx = foreach ($c in $dsOx) { $c[4]; $h = "[$($c[1] - 1000),-1000,$($c[1] + 20000),14000]"
+  foreach ($k in 'khoi', 'cu') { "{`"op`":`"rai_phong`",`"cach`":`"$k`",`"ma`":`"BC_KHOI`",`"hop`":$h,`"chi_vung`":true},{`"op`":`"doc`",`"gi`":`"vung`",`"hop`":$h},{`"op`":`"xoa`",`"l`":`"PCCC_*`",`"hop`":$h}" } }
+$opOx += foreach ($k in 'khoi', 'cu') { "{`"op`":`"rai_phong`",`"cach`":`"$k`",`"ma`":`"SPR_DAU_DOWN`",`"s`":3.6,`"hop`":[99000,-1000,120000,14000],`"chi_vung`":true},{`"op`":`"doc`",`"gi`":`"vung`",`"hop`":[99000,-1000,120000,14000]},{`"op`":`"xoa`",`"l`":`"PCCC_*`"}" }
+$opOx += foreach ($k in 'khoi', 'cu') { "{`"op`":`"rai_phong`",`"cach`":`"$k`",`"ma`":`"BC_KHOI`",`"hop`":[107000,-1000,120000,14000],`"chi_vung`":true},{`"op`":`"doc`",`"gi`":`"vung`",`"hop`":[107000,-1000,120000,14000]},{`"op`":`"xoa`",`"l`":`"PCCC_*`"}" }
+$opOx += '{"op":"vung_tu_dong","cach":"khoi","p":[[104000,1000]],"hop":[99000,-1000,120000,14000],"l":"V_OX"},{"op":"xoa","l":"V_OX"}'
+"{`"ops`":[$($opOx -join ',')]}" | Set-Content -Encoding ascii "$T\ox.json"
+$raiOx = @('PCCC_RAI', 'BC_KHOI', '', '', 'C', '99000,-1000', '120000,14000', '', '')
+$kbOx = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\ox.dwg`"", 'OSMODE', '0', 'PCCC_SPEC', "$T\ox.json", '-LAYER', 'S', '0', '', '_.ZOOM', '_E',
+  '(princ "\n==OX1==")') + $raiOx + @('104000,1000', '', (DatCach 'cu'), '_.U', '(princ "\n==OX2==")') + $raiOx + @('104000,1000', '', (DatCach ''), '(princ "\n==OXHET==")', '_.QUIT', '_Y')
+$kbOx -join "`r`n" | Set-Content -Encoding ascii "$T\kbox.scr"
+$motOx = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAction SilentlyContinue
+$pox = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbox.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbox.out.txt"
+$env:TKPCCC_RAI_MOT_BUOC = $motOx
+if (-not $pox.WaitForExit(120000)) { Stop-Process -Id $pox.Id -Force; $pox.WaitForExit() }
+$oox = if (Test-Path "$T\kbox.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbox.out.txt")) -replace "`0", '' } else { '' }
+$kox = DocKq 'ox'
+function M2Ox($i) { if ($kox) { (@(@($kox.doc)[$i].ds | Where-Object { $_ } | ForEach-Object { [Math]::Round([double]$_.m2, 1) } | Sort-Object) -join ',') } else { 'khong co kq' } }
+function BoOx($i) { if ($kox) { [regex]::Match((@($kox.rai)[$i].dong -join ' '), 'bo_o_x_lon=\d+ m2=(\S+)').Groups[1].Value } }
+for ($i = 0; $i -lt $dsOx.Count; $i++) { $c = $dsOx[$i]; $kh = if ($c.Count -gt 5) { $c[5] } else { $c[2] }
+  Kiem ((M2Ox (2 * $i)) -eq $kh -and (M2Ox (2 * $i + 1)) -eq $c[2] -and "$(BoOx (2 * $i))" -eq $c[3] -and "$(BoOx (2 * $i + 1))" -eq $c[3]) `
+    "O X lon khong thang, quet mot tang: $($c[0]): ca hai cach ra $($c[2]) m2 (khoi $(M2Ox (2 * $i)); cu $(M2Ox (2 * $i + 1)); bo '$(BoOx (2 * $i))')" }
+$i = 2 * $dsOx.Count
+Kiem ((M2Ox $i) -eq '24' -and (M2Ox ($i + 1)) -eq '24' -and "$(BoOx $i)" -eq $dsOx[1][3]) "O X lon khong thang, quet mot tang: sprinkler cung khong vung (khoi $(M2Ox $i); cu $(M2Ox ($i + 1)))"
+$iH = 2 * [array]::IndexOf(@($dsOx | ForEach-Object { $_[0] }), 'chu HOI TRUONG')
+$chuX = @($iH, ($iH + 1) | ForEach-Object { if ($kox) { [regex]::Match((@($kox.rai)[$_].dong -join ' '), 'bo_o_x_lon=[^\[\x28]*\([^\)]*\)\S* \[([^\]]*)\]').Groups[1].Value } }) -join ' | '
+$ngoaiX = @(($i + 2), ($i + 3) | ForEach-Object { if ($kox -and @($kox.rai).Count -gt $_) { "$(M2Ox $_) '$(BoOx $_)'" } }) -join ' | '
+Kiem ($chuX -eq 'HOI TRUONG | HOI TRUONG' -and $ngoaiX -eq "24 '' | 24 ''") "O X lon khong thang: dong bo_o_x_lon in kem chu nam trong o ($chuX), khong in o ngoai khung quet ($ngoaiX)"
+$vox = @(if ($kox) { $kox.vung_tu_dong | ForEach-Object { "$($_.cach) $($_.m2)" } }) -join ' | '
+$box = @('OX1', 'OX2' | ForEach-Object { $j = $oox.LastIndexOf("==$_=="); $e = if ($j -ge 0) { $oox.IndexOf('==OX', $j + 6) }; if ($j -ge 0 -and $e -gt $j) { (DtVung $oox.Substring($j, $e - $j)) -join ',' } }) -join ' | '
+Kiem ($vox -eq 'khoi 48' -and $box -eq '48 | 48') "O X lon khong thang: bam diem trong o van ra vung 48 m2, vung_tu_dong (khoi cung) va PCCC_RAI ca hai cach (vung_tu_dong $vox; PCCC_RAI $box)"
 # 18/12 moc A chong treo (LICH_SU.md 2026-12-18): (a) khoi cung thieu "hop" doc khung = diem bam +- 30 m, ra y het co "hop";
 # (b) PCCC_RAI go tay qua han gio (TKPCCC_HAN_RAI_GIAY am = het han ngay, chi cho test) => "qua gio", so doi tuong truoc = sau.
 if (Test-Path $tgp) {

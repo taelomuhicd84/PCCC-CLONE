@@ -83,7 +83,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 
 ## 10. Ô dấu X, thông tầng
 - Ô X ở tầng k chỉ có vùng khi tầng k+1 ngay trên đó CÓ SÀN; không quét tầng trên thì không vùng · 07/12 · C `PhanTangX` (phải quét nhiều tầng) · PV 283
-- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh · 02/12 (L5a), 23/12 "Không rải" · nhiều tầng: C; một tầng: CHƯA (đang sửa 23/12) · PV 283, 351
+- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh · 02/12 (L5a), 23/12 "Không rải" · CÓ `Rai.cs` (in `bo_o_x_lon=`) · PV 283, 351
 - Ô X có thang ở tầng cao nhất: MỘT vùng ôm cả ô lẫn thang · 02/12 (L5b), 14/12 "rải vùng tại vị trí dấu X cao nhất" · K `GopKhuX8d` · PV 59
 - Phần phòng nằm ngay dưới ô X của tầng trên: không vùng · 30/11 · C `ChieuThongTang`; cách khối cứng chạy từng tầng nên CHƯA · CT 123
 - Ô X tách khỏi phòng kề ở vách kính, lan can hoặc mép ô · 07/12 · C, K `LanCan` · PV 283
@@ -134,7 +134,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 1. Hành lang VÒNG quanh khối phòng giữa (Hoàng Yến, karaoke HA1): đáp án đã duyệt cắt thành nhiều vùng (14/12), lời 22/12 nói hành lang là một vùng. Tạm giữ đáp án đã duyệt.
 2. Bậc 3 nét và chữ tên phòng (L8a, L8d, 02/12) giữa hai đoạn hành lang nối nhau: còn là ranh sau lời 22/12 "một vùng" không. Tạm hiểu: còn, vì 22/12 chỉ nói hành lang nối hành lang.
 3. Hành lang bẻ góc rồi mở ra sảnh, đoạn cuối ngắn hơn 3 lần bề rộng: đo cả lối đi hay chỉ đoạn cuối.
-4. (Đã rõ 23/12: ô X không thang thì "Không rải". Karaoke 123 T2 61,78 m²: vế thang nằm ở góc ô X, tức là ô có thang, giữ một vùng.)
+4. (Đã rõ 23/12: ô X không thang thì "Không rải". Karaoke 123 T2 61,78 m²: hai vế thang sát ngoài mép ô X, đầu bậc cách mép 60 mm, tính là ô có thang (≤ 80 mm), giữ một vùng.)
 5. Sảnh lớn có kho ở giữa (vùng có lỗ): chưa có luật, hiện máy bỏ mất vùng · PV 28.
 6. Dải ô mở giữa phòng và buồng thang; dải ≤ 1 m giữa ô X và tường: thuộc vùng nào.
 7. Hộp gen ở P.giặt nhà phố bỏ hay khoét: lời 22/12 "hộp gen là tường" nghiêng về khoét, chưa hỏi lại đúng ca này.

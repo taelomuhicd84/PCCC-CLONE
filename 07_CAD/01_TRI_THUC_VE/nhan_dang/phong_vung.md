@@ -285,7 +285,7 @@ tên layer chỉ là gợi ý phụ (bản vẽ này: tường T1/T2 là polylin
    phòng: ranh là vách kính / lan can / mép ô X gần nhất (vd nhà phố lửng: V1 tách ở vách kính trục 6, V4 tách phần thông tầng, V6 tách ô X 2,3 x 1,1).
    NGƯỜI DÙNG 23/12, trả lời câu "Ô dấu X lớn không có thang, khi quét một tầng, có rải đầu báo không?": "Không rải" ⇒ quét MỘT tầng, ô X không có thang thì không
    vùng, không đầu báo, kể cả ô to cỡ sảnh (Hoàng Gia T5 173,5 m²; đến 23/12 máy vẫn vẽ vùng theo lời 23/11). Ô X có thang: một vùng ôm cả ô (L5 (b)). Trên có trần mà cần
-   đầu báo thì bấm một điểm trong ô. Mã CHƯA (đang sửa 23/12): tới khi có thì xoá vùng đó bằng tay.
+   đầu báo thì bấm một điểm trong ô. Mã 23/12, in `bo_o_x_lon=N m2=..`.
    (7) Sảnh trước thang máy lửng 2,86 m² (cửa sang phòng): người dùng trả lời "không" cho câu hỏi "có bỏ không" ⇒ GIỮ vùng.
    (8) Mép vùng phải sát mặt tường: không có gấp khúc khi không có nét (lửng V2 trục 2, V4).
 8. Ca cũ trong `chay_thu.ps1` đổi số vì luật này ⇒ cập nhật số mới + danh sách, ảnh trước / sau gửi người dùng; không vá riêng cho ca cũ.

@@ -93,7 +93,7 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
 | Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
-| Vùng trùm đúng một ô dấu X lớn (`dong` có `thong_tang=`), trong ô không có thang | người dùng 23/12: "Không rải"; mã đang sửa | xoá vùng theo handle trước bước 2. Ô có thang: giữ một vùng ôm cả ô |
+| Ô dấu X lớn không có vùng (`dong` có `bo_o_x_lon=`) | người dùng 23/12 "Không rải": quét một tầng, ô X không có thang thì không vùng | để vậy. Sảnh thông tầng trong nhà, trên có trần mà cần đầu báo: `vung_tu_dong` `p` giữa ô, ghi chú lắp ở đỉnh sảnh |
 | `khep_dai` > 0 | cầu dài hơn 6 m | soi từng cầu, nêu cho người dùng |
 | Vùng tràn ra ngoài nhà ở mặt kính | kính vẽ một nét, tường cong có ô cửa | vẽ tay theo mặt trong kính |
 | Vùng rất lớn hoặc hai vùng chồng nhau | tường hở, `hop` ôm cả mặt bằng bên | xoá vùng vừa vẽ, thu `hop`, chạy lại bước 1 |

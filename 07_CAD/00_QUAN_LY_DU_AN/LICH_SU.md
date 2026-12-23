@@ -1681,3 +1681,14 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Phiên đề xuất thẻ mốc D (21/12) đối chiếu báo cáo "mốc D xong" với log và mã, chỉ đọc: mã `3b82251` khớp bản đã thử; `chay_thu.ps1` 447 DAT / 5 LOI cũ, `thu_mcp.ps1` TAT CA DAT đúng như báo; nhưng `cong_vung.cjs` thoát mã 1 (nhóm chụp GIU 1, DOI 11), sổ chưa ghi.
 - Hai tầng sai do bước tự chọn lấy cách cũ: Hoàng Gia T1 mất vùng SẢNH 23,09 m², karaoke SV T3 phòng 16,40 m² nhập vào hành lang (66,02 m²); khối cứng đúng ở cả hai. Nguyên nhân: `demU` bỏ chữ `SẢNH`, rồi luật tổng m² chọn cách lớn hơn. Chưa sửa mã; việc kế (0) ở `TIEN_DO.md`.
 - Bài học: báo cáo chỉ nêu "nhóm duyệt 5 / 5" thì che mất 11 tầng đổi; luôn ghi trọn dòng `TONG` và mã thoát của cổng.
+
+## 2026-12-23 (chiều) — Ô dấu X lớn không có thang: quét một tầng thì không vùng
+- **Ô dấu X lớn (23/12 chiều, người dùng "Không rải")**: quét MỘT tầng, ô X không có thang ⇒ không vùng, không đầu báo; in `bo_o_x_lon=N m2=..` kèm cỡ, toạ độ, chữ nằm trong ô. Có thang (tâm hộp thang trong ô, hoặc từ 4 nét bậc chạm ô hay cách mép ô ≤ 80 mm) vẫn một vùng ôm cả ô.
+  Hành lang, sảnh, phòng dính ô qua lan can một nét chỉ bị trừ phần ô, kể cả hành lang 1,0 m và dấu X vẽ lệch mép tường tới 2 mm (`TruVung`: so diện tích trước và sau, Region hỏng thì trừ lại; vẫn hỏng thì giữ nguyên vùng và in "chưa trừ được").
+  Chữ PHÒNG / P. / KHO nằm trong ô thì giữ phòng. Hai nét chia giữa phòng (dấu cộng) không phải dấu X. Quét nhiều tầng không đổi.
+  Kết quả: Hoàng Gia T5 từ 8 vùng 17 đầu còn 7 vùng 11 đầu, 211,7 m², phòng đúng 4 / 4; T3, T4 y nguyên (32, 31 đầu). 23 khung + 15 khung lạ: chỉ mất đúng ô X không thang, trừ một khung: TESTVUNGBCHAY tầng 1 quét riêng đổi từ `khoi` sang `cu`, ra 11 vùng = 12 vùng ghi sổ 30/11 bớt ô X 14,31;
+  so với bản 15:06 thì có thêm dải trước cửa 6,66 m², mất phòng kín 5,30 m² @15848,56890 (in ở `can_soat`).
+  `chay_thu.ps1` 472 DAT, 5 LOI cũ; `thu_mcp.ps1` 14 DAT, TAT CA DAT. Ba lượt soát độc lập: lượt 2 ra 3 chỗ làm mất vùng, đã sửa; lượt 3 (17:07) chạy lại 127 hình cũ, thêm 12 hình mới, 19 khung thật: 0 lỗi chặn.
+  Nợ của luật này: thang XOAY trong ô X không được nhận là thang nên ô bị bỏ; phòng tên HỘI TRƯỜNG, BẾP... bị nét chéo cắt góc thì bị bỏ (xem chữ trong `[ ]` của `bo_o_x_lon`); hai tầng mà tên mặt bằng không ghi số tầng bị coi là một tầng; lan can polyline kín quanh ô X, hoặc dấu X vẽ thụt 0,3 m đủ bốn phía, thì không nhận ra ô (như cũ);
+  `KhoetOX` (`NhanVung.cs`, đoạn "xét lại với rộng TB 0,6 m") đếm số mảnh thay vì so diện tích: mảnh rộng dính đoạn hẹp ≤ 1,0 m thì đoạn hẹp bị cắt mà không in (suy từ mã, có hình thử trong `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/ox/soat3.json`); hai ô X rời giữa cùng một sảnh: nhánh "chưa trừ được" chưa hình nào chạy tới;
+  `ChonKhoi` (`Rai.cs`) gặp hoà số vùng thì luôn lấy `cu`, không xét cách nào để trống phòng (khung trên, và `hbk` khung 0 hoà 14–14 có chỗ 26,3 m² chỉ `khoi` có): đổi luật hoà phải đo lại cả 38 khung.

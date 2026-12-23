@@ -632,14 +632,7 @@ namespace TKPCCC
                 if (khuMoi.Contains(f0)) { gom.Add(o); continue; } // ô X thứ hai trong khu vừa gom: không khoét ra
                 List<Point2d> hopO = new List<Point2d> { new Point2d(o.Min(z => z.X), o.Min(z => z.Y)), new Point2d(o.Max(z => z.X), o.Min(z => z.Y)),
                     new Point2d(o.Max(z => z.X), o.Max(z => z.Y)), new Point2d(o.Min(z => z.X), o.Max(z => z.Y)) };
-                // phần trong hộp ô = vùng trừ phần ngoài (giao Region trùng mép khít hay ra rỗng: nửa ô X bị lan can chẻ đôi)
-                Func<List<Point2d>, bool> trongKhu = f =>
-                {
-                    List<List<Point2d>> con = BoolVung(f, hopO, BooleanOperationType.BoolSubtract, tol, new HashSet<List<Point2d>>());
-                    if (con != null) return dt(f) - con.Sum(dt) >= 0.5 * dt(f);
-                    List<List<Point2d>> g = BoolVung(f, hopO, BooleanOperationType.BoolIntersect, tol, new HashSet<List<Point2d>>());
-                    return g != null && g.Sum(dt) >= 0.5 * dt(f);
-                };
+                Func<List<Point2d>, bool> trongKhu = f => NuaTrong(f, hopO);
                 // gốc khu phải chính là ô: phòng có tên / hành lang chứa ô X nét đơn giữ phòng, KhoetOX khoét ô (người dùng 28/11; review 14/12 CHẶN 2)
                 if (tenPhong.Any(p => TrongDaGiac(f0, p)) || LaHanhLangKhoi(n, f0) || !trongKhu(f0)) continue;
                 List<List<Point2d>> nhom = new List<List<Point2d>> { f0 }, noi = new List<List<Point2d>>(), bien = new List<List<Point2d>>();
