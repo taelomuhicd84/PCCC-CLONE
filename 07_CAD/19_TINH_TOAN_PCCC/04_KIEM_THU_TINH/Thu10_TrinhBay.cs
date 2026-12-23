@@ -187,7 +187,7 @@ public class Thu10_TrinhBay
     static void Html(ThuKiem k)
     {
         DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; MangOng m; KetQuaMang kq = Tinh(q, Dv(), out m);
-        string s = ThuyetMinhHtml.Tao(kq.So, "- [C1] nguyên văn"); int truoc = -1; string sai = "";
+        kq.So.BanVe = @"C:\ho so\mb.dwg"; string s = ThuyetMinhHtml.Tao(kq.So, "- [C1] nguyên văn"); k.Dung("TB thuyết minh nộp: chỉ tên file bản vẽ", s.Contains("Bản vẽ: mb.dwg<br>")); int truoc = -1; string sai = "";
         foreach (string x in new string[] { "Công trình:", ">1. TÍNH TOÁN THÔNG SỐ", ">2. SƠ ĐỒ KHÔNG GIAN", ">3. BẢNG TÍNH THỦY LỰC", ">4. KẾT QUẢ TÍNH TOÁN VÀ CHỌN BƠM", ">5. THỂ TÍCH BỂ", "id=\"kiem-tra\"", "id=\"phu-luc-can-cu\"", "id=\"cac-buoc-tinh\"" })
         { int j = s.IndexOf(x, StringComparison.Ordinal); if (j <= truoc) sai += x + " "; truoc = j; }
         k.Chu("TB thuyết minh đúng thứ tự hồ sơ", sai, "");

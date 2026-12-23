@@ -22,7 +22,7 @@ namespace TKPCCC.TinhToan
             if (hs.Count > 0) h.Append("<p class=\"dien\">Công trình: <span contenteditable=\"true\"></span></p>\n<p class=\"dien\">Địa điểm: <span contenteditable=\"true\"></span></p>\n");
             h.Append("<h1>").Append(M(tieuDe)).Append("</h1>\n<p class=\"nho\">");
             if (!string.IsNullOrEmpty(so.HangMuc) && hs.Count == 0) h.Append("Hạng mục: ").Append(M(so.HangMuc)).Append("<br>");
-            h.Append("Bản vẽ: ").Append(M(string.IsNullOrEmpty(so.BanVe) ? "(không có — tính không theo bản vẽ)" : so.BanVe)).Append("<br>")
+            h.Append("Bản vẽ: ").Append(M(string.IsNullOrEmpty(so.BanVe) ? "(không có — tính không theo bản vẽ)" : hs.Count > 0 ? so.BanVe.Substring(so.BanVe.LastIndexOf('\\') + 1) : so.BanVe)).Append("<br>")
              .Append("Ngày tính: ").Append(so.Luc.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)).Append("<br>")
              .Append("Chế độ: ").Append(M(string.IsNullOrEmpty(so.CheDo) ? "—" : so.CheDo)).Append("</p>\n");
             if (!string.IsNullOrEmpty(so.LuuYDau)) h.Append("<blockquote id=\"luu-y\" class=\"canh-bao\"><b>Lưu ý:</b> ").Append(Dong(so.LuuYDau)).Append("</blockquote>\n");
@@ -46,7 +46,7 @@ namespace TKPCCC.TinhToan
             return h.ToString();
         }
 
-        const string CSS_HO_SO = ".dien span{display:inline-block;min-width:75%;border-bottom:1px dotted #555}table.ho-so{width:100%}.ho-so th,.ho-so td{text-align:center;vertical-align:middle}.ho-so td.trai{text-align:left}";
+        const string CSS_HO_SO = ".dien span{display:inline-block;min-width:75%;border-bottom:1px dotted #555}table.ho-so{width:100%}.ho-so th,.ho-so td{text-align:center;vertical-align:middle}.ho-so td.trai{text-align:left}tr.dat td{background:none;color:#111}";
 
         static void VietSoLieu(StringBuilder h, SoTinh so, string so_)
         {
