@@ -78,6 +78,12 @@ public class Thu10_VungThat
             lon = Math.Max(lon, GiaiMang.Giai(b.m, dv).PB);
         }
         k.Dung("vùng (c): không thấp hơn vùng đa giác bước đều nào", lon > 0 && kq.PB >= lon * 0.995, kq.PB + " / " + lon);
+        // 6 tủ chung mạch (lượt đầu mỗi vùng chỉ thử 2 tủ): PB cuối vẫn phải là PB của đủ mọi tủ
+        M t = HaiPhia(); for (int i = 0; i < 6; i++) { NutMang c = t.m.Nut.Find(delegate(NutMang n) { return n.Loai == LoaiNut.Thuong && n.Handle == "" && n.Ke.Count == 3 && !n.Ke.Exists(delegate(int s) { return t.m.Doan[s].NhanhHong; }); }); if (c == null) break; int h = t.Nut(c.X, -1 - i, 1.2, LoaiNut.Hong); t.Ong(c.Id, h, 50).NhanhHong = true; }
+        DauVaoMang dt = Dv(60, 5); dt.Hong = Hong(false); kq = GiaiMang.Giai(t.m, dt); int soTu = t.m.Nut.FindAll(delegate(NutMang n) { return n.Loai == LoaiNut.Hong; }).Count;
+        foreach (NutMang n in t.m.Nut) if (n.Loai == LoaiNut.DauPhun && !kq.DauHoatDong.Contains(n.Id)) n.Loai = LoaiNut.Thuong;      // chỉ còn các đầu của vùng đã chọn
+        dt.CachVung = "DaGiac"; dt.DaGiac = new List<double[]> { new double[] { -99, -99 }, new double[] { 99, -99 }, new double[] { 99, 99 }, new double[] { -99, 99 } }; dt.Q1 = kq.Q1; KetQuaMang kt = GiaiMang.Giai(t.m, dt);
+        k.Dung("vùng (c) nhiều tủ: PB như giải đủ mọi tủ của vùng đó", kq.Loi.Count == 0 && soTu >= 5 && kt.N == kq.N && Math.Abs(kt.PB - kq.PB) < 1e-9 && kt.TuHong == kq.TuHong, Loi(kq) + " " + soTu + " tủ, " + kq.N + "/" + kt.N + " đầu, " + kq.PB + " / " + kt.PB);
         GiaiMang.VungMax = 1; try { kq = GiaiMang.Giai(b.m, Dv(60, 5)); } finally { GiaiMang.VungMax = 120; }
         k.Dung("vùng (c): bị cắt bởi giới hạn thì cảnh báo", Co(kq.CanhBao, "chỉ giải đủ 1 vùng"), string.Join(" | ", kq.CanhBao.ToArray()));
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;

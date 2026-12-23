@@ -149,7 +149,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
                     if (ka.Loi.Count == 0)
                     {
-                        List<string> cbC, dong = new List<string> { "(a) đầu xa nhất " + Ten(ha) + PbQ(ka), dongB }; string dongC; KetQuaMang kc = BatLoiNhat(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)), out dongC, out cbC);
+                        List<string> cbC, dong = new List<string> { "(a) đầu xa nhất " + Ten(ha) + PbQ(ka), dongB }; string dongC; KetQuaMang kc = BatLoiNhat(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)), chon.TuHong, out dongC, out cbC);
                         if (kc != null)
                         {
                             KetQuaMang thua = kc;
@@ -203,27 +203,44 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // áp ước lượng ở nguồn, giải đủ lần lượt từ nặng nhất. null = không còn đầu nào ngoài (a), (b) hoặc không vùng nào giải được
             // shortcut: dừng ở VungMax vùng hoặc VUNG_MS (máy chậm hơn có thể thử ít hơn), có cảnh báo; tăng hai số này khi cần thử hết
             const int VUNG_MS = 3000, DAU_NGANG = 8;
-            KetQuaMang BatLoiNhat(IEnumerable<int> daThu, out string dong, out List<string> cb)
+            // shortcut: nhiều tủ chung mạch thì lượt đầu mỗi vùng chỉ thử TU_THU tủ (tủ đang bất lợi, tủ nặng nhất), rồi tính lại đủ mọi tủ cho VUNG_LAI vùng PB lớn nhất và vùng Qbom lớn nhất
+            const int TU_THU = 2, VUNG_LAI = 5;
+            KetQuaMang BatLoiNhat(IEnumerable<int> daThu, int tuChon, out string dong, out List<string> cb)
             {
                 dong = ""; cb = null;
                 HashSet<int> bo = new HashSet<int>(daThu); double[] uoc = UocLuong();
                 List<int> ds = ungVien.FindAll(delegate(int h) { return !bo.Contains(h) && (ungVien.Count <= 60 || m.Nut[h].Ke.Count == 1); });
                 if (ds.Count == 0) ds = ungVien.FindAll(delegate(int h) { return !bo.Contains(h); });
                 ds = ds.OrderByDescending(delegate(int h) { return uoc[h]; }).ToList();
-                KetQuaMang tot = null; int thu = 0, hc = -1, soLoi = 0; string loi = ""; Stopwatch dongHo = Stopwatch.StartNew();
+                int thu = 0, soLoi = 0; string loi = ""; Stopwatch dongHo = Stopwatch.StartNew();
+                Dictionary<int, KetQuaMang> ra = new Dictionary<int, KetQuaMang>(); Dictionary<int, List<string>> raCb = new Dictionary<int, List<string>>();
+                Action<int> giai = delegate(int h)
+                {
+                    List<string> c; KetQuaMang r = Rieng(delegate { return TuDong(h); }, out c);
+                    if (r.Loi.Count > 0) { if (soLoi++ == 0) loi = r.Loi[0]; ra.Remove(h); } else { ra[h] = r; raCb[h] = c; }
+                };
+                List<KeyValuePair<double, List<int>>> moiTu = dsTu; bool gon = chung && moiTu.Count > TU_THU;
+                if (gon) dsTu = moiTu.OrderByDescending(delegate(KeyValuePair<double, List<int>> t) { return t.Value[0] == tuChon; }).Take(TU_THU).ToList();
                 foreach (int h in ds)
                 {
                     if (thu >= VungMax || dongHo.ElapsedMilliseconds > VUNG_MS) break;
-                    List<string> c; KetQuaMang r = Rieng(delegate { return TuDong(h); }, out c); thu++;
-                    if (r.Loi.Count > 0) { if (soLoi++ == 0) loi = r.Loi[0]; continue; }
-                    KetQuaMang thua = r;
-                    if (tot == null || NangHon(r, tot)) { thua = tot; tot = r; hc = h; cb = c; }
-                    if (thua != null) LayQLonHon(tot, thua);
+                    giai(h); thu++;
+                }
+                dsTu = moiTu;
+                List<int> xep = ra.Keys.OrderByDescending(delegate(int h) { return ra[h].PB; }).ToList();
+                if (gon && xep.Count > 0)
+                {
+                    int q = xep.OrderByDescending(delegate(int h) { return ra[h].Qbom; }).First();
+                    xep = xep.Take(VUNG_LAI).Union(new int[] { q }).ToList(); foreach (int h in xep) giai(h);
+                    xep = xep.FindAll(ra.ContainsKey);
                 }
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
                 if (thu < ds.Count) Bao("Tìm đầu bất lợi nhất: chỉ giải đủ " + thu + " vùng nặng nhất theo ước lượng trong " + ds.Count + " đầu cuối nhánh (giới hạn " + VungMax + " vùng, " + VUNG_MS / 1000 + " giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.");
-                if (tot != null) dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng)" + PbQ(tot);
-                return tot;
+                if (xep.Count == 0) return null;
+                int hc = xep[0]; foreach (int h in xep) if (NangHon(ra[h], ra[hc])) hc = h;
+                foreach (KetQuaMang r in ra.Values) LayQLonHon(ra[hc], r);
+                cb = raCb[hc]; dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng)" + PbQ(ra[hc]);
+                return ra[hc];
             }
 
             // áp ước lượng ở nguồn khi vùng tính lấy từ mỗi đầu, chỉ để XẾP: đi cây đường ngắn nhất, mỗi đoạn mang min(số đầu cùng tầng phía sau; số đầu của vùng) × q1
