@@ -93,7 +93,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // không nhận được gì thì nói ngay việc phải làm; đứng đầu danh sách vì dòng lệnh chỉ in 12 cảnh báo
         static void BaoTrong(DuLieuQuet dq)
         {
-            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm Quét bản vẽ.";
+            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm nút Nhận và quét lại.";
             if (dq.Dau.Count == 0)
                 dq.CanhBao.Insert(0, dq.Hong.Count > 0 ? "Không nhận được đầu phun nào: chỉ tính họng nước. Bản vẽ có đầu phun thì" + LAM : "Không nhận được đầu phun, tủ họng nào:" + LAM);
             if (dq.Doan.Count == 0) dq.CanhBao.Insert(0, "Không nhận được ống nào:" + LAM);
@@ -179,17 +179,33 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (kq.So == null) { kq.So = new SoTinh(); foreach (string l in kq.Loi) kq.So.ThemKiem("Lỗi chặn — chưa tính được", "sửa số liệu rồi tính lại", l, false, false, ""); }
             kq.So.BanVe = BanVe;
             MoHinh = MoHinhThuyLuc.Tao(Mang, kq, 0);
-            try
-            {
-                PhepChieu pc = PhepChieuSoDo();
-                kq.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, kq, dv, pc, DzTang(pc), 0), 2400, 2400);
-                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
-            }
-            catch (Exception ex) { kq.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
             KetQua = kq;
+            VeAnh();
             CapNhatBangPa();
             PhatDoi();
             return kq;
+        }
+
+        /// Vẽ (lại) ảnh sơ đồ của kết quả đang có theo các ô TL_SD_* (kiểu, góc, tách tầng): đổi kiểu hình không phải tính lại.
+        public static void VeAnh()
+        {
+            if (KetQua == null || KetQua.So == null) return;
+            try
+            {
+                PhepChieu pc = PhepChieuSoDo();
+                KetQua.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, KetQua, DauVao, pc, DzTang(pc), 0), 2400, 2400);
+                KetQua.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
+            }
+            catch (Exception ex) { KetQua.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
+        }
+
+        /// Số liệu vào vừa đổi mà không quét lại: bỏ kết quả cũ, mạng và hình 3D dựng lại theo số mới. false = không có kết quả để bỏ. Không báo DaDoi: người gọi đang giữa lưới nhập.
+        public static bool BoKetQua()
+        {
+            if (KetQua == null) return false;
+            KetQua = null;
+            DungLai();
+            return true;
         }
 
         // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
@@ -456,10 +472,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 t = "PA" + k;
             }
             KetQua.Ten = t;
-            ThamSo nh = ThamSoTl.Tim(DsThamSo, "TL_NHOM");
-            if (nh != null && nh.GiaTri != "") KetQua.Nhom = nh.GiaTri;
+            KetQuaMang p = new KetQuaMang(), k0 = KetQua; // bản sao các số của bảng PHƯƠNG ÁN: một kết quả lưu được nhiều tên, lưu tên sau không sửa dòng trước
+            p.Ten = t; p.Nhom = k0.Nhom; p.N = k0.N; p.Stt = k0.Stt; p.Qct = k0.Qct; p.Qbom = k0.Qbom; p.PB = k0.PB; p.PB_m = k0.PB_m; p.WBe = k0.WBe;
             int i = TimPa(t);
-            if (i >= 0) PhuongAn[i] = KetQua; else PhuongAn.Add(KetQua);
+            if (i >= 0) PhuongAn[i] = p; else PhuongAn.Add(p);
             CapNhatBangPa();
             PhatDoi();
         }

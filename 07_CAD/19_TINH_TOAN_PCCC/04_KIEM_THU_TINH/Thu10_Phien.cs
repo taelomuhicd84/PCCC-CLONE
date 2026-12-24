@@ -259,6 +259,12 @@ public class Thu10_Phien
         k.Dung("P-PA Xoá PA1 ⇒ bảng còn PA2 + max", b != null && b.Hang.Count == 2 && b.Hang[0][0] == "PA2", b == null ? "không có bảng" : b.Hang.Count + " dòng");
         PhienThuyLuc.XoaPhuongAn("PA2");
         k.Dung("P-PA Xoá hết ⇒ không còn bảng PHƯƠNG ÁN", BangPaCua(PhienThuyLuc.KetQua) == null);
+        // đổi nhóm mà quên Tính rồi lưu: dòng mới vẫn ghi nhóm đã tính, dòng lưu trước còn nguyên tên và số
+        PhienThuyLuc.LuuPhuongAn("X1"); string nhomTinh = PhienThuyLuc.KetQua.Nhom;
+        DatSo("TL_NHOM", "1"); PhienThuyLuc.LuuPhuongAn("X2");
+        k.Dung("P-PA một kết quả lưu hai tên ⇒ hai dòng, cùng nhóm đã tính", PhienThuyLuc.PhuongAn.Count == 2 && PhienThuyLuc.PhuongAn[0].Ten == "X1" && PhienThuyLuc.PhuongAn[1].Ten == "X2"
+            && nhomTinh == "3" && PhienThuyLuc.PhuongAn[1].Nhom == nhomTinh && PhienThuyLuc.PhuongAn[0].PB == k2.PB && PhienThuyLuc.PhuongAn[0].Qbom == k2.Qbom, PhienThuyLuc.PhuongAn.Count + " " + PhienThuyLuc.PhuongAn[0].Ten + " nhóm " + PhienThuyLuc.PhuongAn[0].Nhom);
+        PhienThuyLuc.PhuongAn.Clear(); DatSo("TL_NHOM", "3");
         // quét lại cùng bản vẽ: giữ PA + ô nhập; bản vẽ khác: xoá PA
         PhienThuyLuc.LuuPhuongAn("PA3");
         PhienThuyLuc.DatMoi(Dq("phien_a.dwg"));

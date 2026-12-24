@@ -608,6 +608,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return;
             }
             thongBao = "";
+            if (!BanVeKhac()) GhiNhan(false);
             PhienThuyLuc.TuHopThoai = true;
             GuiLenh("PCCC_TT_THUYLUC", false, delegate { the.SelectedTab = tQuet; }, delegate
             {
@@ -731,13 +732,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void NhanUngVien()
         {
+            GhiNhan(true);
+            Quet();
+        }
+
+        // ô Nhận là khác lúc nạp = người dùng vừa đổi: ghi lại; ô máy gợi ý mà không ai đụng thì chỉ nút Nhận và quét lại mới nhận
+        void GhiNhan(bool caGoiY)
+        {
             foreach (DataGridViewRow r in gUv.Rows)
             {
                 UngVien u = (UngVien)r.Tag;
                 string ma = NHAN_MA[Math.Max(0, Array.IndexOf(NHAN_CHU, O(r, 2)))];
-                if (ma != u.Nhan || !u.DaDung) PhienThuyLuc.DatNhan(u.Khoa, ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
+                if (ma != u.Nhan || (caGoiY && !u.DaDung)) PhienThuyLuc.DatNhan(u.Khoa, ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
             }
-            Quet();
         }
 
         static string TenTang(string ten) { return ten.Length > 0 && char.IsDigit(ten[0]) ? "Tầng " + ten : ten; }
@@ -835,9 +842,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> ds = PhienThuyLuc.DsThamSo;
             if (ds == null) return;
-            if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
             ThamSoTl.CapNhatTraBang(ds);
             luoiTs.LamMoi();
+            if (ts != null && ts.Ma.StartsWith("TL_SD_", StringComparison.Ordinal)) PhienThuyLuc.VeAnh(); else BoKetQua(); // ô Sơ đồ chỉ đổi hình vẽ
             if (ts != null && ts.Ma == "TL_LOAI_ONG")
             {
                 // hàng B.2 đã chọn (tay / _hang_ong) của loại cũ: bỏ để Tính khớp hàng lưới hiện (DocVao ưu tiên HangOng); giữ DN loại mới không có
@@ -1115,7 +1122,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (k < 0 || k >= ds.Count) return;
             PhienThuyLuc.HangOng[ds[k].Dn] = ds[k];
             gOng.Rows[e.RowIndex].Cells[2].Value = SoVn.VietGon(ds[k].DTrong(), 2);
-            if (PhienThuyLuc.KetQua != null) { thongBao = "Đổi hàng ống B.2: bấm Tính để cập nhật kết quả."; CapNhatNut(); }
+            BoKetQua();
+            CapNhatNut();
         }
 
         // ----- Về bơm -----
@@ -1171,11 +1179,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             PhienThuyLuc.VeBom.Clear();
             PhienThuyLuc.VeBom.AddRange(moi);
-            thongBao = sai > 0 ? "Về bơm: " + sai + " dòng sai (ô đỏ) chưa dùng." : PhienThuyLuc.KetQua != null ? "Đổi đường về bơm: bấm Tính để cập nhật kết quả." : "";
+            thongBao = "";
+            BoKetQua();
+            if (sai > 0) thongBao = "Về bơm: " + sai + " dòng sai (ô đỏ) chưa dùng.";
             CapNhatNut();
         }
 
         // ----- Kết quả + phương án -----
+        // Số liệu vừa đổi ở lưới nhập: kết quả cũ không còn đúng, bỏ khỏi thẻ Kết quả, hình 3D, thuyết minh. Chỉ nạp lại hai chỗ đó: lưới đang gõ giữ nguyên.
+        void BoKetQua()
+        {
+            if (!PhienThuyLuc.BoKetQua()) return;
+            thongBao = "Số liệu đã đổi, kết quả cũ đã bỏ: bấm Tính.";
+            NapKetQua();
+            k3d.Nap(PhienThuyLuc.MoHinh);
+        }
+
         static string DeDoc(string s) { return LuoiThamSo.DeDoc(PhienThuyLuc.DsThamSo, s); }
 
         static string ViecCanLam(string loi)
@@ -1197,6 +1216,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             KetQuaMang kq = PhienThuyLuc.KetQua;
             List<BangKq> bang = new List<BangKq>();
             List<PhepKiem> kiem = null; // chưa tính / lỗi: không dựng thẻ "Kiểm tra (0)" trống đứng trước thẻ LỖI
+            BangKq canhBao = null;
             lSo.Text = "";
             if (kq == null)
             {
@@ -1217,8 +1237,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 MucDat kl = kq.So == null ? MucDat.ThongTin : kq.So.KetLuan();
                 lSo.Text = "PB = " + SoVn.Viet(kq.PB, 3) + " MPa (" + SoVn.Viet(kq.PB_m, 1) + " m)   ·   Q bơm = " + SoVn.Viet(kq.Qbom, 2) + " l/s (" + SoVn.Viet(kq.Qbom * 3.6, 1)
                     + " m³/h)   ·   Bể " + SoVn.Viet(kq.WBe, 1) + " m³";
-                lKq.Text = "Kết luận: " + SoTinh.ChuMuc(kl) + " · Q chữa cháy trong nhà = " + SoVn.Viet(kq.Qct, 2) + " l/s · v lớn nhất = " + SoVn.Viet(kq.VMax, 2) + " m/s · " + kq.CanhBao.Count + " cảnh báo";
-                ToNen(lKq, kl == MucDat.KhongDat ? NEN_DO : kl == MucDat.CanhBao ? NEN_CAM_NHAT : Color.Empty);
+                lKq.Text = "Kết luận: " + SoTinh.ChuMuc(kl) + " · Q chữa cháy trong nhà = " + SoVn.Viet(kq.Qct, 2) + " l/s · v lớn nhất = " + SoVn.Viet(kq.VMax, 2) + " m/s" + (kq.CanhBao.Count > 0 ? " · đọc " + kq.CanhBao.Count + " câu ở thẻ CẢNH BÁO" : "");
+                ToNen(lKq, kl == MucDat.KhongDat ? NEN_DO : kl == MucDat.CanhBao || kq.CanhBao.Count > 0 ? NEN_CAM_NHAT : Color.Empty);
+                if (kq.CanhBao.Count > 0)
+                {
+                    canhBao = new BangKq();
+                    canhBao.Ten = "CẢNH BÁO (" + kq.CanhBao.Count + ")"; canhBao.Cot = new string[] { "Đọc trước khi dùng số ở trên" };
+                    foreach (string c in kq.CanhBao) canhBao.Them(MucDat.CanhBao, DeDoc(c));
+                }
                 BangKq pa = null;
                 if (PhienThuyLuc.PhuongAn.Count > 0)
                 {
@@ -1232,7 +1258,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 if (pa != null) bang.Add(pa);
             }
-            luoiKq.Nap(bang, kiem);
+            luoiKq.Nap(bang, kiem, canhBao);
         }
 
         void LuuPa()
