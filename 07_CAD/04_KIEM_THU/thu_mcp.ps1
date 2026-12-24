@@ -19,6 +19,10 @@ if ($LASTEXITCODE) { throw 'Bien dich Mcp loi' }
   /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
   $CS_CAD "$GOC\07_CAD\05_NEN_TANG\chung\HangDoi.cs"
 if ($LASTEXITCODE) { throw 'Bien dich plugin loi' }
+# VoAcad.cs: kich ban ket o cho hoi diem thi nam cho toi qua gio, khong doc EOF roi keu bip vo tan (da lam sap may 23/12, 24/12).
+& "$FW\csc.exe" /nologo /platform:x64 /out:"$T\accoreconsole.exe" "$PSScriptRoot\VoAcad.cs"
+if ($LASTEXITCODE) { throw 'Bien dich VoAcad loi' }
+$env:ACAD_GOC = $ACAD; $ACAD = $T
 Copy-Item "$GOC\03_DU_LIEU\vat_tu.json", "$GOC\07_CAD\01_TRI_THUC_VE\TU_VUNG.md" $T
 
 # Hang doi rieng cho lan thu: ca Mcp.exe lan accoreconsole deu doc bien moi truong nay.

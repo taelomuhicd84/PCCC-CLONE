@@ -62,7 +62,11 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   dấu X của mặt bằng mái ⇒ không. Tầng 4 trục 5–7 dưới dấu X của tầng 5 (DWG có, PDF trang 11 không vẽ; mặt đứng 1–7 trang 21 cho thấy không sàn) ⇒ không.
   Dấu X đó trùm cả P. kỹ thuật 21 m² tầng 4: phòng có tường và cửa riêng ⇒ vẫn là vùng (người dùng đặt 1 đầu khói). Lối 1,0 m có lan can bên phải thang
   tầng 5 ⇒ không ("hành lang đó nó hở ngoài trời mà"), dù mép mái phủ qua.
-  MÃ CHƯA: khối cứng chạy từng tầng, không đọc ô X tầng trên; đang vẽ thừa vùng 146,44 m² ở sân tầng 4 Hoàng Gia.
+  MÃ 24/12 (`TangTren.cs`; người dùng 24/12: "Về sảnh thông tầng của HA2 bạn hãy xem kĩ skill tôi đã train về sảnh"): quét "mọi phòng" theo khung (một hay nhiều tầng, chưa có `PCCC_VUNG`), máy tự tìm mặt bằng của tầng NGAY TRÊN tầng cao nhất đang quét trong cùng bản vẽ rồi đọc dấu X ở đó
+  (chỉ đọc, không vẽ). Tên mặt bằng "MẶT BẰNG … TẦNG n" lấy trong khung quét, không có thì lấy tên ngoài khung gần nhất cùng cột / cùng hàng ≤ 15 m (in `ten_ngoai_khung=`). Tầng trên phải CÙNG LOẠI tên ("MẶT BẰNG BÁO CHÁY"
+  đi với "MẶT BẰNG BÁO CHÁY"; khác loại chỉ nhận khi cả bản vẽ có đúng một mặt bằng của tầng trên, mọi tên của tầng đang quét nằm trong khung quét, và một tên là phần rút gọn của tên kia), hai tờ khác nhau cũng được, và ghép đạt: ≥ 3 phòng và ≥ 25 % số phòng trùng, hoặc trục có tên / ≥ 60 % tâm cột trùng cả hai phương. Tầng trên là tầng thấp nhất cùng loại tên nằm phía trên (tầng 1 đi với lửng nếu có), cách tối đa một tầng (đang quét hầm, hoặc tầng trên là mái / tum thì không xét khoảng cách); giữa hai tầng còn mặt bằng khác loại tên (như lửng) nằm gần hơn thì không dùng; tên đang quét ghi gộp "TẦNG 2-5" cũng không dùng.
+  Nhiều nhà hay nhiều bản chép trùng tên: chỉ dùng khi mọi mặt bằng cùng loại của tầng đang quét đều có tầng trên riêng, dời gần bằng nhau (sai ≤ 15 %). Hai nhà xếp đối xứng A1 B1 B2 A2 còn có thể lấy nhầm. Không đạt, hoặc chạy quá 25 giây, thì làm như quét một tầng, in `tang_tren=khong dung … lý do`; không đọc được tên tầng của khung đang quét hoặc bản vẽ không có tầng nào cao hơn thì không in dòng `tang_tren=` nào.
+  Tắt bằng `"hop_tren": false`. Hoàng Anh 2 tầng 1 quét riêng: 505,3 thành 431,1 m², khớp 59/59 đầu báo duyệt; Hoàng Gia T4 quét riêng hết sân 155,5 m² dưới mái. Chưa đọc: tên nằm trong block lồng, xref, chữ font VNI.
 - THAY 05/12 (thắng dòng 02/12 ngay dưới; `phong_vung.md` mục LUẬT 05/12, mã CHƯA): buồng thang bộ có cửa ⇒ trừ CẢ buồng; thang hở giữa sảnh ⇒
   trừ phần bậc; bậc nhận cả nét đứt và polyline kín bậc. Ô X: có ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng cao nhất có X rải vùng
   ôm ô X; quét một tầng ⇒ có vùng + cảnh báo. Ban công (lan can + mặt nhà), lối đi / hành lang thoát nạn quanh nhà không tường bao ⇒ ngoài nhà,
@@ -245,6 +249,10 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   mặt ≤ 20 m², dài ≤ 3 lần rộng, không chữ tên, kề phòng WC đã bỏ -> `bo_mat_con_wc=` (xét sau hành lang bên). Thang vẽ NÉT RỜI (≥ 6 bậc
   0,6–2,5 m cách đều 0,2–0,4 m, `ThangRoi`) nay là thang bộ như block (test E30). Buồng thang hở gộp hành lang + phòng gầm thang (bản vẽ chỉ vẽ
   vế dưới): PLUGIN ĐÃ LÀM 30/11 (đợt E1, 01/12), xem gạch trên (`ThangHo`).
+  THANG XOAY (24/12, `ThangXoay.cs`; luật 05/12 điều 3): từ 8 nét bậc dài 0,6–2,5 m hướng về một tâm, quay liên tục ≥ 120° quanh lòng ≤ 1 m, bước đều, mặt bậc ở giữa 0,15–0,45 m, VÀ có ≥ 3 số bậc nằm trên bậc
+  hoặc chữ LÊN / XUỐNG / UP / DN cách thang ≤ 1 m. Chỉ BỎ vùng khi rải báo cháy và đó là buồng thang: ≥ 80 % dải bậc nằm trong vùng (thang không có số bậc thì chữ LÊN / XUỐNG phải nằm ngay trong vùng), ngoài bậc và lòng thang không còn ô vuông 1,5 x 1,5 m nào lọt và mọi đỉnh của vùng cách thang ≤ 2,5 m (hành lang hẹp nối vào thang thì giữ); không khoét thang xoay ra khỏi sảnh, phòng lớn. In `bo_buong_thang_xoay=`.
+  Không số bậc, không chữ thì không phải thang: sofa cong, quầy, hoa văn sàn (hai bản trước nhận theo hình thuần đã bỏ nhầm phòng). Karaoke SV tầng 2, tầng 3 hết vùng buồng thang xoay; 46 khung thật không bỏ nhầm phòng nào. Chưa nhận: bậc vẽ hình nêm kín; tầng thang chỉ vẽ tới nét cắt, nửa buồng
+  để trống (Karaoke SV tầng 1, 20,2 m²): vùng đó xoá tay.
 - L5b (MaiKeo): phòng ≤ 100 m² không có chữ tên nào (≥ 3 chữ cái: KHO 1, BẢO VỆ giữ lại, review 21/11), sát (≤ 0,3 m) khoang đã bỏ vì mái che -> bỏ theo (`mai_keo bo_ke_mai_che=`).
 - Ô không cột, không vì kèo, không nhãn phòng (sân trống): HỎI người dùng, không tự vẽ vùng. TRỪ sân trong giữa mặt bằng bao bởi hành lang bên (dưới): tự bỏ.
 - SÂN TRONG (người dùng chốt 30/11 22:05, câu A, khung 6 tầng 2: "Sân lộ thiên là sân ở giữa mặt bằng ... tôi duyệt là bỏ và không rải, tôi quên đánh dấu X
@@ -263,6 +271,12 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   Mảnh dựng lại nằm phía NHÀ của lan can (đoạn từ điểm trong mảnh tới điểm gần nhất trên viền sân cắt một nét lan can, `QuaLanCan`) không bỏ theo sân dù
   không cửa (review mục 10): rải BÁO CHÁY thì mảnh đó là hành lang bên (mở ra sân qua lan can: bỏ, kể cả khi không dài như luật dải hẹp — khung 6:
   11,47 m² giữa lan can và hàng cửa lớp, tách khỏi hành lang bởi hình một đồ vật); rải SPRINKLER thì giữ vùng (hành lang bên chờ người dùng chốt).
+  24/12 (bản duyệt trường Nguyễn Huệ tầng 2 không có đầu báo nào trong hành lang quanh sân): cách khối cứng cũng chạy luật này. Đã nhận ra sân thì dải hẹp (rộng TB ≤ 3,2 m, dài ≥ 4 lần rộng, ≤ 250 m²,
+  không chữ tên) có ≥ 1/2 chiều dài MỞ ra sân là hành lang bên, kể cả dải chữ L và dải dính khoang thang. MỞ = cạnh đó không có cửa sổ, vách kính (`GiapMo`): hành lang TRONG nhà nhìn ra giếng trời qua cửa sổ vẫn có vùng.
+  Phòng có chữ tên giáp sân (THƯ VIỆN, CĂNG TIN) vẫn có vùng. Ô vẽ ba nét 0 / 100 / 200 mm hay một khung chữ nhật là cửa sổ khi HAI bên ô là tường phẳng mặt dài từ 0,6 m, không thì là lan can xây.
+  Chưa phân biệt được: cửa sổ có bệ nhô 60 mm, tường giữa các ô ngắn hơn 0,6 m, kho hẹp không chữ có tường đặc giáp sân: bị bỏ; cách được chọn tự bỏ thì chỉ có dòng `bo_hanh_lang_ben`, không có trong `can_soat`; `can_soat` ghi "coi là hành lang bên nên bỏ" khi chỉ cách kia nhận ra dải đó, còn cách được chọn không có vùng mà cũng không in dòng bỏ.
+  SÂN Ở TẦNG KHÁC (24/12): sân tầng 1 mở một phía nên hành lang chỉ giáp 22 % chu vi. Mặt ≥ 200 m² không cửa, không chữ tên mà hộp bao cùng cỡ (lệch ≤ 5 % mỗi phương) với một sân đã nhận trong cùng lượt quét, và giáp dải hành lang từ 10 % chu vi, là cùng sân đó: không vùng.
+  Trong mặt có nhãn SÂN thì các chữ ghi chú khác không cản; SÂN KHẤU không phải sân.
   Dòng `bo_san_trong=` in thêm `hop=x0,y0,x1,y1;...` từng mặt sân (review mục 12): LỖ THÔNG TẦNG CÓ MÁI quên dấu X trông y như sân (mặt lớn không chữ,
   bao bởi hành lang có lan can) mà luật 23/11 là vùng riêng ⇒ người dùng duyệt hộp đó ở bước 1; là thông tầng thì vẽ polyline kín PCCC_VUNG ở đó.
   PLUGIN ĐÃ LÀM 01/12 (`SanTamCap.cs` `SanTrong`, test E70, E71). Khung 6 tầng 2: mặt 3333 m² → sân 2890 + dải dấu X "dầm facade" 3 m giữa bồn hoa và

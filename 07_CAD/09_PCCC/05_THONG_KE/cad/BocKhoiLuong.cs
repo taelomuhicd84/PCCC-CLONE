@@ -145,6 +145,7 @@ namespace TKPCCC
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead);
                     Polyline pl = e as Polyline;
                     Circle c = e as Circle;
+                    if (e.Layer.Equals(LAYER_SOAT, StringComparison.OrdinalIgnoreCase)) continue; // vòng dấu soát không phải đường bao khu
                     Khu k = new Khu();
                     if (pl != null)
                     {
@@ -166,7 +167,7 @@ namespace TKPCCC
                     DBText t = e as DBText; MText m = e as MText;
                     if (t != null) { chu = t.TextString; h = t.Height; p = t.Position; }
                     else if (m != null) { chu = m.Text; h = m.TextHeight; p = m.Location; }
-                    if (string.IsNullOrWhiteSpace(chu)) continue;
+                    if (string.IsNullOrWhiteSpace(chu) || e.Layer.Equals(LAYER_SOAT, StringComparison.OrdinalIgnoreCase)) continue;
                     for (int i = 0; i < ds.Count; i++)
                         if (h > cao[i] && ds[i].Chua(p)) { cao[i] = h; ds[i].Ten = chu.Trim(); }
                 }

@@ -13,6 +13,7 @@ namespace TKPCCC
         const double HOP_RONG_M = 0.87;   // miệng hở (trừ cột), lòng kín dài nhất: hộp chữa cháy 0,5–0,8 m, hộp kỹ thuật 0,85 m; tủ âm, lối cửa thụt từ 0,9 m
         const double HOP_COT_M = 0.35;    // miệng hở được có thêm một cột đứng ở góc
         const double HOP_NHO_M = 0.35;    // lòng nông hơn: khe, khấc tường, hốc giữa hai trụ (hộp chữa cháy, hộp kỹ thuật từ 0,4 m)
+        const double HOP_NGANG_M = 0.15;  // hộp, gờ nhô khỏi mặt tường rộng từ 0,15 m; mẩu 100 mm là đầu vách ngăn (ô WC trường học), vẫn bắc cầu (goTrong)
         const double HOP_THANH_M = 0.22;  // thành hộp dày nhất (tường đôi 220); bậc thang rộng từ 0,25 m
 
         /// Thêm mỗi hộp thành MỘT khối đặc phủ cả lòng lẫn thành. Hộp = hình chữ nhật lòng ≤ 0,65 x 0,87 m, thành nào cũng có bề dày (khối, hoặc hai nét cách

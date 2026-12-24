@@ -15,11 +15,13 @@ namespace TKPCCC
         class NhanMieng
         {
             public List<Point2d> Ten = new List<Point2d>();               // chữ tên phòng (TenPhong + TenChu): hai mặt cùng có tên = hai phòng
+            public HashSet<Point2d> NhanCua = new HashSet<Point2d>();     // chữ trong Ten lấy từ block cửa: nhãn cửa (L6)
             public List<Point2d> ChuHanhLang = new List<Point2d>();       // chữ HÀNH LANG
             public List<List<Point2d>> OX = new List<List<Point2d>>();    // ô X cỡ giếng (không rải)
             public List<Point2d[]> Ram = new List<Point2d[]>();           // hộp ram dốc
             public List<BacTam> Bac = new List<BacTam>();                 // đường đi bậc chấm + mũi tên (SanTamCap.cs): dải tam cấp không gộp làm hốc
             public List<double> TamCap = new List<double>();              // m² dải hốc không gộp vì là tam cấp ngoài nhà (in bo_tam_cap=)
+            public List<List<Point2d>> BoSanhBo = new List<List<Point2d>>(); // L6: sảnh trước thang bộ sau cửa có cánh từ hành lang: không vùng (GopMatNho (a))
             public int Mieng, Gop, Giu, Hoc, HanhLang;                    // cặp mặt có miệng phòng / đã gộp / giữ tách; hốc đã gộp; trong số gộp: hành lang + hành lang
             public List<string> Ghi = new List<string>();                 // m² trước -> sau, lý do giữ
             // hành lang vòng chữ O nối lỗ ra viền bằng khe (NoiLo) -> {vòng ngoài, lỗ}: Rai.cs làm gọn vòng ngoài rồi nối lại khe (LamGon khép khe 5 mm)
