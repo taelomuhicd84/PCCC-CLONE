@@ -42,16 +42,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
     public class MauCt { public string Ten = ""; public double X, Y, Co; }
     public class ChuCt { public string Chu = ""; public double X, Y, Cao; /* X: mép trái, Y: giữa chữ */ public bool TrongKhung; /* nằm trên mặt bằng một tầng: có thể chỉ là nhãn của thiết bị */ }
 
-    public class MuiNd { public int Tang; public double X, Y; /* đầu mũi */ public int Dn; public string Handle = ""; }
+    /// Chinh: câu "Trục chính DN…", mũi vào giữa ống nằm ngang thì là cỡ của ống ấy, không phải ống đứng.
+    public class MuiNd { public int Tang; public double X, Y; /* đầu mũi */ public int Dn; public string Handle = ""; public bool Chinh; }
 
     public class NhanDang
     {
-        public const double R_TREN_ONG = 0.05, CO_DAU_MAX = 1.5, R_DUNG_MAX = 0.2, R_TRON_MAX = 0.35, R_NOI = 0.5, R_CHAM = 0.06, R_MUI_DUNG = 0.5, R_MUI_ONG = 0.3, R_CHU = 0.6,
+        public const double R_TREN_ONG = 0.05, CO_DAU_MAX = 1.5, R_DUNG_MAX = 0.2, R_TRON_MAX = 0.35, R_NOI = 0.5, R_CHAM = 0.06, R_MUI_DUNG = 0.5, R_MUI_ONG = 0.3, R_CHU = 0.6, R_CHU_TRUC = 1,
             R_VONG_BAO = 1, CO_LON = 1000; // CO_LON: Co của block quá nhiều hình (mặt bằng, khung tên), không đọc hết
         public const int SO_KHOI_MIN = 10, SO_UNG_VIEN = 30, DN_DUNG_MIN = 50;
         static readonly int[] MAU_NEN = { 0, 7, 8, 9 }; // trắng, xám: màu mặc định của nền kiến trúc, "cùng màu ống" không nói lên gì
 
         public readonly List<NetNd> Net = new List<NetNd>();
+        public readonly List<NetNd> NetBo = new List<NetNd>(); // nét đã loại từ lúc gom (XData "bo", layer PCCC_ONG_<khác DN>): không nhận dạng, chỉ để NetNgoai trả ra
         public readonly List<KhoiNd> Khoi = new List<KhoiNd>();
         public readonly List<TronNd> Tron = new List<TronNd>();
         public readonly List<ChuNd> Chu = new List<ChuNd>();
@@ -121,7 +123,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // "<" ngăn hai bản: RE_TRUC được đi qua dấu xuống dòng, không ngăn thì chạy từ "trục đứng" cuối bản đầu sang cỡ ở đầu bản sau
         static string HoaVni(string s) { return Hoa(s) + "\n<" + Hoa(RE_VNI.Replace((s ?? "").ToUpperInvariant(), "").Replace('Ñ', 'D').Replace('Ö', 'U')); }
         // giữa "trục đứng" và cỡ có XẢ, SINH HOẠT, ỐNG NHÁNH, ỐNG NGANG, VAN, hoặc HỌNG đứng sát cỡ thì cỡ là của thứ ấy
-        static readonly Regex RE_TRUC = new Regex(@"\b(?:TRUC\s+(?:DUNG|CAP|CHINH)|ONG\s+DUNG)\b(?:(?!\b(?:XA|SINH\s+HOAT|ONG\s+NHANH|ONG\s+NGANG|VAN|HONG(?=\s*(?:DN|D|Ø|Φ|PHI)\s*\d))\b)[^0-9<>≤≥]){0,45}?\b(?<dn>DN|D|Ø|Φ|PHI)\s*(\d{2,3})(?![0-9])"),
+        static readonly Regex RE_TRUC = new Regex(@"\b(?:TRUC\s+(?:DUNG|CAP|(?<chinh>CHINH))|ONG\s+DUNG)\b(?:(?!\b(?:XA|SINH\s+HOAT|ONG\s+NHANH|ONG\s+NGANG|VAN|HONG(?=\s*(?:DN|D|Ø|Φ|PHI)\s*\d))\b)[^0-9<>≤≥]){0,45}?\b(?<dn>DN|D|Ø|Φ|PHI)\s*(\d{2,3})(?![0-9])"),
             RE_TRUC_BO = new Regex(@"\bTHOAT\b|\bDUOI\s+TRAN\b|\bKET\s+NOI\s+(?:VOI\s+)?DAU\s+PHUN\b"),
             RE_TIEP = new Regex(@"\b(?:HONG|TRU|HOP)\b.{0,20}\b(?:TIEP|LAY)\s+NUOC\b"), RE_BOM = new Regex(@"\b(?:PHONG|TRAM|CUM|NHA)\s+BOM\b"),
             RE_NUOC_BO = new Regex(@"\b(?:CHI\s+TIET|MAT\s+BANG|MAT\s+CAT|SO\s+DO|NGUYEN\s+L|GHI\s+CHU|DIEU\s+KHIEN|DIEU\s+CHINH|TIN\s+HIEU|DEN\s+CHI)"), RE_CO_NUOC = new Regex(@"\b(?:TIEP|LAY)\s+NUOC\b");
@@ -132,6 +134,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string s = HoaVni(chu); Match m = RE_TRUC.Match(s); bool ngoai;
             return m.Success && (chu ?? "").Length <= 120 && !RE_TRUC_BO.IsMatch(s) ? DoiCo(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), m.Groups["dn"].Value == "DN", out ngoai) : 0;
         }
+
+        /// Câu DnTruc nói "trục chính" mà không có chữ ĐỨNG: người vẽ dùng cho cả ống chính nằm ngang.
+        public static bool LaTrucChinh(string chu) { string s = HoaVni(chu); return DnTruc(chu) > 0 && RE_TRUC.Match(s).Groups["chinh"].Success && !Regex.IsMatch(s, @"\bDUNG\b"); }
 
         /// "bom" = câu chỉ chỗ nước từ bơm vào mạng; "tiep_nuoc" = họng tiếp / lấy nước của xe chữa cháy; "" = khác (tên bản vẽ chi tiết, ghi chú, đường điều khiển).
         public static string LoaiNuoc(string chu)
@@ -149,7 +154,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return Math.Sqrt(dx * dx + dy * dy);
         }
 
-        /// Cỡ ống đứng theo mũi chỉ: mũi và ký hiệu gần nhau nhất ghép trước, mỗi ký hiệu một mũi; mũi không có ký hiệu mà chạm ống ⇒ ký hiệu mới tại điểm trên ống.
+        /// Cỡ ống đứng theo mũi chỉ: mũi và ký hiệu gần nhau nhất ghép trước, mỗi ký hiệu một mũi; mũi không có ký hiệu mà chạm ống ⇒ ký hiệu mới tại điểm trên ống
+        /// ("trục chính" chỉ vào giữa ống nằm ngang ⇒ chữ cỡ của ống ấy).
         public static void GanTruc(DuLieuQuet dq, List<MuiNd> mui)
         {
             List<double[]> cap = new List<double[]>(); HashSet<int> daMui = new HashSet<int>(), daDung = new HashSet<int>();
@@ -157,7 +163,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 for (int j = 0; j < dq.OngDung.Count; j++)
                 {
                     double d = Kc(mui[i].X, mui[i].Y, dq.OngDung[j].X, dq.OngDung[j].Y);
-                    if (dq.OngDung[j].Tang == mui[i].Tang && d <= R_MUI_DUNG) { cap.Add(new double[] { d, i, j }); daMui.Add(i); }
+                    if (dq.OngDung[j].Tang == mui[i].Tang && d <= R_MUI_DUNG && !DauOngKhac(dq, mui[i], dq.OngDung[j], d)) { cap.Add(new double[] { d, i, j }); daMui.Add(i); }
                 }
             cap.Sort(delegate(double[] a, double[] b) { int c = a[0].CompareTo(b[0]); return c != 0 ? c : a[1] != b[1] ? a[1].CompareTo(b[1]) : a[2].CompareTo(b[2]); });
             HashSet<int> xong = new HashSet<int>();
@@ -180,20 +186,113 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         double dx = s.X2 - s.X1, dy = s.Y2 - s.Y1, l2 = dx * dx + dy * dy, t = l2 > 0 ? Math.Max(0, Math.Min(1, ((m.X - s.X1) * dx + (m.Y - s.Y1) * dy) / l2)) : 0, d = Kc(m.X, m.Y, s.X1 + t * dx, s.Y1 + t * dy);
                         if (s.Tang == m.Tang && d <= tot) { tot = d; x = s.X1 + t * dx; y = s.Y1 + t * dy; co = true; }
                     }
+                if (co && m.Chinh && GiuaOngTho(dq, m.Tang, x, y)) { ThemChuDn(dq, m, "DN" + m.Dn); continue; }
                 if (!co || dq.OngDung.Exists(delegate(OngDungTho z) { return z.Tang == m.Tang && Kc(z.X, z.Y, x, y) <= R_MUI_ONG; })) continue;
-                OngDungTho o = new OngDungTho(); o.Handle = m.Handle; o.Tang = m.Tang; o.X = x; o.Y = y; o.Dn = m.Dn; dq.OngDung.Add(o);
+                string h = m.Handle; for (int so = 2; dq.OngDung.Exists(delegate(OngDungTho z) { return z.Handle == h; }); so++) h = m.Handle + "/" + so; // một MLeader nhiều mũi: DN sửa tay giữ theo handle, mỗi trục phải một khoá
+                OngDungTho o = new OngDungTho(); o.Handle = h; o.Tang = m.Tang; o.X = x; o.Y = y; o.Dn = m.Dn; dq.OngDung.Add(o);
             }
         }
         static double KcDoan(double x, double y, DoanTho s) { return KcCanh(x, y, new double[] { s.X1, s.Y1, s.X2, s.Y2 }); }
 
-        /// Chữ cỡ ống có mũi chỉ: mỗi đầu mũi chạm ống một chữ, thay cho chữ ở chỗ viết; không mũi nào chạm ống thì giữ chỗ viết.
+        // mũi vào đúng đầu một ống khác, gần hơn ký hiệu, mà ống ấy không nối vào ký hiệu: trục riêng đứng sát (trục họng cạnh trục sprinkler)
+        static bool DauOngKhac(DuLieuQuet dq, MuiNd m, OngDungTho o, double d)
+        {
+            bool dau = false;
+            foreach (DoanTho s in dq.Doan)
+            {
+                if (s.Tang != m.Tang || KcDoan(m.X, m.Y, s) > R_CHAM) continue;
+                if (KcDoan(o.X, o.Y, s) <= Math.Max(o.R, R_MUI_ONG)) return false;
+                double k = Math.Min(Kc(m.X, m.Y, s.X1, s.Y1), Kc(m.X, m.Y, s.X2, s.Y2)); if (k <= R_CHAM && k < d) dau = true;
+            }
+            return dau;
+        }
+
+        // điểm nằm giữa một đoạn ống, hoặc ở chỗ nối hai đoạn thẳng hàng
+        static bool GiuaOngTho(DuLieuQuet dq, int tang, double x, double y)
+        {
+            List<double> h = new List<double>();
+            foreach (DoanTho s in dq.Doan)
+            {
+                if (s.Tang != tang || KcDoan(x, y, s) > R_CHAM) continue;
+                double g = Math.Atan2(s.Y2 - s.Y1, s.X2 - s.X1); bool a = Kc(x, y, s.X1, s.Y1) <= R_CHAM, b = Kc(x, y, s.X2, s.Y2) <= R_CHAM;
+                if (!a && !b) return true;
+                h.Add(a ? g : g + Math.PI);
+            }
+            return h.Exists(delegate(double p) { return h.Exists(delegate(double q) { return Math.Cos(p - q) < -0.98; }); });
+        }
+
+        static void ThemChuDn(DuLieuQuet dq, MuiNd m, string chu) { ChuTho c = new ChuTho(); c.Tang = m.Tang; c.X = m.X; c.Y = m.Y; c.Chu = chu; c.Loai = "dn"; dq.Chu.Add(c); }
+
+        /// Sau khi đổ ống và ký hiệu: câu "Trục đứng DN…" trước (nói rõ là của trục), rồi chữ cỡ ống; chữ có mũi vào ký hiệu xét sau cùng, lúc chữ khác đã về chỗ ống của nó.
+        public static void GhepChuTruc(DuLieuQuet dq, List<KeyValuePair<ChuTho, List<MuiNd>>> chuMui, List<MuiNd> truc, List<ChuTho> trucRoi)
+        {
+            GanTruc(dq, truc); GanTrucRoi(dq, trucRoi);
+            foreach (bool dung in new bool[] { false, true })
+                foreach (KeyValuePair<ChuTho, List<MuiNd>> c in chuMui) if (c.Value.Exists(delegate(MuiNd m) { return DungTaiMui(dq, m) != null; }) == dung) DatChuDn(dq, c.Key, c.Value);
+        }
+
+        /// Câu "Trục đứng DN…" không có mũi chỉ: cỡ của ký hiệu gần chữ nhất trong R_CHU_TRUC; không gán được thì báo. "Trục chính" viết dọc sát ống nằm ngang ⇒ chữ cỡ ống.
+        static void GanTrucRoi(DuLieuQuet dq, List<ChuTho> chu)
+        {
+            List<string> xa = new List<string>(), khac = new List<string>(); List<KeyValuePair<double, ChuTho>> ds = new List<KeyValuePair<double, ChuTho>>(); Dictionary<ChuTho, OngDungTho> cua = new Dictionary<ChuTho, OngDungTho>();
+            foreach (ChuTho c in chu)
+            {
+                if (LaTrucChinh(c.Chu) && dq.Doan.Exists(delegate(DoanTho s) { return s.Tang == c.Tang && Doc(s, c.Goc) && KcDoan(c.X, c.Y, s) <= R_CHU; }))
+                { c.Chu = "DN" + DnTruc(c.Chu); c.Loai = "dn"; dq.Chu.Add(c); continue; }
+                double tot = R_CHU_TRUC; double[] h = c.Hop ?? new double[] { c.X, c.Y, c.X, c.Y };
+                foreach (OngDungTho o in dq.OngDung)
+                {
+                    double d = o.Tang == c.Tang ? Kc(o.X, o.Y, Math.Max(h[0], Math.Min(h[2], o.X)), Math.Max(h[1], Math.Min(h[3], o.Y))) : double.MaxValue;
+                    if (d <= tot) { tot = d; cua[c] = o; }
+                }
+                if (cua.ContainsKey(c)) ds.Add(new KeyValuePair<double, ChuTho>(tot, c)); else xa.Add("DN" + DnTruc(c.Chu) + " " + Diem(c.Tang, c.X, c.Y));
+            }
+            ds.Sort(delegate(KeyValuePair<double, ChuTho> a, KeyValuePair<double, ChuTho> b) { return a.Key.CompareTo(b.Key); });
+            foreach (KeyValuePair<double, ChuTho> k in ds)
+            {
+                OngDungTho o = cua[k.Value]; int dn = DnTruc(k.Value.Chu);
+                if (o.Dn <= 0) o.Dn = dn; else if (o.Dn != dn && !o.DnXd) khac.Add("DN" + dn + " cạnh ký hiệu DN" + o.Dn + " " + Diem(o.Tang, o.X, o.Y));
+            }
+            if (xa.Count > 0) dq.CanhBao.Add(xa.Count + " câu ghi cỡ ống đứng không có mũi chỉ, không có ký hiệu ống đứng trong " + SoVn.VietGon(R_CHU_TRUC, 1) + " m: chưa dùng, tại " + KeCho(xa) + " — đặt chữ cạnh ký hiệu hoặc vẽ mũi chỉ rồi quét lại.");
+            if (khac.Count > 0) dq.CanhBao.Add(khac.Count + " câu ghi cỡ ống đứng khác cỡ đã ghi của ký hiệu gần nhất, không dùng: " + KeCho(khac) + " — kiểm DN ống đứng ở thẻ Đoạn ống.");
+        }
+
+        // chữ hướng goc chạy dọc đoạn s
+        static bool Doc(DoanTho s, double goc) { return double.IsNaN(goc) || Math.Abs(Math.Sin(Math.Atan2(s.Y2 - s.Y1, s.X2 - s.X1) - goc)) < 0.17; }
+
+        // ký hiệu ống đứng gần nhất mà đầu mũi nằm trong nó
+        static OngDungTho DungTaiMui(DuLieuQuet dq, MuiNd m)
+        {
+            OngDungTho kq = null;
+            foreach (OngDungTho o in dq.OngDung)
+                if (o.Tang == m.Tang && Kc(m.X, m.Y, o.X, o.Y) <= Math.Max(o.R, 0.1) + R_TREN_ONG && (kq == null || Kc(m.X, m.Y, o.X, o.Y) < Kc(m.X, m.Y, kq.X, kq.Y))) kq = o;
+            return kq;
+        }
+
+        // ống s đã ghi cỡ ở chỗ khác chữ chu: XData, layer, hoặc một chữ cỡ ống chạy dọc sát đường thẳng của nó
+        static bool CoCo(DuLieuQuet dq, DoanTho s, ChuTho chu)
+        {
+            double dx = s.X2 - s.X1, dy = s.Y2 - s.Y1, l = Math.Sqrt(dx * dx + dy * dy); bool ngoai;
+            return s.Dn > 0 || dq.Chu.Exists(delegate(ChuTho c) { return c != chu && c.Loai == "dn" && c.Tang == s.Tang && Doc(s, c.Goc) && Math.Abs((c.X - s.X1) * dy - (c.Y - s.Y1) * dx) <= R_CHU * l && DnTuChu(c.Chu, out ngoai) > 0; });
+        }
+
+        /// Chữ cỡ ống có mũi chỉ: mỗi đầu mũi chạm ống một chữ, thay cho chữ ở chỗ viết; không mũi nào chạm ống thì giữ chỗ viết. Mũi vào ký hiệu ống đứng ⇒ cỡ của trục;
+        /// ống nằm ngang ở đó chỉ lấy theo khi nó không ghi cỡ nào khác, hoặc khi trục đã có cỡ khác, và phải báo.
         public static void DatChuDn(DuLieuQuet dq, ChuTho chu, List<MuiNd> mui)
         {
-            bool co = false;
+            bool co = false, ngoai; int dn = DnTuChu(chu.Chu, out ngoai);
             foreach (MuiNd m in mui)
             {
-                if (!dq.Doan.Exists(delegate(DoanTho s) { return s.Tang == m.Tang && KcDoan(m.X, m.Y, s) <= R_MUI_ONG; })) continue;
-                ChuTho c = new ChuTho(); c.Tang = m.Tang; c.X = m.X; c.Y = m.Y; c.Chu = chu.Chu; c.Loai = chu.Loai; dq.Chu.Add(c); co = true;
+                List<DoanTho> cham = dq.Doan.FindAll(delegate(DoanTho s) { return s.Tang == m.Tang && KcDoan(m.X, m.Y, s) <= R_MUI_ONG; });
+                OngDungTho o = dn > 0 ? DungTaiMui(dq, m) : null;
+                if (o != null)
+                {
+                    int cu = o.Dn; if (cu <= 0) o.Dn = dn;
+                    if (o.Dn == dn && (cham.Count == 0 || cham.Exists(delegate(DoanTho s) { return CoCo(dq, s, chu); }))) { co = true; continue; }
+                    if (cham.Count > 0) dq.CanhBao.Add("Chữ DN" + dn + " có mũi chỉ vào ký hiệu ống đứng tại " + Diem(o.Tang, o.X, o.Y) + " (m): " + (o.Dn == dn ? "ống nằm ngang ở đó không ghi cỡ nào khác nên cũng tạm lấy DN" + dn : "trục đã ghi DN" + o.Dn + " nên coi là cỡ ống nằm ngang ở đó") + " — kiểm ở thẻ Đoạn ống.");
+                }
+                if (cham.Count == 0) continue;
+                ThemChuDn(dq, m, chu.Chu); co = true;
             }
             if (co) dq.Chu.Remove(chu);
         }
@@ -250,6 +349,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly Dictionary<string, bool> layerLoai = new Dictionary<string, bool>();
         // "ỐNG CẤP NƯỚC" không nói chữa cháy hay sinh hoạt: không tự nhận, nhưng phải nêu tên cho người dùng chọn
         bool NghiCapNuoc(string layer) { return TuBo(layer, qu) && CoToken(layer, qu.OngCo) && !CoToken(BoChuCap(layer), qu.OngBo); }
+
+        // ống gió, ống luồn dây, xà gồ có token của layer_ong_bo nhưng không bao giờ mang chữ DN: kể vào thì chữ của ống chữa cháy nằm sát chúng bị mất
+        static readonly Regex RE_KHONG_DN = new Regex(@"(?<![A-Z0-9])(?:GIO|DUCT|DIEN|LUON|XA[^A-Z0-9]*GO|TIN[^A-Z0-9]*HIEU)(?![A-Z0-9])");
+        /// Gọi sau Chay: nét của hệ nước khác (tên layer) và nét người dùng bỏ, mỗi cạnh một đoạn; chữ DN đứng sát chúng là của chúng.
+        public List<DoanTho> NetNgoai()
+        {
+            List<DoanTho> kq = new List<DoanTho>(); List<NetNd> ds = new List<NetNd>();
+            foreach (NetNd n in Net)
+            {
+                string ng = NguoiGan("M:" + n.Kieu) ?? NguoiGan("L:" + n.Layer), l = Hoa(n.Layer);
+                if (!n.Ong && !n.May && (ng == "khong" || (ng == null && (TuBo(n.Layer, qu) || RE_SINH_HOAT.IsMatch(l)) && !RE_KHONG_DN.IsMatch(l)))) ds.Add(n);
+            }
+            ds.AddRange(NetBo);
+            foreach (NetNd n in ds)
+                for (int i = 0, m = n.X.Length; i + 1 < m + (n.Kin ? 1 : 0); i++)
+                { DoanTho d = new DoanTho(); d.Tang = n.Tang; d.Layer = n.Layer; d.Ky = n.Ky; d.X1 = n.X[i]; d.Y1 = n.Y[i]; d.X2 = n.X[(i + 1) % m]; d.Y2 = n.Y[(i + 1) % m]; kq.Add(d); }
+            return kq;
+        }
 
         // tên layer nói là ống: "tên layer ống", "tên layer có DN25"; "" = không nói
         string LyDoTen(string layer)
@@ -506,6 +623,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             SoHinhBo = ds.Count;
             if (SoHinhBo > 0) CanhBao.Add(SoHinhBo + " đám mây khoanh vùng / ký hiệu ngắt ống vẽ cùng kiểu nét với ống: bỏ qua, tại " + KeCho(ds) + ".");
 
+            SortedDictionary<double, List<TronNd>> tron = new SortedDictionary<double, List<TronNd>>(); List<TronNd> daNeu = new List<TronNd>(); ds.Clear();
+            foreach (TronNd t in Tron)
+            {
+                if (t.Dung || t.R <= 0.02 || !TrenOng(t.Tang, t.X, t.Y, R_TREN_ONG) || Khoi.Exists(delegate(KhoiNd b) { return b.Nhan != "" && b.Tang == t.Tang && Kc(b.X, b.Y, t.X, t.Y) <= R_TREN_ONG; })) continue;
+                List<TronNd> c; double r = Math.Round(t.R, 3); if (!tron.TryGetValue(r, out c)) tron[r] = c = new List<TronNd>(); c.Add(t);
+            }
+            foreach (List<TronNd> c in tron.Values)
+                if (c.Count >= 3) foreach (TronNd t in c) if (!daNeu.Exists(delegate(TronNd u) { return u.Tang == t.Tang && Kc(u.X, u.Y, t.X, t.Y) <= R_TREN_ONG; })) { daNeu.Add(t); ds.Add(Diem(t.Tang, t.X, t.Y)); } // vòng đồng tâm: một ký hiệu
+            if (ds.Count > 0) CanhBao.Add(ds.Count + " vòng tròn rời nằm trên ống, không tính: có thể là đầu phun đã EXPLODE, thiếu đầu phun thì cột áp bơm thấp hơn thật, tại " + KeCho(ds) + " — đúng vậy thì gom lại thành block rồi quét lại.");
+
             int[] cum; double[] daiCum; double tong = 0; Dictionary<int, HashSet<int>> ke = new Dictionary<int, HashSet<int>>(), noi = new Dictionary<int, HashSet<int>>(); CumOng(ke, out cum, out daiCum);
             foreach (double l in daiCum) tong += l;
             foreach (KeyValuePair<int, HashSet<int>> kv in ke) foreach (int j in kv.Value) { HashSet<int> c; if (!noi.TryGetValue(j, out c)) noi[j] = c = new HashSet<int>(); c.Add(cum[kv.Key]); }
@@ -569,11 +696,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // ký hiệu lệch một phía (đầu phun ngang có quạt phun): tâm hình rời khỏi ống mà điểm chèn nằm trên ống. Block chưa biết là gì thì không xét, phụ kiện cũng chèn trên ống
+        // ký hiệu lệch một phía (đầu phun ngang có quạt phun, ống đứng kèm mũi tên): tâm hình rời khỏi ống mà điểm chèn nằm trên ống. Block chưa biết là gì thì không xét, phụ kiện cũng chèn trên ống
         void DungDiemChen()
         {
             foreach (KhoiNd b in Khoi)
-                if (LaDau(b.Nhan) && !double.IsNaN(b.XChen) && !TrenOng(b.Tang, b.X, b.Y, R_TREN_ONG) && TrenOng(b.Tang, b.XChen, b.YChen, R_TREN_ONG)) { b.X = b.XChen; b.Y = b.YChen; }
+                if ((LaDau(b.Nhan) || b.Nhan == "dung") && !double.IsNaN(b.XChen) && !TrenOng(b.Tang, b.X, b.Y, R_TREN_ONG) && TrenOng(b.Tang, b.XChen, b.YChen, R_TREN_ONG)) { b.X = b.XChen; b.Y = b.YChen; }
         }
 
         const string THEO_CT = "theo bảng chú thích";

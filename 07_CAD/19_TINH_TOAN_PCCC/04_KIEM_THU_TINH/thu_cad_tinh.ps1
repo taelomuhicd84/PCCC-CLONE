@@ -353,6 +353,8 @@ if ($q.Count -eq 1 -and $n.Count -eq 7) {
   Kiem ((($n[0] -replace '^.*dau=').Split(';') | Sort-Object) -join ';' -eq (($vt | Sort-Object) -join ';')) "NDB dau phun dung cho: ky hieu lech lay diem chen, block MA_VT va block co vong bao ve lay tam hinh" $n[0]
   Kiem ($n[1] -match 'tu=60\.000,30\.000$') "NDB bang chu thich trong khung, mot dong tu + mot dong van: block mau la tu; nhan hong nuoc canh ZZ_VONG thi khong" $n[1]
   Kiem ($n[3] -match 'DN100@0\.0,-3\.0,NaN' -and $n[3] -match 'DN65@0\.0,7\.5,NaN' -and [regex]::Matches($n[3], 'DN(100|65)@').Count -eq 2 -and [regex]::Matches($n[3], 'DN32@').Count -eq 4) "NDB nhan DN co mui chi (MLeader, Leader) nam o dau mui, chu khong mui giu cho" $n[3]
+  Kiem ($n[2] -match 'dung=0\.000,-6\.000,0\.100,DN80$') "NDB cau 'TRUC DUNG DN80' canh ky hieu, khong mui chi: co cua ky hieu ong dung" $n[2]
+  Kiem ($n[6] -match 'ngoai=ONG THOAT NUOC@-20\.0,0\.0>-20\.0,5\.0;PCCC_ONG_SPK@-25\.0,0\.0>-25\.0,5\.0$') "NDB net he khac, net layer PCCC_ONG_SPK: con trong DoanNgoai, dung cho theo met" $n[6]
 } else { Kiem $false "NDB" "co $($q.Count) dong QUET, $($n.Count) dong ND (mong 1, 7)" }
 }
 

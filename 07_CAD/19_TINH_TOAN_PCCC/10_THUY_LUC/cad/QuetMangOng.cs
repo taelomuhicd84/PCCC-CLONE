@@ -113,8 +113,8 @@ namespace TKPCCC
             for (int i = 0; i < g.Net.Count; i++) if (g.Nd.Net[i].Ong) TT_DoDuong(g, g.Net[i], g.Nd.Net[i]);
             for (int i = 0; i < g.Khoi.Count; i++) TT_DoKhoi(g, g.Khoi[i], g.Nd.Khoi[i], daBao);
             for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; NhanDang.ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R, true); }
-            foreach (KeyValuePair<ChuTho, List<MuiNd>> c in g.ChuMui) NhanDang.DatChuDn(dq, c.Key, c.Value);
-            NhanDang.GanTruc(dq, truc);
+            NhanDang.GhepChuTruc(dq, g.ChuMui, truc, g.TrucRoi);
+            dq.DoanNgoai = g.Nd.NetNgoai();
             if (!dq.Chu.Exists(delegate(ChuTho c) { return c.Loai == "k_chung"; })) dq.Chu.AddRange(g.KTrongKhoi);
             dq.UngVien = g.Nd.UngVien; dq.CanhBao.AddRange(g.Nd.CanhBao);
             dq.SoBoQua += g.Nd.SoHinhBo;
@@ -145,6 +145,7 @@ namespace TKPCCC
             public Dictionary<string, int> Layer = new Dictionary<string, int>(); // 1 = ống theo tên, 2 = PCCC_ONG_<khác DN>, 0 = còn lại
             public List<Entity> Mui = new List<Entity>(); public List<TT_ChuCad> ChuTat = new List<TT_ChuCad>();
             public List<KeyValuePair<ChuTho, List<MuiNd>>> ChuMui = new List<KeyValuePair<ChuTho, List<MuiNd>>>(); // chữ một cỡ ống + các đầu mũi chỉ của nó
+            public List<ChuTho> TrucRoi = new List<ChuTho>(); // câu "Trục đứng DN…" không có mũi chỉ
             public ICollection<string> Ngoai { get { return Ngoai0.Keys; } }
         }
         class TT_ChuCad { public Entity E; public Point3d P; public string Chu; public List<ChuTho> Dn = new List<ChuTho>(); public List<MuiNd> Mui = new List<MuiNd>(); /* đầu các mũi chỉ của chữ cỡ ống */ }
@@ -163,8 +164,8 @@ namespace TKPCCC
             int loai;
             if (!g.Layer.TryGetValue(layer, out loai)) g.Layer[layer] = loai = NhanDang.LaLayerOng(layer, g.Qu) ? 1 : NhanDang.LaLayerOngKhac(layer, g.Qu) ? 2 : 0;
             bool coXd = xd.ContainsKey("dn") || xd.ContainsKey("z") || xd.ContainsKey("kt");
-            if (!coXd && loai == 2 && !g.Nd.NguoiDung.ContainsKey("L:" + layer) && !g.Nd.NguoiDung.ContainsKey("M:" + layer + "|" + mau)) { g.Dq.SoOngKhac++; return; }
-            if (xd.ContainsKey("bo")) { if (coXd || loai == 1) g.Dq.SoBoQua++; return; }
+            bool khac = !coXd && loai == 2 && !g.Nd.NguoiDung.ContainsKey("L:" + layer) && !g.Nd.NguoiDung.ContainsKey("M:" + layer + "|" + mau), bo = !khac && xd.ContainsKey("bo");
+            if (khac) g.Dq.SoOngKhac++; else if (bo && (coXd || loai == 1)) g.Dq.SoBoQua++;
             TT_NetCad c = new TT_NetCad(); c.E = e; c.Xd = xd;
             NetNd n = new NetNd(); n.Layer = layer; n.Mau = mau; n.Xd = coXd; n.Dn = TT_DnXd(xd);
             if (e is Line) { Line l = (Line)e; c.P = new Point3d[] { l.StartPoint, l.EndPoint }; c.Cung = new double[] { double.NaN }; }
@@ -197,6 +198,7 @@ namespace TKPCCC
             for (int i = 0; i < c.P.Length; i++) TT_HeChung(g.Dq, n.Tang, c.P[i], out n.X[i], out n.Y[i]);
             int cong = 0; foreach (double x in c.Cung) if (!double.IsNaN(x)) cong++;
             n.Cong = (double)cong / c.Cung.Length;
+            if (khac || bo) { g.Nd.NetBo.Add(n); return; }
             g.Net.Add(c); g.Nd.Net.Add(n);
         }
 
@@ -402,11 +404,12 @@ namespace TKPCCC
                     if (NhanDang.DnTruc(chu) == 0 && NhanDang.LoaiNuoc(chu) == "") { TT_NhanMLeader(g, ml, chu); continue; }
                     foreach (int i in ml.GetLeaderIndexes()) foreach (int j in ml.GetLeaderLineIndexes(i))
                     { Point3d p = ml.GetFirstVertex(j); int t = TT_TimTang(dq, p); if (t >= 0) { co = true; TT_ThemMui(g, truc, t, p, chu, e); } }
-                    if (!co) { int t = TT_TimTang(dq, ml.MText.Location); if (t >= 0) TT_ThemNuoc(g, t, ml.MText.Location, chu); }
+                    if (!co) { int t = TT_TimTang(dq, ml.MText.Location); if (t >= 0) { TT_ThemNuoc(g, t, ml.MText.Location, chu); TT_ThemTrucRoi(g, t, ml.MText, ml.MText.Location, chu); } }
                 }
             }
             foreach (TT_ChuCad c in g.ChuTat)
             {
+                if (!coMui.Contains(c)) TT_ThemTrucRoi(g, TT_TimTang(dq, c.P), c.E, c.P, c.Chu);
                 int t = NhanDang.LoaiNuoc(c.Chu) == "" || coMui.Contains(c) ? -1 : TT_TimTang(dq, c.P);
                 if (t < 0) continue;
                 double[] k = TT_HopChu(dq, t, c.E); TangQuet q = dq.Tang[t];
@@ -431,9 +434,17 @@ namespace TKPCCC
 
         static void TT_ThemMui(TT_GomQuet g, List<MuiNd> truc, int t, Point3d p, string chu, Entity e)
         {
-            MuiNd m = TT_DauMui(g.Dq, t, p, e); m.Dn = NhanDang.DnTruc(chu);
+            MuiNd m = TT_DauMui(g.Dq, t, p, e); m.Dn = NhanDang.DnTruc(chu); m.Chinh = NhanDang.LaTrucChinh(chu);
             if (m.Dn > 0) truc.Add(m);
             TT_ThemNuoc(g, t, p, chu);
+        }
+
+        static void TT_ThemTrucRoi(TT_GomQuet g, int t, Entity e, Point3d p, string chu)
+        {
+            if (t < 0 || NhanDang.DnTruc(chu) == 0) return;
+            ChuTho c = new ChuTho(); c.Tang = t; c.Chu = chu; c.Loai = "truc"; c.Hop = TT_HopChu(g.Dq, t, e); c.Goc = e is MText ? TT_GocMText((MText)e) : ((DBText)e).Rotation;
+            if (c.Hop != null) { c.X = (c.Hop[0] + c.Hop[2]) / 2; c.Y = (c.Hop[1] + c.Hop[3]) / 2; } else TT_HeChung(g.Dq, t, p, out c.X, out c.Y);
+            g.TrucRoi.Add(c);
         }
 
         static void TT_ThemNuoc(TT_GomQuet g, int t, Point3d p, string chu)
