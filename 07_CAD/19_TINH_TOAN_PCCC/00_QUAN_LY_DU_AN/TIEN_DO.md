@@ -11,19 +11,19 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 - Cây `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC` trên đĩa CHƯA có đợt D: `main` ở đó dừng ở C4, thiếu 96 commit của `origin/main`. Ghép vào ở bước cuối.
 - Worktree: `C:\TKPCCC_THU\wt_tl` (nhánh `tinh-toan-pccc-admin`, nơi gộp), `wt_tl_giai` (nhánh `tl-giai`), `wt_tl_tb` (nhánh `tl-trinhbay`), `wt_tl_doc` (chỉ đọc, `a9a877c`).
 - Phần dở của đợt này đã nối xong: `VungQ`, `VungGon` (phép kiểm K20), `VungChuaThu` (K21), `HTinhMax`, `CauLenh`. Bản gộp `a644a82`: `thu_tinh_toan` 2886 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt.
-- Đã soát mã 24/12 (workflow `wf_279904ae-d61`, năm mảng, mỗi mảng một người kiểm chứng): 49 phát hiện, cả 49 được xác nhận (13 CHẶN, 30 NÊN SỬA, 6 GHI CHÚ). Đang sửa bằng workflow `wf_117fd0c3-28c` (24/12 10:58): năm nhóm ở
-  `C:\TKPCCC_THU\wt_tl_nd`, `_dt`, `_giai`, `_tb`, `_ph` (nhánh `tl-nd`, `tl-dt`, `tl-giai`, `tl-trinhbay`, `tl-ph`), mỗi nhóm một người soát rồi sửa tiếp. Agent không commit: phiên chính commit từng nhóm.
+- Đã soát mã 24/12 (workflow `wf_279904ae-d61`, năm mảng, mỗi mảng một người kiểm chứng): 49 phát hiện, cả 49 được xác nhận (13 CHẶN, 30 NÊN SỬA, 6 GHI CHÚ). Đã sửa cả 49 cùng các lỗi người soát tìm thêm, gộp ở `934ee33` (24/12 12:05):
+  `thu_tinh_toan` 3277 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt. `main` tới `bd1d345` đã ghép vào nhánh.
   Đầu vào, bằng chứng, cách sửa: `review_dot_e/review_dot_e.json`, xếp theo mức; khoá `chua_soat` ghi phần chưa ai soát.
 - Chạy thử nhẹ qua cổng `C:\TKPCCC_THU\log_tl\chay.ps1 -Wt <worktree> -Ten thu_tinh_toan` (tối đa hai lượt cùng lúc, chờ khi RAM trống dưới 2,5 GB).
 
 **VIỆC KẾ của đợt này**
-1. Khi `wf_117fd0c3-28c` xong: đọc các điểm chưa đạt, commit từng nhánh, gộp vào `tinh-toan-pccc-admin`, chạy ba bộ thử nhẹ, soát một lần cả diff `a9a877c..HEAD`.
-2. Nợ của phần vừa nối: `KE_HOACH_THUY_LUC.md` mục 4.5, 4.8 còn công thức áp lớn nhất cũ (PB + P_H); chưa có ca `VungGon` với nhiều tủ chung mạch; nhà hơn 120 đầu cuối nhánh luôn KHÔNG ĐẠT ở K21 tới khi khoanh đa giác
-   (đúng nghĩa đã chốt, nhưng người dùng sẽ gặp nhiều); ca `G17b` (lưới thật < 5 s) quá giờ khi máy bận.
-3. Rà luật: người dùng duyệt "sửa hết" 24/12. 67 mục trong repo đang sửa ở `C:\TKPCCC_THU\wt_luat` (nhánh `ra-luat`, workflow `wf_09c03448-01e`); xong thì đọc diff, commit, gộp vào `tinh-toan-pccc-admin`.
-   Plugin `caveman`, `superpowers` đã tắt cho riêng dự án này ở `.claude/settings.local.json` gốc repo (không commit; bản cũ ở `C:\TKPCCC_THU\log_tl\sao_luu_cai_dat_2412`).
+1. Khi workflow `wf_05715f85-19a` xong (24/12 12:07): commit hai phần sửa nợ ở `C:\TKPCCC_THU\wt_tl_nd` (nhánh `tl-nd`: ký hiệu ống đứng do đoán, so cỡ theo mũi chỉ, cỡ ống lan im lặng) và `wt_tl_giai` (nhánh `tl-giai`: a_d khi phòng so le),
+   gộp vào `tinh-toan-pccc-admin`; sửa phát hiện của ba góc soát cuối (mục `soat` của kết quả, chỉ lấy cái người kiểm kết luận `dung`).
+2. `C:\TKPCCC_THU\log_tl\cad_luot.ps1 -Wt <worktree>`: `thu_cad_tinh` theo từng nhóm, giữ khoá chung `Global\TKPCCC_ACAD` với phiên CAD. Nhóm 1 đạt 41 ca trên `934ee33`; nhóm 2 (có ca mới NDB), nhóm 3 đang chờ lượt.
+3. Rà luật xong 24/12: 72 mục đã sửa, gộp ở `47b5194`; plugin `caveman`, `superpowers` tắt cho riêng dự án này ở `.claude/settings.local.json` gốc repo (không commit; bản cũ ở `C:\TKPCCC_THU\log_tl\sao_luu_cai_dat_2412`).
+   Chờ người dùng: thang hở nối các tầng nổi có phải không gian thông tầng không (lời 06/11 và 09/11 trái nhau).
 4. Test tổng một lần ở worktree mới `C:\TKPCCC_THU\Temp\wt_test` (đường có `\Temp\` thì `build.bat` không gọi `cai_dat.bat`), đặt `ACAD_DIR=C:\TKPCCC_THU\canh\acad` và `TKPCCC_DU_LIEU` = gốc cây mới:
-   `build.bat`, `chay_thu` (gồm `thu_tinh_toan`, `thu_cad_tinh`), rồi `thu_mcp`, chạy lần lượt vì mỗi lúc chỉ một accoreconsole trên máy này (`test_tong.ps1` chạy song song, đừng dùng ở đây).
+   `build.bat`, `chay_thu` (gồm `thu_tinh_toan`, `thu_cad_tinh`), rồi `thu_mcp`, chạy lần lượt vì mỗi lúc chỉ một accoreconsole trên máy này, và giữ khoá `Global\TKPCCC_ACAD`.
    Phiên `CAD mốc D vòng 4` cũng dùng accoreconsole: chờ nó rảnh. `npm test`, `pytest`, `kiem_lien_ket` chạy cùng lúc được.
 5. Ghép vào `main` ở cây mới theo skill, mục "Merge nhánh". Cây đó có 10 file sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC` và `GhimPalette`), 6 file trùng file cần ghép và khớp hết với
    `20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` ở cây cũ; 4 file còn lại cũng khớp (so 24/12 11:01). Cây cũ đã được dời từ `D:\1_DriveHQP\My Drive\1_TKPCCC` sang
