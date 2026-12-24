@@ -147,18 +147,18 @@ public class Thu10_NhanDang
         B b = new B().Mang("Ky hieu", 6, "Ky hieu", 6, "ZZ1", 4); for (int i = 0; i < 6; i++) b.Chu(1 + i, 1.2, 0);
         NetNd nhanh = b.Net("Ky hieu", 6, -4, 19, 4, 19); for (int i = 0; i < 4; i++) b.Khoi("ZZ2", -3 + 2 * i, 19, 0.4);
         for (int i = 0; i < 3; i++) b.Khoi("ZZ3", 0, 2.5 + 3 * i, 0.6); b.Chay();
-        k.Dung("ND11 nhánh cắt ngang ống chính, mang block cùng cỡ đầu phun: là ống", nhanh.Ong);
-        k.Dung("ND11 block ít bản, cùng cỡ đầu phun, đều nằm trên ống: là đầu phun", b.Dem("dau") == 16, b.Dem("dau").ToString());
-        k.Dung("ND11 block lạ khác cỡ trên ống: không nhận, có câu báo tên + số cái", b.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("ZZ3 (3)"); }), string.Join(" | ", b.Nd.CanhBao.ToArray()));
+        k.Dung("ND13 nhánh cắt ngang ống chính, mang block cùng cỡ đầu phun: là ống", nhanh.Ong);
+        k.Dung("ND13 block ít bản, cùng cỡ đầu phun, đều nằm trên ống: là đầu phun", b.Dem("dau") == 16, b.Dem("dau").ToString());
+        k.Dung("ND13 block lạ khác cỡ trên ống: không nhận, có câu báo tên + số cái", b.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("ZZ3 (3)"); }), string.Join(" | ", b.Nd.CanhBao.ToArray()));
         // ống chính trên layer lạ, màu nền: không tự nhận, nhưng phải nói ra
         B c = new B(); c.Net("SCT - AB", 8, 0, 1, 0, 13);
         for (int i = 0; i < 5; i++) { c.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) c.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
         c.Chu(1, 1.3, 0); c.Chay();
-        k.Dung("ND11 nét layer lạ nối 5 cụm ống rời: có câu báo tên layer", c.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("SCT - AB") && s.Contains("5 cụm"); }), string.Join(" | ", c.Nd.CanhBao.ToArray()));
+        k.Dung("ND13 nét layer lạ nối 5 cụm ống rời: có câu báo tên layer", c.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("SCT - AB") && s.Contains("5 cụm"); }), string.Join(" | ", c.Nd.CanhBao.ToArray()));
         B d = new B(); for (int j = 0; j < 4; j++) d.Net("0-TRUC", 8, -1 + 4 * j, -5, -1 + 4 * j, 25);
         for (int i = 0; i < 5; i++) { d.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) d.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
         d.Chu(1, 1.3, 0); d.Chay();
-        k.Dung("ND11 lưới trục kéo dài qua các cụm: không báo", d.Nd.CanhBao.Count == 0, string.Join(" | ", d.Nd.CanhBao.ToArray()));
+        k.Dung("ND13 lưới trục kéo dài qua các cụm: không báo", d.Nd.CanhBao.Count == 0, string.Join(" | ", d.Nd.CanhBao.ToArray()));
     }
 
     static void KhongCoSprinkler(ThuKiem k)
@@ -232,12 +232,12 @@ public class Thu10_NhanDang
     {
         string[] c = { "Trục cấp DN100 \nkết nối mạch vòng DN125", "- 2 Trục đứng DN100 cấp nước Sprinkler + vách tường \n- 1 trục xả DN50", "TRỤC ĐỨNG DN125", "TRỤC ĐỨNG\nDN125", "Ống đứng Ø114", "TRUÏC ÑÖÙNG DN100", "ỐNG TRỤC CHÍNH > DN100",
             "TRỤC ĐỨNG DN32 KẾT NỐI ĐẦU PHUN DƯỚI TRẦN", "ỐNG ĐỨNG THOÁT NƯỚC DN100", "1 trục xả DN50", "ỐNG DN125 KẾT NỐI \nTRẠM BƠM PCCC", "DN100", "TRỤC A", null };
-        int[] dn = { 100, 100, 125, 125, 100, 100, 100, 0, 0, 0, 0, 0, 0, 0 };
+        int[] dn = { 100, 100, 125, 125, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0 };
         for (int i = 0; i < c.Length; i++) k.So("ND11 cỡ ống đứng trong câu \"" + c[i] + "\"", NhanDang.DnTruc(c[i]), dn[i], 0);
         string[] n = { "KẾT NỐI VỀ CỤM BƠM PCCC", "ỐNG DN125 KẾT NỐI \nTRẠM BƠM PCCC", "PHÒNG BƠM", "TRAÏM BÔM CHÖÕA CHAÙY", "Nhà bơm", "HỌNG TIẾP NƯỚC TRẠM BƠM PCCC", "HỌNG LẤY NƯỚC TỪ TRẠM BƠM PCCC", "HỌNG TIẾP NƯỚC \nTỦ VÁCH TƯỜNG", "Họng tiếp + lấy nước\nphoøng bôm PCCC", "TRỤ TIẾP NƯỚC",
-            "CHI TIẾT PHÒNG BƠM PCCC", "MẶT BẰNG PHÒNG BƠM", "SƠ ĐỒ NGUYÊN LÝ \nCỤM BƠM CHỮA CHÁY", "GHI CHÚ PHÒNG BƠM:", "TỦ ĐIỀU KHIỂN TRẠM BƠM", "CHI TIẾT\nHỌNG TIẾP NƯỚC PCCC", "PHÒNG BÁO CHÁY", "DN100", null,
+            "CHI TIẾT PHÒNG BƠM PCCC", "MẶT BẰNG PHÒNG BƠM", "SƠ ĐỒ NGUYÊN LÝ \nCỤM BƠM CHỮA CHÁY", "GHI CHÚ PHÒNG BƠM:", "TỦ ĐIỀU KHIỂN TRẠM BƠM", "CHI TIẾT\nHỌNG TIẾP NƯỚC PCCC", "PHÒNG BÁO CHÁY", "- Điều chỉnh cập nhật bố trí phòng bơm", "DN100", null,
             "Trạm bơm PCCC đặt tại ngoài nhà, đảm bảo bậc chịu lửa, có lối ra trực tiếp bên ngoài, có đèn chiếu sáng sự cố" };
-        string[] loai = { "bom", "bom", "bom", "bom", "bom", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "", "", "", "", "", "", "", "", "", "" };
+        string[] loai = { "bom", "bom", "bom", "bom", "bom", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "", "", "", "", "", "", "", "", "", "", "" };
         for (int i = 0; i < n.Length; i++) k.Chu("ND11 câu chỉ nước \"" + n[i] + "\"", NhanDang.LoaiNuoc(n[i]), loai[i]);
         // hai câu chồng nhau, đuôi mũi chỉ nằm dưới câu trên 0,14 m, trên câu dưới 0,09 m
         double[] tren = { 0, 0.44, 4, 0.74 }, duoi = { 0, -0.09, 4, 0.21 };

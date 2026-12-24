@@ -107,10 +107,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static readonly Regex RE_VNI = new Regex("(?<=[AEIOUYÔÖ])[ÙØÛÕÏÁÀÅÃÄÉÈÚÜËÂÊ]");
         /// Hoa + bản đọc theo mã VNI ("TRAÏM BÔM" ⇒ "TRAM BOM"), mỗi bản một dòng.
         static string HoaVni(string s) { return Hoa(s) + "\n" + Hoa(RE_VNI.Replace((s ?? "").ToUpperInvariant(), "").Replace('Ñ', 'D').Replace('Ö', 'U')); }
-        static readonly Regex RE_TRUC = new Regex(@"\b(?:TRUC\s+(?:DUNG|CAP|CHINH)|ONG\s+DUNG)\b[^0-9]{0,20}?\b(?<dn>DN|D|Ø|Φ|PHI)\s*(\d{2,3})(?![0-9])"),
+        static readonly Regex RE_TRUC = new Regex(@"\b(?:TRUC\s+(?:DUNG|CAP|CHINH)|ONG\s+DUNG)\b[^0-9<>≤≥]{0,20}?\b(?<dn>DN|D|Ø|Φ|PHI)\s*(\d{2,3})(?![0-9])"),
             RE_TRUC_BO = new Regex(@"\bTHOAT\b|\bDUOI\s+TRAN\b|\bKET\s+NOI\s+(?:VOI\s+)?DAU\s+PHUN\b"),
             RE_TIEP = new Regex(@"\b(?:HONG|TRU|HOP)\b.{0,20}\b(?:TIEP|LAY)\s+NUOC\b"), RE_BOM = new Regex(@"\b(?:PHONG|TRAM|CUM|NHA)\s+BOM\b"),
-            RE_NUOC_BO = new Regex(@"\b(?:CHI\s+TIET|MAT\s+BANG|MAT\s+CAT|SO\s+DO|NGUYEN\s+L|GHI\s+CHU|DIEU\s+KHIEN|TIN\s+HIEU|DEN\s+CHI)"), RE_CO_NUOC = new Regex(@"\b(?:TIEP|LAY)\s+NUOC\b");
+            RE_NUOC_BO = new Regex(@"\b(?:CHI\s+TIET|MAT\s+BANG|MAT\s+CAT|SO\s+DO|NGUYEN\s+L|GHI\s+CHU|DIEU\s+KHIEN|DIEU\s+CHINH|TIN\s+HIEU|DEN\s+CHI)"), RE_CO_NUOC = new Regex(@"\b(?:TIEP|LAY)\s+NUOC\b");
 
         /// "Trục cấp DN100 …", "2 Trục đứng DN100 cấp nước …", "TRỤC ĐỨNG DN125" ⇒ DN của ống đứng; 0 = không phải câu ấy (trục thoát, ống thả xuống đầu phun dưới trần).
         public static int DnTruc(string chu)
