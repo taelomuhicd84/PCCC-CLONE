@@ -357,3 +357,7 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Người dùng bảo lấy hồ sơ của một công trình thật ra tập dợt luôn. Chạy lại công trình đã duyệt lộ năm lỗi mà ca tự dựng và người soát không thấy: hành lang vòng ra hai vùng nên Q cộng đôi; tên vùng lấy chữ chú thích; ống xả lấy cỡ của ô gõ thay vì cỡ trục; thiếu chỗ cộng khí rò; vùng dài hẹp để loại "phòng" mà không nhắc. Đã sửa cả năm, soát thêm một lượt (1 lỗi chặn, 3 nên sửa).
 - Bài học: lần đầu tập dợt lấy hồ sơ đã duyệt có bảng tính để so từng số. Dòng nhắc `[TKPCCC]` không nằm trong kết quả của hàm `Chay` ở `thu_cad_tinh.ps1` (chỉ giữ `[TKPCCC_TT]`, `[THU]`), ca soát câu nhắc phải đọc file `.out.txt`. `main` nhích khi đang thử thì trộn lại rồi thử lại nếu phần đổi có mã dùng chung.
 - Người dùng giao tiếp: tự động tối đa từ vùng, ống và phụ kiện là block động thay được, AI chỉ điều khiển plugin. Giao phiên `hk-tu-dong`.
+
+## 2026-12-24 (21:03–21:30) — hút khói tự động: block động khả thi, chốt kế hoạch
+- Tạo block động bằng kịch bản trong AutoCAD thật được ngay (khoảng 20 giây cho 9 block); đường lùi viết DXF không cần tới. Nhánh `hut-khoi-2` = `026c55f`, skill `tkpccc-block-dong`.
+- Kế hoạch đủ chữ ký hàm: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Chuyển phiên vì ngữ cảnh đạt 80 %.

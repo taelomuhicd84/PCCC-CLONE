@@ -7,6 +7,8 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 **ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:
 tự lấy vùng, chọn vùng phải hút (QCVN 06 D.2, D.3), rải miệng, tính Q, chọn chỗ quạt, tuyến, cỡ ống, cột áp; ống, co, tê, chạc ba là block động mẫu, có nút thay block; AI chỉ gọi lệnh.
 Đề bài đủ nằm ngoài repo, máy ADMIN: `DE_BAI_HUT_KHOI_TU_DONG.md` trong thư mục ghi chú chung của phiên.
+- XONG 24/12 21:30 (nhánh `hut-khoi-2` = `026c55f`): 9 block động ống gió `07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ONG_GIO.dwg`, kịch bản sinh lại, skill `tkpccc-block-dong`; .NET trong accoreconsole đọc và đặt đủ tham số.
+- VIỆC KẾ: `KE_HOACH_HUT_KHOI_TU_DONG.md` (chữ ký hàm, thuật toán phụ kiện, ca thử, chia nhóm N1 lõi, N2 block và vẽ, N3 lệnh + trang + spec). Làm lần lượt: chốt chỗ [KS] ⇒ commit gốc kiểu dữ liệu ⇒ ba nhóm viết mã ⇒ demo hai tầng ⇒ soát ⇒ ghép `main`. Chưa có mã C# nào.
 
 **Bản bấm tay: đã vào `main` (`53af2d6`) và gói plugin ở máy ADMIN tối 24/12. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Lệnh `PCCC_TT_HUTKHOI`, `PCCC_TT_HK_DEXUAT`, `PCCC_TT_HK_TUYEN`, `PCCC_TT_HK_VE`. Công thức, số đối chứng, thiết kế: `KE_HOACH_HUT_KHOI.md`.
 - Kiểm trên bản đã trộn phần nhận vùng mới của báo cháy: `chay_thu` 747 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER), trong đó lõi 4.737 ca; nhóm `hk` 39 DAT; `thu_mcp` 15 DAT; `npm test` 68; `pytest` 50 đạt, 5 hỏng cũ; gói plugin `GOI DAT` (166 ca).
