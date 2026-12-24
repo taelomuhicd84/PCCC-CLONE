@@ -123,6 +123,50 @@ namespace TKPCCC.TinhToan.HutKhoi
         public int SoTam() { return Dong == null ? 0 : Dong.FindAll(delegate(DongCotAp d) { return d.Tam; }).Count; }
     }
 
+    /// Một khối phải vẽ (ống, phụ kiện, miệng, van, quạt). VaiTro = tên block mẫu trong ONG_GIO.dwg; rỗng ⇒ vẽ Net bằng nét thường.
+    public class KhoiHk
+    {
+        public string VaiTro = "";
+        public double X, Y, Goc;                                        // gốc block (nút của tim ống), m cục bộ; Goc rad, +X của block theo chiều khí
+        public bool Lat;                                                // lật qua trục X của block (rẽ phải)
+        public int Nut = -1;                                            // đoạn hoặc nút sinh ra khối, chỉ số trong TuyenHk.Nut
+        public Dictionary<string, double> So = new Dictionary<string, double>();        // tham số của block, mm
+        public Dictionary<string, string> Chon = new Dictionary<string, string>();      // trạng thái nhìn thấy
+        public List<List<double[]>> Net = new List<List<double[]>>();   // {x, y, bulge}, m cục bộ
+    }
+
+    /// Khung nhìn thấy {x0, y0, x1, y1} (mm, theo trục của block) khi đặt tham số; null ⇒ dùng chân của block mẫu.
+    public delegate double[] DoKhoiHk(string vaiTro, Dictionary<string, double> so, Dictionary<string, string> chon);
+
+    /// Một vùng trong lượt tự động.
+    public class VungTd
+    {
+        public VungHk V; public string Ten = "";
+        public double Dai, Rong, Cua = double.NaN;                      // m; Cua: cửa rộng nhất trên biên, NaN = không đọc được
+        public bool GiapNgoai, Bat;                                     // Bat: có đưa vào tính (người dùng bật tắt được)
+        public int Tang, Loai, Hut = CAN_XEM;                           // Loai: chỉ số trong Hk.LOAI_VUNG
+        public string LyDo = "", Dieu = "";
+        public const int KHONG = 0, CO = 1, CAN_XEM = 2;
+    }
+
+    /// Một hệ (một quạt) do máy tách.
+    public class HeTd
+    {
+        public string Ten = "", CachChonQuat = "";
+        public int Tang; public bool HanhLang;
+        public List<VungTd> Vung = new List<VungTd>();
+        public double[] Quat;                                           // m cục bộ
+    }
+
+    /// Một dòng của bảng tổng hợp các hệ.
+    public class TomTatHe
+    {
+        public string Ten = "", Co = "", Html = "", Xlsx = "", KetLuan = "";
+        public int SoVung, SoMieng;
+        public double Q = double.NaN, H = double.NaN, Kw = double.NaN;
+        public List<string> CanhBao = new List<string>();
+    }
+
     /// Hằng và hàm nhỏ dùng chung.
     public static class Hk
     {
@@ -131,7 +175,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static readonly string[] LOAI_VUNG = { "Phòng, vật cháy rắn (γ = 5)", "Phòng, vật cháy dạng sợi (γ = 6)", "Phòng, chất lỏng hoặc khí (γ = 4)", "Hành lang, sảnh nhà ở (γ = 6)", "Hành lang, sảnh nhà công cộng (γ = 6)" };
         public const int LOAI_HANH_LANG = 3, LOAI_CONG_CONG = 4;
         public const double AN_TOAN = 0.10, RO_KHI = 1.204;
-        public const string LOP_TUYEN = "PCCC_TT_HK_TUYEN", LOP_MIENG = "PCCC_TT_HK_MIENG", LOP_NHAN = "PCCC_TT_HK_NHAN", LOP_VUNG = "PCCC_TT_HK_VUNG";
+        public const string LOP_TUYEN = "PCCC_TT_HK_TUYEN", LOP_MIENG = "PCCC_TT_HK_MIENG", LOP_NHAN = "PCCC_TT_HK_NHAN", LOP_VUNG = "PCCC_TT_HK_VUNG", LOP_ONG = "PCCC_TT_HK_ONG", LOP_VAN = "PCCC_TT_HK_VAN";
         public const string THAM_KHAO = "Tuyến máy đề xuất chỉ để tham khảo: kỹ sư kéo sửa trên bản vẽ rồi bấm Quét lại tuyến.";
 
         public static ThamSo Tim(List<ThamSo> ds, string ma) { return ds.Find(delegate(ThamSo t) { return t.Ma == ma; }); }
