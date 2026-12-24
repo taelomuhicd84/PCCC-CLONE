@@ -31,11 +31,11 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
             double[] kq = ReNhat(ngoai, gia, kx, ky);
-            cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, thang ngoài nhà";
+            cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, cột, thang ngoài nhà";
             if (kq == null)
             {
                 kq = ReNhat(ngoai = Cho(giap, true), gia, kx, ky);
-                cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)" + (giap.Exists(v => v.ChoNgoai.Count > 0) ? ". Không có mảng tường ngoài nào dùng được, chỗ này có thể là ô cửa, cửa sổ hoặc sát thang ngoài nhà: dời quạt" : "");
+                cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)" + (giap.Exists(v => v.ChoNgoai.Count > 0) ? ". Không có mảng tường ngoài nào dùng được, chỗ này có thể là ô cửa, cửa sổ, cột hoặc sát thang ngoài nhà: dời quạt" : "");
             }
             // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh ⇒ bớt một co sát quạt
             double[] co = kq == null || coCuoi == null ? null : coCuoi(new double[] { kq[0], kq[1] });

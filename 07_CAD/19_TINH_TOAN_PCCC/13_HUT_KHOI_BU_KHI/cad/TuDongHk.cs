@@ -811,7 +811,7 @@ namespace TKPCCC
         }
 
         /// {x, y, dài m} giữa từng khúc ranh giáp mặt ngoài nhà, máy đoán: khúc dài từ 1 m, dài quá TT_HK_KHUC thì chia. can: cạnh tường, cầu khép cửa, ranh vùng của cả tầng.
-        /// tuong: {x, y, khoảng dời được m} giữa từng mảng tường đặc trong các khúc đó; dời trong khoảng đó thì tâm quạt vẫn cách ô cửa ít nhất nửa TT_HK_TUONG.
+        /// tuong: {x, y, khoảng dời được m} giữa từng mảng tường đặc trong các khúc đó; dời trong khoảng đó thì tâm quạt vẫn cách ô cửa, cột ít nhất nửa TT_HK_TUONG.
         static List<double[]> TT_HkRanhNgoai(NenKhoi nk, List<Point2d[]> can, List<TT_VungHk> ds, List<Point2d> d, double m, out List<double[]> tuong)
         {
             List<double[]> kq = new List<double[]>(), dac = tuong = new List<double[]>();
@@ -845,33 +845,41 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Các mảng tường đặc {đầu, cuối} (đơn vị bản vẽ, đo từ g dọc u) trong khúc t1..t2 của một cạnh ranh: trừ ô cửa, cửa sổ, lối mở trên tường đó và đoạn có bậc thang ngay ngoài.
+        /// Các mảng tường đặc {đầu, cuối} (đơn vị bản vẽ, đo từ g dọc u) trong khúc t1..t2 của một cạnh ranh: ngay sau ranh là dải tường, không phải ô cửa, cửa sổ, lối mở, cột (ống không xuyên cột);
+        /// không có ký hiệu cửa (nét tường có khi chạy suốt qua ô cửa), không có bậc thang ngay ngoài.
         static List<double[]> TT_HkTuongDac(NenKhoi nk, Point2d g, Vector2d u, Vector2d ra, double t1, double t2, double m)
         {
             List<double[]> che = new List<double[]>(), kq = new List<double[]>();
-            Action<IEnumerable<Point2d>, double, double, double> them = (hinh, xa, day, no) =>
+            Action<Point2d[], double, double> them = (hinh, xa, no) =>
             {
-                double s0 = hinh.Min(p => (p - g).DotProduct(ra)) * m, s1 = hinh.Max(p => (p - g).DotProduct(ra)) * m;
-                if (s0 <= xa && s1 >= -0.1 && s1 - s0 <= day) che.Add(new double[] { hinh.Min(p => (p - g).DotProduct(u)) - no / m, hinh.Max(p => (p - g).DotProduct(u)) + no / m });
+                if (hinh.Min(p => (p - g).DotProduct(ra)) * m <= xa && hinh.Max(p => (p - g).DotProduct(ra)) * m >= -0.1)
+                    che.Add(new double[] { hinh.Min(p => (p - g).DotProduct(u)) - no / m, hinh.Max(p => (p - g).DotProduct(u)) + no / m });
             };
-            foreach (List<Point2d> c in nk.Cau) them(c, 0.1, KC_DAY_MAX_M + 0.1, 0);
-            foreach (Point2d[] s in nk.DsCua) them(s, KC_DAY_MAX_M, 0.1, 0);
-            // Cửa có nét tường chạy suốt qua ô thì không có cầu khép: lấy hộp ký hiệu cửa, trừ cửa của tường vuông góc (như CoCuaO)
             for (int j = 0; j < nk.HopCua.Count; j++)
             {
                 double[] h = nk.HopCua[j]; Vector2d hc;
-                if (nk.HuongCua.TryGetValue(j, out hc) && Math.Abs(hc.X * u.Y - hc.Y * u.X) > 0.34) continue;
-                them(new Point2d[] { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) }, KC_DAY_MAX_M, double.MaxValue, 0);
+                if (nk.HuongCua.TryGetValue(j, out hc) && Math.Abs(hc.X * u.Y - hc.Y * u.X) > 0.34) continue; // cửa của tường vuông góc, như CoCuaO
+                them(new Point2d[] { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) }, KC_DAY_MAX_M, 0);
             }
-            foreach (Point2d[] s in nk.Bac) them(s, TT_HK_THANG, double.MaxValue, 0.2);
-            double t = t1;
-            foreach (double[] c in che.OrderBy(x => x[0]))
+            foreach (Point2d[] b in nk.Bac) them(b, TT_HK_THANG, 0.2);
+            Func<double, bool> dac = t =>
             {
-                if (c[0] > t) kq.Add(new double[] { t, Math.Min(c[0], t2) });
-                t = Math.Max(t, c[1]);
-                if (t >= t2) return kq;
+                bool tuong = false;
+                foreach (double sau in new double[] { 0.03, 0.08, 0.15 })
+                {
+                    Point2d p = g + u * t + ra * (sau / m);
+                    foreach (KhoiRan k in nk.Khoi) if (k.Chua(p)) { if (k.Loai == 2) return false; tuong = true; }
+                }
+                return tuong;
+            };
+            int n = (int)Math.Ceiling((t2 - t1) * m / 0.05), tu = 0;    // mẫu cách nhau không quá 5 cm
+            for (int k = 0; k <= n; k++)
+            {
+                double t = t1 + (t2 - t1) * (k + 0.5) / n;
+                if (k < n && !che.Exists(c => t > c[0] && t < c[1]) && dac(t)) continue;
+                if (k > tu) kq.Add(new double[] { t1 + (t2 - t1) * tu / n, t1 + (t2 - t1) * k / n });
+                tu = k + 1;
             }
-            kq.Add(new double[] { t, t2 });
             return kq;
         }
 
