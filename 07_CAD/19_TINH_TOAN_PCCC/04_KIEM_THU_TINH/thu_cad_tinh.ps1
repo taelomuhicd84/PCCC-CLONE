@@ -39,7 +39,8 @@ if (-not $Dll) {
 
 # ---- tat ca: moi nhom mot tien trinh, may it RAM thi it nhom cung luc ----
 if (-not $Chi) {
-  $song = [math]::Max(1, [math]::Min(3, [math]::Floor(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024 - 700) / 350)))
+  $tran = if ($env:TKPCCC_SONG) { [int]$env:TKPCCC_SONG } else { 3 } # may ADMIN dat 1: moi luc chi mot accoreconsole
+  $song = [math]::Max(1, [math]::Min($tran, [math]::Floor(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024 - 700) / 350)))
   $nhom = @(); $ra = @()
   foreach ($n in $LUOT) {
     while (@($nhom | Where-Object { -not $_.p.HasExited }).Count -ge $song) { Start-Sleep -Milliseconds 200 }

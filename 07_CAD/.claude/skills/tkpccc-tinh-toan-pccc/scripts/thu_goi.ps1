@@ -13,7 +13,8 @@ $lech = @(foreach ($d in '01_TRI_THUC_TINH', '03_DU_LIEU_TINH') { foreach ($f in
       $b = "$C\tinh_toan\$d\$($f.Name)"
       if (-not (Test-Path $b) -or (Get-FileHash $b).Hash -ne (Get-FileHash $f.FullName).Hash) { $f.Name } } })
 if ($lech) { "LOI   du lieu trong goi khac repo: $($lech -join ', ')"; $loi++ } else { 'DAT   tri thuc + bang so trong goi y nhu repo' }
-$T = Join-Path $env:TEMP ('tkpccc_goi_' + [guid]::NewGuid().ToString('N').Substring(0, 8)); New-Item -ItemType Directory $T | Out-Null
+# Thu muc tin cay cho NETLOAD, nhu thu_cad_tinh.ps1 (may ADMIN khong nap duoc DLL tu %TEMP%).
+$T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_goi_' + [guid]::NewGuid().ToString('N').Substring(0, 8)); New-Item -ItemType Directory -Force $T | Out-Null
 Copy-Item "$C\TKPCCC.Cad.dll", "$C\*.json", "$C\*.dwg", "$C\nguon_vat_tu.txt" $T
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 "/out:$T\ThuCadTinh.dll" `
   "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" "/r:$T\TKPCCC.Cad.dll" "$G19\04_KIEM_THU_TINH\ThuCadTinh.cs"
