@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); CaoTran(k); DauSoSanh(k); ThongSo(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); CaoTran(k); DauSoSanh(k); ThongSo(k); BeBom(k); XacNhan(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -214,6 +214,27 @@ public class Thu10_TrinhBay
         k.Chua("TB tải trọng cháy nhóm 2 nhân 1,5", s, "|i|0,12 × 1,5 = 0,18|l/(s·m²)|TCVN 7336:2021 Bảng 1; Phụ lục A CHÚ THÍCH 4"); k.Chua("TB nhóm 2: danh sách dài không in trong bảng", s, "đối chiếu công năng với danh sách nhóm 2");
         k.Dung("TB nhóm 2: nguyên văn ở bước tính", kq.So.Buoc.Exists(x => x.Ten.StartsWith("Mô tả nhóm") && x.KetQua.Contains("Chợ, trung tâm thương mại, siêu thị, cửa hàng")));
         m.Nut[kq.DauChuDao].NguonK = "ghi_chu"; TrinhBayTl.DienSo(kq, m, dv, null); k.Chua("TB K đọc từ chữ trên bản vẽ ghi đúng nguồn", Het(Bang(kq, 0)), "Theo ghi chú chung (đoán) trên bản vẽ");
+    }
+
+    // bể đủ cho bơm đã chọn hút trong t; căn cứ bơm dự phòng, bù áp, số bể, cấp bù
+    static void BeBom(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); dv.QBomChon = 59; KetQuaMang kq = TinhCut(dv, out m); BomChon c = TrinhBayTl.ChonBom(kq, dv); double can = kq.WBe + 3.6 * (59 - kq.Qbom);
+        k.Dung("TB bể ≥ lượng bơm chọn hút trong 60 phút", c.VBe >= 59 * 3.6 - 1e-6 && c.VBe == Math.Ceiling(can - 1e-6), c.VBe + " / " + can); string v = Het(Bang(kq, 3)), r = Het(Bang(kq, 2));
+        k.Chua("TB bảng bể ghi phần hút thêm", v, "Bơm chọn 59 l/s hút nhiều hơn số tính|" + SoVn.Viet(59 - kq.Qbom, 2) + "|1|"); k.Chua("TB một bể: 5.7.13", v, "5.7.13: đến 1.000 m³ được dùng một bể");
+        k.Chua("TB cấp bù 24 h", v, "hạng A, B, C: ≥ " + SoVn.Viet(c.VBe / 24, 2) + " m³/h|" + SoVn.Viet(c.VBe / 86.4, 2) + "|24|"); k.Chua("TB cấp bù 36 h", v, "hạng D, E: ≥ " + SoVn.Viet(c.VBe / 36, 2) + " m³/h");
+        foreach (string x in new string[] { "DP-01, động cơ diesel|01 máy", "H.3.1; TCVN 7336:2021 5.8.2", "ít nhất 40 lít: TCVN 7336:2021 5.7.4", "H.3.2", "ít nhất 02 ống" }) k.Chua("TB bảng bơm: " + x, r, x);
+        dv.VBeChon = Math.Ceiling(kq.WBe); kq = TinhCut(dv, out m); PhepKiem p = Kiem(kq, "K21"); k.Dung("TB bể chọn đủ số tính nhưng bơm chọn hút cạn sớm ⇒ cảnh báo", p.Muc == MucDat.CanhBao && p.GiaTri.Contains("hút cạn bể"), In(p));
+        dv.VBeChon = 1200; k.Chua("TB trên 1 000 m³: hai bể", Het(Bang(TinhCut(dv, out m), 3)), "ít nhất 2 bể");
+    }
+    // hai đường cấp 5.2.24; họng / nước ngoài nhà còn ở số mặc định: nhắc người thiết kế xác nhận
+    static void XacNhan(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); KetQuaMang kq = TinhCut(dv, out m); PhepKiem p = Kiem(kq, "K24"); k.Dung("TB K24 hai trục cấp ⇒ đạt", p != null && p.Muc == MucDat.Dat, In(p));
+        dv.SoTruc = 1; kq = TinhCut(dv, out m); p = Kiem(kq, "K24"); k.Dung("TB K24 một đường cấp ⇒ cảnh báo 5.2.24", p.Muc == MucDat.CanhBao && p.CanCu.EndsWith("5.2.24") && Kiem(kq, "K25") == null, In(p));
+        List<ThamSo> ds = ThamSoTl.TaoMacDinh(null); TrinhBayTl.DienSo(kq, m, dv, ds); p = Kiem(kq, "K25"); k.Dung("TB K25 số mặc định ⇒ nhắc xác nhận cả hai", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("Phụ lục B") && p.GiaTri.Contains("Bảng C.1"), In(p));
+        k.Chua("TB bảng bể: họng chưa xác nhận", Het(Bang(kq, 3)), "Họng nước trong nhà|0,00||0,00|QCVN 10:2025/BCA 2.4.1, Phụ lục B: người thiết kế cần xác nhận");
+        foreach (ThamSo t in ds) if (t.Ma == "TL_HONG_CO" || t.Ma == "TL_NGOAI_DIEN") t.Nguon = NguonSo.Nhap; TrinhBayTl.DienSo(kq, m, dv, ds); k.Dung("TB K25 người dùng đã chọn ⇒ thôi nhắc", Kiem(kq, "K25") == null);
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn

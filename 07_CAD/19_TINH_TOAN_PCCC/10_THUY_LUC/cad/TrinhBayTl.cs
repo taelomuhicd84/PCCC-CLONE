@@ -12,7 +12,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Bảng vẽ lên bản vẽ theo khuôn hồ sơ nộp thẩm định, đúng thứ tự (tên trong SoTinh.Bang).
         public static readonly string[] BANG_HO_SO = { "TÍNH TOÁN THÔNG SỐ HỆ THỐNG CHỮA CHÁY", "BẢNG TÍNH THỦY LỰC HỆ THỐNG CHỮA CHÁY", "KẾT QUẢ TÍNH TOÁN VÀ CHỌN BƠM", "THỂ TÍCH BỂ NƯỚC CHỮA CHÁY" };
 
-        /// Bơm + bể ghi hồ sơ: số người dùng chọn, không thì quy ước plugin theo hồ sơ mẫu của người dùng — Q làm tròn lên 1 l/s, H lên bội 5 m, bơm bù áp 2 l/s và cao hơn bơm chính 10 m, bể lên 1 m³.
+        /// Bơm + bể ghi hồ sơ: số người dùng chọn, không thì quy ước plugin theo hồ sơ mẫu của người dùng — Q làm tròn lên 1 l/s, H lên bội 5 m, bơm bù áp 2 l/s và cao hơn bơm chính 10 m, bể lên 1 m³ và đủ cho bơm đã chọn hút trong thời gian chữa cháy.
         public static BomChon ChonBom(KetQuaMang kq, DauVaoMang dv)
         {
             BomChon b = new BomChon();
@@ -20,9 +20,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             b.H = double.IsNaN(dv.HBomChon) ? 5 * Math.Ceiling(kq.PB_m / 5 - 1e-6) : dv.HBomChon;
             b.QBu = double.IsNaN(dv.QBu) ? 2 : dv.QBu;
             b.HBu = double.IsNaN(dv.HBu) ? b.H + 10 : dv.HBu;
-            b.VBe = double.IsNaN(dv.VBeChon) ? Math.Ceiling(kq.WBe - 1e-6) : dv.VBeChon;
+            b.VBe = double.IsNaN(dv.VBeChon) ? Math.Ceiling(kq.WBe + HutThem(kq, dv, b.Q) - 1e-6) : dv.VBeChon;
             return b;
         }
+
+        // m³ bơm chọn Q (l/s) hút nhiều hơn số tính trong thời gian chữa cháy: bể chỉ bằng thể tích tính thì cạn sớm
+        static double HutThem(KetQuaMang kq, DauVaoMang dv, double q) { return 3.6 * Math.Max(0, q - kq.Qbom) * (kq.ChiHong ? TriSoTl.T_HONG_H : dv.TPhut / 60); }
+        static bool LaMacDinh(SoTinh so, string ma) { return so.DsThamSo.Exists(delegate(ThamSo t) { return t.Ma == ma && t.Nguon == NguonSo.MacDinh; }); }
 
         /// Đổi KqNut.Nhan, KqDoan.Nhan (và nhãn trên mạng) sang tên theo khuôn hồ sơ: đầu phun trên đường chủ đạo 1, 2, 3…; chỗ lưu lượng hoặc ống đổi A, B, C…; về bơm D, E, F…; nút khác đánh số tiếp.
         /// Xếp lại bảng NÚT, ĐOẠN: đường chủ đạo trước. DienSo tự gọi; gọi trước đó hay gọi lại không đổi gì thêm.
@@ -107,7 +111,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // mạng chỉ có họng: các phép kiểm, dòng bảng TỔNG còn nghĩa
-        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18", "K21", "K22" };
+        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18", "K21", "K22", "K25" };
         static readonly string[] TONG_HONG = { "P_ĐP", "P_DĐ1 / P_DĐ2", "P_CB", "Z / P_H", "PB", "PB (m)", "Qbom", "Q_ngoài", "W", "v_max", "P_họng" };
 
         const string T = "TCVN 7336:2021 ";
@@ -500,8 +504,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 : "phòng cao " + G(dv.CaoPhong, 2) + " m, đầu phun cao " + G(caoDau, 2) + " m so với sàn: " + (hoTran < 0 ? "cao hơn trần " : "cách trần ") + G(Math.Abs(hoTran), 2) + " m" + (k23 ? "" : "; xem lại cao độ ống, chiều cao phòng"),
                 k23, true, T + "5.2.12; Bảng 1 CHÚ THÍCH 4");
             bool duQ = c.Q >= kq.Qbom - 1e-6, duH = c.H >= kq.PB_m - 1e-6, duV = c.VBe >= kq.WBe - 1e-6;
-            so.ThemKiem("K21 Bơm, bể đã chọn", "không nhỏ hơn số tính", "Q = " + So2(c.Q, kq.Qbom, duQ, true, 2) + " l/s; H = " + So2(c.H, kq.PB_m, duH, true, 1) + " m; bể " + So2(c.VBe, kq.WBe, duV, true, 2) + " m³"
-                + (duQ && duH && duV ? "" : "; chọn lại ở thẻ Tham số"), duQ && duH && duV, false, T + "B.3.8, B.3.9, B.3.15");
+            bool duHut = c.VBe >= kq.WBe + HutThem(kq, dv, c.Q) - 1e-6;
+            PhepKiem k21 = so.ThemKiem("K21 Bơm, bể đã chọn", "không nhỏ hơn số tính", "Q = " + So2(c.Q, kq.Qbom, duQ, true, 2) + " l/s; H = " + So2(c.H, kq.PB_m, duH, true, 1) + " m; bể " + So2(c.VBe, kq.WBe, duV, true, 2) + " m³"
+                + (duHut ? "" : "; bơm chọn hút cạn bể trước hết thời gian chữa cháy, cần " + V(kq.WBe + HutThem(kq, dv, c.Q), 2) + " m³") + (duQ && duH && duV && duHut ? "" : "; chọn lại ở thẻ Tham số"), duQ && duH && duV, false, T + "B.3.8, B.3.9, B.3.15");
+            if (k21.Muc == MucDat.Dat && !duHut) k21.Muc = MucDat.CanhBao;
+            int soDuong = Math.Max(dv.SoTruc, 1 + m.Doan.Count(delegate(DoanMang x) { return x.Khoa == MangOng.KHOA_NGUON_AO; })), duongMin = (int)Bang7336.Nguong("so_duong_cap_min");
+            so.ThemKiem("K24 Đường cấp cho cụm van sprinkler", "có " + duongMin + " đường cấp", soDuong + (soDuong >= duongMin ? " đường cấp" : " đường cấp trên bản vẽ và số liệu nhập: thêm đường cấp thứ hai, hoặc nối từ cụm van bên cạnh"), soDuong >= duongMin, true, T + "5.2.24");
+            List<string> xacNhan = new List<string>();
+            if (hg == null && !kq.ChiHong && LaMacDinh(so, "TL_HONG_CO")) xacNhan.Add("họng nước trong nhà KHÔNG tính vì không thấy tủ trên bản vẽ: xác nhận công trình không thuộc Phụ lục B");
+            if (dv.NhacNgoai == "" && !(dv.QNgoai > 0) && LaMacDinh(so, "TL_NGOAI_DIEN")) xacNhan.Add("nước chữa cháy ngoài nhà KHÔNG tính: xác nhận công trình không thuộc Bảng C.1, hoặc được miễn theo 2.3.2, hoặc có nguồn riêng");
+            if (xacNhan.Count > 0) so.ThemKiem("K25 Phần nước chưa tính", "người thiết kế xác nhận", string.Join("; ", xacNhan.ToArray()), false, true, H + "2.3.1, 2.3.2, 2.4.1");
             if (kq.VungGon != null)
             {
                 bool duGon = c.Q >= kq.VungGon.Qbom - 1e-6 && c.H >= kq.VungGon.PB_m - 1e-6;
@@ -678,17 +690,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
             BomChon c = ChonBom(kq, dv); string chinh = "Q = " + G(c.Q, 2) + " l/s (" + G(3.6 * c.Q, 2) + " m³/h); H = " + G(c.H, 1) + " m";
             MucDat du = c.Q < kq.Qbom - 1e-6 || c.H < kq.PB_m - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin;
             string cc = du == MucDat.ThongTin ? "Q ≥ QB; H ≥ P_B; " + T + "B.3.8, B.3.9" : "KHÔNG ĐỦ: cần Q ≥ " + V(kq.Qbom, 2) + " l/s, H ≥ " + V(kq.PB_m, 1) + " m";
-            r.Them(du, "Chọn máy bơm chữa cháy chính", "01 máy", chinh, "", cc);
-            r.Them(du, "Chọn máy bơm chữa cháy dự phòng", "01 máy", chinh, "", "Bằng máy bơm chính");
-            Hang(r, "Chọn máy bơm bù áp", "01 máy", "Q = " + G(c.QBu, 2) + " l/s (" + G(3.6 * c.QBu, 2) + " m³/h); H = " + G(c.HBu, 1) + " m", "", "Người thiết kế chọn");
+            // tên, loại máy như bảng của sơ đồ nguyên lý (HinhBom.Bang)
+            r.Them(du, "Chọn máy bơm chữa cháy chính EP-01, động cơ điện", "01 máy", chinh, "", cc);
+            r.Them(du, "Chọn máy bơm chữa cháy dự phòng DP-01, động cơ diesel", "01 máy", chinh, "", "Lưu lượng, áp không nhỏ hơn bơm chính: " + H + "H.3.1; " + T + "5.8.2");
+            Hang(r, "Chọn máy bơm bù áp JP-01", "01 máy", "Q = " + G(c.QBu, 2) + " l/s (" + G(3.6 * c.QBu, 2) + " m³/h); H = " + G(c.HBu, 1) + " m", "", "Người thiết kế chọn Q, H; kèm bình tích áp ít nhất 40 lít: " + T + "5.7.4");
+            Hang(r, "Công suất động cơ bơm chính / dự phòng / bù áp", "", DIEN_TAY, "kW", "Theo tài liệu kỹ thuật của bơm");
+            Hang(r, "Đường ống hút của trạm bơm", "", "ít nhất 02 ống", "", H + "H.3.1");
+            Hang(r, "Nguồn điện cho bơm", "", "02 nguồn độc lập", "", H + "H.3.2: được dùng 01 nguồn khi bơm dự phòng là động cơ đốt trong");
 
             BangKq v = BangMoi(so, 3, "Nội dung", "Q (l/s)", "t (h)", "V = 3,6·Q·t (m³)", "Căn cứ");
             double qh = h == null ? 0 : (kq.NhanhQbom.Contains("QHmin") ? qhMin : kq.QVT) + h.QThem, gio = dv.TPhut / 60, qsp = kq.Qbom - dv.QNgoai - qh; int muc = 0;
             if (h != null) Hang(v, LaMa(++muc) + ". Họng nước trong nhà", V(kq.ChiHong ? kq.Qbom - dv.QNgoai : qh, 2), G(gio, 2), V(3.6 * (kq.ChiHong ? kq.Qbom - dv.QNgoai : qh) * gio, 2), H + "Bảng H.6, H.2.9" + (kq.ChiHong ? "" : "; " + T + "B.3.16"));
-            Hang(v, LaMa(++muc) + ". Chữa cháy ngoài nhà", V(dv.QNgoai, 2), dv.QNgoai > 0 ? G(dv.TNgoaiH, 2) : "", V(3.6 * dv.QNgoai * dv.TNgoaiH, 2), H + (dv.QNgoai > 0 ? "H.1.3.3" : "Phụ lục C: không tính chung bể này"));
+            else Hang(v, LaMa(++muc) + ". Họng nước trong nhà", "0,00", "", "0,00", H + (LaMacDinh(so, "TL_HONG_CO") ? "2.4.1, Phụ lục B: người thiết kế cần xác nhận không thuộc diện" : "2.4.1, Phụ lục B: không tính"));
+            Hang(v, LaMa(++muc) + ". Chữa cháy ngoài nhà", V(dv.QNgoai, 2), dv.QNgoai > 0 ? G(dv.TNgoaiH, 2) : "", V(3.6 * dv.QNgoai * dv.TNgoaiH, 2), H + (dv.QNgoai > 0 ? "H.1.3.3" : LaMacDinh(so, "TL_NGOAI_DIEN") ? "2.3.1, Bảng C.1: người thiết kế cần xác nhận không thuộc diện" : "Phụ lục C: không tính chung bể này"));
             if (!kq.ChiHong) Hang(v, LaMa(++muc) + ". Sprinkler", V(qsp, 2), G(gio, 2), V(3.6 * qsp * gio, 2), T + "Bảng 1, B.3.15");
             Hang(v, "Thể tích nước chữa cháy", "", "", V(kq.WBe, 2), "Tổng các mục trên");
-            v.Them(c.VBe < kq.WBe - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin, "Chọn bể nước chữa cháy", "", "", G(c.VBe, 2), c.VBe < kq.WBe - 1e-6 ? "KHÔNG ĐỦ: cần ≥ " + V(kq.WBe, 2) + " m³" : "");
+            double them = HutThem(kq, dv, c.Q), motBe = Bang7336.Nguong("v_mot_be_max"), tAbc = Bang7336.Nguong("t_phuc_hoi_abc_h"), tDe = Bang7336.Nguong("t_phuc_hoi_de_h");
+            if (them > 0.005) Hang(v, "Bơm chọn " + G(c.Q, 2) + " l/s hút nhiều hơn số tính", V(c.Q - kq.Qbom, 2), G(kq.ChiHong ? TriSoTl.T_HONG_H : gio, 2), V(them, 2), "Để bể không cạn trước hết thời gian chữa cháy");
+            v.Them(c.VBe < kq.WBe - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin, "Chọn bể nước chữa cháy", "", "", G(c.VBe, 2), (c.VBe < kq.WBe - 1e-6 ? "KHÔNG ĐỦ: cần ≥ " + V(kq.WBe, 2) + " m³; " : "")
+                + T + "5.7.13: " + (c.VBe <= motBe ? "đến " + G(motBe, 0) + " m³ được dùng một bể" : "ít nhất 2 bể, mỗi bể 50 % lượng nước"));
+            foreach (double tb in new double[] { tAbc, tDe })
+                Hang(v, "Nước cấp bù cho bể, hạng " + (tb == tAbc ? "A, B, C" : "D, E") + ": ≥ " + V(c.VBe / tb, 2) + " m³/h", V(c.VBe / tb / 3.6, 2), G(tb, 0), G(c.VBe, 2), H + "H.1.3.4: phục hồi trong " + G(tb, 0) + " h");
             return tenBang;
         }
 
