@@ -23,6 +23,7 @@ namespace TKPCCC
             public List<Point2d> D; public double A;
             public bool Bam;                                            // nhận bằng cách bấm điểm, không phải polyline người dùng vẽ
             public List<TT_VungHk> Lo = new List<TT_VungHk>();
+            public List<TT_VungHk> Manh = new List<TT_VungHk>();        // các đoạn đã gộp vào vùng này (TT_HkGop): bấm lại thì bỏ qua, không trừ
             public double Con() { double a = A; foreach (TT_VungHk l in Lo) a -= l.A; return a; }
         }
 
@@ -97,7 +98,7 @@ namespace TKPCCC
             for (int i = 0; i < ds.Count; i++)
             {
                 TT_VungHk c = ds[i];
-                if (TT_HkTrung(v, c)) { noi("Vùng " + (i + 1) + " đã chọn rồi, bỏ qua."); return; }
+                if (TT_HkTrung(v, c) || c.Manh.Exists(x => TT_HkTrung(v, x))) { noi("Vùng " + (i + 1) + " đã chọn rồi, bỏ qua."); return; }
                 int qh = TT_HkQuanHe(v, c, tol);
                 if (qh == 3) { noi("Không nhận: hình này chồng một phần lên Vùng " + (i + 1) + "."); return; }
                 if (qh == 2) con.Add(c);
@@ -190,6 +191,7 @@ namespace TKPCCC
                 if (vien == null) continue;
                 TT_VungHk g = new TT_VungHk(); g.Bam = true;
                 g.Lo.AddRange(c.Lo); g.Lo.AddRange(v.Lo);
+                g.Manh.AddRange(c.Manh); g.Manh.AddRange(v.Manh); g.Manh.Add(c); g.Manh.Add(v);
                 foreach (List<Point2d> x in TT_HkTachLo(vien))
                 {
                     TT_VungHk l = new TT_VungHk();
@@ -207,7 +209,7 @@ namespace TKPCCC
         // ---------- tên phòng ----------
 
         /// Chú thích trên mặt bằng, không phải tên phòng.
-        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC|HUONG|VI TRI|ONG)\b");
+        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC(?! SACH|.*\bHAM\b)|HUONG|VI TRI(?! (DE|DO) XE)|ONG)\b");
         static readonly Regex TT_HK_TEN_UU_TIEN = new Regex(@"\b(PHONG(?! CHAY)|HAM|GARA|KHO|HANH LANG|SANH)\b");
 
         /// Chữ gõ bằng font TCVN3 (.VnTime): ký tự Latin-1 mà Unicode tiếng Việt và VNI không dùng. Chừa ² ³ ° ± · º « ».

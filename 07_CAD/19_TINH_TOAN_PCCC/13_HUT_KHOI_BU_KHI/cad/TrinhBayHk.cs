@@ -99,7 +99,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             Cuoi("Tổng tổn thất", kq.Tong, MucDat.ThongTin, "cột áp cần");
             Cuoi("Cột áp quạt chọn", kq.HChon, kq.HChon >= kq.HCan ? MucDat.Dat : MucDat.KhongDat, Hk.Chu(kq.Ts, "HK_H").Length > 0 ? "theo số nhập" : "gợi ý, chưa chọn quạt");
             b.Them(kq.So.KetLuan() == MucDat.KhongDat ? MucDat.KhongDat : MucDat.Dat, (++n).ToString(), "Kết luận", KetLuan(kq));
-            if (Hk.Chu(kq.Ts, "HK_Q").Length > 0) b.Them(MucDat.ThongTin, (++n).ToString(), "Lưu lượng quạt", CauLuuLuong(kq));
+            if (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0) b.Them(MucDat.ThongTin, (++n).ToString(), "Lưu lượng quạt", CauLuuLuong(kq));
             string kichBan = CauKichBan(kq);
             if (kichBan.Length > 0) b.Them(MucDat.ThongTin, (++n).ToString(), "Lưu lượng tính cột áp", kichBan);
             if (kq.SoTam() > 0) b.Them(MucDat.CanhBao, "(*)", "Số tạm tính", "Thay bằng số catalogue hoặc số đo thật.");
@@ -167,13 +167,13 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<string> tam = new List<string>();
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
-                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 ? "\n" + CauLuuLuong(kq) + "." : "");
+                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "");
             so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn to: quạt. Ống xả, trục đứng không có trên mặt bằng.";
             so.Bang = Bang(kq, false);
             so.GhiChu.AddRange(new string[] {
-                "Phụ lục H của TCVN 5687:2024 là phụ lục tham khảo. Cột áp tính theo khí tiêu chuẩn như bảng mẫu.",
+                "Phụ lục H của TCVN 5687:2024 là phụ lục tham khảo. Cột áp tính theo khí tiêu chuẩn như bảng mẫu. H cần là cột áp toàn phần: catalogue ghi áp tĩnh thì cộng áp động ở cửa ra quạt rồi mới so.",
                 "Hệ số co cong, co vát (ASHRAE CR3-1, CR3-6) không kèm hiệu chỉnh Reynolds.",
-                "Chưa kể lọt khí qua van đóng và qua thành ống, tổn thất hộp góp ở quạt.",
+                "Chưa kể lọt khí " + (kq.QRo > 0 ? "" : "qua van đóng và ") + "qua thành ống, tổn thất hộp góp ở quạt.",
                 "Trường hợp được miễn hút khói: xem QCVN 06, D.3. Gara kín tự lái xe vào chỗ đỗ không được miễn theo đoạn a, b.",
                 "Giới hạn chịu lửa của ống, van: QCVN 06, D.9 b, c. Ống được miễn chỉ khi đủ cả ba điều kiện ở CHÚ THÍCH 4 (chiều dày thép, sprinkler trên và dưới ống, giá treo đỡ); van thì không được miễn.",
                 "Bù khí: phải thiết kế cấp không khí vào theo QCVN 06, D.14.5; bảng này chưa tính.",

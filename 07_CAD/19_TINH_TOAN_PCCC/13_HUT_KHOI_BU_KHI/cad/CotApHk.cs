@@ -242,8 +242,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (Nguyen(kq, "HK_NCX") > 0)
             {
                 tam = Hk.Tam(kq.Ts, "HK_NCX");
-                h = BangCoHk.CoVat(90, (double)rong / cao, out ghi);
-                d = PhuKien(ds, "Co vát 90° đứng trên ống xả", h, xa, ghi + (tam ? ", TẠM" : ""));
+                double rX = So(kq, "HK_RX"), hX = (double)rong / cao;
+                h = rX > 0 ? BangCoHk.CoCong(rX, hX, 90, out ghi) : BangCoHk.CoVat(90, hX, out ghi);
+                d = PhuKien(ds, (rX > 0 ? "Co cong" : "Co vát") + " 90° đứng trên ống xả", h, xa, ghi + (tam ? ", TẠM" : ""));
                 d.SoLuong = Nguyen(kq, "HK_NCX"); d.Tam = tam;
             }
             double louver = So(kq, "HK_DPL");

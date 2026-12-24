@@ -38,7 +38,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             O(d, "HK_QRO", Q, "Khí rò qua van khói đóng", "Qr", "m³/h", "0", 0, 500000, "người dùng nhập", "Cộng vào Q tính. Công thức rò CHƯA CÓ NGUYÊN VĂN: tự tính rồi gõ");
             O(d, "HK_H", Q, "Cột áp quạt chọn", "H", "Pa", "", 10, 5000, "người dùng nhập", "Trống = gợi ý làm tròn lên bội 50 Pa");
             O(d, "HK_LX", X, "Chiều dài không có trên mặt bằng", "L", "m", "5", 0, 500, MAU, "Gồm trục đứng trước và sau quạt. " + CHO);
-            O(d, "HK_NCX", X, "Số co 90° ở phần đó", "", "cái", "1", 0, 50, MAU, "Tính theo co vát đứng. " + CHO);
+            O(d, "HK_NCX", X, "Số co 90° ở phần đó", "", "cái", "1", 0, 50, MAU, CHO);
+            BanKinh(O(d, "HK_RX", X, "Co ở phần đó: bán kính tim / cao ống", "r/W", "", "0", double.NaN, double.NaN, "ASHRAE CR3-6; " + MAU, "0 = co vát như bảng mẫu; co cong thì gõ 1 (CR3-1), tổn thất nhỏ hơn nhiều"));
             O(d, "HK_CX", X, "Hệ số đầu xả", "Co", "", "1,0", 0, 20, "ASHRAE 2-1", "Miệng bằng mặt tường 0,88 (ASHRAE 2-2). " + CHO);
             O(d, "HK_DPL", X, "Tổn thất louver, tiêu âm", "ΔP", "Pa", "0", 0, 2000, CAT, "0 = không có");
             O(d, "HK_DPM", M, "Tổn thất miệng hút + OBD", "ΔP", "Pa", "30", 0, 2000, MAU, CHO);
@@ -50,8 +51,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             O(d, "HK_CAO", G, "Cao ống lớn nhất", "", "mm", "500", 200, 3000, QU, "Theo khoảng trống trên trần");
             Hop(d, "HK_EI", G, "Giới hạn chịu lửa của ống", new string[] { "EI 30", "EI 45", "EI 60", "EI 120" }, 0, D + "D.9 b", "Gara kín EI 60; ống nằm ngoài khoang cháy phục vụ EI 120. Chỉ in ra nhãn, bảng");
             O(d, "HK_D", I, "Đường kính cổ quạt", "D", "mm", "", 100, 3000, CAT, "Trống = cùng tiết diện ống, tạm tính");
-            ThamSo r = O(d, "HK_R", I, "Co mặt bằng: bán kính tim / bề rộng", "r/W", "", "1", double.NaN, double.NaN, "ASHRAE CR3-1; " + MAU, "0 = co vát (CR3-6)");
-            r.Kiem = delegate { string loi; double x = SoVn.DocO(r.GiaTri, "", out loi); return loi.Length > 0 ? r.Ten + ": " + loi : x == 0 || (x >= 0.5 && x <= 2) ? "" : r.Ten + " = " + r.GiaTri + ": chỉ nhận 0 (co vát) hoặc từ 0,5 tới 2"; };
+            BanKinh(O(d, "HK_R", I, "Co mặt bằng: bán kính tim / bề rộng", "r/W", "", "1", double.NaN, double.NaN, "ASHRAE CR3-1; " + MAU, "0 = co vát (CR3-6)"));
             O(d, "HK_VM", I, "Vận tốc lớn nhất qua miệng", "V", "m/s", "8", 0.5, 40, QU, "Chưa có nguyên văn quy chuẩn");
             O(d, "HK_NHAM", I, "Độ nhám thành ống", "ε", "mm", "0,09", 0.01, 5, "ASHRAE, tôn mạ kẽm; " + MAU, "");
             O(d, "HK_ETA", I, "Hiệu suất chung của quạt", "η", "", "0,5", 0.1, 1, QU, "Đã gồm dự phòng động cơ; công suất chỉ để tham khảo");
@@ -59,6 +59,10 @@ namespace TKPCCC.TinhToan.HutKhoi
             return d;
         }
 
+        static void BanKinh(ThamSo r)
+        {
+            r.Kiem = delegate { string loi; double x = SoVn.DocO(r.GiaTri, "", out loi); return loi.Length > 0 ? r.Ten + ": " + loi : x == 0 || (x >= 0.5 && x <= 2) ? "" : r.Ten + " = " + r.GiaTri + ": chỉ nhận 0 (co vát) hoặc từ 0,5 tới 2"; };
+        }
         static void Co(ThamSo t)
         {
             t.Kiem = delegate { int r, c; return Hk.DocCo(t.GiaTri, out r, out c) ? "" : t.Ten + ": không đọc được \"" + t.GiaTri.Trim() + "\", gõ dạng 400x200 (rộng x cao, mm)"; };

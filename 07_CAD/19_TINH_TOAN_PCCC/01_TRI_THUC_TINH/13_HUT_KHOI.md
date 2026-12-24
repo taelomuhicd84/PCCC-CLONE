@@ -52,6 +52,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_H` | Cột áp quạt chọn | H | Pa | nhập theo quạt đã chọn | trống = gợi ý bội 50 Pa | người dùng nhập |
 | `HK_LX` | Chiều dài không có trên mặt bằng | L | m | nhập: trục đứng trước và sau quạt | 5 | TẠM TÍNH, theo bảng mẫu |
 | `HK_NCX` | Số co 90° ở phần đó | — | cái | nhập | 1 | TẠM TÍNH, theo bảng mẫu |
+| `HK_RX` | Co ở phần đó: bán kính tim / cao ống | r/W | — | nhập 0 (co vát) hoặc 0,5 tới 2 | 0 | ASHRAE CR3-6 như bảng mẫu; co cong tra CR3-1 |
 | `HK_CX` | Hệ số đầu xả | Co | — | nhập; miệng bằng mặt tường 0,88 | 1,0 | TẠM TÍNH, ASHRAE 2-1, 2-2 |
 | `HK_DPL` | Tổn thất louver, tiêu âm | ΔP | Pa | catalogue; 0 = không có | 0 | catalogue |
 | `HK_DPM` | Tổn thất miệng hút + OBD | ΔP | Pa | catalogue | 30 | TẠM TÍNH, theo bảng mẫu |
@@ -172,7 +173,9 @@ Tổng 185,240 Pa, an toàn 10 % 18,524 Pa: `H cần = 203,764 Pa`. H chọn 250
 - Cột áp tính theo khí tiêu chuẩn 1,204 kg/m³ như bảng mẫu; Q là thể tích khói. Phụ lục H không nêu cách làm tròn ρ: plugin không làm tròn giữa chừng.
 - Chưa tính công thức (H.5) (bảo vệ cửa thoát nạn): bản in chưa đối chiếu được. Y > 4 m thì phải tính ngoài rồi gõ đè Q.
 - Miệng hút gắn thẳng trên ống coi như nhánh 90° của bảng 5-3; nhánh chữ nhật vẫn dùng 5-3, chưa dùng 5-8. Hệ số CR3-1, CR3-6 không kèm hiệu chỉnh Reynolds.
-- Chưa kể: lọt khí qua van đóng, qua thành ống; hộp góp ở quạt; bù khí (phải thiết kế theo `[C12]`).
+- H cần là cột áp toàn phần, đã kể áp động mất ở đầu xả. Catalogue ghi áp tĩnh thì cộng áp động ở cửa ra quạt rồi mới so.
+- Hai nhánh đâm đầu vào nhau rồi cùng rẽ vào ống chung cũng tra bảng 5-3, ghi "gần đúng": bảng lập cho ống chính chạy thẳng, số thật có thể cao hơn. Nên đổi thành chạc có cánh hướng dòng.
+- Chưa kể: lọt khí qua van đóng (trừ khi gõ ô Khí rò), qua thành ống; hộp góp ở quạt; bù khí (phải thiết kế theo `[C12]`).
 - Vận tốc ống, vận tốc miệng, hiệu suất quạt, bề dày tôn theo cỡ: CHƯA CÓ NGUYÊN VĂN quy chuẩn, là quy ước hoặc không tính.
 - Bản đầu chưa có: Q riêng từng miệng hoặc gõ đè từng vùng; tự nhận ống vẽ hai mép và chữ cỡ ống có sẵn; tự tìm cột, lõi thang; dãy công suất động cơ; vẽ hai mép ống, ký hiệu van, quạt;
   lưu ô đã gõ vào bản vẽ; báo "bảng trên bản vẽ đã cũ"; bấm hàng bảng để tô sáng đoạn; hình 3D; nhiều hệ mở cùng lúc.

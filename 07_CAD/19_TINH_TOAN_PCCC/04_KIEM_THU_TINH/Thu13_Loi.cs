@@ -166,6 +166,7 @@ public class Thu13_Loi
         k.Dung("HK-Q lớn nhất hai vùng", kq.QQuat == 21058, kq.QQuat + "");
         kq = TinhQ(Kq("HK_QRO", "537"), a);
         k.Dung("HK-Q cộng khí rò qua van đóng", kq.QQuat == 19865 && kq.QKhoi() == 19328 && TrinhBayHk.CauLuuLuong(kq).EndsWith("gồm 537 m³/h khí rò qua van đóng") && kq.So.Buoc.Exists(delegate(BuocTinh x) { return x.CongThuc == "Q = L của vùng + Qr"; }), TrinhBayHk.CauLuuLuong(kq));
+        k.Dung("HK-Q bảng cột áp có câu khí rò dù không gõ đè Q", CauBang(1, "") && CauBang(0, "") && CauBang(0, "9000"));
         kq = TinhQ(Kq("HK_Q", "2000"), a);
         k.Dung("HK-Q gõ đè", kq.QQuat == 2000 && kq.QTinh == 19328, kq.QQuat + "");
         MucLa(k, "K3 gõ đè nhỏ hơn Q tính", kq, "Lưu lượng quạt", MucDat.CanhBao);
@@ -281,6 +282,18 @@ public class Thu13_Loi
         k.Dung("HK-LONNHAT vùng chưa có miệng", kq.Loi.Count == 1 && kq.Loi[0].Contains("chưa có miệng hút"));
     }
 
+    /// Khí rò đi vào ống như khí hút: ống về quạt phải mang đủ Q quạt ở cả ba cách tính, và bảng cột áp phải nói tới phần rò.
+    static bool CauBang(int gop, string goDe)
+    {
+        KqHk kq = Te();
+        Dat(kq.Ts, "HK_QRO", "537", "HK_Q", goDe); Muc(kq.Ts, "HK_GOP", gop);
+        TinhQ(kq, Vung(134.42, 1), Vung(100, 0));
+        kq.Tuyen.Mieng[0].Vung = 0; kq.Tuyen.Mieng[1].Vung = kq.Tuyen.Mieng[2].Vung = 1;
+        CotApHk.Tinh(kq);
+        BangKq b = TrinhBayHk.Bang(kq, false).Find(delegate(BangKq x) { return x.Hang.Exists(delegate(string[] h) { return h[1] == "Tổng tổn thất"; }); });
+        return kq.Loi.Count == 0 && kq.QTinh == kq.QKhoi() + 537 && Math.Abs(kq.Tuyen.Nut[0].Q - kq.QQuat) < 1e-6 && b.Hang.Exists(delegate(string[] h) { return h[1] == "Lưu lượng quạt" && h[2].Contains("537 m³/h khí rò"); });
+    }
+
     static void TinhChat(ThuKiem k)
     {
         KqHk a = Cay(Kq(), 9000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 0), N(20, 0, 1, 1), N(10, 5, 1, 1), N(10, -7, 1, 1), N(20, 9, 2, 1) });
@@ -338,6 +351,9 @@ public class Thu13_Loi
         k.Dung("HK-LOI tuyến không miệng: ghi lỗi, không ném", kq.Loi.Count == 1 && kq.Dong == null);
 
         kq = Ham(2000, "HK_R", "0", "HK_NVAN", "0", "HK_NCX", "0", "HK_DPL", "50"); CotApHk.Tinh(kq);
+        KqHk xa = Ham(2000, "HK_NCX", "2", "HK_RX", "1"); CotApHk.Tinh(xa);
+        DongCotAp coXa = Dong(xa, "Co cong 90° đứng trên ống xả");
+        k.Dung("HK-RX co cong ở phần ngoài mặt bằng", coXa != null && coXa.SoLuong == 2 && coXa.Co == 0.18 && Dong(xa, "Co vát 90° đứng") == null, coXa == null ? "không có dòng" : coXa.Co + "; " + coXa.GhiChu);
         k.Dung("HK-DONG bỏ dòng 0 cái, co vát khi r/W = 0, louver cuối", Dong(kq, "Van chặn lửa") == null && Dong(kq, "Co vát 90° đứng") == null && Dong(kq, "Co vát 90° (nút 2 và 3)") != null
             && kq.Dong[kq.Dong.Count - 1].Ten == "Louver, tiêu âm" && kq.Dong[kq.Dong.Count - 1].U == 50);
     }
