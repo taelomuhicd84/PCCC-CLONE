@@ -97,6 +97,9 @@ public static partial class ThuTrangTl
         }
     }
 
+    static Button bVe0() { return F<Button>("bVe"); }
+    static void Dup(DataGridView g, int r) { typeof(DataGridView).GetMethod("OnCellDoubleClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { new DataGridViewCellEventArgs(0, r) }); Bom(); }
+
     /// Quét bản vẽ dùng tên lạ: chưa nhận ra ống, đầu nào.
     static DuLieuQuet Rong()
     {
@@ -112,7 +115,8 @@ public static partial class ThuTrangTl
         var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument; List<string> gui = Autodesk.AutoCAD.ApplicationServices.Document.Gui;
         TabControl the = F<TabControl>("the"); Button bQuet = F<Button>("bQuet"), bTinh = F<Button>("bTinh"), bNguon = F<Button>("bNguon"), bBom = F<Button>("bBom"); DataGridView gUv = F<DataGridView>("gUv"); string h;
         Moi(); the.SelectedIndex = 0; bQuet.PerformClick(); Bom(); Kt("Quet: gui lenh, cua so van hien", gui[gui.Count - 1] == "PCCC_TT_THUYLUC" && cs.Visible, gui[gui.Count - 1]);
-        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.DatMoi(Rong()); doc.Xong(false); Bom(); h = Hop();
+        int g0 = gui.Count; bQuet.PerformClick(); Bom(); Kt("  bam dup: khoa nut toi khi lenh xong, chi mot lenh", gui.Count == g0 && !bQuet.Enabled && !bTinh.Enabled && !bNguon.Enabled, (gui.Count - g0) + " " + bQuet.Enabled + bTinh.Enabled + bNguon.Enabled);
+        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.DatMoi(Rong()); doc.Xong(false); Bom(); h = Hop(); Kt("  lenh xong: mo khoa", bQuet.Enabled, "con khoa");
         Kt("  ra 0 ong: tu mo the So quet duoc, chi cach lam, khong bao chon nguon", the.SelectedTab == F<TabPage>("tQuet") && Tt().Contains("0 đoạn ống") && Tt().Contains("Nhận là") && !Tt().Contains("chọn nguồn") && h == "khong hop thoai", Tt() + h);
         Kt("  bang ung vien du 4 dong, goi y chua dung to cam", gUv.Visible && gUv.Rows.Count == 4 && O(gUv, 0, 2).StartsWith("'Ống'") && O(gUv, 1, 2) == "'Tự động' khong mau" && !O(gUv, 0, 2).EndsWith("khong mau") && O(gUv, 3, 3).StartsWith("'Đang dùng'"), O(gUv, 0, 2) + O(gUv, 1, 2) + O(gUv, 3, 3));
         Kt("  khong keu chon lai nguon khi chua co ong", Hang(F<DataGridView>("gQuet"), 0, "Cảnh báo mạng") < 0, "con dong canh bao mang");
@@ -124,15 +128,30 @@ public static partial class ThuTrangTl
         PhienThuyLuc.TuHopThoai = false; DuLieuQuet r2 = Rong(); r2.UngVien[0].Nhan = "ong"; r2.UngVien[0].NguoiDung = r2.UngVien[0].DaDung = true; PhienThuyLuc.DatMoi(r2); doc.Xong(false); Bom(); Kt("  dong nguoi dung gan ghi 'Ban chon'", O(gUv, 0, 3).StartsWith("'Bạn chọn'"), O(gUv, 0, 3));
         gUv.Rows[0].Cells[2].Value = "Tự động"; NutAq(tr, "Nhận và quét lại").PerformClick(); Bom(); Kt("  tra ve Tu dong: bo gan", !PhienThuyLuc.Nhan.ContainsKey("L:M-PIPE"), "con");
         DuLieuQuet giu = PhienThuyLuc.DuLieu; doc.Xong(true); Bom(); h = Hop(); Kt("  lenh quet bi huy: bao, giu so lieu cu", h.Contains("Chưa quét được") && PhienThuyLuc.DuLieu == giu && !PhienThuyLuc.TuHopThoai, h); PhienThuyLuc.Nhan.Clear();
+        bQuet.PerformClick(); Bom(); PhienThuyLuc.CauLenh = "Khung Tầng 1 rộng 21.000 m: đặt INSUNITS 4."; PhienThuyLuc.BaoDoi(); doc.Xong(false); Bom(); h = Hop(); Kt("  lenh quet tu dung: hop thoai noi ly do cua lenh, khong coi la da quet", h.Contains("Chưa quét được") && h.Contains("INSUNITS 4") && Tt().Contains("INSUNITS 4"), h + Tt()); PhienThuyLuc.CauLenh = "";
 
         Moi(); bNguon.PerformClick(); Bom(); Kt("Nguon: cho bam diem thi cua so cat di", !cs.Visible && gui[gui.Count - 1] == "PCCC_TT_NGUON", gui[gui.Count - 1]);
         doc.Xong(true); Bom(); Kt("  Esc: hien lai, bao da huy, nguon cu con", cs.Visible && Tt().Contains("huỷ") && PhienThuyLuc.DuLieu.Nguon != null, Tt());
+        bNguon.PerformClick(); Bom(); PhienThuyLuc.CauLenh = "Điểm vừa bấm nằm ngoài khung mọi tầng: giữ nguồn đang dùng."; PhienThuyLuc.BaoDoi(); doc.Xong(false); Bom(); Kt("  bam nguon ngoai khung: dong trang thai noi, nen cam", Tt().Contains("ngoài khung mọi tầng") && !Tt().Contains("huỷ") && F<Label>("trangThai").BackColor.B == 153, Tt()); PhienThuyLuc.CauLenh = "";
         bNguon.PerformClick(); Bom(); PhienThuyLuc.DatNguon(new double[] { 1, 0, 0 }, null); doc.Xong(false); Bom(); Kt("  bam xong: hien lai, nguon moi, het cau huy", cs.Visible && !Tt().Contains("huỷ") && F<Label>("lNguonVung").Text.Contains("1; 0"), Tt());
         var ds = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; ds.MdiActiveDocument = null; F<DataGridView>("gTang"); the.SelectedIndex = 0; Bom(); n = gui.Count; typeof(TrangThuyLuc).GetMethod("ChonTang", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(tr, new object[] { 0 }); Bom(); h = Hop(); ds.MdiActiveDocument = doc;
+        ds.MdiActiveDocument = null; bQuet.PerformClick(); Bom(); Hop(); ds.MdiActiveDocument = doc; Kt("Khong co ban ve, bam Quet: khong de co treo", !PhienThuyLuc.TuHopThoai && bQuet.Enabled, PhienThuyLuc.TuHopThoai + " " + bQuet.Enabled);
         Kt("Khong co ban ve: bao, cua so khong bien mat", cs.Visible && gui.Count == n && h.Contains("Chưa mở bản vẽ"), h);
 
         DuLieuQuet dc = Dq(); dc.Doan[0].Dn = 0; dc.Doan[0].NguonDn = ""; ChuTho ct = new ChuTho(); ct.X = 5; ct.Y = 0.2; ct.Chu = "DN65"; ct.Loai = "dn"; dc.Chu.Add(ct); PhienThuyLuc.DatMoi(dc); tr.MoLai(); Bom();
         DataGridView gq = F<DataGridView>("gQuet"); int thieu = Hang(gq, 0, "Tầng 1 (sàn 0 m): đoạn thiếu DN"); Kt("DN doc tu chu: bang va dong trang thai cung bao 0 doan thieu", thieu >= 0 && O(gq, thieu, 1).StartsWith("'0'") && Tt().Contains(" 0 đoạn thiếu DN"), (thieu < 0 ? "?" : O(gq, thieu, 1)) + Tt());
+
+        // nguồn: chưa chạm ống thì nói ngay, máy chọn thì nói chọn ở đâu; đơn vị bản vẽ; giờ quét
+        Moi(); PhienThuyLuc.DatNguon(new double[] { -900, 900, 0 }, null); Bom(); Kt("Nguon xa ong: noi CHUA CO NGUON NUOC, nen cam", Tt().Contains("CHƯA CÓ NGUỒN NƯỚC") && !Tt().Contains("đầu chưa nối") && F<Label>("trangThai").BackColor.B == 153, Tt());
+        PhienThuyLuc.DatNguon(null, null); Bom(); Kt("Nguon may chon: noi cho", F<Label>("lNguonVung").Text.Contains("máy chọn tại 0; 0 (m, từ gốc tầng 1)") && Tt().Contains("Quét lúc " + DateTime.Now.ToString("HH:")), F<Label>("lNguonVung").Text + Tt());
+        DuLieuQuet dv = Dq(); dv.DonVi = "1 đơn vị bản vẽ = 1 mm (INSUNITS = 4, máy đã đổi từ inch)"; dv.SoBoQua = 3; PhienThuyLuc.DatMoi(dv); Bom(); Kt("Don vi ban ve: hang dau, to cam khi may doi; so 0 khong hien", O(gq, 0, 0).StartsWith("'Đơn vị bản vẽ'") && gq.Rows[0].DefaultCellStyle.BackColor.B == 204 && Hang(gq, 0, "Đối tượng bỏ qua") >= 0 && Hang(gq, 0, "Cạnh cong của ống") < 0, O(gq, 0, 0) + gq.Rows[0].DefaultCellStyle.BackColor);
+        // bấm đúp dòng ⇒ phóng tới đối tượng; nhiều đầu một dòng thì chỉ cách
+        Moi(); Dup(F<DataGridView>("gDoan"), 0); Kt("Bam dup doan ong: phong toi theo handle, cua so thu nho", gui[gui.Count - 1].Contains("(handent \"O1\")") && gui[gui.Count - 1].Contains("ZOOM") && cs.WindowState == FormWindowState.Minimized, gui[gui.Count - 1] + cs.WindowState); cs.WindowState = FormWindowState.Normal;
+        n = gui.Count; Dup(F<DataGridView>("gK"), 0); Kt("Bam dup nhom dau phun: chi chon Tung dau", gui.Count == n && Tt().Contains("chọn Từng đầu"), Tt());
+        F<RadioButton>("rbDauK").Checked = true; Bom(); Dup(F<DataGridView>("gK"), 0); Kt("  tung dau: phong toi", gui[gui.Count - 1].Contains("(handent \"" + PhienThuyLuc.DuLieu.Dau[0].Handle + "\")"), gui[gui.Count - 1]); cs.WindowState = FormWindowState.Normal; F<RadioButton>("rbNhomK").Checked = true; Bom();
+        // lệnh vẽ xong: câu của lệnh ở dòng trạng thái; xoá tầng hỏi lại
+        bVe0().PerformClick(); Bom(); PhienThuyLuc.CauLenh = "Đã vẽ sơ đồ và 4 bảng."; PhienThuyLuc.BaoDoi(); doc.Xong(false); Bom(); Kt("Ve xong: dong trang thai noi da ve gi, khong to cam", Tt().EndsWith("Đã vẽ sơ đồ và 4 bảng.") && F<Label>("trangThai").BackColor.B != 153, Tt());
+        PhienThuyLuc.ThemTang(); Bom(); the.SelectedIndex = 0; Bom(); DataGridView gt = F<DataGridView>("gTang"); gt.CurrentCell = gt.Rows[1].Cells[0]; NutAq(tr, "Xoá tầng").PerformClick(); Bom(); h = Hop(); Kt("Xoa tang: hoi lai, huy thi con", h.Contains("Xoá tầng \"Tầng 2\"") && PhienThuyLuc.TangNhap.Count == 2, h);
 
         Moi(); n = gui.Count; bBom.PerformClick(); Bom(); h = Hop(); Kt("So do bom khi chua tinh: bao bam Tinh, khong gui lenh", h.Contains("Bấm Tính") && gui.Count == n, h);
         ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri = ""; bTinh.PerformClick(); Bom(); h = Hop();
