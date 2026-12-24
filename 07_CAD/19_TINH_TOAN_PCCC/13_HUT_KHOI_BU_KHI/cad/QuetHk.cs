@@ -125,6 +125,9 @@ namespace TKPCCC
 
         static readonly Regex TT_HK_TEN_UU_TIEN = new Regex(@"\b(PHONG(?! CHAY)|HAM|GARA|KHO|HANH LANG|SANH)\b");
 
+        /// Chữ gõ bằng font TCVN3 (.VnTime): ký tự Latin-1 mà Unicode tiếng Việt và VNI không dùng. Chừa ² ³ ° ± · º « ».
+        static readonly Regex TT_HK_TCVN3 = new Regex("[\u00A1-\u00AA\u00AC-\u00AF\u00B5\u00B6\u00B8\u00B9\u00BC-\u00BF\u00C7\u00DF\u00E7\u00FE]");
+
         /// Tên từng vùng theo chữ (cả thuộc tính block) nằm trong vùng: ưu tiên chữ có PHÒNG, HẦM, GARA..., rồi chữ cao nhất; không có ⇒ "Vùng 1".
         static string[] TT_HkTenPhong(Database db, Transaction tr, List<TT_VungHk> ds, double m)
         {
@@ -149,6 +152,7 @@ namespace TKPCCC
                 if (ar != null && ar.Invisible) continue;
                 string chu = Regex.Replace(t != null ? t.TextString : mt.Text, "%%[uUoO]", "").Trim().Split('\r', '\n')[0];
                 chu = Regex.Replace(chu, @"\s*\(?\s*\bS\s*[=:].*$", "").Trim(); // "KHO (S = 3 m²)" ⇒ "KHO"
+                if (!TT_HK_TCVN3.IsMatch(chu)) chu = BoVni(chu);
                 string kd = ChuVn.BoDau(chu).ToUpperInvariant();
                 int r, c;
                 if (Regex.Matches(kd, "[A-Z]").Count < 3 || Hk.DocCo(chu, out r, out c) || Regex.IsMatch(kd, @"M3/H|\bPA\b")) continue;
@@ -181,6 +185,18 @@ namespace TKPCCC
 
         static string TT_HkXd(Dictionary<string, string> xd, string khoa) { string v; return xd.TryGetValue(khoa, out v) ? v : ""; }
 
+        /// Block là thiết bị của plugin (đầu báo, đầu phun...): layer PCCC_ không phải của phép tính này, hoặc có mã vật tư.
+        static bool TT_HkThietBi(Transaction tr, BlockReference br)
+        {
+            if (br.Layer.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase) && !br.Layer.StartsWith("PCCC_TT_HK_", StringComparison.OrdinalIgnoreCase)) return true;
+            foreach (ObjectId id in br.AttributeCollection)
+            {
+                AttributeReference a = tr.GetObject(id, OpenMode.ForRead) as AttributeReference;
+                if (a != null && a.Tag.ToUpperInvariant() == TAG_MA && a.TextString.Trim() != "") return true;
+            }
+            return false;
+        }
+
         /// Loại đối tượng người dùng quét chọn: "tuyen" (nét hở), "mieng" (khung kín nhỏ, block), "" = không nhận.
         static string TT_HkLoai(Transaction tr, Entity e, Dictionary<string, string> xd, double m)
         {
@@ -197,7 +213,7 @@ namespace TKPCCC
                 return hk != "" ? hk : dai * m <= TT_HK_MIENG_MAX + 1e-6 ? "mieng" : "";
             }
             BlockReference br = e as BlockReference;
-            if (br == null || br is Table) return "";
+            if (br == null || br is Table || TT_HkThietBi(tr, br)) return "";
             if (Regex.IsMatch(ChuVn.BoDau(TenBlock(br, tr)), "QUAT|FAN|VAN|MFD|OBD|DAMPER", RegexOptions.IgnoreCase)) return "";
             try { Extents3d x = br.GeometricExtents; return Math.Max(x.MaxPoint.X - x.MinPoint.X, x.MaxPoint.Y - x.MinPoint.Y) * m <= TT_HK_KHOI_MAX ? "mieng" : ""; }
             catch (System.Exception) { return ""; } // block rỗng

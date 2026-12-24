@@ -436,6 +436,31 @@ $d19 = Chay 'hk3' (@('OSMODE', '0', 'THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $mo
   @('PCCC_TT_HK_VE', '0,50000', 'PCCC_TT_THUYLUC') + $giu)                                      # 1; 7
 $qt = Dong $d19 'QUET'; $kt = Dong $d19 'KQ'; $ve = Dong $d19 'HK_VE'
 Kiem ($qt.Count -eq 2 -and $kt.Count -eq 2 -and $ve.Count -eq 1 -and $ve[0] -match 'bang=2 ' -and $qt[1] -eq $qt[0] -and (Kq $kt[1]).qct -eq (Kq $kt[0]).qct) "HK3 thuy luc khong nhan tuyen hut khoi la ong nuoc" "$($qt -join ' / '); $($ve -join '')"
+
+# hk4: mo lai file, doi ten he, quet nham thiet bi, sang ban ve khac: khong mat bang, khong lay nham so ma im
+$d20 = Chay 'hk4' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK') +
+  @('PCCC_TT_HUTKHOI', '3000,3000', '10000,6000', '24000,6000', '', '29500,6000') +             # 5: ham xe, loi thang, kho, Enter, quat
+  @('PCCC_TT_HK_DEXUAT') +                                                                      # 0: chua co tuyen
+  @('PCCC_TT_HK_VE', '0,-5000', 'THU_TT_DUNG', 'KIEMHK') +                                      # 1
+  @('THU_TT_DUNG', 'HKMOI', 'PCCC_TT_HK_TUYEN', '', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                      # 1, 1: phien trong, quat con trong ban ve
+  @('THU_TT_DUNG', 'HKTEN1', 'PCCC_TT_HUTKHOI', '3000,3000', '24000,6000', '', '') +            # 4: ham xe, kho, Enter, Enter = quat da co
+  @('THU_TT_DUNG', 'HKTEN2', 'PCCC_TT_HUTKHOI', '24000,6000', '', '29500,3000', 'THU_TT_DUNG', 'KIEMHK') +               # 3: kho, Enter, quat cua HK-02
+  @('THU_TT_DUNG', 'HKTEN1', 'PCCC_TT_HK_TUYEN', '', 'PCCC_TT_HK_DEXUAT', 'THU_TT_DUNG', 'KIEMHK') +                     # 1, 0: vung la cua HK-02 nen de xuat dung truoc cau hoi
+  @('THU_TT_DUNG', 'HKFONT', 'THU_TT_DUNG', 'HKKHAC', 'PCCC_TT_HUTKHOI', '3000,3000', '24000,6000', '', '') +            # 4
+  @('THU_TT_DUNG', 'HKHAM', 'THU_TT_DUNG', 'HKTEN3', 'THU_TT_DUNG', 'HKDAUBAO', 'THU_TT_DUNG', 'KIEMHK', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-500,19500', '10900,23000', '', '10475,22682', 'THU_TT_DUNG', 'KIEMHK'))                   # 5: W, hai goc, Enter xong chon, quat
+$vu = Dong $d20 'HK_VUNG'; $ty = Dong $d20 'HK_TUYEN'; $ve = Dong $d20 'HK_VE'; $kb = DongThu $d20 'KIEMHK'
+if ($vu.Count -eq 4 -and $ty.Count -eq 6 -and $ve.Count -eq 2 -and $kb.Count -eq 6) {
+  $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\hk4.out.txt"))
+  $dau = @($kb | ForEach-Object { $_ -replace ' dai=.*$', '' }) # dai tinh tu phien, phien doi thi khac
+  Kiem ($kb[0] -match ' bang=2 ' -and $dau[1] -eq $dau[0] -and $ve[1] -match ' nhan=0 nut=0 bang=0 xoa=0$') "HK4 phien trong (mo lai file), quet lai tuyen va ve: nhan, bang cu con nguyen" "$($kb[0]); $($kb[1]); $($ve[1])"
+  Kiem ($chu -match 'khi l.m h. HK-01 v.n d.ng cho HK-02, xem l.i: C.t .p qu.t ch.n') "HK4 quet cho he khac: nhac so go cua he truoc" 'khong co cau nhac'
+  Kiem ($dau[3] -eq $dau[2] -and $chu -match 'gi. nguy.n: v.ng v. s. li.u .ang gi. l. c.a h. HK-02' -and $chu -match 'xu.t ...c tuy.n: v.ng v. s. li.u .ang gi. l. c.a h. HK-02') "HK4 ve lai he cu khi vung la cua he khac: khong ve de, khong de xuat, co bao" "$($kb[2]); $($kb[3])"
+  Kiem ($chu -match 'HK_VUNG[\s\S]*HK_VUNG[\s\S]*HK_VUNG[\s\S]*HK_VUNG[^\[]*(\[TKPCCC\][^\[]*)*khac\.dwg') "HK4 sang ban ve khac: cau bao bo so go tay con sau khi quet" 'khong co sau dong HK_VUNG cuoi'
+  Kiem ($chu -match 'V.ng 2: HANH LANG, 96,00 m' -and $chu -match 'font c. \(TCVN3\)') "HK4 ten phong VNI thanh HANH LANG, TCVN3 thi nhac" (@($chu -split "`r?`n") -match 'V.ng \d: ' -join ' | ')
+  Kiem ($ty[5] -match 'ong=3 mieng=4 nhan=0 bo=2 ' -and $chu -match '2 lo.i block \(MIENG_B, MIENG_HUT\)') "HK4 bo thiet bi PCCC tren ong, nhac khi nhan hai loai block" $ty[5]
+  Kiem ($chu -match 'chuy.n 1 ..i t..ng t. h. HK-09 sang HK-03' -and (Truong $kb[5] 'may') -eq (Truong $kb[4] 'may')) "HK4 lay net cua he khac: co bao, bo dau may (them quat, bot mot mieng)" "$($kb[4]); $($kb[5])"
+} else { Kiem $false "HK4" "HK_VUNG $($vu.Count), HK_TUYEN $($ty.Count), HK_VE $($ve.Count), KIEMHK $($kb.Count) (mong 4, 6, 2, 6)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

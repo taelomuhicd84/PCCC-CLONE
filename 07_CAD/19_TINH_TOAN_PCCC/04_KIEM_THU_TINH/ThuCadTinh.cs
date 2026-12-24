@@ -5,7 +5,8 @@
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
-// HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng).
+// HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
+// HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -77,7 +78,10 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
-                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG") { SuaHk(ed, ca); return; }
+                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO") { SuaHk(ed, ca); return; }
+                if (ca == "HKMOI") { XoaPhienHk(); return; }
+                if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
+                if (ca == "HKKHAC") { NhapHk("HK_H", "650"); PhienHutKhoi.BanVe = "khac.dwg"; PhienHutKhoi.DauBanVe = "khac"; return; }
                 if (ca == "AQTAY")
                 {
                     PhienAcQuy.Tb.Find(delegate(TbAcQuy t) { return t.Ma == "BC_NHIET"; }).Sl = "65";
@@ -203,7 +207,19 @@ namespace TKPCCC.ThuTinh
             LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
             ((LayerTableRecord)tr.GetObject(lt["HK_KHOA"], OpenMode.ForWrite)).IsLocked = true;
             string[] gt = { "HK_Q", "2000", "HK_CO", "400x200", "HK_R", "0,9", "HK_D", "290", "HK_H", "250" };
-            for (int i = 0; i < gt.Length; i += 2) { ThamSo t = Hk.Tim(PhienHutKhoi.DamBaoThamSo(), gt[i]); t.GiaTri = gt[i + 1]; t.Nguon = NguonSo.Nhap; }
+            for (int i = 0; i < gt.Length; i += 2) NhapHk(gt[i], gt[i + 1]);
+        }
+
+        static void NhapHk(string ma, string gt) { ThamSo t = Hk.Tim(PhienHutKhoi.DamBaoThamSo(), ma); t.GiaTri = gt; t.Nguon = NguonSo.Nhap; }
+
+        void DauBaoHk()
+        {
+            DauTt("DAU_LA", 4500, 22682, "MA_VT", "BC_KHOI");
+            Layer("PCCC_BC_KHOI"); ChenKhoi("DAU_TRAN", 6500, 22682).Layer = "PCCC_BC_KHOI";
+            BlockReference b = ChenKhoi("MIENG_B", 5500, 22682);
+            ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP));
+            foreach (string s in new string[] { "sodo=hutkhoi", "hk=mieng", "hkten=HK-09", "may=1" }) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
+            b.XData = rb;
         }
 
         static ObjectId miengHk; static Vector3d hoHk; // miệng HKKEO đã kéo, chỗ HKHO đã dời
@@ -215,6 +231,14 @@ namespace TKPCCC.ThuTinh
                 BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
                 ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                 if (ca == "HKHAM") { XoaPhienHk(); HamHk(); }
+                else if (ca == "HKDAUBAO") DauBaoHk();
+                else if (ca == "HKFONT")
+                    foreach (ObjectId id in ms)
+                    {
+                        DBText t = tr.GetObject(id, OpenMode.ForRead) as DBText;
+                        if (t == null || t.Layer != "0" || (t.TextString != "HẦM XE" && !t.TextString.StartsWith("KHO"))) continue;
+                        t.UpgradeOpen(); t.TextString = t.TextString == "HẦM XE" ? "hÇm xe" : "HAØNH LANG";
+                    }
                 else if (ca == "HKBANG") { foreach (ObjectId id in ms) { Table t = tr.GetObject(id, OpenMode.ForRead) as Table; if (t != null) { t.UpgradeOpen(); t.TransformBy(Matrix3d.Displacement(new Vector3d(1000, -2000, 0))); } } }
                 else if (ca == "HKHO") ((Entity)tr.GetObject(miengHk, OpenMode.ForWrite)).TransformBy(Matrix3d.Displacement(hoHk));
                 else if (ca == "HKGAN") ((Entity)tr.GetObject(miengHk, OpenMode.ForWrite)).TransformBy(Matrix3d.Displacement(-hoHk));
