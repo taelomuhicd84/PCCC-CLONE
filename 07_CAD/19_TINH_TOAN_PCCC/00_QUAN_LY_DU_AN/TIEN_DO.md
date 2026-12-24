@@ -23,7 +23,6 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    Xong thì commit từng nhánh, gộp vào `tinh-toan-pccc-admin`, chạy `log_tl\chay.ps1` (ba bộ thử nhẹ) và `log_tl\cad_luot.ps1 -Wt C:\TKPCCC_THU\wt_tl`. Người soát nêu CHẶN thì sửa; NÊN SỬA có từ trước thì ghi nợ, không mở lượt soát mới.
 2. Nợ biết trước: ống rẽ tới đầu phun dài hơn 2 m không được coi là của nhánh nên cỡ lan không báo; lưới rất lớn không thử hết vùng trong giới hạn (K21 báo KHÔNG ĐẠT, PB có thể thấp hơn thật, đo tệ nhất 2,3 %).
 3. Rà luật xong 24/12: 72 mục đã sửa, gộp ở `47b5194`; plugin `caveman`, `superpowers` tắt cho riêng dự án này ở `.claude/settings.local.json` gốc repo (không commit; bản cũ ở `C:\TKPCCC_THU\log_tl\sao_luu_cai_dat_2412`).
-   Chờ người dùng: thang hở nối các tầng nổi có phải không gian thông tầng không (lời 06/11 và 09/11 trái nhau).
 4. Test tổng một lần ở worktree mới `C:\TKPCCC_THU\Temp\wt_test` (đường có `\Temp\` thì `build.bat` không gọi `cai_dat.bat`), đặt `ACAD_DIR=C:\TKPCCC_THU\canh\acad` và `TKPCCC_DU_LIEU` = gốc cây mới:
    `build.bat`, `chay_thu` (gồm `thu_tinh_toan`, `thu_cad_tinh`), rồi `thu_mcp`, chạy lần lượt vì mỗi lúc chỉ một accoreconsole trên máy này, và giữ khoá `Global\TKPCCC_ACAD`.
    Phiên `CAD mốc D vòng 4` cũng dùng accoreconsole: chờ nó rảnh. `npm test`, `pytest`, `kiem_lien_ket` chạy cùng lúc được.
@@ -33,7 +32,7 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
    (bỏ `GhimPalette`, gỡ phần dùng `CuaSoCad20`) nên khi ghép: sao lưu `git diff` vào `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`, trả cả 10 file về HEAD, rồi `--ff-only`. Không dùng stash.
    Người dùng xác nhận 24/12: máy HP không còn mã nào sau `a8416f6` chưa đẩy lên GitHub, nên chỉ máy ADMIN làm tiếp đợt này.
    Phiên CAD mốc D (`local_1ee022f6-6fcb-41ff-a088-0d08cb463da1`) làm trên cùng cây và cùng dùng accoreconsole: nhắn báo trước khi ghép. Ghép xong: push `main` và nhánh, gỡ các worktree `wt_tl*`, `wt_luat`, `Temp\wt_test`.
-6. Hỏi người dùng lúc báo xong: K22 "Bơm đã chọn", K23 "Bể đã chọn" đang CẢNH BÁO, có nâng lên KHÔNG ĐẠT không; K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không; thang hở (mục 3).
+6. Hỏi người dùng lúc báo xong: K22 "Bơm đã chọn", K23 "Bể đã chọn" đang CẢNH BÁO, có nâng lên KHÔNG ĐẠT không; K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không.
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
