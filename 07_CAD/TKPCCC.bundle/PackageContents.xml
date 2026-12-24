@@ -67,6 +67,8 @@
         <Command Local="PCCC_TT_HK_DEXUAT" Global="PCCC_TT_HK_DEXUAT" />
         <Command Local="PCCC_TT_HK_TUYEN" Global="PCCC_TT_HK_TUYEN" />
         <Command Local="PCCC_TT_HK_VE" Global="PCCC_TT_HK_VE" />
+        <Command Local="PCCC_TT_HK_TUDONG" Global="PCCC_TT_HK_TUDONG" />
+        <Command Local="PCCC_TT_HK_THAYBLOCK" Global="PCCC_TT_HK_THAYBLOCK" />
         <Command Local="PCCC_TT_ACQUY" Global="PCCC_TT_ACQUY" />
         <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
       </Commands>

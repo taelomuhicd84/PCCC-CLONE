@@ -16,7 +16,7 @@ namespace Autodesk.AutoCAD.ApplicationServices
         /// Lệnh vừa gửi kết thúc (huy = người dùng bấm Esc), rồi AutoCAD rảnh.
         public void Xong(bool huy)
         {
-            CommandEventArgs e = new CommandEventArgs(); e.GlobalCommandName = Gui[Gui.Count - 1];
+            CommandEventArgs e = new CommandEventArgs(); e.GlobalCommandName = Gui[Gui.Count - 1].Split(' ')[0];
             CommandEventHandler h = huy ? CommandCancelled : CommandEnded; if (h != null) h(this, e);
             Application.Ranh();
         }
@@ -51,6 +51,26 @@ namespace TKPCCC
         {
             if (LuuTenKhac) { TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.BanVe = d.Name; return true; }
             return !TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.KhacBanVe(d.Name);
+        }
+        // bản thật ở TuDongHk.cs; ở đây vùng, hệ do ca thử đặt, ảnh block vẽ tạm một nét chéo
+        public static List<TKPCCC.TinhToan.HutKhoi.VungTd> TT_HkVungTd = new List<TKPCCC.TinhToan.HutKhoi.VungTd>();
+        static List<TKPCCC.TinhToan.ThamSo> ct = TKPCCC.TinhToan.HutKhoi.ThamSoHk.TaoCongTrinh();
+        public static List<TKPCCC.TinhToan.ThamSo> TT_HkCongTrinh() { return ct; }
+        public static List<string> TT_HkDsHe() { return TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.DsHe(); }
+        public static bool TT_HkMoHe(string ten)
+        {
+            TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.LuuHe();
+            if (!TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.MoHe(ten)) return false;
+            TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.LuuY.Add("Lưu ý của hệ " + ten + ".");
+            return true;
+        }
+        public static string TT_HkAnhBlock(Autodesk.AutoCAD.ApplicationServices.Document doc, string vaiTro, out string ten)
+        {
+            ten = vaiTro == "HK_CO" ? "CO_CUA_TOI" : vaiTro;
+            if (vaiTro == "HK_VAN") throw new Exception("block hỏng");
+            string f = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "anh_" + vaiTro + ".png");
+            using (Bitmap b = new Bitmap(120, 80)) { using (Graphics g = Graphics.FromImage(b)) using (Pen p = new Pen(NenSang ? Color.Black : Color.White, 3)) g.DrawLine(p, 5, 5, 115, 75); b.Save(f, System.Drawing.Imaging.ImageFormat.Png); }
+            return f;
         } }
     static class BanQuyen { public static bool ChoChay() { return true; } }
 }

@@ -497,6 +497,7 @@ namespace TKPCCC
                 case "cua": OpCua(g, o); break;             // 07_CAD/07_KIEN_TRUC/cad/KienTruc.cs
                 case "kt_chuoi": OpKtChuoi(g, o); break;    // 07_CAD/07_KIEN_TRUC/cad/KienTruc.cs (lõi Dim.cs)
                 case "bang": OpBang(g, o); break;           // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (bảng ký hiệu, bảng quy định lắp đặt)
+                case "hut_khoi": OpHutKhoi(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/13_HUT_KHOI_BU_KHI/cad/TuDongHk.cs
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");

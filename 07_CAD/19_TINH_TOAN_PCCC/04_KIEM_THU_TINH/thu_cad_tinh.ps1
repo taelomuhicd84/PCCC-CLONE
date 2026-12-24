@@ -505,6 +505,25 @@ $d24 = Chay 'hk8' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAMM', '_.ZOOM', '_E') +
   @('THU_TT_DUNG', 'HKRONG600', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI'))                                        # 1
 $kh8 = DongThu $d24 'HKKHOI'; $k8 = Dong $d24 'HUTKHOI_KQ'
 Kiem ($kh8.Count -eq 2 -and $k8.Count -eq 2 -and $kh8[0] -eq $kh[0] -and $kh8[1] -eq $kh[1] -and $k8[0] -eq $k[0] -and $k8[1] -eq $k[1]) "HK8 ban ve don vi met: block, so nhu ban ve mm" "$($kh8 -join ' / '); $($k8 -join ' / ')"
+
+# hk9: tu dong tu vung, mot cua so hai mat bang ra hai he; chay lai (Enter = cua so cu) va thao tac spec ra cung so
+'{"ops":[{"op":"hut_khoi","cua_so":[-2000,-5000,62000,12000]}]}' | Set-Content -Encoding ascii "$T\hk9.json"
+$d25 = Chay 'hk9' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUDONG', '-2000,-5000', '62000,12000', 'THU_TT_DUNG', 'KIEMHK') +                 # 2: hai goc
+  @('PCCC_TT_HK_TUDONG', '', 'THU_TT_DUNG', 'KIEMHK') +                                         # 1: Enter = cua so lan truoc
+  @('PCCC_SPEC', "$T\hk9.json", 'THU_TT_DUNG', 'KIEMHK') +                                      # 1
+  @('PCCC_TT_HK_THAYBLOCK', 'HK_CO', 'Mau', '_.ZOOM', '_E'))                                    # 2
+$td = Dong $d25 'HK_TUDONG'; $kb = DongThu $d25 'KIEMHK'; $tb = Dong $d25 'HK_BLOCK'
+if ($td.Count -eq 2 -and $kb.Count -eq 3 -and (Test-Path "$T\hk9.kq.json")) {
+  function Gon9($o) { (@($o.he | Select-Object ten, q, h, kw, so_vung, so_mieng, co, ket_luan, canh_bao) + @($o.vung) + @($o.khong_hut) | ConvertTo-Json -Depth 6 -Compress) }
+  $a = Kq $td[0]; $b = Kq $td[1]; $s = Get-Content -Raw -Encoding UTF8 "$T\hk9.kq.json" | ConvertFrom-Json; $c = @($s.doc)[0]
+  Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-T2-HL' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_mieng -gt 0 }).Count -eq 2) "HK9 hai mat bang ra hai he, du Q, H, mieng" $td[0]
+  Kiem (@($a.vung).Count -eq 2 -and (Gan $a.vung[0].a 200 0.01) -and (Gan $a.vung[1].a 100 0.03) -and @($a.khong_hut).Count -eq 2) "HK9 hanh lang vong mot vung 100 m2, hai phong ngu khong hut" ($a.vung | ConvertTo-Json -Compress)
+  Kiem (@($a.he | Where-Object { (Test-Path $_.html) -and (Test-Path $_.xlsx) }).Count -eq 2) "HK9 moi he co thuyet minh, Excel" (@($a.he | ForEach-Object { $_.html }) -join ', ')
+  Kiem ((Gon9 $b) -eq (Gon9 $a) -and $kb[1] -eq $kb[0]) "HK9 chay lai cung cua so: so y cu, khong nhan doi hinh" "$($kb[0]) / $($kb[1])"
+  Kiem (@($s.loi).Count -eq 0 -and (Gon9 $c) -eq (Gon9 $b) -and $kb[2] -eq $kb[0]) "HK9 spec hut_khoi ra cung so voi lenh" "$(Gon9 $c)"
+  Kiem ($tb.Count -eq 1 -and $tb[0] -match 'vai=HK_CO ve_lai=2$') "HK9 tra ve mau: ve lai ca hai he" "$($tb -join '')"
+} else { Kiem $false "HK9" "HK_TUDONG $($td.Count), KIEMHK $($kb.Count) (mong 2, 3), kq.json $(Test-Path "$T\hk9.kq.json")" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

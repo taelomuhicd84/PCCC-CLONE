@@ -1,4 +1,5 @@
-// Trang "Hút khói" của cửa sổ Tính toán PCCC (phép tính 13): thẻ Số liệu + thẻ Kết quả, tính lại ngay sau mỗi ô sửa. Số liệu ở PhienHutKhoi, lệnh ở cad/LenhHutKhoi.cs. C# 5.
+// Trang "Hút khói" của cửa sổ Tính toán PCCC (phép tính 13): thẻ Số liệu + Kết quả của hệ đang mở, thẻ Vùng tự động (ô công trình, lưới vùng của lượt tự động). Tính lại ngay sau mỗi ô sửa.
+// Số liệu ở PhienHutKhoi, lệnh ở cad/LenhHutKhoi.cs, cad/TuDongHk.cs. C# 5.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -10,30 +11,40 @@ namespace TKPCCC.TinhToan.HutKhoi
 {
     public class TrangHutKhoi : UserControl, ITrangTinh
     {
-        const string TIEU_DE = "TKPCCC — Hút khói", N_QUET = "1 Quét mặt bằng", N_DE_XUAT = "2 Đề xuất tuyến", N_TUYEN = "3 Quét lại tuyến", N_VE = "4 Vẽ kết quả";
+        const string TIEU_DE = "TKPCCC — Hút khói", N_QUET = "1 Quét mặt bằng", N_DE_XUAT = "2 Đề xuất tuyến", N_TUYEN = "3 Quét lại tuyến", N_VE = "4 Vẽ kết quả", N_TU_DONG = "Tự động từ vùng";
         static readonly Color NEN_DAT = Color.FromArgb(198, 239, 206), NEN_CB = Color.FromArgb(255, 235, 156), NEN_LOI = Color.FromArgb(255, 199, 206);
 
         readonly LuoiThamSo luoi = new LuoiThamSo();
         readonly DataGridView g;                     // lưới bên trong luoi
         readonly LuoiKetQua luoiKq = new LuoiKetQua();
+        readonly LuoiThamSo luoiCt = new LuoiThamSo();   // ô công trình của lượt tự động
+        readonly DataGridView gVung = GiaoDien.Bang();
+        readonly ComboBox heChon = new ComboBox();
         readonly TabControl the = new TabControl();
         readonly Label mucKl = new Label();
         readonly Label[] soChinh = new Label[5];     // Q, H cần, H chọn, ống xả dài nhất, động cơ
         readonly TextBox cau = new TextBox();
         readonly string fileMd = CuaSoTinhToan.FileTriThuc(Hk.MA);
         KqHk kq;
-        bool banVeKhac, daChuyenThe;
+        bool banVeKhac, daChuyenThe, dangNap;
 
         public TrangHutKhoi()
         {
             Dock = DockStyle.Fill;
+            heChon.DropDownStyle = ComboBoxStyle.DropDownList;
+            heChon.BackColor = GiaoDien.The; heChon.ForeColor = GiaoDien.ChuDam; heChon.FlatStyle = FlatStyle.Flat;
+            heChon.Width = 130; heChon.Margin = new Padding(3, 5, 3, 3);
+            heChon.SelectedIndexChanged += delegate { if (!dangNap) GiaoDien.An(DoiHe); };
             FlowLayoutPanel nut = CuaSoTinhToan.Dai(
+                Nut(N_TU_DONG, delegate { GuiLenh("PCCC_TT_HK_TUDONG"); }),
+                heChon,
                 Nut(N_QUET, delegate { GuiLenh("PCCC_TT_HUTKHOI"); }),
                 Nut(N_DE_XUAT, delegate { if (Du(true, false)) GuiLenh("PCCC_TT_HK_DEXUAT"); }),
                 Nut(N_TUYEN, delegate { GuiLenh("PCCC_TT_HK_TUYEN"); }),
                 Nut(N_VE, delegate { if (Du(false, false)) GuiLenh("PCCC_TT_HK_VE"); }),
                 Nut("Thuyết minh", ThuyetMinh),
                 Nut("Excel", Excel),
+                Nut("Thay block", ThayBlock),
                 Nut("?", delegate { CuaSoTroGiup.Mo(fileMd, null, Hk.TEN); }));
 
             FlowLayoutPanel tomTat = CuaSoTinhToan.Dai(mucKl);
@@ -63,6 +74,9 @@ namespace TKPCCC.TinhToan.HutKhoi
                 p.Controls.Add(c);
                 the.TabPages.Add(p);
             }
+            TabPage tuDong = CuaSoTinhToan.The("Vùng tự động");
+            tuDong.Controls.Add(TheVung());
+            the.TabPages.Add(tuDong);
             g = (DataGridView)luoi.Controls[0];
             g.Columns[0].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             g.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
@@ -94,7 +108,79 @@ namespace TKPCCC.TinhToan.HutKhoi
             return b;
         }
 
-        public void MoLai() { NapLuoi(); Hien(); }
+        public void MoLai() { NapLuoi(); NapTuDong(); Hien(); }
+
+        // ---------- lượt tự động ----------
+
+        Control TheVung()
+        {
+            Label huong = new Label();
+            huong.Text = "Đổi ô công trình, bật tắt cột Hút rồi bấm " + N_TU_DONG + ", Enter = cửa sổ lần trước. Ô đã gõ, quạt và tuyến bạn đã sửa được giữ.";
+            huong.AutoEllipsis = true; huong.Dock = DockStyle.Fill; huong.TextAlign = ContentAlignment.MiddleLeft;
+            luoiCt.FileMd = fileMd;
+            ((DataGridView)luoiCt.Controls[0]).Columns[1].Visible = false;  // ô công trình không có ký hiệu; chừa chỗ cho mục hộp chọn
+            ((DataGridView)luoiCt.Controls[0]).Columns[2].Width = 230;
+            string[] cot = { "Vùng", "Tầng", "m²", "Loại", "Hút", "Lý do", "Xem lại" };
+            int[] rong = { 130, 50, 65, 150, 40, 200, 170 };
+            for (int i = 0; i < cot.Length; i++)
+            {
+                DataGridViewColumn c = i == 4 ? new DataGridViewCheckBoxColumn { HeaderText = cot[i], Width = rong[i], SortMode = DataGridViewColumnSortMode.NotSortable } : (DataGridViewColumn)GiaoDien.Cot(cot[i], rong[i], i == 1 || i == 2);
+                c.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                gVung.Columns.Add(c);
+            }
+            gVung.Columns[5].AutoSizeMode = gVung.Columns[6].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            gVung.Columns[5].MinimumWidth = 160; gVung.Columns[6].MinimumWidth = 120;
+            gVung.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            gVung.CurrentCellDirtyStateChanged += delegate { if (gVung.IsCurrentCellDirty) gVung.CommitEdit(DataGridViewDataErrorContexts.Commit); };
+            gVung.CellValueChanged += delegate(object s, DataGridViewCellEventArgs e)
+            {
+                if (dangNap || e.RowIndex < 0 || e.ColumnIndex != 4) return;
+                VungTd v = (VungTd)gVung.Rows[e.RowIndex].Tag;
+                v.Bat = (bool)gVung.Rows[e.RowIndex].Cells[4].Value;
+                ThamSo t = Hk.Tim(v.V.Ts, "HK_VHUT");                   // ô này không hiện ở thẻ Số liệu
+                t.GiaTri = t.LuaChon[v.Bat ? 1 : 2]; t.Nguon = NguonSo.Nhap;
+                gVung.Rows[e.RowIndex].Cells[6].Value = "Bạn vừa đổi: bấm " + N_TU_DONG + " để áp dụng.";
+            };
+            TableLayoutPanel b = new TableLayoutPanel();
+            b.Dock = DockStyle.Fill; b.ColumnCount = 1; b.RowCount = 3;
+            b.RowStyles.Add(new RowStyle(SizeType.Absolute, 40)); b.RowStyles.Add(new RowStyle(SizeType.Percent, 40)); b.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+            b.Controls.Add(huong, 0, 0); b.Controls.Add(luoiCt, 0, 1); b.Controls.Add(gVung, 0, 2);
+            return b;
+        }
+
+        void NapTuDong()
+        {
+            dangNap = true;
+            try
+            {
+                heChon.Items.Clear();
+                heChon.Items.AddRange(Lenh.TT_HkDsHe().ToArray());
+                heChon.Visible = heChon.Items.Count > 1;
+                heChon.SelectedItem = PhienHutKhoi.TenHe();             // hệ chưa lưu: để trống
+                luoiCt.Nap(Lenh.TT_HkCongTrinh());
+                gVung.Rows.Clear();
+                foreach (VungTd v in Lenh.TT_HkVungTd)
+                {
+                    int i = gVung.Rows.Add(v.Ten, v.Tang < 0 ? "Hầm " + -v.Tang : v.Tang.ToString(), SoVn.Viet(v.V.A, 1), Hk.LOAI_VUNG[v.Loai], v.Bat, v.Dieu + ": " + v.LyDo, v.XemLai);
+                    gVung.Rows[i].Tag = v;
+                }
+            }
+            finally { dangNap = false; }
+        }
+
+        void DoiHe()
+        {
+            Lenh.TT_HkMoHe((string)heChon.SelectedItem);
+            MoLai();
+        }
+
+        void ThayBlock()
+        {
+            if (AcApp.DocumentManager.MdiActiveDocument == null) { Bao("Chưa mở bản vẽ nào trong AutoCAD: mở bản vẽ rồi bấm lại."); return; }
+            string lenh;
+            using (BangThayBlockHk b = new BangThayBlockHk()) { b.ShowDialog(FindForm()); lenh = b.LenhChon; }
+            if (lenh != null) GuiLenh(lenh);
+        }
 
         void NapLuoi()
         {
@@ -110,7 +196,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (AcApp.DocumentManager.MdiActiveDocument == null) { Bao("Chưa mở bản vẽ nào trong AutoCAD: mở bản vẽ rồi bấm lại."); return; }
             Form f = FindForm();
             if (f != null) f.Hide();
-            GiaoDien.GuiLenh(lenh + " ", lenh, delegate
+            GiaoDien.GuiLenh(lenh + " ", lenh.Split(' ')[0], delegate
             {
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (!IsDisposed) MoLai();

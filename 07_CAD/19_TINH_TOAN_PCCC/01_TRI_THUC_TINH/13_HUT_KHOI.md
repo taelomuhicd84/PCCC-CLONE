@@ -10,7 +10,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 ## 1. Dùng khi nào
 - Có mặt bằng phòng, hầm, hành lang cần hút khói bằng quạt. Ra: lưu lượng Q, số miệng hút, tuyến ống tham khảo có cỡ, cột áp H cần, bảng cột áp, thuyết minh, file Excel.
 - **Tuyến máy đề xuất chỉ để tham khảo: kỹ sư kéo sửa trên bản vẽ rồi bấm Quét lại tuyến.**
-- Phòng nào phải hút khói, phòng nào được miễn: đọc QCVN 06, D.2, D.3; plugin không tự kết luận. Gara kín mà lái xe tự đỗ thì không được miễn dù nhỏ và có sprinkler `[C10]`.
+- Phòng nào phải hút khói, phòng nào được miễn: QCVN 06, D.2, D.3. Quét tay thì bạn tự chọn phòng; **Tự động từ vùng** (mục 11) thì máy đề xuất kèm lý do, bạn soát rồi bật tắt. Gara kín mà lái xe tự đỗ thì không được miễn dù nhỏ và có sprinkler `[C10]`.
 - Phụ lục H của TCVN 5687:2024 là phụ lục THAM KHẢO; phụ lục D của QCVN 06 là bắt buộc.
 
 ## 2. Cách dùng trong AutoCAD
@@ -70,6 +70,21 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_NHAM` | Độ nhám thành ống | ε | mm | nhập | 0,09 | ASHRAE, tôn mạ kẽm; bảng mẫu |
 | `HK_ETA` | Hiệu suất chung của quạt | η | — | nhập; đã gồm dự phòng động cơ | 0,5 | quy ước |
 | `HK_TL` | Tỉ lệ in 1/ | — | — | nhập; chữ cao 2,5 mm trên giấy | 100 | quy ước |
+
+Ô công trình, ở thẻ Vùng tự động, chỉ lệnh tự động dùng để dò D.2, D.3:
+
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
+|---|---|---|---|---|---|---|
+| `HK_NHA` | Loại nhà | — | — | chọn | Công cộng | QCVN 06 D.2 a, c; nhà ở tính hành lang theo H.1, còn lại H.2 |
+| `HK_TANG` | Số tầng | — | tầng | nhập, kể cả tầng nửa hầm | 2, hoặc số mặt bằng quét được nếu nhiều hơn | D.2 c; mặc định là quy ước |
+| `HK_NT_CAO` | Cao một tầng | — | m | nhập | 3,6 | quy ước; để ước ống từ tầng lên mái |
+| `HK_HPCCC` | Chiều cao PCCC | — | m | nhập | trống = máy ước theo số tầng | D.2 a |
+| `HK_HAM` | Mặt bằng là hầm, nửa hầm | — | — | chọn | Theo tên mặt bằng | D.2 b |
+| `HK_THANGN` | Có buồng thang không nhiễm khói | — | — | chọn | Theo chiều cao: trên 28 m là có | D.2 d |
+| `HK_CCTD` | Chữa cháy tự động | — | — | có đầu phun trong cửa sổ thì máy chọn Nước, bọt | Không | D.3 a |
+| `HK_TGTN` | Hành lang có thông gió tự nhiên khi cháy | — | — | chọn | Không | D.2 c, chú thích |
+| `HK_BCK` | Tầng có đầu báo cháy khói | — | — | có đầu báo khói trong cửa sổ thì máy chọn Có | Không | D.2 c, chú thích |
+| `HK_HANG` | Hạng của kho, xưởng | — | — | chọn | C1 tới C3 | D.2 f; mặc định là quy ước |
 
 - Số tạm tính chỉ hết dấu `*` khi có người gõ vào ô. Số mặc định đã đúng thì vẫn phải gõ lại, vd xác nhận 5 m thì gõ `5,0`.
 - Có sprinkler thì chu vi đám cháy lấy 12 m ở MỌI diện tích: phòng nhỏ có Q tăng tới 3 lần, không phải lỗi `[C2]`.
@@ -178,8 +193,8 @@ Tổng 185,240 Pa, an toàn 10 % 18,524 Pa: `H cần = 203,764 Pa`. H chọn 250
 - Hai nhánh đâm đầu vào nhau rồi cùng rẽ vào ống chung cũng tra bảng 5-3, ghi "gần đúng": bảng lập cho ống chính chạy thẳng, số thật có thể cao hơn. Nên đổi thành chạc có cánh hướng dòng.
 - Chưa kể: lọt khí qua van đóng (trừ khi gõ ô Khí rò), qua thành ống; hộp góp ở quạt; bù khí (phải thiết kế theo `[C12]`).
 - Vận tốc ống, vận tốc miệng, hiệu suất quạt, bề dày tôn theo cỡ: CHƯA CÓ NGUYÊN VĂN quy chuẩn, là quy ước hoặc không tính.
-- Bản đầu chưa có: Q riêng từng miệng hoặc gõ đè từng vùng; tự nhận ống vẽ hai mép và chữ cỡ ống có sẵn; tự tìm cột, lõi thang; dãy công suất động cơ; vẽ hai mép ống, ký hiệu van, quạt;
-  lưu ô đã gõ vào bản vẽ; báo "bảng trên bản vẽ đã cũ"; bấm hàng bảng để tô sáng đoạn; hình 3D; nhiều hệ mở cùng lúc.
+- Chưa có: Q riêng từng miệng hoặc gõ đè từng vùng; tự nhận ống vẽ hai mép và chữ cỡ ống có sẵn; tự tránh cột; dãy công suất động cơ;
+  lưu ô đã gõ vào bản vẽ; báo "bảng trên bản vẽ đã cũ"; bấm hàng bảng để tô sáng đoạn; hình 3D; một hệ nối nhiều tầng (sảnh thông tầng, trục chung).
 
 ## 9. Căn cứ (trích nguyên văn)
 `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md`; `[D:n]` = `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` (văn bản hợp nhất 92/2026/VBHN-TT-BXD), dòng n.
@@ -202,3 +217,46 @@ Tổng 185,240 Pa, an toàn 10 % 18,524 Pa: `H cần = 203,764 Pa`. H chọn 250
 - Bảng mẫu `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/BANG_TINH_COT_AP_QUAT.xlsx`: plugin dùng đúng công thức từng cột, ra đúng 499,30 / 658,43 / 1.105,51 Pa của mẫu. File Excel plugin xuất giữ 28 dòng đầu của mẫu, sinh thân bảng theo số dòng thật.
 - Bảng tính lưu lượng của hồ sơ cũ ra 19.316 m³/h cho phòng 134,42 m² vì làm tròn ρ = 0,612; plugin ra 19.328 m³/h, lệch 0,06 %.
 - Bảng đó nhân thêm A/1.600 ("số bể khói 0,08") là sai: diện tích đã nằm trong Pf.
+
+## 11. Tự động từ vùng
+Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ để tham khảo: soát vùng, quạt, tuyến rồi mới dùng.
+
+### 11.1 Cách bấm
+1. Mở thẻ **Vùng tự động**, sửa ô công trình đã biết: Loại nhà, Số tầng, Chiều cao PCCC. Để trống cũng chạy, máy lấy mặc định và ghi lưu ý.
+2. Bấm **Tự động từ vùng**, bấm hai góc cửa sổ quanh mọi mặt bằng cần xét. Chừa chỗ trống bên dưới cửa sổ: bảng kết quả vẽ ở đó.
+3. Chờ máy chạy, mỗi tầng tới hơn một phút. Phím Esc dừng.
+4. Đọc các dòng Lưu ý ở đầu trang. Hệ nào máy chưa làm được thì có lý do ở đó.
+5. Soát lưới vùng: cột Hút, Lý do, Xem lại. Sai thì bật tắt cột Hút.
+6. Chọn từng hệ ở hộp cạnh nút Tự động từ vùng, soát thẻ Số liệu, thẻ Kết quả.
+7. Sửa ô hoặc bật tắt vùng xong thì bấm lại **Tự động từ vùng**, Enter = cửa sổ lần trước. Bản vẽ cũ của máy được thay.
+
+### 11.2 Máy làm gì
+- Có vùng trên layer `PCCC_VUNG` thì dùng; tầng nào chưa có thì máy tự nhận và vẽ vùng lên layer đó. Vùng sai thì sửa polyline rồi chạy lại.
+- Mỗi tên mặt bằng có số tầng là một tầng. Không đọc được tên thì mỗi cụm vùng cách nhau trên 5 m là một tầng, đánh số từ trái sang phải.
+- Hành lang bị cắt thành nhiều mảnh chung cạnh thì gộp thành một vùng. Có màn ngăn khói ở giữa thì sửa ranh hai vùng cách nhau trên 10 mm.
+- Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
+- Đặt quạt ở trục kỹ thuật có chữ; không có thì hộp không chữ gần đó, rồi ranh giáp mặt ngoài. Lấy chỗ có cột áp nhỏ nhất.
+- Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
+
+### 11.3 Số máy tự ước, phải soát
+| Số | Máy lấy | Sửa ở |
+|---|---|---|
+| Rộng cánh cửa của hành lang | cánh cửa lớn đọc được ra thang hoặc ra ngoài; không đọc được thì 0,9 m (quy ước) | ô Rộng cánh cửa lớn nhất |
+| Ống không có trên mặt bằng | từ sàn tầng lên mái cộng 2 m, 2 co cong (quy ước) | ô Chiều dài, Số co ở phần đó |
+| Số tầng nhà | 2, hoặc số mặt bằng quét được | ô Số tầng |
+| Chiều cao PCCC | ước theo số tầng | ô Chiều cao PCCC |
+| Tầng hầm | theo tên mặt bằng; không đọc được tên thì coi là tầng nổi | ô Mặt bằng là hầm |
+| Chỗ đặt quạt | như 11.2 | kéo quạt trên bản vẽ |
+| Vùng giáp mặt ngoài | nhìn ra 3 m không gặp phòng nào | bật tắt cột Hút |
+
+### 11.4 Kéo sửa
+- Dời quạt: kéo block quạt rồi chạy lại Tự động từ vùng, máy đi ống theo chỗ mới.
+- Tự vẽ, thêm nhánh: làm như mục 2, bấm **3 Quét lại tuyến**. Lần tự động sau máy giữ nguyên tuyến của hệ đó, chỉ tính lại.
+- Muốn máy đi ống lại từ đầu thì xoá nét tự vẽ, hoặc bấm **2 Đề xuất tuyến**.
+- Đổi cỡ một đoạn: kéo bề rộng ngay trên block ống, hoặc sửa chữ ở nhãn, rồi bấm **3 Quét lại tuyến**.
+
+### 11.5 Thay block
+1. Vẽ sẵn block của bạn trên bản vẽ. Tên phải khác tên block mẫu (tên bắt đầu bằng `HK_`); trùng thì đổi bằng RENAME.
+2. Bấm **Thay block**, chọn vai trò, bấm **Lấy block trên bản vẽ thay**, rồi bấm vào block đó.
+3. Máy vẽ lại mọi hệ đang giữ. Các bản vẽ sau cũng dùng block này. **Trả về mẫu** là bỏ block đã thay.
+Block động có đúng tên tham số như block mẫu thì đổi cỡ theo ống. Block khác thì máy co giãn cho khít khung block mẫu.
