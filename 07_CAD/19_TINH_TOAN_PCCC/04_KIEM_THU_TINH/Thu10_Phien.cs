@@ -30,7 +30,112 @@ public class Thu10_Phien
         KChuThich(k);
         CauLenhPhien(k);
         VungVaoJson(k);
+        LuuKhiDoiThamSo(k);
+        TrucBomTheoSan(k);
+        BangTangSauQuet(k);
+        TuNoiDoiTang(k);
+        VungNguonBoKetQua(k);
+        TaiLieuDungMa(k);
         Xoa();
+    }
+
+    // đổi ô tham số mà chưa Tính: không lưu phương án, không ghi thuyết minh bằng số cũ. Tính tay (6 đầu, Stt 48,6 m²): nhóm 1 Qbom = 10 × 48,6/60 = 8,1 l/s; nhóm 3 = 60 × 48,6/120 = 24,3 l/s
+    static void LuuKhiDoiThamSo(ThuKiem k)
+    {
+        Xoa(); Mo("pl.dwg");
+        k.So("P-LD nhóm 1: Qbom tính tay 8,1", PhienThuyLuc.Tinh().Qbom, 8.1, 1e-6);
+        PhienThuyLuc.LuuPhuongAn("");
+        DatSo("TL_NHOM", "3");
+        PhienThuyLuc.LuuPhuongAn("");
+        BangKq b = PhienThuyLuc.BangPhuongAn();
+        k.Dung("P-LD đổi nhóm, chưa Tính, lưu: PA1 còn nguyên nhóm 1", b.Hang.Count == 2 && b.Hang[0][0] == "PA1" && b.Hang[0][1] == "1" && b.Hang[0][4] == SoVn.Viet(8.1, 2), b.Hang.Count + " dòng; " + string.Join(" ; ", b.Hang[0]));
+        k.Nem("P-LD đổi nhóm, chưa Tính: không ghi thuyết minh lẫn hai bộ số", delegate { PhienThuyLuc.GhiThuyetMinh(null); });
+        PhienThuyLuc.Tinh(); PhienThuyLuc.LuuPhuongAn("");
+        b = PhienThuyLuc.BangPhuongAn();
+        k.Dung("P-LD Tính rồi lưu: PA2 nhóm 3, bơm chọn theo 24,3 l/s", b.Hang.Count == 3 && b.Hang[1][0] == "PA2" && b.Hang[1][1] == "3" && b.Hang[2][4] == SoVn.Viet(24.3, 2), b.Hang.Count + " dòng; " + string.Join(" ; ", b.Hang[b.Hang.Count - 1]));
+        DatSo("TL_NHOM", "1"); DatSo("TL_NHOM", "3");
+        k.Dung("P-LD đổi rồi trả về số đã tính: ghi thuyết minh được", System.IO.File.Exists(PhienThuyLuc.GhiThuyetMinh(null)));
+        DoanVeBom vb = new DoanVeBom(); vb.Dn = 50; vb.L = 100; PhienThuyLuc.VeBom.Add(vb);
+        k.Nem("P-LD thêm đoạn về bơm, chưa Tính: không ghi thuyết minh", delegate { PhienThuyLuc.GhiThuyetMinh(null); });
+        PhienThuyLuc.Tinh(); PhienThuyLuc.HangOng[50] = Bang7336.CacHangB2("han_dien", 50)[0];
+        k.Nem("P-LD đổi hàng ống B.2, chưa Tính: không ghi thuyết minh", delegate { PhienThuyLuc.GhiThuyetMinh(null); });
+    }
+
+    // sửa cao sàn thấp nhất sau khi quét: trục bơm mặc định theo cùng, như quét lại với bảng đó. Tính tay: hạ trục bơm 0 xuống −4 m thì PB tăng 4/100 = 0,04 MPa
+    static void TrucBomTheoSan(ThuKiem k)
+    {
+        Xoa(); Mo("zb.dwg");
+        PhienThuyLuc.SuaTang(0, -4, 0);
+        double pb = PhienThuyLuc.Tinh().PB, z = PhienThuyLuc.DauVao.ZBom;
+        DatSo("TL_Z_BOM", "0"); double pb0 = PhienThuyLuc.Tinh().PB;
+        Xoa(); DuLieuQuet dq = Dq("zb.dwg"); dq.Tang[0].CaoSan = -4; Mo(dq);
+        k.So("P-ZB sửa sàn tầng 1 thành −4: z_B = −4", z, -4, 1e-12);
+        k.So("P-ZB sửa ô rồi Tính = quét lại rồi Tính", pb, PhienThuyLuc.Tinh().PB, 1e-9);
+        k.So("P-ZB hơn PB lúc z_B = 0 đúng 0,04 MPa", pb - pb0, 0.04, 1e-9);
+        DatSo("TL_Z_BOM", "-1,5"); PhienThuyLuc.SuaTang(0, -6, 0); ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_Z_BOM");
+        k.Dung("P-ZB người dùng đã nhập trục bơm: giữ số nhập, xoá trống thì về −6", t.GiaTri == "-1,5" && t.Nguon == NguonSo.Nhap && SoVn.DocSoNhap(t.GiaTriMacDinh) == -6, t.GiaTri + " " + t.Nguon + " mặc định " + t.GiaTriMacDinh);
+    }
+
+    // bảng tầng của cửa sổ đổi cùng lúc với số liệu quét: lệnh gõ tay bị Esc, lỗi giữa lúc quét thì cả hai còn như cũ
+    static void BangTangSauQuet(ThuKiem k)
+    {
+        Xoa(); Mo("bt.dwg");
+        DuLieuQuet moi = Dq("bt.dwg"); moi.Tang[1].CaoSan = 7.2;
+        PhienThuyLuc.DatMoi(moi);
+        k.So("P-BT quét xong: bảng tầng = bảng vừa quét", PhienThuyLuc.TangNhap[1].CaoSan, 7.2, 1e-12);
+        k.Dung("P-BT bảng tầng là bản riêng, không dùng chung với số liệu quét", !ReferenceEquals(PhienThuyLuc.TangNhap[1], PhienThuyLuc.DuLieu.Tang[1]) && !ReferenceEquals(PhienThuyLuc.TangNhap[1].Khung, PhienThuyLuc.DuLieu.Tang[1].Khung));
+        string ma = System.IO.File.ReadAllText(System.IO.Path.Combine(TimDuLieu.ThuMucGoc(), @"10_THUY_LUC\cad\LenhThuyLuc.cs"));
+        int a = ma.IndexOf("static void TT_ThuyLuc()"), z = ma.IndexOf("PhienThuyLuc.DatMoi(dq, nhan)", a);
+        string truoc = ma.Substring(a, z - a);
+        k.Dung("P-BT lệnh quét không ghi bảng tầng trước khi quét xong", !truoc.Contains("TangNhap.Clear") && !truoc.Contains("TangNhap.Add"));
+    }
+
+    // mọi tầng một nhánh 3 đầu DN50 đi từ (0; 0), không ký hiệu ống đứng: máy tự nối
+    static DuLieuQuet DqTuNoi(params int[] tang)
+    {
+        DuLieuQuet dq = new DuLieuQuet(); dq.BanVe = "tn.dwg";
+        foreach (int i in tang)
+        {
+            TangQuet t = new TangQuet(); t.Chi = dq.Tang.Count; t.Ten = "T" + i; t.CaoSan = 3.6 * i; t.GocY = 100 * i; t.Khung = new double[] { -10, 100 * i - 10, 20, 100 * i + 50 }; dq.Tang.Add(t);
+            DoanTho d = new DoanTho(); d.Khoa = "S" + i + "#0"; d.Tang = t.Chi; d.X2 = 9; d.Dn = 50; d.NguonDn = "xdata"; dq.Doan.Add(d);
+            for (int j = 1; j <= 3; j++) { DauTho p = new DauTho(); p.Handle = "D" + i + j; p.Tang = t.Chi; p.X = 3 * j; dq.Dau.Add(p); }
+        }
+        dq.Nguon = new double[] { 0, 0, 0 };
+        return dq;
+    }
+
+    // DN sửa tay của ống đứng tự nối khoá theo số thứ tự tầng: bảng tầng đổi thì bỏ và báo, không để số sang trục khác
+    static void TuNoiDoiTang(ThuKiem k)
+    {
+        Xoa(); PhienThuyLuc.DatMoi(DqTuNoi(0, 1, 2, 3));
+        PhienThuyLuc.SuaDn(DoanCua("dung:tự nối T2#")[0].Khoa, 32); PhienThuyLuc.SuaDn("S3#0", 40);
+        k.Dung("P-TN sửa trục T2 = DN32", MoiDn("dung:tự nối T2#", 32) && DoanCua("dung:tự nối T3#").TrueForAll(d => d.NguonDn != "nhap"), DnHien());
+        DuLieuQuet dq = DqTuNoi(0, 1, 2, 3); PhienThuyLuc.DatMoi(dq);
+        k.Dung("P-TN quét lại cùng bảng tầng: giữ, không báo", MoiDn("dung:tự nối T2#", 32) && !Co(dq.CanhBao, "sửa tay"), DnHien());
+        dq = DqTuNoi(0, 2, 3); PhienThuyLuc.DatMoi(dq);
+        k.Dung("P-TN bỏ tầng T1 rồi quét lại: DN32 không nhảy sang trục T3", MoiDn("dung:tự nối T2#", 50) && DoanCua("dung:tự nối T3#").TrueForAll(d => d.NguonDn != "nhap"), DnHien());
+        k.Dung("P-TN bỏ tầng T1: có câu báo, DN sửa tay của ống nằm còn", dq.CanhBao.Exists(c => c.Contains("tự nối") && c.Contains("sửa tay")) && PhienThuyLuc.DnNhap.Count == 1 && MoiDn("S3#0", 40), PhienThuyLuc.DnNhap.Count + " khoá; " + string.Join(" | ", dq.CanhBao.ToArray()));
+    }
+
+    static void VungNguonBoKetQua(ThuKiem k)
+    {
+        Xoa(); Mo("vn.dwg"); KetQuaMang kq = PhienThuyLuc.Tinh();
+        int dam = PhienThuyLuc.MoHinh.Net.FindAll(n => n.Dam).Count;
+        PhienThuyLuc.DatNguon(PhienThuyLuc.DuLieu.Nguon, PhienThuyLuc.DuLieu.NguonHong, PhienThuyLuc.DuLieu.NguonThem);
+        k.Dung("P-VN PCCC_TT_NGUON, Enter ở cả hai câu: nguồn như cũ thì giữ kết quả", PhienThuyLuc.KetQua == kq);
+        PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { 0, 0 }, new double[] { 9, 0 }, new double[] { 9, 3 } }, 1);
+        int con = PhienThuyLuc.MoHinh.Net.FindAll(n => n.Dam).Count;
+        k.Dung("P-VN đổi vùng: khung 3D hết tô đậm phần tính của vùng cũ", dam > 0 && con == 0 && PhienThuyLuc.KetQua == null, dam + " nét đậm lúc tính, còn " + con);
+    }
+
+    // tài liệu của nút ? nói đúng việc mã đang làm
+    static void TaiLieuDungMa(ThuKiem k)
+    {
+        string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc("10_THUY_LUC.md"));
+        foreach (string s in new string[] { "≤ 0,6 m (`TL_DS_CHU_DN`)", "đoạn liền, không qua tê", "dòng về bơm B1, B2", "bơm \"B\"", "khoanh nét đứt", "trục đo xiên 2D + 3 bảng" })
+            k.Dung("P-TL tài liệu không còn câu sai '" + s + "'", !md.Contains(s));
+        foreach (string s in new string[] { "0,95 m", "1,5 m", "**Nhận là**", "**Nhận và quét lại**", "tự nối ống đứng", TrinhBayTl.BANG_HO_SO.Length + " bảng hồ sơ", "ký hiệu ống đứng do máy đoán" })
+            k.Dung("P-TL tài liệu có '" + s + "'", md.Contains(s));
     }
 
     static bool Co(List<string> ds, string con) { return ds.Exists(s => s.Contains(con)); }

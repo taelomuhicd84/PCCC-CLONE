@@ -54,8 +54,7 @@ namespace TKPCCC
             string cach = "TuDong"; List<double[]> daGiac = null; int tangVung = -1;
             if (hopThoai)
             {
-                tang = new List<TangQuet>();
-                foreach (TangQuet t in PhienThuyLuc.TangNhap) tang.Add(TT_ChepTang(t));
+                tang = PhienThuyLuc.TangNhap.ConvertAll<TangQuet>(PhienThuyLuc.ChepTang);
                 if (tang.Count == 0) { TT_BaoTl(ed, "Bảng tầng trống: thêm ít nhất một tầng ở thẻ Tầng rồi quét."); return; }
                 string loi = TT_KiemBangTang(tang, true);
                 if (loi != "") { TT_BaoTl(ed, loi); return; }
@@ -77,9 +76,6 @@ namespace TKPCCC
                 {
                     cach = cu != null ? cu.CachVung : "TuDong"; daGiac = cu != null ? cu.DaGiac : null; tangVung = cu != null ? cu.TangVung : -1;
                 }
-                // bảng tầng của hộp thoại = câu trả lời vừa nhập
-                PhienThuyLuc.TangNhap.Clear();
-                foreach (TangQuet t in tang) PhienThuyLuc.TangNhap.Add(TT_ChepTang(t));
             }
 
             DuLieuQuet dq;
@@ -93,6 +89,8 @@ namespace TKPCCC
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
             if (hopThoai ? cu != null && !PhienThuyLuc.GiuNguonVung(dq) : doiTang && PhienThuyLuc.MatNguonVung(dq))
                 dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
+            if (hopThoai && cu == null && PhienThuyLuc.DuLieu != null)
+                dq.CanhBao.Insert(0, "Bảng tầng (khung, gốc, cao độ) đang dùng nhập từ bản vẽ " + PhienThuyLuc.BanVe + ": kiểm thẻ Tầng, khác thì sửa rồi quét lại.");
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             string luuY = PhienThuyLuc.CauLenh; // DatMoi xoá câu báo
             PhienThuyLuc.DatMoi(dq, nhan);
@@ -133,14 +131,6 @@ namespace TKPCCC
                 if (++n > 12) { ed.WriteMessage("\n[TKPCCC] … còn " + (ds.Count - 12) + " cảnh báo (xem thẻ Số quét được)."); break; }
                 ed.WriteMessage("\n[TKPCCC] Cảnh báo: " + s);
             }
-        }
-
-        static TangQuet TT_ChepTang(TangQuet t)
-        {
-            TangQuet c = new TangQuet();
-            c.Chi = t.Chi; c.Ten = t.Ten; c.GocX = t.GocX; c.GocY = t.GocY; c.CaoSan = t.CaoSan; c.CaoOng = t.CaoOng;
-            c.Khung = t.Khung == null ? null : (double[])t.Khung.Clone();
-            return c;
         }
 
         /// Bảng tầng của hộp thoại đủ để quét: mọi dòng có cao sàn + cao tim ống; nhiều tầng thì mỗi tầng có khung riêng. "" = đủ.
@@ -519,11 +509,11 @@ namespace TKPCCC
             List<double[]> them = g1 ? dq.NguonThem : TT_HoiNguonThem(ed, n1, dq.Tang, dq.HeSoMet);
             double[] n2 = TT_HoiNguon(ed, "Điểm nguồn mạch họng riêng", dq.Tang, dq.HeSoMet, dq.NguonHong, true, out g2);
             string luuY = PhienThuyLuc.CauLenh; // DatNguon xoá câu báo
-            PhienThuyLuc.DatNguon(n1, n2, them);
+            bool doi = PhienThuyLuc.DatNguon(n1, n2, them);
             PhienThuyLuc.CauLenh = luuY;
             TT_In(ed, "NGUON", "nguon=" + TT_ChuDiem(n1) + " nguon_them=" + (them.Count == 0 ? "0" : string.Join(";", them.ConvertAll<string>(TT_ChuDiem).ToArray())) + " nguon_hong=" + TT_ChuDiem(n2));
             TT_InCanhBao(ed, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao, null);
-            PhienThuyLuc.XongLenh("Đã đặt lại nguồn: bấm Tính để có kết quả mới.");
+            PhienThuyLuc.XongLenh(doi ? "Đã đặt lại nguồn: bấm Tính để có kết quả mới." : "Giữ nguồn hiện tại.");
         }
 
         static string TT_ChuDiem(double[] p)

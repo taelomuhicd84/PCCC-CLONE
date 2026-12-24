@@ -30,10 +30,12 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 3. **Quét bản vẽ** (lệnh `PCCC_TT_THUYLUC`, chỉ sáng khi mọi tầng đủ cao sàn, cao tim ống, và có từ 2 tầng thì tầng nào cũng có khung): đọc ModelSpace trong khung từng tầng; nguồn tự chọn, vùng tự động
    (đổi bằng **Nguồn…** `PCCC_TT_NGUON`, **Vùng…** `PCCC_TT_VUNG`, không cần quét lại). Gõ tay `PCCC_TT_THUYLUC` (hoặc trong .scr) thì lệnh hỏi
    7 câu tuần tự; lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập trong cửa sổ.
-4. Kiểm **Số quét được**, **Tham số** (cột Nguồn: Bản vẽ xanh / Nhập trắng / Mặc định xám / Thiếu cam — ô cam phải nhập, ô đỏ ngoài miền), **Đoạn ống** (sửa DN đoạn
+4. Kiểm **Số quét được** (đầu thẻ có bảng layer, kiểu nét, block máy gặp: cột **Nhận là** cho biết máy đang coi nó là gì; sai hoặc quét ra 0 ống, 0 đầu phun thì chọn lại ở cột đó rồi bấm
+   **Nhận và quét lại**; ô cam = máy đoán, chưa dùng), **Tham số** (cột Nguồn: Bản vẽ xanh / Nhập trắng / Mặc định xám / Thiếu cam — ô cam phải nhập, ô đỏ ngoài miền), **Đoạn ống** (sửa DN đoạn
    thiếu), **Ống theo DN** (hàng Bảng B.2), **Về bơm** (đoạn không vẽ trên bản vẽ) → **Tính**.
 5. **Kết quả** (bảng NÚT / ĐOẠN / TỔNG tô màu), **3D** (xoay, zoom, nhấp nút/đoạn), **Lưu phương án** (nhiều vùng / nhóm ⇒ bơm lấy max), **Vẽ sơ đồ + bảng**
-   (`PCCC_TT_SODOKG`: trục đo xiên 2D + 3 bảng Table tại điểm chọn), **Thuyết minh** (HTML in ra PDF).
+   (`PCCC_TT_SODOKG`: sơ đồ không gian 2D theo `TL_SD_KIEU`, mặc định trục đo đều 30°/30°, + 4 bảng hồ sơ dạng Table tại điểm chọn), **Thuyết minh** (HTML in ra PDF).
+   Đổi tham số, đoạn về bơm hoặc hàng ống B.2 sau khi Tính thì phải **Tính** lại mới lưu phương án, lập thuyết minh được.
 6. **Dòng trạng thái** (dưới hàng nút) nói lệnh vừa chạy trên bản vẽ đã làm gì; nền cam = lệnh chưa làm xong (đã huỷ, thiếu điều kiện hoặc lỗi), kèm lý do, số liệu cũ giữ nguyên. Làm việc khác thì câu đó hết hiện.
 
 **Quy ước bản vẽ (plugin đọc được):**
@@ -41,7 +43,12 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   Xét trước: tên có từ GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO (`quet.layer_ong_bo`) ⇒ không phải ống. `PCCC_ONG_<chữ khác DN>` (vd `PCCC_ONG_SPK` của bản vẽ cũ) cũng không
   phải ống ⇒ CẢNH BÁO kèm số nét bị bỏ. Đọc Line, Polyline, Arc (cung tính theo độ dài cung).
 - **DN** ưu tiên: sửa tay ở thẻ **Đoạn ống** (giữ khi quét lại cùng bản vẽ; xoá trống = trả DN của bản vẽ) > XData `dn` (`PCCC_TT_GAN` Dn; gán sau thì bỏ số đang sửa tay của đoạn đó) > tên layer
-  > chữ "DN50" cách ống ≤ 0,6 m (`TL_DS_CHU_DN`) > lan theo đường chạy (đoạn liền, không qua tê) > Thiếu.
+  hoặc chữ "DN50" cạnh ống (chữ khác layer thì theo chữ + CẢNH BÁO; riêng chữ lẻ lệch layer từ 2 cấp thì giữ layer + CẢNH BÁO) > lan từ ống nối tiếp > Thiếu.
+  - Chữ nhận cho ống song song với nó, gần nhất. Cách ống tới 0,6 m (`TL_DS_CHU_DN`): nhận. Tới 0,95 m: chỉ nhận khi quanh chữ không có ống song song khác hợp cỡ. Tới 1,5 m: thêm điều kiện chữ đúng bằng
+    cỡ layer của ống. Đổi `TL_DS_CHU_DN` thì hai ngưỡng xa đổi theo cùng tỉ lệ, tối đa 5 m. Chữ nằm đúng giữa hai ống: không dùng + CẢNH BÁO.
+  - Cỡ đọc từ chữ lan dọc dãy ống cùng kiểu nét (layer, màu, bề rộng): qua co, qua nhánh rẽ, tê và đầu phun khi ống đi thẳng. Dừng ở đoạn đã có chữ, XData hoặc số sửa tay; ở nút có nhánh rẽ cỡ lớn hơn;
+    khi đổi kiểu nét; ở góc sang nhánh cuối có nhánh song song ghi cỡ khác. Cách đều hai chữ khác cỡ ⇒ tạm lấy cỡ nhỏ + CẢNH BÁO. Đoạn vẫn chưa có DN thì lấy theo ống nối tiếp dù khác kiểu nét.
+    Cỡ do lan là ĐOÁN (tô cam ở thẻ Đoạn ống): kiểm lại, nhất là ống sau tê.
 - **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR.
 - **K đầu phun** (người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì mặc định K 5,6 + cảnh báo"), thứ tự ưu tiên:
   1. Sửa tay ở thẻ **Đầu phun (K)** (`TL_SUA_K`); 2. XData `k` (`PCCC_TT_GAN` K hoặc nút "Ghi K đã sửa vào bản vẽ"). Block lạ được gán K thì lần quét sau tính là đầu phun; tủ họng, ống đứng,
@@ -63,11 +70,13 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 - **Tủ họng**: block mã `HVT_TU` hoặc tên có HVT / TU CHUA CHAY / HONG NUOC / TU PCCC; gắn vào ống trong `TL_DS_HONG`.
 - **Ống đứng**: vẽ đường tròn trên layer `PCCC_TT_ONGDUNG` tại tâm ống đứng ở MỖI mặt bằng tầng + chữ tên (vd `OD1`) cùng layer trong 1 m; thiếu tên thì khớp theo
   vị trí tương đối với gốc tầng ≤ 0,5 m (`TL_DS_ONG_DUNG`). Cùng tên ở hai tầng kề ⇒ một đoạn đứng dài = chênh cao tim ống.
+  Tầng có đầu phun mà thiếu ký hiệu: máy tự nối ống đứng từ đầu ống hở của tầng đó tới nguồn hoặc ống đứng gần nhất của mạng chính (≤ 3 m trên mặt bằng) + CẢNH BÁO kèm toạ độ, DN; xa hơn thì
+  báo tầng chưa có đường cấp. DN sửa tay của ống đứng tự nối bị bỏ + CẢNH BÁO khi quét lại với bảng tầng đã đổi số tầng, khung hoặc gốc.
 - **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). **Quy ước Z**: XData `z` (ống và đầu phun)
   LUÔN là cao độ SO VỚI SÀN tầng. Z thật của đối tượng (Position.Z / toạ độ đỉnh) mặc định cũng so với sàn; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối
   (chỉ áp cho Z thật, không áp cho XData `z`; plugin cảnh báo khi Z thật ≥ 0,5 chiều cao tầng mà chưa đổi, cho cả ống và đầu phun).
 - **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
-- **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng hoặc chân trục; không có ⇒ đầu ống DN lớn nhất; nhiều chỗ như nhau ⇒ tạm lấy một chỗ + CẢNH BÁO, chọn lại bằng **Nguồn…** (van báo động và công tắc dòng chảy cách nhau ≤ 3 m tính là một chỗ). Nhiều cụm trên cùng mạng: van báo động trước công tắc dòng chảy (công tắc đặt sau van, lấy nó làm nguồn thì sót đoạn ống từ van tới nó), rồi chỗ thấp hơn. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
+- **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng; không có ⇒ một đầu ống hở của mạng có nhiều đầu phun nhất, xét lần lượt: (1) gần chữ chỉ chỗ bơm cấp vào (≤ 10 m); (2) có ký hiệu ống đứng chắc chắn (cách ≤ 5 m đường ống); (3) cỡ ống lớn nhất; (4) có ký hiệu ống đứng do máy đoán, chỉ để phân xử giữa các đầu cùng cỡ; (5) chỗ thấp hơn. Đầu hở có ký hiệu do máy đoán mà không được chọn vì đầu khác cỡ lớn hơn hoặc rõ hơn ⇒ CẢNH BÁO kèm toạ độ. Đầu của họng tiếp nước xe chữa cháy không lấy làm nguồn. Nhiều chỗ như nhau ⇒ tạm lấy một chỗ + CẢNH BÁO, chọn lại bằng **Nguồn…** (van báo động và công tắc dòng chảy cách nhau ≤ 3 m tính là một chỗ). Nhiều cụm trên cùng mạng: van báo động trước công tắc dòng chảy (công tắc đặt sau van, lấy nó làm nguồn thì sót đoạn ống từ van tới nó), rồi chỗ thấp hơn. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
   tủ ở phần mạng không nối nguồn sprinkler). Mạch không nối tới nguồn họng đã bấm (vẽ hở ống, bấm lệch), hoặc nhiều mạch rời nhau mà chưa bấm nguồn, thì plugin lấy nguồn ở đầu ống hở của mạch đó
   và CẢNH BÁO kèm toạ độ: đoạn từ chỗ hở về bơm không được tính nên PB thấp hơn thật, phải nối lại ống hoặc chọn lại nguồn.
 - **Ống nối ngoài bản vẽ** (ống góp, trục từ trạm bơm, ống hút): nhập ở thẻ **Về bơm** (DN, L, cả Q, hút) + `TL_VE_BOM_SO_TRUC` ("đếm số trục, không đoán" [KBT:24]).
@@ -107,7 +116,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_PP_VONG | Cách tính mạng vòng | — | — | Mặc định | "½ Q mỗi nửa cho mọi cấu hình vòng (B.2.12, quy ước [KBT:22] mở rộng)" (người dùng chốt 18/12); + "Giải mạng mọi trường hợp (phân lưu thật)" để so sánh | danh sách | B.2.12 `[C29]`; mục 4 bước 7 (ba dạng giải) |
 | TL_P_CB1 | Tổng tổn thất cục bộ phụ kiện | ΣP_CB1 | MPa | Nhập | Thiếu khi TL_CUC_BO = Chi tiết | 0…2,5 | B.3.9 `[C41]`. Nhập MPa; hệ số catalogue theo m cột nước thì nhập m/100 |
 | TL_P_CB2 | Tổn thất cục bộ bộ điều khiển (van báo động, van cổng) | P_CB2 | MPa | Nhập | Thiếu khi Chi tiết | 0…2,5 | B.3.12 `[C44]`: công thức B.3.12 cho kết quả **m** ⇒ nhập **MPa = m/100**; ξ lấy từ tài liệu kỹ thuật |
-| TL_Z_BOM | Cao độ trục bơm so với ±0,000 | z_B | m | Mặc định | = cao độ sàn THẤP NHẤT đã quét; còn mặc định ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm" | −50…300 | B.3.9 "Z = H/100" `[C41]` |
+| TL_Z_BOM | Cao độ trục bơm so với ±0,000 | z_B | m | Mặc định | = cao độ sàn THẤP NHẤT đã quét, sửa cao sàn ở thẻ Tầng thì đổi theo (đã nhập tay thì giữ số nhập); còn mặc định ⇒ CẢNH BÁO "chưa nhập cao độ trục bơm" | −50…300 | B.3.9 "Z = H/100" `[C41]` |
 | TL_Z_NUOC | Mực nước thấp nhất trong bể | z_n | m | Mặc định | = z_B (P_H = 0); còn mặc định ⇒ CẢNH BÁO "chưa nhập mực nước thấp nhất" | −50…300 | B.3.9 P_H `[C41]` |
 | TL_NGOAI_DIEN | Thuộc diện cấp nước chữa cháy ngoài nhà | — | — | Mặc định | Không. Có = loại nhà + quy mô có trong Bảng C.1 và KHÔNG được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m, đủ lưu lượng). Không mà Q_ng > 0 ⇒ Q_ng KHÔNG cộng + CẢNH BÁO; Có mà Q_ng = 0 ⇒ CẢNH BÁO (K18) | Có / Không | 2.3.1 `[C81]`, 2.3.2 `[C82]`, Bảng C.1 `[C83]` (9.3 #12) |
 | TL_Q_NGOAI | Lưu lượng chữa cháy ngoài nhà chung bơm | Q_ng | l/s | Mặc định | 0 | 0…500 | Q theo H.1.2 (Bảng H.2–H.4, `qcvn10-2025-phu-luc-h.md:12–90`). CHỈ tính khi TL_NGOAI_DIEN = Có: cộng vào Q bơm, và ống về bơm đánh dấu "cả Q" / "hút" mang thêm Q_ng — suy ra từ H.1.5.3 `[C84]` và B.3.8 `[C40]` (chung bơm; cột áp tuyến ngoài nhà KHÔNG tính, K18) |
@@ -143,7 +152,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_DS_DAU | Dung sai gắn đầu phun vào ống | — | m | Mặc định | 0,30 | 0…2 000 | quy ước plugin |
 | TL_DS_HONG | Dung sai gắn tủ họng vào ống | — | m | Mặc định | 1,0 | 0…2 000 | quy ước plugin |
 | TL_DS_ONG_DUNG | Dung sai khớp ống đứng giữa các tầng | — | m | Mặc định | 0,5 | 0…2 000 | quy ước plugin |
-| TL_DS_CHU_DN | Khoảng cách chữ DN tới ống | — | m | Mặc định | 0,6 | 0…2 000 | quy ước plugin |
+| TL_DS_CHU_DN | Khoảng cách chữ DN tới ống | — | m | Mặc định | 0,6; kéo theo hai ngưỡng xa có điều kiện 0,95 m và 1,5 m (mục 2, "DN") cùng tỉ lệ, mỗi ngưỡng tối đa 5 m | 0…2 000 | quy ước plugin |
 | TL_SD_KIEU | Kiểu sơ đồ không gian | — | — | Mặc định | "Trục đo đều 30°/30°" (như hồ sơ mẫu của người dùng); + "Trục đo xiên (góc α, hệ số k)" dùng TL_SD_GOC, TL_SD_HE_SO | danh sách | quy ước chọn được, CNNV (B.1.7 không quy định kiểu hình chiếu `[C16]`) |
 | TL_SD_GOC | Góc trục y của sơ đồ trục đo | — | ° | Mặc định | 45 | 0…90 | quy ước chọn được, CNNV (B.1.7 chỉ yêu cầu "sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" `[C16]`) |
 | TL_SD_HE_SO | Hệ số biến dạng trục y | — | — | Mặc định | 0,5 | 0…10 | quy ước chọn được, CNNV |
@@ -449,9 +458,9 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
   Cả hai ⇒ đặt TL_PP_VONG = "Giải mạng mọi trường hợp" rồi tính lại.
 - **Họng chung mạch**: mục 6 thuyết minh, bước "So cột áp hai đường" cho biết đường đầu phun hay đường họng quyết định bơm; bảng thủy lực đi theo đúng đường đó nên áp cuối bảng là số đem cộng ra PB (bảng NÚT, ĐOẠN ghi áp lớn hơn trong hai đường); Ghi chú liệt kê PB, Qbom khi lấy nước ở từng tủ.
 - **Màu**: xanh ĐẠT · vàng CẢNH BÁO · đỏ KHÔNG ĐẠT; cột Nguồn ở lưới tham số: xanh Bản vẽ, trắng Nhập, xám Mặc định, cam Thiếu.
-- **Nhãn nút**: số 1, 2, 3… theo thứ tự tính (đầu xa nhất của mỗi nhánh trước), TRÙNG giữa bảng, sơ đồ CAD và khung 3D; đoạn "<nút xa>-<nút gần>"; dòng về bơm B1, B2…;
-  bơm "B". Khung 3D: nhấp nút / đoạn phần tính ⇒ hiện P, Q, z, DN, v và tô dòng bảng NÚT / ĐOẠN; chọn dòng bảng ⇒ tô nút / đoạn trên 3D
-  (đoạn nối theo nhãn đoạn; chữ "DN50" trên sơ đồ chỉ để vẽ). Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét đứt + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
+- **Nhãn nút**: đầu chủ đạo là 1, các đầu phun tiếp theo trên đường từ đó về nguồn là 2, 3…; nút không phải đầu phun trên đường đó (chỗ nhập dòng, đổi ống, nguồn) đánh chữ A, B, C…; các nút còn lại của
+  phần tính đánh số tiếp. Đoạn về bơm lấy chữ tiếp theo, chữ cuối là bơm. Tên TRÙNG giữa bảng, sơ đồ CAD và khung 3D; đoạn "<nút xa>-<nút gần>". Khung 3D: nhấp nút / đoạn phần tính ⇒ hiện P, Q, z, DN, v và tô dòng bảng NÚT / ĐOẠN; chọn dòng bảng ⇒ tô nút / đoạn trên 3D
+  (đoạn nối theo nhãn đoạn; chữ "DN50" trên sơ đồ chỉ để vẽ). Sơ đồ trục đo: phần tính nét đậm, vùng tính khoanh nét liền dạng đám mây + ghi Stt, n tại đầu chủ đạo (B.1.8 `[C17]`).
 - **KHÔNG ĐẠT thì sửa gì:**
   - v > 10 m/s ⇒ tăng DN đúng đoạn đó (thẻ Đoạn ống).
   - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].

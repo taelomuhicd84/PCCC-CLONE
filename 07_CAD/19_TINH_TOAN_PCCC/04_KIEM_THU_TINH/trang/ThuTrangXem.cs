@@ -177,5 +177,26 @@ public static partial class ThuTrangTl
         Kt("Tinh loi: the LOI dung dau, moi loi co viec can lam", tk.TabPages[0].Text == "LỖI" && du && gl.Rows.Count == 1 && the.SelectedTab == F<TabPage>("tKq") && h.Contains("Thẻ Tham số") && !h.Contains("TL_") && !h.Contains("Cường độ phun"), tk.TabPages[0].Text + h);
         Moi(); bTinh.PerformClick(); Bom(); h = F<Label>("lSo").Text; KetQuaMang kq = PhienThuyLuc.KetQua; Kt("Ket qua: PB MPa + m, Q bom l/s + m3/h, be thay ngay", h.Contains(SoVn.Viet(kq.PB, 3) + " MPa (") && h.Contains(SoVn.Viet(kq.Qbom * 3.6, 1) + " m³/h") && h.Contains(SoVn.Viet(kq.WBe, 1) + " m³"), h);
         bBom.PerformClick(); Bom(); Kt("So do bom khi da tinh: gui lenh, cat cua so", gui[gui.Count - 1] == "PCCC_TT_SODOBOM" && !cs.Visible, gui[gui.Count - 1]); LenhXong(delegate { }, "Đã vẽ sơ đồ nguyên lý bơm."); Bom(); Kt("  xong hien lai, bao da ve", cs.Visible && Tt().Contains("Đã vẽ sơ đồ nguyên lý bơm."), Tt()); Hop();
+
+        // đổi ô tham số mà chưa Tính: câu nhắc ở lại qua việc khác, không lưu phương án, không lập thuyết minh bằng số cũ
+        PhienThuyLuc.PhuongAn.Clear(); Moi(); Button bTm = F<Button>("bTm"); bTinh.PerformClick(); Bom(); NutAq(tr, "Lưu phương án").PerformClick(); Bom(); Hop();
+        DoiThamSo("TL_NHOM", "3"); Kt("Doi nhom sau khi Tinh: nhac bam Tinh, nut Thuyet minh tat", Tt().Contains("bấm Tính") && !bTm.Enabled, Tt() + bTm.Enabled);
+        NutAq(tr, "Lưu phương án").PerformClick(); Bom(); h = Hop(); Kt("  Luu phuong an bi chan, PA1 con nhom 1", h.Contains("bấm Tính") && PhienThuyLuc.PhuongAn.Count == 1 && PhienThuyLuc.PhuongAn[0].Ten == "PA1" && PhienThuyLuc.PhuongAn[0].Nhom == "1", h + " " + PhienThuyLuc.PhuongAn[0].Ten + " nhom " + PhienThuyLuc.PhuongAn[0].Nhom);
+        F<Button>("bVe").PerformClick(); Bom(); LenhXong(delegate { }, "Đã vẽ sơ đồ."); Bom(); Kt("  Ve so do xong: con cau nhac bam Tinh", Tt().Contains("Đã vẽ sơ đồ.") && Tt().Contains("bấm Tính"), Tt()); Hop();
+        bTinh.PerformClick(); Bom(); Kt("  Tinh lai: het cau nhac, nut Thuyet minh sang", !Tt().Contains("bấm Tính") && bTm.Enabled, Tt() + bTm.Enabled); Hop(); PhienThuyLuc.PhuongAn.Clear();
+
+        ds.MdiActiveDocument = null; bQuet.PerformClick(); Bom(); h = Hop(); ds.MdiActiveDocument = doc; Kt("Quet khi khong co ban ve: khong de treo co hop thoai", h.Contains("Chưa mở bản vẽ") && !PhienThuyLuc.TuHopThoai, h + PhienThuyLuc.TuHopThoai); PhienThuyLuc.TuHopThoai = false;
+        doc.Name = "b.dwg"; tr.MoLai(); Bom(); Kt("Ban ve khac: noi bang tang dang hien la cua ban ve cu", Tt().Contains("BẢN VẼ KHÁC (a.dwg)") && Tt().Contains("bảng tầng"), Tt()); HashSet<string> cat = new HashSet<string>(); Soi(cs, cat); cat.RemoveWhere(x => !x.StartsWith("CẮT")); Kt("  cau do hien du chu", cat.Count == 0, string.Join(" | ", new List<string>(cat).ToArray())); doc.Name = "a.dwg"; tr.MoLai(); Bom();
+
+        F<RadioButton>("rbNhanh").Checked = true; Bom(); TrangTinhNhanh nh = F<TrangTinhNhanh>("nhanh"); BindingFlags rieng = BindingFlags.Instance | BindingFlags.NonPublic; FieldInfo sl = typeof(TrangTinhNhanh).GetField("slCuoi", rieng); sl.SetValue(nh, new TsSoLieu());
+        DataGridView gn = (DataGridView)typeof(LuoiThamSo).GetField("g", rieng).GetValue(typeof(TrangTinhNhanh).GetField("luoi", rieng).GetValue(nh)); n = -1; for (int i = 0; i < gn.Rows.Count; i++) { ThamSo ts = gn.Rows[i].Tag as ThamSo; if (ts != null && ts.Ma == "TS_S") n = i; }
+        Go(gn, n, 2, "99"); Roi(gn, n); Bom(); Kt("Tinh nhanh: doi o tham so thi phai Tinh lai moi lap thuyet minh", sl.GetValue(nh) == null, "con giu so lieu cu"); F<RadioButton>("rbBanVe").Checked = true; Bom();
+    }
+
+    /// Như người dùng sửa ô ở thẻ Tham số.
+    static void DoiThamSo(string ma, string gt)
+    {
+        ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma); t.GiaTri = gt; t.Nguon = NguonSo.Nhap;
+        typeof(TrangThuyLuc).GetMethod("SuaThamSo", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(tr, new object[] { t }); Bom();
     }
 }
