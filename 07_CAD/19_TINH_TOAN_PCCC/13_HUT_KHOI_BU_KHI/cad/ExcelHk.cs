@@ -136,7 +136,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             cuoi = a + 3;
             b.Append(DoiHang(s, 46, a, "A", O("A" + a, 37, ds.Count + 1, null), "Q", O("Q" + a, 41, null, null), "U", O("U" + a, 40, kq.AnToan, "SUM(U30:OFFSET(U" + a + ",-1,0))*" + So(Hk.AN_TOAN))));
             b.Append(DoiHang(s, 47, t, "U", O("U" + t, 99, kq.Tong, "SUM(U30:U" + a + ")")));
-            b.Append(DoiHang(s, 48, q, "A", O("A" + q, 110, "Lưu lượng hút " + SoVn.Viet(qMax, 0) + " m3/h", "\"Lưu lượng hút \"&FIXED(MAX(G30:G" + (a - 1) + "),0)&\" m3/h\"")));
+            string tiLe = Math.Abs(kq.QQuat - qMax) <= 1e-6 * qMax ? "" : "*" + So(kq.QQuat / qMax);      // "Lớn nhất": cột G là Q của vùng bất lợi, có thể nhỏ hơn Q quạt
+            b.Append(DoiHang(s, 48, q, "A", O("A" + q, 110, "Lưu lượng hút " + SoVn.Viet(kq.QQuat, 0) + " m3/h", "\"Lưu lượng hút \"&FIXED(MAX(G30:G" + (a - 1) + ")" + tiLe + ",0)&\" m3/h\"")));
             b.Append(DoiHang(s, 49, cuoi, "U", O("U" + cuoi, 43, kq.HChon, null),
                 "V", O("V" + cuoi, 101, kq.HChon >= kq.Tong ? "pa" : "pa - KHÔNG ĐỦ", "IF(N(U" + cuoi + ")>=U" + t + ",\"pa\",\"pa - KHÔNG ĐỦ\")")));
             b.Append(s.Substring(s.IndexOf("</sheetData>", StringComparison.Ordinal)).Replace("\"A47:B47\"", "\"A" + t + ":B" + t + "\"").Replace("\"A48:V48\"", "\"A" + q + ":V" + q + "\""));
@@ -195,6 +196,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             he.Add("Đổi cỡ ống thì Co không tự đổi: tính lại trong plugin rồi xuất lại.");
             foreach (VungHk v in kq.Vung) q.Add(v.Ten() + ": " + SoVn.Viet(v.A, 2) + " m², " + Hk.Chu(v.Ts, "HK_VLOAI") + ", Q = " + SoVn.Viet(v.Q, 0) + " m³/h");
             q.Add(TrinhBayHk.CauLuuLuong(kq));
+            string kichBan = TrinhBayHk.CauKichBan(kq);
+            if (kichBan.Length > 0) q.Add(kichBan);
             q.Add("Cột áp tính theo khí tiêu chuẩn " + SoVn.Viet(Hk.RO_KHI, 3) + " kg/m³ như bảng mẫu; lưu lượng là thể tích khói.");
             List<KeyValuePair<string, List<string>>> d2 = new List<KeyValuePair<string, List<string>>>();
             d2.Add(new KeyValuePair<string, List<string>>("1. Lấy theo bản vẽ", ve));

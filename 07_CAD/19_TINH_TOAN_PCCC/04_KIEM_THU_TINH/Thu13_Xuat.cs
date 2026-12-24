@@ -62,6 +62,8 @@ public class Thu13_Xuat
         k.Chu("HK-BANG đoạn, theo số tăng dần", string.Join(" ", gon[1].Hang.ConvertAll(delegate(string[] h) { return h[0]; }).ToArray()), "1-2 2-3 3-4 4-5 5-6 6-7 (ống xả)");
         k.Chu("HK-BANG đoạn 1-2", string.Join("|", gon[1].Hang[0]), "1-2|667|400x200|2,31|0,28|1,40|EI 30|1 × 400x200|x");
         k.Chu("HK-BANG lưu lượng vùng", string.Join("|", gon[2].Hang[0]), "HẦM XE & KHO|Phòng, vật cháy dạng sợi (γ = 6)|134,42|1|4,41|11.821|19.328|4");
+        k.Chu("HK-BANG cột số miệng nói rõ là số cần", gon[2].Cot[7], "Số miệng cần\ntheo Q, A");
+        k.Dung("HK-BANG gõ đè Q: bảng cột áp in cả Q tính", gon[0].Hang.Exists(delegate(string[] h) { return h[2] == "Q do người dùng nhập: 2.000; Q tính: 19.328 m³/h"; }));
         VungHk hl = new VungHk(); hl.A = 60; hl.Ts = ThamSoHk.TaoVung("HÀNH LANG", 60); Dat(hl.Ts, "HK_VB", "0,9"); hl.Q = 16286;
         KqHk q2 = new KqHk(); q2.Vung.Add(hl);
         k.Chu("HK-BANG hành lang", string.Join("|", TrinhBayHk.Bang(q2, false)[0].Hang[0], 3, 3), "1|0,9 × 0,91|9.961");

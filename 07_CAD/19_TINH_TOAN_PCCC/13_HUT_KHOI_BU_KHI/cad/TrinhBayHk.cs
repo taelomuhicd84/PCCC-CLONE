@@ -18,6 +18,17 @@ namespace TKPCCC.TinhToan.HutKhoi
             return "Q do người dùng nhập: " + SoVn.Viet(kq.QQuat, 0) + (double.IsNaN(kq.QTinh) ? " m³/h; chưa có Q tính vì chưa quét vùng" : "; Q tính: " + SoVn.Viet(kq.QTinh, 0) + " m³/h");
         }
 
+        /// "Lớn nhất": tuyến bất lợi có thể là của vùng có Q nhỏ hơn Q quạt; khi đó nói bảng cột áp tính cho vùng nào. Không phải ca này ⇒ "".
+        public static string CauKichBan(KqHk kq)
+        {
+            if (kq.Dong == null || kq.Tuyen == null) return "";
+            double q = kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; }).Q;
+            if (!(q < kq.QQuat * (1 - 1e-6))) return "";
+            NutHk dau = kq.Tuyen.Nut.Find(delegate(NutHk n) { return n.So == 1; });
+            int m = dau.Mieng.Find(delegate(int x) { return Math.Abs(kq.Vung[kq.Tuyen.Mieng[x].Vung].Q * kq.QQuat / kq.QTinh - q) <= 1e-6 * q; });   // hai miệng đối diện có thể thuộc hai vùng
+            return "Cột áp tính khi chỉ hút " + kq.Vung[kq.Tuyen.Mieng[m].Vung].Ten() + ", " + SoVn.Viet(q, 0) + " m³/h; quạt chọn theo Q = " + SoVn.Viet(kq.QQuat, 0) + " m³/h";
+        }
+
         /// "ĐẠT, còn 5 số tạm tính (*)". Số tạm tính không đổi mức.
         public static string KetLuan(KqHk kq)
         {
@@ -87,6 +98,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             Cuoi("Tổng tổn thất", kq.Tong, MucDat.ThongTin, "cột áp cần");
             Cuoi("Cột áp quạt chọn", kq.HChon, kq.HChon >= kq.HCan ? MucDat.Dat : MucDat.KhongDat, Hk.Chu(kq.Ts, "HK_H").Length > 0 ? "theo số nhập" : "gợi ý, chưa chọn quạt");
             b.Them(kq.So.KetLuan() == MucDat.KhongDat ? MucDat.KhongDat : MucDat.Dat, (++n).ToString(), "Kết luận", KetLuan(kq));
+            if (Hk.Chu(kq.Ts, "HK_Q").Length > 0) b.Them(MucDat.ThongTin, (++n).ToString(), "Lưu lượng quạt", CauLuuLuong(kq));
+            string kichBan = CauKichBan(kq);
+            if (kichBan.Length > 0) b.Them(MucDat.ThongTin, (++n).ToString(), "Lưu lượng tính cột áp", kichBan);
             if (kq.SoTam() > 0) b.Them(MucDat.CanhBao, "(*)", "Số tạm tính", "Thay bằng số catalogue hoặc số đo thật.");
             return b;
         }
@@ -124,7 +138,7 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         static BangKq BangVung(KqHk kq)
         {
-            BangKq b = Moi("LƯU LƯỢNG VÙNG", "Vùng", "Loại", "A (m²)", "Số bể", "Pf (m)\nhoặc B × n", "G (kg/h)", "Q (m³/h)", "Số miệng");
+            BangKq b = Moi("LƯU LƯỢNG VÙNG", "Vùng", "Loại", "A (m²)", "Số bể", "Pf (m)\nhoặc B × n", "G (kg/h)", "Q (m³/h)", "Số miệng cần\ntheo Q, A");
             foreach (VungHk v in kq.Vung)
             {
                 int loai = Hk.Chon(v.Ts, "HK_VLOAI");

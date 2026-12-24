@@ -56,7 +56,7 @@ public static partial class ThuTrangTl
         h = BamHk("2 Đề xuất tuyến"); Kt("  De xuat khi con thieu o: noi ten o", h.Contains("Rộng cánh cửa lớn nhất") && !h.Contains("HK_"), h);
         GoHk("HK_VB", 0, "0,9"); Kt("  go 0,9: ra Q, nhac viec ke", ChuHk().Contains("CHƯA CÓ TUYẾN") && ChuHk().Contains("m³/h") && ChuHk().Contains("2 Đề xuất tuyến"), ChuHk());
         SoiHai(cs, "2_co_vung");
-        h = BamHk("Excel"); Kt("  Excel khi chua co tuyen: noi vi sao", h.Contains("Chưa có tuyến ống"), h);
+        foreach (string s in new string[] { "Thuyết minh", "Excel" }) { h = BamHk(s); Kt("  " + s + " khi chua co tuyen: noi vi sao", h.Contains("Chưa có tuyến ống"), h); }
 
         // ----- 3. đổi loại vùng: ô hiện, ô ẩn theo loại; số của vùng khác còn -----
         GoHk("HK_VY", 0, "3"); GoHk("HK_VLOAI", 0, Hk.LOAI_VUNG[Hk.LOAI_HANH_LANG]);

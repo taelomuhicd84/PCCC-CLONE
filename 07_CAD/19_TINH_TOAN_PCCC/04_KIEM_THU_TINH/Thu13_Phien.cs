@@ -2,7 +2,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Text.RegularExpressions;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.HutKhoi;
 
@@ -13,7 +15,7 @@ public class Thu13_Phien
         k.CoMien("HK-O", ThamSoHk.TaoMacDinh());
         k.CoMien("HK-O vùng", ThamSoHk.TaoVung("HÀNH LANG", 60));
         string tam = PhienHutKhoi.ThuMucKq = Path.Combine(Path.GetTempPath(), "tkpccc_hk_" + Guid.NewGuid().ToString("N").Substring(0, 8));
-        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); QuetLai(k); }
+        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); LonNhat(k); QuetLai(k); }
         finally { Moi(); PhienHutKhoi.ThuMucKq = null; if (Directory.Exists(tam)) Directory.Delete(tam, true); }
     }
 
@@ -133,6 +135,30 @@ public class Thu13_Phien
         Go("HK_EI", "EI 120"); PhienHutKhoi.DsHien();
         k.Chu("  người dùng chọn thì giữ", Hk.Chu(PhienHutKhoi.Ts, "HK_EI"), "EI 120");
     }
+
+    // Phòng 300 m² gần quạt, phòng 120 m² ở xa: Q = 34.649 và 21.914 m³/h; tuyến bất lợi là của phòng nhỏ
+    static void LonNhat(ThuKiem k)
+    {
+        Moi();
+        Quet("a.dwg", Vung("PHÒNG LỚN", 10, 0, 20, 15), Vung("PHÒNG NHỎ", 150, 0, 12, 10)); Quat(0, 5);
+        PhienHutKhoi.Tho.Ong.Add(new List<double[]> { new double[] { 156, 5 }, new double[] { 0, 5 } });
+        foreach (double x in new double[] { 156, 20 }) PhienHutKhoi.Tho.Mieng.Add(new MiengHk { X = x, Y = 5 });
+        KqHk kq = PhienHutKhoi.Tinh();
+        k.Chu("HK-PHIEN hai vùng cộng: bảng cột áp không có dòng giải thích lưu lượng", DongLuuLuong(kq), "");
+        Go("HK_GOP", Hk.Tim(PhienHutKhoi.Ts, "HK_GOP").LuaChon[1]);
+        kq = PhienHutKhoi.Tinh();
+        if (!k.Dung("HK-PHIEN lớn nhất, phòng nhỏ ở xa: quạt 34.649, cột áp tính với 21.914", kq.QQuat == 34649 && kq.Dong != null && Math.Abs(kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; }).Q - 21914) < 1e-6, Loi(kq) + kq.QQuat)) return;
+        k.Chu("  bảng cột áp nói tính cho vùng nào, quạt chọn theo Q nào", DongLuuLuong(kq), "Cột áp tính khi chỉ hút PHÒNG NHỎ, 21.914 m³/h; quạt chọn theo Q = 34.649 m³/h");
+        string s;
+        using (ZipArchive z = new ZipArchive(File.OpenRead(PhienHutKhoi.GhiExcel(kq)), ZipArchiveMode.Read))
+        using (StreamReader r = new StreamReader(z.GetEntry("xl/worksheets/sheet1.xml").Open())) s = r.ReadToEnd();
+        Match m = Regex.Match(s, @"MAX\(G30:G\d+\)\*([\d.]+),0\).*?<v>(.*?)</v>");
+        k.Chu("  Excel: dòng lưu lượng hút là Q quạt", m.Groups[2].Value, "Lưu lượng hút 34.649 m3/h");
+        k.SoTuyetDoi("  công thức sống của dòng đó ra cùng số", 21914 * double.Parse("0" + m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), 34649, 0.01);
+        Go("HK_Q", "20000");
+        k.Chu("  thêm gõ đè Q: bảng in cả Q tính", DongLuuLuong(PhienHutKhoi.Tinh()), "Q do người dùng nhập: 20.000; Q tính: 34.649 m³/h|Cột áp tính khi chỉ hút PHÒNG NHỎ, 12.649 m³/h; quạt chọn theo Q = 20.000 m³/h");
+    }
+    static string DongLuuLuong(KqHk kq) { return string.Join("|", TrinhBayHk.Bang(kq, false)[0].Hang.FindAll(delegate(string[] h) { return h[1].StartsWith("Lưu lượng"); }).ConvertAll(delegate(string[] h) { return h[2]; }).ToArray()); }
 
     static void QuetLai(ThuKiem k)
     {

@@ -149,6 +149,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             foreach (PhepKiem p in kq.So.Kiem)
                 if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao)
                     d.Add(SoTinh.ChuMuc(p.Muc) + " · " + p.Ten + ": " + p.GiaTri + " (cần " + p.DieuKien + "). " + p.GhiChu);
+            string kichBan = TrinhBayHk.CauKichBan(kq);
+            if (kichBan.Length > 0) d.Add(kichBan + ".");
             if (kq.Tuyen != null) foreach (string s in kq.Tuyen.LuuY) d.Add("Tuyến: " + s + ".");
             foreach (string s in PhienHutKhoi.LuuY) d.Add("Lưu ý: " + s);
             cau.Text = d.Count == 0 ? "" : "• " + string.Join("\r\n• ", d.ToArray());
@@ -200,16 +202,22 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         static void Bao(string s) { MessageBox.Show(s, TIEU_DE); }
 
+        /// Hồ sơ mang tên "lưu lượng và cột áp": chưa có cột áp thì chưa ghi.
+        bool CoBang()
+        {
+            if (!Du(false, true)) return false;
+            if (kq.Dong == null) Bao("Chưa có tuyến ống nên chưa có bảng cột áp: bấm " + N_DE_XUAT + " hoặc " + N_TUYEN + " trước.");
+            return kq.Dong != null;
+        }
+
         void ThuyetMinh()
         {
-            if (Du(false, true)) Mo(PhienHutKhoi.GhiThuyetMinh(kq), false);
+            if (CoBang()) Mo(PhienHutKhoi.GhiThuyetMinh(kq), false);
         }
 
         void Excel()
         {
-            if (!Du(false, true)) return;
-            if (kq.Dong == null) { Bao("Chưa có tuyến ống nên chưa có bảng cột áp: bấm " + N_DE_XUAT + " hoặc " + N_TUYEN + " trước."); return; }
-            Mo(PhienHutKhoi.GhiExcel(kq), true);
+            if (CoBang()) Mo(PhienHutKhoi.GhiExcel(kq), true);
         }
 
         /// trongThuMuc: mở thư mục, chọn sẵn file.

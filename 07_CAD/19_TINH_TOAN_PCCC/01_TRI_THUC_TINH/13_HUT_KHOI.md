@@ -22,7 +22,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 6. Bấm **3 Quét lại tuyến** (`PCCC_TT_HK_TUYEN`), Enter. Tuyến tự vẽ từ đầu thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín hoặc block).
 7. Thay số tạm tính ở các ô Ống xả, trục đứng; Miệng, van; Đường kính cổ quạt.
 8. Bấm **4 Vẽ kết quả** (`PCCC_TT_HK_VE`): nhãn, số nút, hai bảng lên bản vẽ. Enter = giữ chỗ bảng cũ.
-9. **Thuyết minh** (HTML, in ra PDF) · **Excel** (bảng cột áp đúng mẫu, công thức sống).
+9. **Thuyết minh** (HTML, in ra PDF) · **Excel** (bảng cột áp đúng mẫu, công thức sống). Hai nút này chỉ chạy khi đã có tuyến ống không lỗi.
 
 - Tuyến lỗi (hở, vòng kín, miệng xa ống) thì có vòng đỏ và chữ ngay tại chỗ sai trên bản vẽ. Sửa xong bấm 3 thì vòng đỏ mất.
 - Ô đã gõ mất khi đóng AutoCAD; tuyến và nhãn còn trong bản vẽ.
@@ -135,6 +135,8 @@ Số tạm tính KHÔNG đổi mức kết luận, chỉ ghi thêm "còn n số 
 
 ## 6. Cách đọc kết quả
 - **CỘT ÁP QUẠT**: đi theo tuyến bất lợi nhất, từ miệng tới đầu xả; hàng vàng có dấu `*` là số tạm tính. **ĐOẠN ỐNG THAM KHẢO**: mọi đoạn; cột cuối có `x` là đoạn thuộc tuyến bất lợi.
+- **LƯU LƯỢNG VÙNG**: cột Số miệng cần là số tính theo Q và diện tích (hoặc số đã gõ), chưa kể chiều dài hành lang; số miệng thật xem bảng ĐOẠN ỐNG.
+- Chọn **Lớn nhất** mà vùng bất lợi về cột áp không phải vùng có Q lớn nhất: bảng CỘT ÁP ghi Q của vùng bất lợi, dưới bảng có dòng nói rõ. Quạt chọn theo Q quạt.
 - Số nút đánh từ miệng bất lợi nhất (1) về quạt; số lớn hơn quạt một đơn vị là đầu xả, không có chỗ trên mặt bằng.
 - KHÔNG ĐẠT cột áp: chọn quạt cột áp lớn hơn, tăng cỡ đoạn có Pa/m lớn, bớt co, rút ngắn ống xả.
 - Ống dẹt quá 4 lần hoặc quá rộng: tăng Cao ống lớn nhất, hoặc chia hai hệ.
