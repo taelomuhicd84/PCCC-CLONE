@@ -16,6 +16,9 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Tường 2 nét không hatch vì có lỗ mở ở cao độ mặt cắt vẫn là tường · 15/12 "Tường thật, máy đúng" · K · PV 65
 - Mép vùng sát MẶT TƯỜNG phía phòng; làm gọn không lấp tường có hatch · 27/11, 02/12 (L1), 15/12 "không lấp. Lí do là vì nó là tường có nét hatch" · K `LamGonKhoi` · PV 68, 333, 667
 - Khấc đổi bề dày tường không phải đầu tường: không bắc cầu từ đó · 14/12, 16/12 · K `TuaMat`, `DauVui` · PV 61, 114
+- Bậc thang vẽ bằng ô chữ nhật kín (từ 3 ô bằng nhau, rộng 0,2–0,35 m, dài từ 0,6 m, kề cạnh dài) không phải đầu tường: không bắc cầu từ đó, thân ô vẫn là khối · 24/12, thang thoát ngoài nhà karaoke · K `OBac`
+- Hai nét ngang ô cửa đi trùng đường cửa đóng là NGƯỠNG CỬA, không phải tường 2 nét · 24/12, rút từ nhà phố (P.103), chưa có lời người dùng · K `ThemTuong2Net` · PV 9 (g) điểm 8
+- Vòng hatch vẽ đi về nhiều lượt ở đầu tường: cạnh ngược chiều triệt tiêu từng cặp, phần lẻ giữ · 24/12 (lỗi máy) · K `HopVongCham`
 - Bậc sâu, hốc tường, tường xiên, tường cong: giữ nguyên, không kẻ thẳng · 30/11 "phòng không vuông vức" · C `LamGonGoc` · PV 536, 540
 - Mây khoanh sửa đổi (REVCLOUD) không phải tường dù nằm layer tường · 23/12, Hoàng Anh 2 T1 · CÓ `MayKhoanh` (`NetHinh.cs`), in `net_hinh … may=N` · PV 303
 - Nội thất, thiết bị, thẻ, kích thước, nét Defpoints không bao phòng; block thiết bị vẫn lấy hatch và nét layer tường bên trong · 12/12, 16/12 · K `LopBoKhoi` · PV 16, 61, 99
@@ -36,6 +39,8 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Ô mở coi là "có cửa" khi cánh / hộp cửa phủ ≥ 60 % bề rộng ô · 12/12 · K `CoCuaO` · PV 34
 - Khung và ngưỡng cửa không thuộc vùng nào · 16/12 (rút từ hai bản người dùng vẽ) · K · PV 104
 - Cửa trượt cũng là cửa · 30/11 "cửa trượt hoặc cửa tại hành lang thì mới phân vùng" · C `CanhTruot` (layer tên CUA / DOOR) · CT 44
+- Cửa vẽ một nét ở vị trí đóng và từ 2 nét ở vị trí mở: nét lẻ là ngưỡng, bên nhiều nét là cánh; các nét cánh cách nhau ≤ 60 mm, rộng hơn thì không đoán · 24/12, rút từ nhà phố · K `GomDuongCua`
+- Cửa sổ sát góc tường (một má là mặt tường vuông góc) vẫn là ranh, dài ngắn không kể · 24/12, rút từ nhà phố (P.M02) · K `LaCuaSo`
 - Cửa đi ngang hành lang tách hành lang làm hai vùng · 26/11, 30/11 · K · PV 428
 - Ô nhỏ sau cửa có cánh là vùng riêng (nếu không phải WC) · 26/11 "không, phải tách riêng biệt" · K · PV 429
 
@@ -52,6 +57,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Hai góc chữ L SO LE quá 0,35 m: MỘT vùng, lối rộng hay hẹp · 22/12 ~22:00 "1 vùng hết đi" · K `DungCau` · PV 135
 - Hai góc gần thẳng hàng (hình `n2`, lệch 0,3 m): HAI vùng, tách ở chỗ hở · 22/12 tối "hai vùng" · K `DungCau` · PV 129
 - Góc tường vẽ hai mảnh chồng (góc WC đặc) xét như góc chữ L, không phải đầu tường cụt · rút từ hai luật trên · K `OGocDac` · PV 19, 121
+- Nhánh kia của góc là cửa sổ hoặc cửa đi sát góc: vẫn là góc chữ L, không phải đầu tường cụt, không bắc cầu qua phòng trống · 24/12, rút từ nhà phố P.M02 21,46 m² người dùng vẽ một vùng · K `DungCau`, `OGocDac` · PV 9 (g) điểm 8
 
 ## 6. Hộp PCCC, hộp kỹ thuật, hộp gen
 - Hộp PCCC là TƯỜNG: miệng hộp khép thẳng theo mặt tường, trong hộp không vùng, góc hộp không bắc cầu · 22/12 ~21:25 "tường nối thẳng qua nhau luôn và bỏ trống vùng hộp chữa cháy đó" · K `HopDac.cs` · PV 131, CT 51 ; 205
@@ -77,6 +83,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 ## 9. Thang
 - Khu thang không vùng ở MỌI tầng thang đi qua, kể cả tầng đầu trên; tầng cao hơn là sàn thường · 22/12 "Bạn phải xem thang đó đi tới tàng mấy" · một phần (bỏ theo nét thang vẽ ở tầng đó) · CT 52
 - Buồng thang bộ có cửa: bỏ CẢ buồng; thang hở giữa sảnh: chỉ trừ phần bậc · 05/12 · K, C (thang ≥ 50 % phòng thì bỏ phòng) · PV 265, CT 66
+- Buồng thang hai vế cạnh nhau: hộp bậc chưa tới 1/2 buồng nhưng phủ trọn bề ngang, phần còn lại là chiếu nghỉ (mỗi đầu ≤ 1 lần bề ngang) thì vẫn là buồng thang, không vùng; vùng có tên phòng thì không áp · 24/12, theo luật trên · K `BuongHaiVe` (`Rai.cs`, in `bo_buong_thang_bac=`)
 - Buồng thang xoay có cửa: không vùng (≥ 8 bậc hướng tâm, có số bậc hoặc chữ LÊN / XUỐNG, không còn chỗ trống 1,5 x 1,5 m, mọi đỉnh vùng cách thang ≤ 2,5 m; mã chỉ áp khi rải báo cháy, không xét buồng có cửa hay không) · 05/12 điều 3, mã 24/12 · CÓ `ThangXoay.cs` · CT 252
 - Phòng nằm DƯỚI thang vẽ mặt cắt (còn gầm trống): không khoét, vùng phủ tới tường · 15/12 "phải lấp luôn qua sát mép tường" · K `ThangMatCat`, `DuongCatThang` · PV 70
 - Phòng mở thẳng ra khu thang: ranh ở nét bậc gần mũi tên nhất, khu thang không vùng · 15/12 · K `KhoangThang`, `VeThang` · PV 73
@@ -89,22 +96,24 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 ## 10. Ô dấu X, thông tầng
 - Ô X ở tầng k chỉ có vùng khi tầng k+1 ngay trên đó CÓ SÀN; không quét tầng trên thì không vùng · 07/12 · C `PhanTangX` (phải quét nhiều tầng) · PV 283
 - Sân, sân thượng hở trời dưới dấu X của tầng trên: không vùng khi quét kèm tầng trên (`"hop_tren"` hoặc hai khung trong `hop`); phòng có tên có mái riêng thì giữ (`mai_rieng`) · 23/12 · CÓ `ChieuThongTang` (`NhanVung.cs`) · PV 283
-- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh, và ở tầng cao nhất khi quét nhiều tầng · 02/12 (L5a), 23/12 "Không rải" · CÓ `Rai.cs` (in `bo_o_x_lon=`) · PV 283, 351
-- Ô X có thang ở tầng cao nhất: MỘT vùng ôm cả ô lẫn thang · 02/12 (L5b), 14/12 "rải vùng tại vị trí dấu X cao nhất" · K `GopKhuX8d` · PV 59
+- Ô X không có thang: không vùng, không đầu báo, cả khi chỉ quét một tầng và ô to cỡ sảnh, và ở tầng cao nhất khi quét nhiều tầng (cả ô nhỏ cỡ giếng) · 02/12 (L5a), 23/12 "Không rải" · CÓ `Rai.cs` (in `bo_o_x_lon=`), `PhanTangX` · PV 283, 351
+- Ô X có thang bên trong, ở tầng cao nhất: MỘT vùng trọn ô, mọi cỡ ô, không khoét thang, kể cả chỉ quét một tầng; thang chiếm từ 1/2 diện tích ô là buồng thang: KHÔNG vùng (luật 05/12) · 02/12 (L5b), 14/12 "rải vùng tại vị trí dấu X cao nhất" · CÓ 24/12 `ThangTrongOX` (≥ 4 nét bậc có trung điểm trong ô, các vế phủ dưới 90 % bề ngang ô và dưới 1/2 diện tích ô; nét cách mép ô ≤ 0,05 m là cạnh ô, không phải bậc), in `o_x_co_thang=`; ô đã gộp vào khu 8d thì không thêm vùng nữa; K `GopKhuX8d` · PV 59, 351. Thang sát NGOÀI mép ô (Karaoke 123 tầng 2): vùng đi theo mép bậc · 23/11 · CT 94
+- Sảnh thông tầng có thang, nghĩ theo TRẦN: tầng cao nhất của khoang (trên là trần / mái) MỘT vùng trọn khoang, ôm cả thang; phía trên còn tầng có sàn mà thang đi tiếp lên thì tầng dưới trừ phần thang, tầng có sàn đó thì đủ · 24/12 "đáng ra bao hết vùng chứ. Tại vì trên nó là 1 cái trần rồi" · K `GopKhuX8d`: quét một tầng đúng (Hoàng Anh 2 tầng 2: 73,71 m²); quét nhiều tầng một lượt còn khoét thang (70,29 m²): đang sửa · CT mục SẢNH THÔNG TẦNG CÓ THANG
 - Phần phòng nằm ngay dưới ô X của tầng trên: không vùng · 30/11 · CÓ `ChieuThongTang`; quét riêng một tầng thì `TangTren.cs` tự đọc tầng trên (24/12) · CT 123
 - Ô X tách khỏi phòng kề ở vách kính, lan can hoặc mép ô · 07/12 · C, K `LanCan` · PV 283
+- Dải 2 nét không cửa bị nét X cắt ngang trong lỗ sàn là gờ, mép sàn tầng dưới: cả ô X không vùng; dải có cửa là vách thật · 24/12, rút từ nhà phố (ô X 17 m²) · K `MatQuaX`
 
 ## 11. Hở trời, ngoài nhà
 - Dưới dấu X của tầng trên hoặc của mái là HỞ TRỜI: không vùng, không quyết bằng chữ "SÂN THƯỢNG" · 22/12 "thấy dấu X tại vị trí đó là không có mái che hay sàn tức là hở trời" · CÓ 24/12 `TangTren.cs`, khi bản vẽ có mặt bằng tầng trên cùng loại tên · CT 59
 - Phòng có tường và cửa riêng nằm dưới dấu X đó vẫn là vùng · 22/12 · CÓ (`mai_rieng=`) khi phòng có tên, nằm trọn dưới dấu X và dấu X còn trùm thêm mặt khác từ 1 m²; nằm một phần thì phần dưới dấu X bị khoét, dấu X trùm đúng một phòng thì phòng đó mất vùng · CT 59
-- Ban công, lô gia, hiên mặt tiền, lối đi quanh nhà không tường bao: không vùng · 02/12 (L7) "ngoài nhà", 05/12 · hiên trước bậc tam cấp, mái che áp tường: CÓ 24/12 `BoNgoaiNha` (`SanTamCap.cs`, in `bo_ngoai_nha=`); còn lại một phần · PV 267, 367, 374
+- Ban công, lô gia, hiên mặt tiền, lối đi quanh nhà không tường bao: không vùng · 02/12 (L7) "ngoài nhà", 05/12 · hiên trước bậc tam cấp, mái che áp tường, ban công, lô gia: CÓ 24/12 `BoNgoaiNha`, `LaLoGia` (`SanTamCap.cs`, in `bo_ngoai_nha=`; nghi thì `can_soat` "nghi là ban công, lô gia"); chưa có: bản vẽ không hatch tường, ô ghi chữ BAN CÔNG / LÔ GIA, lối đi quanh nhà · PV 267, 367, 374
 - Hành lang có tường, cửa sổ hoặc vách kính ngăn với sân trong là hành lang trong nhà: có vùng · 24/12, suy từ nghĩa "hành lang bên" 23/11, 30/11 · CÓ `GiapMo` khi cạnh đó có vẽ cửa sổ, vách kính; tường đặc không cửa sổ chưa phân biệt được với lan can xây nên hành lang vẫn bị bỏ · CT 274
 - Sân trong bao bởi hành lang bên: không vùng (mọi hệ) · 30/11 "tôi duyệt là bỏ và không rải" · C `SanTrong` · CT 248
 - Phòng kín không có cửa: không vùng · 05/12 "phòng không sử dụng" · mã chưa kiểm · PV 24, 268
 
 ## 12. WC và khu bỏ
 - WC không vùng, không đầu báo, không đầu phun; phòng chủ đi vòng mặt ngoài tường WC · 26/11, 30/11 "WC không vùng, không đầu báo hoặc đầu phun" · C, K · PV 430, 484
-- Phòng giặt (chữ GIẶT) KHÔNG vùng, không đầu báo, như WC · 24/12 "phòng giặt không lấy vùng nha" (đổi lại ngay sau câu "Giữ vùng" cùng ngày) · thay quyết định 28/11, 02/12 "P.giặt là vùng riêng" · CHƯA có mã · PV 559
+- Phòng giặt (chữ bắt đầu bằng P.GIẶT, PHÒNG GIẶT, GIẶT, LAUNDRY) KHÔNG vùng, không đầu báo, đầu phun, như WC · 24/12 "phòng giặt không lấy vùng nha" (đổi lại ngay sau câu "Giữ vùng" cùng ngày) · thay quyết định 28/11, 02/12 "P.giặt là vùng riêng" · CÓ `LaPhongGiat` (`NhanVung.cs`), in `bo_phong_giat=`; chung vùng với chữ tên khác bất kỳ (kể cả BẾP, GARA, SẢNH, HÀNH LANG không có chữ PHÒNG) hoặc > 150 m² thì giữ và ghi `can_soat`. GIẬT (giật cấp, giật cốt) không phải GIẶT, chữ không dấu thì GIAT đi liền CAP, COT, XUONG, LEN, TRAN, BAC là giật. Chữ BẮT ĐẦU như ghi chú (chữ số; COS, CỐT, FFL, CAO ĐỘ, CAO TRẦN; LÁT, ỐP, GẠCH, TRẦN, CHỐNG THẤM; DT, DIỆN TÍCH; SÀN kèm số hoặc vật liệu; CỬA trừ CỬA HÀNG; mã 1–3 chữ cái liền số như DW1a) không tính là tên: vẫn không vùng. MÁY GIẶT, MÁY SẤY là nhãn máy; K.GIẶT, KHU GIẶT, KHO GIẶT vẫn có vùng (bản duyệt có đầu báo) · PV 559
 - Nhận WC bằng chữ (WC, VỆ SINH, TOILET, VS) hoặc hình thiết bị (bồn cầu, tiểu nam, lavabo), mọi cỡ · 30/11 "phải phán đoán NGAY và LUÔN là WC" · C `ThietBiWc`, `GomKhu` · PV 462
 - Ô nhỏ có tường + cửa, không chữ, không thiết bị: vẫn khoanh; ô > 5 m² là kho · 26/11, 30/11 · C · PV 429 (mục (5))
 - Bếp (chậu rửa, tủ bếp, chữ BẾP) không phải WC · 02/12 (L4) · C `ChuBep` · PV 348
@@ -120,6 +129,8 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Dải bề dày tường trong ô mở KHÔNG cửa: nhập vùng lớn hơn; có cửa hoặc khác tên thì không thuộc vùng nào · 12/12 · K `NhapDaiMo` · PV 22
 - Bóng đầu tường, lan can mỏng giữa hai vùng: về hành lang; hai bên đều hành lang thì về vùng nhỏ hơn · 14/12 "Hoàng Anh 2 thì về hành lang" · K `Dai8a` · PV 51
 - Mảnh < 2,5 m² không tên do khép sinh ra: nhập phòng kề lớn nhất · 10/12 · K · PV 24
+- Dải hẹp mở thẳng sang phòng, không cửa, hai bên dài đều trong nhà: nhập vào phòng đó; buồng thang không nhận dải · 24/12, theo L3 · K `DaiHep` (`KhoiCung.cs`, in `gop_dai_hep=`)
+- Lối đi hẹp ≥ 3 m², chỗ hẹp nhất ≥ 0,9 m, kẹp giữa hai vùng, có cửa hoặc ô mở: vùng riêng; chỉ có cửa lùa hoặc cửa sổ thì ghi thêm `can_soat`; lô gia, dải có nét chéo dấu X, dải có chữ giếng trời, thông tầng, hộp kỹ thuật, gen thì không · 24/12, bản duyệt nhà phố có đầu báo; hai ngưỡng do máy đề xuất · K `DaiHep` (in `loi_di_hep=`; mặt hẹp bị bỏ in ở `bo_mat_hep=`)
 - Không vùng nào chồng vùng nào; mảnh chỉ nhập MỘT phòng · 12/12 · K · PV 37
 
 ## 15. Diện tích (`PCCC_DIENTICH`, không phải vùng rải)
@@ -133,9 +144,10 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 
 ## 17. Chọn cách nhận vùng theo từng bản vẽ (PV 240)
 - Không cách nào đúng cho mọi bản vẽ: plugin dựng CẢ HAI cách (khối cứng, cách cũ) rồi giữ một · 23/12, thứ tự do phiên điều phối đặt, người dùng chưa duyệt từng số · CÓ `RaiTuChon`, `ChonKhoi` (`Rai.cs`)
-- Thứ tự: cách có vùng; không xé vụn; ít tên phòng ngoài vùng; phủ thêm trên 10 % sàn; cùng số vùng và cùng số ranh bị gộp mất thì khối cứng, trừ khi có cách để trống một phòng thì giữ cách cũ (ban công để trống là đúng); khác số vùng hoặc khác số ranh thì ít mảnh, ít phòng để trống và ít ranh sảnh – hành lang bị gộp mất hơn (24/12 `RanhSanhMat`)
+- Thứ tự: cách có vùng; không xé vụn; ít tên phòng ngoài vùng; phủ thêm trên 10 % sàn; cùng số vùng, cùng số ranh bị gộp mất và không cách nào để trống hẳn một phòng thì khối cứng; còn lại so điểm = số vùng + 2 × (phòng để trống + mảng ≥ 2 m² của phòng khác bị bỏ trống + ranh sảnh – hành lang bị gộp mất), ít hơn thắng, bằng điểm thì ít vùng hơn, vẫn bằng thì cách cũ (ban công để trống là đúng, không tính) · 24/12, số do phiên điều phối đặt · CÓ `ChonKhoi`, `MangBoTrong`, `RanhSanhMat` (`Rai.cs`)
 - Chọn xong thì ghép từng cụm phòng theo cách kia khi chữ `S = … m²` hoặc tên phòng cho thấy cách kia đúng hơn; máy in `ghep_cum` · 23/12, số đo thật, người dùng chưa duyệt từng số · CÓ `GhepCum` (`Rai.cs`)
 - Soát trước ở hai danh sách máy in: `can_soat` (vùng lệch chữ `S = … m²`, chỗ hai cách khác nhau, phòng bị bỏ trống một phần), `ten_khong_vung` (tên phòng chưa có vùng); mỗi chỗ có vòng tròn đánh số trên bản vẽ, layer `PCCC_SOAT` không in · 24/12 · CÓ `SoChuS`, `VeDauSoat`
+- Vùng có chỗ phải soát vẽ màu 30; phòng máy bỏ có ranh + lý do trên layer `PCCC_VUNG_BO` không in, rải xong tự xoá · 24/12 · CÓ `GhiBo`, `VeVungBo` (`LoaiTru.cs`)
 - Phòng thiếu vùng: chạy lại `PCCC_RAI`, từ khoá `Them`, bấm vào phòng; vùng đã có giữ nguyên · 24/12 · CÓ `Rai.cs`
 - Đổi tay: `"cach":"khoi"` / `"cu"` trong spec, từ khoá `Doicach` của `PCCC_RAI`, cài đặt `cach_vung`
 - Nợ: khung lớn, khối cứng quá 30 giây thì lấy cách cũ, khối cứng xong mà cách cũ hết giờ gói thì lấy khối cứng: `can_soat` không có chỗ hai cách khác nhau (chỉ còn dòng chữ S, hatch, mái che); nhà phố quét riêng tầng 1 có thể lấy khối cứng, sót dải trước cửa hai cánh
@@ -147,8 +159,8 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 4. (Đã rõ 23/12: ô X không thang thì "Không rải". Karaoke 123 T2 61,78 m²: hai vế thang sát ngoài mép ô X, đầu bậc cách mép 60 mm, tính là ô có thang (≤ 80 mm), giữ một vùng.)
 5. Sảnh lớn có kho ở giữa (vùng có lỗ): chưa có luật, hiện máy bỏ mất vùng · PV 28.
 6. Dải ô mở giữa phòng và buồng thang; dải ≤ 1 m giữa ô X và tường: thuộc vùng nào.
-7. Hộp gen ở P.giặt nhà phố bỏ hay khoét: lời 22/12 "hộp gen là tường" nghiêng về khoét, chưa hỏi lại đúng ca này.
-8. Hai nét mỏng ở biên khu X cạnh phòng có tên; vùng 5,30 m² nghi là lô gia ở nhà phố.
+7. (Hết: P.giặt không còn vùng từ 24/12.)
+8. Hai nét mỏng ở biên khu X cạnh phòng có tên. (Vùng 5,30 m² ở nhà phố: đã rõ 24/12, là lô gia, không vùng.)
 
 ## Đã bỏ (đừng làm theo khi gặp trong file cũ)
 | Luật cũ | Ngày | Thay bằng |
@@ -160,6 +172,8 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 | Ô X tầng cao nhất luôn là vùng riêng | 23/11, 25/11, 28/11 | 02/12 (L5), 07/12 |
 | Quét một tầng thì coi như tầng cao nhất có X, vẫn vẽ vùng | 05/12 | 07/12 (6): không vùng |
 | Quét một tầng, ô dấu X lớn (sảnh thông tầng) là vùng rải riêng | 23/11 | 23/12 "Không rải": chỉ ô có thang mới có vùng |
+| P.giặt là vùng rải riêng | 28/11, 02/12 (L8a, L8d) | 24/12: phòng giặt không vùng |
+| Thang nằm trong ô X: vùng khấc theo mép thang | 23/11 | 02/12 (L5b), có mã 24/12: ôm cả thang; thang ngoài mép ô vẫn khấc |
 | Vùng dừng ở nét đầu của lan can | 23/11 | 27/11: chạm tới sảnh |
 | Cột lồi quá 150 mm thì khấc | 27/11 | 28/11: không khấc |
 | Ô trong phòng ≤ 5 m² không chữ là WC | 26/11 | 30/11: phải có chữ hoặc thiết bị |

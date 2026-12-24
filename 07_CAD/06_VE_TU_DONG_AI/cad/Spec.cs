@@ -841,21 +841,23 @@ namespace TKPCCC
         static void OpDoc(GoiSpec g, Dictionary<string, object> o)
         {
             string gi = LayChu(o, "gi", "layer");
-            string l = LayChu(o, "l", null);
+            string l = LayChu(o, "l", gi == "vung" ? "PCCC_VUNG" : null);
             double[] hop = HopOp(g, o);
             HashSet<string> h = HandleOp(o);
             bool cat = LayCo(o, "cat", false);
             List<object> ds = new List<object>();
             int n = 0;
+            // phòng bỏ (PCCC_VUNG_BO) là dấu máy vẽ, không phải bản vẽ: chỉ đọc khi "l" ghi đúng tên layer đó (không tính đuôi *) hoặc có "h"
+            Func<List<Entity>> loc = () => Loc(g, l, hop, h, cat).Where(e => h != null || !e.Layer.Equals(LAYER_VUNG_BO, StringComparison.OrdinalIgnoreCase) || e.Layer.Equals(l, StringComparison.OrdinalIgnoreCase)).ToList();
             if (gi == "dt")
             {
-                foreach (Entity e in Loc(g, l, hop, h, cat))
+                foreach (Entity e in loc())
                     if (++n <= DOC_TOI_DA) ds.Add(MoTaDt(g, e));
             }
             else if (gi == "layer")
             {
                 Dictionary<string, int> dem = new Dictionary<string, int>();
-                foreach (Entity e in Loc(g, l, hop, h, cat)) { int c; dem.TryGetValue(e.Layer, out c); dem[e.Layer] = c + 1; }
+                foreach (Entity e in loc()) { int c; dem.TryGetValue(e.Layer, out c); dem[e.Layer] = c + 1; }
                 n = dem.Count;
                 foreach (KeyValuePair<string, int> p in dem.OrderByDescending(x => x.Value).Take(DOC_TOI_DA))
                     ds.Add(new Dictionary<string, object> { { "l", p.Key }, { "n", p.Value } });
@@ -866,7 +868,7 @@ namespace TKPCCC
                 // "du_dinh":true trả đủ đỉnh cho cổng so đa giác 04_KIEM_THU/cong_vung.cjs).
                 double m = HeSoMet(g.Db);
                 int toiDa = LayCo(o, "du_dinh", false) ? int.MaxValue : 12;
-                foreach (Entity e in Loc(g, l ?? "PCCC_VUNG", hop, h, cat))
+                foreach (Entity e in loc())
                 {
                     Polyline pl = e as Polyline;
                     if (!KinPl(pl)) continue;
@@ -882,12 +884,12 @@ namespace TKPCCC
             }
             else if (gi == "chu")
             {
-                foreach (Entity e in Loc(g, l, hop, h, cat))
+                foreach (Entity e in loc())
                 {
                     DBText t = e as DBText;
                     MText mt = e as MText;
                     if (t == null && mt == null) continue;
-                    if (LaDauSoat(e) && !LAYER_SOAT.Equals(l, StringComparison.OrdinalIgnoreCase)) continue; // không phải tên phòng; muốn đọc thì ghi rõ "l"
+                    if (LaDauSoat(e) && !LAYER_SOAT.Equals(l, StringComparison.OrdinalIgnoreCase) && !LAYER_VUNG_BO.Equals(l, StringComparison.OrdinalIgnoreCase)) continue; // không phải tên phòng; muốn đọc thì ghi rõ "l"
                     if (++n > DOC_TOI_DA) continue;
                     Point3d q = t != null ? t.Position : mt.Location;
                     ds.Add(new Dictionary<string, object> { { "t", t != null ? t.TextString : mt.Text }, { "p", new double[] { Lt(q.X), Lt(q.Y) } }, { "l", e.Layer } });

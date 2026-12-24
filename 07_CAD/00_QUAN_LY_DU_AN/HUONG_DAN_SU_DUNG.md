@@ -52,8 +52,16 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
 - **`PCCC_RAI` chạy HAI BƯỚC** (30/11): không bao giờ rải ngay sau khi tự nhận vùng.
   - Lần 1: quét chọn mặt bằng CHƯA có vùng `PCCC_VUNG` → plugin nhận phòng, vẽ vùng hồng `PCCC_VUNG` rồi DỪNG ("Đã vẽ N vùng ... CHƯA RẢI").
   - Kiểm tra, sửa tay: kéo đỉnh vùng, tách bằng `PCCC_TACHVUNG`, xoá vùng thừa, vẽ thêm polyline kín layer `PCCC_VUNG`.
-  - Lần 2: chạy lại `PCCC_RAI` (hoặc bấm BỐ TRÍ lần nữa), quét chọn CẢ các vùng: plugin hỏi "Có N vùng PCCC_VUNG ... [Rai/NhanLai] <Rai>": Enter = rải theo
-    đúng các vùng đó (kể cả vùng đã sửa, vẽ tay); `NhanLai` = xoá các vùng đó, nhận lại từ đầu (lại dừng sau khi vẽ vùng).
+  - Lần 2: chạy lại `PCCC_RAI` (hoặc bấm BỐ TRÍ lần nữa), quét chọn CẢ các vùng: plugin hỏi "Có N vùng PCCC_VUNG ... [Rai/NhanLai/Them] <Rai>": Enter = rải theo
+    đúng các vùng đó (kể cả vùng đã sửa, vẽ tay); `NhanLai` = xoá các vùng đó, nhận lại từ đầu (lại dừng sau khi vẽ vùng);
+    `Them` = giữ nguyên các vùng đó, bấm điểm trong từng phòng còn thiếu vùng để vẽ thêm, Enter = xong (cũng dừng, chưa rải).
+  - Plugin tự chọn cách nhận vùng hợp bản vẽ (dòng `cach_vi=` nói vì sao). Thấy sai nhiều phòng thì xoá vùng, chạy lại, ở dấu nhắc "Bấm điểm trong phòng cần rải" gõ `Doicach` để đổi cách cho riêng lượt đó.
+  - **Soát chỗ nghi** (24/12): vẽ vùng xong, chỗ máy không chắc có vòng tròn đánh số kèm lý do trên layer `PCCC_SOAT` (không in, tự xoá khi rải); dòng lệnh in `can_soat=`, `ten_khong_vung=` (tên phòng chưa có vùng). Soát mấy chỗ đó trước.
+    - Vùng có chỗ nghi vẽ màu cam (30), vùng khác theo màu layer.
+    - Trang Báo cháy, dưới dòng kết quả có danh sách "Chỗ cần soát": bấm một dòng thì khung nhìn phóng tới chỗ đó. Danh sách đọc lại khi rải xong, khi mở trang, khi đổi tab.
+    - Phòng máy bỏ (WC, buồng thang, ngoài nhà...) có ranh xám kèm lý do trên layer `PCCC_VUNG_BO` (không in, tự xoá khi rải). Bỏ nhầm thì chạy lại `PCCC_RAI`, `Them`, bấm vào phòng đó.
+  - **Cách vùng** (ô chọn ngay trên nút BỐ TRÍ): Tự chọn (mặc định), Khối cứng, Cách cũ. Lựa chọn được nhớ và áp cho cả `PCCC_RAI` gõ tay; muốn đổi riêng một lượt thì dùng `Doicach`.
+  - **Tầng ngay trên** (24/12): quét khung MỘT tầng mà bản vẽ có mặt bằng tầng ngay trên (tên mặt bằng ghi số tầng) thì plugin tự đọc dấu X ở đó để bỏ chỗ hở trời, chỗ dưới lỗ thông tầng; không vẽ gì ở tầng trên. Dòng `tang_tren=` nói đã dùng mặt bằng nào, hoặc vì sao không dùng.
   - Áp cho đầu báo, sprinkler (cùng lệnh), nút BỐ TRÍ / RẢI của trang Báo cháy. Bot chat: AI dựng vùng (`rai_phong` `chi_vung`), chờ bạn duyệt rồi mới rải.
 - `PCCC_RAI` tự dựng phòng từ nét tường trong khung chọn (bỏ trục, nét khuất, cửa, nội thất, chữ, dim). Khe cửa nhỏ hơn 3 m được nối.
 - Hành lang (30/11): mọi hình (thẳng, L, U, Z, T) là MỘT vùng; chỉ chia ở vách / tường hoặc cửa đi, cửa trượt cắt ngang hành lang. Cửa trượt nhận khi

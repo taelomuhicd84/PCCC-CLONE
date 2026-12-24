@@ -21,6 +21,7 @@ namespace TKPCCC
         const string LAYER_LOAI_TRU = "PCCC_LOAITRU";   // polyline kín: lỗ thang, giếng trời... không rải trong đó
         const string LAYER_XEM_TRUOC = "PCCC_XEM_TRUOC"; // bản vẽ tạm của XemTruoc, không in
         const string LAYER_SOAT = "PCCC_SOAT";           // dấu soát: vòng tròn + số + lý do ở chỗ bước 1 nghi nhận vùng sai, không in
+        const string LAYER_VUNG_BO = "PCCC_VUNG_BO";     // phòng bước 1 bỏ, không vùng (WC, buồng thang...): ranh + lý do, không in, không bước nào đọc lại
 
         /// Tách polyline kín layer PCCC_LOAITRU khỏi vùng chọn (không đưa vào dựng phòng); trả đa giác loại trừ, conLai = các id còn lại.
         static List<List<Point2d>> TachLoaiTru(Database db, ObjectId[] ids, out ObjectId[] conLai)
@@ -126,20 +127,21 @@ namespace TKPCCC
 
         // ---------- Dấu soát (kế hoạch duyệt 18/12: người chỉ soát vài chỗ máy nghi sai) ----------
 
-        /// Bỏ dấu soát khỏi các đối tượng chọn: vòng tròn, chữ của nó không phải nét tường, cột, tên phòng, nhãn dầm.
+        /// Bỏ dấu soát, phòng bỏ (PCCC_VUNG_BO) khỏi các đối tượng chọn: vòng tròn, ranh, chữ của nó không phải nét tường, cột, tên phòng, nhãn dầm.
         static ObjectId[] BoDauSoat(Database db, ObjectId[] ids)
         {
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-                ObjectId lop = lt.Has(LAYER_SOAT) ? lt[LAYER_SOAT] : ObjectId.Null;
-                if (!lop.IsNull) ids = ids.Where(id => { Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity; return e == null || e.LayerId != lop; }).ToArray();
+                List<ObjectId> lop = new[] { LAYER_SOAT, LAYER_VUNG_BO }.Where(t => lt.Has(t)).Select(t => lt[t]).ToList();
+                if (lop.Count > 0) ids = ids.Where(id => { Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity; return e == null || !lop.Contains(e.LayerId); }).ToArray();
                 tr.Commit();
             }
             return ids;
         }
 
         const double SOAT_R_M = 0.6, SOAT_CHU_M = 0.25;
+        const short MAU_SOAT = 30; // dấu soát và vùng PCCC_VUNG có chỗ phải soát
         const string APP_SOAT = "TKPCCC"; // XData "soat": dấu do máy vẽ; đối tượng khác trên layer PCCC_SOAT là của người dùng, không bao giờ xoá
 
         static bool LaDauSoat(Entity e)
@@ -176,20 +178,21 @@ namespace TKPCCC
             }
         }
 
-        /// Xoá vòng tròn và chữ của dấu soát (chữ người dùng đã sửa thì giữ) có tâm thoả "trong" (điểm đặt chữ cao hơn tâm vòng một chiều cao chữ, xem VeDauSoat).
+        /// Xoá vòng tròn và chữ của dấu soát, ranh và chữ của phòng bỏ (chữ người dùng đã sửa thì giữ) có tâm thoả "trong" (điểm đặt chữ cao hơn tâm một chiều cao chữ, xem VeDauSoat, VeVungBo).
         static void XoaDauSoat(Database db, Transaction tr, BlockTableRecord ms, Func<Point2d, bool> trong, double m)
         {
             LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-            if (!lt.Has(LAYER_SOAT)) return;
-            ObjectId lop = lt[LAYER_SOAT];
+            List<ObjectId> lop = new[] { LAYER_SOAT, LAYER_VUNG_BO }.Where(t => lt.Has(t)).Select(t => lt[t]).ToList();
+            if (lop.Count == 0) return;
             foreach (ObjectId id in ms)
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
-                if (e == null || e.LayerId != lop) continue;
+                if (e == null || !lop.Contains(e.LayerId)) continue;
                 Circle c = e as Circle;
                 MText t = e as MText;
-                if (c == null && t == null || !LaDauSoat(e) || t != null && DaSuaChuSoat(t)) continue;
-                if (trong(c != null ? new Point2d(c.Center.X, c.Center.Y) : new Point2d(t.Location.X, t.Location.Y - SOAT_CHU_M / m))) tr.GetObject(id, OpenMode.ForWrite, false, true).Erase(); // true: cả khi layer bị khoá (LAYISO)
+                Polyline pl = e as Polyline;
+                if (c == null && t == null && pl == null || !LaDauSoat(e) || t != null && DaSuaChuSoat(t)) continue;
+                if (trong(c != null ? new Point2d(c.Center.X, c.Center.Y) : pl != null ? DiemTrongMat(DinhPl(pl)) : new Point2d(t.Location.X, t.Location.Y - SOAT_CHU_M / m))) tr.GetObject(id, OpenMode.ForWrite, false, true).Erase(); // true: cả khi layer bị khoá (LAYISO)
             }
         }
 
@@ -227,26 +230,48 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Mỗi chỗ một vòng tròn và một MText: số giữa vòng, lý do dưới vòng (chèn dòng trống đẩy xuống khi đè chữ, vòng của dấu khác).
-        static void VeDauSoat(Database db, Transaction tr, BlockTableRecord ms, List<KeyValuePair<Point2d, string>> dau, double m)
+        /// Layer của dấu máy vẽ (dấu soát, phòng bỏ): không in, đang tắt / đóng băng thì bật lại.
+        static ObjectId LopDau(Database db, Transaction tr, string ten, short mau)
         {
-            if (dau.Count == 0) return;
-            ObjectId lop = DamBaoLayer(db, tr, LAYER_SOAT, 30), kieu = DamBaoKieuChu(db, tr);
+            ObjectId lop = DamBaoLayer(db, tr, ten, mau);
             LayerTableRecord l = (LayerTableRecord)tr.GetObject(lop, OpenMode.ForWrite);
             l.IsPlottable = false;
             if (l.IsOff) l.IsOff = false; // layer đang ẩn thì dấu mới không ai thấy
             if (l.IsFrozen) l.IsFrozen = false;
             DangKyAppDam(db, tr, APP_SOAT);
-            Action<Entity> ve = e =>
+            return lop;
+        }
+
+        static void VeDau(Transaction tr, BlockTableRecord ms, Entity e, ObjectId lop)
+        {
+            e.ColorIndex = 256; // ByLayer: bản vẽ đặt màu hiện hành đỏ thì dấu trùng màu vùng
+            VeTam(tr, ms, e, lop);
+            using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_SOAT), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "soat")))
             {
-                e.ColorIndex = 256; // ByLayer: bản vẽ đặt màu hiện hành đỏ thì dấu trùng màu vùng
-                VeTam(tr, ms, e, lop);
-                using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_SOAT), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "soat")))
-                {
-                    if (e is MText) foreach (string s in KhucChuSoat((MText)e)) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
-                    e.XData = rb;
-                }
-            };
+                if (e is MText) foreach (string s in KhucChuSoat((MText)e)) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
+                e.XData = rb;
+            }
+        }
+
+        /// Chữ của dấu, dòng đầu ở trên điểm c một chiều cao chữ.
+        static MText ChuDau(Point2d c, double m, ObjectId kieu, string noiDung)
+        {
+            double h = SOAT_CHU_M / m;
+            MText t = new MText();
+            t.TextStyleId = kieu;
+            t.TextHeight = h;
+            t.Attachment = AttachmentPoint.TopCenter;
+            t.Location = new Point3d(c.X, c.Y + h, 0);
+            t.Width = 3 / m;
+            t.Contents = noiDung;
+            return t;
+        }
+
+        /// Mỗi chỗ một vòng tròn và một MText: số giữa vòng, lý do dưới vòng (chèn dòng trống đẩy xuống khi đè chữ, vòng của dấu khác).
+        static void VeDauSoat(Database db, Transaction tr, BlockTableRecord ms, List<KeyValuePair<Point2d, string>> dau, double m)
+        {
+            if (dau.Count == 0) return;
+            ObjectId lop = LopDau(db, tr, LAYER_SOAT, MAU_SOAT), kieu = DamBaoKieuChu(db, tr);
             double r = SOAT_R_M / m, h = SOAT_CHU_M / m, dong = h * 5 / 3, rong = 3 / m;
             List<double[]> ban = dau.Select(x => new[] { x.Key.X - r, x.Key.Y - r, x.Key.X + r, x.Key.Y + r }).ToList();
             for (int i = 0; i < dau.Count; i++)
@@ -258,15 +283,80 @@ namespace TKPCCC
                 int lui = 0;
                 while (lui < 8 && ban.Any(b => b[0] < hop(lui)[2] && hop(lui)[0] < b[2] && b[1] < hop(lui)[3] && hop(lui)[1] < b[3])) lui++;
                 ban.Add(hop(lui));
-                ve(new Circle(new Point3d(c.X, c.Y, 0), Vector3d.ZAxis, r));
-                MText t = new MText();
-                t.TextStyleId = kieu;
-                t.TextHeight = h;
-                t.Attachment = AttachmentPoint.TopCenter;
-                t.Location = new Point3d(c.X, c.Y + h, 0);
-                t.Width = rong;
-                t.Contents = "{\\H2x;" + (i + 1) + "}\\P\\P" + string.Concat(Enumerable.Repeat("\\P", lui)) + E(dau[i].Value);
-                ve(t);
+                VeDau(tr, ms, new Circle(new Point3d(c.X, c.Y, 0), Vector3d.ZAxis, r), lop);
+                VeDau(tr, ms, ChuDau(c, m, kieu, "{\\H2x;" + (i + 1) + "}\\P\\P" + string.Concat(Enumerable.Repeat("\\P", lui)) + E(dau[i].Value)), lop);
+            }
+        }
+
+        /// Dấu soát đang có trong bản vẽ { số, x, y (WCS), lý do }, theo số: danh sách "Chỗ cần soát" của palette. Không có bản vẽ: rỗng.
+        public static List<Tuple<int, double, double, string>> DocDauSoat()
+        {
+            List<Tuple<int, double, double, string>> kq = new List<Tuple<int, double, double, string>>();
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return kq;
+            using (doc.LockDocument())
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                double m = HeSoMet(doc.Database);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForRead))
+                {
+                    if (id.ObjectClass.DxfName != "MTEXT") continue;
+                    MText t = (MText)tr.GetObject(id, OpenMode.ForRead);
+                    if (!string.Equals(t.Layer, LAYER_SOAT, StringComparison.OrdinalIgnoreCase) || !LaDauSoat(t)) continue;
+                    string[] dong = t.Text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    int so;
+                    if (dong.Length > 0 && int.TryParse(dong[0].Trim(), out so)) kq.Add(Tuple.Create(so, t.Location.X, t.Location.Y - SOAT_CHU_M / m, string.Join(" · ", dong.Skip(1))));
+                }
+                tr.Commit();
+            }
+            return kq.OrderBy(x => x.Item1).ToList();
+        }
+
+        /// Phóng khung nhìn Model tới điểm (WCS), khung cao 10 m. Không gửi lệnh ZOOM: nút "Hoàn tác lượt" (U) sẽ lùi ZOOM thay vì lùi lượt rải.
+        public static void PhongToi(double x, double y)
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return;
+            using (doc.LockDocument())
+            {
+                if (Convert.ToInt32(AcApp.GetSystemVariable("TILEMODE")) == 0) AcApp.SetSystemVariable("TILEMODE", (short)1);
+                using (ViewTableRecord v = doc.Editor.GetCurrentView())
+                {
+                    double[] c = WcsSangDcs(x, y);
+                    double cao = 10 / HeSoMet(doc.Database);
+                    v.CenterPoint = new Point2d(c[0], c[1]);
+                    v.Width *= cao / v.Height;
+                    v.Height = cao;
+                    doc.Editor.SetCurrentView(v);
+                }
+            }
+        }
+
+        // ---------- Phòng bị bỏ ở bước 1 "mọi phòng" (24/12) ----------
+
+        /// Ghi phòng vừa bỏ kèm lý do ngắn, gọi cạnh dòng in bo_*=; RaiLoi của cách được giữ mới vẽ.
+        static void GhiBo(TuyChonRai tuy, IEnumerable<List<Point2d>> ds, string vi) { tuy.VungBo.AddRange(ds.Select(f => new KeyValuePair<List<Point2d>, string>(f, vi))); }
+
+        /// Phòng bỏ đáng vẽ: ≥ 2 m², trong khung quét, vùng PCCC_VUNG đang có (kể cả vừa vẽ) phủ dưới 20 %, chưa có phòng bỏ khác phủ quá nửa.
+        static List<KeyValuePair<List<Point2d>, string>> LocVungBo(List<KeyValuePair<List<Point2d>, string>> ds, List<List<Point2d>> vung, Func<Point2d, bool> trong, double m)
+        {
+            List<KeyValuePair<List<Point2d>, string>> kq = new List<KeyValuePair<List<Point2d>, string>>();
+            foreach (KeyValuePair<List<Point2d>, string> x in ds)
+            {
+                double a = Math.Abs(DienTichDaGiac(x.Key));
+                if (a * m * m >= 2 && trong(DiemTrongMat(x.Key)) && vung.Sum(f => DtChung(x.Key, f)) < 0.2 * a && !kq.Any(k => DtChung(x.Key, k.Key) > 0.5 * a)) kq.Add(x);
+            }
+            return kq;
+        }
+
+        static void VeVungBo(Database db, Transaction tr, BlockTableRecord ms, List<KeyValuePair<List<Point2d>, string>> bo, double m)
+        {
+            if (bo.Count == 0) return;
+            ObjectId lop = LopDau(db, tr, LAYER_VUNG_BO, 8), kieu = DamBaoKieuChu(db, tr);
+            foreach (KeyValuePair<List<Point2d>, string> x in bo)
+            {
+                VeDau(tr, ms, PlVung(x.Key, lop), lop);
+                VeDau(tr, ms, ChuDau(DiemTrongMat(x.Key), m, kieu, E(x.Value)), lop);
             }
         }
 

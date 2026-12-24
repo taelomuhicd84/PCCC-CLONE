@@ -134,6 +134,14 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
 | 36 | Nhận "hốc" (luật 8b) quá rộng | V4 Hoàng Yến (lối 4,45 m) nhập dải phải; sảnh vào ngoài nhà karaoke HA1 10,46 m² (miệng 0,65 m, dài 5,2 m) nhập dải trái ⇒ vùng tràn khỏi khung, bị bỏ cả | hốc: miệng ≤ 3 m (ô > 3 m là lối đi, bẫy 29), mở TRỌN một phía (bề ngang dọc miệng ≤ 1,1 × miệng), không chữ, mọi miệng không cửa chỉ ra hành lang đó, nhỏ hơn hành lang, ở `rai_phong` không là phần của vùng khác lớn hơn |
 | 37 | Bỏ nắp 2 nét thẳng hàng cạnh khối khác ("góc chữ L") | HA2 T2 mất 2 hành lang, karaoke L1 mất 2 vùng, nhà phố P.101: cửa sát chỗ giao tường nhìn cục bộ giống góc L | KHÔNG bỏ: nắp góc L bắn tia không chạm gì trong 15 m thì tự không có cầu (đã thử rồi xoá `GocL`, 14/12). Từ 16/12 chỉ còn ngoại lệ hẹp 9 (g): nắp ở góc chữ L nhìn sang mặt tường chạy suốt, giữa trống hẳn (bẫy 69, 71–75) |
 | 38 | Bước bỏ vùng trùng lấy một điểm trong sát biên | karaoke HA1 dải trái 47,52 bị xoá vì điểm rơi vào dải cầu hành lang vừa nhập | chỉ bỏ vùng khi vùng nhập nó lớn thêm ≥ 90 % diện tích của nó |
+| 76 | Phân biệt lan can với tường bằng TÊN layer | xref tên có chữ TUONG làm mọi layer của nó, cả `NET THAY`, thành layer tường: lô gia nhà phố 5,30 m² bị coi là phòng | so hatch: tường tô hatch, lan can / tường thấp để trống (`LaLoGia`, 24/12) |
+| 77 | Tin rằng `Doan`, `NetPhu` có đủ nét | lượt chỉ-tường không đọc polyline kín dày trên 90 mm ở layer thường: khối cứng có khối mà cách cũ không có nét, mép ngoài lô gia thành "không nét" | không có nét ở mép thì vẫn xét là lan can thấp, so với hatch quanh mặt |
+| 78 | Đầu tường vẽ hatch đi về nhiều lượt | `HopVongCham` triệt tiêu theo tập cạnh: 3 xuôi 2 ngược bị xoá sạch, vòng hở, khép chéo qua phòng (P.101 lửng có cạnh xiên) | triệt tiêu theo từng cặp, phần lẻ giữ (24/12) |
+| 79 | Mẫu tay vẽ trên layer 0 nằm sẵn trong bản vẽ thử | nét mẫu trùng mép tường ghép với nét ngưỡng cửa thành "tường 2 nét": cùng mặt bằng mà bản chép có mẫu ra khác (P.103 IoU 0,90) | hai nét ngang ô cửa đi trùng đường cửa đóng là ngưỡng (`ThemTuong2Net`); so hai bản chép thì kiểm nét mẫu trước |
+| 80 | Hỏi `CoCuaO` ở cửa lùa có một má là mặt tường | `CauMo` tắt nên trả lời "không cửa", dải bên kia bị nhập vào phòng | gọi `LaCuaSo(n, q.ToList(), true)` trên BẢN CHÉP của cầu, để không đổi kết quả đã nhớ |
+| 81 | Mặt hẹp `PhongThat` bỏ thì mất im lặng | khối cứng: hai mặt cách nhau bởi cầu dày bằng tường nên `GopHai`, `GopMatNho` không gộp được; dải 1,2 m có đầu báo duyệt biến mất, không dòng nào nói | `DaiHep` xét lại, phần còn lại in `bo_mat_hep=`; mọi mặt bị bỏ phải có dòng lý do |
+| 82 | Dựng hatch thử bằng `entmake` viết từng cạnh (72 . 1) | trả nil, ca thử không có hatch mà vẫn chạy | dùng đường biên polyline (92 . 3) |
+| 83 | Ô bậc thang vẽ polyline kín đọc là dải tường | karaoke tầng 2, thang thoát ngoài nhà 11 ô 1000 x 250: hai ô đầu dãy bắc cầu 11,7 m qua sân ⇒ vùng giả 26,32 ngoài nhà, kéo theo "lối đi hẹp" 5,76 | `OBac`: từ 3 ô kề cạnh dài thì không làm nắp (24/12) |
 
 ## 5. Khi AI tự vẽ vùng (spec / MCP) — làm như plugin
 - Dùng thao tác có sẵn: `vung_tu_dong` `"cach":"khoi"` (bấm điểm từng phòng, luôn truyền `hop` = khung tầng; có `canh_bao` thì thêm `hop` rồi chạy lại), `rai_phong` `"cach":"khoi"` 2 bước (bước 1 chỉ vẽ vùng, DỪNG chờ
@@ -200,9 +208,11 @@ này sẽ dùng ở lần training để bạn không quên, train này sau này
       TRẢ LỜI 22/12 tối: không dựa vào nét khuất, xem thang đi tới tầng mấy; khu thang bỏ ở mọi tầng thang đi qua (`cua_thang_khu.md` mục Thang).
   (n) (16/12 chiều) Nhà phố P.giặt: hộp gen 250 × 1100 ở góc trên phải (2 hình chữ nhật xref `gen nuoc` layer `NA_17. TEN PHONG`, X nét khuất) KHÔNG
       hiện khi in; khung TRAIN vẽ P.giặt phủ qua hộp (3,71), máy khoét theo L1 / `o_x_net_khuat` (3,26). Hộp này bỏ (vùng phủ qua) hay khoét?
+      HẾT 24/12: phòng giặt không vùng ("phòng giặt không lấy vùng nha").
   (o) (16/12 chiều) Nhà phố V6 5,30 (sau P.103, cửa đi + cửa sổ từ P.103): mép ngoài x 2016..2116 là polyline kín 100 × 2550 layer `NA_02. NET THAY`
       (nét thấy, không hatch; tường khác đều hatch + layer `NA_01.TUONG`) ⇒ tường lửng / lan can ⇒ lô gia L7 (c), không vùng? Máy chưa có luật lô gia
       cho khối cứng (đề xuất: dải KHÔNG hatch nằm trên đường bao ngoài, hai đầu nối tường hatch ⇒ tường thấp; mặt sau nó không tên ⇒ lô gia, không vùng).
+      LỜI ĐÁP 24/12 (bản thẩm duyệt không đặt đầu báo ở đó; "chỗ nào có đầu báo thì mới có vùng rải"): không vùng; đã có mã `LaLoGia`.
   (p) (16/12 chiều (2)) Hoàng Gia T2: kho 1,3 × 1,9 m = 2,66 m² sau cửa D2 cuối hành lang 1,4 m (không tên, không cửa sổ). Máy KHÔNG vùng vì ngưỡng phòng
       (rộng trung bình 2A/P ≥ 1 m hoặc ≥ 3 m²; hộp kỹ thuật hẹp bỏ). Phòng nhỏ có cửa như vậy có cần vùng (đặt đầu báo) không? (cửa x -46075..-44675, y 194661)
       LỜI ĐÁP 22/12 (bản thẩm duyệt của người dùng, trang 42): không phải kho mà là lối vào phòng 22,34 m², có 1 đầu báo trong ô ⇒ thuộc vùng phòng đó.
