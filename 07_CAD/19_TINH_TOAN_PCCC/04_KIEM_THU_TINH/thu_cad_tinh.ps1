@@ -716,18 +716,20 @@ Kiem ($td.Count -eq 2 -and $k.Count -eq 5 -and $k[1] -eq $k[0] -and $k[0] -match
 Kiem ($k.Count -eq 5 -and $k[4] -eq $k[3] -and $k[3] -ne $k[2] -and "$((Kq $td[-1]).go)" -match 'HK-T1-P: HK_LX = 30') "HK14 Esc khi da co he: ban ve, so tren trang, so vua go y nhu truoc luot" ($k -join ' / ')
 # hk15: ten mat bang khong so tang, day tang, dau phun chi o mot phong, phong hai chu ten, cho de xe ten la, chu TCVN3
 # so tang nha = 15: tang 3 len mai 13 x 3,6 + 2 = 48,8 m; tang dien hinh coi la tang 2: 14 x 3,6 + 2 = 52,4 m
-$d31 = Chay 'hk15' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD2', '_.ZOOM', '_E') + @('PCCC_TT_HK_TUDONG', '-2000,-5000', '100000,12000'))  # 2: hai goc
-$td = Dong $d31 'HK_TUDONG'
-if ($td.Count -eq 1) {
-  $a = Kq $td[0]; $luuY = "$($a.luu_y)"
-  Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-DIEN-HINH-P,HK-T3-G' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_vung -eq 1 }).Count -eq 3) "HK15 mat bang khong so tang khong nhap vao tang co so" $td[0]
+# doc tu file kq.json: JSON o day dai, accoreconsole nuot dong nay trong log
+'{"ops":[{"op":"hut_khoi","cua_so":[-2000,-5000,100000,12000]}]}' | Set-Content -Encoding ascii "$T\hk15.json"
+$d31 = Chay 'hk15' @('OSMODE', '0', 'THU_TT_DUNG', 'HKTD2', '_.ZOOM', '_E', 'PCCC_SPEC', "$T\hk15.json")
+$kq15 = $(if (Test-Path "$T\hk15.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\hk15.kq.json" } else { '{}' }); $a = @(($kq15 | ConvertFrom-Json).doc)[0]
+if ($a) {
+  $luuY = "$($a.luu_y)"
+  Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-DIEN-HINH-P,HK-T3-G' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_vung -eq 1 }).Count -eq 3) "HK15 mat bang khong so tang khong nhap vao tang co so" $kq15
   Kiem ($luuY -match 'DIEN-HINH: ' -and $luuY -match '3-15" .* 13 t.ng' -and "$($a.he[2].canh_bao)" -match '48,8 m' -and "$($a.he[1].canh_bao)" -match '52,4 m') "HK15 tang 3-15: ong dung theo tang 3 nha 15 tang, noi ro 13 tang" "$luuY / $($a.he[2].canh_bao)"
   $st = @($a.vung | Where-Object { $_.tang -eq 1 -and $_.hut -eq 1 })
-  Kiem (@($a.khong_hut).Count -eq 1 -and $a.khong_hut[0] -match 'TR..NG$' -and $st.Count -eq 1 -and $st[0].dieu -match 'D\.2 g$') "HK15 chi phong co dau phun duoc mien D.3 a" $td[0]
+  Kiem (@($a.khong_hut).Count -eq 1 -and $a.khong_hut[0] -match 'TR..NG$' -and $st.Count -eq 1 -and $st[0].dieu -match 'D\.2 g$') "HK15 chi phong co dau phun duoc mien D.3 a" $kq15
   Kiem ($st.Count -eq 1 -and $st[0].ten -match '^SI.U TH' -and $st[0].xem_lai -match 'S.NH ..N') "HK15 hai chu ten: lay chu phai hut, ke chu con lai" ($st | ConvertTo-Json -Compress)
   $xe = @($a.vung | Where-Object { $_.tang -eq 3 })
   Kiem ($xe.Count -eq 2 -and @($xe | Where-Object { $_.dieu -match 'D\.2 h$' -and $_.hut -eq 1 }).Count -eq 1 -and @($xe | Where-Object { $_.xem_lai -match 'TCVN3' }).Count -eq 1 -and $luuY -match 'TCVN3') "HK15 khu dau xe phai hut, chu TCVN3 co bao" ($xe | ConvertTo-Json -Compress)
-} else { Kiem $false "HK15" "HK_TUDONG $($td.Count) (mong 1)" }
+} else { Kiem $false "HK15" $kq15 }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
