@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.RegularExpressions;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -20,6 +21,7 @@ namespace TKPCCC
         class TT_VungHk
         {
             public List<Point2d> D; public double A;
+            public bool Bam;                                            // nhận bằng cách bấm điểm, không phải polyline người dùng vẽ
             public List<TT_VungHk> Lo = new List<TT_VungHk>();
             public double Con() { double a = A; foreach (TT_VungHk l in Lo) a -= l.A; return a; }
         }
@@ -122,8 +124,90 @@ namespace TKPCCC
             noi("Vùng " + ds.Count + ": " + SoVn.Viet(v.Con(), 2) + " m²" + (con.Count > 0 ? ", đã trừ " + con.Count + " vùng chọn trước nằm trong nó" : "") + ".");
         }
 
+        const double TT_HK_LIEN_M = 0.6;                                // chỗ giáp nhau ngắn nhất được coi là thông, m
+
+        /// Chỗ hai vùng bấm điểm (a, b ngược chiều kim đồng hồ) giáp nhau trên đường cắt hành lang vòng do bộ nhận vùng tự kẻ (DsCat): ở đó không có tường,
+        /// không có cửa. Trả dải nối, ăn vào mỗi bên 10 mm (phải dài hơn dung sai nối cạnh 2 mm của MatRegion).
+        static List<List<Point2d>> TT_HkChoThong(NenKhoi n, List<Point2d> a, List<Point2d> b)
+        {
+            double le = 0.01 / n.M;
+            List<List<Point2d>> kq = new List<List<Point2d>>();
+            for (int i = 0; i < a.Count; i++)
+            {
+                Point2d o = a[i];
+                Vector2d u = a[(i + 1) % a.Count] - o;
+                double dai = u.Length;
+                if (dai * n.M < TT_HK_LIEN_M) continue;
+                u = u / dai;
+                Vector2d v = new Vector2d(u.Y, -u.X) * le;
+                for (int j = 0; j < b.Count; j++)
+                {
+                    Vector2d p = b[j] - o, q = b[(j + 1) % b.Count] - o;
+                    double t1 = Math.Max(0, q.DotProduct(u)), t2 = Math.Min(dai, p.DotProduct(u));
+                    if ((t2 - t1) * n.M < TT_HK_LIEN_M || Math.Abs(p.DotProduct(v)) > le * le || Math.Abs(q.DotProduct(v)) > le * le) continue;
+                    Point2d g = o + u * ((t1 + t2) / 2);
+                    if (n.DsCat.Any(c => CachDoan(c, g) <= le)) kq.Add(new List<Point2d> { o + u * t1 - v, o + u * t1 + v, o + u * t2 + v, o + u * t2 - v });
+                }
+            }
+            return kq;
+        }
+
+        /// MatRegion nối lỗ vào viền bằng một khe đi về: trả các lỗ, v còn lại viền ngoài.
+        static List<List<Point2d>> TT_HkTachLo(List<Point2d> v)
+        {
+            List<List<Point2d>> kq = new List<List<Point2d>>();
+            for (int bo = 5; bo < v.Count; bo++)                        // khe ngắn trước: lỗ sau có thể nối vào lỗ trước
+                for (int i = 0; i + bo < v.Count; i++)
+                    if (v[i].IsEqualTo(v[i + bo]) && v[i + 1].IsEqualTo(v[i + bo - 1]))
+                    {
+                        kq.Add(v.GetRange(i + 1, bo - 2));
+                        v.RemoveRange(i + 1, bo);
+                        bo = 4; break;
+                    }
+            return kq;
+        }
+
+        /// Vùng vừa bấm (cuối ds) là mảnh khác của cùng một hành lang vòng ⇒ nhập vào vùng bấm trước. Bộ nhận vùng cắt hành lang vòng thành nhiều mảnh để rải
+        /// đầu báo; để riêng thì mỗi mảnh ra một Q, cộng lại gấp mấy lần.
+        static void TT_HkGop(Editor ed, List<TT_VungHk> ds, NenKhoi n)
+        {
+            double tol = 0.002 / n.M;
+            TT_VungHk v = ds[ds.Count - 1];
+            v.Bam = true;
+            for (int i = ds.Count - 2; i >= 0; i--)
+            {
+                TT_VungHk c = ds[i];
+                List<List<Point2d>> thong = c.Bam ? TT_HkChoThong(n, c.D, v.D) : new List<List<Point2d>>();
+                if (thong.Count == 0) continue;
+                thong.Add(v.D);
+                List<Point2d> vien = c.D;
+                foreach (List<Point2d> x in thong)
+                {
+                    List<List<Point2d>> h = BoolVung(vien, x, BooleanOperationType.BoolUnite, tol, new HashSet<List<Point2d>>());
+                    vien = h == null || h.Count != 1 ? null : h[0];
+                    if (vien == null) break;
+                }
+                if (vien == null) continue;
+                TT_VungHk g = new TT_VungHk(); g.Bam = true;
+                g.Lo.AddRange(c.Lo); g.Lo.AddRange(v.Lo);
+                foreach (List<Point2d> x in TT_HkTachLo(vien))
+                {
+                    TT_VungHk l = new TT_VungHk();
+                    l.D = BoThangHang(x, tol);
+                    if (DienTichDaGiac(l.D) < 0) l.D.Reverse();
+                    l.A = DienTichDaGiac(l.D) * n.M * n.M;
+                    g.Lo.Add(l);
+                }
+                g.D = BoThangHang(vien, tol); g.A = DienTichDaGiac(g.D) * n.M * n.M;
+                ds[i] = g; ds.Remove(v); v = g;
+                ed.WriteMessage("\n[TKPCCC] Hai chỗ bấm là hai đoạn của một hành lang: gộp thành Vùng " + (i + 1) + ", " + SoVn.Viet(g.Con(), 2) + " m². Có màn ngăn khói ở giữa thì vẽ polyline kín cho từng phần rồi gõ C để chọn.");
+            }
+        }
+
         // ---------- tên phòng ----------
 
+        /// Chú thích trên mặt bằng, không phải tên phòng.
+        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC|HUONG|VI TRI|ONG)\b");
         static readonly Regex TT_HK_TEN_UU_TIEN = new Regex(@"\b(PHONG(?! CHAY)|HAM|GARA|KHO|HANH LANG|SANH)\b");
 
         /// Chữ gõ bằng font TCVN3 (.VnTime): ký tự Latin-1 mà Unicode tiếng Việt và VNI không dùng. Chừa ² ³ ° ± · º « ».
@@ -156,7 +240,7 @@ namespace TKPCCC
                 if (!TT_HK_TCVN3.IsMatch(chu)) chu = BoVni(chu);
                 string kd = ChuVn.BoDau(chu).ToUpperInvariant();
                 int r, c;
-                if (Regex.Matches(kd, "[A-Z]").Count < 3 || Hk.DocCo(chu, out r, out c) || Regex.IsMatch(kd, @"M3/H|\bPA\b")) continue;
+                if (Regex.Matches(kd, "[A-Z]").Count < 3 || Hk.DocCo(chu, out r, out c) || Regex.IsMatch(kd, @"M3/H|\bPA\b") || TT_HK_CHU_THICH.IsMatch(kd)) continue;
                 LayerTableRecord lop = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
                 if (lop.IsOff || lop.IsFrozen) continue;
                 Point3d p = t != null ? t.Position : mt.Location;

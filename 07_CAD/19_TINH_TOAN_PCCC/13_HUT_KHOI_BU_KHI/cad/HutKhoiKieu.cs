@@ -112,7 +112,9 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<ThamSo> Ts = new List<ThamSo>();                    // ô chung
         public List<string> Loi = new List<string>();                   // khác rỗng ⇒ số phía sau chưa có
         public SoTinh So = new SoTinh();
-        public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính; Q đang dùng (gõ đè hoặc bằng QTinh)
+        public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính, đã gồm QRo; Q đang dùng (gõ đè hoặc bằng QTinh)
+        public double QRo;                                              // khí rò qua van khói đóng, người dùng nhập
+        public double QKhoi() { return QTinh - QRo; }
         public TuyenHk Tuyen;                                           // null = chưa có tuyến
         public List<DongCotAp> Dong;                                    // null = chưa có bảng cột áp
         public double AnToan, Tong, HCan = double.NaN, HChon = double.NaN, XaMax = double.NaN, Kw = double.NaN;

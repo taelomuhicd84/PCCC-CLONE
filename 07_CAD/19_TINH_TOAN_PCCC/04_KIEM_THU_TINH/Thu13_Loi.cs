@@ -164,6 +164,8 @@ public class Thu13_Loi
         k.Dung("HK-Q cộng hai vùng, số miệng", kq.QTinh == 19328 + 21058 && a.SoMieng == 4 && b.SoMieng == 7, kq.QTinh + "; " + a.SoMieng + "; " + b.SoMieng);
         kq = Kq(); Muc(kq.Ts, "HK_GOP", 1); TinhQ(kq, a, b);
         k.Dung("HK-Q lớn nhất hai vùng", kq.QQuat == 21058, kq.QQuat + "");
+        kq = TinhQ(Kq("HK_QRO", "537"), a);
+        k.Dung("HK-Q cộng khí rò qua van đóng", kq.QQuat == 19865 && kq.QKhoi() == 19328 && TrinhBayHk.CauLuuLuong(kq).EndsWith("gồm 537 m³/h khí rò qua van đóng") && kq.So.Buoc.Exists(delegate(BuocTinh x) { return x.CongThuc == "Q = L của vùng + Qr"; }), TrinhBayHk.CauLuuLuong(kq));
         kq = TinhQ(Kq("HK_Q", "2000"), a);
         k.Dung("HK-Q gõ đè", kq.QQuat == 2000 && kq.QTinh == 19328, kq.QQuat + "");
         MucLa(k, "K3 gõ đè nhỏ hơn Q tính", kq, "Lưu lượng quạt", MucDat.CanhBao);
@@ -325,6 +327,10 @@ public class Thu13_Loi
         CotApHk.Tinh(kq);
         k.Dung("K11 cỡ sửa tay được giữ, có ghi", kq.Tuyen.Nut[3].Rong == 200 && kq.Dong.Exists(delegate(DongCotAp d) { return d.GhiChu == "Theo CT 19, cỡ sửa tay"; }));
         MucLa(k, "K11 cỡ nhỏ lại về phía quạt", kq, "Cỡ ống về phía quạt", MucDat.CanhBao);
+        kq = Te(); Dat(kq.Ts, "HK_CO", "800x200");
+        kq.Tuyen.Nut[1].CoTay = true; kq.Tuyen.Nut[1].Rong = 800; kq.Tuyen.Nut[1].Cao = 400;
+        CotApHk.Tinh(kq);
+        k.Dung("HK-CO ống xả theo cỡ sửa tay của ống vào quạt", kq.Tuyen.Nut[0].Rong == 800 && kq.Tuyen.Nut[0].Cao == 400 && kq.Tuyen.Nut[2].Cao == 200, kq.Tuyen.Nut[0].Rong + "x" + kq.Tuyen.Nut[0].Cao);
 
         kq = Cay(Kq(), 4000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1), N(-10, 0, 0, 1) }); CotApHk.Tinh(kq);
         MucLa(k, "K12 hai ống vào quạt", kq, "Ống vào quạt", MucDat.CanhBao);

@@ -77,18 +77,22 @@ namespace TKPCCC
                 if (r.Status == PromptStatus.Keyword) { TT_HkChonVung(ed, db, ds, m); continue; }
                 if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
                 Point3d p = r.Value.TransformBy(ed.CurrentUserCoordinateSystem);
-                string lyDo = ""; List<Point2d> d;
+                string lyDo = ""; List<Point2d> d; NenKhoi nk;
                 Point2d q2 = new Point2d(p.X, p.Y); double leM = 0; int khep, nhap;
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
                     // Khối cứng trước như PCCC_RAI: bản vẽ thật đầy nét đồ đạc thì mặt kín nhỏ nhất quanh điểm chỉ là một ô vụn. Không ra mới dùng mặt kín nhỏ nhất.
-                    NenKhoi nk = CachVung() == "cu" ? null : NenKhoiQuanhDiem(db, tr, false, new List<Point3d> { p }, out leM);
+                    nk = CachVung() == "cu" ? null : NenKhoiQuanhDiem(db, tr, false, new List<Point3d> { p }, out leM);
                     d = nk == null ? null : VungKhoiGon(nk, leM, q2, out khep, out nhap, out lyDo);
-                    if (d == null) d = VungTaiDiem(db, tr, q2, HO_CUA_M / m, out lyDo);
+                    if (d == null) { nk = null; d = VungTaiDiem(db, tr, q2, HO_CUA_M / m, out lyDo); }
                     tr.Commit();
                 }
                 if (d == null) ed.WriteMessage("\n[TKPCCC] Không ra phòng ở điểm này: " + lyDo + ". Gõ C để chọn polyline kín.");
-                else TT_HkThemVung(ed, ds, d, Math.Abs(DienTichDaGiac(d)) * m * m, m);
+                else
+                {
+                    TT_HkThemVung(ed, ds, d, Math.Abs(DienTichDaGiac(d)) * m * m, m);
+                    if (nk != null && ds.Count > 0 && ds[ds.Count - 1].D == d) TT_HkGop(ed, ds, nk);
+                }
             }
             if (ds.Count > 0)
             {
@@ -152,6 +156,11 @@ namespace TKPCCC
                 }
                 PhienHutKhoi.DatVung(PhienHutKhoi.BanVe, moi, g);
                 foreach (string s in ten) if (TT_HK_TCVN3.IsMatch(s)) PhienHutKhoi.LuuY.Add("Tên vùng \"" + s + "\" gõ bằng font cũ (TCVN3), máy không đọc được: xem lại ô Tên vùng, Loại vùng và Giới hạn chịu lửa.");
+                foreach (VungHk v in moi)
+                {
+                    string khoa; double dai = DungTuyenHk.DaiHanhLang(v, out khoa), rong = v.A / dai;
+                    if (!v.HanhLang() && rong <= 4 && dai >= 8 * rong) PhienHutKhoi.LuuY.Add(v.Ten() + ": dài khoảng " + SoVn.Viet(dai, 0) + " m, rộng khoảng " + SoVn.Viet(rong, 1) + " m, giống hành lang. Là hành lang thì đổi ô Loại vùng; máy đang tính như phòng.");
+                }
                 PhienHutKhoi.Goc = g;
                 PhienHutKhoi.Tho = TT_HkDoc(db, tr);
                 coQuat = PhienHutKhoi.Tho.Quat != null;

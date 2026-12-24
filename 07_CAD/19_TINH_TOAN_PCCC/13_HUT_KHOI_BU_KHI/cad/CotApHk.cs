@@ -106,7 +106,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (n == 0) { kq.Loi.Add("Vùng " + kq.Vung[v].Ten() + " chưa có miệng hút."); continue; }
                 if (!cong) kb.Add(new double[mieng.Count]);
                 for (int z = 0; z < mieng.Count; z++)
-                    if (mieng[z].Vung == v) kb[kb.Count - 1][z] = kq.Vung[v].Q * kq.QQuat / kq.QTinh / n;
+                    if (mieng[z].Vung == v) kb[kb.Count - 1][z] = kq.Vung[v].Q * kq.QQuat / kq.QKhoi() / n;
             }
             return kb;
         }
@@ -122,11 +122,12 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 NutHk x = nut[i];
                 if (x.CoTay && i > 0) continue;
-                if (motCo) { x.Rong = rongCo; x.Cao = caoCo; continue; }
                 List<int> con = kq.Tuyen.Con(i);
+                bool theoOng = i == 0 && con.Count == 1 && x.Mieng.Count == 0;  // ống xả theo đoạn vào quạt, kể cả cỡ sửa tay ở nhãn
+                if (motCo && !theoOng) { x.Rong = rongCo; x.Cao = caoCo; continue; }
                 int rong = 0, cao = 0;
                 foreach (int c in con) { rong = Math.Max(rong, nut[c].Rong); cao = Math.Max(cao, nut[c].Cao); }
-                if (i > 0 || con.Count != 1 || x.Mieng.Count > 0) ChonCo(i == 0 ? kq.QQuat : x.Q, So(kq, "HK_V"), Nguyen(kq, "HK_CAO"), rong, cao, out rong, out cao);
+                if (!theoOng) ChonCo(i == 0 ? kq.QQuat : x.Q, So(kq, "HK_V"), Nguyen(kq, "HK_CAO"), rong, cao, out rong, out cao);
                 x.Rong = rong; x.Cao = cao;
             }
         }

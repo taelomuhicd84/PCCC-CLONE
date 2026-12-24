@@ -125,6 +125,7 @@ namespace TKPCCC.ThuTinh
                         case "AQ": CaAcQuy(); break;
                         case "AQM": CaAcQuyMet(); break;
                         case "HK": CaHk(); break;
+                        case "HKVONG": VongHk(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -161,6 +162,14 @@ namespace TKPCCC.ThuTinh
             Tuong(-200, -200, 28400, 12200); Tuong(0, 0, 20000, 12000); Tuong(20200, 0, 28200, 12000);
             Tuong(8000, 4000, 12000, 8000); Tuong(8200, 4200, 11800, 7800);
             ChuHk(2000, 10500, "HẦM XE", 300); ChuHk(2000, 9800, "S = 227 m²", 400); ChuHk(9200, 5000, "THANG BỘ", 250); ChuHk(22000, 10500, "KHO (S = 96 m²)", 300);
+        }
+
+        /// Hành lang rộng 2 m vòng quanh khối 16 × 5 m có hai phòng 7,7 × 4,6 m, tường 200, không chữ.
+        void VongHk()
+        {
+            Layer("TUONG");
+            Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
+            Tuong(2000, 2000, 18000, 7000); Tuong(2200, 2200, 9900, 6800); Tuong(10100, 2200, 17800, 6800);
         }
 
         void Tuong(double x0, double y0, double x1, double y1)

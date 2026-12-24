@@ -468,6 +468,12 @@ $d21 = Chay 'hk5' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK', 'THU_TT_DUNG', 'HKTL') 
   @('THU_TT_DUNG', 'HKNHAN', 'PCCC_TT_HK_VE', '', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK'))                         # 1, 1
 $kb = DongThu $d21 'KIEMHK'; $k = Dong $d21 'HUTKHOI_KQ'
 Kiem ($kb.Count -eq 1 -and $kb[0] -match ' tay=1 .* chu=\|600x300 ' -and $k.Count -ge 2 -and @((Kq $k[-1]).co) -contains '600x300') "HK5 ti le 1/200: sua nhan 600x300, ve hai lan van giu" "$($kb -join ' / ')"
+
+# hk6: hanh lang vong bi bo nhan vung cat thanh nhieu manh, bam het thi thanh mot vung co lo; hai phong cach nhau tuong 200 thi khong gop
+# 170,87 = vong 20 x 2,001 x 2 + 2 x 4,998 x 2 (bo nhan vung cat lui 1 mm vao khoi) + hai phong 7,7 x 4,6
+$d22 = Chay 'hk6' @('OSMODE', '0', 'THU_TT_DUNG', 'HKVONG', 'PCCC_TT_HUTKHOI', '6000,4500', '10000,1000', '10000,8000', '1000,4500', '19000,4500', '14000,4500', '', '21500,4500')
+$vu = Dong $d22 'HK_VUNG'; $chu = [string]::Join("`n", @($d22))
+Kiem ($vu.Count -eq 1 -and $vu[0] -match 'vung=3 lo=1 a=170\.87 ' -and $chu -match 'd.i kho.ng 50 m, r.ng kho.ng 2,0 m, gi.ng h.nh lang') "HK6 hanh lang vong 100 m2 gop mot vung, hai phong tach rieng, nhac giong hanh lang" "$($vu -join ' / ')"
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

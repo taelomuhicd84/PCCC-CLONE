@@ -35,6 +35,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             O(d, "HK_TEN", Q, "Tên hệ", "", "", "HK-01", double.NaN, double.NaN, "", "Đổi tên = sang hệ khác; tuyến đã vẽ vẫn mang tên cũ");
             Hop(d, "HK_GOP", Q, "Nhiều vùng chung quạt", new string[] { "Cộng: các vùng bật cùng lúc", "Lớn nhất: có van hoặc màn ngăn, chỉ bật vùng cháy" }, 0, "cách hiểu " + D + "D.7", "");
             O(d, "HK_Q", Q, "Lưu lượng quạt gõ đè", "Q", "m³/h", "", 100, 500000, "người dùng nhập", "Trống = dùng Q tính. Gõ số thì thuyết minh in cả hai");
+            O(d, "HK_QRO", Q, "Khí rò qua van khói đóng", "Qr", "m³/h", "0", 0, 500000, "người dùng nhập", "Cộng vào Q tính. Công thức rò CHƯA CÓ NGUYÊN VĂN: tự tính rồi gõ");
             O(d, "HK_H", Q, "Cột áp quạt chọn", "H", "Pa", "", 10, 5000, "người dùng nhập", "Trống = gợi ý làm tròn lên bội 50 Pa");
             O(d, "HK_LX", X, "Chiều dài không có trên mặt bằng", "L", "m", "5", 0, 500, MAU, "Gồm trục đứng trước và sau quạt. " + CHO);
             O(d, "HK_NCX", X, "Số co 90° ở phần đó", "", "cái", "1", 0, 50, MAU, "Tính theo co vát đứng. " + CHO);

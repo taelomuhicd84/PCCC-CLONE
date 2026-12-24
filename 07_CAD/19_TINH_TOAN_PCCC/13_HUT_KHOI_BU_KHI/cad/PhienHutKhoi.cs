@@ -165,7 +165,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (!Hk.DocCo(Hk.Chu(Ts, "HK_MIENG"), out rong, out cao))
                 {
                     int so = t.Mieng.FindAll(delegate(MiengHk x) { return x.Vung == m.Vung; }).Count;
-                    CotApHk.ChonCo(Vung[m.Vung].Q * kq.QQuat / kq.QTinh / so, Hk.So(Ts, "HK_VM"), (int)Hk.So(Ts, "HK_CAO"), 0, 0, out rong, out cao);
+                    CotApHk.ChonCo(Vung[m.Vung].Q * kq.QQuat / kq.QKhoi() / so, Hk.So(Ts, "HK_VM"), (int)Hk.So(Ts, "HK_CAO"), 0, 0, out rong, out cao);
                 }
                 m.Rong = rong; m.Cao = cao;
             }

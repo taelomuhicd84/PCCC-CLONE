@@ -14,8 +14,9 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// "Q quạt = 19.328 m³/h…", kèm số tính khi người dùng gõ đè.
         public static string CauLuuLuong(KqHk kq)
         {
-            if (Hk.Chu(kq.Ts, "HK_Q").Length == 0) return "Q quạt = " + SoVn.Viet(kq.QQuat, 0) + " m³/h, theo số tính";
-            return "Q do người dùng nhập: " + SoVn.Viet(kq.QQuat, 0) + (double.IsNaN(kq.QTinh) ? " m³/h; chưa có Q tính vì chưa quét vùng" : "; Q tính: " + SoVn.Viet(kq.QTinh, 0) + " m³/h");
+            string ro = kq.QRo > 0 ? ", gồm " + SoVn.Viet(kq.QRo, 0) + " m³/h khí rò qua van đóng" : "";
+            if (Hk.Chu(kq.Ts, "HK_Q").Length == 0) return "Q quạt = " + SoVn.Viet(kq.QQuat, 0) + " m³/h, theo số tính" + ro;
+            return "Q do người dùng nhập: " + SoVn.Viet(kq.QQuat, 0) + (double.IsNaN(kq.QTinh) ? " m³/h; chưa có Q tính vì chưa quét vùng" : "; Q tính: " + SoVn.Viet(kq.QTinh, 0) + " m³/h" + ro);
         }
 
         /// "Lớn nhất": tuyến bất lợi có thể là của vùng có Q nhỏ hơn Q quạt; khi đó nói bảng cột áp tính cho vùng nào. Không phải ca này ⇒ "".
@@ -25,7 +26,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             double q = kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; }).Q;
             if (!(q < kq.QQuat * (1 - 1e-6))) return "";
             NutHk dau = kq.Tuyen.Nut.Find(delegate(NutHk n) { return n.So == 1; });
-            int m = dau.Mieng.Find(delegate(int x) { return Math.Abs(kq.Vung[kq.Tuyen.Mieng[x].Vung].Q * kq.QQuat / kq.QTinh - q) <= 1e-6 * q; });   // hai miệng đối diện có thể thuộc hai vùng
+            int m = dau.Mieng.Find(delegate(int x) { return Math.Abs(kq.Vung[kq.Tuyen.Mieng[x].Vung].Q * kq.QQuat / kq.QKhoi() - q) <= 1e-6 * q; });   // hai miệng đối diện có thể thuộc hai vùng
             return "Cột áp tính khi chỉ hút " + kq.Vung[kq.Tuyen.Mieng[m].Vung].Ten() + ", " + SoVn.Viet(q, 0) + " m³/h; quạt chọn theo Q = " + SoVn.Viet(kq.QQuat, 0) + " m³/h";
         }
 

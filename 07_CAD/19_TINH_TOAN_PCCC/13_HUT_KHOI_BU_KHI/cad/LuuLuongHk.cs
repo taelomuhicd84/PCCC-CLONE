@@ -34,12 +34,14 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kq.Loi.Count > 0) return;
 
             bool cong = Hk.Chon(kq.Ts, "HK_GOP") != 1;
-            if (kq.Vung.Count > 0) kq.QTinh = cong ? tong : lonNhat;
+            double ro = Hk.So(kq.Ts, "HK_QRO");
+            if (!(ro > 0)) ro = 0;
+            if (kq.Vung.Count > 0) { kq.QRo = ro; kq.QTinh = (cong ? tong : lonNhat) + ro; }
             kq.QQuat = goDe ? qGo : kq.QTinh;
             const string N = "Lưu lượng quạt";
             if (kq.Vung.Count > 0)
-                kq.So.ThemBuoc(N, "Q quạt" + (goDe ? " tính" : ""), kq.Vung.Count == 1 ? "Q = L của vùng" : cong ? "Q = ΣL" : "Q = max(L)", "L: lưu lượng khói từng vùng, m³/h",
-                    string.Join(kq.Vung.Count == 1 || cong ? " + " : "; ", kq.Vung.ConvertAll(delegate(VungHk v) { return V(v.Q); }).ToArray()), V(kq.QTinh), "m³/h", kq.Vung.Count == 1 ? "" : "cách hiểu " + D + "D.7");
+                kq.So.ThemBuoc(N, "Q quạt" + (goDe ? " tính" : ""), (kq.Vung.Count == 1 ? "Q = L của vùng" : cong ? "Q = ΣL" : "Q = max(L)") + (ro > 0 ? " + Qr" : ""), "L: lưu lượng khói từng vùng, m³/h" + (ro > 0 ? "; Qr: khí rò qua van khói đóng, người dùng nhập" : ""),
+                    string.Join(kq.Vung.Count == 1 || cong ? " + " : "; ", kq.Vung.ConvertAll(delegate(VungHk v) { return V(v.Q); }).ToArray()) + (ro > 0 ? "; Qr = " + V(ro) : ""), V(kq.QTinh), "m³/h", kq.Vung.Count == 1 ? "" : "cách hiểu " + D + "D.7");
             if (goDe)
                 kq.So.ThemBuoc(N, "Q do người dùng nhập", "", "", "Q tính: " + (kq.Vung.Count == 0 ? "không có, chưa quét vùng" : V(kq.QTinh) + " m³/h"), V(qGo), "m³/h", "người dùng nhập");
 

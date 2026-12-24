@@ -15,6 +15,8 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 
 ## 2. Cách dùng trong AutoCAD
 1. Một bản vẽ có nhiều hệ thì gõ **Tên hệ** trước. Bấm **1 Quét mặt bằng** (`PCCC_TT_HUTKHOI`). Bấm vào trong từng phòng, xem diện tích ở dòng lệnh. Phòng hở hoặc nhận sai thì gõ `C`, chọn polyline kín.
+   Hành lang vòng quanh khối phòng được nhận thành nhiều đoạn: bấm vào từng đoạn còn trống, máy tự gộp thành một vùng. Có màn ngăn khói ở giữa thì vẽ polyline kín cho từng phần rồi gõ `C` để chọn, máy giữ nguyên ranh đã vẽ.
+   Vùng dài và hẹp mà ô Loại vùng đang để là phòng thì máy nhắc. Là hành lang thì đổi ô đó, công thức khác hẳn.
 2. Enter, rồi bấm điểm đặt quạt (hoặc trục hút). Phòng nằm trọn trong phòng khác, vd lõi thang giữa hầm, tự thành lỗ và được trừ diện tích.
 3. Xem ô của từng vùng trước hết: **Loại vùng, vật cháy**, **Cao từ sàn tới mép dưới lớp khói**, **Có sprinkler**. Ba ô này đổi Q nhiều nhất.
 4. Bấm **2 Đề xuất tuyến** (`PCCC_TT_HK_DEXUAT`): máy vẽ tim ống, miệng hút, nhãn cỡ.
@@ -46,6 +48,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_TEN` | Tên hệ | — | — | nhập; đổi tên = sang hệ khác | HK-01 | — |
 | `HK_GOP` | Nhiều vùng chung quạt | — | — | chọn, khi có từ hai vùng | Cộng: các vùng bật cùng lúc | cách hiểu `[C8]` |
 | `HK_Q` | Lưu lượng quạt gõ đè | Q | m³/h | nhập | trống = dùng Q tính | người dùng nhập |
+| `HK_QRO` | Khí rò qua van khói đóng | Qr | m³/h | nhập, cộng vào Q tính | 0 | người dùng nhập; công thức rò CHƯA CÓ NGUYÊN VĂN |
 | `HK_H` | Cột áp quạt chọn | H | Pa | nhập theo quạt đã chọn | trống = gợi ý bội 50 Pa | người dùng nhập |
 | `HK_LX` | Chiều dài không có trên mặt bằng | L | m | nhập: trục đứng trước và sau quạt | 5 | TẠM TÍNH, theo bảng mẫu |
 | `HK_NCX` | Số co 90° ở phần đó | — | cái | nhập | 1 | TẠM TÍNH, theo bảng mẫu |
@@ -55,7 +58,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_NVAN` | Số van chặn lửa trên tuyến | — | cái | nhập | 1 | bảng mẫu |
 | `HK_DPV` | Tổn thất một van | ΔP | Pa | catalogue | 30 | TẠM TÍNH, theo bảng mẫu |
 | `HK_MIENG` | Cỡ miệng hút | — | mm | nhập dạng 400x200 | trống = máy chọn theo vận tốc qua miệng | — |
-| `HK_CO` | Một cỡ cho cả tuyến | — | mm | nhập dạng 400x200; nhãn sửa tay vẫn hơn ô này | trống = máy chọn từng đoạn | — |
+| `HK_CO` | Một cỡ cho cả tuyến | — | mm | nhập dạng 400x200; nhãn sửa tay vẫn hơn ô này; ống xả theo cỡ đoạn vào quạt | trống = máy chọn từng đoạn | — |
 | `HK_V` | Vận tốc lớn nhất trong ống | V | m/s | nhập | 12 | quy ước |
 | `HK_CAO` | Cao ống lớn nhất | — | mm | nhập theo khoảng trống trên trần | 500 | quy ước |
 | `HK_EI` | Giới hạn chịu lửa của ống | EI | phút | chọn; chỉ in ra nhãn, bảng. Vùng là gara, hầm, chỗ để xe thì máy chọn EI 60 | EI 30 | `[C9]` |
