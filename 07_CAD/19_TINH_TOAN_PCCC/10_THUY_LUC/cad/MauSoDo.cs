@@ -307,6 +307,7 @@ namespace TKPCCC
                 }
                 m.SaveAs(TT_FileMau, DwgVersion.Current);
             }
+            ttMauDoc = ""; // vừa ghi file mẫu: lần TT_NapMau kế phải đọc lại, không dựa vào giờ ghi của file
         }
 
         /// Thay ký hiệu: định nghĩa PCCC_SD_<khoá> dựng ngay trong bản vẽ đang mở (sơ đồ đã vẽ đổi theo) rồi chép sang file mẫu.

@@ -406,7 +406,7 @@ if (Can 'sd') {
 $cuTs = $env:TKPCCC_TT_THAMSO; $env:TKPCCC_TT_THAMSO = ''
 [IO.File]::WriteAllText("$T\sd.json", '{"ops":[{"op":"so_do_chua_chay","cao_ong":4,"mai":"cap","z_noc":6,"buoc":4,"nhom":"2"}]}')
 [IO.File]::WriteAllText("$T\sd_loi.json", '{"ops":[{"op":"so_do_chua_chay","mai":"keo"}]}')
-$d19 = Chay 'sd' (@('THU_TT_DUNG', 'A', 'PCCC_TT_SDNL', '', '', '4', 'Khong', 'Keo', '', '5.5', '2', '', 'PCCC_TT_MAI', 'Hien', 'PCCC_SPEC', "$T\sd.json", 'THU_TT_DUNG', 'KIEMSODO',
+$d19 = Chay 'sd' (@('THU_TT_DUNG', 'A', 'PCCC_TT_SDNL', '', '', '4', 'Khong', 'Keo', '', '5.5', '', 'PCCC_TT_MAI', 'Hien', 'PCCC_SPEC', "$T\sd.json", 'THU_TT_DUNG', 'KIEMSODO',
   'PCCC_SPEC', "$T\sd_loi.json", 'PCCC_TT_SDNL', '', '', '', '', 'Phang', '', 'PCCC_TT_MAI', 'An'))
 $env:TKPCCC_TT_THAMSO = $cuTs
 $s = Dong $d19 'SDNL'; $m = Dong $d19 'MAI'; $sb = Dong $d19 'SODOBOM'; $sk = Dong $d19 'SODO'
