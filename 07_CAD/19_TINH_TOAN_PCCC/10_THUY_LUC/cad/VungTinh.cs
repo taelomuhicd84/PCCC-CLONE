@@ -372,8 +372,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // {nút, nút} hai mút đoạn thẳng nằm ngang dài nhất từ đầu h tới nút rẽ đầu tiên (dài bằng nhau thì lấy hết): ống nối ngay vào đầu có thể là khúc quặt ngang hoặc ống đứng.
+        // cuoi (nếu cần): nút dừng của từng phía, tức chỗ nhánh gắn vào ống chính (hoặc đầu cụt).
         // Đi quá 1 m mà ống to lên thì đã ra ống chính (nhánh nối vào cuối ống chính không có nút rẽ)
-        static List<int[]> DoanNgangDai(MangOng m, int h)
+        static List<int[]> DoanNgangDai(MangOng m, int h, List<int> cuoi = null)
         {
             List<int[]> kq = new List<int[]>(); double dai = 1e-3;
             foreach (int s0 in m.Nut[h].Ke)
@@ -390,6 +391,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (x * ux + y * uy <= 0 || Math.Abs(x * uy - y * ux) > LECH_SONG_SONG * l * lu) a = v;      // rẽ hướng: đoạn thẳng mới bắt đầu từ v
                     s = sk; v = w;
                 }
+                if (cuoi != null) cuoi.Add(v);
             }
             return kq;
         }
@@ -419,7 +421,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     List<int> le = dau.FindAll(delegate(int h) { return !coCap.Contains(h); });
                     double g = dai == null ? HuongTroi(m, le, new List<int[]>(), goc) : goc;      // theo ống của chính các nhánh 1 đầu: sảnh có nhánh quay ngang thì goc là hướng của sảnh
-                    foreach (int h in le) ds.Add(new double[] { m.Nut[h].X, m.Nut[h].Y, Math.Cos(g), Math.Sin(g), an / 2, h });
+                    foreach (int h in le)
+                    {
+                        // khoảng ± a_n/2 quanh đầu, phía ống chính chỉ tới nửa nhánh: vượt qua ống chính thì nhánh của phòng đối diện thành nhánh kề, a_d ra khoảng so le.
+                        // Nửa nhánh chứ không trọn nhánh: ống chính chéo thì chỗ gắn của hai nhánh đối diện lệch nhau
+                        double c = Math.Cos(g), s = Math.Sin(g), t0 = -an / 2, t1 = an / 2; List<int> cuoi = new List<int>(); DoanNgangDai(m, h, cuoi);
+                        foreach (int v in cuoi)
+                        {
+                            double t = (m.Nut[v].X - m.Nut[h].X) * c + (m.Nut[v].Y - m.Nut[h].Y) * s;
+                            if (m.Nut[v].Ke.Count < 2 || Math.Abs(t) < 0.1) continue;
+                            if (t < 0) t0 = Math.Max(t0, t / 2); else t1 = Math.Min(t1, t / 2);
+                        }
+                        double tg = (t0 + t1) / 2; ds.Add(new double[] { m.Nut[h].X + tg * c, m.Nut[h].Y + tg * s, c, s, (t1 - t0) / 2, h });
+                    }
                 }
                 foreach (double[] a in ds)
                 {
