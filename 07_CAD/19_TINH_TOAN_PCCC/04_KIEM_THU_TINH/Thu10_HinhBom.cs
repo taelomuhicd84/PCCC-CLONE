@@ -43,9 +43,11 @@ public class Thu10_HinhBom
         k.Dung("HB chỉ họng nước: một tuyến, không van báo động", s.Ra.Count == 1 && s.Ra[0].Dn == 65 && !s.Ra[0].BaoDong, Ra(s));
         Hinh(k, "chỉ họng nước", s, 0, 1);
 
+        k.Dung("HB ghi chú căn cứ bơm dự phòng, bơm bù áp", HinhBom.Tao(s).Chu.Exists(delegate(ChuBom c) { return c.Chu.Contains("H.3.1") && c.Chu.Contains("5.8.2"); }) && HinhBom.Tao(s).Chu.Exists(delegate(ChuBom c) { return c.Chu.Contains("5.7.4"); }));
+        k.Dung("HB ghi chú không lấn sang bảng bơm", HinhBom.Tao(s).Chu.TrueForAll(delegate(ChuBom c) { return c.Y > -120 || Hop(c).Right < HinhBom.X_BANG; }));
         BangKq b = HinhBom.Bang(s.Bom);
         k.Chu("HB bảng bơm", string.Join("|", b.Cot) + "/" + string.Join("|", b.Hang[0]) + "/" + b.Hang[1][0] + "|" + b.Hang[1][2] + "|" + b.Hang[1][3] + "/" + b.Hang[2][0] + "|" + b.Hang[2][2] + "|" + b.Hang[2][3],
-            "KÍ HIỆU|MÔ TẢ|LƯU LƯỢNG (l/s)|CỘT ÁP (mcn)/EP-01|Máy bơm động cơ điện (bơm chính)|65|85/DP-01|65|85/JP-01|2|95");
+            "KÍ HIỆU|MÔ TẢ|LƯU LƯỢNG (l/s)|CỘT ÁP (mcn)/EP-01|Máy bơm chữa cháy chính, động cơ điện|65|85/DP-01|65|85/JP-01|2|95");
     }
 
     static HinhBom Hinh(ThuKiem k, string ca, SoLieuBom s, int baoDong, int vanCong)

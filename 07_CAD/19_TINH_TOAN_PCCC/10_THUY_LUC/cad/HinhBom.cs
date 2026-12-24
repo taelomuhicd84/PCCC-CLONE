@@ -128,8 +128,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             BangKq t = new BangKq();
             t.Ten = "BƠM CHỮA CHÁY"; t.Cot = new string[] { "KÍ HIỆU", "MÔ TẢ", "LƯU LƯỢNG (l/s)", "CỘT ÁP (mcn)" };
             string q = SoVn.VietGon(b.Q, 2), h = SoVn.VietGon(b.H, 2);
-            t.Them(MucDat.ThongTin, "EP-01", "Máy bơm động cơ điện (bơm chính)", q, h);
-            t.Them(MucDat.ThongTin, "DP-01", "Máy bơm động cơ diesel (bơm dự phòng)", q, h);
+            t.Them(MucDat.ThongTin, "EP-01", "Máy bơm chữa cháy chính, động cơ điện", q, h);
+            t.Them(MucDat.ThongTin, "DP-01", "Máy bơm chữa cháy dự phòng, động cơ diesel", q, h);
             t.Them(MucDat.ThongTin, "JP-01", "Máy bơm bù áp", SoVn.VietGon(b.QBu, 2), SoVn.VietGon(b.HBu, 2));
             return t;
         }
@@ -228,6 +228,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gc.Add("DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9),");
             gc.Add("ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn DN100: kiểm lại.");
             gc.Add("DN đường xả, mồi nước, cấp nước bể, họng tiếp nước: trị số thường dùng, chưa tính: kiểm lại.");
+            gc.Add("Bơm dự phòng có lưu lượng, cột áp không nhỏ hơn bơm chính (QCVN 10:2025/BCA H.3.1; TCVN 7336:2021 5.8.2).");
+            gc.Add("Bơm dự phòng dùng động cơ đốt trong: cho phép một nguồn điện (QCVN 10:2025/BCA H.3.2).");
+            gc.Add("Trạm bơm có từ 02 máy bơm chữa cháy trở lên: ít nhất 2 đường ống hút (QCVN 10:2025/BCA H.3.1).");
+            gc.Add("Bơm bù áp kèm bình tích áp dung tích ít nhất 40 lít (TCVN 7336:2021 5.7.4).");
             h.Viet(0, -126, "Ghi chú:");
             for (int i = 0; i < gc.Count; i++) h.Viet(0, -131 - 4.5 * i, (i == 2 ? "  " : "- ") + gc[i]);
             return h;
