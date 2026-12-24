@@ -344,3 +344,6 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - 13:27–14:24 sửa đủ 43 điểm (workflow `wf_753bff6b-cde`, 5 agent sửa, 2 agent soát). Gộp: hai chỗ nối tay giữa nhóm nguồn và nhóm DN trong `DungDoThi.cs` (`Chay`, `ThanNhanh` bốn tham số). Lượt soát nêu 12 điểm (5 CHẶN): sửa 8, ghi nợ 4, lưu `review_dot_e/soat_sua_43.json`.
 - Lỗi chỉ lộ khi ghép: nét người dùng chọn "bỏ" (viền của chính ống) giành chữ DN của ống. Mỗi nhóm thử riêng đều đạt, bản ghép 3554 ca cũng đạt; người soát dựng ca đi hết đường mới thấy.
 - 14:31 gộp `origin/main` (`f21231a`, mã nhận vùng mới). Test tổng 14:35–14:49: sửa `thu_cad_tinh.ps1` (DLL thử ở `%TEMP%` không nạp được trên máy ADMIN, nay dùng `C:\TKPCCC_THU` như `chay_thu`) và rút phần đầu `TU_VUNG.md` dưới 1900 ký tự.
+- 15:05 người dùng cho phép ghép. Lưu 10 file `07_CAD` sửa dở từ 14/12 thành patch trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/` (áp thử vào HEAD: mười file khớp mã băm), trả về HEAD, ghép fast-forward `main` tới `c393fb8`, đẩy GitHub.
+- Dựng lại ba plugin, MCP, Hub, KeyGen từ `c393fb8` rồi thay vào gói (trước đó gói còn kèm mã `20_`). `thu_goi.ps1` GOI DAT. Sửa `thu_goi.ps1` (thư mục thử `C:\TKPCCC_THU`), thêm biến `TKPCCC_SONG` cho `thu_cad_tinh.ps1`: máy ADMIN đặt 1 để mỗi lúc chỉ một accoreconsole.
+- Gỡ chín worktree tạm và sáu nhánh `tl-*`, `ra-luat` đã gộp.
