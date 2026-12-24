@@ -336,3 +336,5 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - So hai cây: cây cũ và GitHub có đợt D (`7fd2345`, `0c41141`, `73f5d12`) và phép tính 16; cây mới trên đĩa dừng ở C4. Mã mới nhất là `origin/tinh-toan-pccc` (`a8416f6`).
 - Ghép `main` vào nhánh đó trong worktree ở ổ C, một chỗ xung đột (`19_TINH_TOAN_PCCC/CLAUDE.md`, lấy câu của `main`). Ba bộ thử nhẹ đạt, `thu_tinh_toan` 2747 ca.
 - Mở workflow `wf_279904ae-d61` (viết phần dở, soát mã 24/12, rà luật). Kết quả ghi ở mục kế khi xong.
+- Workflow xong (15 agent): nối đủ năm trường còn dở (`d3d79a6`, `2268aa4`, gộp `a644a82`), sửa thêm một lỗi có sẵn (khe hai nhánh đúng 6 m cho PB khác nhau khi xoay bản vẽ). Ba bộ thử nhẹ đạt, 2886 ca.
+- Soát mã 24/12: 49 phát hiện được xác nhận, ghi ở `review_dot_e/`, để đợt sửa kế. Rà luật: 84 đề xuất, 12 bị bác bỏ, đã lập báo cáo cho người dùng.
