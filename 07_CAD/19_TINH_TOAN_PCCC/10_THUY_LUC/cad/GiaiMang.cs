@@ -61,7 +61,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double[] distSrc, canSrc; int[] chaSrc; List<int> xaDan = new List<int>();
             List<int> dsXa;             // vùng tự động: các đầu xa nhất (để gọi đúng tên đầu lấy vùng)
             List<int> ungVien = new List<int>();
-            int chuaThu;                // vùng ứng viên chưa có kết quả để so (KetQuaMang.VungChuaThu)
+            int chuaThu, vungLoi;       // vùng ứng viên chưa có kết quả để so, trong đó vùng giải lỗi (KetQuaMang.VungChuaThu, VungLoi)
             // số lượt giải (vùng × tủ) cho một lần dò, và giới hạn số vùng khi phải giải mạng (mỗi lượt nặng hơn cách ½ Q nhiều lần): theo cỡ mạng, không theo đồng hồ, để cùng bản vẽ luôn thử cùng số vùng
             int luotThu = LUOT_THU, vungMang = int.MaxValue;
             bool hetGio;                // (c) dừng vì VungMs: không dò thêm vùng gọn
@@ -174,7 +174,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (string s in cb) Bao(s);
                     if (chon.Loi.Count == 0)
                     {
-                        chon.VungChuaThu = chuaThu;
+                        chon.VungChuaThu = chuaThu; chon.VungLoi = vungLoi;
                         if (hetGio) Bao("Chưa đối chiếu vùng gọn (các đầu gần nhau nhất): mạng lớn, tìm đầu bất lợi nhất đã hết giới hạn thời gian."); else chon.VungGon = TimVungGon(chon);
                     }
                 }
@@ -269,7 +269,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     xep = xep.Take(VUNG_LAI).Union(new int[] { q }).ToList(); giai(xep, long.MaxValue);
                     xep = xep.FindAll(ra.ContainsKey);
                 }
-                chuaThu = ds.Count - thu + soLoi; hetGio = thu < gioiHan;
+                chuaThu = ds.Count - thu + soLoi; vungLoi = soLoi; hetGio = thu < gioiHan;
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
                 if (thu < ds.Count) Bao("Tìm đầu bất lợi nhất: chỉ giải đủ " + thu + " vùng nặng nhất theo ước lượng trong " + ds.Count + " đầu cuối nhánh, đầu trên vòng (giới hạn " + gioiHan + " vùng, " + VungMs / 1000 + " giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.");
                 daGiaiVung.AddRange(ra);

@@ -86,7 +86,7 @@ public class Thu10_VungThat
         k.Dung("vùng (c) nhiều tủ: PB như giải đủ mọi tủ của vùng đó", kq.Loi.Count == 0 && soTu >= 5 && kt.N == kq.N && Math.Abs(kt.PB - kq.PB) < 1e-9 && kt.TuHong == kq.TuHong, Loi(kq) + " " + soTu + " tủ, " + kq.N + "/" + kt.N + " đầu, " + kq.PB + " / " + kt.PB);
         GiaiMang.VungMax = 1; try { kq = GiaiMang.Giai(b.m, Dv(60, 5)); } finally { GiaiMang.VungMax = 120; }
         // 32 đầu, (a) và (b) cùng một đầu ⇒ 31 vùng ứng viên của (c)
-        k.Dung("chưa thử: 31 ứng viên, giới hạn 1 vùng ⇒ 30", kq.VungChuaThu == 30, kq.VungChuaThu + "");
+        k.Dung("chưa thử: 31 ứng viên, giới hạn 1 vùng ⇒ 30, không vùng lỗi", kq.VungChuaThu == 30 && kq.VungLoi == 0, kq.VungChuaThu + ", lỗi " + kq.VungLoi);
         GiaiMang.VungMax = 0; try { kq = GiaiMang.Giai(b.m, Dv(60, 5)); } finally { GiaiMang.VungMax = 120; } k.Dung("chưa thử: giới hạn 0 vùng ⇒ 31", kq.VungChuaThu == 31, kq.VungChuaThu + "");
         kq = GiaiMang.Giai(b.m, Dv(60, 5)); k.Dung("chưa thử: giải hết ⇒ 0", kq.VungChuaThu == 0, kq.VungChuaThu + "");
         GiaiMang.VungMax = 1; try { kq = GiaiMang.Giai(b.m, Dv(60, 5)); } finally { GiaiMang.VungMax = 120; }
@@ -94,7 +94,7 @@ public class Thu10_VungThat
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;
         kq = GiaiMang.Giai(b.m, Dv(60, 5));
         // vùng lấy từ 16 đầu phía trái đều chứa đầu cuối nhánh của mình (ống chưa có DN); phía phải 16 đầu giải được
-        k.Dung("chưa thử: vùng không giải được cũng tính là chưa có kết quả", kq.VungChuaThu == 16, kq.VungChuaThu + "");
+        k.Dung("chưa thử: vùng không giải được cũng tính là chưa có kết quả", kq.VungChuaThu == 16 && kq.VungLoi == 16, kq.VungChuaThu + ", lỗi " + kq.VungLoi);
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));
     }
 

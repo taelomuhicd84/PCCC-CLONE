@@ -520,8 +520,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     false, true, "cách lấy vùng: C07 [KBT:23, 60]; vùng gọn: quy ước plugin, không phải điều khoản");
             if (kq.VungChuaThu > 0)
                 so.ThemKiem("K21 So đủ các vùng tính", "mọi vùng có thể bất lợi nhất đều đã tính và so", "còn " + kq.VungChuaThu +
-                    " vùng chưa có kết quả để so (hết giới hạn số vùng hoặc thời gian, hoặc vùng đó tính lỗi): PB, Qbom có thể chưa phải lớn nhất. Bấm Vùng…, khoanh vùng bất lợi nhất bằng đa giác rồi Tính lại",
-                    false, false, "bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin");
+                    " vùng chưa có kết quả để so (" + (kq.VungLoi > 0 ? kq.VungLoi + " vùng tính lỗi" : "hết giới hạn số vùng hoặc thời gian") + "): PB, Qbom có thể chưa phải lớn nhất. Bấm Vùng…, khoanh vùng bất lợi nhất bằng đa giác rồi Tính lại",
+                    false, kq.VungLoi == 0, "bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin");
             BomChon c = ChonBom(kq, dv);
             if (!double.IsNaN(dv.QBomChon) || !double.IsNaN(dv.HBomChon))
             {

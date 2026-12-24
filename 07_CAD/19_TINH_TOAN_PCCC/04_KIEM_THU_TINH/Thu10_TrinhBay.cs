@@ -277,7 +277,9 @@ public class Thu10_TrinhBay
         k.Dung("TB K20 vùng gọn: cảnh báo, nêu PB, Qbom hai vùng, chỉ để đối chiếu", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("PB " + SoVn.Viet(g.PB, 4)) && p.GiaTri.Contains("Qbom 27,500") && p.GiaTri.Contains("PB " + SoVn.Viet(kq.PB, 4)) && p.GiaTri.Contains("Qbom 26,000") && p.GiaTri.Contains("Chỉ để đối chiếu"), p == null ? "không có" : p.GiaTri);
         k.Chu("TB K20: cột áp bơm trong hồ sơ không đổi", Gia(Bang(kq, 2), "P_B"), SoVn.Viet(kq.PB, 4));
         kq.VungChuaThu = 35; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K21");
-        k.Dung("TB K21 còn vùng chưa so: KHÔNG ĐẠT, nêu số vùng và việc làm", p != null && p.Muc == MucDat.KhongDat && p.GiaTri.Contains("còn 35 vùng") && p.GiaTri.Contains("đa giác") && kq.So.KetLuan() == MucDat.KhongDat, p == null ? "không có" : p.GiaTri);
+        k.Dung("TB K21 hết giới hạn số vùng: chỉ CẢNH BÁO, nêu số vùng và việc làm", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("còn 35 vùng") && p.GiaTri.Contains("hết giới hạn") && p.GiaTri.Contains("đa giác") && kq.So.KetLuan() != MucDat.KhongDat, p == null ? "không có" : p.GiaTri);
+        kq.VungLoi = 2; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K21"); kq.VungLoi = 0;
+        k.Dung("TB K21 có vùng tính lỗi: KHÔNG ĐẠT", p != null && p.Muc == MucDat.KhongDat && p.GiaTri.Contains("còn 35 vùng") && p.GiaTri.Contains("2 vùng tính lỗi") && kq.So.KetLuan() == MucDat.KhongDat, p == null ? "không có" : p.GiaTri);
     }
 
     // áp lớn nhất theo H bơm chọn: các số điền tay như hợp đồng của KetQuaMang.HTinhMax

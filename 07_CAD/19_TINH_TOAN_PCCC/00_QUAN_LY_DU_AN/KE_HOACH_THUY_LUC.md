@@ -1158,7 +1158,7 @@ Vùng còn lại sau khi chọn:
 - `VungQ`: vùng cho Qbom lớn nhất khi TẬP đầu khác vùng PB (cùng tập đầu, hoặc hai Q lệch ≤ 1e-9 ⇒ null). Bơm, bể, bảng TỔNG lấy Q của vùng này; H lấy của vùng PB [KBT:58 "Qmax, Hmax"].
 - `VungGon` (K20, chỉ đối chiếu): đầu gốc = đầu lấy vùng và đầu có q nhỏ nhất của 3 vùng C07 có PB lớn nhất, tối đa 12 đầu gốc; vùng = các đầu GẦN NHẤT quanh đầu gốc đo thẳng trên mặt bằng
   (cách đều ⇒ đầu có đường ống về nguồn dài hơn trước), thêm dần tới khi đủ S và Q_yc. Không đòi hơn vùng C07 ⇒ null. Đa giác, chỉ họng, hoặc (c) dừng vì `VungMs` ⇒ không dò.
-- `VungChuaThu` (K21) = số ứng viên (c) chưa giải + số vùng giải lỗi. > 0 ⇒ KHÔNG ĐẠT: nhà nhiều đầu cuối nhánh hơn giới hạn phải khoanh đa giác vùng bất lợi, hoặc nâng `VungMax`.
+- `VungChuaThu` (K21) = số ứng viên (c) chưa giải + số vùng giải lỗi (`VungLoi`). Chỉ hết giới hạn ⇒ CẢNH BÁO, `VungLoi` > 0 ⇒ KHÔNG ĐẠT (người dùng chốt 24/12): nhà nhiều đầu cuối nhánh hơn giới hạn phải khoanh đa giác vùng bất lợi, hoặc nâng `VungMax`.
 Thuyết minh ghi "đầu chủ đạo: nút 1 (handle …), q1 = …, đầu khởi đầu vùng h0 = …".
 ```
 
@@ -1290,7 +1290,7 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K18 | Nước chữa cháy ngoài nhà (hiện khi thuộc diện hoặc đã nhập Q ngoài; D3) | không có mức đạt: câu `NhacNgoai` (cộng / KHÔNG cộng, Q = 0, giờ bể so H.1.3.3, cột áp tuyến ngoài nhà chưa tính) + dòng TỔNG | 2.3.1, 2.3.2, Bảng C.1; H.1.3.3 [PLH:101–106]; H.1.5.3 [PLH:128] | CẢNH BÁO |
 | K19 | ½ Q mỗi nửa vòng so với giải mạng (dạng b212, hoặc mạch họng riêng có vòng; D3) | áp SAU BƠM PB + PH (in đúng số đem so; giải mạng lấy tủ nặng nhất) và Q_CT (cùng tủ) ≥ 99 % giải mạng; PB + PH ≤ 1,5 lần (`TriSoTl.MANG_THIEU`, `MANG_DU`) | ½ Q: chốt 18/12 #14; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; `LoiMang` ⇒ THÔNG TIN |
 | K20 | Đối chiếu vùng gọn `VungGon` (chỉ hiện khi vùng gọn đòi hơn; 4.6) | PB và Qbom của vùng gọn ≤ của vùng C07 | vùng C07 [KBT:23, 60]; vùng gọn: quy ước plugin, không phải điều khoản | CẢNH BÁO; bơm giữ theo vùng C07 |
-| K21 | So đủ các vùng tính (chỉ hiện khi `VungChuaThu` > 0; 4.6) | `VungChuaThu` = 0 | bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin | KHÔNG ĐẠT |
+| K21 | So đủ các vùng tính (chỉ hiện khi `VungChuaThu` > 0; 4.6) | `VungChuaThu` = 0 | bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin | CẢNH BÁO; `VungLoi` > 0 ⇒ KHÔNG ĐẠT |
 | K22 | Bơm đã chọn (chỉ hiện khi nhập TL_BOM_Q hoặc TL_BOM_H) | Q ≥ Qbom; H ≥ PB_m (số cần in làm tròn LÊN: `TrinhBayTl.LenSo`) | B.3.8, B.3.9 | KHÔNG ĐẠT |
 | K23 | Bể đã chọn (chỉ hiện khi nhập TL_BE) | V ≥ W bể | B.3.15, B.3.16; H.2.9, H.1.3.3 | KHÔNG ĐẠT |
 

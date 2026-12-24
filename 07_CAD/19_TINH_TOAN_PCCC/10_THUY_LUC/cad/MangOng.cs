@@ -164,7 +164,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;
         public KetQuaMang VungQ;                                // vùng cho Qbom lớn nhất khi KHÁC vùng cho PB lớn nhất (bơm lấy Q của vùng này); null = cùng một vùng
         public KetQuaMang VungGon;                              // vùng gồm các đầu GẦN NHAU nhất quanh một đầu, đòi PB hoặc Qbom lớn hơn vùng lấy theo C07: chỉ để đối chiếu (K20); null = không có
-        public int VungChuaThu;                                 // số vùng ứng viên chưa kịp giải: > 0 ⇒ phép kiểm KHÔNG ĐẠT, không chỉ cảnh báo
+        public int VungChuaThu;                                 // số vùng ứng viên chưa có kết quả (chưa giải + giải lỗi): > 0 ⇒ phép kiểm K21
+        public int VungLoi;                                     // trong đó số vùng giải lỗi: > 0 ⇒ K21 KHÔNG ĐẠT; chỉ hết giới hạn ⇒ CẢNH BÁO (người dùng chốt 24/12)
         public double HTinhMax = double.NaN;                    // MPa: áp ở bơm dùng để tính áp lớn nhất tại đầu phun / tủ / bộ điều khiển = max(PB; H bơm chọn / 100)
         public string NhanhQbom = "";                           // "Q_CT + QVT" | "Q_yc + QHmin" (nhánh thắng của max, PB tieu-chuan N5)
         public double ApBoDieuKhien = double.NaN, ApHong = double.NaN;
