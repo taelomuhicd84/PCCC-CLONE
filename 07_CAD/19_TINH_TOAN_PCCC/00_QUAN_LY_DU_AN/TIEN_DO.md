@@ -5,10 +5,11 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
 **Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
-- XONG 25/12: khảo sát, chốt thiết kế. Chưa có mã C#, chưa có worktree.
+- XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
 - Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
 - Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
-- **VIỆC KẾ:** mục 6 của kế hoạch, từ bước 1: tạo worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`), chạy agent nền chung + agent tra nguồn; ba agent viết mã chạy sau 07:00 (cửa sổ 5 giờ reset).
+- **ĐANG CHẠY (04:50):** bước 2, workflow `ba-phep-tinh-nen-va-nguon` (run `wf_a4b7a00f-c1c`): viết + soát nền chung trong worktree; tra điều khoản, catalogue ra `12_KET_QUA/BA_PHEP_TINH/` (`NGUON_dieu_khoan.md`, `NGUON_catalogue.json`).
+- **VIỆC KẾ:** nền chung xong thì xem ảnh thử, commit gốc trên nhánh `tinh-3-phep`; sau 07:00 mở ba agent `cad-lap-trinh` (14, 17, 18), mỗi agent một worktree cắt từ gốc đó, đưa kèm hợp đồng hàm của nền; rồi bước 4, 5 mục 6 kế hoạch.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:
