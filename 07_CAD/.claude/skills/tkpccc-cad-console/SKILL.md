@@ -1,12 +1,10 @@
 ---
 name: tkpccc-cad-console
-description: Build và kiểm thử plugin AutoCAD của TKPCCC (07_CAD/05_NEN_TANG/cad/Lenh.cs) KHÔNG cần mở AutoCAD — biên dịch bằng csc.exe (C# 5), chạy kịch bản lệnh trong accoreconsole, đọc kết quả dòng lệnh, in bản vẽ ra PNG để xem bằng mắt. Dùng mỗi khi sửa/thêm lệnh PCCC_*, gặp lỗi plugin (eWrongDatabase, đếm sai, chữ lệch), cần chạy thử bản vẽ mẫu, hoặc người dùng nói "chạy thử plugin", "test CAD", "kiểm tra lệnh AutoCAD", kể cả khi AutoCAD đang mở trên máy.
-model: sonnet
-effort: medium
+description: Build và kiểm thử plugin AutoCAD của TKPCCC (07_CAD/05_NEN_TANG/cad/Lenh.cs và mã từng hạng mục ở 07_CAD/NN_*/cad/) KHÔNG cần mở AutoCAD — biên dịch bằng csc.exe (C# 5), chạy kịch bản lệnh trong accoreconsole, đọc kết quả dòng lệnh, in bản vẽ ra PNG để xem bằng mắt. Dùng mỗi khi sửa/thêm lệnh PCCC_*, gặp lỗi plugin (eWrongDatabase, đếm sai, chữ lệch), cần chạy thử bản vẽ mẫu, hoặc người dùng nói "chạy thử plugin", "test CAD", "kiểm tra lệnh AutoCAD", kể cả khi AutoCAD đang mở trên máy.
 ---
 
 # Kiểm thử plugin AutoCAD bằng accoreconsole
-Đây cũng là thẻ của MODULE CAD: `07_CAD/05_NEN_TANG/cad/Lenh.cs` (mọi lệnh `PCCC_*`), `07_CAD/build.bat`, `07_CAD/04_KIEM_THU/chay_thu.ps1`,
+Đây cũng là thẻ của MODULE CAD: `07_CAD/05_NEN_TANG/cad/Lenh.cs` (khởi động, `DS_LENH`, hàm dùng chung); lệnh của từng tính năng ở `NN_*/cad/` (bảng ở `07_CAD/README.md`); `07_CAD/build.bat`, `07_CAD/04_KIEM_THU/chay_thu.ps1`,
 `07_CAD/TKPCCC.bundle/PackageContents.xml`, `07_CAD/15_THU_VIEN_BLOCK/01_PCCC/PCCC_Blocks.dwg` + `block_alias.json` (người dùng sửa, có commit).
 
 **MCP CAD (làm 2026-11-10, ROADMAP Pha 6; khi VẼ thì dùng skill `tkpccc-ve-cad`):** AI ↔ `07_CAD/18_MCP/TKPCCC.Mcp.exe` (`07_CAD/06_VE_TU_DONG_AI/mcp/Mcp.cs`, C#, stdio)
@@ -21,12 +19,12 @@ Nhờ vậy kiểm thử được plugin mà không đụng AutoCAD người dù
 
 ## Làm nhanh
 - Kiểm thử hồi quy có sẵn (build ra thư mục tạm + kịch bản mẫu + kiểm số đếm):
-  `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` → phải ra `TAT CA DAT`.
+  `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` → không thêm lỗi so với lần chạy mới nhất ghi trong `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`.
 - Build vào bundle thật: `07_CAD\build.bat` (chạy được khi AutoCAD đang mở: đổi tên DLL cũ thành `*.dll.cu*` vì Windows cho đổi tên
   DLL đang nạp nhưng không cho ghi đè; người dùng tắt hẳn AutoCAD rồi mở lại để nạp bản mới).
 - Thử trên AutoCAD có giao diện (bảng `PCCC_BLOCK`, cầu nối + máy chủ MCP thật, `-PLOT`, `-PDFIMPORT`): `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\thu_gui.ps1`
   sau `07_CAD\build.bat`. Script tự mở một AutoCAD, tự tắt, dùng thư mục tạm; từ chối chạy khi đang có AutoCAD mở.
-- Mỗi thư mục số `07_CAD/05_NEN_TANG/` … `07_CAD/15_THU_VIEN_BLOCK/` là một hạng mục tính năng (bảng ở `07_CAD/README.md`; hạng mục riêng PCCC nằm trong nhóm `07_CAD/09_PCCC/NN_*/`): xử lý bản vẽ ở `NN_*/cad/`, mã giao diện nằm riêng ở `NN_*/ui/` (`TKPCCC.UI.dll`, tham chiếu `acmgd`); phần xử lý bản vẽ của nó ở `07_CAD/15_THU_VIEN_BLOCK/cad/Block.cs`.
+- Sửa tính năng nào vào thư mục nào: bảng ở `07_CAD/README.md`. Bảng `PCCC_BLOCK`: phần xử lý bản vẽ ở `07_CAD/15_THU_VIEN_BLOCK/cad/Block.cs`.
 - Xem bản vẽ kết quả bằng mắt: `powershell -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-cad-console\scripts\in_png.ps1 <ban_ve.dwg> <ra.png>`
   rồi đọc ảnh PNG (Read). Dùng để kiểm hình block, chữ căn giữa, bảng, màu layer — những thứ đọc dòng lệnh không thấy.
 
@@ -39,7 +37,8 @@ Nhờ vậy kiểm thử được plugin mà không đụng AutoCAD người dù
 
 ## Viết kịch bản .scr (dễ sai nhất)
 Mỗi dòng = một câu trả lời cho một dấu nhắc; dòng trống = Enter. Sai một dấu nhắc là các dòng sau lệch hết, console có thể quay vòng
-mãi ⇒ **luôn chạy với giới hạn thời gian** (`$p.WaitForExit(180000)`, quá giờ thì `Stop-Process`) và đọc log để tìm dấu nhắc lệch.
+mãi ⇒ **luôn chạy với giới hạn thời gian** (`$p.WaitForExit(180000)`, quá giờ thì `Stop-Process`), bật `07_CAD/04_KIEM_THU/canh_may.ps1` ngay sau khi tạo thư mục thử (câu lệnh ở đầu file),
+vì kịch bản kẹt ở chỗ hỏi điểm làm hết RAM trước khi hết giờ (sập máy 23/12), và đọc log để tìm dấu nhắc lệch. Mỗi lúc một accoreconsole trên cả máy.
 - `MINSERT`: tên, điểm, tỉ lệ X, **tỉ lệ Y (dòng trống = theo X)**, góc, số hàng, số cột, khoảng hàng, khoảng cột.
 - `TEXT` trong console kết thúc ngay sau 1 dòng chữ: KHÔNG thêm dòng trống (dòng trống sẽ lặp lại lệnh TEXT).
 - Chọn đối tượng: console không chọn được bằng toạ độ điểm (`Nothing Selected`); dùng `L` (đối tượng vừa tạo), `W x1,y1 x2,y2`, hoặc Enter
@@ -55,7 +54,7 @@ mãi ⇒ **luôn chạy với giới hạn thời gian** (`$p.WaitForExit(180000
   (thông báo cũng có thể chứa tên lệnh).
 - PowerShell không phân biệt hoa thường: `$a` đè `$A` — đặt tên biến khác hẳn nhau.
 
-## Bẫy API AutoCAD đã gặp (đã sửa trong Lenh.cs, đừng tái phạm)
+## Bẫy API AutoCAD đã gặp (đã sửa, đừng tái phạm)
 - Tạo đối tượng trong database phụ (thư viện block) mà `HostApplicationServices.WorkingDatabase` vẫn trỏ bản vẽ hiện hành ⇒ `eWrongDatabase`.
   Tạm đặt `WorkingDatabase = db` trong `try/finally`.
 - `DBText` căn giữa trong database phụ không tự `AdjustAlignment` ⇒ chữ lệch tâm. Dùng `MText` (`Attachment = MiddleCenter`).
@@ -65,5 +64,6 @@ mãi ⇒ **luôn chạy với giới hạn thời gian** (`$p.WaitForExit(180000
 - Font SHX (`txt.shx`) không có dấu tiếng Việt: chữ tiếng Việt dùng kiểu chữ TrueType (`PCCC_ARIAL`).
 
 ## Khi thêm lệnh mới
-Thêm `[CommandMethod]` bọc `Chay(...)`, khai báo trong `07_CAD/TKPCCC.bundle/PackageContents.xml`, thêm bước vào kịch bản và một dòng kiểm
-(`@('regex', 'mô tả')`) trong `07_CAD/04_KIEM_THU/chay_thu.ps1`, chạy lại đến khi `TAT CA DAT`.
+Thêm `[CommandMethod]` bọc `Chay(...)` ở đúng hạng mục, thêm một dòng `DS_LENH` trong `07_CAD/05_NEN_TANG/cad/Lenh.cs` (`PCCC_HELP`, ô tìm, phím tắt đọc mảng này),
+khai báo trong `07_CAD/TKPCCC.bundle/PackageContents.xml`, thêm bước vào kịch bản và một dòng kiểm
+(`@('regex', 'mô tả')`) trong `07_CAD/04_KIEM_THU/chay_thu.ps1`, ca mới phải đạt; cuối việc chạy cả bộ một lần, không thêm lỗi.

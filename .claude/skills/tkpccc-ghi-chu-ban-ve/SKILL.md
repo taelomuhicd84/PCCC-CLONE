@@ -50,6 +50,8 @@ trên tờ), `can_cu` (điều khoản), `ma` ("KN 2.1": ghi đè mã KN/ĐC + s
 | `cung` | `tam` (đầu mép bậc sát giếng thang), `den` (đầu mép bậc phía tường), `chieu` (1/-1, quay về phía chiếu nghỉ), `goc` (90) | cung vế thang: 1/4 tròn tô nhạt bán kính = bề rộng vế + đường bán kính; chiếu nghỉ phải chứa trọn cung, cánh cửa không quét vào (`01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md` bước 3) |
 | `chu` | `hop`, `vien` | ô chữ tự do: tiêu đề trang, ghi chú chung |
 
+Module CAD sẽ đọc cùng các mục này (ROADMAP Pha 6): cần thêm dữ liệu thì thêm trường, không đổi kiểu sẵn có.
+
 Màu `mau`: `do` = CHƯA ĐẠT · `cam` = CẦN XÁC NHẬN, thiếu số liệu, nghi vấn · `xanh` = thông tin, yêu cầu · `tim` = PA1 · `xanh_la` = PA2, giải pháp đạt · `den`.
 
 ## Quy tắc ghi (người dùng dặn 2026-11-02)
@@ -64,13 +66,8 @@ Màu `mau`: `do` = CHƯA ĐẠT · `cam` = CẦN XÁC NHẬN, thiếu số liệ
    `cua` (KHÔNG vẽ `cung` vế thang trừ khi người dùng bảo, 2026-11-06; chỉ note, xem `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`) ở mọi đầu vế giáp chiếu tầng, cho TẤT CẢ các tầng có thang (hầm, tầng 1, lửng, tầng điển hình, tầng thượng),
    không chỉ tầng điển hình. Ngoại lệ duy nhất: tầng nổi trên của nhà KHÔNG thuộc diện thẩm định có thang hở (mục "Checklist vẽ buồng thang" của `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`).
 4. Trang đầu có mục `chu`: "TƯ VẤN SƠ BỘ PCCC (ngày) – tham khảo, không phải kết luận thẩm định" hoặc "THẨM ĐỊNH SƠ BỘ PCCC (ngày)".
-5. Luôn chạy `ve --anh` rồi XEM ảnh, sửa tọa độ tới khi khung trùng hạng mục và chữ không đè nét chính của bản vẽ.
+5. Phiên chính (không phải agent nhận job) chạy `ve --anh` rồi XEM ảnh, sửa tọa độ tới khi khung trùng hạng mục và chữ không đè nét chính của bản vẽ.
 6. Chỉ dùng annotation, không vẽ vào nội dung trang (draw_*, insert_text), để người dùng sửa, xoá được. Ngoại lệ duy nhất: panel thẻ của `ve --the`.
-
-## Đường sang CAD qua MCP (sau này, ROADMAP Pha 6)
-`tuong`, `cua`, `net` là ĐỐI TƯỢNG CÓ NGHĨA (loại, giới hạn chịu lửa, phương án), không phải nét trang trí. Module CAD qua MCP sẽ đọc
-cùng các mục này, đổi tọa độ trang PDF sang mm bản vẽ bằng 2 điểm hiệu chỉnh, rồi vẽ bằng lệnh `PCCC_*`. Cần thêm dữ liệu cho CAD
-(vd `gioi_han_chiu_lua`, `rong_mm`) thì thêm trường vào mục, không đổi kiểu sẵn có.
 
 ## Giới hạn đã biết
 - Cỡ chữ ô callout ước lượng (thu tới 5 pt rồi kéo dài ô xuống): kiểm bằng ảnh.
@@ -81,9 +78,6 @@ cùng các mục này, đổi tọa độ trang PDF sang mm bản vẽ bằng 2 
   (máy khác không có thì dùng font sẵn của MuPDF, dấu có thể lệch); font được cắt gọn (`subset_fonts`) để file không phình.
 
 ## Tường quây buồng thang (người dùng dặn 2026-11-06, trong MỌI tình huống)
-Tường buồng thang vẽ cách mép bậc đầu tiên khoảng 900 mm (bằng bề rộng 1 vế, chừa chỗ đứng/mở cửa), KHÔNG sát bậc thang. Cửa EI ở đầu hai vế rộng ≈ 800 mm, mở VÀO buồng thang
-và cánh quét trong khoảng 900 mm đó, không chạm bậc. Trên bản vẽ A3 1:75 zoom 1,6: 900 mm ≈ 38 px; hành lang: đặt tường ở y ≈ 374 khi bậc đầu ở y ≈ 412.
-Đo khoảng bậc đầu trên từng bản vẽ trước khi đặt `tuong`/`cua`.
-Tường tính riêng từng vế (bậc đầu mỗi vế có thể khác cao độ, tường bậc thang); cửa EI phía có phòng mở ra sảnh đặt sát mép để cửa phòng không va. Chi tiết: `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md` mục "Vẽ tường quây buồng thang".
-Hầm, trệt, tầng nổi trên, thang máy (E30 hay khoang đệm 4.28): làm đúng mục "Checklist vẽ buồng thang" của `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md` (nguồn duy nhất, đã gom các bài 06/11 và 09/11; đọc TRƯỚC khi đặt tuong/cua).
+Trước khi đặt `tuong` hoặc `cua` cho buồng thang, đọc mục "Checklist vẽ buồng thang" và "Vẽ tường quây buồng thang" trong
+`01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md` (nguồn duy nhất, người dùng dặn 06/11, 09/11); đo bậc đầu từng vế trên từng bản vẽ.
 Cửa EI đề xuất cho phòng ở/căn hộ, KHÔNG cho WC: phóng to đọc nhãn phòng và cung cửa từng phòng trước khi khoanh (bài học trong 01_TRI_THUC/12_BAI_HOC_DU_AN/so-bo-thiet-ke.md).

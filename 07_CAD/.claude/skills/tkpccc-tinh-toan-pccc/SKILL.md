@@ -1,8 +1,6 @@
 ---
 name: tkpccc-tinh-toan-pccc
-description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D, phép tính 16 ắc quy báo cháy (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
-model: opus
-effort: high
+description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D, phép tính 16 ắc quy báo cháy (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán" / "làm tiếp tính toán thủy lực", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
 ---
 
 # Tính toán PCCC
@@ -16,24 +14,24 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
 3. Trị số quy chuẩn: chỉ lấy từ `19/03_DU_LIEU_TINH/*.json` (mỗi dòng có `nguon` + `nguyen_van`) hoặc file nguyên văn `01_TRI_THUC/` gốc; thiếu ⇒ "CHƯA CÓ NGUYÊN VĂN".
 
 ## Nơi viết mã
-- Worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`, có trên GitHub). Mất worktree: `git fetch origin; git worktree add 07_CAD/.claude/worktrees/tinh-toan-pccc tinh-toan-pccc` (máy khác: `git worktree repair`).
+- Viết trong worktree riêng, xem `git worktree list` trước khi tạo mới; đường dẫn và nhánh của từng máy ghi ở `19/00_QUAN_LY_DU_AN/TIEN_DO.md`. Mất worktree: `git fetch origin; git worktree add <đường dẫn> <nhánh của máy>`.
 - Sổ sách (`19/CLAUDE.md`, `19/README.md`, `19/00_QUAN_LY_DU_AN/` trừ `review_*/quet`, skill này) chỉ sửa ở CÂY CHÍNH.
 - `NN_*/cad/*.cs` ⇒ `TKPCCC.Cad.dll` (chỉ `acdbmgd` + `accoremgd`); `NN_*/ui/*.cs` ⇒ `TKPCCC.UI.dll` (DLL khác: thứ giao diện dùng phải `public`). C# 5. `build.bat` tự gom `??_*\??_*\cad|ui`: thêm phép tính = thêm
   thư mục, không sửa build (đừng đặt tên thư mục thử là `cad` hay `ui`).
 - Worktree đang bị review hoặc chạy test tổng ⇒ viết tiếp trong bản sao `git clone --shared` ở scratchpad, xong thì `git fetch <bản sao> <nhánh>` rồi merge.
 
 ## Test
-- Nhanh, chạy SONG SONG trong một lệnh (≈ 45 giây): `19/04_KIEM_THU_TINH/` `thu_tinh_toan.ps1 [-PhepTinh NN]` (lõi thuần), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1` (accoreconsole), `thu_trang.ps1` (trang giao diện thật ngoài AutoCAD, desktop ẩn).
-- Test tổng (≈ 8 phút, nền): `powershell -NoProfile -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-tinh-toan-pccc\scripts\test_tong.ps1 -W <worktree> -Log %TEMP%\tt_test_tong_<ngày> -Main <gốc repo cây chính>`
-  (máy còn dưới ~1,7 GB RAM trống: đặt `TKPCCC_RAM_MIN=0.5` trước, không thì `canh_may.ps1` tắt accoreconsole và ra hàng loạt LOI giả; build, `chay_thu` + `thu_mcp` song song, in dòng LOI và số đếm; `chay_thu` tự gọi ba script `thu_tinh_toan`, `thu_cad_tinh`, `thu_trang`). Trong lúc chờ không sửa file nào trong worktree.
+- Đang sửa: chỉ chạy script của phần vừa sửa (`19/CLAUDE.md`, mục Cách làm); sửa nhiều phần thì chạy cùng lúc được (≈ 45 giây) vì chỉ `thu_cad_tinh.ps1` mở accoreconsole: `19/04_KIEM_THU_TINH/` `thu_tinh_toan.ps1 [-PhepTinh NN]` (lõi thuần), `bien_dich_thu.ps1`, `thu_cad_tinh.ps1` (accoreconsole), `thu_trang.ps1` (trang giao diện thật ngoài AutoCAD, desktop ẩn).
+- Test tổng (chạy nền, hơn 8 phút vì hai bộ chạy lần lượt): `powershell -NoProfile -ExecutionPolicy Bypass -File 07_CAD\.claude\skills\tkpccc-tinh-toan-pccc\scripts\test_tong.ps1 -W <worktree> -Log %TEMP%\tt_test_tong_<ngày> -Main <gốc repo cây chính>`
+  (máy còn dưới ~1,7 GB RAM trống: đặt `TKPCCC_RAM_MIN=0.5` trước, không thì `canh_may.ps1` tắt accoreconsole và ra hàng loạt LOI giả; build, `chay_thu` rồi `thu_mcp` lần lượt, in dòng LOI và số đếm; `chay_thu` tự gọi ba script `thu_tinh_toan`, `thu_cad_tinh`, `thu_trang`). Trong lúc chờ không sửa file nào trong worktree.
 - Sửa giao diện ⇒ thêm `07_CAD\04_KIEM_THU\thu_gui.ps1` khi không có `acad.exe` nào mở; bước gọi MCP chập chờn, LOI thì chạy lại một lần.
 - Rồi ở cây chính `python -I 09_SCRIPTS/kiem_lien_ket.py`. Lỗi lạ: chạy cùng bộ ở `main` HEAD đối chứng; lỗi mới do mình ⇒ sửa tới khi đạt.
 - Sửa bộ giải thủy lực ⇒ thêm `bash 19/00_QUAN_LY_DU_AN/review_dot_d/quet/quet_het.sh` (63 bộ, ≈ 3,5 phút): mọi số "doi", "sai", "loi" phải bằng 0.
-- accoreconsole hết kịch bản mà còn dấu nhắc thì kêu bíp vô hạn, ăn hết RAM (sập một máy 23/12): mọi script tự gọi accoreconsole phải canh số luồng `taskhostw` như `thu_cad_tinh.ps1`.
+- accoreconsole hết kịch bản mà còn dấu nhắc thì kêu bíp vô hạn, ăn hết RAM (sập một máy 23/12): script mới tự gọi accoreconsole thì bật `07_CAD/04_KIEM_THU/canh_may.ps1` (cách gọi ở đầu file).
 
 ## Merge nhánh vào main (không chạm file dở của phiên khác)
 1. `git diff --cached` ở cây chính rỗng. Trong worktree: `git merge main` ⇒ test tổng trên kết quả merge.
-2. Đạt ⇒ ở cây chính: `git merge --ff-only tinh-toan-pccc` (chỉ cập nhật file của nhánh) ⇒ commit sổ sách bằng `git add` đúng đường dẫn ⇒ push `main` + nhánh.
+2. Đạt ⇒ ở cây chính: `git merge --ff-only <nhánh của máy>` (chỉ cập nhật file của nhánh) ⇒ commit sổ sách bằng `git add` đúng đường dẫn ⇒ push `main` + nhánh.
 3. Push `main` bị từ chối (phiên khác vừa push): `git merge origin/main`; file dở của phiên khác trùng file upstream sửa ⇒ `git diff -- <file> > patch`, `git checkout -- <file>`, merge, `git apply patch`. KHÔNG dùng stash (chung mọi phiên).
 4. Đóng gói cho người dùng = `07_CAD\build.bat` ở cây chính (gọi bằng đường dẫn đủ, AutoCAD đang mở vẫn được: DLL bị giữ thì đổi tên; người dùng phải tắt hẳn AutoCAD rồi mở lại). Kiểm gói: `scripts/thu_goi.ps1`. DLL trong bundle không commit. `TimDuLieu` đọc bản chép `Contents\tinh_toan` TRƯỚC repo ⇒ sửa tri thức xong phải build mới thấy trong AutoCAD.
 
@@ -77,6 +75,6 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - Commit phần mình trong file chung đang có phần dở của phiên khác: dựng blob (`git show HEAD:<f>` + hunk của mình), `git hash-object -w --path=<f>`, `git update-index --cacheinfo`.
 
 **Agent**
-- Phiên mở ở gốc repo không nạp `07_CAD/.claude/agents/*` ⇒ `general-purpose` (opus), mở đầu "Vai: agent `cad-lap-trinh` — đọc và theo `07_CAD/.claude/agents/cad-lap-trinh.md`, TRỪ bước 6"; dặn không sửa sổ sách, không commit, không stash.
+- Phiên mở ở gốc repo không nạp `07_CAD/.claude/agents/*` ⇒ `general-purpose` (opus), mở đầu "Vai: agent `cad-lap-trinh` — đọc và theo `07_CAD/.claude/agents/cad-lap-trinh.md`"; dặn không sửa sổ sách, không commit, không stash.
 - Review mốc: Workflow 3–4 góc Opus effort max, CHỈ đọc + chương trình thử trong `%TEMP%`, ghi `bao_cao.md` dần (429 thì không mất), kết quả qua schema, + 1 kiểm chứng đối kháng; phiên chính chạy test tổng. Lưu JSON + chương trình
   thử vào `00_QUAN_LY_DU_AN/review_*`. Chạm 429 ⇒ resume cùng run id.

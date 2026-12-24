@@ -38,6 +38,6 @@ Thẩm định, khảo sát, bảng đối chiếu…: phiên con làm đúng sk
 model ở frontmatter. Runbook chỉ thêm cấp, model theo vai, sổ và luật hạn mức. Đa số việc này là cấp 0–1.
 
 ## Không làm
-- Không thay phiên con bằng subagent / workflow (trừ cấp 4, mục 5); không tự làm phần việc của phiên con; không đọc mã, log, ảnh của phiên con.
+- Không thay phiên con bằng subagent / workflow (trừ cấp 4, mục 5, và trừ bước runbook ghi ultracode); không tự làm phần việc của phiên con; không đọc mã, log, ảnh của phiên con.
 - Không lách luật app: lượt do giờ hẹn đánh thức không mở phiên mới (mục 6 "Hạn mức"); không mở sẵn phiên chờ để né luật đó.
 - Không đọc cả `TIEN_DO.md` (chỉ khối đầu).

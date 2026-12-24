@@ -1,6 +1,6 @@
 ---
 name: tkpccc-thuy-luc
-description: Module thủy lực chữa cháy TCVN 7336 (sprinkler, họng nước) — lõi tính, tab web Thủy lực, xuất Excel mẫu MAU_THUY_LUC_7336.xlsx. Dùng khi sửa hoặc phát triển phần thủy lực, tính thủy lực, kiểm bảng tính Excel thủy lực, hoặc người dùng nói "thủy lực", "lưu lượng sprinkler", "bơm chữa cháy", "Excel thủy lực".
+description: Module thủy lực chữa cháy TCVN 7336 (sprinkler, họng nước) — lõi tính, tab web Thủy lực, xuất Excel mẫu MAU_THUY_LUC_7336.xlsx. Dùng khi sửa hoặc phát triển phần thủy lực, tính thủy lực, kiểm bảng tính Excel thủy lực, hoặc người dùng nói "thủy lực", "lưu lượng sprinkler", "bơm chữa cháy", "Excel thủy lực". Thủy lực trong AutoCAD (lệnh PCCC_TT_*, thư mục 19_TINH_TOAN_PCCC) là skill `tkpccc-tinh-toan-pccc`.
 model: opus
 effort: high
 ---
@@ -25,7 +25,7 @@ Phát triển module này: chỉ đọc file trong bảng dưới.
 - Tư duy tính theo Excel mẫu MỚI (người dùng cập nhật 2026-11-05; chi tiết `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md` mục "Khối dữ liệu thiết kế … MỚI"):
   Smin (Bảng 1) ≠ Stt (diện tích thực tế trên bản vẽ); Qtt = Stt × imin; ntt,tk đếm từ bản vẽ; Ω = Stt/ntt,tk (kết quả, ≤ 12 hoặc 9 m²);
   Qsp = Qmintt (chốt 05/11, Qtt chỉ tham chiếu); q1min = Ω × imin; q1 chỉnh được; P1 = (q1/K)². Đừng dùng cách cũ (n nhập, Ω = 12/9 cố định).
-- Đã đồng bộ `o_nhap.json` + script xuất với mẫu mới (05/11): khóa mới `S_tt` (H9); lõi cảnh báo Ω = Stt/n vượt 12/9 m².
+- Ô `S_tt` là H9; lõi cảnh báo khi Ω = Stt/n vượt 12 hoặc 9 m².
 
 ## Kiểm
 `npx vitest run 04_BACKEND/shared/test/thuy_luc.test.ts 04_BACKEND/shared/test/chon_so_dau.test.ts 04_BACKEND/test/thuy_luc.test.ts`. Xuất Excel hoàn thiện cần máy có Excel (COM).

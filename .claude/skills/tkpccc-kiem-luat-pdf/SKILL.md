@@ -21,7 +21,7 @@ Phát triển module này: chỉ đọc file trong bảng dưới. Thẩm địn
 
 ## Chạy
 `python -m pccc_checker run <pdf> --out <thư mục> [--pages auto|all|1-3,5] [--set height_pccc_m=24 --set function_group=F1.3]`
-với `cwd=06_THAM_DINH_PDF/` (hoặc `PYTHONPATH=thamdinh`) và `PYTHONIOENCODING=utf-8` → `findings.jsonl` (D/KD/XM), `<tên>_annotated.pdf`, `report.md`.
+với `cwd=06_THAM_DINH_PDF/` (hoặc `PYTHONPATH=06_THAM_DINH_PDF`) và `PYTHONIOENCODING=utf-8` → `findings.jsonl` (D/KD/XM), `<tên>_annotated.pdf`, `report.md`.
 
 ## Quy tắc
 - Sửa luật ở `06_THAM_DINH_PDF/rules/*.yaml` (check có sẵn) hoặc hàm `@register` trong `06_THAM_DINH_PDF/pccc_checker/rules/checks.py`; thêm ca kiểm vào

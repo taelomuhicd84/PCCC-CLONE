@@ -3,7 +3,7 @@
 Cây gốc ĐÁNH SỐ theo mẫu danh mục công việc `DA-GT-2026-01` (người dùng giao 2026-11-25): số đầu = thứ tự đọc, tên CHỮ HOA không dấu,
 mỗi số một mảng việc. Trong từng mảng giữ cấu trúc cũ (mã `src/` + `test/`, tri thức tách khỏi mã, kết quả công trình nằm riêng).
 Ở gốc chỉ còn file công cụ bắt buộc: `CLAUDE.md`, `README.md`, `.claude/`, `.mcp.json`, `package.json`, `vitest.config.ts`, `chay.bat`.
-Thêm/đổi/xoá thư mục thì **sửa file này**. Mảng mới: số kế tiếp (`13_...`), không chèn giữa. Tri thức, điều khoản xếp theo hạng mục `NN_TEN` (số chung cho 01 và 02);
+Thêm/đổi/xoá thư mục thì **sửa file này**. Mảng mới: số kế tiếp (`14_...`), không chèn giữa. Tri thức, điều khoản xếp theo hạng mục `NN_TEN` (số chung cho 01 và 02);
 GIỮ tên file khi chuyển hạng mục (bảng đối chiếu tra theo tên ở cột `tra_o`, `bang_doi_chieu.py` tìm đệ quy `**/`).
 
 ```
@@ -11,7 +11,7 @@ TKPCCC/
 ├─ CLAUDE.md · README.md   quy tắc cho Claude Code (đọc trước mọi phiên) · giới thiệu, cài đặt, cách dùng
 ├─ chay.bat                1 cú bấm: bật runner (ẩn) + mở web
 ├─ package.json            1 gói Node chung (tsx, vitest, exceljs, docx, marked), không workspaces · vitest.config.ts
-├─ .mcp.json               máy chủ MCP "cad" -> 07_CAD/bin/TKPCCC.Mcp.exe
+├─ .mcp.json               máy chủ MCP "cad" -> 07_CAD/18_MCP/TKPCCC.Mcp.exe
 ├─ .claude/
 │  ├─ launch.json            xem trước web trong Claude Code (runner cổng 8787)
 │  ├─ agents/                pccc-xay-dung (bảng KT), pccc-he-thong (bảng A, B), web-frontend, web-backend
@@ -83,7 +83,7 @@ TKPCCC/
 │  ├─ 05_NEN_TANG/ … 15_THU_VIEN_BLOCK/ MỖI SỐ MỘT HẠNG MỤC TÍNH NĂNG (26/11): 05 nền tảng · 06 vẽ tự động AI (spec, MCP) · 07 kiến trúc · 08 kích thước
 │  │                         · 09_PCCC/ nhóm PCCC (01 rải thiết bị · 02 báo cháy · 03 chữa cháy · 04 sơ đồ · 05 thống kê) · 10 tiện ích · 11 bản quyền
 │  │                         · 12 bot chat (5 mục con) · 13 YouTube · 14 Hub · 15 thư viện block (dùng chung Kiến trúc · Xây dựng · PCCC); trong mỗi mục cad/ -> TKPCCC.Cad.dll, ui/ -> TKPCCC.UI.dll
-│  ├─ build.bat · cai_dat.bat · bin/   build DLL + TKPCCC.Mcp.exe, Hub, KeyGen (bin/ không commit) · liên kết bundle cho AutoCAD tự nạp
+│  ├─ build.bat · cai_dat.bat · 16_HUB_CAI_DAT/ · 17_KEYGEN/ · 18_MCP/   build DLL + Hub, KeyGen, TKPCCC.Mcp.exe (ba thư mục này do build tạo, không commit) · liên kết bundle cho AutoCAD tự nạp
 │  └─ TKPCCC*.bundle/        gói AutoCAD tự nạp (DLL do build tạo; PCCC_Blocks.dwg, block_alias.json người dùng sửa)
 ├─ 08_BANG_TINH/thuy_luc/  EXCEL MẪU THỦY LỰC (chép từ SKILL-PCCC-NEW): MAU_THUY_LUC_7336.xlsx, o_nhap.json (bản đồ ô nhập), vi_du/
 ├─ 09_SCRIPTS/             xuat_thuy_luc_excel.py (sửa F106 theo B.2.10.12) · kiem_lien_ket.py · chen_hang_cuoi.ps1, hoan_thien_excel.ps1 (UTF-8 có BOM)
@@ -135,7 +135,7 @@ Web: tab Thẩm định PDF ─POST /api/tham-dinh─► 12_KET_QUA/<dự án>/t
 - Vật tư / thiết bị mới: 1 dòng trong `03_DU_LIEU/vat_tu.json` → `07_CAD\build.bat` → `PCCC_LIB` (tự thêm block mặc định cho mã mới).
 - Phép tính nghiệp vụ mới (ước khối lượng, thủy lực…): file mới trong `04_BACKEND/shared/src/` + test trong `04_BACKEND/shared/test/`.
 - API mới: route trong `04_BACKEND/src/server.ts`; xuất định dạng mới: `04_BACKEND/src/xuat_<định dạng>.ts`; engine AI mới: `04_BACKEND/src/engines/`.
-- Lệnh AutoCAD mới: `07_CAD/05_NEN_TANG/cad/Lenh.cs` (bọc `Chay(...)`), thêm dòng kiểm vào `07_CAD/04_KIEM_THU/chay_thu.ps1`, khai báo trong `PackageContents.xml`.
+- Lệnh AutoCAD mới: `[CommandMethod]` bọc `Chay(...)` ở `07_CAD/NN_*/cad/` của đúng hạng mục, một dòng `DS_LENH` trong `07_CAD/05_NEN_TANG/cad/Lenh.cs`, thêm dòng kiểm vào `07_CAD/04_KIEM_THU/chay_thu.ps1`, khai báo trong `PackageContents.xml`.
 - Quy chuẩn mới: nguyên văn vào `01_TRI_THUC/` (văn bản, bảng) hoặc `02_DIEU_KHOAN/` (điều khoản theo chuyên đề); nối vào bước trong `03_DU_LIEU/huong_dan.json`.
 - Luật thẩm định PDF mới: thêm vào `06_THAM_DINH_PDF/rules/qcvn06_2022_sd01_2023.yaml` (check có sẵn) hoặc hàm `@register` trong
   `06_THAM_DINH_PDF/pccc_checker/rules/checks.py`; thêm ca kiểm vào `06_THAM_DINH_PDF/test/`.

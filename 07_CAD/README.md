@@ -4,10 +4,10 @@ Plugin AutoCAD 2021, bot chat, YouTube và đường vẽ tự động qua MCP. 
 
 ## Cây thư mục (đánh số như gốc repo, người dùng giao 26/11)
 Số đầu = thứ tự đọc. `00`–`04` là quản lý, tri thức, luật, dữ liệu, kiểm thử; từ `05` trở đi **mỗi số là MỘT hạng mục tính năng** (sửa tính năng nào chỉ vào thư mục đó).
-Người dùng 26/11 (chiều): mọi hạng mục RIÊNG của PCCC gom vào nhóm `09_PCCC/` (mục con đánh số `01_`…`05_`), để sau thêm nhóm lĩnh vực khác (xây dựng, kiến trúc, LISP phụ trợ) thành `16_...` cùng kiểu; thư viện block `15_THU_VIEN_BLOCK` dùng chung cho mọi lĩnh vực (menu Kiến trúc · Xây dựng · PCCC); `07_KIEN_TRUC`, `08_KICH_THUOC`, `10_TIEN_ICH` là phần vẽ chung, không riêng PCCC.
+Người dùng 26/11 (chiều): mọi hạng mục RIÊNG của PCCC gom vào nhóm `09_PCCC/` (mục con đánh số `01_`…`06_`), để sau thêm nhóm lĩnh vực khác (xây dựng, kiến trúc, LISP phụ trợ) thành một nhóm `NN_<LINH_VUC>/NN_*` cùng kiểu; thư viện block `15_THU_VIEN_BLOCK` dùng chung cho mọi lĩnh vực (menu Kiến trúc · Xây dựng · PCCC); `07_KIEN_TRUC`, `08_KICH_THUOC`, `10_TIEN_ICH` là phần vẽ chung, không riêng PCCC.
 Trong một hạng mục của plugin PCCC: `cad/` -> `TKPCCC.Cad.dll` (xử lý bản vẽ, thử được trong accoreconsole, chỉ `acdbmgd` + `accoremgd`), `ui/` -> `TKPCCC.UI.dll` (giao diện, chỗ DUY NHẤT được tham chiếu `acmgd`).
-`build.bat` và bộ test tự gom mọi `NN_*\cad\*.cs`, `NN_*\ui\*.cs` và một cấp nhóm `NN_*\NN_*\cad`, `NN_*\NN_*\ui`: thêm tính năng = thêm thư mục số kế tiếp (`16_...`, hoặc `06_...` trong `09_PCCC/`), không chèn giữa, không sửa `build.bat`.
-Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partial class BotChat`), nên dời hàm giữa các hạng mục không phải sửa mã. Lệnh `[CommandMethod]` và danh sách `DS_LENH` vẫn gom ở `05_NEN_TANG/cad/Lenh.cs`.
+`build.bat` và bộ test tự gom mọi `NN_*\cad\*.cs`, `NN_*\ui\*.cs` và một cấp nhóm `NN_*\NN_*\cad`, `NN_*\NN_*\ui`: thêm tính năng = thêm thư mục số kế tiếp chưa dùng (16–20 đã dùng, 16–18 là thư mục build không commit; trong `09_PCCC/` thì sau `06_DAM`), không chèn giữa, không sửa `build.bat`.
+Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partial class BotChat`), nên dời hàm giữa các hạng mục không phải sửa mã. `[CommandMethod]` của từng lệnh đặt ở `NN_*/cad/` của hạng mục đó; `05_NEN_TANG/cad/Lenh.cs` chỉ giữ khởi động, `DS_LENH`, hàm dùng chung.
 ```
 07_CAD/
 ├─ CLAUDE.md · README.md · .mcp.json · .claude/   file công cụ bắt buộc ở gốc: luật riêng, bản đồ này, MCP "cad", agent + skill CAD
@@ -22,7 +22,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 03_DU_LIEU_VE/        ban_quyen/ (cau_hinh_ban_quyen.json, khoa_cong_khai.xml; khoá riêng KHÔNG ở repo) · ky_hieu/ (ky_hieu.json) · block/ · ong/ · bom/ · mau/ (chờ file người dùng)
 ├─ 04_KIEM_THU/          chay_thu.ps1 (plugin + PCCC_SPEC) · thu_mcp.ps1 · thu_hub.ps1 · thu_bot.ps1 + ThuBot.cs · thu_brave.ps1 + ThuBrave.cs · thu_ban_quyen.ps1 · thu_gui.ps1 (AutoCAD thật) · ThuBlockDong.cs · mau_kt.pdf + tao_pdf_mau.py
 │
-├─ 05_NEN_TANG/          khung plugin: cad/ Lenh.cs (khởi động, đăng ký mọi lệnh PCCC_*, DS_LENH, layer, đơn vị, hỏi mã) · DonVi.cs (đoán đơn vị bản vẽ theo cửa có cánh, 30/11) · CaiDat.cs (cai_dat.json: layer dây, dây theo thiết bị, kiểu dim)
+├─ 05_NEN_TANG/          khung plugin: cad/ Lenh.cs (khởi động, DS_LENH (danh sách mọi lệnh PCCC_*), layer, đơn vị, hỏi mã) · DonVi.cs (đoán đơn vị bản vẽ theo cửa có cánh, 30/11) · CaiDat.cs (cai_dat.json: layer dây, dây theo thiết bị, kiểu dim)
 │                        ui/ BangChinh.cs (palette PCCC, thanh biểu tượng, trang Cài đặt) · GiaoDien.cs (3 kiểu màu, widget) · PhanHe.cs (lưới thẻ Chữa cháy, Thống kê) · BangLenh.cs (PCCC_HELP, phím tắt) · KhoiDongUi.cs
 │                        chung/ HangDoi.cs (hàng đợi file: plugin + MCP + Hub + YouTube) · GiaoDienNho.cs (màu, chữ chung cho Bot chat, YouTube) · lisp/ TKPCCC.lsp · TKPCCC_BotChat.lsp · TKPCCC_YouTube.lsp (APPLOAD nạp DLL tương ứng, khỏi NETLOAD)
 ├─ 06_VE_TU_DONG_AI/     cad/ Spec.cs (PCCC_SPEC, MotOp, thao tác dat ong net tron chu kt xoa sua doc dem, pdf, anh) · Cau.cs (cầu nối hàng đợi) · mcp/ Mcp.cs -> 18_MCP/TKPCCC.Mcp.exe (cad_tt, cad_chay, cad_anh)
@@ -73,7 +73,7 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Nút ☰ đầu palette (menu phân hệ, thu gọn thanh dọc `ben_an`) | `05_NEN_TANG/ui/BangChinh.cs` (`DauTrang`, `MenuPhanHe`) |
 | Hub: thêm thành phần / nhóm mới (mục, cách kiểm, cách cài, trang tải), câu hỏi xác nhận, cửa sổ | `14_HUB/Hub.cs` (`DanhSach`, `SuaJson`, `ChayCli`, `CuaSoHub`); test `04_KIEM_THU/thu_hub.ps1` |
 | Đổi chỗ đặt hàng đợi | `05_NEN_TANG/chung/HangDoi.cs` hoặc biến môi trường `TKPCCC_CAD_HANG_DOI` |
-| Lệnh gõ tay `PCCC_*` | `05_NEN_TANG/cad/Lenh.cs` (xem skill `tkpccc-cad-console`) |
+| Lệnh gõ tay `PCCC_*` | `[CommandMethod]` ở `NN_*/cad/` của hạng mục + một dòng `DS_LENH` trong `05_NEN_TANG/cad/Lenh.cs` (xem skill `tkpccc-cad-console`) |
 | Tường, vách, cửa (`tuong`, `cua`, `kt_chuoi`; lệnh `PCCC_TRUC`, `PCCC_TUONG`, `PCCC_CUA`) | `07_KIEN_TRUC/cad/KienTruc.cs`; layer, dày, rộng cửa mặc định ở nhóm `kien_truc` của `03_DU_LIEU_VE/ky_hieu/ky_hieu.json`, chuẩn `01_TRI_THUC_VE/ve/quy_uoc.md` |
 | Dim tự động (`PCCC_ADIM`, `PCCC_CDIM`, lõi chuỗi dim của `kt_chuoi`) | `08_KICH_THUOC/cad/Dim.cs` |
 | Thêm vật tư, thiết bị | `03_DU_LIEU/vat_tu.json` ở GỐC repo (dùng chung với báo giá), rồi `build.bat`, `PCCC_LIB` |
@@ -122,7 +122,7 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\thu_gui.ps1` (không bắt buộc, chạy khi sửa giao diện hoặc cầu nối): tự mở một AutoCAD thật 1–2 phút rồi tự tắt, thử bảng `PCCC_BLOCK` và đường MCP thật. Chỉ chạy khi không có AutoCAD nào đang mở.
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1`: plugin + `PCCC_SPEC`, không cần mở AutoCAD.
 - `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\thu_mcp.ps1`: máy chủ MCP + hàng đợi + plugin, không cần mở AutoCAD.
-- Cả hai phải ra `TAT CA DAT`.
+- `chay_thu.ps1` không thêm lỗi so với lần chạy mới nhất ghi trong `TIEN_DO.md` của việc đó; `thu_mcp.ps1` ra `TAT CA DAT`.
 - `node 07_CAD\04_KIEM_THU\cong_vung.cjs` (từ gốc repo, ≈ 90 giây, không cần mở AutoCAD): cổng hồi quy đa giác nhận vùng gian phòng. So vùng máy với `04_KIEM_THU/cong_vung/dap_an.json` (nhóm `duyet` = đích người dùng duyệt, nhóm `chup` = ảnh chụp kết quả máy); mã thoát 1 khi IoU một vùng tụt quá 0,005, số vùng máy / vùng thừa tăng, ảnh chụp đổi, ca chưa lưu `iou`, hoặc accoreconsole không ra kết quả / kết quả lỗi / bị cắt. Chạy khi sửa lõi nhận vùng; thiếu DWG mẫu thì ca đó `BO QUA`. Cờ: `--tu_thu` (thử logic, không cần AutoCAD), `--ghi_iou` / `--ghi_chup` (ghi lại IoU đã đo / ảnh chụp vào đáp án, CHỈ sau khi người xem kết quả).
 
 ## Dùng

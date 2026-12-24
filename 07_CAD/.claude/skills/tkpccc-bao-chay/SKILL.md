@@ -49,7 +49,7 @@ Chạy lại thì đầu báo cũ KHÔNG tự mất: xoá đầu cũ theo handle
 Trần hở có dầm, mái kèo: đọc `01_TRI_THUC_VE/nhan_dang/dam_khoang.md` trước, dùng `rai_phong` với `loai_tran`.
 
 **Bước 4. Kiểm tiêu chuẩn.** Trị số nằm ở `../03_DU_LIEU/khoang_cach_rai.json` (chép TCVN 7568-14:2025), không viết theo trí nhớ. Mỗi dòng kết quả `rai` phải đạt cả bốn:
-`ho` = 0 (% diện tích hở) · `bx`, `by` ≤ bước tối đa · `tuong` nằm giữa mức tối thiểu và tối đa · `cheo` ≤ bán kính. Lúc viết skill (22/12): khói 10,2 m, tường 0,5–5,1 m, bán kính 7,2 m; nhiệt 7,2 m, tường 0,3–3,6 m, bán kính 5,1 m.
+`ho` = 0 (% diện tích hở) · `bx`, `by` ≤ bước tối đa · `tuong` nằm giữa mức tối thiểu và tối đa · `cheo` ≤ bán kính.
 `m2` trong kết quả `rai` là diện tích một đầu báo phải gánh, KHÔNG phải diện tích phòng (diện tích phòng lấy ở `doc` vùng).
 `rai_phong` chỉ trả `ho` = SỐ vùng hở, không có bảng từng vùng: muốn số từng phòng thì dùng `rai`. Vùng nào cũng phải có ít nhất một đầu; đầu nằm trong hộp kỹ thuật, trên đèn hoặc miệng gió thì nêu ra.
 Đọc vị trí, handle đầu báo (để làm bước 5, 6; tầng quá 40 đầu thì đọc từng `hop` nhỏ):
@@ -94,8 +94,7 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 | Hành lang, sảnh thiếu một khúc hoặc bị cắt chéo dọc một dải răng cưa | mây khoanh sửa đổi. Máy tự bỏ mây REVCLOUD (`dong`: `net_hinh … may=N`); mây vẽ tay hoặc nằm trong block co giãn lệch thì chưa nhận | xoá mây trên bản chép rồi chạy lại bước 1, hoặc vẽ tay khúc thiếu |
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
-| Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
-| Sân thượng, sân trong hở trời vẫn có vùng khi quét riêng một tầng | máy không biết phía trên có mái | xoá vùng, chạy lại bước 1 với `"hop_tren":[x1,y1,x2,y2]` = khung mặt bằng tầng ngay trên (chỉ đọc dấu X, không vẽ gì ở đó); nhiều tầng một lượt: `"hop":[[..],[..]]`, mỗi khung có tên mặt bằng ghi số tầng |
+| Vùng ở sân thượng, sân, lô gia, ban công hở trời | máy không biết phía trên có mái | xoá vùng, chạy lại bước 1 với `"hop_tren":[x1,y1,x2,y2]` = khung mặt bằng tầng ngay trên (chỉ đọc dấu X, không vẽ gì ở đó); nhiều tầng một lượt: `"hop":[[..],[..]]`, mỗi khung có tên mặt bằng ghi số tầng; không có mặt bằng tầng trên thì xem mái, có dấu X ở đó thì xoá tay |
 | Ô dấu X lớn không có vùng (`dong` có `bo_o_x_lon=`) | người dùng 23/12 "Không rải": quét một tầng, ô X không có thang thì không vùng | để vậy. Sảnh thông tầng trong nhà, trên có trần mà cần đầu báo: `vung_tu_dong` `p` giữa ô, ghi chú lắp ở đỉnh sảnh |
 | `khep_dai` > 0 | cầu dài hơn 6 m | soi từng cầu, nêu cho người dùng |
 | Vùng tràn ra ngoài nhà ở mặt kính | kính vẽ một nét, tường cong có ô cửa | vẽ tay theo mặt trong kính |

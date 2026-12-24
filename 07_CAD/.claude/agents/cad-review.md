@@ -1,6 +1,6 @@
 ---
 name: cad-review
-description: Agent REVIEW mã và kết quả việc CAD bằng Opus 5.6 effort max (người dùng dặn 2026-12-22, thay Fable 5.2 — 07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md) — đọc diff của một mốc do cad-lap-trinh (Opus) hoặc phiên chính viết, chạy lại bộ test, tìm lỗi logic, lỗi API AutoCAD, chỗ phạm luật của 07_CAD/CLAUDE.md, chỗ tài liệu nói khác mã. Chỉ đọc và chạy test, không sửa mã. Dùng MỘT lần cuối mỗi mốc (mỗi Bước), không dùng cho từng lần sửa nhỏ.
+description: Agent REVIEW mã và kết quả việc CAD bằng Opus 5.6 effort max (người dùng dặn 2026-12-22, thay Fable 5.2 — 07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md) — đọc diff của một mốc do cad-lap-trinh (Opus) hoặc phiên chính viết, đọc log test (chưa có log đạt của đúng mã đó thì chạy), tìm lỗi logic, lỗi API AutoCAD, chỗ phạm luật của 07_CAD/CLAUDE.md, chỗ tài liệu nói khác mã. Chỉ đọc và chạy test, không sửa mã. Dùng MỘT lần cuối mỗi mốc (mỗi Bước), không dùng cho từng lần sửa nhỏ.
 tools: Read, Grep, Glob, Bash, PowerShell, Write
 model: opus
 effort: max

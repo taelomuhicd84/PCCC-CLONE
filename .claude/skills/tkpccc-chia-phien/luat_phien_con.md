@@ -25,7 +25,7 @@ Nguồn: skill `tkpccc-chia-phien` (người dùng duyệt 02/12/2026); quy trì
 - PHẢN BIỆN: runbook, bước trước hay lời người dùng dẫn tới kết quả sai thì nói thẳng kèm bằng chứng (toạ độ, log, ảnh).
 - Lệnh chạy lâu (> 2 phút): chạy nền, ghi log vào thư mục bước, đọc bằng grep; không đọc nguyên log.
 - File lớn: grep tên hàm / tiêu đề rồi đọc theo đoạn. Không đọc cả `TIEN_DO.md`.
-- Repo nằm trong OneDrive: file vừa ghi có thể bị khoá vài giây ⇒ thử lại (cả sổ khi hai phiên cùng ghi).
+- Repo nằm trong thư mục đồng bộ (OneDrive hoặc Google Drive tuỳ máy): file vừa ghi có thể bị khoá vài giây ⇒ thử lại (cả sổ khi hai phiên cùng ghi).
 - Báo cáo tiếng Việt, ngắn, số liệu cụ thể, đường dẫn ảnh; chưa chạy / chưa đạt thì nói rõ.
 
 ## 3. Git và an toàn

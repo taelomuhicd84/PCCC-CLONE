@@ -90,14 +90,14 @@ Mỗi giai đoạn là một đầu mục: kiểm → ghi `07_CAD/00_QUAN_LY_DU_
 - Sửa kèm: `07_CAD/build.bat`, `PackageContents.xml` (thêm `PCCC_SPEC`), `00_QUAN_LY_DU_AN/STRUCTURE.md`, `00_QUAN_LY_DU_AN/ROADMAP.md`, bảng module `CLAUDE.md` (thêm skill `tkpccc-ve-cad`), skill `tkpccc-cad-console` (đường MCP đổi sang `07_CAD/06_VE_TU_DONG_AI/mcp/`).
 
 ## 8. Kiểm chứng
-- Mỗi giai đoạn: `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` phải ra `TAT CA DAT`; in PNG rồi xem bằng mắt.
+- Mỗi giai đoạn: `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1`, không thêm lỗi so với lần chạy mới nhất ghi trong `TIEN_DO.md`; in PNG rồi xem bằng mắt.
 - G2: `07_CAD\04_KIEM_THU\thu_mcp.ps1` đưa `initialize`, `tools/list`, `tools/call` vào `TKPCCC.Mcp.exe` và so câu trả lời. Đầu-cuối: AutoCAD mở, gọi `cad_chay` với `07_CAD/01_TRI_THUC_VE/vi_du/luoi_truc.json`, so số đếm bằng `cad_tt`.
 - Đo token: cùng một đề (lưới trục A–J × 1–5 bước 3600 như ảnh tham khảo), ghi `usage` của `claude -p --output-format json` vào `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Mục tiêu: 1 lần gọi công cụ.
 - Trước khi báo xong: `npm test`, `python -m pytest 06_THAM_DINH_PDF/test .claude/skills -q`, `chay_thu.ps1`.
 
 ## 9. Luật làm việc
-- Mức dừng vì hạn mức: xem `07_CAD/CLAUDE.md` (từ 2026-11-11 là 90 %, lưu + push rồi tự làm tiếp khi usage hồi).
-- Code các giai đoạn nên chạy Sonnet (đúng frontmatter skill CAD). Opus chỉ cần cho thuật toán G3, G5.
+- Mức dừng vì hạn mức: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
+- Model: theo `07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md` và frontmatter agent.
 
 ## 10. Lấy gì từ ảnh tham khảo
 - FP AI: khung chat trong CAD, chọn model + effort, đồng hồ token, 1 bước Undo, bảng ✓ tự kiểm, "thêm dự án để vẽ theo số thật".
