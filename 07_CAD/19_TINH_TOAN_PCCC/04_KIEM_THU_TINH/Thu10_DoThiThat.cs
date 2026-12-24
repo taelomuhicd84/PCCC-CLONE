@@ -11,6 +11,7 @@ public class Thu10_DoThiThat
     {
         ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); OngVuot(k); TrucDung(k); HaiTo(k); Nguon(k); NguonChu(k); TangRoi(k);
         LanTheoCuLy(k); NhanhCuoi(k); GocXien(k); ChuGiuaHaiOng(k); OngTrung(k); DauHoCoNhanh(k); MauQuaVan(k); HaiToRieng(k); KyHieuHaiTo(k); TuLungDoiLung(k); SuaDnTuNoi(k); KyHieuDoan(k); LanVaoNhanh(k); DaoThuTu(k);
+        SuaMotDoan(k); SuaDnGiuHinh(k); ChuHeKhac(k); ChuKhongOng(k); MuiNutTe(k); NhanhLanNguoc(k); SuaNgauNhien(k);
     }
 
     class B
@@ -752,5 +753,136 @@ public class Thu10_DoThiThat
             }
             k.Dung("DT ngẫu nhiên 400 mạng × 3: " + kieu + " ⇒ cùng đồ thị, cùng DN", loi == 0, loi + " khác" + dau);
         }
+    }
+
+    // ---------- sửa DN tay / XData chỉ đổi đúng đoạn được sửa ----------
+    static void Sua(DoanTho d, int dn) { d.DnGoc = d.Dn; d.NguonDnGoc = d.NguonDn; d.Dn = dn; d.NguonDn = "nhap"; }      // như PhienThuyLuc.ApDn
+    static void Xd(DoanTho d, int dn) { d.Dn = dn; d.NguonDn = "xdata"; }
+    static readonly double[] MOC = { 0, 5, 8, 11, 14, 17, 20 };
+    static B ChinhRoi()     // ống chính 6 LINE rời từng tê, 6 nhánh layer DN32
+    {
+        B b = new B(); for (int i = 0; i < 6; i++) b.Ong(0, MOC[i], 0, MOC[i + 1], 0, 0, "c|1|0"); for (int i = 1; i < 7; i++) { b.Ong(0, MOC[i], 0, MOC[i], 6, 32, "n|3|0"); b.Dau(MOC[i], 3); b.Dau(MOC[i], 6); }
+        b.dq.Nguon = new double[] { 0, 0, 0 }; return b;
+    }
+    static string DnChinh(MangOng m) { string s = ""; for (int i = 0; i < 6; i++) s += (i > 0 ? "/" : "") + Dn(m, 0.5 * (MOC[i] + MOC[i + 1]), 0); return s; }
+
+    static void SuaMotDoan(ThuKiem k)
+    {
+        Func<MangOng, string> ta = m => DnChinh(m) + " " + Co(m, "đa số");
+        B b = ChinhRoi(); b.Chu(2.5, 0.3, 0, 65); Sua(b.dq.Doan[0], 100);
+        k.Chu("DT-15 sửa tay đoạn đang mang chữ DN65 thành 100 ⇒ năm đoạn kia giữ DN65", MoiThuTu(b, ta), "100/65/65/65/65/65 False");
+        b = ChinhRoi(); b.Chu(2.5, 0.3, 0, 65); Xd(b.dq.Doan[0], 80);
+        k.Chu("DT-15 XData 80 cho đoạn đang mang chữ DN65 ⇒ năm đoạn kia giữ DN65", MoiThuTu(b, ta), "80/65/65/65/65/65 False");
+        // chữ DN65 cách đầu xa đoạn nó 2,5 m, chữ DN100 1,5 m ⇒ ranh giới ở x = 11
+        b = ChinhRoi(); b.Chu(2.5, 0.3, 0, 65); b.Chu(18.5, 0.3, 0, 100); k.Chu("DT-15 hai chữ, chưa sửa", MoiThuTu(b, ta), "65/65/65/100/100/100 False");
+        Sua(b.dq.Doan[0], 80); k.Chu("DT-15 hai chữ, sửa đoạn đầu thành 80 ⇒ chữ DN65 vẫn lan như trước", MoiThuTu(b, ta), "80/65/65/100/100/100 False");
+        b = ChinhRoi(); b.Chu(2.5, 0.3, 0, 65); b.Chu(18.5, 0.3, 0, 100); Sua(b.dq.Doan[1], 125);
+        k.Chu("DT-15 sửa đoạn không chữ nằm giữa đường lan ⇒ các đoạn sau như chưa sửa", MoiThuTu(b, ta), "65/125/65/100/100/100 False");
+        b = ChinhRoi(); b.dq.Doan.RemoveAll(d => d.X1 == 20); b.dq.Dau.RemoveAll(d => d.X == 20); Sua(b.dq.Doan[0], 100); k.Chu("DT-15 bản vẽ không ghi cỡ ống chính, nhập một đoạn ⇒ đoạn thiếu vẫn lấy theo số nhập, có báo", MoiThuTu(b, ta), "100/100/100/100/100/100 True");
+        // cỡ đoán ở nhánh cuối: sửa ống chính thì câu báo còn, sửa chính nhánh thì hết
+        Func<MangOng, string> lan = m => Dn(m, 38, 0) + "/" + Dn(m, 40, 2) + "/" + Dn(m, 40, 11) + " " + ChoLan(m);
+        b = NhaLan(true, 0, 0); Sua(b.dq.Doan[0], 65); k.Chu("DT-15 sửa ống chính, nhánh cuối chung polyline vẫn mang cỡ đoán ⇒ còn báo", MoiThuTu(b, lan), "65/100/100 (40; 0)");
+        b = NhaLan(true, 0, 0); Sua(b.dq.Doan[1], 25); k.Chu("DT-15 nhập cỡ cho nhánh cuối ⇒ hết báo", MoiThuTu(b, lan), "100/25/25 không báo");
+        b = new B(); b.Ong(0, 0, 0, 10, 0, 0, "v|7|0"); Sua(b.Ong(0, 10, 0, 10, 6, 0, "v|7|0"), 40); b.Dau(10, 3); b.Dau(10, 6); b.Chu(2, 0.3, 0, 80);
+        k.Chu("DT-15 nhập cỡ cho nhánh qua góc ⇒ hết báo lan qua góc", MoiThuTu(b, m => Dn(m, 5, 0) + "/" + Dn(m, 10, 1) + " " + Co(m, "qua góc")), "80/40 False");
+        // XData làm chữ của chính ống đó sang ống bên cạnh: không quyết được, phải báo
+        b = new B(); Xd(b.Ong(0, 0, 0, 20, 0, 0, "a"), 65); b.Ong(0, 0, 0.6, 20, 0.6, 0, "b"); b.Chu(5, 0.2, 0, 100);
+        k.Chu("DT-15 chữ DN100 sát ống XData DN65, máy gán cho ống cách xa hơn ⇒ báo toạ độ", MoiThuTu(b, m => Dn(m, 5, 0) + " " + Co(m, "XData") + Co(m, "(5; 0,2)")), "65 TrueTrue");
+    }
+
+    static void SuaDnGiuHinh(ThuKiem k)
+    {
+        // gộp tờ: tờ họng vẽ lại ống chính lệch 0,25 m, tủ rẽ từ đó
+        B b = new B(0, 0); DoanTho d = b.Ong(0, 0, 0, 25, 0, 100, "s"); b.Ong(0, 10, 0, 10, 8, 32, "n"); b.Dau(0, 10, 4); b.Dau(0, 10, 8); b.Ong(1, 0, 0.25, 25, 0.25, 100, "h"); b.Ong(1, 15, 0.25, 15, -5, 50, "t"); b.Tu(1, 15, -5); b.dq.Nguon = new double[] { 0, 0, 0 };
+        Func<MangOng, string> tu = m => Dn(m, 5, 0) + " " + SoTp(m, LoaiNut.Hong) + " " + m.NutNguonHong.Count;
+        k.Chu("DT-16 hai tờ một tầng, chưa sửa", MoiThuTu(b, tu), "100 1 0"); Sua(d, 65); k.Chu("DT-16 sửa ống chính 100 thành 65 ⇒ hai tờ vẫn gộp, tủ vẫn chung mạng", MoiThuTu(b, tu), "65 1 0");
+        // chữ thập: ống nối DN80 cắt ống DN100
+        b = new B(); b.Ong(0, 0, 25, 0, 100); b.Ong(0, 10, 25, 10, 100); d = b.Ong(12, 0, 12, 20, 80); b.Dau(12, 20); foreach (int x in new int[] { 15, 18, 21 }) { b.Ong(x, 10, x, 14, 32); b.Dau(x, 14); } b.dq.Nguon = new double[] { 0, 0, 0 };
+        Func<MangOng, string> thap = m => Dn(m, 12, 5) + " " + SoTp(m, LoaiNut.DauPhun) + " " + Co(m, "vượt qua");
+        k.Chu("DT-16 ống nối DN80 cắt ống DN100, chưa sửa", MoiThuTu(b, thap), "80 4 False"); Sua(d, 50); k.Chu("DT-16 sửa ống nối 80 thành 50 ⇒ vẫn nối tại chỗ cắt", MoiThuTu(b, thap), "50 4 False");
+        // chữ không nhảy sang ống bên cạnh
+        b = new B(); d = b.Ong(0, 0, 0, 22, 0, 0, "a|1|0"); b.Ong(0, 0, 0.7, 22, 0.7, 0, "b|2|0"); b.Chu(6, 0.25, 0, 100); b.Chu(17, 0.9, 0, 50); foreach (int x in new int[] { 4, 8, 12 }) { b.Ong(0, x, 0.7, x, 6, 32, "n"); b.Dau(x, 6); }
+        Func<MangOng, string> hai = m => Dn(m, 5, 0) + " " + Dn(m, 2, 0.7) + "/" + Dn(m, 10, 0.7) + "/" + Dn(m, 20, 0.7);
+        k.Chu("DT-16 hai ống song song cách 0,7 m, chưa sửa", MoiThuTu(b, hai), "100 50/50/50"); Sua(d, 65); k.Chu("DT-16 sửa ống y = 0 ⇒ chữ DN100 của nó không sang ống y = 0,7", MoiThuTu(b, hai), "65 50/50/50");
+        // trục DN125 hai tầng, tầng ba chỉ có ống xả DN32 lệch 0,1 m: sửa trục còn 40 không được ghép với ống xả
+        b = new B(0, 3, 6); for (int t = 0; t < 3; t++) { b.Ong(t, 0, t == 2 ? 0.1 : 0, 5, t == 2 ? 0.1 : 0, t == 2 ? 32 : 125, "a" + t); b.Dung(t, 5, t == 2 ? 0.1 : 0, 0.09); b.dq.OngDung[t].Dn = t == 2 ? 32 : 125; }
+        string goc = string.Join(" ", CapDung(b.Mang()).ToArray()); for (int t = 0; t < 2; t++) { b.dq.OngDung[t].DnGoc = 125; b.dq.OngDung[t].Dn = 40; }
+        k.Chu("DT-16 sửa DN trục đứng ⇒ không ghép thêm với trục khác cỡ", goc + " | " + string.Join(" ", CapDung(b.Mang()).ToArray()), "0>0 | 0>0");
+    }
+
+    static void Ngoai(B b, int tang, double x1, double y1, double x2, double y2) { DoanTho d = b.Ong(tang, x1, y1, x2, y2, 0, "ngoai"); b.dq.Doan.Remove(d); b.dq.DoanNgoai.Add(d); }
+
+    static void ChuHeKhac(ThuKiem k)
+    {
+        // ống chính y = 0 chữ DN65; ống hệ khác y = yo có chữ DN dn tại (12,5; yc)
+        Func<double, double, int, B> nha = delegate(double yo, double yc, int dn) { B c = ChinhRoi(); c.Chu(2.5, 0.3, 0, 65); Ngoai(c, 0, 0, yo, 25, yo); c.Chu(12.5, yc, 0, dn); return c; };
+        Func<MangOng, string> ta = m => DnChinh(m) + " " + Co(m, "hệ khác") + Co(m, "(12,5; -0,65)") + Co(m, "không gán cho ống nào");
+        foreach (int dn in new int[] { 150, 80 }) k.Chu("DT-17 chữ DN" + dn + " của ống hệ khác sát ống đó hơn ⇒ không gán cho mạng, báo toạ độ", MoiThuTu(nha(-0.9, -0.65, dn), ta), "65/65/65/65/65/65 TrueTrueFalse");
+        k.Chu("DT-17 chữ sát ống của mạng hơn ⇒ vẫn của mạng", MoiThuTu(nha(-0.9, -0.3, 50), ta), "65/65/50/50/50/50 FalseFalseFalse");
+        k.Chu("DT-17 chữ cách đều ống mạng và ống hệ khác ⇒ không dùng, báo", MoiThuTu(nha(-0.6, -0.3, 150), m => DnChinh(m) + " " + Co(m, "giữa hai ống") + Co(m, "(12,5; -0,3)")), "65/65/65/65/65/65 TrueTrue");
+        B b = nha(-0.9, -0.65, 150); b.dq.Chu[1].Goc = DOC; k.Chu("DT-17 chữ không song song với ống nào ⇒ báo không gán", MoiThuTu(b, ta), "65/65/65/65/65/65 FalseTrueTrue");
+        // hai tờ một tầng: ống hệ khác và chữ của nó nằm ở tờ phụ
+        b = new B(0, 0); b.Ong(0, 0, 0, 20, 0, 0, "s"); b.Dau(0, 20, 0); b.Chu(0, 3, 0.3, 0, 65); b.Ong(1, 0, 0, 20, 0, 0, "s"); Ngoai(b, 1, 0, -0.9, 20, -0.9); b.Chu(1, 12, -0.65, 0, 150); b.dq.Nguon = new double[] { 0, 0, 0 };
+        k.Chu("DT-17 ống hệ khác ở tờ gộp vào ⇒ vẫn tranh được chữ", MoiThuTu(b, m => Dn(m, 5, 0) + " " + Co(m, "hệ khác")), "65 True");
+        // chữ của ống hệ khác đứng cạnh ống đứng: không thành cỡ trục
+        b = new B(0, 3); for (int t = 0; t < 2; t++) { b.Dung(t, 0, 0, 0.09); b.Ong(t, 0, 0, 0, -9, 80, "a"); } Ngoai(b, 0, 0.6, 0.9, 9, 0.9); b.Chu(0.9, 0.4, 0, 150);
+        k.Chu("DT-17 chữ của ống hệ khác cạnh ống đứng ⇒ trục không lấy", MoiThuTu(b, delegate(MangOng m) { DoanMang d = m.Doan.Find(delegate(DoanMang o) { return o.OngDung; }); return d.Dn + d.NguonDn; }), "80lan");
+    }
+
+    static void ChuKhongOng(ThuKiem k)
+    {
+        const string CAU = "không gán cho ống nào";
+        // ống chính dọc x = 0, nhánh ngang; chữ DN65 cách ống 0,45 m viết ngang
+        Func<double, B> doc = delegate(double goc) { B c = new B(); c.Ong(0, 0, 0, 0, 19, 0, "o|1|0"); for (int i = 0; i < 5; i++) { c.Ong(0, 0, 4 + 3.5 * i, 11, 4 + 3.5 * i, 32, "n"); c.Dau(11, 4 + 3.5 * i); } c.Chu(-0.3, 2, DOC, 100); c.Chu(-0.45, 9.2, goc, 65); c.dq.Nguon = new double[] { 0, 0, 0 }; return c; };
+        Func<MangOng, string> ta = m => Dn(m, 0, 1) + "/" + Dn(m, 0, 18) + " " + Co(m, "1 chữ DN " + CAU) + Co(m, "DN65 (-0,45; 9,2)");
+        k.Chu("DT-18 chữ viết dọc theo ống ⇒ nhận, không báo", MoiThuTu(doc(DOC), ta), "100/65 FalseFalse");
+        k.Chu("DT-18 chữ viết ngang cạnh ống dọc ⇒ báo số chữ, cỡ, toạ độ", MoiThuTu(doc(0), ta), "100/100 TrueTrue");
+        foreach (double y in new double[] { 0.9, 0.97, 1.9, 2.1 })
+        {
+            B b = ChinhRoi(); b.Chu(2.5, 0.3, 0, 100); b.Chu(9.5, -y, 0, 65);
+            k.Chu("DT-18 chữ DN65 cách ống " + y + " m", MoiThuTu(b, m => Dn(m, 18, 0) + " " + Co(m, CAU)), y < 0.95 ? "65 False" : y < 2 ? "100 True" : "100 False");
+        }
+        B a = ChinhRoi(); a.Chu(2.5, 0.3, 0, 100); a.Chu(9.5, -1.2, 0, 100); k.Chu("DT-18 chữ không gán mà ống gần nhất đã đúng cỡ đó ⇒ không báo", MoiThuTu(a, m => Dn(m, 18, 0) + " " + Co(m, CAU)), "100 False");
+        a = new B(); a.Ong(0, 0, 10, 0, 0); a.Ong(0, 1.8, 10, 1.8, 0); a.Chu(5, 0.9, 0, 50); k.Chu("DT-18 chữ cách 0,9 m giữa hai ống ⇒ không đoán, có báo", MoiThuTu(a, m => Dn(m, 5, 0) + "/" + Dn(m, 5, 1.8) + " " + (Co(m, CAU) || Co(m, "giữa hai ống"))), "0/0 True");
+        a = new B(0, 3); for (int t = 0; t < 2; t++) { a.Dung(t, 0, 0, 0.09); a.Ong(t, 0, 0, 0, -9, 80, "a"); } a.Chu(0.5, 0.5, 0, 65);
+        k.Chu("DT-18 chữ đã dùng làm cỡ ống đứng ⇒ không báo", MoiThuTu(a, m => m.Doan.Find(delegate(DoanMang o) { return o.OngDung; }).Dn + " " + Co(m, CAU)), "65 False");
+    }
+
+    static void MuiNutTe(ThuKiem k)
+    {
+        // chữ ở đầu mũi chỉ (không hướng) bắt đúng nút tê; ống chính và nhánh cùng kiểu nét, không cỡ ở layer. dai: ống chính đi quá nhánh cuối 1 m, hoặc hết đúng ở nhánh cuối
+        Func<double, bool, bool, B> nha = delegate(double dai, bool chuNhanh, bool chuTe) { B c = new B(); c.Ong(0, 0, 0, dai, 0, 0, "v|7|0"); for (int i = 0; i < 7; i++) { double x = 3 + 3.5 * i; c.Ong(0, x, 0, x, 6, 0, "v|7|0"); c.Dau(x, 3); c.Dau(x, 6); if (chuNhanh && (chuTe || i != 1)) c.Chu(x, 4.1, double.NaN, 32); } c.dq.Nguon = new double[] { 0, 0, 0 }; return c; };
+        Func<MangOng, string> ta = m => Dn(m, 1, 0) + "/" + Dn(m, 23, 0) + " " + Dn(m, 6.5, 1) + "/" + Dn(m, 24, 1) + " " + Co(m, "giữa hai ống") + Co(m, "chỗ ống rẽ");
+        foreach (double dai in new double[] { 25, 24 }) { B b = nha(dai, true, true); b.Chu(6.5, 0, double.NaN, 100); k.Chu("DT-19 mũi DN100 vào nút tê, nhánh có chữ DN32 ⇒ của ống chính (ống chính " + dai + " m)", MoiThuTu(b, ta), "100/100 32/32 FalseFalse"); }
+        B a = nha(25, true, true); a.dq.Chu.RemoveAll(c => c.X == 6.5); a.Chu(1.5, 0.3, 0, 100); a.Chu(6.5, 0, double.NaN, 32); k.Chu("DT-19 mũi DN32 vào nút tê, ống chính có chữ DN100 ⇒ của nhánh, có báo vì cũng có thể là chỗ ống chính đổi cỡ", MoiThuTu(a, ta), "100/100 32/32 FalseTrue");
+        a = nha(25, false, false); a.Chu(6.5, 0, double.NaN, 100); k.Chu("DT-19 không ống nào có chữ riêng ⇒ vẫn không đoán, có báo", MoiThuTu(a, ta), "0/0 0/0 TrueFalse");
+        a = nha(25, true, false); a.Chu(6.5, 0, double.NaN, 100); k.Chu("DT-19 nhánh tại nút tê không có chữ ⇒ không đoán, có báo", MoiThuTu(a, m => Dn(m, 6.5, 1) + " " + Co(m, "giữa hai ống")), "32 True");
+    }
+
+    static void NhanhLanNguoc(ThuKiem k)
+    {
+        const string NGUOC = "lan ngược sang ống chính";
+        Func<MangOng, string> ta = m => Dn(m, 2, 0) + "/" + Dn(m, 22, 0) + "/" + Dn(m, 38, 0) + "/" + Dn(m, 40, 2) + "/" + Dn(m, 40, 11) + " " + ChoLan(m) + " " + Co(m, NGUOC);
+        foreach (int dn in new int[] { 80, 50, 25 })
+            foreach (double v in new double[] { 0, 0.5 })
+                foreach (double y in new double[] { 1.5, 7.5 }) { B b = NhaLan(true, v, 0); b.Chu(39.7, y, DOC, dn); k.Chu("DT-20 nhánh cuối chung polyline ghi DN" + dn + " tại y = " + y + (v > 0 ? ", góc vát" : "") + " ⇒ ống chính giữ DN100", MoiThuTu(b, ta), "100/100/100/" + dn + "/" + dn + " không báo False"); }
+        B a = NhaLan(true, 0, 0); a.Ong(0, 40, 0, 40, -6, 0, "v|7|0"); a.Dau(40, -6); a.Chu(39.7, -2, DOC, 25); a.Chu(39.7, 1.5, DOC, 50);
+        k.Chu("DT-20 polyline rẽ vào nhánh ở tê cuối, nhánh ghi DN50 ⇒ ống chính giữ DN100", MoiThuTu(a, ta), "100/100/100/50/50 không báo False");
+        a = NhaLan(true, 0, 1); a.Chu(39.7, 1.5, DOC, 50); k.Chu("DT-20 nhánh cuối có ống rẽ ngắn tới đầu phun", MoiThuTu(a, ta), "100/100/100/50/50 không báo False");
+        // ống chính không ghi cỡ ở đâu: vẫn lan như cũ, nhưng phải báo chỗ
+        a = NhaLan(true, 0, 0); a.dq.Chu.RemoveAll(c => c.Chu == "DN100"); a.Chu(39.7, 1.5, DOC, 65); k.Chu("DT-20 ống chính không ghi cỡ ⇒ lấy cỡ của cạnh sau, báo toạ độ góc", MoiThuTu(a, m => Dn(m, 2, 0) + "/" + Dn(m, 38, 0) + " " + Co(m, NGUOC) + Co(m, "(40; 0)")), "65/65 TrueTrue");
+    }
+
+    static void SuaNgauNhien(ThuKiem k)
+    {
+        // sửa tay một ống bất kỳ còn trong mạng ngẫu nhiên (thẻ Đoạn ống chỉ có các ống này): cùng số đoạn, đoạn khác đã có cỡ thì cỡ không đổi (ống đứng đoán theo ống nối thì được đổi theo)
+        int loi = 0; string dau = "";
+        for (int hat = 0; hat < 400; hat++)
+        {
+            Random r = new Random(hat); B b = NgauNhien(r); MangOng m = b.Mang(); List<DoanTho> co = b.dq.Doan.FindAll(o => m.Doan.Exists(x => x.Khoa == o.Khoa)); DoanTho d = co[r.Next(co.Count)]; int[] CO = { 25, 50, 80, 150 }; int dn = CO[r.Next(4)]; Sua(d, dn); MangOng s = b.Mang(); string sai = m.Doan.Count != s.Doan.Count ? "số đoạn " + m.Doan.Count + " thành " + s.Doan.Count : "";
+            for (int i = 0; sai == "" && i < m.Doan.Count; i++) if (!m.Doan[i].OngDung && s.Doan[i].NguonDn != "nhap" && m.Doan[i].Dn > 0 && (m.Doan[i].Tu != s.Doan[i].Tu || m.Doan[i].Toi != s.Doan[i].Toi || m.Doan[i].Dn != s.Doan[i].Dn)) sai = "đoạn " + m.Doan[i].Khoa + " DN" + m.Doan[i].Dn + " thành DN" + s.Doan[i].Dn;
+            if (sai != "" && ++loi <= 3) dau += " | hạt " + hat + " sửa " + d.Khoa + " thành " + dn + ": " + sai;
+        }
+        k.Dung("DT-15 ngẫu nhiên 400 mạng: sửa một ống ⇒ mọi đoạn khác giữ cỡ, giữ hình", loi == 0, loi + " khác" + dau);
     }
 }
