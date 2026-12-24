@@ -718,7 +718,7 @@ $d30 = Chay 'hk14' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD', '_.ZOOM', '_E', 'THU
 $td = Dong $d30 'HK_TUDONG'; $k = DongThu $d30 'KIEMHE'
 $ph = @($k | ForEach-Object { $_ -replace '^.* phien=', '' })
 Kiem ($td.Count -eq 2 -and $k.Count -eq 9 -and $k[1] -eq $k[0] -and $k[0] -match ' vung=0 ' -and (TenHe $td[0]) -eq 'HK-T1-P,HK-T2-HL') "HK14 Esc o he thu hai, ban ve trong: khong con vung, layer, he nao; chay lai duoc" ($k -join ' / ')
-Kiem ($k.Count -eq 9 -and $ph[5] -match '^HK-T1-P:\d' -and $ph[6] -match '^HK-T1-P:NaN:' -and $ph[7] -eq $ph[5]) "HK14 go Ten he kia roi bam 3, chon lai he cu: khong ra cot ap cua tuyen he kia; bam 3 thi dung lai" ($ph -join ' / ')
+Kiem ($k.Count -eq 9 -and $ph[5] -match '^HK-T1-P:\d' -and $ph[6] -match '^HK-T1-P:NaN:' -and $ph[7] -eq $ph[5] -and "$(DongThu $d30 'MOHE')" -match 'l. c.a h. HK-T2-HL, b.m Qu.t l.i tuy.n r.i Enter') "HK14 go Ten he kia roi bam 3, chon lai he cu: chan, noi tuyen cua he nao; bam 3 thi dung lai" ((DongThu $d30 'MOHE') + $ph -join ' / ')
 Kiem ($k.Count -eq 9 -and ($ph[8] -split ':')[1] -ne ($ph[5] -split ':')[1]) "HK14 keo quat roi De xuat, giu tuyen cu: so theo ban ve vua keo" ($ph -join ' / ')
 Kiem ($k.Count -eq 9 -and $k[4] -eq $k[3] -and $k[3] -ne $k[2] -and "$((Kq $td[-1]).go)" -match 'HK-T1-P: HK_LX = 30') "HK14 Esc khi da co he: ban ve, so tren trang, so vua go y nhu truoc luot" ($k -join ' / ')
 # hk16: hai cua so chom mep; he co san khong do phien nay ve; quat keo ra xa; ranh doi thi so go cua vung roi; phong doi loai thi he cu, so go di theo
