@@ -38,13 +38,14 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 |---|---|---|---|---|---|---|
 | `HK_VTEN` | Tên vùng | — | — | chữ trong phòng | Vùng 1 | bản vẽ |
 | `HK_VA` | Diện tích | A | m² | đo trên bản vẽ, đã trừ lỗ; chỉ đọc | đo | bản vẽ |
-| `HK_VLOAI` | Loại vùng, vật cháy | γ | N/m³ | chọn; tên có HÀNH LANG, SẢNH thì máy chọn hành lang nhà công cộng | Phòng, vật cháy rắn (γ = 5) | `[C1]` `[C4]` |
+| `HK_VLOAI` | Loại vùng, vật cháy | γ | N/m³ | chọn; máy chọn sẵn theo tên: HÀNH LANG, SẢNH là hành lang nhà công cộng (sảnh thông tầng, sảnh tiệc là phòng); kho xăng, dầu, gas, sơn, hoá chất là chất lỏng hoặc khí | Phòng, vật cháy rắn (γ = 5) | `[C1]` `[C4]` |
 | `HK_VY` | Cao từ sàn tới mép dưới lớp khói | Y | m | nhập; có màn ngăn khói thì cao tới mép dưới màn | 2,5 | `[C3]` |
 | `HK_VSPK` | Có sprinkler | — | — | chọn | Không | `[C2]` |
 | `HK_VB` | Rộng cánh cửa lớn nhất | B | m | nhập: cửa từ hành lang ra cầu thang hoặc ra ngoài | bắt buộc nhập | `[C1]` |
 | `HK_VH` | Cao cửa | H | m | nhập; dưới 2 lấy 2, trên 2,5 lấy 2,5 | 2,1 | `[C1]`; mặc định là quy ước |
 | `HK_VKD` | Người thoát qua một cửa | Kd | — | chọn, chỉ nhà công cộng | Từ 25 người (Kd = 1) | `[C1]` |
 | `HK_VN` | Số miệng hút | — | cái | nhập; dùng khi bấm Đề xuất tuyến | trống = máy chọn | `[C8]`; 5.000 m³/h một miệng là quy ước |
+| `HK_VHUT` | Hút khói vùng này | — | — | chọn; chỉ lệnh tự động từ vùng dùng, chọn Có hoặc Không thì thắng máy | Theo luật | QCVN 06 D.2, D.3 |
 | `HK_TEN` | Tên hệ | — | — | nhập; đổi tên = sang hệ khác | HK-01 | — |
 | `HK_GOP` | Nhiều vùng chung quạt | — | — | chọn, khi có từ hai vùng | Cộng: các vùng bật cùng lúc | cách hiểu `[C8]` |
 | `HK_Q` | Lưu lượng quạt gõ đè | Q | m³/h | nhập | trống = dùng Q tính | người dùng nhập |

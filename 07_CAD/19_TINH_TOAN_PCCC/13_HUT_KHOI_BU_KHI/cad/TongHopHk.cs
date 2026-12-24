@@ -1,0 +1,49 @@
+// Phép tính 13 hút khói — bảng tổng hợp các hệ của lượt tự động và JSON ngắn cho lệnh, thao tác spec. File THUẦN. C# 5.
+using System;
+using System.Collections.Generic;
+
+namespace TKPCCC.TinhToan.HutKhoi
+{
+    public static class TongHopHk
+    {
+        public static BangKq Bang(List<TomTatHe> he)
+        {
+            BangKq b = new BangKq();
+            b.Ten = "TỔNG HỢP HÚT KHÓI";
+            b.Cot = new string[] { "Hệ", "Số vùng", "Q (m³/h)", "H cần (Pa)", "Cỡ ống chính (mm)", "Công suất (kW)", "Số miệng", "Kết luận", "Cảnh báo" };
+            foreach (TomTatHe t in he)
+                b.Them(Muc(t), t.Ten, t.SoVung.ToString(), SoVn.Viet(t.Q, 0), SoVn.Viet(t.H, 1), t.Co.Length > 0 ? t.Co : "—", SoVn.Viet(t.Kw, 2), t.SoMieng > 0 ? t.SoMieng.ToString() : "—", t.KetLuan, string.Join(" ", t.CanhBao.ToArray()));
+            return b;
+        }
+
+        static MucDat Muc(TomTatHe t)
+        {
+            if (double.IsNaN(t.H) || t.KetLuan.StartsWith(SoTinh.ChuMuc(MucDat.KhongDat), StringComparison.Ordinal)) return MucDat.KhongDat;
+            return t.CanhBao.Count > 0 || t.KetLuan.StartsWith(SoTinh.ChuMuc(MucDat.CanhBao), StringComparison.Ordinal) ? MucDat.CanhBao : MucDat.Dat;
+        }
+
+        /// {"he": [...], "vung": vùng phải hút, cần xem lại hoặc đang bật, "khong_hut": tên các vùng còn lại}. Trị chưa có là null.
+        public static string Json(List<TomTatHe> he, List<VungTd> vung)
+        {
+            List<object> h = new List<object>(), v = new List<object>(); List<string> khong = new List<string>();
+            foreach (TomTatHe t in he)
+            {
+                Dictionary<string, object> o = new Dictionary<string, object>();
+                o["ten"] = t.Ten; o["q"] = So(t.Q, 0); o["h"] = So(t.H, 1); o["kw"] = So(t.Kw, 2); o["so_vung"] = t.SoVung; o["so_mieng"] = t.SoMieng;
+                o["co"] = t.Co; o["ket_luan"] = t.KetLuan; o["html"] = t.Html; o["xlsx"] = t.Xlsx; o["canh_bao"] = t.CanhBao;
+                h.Add(o);
+            }
+            foreach (VungTd t in vung)
+            {
+                if (t.Hut == VungTd.KHONG && !t.Bat && t.XemLai.Length == 0) { khong.Add(t.Ten); continue; }
+                Dictionary<string, object> o = new Dictionary<string, object>();
+                o["ten"] = t.Ten; o["tang"] = t.Tang; o["a"] = So(t.V.A, 2); o["hut"] = t.Hut; o["bat"] = t.Bat; o["dieu"] = t.Dieu; o["ly_do"] = t.LyDo; o["xem_lai"] = t.XemLai;
+                v.Add(o);
+            }
+            Dictionary<string, object> kq = new Dictionary<string, object>();
+            kq["he"] = h; kq["vung"] = v; kq["khong_hut"] = khong;
+            return DocJson.Viet(kq);
+        }
+        static object So(double x, int soLe) { return double.IsNaN(x) ? null : (object)Math.Round(x, soLe, MidpointRounding.AwayFromZero); }
+    }
+}
