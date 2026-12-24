@@ -577,7 +577,7 @@ namespace TKPCCC
                 ttHkTenHo[khoa] = TT_HkNhanVung(ed, db, t.H, m);
                 co = docVung();
                 if (co.Count == 0) throw new System.Exception("bộ nhận vùng không ra gian phòng nào: vẽ polyline kín quanh từng phòng trên layer " + LAYER_VUNG + " rồi chạy lại");
-                luuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả.");
+                luuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả, nhất là chỗ có vòng đánh số (layer " + LAYER_SOAT + ", không in).");
             }
             else luuY.Add(o + "dùng " + co.Count + " vùng có sẵn trên layer " + LAYER_VUNG + ", máy không tự nhận thêm vùng.");
             if (ttHkTenHo.TryGetValue(khoa, out ho) && ho != "") luuY.Add(o + "có tên trên bản vẽ mà không nhận ra vùng: " + ho + ". Xem D.2 có đòi hút ở đó không; có thì vẽ polyline kín trên layer " + LAYER_VUNG + " rồi chạy lại.");

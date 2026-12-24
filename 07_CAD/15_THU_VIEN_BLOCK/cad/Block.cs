@@ -176,8 +176,8 @@ namespace TKPCCC
             List<ChuAnh> chu = new List<ChuAnh>();
             GomNet(tr, b, Matrix3d.Identity, 0, mauChen, mauChen, lopBanVe, net, chu);
             double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
-            foreach (Point3d p in net.SelectMany(n => n.P).SelectMany(v => v).Concat(chu.SelectMany(c => new Point3d[] {
-                new Point3d(c.P.X - c.Cao / 2, c.P.Y - c.Cao / 2, 0), new Point3d(c.P.X + c.Cao / 2, c.P.Y + c.Cao / 2, 0) })))
+            foreach (Point3d p in net.SelectMany(n => n.P).SelectMany(v => v).Concat(chu.SelectMany(c => new Point3d[] { // khung chữ theo canh lề: chữ canh đáy nằm trọn phía trên điểm đặt
+                new Point3d(c.P.X - c.Cao / 2, c.P.Y - c.Cao * (2 - c.Dung) / 2, 0), new Point3d(c.P.X + c.Cao / 2, c.P.Y + c.Cao * c.Dung / 2, 0) })))
             {
                 x0 = Math.Min(x0, p.X); y0 = Math.Min(y0, p.Y); x1 = Math.Max(x1, p.X); y1 = Math.Max(y1, p.Y);
             }
