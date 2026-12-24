@@ -11,7 +11,7 @@ namespace TKPCCC.TinhToan
     {
         public static void Chay(ThuKiem k)
         {
-            SoNhap(k); OChat(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Tim(k); Chieu(k); ChonGan(k); Png(k);
+            SoNhap(k); OChat(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Loc(k); HoSo(k); Tim(k); Chieu(k); ChonGan(k); Png(k);
         }
 
         static void SoNhap(ThuKiem k)
@@ -197,6 +197,41 @@ namespace TKPCCC.TinhToan
             string tam = Path.Combine(Path.GetTempPath(), "TKPCCC_TinhToan");
             k.Dung("K-HTML Ghi(null) ⇒ %TEMP%\\TKPCCC_TinhToan", string.Equals(Path.GetDirectoryName(f2), tam.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) && File.Exists(f2), f2);
             try { File.Delete(f2); } catch (Exception) { }
+        }
+
+        // chữ nội bộ, mã máy không vào bản nộp; số liệu và điều khoản giữ nguyên
+        static void Loc(ThuKiem k)
+        {
+            string[][] ca = {
+                new string[] { "TCVN 7336:2021 B.3.8; [KBT:15, 25]; QCVN 10:2025/BCA H.2.3", "TCVN 7336:2021 B.3.8; QCVN 10:2025/BCA H.2.3" },
+                new string[] { "[KBT:13]", "" }, new string[] { "— MPa", "— MPa" }, new string[] { "—", "—" },
+                new string[] { "quy tắc người dùng 05/11 (C07) — CHƯA CÓ NGUYÊN VĂN TCVN", "quy ước tính (tập huấn C07)" },
+                new string[] { "catalogue / tập huấn C07 — CHƯA CÓ NGUYÊN VĂN", "catalogue / tập huấn C07" },
+                new string[] { "½ Q: quy ước người dùng chốt 18/12 [KBT:22]; ngưỡng: quy ước plugin", "½ Q: quy ước tính; ngưỡng: quy ước tính" },
+                new string[] { "trục đo đều 30°/30° (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.", "trục đo đều 30°/30° (quy ước chọn được); tên nút trùng bảng." },
+                new string[] { "QCVN 10:2025 Bảng H.7 (01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md:192)", "QCVN 10:2025 Bảng H.7" },
+                new string[] { "(a) đầu xa nhất (handle 2423BC): PB = 0,3192 MPa", "(a) đầu xa nhất: PB = 0,3192 MPa" },
+                new string[] { "i, Q × 1,2 (phần lẻ 2 m làm tròn LÊN, chờ người dùng chốt)", "i, Q × 1,2 (phần lẻ 2 m làm tròn LÊN)" },
+                new string[] { "Chưa nhập cao độ trục bơm (TL_Z_BOM, TL_Z_NUOC): tạm z_B = 0 m", "Chưa nhập cao độ trục bơm: tạm z_B = 0 m" },
+                new string[] { "14 đầu lấy K đoán từ chữ (nhãn sát đầu, tên block): kiểm catalogue rồi nhập K ở thẻ Đầu phun (K)", "14 đầu lấy K đoán từ chữ (nhãn sát đầu, tên block)" },
+                new string[] { "chưa có cao độ tim ống — tạm lấy 0 m (nhập ở thẻ Tầng).", "chưa có cao độ tim ống — tạm lấy 0 m." },
+                new string[] { "1 MPa = 100 m ở cả hai chế độ (người dùng chốt 18/12); lõi web dùng 101,972 ⇒ số mét lệch web ≈ 2 %.", "1 MPa = 100 m ở cả hai chế độ" },
+                new string[] { "chỉ giải đủ 120 vùng trong 269 đầu (giới hạn 120 vùng, 3 giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.", "chỉ giải đủ 120 vùng trong 269 đầu" },
+                new string[] { "sai số 1.03E-015", "sai số ≈ 0" }, new string[] { "Đa giác tự bấm", "Đa giác tự bấm" } };
+            foreach (string[] c in ca) k.Chu("K-LOC " + c[0], ThuyetMinhHtml.Loc(c[0]), c[1]);
+        }
+
+        static void HoSo(ThuKiem k)
+        {
+            SoTinh s = SoMau(); s.Bang[0].HoSo = true; s.CheDo = "Theo bản vẽ";
+            foreach (string[] t in new string[][] { new string[] { "TL_DS_NUT", "Quét", "Dung sai gộp nút" }, new string[] { "TL_SD_GOC", "Sơ đồ", "Góc trục y" }, new string[] { "TL_HONG_CO", "Họng", "Có họng nước" }, new string[] { "TL_K", "Đầu phun", "K đầu phun" } })
+            { ThamSo a = new ThamSo(); a.Ma = t[0]; a.Nhom = t[1]; a.Ten = t[2]; a.GiaTri = "Không"; s.DsThamSo.Add(a); }
+            s.GhiChu.Add("K lấy theo TL_K"); s.GhiChu.Add("bấm Tính lại");
+            string h = ThuyetMinhHtml.Tao(s, null);
+            k.Dung("K-HS bỏ nhóm Quét, Sơ đồ, Họng khi không có họng", !h.Contains("Dung sai gộp nút") && !h.Contains("Góc trục y") && !h.Contains("Có họng nước"));
+            k.Dung("K-HS không còn mã máy, thay bằng tên tham số", !Regex.IsMatch(h, @"\bTL_") && h.Contains("<li>K lấy theo K đầu phun</li>") && !h.Contains("<li></li>") && !h.Contains("Tính lại"));
+            s.DsThamSo.Find(delegate(ThamSo x) { return x.Ma == "TL_HONG_CO"; }).GiaTri = "Có";
+            k.Chua("K-HS có họng thì in nhóm Họng", ThuyetMinhHtml.Tao(s, null), "Có họng nước");
         }
 
         static void Tim(ThuKiem k)

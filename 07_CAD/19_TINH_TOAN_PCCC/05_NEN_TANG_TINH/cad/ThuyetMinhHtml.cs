@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan
 {
@@ -25,7 +26,7 @@ namespace TKPCCC.TinhToan
             h.Append("Bản vẽ: ").Append(M(string.IsNullOrEmpty(so.BanVe) ? "(không có — tính không theo bản vẽ)" : hs.Count > 0 ? so.BanVe.Substring(so.BanVe.LastIndexOf('\\') + 1) : so.BanVe)).Append("<br>")
              .Append("Ngày tính: ").Append(so.Luc.ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture)).Append("<br>")
              .Append("Chế độ: ").Append(M(string.IsNullOrEmpty(so.CheDo) ? "—" : so.CheDo)).Append("</p>\n");
-            if (!string.IsNullOrEmpty(so.LuuYDau)) h.Append("<blockquote id=\"luu-y\" class=\"canh-bao\"><b>Lưu ý:</b> ").Append(Dong(so.LuuYDau)).Append("</blockquote>\n");
+            if (!string.IsNullOrEmpty(so.LuuYDau)) h.Append("<blockquote id=\"luu-y\" class=\"canh-bao\"><b>Lưu ý:</b> ").Append(Dong_(BoMa(so.LuuYDau))).Append("</blockquote>\n");
 
             if (hs.Count > 0)
             {
@@ -34,37 +35,76 @@ namespace TKPCCC.TinhToan
                 for (int i = 0; i < hs.Count; i++) { h.Append("<h2>").Append(++n).Append(". ").Append(M(hs[i].Ten)).Append("</h2>\n"); VietBang(h, hs[i]); if (i == 0) VietSoDo(h, so, ++n + ". ", true); }
                 VietKiem(h, so, ++n + ". ", true); VietKetLuan(h, so, ++n + ". ", true); VietGhiChu(h, so);
                 VietCanCu(h, mdCanCu);
-                VietSoLieu(h, so, "Phụ lục A. "); VietBuoc(h, so, "Phụ lục B. ", true); VietBangKhac(h, khac, "Phụ lục C. ");
+                VietSoLieu(h, so, "Phụ lục A. ", true); VietBuoc(h, so, "Phụ lục B. ", true); VietBangKhac(h, khac, "Phụ lục C. ");
             }
             else
             {
-                VietSoLieu(h, so, "1. "); VietSoDo(h, so, "2. ", false); VietBuoc(h, so, "3. ", false); VietBangKhac(h, khac, "4. ");
+                VietSoLieu(h, so, "1. ", false); VietSoDo(h, so, "2. ", false); VietBuoc(h, so, "3. ", false); VietBangKhac(h, khac, "4. ");
                 VietKiem(h, so, "5. ", false); VietKetLuan(h, so, "6. ", false); VietGhiChu(h, so);
                 VietCanCu(h, mdCanCu);
             }
             h.Append("<p class=\"nho\">Lập bằng TKPCCC — Tính toán PCCC. Kiểm tra lại số liệu vào trước khi dùng.</p>\n</body></html>");
-            return h.ToString();
+            return R_MA.Replace(h.ToString(), delegate(Match m) { ThamSo t = so.DsThamSo.Find(delegate(ThamSo x) { return x.Ma == m.Value; }); return t == null ? "" : M(t.Ten); });
+        }
+
+        // chữ nội bộ, mã máy không vào bản nộp (cửa sổ plugin vẫn hiện đủ); thứ tự có nghĩa: câu dài trước, từ lẻ sau
+        const RegexOptions IC = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+        static readonly Regex R_MA = new Regex(@"\b(TL|TS|AQ)_[A-Z][A-Z0-9_]*");
+        static readonly KeyValuePair<Regex, string>[] BO = {
+            Bo(@" *\[KBT:[^\]]*\]", ""), Bo(@" *[—,;-]? *CHƯA CÓ NGUYÊN VĂN[^;)|\n]*", ""), Bo(@" *—? *`?\b\d\d_[A-Z_]+/[^\s;)`]+\.(md|json)(:[\d,–-]+)?`?", ""),
+            Bo(@" *\bKE_HOACH\w*(\.md)?( mục [\d.]+)?", ""), Bo(@" *\b\w+\.(md|json)\b", ""), Bo(@" *\(#\d+\)", ""), Bo(@" *\(handle [^()]*\)", ""), Bo(@" *\bhandle [0-9A-F]+", ""),
+            Bo(@" *\((TL|TS|AQ)_[A-Z0-9_]+( *[,/] *(TL|TS|AQ)_[A-Z0-9_]+)*\)", ""), Bo(@"\b(TL|TS)_K_DV\b", "đơn vị K"), Bo(@" *\(giới hạn \d+ vùng[^)]*\)", ""),
+            Bo(@"[,;]? *chờ người dùng chốt", ""), Bo(@"\b(quy tắc|quy ước|thói quen)( của)? người dùng( đã)?( chốt)?( \d+/\d+)?", "quy ước tính"),
+            Bo(@"\bquy ước plugin( theo hồ sơ mẫu của người dùng)?", "quy ước tính"), Bo(@" *\(C07\)", " (tập huấn C07)"), Bo(@"\bngười dùng( đã)? chốt( \d+/\d+)?", ""),
+            Bo(@" *(của |do )?(người dùng|plugin)\b", ""), Bo(@"\d[.,]\d+E-\d+", "≈ 0") };
+        static readonly Regex R_NGHI = new Regex(@"KBT:|CHƯA CÓ NGUYÊN|người dùng|plugin|handle |\.md|\.json|KE_HOACH|\(#|C07|\dE-\d|giới hạn \d+ vùng|(TL|TS|AQ|PCCC)_|\bthẻ |\bbấm|\bnút Nguồn|khoanh vùng|tính lại|quét lại|chọn lại|nhập tay|rồi nhập|\bweb\b", IC);
+        static readonly Regex R_THAO_TAC = new Regex(@"\b(ở|mở) thẻ |(?<!tự )\bbấm\b(?! *điểm)|\bnút Nguồn|\bkhoanh vùng|\btính lại\b|\bquét lại\b|\bchọn lại\b|\bnhập tay\b|\brồi nhập\b|\bweb\b|PCCC_[A-Z]", IC);
+        static readonly KeyValuePair<Regex, string>[] DON = { Bo(@"\( *[,;—]? *\)", ""), Bo(@"\( *[,;—] *", "("), Bo(@" *[,;—]+ *\)", ")"), Bo(@"([,;])( *[,;])+", "$1"), Bo(@" *[,;:—]+ *(?=\n|$)", ""), Bo(@"(?<=\n|^) *[,;:—] *", ""), Bo(@" +(?=[ .,;)])", "") };
+        static KeyValuePair<Regex, string> Bo(string mau, string thay) { return new KeyValuePair<Regex, string>(new Regex(mau, IC), thay); }
+        static string Thay(string s, KeyValuePair<Regex, string>[] ds) { foreach (KeyValuePair<Regex, string> b in ds) s = b.Key.Replace(s, b.Value); return s; }
+
+        /// Bỏ mã máy, dấu vết nội bộ; giữ đủ các câu.
+        static string BoMa(string s) { return R_NGHI.IsMatch(s ?? "") ? Thay(Thay(s, BO), DON) : s; }
+
+        /// Chữ in ra hồ sơ: BoMa + bỏ vế hướng dẫn thao tác trong cửa sổ ("nhập K ở thẻ …"). Vế = giữa hai dấu "; ", ". ", ": ", " — ".
+        public static string Loc(string s)
+        {
+            if (!R_NGHI.IsMatch(s ?? "")) return s;
+            s = Regex.Replace(s.Replace("\r\n", "\n"), @" *\([^()]*\)", delegate(Match m) { return R_THAO_TAC.IsMatch(m.Value) ? "" : m.Value; });
+            string[] ve = Regex.Split(s, @"((?: — |[;.:] +|\n))");
+            StringBuilder h = new StringBuilder();
+            for (int i = 0; i < ve.Length; i += 2)
+            {
+                string dau = i == 0 ? "" : ve[i - 1];
+                if (!R_THAO_TAC.IsMatch(ve[i])) { h.Append(dau).Append(ve[i]); continue; }
+                int lech = ve[i].Split(')').Length - ve[i].Split('(').Length;
+                if (dau == "\n") h.Append(dau);
+                h.Append(lech > 0 ? ")" : lech < 0 ? " (" : "");
+            }
+            return Thay(Thay(h.ToString(), BO), DON).Trim();
         }
 
         const string CSS_HO_SO = ".dien span{display:inline-block;min-width:75%;border-bottom:1px dotted #555}table.ho-so{width:100%}.ho-so th,.ho-so td{text-align:center;vertical-align:middle}.ho-so td.trai{text-align:left}tr.dat td{background:none;color:#111}";
 
-        static void VietSoLieu(StringBuilder h, SoTinh so, string so_)
+        static void VietSoLieu(StringBuilder h, SoTinh so, string so_, bool hoSo)
         {
             h.Append("<h2 id=\"so-lieu-vao\">" + so_ + "Số liệu vào</h2>\n");
             if (so.DsThamSo.Count == 0) h.Append("<p>(không có tham số)</p>\n");
             else
             {
-                h.Append("<table>\n<thead><tr><th>Mã</th><th>Tên</th><th>Ký hiệu</th><th>Giá trị</th><th>Đơn vị</th><th>Nguồn</th><th>Căn cứ</th></tr></thead>\n");
+                h.Append("<table>\n<thead><tr><th>Tên</th><th>Ký hiệu</th><th>Giá trị</th><th>Đơn vị</th><th>Nguồn</th><th>Căn cứ</th></tr></thead>\n");
                 string nhom = null;
+                bool coHong = !so.DsThamSo.Exists(delegate(ThamSo t) { return t.Ma == "TL_HONG_CO" && t.GiaTri != "Có"; });
                 foreach (ThamSo t in so.DsThamSo)
                 {
+                    if (hoSo && (t.Nhom == "Quét" || t.Nhom == "Sơ đồ" || t.Nhom == "Họng" && !coHong)) continue; // cách đọc, cách vẽ: không phải số liệu tính
                     if (!string.IsNullOrEmpty(t.Nhom) && t.Nhom != nhom)
                     {
                         nhom = t.Nhom;
-                        h.Append("<tr><th colspan=\"7\">").Append(M(nhom)).Append("</th></tr>\n");
+                        h.Append("<tr><th colspan=\"6\">").Append(M(nhom)).Append("</th></tr>\n");
                     }
                     h.Append("<tr id=\"").Append(M(t.Neo())).Append("\"").Append(t.Nguon == NguonSo.Thieu ? " class=\"canh-bao\"" : "").Append(">")
-                     .Append(O(t.Ma)).Append(O(t.Ten)).Append(O(t.KyHieu)).Append(O(t.GiaTri)).Append(O(t.DonVi)).Append(O(ChuNguon(t.Nguon))).Append(O(t.CanCu))
+                     .Append(O(t.Ten)).Append(O(t.KyHieu)).Append(O(t.GiaTri)).Append(O(t.DonVi)).Append(O(ChuNguon(t.Nguon))).Append(O(t.CanCu))
                      .Append("</tr>\n");
                 }
                 h.Append("</table>\n");
@@ -165,7 +205,7 @@ namespace TKPCCC.TinhToan
             if (so.GhiChu.Count > 0)
             {
                 h.Append("<h2 id=\"ghi-chu\">Ghi chú</h2>\n<ul>\n");
-                foreach (string g in so.GhiChu) h.Append("<li>").Append(Dong(g)).Append("</li>\n");
+                foreach (string g in so.GhiChu) if (!string.IsNullOrEmpty(Loc(g))) h.Append("<li>").Append(Dong(g)).Append("</li>\n");
                 h.Append("</ul>\n");
             }
         }
@@ -233,7 +273,8 @@ namespace TKPCCC.TinhToan
         }
         static string Lop(MucDat m) { string t = TenLop(m); return t.Length == 0 ? "" : " class=\"" + t + "\""; }
         static string M(string s) { return MdHtml.MaHoa(s ?? ""); }
-        static string Dong(string s) { return M(s).Replace("\r\n", "\n").Replace("\n", "<br>"); }
+        static string Dong(string s) { return Dong_(Loc(s)); }
+        static string Dong_(string s) { return M(s).Replace("\r\n", "\n").Replace("\n", "<br>"); }
         static string O(string s) { return "<td>" + Dong(s) + "</td>"; }
     }
 }
