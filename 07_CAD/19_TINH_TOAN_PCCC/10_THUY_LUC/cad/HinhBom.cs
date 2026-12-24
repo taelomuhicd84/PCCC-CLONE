@@ -266,7 +266,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void ChuThich()
         {
-            string[] goi = { "Bơm điện", "Bơm bù áp", "Bơm diesel", "Bình tích áp", "Tủ điều khiển máy bơm" };
+            string[] goi = { "Bơm điện", "Bơm bù áp", "Bơm diesel", "Bình tích áp 100L", "Tủ điều khiển máy bơm" };
             for (int i = 0; i < 5; i++) { So(162, -35.7 - 5.25 * i, i + 1); Viet(164.9, -36.95 - 5.25 * i, goi[i]); }
         }
 
@@ -314,7 +314,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string[] gc = { "Ghi chú:", "- Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.",
                 "- DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s",
                 "  (TCVN 7336:2021 B.1.9), ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn", "  DN100: kiểm lại.",
-                "- DN đường xả, mồi nước, cấp nước bể, họng tiếp nước: trị số thường dùng, chưa tính: kiểm lại." };
+                "- DN đường xả, mồi nước, cấp nước bể, họng tiếp nước, dung tích bình tích áp:", "  trị số thường dùng, chưa tính: kiểm lại." };
             for (int i = 0; i < gc.Length; i++) Viet(x[4] + 6, y - 3.75 - 4.7 * i, gc[i]);
         }
 
