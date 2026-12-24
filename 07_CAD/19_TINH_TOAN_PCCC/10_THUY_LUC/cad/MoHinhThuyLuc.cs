@@ -119,10 +119,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             const int DAI = 80;
             if (m == null || pc == null || m.Nut.Count == 0) return 2;
-            Func<NutMang, double> U = delegate(NutMang n) { return pc.M[0] * n.X + pc.M[1] * n.Y + pc.M[2] * n.Z; };
-            Func<NutMang, double> V = delegate(NutMang n) { return pc.M[3] * n.X + pc.M[4] * n.Y + pc.M[5] * n.Z; };
+            Func<NutMang, double[]> UV = delegate(NutMang n) { double u, v; pc.Chieu(n.X, n.Y, n.Z, out u, out v); return new double[] { (u - pc.DichU) / pc.TiLe, (v - pc.DichV) / pc.TiLe }; };
             double u0 = double.MaxValue, u1 = double.MinValue;
-            foreach (NutMang n in m.Nut) { u0 = Math.Min(u0, U(n)); u1 = Math.Max(u1, U(n)); }
+            foreach (NutMang n in m.Nut) { double u = UV(n)[0]; u0 = Math.Min(u0, u); u1 = Math.Max(u1, u); }
             double b = Math.Max(1e-9, (u1 - u0) / DAI);
             Dictionary<int, double[][]> dai = new Dictionary<int, double[][]>(); // tầng ⇒ {vmin, vmax} theo dải u
             foreach (DoanMang d in m.Doan)
@@ -131,19 +130,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (p.Tang != q.Tang) continue;
                 double[][] r;
                 if (!dai.TryGetValue(p.Tang, out r)) { r = new double[DAI + 1][]; dai[p.Tang] = r; }
-                int k = 1 + (int)(Math.Abs(U(q) - U(p)) / b * 2);
+                double[] e = UV(p), f = UV(q); int k = 1 + (int)(Math.Abs(f[0] - e[0]) / b * 2);
                 for (int i = 0; i <= k; i++)
                 {
-                    double t = (double)i / k, v = V(p) + (V(q) - V(p)) * t; int o = (int)((U(p) + (U(q) - U(p)) * t - u0) / b);
+                    double t = (double)i / k, v = e[1] + (f[1] - e[1]) * t; int o = (int)((e[0] + (f[0] - e[0]) * t - u0) / b);
                     if (r[o] == null) r[o] = new double[] { v, v };
                     r[o][0] = Math.Min(r[o][0], v); r[o][1] = Math.Max(r[o][1], v);
                 }
             }
-            double dz = 0; List<TangQuet> ds = DsTang(m); double[][] x, y;
+            double dz = 0; List<TangQuet> ds = DsTang(m); double[][] x, y; Dictionary<int, double> bac = NangTang(m, 1);
             for (int i = 0; i < ds.Count; i++)
                 for (int j = i + 1; j < ds.Count; j++)
-                    if (dai.TryGetValue(ds[i].Chi, out x) && dai.TryGetValue(ds[j].Chi, out y))
-                        for (int o = 0; o <= DAI; o++) if (x[o] != null && y[o] != null) dz = Math.Max(dz, (x[o][1] - y[o][0]) / (j - i));
+                    if (bac[ds[j].Chi] > bac[ds[i].Chi] && dai.TryGetValue(ds[i].Chi, out x) && dai.TryGetValue(ds[j].Chi, out y))
+                        for (int o = 0; o <= DAI; o++) if (x[o] != null && y[o] != null) dz = Math.Max(dz, (x[o][1] - y[o][0]) / (bac[ds[j].Chi] - bac[ds[i].Chi]));
             return dz + 2;
         }
 
@@ -176,8 +175,34 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Dictionary<int, double> d = new Dictionary<int, double>();
             if (!(dzTang > 0)) return d;
             List<TangQuet> ds = DsTang(m);
-            for (int i = 0; i < ds.Count; i++) d[ds[i].Chi] = i * dzTang;
+            for (int i = 0, bac = 0; i < ds.Count; i++) d[ds[i].Chi] = (i > 0 && ds[i].CaoSan > ds[i - 1].CaoSan + 0.05 ? ++bac : bac) * dzTang; // hai khung cùng cao sàn (mặt bằng đầu phun, mặt bằng tủ) là một tầng
             return d;
+        }
+
+        /// Góc xoay mặt bằng của sơ đồ (rad) như hồ sơ mẫu: trục x' chạy dọc ống, theo đường nóc (không mái: theo cạnh dài của mạng), nguồn nước gần góc dưới của hình nhất.
+        public static double GocXoay(MangOng m, List<NocMai> noc)
+        {
+            double a = 0, b = 0;
+            if (m == null) return 0;
+            foreach (DoanMang d in m.Doan)
+            {
+                double dx = m.Nut[d.Toi].X - m.Nut[d.Tu].X, dy = m.Nut[d.Toi].Y - m.Nut[d.Tu].Y, l = Math.Sqrt(dx * dx + dy * dy), g = 4 * Math.Atan2(dy, dx); // nhân bốn: ống vuông góc nhau cộng vào nhau
+                if (d.Khoa != MangOng.KHOA_NGUON_AO) { a += l * Math.Cos(g); b += l * Math.Sin(g); }
+            }
+            double goc0 = Math.Abs(a) + Math.Abs(b) < 1e-9 ? 0 : Math.Atan2(b, a) / 4, chon = 0, tot = double.MaxValue;
+            if (Math.Abs(goc0) < 0.01) goc0 = 0;
+            int ng = m.NutNguon >= 0 ? m.NutNguon : m.NutNguonHong.Count > 0 ? m.NutNguonHong[0] : -1;
+            for (int k = 0; k < 4; k++)
+            {
+                PhepChieu pc = new PhepChieu(); pc.Goc = goc0 + k * Math.PI / 2; double x0 = 1e99, x1 = -1e99, y0 = 1e99, y1 = -1e99, x = 0, y = 0;
+                foreach (NutMang n in m.Nut) { pc.Quay(n.X, n.Y, out x, out y); x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
+                bool lech = x1 - x0 < 0.8 * (y1 - y0);
+                if (noc != null && noc.Count > 0) { pc.Quay(noc[0].X2 - noc[0].X1, noc[0].Y2 - noc[0].Y1, out x, out y); lech = Math.Abs(x) < Math.Abs(y); }
+                if (ng >= 0) pc.Quay(m.Nut[ng].X, m.Nut[ng].Y, out x, out y);
+                double diem = (lech ? 1e6 : 0) + (ng < 0 ? 0 : x - x0 + y - y0) + 1e-3 * k;
+                if (diem < tot) { tot = diem; chon = pc.Goc; }
+            }
+            return chon;
         }
 
         internal static double Nang(Dictionary<int, double> d, int tang) { double v; return d.TryGetValue(tang, out v) ? v : 0; }

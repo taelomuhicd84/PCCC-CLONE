@@ -164,7 +164,9 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 | TL_SD_KIEU | Kiểu sơ đồ không gian | — | — | Mặc định | "Trục đo đều 30°/30°" (như hồ sơ mẫu của người dùng); + "Trục đo xiên (góc α, hệ số k)" dùng TL_SD_GOC, TL_SD_HE_SO | danh sách | quy ước chọn được, CNNV (B.1.7 không quy định kiểu hình chiếu `[C16]`) |
 | TL_SD_GOC | Góc trục y của sơ đồ trục đo | — | ° | Mặc định | 45 | 0…90 | quy ước chọn được, CNNV (B.1.7 chỉ yêu cầu "sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" `[C16]`) |
 | TL_SD_HE_SO | Hệ số biến dạng trục y | — | — | Mặc định | 0,5 | 0…10 | quy ước chọn được, CNNV |
-| TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | 100 | 1…10 000 | quy ước plugin |
+| TL_SD_TI_LE | Mẫu số tỉ lệ in | — | — | Mặc định | rỗng = tự: tỉ lệ nhỏ nhất từ 1:100 mà mạng ống của sơ đồ không gian vừa 600 × 330 mm trên tờ A1 | 1…10 000 | quy ước plugin |
+| TL_SD_XOAY | Góc xoay mặt bằng khi dựng sơ đồ | — | ° | Mặc định | rỗng = tự: ống nóc / cạnh dài chạy lên phía phải, nguồn nước ở góc dưới như hồ sơ mẫu | −360…360 | quy ước plugin |
+| TL_SD_KQ | Ghi khu vực tính toán, tên nút lên sơ đồ không gian vẽ trong bản vẽ | — | — | Mặc định | Không (như hồ sơ mẫu); ảnh trong thuyết minh luôn ghi để đối chiếu bảng tính | danh sách | quy ước plugin |
 | TL_SD_CAO_CHU | Cao chữ in | — | mm | Mặc định | 2,5 | 0…2 000 | quy ước plugin |
 | TL_SD_TACH_TANG | Khoảng tách tầng thêm trên sơ đồ | — | m | Mặc định | rỗng = tự (độ cao hình chiếu lớn nhất một tầng + 2 m) | 0…2 000 | quy ước plugin |
 

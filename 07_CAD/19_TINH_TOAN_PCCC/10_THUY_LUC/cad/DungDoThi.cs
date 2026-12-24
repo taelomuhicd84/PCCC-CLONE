@@ -203,6 +203,49 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // tủ, ký hiệu ống đứng: tờ sprinkler hay giữ ký hiệu của hệ họng làm nền, nên ký hiệu ở tờ chính không nói được nó thuộc ống tờ nào (0 = lấy ống gần nhất)
             int ToPhu(object o) { int b; return toGoc.TryGetValue(o, out b) ? b : 0; }
 
+            // Gốc hai tờ để mặc định ở góc khung thì lệch nhau tuỳ tay khoanh: độ dời tờ phụ cho ống vẽ lại nằm trùng ống tờ chính; {0, 0} = đang khớp; null = không thấy, hoặc nhiều chỗ khớp như nhau
+            static double[] LechTo(List<DoanTho> ds, int toi, int tu)
+            {
+                const double O = 0.02, TRUNG = 0.1; // m: ô gom độ dời, ô ống tờ chính
+                Func<DoanTho, double> dai = d => Kc(d.X1, d.Y1, d.X2, d.Y2); Func<double, double, double, long> o = (x, y, r) => ((long)Math.Round(x / r) << 32) ^ (uint)(int)Math.Round(y / r);
+                Func<int, List<DoanTho>> lay = t => { List<DoanTho> l = ds.FindAll(d => d.Tang == t); l.Sort((x, y) => dai(y).CompareTo(dai(x))); return l.GetRange(0, Math.Min(400, l.Count)); };
+                Func<DoanTho, double[][]> mut = d => new double[][] { new double[] { d.X1, d.Y1 }, new double[] { d.X2, d.Y2 } };
+                List<DoanTho> chinh = lay(toi), phu = lay(tu); HashSet<long> nen = new HashSet<long>(); List<double[]> diem = new List<double[]>();
+                foreach (DoanTho d in chinh)
+                    for (int i = 0, n = 1 + (int)(dai(d) / TRUNG); i <= n; i++)
+                        for (int k = 0; k < 9; k++) nen.Add(o(d.X1 + (d.X2 - d.X1) * i / n + (k / 3 - 1) * TRUNG, d.Y1 + (d.Y2 - d.Y1) * i / n + (k % 3 - 1) * TRUNG, TRUNG));
+                foreach (DoanTho d in phu) for (int i = 0, n = 1 + (int)dai(d); i < n; i++) diem.Add(new double[] { d.X1 + (d.X2 - d.X1) * (i + 0.5) / n, d.Y1 + (d.Y2 - d.Y1) * (i + 0.5) / n });
+                Func<double, double, int> trung = (dx, dy) => diem.FindAll(p => nen.Contains(o(p[0] + dx, p[1] + dy, TRUNG))).Count;
+                // mỗi cặp đầu mút bỏ phiếu cho một độ dời; độ dời nhiều phiếu mới đo ống trùng
+                Dictionary<long, double[]> phieu = new Dictionary<long, double[]>(); double[] v;
+                foreach (DoanTho p in phu) foreach (double[] a in mut(p)) foreach (DoanTho q in chinh) foreach (double[] b in mut(q))
+                {
+                    long k = o(b[0] - a[0], b[1] - a[1], O); if (!phieu.TryGetValue(k, out v)) phieu[k] = v = new double[3];
+                    v[0]++; v[1] += b[0] - a[0]; v[2] += b[1] - a[1];
+                }
+                List<double[]> xep = new List<double[]>(phieu.Values); xep.Sort((x, y) => y[0].CompareTo(x[0]));
+                int khong = trung(0, 0), tot = 0, nhi = 0; double[] kq = null;
+                for (int i = 0; i < xep.Count && i < 40; i++)
+                {
+                    double dx = xep[i][1] / xep[i][0], dy = xep[i][2] / xep[i][0]; int s = trung(dx, dy); bool cung = kq != null && Kc(dx, dy, kq[0], kq[1]) < LECH_TO;
+                    if (s > tot) { if (!cung) nhi = tot; tot = s; kq = new double[] { dx, dy }; } else if (!cung) nhi = Math.Max(nhi, s);
+                }
+                if (kq != null && Kc(kq[0], kq[1], 0, 0) > LECH_TO && tot * 2 >= diem.Count && tot > 2 * khong && nhi <= 0.9 * tot) return kq;
+                return khong * 5 >= diem.Count ? new double[2] : null;
+            }
+
+            static void DoiTo(DuLieuQuet g, int tu, double dx, double dy)
+            {
+                Converter<DoanTho, DoanTho> ong = d => { if (d.Tang != tu) return d; d = Ban(d); d.X1 += dx; d.X2 += dx; d.Y1 += dy; d.Y2 += dy; return d; };
+                g.Doan = g.Doan.ConvertAll(ong); g.DoanNgoai = g.DoanNgoai.ConvertAll(ong); g.DoanLa = g.DoanLa.ConvertAll(ong);
+                g.Hong = g.Hong.ConvertAll(d => { if (d.Tang != tu) return d; d = Ban(d); d.X += dx; d.Y += dy; return d; });
+                g.OngDung = g.OngDung.ConvertAll(d => { if (d.Tang != tu) return d; d = Ban(d); d.X += dx; d.Y += dy; return d; });
+                g.Chu = g.Chu.ConvertAll(d => { if (d.Tang != tu) return d; d = Ban(d); d.X += dx; d.Y += dy; if (d.Hop != null) d.Hop = new double[] { d.Hop[0] + dx, d.Hop[1] + dy, d.Hop[2] + dx, d.Hop[3] + dy }; return d; });
+                g.Noc = g.Noc.ConvertAll(d => { if (d.Tang != tu) return d; d = Ban(d); d.X1 += dx; d.X2 += dx; d.Y1 += dy; d.Y2 += dy; return d; });
+                Converter<double[], double[]> doi = p => p == null || (int)p[2] != tu ? p : new double[] { p[0] + dx, p[1] + dy, p[2] };
+                g.UngVienNguon = g.UngVienNguon.ConvertAll(doi); g.NguonThem = g.NguonThem.ConvertAll(doi); g.Nguon = doi(g.Nguon); g.NguonHong = doi(g.NguonHong);
+            }
+
             // Tờ không có đầu phun, cùng cao sàn + cao tim ống với tờ khác ⇒ một tầng: mọi thứ chuyển sang tờ kia (bản chép, không sửa dữ liệu quét)
             void GopTo()
             {
@@ -226,6 +269,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (KeyValuePair<int, int> kv in ve)
                 {
                     int tu = kv.Key, toi = kv.Value, thu; List<string> gop;
+                    double[] dich = Tang(tu).GocTuDong || Tang(toi).GocTuDong ? LechTo(g.Doan, toi, tu) : new double[2]; bool dichDuoc = dich != null && (dich[0] != 0 || dich[1] != 0);
+                    if (dichDuoc) DoiTo(g, tu, dich[0], dich[1]);
                     // đánh số riêng trong từng tầng gộp: lấy theo chỉ số tờ thì hai tờ cách nhau 16 trùng bit
                     soPhu.TryGetValue(toi, out thu); soPhu[toi] = ++thu; int bit = 1 << Math.Min(thu, 30);
                     List<DoanTho> chinh = g.Doan.FindAll(d => d.Tang == toi), phu = g.Doan.FindAll(d => d.Tang == tu).ConvertAll(d => Ban(d));
@@ -263,8 +308,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     g.Noc = g.Noc.ConvertAll(n => { if (n.Tang != tu) return n; n = Ban(n); n.Tang = toi; return n; });
                     g.UngVienNguon = g.UngVienNguon.ConvertAll(doi); g.NguonThem = g.NguonThem.ConvertAll(doi); g.Nguon = doi(g.Nguon); g.NguonHong = doi(g.NguonHong);
                     TangQuet a = Tang(tu), b = Tang(toi);
-                    Bao("Tờ «" + a.Ten + "» cùng cao sàn " + SoVn.VietGon(a.CaoSan, 2) + " m, cùng cao tim ống với «" + b.Ten + "»: coi là một tầng" + (gop.Count > 0 ? ", gộp " + gop.Count + " cạnh ống vẽ lại tại " + Ke(gop) : "") +
+                    Bao("Tờ «" + a.Ten + "» cùng cao sàn " + SoVn.VietGon(a.CaoSan, 2) + " m, cùng cao tim ống với «" + b.Ten + "»: coi là một tầng" + (dichDuoc ? ", dời tờ này (" + SoVn.VietGon(dich[0], 2) + "; " + SoVn.VietGon(dich[1], 2) + ") m cho ống hai tờ trùng nhau" : "") + (gop.Count > 0 ? ", gộp " + gop.Count + " cạnh ống vẽ lại tại " + Ke(gop) : "") +
                         " — nếu là hai tầng khác nhau thì sửa cao sàn ở thẻ Tầng.");
+                    if (dich == null) Bao("Không thấy ống của tờ «" + a.Ten + "» trùng ống tờ «" + b.Ten + "» để tự khớp vị trí: hai tờ đang xếp theo góc khung — chọn điểm gốc (giao trục chung) của hai tờ ở thẻ Tầng.");
                 }
                 // tên của tờ phụ chỉ dùng khi ký hiệu cùng chỗ ở mọi tầng khác cũng có tên: trục được ghép theo tên, một tầng có tên một tầng không thì đứt trục
                 foreach (KeyValuePair<OngDungTho, string> e in tenPhu)
@@ -1848,6 +1894,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             // đầu ống hở tốt nhất: diem lớn (< 0 = loại), đi từ ký hiệu ống đứng chắc chắn (chỗ nước lên tầng), DN lớn, từ ký hiệu ống đứng do máy đoán, Z thấp, tầng thấp, toạ độ nhỏ; hoa = các đầu khác như nhau
             // có chữ chỉ chỗ bơm cấp vào thì đầu gần chữ ấy trước; đầu của họng tiếp nước xe chữa cháy không phải nguồn
+            readonly List<NutT> tiepNuoc = new List<NutT>();
             int DauHoTot(List<int>[] ke, Func<int, int> diem, out List<int> hoa)
             {
                 int ng = -1; hoa = new List<int>(); List<int> ho = new List<int>(), tiep = new List<int>();
@@ -1863,7 +1910,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     bool het = tiep.Count == ho.Count; string cho = Ke(tiep.ConvertAll(i => Cho(nut[i])));
                     Bao(het ? "Chỉ có đầu ống hở của họng tiếp nước xe chữa cháy " + cho + ": tạm lấy làm nguồn — chỉ lại chỗ nước từ bơm vào mạng bằng nút Nguồn…." : "Đầu ống hở " + cho + " là họng tiếp nước xe chữa cháy: không lấy làm nguồn.");
-                    if (!het) ho.RemoveAll(i => tiep.Contains(i));
+                    if (!het) { ho.RemoveAll(i => tiep.Contains(i)); foreach (int i in tiep) if (!tiepNuoc.Contains(nut[i])) tiepNuoc.Add(nut[i]); }
+                }
+                HashSet<int> nhatBom = new HashSet<int>(); // đầu ống gần mỗi chữ chỉ chỗ bơm nhất: đầu cạnh nó (ống xả cặn) không phải trục cấp
+                foreach (ChuTho c in dq.Chu)
+                {
+                    if (c.Loai != "bom") continue;
+                    int t = -1; double kt = GAN_BOM; foreach (int i in ho) { double d = Kc(c.X, c.Y, nut[i].X, nut[i].Y); if (nut[i].Tang == c.Tang && d < kt) { t = i; kt = d; } }
+                    if (t >= 0) nhatBom.Add(t);
                 }
                 // ký hiệu do máy đoán chỉ phân xử giữa các đầu cùng cỡ, và cỡ ở đó không phải cỡ đoán; đuôi ống vẽ dư thì xếp sau nó
                 bool coDoan = ho.Exists(i => TuOngDung(ke, i) == 1); Func<int, int> bacDoan = i => TuOngDung(ke, i) == 2 ? 3 : (CoNgo(ke, i) ? 0 : 2) + TuOngDung(ke, i);
@@ -1878,6 +1932,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (s == 0 && Math.Abs(nut[i].Z - nut[ng].Z) > TriSoTl.HOA) s = nut[i].Z < nut[ng].Z ? 1 : -1;
                     if (s == 0) s = HangTang(nut[ng].Tang).CompareTo(HangTang(nut[i].Tang));
                     if (s == 0 && XaBom(i) <= GAN_BOM && Math.Abs(XaBom(i) - XaBom(ng)) > SAT_DOI) s = XaBom(ng).CompareTo(XaBom(i));
+                    if (s == 0) s = nhatBom.Contains(i).CompareTo(nhatBom.Contains(ng));
                     if (s > 0) { hoa.Clear(); ng = i; }
                     else if (s == 0 && GanHon(0, nut[i].X, nut[i].Y, 0, nut[ng].X, nut[ng].Y)) { hoa.Add(ng); ng = i; }
                     else if (s == 0) hoa.Add(i);
@@ -2054,6 +2109,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 m.NutNguon = nguonSp >= 0 ? moi[nguonSp] : -1;
                 foreach (int h in nguonHong) if (moi[h] >= 0) m.NutNguonHong.Add(moi[h]);
+                foreach (NutT t in tiepNuoc) if (moi[nut.IndexOf(t)] >= 0) m.TiepNuoc.Add(moi[nut.IndexOf(t)]);
                 return m;
             }
 

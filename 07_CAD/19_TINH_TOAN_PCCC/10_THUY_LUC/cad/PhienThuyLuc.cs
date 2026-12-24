@@ -313,8 +313,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Phép chiếu của sơ đồ theo TL_SD_KIEU — chung cho CAD, ảnh thuyết minh và khung xem 3D.
         public static PhepChieu PhepChieuSoDo()
         {
-            if (!SoDoXien()) return PhepChieu.TrucDoDeu();
-            return PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5));
+            PhepChieu pc = SoDoXien() ? PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5)) : PhepChieu.TrucDoDeu();
+            double xoay = SoThamSo("TL_SD_XOAY", double.NaN);
+            pc.Goc = double.IsNaN(xoay) ? MoHinhThuyLuc.GocXoay(Mang, DuLieu == null ? null : DuLieu.Noc) : xoay * Math.PI / 180;
+            return pc;
         }
 
         /// Khoảng nâng mỗi tầng của sơ đồ: TL_SD_TACH_TANG; trống ⇒ tự (độ cao hình chiếu lớn nhất một tầng + 2 m).

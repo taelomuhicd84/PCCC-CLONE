@@ -20,6 +20,8 @@ public class Thu10_SoDo
         TrucTuNoi(k);
         MangLon(k);
         MaiKeoCap(k);
+        XoayTang(k);
+        HaiKhungMotTang(k);
     }
 
     static void Ong(DuLieuQuet q, int t, double x1, double y1, double x2, double y2, int dn)
@@ -175,6 +177,32 @@ public class Thu10_SoDo
             k.Dung("SD mái " + kieu + ": 9 nhánh liền nét, " + (kieu == MaiNha.CAP ? "mỗi nhánh 2 bậc đứng" : "gãy ở nóc, không bậc") + ", ống đầu hồi có đoạn đứng", nhanh.Count == 9 && dung == (kieu == MaiNha.CAP ? 18 : 0) && dinh == (kieu == MaiNha.CAP ? 54 : 27) && dauHoi, nhanh.Count + " nét, " + dung + " bậc, " + dinh + " đỉnh, " + dauHoi);
             k.Dung("SD mái " + kieu + ": khung 3D theo cùng đường ống", MoHinhThuyLuc.Tao(m, null, 0).Net.Exists(x => Math.Abs(x.Z1 - x.Z2) > 0.1 && (kieu == MaiNha.CAP) == (x.X1 == x.X2 && x.Y1 == x.Y2) ));
         }
+    }
+
+    // mặt bằng đầu phun và mặt bằng tủ của một tầng vẽ hai chỗ (gốc lệch 3,3; −1,7 m): tự khớp theo ống chính, nhập một tầng, ống trùng không tính hai lần
+    static void HaiKhungMotTang(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); Tang(q, 1, 0); q.Tang[1].Ten = "Tủ"; q.Tang[1].Khung = new double[] { 0, 0, 1, 1 }; Xuong(q, 0, 0, 6, 80); Ong(q, 0, 0, 0, 25, 0, 100); q.Nguon = new double[] { 0, 0, 0 };
+        Ong(q, 1, 3.3, -1.7, 3.3, 16.3, 80); Ong(q, 1, 3.3, -1.7, 28.3, -1.7, 100);
+        foreach (double x in new double[] { 13.3, 28.3 }) { HongTho t = new HongTho(); t.Handle = "T" + x; t.Tang = 1; t.X = x; t.Y = -1.7; t.Dn = 50; q.Hong.Add(t); }
+        MangOng m = DungDoThi.Dung(q, Dv()); double dai = 0; foreach (DoanMang d in m.Doan) if (!d.NhanhHong) dai += d.L; int hong = m.Nut.FindAll(n => n.Loai == LoaiNut.Hong && n.Tang == 0).Count;
+        k.Dung("SD hai khung một tầng: khớp ống chính, nhập chung, không đếm ống hai lần", hong == 2 && Math.Abs(dai - (18 + 25 + 6 * 18)) < 0.01 && m.Nut.TrueForAll(n => n.Tang == 0) && m.CanhBao.Exists(s => s.Contains("dời tờ này (-3,3; 1,7) m")), hong + " tủ, " + dai + " m ống; " + string.Join(" | ", m.CanhBao.ToArray()));
+        q.Tang[1].Khung = null; MangOng m2 = DungDoThi.Dung(q, Dv()); HinhPhang h = SoDoKg.Dung(m, null, null, PhepChieu.TrucDoDeu(), 10, 0.25);
+        k.Dung("SD hai khung một tầng: gốc người dùng chọn thì không tự dời, sơ đồ không ghi tên tầng, đủ tủ + đầu phun", !m2.CanhBao.Exists(s => s.Contains("dời tờ này")) && ChuLop(h, "NHAN").Count == 0 && DemKhoi(h, "TU_1") == 4 && DemKhoi(h, "DAU_LEN") == 19);
+    }
+
+    // mặt bằng nghiêng 20°, nguồn ở góc xa: xoay cho ống chạy theo trục hình, cạnh dài lên phía phải, nguồn ở góc dưới; hai khung cùng cao sàn không nâng tầng
+    static void XoayTang(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); double g = 20 * Math.PI / 180, c = Math.Cos(g), s = Math.Sin(g); q.Nguon = new double[] { 40 * c - 12 * s, 40 * s + 12 * c, 0 };
+        Ong(q, 0, 0, 0, 40 * c, 40 * s, 80); Ong(q, 0, 0, 0, -12 * s, 12 * c, 80); Ong(q, 0, 40 * c, 40 * s, 40 * c - 12 * s, 40 * s + 12 * c, 65); DauTho d = new DauTho(); d.Handle = "D0"; d.X = -12 * s; d.Y = 12 * c; q.Dau.Add(d);
+        MangOng m = DungDoThi.Dung(q, Dv()); PhepChieu pc = PhepChieu.TrucDoDeu(); pc.Goc = MoHinhThuyLuc.GocXoay(m, null); double u, v, vn = 1e9, vi = 1e9; string la = "";
+        foreach (NutMang n in m.Nut) { pc.Chieu(n.X, n.Y, n.Z, out u, out v); vi = Math.Min(vi, v); if (n.Id == m.NutNguon) vn = v; }
+        HinhPhang h = SoDoKg.Dung(m, null, null, pc, 0, 0.25);
+        foreach (NetPhang n in h.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) for (int i = 1; i < n.Dinh.Count; i++) { double a = Math.Abs(Math.Atan((n.Dinh[i][1] - n.Dinh[i - 1][1]) / (n.Dinh[i][0] - n.Dinh[i - 1][0]))) * 180 / Math.PI; if (Math.Abs(a - 30) > 0.5) la += SoVn.VietGon(a, 1) + " "; }
+        k.Dung("SD tự xoay: ống nghiêng 20° về đúng 30° trên hình, nguồn ở góc dưới", la == "" && vn < vi + 1e-6 && DemKhoi(h, "HONG_LAY") == 2, SoVn.VietGon(pc.Goc * 180 / Math.PI, 1) + "° | " + la + "| " + vn + " / " + vi);
+        DuLieuQuet q2 = HaiTangQuet(20); q2.Tang[1].CaoSan = 0; MangOng m2 = DungDoThi.Dung(q2, Dv());
+        k.Dung("SD hai khung cùng cao sàn là một tầng: không nâng", MoHinhThuyLuc.NangTang(m2, 10)[1] == 0 && MoHinhThuyLuc.NangTang(DungDoThi.Dung(HaiTangQuet(20), Dv()), 10)[1] == 10);
     }
 
     // tầng 2 không vẽ ký hiệu ống đứng ⇒ máy tự nối; tên nội bộ của trục tự nối không phải tên trục trên bản vẽ

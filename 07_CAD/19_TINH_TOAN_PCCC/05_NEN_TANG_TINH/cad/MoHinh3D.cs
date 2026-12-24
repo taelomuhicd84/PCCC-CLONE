@@ -143,6 +143,10 @@ namespace TKPCCC.TinhToan
     {
         public double[] M = new double[9]; // hàng 0: u, hàng 1: v, hàng 2: độ sâu (lớn = xa người xem)
         public double TiLe = 1, DichU, DichV; // áp SAU chiếu
+        public double Goc;                    // rad: xoay mặt bằng TRƯỚC khi chiếu — hướng trên mặt bằng của trục x' trên hình; 0 = trục x
+
+        /// Toạ độ mặt bằng ⇒ toạ độ đã xoay (x', y').
+        public void Quay(double x, double y, out double xq, out double yq) { double c = Math.Cos(Goc), s = Math.Sin(Goc); xq = x * c + y * s; yq = y * c - x * s; }
 
         /// Trục đo xiên: u = x + k·y·cos α; v = z + k·y·sin α; sâu = y.
         public static PhepChieu TrucDoXien(double gocDo, double heSoY)
@@ -175,10 +179,11 @@ namespace TKPCCC.TinhToan
         /// Đã nhân TiLe + cộng Dich.
         public void Chieu(double x, double y, double z, out double u, out double v)
         {
+            if (Goc != 0) Quay(x, y, out x, out y);
             u = (M[0] * x + M[1] * y + M[2] * z) * TiLe + DichU;
             v = (M[3] * x + M[4] * y + M[5] * z) * TiLe + DichV;
         }
 
-        public double DoSau(double x, double y, double z) { return M[6] * x + M[7] * y + M[8] * z; }
+        public double DoSau(double x, double y, double z) { if (Goc != 0) Quay(x, y, out x, out y); return M[6] * x + M[7] * y + M[8] * z; }
     }
 }
