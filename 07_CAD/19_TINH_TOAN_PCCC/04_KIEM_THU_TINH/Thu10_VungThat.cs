@@ -6,7 +6,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_VungThat
 {
-    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); BomChonDu(k); VungGon(k); ChiHong(k); NguonAo(k); Nghen(k); }
+    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); BomChonDu(k); VungGon(k); HongNang(k); ChiHong(k); NguonAo(k); Nghen(k); }
 
     // mạng dựng thẳng: toạ độ xoay goc quanh gốc
     class M
@@ -179,6 +179,31 @@ public class Thu10_VungThat
                 if (ca == 1) k.Dung("nguồn thứ hai: cạnh ảo không vào bảng đoạn, không vượt vận tốc" + g, kq.Loi.Count == 0 && !kq.Doan.Exists(delegate(KqDoan d) { return d.Doan == ao.Id; }) && kq.VMax < 20 && !Co(kq.CanhBao, "DN1"), Loi(kq) + " v " + kq.VMax);
             }
             k.Dung("nguồn thứ hai: PB thấp hơn một nguồn" + g, pb[1] > 0 && pb[1] < pb[0], pb[1] + " / " + pb[0]); k.So("nguồn thứ hai: như ống góp thật rất to" + g, pb[1], pb[2], 1e-4);
+        }
+    }
+
+    // nguồn → 20 m DN100 → tủ rẽ → 10 m → 4 nhánh; họng cần áp cao hơn đầu phun ở nút rẽ
+    static M CayCoTu(double lTu)
+    {
+        M b = new M(); int ng = b.Nut(0, 0, 0, LoaiNut.Nguon), j = b.Nut(20, 0), d = b.Nut(30, 0); b.m.NutNguon = ng; b.Ong(ng, j, 100); b.Ong(j, d, 100);
+        if (lTu > 0) b.Ong(j, b.Nut(20, -lTu, 0, LoaiNut.Hong), 50);
+        for (int i = 0; i < 4; i++) { if (i > 0) { int e = b.Nut(30 + 3 * i, 0); b.Ong(d, e, 100); d = e; } b.Nhanh(d, 30 + 3 * i, 0, 0, 1, D4, 40); }
+        return b;
+    }
+    static void HongNang(ThuKiem k)
+    {
+        foreach (double lTu in new double[] { 5, 0 })      // 0: tủ ảo tại nguồn
+        {
+            string g = lTu > 0 ? "" : " (tủ ảo)"; DauVaoMang dv = Dv(60, 5); dv.Hong = Hong(false); dv.ZBom = -1; dv.VeBom.Add(new DoanVeBom { Dn = 100, L = 30 });
+            KetQuaMang kq = GiaiMang.Giai(CayCoTu(lTu).m, dv); string s = kq.CanhBao.Find(delegate(string x) { return x.StartsWith("Họng nước cần áp cao hơn"); }) ?? "";
+            if (!k.Dung("họng quyết định áp ở nút chung: giải được, có cảnh báo" + g, kq.Loi.Count == 0 && kq.PHongNutRe > kq.PSpNutRe && s != "", Loi(kq) + " " + kq.PSpNutRe + " / " + kq.PHongNutRe)) continue;
+            // cùng vùng, tăng q1 tới khi áp đường đầu phun tại nút rẽ bằng áp đường họng: đó là lúc mọi đầu xả theo áp thật
+            double lo = kq.Q1, hi = 10 * kq.Q1; KetQuaMang t = null; M b = CayCoTu(lTu); foreach (NutMang n in b.m.Nut) if (n.Loai == LoaiNut.DauPhun && !kq.DauHoatDong.Contains(n.Id)) n.Loai = LoaiNut.Thuong;
+            dv.CachVung = "DaGiac"; dv.DaGiac = new List<double[]> { new double[] { -99, -99 }, new double[] { 99, -99 }, new double[] { 99, 99 }, new double[] { -99, 99 } };
+            for (int i = 0; i < 60; i++) { dv.Q1 = (lo + hi) / 2; t = GiaiMang.Giai(b.m, dv); if (t.PSpNutRe > t.PHongNutRe) hi = dv.Q1; else lo = dv.Q1; }
+            k.Dung("họng quyết định áp ở nút chung: Q, PB ước tính đúng khi đầu phun xả theo áp thật" + g, t.Loi.Count == 0 && s.Contains("Q = " + SoVn.Viet(t.Qct + 5.2, 1) + " l/s, PB = " + SoVn.Viet(t.PBHong, 3) + " MPa") && s.Contains("= " + SoVn.Viet(Math.Sqrt(kq.PHongNutRe / kq.PSpNutRe), 2) + " lần"), Loi(t) + " " + (t.Qct + 5.2) + " " + t.PB + " — " + s);
+            dv.CachVung = "TuDong"; dv.Q1 = double.NaN; dv.QBomChon = 200; dv.HBomChon = 150;
+            k.Dung("họng quyết định áp ở nút chung: bơm chọn đủ cả phần xả thêm thì không báo" + g, !Co(GiaiMang.Giai(CayCoTu(lTu).m, dv).CanhBao, "Họng nước cần áp cao hơn"));
         }
     }
 

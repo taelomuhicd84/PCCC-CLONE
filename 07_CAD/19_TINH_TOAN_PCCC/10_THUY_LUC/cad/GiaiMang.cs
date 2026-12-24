@@ -167,7 +167,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (dong.Count > 3 || dsB[0] != ha) chon.PhuongAnDauChuDao.AddRange(dong);
                     }
                     foreach (string s in cb) Bao(s);
-                    if (chon.Loi.Count == 0) chon.VungGon = VungGon(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)).Concat(dsNang).Distinct().Take(GON_MAX).ToList(), chon);
+                    if (chon.Loi.Count == 0 && chuaThu == 0) chon.VungGon = VungGon(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)).Concat(dsNang).Distinct().Take(GON_MAX).ToList(), chon);
                 }
                 return Xong(chon);
             }
@@ -178,7 +178,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (chon.Loi.Count > 0) return chon;
                 chon.Nhom = dv.Nhom; chon.VungChuaThu = chuaThu;
                 if (chon.CachGiai == "b212" || rcNua) DoiChieuMang(chon);
-                GhiDnTu(chon); TheoBomChon(chon); ApLonNhat(chon); BaoNghen(chon);
+                GhiDnTu(chon); TheoBomChon(chon); ApLonNhat(chon); BaoNghen(chon); BaoHongNang(chon);
                 foreach (string s in dv.CanhBaoVao) chon.CanhBao.Add(s);
                 foreach (string s in canhBao) if (!chon.CanhBao.Contains(s)) chon.CanhBao.Add(s);
                 // nhãn lên m cho phương án được chọn
@@ -262,8 +262,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 dsNang = xep.ConvertAll(delegate(int i) { return ds[i]; });
                 if (gon && xep.Count > 0)
                 {
-                    double pbLon = xep.Max(delegate(int i) { return pb[i]; }), qbLon = xep.Max(delegate(int i) { return qb[i]; });
-                    xep = xep.FindAll(delegate(int i) { return pb[i] >= pbLon * (1 - LAI_LECH) || qb[i] >= qbLon * (1 - LAI_LECH); }); han = long.MaxValue; giai(xep, false);
+                    double pbLon = xep.Max(delegate(int i) { return pb[i]; }), qbLon = xep.Max(delegate(int i) { return qb[i]; }), lech = gonNhat ? 0 : LAI_LECH;     // vùng gọn chỉ để đối chiếu
+                    xep = xep.FindAll(delegate(int i) { return pb[i] >= pbLon * (1 - lech) || qb[i] >= qbLon * (1 - lech); }); han = long.MaxValue; giai(xep, false);
                     xep = xep.FindAll(duoc);
                 }
                 soLoi = 0; loi = ""; for (int i = 0; i < thu; i++) if (!duoc(i) && soLoi++ == 0) loi = ra[i].Loi[0];
@@ -1870,6 +1870,25 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     return "";
                 }
 
+                // mọi đầu xả theo áp thật, tủ c* lấy đủ QVT: áp nguồn pNg nhỏ nhất để tủ còn đủ PVT, q = tổng lưu lượng đầu phun khi đó
+                public string XaTheoHong(out double q, out double pNg)
+                {
+                    List<int> nutS; Dictionary<int, int> cuc; string l; LuoiCon lc = DungLuoi(out nutS, out cuc, out l); q = pNg = double.NaN; if (l != "") return l;
+                    double lo = b.rCStar, hi = lo; KqLuoi kl;
+                    if (!b.tuAo)
+                    {
+                        lo = hi = b.pvt + (m.Nut[b.cStar].Z - m.Nut[goc].Z) / TriSoTl.M_MPA; double buoc = 0.1;
+                        for (int i = 0; i < 80 && (hi == lo || hi - lo > 1e-9); i++)
+                        {
+                            bool tim = hi == lo; double p = tim ? lo + buoc : (lo + hi) / 2;
+                            kl = GiaiLuoi.Giai(lc, p, null); if (kl.Loi != "") return kl.Loi;
+                            if (kl.P[cuc[b.cStar]] >= b.pvt) hi = p; else if (tim) { lo = hi = p; buoc *= 2; } else lo = p;
+                        }
+                    }
+                    kl = GiaiLuoi.Giai(lc, hi, null); if (kl.Loi != "") return kl.Loi;
+                    pNg = hi; q = kl.QDau.Sum(); return "";
+                }
+
                 public KetQuaMang GiaiToanMang(KetQuaMang kq, int h0)
                 {
                     int N = m.Nut.Count;
@@ -2108,9 +2127,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     Ong o = TraOng(vb.Dn, vb.KtGhiDe, vb.L, "đoạn về bơm B" + (i + 1));
                     if (o.Loi != "") { kq.Loi.Add(o.Loi); return; }
                     if (o.Cb != "") Bao(o.Cb);
-                    bool gop = vb.CaQ || vb.Hut, haiMach = gop && machRieng;      // ống góp sát bơm, ống hút mang nước của MỌI mạch cùng bơm: sprinkler, họng riêng, ngoài nhà [KBT:24], [KBT:41]
-                    double qThem = gop && hg != null ? hg.QThem : 0;     // H.2.3: lấy ở họng khác, chưa có trong mạng tính nhưng vẫn qua ống chung
-                    double qd = gop ? qNguon + (haiMach ? qvt : 0) + qThem + dv.QNgoai : dv.SoTruc == 1 ? qNguon : qNguon / 2;
+                    bool gop = vb.CaQ || vb.Hut, haiMach = gop && machRieng;
+                    double qThem = gop && hg != null ? hg.QThem : 0, qd = QVeBom(vb, qNguon);
                     sumVb += o.a * qd * qd;
                     if (machRieng) { double qh = gop ? qd : dv.SoTruc == 1 ? qvt : qvt / 2; sumVbVt += o.a * qh * qh; rieng |= !gop; }
                     KqDoan k = new KqDoan();
@@ -2221,6 +2239,33 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 // họng riêng quyết định PB thì áp ở nguồn đầu phun cũng cao hơn PNguon phần PB_VT − PB_SP
                 kq.ApBoDieuKhien += kq.HTinhMax - (dv.ViTriBdk == "nguon" && !double.IsNaN(kq.PBVt) && !double.IsNaN(kq.PBSp) ? kq.PBSp : kq.PB);
                 kq.ApHong += kq.HTinhMax - kq.PB;
+            }
+
+            // Họng cần áp cao hơn đầu phun ở nút chung: PB, Qbom giữ lưu lượng đầu phun như chưa tăng áp (quy ước [KBT:41]); B.2.11.3 thì lưu lượng phải tăng theo. Tính lại bằng giải mạng, vượt bơm chọn thì báo
+            void BaoHongNang(KetQuaMang kq)
+            {
+                if (!(kq.PHongNutRe > kq.PSpNutRe)) return;     // NaN: không so (không họng, họng riêng)
+                int c0 = cStar; if (!tuAo) cStar = kq.TuHong;
+                double q = double.NaN, pNg = double.NaN; string nh, l = ""; List<string> bo; Mang am = new Mang(this, kq.DauHoatDong);
+                Rieng(delegate { l = am.TiaVaKhoi(); if (l == "") l = am.XaTheoHong(out q, out pNg); return null; }, out bo);     // bỏ cảnh báo của ống mà phương án chính không dùng
+                cStar = c0;
+                double zTu = tuAo ? m.Nut[src].Z + hg.DzNguon : m.Nut[kq.TuHong].Z, ma = pNg - pvt + (m.Nut[src].Z - zTu) / TriSoTl.M_MPA;
+                foreach (DoanVeBom vb in dv.VeBom) { double qd = QVeBom(vb, q + qvt); ma += TraOng(vb.Dn, vb.KtGhiDe, vb.L, "").a * qd * qd; }
+                double pb = pvt + ma + HongBom.CucBo(dv, ma) + (zTu - dv.ZBom) / TriSoTl.M_MPA - kq.PH, qb = HongBom.QBomTrong(dv, q, kq.Qyc, qvt, out nh) + dv.QNgoai;
+                BomChon c = TrinhBayTl.ChonBom(kq, dv);
+                if (l == "" && qb <= c.Q + 1e-6 && pb <= c.H / TriSoTl.M_MPA + 1e-9) return;
+                Bao("Họng nước cần áp cao hơn đầu phun ở chỗ dùng chung ống: tại nút rẽ đầu phun chỉ cần " + SoVn.Viet(kq.PSpNutRe, 3) + " MPa, họng cần " + SoVn.Viet(kq.PHongNutRe, 3) + " MPa"
+                    + (kq.PSpNutRe > 0 ? " ⇒ đầu phun xả nhiều hơn √(" + SoVn.Viet(kq.PHongNutRe, 3) + "/" + SoVn.Viet(kq.PSpNutRe, 3) + ") = " + SoVn.Viet(Math.Sqrt(kq.PHongNutRe / kq.PSpNutRe), 2) + " lần" : "") + " (TCVN 7336:2021 B.2.11.3). "
+                    + (l != "" ? "Chưa ước tính được Q, PB khi đó (" + l + ")" : "Tính cả phần xả thêm thì cần khoảng Q = " + SoVn.Viet(qb, 1) + " l/s, PB = " + SoVn.Viet(pb, 3) + " MPa, vượt bơm chọn Q = " + SoVn.VietGon(c.Q, 2) + " l/s, H = " + SoVn.VietGon(c.H, 1) + " m: hai hệ thống cùng chạy thì áp tại họng có thể thiếu")
+                    + ". Nên giảm áp nhánh đầu phun hoặc tách mạch họng riêng.");
+            }
+
+            // lưu lượng trong một đoạn về bơm khi mạng sprinkler (và họng chung mạch) lấy qNguon
+            double QVeBom(DoanVeBom vb, double qNguon)
+            {
+                // ống góp sát bơm, ống hút mang nước của MỌI mạch cùng bơm: sprinkler, họng riêng, ngoài nhà [KBT:24], [KBT:41]; Q thêm H.2.3 lấy ở họng khác, chưa có trong mạng tính nhưng vẫn qua ống chung
+                if (vb.CaQ || vb.Hut) return qNguon + (hg != null ? (hg.Rieng && !chiHong ? qvt : 0) + hg.QThem : 0) + dv.QNgoai;
+                return dv.SoTruc == 1 ? qNguon : qNguon / 2;
             }
 
             // áp lớn nhất ở điểm làm việc (cận trên): P_max(e) = HTinhMax + PH − (z_e − ZBom)/100; duyệt cả mạng nên chỉ làm cho phương án được chọn
