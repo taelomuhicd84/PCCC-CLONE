@@ -1,5 +1,5 @@
 # Thu lenh CAD thuy luc + ac quy (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16.
-# Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> cac lan chay accoreconsole (.scr ASCII sinh o %TEMP%) -> doc dong [TKPCCC_TT] + KQ.json.
+# Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> cac lan chay accoreconsole (.scr ASCII sinh o C:\TKPCCC_THU) -> doc dong [TKPCCC_TT] + KQ.json.
 # Khong cham bundle, khong mo / dong AutoCAD dang chay. In "DAT <ca>" / "LOI <ca> (...)", cuoi "TAT CA DAT" hoac "CO n LOI" (exit 1).
 # Chay: powershell -ExecutionPolicy Bypass -File thu_cad_tinh.ps1 [-Chi aq,n]      (file nay chi dung chu ASCII)
 # -Chi: chi cac lan chay do; bo trong = tat ca, chia nhom chay cung luc. -Dll: thu muc DLL tien trinh me da dich.
@@ -9,7 +9,8 @@ $ErrorActionPreference = 'Stop'
 $ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
 $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $G19 = Split-Path -Parent $PSScriptRoot
-$T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+# Thu muc tin cay cho NETLOAD, nhu chay_thu.ps1 (may ADMIN khong nap duoc DLL tu %TEMP%).
+$T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500

@@ -18,7 +18,7 @@ Thao tác (`op`):
 - `sua` h | l | hop; doi:[dx,dy], xoay, tl, tam, l_moi, mau, t
 - `dem` (cái, m)
 - `rai` ma; hop | vung | l (PCCC_VUNG) | tim (hành lang); s (bước TỐI ĐA) + dt (m²/cái) hoặc buoc:[bx,by]; đầu báo bỏ s = TCVN 7568-14; h (trần m), kt. Trả n, bx, by, tuong, m2, ho (% hở), cheo
-- `rai_phong` ma, hop | chon, hop_tren (bỏ = tự tìm tầng trên), h, loai_tran: cả tầng, 2 BƯỚC: chưa có PCCC_VUNG thì vẽ vùng, chờ duyệt, gọi lại mới rải
+- `rai_phong` ma, hop | chon, hop_tren, h, loai_tran: cả tầng, 2 BƯỚC: chưa có PCCC_VUNG thì vẽ vùng, chờ duyệt, gọi lại mới rải
 - `vung_tu_dong` p (điểm trong phòng), hop: từng phòng; cả tầng dùng `rai_phong` chi_vung
 - `tuyen` ma, kieu:"noi_tiep"|"tia"|"xuong_ca"|"cot"|"nhanh", tu, den, truc, p (bỏ = `rai` trước), nhan
 - `so_do` he:"spr"|"bc", p, h, tang, zone
