@@ -30,7 +30,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             T(NhomHk.Khong, "WC|VE SINH|TOILET|PHONG TAM|NHA TAM|GIAT", "khu vệ sinh, giặt không có trong D.2"),
             T(NhomHk.HanhLang, "HANH LANG|CORRIDOR|LOI DI", ""),
             T(NhomHk.Sanh, "SANH|LOBBY", ""),
-            T(NhomHk.Gara, @"GA[ -]?RA(GE)?|(DE|DO|DAU|GIU|BAI|HAM|NHA|KHU|KHU VUC) (XE|O TO)|^XE (MAY|O TO|DAP)|PARKING|DUONG DOC|RAM DOC|DOC (LEN|XUONG|HAM)|DUONG XUONG (TANG )?HAM", ""),
+            T(NhomHk.Gara, @"GA[ -]?RA(GE)?|(DE|DO|DAU|GIU|BAI|HAM|NHA|KHU|KHU VUC) (XE|O[ -]?TO)|^XE (MAY|O[ -]?TO|DAP)|PARKING|DUONG DOC|RAM DOC|DOC (LEN|XUONG|HAM)|DUONG XUONG (TANG )?HAM", ""),
             T(NhomHk.Kho, "KHO|XUONG|SAN XUAT|LAP RAP|LUU TRU|HO SO", ""),
             T(NhomHk.CoTheDong, "PHONG HOP|HOI NGHI|NHA HANG|NHA AN|PHONG AN(?! NINH)|CANG TIN|LOP HOC", ""),
             T(NhomHk.ThuongMai, "CUA HANG|SHOP|SIEU THI|BAN HANG|SHOWROOM|TRUNG BAY|THUONG MAI", ""),

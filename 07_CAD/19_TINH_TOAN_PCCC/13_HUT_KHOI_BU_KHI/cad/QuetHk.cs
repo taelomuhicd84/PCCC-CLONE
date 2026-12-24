@@ -212,7 +212,7 @@ namespace TKPCCC
         }
 
         /// Vùng vừa bấm (cuối ds) là mảnh khác của cùng một hành lang vòng ⇒ nhập vào vùng bấm trước. Bộ nhận vùng cắt hành lang vòng thành nhiều mảnh để rải
-        /// đầu báo; để riêng thì mỗi mảnh ra một Q, cộng lại gấp mấy lần.
+        /// đầu báo; để riêng thì mỗi mảnh ra một Q, cộng lại gấp mấy lần. ed null: lượt tự động, không ai bấm chỗ nào.
         static void TT_HkGop(Editor ed, List<TT_VungHk> ds, NenKhoi n)
         {
             double tol = 0.002 / n.M;
@@ -254,14 +254,14 @@ namespace TKPCCC
                     g.D = BoThangHang(vien, tol); g.A = DienTichDaGiac(g.D) * n.M * n.M;
                 }
                 ds[i] = g; ds.Remove(v); v = g;
-                ed.WriteMessage("\n[TKPCCC] Hai chỗ bấm là hai đoạn của một hành lang: gộp thành Vùng " + (i + 1) + ", " + SoVn.Viet(g.Con(), 2) + " m². Có màn ngăn khói ở giữa thì vẽ polyline kín cho từng phần rồi gõ C để chọn.");
+                if (ed != null) ed.WriteMessage("\n[TKPCCC] Hai chỗ bấm là hai đoạn của một hành lang: gộp thành Vùng " + (i + 1) + ", " + SoVn.Viet(g.Con(), 2) + " m². Có màn ngăn khói ở giữa thì vẽ polyline kín cho từng phần rồi gõ C để chọn.");
             }
         }
 
         // ---------- tên phòng ----------
 
         /// Chú thích trên mặt bằng, không phải tên phòng.
-        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC(?! SACH|.*\bHAM\b)|HUONG|VI TRI(?! (DE|DO|DAU|GIU) (XE|O TO))|ONG)\b");
+        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC(?! SACH|.*\bHAM\b)|HUONG|VI TRI(?! (DE|DO|DAU|GIU) (XE|O[ -]?TO))|ONG)\b");
         static readonly Regex TT_HK_TEN_UU_TIEN = new Regex(@"\b(PHONG(?! CHAY)|HAM|GARA|KHO|HANH LANG|SANH)\b");
 
         static readonly Regex TT_HK_TCVN3 = PhanLoaiHk.TCVN3;

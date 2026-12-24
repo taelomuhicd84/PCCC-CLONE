@@ -158,7 +158,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     public class HeTd
     {
         public string Ten = "", CachChonQuat = "", LuuY = "";
-        public int Tang; public bool HanhLang;
+        public int Tang; public bool HanhLang, Lem;                     // Lem: hệ cũ trên bản vẽ còn miệng ở ngoài cửa sổ quét
         public List<VungTd> Vung = new List<VungTd>();
         public double[] Quat;                                           // m cục bộ
     }

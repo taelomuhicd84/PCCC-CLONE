@@ -123,7 +123,7 @@ public class Thu13_TuDong
         Ca(k, "c karaoke 40 m²", Vung("PHÒNG HÁT 3", 8, 5), Nha(), KHONG, "D.2 g");
         Ca(k, "d phòng không tên 250 m²", Vung("", 25, 10), hai, CO_XEM, "D.2 g");
         Ca(k, "phòng không tên 48 m²", Vung("PHÒNG 14", 8, 6), hai, KHONG_XEM, "D.2 g");
-        foreach (string ten in new string[] { "GARAGE", "Ga ra ô tô", "GA-RA", "Khu đậu xe", "Bãi đậu xe", "Khu xe máy", "Khu vực để ô tô", "NHÀ XE", "GIỮ XE", "PARKING", "DỐC XUỐNG HẦM", "ĐƯỜNG XUỐNG HẦM", "XE MÁY" })
+        foreach (string ten in new string[] { "GARAGE", "Ga ra ô tô", "GA-RA", "Khu đậu xe", "Bãi đậu xe", "Khu xe máy", "Khu vực để ô tô", "ĐỂ OTO", "BÃI ĐỖ Ô-TÔ", "NHÀ XE", "GIỮ XE", "PARKING", "DỐC XUỐNG HẦM", "ĐƯỜNG XUỐNG HẦM", "XE MÁY" })
             Ca(k, "chỗ để xe " + ten + " 40 m², có sprinkler: không miễn", Vung(ten, 0, 0, 8, 5, -1), nuoc, CO, "D.2 h");
         Ca(k, "vùng chỉ ghi tầng hầm", Vung("TẦNG HẦM", 0, 0, 12, 10, -1), nuoc, CO_XEM, "D.2 h");
         Ca(k, "chưa rõ công năng 120 m² có sprinkler: miễn nhưng xem lại", Vung("PHÒNG 14", 12, 10), nuoc, KHONG_XEM, "D.3 a");

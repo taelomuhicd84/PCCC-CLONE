@@ -27,15 +27,15 @@ public class Thu13_HeCu
         v.Ts = ThamSoHk.TaoVung("KARAOKE", v.A);
         return new VungTd { V = v, Ten = "KARAOKE" };
     }
-    /// Hệ của lượt này ở mặt bằng tang, vùng 10 x 10 m tại x = 100 x tang.
-    static HeTd He(string ten, int tang) { return new HeTd { Ten = ten, Tang = tang, Vung = { Vung(100 * tang, 0, 10, 10) } }; }
-    /// Hệ cũ ở mặt bằng cho: quạt (nếu có) và hai nét trong vùng của mặt bằng đó.
-    static IEnumerable<DauHk> Cu(string ten, int cho, bool quat = true, bool net = true, double xa = 40)
+    /// Hệ của lượt này ở mặt bằng tang, vùng 10 x 10 m tại x = 100 x tang + dx.
+    static HeTd He(string ten, int tang, double dx = 0) { return new HeTd { Ten = ten, Tang = tang, Vung = { Vung(100 * tang + dx, 0, 10, 10) } }; }
+    /// Hệ cũ ở mặt bằng cho: quạt (nếu có), một miệng, một đoạn ống trong vùng của mặt bằng đó.
+    static IEnumerable<DauHk> Cu(string ten, int cho, bool quat = true, bool net = true, double xa = 40, double dx = 0)
     {
-        double[] p = { cho == NG ? -500 : 100 * cho + 5, 5 };
+        double[] p = { cho == NG ? -500 : 100 * cho + 5 + dx, 5 };
         if (cho != NG) xa = 0;
         if (quat) yield return new DauHk { Ten = ten, Cho = cho, Quat = true, P = p, Xa = xa };
-        for (int i = 0; net && i < 2; i++) yield return new DauHk { Ten = ten, Cho = cho, P = p, Xa = xa };
+        for (int i = 0; net && i < 2; i++) yield return new DauHk { Ten = ten, Cho = cho, P = p, Xa = xa, Mieng = i == 0 };
     }
     /// "tên từng hệ | cũ@mặt bằng>mới | hệ thừa"
     static string Ra(HeTd[] ds, params IEnumerable<DauHk>[] cu)
@@ -61,9 +61,23 @@ public class Thu13_HeCu
         k.Chu("  quạt ngay ngoài mép cửa sổ vẫn là của hệ đó", Ra(new[] { He(P1, 1) }, Cu(P1, 1, false), Cu(P1, NG, true, false, 0.5)), P1 + " |  | ");
         k.Chu("  người dùng xoá quạt ở bản sao: vẫn đổi tên, không lấy quạt của bản kia", Ra(new[] { He(P1, 1) }, Cu(P1, 1, false), Cu(P1, NG)), P1 + "-2 | " + P1 + "@1>" + P1 + "-2 | ");
         k.Chu("  quạt của nhà bên thò vào mặt bằng này: không nhận nhầm", Ra(new[] { He(P1, 1) }, Cu(P2, 1, true, false), Cu(P2, NG, false)), P1 + " |  | ");
-        IEnumerable<DauHk> lem = Cu(P2, 1).Select(d => new DauHk { Ten = d.Ten, Cho = 1, Quat = d.Quat, P = new double[] { 130, 5 } });
+        IEnumerable<DauHk> lem = Cu(P2, 1).Select(d => new DauHk { Ten = d.Ten, Cho = 1, Quat = d.Quat, Mieng = d.Mieng, P = new double[] { 130, 5 } });
         k.Chu("  cửa sổ lẹm vào nhà bên: hệ của nhà đó không bị nhận, không bị coi là thừa", Ra(new[] { He(P1, 1) }, lem, Cu(P2, NG, false)) + " // " + Ra(new HeTd[0], lem, Cu(P2, NG, false)), P1 + " |  |  //  |  | ");
         k.Chu("  cửa sổ cắt ngang chính mặt bằng đang làm: vẫn là hệ đó", Ra(new[] { He(P1, 1) }, Cu(P2, 1), Cu(P2, NG, false)), P2 + " |  | ");
+        HeTd lemHe = He(P1, 1), duHe = He(P1, 1);
+        Ra(new[] { lemHe }, Cu(P2, 1), Cu(P2, NG, false)); Ra(new[] { duHe }, Cu(P2, 1));
+        k.Dung("  cửa sổ cắt ngang mặt bằng thì đánh dấu để báo, trùm đủ thì không", lemHe.Lem && !duHe.Lem);
+        // Phòng đổi loại giữa hai lượt: hệ cũ (quạt đã kéo, số đã gõ) phải theo phòng, không bị coi là thừa
+        const string KG = "HK-T1-KG", AN = "HK-T1-AN";
+        k.Chu("  thêm phòng khác công năng, -P tách đôi: phòng cũ giữ hệ cũ", Ra(new[] { He(AN, 1, 20), He(KG, 1) }, Cu(P1, 1)), AN + " " + P1 + " |  | ");
+        HeTd hai = He(P1, 1); hai.Vung.Add(Vung(120, 0, 10, 10));
+        k.Chu("  hết khác công năng, nhập về -P: giữ một hệ cũ, hệ kia là thừa", Ra(new[] { hai }, Cu(KG, 1), Cu(AN, 1, true, true, 0, 20)), AN + " |  | " + KG);
+        k.Chu("  đổi tên phòng, phòng thành gara: vẫn hệ cũ", Ra(new[] { He(P1, 1) }, Cu(KG, 1)) + " // " + Ra(new[] { He("HK-T1-G", 1) }, Cu(P1, 1)), KG + " |  |  // " + P1 + " |  | ");
+        k.Chu("  phòng mới cùng loại đứng chỗ khác không giành hệ cũ của phòng vừa đổi loại", Ra(new[] { He(P1, 1, 20), He(KG, 1) }, Cu(P1, 1)), P1 + "-2 " + P1 + " |  | ");
+        k.Chu("  hành lang thành kho: hệ hành lang cũ không thành hệ phòng", Ra(new[] { He("HK-T1-K", 1) }, Cu("HK-T1-HL", 1)), "HK-T1-K |  | HK-T1-HL");
+        Func<int, double, DauHk[]> keo = delegate(int cho, double xa) { double[] p = { cho == NG ? 105 : 100 * cho + 5, cho == NG ? -60 : 5 }; return new[] { new DauHk { Ten = P1, Cho = cho, Quat = true, P = p, Xa = xa }, new DauHk { Ten = P1, Cho = cho, P = p, Xa = xa / 2 } }; };
+        k.Chu("  quạt kéo ra ngoài cửa sổ 40 m kèm ống ra quạt: không phải bản copy", Ra(new[] { He(P1, 1) }, Cu(P1, 1, false), keo(NG, 40)), P1 + " |  | ");
+        k.Chu("  quạt kéo sang mặt bằng bên: cũng vậy", Ra(new[] { He(P1, 1), He("HK-T2-HL", 2) }, Cu(P1, 1, false), keo(2, 0)), P1 + " HK-T2-HL |  | ");
         k.Chu("  hệ người dùng bấm tay: không đụng, không tính là thừa", Ra(new[] { He(P1, 1) }, Cu("HK-01", 1), Cu("HK-01", NG)), P1 + " |  | ");
         k.Chu("  mặt bằng không còn vùng phải hút: hệ cũ là thừa", Ra(new HeTd[0], Cu(P1, 1), Cu(P2, NG)), " |  | " + P1);
         k.Chu("  thừa mà là bản sao: đổi tên trước để không xoá nhầm bản kia", Ra(new HeTd[0], Cu(P1, 1), Cu(P1, NG)), " | " + P1 + "@1>" + P1 + "-2 | " + P1 + "-2");

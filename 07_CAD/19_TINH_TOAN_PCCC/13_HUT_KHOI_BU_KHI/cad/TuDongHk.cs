@@ -27,7 +27,7 @@ namespace TKPCCC
         const double TT_HK_CACH_BANG = 2;                               // m, quy ước: bảng cách cửa sổ quét, cách nhau
         const double TT_HK_NHIN_XA = 15, TT_HK_KHUC = 8;                // m, quy ước: từ ranh nhìn ra xa thế mà thoáng là mặt ngoài nhà; khúc ranh dài hơn thì thử nhiều chỗ đặt quạt
         const double TT_HK_GAN_TRUC = 15, TT_HK_HOP_MIN = 0.5;          // m, quy ước: trục có chữ xa vùng hơn thế thì xét hộp không chữ; cạnh hộp kể cả thành
-        const string TT_HK_TONG = "HK-TONG-HOP";                        // dấu hkphu của bảng tổng hợp
+        const string TT_HK_TONG = "HK-TONG-HOP", TT_HK_CHUA_LAM = "CHƯA LÀM ĐƯỢC"; // dấu hkphu của bảng tổng hợp; kết luận của hệ lỗi
         static readonly string[] TT_HK_BO_XET = { "sảnh thang máy", "sảnh trước thang bộ", "ram dốc" }; // lý do bỏ (GhiBo, Rai.cs) mà hút khói vẫn phải xét
         static readonly Regex TT_HK_TRUC = new Regex(@"\b(TRUC (KY THUAT|KT|HUT|GIO|KHOI)|HOP (KY THUAT|KT|GEN)|GEN|SHAFT|GIENG(?! TROI))\b");
         static readonly Regex TT_HK_DAU_PHUN = new Regex(@"^SPR_DAU_|SPRINKLER|DAU[ _-]?PHUN"), TT_HK_BAO_KHOI = new Regex(@"^BC_KHOI|SMOKE|DAU[ _-]?BAO[ _-]?(CHAY[ _-]?)?KHOI");
@@ -187,6 +187,7 @@ namespace TKPCCC
                 go.TraVung(v.V, g); TT_HkApGhiDe(v.V.Ts, ghiDe);
                 if (Hk.Tim(v.V.Ts, "HK_VTEN").Nguon == NguonSo.Nhap && Hk.Chu(v.V.Ts, "HK_VTEN") != "") v.Ten = Hk.Chu(v.V.Ts, "HK_VTEN"); // tên người dùng gõ thắng chữ trên bản vẽ, xếp loại theo nó
             }
+            if (hong.Count == 0) chung.AddRange(go.Roi(h, m));
             List<HeTd> ds = new List<HeTd>(); int soTang = 1;
             if (vung.Count > 0)
             {
@@ -214,13 +215,17 @@ namespace TKPCCC
                 {
                     if (TT_HkPhaiDung(ex, han)) throw;
                     if (PhienHutKhoi.HeVung == t.Ten) { PhienHutKhoi.Tho = null; ttHkLuuY.Remove(PhienHutKhoi.DauBanVe + "|" + t.Ten); PhienHutKhoi.LuuHe(); } // mở lại được để tự đặt quạt, tự vẽ tuyến
-                    he.Add(TT_HkHong(t.Ten, t.Vung.Count, "CHƯA LÀM ĐƯỢC", ex.Message));
+                    he.Add(TT_HkHong(t.Ten, t.Vung.Count, TT_HK_CHUA_LAM, ex.Message));
                 }
             }
-            foreach (string s in thua) TT_HkBoHe(db, s, chung, m);
+            foreach (string s in thua)
+                if (he.Exists(x => x.KetLuan == TT_HK_CHUA_LAM)) chung.Add("Hệ cũ " + s + " lượt này không dùng nữa nhưng máy để nguyên, vì có hệ chưa làm được: xử lý hệ đó rồi chạy lại.");
+                else if (!ttHkQuatMay.ContainsKey(PhienHutKhoi.DauBanVe + "|" + s) && !(cung && TT_HkHeTd.Exists(x => x.Ten == s)))
+                    chung.Add("Hệ " + s + " có sẵn trên bản vẽ mà lượt này không dùng (phòng của nó không phải hút, hoặc nay thuộc hệ khác): không phải hệ máy vẽ từ lúc mở AutoCAD nên để nguyên, không cần thì tự xoá.");
+                else TT_HkBoHe(db, s, go, chung, m);
             foreach (string s in heCu) if (!he.Exists(x => x.Ten == s) && TT_HkTim(db, s).Count == 0) ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + s); // hệ chưa làm được lần nào, hoặc người dùng đã xoá hết hình
             foreach (TomTatHe t in he) ttHkBoHe.Remove(PhienHutKhoi.DauBanVe + "|" + t.Ten);
-            TT_HkVeTong(db, he, h, bang, m);
+            TT_HkVeTong(db, he, h, bang, chung, m);
             TT_HkDoiBang(db, bang, h, m);
 
             List<string> dsGo = TT_HkXongDat(he, vung, ct, ghiDe);
@@ -246,7 +251,7 @@ namespace TKPCCC
             if (c.Count < 4) throw new System.Exception("\"cua_so\" phải là [x1,y1,x2,y2]");
             double x1 = D(c[0]) + g.Gx, y1 = D(c[1]) + g.Gy, x2 = D(c[2]) + g.Gx, y2 = D(c[3]) + g.Gy;
             Dictionary<string, object> dat = Lay(o, "dat") as Dictionary<string, object> ?? new Dictionary<string, object>();
-            if (!TT_HkCungBanVe(g.Doc) && (PhienHutKhoi.CoSoGo() || TT_HkVungTd.Exists(v => TT_GoHk.Go(v.V.Ts).Count > 0) || ttHkCtCu.Count > 0))
+            if (!TT_HkCungBanVe(g.Doc) && (PhienHutKhoi.CoSoGo() || TT_HkVungTd.Exists(v => TT_GoHk.Go(v.V.Ts).Count > 0) || TT_GoHk.Go(TT_HkCongTrinh()).Count > 0))
                 throw new System.Exception("trang Hút khói đang giữ số người dùng gõ của bản vẽ khác (" + Path.GetFileName(PhienHutKhoi.BanVe) + "), chạy ở đây là mất: báo người dùng tự chạy PCCC_TT_HK_TUDONG ở bản vẽ này, hoặc làm tiếp trên bản vẽ kia");
             string kq = TT_HkTuDong(g.Doc, new Extents2d(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2)),
                 dat.ToDictionary(p => p.Key, p => Convert.ToString(p.Value, new CultureInfo("vi-VN")))); // ô đọc số kiểu Việt Nam: 3.6 trong JSON ⇒ "3,6"
@@ -346,7 +351,12 @@ namespace TKPCCC
             public List<KeyValuePair<double[], List<ThamSo>>> Vung = new List<KeyValuePair<double[], List<ThamSo>>>(); // {x, y, A}, m WCS
 
             /// vhut: chỉ ô Hút khói vùng này (lưới vùng của trang), không thì mọi ô còn lại.
-            public void NhoVung(VungHk v, double[] g, bool vhut) { Vung.Add(new KeyValuePair<double[], List<ThamSo>>(Tam(v, g).Concat(new double[] { vhut ? 1 : 0 }).ToArray(), Go(v.Ts).FindAll(t => (t.Ma == "HK_VHUT") == vhut))); }
+            public void NhoVung(VungHk v, double[] g, bool vhut, bool bamTay = false)
+            {
+                double[] khoa = Tam(v, g).Concat(new double[] { vhut ? 1 : 0 }).ToArray();
+                Vung.Add(new KeyValuePair<double[], List<ThamSo>>(khoa, Go(v.Ts).FindAll(t => (t.Ma == "HK_VHUT") == vhut)));
+                if (bamTay) nhan.Add(khoa);
+            }
             /// Thêm số nhớ từ các lượt trước: hệ, vùng mà phiên đang giữ thì phiên thắng, chỉ lấy lại ô bị "dat" của lượt trước đè.
             public void Gop(TT_GoHk cu)
             {
@@ -361,12 +371,22 @@ namespace TKPCCC
             public void TraVung(VungHk v, double[] g)
             {
                 double[] a = Tam(v, g);
-                foreach (KeyValuePair<double[], List<ThamSo>> p in Vung) if (Trung(p.Key, a)) Tra(v.Ts, p.Value);
+                foreach (KeyValuePair<double[], List<ThamSo>> p in Vung) if (Trung(p.Key, a)) { Tra(v.Ts, p.Value); nhan.Add(p.Key); }
+            }
+            readonly HashSet<double[]> nhan = new HashSet<double[]>();  // mục của Vung không cần báo nữa: đã có vùng nhận, hoặc là vùng của hệ bấm tay
+            /// Số gõ cho vùng trong cửa sổ h mà không vùng nào nhận (ranh kéo lệch trên 5 %, vùng bị chia, bị gộp): kể ra một lần rồi quên.
+            public List<string> Roi(double[] h, double m)
+            {
+                List<KeyValuePair<double[], List<ThamSo>>> mat = Vung.FindAll(p => p.Value.Count > 0 && !nhan.Contains(p.Key) && TT_HkTrong(h, new Point2d(p.Key[0] / m, p.Key[1] / m)));
+                Vung.RemoveAll(p => mat.Exists(q => q.Key == p.Key));
+                return mat.ConvertAll(p => "Vùng " + SoVn.VietGon(p.Key[2], 2) + " m² ở " + ToaDoGon(new Point2d(p.Key[0] / m, p.Key[1] / m)) + " đã đổi ranh, số gõ cho nó không còn dùng: " + TT_HkKeGo(p.Value) + ". Vẫn đúng thì gõ lại.");
             }
             static double[] Tam(VungHk v, double[] g) { return new double[] { g[0] + (v.Bien.Min(p => p[0]) + v.Bien.Max(p => p[0])) / 2, g[1] + (v.Bien.Min(p => p[1]) + v.Bien.Max(p => p[1])) / 2, v.A }; }
             public static List<ThamSo> Go(List<ThamSo> ts) { return ts.FindAll(t => t.Nguon == NguonSo.Nhap && t.Ma != "HK_TEN"); }
             public static void Tra(List<ThamSo> ts, List<ThamSo> go) { foreach (ThamSo t in go) { ThamSo n = Hk.Tim(ts, t.Ma); n.GiaTri = t.GiaTri; n.Nguon = NguonSo.Nhap; } }
         }
+
+        static string TT_HkKeGo(List<ThamSo> go) { return string.Join("; ", go.Select(t => t.Ten + " = " + t.GiaTri)); }
 
         /// Số nhớ từ các lượt trước cộng số vừa gõ ở trang.
         static TT_GoHk TT_HkNhoSo(double m)
@@ -376,7 +396,7 @@ namespace TKPCCC
             {
                 PhienHutKhoi.MoHe(ten);
                 go.He[ten] = TT_GoHk.Go(PhienHutKhoi.Ts);
-                foreach (VungHk v in PhienHutKhoi.Vung) go.NhoVung(v, PhienHutKhoi.Goc, false);
+                foreach (VungHk v in PhienHutKhoi.Vung) go.NhoVung(v, PhienHutKhoi.Goc, false, !HeCuHk.LaMay(ten));
             }
             foreach (VungTd v in TT_HkVungTd) go.NhoVung(v.V, new double[] { ttHkCua[0] * m, ttHkCua[1] * m }, true); // ô Hút khói vùng này chỉ sửa ở lưới vùng của trang
             go.Gop(ttHkGo);
@@ -595,9 +615,9 @@ namespace TKPCCC
                     if (v.A < 0.01 || ds.Exists(c => TT_HkTrung(v, c))) continue;
                     ds.Add(v);
                 }
-                List<string> ngo;
-                int hl = TT_HkGopHanhLang(ed, db, tr, ds, nk, ct, m, out ngo);
-                if (hl > 0) luuY.Add(o + "gộp các mảnh hành lang giáp nhau hoặc thông nhau qua ô mở không có cửa, bớt " + hl + " vùng. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.");
+                List<string> ngo, qua = new List<string>();
+                int hl = TT_HkGopHanhLang(db, tr, ds, nk, ct, m, qua, out ngo);
+                if (hl > 0) luuY.Add(o + "gộp các mảnh hành lang giáp nhau hoặc thông nhau qua ô mở không có cửa, bớt " + hl + " vùng" + (qua.Count == 0 ? "" : " (" + string.Join("; ", qua.Take(6)) + (qua.Count > 6 ? "..." : "") + ")") + ". Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.");
                 if (ngo.Count > 0) luuY.Add(o + "hai hành lang cách nhau một khe hẹp ở " + string.Join("; ", ngo.Take(5)) + ": máy không chắc khe để trống hay có cửa, đang tính hai vùng riêng. Khe để trống thì kéo ranh hai vùng chạm nhau rồi chạy lại.");
                 ds = ds.OrderByDescending(v => v.A).ToList();           // vùng lớn trước: lỗ của lỗ không bị trừ hai lần
                 List<string> chong = new List<string>();
@@ -648,9 +668,10 @@ namespace TKPCCC
         }
 
         /// Bộ nhận vùng cắt hành lang vòng thành mảnh để rải đầu báo; để riêng thì mỗi mảnh ra một Q. Hành lang (theo tên, hoặc không tên mà hình giống) chung cạnh, hoặc thông nhau qua ô mở
-        /// không có cửa (bộ nhận vùng bắc cầu qua ô, chừa đúng bề dày tường) ⇒ một vùng, kể cả diện tích ô. Trả số vùng bớt đi; ngo = toạ độ khe không chắc có cửa hay không, để riêng.
-        static int TT_HkGopHanhLang(Editor ed, Database db, Transaction tr, List<TT_VungHk> ds, NenKhoi nk, List<ThamSo> ct, double m, out List<string> ngo)
+        /// không có cửa (bộ nhận vùng bắc cầu qua ô, chừa đúng bề dày tường) ⇒ một vùng, kể cả diện tích ô. Trả số vùng bớt đi; qua = các ô mở và khúc không tên đã nhập, để người dùng soát; ngo = toạ độ khe không chắc có cửa hay không, để riêng.
+        static int TT_HkGopHanhLang(Database db, Transaction tr, List<TT_VungHk> ds, NenKhoi nk, List<ThamSo> ct, double m, List<string> qua, out List<string> ngo)
         {
+            double phong = HangSo.So(PhienHutKhoi.DU_LIEU, "d2_phong_min") - 1e-6; // m²: từ cỡ này, là phòng thì D.2 g bắt hút riêng ⇒ không nhập vào hành lang
             List<string>[] khac = ds.Select(v => new List<string>()).ToArray();
             string[] ten = TT_HkTenPhong(db, tr, ds, m, khac);
             List<VungTd> thu = ds.Select((v, i) => new VungTd { Ten = ten[i], TenKhac = khac[i], Tang = 1, V = new VungHk { A = v.A, Bien = TT_HkCucBo(v.D, new double[] { v.D[0].X * m, v.D[0].Y * m }, m), Ts = ThamSoHk.TaoVung(ten[i], v.A, ct) } }).ToList();
@@ -673,11 +694,16 @@ namespace TKPCCC
                 // qua ô mở thì ô phải rộng gần bằng khúc đó: ô hẹp hơn là phòng không tên mở cửa ra hành lang
                 List<TT_VungHk> oKe = oMo.FindAll(c => TT_HkChoThong(nk, d, c.D).Count > 0);
                 for (int i = 0; i < ds.Count; i++)
-                    if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && thu[i].Rong <= 4 && !hl.Contains(ds[i]) && (TT_HkChoThong(nk, d, ds[i].D).Count > 0
-                        || oKe.Exists(c => TT_HkChoThong(nk, c.D, ds[i].D).Exists(q => q[1].GetDistanceTo(q[2]) * m >= 0.8 * thu[i].Rong)))) hl.Add(ds[i]);
+                    if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && thu[i].Rong <= 4 && ds[i].A < phong && !hl.Contains(ds[i]) && (TT_HkChoThong(nk, d, ds[i].D).Count > 0
+                        || oKe.Exists(c => TT_HkChoThong(nk, c.D, ds[i].D).Exists(q => q[1].GetDistanceTo(q[2]) * m >= 0.8 * thu[i].Rong))))
+                    {
+                        hl.Add(ds[i]);
+                        qua.Add("nhập khúc không tên " + SoVn.VietGon(ds[i].A, 1) + " m² ở " + ToaDoGon(DiemTrongMat(ds[i].D)));
+                    }
             }
             List<TT_VungHk> noi = oMo.FindAll(c => hl.FindAll(v => TT_HkChoThong(nk, c.D, v.D).Count > 0).Count > 1);
-            foreach (TT_VungHk v in hl.Concat(noi)) { gop.Add(v); TT_HkGop(ed, gop, nk); }
+            foreach (TT_VungHk v in hl.Concat(noi)) { gop.Add(v); TT_HkGop(null, gop, nk); }
+            qua.AddRange(noi.Select(c => "ô mở ở " + ToaDoGon(DiemTrongMat(c.D))));
             gop.RemoveAll(noi.Contains);                                // phép hợp hỏng: ô còn đứng một mình
             ngo = TT_HkKheNgo(nk, gop, oNgo);
             ds.RemoveAll(hl.Contains);
@@ -685,7 +711,27 @@ namespace TKPCCC
             return hl.Count - gop.Count;
         }
 
-        /// Ô bộ nhận vùng bắc cầu giữa hai đầu tường: 0 = để trống, khói qua được; 1 = có cánh cửa, cửa sổ, vách kính; 2 = có ký hiệu cửa gần đó mà không chắc của ô này.
+        /// Nét liền nằm trong ô q, song song ô, phủ từ 60 % bề rộng: cửa cuốn, cửa trượt, cánh đóng chỉ vẽ một, hai nét; cũng có thể là ngưỡng, vạch đổi nền.
+        static bool TT_HkNetChan(NenKhoi n, List<Point2d> q)
+        {
+            double e = 0.005 / n.M, dai = q[1].GetDistanceTo(q[2]), den = 0, tong = 0;
+            if (dai <= 0 || n.Net.Count == 0) return false;
+            Vector2d u = (q[2] - q[1]) / dai, w = new Vector2d(-u.Y, u.X);
+            double v0 = q.Min(z => (z - q[1]).DotProduct(w)), v1 = q.Max(z => (z - q[1]).DotProduct(w));
+            if (n.LuoiNet == null) n.LuoiNet = new LuoiDoan(n.Net, 1 / n.M);
+            List<double[]> phu = new List<double[]>();
+            foreach (int i in n.LuoiNet.Tim(q.Min(z => z.X) - e, q.Min(z => z.Y) - e, q.Max(z => z.X) + e, q.Max(z => z.Y) + e))
+            {
+                Vector2d a = n.Net[i][0] - q[1], b = n.Net[i][1] - q[1];
+                double ta = a.DotProduct(u), tb = b.DotProduct(u), va = a.DotProduct(w), vb = b.DotProduct(w);
+                if (Math.Abs(va - vb) <= 0.035 * Math.Abs(ta - tb) && Math.Min(va, vb) >= v0 - e && Math.Max(va, vb) <= v1 + e) phu.Add(new double[] { Math.Max(0, Math.Min(ta, tb)), Math.Min(dai, Math.Max(ta, tb)) });
+            }
+            foreach (double[] p in phu.OrderBy(x => x[0]))
+                if (p[1] > Math.Max(p[0], den)) { tong += p[1] - Math.Max(p[0], den); den = p[1]; }
+            return tong >= 0.6 * dai;
+        }
+
+        /// Ô bộ nhận vùng bắc cầu giữa hai đầu tường: 0 = để trống, khói qua được; 1 = có cánh cửa, cửa sổ, vách kính; 2 = có ký hiệu cửa gần đó hoặc nét chắn ngang mà không chắc là cửa của ô này.
         static int TT_HkCuaO(NenKhoi n, List<Point2d> c)
         {
             if (CoCuaO(n, c)) return 1;
@@ -695,7 +741,7 @@ namespace TKPCCC
                 Vector2d d = s[1] - s[0]; Point2d g = s[0] + d * 0.5;
                 if (Math.Abs(d.X * u.Y - d.Y * u.X) <= 0.34 * d.Length * u.Length && (TrongDaGiac(c, g) || CachVien(c, g) <= 0.3 / n.M)) return 1;
             }
-            return CoCuaO(n, c, 0.3) ? 2 : 0;
+            return CoCuaO(n, c, 0.3) || TT_HkNetChan(n, c) ? 2 : 0;
         }
 
         /// Hai vùng hành lang còn đứng riêng mà quay mặt vào nhau qua khe hẹp như bề dày tường, trong khe không đọc được tường hay ô cửa (nền thiếu), hoặc là ô ngờ có cửa: toạ độ từng khe.
@@ -985,7 +1031,7 @@ namespace TKPCCC
                     net.Add(new TT_NetHk { Id = id, Ten = ten, Hk = TT_HkXd(xd, "hk"), P = p, Kieu = e.GetType(), Cho = t == null ? HeCuHk.NGOAI : t.So });
                 }
                 List<string> thua;
-                List<DoiTenHk> doi = HeCuHk.Gan(ds, net.Where(n => n.Hk != "").Select(n => new DauHk { Ten = n.Ten, Quat = n.Hk == "quat", P = new double[] { n.P[0] * m - g[0], n.P[1] * m - g[1] },
+                List<DoiTenHk> doi = HeCuHk.Gan(ds, net.Where(n => n.Hk != "").Select(n => new DauHk { Ten = n.Ten, Quat = n.Hk == "quat", Mieng = n.Hk == "mieng", P = new double[] { n.P[0] * m - g[0], n.P[1] * m - g[1] },
                     Cho = hong.Contains(n.Cho) ? HeCuHk.NGOAI : n.Cho, Xa = hong.Contains(n.Cho) ? double.MaxValue : xa(h, n.P) }).ToList(), out thua);
                 foreach (DoiTenHk d in doi)
                 {
@@ -1007,7 +1053,14 @@ namespace TKPCCC
                     if (ttHkQuatMay.TryGetValue(khoaCu, out cho)) ttHkQuatMay[khoa] = cho;
                     // Số đang nhớ theo tên cũ là của chính mặt bằng này: tên đó giờ thuộc bản kia, chưa tính
                     if (PhienHutKhoi.MoHe(d.Cu) && PhienHutKhoi.Vung.Count > 0 && TT_HkTrong(h, new Point2d((PhienHutKhoi.Vung[0].Bien[0][0] + PhienHutKhoi.Goc[0]) / m, (PhienHutKhoi.Vung[0].Bien[0][1] + PhienHutKhoi.Goc[1]) / m))) ttHkBoHe.Add(khoaCu);
-                    if (!thua.Contains(d.Moi)) luuY.Add("Hệ " + d.Cu + " có hai bản trên bản vẽ (mặt bằng được copy): bản ở " + ToaDoGon(new Point2d(trong[0].P[0], trong[0].P[1])) + " trong cửa sổ này đổi tên thành " + d.Moi + ".");
+                    if (!thua.Contains(d.Moi)) luuY.Add("Hệ " + d.Cu + " có hai bản trên bản vẽ (mặt bằng được copy): bản ở " + ToaDoGon(new Point2d(trong[0].P[0], trong[0].P[1])) + " trong cửa sổ này đổi tên thành " + d.Moi + "." + (daGo != null && daGo.Count > 0 ? " Số đã gõ của hệ theo sang (" + TT_HkKeGo(daGo) + "): sang tầng khác thì xem lại chiều dài ống ngoài mặt bằng." : ""));
+                }
+                foreach (HeTd t in ds)
+                {
+                    if (t.Lem) luuY.Add("Cửa sổ chỉ trùm một phần hệ " + t.Ten + ": máy tính, vẽ lại theo các vùng trong cửa sổ, phần ở ngoài không còn. Cần đủ thì quét lại trùm cả mặt bằng.");
+                    if (go.He.ContainsKey(t.Ten)) continue;
+                    foreach (string cu in net.Where(n => n.Hk == "mieng" && n.Ten != t.Ten && t.Vung.Exists(v => DungTuyenHk.TrongVung(v.V, n.P[0] * m - g[0], n.P[1] * m - g[1]))).Select(n => n.Ten).Distinct())
+                        if (go.He.ContainsKey(cu) && go.He[cu].Count > 0) luuY.Add("Hệ " + t.Ten + " là hệ mới, phòng của nó trước ở hệ " + cu + ": số đã gõ ở đó không theo sang (" + TT_HkKeGo(go.He[cu]) + "), vẫn đúng thì gõ lại.");
                 }
                 tr.Commit();
                 return thua;
@@ -1069,9 +1122,10 @@ namespace TKPCCC
             }
         }
 
-        /// Hệ lượt trước không còn vùng nào bật: xoá nét máy vẽ. Có nét người dùng tự vẽ hoặc đã sửa thì để nguyên cả hệ.
-        static void TT_HkBoHe(Database db, string ten, List<string> luuY, double m)
+        /// Hệ máy vẽ mà lượt này không dùng nữa: xoá nét máy vẽ. Có nét người dùng tự vẽ hoặc đã sửa thì để nguyên cả hệ.
+        static void TT_HkBoHe(Database db, string ten, TT_GoHk go, List<string> luuY, double m)
         {
+            const string VI = "phòng của nó không phải hút, hoặc nay thuộc hệ khác"; List<ThamSo> daGo;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 List<ThamSo> ts = PhienHutKhoi.Ts;
@@ -1080,10 +1134,10 @@ namespace TKPCCC
                 PhienHutKhoi.Ts = ts;
                 if (tay)
                 {
-                    luuY.Add("Hệ " + ten + " không còn vùng nào phải hút nhưng có nét người dùng tự vẽ hoặc đã sửa: máy để nguyên trên bản vẽ.");
+                    luuY.Add("Hệ " + ten + " lượt này không dùng (" + VI + ") nhưng có nét người dùng tự vẽ hoặc đã sửa: máy để nguyên trên bản vẽ, không cần thì tự xoá.");
                     return;
                 }
-                if (TT_HkXoa(tr, TT_HkTim(db, tr, ten, (e, xd) => true)) > 0) luuY.Add("Đã xoá hệ " + ten + " của lượt trước: không còn vùng nào phải hút.");
+                if (TT_HkXoa(tr, TT_HkTim(db, tr, ten, (e, xd) => true)) > 0) luuY.Add("Đã xoá hệ " + ten + " của lượt trước: " + VI + "." + (go.He.TryGetValue(ten, out daGo) && daGo.Count > 0 ? " Số đã gõ cho hệ đó không còn dùng: " + TT_HkKeGo(daGo) + "." : ""));
                 tr.Commit();
             }
             ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + ten);
@@ -1100,16 +1154,17 @@ namespace TKPCCC
             }
         }
 
-        /// "cua" (x0;y0;x1;y1, m) của bảng tổng hợp cũ giao cửa sổ h: hai bảng cùng nói về một chỗ.
+        /// "cua" (x0;y0;x1;y1, m) của bảng tổng hợp cũ và cửa sổ h chung nhau từ một nửa cửa sổ nhỏ hơn: hai bảng cùng nói về một chỗ. Hai mặt bằng cạnh nhau quét chờm mép thì mỗi bên một bảng.
         static bool TT_HkGiaoCua(string cua, double[] h, double m)
         {
             string[] s = cua.Split(';'); double[] c = new double[4];
             for (int i = 0; i < 4; i++) if (s.Length != 4 || !double.TryParse(s[i], NumberStyles.Float, CultureInfo.InvariantCulture, out c[i])) return false;
-            return c[0] < h[2] * m && c[2] > h[0] * m && c[1] < h[3] * m && c[3] > h[1] * m;
+            double x = Math.Min(c[2], h[2] * m) - Math.Max(c[0], h[0] * m), y = Math.Min(c[3], h[3] * m) - Math.Max(c[1], h[1] * m);
+            return x > 0 && y > 0 && x * y >= 0.5 * Math.Min((c[2] - c[0]) * (c[3] - c[1]), (h[2] - h[0]) * (h[3] - h[1]) * m * m);
         }
 
-        /// Bảng tổng hợp ở bên phải bảng của hệ cuối; lượt sau có cửa sổ giao cửa sổ cũ thì thay bảng cũ, tại chỗ.
-        static void TT_HkVeTong(Database db, List<TomTatHe> he, double[] h, List<ObjectId> bang, double m)
+        /// Bảng tổng hợp ở bên phải bảng của hệ cuối; lượt sau quét cùng chỗ thì thay bảng cũ, tại chỗ.
+        static void TT_HkVeTong(Database db, List<TomTatHe> he, double[] h, List<ObjectId> bang, List<string> luuY, double m)
         {
             string cua = string.Join(";", h.Select(x => SoVn.Inv(x * m, 2)));
             Point3d moi = TT_HkGocBang(db, bang, h, m);
@@ -1118,6 +1173,9 @@ namespace TKPCCC
                 Func<List<ObjectId>> tim = () => TT_HkTim(db, tr, TT_HK_TONG, (e, xd) => TT_HkGiaoCua(TT_HkXd(xd, "cua"), h, m));
                 List<Table> cu = tim().Select(id => (Table)tr.GetObject(id, OpenMode.ForRead)).ToList();
                 Point3d goc = cu.Count > 0 ? cu[0].Position : moi;
+                List<string> mat = cu.SelectMany(t => Enumerable.Range(0, t.Rows.Count).Select(i => t.Cells[i, 0].TextString)).Distinct().Where(s => HeCuHk.LaMay(s) && !he.Exists(x => x.Ten == s) && TT_HkTim(db, tr, s, (e, xd) => true).Count > 0).ToList();
+                if (he.Count == 0 && mat.Count > 0) return;             // không có hệ nào để kê, hệ cũ còn trên bản vẽ: bảng cũ vẫn đúng
+                if (mat.Count > 0) luuY.Add("Bảng tổng hợp mới chỉ kê các hệ trong cửa sổ vừa quét, không còn " + string.Join(", ", mat) + " như bảng cũ: cần một bảng chung thì quét trùm mọi mặt bằng.");
                 TT_HkXoa(tr, tim());
                 if (he.Count > 0)
                 {

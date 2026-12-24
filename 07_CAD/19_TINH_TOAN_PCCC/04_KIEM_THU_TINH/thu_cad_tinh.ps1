@@ -702,6 +702,7 @@ if ($td.Count -eq 6 -and $k.Count -eq 5 -and (Test-Path "$T\hk13.kq.json") -and 
   Kiem ($q[4].he[0].h -eq $go.h -and "$($q[4].go)" -notmatch 'dat\)') "HK13 luot sau: het dat, so nguoi dung go tro lai" "$($q[4].he[0].h); $($q[4].go -join '; ')"
   Kiem ($chu -match 'B.ng T.NG H.P H.T KH.I tr.n b.n v. c.n s. c. c.a HK-T1-P') "HK13 ve lai mot he bang lenh tay: nhac bang tong hop con so cu" 'khong co cau nhac'
   Kiem ((TenHe $td[5]) -eq 'HK-T2-HL' -and "$($q[5].khong_hut) $($q[5].vung | ForEach-Object { $_.ten })" -match 'NG. L.N' -and $k[3] -notmatch ' HK-T1-P=') "HK13 sua o Ten vung thanh phong ngu: xep loai theo ten do, he cu duoc go" "$($td[5]); $($k[3])"
+  Kiem ("$($q[1].luu_y)" -match 'B.ng t.ng h.p m.i.*HK-T1-P' -and "$($q[5].luu_y)" -match 'xo. h. HK-T1-P .*= 30') "HK13 bang moi mat dong cua he ngoai cua so, he bi xoa con so go: deu bao" "$($q[1].luu_y -join ' | ') // $($q[5].luu_y -join ' | ')"
   Kiem ("$($q[5].luu_y)" -match 'd.ng \d+ v.ng c. s.n' -and "$($q[5].luu_y)" -match 'KHO S.CH') "HK13 vung co san: bao so vung, ten phong ngoai moi vung" ($q[5].luu_y -join ' | ')
   Kiem (-not $s2.ok -and "$($s2.loi[0].ly_do)" -match 'khac\.dwg' -and ($k[4] -replace ' phien=.*') -eq ($k[3] -replace ' phien=.*')) "HK13 phien giu so go cua ban ve khac: spec bao loi, khong ve" "$($s2.loi[0].ly_do)"
 } else { Kiem $false "HK13" "HK_TUDONG $($td.Count), KIEMHE $($k.Count) (mong 6, 5)" }
@@ -714,6 +715,25 @@ $d30 = Chay 'hk14' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD', '_.ZOOM', '_E', 'THU
 $td = Dong $d30 'HK_TUDONG'; $k = DongThu $d30 'KIEMHE'
 Kiem ($td.Count -eq 2 -and $k.Count -eq 5 -and $k[1] -eq $k[0] -and $k[0] -match ' vung=0 ' -and (TenHe $td[0]) -eq 'HK-T1-P,HK-T2-HL') "HK14 Esc o he thu hai, ban ve trong: khong con vung, layer, he nao; chay lai duoc" ($k -join ' / ')
 Kiem ($k.Count -eq 5 -and $k[4] -eq $k[3] -and $k[3] -ne $k[2] -and "$((Kq $td[-1]).go)" -match 'HK-T1-P: HK_LX = 30') "HK14 Esc khi da co he: ban ve, so tren trang, so vua go y nhu truoc luot" ($k -join ' / ')
+# hk16: hai cua so chom mep; he co san khong do phien nay ve; quat keo ra xa; ranh doi thi so go cua vung roi; phong doi loai thi he cu, so go di theo
+'{"ops":[{"op":"hut_khoi","cua_so":[38000,-5000,62000,12000],"dat":{"HK_NHA":1}}]}' | Set-Content -Encoding ascii "$T\hk16.json"
+Copy-Item "$T\hk16.json" "$T\hk16b.json"
+$c1 = @('PCCC_TT_HK_TUDONG', '-2000,-5000', '39000,12000'); $c2 = @('PCCC_TT_HK_TUDONG', '38000,-5000', '62000,12000')
+$d32 = Chay 'hk16' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD', '_.ZOOM', '_E') + $c1 + $c2 + @('THU_TT_DUNG', 'KIEMHE') + # luot 0, 1; dem 0
+  @('THU_TT_DUNG', 'HKQUEN', 'PCCC_SPEC', "$T\hk16.json", 'THU_TT_DUNG', 'KIEMHE') + $c2 + @('PCCC_SPEC', "$T\hk16b.json", 'THU_TT_DUNG', 'KIEMHE') + # luot 2; dem 1, 2
+  $c1 + @('THU_TT_DUNG', 'HKQUATXA', '_.ZOOM', '_E') + $c1 + $c1 + @('THU_TT_DUNG', 'KIEMHE') + # luot 3, 4, 5; dem 3
+  @('THU_TT_DUNG', 'HKGOTEN', 'THU_TT_DUNG', 'HKRANH') + $c1 + @('THU_TT_DUNG', 'HKGO', 'THU_TT_DUNG', 'HKGOKHO') + $c1 + @('THU_TT_DUNG', 'KIEMHE')) # luot 6, 7; dem 4
+$td = Dong $d32 'HK_TUDONG'; $k = DongThu $d32 'KIEMHE'
+if ($td.Count -eq 8 -and $k.Count -eq 5 -and (Test-Path "$T\hk16.kq.json") -and (Test-Path "$T\hk16b.kq.json")) {
+  $q = @($td | ForEach-Object { Kq $_ }); $s = @((Get-Content -Raw -Encoding UTF8 "$T\hk16.kq.json" | ConvertFrom-Json).doc)[0]; $s2 = @((Get-Content -Raw -Encoding UTF8 "$T\hk16b.kq.json" | ConvertFrom-Json).doc)[0]
+  Kiem ((He $k[0] $TH)[4] -eq '2' -and (He $k[0] 'HK-T1-P')[0] -eq '1' -and (He $k[0] 'HK-T2-HL')[0] -eq '1') "HK16 hai cua so chom mep 1 m: moi ben mot bang tong hop" $k[0]
+  Kiem (@($s.he).Count -eq 0 -and "$($s.luu_y)" -match 'HK-T2-HL c. s.n tr.n b.n v.' -and (Dem $k[1] 'HK-T2-HL') -eq (Dem $k[0] 'HK-T2-HL') -and (He $k[1] $TH)[4] -eq '2') "HK16 he khong do phien nay ve: khong xoa, co bao" "$($k[1]); $($s.luu_y -join ' | ')"
+  Kiem ((TenHe $td[2]) -eq 'HK-T2-HL' -and "$($s2.luu_y)" -match 'xo. h. HK-T2-HL' -and $k[2] -notmatch 'HK-T2-HL=' -and (He $k[2] $TH)[4] -eq '1') "HK16 he cua luot truoc het phai hut: xoa ca he lan bang tong hop" "$($k[2]); $($s2.luu_y -join ' | ')"
+  $xa = He $k[3] 'HK-T1-P'
+  Kiem ((TenHe $td[4]) -eq 'HK-T1-P' -and (TenHe $td[5]) -eq 'HK-T1-P' -and $xa[0] -eq '1' -and [int]$xa[6] -lt -25000 -and $k[3] -notmatch 'HK-T1-P-2' -and $q[5].he[0].h -eq $q[4].he[0].h -and $q[4].he[0].h -gt $q[3].he[0].h) "HK16 quat keo ra ngoai cua so tren 15 m: van la he do, giu quat" "$($k[3]); $($q[3].he[0].h) $($q[4].he[0].h) $($q[5].he[0].h)"
+  Kiem ("$($q[6].luu_y)" -match '200 m. .*NG. L.N' -and (TenHe $td[6]) -eq 'HK-T1-P' -and (Gan $q[6].vung[0].a 170 0.01)) "HK16 keo ranh vung: ke so go bi bo" ($q[6].luu_y -join ' | ')
+  Kiem ((TenHe $td[7]) -eq 'HK-T1-P' -and "$($q[7].go)" -match 'HK-T1-P: HK_LX = 30' -and $q[7].vung[0].ten -eq 'KHO' -and (He $k[4] 'HK-T1-P')[6] -eq $xa[6] -and $k[4] -notmatch 'HK-T1-K=') "HK16 phong doi loai: he cu, quat da keo, so da go di theo" "$($k[4]); $($q[7].go -join '; ')"
+} else { Kiem $false "HK16" "HK_TUDONG $($td.Count), KIEMHE $($k.Count) (mong 8, 5)" }
 # hk15: ten mat bang khong so tang, day tang, dau phun chi o mot phong, phong hai chu ten, cho de xe ten la, chu TCVN3
 # so tang nha = 15: tang 3 len mai 13 x 3,6 + 2 = 48,8 m; tang dien hinh coi la tang 2: 14 x 3,6 + 2 = 52,4 m
 # doc tu file kq.json: JSON o day dai, accoreconsole nuot dong nay trong log
@@ -734,6 +754,9 @@ if ($a) {
 # hk35: hanh lang ngang 2 m noi thang goc voi hanh lang vong, o mo khong cua: mot vung 110 m2, mot he; hk36: y vay, hai o mo co cua: vong va ngang de rieng
 $d35 = Chay 'hk35' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANG', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')   # 2: hai goc
 $d36 = Chay 'hk36' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGC', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')
+$d37 = Chay 'hk37' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGN', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')   # o mo chi co mot net chan ngang (cua cuon)
+$t37 = @(Dong $d37 'HK_TUDONG' | ForEach-Object { Kq $_ })
+Kiem ($t37.Count -eq 1 -and @(@($t37[0].vung) | Where-Object { Gan $_.a 100 0.003 }).Count -eq 1 -and "$($t37[0].luu_y)" -match 'khe h.p' -and "$($t37[0].luu_y)" -notmatch 'g.p c.c m.nh') "HK37 o mo co mot net chan ngang: de rieng hai vung, co bao cho ngo" "$($d37 -join '')"
 $t35 = Dong $d35 'HK_TUDONG'; $t36 = Dong $d36 'HK_TUDONG'
 if ($t35.Count -eq 1 -and $t36.Count -eq 1) {
   $a = Kq $t35[0]; $b = Kq $t36[0]

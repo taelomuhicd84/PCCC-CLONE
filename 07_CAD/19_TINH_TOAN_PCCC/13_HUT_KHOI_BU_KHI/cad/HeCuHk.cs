@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace TKPCCC.TinhToan.HutKhoi
 {
     /// Quạt, miệng hoặc tim ống mang dấu của một hệ. Cho = Tang của mặt bằng chứa nó; Xa: m, từ cửa sổ quét tới nó khi nằm ngoài.
-    public class DauHk { public string Ten = ""; public bool Quat; public int Cho = HeCuHk.NGOAI; public double Xa; public double[] P; }
+    public class DauHk { public string Ten = ""; public bool Quat, Mieng; public int Cho = HeCuHk.NGOAI; public double Xa; public double[] P; }
     /// Phần của hệ Cu nằm ở mặt bằng Cho phải mang tên Moi.
     public class DoiTenHk { public string Cu, Moi; public int Cho; }
 
@@ -18,12 +18,16 @@ namespace TKPCCC.TinhToan.HutKhoi
         static readonly Regex TU_DONG = new Regex(@"^HK-.+-(HL|P|G|K|KG|TM|AN|HOC|TL)(-\d+)?$"); // tên của TachHeHk; tên khác là hệ người dùng bấm tay
 
         static string Duoi(string ten) { return TU_DONG.Match(ten).Groups[1].Value; }
+        /// Tên do lượt tự động đặt; tên khác là hệ người dùng bấm tay.
+        public static bool LaMay(string ten) { return TU_DONG.IsMatch(ten); }
 
         class Ban
         {
             public string Ten; public int Cho; public List<DauHk> Dau; public HeTd He;
             public bool Lem;                                            // còn nét ở ngoài mà không phải bản sao: cửa sổ cắt ngang mặt bằng của nó, có thể là mặt bằng bên
-            public int Trong(HeTd t) { return Dau.Count(d => !d.Quat && t.Vung.Exists(v => DungTuyenHk.TrongVung(v.V, d.P[0], d.P[1]))); }
+            static bool Nam(HeTd t, DauHk d) { return t.Vung.Exists(v => DungTuyenHk.TrongVung(v.V, d.P[0], d.P[1])); }
+            public int Trong(HeTd t) { return Dau.Count(d => !d.Quat && Nam(t, d)); }
+            public bool CoMieng(HeTd t) { return Dau.Exists(d => d.Mieng && Nam(t, d)); }
         }
 
         /// Đặt lại HeTd.Ten: mặt bằng đã có hệ cùng loại thì dùng đúng tên đó, còn lại lấy tên trống. Trả các phần phải đổi tên trước khi làm. thua: hệ cũ ở các mặt bằng này mà lượt này không còn (tên sau khi đổi).
@@ -32,17 +36,23 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<Ban> ban = new List<Ban>(); HashSet<string> coNgoai = new HashSet<string>();
             foreach (IGrouping<string, DauHk> g in dau.Where(d => TU_DONG.IsMatch(d.Ten)).GroupBy(d => d.Ten).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
-                HashSet<int> net = new HashSet<int>(g.Where(d => !d.Quat).Select(d => d.Cho)), quat = new HashSet<int>(g.Where(d => d.Quat).Select(d => d.Cho));
+                bool coMieng = g.Any(d => d.Mieng);                     // chỗ của hệ là chỗ có miệng: quạt kéo đi xa thì cả ống ra quạt cũng nằm ngoài cửa sổ hoặc ở mặt bằng bên
+                HashSet<int> net = new HashSet<int>(g.Where(d => coMieng ? d.Mieng : !d.Quat).Select(d => d.Cho)), quat = new HashSet<int>(g.Where(d => d.Quat).Select(d => d.Cho));
                 bool quatLe = net.Any(c => !quat.Contains(c));          // còn chỗ có miệng mà thiếu quạt: quạt đứng một mình ở mặt bằng bên là của chỗ đó
                 List<int> nha = net.Union(quatLe ? new int[0] : quat.AsEnumerable()).OrderBy(c => c).ToList();
                 if (nha.Remove(NGOAI) && quat.Contains(NGOAI) && (quat.Count > 1 || g.Where(d => d.Quat).Min(d => d.Xa) > GAN)) coNgoai.Add(g.Key);
                 foreach (int c in nha) ban.Add(new Ban { Ten = g.Key, Cho = c, Dau = g.Where(d => d.Cho == c).ToList(), Lem = net.Contains(NGOAI) && !coNgoai.Contains(g.Key) });
             }
-            foreach (HeTd t in ds)
-            {
-                Ban b = ban.Where(x => x.He == null && x.Cho == t.Tang && Duoi(x.Ten) == Duoi(t.Ten) && (!x.Lem || x.Trong(t) > 0)).OrderByDescending(x => x.Trong(t)).ThenBy(x => x.Ten == t.Ten ? 0 : 1).FirstOrDefault();
-                if (b != null) b.He = t;
-            }
+            // Lần lượt: cùng loại và nằm trong vùng; phòng đổi loại (đổi tên phòng, tách hay nhập nhóm công năng) mà miệng cũ nằm trong vùng thì giữ hệ cũ, kể cả tên; cùng loại mà vùng đã đổi chỗ
+            foreach (Func<Ban, HeTd, bool> hop in new Func<Ban, HeTd, bool>[] {
+                (x, t) => Duoi(x.Ten) == Duoi(t.Ten) && x.Trong(t) > 0,
+                (x, t) => Duoi(x.Ten) != "HL" && Duoi(t.Ten) != "HL" && x.CoMieng(t),
+                (x, t) => Duoi(x.Ten) == Duoi(t.Ten) && !x.Lem })
+                foreach (HeTd t in ds.Where(x => !ban.Exists(b => b.He == x)))
+                {
+                    Ban b = ban.Where(x => x.He == null && x.Cho == t.Tang && hop(x, t)).OrderByDescending(x => x.Trong(t)).ThenBy(x => x.Ten == t.Ten ? 0 : 1).FirstOrDefault();
+                    if (b != null) { b.He = t; t.Lem = b.Lem; }
+                }
             ban.RemoveAll(b => b.Lem && b.He == null);
 
             HashSet<string> daCo = new HashSet<string>(dau.Select(d => d.Ten));
