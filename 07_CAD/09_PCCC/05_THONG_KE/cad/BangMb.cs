@@ -27,8 +27,8 @@ namespace TKPCCC
         const string LAYER_BANG = "PCCC_BANG";
         const string TIEU_DE_QUY_DINH = "QUY ĐỊNH LẮP ĐẶT ĐẦU BÁO CHÁY THEO TCVN 7568-14:2025";
 
-        /// Mã thiết bị, tuyến có trong các đối tượng (cùng cách đếm của PCCC_BOC: bỏ bảng, ký hiệu sơ đồ, bản copy đè), theo thứ tự danh mục.
-        static List<string> MaTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm)
+        /// Đếm thiết bị, tuyến trong các đối tượng (cùng cách đếm của PCCC_BOC: bỏ bảng, ký hiệu sơ đồ, bản copy đè).
+        static KetQua DemTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm)
         {
             BoiCanh bc = new BoiCanh();
             bc.Tr = tr; bc.Dm = dm; bc.Alias = DocAlias(); bc.Khu = new List<Khu>(); bc.HeSo = HeSoMet(db); bc.Kq = new KetQua();
@@ -37,10 +37,18 @@ namespace TKPCCC
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                 if (e != null) Duyet(e, Matrix3d.Identity, 0, 1, bc);
             }
-            List<string> ma = dm.vat_tu.Select(v => v.ma).Where(m => bc.Kq.Tong.ContainsKey(m)).ToList();
-            ma.AddRange(bc.Kq.Tong.Keys.Where(m => !ma.Contains(m)).OrderBy(m => m));
+            return bc.Kq;
+        }
+
+        /// Mã đã đếm theo thứ tự danh mục, mã ngoài danh mục ở cuối.
+        static List<string> MaDaDem(KetQua kq, FileDanhMuc dm)
+        {
+            List<string> ma = dm.vat_tu.Select(v => v.ma).Where(m => kq.Tong.ContainsKey(m)).ToList();
+            ma.AddRange(kq.Tong.Keys.Where(m => !ma.Contains(m)).OrderBy(m => m));
             return ma;
         }
+
+        static List<string> MaTrongVung(Database db, Transaction tr, IEnumerable<ObjectId> ids, FileDanhMuc dm) { return MaDaDem(DemTrongVung(db, tr, ids, dm), dm); }
 
         /// Dòng bảng quy định: [tên, R, S, cách tường] (m, dấu phẩy) cho mỗi loại đầu báo có trị số trong khoang_cach_rai.json.
         static List<string[]> DongQuyDinh()

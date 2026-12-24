@@ -12,7 +12,7 @@ namespace TKPCCC.TinhToan
 
         static readonly Color NEN_DAT = Color.FromArgb(198, 239, 206), NEN_CB = Color.FromArgb(255, 235, 156), NEN_KD = Color.FromArgb(255, 199, 206);
 
-        readonly TabControl the = new TabControl();
+        TabControl the = new TabControl();
         readonly List<DataGridView> luoiNhan = new List<DataGridView>(); // bảng có nhãn nút / đoạn ở ô đầu
 
         public LuoiKetQua()
@@ -22,11 +22,12 @@ namespace TKPCCC.TinhToan
             Dock = DockStyle.Fill;
         }
 
+        /// Dựng bộ thẻ mới rồi thay cả cụm: bỏ thẻ đang chọn của bộ cũ thì TabControl giành con trỏ, đang gõ ở lưới nhập là đứt. Đang xem thẻ thứ mấy thì vẫn thẻ đó.
         public void Nap(List<BangKq> bang, List<PhepKiem> kiem)
         {
-            the.SuspendLayout();
-            foreach (TabPage p in the.TabPages) p.Dispose();
-            the.TabPages.Clear();
+            TabControl cu = the;
+            the = new TabControl();
+            the.Dock = DockStyle.Fill;
             luoiNhan.Clear();
             if (kiem != null)
             {
@@ -71,7 +72,10 @@ namespace TKPCCC.TinhToan
                     }
                     Them(g, ten);
                 }
-            the.ResumeLayout();
+            if (cu.SelectedIndex > 0 && cu.SelectedIndex < the.TabPages.Count) the.SelectedIndex = cu.SelectedIndex;
+            Controls.Add(the);
+            Controls.Remove(cu);
+            cu.Dispose();
         }
 
         static bool LaBangNhan(string ten)

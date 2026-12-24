@@ -6,14 +6,14 @@ Chốt 01/12 13:40 sau khảo sát (`khao_sat/A…C4`). Yêu cầu và 5 lưu ý
 | Bước | Việc | Ai | Xong khi |
 |---|---|---|---|
 | 0 | Khảo sát 6 báo cáo `khao_sat/` | xong 01/12 | A kiến trúc, B API quét vùng, C1 nước + bơm, C2 khói, C3 công trình, C4 điện |
-| 1F | Khung chung `05_NEN_TANG_TINH` + test `04_KIEM_THU_TINH` + phép tính mẫu 16 (ắc quy) chạy trọn | `cad-lap-trinh` → `cad-review` → sửa | quét → tính → bảng → thuyết minh → nút ? chạy với 16; test đạt |
+| 1F | Khung chung `05_NEN_TANG_TINH` + test `04_KIEM_THU_TINH` + phép tính đầu tiên | XONG 18/12 bằng phép tính 10 (người dùng 07/12 đổi thứ tự: thủy lực + sơ đồ không gian làm trước); sửa theo review tới 23/12 (đợt D) | thiết kế thật: `KE_HOACH_THUY_LUC.md` |
 | 1K | Chép NGUYÊN VĂN tri thức còn thiếu vào `01_TRI_THUC/` gốc (song song 1F, cây chính) | agent thường (có MCP fp) | K1 TCVN 7336:2021; K2 QCVN 06 PL C, E, D + 3.1.10, 3.4.8, 3.4.10; K3 TCVN 5687:2024 PL H, G.7, mục 7 + công thức EN 12101-6, ASHRAE; K4 TCVN 13456:2022 + sửa C.2 TCVN 7568-14 |
-| 2 | 12 phép tính còn lại, mỗi phép tính một chuỗi: tri thức `01_TRI_THUC_TINH/NN.md` → mã → review → sửa | agent thường → `cad-lap-trinh` → `cad-review` → `cad-lap-trinh` | mỗi phép tính có ca thử có đáp số, `thu_tinh_toan.ps1` + `bien_dich_thu.ps1` đạt |
+| 2 (16 xong 23/12; NGƯNG chờ người dùng thử plugin; kế: 18) | 12 phép tính còn lại, làm TỪNG phép tính một, mỗi phép tính một chuỗi: tri thức `01_TRI_THUC_TINH/NN.md` → mã → review → sửa | agent thường → `cad-lap-trinh` → `cad-review` → `cad-lap-trinh` | mỗi phép tính có ca thử có đáp số, `thu_tinh_toan.ps1` + `bien_dich_thu.ps1` đạt |
 | 3 | Tích hợp: lệnh vào `DS_LENH` (`Lenh.cs`), `PackageContents.xml`, nút mở trên palette chính (`BangChinh.cs`), `build.bat` chép `01_TRI_THUC_TINH` + `03_DU_LIEU_TINH` vào bundle, `HUONG_DAN_SU_DUNG.md`, `chay_thu.ps1` gọi test tính toán, `02_LUAT_TINH/LUAT.md`, skill `tkpccc-tinh-toan-pccc` | `cad-lap-trinh` + `cad-review` | `chay_thu.ps1`, `thu_mcp.ps1` TAT CA DAT; merge `main` (sau khi phiên báo cháy commit) |
 
 Script workflow từng bước lưu ở `workflow/` (phiên nào cũng chạy được: `Workflow({scriptPath: "<đường dẫn tuyệt đối>"})`).
 
-## Thiết kế khung chung (05_NEN_TANG_TINH) — chốt
+## Thiết kế khung chung (05_NEN_TANG_TINH) — chốt 01/12, khung thật khác vài chỗ: theo mã `05_NEN_TANG_TINH` và phép tính 10
 - Mỗi phép tính = lớp con của `PhepTinh` (namespace `TKPCCC.TinhToan`): số, mã, tên, file tri thức; `ThamSoMacDinh()` (tham số đơn + bảng tham số, mỗi tham số
   có mã, tên, ký hiệu, đơn vị, giá trị, nguồn Bản vẽ / Nhập / Mặc định, căn cứ); `Tinh()` thuần toán → `KetQuaTinh` (các bước: công thức, số thay vào, kết
   quả, căn cứ; các phép kiểm ĐẠT / KHÔNG ĐẠT; lưới mô phỏng; đồ thị; kết luận). Khung tìm lớp con bằng phản chiếu: thêm phép tính không sửa file chung.
@@ -34,7 +34,7 @@ Script workflow từng bước lưu ở `workflow/` (phiên nào cũng chạy đ
   với bản vẽ thử dựng bằng mã (DLL thử riêng, không để trong thư mục `cad/`, `ui/`).
 
 ## Thứ tự phép tính (theo độ sẵn sàng tri thức)
-- Đủ nguyên văn trong repo: 16 ắc quy (TCVN 7568-14:2025 5.13 + PL C, lõi có ở `SoDo.cs:653-701`), 18 âm thanh (TCVN 7568-14 5.11.2.1 cho còi;
+- Đủ nguyên văn trong repo: 16 ắc quy (XONG 23/12), 18 âm thanh (TCVN 7568-14 5.11.2.1 cho còi;
   QCVN 10 H.4 cho loa), 09 thoát nạn (PL G, 3.2.8, 3.3.2), 08 giao thông chữa cháy (Điều 6).
 - Sau Bước 1K: 10 thủy lực + 11 bọt (TCVN 7336:2021, chuyển lõi `04_BACKEND/shared/src/thuy_luc.ts` sang C#, dùng chung 18 ca test), 12 bơm (vật lý +
   catalogue, nhãn "dẫn xuất / thông lệ"), 07 khoảng cách (PL E), 06 hạng nhà + ngưỡng C1–C4 (PL C), 13/14/15 khói (TCVN 5687 PL H, QCVN 06 PL D,

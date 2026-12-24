@@ -7,7 +7,8 @@ import glob, importlib.util, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP = {'.git', 'node_modules', 'worktrees', '12_KET_QUA', 'bin', 'obj', 'file_cad_test', '__pycache__', '.pytest_cache', 'TKPCCC.bundle'}
+SKIP = {'.git', 'node_modules', 'worktrees', '12_KET_QUA', 'bin', 'obj', 'file_cad_test', '__pycache__', '.pytest_cache', 'TKPCCC.bundle',
+        '20_Tinh_PCCC'}  # 20_ khong vao plugin, khong commit (nguoi dung 18/12)
 LOI, CANH_BAO = [], []
 
 
@@ -199,7 +200,8 @@ def phep5_6():
 
 # ---------- 8 + 9. lenh CAD, op spec ----------
 def phep8_9():
-    cs = ''.join(doc(f) for f in tep('07_CAD/??_*/**/*.cs') if '/04_KIEM_THU/' not in f)
+    # ca thu (04_KIEM_THU, 04_KIEM_THU_TINH) khong vao plugin
+    cs = ''.join(doc(f) for f in tep('07_CAD/??_*/**/*.cs') if not any(x in f for x in ('/04_KIEM_THU/', '/04_KIEM_THU_TINH/')))
     lenh = set(re.findall(r'CommandMethod\(\s*"([A-Z_0-9]+)"', cs))
     layer = set(re.findall(r'"(PCCC_[A-Z0-9_]+)', cs))
     xml = ROOT / '07_CAD/TKPCCC.bundle/PackageContents.xml'

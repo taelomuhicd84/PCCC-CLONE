@@ -1,7 +1,10 @@
 // DLL CHỈ CHO THỬ (thu_cad_tinh.ps1, accoreconsole): lệnh THU_TT_DUNG <ca> dựng bản vẽ thủy lực bằng mã (mm, INSUNITS 4) cho các ca 7.4 KE_HOACH_THUY_LUC,
 // đặt file ghi đè tham số TKPCCC_TT_THAMSO = <TKPCCC_TT_DIR>\04_KIEM_THU_TINH\ca\<ca>.json và xoá phiên (mỗi ca bắt đầu sạch).
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
-// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi).
+// SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
+// DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
+// AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
+// AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
@@ -13,6 +16,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.AcQuy;
 using TKPCCC.TinhToan.ThuyLuc;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -44,13 +48,42 @@ namespace TKPCCC.ThuTinh
                     ed.WriteMessage("\n[THU] SUAK h=" + h0 + " nguon_cu=" + ng + " knhap=" + PhienThuyLuc.KNhap.Count);
                     return;
                 }
+                if (ca == "KDAU")
+                {
+                    if (PhienThuyLuc.DuLieu != null)
+                        foreach (DauTho d in PhienThuyLuc.DuLieu.Dau)
+                            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KDAU o={0:0.0},{1:0.0} nguon={2} k={3:F6}", d.X, d.Y, d.NguonK == "" ? "mac_dinh" : d.NguonK, d.K));
+                    return;
+                }
                 if (ca == "TRANGTHAI")
                 {
-                    ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon);
+                    ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon
+                        + " knhap=" + PhienThuyLuc.KNhap.Count + " k_sai=" + (PhienThuyLuc.DuLieu == null ? 0 : PhienThuyLuc.DuLieu.SoKSai) + " ban_ve=" + Path.GetFileName(PhienThuyLuc.BanVe));
+                    return;
+                }
+                if (ca == "DAUMAT" || ca == "DAUKHAC")
+                {
+                    doc.UserData.Remove("TKPCCC_TT_PHIEN");
+                    if (ca == "DAUKHAC") PhienThuyLuc.BanVe = "khac.dwg";
+                    ed.WriteMessage("\n[THU] " + ca + " ok");
                     return;
                 }
                 db = doc.Database;
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
+                if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
+                if (ca == "AQTAY")
+                {
+                    PhienAcQuy.Tb.Find(delegate(TbAcQuy t) { return t.Ma == "BC_NHIET"; }).Sl = "65";
+                    TbAcQuy them = new TbAcQuy(); them.Ten = "Bộ quay số"; them.Sl = "1"; them.Iq = "10000"; them.Ia = "100"; PhienAcQuy.Tb.Add(them);
+                    return;
+                }
+                if (ca == "AQTU")
+                {
+                    string[] gt = { "AQ_IQ_TU", "100", "AQ_IA_TU", "100", "AQ_C_CHON", "9" };
+                    for (int i = 0; i < gt.Length; i += 2) PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), gt[i]).GiaTri = gt[i + 1];
+                    return;
+                }
+                if (ca == "AQTEN") { PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), "AQ_TEN").GiaTri = "Tủ 2"; return; }
                 string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
                 zDau = null;
                 string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";
@@ -74,10 +107,14 @@ namespace TKPCCC.ThuTinh
                         case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
                         case "K": CaK(); break;
+                        case "KM": CaK(); CaKm(); break;
+                        case "AQ": CaAcQuy(); break;
+                        case "AQM": CaAcQuyMet(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
                 }
+                if (ca == "AQM") db.UpdateExt(true); // khổ bản vẽ là căn cứ đoán đơn vị (Lenh.KiemDonVi)
                 ed.WriteMessage("\n[THU] DUNG " + ca + " thamso=" + fileCa + ".json");
             }
             catch (System.Exception ex) { ed.WriteMessage("\n[THU] LOI " + ca + ": " + ex.Message); }
@@ -88,7 +125,54 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.DuLieu = null; PhienThuyLuc.Mang = null; PhienThuyLuc.KetQua = null; PhienThuyLuc.DauVao = null; PhienThuyLuc.MoHinh = null;
             PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
             PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
+            PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
             PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1;
+            PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
+        }
+
+        void CaAcQuy()
+        {
+            string[] ma = { "BC_COI_DEN", "BC_NHIET", "BC_KHOI", "BC_NUTAN", "BC_CHI_THI", "BC_TT", "SPR_DAU_DOWN" };
+            int[] n = { 28, 59, 23, 3, 11, 1, 5 };
+            for (int h = 0; h < ma.Length; h++) for (int i = 0; i < n[h]; i++) ChenKhoi(ma[h], i * 1000, h * 1000);
+            DauTt("DAU_BAO_CU", 23000, 2000, "MA_VT", "bc_khoi"); // mã gõ tay chữ thường ở thuộc tính: vẫn là BC_KHOI, đủ 24
+            DauTt("THIET_BI_LA", 0, 9000, "MA_VT", "XYZ-01");     // mã ngoài danh mục: không tính, có báo
+            ChenKhoi("BC_KHOI", 0, 2000); // copy đè: không đếm
+        }
+
+        void CaAcQuyMet()
+        {
+            TableStyle ts = (TableStyle)tr.GetObject(db.Tablestyle, OpenMode.ForWrite); // lề ô 1,5 đơn vị như bản vẽ tạo từ acadiso.dwt
+            foreach (string h in new string[] { "_TITLE", "_HEADER", "_DATA" }) ts.SetMargin(CellMargins.Left | CellMargins.Top | CellMargins.Right | CellMargins.Bottom, 1.5, h);
+            for (int i = 0; i < 10; i++) ChenKhoi("BC_NUTAN", i * 0.3, 0); // 10 cái cách nhau 0,3 m
+            ChenKhoi("BC_NUTAN", 60, 0);
+            DauTt("THIET_BI_LA", 50, 0, "MA_VT", "BC_LA");                 // mã BC_ ngoài danh mục: vẫn là thiết bị báo cháy
+            string trong = "BC_NUTAN";                                     // LONG_1 > ... > LONG_5 > BC_NUTAN: quá độ sâu được quét, phải báo
+            for (int i = 5; i >= 1; i--)
+            {
+                BlockTableRecord b = (BlockTableRecord)tr.GetObject(Khoi("LONG_" + i), OpenMode.ForWrite);
+                BlockReference br = new BlockReference(Point3d.Origin, Khoi(trong));
+                br.Layer = "0";
+                b.AppendEntity(br); tr.AddNewlyCreatedDBObject(br, true);
+                trong = b.Name;
+            }
+            ChenKhoi("LONG_1", 40, 0);
+        }
+
+        void KiemAcQuy(Editor ed)
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    Table t = tr.GetObject(id, OpenMode.ForRead) as Table;
+                    if (t == null) continue;
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMAQ lop={0} dong={1} x={2:0} tren={3:0} duoi={4:0} cao={5:0.##} le={6:0.##} nen={7} de={8}", t.Layer, t.Rows.Count,
+                        t.GeometricExtents.MinPoint.X, t.GeometricExtents.MaxPoint.Y, t.GeometricExtents.MinPoint.Y, t.Cells[2, 0].TextHeight, t.Cells[2, 0].Borders.Left.Margin / t.Cells[2, 0].TextHeight, t.Cells[t.Rows.Count - 1, 0].BackgroundColor, t.Cells[0, 0].TextString));
+                }
+                tr.Commit();
+            }
         }
 
         // Thay nút "Quét bản vẽ" của hộp thoại: điền cao độ 2 dòng bảng tầng (đã chọn khung bằng PCCC_TT_TANG) + bật TuHopThoai.
@@ -295,18 +379,57 @@ namespace TKPCCC.ThuTinh
             Them(c);
         }
 
+        // chữ canh phải, đuôi tại (x, y): Position do AutoCAD tính = đầu trái chữ
+        void ChuPhai(double x, double y, string t)
+        {
+            DBText c = new DBText();
+            c.Height = 200; c.TextString = t; c.Layer = "0"; c.HorizontalMode = TextHorizontalMode.TextRight; c.AlignmentPoint = new Point3d(x, y, 0);
+            Them(c); c.AdjustAlignment(db);
+        }
+
+        void DauTt(string ten, double x, double y, string tag, string gt)
+        {
+            BlockReference br = ChenKhoi(ten, x, y);
+            AttributeReference a = new AttributeReference(new Point3d(x + 60, y, 0), gt, tag, db.Textstyle);
+            a.Height = 100;
+            br.AttributeCollection.AppendAttribute(a); tr.AddNewlyCreatedDBObject(a, true);
+        }
+
         // K (9.3 #9): TT1 bốn đầu — (0,-1500) có nhãn DText "K80" cách 283 mm (nhãn, vẽ ĐẦU TIÊN ⇒ Dau[0]); (0,-4500) block tên "SPRINKLER K115" (tên block);
-        // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500)
+        // (0,1500), (0,4500) không ghi ⇒ ghi chú chung MText xa "GHI CHÚ: ĐẦU PHUN SPRINKLER K=5,6" + chữ "K2" (tên phòng, không là K) sát đầu (0,4500).
+        // Nhánh x = 5000 (C3-4, C3-5): (5000,-1500) thuộc tính K = 80; (5000,-4500) thuộc tính TYPE = K115; (5000,1500) nhãn "K115 68°C" canh phải viết bên trái,
+        // điểm chèn chữ gần đầu (2600,1500) hơn — đầu này không ghi K ⇒ ghi chú chung
         void CaK()
         {
             Dau(0, -1500); Chu(200, -1300, "K80");
             ChenKhoi("SPRINKLER K115", 0, -4500);
             Dau(0, 1500); Dau(0, 4500); Chu(150, 4650, "K2");
             Ong(0, 0, 0, -1500, 25); Ong(0, -1500, 0, -4500, 25); Ong(0, 0, 0, 1500, 25); Ong(0, 1500, 0, 4500, 25);
+            DauTt("SPRINKLER A1", 5000, -1500, "K", "80"); DauTt("SPRINKLER A2", 5000, -4500, "TYPE", "K115");
+            Dau(5000, 1500); Dau(2600, 1500); ChuPhai(4800, 1600, "K115 68%%dC");
+            Ong(5000, 0, 5000, -1500, 25); Ong(5000, -1500, 5000, -4500, 25); Ong(5000, 0, 5000, 1500, 25); Ong(5000, 1500, 2600, 1500, 25);
             Ong(0, 0, 10000, 0, 50);
             Van(10000, 0);
             MText m = new MText();
             m.Location = new Point3d(30000, 20000, 0); m.TextHeight = 250; m.Contents = "GHI CHÚ:\\P1. ĐẦU PHUN SPRINKLER K=5,6 68°C"; m.Layer = "0";
+            Them(m);
+        }
+
+        // KM = K + MText có khung kéo rộng hơn chữ: "K80" chèn (3000,1800), khung 2500 phủ qua đầu (5000,1500) mà chữ thật sát đầu (2600,1500); "K115" khung 6400
+        // có mép phải sát đầu (0,4500) mà chữ thật cách 5,7 m. Đầu (2600,4500) thuộc tính K = "5.600" (kiểu Mỹ, đọc ra 5600). Tủ HVT_TU đã mang XData k (bản trước 23/12 ghi K cho mọi block được chọn): vẫn là tủ. Block lạ GHE_NGOI vẽ
+        // CUỐI CÙNG ("Select objects: L"), cách ống 0,7 m
+        void CaKm()
+        {
+            NhanM(3000, 1800, 2500, "K80"); NhanM(-6500, 4600, 6400, "K115");
+            Ong(2600, 1500, 2600, 4500, 25); DauTt("SPRINKLER A3", 2600, 4500, "K", "5.600");
+            ChenKhoi("HVT_TU", 7000, 500).XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "k=4"));
+            ChenKhoi("GHE_NGOI", 8000, 700);
+        }
+
+        void NhanM(double x, double y, double khung, string t)
+        {
+            MText m = new MText();
+            m.Location = new Point3d(x, y, 0); m.TextHeight = 250; m.Width = khung; m.Contents = t; m.Layer = "0";
             Them(m);
         }
 

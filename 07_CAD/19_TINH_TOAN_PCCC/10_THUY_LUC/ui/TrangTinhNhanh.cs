@@ -12,8 +12,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 {
     public class TrangTinhNhanh : UserControl
     {
-        const string DAI_GHI_CHU = "Tính nhanh = lõi web (Excel mẫu), trừ số mét: 1 MPa = 100 m như chế độ bản vẽ (web 101,972 ⇒ lệch ≈ 2 %). Khác chế độ bản vẽ ở: cục bộ 20 % trên (PJ − P1); "
-            + "[chỉ khi tắt Sửa R4:] cộng P_van, bể 60 phút + ngoài nhà 2 h, chọn số đầu Ω = 12/9 cố định — căn cứ B.3.13, B.3.15 TCVN 7336:2021, H.1.3.3 QCVN 10:2025.";
+        const string DAI_GHI_CHU = "Tính nhanh theo thuật toán lõi web (Excel mẫu). Khác web: " + TrinhBayTs.KHAC_WEB + ". " + TrinhBayTs.R4_BAT + ". " + TrinhBayTs.R4_TAT + ". " + TrinhBayTs.CC_LUU_Y;
         const int SO_HANG_TOI_DA = 8;  // như web chonSoDau(sl, soHangToiDa = 8)
         const int C_NHAN = 0, C_DN = 1, C_L = 2, C_KT = 3, C_CA = 4, C_HOI = 5;
         static readonly Color NEN_LOI = Color.FromArgb(255, 170, 170);
@@ -35,7 +34,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             Label ghiChu = new Label();
             ghiChu.Dock = DockStyle.Top;
-            ghiChu.Height = 38;
+            ghiChu.Height = 54;
             ghiChu.Padding = new Padding(6, 2, 6, 2);
             ghiChu.BackColor = Color.FromArgb(255, 243, 205);
             ghiChu.ForeColor = Color.Black;
@@ -144,16 +143,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         static string O(DataGridViewRow r, int c) { return Convert.ToString(r.Cells[c].Value ?? "").Trim(); }
 
+        static double So(DataGridViewRow r, int c, out string loi) { return SoVn.DocO(O(r, c), c == C_DN ? "mm" : c == C_L ? "m" : "", out loi); }
+
         // Tô đỏ ô sai ngay khi rời ô; trả thông báo lỗi ("" = đúng / trống).
         static string KiemO(DataGridView g, DataGridViewRow r, int c)
         {
             if (r.IsNewRow || c < C_DN || c > C_KT) return "";
-            string s = O(r, c), loi = "";
-            if (s.Length > 0)
+            string loi;
+            double x = So(r, c, out loi);
+            if (!double.IsNaN(x))
             {
-                double x = SoVn.DocSoNhap(s);
-                if (double.IsNaN(x)) loi = "\"" + s + "\" không phải số";
-                else if (c == C_DN && (x < 15 || x > 350 || Math.Abs(x - Math.Round(x)) > 1e-9)) loi = "DN phải là số nguyên 15…350 mm";
+                if (c == C_DN && (x < 15 || x > 350 || Math.Abs(x - Math.Round(x)) > 1e-9)) loi = "DN phải là số nguyên 15…350 mm";
                 else if (c == C_L && (x <= 0 || x > 2000)) loi = "L phải trong (0; 2 000] m";
                 else if (c == C_KT && (x <= 0)) loi = "K_T phải > 0";
             }
@@ -172,19 +172,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (r.IsNewRow) continue;
                 if (O(r, C_NHAN) == "" && O(r, C_DN) == "" && O(r, C_L) == "" && O(r, C_KT) == "") continue;
                 bool sai = false;
+                string l;
                 for (int c = C_DN; c <= C_KT; c++)
                 {
-                    string l = KiemO(g, r, c);
+                    l = KiemO(g, r, c);
                     if (l.Length > 0) { loi.Add(ten + " dòng " + (r.Index + 1) + ": " + l); sai = true; }
                 }
                 if (sai) continue;
                 TsDoan d = new TsDoan();
                 d.Nut = O(r, C_NHAN);
-                double dn = SoVn.DocSoNhap(O(r, C_DN));
+                double dn = So(r, C_DN, out l);
                 d.Dn = double.IsNaN(dn) ? 0 : (int)Math.Round(dn);
-                double l2 = SoVn.DocSoNhap(O(r, C_L));
+                double l2 = So(r, C_L, out l);
                 d.L = double.IsNaN(l2) ? 0 : l2;
-                d.Kt = O(r, C_KT) == "" ? double.NaN : SoVn.DocSoNhap(O(r, C_KT));
+                d.Kt = So(r, C_KT, out l);
                 d.Ca = r.Cells[C_CA].Value is bool && (bool)r.Cells[C_CA].Value;
                 kq.Add(d); // DN / L thiếu: ThamSoTs.DocVao báo "thiếu DN", "L phải > 0"
             }

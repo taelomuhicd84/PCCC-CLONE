@@ -14,13 +14,16 @@ namespace TKPCCC.TinhToan
         public string GiaTri = "";   // chuỗi hiện / nhập (kiểu VN)
         public string GiaTriMacDinh = "";
         public NguonSo Nguon;
+        public NguonSo NguonTrong = NguonSo.Thieu;          // nguồn khi xoá trống ô không có trị số mặc định: Thieu = bắt buộc nhập; MacDinh / Tinh = để trống được
         public string CanCu = "";
         public string GhiChu = "";   // tooltip
         public string[] LuaChon;     // null = ô tự do; khác null = hộp chọn
         public bool ChiDoc;
         public double Min = double.NaN, Max = double.NaN;   // miền hợp lệ (NaN = không kiểm)
+        public Func<string> Kiem;                           // kiểm riêng thay Min / Max (K đầu phun: số kèm đơn vị, miền xét sau khi đổi đơn vị); "" = hợp lệ
 
-        public double So() { return SoVn.DocSoNhap(GiaTri); }
+        /// Hộp chọn, ô có Kiem riêng: số đầu tiên; ô thường: cả ô phải là một số (SoVn.DocO). Không đọc được ⇒ NaN.
+        public double So() { string loi; return LuaChon != null || Kiem != null ? SoVn.DocSoNhap(GiaTri) : SoVn.DocO(GiaTri, DonVi, out loi); }
         public string Neo() { return "r-" + ChuVn.Slug(Ma); }
 
         /// "" nếu ô trống / hộp chọn / không có miền / trong miền. Ngoài miền: "Tên = 3.200 ngoài miền [-50; 300] — có phải 3,2?"
@@ -28,10 +31,11 @@ namespace TKPCCC.TinhToan
         public string NgoaiMien()
         {
             if (string.IsNullOrEmpty(GiaTri) || GiaTri.Trim().Length == 0 || LuaChon != null) return "";
+            if (Kiem != null) return Kiem();
             if (double.IsNaN(Min) && double.IsNaN(Max)) return "";
-            double x = So();
-            string ten = string.IsNullOrEmpty(Ten) ? (Ma ?? "") : Ten;
-            if (double.IsNaN(x)) return ten + " = " + GiaTri + " không đọc được số";
+            string ten = string.IsNullOrEmpty(Ten) ? (Ma ?? "") : Ten, loi;
+            double x = SoVn.DocO(GiaTri, DonVi, out loi);
+            if (loi.Length > 0) return ten + ": " + loi;
             if (TrongMien(x)) return "";
             string t = ten + " = " + GiaTri + " ngoài miền [" + (double.IsNaN(Min) ? "-∞" : SoVn.VietGon(Min, 6)) + "; "
                 + (double.IsNaN(Max) ? "+∞" : SoVn.VietGon(Max, 6)) + "]";

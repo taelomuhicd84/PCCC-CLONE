@@ -31,7 +31,7 @@ namespace TKPCCC
             bool hopThoai = PhienThuyLuc.TuHopThoai;
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
             string banVe = doc.Name ?? "";
-            DuLieuQuet cu = PhienThuyLuc.DuLieu != null && string.Equals(PhienThuyLuc.BanVe, banVe, StringComparison.OrdinalIgnoreCase) ? PhienThuyLuc.DuLieu : null;
+            DuLieuQuet cu = TT_CungBanVe(doc) ? PhienThuyLuc.DuLieu : null;
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
             double heSo = HeSoMet(db);
             if (db.Insunits == UnitsValue.Inches || db.Insunits == UnitsValue.Feet)
@@ -74,6 +74,8 @@ namespace TKPCCC
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThuyLuc.DatMoi(dq);
+            PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
+            doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
             TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));
             TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
             if (TT_MoUi("10")) return;
@@ -156,9 +158,9 @@ namespace TKPCCC
                 else { t.Khung = null; t.GocX = 0; t.GocY = 0; } // tầng 1, Enter lần đầu: cả ModelSpace, gốc (0,0)
 
                 double sanMd = cu != null ? cu.CaoSan : i == 0 ? 0 : double.NaN;
-                t.CaoSan = TT_HoiSo(ed, "Cao độ sàn tầng (m) <" + TT_MacDinhSo(sanMd, "bắt buộc") + ">: ", sanMd, true, TT_CAO_MIN, TT_CAO_MAX);
+                t.CaoSan = TT_HoiSo(ed, "Cao độ sàn tầng (m) <" + TT_MacDinhSo(sanMd, "bắt buộc") + ">: ", "m", sanMd, true, TT_CAO_MIN, TT_CAO_MAX);
                 double ongMd = cu != null ? cu.CaoOng : i > 0 ? ds[i - 1].CaoOng : double.NaN;
-                t.CaoOng = TT_HoiSo(ed, "Cao độ tim ống so với sàn (m) <" + TT_MacDinhSo(ongMd, "bắt buộc") + ">: ", ongMd, true, TT_CAO_MIN, TT_CAO_MAX);
+                t.CaoOng = TT_HoiSo(ed, "Cao độ tim ống so với sàn (m) <" + TT_MacDinhSo(ongMd, "bắt buộc") + ">: ", "m", ongMd, true, TT_CAO_MIN, TT_CAO_MAX);
                 ds.Add(t);
                 string them = TT_HoiTu(ed, "Thêm tầng [Co/Khong] <" + (truoc != null && i + 1 < truoc.Count ? "Co" : "Khong") + ">: ",
                     new string[] { "Co", "Khong" }, truoc != null && i + 1 < truoc.Count ? "Co" : "Khong");
@@ -250,12 +252,23 @@ namespace TKPCCC
             return true;
         }
 
+        const string TT_DAU_PHIEN = "TKPCCC_TT_PHIEN"; // khoá trong Document.UserData
+
+        /// Phiên thủy lực có và thuộc doc (bản vẽ đã lưu tên khác: tên của phiên đổi theo).
+        public static bool TT_CungBanVe(Document doc)
+        {
+            if (PhienThuyLuc.DuLieu == null || !TT_CungBanVe(doc, TT_DAU_PHIEN, PhienThuyLuc.DauBanVe, PhienThuyLuc.BanVe)) return false;
+            string ten = doc.Name ?? "";
+            if (!string.Equals(PhienThuyLuc.BanVe, ten, StringComparison.OrdinalIgnoreCase)) PhienThuyLuc.DoiTen(ten, TT_ThuMucKetQua(doc.Database));
+            return true;
+        }
+
         /// Phiên thủy lực có và thuộc bản vẽ hiện hành; không ⇒ in lỗi, false.
         static bool TT_KiemPhien(Document doc)
         {
             if (PhienThuyLuc.DuLieu == null)
             { doc.Editor.WriteMessage("\n[TKPCCC] Lỗi: chưa có phiên thủy lực — chạy PCCC_TT_THUYLUC (nút Quét bản vẽ) trước."); return false; }
-            if (!string.Equals(PhienThuyLuc.BanVe, doc.Name ?? "", StringComparison.OrdinalIgnoreCase))
+            if (!TT_CungBanVe(doc))
             { doc.Editor.WriteMessage("\n[TKPCCC] Lỗi: phiên thủy lực thuộc bản vẽ khác (" + PhienThuyLuc.BanVe + "): quét lại bằng PCCC_TT_THUYLUC."); return false; }
             return true;
         }
@@ -314,14 +327,14 @@ namespace TKPCCC
             {
                 case "Caodo":
                     khoa = "z";
-                    giaTri = SoVn.Inv(TT_HoiSo(ed, "Cao độ tim ống / đầu so với SÀN tầng (m): ", double.NaN, true, TT_CAO_MIN, TT_CAO_MAX), 4);
+                    giaTri = SoVn.Inv(TT_HoiSo(ed, "Cao độ tim ống / đầu so với SÀN tầng (m): ", "m", double.NaN, true, TT_CAO_MIN, TT_CAO_MAX), 4);
                     break;
                 case "Dn":
                     {
                         khoa = "dn";
                         for (int lan = 0; ; lan++)
                         {
-                            double x = TT_HoiSo(ed, "DN (mm), vd 50: ", double.NaN, true, 15, 350);
+                            double x = TT_HoiSo(ed, "DN (mm), vd 50: ", "mm", double.NaN, true, 15, 350);
                             int dn = (int)Math.Round(x);
                             if (Math.Abs(x - dn) < 1e-9 && Array.IndexOf(TT_DN_HOP_LE, dn) >= 0) { giaTri = (dn == 70 ? 65 : dn).ToString(CultureInfo.InvariantCulture); break; }
                             if (lan >= 9) throw new System.Exception("DN nhập sai quá 10 lần, dừng lệnh (bản vẽ không đổi)");
@@ -335,11 +348,11 @@ namespace TKPCCC
                         Bang7336.Nap(null);
                         for (int lan = 0; ; lan++)
                         {
-                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | 4,25 = l/(s·MPa^0,5)): ");
-                            double kk = Bang7336.DocK(s, false);
-                            if (!double.IsNaN(kk) && kk > 0 && kk <= 100) { giaTri = SoVn.Inv(kk, 6); break; }
+                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | K80 | 4,25 = l/(s·MPa^0,5)): ");
+                            string loi = KGhiChu.LoiNhap(s, "loi", "l/(s·MPa^0,5)");
+                            if (loi == "") { giaTri = SoVn.Inv(KGhiChu.DocNhap(s, "loi"), 6); break; }
                             if (lan >= 9) throw new System.Exception("K nhập sai quá 10 lần, dừng lệnh (bản vẽ không đổi)");
-                            ed.WriteMessage("\n[TKPCCC] \"" + s + "\" không đọc được K: gõ số + đơn vị, vd 5,6gpm hoặc 80lpm.");
+                            ed.WriteMessage("\n[TKPCCC] " + loi + ".");
                         }
                         break;
                     }
@@ -359,9 +372,12 @@ namespace TKPCCC
                 case "Xoa": break;
                 default: ed.WriteMessage("\n[TKPCCC] Không rõ lựa chọn."); return;
             }
-            int n = 0, khoaLayer = 0, soDo = 0;
+            List<string> da = new List<string>();
+            int khoaLayer = 0, soDo = 0, khongK = 0, khoiLa = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
+                BoiCanh bc = khoa == "k" ? new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias() } : null;
+                TT_QuyUoc qu = khoa == "k" ? TT_DocQuyUoc() : null;
                 foreach (ObjectId id in ids)
                 {
                     Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
@@ -370,24 +386,34 @@ namespace TKPCCC
                     if (l.IsLocked) { khoaLayer++; continue; }
                     Dictionary<string, string> kv = TT_DocXData(e);
                     if (kv.ContainsKey("sodo")) { soDo++; continue; } // ký hiệu sơ đồ của plugin
+                    if (khoa == "k")
+                    {
+                        int nhanK = TT_NhanK(e, kv, bc, qu);
+                        if (nhanK < 0) { khongK++; continue; }
+                        if (nhanK == 0) khoiLa++;
+                    }
                     if (khoa == null) kv.Clear();
                     else kv[khoa] = giaTri;
                     e.UpgradeOpen();
                     TT_GhiXData(db, tr, e, kv);
-                    n++;
+                    da.Add(e.Handle.ToString());
                 }
                 tr.Commit();
             }
             if (khoaLayer > 0) ed.WriteMessage("\n[TKPCCC] Bỏ " + khoaLayer + " đối tượng trên layer khoá.");
             if (soDo > 0) ed.WriteMessage("\n[TKPCCC] Bỏ " + soDo + " đối tượng của sơ đồ thủy lực.");
-            TT_In(ed, "GAN", "n=" + n + " " + (khoa == null ? "xoa" : khoa + "=" + giaTri));
-            if (n > 0 && PhienThuyLuc.DuLieu != null) ed.WriteMessage("\n[TKPCCC] Dữ liệu gán áp dụng ở lần quét sau (Quét bản vẽ / PCCC_TT_THUYLUC).");
+            if (khongK > 0) ed.WriteMessage("\n[TKPCCC] Bỏ " + khongK + " đối tượng không phải đầu phun (tủ họng, ống đứng, thiết bị khác, đối tượng không phải block).");
+            if (khoiLa > 0) ed.WriteMessage("\n[TKPCCC] " + khoiLa + " block không có mã / tên đầu phun: đã có K thì lần quét sau tính là ĐẦU PHUN. Chọn nhầm thì chọn lại block đó, PCCC_TT_GAN, Xoa.");
+            TT_In(ed, "GAN", "n=" + da.Count + " " + (khoa == null ? "xoa" : khoa + "=" + giaTri));
+            int boSua = TT_CungBanVe(doc) ? PhienThuyLuc.BoNhap(da, khoa == null || khoa == "k", khoa == null || khoa == "dn") : 0;
+            if (boSua > 0) ed.WriteMessage("\n[TKPCCC] " + boSua + " đối tượng đang có K / DN sửa tay trong cửa sổ: bỏ số sửa tay, theo dữ liệu vừa gán.");
+            if (da.Count > 0 && PhienThuyLuc.DuLieu != null) ed.WriteMessage("\n[TKPCCC] Dữ liệu gán áp dụng ở lần quét sau (Quét bản vẽ / PCCC_TT_THUYLUC).");
         }
 
         static string TT_HoiChu(Editor ed, string loiNhac)
         {
             PromptStringOptions o = new PromptStringOptions("\n" + loiNhac);
-            o.AllowSpaces = false;
+            o.AllowSpaces = true; // "80 lpm": dấu cách không được là Enter
             PromptResult r = ed.GetString(o);
             if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
             return r.StringResult ?? "";
