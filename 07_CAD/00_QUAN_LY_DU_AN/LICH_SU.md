@@ -1726,3 +1726,7 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Rà `CLAUDE.md` và skill theo bài "Getting the most out of Opus 5.6" (người dùng giao): commit `e67c3fe`.
 - Người dùng xem trang so 12 tầng, trả lời "Nhận cả 12": ghi lại nhóm chụp của cổng vùng bằng plugin đang cài (dựng 15:05 từ c393fb8). 12 tầng trùng từng đỉnh với trang đã gửi, năm tầng duyệt 5/5.
 - Người dùng: "phòng giặt không lấy vùng nha". Đính chính: vùng thừa 6,6 m² tầng 1 căn hộ Hoàng Văn Thụ mà sổ và trang so gọi là P.GIẶT là ghi nhầm, chỗ đó không có tên phòng; P.giặt là phòng 3,33 m² (`nha pho.dwg`, điểm 13516,12152).
+
+## 24/12 19:00 — Chuyển phiên giữa vòng căn hộ Hoàng Văn Thụ
+- Bản gộp bốn hướng sửa đạt số đo (15 khung duyệt sót 3, thừa 6), nhưng hai người soát dựng hình phản chứng ra 3 lỗi chặn: chữ GIẬT CẤP bị đọc thành GIẶT nên mất vùng cả phòng; phòng BẾP có chữ GIẶT mất cả vùng; hành lang có cửa thoát ở đầu hồi bị coi là lô gia. Đang sửa, chưa đưa vào plugin.
+- Bài học: (1) số đo trên bản vẽ có sẵn không thay được lượt soát bằng hình phản chứng. (2) Bản vẽ dùng để chấm (`nha pho.dwg`) có sẵn 14 khung vùng người dùng vẽ tay ở layer 0: phải chấm lại trên bản đã xoá chúng (`G/sach.py`) mới biết điểm là thật; kết quả y hệt.
