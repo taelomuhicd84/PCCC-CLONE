@@ -347,3 +347,4 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - 15:05 người dùng cho phép ghép. Lưu 10 file `07_CAD` sửa dở từ 14/12 thành patch trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/` (áp thử vào HEAD: mười file khớp mã băm), trả về HEAD, ghép fast-forward `main` tới `c393fb8`, đẩy GitHub.
 - Dựng lại ba plugin, MCP, Hub, KeyGen từ `c393fb8` rồi thay vào gói (trước đó gói còn kèm mã `20_`). `thu_goi.ps1` GOI DAT. Sửa `thu_goi.ps1` (thư mục thử `C:\TKPCCC_THU`), thêm biến `TKPCCC_SONG` cho `thu_cad_tinh.ps1`: máy ADMIN đặt 1 để mỗi lúc chỉ một accoreconsole.
 - Gỡ chín worktree tạm và sáu nhánh `tl-*`, `ra-luat` đã gộp.
+- 15:20 người dùng chốt K22, K23: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (trước đó CẢNH BÁO). Sửa mã, ca thử, `LUAT.md`, `KE_HOACH_THUY_LUC.md` 4.9, nút ? (`83efd73`), dựng lại gói plugin.

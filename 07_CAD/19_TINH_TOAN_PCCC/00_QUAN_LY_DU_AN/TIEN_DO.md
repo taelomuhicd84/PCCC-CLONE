@@ -5,19 +5,20 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 
-**ĐANG Ở ĐÂU (24/12 15:15, máy ADMIN): đợt sửa thủy lực sau đợt D đã vào `main` (`c393fb8`) và vào gói plugin ở cây này. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
+**ĐANG Ở ĐÂU (24/12 15:50, máy ADMIN): đợt sửa thủy lực sau đợt D đã vào `main` (`c393fb8`, thêm K22, K23 ở `83efd73`) và vào gói plugin ở cây này. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
 - Đợt này lấy `tinh-toan-pccc` (`a8416f6`, máy HP), nối phần dở (`VungQ`, K20, K21, `HTinhMax`, `CauLenh`), sửa 49 rồi 43 phát hiện. Người dùng xác nhận 24/12: máy HP không còn mã nào chưa đẩy, nên chỉ máy ADMIN làm tiếp.
 - Phát hiện, bằng chứng, cách sửa: `review_dot_e/` (`review_dot_e.json` 49 điểm, `soat_cuoi.json` 43 điểm, `soat_sua_43.json` 12 điểm của lượt soát phần sửa: 8 đã sửa, 4 ghi nợ).
 - Test tổng 24/12 14:49 ở `08843cb` (mã y như `c393fb8`): build đạt; `chay_thu` 682 đạt, 4 LOI nhận vùng có sẵn (trong đó `thu_tinh_toan` 4238 ca, `thu_cad_tinh` 127 ca, `thu_trang` đều đạt); `thu_mcp` TAT CA DAT; `npm test` 68 đạt;
   `pytest` 50 đạt, 5 hỏng (4 vì máy ADMIN không có `openpyxl`, 1 là bộ soát liên kết: 4 đường dẫn chết ở skill khác). Hai bộ `thu_cad_tinh`, `thu_mcp` chạy lại sau khi sửa thư mục thử và phần đầu `TU_VUNG.md`; phần còn lại của `chay_thu` chạy ở `4480d2d`.
-- Gói plugin dựng 15:05: `thu_goi.ps1` GOI DAT (127 ca trên chính DLL của gói), đủ 54 lệnh, không còn lệnh `PCCC_TT20*`. Chưa chạy `thu_gui`, chưa thử bản vẽ thật.
+- Người dùng chốt 24/12: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (K22, K23). Sau khi đổi: `chay_thu` 682 đạt, đúng 4 LOI có sẵn; `thu_mcp` TAT CA DAT.
+- Gói plugin dựng lại từ `83efd73`: `thu_goi.ps1` GOI DAT (127 ca trên chính DLL của gói), đủ 54 lệnh, không còn lệnh `PCCC_TT20*`. Chưa chạy `thu_gui`, chưa thử bản vẽ thật.
 - 10 file `07_CAD` sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC`, `GhimPalette`) đã trả về HEAD theo lời chốt 21/12; bản lưu `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` (chưa track), `git apply` dựng lại được y nguyên.
 - Dựng gói trên máy ADMIN: `build.bat` hỏng vì đường dẫn cây chính có dấu cách, nên dựng ở worktree rồi thay sản phẩm vào cây chính. `git worktree add --detach C:\TKPCCC_THU\Temp\wt_test main`, rồi ba script ở `C:\TKPCCC_THU\log_tl` (không commit):
   `test_tong_admin.ps1 -W … -Main … -Chi build`, `nap_admin.sh <gốc cây chính>`, `thu_goi_admin.ps1 -Goc <gốc cây chính>`. Worktree và nhánh của đợt này đã gỡ hết: việc mới thì mở worktree mới từ `main`.
 
 **VIỆC KẾ của đợt này**
 1. Người dùng thử, báo lỗi ⇒ sửa trước (mục VIỆC KẾ số 1 bên dưới).
-2. Chờ người dùng trả lời (đã hỏi 24/12): K22 "Bơm đã chọn", K23 "Bể đã chọn" đang CẢNH BÁO, có nâng lên KHÔNG ĐẠT không; K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không.
+2. Chờ người dùng trả lời (đã hỏi 24/12): K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không.
 
 **Nợ biết trước** (không mở lượt soát mới; người dùng gặp trên bản vẽ thật thì sửa)
 - Đầu cấp nước vẽ ngắn ≤ 0,5 m trước tê đầu có thể bị coi là đuôi vẽ dư, nguồn nhảy sang ký hiệu máy đoán ở cuối nhánh (có câu báo kèm toạ độ). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì chưa đếm, không báo.
