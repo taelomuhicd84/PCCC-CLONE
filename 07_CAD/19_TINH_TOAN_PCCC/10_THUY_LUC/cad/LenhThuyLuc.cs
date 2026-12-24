@@ -444,11 +444,18 @@ namespace TKPCCC
                     {
                         khoa = "k";
                         Bang7336.Nap(null);
+                        string dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo), dvChu = ThamSoTl.DvKChu(PhienThuyLuc.DsThamSo); // số trần hiểu như ô K của cửa sổ
                         for (int lan = 0; ; lan++)
                         {
-                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | K80 | 4,25 = l/(s·MPa^0,5)): ");
-                            string loi = KGhiChu.LoiNhap(s, "loi", "l/(s·MPa^0,5)");
-                            if (loi == "") { giaTri = SoVn.Inv(KGhiChu.DocNhap(s, "loi"), 6); break; }
+                            string s = TT_HoiChu(ed, "K đầu phun (5,6gpm | 80lpm | K80; số không kèm đơn vị = " + dvChu + "): ");
+                            string loi = KGhiChu.LoiNhap(s, dvMa, dvChu);
+                            if (loi == "")
+                            {
+                                double kDoc = KGhiChu.DocNhap(s, dvMa);
+                                giaTri = SoVn.Inv(kDoc, 6);
+                                TT_Bao(ed, "K = " + KGhiChu.HienK(kDoc, "gpm") + " gpm/psi^0,5 = " + SoVn.VietGon(kDoc, 4) + " l/(s·MPa^0,5).");
+                                break;
+                            }
                             if (lan >= 9) throw new System.Exception("K nhập sai quá 10 lần, dừng lệnh (bản vẽ không đổi)");
                             ed.WriteMessage("\n[TKPCCC] " + loi + ".");
                         }

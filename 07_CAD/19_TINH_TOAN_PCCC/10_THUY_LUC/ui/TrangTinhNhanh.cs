@@ -17,7 +17,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const int C_NHAN = 0, C_DN = 1, C_L = 2, C_KT = 3, C_CA = 4, C_HOI = 5;
         static readonly Color NEN_LOI = Color.FromArgb(255, 170, 170);
 
-        readonly List<ThamSo> ds = ThamSoTs.TaoMacDinh();
+        // giữ qua các lần đóng, mở cửa sổ (cửa sổ chỉ có một): số đã gõ và bốn lưới đoạn (theo mã lưới)
+        static readonly List<ThamSo> ds = ThamSoTs.TaoMacDinh();
+        static readonly Dictionary<string, List<object[]>> doanDaGo = new Dictionary<string, List<object[]>>();
         readonly LuoiThamSo luoi = new LuoiThamSo();
         readonly DataGridView gTrai, gPhai, gChinh, gVong;
         readonly TextBox tomTat = new TextBox();
@@ -53,6 +55,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             luoi.FileMd = fileMd;
             luoi.Nap(ds);
+            luoi.DaSua += delegate { SoLieuDoi(); };
 
             gTrai = LuoiDoan("TS_DOAN_TRAI");
             gPhai = LuoiDoan("TS_DOAN_PHAI");
@@ -86,7 +89,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Controls.Add(chia);
             Controls.Add(nut);
             Controls.Add(CuaSoTinhToan.Dai(ghiChu));
-            Load += delegate { if (chia.Width > 500) chia.SplitterDistance = chia.Width * 45 / 100; };
+            EventHandler dat = null;
+            dat = delegate // lúc Load chưa có bề rộng thật; đủ chỗ cho cột Đơn vị, Nguồn ở cửa sổ 1280
+            {
+                if (chia.Width <= 700) return;
+                chia.SizeChanged -= dat;
+                chia.SplitterDistance = Math.Max(chia.Width * 45 / 100, Math.Min(550, chia.Width * 55 / 100));
+            };
+            chia.SizeChanged += dat;
         }
 
         static void Nut(FlowLayoutPanel p, string chu, Action viec)
@@ -128,6 +138,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             g.Columns.Add(LuoiThamSo.CotHoi());
             g.Columns[C_NHAN].ToolTipText = "Nhãn nút / đoạn (tùy chọn, hiện trong bảng)";
             g.Columns[C_KT].ToolTipText = "Trống = tra Bảng B.2 theo DN";
+            List<object[]> cu;
+            if (doanDaGo.TryGetValue(maLuoi, out cu)) foreach (object[] h in cu) g.Rows.Add(h);
+            g.CellValueChanged += delegate(object s, DataGridViewCellEventArgs e) { if (e.RowIndex >= 0) { NhoDoan(g); SoLieuDoi(); } };
+            g.UserDeletedRow += delegate { NhoDoan(g); SoLieuDoi(); };
             g.CellEndEdit += delegate(object s, DataGridViewCellEventArgs e) { if (e.RowIndex >= 0) KiemO(g, g.Rows[e.RowIndex], e.ColumnIndex); };
             g.CellContentClick += delegate(object s, DataGridViewCellEventArgs e)
             {
@@ -140,6 +154,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             };
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             return g;
+        }
+
+        static void NhoDoan(DataGridView g)
+        {
+            List<object[]> h = new List<object[]>();
+            foreach (DataGridViewRow r in g.Rows)
+                if (!r.IsNewRow) h.Add(new object[] { r.Cells[C_NHAN].Value, r.Cells[C_DN].Value, r.Cells[C_L].Value, r.Cells[C_KT].Value, r.Cells[C_CA].Value });
+            doanDaGo[(string)g.Tag] = h;
         }
 
         static string O(DataGridViewRow r, int c) { return Convert.ToString(r.Cells[c].Value ?? "").Trim(); }
@@ -196,13 +218,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static void NapDoan(DataGridView g, List<TsDoan> ds)
         {
             g.Rows.Clear();
-            if (ds == null) return;
-            foreach (TsDoan d in ds)
-            {
-                if (d == null) continue;
-                g.Rows.Add(d.Nut ?? "", d.Dn > 0 ? d.Dn.ToString() : "", d.L > 0 ? SoVn.VietGon(d.L, 3) : "",
-                    double.IsNaN(d.Kt) ? "" : SoVn.VietGon(d.Kt, 6), d.Ca);
-            }
+            if (ds != null)
+                foreach (TsDoan d in ds)
+                    if (d != null)
+                        g.Rows.Add(d.Nut ?? "", d.Dn > 0 ? d.Dn.ToString() : "", d.L > 0 ? SoVn.VietGon(d.L, 3) : "",
+                            double.IsNaN(d.Kt) ? "" : SoVn.VietGon(d.Kt, 6), d.Ca);
+            NhoDoan(g);
         }
 
         // ---------- đọc vào ----------
@@ -221,8 +242,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return sl;
         }
 
+        // Kết quả cũ không để cạnh số mới: thuyết minh sẽ trộn hai bộ số.
+        void XoaKetQua() { slCuoi = null; kqCuoi = null; luoiKq.Nap(null, null); }
+
+        void SoLieuDoi()
+        {
+            if (kqCuoi == null) return; // đang hiện danh sách lỗi: giữ để người dùng sửa hết
+            XoaKetQua();
+            tomTat.ForeColor = GiaoDien.ChuDam;
+            tomTat.Text = "Số liệu đã đổi: bấm Tính.";
+        }
+
         void BaoLoi(string dau, List<string> loi)
         {
+            XoaKetQua();
             StringBuilder sb = new StringBuilder(dau);
             foreach (string l in loi) sb.Append("\r\n  • ").Append(LuoiThamSo.DeDoc(ds, l));
             tomTat.ForeColor = GiaoDien.Do;
@@ -248,6 +281,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (sl == null) return false;
             TsKetQua kq = null;
             if (!Chay(delegate { kq = LoiTs.TinhThuyLuc(sl); })) return false;
+            for (int i = 0; i < kq.CanhBao.Count; i++) if (!sl.CanhBaoVao.Contains(kq.CanhBao[i])) kq.CanhBao[i] = ThamSoTs.SoKieuVn(kq.CanhBao[i]);
             slCuoi = sl; kqCuoi = kq;
             HienKetQua(sl, kq);
             return true;
@@ -331,7 +365,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             string ghi = "Ω = " + SoVn.Viet(c.Omega, 3) + " m² (" + c.NguonOmega + "); q1 = " + SoVn.Viet(c.Q1, 3) + " l/s; n tối thiểu = " + c.NMin
                 + (c.Chon != null ? "; gợi ý n = " + c.Chon.N : "")
-                + (c.CanhBao.Count > 0 ? " — CẢNH BÁO: " + string.Join("; ", c.CanhBao.ToArray()) : "");
+                + (c.CanhBao.Count > 0 ? " — CẢNH BÁO: " + ThamSoTs.SoKieuVn(string.Join("; ", c.CanhBao.ToArray())) : "");
             int i = ChonTrongBang(this, "Chọn số đầu phun vùng tính", ghi,
                 new string[] { "n", "Hàng đủ", "Đầu hàng cuối", "Qsp (l/s)", "Qbơm (l/s)", "PB (m)", "v max (m/s)", "Kết luận" }, hang, macDinh);
             if (i < 0 || c.PhuongAn[i].SoLieu == null) return;
@@ -351,8 +385,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!Tinh()) return;
             if (sb.LoiBoTri.Count + sb.GiaDinh.Count == 0) return;
             StringBuilder s = new StringBuilder(tomTat.Text);
-            if (sb.GiaDinh.Count > 0) { s.Append("\r\nGiả định sơ bộ:"); foreach (string g in sb.GiaDinh) s.Append("\r\n  • ").Append(g); }
-            if (sb.LoiBoTri.Count > 0) { s.Append("\r\nBố trí chưa đạt:"); foreach (string g in sb.LoiBoTri) s.Append("\r\n  • ").Append(g); }
+            if (sb.GiaDinh.Count > 0) { s.Append("\r\nGiả định sơ bộ:"); foreach (string g in sb.GiaDinh) s.Append("\r\n  • ").Append(ThamSoTs.SoKieuVn(g)); }
+            if (sb.LoiBoTri.Count > 0) { s.Append("\r\nBố trí chưa đạt:"); foreach (string g in sb.LoiBoTri) s.Append("\r\n  • ").Append(ThamSoTs.SoKieuVn(g)); }
             tomTat.Text = s.ToString();
         }
 

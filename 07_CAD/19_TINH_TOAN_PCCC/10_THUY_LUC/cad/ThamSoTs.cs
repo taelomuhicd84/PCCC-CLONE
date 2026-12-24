@@ -3,6 +3,7 @@
 // A ống nhánh họng KHÔNG cho gõ: tra Bảng B.1 theo DN + độ nhám (PB tieu-chuan N11).
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
@@ -35,12 +36,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> d = new List<ThamSo>();
             const string TK = "Thiết kế", DP = "Đầu phun", BO = "Bơm, bể", HO = "Họng", MB = "Sơ bộ (mặt bằng)";
-            ThamSo tK = O(d, "TS_K", DP, "Hệ số K đầu phun", "K", "theo TS_K_DV", "8", NguonSo.MacDinh, double.NaN, double.NaN, "TCVN 7336:2021 B.2.2 (K lấy từ tài liệu kỹ thuật)", "Mặc định 8 gpm/psi^0,5 như web; kiểm catalogue đầu phun. Gõ kèm đơn vị được (80lpm). K theo B.2.2 (q1 = 10·K·√P) thì nhập 10 × K với đơn vị l/(s·MPa^0,5)");
+            ThamSo tK = O(d, "TS_K", DP, "Hệ số K đầu phun", "K", "theo TS_K_DV", "5,6", NguonSo.MacDinh, double.NaN, double.NaN, "TCVN 7336:2021 B.2.2 (K lấy từ tài liệu kỹ thuật)", "Mặc định 5,6 gpm/psi^0,5 như chế độ Theo bản vẽ; kiểm catalogue đầu phun. Gõ kèm đơn vị được (80lpm). K theo B.2.2 (q1 = 10·K·√P) thì nhập 10 × K với đơn vị l/(s·MPa^0,5)");
             tK.Kiem = delegate { return KGhiChu.LoiNhap(tK.GiaTri, DvK(d), Chu(d, "TS_K_DV")); };
             C(d, "TS_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], "định nghĩa đơn vị (q = K·√P)", "l/(s·MPa^0,5) ở đây là K dạng q = K·√P = 10 × K của TCVN 7336:2021 B.2.2 (q1 = 10·K·√P, cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì nhân 10 trước khi nhập");
             O(d, "TS_Q1", DP, "Lưu lượng đầu chủ đạo", "q1", "l/s", "", NguonSo.Tinh, 0, 500, "quy tắc người dùng 05/11: q1 = Ω·i", "Trống = Ω·i_min (Ω = Stt/n hoặc a_n·a_d)");
             O(d, "TS_QMIN", TK, "Lưu lượng tối thiểu Q_H", "Q_min", "l/s", "", NguonSo.Thieu, 0, 500, "TCVN 7336:2021 Bảng 1/2/3, B.3.1", "Trống + chọn nhóm 1–4.1 ⇒ tra Bảng 1 (phòng < 10 m)");
-            O(d, "TS_Z", BO, "Chênh cao đầu chủ đạo – trục bơm Z = H/100", "Z", "MPa", "", NguonSo.Thieu, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "");
+            O(d, "TS_Z", BO, "Chênh cao đầu chủ đạo – trục bơm Z = H/100", "Z (MPa)", "MPa", "", NguonSo.Thieu, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "Gõ theo MPa: cao 15 m thì gõ 0,15");
             O(d, "TS_PH", BO, "Áp đầu vào bơm", "P_H", "MPa", "", NguonSo.MacDinh, -2.5, 2.5, "TCVN 7336:2021 B.3.9", "Trống = 0");
             C(d, "TS_NGOAI_DIEN", BO, "Thuộc diện cấp nước chữa cháy ngoài nhà", CO_KHONG, "Không", "QCVN 10:2025/BCA 2.3.1, 2.3.2, Bảng C.1",
                 "Có = loại nhà, quy mô có trong Bảng C.1 và không được miễn theo 2.3.2 (trụ / bến lấy nước trong 400 m đủ lưu lượng) ⇒ cộng Q ngoài vào Q bơm");
@@ -59,7 +60,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TS_MANG", TK, "Ống từ vùng tính về bơm", MANG, MANG[0], "TCVN 7336:2021 B.2.12", "");
             C(d, "TS_VT_RIENG", HO, "Họng vách tường mạch riêng", CO_KHONG, "Không", "Excel mẫu H181", "");
             C(d, "TS_SUA_R4", TK, "Sửa R4 (L2–L6, Ω theo bố trí, bể Bảng 1, không P_van)", CO_KHONG, "Có", "KE_HOACH_THUY_LUC.md mục 4.11", "Tắt = như web (Excel mẫu), trừ đổi MPa ra m và Q ngoài nhà");
-            O(d, "TS_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", NguonSo.MacDinh, 0, 10, "QCVN 10:2025 Bảng H.5/H.6", "Trống = không có họng");
+            ThamSoTl.ChiNhanNguyen(O(d, "TS_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", NguonSo.MacDinh, 0, 10, "QCVN 10:2025 Bảng H.5/H.6", "Trống = không có họng"));
             O(d, "TS_HONG_Q_TIA", HO, "Lưu lượng 1 lăng (Bảng H.7)", "q_tia", "l/s", "", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.7", "");
             O(d, "TS_HONG_Q_TIA_H6", HO, "Lưu lượng tối thiểu 1 tia (Bảng H.5/H.6)", "q_H6", "l/s", "2,5", NguonSo.MacDinh, 0, 500, "QCVN 10:2025 Bảng H.5/H.6; quy tắc người dùng 01/11", "");
             O(d, "TS_HONG_P_LANG", HO, "Áp tại họng (Bảng H.7)", "P_lăng", "MPa", "", NguonSo.MacDinh, 0, 2.5, "QCVN 10:2025 Bảng H.7", "");
@@ -72,7 +73,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TS_DO_NHAM", HO, "Độ nhám ống (cột A Bảng B.1)", DO_NHAM, DO_NHAM[0], "TCVN 7336:2021 Bảng B.1", "");
             ThamSo mbN = C(d, "TS_MB_NHOM", MB, "Nhóm nguy cơ (sơ bộ)", NHOM_MB, "", "TCVN 7336:2021 Phụ lục A", ""); mbN.Nguon = NguonSo.Thieu;
             O(d, "TS_MB_CAO", MB, "Chiều cao phòng", "H", "m", "", NguonSo.Thieu, 0, 60, "TCVN 7336:2021 Bảng 1 CT4, Bảng 3", "");
-            ThamSo tKMb = O(d, "TS_MB_K", MB, "K đầu phun", "K", "gpm/psi^0,5", "8", NguonSo.MacDinh, double.NaN, double.NaN, "như web", "Gõ kèm đơn vị được (80lpm)");
+            ThamSo tKMb = O(d, "TS_MB_K", MB, "K đầu phun", "K", "gpm/psi^0,5", "5,6", NguonSo.MacDinh, double.NaN, double.NaN, "TCVN 7336:2021 B.2.2 (K lấy từ tài liệu kỹ thuật)", "Gõ kèm đơn vị được (80lpm)");
             tKMb.Kiem = delegate { return KGhiChu.LoiNhap(tKMb.GiaTri, "gpm", tKMb.DonVi); };
             O(d, "TS_MB_KC", MB, "Khoảng cách đầu phun", "a", "m", "", NguonSo.MacDinh, 0, 2000, "TCVN 7336:2021 Bảng 1", "Trống = min(L_max, ⌊√Ω_max·10⌋/10)");
             O(d, "TS_MB_DAU_NHANH", MB, "Số đầu mỗi nhánh", "m", "đầu", "3", NguonSo.MacDinh, 1, 100, "như web", "");
@@ -91,7 +92,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ThamSo t = ThamSoTl.Tim(ds, ma);
             if (t == null || string.IsNullOrEmpty(t.GiaTri) || t.GiaTri.Trim() == "") return double.NaN;
             string nm = t.NgoaiMien();
-            if (nm != "") { loi.Add(nm + " (" + ma + ")"); return double.NaN; }
+            if (nm != "") { loi.Add(nm + (t.Kiem != null ? "" : t.DonVi == "MPa" ? " (ô này theo MPa: 15 m = 0,15 MPa)" : " (đơn vị " + t.DonVi + ")") + " (" + ma + ")"); return double.NaN; }
             double x = t.So();
             if (double.IsNaN(x)) loi.Add(t.Ten + " (" + ma + "): \"" + t.GiaTri + "\" không phải số");
             return x;
@@ -104,6 +105,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return x;
         }
         static bool Co(List<ThamSo> ds, string ma) { return Chu(ds, ma) == "Có"; }
+
+        /// Câu của lõi tính viết số có dấu chấm thập phân, plugin đọc "2.033" là 2 033 ⇒ đổi sang dấu phẩy; số điều (5.1.4, B.3.14) và nhóm 4.1 giữ nguyên.
+        public static string SoKieuVn(string s) { return Regex.Replace(s ?? "", @"(?<![\w.]|[Nn]hóm )(\d+)\.(\d+)(?!\.?\d)", "$1,$2"); }
 
         static List<TsDoan> ChepDoan(List<TsDoan> ds, string ten, List<string> loi)
         {
@@ -135,6 +139,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             TsSoLieu s = new TsSoLieu();
             double k = SoCan(ds, "TS_K", loi);
             if (DvK(ds) == "gpm" && KGhiChu.LaSoTran(Chu(ds, "TS_K"))) s.KGpm = k; else if (!double.IsNaN(k)) s.K = KGhiChu.DocNhap(Chu(ds, "TS_K"), DvK(ds));
+            ThamSo tk = ThamSoTl.Tim(ds, "TS_K");
+            if (tk != null && tk.Nguon == NguonSo.MacDinh) s.CanhBaoVao.Add("K đầu phun đang là số mặc định " + tk.GiaTri + " " + Chu(ds, "TS_K_DV") + ": kiểm catalogue đầu phun rồi nhập K (TCVN 7336:2021 B.2.2)");
             s.SuaR4 = Co(ds, "TS_SUA_R4");
             s.CongPVan = Co(ds, "TS_CONG_P_VAN");
             string nhom = Chu(ds, "TS_NHOM");

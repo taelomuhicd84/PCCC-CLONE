@@ -132,7 +132,7 @@ namespace TKPCCC.TinhToan
             if (ts.Nguon == NguonSo.Thieu) tip = "THIẾU — phải nhập trước khi tính.\n" + tip;
             if (ngoai.Length > 0) tip = ngoai + "\n" + tip;
             if (!double.IsNaN(ts.Min) || !double.IsNaN(ts.Max))
-                tip += "\nMiền hợp lệ: [" + (double.IsNaN(ts.Min) ? "-∞" : SoVn.VietGon(ts.Min, 6)) + "; " + (double.IsNaN(ts.Max) ? "+∞" : SoVn.VietGon(ts.Max, 6)) + "]";
+                tip += "\nMiền hợp lệ: [" + (double.IsNaN(ts.Min) ? "-∞" : SoVn.VietGon(ts.Min, 6)) + "; " + (double.IsNaN(ts.Max) ? "+∞" : SoVn.VietGon(ts.Max, 6)) + "]" + (string.IsNullOrEmpty(ts.DonVi) || ts.DonVi == "—" ? "" : " " + ts.DonVi);
             tip = DeDoc(ds, tip);
             r.Cells[C_GT].ToolTipText = tip.Trim();
             r.Cells[C_TEN].ToolTipText = tip.Trim();
