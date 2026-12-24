@@ -195,6 +195,8 @@ public class Thu10_Phien
             };
             Xoa(); mo("P-L đóng AutoCAD");
 
+            PhienThuyLuc.BatDauQuet(false); PhienThuyLuc.DatMoi(DqDn(b, false)); Xoa(); PhienThuyLuc.DoiBanVe(b, out bao); DuLieuQuet db = DqDn(b, false); PhienThuyLuc.DatMoi(db); k.Dung("P-L lần trước chưa nhập gì: không nói đã dùng lại", !Co(db.CanhBao, "lần trước")); System.IO.File.Delete(PhienThuyLuc.FileNhap(b));
+            Xoa(); mo("P-L mở lại lần nữa");
             // sang b.dwg mà chưa quét, quay lại; quét b rồi quay lại
             k.Dung("P-L sang bản vẽ khác: không còn khung của bản cũ", PhienThuyLuc.DoiBanVe(b, out bao) && bao == "" && PhienThuyLuc.TangNhap.Count == 0 && PhienThuyLuc.DuLieu.BanVe == a);
             PhienThuyLuc.ThemTang(); PhienThuyLuc.TangNhap[0].CaoOng = 3.3;
@@ -358,6 +360,7 @@ public class Thu10_Phien
         a.Khung = new double[] { 0, 0, 1, 1 };
         TangQuet b = new TangQuet(); b.Ten = "2"; b.CaoSan = double.NaN; b.CaoOng = 3; b.Khung = new double[] { 0, 0, 1, 1 }; ds.Add(b);
         k.Dung("P-T ThieuTang thiếu sàn tầng 2", PhienThuyLuc.ThieuTang(ds, out iT).Contains("cao độ sàn") && iT == 1);
+        b.Ten = "Tầng 2"; k.Dung("P-T ThieuTang không lặp chữ tầng", PhienThuyLuc.ThieuTang(ds, out iT).StartsWith("Tầng 2 chưa có"), PhienThuyLuc.ThieuTang(ds, out iT));
         b.CaoSan = 3.6; a.Khung = null;
         k.Dung("P-T ThieuTang 2 tầng, tầng 1 không khung", PhienThuyLuc.ThieuTang(ds, out iT).Contains("khung") && iT == 0);
     }

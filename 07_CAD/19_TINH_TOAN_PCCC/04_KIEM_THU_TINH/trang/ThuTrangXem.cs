@@ -151,7 +151,7 @@ public static partial class ThuTrangTl
         F<RadioButton>("rbDauK").Checked = true; Bom(); Dup(F<DataGridView>("gK"), 0); Kt("  tung dau: phong toi", gui[gui.Count - 1].Contains("(handent \"" + PhienThuyLuc.DuLieu.Dau[0].Handle + "\")"), gui[gui.Count - 1]); cs.WindowState = FormWindowState.Normal; F<RadioButton>("rbNhomK").Checked = true; Bom();
         // lệnh vẽ xong: câu của lệnh ở dòng trạng thái; xoá tầng hỏi lại
         bVe0().PerformClick(); Bom(); PhienThuyLuc.CauLenh = "Đã vẽ sơ đồ và 4 bảng."; PhienThuyLuc.BaoDoi(); doc.Xong(false); Bom(); Kt("Ve xong: dong trang thai noi da ve gi, khong to cam", Tt().EndsWith("Đã vẽ sơ đồ và 4 bảng.") && F<Label>("trangThai").BackColor.B != 153, Tt());
-        PhienThuyLuc.ThemTang(); Bom(); the.SelectedIndex = 0; Bom(); DataGridView gt = F<DataGridView>("gTang"); gt.CurrentCell = gt.Rows[1].Cells[0]; NutAq(tr, "Xoá tầng").PerformClick(); Bom(); h = Hop(); Kt("Xoa tang: hoi lai, huy thi con", h.Contains("Xoá tầng \"Tầng 2\"") && PhienThuyLuc.TangNhap.Count == 2, h);
+        PhienThuyLuc.ThemTang(); Bom(); the.SelectedIndex = 0; Bom(); DataGridView gt = F<DataGridView>("gTang"); gt.CurrentCell = gt.Rows[1].Cells[0]; NutAq(tr, "Xoá tầng").PerformClick(); Bom(); h = Hop(); Kt("Xoa tang: hoi lai, huy thi con", h.Contains("Xoá Tầng 2?") && PhienThuyLuc.TangNhap.Count == 2, h);
 
         Moi(); n = gui.Count; bBom.PerformClick(); Bom(); h = Hop(); Kt("So do bom khi chua tinh: bao bam Tinh, khong gui lenh", h.Contains("Bấm Tính") && gui.Count == n, h);
         ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri = ""; bTinh.PerformClick(); Bom(); h = Hop();

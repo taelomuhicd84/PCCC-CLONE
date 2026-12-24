@@ -265,7 +265,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             bool chuaNhan = false;
             if (Nhan.Count == 0) { Nhan = DocNhan(luu); chuaNhan = Nhan.Count > 0; }
-            dq.CanhBao.Add("Đã dùng lại số nhập lần trước của bản vẽ này (tham số, K, DN, đường về bơm, hàng ống, phương án): xem lại trước khi Tính."
+            object[] vb = DocJson.Mang(DocJson.Lay(luu, "_ve_bom"));
+            if (new List<string>(luu.Keys).Exists(s => s.StartsWith("TL_", StringComparison.Ordinal)) || KNhap.Count + DnNhap.Count + PhuongAn.Count + Nhan.Count > 0 || (vb != null && vb.Length > 0))
+                dq.CanhBao.Add("Đã dùng lại số nhập lần trước của bản vẽ này (tham số, K, DN, đường về bơm, hàng ống, phương án): xem lại trước khi Tính."
                 + (chuaNhan ? " Các layer, block đã nhận bằng tay có tác dụng từ lần quét sau: quét lại một lần nữa." : ""));
         }
 
@@ -600,13 +602,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return true;
         }
 
+        /// Tên tầng trong câu: "1" ⇒ "Tầng 1"; "Tầng 1", "Hầm" giữ nguyên.
+        public static string TenTang(string ten) { return ten.Length > 0 && char.IsDigit(ten[0]) ? "Tầng " + ten : ten; }
+
         /// Bảng tầng đủ để quét (dùng chung cho hộp thoại TrangThuyLuc và lệnh TT_KiemBangTang). "" = đủ; i = tầng thiếu (-1 khi đủ).
         public static string ThieuTang(List<TangQuet> ds, out int i)
         {
             for (i = 0; i < ds.Count; i++)
             {
                 TangQuet t = ds[i];
-                string ten = "Tầng \"" + (string.IsNullOrEmpty(t.Ten) ? (i + 1).ToString() : t.Ten) + "\"";
+                string ten = TenTang(string.IsNullOrEmpty(t.Ten) ? (i + 1).ToString() : t.Ten);
                 if (double.IsNaN(t.CaoOng)) return ten + " chưa có cao tim ống so với sàn";
                 if (double.IsNaN(t.CaoSan)) return ten + " chưa có cao độ sàn";
                 if (ds.Count > 1 && t.Khung == null) return ten + " chưa chọn khung: nhiều tầng thì mỗi tầng phải có khung riêng (nút Chọn trên bản vẽ…)";
