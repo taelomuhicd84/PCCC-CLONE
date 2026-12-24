@@ -6,7 +6,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_VungThat
 {
-    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); ChiHong(k); NguonAo(k); }
+    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); }
 
     // mạng dựng thẳng: toạ độ xoay goc quanh gốc
     class M
@@ -89,6 +89,26 @@ public class Thu10_VungThat
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;
         kq = GiaiMang.Giai(b.m, Dv(60, 5));
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));
+    }
+
+    // nguồn → 20 m ống cấp → 4 nhánh; đoạn giữa (dài l0, tâm (10; 0)) cỡ dnGiua, nhánh đầu cỡ dnNhanh
+    static KetQuaMang CoGiua(double l0, int dnGiua, int dnNhanh)
+    {
+        M b = new M(); int ng = b.Nut(0, 0, 0, LoaiNut.Nguon), a = b.Nut(10 - l0 / 2, 0), c = b.Nut(10 + l0 / 2, 0), d = b.Nut(20, 0); b.m.NutNguon = ng;
+        b.Ong(ng, a, 100); b.Ong(a, c, dnGiua); b.Ong(c, d, 100);
+        for (int i = 0; i < 4; i++) { if (i > 0) { int e = b.Nut(20 + 3 * i, 0); b.Ong(d, e, 100); d = e; } b.Nhanh(d, 20 + 3 * i, 0, 0, 1, D4, i == 3 ? dnNhanh : 50); }
+        return GiaiMang.Giai(b.m, Dv(60, 5));
+    }
+    static void Nghen(ThuKiem k)
+    {
+        Func<KetQuaMang, List<string>> loc = delegate(KetQuaMang r) { return r.CanhBao.FindAll(delegate(string s) { return s.StartsWith("Ống nghẽn"); }); };
+        KetQuaMang kq = CoGiua(6, 100, 50); k.Dung("ống nghẽn: đường cấp đều cỡ thì không báo", kq.Loi.Count == 0 && loc(kq).Count == 0, Loi(kq) + string.Join(" | ", loc(kq).ToArray()));
+        kq = CoGiua(6, 50, 50); List<string> ds = loc(kq); KqDoan g = kq.Doan.Find(delegate(KqDoan x) { return x.Doan == 1; });
+        k.Dung("ống nghẽn: DN50 kẹp giữa DN100, dưới 10 m/s: một dòng đủ cỡ, toạ độ, tầng, vận tốc", kq.Loi.Count == 0 && ds.Count == 1 && g.V < 10 && ds[0].Contains(": DN50 tại (10; 0) Tầng 1, v = " + SoVn.VietGon(g.V, 2) + " m/s, phía sau có ống DN100."), Loi(kq) + string.Join(" | ", ds.ToArray()));
+        kq = CoGiua(0.05, 50, 50); k.Dung("ống nghẽn: đoạn nhỏ rất ngắn, mất áp không đáng kể thì không báo", kq.Loi.Count == 0 && loc(kq).Count == 0, Loi(kq) + string.Join(" | ", loc(kq).ToArray()));
+        kq = CoGiua(6, 80, 50); k.Dung("ống nghẽn: nhỏ hơn một cấp thì không báo", kq.Loi.Count == 0 && loc(kq).Count == 0, Loi(kq) + string.Join(" | ", loc(kq).ToArray()));
+        kq = CoGiua(6, 100, 20); ds = loc(kq);
+        k.Dung("ống nghẽn: nhánh quá 10 m/s vẫn báo dù phía sau không có ống to hơn", kq.Loi.Count == 0 && kq.VMax > 10 && ds.Count == 1 && ds[0].Contains("DN20 tại (29; 0,75) Tầng 1, v = " + SoVn.VietGon(kq.VMax, 2) + " m/s") && !ds[0].Contains("phía sau"), Loi(kq) + " v_max " + kq.VMax + " " + string.Join(" | ", ds.ToArray()));
     }
 
     static double A(int dn, double l) { string cb; return l / (100 * Bang7336.OngTheoDn("khi_nuoc", dn, out cb).Kt); }
