@@ -1,13 +1,12 @@
 # Vẽ AutoCAD bằng spec (TKPCCC)
-Một `cad_chay` cho cả gói `{"ops":[...],"goc":[x,y]}` = một bước Undo. Trả `ve`, `xoa`, `loi`, `hop`; `loi` rỗng thì khỏi kiểm lại. Toạ độ đơn vị bản vẽ (mm) + `goc`. Spec dài: lưu `.json`, gửi `file`.
+Một `cad_chay` cho cả gói `{"ops":[...],"goc":[x,y]}` = một bước Undo. Trả `ve`, `xoa`, `loi`, `hop`; `loi` rỗng: xong. Toạ độ đơn vị bản vẽ (mm) + `goc`. Spec dài: lưu `.json`, gửi `file`.
 Thao tác (`op`):
 - `luoi_truc` x, y:[nhịp...], cao, ten_x, ten_y, p, kt:false bỏ kích thước
 - `tuong` p:[[x,y],...] tim, d (dày), kin, vach:true
 - `cua` p (tâm trên tường), w, ve:[x,y] (phía mở), mo:"trai"|"phai"
 - `dat` ma (vd BC_KHOI), p:[[x,y],...], goc (độ)
-- `ong` ma (ONG_DN50, DAY_BC...), p, z (m so với sàn, ẩn)
-- `mai` noc, z_noc, z_hien, kieu (keo / cap), buoc
-- `so_do_chua_chay` cao_ong, khung, cao_san, mai (keo / cap / phang), z_noc, z_hien, nhom, so_tia, tham_so, nguon, tai
+- `ong` ma (ONG_DN50, DAY_BC...), p
+- `so_do_chua_chay` cao_ong, khung, mai, z_noc, nhom
 - `net` l (layer), p, kin, mau
 - `tron` l, c, r
 - `chu` l, p, t, cao, goc, can:"giua"
@@ -24,9 +23,9 @@ Thao tác (`op`):
 - `vung_tu_dong` p (điểm trong phòng), hop: từng phòng; cả tầng dùng `rai_phong` chi_vung
 - `tuyen` ma, kieu:"noi_tiep"|"tia"|"xuong_ca"|"cot"|"nhanh", tu, den, truc, p (bỏ = `rai` trước), nhan
 - `so_do` he:"spr"|"bc", p, h, tang, zone
-- `anh` hop, rong (px): in PNG cuối gói
-- `pdf` file, trang, tl (mẫu số tỉ lệ), p: nền từ PDF
-`s`, `dt` theo `07_CAD/02_LUAT_VE/LUAT.md`, plugin không tự đặt. Từ PDF: 6 bước (trục, tường, vách + cửa, thiết bị, dây + ống, sơ đồ), mỗi bước một gói có `anh`.
+- `anh` hop, rong (px): PNG cuối gói
+- `pdf` file, trang, tl (mẫu số tỉ lệ), p
+`s`, `dt` theo `07_CAD/02_LUAT_VE/LUAT.md`, plugin không tự đặt. Từ PDF, mỗi bước một gói có `anh`: trục, tường, cửa, thiết bị, ống, sơ đồ.
 Chi tiết: `cad_tt` với tu_vung=true.
 ---
 ## Chi tiết từng thao tác
