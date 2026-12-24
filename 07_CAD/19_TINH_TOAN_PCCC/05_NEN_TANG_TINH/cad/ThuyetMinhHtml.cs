@@ -73,7 +73,7 @@ namespace TKPCCC.TinhToan
 
         static void VietSoDo(StringBuilder h, SoTinh so, string so_, bool hoSo)
         {
-            h.Append("<h2 id=\"so-do\">" + so_ + (hoSo ? "SƠ ĐỒ KHÔNG GIAN" : "Sơ đồ") + "</h2>\n");
+            h.Append("<h2 id=\"so-do\">" + so_ + (hoSo ? so.TenAnh : "Sơ đồ") + "</h2>\n");
             if (so.AnhPng != null && so.AnhPng.Length > 0)
                 h.Append("<p><img alt=\"sơ đồ\" src=\"data:image/png;base64,").Append(Convert.ToBase64String(so.AnhPng)).Append("\"></p>\n");
             else h.Append("<p>(không có sơ đồ)</p>\n");

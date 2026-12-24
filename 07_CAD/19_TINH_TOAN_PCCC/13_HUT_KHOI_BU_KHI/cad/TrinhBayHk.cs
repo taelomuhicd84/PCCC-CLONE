@@ -148,7 +148,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             SoTinh so = kq.So;
             so.TieuDe = "Tính lưu lượng và cột áp quạt hút khói, hệ " + TenHe(kq);
-            so.HangMuc = Hk.TEN;
+            so.HangMuc = Hk.TEN; so.TenAnh = "MẶT BẰNG TUYẾN ỐNG";
             List<string> tam = new List<string>();
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
