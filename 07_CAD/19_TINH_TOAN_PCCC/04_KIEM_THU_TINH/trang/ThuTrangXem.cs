@@ -135,7 +135,7 @@ public static partial class ThuTrangTl
         Moi(); n = gui.Count; bBom.PerformClick(); Bom(); h = Hop(); Kt("So do bom khi chua tinh: bao bam Tinh, khong gui lenh", h.Contains("Bấm Tính") && gui.Count == n, h);
         ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri = ""; bTinh.PerformClick(); Bom(); h = Hop();
         TabControl tk = (TabControl)typeof(LuoiKetQua).GetField("the", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(F<LuoiKetQua>("luoiKq")); DataGridView gl = (DataGridView)tk.TabPages[0].Controls[0]; bool du = gl.Rows.Count > 0; foreach (DataGridViewRow r in gl.Rows) if (Convert.ToString(r.Cells[1].Value).Length < 10) du = false;
-        Kt("Tinh loi: the LOI dung dau, moi loi co viec can lam", tk.TabPages[0].Text == "LỖI" && du && the.SelectedTab == F<TabPage>("tKq") && h.Contains("Thẻ Tham số") && !h.Contains("TL_"), tk.TabPages[0].Text + h);
+        Kt("Tinh loi: the LOI dung dau, moi loi co viec can lam", tk.TabPages[0].Text == "LỖI" && du && gl.Rows.Count == 1 && the.SelectedTab == F<TabPage>("tKq") && h.Contains("Thẻ Tham số") && !h.Contains("TL_") && !h.Contains("Cường độ phun"), tk.TabPages[0].Text + h);
         Moi(); bTinh.PerformClick(); Bom(); h = F<Label>("lSo").Text; KetQuaMang kq = PhienThuyLuc.KetQua; Kt("Ket qua: PB MPa + m, Q bom l/s + m3/h, be thay ngay", h.Contains(SoVn.Viet(kq.PB, 3) + " MPa (") && h.Contains(SoVn.Viet(kq.Qbom * 3.6, 1) + " m³/h") && h.Contains(SoVn.Viet(kq.WBe, 1) + " m³"), h);
         bBom.PerformClick(); Bom(); Kt("So do bom khi da tinh: gui lenh, cat cua so", gui[gui.Count - 1] == "PCCC_TT_SODOBOM" && !cs.Visible, gui[gui.Count - 1]); doc.Xong(false); Bom(); Kt("  xong hien lai", cs.Visible, "con an"); Hop();
     }

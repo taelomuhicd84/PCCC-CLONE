@@ -283,8 +283,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ThamSo tI = Tim(ds, "TL_I"), tQ = Tim(ds, "TL_QMIN");
             bool traI = tI != null && tI.Nguon != NguonSo.Nhap, traQ = tQ != null && tQ.Nguon != NguonSo.Nhap;
             if (spk && loiBang && (traI || traQ)) loi.Add(ts.Loi + " (TL_NHOM)");   // một dòng lỗi bảng thay cho "Thiếu i, Q"
-            dv.I = Doc(ds, "TL_I", spk && !(loiBang && traI), loi); dv.Qmin = Doc(ds, "TL_QMIN", spk && !(loiBang && traQ), loi); dv.Smin = Doc(ds, "TL_SMIN", spk, loi);
-            dv.TPhut = Doc(ds, "TL_T", spk, loi); dv.LMax = Doc(ds, "TL_L_MAX", spk, loi);
+            bool tra = spk && nhom != ""; // chưa chọn nhóm: một dòng lỗi "Nhóm nguy cơ" là đủ, các ô tra theo nhóm tự có
+            dv.I = Doc(ds, "TL_I", tra && !(loiBang && traI), loi); dv.Qmin = Doc(ds, "TL_QMIN", tra && !(loiBang && traQ), loi); dv.Smin = Doc(ds, "TL_SMIN", tra, loi);
+            dv.TPhut = Doc(ds, "TL_T", tra, loi); dv.LMax = Doc(ds, "TL_L_MAX", tra, loi);
             dv.SttThuc = Doc(ds, "TL_STT_THUC", false, loi);
             if (dv.SttThuc >= dv.Smin)
             {
@@ -314,7 +315,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             dv.Q1 = Doc(ds, "TL_Q1", false, loi);
             dv.ChenhDau = Doc0(ds, "TL_CHENH_DAU", 0, loi);
             dv.PMinHang = Doc0(ds, "TL_P_MIN_HANG", dv.PMinHang, loi);
-            dv.OmegaMax = Doc(ds, "TL_OMEGA_MAX", spk, loi);
+            dv.OmegaMax = Doc(ds, "TL_OMEGA_MAX", tra, loi);
             dv.ApDungCt5 = Chu(ds, "TL_CT5") != "Không";
             // ----- vùng (từ quét) -----
             if (dq != null)

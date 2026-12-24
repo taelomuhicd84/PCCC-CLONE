@@ -1183,7 +1183,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (loi.StartsWith("lỗi nội bộ", StringComparison.Ordinal)) return "Lỗi của plugin: lưu bản vẽ, gửi kèm câu này cho người làm plugin";
             if (loi.StartsWith("Về bơm", StringComparison.Ordinal)) return "Thẻ Về bơm: sửa dòng đó";
             ThamSo t = PhienThuyLuc.DsThamSo == null ? null : ThamSoTl.Tim(PhienThuyLuc.DsThamSo, Regex.Match(loi, "TL_[A-Z0-9_]+").Value);
-            if (t != null) return "Thẻ Tham số: nhập ô \"" + t.Ten + "\"";
+            if (t != null) return "Thẻ Tham số: " + (t.LuaChon != null ? "chọn" : "nhập") + " ô \"" + t.Ten + "\"";
             if (loi.Contains("DN")) return "Thẻ Đoạn ống: nhập DN ở ô cam, hoặc ghi chữ DN cạnh ống rồi quét lại";
             if (loi.Contains("đa giác")) return "Nút Vùng…: bấm lại vùng ôm các đầu phun";
             if (loi.Contains("đầu phun") || loi.Contains("tủ") || loi.Contains("họng")) return "Thẻ Số quét được: xem dòng không nối nguồn; nối liền nét ống rồi quét lại, hoặc nút Nguồn… bấm lại chỗ nước vào";
