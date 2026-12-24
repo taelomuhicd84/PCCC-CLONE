@@ -45,6 +45,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<HongTho> Hong = new List<HongTho>();
         public List<OngDungTho> OngDung = new List<OngDungTho>();
         public List<ChuTho> Chu = new List<ChuTho>();
+        public List<NocMai> Noc = new List<NocMai>(); // đường nóc mái (PCCC_TT_MAI): cao độ ống theo mái thay cho CaoOng của tầng
         public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
         public List<double[]> NguonThem = new List<double[]>(); // {x, y, tang} chỗ nước vào thứ 2, 3… của mạng sprinkler (hai trục cấp từ một ống góp): cùng áp với Nguon
         public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
@@ -65,6 +66,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double K = double.NaN;                 // đầu phun, dạng lõi
         public string NguonK = "";                    // như DauTho.NguonK
         public double ZDau = double.NaN;              // cao độ tấm phun (đầu phun) / van (họng), m tuyệt đối
+        public bool ZDauRieng;                        // ZDau đọc từ bản vẽ (không phải cao ống ± chênh): mái dời ống thì ZDau đứng yên
         public int Huong;                             // như DauTho.Huong
         public string Handle = "", Nhan = "";         // Nhan: số nút trùng bảng (đặt sau khi giải)
         public List<int> Ke = new List<int>();        // id đoạn kề
@@ -73,6 +75,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         public int Id, Tu, Toi, Dn; public double L;   // L: m, chiều dài 3D thật
         public double KtGhiDe = double.NaN;
+        public double ZTu, ZToi; public bool ZRieng;  // m tuyệt đối, cao tim ống ở hai đầu khi dựng phẳng (khác Z của nút ⇒ có đoạn đứng); ZRieng: ống có cao độ riêng, thắng mái
         public bool OngDung, NhanhHong;
         public string Khoa = "", NguonDn = "", Nhan = "";   // Khoa: DoanTho.Khoa | "dung:<tên>#<chỉ số tầng dưới>" | "hong:<handle tủ>" (PB cad N8) — SuaDn dùng
         public List<double[]> Duong;                       // null = thẳng từ nút Tu tới Toi; có ⇒ các đỉnh {x, y, z} m từ Tu tới Toi (ống theo kèo mái gãy ở nóc, ống giật cấp có đoạn đứng)
