@@ -65,7 +65,7 @@ dòng bắt đầu bằng "!" được `bcks` ghi đỏ đậm (hàm `_rich`), d
   Phần đã đạt (thang thẳng, không rẽ quạt, không bậc chéo, quây kín, khoang đệm) và số đo khoảng cách hai lối KHÔNG ghi vào BCKS: để ở bảng KS và ghi chú PDF.
   CÓ TẦNG HẦM (người dùng dặn 2026-11-09, khách sạn DA-05, áp mãi mãi): bảng KS và ghi chú PDF trang hầm PHẢI xét thoát nạn hầm: số thang/lối ra, quãng đường từ điểm xa nhất
   tới cửa thang, phân tán hai lối (3.2.8, ⅓D nếu sprinkler), lối lên tầng 1, ram xe không tính lối thoát người.
-- NGĂN CHÁY (người dùng sửa 2026-11-09): chỉ ghi khi bản vẽ có lỗ, sảnh thông tầng hoặc giếng trời thật, hoặc có ngăn công năng riêng; thang hở, quây buồng thang, cửa EI,
+- NGĂN CHÁY (người dùng sửa 2026-11-09, chốt lại phần thang hở 2026-12-24): chỉ ghi khi bản vẽ có lỗ, sảnh thông tầng, giếng trời thật hoặc thang bộ hở nối các tầng nổi (tính là thông tầng), hoặc có ngăn công năng riêng; quây buồng thang, cửa EI,
   khoang đệm hầm xử lý ở THOÁT NẠN, không lặp ở đây. Không có thì xoá khoá `ngan_chay` ở `muc` và `ghi_chu` (`bcks` tự ẩn dòng); không chép từ dự án khác, không viết "hầm xe ngăn cháy với
   tầng trên" cho đủ dòng.
   Có thì áp `01_TRI_THUC/06_CHONG_KHOI/hut-khoi-thong-tang.md`, câu mẫu: "Công trình có <lỗ giếng trời lấy sáng (lỗ thông tầng)> => Cần đóng kín bằng tường hoặc kính chống cháy
