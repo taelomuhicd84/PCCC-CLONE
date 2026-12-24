@@ -12,7 +12,7 @@
 // HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
 // HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKGOP (gộp mảnh hành lang vòng có nhánh vào giữa bằng Region thật, mọi thứ tự),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
-// HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN, HKGOKHO (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), HKRANH, HKQUATXA (kéo ranh vùng, kéo quạt), HKQUEN (quên hệ nào do lượt tự động vẽ, như mở lại AutoCAD), KIEMHE (đếm theo tên hệ).
+// HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN, HKGOKHO (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), HKRANH, HKQUATXA (kéo ranh vùng, kéo quạt), HKQUATT3<mm> (kéo quạt hệ HK-T3-HL lên chừng đó), HKQUEN (quên hệ nào do lượt tự động vẽ, như mở lại AutoCAD), KIEMHE (đếm theo tên hệ).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
@@ -107,6 +107,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKGOKHO") { ThamSo t = Hk.Tim(PhienHutKhoi.Vung[0].Ts, "HK_VTEN"); t.GiaTri = "KHO"; t.Nguon = NguonSo.Nhap; return; }
                 if (ca == "HKQUEN") { ((IDictionary)typeof(TKPCCC.Lenh).GetField("ttHkQuatMay", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null)).Clear(); TKPCCC.Lenh.TT_HkHeTd = new List<TomTatHe>(); return; }
                 if (ca == "HKRANH" || ca == "HKQUATXA") { KeoHk(ca == "HKRANH"); return; }
+                if (ca.StartsWith("HKQUATT3")) { KeoHk(false, "HK-T3-HL", int.Parse(ca.Substring(8))); return; }
                 if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
                 if (ca == "HKKHAC") { NhapHk("HK_H", "650"); PhienHutKhoi.BanVe = "khac.dwg"; PhienHutKhoi.DauBanVe = "khac"; return; }
@@ -324,7 +325,7 @@ namespace TKPCCC.ThuTinh
         }
 
         /// HKRANH: kéo cạnh phải ranh hội trường tầng 1 của HKTD vào 3 m (200 còn 170 m²). HKQUATXA: kéo quạt hệ HK-T1-P xuống 40 m.
-        void KeoHk(bool ranh)
+        void KeoHk(bool ranh, string he = "HK-T1-P", double len = -40000)
         {
             using (tr = db.TransactionManager.StartTransaction())
             {
@@ -336,7 +337,7 @@ namespace TKPCCC.ThuTinh
                         p.UpgradeOpen();
                         for (int i = 0; i < p.NumberOfVertices; i++) { Point2d v = p.GetPoint2dAt(i); if (v.X > 19000) p.SetPointAt(i, new Point2d(v.X - 3000, v.Y)); }
                     }
-                    else if (!ranh && xd.TryGetValue("hk", out hk) && hk == "quat" && xd.TryGetValue("hkten", out ten) && ten == "HK-T1-P") { e.UpgradeOpen(); e.TransformBy(Matrix3d.Displacement(new Vector3d(0, -40000, 0))); }
+                    else if (!ranh && xd.TryGetValue("hk", out hk) && hk == "quat" && xd.TryGetValue("hkten", out ten) && ten == he) { e.UpgradeOpen(); e.TransformBy(Matrix3d.Displacement(new Vector3d(0, len, 0))); }
                 }
                 tr.Commit();
             }

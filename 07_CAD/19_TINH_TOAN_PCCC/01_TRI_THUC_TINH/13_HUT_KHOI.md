@@ -225,7 +225,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 1. Mở thẻ **Vùng tự động**, sửa ô công trình đã biết: Loại nhà, Số tầng, Chiều cao PCCC. Để trống cũng chạy, máy lấy mặc định và ghi lưu ý.
 2. Bấm **Tự động từ vùng**, bấm hai góc cửa sổ quanh mọi mặt bằng cần xét. Chừa chỗ trống bên dưới cửa sổ: bảng kết quả vẽ ở đó.
 3. Chờ máy chạy, mỗi tầng tới hơn một phút. Phím Esc dừng.
-4. Đọc các dòng Lưu ý ở đầu trang. Hệ nào máy chưa làm được thì có lý do ở đó.
+4. Đọc các dòng Lưu ý ở đầu trang. Hệ nào máy chưa làm được thì có lý do ở đó. Lưu ý chung của cả lượt còn in ở dòng Chung cuối bảng tổng hợp, trong thuyết minh và Excel của từng hệ.
 5. Soát lưới vùng: cột Hút, Lý do, Xem lại. Sai thì bật tắt cột Hút.
 6. Chọn từng hệ ở hộp cạnh nút Tự động từ vùng, soát thẻ Số liệu, thẻ Kết quả.
 7. Sửa ô hoặc bật tắt vùng xong thì bấm lại **Tự động từ vùng**, Enter = cửa sổ lần trước. Bản vẽ cũ của máy được thay.
@@ -236,7 +236,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 - Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng; Lưu ý ghi toạ độ từng ô mở để bạn soát. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
 - Ô mở có cánh cửa, hoặc có một nét chắn ngang như cửa cuốn, thì để hai vùng riêng. Chỗ nào không chắc máy ghi toạ độ ở Lưu ý.
 - Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
-- Đặt quạt ở trục kỹ thuật có chữ, gần vùng nhất; không có thì hộp không chữ gần đó; không có nữa thì mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà, lấy chỗ có cột áp nhỏ nhất. Không có mảng rộng thì lấy mảng từ 0,5 m; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Ống rộng hơn mảng tường thì máy vẽ quạt quay đứng, cạnh thấp nằm dọc tường, thêm côn chuyển trước tường; bảng chưa cộng tổn thất côn này. Ống xả đi ngoài tường thì tự soát cửa sổ, ban công các tầng trên, máy chỉ xét mặt bằng đặt quạt. Tự soát thêm hai thứ máy không nhận ra: chiếu nghỉ của thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét trên bản vẽ không tô hatch tường.
+- Đặt quạt ở trục kỹ thuật có chữ, gần vùng nhất; không có thì hộp không chữ gần đó; không có nữa thì mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà, lấy chỗ có cột áp nhỏ nhất. Không có mảng rộng thì lấy mảng từ 0,5 m; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Ống rộng hơn mảng tường thì máy vẽ ống quay đứng, cạnh thấp nằm dọc tường, thêm côn chuyển trước tường, nhãn quạt có dòng "ống đứng"; bảng chưa cộng tổn thất thêm của côn này và của co khi ống quay đứng. Khung vẽ ở quạt là cỡ ống xuyên tường, không phải cỡ thân quạt. Ống xả đi ngoài tường thì tự soát cửa sổ, ban công phía trên, máy chỉ xét mặt bằng đặt quạt. Tự soát thêm hai thứ máy không nhận ra: chiếu nghỉ của thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét trên bản vẽ không tô hatch tường.
 - Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
 
 ### 11.3 Số máy tự ước, phải soát
@@ -247,11 +247,11 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 | Số tầng nhà | 2, hoặc số mặt bằng quét được | ô Số tầng |
 | Chiều cao PCCC | ước theo số tầng | ô Chiều cao PCCC |
 | Tầng hầm | theo tên mặt bằng; không đọc được tên thì coi là tầng nổi | ô Mặt bằng là hầm |
-| Chỗ đặt quạt | như 11.2 | kéo quạt trên bản vẽ |
+| Chỗ đặt quạt | như 11.2 | kéo quạt rồi chạy lại Tự động từ vùng |
 | Vùng giáp mặt ngoài | nhìn ra 3 m không gặp phòng nào | bật tắt cột Hút |
 
 ### 11.4 Kéo sửa
-- Dời quạt: kéo block quạt rồi chạy lại Tự động từ vùng, máy đi ống theo chỗ mới. Quạt đã có trên bản vẽ thì máy giữ nguyên chỗ; muốn máy chọn lại thì xoá quạt rồi chạy lại.
+- Dời quạt: kéo block quạt rồi chạy lại Tự động từ vùng, máy đi ống theo chỗ mới. Quạt đã có trên bản vẽ thì máy giữ nguyên chỗ; muốn máy chọn lại thì xoá quạt rồi chạy lại. Kéo quạt khỏi mảng tường máy đã đo mà chỉ bấm **3 Quét lại tuyến** thì máy nhắc: chỗ mới chưa kiểm cột, ô cửa, cửa sổ, bề rộng tường.
 - Tự vẽ, thêm nhánh: làm như mục 2, bấm **3 Quét lại tuyến**. Lần tự động sau máy giữ nguyên tuyến của hệ đó, chỉ tính lại.
 - Muốn máy đi ống lại từ đầu thì xoá nét tự vẽ, hoặc bấm **2 Đề xuất tuyến**.
 - Đổi cỡ một đoạn: kéo bề rộng ngay trên block ống, hoặc sửa chữ ở nhãn, rồi bấm **3 Quét lại tuyến**.

@@ -10,10 +10,11 @@ namespace TKPCCC.TinhToan.HutKhoi
         // Quy ước của plugin
         const double GAN_TRUC = 15, CACH = 3;                           // m: trục xa vùng hơn thì bỏ; hai chỗ thử cách nhau
         const int MAX_THU = 12;
-        const string SUA = " Máy tự chọn: kéo quạt trên bản vẽ rồi quét lại được.";
+        const double BOC = 200;                                         // mm: dời quạt thì hai bên ống còn chừa tổng cộng chừng này cho lớp bọc
+        const string SUA = " Máy tự chọn: muốn chỗ khác thì kéo quạt rồi chạy lại Tự động từ vùng.";
 
         /// truc: chỗ đặt trục, hộp kỹ thuật. gia: H cần (Pa) khi đặt quạt ở điểm đó, NaN = không đi ống được. Không có chỗ nào ⇒ null. cach: câu giải thích để in.
-        /// coCuoi: chỗ ống ngoặt lần cuối trước khi tới quạt đặt ở điểm đó, null = không ngoặt.
+        /// coCuoi: {x, y, bề rộng ống mm} chỗ ống ngoặt lần cuối trước khi tới quạt đặt ở điểm đó, null = không ngoặt.
         public static double[] Chon(HeTd he, List<double[]> truc, Func<double[], double> gia, out string cach, Func<double[], double[]> coCuoi = null)
         {
             double x0 = he.Vung.Min(v => v.V.Bien.Min(p => p[0])), y0 = he.Vung.Min(v => v.V.Bien.Min(p => p[1]));
@@ -31,7 +32,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
             double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky) ?? ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky); // hẹp dưới 1 m xét sau: ống có khi phải quay đứng mới lọt
-            string nhac = " Ống xả đi ngoài tường này: tự soát cửa sổ, ban công các tầng trên.";
+            string nhac = " Ống xả đi ngoài tường này: tự soát cửa sổ, ban công phía trên.";
             cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, cột, thang ngoài nhà";
             if (kq == null)
             {
@@ -39,9 +40,10 @@ namespace TKPCCC.TinhToan.HutKhoi
                 cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)";
                 nhac = giap.Exists(v => v.ChoNgoai.Count > 0) ? " Không có mảng tường ngoài nào dùng được: chỗ này có thể là ô cửa, cửa sổ, cột hoặc sát thang ngoài nhà, phải dời quạt." : "";
             }
-            // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh ⇒ bớt một co sát quạt
+            // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh, ống còn lọt mảng tường ⇒ bớt một co sát quạt
             double[] co = kq == null || coCuoi == null ? null : coCuoi(new double[] { kq[0], kq[1] });
-            if (co != null && he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, co) <= 0.01) && ngoai.Exists(c => c[0] == kq[0] && c[1] == kq[1] && DungTuyenHk.Cach(c[0], c[1], co[0], co[1]) <= c[2] / 2))
+            double[] mang = co == null ? null : Mang(he, co);
+            if (co != null && (mang == null || RongTuong(mang, co) >= co[2] + BOC) && he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, co) <= 0.01) && ngoai.Exists(c => c[0] == kq[0] && c[1] == kq[1] && DungTuyenHk.Cach(c[0], c[1], co[0], co[1]) <= c[2] / 2))
             {
                 double h = Math.Round(gia(co), 1);
                 if (h < kq[2]) kq = new double[] { co[0], co[1], h };
@@ -60,16 +62,17 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// q nằm trên khúc ranh giáp mặt ngoài: quạt gắn tường chứ không phải trục đứng. Quạt có thể đã dời dọc khúc ranh tới chỗ ống ngoặt.
         public static bool OMatNgoai(HeTd he, double[] q) { return he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, q) <= 0.01 && v.ChoNgoai.Exists(c => DungTuyenHk.Cach(c[0], c[1], q[0], q[1]) <= c[2] / 2 + 1e-6)); }
 
-        /// Bề rộng tường đặc tính đều hai bên q, mm; 0 = q không nằm trên mảng tường ngoài nào đã dò được.
-        public static double RongTuong(HeTd he, double[] q)
+        /// {xa, ya, xb, yb} hai đầu mảng tường ngoài đặc mà q nằm trên; null = không nằm trên mảng nào đã dò được.
+        public static double[] Mang(HeTd he, double[] q)
         {
-            double kq = 0;
-            foreach (double[] c in he.Vung.SelectMany(v => v.TuongNgoai))
-            {
-                double a = DungTuyenHk.Cach(q[0], q[1], c[3], c[4]), b = DungTuyenHk.Cach(q[0], q[1], c[5], c[6]);
-                if (a + b <= DungTuyenHk.Cach(c[3], c[4], c[5], c[6]) + 0.01) kq = Math.Max(kq, 2000 * Math.Min(a, b));
-            }
-            return kq;
+            return he.Vung.SelectMany(v => v.TuongNgoai).Select(c => new double[] { c[3], c[4], c[5], c[6] }).Where(c => RongTuong(c, q) > 0).OrderByDescending(c => RongTuong(c, q)).FirstOrDefault();
+        }
+
+        /// Bề rộng mảng tường tính đều hai bên q, mm; 0 = q không nằm trên mảng đó.
+        public static double RongTuong(double[] mang, double[] q)
+        {
+            double a = DungTuyenHk.Cach(q[0], q[1], mang[0], mang[1]), b = DungTuyenHk.Cach(q[0], q[1], mang[2], mang[3]);
+            return a + b <= DungTuyenHk.Cach(mang[0], mang[1], mang[2], mang[3]) + 0.01 ? 2000 * Math.Min(a, b) : 0;
         }
 
         /// {x, y, dài} các chỗ thử trên ranh: giữa khúc giáp mặt ngoài đã dò được, không có thì giữa mỗi cạnh.

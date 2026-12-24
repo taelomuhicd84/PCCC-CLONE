@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using TKPCCC.TinhToan;
@@ -110,28 +111,30 @@ namespace TKPCCC
                 TT_HkThem(db, tr, new Circle(p, Vector3d.ZAxis, TT_HK_R_QUAT / m), Hk.LOP_MIENG, TT_HkDau("hk", "quat"));
         }
 
-        /// Ghi bề rộng mảng tường (mm, 0 = không rõ) vào quạt của hệ, kèm chỗ đang đứng: quạt dời đi thì số này hết hiệu lực.
-        static void TT_HkGhiTuong(Database db, Transaction tr, double m, double tuong)
+        /// Ghi hai đầu mảng tường ngoài (cục bộ, m; null = không rõ) vào quạt của hệ, theo WCS: lệnh sau đo lại được chỗ trống hai bên khi quạt đã kéo dọc tường.
+        static void TT_HkGhiTuong(Database db, Transaction tr, double[] mang)
         {
             foreach (ObjectId id in TT_HkTim(db, tr, PhienHutKhoi.TenHe(), delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }))
             {
                 Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
                 Dictionary<string, string> xd = TT_DocXData(e);
-                double[] q = TT_HkTamKhoi(tr, e, xd, m);
                 xd.Remove("tuong");
-                if (tuong > 0 && q != null) xd["tuong"] = SoVn.Inv(tuong, 0) + ";" + SoVn.Inv(q[0], 3) + ";" + SoVn.Inv(q[1], 3);
+                if (mang != null) xd["tuong"] = string.Join(";", mang.Select((x, i) => SoVn.Inv(x + PhienHutKhoi.Goc[i % 2], 3)));
                 TT_GhiXData(db, tr, e, xd);
             }
         }
 
+        /// Bề rộng mảng tường tính đều hai bên quạt, mm; 0 = không rõ. Quạt đã kéo khỏi mảng đó thì nhắc.
         static double TT_HkDocTuong(Transaction tr, ObjectId quat, double m)
         {
             Entity e = (Entity)tr.GetObject(quat, OpenMode.ForRead);
             Dictionary<string, string> xd = TT_DocXData(e);
-            double[] q = TT_HkTamKhoi(tr, e, xd, m), so = new double[3];
+            double[] q = TT_HkTamKhoi(tr, e, xd, m), mang = new double[4];
             string[] c = TT_HkXd(xd, "tuong").Split(';');
-            for (int i = 0; i < 3; i++) if (c.Length != 3 || !double.TryParse(c[i], NumberStyles.Float, CultureInfo.InvariantCulture, out so[i])) return 0;
-            return q != null && DungTuyenHk.Cach(q[0], q[1], so[1], so[2]) <= 0.01 ? so[0] : 0;
+            for (int i = 0; i < 4; i++) if (c.Length != 4 || !double.TryParse(c[i], NumberStyles.Float, CultureInfo.InvariantCulture, out mang[i])) return 0;
+            double kq = ChonQuatHk.RongTuong(mang, q);
+            if (kq == 0) TT_HkNhac("Quạt đã kéo khỏi mảng tường máy đo lúc chạy tự động: chỗ mới chưa kiểm cột, ô cửa, cửa sổ, bề rộng tường. Chạy lại Tự động từ vùng để máy kiểm.");
+            return kq;
         }
 
         /// Vẽ tuyến máy đề xuất: tim ống, miệng HK_MIENG, cạnh rộng dọc theo ống (không có block mẫu ⇒ khung chữ nhật).
@@ -253,12 +256,12 @@ namespace TKPCCC
             double m = HeSoMet(db), cao = TT_HkCaoChu() / m;
             string ten = PhienHutKhoi.TenHe(), khoa = TT_HkKhoaBang(ten);
             bool du = kq.Dong != null && kq.Tuyen != null && kq.Tuyen.Loi.Count == 0;
+            if (du) TT_HkVeKhoi(db, tr, kq, m);                         // trước nhãn: nhãn quạt ghi cả việc ống phải quay đứng
             int[] so = TT_HkVeHinh(db, tr, du ? kq : TT_HkChiVung(), m);
             int bang = 0;
             if (du)
             {
                 ttHkChoBang.Remove(khoa);
-                TT_HkVeKhoi(db, tr, kq, m);
                 List<BangKq> ds = TrinhBayHk.Bang(kq, false);
                 if (gocBang != null) bang = TT_VeCacBang(db, tr, ds.GetRange(0, Math.Min(2, ds.Count)), gocBang.Value, cao, "PCCC_TT_BANG", TT_HkDau("hkphu", ten));
             }

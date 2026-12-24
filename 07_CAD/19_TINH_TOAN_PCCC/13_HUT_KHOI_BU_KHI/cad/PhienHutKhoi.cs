@@ -278,9 +278,14 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// Câu của lõi hình học viết thường, không chấm: thành câu đủ.
         public static string Cau(string s) { return s.Length == 0 ? s : char.ToUpper(s[0]) + s.Substring(1).TrimEnd('.') + "."; }
 
+        internal const string CUA_RA = "ra thang hoặc ra ngoài";
+
         public static KqHk Tinh()
         {
             KqHk kq = TinhQ();
+            // Ô người dùng đã gõ: câu "máy ước", "máy đo" của ô đó thành câu sai, không để vào hồ sơ
+            LuuY.RemoveAll(s => s.StartsWith(ThamSoHk.CAU_UOC, StringComparison.Ordinal) && Hk.Tim(Ts, "HK_LX").Nguon == NguonSo.Nhap
+                || s.Contains(CUA_RA) && Vung.Exists(v => Hk.Tim(v.Ts, "HK_VB").Nguon == NguonSo.Nhap && s.StartsWith(v.Ten() + ": ", StringComparison.Ordinal)));
             if (kq.Loi.Count == 0 && HeKhac().Length > 0)
                 kq.So.ThemKiem("Vùng của hệ đang mở", "vùng quét cho hệ " + TenHe(), "đang giữ vùng của hệ " + HeVung, false, true, "quy ước plugin").GhiChu = "Bấm Quét mặt bằng để lấy vùng của hệ " + TenHe() + ".";
             if (kq.Loi.Count == 0 && Tho != null && Tho.Ong.Count > 0)

@@ -757,14 +757,16 @@ $d36 = Chay 'hk36' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGC', '_.ZOOM', '_E', '
 $d37 = Chay 'hk37' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGN', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')   # o mo chi co mot net chan ngang (cua cuon)
 $t37 = @(Dong $d37 'HK_TUDONG' | ForEach-Object { Kq $_ })
 Kiem ($t37.Count -eq 1 -and @(@($t37[0].vung) | Where-Object { Gan $_.a 100 0.003 }).Count -eq 1 -and @(@($t37[0].vung) | Where-Object { Gan $_.a 9.2 0.01 }).Count -eq 1 -and "$($t37[0].luu_y)" -match 'khe h.p . \S+; \S+: ' -and "$($t37[0].luu_y)" -notmatch '\D m. . \d') "HK37 o mo co mot net chan ngang: de rieng hai vung, co bao cho ngo" "$($d37 -join '')"
-# hk38: dau trai hanh lang la cua thoat nan thi quat sang dau phai; tang 2 hai dau la cua so, cot det, giua mat ngoai co thang (47..53 m) thi quat o mat ngoai, cach thang 0,2 + 0,5 m;
+# hk38: dau trai hanh lang la cua thoat nan thi quat sang dau phai; tang 2 hai dau la cua so, cot det, giua mat ngoai co thang (47..53 m) thi quat o mat ngoai, cach thang 0,5 m;
 # tang 3 chi con mang tuong 0,6 m thi quat quay canh thap 500 doc tuong
 $d38 = Chay 'hk38' @('OSMODE', '0', 'THU_TT_DUNG', 'HKCUA', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '62000,12000', 'THU_TT_DUNG', 'KIEMHE',   # 2: hai goc
-  'PCCC_TT_HK_TUDONG', '78000,-5000', '102000,12000', 'THU_TT_DUNG', 'KIEMHE')   # tang 3 rieng: dong JSON ba he dai qua thi console nuot dong sau
+  'PCCC_TT_HK_TUDONG', '78000,-5000', '102000,12000', 'THU_TT_DUNG', 'KIEMHE',
+  'THU_TT_DUNG', 'HKQUATT360', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'KIEMHE', 'THU_TT_DUNG', 'HKQUATT3-460', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'KIEMHE')   # keo quat 60 mm, roi 400 mm ra khoi mang tuong; tang 3 rieng: dong JSON ba he dai qua thi console nuot dong sau
 $k = DongThu $d38 'KIEMHE'; $k38 = "$($k[0])"; $a = He $k38 'HK-T1-HL'; $b = He $k38 'HK-T2-HL'
-Kiem ($a.Count -eq 7 -and [int]$a[5] -gt 19900 -and $b.Count -eq 7 -and [int]$b[6] -eq 0 -and (([int]$b[5] -ge 40450 -and [int]$b[5] -le 46350) -or ([int]$b[5] -ge 53650 -and [int]$b[5] -le 59550))) "HK38 quat ne cua thoat nan, cua so, cot det, thang ngoai nha" "$k38 $($d38 -join '')"
+Kiem ($a.Count -eq 7 -and [int]$a[5] -gt 19900 -and $b.Count -eq 7 -and [int]$b[6] -eq 0 -and (([int]$b[5] -ge 40450 -and [int]$b[5] -le 46550) -or ([int]$b[5] -ge 53450 -and [int]$b[5] -le 59550))) "HK38 quat ne cua thoat nan, cua so, cot det, thang ngoai nha" "$k38 $($d38 -join '')"
 $k38 = "$($k[1])"; $c = He $k38 'HK-T3-HL'
 Kiem ($c.Count -eq 7 -and [int]$c[5] -eq 100000 -and [Math]::Abs([int]$c[6] - 4300) -le 50 -and $k38 -match 'HK-T3-HL:500x[6-9]\d0(,|$)' -and $k38 -match 'HK-T2-HL:[6-9]\d0x500(,|$)') "HK38 mang tuong 0,6 m: quat quay canh 500 doc tuong; tuong rong thi khong quay" "$k38"
+Kiem ($k.Count -eq 4 -and "$($k[2])" -match 'HK-T3-HL:500x[6-9]\d0(,|$)' -and "$($k[3])" -match 'HK-T3-HL:[6-9]\d0x500(,|$)' -and [regex]::Matches([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\hk38.out.txt")), '\[TKPCCC\] Qu.t .. k.o kh.i m.ng t..ng').Count -eq 1) "HK38 keo quat doc mang tuong: van quay dung; keo ra khoi mang: co nhac" "$($k -join ' ## ')"
 $t35 = Dong $d35 'HK_TUDONG'; $t36 = Dong $d36 'HK_TUDONG'
 if ($t35.Count -eq 1 -and $t36.Count -eq 1) {
   $a = Kq $t35[0]; $b = Kq $t36[0]

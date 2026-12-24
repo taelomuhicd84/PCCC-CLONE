@@ -93,6 +93,14 @@ public class Thu13_Phien
         string to2;
         using (ZipArchive z = new ZipArchive(File.OpenRead(xlsx), ZipArchiveMode.Read)) to2 = string.Join("", z.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet")).Select(e => { using (StreamReader r = new StreamReader(e.Open())) return r.ReadToEnd(); }).ToArray());
         k.Dung("  lưu ý của máy có trong thuyết minh (ghi hai lần vẫn một câu) và trong Excel", Regex.Matches(chu, "Lưu ý: Câu thử của máy").Count == 1 && to2.Contains("Câu thử của máy.") && to2.Contains("5. Lưu ý của máy"), Regex.Matches(chu, "Câu thử của máy").Count + "");
+        PhienHutKhoi.LuuY.AddRange(new string[] { ThamSoHk.UocNgoai(ThamSoHk.TaoMacDinh(), ThamSoHk.TaoCongTrinh(), 1, 2), PhienHutKhoi.Vung[0].Ten() + ": máy đo cánh cửa lớn " + PhienHutKhoi.CUA_RA + " rộng 0,89 m." });
+        Func<string> cauCu = delegate { PhienHutKhoi.Tinh(); return PhienHutKhoi.LuuY.Exists(s => s.StartsWith("Ống ngoài mặt bằng máy ước", StringComparison.Ordinal)) + " " + PhienHutKhoi.LuuY.Exists(s => s.Contains("0,89 m")); };
+        ThamSo lx = Hk.Tim(PhienHutKhoi.Ts, "HK_LX"), vb = Hk.Tim(PhienHutKhoi.Vung[0].Ts, "HK_VB"); string giuLx = lx.GiaTri, giuVb = vb.GiaTri; NguonSo ngLx = lx.Nguon, ngVb = vb.Nguon;
+        lx.Nguon = vb.Nguon = NguonSo.MacDinh; string cauMay = cauCu();
+        lx.GiaTri = "12"; lx.Nguon = NguonSo.Nhap; cauMay += ", " + cauCu();
+        vb.GiaTri = "1,2"; vb.Nguon = NguonSo.Nhap; cauMay += ", " + cauCu();
+        k.Chu("  gõ đè số máy ước, máy đo: câu lưu ý cũ của ô đó mất, câu của ô khác còn", cauMay, "True True, False True, False False");
+        lx.GiaTri = giuLx; lx.Nguon = ngLx; vb.GiaTri = giuVb; vb.Nguon = ngVb;
         double h = kq.HCan;
         Go("HK_DPM", "50");
         k.SoTuyetDoi("  miệng 30 thành 50 Pa: H tăng 20 · 1,1", PhienHutKhoi.Tinh().HCan - h, 22, 1e-6);

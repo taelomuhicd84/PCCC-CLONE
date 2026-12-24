@@ -285,10 +285,14 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double w = HinhPhang.RongChu(t.Chu, cao);
                 Dat(h, chu, net, t, w, 1.4 * cao, DocDoan(nut[i], nut[nut[i].Cha], goc[i], w, cao, 1, 4, 0.3), false);
             }
-            // "Quạt" đứng đầu: VeHk nhận chữ tên vùng bằng đầu câu
-            ChuPhang tq = ChuMoi("Quạt " + TenHe(kq) + ": " + SoVn.Viet(kq.QQuat, 0) + " m³/h, " + SoVn.Viet(kq.HChon, 0) + " Pa", cao, 0, Hk.LOP_NHAN);
-            double rq = HinhPhang.RongChu(tq.Chu, cao);
-            Dat(h, chu, net, tq, rq, 1.4 * cao, QuanhQuat(nut[0], rq, cao), false);
+            // Nhãn quạt xếp dòng cho hẹp, bớt đè nét nền. "Quạt" đứng đầu: VeHk nhận chữ tên vùng bằng đầu câu
+            List<string> cq = new List<string> { "Quạt " + TenHe(kq), SoVn.Viet(kq.QQuat, 0) + " m³/h, " + SoVn.Viet(kq.HChon, 0) + " Pa" };
+            if (kq.OngDung) cq.Add("ống đứng " + Hk.VietCo(nut[0].Cao, nut[0].Rong));
+            double rq = cq.Max(s => HinhPhang.RongChu(s, cao)), hang = 1.6 * cao, nua = (cq.Count - 1) * hang / 2;
+            ChuPhang tq = ChuMoi(cq[0], cao, 0, Hk.LOP_NHAN);
+            Dat(h, chu, net, tq, rq, 2 * nua + 1.4 * cao, QuanhQuat(nut[0], rq, nua, cao), false);
+            tq.V += nua;
+            for (int i = 1; i < cq.Count; i++) { ChuPhang t = ChuMoi(cq[i], cao, 0, Hk.LOP_NHAN); t.U = tq.U; t.V = tq.V - i * hang; h.Chu.Add(t); }
             for (int i = 0; i < nut.Count; i++)
             {
                 ChuPhang t = ChuMoi(nut[i].So.ToString(), cao, 0, Hk.LOP_NHAN);
@@ -324,14 +328,14 @@ namespace TKPCCC.TinhToan.HutKhoi
             return d.OrderBy(delegate(double[] x) { return x[2]; }).ToList();
         }
 
-        /// Chỗ đặt nhãn quạt: trên, dưới, phải, trái quạt, xa dần.
-        static IEnumerable<double[]> QuanhQuat(NutHk n, double w, double cao)
+        /// Chỗ đặt nhãn quạt: trên, dưới, phải, trái quạt, xa dần. w: bề rộng khối chữ; nua: nửa bề cao khối chữ, chưa kể một dòng.
+        static IEnumerable<double[]> QuanhQuat(NutHk n, double w, double nua, double cao)
         {
             double r = Math.Max(0.3, Math.Max(n.Rong, n.Cao) / 2000.0) + cao;
             for (int k = 0; k < 8; k++, r += 1.5 * cao)
             {
-                yield return new double[] { n.X, n.Y + r };
-                yield return new double[] { n.X, n.Y - r };
+                yield return new double[] { n.X, n.Y + r + nua };
+                yield return new double[] { n.X, n.Y - r - nua };
                 yield return new double[] { n.X + r + w / 2, n.Y };
                 yield return new double[] { n.X - r - w / 2, n.Y };
             }

@@ -112,6 +112,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<ThamSo> Ts = new List<ThamSo>();                    // ô chung
         public List<string> Loi = new List<string>();                   // khác rỗng ⇒ số phía sau chưa có
         public List<string> LuuY = new List<string>();                  // lưu ý của máy lúc đi ống, vẽ; PhienHutKhoi điền khi ghi file
+        public bool OngDung;                                            // mảng tường ở quạt hẹp: hình vẽ ống quay đứng; VeKhoiHk điền
         public SoTinh So = new SoTinh();
         public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính, đã gồm QRo; Q đang dùng (gõ đè hoặc bằng QTinh)
         public double QRo;                                              // khí rò qua van khói đóng, người dùng nhập

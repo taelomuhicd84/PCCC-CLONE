@@ -6,13 +6,15 @@ namespace TKPCCC.TinhToan.HutKhoi
 {
     public static class TongHopHk
     {
-        public static BangKq Bang(List<TomTatHe> he)
+        /// chung: lưu ý của cả lượt, một dòng cuối, trải hết bề ngang bảng.
+        public static BangKq Bang(List<TomTatHe> he, List<string> chung)
         {
             BangKq b = new BangKq();
             b.Ten = "TỔNG HỢP HÚT KHÓI";
             b.Cot = new string[] { "Hệ", "Số vùng", "Q (m³/h)", "H cần (Pa)", "Cỡ ống chính (mm)", "Công suất (kW)", "Số miệng", "Kết luận", "Cảnh báo" };
             foreach (TomTatHe t in he)
                 b.Them(Muc(t), t.Ten, t.SoVung.ToString(), SoVn.Viet(t.Q, 0), SoVn.Viet(t.H, 1), t.Co.Length > 0 ? t.Co : "—", SoVn.Viet(t.Kw, 2), t.SoMieng > 0 ? t.SoMieng.ToString() : "—", t.KetLuan, string.Join(" ", t.CanhBao.ToArray()));
+            if (chung.Count > 0) b.Them(MucDat.ThongTin, "Chung", string.Join(" ", chung.ToArray()));
             return b;
         }
 
