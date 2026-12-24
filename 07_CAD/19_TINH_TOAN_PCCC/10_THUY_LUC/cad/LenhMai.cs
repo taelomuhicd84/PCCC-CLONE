@@ -53,7 +53,7 @@ namespace TKPCCC
             // mặc định: đường nóc đang sửa; không có thì cao tim ống của tầng và độ dốc quy ước
             if (cung && moi.Count > 0)
             {
-                if (tang < 0) tang = TT_TimTang(dq, moi[0][0] + (moi[0][1] - moi[0][0]) / 2);
+                if (tang < 0) tang = TT_TimTang(dq, TT_Giua(moi[0]));
                 if (tang >= 0 && !double.IsNaN(dq.Tang[tang].CaoOng)) { hien = dq.Tang[tang].CaoOng; noc = TT_CaoNocMd(dq, tang, moi[0], hien); }
             }
             if (sua.Count > 0)
@@ -160,6 +160,7 @@ namespace TKPCCC
         static Line TT_LineNoc(Point3d a, Point3d b) { Line l = new Line(new Point3d(a.X, a.Y, 0), new Point3d(b.X, b.Y, 0)); TT_ByLayer(l, TT_LAYER_NOC); return l; }
 
         static Point3d TT_Giua(Line l) { return l.StartPoint + (l.EndPoint - l.StartPoint) / 2; }
+        static Point3d TT_Giua(Point3d[] p) { return p[0] + (p[1] - p[0]) / 2; }
 
         static Dictionary<string, string> TT_KvNoc(string kieu, double zNoc, double zHien, double buoc)
         {
@@ -250,10 +251,16 @@ namespace TKPCCC
         /// Cao độ ống (m so với sàn) của spec, bắt buộc có và đúng miền.
         static double TT_CaoOp(Dictionary<string, object> o, string khoa)
         {
-            double z = LaySo(o, khoa, double.NaN);
-            if (!(z >= TT_CAO_MIN && z <= TT_CAO_MAX)) throw new System.Exception("\"" + khoa + "\" là cao tim ống so với sàn, MÉT, trong khoảng " + TT_CAO_MIN + " đến " + TT_CAO_MAX);
+            return TT_KiemCao(LaySo(o, khoa, double.NaN), khoa, "cao tim ống so với sàn");
+        }
+
+        static double TT_KiemCao(double z, string khoa, string la)
+        {
+            if (!(z >= TT_CAO_MIN && z <= TT_CAO_MAX)) throw new System.Exception("\"" + khoa + "\" là " + la + ", MÉT, trong khoảng " + TT_CAO_MIN + " đến " + TT_CAO_MAX);
             return z;
         }
+
+        static bool TT_Trung(Point3d a, Point3d b, double hoa) { return Math.Abs(a.X - b.X) < hoa && Math.Abs(a.Y - b.Y) < hoa; }
 
         /// Thao tác spec "mai": noc [[x1,y1],[x2,y2],...] mỗi hai điểm một đường nóc; z_noc, z_hien (m so với sàn); kieu "keo" | "cap"; buoc (m).
         static void OpMai(GoiSpec g, Dictionary<string, object> o)
@@ -265,6 +272,10 @@ namespace TKPCCC
             for (int i = 0; i < p.Count; i += 2) if (p[i].DistanceTo(p[i + 1]) < 1e-6) throw new System.Exception("đường nóc thứ " + (i / 2 + 1) + " có hai điểm trùng nhau");
             Dictionary<string, string> kv = TT_KvNoc(kieu, TT_CaoOp(o, "z_noc"), TT_CaoOp(o, "z_hien"), buoc);
             TT_LayerAn(g.Db, g.Tr, TT_LAYER_NOC, 6);
+            double hoa = 0.001 / HeSoMet(g.Db); // 1 mm: đúng hai điểm của nóc cũ thì thay, chồng nhau thì cao độ lấy nóc cao hơn
+            for (int i = 0; i < p.Count; i += 2)
+                foreach (Line c in TT_CacNoc(g.Db, g.Tr))
+                    if ((TT_Trung(c.StartPoint, p[i], hoa) && TT_Trung(c.EndPoint, p[i + 1], hoa)) || (TT_Trung(c.StartPoint, p[i + 1], hoa) && TT_Trung(c.EndPoint, p[i], hoa))) { c.UpgradeOpen(); c.Erase(); g.Xoa++; }
             for (int i = 0; i < p.Count; i += 2) { Line l = TT_LineNoc(p[i], p[i + 1]); Them(g, l); TT_GhiXData(g.Db, g.Tr, l, kv); }
         }
     }

@@ -209,6 +209,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double z = thap.ContainsKey(c) ? thap[c] : double.MaxValue; foreach (double[] p in ong[i]) z = Math.Min(z, p[2]); thap[c] = z;
             }
             foreach (int i in theoMai) if (ngang.Contains(i)) foreach (double[] p in ong[i]) p[2] = thap[goc(m.Doan[i].Tu)];
+            string ten = "Tầng " + (tq == null ? "" : tq.Ten); NocMai khac = tq == null ? null : noc.Find(n => Math.Abs(n.ZHien - tq.CaoOng) > HOA_Z);
+            if (khac != null) m.CanhBao.Add(ten + ": ống theo mái (nóc " + SoVn.VietGon(khac.ZNoc, 3) + " m, mái hiên " + SoVn.VietGon(khac.ZHien, 3) + " m so với sàn), không dùng cao tim ống " + SoVn.VietGon(tq.CaoOng, 3) + " m của thẻ Tầng.");
+            NocMai mot = noc.Find(n => n.Kieu == CAP && mai.rong >= HOA_XY && mai.SoCap(n) == 1 && Math.Abs(n.ZNoc - n.ZHien) > HOA_Z);
+            if (mot != null) m.CanhBao.Add(ten + ": mái giật cấp chỉ có một cấp (từ nóc tới đầu phun xa nhất " + SoVn.VietGon(mai.rong, 2) + " m, mỗi cấp " + SoVn.VietGon(mot.Buoc, 2) + " m) nên mọi ống ở cao mái hiên " + SoVn.VietGon(mot.ZHien, 3) + " m, không dùng cao nóc " + SoVn.VietGon(mot.ZNoc, 3) + " m: giảm chiều dài cấp hoặc chọn mái theo kèo.");
             if (rieng > 0) m.CanhBao.Add("Tầng " + (tq == null ? "" : tq.Ten) + " có mái: " + rieng + " đoạn ống có cao độ riêng (XData z hoặc Z thật) giữ nguyên, không theo mái.");
         }
 

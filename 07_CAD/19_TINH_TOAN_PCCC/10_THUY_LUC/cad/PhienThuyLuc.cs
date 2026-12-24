@@ -59,6 +59,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Lệnh xong: câu chính đứng trước các lưu ý việc đã ghi vào CauLenh.
         internal static void XongLenh(string cau) { CauLenh = (cau + " " + CauLenh).Trim(); LenhXong = true; }
 
+        /// Phiên có số người dùng nhập: DatMoi của bản vẽ khác xoá hết các số này. boQua: "mã=giá trị" các tham số do spec ghi, không phải người dùng.
+        public static bool CoNhap(ICollection<string> boQua)
+        {
+            return PhuongAn.Count + VeBom.Count + HangOng.Count + KNhap.Count + DnNhap.Count > 0 || (DsThamSo != null && DsThamSo.Exists(t => t.Nguon == NguonSo.Nhap && !boQua.Contains(t.Ma + "=" + t.GiaTri)));
+        }
+
         // ---------------- quét / dựng ----------------
 
         /// Trước khi quét: lần quét trước (null khi bản vẽ khác) và bảng "Nhận là" cho lần quét này (bản vẽ khác ⇒ bảng trống).

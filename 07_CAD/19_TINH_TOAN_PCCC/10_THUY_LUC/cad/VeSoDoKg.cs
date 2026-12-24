@@ -29,6 +29,9 @@ namespace TKPCCC
             TT_VeSoDoKg(doc, TT_HoiDiem(doc.Editor, "Điểm đặt sơ đồ (góc dưới trái): ", false, out enter));
         }
 
+        /// Tên phương án ghi vào XData "pa" của hình sắp vẽ.
+        static string TT_PaSoDo() { KetQuaMang kq = PhienThuyLuc.KetQua; return kq != null && kq.Loi.Count == 0 && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh"; }
+
         /// Vẽ (vẽ lại) sơ đồ không gian + bảng số của phiên, góc dưới trái tại goc. Trả số đối tượng.
         static int TT_VeSoDoKg(Document doc, Point3d goc)
         {
@@ -37,7 +40,7 @@ namespace TKPCCC
             bool coKq = kq != null && kq.Loi.Count == 0;
             PhepChieu pc = PhienThuyLuc.PhepChieuSoDo();
             double dz = PhienThuyLuc.DzTang(pc);
-            string pa = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
+            string pa = TT_PaSoDo();
             Dictionary<string, string> dau = new Dictionary<string, string>();
             dau["sodo"] = "thuyluc"; dau["pa"] = pa;
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs)

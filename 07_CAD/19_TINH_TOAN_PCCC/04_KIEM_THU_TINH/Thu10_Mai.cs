@@ -43,7 +43,7 @@ public class Thu10_Mai
         return "";
     }
 
-    public static void Chay(ThuKiem k) { MatMai(k); TuNhan(k); Mang(k); KhacZ(k); CotAp(k); }
+    public static void Chay(ThuKiem k) { MatMai(k); TuNhan(k); Mang(k); Bao(k); KhacZ(k); CotAp(k); CoNhap(k); }
 
     static void MatMai(ThuKiem k)
     {
@@ -128,6 +128,25 @@ public class Thu10_Mai
         // tủ họng: nhánh xuống tủ dài thêm đúng độ nâng của ống
         q = DauHoi(5); HongTho t = new HongTho(); t.Handle = "T"; t.X = 20; t.Y = 0.5; q.Hong.Add(t); double l0 = DungDoThi.Dung(q, Dv()).Doan.Find(o => o.NhanhHong).L;
         q.Noc.Add(Noc(10, 0, 10, 8, 9, 6, MaiNha.KEO, 6)); k.So("Mai: nhánh tủ dài thêm 1 m (ống 5 ⇒ 6)", DungDoThi.Dung(q, Dv()).Doan.Find(o => o.NhanhHong).L - l0, 1, 1e-9);
+    }
+
+    // số người dùng ghi mà không vào phép tính thì phải có câu báo
+    static void Bao(ThuKiem k)
+    {
+        Func<double, NocMai, string> bao = (caoOng, n) => { DuLieuQuet q = DauHoi(caoOng); q.Noc.Add(n); return string.Join(" | ", DungDoThi.Dung(q, Dv()).CanhBao.FindAll(c => c.Contains("theo mái (") || c.Contains("một cấp")).ToArray()); };
+        k.Chu("Mai báo: cao tim ống của tầng khác mái hiên", bao(5, Noc(10, 0, 10, 8, 9, 6, MaiNha.KEO, 6)), "Tầng 1: ống theo mái (nóc 9 m, mái hiên 6 m so với sàn), không dùng cao tim ống 5 m của thẻ Tầng.");
+        k.Chu("Mai báo: cao tim ống bằng mái hiên thì không báo", bao(6, Noc(10, 0, 10, 8, 9, 6, MaiNha.KEO, 6)), "");
+        k.Chu("Mai báo: giật cấp một cấp (bề rộng 8 m, cấp 8 m)", bao(6, Noc(10, 0, 10, 8, 9, 6, MaiNha.CAP, 8)), "Tầng 1: mái giật cấp chỉ có một cấp (từ nóc tới đầu phun xa nhất 8 m, mỗi cấp 8 m) nên mọi ống ở cao mái hiên 6 m, không dùng cao nóc 9 m: giảm chiều dài cấp hoặc chọn mái theo kèo.");
+        k.Chu("Mai báo: giật cấp hai cấp thì không báo", bao(6, Noc(10, 0, 10, 8, 9, 6, MaiNha.CAP, 4)), "");
+    }
+
+    // spec chạy ở bản vẽ khác chỉ chặn khi phiên có số người dùng nhập
+    static void CoNhap(ThuKiem k)
+    {
+        DuLieuQuet q = DauHoi(5); q.BanVe = "co_nhap.dwg"; PhienThuyLuc.DatMoi(q); k.Dung("Phiên vừa quét: chưa có số nhập", !PhienThuyLuc.CoNhap(new string[0]));
+        ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM"); t.GiaTri = "2"; t.Nguon = NguonSo.Nhap; k.Dung("Phiên có tham số nhập", PhienThuyLuc.CoNhap(new string[0])); k.Dung("Phiên chỉ có tham số do spec ghi", !PhienThuyLuc.CoNhap(new string[] { "TL_NHOM=2" })); t.GiaTri = ""; t.Nguon = NguonSo.Thieu;
+        PhienThuyLuc.SuaK(new List<string> { "D0" }, 4); k.Dung("Phiên có K nhập", PhienThuyLuc.CoNhap(new string[0])); PhienThuyLuc.SuaK(new List<string> { "D0" }, double.NaN);
+        PhienThuyLuc.VeBom.Add(new DoanVeBom()); k.Dung("Phiên có bảng về bơm", PhienThuyLuc.CoNhap(new string[0])); PhienThuyLuc.VeBom.Clear(); k.Dung("Phiên bỏ hết số nhập", !PhienThuyLuc.CoNhap(new string[0]));
     }
 
     static void KhacZ(ThuKiem k)

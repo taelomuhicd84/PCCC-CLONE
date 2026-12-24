@@ -3,6 +3,7 @@
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
+// SD2 (hai tầng đều có đầu phun: ca A thêm tủ; tầng 2 như TT1, ống chính DN65; không file ghi đè), LUUPA (lưu phương án từ kết quả đang có),
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
 // MAUKHOI (block + layer của người dùng để PCCC_MAUSODO chọn, thêm vào bản vẽ đang có), KIEMMAU (ký hiệu van, layer của sơ đồ bơm vừa vẽ),
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
@@ -61,6 +62,7 @@ namespace TKPCCC.ThuTinh
                     return;
                 }
                 if (ca == "NDKHONG") { PhienThuyLuc.DatNhan("K:ZZ_DAU", "khong"); return; }
+                if (ca == "LUUPA") { PhienThuyLuc.LuuPhuongAn(""); return; }
                 if (ca == "NDIN") { InNhanDang(ed); return; }
                 if (ca == "TRANGTHAI")
                 {
@@ -121,6 +123,7 @@ namespace TKPCCC.ThuTinh
                         case "C": CaC(); break;
                         case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
+                        case "SD2": Environment.SetEnvironmentVariable(PhienThuyLuc.BIEN_THAM_SO, null); CaA(); ChenKhoi("HVT_TU", 5500, 500); foreach (int h in new int[] { -1, 1 }) Chuoi(100000, 0, 0, h, new double[] { 1500, 3000 }, new int[] { 25, 25 }); Ong(100000, 0, 110000, 0, 65); OngDung(110000, 0, "OD1", 65); OngDung(0, 0, "OD1", 65); break;
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
                         case "ND": CaNd(); break;
