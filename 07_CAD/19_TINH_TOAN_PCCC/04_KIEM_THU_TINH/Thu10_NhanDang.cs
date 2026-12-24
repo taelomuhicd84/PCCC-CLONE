@@ -607,7 +607,7 @@ public class Thu10_NhanDang
                 else if (b.Nhan == "dung") NhanDang.ThemDung(Dq, "O" + h, b.Tang, b.X, b.Y, b.R > 0 ? b.R : b.Co <= 2 * NhanDang.R_DUNG_MAX ? b.Co / 2 : 0, b.MayDoan);
             }
             foreach (TronNd c in Nd.Tron) { h++; if (c.Dung) NhanDang.ThemDung(Dq, "V" + h, c.Tang, c.X, c.Y, c.R, true); }
-            NhanDang.GhepChuTruc(Dq, ChuMui, Truc, Roi); Dq.CanhBao.AddRange(Nd.CanhBao);
+            NhanDang.GhepChuTruc(Dq, ChuMui, Truc, Roi); Dq.DoanNgoai = Nd.NetNgoai(); Dq.DoanLa = Nd.NetLa(); Dq.CanhBao.AddRange(Nd.CanhBao);
             Dq.BanVe = "nha" + (++lan) + ".dwg"; PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DsThamSo = null; PhienThuyLuc.DatMoi(Dq); return Giai();
         }
         public Nha Giai()
@@ -638,7 +638,7 @@ public class Thu10_NhanDang
 
     static void QuaMang(ThuKiem k)
     {
-        try { MuiVaoKyHieu(k); TrucChinh(k); DungLech(k); DauExplode(k); TrucHongSat(k); TrucKhongMui(k); NetHeKhac(k); HaiMuiMotHandle(k); }
+        try { MuiVaoKyHieu(k); TrucChinh(k); DungLech(k); DauExplode(k); TrucHongSat(k); TrucKhongMui(k); NetHeKhac(k); HaiMuiMotHandle(k); NetCanhOng(k); MuiVaoTe(k); OngNuocCanhOng(k); NetLaCanhOng(k); LoiCoTruc(k); }
         finally { PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DsThamSo = null; PhienThuyLuc.DuLieu = null; PhienThuyLuc.Mang = null; PhienThuyLuc.MoHinh = null; PhienThuyLuc.KetQua = null; PhienThuyLuc.BanVe = ""; }
     }
 
@@ -772,6 +772,79 @@ public class Thu10_NhanDang
         List<string> ds = new List<string>(); foreach (DoanTho d in b.Nd.NetNgoai()) ds.Add(d.Layer + " t" + d.Tang + " " + d.X1 + "," + d.Y1 + ">" + d.X2 + "," + d.Y2);
         k.Chu("ND34 nét hệ khác, nét người dùng bỏ: đủ cạnh, đúng tầng; tường, trục, ống gió, ống luồn, đám mây, nét đã nhận là ống thì không", string.Join("; ", ds.ToArray()).Replace("-0.9", "-0,9"),
             "ONG THOAT NUOC MUA t1 -0,9,0>-0,9,20; ONG CAP NUOC SINH HOAT t0 1,2>3,4; ONG CAP NUOC SINH HOAT t0 3,4>5,6; NUOC SINH HOAT t0 1,3>2,3; ONG CHUA CHAY t0 30,0>30,9; 0 t0 40,0>41,0; 0 t0 41,0>41,1; 0 t0 41,1>40,0; ONG CHUA CHAY t2 60,1>61,2");
+    }
+
+    // ống chính layer chinh, hai chữ DN65 cách tim yc (m)
+    static Nha ChinhDn65(string chinh, double yc) { Nha n = new Nha(0).Tang(0, chinh, "ONG"); foreach (double x in new double[] { 1.5, 20 }) n.Chu(0, x, yc, 0, "DN65"); return n; }
+    const string DUNG65 = "46,3 | 65 | ";
+
+    // nét chạy dọc sát ống chính mà không phải ống hệ nước khác: không giành chữ DN của ống
+    static void NetCanhOng(ThuKiem k)
+    {
+        foreach (string chinh in new string[] { "ONG", "PCCC_ONG_DN100" })
+        {
+            k.Chu("ND36 ống chính " + chinh + " chữ DN65, không nét nào bên cạnh", ChinhDn65(chinh, 0.25).Chay().Ta(), DUNG65);
+            Nha n = ChinhDn65(chinh, 0.25); foreach (double y in new double[] { 0.057, -0.057 }) n.Net(0, "VIEN", 5, 0, y, 25, y); n.Nd.NguoiDung["M:VIEN|5"] = "khong"; n.Chay();
+            k.Dung("ND36 " + chinh + ": viền ống hai nét, người dùng chọn bỏ ⇒ chữ vẫn của ống", n.Ta() == DUNG65 && !n.Bao("hệ khác"), n.Ta() + "; " + n.Cb());
+            n = ChinhDn65(chinh, 0.25); n.Net(0, "0", 7, 1.1, 0.13, 1.9, 0.13); n.Net(0, "0", 7, 19.6, 0.13, 20.4, 0.13); n.Nd.NguoiDung["L:0"] = "khong"; k.Chu("ND36 " + chinh + ": gạch chân chữ, người dùng chọn bỏ", n.Chay().Ta(), DUNG65);
+            n = ChinhDn65(chinh, 0.25); NetNd xd = n.Net(0, "ONG", 1, 0, 0, 25, 0); n.Nd.Net.Remove(xd); n.Nd.NetBo.Add(xd); k.Chu("ND36 " + chinh + ": nét trùng đã gán XData bỏ", n.Chay().Ta(), DUNG65);
+            foreach (string l in new string[] { "MANG CAP", "THANG CAP", "CAP MANG LAN", "XA BTCT", "TT", "TRUC TT", "DIEN NHE", "ONG GIO", "TUONG", "DAM", "TUONG BE NUOC", "NUOC CHUA CHAY", "NUOC CC", "CTN-PCCC" })
+            {
+                n = ChinhDn65(chinh, 0.3); foreach (double y in new double[] { 0.5, 0.7 }) n.Net(0, l, 5, 0, y, 25, y); n.Chay();
+                k.Dung("ND37 " + chinh + ": hai nét layer \"" + l + "\" sát chữ hơn ống ⇒ chữ vẫn của ống, không báo hệ khác", n.Ta() == DUNG65 && !n.Bao("hệ khác"), n.Ta() + "; " + n.Cb());
+            }
+        }
+    }
+
+    // mũi DN100 bắt đúng nút tê (17; 0), ống chính ghi DN100 ở đầu và DN65 ở cuối
+    static void MuiVaoTe(ThuKiem k)
+    {
+        foreach (bool ghi in new bool[] { false, true })
+        {
+            Nha n = new Nha(0); n.Net(0, "ONG", 1, 0, 0, 25, 0); n.Khoi(0, "ONG DUNG", 0, 0, 0.2); n.Chu(0, 1.5, 0.25, 0, "DN100"); n.Chu(0, 23, 0.25, 0, "DN65");
+            for (int i = 0; i < 7; i++) { double x = 3 + 3.5 * i; n.Net(0, "ONG", 3, x, 0, x, 11.4); if (i != 4 || ghi) n.Chu(0, x - 0.3, 5, Math.PI / 2, "DN32"); for (int j = 1; j <= 4; j++) n.Khoi(0, "SPRINKLER", x, 2.8 * j, 0.3); }
+            n.Mui(0, "DN100", 15.5, 1.5, 17, 0); n.Chay(); int te = 0; foreach (DoanMang d in n.M.Doan) if (Math.Abs(n.M.Nut[d.Tu].X - 17) < 1e-6 && Math.Abs(n.M.Nut[d.Toi].X - 17) < 1e-6) te = Math.Max(te, d.Dn);
+            string pb = n.Ta().Split('|')[0].Trim();
+            if (ghi) k.Dung("ND38 mũi DN100 vào nút tê, nhánh ghi DN32 ⇒ chữ của ống chính", te == 32 && pb == "22,7" && !n.Bao("giữa hai ống"), "nhánh DN" + te + ", " + n.Ta() + "; " + n.Cb());
+            else k.Dung("ND38 mũi DN100 vào nút tê, nhánh không ghi cỡ ⇒ không dùng chữ, báo toạ độ", te == 32 && pb == "25,2" && n.Bao("giữa hai ống", "DN100 (17; 0)"), "nhánh DN" + te + ", " + n.Ta() + "; " + n.Cb());
+        }
+    }
+
+    // quet-6 đi hết đường: ống hệ nước khác chạy song song cách ống chính 0,9 m, chữ DN150 của nó cách nó 0,25 m, cách ống chính 0,65 m
+    static Nha CoNetSat(string layer, params double[] xChu) { Nha n = new Nha(0).Tang(0, "ONG", "ONG"); n.Chu(0, 1, 0.3, 0, "DN65"); if (layer != "") n.Net(0, layer, 5, 0, -0.9, 25, -0.9); foreach (double x in xChu) n.Chu(0, x, -0.65, 0, "DN150"); return n; }
+    static void OngNuocCanhOng(ThuKiem k)
+    {
+        Nha goc = CoNetSat("").Chay(); k.Chu("ND39 ống chính DN65, không có ống thoát nước", goc.Ta(), DUNG65);
+        foreach (string l in new string[] { "ONG THOAT NUOC MUA", "NUOC MUA", "NƯỚC MƯA", "CTN", "CTN-NUOC NONG", "P-DRAIN" })
+        {
+            Nha n = CoNetSat(l, 12.5).Chay(); k.So("ND39 thêm ống layer \"" + l + "\" có chữ DN150: PB như không có ống ấy", n.Kq.PB_m, goc.Kq.PB_m, 1e-9);
+            k.Dung("ND39 … ống chính giữ DN65, báo toạ độ chữ không dùng", n.Ta() == goc.Ta() && n.Bao("hệ khác", "DN150 (12,5; -0,65)"), n.Ta() + "; " + n.Cb());
+        }
+        // ống chính của chính bản vẽ nằm trên layer "NUOC": nét thừa cùng layer không phải hệ khác
+        Func<bool, Nha> cung = delegate(bool thua) { Nha n = new Nha(0).Tang(0, "NUOC", "DN32"); foreach (double x in new double[] { 1.5, 20 }) n.Chu(0, x, 0.3, 0, "DN65"); n.Nd.NguoiDung["M:NUOC|1"] = "ong"; if (thua) n.Net(0, "NUOC", 5, 0, 0.5, 25, 0.5); return n.Chay(); };
+        string dung = cung(false).Ta(); k.Dung("ND39 ống chính layer \"NUOC\", người dùng nhận là ống: DN65", dung == DUNG65, dung); k.Chu("ND39 … thêm nét cùng layer khác màu sát chữ: số không đổi", cung(true).Ta(), dung);
+    }
+
+    // nét tên lạ hẳn: số không đổi, chữ nghi của nét ấy thì có một câu báo kèm toạ độ
+    static void NetLaCanhOng(ThuKiem k)
+    {
+        const string LA = "nét lạ"; string khong = CoNetSat("", 12.5).Chay().Ta();
+        Nha n = CoNetSat("M-01", 12.5).Chay(); k.Dung("ND40 nét layer lạ sát chữ DN150 hơn ống: số như không có nét, một câu báo có toạ độ", n.Ta() == khong && n.M.CanhBao.FindAll(delegate(string s) { return s.Contains(LA) && s.Contains("DN150 (12,5; -0,65)"); }).Count == 1, n.Ta() + " / " + khong + "; " + n.Cb());
+        n = CoNetSat("M-01", 9, 16).Chay(); k.Dung("ND40 nét lạ có hai chữ DN150: một câu, nêu cả hai chỗ", n.M.CanhBao.FindAll(delegate(string s) { return s.Contains(LA); }).Count == 1 && n.Bao(LA, "(9; -0,65)", "(16; -0,65)"), n.Cb());
+        n = CoNetSat("", 12.5).Chay(); k.Dung("ND40 không có nét lạ: không báo", !n.Bao(LA), n.Cb());
+        foreach (string l in new string[] { "TUONG", "MANG CAP", "ONG GIO", "DIEN NHE" }) { n = CoNetSat(l, 12.5).Chay(); k.Dung("ND40 nét layer \"" + l + "\": không phải nét lạ, số không đổi, không báo", n.Ta() == khong && !n.Bao(LA), n.Ta() + "; " + n.Cb()); }
+        n = ChinhDn65("ONG", 0.3); n.Net(0, "M-01", 5, 0, 0.5, 25, 0.5); n.Chay(); k.Dung("ND40 chữ sát nét lạ nhưng cùng cỡ với chữ kia của ống: không báo", n.Ta() == DUNG65 && !n.Bao(LA), n.Ta() + "; " + n.Cb());
+        n = CoNetSat("", 12.5); n.Net(0, "M-01", 5, 12, -0.7, 13, -0.7); n.Chay(); k.Dung("ND40 nét lạ ngắn 1 m (gạch chân chữ): không báo", n.Ta() == khong && !n.Bao(LA), n.Ta() + "; " + n.Cb());
+    }
+
+    // cỡ trục lấy từ chữ ở mũi chỉ hoặc từ chữ không mũi viết cạnh ký hiệu: câu báo đúng cho cả hai
+    static void LoiCoTruc(ThuKiem k)
+    {
+        foreach (bool mui in new bool[] { true, false })
+        {
+            Nha n = new Nha(0).Tang(0, "DN100", "DN32"); if (mui) n.Mui(0, "TRỤC ĐỨNG DN65", -2, 1, 0, 0); else n.ChuRoi(0, -2.5, 0.4, "TRỤC ĐỨNG DN65"); n.Chay();
+            k.Dung("ND41 cỡ trục nhỏ hơn ống nối, chữ " + (mui ? "có mũi chỉ" : "không mũi chỉ") + ": câu báo nói cả hai cách ghi", n.Bao("lấy DN65 theo chữ ở mũi chỉ hoặc chữ viết cạnh ký hiệu", "(0; 0)"), n.Cb());
+        }
     }
 
     static void HaiMuiMotHandle(ThuKiem k)
