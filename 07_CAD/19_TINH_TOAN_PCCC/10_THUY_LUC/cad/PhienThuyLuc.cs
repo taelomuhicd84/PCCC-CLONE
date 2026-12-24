@@ -236,14 +236,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
         static void KiemBomChon(KetQuaMang kq, DauVaoMang dv)
         {
-            SoChon(kq, "Bơm chọn không đủ: Q", dv.QBomChon, kq.Qbom, "l/s", "TL_BOM_Q");
-            SoChon(kq, "Bơm chọn không đủ: H", dv.HBomChon, kq.PB_m, "m", "TL_BOM_H");
-            SoChon(kq, "Bể chọn không đủ: V", dv.VBeChon, kq.WBe, "m³", "TL_BE");
+            SoChon(kq, "Bơm chọn không đủ: Q", dv.QBomChon, kq.Qbom, 2, "l/s", "TL_BOM_Q");
+            SoChon(kq, "Bơm chọn không đủ: H", dv.HBomChon, kq.PB_m, 1, "m", "TL_BOM_H");
+            SoChon(kq, "Bể chọn không đủ: V", dv.VBeChon, kq.WBe, 2, "m³", "TL_BE");
         }
 
-        static void SoChon(KetQuaMang kq, string dau, double chon, double can, string dv, string ma)
+        // số cần làm tròn lên như bảng TỔNG: thiếu ít thì hai số in ra vẫn khác nhau
+        static void SoChon(KetQuaMang kq, string dau, double chon, double can, int soLe, string dv, string ma)
         {
-            if (chon < can - 1e-6) kq.CanhBao.Add(dau + " chọn " + SoVn.VietGon(chon, 2) + " " + dv + " < " + SoVn.VietGon(can, 2) + " " + dv + " cần theo tính toán (" + ma + ")");
+            if (chon < can - 1e-6) kq.CanhBao.Add(dau + " chọn " + SoVn.VietGon(chon, 4) + " " + dv + " < " + TrinhBayTl.LenSo(can, soLe) + " " + dv + " cần theo tính toán (" + ma + ")");
         }
 
         /// Số của ô tham số mã ma (ô trống / sai ⇒ giá trị mặc định của ô ⇒ duPhong). Dùng cho tham số sơ đồ.

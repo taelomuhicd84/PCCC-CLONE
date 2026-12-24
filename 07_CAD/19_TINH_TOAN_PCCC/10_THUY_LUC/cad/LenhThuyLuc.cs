@@ -94,7 +94,9 @@ namespace TKPCCC
             if (hopThoai ? cu != null && !PhienThuyLuc.GiuNguonVung(dq) : doiTang && PhienThuyLuc.MatNguonVung(dq))
                 dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
+            string luuY = PhienThuyLuc.CauLenh; // DatMoi xoá câu báo
             PhienThuyLuc.DatMoi(dq, nhan);
+            PhienThuyLuc.CauLenh = luuY;
             PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
             TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));

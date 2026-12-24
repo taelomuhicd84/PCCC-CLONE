@@ -139,6 +139,11 @@ public class Thu10_Phien
         BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao);
         k.Dung("P-B số chọn vào ChonBom", b.Q == 0.5 && b.H == 300 && b.QBu == 1 && b.HBu == 90 && b.VBe == 0.1);
         k.Dung("P-B Q, bể nhỏ hơn tính ⇒ cảnh báo; H đủ ⇒ không", Co(kq.CanhBao, "(TL_BOM_Q)") && Co(kq.CanhBao, "(TL_BE)") && !Co(kq.CanhBao, "(TL_BOM_H)"), string.Join(" | ", kq.CanhBao.ToArray()));
+        // thiếu chưa tới 0,01 m: làm tròn thường thì in "x m < x m"
+        double can = kq.PB_m, thieu = Math.Floor(can * 100) / 100; if (can - thieu < 1e-4) thieu -= 0.001;
+        DatSo("TL_BOM_H", SoVn.VietGon(thieu, 4));
+        string cau = PhienThuyLuc.Tinh().CanhBao.Find(c => c.Contains("(TL_BOM_H)")) ?? "";
+        k.Dung("P-B H thiếu dưới 0,01 m: số cần in ra lớn hơn số chọn", cau.Contains(SoVn.VietGon(thieu, 4) + " m < " + SoVn.Viet(Math.Ceiling(can * 10 - 1e-5) / 10, 1) + " m"), cau + " | PB = " + can);
         double s = PhienThuyLuc.DauVao.Smin;
         k.Dung("P-B diện tích thực trống = NaN", double.IsNaN(PhienThuyLuc.DauVao.SttThuc));
         DatSo("TL_STT_THUC", "24"); PhienThuyLuc.Tinh();
