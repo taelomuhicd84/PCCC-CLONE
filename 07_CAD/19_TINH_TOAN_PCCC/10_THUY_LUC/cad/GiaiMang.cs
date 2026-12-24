@@ -175,7 +175,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (chon.Loi.Count > 0) return chon;
                 chon.Nhom = dv.Nhom;
                 if (chon.CachGiai == "b212" || rcNua) DoiChieuMang(chon);
-                GhiDnTu(chon); ApLonNhat(chon);
+                GhiDnTu(chon); ApLonNhat(chon); BaoNghen(chon);
                 foreach (string s in dv.CanhBaoVao) chon.CanhBao.Add(s);
                 foreach (string s in canhBao) if (!chon.CanhBao.Contains(s)) chon.CanhBao.Add(s);
                 // nhãn lên m cho phương án được chọn
@@ -2146,6 +2146,35 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 return SoVn.Viet(rCStar, 5) + " + " + SoVn.Viet(veBom, 5) + " + " + SoVn.Viet(cucBo, 5) + " + (" + SoVn.VietGon(zNg, 3) + " − " + SoVn.VietGon(dv.ZBom, 3) + ")/100 − " + Ngoac(ph);
             }
+
+            // Ống có v > 10 m/s, hoặc ống trên đường cấp nhỏ hơn từ 2 cấp DN so với ống lớn nhất phía sau nó mà tổn thất đáng kể: thường do chỗ giao bị nối nhầm, chữ DN gán nhầm ống
+            // shortcut: chiều "phía sau" lấy theo khoảng cách tới nguồn; ống nằm quá điểm xa nhất của vòng có thể bị xét ngược chiều nước
+            void BaoNghen(KetQuaMang kq)
+            {
+                List<KqDoan> ds = kq.Doan.Where(delegate(KqDoan d) { return d.Doan >= 0 && !double.IsNaN(d.V); }).GroupBy(delegate(KqDoan d) { return d.Doan; })
+                    .Select(delegate(IGrouping<int, KqDoan> g) { return g.OrderByDescending(delegate(KqDoan d) { return d.V; }).First(); }).ToList();
+                if (ds.Count == 0) return;
+                Func<int, int> xa = delegate(int s) { return distSrc[m.Doan[s].Tu] > distSrc[m.Doan[s].Toi] ? m.Doan[s].Tu : m.Doan[s].Toi; };
+                // đường cấp: mang từ nửa lưu lượng lớn nhất trở lên (qua vòng chia đôi mỗi phía ½ Q)
+                double qCap = ds.Max(delegate(KqDoan d) { return d.Q; }) / 2 * (1 - 1e-6);
+                List<int> cap = Bang7336.DsDnKhiNuoc(); Dictionary<int, int> sau = new Dictionary<int, int>(); Dictionary<int, int> nho = new Dictionary<int, int>();
+                foreach (KqDoan d in ds.OrderByDescending(delegate(KqDoan x) { return distSrc[xa(x.Doan)]; }))
+                {
+                    int v = xa(d.Doan), u = m.Doan[d.Doan].Khac(v), lon, cu; sau.TryGetValue(v, out lon); sau.TryGetValue(u, out cu);
+                    if (d.Q >= qCap && cap.Count(delegate(int c) { return c > d.Dn && c <= lon; }) >= 2) nho[d.Doan] = lon;
+                    sau[u] = Math.Max(cu, Math.Max(lon, d.Dn));
+                }
+                foreach (IGrouping<int, KqDoan> g in ds.Where(delegate(KqDoan d) { return nho.ContainsKey(d.Doan); }).GroupBy(delegate(KqDoan d) { return d.Dn; }))
+                    if (g.Sum(delegate(KqDoan d) { return d.DeltaP; }) < NGHEN_MAT_AP * kq.PB) foreach (KqDoan d in g) nho.Remove(d.Doan);
+                List<KqDoan> bao = ds.Where(delegate(KqDoan d) { return d.V > TriSoTl.V_MAX + 1e-12 || nho.ContainsKey(d.Doan); }).OrderByDescending(delegate(KqDoan d) { return d.V; }).ToList();
+                if (bao.Count == 0) return;
+                Bao("Ống nghẽn trên đường nước: " + string.Join("; ", bao.Take(4).Select(delegate(KqDoan d)
+                {
+                    NutMang a = m.Nut[m.Doan[d.Doan].Tu], b = m.Nut[m.Doan[d.Doan].Toi]; int lon; string tang = TenTang(a.Tang);
+                    return "DN" + d.Dn + " tại (" + SoVn.VietGon((a.X + b.X) / 2, 2) + "; " + SoVn.VietGon((a.Y + b.Y) / 2, 2) + ")" + (tang.StartsWith("Tầng", StringComparison.OrdinalIgnoreCase) ? " " : " tầng ") + tang + ", v = " + SoVn.VietGon(d.V, 2) + " m/s" + (nho.TryGetValue(d.Doan, out lon) ? ", phía sau có ống DN" + lon : "");
+                })) + (bao.Count > 4 ? "; và " + (bao.Count - 4) + " đoạn nữa" : "") + ". Vận tốc cho phép " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9): xem chỗ giao có nối thật không, chữ DN có đúng của ống này không.");
+            }
+            const double NGHEN_MAT_AP = 0.1;     // quy ước plugin: các ống nhỏ cùng cỡ mất chưa tới 10 % PB thì không báo
 
             // áp lớn nhất ở điểm làm việc (cận trên): P_max(e) = PB + PH − (z_e − ZBom)/100; duyệt cả mạng nên chỉ làm cho phương án được chọn
             void ApLonNhat(KetQuaMang kq)
