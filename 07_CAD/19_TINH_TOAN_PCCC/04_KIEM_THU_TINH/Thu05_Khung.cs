@@ -232,6 +232,17 @@ namespace TKPCCC.TinhToan
             k.Dung("K-HS không còn mã máy, thay bằng tên tham số", !Regex.IsMatch(h, @"\bTL_") && h.Contains("<li>K lấy theo K đầu phun</li>") && !h.Contains("<li></li>") && !h.Contains("Tính lại"));
             s.DsThamSo.Find(delegate(ThamSo x) { return x.Ma == "TL_HONG_CO"; }).GiaTri = "Có";
             k.Chua("K-HS có họng thì in nhóm Họng", ThuyetMinhHtml.Tao(s, null), "Có họng nước");
+
+            BangKq be = new BangKq(); be.HoSo = true; be.Ten = "BỂ"; be.Cot = new string[] { "Nội dung", "Q (l/s)", "V = 3,6·Q·t (m³)", "Căn cứ" }; be.Them(MucDat.ThongTin, "Chọn bể nước chữa cháy", "", "140", "căn cứ bể"); s.Bang.Add(be);
+            s.ThemKiem("Áp", "P ≥ 0,05", "0,04 < 0,05", false, true, ""); s.ThemKiem("Tham khảo", "", "", true, false, "").Muc = MucDat.ThongTin;
+            s.Buoc[0].Nhom = "6. Bơm"; s.Buoc[0].CanCu = "TCVN 7336:2021 B.2.2, Bảng 1; CT3 Bảng 2";
+            h = ThuyetMinhHtml.Tao(s, "## 9. Căn cứ\nVăn bản — `01_TRI_THUC/08_X/a.md`\n- `[C1]` TCVN 7336:2021 B.2.2 — \"có dẫn\" — `01_TRI_THUC/08_X/a.md:5`\n- `[C2]` TCVN 7336:2021 B.2.21 — \"số điều dài hơn\"\n- `[C3]` TCVN 7336:2021 Bảng 1 CHÚ THÍCH 4 — \"chú thích không dẫn\"\n- `[C4]` TCVN 7336:2021 Bảng 2 CHÚ THÍCH 3 — \"chú thích có dẫn\"\n- `[K1]` Quy tắc — \"nội bộ\"");
+            k.Chua("K-HS kết luận nêu phép không đạt + trị số", h, "<li class=\"khong-dat\"><b>KHÔNG ĐẠT</b> — Vận tốc: 12 m/s (yêu cầu: v ≤ 10 m/s)</li>\n<li class=\"canh-bao\"><b>CẢNH BÁO</b> — Áp: 0,04 &lt; 0,05");
+            k.Chua("K-HS không đếm phép Thông tin", h, "2 phép kiểm: 1 không đạt, 1 cảnh báo.");
+            k.Chua("K-HS câu chốt bể kèm đơn vị, không kèm căn cứ", h, "<li>bể nước chữa cháy: 140 m³</li>");
+            k.Dung("K-HS khung thông tin, ba ô ký, không có Chế độ", h.Contains("Chủ đầu tư: ") && h.Contains("Đơn vị thiết kế: ") && h.Contains("Người kiểm tra") && h.Contains("Chủ trì thiết kế") && !h.Contains("Chế độ:") && !h.Contains("TKPCCC"));
+            k.Dung("K-HS nhóm bước đánh số một lần", h.Contains("<h3>6. Bơm</h3>"));
+            k.Dung("K-HS căn cứ: chỉ điều được dẫn, không đường dẫn, không quy ước nội bộ", h.Contains("có dẫn") && h.Contains("chú thích có dẫn") && !h.Contains("số điều dài hơn") && !h.Contains("chú thích không dẫn") && !h.Contains("nội bộ") && !h.Contains("01_TRI") && !h.Contains("9. Căn cứ"));
         }
 
         static void Tim(ThuKiem k)
