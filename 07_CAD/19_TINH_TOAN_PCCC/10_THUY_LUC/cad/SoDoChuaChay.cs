@@ -16,6 +16,14 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_MAI_PHANG = "phang";
+        const int TT_SO_TIA = 2; // QCVN 10:2025 Bảng H.6: nhà sản xuất, kho hạng A, B, C đến 150 000 m³
+
+        /// Bản vẽ có tủ mà chưa ai nhập số tia đồng thời.
+        static bool TT_ThieuSoTia()
+        {
+            ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_HONG_SO_TIA");
+            return t != null && string.IsNullOrEmpty(t.GiaTri) && PhienThuyLuc.Mang.Nut.Exists(n => n.Loai == LoaiNut.Hong);
+        }
 
         class YcSoDo
         {
@@ -57,6 +65,7 @@ namespace TKPCCC
                 if (r.Status == PromptStatus.Cancel) throw new System.Exception("đã huỷ, bản vẽ không đổi");
                 if (!string.IsNullOrEmpty(r.StringResult)) y.ThamSo["TL_NHOM"] = r.StringResult.Trim();
             }
+            if (TT_ThieuSoTia()) y.ThamSo["TL_HONG_SO_TIA"] = TT_HoiSo(ed, "Số tia họng nước chữa cháy đồng thời, QCVN 10:2025 Bảng H.5, H.6 <" + TT_SO_TIA + ">: ", "", TT_SO_TIA, true, 1, 10);
             bool enter; Point3d p = TT_HoiDiem(ed, "Chỗ đặt sơ đồ, góc dưới trái <Enter = tự chọn>: ", true, out enter); if (!enter) y.Tai = p;
             TT_VeSdnl(doc, y);
         }
@@ -96,6 +105,11 @@ namespace TKPCCC
                     if (double.IsNaN(y.ZNoc)) bao.Add("Cao tim ống ở nóc tự lấy " + SoVn.VietGon(cao, 2) + " m theo độ dốc quy ước " + SoVn.VietGon(MaiNha.DOC * 100, 1) + " %: khác bản vẽ thì ghi z_noc.");
                     TT_DatNoc(doc, noc, new List<ObjectId>(), TT_KvNoc(y.Kieu, cao, hien, y.Buoc), tang);
                 }
+            }
+            if (TT_ThieuSoTia() && !y.ThamSo.ContainsKey("TL_HONG_SO_TIA"))
+            {
+                y.ThamSo["TL_HONG_SO_TIA"] = TT_SO_TIA;
+                bao.Add("Số tia họng nước tự lấy " + TT_SO_TIA + " (QCVN 10:2025 Bảng H.6, hạng A, B, C đến 150 000 m³): nhà khác loại thì ghi so_tia.");
             }
             if (y.ThamSo.Count > 0) ThamSoTl.GhiDe(PhienThuyLuc.DsThamSo, y.ThamSo, PhienThuyLuc.VeBom, PhienThuyLuc.HangOng, bao);
             TT_TinhVaIn(ed);
@@ -170,6 +184,7 @@ namespace TKPCCC
             if (Lay(o, "tai") != null) y.Tai = DsP(g, new object[] { Lay(o, "tai") }, "tai")[0];
             Dictionary<string, object> ts = Lay(o, "tham_so") as Dictionary<string, object>; if (ts != null) y.ThamSo = new Dictionary<string, object>(ts);
             if (Lay(o, "nhom") != null) y.ThamSo["TL_NHOM"] = LayChu(o, "nhom", "");
+            if (Lay(o, "so_tia") != null) y.ThamSo["TL_HONG_SO_TIA"] = Lay(o, "so_tia");
             TT_QuetSdnl(g.Doc, y);
             Dictionary<string, object> ra = TT_VeSdnl(g.Doc, y); ra["op"] = "so_do_chua_chay";
             g.KqDoc.Add(ra); g.Ve += (int)ra["ve"];

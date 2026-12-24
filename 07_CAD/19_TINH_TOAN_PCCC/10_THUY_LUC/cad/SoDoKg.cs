@@ -641,7 +641,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         KhoiPhang Kh(string ten, double u, double v, double goc, double s)
         {
             string lop = ten.Contains("DAU_") || ten == "MB_DAU" ? "DAU" : ten.Contains("TU_") ? "TU" : ten.StartsWith("HONG_") ? "HONG_TIEP" : "VAN";
-            KhoiPhang k = new KhoiPhang(); k.Ten = ten; k.Lop = Lop(lop, (short)(lop == "TU" ? 5 : 7), 13, false); k.U = u; k.V = v; k.Goc = goc; k.TiLe = s * c / KyHieuSd.CHU; h.Khoi.Add(k);
+            KhoiPhang k = new KhoiPhang(); k.Ten = ten; k.Lop = Lop(lop, (short)(lop == "TU" ? 5 : 7), 35, false); k.U = u; k.V = v; k.Goc = goc; k.TiLe = s * c / KyHieuSd.CHU; h.Khoi.Add(k);
             return k;
         }
 

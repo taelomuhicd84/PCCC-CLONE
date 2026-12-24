@@ -415,7 +415,9 @@ if ($s.Count -eq 3 -and $m.Count -eq 2 -and $sb.Count -eq 3 -and $sk.Count -eq 3
   Kiem ((Truong $s[0] 'tai') -eq (Truong $s[1] 'tai') -and (Truong $s[1] 'tai') -eq (Truong $s[2] 'tai') -and [int](Truong $sk[1] 'xoa') -gt 0 -and [int](Truong $sb[2] 'xoa') -gt 0) "SD ve lai dung cho cu, thay hinh cu" ($s -join ' / ')
   Kiem ([double](Truong $s[1] 'ong') -gt [double](Truong $s[2] 'ong')) "SD mai giat cap dai ong hon ong phang" ($s -join ' / ')
   Kiem ([int](Truong $m[0] 'hien') -gt 40 -and [int](Truong $m[1] 'an') -eq [int](Truong $m[0] 'hien')) "SD hien, an chu cao do" ($m -join ' / ')
-  Kiem (($d19 -join ' ') -match 'cao_ong') "SD spec thieu cao_ong: bao loi" ''
+  Kiem ((Get-Content "$T\sd_loi.kq.json" -Raw -Encoding UTF8) -match '"loi":\[.*cao_ong') "SD spec thieu cao_ong: bao loi" ''
+  $k = (Get-Content "$T\sd.kq.json" -Raw -Encoding UTF8 | ConvertFrom-Json).doc[0]
+  Kiem ($k.op -eq 'so_do_chua_chay' -and $k.dau_phun -eq 48 -and $k.q_ls -gt 0 -and $k.h_m -gt 0 -and $k.be_m3 -gt 0 -and $k.bom.Count -eq 2) "SD ket qua spec cho AI: so dau, Q, H, be, cho dat" ($k | ConvertTo-Json -Compress)
 } else { Kiem $false "SD" "SDNL $($s.Count), MAI $($m.Count), SODOBOM $($sb.Count), SODO $($sk.Count) (mong 3, 2, 3, 3)" }
 }
 Write-Host "Thu muc: $T"
