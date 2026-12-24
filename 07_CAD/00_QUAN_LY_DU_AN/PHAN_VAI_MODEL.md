@@ -13,15 +13,15 @@ các mục 1 và 3 (phân tích và thay đổi ngày 02/12) đã gỡ 24/12, xe
 |---|---|---|---|---|
 | 1 | Phiên điều phối = prompt duy nhất của người dùng: xếp cấp, lập runbook + sổ, tự mở từng phiên con, đọc sổ, mở bước kế (mục 6); cấp 0 làm luôn | phiên điều phối (mở suốt chuỗi; chỉ đọc sổ + tóm tắt báo cáo) | bằng hoặc cao hơn mọi phiên con: việc dùng plugin Opus 5.6 · high; việc sửa mã Opus 5.6 · max | app chỉ cho mở phiên con có model + effort ≤ phiên mở nó; Sonnet dễ xếp sai cấp |
 | 2 | Thiết kế luật nhận dạng / thuật toán trước khi code (giả mã, ca dương + âm, câu hỏi người dùng) | phiên thiết kế | Opus 5.6 · max | sai ở đây mất 1–2 phiên Opus |
-| 3 | Điều tra gốc lỗi (DLL gỡ lỗi, log, raster), sửa mã C#, thêm ca chay_thu | `cad-lap-trinh` | Opus 5.6 · high (medium nếu sửa nhỏ) | nhiều lần gọi công cụ; Opus rẻ bằng nửa Fable |
+| 3 | Điều tra gốc lỗi (DLL gỡ lỗi, log, raster), sửa mã C#, thêm ca chay_thu | `cad-lap-trinh` | theo frontmatter (medium nếu sửa nhỏ) | nhiều lần gọi công cụ; Opus rẻ bằng nửa Fable |
 | 4 | Kiểm chéo nhẹ sau mỗi phiên code (đọc báo cáo + diff + ảnh, tối đa 2 lần chạy nhanh) | phiên kiểm chéo | Opus 5.6 · max | cùng model người viết: phải là agent mới, tự đọc mã trước khi đọc báo cáo |
-| 5 | Review mốc: phán đoán luật, soi mã, phá luật tối đa 3 ca | `cad-review` | Opus 5.6 · max | khâu khó nhất của dự án |
+| 5 | Review mốc: phán đoán luật, soi mã, phá luật tối đa 3 ca | `cad-review` | theo frontmatter | khâu khó nhất của dự án |
 | 6 | Chạy cả bộ chay_thu + thu_mcp một lần cuối mốc (đã có log đạt của đúng mã đó thì đọc log), dựng lại bộ ảnh xem, build.bat, thu_gui | phiên kiểm máy | Sonnet 5.6 · low | máy móc, chạy lâu, ít suy luận |
 | 7 | Ghi TIEN_DO / LICH_SU / sổ phiên, commit, push (`tkpccc-xong-dau-muc`) | phiên đóng mốc | Sonnet 5.6 · medium | cần đúng số, không cần suy luận sâu |
 | 8 | Soát ảnh nhận diện theo luật | phiên soát ảnh (mốc nhỏ: gộp vào review mốc) | Opus 5.6 · high | đọc nhiều ảnh + luật |
-| 9 | Lập spec bản vẽ dự án thật | `cad-thiet-ke` | Opus 5.6 · high | giữ nguyên |
-| 10 | Chạy spec qua MCP | `cad-ve` | Sonnet 5.6 · low | giữ nguyên |
-| 11 | Soát bản vẽ sau khi vẽ | `cad-kiem` | Sonnet 5.6 · medium | giữ nguyên |
+| 9 | Lập spec bản vẽ dự án thật | `cad-thiet-ke` | theo frontmatter | giữ nguyên |
+| 10 | Chạy spec qua MCP | `cad-ve` | theo frontmatter | giữ nguyên |
+| 11 | Soát bản vẽ sau khi vẽ | `cad-kiem` | theo frontmatter | giữ nguyên |
 | 12 | Tìm chỗ dùng hàm, liệt kê file, kiểm đường dẫn | phiên đang mở, hoặc Haiku 5.5 · low | | rẻ nhất |
 | 13 | Đọc PDF dài / trang scan | Gemini CLI (`tkpccc-phoi-hop-model`) | — | tiết kiệm hạn mức Claude |
 
@@ -36,12 +36,13 @@ dùng ở dòng TRẠNG THÁI; prompt giữ nguyên, chỉ đổi model + effort
 3. Không bảo phiên mới đọc cả `TIEN_DO.md` (≈ 1500 dòng, ≈ 137 nghìn token): chỉ runbook + file runbook liệt kê.
 4. Model + effort đặt TRƯỚC lượt đầu: TỰ ĐỘNG thì phiên điều phối đặt lúc mở phiên; TAY thì người dùng chọn trong menu rồi mới dán prompt.
    Phiên tự kiểm model (dòng "powered by" trong system prompt); sai thì dừng.
-5. Phiên con tự làm việc của mình, không mở subagent / workflow / phiên khác (chỉ phiên điều phối mở phiên, để giữ đúng model + hạn mức).
+5. Phiên con tự làm việc của mình, không mở subagent / workflow / phiên khác (chỉ phiên điều phối mở phiên, để giữ đúng model + hạn mức),
+   trừ bước runbook ghi ultracode.
 6. Phiên bị ngắt (hạn mức, ngữ cảnh tới 80 %): ghi báo cáo + sổ "DỪNG"; gửi LẠI đúng prompt đó (TỰ ĐỘNG: phiên điều phối gửi; TAY: người dùng dán
    vào phiên mới): phiên đọc nhật ký + báo cáo + git diff làm tiếp.
-7. Hai phiên chạy cùng lúc chỉ khi không đụng file nhau (vd phiên chỉ đọc ∥ phiên chỉ chạy test); phiên sửa mã luôn chạy một mình.
-8. Chạy tự động bằng phiên điều phối (mục 6): mở phiên thật, người dùng thấy và can thiệp được từng phiên. Workflow nhiều agent (như
-   `workflow_truonghoc.js`) chỉ còn cho việc cấp 4.
+7. Hai phiên chạy cùng lúc chỉ khi không đụng file nhau (vd phiên chỉ đọc ∥ phiên chỉ chạy test); phiên sửa mã: một phiên cho mỗi cây làm việc.
+8. Chạy tự động bằng phiên điều phối (mục 6): mở phiên thật, người dùng thấy và can thiệp được từng phiên. Workflow nhiều agent:
+   xem đoạn Ultracode cuối mục 5.
 
 ## 5. Đóng gói cho mọi task (duyệt 02/12)
 P1–P8 là MỘT runbook cho MỘT mốc (sửa nhận vùng trên truonghoc.dxf); phạm vi khoá bằng mục B "Việc", "PHẠM VI" từng phiên và danh sách
@@ -58,16 +59,11 @@ P1–P8 là MỘT runbook cho MỘT mốc (sửa nhận vùng trên truonghoc.dx
 
 Một runbook chạy được hai cách: TỰ ĐỘNG (mục 6, mặc định) hoặc TAY (người dùng dán prompt từng phiên; dùng ở VS Code, nơi không có công cụ
    mở phiên, hoặc khi muốn duyệt từng bước).
-4. Sổ ghi % hạn mức mỗi phiên; sau 2–3 mốc xem P4 có bắt được lỗi không, phiên nào đáng, rồi chỉnh bảng cấp.
-5. Việc ngoài CAD (thẩm định, khảo sát): giữ skill riêng (`tkpccc-tham-dinh`, `tkpccc-khao-sat-tu-van`), chỉ bọc thêm cấp + chế độ model + luật hạn mức.
+- Sổ ghi % hạn mức mỗi phiên; sau 2–3 mốc xem P4 có bắt được lỗi không, phiên nào đáng, rồi chỉnh bảng cấp.
+- Việc ngoài CAD (thẩm định, khảo sát): giữ skill riêng (`tkpccc-tham-dinh`, `tkpccc-khao-sat-tu-van`), chỉ bọc thêm cấp + chế độ model + luật hạn mức.
 
-Ultracode (Claude tự mở workflow nhiều agent cho mọi việc lớn, không tính token): KHÔNG bật thường trực trên gói Pro. Phiên lập runbook 02/12:
-hai agent chỉ đọc + ngữ cảnh phiên lớn đã đẩy cửa sổ 5 giờ từ 4 % lên 31 %. Dùng theo từng việc (gõ chữ "ultracode" vào prompt của việc đó) khi:
-(a) việc cấp 4; (b) review mốc lớn khi tuần < 50 %: 3 lăng kính (luật + GIAN PHÒNG, hồi quy mốc, phá luật) + phản biện, ≤ 5 agent;
-(c) điều tra gốc nhiều giả thuyết song song, chỉ đọc. Chạy cả chuỗi lúc vắng không cần ultracode: dùng mục 6. Thời điểm tốt: ngay sau reset tuần.
-Không dùng cho phiên sửa lõi (một người viết, tuần tự) và việc sổ sách.
-
-Prompt đầu cho việc mới: mục 6 (một prompt duy nhất; model của phiên điều phối theo bảng mục 6; ultracode thường trực tắt).
+Ultracode (người dùng dặn 22/12): thiết kế luật, kiểm chéo, review mốc, điều tra nhiều giả thuyết được mở Workflow nhiều agent chỉ đọc, có bước bác bỏ.
+Sửa lõi: một người viết, tuần tự. Sổ sách: không dùng. Mỗi lúc một accoreconsole. Kiểm `get_usage` trước khi mở.
 
 ## 6. Chạy TỰ ĐỘNG: một prompt, phiên điều phối tự mở từng phiên (duyệt 02/12)
 Người dùng chỉ làm: mở MỘT phiên mới (thư mục `07_CAD` hoặc gốc repo), chọn model + effort theo bảng dưới, dán MỘT prompt; sau đó chỉ trả lời

@@ -1,6 +1,6 @@
 # Tiến độ CAD (riêng cho thư mục 07_CAD/)
 
-Phiên mới làm việc CAD: đọc file này trước, rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
+Phiên mới làm việc CAD: đọc phần đầu file này (tới hết mục mới nhất, mục cũ thì grep), rồi `07_CAD/README.md` (cây thư mục, sửa gì vào đâu). Kế hoạch tổng G0–G9: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`. Luật riêng: `07_CAD/CLAUDE.md`.
 Hạn mức, ngữ cảnh: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
 **BÁO CHÁY (nhận vùng, rải, dây, sơ đồ, sửa mã nhận vùng): người dùng nói "tiếp tục báo cháy" / "tiếp tục sửa vùng" / "train vùng" ⇒ đọc skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`, rồi làm VIỆC KẾ ở mục "23/12: PLUGIN TỰ CHỌN" ngay dưới. Đây là chỗ trỏ DUY NHẤT.**
 Các runbook cũ chỉ còn để tra: `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mốc 05/12), `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (02/12, tạm dừng 05/12 theo lời người dùng "không cần xem và sửa những chỗ cũ"), `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (12/12).

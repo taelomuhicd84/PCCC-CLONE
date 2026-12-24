@@ -21,15 +21,16 @@ Luật chung: `CLAUDE.md` gốc repo và `07_CAD/CLAUDE.md` vẫn áp dụng. Fi
    của `07_KIEN_TRUC/`...) và kho tri thức FP. Skill `fp` (đổi key gateway) không liên quan, không chạy.
 
 ## Người dùng dặn thêm cùng ngày
-- Bảng Excel tham khảo: `D:\$.4. QC - TCVN\8_TAILIEUHOCTAP\07_Bang tinh Excel` (16 file). CHỈ THAM KHẢO: có cái đúng cái sai, không chép nguyên;
-  công thức nào dùng phải đối chiếu tiêu chuẩn trước. Kết quả soát: `00_QUAN_LY_DU_AN/khao_sat/C*.md`.
+- Bảng Excel tham khảo: `D:\$.4. QC - TCVN\8_TAILIEUHOCTAP\07_Bang tinh Excel` (16 file, chỉ có trên máy HP; đã soát xong, máy khác đọc
+  `00_QUAN_LY_DU_AN/khao_sat/C*.md`). CHỈ THAM KHẢO: có cái đúng cái sai, không chép nguyên; công thức nào dùng phải đối chiếu tiêu chuẩn trước.
 - Độ rọi đèn sự cố / exit và cường độ âm thanh báo cháy PHẢI có mô phỏng + hình ảnh (bản đồ màu trên bản vẽ + ảnh PNG trong thuyết minh).
 - Kết quả mỗi phép tính: bảng trên bản vẽ + thuyết minh tính toán (HTML, in ra PDF được) có công thức, số thay vào, căn cứ, kết luận ĐẠT / KHÔNG ĐẠT.
 - Hạn mức, ngữ cảnh: `CLAUDE.md` gốc, QUY TẮC SỐ 1. Sổ của dự án con: `00_QUAN_LY_DU_AN/TIEN_DO.md` + `LICH_SU.md`.
 
 ## Cách làm
 - Viết mã: agent `cad-lap-trinh` (Opus); review mỗi mốc: `cad-review` (Opus max), như `07_CAD/CLAUDE.md`. Skill của module: `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/`.
-- Khi phiên khác đang sửa cây chính (báo cháy 01/12), mã viết trong worktree nhánh `tinh-toan-pccc` (`07_CAD/.claude/worktrees/tinh-toan-pccc`),
-  merge vào `main` ở mỗi mốc sau khi test đạt. Sổ sách (file này, `README.md`, `00_QUAN_LY_DU_AN/`) chỉ phiên chính sửa, ở cây chính.
-- Kiểm thử trước khi báo xong: `04_KIEM_THU_TINH/` `thu_tinh_toan.ps1` (lõi tính, ca có đáp số tay / ví dụ tiêu chuẩn), `thu_cad_tinh.ps1`, `thu_trang.ps1` (trang giao diện) +
-  `07_CAD/04_KIEM_THU/chay_thu.ps1`, `thu_mcp.ps1` ra `TAT CA DAT` (trừ lỗi có sẵn ghi ở `TIEN_DO.md`); sửa giao diện thì thêm `thu_gui.ps1` (chỉ khi không có AutoCAD nào đang mở).
+- Viết mã trong worktree riêng, không ở cây chính, vì phiên báo cháy hay sửa cây chính; đường dẫn và nhánh của từng máy ghi ở `00_QUAN_LY_DU_AN/TIEN_DO.md`.
+  Merge vào `main` ở mỗi mốc sau khi test đạt. Sổ sách (file này, `README.md`, `00_QUAN_LY_DU_AN/`) chỉ phiên chính sửa, ở cây chính.
+- Kiểm thử, đang sửa: chạy một lần script của phần vừa sửa trong `04_KIEM_THU_TINH/`: `thu_tinh_toan.ps1` (lõi tính, ca có đáp số tay / ví dụ tiêu chuẩn), `thu_cad_tinh.ps1` hoặc
+  `thu_trang.ps1` (trang giao diện). Cuối việc: một lần `07_CAD/04_KIEM_THU/chay_thu.ps1` (đã gồm ba script đó) và `thu_mcp.ps1`, không thêm lỗi so với danh sách ở
+  `00_QUAN_LY_DU_AN/TIEN_DO.md`; sửa giao diện thì thêm `thu_gui.ps1` khi không có AutoCAD nào đang mở.

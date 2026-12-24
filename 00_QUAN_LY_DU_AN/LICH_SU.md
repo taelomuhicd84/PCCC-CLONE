@@ -165,6 +165,24 @@
   (không từ cửa phòng); cửa chống cháy ngay cửa phòng. Ghi vào `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`, skill khảo sát, `MOD_tinh_toan_khoang_cach.md`.
   L1 Q.4 Lầu 2 đúng ≈ 9,2 m (trước ghi 7,9 m đo từ cửa phòng). Chưa sửa hồ sơ Q.4 vì usage 99 %: việc làm tiếp ở TIEN_DO.
 
+### Đo cỡ job (chuyển từ skill `tkpccc-tham-dinh` sang đây ngày 24/12) (hồ sơ Q.4 F1.2 4 tầng, đầu vào loại 1, agent sonnet, 02–03/11/2026)
+| Job | Dòng | Thời gian | Token | Lệnh | Đủ dòng | Ghi chú |
+|---|---|---|---|---|---|---|
+| A5 | 29 | 16 phút | 324 nghìn | 61 | 29/29 | tự tạo `phan/` (nay `job` tạo); không có Edit nên sửa JSON bằng Python |
+| KT7.1 idx 6–80 | 55 | 31 phút | 536 nghìn | 104 | 55/55 | lệnh bash quá dài lỗi ENAMETOOLONG → ghi script ra file rồi chạy |
+| KT7.1 idx 81–151 | 52 | 34 phút | 478 nghìn | 100 | 52/52 | lần đầu chết giữa job (429), chạy lại từ đầu; vẽ PA1 đóng kín buồng thang 4 trang (36 ghi chú) |
+| B1 | 48 | 18 phút | 298 nghìn | 59 | 48/48 | |
+| B12 + B13 (1 agent) | 24 + 18 | 14 phút | 250 nghìn | 56 | 42/42 | gộp 2 job ngắn được: đọc thông tin công trình một lần |
+| B14 | 44 | không chạy | | | | quy tắc 03/11: không lập bảng B khi hồ sơ không có bản vẽ hệ thống |
+- Đo transcript (03/11, lọc trùng theo id phản hồi): KT 81–151 92 lượt, đọc lại ngữ cảnh 23 triệu token (≈ 258 nghìn/lượt), viết ra 281 nghìn.
+  Tốn nhất là SỐ LƯỢT × CỠ NGỮ CẢNH, không phải tra cứu. Vì vậy (03/11): `job` gắn toàn văn dòng + điều khoản nguyên văn (KT Q4 tìm được
+  37/49 và 29/40 điều), `quy_tac_agent.md` thay 3 SKILL.md (≈ 9,5 nghìn ký tự thay ≈ 60 nghìn), xem ảnh bằng `cat` vùng; chưa đo lại.
+- KT ≈ 9–10 nghìn token, ≈ 35–40 giây một dòng; A5 ≈ 11 nghìn; bảng B ≈ 6 nghìn token, ≈ 20 giây một dòng. Agent xét đủ dòng, JSON đúng
+  định dạng (agent tự kiểm: idx đủ, khung hai chiều, tọa độ trong trang).
+- Gói Pro: lượt 3 agent song song (≈ 1,2 triệu token) đưa cửa sổ 5 giờ từ 42 % lên hết, tuần +8 %. 03/11: KT 81–151 + B1 + B12/B13
+  (≈ 1 triệu token, phiên chính Opus) đưa cửa sổ 5 giờ 28 % → 85 %, tuần 60 % → 67 %. Một cửa sổ 5 giờ chạy được ≈ 1–1,2 triệu token agent:
+  cả hồ sơ (≈ 270 dòng ≈ 2,1 triệu token) chia 2 cửa sổ, mỗi lượt ≤ 2 agent, mở agent tiếp ngay khi một agent xong nếu usage còn dưới ≈ 60 %.
+
 ## 2026-11-05
 - Người dùng cập nhật Excel thủy lực mới (Smin/Stt, Qtt, Ω = Stt/ntt,tk, q1min). Ghi tư duy tính vào `tkpccc-thuy-luc/SKILL.md` và `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md`; script/bản đồ ô chưa đồng bộ (xem TIEN_DO).
 
@@ -243,3 +261,11 @@
   `tkpccc-khao-sat-tu-van`, `tkpccc-bang-doi-chieu`, `tkpccc-bao-gia`, `tkpccc-thuy-luc`, agent `cad-review` (đường dẫn `git diff` trỏ thư mục không còn, ra rỗng), `web-frontend`, `PHAN_VAI_MODEL.md` (gỡ mục 1, 3), `19_TINH_TOAN_PCCC/CLAUDE.md`.
 - Để người dùng quyết, chưa sửa: cắt `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (3.030 dòng, 510 KB, phiên nào cũng phải đọc); bỏ hẳn chế độ FABLE trong `PHAN_VAI_MODEL.md`; `tkpccc-cad-console` ghim Sonnet trong khi luật viết mã là Opus;
   phiên con có được mở Workflow không; `cad-kiem` soát sau mỗi bước hay hai lần; `build.bat` có chạy được khi AutoCAD đang mở không (hai chỗ ghi khác nhau).
+
+## 2026-12-24 (máy ADMIN) — sửa 72 mục luật cũ hoặc thừa trong CLAUDE.md, skill, agent
+Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm luật cũ hoặc thừa", rồi "sửa hết, thiết cần mà sửa luôn plugin thì bạn sửa luôn nha".
+- Căn cứ: hai bài của Anthropic ngày 16/12 và 21/12 về Opus 5.6. 84 đề xuất, một agent kiểm lại từng mục, bác bỏ 12. Bốn agent sửa ở nhánh `ra-luat`, hai agent soát nêu 31 điểm, đã xử lý.
+- Đổi đáng chú ý: bỏ ghim model ở `tkpccc-xong-dau-muc`, `tkpccc-cad-console`, `tkpccc-tinh-toan-pccc` (model của skill áp cho cả phần còn lại của lượt); bỏ khối `rtk` ở `CLAUDE.md` gốc (máy ADMIN không cài);
+  điều kiện xong việc CAD là "không thêm lỗi so với danh sách lỗi có sẵn" thay cho "ra TAT CA DAT"; `test_tong.ps1` chạy hai bộ thử lần lượt vì mỗi lúc một accoreconsole.
+- Plugin `caveman`, `superpowers` tắt cho riêng dự án này bằng `.claude/settings.local.json` ở gốc repo (không commit); `ponytail` giữ.
+- Chờ người dùng: lời dặn 06/11 (thang hở nối các tầng nổi là không gian thông tầng, phải hút khói) và 09/11 (thang bộ hở không phải lỗ thông tầng) trái nhau; skill bảng đối chiếu theo 09/11, bài trong `01_TRI_THUC/05_THOAT_NAN` còn theo 06/11.

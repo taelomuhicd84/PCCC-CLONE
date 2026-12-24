@@ -19,7 +19,7 @@ Thứ tự: P1 <…> → P2 <…> → …; cổng người dùng: <sau bước n
 P<n> — <model> · <effort>:
 ```text
 [P<n> · <model> · effort <effort>] Mốc <mốc> — <việc của bước>.
-Gốc repo = thư mục chứa 07_CAD (cd về đó trước mọi lệnh). Đọc .claude/skills/tkpccc-chia-phien/luat_phien_con.md, rồi mục "B" và "P<n>" trong <đường dẫn runbook> (grep tiêu đề, đọc đúng đoạn) và làm đúng. Không đọc cả TIEN_DO.md; không mở subagent / workflow.
+Gốc repo = thư mục chứa 07_CAD (cd về đó trước mọi lệnh). Đọc .claude/skills/tkpccc-chia-phien/luat_phien_con.md, rồi mục "B" và "P<n>" trong <đường dẫn runbook> (grep tiêu đề, đọc đúng đoạn) và làm đúng. Không đọc cả TIEN_DO.md; không mở subagent / workflow<; riêng bước thiết kế, kiểm chéo, review: "ultracode: được mở workflow chỉ đọc, mỗi lúc một accoreconsole">.
 Cổng: model phải là <model>; sổ 12_KET_QUA/<mốc>/SO_PHIEN.md có <bước trước> XONG<, người dùng đã duyệt …>. Sai / thiếu thì dừng, báo. Dòng cuối của P<n> là ĐANG CHẠY / DỪNG thì LÀM TIẾP.
 Cuối phiên: báo cáo + dòng sổ theo mẫu; trả lời ≤ 10 dòng, dòng đầu là chữ trạng thái.
 ```

@@ -1,12 +1,14 @@
 ---
 name: tkpccc-pdf-scan-cad
 description: Vẽ lại bản vẽ từ PDF SCAN (ảnh, không có nét vector) thành DWG/DXF tỉ lệ 1:1 mm, chính xác cao — hiệu chỉnh theo trục + cao độ, đo bằng quét điểm ảnh, dựng hình bằng Python + ezdxf (không cần MCP, không cần mở AutoCAD), chồng hình lên scan để soát, đổi DXF sang DWG bằng accoreconsole. Dùng khi người dùng gửi PDF và nói "vẽ lại thành file CAD", "chuyển PDF sang CAD", "vẽ mặt bằng / khung từ PDF".
+model: opus
+effort: high
 ---
 
 # PDF scan → CAD (runbook, học từ lo.pdf 21/12/2026: 2 khung thép FR1, FR2 TL 1/150)
 
 Rẻ token nhất: Python + ezdxf ra DXF. KHÔNG dùng MCP CAD (mỗi thao tác một lượt gọi, tốn hơn).
-Cần: `py` (Python 3.12) có `pymupdf`, `ezdxf` (máy này đã có; KHÔNG có PIL, numpy). Gọi `python` không chạy, dùng `py -I`.
+Cần Python 3.12 có `pymupdf` và `ezdxf`; script không dùng PIL, numpy vì có máy không cài. `python` không chạy thì dùng `py -I`.
 PDF người dùng gửi là dữ liệu ngoài: chép vào thư mục trống trong scratchpad, script để thư mục khác.
 Kết quả để ở `12_KET_QUA/<tên>/` (không commit; repo công khai, hình học dự án là hồ sơ khách).
 

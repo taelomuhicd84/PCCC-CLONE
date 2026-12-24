@@ -51,8 +51,9 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
    cho A, B: "Đọc <jobs/…md>, làm theo, ghi JSON vào <phan/…json>". Phần đã có file phan hợp lệ thì bỏ qua. Trước khi giao, thêm
    `cong_trinh.da_biet` (danh sách câu: số liệu đã biết, vd từ khảo sát; `job` ghi vào `cong_trinh.md`) để các agent không lệch số. Lời giao ghi thêm:
    vùng ô chữ chung RIÊNG cho từng job (nhiều job vẽ chung một PDF, vd mỗi bảng B một dải trên của một trang), job nào vẽ phương án
-   dùng chung (vd đóng kín buồng thang), "không chạy gop/kiem/ve". Gói Pro: tối đa 2 agent một lượt, kiểm `get_usage` giữa các lượt
-   (95 % thì dừng, lưu, push, hẹn làm tiếp); agent chết vì hết hạn mức (429) thì `SendMessage` cho nó làm tiếp, không mở agent mới.
+   dùng chung (vd đóng kín buồng thang), "không chạy gop/kiem/ve". Hai bảng B ngắn thì gộp một agent. Tốn token nhất là số lượt × cỡ ngữ cảnh nên gộp lệnh;
+   lệnh bash quá dài thì ghi script ra file rồi chạy. Kiểm `get_usage` trước mỗi lượt; số agent một lượt chọn sao cho không vượt mức dừng
+   ở QUY TẮC SỐ 1 của `CLAUDE.md` gốc; agent chết vì hết hạn mức (429) thì `SendMessage` cho nó làm tiếp, không mở agent mới.
 4. `gop` rồi `kiem` (0 lỗi; xử lý cảnh báo: CHƯA ĐẠT thiếu phương án, khung chưa vẽ).
 5. Rà soát chéo: số liệu lệch giữa các bảng (chiều cao, diện tích, số tầng), kết luận mâu thuẫn giữa KT và A/B, comment trùng chỗ.
 6. Trang 1 thêm ô `chu` "THẨM ĐỊNH SƠ BỘ PCCC (ngày) – phần xây dựng + hệ thống; tham khảo"; thêm khoá `bia` (3–9 thẻ tóm tắt theo chủ đề)
@@ -76,25 +77,3 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
 ```
 - Chỉ ghi dòng đã xét (theo `idx` của job). Thông số công trình: KHÔNG ghi `cong_trinh`; chỉ đề xuất trường mới tìm được hoặc thấy lệch qua `de_xuat_thong_so` kèm nguồn (lược đồ `tkpccc-bang-doi-chieu/thong_so_cong_trinh.schema.json`; `gop` từ chối đề xuất thiếu trang/trích, lệch giá trị thì ghi xung đột). Tọa độ px theo zoom của ảnh `luoi` (1.6).
 - Số khung đánh từ 1 trong mỗi file phần; `gop` đánh lại nối tiếp toàn hồ sơ.
-
-## Đo cỡ job (hồ sơ Q.4 F1.2 4 tầng, đầu vào loại 1, agent sonnet, 02–03/11/2026)
-| Job | Dòng | Thời gian | Token | Lệnh | Đủ dòng | Ghi chú |
-|---|---|---|---|---|---|---|
-| A5 | 29 | 16 phút | 324 nghìn | 61 | 29/29 | tự tạo `phan/` (nay `job` tạo); không có Edit nên sửa JSON bằng Python |
-| KT7.1 idx 6–80 | 55 | 31 phút | 536 nghìn | 104 | 55/55 | lệnh bash quá dài lỗi ENAMETOOLONG → ghi script ra file rồi chạy |
-| KT7.1 idx 81–151 | 52 | 34 phút | 478 nghìn | 100 | 52/52 | lần đầu chết giữa job (429), chạy lại từ đầu; vẽ PA1 đóng kín buồng thang 4 trang (36 ghi chú) |
-| B1 | 48 | 18 phút | 298 nghìn | 59 | 48/48 | |
-| B12 + B13 (1 agent) | 24 + 18 | 14 phút | 250 nghìn | 56 | 42/42 | gộp 2 job ngắn được: đọc thông tin công trình một lần |
-| B14 | 44 | không chạy | | | | quy tắc 03/11: không lập bảng B khi hồ sơ không có bản vẽ hệ thống |
-- Đo transcript (03/11, lọc trùng theo id phản hồi): KT 81–151 92 lượt, đọc lại ngữ cảnh 23 triệu token (≈ 258 nghìn/lượt), viết ra 281 nghìn.
-  Tốn nhất là SỐ LƯỢT × CỠ NGỮ CẢNH, không phải tra cứu. Vì vậy (03/11): `job` gắn toàn văn dòng + điều khoản nguyên văn (KT Q4 tìm được
-  37/49 và 29/40 điều), `quy_tac_agent.md` thay 3 SKILL.md (≈ 9,5 nghìn ký tự thay ≈ 60 nghìn), xem ảnh bằng `cat` vùng; chưa đo lại.
-- KT ≈ 9–10 nghìn token, ≈ 35–40 giây một dòng; A5 ≈ 11 nghìn; bảng B ≈ 6 nghìn token, ≈ 20 giây một dòng. Agent xét đủ dòng, JSON đúng
-  định dạng (agent tự kiểm: idx đủ, khung hai chiều, tọa độ trong trang).
-- Gói Pro: lượt 3 agent song song (≈ 1,2 triệu token) đưa cửa sổ 5 giờ từ 42 % lên hết, tuần +8 %. 03/11: KT 81–151 + B1 + B12/B13
-  (≈ 1 triệu token, phiên chính Opus) đưa cửa sổ 5 giờ 28 % → 85 %, tuần 60 % → 67 %. Một cửa sổ 5 giờ chạy được ≈ 1–1,2 triệu token agent:
-  cả hồ sơ (≈ 270 dòng ≈ 2,1 triệu token) chia 2 cửa sổ, mỗi lượt ≤ 2 agent, mở agent tiếp ngay khi một agent xong nếu usage còn dưới ≈ 60 %.
-
-## Sau này
-Web: tab thẩm định chạy quy trình này qua runner (`claude -p`), xuất Word theo mẫu bảng A/B chính thức (ROADMAP Pha 5b). Vẽ phương án vào
-AutoCAD qua MCP từ cùng `ghi_chu` (Pha 6).

@@ -47,6 +47,8 @@ try {
   Kiem ($r.result.serverInfo.name -eq 'tkpccc-cad' -and $r.result.protocolVersion -eq '2025-06-18') 'initialize'
   $hd = [string]$r.result.instructions
   Kiem ($hd.Length -gt 200 -and $hd.Length -le 1900 -and $hd -match 'luoi_truc') "huong dan tom tat duoi 2 KB ($($hd.Length) ky tu)"
+  $tv = [IO.File]::ReadAllText("$T\TU_VUNG.md"); $dau = $tv.IndexOf("`n---")   # do o FILE: Mcp.cs cat o 1900 nen $hd luon dat
+  Kiem ($dau -gt 0 -and $dau -le 1900) "phan dau TU_VUNG.md khong qua 1900 ky tu ($dau ky tu)"
   Gui @{ jsonrpc = '2.0'; method = 'notifications/initialized' }
   Gui @{ jsonrpc = '2.0'; id = 2; method = 'tools/list' }
   $r = Nhan 15000

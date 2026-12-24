@@ -1,7 +1,7 @@
 # KẾ HOẠCH THỦY LỰC + SƠ ĐỒ KHÔNG GIAN — đợt 1 (`19_TINH_TOAN_PCCC/10_THUY_LUC`)
 
 Kiến trúc sư viết 07/12/2026. Nguồn: khảo sát F, G, E (đã đọc), D, H, nguyên văn TCVN 7336:2021, khuôn tri thức, lõi TS.
-Mã viết trong worktree `07_CAD/.claude/worktrees/tinh-toan-pccc` (nhánh `tinh-toan-pccc`).
+Mã viết trong worktree riêng, đường dẫn và nhánh của từng máy ghi ở `TIEN_DO.md`; các đường dẫn `…/worktrees/tinh-toan-pccc` trong file này là của máy HP.
 
 **TIẾN TRÌNH VIẾT FILE NÀY** (cập nhật mỗi khi xong một mục):
 - [x] Đọc khảo sát F, G, E

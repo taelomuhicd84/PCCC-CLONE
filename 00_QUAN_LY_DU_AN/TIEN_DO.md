@@ -150,9 +150,9 @@ xanh dương: từ góc P. ngủ 06 (757, 623) → (757, 456) → (333, 457) →
    để dụng cụ phá dỡ; mặt tiền Trệt có 2 ô cửa ≈ 1,0 m (ảnh `cat` xác nhận) trong khi bảng khảo sát `12_KET_QUA/q4` ghi 1 cửa 0,9 m.
 2. ✅ 3 cách giảm token (người dùng duyệt): `job` ghi toàn văn dòng + "Điều khoản nguyên văn" trích từ 01_TRI_THUC/, 02_DIEU_KHOAN/ (KT Q4 tìm được
    37/49, 29/40 điều) + `quy_tac_agent.md` trích mục SKILL.md; lệnh `ghi_chu_pdf.py cat` ảnh vùng phóng 2; agent đọc 3 file một lượt.
-   CHƯA ĐO LẠI token với job mới: đo ở hồ sơ thẩm định kế tiếp (script đo transcript: đếm theo id phản hồi, xem mục "Đo cỡ job").
+   CHƯA ĐO LẠI token với job mới: đo ở hồ sơ thẩm định kế tiếp (script đo transcript: đếm theo id phản hồi, xem mục "Đo cỡ job" ở `LICH_SU.md`).
 3. ✅ Model + effort trong frontmatter (CLAUDE.md mục module): agent `pccc-xay-dung` opus/high, `pccc-he-thong` sonnet/medium; skill khảo sát,
-   thẩm định, thủy lực, kiểm luật opus/high; báo giá, hướng dẫn, CAD sonnet/medium; xong-dau-muc sonnet/low; skill phụ trợ không đặt.
+   thẩm định, thủy lực, kiểm luật opus/high; báo giá, hướng dẫn, skill phụ trợ không đặt, từ 24/12 gồm cả xong-dau-muc, cad-console, tinh-toan-pccc.
 4. ✅ CLAUDE.md "QUY TẮC SỐ 1, ÁP DỤNG MÃI MÃI": gần hết usage thì lưu TIEN_DO, LICH_SU, commit, push.
 5. ✅ Luật xét tầng thượng/tum (người dùng sửa BCKS Q.4): có công năng sử dụng không (WC/kho trong tum là phụ trợ), có thì chiếm bao nhiêu %
    sàn mái, > 30% mới tính 1 tầng. Ghi vào skill khảo sát + `KS.json` dòng 1. Ô Quy mô Excel BCKS Q.4 (vẫn ghi "4 tầng nếu có WC") chưa sửa.
