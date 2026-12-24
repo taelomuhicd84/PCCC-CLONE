@@ -1100,7 +1100,7 @@ public class Thu10_MangOng
                 if (pLang > 0.5) k.Chu("G9h M7a" + pl + ": số ở bước dời áp", Buoc(kq, "Dời áp").KetQua, SoVn.Viet(pvt + DpTu(m, "TU1", qvt) - pj, 5));
                 k.Dung("G9h M7a" + pl + ": thuyết minh nhánh bên bằng cân bằng nút", Buoc(kq, "Nhánh bên: cân bằng nút") != null);
                 PhepKiem k14 = Kiem(kq, "K14");
-                k.Dung("G9h M7a" + pl + ": K14 theo ống tại nút rẽ thật (DN25)", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "TU1: DN25", k14 == null ? "" : k14.GiaTri);
+                k.Dung("G9h M7a" + pl + ": K14 theo ống tại nút rẽ thật (DN25)", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "tủ ở tầng 1: DN25", k14 == null ? "" : k14.GiaTri);
             }
         }
         // K6 (5.1.4) xét áp đầu ĐÃ dời khi họng quyết định: tủ gần đầu xa ⇒ áp đầu sau dời > 1 MPa
@@ -1146,7 +1146,7 @@ public class Thu10_MangOng
             MangOng m; DauVaoMang dv = DvRv(HongRv(0.6), false); KetQuaMang kq = Tinh(b, dv, out m);
             if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null);
             PhepKiem k14 = kq.Loi.Count == 0 ? Kiem(kq, "K14") : null;
-            k.Dung("G9h K14 hai nửa vòng bằng nhau" + (nguoc ? ", vẽ ngược" : "") + ": DN nhỏ hơn", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "TU1: DN40", Loi(kq) + (k14 == null ? "" : k14.GiaTri));
+            k.Dung("G9h K14 hai nửa vòng bằng nhau" + (nguoc ? ", vẽ ngược" : "") + ": DN nhỏ hơn", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "tủ ở tầng 1: DN40", Loi(kq) + (k14 == null ? "" : k14.GiaTri));
         }
         // K14 xét MỌI tủ: tủ A (bất lợi) rẽ từ DN65, tủ B trên hàng DN25
         {
@@ -1154,7 +1154,7 @@ public class Thu10_MangOng
             MangOng m; DauVaoMang dv = DvRv(HongRv(0.6), false); KetQuaMang kq = Tinh(b, dv, out m);
             if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null);
             PhepKiem k14 = kq.Loi.Count == 0 ? Kiem(kq, "K14") : null;
-            k.Dung("G9h K14 hai tủ: tủ không bất lợi trên DN25 vẫn cảnh báo", kq.TuHong >= 0 && m.Nut[kq.TuHong].Handle == "TUA" && k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "TUB: DN25", Loi(kq) + (k14 == null ? "" : k14.GiaTri));
+            k.Dung("G9h K14 hai tủ: tủ không bất lợi trên DN25 vẫn cảnh báo", kq.TuHong >= 0 && m.Nut[kq.TuHong].Handle == "TUA" && k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "tủ ở tầng 1: DN25", Loi(kq) + (k14 == null ? "" : k14.GiaTri));
         }
         // hai tầng, TuDong: phương án (b) tầng trên được chọn, tủ rẽ từ hàng DN25 tầng dưới ⇒ cảnh báo của (a) không lẫn vào (SoatTu); K14 vẫn thấy hàng DN25 không có nước tính toán
         {
@@ -1166,7 +1166,7 @@ public class Thu10_MangOng
             k.Chu("G9h hai tầng: cảnh báo chỉ của phương án được chọn", SoatTu(kq, m, dv), "");
             if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null);
             PhepKiem k14 = kq.Loi.Count == 0 ? Kiem(kq, "K14") : null;
-            k.Dung("G9h K14 tủ trên hàng DN25 ngoài vùng tính: cảnh báo", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "TU1: DN25", k14 == null ? "" : k14.GiaTri);
+            k.Dung("G9h K14 tủ trên hàng DN25 ngoài vùng tính: cảnh báo", k14 != null && k14.Muc == MucDat.CanhBao && k14.GiaTri == "tủ ở tầng 1: DN25", k14 == null ? "" : k14.GiaTri);
         }
         // tủ ẢO + giải mạng: bài giải chỉ có Q_sprinkler, QVT lấy tại nguồn ⇒ bước dời áp không được ghi "+ QVT"
         {
@@ -1783,7 +1783,7 @@ public class Thu10_MangOng
                 b.Ong(0, 0, 10, 0, 15, 100); b.Nguon(0, 15, 0); b.Chuoi(0, 5 * sx, 0, 0, -1, new double[] { 1.5, 3 }, new int[] { 25, 25 }, null); TuTen(b, 0, 0, -0.3, "TU1");
                 DauVaoMang dv = DvRv(HongRv(0.6), false); kq = Tinh(b, dv, out m); if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = kq.Loi.Count == 0 ? Kiem(kq, "K14") : null; k14.Add(p == null ? Loi(kq) : p.GiaTri);
             }
-            k.Dung("G9n K14 hai phia dai bang nhau, lat guong: DN40", k14[0] == "TU1: DN40" && k14[1] == "TU1: DN40", string.Join(" / ", k14.ToArray()));
+            k.Dung("G9n K14 hai phia dai bang nhau, lat guong: DN40", k14[0] == "tủ ở tầng 1: DN40" && k14[1] == "tủ ở tầng 1: DN40", string.Join(" / ", k14.ToArray()));
         }
         // K14: tủ rẽ ngay tại nguồn ⇒ không xét; nhánh tủ dài 0 (tim ống đúng cao độ van) không phải ống sprinkler
         {
@@ -2111,7 +2111,7 @@ public class Thu10_MangOng
                 B b = new B(); Func<double, double, double[]> q0 = Xoay30(g), q = delegate(double x, double y) { return q0(x * sx, y); };
                 foreach (int h in new int[] { -1, 1 }) { int dn = h > 0 ? (nho ? 40 : 100) : nho ? 25 : 40; OngX(b, q, 0, 0, 10 * h, 0, nho && h < 0 ? 50 : dn); OngX(b, q, 10 * h, 0, 10 * h, 10, dn); OngX(b, q, 10 * h, 10, 0, 10, dn); }
                 OngX(b, q, 0, 10, 0, 15, 100); NguonX(b, q, 0, 15); OngX(b, q, 5, 0, 5, -1.5, 25); DauX(b, q, 5, -1.5); double[] p = q(0, -0.3); TuTen(b, 0, p[0], p[1], "TU1");
-                MangOng m; DauVaoMang dv = DvRv(HongRv(0.6), false); KetQuaMang kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) return Loi(kq); TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem k14 = Kiem(kq, "K14"); if (k14 == null || k14.GiaTri != "TU1: DN40") return "g " + g + ": " + (k14 == null ? "không có K14" : k14.GiaTri); if (CoChu(kq.CanhBao, "mạch họng RIÊNG")) return "họng chung mà cảnh báo họng riêng";
+                MangOng m; DauVaoMang dv = DvRv(HongRv(0.6), false); KetQuaMang kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) return Loi(kq); TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem k14 = Kiem(kq, "K14"); if (k14 == null || k14.GiaTri != "tủ ở tầng 1: DN40") return "g " + g + ": " + (k14 == null ? "không có K14" : k14.GiaTri); if (CoChu(kq.CanhBao, "mạch họng RIÊNG")) return "họng chung mà cảnh báo họng riêng";
             }
             return "";
         });
@@ -2326,10 +2326,10 @@ public class Thu10_MangOng
             }
             return soVuot > 0 ? "" : "không ca nào có đầu trên 1 MPa";
         });
-        ca("K14: tu khong co handle ghi theo so nut", delegate
+        ca("K14: tu ghi theo tang, khong theo ma doi tuong hay so nut", delegate
         {
             B b = MangHaiTu(-1); foreach (DoanTho d in b.dq.Doan) if (d.Dn == 100) d.Dn = 50; TuTen(b, 0, 20, 0.2, ""); DauVaoMang dv = DvRv(HongRv(0.6), false); MangOng m; KetQuaMang kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) return Loi(kq);
-            TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K14"); return p != null && p.GiaTri.StartsWith("nút ") ? "" : p == null ? "không có K14" : p.GiaTri;
+            TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K14"); return p != null && p.GiaTri.StartsWith("tủ ở tầng ") ? "" : p == null ? "không có K14" : p.GiaTri;
         });
     }
 
@@ -2549,7 +2549,7 @@ public class Thu10_MangOng
                 DauVaoMang dv = DvRv(null, false); dv.ZNuoc = zn; MangOng m; KetQuaMang kq = Tinh(MangNgau((int)c[i, 0]), dv, out m); if (kq.Loi.Count > 0) return Loi(kq); TrinhBayTl.DienSo(kq, m, dv, null);
                 string vt = "hạt " + c[i, 0] + " mực nước " + zn + ": ", mong = (string)c[i, 3]; double p = (kq.PB + zn / 100) / (kq.PBMang + zn / 100), q = kq.Qct / kq.QctMang; if (Math.Abs(p - (double)c[i, 1]) > 6e-5 || Math.Abs(q - (double)c[i, 2]) > 6e-5) return vt + "tỉ số " + p + " " + q;
                 PhepKiem k19 = Kiem(kq, "K19"); if (k19 == null) return vt + "không có K19"; if (k19.Muc != (mong == "" ? MucDat.Dat : MucDat.CanhBao)) return vt + k19.Muc + " " + k19.GiaTri;
-                if (mong != "" && !k19.GiaTri.Contains(mong) || k19.GiaTri.Contains(ThamSoTl.PP_VONG[1]) != (mong != "")) return vt + k19.GiaTri; if (!k19.GiaTri.Contains("PB " + SoVn.Viet(kq.PB, 4) + " / giải mạng " + SoVn.Viet(kq.PBMang, 4))) return vt + k19.GiaTri;
+                if (mong != "" && !k19.GiaTri.Contains(mong) || k19.GiaTri.Contains(ThamSoTl.PP_VONG[1]) != (mong != "")) return vt + k19.GiaTri; if (!k19.GiaTri.Contains("P_bơm " + SoVn.Viet(kq.PB, 4) + " / giải mạng " + SoVn.Viet(kq.PBMang, 4))) return vt + k19.GiaTri;
             }
             return "";
         });
@@ -2571,7 +2571,7 @@ public class Thu10_MangOng
                 MangOng m; DauVaoMang dv = DvRv(HongRieng(0.6), luon); KetQuaMang kq = Tinh(VongRieng(65, x, 520.0, "T"), dv, out m); if (kq.Loi.Count > 0) return Loi(kq); double ngan = x == 40 ? 60 : 20, dai = 120 - ngan;
                 double vong = luon ? 1 / Math.Pow(1 / Math.Sqrt(ngan) + 1 / Math.Sqrt(dai), 2) : dai / 4, fr = q2 * (5 / KtKN(65) + (2 + 1.2) / KtKN(50) + vong / KtKN(65)), tay = PvtRv(0.6) + 0.012 + 1.2 * fr;      // van cao hơn ống 1,2 m, đoạn đứng DN50
                 if (!(Math.Abs(kq.PBVt - tay) <= 1e-9 && Math.Abs(kq.Rc - PvtRv(0.6) - 0.012 - fr) <= 1e-9)) return "giải mạng " + luon + " x " + x + ": PB_VT " + kq.PBVt + " tay " + tay + ", R_c " + kq.Rc;
-                TrinhBayTl.DienSo(kq, m, dv, null); BuocTinh bt = Buoc(kq, "Áp cần tại nguồn họng"); if (bt == null || !bt.Ten.EndsWith(" T") || bt.KetQua != SoVn.Viet(kq.Rc, 5) || bt.ThaySo.Contains("½ QVT") == luon) return bt == null ? "không có bước" : bt.Ten + ": " + bt.ThaySo + " = " + bt.KetQua;
+                TrinhBayTl.DienSo(kq, m, dv, null); BuocTinh bt = Buoc(kq, "Áp cần tại nguồn họng"); if (bt == null || m.Nut[kq.TuHong].Handle != "T" || !bt.Ten.Contains("tủ bất lợi ở tầng ") || bt.KetQua != SoVn.Viet(kq.Rc, 5) || bt.ThaySo.Contains("½ QVT") == luon) return bt == null ? "không có bước" : bt.Ten + ": " + bt.ThaySo + " = " + bt.KetQua;
             }
             return "";
         });
@@ -2723,7 +2723,7 @@ public class Thu10_MangOng
                 if (nua.LoiMang != "" || !(Math.Abs(nua.PBMang - gm.PB) <= 1e-9 && Math.Abs(nua.QctMang - gm.Qct) <= 1e-8)) return tt + nua.LoiMang + nua.PBMang + " / " + gm.PB;
                 PhepKiem p = Kiem(nua, "K19"); if (p == null || !p.GiaTri.Contains("áp sau bơm gấp " + SoVn.VietGon((nua.PB + nua.PH) / (gm.PB + gm.PH), 3) + " lần")) return tt + (p == null ? "không có K19" : p.GiaTri); if (Kiem(gm, "K19") != null || !double.IsNaN(gm.PBMang)) return tt + "giải mạng mà có K19";
                 BuocTinh b1 = Buoc(nua, "Áp cần tại nguồn họng"), b2 = Buoc(gm, "Áp cần tại nguồn họng"); int i = b1.ThaySo.IndexOf("cả đường mất "); if (i < 0 || !b2.ThaySo.Contains(b1.ThaySo.Substring(i + 13).Split(';')[0] + " (giải mạng)")) return tt + b1.ThaySo + " | " + b2.ThaySo;
-                if (!b1.CanCu.Contains("B.2.12 [KBT:22]") || b1.CanCu.Contains("TL_PP_VONG") || !b2.CanCu.Contains("TL_PP_VONG")) return tt + b1.CanCu + " | " + b2.CanCu;
+                if (!b1.CanCu.Contains("B.2.12 [KBT:22]") || b1.CanCu.Contains("phương pháp số") || !b2.CanCu.Contains("phương pháp số")) return tt + b1.CanCu + " | " + b2.CanCu;
                 n++; if (nua.PBVt > nua.PBSp && nua.PBVt > gm.PBVt * 1.005) vt++;
             }
             return n == 24 && vt > 3 ? "" : n + " lượt, họng quyết định " + vt;
@@ -2743,7 +2743,7 @@ public class Thu10_MangOng
             {
                 B b = MangHaiTu(kieu == 1 ? 0 : -1); if (kieu == 2) { b.Ong(0, 0, 300, 10, 300, 50); b.dq.NguonHong = new double[] { 0, 300, 0 }; TuTen(b, 0, 10, 300, "TR"); }
                 MangOng m; DauVaoMang dv = DvRv(kieu == 0 ? null : kieu == 1 ? HongRv(0.6) : HongRieng(0.6), false); KetQuaMang kq = Tinh(b, dv, out m); if (kq.Loi.Count > 0) return Loi(kq); TrinhBayTl.DienSo(kq, m, dv, null);
-                string mong = kieu < 2 ? null : SoVn.Viet(kq.PBSp, 4) + " / " + SoVn.Viet(kq.PBVt, 4); if (o(kq, "PB_sp / PB_VT", "Giá trị") != mong) return kieu + ": " + o(kq, "PB_sp / PB_VT", "Giá trị"); if (kieu == 2 && !(kq.PB == Math.Max(kq.PBSp, kq.PBVt) && kq.PBVt > kq.PBSp)) return "PB " + kq.PB;
+                string mong = kieu < 2 ? null : SoVn.Viet(kq.PBSp, 4) + " / " + SoVn.Viet(kq.PBVt, 4); if (o(kq, "P_bơm,sp / P_bơm,họng", "Giá trị") != mong) return kieu + ": " + o(kq, "P_bơm,sp / P_bơm,họng", "Giá trị"); if (kieu == 2 && !(kq.PB == Math.Max(kq.PBSp, kq.PBVt) && kq.PBVt > kq.PBSp)) return "PB " + kq.PB;
             }
             return "";
         });
@@ -2920,7 +2920,7 @@ public class Thu10_MangOng
                 if (g == 0) { TrinhBayTl.DienSo(q[0], m, dv, null); p = Kiem(q[0], "K19"); }
             }
             if (!(Math.Abs(q[0].PB - 0.20437) < 1e-5 && Math.Abs(q[1].PB - 0.21349) < 1e-5 && Math.Abs(q[0].PBMang - q[1].PB) <= 1e-9)) return q[0].PB + " " + q[1].PB + " " + q[0].PBMang;
-            return p.Muc == MucDat.CanhBao && p.GiaTri.Contains("giải mạng 0,2135 MPa ở tủ (handle T2)") && p.GiaTri.Contains("THẤP") ? "" : p.Muc + " " + p.GiaTri;
+            return p.Muc == MucDat.CanhBao && p.GiaTri.Contains("giải mạng 0,2135 MPa (ở tủ khác tủ bất lợi đã chọn)") && p.GiaTri.Contains("THẤP") ? "" : p.Muc + " " + p.GiaTri;
         });
 
         // ----- số tính tay: P = Q²·L/(100·K_T); đầu tại nhánh cụt: Q = √(P/(1/K² + a)) -----
@@ -3192,7 +3192,7 @@ public class Thu10_MangOng
         BuocTinh bp = Buoc(k2, "Áp bơm"), bv = Buoc(k2, "Áp bơm — mạch họng riêng");
         k.Dung("G12 rieng: PB_VT luu trong kq", !double.IsNaN(k2.PBVt) && Math.Abs(k2.PBVt - k2.PB) < 1e-12, ThuKiem.In(k2.PBVt));
         k.Dung("G12 rieng: buoc Ap bom = PB_sp cua ca khong hong", bp != null && bp.KetQua == SoVn.Viet(k3.PB, 4), bp == null ? "null" : bp.KetQua);
-        k.Chua("G12 rieng: buoc PB = max(PB_sp; PB_VT)", bv == null ? "" : bv.ThaySo, "PB = max(" + SoVn.Viet(k3.PB, 4) + "; " + SoVn.Viet(k2.PB, 4) + ")");
+        k.Chua("G12 rieng: buoc PB = max(PB_sp; PB_VT)", bv == null ? "" : bv.ThaySo, "P_bơm = max(" + SoVn.Viet(k3.PB, 4) + "; " + SoVn.Viet(k2.PB, 4) + ")");
         k.Dung("G12 họng riêng / không họng: P_sprinkler(j), P_họng(j) = NaN", double.IsNaN(k2.PSpNutRe) && double.IsNaN(k2.PHongNutRe) && double.IsNaN(k3.PSpNutRe) && double.IsNaN(k3.PHongNutRe),
             ThuKiem.In(k2.PSpNutRe) + "/" + ThuKiem.In(k2.PHongNutRe) + " · " + ThuKiem.In(k3.PSpNutRe) + "/" + ThuKiem.In(k3.PHongNutRe));
     }
@@ -3513,13 +3513,13 @@ public class Thu10_MangOng
             k.Chua("G19 Áp cuối đường ống thay P_nguồn", Buoc(kq, "Áp cuối đường ống").ThaySo, SoVn.Viet(kq.PNguon, 5));
             double zDp = dv.ZBom + kq.Z * 100, zNg = m.Nut[m.NutNguon].Z;
             k.So("G19 P_DĐ1 + P_DĐ2 = P_J − P1 − (z_ĐP − z_nguồn)/100", kq.PDD1 + kq.PDD2, kq.PJ - kq.P1 - (zDp - zNg) / 100, 1e-9);
-            k.Chua("G19 Cận trên đầu thay PB + P_H − (z_e − z_B)/100", Buoc(kq, "Cận trên").ThaySo, "đầu: D");
+            k.Chua("G19 Cận trên đầu thay PB + P_H − (z_e − z_B)/100", Buoc(kq, "Cận trên").ThaySo, "đầu: tầng ");
             // Stt đa giác: in đúng công thức đa giác
             DauVaoMang dg = Dv("1", 0.08, 10, 60, Kg(5.6)); dg.Q1 = double.NaN;
             MangOng m2; KetQuaMang k2 = Tinh(SauDau(-3), dg, out m2);
             if (k2.Loi.Count > 0) { k.Loi("G19 DaGiac", Loi(k2)); return; }
             TrinhBayTl.DienSo(k2, m2, dg, null);
-            BuocTinh s = Buoc(k2, "Diện tích vùng tính");
+            BuocTinh s = Buoc(k2, "Diện tích khu vực tính toán");
             k.Dung("G19 DaGiac: bước Stt là công thức đa giác", s != null && s.Ten.Contains("đa giác") && s.CongThuc.Contains("½") && s.ThaySo.StartsWith("4 đỉnh"), s == null ? "null" : s.Ten + " | " + s.ThaySo);
         }
     }
