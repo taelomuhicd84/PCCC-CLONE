@@ -9,6 +9,7 @@
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
 // HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
+// HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -131,6 +132,7 @@ namespace TKPCCC.ThuTinh
                         case "AQM": CaAcQuyMet(); break;
                         case "HK": CaHk(); break;
                         case "HKVONG": VongHk(); break;
+                        case "HKTD": TuDongHk(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -176,6 +178,18 @@ namespace TKPCCC.ThuTinh
             Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
             Tuong(2000, 2000, 18000, 7000); Tuong(2200, 2200, 9900, 6800); Tuong(10100, 2200, 17800, 6800);
             ChuHk(3000, 3000, "VỊ TRÍ ĐỂ XE MÁY", 250); ChuHk(4000, 800, "TỈ LỆ CỬA TRÊN TƯỜNG", 250);
+        }
+
+        /// Hội trường 20 × 10 m; cách 40 m là hành lang rộng 2 m vòng quanh khối 16 × 5 m có hai phòng ngủ 7,7 × 4,6 m; tên mặt bằng ở dưới.
+        void TuDongHk()
+        {
+            Layer("TUONG");
+            Tuong(-200, -200, 20200, 10200); Tuong(0, 0, 20000, 10000);
+            ChuHk(7000, 5000, "HỘI TRƯỜNG", 300); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
+            Tuong(39800, -200, 60200, 9200); Tuong(40000, 0, 60000, 9000);
+            Tuong(42000, 2000, 58000, 7000); Tuong(42200, 2200, 49900, 6800); Tuong(50100, 2200, 57800, 6800);
+            ChuHk(43000, 4000, "PHÒNG NGỦ 1", 250); ChuHk(51000, 4000, "PHÒNG NGỦ 2", 250); ChuHk(47000, 800, "HÀNH LANG", 250); ChuHk(46000, -3000, "MẶT BẰNG TẦNG 2", 500);
+            ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
         }
 
         void Tuong(double x0, double y0, double x1, double y1)

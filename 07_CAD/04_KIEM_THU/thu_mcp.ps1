@@ -83,6 +83,25 @@ try {
     Kiem (-not (Test-Path "$T\hd\dang\$($viec.Name)") -and -not (Test-Path "$T\hd\ra\$($viec.Name)")) 'hang doi don sach sau khi xong'
   }
 
+  # hut_khoi: mot phong 20 x 15 m tren PCCC_VUNG, dat ten bang chu; plugin tra he, vung o "doc"
+  '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
+  $env:TKPCCC_TT_DIR = "$GOC\07_CAD\19_TINH_TOAN_PCCC"; $env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio"
+  Gui @{ jsonrpc = '2.0'; id = 41; method = 'tools/call'; params = @{ name = 'cad_chay'; arguments = @{ ops = @(
+    @{ op = 'net'; l = 'PCCC_VUNG'; kin = $true; p = @(@(0, 0), @(20000, 0), @(20000, 15000), @(0, 15000)) }, @{ op = 'chu'; l = 'TEN'; p = @(5000, 7000); t = 'HOI TRUONG'; cao = 300 },
+    @{ op = 'hut_khoi'; cua_so = @(-2000, -2000, 22000, 17000); dat = @{ HK_TANG = 3; HK_NT_CAO = 3.5 } }, @{ op = 'hut_khoi'; cua_so = @(0, 0, 20000, 15000); dat = @{ HK_SAI = 1 } }) } } }
+  $viec = $null
+  for ($i = 0; $i -lt 100 -and -not $viec; $i++) { Start-Sleep -Milliseconds 100; $viec = Get-ChildItem "$T\hd\vao\*.json" | Select-Object -First 1 }
+  if ($viec) {
+    Move-Item $viec.FullName "$T\hd\dang\"
+    @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\hd\dang\$($viec.Name)", '_.QUIT', '_Y') -join "`r`n" | Set-Content -Encoding ascii "$T\kb_hk.scr"
+    $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb_hk.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb_hk.out.txt"
+    if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force }
+    $r = Nhan 60000
+    $kq = $r.result.content[0].text | ConvertFrom-Json; $d = @($kq.doc)[0]
+    Kiem (@($d.he).Count -eq 1 -and $d.he[0].q -gt 0 -and $d.he[0].h -gt 0 -and @($d.vung).Count -eq 1 -and $d.vung[0].hut -eq 1 -and $d.vung[0].dieu -match 'D\.2') "hut_khoi: mot phong ra mot he co Q, H, ly do ($($d.he[0].ten) q=$($d.he[0].q) h=$($d.he[0].h))"
+    Kiem (@($kq.loi).Count -eq 1 -and $kq.loi[0].ly_do -match 'HK_SAI') "hut_khoi: ma o sai thi bao dung ma ($(@($kq.loi | ForEach-Object { $_.ly_do }) -join ' | '))"
+  } else { Kiem $false 'hut_khoi: Mcp.exe khong ghi viec' }
+
   # cad_anh: Mcp.exe phai goi thanh goi {"ops":[{"op":"anh",...}]}. Thao tac "anh" that kiem o chay_thu.ps1;
   # o day dua chinh file viec sang "ra" lam ket qua gia de khong phai mo accoreconsole lan nua.
   '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"

@@ -218,6 +218,8 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Bấm **Tính** trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt |
 | `PCCC_TT_ACQUY` | Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C) | Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ tự mở, nhập dòng tĩnh / dòng báo cháy theo catalogue (nhớ theo mã thiết bị), kết quả tính lại ngay |
 | `PCCC_TT_ACQUY_BANG` | Vẽ hai bảng THIẾT BỊ, KẾT QUẢ của phép tính ắc quy (layer `PCCC_TT_BANG`) | Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ |
+| `PCCC_TT_HK_TUDONG` | Hút khói tự động từ vùng: nhận vùng, chọn vùng phải hút theo QCVN 06 phụ lục D, tách hệ, đặt quạt, đi ống, tính, vẽ, ghi thuyết minh + Excel. Chỉ để tham khảo | Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước), không hỏi gì nữa. Bật tắt vùng, đổi ô công trình ở thẻ **Vùng tự động** của cửa sổ rồi chạy lại. Esc để dừng |
+| `PCCC_TT_HK_THAYBLOCK` | Thay block phụ kiện ống gió (ống, co, tê, van, quạt...) bằng block của bạn, hoặc trả về mẫu | Bấm nút **Thay block** ở cửa sổ Hút khói cho dễ. Gõ tay: vai trò (`HK_CO`, `HK_TE`...), `Chon` hoặc `Mau`, rồi chọn một block |
 | `PCCC_TT_HUTKHOI` | Quét mặt bằng để tính hút khói: lưu lượng Q, cột áp H, ống tham khảo (TCVN 5687:2024 phụ lục H, QCVN 06 phụ lục D) | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter, bấm điểm đặt quạt; cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
 | `PCCC_TT_HK_DEXUAT` | Vẽ tuyến ống hút khói máy đề xuất, chỉ để tham khảo | Quét mặt bằng và xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay. Nét bạn vẽ không bị xoá |
 | `PCCC_TT_HK_TUYEN` | Quét lại tuyến sau khi kéo sửa, hoặc nhận tuyến tự vẽ | Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín, block). Sửa cỡ ống: sửa chữ ở nhãn, vd `600x300` |
@@ -252,7 +254,7 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_NHAN` | Chữ DN, nhãn |
 | `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
 | `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
-| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`; vẽ lại cùng tên tủ, tên hệ thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`, `PCCC_TT_HK_TUDONG`; vẽ lại cùng tên tủ, tên hệ thì thay |
 | `PCCC_TT_HK_TUYEN` | Tim ống hút khói: máy đề xuất hoặc bạn vẽ, kéo sửa được; lệnh `PCCC_TT_HK_TUYEN` đọc lại |
 | `PCCC_TT_HK_MIENG` | Miệng hút (hình chữ nhật đúng cỡ, kéo giãn là đổi cỡ), vòng tròn vị trí quạt |
 | `PCCC_TT_HK_NHAN` | Nhãn cỡ ống (sửa chữ được), lưu lượng, số nút, vòng đỏ báo lỗi tuyến; vẽ lại thì thay |

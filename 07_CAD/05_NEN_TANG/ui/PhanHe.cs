@@ -40,6 +40,7 @@ namespace TKPCCC
             new[] { "1", "SD", "Sơ đồ không gian", "Bấm Tính trước; vẽ trục đo 2D + 4 bảng hồ sơ lên bản vẽ", "PCCC_TT_SODOKG\n" },
             new[] { "1", "SB", "Sơ đồ nguyên lý bơm", "Bấm Tính trước; cụm bơm, bể, bảng bơm chữa cháy", "PCCC_TT_SODOBOM\n" },
             new[] { "1", "HK", "Hút khói", "Quét mặt bằng: Q, H, ống tham khảo, bảng cột áp quạt", "PCCC_TT_HUTKHOI\n" },
+            new[] { "1", "HT", "Hút khói tự động", "Bấm hai góc quanh các mặt bằng: tự nhận vùng, tách hệ, đi ống", "PCCC_TT_HK_TUDONG\n" },
             new[] { "1", "AQ", "Ắc quy báo cháy", "Quét thiết bị của một tủ: dung lượng, dòng nạp, thuyết minh", "PCCC_TT_ACQUY\n" },
             new[] { "2", "TANG", "Thêm tầng", "Khung + gốc, vào bảng tầng của cửa sổ", "PCCC_TT_TANG\n" },
             new[] { "2", "GAN", "Gán dữ liệu thủy lực", "Cao độ, DN, K, ống đứng, bỏ đoạn", "PCCC_TT_GAN\n" },

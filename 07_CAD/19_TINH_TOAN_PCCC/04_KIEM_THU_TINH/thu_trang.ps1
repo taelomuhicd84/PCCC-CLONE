@@ -7,7 +7,7 @@ $G19 = Split-Path -Parent $PSScriptRoot
 $nguon = @(Get-ChildItem "$G19\??_*\cad\*.cs" | Where-Object { (Get-Content -Raw -Encoding UTF8 $_.FullName) -notmatch 'Autodesk' } | ForEach-Object FullName)
 $nguon += 'CuaSoTinhToan', 'CuaSoTroGiup', 'KhungXem3D', 'LuoiKetQua', 'LuoiThamSo' | ForEach-Object { "$G19\05_NEN_TANG_TINH\ui\$_.cs" }
 $nguon += 'TrangThuyLuc', 'TrangTinhNhanh' | ForEach-Object { "$G19\10_THUY_LUC\ui\$_.cs" }
-$nguon += "$G19\13_HUT_KHOI_BU_KHI\ui\TrangHutKhoi.cs", "$G19\16_AC_QUY_BAO_CHAY\ui\TrangAcQuy.cs", "$(Split-Path -Parent $G19)\05_NEN_TANG\cad\CaiDat.cs", "$(Split-Path -Parent $G19)\05_NEN_TANG\ui\GiaoDien.cs"
+$nguon += "$G19\13_HUT_KHOI_BU_KHI\ui\TrangHutKhoi.cs", "$G19\13_HUT_KHOI_BU_KHI\ui\BangThayBlockHk.cs", "$G19\16_AC_QUY_BAO_CHAY\ui\TrangAcQuy.cs", "$(Split-Path -Parent $G19)\05_NEN_TANG\cad\CaiDat.cs", "$(Split-Path -Parent $G19)\05_NEN_TANG\ui\GiaoDien.cs"
 $nguon += @(Get-ChildItem "$PSScriptRoot\trang\*.cs" | ForEach-Object FullName)
 $T = Join-Path $env:TEMP ('tkpccc_tt_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory $T | Out-Null

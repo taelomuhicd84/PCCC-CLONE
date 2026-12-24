@@ -183,7 +183,7 @@ namespace TKPCCC
             new[] { "PCCC_THOATNAN", "Hatch gạch chéo ĐƯỜNG THOÁT NẠN", "Chọn polyline kín các lối thoát nạn (layer PCCC_THOAT_NAN)" },
             new[] { "PCCC_THUYETMINH", "Chèn thuyết minh theo các hệ có trên bản vẽ (văn mẫu)", "Bấm góc trên trái, cao chữ; mỗi hệ một cột, đọc lại số liệu" },
             new[] { "PCCC_VUNGBV", "Vẽ vùng bảo vệ bán kính R quanh thiết bị", "Nhập mã, bán kính R; báo thiết bị đứng lẻ" },
-            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 4 lệnh hút khói + 2 lệnh ắc quy.
+            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 6 lệnh hút khói + 2 lệnh ắc quy.
             new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, hút khói, ắc quy báo cháy, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
             new[] { "PCCC_TT_THUYLUC", "Quét mạng ống sprinkler / họng nước để tính thủy lực TCVN 7336", "Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn cấp, vùng tính (hỏi lại cả bảng tầng đã nhập ở cửa sổ); quét xong cửa sổ PCCC_TINHTOAN tự mở, bấm Tính" },
             new[] { "PCCC_TT_TANG", "Thêm một tầng (khung + điểm gốc) vào bảng tầng của cửa sổ tính toán", "Bấm 2 góc khung (Enter = cả bản vẽ), rồi điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng" },
@@ -197,6 +197,8 @@ namespace TKPCCC
             new[] { "PCCC_TT_HK_DEXUAT", "Vẽ tuyến ống hút khói máy đề xuất (chỉ để tham khảo) theo các vùng đã quét", "Quét mặt bằng, xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay" },
             new[] { "PCCC_TT_HK_TUYEN", "Quét lại tuyến ống hút khói sau khi kéo sửa, hoặc nhận tuyến tự vẽ", "Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống và miệng hút" },
             new[] { "PCCC_TT_HK_VE", "Vẽ nhãn cỡ ống, số nút, bảng cột áp quạt hút khói lên bản vẽ", "Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ" },
+            new[] { "PCCC_TT_HK_TUDONG", "Hút khói tự động: nhận vùng, chọn vùng phải hút theo QCVN 06, tách hệ, đặt quạt, đi ống, tính, vẽ (chỉ để tham khảo)", "Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước), không hỏi gì nữa" },
+            new[] { "PCCC_TT_HK_THAYBLOCK", "Thay block phụ kiện ống gió hút khói bằng block của bạn, hoặc trả về block mẫu", "Nên bấm nút Thay block ở cửa sổ Hút khói. Gõ vai trò (HK_CO, HK_TE...), rồi chọn block trên bản vẽ" },
             new[] { "PCCC_TT_ACQUY", "Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C)", "Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, nhập dòng điện theo catalogue" },
             new[] { "PCCC_TT_ACQUY_BANG", "Vẽ bảng tính ắc quy báo cháy lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };

@@ -85,6 +85,47 @@ public static partial class ThuTrangTl
         n = gui.Count; h = BamHk("4 Vẽ kết quả"); Kt("  Ve bi chan", h.Contains("bản vẽ khác") && gui.Count == n, h); doc.Name = "hk.dwg";
         var ds = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; ds.MdiActiveDocument = null; h = BamHk("1 Quét mặt bằng"); ds.MdiActiveDocument = doc;
         Kt("HK khong co ban ve: bao, cua so khong bien mat", h.Contains("Chưa mở bản vẽ") && cs.Visible, h);
+
+        // ----- 7. lượt tự động: hộp chọn hệ, lưới vùng, ô công trình -----
+        ComboBox heChon = Fh<ComboBox>("heChon"); DataGridView gV = Fh<DataGridView>("gVung");
+        Kt("HK chua co he nao luu: hop chon he an", !heChon.Visible, heChon.Items.Count.ToString());
+        h = BamHk("Tự động từ vùng"); Kt("  Tu dong: gui lenh, cat cua so", gui[gui.Count - 1] == "PCCC_TT_HK_TUDONG" && !cs.Visible && h == "khong hop thoai", h);
+        foreach (string he in new string[] { "HK-T1-P", "HK-T2-P" })
+        {
+            PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.HeVung = ""; PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); Hk.Tim(PhienHutKhoi.Ts, "HK_TEN").GiaTri = he;
+            PhienHutKhoi.DatVung("hk.dwg", new List<VungHk> { VungHkMoi("HỘI TRƯỜNG " + he, 0, 20, 15) }, new double[] { 0, 0 }); PhienHutKhoi.LuuHe();
+        }
+        int stt = 0;
+        foreach (string ten in new string[] { "HỘI TRƯỜNG TẦNG 1", "HÀNH LANG", "KHO" })
+        {
+            VungHk v = VungHkMoi(ten, 0, 20 - 8 * stt, 15 - 6 * stt); v.Ts = ThamSoHk.TaoVung(ten, v.A, Lenh.TT_HkCongTrinh());
+            Lenh.TT_HkVungTd.Add(new VungTd { V = v, Ten = ten, Tang = stt == 2 ? -1 : 1, GiapNgoai = true }); stt++;
+        }
+        PhanLoaiHk.Xet(Lenh.TT_HkVungTd, Lenh.TT_HkCongTrinh()); doc.Xong(false); Bom();
+        the.SelectedIndex = 2; Bom();
+        Kt("HK tu dong xong: hai he de chon, luoi ba vung co ly do + dieu", heChon.Visible && heChon.Items.Count == 2 && (string)heChon.SelectedItem == "HK-T2-P" && gV.Rows.Count == 3 && (bool)gV.Rows[0].Cells[4].Value && Convert.ToString(gV.Rows[0].Cells[5].Value).StartsWith("QCVN 06 D.2") && Convert.ToString(gV.Rows[2].Cells[1].Value) == "Hầm 1",
+            heChon.Items.Count + " he, " + gV.Rows.Count + " vung, " + (gV.Rows.Count > 0 ? Convert.ToString(gV.Rows[0].Cells[5].Value) : ""));
+        SoiHai(cs, "5_tu_dong"); the.SelectedIndex = 2; Bom();
+        gV.CurrentCell = gV.Rows[0].Cells[4]; gV.BeginEdit(false); gV.CurrentCell.Value = false; Bom(); ThamSo vh = Hk.Tim(Lenh.TT_HkVungTd[0].V.Ts, "HK_VHUT");
+        Kt("  tat cot Hut: ghi o HK_VHUT = Khong, nhac chay lai", !Lenh.TT_HkVungTd[0].Bat && vh.GiaTri == "Không" && vh.Nguon == NguonSo.Nhap && Convert.ToString(gV.Rows[0].Cells[6].Value).Contains("áp dụng"), vh.GiaTri);
+        the.SelectedIndex = 0; Bom(); GoHk("HK_Q", 0, "7000"); heChon.SelectedItem = "HK-T1-P"; Bom();
+        Kt("HK doi he: sang vung cua he kia, co luu y cua he do", Convert.ToString(OHk("HK_VTEN", 0).Value).EndsWith("HK-T1-P") && Convert.ToString(OHk("HK_Q", 0).Value) == "" && ChuHk().Contains("Lưu ý của hệ HK-T1-P"), ChuHk());
+        heChon.SelectedItem = "HK-T2-P"; Bom(); Kt("  quay lai: so vua go con", Convert.ToString(OHk("HK_Q", 0).Value) == "7000", Convert.ToString(OHk("HK_Q", 0).Value));
+
+        // ----- 8. bảng Thay block -----
+        foreach (string mau in new string[] { "sang", "toi" })
+        {
+            GiaoDien.DatChuDe(mau); Lenh.NenSang = mau == "sang";
+            using (BangThayBlockHk b = new BangThayBlockHk())
+            {
+                b.Show(cs); Bom(); HashSet<string> loiB = new HashSet<string>(); Soi(b, loiB); Anh(b, "hk_6_thay_block_" + mau); List<Button> nut = new List<Button>(); int anh = 0;
+                foreach (Control c in CayCon(b)) { if (c is Button) nut.Add((Button)c); PictureBox p = c as PictureBox; if (p != null && p.Image != null) anh++; }
+                Kt("HK bang Thay block " + mau + ": 9 vai tro, 8 anh (mot block hong van mo duoc), chi vai da thay moi tra ve mau duoc", nut.Count == 18 && anh == 8 && nut[3].Enabled && !nut[1].Enabled && loiB.Count == 0, nut.Count + " nut, " + anh + " anh | " + string.Join(" | ", new List<string>(loiB).ToArray()));
+                nut[mau == "sang" ? 2 : 3].PerformClick(); Bom(); Kt("  nut gui dung lenh", b.LenhChon == "PCCC_TT_HK_THAYBLOCK HK_CO " + (mau == "sang" ? "Chon" : "Mau"), b.LenhChon);
+            }
+        }
+        typeof(TrangHutKhoi).GetMethod("GuiLenh", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(hk, new object[] { "PCCC_TT_HK_THAYBLOCK HK_CO Mau" }); bool cat = !cs.Visible; doc.Xong(false); Bom();
+        Kt("HK lenh co tham so: xong thi cua so hien lai", cat && cs.Visible, gui[gui.Count - 1]); Lenh.TT_HkVungTd.Clear(); Lenh.NenSang = false;
         cs.Close(); Bom();
         PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.BanVe = "";
     }

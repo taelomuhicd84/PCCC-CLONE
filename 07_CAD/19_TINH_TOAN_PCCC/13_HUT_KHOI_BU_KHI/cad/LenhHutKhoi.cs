@@ -184,13 +184,12 @@ namespace TKPCCC
             KiemDonVi(doc);
             double m = HeSoMet(db);
             string ten = PhienHutKhoi.TenHe();
-            Func<Entity, Dictionary<string, string>, bool> laTuyen = delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "tuyen" || TT_HkXd(xd, "hk") == "mieng"; };
             bool daCo;
             ThoHk cu = PhienHutKhoi.Tho;
             PhienHutKhoi.LuuY.Clear();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                daCo = TT_HkTim(db, tr, ten, laTuyen).Count > 0;
+                daCo = TT_HkTim(db, tr, ten, TT_HkLaTuyen).Count > 0;
                 PhienHutKhoi.Tho = TT_HkDoc(db, tr); // quạt có thể vừa được dời
                 tr.Commit();
             }
@@ -204,26 +203,34 @@ namespace TKPCCC
             {
                 if (daCo && TT_HoiTu(ed, "Xoá tuyến cũ, vẽ tuyến mới?", new string[] { "Co", "Khong" }, "Khong") != "Co")
                 { ed.WriteMessage("\n[TKPCCC] Giữ tuyến cũ."); TT_HkXong(doc, null, false); return; }
-                try
-                {
-                    ThoHk moi = PhienHutKhoi.DeXuat(loi);
-                    if (moi != null && loi.Count == 0)
-                        using (Transaction tr = db.TransactionManager.StartTransaction())
-                        {
-                            foreach (ObjectId id in TT_HkTim(db, tr, ten, laTuyen))
-                                if (TT_HkXd(TT_DocXData((Entity)tr.GetObject(id, OpenMode.ForRead)), "may") == "1") TT_HkXoa(tr, new List<ObjectId> { id });
-                                else TT_HkGoDau(db, tr, id); // nét người dùng tự vẽ: không xoá
-                            Point3d? goc;
-                            TT_HkXoaPhu(db, tr, ten, true, false, out goc);
-                            TT_HkVeTuyen(db, tr, moi, m);
-                            kq = TT_HkVeLai(ed, db, tr, goc, 0, false);
-                            tr.Commit();
-                        }
-                }
+                try { kq = TT_HkThayTuyen(ed, db, loi, null, m); }
                 catch (System.Exception) { PhienHutKhoi.Tho = cu; throw; }
             }
             foreach (string s in loi) PhienHutKhoi.LuuY.Add("Chưa đề xuất được tuyến: " + s);
             TT_HkXong(doc, kq, false);
+        }
+
+        static bool TT_HkLaTuyen(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "tuyen" || TT_HkXd(xd, "hk") == "mieng"; }
+
+        /// Phần không hỏi của đề xuất, lệnh tự động gọi chung: tính tuyến mới, thay tuyến cũ, vẽ lại phần phụ. gocMoi null = bảng ở chỗ cũ. Không ra tuyến ⇒ null, lý do ở loi, bản vẽ không đổi.
+        static KqHk TT_HkThayTuyen(Editor ed, Database db, List<string> loi, Point3d? gocMoi, double m)
+        {
+            ThoHk moi = PhienHutKhoi.DeXuat(loi);
+            if (moi == null || loi.Count > 0) return null;
+            string ten = PhienHutKhoi.TenHe();
+            KqHk kq;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in TT_HkTim(db, tr, ten, TT_HkLaTuyen))
+                    if (TT_HkXd(TT_DocXData((Entity)tr.GetObject(id, OpenMode.ForRead)), "may") == "1") TT_HkXoa(tr, new List<ObjectId> { id });
+                    else TT_HkGoDau(db, tr, id); // nét người dùng tự vẽ: không xoá
+                Point3d? goc;
+                TT_HkXoaPhu(db, tr, ten, true, false, out goc);
+                TT_HkVeTuyen(db, tr, moi, m);
+                kq = TT_HkVeLai(ed, db, tr, gocMoi ?? goc, 0, false);
+                tr.Commit();
+            }
+            return kq;
         }
 
         // ---------- quét lại tuyến ----------
