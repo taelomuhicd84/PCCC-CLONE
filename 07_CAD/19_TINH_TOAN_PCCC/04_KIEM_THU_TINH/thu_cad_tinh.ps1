@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p,mau', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -67,6 +67,8 @@ function Can([string]$ten) { return ($Chi -split ',') -contains $ten }
 
 # TimDuLieu: nguon_vat_tu.txt cua DLL thu tro cay goc nen phai dat bien nay (PB cad N2)
 $env:TKPCCC_TT_DIR = $G19
+# File mau so do (MAU_SO_DO.dwg, .json) tao o thu muc thu, khong dung ban nguoi dung sua o 15_THU_VIEN_BLOCK
+$env:TKPCCC_MAU_SD = "$T\mau_goc"
 
 # K_T DN50 khi-nuoc doc tu JSON du lieu (khong viet cung tri so quy chuan)
 $js = Get-Content -Raw -Encoding UTF8 "$G19\03_DU_LIEU_TINH\thuy_luc_7336.json" | ConvertFrom-Json
@@ -373,6 +375,31 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
 } else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }
 $d15 = Chay 'p0' @('PCCC_TT_SODOBOM') 'ch.a c. phi.n'
 Kiem ((Dong $d15 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
+}
+
+# ===== Lan 13: PCCC_MAUSODO - thay block, layer cua nguoi dung; ve so do bom theo mau; quet lai khong nhan net so do tren layer ong; tra ve goc; file mau khoa / hong =====
+if (Can 'mau') {
+$env:TKPCCC_MAU_SD = "$T\mau"
+$d17 = Chay 'mau' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') +
+  @('THU_TT_DUNG', 'MAUKHOI', 'PCCC_MAUSODO', 'Block', '', 'van giam sat', 'L', '', '', 'PCCC_MAUSODO', 'Layer', 'ong chinh', 'L', '', 'PCCC_TT_THUYLUC') + $giu +
+  @('PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU', 'PCCC_TT_THUYLUC') + $giu +
+  @('PCCC_MAUSODO', 'Mo', 'PCCC_MAUSODO', 'Goc', 'Layer', 'ONG_CHINH', 'PCCC_MAUSODO', 'Goc', 'Block', 'VAN_GIAM_SAT', 'PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU',
+    'PCCC_MAUSODO', 'Goc', 'Tatca', 'Co'))
+$m = Dong $d17 'MAUSODO'; $q = Dong $d17 'QUET'; $sb = Dong $d17 'SODOBOM'; $km = DongThu $d17 'MAU'
+if ($m.Count -eq 6 -and $q.Count -eq 3 -and $sb.Count -eq 2 -and $km.Count -eq 2) {
+  Kiem ($m[0] -match 'block=VAN_GIAM_SAT ti_le=0\.009500 goc=0\.00 doi_tuong=1 bo=0 tu=ZZ_VAN$') "MAU thay block: co 500 mm ve 4,75 mm" $m[0]
+  Kiem ($m[1] -match 'layer=ONG_CHINH mau=4 day=50 doi_ten=1 kieu=Continuous ten=PCCC_ONG_DN50$') "MAU thay layer: ten, mau, be day" $m[1]
+  Kiem ([int](Truong $km[0] 'chen') -gt 0 -and (Truong $km[0] 'ruot') -eq '1' -and (Truong $km[0] 'rong') -eq '4.7500' -and [int](Truong $km[0] 'layer_moi') -gt 0 -and (Truong $km[0] 'layer_goc') -eq '0' -and $km[0] -match 'thay=\[VAN_GIAM_SAT\]') "MAU so do bom ve bang block, layer da thay; chi mot ky hieu khac goc" $km[0]
+  Kiem ($q[2] -eq $q[1]) "MAU quet lai: net so do tren layer ong cua nguoi dung khong thanh ong" "$($q[1]) / $($q[2])"
+  Kiem ([int](Truong $km[1] 'ruot') -gt 5 -and (Truong $km[1] 'layer_moi') -eq '0' -and [int](Truong $km[1] 'layer_goc') -gt 0 -and $km[1] -match 'thay=\[\]') "MAU tra ve goc: hinh, layer goc" $km[1]
+  Kiem ((Test-Path "$T\mau\MAU_SO_DO.dwg") -and (Test-Path "$T\mau\MAU_SO_DO.dwg.cu") -and (Test-Path "$T\mau\MAU_SO_DO.json.cu") -and -not (Test-Path "$T\mau\MAU_SO_DO.json")) "MAU tra tat ca ve goc: file cu cat thanh .cu, file moi tao lai" ''
+} else { Kiem $false "MAU" "MAUSODO $($m.Count), QUET $($q.Count), SODOBOM $($sb.Count), MAU $($km.Count) (mong 6, 3, 2, 2)" }
+# file mau hong: ve bang hinh goc, khong ghi de file
+Set-Content -Encoding ascii "$T\mau\MAU_SO_DO.dwg" 'hong'
+$d18 = Chay 'mau2' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') + @('PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU'))
+$km = DongThu $d18 'MAU'
+Kiem ($km.Count -eq 1 -and [int](Truong $km[0] 'ruot') -gt 5 -and [int](Truong $km[0] 'layer_goc') -gt 0 -and (Get-Content "$T\mau\MAU_SO_DO.dwg") -eq 'hong') "MAU file mau hong: van ve bang hinh goc, khong ghi de" ($km -join '; ')
+$env:TKPCCC_MAU_SD = "$T\mau_goc"
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

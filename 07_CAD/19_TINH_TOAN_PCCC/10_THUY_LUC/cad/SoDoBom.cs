@@ -31,7 +31,9 @@ namespace TKPCCC
             KiemDonVi(doc);
             double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5), caoChu = caoIn / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / HeSoMet(db);
             if (!(caoChu > 0)) caoChu = 2.5 / 1000.0 * 100 / HeSoMet(db);
+            TT_NapMau();
             HinhPhang h = HinhBom.Tao(sl);
+            TT_ChepMau(db, h);
             // hình tính bằng mm in (chữ cao CHU) ⇒ m thật, đơn vị của TT_VeHinhPhang
             double k = caoChu * HeSoMet(db) / KyHieuSd.CHU;
             foreach (NetPhang n in h.Net) { n.Day *= k; foreach (double[] d in n.Dinh) { d[0] *= k; d[1] *= k; } }

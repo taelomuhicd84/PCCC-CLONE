@@ -76,7 +76,7 @@ public static partial class ThuTrangTl
     {
         Console.OutputEncoding = new UTF8Encoding(false); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start(); Bang7336.Nap(null);
-        if (chi == "" || chi == "tl") ChayTl(); if (chi == "" || chi == "aq") ChayAq(); if (chi == "" || chi == "xem") ChayXem();
+        if (chi == "" || chi == "tl") ChayTl(); if (chi == "" || chi == "aq") ChayAq(); if (chi == "" || chi == "xem") { ChayXem(); ChayMau(); }
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
     static void ChayTl()

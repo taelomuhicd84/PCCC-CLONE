@@ -110,6 +110,7 @@ namespace TKPCCC
 
         static void TT_TinhVaIn(Editor ed)
         {
+            TT_NapMau(); // ảnh sơ đồ của thuyết minh vẽ theo ký hiệu người dùng đã thay
             KetQuaMang kq = PhienThuyLuc.Tinh();
             TT_In(ed, "KQ", PhienThuyLuc.KqJson());
             try { PhienThuyLuc.GhiKqJson(null); }

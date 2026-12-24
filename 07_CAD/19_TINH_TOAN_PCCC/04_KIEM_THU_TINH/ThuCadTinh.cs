@@ -4,6 +4,7 @@
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
+// MAUKHOI (block + layer của người dùng để PCCC_MAUSODO chọn, thêm vào bản vẽ đang có), KIEMMAU (ký hiệu van, layer của sơ đồ bơm vừa vẽ),
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -73,6 +74,8 @@ namespace TKPCCC.ThuTinh
                 db = doc.Database;
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
+                if (ca == "MAUKHOI") { MauKhoi(); return; }
+                if (ca == "KIEMMAU") { KiemMau(ed); return; }
                 if (ca == "AQTAY")
                 {
                     PhienAcQuy.Tb.Find(delegate(TbAcQuy t) { return t.Ma == "BC_NHIET"; }).Sl = "65";
@@ -187,6 +190,49 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.TangNhap[1].CaoSan = 3.6; PhienThuyLuc.TangNhap[1].CaoOng = 0;
             PhienThuyLuc.TuHopThoai = true;
             ed.WriteMessage("\n[THU] HOPTHOAI ok");
+        }
+
+        // Block + layer "của người dùng" cho PCCC_MAUSODO, thêm vào bản vẽ đang có: block ZZ_VAN (chữ nhật 500 x 200 kín, gốc ở tâm nhưng Origin lệch) đặt trên layer ống PCCC_ONG_DN50 màu 4, nét 50.
+        void MauKhoi()
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                BlockTableRecord b = new BlockTableRecord(); b.Name = "ZZ_VAN"; b.Origin = new Point3d(1000, 1000, 0); ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                Polyline p = new Polyline(); double[] xy = { 750, 900, 1250, 900, 1250, 1100, 750, 1100 }; for (int i = 0; i < 4; i++) p.AddVertexAt(i, new Point2d(xy[2 * i], xy[2 * i + 1]), 0, 0, 0);
+                p.Closed = true; p.Layer = "0"; b.AppendEntity(p); tr.AddNewlyCreatedDBObject(p, true);
+                Layer("PCCC_ONG_DN50"); LayerTableRecord l = (LayerTableRecord)tr.GetObject(((LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead))["PCCC_ONG_DN50"], OpenMode.ForWrite);
+                l.Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 4); l.LineWeight = LineWeight.LineWeight050;
+                BlockReference br = new BlockReference(new Point3d(-90000, 0, 0), id); br.Layer = "PCCC_ONG_DN50"; Them(br);
+                tr.Commit();
+            }
+        }
+
+        // Ký hiệu van giám sát trong bản vẽ: số lần chèn, số đối tượng, bề rộng hình; nét sơ đồ nằm trên layer người dùng / layer gốc; ký hiệu đang bị thay khi vẽ ảnh PNG.
+        void KiemMau(Editor ed)
+        {
+            int chen = 0, ruot = 0, moi = 0, goc = 0; double rong = 0; const string TEN = "PCCC_SD_VAN_GIAM_SAT";
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); BlockReference br = e as BlockReference;
+                    if (br != null && !(br is Table) && br.Name == TEN) chen++;
+                    ResultBuffer rb = e.GetXDataForApplication(APP); if (rb == null) continue; bool sd = false;
+                    using (rb) foreach (TypedValue t in rb.AsArray()) sd |= Convert.ToString(t.Value) == "sodo=bom";
+                    if (sd && e.Layer == "PCCC_ONG_DN50") moi++; if (sd && e.Layer == "PCCC_TT_SD_BOM_ONG") goc++;
+                }
+                if (bt.Has(TEN))
+                {
+                    Extents3d h = new Extents3d();
+                    foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[TEN], OpenMode.ForRead)) { ruot++; h.AddExtents(((Entity)tr.GetObject(id, OpenMode.ForRead)).GeometricExtents); }
+                    rong = h.MaxPoint.X - h.MinPoint.X;
+                }
+                tr.Commit();
+            }
+            List<string> thay = new List<string>(KyHieuSd.Thay.Keys);
+            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] MAU chen={0} ruot={1} rong={2:F4} layer_moi={3} layer_goc={4} thay=[{5}]", chen, ruot, rong, moi, goc, string.Join(",", thay.ToArray())));
         }
 
         void KiemSoDo(Editor ed)
