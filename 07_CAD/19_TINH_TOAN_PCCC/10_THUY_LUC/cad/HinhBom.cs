@@ -101,7 +101,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     /// GIAN = khoảng nới giữa bơm và khớp mềm đẩy để tên bơm chữ Arial không đè cáp.
     public class HinhBom
     {
-        const double CAO = 2.5, NET_ONG = 0.3, NET_BANG = 0.25, GIAN = 7;
+        const double CAO = 2.5, NET_ONG = 0.3, NET_BANG = 0.25, GIAN = 8;
         const double XG = 208.7 + GIAN, X_RA = 272.4 + GIAN, BUOC_RA = 12.8; // trục ống góp; mũi tên tuyến ra; khoảng hai tuyến ra
         const int DN_XA = 50, DN_MOI = 25, DN_CAP = 40, DN_PHAO = 32, DN_TIEP = 80; // quy ước plugin theo hồ sơ mẫu (không có số tính)
         const string ONG = "PCCC_TT_SD_BOM_ONG", VAN = "PCCC_TT_SD_BOM_VAN", KHOA = "PCCC_TT_SD_BOM_KHOA", BOM = "PCCC_TT_SD_BOM_MAY", BE = "PCCC_TT_SD_BOM_BE",
@@ -130,8 +130,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             b.TuDien();
             double yTren = b.TuyenRa(s), yTiep = b.PhiaOngGop(s);
             b.ChuThich();
-            double x = b.BangKyHieu(yTren);
-            b.BangBom(s.Bom, Math.Min(-96, yTiep - 36), x);
+            b.BangKyHieu(yTren);
+            b.BangBom(s.Bom, Math.Min(-96, yTiep - 36));
             return b.h;
         }
 
@@ -176,7 +176,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     "KHOP_MEM", 173.8 + GIAN - xh, "VAN_1_CHIEU", 180.7 + GIAN - xh, "DONG_HO", 188.3 + GIAN - xh, "VAN_GIAM_SAT", 195.7 + GIAN - xh);
                 Viet(101.2, y + 0.8, Dn(bu ? s.DnBu : s.DnHut, bu || s.HutTuChon));
                 Viet(175.2 + GIAN, y + 2.7, Dn(bu ? s.DnBu : s.DnDay, bu || s.DayTuChon));
-                So(156.8, y + 5.6 - 0.4 * i, i + 1); Viet(162.4, y + (bu ? 1.1 : 2.7), ten[i]);
+                So(156.8, y + 5.6 - 0.4 * i, i + 1); Viet(163.6, y + (bu ? 1.1 : 2.7), ten[i]);
                 // cáp từ tủ điều khiển, bo góc
                 NetPhang cap = Net(DIEN, false, 91, yt, xc - r[i], yt, xc, yt - r[i], xc, yCap[i] + r[i], xc - r[i], yCap[i], 161.35, yCap[i], 160.35, yCap[i] - 1, 160.35, yd);
                 cap.Dinh[1][2] = cap.Dinh[3][2] = -0.4142; cap.Dinh[5][2] = 0.4142;
@@ -185,7 +185,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             // ống thông: vượt tuyến JP bằng cung
             Tuyen(137.2, -0.6, 270, 11.85, "VAN_GIAM_SAT", 6.7); Net(ONG, false, 137.2, -12.45, 137.2, -14.35).Dinh[0][2] = -1; Net(ONG, false, 137.2, -14.35, 137.2, -26.2);
-            Doc(139.2, -19.8, Dn(s.DnHut, s.HutTuChon));
+            Doc(139.6, -19.8, Dn(s.DnHut, s.HutTuChon));
 
             Net(ONG, false, 12, 5, 118.7, 5); Viet(12, 6.2, "ĐƯỜNG MỒI NƯỚC"); Viet(12, 1, "DN" + DN_MOI + " NỐI ĐẾN HỆ THỐNG CẤP NƯỚC");
             Tuyen(114.7, 5, 270, 31.2, "VAN_KHOA", 25.6); Tuyen(118.7, 5, 270, 5.6, "VAN_KHOA", 2.6);
@@ -262,8 +262,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i < 5; i++) { So(162, -35.7 - 5.25 * i, i + 1); Viet(164.9, -36.95 - 5.25 * i, goi[i]); }
         }
 
-        /// Bảng ký hiệu góc trên phải, mép dưới ở y; trả mép phải.
-        double BangKyHieu(double y)
+        /// Bảng ký hiệu góc trên phải, mép dưới ở y.
+        void BangKyHieu(double y)
         {
             const double HANG = 6.1, DAU = 7.9, X = 247.4, XC = X + 16, X2 = X + 83;
             int n = BANG_KY_HIEU.Length; double dinh = y + HANG * n + DAU;
@@ -279,11 +279,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 KhoiPhang q = Khoi(k.Ten, (X + XC) / 2 - tl * (b[0] + b[2]) / 2, yt - HANG / 2 - tl * (b[1] + b[3]) / 2, tl); q.Goc = goc;
                 Viet(XC + 2.6, yt - HANG / 2 - CAO / 2, k.Ten == "HONG_LAY" ? "HỌNG LẤY NƯỚC CHỮA CHÁY" : k.Nghia);
             }
-            return X2;
         }
 
         /// Bảng bơm song ngữ góc dưới trái (mép trên ở y), ghi chú bên phải bảng.
-        void BangBom(BomChon b, double y, double phai)
+        void BangBom(BomChon b, double y)
         {
             double[] x = { 0, 19, 108, 137, 156 };
             double[] hang = { y, y - 5, y - 13.5, y - 18, y - 23, y - 28, y - 33 };

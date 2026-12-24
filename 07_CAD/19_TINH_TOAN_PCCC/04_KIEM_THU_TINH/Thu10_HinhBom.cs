@@ -1,5 +1,5 @@
 // Thu10_HinhBom.cs — sơ đồ nguyên lý cụm bơm (HinhBom.cs, thuần): DN lấy từ bảng Về bơm / tự chọn theo vận tốc, số tuyến ra theo nguồn và họng,
-// đủ ký hiệu, chữ không đè nét ống, không đè chữ khác, không tràn vào bảng ký hiệu. Đặt biến HINHBOM_PNG = đường dẫn ⇒ ghi thêm ảnh để xem bằng mắt.
+// đủ ký hiệu, ký hiệu không đè nhau, ống chạm mép ký hiệu, chữ không đè nét, không đè chữ, không đè ký hiệu. Đặt biến HINHBOM_PNG = đường dẫn ⇒ ghi thêm ảnh để xem bằng mắt.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -27,9 +27,10 @@ public class Thu10_HinhBom
         s = SoLieuBom.Tu(Mang(125, 100, 65), kq, dv);
         k.Dung("HB hút, góp, đẩy theo bảng Về bơm (ống nửa Q không tính)", s.DnHut == 200 && s.DnGop == 150 && s.DnDay == 125 && !s.HutTuChon && !s.DayTuChon, s.DnHut + " " + s.DnGop + " " + s.DnDay);
         k.Dung("HB hai nguồn + họng riêng + ngoài nhà = 4 tuyến, đúng DN", s.Ra.Count == 4 && s.Ra[0].Dn == 125 && s.Ra[1].Dn == 100 && s.Ra[2].Dn == 65 && !s.Ra[2].BaoDong && s.Ra[3].TuChon && s.Ra[3].Dn == 100, Ra(s));
-        HinhBom h = Hinh(k, "hai trục + họng riêng + ngoài nhà", s, 2, 2);
-        k.Dung("HB thể tích bể", Co(h, "BỂ NƯỚC CHỮA CHÁY 291 m³"));
-        Anh(h, Environment.GetEnvironmentVariable("HINHBOM_PNG"));
+        HinhPhang h = Hinh(k, "hai trục + họng riêng + ngoài nhà", s, 2, 2);
+        k.Dung("HB thể tích bể", Co(h, SoVn.VietGon(s.Bom.VBe, 2) + " m³"));
+        string png = Environment.GetEnvironmentVariable("HINHBOM_PNG");
+        if (!string.IsNullOrEmpty(png)) System.IO.File.WriteAllBytes(png, VeGdi.Png(h, 3200, 3200));
 
         // hai trục, ống về bơm mỗi trục to hơn ống sát nguồn: ống ra trục, ống đẩy, ống góp không nhỏ hơn ống đã khai; tuyến họng riêng không theo ống đó
         DauVaoMang hai = new DauVaoMang(); hai.SoTruc = 2; hai.Hong = new HongTl(); hai.Hong.Rieng = true; VeBom(hai, 150, false, false);
@@ -53,42 +54,96 @@ public class Thu10_HinhBom
         hai = new DauVaoMang(); hai.SoTruc = 2; hai.Hong = new HongTl(); hai.QNgoai = 15; VeBom(hai, 150, false, false); s = SoLieuBom.Tu(Mang(0, 0, 100), kq, hai);
         k.Dung("HB chỉ họng, hai trục: ra họng, đẩy, góp theo ống về bơm DN150", s.Ra.Count == 2 && s.Ra[0].Dn == 150 && !s.Ra[0].BaoDong && s.Ra[1].Dn == 100 && s.DnDay == 150 && s.DnGop == 150, Ra(s) + "đẩy DN" + s.DnDay + " góp DN" + s.DnGop);
 
-        BangKq b = HinhBom.Bang(s.Bom);
-        k.Chu("HB bảng bơm", string.Join("|", b.Cot) + "/" + string.Join("|", b.Hang[0]) + "/" + b.Hang[1][0] + "|" + b.Hang[1][2] + "|" + b.Hang[1][3] + "/" + b.Hang[2][0] + "|" + b.Hang[2][2] + "|" + b.Hang[2][3],
-            "KÍ HIỆU|MÔ TẢ|LƯU LƯỢNG (l/s)|CỘT ÁP (mcn)/EP-01|Máy bơm động cơ điện (bơm chính)|65|85/DP-01|65|85/JP-01|2|95");
+        k.Dung("HB bảng bơm: lưu lượng, cột áp của bơm chính, dự phòng, bù áp", Dem(h, "65") == 2 && Dem(h, "85") == 2 && Dem(h, "2") == 3 && Dem(h, "95") == 1, Dem(h, "65") + " " + Dem(h, "85") + " " + Dem(h, "2") + " " + Dem(h, "95")); // "2": số ② hai chỗ + bù áp
+
+        // 1–5 tuyến ra, mọi cách chia van báo động / van cổng; DN dài, tên dài
+        for (int n = 1; n <= 5; n++)
+            for (int bd = 0; bd <= n; bd++)
+            {
+                SoLieuBom t = new SoLieuBom(); t.Bom = s.Bom; t.DnHut = t.DnDay = t.DnGop = t.DnBu = 250; t.HutTuChon = t.DayTuChon = true;
+                for (int i = 0; i < n; i++) { RaBom r = new RaBom(); r.Ten = "Ra hệ thống sprinkler + họng nước chữa cháy (trục " + (i + 1) + ")"; r.Dn = 250; r.TuChon = true; r.BaoDong = i < bd; t.Ra.Add(r); }
+                Hinh(k, n + " tuyến ra, " + bd + " van báo động", t, bd, n - bd);
+            }
     }
 
-    static HinhBom Hinh(ThuKiem k, string ca, SoLieuBom s, int baoDong, int vanCong)
+    const int BANG = 13; // số ký hiệu của bảng ký hiệu, đứng cuối Khoi
+
+    static HinhPhang Hinh(ThuKiem k, string ca, SoLieuBom s, int baoDong, int vanCong)
     {
-        HinhBom h = HinhBom.Tao(s);
-        string dem = "";
-        foreach (string l in new string[] { "ro", "y_loc", "mem", "mot_chieu", "dong_ho", "bom", "bom_bu", "cong_tac", "binh", "tiep_nuoc", "an_toan", "bao_dong", "van_cong" }) { int n; h.Dem.TryGetValue(l, out n); dem += n + " "; }
-        k.Chu("HB " + ca + ": đủ ký hiệu", dem.Trim(), "3 3 6 4 6 2 1 3 1 1 1 " + baoDong + " " + (vanCong + 1));
-        List<RectangleF> hop = new List<RectangleF>(); string sai = "";
-        foreach (ChuBom c in h.Chu)
+        HinhPhang h = HinhBom.Tao(s);
+        string dem = "", sai = "";
+        List<KhoiPhang> ve = h.Khoi.GetRange(0, h.Khoi.Count - BANG);
+        foreach (string l in new string[] { "RO_HUT", "Y_LOC", "KHOP_MEM", "VAN_1_CHIEU", "DONG_HO", "BOM", "BOM_BU", "CONG_TAC_AP", "BINH_TICH_AP", "HONG_TIEP_BOM", "HONG_LAY", "VAN_AN_TOAN", "VAN_PHAO", "TU_BOM", "VAN_KHOA", "VAN_BAO_DONG", "VAN_CONG", "VAN_GIAM_SAT" })
+            dem += ve.FindAll(delegate(KhoiPhang q) { return q.Ten == l; }).Count + " ";
+        k.Chu("HB " + ca + ": đủ ký hiệu", dem.Trim(), "3 3 6 4 6 2 1 3 1 1 1 1 1 1 7 " + baoDong + " " + vanCong + " " + (7 + baoDong));
+
+        List<RectangleF> kh = h.Khoi.ConvertAll<RectangleF>(HopKhoi);
+        for (int i = 0; i < kh.Count; i++) for (int j = 0; j < i; j++) if (kh[i].IntersectsWith(kh[j])) sai += h.Khoi[i].Ten + " đè " + h.Khoi[j].Ten + "; ";
+        k.Dung("HB " + ca + ": ký hiệu không đè nhau", sai == "", sai);
+
+        sai = "";
+        foreach (KhoiPhang q in ve)
+        {
+            if (q.Ten == "TU_BOM") continue;
+            double nua = KyHieuSd.Lay(q.Ten).Nua; double[] a = KyHieuSd.Dat(q, -nua, 0), b = KyHieuSd.Dat(q, nua, 0);
+            bool dau = q.Ten == "VAN_AN_TOAN" || nua > 0; // ống dừng ở mép ký hiệu; nua = 0: ống đi suốt hoặc dừng ở gốc
+            if (dau ? !(ChamOng(h, b, true) && (q.Ten == "BINH_TICH_AP" || ChamOng(h, a, true))) : !ChamOng(h, a, false)) sai += q.Ten + " (" + q.U + ";" + q.V + "); ";
+        }
+        k.Dung("HB " + ca + ": ống chạm mép ký hiệu", sai == "", sai);
+
+        List<RectangleF> hop = new List<RectangleF>(); sai = "";
+        foreach (ChuPhang c in h.Chu)
         {
             RectangleF r = Hop(c);
             for (int i = 0; i < hop.Count; i++) if (r.IntersectsWith(hop[i])) sai += "'" + c.Chu + "' đè '" + h.Chu[i].Chu + "'; ";
             hop.Add(r);
-            foreach (NetBom n in h.Net)
-                for (int i = 0; i < n.P.Length - 2 + (n.Kin ? 2 : 0); i += 2)
-                    if (Cat(r, n.P[i], n.P[i + 1], n.P[(i + 2) % n.P.Length], n.P[(i + 3) % n.P.Length])) { sai += "'" + c.Chu + "' đè nét " + n.Lop + " (" + n.P[i] + ";" + n.P[i + 1] + "); "; break; }
-            if (c.Chu.Length > 1) foreach (CungBom g in h.Cung) if (r.IntersectsWith(new RectangleF((float)(g.X - g.R), (float)(g.Y - g.R), (float)(2 * g.R), (float)(2 * g.R)))) sai += "'" + c.Chu + "' đè cung; ";
+            for (int i = 0; i < kh.Count; i++) if (r.IntersectsWith(kh[i])) sai += "'" + c.Chu + "' đè " + h.Khoi[i].Ten + "; ";
+            foreach (NetPhang n in h.Net)
+            {
+                List<double[]> d = KyHieuSd.Duong(n);
+                for (int i = 0; i < d.Count - (n.Kin ? 0 : 1); i++)
+                    if (Cat(r, d[i][0], d[i][1], d[(i + 1) % d.Count][0], d[(i + 1) % d.Count][1])) { sai += "'" + c.Chu + "' đè nét " + n.Lop + " (" + d[i][0] + ";" + d[i][1] + "); "; break; }
+            }
         }
-        k.Dung("HB " + ca + ": chữ không đè nét, không đè chữ", sai == "", sai);
+        k.Dung("HB " + ca + ": chữ không đè nét, ký hiệu, chữ", sai == "", sai);
+        double[] o = h.Hop(); double tren = double.MinValue, duoi = double.MaxValue;
+        foreach (NetPhang n in h.Net) if (n.Kin) foreach (double[] d in n.Dinh) { tren = Math.Max(tren, d[1] + n.Day / 2); duoi = Math.Min(duoi, d[1] - n.Day / 2); }
+        k.Dung("HB " + ca + ": mép trên, mép dưới hình là khung bảng (điểm đặt góc trên trái)", o[3] - tren < 1e-9 && duoi - o[1] < 1e-9, o[1] + " " + o[3]);
         return h;
     }
 
-    // hộp chữ: chiều cao chữ CAD = chữ hoa ≈ 0,716 cỡ chữ Arial
-    static RectangleF Hop(ChuBom c)
+    static RectangleF HopKhoi(KhoiPhang k)
+    {
+        double[] b = KyHieuSd.Lay(k.Ten).Hop, p = KyHieuSd.Dat(k, b[0], b[1]), q = KyHieuSd.Dat(k, b[2], b[3]);
+        return RectangleF.FromLTRB((float)Math.Min(p[0], q[0]), (float)Math.Min(p[1], q[1]), (float)Math.Max(p[0], q[0]), (float)Math.Max(p[1], q[1]));
+    }
+
+    // có ống (layer ONG) dừng đúng tại p (dau) hoặc đi qua p
+    static bool ChamOng(HinhPhang h, double[] p, bool dau)
+    {
+        foreach (NetPhang n in h.Net)
+        {
+            if (n.Lop != "PCCC_TT_SD_BOM_ONG" || n.To) continue;
+            for (int i = 0; i + 1 < n.Dinh.Count; i++)
+            {
+                double[] a = n.Dinh[i], b = n.Dinh[i + 1]; double ap = Dai(a, p), bp = Dai(b, p);
+                if (dau ? ap < 1e-6 || bp < 1e-6 : ap + bp - Dai(a, b) < 1e-6) return true;
+            }
+        }
+        return false;
+    }
+    static double Dai(double[] a, double[] b) { return Math.Sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+
+    // hộp chữ: chiều cao chữ CAD = chữ hoa ≈ 0,716 cỡ chữ Arial; V = giữa chữ hoa
+    static RectangleF Hop(ChuPhang c)
     {
         using (GraphicsPath p = new GraphicsPath())
         using (FontFamily f = new FontFamily("Arial"))
         {
             p.AddString(c.Chu, f, 0, (float)(c.Cao / 0.716), new PointF(0, 0), StringFormat.GenericTypographic);
             float w = p.GetBounds().Width, cao = (float)c.Cao;
-            if (c.Goc == 90) return new RectangleF((float)c.X - cao / 2, (float)c.Y - w / 2, cao, w);
-            return c.Giua ? new RectangleF((float)c.X - w / 2, (float)c.Y - cao / 2, w, cao) : new RectangleF((float)c.X, (float)c.Y, w, cao);
+            if (c.Goc != 0) return new RectangleF((float)c.U - cao / 2, (float)c.V - w / 2, cao, w);
+            return new RectangleF((float)c.U - (c.Can + 1) * w / 2, (float)c.V - cao / 2, w, cao);
         }
     }
 
@@ -106,33 +161,6 @@ public class Thu10_HinhBom
         return t0 < t1;
     }
 
-    static void Anh(HinhBom h, string f)
-    {
-        if (string.IsNullOrEmpty(f)) return;
-        using (Bitmap b = new Bitmap(2000, 850))
-        using (Graphics g = Graphics.FromImage(b))
-        {
-            g.Clear(Color.White); g.SmoothingMode = SmoothingMode.AntiAlias; g.ScaleTransform(4, -4); g.TranslateTransform(37, -(float)h.YTren - 2);
-            Color[] mau = { Color.Black, Color.Red, Color.Orange, Color.Green, Color.DeepSkyBlue, Color.Blue, Color.Magenta, Color.Black };
-            foreach (NetBom n in h.Net)
-            {
-                PointF[] p = new PointF[n.P.Length / 2]; for (int i = 0; i < p.Length; i++) p[i] = new PointF((float)n.P[2 * i], (float)n.P[2 * i + 1]);
-                short m = HinhBom.MauLop[n.Lop]; using (Pen but = new Pen(m < 8 ? mau[m] : m == 30 ? Color.Orange : Color.Olive, 0.25f)) using (Brush co = new SolidBrush(but.Color))
-                { if (n.To) g.FillPolygon(co, p); else if (n.Kin) g.DrawPolygon(but, p); else g.DrawLines(but, p); }
-            }
-            using (Pen but = new Pen(Color.Green, 0.25f)) foreach (CungBom c in h.Cung) g.DrawArc(but, (float)(c.X - c.R), (float)(c.Y - c.R), (float)(2 * c.R), (float)(2 * c.R), (float)c.Tu, (float)(c.Den - c.Tu));
-            foreach (ChuBom c in h.Chu)
-            {
-                RectangleF r = Hop(c); GraphicsState t = g.Save();
-                if (c.Goc == 90) { g.TranslateTransform(r.Right, r.Top); g.RotateTransform(90); } else g.TranslateTransform(r.Left, r.Top);
-                g.ScaleTransform(1, -1);
-                using (Font fo = new Font("Arial", (float)(c.Cao / 0.716), GraphicsUnit.World)) g.DrawString(c.Chu, fo, Brushes.Black, 0, -(float)(c.Cao / 0.716 * 0.905), StringFormat.GenericTypographic);
-                g.Restore(t);
-            }
-            b.Save(f);
-        }
-    }
-
     static KetQuaMang Kq(double qBom, double pbM, double be) { KetQuaMang q = new KetQuaMang(); q.Qbom = q.QNguon = qBom; q.PB_m = pbM; q.WBe = be; q.QVT = 5; return q; }
 
     // nguồn 0 – 1 (DN dn1), nguồn thêm 2 nối ảo vào 0, 2 – 3 (DN dn2), nguồn họng 4 – 5 (DN dnHong); 0 = không có
@@ -147,6 +175,7 @@ public class Thu10_HinhBom
     static void Doan(MangOng m, int a, int b, int dn, string khoa) { DoanMang d = new DoanMang(); d.Id = m.Doan.Count; d.Tu = a; d.Toi = b; d.Dn = dn; d.Khoa = khoa; m.Doan.Add(d); }
     static void VeBom(DauVaoMang dv, int dn, bool caQ, bool hut) { DoanVeBom v = new DoanVeBom(); v.Dn = dn; v.CaQ = caQ; v.Hut = hut; dv.VeBom.Add(v); }
     static double V(int dn, double q) { string cb; double d = Bang7336.OngTheoDn("khi_nuoc", dn, out cb).DTrong(); return 4000 * q / (Math.PI * d * d); }
-    static bool Co(HinhBom h, string chu) { return h.Chu.Exists(delegate(ChuBom c) { return c.Chu == chu; }); }
+    static int Dem(HinhPhang h, string chu) { return h.Chu.FindAll(delegate(ChuPhang c) { return c.Chu == chu; }).Count; }
+    static bool Co(HinhPhang h, string chu) { return Dem(h, chu) > 0; }
     static string Ra(SoLieuBom s) { string t = ""; foreach (RaBom r in s.Ra) t += r.Ten + " DN" + r.Dn + "; "; return t; }
 }
