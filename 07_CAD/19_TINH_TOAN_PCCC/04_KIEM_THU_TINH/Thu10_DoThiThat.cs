@@ -307,6 +307,9 @@ public class Thu10_DoThiThat
         k.Dung("DT ký hiệu ống đứng chỉ có ở tầng trên, nằm giữa ống ⇒ nối tại ký hiệu, cỡ của ký hiệu", d != null && d.Dn == 80 && SoTp(m, LoaiNut.DauPhun) == 6 && Co(m, "tự nối") && !Co(m, "chưa nối tầng"), Cb(m));
         // cụm rời cùng tầng: một dòng
         b = hai(1.5, 100); for (int i = 0; i < 6; i++) { b.Ong(0, 40, 5 * i, 44, 5 * i, 25, "n"); b.Dau(0, 40, 5 * i); if (i < 5) b.Dau(0, 44, 5 * i); } m = b.Mang();
-        k.Dung("DT nhiều cụm rời ⇒ một dòng: tổng, số cụm, ≤ 4 cụm lớn nhất", m.CanhBao.FindAll(delegate(string c) { return c.Contains("Phần mạng không nối nguồn"); }).Count == 1 && Co(m, "11 đầu phun trong 6 cụm") && Co(m, "2 đầu (40; 0 Tầng 1)") && Co(m, "2 đầu (40; 15 Tầng 1)") && !Co(m, "(40; 20 Tầng 1)") && m.SoThanhPhanRoi == 6, Cb(m));
+        k.Dung("DT nhiều cụm rời ⇒ một dòng: tổng, số cụm, ≤ 4 cụm lớn nhất", m.CanhBao.FindAll(delegate(string c) { return c.Contains("Phần mạng không nối nguồn"); }).Count == 1 && Co(m, "11 đầu phun trong 6 cụm") && Co(m, "2 đầu (40; 0 Tầng 1)") && Co(m, "2 đầu (40; 15 Tầng 1)") && !Co(m, "(40; 20 Tầng 1)") && m.SoThanhPhanRoi == 6 && Co(m, "(m, từ gốc tầng): nối ống"), Cb(m));
+        // đầu phun không nối ống: có toạ độ, tên tầng; tầng tên "1" đọc là "Tầng 1", tên "Tầng 2" không thành "tầng Tầng 2"
+        b = hai(1.5, 100); b.Dau(1, 50, 7); b.Dau(0, 60, 8.5); b.dq.Tang[0].Ten = "1"; b.dq.Tang[1].CaoOng = double.NaN; m = b.Mang();
+        k.Dung("DT đầu phun không nối ống ⇒ toạ độ + tên tầng", m.DauLe.Count == 2 && Co(m, "có vẽ, tại (50; 7 Tầng 2), (60; 8,5 Tầng 1) (m, từ gốc tầng)") && Co(m, "Tầng 2: chưa nhập cao độ") && !Cb(m).ToLower().Contains("tầng tầng"), Cb(m));
     }
 }

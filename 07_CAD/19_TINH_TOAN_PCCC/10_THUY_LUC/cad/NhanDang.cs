@@ -361,7 +361,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ===== nhận dạng =====
         string NguoiGan(string khoa) { string v; return NguoiDung.TryGetValue(khoa, out v) ? v : null; }
-        static bool LaDau(string nhan) { return nhan.StartsWith("dau", StringComparison.Ordinal); }
+        internal static bool LaDau(string nhan) { return nhan.StartsWith("dau", StringComparison.Ordinal); }
 
         public void Chay()
         {
@@ -396,7 +396,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Không tự nhận nhưng phải nói ra: block lạ nằm trên ống (có thể là đầu phun), nét layer lạ nối các cụm ống đang rời (có thể là ống chính).
         void BaoSot()
         {
-            const string CACH = "; đúng vậy thì mở thẻ Số quét được, chọn \"Nhận là\" rồi quét lại.";
+            const string CACH = "; đúng vậy thì mở thẻ Số quét được, chọn \"Nhận là\" rồi bấm nút Nhận và quét lại.";
             SortedDictionary<string, int[]> kh = new SortedDictionary<string, int[]>(StringComparer.OrdinalIgnoreCase); List<string> ds = new List<string>();
             foreach (KhoiNd b in Khoi)
             {
@@ -734,7 +734,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             UngVien.Sort(delegate(UngVien a, UngVien b) { int c = diem[b].CompareTo(diem[a]); return c != 0 ? c : string.CompareOrdinal(a.Khoa, b.Khoa); });
             int giu = 0; UngVien.RemoveAll(delegate(UngVien u) { return ++giu > SO_UNG_VIEN && !u.DaDung && !u.NguoiDung; });
 
-            const string CACH = "; mở thẻ Số quét được, chọn \"Nhận là\" rồi quét lại.";
+            const string CACH = "; mở thẻ Số quét được, chọn \"Nhận là\" rồi bấm nút Nhận và quét lại.";
             if (soOng == 0)
             {
                 List<string> l = new List<string>(layer.Keys); l.Sort(delegate(string a, string b) { return layer[b] != layer[a] ? layer[b].CompareTo(layer[a]) : string.CompareOrdinal(a, b); });

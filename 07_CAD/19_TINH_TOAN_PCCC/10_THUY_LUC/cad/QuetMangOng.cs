@@ -36,7 +36,7 @@ namespace TKPCCC
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
             Dictionary<ObjectId, int> bang = new Dictionary<ObjectId, int>(); // layer ⇒ màu, −1 = đóng băng
             TT_GomQuet g = new TT_GomQuet(); g.Dq = dq; g.Tr = tr; g.Bc = bc; g.Qu = qu; g.Nd = new NhanDang(qu); g.Nd.NguoiDung = PhienThuyLuc.Nhan;
-            HashSet<string> daBao = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> daBao = new HashSet<string>(StringComparer.Ordinal); HashSet<ObjectId> tat = new HashSet<ObjectId>();
             int dem = 0, soSpline = 0, soPl2d = 0;
             foreach (ObjectId id in ms)
             {
@@ -47,7 +47,7 @@ namespace TKPCCC
                 if (!bang.TryGetValue(e.LayerId, out mauLayer))
                 {
                     LayerTableRecord l = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
-                    bang[e.LayerId] = mauLayer = l.IsFrozen ? -1 : TT_Mau(l.Color, 7);
+                    bang[e.LayerId] = mauLayer = l.IsFrozen ? -1 : TT_Mau(l.Color, 7); if (l.IsOff) tat.Add(e.LayerId);
                 }
                 if (mauLayer < 0) continue;
                 string layer = e.Layer ?? "";
@@ -109,6 +109,10 @@ namespace TKPCCC
             for (int i = 0; i < g.Khoi.Count; i++) TT_DoKhoi(g, g.Khoi[i], g.Nd.Khoi[i], daBao);
             for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; TT_ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R); }
             TT_GanMui(g);
+            int ongTat = 0, dauTat = 0; SortedDictionary<string, bool> lopTat = new SortedDictionary<string, bool>(StringComparer.Ordinal);
+            for (int i = 0; i < g.Net.Count; i++) if (g.Nd.Net[i].Ong && tat.Contains(g.Net[i].E.LayerId)) { ongTat++; lopTat[g.Net[i].E.Layer] = true; }
+            for (int i = 0; i < g.Khoi.Count; i++) if (NhanDang.LaDau(g.Nd.Khoi[i].Nhan) && tat.Contains(g.Khoi[i].Br.LayerId)) { dauTat++; lopTat[g.Khoi[i].Br.Layer] = true; }
+            if (ongTat + dauTat > 0) dq.CanhBao.Add(ongTat + " nét ống, " + dauTat + " đầu phun nằm trên layer đang tắt vẫn được tính (" + string.Join(", ", new List<string>(lopTat.Keys).ToArray()) + "): không muốn tính thì đóng băng layer rồi quét lại.");
             if (!dq.Chu.Exists(delegate(ChuTho c) { return c.Loai == "k_chung"; })) dq.Chu.AddRange(g.KTrongKhoi);
             dq.UngVien = g.Nd.UngVien; dq.CanhBao.AddRange(g.Nd.CanhBao);
             int soHinh = g.Nd.Net.FindAll(delegate(NetNd n) { return n.Bo && !g.Nd.NguoiDung.ContainsKey("M:" + n.Layer + "|" + n.Mau) && !g.Nd.NguoiDung.ContainsKey("L:" + n.Layer) && NhanDang.LaKieuOng(g.Nd, n); }).Count;
