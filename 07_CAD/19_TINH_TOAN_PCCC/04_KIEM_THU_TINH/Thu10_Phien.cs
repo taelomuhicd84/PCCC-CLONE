@@ -28,6 +28,8 @@ public class Thu10_Phien
         BomChonVaDienTich(k);
         KieuSoDo(k);
         KChuThich(k);
+        CauLenhPhien(k);
+        VungVaoJson(k);
         Xoa();
     }
 
@@ -70,6 +72,32 @@ public class Thu10_Phien
         PhienThuyLuc.DatMoi(trong);
         ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, trong, null, null, loi = new List<string>());
         k.Dung("P-H quét trống: cảnh báo ống rồi tới đầu phun, vẫn hỏi nhóm nguy cơ", trong.CanhBao[0].StartsWith("Không nhận được ống") && trong.CanhBao[1].StartsWith("Không nhận được đầu phun, tủ") && Co(loi, "(TL_NHOM)"));
+    }
+
+    // câu báo của lệnh CAD: xong, huỷ, dừng giữa chừng đều có câu và báo UI; phiên đổi vì việc khác thì hết câu
+    static void CauLenhPhien(ThuKiem k)
+    {
+        Xoa(); Mo("cl.dwg"); string thay = "?"; int lan = 0; Action nghe = delegate { thay = PhienThuyLuc.CauLenh; lan++; }; PhienThuyLuc.DaDoi += nghe;
+        try
+        {
+            PhienThuyLuc.ChayLenh("PCCC_TT_NGUON", delegate { PhienThuyLuc.DatNguon(new double[] { -5, 0, 0 }, null); PhienThuyLuc.CauLenh = "Lưu ý."; PhienThuyLuc.XongLenh("Đã đặt lại nguồn."); });
+            k.Dung("P-CL lệnh xong: câu chính đứng trước lưu ý, UI nhận được", PhienThuyLuc.LenhXong && thay == "Đã đặt lại nguồn. Lưu ý." && PhienThuyLuc.CauLenh == thay, thay);
+            string nem = ""; lan = 0;
+            try { PhienThuyLuc.ChayLenh("PCCC_TT_VUNG", delegate { throw new Exception("đã huỷ, bản vẽ không đổi"); }); } catch (Exception ex) { nem = ex.Message; }
+            k.Dung("P-CL huỷ: có câu, báo UI một lần, ngoại lệ vẫn ra dòng lệnh", !PhienThuyLuc.LenhXong && thay == "PCCC_TT_VUNG: đã huỷ, bản vẽ không đổi." && lan == 1 && nem == "đã huỷ, bản vẽ không đổi", thay + " " + lan + " " + nem);
+            PhienThuyLuc.ChayLenh("PCCC_TT_SODOKG", delegate { PhienThuyLuc.CauLenh = "Lỗi: mạng ống trống"; });
+            k.Dung("P-CL dừng vì thiếu điều kiện: chưa xong, có câu", !PhienThuyLuc.LenhXong && thay == "Lỗi: mạng ống trống", thay);
+            PhienThuyLuc.Tinh(); k.Chu("P-CL việc khác đổi phiên: hết câu cũ", PhienThuyLuc.CauLenh + thay, "");
+        }
+        finally { PhienThuyLuc.DaDoi -= nghe; }
+    }
+
+    static void VungVaoJson(ThuKiem k)
+    {
+        Xoa(); Mo("vj.dwg"); KetQuaMang kq = PhienThuyLuc.Tinh(); kq.VungQ = null; kq.VungGon = null; kq.VungChuaThu = 0; kq.HTinhMax = double.NaN;
+        k.Chua("P-VJ KqJson không có vùng khác", PhienThuyLuc.KqJson(), ",\"h_tinh_max\":null,\"vung_chua_thu\":0,\"vung_q\":null,\"vung_gon\":null,");
+        KetQuaMang v = new KetQuaMang(); v.N = 9; v.Stt = 60.5; v.Qct = 12.5; v.PB = 0.25; v.Qbom = 13; kq.VungQ = v; kq.VungChuaThu = 4; kq.HTinhMax = 0.45;
+        k.Chua("P-VJ KqJson có vùng cho Q, số vùng chưa so, H tính áp lớn nhất", PhienThuyLuc.KqJson(), ",\"h_tinh_max\":0.45,\"vung_chua_thu\":4,\"vung_q\":{\"hoat_dong\":9,\"stt\":60.5,\"qct\":12.5,\"pb\":0.25,\"qbom\":13},\"vung_gon\":null,");
     }
 
     static void BomChonVaDienTich(ThuKiem k)
@@ -161,7 +189,7 @@ public class Thu10_Phien
         PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
         PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
         PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
-        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
+        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear(); PhienThuyLuc.CauLenh = ""; PhienThuyLuc.LenhXong = false;
     }
 
     // 2 tầng (sàn 0 và 3,6, tim ống 0): tầng 1 ống nguồn + ống đứng OD1 DN50; tầng 2 nhánh 2 × 3 đầu

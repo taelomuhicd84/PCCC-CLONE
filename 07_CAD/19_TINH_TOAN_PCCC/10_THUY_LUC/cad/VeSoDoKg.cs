@@ -17,17 +17,17 @@ namespace TKPCCC
     public partial class Lenh
     {
         [CommandMethod("PCCC_TT_SODOKG")]
-        public void TT_LenhSoDo() { Chay(TT_SoDo); }
+        public void TT_LenhSoDo() { TT_ChayTl("PCCC_TT_SODOKG", TT_SoDo); }
 
         static void TT_SoDo()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             if (!TT_KiemPhien(doc)) return;
             Editor ed = doc.Editor; Database db = doc.Database;
-            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { ed.WriteMessage("\n[TKPCCC] Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
+            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { TT_BaoTl(ed, "Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
             KetQuaMang kq = PhienThuyLuc.KetQua;
             bool coKq = kq != null && kq.Loi.Count == 0;
-            if (!coKq) ed.WriteMessage("\n[TKPCCC] Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
+            if (!coKq) TT_BaoTl(ed, "Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
             PhepChieu pc = PhienThuyLuc.PhepChieuSoDo();
             double dz = PhienThuyLuc.DzTang(pc);
             string pa = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
@@ -66,6 +66,7 @@ namespace TKPCCC
             foreach (NutMang n in PhienThuyLuc.Mang.Nut) if (n.Nhan != "") nut++;
             if (coKq) { HashSet<int> d = new HashSet<int>(); foreach (KqDoan k in kq.Doan) if (k.Doan >= 0) d.Add(k.Doan); doan = d.Count; }
             TT_In(ed, "SODO", "ve=" + (ve + soBang) + " xoa=" + xoa + " nut=" + nut + " doan=" + doan + " bang=" + soBang + " pa=" + pa);
+            PhienThuyLuc.XongLenh("Đã vẽ sơ đồ không gian" + (soBang > 0 ? " và " + soBang + " bảng" : "") + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
         }
 
         /// Hình phẳng (m) ⇒ Line / Polyline / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.

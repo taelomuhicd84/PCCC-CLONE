@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); VungKhac(k); ApTheoBomChon(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -206,6 +206,65 @@ public class Thu10_TrinhBay
         KetQuaMang kq = GiaiMang.Giai(m, dv); TrinhBayTl.DatTenNut(m, kq); TrinhBayTl.DienSo(kq, m, dv, null);
         k.Chu("TB cạnh ảo không in", Cot(Bang(kq, 1), 1, " "), "1-2 2-3 3-4 4-A A-B B-C C-D D-E E-F");
         k.Chu("TB cạnh ảo không ở bảng ĐOẠN", kq.So.Bang.Find(delegate(BangKq b) { return b.Ten == "ĐOẠN"; }).Hang.Count.ToString(), kq.Doan.FindAll(delegate(KqDoan d) { return d.VeBom || m.Doan[d.Doan].Khoa != MangOng.KHOA_NGUON_AO; }).Count.ToString()); // bộ giải có thể đã bỏ sẵn dòng cạnh ảo
+    }
+
+    static BuocTinh Buoc(KetQuaMang kq, string dau) { return kq.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten.StartsWith(dau); }); }
+    static PhepKiem Kiem(KetQuaMang kq, string ma) { return kq.So.Kiem.Find(delegate(PhepKiem x) { return x.Ten.StartsWith(ma + " "); }); }
+
+    // vùng cho Q khác vùng cho PB, vùng gọn, vùng chưa so: các trường điền tay, không chờ bộ giải
+    static void VungKhac(ThuKiem k)
+    {
+        DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; MangOng m;
+        DauVaoMang dv = Dv(); dv.Hong = Hong(false); dv.Hong.QThem = 1; dv.QNgoai = 10; dv.HBomChon = 60; Tu(q, 0, 0.5);
+        KetQuaMang kq = Tinh(q, dv, out m); kq.VungQ = null; kq.VungGon = null; kq.VungChuaThu = 0; TrinhBayTl.DienSo(kq, m, dv, null);
+        k.Dung("TB một vùng: không có K20, K21", Kiem(kq, "K20") == null && Kiem(kq, "K21") == null);
+        k.Dung("TB một vùng: bước Q bơm không nói vùng khác", !Buoc(kq, "Lưu lượng bơm").ThaySo.Contains("lấy theo vùng"), Buoc(kq, "Lưu lượng bơm").ThaySo);
+
+        // 30 + 5,2 = 35,2 > 10 + 5 ⇒ + 1 + 10 = 46,2 l/s; bể: 3,6·36,2 + 3,6·3·10 = 238,32 m³
+        KetQuaMang v = new KetQuaMang(); v.N = 17; v.Stt = 81.5; v.Qct = 30; v.Qyc = 10; v.QVT = 5.2; v.PB = 0.3; v.Qbom = 46.2; v.NhanhQbom = "Q_CT + QVT";
+        kq.VungQ = v; kq.Qbom = 46.2; kq.WBe = 238.32; TrinhBayTl.DienSo(kq, m, dv, null);
+        BuocTinh b = Buoc(kq, "Lưu lượng bơm"); string ts = b.ThaySo;
+        k.Chua("TB vùng cho Q: thay số của vùng đó, cộng ra Qbom", ts, "max(30,000 + 5,200; 10,000 + 5,000) + 1,000 + 10,000 = 46,200"); k.Chu("TB vùng cho Q: kết quả bước", b.KetQua, "46,200");
+        k.Chua("TB vùng cho Q: nêu số đầu, Stt, Q_CT", ts, "17 đầu phun, Stt = 81,50 m², Q_CT = 30,000 l/s"); k.Chua("TB vùng cho Q: nêu cả vùng cho cột áp", ts, "cột áp PB lấy theo vùng " + kq.N + " đầu phun");
+        k.Dung("TB vùng cho Q: đủ số thì không còn câu dự phòng", !ts.Contains("bơm lấy Qbom lớn hơn"), ts);
+        k.Chua("TB vùng cho Q: bước bể nêu vùng", Buoc(kq, "Thể tích").ThaySo, "Qbom của vùng tính 17 đầu phun");
+        BangKq r = Bang(kq, 2), be = Bang(kq, 3); k.Chu("TB vùng cho Q: Qtt, QBmin, QB cùng một vùng", Gia(r, "Qtt") + " " + Gia(r, "QBmin") + " " + Gia(r, "QB"), "35,200 15,000 46,200");
+        k.Chua("TB vùng cho Q: bảng chọn bơm nêu vùng", Het(r), "17 đầu phun, Stt = 81,50 m²"); k.Dung("TB vùng cho Q: hồ sơ không ô rỗng / mã nội bộ", Sach(kq));
+        double tong = 0; foreach (string[] h in be.Hang) if (h[0].StartsWith("I")) tong += So(h[3]); k.SoTuyetDoi("TB vùng cho Q: các dòng bể cộng ra W", tong, 238.32, 0.02); k.Chua("TB vùng cho Q: dòng sprinkler của vùng đó", Het(be), "Sprinkler (vùng tính 17 đầu phun)|30,00|");
+        k.Chua("TB vùng cho Q: bảng TỔNG", Het(kq.So.Bang.Find(delegate(BangKq x) { return x.Ten == "TỔNG"; })), "phương án khác (17 đầu phun");
+        v.Qct = 3; v.Qbom = 26; kq.Qbom = 26; v.NhanhQbom = "Q_yc + QHmin"; kq.NhanhQbom = "Q_CT + QVT"; TrinhBayTl.DienSo(kq, m, dv, null);
+        k.Chua("TB vùng cho Q thắng ở Q_yc + QHmin: bể lấy họng theo QHmin của vùng đó", Het(Bang(kq, 3)), "Họng nước trong nhà|6,00|");
+
+        KetQuaMang g = new KetQuaMang(); g.N = 11; g.Stt = 62; g.Qct = 15; g.PB = kq.PB + 0.05; g.Qbom = 27.5; kq.VungGon = g; TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K20");
+        k.Dung("TB K20 vùng gọn: cảnh báo, nêu PB, Qbom hai vùng, chỉ để đối chiếu", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("PB " + SoVn.Viet(g.PB, 4)) && p.GiaTri.Contains("Qbom 27,500") && p.GiaTri.Contains("PB " + SoVn.Viet(kq.PB, 4)) && p.GiaTri.Contains("Qbom 26,000") && p.GiaTri.Contains("Chỉ để đối chiếu"), p == null ? "không có" : p.GiaTri);
+        k.Chu("TB K20: cột áp bơm trong hồ sơ không đổi", Gia(Bang(kq, 2), "P_B"), SoVn.Viet(kq.PB, 4));
+        kq.VungChuaThu = 35; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K21");
+        k.Dung("TB K21 còn vùng chưa so: KHÔNG ĐẠT, nêu số vùng và việc làm", p != null && p.Muc == MucDat.KhongDat && p.GiaTri.Contains("còn 35 vùng") && p.GiaTri.Contains("đa giác") && kq.So.KetLuan() == MucDat.KhongDat, p == null ? "không có" : p.GiaTri);
+    }
+
+    // áp lớn nhất theo H bơm chọn: các số điền tay như hợp đồng của KetQuaMang.HTinhMax
+    static void ApTheoBomChon(ThuKiem k)
+    {
+        DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); Tu(q, 0, 0.5); q.Nguon = new double[] { 0, 0, 0 }; MangOng m; DauVaoMang dv = Dv(); dv.Hong = Hong(false); dv.HBomChon = 120;
+        KetQuaMang kq = Tinh(q, dv, out m); NutMang tu = m.Nut.Find(delegate(NutMang n) { return n.Loai == LoaiNut.Hong; }), dau = m.Nut.Find(delegate(NutMang n) { return n.Loai == LoaiNut.DauPhun; });
+        Action<double> dat = delegate(double h)
+        {
+            kq.HTinhMax = h; double p = (double.IsNaN(h) ? kq.PB : h) + kq.PH; kq.ApTuMax = p - (tu.Z - dv.ZBom) / 100; kq.ApDauMax = p - (dau.ZDau - dv.ZBom) / 100; kq.ApBoDieuKhien = p;
+            kq.DsTuVuot = new List<string>(); if (kq.ApTuMax > 0.4) kq.DsTuVuot.Add(tu.Handle + ": " + SoVn.Viet(kq.ApTuMax, 4) + " MPa"); kq.DsDauVuot = new List<string>(); if (kq.ApDauMax > 1) kq.DsDauVuot.Add(dau.Handle + ": " + SoVn.Viet(kq.ApDauMax, 4) + " MPa");
+            TrinhBayTl.DienSo(kq, m, dv, null);
+        };
+        dat(1.2); BuocTinh b = Buoc(kq, "Cận trên áp"); string cau = "theo H bơm chọn = 120 m, lớn hơn PB = " + SoVn.Viet(kq.PB, 4) + " MPa", thieu = "";
+        k.Chua("TB P_max: P_bơm = max(PB; H bơm chọn)", b.ThaySo, "P_bơm = max(" + SoVn.Viet(kq.PB, 4) + "; 120/100) = 1,2000 (H người thiết kế chọn)");
+        k.Chua("TB P_max: thay số tủ theo P_bơm", b.ThaySo, tu.Handle + " z_e = " + SoVn.VietGon(tu.Z, 3) + ": 1,2000 + "); k.Dung("TB P_max: tìm ra đầu, tủ", !b.ThaySo.Contains("—"), b.ThaySo);
+        foreach (string ma in new string[] { "K6b", "K8", "K10", "K17" }) { PhepKiem p = Kiem(kq, ma); if (p == null || !p.GiaTri.Contains(cau) || p.Muc == MucDat.Dat) thieu += ma + " "; }
+        k.Chu("TB K6b, K8, K10, K17 nói rõ theo H bơm chọn", thieu, "");
+        BangKq t = kq.So.Bang.Find(delegate(BangKq x) { return x.Ten == "TỔNG"; }); foreach (string[] h in t.Hang) if ((h[1] == "P_max" || h[1] == "P_BĐK") && !h[4].Contains(cau)) thieu += h[1] + " "; k.Chu("TB bảng TỔNG: P_BĐK, P_max nói rõ theo H bơm chọn", thieu, "");
+        k.Chu("TB PB giữ nguyên", Gia(t, "PB") + " " + Gia(Bang(kq, 2), "P_B"), SoVn.Viet(kq.PB, 4) + " " + SoVn.Viet(kq.PB, 4));
+        foreach (double h in new double[] { double.NaN, kq.PB })
+        {
+            dat(h); b = Buoc(kq, "Cận trên áp"); string het = b.ThaySo + Kiem(kq, "K6b").GiaTri + Kiem(kq, "K8").GiaTri + Kiem(kq, "K10").GiaTri + Kiem(kq, "K17").GiaTri + Het(kq.So.Bang.Find(delegate(BangKq x) { return x.Ten == "TỔNG"; }));
+            k.Dung("TB HTinhMax " + (double.IsNaN(h) ? "trống" : "= PB") + ": số theo PB, không nói H bơm chọn", !het.Contains("theo H bơm chọn") && !het.Contains("NaN") && !b.ThaySo.Contains("—") && b.ThaySo.Contains(" = " + SoVn.Viet(kq.PB, 4)), het);
+        }
     }
 
     static void Html(ThuKiem k)

@@ -45,8 +45,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly Dictionary<DataGridViewCell, string> oSai = new Dictionary<DataGridViewCell, string>(); // ô đỏ đang chờ sửa ⇒ lời báo; còn ô đỏ thì không Quét, không Tính
         List<ThamSo> dsDangNap;
         bool dangNap, choLamMoi, daNghe;
-        bool choY; // thongBao là việc cần chú ý (lệnh bị huỷ): tô nền dòng trạng thái một lần
-        string thongBao = "";
+        string _thongBao = "";
+        /// Câu ở cuối dòng trạng thái. Ghi câu mới = người dùng vừa làm việc khác ⇒ câu báo của lệnh trước (PhienThuyLuc.CauLenh) hết hiện.
+        string thongBao { get { return _thongBao; } set { _thongBao = value; PhienThuyLuc.CauLenh = ""; } }
 
         public TrangThuyLuc()
         {
@@ -373,7 +374,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             if (g.IsCurrentCellInEditMode) g.CancelEdit();
             foreach (DataGridViewCell o in new List<DataGridViewCell>(oSai.Keys))
-                if (o.DataGridView == g) { thongBao = oSai[o] + " — đã bỏ, dùng số cũ."; oSai.Remove(o); }
+                if (o.DataGridView == g) { _thongBao = oSai[o] + " — đã bỏ, dùng số cũ."; oSai.Remove(o); }
             g.Rows.Clear();
         }
 
@@ -410,6 +411,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void PhienDoi()
         {
+            if (PhienThuyLuc.CauLenh != "") _thongBao = ""; // lệnh vừa kết thúc: câu của việc trước đó hết hiện
             if (IsDisposed || !IsHandleCreated || choLamMoi) return;
             choLamMoi = true;
             BeginInvoke((MethodInvoker)delegate
@@ -510,10 +512,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (BanVeKhac()) sb.Append("PHIÊN THUỘC BẢN VẼ KHÁC (" + PhienThuyLuc.BanVe + "): quét lại.  ");
             if (quetLai) sb.Append("Bảng tầng đã đổi khung / gốc / số tầng: quét lại.  ");
             if (coQuet) sb.Append(TomTatQuet()).Append("  ");
+            string cauLenh = PhienThuyLuc.CauLenh ?? "";
+            if (cauLenh.Length > 0) sb.Append(cauLenh).Append("  ");
             if (thongBao.Length > 0) sb.Append(thongBao);
             trangThai.Text = sb.ToString().Trim();
-            ToNen(trangThai, !duCao || BanVeKhac() || quetLai || choY ? NEN_CAM : Color.Empty);
-            choY = false;
+            ToNen(trangThai, !duCao || BanVeKhac() || quetLai || (cauLenh.Length > 0 && !PhienThuyLuc.LenhXong) ? NEN_CAM : Color.Empty);
         }
 
         // ----- Tầng -----
@@ -591,7 +594,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void ChonTang(int i)
         {
             PhienThuyLuc.TangDangChon = i;
-            GuiLenh("PCCC_TT_TANG", true, null, BaoHuy);
+            GuiLenh("PCCC_TT_TANG", true, null, null);
         }
 
         // ----- Quét, Tính, Vẽ, Thuyết minh, Nguồn / Vùng -----
@@ -612,7 +615,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             GuiLenh("PCCC_TT_THUYLUC", false, delegate { the.SelectedTab = tQuet; }, delegate
             {
                 PhienThuyLuc.TuHopThoai = false;
-                MessageBox.Show("Chưa quét được: lệnh bị huỷ hoặc báo lỗi, đọc dòng lệnh AutoCAD (phím F2). Số liệu cũ giữ nguyên.", "TKPCCC — Thủy lực");
+                MessageBox.Show("Chưa quét được, số liệu cũ giữ nguyên.\n\n" + PhienThuyLuc.CauLenh + "\n\nChi tiết ở dòng lệnh AutoCAD (phím F2).", "TKPCCC — Thủy lực");
             });
         }
 
@@ -641,33 +644,29 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         /// Gửi lệnh, xong thì nạp lại trang. cat = lệnh chờ bấm điểm: cất cửa sổ (che gần hết bản vẽ) tới lúc lệnh xong hoặc huỷ.
-        /// Phiên không đổi gì (Esc, lệnh báo lỗi) ⇒ khongDoi thay cho xong; số liệu cũ còn nguyên.
-        void GuiLenh(string lenh, bool cat, Action xong, Action khongDoi)
+        /// Lệnh không làm xong (Esc, báo lỗi) ⇒ khongXong thay cho xong; số liệu cũ còn nguyên, dòng trạng thái nói vì sao (PhienThuyLuc.CauLenh).
+        void GuiLenh(string lenh, bool cat, Action xong, Action khongXong)
         {
             if (AcApp.DocumentManager.MdiActiveDocument == null) { MessageBox.Show("Chưa mở bản vẽ nào trong AutoCAD.", "TKPCCC — Thủy lực"); return; }
             Form f = cat ? FindForm() : null;
-            bool doi = false;
-            Action nghe = delegate { doi = true; };
-            PhienThuyLuc.DaDoi += nghe;
+            thongBao = ""; PhienThuyLuc.LenhXong = false;
             if (f != null) f.Hide();
             GiaoDien.GuiLenh(lenh + " ", lenh, delegate
             {
-                PhienThuyLuc.DaDoi -= nghe;
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (IsDisposed) return;
-                thongBao = "";
+                bool ok = PhienThuyLuc.LenhXong;
+                if (!ok && PhienThuyLuc.CauLenh == "") PhienThuyLuc.CauLenh = "Chưa đổi gì (lệnh bị huỷ): số liệu cũ giữ nguyên."; // Esc trước khi lệnh kịp chạy
                 MoLai();
-                Action sau = doi ? xong : khongDoi;
+                Action sau = ok ? xong : khongXong;
                 if (sau != null) sau();
             });
         }
 
-        void BaoHuy() { thongBao = "Chưa đổi gì (lệnh bị huỷ): số liệu cũ giữ nguyên."; choY = true; CapNhatNut(); }
-
         void GuiLenhCanQuet(string lenh)
         {
             if (!CanPhien(lenh == "PCCC_TT_NGUON" ? "đổi nguồn" : "đổi vùng tính")) return;
-            GuiLenh(lenh, true, null, BaoHuy);
+            GuiLenh(lenh, true, null, null);
         }
 
         void Tinh()
@@ -697,6 +696,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!CoKetQua("lập thuyết minh")) return;
             BanVeKhac(); // bản vẽ vừa lưu tên khác: thuyết minh ghi tên mới, vào thư mục mới
             string f = PhienThuyLuc.GhiThuyetMinh(null);
+            thongBao = ""; CapNhatNut();
             try { Process.Start(f); }
             catch (Exception ex) { MessageBox.Show("Đã ghi " + f + " nhưng không mở được trình duyệt: " + ex.Message, "TKPCCC — Thuyết minh"); }
         }
@@ -835,7 +835,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> ds = PhienThuyLuc.DsThamSo;
             if (ds == null) return;
-            if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
+            thongBao = PhienThuyLuc.KetQua != null ? "Tham số đã đổi: bấm Tính để cập nhật kết quả." : "";
             ThamSoTl.CapNhatTraBang(ds);
             luoiTs.LamMoi();
             if (ts != null && ts.Ma == "TL_LOAI_ONG")
@@ -1115,7 +1115,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (k < 0 || k >= ds.Count) return;
             PhienThuyLuc.HangOng[ds[k].Dn] = ds[k];
             gOng.Rows[e.RowIndex].Cells[2].Value = SoVn.VietGon(ds[k].DTrong(), 2);
-            if (PhienThuyLuc.KetQua != null) { thongBao = "Đổi hàng ống B.2: bấm Tính để cập nhật kết quả."; CapNhatNut(); }
+            thongBao = PhienThuyLuc.KetQua != null ? "Đổi hàng ống B.2: bấm Tính để cập nhật kết quả." : ""; CapNhatNut();
         }
 
         // ----- Về bơm -----
