@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
-    // Mục 4.5: vùng tính — thứ tự C07 (TuDong), đầu trong đa giác, diện tích hợp ô, bao lồi để vẽ, bước đầu, khoảng cách đường ống.
+    // Mục 4.5: vùng tính — thứ tự C07 (TuDong), thứ tự gần dần của vùng gọn, đầu trong đa giác, diện tích hợp ô, bao lồi để vẽ, bước đầu, khoảng cách đường ống.
     public static class VungTinh
     {
         // Thứ tự lấy đầu theo C07: đi từ h0 về nút gốc; tại mỗi chỗ rẽ của đường, MỌI đầu rẽ ra (mọi nhánh / phía của hàng) gộp một nhóm,
@@ -40,9 +40,30 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (s == 0) s = Tron(dist[a]).CompareTo(Tron(dist[b]));   // dist đo từ gốc: cùng chỗ rẽ thì hơn kém nhau đúng bằng chiều dài nhánh. Hai phía chữ T dài bằng nhau: không để nhiễu số thực (chiều vẽ) quyết định
                 return s != 0 ? s : Bac(can[b]).CompareTo(Bac(can[a]));
             };
-            kq.Sort(delegate(int a, int b) { int s = soSanh(a, b); return s != 0 ? s : a.CompareTo(b); });
-            if (nhom != null) for (int i = 0; i < kq.Count; i++) nhom.Add(i > 0 && soSanh(kq[nhom[i - 1]], kq[i]) == 0 ? nhom[i - 1] : i);
+            Xep(kq, soSanh, nhom);
             return kq;
+        }
+
+        // Thứ tự lấy đầu của vùng GỌN (đối chiếu K20): gần h0 trước, đo thẳng trên mặt bằng. Cách đều thì đầu có đường ống về nguồn dài hơn, rồi ống nhỏ hơn trước
+        // (bất lợi hơn, và không theo cách vẽ); vẫn hoà ⇒ cùng nhóm, như ThuTuC07. dist, can: từ nguồn
+        internal static List<int> ThuTuGan(MangOng m, int h0, List<int> ungVien, double[] dist, double[] can, List<int> nhom)
+        {
+            List<int> kq = new List<int>(ungVien); NutMang g = m.Nut[h0];
+            Func<int, double> xa = delegate(int h) { return Tron(Math.Sqrt(Sq(m.Nut[h].X - g.X) + Sq(m.Nut[h].Y - g.Y))); };
+            Xep(kq, delegate(int a, int b)
+            {
+                if (a == h0 || b == h0) return a == b ? 0 : a == h0 ? -1 : 1;
+                int s = xa(a).CompareTo(xa(b));
+                if (s == 0) s = Tron(dist[b]).CompareTo(Tron(dist[a]));
+                return s != 0 ? s : Bac(can[b]).CompareTo(Bac(can[a]));
+            }, nhom);
+            return kq;
+        }
+
+        static void Xep(List<int> ds, Comparison<int> soSanh, List<int> nhom)
+        {
+            ds.Sort(delegate(int a, int b) { int s = soSanh(a, b); return s != 0 ? s : a.CompareTo(b); });
+            if (nhom != null) for (int i = 0; i < ds.Count; i++) nhom.Add(i > 0 && soSanh(ds[nhom[i - 1]], ds[i]) == 0 ? nhom[i - 1] : i);
         }
 
         // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật
@@ -384,7 +405,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     for (int t = 0; t < 2; t++)
                     {
                         if (double.IsInfinity(gan[t])) continue;
-                        if (dai == null) { if (gan[t] <= 2 * TriSoTl.BUOC_MAC_DINH && gan[t] <= Math.Max(1.5 * gan[1 - t], 1.5 * TriSoTl.BUOC_MAC_DINH)) kq.Add(gan[t]); continue; }
+                        if (dai == null) { if (gan[t] - TriSoTl.HOA <= Math.Min(2 * TriSoTl.BUOC_MAC_DINH, Math.Max(1.5 * gan[1 - t], 1.5 * TriSoTl.BUOC_MAC_DINH))) kq.Add(gan[t]); continue; }
                         int r1 = Goc(me, (int)a[5]), r2 = Goc(me, kia[t]);
                         if (!daKe.Add(Math.Min(r1, r2) + " " + Math.Max(r1, r2) + " " + Math.Round(gan[t], 1))) continue;
                         kq.Add(gan[t]); dai.Add(new string[] { m.Nut[(int)a[5]].Handle, m.Nut[kia[t]].Handle });
