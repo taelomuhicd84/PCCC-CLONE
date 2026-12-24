@@ -42,12 +42,17 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
 - **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc đúng `PCCC_ONG`; layer khác thì tên phải có một TỪ TRỌN ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON).
   Xét trước: tên có từ GIO, DUCT, THAI, XA, DIEN, CAP, LUON, THOAT, TT, SODO (`quet.layer_ong_bo`) ⇒ không phải ống. `PCCC_ONG_<chữ khác DN>` (vd `PCCC_ONG_SPK` của bản vẽ cũ) cũng không
   phải ống ⇒ CẢNH BÁO kèm số nét bị bỏ. Đọc Line, Polyline, Arc (cung tính theo độ dài cung).
-- **DN** ưu tiên: sửa tay ở thẻ **Đoạn ống** (giữ khi quét lại cùng bản vẽ; xoá trống = trả DN của bản vẽ) > XData `dn` (`PCCC_TT_GAN` Dn; gán sau thì bỏ số đang sửa tay của đoạn đó) > tên layer
+- **DN** ưu tiên: sửa tay ở thẻ **Đoạn ống** (chỉ đổi đoạn đó: các đoạn khác giữ cỡ của bản vẽ, trừ đoạn bản vẽ để thiếu cỡ thì lấy theo số vừa nhập; giữ khi quét lại cùng bản vẽ; xoá trống = trả DN của bản vẽ) > XData `dn` (`PCCC_TT_GAN` Dn; gán sau thì bỏ số đang sửa tay của đoạn đó) > tên layer
   hoặc chữ "DN50" cạnh ống (chữ khác layer thì theo chữ + CẢNH BÁO; riêng chữ lẻ lệch layer từ 2 cấp thì giữ layer + CẢNH BÁO) > lan từ ống nối tiếp > Thiếu.
-  - Chữ nhận cho ống song song với nó, gần nhất. Cách ống tới 0,6 m (`TL_DS_CHU_DN`): nhận. Tới 0,95 m: chỉ nhận khi quanh chữ không có ống song song khác hợp cỡ. Tới 1,5 m: thêm điều kiện chữ đúng bằng
-    cỡ layer của ống. Đổi `TL_DS_CHU_DN` thì hai ngưỡng xa đổi theo cùng tỉ lệ, tối đa 5 m. Chữ nằm đúng giữa hai ống: không dùng + CẢNH BÁO.
-  - Cỡ đọc từ chữ lan dọc dãy ống cùng kiểu nét (layer, màu, bề rộng): qua co, qua nhánh rẽ, tê và đầu phun khi ống đi thẳng. Dừng ở đoạn đã có chữ, XData hoặc số sửa tay; ở nút có nhánh rẽ cỡ lớn hơn;
-    khi đổi kiểu nét; ở góc sang nhánh cuối có nhánh song song ghi cỡ khác. Cách đều hai chữ khác cỡ ⇒ tạm lấy cỡ nhỏ + CẢNH BÁO. Đoạn vẫn chưa có DN thì lấy theo ống nối tiếp dù khác kiểu nét.
+  - Chữ nhận cho ống song song với nó, gần nhất (cỡ layer của ống lệch chữ mỗi cấp thì tính như xa thêm 0,3 m). Cách ống tới 0,6 m (`TL_DS_CHU_DN`): nhận. Tới 0,95 m: chỉ nhận khi quanh chữ không có ống song song khác hợp cỡ. Tới 1,5 m: thêm điều kiện chữ đúng bằng
+    cỡ layer của ống. Đổi `TL_DS_CHU_DN` thì hai ngưỡng xa đổi theo cùng tỉ lệ, tối đa 5 m.
+    Chữ sát hơn và hợp cỡ hơn với ống của hệ khác (hoặc nét đã chọn bỏ) so với ống của mạng: là chữ của ống đó, không dùng + CẢNH BÁO; cách đều cũng vậy. Nét nằm trùng ngay trên ống của mạng thì không tính.
+    Chữ cách đều nhiều ống của mạng: loại ống mà dãy của nó đã có chữ khác cỡ. Còn đúng một ống thì lấy cho ống đó, kèm CẢNH BÁO nếu ống bị loại ghi cỡ lớn hơn. Còn lại (không còn ống nào, còn từ hai ống,
+    hoặc chữ lớn hơn cỡ đã ghi ở ống bị loại) thì không dùng + CẢNH BÁO. Chữ nhỏ kẹp giữa hai quãng lớn hơn từ 2 cấp của cùng một ống: coi là chữ của ống khác, bỏ + CẢNH BÁO.
+  - Cỡ đọc từ chữ lan dọc dãy ống cùng kiểu nét (layer, màu, bề rộng): qua co, qua nhánh rẽ, tê và đầu phun khi ống đi thẳng. Dừng ở đoạn đã có chữ hoặc XData; ở nút có nhánh rẽ cỡ lớn hơn;
+    khi đổi kiểu nét; ở góc sang nhánh cuối có nhánh song song ghi cỡ nhỏ hơn (không có nhánh nào để so thì vẫn lan + CẢNH BÁO).
+    Cỡ ghi ở nhánh cuối không lan ngược qua góc khi ống chính, hoặc ống song song cùng kiểu nét với nó, đã ghi cỡ lớn hơn; ống chính vẽ chung polyline với nhánh mà không ghi cỡ thì vẫn lan + CẢNH BÁO.
+    Cách đều hai chữ khác cỡ ⇒ tạm lấy cỡ nhỏ + CẢNH BÁO. Đoạn vẫn chưa có DN thì lấy theo ống nối tiếp dù khác kiểu nét, rồi theo cỡ của quá nửa số ống cùng kiểu nét + CẢNH BÁO.
     Cỡ do lan là ĐOÁN (tô cam ở thẻ Đoạn ống): kiểm lại, nhất là ống sau tê.
 - **Đầu phun**: block mã `SPR_DAU_*` của thư viện TKPCCC, hoặc tên block có SPRINKLER / SPRINKLE / DAU PHUN / DAUPHUN / SPR.
 - **K đầu phun** (người dùng chốt 18/12: "K lấy theo block (thuộc tính) HOẶC ghi chú; không có thì mặc định K 5,6 + cảnh báo"), thứ tự ưu tiên:
@@ -76,7 +81,10 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   LUÔN là cao độ SO VỚI SÀN tầng. Z thật của đối tượng (Position.Z / toạ độ đỉnh) mặc định cũng so với sàn; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối
   (chỉ áp cho Z thật, không áp cho XData `z`; plugin cảnh báo khi Z thật ≥ 0,5 chiều cao tầng mà chưa đổi, cho cả ống và đầu phun).
 - **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
-- **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng; không có ⇒ một đầu ống hở của mạng có nhiều đầu phun nhất, xét lần lượt: (1) gần chữ chỉ chỗ bơm cấp vào (≤ 10 m); (2) có ký hiệu ống đứng chắc chắn (cách ≤ 5 m đường ống); (3) cỡ ống lớn nhất; (4) có ký hiệu ống đứng do máy đoán, chỉ để phân xử giữa các đầu cùng cỡ; (5) chỗ thấp hơn. Đầu hở có ký hiệu do máy đoán mà không được chọn vì đầu khác cỡ lớn hơn hoặc rõ hơn ⇒ CẢNH BÁO kèm toạ độ. Đầu của họng tiếp nước xe chữa cháy không lấy làm nguồn. Nhiều chỗ như nhau ⇒ tạm lấy một chỗ + CẢNH BÁO, chọn lại bằng **Nguồn…** (van báo động và công tắc dòng chảy cách nhau ≤ 3 m tính là một chỗ). Nhiều cụm trên cùng mạng: van báo động trước công tắc dòng chảy (công tắc đặt sau van, lấy nó làm nguồn thì sót đoạn ống từ van tới nó), rồi chỗ thấp hơn. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
+- **Nguồn sprinkler** = cụm van (`SPR_VAN_BD`, `SPR_CTDC`) chạm mạng; không có ⇒ một đầu ống hở của mạng có nhiều đầu phun nhất, xét lần lượt: (1) gần chữ chỉ chỗ bơm cấp vào (≤ 10 m); (2) có ký hiệu ống đứng chắc chắn (cách ≤ 5 m đường ống); (3) cỡ ống lớn nhất theo bản vẽ (số DN sửa tay không dời nguồn; chỗ bản vẽ không cho biết cỡ mới theo số nhập); (4) có ký hiệu ống đứng do máy đoán, chỉ để phân xử giữa các đầu cùng cỡ, và cỡ tại đầu đó không phải cỡ đoán; (5) chỗ thấp hơn.
+  Khi có ký hiệu do máy đoán, trong các đầu cùng cỡ thì đuôi ống vẽ dư (đầu hở không ký hiệu, cách tê hoặc đầu phun ≤ 0,5 m ống) xếp sau cùng.
+  CẢNH BÁO kèm toạ độ khi bỏ một đầu hở: đầu có ký hiệu do máy đoán mà đầu khác cỡ lớn hơn hoặc rõ hơn (nguồn có ký hiệu chắc chắn thì không báo); đuôi ống vẽ dư nhường cho ký hiệu do máy đoán; đầu của họng tiếp nước xe chữa cháy (chỉ còn đầu này thì tạm lấy).
+  Đúng hai đầu như nhau, cùng có ký hiệu chắc chắn hoặc chạy sát song song (≤ 1 m) ⇒ lấy cả hai làm hai trục cấp + CẢNH BÁO. Còn lại nhiều chỗ như nhau ⇒ tạm lấy một chỗ + CẢNH BÁO, chọn lại bằng **Nguồn…** (van báo động và công tắc dòng chảy cách nhau ≤ 3 m tính là một chỗ). Nhiều cụm trên cùng mạng: van báo động trước công tắc dòng chảy (công tắc đặt sau van, lấy nó làm nguồn thì sót đoạn ống từ van tới nó), rồi chỗ thấp hơn. **Nguồn mạch họng riêng**: hỏi riêng (chỉ dùng cho
   tủ ở phần mạng không nối nguồn sprinkler). Mạch không nối tới nguồn họng đã bấm (vẽ hở ống, bấm lệch), hoặc nhiều mạch rời nhau mà chưa bấm nguồn, thì plugin lấy nguồn ở đầu ống hở của mạch đó
   và CẢNH BÁO kèm toạ độ: đoạn từ chỗ hở về bơm không được tính nên PB thấp hơn thật, phải nối lại ống hoặc chọn lại nguồn.
 - **Ống nối ngoài bản vẽ** (ống góp, trục từ trạm bơm, ống hút): nhập ở thẻ **Về bơm** (DN, L, cả Q, hút) + `TL_VE_BOM_SO_TRUC` ("đếm số trục, không đoán" [KBT:24]).
@@ -251,7 +259,13 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 ### Bước 2 — Vùng tính, Stt, n, Ω, q1, Q yêu cầu
 - Ứng viên = đầu phun nối nguồn, cùng tầng với đầu khởi đầu h0. Bước đầu: `a_n` = trung vị bước giữa hai đầu kề dọc nhánh, `a_d` = trung vị khoảng cách giữa hai nhánh kề,
   góc = hướng trội của nhánh (nhánh ngang và nhánh dọc nhiều bằng nhau, như nhà chữ L ⇒ hướng nhánh của đầu chủ đạo; mỗi nhánh chỉ một đầu ⇒ hướng ống nối vào các đầu). Đầu cụt nối nhánh bằng ống ngắn ≤ 1 m (arm-over / ống xuống vẽ trên mặt bằng — quy ước plugin, KHÔNG phải trị số quy chuẩn)
-  được ghép cặp qua nút rẽ của ống ngắn. Không đo được ⇒ tạm 3 m (quy ước plugin) + cảnh báo "Không đo được a_n / a_d … tạm 3 m" in vào thuyết minh và dòng KQ
+  được ghép cặp qua nút rẽ của ống ngắn. Hai đầu kề lệch phía nhau qua ống có thể là đầu so le trên một nhánh, hoặc hai phòng hai bên hành lang. Máy phân biệt theo chỗ đặt đầu (quy ước plugin):
+  - Có nhánh khác chạy song song cách 1–4,5 m, hoặc một trong hai đầu nằm ngay trên ống, mà không có đầu cùng phía nào cách ≤ 4,5 m ⇒ một nhánh, lấy khoảng giữa hai đầu vào a_n.
+  - Đầu cùng phía cách nhau ≤ 4,5 m, không có nhánh song song ⇒ hai phòng, không lấy khoảng qua ống chính vào a_n. Có cả nhánh song song ⇒ vẫn lấy.
+  - Đầu cùng phía cách hơn 4,5 m, đầu phía kia nằm xen giữa ⇒ một nhánh. Không có đầu cùng phía nào để so: cách nhau hơn 3 m thì giữ số đo, từ 3 m trở xuống thì coi là hai phòng. Các trường hợp còn lại ⇒ hai phòng.
+  - Ống ngắn và nhánh một đầu ở hai phía cùng một tê, hai đầu cách nhau dưới 3 m ⇒ không lấy.
+  Trừ kiểu đầu tiên, mỗi lần đọc như vậy đều có CẢNH BÁO nêu số cặp, đọc là gì, toạ độ một cặp ví dụ; đọc sai thì nhập TL_Q1 hoặc vẽ đa giác. Đầu đã đọc là của một phòng thì khoảng sang đầu cạnh nó dọc ống hành lang cũng bỏ. Không còn cặp nào thì a_n lấy tạm 3 m. a_n chỉ đo được ở dưới nửa số đầu ⇒ CẢNH BÁO.
+  Đầu của hành lang nằm ngay trên ống chính, ống hai bên đều vuông góc với nhánh, không tính là một nhánh khi đo a_d và K13. Nhánh chỉ góp một đầu vào vùng, kể cả đầu trên ống ngắn, vẫn tính. Không đo được ⇒ tạm 3 m (quy ước plugin) + cảnh báo "Không đo được a_n / a_d … tạm 3 m" in vào thuyết minh và dòng KQ
   khi vùng Tự động (Stt, Ω, q1 dùng a_n·a_d); vùng Đa giác / Chọn không dùng a_n·a_d cho Stt nên không cảnh báo.
 - **Tự động (thứ tự C07)**: đi từ h0 về nút rẽ ống chính; mỗi nút v trên đường gom MỌI đầu rẽ ra từ v (cả hai phía tê) thành một nhóm, trong nhóm lấy theo chiều dài
   ống từ v tăng dần (h0 đứng đầu) ⇒ hai phía tê xen kẽ, đầu GẦN NÚT ống chính trước ("hàng cuối chỉ lấy các đầu gần nút ống chính nhất" [KBT:23, 60]); hai đầu cách v như nhau ⇒ phía ống nhỏ trước.
@@ -271,6 +285,7 @@ K "dạng lõi" = q = K·√P (l/(s·MPa^0,5)) = 10 × K của B.2.2.
 ### Bước 3 — Đầu chủ đạo, áp P1 (B.2.2)
 - `q1 = 10·K·√P` (B.2.2 `[C20]`) ⇒ dạng lõi `P1 = (q1/K)²` (MPa), q1 l/s, K dạng lõi.
 - Đầu bất lợi nhất: ứng viên (a) đầu xa nhất theo chiều dài đường ống từ nguồn, (b) đầu cao nhất (B.1.9 gạch 1 `[C18]`; [KBT:58–59]); khác nhau ⇒ tính cả hai, lấy PB lớn.
+  PB bằng nhau thì lấy vùng có PB_sp lớn hơn; bằng cả hai thì lấy vùng có nhiều khoảng cách đầu sai hơn ở K13.
   Xa hơn = đường ống dài hơn; dài bằng nhau ⇒ đường ống nhỏ hơn (Σ L/DN⁵ lớn hơn). Nhiều đầu ngang nhau cả hai mặt (nhà đối xứng) ⇒ tính từng đầu (tối đa 8), lấy PB lớn, Ghi chú nêu đủ.
   Trong một vùng, đầu chủ đạo h* = đầu có q_i/q1 NHỎ NHẤT sau khi giải (B.3.4 "đầu phun chủ đạo có áp suất thấp nhất" `[C34]`) — tự ra, không lặp đổi đầu.
 
@@ -434,7 +449,7 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K10 Áp tại họng khi kết hợp (chung mạch): áp họng c* VÀ P_max mọi tủ | ≤ 0,4 MPa | 5.2.23 `[C4]` | CẢNH BÁO (liệt kê tủ "cần giảm áp") |
 | K11 K đầu phun | không đầu hoạt động nào dùng TL_K hay K đoán từ chữ trên bản vẽ (nhãn, tên block, ghi chú chung) | B.2.2 "được lấy từ tài liệu kỹ thuật" `[C20]` | CẢNH BÁO |
 | K12 Đầu chủ đạo đúng | min q_i/q1 = 1 ± 1e-9 | B.3.4 `[C34]` | THÔNG TIN |
-| K13 Khoảng cách giữa các đầu (dọc nhánh + giữa nhánh) | ≤ L_max và ≥ 1,5 m | Bảng 1 `[C5]`, 5.2.22 `[C3]`; [KBT:13, 30] | KHÔNG ĐẠT |
+| K13 Khoảng cách giữa các đầu trong vùng tính (dọc nhánh + giữa nhánh; đầu hành lang nằm trên ống chính không tính là nhánh) | ≤ L_max và ≥ 1,5 m | Bảng 1 `[C5]`, 5.2.22 `[C3]`; [KBT:13, 30] | KHÔNG ĐẠT |
 | K14 Họng chung mạch: DN ống sprinkler mà TỪNG tủ rẽ vào (ống kế chỗ rẽ, về phía nguồn; kể cả ống cấp đầu ngoài vùng tính; rẽ đúng giữa vòng, hai phía dài bằng nhau ⇒ DN nhỏ hơn) | ≥ DN65 | H.2.15 `[C76]` | CẢNH BÁO (liệt kê tủ) |
 | K15 Tia đặc họng | h_t ≥ max(cao tia tối thiểu H.2.7, cao phòng); DN50 mà q_t > 4 l/s ⇒ dùng DN65 | H.2.7 `[C69]`, CT2 `[C71]` | CẢNH BÁO |
 | K16 Số tia ở một tủ | n_t ≤ 2 (plugin đặt cả n_t ở c*) | H.2.11 CT2 `[C74]` | CẢNH BÁO "đã quy ước đặt n tia ở một tủ (thiên an toàn)" |

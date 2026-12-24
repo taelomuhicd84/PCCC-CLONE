@@ -120,9 +120,9 @@ public class Thu10_Phien
     static void VungNguonBoKetQua(ThuKiem k)
     {
         Xoa(); Mo("vn.dwg"); KetQuaMang kq = PhienThuyLuc.Tinh();
-        int dam = PhienThuyLuc.MoHinh.Net.FindAll(n => n.Dam).Count;
         PhienThuyLuc.DatNguon(PhienThuyLuc.DuLieu.Nguon, PhienThuyLuc.DuLieu.NguonHong, PhienThuyLuc.DuLieu.NguonThem);
         k.Dung("P-VN PCCC_TT_NGUON, Enter ở cả hai câu: nguồn như cũ thì giữ kết quả", PhienThuyLuc.KetQua == kq);
+        PhienThuyLuc.Tinh(); int dam = PhienThuyLuc.MoHinh.Net.FindAll(n => n.Dam).Count; // khung 3D còn tô đậm ngay trước khi đổi vùng
         PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { 0, 0 }, new double[] { 9, 0 }, new double[] { 9, 3 } }, 1);
         int con = PhienThuyLuc.MoHinh.Net.FindAll(n => n.Dam).Count;
         k.Dung("P-VN đổi vùng: khung 3D hết tô đậm phần tính của vùng cũ", dam > 0 && con == 0 && PhienThuyLuc.KetQua == null, dam + " nét đậm lúc tính, còn " + con);
