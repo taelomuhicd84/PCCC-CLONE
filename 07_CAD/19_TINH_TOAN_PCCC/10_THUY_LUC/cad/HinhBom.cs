@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace TKPCCC.TinhToan.ThuyLuc
 {
     /// Một tuyến ra khỏi ống góp đẩy: BaoDong = qua cụm van báo động (sprinkler), không thì qua van cổng (họng, ngoài nhà).
-    public class RaBom { public string Ten = ""; public int Dn; public bool BaoDong, TuChon; }
+    /// Nut: các chỗ nước vào mạng mà tuyến cấp tới; sơ đồ không gian lấy DN đường về bơm theo đó.
+    public class RaBom { public string Ten = ""; public int Dn; public bool BaoDong, TuChon; public List<int> Nut = new List<int>(); }
 
     /// Số liệu ghi trên sơ đồ nguyên lý cụm bơm. DN = 0: không ống nào của Bảng B.2 đạt vận tốc ⇒ ghi "DN?".
     public class SoLieuBom
@@ -27,8 +28,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (d.Khoa == MangOng.KHOA_NGUON_AO && (d.Tu == m.NutNguon || d.Toi == m.NutNguon)) nguon.Add(d.Khac(m.NutNguon));
                 while (nguon.Count < dv.SoTruc) nguon.Add(m.NutNguon); // khai 2 trục mà mạng một nguồn: hai trục cùng DN
                 for (int i = 0; i < nguon.Count; i++)
+                {
                     s.ThemRa("Ra hệ thống sprinkler" + (hg != null && !hg.Rieng ? " + họng nước" : "") + (nguon.Count > 1 ? " (trục " + (i + 1) + ")" : ""),
                         DnSat(m, nguon[i], false), kq.QNguon / nguon.Count, true, dv);
+                    s.Ra[i].Nut.Add(nguon[i]);
+                }
             }
             if (kq.ChiHong || (hg != null && hg.Rieng))
             {
@@ -36,6 +40,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int n in m.NutNguonHong) dn = Math.Max(dn, DnSat(m, n, true));
                 if (dn == 0 && kq.ChiHong) dn = DnSat(m, m.NutNguon, true);
                 s.ThemRa("Ra họng nước chữa cháy trong nhà", dn, kq.QVT, false, dv);
+                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong); if (kq.ChiHong) s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon);
             }
             if (dv.QNgoai > 0)
             {
@@ -49,7 +54,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (v.Hut) s.DnHut = Math.Max(s.DnHut, v.Dn);
                 else if (v.CaQ) { s.DnGop = Math.Max(s.DnGop, v.Dn); gopMin = Math.Min(gopMin, v.Dn); }
                 else nhanh = Math.Max(nhanh, v.Dn);
-            if (dv.SoTruc == 2 && nhanh > 0) // ống về bơm không "cả Q" là ống của từng trục sprinkler; hệ chỉ có họng thì là ống của tuyến họng
+            // ống về bơm không "cả Q" là ống của từng trục sprinkler; hệ chỉ có họng thì là ống của tuyến họng. Khai một trục mà mạng nhiều chỗ vào: ống đó là ống chung, không của riêng trục nào
+            if (nhanh > 0 && (dv.SoTruc == 2 || s.Ra.FindAll(t => t.BaoDong).Count < 2))
                 foreach (RaBom t in s.Ra) if ((t.BaoDong || kq.ChiHong && t == s.Ra[0]) && (t.TuChon || nhanh > t.Dn)) { t.Dn = nhanh; t.TuChon = false; }
             foreach (RaBom t in s.Ra) raMax = Math.Max(raMax, t.Dn);
             s.HutTuChon = s.DnHut == 0;
@@ -64,6 +70,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 s.DnGop = s.DnDay;
             }
             s.DnBu = DnNho(s.Bom.QBu, TriSoTl.V_HUT, dv); // quy ước plugin: ống đẩy bơm bù áp cùng DN ống hút
+            if (dv.ViTriBdk == "nguon") foreach (RaBom t in s.Ra) t.BaoDong = false; // van báo động ở chỗ nước vào mạng (sơ đồ không gian vẽ), trạm bơm chỉ có van cổng
             return s;
         }
 
@@ -74,7 +81,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Ra.Add(r);
         }
 
-        static int DnSat(MangOng m, int nut, bool hong)
+        /// DN lớn nhất của ống chạm nút, bỏ cạnh ảo; hong = false: bỏ cả nhánh xuống tủ.
+        internal static int DnSat(MangOng m, int nut, bool hong)
         {
             int dn = 0;
             foreach (DoanMang d in m.Doan)
