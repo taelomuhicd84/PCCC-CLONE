@@ -526,12 +526,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!double.IsNaN(dv.QBomChon) || !double.IsNaN(dv.HBomChon))
             {
                 string thieu = ThieuBom(c, kq);
-                so.ThemKiem("K22 Bơm đã chọn", "Q ≥ QB; H ≥ P_B", "Q = " + G(c.Q, 2) + " l/s; H = " + G(c.H, 2) + " m" + (thieu == "" ? "" : ". " + thieu), thieu == "", true, T + "B.3.8, B.3.9");
+                so.ThemKiem("K22 Bơm đã chọn", "Q ≥ QB; H ≥ P_B", "Q = " + G(c.Q, 2) + " l/s; H = " + G(c.H, 2) + " m" + (thieu == "" ? "" : ". " + thieu), thieu == "", false, T + "B.3.8, B.3.9");
             }
             if (!double.IsNaN(dv.VBeChon))
             {
                 string thieu = ThieuBe(c, kq);
-                so.ThemKiem("K23 Bể đã chọn", "V ≥ thể tích nước chữa cháy", "V = " + G(c.VBe, 2) + " m³" + (thieu == "" ? "" : ". " + thieu), thieu == "", true, T + "B.3.15, B.3.16; " + H + "H.2.9, H.1.3.3");
+                so.ThemKiem("K23 Bể đã chọn", "V ≥ thể tích nước chữa cháy", "V = " + G(c.VBe, 2) + " m³" + (thieu == "" ? "" : ". " + thieu), thieu == "", false, T + "B.3.15, B.3.16; " + H + "H.2.9, H.1.3.3");
             }
             List<string> kc = VungTinh.KiemKhoangCach(m, kq.DauHoatDong, dv.LMax);
             so.ThemKiem("K13 Khoảng cách giữa các đầu", "≤ L_max = " + G(dv.LMax, 1) + " m và ≥ 1,5 m", kc.Count == 0 ? "đạt" : string.Join("; ", kc.ToArray()), kc.Count == 0, false, T + "Bảng 1, 5.2.22");

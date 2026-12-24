@@ -1291,8 +1291,8 @@ chọn (DN100–150 nhám nhỏ nhất — PB tieu-chuan G3); lỗi nội bộ (
 | K19 | ½ Q mỗi nửa vòng so với giải mạng (dạng b212, hoặc mạch họng riêng có vòng; D3) | áp SAU BƠM PB + PH (in đúng số đem so; giải mạng lấy tủ nặng nhất) và Q_CT (cùng tủ) ≥ 99 % giải mạng; PB + PH ≤ 1,5 lần (`TriSoTl.MANG_THIEU`, `MANG_DU`) | ½ Q: chốt 18/12 #14; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; `LoiMang` ⇒ THÔNG TIN |
 | K20 | Đối chiếu vùng gọn `VungGon` (chỉ hiện khi vùng gọn đòi hơn; 4.6) | PB và Qbom của vùng gọn ≤ của vùng C07 | vùng C07 [KBT:23, 60]; vùng gọn: quy ước plugin, không phải điều khoản | CẢNH BÁO; bơm giữ theo vùng C07 |
 | K21 | So đủ các vùng tính (chỉ hiện khi `VungChuaThu` > 0; 4.6) | `VungChuaThu` = 0 | bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin | KHÔNG ĐẠT |
-| K22 | Bơm đã chọn (chỉ hiện khi nhập TL_BOM_Q hoặc TL_BOM_H) | Q ≥ Qbom; H ≥ PB_m (số cần in làm tròn LÊN: `TrinhBayTl.LenSo`) | B.3.8, B.3.9 | CẢNH BÁO |
-| K23 | Bể đã chọn (chỉ hiện khi nhập TL_BE) | V ≥ W bể | B.3.15, B.3.16; H.2.9, H.1.3.3 | CẢNH BÁO |
+| K22 | Bơm đã chọn (chỉ hiện khi nhập TL_BOM_Q hoặc TL_BOM_H) | Q ≥ Qbom; H ≥ PB_m (số cần in làm tròn LÊN: `TrinhBayTl.LenSo`) | B.3.8, B.3.9 | KHÔNG ĐẠT |
+| K23 | Bể đã chọn (chỉ hiện khi nhập TL_BE) | V ≥ W bể | B.3.15, B.3.16; H.2.9, H.1.3.3 | KHÔNG ĐẠT |
 
 v = 4·Q/1000/(π·(d/1000)²), d = đường kính trong của hàng Bảng B.2 đã chọn (OD − 2·dày) hoặc d tính toán Bảng B.1 (sửa L4 của F).
 

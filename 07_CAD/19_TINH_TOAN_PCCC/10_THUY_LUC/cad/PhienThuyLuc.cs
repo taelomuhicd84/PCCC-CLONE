@@ -257,7 +257,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return kq;
         }
 
-        // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
+        // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ thêm câu báo (KHÔNG ĐẠT ở K22, K23), không chặn tính
         static void KiemBomChon(KetQuaMang kq, DauVaoMang dv)
         {
             SoChon(kq, "Bơm chọn không đủ: Q", dv.QBomChon, kq.Qbom, 2, "l/s", "TL_BOM_Q");

@@ -344,7 +344,7 @@ public class Thu10_TrinhBay
         string canBom = "KHÔNG ĐỦ: cần Q ≥ 11,20 l/s, H ≥ 11,5 m", canBe = "KHÔNG ĐỦ: cần ≥ 20,16 m³";
         k.Chua("TB số yêu cầu của bơm in làm tròn lên", Het(Bang(kq, 2)), canBom); k.Chua("TB số yêu cầu của bể in làm tròn lên", Het(Bang(kq, 3)), canBe);
         PhepKiem b = Kiem(kq, "K22"), v = Kiem(kq, "K23");
-        k.Dung("TB K22 bơm chọn thiếu ⇒ cảnh báo", b != null && b.Muc == MucDat.CanhBao && b.GiaTri.Contains(canBom), b == null ? "không có" : b.GiaTri); k.Dung("TB K23 bể chọn thiếu ⇒ cảnh báo", v != null && v.Muc == MucDat.CanhBao && v.GiaTri.Contains(canBe), v == null ? "không có" : v.GiaTri);
+        k.Dung("TB K22 bơm chọn thiếu ⇒ KHÔNG ĐẠT", b != null && b.Muc == MucDat.KhongDat && b.GiaTri.Contains(canBom), b == null ? "không có" : b.GiaTri); k.Dung("TB K23 bể chọn thiếu ⇒ KHÔNG ĐẠT", v != null && v.Muc == MucDat.KhongDat && v.GiaTri.Contains(canBe), v == null ? "không có" : v.GiaTri);
         string s = khung(); k.Chua("TB khung sơ đồ: bơm thiếu", s, "CHÍNH: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bơm dự phòng thiếu", s, "DỰ PHÒNG: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bể thiếu", s, "V = 20,15 m³ (" + canBe + ")");
         dv.QBomChon = 11.2; dv.HBomChon = 11.5; dv.VBeChon = 20.16; TrinhBayTl.DienSo(kq, m, dv, null);
         k.Dung("TB nhập đúng số yêu cầu đã in ⇒ đủ", !(Het(Bang(kq, 2)) + Het(Bang(kq, 3)) + khung()).Contains("KHÔNG ĐỦ") && Kiem(kq, "K22") != null && Kiem(kq, "K22").Muc == MucDat.Dat && Kiem(kq, "K23").Muc == MucDat.Dat);
@@ -352,7 +352,7 @@ public class Thu10_TrinhBay
 
         q = new DuLieuQuet(); TangQuet t = new TangQuet(); t.Ten = "1"; t.CaoOng = 1.2; q.Tang.Add(t); Ong(q, 0, 0, 20, 0, 65); Tu(q, 20, 0); q.Nguon = new double[] { 0, 0, 0 };
         dv = Dv(); dv.Hong = Hong(false); dv.QBomChon = 1; dv.VBeChon = 1; kq = Tinh(q, dv, out m);
-        k.Dung("TB chỉ họng: vẫn còn K22, K23", kq.ChiHong && Kiem(kq, "K22") != null && Kiem(kq, "K23") != null && kq.So.KetLuan() != MucDat.Dat);
+        k.Dung("TB chỉ họng: vẫn còn K22, K23, kết luận KHÔNG ĐẠT", kq.ChiHong && Kiem(kq, "K22") != null && Kiem(kq, "K23") != null && kq.So.KetLuan() == MucDat.KhongDat);
     }
 
     // S, Qsp, QBmin dẫn đúng bảng đã tra: Bảng 3 khi phòng cao từ 10 m, Bảng 2 khi nhóm 5–7
