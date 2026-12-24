@@ -387,7 +387,41 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (string h in HuongChuThich)
                     foreach (KhoiNd b in Khoi)
                         if (b.Nhan == "dau" && b.Ma == null && NguoiGan("K:" + b.Ten) == null && !ChuThich.ContainsKey(b.Ten) && !RE_XUONG.IsMatch(Hoa(b.Ten))) b.Nhan = h;
+            BaoSot();
             LapUngVien();
+        }
+
+        /// Không tự nhận nhưng phải nói ra: block lạ nằm trên ống (có thể là đầu phun), nét layer lạ nối các cụm ống đang rời (có thể là ống chính).
+        void BaoSot()
+        {
+            const string CACH = "; đúng vậy thì mở thẻ Số quét được, chọn \"Nhận là\" rồi quét lại.";
+            SortedDictionary<string, int[]> kh = new SortedDictionary<string, int[]>(StringComparer.OrdinalIgnoreCase); List<string> ds = new List<string>();
+            foreach (KhoiNd b in Khoi)
+            {
+                if (b.Nhan != "" || b.TamPhu || b.Co < 0.05 || b.Co > CO_DAU_MAX || TenKhop(b.Ten, qu.KhoiBo)) continue;
+                int[] c; if (!kh.TryGetValue(b.Ten, out c)) kh[b.Ten] = c = new int[2];
+                c[0]++; if (TrenOng(b.Tang, b.X, b.Y, R_TREN_ONG)) c[1]++;
+            }
+            foreach (KeyValuePair<string, int[]> kv in kh) if (kv.Value[1] >= 3 && kv.Value[1] >= 0.5 * kv.Value[0]) ds.Add(kv.Key + " (" + kv.Value[1] + ")");
+            if (ds.Count > 0) CanhBao.Add("Block nằm trên ống mà chưa nhận là gì, không tính: " + string.Join(", ", ds.ToArray()) + " — có thể là đầu phun" + CACH);
+
+            int[] cum; double[] daiCum; double tong = 0; Dictionary<int, HashSet<int>> ke = new Dictionary<int, HashSet<int>>(), noi = new Dictionary<int, HashSet<int>>(); CumOng(ke, out cum, out daiCum);
+            foreach (double l in daiCum) tong += l;
+            foreach (KeyValuePair<int, HashSet<int>> kv in ke) foreach (int j in kv.Value) { HashSet<int> c; if (!noi.TryGetValue(j, out c)) noi[j] = c = new HashSet<int>(); c.Add(cum[kv.Key]); }
+            SortedDictionary<string, HashSet<int>> kieu = new SortedDictionary<string, HashSet<int>>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<int, HashSet<int>> kv in noi)
+            {
+                NetNd n = Net[kv.Key]; HashSet<int> c;
+                if (n.Ong || n.Bo || n.Kin || kv.Value.Count < 2 || LayerLoai(n.Layer) || !Sat(kv.Key)) continue;
+                if (!kieu.TryGetValue(n.Kieu, out c)) kieu[n.Kieu] = c = new HashSet<int>(); c.UnionWith(kv.Value);
+            }
+            foreach (KeyValuePair<string, HashSet<int>> kv in kieu)
+            {
+                double dai = 0, lon = 0; foreach (int c in kv.Value) { dai += daiCum[c]; lon = Math.Max(lon, daiCum[c]); }
+                if (kv.Value.Count < 3 || dai - lon < 0.2 * tong) continue;
+                int g = kv.Key.LastIndexOf('|');
+                CanhBao.Add("Nét layer " + kv.Key.Substring(0, g) + " (màu " + kv.Key.Substring(g + 1) + ") nối " + kv.Value.Count + " cụm ống đang rời nhau — có thể là ống chính" + CACH);
+            }
         }
 
         // cung ngắn vẽ ở đầu ống cắt: hai đầu không nối tiếp nét nào khác (cung bo góc của ống thì nối cả hai đầu)
@@ -439,7 +473,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // block lạ lặp nhiều lần mà tâm hình nằm trên ống ⇒ đầu phun
+        // block lạ cùng cỡ với đầu phun đã nhận (một ký hiệu lưu thành hai tên block)
+        bool GiongDau(KhoiNd b)
+        {
+            return b.Nhan == "" && !b.TamPhu && b.Co >= 0.05 && !TenKhop(b.Ten, qu.KhoiBo) && Khoi.Exists(delegate(KhoiNd d) { return LaDau(d.Nhan) && d.Ma == null && Math.Abs(d.Co - b.Co) <= 0.005 * b.Co; });
+        }
+
+        // block lạ lặp nhiều lần (cùng cỡ với đầu phun đã nhận thì từ 3 cái) mà tâm hình nằm trên ống ⇒ đầu phun
         bool KhoiTheoOng()
         {
             Dictionary<string, int[]> dem = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
@@ -449,11 +489,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 int[] c; if (!dem.TryGetValue(b.Ten, out c)) dem[b.Ten] = c = new int[3];
                 c[0]++; if (b.Co > CO_DAU_MAX || b.Co < 0.05 || b.TamPhu) c[2]++; else if (TrenOng(b.Tang, b.X, b.Y, R_TREN_ONG)) c[1]++;
             }
-            bool doi = false;
+            bool doi = false; HashSet<string> giong = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (KhoiNd b in Khoi) { int[] c; if (b.Nhan == "" && dem.TryGetValue(b.Ten, out c) && c[0] >= 3 && c[0] < SO_KHOI_MIN && c[1] >= 0.8 * c[0] && !giong.Contains(b.Ten) && GiongDau(b)) giong.Add(b.Ten); }
             foreach (KhoiNd b in Khoi)
             {
                 int[] c;
-                if (b.Nhan != "" || !dem.TryGetValue(b.Ten, out c) || c[2] > 0 || c[0] < SO_KHOI_MIN || c[1] < 0.8 * c[0]) continue;
+                if (b.Nhan != "" || !dem.TryGetValue(b.Ten, out c) || c[2] > 0 || (c[0] < SO_KHOI_MIN && !giong.Contains(b.Ten)) || c[1] < 0.8 * c[0]) continue;
                 b.Nhan = HuongTuChu(b.Ten); doi = true; lyDo["K:" + b.Ten] = c[1] + "/" + c[0] + " cái có tâm nằm trên ống";
             }
             return doi;
@@ -494,7 +535,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void LayKieu(string kieu)
         {
             foreach (KhoiNd b in Khoi)
-                if (LaDau(b.Nhan) || b.Nhan == "tu") foreach (int i in Gan(b.Tang, b.X, b.Y, b.Nhan == "tu" ? RTu(b) : R_TREN_ONG)) if (Net[i].Kieu == kieu) Net[i].Ong = true;
+                if (LaDau(b.Nhan) || b.Nhan == "tu" || GiongDau(b)) foreach (int i in Gan(b.Tang, b.X, b.Y, b.Nhan == "tu" ? RTu(b) : R_TREN_ONG)) if (Net[i].Kieu == kieu) Net[i].Ong = true;
             foreach (int i in Lan(delegate(NetNd n) { return n.Kieu == kieu; }, R_NOI, null, new int[0])) Net[i].Ong = true;
         }
 
@@ -549,6 +590,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
         HashSet<int> ChamNho(Dictionary<int, HashSet<int>> ke, int i) { HashSet<int> v; if (!ke.TryGetValue(i, out v)) ke[i] = v = Cham(i); return v; }
 
+        /// Có đầu mút sát ống / nét cùng kiểu; trục, đường chỉ kéo dài qua mạng thì không.
+        bool Sat(int i)
+        {
+            NetNd n = Net[i];
+            for (int d = 0; d < n.X.Length; d += n.X.Length - 1)
+                foreach (int j in Gan(n.Tang, n.X[d], n.Y[d], R_NOI)) if (j != i && (Net[j].Ong || Net[j].Kieu == n.Kieu)) return true;
+            return false;
+        }
+
         /// toi + các nét cùng kiểu chỉ cắt ngang mạng: phải nối được từ 2 cụm ống chưa có đường nối và có đầu mút sát ống / nét cùng kiểu (trục kéo dài qua thì không).
         HashSet<int> CatNgang(string kieu, HashSet<int> toi, Dictionary<int, HashSet<int>> ke, int[] cum)
         {
@@ -560,10 +610,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (n.Ong || n.Bo || n.Kin || n.Kieu != kieu || toi.Contains(i)) continue;
                 HashSet<int> moi = new HashSet<int>();
                 foreach (int j in ChamNho(ke, i)) if (cum[j] >= 0 && !co.Contains(cum[j])) moi.Add(cum[j]);
-                bool sat = false;
-                for (int d = 0; d < n.X.Length; d += n.X.Length - 1)
-                    foreach (int j in Gan(n.Tang, n.X[d], n.Y[d], R_NOI)) if (j != i && (Net[j].Ong || Net[j].Kieu == kieu)) sat = true;
-                if (moi.Count < 2 || !sat) continue;
+                if (moi.Count < 2 || !Sat(i)) continue;
                 kq.Add(i); co.UnionWith(moi);
             }
             return kq;

@@ -46,7 +46,7 @@ public class Thu10_NhanDang
 
     public static void Chay(ThuKiem k)
     {
-        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k);
+        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
     }
 
     static void CoTrongTen(ThuKiem k)
@@ -139,6 +139,26 @@ public class Thu10_NhanDang
         k.Dung("ND5 tên đều vô nghĩa, có chữ DN chạy dọc ống: 5 ống, 12 đầu", b.Ong == 5 && b.Dem("dau") == 12, b.Ong + " / " + b.Dem("dau"));
         k.Dung("ND5 không có chữ DN: 0 ống, 0 đầu, có câu báo", khong.Ong == 0 && khong.Dem("dau") == 0 && khong.Nd.CanhBao.Count == 2, khong.Ong + " / " + khong.Dem("dau"));
         k.Dung("ND5 chữ DN vuông góc với nét: không nhận", vuong.Ong == 0);
+    }
+
+    static void KhoiLa(ThuKiem k)
+    {
+        // hai block đầu phun giống hệt nhau, khác tên: loại thứ hai chỉ 4 cái, nằm trên nhánh cắt ngang ống chính; ZZ3 khác cỡ
+        B b = new B().Mang("Ky hieu", 6, "Ky hieu", 6, "ZZ1", 4); for (int i = 0; i < 6; i++) b.Chu(1 + i, 1.2, 0);
+        NetNd nhanh = b.Net("Ky hieu", 6, -4, 19, 4, 19); for (int i = 0; i < 4; i++) b.Khoi("ZZ2", -3 + 2 * i, 19, 0.4);
+        for (int i = 0; i < 3; i++) b.Khoi("ZZ3", 0, 2.5 + 3 * i, 0.6); b.Chay();
+        k.Dung("ND11 nhánh cắt ngang ống chính, mang block cùng cỡ đầu phun: là ống", nhanh.Ong);
+        k.Dung("ND11 block ít bản, cùng cỡ đầu phun, đều nằm trên ống: là đầu phun", b.Dem("dau") == 16, b.Dem("dau").ToString());
+        k.Dung("ND11 block lạ khác cỡ trên ống: không nhận, có câu báo tên + số cái", b.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("ZZ3 (3)"); }), string.Join(" | ", b.Nd.CanhBao.ToArray()));
+        // ống chính trên layer lạ, màu nền: không tự nhận, nhưng phải nói ra
+        B c = new B(); c.Net("SCT - AB", 8, 0, 1, 0, 13);
+        for (int i = 0; i < 5; i++) { c.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) c.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
+        c.Chu(1, 1.3, 0); c.Chay();
+        k.Dung("ND11 nét layer lạ nối 5 cụm ống rời: có câu báo tên layer", c.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("SCT - AB") && s.Contains("5 cụm"); }), string.Join(" | ", c.Nd.CanhBao.ToArray()));
+        B d = new B(); for (int j = 0; j < 4; j++) d.Net("0-TRUC", 8, -1 + 4 * j, -5, -1 + 4 * j, 25);
+        for (int i = 0; i < 5; i++) { d.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) d.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
+        d.Chu(1, 1.3, 0); d.Chay();
+        k.Dung("ND11 lưới trục kéo dài qua các cụm: không báo", d.Nd.CanhBao.Count == 0, string.Join(" | ", d.Nd.CanhBao.ToArray()));
     }
 
     static void KhongCoSprinkler(ThuKiem k)
