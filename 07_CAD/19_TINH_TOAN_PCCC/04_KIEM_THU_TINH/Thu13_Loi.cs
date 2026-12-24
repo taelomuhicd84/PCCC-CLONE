@@ -22,6 +22,7 @@ public class Thu13_Loi
         XaDaiNhat(k);
         KiemHanhLang(k);
         DocCo(k);
+        LamTron(k);
     }
 
     // ---- dựng số liệu ----
@@ -388,6 +389,14 @@ public class Thu13_Loi
         HanhLang(k, "chữ L 48 m, 1 miệng", 96, l48, null, 1, "48 m", "30 m", MucDat.CanhBao, MucDat.Dat);
         HanhLang(k, "chữ L 48 m, 2 miệng", 96, l48, null, 2, "24 m", "30 m", MucDat.Dat, MucDat.Dat);
         HanhLang(k, "vòng kín 56 m, 2 miệng", 112, Diem(0, 0, 20, 0, 20, 12, 0, 12), Diem(2, 2, 18, 2, 18, 10, 2, 10), 2, "28 m", "20 m", MucDat.CanhBao, MucDat.Dat);
+    }
+
+    static void LamTron(ThuKiem k)
+    {
+        foreach (double[] a in new double[][] { new double[] { 1.025, 1.03 }, new double[] { 0.285, 0.29 }, new double[] { 1.005, 1.01 }, new double[] { 0.2849, 0.28 }, new double[] { -0.285, -0.29 } })
+            k.Dung("HK-TRON " + a[0], Hk.Tron2(a[0]) == a[1], Hk.Tron2(a[0]) + "");
+        KqHk mot = Ham(2000, "HK_NCX", "1"), nua = Ham(2000, "HK_NCX", "0,5"); CotApHk.Tinh(mot); CotApHk.Tinh(nua);
+        k.Dung("HK-TRON gõ 0,5 co thì tính 1 co", nua.HCan == mot.HCan && Dong(nua, "Co vát 90° đứng") != null, nua.HCan + " / " + mot.HCan);
     }
 
     static void DocCo(ThuKiem k)

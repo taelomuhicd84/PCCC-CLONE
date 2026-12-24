@@ -461,6 +461,13 @@ if ($vu.Count -eq 4 -and $ty.Count -eq 6 -and $ve.Count -eq 2 -and $kb.Count -eq
   Kiem ($ty[5] -match 'ong=3 mieng=4 nhan=0 bo=2 ' -and $chu -match '2 lo.i block \(MIENG_B, MIENG_HUT\)') "HK4 bo thiet bi PCCC tren ong, nhac khi nhan hai loai block" $ty[5]
   Kiem ($chu -match 'chuy.n 1 ..i t..ng t. h. HK-09 sang HK-03' -and (Truong $kb[5] 'may') -eq (Truong $kb[4] 'may')) "HK4 lay net cua he khac: co bao, bo dau may (them quat, bot mot mieng)" "$($kb[4]); $($kb[5])"
 } else { Kiem $false "HK4" "HK_VUNG $($vu.Count), HK_TUYEN $($ty.Count), HK_VE $($ve.Count), KIEMHK $($kb.Count) (mong 4, 6, 2, 6)" }
+
+# hk5: ti le in 1/200, nhan nam cach tim ong hon 1 m: sua chu o nhan van duoc nhan
+$d21 = Chay 'hk5' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK', 'THU_TT_DUNG', 'HKTL') +
+  @('PCCC_TT_HUTKHOI', '24000,6000', '', '29500,6000', 'PCCC_TT_HK_DEXUAT', 'PCCC_TT_HK_VE', '0,-9000') +                # 3: kho, Enter, quat; 0; 1
+  @('THU_TT_DUNG', 'HKNHAN', 'PCCC_TT_HK_VE', '', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK'))                         # 1, 1
+$kb = DongThu $d21 'KIEMHK'; $k = Dong $d21 'HUTKHOI_KQ'
+Kiem ($kb.Count -eq 1 -and $kb[0] -match ' tay=1 .* chu=\|600x300 ' -and $k.Count -ge 2 -and @((Kq $k[-1]).co) -contains '600x300') "HK5 ti le 1/200: sua nhan 600x300, ve hai lan van giu" "$($kb -join ' / ')"
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

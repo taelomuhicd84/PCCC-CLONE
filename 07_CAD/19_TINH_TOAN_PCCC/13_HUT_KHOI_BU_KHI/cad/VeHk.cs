@@ -190,8 +190,10 @@ namespace TKPCCC
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 if (i < soNhan) // Chu[i] là nhãn của Nut[i + 1]
                 {
-                    NutHk n = kq.Tuyen.Nut[i + 1];
+                    NutHk n = kq.Tuyen.Nut[i + 1], ch = kq.Tuyen.Nut[n.Cha];
                     dau["co"] = Hk.VietCo(n.Rong, n.Cao);
+                    double dx = (n.X + ch.X) / 2 - c.U, dy = (n.Y + ch.Y) / 2 - c.V, cs = Math.Cos(c.Goc), sn = Math.Sin(c.Goc);
+                    dau["tim"] = SoVn.Inv(dx * cs + dy * sn, 3) + ";" + SoVn.Inv(dy * cs - dx * sn, 3); // từ chữ tới giữa đoạn ống, theo hướng chữ, m: chữ nằm xa tim (tỉ lệ in nhỏ) vẫn biết của đoạn nào
                     if (n.CoTay) dau["tay"] = "1";
                 }
                 else

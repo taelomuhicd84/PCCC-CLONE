@@ -14,7 +14,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 - Phụ lục H của TCVN 5687:2024 là phụ lục THAM KHẢO; phụ lục D của QCVN 06 là bắt buộc.
 
 ## 2. Cách dùng trong AutoCAD
-1. Bấm **1 Quét mặt bằng** (`PCCC_TT_HUTKHOI`). Bấm vào trong từng phòng. Phòng hở thì gõ `C`, chọn polyline kín.
+1. Một bản vẽ có nhiều hệ thì gõ **Tên hệ** trước. Bấm **1 Quét mặt bằng** (`PCCC_TT_HUTKHOI`). Bấm vào trong từng phòng, xem diện tích ở dòng lệnh. Phòng hở hoặc nhận sai thì gõ `C`, chọn polyline kín.
 2. Enter, rồi bấm điểm đặt quạt (hoặc trục hút). Phòng nằm trọn trong phòng khác, vd lõi thang giữa hầm, tự thành lỗ và được trừ diện tích.
 3. Xem ô của từng vùng trước hết: **Loại vùng, vật cháy**, **Cao từ sàn tới mép dưới lớp khói**, **Có sprinkler**. Ba ô này đổi Q nhiều nhất.
 4. Bấm **2 Đề xuất tuyến** (`PCCC_TT_HK_DEXUAT`): máy vẽ tim ống, miệng hút, nhãn cỡ.
@@ -25,7 +25,9 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 9. **Thuyết minh** (HTML, in ra PDF) · **Excel** (bảng cột áp đúng mẫu, công thức sống). Hai nút này chỉ chạy khi đã có tuyến ống không lỗi.
 
 - Tuyến lỗi (hở, vòng kín, miệng xa ống) thì có vòng đỏ và chữ ngay tại chỗ sai trên bản vẽ. Sửa xong bấm 3 thì vòng đỏ mất.
-- Ô đã gõ mất khi đóng AutoCAD; tuyến và nhãn còn trong bản vẽ.
+- Ô đã gõ mất khi đóng AutoCAD; tuyến, nhãn, bảng còn trong bản vẽ. Mở lại thì quét mặt bằng lại, chưa quét thì máy không vẽ đè lên bảng cũ.
+- Đổi Tên hệ là sang hệ khác: phải bấm **1 Quét mặt bằng** lại. Đổi tên mà chưa quét thì có cảnh báo, máy không vẽ đè.
+- Quét chọn miệng hút: máy bỏ thiết bị PCCC của plugin (đầu báo, đầu phun...), nhận từ hai loại block trở lên thì nhắc tên.
 
 ## 3. Số liệu vào
 Ô của riêng từng vùng đứng trước, ô chung của hệ đứng sau. Ô không dùng thì không hiện (ô hành lang chỉ hiện khi vùng là hành lang).
@@ -84,7 +86,7 @@ Công thức đã kể diện tích trong Pf: không nhân thêm A/1.600. 1.600 
 Q quạt = tổng hoặc lớn nhất của các vùng, theo ô Nhiều vùng chung quạt; gõ đè thì dùng số gõ và in cả hai.
 
 ### Bước 4 — Số miệng hút
-Phòng: `max(1; ⌈A/1000⌉; ⌈Q/5000⌉)`; 1.000 m² một miệng theo `[C8]`, 5.000 m³/h một miệng là quy ước. Hành lang thêm điều kiện chiều dài: 45 m thẳng, 30 m gấp khúc `[C7]`.
+Phòng: `max(1; ⌈A/1000⌉; ⌈Q/5000⌉)`; 1.000 m² một miệng theo `[C8]`, 5.000 m³/h một miệng là quy ước. Hành lang thêm điều kiện chiều dài một miệng: 45 m thẳng, 30 m gấp khúc, 20 m vòng khép kín `[C7]`.
 
 ### Bước 5 — Cỡ ống
 `rộng = Q/(3600·V·cao)`, làm tròn lên bội 50 mm; lấy cao lớn nhất mà rộng ≥ cao; cạnh nhỏ nhất 200 mm; cỡ không nhỏ lại khi về quạt. Bội 50, cạnh 200 và V đều là quy ước.
@@ -123,11 +125,14 @@ Bảng 5-3 lập cho ống tròn; các bảng 5-7 tới 5-9 của cùng tài li�
 | Diện tích vùng khói | A ≤ 3.000 m² | CẢNH BÁO "chia vùng" | `[C6]` `[C8]` |
 | Phòng và hành lang | không chung một hệ | CẢNH BÁO | `[C6]` |
 | Rộng cánh cửa | B trong 0,6–2,4 m | CẢNH BÁO, đã lấy mép bảng | `[C1]` |
-| Diện tích một miệng hút | A / số miệng ≤ 1.000 m² | CẢNH BÁO | `[C8]` |
+| Diện tích một miệng hút (gian phòng) | A / số miệng ≤ 1.000 m² | CẢNH BÁO | `[C8]` |
+| Chiều dài hành lang một miệng hút | L / số miệng ≤ 45 m thẳng, 30 m gấp khúc, 20 m vòng khép kín | CẢNH BÁO, nêu số miệng cần | `[C7]` |
+| Chiều dài đoạn hành lang | L ≤ 60 m | CẢNH BÁO "tính lưu lượng cho từng đoạn" | `[C6]` |
 | Vận tốc trong ống | V ≤ ô Vận tốc lớn nhất trong ống | CẢNH BÁO | quy ước |
 | Vận tốc qua miệng | V ≤ ô Vận tốc lớn nhất qua miệng | CẢNH BÁO "tăng cỡ hoặc số miệng" | quy ước |
 | Dáng ống | rộng / cao ≤ 4 | CẢNH BÁO "tăng cao ống hoặc chia hai hệ" | quy ước |
 | Cỡ ống về phía quạt | không nhỏ lại | CẢNH BÁO (chỉ xảy ra khi sửa tay) | quy ước |
+| Vùng của hệ đang mở | vùng quét cho đúng tên hệ | CẢNH BÁO "bấm Quét mặt bằng" | quy ước |
 | Ống vào quạt | một ống | CẢNH BÁO "chưa kể tổn thất hộp góp" | — |
 | Cột áp quạt | H chọn ≥ H cần | KHÔNG ĐẠT; ô trống thì THÔNG TIN "chưa chọn quạt" kèm gợi ý | bảng mẫu |
 

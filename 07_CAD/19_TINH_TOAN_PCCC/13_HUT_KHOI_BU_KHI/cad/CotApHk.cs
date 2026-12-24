@@ -17,7 +17,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         internal class UngVien { public double[] QMieng, Q; public int Nut, Mieng; public double Tong, Dai; public DongCotAp Xa; }
 
         static double So(KqHk kq, string ma) { return Hk.So(kq.Ts, ma); }
-        static int Nguyen(KqHk kq, string ma) { return (int)Math.Round(So(kq, ma)); }
+        static int Nguyen(KqHk kq, string ma) { return (int)Math.Ceiling(So(kq, ma) - 1e-9); }   // gõ 0,5 co vẫn là một co
         static string V(double x) { return SoVn.VietGon(x, 3); }
         static double VanToc(double q, double rong, double cao) { return q / 3600 / (rong * cao * 1e-6); }
 
@@ -307,7 +307,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             so.ThemBuoc(N, "Đường kính tương đương, số Reynolds", "Dh = 4A / P; Re = 66,4·Dh·V", "A: mm²; P: chu vi trong, mm", "4·" + V(o.A) + " / " + V(o.P) + "; 66,4·" + V(o.Dh) + "·" + SoVn.Viet(o.V, 3),
                 "Dh = " + SoVn.Viet(o.Dh, 1) + " mm; Re = " + SoVn.Viet(o.Re, 0), "", MAU);
             so.ThemBuoc(N, "Hệ số ma sát", "f' = 0,11·(ε/Dh + 68/Re)^0,25; f = f' khi f' ≥ 0,018, nhỏ hơn thì f = 0,85·f' + 0,0028", "ε: độ nhám, mm",
-                "0,11·(" + V(o.Nham) + "/" + SoVn.Viet(o.Dh, 1) + " + 68/" + SoVn.Viet(o.Re, 0) + ")^0,25 = " + SoVn.Viet(o.F1, 5), SoVn.Viet(o.F, 5), "", MAU + ", công thức 19");
+                "0,11·(" + V(o.Nham) + "/" + SoVn.Viet(o.Dh, 1) + " + 68/" + SoVn.Viet(o.Re, 0) + ")^0,25 = " + SoVn.Viet(o.F1, 5), SoVn.Viet(o.F, 5), "", MAU + ", công thức 21");
             so.ThemBuoc(N, "Tổn thất ma sát, đoạn " + kq.Tuyen.Doan(u.Nut), "ΔP = 1.000·f·L·ρ·V² / (2·Dh)", "ρ = " + V(Hk.RO_KHI) + " kg/m³; L: m",
                 "1.000·" + SoVn.Viet(o.F, 5) + "·" + SoVn.Viet(o.L, 2) + "·" + V(Hk.RO_KHI) + "·" + SoVn.Viet(o.V, 3) + "² / (2·" + SoVn.Viet(o.Dh, 1) + ")", SoVn.Viet(o.U, 2), "Pa", MAU + ", công thức 19");
             DongCotAp p = kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.PhuKien; });

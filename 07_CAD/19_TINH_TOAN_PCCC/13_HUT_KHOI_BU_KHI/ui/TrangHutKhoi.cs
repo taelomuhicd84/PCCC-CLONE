@@ -141,7 +141,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 soChinh[1].Text = "H cần " + SoVn.Viet(Math.Ceiling(kq.HCan * 10 - 1e-6) / 10, 1) + " Pa";
                 soChinh[2].Text = (Hk.Chu(kq.Ts, "HK_H").Length > 0 ? "chọn " : "gợi ý ") + SoVn.VietGon(kq.HChon, 1) + " Pa";
-                soChinh[3].Text = "ống xả dài nhất " + SoVn.Viet(kq.XaMax, 1) + " m";
+                soChinh[3].Text = "ống xả dài nhất " + SoVn.Viet(kq.XaIn(), 1) + " m";
                 soChinh[4].Text = "động cơ ≥ " + SoVn.Viet(kq.Kw, 2) + " kW";
             }
             foreach (Label l in soChinh) l.Visible = l.Text.Length > 0;

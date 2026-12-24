@@ -16,7 +16,6 @@ namespace TKPCCC
     {
         const string TT_DAU_HK = "TKPCCC_TT_HUTKHOI"; // khoá trong Document.UserData
         const int TT_HK_LUOT = 200;                   // trần số lần hỏi điểm: kịch bản sai không quay vòng mãi
-        static string ttHkHeVung = "";                // tên hệ lúc quét vùng: phiên chỉ giữ vùng, số gõ của một hệ
 
         [CommandMethod("PCCC_TT_HUTKHOI")]
         public void TT_LenhHutKhoi() { Chay(TT_HutKhoi); }
@@ -44,7 +43,6 @@ namespace TKPCCC
             if (!cung)
             {
                 PhienHutKhoi.DatVung(doc.Name, new List<VungHk>(), null);
-                ttHkHeVung = "";
                 foreach (string s in PhienHutKhoi.LuuY) doc.Editor.WriteMessage("\n[TKPCCC] " + s);
             }
             PhienHutKhoi.Goc = null; PhienHutKhoi.Tho = null;
@@ -57,13 +55,6 @@ namespace TKPCCC
         static void TT_HkCanCungBanVe(Document doc, string lamGi)
         {
             if (!TT_HkCungBanVe(doc)) throw new System.Exception("số liệu hút khói đang giữ là của bản vẽ khác (" + PhienHutKhoi.BanVe + "): " + lamGi);
-        }
-
-        /// Đổi tên hệ mà chưa quét lại: vùng đang giữ là của hệ kia, tính ra số sai. "" = đúng hệ.
-        static string TT_HkHeKhac()
-        {
-            string ten = PhienHutKhoi.TenHe();
-            return PhienHutKhoi.Vung.Count == 0 || ttHkHeVung == ten ? "" : "vùng và số liệu đang giữ là của hệ " + ttHkHeVung + ", bấm Quét mặt bằng để lấy vùng của hệ " + ten;
         }
 
         // ---------- quét mặt bằng ----------
@@ -161,11 +152,6 @@ namespace TKPCCC
                 }
                 PhienHutKhoi.DatVung(PhienHutKhoi.BanVe, moi, g);
                 foreach (string s in ten) if (TT_HK_TCVN3.IsMatch(s)) PhienHutKhoi.LuuY.Add("Tên vùng \"" + s + "\" gõ bằng font cũ (TCVN3), máy không đọc được: xem lại ô Tên vùng, Loại vùng và Giới hạn chịu lửa.");
-                string he = PhienHutKhoi.TenHe();
-                List<ThamSo> go = PhienHutKhoi.Ts.FindAll(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap && t.Ma != "HK_TEN"; });
-                if (ttHkHeVung != "" && ttHkHeVung != he && go.Count > 0)
-                    PhienHutKhoi.LuuY.Add("Số đã gõ khi làm hệ " + ttHkHeVung + " vẫn dùng cho " + he + ", xem lại: " + string.Join(", ", go.ConvertAll(delegate(ThamSo t) { return t.Ten; }).ToArray()) + ".");
-                ttHkHeVung = he;
                 PhienHutKhoi.Goc = g;
                 PhienHutKhoi.Tho = TT_HkDoc(db, tr);
                 coQuat = PhienHutKhoi.Tho.Quat != null;
@@ -202,7 +188,7 @@ namespace TKPCCC
             PhienHutKhoi.LuuY.Clear(); // lưu ý của tuyến sắp thay
             List<string> loi = new List<string>();
             if (PhienHutKhoi.Vung.Count == 0) loi.Add("chưa có vùng hút khói, quét mặt bằng trước");
-            else if (TT_HkHeKhac() != "") loi.Add(TT_HkHeKhac());
+            else if (PhienHutKhoi.HeKhac() != "") loi.Add(PhienHutKhoi.HeKhac());
             else if (PhienHutKhoi.Tho.Quat == null) loi.Add("chưa có quạt, quét mặt bằng lại và chỉ điểm đặt quạt");
             KqHk kq = null;
             if (loi.Count == 0)
@@ -335,7 +321,7 @@ namespace TKPCCC
         {
             PhienHutKhoi.Tho = TT_HkDoc(db, tr);
             KqHk kq = PhienHutKhoi.Tinh();
-            string thieu = TT_HkHeKhac();
+            string thieu = PhienHutKhoi.HeKhac();
             if (thieu == "") thieu = kq.Loi.Count > 0 ? string.Join(" ", kq.Loi.ToArray()) : kq.Tuyen == null ? "chưa có tim ống" : "";
             int xoa = 0; int[] so = new int[3];
             if (thieu != "") PhienHutKhoi.LuuY.Add("Chưa vẽ lại, nhãn và bảng cũ (nếu có) giữ nguyên: " + thieu.TrimEnd('.') + ".");

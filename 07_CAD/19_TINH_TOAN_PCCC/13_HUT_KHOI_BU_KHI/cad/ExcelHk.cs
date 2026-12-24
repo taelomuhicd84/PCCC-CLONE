@@ -136,8 +136,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             cuoi = a + 3;
             b.Append(DoiHang(s, 46, a, "A", O("A" + a, 37, ds.Count + 1, null), "Q", O("Q" + a, 41, null, null), "U", O("U" + a, 40, kq.AnToan, "SUM(U30:OFFSET(U" + a + ",-1,0))*" + So(Hk.AN_TOAN))));
             b.Append(DoiHang(s, 47, t, "U", O("U" + t, 99, kq.Tong, "SUM(U30:U" + a + ")")));
-            string tiLe = Math.Abs(kq.QQuat - qMax) <= 1e-6 * qMax ? "" : "*" + So(kq.QQuat / qMax);      // "Lớn nhất": cột G là Q của vùng bất lợi, có thể nhỏ hơn Q quạt
-            b.Append(DoiHang(s, 48, q, "A", O("A" + q, 110, "Lưu lượng hút " + SoVn.Viet(kq.QQuat, 0) + " m3/h", "\"Lưu lượng hút \"&FIXED(MAX(G30:G" + (a - 1) + ")" + tiLe + ",0)&\" m3/h\"")));
+            b.Append(DoiHang(s, 48, q, "A", O("A" + q, 110, "Lưu lượng hút " + SoVn.Viet(kq.QQuat, 0) + " m3/h", "\"Lưu lượng hút \"&FIXED(MAX(G30:G" + (a - 1) + ")" + TiLe(kq, qMax) + ",0)&\" m3/h\"")));
             b.Append(DoiHang(s, 49, cuoi, "U", O("U" + cuoi, 43, kq.HChon, null),
                 "V", O("V" + cuoi, 101, kq.HChon >= kq.Tong ? "pa" : "pa - KHÔNG ĐỦ", "IF(N(U" + cuoi + ")>=U" + t + ",\"pa\",\"pa - KHÔNG ĐỦ\")")));
             b.Append(s.Substring(s.IndexOf("</sheetData>", StringComparison.Ordinal)).Replace("\"A47:B47\"", "\"A" + t + ":B" + t + "\"").Replace("\"A48:V48\"", "\"A" + q + ":V" + q + "\""));
@@ -156,19 +155,24 @@ namespace TKPCCC.TinhToan.HutKhoi
             return "G$" + rDau + "*" + So(q / qDau);
         }
 
+        /// "Lớn nhất": cột G là Q của vùng bất lợi, có thể nhỏ hơn Q quạt. "" = bằng nhau.
+        static string TiLe(KqHk kq, double q) { return Math.Abs(kq.QQuat - q) <= 1e-6 * q ? "" : "*" + So(kq.QQuat / q); }
+
         static string Trang2(string s, KqHk kq, string he, int cuoi, int r, out int het)
         {
             StringBuilder b = new StringBuilder("<sheetData><row r=\"1\" ht=\"18.75\" customHeight=\"1\">" + O("A1", 147, he + ": SƠ ĐỒ TÍNH VÀ GHI CHÚ", null) + "</row>");
             int c = cuoi, t = cuoi - 2, xa = R0 + kq.Dong.FindIndex(delegate(DongCotAp x) { return x.Loai == LoaiDong.Ong; });
             double eta = Hk.So(kq.Ts, "HK_ETA");
+            bool nhieu = kq.Vung.Count > 1 && Hk.Chon(kq.Ts, "HK_GOP") == 1;    // "Lớn nhất": ống xả dài thêm thì vùng khác có thể hết cột áp trước, công thức của bảng chỉ biết một vùng
             Action<string, double, string> Tom = delegate(string ten, double v, string ct)
             {
                 b.Append("<row r=\"" + r + "\">" + O("B" + r, 148, ten, null) + O("C" + r, 149, v, ct) + "</row>"); r++;
             };
             Tom("Tổng tổn thất, đã cộng an toàn (Pa)", kq.Tong, TRANG1 + "U" + t);
-            Tom("Cột áp quạt chọn (Pa)", kq.HChon, TRANG1 + "U" + c);
-            Tom("Ống xả dài nhất mà quạt còn đủ cột áp (m)", kq.XaMax, string.Format(CultureInfo.InvariantCulture, "MAX(0,{0}E{1}+({0}U{2}-{0}U{3})/({0}S{1}*{4}))", TRANG1, xa, c, t, So(1 + Hk.AN_TOAN)));
-            Tom("Công suất động cơ tham khảo, hiệu suất " + SoVn.VietGon(eta, 2) + " (W)", kq.Kw * 1000, So(kq.QQuat) + "*" + TRANG1 + "U" + c + "/(3600*" + So(eta) + ")");
+            Tom(Hk.Chu(kq.Ts, "HK_H").Length > 0 ? "Cột áp quạt chọn (Pa)" : "Cột áp quạt gợi ý, chưa chọn quạt (Pa)", kq.HChon, TRANG1 + "U" + c);
+            Tom("Ống xả dài nhất mà quạt còn đủ cột áp (m)" + (nhieu ? ", tính trong plugin" : ""), kq.XaIn(),
+                nhieu ? null : string.Format(CultureInfo.InvariantCulture, "ROUNDDOWN(MAX(0,{0}E{1}+({0}U{2}-{0}U{3})/({0}S{1}*{4})),1)", TRANG1, xa, c, t, So(1 + Hk.AN_TOAN)));
+            Tom("Công suất động cơ tham khảo, hiệu suất " + SoVn.VietGon(eta, 2) + " (W)", kq.Kw * 1000, TRANG1 + "G" + xa + TiLe(kq, kq.Dong[xa - R0].Q) + "*" + TRANG1 + "U" + c + "/(3600*" + So(eta) + ")");
             r++;
             foreach (KeyValuePair<string, List<string>> m in GhiChu(kq))
             {

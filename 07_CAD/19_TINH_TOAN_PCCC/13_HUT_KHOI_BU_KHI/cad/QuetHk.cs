@@ -1,6 +1,7 @@
 // Phép tính 13 hút khói — đọc bản vẽ: vùng (bấm điểm, polyline kín), tên phòng, tim ống + miệng + quạt + nhãn sửa tay ⇒ ThoHk. C# 5.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -303,6 +304,12 @@ namespace TKPCCC
                         double[] p = TT_HkTam(e, m);
                         if (p == null) continue;
                         NhanHk n = new NhanHk(); n.X = p[0]; n.Y = p[1]; n.Goc = t != null ? t.Rotation : mt.Rotation; n.Rong = r; n.Cao = c;
+                        string[] tim = TT_HkXd(xd, "tim").Split(';'); double doc, ngang; // nhãn cũ không có khoá này
+                        if (tim.Length == 2 && double.TryParse(tim[0], NumberStyles.Float, CultureInfo.InvariantCulture, out doc) && double.TryParse(tim[1], NumberStyles.Float, CultureInfo.InvariantCulture, out ngang))
+                        {
+                            n.X += doc * Math.Cos(n.Goc) - ngang * Math.Sin(n.Goc);
+                            n.Y += doc * Math.Sin(n.Goc) + ngang * Math.Cos(n.Goc);
+                        }
                         tho.Nhan.Add(n);
                     }
                     else if (!docDuoc) PhienHutKhoi.LuuY.Add("Nhãn \"" + (e is DBText ? ((DBText)e).TextString : ((MText)e).Text) + "\" không đọc được cỡ ống (gõ dạng 400x200): máy chọn lại cỡ đoạn đó.");

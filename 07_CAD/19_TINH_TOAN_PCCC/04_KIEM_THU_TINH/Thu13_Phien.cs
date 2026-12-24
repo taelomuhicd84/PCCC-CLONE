@@ -15,13 +15,13 @@ public class Thu13_Phien
         k.CoMien("HK-O", ThamSoHk.TaoMacDinh());
         k.CoMien("HK-O vùng", ThamSoHk.TaoVung("HÀNH LANG", 60));
         string tam = PhienHutKhoi.ThuMucKq = Path.Combine(Path.GetTempPath(), "tkpccc_hk_" + Guid.NewGuid().ToString("N").Substring(0, 8));
-        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); LonNhat(k); QuetLai(k); }
+        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); LonNhat(k); QuetLai(k); DoiTenHe(k); }
         finally { Moi(); PhienHutKhoi.ThuMucKq = null; if (Directory.Exists(tam)) Directory.Delete(tam, true); }
     }
 
     static void Moi()
     {
-        PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.Tho = null; PhienHutKhoi.Goc = null; PhienHutKhoi.BanVe = ""; PhienHutKhoi.LuuY.Clear();
+        PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.Tho = null; PhienHutKhoi.Goc = null; PhienHutKhoi.BanVe = ""; PhienHutKhoi.HeVung = ""; PhienHutKhoi.LuuY.Clear();
     }
     static void Go(List<ThamSo> ds, string ma, string v) { ThamSo t = Hk.Tim(ds, ma); t.GiaTri = v; t.Nguon = NguonSo.Nhap; }
     static void Go(string ma, string v) { Go(PhienHutKhoi.DamBaoThamSo(), ma, v); }
@@ -159,6 +159,21 @@ public class Thu13_Phien
         k.Chu("  thêm gõ đè Q: bảng in cả Q tính", DongLuuLuong(PhienHutKhoi.Tinh()), "Q do người dùng nhập: 20.000; Q tính: 34.649 m³/h|Cột áp tính khi chỉ hút PHÒNG NHỎ, 12.649 m³/h; quạt chọn theo Q = 20.000 m³/h");
     }
     static string DongLuuLuong(KqHk kq) { return string.Join("|", TrinhBayHk.Bang(kq, false)[0].Hang.FindAll(delegate(string[] h) { return h[1].StartsWith("Lưu lượng"); }).ConvertAll(delegate(string[] h) { return h[2]; }).ToArray()); }
+
+    // Phiên chỉ giữ vùng, số gõ của một hệ: đổi tên hệ mà chưa quét lại thì không được ra ĐẠT im lặng
+    static void DoiTenHe(ThuKiem k)
+    {
+        const string PHEP = "Vùng của hệ đang mở";
+        Moi(); Go("HK_TEN", "HK-01"); Quet("a.dwg", Vung("KHO", 0, 0, 20, 10)); Go("HK_H", "850");
+        k.Dung("HK-HE đúng hệ: không có phép kiểm thừa", PhienHutKhoi.HeKhac() == "" && !PhienHutKhoi.Tinh().So.Kiem.Exists(delegate(PhepKiem p) { return p.Ten == PHEP; }));
+        Go("HK_TEN", "HK-02");
+        PhepKiem q = PhienHutKhoi.Tinh().So.Kiem.Find(delegate(PhepKiem p) { return p.Ten == PHEP; });
+        k.Dung("  đổi tên, chưa quét lại: CẢNH BÁO, nêu hệ đang giữ và việc phải làm", q != null && q.Muc == MucDat.CanhBao && q.GiaTri.Contains("HK-01") && q.GhiChu.Contains("Quét mặt bằng"), q == null ? "" : q.GiaTri + q.GhiChu);
+        Quet("a.dwg", Vung("KHO 2", 50, 0, 20, 10));
+        k.Dung("  quét cho hệ mới: hết cảnh báo, nhắc số gõ của hệ trước", PhienHutKhoi.HeKhac() == "" && PhienHutKhoi.LuuY.Exists(delegate(string s) { return s.Contains("HK-01 vẫn dùng cho HK-02") && s.Contains("Cột áp quạt chọn"); }), string.Join(" | ", PhienHutKhoi.LuuY.ToArray()));
+        Quet("a.dwg", Vung("KHO 2", 50, 0, 20, 10));
+        k.Dung("  quét lại cùng hệ: không nhắc nữa", PhienHutKhoi.LuuY.Count == 0, string.Join(" | ", PhienHutKhoi.LuuY.ToArray()));
+    }
 
     static void QuetLai(ThuKiem k)
     {

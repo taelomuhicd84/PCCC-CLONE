@@ -6,7 +6,7 @@
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
-// HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
+// HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -80,6 +80,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
                 if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO") { SuaHk(ed, ca); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
+                if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
                 if (ca == "HKKHAC") { NhapHk("HK_H", "650"); PhienHutKhoi.BanVe = "khac.dwg"; PhienHutKhoi.DauBanVe = "khac"; return; }
                 if (ca == "AQTAY")
@@ -150,7 +151,7 @@ namespace TKPCCC.ThuTinh
         static void XoaPhienHk()
         {
             PhienHutKhoi.Ts.Clear(); PhienHutKhoi.Vung.Clear(); PhienHutKhoi.LuuY.Clear();
-            PhienHutKhoi.Tho = null; PhienHutKhoi.Goc = null; PhienHutKhoi.BanVe = ""; PhienHutKhoi.DauBanVe = "";
+            PhienHutKhoi.Tho = null; PhienHutKhoi.Goc = null; PhienHutKhoi.BanVe = ""; PhienHutKhoi.DauBanVe = ""; PhienHutKhoi.HeVung = "";
         }
 
         /// HẦM XE 20 x 12 m có lõi thang 4 x 4 m ở giữa (lòng 3,6 x 3,6 m), KHO 8 x 12 m; tường 200 mm vẽ hai mép bằng LINE.

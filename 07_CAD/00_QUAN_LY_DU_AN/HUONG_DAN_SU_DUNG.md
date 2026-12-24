@@ -213,7 +213,7 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TT_HUTKHOI` | Quét mặt bằng để tính hút khói: lưu lượng Q, cột áp H, ống tham khảo (TCVN 5687:2024 phụ lục H, QCVN 06 phụ lục D) | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter, bấm điểm đặt quạt; cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
 | `PCCC_TT_HK_DEXUAT` | Vẽ tuyến ống hút khói máy đề xuất, chỉ để tham khảo | Quét mặt bằng và xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay. Nét bạn vẽ không bị xoá |
 | `PCCC_TT_HK_TUYEN` | Quét lại tuyến sau khi kéo sửa, hoặc nhận tuyến tự vẽ | Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín, block). Sửa cỡ ống: sửa chữ ở nhãn, vd `600x300` |
-| `PCCC_TT_HK_VE` | Vẽ nhãn cỡ ống, số nút, hai bảng CỘT ÁP QUẠT, ĐOẠN ỐNG THAM KHẢO; ghi thuyết minh và Excel | Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ |
+| `PCCC_TT_HK_VE` | Vẽ nhãn cỡ ống, số nút, hai bảng CỘT ÁP QUẠT, ĐOẠN ỐNG THAM KHẢO. Thuyết minh và Excel ghi bằng nút trong cửa sổ | Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ |
 
 ## 5. Mã vật tư thường dùng
 

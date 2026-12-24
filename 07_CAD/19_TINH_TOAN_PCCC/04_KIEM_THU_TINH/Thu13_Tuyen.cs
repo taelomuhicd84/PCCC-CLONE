@@ -103,6 +103,11 @@ public class Thu13_Tuyen
         loi("miệng ngoài hai vùng", DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 8, 0, 11.6, 0 }, D(0, 0, 11.6, 0)), hai), "không thuộc vùng nào", 8, 0);
         TuyenHk v = DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 11.6, 0 }, D(0, 0, 11.6, 0)), hai);
         k.Dung("HK-CAY vùng của miệng, sát ranh 0,4 m vẫn nhận", v.Loi.Count == 0 && v.Mieng[0].Vung == 0 && v.Mieng[1].Vung == 1);
+        List<VungHk> motVung = new List<VungHk> { hai[0] };
+        loi("một vùng, miệng cách ranh 6 m", DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 10, 0 }, ong), motVung), "không thuộc vùng nào", 10, 0);
+        k.Dung("HK-CAY một vùng, miệng cách ranh 4 m vẫn nhận", DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 8, 0 }, ong), motVung).Loi.Count == 0);
+        TuyenHk hoLech = DungTuyenHk.Dung(Tho(new double[] { 20, 0.04 }, new double[] { 0, 0 }, D(0, 0, 8, 0), D(8.06, 0.04, 20, 0.04)), null);
+        k.Dung("HK-CAY hở 6 cm, lệch tim 4 cm: nối xong vẫn là ống thẳng, không có co giả", hoLech.Loi.Count == 0 && hoLech.Nut.Count == 2, Cay(hoLech, 0));
         loi("chưa có ống", DungTuyenHk.Dung(Tho(q0, new double[] { 1, 1 }), null), "chưa có tim ống", 0, 0);
 
         TuyenHk t2 = DungTuyenHk.Dung(Tho(q0, new double[] { 10, 0 }, ong, D(5, -3, 5, 3)), null);

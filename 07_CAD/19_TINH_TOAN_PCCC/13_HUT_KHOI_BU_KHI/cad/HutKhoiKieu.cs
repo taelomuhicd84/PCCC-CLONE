@@ -156,6 +156,6 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static string VietCo(int rong, int cao) { return rong.ToString(CultureInfo.InvariantCulture) + "x" + cao.ToString(CultureInfo.InvariantCulture); }
 
         /// Làm tròn trước khi nhân: L 0,01 m; Co 2 số lẻ. Bỏ sai số nhị phân trước (0,285 lưu thành 0,28499…).
-        public static double Tron2(double x) { return Math.Round(Math.Round(x, 9), 2, MidpointRounding.AwayFromZero); }
+        public static double Tron2(double x) { return Math.Round(Math.Round(x * 100, 6), MidpointRounding.AwayFromZero) / 100; }
     }
 }

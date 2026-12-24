@@ -16,6 +16,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static ThoHk Tho;                                        // lần đọc bản vẽ gần nhất; null = chưa có tuyến
         public static double[] Goc;                                     // gốc cục bộ, m WCS; null = chưa đặt
         public static string BanVe = "", DauBanVe = "", ThuMucKq;
+        public static string HeVung = "";                               // tên hệ lúc quét vùng: phiên chỉ giữ vùng, số gõ của một hệ
         public static readonly List<string> LuuY = new List<string>();  // việc plugin tự làm ở lần quét, lần đề xuất gần nhất
 
         public static List<ThamSo> DamBaoThamSo() { if (Ts.Count == 0) Ts = ThamSoHk.TaoMacDinh(); return Ts; }
@@ -61,7 +62,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (KhacBanVe(banVe))
             {
                 if (Vung.Exists(delegate(VungHk v) { return CoNhap(v.Ts); }) || CoNhap(Ts)) LuuY.Add("Đã bỏ số liệu gõ tay của " + Path.GetFileName(BanVe) + ": bản vẽ này là hệ khác.");
-                Vung.Clear(); Ts = new List<ThamSo>(); Tho = null; Goc = null;
+                Vung.Clear(); Ts = new List<ThamSo>(); Tho = null; Goc = null; HeVung = "";
             }
             double dx = 0, dy = 0;
             if (goc != null)
@@ -82,6 +83,18 @@ namespace TKPCCC.TinhToan.HutKhoi
             foreach (VungHk c in cu) if (CoNhap(c.Ts)) LuuY.Add("Bỏ số đã gõ của vùng " + c.Ten() + ": lần quét này không có vùng đó.");
             Vung.Clear(); Vung.AddRange(moi);
             BanVe = banVe ?? "";
+            string he = TenHe();
+            List<ThamSo> go = Ts.FindAll(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap && t.Ma != "HK_TEN"; });
+            if (HeVung.Length > 0 && HeVung != he && go.Count > 0)
+                LuuY.Add("Số đã gõ khi làm hệ " + HeVung + " vẫn dùng cho " + he + ", xem lại: " + string.Join(", ", go.ConvertAll(delegate(ThamSo t) { return t.Ten; }).ToArray()) + ".");
+            HeVung = Vung.Count > 0 ? he : "";
+        }
+
+        /// Đổi tên hệ mà chưa quét lại: vùng đang giữ là của hệ kia, tính ra số sai. "" = đúng hệ.
+        public static string HeKhac()
+        {
+            string he = TenHe();
+            return Vung.Count == 0 || HeVung.Length == 0 || HeVung == he ? "" : "vùng và số liệu đang giữ là của hệ " + HeVung + ", bấm Quét mặt bằng để lấy vùng của hệ " + he;
         }
 
         static bool CoNhap(List<ThamSo> ds) { return ds.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; }); }
@@ -165,6 +178,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static KqHk Tinh()
         {
             KqHk kq = TinhQ();
+            if (kq.Loi.Count == 0 && HeKhac().Length > 0)
+                kq.So.ThemKiem("Vùng của hệ đang mở", "vùng quét cho hệ " + TenHe(), "đang giữ vùng của hệ " + HeVung, false, true, "quy ước plugin").GhiChu = "Bấm Quét mặt bằng để lấy vùng của hệ " + TenHe() + ".";
             if (kq.Loi.Count == 0 && Tho != null && Tho.Ong.Count > 0)
             {
                 kq.Tuyen = DungTuyenHk.Dung(Tho, Vung);

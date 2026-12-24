@@ -9,7 +9,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     public static class DungTuyenHk
     {
         // Dung sai, m (quy ước của plugin)
-        const double NGAN = 0.02, GOP = 0.05, HO = 0.20, SAT_NUT = 0.15, XA = 1.0, DUOI = 0.30, NGOAI_RANH = 0.5, HOC = 0.3;
+        const double NGAN = 0.02, GOP = 0.05, HO = 0.20, SAT_NUT = 0.15, XA = 1.0, DUOI = 0.30, NGOAI_RANH = 0.5, MOT_VUNG = 5, HOC = 0.3;
         const double THANG = 5, LECH_NHAN = 10; // độ
         const int MAX_DOAN = 400, MAX_MIENG = 200;
 
@@ -151,7 +151,11 @@ namespace TKPCCC.TinhToan.HutKhoi
                 }
                 // Đoạn gần nhất có thể là đoạn kề qua nút kia: đuôi ngắn, không phải chỗ hở.
                 if (nut < 0 && Cach(f[0], f[1], m.P[kia][0], m.P[kia][1]) <= GOP) continue;
-                if (nut >= 0) { foreach (int[] e in m.E) for (int k = 0; k < 2; k++) if (e[k] == i) e[k] = nut; }
+                if (nut >= 0)
+                {
+                    foreach (int[] e in m.E) for (int k = 0; k < 2; k++) if (e[k] == i) e[k] = nut;
+                    m.P[i] = new double[] { double.NaN, double.NaN };  // nút không còn đoạn: để lại thì CatTaiNut bẻ ống tại đó, thành co giả
+                }
                 else m.P[i] = f;
                 luuY.Add("đã nối chỗ hở " + SoVn.Viet(nut >= 0 ? dn : d, 2) + " m");
             }
@@ -254,9 +258,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 g.Vung = vung.FindIndex(v => TrongVung(v, g.X, g.Y));
                 if (g.Vung >= 0) continue;
-                double d0 = NGOAI_RANH;
+                double d0 = vung.Count == 1 ? MOT_VUNG : NGOAI_RANH;
                 for (int i = 0; i < vung.Count; i++) { double d = ToiRanh(vung[i], g.X, g.Y); if (d <= d0 && (g.Vung < 0 || d < d0 - 1e-9)) { d0 = d; g.Vung = i; } }
-                if (g.Vung < 0 && vung.Count == 1) g.Vung = 0;
                 if (g.Vung < 0) kq.Loi.Add(new LoiHk(g.X, g.Y, "miệng hút không thuộc vùng nào"));
             }
         }
