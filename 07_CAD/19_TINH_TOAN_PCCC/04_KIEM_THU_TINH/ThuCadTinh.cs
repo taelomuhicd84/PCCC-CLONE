@@ -85,7 +85,7 @@ namespace TKPCCC.ThuTinh
                     for (int i = 0; i < gt.Length; i += 2) PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), gt[i]).GiaTri = gt[i + 1];
                     return;
                 }
-                if (ca == "AQTEN") { PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), "AQ_TEN").GiaTri = "Tủ 2"; return; }
+                if (ca == "AQTEN") { PhienAcQuy.Tim(PhienAcQuy.DamBaoThamSo(), "AQ_TEN").GiaTri = "Tủ 2"; PhienAcQuy.Tim(PhienAcQuy.Ts, "AQ_C_CHON").GiaTri = "1"; return; }
                 string fileCa = ca == "A" ? "A" : ca.StartsWith("B") ? "B" : ca == "C2" ? "C2" : "C";
                 zDau = null;
                 string goc = Environment.GetEnvironmentVariable("TKPCCC_TT_DIR") ?? "";

@@ -322,7 +322,7 @@ $q = Dong $d12 'ACQUY'; $bg = Dong $d12 'ACQUY_BANG'; $kb = DongThu $d12 'KIEMAQ
 Kiem ($q.Count -eq 1 -and $q[0] -match 'thiet_bi=12 loai=2 tu=0 trung=0 la=0$') "AQM ban ve theo met, INSUNITS sai: dem du 11 nut an + 1 ma BC_ ngoai danh muc, khong bo cai nao" ($q -join '; ')
 $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\aqm.out.txt"))
 Kiem ($chu -match ': 1 block l.ng s.u h.n 4 t.ng') "AQM thiet bi long qua sau: co bao" (@($chu -split "`r?`n") -match 'block l' -join ' | ')
-Kiem ($bg.Count -eq 2 -and $bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=0$' -and $kb.Count -eq 4 -and $kb[0] -match ' tren=-5 duoi=-8 cao=0.25 le=0.5 nen= ' -and $kb[1] -match ' nen=198,239,206 ') "AQM hai tu hai bo bang, ve o layout bi tu choi, bon bang o model con nguyen, chu 0,25 m, dong ket luan nen mau that (in monochrome.ctb khong den)" "$($bg -join '; ') / $($kb -join '; ')"
+Kiem ($bg.Count -eq 2 -and $bg[0] -match 'bang=2 xoa=0$' -and $bg[1] -match 'bang=2 xoa=0$' -and $kb.Count -eq 4 -and $kb[0] -match ' tren=-5 duoi=-8 cao=0.25 le=0.5 nen= ' -and $kb[1] -match ' nen= ' -and $kb[3] -match ' nen=255,199,206 ') "AQM hai tu hai bo bang, ve o layout bi tu choi, bon bang o model con nguyen, chu 0,25 m, dong ket luan: dat thi nen trang, khong dat thi nen mau that (in monochrome.ctb khong den)" "$($bg -join '; ') / $($kb -join '; ')"
 }
 $env:TKPCCC_CAI_DAT = $null
 # ===== Lan 11: ND nhan dang ban ve kieu nguoi dung (block vo nghia lech tam, lat, xoay; ong chinh layer 0; bang chu thich trong block); 'Nhan la' = bo roi quet lai =====
