@@ -18,7 +18,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */
         public int DnGoc = -1; /* như DoanTho.DnGoc */ }
-    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public double R; /* m, bán kính ngoài của ký hiệu; 0 = không biết: ống cắt ở mép ký hiệu vẫn nối vào tâm */ public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ public bool DnXd; /* Dn đọc từ XData của ký hiệu; false = theo chữ */ }
+    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public double R; /* m, bán kính ngoài của ký hiệu; 0 = không biết: ống cắt ở mép ký hiệu vẫn nối vào tâm */ public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ public bool DnXd; /* Dn đọc từ XData của ký hiệu; false = theo chữ */
+        public bool MayDoan; /* máy đoán theo vòng tròn nhỏ ở đầu ống; false = chắc chắn: tên block, XData, mũi chỉ "Trục đứng DN…", người dùng nhận */ }
     public class ChuTho { public int Tang; public double X, Y; /* chữ DN: tâm chữ */ public double Goc = double.NaN; /* rad, hướng chữ trong hệ chung; NaN = không biết */ public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
         public double[] Hop; /* nhãn K: hình bao chữ {x1,y1,x2,y2}, m, hệ chung; null = chỉ biết điểm chèn X, Y */ }
     /// Kiểu nét / tên block trong khung các tầng mà máy đã nhận hoặc còn ngờ: thẻ "Số quét được" hiện để người dùng nhận bằng một lần bấm (PhienThuyLuc.DatNhan) rồi quét lại.

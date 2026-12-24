@@ -88,7 +88,7 @@ namespace TKPCCC
                     else { chu = ((MText)e).Text; p = ((MText)e).Location; }
                     TT_ChuCad cad = new TT_ChuCad { E = e, P = p, Chu = chu ?? "" }; g.ChuTat.Add(cad); int soChu = dq.Chu.Count;
                     bool laDn = NhanDang.DnTruc(chu) == 0 && TT_GomChuDn(g, e, chu ?? "", p); // "Trục đứng" xuống dòng "DN125": cỡ của ống đứng, không phải của ống nằm ngang
-                    if (laDn) { cad.Dn = dq.Chu.GetRange(soChu, dq.Chu.Count - soChu); continue; }
+                    if (laDn) { cad.Dn = dq.Chu.GetRange(soChu, dq.Chu.Count - soChu); if (cad.Dn.Count == 1) TT_GhepMui(g, cad.Dn[0], g.Nd.Chu[g.Nd.Chu.Count - 1], cad.Mui); continue; } // chữ hai cỡ: không biết mũi chỉ cỡ nào
                     bool laDung = string.Equals(layer, TT_LAYER_ONGDUNG, StringComparison.OrdinalIgnoreCase);
                     bool laK = !laDung && !double.IsNaN(KGhiChu.DocNhan(chu));
                     bool laKChung = !laDung && KGhiChu.DocChung(chu).Count > 0; // "K115 SPRINKLER": vừa nhãn vừa ghi chú chung
@@ -108,11 +108,13 @@ namespace TKPCCC
             foreach (TT_ChuCad c in g.ChuTat)
                 if (trong.Exists(delegate(ChuCt k) { return Math.Abs(k.Y - c.P.Y) <= 40 * k.Cao && Math.Abs(k.X - c.P.X) <= 40 * k.Cao; }) && NhanDang.NhanChuThich(c.Chu) == "") TT_ThemChuThich(g.ChuCt, c.Chu, c.E, true);
             g.Nd.DocChuThich(g.MauCt, g.ChuCt);
+            List<MuiNd> truc = TT_DocMui(g); // trước Chay: bước nhận ống đứng đọc cỡ ống ở đầu mũi
             g.Nd.Chay();
             for (int i = 0; i < g.Net.Count; i++) if (g.Nd.Net[i].Ong) TT_DoDuong(g, g.Net[i], g.Nd.Net[i]);
             for (int i = 0; i < g.Khoi.Count; i++) TT_DoKhoi(g, g.Khoi[i], g.Nd.Khoi[i], daBao);
-            for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; TT_ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R); }
-            TT_GanMui(g);
+            for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; NhanDang.ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R, true); }
+            foreach (KeyValuePair<ChuTho, List<MuiNd>> c in g.ChuMui) NhanDang.DatChuDn(dq, c.Key, c.Value);
+            NhanDang.GanTruc(dq, truc);
             if (!dq.Chu.Exists(delegate(ChuTho c) { return c.Loai == "k_chung"; })) dq.Chu.AddRange(g.KTrongKhoi);
             dq.UngVien = g.Nd.UngVien; dq.CanhBao.AddRange(g.Nd.CanhBao);
             dq.SoBoQua += g.Nd.SoHinhBo;
@@ -142,6 +144,7 @@ namespace TKPCCC
             public Dictionary<string, TT_HinhKhoi> Hinh = new Dictionary<string, TT_HinhKhoi>(); public SortedDictionary<string, bool> Ngoai0 = new SortedDictionary<string, bool>(StringComparer.Ordinal);
             public Dictionary<string, int> Layer = new Dictionary<string, int>(); // 1 = ống theo tên, 2 = PCCC_ONG_<khác DN>, 0 = còn lại
             public List<Entity> Mui = new List<Entity>(); public List<TT_ChuCad> ChuTat = new List<TT_ChuCad>();
+            public List<KeyValuePair<ChuTho, List<MuiNd>>> ChuMui = new List<KeyValuePair<ChuTho, List<MuiNd>>>(); // chữ một cỡ ống + các đầu mũi chỉ của nó
             public ICollection<string> Ngoai { get { return Ngoai0.Keys; } }
         }
         class TT_ChuCad { public Entity E; public Point3d P; public string Chu; public List<ChuTho> Dn = new List<ChuTho>(); public List<MuiNd> Mui = new List<MuiNd>(); /* đầu các mũi chỉ của chữ cỡ ống */ }
@@ -375,8 +378,11 @@ namespace TKPCCC
 
         const double TT_DUOI_CHU = 2; // m, đuôi mũi chỉ cách chữ của nó
 
-        /// Chữ cỡ ống có mũi chỉ ⇒ dời về đầu mũi; câu "Trục đứng DN…" có mũi chỉ ⇒ cỡ ống đứng; câu chỉ cụm bơm, họng tiếp nước ⇒ ChuTho "bom" / "tiep_nuoc" tại từng đầu mũi, không có mũi thì tại tâm chữ.
-        static void TT_GanMui(TT_GomQuet g)
+        // chữ của lúc dựng đồ thị (c) và của lúc nhận dạng (n) dùng chung một danh sách đầu mũi
+        static void TT_GhepMui(TT_GomQuet g, ChuTho c, ChuNd n, List<MuiNd> mui) { n.Mui = mui; g.ChuMui.Add(new KeyValuePair<ChuTho, List<MuiNd>>(c, mui)); }
+
+        /// Chữ cỡ ống có mũi chỉ ⇒ ghi các đầu mũi, nhận ống xong mới dời chữ về đó; câu "Trục đứng DN…" có mũi chỉ ⇒ trả về cỡ ống đứng; câu chỉ cụm bơm, họng tiếp nước ⇒ ChuTho "bom" / "tiep_nuoc" tại từng đầu mũi, không có mũi thì tại tâm chữ.
+        static List<MuiNd> TT_DocMui(TT_GomQuet g)
         {
             DuLieuQuet dq = g.Dq; List<MuiNd> truc = new List<MuiNd>(); HashSet<TT_ChuCad> coMui = new HashSet<TT_ChuCad>();
             foreach (Entity e in g.Mui)
@@ -406,19 +412,19 @@ namespace TKPCCC
                 double[] k = TT_HopChu(dq, t, c.E); TangQuet q = dq.Tang[t];
                 TT_ThemNuoc(g, t, k == null ? c.P : new Point3d((k[0] + k[2]) / 2 / dq.HeSoMet + q.GocX, (k[1] + k[3]) / 2 / dq.HeSoMet + q.GocY, 0), c.Chu);
             }
-            foreach (TT_ChuCad c in g.ChuTat) if (c.Mui.Count > 0 && c.Dn.Count == 1) NhanDang.DatChuDn(dq, c.Dn[0], c.Mui); // chữ hai cỡ: không biết mũi chỉ cỡ nào
-            NhanDang.GanTruc(dq, truc);
+            return truc;
         }
 
         /// MLeader chỉ ghi cỡ ống: chữ cỡ ống đặt ở các đầu mũi.
         static void TT_NhanMLeader(TT_GomQuet g, MLeader ml, string chu)
         {
-            DuLieuQuet dq = g.Dq; MText mt = ml.MText; int t = TT_TimTang(dq, mt.Location), so = dq.Chu.Count; bool ngoai; List<MuiNd> mui = new List<MuiNd>();
+            DuLieuQuet dq = g.Dq; MText mt = ml.MText; int t = TT_TimTang(dq, mt.Location), so = dq.Chu.Count, soNd = g.Nd.Chu.Count; bool ngoai; List<MuiNd> mui = new List<MuiNd>();
             foreach (int i in ml.GetLeaderIndexes()) foreach (int j in ml.GetLeaderLineIndexes(i)) { Point3d p = ml.GetFirstVertex(j); int tm = TT_TimTang(dq, p); if (tm >= 0) mui.Add(TT_DauMui(dq, tm, p, ml)); }
             if (t < 0 && mui.Count > 0) t = mui[0].Tang; // chữ viết ngoài khung, mũi chỉ vào trong
             if (t < 0) return;
             foreach (string s in chu.Split('\n')) if (NhanDang.DnTuChu(s, out ngoai) > 0) TT_ThemChuDn(g, t, s, mt.Location, TT_HopChu(dq, t, mt), TT_GocMText(mt));
-            if (dq.Chu.Count == so + 1) NhanDang.DatChuDn(dq, dq.Chu[so], mui);
+            g.Nd.ChuMl.AddRange(g.Nd.Chu.GetRange(soNd, g.Nd.Chu.Count - soNd)); g.Nd.Chu.RemoveRange(soNd, g.Nd.Chu.Count - soNd);
+            if (dq.Chu.Count == so + 1) TT_GhepMui(g, dq.Chu[so], g.Nd.ChuMl[g.Nd.ChuMl.Count - 1], mui);
         }
 
         static MuiNd TT_DauMui(DuLieuQuet dq, int t, Point3d p, Entity e) { MuiNd m = new MuiNd(); m.Tang = t; m.Handle = e.Handle.ToString(); TT_HeChung(dq, t, p, out m.X, out m.Y); return m; }
@@ -481,14 +487,6 @@ namespace TKPCCC
             g.Khoi.Add(c); g.Nd.Khoi.Add(k);
         }
 
-        // ký hiệu trục vẽ bằng nhiều vòng tròn đồng tâm, hoặc block + vòng tròn: chỉ giữ một
-        static void TT_ThemDung(DuLieuQuet dq, string handle, int tang, double x, double y, double r)
-        {
-            foreach (OngDungTho o in dq.OngDung)
-                if (o.Tang == tang && Math.Abs(o.X - x) < 0.05 && Math.Abs(o.Y - y) < 0.05) { o.R = Math.Max(o.R, r); return; }
-            OngDungTho m = new OngDungTho(); m.Handle = handle; m.Tang = tang; m.X = x; m.Y = y; m.R = r; dq.OngDung.Add(m);
-        }
-
         static void TT_DoKhoi(TT_GomQuet g, TT_KhoiCad c, KhoiNd b, HashSet<string> daBao)
         {
             DuLieuQuet dq = g.Dq; BlockReference br = c.Br; Dictionary<string, string> xd = c.Xd; Transaction tr = g.Tr;
@@ -539,7 +537,7 @@ namespace TKPCCC
             if (b.Nhan == "dung")
             {
                 double r = b.R > 0 ? b.R : b.Co <= 2 * NhanDang.R_DUNG_MAX ? b.Co / 2 : 0;
-                if (!b.XdDung) { TT_ThemDung(dq, br.Handle.ToString(), b.Tang, b.X, b.Y, r); return; }
+                if (!b.XdDung) { NhanDang.ThemDung(dq, br.Handle.ToString(), b.Tang, b.X, b.Y, r, b.MayDoan); return; }
                 OngDungTho o = new OngDungTho();
                 o.Handle = br.Handle.ToString(); o.Tang = b.Tang; o.X = b.X; o.Y = b.Y; o.R = r;
                 string v; o.Ten = xd.TryGetValue("dung", out v) ? v.Trim() : "";

@@ -48,7 +48,7 @@ public class Thu10_NhanDang
     public static void Chay(ThuKiem k)
     {
         CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
-        PhuKien(k); BoLaBo(k); DamMay(k); TrucDoan(k); VongBao(k); NhanTrenMatBang(k); NhanMuiChi(k); CoCong(k); CapNuoc(k); TrucXa(k); DiemChen(k);
+        PhuKien(k); BoLaBo(k); DamMay(k); TrucDoan(k); VongBao(k); NhanTrenMatBang(k); NhanMuiChi(k); CoCong(k); CapNuoc(k); TrucXa(k); DiemChen(k); TrucChac(k); CoTheoMui(k); SoCoSauLan(k);
     }
 
     static string Cb(B b) { return string.Join(" | ", b.Nd.CanhBao.ToArray()); }
@@ -254,14 +254,62 @@ public class Thu10_NhanDang
         DuLieuQuet q = new DuLieuQuet(); foreach (double x in new double[] { 0, 20, 40, 60 }) { OngDungTho o = new OngDungTho(); o.X = x; q.OngDung.Add(o); }
         Doan(q, -9, 0, 0, 0).Dn = 100; Doan(q, 11, 0, 20, 0).Dn = 100; Doan(q, 20, 0, 20, 9).Dn = 65; Doan(q, 31, 0, 40, 0).Dn = 80; Doan(q, 51, 0, 60, 0);
         NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 0, 0.3, 50), Mui(0, 20, 0.3, 50), Mui(0, 40, 0.3, 65), Mui(0, 60, 0.3, 50) });
-        k.Dung("ND23 cỡ theo mũi chỉ nhỏ hơn mọi ống nối từ 2 cấp: có câu báo; có ống nối kề cấp, chưa rõ cỡ thì không", q.OngDung[0].Dn == 50 && q.CanhBao.Count == 1 && q.CanhBao[0].Contains("(0; 0)") && q.CanhBao[0].Contains("DN50") && q.CanhBao[0].Contains("DN100"), string.Join(" | ", q.CanhBao.ToArray()));
+        k.Dung("ND23 cỡ theo mũi chỉ nhỏ hơn mọi ống nối từ 2 cấp: có câu báo; có ống nối kề cấp, chưa rõ cỡ thì không", q.OngDung[0].Dn == 50 && BaoMui(q).Count == 1 && BaoMui(q)[0].Contains("(0; 0)") && BaoMui(q)[0].Contains("DN50") && BaoMui(q)[0].Contains("DN100"), string.Join(" | ", BaoMui(q).ToArray()));
         // cỡ ống ghi bằng chữ: DN100 dọc ống chính, DN40 dọc nhánh; DN90 cùng cấp DN80
         foreach (int co in new int[] { 50, 80 })
         {
             q = new DuLieuQuet(); OngDungTho o = new OngDungTho(); q.OngDung.Add(o); Doan(q, 0, 0, 0, 20); Doan(q, 0, 1, 9, 1);
             q.Chu.Add(ChuDn(-0.3, 9, Math.PI / 2, "DN100")); q.Chu.Add(ChuDn(0.4, 1.3, 0, "DN40")); NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 0, 0.3, co) });
-            k.Dung("ND23 ống ghi cỡ bằng chữ DN100, mũi chỉ DN" + co + (co == 50 ? ": có câu báo" : ": lệch một cấp, không báo"), o.Dn == co && q.CanhBao.Count == (co == 50 ? 1 : 0), string.Join(" | ", q.CanhBao.ToArray()));
+            k.Dung("ND23 ống ghi cỡ bằng chữ DN100, mũi chỉ DN" + co + (co == 50 ? ": có câu báo" : ": lệch một cấp, không báo"), o.Dn == co && BaoMui(q).Count == (co == 50 ? 1 : 0), string.Join(" | ", BaoMui(q).ToArray()));
         }
+    }
+
+    // câu báo cỡ ống đứng theo mũi chỉ nhỏ hơn ống nối, của lúc quét và của lúc dựng đồ thị
+    static List<string> BaoMui(DuLieuQuet q)
+    {
+        List<string> ds = new List<string>(q.CanhBao); ds.AddRange(DungDoThi.Dung(q, DauVaoMang.MacDinhQuet()).CanhBao);
+        return ds.FindAll(delegate(string s) { return s.Contains("theo chữ ở mũi chỉ"); });
+    }
+
+    static void TrucChac(ThuKiem k)
+    {
+        // ống chính DN100 bốn đầu mút; "100": tên ống đứng, ZZ4: block tròn tên lạ, ZZ5: người dùng nhận
+        B b = new B(); b.Net("DN100", 1, 0, 0, 20, 0); b.Net("DN100", 1, 0, 5, 20, 5); KhoiNd ten = b.Khoi("100", 0, 0, 0.2), la = b.Khoi("ZZ4", 20, 0, 0.2), ng = b.Khoi("ZZ5", 0, 5, 0.2); la.R = ng.R = 0.1; b.Nd.NguoiDung["K:ZZ5"] = "dung"; b.Chay();
+        k.Dung("ND25 ống đứng theo tên, do người dùng nhận: chắc chắn; block tròn tên lạ: máy đoán", ten.Nhan == "dung" && !ten.MayDoan && ng.Nhan == "dung" && !ng.MayDoan && la.Nhan == "dung" && la.MayDoan, ten.MayDoan + " / " + ng.MayDoan + " / " + la.MayDoan);
+        // vòng tròn đoán: riêng; trùng chỗ ký hiệu chắc chắn thêm trước, thêm sau; có mũi chỉ "Trục đứng DN100"
+        DuLieuQuet q = new DuLieuQuet(); NhanDang.ThemDung(q, "a", 0, 0, 0, 0.1, true); NhanDang.ThemDung(q, "b", 0, 5, 0, 0.1, false); NhanDang.ThemDung(q, "c", 0, 5, 0.01, 0.2, true); NhanDang.ThemDung(q, "d", 0, 9, 0, 0.1, true); NhanDang.ThemDung(q, "e", 0, 9, 0, 0.1, false);
+        NhanDang.ThemDung(q, "f", 0, 15, 0, 0.1, true); NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 15, 0.2, 100) }); string s = ""; foreach (OngDungTho o in q.OngDung) s += o.Handle + (o.MayDoan ? "?" : "") + " ";
+        k.Chu("ND25 vòng tròn trùng ký hiệu chắc chắn, có mũi chỉ trục đứng ⇒ chắc chắn; còn lại là đoán", s, "a? b d f ");
+    }
+
+    static void CoTheoMui(ThuKiem k)
+    {
+        // mọi ống một layer. Chữ DN100 của ống chính viết cạnh nhánh y = 1 (cách 0,3 m, gần cuối nhánh hơn chữ DN40), mũi chỉ vào ống chính; chữ DN40 của nhánh y = 4 viết cạnh chân ống chính, mũi chỉ vào nhánh
+        foreach (string kieu in new string[] { "Leader", "mũi không chạm ống", "MLeader" })
+        {
+            B b = new B().Mang("ONG", 1, "ONG", 1, "SPRINKLER", 2); b.Chu(3, 1.3, 0, 40); b.Chu(8, 1.3, 0, 100); b.Chu(-0.3, 0.5, Math.PI / 2, 40); b.Chu(-0.3, 15, Math.PI / 2, 100);
+            bool cham = kieu != "mũi không chạm ống"; b.Nd.Chu[1].Mui.Add(Mui(0, cham ? 0.02 : 0.5, 9, 0)); b.Nd.Chu[2].Mui.Add(Mui(0, 6, cham ? 4.1 : 6, 0));
+            if (kieu == "MLeader") { b.Nd.ChuMl.AddRange(b.Nd.Chu); b.Nd.Chu.Clear(); b.Nd.NguoiDung["L:ONG"] = "ong"; }
+            TronNd nhanh = Tron(b, 9, 1, 0.1), chinh = Tron(b, 0, 0, 0.1); b.Chay();
+            k.Dung("ND26 cỡ ống có mũi chỉ (" + kieu + ") khi nhận ống đứng: " + (cham ? "đọc ở đầu mũi ⇒ cuối nhánh DN40 không, chân ống chính DN100 có" : "đọc ở nơi viết như cũ"), nhanh.Dung == !cham && chinh.Dung == cham, "cuối nhánh " + nhanh.Dung + ", chân ống chính " + chinh.Dung);
+        }
+    }
+
+    static void SoCoSauLan(ThuKiem k)
+    {
+        // chân trục (0; 0) nối quãng 0–2 không ghi cỡ; chữ DN100 ở quãng 2–20 ⇒ quãng 0–2 cỡ DN100 do lan. DN50 kém DN100 ba cấp (65, 80, 100), DN80 kém một cấp
+        foreach (int co in new int[] { 50, 80 })
+        {
+            DuLieuQuet q = new DuLieuQuet(); OngDungTho o = new OngDungTho(); q.OngDung.Add(o); Doan(q, 0, 0, 0, 2); Doan(q, 0, 2, 0, 20); q.Chu.Add(ChuDn(-0.3, 15, Math.PI / 2, "DN100"));
+            NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 0, 0.3, co) }); List<string> ds = BaoMui(q);
+            k.Dung("ND27 ống nối vào trục có cỡ DN100 do lan, mũi chỉ DN" + co + (co == 50 ? ": có câu báo kèm toạ độ" : ": lệch một cấp, không báo"), o.Dn == co && (co == 80 ? ds.Count == 0 : ds.Count == 1 && ds[0].Contains("(0; 0)") && ds[0].Contains("DN50") && ds[0].Contains("DN100")), ds.Count + " câu: " + string.Join(" | ", ds.ToArray()));
+        }
+        // layer DN100, chữ DN80 thắng layer: so mũi DN65 với DN80 (kém một cấp), không so với layer
+        DuLieuQuet l = new DuLieuQuet(); l.OngDung.Add(new OngDungTho()); DoanTho d = Doan(l, 0, 0, 0, 20); d.Dn = 100; d.NguonDn = "layer"; l.Chu.Add(ChuDn(-0.3, 9, Math.PI / 2, "DN80")); NhanDang.GanTruc(l, new List<MuiNd> { Mui(0, 0, 0.3, 65) });
+        k.Dung("ND27 layer DN100, chữ DN80, mũi chỉ DN65: so với cỡ đã gán (DN80), không báo", l.OngDung[0].Dn == 65 && BaoMui(l).Count == 0, string.Join(" | ", BaoMui(l).ToArray()));
+        // người dùng đã sửa tay cỡ trục: số trên trục không còn theo mũi chỉ
+        l.Chu[0].Chu = "DN100"; l.OngDung[0].Dn = 50; int truoc = BaoMui(l).Count; l.OngDung[0].DnGoc = 50; l.CanhBao.Clear();
+        k.Chu("ND27 cỡ trục sửa tay ⇒ thôi báo", truoc + " / " + BaoMui(l).Count, "1 / 0");
     }
 
     static void DiemChen(ThuKiem k)
