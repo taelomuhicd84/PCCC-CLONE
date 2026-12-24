@@ -1,0 +1,121 @@
+// Phép tính 13 hút khói — vẽ ống, phụ kiện, van bằng block từ tim ống (phần phụ, xoá và vẽ lại mỗi lần); chỉnh cỡ, hướng quạt; đọc lại block ống, miệng, quạt. C# 5.
+// Dấu của khối phần phụ: hkphu = tên hệ, khoi = vai trò, nut = đoạn hoặc nút, co = cỡ ống lúc vẽ (HK_ONG). Miệng, quạt mang hk như cũ, thêm khoi, co.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.HutKhoi;
+
+namespace TKPCCC
+{
+    public partial class Lenh
+    {
+        /// Tuyến đã có cỡ, không lỗi. Không có block mẫu ⇒ báo một câu, chỉ còn tim ống.
+        static void TT_HkVeKhoi(Database db, Transaction tr, KqHk kq, double m)
+        {
+            if (TT_HkBlock(db, tr, "HK_ONG").IsNull) { TT_HkNhac("Không thấy block mẫu ống gió " + TT_HK_FILE_MAU + ": bản vẽ chỉ có tim ống, chưa có hình ống và phụ kiện."); return; }
+            string ten = PhienHutKhoi.TenHe();
+            List<ObjectId> dsQuat = TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; });
+            BlockReference brQuat = dsQuat.Count == 0 ? null : tr.GetObject(dsQuat[0], OpenMode.ForRead) as BlockReference;
+            DynamicBlockReferenceProperty kieu = brQuat == null ? null : TT_HkThamSo(brQuat, "Kieu");
+            Dictionary<string, double[]> daDo = new Dictionary<string, double[]>();
+            KhoiHk quat = null;
+            DoKhoiHk doKhoi = delegate(string vaiTro, Dictionary<string, double> so, Dictionary<string, string> chon)
+            {
+                if (vaiTro == "HK_QUAT" && kieu != null) chon["Kieu"] = Convert.ToString(kieu.Value); // giữ trạng thái đang chọn ở quạt trên bản vẽ
+                string khoa = vaiTro + "|" + string.Join("|", new List<double>(so.Values).ConvertAll(delegate(double x) { return SoVn.Inv(x, 1); }).ToArray()) + "|" + string.Join("|", new List<string>(chon.Values).ToArray());
+                double[] k;
+                if (!daDo.TryGetValue(khoa, out k)) daDo[khoa] = k = TT_HkDoKhoi(db, tr, vaiTro, so, chon);
+                return k;
+            };
+            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY))
+            {
+                if (k.VaiTro == "HK_QUAT") { quat = k; continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
+                Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
+                dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
+                foreach (List<double[]> n in k.Net)
+                {
+                    Polyline pl = new Polyline();
+                    foreach (double[] d in n) { Point3d p = TT_HkRa(d[0], d[1], m); pl.AddVertexAt(pl.NumberOfVertices, new Point2d(p.X, p.Y), d[2], 0, 0); }
+                    TT_HkThem(db, tr, pl, Hk.LOP_ONG, dau);
+                }
+                if (k.VaiTro == "") continue;
+                if (k.VaiTro == "HK_ONG") dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao);
+                TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : Hk.LOP_ONG, dau);
+            }
+            if (quat != null) TT_HkChinhThietBi(db, tr, ten, quat, m);
+        }
+
+        /// Quạt: đặt lại cỡ, hướng tại chỗ đang đứng. Miệng, quạt do máy vẽ còn mang block cũ (vừa thay block, trả về mẫu; vòng tròn quạt của bản vẽ cũ) thì đổi hình tại chỗ.
+        static void TT_HkChinhThietBi(Database db, Transaction tr, string ten, KhoiHk quat, double m)
+        {
+            Dictionary<string, ObjectId> block = new Dictionary<string, ObjectId>();
+            foreach (string v in new string[] { "HK_QUAT", "HK_MIENG" }) block[v] = TT_HkBlock(db, tr, v);
+            foreach (ObjectId id in TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return xd.ContainsKey("hk") && (xd.ContainsKey("khoi") ? e is BlockReference : TT_HkXd(xd, "hk") == "quat" && e is Circle); }))
+            {
+                Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
+                Dictionary<string, string> xd = TT_DocXData(e);
+                BlockReference br = e as BlockReference;
+                bool laQuat = TT_HkXd(xd, "hk") == "quat";
+                KhoiHk k = quat;
+                if (!laQuat)
+                {
+                    k = new KhoiHk(); k.VaiTro = "HK_MIENG"; k.Goc = br.Rotation;
+                    int r, c;
+                    if (!TT_HkCoKhoi(br, xd, out r, out c)) continue;
+                    k.So["Rong"] = r; k.So["Cao"] = c;
+                }
+                if (block[k.VaiTro].IsNull) continue;
+                if (br != null && block[k.VaiTro] == (br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord))
+                {
+                    if (!laQuat) continue;
+                    br.Rotation = k.Goc;
+                    if (TT_HkDatSo(br, k.So, k.Chon)) continue;
+                }
+                double[] p = TT_HkTamKhoi(tr, e, xd, m);
+                if (p == null) continue;
+                xd["co"] = Hk.VietCo((int)k.So["Rong"], (int)k.So["Cao"]);
+                e.Erase();
+                TT_HkChen(db, tr, k, new Point3d(p[0] / m, p[1] / m, 0), Hk.LOP_MIENG, xd);
+            }
+        }
+
+        // ---------- đọc lại ----------
+
+        /// Tâm miệng, quạt (m, WCS). Block của plugin: điểm chèn, hoặc tâm hình ghi trong dấu "tam" khi gốc block lệch; khung block gồm cả nét ẩn nên không dùng.
+        static double[] TT_HkTamKhoi(Transaction tr, Entity e, Dictionary<string, string> xd, double m)
+        {
+            BlockReference br = e as BlockReference;
+            if (br == null || (!xd.ContainsKey("khoi") && Array.IndexOf(TT_HK_VAI_TRO, TenBlock(br, tr)) < 0)) return TT_HkTam(e, m);
+            string[] t = TT_HkXd(xd, "tam").Split(';'); double x = 0, y = 0;
+            if (t.Length == 2) { double.TryParse(t[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x); double.TryParse(t[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y); }
+            Point3d p = new Point3d(x, y, 0).TransformBy(br.BlockTransform);
+            return new double[] { p.X * m, p.Y * m };
+        }
+
+        /// Cỡ miệng: tham số Rong, Cao của block, không có thì cỡ lúc vẽ.
+        static bool TT_HkCoKhoi(BlockReference br, Dictionary<string, string> xd, out int rong, out int cao)
+        {
+            double r = TT_HkDocSo(br, "Rong"), c = TT_HkDocSo(br, "Cao");
+            if (double.IsNaN(r) || double.IsNaN(c)) return Hk.DocCo(TT_HkXd(xd, "co"), out rong, out cao);
+            rong = (int)Math.Round(r); cao = (int)Math.Round(c);
+            return true;
+        }
+
+        /// HK_ONG mà người dùng đã kéo Rong khác lúc vẽ ⇒ cỡ sửa tay, đặt ở giữa ống (m, WCS); còn lại ⇒ null. Cao giữ nguyên.
+        static NhanHk TT_HkOngTay(Entity e, Dictionary<string, string> xd, double m)
+        {
+            BlockReference br = e as BlockReference;
+            NhanHk n = new NhanHk();
+            if (br == null || TT_HkXd(xd, "khoi") != "HK_ONG" || !Hk.DocCo(TT_HkXd(xd, "co"), out n.Rong, out n.Cao)) return null;
+            double r = TT_HkDocSo(br, "Rong"), dai = TT_HkDocSo(br, "Dai");
+            if (double.IsNaN(r) || double.IsNaN(dai) || Math.Abs(r - n.Rong) < 1) return null;
+            n.Rong = (int)Math.Round(r); n.Goc = br.Rotation;
+            Point3d p = new Point3d(dai / 2, 0, 0).TransformBy(br.BlockTransform);
+            n.X = p.X * m; n.Y = p.Y * m;
+            return n;
+        }
+    }
+}

@@ -377,6 +377,7 @@ Kiem ((Dong $d15 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
 
 # ===== Lan 13: HK phep tinh 13. So sau dau # = so cau tra loi cua lenh; thieu mot cau la accoreconsole treo, moi cau hoi moi cua lenh phai them dung mot dong =====
 if (Can 'hk') {
+$env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio" # block nguoi dung thay: khong ghi vao 15_THU_VIEN_BLOCK cua repo
 $d17 = Chay 'hk' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK') +
   @('PCCC_TT_HUTKHOI', '3000,3000', '10000,6000', '24000,6000', '25000,3000', '', '29500,6000') + # 6: ham xe, loi thang (thanh lo), kho, kho lan hai (bo), Enter, quat
   @('PCCC_TT_HK_DEXUAT') +                                                                      # 0: chua co tuyen thi khong hoi
@@ -476,6 +477,34 @@ $vu = Dong $d22 'HK_VUNG'; $chu = [Text.Encoding]::Unicode.GetString([IO.File]::
 Kiem ($vu.Count -eq 1 -and $vu[0] -match 'vung=3 lo=1 a=170\.87 ' -and $chu -match 'd.i kho.ng 50 m, r.ng kho.ng 2,0 m, gi.ng h.nh lang') "HK6 hanh lang vong 100 m2 gop mot vung, hai phong tach rieng, nhac giong hanh lang" "$($vu -join ' / ')"
 Kiem ($chu -match 'V.ng 2 .. ch.n r.i, b. qua') "HK6 bam lai doan da gop: bo qua, khong tru" 'khong co cau bo qua'
 Kiem ($chu -match 'V.ng 1: V. TR. .. XE M.Y, 35,42' -and $chu -match 'V.ng 2: V.ng 2, 100,03') "HK6 ten vung: lay cho de xe, khong lay chu thich" (@($chu -split "`r?`n") -match 'V.ng \d: ' -join ' | ')
+
+# hk7: ong, phu kien bang block dong tren tuyen tang ham; keo Rong cua ong, thay co bang block tinh goc lech, tra ve mau, quat vong tron cua ban ve cu
+# dai = (1398 + 300 qua mieng - 400) + (2682 - 800) + (1613 - 400) + 5004 + (2460 - 100 nua quat) = 11757; keo doan 1 len 600: chan co 600, con 300 => 11057
+$d23 = Chay 'hk7' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAM', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-500,19500', '10900,23000', '', '10475,22682', 'THU_TT_DUNG', 'HKKHOI') +                  # 5
+  @('THU_TT_DUNG', 'HKRONG600', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI', 'THU_TT_DUNG', 'KIEMHK') +              # 1: Enter = tuyen da co
+  @('THU_TT_DUNG', 'HKRONG500', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI') +                                       # 1
+  @('THU_TT_DUNG', 'HKTHAY', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'HKKHOI') +                                             # 1: Enter = chua co bang thi khong ve
+  @('THU_TT_DUNG', 'HKTRA', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'HKKHOI') +                                              # 1
+  @('THU_TT_DUNG', 'HKCU', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI'))                                             # 1
+$kh = DongThu $d23 'HKKHOI'; $kb = DongThu $d23 'KIEMHK'; $k = Dong $d23 'HUTKHOI_KQ'; $cau = DongThu $d23 'HKCAU'
+if ($kh.Count -eq 6 -and $kb.Count -eq 1 -and $k.Count -eq 6 -and $cau.Count -eq 1) {
+  $q = @($k | ForEach-Object { Kq $_ })
+  Kiem ((Gan $q[0].h_can 203.76404 1e-6) -and $kh[0] -match 'HKKHOI HK_CO=2,HK_ONG=5,HK_QUAT=1,HK_VAN=1 dai=11\.757 co=0\.998,19\.800,1\.798,22\.882$') "HK7 tu tim ong ra 5 ong, 2 co, van, quat dung cho, cot ap khong doi" "$($kh[0]); $($k[0])"
+  Kiem (@($q[1].co) -contains '600x200' -and $q[1].h_can -ne $q[0].h_can -and $kh[1] -match 'HK_CO=2,HK_CON=1,HK_ONG=5,.* dai=11\.057 ' -and $kb[0] -match ' nhan=5 tay=1 .* chu=\|600x200 ') "HK7 keo Rong ong len 600 roi quet lai: co, H doi theo, them con, nhan thanh co sua tay" "$($kh[1]); $($k[1]); $($kb[0])"
+  Kiem (@($q[2].co) -contains '500x200' -and @($q[2].co) -notcontains '600x200') "HK7 keo lai con 500: lan keo sau thang nhan 600 dang giu" $k[2]
+  $khung = @($kh | ForEach-Object { $_ -replace '^.* dai=', '' })
+  Kiem ($cau[0] -match 'CO_CUA_TOI.* Rong, Kieu:' -and $kh[3] -match 'HKKHOI CO_CUA_TOI=2,HK_CON=1,' -and $khung[3] -eq $khung[2] -and $k[3] -eq $k[2]) "HK7 thay co bang block tinh: khit khung co mau, so khong doi, bao thieu tham so" "$($cau[0]); $($kh[2]); $($kh[3])"
+  Kiem ($kh[4] -eq $kh[2] -and $k[4] -eq $k[2] -and (Test-Path "$T\ong_gio\ONG_GIO_CUA_TOI.dwg") -and (Test-Path "$T\ong_gio\ong_gio.json")) "HK7 tra ve mau: co cu tro lai, file nam o thu muc rieng" $kh[4]
+  Kiem ($kh[5] -eq $kh[4] -and $k[5] -eq $k[4]) "HK7 quat vong tron cua ban ve cu: van doc duoc, doi thanh block tai cho" "$($kh[5]); $($k[5])"
+} else { Kiem $false "HK7" "HKKHOI $($kh.Count), KIEMHK $($kb.Count), KQ $($k.Count), HKCAU $($cau.Count) (mong 6, 1, 6, 1)" }
+
+# hk8: nhu hk7 luc dau, ban ve don vi met
+$d24 = Chay 'hk8' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAMM', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-0.5,19.5', '10.9,23', '', '10.475,22.682', 'THU_TT_DUNG', 'HKKHOI') +                      # 5
+  @('THU_TT_DUNG', 'HKRONG600', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI'))                                        # 1
+$kh8 = DongThu $d24 'HKKHOI'; $k8 = Dong $d24 'HUTKHOI_KQ'
+Kiem ($kh8.Count -eq 2 -and $k8.Count -eq 2 -and $kh8[0] -eq $kh[0] -and $kh8[1] -eq $kh[1] -and $k8[0] -eq $k[0] -and $k8[1] -eq $k[1]) "HK8 ban ve don vi met: block, so nhu ban ve mm" "$($kh8 -join ' / '); $($k8 -join ' / ')"
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

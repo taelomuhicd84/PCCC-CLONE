@@ -290,6 +290,7 @@ namespace TKPCCC
             if (xd.ContainsKey("hkphu") || (xd.ContainsKey("sodo") && TT_HkXd(xd, "sodo") != "hutkhoi")) return "";
             string hk = TT_HkXd(xd, "hk");
             if (hk == "quat") return "";
+            if (hk == "mieng" && xd.ContainsKey("khoi")) return hk;     // miệng của plugin, kể cả đang mang block người dùng thay
             if (e is Line || e is Arc) return "tuyen";
             Polyline pl = e as Polyline;
             if (pl != null)
@@ -301,7 +302,10 @@ namespace TKPCCC
             }
             BlockReference br = e as BlockReference;
             if (br == null || br is Table || TT_HkThietBi(tr, br)) return "";
-            if (Regex.IsMatch(ChuVn.BoDau(TenBlock(br, tr)), "QUAT|FAN|VAN|MFD|OBD|DAMPER", RegexOptions.IgnoreCase)) return "";
+            string tenBlock = TenBlock(br, tr);
+            if (tenBlock != "HK_MIENG" && Array.IndexOf(TT_HK_VAI_TRO, tenBlock) >= 0) return ""; // ống, phụ kiện người dùng tự chèn
+            foreach (KeyValuePair<string, string> a in TT_HkAnhXa()) if (a.Key != "HK_MIENG" && a.Value == tenBlock) return "";
+            if (Regex.IsMatch(ChuVn.BoDau(tenBlock), "QUAT|FAN|VAN|MFD|OBD|DAMPER", RegexOptions.IgnoreCase)) return "";
             try { Extents3d x = br.GeometricExtents; return Math.Max(x.MaxPoint.X - x.MinPoint.X, x.MaxPoint.Y - x.MinPoint.Y) * m <= TT_HK_KHOI_MAX ? "mieng" : ""; }
             catch (System.Exception) { return ""; } // block rỗng
         }
@@ -375,6 +379,7 @@ namespace TKPCCC
             int rM, cM; Hk.DocCo(Hk.Chu(PhienHutKhoi.DamBaoThamSo(), "HK_MIENG"), out rM, out cM);
             ThoHk tho = new ThoHk();
             int dem = 0, soQuat = 0, khac = 0;
+            Dictionary<string, NhanHk> nhanGiu = new Dictionary<string, NhanHk>(), ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: nhãn tay=1 chữ không đổi; HK_ONG vừa kéo
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
                 if (++dem % 500 == 0) KiemEsc();
@@ -397,8 +402,12 @@ namespace TKPCCC
                             n.Y += doc * Math.Sin(n.Goc) + ngang * Math.Cos(n.Goc);
                         }
                         tho.Nhan.Add(n);
+                        if (Hk.VietCo(r, c) == TT_HkXd(xd, "co")) nhanGiu[TT_HkXd(xd, "nut")] = n;
                     }
                     else if (!docDuoc) PhienHutKhoi.LuuY.Add("Nhãn \"" + (e is DBText ? ((DBText)e).TextString : ((MText)e).Text) + "\" không đọc được cỡ ống (gõ dạng 400x200): máy chọn lại cỡ đoạn đó.");
+                    NhanHk o = TT_HkOngTay(e, xd, m);
+                    if (o != null && (o.Rong < 100 || o.Rong > 5000)) PhienHutKhoi.LuuY.Add("Ống kéo rộng " + o.Rong + " mm: ngoài khoảng 100 tới 5000 mm, máy giữ cỡ cũ.");
+                    else if (o != null) ongTay[TT_HkXd(xd, "nut")] = o;
                     continue;
                 }
                 string hk = TT_HkXd(xd, "hk");
@@ -408,7 +417,7 @@ namespace TKPCCC
                     List<double[]> d = TT_HkDinh(e, m);
                     if (d == null) khac++; else tho.Ong.Add(DungTuyenHk.DuoiCung(d));
                 }
-                else if (hk == "quat") { double[] q = TT_HkTam(e, m); if (q != null) { soQuat++; if (tho.Quat == null) tho.Quat = q; } }
+                else if (hk == "quat") { double[] q = TT_HkTamKhoi(tr, e, xd, m); if (q != null) { soQuat++; if (tho.Quat == null) tho.Quat = q; } }
                 else if (hk == "mieng")
                 {
                     MiengHk g = new MiengHk();
@@ -421,14 +430,22 @@ namespace TKPCCC
                     }
                     else
                     {
-                        double[] q = TT_HkTam(e, m);
+                        double[] q = TT_HkTamKhoi(tr, e, xd, m);
                         if (q == null) { khac++; continue; }
                         g.X = q[0]; g.Y = q[1]; g.Rong = rM; g.Cao = cM;
+                        BlockReference br = e as BlockReference; int r, c;
+                        if (br != null && (xd.ContainsKey("khoi") || TenBlock(br, tr) == "HK_MIENG") && TT_HkCoKhoi(br, xd, out r, out c)) { g.Rong = r; g.Cao = c; }
                     }
                     tho.Mieng.Add(g);
                 }
             }
-            if (soQuat > 1) PhienHutKhoi.LuuY.Add("Bản vẽ có " + soQuat + " vòng tròn quạt của " + ten + ": đang dùng một, xoá bớt cái thừa rồi quét lại.");
+            foreach (KeyValuePair<string, NhanHk> o in ongTay)
+            {
+                NhanHk cu;
+                if (nhanGiu.TryGetValue(o.Key, out cu)) tho.Nhan.Remove(cu); // lần sửa sau thắng cỡ sửa tay lần trước
+                tho.Nhan.Add(o.Value);
+            }
+            if (soQuat > 1) PhienHutKhoi.LuuY.Add("Bản vẽ có " + soQuat + " quạt của " + ten + ": đang dùng một, xoá bớt cái thừa rồi quét lại.");
             if (khac > 0) PhienHutKhoi.LuuY.Add(khac + " đối tượng của tuyến không đọc được hình: vẽ lại bằng Line hoặc Polyline.");
             if (PhienHutKhoi.Goc == null)
             {

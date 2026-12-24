@@ -7,12 +7,15 @@
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
+// HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
+// HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -78,7 +81,9 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
-                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO") { SuaHk(ed, ca); return; }
+                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO" || ca == "HKHAMM" || ca.StartsWith("HKRONG") || ca == "HKTRA" || ca == "HKCU") { SuaHk(ed, ca); return; }
+                if (ca == "HKTHAY") { ThayCoHk(ed); return; }
+                if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
@@ -243,6 +248,15 @@ namespace TKPCCC.ThuTinh
                 ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                 if (ca == "HKHAM") { XoaPhienHk(); HamHk(); }
                 else if (ca == "HKDAUBAO") DauBaoHk();
+                else if (ca == "HKHAMM")
+                {
+                    XoaPhienHk(); HamHk();
+                    foreach (ObjectId id in ms) ((Entity)tr.GetObject(id, OpenMode.ForWrite, false, true)).TransformBy(Matrix3d.Scaling(0.001, Point3d.Origin));
+                    db.Insunits = UnitsValue.Meters;
+                }
+                else if (ca.StartsWith("HKRONG")) KeoRongHk(double.Parse(ca.Substring(6), CultureInfo.InvariantCulture));
+                else if (ca == "HKTRA") GoiLenh("TT_HkTraMau", "HK_CO");
+                else if (ca == "HKCU") QuatCuHk();
                 else if (ca == "HKFONT")
                     foreach (ObjectId id in ms)
                     {
@@ -272,7 +286,7 @@ namespace TKPCCC.ThuTinh
                             double kc = t.AlignmentPoint.DistanceTo(p + (q - p) * 0.5);
                             if (kc < gan) { gan = kc; nhan = t; }
                         }
-                        else if (pl != null && hk == "mieng" && TamHk(pl).DistanceTo(p) < 50) { pl.UpgradeOpen(); pl.TransformBy(Matrix3d.Displacement(u * 500)); miengHk = id; hoHk = u.RotateBy(Math.PI / 2, Vector3d.ZAxis) * 1500; sua++; }
+                        else if (hk == "mieng" && TamHk(e).DistanceTo(p) < 50) { e.UpgradeOpen(); e.TransformBy(Matrix3d.Displacement(u * 500)); miengHk = id; hoHk = u.RotateBy(Math.PI / 2, Vector3d.ZAxis) * 1500; sua++; }
                         else if (pl != null && hk == "tuyen")
                             foreach (int i in new int[] { 0, pl.NumberOfVertices - 1 })
                                 if (pl.GetPoint3dAt(i).DistanceTo(p) < 50) { Point3d r = pl.GetPoint3dAt(i) + u * 500; pl.UpgradeOpen(); pl.SetPointAt(i, new Point2d(r.X, r.Y)); sua++; }
@@ -282,12 +296,115 @@ namespace TKPCCC.ThuTinh
                 }
                 tr.Commit();
             }
+            if (ca == "HKHAMM") db.UpdateExt(true); // khổ bản vẽ là căn cứ đoán đơn vị (Lenh.KiemDonVi)
             ed.WriteMessage("\n[THU] " + ca + " ok");
         }
 
         Point3d DiemHk(double x, double y) { return new Point3d((x + PhienHutKhoi.Goc[0]) * 1000, (y + PhienHutKhoi.Goc[1]) * 1000, 0); } // bản vẽ mm
 
-        static Point3d TamHk(Polyline pl) { Extents3d x = pl.GeometricExtents; return x.MinPoint + (x.MaxPoint - x.MinPoint) * 0.5; }
+        static Point3d TamHk(Entity e) { BlockReference br = e as BlockReference; if (br != null) return br.Position; Extents3d x = e.GeometricExtents; return x.MinPoint + (x.MaxPoint - x.MinPoint) * 0.5; }
+
+        /// Gọi hàm riêng của Lenh: nút trên trang gọi đúng hàm này.
+        static object GoiLenh(string ham, params object[] thamSo)
+        {
+            try { return typeof(TKPCCC.Lenh).GetMethod(ham, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, thamSo); }
+            catch (TargetInvocationException ex) { throw new System.Exception(ham + ": " + ex.InnerException.Message); }
+        }
+
+        static DynamicBlockReferenceProperty ThamSoHk13(BlockReference br, string ten)
+        {
+            foreach (DynamicBlockReferenceProperty p in br.DynamicBlockReferencePropertyCollection) if (p.PropertyName == ten) return p;
+            throw new System.Exception("block khong co tham so " + ten);
+        }
+
+        /// Kéo Rong của HK_ONG ở đoạn mang số 1 (miệng bất lợi), như người dùng kéo chấm trên block.
+        static string nutKeo;                                       // kéo lần sau vẫn đoạn đó, dù miệng bất lợi đã đổi
+        void KeoRongHk(double rong)
+        {
+            if (nutKeo == null) nutKeo = PhienHutKhoi.Tinh().Tuyen.Nut.FindIndex(delegate(NutHk x) { return x.So == 1; }).ToString();
+            foreach (ObjectId id in ms)
+            {
+                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
+                if (br == null) continue;
+                Dictionary<string, string> xd = DauHk(br); string k, n;
+                if (!xd.TryGetValue("khoi", out k) || k != "HK_ONG" || !xd.TryGetValue("nut", out n) || n != nutKeo) continue;
+                br.UpgradeOpen();
+                ThamSoHk13(br, "Rong").Value = rong * Math.Abs(br.ScaleFactors.X);
+                return;
+            }
+            throw new System.Exception("khong thay HK_ONG cua doan 1");
+        }
+
+        /// Block tĩnh 300 x 500, gốc cách hình 1 m, có chữ: phải ra đúng khung của co mẫu.
+        void ThayCoHk(Editor ed)
+        {
+            ObjectId id;
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+                ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                BlockTableRecord b = new BlockTableRecord(); b.Name = "CO_CUA_TOI";
+                ObjectId idB = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                Polyline pl = KhungHk(1150, 1250, 300, 500); pl.Layer = "0";
+                DBText t = new DBText(); t.Position = new Point3d(3000, 3000, 0); t.Height = 100; t.TextString = "CO"; t.Layer = "0";
+                foreach (Entity e in new Entity[] { pl, t }) { b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+                BlockReference br = new BlockReference(Point3d.Origin, idB); br.Layer = "0";
+                Them(br); id = br.ObjectId;
+                tr.Commit();
+            }
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                ed.WriteMessage("\n[THU] HKCAU " + GoiLenh("TT_HkThayBlock", db, tr, id, "HK_CO"));
+                tr.GetObject(id, OpenMode.ForWrite).Erase();
+                tr.Commit();
+            }
+        }
+
+        void QuatCuHk()
+        {
+            foreach (ObjectId id in ms)
+            {
+                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; string hk;
+                if (br == null || !DauHk(br).TryGetValue("hk", out hk) || hk != "quat") continue;
+                Circle c = new Circle(br.Position, Vector3d.ZAxis, 300); c.Layer = br.Layer;
+                Them(c);
+                ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP));
+                foreach (string s in new string[] { "sodo=hutkhoi", "hk=quat", "hkten=" + PhienHutKhoi.TenHe(), "may=1" }) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
+                c.XData = rb;
+                br.UpgradeOpen(); br.Erase();
+                return;
+            }
+            throw new System.Exception("khong thay block quat");
+        }
+
+        void KhoiHk13(Editor ed)
+        {
+            double m = db.Insunits == UnitsValue.Meters ? 1 : 0.001, dai = 0;
+            SortedDictionary<string, int> dem = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            Extents3d co = new Extents3d(); bool daCo = false;
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; string k;
+                    if (br == null || !DauHk(br).TryGetValue("khoi", out k)) continue;
+                    string ten = ((BlockTableRecord)tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead)).Name;
+                    int n; dem.TryGetValue(ten, out n); dem[ten] = n + 1;
+                    if (k == "HK_ONG") dai += (double)ThamSoHk13(br, "Dai").Value * m;
+                    if (k != "HK_CO") continue;
+                    foreach (ObjectId i in (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)) // chỉ nét đang hiện
+                    {
+                        Entity e = (Entity)tr.GetObject(i, OpenMode.ForRead);
+                        if (!e.Visible || e is DBText) continue;
+                        Extents3d x = e.GeometricExtents; x.TransformBy(br.BlockTransform); if (daCo) co.AddExtents(x); else co = x; daCo = true; // co chỉ xoay bội 90°: khung vẫn sát
+                    }
+                }
+                tr.Commit();
+            }
+            string s = string.Join(",", new List<string>(dem.Keys).ConvertAll(delegate(string x) { return x + "=" + dem[x]; }).ToArray());
+            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] HKKHOI {0} dai={1:0.000} co={2:0.000},{3:0.000},{4:0.000},{5:0.000}", s, dai, co.MinPoint.X * m, co.MinPoint.Y * m, co.MaxPoint.X * m, co.MaxPoint.Y * m));
+        }
 
         static Dictionary<string, string> DauHk(Entity e)
         {
@@ -298,10 +415,10 @@ namespace TKPCCC.ThuTinh
             return kv;
         }
 
-        /// Đếm theo dấu; x, y = góc trên trái bảng cao nhất; dai = chiều dài tuyến bất lợi (m); lop = layer của nét, miệng do người dùng vẽ.
+        /// Đếm theo dấu (nhan: chữ cỡ ống; khoi: block ống, phụ kiện, van, miệng, quạt của plugin); x, y = góc trên trái bảng cao nhất; dai = chiều dài tuyến bất lợi (m); lop = layer của nét, miệng do người dùng vẽ.
         void KiemHk(Editor ed)
         {
-            int tuyen = 0, mieng = 0, quat = 0, may = 0, nhan = 0, tay = 0, vung = 0, vong = 0, bang = 0, phu = 0; double x = double.NaN, y = double.NaN;
+            int tuyen = 0, mieng = 0, quat = 0, may = 0, nhan = 0, tay = 0, vung = 0, vong = 0, bang = 0, phu = 0, khoi = 0; double x = double.NaN, y = double.NaN;
             SortedDictionary<string, int> lop = new SortedDictionary<string, int>();
             string chuTay = "";
             using (tr = db.TransactionManager.StartTransaction())
@@ -312,6 +429,7 @@ namespace TKPCCC.ThuTinh
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead);
                     Dictionary<string, string> xd = DauHk(e);
                     string hk;
+                    if (e is BlockReference && xd.ContainsKey("khoi")) khoi++;
                     if (xd.TryGetValue("hk", out hk))
                     {
                         if (hk == "tuyen") tuyen++; else if (hk == "mieng") mieng++; else quat++;
@@ -319,7 +437,7 @@ namespace TKPCCC.ThuTinh
                     }
                     if (!xd.ContainsKey("hkphu")) continue;
                     phu++;
-                    if (xd.ContainsKey("co")) nhan++;
+                    if (e is DBText && xd.ContainsKey("co")) nhan++;
                     if (xd.ContainsKey("tay")) { tay++; chuTay += "|" + ((DBText)e).TextString.Split(' ')[0]; }
                     if (xd.ContainsKey("vung")) vung++;
                     if (e is Circle && e.ColorIndex == 1) vong++;
@@ -333,8 +451,8 @@ namespace TKPCCC.ThuTinh
             double dai = 0;
             TuyenHk ty = PhienHutKhoi.Tinh().Tuyen;
             if (ty != null) for (int i = 1; i < ty.Nut.Count; i++) if (ty.Nut[i].BatLoi) dai += ty.Nut[i].L;
-            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMHK tuyen={0} mieng={1} quat={2} may={3} nhan={4} tay={5} vung={6} vong={7} bang={8} phu={9} x={10:0} y={11:0} dai={12:0.00} chu={13} lop={14}",
-                tuyen, mieng, quat, may, nhan, tay, vung, vong, bang, phu, x, y, dai, chuTay, string.Join(",", new List<string>(lop.Keys).ToArray())));
+            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMHK tuyen={0} mieng={1} quat={2} may={3} nhan={4} tay={5} vung={6} vong={7} bang={8} phu={9} khoi={10} x={11:0} y={12:0} dai={13:0.00} chu={14} lop={15}",
+                tuyen, mieng, quat, may, nhan, tay, vung, vong, bang, phu, khoi, x, y, dai, chuTay, string.Join(",", new List<string>(lop.Keys).ToArray())));
         }
 
         void CaAcQuy()

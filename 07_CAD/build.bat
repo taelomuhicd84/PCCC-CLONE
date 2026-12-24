@@ -69,6 +69,8 @@ rem Dia chi web app Apps Script cap key, link Google Form (PCCC_BANQUYEN doc can
 copy /y "%~dp003_DU_LIEU_VE\ban_quyen\cau_hinh_ban_quyen.json" "%OUT%\cau_hinh_ban_quyen.json" >nul
 rem Tri thuc nut ? va bang so cua 19_TINH_TOAN_PCCC (TimDuLieu doc thu muc DLL\tinh_toan truoc repo), giu cay con 01_TRI_THUC_TINH, 03_DU_LIEU_TINH.
 for %%d in (01_TRI_THUC_TINH 03_DU_LIEU_TINH) do xcopy /e /i /y /q "%~dp019_TINH_TOAN_PCCC\%%d" "%OUT%\tinh_toan\%%d" >nul
+rem Block dong ong gio mau cua phep tinh 13 (chi doc): plugin tim o day truoc, roi 15_THU_VIEN_BLOCK\02_ONG_GIO cua repo.
+copy /y "%~dp015_THU_VIEN_BLOCK\02_ONG_GIO\ONG_GIO.dwg" "%OUT%\tinh_toan\03_DU_LIEU_TINH\ONG_GIO.dwg" >nul || (echo LOI: khong chep duoc ONG_GIO.dwg vao Contents\tinh_toan & exit /b 1)
 if not exist "%OUT%\tinh_toan\03_DU_LIEU_TINH\thuy_luc_7336.json" (echo LOI: khong chep duoc 19_TINH_TOAN_PCCC vao Contents\tinh_toan & exit /b 1)
 echo OK: %OUT%\TKPCCC.Cad.dll
 
