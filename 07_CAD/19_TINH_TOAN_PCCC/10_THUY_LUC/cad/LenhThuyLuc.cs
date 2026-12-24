@@ -41,13 +41,15 @@ namespace TKPCCC
             bool hopThoai = PhienThuyLuc.TuHopThoai;
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
             string banVe = doc.Name ?? "";
-            DuLieuQuet cu = PhienThuyLuc.BatDauQuet(TT_CungBanVe(doc));
+            Dictionary<string, string> nhan;
+            DuLieuQuet cu = PhienThuyLuc.BatDauQuet(TT_CungBanVe(doc), out nhan);
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
             double heSo = HeSoMet(db);
+            if (cu != null) cu = PhienThuyLuc.TheoHeSo(cu, heSo); // Enter = giữ nguồn, vùng cũ: phải theo đơn vị của lần quét này
             if (db.Insunits == UnitsValue.Inches || db.Insunits == UnitsValue.Feet)
                 ed.WriteMessage("\n[TKPCCC] Cảnh báo: INSUNITS = " + db.Insunits + " — bản vẽ vẽ theo mm / m thì đặt INSUNITS 4 hoặc 6 rồi quét lại (chiều dài ống, Stt đổi theo hệ số này).");
 
-            List<TangQuet> tang;
+            List<TangQuet> tang; bool doiTang = false;
             double[] nguon = null, nguonHong = null; List<double[]> nguonThem = new List<double[]>();
             string cach = "TuDong"; List<double[]> daGiac = null; int tangVung = -1;
             if (hopThoai)
@@ -61,6 +63,12 @@ namespace TKPCCC
             else
             {
                 tang = TT_HoiTang(ed, cu != null ? PhienThuyLuc.TangNhap : null);
+                doiTang = cu != null && PhienThuyLuc.CanQuetLai(tang);
+                if (doiTang)
+                {
+                    cu = null; // số mét của nguồn, vùng cũ tính theo gốc cũ: giữ lại là trượt khỏi mạng ống đúng bằng độ dời gốc
+                    ed.WriteMessage("\n[TKPCCC] Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, muốn giữ như cũ thì chọn lại ở các câu sau.");
+                }
                 bool giu;
                 nguon = TT_HoiNguon(ed, "Điểm nguồn cấp sprinkler (cụm van / chân trục)", tang, heSo, cu == null ? null : cu.Nguon, cu != null, out giu);
                 if (!giu) nguonThem = TT_HoiNguonThem(ed, nguon, tang, heSo); else if (cu != null) nguonThem = cu.NguonThem;
@@ -77,16 +85,16 @@ namespace TKPCCC
             DuLieuQuet dq;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                dq = TT_QuetMangOng(db, tr, tang, heSo);
+                dq = TT_QuetMangOng(db, tr, tang, heSo, nhan);
                 tr.Commit();
             }
             dq.BanVe = banVe;
             dq.Nguon = nguon; dq.NguonThem = nguonThem; dq.NguonHong = nguonHong;
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
-            if (hopThoai && cu != null && !PhienThuyLuc.GiuNguonVung(dq))
+            if (hopThoai ? cu != null && !PhienThuyLuc.GiuNguonVung(dq) : doiTang && PhienThuyLuc.MatNguonVung(dq))
                 dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
-            PhienThuyLuc.DatMoi(dq);
+            PhienThuyLuc.DatMoi(dq, nhan);
             PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
             TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));

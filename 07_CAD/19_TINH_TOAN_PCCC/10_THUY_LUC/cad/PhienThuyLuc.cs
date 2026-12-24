@@ -27,7 +27,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static bool LenhXong;       // lệnh gần nhất làm xong việc; false = người dùng huỷ, thiếu điều kiện hoặc dừng vì lỗi (CauLenh nói vì sao)
         public static List<TangQuet> TangNhap = new List<TangQuet>();
         public static bool TuHopThoai;
-        // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét bản vẽ khác ⇒ xoá
+        // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét xong bản vẽ khác ⇒ thay bảng mới
         public static Dictionary<string, string> Nhan = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// nhan "" = bỏ gán. Lần quét sau mới có tác dụng.
         public static void DatNhan(string khoa, string nhan) { if (string.IsNullOrEmpty(nhan)) Nhan.Remove(khoa); else Nhan[khoa] = nhan; }
@@ -61,25 +61,51 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ---------------- quét / dựng ----------------
 
-        /// Trước khi quét: lần quét trước nếu cùng bản vẽ; bản vẽ khác ⇒ null và bỏ các nhãn "Nhận là" của bản vẽ cũ.
-        public static DuLieuQuet BatDauQuet(bool cungBanVe)
+        /// Trước khi quét: lần quét trước (null khi bản vẽ khác) và bảng "Nhận là" cho lần quét này (bản vẽ khác ⇒ bảng trống).
+        /// Bảng của phiên chỉ thay ở DatMoi: huỷ hoặc lỗi giữa chừng thì phiên vẫn là của bản vẽ cũ, các nhãn đã gán phải còn.
+        public static DuLieuQuet BatDauQuet(bool cungBanVe, out Dictionary<string, string> nhan)
         {
-            if (cungBanVe) return DuLieu;
-            Nhan.Clear();
-            return null;
+            nhan = cungBanVe ? Nhan : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            return cungBanVe ? DuLieu : null;
+        }
+
+        /// Nguồn, vùng của lần quét cu (mét theo hệ số lúc đó) tính lại theo heSo: INSUNITS đổi giữa hai lần quét thì cùng một điểm bấm ra số mét khác.
+        /// Hệ số không đổi ⇒ trả chính cu; đổi ⇒ bản mới chỉ có nguồn và vùng.
+        public static DuLieuQuet TheoHeSo(DuLieuQuet cu, double heSo)
+        {
+            if (cu.HeSoMet == heSo) return cu;
+            double r = heSo / cu.HeSoMet;
+            Converter<double[], double[]> doi = delegate(double[] p)
+            {
+                if (p == null) return null;
+                double[] q = (double[])p.Clone(); q[0] *= r; q[1] *= r; // phần tử thứ ba là chỉ số tầng
+                return q;
+            };
+            DuLieuQuet m = new DuLieuQuet(); m.HeSoMet = heSo;
+            m.Nguon = doi(cu.Nguon); m.NguonThem = cu.NguonThem.ConvertAll(doi); m.NguonHong = doi(cu.NguonHong);
+            m.CachVung = cu.CachVung; m.DaGiac = cu.DaGiac == null ? null : cu.DaGiac.ConvertAll(doi); m.TangVung = cu.TangVung;
+            return m;
         }
 
         /// Quét lại từ hộp thoại (không hỏi nguồn, vùng): khung và gốc các tầng không đổi thì giữ nguồn, vùng đã chọn. false = phải bỏ (khung đã đổi). Gọi trước DatMoi.
         public static bool GiuNguonVung(DuLieuQuet moi)
         {
             DuLieuQuet cu = DuLieu;
-            if (CanQuetLai()) return cu.Nguon == null && cu.NguonHong == null && cu.CachVung == "TuDong";
+            if (CanQuetLai()) return !MatNguonVung(moi);
+            cu = TheoHeSo(cu, moi.HeSoMet);
             moi.Nguon = cu.Nguon; moi.NguonThem = cu.NguonThem; moi.NguonHong = cu.NguonHong;
             moi.CachVung = cu.CachVung; moi.DaGiac = cu.DaGiac; moi.TangVung = cu.TangVung;
             return true;
         }
 
-        public static void DatMoi(DuLieuQuet dq)
+        /// Nguồn hoặc vùng người dùng đã chọn ở lần quét trước nay thành tự chọn ở moi. Gọi trước DatMoi.
+        public static bool MatNguonVung(DuLieuQuet moi)
+        {
+            return (DuLieu.Nguon != null && moi.Nguon == null) || (DuLieu.NguonHong != null && moi.NguonHong == null) || (DuLieu.CachVung != "TuDong" && moi.CachVung == "TuDong");
+        }
+
+        /// nhan: bảng "Nhận là" đã dùng để quét dq (BatDauQuet); null = giữ bảng đang có.
+        public static void DatMoi(DuLieuQuet dq, Dictionary<string, string> nhan = null)
         {
             if (dq == null) throw new ArgumentNullException("dq");
             Bang7336.Nap(null); // thiếu thuy_luc_7336.json ⇒ Exception nêu đường dẫn đã tìm (lệnh in ra)
@@ -99,6 +125,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!string.IsNullOrEmpty(f)) ThamSoTl.GhiDe(DsThamSo, f, VeBom, HangOng, _canhBaoGhiDe);
             ThamSoTl.CapNhatTraBang(DsThamSo);
             DuLieu = dq;
+            if (nhan != null) Nhan = nhan;
             DauVao = null; KetQua = null;
             DungLai();
             PhatDoi();
@@ -107,7 +134,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // không nhận được gì thì nói ngay việc phải làm; đứng đầu danh sách vì dòng lệnh chỉ in 12 cảnh báo
         static void BaoTrong(DuLieuQuet dq)
         {
-            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm Quét bản vẽ.";
+            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm Nhận và quét lại.";
             if (dq.Dau.Count == 0)
                 dq.CanhBao.Insert(0, dq.Hong.Count > 0 ? "Không nhận được đầu phun nào: chỉ tính họng nước. Bản vẽ có đầu phun thì" + LAM : "Không nhận được đầu phun, tủ họng nào:" + LAM);
             if (dq.Doan.Count == 0) dq.CanhBao.Insert(0, "Không nhận được ống nào:" + LAM);
@@ -403,13 +430,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         /// Bảng tầng (TangNhap) không còn khớp lần quét (số tầng, khung, gốc) ⇒ phải quét lại. TangNhap rỗng (chưa dùng bảng) ⇒ false.
-        public static bool CanQuetLai()
+        public static bool CanQuetLai() { return CanQuetLai(TangNhap); }
+
+        /// Như trên với bảng tầng vừa nhập ở dòng lệnh, chưa ghi vào TangNhap (người dùng còn có thể huỷ).
+        public static bool CanQuetLai(List<TangQuet> tang)
         {
-            if (DuLieu == null || TangNhap.Count == 0) return false;
-            if (DuLieu.Tang.Count != TangNhap.Count) return true;
-            for (int i = 0; i < TangNhap.Count; i++)
+            if (DuLieu == null || tang.Count == 0) return false;
+            if (DuLieu.Tang.Count != tang.Count) return true;
+            for (int i = 0; i < tang.Count; i++)
             {
-                TangQuet a = TangNhap[i], b = DuLieu.Tang[i];
+                TangQuet a = tang[i], b = DuLieu.Tang[i];
                 if (!CungKhung(a.Khung, b.Khung) || Math.Abs(a.GocX - b.GocX) > 1e-6 || Math.Abs(a.GocY - b.GocY) > 1e-6) return true;
             }
             return false;

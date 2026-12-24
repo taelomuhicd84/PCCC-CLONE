@@ -48,11 +48,39 @@ public class Thu10_Phien
         PhienThuyLuc.TangNhap[1].GocX += 1;
         moi = Dq("n.dwg"); moi.Nguon = null;
         k.Dung("P-N đổi gốc tầng: bỏ nguồn, vùng và báo", !PhienThuyLuc.GiuNguonVung(moi) && moi.Nguon == null && moi.NguonThem.Count == 0 && moi.CachVung == "TuDong");
+        // gõ lệnh quét ở dòng lệnh: bảng tầng vừa nhập được so với lần quét trước khi bảng của phiên chưa đổi
+        Xoa(); Mo("n.dwg"); PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { 0, 0 }, new double[] { 9, 0 }, new double[] { 9, 3 } }, 1);
+        List<TangQuet> giong = Dq("n.dwg").Tang, lui = Dq("n.dwg").Tang, bot = Dq("n.dwg").Tang, san = Dq("n.dwg").Tang; lui[1].GocX -= 10; bot.RemoveAt(1); san[1].CaoSan = 4;
+        k.Dung("P-N dòng lệnh: gốc hoặc số tầng vừa nhập khác lần quét trước thì không dùng lại nguồn, vùng", PhienThuyLuc.CanQuetLai(lui) && PhienThuyLuc.CanQuetLai(bot) && !PhienThuyLuc.CanQuetLai(),
+            PhienThuyLuc.CanQuetLai(lui) + " " + PhienThuyLuc.CanQuetLai(bot) + " " + PhienThuyLuc.CanQuetLai());
+        k.Dung("P-N dòng lệnh: khung, gốc như cũ hoặc chỉ đổi cao sàn thì vẫn giữ", !PhienThuyLuc.CanQuetLai(giong) && !PhienThuyLuc.CanQuetLai(san));
+        moi = Dq("n.dwg"); moi.Nguon = ng;
+        k.Dung("P-N dòng lệnh: chỉ lại nguồn, Enter ở câu vùng: báo vùng đã chọn bị bỏ", PhienThuyLuc.MatNguonVung(moi));
+        moi.CachVung = "Chon"; k.Dung("P-N dòng lệnh: chọn lại đủ thì không báo", !PhienThuyLuc.MatNguonVung(moi));
         PhienThuyLuc.DatNguon(null, null, new List<double[]> { ng2 });
         k.Dung("P-N nguồn tự chọn thì không có nguồn thêm", PhienThuyLuc.DuLieu.NguonThem.Count == 0);
-        PhienThuyLuc.DatNhan("L:ONG", "ong");
-        k.Dung("P-N cùng bản vẽ giữ nhãn", PhienThuyLuc.BatDauQuet(true) == PhienThuyLuc.DuLieu && PhienThuyLuc.Nhan.Count == 1 && PhienThuyLuc.DongQuet().Contains(" nhan=1 "));
-        k.Dung("P-N bản vẽ khác xoá nhãn", PhienThuyLuc.BatDauQuet(false) == null && PhienThuyLuc.Nhan.Count == 0);
+        PhienThuyLuc.DatNhan("L:ONG", "ong"); Dictionary<string, string> bang;
+        k.Dung("P-N cùng bản vẽ giữ nhãn", PhienThuyLuc.BatDauQuet(true, out bang) == PhienThuyLuc.DuLieu && bang == PhienThuyLuc.Nhan && PhienThuyLuc.Nhan.Count == 1 && PhienThuyLuc.DongQuet().Contains(" nhan=1 "));
+        k.Dung("P-N bắt đầu quét bản vẽ khác: nhãn của bản vẽ cũ còn nguyên", PhienThuyLuc.BatDauQuet(false, out bang) == null && bang.Count == 0 && PhienThuyLuc.Nhan.Count == 1, "Nhan=" + PhienThuyLuc.Nhan.Count);
+        PhienThuyLuc.DatMoi(Dq("n2.dwg"), bang);
+        k.Dung("P-N quét xong bản vẽ khác: thay bằng bảng của lần quét đó", PhienThuyLuc.Nhan == bang && PhienThuyLuc.DongQuet().Contains(" nhan=0 "), PhienThuyLuc.DongQuet());
+
+        // đổi INSUNITS từ inch (0,0254) sang mm (0,001) rồi quét lại: điểm bấm ở (2000; 1000) đơn vị bản vẽ là 50,8; 25,4 m theo inch, 2; 1 m theo mm
+        Xoa(); Mo("dv.dwg"); PhienThuyLuc.DuLieu.HeSoMet = 0.0254;
+        PhienThuyLuc.DatNguon(new double[] { 50.8, 25.4, 1 }, new double[] { 25.4, 0, 1 }, new List<double[]> { new double[] { 0, 50.8, 1 } });
+        PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { 0, 0 }, new double[] { 254, 0 }, new double[] { 254, 127 } }, 1);
+        moi = Dq("dv.dwg"); moi.HeSoMet = 0.001;
+        k.Dung("P-N đổi đơn vị bản vẽ: vẫn giữ nguồn, vùng", PhienThuyLuc.GiuNguonVung(moi) && moi.CachVung == "DaGiac" && moi.TangVung == 1);
+        k.Dung("P-N đổi đơn vị bản vẽ: nguồn, vùng theo hệ số mới, chỉ số tầng giữ nguyên", Diem(moi.Nguon, 2, 1, 1) && Diem(moi.NguonHong, 1, 0, 1) && Diem(moi.NguonThem[0], 0, 2, 1) && Diem(moi.DaGiac[2], 10, 5),
+            string.Join("; ", Array.ConvertAll(moi.Nguon, x => SoVn.VietGon(x, 3))) + " | " + string.Join("; ", Array.ConvertAll(moi.DaGiac[2], x => SoVn.VietGon(x, 3))));
+        k.Dung("P-N đổi đơn vị bản vẽ: số của lần quét cũ không bị sửa", Diem(PhienThuyLuc.DuLieu.Nguon, 50.8, 25.4, 1) && Diem(PhienThuyLuc.DuLieu.DaGiac[2], 254, 127));
+    }
+
+    static bool Diem(double[] p, params double[] mong)
+    {
+        if (p == null || p.Length != mong.Length) return false;
+        for (int i = 0; i < p.Length; i++) if (Math.Abs(p[i] - mong[i]) > 1e-9) return false;
+        return true;
     }
 
     // bản vẽ chỉ có tủ: không hỏi số liệu sprinkler; không có gì thì vẫn hỏi và chỉ chỗ sửa
@@ -71,6 +99,7 @@ public class Thu10_Phien
         DuLieuQuet trong = Dq("h2.dwg"); trong.Dau.Clear(); trong.Doan.Clear();
         PhienThuyLuc.DatMoi(trong);
         ThamSoTl.DocVao(PhienThuyLuc.DsThamSo, trong, null, null, loi = new List<string>());
+        k.Dung("P-H quét trống: cảnh báo chỉ đúng nút nhận lựa chọn", trong.CanhBao[0].EndsWith("bấm Nhận và quét lại.") && trong.CanhBao[1].EndsWith("bấm Nhận và quét lại."), trong.CanhBao[0]);
         k.Dung("P-H quét trống: cảnh báo ống rồi tới đầu phun, vẫn hỏi nhóm nguy cơ", trong.CanhBao[0].StartsWith("Không nhận được ống") && trong.CanhBao[1].StartsWith("Không nhận được đầu phun, tủ") && Co(loi, "(TL_NHOM)"));
     }
 
