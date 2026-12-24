@@ -46,7 +46,7 @@ public class Thu10_NhanDang
 
     public static void Chay(ThuKiem k)
     {
-        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k);
+        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
     }
 
     static void CoTrongTen(ThuKiem k)
@@ -100,6 +100,21 @@ public class Thu10_NhanDang
         k.Dung("ND3 vài nét ngắn cùng màu: không là ống", !kh.Ong);
         B tr = new B().Mang("0", 7, "$.2.8DN32", 7, "ZZ1", 6); tr.Chu(1, 1.3, 0); tr.Chay();
         k.Dung("ND3 màu trắng / xám không nói lên gì: không lan theo màu", !tr.Nd.Net[0].Ong);
+        // mạch vòng + hai ống chính layer 0; nhánh chỉ CẮT NGANG ống chính; ống chính thứ hai vẽ hụt / lố mạch vòng 0,15 m
+        B c = new B(); NetNd truc = c.Net("0", 240, 9, -3, 9, 33), vong = c.Net("0", 240, 0, 0, 30, 0, 30, 30, 0, 30), c1 = c.Net("0", 240, 8, 0, 8, 30), c2 = c.Net("0", 240, 22, 0.15, 22, 30.15); vong.Kin = true;
+        for (int i = 0; i < 9; i++) foreach (int x in new int[] { 8, 22 })
+        {
+            c.Net("$.2.8DN32", 240, x - 5, 2 + 3 * i, x + 2, 2 + 3 * i); c.Net("$.2.8DN32", 240, x + 2, 2 + 3 * i, x + 5, 2 + 3 * i);
+            for (int j = -4; j <= 4; j += 4) c.Khoi("ZZ1", x + j, 2 + 3 * i, 0.4);
+        }
+        c.Chu(4, 2.2, 0); c.Chay();
+        k.Dung("ND3 nhánh cắt ngang ống chính: nhận mạch vòng và ống chính", vong.Ong && c1.Ong);
+        k.Dung("ND3 ống chính hở mạch vòng 0,15 m, nối 9 nhánh đang rời: nhận", c2.Ong);
+        k.Dung("ND3 nét cùng kiểu kéo dài quá mạng 3 m (trục): không", !truc.Ong);
+        // mạng đã liền: phòng vẽ cùng màu, cắt ngang ống nhưng không chạm bằng đầu mút
+        B p = new B().Mang("DN100", 1, "$.2.8DN32", 1, "ZZ1", 6); for (int i = 0; i < 5; i++) p.Net("0", 1, 1.5, 3 * i, 8, 3 * i, 8, 3 * i + 2, 1.5, 3 * i + 2).Kin = true;
+        p.Net("0", 1, 1.5, 0, 1.5, 20); p.Net("0", 1, 9.1, 0.5, 9.1, 17); p.Chu(1, 1.3, 0); p.Chay();
+        k.So("ND3 mạng đã liền, tường cùng màu cắt qua: không nhận thêm", p.Ong, 7, 0);
     }
 
     static void LayerKhong(ThuKiem k)
@@ -124,6 +139,26 @@ public class Thu10_NhanDang
         k.Dung("ND5 tên đều vô nghĩa, có chữ DN chạy dọc ống: 5 ống, 12 đầu", b.Ong == 5 && b.Dem("dau") == 12, b.Ong + " / " + b.Dem("dau"));
         k.Dung("ND5 không có chữ DN: 0 ống, 0 đầu, có câu báo", khong.Ong == 0 && khong.Dem("dau") == 0 && khong.Nd.CanhBao.Count == 2, khong.Ong + " / " + khong.Dem("dau"));
         k.Dung("ND5 chữ DN vuông góc với nét: không nhận", vuong.Ong == 0);
+    }
+
+    static void KhoiLa(ThuKiem k)
+    {
+        // hai block đầu phun giống hệt nhau, khác tên: loại thứ hai chỉ 4 cái, nằm trên nhánh cắt ngang ống chính; ZZ3 khác cỡ
+        B b = new B().Mang("Ky hieu", 6, "Ky hieu", 6, "ZZ1", 4); for (int i = 0; i < 6; i++) b.Chu(1 + i, 1.2, 0);
+        NetNd nhanh = b.Net("Ky hieu", 6, -4, 19, 4, 19); for (int i = 0; i < 4; i++) b.Khoi("ZZ2", -3 + 2 * i, 19, 0.4);
+        for (int i = 0; i < 3; i++) b.Khoi("ZZ3", 0, 2.5 + 3 * i, 0.6); b.Chay();
+        k.Dung("ND13 nhánh cắt ngang ống chính, mang block cùng cỡ đầu phun: là ống", nhanh.Ong);
+        k.Dung("ND13 block ít bản, cùng cỡ đầu phun, đều nằm trên ống: là đầu phun", b.Dem("dau") == 16, b.Dem("dau").ToString());
+        k.Dung("ND13 block lạ khác cỡ trên ống: không nhận, có câu báo tên + số cái", b.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("ZZ3 (3)"); }), string.Join(" | ", b.Nd.CanhBao.ToArray()));
+        // ống chính trên layer lạ, màu nền: không tự nhận, nhưng phải nói ra
+        B c = new B(); c.Net("SCT - AB", 8, 0, 1, 0, 13);
+        for (int i = 0; i < 5; i++) { c.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) c.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
+        c.Chu(1, 1.3, 0); c.Chay();
+        k.Dung("ND13 nét layer lạ nối 5 cụm ống rời: có câu báo tên layer", c.Nd.CanhBao.Exists(delegate(string s) { return s.Contains("SCT - AB") && s.Contains("5 cụm"); }), string.Join(" | ", c.Nd.CanhBao.ToArray()));
+        B d = new B(); for (int j = 0; j < 4; j++) d.Net("0-TRUC", 8, -1 + 4 * j, -5, -1 + 4 * j, 25);
+        for (int i = 0; i < 5; i++) { d.Net("$.2.8DN32", 5, -4, 1 + 3 * i, 9, 1 + 3 * i); for (int j = 1; j <= 3; j++) d.Khoi("ZZ1", 3 * j, 1 + 3 * i, 0.4); }
+        d.Chu(1, 1.3, 0); d.Chay();
+        k.Dung("ND13 lưới trục kéo dài qua các cụm: không báo", d.Nd.CanhBao.Count == 0, string.Join(" | ", d.Nd.CanhBao.ToArray()));
     }
 
     static void KhongCoSprinkler(ThuKiem k)
@@ -192,6 +227,38 @@ public class Thu10_NhanDang
     }
     static MauCt Mau(string ten, double x, double y) { MauCt m = new MauCt(); m.Ten = ten; m.X = x; m.Y = y; m.Co = 0.4; return m; }
     static ChuCt Chu(string s, double x, double y) { ChuCt c = new ChuCt(); c.Chu = s; c.X = x; c.Y = y; c.Cao = 0.3; return c; }
+
+    static void CauChu(ThuKiem k)
+    {
+        string[] c = { "Trục cấp DN100 \nkết nối mạch vòng DN125", "- 2 Trục đứng DN100 cấp nước Sprinkler + vách tường \n- 1 trục xả DN50", "TRỤC ĐỨNG DN125", "TRỤC ĐỨNG\nDN125", "Ống đứng Ø114", "TRUÏC ÑÖÙNG DN100", "ỐNG TRỤC CHÍNH > DN100",
+            "TRỤC ĐỨNG DN32 KẾT NỐI ĐẦU PHUN DƯỚI TRẦN", "ỐNG ĐỨNG THOÁT NƯỚC DN100", "1 trục xả DN50", "ỐNG DN125 KẾT NỐI \nTRẠM BƠM PCCC", "DN100", "TRỤC A", null };
+        int[] dn = { 100, 100, 125, 125, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0 };
+        for (int i = 0; i < c.Length; i++) k.So("ND11 cỡ ống đứng trong câu \"" + c[i] + "\"", NhanDang.DnTruc(c[i]), dn[i], 0);
+        string[] n = { "KẾT NỐI VỀ CỤM BƠM PCCC", "ỐNG DN125 KẾT NỐI \nTRẠM BƠM PCCC", "PHÒNG BƠM", "TRAÏM BÔM CHÖÕA CHAÙY", "Nhà bơm", "HỌNG TIẾP NƯỚC TRẠM BƠM PCCC", "HỌNG LẤY NƯỚC TỪ TRẠM BƠM PCCC", "HỌNG TIẾP NƯỚC \nTỦ VÁCH TƯỜNG", "Họng tiếp + lấy nước\nphoøng bôm PCCC", "TRỤ TIẾP NƯỚC",
+            "CHI TIẾT PHÒNG BƠM PCCC", "MẶT BẰNG PHÒNG BƠM", "SƠ ĐỒ NGUYÊN LÝ \nCỤM BƠM CHỮA CHÁY", "GHI CHÚ PHÒNG BƠM:", "TỦ ĐIỀU KHIỂN TRẠM BƠM", "CHI TIẾT\nHỌNG TIẾP NƯỚC PCCC", "PHÒNG BÁO CHÁY", "- Điều chỉnh cập nhật bố trí phòng bơm", "DN100", null,
+            "Trạm bơm PCCC đặt tại ngoài nhà, đảm bảo bậc chịu lửa, có lối ra trực tiếp bên ngoài, có đèn chiếu sáng sự cố" };
+        string[] loai = { "bom", "bom", "bom", "bom", "bom", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "tiep_nuoc", "", "", "", "", "", "", "", "", "", "", "" };
+        for (int i = 0; i < n.Length; i++) k.Chu("ND11 câu chỉ nước \"" + n[i] + "\"", NhanDang.LoaiNuoc(n[i]), loai[i]);
+        // hai câu chồng nhau, đuôi mũi chỉ nằm dưới câu trên 0,14 m, trên câu dưới 0,09 m
+        double[] tren = { 0, 0.44, 4, 0.74 }, duoi = { 0, -0.09, 4, 0.21 };
+        k.Dung("ND11 đuôi mũi chỉ gác dưới chữ: của câu trên", NhanDang.KcDuoi(1, 0.30, tren, 0.3, 0) < 1e-9 && NhanDang.KcDuoi(1, 0.30, duoi, 0.3, 0) > 0.2);
+    }
+
+    static void MuiChi(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet();
+        foreach (double[] o in new double[][] { new double[] { 0, 0 }, new double[] { 0, 0.22 }, new double[] { 5, 0 }, new double[] { 9, 0 } }) { OngDungTho d = new OngDungTho(); d.X = o[0]; d.Y = o[1]; d.R = 0.1; q.OngDung.Add(d); }
+        q.OngDung[3].Dn = 65; // XData của người dùng
+        DoanTho s = new DoanTho(); s.X1 = 20; s.X2 = 40; q.Doan.Add(s); s = new DoanTho(); s.Tang = 1; s.X1 = 0; s.Y1 = 5; s.X2 = 40; s.Y2 = 5; q.Doan.Add(s);
+        List<MuiNd> m = new List<MuiNd> { Mui(0, 0.02, 0.1, 32), Mui(0, 0, 0.23, 125), Mui(0, 5.3, 0.3, 100), Mui(0, 9, 0.1, 80), Mui(0, 20.1, 0.2, 80), Mui(0, 30, -0.2, 50), Mui(0, 30.1, 0.2, 50), Mui(0, 35, 0.4, 50), Mui(1, 5, 5.1, 40) };
+        NhanDang.GanTruc(q, m);
+        k.Dung("ND12 hai ký hiệu sát nhau: mỗi ký hiệu một mũi, gần nhất trước", q.OngDung[0].Dn == 32 && q.OngDung[1].Dn == 125, q.OngDung[0].Dn + " / " + q.OngDung[1].Dn);
+        k.Dung("ND12 mũi cách tâm ký hiệu 0,42 m: nhận; ký hiệu đã có XData dn: giữ", q.OngDung[2].Dn == 100 && q.OngDung[3].Dn == 65);
+        k.So("ND12 mũi chạm ống không ký hiệu: thêm 3 ống đứng; mũi cách ống 0,4 m, mũi thứ hai cùng chỗ: không", q.OngDung.Count, 7, 0);
+        if (q.OngDung.Count == 7)
+            k.Dung("ND12 đặt ở đầu mút ống gần mũi, không thì chân đường vuông góc; đúng tầng", q.OngDung[4].X == 20 && q.OngDung[4].Dn == 80 && Math.Abs(q.OngDung[5].X - 30) < 1e-9 && q.OngDung[5].Y == 0 && q.OngDung[6].Tang == 1 && q.OngDung[6].Y == 5 && q.OngDung[6].Dn == 40);
+    }
+    static MuiNd Mui(int tang, double x, double y, int dn) { MuiNd m = new MuiNd(); m.Tang = tang; m.X = x; m.Y = y; m.Dn = dn; m.Handle = "M" + x; return m; }
 
     static void UngVien(ThuKiem k)
     {
