@@ -1,4 +1,4 @@
-# Thu lenh CAD thuy luc + ac quy (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16.
+# Thu lenh CAD thuy luc + ac quy + hut khoi (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16; HK = phep tinh 13.
 # Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> cac lan chay accoreconsole (.scr ASCII sinh o C:\TKPCCC_THU) -> doc dong [TKPCCC_TT] + KQ.json.
 # Khong cham bundle, khong mo / dong AutoCAD dang chay. In "DAT <ca>" / "LOI <ca> (...)", cuoi "TAT CA DAT" hoac "CO n LOI" (exit 1).
 # Chay: powershell -ExecutionPolicy Bypass -File thu_cad_tinh.ps1 [-Chi aq,n]      (file nay chi dung chu ASCII)
@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -373,6 +373,69 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
 } else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }
 $d15 = Chay 'p0' @('PCCC_TT_SODOBOM') 'ch.a c. phi.n'
 Kiem ((Dong $d15 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
+}
+
+# ===== Lan 13: HK phep tinh 13. So sau dau # = so cau tra loi cua lenh; thieu mot cau la accoreconsole treo, moi cau hoi moi cua lenh phai them dung mot dong =====
+if (Can 'hk') {
+$d17 = Chay 'hk' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK') +
+  @('PCCC_TT_HUTKHOI', '3000,3000', '10000,6000', '24000,6000', '25000,3000', '', '29500,6000') + # 6: ham xe, loi thang (thanh lo), kho, kho lan hai (bo), Enter, quat
+  @('PCCC_TT_HK_DEXUAT') +                                                                      # 0: chua co tuyen thi khong hoi
+  @('PCCC_TT_HK_TUYEN', '') +                                                                   # 1: Enter = tuyen da co; co quat roi nen khong hoi quat
+  @('PCCC_TT_HK_VE', '0,-5000', 'THU_TT_DUNG', 'KIEMHK') +                                      # 1: goc bang
+  @('PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                                             # 1: Enter = cho cu
+  @('THU_TT_DUNG', 'HKKEO', 'THU_TT_DUNG', 'HKBANG', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                     # 1
+  @('THU_TT_DUNG', 'HKNHAN', 'PCCC_TT_HK_VE', '', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                        # 1, 1
+  @('THU_TT_DUNG', 'HKHO', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                      # 1
+  @('THU_TT_DUNG', 'HKGAN', 'PCCC_TT_HK_VE', '', 'THU_TT_DUNG', 'KIEMHK') +                     # 1
+  @('PCCC_TT_HK_DEXUAT', 'Khong') +                                                             # 1: da co tuyen
+  @('PCCC_TT_HK_DEXUAT', 'Co', 'THU_TT_DUNG', 'KIEMHK', '_.ZOOM', '_E'))                        # 1; hk.dwg de lai du vung, tuyen, nhan, bang (in PNG)
+$vu = Dong $d17 'HK_VUNG'; $ty = Dong $d17 'HK_TUYEN'; $ve = Dong $d17 'HK_VE'; $k = Dong $d17 'HUTKHOI_KQ'; $kb = DongThu $d17 'KIEMHK'
+if ($vu.Count -eq 1 -and $ty.Count -eq 10 -and $ve.Count -eq 7 -and $k.Count -eq 12 -and $kb.Count -eq 7) {
+  $q = @($k | ForEach-Object { Kq $_ })
+  $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\hk.out.txt"))
+  Kiem ($vu[0] -match 'vung=2 lo=1 a=323\.04 quat=1$') "HK quet: 2 vung, loi thang thanh lo (240 - 12,96 + 96 m2), bam trung bo qua" $vu[0]
+  Kiem ($chu -match 'V.ng 1: H.M XE, 227,04 m' -and $chu -match 'V.ng 2: KHO, 96,00 m') "HK ten phong theo chu trong phong, bo chu dien tich" (@($chu -split "`r?`n") -match 'V.ng \d: ' -join ' | ')
+  Kiem ($q[0].q_tinh -eq 51201 -and $q[0].q_quat -eq 51201 -and $null -eq $q[0].h_can) "HK Q = 30.143 + 21.058 m3/h, chua co tuyen thi chua co cot ap" $k[0]
+  Kiem ($ty[0] -match ' mieng=12 nhan=0 bo=0 loi=0$' -and @($q[1].loi).Count -eq 0 -and $q[1].h_can -gt 0) "HK de xuat: 7 + 5 mieng, dung cay khong loi, ra cot ap" "$($ty[0]); $($k[1])"
+  Kiem ($ty[1] -eq $ty[0] -and $k[2] -eq $k[1] -and $k[3] -eq $k[1]) "HK quet lai tuyen da co, ve ket qua: ra y so cu" "$($k[2]); $($k[3])"
+  $n = [int](Truong $ve[0] 'nhan')
+  Kiem ($n -ge 12 -and (Truong $ve[0] 'bang') -eq '2' -and $kb[0] -match " mieng=12 quat=1 .* nhan=$n tay=0 .* vong=0 bang=2 .* x=0 y=-5000 ") "HK ve ket qua: du nhan, hai bang dung cho bam" "$($ve[0]); $($kb[0])"
+  Kiem ($kb[1] -eq $kb[0] -and (Truong $ve[1] 'xoa') -eq (Truong $kb[0] 'phu')) "HK ve lan hai: khong nhan doi thu gi" "$($kb[1]); $($ve[1])"
+  Kiem ((Gan ([double](Truong $kb[2] 'dai') - [double](Truong $kb[1] 'dai')) 0.5 0.011) -and $q[5].h_can -gt $q[4].h_can) "HK keo dai ong cung mieng 0,5 m: L, H tang theo" "$($kb[2]); $($q[4].h_can) -> $($q[5].h_can)"
+  Kiem ($kb[2] -match ' bang=2 .* x=1000 y=-7000 ') "HK doi bang roi ve lai: bang o cho moi" $kb[2]
+  Kiem ($ty[6] -match ' nhan=1 ' -and $k[7] -eq $k[6] -and @($q[7].co) -contains '600x300' -and $kb[3] -match ' tay=1 .* chu=\|600x300 ') "HK sua nhan 600x300, ve hai lan: van 600x300" "$($ty[6]); $($k[7]); $($kb[3])"
+  Kiem ($ty[7] -match ' loi=1$' -and @($q[8].loi).Count -ge 1 -and $kb[4] -match ' nhan=1 tay=1 .* vong=1 bang=0 ') "HK mieng roi khoi ong: vong do, khong ve bang sai, con nhan sua tay" "$($ty[7]); $($kb[4])"
+  Kiem ($k[9] -eq $k[7] -and $kb[5] -eq $kb[3]) "HK gan lai mieng: het vong do, bang ve cho cu, so y cu" "$($k[9]); $($kb[5])"
+  Kiem ($k[10] -eq $k[9]) "HK de xuat, tra loi Khong: giu tuyen dang co" $k[10]
+  Kiem ($ty[9] -eq $ty[0] -and $k[11] -eq $k[1] -and (Truong $kb[6] 'tuyen') -eq (Truong $kb[0] 'tuyen') -and $kb[6] -match ' tay=0 .* bang=2 .* x=1000 y=-7000 ') "HK de xuat lai: thay tuyen cu, so nhu lan dau, bang con cho" "$($ty[9]); $($kb[6])"
+} else { Kiem $false "HK" "HK_VUNG $($vu.Count), HK_TUYEN $($ty.Count), HK_VE $($ve.Count), KQ $($k.Count), KIEMHK $($kb.Count) (mong 1, 10, 7, 12, 7)" }
+
+# hk2: ca tang ham, tuyen nguoi dung tu ve tren layer khoa (LINE, ARC, polyline lat, block lech diem chen); roi chon polyline + vong tron lam vung
+$d18 = Chay 'hk2' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAM', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-500,19500', '10900,23000', '', '10475,22682') +                  # 5: W, hai goc, Enter xong chon, quat
+  @('PCCC_TT_HK_VE', '0,15000', 'THU_TT_DUNG', 'KIEMHK') +                                      # 1
+  @('_.RECTANG', '20000,0', '30000,6000', '_.CIRCLE', '25000,3000', '1000', '_.ZOOM', '_E') +
+  @('PCCC_TT_HUTKHOI', 'Chon', 'W', '19900,-100', '30100,6100', '', '', '31000,3000'))          # 7: Chon, W, hai goc, Enter xong chon, Enter xong vung, quat
+$vu = Dong $d18 'HK_VUNG'; $ty = Dong $d18 'HK_TUYEN'; $ve = Dong $d18 'HK_VE'; $k = Dong $d18 'HUTKHOI_KQ'; $kb = DongThu $d18 'KIEMHK'
+if ($vu.Count -eq 1 -and $ty.Count -eq 2 -and $ve.Count -eq 1 -and $k.Count -eq 3 -and $kb.Count -eq 1) {
+  $a = Kq $k[0]
+  Kiem ($ty[0] -match 'ong=3 mieng=3 nhan=0 bo=0 loi=0$') "HK2 nhan 3 net, 3 mieng (goc bo, polyline lat, block)" $ty[0]
+  Kiem ((Gan $a.h_can 203.76404 1e-6) -and (Gan $a.xa_max 25.318 1e-4) -and (Gan $a.kw 0.277778 1e-5) -and $a.so_mieng -eq 3 -and $a.tam -eq 5 -and $a.ket_luan -eq 'Dat' -and @($a.loi).Count -eq 0) "HK2 cot ap = ca tang ham 203,764 Pa, xa dai nhat 25,318 m" $k[0]
+  Kiem ($k[1] -eq $k[0] -and $ve[0] -match 'nhan=5 .*bang=2 ') "HK2 ve ket qua: y so cu, 5 nhan, 2 bang" "$($k[1]); $($ve[0])"
+  Kiem ($kb[0] -match 'tuyen=3 mieng=3 quat=1 may=1 .* lop=HK_KHOA:256:khoa$') "HK2 net nguoi dung: chi them dau, layer, mau, khoa layer con nguyen" $kb[0]
+  foreach ($v in @(@('HTML', 'TCVN 5687'), @('XLSX', ''))) {
+    $h = Dong $d18 $v[0]; $f = if ($h.Count) { $h[0].Substring($h[0].IndexOf("$($v[0]) ") + 5).Trim() } else { '' }
+    Kiem ($f -and (Test-Path $f) -and (Get-Item $f).Length -gt 5000 -and (-not $v[1] -or (Get-Content -Raw -Encoding UTF8 $f) -match $v[1])) "HK2 ghi file $($v[0])" "$f"
+  }
+  Kiem ($vu[0] -match 'vung=1 lo=1 a=56\.86 quat=1$' -and (Kq $k[2]).q_tinh -eq 21058) "HK2 chon polyline 60 m2 va vong tron ben trong: mot vung co lo, Q 21.058" "$($vu[0]); $($k[2])"
+} else { Kiem $false "HK2" "HK_VUNG $($vu.Count), HK_TUYEN $($ty.Count), HK_VE $($ve.Count), KQ $($k.Count), KIEMHK $($kb.Count) (mong 1, 2, 1, 3, 1)" }
+
+# hk3: quet thuy luc truoc va sau khi co tuyen hut khoi: so ong nuoc khong doi
+$d19 = Chay 'hk3' (@('OSMODE', '0', 'THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') + # nhu ca p
+  @('THU_TT_DUNG', 'HKHAM', '_.ZOOM', '_E', 'PCCC_TT_HK_TUYEN', 'W', '-500,19500', '10900,23000', '', '10475,22682') + # 5
+  @('PCCC_TT_HK_VE', '0,50000', 'PCCC_TT_THUYLUC') + $giu)                                      # 1; 7
+$qt = Dong $d19 'QUET'; $kt = Dong $d19 'KQ'; $ve = Dong $d19 'HK_VE'
+Kiem ($qt.Count -eq 2 -and $kt.Count -eq 2 -and $ve.Count -eq 1 -and $ve[0] -match 'bang=2 ' -and $qt[1] -eq $qt[0] -and (Kq $kt[1]).qct -eq (Kq $kt[0]).qct) "HK3 thuy luc khong nhan tuyen hut khoi la ong nuoc" "$($qt -join ' / '); $($ve -join '')"
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
