@@ -341,3 +341,6 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - 12:05 gộp phần sửa 49 phát hiện (15 agent, năm worktree, không xung đột): 3277 ca. 12:15 ca `aqm` của `thu_cad_tinh` đỏ vì ca thử cũ (bảng nộp nền trắng từ `436a902`), đã sửa ca thử.
 - 13:00 xong bốn món nợ giữa các nhóm (ký hiệu ống đứng do đoán, so cỡ theo mũi chỉ, đọc chữ ở đầu mũi, cỡ lan sang nhánh cuối) và a_d khi phòng so le. Soát cuối ba góc: 32 phát hiện, bác bỏ 1; soát phần nợ: 12. Còn 43 điểm phải sửa, lưu ở `review_dot_e/soat_cuoi.json`.
 - Ghi K20–K23 vào `KE_HOACH_THUY_LUC.md` 4.6, 4.9 và `02_LUAT_TINH/LUAT.md`.
+- 13:27–14:24 sửa đủ 43 điểm (workflow `wf_753bff6b-cde`, 5 agent sửa, 2 agent soát). Gộp: hai chỗ nối tay giữa nhóm nguồn và nhóm DN trong `DungDoThi.cs` (`Chay`, `ThanNhanh` bốn tham số). Lượt soát nêu 12 điểm (5 CHẶN): sửa 8, ghi nợ 4, lưu `review_dot_e/soat_sua_43.json`.
+- Lỗi chỉ lộ khi ghép: nét người dùng chọn "bỏ" (viền của chính ống) giành chữ DN của ống. Mỗi nhóm thử riêng đều đạt, bản ghép 3554 ca cũng đạt; người soát dựng ca đi hết đường mới thấy.
+- 14:31 gộp `origin/main` (`f21231a`, mã nhận vùng mới). Test tổng 14:35–14:49: sửa `thu_cad_tinh.ps1` (DLL thử ở `%TEMP%` không nạp được trên máy ADMIN, nay dùng `C:\TKPCCC_THU` như `chay_thu`) và rút phần đầu `TU_VUNG.md` dưới 1900 ký tự.

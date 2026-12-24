@@ -5,34 +5,29 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 
-**ĐANG LÀM (24/12, máy ADMIN): làm tiếp thủy lực, bắt đầu từ SAU đợt D.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
-- Mã mới nhất: nhánh `tinh-toan-pccc` (`a8416f6`, máy HP 24/12 08:38) có đủ đợt C, đợt D, phép tính 16 và đợt "nhận bản vẽ thật" (65 commit sau `origin/main`, trước đây chưa ghi sổ, chưa ai soát độc lập).
-  Máy ADMIN ghép `main` vào thành nhánh `tinh-toan-pccc-admin` (`a9a877c`): `thu_tinh_toan` 2747 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt. Chưa chạy `chay_thu`, `thu_mcp`, `thu_cad_tinh`.
-- Cây `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC` trên đĩa CHƯA có đợt D: `main` ở đó dừng ở C4, thiếu 96 commit của `origin/main`. Ghép vào ở bước cuối.
-- Worktree trên máy ADMIN: `C:\TKPCCC_THU\wt_tl` (nhánh `tinh-toan-pccc-admin`, nơi gộp, bản mới nhất của sổ này). Năm nơi sửa: `wt_tl_tb` (nhánh `tl-nguon`), `wt_tl_dt` (`tl-dt`), `wt_tl_nd` (`tl-nd`), `wt_tl_giai` (`tl-giai`), `wt_tl_ph` (`tl-ph`); chỉ đọc: `wt_tl_doc`.
-- Phần dở của đợt này đã nối xong: `VungQ`, `VungGon` (phép kiểm K20), `VungChuaThu` (K21), `HTinhMax`, `CauLenh`. Bản gộp `a644a82`: `thu_tinh_toan` 2886 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt.
-- Đã soát mã 24/12 (workflow `wf_279904ae-d61`, năm mảng, mỗi mảng một người kiểm chứng): 49 phát hiện, cả 49 được xác nhận (13 CHẶN, 30 NÊN SỬA, 6 GHI CHÚ). Đã sửa cả 49 cùng các lỗi người soát tìm thêm, gộp ở `934ee33` (24/12 12:05):
-  `thu_tinh_toan` 3277 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt. `main` tới `bd1d345` đã ghép vào nhánh.
-  Đầu vào, bằng chứng, cách sửa: `review_dot_e/review_dot_e.json`, xếp theo mức; khoá `chua_soat` ghi phần chưa ai soát.
-- Chạy thử nhẹ qua cổng `C:\TKPCCC_THU\log_tl\chay.ps1 -Wt <worktree> -Ten thu_tinh_toan` (tối đa hai lượt cùng lúc, chờ khi RAM trống dưới 2,5 GB).
+**ĐANG LÀM (24/12, máy ADMIN): đợt sửa thủy lực sau đợt D, mã đã xong.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
+- Mã: nhánh `tinh-toan-pccc-admin`, worktree `C:\TKPCCC_THU\wt_tl`, đã gộp `origin/main` tới `f21231a`. Đợt này lấy `tinh-toan-pccc` (`a8416f6`, máy HP), nối phần dở (`VungQ`, K20, K21, `HTinhMax`, `CauLenh`), sửa 49 rồi 43 phát hiện.
+  Người dùng xác nhận 24/12: máy HP không còn mã nào chưa đẩy, nên chỉ máy ADMIN làm tiếp.
+- Phát hiện, bằng chứng, cách sửa: `review_dot_e/` (`review_dot_e.json` 49 điểm, `soat_cuoi.json` 43 điểm, `soat_sua_43.json` 12 điểm của lượt soát phần sửa: 8 đã sửa, 4 ghi nợ).
+- Test tổng 24/12 14:49 ở `08843cb`: build đạt; `chay_thu` 682 đạt, 4 LOI nhận vùng có sẵn (trong đó `thu_tinh_toan` 4238 ca, `thu_cad_tinh` 127 ca, `thu_trang` đều đạt); `thu_mcp` TAT CA DAT; `npm test` 68 đạt;
+  `pytest` 50 đạt, 5 hỏng (4 vì máy ADMIN không có `openpyxl`, 1 là bộ soát liên kết: 4 đường dẫn chết ở skill khác). Hai bộ `thu_cad_tinh`, `thu_mcp` chạy lại sau khi sửa thư mục thử và phần đầu `TU_VUNG.md`; phần còn lại của `chay_thu` chạy ở `4480d2d`.
 
-**VIỆC KẾ của đợt này** (phiên 24/12 dừng ở 83 % ngữ cảnh, theo QUY TẮC SỐ 1)
-0. Bản hiện tại (24/12 13:10): `thu_tinh_toan` 3534 ca đạt; `thu_cad_tinh` đủ ba nhóm trong accoreconsole đạt (124 ca); `thu_trang` đạt. Chưa chạy `chay_thu`, `thu_mcp`, `npm test`, `pytest`, `kiem_lien_ket` trên bản gộp.
-1. Sửa 43 điểm của lượt soát cuối (10 CHẶN, 23 NÊN SỬA, 10 GHI CHÚ): `review_dot_e/soat_cuoi.json`, mỗi điểm có `nhom`, `dan_chung`, `cach_sua`, `kiem`. Kịch bản có sẵn, chạy thẳng:
-   công cụ Workflow với `scriptPath` = `C:\TKPCCC_THU\log_tl\wf_sua_43.js` (5 agent sửa, 2 agent soát; năm worktree ở trên đã đứng sẵn ở bản mới nhất). Agent không commit.
-   Xong thì commit từng nhánh, gộp vào `tinh-toan-pccc-admin`, chạy `log_tl\chay.ps1` (ba bộ thử nhẹ) và `log_tl\cad_luot.ps1 -Wt C:\TKPCCC_THU\wt_tl`. Người soát nêu CHẶN thì sửa; NÊN SỬA có từ trước thì ghi nợ, không mở lượt soát mới.
-2. Nợ biết trước: ống rẽ tới đầu phun dài hơn 2 m không được coi là của nhánh nên cỡ lan không báo; lưới rất lớn không thử hết vùng trong giới hạn (K21 báo KHÔNG ĐẠT, PB có thể thấp hơn thật, đo tệ nhất 2,3 %).
-3. Rà luật xong 24/12: 72 mục đã sửa, gộp ở `47b5194`; plugin `caveman`, `superpowers` tắt cho riêng dự án này ở `.claude/settings.local.json` gốc repo (không commit; bản cũ ở `C:\TKPCCC_THU\log_tl\sao_luu_cai_dat_2412`).
-4. Test tổng một lần ở worktree mới `C:\TKPCCC_THU\Temp\wt_test` (đường có `\Temp\` thì `build.bat` không gọi `cai_dat.bat`), đặt `ACAD_DIR=C:\TKPCCC_THU\canh\acad` và `TKPCCC_DU_LIEU` = gốc cây mới:
-   `build.bat`, `chay_thu` (gồm `thu_tinh_toan`, `thu_cad_tinh`), rồi `thu_mcp`, chạy lần lượt vì mỗi lúc chỉ một accoreconsole trên máy này, và giữ khoá `Global\TKPCCC_ACAD`.
-   Phiên `CAD mốc D vòng 4` cũng dùng accoreconsole: chờ nó rảnh. `npm test`, `pytest`, `kiem_lien_ket` chạy cùng lúc được.
-5. Ghép vào `main` ở cây mới theo skill, mục "Merge nhánh". Cây đó có 10 file sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC` và `GhimPalette`), 6 file trùng file cần ghép và khớp hết với
-   `20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` ở cây cũ; 4 file còn lại cũng khớp (so 24/12 11:01). Cây cũ đã được dời từ `D:\1_DriveHQP\My Drive\1_TKPCCC` sang
-   `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC1` sáng 24/12; `19_TINH_TOAN_PCCC` ở đó không có gì chưa commit. Người dùng đã chốt 21/12 "1/ bỏ, 2/ gỡ"
-   (bỏ `GhimPalette`, gỡ phần dùng `CuaSoCad20`) nên khi ghép: sao lưu `git diff` vào `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`, trả cả 10 file về HEAD, rồi `--ff-only`. Không dùng stash.
-   Người dùng xác nhận 24/12: máy HP không còn mã nào sau `a8416f6` chưa đẩy lên GitHub, nên chỉ máy ADMIN làm tiếp đợt này.
-   Phiên CAD mốc D (`local_1ee022f6-6fcb-41ff-a088-0d08cb463da1`) làm trên cùng cây và cùng dùng accoreconsole: nhắn báo trước khi ghép. Ghép xong: push `main` và nhánh, gỡ các worktree `wt_tl*`, `wt_luat`, `Temp\wt_test`.
-6. Hỏi người dùng lúc báo xong: K22 "Bơm đã chọn", K23 "Bể đã chọn" đang CẢNH BÁO, có nâng lên KHÔNG ĐẠT không; K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không.
+**VIỆC KẾ của đợt này**
+1. Ghép vào `main` ở cây `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC` (phiên CAD mốc D đã được báo, không cần hoãn; phiên đó dùng lại accoreconsole từ 16:07). `git fetch`; `origin/main` có commit mới thì gộp vào nhánh trước.
+   Cây đó có 10 file `07_CAD` sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC`, `GhimPalette`); người dùng chốt 21/12 "1/ bỏ, 2/ gỡ": sao lưu `git diff -- 07_CAD` vào `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch`,
+   `git checkout --` đúng 10 file đó, rồi `git merge --ff-only tinh-toan-pccc-admin`, push `main` và nhánh. Không dùng stash. Không đụng ba file `11_TIEN_ICH/vscode-usage`.
+2. Dựng lại plugin cho người dùng thử (bản đang nằm trong `07_CAD/TKPCCC.bundle` dựng 14:19, còn kèm 10 file sửa dở): `07_CAD\build.bat` gọi bằng đường dẫn đủ; hỏng vì dấu cách trong đường dẫn thì theo `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/gom/nap_plugin.sh` (dựng ở bản chép rồi thay DLL).
+3. Gỡ worktree: `C:\TKPCCC_THU\Temp\wt_test` (trước tiên `cmd /c rmdir C:\TKPCCC_THU\Temp\wt_test\node_modules`, đó là liên kết sang `node_modules` của cây chính, xoá đệ quy là mất đồ thật), rồi `wt_tl*`, `wt_luat`; xoá nhánh `tl-*`, `ra-luat` đã gộp.
+4. Hỏi người dùng: K22 "Bơm đã chọn", K23 "Bể đã chọn" đang CẢNH BÁO, có nâng lên KHÔNG ĐẠT không; K21 KHÔNG ĐẠT ở nhà quá nhiều đầu cuối nhánh có hợp lời dặn 29/10 "cùng nhóm thì chỉ tính điểm xa nhất" không.
+
+**Nợ biết trước** (không mở lượt soát mới; người dùng gặp trên bản vẽ thật thì sửa)
+- Đầu cấp nước vẽ ngắn ≤ 0,5 m trước tê đầu có thể bị coi là đuôi vẽ dư, nguồn nhảy sang ký hiệu máy đoán ở cuối nhánh (có câu báo kèm toạ độ). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì chưa đếm, không báo.
+  Mũi chỉ chạm mép block ống đứng lớn hơn 0,4 m không có vòng tròn: cỡ vào ống chính. Câu "cỡ nhánh lan ngược sang ống chính" có thể gọi nhầm chân trục cấp nước. (S1.5 đến S1.8)
+- Ống rẽ dài hơn 2 m giữa nhánh cuối thì mất câu báo lan cỡ. Nhánh vẽ khác polyline với ống chính không ghi cỡ: cỡ nhánh lan ngược, không báo (đọc mã, chưa thử).
+- a_n có thể nhỏ hơn thật khi đầu hành lang cuối cùng nối qua khuỷu sang phòng cuối (chỉ có câu "có thể nhỏ hơn thật"). Phòng hai bên hành lang so le: a_n lấy tạm 3 m, PB có thể thấp hơn bản cũ (150 mặt bằng tự sinh: 10 mặt bằng, nặng nhất 0,440 xuống 0,348 MPa), có câu báo.
+- Lưới rất lớn không thử hết vùng trong giới hạn (K21 báo KHÔNG ĐẠT, PB có thể thấp hơn thật, đo tệ nhất 2,3 %). `MoiTu` chọn tủ bất lợi so PB không dung sai (chỉ đổi tên tủ).
+- Vẽ sơ đồ, bảng và sơ đồ bơm vẫn chạy khi tham số đã đổi mà chưa Tính: bảng in số của lần Tính trước, chỉ nhắc ở dòng trạng thái.
+- Hai ngưỡng máy đặt, chưa người dùng duyệt: nét ngoài cách tim ống ≤ 0,15 m là nét của chính ống đó; nét lạ ngắn hơn 2 m không xét khi báo chữ DN.
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
@@ -53,9 +48,8 @@ Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/sk
 3. Sau đó theo thứ tự `KE_HOACH.md`: 09 thoát nạn, 08 giao thông chữa cháy, rồi 11, 12, 07, 06, 13, 14, 15, 17. Mỗi lần MỘT phép tính: tri thức nguyên văn → mã + ca thử → review một lần → test tổng → merge → ghi sổ → push.
 
 **Lỗi CÓ SẴN được chấp nhận** (không do 19_; lỗi khác danh sách này ⇒ sửa tới khi đạt):
-- `chay_thu` đúng 6 LOI nhận vùng báo cháy: `hoc_bao_chay khung 7`, `hoc_bao_chay khung 6 SPRINKLER`, `TESTVUNGBCHAY quet tang 1 + lung`, `nha pho goc (INSUNITS 1)`, `nha pho: P.101 8,3`, và từ bản nhận vùng mới 23/12 (`3b82251`)
-  thêm `Ban ve that test bao chay.dwg` (bản vẽ không commit, máy HP có: `PCCC_RAI` chạm hạn 75 giây; đã ghi cho phiên báo cháy ở `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`). Phiên báo cháy đổi mã thì đối chứng bằng `chay_thu` ở `main` HEAD.
-- `kiem_lien_ket` ở cây chính: 5 lỗi, 32 cảnh báo, đều ở skill / tài liệu phiên khác. `thu_gui`: bước gọi MCP thỉnh thoảng trả rỗng, chạy lại một lần.
+- `chay_thu` đúng 4 LOI nhận vùng báo cháy (24/12, từ `f21231a`; trước đó 6): `hoc_bao_chay khung 7`, `hoc_bao_chay khung 6 SPRINKLER`, `nha pho goc (INSUNITS 1)`, `nha pho: P.101 8,3`. Phiên báo cháy đổi mã thì đối chứng bằng `chay_thu` ở `main` HEAD.
+- `kiem_lien_ket`: 4 lỗi, 42 cảnh báo, đều ở skill / tài liệu phiên khác. `thu_gui`: bước gọi MCP thỉnh thoảng trả rỗng, chạy lại một lần.
 
 **Cần nhớ khi trả lời người dùng**
 - ½ Q mỗi nửa vòng (người dùng chốt 18/12 #14) lệch giải mạng cả hai phía; hệ LƯỚI cao hơn 4–60 lần, vòng dài DN65–DN80 tới 5 lần ⇒ nên chọn "Giải mạng mọi trường hợp". Plugin cảnh báo ở K19. Số đo: `../01_TRI_THUC_TINH/10_THUY_LUC.md` mục 8.

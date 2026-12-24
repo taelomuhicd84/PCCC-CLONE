@@ -1,0 +1,148 @@
+{
+ "nguon": "workflow wf_753bff6b-cde, 24/12/2026: soát phần sửa 43 điểm của soat_cuoi.json",
+ "phat_hien": [
+  {
+   "ma": "S1.0",
+   "trang_thai": "da_sua",
+   "muc_do": "CHAN",
+   "nhom": "nguon",
+   "file": "C:/TKPCCC_THU/wt_tl_tb/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/DungDoThi.cs",
+   "dong": 1516,
+   "sai_gi": "Lỗi mới. DnKeMax trả thẳng cỡ của bản dựng goc, kể cả khi bản vẽ KHÔNG ghi cỡ (0). Bản vẽ thiếu cỡ, người dùng nhập DN ở thẻ Đoạn ống (đúng việc câu lỗi \"Đoạn thiếu DN\" bảo làm) thì nguồn và chỗ nối tầng vẫn chọn theo số 0, nên ra sai chỗ; có ca hoàn toàn im lặng và PB thấp hơn thật. Nhóm dn đã ghi yêu cầu này ở con_no mục 1 (\"DnBv khi DnBv > 0, không thì Dn\") nhưng phần của nguon chưa làm. Bản ghép C:/TKPCCC_THU/log_tl/gop43/DungDoThi.cs dòng 1637 cũng vậy.",
+   "dan_chung": "Đã chạy cùng đầu vào trên HEAD 9455ff6, bản nguon và bản ghép (gop43 + nd); nguon và bản ghép ra số như nhau.\n(1) Ống cấp 60 m không ghi cỡ từ (10; -60) nối vào ống chính layer DN80, nhập DN100 cho ống cấp: HEAD nguồn (10; -60), PB 32,889 m; bản sửa nguồn (24,5; 0), PB 27,746 m, KHÔNG câu báo nào. Bấm nguồn (10; -60) trên bản sửa ra 32,889 m.\n(2) Ống chính không ghi cỡ, nhập 100/80/65 từ (30; 0): HEAD nguồn (30; 0), PB 17,414 m; bản sửa nguồn (0; 0), PB 32,228 m, có câu \"đầu ống hở như nhau\".\n(3) Như (2), nhánh layer DN32 vẽ dư 0,2 m: HEAD 17,414 m; bản sửa lấy cuối nhánh (3; 9,2) làm nguồn, PB 726,585 m, có câu \"9 đầu ống hở như nhau\".\n(4) Hai tầng, ống chính tầng 2 không ghi cỡ, nhập DN100: HEAD ống đứng DN100, L = 4,5 m, PB 14,274 m; bản sửa nối vào cuối nhánh (1,5; 2,2), ống đứng DN32, L = 6,663 m, PB 26,493 m.\nCa: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/Thu10_Soat43.cs (H1, H1c), Thu10_Soat43c.cs (P1d).",
+   "cach_sua": "Đổi thành: int g = NutGoc(u), dg = g >= 0 ? goc.DnKeMax(goc.keGoc, g) : 0; if (dg > 0) return dg; rồi chạy tiếp vòng lấy doan[s].Dn như cũ. Đã thử trên bản chép C:/TKPCCC_THU/log_tl/soat43_nguon/s43_y (cùng ba chỗ vá nêu ở các mục dưới): cả bốn ca trở lại đúng số của HEAD, cả phép tính 10 TAT CA DAT (3554 ca). Thêm ca (1) và (4) vào Thu10_DoThiThat.cs."
+  },
+  {
+   "ma": "S1.1",
+   "trang_thai": "da_sua",
+   "muc_do": "CHAN",
+   "nhom": "dn",
+   "file": "C:/TKPCCC_THU/wt_tl_dt/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/DungDoThi.cs",
+   "dong": 1185,
+   "sai_gi": "Lỗi mới của cách sửa quet-7. Khi chữ cách đều nhiều ống, ống nào mà dãy có MỘT chữ khác v là bị loại, dù dãy đó cũng có chữ đúng bằng v. Ống chính có chữ DN100 và DN65, mũi chỉ DN100 bắt vào nút tê: ống chính bị loại, chữ DN100 dồn hết cho nhánh chưa ghi cỡ, im lặng (câu báo chỉ in khi lon > v). HEAD bỏ chữ và có câu báo kèm toạ độ. Chính quet-7 cũng chưa hết: khi nhánh có chữ DN riêng mà ống chính có cả DN100 lẫn DN65 thì chữ vẫn bị bỏ với câu \"nằm đúng giữa hai ống\".",
+   "dan_chung": "(1) Đi hết đường qua NhanDang, 7 nhánh, mũi DN100 vào tê (17; 0), nhánh x = 17 không ghi cỡ: HEAD nhánh tê DN32, PB 25,2 m, có câu báo (17; 0); bản ghép nhánh tê DN100, PB 23,6 m, KHÔNG câu báo.\n(2) Đồ thị trực tiếp, ống chính chỉ có chữ DN65, mũi DN100 ở tê: bản dn cho nhánh tê DN100 (to hơn cả ống chính DN65), không câu nào nêu chữ đó. HEAD: báo chữ và không tính vì thiếu DN.\n(3) Hai ống song song cách 0,6 m, chữ DN100 đứng đúng giữa, ống dưới có chữ DN100 và DN65, ống trên không ghi cỡ: bản dn cho ống trên DN100, PB 25,185 m, im lặng; HEAD có câu báo toạ độ và không tính.\n(4) Như (1) nhưng nhánh x = 17 có chữ DN32: bản ghép vẫn bỏ chữ, PB 25,2 m.\nCa (2), (3) chạy trên s43_dt và bản ghép ra như nhau. Mã: ca/Thu10_Soat43c.cs (P3, P3b), ca/than_d.txt (D4).",
+   "cach_sua": "Hai chỗ. Dòng 1185: if (co.Count == 0 || co.Contains(v)) con.Add(q); thay cho điều kiện !co.Exists(x => x != v). Dòng 1187 thêm vế: || (con.Count == 1 && lon > 0 && v > lon) để ống rẽ đơn lẻ không nhận cỡ lớn hơn mọi cỡ đã ghi của ống kia mà không báo. Đã thử trên s43_y: (1), (2), (3) trở lại có câu báo kèm toạ độ như HEAD; (4) chữ về ống chính, PB 22,7 m; cả phép tính 10 TAT CA DAT (3554 ca), gồm các ca DT có sẵn. Thêm ca (1), (3), (4)."
+  },
+  {
+   "ma": "S1.2",
+   "trang_thai": "da_sua",
+   "muc_do": "CHAN",
+   "nhom": "dn + nd (ghép)",
+   "file": "C:/TKPCCC_THU/wt_tl_dt/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/DungDoThi.cs",
+   "dong": 1167,
+   "sai_gi": "Chỉ sai khi ghép hai nhóm. NetNgoai của nd trả cả nét người dùng chọn \"bỏ\" và nét XData \"bo\"; nhiều nét loại này là nét phụ của CHÍNH ống đó: hai viền của ống vẽ hai nét, nét vẽ trùng, gạch chân chữ. Chúng luôn gần chữ DN hơn tim ống, nên dn coi mọi chữ DN của ống là \"chữ của hệ khác\" và bỏ. Người dùng loại viền ống theo đúng hướng dẫn của thẻ \"Số quét được\" thì mất toàn bộ chữ DN của ống. Có câu báo, nhưng bản vẽ HEAD đọc đúng nay đổi số.",
+   "dan_chung": "Đi hết đường qua NhanDang, DoanNgoai = NetNgoai() như QuetMangOng.cs dòng 117, chữ DN65 cách ống 0,25 m. HEAD: mọi ca dưới đây 46,3 m, ống chính DN65.\nBản ghép, ống chính layer DN100: viền hai nét cách tim 0,057 m chọn bỏ: 22,5 m, DN100; viền layer ONG màu 5 chọn bỏ: 22,5 m; gạch chân chữ ở layer 0 chọn bỏ: 22,5 m.\nBản ghép, ống chính layer \"ONG\" không có cỡ: ba kiểu trên và nét trùng đã gán XData bo: không tính được, DN 0.\nCâu in ra: \"2 chữ DN sát ống của hệ khác (hoặc nét đã chọn bỏ) hơn ống của mạng…\" hoặc \"nằm đúng giữa hai ống\".\nCa: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/than_b.txt (P2), Thu10_Soat43.cs (H2).",
+   "cach_sua": "Trong GanChuDn gọi NgoaiGan SAU khi đã chọn ống nhận g, và bỏ qua nét ngoài có cả hai đầu cách đường thẳng của ống g không quá 0,15 m (nét của chính ống đó). Đã thử trên s43_y: mọi ca trên trở lại 46,3 m; chữ DN150 của ống thoát nước cách 0,9 m vẫn bị loại đúng (46,3 m); cả phép tính 10 TAT CA DAT (3554 ca). 0,15 m là quy ước tôi đặt để thử, cần người điều phối duyệt. Còn sót sau bản vá: nét TƯỜNG người dùng chọn bỏ, cách ống 0,5 m, chữ viết giữa: HEAD 46,3 m, vẫn ra 22,5 m kèm câu báo; muốn hết thì chỉ kể nét người dùng bỏ khi tên layer nói là ống hoặc nước. Thêm ca viền ống hai nét đi hết đường."
+  },
+  {
+   "ma": "S1.3",
+   "trang_thai": "da_sua",
+   "muc_do": "CHAN",
+   "nhom": "nd",
+   "file": "C:/TKPCCC_THU/wt_tl_nd/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/NhanDang.cs",
+   "dong": 362,
+   "sai_gi": "quet-6 (mức CHẶN) chưa sửa hết dù ghi da_sua. NetNgoai chỉ nhận ống hệ khác khi tên layer có từ trong layer_ong_bo hoặc SINH HOAT. Ống nước mưa, nước nóng, cấp thoát nước đặt tên kiểu khác thì chữ DN của nó vẫn dính sang ống sprinkler song song, PB thấp hơn thật, không câu báo: y như trước khi sửa.",
+   "dan_chung": "Bản ghép, đi hết đường: ống chính chữ DN65; ống hệ khác cách 0,9 m có chữ DN150 (cách nó 0,25 m, cách ống chính 0,65 m). Đúng phải là 46,3 m, ống chính DN65.\nLayer \"NUOC MUA\", \"CTN\", \"CTN-NUOC NONG\", \"P-DRAIN\": 34 m, ống chính 65 và 150, KHÔNG câu báo (HEAD cũng 34 m).\nPhần đã hết: \"THOAT NUOC MUA\", \"NUOC THAI\", \"ONG THOAT NUOC MUA\", \"ONG CAP NUOC SINH HOAT\", \"THOAT NUOC\", và layer lạ mà người dùng chọn bỏ: 46,3 m, có câu báo toạ độ.\nCa: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/than_q.txt, than_b.txt (P7); log C:/TKPCCC_THU/log_tl/s43_x_thu_tinh_toan.log.",
+   "cach_sua": "Nhận thêm layer có từ NUOC (không kèm CHUA CHAY, PCCC), CTN, DRAIN là ống hệ nước khác. Với nét tên lạ hẳn thì không bỏ chữ, nhưng phải có câu báo kèm toạ độ khi chữ DN nằm gần một nét lạ song song hơn ống nhận nó và khác cỡ mọi chữ còn lại của dãy. Chưa thử."
+  },
+  {
+   "ma": "S1.4",
+   "trang_thai": "da_sua",
+   "muc_do": "NEN_SUA",
+   "nhom": "nd",
+   "file": "C:/TKPCCC_THU/wt_tl_nd/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/NhanDang.cs",
+   "dong": 354,
+   "sai_gi": "Lỗi mới khi ghép với dn. layer_ong_bo có các từ CAP, XA, TT vốn để loại cả thứ không phải ống nước. RE_KHONG_DN chỉ trừ GIO, DUCT, DIEN, LUON, XA GO, TIN HIEU, nên máng cáp, thang cáp, dầm (xà), layer TT vẫn bị coi là ống hệ nước khác và giành chữ DN của ống chữa cháy. Bản vẽ HEAD đọc đúng nay ra PB bằng nửa (có câu báo).",
+   "dan_chung": "Ống chính layer DN100, chữ DN65 cách ống 0,3 m; hai nét song song cách ống 0,5 và 0,7 m. HEAD mọi tên layer: 46,3 m, DN65. Bản ghép: layer \"MANG CAP\", \"THANG CAP\", \"CAP MANG LAN\", \"XA BTCT\", \"TT\", \"TRUC TT\": 22,5 m, DN100, câu \"2 chữ DN sát ống của hệ khác…\"; ống chính layer \"ONG\" không cỡ thì không tính được. \"DIEN NHE\", \"ONG GIO\": vẫn 46,3 m. Ca: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/than_d.txt (D1).",
+   "cach_sua": "Dòng 362 đòi thêm tên layer nói là ống hoặc nước: && RE_ONG_NUOC.IsMatch(l), với RE_ONG_NUOC = (?<![A-Z0-9])(?:ONG|PIPE|NUOC|THOAT|THAI|SINH[^A-Z0-9]*HOAT)(?![A-Z0-9]); giữ nguyên RE_KHONG_DN. Đã thử trên s43_y: sáu tên trên trở lại 46,3 m, các ca hệ nước khác vẫn đúng, cả phép tính 10 TAT CA DAT (3554 ca)."
+  },
+  {
+   "ma": "S1.5",
+   "trang_thai": "no",
+   "muc_do": "NEN_SUA",
+   "nhom": "nguon",
+   "file": "C:/TKPCCC_THU/wt_tl_tb/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/DungDoThi.cs",
+   "dong": 1691,
+   "sai_gi": "Cách sửa N-2 đổi số ở bản vẽ HEAD đang đọc đúng. Đầu cấp nước thật vẽ ngắn (tê đầu cách ≤ 0,5 m) bị coi là \"đuôi vẽ dư\"; nguồn nhảy sang vòng tròn máy đoán ở cuối nhánh cuối (ví dụ van xả cuối tuyến) khi nhánh đó mang cỡ lan từ ống chính. Câu báo \"Cỡ ống chính lan sang nhánh cuối\" cũng mất theo vì nhánh nay thành đường cấp. Có câu báo đổi nguồn kèm toạ độ.",
+   "dan_chung": "Ống chính DN100 (0; 0)-(40; 0), nhánh DN32 ở x = 0,4 và 24, 28, 32, 36; nhánh cuối chung polyline không ghi cỡ, cuối nhánh (40; 12,8) có vòng tròn máy đoán. HEAD: nguồn (0; 0), PB 35,591 m. Bản nguon và bản ghép: nguồn (40; 12,8), PB 33,833 m. Tê đầu cách 0,6 m, hoặc không có vòng tròn: vẫn (0; 0), 35,591 m. Ca: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/Thu10_Soat43c.cs (H3b).",
+   "cach_sua": "Về hình học ca này giống ca A của N-2 nên máy không phân biệt được; cần người điều phối chọn. Đề nghị: khi một bên là đuôi ngắn, bên kia là ký hiệu đoán ở đầu ống chỉ có cỡ lan (coNgo), thì tính cả hai nguồn và lấy PB lớn hơn, giữ câu báo; hoặc chấp nhận như hiện nay và ghi rõ đánh đổi. Chưa thử."
+  },
+  {
+   "ma": "S1.6",
+   "trang_thai": "no",
+   "muc_do": "NEN_SUA",
+   "nhom": "nd",
+   "file": "C:/TKPCCC_THU/wt_tl_nd/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/NhanDang.cs",
+   "dong": 629,
+   "sai_gi": "quet-14 chưa hết: BaoSot chỉ đếm vòng tròn có TÂM nằm trên ống (≤ 0,05 m). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì tâm không nằm trên nét nào, nên vẫn thiếu đầu phun mà không có câu nào nói tới đầu phun; PB thấp hơn thật, như HEAD.",
+   "dan_chung": "28 đầu phun là block: 30,5 m. 20 block + 8 vòng tròn R 0,12 m ở hai nhánh xa: ống chạy qua tâm: 24,4 m, có câu \"8 vòng tròn rời nằm trên ống\"; ống cắt ở mép vòng tròn: 24,4 m, chỉ có câu \"Tự nối 6 chỗ ống vẽ hở\". Chạy trên bản ghép; HEAD ra cùng số. Ca: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/than_b.txt (P5).",
+   "cach_sua": "Đếm thêm vòng tròn có ít nhất một đầu mút ống nằm trên vành: |khoảng cách tâm tới đầu mút − R| ≤ 0,05 m, cùng điều kiện từ 3 vòng cùng bán kính. Chưa thử."
+  },
+  {
+   "ma": "S1.7",
+   "trang_thai": "no",
+   "muc_do": "NEN_SUA",
+   "nhom": "nd",
+   "file": "C:/TKPCCC_THU/wt_tl_nd/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/QuetMangOng.cs",
+   "dong": 550,
+   "sai_gi": "quet-1 còn sót với block ống đứng lớn hơn 0,4 m mà hình không có vòng tròn: R = 0, nên DungTaiMui (NhanDang.cs dòng 268) chỉ nhận mũi cách tâm ≤ 0,15 m. Mũi chỉ chạm mép ký hiệu vẫn thành cỡ của ống chính, im lặng.",
+   "dan_chung": "Ống chính layer \"ONG\", chữ DN80 ở x = 19, 28 đầu phun; mũi \"DN125\" chạm mép ký hiệu ống đứng ở (0; 0). Không mũi: 30,5 m, DN80. Bản ghép, ký hiệu 0,4 m: 30,5 m (đã sửa đúng). Ký hiệu 0,5 và 0,6 m: 23,1 m, ống chính 80 và 125, không câu báo, bằng số của HEAD. Bộ thử dựng R theo đúng công thức dòng 550. Ca: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/than_d.txt (D3).",
+   "cach_sua": "Giữ thêm nửa cạnh thật của block trong OngDungTho (ví dụ trường NuaCo = b.Co / 2) và dùng max(R; NuaCo; 0,1) + 0,05 chỉ trong DungTaiMui, không đổi R đang dùng ở chỗ khác. Chưa thử."
+  },
+  {
+   "ma": "S1.8",
+   "trang_thai": "no",
+   "muc_do": "NEN_SUA",
+   "nhom": "dn + nguon (ghép)",
+   "file": "C:/TKPCCC_THU/wt_tl_dt/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/DungDoThi.cs",
+   "dong": 1435,
+   "sai_gi": "nguon đã sửa N-9 bằng cách xét lại sau khi chọn nguồn, nhưng câu báo mới của dn (nguocGoc) nằm ngoài bước đó. Chân trục cấp nước có mang đầu phun lại bị gọi là \"nhánh cuối\" lan ngược sang ống chính. Chỉ sai câu báo, số không đổi.",
+   "dan_chung": "Chân trục (0; -30)-(0; 0) có một đầu phun và chữ DN65, cùng polyline với ống chính, nguồn bấm (0; -30). HEAD và bản nguon: PB 117,852 m, không câu báo. Bản dn và bản ghép: PB 117,852 m, thêm câu \"Cỡ ghi ở nhánh cuối lan ngược sang ống chính… tại (0; 0)\". Ca: C:/TKPCCC_THU/log_tl/soat43_nguon/ca/Thu10_Soat43c.cs (P6).",
+   "cach_sua": "Phát câu nguocGoc cùng chỗ với BaoLanNhanh(true) sau ChonNguon, bỏ các chỗ mà thân \"nhánh\" chứa nút nguồn. Trong bản ghép C:/TKPCCC_THU/log_tl/gop43/DungDoThi.cs là dòng 1473. Chưa thử."
+  },
+  {
+   "ma": "S2.0",
+   "trang_thai": "da_sua",
+   "muc_do": "CHAN",
+   "nhom": "giai",
+   "file": "C:/TKPCCC_THU/wt_tl_giai/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/VungTinh.cs",
+   "dong": 489,
+   "sai_gi": "K13 báo ĐẠT trong khi hai nhánh cách nhau 4,5 m, quá L_max 4 m. Bản trước đợt sửa báo KHÔNG ĐẠT đúng trên cùng bản vẽ. Lỗi xảy ra khi nhánh thứ hai chỉ góp một đầu vào vùng tính và đầu đó nằm trên ống ngắn không quá 1 m, vuông góc với nhánh. Dòng 489 lấy hướng nhánh theo chính ống ngắn đó, nên nhánh bị coi là vuông góc với các nhánh khác và không được so. Dòng 502 cũng loại đầu này. Không có câu báo nào.",
+   "dan_chung": "Đã chạy bản 9455ff6 và bản nhóm giai trên cùng mạng: 2 nhánh cách nhau 4,5 m, mỗi nhánh 4 đầu cách 3 m, mỗi đầu trên ống ngắn 0,4 m cùng phía, vùng 60 m² (5 đầu), L_max 4 m. Bản cũ: K13 KHÔNG ĐẠT, \"N12–N3 (giữa hai nhánh): 4,5 m\". Bản mới: K13 ĐẠT. PB hai bản cùng 0,2308 MPa. Mạng 3 nhánh cũng vậy. Trên lưới mạng sinh có khe thật 4,5 m và ống ngắn 0,4 m cùng phía, bản cũ có 528 lượt K13 báo lỗi. Bản mới mất hết lỗi ở 57 lượt, cả 57 lượt không có câu báo nào, và mất bớt lỗi ở 125 lượt. Trong bản chép, trả riêng dòng 489 hoặc riêng dòng 502 về cũ cho K13 thì lỗi vẫn còn; trả cả hai thì hết. Lớp thử: C:/TKPCCC_THU/log_tl/soat43_giai/thu/Thu10_Soat43b.cs và Thu10_Soat43.cs.",
+   "cach_sua": "Không trả thẳng hai dòng về cũ: đã thử, ít nhất 8 ca K13 hành lang của Thu10_VungThat báo lỗi. Cách hẹp đã thử đạt: khi tập đầu có cặp (cap.Count > 0), đầu lẻ nằm trên ống ngắn không quá 1 m, và chân ống ngắn nối với một ống song song với goc (lệch không quá LECH_SONG_SONG), thì lấy hướng goc cho đầu đó và đặt vao = true. Chạy cùng cách sửa dòng 498 ở điểm sau: Thu10_VungThat đạt 985 ca, K13 trở lại như bản cũ (20/26 lượt không đạt; bản nhóm giai chỉ còn 15/26). Mã thử: C:/TKPCCC_THU/log_tl/soat43_giai/s43_d5/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/VungTinh.cs. Thêm ca thử 2 nhánh cách 4,5 m với ống ngắn 0,4 m cùng phía, mong K13 không đạt."
+  },
+  {
+   "ma": "S2.1",
+   "trang_thai": "da_sua",
+   "muc_do": "NEN_SUA",
+   "nhom": "giai",
+   "file": "C:/TKPCCC_THU/wt_tl_giai/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/VungTinh.cs",
+   "dong": 498,
+   "sai_gi": "Khoanh đa giác chỉ trùm một đầu ở giữa mỗi nhánh thì a_d của vùng về số tạm 3 m và K13 hết lỗi, dù các nhánh cách nhau 4,5 m. Điều kiện mới ở dòng 498 không tính nút kề là đầu phun. Vì vậy đầu có hai đầu ngoài vùng ở hai bên bị coi là đầu hành lang và bị bỏ ở dòng 502. Không có câu báo. PB không đổi vì vùng đa giác tính q1 theo diện tích đa giác.",
+   "dan_chung": "Đã chạy: 8 nhánh cách nhau 4,5 m, mỗi nhánh 5 đầu cách 3 m, đa giác trùm đầu thứ ba của mỗi nhánh. Bản 9455ff6: a_d = 4,5 m, 7 lỗi K13. Bản nhóm giai: a_d = 3 m, 0 lỗi K13, 0 câu báo. PB cùng 0,09662 MPa. Mạng 4 nhánh cũng vậy (3 lỗi K13 còn 0). Khe 3,3 m, 3,5 m và 4 m đều ra a_d = 3 m. Đa giác trùm hai đầu mỗi nhánh thì vẫn đúng. Lớp thử: C:/TKPCCC_THU/log_tl/soat43_giai/thu/Thu10_Soat43c.cs và Thu10_Soat43d.cs.",
+   "cach_sua": "Ở dòng 498 thay m.Nut[v].Loai != LoaiNut.DauPhun bằng !me.ContainsKey(v), để chỉ loại đầu kề nằm trong tập đang xét. Đã thử cùng cách sửa ở điểm trên: a_d về 4,5 m, K13 về 7 lỗi, Thu10_VungThat đạt 985 ca. Thêm ca đa giác trùm một đầu giữa mỗi nhánh."
+  },
+  {
+   "ma": "S2.2",
+   "trang_thai": "da_sua",
+   "muc_do": "NEN_SUA",
+   "nhom": "giai",
+   "file": "C:/TKPCCC_THU/wt_tl_giai/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/VungTinh.cs",
+   "dong": 384,
+   "sai_gi": "Mạng chỉ có một nhánh với hai đầu so le trên ống ngắn, cách nhau hơn 3 m, bị đọc thành hai phòng. Bước a_n về số tạm 3 m, nhỏ hơn số đo đúng của bản cũ, nên q1 và PB thấp hơn, và lỗi K13 quá L_max bị mất. Có câu báo kèm toạ độ. Tuy vậy số đã đổi trên bản vẽ đang đọc đúng, và đổi về phía không an toàn.",
+   "dan_chung": "Đã chạy hai bản. Một nhánh, hai đầu cách 3,6 m, ống ngắn 0,9 m so le, vùng 60 m²: a_n từ 4,025 xuống 3 m, q1 từ 1,449 xuống 1,08 l/s, PB từ 0,0847 xuống 0,0470 MPa (giảm 44 %), lỗi K13 \"N3–N5: 4,02 m\" mất. Hai đầu hai bên ống chính, cách 3,6 m, ống ngắn 0,4 m so le: PB từ 0,0555 xuống 0,0367 MPa. Trong lưới mạng xương cá, PB chỉ giảm ở mạng một nhánh (248 lượt); mạng từ hai nhánh trở lên không có lượt nào giảm. Lớp thử: C:/TKPCCC_THU/log_tl/soat43_giai/thu/Thu10_Soat43e.cs và Thu10_Soat43d.cs.",
+   "cach_sua": "Ở dòng 384, khi không có đầu cùng phía nào để phân xử (cung là vô cùng) và kc[i] lớn hơn 3 m thì giữ cặp (k = 1) và vẫn ghi câu báo, vì số tạm 3 m nhỏ hơn số đo. Dòng 370 đã theo nguyên tắc này cho cặp dưới 3 m. Đã thử trong bản chép (chồng lên hai cách sửa trên): cả hai ca về đúng số cũ, Thu10_VungThat đạt 985 ca. Mã thử: C:/TKPCCC_THU/log_tl/soat43_giai/s43_d6/07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/VungTinh.cs."
+  }
+ ],
+ "chua_soat": [
+  "Đã chạy: bản ghép = C:/TKPCCC_THU/log_tl/gop43 (DungDoThi.cs và Thu10_DoThiThat.cs, 13:52) + cây wt_tl_nd, chép ở C:/TKPCCC_THU/log_tl/soat43_nguon/s43_gop: cả phép tính 10 TAT CA DAT (3554 ca), bien_dich_thu OK. Nghĩa là không ca nào trong bộ bắt được các lỗi nêu trên. Bản ghép đổi sau 13:52 thì phải chạy lại các ca đo. Bốn chỗ vá (DnKeMax, NgoaiGan 0,15 m, chữ cách đều, RE_ONG_NUOC) thử chung ở s43_y: cả phép tính 10 TAT CA DAT (3554 ca); chưa thử riêng từng chỗ với cả bộ.\n\nĐọc diff ca thử: không thấy ca có sẵn nào bị nới. Dòng in \"ung=\" của ThuCadTinh.cs có thêm \" ngoai=\": chỉ đọc biểu thức trong thu_cad_tinh.ps1, chưa chạy.\n\nCHƯA CHẠY: thu_cad_tinh, chay_thu, thu_mcp (không được phép trong lượt này), thu_trang, bản vẽ thật. Vì vậy phần QuetMangOng.cs đọc AutoCAD (NetBo, chữ có mũi chỉ, vòng tròn, handle \"/2\") mới chỉ đọc mã; các ca đi hết đường của tôi bắt đầu từ sau bước gom.\n\nChưa dựng ca: XData dn trên đoạn sát nguồn có còn dời nguồn không; GanTrucRoi khi hai ký hiệu ống đứng cùng gần một câu \"Trục đứng\"; HopTruc và quet-8 khi sửa tay cỡ trục nhiều cấp (đọc mã thấy so theo DnGoc, chưa thử); mạng ngẫu nhiên kèm sửa tay ngoài các ca có sẵn; quet-10, quet-12, quet-13, quet-15, quet-16, N-11, N-12 chỉ đọc mã và dựa vào ca của người sửa.\n\nKhông nêu lại các món người sửa đã tự khai còn nợ: N-2 với đầu chờ DN150 / DN125, N-10 với ống rẽ dài hơn 2 m, DnOngDung theo ống nối đã sửa tay, tài liệu 10_THUY_LUC.md chưa cập nhật.\n\nKhông sửa gì trong ba worktree và gop43 (md5 diff của ba cây trước và sau lượt soát như nhau). Ca đo và log để ở C:/TKPCCC_THU/log_tl/soat43_nguon/ca.",
+  "ĐÃ CHẠY, KHÔNG THẤY LỖI\n- Bản ghép cả năm nhóm (giai, ph, nd, dn, nguon): phép tính 10 đạt 3985 ca, bien_dich_thu OK, thu_trang đạt. Bản ghép này dùng DungDoThi.cs và Thu10_DoThiThat.cs đã ghép tay sẵn trong C:/TKPCCC_THU/log_tl/gop43 (không phải tôi ghép). Phải dùng hai file đó: ghép nguon lên dn bằng git apply --3way thì đụng nhau ở cả hai file. Ngoài ra nhóm nguon đổi ThanNhanh sang bốn tham số, còn dn có hai dòng mới gọi ba tham số. Mọi hàm thử của dn và nguon đều có trong file ghép.\n- So bản 9455ff6 với bản giai trên 10 296 mạng sinh, mỗi mạng hai mức diện tích (20 592 lượt): PB giảm ở 390 lượt, tất cả đều có câu báo về a_n, không lượt nào giảm mà im lặng. Tám lượt trong số đó (giảm 0,9 đến 1,9 %) chỉ có câu báo số tạm 3 m, không kèm toạ độ.\n- Nhóm giai khai mức giảm nặng nhất ở hành lang là 0,4402 xuống 0,3479 MPa (21 %). Tôi gặp mức 31 %: 0,1678 xuống 0,1157 MPa, phòng rộng 4,2 m, so le 3 m, nhánh 0,8 m và 2 m, có câu báo kèm toạ độ.\n- Ca thử phien-8 của nhóm ph bắt được lỗi: bỏ dòng dựng lại MoHinh trong DatVung ở bản chép thì ca P-VN báo lỗi.\n\nCHỈ ĐỌC MÃ, CHƯA CHẠY\n- Không thấy ca có sẵn nào của giai và ph bị nới: các dòng test bị bỏ chỉ là danh sách gọi hàm và danh sách chiều dài nhánh được thêm phần tử.\n- DoanNgoai: nd điền, dn đọc, giai và ph không đụng. Chưa thử trên bản vẽ thật.\n- Enter giữ nguồn (phien-9): TT_HoiNguon trả lại đúng mảng cũ.\n- Nhóm ph tự khai còn sót: đổi tham số rồi bấm Vẽ sơ đồ hoặc Vẽ sơ đồ bơm vẫn vẽ số cũ. Lệnh PCCC_TT_SODOKG (VeSoDoKg.cs) đúng là không hỏi ThamSoDoi. Tôi chưa xem lệnh vẽ sơ đồ bơm.\n\nCHƯA SOÁT\n- Phần nằm trong lệnh CAD (phien-3, phien-6, phien-9) mới chỉ biên dịch; không mở accoreconsole hay AutoCAD.\n- Chưa đối chiếu 10_THUY_LUC.md với DungDoThi.cs sau khi ghép.\n- Chưa thử giới hạn GON_GOC = 12 khi rất nhiều vùng có PB bằng nhau.\n- Chưa dựng lại bốn ca nhóm giai tự khai a_n còn nhỏ (1,70 đến 2,83 m), và chưa thử phần Tính nhanh in phép tính cũ mà nhóm ph tự khai.\n- Các cách sửa đề nghị mới chạy lớp Thu10_VungThat và các lớp thử của tôi, chưa chạy cả phép tính 10.\n\nLượt soát mất khoảng 27 phút, quá mức 20 phút. Không sửa gì trong các worktree; mọi bản chép nằm ở C:/TKPCCC_THU/log_tl/soat43_giai."
+ ],
+ "con_no_cua_nguoi_sua": {
+  "nguon": "1. N-2, cần người điều phối quyết: đầu chờ DN150 hoặc ống DN125 đầu hở, không ký hiệu, vẫn thắng trục đoán DN100. Theo mã thì có câu \"không lấy làm nguồn\" kèm toạ độ; chưa có ca thử riêng.\n2. N-10: ống rẽ dài hơn 2 m nằm giữa nhánh cuối vẫn làm mất câu báo lan cỡ.\n3. Cho nhóm dn, khi ghép:\n   - Chay() đã tách thành DungOng() (mọi bước tới DnOngDung) và phần chọn nguồn. Bọc GanChuDn thì đặt trong DungOng().\n   - Phần nối tầng không ký hiệu của quet-4 (dòng 1572) đã khép ở đây và có ca thử.\n   - HopTruc vẫn so cỡ sửa tay (S-dt-9). Sau quet-8, ký hiệu giữ lại nhận cỡ từ tờ tủ, nên sửa trục lệch quá 2 cấp (ví dụ DN65 thành DN150) có thể làm hai tờ thôi trùng ký hiệu. HopTruc cần so theo DnGoc. Đọc mã, chưa thử.\n4. DnOngDung: trục không ghi cỡ vẫn lấy theo ống nối ĐÃ sửa tay, nên tăng DN ống nối thì trục cũng to theo, chỉ có câu \"DN ống đứng đoán theo ống nối\". Không có trong danh sách nên không sửa.\n5. Câu \"qua góc\" (quaGoc) có thể báo thừa như N-9 khi đoạn trục vẽ LINE rời và có đầu phun. Chưa thử.\n6. Đổi hành vi cần biết:\n   - Sửa DN đoạn ống đầu tầng trên thì ống đứng tự nối giữ cỡ bản vẽ, không theo số vừa sửa. Câu báo tự nối có in DN.\n   - Bản vẽ có DN sửa tay phải dựng đồ thị hai lần mỗi lần sửa. Chưa đo thời gian.\n7. Tài liệu 10_THUY_LUC.md chưa cập nhật phần chọn nguồn (nhóm ph đang giữ file này).",
+  "dn": "1. Nhóm nguon: DnKeMax phải lấy DnBv khi DnBv > 0, không thì Dn. Đã thử trên bản chép cùng mã của tôi: quet-3 giữ nguồn (0;0), PB 28,1 m; nhánh tầng của quet-4 ra 30,7 m. Chưa có dòng này thì quet-3 và nhánh tầng quet-4 vẫn sai.\n2. Nhóm nd: phải điền dq.DoanNgoai (X1..Y2, Tang, Dn theo layer nếu có) thì quet-6 mới có tác dụng trên bản vẽ. Sau khi gộp cần chạy lại ca Q6 qua NhanDang.\n3. Chỗ dễ đụng khi gộp với nhóm nguon: một điều kiện trong BaoLanNhanh (q.Dn != p.Dn && q.Dn != p.DnLan), một dòng DoanNgoai trong GopTo ngay trước dòng g.Hong, và hai lời gọi thêm trong Chay().\n4. Hành vi đổi khi người dùng sửa tay: các đoạn mà bản vẽ đã suy ra được cỡ (kể cả cỡ đoán theo đa số) không còn đổi theo số vừa nhập ở đoạn khác; phải nhập từng đoạn. Đoạn bản vẽ để thiếu hẳn cỡ thì vẫn lấy theo số nhập như trước.\n5. Ống đứng không ghi cỡ vẫn đoán theo ống nối, nên sửa ống nối thì cỡ trục đổi theo; câu \"DN ống đứng đoán theo ống nối\" nêu cỡ mới. Tôi để nguyên.\n6. Đoạn XData không có chữ DN riêng vẫn chặn đường lan của chữ khác như trước, không đổi.\n7. Chưa biết trên bản vẽ thật các câu báo mới (chữ không gán, chữ hệ khác) hiện nhiều hay ít; mỗi loại chỉ một câu, nêu 6 vị trí đầu.",
+  "nd": "1. quet-6 chỉ hết khi gộp phần nhóm dn (DungDoThi đọc dq.DoanNgoai). Sau khi gộp cần một ca đi hết đường: ống thoát nước cạnh ống sprinkler, so PB.\n2. Chạy thu_cad_tinh lần nd, ndb để kiểm phần đọc AutoCAD của quet-16, quet-6.\n3. Tài liệu 01_TRI_THUC_TINH/10_THUY_LUC.md chưa ghi thứ tự chọn nguồn mới (phần sau của N-12): nhóm nguồn còn đang sửa, nên cập nhật lúc gộp.\n4. Câu báo của SoCoTruc (DungDoThi.cs, nhóm dn) vẫn ghi \"theo chữ ở mũi chỉ\" cả khi cỡ lấy từ chữ không có mũi; nên đổi lời.\n5. Phép kiểm mới của ND23 so theo lời hai câu \"không có trong bảng tầng\" và \"(mới quét một tầng)\": nhóm khác đổi lời, hoặc thêm câu báo cho mạng này, thì ca sẽ đỏ lúc gộp.\n6. Bước nhận vòng tròn là ống đứng (DnTheoChu trong NhanDang.cs) vẫn có thể lấy chữ DN của hệ khác cho ống của mạng; thấy khi đọc mã, chưa dựng ca, chưa sửa.\n7. Câu báo mới có thể hiện trên bản vẽ đang đọc đúng (vòng tròn nhỏ trên ống không phải đầu phun, câu \"Trục đứng DN…\" trong ghi chú nằm trong khung tầng). Chưa đo trên bản vẽ thật.",
+  "giai": "1. PB có thể thấp hơn bản cũ: 10 trong 150 hành lang tự sinh ra PB thấp hơn, nặng nhất 0,4402 xuống 0,3479 MPa (phòng 4,2 m, nhánh 0,5 / 2 m, so le 3 m). Bản cũ lấy a_n là đường chéo qua hành lang; nay a_n tạm 3 m. Cả 10 ca đều có câu báo kèm toạ độ và câu 'Không đo được a_n'.\n\n2. a_n vẫn có thể nhỏ hơn thật khi đầu hành lang cuối cùng nối qua khuỷu sang phòng cuối: một cặp chéo đó quyết định a_n cả tầng (gặp 4 ca, a_n 1,70–2,83 m). Lỗi có từ trước; hiện chỉ có câu 'chỉ đo được ở …, có thể nhỏ hơn thật', không kèm toạ độ. Chưa sửa.\n\n3. Vùng Đa giác / Chọn: câu báo ống ngắn không hiện, vì chế độ này không dùng a_n, a_d cho q1. K13 ở đó cũng không còn liệt kê khoảng giữa hai đầu đã đọc là hai phòng; nếu thật ra là một phòng thì K13 bỏ sót mà không báo.\n\n4. Nhánh thật có đầu cách nhau không quá khoảng 2,25 m và có ống ngắn lệch phía sẽ hiện thêm câu báo. Nhiều nhánh song song thì số không đổi. Một nhánh đứng riêng thì đọc là phòng: a_n tạm 3 m.\n\n5. Tài liệu 01_TRI_THUC_TINH/10_THUY_LUC.md chưa sửa, vì ngoài danh sách file của nhóm. Cần bổ sung: dòng 243–246 (cách phân biệt ống ngắn với phòng, câu báo mới), dòng K13 (đầu hành lang trên ống chính không tính là nhánh), và luật hoà PB, PB_sp thì lấy vùng K13 xấu hơn.\n\n6. Thấy thêm, chưa làm: GiaiMang.MoiTu chọn tủ bất lợi bằng r.PB > tot.PB không có dung sai. Khi đường đầu phun quyết định, nhiều tủ có thể bằng PB nên tên tủ được chọn có thể đổi theo nhiễu số. Đây là đọc mã, chưa dựng ca.\n\n7. MangOng.cs có thêm 1 dòng (trường NutNguon): lưu ý khi gộp với nhánh khác. Hai bản chép wt_tl_giai_goc và wt_tl_giai_moi trong C:/TKPCCC_THU cùng thư mục log_tl/giai_soat là đồ thử của tôi, xoá được sau khi soát.",
+  "ph": "1. phien-3, phien-6, phien-9 có phần nằm trong lệnh CAD: mới biên dịch, cần thu_cad_tinh khi gộp (ca N, N2 gọi PCCC_TT_NGUON; ca HOPTHOAI).\n2. phien-8: chưa có dòng LOI trên mã chưa sửa. Log đỏ có 26 dòng, ca này không nằm trong đó; người gộp nên kiểm lại ca (có thể DatNguon đứng trước trong cùng ca đã dựng lại mô hình trên mã cũ, làm số nét đậm về 0 sẵn).\n3. KE_HOACH_THUY_LUC.md dòng 1482 còn câu '≤ 0,6 m': nằm trong 00_QUAN_LY_DU_AN nên không sửa.\n4. Vẽ sơ đồ + bảng và Vẽ sơ đồ nguyên lý bơm vẫn chạy khi tham số đã đổi mà chưa Tính: bảng in số của lần Tính trước, chỉ có câu nhắc ở dòng trạng thái, trên bản vẽ không ghi gì.\n5. Tính nhanh: sửa lưới ĐOẠN rồi bấm Thuyết minh vẫn ra thuyết minh của lần Tính trước (số trong file khớp nhau, nhưng khác lưới đang hiện). Chỉ mới chặn khi ô tham số đổi.\n6. Lưu cùng một kết quả dưới tên khác là đổi tên phương án cũ, không thêm dòng.\n7. Tài liệu viết theo DungDoThi.cs của bản 9455ff6. Nhóm 'dn' và 'nguon' đang sửa luật chữ DN, lan cỡ và chọn nguồn: gộp xong phải đọc lại mục DN và mục Nguồn sprinkler của 10_THUY_LUC.md."
+ }
+}
