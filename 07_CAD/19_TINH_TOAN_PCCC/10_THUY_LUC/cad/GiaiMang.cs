@@ -69,10 +69,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double aNhanhAo = 0;
             bool chiHong;                                                // mạng không có đầu phun: tủ bất lợi c* giải như MỘT đầu phun K = QVT/√PVT, q1 = QVT (cùng bộ giải cây, vòng, giải mạng, đường về bơm)
             bool tuLaDau;                                                // chiHong, sau khi đã chọn c*
-            // nhớ lại giữa các lượt giải (mỗi tủ, mỗi bước nới vùng dựng lại cùng khối vòng, cùng mạng con): khối vòng đã quy theo {đỉnh, điểm rẽ}; lưới đã giải của vùng đang nới theo số nút
+            // nhớ lại giữa các lượt giải (mỗi tủ, mỗi bước nới vùng dựng lại cùng khối vòng): khối vòng đã quy theo {đỉnh, điểm rẽ}
             Dictionary<string, KeyValuePair<List<int>, Mang.KhoiQuy>> daQuy = new Dictionary<string, KeyValuePair<List<int>, Mang.KhoiQuy>>();
-            Dictionary<int, List<LuoiDaGiai>> daGiaiLuoi = new Dictionary<int, List<LuoiDaGiai>>();
-            class LuoiDaGiai { public LuoiCon L; public double Q1, P; public KqLuoi Kq; }
 
             public Bo(MangOng m, DauVaoMang dv)
             {
@@ -260,7 +258,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Bo BanSao()
             {
                 Bo b = (Bo)MemberwiseClone(); b.canhBao = new List<string>(canhBao); b.daBao = new HashSet<string>(daBao);
-                b.daQuy = new Dictionary<string, KeyValuePair<List<int>, Mang.KhoiQuy>>(); b.daGiaiLuoi = new Dictionary<int, List<LuoiDaGiai>>();
+                b.daQuy = new Dictionary<string, KeyValuePair<List<int>, Mang.KhoiQuy>>();
                 return b;
             }
 
@@ -536,7 +534,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // Chọn theo thứ tự vẽ thì nhà xoay, lật gương ra PB khác (tới 74 %)
             KetQuaMang TuDong(int h0)
             {
-                daGiaiLuoi.Clear(); Dictionary<string, double> daDo = new Dictionary<string, double>();
+                Dictionary<string, double> daDo = new Dictionary<string, double>();
                 List<int> nhom = new List<int>(), O = VungTinh.ThuTuC07(m, h0, CungTang(h0), src, nhom);
                 string cbBuoc; double[] buoc = VungTinh.BuocDau(m, O, out cbBuoc);
                 if (cbBuoc != "") Bao(cbBuoc);   // Stt, Ω, q1 dùng 3 m tạm ⇒ phải vào kq.CanhBao (thuyết minh, dòng KQ)
@@ -758,19 +756,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return tot;
             }
 
-            KqLuoi GiaiQ1(LuoiCon l, double q1, out double p)
-            {
-                List<LuoiDaGiai> ds; if (!daGiaiLuoi.TryGetValue(l.SoNut, out ds)) daGiaiLuoi[l.SoNut] = ds = new List<LuoiDaGiai>();
-                LuoiDaGiai c = ds.Find(delegate(LuoiDaGiai x)
-                {
-                    if (x.Q1 != q1 || !x.L.NutGoc.SequenceEqual(l.NutGoc) || !x.L.A.SequenceEqual(l.A) || !x.L.QCoDinh.SequenceEqual(l.QCoDinh)) return false;
-                    for (int i = 0; i < l.Doan.Count; i++) if (x.L.Doan[i][0] != l.Doan[i][0] || x.L.Doan[i][1] != l.Doan[i][1]) return false;
-                    return true;
-                });
-                if (c == null) { c = new LuoiDaGiai { L = l, Q1 = q1 }; c.Kq = GiaiLuoi.GiaiTheoQ1(l, q1, out c.P); ds.Add(c); }
-                p = c.P; return c.Kq;
-            }
-
             // giải một phương án, tách riêng cảnh báo của nó
             KetQuaMang Rieng(Func<KetQuaMang> giai, out List<string> cb)
             {
@@ -887,6 +872,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             low[p] = Math.Min(low[p], low[u]);
                             if (low[u] >= disc[p])
                             {
+                                if (doanSt.Peek() == f[1])       // cầu (phần lớn các khối): một đoạn, hai nút
+                                {
+                                    int c = doanSt.Pop(); khoiDoan.Add(new List<int> { c }); khoiNut.Add(new List<int> { m.Doan[c].Tu, m.Doan[c].Toi });
+                                    continue;
+                                }
                                 List<int> kd = new List<int>(); HashSet<int> kn = new HashSet<int>();
                                 while (doanSt.Count > 0)
                                 {
@@ -1507,7 +1497,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     double pE; KqLuoi kl;
                     for (int lan = 0; ; lan++)
                     {
-                        kl = itH < 0 ? b.GiaiQ1(lc, kq.Q1, out pE) : GiaiLuoi.GiaiTheoQ1(lc, kq.Q1, out pE);      // itH ≥ 0: lc còn bị sửa ở lượt sau
+                        kl = GiaiLuoi.GiaiTheoQ1(lc, kq.Q1, out pE);
                         if (kl.Loi != "") { kq.Loi.Add(kl.Loi); return kq; }
                         if (kl.SaiSo > GiaiLuoi.SAI_SO_MAX) { kq.Loi.Add("lỗi nội bộ: cân bằng khối lượng lệch " + kl.SaiSo.ToString("E2", CultureInfo.InvariantCulture)); return kq; }
                         if (itH < 0 || lan > 0) break;
