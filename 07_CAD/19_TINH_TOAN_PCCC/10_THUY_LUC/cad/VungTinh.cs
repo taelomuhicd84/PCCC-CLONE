@@ -45,6 +45,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return kq;
         }
 
+        // Vùng GỌN quanh đầu h0: các đầu của ds gần h0 nhất tính theo số ô a_n × a_d (buoc: BuocDau của ds); bằng nhau thì đầu xa nguồn hơn (theo ống) trước
+        public static List<int> ThuTuGon(MangOng m, int h0, List<int> ds, double[] buoc, double[] xa)
+        {
+            double c = Math.Cos(buoc[2]), s = Math.Sin(buoc[2]); NutMang g = m.Nut[h0]; Dictionary<int, double> o = new Dictionary<int, double>();
+            foreach (int h in ds)
+            {
+                double dx = m.Nut[h].X - g.X, dy = m.Nut[h].Y - g.Y, u = (dx * c + dy * s) / buoc[0], v = (dy * c - dx * s) / buoc[1];
+                o[h] = h == h0 ? -1 : Tron(Math.Sqrt(u * u + v * v));
+            }
+            List<int> kq = new List<int>(ds);
+            kq.Sort(delegate(int a, int b) { int t = o[a].CompareTo(o[b]); if (t == 0) t = Tron(xa[b]).CompareTo(Tron(xa[a])); return t != 0 ? t : a.CompareTo(b); });
+            return kq;
+        }
+
         // tới 0,1 mm; lệch mốc làm tròn một số lẻ để khoảng chia đều (8450/8 = 1056,25 mm) không rơi đúng mép, ở đó nhiễu 1e-9 cũng lật
         static double Tron(double x) { return Math.Round(x + 3.09017e-5, 4); }
 
