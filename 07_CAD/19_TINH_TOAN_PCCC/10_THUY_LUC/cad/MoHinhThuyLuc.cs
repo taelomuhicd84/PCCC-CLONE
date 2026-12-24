@@ -256,28 +256,31 @@ namespace TKPCCC.TinhToan.ThuyLuc
             c = caoChu > 0 ? caoChu : Math.Max(0.05, Math.Max((b[2] - b[0]) / 190, (b[3] - b[1]) / 170));
 
             int thieuDn; int soNoi = Ong(out thieuDn);
-            int[] soDau = new int[3]; int soTu = 0, soNguon = 0;
+            int[] soDau = new int[3]; int soTu = 0;
             foreach (NutMang n in m.Nut)
-                if (n.Loai == LoaiNut.DauPhun) { Dau(uv[n.Id][0], uv[n.Id][1], n.Huong, true); soDau[Math.Max(0, Math.Min(2, n.Huong))]++; }
+                if (n.Loai == LoaiNut.DauPhun) { Dau(uv[n.Id][0], uv[n.Id][1], n.Huong, true, coKq && kq.DauHoatDong.Contains(n.Id)); soDau[Math.Max(0, Math.Min(2, n.Huong))]++; }
                 else if (n.Loai == LoaiNut.Hong) { Tu(uv[n.Id][0], uv[n.Id][1], true); soTu++; }
-                else if (n.Loai == LoaiNut.Nguon) { Van(uv[n.Id][0], uv[n.Id][1], "NGUON", 4); soNguon++; }
-            PhongBom();
+            List<int> nguon = ChoNuocVao(); foreach (int i in nguon) Van(uv[i][0], uv[i][1], "NGUON", 4);
+            PhongBom(nguon);
             bool sprinkler = soDau[0] + soDau[1] + soDau[2] > 0 && !(kq != null && kq.ChiHong);
-            double[] may = coKq && kq.DauHoatDong.Count > 0 ? May() : null;
+            List<List<int>> cum = coKq && kq.DauHoatDong.Count > 0 ? CumDau() : null;
+            double[] may = null; if (cum != null) foreach (List<int> g in cum) { double[] d = May(g); may = may ?? d; } // chữ dẫn chỉ vào cụm lớn nhất
             if (coKq) TenNut();
             NhanTang();
             ChuDn();
             TenOngDung();
             if (may != null)
             {
-                ChuDan(may, new string[] { "KHU VỰC TÍNH TOÁN THỦY LỰC", "S = " + SoVn.VietGon(kq.Stt, 2) + " m²; " + kq.N + " đầu phun" });
+                List<string> chu = new List<string> { "KHU VỰC TÍNH TOÁN THỦY LỰC", "S = " + SoVn.VietGon(kq.Stt, 2) + " m²; " + kq.N + " đầu phun (tô đặc)" };
+                if (cum.Count > 1) chu.Add("gồm " + cum.Count + " cụm: " + string.Join(" + ", cum.ConvertAll(g => g.Count.ToString()).ToArray()) + " đầu");
+                ChuDan(may, chu.ToArray());
                 double[] d = uv[kq.DauChuDao];
                 ChuDan(new double[] { d[0], d[1] }, new string[] { "ĐẦU PHUN CHỦ ĐẠO", "q = " + SoVn.VietGon(kq.Q1, 3) + " l/s; P = " + SoVn.VietGon(kq.P1, 4) + " MPa" });
             }
 
             // khung ngoài: bảng ký hiệu + thông số bơm ở trên, tiêu đề ở dưới
             double[] k = h.Hop();
-            double x = KyHieu(k[0], k[3] + 5 * c, soDau, soTu, soNguon, soNoi, thieuDn) + 6 * c;
+            double x = KyHieu(k[0], k[3] + 5 * c, soDau, soTu, nguon.Count, soNoi, thieuDn) + 6 * c;
             if (coKq && dv != null) KhungBom(x, k[3] + 5 * c, TrinhBayTl.ChonBom(kq, dv));
             string td = "SƠ ĐỒ KHÔNG GIAN HỆ THỐNG CHỮA CHÁY " + (sprinkler ? "TỰ ĐỘNG SPRINKLER" : "VÁCH TƯỜNG");
             double um = (k[0] + k[2]) / 2, vd = k[1] - 6 * c, rong = HinhPhang.RongChu(td, 2.4 * c);
@@ -352,7 +355,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (l < w && !batBuoc) return;
             double g = Math.Atan2(b[1] - a[1], b[0] - a[0]);
             if (g > Math.PI / 2 + 0.05) g -= Math.PI; else if (g <= -Math.PI / 2 + 0.05) g += Math.PI; // ống gần đứng: luôn đọc từ dưới lên
-            int n = Math.Max(1, (int)Math.Round(l / (45 * c)));
+            int n = Math.Max(1, Math.Min(20, (int)Math.Round(l / (45 * c)))); // chữ rất nhỏ (tỉ lệ in 1:1): dãy dài lặp hàng nghìn chữ thì treo
             for (int i = 0; i < n; i++)
             {
                 double tot = double.MaxValue, ut = 0, vt = 0, giua = (i + 0.5) / n, xa = Math.Max(0, l / n - w) / 2;
@@ -374,7 +377,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 if (n.Loai != LoaiNut.OngDung) continue;
                 string t = MoHinhThuyLuc.TenOngDung(m, n);
-                if (t != "" && !t.StartsWith("?")) DatCanh(uv[n.Id], t, 1.2 * c, "KHAC", 4);
+                if (t != "" && !t.StartsWith("?") && !t.StartsWith("tự nối")) DatCanh(uv[n.Id], t, 1.2 * c, "KHAC", 4);
             }
         }
 
@@ -391,11 +394,31 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ===== khu vực tính toán =====
-        // đám mây = bao lồi các đầu hoạt động nới 3 chữ, viền cung đều; trả các đỉnh cung {u, v, u, v…}
-        double[] May()
+        // cụm = các đầu hoạt động cùng tầng có ô a_n × a_d chạm nhau (nới nửa ô vì bước đầu không đều; cách một đầu không tính là hai cụm); cụm lớn trước
+        List<List<int>> CumDau()
+        {
+            double[] o = VungTinh.BuocDau(m, kq.DauHoatDong); double a = Math.Cos(o[2]), b = Math.Sin(o[2]);
+            List<List<int>> r = new List<List<int>>(); List<int> con = new List<int>(kq.DauHoatDong);
+            while (con.Count > 0)
+            {
+                List<int> g = new List<int> { con[0] }; con.RemoveAt(0);
+                for (int i = 0; i < g.Count; i++)
+                {
+                    NutMang p = m.Nut[g[i]];
+                    List<int> ke = con.FindAll(j => { NutMang q = m.Nut[j]; double x = q.X - p.X, y = q.Y - p.Y; return q.Tang == p.Tang && Math.Abs(x * a + y * b) < 1.5 * o[0] && Math.Abs(y * a - x * b) < 1.5 * o[1]; });
+                    g.AddRange(ke); con.RemoveAll(j => ke.Contains(j));
+                }
+                r.Add(g);
+            }
+            r.Sort((x, y) => x.Count != y.Count ? y.Count.CompareTo(x.Count) : x[0].CompareTo(y[0]));
+            return r;
+        }
+
+        // đám mây = bao lồi các đầu của cụm nới 3 chữ, viền cung đều; trả các đỉnh cung {u, v, u, v…}
+        double[] May(List<int> dau)
         {
             List<double[]> ds = new List<double[]>();
-            foreach (int i in kq.DauHoatDong)
+            foreach (int i in dau)
                 for (int j = 0; j < 12; j++) ds.Add(new double[] { uv[i][0] + 3 * c * Math.Cos(j * Math.PI / 6), uv[i][1] + 3 * c * Math.Sin(j * Math.PI / 6) });
             List<double[]> bao = BaoLoi(ds);
             double p = 0; for (int i = 0; i < bao.Count; i++) p += Dai(bao[i], bao[(i + 1) % bao.Count]);
@@ -446,21 +469,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     double g = Math.PI / 4 + j * Math.PI / 12, u = um + r * Math.Cos(g) + Math.Sign(Math.Round(Math.Cos(g), 6)) * w / 2, v = vm + r * Math.Sin(g);
                     double d = Cham(u, v, 0, w + 2 * c, ho + c) + r / (400 * c);
-                    if (d < tot && dich.Length == 2) // mũi tên không đè tên nút sát đích
+                    if (d < tot) // đường dẫn + mũi tên không gạch qua chữ khác, không vòng qua chữ của chính nó
                     {
-                        double gm = Math.Atan2(v + ho / 2 - 1.75 * cao - vm, u - Math.Sign(u - um) * w / 2 - um);
-                        d += Cham(um + 2 * c * Math.Cos(gm), vm + 2 * c * Math.Sin(gm), gm, 3 * c, 0.8 * c) >= DAY ? 1 : 0;
+                        double[] p = { um < u ? u - w / 2 : u + w / 2, v + ho / 2 - 1.75 * cao }, q = GanNhat(dich, p);
+                        if ((um < u ? q[0] > p[0] : q[0] < p[0]) || Cham((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.Atan2(p[1] - q[1], p[0] - q[0]), Dai(p, q), 0.8 * c, DAY) > 0) d += 2;
                     }
                     if (d < tot) { tot = d; ut = u; vt = v; }
                 }
             for (int i = 0; i < dong.Length; i++) Chu(ut - w / 2, vt + ho / 2 - (i + 0.5) * 1.8 * cao, cao, 0, -1, dong[i], "GHI_CHU", 7);
             ChanChu(ut, vt, 0, w, ho);
-            double vg = vt + ho / 2 - 1.75 * cao, ug = um < ut ? ut - w / 2 : ut + w / 2, gan = double.MaxValue, ud = 0, vd = 0;
-            for (int i = 0; i < dich.Length; i += 2) { double d = Dai(new double[] { ug, vg }, new double[] { dich[i], dich[i + 1] }); if (d < gan) { gan = d; ud = dich[i]; vd = dich[i + 1]; } }
+            double vg = vt + ho / 2 - 1.75 * cao, ug = um < ut ? ut - w / 2 : ut + w / 2; double[] toi = GanNhat(dich, new double[] { ug, vg }); double ud = toi[0], vd = toi[1];
             Net("GHI_CHU", 7, 0, false, um < ut ? ut + w / 2 : ut - w / 2, vg, ug, vg, ud, vd);
             can.Add(new double[] { ug, vg, ud, vd, DAY });
             double a = Math.Atan2(vg - vd, ug - ud), t = 1.8 * c;
             NetPhang mui = Net("GHI_CHU", 7, 0, false, ud, vd, ud + t * Math.Cos(a + 0.2), vd + t * Math.Sin(a + 0.2), ud + t * Math.Cos(a - 0.2), vd + t * Math.Sin(a - 0.2)); mui.Kin = true;
+        }
+
+        static double[] GanNhat(double[] dich, double[] p)
+        {
+            double[] r = null;
+            for (int i = 0; i < dich.Length; i += 2) { double[] q = { dich[i], dich[i + 1] }; if (r == null || Dai(p, q) < Dai(p, r)) r = q; }
+            return r;
         }
 
         // tên ngắn cạnh một điểm: 8 hướng × 3 khoảng cách, chỗ ít đè nhất; đè chữ khác thì bỏ
@@ -499,14 +528,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // ===== phòng bơm + bể: khối quy ước ngoài mặt bằng, phía trục −x hoặc −y gần nguồn hơn =====
-        void PhongBom()
+        // nguồn sprinkler, nguồn họng, các chỗ nước vào thêm (nối nguồn bằng cạnh ảo)
+        List<int> ChoNuocVao()
         {
             List<int> nguon = new List<int>();
             if (m.NutNguon >= 0) nguon.Add(m.NutNguon);
             foreach (int s in m.NutNguonHong) if (!nguon.Contains(s)) nguon.Add(s);
-            if (nguon.Count == 0) return;
             foreach (DoanMang d in m.Doan) if (d.Khoa == MangOng.KHOA_NGUON_AO) { int s = nguon.Contains(d.Tu) ? d.Toi : d.Tu; if (!nguon.Contains(s)) nguon.Add(s); }
+            return nguon;
+        }
+
+        // ===== phòng bơm + bể: khối quy ước ngoài mặt bằng, phía trục −x hoặc −y gần nguồn hơn =====
+        void PhongBom(List<int> nguon)
+        {
+            if (nguon.Count == 0) return;
             double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue;
             foreach (NutMang n in m.Nut) { x0 = Math.Min(x0, n.X); y0 = Math.Min(y0, n.Y); z0 = Math.Min(z0, Z(n)); }
             foreach (TangQuet t in m.Tang) z0 = Math.Min(z0, t.CaoSan + MoHinhThuyLuc.Nang(nang, t.Chi));
@@ -603,7 +638,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ===== ký hiệu (gốc = điểm nối ống) =====
-        void Dau(double u, double v, int huong, bool chan)
+        void Dau(double u, double v, int huong, bool chan, bool dac = false)
         {
             double[] d = { 0, 0, 0, 0.9, 0.42, 0.9, 0, 1.75, -0.42, 0.9, 0, 0.9 }, t = { -0.55, 1.9, 0.55, 1.9 };
             foreach (double[] n in new double[][] { d, t })
@@ -615,6 +650,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     r[i + 1] = v + c * (huong == 2 ? n[i] : huong == 1 ? n[i + 1] : -n[i + 1]);
                 }
                 Net("DAU", 1, 13, false, r);
+            }
+            if (dac) // tô bằng nét ziczac: hình phẳng không có miền tô
+            {
+                double[] r = new double[36];
+                for (int i = 0; i < 18; i++)
+                {
+                    double s = i / 2 / 8.0, x = 0.42 * (1 - s) * (i % 4 == 0 || i % 4 == 3 ? -1 : 1), y = 0.9 + 0.85 * s;
+                    r[2 * i] = u + c * (huong == 2 ? y : x); r[2 * i + 1] = v + c * (huong == 2 ? x : huong == 1 ? y : -y);
+                }
+                Net("DAU_TINH", 1, 30, false, r);
             }
             if (chan) can.Add(new double[] { u, v, huong == 2 ? u + 1.9 * c : u, huong == 2 ? v : v + (huong == 1 ? 1.9 : -1.9) * c, 1.2 });
         }
@@ -668,12 +713,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = -1; i <= 1; i++) { them(-w / 2, i * ho / 2, w / 2, i * ho / 2); if (i != 0) them(i * w / 2, -ho / 2, i * w / 2, ho / 2); }
         }
 
-        // tổng trọng các vật cản cắt ô chữ w × ho, tâm (u, v), nghiêng g
-        double Cham(double u, double v, double g, double w, double ho)
+        // tổng trọng các vật cản (nặng ≥ tu) cắt ô chữ w × ho, tâm (u, v), nghiêng g
+        double Cham(double u, double v, double g, double w, double ho, double tu = 0)
         {
             double r = (w + ho) / 2, a = Math.Cos(g), b = Math.Sin(g), s = 0;
             foreach (double[] d in can)
             {
+                if (d[4] < tu) continue;
                 if (Math.Min(d[0], d[2]) > u + r || Math.Max(d[0], d[2]) < u - r || Math.Min(d[1], d[3]) > v + r || Math.Max(d[1], d[3]) < v - r) continue;
                 double x1 = (d[0] - u) * a + (d[1] - v) * b, y1 = (d[1] - v) * a - (d[0] - u) * b, dx = (d[2] - d[0]) * a + (d[3] - d[1]) * b, dy = (d[3] - d[1]) * a - (d[2] - d[0]) * b, t0 = 0, t1 = 1;
                 if (Cat(-dx, x1 + w / 2, ref t0, ref t1) && Cat(dx, w / 2 - x1, ref t0, ref t1) && Cat(-dy, y1 + ho / 2, ref t0, ref t1) && Cat(dy, ho / 2 - y1, ref t0, ref t1)) s += d[4];

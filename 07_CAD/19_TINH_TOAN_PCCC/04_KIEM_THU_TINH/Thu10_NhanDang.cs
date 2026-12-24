@@ -46,7 +46,15 @@ public class Thu10_NhanDang
 
     public static void Chay(ThuKiem k)
     {
-        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
+        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k); SaiDonVi(k);
+    }
+
+    // bản vẽ mm mà đơn vị ghi là mét: nét dài gấp 1 000 lần ⇒ dừng với câu nói rõ đơn vị, không dựng lưới tới hết bộ nhớ
+    static void SaiDonVi(ThuKiem k)
+    {
+        B b = new B(); for (int i = 0; i < 1000; i++) b.Net("0", 7, 0, 10 * i, 4000, 10 * i);
+        string loi = ""; try { b.Chay(); } catch (InvalidOperationException ex) { loi = ex.Message; }
+        k.Dung("ND nét dài bất thường ⇒ câu lỗi nói đơn vị bản vẽ", loi.Contains("INSUNITS"), loi);
     }
 
     static void CoTrongTen(ThuKiem k)
@@ -169,7 +177,7 @@ public class Thu10_NhanDang
         b.Net("$.2.8DN32", 3, 0, 30, 10, 30);
         b.Chay();
         k.Dung("ND6 bản vẽ báo cháy: 0 ống, 0 đầu, 0 tủ, 0 ống đứng", b.Ong == 0 && b.Dem("dau") + b.Dem("tu") + b.Dem("dung") == 0, b.Ong + " ống");
-        k.Dung("ND6 câu báo nêu số nét, layer, cách làm", b.Nd.CanhBao.Count == 2 && b.Nd.CanhBao[0].Contains("7 nét trên các layer 0") && b.Nd.CanhBao[0].Contains("Nhận là"), string.Join(" | ", b.Nd.CanhBao.ToArray()));
+        k.Dung("ND6 câu báo nêu số nét, layer, cách làm", b.Nd.CanhBao.Count == 2 && b.Nd.CanhBao[0].Contains("7 nét trên các layer 0") && b.Nd.CanhBao.TrueForAll(c => c.Contains("bấm nút Nhận và quét lại")), string.Join(" | ", b.Nd.CanhBao.ToArray()));
         k.Dung("ND6 thiết bị của plugin không nằm trong gợi ý", !b.Nd.UngVien.Exists(delegate(UngVien u) { return u.Khoa == "K:BC_KHOI"; }));
         B rong = new B().Chay(); k.Dung("ND6 khung rỗng: báo, không ném", rong.Nd.CanhBao.Count == 2);
         // bản vẽ theo chuẩn plugin không cần chứng cứ nào khác
