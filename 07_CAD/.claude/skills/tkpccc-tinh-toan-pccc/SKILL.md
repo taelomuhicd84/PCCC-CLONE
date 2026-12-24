@@ -29,6 +29,12 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
 - Sửa bộ giải thủy lực ⇒ thêm `bash 19/00_QUAN_LY_DU_AN/review_dot_d/quet/quet_het.sh` (63 bộ, ≈ 3,5 phút): mọi số "doi", "sai", "loi" phải bằng 0.
 - accoreconsole hết kịch bản mà còn dấu nhắc thì kêu bíp vô hạn, ăn hết RAM (sập một máy 23/12): script mới tự gọi accoreconsole thì bật `07_CAD/04_KIEM_THU/canh_may.ps1` (cách gọi ở đầu file).
 
+## Nhiều agent cùng sửa (cách đã chạy 24/12, máy ADMIN 16 GB)
+- Mỗi nhóm file một worktree ngoài Drive, cắt từ cùng một commit; agent không commit. Vòng: sửa (effort high, ca đỏ trước) → người khác soát (max) → sửa tiếp. Phiên chính commit từng nhánh, gộp, rồi mới thử.
+- Thử nhẹ đi qua một cổng tối đa hai lượt cùng lúc, chờ khi RAM trống dưới 2,5 GB. accoreconsole giữ khoá `Global\TKPCCC_ACAD` (phiên CAD cũng dùng khoá này), mỗi lúc một tiến trình. Script của máy ADMIN: đường dẫn ở `TIEN_DO.md`.
+- Phát hiện lưu thành JSON trong `00_QUAN_LY_DU_AN/review_*` để agent sửa tự đọc; phiên chính chỉ đọc bản gọn.
+- Hai nhóm cần chung một trường dữ liệu: thêm trường đó vào commit gốc trước khi chia. Ca đỏ lạ: chạy lại đúng ca đó ở commit gốc và ở `origin/main` để biết lỗi của ai.
+
 ## Merge nhánh vào main (không chạm file dở của phiên khác)
 1. `git diff --cached` ở cây chính rỗng. Trong worktree: `git merge main` ⇒ test tổng trên kết quả merge.
 2. Đạt ⇒ ở cây chính: `git merge --ff-only <nhánh của máy>` (chỉ cập nhật file của nhánh) ⇒ commit sổ sách bằng `git add` đúng đường dẫn ⇒ push `main` + nhánh.

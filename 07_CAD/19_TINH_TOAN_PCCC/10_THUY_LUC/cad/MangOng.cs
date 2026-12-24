@@ -39,6 +39,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public string BanVe = ""; public double HeSoMet = 1; public string DonVi = ""; /* câu cho người đọc: "1 đơn vị bản vẽ = 1 mm (INSUNITS = 4)"; quét ghi, UI hiện */
         public List<TangQuet> Tang = new List<TangQuet>();
         public List<DoanTho> Doan = new List<DoanTho>();
+        public List<DoanTho> DoanNgoai = new List<DoanTho>(); // nét không thuộc mạng đang tính (hệ khác, kiểu nét người dùng bỏ): để chữ DN của chúng không dính sang ống của mạng
         public List<DauTho> Dau = new List<DauTho>();
         public List<HongTho> Hong = new List<HongTho>();
         public List<OngDungTho> OngDung = new List<OngDungTho>();

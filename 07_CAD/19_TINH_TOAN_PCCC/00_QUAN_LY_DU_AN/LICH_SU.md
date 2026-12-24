@@ -338,3 +338,6 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Mở workflow `wf_279904ae-d61` (viết phần dở, soát mã 24/12, rà luật). Kết quả ghi ở mục kế khi xong.
 - Workflow xong (15 agent): nối đủ năm trường còn dở (`d3d79a6`, `2268aa4`, gộp `a644a82`), sửa thêm một lỗi có sẵn (khe hai nhánh đúng 6 m cho PB khác nhau khi xoay bản vẽ). Ba bộ thử nhẹ đạt, 2886 ca.
 - Soát mã 24/12: 49 phát hiện được xác nhận, ghi ở `review_dot_e/`, để đợt sửa kế. Rà luật: 84 đề xuất, 12 bị bác bỏ, đã lập báo cáo cho người dùng.
+- 12:05 gộp phần sửa 49 phát hiện (15 agent, năm worktree, không xung đột): 3277 ca. 12:15 ca `aqm` của `thu_cad_tinh` đỏ vì ca thử cũ (bảng nộp nền trắng từ `436a902`), đã sửa ca thử.
+- 13:00 xong bốn món nợ giữa các nhóm (ký hiệu ống đứng do đoán, so cỡ theo mũi chỉ, đọc chữ ở đầu mũi, cỡ lan sang nhánh cuối) và a_d khi phòng so le. Soát cuối ba góc: 32 phát hiện, bác bỏ 1; soát phần nợ: 12. Còn 43 điểm phải sửa, lưu ở `review_dot_e/soat_cuoi.json`.
+- Ghi K20–K23 vào `KE_HOACH_THUY_LUC.md` 4.6, 4.9 và `02_LUAT_TINH/LUAT.md`.
