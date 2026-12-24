@@ -1151,11 +1151,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
 
             // ống ngoài mạng (hệ khác, nét người dùng bỏ) cùng tờ, song song với chữ, trong tầm nhận chữ: {điểm phạt, cách} của ống hợp nhất; null = không có. shortcut: duyệt chữ × nét ngoài, lưới ô khi bản vẽ quá ~10 000 nét ngoài
-            double[] NgoaiGan(ChuTho c, int v, double chuXa, double chuKhop)
+            double CachThang(DoanT o, double x, double y) { NutT a = nut[o.A], b = nut[o.B]; double rx = b.X - a.X, ry = b.Y - a.Y; return Math.Abs((x - a.X) * ry - (y - a.Y) * rx) / Math.Sqrt(rx * rx + ry * ry); }
+            double[] NgoaiGan(ChuTho c, int v, double chuXa, double chuKhop, DoanT o)
             {
                 double[] tot = null; int to = ToCua(c);
                 foreach (DoanTho s in dq.DoanNgoai)
                 {
+                    if (o != null && Math.Max(CachThang(o, s.X1, s.Y1), CachThang(o, s.X2, s.Y2)) <= 0.15) continue;
                     if (s.Tang != c.Tang || Math.Min(s.X1, s.X2) > c.X + chuKhop || Math.Max(s.X1, s.X2) < c.X - chuKhop || Math.Min(s.Y1, s.Y2) > c.Y + chuKhop || Math.Max(s.Y1, s.Y2) < c.Y - chuKhop || ToCua(s) != to) continue;
                     double l = Kc(s.X1, s.Y1, s.X2, s.Y2), d = CachDoan(s, c.X, c.Y); int dn = ChuanDn(s.Dn);
                     if (l <= 0 || d > (dn == v ? chuKhop : chuXa) || !(double.IsNaN(c.Goc) || Math.Abs((s.X2 - s.X1) * Math.Sin(c.Goc) - (s.Y2 - s.Y1) * Math.Cos(c.Goc)) <= 0.17 * l)) continue;
@@ -1197,9 +1199,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             }
                         }
                     int toC = ToCua(c); if (uv.Exists(q => (doan[(int)q[2]].To & toC) != 0)) uv.RemoveAll(q => (doan[(int)q[2]].To & toC) == 0);     // ống của tờ mình trước
-                    double[] ng = NgoaiGan(c, v, chuXa, chuKhop); if (ng != null) chuNgoai[c] = ng[1];
-                    if (uv.Count == 0) { chuLac.Add(new KeyValuePair<ChuTho, int>(c, v)); continue; }
+                    if (uv.Count == 0) { double[] n0 = NgoaiGan(c, v, chuXa, chuKhop, null); if (n0 != null) chuNgoai[c] = n0[1]; chuLac.Add(new KeyValuePair<ChuTho, int>(c, v)); continue; }
                     double[] g = uv[0]; foreach (double[] q in uv) if (HonChu(q, g)) g = q;
+                    double[] ng = NgoaiGan(c, v, chuXa, chuKhop, doan[(int)g[2]]); if (ng != null) chuNgoai[c] = ng[1];
                     if (g[4] == 1 && ng != null)
                     {
                         if (ng[0] < g[0] - TriSoTl.HOA && ng[1] < g[1] - TriSoTl.HOA) { chuCuaOng.Add(c); heKhac.Add("DN" + v + " " + Cho(c.Tang, c.X, c.Y)); continue; }
@@ -1220,9 +1222,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (KeyValuePair<ChuTho, List<double[]>> kv in hoaChu)
                 {
                     ChuTho c = kv.Key; int v = DocDn(c.Chu), lon = 0; List<double[]> con = new List<double[]>();
-                    foreach (double[] q in kv.Value) { List<double> co = CoGhi(ke, (int)q[2], chu); if (!co.Exists(x => x != v)) con.Add(q); else foreach (double x in co) lon = Math.Max(lon, (int)x); }
+                    foreach (double[] q in kv.Value) { List<double> co = CoGhi(ke, (int)q[2], chu); if (co.Count == 0 || co.Contains(v)) con.Add(q); else foreach (double x in co) lon = Math.Max(lon, (int)x); }
                     string cho = "DN" + v + " " + Cho(c.Tang, c.X, c.Y);
-                    if (con.Count == 0 || con.Exists(q => !CungTruc(q, con[0]))) { giua.Add(cho); continue; }
+                    if (con.Count == 0 || con.Exists(q => !CungTruc(q, con[0])) || (con.Count == 1 && lon > 0 && v > lon)) { giua.Add(cho); continue; }
                     double[] g = con[0]; foreach (double[] q in con) if (HonChu(q, g)) g = q;
                     nhan.Add(new KeyValuePair<int, double[]>((int)g[2], new double[] { v, g[1], c.X, c.Y })); if (lon > v) re.Add(cho);      // ống kia ghi cỡ lớn hơn: chữ cũng có thể là chỗ ống kia thu nhỏ
                 }
@@ -1634,7 +1636,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // cỡ lớn nhất của các ống tại nút u theo BẢN VẼ: DN sửa tay chỉ đổi cỡ, không dời nguồn hay chỗ nối tầng
             int DnKeMax(List<int>[] ke, int u)
             {
-                int g = NutGoc(u); if (g >= 0) return goc.DnKeMax(goc.keGoc, g);
+                int g = NutGoc(u), dg = g >= 0 ? goc.DnKeMax(goc.keGoc, g) : 0; if (dg > 0) return dg;
                 int d = 0; foreach (int s in ke[u]) d = Math.Max(d, doan[s].Dn); return d;
             }
             // ống tại đầu hở i mang cỡ đoán (coNgo) trên bản vẽ

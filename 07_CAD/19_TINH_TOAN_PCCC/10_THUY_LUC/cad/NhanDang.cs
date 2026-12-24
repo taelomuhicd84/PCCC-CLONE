@@ -351,6 +351,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         bool NghiCapNuoc(string layer) { return TuBo(layer, qu) && CoToken(layer, qu.OngCo) && !CoToken(BoChuCap(layer), qu.OngBo); }
 
         // ống gió, ống luồn dây, xà gồ có token của layer_ong_bo nhưng không bao giờ mang chữ DN: kể vào thì chữ của ống chữa cháy nằm sát chúng bị mất
+        static readonly Regex RE_ONG_NUOC = new Regex(@"(?<![A-Z0-9])(?:ONG|PIPE|NUOC|THOAT|THAI|SINH[^A-Z0-9]*HOAT)(?![A-Z0-9])");
         static readonly Regex RE_KHONG_DN = new Regex(@"(?<![A-Z0-9])(?:GIO|DUCT|DIEN|LUON|XA[^A-Z0-9]*GO|TIN[^A-Z0-9]*HIEU)(?![A-Z0-9])");
         /// Gọi sau Chay: nét của hệ nước khác (tên layer) và nét người dùng bỏ, mỗi cạnh một đoạn; chữ DN đứng sát chúng là của chúng.
         public List<DoanTho> NetNgoai()
@@ -359,7 +360,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (NetNd n in Net)
             {
                 string ng = NguoiGan("M:" + n.Kieu) ?? NguoiGan("L:" + n.Layer), l = Hoa(n.Layer);
-                if (!n.Ong && !n.May && (ng == "khong" || (ng == null && (TuBo(n.Layer, qu) || RE_SINH_HOAT.IsMatch(l)) && !RE_KHONG_DN.IsMatch(l)))) ds.Add(n);
+                if (!n.Ong && !n.May && (ng == "khong" || (ng == null && (TuBo(n.Layer, qu) || RE_SINH_HOAT.IsMatch(l)) && RE_ONG_NUOC.IsMatch(l) && !RE_KHONG_DN.IsMatch(l)))) ds.Add(n);
             }
             ds.AddRange(NetBo);
             foreach (NetNd n in ds)

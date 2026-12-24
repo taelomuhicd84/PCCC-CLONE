@@ -381,7 +381,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (!phong && pa * pb == 0) continue;      // một đầu trên ống, đầu kia ống ngắn, không có gì cho thấy là phòng: nhánh thường
                 bool ben = NhanhBen(m, ong, i, ux, uy, GAN);
                 if (ben && !phong) continue;
-                int k = ben || thua ? 1 : 0; if (k == 0) { bo.Add(i); dauPhong.Add(a); if (ong[i][4] != b) dauPhong.Add(b); }
+                int k = ben || thua || (double.IsPositiveInfinity(cung) && kc[i] > TriSoTl.BUOC_MAC_DINH + TriSoTl.HOA) ? 1 : 0; if (k == 0) { bo.Add(i); dauPhong.Add(a); if (ong[i][4] != b) dauPhong.Add(b); }
                 Ghi(m, k, a, b, so, cho);
             }
             // đầu đã đọc là của một phòng thì khoảng sang phòng cạnh nó (dọc ống hành lang) cũng không phải bước dọc nhánh
@@ -492,10 +492,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         // khoảng ± a_n/2 quanh đầu, phía ống chính chỉ tới nửa nhánh: vượt qua ống chính thì nhánh của phòng đối diện thành nhánh kề, a_d ra khoảng so le.
                         // Nửa nhánh chứ không trọn nhánh: ống chính chéo thì chỗ gắn của hai nhánh đối diện lệch nhau
                         double c = Math.Cos(g), s = Math.Sin(g), t0 = -an / 2, t1 = an / 2; List<int> cuoi = new List<int>(); DoanNgangDai(m, h, cuoi); bool ngang = false, vao = false;
+                        if (cap.Count > 0 && cuoi.Count == 1 && Kc(m, cuoi[0], h) <= LMAX_ONG_NGAN + TriSoTl.HOA) foreach (int so in m.Nut[cuoi[0]].Ke) { int w = m.Doan[so].Khac(cuoi[0]); double lx = m.Nut[w].X - m.Nut[cuoi[0]].X, ly = m.Nut[w].Y - m.Nut[cuoi[0]].Y, lw = Math.Sqrt(lx * lx + ly * ly); if (w != h && lw > 0.1 && Math.Abs(lx * Math.Sin(goc) - ly * Math.Cos(goc)) <= LECH_SONG_SONG * lw) { vao = true; c = Math.Cos(goc); s = Math.Sin(goc); } }
                         foreach (int v in cuoi)
                         {
                             double t = (m.Nut[v].X - m.Nut[h].X) * c + (m.Nut[v].Y - m.Nut[h].Y) * s, l = Kc(m, v, h);
-                            ngang |= l > 0.1; vao |= m.Nut[h].Ke.Count > 1 ? m.Nut[v].Loai != LoaiNut.DauPhun && Math.Abs(t) >= Math.Max(0.1, l / 2) : Math.Abs(t) >= 0.1;
+                            ngang |= l > 0.1; vao |= m.Nut[h].Ke.Count > 1 ? !me.ContainsKey(v) && Math.Abs(t) >= Math.Max(0.1, l / 2) : Math.Abs(t) >= 0.1;
                             if (m.Nut[v].Ke.Count < 2 || Math.Abs(t) < 0.1) continue;
                             if (t < 0) t0 = Math.Max(t0, t / 2); else t1 = Math.Min(t1, t / 2);
                         }
