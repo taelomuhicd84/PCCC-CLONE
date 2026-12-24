@@ -592,9 +592,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void KhungBom(double u, double v, BomChon b)
         {
-            Func<double, double, string> qh = delegate(double q, double cot) { return "Q = " + SoVn.VietGon(q, 2) + " l/s; H = " + SoVn.VietGon(cot, 1) + " m.c.n"; };
-            string[] ds = { "THÔNG SỐ CỤM BƠM CHỮA CHÁY LỰA CHỌN DỰA VÀO KẾT QUẢ TÍNH TOÁN:", "+ 01 MÁY BƠM CHỮA CHÁY CHÍNH: " + qh(b.Q, b.H), "+ 01 MÁY BƠM CHỮA CHÁY DỰ PHÒNG: " + qh(b.Q, b.H),
-                "+ 01 MÁY BƠM BÙ ÁP: " + qh(b.QBu, b.HBu), "+ BỂ NƯỚC PCCC: V = " + SoVn.VietGon(b.VBe, 1) + " m³" };
+            Func<double, double, string> qh = delegate(double q, double cot) { return "Q = " + SoVn.VietGon(q, 2) + " l/s; H = " + SoVn.VietGon(cot, 2) + " m.c.n"; };
+            Func<string, string> thieu = delegate(string t) { return t == "" ? "" : " (" + t + ")"; }; string bom = qh(b.Q, b.H) + thieu(TrinhBayTl.ThieuBom(b, kq));
+            string[] ds = { "THÔNG SỐ CỤM BƠM CHỮA CHÁY LỰA CHỌN DỰA VÀO KẾT QUẢ TÍNH TOÁN:", "+ 01 MÁY BƠM CHỮA CHÁY CHÍNH: " + bom, "+ 01 MÁY BƠM CHỮA CHÁY DỰ PHÒNG: " + bom,
+                "+ 01 MÁY BƠM BÙ ÁP: " + qh(b.QBu, b.HBu), "+ BỂ NƯỚC PCCC: V = " + SoVn.VietGon(b.VBe, 2) + " m³" + thieu(TrinhBayTl.ThieuBe(b, kq)) };
             double cao = 1.6 * c, w = 0, buoc = 2 * cao, ho = ds.Length * buoc + 2 * cao;
             foreach (string s in ds) w = Math.Max(w, HinhPhang.RongChu(s, cao));
             w += 4 * cao;

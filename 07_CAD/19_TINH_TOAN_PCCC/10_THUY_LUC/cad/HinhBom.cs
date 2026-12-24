@@ -49,6 +49,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (v.Hut) s.DnHut = Math.Max(s.DnHut, v.Dn);
                 else if (v.CaQ) { s.DnGop = Math.Max(s.DnGop, v.Dn); gopMin = Math.Min(gopMin, v.Dn); }
                 else nhanh = Math.Max(nhanh, v.Dn);
+            if (dv.SoTruc == 2 && nhanh > 0) // ống về bơm không "cả Q" là ống của từng trục sprinkler; hệ chỉ có họng thì là ống của tuyến họng
+                foreach (RaBom t in s.Ra) if ((t.BaoDong || kq.ChiHong && t == s.Ra[0]) && (t.TuChon || nhanh > t.Dn)) { t.Dn = nhanh; t.TuChon = false; }
             foreach (RaBom t in s.Ra) raMax = Math.Max(raMax, t.Dn);
             s.HutTuChon = s.DnHut == 0;
             if (s.HutTuChon) s.DnHut = DnNho(s.Bom.Q, TriSoTl.V_HUT, dv);
