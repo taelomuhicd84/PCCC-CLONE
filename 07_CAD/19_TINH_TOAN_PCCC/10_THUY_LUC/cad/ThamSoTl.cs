@@ -60,6 +60,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return "";
         }
 
+        /// Dấu khung quét gắn vào sơ đồ đã vẽ: khung tầng đầu "x0;y0;x1;y1", "ca" = cả bản vẽ.
+        public static string DauKhung(List<TangQuet> tang)
+        {
+            return tang.Count == 0 || tang[0].Khung == null ? "ca" : string.Join(";", Array.ConvertAll(tang[0].Khung, x => SoVn.Inv(x, 3)));
+        }
+
+        /// Hai dấu là cùng một khu: bấm lại khung bằng tay không bao giờ trùng từng số ⇒ so phần chung với phần hợp (trên một nửa).
+        public static bool CungKhungSoDo(string a, string b)
+        {
+            string[] m = a.Split(';'), n = b.Split(';');
+            if (a == b || m.Length != 4 || n.Length != 4) return a == b;
+            double[] p = Array.ConvertAll(m, x => double.Parse(x, CultureInfo.InvariantCulture)), q = Array.ConvertAll(n, x => double.Parse(x, CultureInfo.InvariantCulture));
+            double chung = Math.Max(0, Math.Min(p[2], q[2]) - Math.Max(p[0], q[0])) * Math.Max(0, Math.Min(p[3], q[3]) - Math.Max(p[1], q[1]));
+            return chung > 0.5 * ((p[2] - p[0]) * (p[3] - p[1]) + (q[2] - q[0]) * (q[3] - q[1]) - chung);
+        }
+
         public static ThamSo Tim(List<ThamSo> ds, string ma)
         {
             if (ds == null) return null;

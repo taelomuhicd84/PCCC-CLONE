@@ -88,6 +88,12 @@ namespace TKPCCC
         {
             if (string.IsNullOrEmpty(khoa)) return 0;
             string k = khoa.ToLowerInvariant();
+            return TT_XoaTheoDau(db, tr, delegate(Dictionary<string, string> kv) { string v; return kv.TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal); });
+        }
+
+        /// Như trên, dấu cần xoá do la quyết định (đối tượng không có XData của app ⇒ kv rỗng).
+        static int TT_XoaTheoDau(Database db, Transaction tr, Predicate<Dictionary<string, string>> la)
+        {
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
             List<ObjectId> xoa = new List<ObjectId>();
@@ -95,8 +101,7 @@ namespace TKPCCC
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
                 if (e == null) continue;
-                string v;
-                if (TT_DocXData(e).TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal)) xoa.Add(id);
+                if (la(TT_DocXData(e))) xoa.Add(id);
             }
             if (xoa.Count == 0) return 0;
             List<LayerTableRecord> khoaLai = new List<LayerTableRecord>();
@@ -286,11 +291,20 @@ namespace TKPCCC
         /// Điểm (UCS → WCS). choEnter: Enter ⇒ daEnter = true, trả gốc WCS; Esc ⇒ throw.
         static Point3d TT_HoiDiem(Editor ed, string loiNhac, bool choEnter, out bool daEnter)
         {
-            daEnter = false;
+            bool tu;
+            return TT_HoiDiem(ed, loiNhac, choEnter, null, out daEnter, out tu);
+        }
+
+        /// tuKhoa (null = không có): gõ từ khoá thay cho điểm ⇒ daTu = true, trả gốc WCS.
+        static Point3d TT_HoiDiem(Editor ed, string loiNhac, bool choEnter, string tuKhoa, out bool daEnter, out bool daTu)
+        {
+            daEnter = false; daTu = false;
             TT_CanModel(ed);
             PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
             o.AllowNone = choEnter;
+            if (tuKhoa != null) { o.Keywords.Add(tuKhoa); o.AppendKeywordsToMessage = false; }
             PromptPointResult r = ed.GetPoint(o);
+            if (r.Status == PromptStatus.Keyword) { daTu = true; return Point3d.Origin; }
             if (r.Status == PromptStatus.None && choEnter) { daEnter = true; return Point3d.Origin; }
             if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
             bool laWorld;

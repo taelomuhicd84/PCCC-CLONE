@@ -14,32 +14,32 @@ namespace TKPCCC
     public partial class Lenh
     {
         [CommandMethod("PCCC_TT_SODOBOM")]
-        public void TT_LenhSoDoBom() { Chay(TT_SoDoBom); }
+        public void TT_LenhSoDoBom() { TT_ChayTl(TT_SoDoBom); }
 
         static void TT_SoDoBom()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (!TT_KiemPhien(doc)) return;
+            TT_KiemPhien(doc);
             Editor ed = doc.Editor; Database db = doc.Database;
-            KetQuaMang kq = PhienThuyLuc.KetQua;
+            DuLieuQuet dq = PhienThuyLuc.DuLieu; KetQuaMang kq = PhienThuyLuc.KetQua;
             if (kq == null || kq.Loi.Count > 0 || PhienThuyLuc.DauVao == null || PhienThuyLuc.Mang == null)
-            { ed.WriteMessage("\n[TKPCCC] Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
+                throw new System.Exception("chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm");
+            double caoChu = TT_CaoChuSoDo(dq.HeSoMet);
             SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, kq, PhienThuyLuc.DauVao);
             HinhBom h = HinhBom.Tao(sl);
             bool enter;
             Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ nguyên lý bơm (góc trên trái): ", false, out enter);
-            KiemDonVi(doc);
-            double caoIn = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5), caoChu = caoIn / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / HeSoMet(db);
-            if (!(caoChu > 0)) caoChu = 2.5 / 1000.0 * 100 / HeSoMet(db);
+            TT_KiemDoi(dq, kq);
+            string traDonVi = TT_TraDonVi(db, dq.HeSoMet);
             double k = caoChu / HinhBom.CAO;
             Dictionary<string, string> dau = new Dictionary<string, string>();
-            dau["sodo"] = "bom"; // khoá "sodo": lần quét ống sau bỏ qua, như sơ đồ không gian
+            dau["sodo"] = "bom"; dau["khung"] = ThamSoTl.DauKhung(dq.Tang); // khoá "sodo": lần quét ống sau bỏ qua, như sơ đồ không gian
 
             int ve, xoa;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 TT_DamBaoApp(db, tr);
-                xoa = TT_XoaTheoDau(db, tr, "sodo", "bom");
+                xoa = TT_XoaSoDoCu(db, tr, dau);
                 foreach (KeyValuePair<string, short> l in HinhBom.MauLop) TT_DamBaoLayerSoDo(db, tr, l.Key, l.Value, LineWeight.ByLineWeightDefault, "Continuous");
                 ObjectId kieu = DamBaoKieuChu(db, tr);
                 List<Entity> ds = new List<Entity>();
@@ -89,6 +89,7 @@ namespace TKPCCC
             }
             TT_In(ed, "SODOBOM", "ve=" + ve + " xoa=" + xoa + " ra=" + sl.Ra.Count + " dn_hut=" + sl.DnHut + " dn_day=" + sl.DnDay + " dn_gop=" + sl.DnGop
                 + " q=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.Q, 2) + " h=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.H, 2) + " be=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.VBe, 2));
+            TT_BaoVe(ed, "Đã vẽ sơ đồ nguyên lý bơm", xoa, traDonVi);
         }
     }
 }

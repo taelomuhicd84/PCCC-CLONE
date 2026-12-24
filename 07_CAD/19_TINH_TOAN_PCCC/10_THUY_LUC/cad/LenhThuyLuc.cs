@@ -20,9 +20,26 @@ namespace TKPCCC
     {
         const double TT_CAO_MIN = -50, TT_CAO_MAX = 300; // miền cao độ (m) — quy ước plugin mục 3.9
 
+        /// Chay + câu báo cho cửa sổ (PhienThuyLuc.CauLenh): lệnh gọi từ nút thì người dùng không nhìn dòng lệnh.
+        static void TT_ChayTl(Action viec)
+        {
+            PhienThuyLuc.CauLenh = "";
+            Chay(delegate
+            {
+                try { viec(); }
+                catch (System.Exception ex) { TT_GhiCau(char.ToUpper(ex.Message[0]) + ex.Message.Substring(1) + "."); throw; }
+            });
+            if (PhienThuyLuc.CauLenh != "") PhienThuyLuc.BaoDoi();
+        }
+
+        static void TT_GhiCau(string cau) { PhienThuyLuc.CauLenh += (PhienThuyLuc.CauLenh == "" ? "" : " ") + cau; }
+
+        /// In dòng lệnh + ghi vào câu báo của cửa sổ.
+        static void TT_Bao(Editor ed, string cau) { ed.WriteMessage("\n[TKPCCC] " + cau); TT_GhiCau(cau); }
+
         // ======================= PCCC_TT_THUYLUC =======================
         [CommandMethod("PCCC_TT_THUYLUC")]
-        public void TT_LenhThuyLuc() { Chay(TT_ThuyLuc); }
+        public void TT_LenhThuyLuc() { TT_ChayTl(TT_ThuyLuc); }
 
         static void TT_ThuyLuc()
         {
@@ -42,9 +59,9 @@ namespace TKPCCC
             {
                 tang = new List<TangQuet>();
                 foreach (TangQuet t in PhienThuyLuc.TangNhap) tang.Add(TT_ChepTang(t));
-                if (tang.Count == 0) { ed.WriteMessage("\n[TKPCCC] Bảng tầng trống: thêm ít nhất một tầng ở thẻ Tầng rồi quét."); return; }
+                if (tang.Count == 0) { TT_Bao(ed, "Bảng tầng trống: thêm ít nhất một tầng ở thẻ Tầng rồi quét."); return; }
                 string loi = TT_KiemBangTang(tang, true);
-                if (loi != "") { ed.WriteMessage("\n[TKPCCC] " + loi); return; }
+                if (loi != "") { TT_Bao(ed, loi); return; }
             }
             else
             {
@@ -82,6 +99,7 @@ namespace TKPCCC
             doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
             TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));
             TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
+            TT_GhiCau("Đã quét: " + dq.Dau.Count + " đầu phun, " + dq.Doan.Count + " đoạn ống, " + dq.Hong.Count + " tủ họng." + (doiDonVi == "" ? "" : " " + doiDonVi));
             if (TT_MoUi("10")) return;
             TT_TinhVaIn(ed); // không có UI (accoreconsole): tính với tham số mặc định + file ghi đè
         }
@@ -235,17 +253,19 @@ namespace TKPCCC
 
         static string TT_MacDinhSo(double x, string khiNaN) { return double.IsNaN(x) ? khiNaN : SoVn.VietGon(x, 3); }
 
-        /// Câu 5 / 6: điểm WCS ⇒ {x, y, tầng} hệ chung; Enter ⇒ giữ (coTruoc) hoặc tự chọn (null). Điểm ngoài mọi khung ⇒ cảnh báo, tự chọn.
+        /// Câu 5 / 6: điểm WCS ⇒ {x, y, tầng} hệ chung; Enter ⇒ giữ (coTruoc) hoặc tự chọn (null); Tudong ⇒ bỏ điểm đã chọn. Điểm ngoài mọi khung ⇒ báo, như Enter.
+        /// giu = nguồn không đổi.
         static double[] TT_HoiNguon(Editor ed, string cau, List<TangQuet> tang, double heSo, double[] truoc, bool coTruoc, out bool giu)
         {
-            bool enter;
+            bool enter, tuDong;
             string md = coTruoc ? (truoc == null ? "giữ: tự chọn" : "giữ điểm đã chọn") : "tự chọn";
-            Point3d p = TT_HoiDiem(ed, cau + " <Enter = " + md + ">: ", true, out enter);
-            giu = enter;
-            if (enter) return coTruoc ? truoc : null;
-            double[] c = TT_DiemChung(p, tang, heSo);
-            if (c == null) ed.WriteMessage("\n[TKPCCC] Điểm nguồn nằm ngoài khung mọi tầng: dùng tự chọn.");
-            return c;
+            Point3d p = TT_HoiDiem(ed, cau + " [Tudong] <Enter = " + md + ">: ", true, "Tudong", out enter, out tuDong);
+            giu = enter || (tuDong && truoc == null);
+            if (tuDong) return null;
+            double[] c = enter ? null : TT_DiemChung(p, tang, heSo);
+            if (c != null) return c;
+            if (!enter) { giu = coTruoc; TT_Bao(ed, "Điểm vừa bấm nằm ngoài khung mọi tầng: " + (coTruoc ? "giữ nguồn đang dùng." : "để máy tự chọn nguồn.")); }
+            return coTruoc ? truoc : null;
         }
 
         /// Đã chỉ nguồn thứ nhất: hỏi tiếp chỗ nước vào thứ 2, 3… (hai trục cấp từ một ống góp), Enter = hết. Nguồn tự chọn (null) ⇒ không hỏi: kịch bản cũ giữ nguyên thứ tự câu.
@@ -258,7 +278,7 @@ namespace TKPCCC
                 Point3d p = TT_HoiDiem(ed, "Chỗ nước vào thứ " + (ds.Count + 2) + " (nhiều trục cấp từ một ống góp) <Enter = hết>: ", true, out enter);
                 if (enter) break;
                 double[] c = TT_DiemChung(p, tang, heSo);
-                if (c == null) ed.WriteMessage("\n[TKPCCC] Điểm nằm ngoài khung mọi tầng: bỏ."); else ds.Add(c);
+                if (c == null) TT_Bao(ed, "Chỗ nước vào thứ " + (ds.Count + 2) + " nằm ngoài khung mọi tầng: bỏ."); else ds.Add(c);
             }
             return ds;
         }
@@ -274,8 +294,8 @@ namespace TKPCCC
             return null;
         }
 
-        /// Câu 7. Trả false khi Enter = giữ vùng lần trước (coTruoc). DaGiac: các đỉnh, Enter kết thúc; Chon: polyline kín.
-        /// Đa giác < 3 đỉnh hoặc không nằm trong khung một tầng ⇒ cảnh báo, dùng TuDong.
+        /// Câu 7. Trả false = giữ vùng lần trước (coTruoc): Enter, hoặc đa giác < 3 đỉnh / không nằm trong khung một tầng (có báo; lần đầu thì TuDong).
+        /// DaGiac: các đỉnh, Enter kết thúc; Chon: polyline kín.
         static bool TT_HoiVung(Editor ed, List<TangQuet> tang, double heSo, bool coTruoc, out string cach, out List<double[]> daGiac, out int tangVung)
         {
             cach = "TuDong"; daGiac = null; tangVung = -1;
@@ -310,16 +330,17 @@ namespace TKPCCC
                     tr.Commit();
                 }
             }
-            if (dinh.Count < 3) { ed.WriteMessage("\n[TKPCCC] Vùng cần ít nhất 3 đỉnh: dùng Tudong."); return true; }
+            string thay = coTruoc ? ": giữ vùng đang dùng." : ": để máy tự chọn vùng.";
+            if (dinh.Count < 3) { TT_Bao(ed, "Vùng cần ít nhất 3 đỉnh" + thay); return !coTruoc; }
             double[] dau = TT_DiemChung(dinh[0], tang, heSo);
-            if (dau == null) { ed.WriteMessage("\n[TKPCCC] Đỉnh đầu của vùng nằm ngoài khung mọi tầng: dùng Tudong."); return true; }
+            if (dau == null) { TT_Bao(ed, "Đỉnh đầu của vùng nằm ngoài khung mọi tầng" + thay); return !coTruoc; }
             int t = (int)dau[2];
             List<double[]> dg = new List<double[]>();
             foreach (Point3d p in dinh)
             {
                 double[] k2 = tang[t].Khung;
                 if (k2 != null && (p.X < k2[0] || p.X > k2[2] || p.Y < k2[1] || p.Y > k2[3]))
-                { ed.WriteMessage("\n[TKPCCC] Vùng phải nằm trong khung một tầng (" + tang[t].Ten + "): dùng Tudong."); return true; }
+                { TT_Bao(ed, "Vùng phải nằm trong khung một tầng (" + tang[t].Ten + ")" + thay); return !coTruoc; }
                 dg.Add(new double[] { (p.X - tang[t].GocX) * heSo, (p.Y - tang[t].GocY) * heSo });
             }
             cach = k == "Dagiac" ? "DaGiac" : "Chon"; daGiac = dg; tangVung = t;
@@ -337,19 +358,22 @@ namespace TKPCCC
             return true;
         }
 
-        /// Phiên thủy lực có và thuộc bản vẽ hiện hành; không ⇒ in lỗi, false.
-        static bool TT_KiemPhien(Document doc)
+        /// Phiên thủy lực có và thuộc bản vẽ hiện hành; không ⇒ ném lỗi.
+        static void TT_KiemPhien(Document doc)
         {
-            if (PhienThuyLuc.DuLieu == null)
-            { doc.Editor.WriteMessage("\n[TKPCCC] Lỗi: chưa có phiên thủy lực — chạy PCCC_TT_THUYLUC (nút Quét bản vẽ) trước."); return false; }
-            if (!TT_CungBanVe(doc))
-            { doc.Editor.WriteMessage("\n[TKPCCC] Lỗi: phiên thủy lực thuộc bản vẽ khác (" + PhienThuyLuc.BanVe + "): quét lại bằng PCCC_TT_THUYLUC."); return false; }
-            return true;
+            if (PhienThuyLuc.DuLieu == null) throw new System.Exception("chưa có phiên thủy lực — chạy PCCC_TT_THUYLUC (nút Quét bản vẽ) trước");
+            if (!TT_CungBanVe(doc)) throw new System.Exception("phiên thủy lực thuộc bản vẽ khác (" + PhienThuyLuc.BanVe + "): quét lại bằng PCCC_TT_THUYLUC");
+        }
+
+        /// Sau câu hỏi điểm: lúc chờ, người dùng có thể đã quét bản vẽ khác hoặc tính lại; ghi tiếp thì trộn số của hai lần.
+        static void TT_KiemDoi(DuLieuQuet dq, KetQuaMang kq)
+        {
+            if (PhienThuyLuc.DuLieu != dq || PhienThuyLuc.KetQua != kq) throw new System.Exception("dữ liệu đã được quét hoặc tính lại trong lúc chờ bấm điểm: đã huỷ, chạy lại lệnh");
         }
 
         // ======================= PCCC_TT_TANG =======================
         [CommandMethod("PCCC_TT_TANG")]
-        public void TT_LenhTang() { Chay(TT_Tang); }
+        public void TT_LenhTang() { TT_ChayTl(TT_Tang); }
 
         static void TT_Tang()
         {
@@ -370,7 +394,7 @@ namespace TKPCCC
             t.Khung = coKhung ? new double[] { p1.X, p1.Y, p2.X, p2.Y } : null;
             t.GocX = enter ? (coKhung ? p1.X : 0) : g.X;
             t.GocY = enter ? (coKhung ? p1.Y : 0) : g.Y;
-            PhienThuyLuc.BaoDoi();
+            TT_GhiCau("Đã đặt khung và gốc cho " + (string.IsNullOrEmpty(t.Ten) ? "tầng " + (chi + 1) : t.Ten) + ".");
             TT_In(ed, "TANG", "chi=" + chi + " khung=" + (coKhung ? TT_Inv(p1.X) + "," + TT_Inv(p1.Y) + "," + TT_Inv(p2.X) + "," + TT_Inv(p2.Y) : "ca_ban_ve") +
                 " goc=" + TT_Inv(t.GocX) + "," + TT_Inv(t.GocY));
         }
@@ -379,7 +403,7 @@ namespace TKPCCC
 
         // ======================= PCCC_TT_GAN =======================
         [CommandMethod("PCCC_TT_GAN", CommandFlags.UsePickSet)]
-        public void TT_LenhGan() { Chay(TT_Gan); }
+        public void TT_LenhGan() { TT_ChayTl(TT_Gan); }
 
         static void TT_Gan()
         {
@@ -392,7 +416,7 @@ namespace TKPCCC
                 so.MessageForAdding = "\nChọn ống / đầu phun / ống đứng cần gán dữ liệu: ";
                 sr = ed.GetSelection(so);
             }
-            if (sr.Status != PromptStatus.OK || sr.Value == null || sr.Value.Count == 0) { ed.WriteMessage("\n[TKPCCC] Không chọn đối tượng nào."); return; }
+            if (sr.Status != PromptStatus.OK || sr.Value == null || sr.Value.Count == 0) { TT_Bao(ed, "Không chọn đối tượng nào."); return; }
             ObjectId[] ids = sr.Value.GetObjectIds();
             string[] tu = { "Caodo", "Dn", "K", "Ongdung", "Bo", "Xoa" };
             string k = TT_HoiTu(ed, "Gán [Caodo/Dn/K/Ongdung/Bo/Xoa] <Dn>: ", tu, "Dn");
@@ -481,7 +505,7 @@ namespace TKPCCC
             TT_In(ed, "GAN", "n=" + da.Count + " " + (khoa == null ? "xoa" : khoa + "=" + giaTri));
             int boSua = TT_CungBanVe(doc) ? PhienThuyLuc.BoNhap(da, khoa == null || khoa == "k", khoa == null || khoa == "dn") : 0;
             if (boSua > 0) ed.WriteMessage("\n[TKPCCC] " + boSua + " đối tượng đang có K / DN sửa tay trong cửa sổ: bỏ số sửa tay, theo dữ liệu vừa gán.");
-            if (da.Count > 0 && PhienThuyLuc.DuLieu != null) ed.WriteMessage("\n[TKPCCC] Dữ liệu gán áp dụng ở lần quét sau (Quét bản vẽ / PCCC_TT_THUYLUC).");
+            TT_Bao(ed, (khoa == null ? "Đã xoá dữ liệu gán của " : "Đã gán cho ") + da.Count + " đối tượng" + (da.Count > 0 ? ": quét lại bản vẽ để áp dụng." : "."));
         }
 
         static string TT_HoiChu(Editor ed, string loiNhac)
@@ -495,14 +519,14 @@ namespace TKPCCC
 
         // ======================= PCCC_TT_GHIK =======================
         [CommandMethod("PCCC_TT_GHIK")]
-        public void TT_LenhGhiK() { Chay(TT_GhiK); }
+        public void TT_LenhGhiK() { TT_ChayTl(TT_GhiK); }
 
         static void TT_GhiK()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (!TT_KiemPhien(doc)) return;
+            TT_KiemPhien(doc);
             Editor ed = doc.Editor; Database db = doc.Database;
-            if (PhienThuyLuc.KNhap.Count == 0) { TT_In(ed, "GHIK", "n=0 thieu=0 khoa=0"); ed.WriteMessage("\n[TKPCCC] Không có K nào sửa ở thẻ Đầu phun (K)."); return; }
+            if (PhienThuyLuc.KNhap.Count == 0) { TT_In(ed, "GHIK", "n=0 thieu=0 khoa=0"); TT_Bao(ed, "Không có K nào sửa ở thẻ Đầu phun (K)."); return; }
             List<string> da = new List<string>();
             int thieu = 0, khoaLayer = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -526,26 +550,29 @@ namespace TKPCCC
                 tr.Commit();
             }
             PhienThuyLuc.DaGhiK(da);
-            if (thieu > 0) ed.WriteMessage("\n[TKPCCC] " + thieu + " đầu không còn trên bản vẽ (đã xoá?): giữ K sửa trong phiên.");
-            if (khoaLayer > 0) ed.WriteMessage("\n[TKPCCC] " + khoaLayer + " đầu trên layer khoá: mở khoá rồi ghi lại.");
+            TT_Bao(ed, "Đã ghi K vào " + da.Count + " đầu phun trên bản vẽ.");
+            if (thieu > 0) TT_Bao(ed, thieu + " đầu không còn trên bản vẽ (đã xoá?): giữ K đã sửa trong cửa sổ.");
+            if (khoaLayer > 0) TT_Bao(ed, khoaLayer + " đầu trên layer khoá: mở khoá rồi ghi lại.");
             TT_In(ed, "GHIK", "n=" + da.Count + " thieu=" + thieu + " khoa=" + khoaLayer);
         }
 
         // ======================= PCCC_TT_NGUON, PCCC_TT_VUNG =======================
         [CommandMethod("PCCC_TT_NGUON")]
-        public void TT_LenhNguon() { Chay(TT_Nguon); }
+        public void TT_LenhNguon() { TT_ChayTl(TT_Nguon); }
 
         static void TT_Nguon()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (!TT_KiemPhien(doc)) return;
+            TT_KiemPhien(doc);
             Editor ed = doc.Editor;
-            DuLieuQuet dq = PhienThuyLuc.DuLieu;
+            DuLieuQuet dq = PhienThuyLuc.DuLieu; KetQuaMang kq = PhienThuyLuc.KetQua;
             bool g1, g2;
             double[] n1 = TT_HoiNguon(ed, "Điểm nguồn cấp sprinkler (cụm van / chân trục)", dq.Tang, dq.HeSoMet, dq.Nguon, true, out g1);
             List<double[]> them = g1 ? dq.NguonThem : TT_HoiNguonThem(ed, n1, dq.Tang, dq.HeSoMet);
             double[] n2 = TT_HoiNguon(ed, "Điểm nguồn mạch họng riêng", dq.Tang, dq.HeSoMet, dq.NguonHong, true, out g2);
-            PhienThuyLuc.DatNguon(n1, n2, them);
+            TT_KiemDoi(dq, kq);
+            if (g1 && g2) TT_Bao(ed, "Giữ nguyên nguồn đang dùng.");
+            else { PhienThuyLuc.DatNguon(n1, n2, them); TT_Bao(ed, "Đã đổi nguồn: bấm Tính để tính lại."); }
             TT_In(ed, "NGUON", "nguon=" + TT_ChuDiem(n1) + " nguon_them=" + (them.Count == 0 ? "0" : string.Join(";", them.ConvertAll<string>(TT_ChuDiem).ToArray())) + " nguon_hong=" + TT_ChuDiem(n2));
             TT_InCanhBao(ed, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao, null);
         }
@@ -556,17 +583,20 @@ namespace TKPCCC
         }
 
         [CommandMethod("PCCC_TT_VUNG")]
-        public void TT_LenhVung() { Chay(TT_Vung); }
+        public void TT_LenhVung() { TT_ChayTl(TT_Vung); }
 
         static void TT_Vung()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (!TT_KiemPhien(doc)) return;
+            TT_KiemPhien(doc);
             Editor ed = doc.Editor;
-            DuLieuQuet dq = PhienThuyLuc.DuLieu;
+            DuLieuQuet dq = PhienThuyLuc.DuLieu; KetQuaMang kq = PhienThuyLuc.KetQua;
             string cach; List<double[]> dg; int t;
-            if (!TT_HoiVung(ed, dq.Tang, dq.HeSoMet, true, out cach, out dg, out t)) { ed.WriteMessage("\n[TKPCCC] Giữ vùng hiện tại (" + ThamSoTl.TenVung(dq.CachVung) + ")."); return; }
+            bool doi = TT_HoiVung(ed, dq.Tang, dq.HeSoMet, true, out cach, out dg, out t);
+            TT_KiemDoi(dq, kq);
+            if (!doi) { TT_Bao(ed, "Vùng tính hiện tại: " + ThamSoTl.TenVung(dq.CachVung) + "."); return; }
             PhienThuyLuc.DatVung(cach, dg, t);
+            TT_Bao(ed, "Đã đổi vùng tính (" + ThamSoTl.TenVung(cach) + "): bấm Tính để tính lại.");
             TT_In(ed, "VUNG", "cach=" + cach + " dinh=" + (dg == null ? 0 : dg.Count) + " tang=" + t);
         }
     }

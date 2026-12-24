@@ -33,6 +33,9 @@ public class Thu10_KGhiChu
         k.Chua("DV khung 60 theo mm (0,06 m) ⇒ INSUNITS 6", thu(60, 0.001), "INSUNITS 6");
         k.Chua("DV khung 2 theo mm ⇒ chọn lại khung", thu(2, 0.001), "chọn lại khung");
         k.Dung("DV khung hợp lý: mm 60 000, m 60, inch 4 000, mm 1 200 000 ⇒ quét", thu(60000, 0.001) + thu(60, 1) + thu(4000, 0.0254) + thu(1200000, 0.001) == "");
+        Func<double, string> dau = delegate(double x) { TangQuet t = new TangQuet(); t.Khung = new double[] { x, 0, x + 60000, 30000 }; return ThamSoTl.DauKhung(new List<TangQuet> { t }); };
+        k.Dung("DV dấu khung: bấm lại lệch 900 ⇒ cùng khu; khu bên cạnh, cả bản vẽ ⇒ khác", ThamSoTl.CungKhungSoDo(dau(0), dau(900)) && ThamSoTl.CungKhungSoDo("ca", "ca")
+            && !ThamSoTl.CungKhungSoDo(dau(0), dau(70000)) && !ThamSoTl.CungKhungSoDo(dau(0), "ca"), dau(900));
         TangQuet ca = new TangQuet(); ca.Ten = "Tầng 1";
         k.Chu("DV cả bản vẽ (không khung) ⇒ không xét", ThamSoTl.KhungVoLy(new List<TangQuet> { ca }, 0.0254), "");
     }
