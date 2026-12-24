@@ -361,3 +361,11 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 ## 2026-12-24 (21:03–21:30) — hút khói tự động: block động khả thi, chốt kế hoạch
 - Tạo block động bằng kịch bản trong AutoCAD thật được ngay (khoảng 20 giây cho 9 block); đường lùi viết DXF không cần tới. Nhánh `hut-khoi-2` = `026c55f`, skill `tkpccc-block-dong`.
 - Kế hoạch đủ chữ ký hàm: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Chuyển phiên vì ngữ cảnh đạt 80 %.
+
+## 2026-12-24 (19:00–23:00, máy ADMIN) — sơ đồ chữa cháy vẽ theo bản mẫu người dùng đã duyệt
+- Người dùng giao ba ý: sơ đồ và ký hiệu giống bản mẫu (xưởng có kiểu theo kèo và kiểu giật cấp); ống mang cao độ ẩn, có block và layer mẫu kèm nút thay; tự động tối đa, AI chỉ gọi lệnh. Cho dùng nhiều agent, không để tràn RAM, CPU.
+- Làm: đo bản mẫu (bố cục, góc chiếu, cỡ chữ, 31 ký hiệu, layer), bốn nhánh viết mã song song (`sd-n1` mẫu block + layer, `sd-n2` cao độ + mái, `sd-n3` sơ đồ không gian, `sd-n4` sơ đồ bơm), rồi lệnh một bước `PCCC_TT_SDNL` / spec `so_do_chua_chay`.
+- Hai tờ của một tầng (tờ sprinkler, tờ họng nước) khoanh lệch nhau thì máy tự dời cho trùng khi ít nhất ba đầu ống không thẳng hàng khớp nhau; tờ nào người dùng đặt gốc riêng thì tin gốc đó và chỉ báo độ lệch.
+- Soát hai lượt: lượt đầu ba người soát và ba người phản biện (33 phát hiện, 29 đúng, ba agent sửa trong ba worktree); lượt sau hai người soát phần vừa sửa (15 phát hiện, không có lỗi chặn, đã sửa hết). Không còn phát hiện nào bỏ ngỏ.
+- Bài học: ảnh dựng từ DXF không cho thấy bảng và bề nét thật, phải in bằng máy in của AutoCAD rồi so cạnh tờ mẫu. File `MAU_SO_DO.dwg` sinh từ bản cũ che mất hình mới sửa ⇒ bản thử dùng thư mục mẫu riêng (`TKPCCC_MAU_SD`), plugin thì tự đổi theo hình gốc mới cho ký hiệu chưa ai sửa.
+  AutoCAD còn giữ file mẫu thì giờ ghi của file không đổi ⇒ so nội dung, không so giờ ghi.

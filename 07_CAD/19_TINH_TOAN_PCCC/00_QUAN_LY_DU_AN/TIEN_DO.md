@@ -35,11 +35,15 @@ tự lấy vùng, chọn vùng phải hút (QCVN 06 D.2, D.3), rải miệng, t�
 
 **VIỆC KẾ của đợt này**
 1. Người dùng thử, báo lỗi ⇒ sửa trước (mục VIỆC KẾ số 1 bên dưới).
-2. ĐANG LÀM (người dùng giao 24/12 19:00): làm lại SƠ ĐỒ NGUYÊN LÝ CHỮA CHÁY của plugin theo bản vẽ mẫu người dùng đã duyệt: "tư duy lại sdnl chữa cháy đi, kết quả tôi muốn vẽ giống vậy, kí hiệu thiết bị là block giống vậy (bao gồm van,vv...).
-   Xưởng có 2 cách vẽ là theo kèo mái hoặc giật cấp. Hãy xem và điều chỉnh theo ý bạn muốn, tôi chỉ cần kết quả". Cho dùng nhiều agent, cần nhanh, không để tràn RAM, CPU, GPU.
-   Đường dẫn bản mẫu và số đo bóc được để ngoài repo: `12_KET_QUA/SDNL_CHUA_CHAY/BAN_GIAO.md` (không commit; repo công khai nên không ghi tên công trình, tên khách ở đây).
-   Người dùng bổ sung 24/12 tối: ống mang cao độ ẩn (không in) để vẽ 3D, mái xưởng theo kèo / giật cấp; block + layer mẫu có nút thay để người dùng tự sửa; plugin tự làm tối đa, AI chỉ gọi lệnh; chạy nhiều agent mà không nặng máy.
-   Đang làm: bộ 31 ký hiệu block xong ở nhánh `tl-sdnl` (`99a4d3c`, đã push); nhánh con `sd-n1` (mẫu block, layer), `sd-n2` (cao độ, mái), `sd-n3` (sơ đồ không gian), `sd-n4` (sơ đồ bơm), worktree `C:\TKPCCC_THU\Temp\sd_n1..4`; chia việc ở phần 2 của BAN_GIAO.md.
+2. **SƠ ĐỒ CHỮA CHÁY THEO BẢN MẪU: XONG, đã vào `main` (`469650b`) và gói plugin tối 24/12. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** (Người dùng giao 24/12 19:00: vẽ giống bản mẫu, ký hiệu là block giống bản mẫu; xưởng đi ống theo kèo hoặc giật cấp;
+   ống mang cao độ ẩn để dựng 3D; block + layer mẫu có nút thay; plugin tự làm tối đa, AI chỉ gọi lệnh.)
+   - Người dùng gọi: `PCCC_TT_SDNL` (một bước: quét ống, đặt mái, tính, vẽ cả sơ đồ không gian lẫn sơ đồ bơm), `PCCC_TT_MAI` (đường nóc, kèo / giật cấp), `PCCC_MAUSODO` (nút "Mẫu block, layer": thay ký hiệu, layer). AI gọi: một thao tác `so_do_chua_chay`.
+     Khoá spec: `TU_VUNG.md`. Quy ước vẽ (bố cục, góc chiếu, cỡ chữ, màu, mái kèo / giật cấp) và phần bổ sung cho hai README, KE_HOACH_THUY_LUC, hai skill: đã soạn ở máy ADMIN `C:\TKPCCC_THU\sdnl\doc` (`so.py` ghi tất cả một lần), CHƯA ghi vào repo, chờ người dùng đồng ý.
+   - Chạy thật trên bản sao mặt bằng của hồ sơ mẫu, in bằng máy in của AutoCAD: theo kèo 1.065 đầu phun, 30 tủ, 3.541,1 m ống, Q 65 l/s, H 80 m, bể 232 m³; giật cấp 3.691 m ống, Q 66 l/s, H 80 m, bể 236 m³.
+   - Kiểm: `chay_thu` 747 đạt, 2 lỗi cũ (khung 7, khung 6 SPRINKLER), lõi tính 5.016 ca; `thu_mcp` 15 đạt; `npm test` 68 đạt; `pytest` 50 đạt, 5 hỏng cũ; gói plugin đạt (200 ca).
+   - `thu_gui` (AutoCAD có giao diện) đạt lúc 22:36. Chưa bấm thử tay ba nút mới trong cửa sổ Tính toán, chưa thử `PCCC_MAUSODO` khi AutoCAD đang mở file mẫu. Khác bản mẫu: bảng thông số bơm vẽ bằng nét và chữ, không phải đối tượng Table; DN đường xả, mồi nước, cấp bể, họng tiếp nước và dung tích bình tích áp là trị số thường dùng, chưa tính (có ghi chú trên hình).
+   - Nợ: tờ họng khác cỡ khung với tờ sprinkler mà hệ họng đi ống riêng song song có thể bị dời nhầm (quét 1.620 mặt bằng tự sinh sai 14, đều ở nhà rộng 18 m, nhánh tủ 6 m); có câu "dời tờ này" trong cảnh báo.
+   - Đường dẫn bản mẫu, số đo bóc được: `12_KET_QUA/SDNL_CHUA_CHAY/BAN_GIAO.md` (không commit; repo công khai nên không ghi tên công trình, tên khách ở đây).
 
 **Nợ biết trước** (không mở lượt soát mới; người dùng gặp trên bản vẽ thật thì sửa)
 - Đầu cấp nước vẽ ngắn ≤ 0,5 m trước tê đầu có thể bị coi là đuôi vẽ dư, nguồn nhảy sang ký hiệu máy đoán ở cuối nhánh (có câu báo kèm toạ độ). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì chưa đếm, không báo.
