@@ -15,6 +15,7 @@
 // HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), KIEMHE (đếm theo tên hệ).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
+// HKNGANG, HKNGANGC (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -152,6 +153,8 @@ namespace TKPCCC.ThuTinh
                         case "HKVONG": VongHk(); break;
                         case "HKTD": TuDongHk(); break;
                         case "HKTD2": TuDongHk2(); break;
+                        case "HKNGANG": NgangHk(false); break;
+                        case "HKNGANGC": NgangHk(true); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -223,6 +226,25 @@ namespace TKPCCC.ThuTinh
             ChuHk(47000, 5000, "HỘI TRƯỜNG", 300); ChuHk(46000, -3000, "MẶT BẰNG TẦNG ĐIỂN HÌNH", 500);
             Tuong(79800, -200, 97200, 10200); Tuong(80000, 0, 92000, 10000); Tuong(92200, 0, 97000, 10000);
             ChuHk(83000, 5000, "KHU ĐẬU XE", 300); ChuHk(92500, 5000, "S\u00B6nh thang m\u00B8y", 250); ChuHk(84000, -3000, "MẶT BẰNG TẦNG 3-15", 500);
+            ChuHk(97800, 5000, "KHO ĐỒ", 250);                          // ngoài tường: có tên mà không ra vùng
+        }
+
+        /// Hành lang vòng 20 × 9 m rộng 2 m, hành lang ngang rộng 2 m giữa hai phòng ngủ: vòng 100 + ngang 2 × 4,6 + hai ô mở 2 × 0,2 = 110 m². coCua: mỗi ô mở một cửa hai cánh 1 m.
+        void NgangHk(bool coCua)
+        {
+            Layer("TUONG");
+            Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
+            Tuong(2000, 2000, 9000, 7000); Tuong(2200, 2200, 8800, 6800); Tuong(11000, 2000, 18000, 7000); Tuong(11200, 2200, 17800, 6800);
+            ChuHk(3000, 4000, "PHÒNG NGỦ 1", 250); ChuHk(12000, 4000, "PHÒNG NGỦ 2", 250); ChuHk(4000, 800, "HÀNH LANG", 250); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 2", 500);
+            ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
+            if (!coCua) return;
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            BlockTableRecord b = new BlockTableRecord(); b.Name = "CUA_THU";
+            ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            foreach (Entity e in new Entity[] { new Arc(Point3d.Origin, 1000, 0, Math.PI / 2), new Line(Point3d.Origin, new Point3d(0, 1000, 0)) }) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            foreach (int y in new int[] { 2100, 6900 })
+                foreach (int x in new int[] { 9000, 11000 })
+                { BlockReference br = new BlockReference(new Point3d(x, y, 0), id); br.ScaleFactors = new Scale3d(x == 9000 ? 1 : -1, y == 2100 ? 1 : -1, 1); br.Layer = "0"; Them(br); }
         }
 
         void Tuong(double x0, double y0, double x1, double y1)

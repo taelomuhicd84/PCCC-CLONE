@@ -542,7 +542,7 @@ namespace TKPCCC
             t.HoiMatBao = cau => XONG;
             int[] demSo;
             DamThongSo(db, ids, 0, t.TimTay, t.IdDam, out demSo, null); // dầm có cỡ không phải tường
-            RaiTheoCach(t);
+            t = RaiTheoCach(t);                                         // tự chọn cách thì kết quả nằm ở bản sao trả về
             return string.Join(", ", (t.TenKhongVung ?? new List<string>()).Select(x => x.Substring(0, x.LastIndexOf('@')))
                 .Where(x => PhanLoaiHk.Nhom(x) != NhomHk.Khong && PhanLoaiHk.Nhom(x) != NhomHk.NgoaiD2).Distinct());
         }
@@ -595,8 +595,10 @@ namespace TKPCCC
                     if (v.A < 0.01 || ds.Exists(c => TT_HkTrung(v, c))) continue;
                     ds.Add(v);
                 }
-                int hl = TT_HkGopHanhLang(ed, db, tr, ds, nk, ct, m);
-                if (hl > 0) luuY.Add(o + "gộp các mảnh hành lang giáp nhau, bớt " + hl + " vùng. Có màn ngăn khói ở giữa thì sửa ranh hai vùng cách nhau trên 10 mm.");
+                List<string> ngo;
+                int hl = TT_HkGopHanhLang(ed, db, tr, ds, nk, ct, m, out ngo);
+                if (hl > 0) luuY.Add(o + "gộp các mảnh hành lang giáp nhau hoặc thông nhau qua ô mở không có cửa, bớt " + hl + " vùng. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.");
+                if (ngo.Count > 0) luuY.Add(o + "hai hành lang cách nhau một khe hẹp ở " + string.Join("; ", ngo.Take(5)) + ": máy không chắc khe để trống hay có cửa, đang tính hai vùng riêng. Khe để trống thì kéo ranh hai vùng chạm nhau rồi chạy lại.");
                 ds = ds.OrderByDescending(v => v.A).ToList();           // vùng lớn trước: lỗ của lỗ không bị trừ hai lần
                 List<string> chong = new List<string>();
                 for (int i = 0; i < ds.Count; i++)
@@ -645,26 +647,90 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Bộ nhận vùng cắt hành lang vòng thành mảnh để rải đầu báo; để riêng thì mỗi mảnh ra một Q. Hành lang (theo tên, hoặc không tên mà hình giống) chung cạnh ⇒ một vùng. Trả số vùng bớt đi.
-        static int TT_HkGopHanhLang(Editor ed, Database db, Transaction tr, List<TT_VungHk> ds, NenKhoi nk, List<ThamSo> ct, double m)
+        /// Bộ nhận vùng cắt hành lang vòng thành mảnh để rải đầu báo; để riêng thì mỗi mảnh ra một Q. Hành lang (theo tên, hoặc không tên mà hình giống) chung cạnh, hoặc thông nhau qua ô mở
+        /// không có cửa (bộ nhận vùng bắc cầu qua ô, chừa đúng bề dày tường) ⇒ một vùng, kể cả diện tích ô. Trả số vùng bớt đi; ngo = toạ độ khe không chắc có cửa hay không, để riêng.
+        static int TT_HkGopHanhLang(Editor ed, Database db, Transaction tr, List<TT_VungHk> ds, NenKhoi nk, List<ThamSo> ct, double m, out List<string> ngo)
         {
             List<string>[] khac = ds.Select(v => new List<string>()).ToArray();
             string[] ten = TT_HkTenPhong(db, tr, ds, m, khac);
             List<VungTd> thu = ds.Select((v, i) => new VungTd { Ten = ten[i], TenKhac = khac[i], Tang = 1, V = new VungHk { A = v.A, Bien = TT_HkCucBo(v.D, new double[] { v.D[0].X * m, v.D[0].Y * m }, m), Ts = ThamSoHk.TaoVung(ten[i], v.A, ct) } }).ToList();
             if (thu.Count > 0) PhanLoaiHk.Xet(thu, ct);                 // chỉ mượn cách nhận hành lang theo tên, theo hình; kết quả bỏ
             List<TT_VungHk> hl = ds.Where((v, i) => thu[i].Loai >= Hk.LOAI_HANH_LANG && PhanLoaiHk.Nhom(thu[i].Ten) != NhomHk.Sanh).ToList(), gop = new List<TT_VungHk>();
+            List<TT_VungHk> oMo = new List<TT_VungHk>(); List<List<Point2d>> oNgo = new List<List<Point2d>>();
+            foreach (List<Point2d> c in nk.Cau)
+            {
+                int cua = TT_HkCuaO(nk, c);
+                if (cua == 2) oNgo.Add(c);
+                if (cua != 0) continue;
+                TT_VungHk v = TT_HkVungMoi(c, m);
+                oMo.Add(v); ThemCanh(nk.DsCat, v.D);
+            }
             for (int k = 0; k < hl.Count; k++)
             {
                 List<Point2d> d = hl[k].D;                              // cách nhận vùng cũ không ghi đường cắt vào DsCat; hai bên tường không bao giờ chung cạnh
                 for (int i = 0; i < d.Count; i++) nk.DsCat.Add(new Point2d[] { d[i], d[(i + 1) % d.Count] });
                 // khúc ngắn không tên, rộng tới 4 m, thông với hành lang: cũng là hành lang (hai đầu hành lang vòng)
+                // qua ô mở thì ô phải rộng gần bằng khúc đó: ô hẹp hơn là phòng không tên mở cửa ra hành lang
+                List<TT_VungHk> oKe = oMo.FindAll(c => TT_HkChoThong(nk, d, c.D).Count > 0);
                 for (int i = 0; i < ds.Count; i++)
-                    if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && thu[i].Rong <= 4 && !hl.Contains(ds[i]) && TT_HkChoThong(nk, d, ds[i].D).Count > 0) hl.Add(ds[i]);
+                    if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && thu[i].Rong <= 4 && !hl.Contains(ds[i]) && (TT_HkChoThong(nk, d, ds[i].D).Count > 0
+                        || oKe.Exists(c => TT_HkChoThong(nk, c.D, ds[i].D).Exists(q => q[1].GetDistanceTo(q[2]) * m >= 0.8 * thu[i].Rong)))) hl.Add(ds[i]);
             }
-            foreach (TT_VungHk v in hl) { gop.Add(v); TT_HkGop(ed, gop, nk); }
+            List<TT_VungHk> noi = oMo.FindAll(c => hl.FindAll(v => TT_HkChoThong(nk, c.D, v.D).Count > 0).Count > 1);
+            foreach (TT_VungHk v in hl.Concat(noi)) { gop.Add(v); TT_HkGop(ed, gop, nk); }
+            gop.RemoveAll(noi.Contains);                                // phép hợp hỏng: ô còn đứng một mình
+            ngo = TT_HkKheNgo(nk, gop, oNgo);
             ds.RemoveAll(hl.Contains);
             ds.AddRange(gop);
             return hl.Count - gop.Count;
+        }
+
+        /// Ô bộ nhận vùng bắc cầu giữa hai đầu tường: 0 = để trống, khói qua được; 1 = có cánh cửa, cửa sổ, vách kính; 2 = có ký hiệu cửa gần đó mà không chắc của ô này.
+        static int TT_HkCuaO(NenKhoi n, List<Point2d> c)
+        {
+            if (CoCuaO(n, c)) return 1;
+            Vector2d u = c[2] - c[1];
+            foreach (Point2d[] s in n.DuongCua.Concat(n.DsCua))         // cửa một cánh trong ô rộng: hộp cửa không phủ đủ 60 % ô nên CoCuaO bỏ qua
+            {
+                Vector2d d = s[1] - s[0]; Point2d g = s[0] + d * 0.5;
+                if (Math.Abs(d.X * u.Y - d.Y * u.X) <= 0.34 * d.Length * u.Length && (TrongDaGiac(c, g) || CachVien(c, g) <= 0.3 / n.M)) return 1;
+            }
+            return CoCuaO(n, c, 0.3) ? 2 : 0;
+        }
+
+        /// Hai vùng hành lang còn đứng riêng mà quay mặt vào nhau qua khe hẹp như bề dày tường, trong khe không đọc được tường hay ô cửa (nền thiếu), hoặc là ô ngờ có cửa: toạ độ từng khe.
+        static List<string> TT_HkKheNgo(NenKhoi n, List<TT_VungHk> hl, List<List<Point2d>> oNgo)
+        {
+            List<string> kq = new List<string>();
+            double gan = 0.04 / n.M, xa = (KC_DAY_MAX_M + 0.05) / n.M, lien = TT_HK_LIEN_M / n.M;
+            List<List<Point2d[]>> canh = hl.ConvertAll(v =>
+            {
+                List<Point2d[]> c = new List<Point2d[]>();
+                ThemCanh(c, v.D);
+                foreach (TT_VungHk l in v.Lo) { List<Point2d> d = new List<Point2d>(l.D); d.Reverse(); ThemCanh(c, d); }
+                return c;
+            });
+            for (int i = 0; i < hl.Count; i++)
+                for (int j = i + 1; j < hl.Count; j++)
+                    foreach (Point2d[] a in canh[i])
+                        foreach (Point2d[] b in canh[j])
+                        {
+                            Vector2d u = a[1] - a[0], p = b[0] - a[0], q = b[1] - a[0];
+                            double dai = u.Length;
+                            if (dai < lien) continue;
+                            u = u / dai;
+                            Vector2d ra = new Vector2d(u.Y, -u.X);
+                            double t1 = Math.Max(0, q.DotProduct(u)), t2 = Math.Min(dai, p.DotProduct(u)), s = p.DotProduct(ra);
+                            if (t2 - t1 < lien || s < gan || s > xa || Math.Abs(q.DotProduct(ra) - s) > gan) continue;
+                            Point2d g = a[0] + u * ((t1 + t2) / 2) + ra * (s / 2);
+                            if (!n.Khoi.Any(k => k.Chua(g)) && !n.Cau.Exists(c => TrongDaGiac(c, g))) kq.Add(ToaDoGon(g));
+                            foreach (List<Point2d> c in oNgo)
+                            {
+                                Point2d o = c[0] + (c[2] - c[0]) * 0.5; Vector2d w = o - a[0];
+                                if (w.DotProduct(u) >= t1 && w.DotProduct(u) <= t2 && w.DotProduct(ra) > 0 && w.DotProduct(ra) < s) kq.Add(ToaDoGon(o));
+                            }
+                        }
+            return kq.Distinct().ToList();
         }
 
         static TT_VungHk TT_HkVungMoi(List<Point2d> d0, double m)

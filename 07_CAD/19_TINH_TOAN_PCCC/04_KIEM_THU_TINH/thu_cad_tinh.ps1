@@ -729,7 +729,17 @@ if ($a) {
   Kiem ($st.Count -eq 1 -and $st[0].ten -match '^SI.U TH' -and $st[0].xem_lai -match 'S.NH ..N') "HK15 hai chu ten: lay chu phai hut, ke chu con lai" ($st | ConvertTo-Json -Compress)
   $xe = @($a.vung | Where-Object { $_.tang -eq 3 })
   Kiem ($xe.Count -eq 2 -and @($xe | Where-Object { $_.dieu -match 'D\.2 h$' -and $_.hut -eq 1 }).Count -eq 1 -and @($xe | Where-Object { $_.xem_lai -match 'TCVN3' }).Count -eq 1 -and $luuY -match 'TCVN3') "HK15 khu dau xe phai hut, chu TCVN3 co bao" ($xe | ConvertTo-Json -Compress)
+  Kiem ($luuY -match 'T3: c. t.n [^:]*: KHO ') "HK15 ten nam ngoai moi vung thi co bao" $luuY
 } else { Kiem $false "HK15" $kq15 }
+# hk35: hanh lang ngang 2 m noi thang goc voi hanh lang vong, o mo khong cua: mot vung 110 m2, mot he; hk36: y vay, hai o mo co cua: vong va ngang de rieng
+$d35 = Chay 'hk35' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANG', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')   # 2: hai goc
+$d36 = Chay 'hk36' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGC', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')
+$t35 = Dong $d35 'HK_TUDONG'; $t36 = Dong $d36 'HK_TUDONG'
+if ($t35.Count -eq 1 -and $t36.Count -eq 1) {
+  $a = Kq $t35[0]; $b = Kq $t36[0]
+  Kiem (@($a.vung).Count -eq 1 -and @($a.he).Count -eq 1 -and (Gan $a.vung[0].a 110 0.003) -and @($a.khong_hut).Count -eq 2 -and "$($a.luu_y)" -match 'm. kh.ng c. c.a, b.t \d+ v.ng') "HK35 hanh lang ngang qua o mo khong cua: mot vung 110 m2, mot he" $t35[0]
+  Kiem (@(@($b.vung) | Where-Object { Gan $_.a 100 0.003 }).Count -eq 1 -and (@($b.vung).Count + @($b.khong_hut).Count) -eq 4) "HK36 o mo co cua hai canh: hanh lang vong 100 m2 va khuc ngang de rieng" $t36[0]
+} else { Kiem $false "HK35, HK36" "HK_TUDONG $($t35.Count), $($t36.Count) (mong 1, 1)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
