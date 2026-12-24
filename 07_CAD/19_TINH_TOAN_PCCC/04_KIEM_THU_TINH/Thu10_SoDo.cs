@@ -19,6 +19,7 @@ public class Thu10_SoDo
         HaiChoVao(k);
         TrucTuNoi(k);
         MangLon(k);
+        MaiKeoCap(k);
     }
 
     static void Ong(DuLieuQuet q, int t, double x1, double y1, double x2, double y2, int dn)
@@ -56,6 +57,7 @@ public class Thu10_SoDo
     }
 
     static int Dem(HinhPhang h, string lop) { return h.Net.FindAll(n => n.Lop == "PCCC_TT_SD_" + lop).Count; }
+    static int DemKhoi(HinhPhang h, string ten) { return h.Khoi.FindAll(x => x.Ten == ten).Count; }
     static List<ChuPhang> ChuLop(HinhPhang h, string lop) { return h.Chu.FindAll(t => t.Lop == "PCCC_TT_SD_" + lop); }
     static bool CoChu(HinhPhang h, string con) { return h.Chu.Exists(t => t.Chu.Contains(con)); }
 
@@ -103,17 +105,21 @@ public class Thu10_SoDo
         k.Dung("SD mây khoanh khu vực tính toán ôm mọi đầu hoạt động", om && s2 > 0);
         k.Dung("SD chữ dẫn khu vực, đầu chủ đạo", CoChu(h, "KHU VỰC TÍNH TOÁN THỦY LỰC") && CoChu(h, kq.N + " đầu phun") && CoChu(h, "ĐẦU PHUN CHỦ ĐẠO"));
         k.Dung("SD tiêu đề sprinkler", ChuLop(h, "TIEU_DE").Count == 1 && ChuLop(h, "TIEU_DE")[0].Chu.EndsWith("TỰ ĐỘNG SPRINKLER"));
-        k.Dung("SD khung bơm theo ChonBom", CoChu(h, "CHÍNH: Q = 41 l/s; H = 72") && CoChu(h, "BÙ ÁP: Q = 2 l/s; H = 82") && CoChu(h, "V = 123 m³"));
+        k.Dung("SD khung bơm theo ChonBom", CoChu(h, "ĐỘNG CƠ ĐIỆN, LƯU LƯỢNG: Q = 41 l/s; H = 72 m.c.n") && CoChu(h, "ĐỘNG CƠ DIESEL, LƯU LƯỢNG: Q = 41 l/s; H = 72 m.c.n") && CoChu(h, "BÙ ÁP, LƯU LƯỢNG: Q = 2 l/s; H = 82 m.c.n") && CoChu(h, "BỂ NƯỚC PCCC: V = 123 m³"));
         List<ChuPhang> kh = ChuLop(h, "KY_HIEU");
-        k.Dung("SD bảng ký hiệu chỉ gồm thứ có trên sơ đồ, đúng số", kh.Exists(t => t.Chu.EndsWith("HƯỚNG LÊN")) && kh.FindAll(t => t.Chu == "24").Count == 2 && !kh.Exists(t => t.Chu.Contains("TỦ") || t.Chu.Contains("NGANG") || t.Chu.Contains("CHƯA CÓ")));
+        k.Dung("SD bảng ký hiệu chỉ gồm thứ có trên sơ đồ, không cột số lượng", kh.Exists(t => t.Chu.Contains("HƯỚNG LÊN")) && kh.Exists(t => t.Chu.Contains("HƯỚNG XUỐNG")) && !kh.Exists(t => t.Chu.Contains("TỦ") || t.Chu.Contains("NGANG") || t.Chu.Contains("CHƯA CÓ") || t.Chu == "24"), string.Join(" | ", kh.ConvertAll(t => t.Chu).ToArray()));
+        k.Dung("SD ký hiệu là block: đủ đầu phun (+ 1 ở bảng), van xả khí ở điểm cao, không tủ", DemKhoi(h, "DAU_LEN") == 25 && DemKhoi(h, "DAU_XUONG") == 25 && DemKhoi(h, "VAN_XA_KHI") == 2 && DemKhoi(h, "TU_1") == 0 && !CoChu(h, "CHI TIẾT C"));
+        k.Dung("SD ống liền: mỗi nhánh 9 m một nét DN25, nét to có bề rộng", Dem(h, "ONG_DN25") == 16 && h.Net.Find(n => n.Lop == "PCCC_TT_SD_ONG_DN80").Day > h.Net.Find(n => n.Lop == "PCCC_TT_SD_ONG_DN25").Day, Dem(h, "ONG_DN25") + " nét DN25");
         k.Dung("SD tên tầng + cao độ", CoChu(h, "TẦNG 2 (+4,000)") && CoChu(h, "TẦNG 1 (+0,000)") && !CoChu(h, "TẦNG TẦNG"));
-        k.Dung("SD phòng bơm + bể", CoChu(h, "PHÒNG BƠM") && CoChu(h, "BỂ NƯỚC") && Dem(h, "ONG_VE_BOM") == 1);
+        k.Dung("SD phòng bơm + bể", CoChu(h, "PHÒNG BƠM PCCC") && CoChu(h, "BỂ NƯỚC NGẦM PCCC 123 m³") && DemKhoi(h, "VAN_GIAM_SAT") == 2 && DemKhoi(h, "CONG_TAC_DONG") == 2 && DemKhoi(h, "HONG_LAY") == 2 && CoChu(h, "XẢ VỀ HỐ GA"));
+        DauVaoMang bd = Dv(); bd.ViTriBdk = "nguon"; HinhPhang hb = SoDoKg.Dung(m, kq, bd, pc, dz, 0.25, false);
+        k.Dung("SD van báo động ở nguồn, tắt phần ghi kết quả", DemKhoi(hb, "VAN_BAO_DONG") == 2 && DemKhoi(hb, "CONG_TAC_DONG") == 0 && Dem(hb, "VUNG") == 0 && ChuLop(hb, "NUT").Count == 0 && ChuLop(hb, "THONG_SO_BOM").Count == 5);
 
         // cạnh ảo của nguồn thêm: không vẽ thành ống, nhưng nguồn thêm vẫn có đường về bơm
         int truoc = 0; foreach (NetPhang n in h.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) truoc++;
         DoanMang ao = new DoanMang(); ao.Id = m.Doan.Count; ao.Tu = m.NutNguon; ao.Toi = kq.DauChuDao; ao.Dn = 100; ao.L = 0.001; ao.Khoa = MangOng.KHOA_NGUON_AO; m.Doan.Add(ao); m.Nut[ao.Tu].Ke.Add(ao.Id); m.Nut[ao.Toi].Ke.Add(ao.Id);
         HinhPhang h2 = SoDoKg.Dung(m, kq, dv, pc, dz, 0.25); int sau = 0; foreach (NetPhang n in h2.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) sau++;
-        k.Dung("SD cạnh KHOA_NGUON_AO không vẽ", truoc == sau && Dem(h2, "ONG_VE_BOM") == 2, truoc + " / " + sau);
+        k.Dung("SD cạnh KHOA_NGUON_AO không vẽ", truoc == sau && DemKhoi(h2, "VAN_GIAM_SAT") == 3, truoc + " / " + sau);
         k.Dung("SD khung 3D cũng không vẽ cạnh ảo", MoHinhThuyLuc.Tao(m, kq, 0).Net.Count == m.Doan.Count - 1 && MoHinhThuyLuc.Tao(m, null, 0).Net.Count == m.Doan.Count - 1);
 
         using (MemoryStream ms = new MemoryStream(VeGdi.Png(h, 1200, 1200))) using (Bitmap b = new Bitmap(ms))
@@ -140,7 +146,7 @@ public class Thu10_SoDo
         HongTho t = new HongTho(); t.Handle = "T1"; t.X = 30; t.Y = 0; t.Dn = 50; q.Hong.Add(t); q.NguonHong = new double[] { 0, 0, 0 };
         HinhPhang h = SoDoKg.Dung(DungDoThi.Dung(q, Dv()), null, null, PhepChieu.TrucDoDeu(), 0, 0);
         double[] b = h.Hop();
-        k.Dung("SD chỉ có họng: tiêu đề vách tường, có tủ, số hữu hạn", ChuLop(h, "TIEU_DE").Count == 1 && ChuLop(h, "TIEU_DE")[0].Chu.EndsWith("CHỮA CHÁY VÁCH TƯỜNG") && CoChu(h, "TỦ CHỮA CHÁY") && !CoChu(h, "ĐẦU PHUN") && b[2] - b[0] > 10 && b[2] - b[0] < 1e4);
+        k.Dung("SD chỉ có họng: tiêu đề vách tường, có tủ, số hữu hạn", ChuLop(h, "TIEU_DE").Count == 1 && ChuLop(h, "TIEU_DE")[0].Chu.EndsWith("CHỮA CHÁY VÁCH TƯỜNG") && CoChu(h, "TỦ CHỮA CHÁY") && !CoChu(h, "ĐẦU PHUN") && DemKhoi(h, "TU_1") == 3 && DemKhoi(h, "VAN_GIAM_AP") == 3 && DemKhoi(h, "HONG_TIEP_TU") == 2 && DemKhoi(h, "VAN_XA_KHI") == 0 && CoChu(h, "CHI TIẾT C") && CoChu(h, "BOP: 1,200 m") && b[2] - b[0] > 10 && b[2] - b[0] < 1e4);
     }
 
     // chỗ vào 1 ống DN100 ở (0; 0), chỗ vào 2 ống DN65 ở (30; 20): đoạn về bơm của mỗi chỗ mang cỡ ống của chính nó, mỗi chỗ một cụm van
@@ -149,22 +155,26 @@ public class Thu10_SoDo
         DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); Ong(q, 0, 0, 0, 30, 0, 100); Ong(q, 0, 30, 0, 30, 20, 65); Ong(q, 0, 15, 0, 15, 6, 32);
         DauTho d = new DauTho(); d.Handle = "D0"; d.X = 15; d.Y = 6; q.Dau.Add(d); q.Nguon = new double[] { 0, 0, 0 }; q.NguonThem.Add(new double[] { 30, 20, 0 });
         MangOng m = DungDoThi.Dung(q, Dv()); PhepChieu pc = PhepChieu.TrucDoDeu(); HinhPhang h = SoDoKg.Dung(m, null, null, pc, 0, 0.25);
-        List<NetPhang> ve = h.Net.FindAll(n => n.Lop == "PCCC_TT_SD_ONG_VE_BOM");
-        k.Dung("SD hai chỗ nước vào: đoạn về bơm ghi cỡ ống của chỗ đó", ve.Count == 2 && ChuDoc(h, ve[0]) == "DN100" && ChuDoc(h, ve[1]) == "DN65", ve.Count + " đường: " + string.Join(" / ", ve.ConvertAll(n => ChuDoc(h, n)).ToArray()));
-        ChuPhang ten = h.Chu.Find(t => t.Chu.StartsWith("NGUỒN CẤP NƯỚC")), so = ten == null ? null : h.Chu.Find(t => t != ten && t.Lop == ten.Lop && Math.Abs(t.V - ten.V) < 1e-9);
-        k.Dung("SD hai chỗ nước vào: hai ký hiệu cụm van, bảng ghi 2", Dem(h, "NGUON") == 3 && so != null && so.Chu == "2", Dem(h, "NGUON") + " ký hiệu (gồm 1 ở bảng), bảng ghi " + (so == null ? "?" : so.Chu)); // 2 trên mạng + 1 ở bảng ký hiệu
+        string dn = ""; foreach (double[] g in new double[][] { q.Nguon, q.NguonThem[0] }) { double u, v; pc.Chieu(g[0], g[1], 3, out u, out v); NetPhang n = h.Net.Find(x => x.Lop == "PCCC_TT_SD_ONG_VE_BOM" && Math.Abs(x.Dinh[0][0] - u) < 1e-6 && Math.Abs(x.Dinh[0][1] - v) < 1e-6); dn += (n == null ? "?" : n.Day.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)) + " "; }
+        List<string> chu = ChuLop(h, "CHU_DN").FindAll(t => t.Chu == "DN65" || t.Chu == "DN100").ConvertAll(t => t.Chu);
+        k.Dung("SD hai chỗ nước vào: mỗi chỗ một đường về bơm + cụm van", dn == "0.10 0.10 " && DemKhoi(h, "VAN_GIAM_SAT") == 3 && DemKhoi(h, "CONG_TAC_DONG") == 3 && chu.Contains("DN65") && chu.Contains("DN100"), dn + "| " + string.Join(" ", chu.ToArray()));
     }
 
-    // chữ DN nằm dọc đoạn đầu (từ chỗ nước vào ra ngoài mặt bằng) của một đường về bơm; chữ cao 0,25 đặt cách nét 0,85 lần cao
-    static string ChuDoc(HinhPhang h, NetPhang n)
+    // nhà xưởng 30 × 12 m, ống nóc y = 6, nhánh hai bên; ống đầu hồi từ nguồn lên nóc: kèo mái thì nhánh gãy ở nóc, giật cấp thì có bậc đứng, ống đầu hồi có đoạn đứng
+    static void MaiKeoCap(ThuKiem k)
     {
-        double[] a = n.Dinh[0], b = n.Dinh[1]; double dx = b[0] - a[0], dy = b[1] - a[1], l = Math.Sqrt(dx * dx + dy * dy); string s = "";
-        foreach (ChuPhang t in ChuLop(h, "CHU_DN"))
+        foreach (string kieu in new string[] { MaiNha.KEO, MaiNha.CAP })
         {
-            double doc = ((t.U - a[0]) * dx + (t.V - a[1]) * dy) / l, ngang = Math.Abs((t.U - a[0]) * dy - (t.V - a[1]) * dx) / l;
-            if (doc > 0 && doc < l && ngang < 0.25 && !s.Contains(t.Chu)) s += (s == "" ? "" : ",") + t.Chu;
+            DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); q.Nguon = new double[] { 0, 0, 0 }; Ong(q, 0, 0, 0, 0, 6, 100); Ong(q, 0, 0, 6, 30, 6, 100);
+            for (int i = 0; i < 9; i++) { double x = 3 + 3 * i; Ong(q, 0, x, 0, x, 12, 32); foreach (double y in new double[] { 0, 3, 9, 12 }) { DauTho d = new DauTho(); d.Handle = "D" + q.Dau.Count; d.X = x; d.Y = y; d.Huong = 1; q.Dau.Add(d); } }
+            NocMai n = new NocMai(); n.Y1 = n.Y2 = 6; n.X2 = 30; n.ZNoc = 6; n.ZHien = 4; n.Buoc = 3; n.Kieu = kieu; q.Noc.Add(n);
+            MangOng m = DungDoThi.Dung(q, Dv()); HinhPhang h = SoDoKg.Dung(m, null, null, PhepChieu.TrucDoDeu(), 0, 0.25);
+            List<NetPhang> nhanh = h.Net.FindAll(x => x.Lop == "PCCC_TT_SD_ONG_DN32"), chinh = h.Net.FindAll(x => x.Lop == "PCCC_TT_SD_ONG_DN100"); int dung = 0, dinh = 0;
+            foreach (NetPhang x in nhanh) { dinh += x.Dinh.Count; for (int i = 1; i < x.Dinh.Count; i++) if (Math.Abs(x.Dinh[i][0] - x.Dinh[i - 1][0]) < 1e-6) dung++; }
+            bool dauHoi = chinh.Exists(x => { for (int i = 1; i < x.Dinh.Count; i++) if (Math.Abs(x.Dinh[i][0] - x.Dinh[i - 1][0]) < 1e-6 && Math.Abs(x.Dinh[i][1] - x.Dinh[i - 1][1]) > 1.9) return true; return false; });
+            k.Dung("SD mái " + kieu + ": 9 nhánh liền nét, " + (kieu == MaiNha.CAP ? "mỗi nhánh 2 bậc đứng" : "gãy ở nóc, không bậc") + ", ống đầu hồi có đoạn đứng", nhanh.Count == 9 && dung == (kieu == MaiNha.CAP ? 18 : 0) && dinh == (kieu == MaiNha.CAP ? 54 : 27) && dauHoi, nhanh.Count + " nét, " + dung + " bậc, " + dinh + " đỉnh, " + dauHoi);
+            k.Dung("SD mái " + kieu + ": khung 3D theo cùng đường ống", MoHinhThuyLuc.Tao(m, null, 0).Net.Exists(x => Math.Abs(x.Z1 - x.Z2) > 0.1 && (kieu == MaiNha.CAP) == (x.X1 == x.X2 && x.Y1 == x.Y2) ));
         }
-        return s;
     }
 
     // tầng 2 không vẽ ký hiệu ống đứng ⇒ máy tự nối; tên nội bộ của trục tự nối không phải tên trục trên bản vẽ

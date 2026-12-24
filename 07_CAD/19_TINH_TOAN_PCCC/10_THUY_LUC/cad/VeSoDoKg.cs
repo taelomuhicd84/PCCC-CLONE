@@ -38,10 +38,9 @@ namespace TKPCCC
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs)
             double heSo = HeSoMet(db);
             // cao chữ = cao in × mẫu số tỉ lệ (đơn vị bản vẽ)
-            double caoChu = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / heSo;
-            if (!(caoChu > 0)) caoChu = 2.5 / 1000.0 * 100 / heSo;
+            double caoChu = PhienThuyLuc.CaoChuSoDo() / heSo;
 
-            HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo);
+            HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo, PhienThuyLuc.SoDoGhiKq());
 
             int ve, xoa, soBang = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())

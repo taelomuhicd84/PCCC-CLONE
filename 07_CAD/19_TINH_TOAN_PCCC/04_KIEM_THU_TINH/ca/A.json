@@ -1,2 +1,2 @@
-{ "TL_NHOM": "3", "TL_Q1": "2,88", "TL_K": "8", "TL_K_DV": "gpm/psi^0,5", "TL_HONG_CO": "Không", "TL_Z_BOM": "0", "TL_VE_BOM_SO_TRUC": "2",
+{ "TL_NHOM": "3", "TL_Q1": "2,88", "TL_K": "8", "TL_K_DV": "gpm/psi^0,5", "TL_HONG_CO": "Không", "TL_Z_BOM": "0", "TL_VE_BOM_SO_TRUC": "2", "TL_SD_KQ": "Có",
   "_ve_bom": [ { "dn": 125, "l": 85 }, { "dn": 125, "l": 44.3 }, { "dn": 125, "l": 34 }, { "dn": 125, "l": 4, "ca": true } ] }

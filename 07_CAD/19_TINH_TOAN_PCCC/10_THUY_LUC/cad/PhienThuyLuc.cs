@@ -281,6 +281,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return double.IsNaN(x) ? duPhong : x;
         }
 
+        /// Có ghi khu vực tính toán, tên nút lên sơ đồ không gian vẽ trong bản vẽ không (TL_SD_KQ).
+        internal static bool SoDoGhiKq() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KQ"); return t != null && t.GiaTri == "Có"; }
+
+        /// Cao chữ của sơ đồ ngoài thực, m = cao chữ in × mẫu số tỉ lệ. Tỉ lệ trống ⇒ tỉ lệ nhỏ nhất từ 1:100 mà mạng ống của sơ đồ không gian vừa 600 × 330 mm (tờ A1 còn chỗ cho bảng, khung tên).
+        internal static double CaoChuSoDo()
+        {
+            double cao = SoThamSo("TL_SD_CAO_CHU", 2.5), tiLe = SoThamSo("TL_SD_TI_LE", double.NaN);
+            if (!(tiLe > 0))
+            {
+                tiLe = 100;
+                double u0 = double.MaxValue, v0 = double.MaxValue, u1 = double.MinValue, v1 = double.MinValue;
+                if (Mang != null)
+                {
+                    PhepChieu pc = PhepChieuSoDo(); Dictionary<int, double> nang = MoHinhThuyLuc.NangTang(Mang, DzTang(pc));
+                    foreach (NutMang n in Mang.Nut) { double u, v; pc.Chieu(n.X, n.Y, n.Z + MoHinhThuyLuc.Nang(nang, n.Tang), out u, out v); u0 = Math.Min(u0, u); u1 = Math.Max(u1, u); v0 = Math.Min(v0, v); v1 = Math.Max(v1, v); }
+                }
+                foreach (double x in new double[] { 150, 200, 250, 300, 400, 500, 750, 1000 }) if (u1 - u0 > 0.6 * tiLe || v1 - v0 > 0.33 * tiLe) tiLe = x;
+            }
+            return (cao > 0 ? cao : 2.5) / 1000 * tiLe;
+        }
+
         static bool SoDoXien() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KIEU"); return t != null && t.GiaTri == ThamSoTl.SD_KIEU[1]; }
 
         /// Chữ chú thích của kiểu sơ đồ đang chọn.

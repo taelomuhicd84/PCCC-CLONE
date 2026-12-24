@@ -156,7 +156,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TL_SD_KIEU", SD, "Kiểu sơ đồ không gian", SD_KIEU, SD_KIEU[0], NguonSo.MacDinh, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Mặc định như hồ sơ mẫu của người dùng");
             O(d, "TL_SD_GOC", SD, "Góc trục y", "α", "°", "45", NguonSo.MacDinh, 0, 90, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Chỉ dùng cho trục đo xiên");
             O(d, "TL_SD_HE_SO", SD, "Hệ số biến dạng y", "k", "—", "0,5", NguonSo.MacDinh, HSO_MIN, HSO_MAX, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Chỉ dùng cho trục đo xiên");
-            O(d, "TL_SD_TI_LE", SD, "Mẫu số tỉ lệ in", "1:M", "—", "100", NguonSo.MacDinh, 1, 10000, "quy ước chọn được", "");
+            O(d, "TL_SD_TI_LE", SD, "Mẫu số tỉ lệ in", "1:M", "—", "", NguonSo.MacDinh, 1, 10000, "quy ước chọn được", "Trống = tự chọn từ 1:100 trở lên cho sơ đồ không gian vừa tờ A1");
+            C(d, "TL_SD_KQ", SD, "Ghi khu vực tính toán, tên nút lên sơ đồ không gian", CO_KHONG, "Không", NguonSo.MacDinh, "hồ sơ mẫu của người dùng không ghi", "Ảnh trong thuyết minh luôn ghi để đối chiếu bảng tính");
             O(d, "TL_SD_CAO_CHU", SD, "Cao chữ in", "h_chữ", "mm", "2,5", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước chọn được", "");
             O(d, "TL_SD_TACH_TANG", SD, "Khoảng tách tầng thêm", "Δ", "m", "", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước chọn được", "Trống = tự (độ cao hình chiếu lớn nhất một tầng + 2 m)");
             CapNhatTraBang(d);

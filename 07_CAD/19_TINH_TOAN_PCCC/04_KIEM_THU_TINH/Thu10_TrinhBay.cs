@@ -347,7 +347,7 @@ public class Thu10_TrinhBay
         k.Chua("TB số yêu cầu của bơm in làm tròn lên", Het(Bang(kq, 2)), canBom); k.Chua("TB số yêu cầu của bể in làm tròn lên", Het(Bang(kq, 3)), canBe);
         PhepKiem b = Kiem(kq, "K22"), v = Kiem(kq, "K23");
         k.Dung("TB K22 bơm chọn thiếu ⇒ KHÔNG ĐẠT", b != null && b.Muc == MucDat.KhongDat && b.GiaTri.Contains(canBom), b == null ? "không có" : b.GiaTri); k.Dung("TB K23 bể chọn thiếu ⇒ KHÔNG ĐẠT", v != null && v.Muc == MucDat.KhongDat && v.GiaTri.Contains(canBe), v == null ? "không có" : v.GiaTri);
-        string s = khung(); k.Chua("TB khung sơ đồ: bơm thiếu", s, "CHÍNH: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bơm dự phòng thiếu", s, "DỰ PHÒNG: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bể thiếu", s, "V = 20,15 m³ (" + canBe + ")");
+        string s = khung(); k.Chua("TB khung sơ đồ: bơm thiếu", s, "ĐỘNG CƠ ĐIỆN, LƯU LƯỢNG: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bơm dự phòng thiếu", s, "DIESEL, LƯU LƯỢNG: Q = 11,19 l/s; H = 11,4 m.c.n (" + canBom + ")"); k.Chua("TB khung sơ đồ: bể thiếu", s, "V = 20,15 m³ (" + canBe + ")");
         dv.QBomChon = 11.2; dv.HBomChon = 11.5; dv.VBeChon = 20.16; TrinhBayTl.DienSo(kq, m, dv, null);
         k.Dung("TB nhập đúng số yêu cầu đã in ⇒ đủ", !(Het(Bang(kq, 2)) + Het(Bang(kq, 3)) + khung()).Contains("KHÔNG ĐỦ") && Kiem(kq, "K22") != null && Kiem(kq, "K22").Muc == MucDat.Dat && Kiem(kq, "K23").Muc == MucDat.Dat);
         dv.QBomChon = dv.HBomChon = dv.VBeChon = double.NaN; kq.Qbom = 30.0000005; TrinhBayTl.DienSo(kq, m, dv, null); k.Dung("TB bơm tự chọn không bị chê vì sai số làm tròn", TrinhBayTl.ChonBom(kq, dv).Q == 30 && !Het(Bang(kq, 2)).Contains("KHÔNG ĐỦ"));

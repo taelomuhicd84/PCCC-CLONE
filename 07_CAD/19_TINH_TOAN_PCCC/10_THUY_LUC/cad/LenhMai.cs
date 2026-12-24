@@ -201,7 +201,7 @@ namespace TKPCCC
                 if (!cho.ContainsKey(k)) { cho[k] = new List<double>(); nut[k] = n; }
                 if (!cho[k].Contains(z)) cho[k].Add(z);
             }
-            double cao = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / dq.HeSoMet;
+            double cao = PhienThuyLuc.CaoChuSoDo() / dq.HeSoMet;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 TT_XoaTheoDau(db, tr, "caodo", "1"); TT_LayerAn(db, tr, TT_LAYER_CAODO, 4);
