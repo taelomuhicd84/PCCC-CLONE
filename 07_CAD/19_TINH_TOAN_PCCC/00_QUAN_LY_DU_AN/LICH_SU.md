@@ -330,3 +330,9 @@ Một lượt review (3 góc Opus max: bộ giải; K + phiên + giao diện; c�
 - **Đóng gói**: `07_CAD\build.bat` ở cây chính khi AutoCAD đang mở (DLL cũ đang bị giữ được đổi tên). `scripts/thu_goi.ps1` (mới) GOI DAT: DLL mới hơn mọi file mã, dữ liệu trong gói y như repo, 101 ca accoreconsole chạy trên chính DLL của gói. Chép gói ra ngoài repo, bỏ mọi biến môi trường: ca MAU ra Q 155,5224 l/s, P 0,444462 MPa đúng đáp số, có thuyết minh và sơ đồ 3 bảng.
   Đủ 53 lệnh của mã nguồn. So với bản đang cài ở máy HP (16/12) chỉ mất nhóm lệnh của `20_Tinh_PCCC` (`PCCC_TT20*`, `PCCC_GAN_CAO_DO`, `PCCC_XOA_TAG_CAO_DO`): người dùng chốt bỏ khỏi plugin 18/12 (9.3 #13). Đây là bản đầu tiên cài ở máy HP có cửa sổ Tính toán của `19_`.
 - CHƯA làm: `thu_gui` (AutoCAD của người dùng đang mở); soát độc lập lần hai phần mã 16 sửa theo review.
+
+## 2026-12-24 (máy ADMIN) — ghép bản mới nhất, làm tiếp thủy lực sau đợt D
+Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` sang cây `1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC`, làm tiếp phần dở bằng nhiều agent, không gây lag máy; rà CLAUDE.md và skill theo bài Opus 5.6.
+- So hai cây: cây cũ và GitHub có đợt D (`7fd2345`, `0c41141`, `73f5d12`) và phép tính 16; cây mới trên đĩa dừng ở C4. Mã mới nhất là `origin/tinh-toan-pccc` (`a8416f6`).
+- Ghép `main` vào nhánh đó trong worktree ở ổ C, một chỗ xung đột (`19_TINH_TOAN_PCCC/CLAUDE.md`, lấy câu của `main`). Ba bộ thử nhẹ đạt, `thu_tinh_toan` 2747 ca.
+- Mở workflow `wf_279904ae-d61` (viết phần dở, soát mã 24/12, rà luật). Kết quả ghi ở mục kế khi xong.

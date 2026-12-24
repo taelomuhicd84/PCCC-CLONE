@@ -5,6 +5,23 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 
+**ĐANG LÀM (24/12, máy ADMIN): làm tiếp thủy lực, bắt đầu từ SAU đợt D.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
+- Mã mới nhất: nhánh `tinh-toan-pccc` (`a8416f6`, máy HP 24/12 08:38) có đủ đợt C, đợt D, phép tính 16 và đợt "nhận bản vẽ thật" (65 commit sau `origin/main`, trước đây chưa ghi sổ, chưa ai soát độc lập).
+  Máy ADMIN ghép `main` vào thành nhánh `tinh-toan-pccc-admin` (`a9a877c`): `thu_tinh_toan` 2747 ca đạt, `bien_dich_thu` đạt, `thu_trang` đạt. Chưa chạy `chay_thu`, `thu_mcp`, `thu_cad_tinh`.
+- Cây `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC` trên đĩa CHƯA có đợt D: `main` ở đó dừng ở C4, thiếu 96 commit của `origin/main`. Ghép vào ở bước cuối.
+- Worktree: `C:\TKPCCC_THU\wt_tl` (nhánh `tinh-toan-pccc-admin`, nơi gộp), `wt_tl_giai` (nhánh `tl-giai`), `wt_tl_tb` (nhánh `tl-trinhbay`), `wt_tl_doc` (chỉ đọc, `a9a877c`).
+- Phần dở của đợt này: các trường `VungQ`, `VungGon`, `VungChuaThu`, `HTinhMax` (`MangOng.cs`), `CauLenh` (`PhienThuyLuc.cs`) đã khai nhưng chưa nơi nào dùng. Nghĩa từng trường ghi ở chú thích của nó.
+- Đang chạy workflow `wf_279904ae-d61`: hai agent nối các trường trên (bộ giải ở `wt_tl_giai`, trình bày và lệnh ở `wt_tl_tb`), năm mảng soát mã mới có bước bác bỏ, hai agent rà CLAUDE.md và skill.
+  Chạy thử nhẹ qua cổng `C:\TKPCCC_THU\log_tl\chay.ps1` (tối đa hai lượt cùng lúc, chờ khi RAM trống dưới 2,5 GB).
+
+**VIỆC KẾ của đợt này**
+1. Lưu kết quả workflow vào `review_dot_e/`, gộp `tl-giai` và `tl-trinhbay` vào `tinh-toan-pccc-admin`, chạy ba bộ thử nhẹ.
+2. Sửa các phát hiện đã qua bước bác bỏ (CHẶN và NÊN SỬA), mỗi lỗi một ca thử.
+3. Báo cáo rà CLAUDE.md và skill cho người dùng; chỉ sửa khi người dùng đồng ý.
+4. Test tổng một lần: `thu_cad_tinh`, `chay_thu`, `thu_mcp` (phiên báo cháy cùng dùng accoreconsole: xem RAM trước khi chạy).
+5. Ghép vào `main` ở cây mới theo skill, mục "Merge nhánh". Cây đó có 10 file sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC` và `GhimPalette`), 6 file trùng file cần ghép: sao lưu `git diff` ra patch trước, không dùng stash.
+   Trước khi ghép xem lại `origin/tinh-toan-pccc`: máy HP có thể đã đẩy thêm.
+
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
 **Đang ở đâu (23/12 tối, máy HP): NGƯNG THEO LỜI NGƯỜI DÙNG, chờ người dùng thử plugin** ("chạy xong là chạy xong tính toán thuỷ lực là ngưng rồi đóng plugin cho tôi test trước nha").
