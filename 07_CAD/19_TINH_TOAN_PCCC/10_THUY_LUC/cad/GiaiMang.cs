@@ -150,19 +150,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (kb.Loi.Count > 0) { kb.Loi[0] += " (phương án (b), đầu cao nhất " + Ten(hb) + ")"; return kb; }     // không biết PB của (b) thì không lặng lẽ lấy (a)
                         KetQuaMang thua = kb;
                         if (NangHon(kb, ka)) { chon = kb; thua = ka; cb = cbB; }
-                        dongB = "(b) đầu cao nhất " + Ten(hb) + PbQ(kb);
+                        dongB = "(b) đầu cao nhất " + Ten(hb) + ": " + PbQ(kb);
                         LayQLonHon(chon, thua);
                     }
                     if (ka.Loi.Count == 0)
                     {
-                        List<string> cbC, dong = new List<string> { "(a) đầu xa nhất " + Ten(ha) + PbQ(ka), dongB }; string dongC; KetQuaMang kc = BatLoiNhat(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)), chon.TuHong, out dongC, out cbC);
+                        List<string> cbC, dong = new List<string> { "(a) đầu xa nhất " + Ten(ha) + ": " + PbQ(ka), dongB }; string dongC; KetQuaMang kc = BatLoiNhat(dsA.Take(DAU_NGANG).Concat(dsB.Take(DAU_NGANG)), chon.TuHong, out dongC, out cbC);
                         if (kc != null)
                         {
                             KetQuaMang thua = kc;
                             if (NangHon(kc, chon)) { thua = chon; chon = kc; cb = cbC; }
                             LayQLonHon(chon, thua); dong.Add(dongC);
                         }
-                        dong.Add("Chọn phương án PB lớn nhất; bơm lấy Qbom lớn nhất, PB lớn nhất [KBT:58].");
+                        dong.Add("Chọn phương án PB lớn nhất; bơm lấy Qbom lớn nhất, PB lớn nhất [KBT:58]." + (chon.VungQ == null ? "" : " Qbom lớn nhất ở vùng " + chon.VungQ.N + " đầu, đầu chủ đạo " + Ten(chon.VungQ.DauChuDao) + ": " + PbQ(chon.VungQ) + "."));
                         if (dong.Count > 3 || dsB[0] != ha) chon.PhuongAnDauChuDao.AddRange(dong);
                     }
                     foreach (string s in cb) Bao(s);
@@ -203,7 +203,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return kq;
             }
 
-            static string PbQ(KetQuaMang k) { return ": PB = " + SoVn.Viet(k.PB, 4) + " MPa, Qbom = " + SoVn.Viet(k.Qbom, 3) + " l/s"; }
+            // Qbom của CHÍNH vùng đó: LayQLonHon có thể đã ghi đè k.Qbom bằng của vùng khác
+            string PbQ(KetQuaMang k) { string nh; return "PB = " + SoVn.Viet(k.PB, 4) + " MPa, Qbom = " + SoVn.Viet(HongBom.QBomTrong(dv, k.Qct, k.Qyc, k.QVT, out nh) + dv.QNgoai, 3) + " l/s"; }
 
             // (c) đầu bất lợi nhất về thủy lực: đầu xa nhất, đầu cao nhất có thể rơi vào cụm nhánh dày (Ω nhỏ) hoặc nhánh ống to, thấp hơn vùng khác tới một nửa. Xếp mọi đầu cuối nhánh (mạng nhỏ: mọi đầu) theo
             // áp ước lượng ở nguồn, giải đủ MỌI vùng từ nặng nhất. null = không còn đầu nào ngoài (a), (b) hoặc không vùng nào giải được
@@ -222,7 +223,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 chuaThu = ds.Count - thu;
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
                 if (chuaThu > 0) Bao("Chưa tìm xong vùng bất lợi nhất: còn " + chuaThu + " trong " + ds.Count + " vùng chưa tính sau " + VungMs / 1000 + " giây. PB, Qbom, bể có thể THẤP hơn số cần, chưa dùng để chọn bơm: bấm Tính lại khi máy rảnh hoặc khoanh vùng tính bằng đa giác.");
-                if (tot != null) dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng)" + PbQ(tot);
+                if (tot != null) dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng): " + PbQ(tot);
                 return tot;
             }
 
@@ -336,6 +337,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             static void LayQLonHon(KetQuaMang chon, KetQuaMang kia)
             {
                 if (kia.Qbom <= chon.Qbom) return;
+                chon.VungQ = kia.VungQ ?? kia;
                 chon.Qbom = kia.Qbom; chon.WBe = Math.Max(chon.WBe, kia.WBe); chon.NhanhQbom = kia.NhanhQbom;
             }
 
@@ -537,7 +539,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     List<string> c; KetQuaMang r = Rieng(delegate { return TuDong(h); }, out c);
                     if (r.Loi.Count > 0) { h0 = h; cb = c; return r; }
-                    dong.Add(Ten(h) + ": PB = " + SoVn.Viet(r.PB, 4) + " MPa, Qbom = " + SoVn.Viet(r.Qbom, 3) + " l/s");
+                    dong.Add(Ten(h) + ": " + PbQ(r));
                     KetQuaMang thua = r;
                     if (tot == null || NangHon(r, tot)) { thua = tot; tot = r; h0 = h; cb = c; }
                     if (thua != null) LayQLonHon(tot, thua);
@@ -600,11 +602,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             const int CACH_MAX = 70;
 
             // PB giảm dần: 6 phương án đầu và phương án có Qbom lớn nhất (q)
-            static string Ke(List<KetQuaMang> ds, KetQuaMang q, string loai, Func<KetQuaMang, string> ten)
+            string Ke(List<KetQuaMang> ds, KetQuaMang q, string loai, Func<KetQuaMang, string> ten)
             {
                 List<string> dong = new List<string>();
                 foreach (KetQuaMang r in ds.OrderByDescending(delegate(KetQuaMang x) { return x.PB; }))
-                    if (dong.Count < 6 || ReferenceEquals(r, q)) dong.Add(ten(r) + "PB = " + SoVn.Viet(r.PB, 4) + " MPa, Qbom = " + SoVn.Viet(r.Qbom, 3) + " l/s");
+                    if (dong.Count < 6 || ReferenceEquals(r, q)) dong.Add(ten(r) + PbQ(r));
                 if (ds.Count > dong.Count) dong.Add("… " + (ds.Count - dong.Count) + " " + loai + " còn lại PB, Qbom không lớn hơn");
                 return string.Join("; ", dong);
             }
@@ -765,7 +767,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     List<string> ten = new List<string>();
                     foreach (int[] v in dsN[r]) ten.Add(tenNut(v[0]) + (v.Length == 3 ? " (bỏ khe " + tenNut(v[1]) + " – " + tenNut(v[2]) + ")" : v.Length == 2 ? " (cung phía đối xứng)" : ""));
-                    tot.PhuongAnDauChuDao.Add("Nút n = " + string.Join(", ", ten.ToArray()) + ": PB = " + SoVn.Viet(dsR[r].PB, 4) + " MPa, Qbom = " + SoVn.Viet(dsR[r].Qbom, 3) + " l/s"
+                    tot.PhuongAnDauChuDao.Add("Nút n = " + string.Join(", ", ten.ToArray()) + ": " + PbQ(dsR[r])
                         + (ReferenceEquals(dsR[r], tot) ? " — lấy PB lớn hơn (B.2.12, quy ước [KBT:22])." : ""));
                 }
                 qNho = tot.Qct;

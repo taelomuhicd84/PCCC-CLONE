@@ -96,6 +96,10 @@ public class Thu10_VungThat
         for (int i = 0; i < 4; i++) { y.Nhanh(at, -35 - 3 * i, 0, 0, 1, D4, 50); if (i < 3) { int c = y.Nut(-38 - 3 * i, 0); y.Ong(at, c, 100); at = c; } }
         dt = Dv(60, 5); dt.Hong = Hong(false); kq = GiaiMang.Giai(y.m, dt); int tuThu = GiaiMang.TuThu; GiaiMang.TuThu = 999; try { kt = GiaiMang.Giai(y.m, dt); } finally { GiaiMang.TuThu = tuThu; }
         k.Dung("vùng (c) nhiều tủ: thử đủ mọi cặp vùng × tủ", kq.Loi.Count == 0 && kq.HongThang && y.m.Nut[kq.DauChuDao].X < 0 && y.m.Nut[kq.TuHong].X < 0 && Math.Abs(kq.PB - kt.PB) < 1e-9 && Math.Abs(kq.Qbom - kt.Qbom) < 1e-9, Loi(kq) + " " + kq.PB + " / " + kt.PB + "; Q " + kq.Qbom + " / " + kt.Qbom);
+        // bơm lấy Q của vùng khác: phải chỉ ra được vùng đó, và dòng so phương án in Q của chính vùng mình
+        KetQuaMang vq = kq.VungQ; string dc = kq.PhuongAnDauChuDao.Find(delegate(string s) { return s.StartsWith("(c)"); }) ?? "";
+        k.Dung("Q bơm lấy ở vùng khác: VungQ là vùng đó, số của chính nó", vq != null && vq.VungQ == null && vq.PB < kq.PB && vq.Qbom == kq.Qbom && Math.Abs(vq.Qct + vq.QVT - vq.Qbom) < 1e-9 && kq.Qct + kq.QVT < kq.Qbom - 1, vq == null ? "null" : vq.Qct + " + " + vq.QVT + " / " + vq.Qbom + " / " + kq.Qct);
+        k.Dung("Q bơm lấy ở vùng khác: dòng (c) in Q của chính vùng (c)", dc.Contains("Qbom = " + SoVn.Viet(kq.Qct + kq.QVT, 3) + " l/s") && vq != null && Co(kq.PhuongAnDauChuDao, "Qbom lớn nhất ở vùng " + vq.N + " đầu"), string.Join(" | ", kq.PhuongAnDauChuDao.ToArray()));
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;
         kq = GiaiMang.Giai(b.m, Dv(60, 5));
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));
