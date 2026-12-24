@@ -61,6 +61,7 @@ namespace TKPCCC
         public static List<TKPCCC.TinhToan.HutKhoi.VungTd> TT_HkVungTd = new List<TKPCCC.TinhToan.HutKhoi.VungTd>();
         static List<TKPCCC.TinhToan.ThamSo> ct = TKPCCC.TinhToan.HutKhoi.ThamSoHk.TaoCongTrinh();
         public static List<TKPCCC.TinhToan.ThamSo> TT_HkCongTrinh() { return ct; }
+        public static string TT_HkTin = "";
         public static List<string> TT_HkDsHe() { return TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.DsHe(); }
         public static bool TT_HkMoHe(string ten)
         {

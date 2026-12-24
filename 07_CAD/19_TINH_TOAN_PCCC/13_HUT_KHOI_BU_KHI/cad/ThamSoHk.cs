@@ -92,7 +92,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = MAY + CHO;
                 if (t.Nguon != NguonSo.Nhap) t.GiaTri = o[1];
             }
-            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : CAU_UOC + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m), " + Hk.Chu(ts, "HK_NCX") + " co: gõ đè theo mặt cắt. " + PhienHutKhoi.CAU_EI_XA;
+            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : CAU_UOC + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m): gõ đè theo mặt cắt, soát cả ô Số co 90° ở phần đó. " + PhienHutKhoi.CAU_EI_XA;
         }
 
         static void BanKinh(ThamSo r)

@@ -32,7 +32,7 @@ namespace TKPCCC
             };
             foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m)))
             {
-                if (k.VaiTro == "HK_QUAT") { quat = k; kq.OngDung = k.So["Rong"] < kq.Tuyen.Nut[0].Rong; continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
+                if (k.VaiTro == "HK_QUAT") { quat = k; kq.OngDung = PhienHutKhoi.Tho.OngDung = k.So["Rong"] < kq.Tuyen.Nut[0].Rong; PhienHutKhoi.Tho.CoVe = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
                 foreach (List<double[]> n in k.Net)

@@ -175,7 +175,8 @@ namespace TKPCCC.TinhToan.HutKhoi
                 "Hệ số co cong, co vát (ASHRAE CR3-1, CR3-6) không kèm hiệu chỉnh Reynolds.",
                 "Chưa kể lọt khí " + (kq.QRo > 0 ? "" : "qua van đóng và ") + "qua thành ống, tổn thất hộp góp ở quạt.",
                 "Trường hợp được miễn hút khói: xem QCVN 06, D.3. Gara kín tự lái xe vào chỗ đỗ không được miễn theo đoạn a, b.",
-                "Giới hạn chịu lửa của ống, van: QCVN 06, D.9 b, c. Ống được miễn chỉ khi đủ cả ba điều kiện ở CHÚ THÍCH 4 (chiều dày thép, sprinkler trên và dưới ống, giá treo đỡ); van thì không được miễn.",
+                "Giới hạn chịu lửa của ống, van: QCVN 06, D.9 b, c. Ống được miễn khi nằm trong kênh, giếng kỹ thuật có bao che ngăn cháy với giới hạn chịu lửa tương đương (CHÚ THÍCH 1), hoặc khi đủ cả ba điều kiện ở CHÚ THÍCH 4 (chiều dày thép, sprinkler trên và dưới ống, giá treo đỡ); van thì không được miễn.",
+                "Chỗ đặt quạt: QCVN 06, D.9. Trong gian phòng riêng có kết cấu bao che chịu lửa không thấp hơn yêu cầu của ống dẫn khói đi xuyên qua nó, hoặc ngay trong gian phòng mà quạt bảo vệ; trên mái, ngoài nhà thì phải có bao che không cho người lạ tiếp cận; trên tường ngoài thì phải đáp ứng D.9 d.",
                 "Bù khí: phải thiết kế cấp không khí vào theo QCVN 06, D.14.5; bảng này chưa tính.",
                 "Vị trí xả khói: QCVN 06, D.9 d (khoảng cách tới cửa hút không khí, ô cửa, mặt đất)." });
         }

@@ -256,7 +256,7 @@ namespace TKPCCC
             double m = HeSoMet(db), cao = TT_HkCaoChu() / m;
             string ten = PhienHutKhoi.TenHe(), khoa = TT_HkKhoaBang(ten);
             bool du = kq.Dong != null && kq.Tuyen != null && kq.Tuyen.Loi.Count == 0;
-            if (du) TT_HkVeKhoi(db, tr, kq, m);                         // trước nhãn: nhãn quạt ghi cả việc ống phải quay đứng
+            if (du) { TT_HkLop(db, tr); TT_HkVeKhoi(db, tr, kq, m); }   // trước nhãn: nhãn quạt ghi cả việc ống phải quay đứng
             int[] so = TT_HkVeHinh(db, tr, du ? kq : TT_HkChiVung(), m);
             int bang = 0;
             if (du)

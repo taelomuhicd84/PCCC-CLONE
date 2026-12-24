@@ -40,6 +40,9 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<MiengHk> Mieng = new List<MiengHk>();
         public List<NhanHk> Nhan = new List<NhanHk>();
         public double[] Quat;                                           // null = chưa có
+        public string He = "";                                          // tên hệ lúc đọc bản vẽ; "" = tuyến máy đang thử, chưa vẽ
+        public bool OngDung;                                            // lần vẽ gần nhất ống ở quạt phải quay đứng; VeKhoiHk ghi
+        public string CoVe = "";                                        // cỡ ống ở quạt lần vẽ đó; "" = phiên này chưa vẽ
     }
 
     /// Nút của cây ống, kèm đoạn ống từ nút này về nút cha (phía quạt). Nút 0 = quạt, đoạn của nó = ống xả.
@@ -112,7 +115,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<ThamSo> Ts = new List<ThamSo>();                    // ô chung
         public List<string> Loi = new List<string>();                   // khác rỗng ⇒ số phía sau chưa có
         public List<string> LuuY = new List<string>();                  // lưu ý của máy lúc đi ống, vẽ; PhienHutKhoi điền khi ghi file
-        public bool OngDung;                                            // mảng tường ở quạt hẹp: hình vẽ ống quay đứng; VeKhoiHk điền
+        public bool OngDung;                                            // như ThoHk.OngDung
         public SoTinh So = new SoTinh();
         public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính, đã gồm QRo; Q đang dùng (gõ đè hoặc bằng QTinh)
         public double QRo;                                              // khí rò qua van khói đóng, người dùng nhập

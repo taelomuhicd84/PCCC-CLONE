@@ -9,7 +9,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     {
         const double THANG = 5, LECH = 2;                               // độ: dưới 5° là đi thẳng (y CotApHk); co, tê mẫu nhận lệch 2°
         const double QUA_MIENG = 100, CON_NGAN = 300, CON_DOC = 1.5, CON_BOI = 50, CON_PHAN = 0.6, VAN_CACH = 300, VAN_NUA = 100, SAI = 1; // mm, quy ước
-        const double MAU_TUONG = 50;                                    // mm: máy dò tường theo mẫu cách nhau 50, bề rộng thật có thể hơn chừng đó
+        const double MAU_TUONG = 50;                                    // mm: máy dò tường theo mẫu cách nhau 50, bề rộng thật có thể kém chừng đó
 
         /// Cần cỡ mọi đoạn (CotApHk.Tinh đã chạy). doKhoi null hoặc trả null ⇒ chân của block mẫu. Lưu ý thêm vào luuY. tuong: bề rộng mảng tường tính đều hai bên quạt, mm; 0 = không rõ.
         public static List<KhoiHk> Dung(TuyenHk t, List<ThamSo> ts, DoKhoiHk doKhoi, List<string> luuY, double tuong = 0)
@@ -164,12 +164,12 @@ namespace TKPCCC.TinhToan.HutKhoi
         static bool QuayQuat(Dictionary<string, double> so, double tuong, List<string> luuY)
         {
             double r = so["Rong"], c = so["Cao"];
-            if (!(tuong > 0) || r <= tuong + MAU_TUONG) return false;
+            if (!(tuong > 0) || r <= tuong - MAU_TUONG) return false;
             string cau = "Từ tâm quạt tới cột, ô cửa hoặc bậc thang gần nhất chỉ khoảng " + SoVn.Viet(tuong / 2000, 2) + " m, ống " + Hk.VietCo((int)r, (int)c) + " nằm ngang không lọt: ";
             if (c < r)
             {
                 so["Rong"] = c; so["Cao"] = r;
-                cau += "vẽ quay ống đứng, cạnh " + SoVn.Viet(c, 0) + " mm nằm dọc tường, cao " + SoVn.Viet(r, 0) + " mm. Khung vẽ là cỡ ống xuyên tường, không phải cỡ thân quạt; bảng chưa cộng tổn thất thêm của côn chuyển và của co khi ống quay đứng. " + (c <= tuong + MAU_TUONG ? "Không quay được thì dời quạt." : "Vẫn chưa lọt, phải dời quạt.");
+                cau += "vẽ quay ống đứng, cạnh " + SoVn.Viet(c, 0) + " mm nằm dọc tường, cao " + SoVn.Viet(r, 0) + " mm. Khung vẽ là cỡ ống xuyên tường, không phải cỡ thân quạt; bảng chưa cộng tổn thất thêm của côn chuyển và của co khi ống quay đứng. " + (c <= tuong - MAU_TUONG ? "Không quay được thì dời quạt." : "Vẫn chưa lọt, phải dời quạt.");
             }
             else cau += "phải dời quạt.";
             luuY.Add(cau);

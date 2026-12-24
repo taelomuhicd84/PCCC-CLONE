@@ -141,10 +141,12 @@ public class Thu13_PhuKien
         k.Dung("  một lưu ý: chỗ trống mỗi bên, cỡ ống, cạnh dọc tường, khung không phải thân quạt, chưa cộng côn", y.Count == 1 && y[0].Contains("khoảng 0,20 m") && y[0].Contains("không phải cỡ thân quạt") && y[0].Contains("600x300") && y[0].Contains("cạnh 300 mm nằm dọc tường") && y[0].Contains("chưa cộng tổn thất") && y[0].Contains("Không quay được thì dời quạt"), cau());
         d = hep(200, thang);
         k.Dung("  tường 0,2 m: quay rồi vẫn chưa lọt, phải dời", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 300) && y.Count == 1 && y[0].Contains("Vẫn chưa lọt, phải dời quạt"), cau());
-        foreach (double rong in new double[] { 0, 550, 2000 })
+        d = hep(600, thang);
+        k.Dung("  tường đo 600, ống 600: máy dò có thể dư 50, quay cho chắc", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 300, "Cao", 600) && y.Count == 1, In(d) + cau());
+        foreach (double rong in new double[] { 0, 650, 2000 })
         {
             d = hep(rong, thang);
-            k.Dung("  tường " + rong + " mm (0 = không rõ; máy dò hụt tới 50): để nguyên, không lưu ý", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 600, "Cao", 300) && Vai(d, "HK_CON").Count == 1 && y.Count == 0, In(d) + cau());
+            k.Dung("  tường " + rong + " mm (0 = không rõ): để nguyên, không lưu ý", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 600, "Cao", 300) && Vai(d, "HK_CON").Count == 1 && y.Count == 0, In(d) + cau());
         }
         d = hep(400, Co(Tho(q20, new double[] { 0, 0 }, chinh), 5, 0, 0, 500, 500));
         k.Dung("  ống vuông 500x500: quay không ích gì, chỉ nhắc dời", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 500, "Cao", 500) && Vai(d, "HK_CON").Count == 0 && y.Count == 1 && y[0].EndsWith("phải dời quạt."), In(d) + cau()); y.Clear();

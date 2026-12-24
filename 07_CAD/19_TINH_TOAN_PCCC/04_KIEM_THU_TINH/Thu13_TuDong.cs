@@ -313,6 +313,10 @@ public class Thu13_TuDong
         v2.TuongNgoai.Add(new double[] { 28, 10, -0.4, 27.7, 10, 28.3, 10 });
         k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, nhắc soát phía trên", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Ống xả đi ngoài tường này: tự soát cửa sổ"), cach);
         k.Chu("  bề rộng tường đều hai bên quạt: giữa mảng 0,6 m, lệch 0,2 m, ngoài mảng, tường đối diện", string.Join(" ", new double[][] { new double[] { 28, 10 }, new double[] { 28.2, 10 }, new double[] { 28.4, 10 }, new double[] { 28, 12 } }.Select(p => ChonQuatHk.Mang(he, p) == null ? "0" : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, p), p).ToString("0"))), "600 200 0 0");
+        k.Chu("  kéo quạt lệch khỏi mặt tường: 0,1 và 0,3 m vẫn tính như ở tường, 0,6 m thì thôi", string.Join(" ", new double[] { 9.9, 10.3, 10.6 }.Select(oy => (ChonQuatHk.Mang(he, new double[] { 28.1, oy }) == null ? 0 : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, new double[] { 28.1, oy }), new double[] { 28.1, oy })).ToString("0"))), "400 400 0");
+        HeTd haiTuong = new HeTd(); VungTd v3 = Vung("HÀNH LANG", 0, 0, 30, 2, 1); haiTuong.Vung.Add(v3);
+        v3.TuongNgoai.Add(new double[] { 1, 2, 0, -1, 2, 3, 2 }); v3.TuongNgoai.Add(new double[] { 0, 1.4, 0, 0, 1, 0, 1.8 });
+        k.Chu("  gần hai mảng tường: lấy mảng sát quạt, không lấy mảng dài", ChonQuatHk.RongTuong(ChonQuatHk.Mang(haiTuong, new double[] { 0.1, 1.65 }), new double[] { 0.1, 1.65 }).ToString("0"), "300");
         v2.TuongNgoai.Add(new double[] { 5, 10, 0, 4.5, 10, 5.5, 10 }); v2.TuongNgoai.Add(new double[] { 21, 10, 2, 19.5, 10, 22.5, 10 });
         k.Chu("  có mảng tường đặc: chỗ rẻ nhất trong các mảng tường, không lấy giữa khúc ranh (ô cửa)", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("né ô cửa") && !cach.Contains("hẹp") ? "" : cach), "21.00;10.00");
         k.Chu("  dời theo chỗ ống ngoặt: chỉ trong mảng tường", co(22) + " " + co(23), "22.00;10.00 21.00;10.00");
@@ -422,6 +426,8 @@ public class Thu13_TuDong
         k.Dung("  chưa có tuyến: có Q, không có H, nói rõ", chua.Q > 0 && double.IsNaN(chua.H) && chua.Co == "" && chua.KetLuan.Contains("CHƯA TÍNH"), chua.KetLuan);
         BangKq b = TongHopHk.Bang(new List<TomTatHe> { t, chua }, new List<string> { "Câu một.", "Câu hai." });
         k.Dung("  lưu ý chung của lượt: một dòng cuối, trải hết bề ngang bảng", b.Hang.Count == 3 && string.Join("|", b.Hang[2]) == "Chung|Câu một. Câu hai." && b.MucHang[2] == MucDat.ThongTin);
+        double hCu = t.H; t.H = 617.2116;
+        k.Chu("  H cần làm tròn lên như trang: gõ đúng số in ra là đạt", TongHopHk.Bang(new List<TomTatHe> { t }, new List<string>()).Hang[0][3], "617,3"); t.H = hCu;
         b = TongHopHk.Bang(new List<TomTatHe> { t, chua }, new List<string>());
         k.Dung("HK-TH bảng: mỗi hệ một dòng đủ cột, hệ chưa có cột áp là KHÔNG ĐẠT", b.Hang.Count == 2 && b.Hang.TrueForAll(delegate(string[] h) { return h.Length == b.Cot.Length; }) && b.Hang[0][2] == SoVn.Viet(t.Q, 0) && b.MucHang[0] == MucDat.CanhBao && b.MucHang[1] == MucDat.KhongDat, string.Join(" | ", b.Hang[0]));
         Dictionary<string, object> js = DocJson.Obj(DocJson.DocChuoi(TongHopHk.Json(new List<TomTatHe> { t, chua }, vung)));
