@@ -204,7 +204,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool[] tham = new bool[m.Doan.Count];
             for (int i = 0; i < m.Doan.Count; i++)
             {
-                if (tham[i] || (doanTinh != null && !doanTinh.Contains(i))) continue;
+                if (tham[i] || !net.ContainsKey(i) || (doanTinh != null && !doanTinh.Contains(i))) continue; // cạnh ảo giữa hai chỗ nước vào không có nét
                 List<int> chay = new List<int>();
                 Stack<int> st = new Stack<int>(); st.Push(i); tham[i] = true;
                 while (st.Count > 0)

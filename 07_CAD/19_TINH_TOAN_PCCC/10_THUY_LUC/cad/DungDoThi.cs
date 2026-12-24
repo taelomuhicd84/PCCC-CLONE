@@ -832,7 +832,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     int dn = 0; string nguon = "";
                     OngDungTho co = tr.KyHieu.Find(o => ChuanDn(o.Dn) > 0);
                     Match mt = Regex.Match(tr.Ten, @"DN\s*(\d{2,3})", RegexOptions.IgnoreCase);
-                    if (co != null) { dn = ChuanDn(co.Dn); nguon = co.DnGoc >= 0 ? "nhap" : "chu"; }
+                    if (co != null) { dn = ChuanDn(co.Dn); nguon = co.DnGoc >= 0 ? "nhap" : co.DnXd ? "xdata" : "chu"; }
                     else if (mt.Success && ChuanDn(int.Parse(mt.Groups[1].Value)) > 0) { dn = ChuanDn(int.Parse(mt.Groups[1].Value)); nguon = "chu"; }
                     for (int i = 0; dn == 0 && i < tr.KyHieu.Count; i++)
                     {

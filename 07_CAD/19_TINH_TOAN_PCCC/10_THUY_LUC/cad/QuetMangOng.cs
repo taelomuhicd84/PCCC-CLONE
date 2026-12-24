@@ -76,7 +76,7 @@ namespace TKPCCC
                     OngDungTho o = new OngDungTho();
                     o.Handle = e.Handle.ToString(); o.Tang = t; o.R = r; TT_HeChung(dq, t, c, out o.X, out o.Y);
                     string v; o.Ten = xd.TryGetValue("dung", out v) ? v.Trim() : "";
-                    o.Dn = TT_DnXd(xd);
+                    o.Dn = TT_DnXd(xd); o.DnXd = o.Dn > 0;
                     dq.OngDung.Add(o);
                     continue;
                 }
@@ -515,7 +515,7 @@ namespace TKPCCC
                 OngDungTho o = new OngDungTho();
                 o.Handle = br.Handle.ToString(); o.Tang = b.Tang; o.X = b.X; o.Y = b.Y; o.R = r;
                 string v; o.Ten = xd.TryGetValue("dung", out v) ? v.Trim() : "";
-                o.Dn = TT_DnXd(xd);
+                o.Dn = TT_DnXd(xd); o.DnXd = o.Dn > 0;
                 dq.OngDung.Add(o);
                 return;
             }

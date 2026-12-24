@@ -18,7 +18,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KGoc = double.NaN; public string NguonKGoc = ""; /* K, NguonK trước khi sửa tay — PhienThuyLuc.SuaK trả lại */ }
     public class HongTho { public string Handle = ""; public int Tang; public double X, Y; public int Dn; /* 0 = theo HongTl.Dn; thẻ Đoạn ống sửa được */
         public int DnGoc = -1; /* như DoanTho.DnGoc */ }
-    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public double R; /* m, bán kính ngoài của ký hiệu; 0 = không biết: ống cắt ở mép ký hiệu vẫn nối vào tâm */ public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ }
+    public class OngDungTho { public string Handle = ""; public int Tang; public double X, Y; public double R; /* m, bán kính ngoài của ký hiệu; 0 = không biết: ống cắt ở mép ký hiệu vẫn nối vào tâm */ public string Ten = ""; public int Dn, DnGoc = -1; /* như DoanTho.DnGoc */ public bool DnXd; /* Dn đọc từ XData của ký hiệu; false = theo chữ */ }
     public class ChuTho { public int Tang; public double X, Y; /* chữ DN: tâm chữ */ public double Goc = double.NaN; /* rad, hướng chữ trong hệ chung; NaN = không biết */ public string Chu = ""; public string Loai = ""; /* "dn" | "ongdung" | "k" (nhãn K) | "k_chung" (ghi chú chung); Tang −1 = ngoài khung tầng */
         public double[] Hop; /* nhãn K: hình bao chữ {x1,y1,x2,y2}, m, hệ chung; null = chỉ biết điểm chèn X, Y */ }
     /// Kiểu nét / tên block trong khung các tầng mà máy đã nhận hoặc còn ngờ: thẻ "Số quét được" hiện để người dùng nhận bằng một lần bấm (PhienThuyLuc.DatNhan) rồi quét lại.
@@ -35,7 +35,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
     public class DuLieuQuet
     {
         public List<UngVien> UngVien = new List<UngVien>();
-        public string BanVe = ""; public double HeSoMet = 1;
+        public string BanVe = ""; public double HeSoMet = 1; public string DonVi = ""; /* câu cho người đọc: "1 đơn vị bản vẽ = 1 mm (INSUNITS = 4)"; quét ghi, UI hiện */
         public List<TangQuet> Tang = new List<TangQuet>();
         public List<DoanTho> Doan = new List<DoanTho>();
         public List<DauTho> Dau = new List<DauTho>();
@@ -159,6 +159,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double SaiSoKiemCheo = double.NaN;               // |Q_CT(GGA) − Q_CT(đặc tính đóng)|/Q_CT khi kiểm chéo được (cây / B.2.12, cùng P0)
         public double PNguon, QNguon, PJ;                       // PJ: áp cuối đường ống về bơm, CHƯA cục bộ, CHƯA Z_bơm, CHƯA P_H (so với lõi TS)
         public double PDD1, PDD2, PCB, Z, PH, PB, PB_m, QVT, PVT, Qbom, WBe, VMax;
+        public KetQuaMang VungQ;                                // vùng cho Qbom lớn nhất khi KHÁC vùng cho PB lớn nhất (bơm lấy Q của vùng này); null = cùng một vùng
+        public int VungChuaThu;                                 // số vùng ứng viên chưa kịp giải: > 0 ⇒ phép kiểm KHÔNG ĐẠT, không chỉ cảnh báo
+        public double HTinhMax = double.NaN;                    // MPa: áp ở bơm dùng để tính áp lớn nhất tại đầu phun / tủ / bộ điều khiển = max(PB; H bơm chọn / 100)
         public string NhanhQbom = "";                           // "Q_CT + QVT" | "Q_yc + QHmin" (nhánh thắng của max, PB tieu-chuan N5)
         public double ApBoDieuKhien = double.NaN, ApHong = double.NaN;
         public double ApTuMax = double.NaN, ApDauMax = double.NaN;  // cận trên áp tĩnh-động ở điểm làm việc của MỌI tủ / MỌI đầu quét được (4.8)

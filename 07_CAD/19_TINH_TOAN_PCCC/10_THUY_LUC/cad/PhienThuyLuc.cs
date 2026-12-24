@@ -23,6 +23,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static DauVaoMang DauVao; public static KetQuaMang KetQua; public static MoHinh3D MoHinh;
         public static List<KetQuaMang> PhuongAn = new List<KetQuaMang>();
         public static event Action DaDoi;
+        public static string CauLenh = ""; // câu báo của lệnh CAD chạy gần nhất (đã vẽ gì, vì sao dừng): lệnh ghi rồi gọi BaoDoi, UI hiện ở dòng trạng thái
         public static List<TangQuet> TangNhap = new List<TangQuet>();
         public static bool TuHopThoai;
         // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét bản vẽ khác ⇒ xoá

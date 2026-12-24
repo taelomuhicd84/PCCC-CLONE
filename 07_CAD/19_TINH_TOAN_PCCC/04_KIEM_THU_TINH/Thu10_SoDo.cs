@@ -112,7 +112,7 @@ public class Thu10_SoDo
         DoanMang ao = new DoanMang(); ao.Id = m.Doan.Count; ao.Tu = m.NutNguon; ao.Toi = kq.DauChuDao; ao.Dn = 100; ao.L = 0.001; ao.Khoa = MangOng.KHOA_NGUON_AO; m.Doan.Add(ao); m.Nut[ao.Tu].Ke.Add(ao.Id); m.Nut[ao.Toi].Ke.Add(ao.Id);
         HinhPhang h2 = SoDoKg.Dung(m, kq, dv, pc, dz, 0.25); int sau = 0; foreach (NetPhang n in h2.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) sau++;
         k.Dung("SD cạnh KHOA_NGUON_AO không vẽ", truoc == sau && Dem(h2, "ONG_VE_BOM") == 2, truoc + " / " + sau);
-        k.Dung("SD khung 3D cũng không vẽ cạnh ảo", MoHinhThuyLuc.Tao(m, kq, 0).Net.Count == m.Doan.Count - 1);
+        k.Dung("SD khung 3D cũng không vẽ cạnh ảo", MoHinhThuyLuc.Tao(m, kq, 0).Net.Count == m.Doan.Count - 1 && MoHinhThuyLuc.Tao(m, null, 0).Net.Count == m.Doan.Count - 1);
 
         using (MemoryStream ms = new MemoryStream(VeGdi.Png(h, 1200, 1200))) using (Bitmap b = new Bitmap(ms))
         {

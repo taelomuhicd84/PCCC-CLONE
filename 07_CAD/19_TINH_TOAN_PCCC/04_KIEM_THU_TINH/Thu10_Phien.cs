@@ -199,7 +199,7 @@ public class Thu10_Phien
     {
         DuLieuQuet dq = Dq(banVe);
         dq.Doan[1].Khoa = "P2#0"; dq.Doan[3].Khoa = "P2#1";
-        foreach (OngDungTho o in dq.OngDung) o.Ten = "";
+        foreach (OngDungTho o in dq.OngDung) { o.Ten = ""; o.DnXd = true; }
         if (coTu) { HongTho t = new HongTho(); t.Handle = "T1"; t.Tang = 0; t.X = -2.5; t.Y = 0.5; dq.Hong.Add(t); }
         return dq;
     }
