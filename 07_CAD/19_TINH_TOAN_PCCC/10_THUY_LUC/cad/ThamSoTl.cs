@@ -40,6 +40,26 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const int CAO_TIA_LE = 2;
 
 
+        static readonly double[] DON_VI = { 0.001, 0.01, 0.1, 1, 0.0254, 0.3048 };
+        static readonly string[] DON_VI_TEN = { "mm", "cm", "dm", "m", "inch", "foot" };
+        public static string TenDonVi(double heSoMet) { int i = Array.FindIndex(DON_VI, x => Math.Abs(x - heSoMet) < 1e-9); return i < 0 ? "đơn vị khác" : DON_VI_TEN[i]; }
+
+        /// Khung tầng ra cỡ vô lý theo đơn vị bản vẽ (INSUNITS sai mà nền không đoán được) ⇒ câu nói đặt INSUNITS nào; "" = hợp lý. Khung null (cả bản vẽ) không xét: khổ bản vẽ hay có nét lạc.
+        public static string KhungVoLy(List<TangQuet> tang, double heSoMet)
+        {
+            foreach (TangQuet t in tang)
+            {
+                if (t.Khung == null) continue;
+                double kho = Math.Max(Math.Abs(t.Khung[2] - t.Khung[0]), Math.Abs(t.Khung[3] - t.Khung[1])), met = kho * heSoMet;
+                bool mm = met > 1000 && kho >= 5000 && kho <= 1e6, m = met < 1 && kho >= 5 && kho <= 1000;
+                if (!mm && met >= 1) continue;
+                return "khung " + t.Ten + " dài " + SoVn.VietGon(met, met < 1 ? 3 : 0) + " m theo đơn vị bản vẽ hiện tại (" + TenDonVi(heSoMet) + ")"
+                    + (mm ? ", theo mm là " + SoVn.VietGon(kho / 1000, 1) + " m: gõ INSUNITS 4 rồi quét lại"
+                        : m ? ", theo m là " + SoVn.VietGon(kho, 1) + " m: gõ INSUNITS 6 rồi quét lại" : ": chọn lại khung bao cả mặt bằng tầng");
+            }
+            return "";
+        }
+
         public static ThamSo Tim(List<ThamSo> ds, string ma)
         {
             if (ds == null) return null;

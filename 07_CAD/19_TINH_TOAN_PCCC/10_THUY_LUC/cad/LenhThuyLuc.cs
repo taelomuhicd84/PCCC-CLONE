@@ -32,10 +32,8 @@ namespace TKPCCC
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
             string banVe = doc.Name ?? "";
             DuLieuQuet cu = PhienThuyLuc.BatDauQuet(TT_CungBanVe(doc));
-            KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
+            string donVi, doiDonVi = TT_DonViQuet(doc, cu, out donVi); // trước mọi phép đổi m -> đơn vị bản vẽ: INSUNITS sai thì chiều dài ống, Stt nhân sai
             double heSo = HeSoMet(db);
-            if (db.Insunits == UnitsValue.Inches || db.Insunits == UnitsValue.Feet)
-                ed.WriteMessage("\n[TKPCCC] Cảnh báo: INSUNITS = " + db.Insunits + " — bản vẽ vẽ theo mm / m thì đặt INSUNITS 4 hoặc 6 rồi quét lại (chiều dài ống, Stt đổi theo hệ số này).");
 
             List<TangQuet> tang;
             double[] nguon = null, nguonHong = null; List<double[]> nguonThem = new List<double[]>();
@@ -64,17 +62,20 @@ namespace TKPCCC
                 foreach (TangQuet t in tang) PhienThuyLuc.TangNhap.Add(TT_ChepTang(t));
             }
 
+            string voLy = ThamSoTl.KhungVoLy(tang, heSo);
+            if (voLy != "") throw new System.Exception(voLy);
             DuLieuQuet dq;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 dq = TT_QuetMangOng(db, tr, tang, heSo);
                 tr.Commit();
             }
-            dq.BanVe = banVe;
+            dq.BanVe = banVe; dq.DonVi = donVi;
             dq.Nguon = nguon; dq.NguonThem = nguonThem; dq.NguonHong = nguonHong;
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
             if (hopThoai && cu != null && !PhienThuyLuc.GiuNguonVung(dq))
                 dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
+            if (doiDonVi != "") dq.CanhBao.Insert(0, doiDonVi);
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThuyLuc.DatMoi(dq);
             PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
@@ -83,6 +84,61 @@ namespace TKPCCC
             TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
             if (TT_MoUi("10")) return;
             TT_TinhVaIn(ed); // không có UI (accoreconsole): tính với tham số mặc định + file ghi đè
+        }
+
+        static IntPtr ttDaTraDv; // bản vẽ vừa được đặt lại đơn vị; người dùng đổi thêm lần nữa ngay sau đó là cố ý
+
+        /// Đơn vị cho lần quét này: KiemDonVi của nền, rồi so với lần quét trước (Undo trả INSUNITS về số sai mà KiemDonVi coi là người dùng gõ lại nên im).
+        /// Trả câu báo khi đơn vị đổi hoặc đáng ngờ ("" = không); donVi = câu cho thẻ Số quét được.
+        static string TT_DonViQuet(Document doc, DuLieuQuet cu, out string donVi)
+        {
+            Database db = doc.Database;
+            UnitsValue truoc = db.Insunits;
+            KiemDonVi(doc);
+            double heSo = HeSoMet(db);
+            string bao = "", nguon = "";
+            if (db.Insunits != truoc)
+            {
+                nguon = ", máy đã đổi từ " + ThamSoTl.TenDonVi(TT_HeSoCua(truoc));
+                bao = "INSUNITS của bản vẽ là " + ThamSoTl.TenDonVi(TT_HeSoCua(truoc)) + ", không khớp hình vẽ: máy đã đặt lại theo " + ThamSoTl.TenDonVi(heSo) + ". Đối chiếu chiều dài một đoạn ống trước khi dùng số.";
+            }
+            else if (cu != null && Math.Abs(heSo - cu.HeSoMet) > 1e-9)
+            {
+                UnitsValue[] xet;
+                bool nghi = truoc == UnitsValue.Inches || truoc == UnitsValue.Feet || Array.IndexOf(DV, truoc) < 0 || (daXetDv.TryGetValue(db.UnmanagedObject, out xet) && xet[1] == truoc);
+                if (nghi && ttDaTraDv != db.UnmanagedObject)
+                {
+                    bao = TT_TraDonVi(db, cu.HeSoMet) + " Đúng là vẽ theo " + ThamSoTl.TenDonVi(heSo) + " thì đặt INSUNITS lần nữa rồi quét lại.";
+                    nguon = ", máy đã đổi từ " + ThamSoTl.TenDonVi(heSo);
+                    heSo = cu.HeSoMet; ttDaTraDv = db.UnmanagedObject;
+                }
+                else
+                {
+                    bao = "Đơn vị bản vẽ đổi từ " + ThamSoTl.TenDonVi(cu.HeSoMet) + " sang " + ThamSoTl.TenDonVi(heSo) + " so với lần quét trước: chiều dài, diện tích tính theo " + ThamSoTl.TenDonVi(heSo) + ".";
+                    ttDaTraDv = IntPtr.Zero;
+                }
+            }
+            else
+            {
+                ttDaTraDv = IntPtr.Zero;
+                if (truoc == UnitsValue.Inches || truoc == UnitsValue.Feet)
+                    bao = "Bản vẽ đang theo " + ThamSoTl.TenDonVi(heSo) + ": nếu vẽ theo mm thì đặt INSUNITS 4, theo m thì đặt INSUNITS 6, rồi quét lại.";
+                else if (Array.IndexOf(DV, truoc) < 0) nguon = ", máy đoán vì bản vẽ chưa đặt đơn vị";
+            }
+            donVi = "1 đơn vị bản vẽ = " + (heSo < 0.1 ? SoVn.VietGon(heSo * 1000, 1) + " mm" : SoVn.VietGon(heSo, 4) + " m") + " (INSUNITS = " + (int)db.Insunits + nguon + ")";
+            return bao;
+        }
+
+        static double TT_HeSoCua(UnitsValue u) { int i = Array.IndexOf(DV, u); return i < 0 ? double.NaN : DV_M[i]; }
+
+        /// Đặt INSUNITS theo hệ số của lần quét trước; trả câu báo, "" = vốn đã đúng. Lệnh vẽ gọi thay KiemDonVi: hình phải cùng đơn vị với số đã quét.
+        static string TT_TraDonVi(Database db, double heSo)
+        {
+            double nay = HeSoMet(db);
+            int i = Array.FindIndex(DV_M, x => Math.Abs(x - heSo) < 1e-9);
+            if (i < 0 || Math.Abs(nay - heSo) < 1e-9) return "";
+            db.Insunits = DV[i];
+            return "Đơn vị bản vẽ đang là " + ThamSoTl.TenDonVi(nay) + ", khác lần quét trước (thường do Undo): đã đặt lại theo " + ThamSoTl.TenDonVi(heSo) + " (INSUNITS = " + (int)DV[i] + ").";
         }
 
         static void TT_TinhVaIn(Editor ed)

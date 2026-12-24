@@ -18,6 +18,23 @@ public class Thu10_KGhiChu
         GanMepChu(k);
         GanNhanVaGhiChu(k);
         GanNhieuChung(k);
+        KhungDonVi(k);
+    }
+
+    // Đơn vị bản vẽ sai mà nền không đoán ra: khung tầng dài vô lý thì dừng, nói đặt INSUNITS nào
+    static void KhungDonVi(ThuKiem k)
+    {
+        Func<double, double, string> thu = delegate(double kho, double heSo)
+        {
+            TangQuet t = new TangQuet(); t.Ten = "Tầng 1"; t.Khung = new double[] { 0, 0, kho, kho / 2 };
+            return ThamSoTl.KhungVoLy(new List<TangQuet> { t }, heSo);
+        };
+        k.Chua("DV khung 100 000 theo inch (2 540 m) ⇒ INSUNITS 4", thu(100000, 0.0254), "INSUNITS 4");
+        k.Chua("DV khung 60 theo mm (0,06 m) ⇒ INSUNITS 6", thu(60, 0.001), "INSUNITS 6");
+        k.Chua("DV khung 2 theo mm ⇒ chọn lại khung", thu(2, 0.001), "chọn lại khung");
+        k.Dung("DV khung hợp lý: mm 60 000, m 60, inch 4 000, mm 1 200 000 ⇒ quét", thu(60000, 0.001) + thu(60, 1) + thu(4000, 0.0254) + thu(1200000, 0.001) == "");
+        TangQuet ca = new TangQuet(); ca.Ten = "Tầng 1";
+        k.Chu("DV cả bản vẽ (không khung) ⇒ không xét", ThamSoTl.KhungVoLy(new List<TangQuet> { ca }, 0.0254), "");
     }
 
     static double G(double x) { return Bang7336.DoiK(x, "gpm"); }
