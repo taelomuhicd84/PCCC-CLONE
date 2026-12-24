@@ -34,6 +34,7 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
    thiếu), **Ống theo DN** (hàng Bảng B.2), **Về bơm** (đoạn không vẽ trên bản vẽ) → **Tính**.
 5. **Kết quả** (bảng NÚT / ĐOẠN / TỔNG tô màu), **3D** (xoay, zoom, nhấp nút/đoạn), **Lưu phương án** (nhiều vùng / nhóm ⇒ bơm lấy max), **Vẽ sơ đồ + bảng**
    (`PCCC_TT_SODOKG`: trục đo xiên 2D + 3 bảng Table tại điểm chọn), **Thuyết minh** (HTML in ra PDF).
+6. **Dòng trạng thái** (dưới hàng nút) nói lệnh vừa chạy trên bản vẽ đã làm gì; nền cam = lệnh chưa làm xong (đã huỷ, thiếu điều kiện hoặc lỗi), kèm lý do, số liệu cũ giữ nguyên. Làm việc khác thì câu đó hết hiện.
 
 **Quy ước bản vẽ (plugin đọc được):**
 - **Ống**: layer `PCCC_ONG_DN<xx>` (DN lấy từ tên layer) hoặc đúng `PCCC_ONG`; layer khác thì tên phải có một TỪ TRỌN ONG / PIPE / SPRINKLER / SPK (khoá `quet.layer_ong_co` trong JSON).
@@ -368,6 +369,8 @@ Dòng "hút" kiểm v ≤ 2,8 m/s. PJ = áp sau dòng cuối.
 ### Bước 11 — Lưu lượng bơm (B.3.8 + QBmin)
 `Qbom = max(Q_CT + QVT; Q_yc + QH,min) + Q_them + Q_ng` (l/s) — B.3.8 "Q = QCCTĐ + QTN" `[C40]`; quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25];
 Q_them = H.2.3 `[C66]`. Nhiều phương án ⇒ bơm lấy max Qbom, max PB [KBT:58].
+Vùng cần lưu lượng lớn nhất có thể KHÁC vùng cần cột áp lớn nhất (vùng gần nguồn nhiều nước hơn, vùng xa đòi áp cao hơn). Khi đó bước "Lưu lượng bơm", bảng chọn bơm và bảng bể thay số của vùng cho
+lưu lượng và ghi rõ hai vùng (số đầu, Stt, Q_CT của mỗi vùng); bảng thủy lực, sơ đồ và cột áp vẫn là của vùng cho cột áp.
 
 **Q_ng chỉ tính khi công trình THUỘC DIỆN** cấp nước chữa cháy ngoài nhà (người dùng chốt 18/12, 9.3 #12, #17): đối tượng theo Phụ lục C `[C81]`, Bảng C.1 `[C83]`; nhà ngoài bảng ⇒
 không thuộc diện; được miễn khi trụ cấp nước / bến lấy nước trong bán kính 400 m đủ lưu lượng `[C82]`.
@@ -384,8 +387,10 @@ tính hay không, bể trữ mấy giờ, và nhắc cột áp tuyến ngoài nh
 H.2.9 `[C73]`; t_ng = 3 h, ngoại lệ tự nhập — H.1.3.3 `[C60]`, `[C85]`). Chỉ có họng (không sprinkler): t = 1 h (H.2.9). Bể coi như chỉ trữ nước chữa cháy (mục 8).
 
 ### Bước 12b — Áp lớn nhất ở điểm làm việc (cận trên)
-Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = PB + PH − (z_e − z_B)/100` (bỏ mọi tổn thất ⇒ cận trên, thiên an toàn). So 1 MPa (đầu, K6b — 5.1.4 `[C2]`), 0,4 MPa
-(tủ chung mạch, K10 — 5.2.23 `[C4]`), 0,45 MPa (mọi tủ, K17 — H.2.6 câu cuối `[C72]`). Áp bộ điều khiển (K8, B.3.14 `[C45b]`): "Tại trạm bơm" ⇒ PB + PH; "Tại điểm nguồn" ⇒ P_nguồn.
+Với MỌI tủ / MỌI đầu quét được nối nguồn: `P_max(e) = P_bơm + PH − (z_e − z_B)/100`, `P_bơm = max(PB; H bơm chọn/100)` (bỏ mọi tổn thất ⇒ cận trên, thiên an toàn). So 1 MPa (đầu, K6b — 5.1.4 `[C2]`), 0,4 MPa
+(tủ chung mạch, K10 — 5.2.23 `[C4]`), 0,45 MPa (mọi tủ, K17 — H.2.6 câu cuối `[C72]`). Áp bộ điều khiển (K8, B.3.14 `[C45b]`): "Tại trạm bơm" ⇒ P_bơm + PH; "Tại điểm nguồn" ⇒ áp tại nguồn.
+H bơm chọn = số nhập ở thẻ Tham số (`TL_BOM_H`), để trống thì là số plugin chọn ghi hồ sơ (PB làm tròn lên bội 5 m). Bơm lắp thật có H lớn hơn PB nên áp trong ống cũng lớn hơn: K6b, K8, K10, K17
+tính theo H đó và ghi "theo H bơm chọn". PB và áp tại họng bất lợi không đổi.
 Đây là áp ĐỘNG ở lưu lượng tính toán, KHÔNG phải áp thủy tĩnh tại Q = 0 của H.2.6 (cần đường đặc tính bơm — không làm).
 
 ### Bước 13 — Chế độ tính nhanh (thuật toán Excel mẫu, lõi web F1–F19)
@@ -426,6 +431,8 @@ Bảng đầy đủ kèm hàm mã: `02_LUAT_TINH/LUAT.md`. Ngưỡng số đọc
 | K17 Áp giữa van và đầu nối họng (P_max mọi tủ) | ≤ 0,45 MPa | H.2.6 câu cuối `[C72]` | CẢNH BÁO "giải pháp giảm áp lực dư" |
 | K18 Nước chữa cháy ngoài nhà (chỉ hiện khi thuộc diện hoặc đã nhập Q_ng) | không có mức "đạt": luôn phải xem. Ghi Q_ng cộng hay KHÔNG cộng vào Q bơm; thuộc diện mà Q_ng = 0; bể trữ mấy giờ so với H.1.3.3; cột áp tuyến ngoài nhà chưa tính | 2.3.1 `[C81]`, 2.3.2 `[C82]`, H.1.3.3 `[C60]`, `[C85]`, H.1.5.3 `[C84]` | CẢNH BÁO |
 | K19 ½ Q mỗi nửa vòng so với giải mạng (chỉ khi đang dùng cách ½ Q và mạng sprinkler hoặc mạch họng riêng có vòng). Áp sau bơm = PB + P_H, giải mạng lấy số lớn nhất qua mọi tủ; Q_CT so ở tủ đã chọn | áp sau bơm và Q_CT không thấp hơn giải mạng quá 1 %; áp sau bơm không cao hơn quá 1,5 lần | ½ Q: người dùng chốt 18/12 [KBT:22]; hai ngưỡng: quy ước plugin | CẢNH BÁO "chọn Giải mạng mọi trường hợp"; giải mạng không ra ⇒ THÔNG TIN |
+| K20 Đối chiếu vùng gọn (chỉ hiện khi có vùng gọn đòi nhiều hơn). Vùng gọn = các đầu gần nhau nhất quanh một đầu, đo khoảng cách thẳng trên mặt bằng, cùng tầng, đủ S và đủ Q_yc | vùng gọn không đòi PB hoặc Qbom lớn hơn vùng lấy theo C07 | cách lấy vùng C07 [KBT:23, 60]; vùng gọn: quy ước plugin, không phải điều khoản | CẢNH BÁO, chỉ để đối chiếu: PB, Qbom của bơm giữ theo vùng C07 |
+| K21 So đủ các vùng tính (chỉ hiện khi còn vùng chưa có kết quả: hết giới hạn số vùng hoặc thời gian, hoặc vùng đó tính lỗi) | mọi vùng có thể bất lợi nhất đều đã tính và so | bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn: quy ước plugin | KHÔNG ĐẠT: PB, Qbom có thể chưa phải lớn nhất |
 
 **Lưu ý:** K6b, K6c, K10, K17 là CẬN TRÊN ở điểm làm việc (áp động tại lưu lượng tính toán, bỏ mọi tổn thất) — KHÔNG phải áp thủy tĩnh H.2.6 (0,45 / 0,6 MPa tại Q = 0, cần đường
 đặc tính bơm). **Lỗi chặn** (không ra số): i / Q / S / t không hợp lệ (nhóm thiếu, ngoài bảng); không có nguồn; vùng không có đầu; đầu vùng không nối nguồn; đoạn trong phần
@@ -447,6 +454,9 @@ tính thiếu DN; DN không có ở cả hai loại Bảng B.2 / không có tron
   - Q_CT < Q_yc ⇒ kiểm K đầu phun (catalogue), tăng q1 / áp đầu chủ đạo hoặc thêm đầu; tăng DN đường chính KHÔNG làm tăng lưu lượng [KBT:39].
   - PB > 1 MPa hoặc áp bộ điều khiển > 1 MPa ⇒ giảm áp, chia vùng, tăng DN đường về bơm.
   - Đoạn thiếu DN ⇒ thẻ Đoạn ống hoặc `PCCC_TT_GAN` Dn; đầu lẻ ⇒ kiểm vị trí đầu / TL_DS_DAU; phần mạng rời, tủ họng không nối nguồn ⇒ nối ống hoặc ống đứng (`PCCC_TT_ONGDUNG`).
+  - K21 còn vùng chưa so ⇒ nút **Vùng…**, khoanh vùng bất lợi nhất (xa nguồn nhất, cao nhất) bằng đa giác, Tính lại; nghi nhiều chỗ thì lưu mỗi vùng một phương án, bơm lấy số lớn nhất.
+  - K20 vùng gọn đòi nhiều hơn ⇒ không bắt buộc sửa; muốn thiên an toàn thì khoanh đúng các đầu đó bằng đa giác rồi Tính lại, hoặc chọn bơm có Q, H không nhỏ hơn số của vùng gọn.
+  - K6b, K8, K10, K17 ghi "theo H bơm chọn" ⇒ xem lại H bơm trước: chọn H sát PB hơn thì áp giảm theo.
   - Họng > 0,4 MPa (chung) / > 0,45 MPa ⇒ van giảm áp tại tủ hoặc tách mạch họng.
 
 ## 7. Ví dụ tính tay (dùng làm ca thử)

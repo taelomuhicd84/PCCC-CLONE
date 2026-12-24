@@ -14,7 +14,7 @@ namespace TKPCCC
     public partial class Lenh
     {
         [CommandMethod("PCCC_TT_SODOBOM")]
-        public void TT_LenhSoDoBom() { Chay(TT_SoDoBom); }
+        public void TT_LenhSoDoBom() { TT_ChayTl("PCCC_TT_SODOBOM", TT_SoDoBom); }
 
         static void TT_SoDoBom()
         {
@@ -23,7 +23,7 @@ namespace TKPCCC
             Editor ed = doc.Editor; Database db = doc.Database;
             KetQuaMang kq = PhienThuyLuc.KetQua;
             if (kq == null || kq.Loi.Count > 0 || PhienThuyLuc.DauVao == null || PhienThuyLuc.Mang == null)
-            { ed.WriteMessage("\n[TKPCCC] Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
+            { TT_BaoTl(ed, "Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
             SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, kq, PhienThuyLuc.DauVao);
             HinhBom h = HinhBom.Tao(sl);
             bool enter;
@@ -89,6 +89,7 @@ namespace TKPCCC
             }
             TT_In(ed, "SODOBOM", "ve=" + ve + " xoa=" + xoa + " ra=" + sl.Ra.Count + " dn_hut=" + sl.DnHut + " dn_day=" + sl.DnDay + " dn_gop=" + sl.DnGop
                 + " q=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.Q, 2) + " h=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.H, 2) + " be=" + TKPCCC.TinhToan.SoVn.Inv(sl.Bom.VBe, 2));
+            PhienThuyLuc.XongLenh("Đã vẽ sơ đồ nguyên lý bơm và bảng bơm chữa cháy" + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
         }
     }
 }

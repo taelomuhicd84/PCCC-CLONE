@@ -23,7 +23,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static DauVaoMang DauVao; public static KetQuaMang KetQua; public static MoHinh3D MoHinh;
         public static List<KetQuaMang> PhuongAn = new List<KetQuaMang>();
         public static event Action DaDoi;
-        public static string CauLenh = ""; // câu báo của lệnh CAD chạy gần nhất (đã vẽ gì, vì sao dừng): lệnh ghi rồi gọi BaoDoi, UI hiện ở dòng trạng thái
+        public static string CauLenh = ""; // câu báo của lệnh CAD chạy gần nhất (đã vẽ gì, vì sao dừng): lệnh ghi rồi gọi BaoDoi, UI hiện ở dòng trạng thái. Phiên đổi vì việc khác ⇒ xoá
+        public static bool LenhXong;       // lệnh gần nhất làm xong việc; false = người dùng huỷ, thiếu điều kiện hoặc dừng vì lỗi (CauLenh nói vì sao)
         public static List<TangQuet> TangNhap = new List<TangQuet>();
         public static bool TuHopThoai;
         // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét bản vẽ khác ⇒ xoá
@@ -36,14 +37,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static List<string> _canhBaoGhiDe = new List<string>(); // của lần GhiDe gần nhất ⇒ Tinh chép vào DauVao.CanhBaoVao
         const string FILE_TRI_THUC = "10_THUY_LUC.md";
 
-        static void PhatDoi()
+        static void PhatDoi() { CauLenh = ""; BaoDoi(); }
+
+        /// Báo UI làm mới mà giữ CauLenh (lệnh CAD vừa ghi).
+        internal static void BaoDoi()
         {
             Action h = DaDoi;
             if (h != null) h();
         }
 
-        /// Báo UI làm mới sau khi lệnh CAD sửa thẳng TangNhap (PCCC_TT_TANG).
-        internal static void BaoDoi() { PhatDoi(); }
+        /// Chạy việc của một lệnh PCCC_TT_* thủy lực. Việc gọi XongLenh khi xong, ghi CauLenh khi dừng giữa chừng; ném ngoại lệ (huỷ, lỗi) ⇒ câu báo lấy lời của ngoại lệ
+        /// rồi ném tiếp cho Lenh.Chay in ra dòng lệnh. Kết thúc cách nào cũng báo UI.
+        internal static void ChayLenh(string lenh, Action viec)
+        {
+            CauLenh = ""; LenhXong = false;
+            try { viec(); }
+            catch (Exception ex) { LenhXong = false; CauLenh = lenh + ": " + ex.Message.TrimEnd('.') + "."; throw; }
+            finally { BaoDoi(); }
+        }
+
+        /// Lệnh xong: câu chính đứng trước các lưu ý việc đã ghi vào CauLenh.
+        internal static void XongLenh(string cau) { CauLenh = (cau + " " + CauLenh).Trim(); LenhXong = true; }
 
         // ---------------- quét / dựng ----------------
 
@@ -573,6 +587,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             So(s, "q1", k.Q1); So(s, "p1", k.P1); So(s, "stt", k.Stt); So(s, "qyc", k.Qyc); So(s, "qct", k.Qct);
             So(s, "pnguon", k.PNguon); So(s, "pj", k.PJ); So(s, "pb", k.PB); So(s, "pb_m", k.PB_m); So(s, "qbom", k.Qbom);
             So(s, "be", k.WBe); So(s, "vmax", k.VMax); So(s, "ap_hong", k.ApHong);
+            So(s, "h_tinh_max", k.HTinhMax);
+            s.Append(",\"vung_chua_thu\":").Append(k.VungChuaThu);
+            VungJson(s, "vung_q", k.VungQ); VungJson(s, "vung_gon", k.VungGon);
             s.Append(",\"so_khoi_vong\":").Append(k.SoKhoiVong);
             // khối vòng đã quy (mục 4.3b): n, x theo nhãn nút (như chu_dao), loại 0 vòng đơn | 1 khối nhiều vòng | 2 x giữa vùng; px1/px2 áp cuối hai nửa (null khi loại 2)
             s.Append(",\"khoi\":[");
@@ -597,6 +614,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             s.Append(",\"ket_luan\":\"").Append(kl).Append("\"}");
             return s.ToString();
+        }
+
+        // vùng của phương án khác (VungQ, VungGon): null = không có
+        static void VungJson(StringBuilder s, string khoa, KetQuaMang v)
+        {
+            s.Append(",\"").Append(khoa).Append("\":");
+            if (v == null) { s.Append("null"); return; }
+            s.Append("{\"hoat_dong\":").Append(v.N);
+            So(s, "stt", v.Stt); So(s, "qct", v.Qct); So(s, "pb", v.PB); So(s, "qbom", v.Qbom);
+            s.Append('}');
         }
 
         static string NhanNut(int v) { return Mang != null && v >= 0 && v < Mang.Nut.Count ? Mang.Nut[v].Nhan : ""; }
