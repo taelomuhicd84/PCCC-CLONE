@@ -217,7 +217,7 @@ namespace TKPCCC.TinhToan
                 new string[] { "chưa có cao độ tim ống — tạm lấy 0 m (nhập ở thẻ Tầng).", "chưa có cao độ tim ống — tạm lấy 0 m." },
                 new string[] { "1 MPa = 100 m ở cả hai chế độ (người dùng chốt 18/12); lõi web dùng 101,972 ⇒ số mét lệch web ≈ 2 %.", "1 MPa = 100 m ở cả hai chế độ" },
                 new string[] { "chỉ giải đủ 120 vùng trong 269 đầu (giới hạn 120 vùng, 3 giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.", "chỉ giải đủ 120 vùng trong 269 đầu" },
-                new string[] { "sai số 1.03E-015", "sai số ≈ 0" }, new string[] { "Đa giác tự bấm", "Đa giác tự bấm" } };
+                new string[] { "sai số 1.03E-015", "sai số ≈ 0" }, new string[] { "sai số 0.00E+000", "sai số ≈ 0" }, new string[] { "mục 4.8", "" }, new string[] { "TCVN 4513:1988 mục 6.19", "TCVN 4513:1988 mục 6.19" }, new string[] { "Đa giác tự bấm", "Đa giác tự bấm" } };
             foreach (string[] c in ca) k.Chu("K-LOC " + c[0], ThuyetMinhHtml.Loc(c[0]), c[1]);
         }
 
@@ -241,6 +241,7 @@ namespace TKPCCC.TinhToan
             k.Chua("K-HS không đếm phép Thông tin", h, "2 phép kiểm: 1 không đạt, 1 cảnh báo.");
             k.Chua("K-HS câu chốt bể kèm đơn vị, không kèm căn cứ", h, "<li>bể nước chữa cháy: 140 m³</li>");
             k.Dung("K-HS khung thông tin, ba ô ký, không có Chế độ", h.Contains("Chủ đầu tư: ") && h.Contains("Đơn vị thiết kế: ") && h.Contains("Người kiểm tra") && h.Contains("Chủ trì thiết kế") && !h.Contains("Chế độ:") && !h.Contains("TKPCCC"));
+            k.Dung("K-HS sơ đồ nằm trang A3 ngang riêng", h.Contains("@page a3{size:A3 landscape") && h.Contains("<div class=\"a3\"><h2 id=\"so-do\">"));
             k.Dung("K-HS nhóm bước đánh số một lần", h.Contains("<h3>6. Bơm</h3>"));
             k.Dung("K-HS căn cứ: chỉ điều được dẫn, không đường dẫn, không quy ước nội bộ", h.Contains("có dẫn") && h.Contains("chú thích có dẫn") && !h.Contains("số điều dài hơn") && !h.Contains("chú thích không dẫn") && !h.Contains("nội bộ") && !h.Contains("01_TRI") && !h.Contains("9. Căn cứ"));
         }

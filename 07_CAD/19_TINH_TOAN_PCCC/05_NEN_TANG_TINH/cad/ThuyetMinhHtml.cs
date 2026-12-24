@@ -60,8 +60,8 @@ namespace TKPCCC.TinhToan
             Bo(@" *\((TL|TS|AQ)_[A-Z0-9_]+( *[,/] *(TL|TS|AQ)_[A-Z0-9_]+)*\)", ""), Bo(@"\b(TL|TS)_K_DV\b", "đơn vị K"), Bo(@" *\(giới hạn \d+ vùng[^)]*\)", ""),
             Bo(@"[,;]? *chờ người dùng chốt", ""), Bo(@"\b(quy tắc|quy ước|thói quen)( của)? người dùng( đã)?( chốt)?( \d+/\d+)?", "quy ước tính"),
             Bo(@"\bquy ước plugin( theo hồ sơ mẫu của người dùng)?", "quy ước tính"), Bo(@" *\(C07\)", " (tập huấn C07)"), Bo(@"\bngười dùng( đã)? chốt( \d+/\d+)?", ""),
-            Bo(@" *(của |do )?(người dùng|plugin)\b", ""), Bo(@"\d[.,]\d+E-\d+", "≈ 0") };
-        static readonly Regex R_NGHI = new Regex(@"KBT:|CHƯA CÓ NGUYÊN|người dùng|plugin|handle |\.md|\.json|KE_HOACH|\(#|C07|\dE-\d|giới hạn \d+ vùng|(TL|TS|AQ|PCCC)_|\bthẻ |\bbấm|\bnút Nguồn|khoanh vùng|tính lại|quét lại|chọn lại|nhập tay|rồi nhập|\bweb\b", IC);
+            Bo(@" *(của |do )?(người dùng|plugin)\b", ""), Bo(@"^mục \d\.\d+$", ""), Bo(@"\d[.,]\d+E-\d+|0[.,]0+E\+0+", "≈ 0") };
+        static readonly Regex R_NGHI = new Regex(@"KBT:|CHƯA CÓ NGUYÊN|người dùng|plugin|handle |\.md|\.json|KE_HOACH|\(#|C07|\dE[-+]\d|^mục \d\.|giới hạn \d+ vùng|(TL|TS|AQ|PCCC)_|\bthẻ |\bbấm|\bnút Nguồn|khoanh vùng|tính lại|quét lại|chọn lại|nhập tay|rồi nhập|\bweb\b", IC);
         static readonly Regex R_THAO_TAC = new Regex(@"\b(ở|mở) thẻ |(?<!tự )\bbấm\b(?! *điểm)|\bnút Nguồn|\bkhoanh vùng|\btính lại\b|\bquét lại\b|\bchọn lại\b|\bnhập tay\b|\brồi nhập\b|\bweb\b|PCCC_[A-Z]", IC);
         static readonly KeyValuePair<Regex, string>[] DON = { Bo(@"\( *[,;—]? *\)", ""), Bo(@"\( *[,;—] *", "("), Bo(@" *[,;—]+ *\)", ")"), Bo(@"([,;])( *[,;])+", "$1"), Bo(@" *—(?=[,;:])", ""), Bo(@" *[,;:—]+ *(?=\n|$)", ""), Bo(@"(?<=\n|^) *[,;:—] *", ""), Bo(@" +(?=[ .,;)])", "") };
         static KeyValuePair<Regex, string> Bo(string mau, string thay) { return new KeyValuePair<Regex, string>(new Regex(mau, IC), thay); }
@@ -88,7 +88,8 @@ namespace TKPCCC.TinhToan
             return Thay(Thay(h.ToString(), BO), DON).Trim();
         }
 
-        const string CSS_HO_SO = ".dien span{display:inline-block;min-width:75%;border-bottom:1px dotted #555}table.ho-so{width:100%}.ho-so th,.ho-so td{text-align:center;vertical-align:middle}.ho-so td.trai{text-align:left}.ky,.ky td{border:none;text-align:center;page-break-inside:avoid}.ky{width:100%;margin-top:12px}.ky td{width:33%;height:32mm;vertical-align:top}tr.dat td{background:none;color:#111}";
+        const string CSS_HO_SO = ".dien span{display:inline-block;min-width:75%;border-bottom:1px dotted #555}table.ho-so{width:100%}.ho-so th,.ho-so td{text-align:center;vertical-align:middle}.ho-so td.trai{text-align:left}.ky,.ky td{border:none;text-align:center;page-break-inside:avoid}.ky{width:100%;margin-top:12px}.ky td{width:33%;height:32mm;vertical-align:top}tr.dat td{background:none;color:#111}"
+            + "#so-lieu-vao+table td:nth-child(5){white-space:nowrap}@page a3{size:A3 landscape;margin:10mm}@media print{.a3{page:a3}.a3 img{display:block;margin:0 auto;width:auto;max-width:100%;max-height:245mm}}"; // chữ DN trên sơ đồ in khổ A4 đứng không đọc được
 
         static void VietSoLieu(StringBuilder h, SoTinh so, string so_, bool hoSo)
         {
@@ -117,11 +118,12 @@ namespace TKPCCC.TinhToan
 
         static void VietSoDo(StringBuilder h, SoTinh so, string so_, bool hoSo)
         {
-            h.Append("<h2 id=\"so-do\">" + so_ + (hoSo ? "SƠ ĐỒ KHÔNG GIAN" : "Sơ đồ") + "</h2>\n");
+            h.Append(hoSo ? "<div class=\"a3\">" : "").Append("<h2 id=\"so-do\">" + so_ + (hoSo ? "SƠ ĐỒ KHÔNG GIAN" : "Sơ đồ") + "</h2>\n");
             if (so.AnhPng != null && so.AnhPng.Length > 0)
                 h.Append("<p><img alt=\"sơ đồ\" src=\"data:image/png;base64,").Append(Convert.ToBase64String(so.AnhPng)).Append("\"></p>\n");
             else h.Append("<p>(không có sơ đồ)</p>\n");
             if (!string.IsNullOrEmpty(so.ChuThichAnh)) h.Append("<p class=\"nho\">").Append(Dong(so.ChuThichAnh)).Append("</p>\n");
+            if (hoSo) h.Append("</div>\n");
         }
 
         static void VietBuoc(StringBuilder h, SoTinh so, string so_, bool hoSo)
