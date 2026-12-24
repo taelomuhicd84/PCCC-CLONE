@@ -96,7 +96,8 @@ namespace TKPCCC.TinhToan
 
     // ===== Hình phẳng đã dàn xong: CAD và ảnh PNG cùng vẽ từ đây nên luôn giống nhau. Toạ độ m, v hướng lên. =====
     public class LopPhang { public short Mau = 7; public int Net; /* 1/100 mm; 0 = mặc định */ public bool Dut; }
-    public class NetPhang { public List<double[]> Dinh = new List<double[]>(); /* {u, v, bulge} */ public bool Kin; public string Lop = ""; }
+    public class NetPhang { public List<double[]> Dinh = new List<double[]>(); /* {u, v, bulge} */ public bool Kin, To; /* To: tô đặc */ public double Day; /* bề rộng nét, đơn vị của hình; 0 = nét mảnh theo LopPhang.Net */ public string Lop = ""; }
+    public class KhoiPhang { public string Ten = "", Lop = ""; /* Ten: khoá KyHieuSd */ public double U, V, TiLe = 1, Goc; /* rad */ public bool Lat; /* lật trái–phải trước khi quay */ }
     public class ChuPhang { public double U, V, Cao, Goc; /* V: giữa chiều cao chữ hoa; Goc rad */ public int Can; /* -1 trái, 0 giữa, 1 phải */ public string Chu = "", Lop = ""; }
 
     public class HinhPhang
@@ -104,6 +105,7 @@ namespace TKPCCC.TinhToan
         public Dictionary<string, LopPhang> Lop = new Dictionary<string, LopPhang>(); // khoá = TÊN LAYER ĐỦ
         public List<NetPhang> Net = new List<NetPhang>();
         public List<ChuPhang> Chu = new List<ChuPhang>();
+        public List<KhoiPhang> Khoi = new List<KhoiPhang>();
 
         /// Bề rộng chữ Arial theo cao chữ hoa (ước lượng đủ để dàn trang).
         public static double RongChu(string chu, double cao)
@@ -117,7 +119,12 @@ namespace TKPCCC.TinhToan
         public double[] Hop()
         {
             double[] h = { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
-            foreach (NetPhang n in Net) foreach (double[] d in n.Dinh) Gop(h, d[0], d[1], 0);
+            foreach (NetPhang n in Net) foreach (double[] d in n.Dinh) Gop(h, d[0], d[1], n.Day / 2);
+            foreach (KhoiPhang k in Khoi)
+            {
+                double[] b = KyHieuSd.Lay(k.Ten).Hop;
+                for (int i = 0; i < 4; i++) { double[] p = KyHieuSd.Dat(k, b[i % 2 == 0 ? 0 : 2], b[i < 2 ? 1 : 3]); Gop(h, p[0], p[1], 0); }
+            }
             foreach (ChuPhang t in Chu)
             {
                 double w = RongChu(t.Chu, t.Cao), c = Math.Cos(t.Goc), s = Math.Sin(t.Goc), a = -(t.Can + 1) * w / 2;
@@ -136,6 +143,10 @@ namespace TKPCCC.TinhToan
     {
         public double[] M = new double[9]; // hàng 0: u, hàng 1: v, hàng 2: độ sâu (lớn = xa người xem)
         public double TiLe = 1, DichU, DichV; // áp SAU chiếu
+        public double Goc;                    // rad: xoay mặt bằng TRƯỚC khi chiếu — hướng trên mặt bằng của trục x' trên hình; 0 = trục x
+
+        /// Toạ độ mặt bằng ⇒ toạ độ đã xoay (x', y').
+        public void Quay(double x, double y, out double xq, out double yq) { double c = Math.Cos(Goc), s = Math.Sin(Goc); xq = x * c + y * s; yq = y * c - x * s; }
 
         /// Trục đo xiên: u = x + k·y·cos α; v = z + k·y·sin α; sâu = y.
         public static PhepChieu TrucDoXien(double gocDo, double heSoY)
@@ -168,10 +179,11 @@ namespace TKPCCC.TinhToan
         /// Đã nhân TiLe + cộng Dich.
         public void Chieu(double x, double y, double z, out double u, out double v)
         {
+            if (Goc != 0) Quay(x, y, out x, out y);
             u = (M[0] * x + M[1] * y + M[2] * z) * TiLe + DichU;
             v = (M[3] * x + M[4] * y + M[5] * z) * TiLe + DichV;
         }
 
-        public double DoSau(double x, double y, double z) { return M[6] * x + M[7] * y + M[8] * z; }
+        public double DoSau(double x, double y, double z) { if (Goc != 0) Quay(x, y, out x, out y); return M[6] * x + M[7] * y + M[8] * z; }
     }
 }

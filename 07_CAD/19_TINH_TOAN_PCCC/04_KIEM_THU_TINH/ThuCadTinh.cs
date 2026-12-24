@@ -3,7 +3,9 @@
 // Ca phụ: HOPTHOAI (thay nút Quét của hộp thoại), TRANGTHAI (in cờ phiên), KIEMSODO (đếm entity sơ đồ + x nhỏ nhất),
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
+// SD2 (hai tầng đều có đầu phun: ca A thêm tủ; tầng 2 như TT1, ống chính DN65; không file ghi đè), LUUPA (lưu phương án từ kết quả đang có),
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
+// MAUKHOI (block + layer của người dùng để PCCC_MAUSODO chọn, thêm vào bản vẽ đang có), KIEMMAU (ký hiệu van, layer của sơ đồ bơm vừa vẽ), MAUCU (file mẫu do bản plugin trước dựng),
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
@@ -66,6 +68,7 @@ namespace TKPCCC.ThuTinh
                     return;
                 }
                 if (ca == "NDKHONG") { PhienThuyLuc.DatNhan("K:ZZ_DAU", "khong"); return; }
+                if (ca == "LUUPA") { PhienThuyLuc.LuuPhuongAn(""); return; }
                 if (ca == "NDIN") { InNhanDang(ed); return; }
                 if (ca == "TRANGTHAI")
                 {
@@ -83,6 +86,9 @@ namespace TKPCCC.ThuTinh
                 db = doc.Database;
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
+                if (ca == "MAUKHOI") { MauKhoi(); return; }
+                if (ca == "KIEMMAU") { KiemMau(ed); return; }
+                if (ca == "MAUCU") { MauCu(ed); return; }
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
                 if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO" || ca == "HKHAMM" || ca.StartsWith("HKRONG") || ca == "HKPHONG" || ca == "HKLA" || ca == "HKTRA" || ca == "HKCU") { SuaHk(ed, ca); return; }
                 if (ca == "HKTHAY") { ThayCoHk(ed, "HK_CO", "CO_CUA_TOI"); return; }
@@ -127,6 +133,7 @@ namespace TKPCCC.ThuTinh
                         case "C": CaC(); break;
                         case "C2": zDau = "0"; CaC(); break;
                         case "D": CaD(); break;
+                        case "SD2": Environment.SetEnvironmentVariable(PhienThuyLuc.BIEN_THAM_SO, null); CaA(); ChenKhoi("HVT_TU", 5500, 500); foreach (int h in new int[] { -1, 1 }) Chuoi(100000, 0, 0, h, new double[] { 1500, 3000 }, new int[] { 25, 25 }); Ong(100000, 0, 110000, 0, 65); OngDung(110000, 0, "OD1", 65); OngDung(0, 0, "OD1", 65); break;
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
                         case "ND": CaNd(); break;
@@ -559,6 +566,96 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.TangNhap[1].CaoSan = 3.6; PhienThuyLuc.TangNhap[1].CaoOng = 0;
             PhienThuyLuc.TuHopThoai = true;
             ed.WriteMessage("\n[THU] HOPTHOAI ok");
+        }
+
+        // Block + layer "của người dùng" cho PCCC_MAUSODO, thêm vào bản vẽ đang có: block ZZ_VAN (chữ nhật 500 x 200 kín, gốc ở tâm nhưng Origin lệch) đặt trên layer ống PCCC_ONG_DN50 màu 4, nét 50.
+        void MauKhoi()
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                BlockTableRecord b = new BlockTableRecord(); b.Name = "ZZ_VAN"; b.Origin = new Point3d(1000, 1000, 0); ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                Polyline p = new Polyline(); double[] xy = { 750, 900, 1250, 900, 1250, 1100, 750, 1100 }; for (int i = 0; i < 4; i++) p.AddVertexAt(i, new Point2d(xy[2 * i], xy[2 * i + 1]), 0, 0, 0);
+                p.Closed = true; p.Layer = "0"; b.AppendEntity(p); tr.AddNewlyCreatedDBObject(p, true);
+                Layer("PCCC_ONG_DN50"); LayerTableRecord l = (LayerTableRecord)tr.GetObject(((LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead))["PCCC_ONG_DN50"], OpenMode.ForWrite);
+                l.Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 4); l.LineWeight = LineWeight.LineWeight050;
+                BlockReference br = new BlockReference(new Point3d(-90000, 0, 0), id); br.Layer = "PCCC_ONG_DN50"; Them(br);
+                tr.Commit();
+            }
+        }
+
+        // File mẫu do bản plugin trước dựng: van khoá, layer đầu phun còn nguyên hình gốc cũ; van cổng, layer tủ người dùng đã sửa. Nạp lại: cái cũ theo gốc mới, cái đã sửa giữ.
+        void MauCu(Editor ed)
+        {
+            string f = Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MAU_SD"), "MAU_SO_DO.dwg"); int day = 0; Database dangLam = HostApplicationServices.WorkingDatabase;
+            foreach (bool sua in new bool[] { true, false })
+            {
+                if (!sua) Lenh.TT_NapMau();
+                using (Database m = new Database(false, true))
+                {
+                    m.ReadDwgFile(f, FileOpenMode.OpenForReadAndAllShare, true, ""); m.CloseInput(true); HostApplicationServices.WorkingDatabase = m;
+                    try
+                    {
+                        using (Transaction t = m.TransactionManager.StartTransaction())
+                        {
+                            LayerTable lt = (LayerTable)t.GetObject(m.LayerTableId, OpenMode.ForRead); LayerTableRecord dau = (LayerTableRecord)t.GetObject(lt["PCCC_TT_SD_DAU"], OpenMode.ForWrite); day = (int)dau.LineWeight;
+                            if (sua)
+                            {
+                                BlockTable bt = (BlockTable)t.GetObject(m.BlockTableId, OpenMode.ForRead);
+                                foreach (string ten in new string[] { "VAN_KHOA", "VAN_CONG" })
+                                {
+                                    BlockTableRecord b = (BlockTableRecord)t.GetObject(bt["PCCC_SD_" + ten], OpenMode.ForWrite);
+                                    if (ten == "VAN_KHOA")
+                                    {
+                                        foreach (ObjectId id in b) t.GetObject(id, OpenMode.ForWrite).Erase();
+                                        KhoiSd k = new KhoiSd(); NetPhang n = new NetPhang(); n.Dinh.Add(new double[] { 0, 0, 0 }); n.Dinh.Add(new double[] { 1, 0, 0 }); k.Net.Add(n); b.Comments = "VAN KHÓA" + MauSd.DauGoc(k);
+                                    }
+                                    Line l = new Line(Point3d.Origin, new Point3d(1, 0, 0)); b.AppendEntity(l); t.AddNewlyCreatedDBObject(l, true);
+                                }
+                                dau.LineWeight = LineWeight.LineWeight013; dau.Description = MauSd.DauGoc("7", 13, "Continuous");
+                                ((LayerTableRecord)t.GetObject(lt["PCCC_TT_SD_TU"], OpenMode.ForWrite)).Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 1);
+                            }
+                            t.Commit();
+                        }
+                        if (sua) m.SaveAs(f, DwgVersion.Current);
+                    }
+                    finally { HostApplicationServices.WorkingDatabase = dangLam; }
+                }
+            }
+            ed.WriteMessage("\n[THU] MAUCU thay=[" + string.Join(",", new List<string>(KyHieuSd.Thay.Keys).ToArray()) + "] dau=" + day + " tu=" + MauSd.LopDoc["PCCC_TT_SD_TU"].Mau);
+        }
+
+        // Ký hiệu van giám sát trong bản vẽ: số lần chèn, số đối tượng, bề rộng hình; nét sơ đồ nằm trên layer người dùng / layer gốc; ký hiệu đang bị thay khi vẽ ảnh PNG.
+        void KiemMau(Editor ed)
+        {
+            int chen = 0, ruot = 0, moi = 0, goc = 0; double rong = 0; const string TEN = "PCCC_SD_VAN_GIAM_SAT";
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); BlockReference br = e as BlockReference;
+                    if (br != null && !(br is Table) && br.Name == TEN) chen++;
+                    ResultBuffer rb = e.GetXDataForApplication(APP); if (rb == null) continue; bool sd = false;
+                    using (rb) foreach (TypedValue t in rb.AsArray()) sd |= Convert.ToString(t.Value) == "sodo=bom";
+                    if (sd && e.Layer == "PCCC_ONG_DN50") moi++; if (sd && e.Layer == "PCCC_TT_SD_BOM_ONG") goc++;
+                }
+                if (bt.Has(TEN))
+                {
+                    Extents3d h = new Extents3d();
+                    foreach (ObjectId id in (BlockTableRecord)tr.GetObject(bt[TEN], OpenMode.ForRead)) { ruot++; h.AddExtents(((Entity)tr.GetObject(id, OpenMode.ForRead)).GeometricExtents); }
+                    rong = h.MaxPoint.X - h.MinPoint.X;
+                }
+                tr.Commit();
+            }
+            List<string> thay = new List<string>(KyHieuSd.Thay.Keys);
+            foreach (string k in thay)
+            {
+                KhoiSd a = KyHieuSd.Goc[k], b = KyHieuSd.Thay[k]; ed.WriteMessage("\n[THU] KHAC " + k + " net=" + a.Net.Count + "/" + b.Net.Count + " chu=" + a.Chu.Count + "/" + b.Chu.Count);
+                foreach (KhoiSd c in new KhoiSd[] { a, b })
+                    foreach (NetPhang n in c.Net) { string d = ""; foreach (double[] p in n.Dinh) d += p[0].ToString("R", CultureInfo.InvariantCulture) + "," + p[1].ToString("R", CultureInfo.InvariantCulture) + "," + p[2].ToString("R", CultureInfo.InvariantCulture) + " "; ed.WriteMessage("\n[THU] KHAC   " + (c == a ? "goc " : "doc ") + n.Kin + " " + n.To + " " + n.Day + " | " + d); }
+            }
+            ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] MAU chen={0} ruot={1} rong={2:F4} layer_moi={3} layer_goc={4} thay=[{5}]", chen, ruot, rong, moi, goc, string.Join(",", thay.ToArray())));
         }
 
         void KiemSoDo(Editor ed)

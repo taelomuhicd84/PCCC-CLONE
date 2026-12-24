@@ -16,6 +16,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application; // Core: chạy được cả trong accoreconsole (không giao diện)
+using TKPCCC.TinhToan;
 
 namespace TKPCCC
 {
@@ -53,6 +54,9 @@ namespace TKPCCC
             }
         }
 
+        static double ongZ = double.NaN; // cao tim ống so với sàn (m) đang đặt ở PCCC_ONG, giữ cho các ống vẽ sau; NaN = theo tầng / mái
+        static bool LaOngNuoc(VatTu v) { return v.ma.StartsWith("ONG_DN", StringComparison.Ordinal); }
+
         static void VeOng()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -74,10 +78,13 @@ namespace TKPCCC
             ObjectId id = ObjectId.Null;
             while (true)
             {
-                PromptPointOptions o = new PromptPointOptions(ps.Count == 0 ? "\nĐiểm đầu tuyến: " : "\nĐiểm tiếp theo <Enter = xong>: ");
+                bool hoiZ = ps.Count == 0 && LaOngNuoc(v);
+                PromptPointOptions o = new PromptPointOptions(hoiZ ? "\nĐiểm đầu tuyến (cao tim ống: " + (double.IsNaN(ongZ) ? "theo tầng" : SoVn.VietGon(ongZ, 3) + " m") + ") [Caodo]: " : ps.Count == 0 ? "\nĐiểm đầu tuyến: " : "\nĐiểm tiếp theo <Enter = xong>: ");
                 o.AllowNone = ps.Count > 0;
+                if (hoiZ) { o.Keywords.Add("Caodo"); o.AppendKeywordsToMessage = false; }
                 if (ps.Count > 0) { o.UseBasePoint = true; o.BasePoint = ps[ps.Count - 1].TransformBy(ed.CurrentUserCoordinateSystem.Inverse()); }
                 PromptPointResult r = ed.GetPoint(o);
+                if (r.Status == PromptStatus.Keyword) { ongZ = TT_HoiSo(ed, "Cao tim ống so với sàn (m) <Enter = theo tầng / mái>: ", "m", double.NaN, false, TT_CAO_MIN, TT_CAO_MAX); continue; }
                 if (r.Status != PromptStatus.OK) break;
                 Point3d p = r.Value.TransformBy(ed.CurrentUserCoordinateSystem);
                 if (ps.Count > 0 && p.DistanceTo(ps[ps.Count - 1]) < 1e-6) continue;
@@ -91,6 +98,7 @@ namespace TKPCCC
                         Polyline pl = TaoPline(ps, false, lop);
                         id = ms.AppendEntity(pl);
                         tr.AddNewlyCreatedDBObject(pl, true);
+                        if (LaOngNuoc(v) && !double.IsNaN(ongZ)) TT_GhiXData(db, tr, pl, new Dictionary<string, string> { { "z", SoVn.Inv(ongZ, 4) } });
                     }
                     else
                     {
@@ -103,7 +111,7 @@ namespace TKPCCC
             if (id.IsNull) { ed.WriteMessage("\n[TKPCCC] PCCC_ONG: cần ít nhất 2 điểm, chưa vẽ."); return; }
             double dai = 0;
             for (int i = 1; i < ps.Count; i++) dai += ps[i].DistanceTo(ps[i - 1]);
-            ed.WriteMessage("\n[TKPCCC] PCCC_ONG " + v.ma + " doan=" + (ps.Count - 1) + " m=" + Math.Round(dai * HeSoMet(db), 2).ToString(CultureInfo.InvariantCulture));
+            ed.WriteMessage("\n[TKPCCC] PCCC_ONG " + v.ma + " doan=" + (ps.Count - 1) + " m=" + Math.Round(dai * HeSoMet(db), 2).ToString(CultureInfo.InvariantCulture) + (LaOngNuoc(v) && !double.IsNaN(ongZ) ? " z=" + SoVn.Inv(ongZ, 4) : ""));
         }
 
         // ---------- Bóc khối lượng ----------

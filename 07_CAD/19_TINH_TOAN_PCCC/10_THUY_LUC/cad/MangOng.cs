@@ -4,7 +4,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
     // ===== Dữ liệu thô do TT_QuetMangOng đổ ra. X, Y: m trong HỆ CHUNG = (WCS − gốc tầng) × HeSoMet.
     //       Z: m, NaN = chưa biết; nghĩa theo DauVaoMang.ZThatTuyetDoi (mặc định false = so với SÀN tầng; true = tuyệt đối, chỉ áp cho NguonZ "z") =====
     public class TangQuet { public int Chi; public string Ten = ""; public double GocX, GocY; /* WCS, đơn vị bản vẽ */
-        public double[] Khung; /* {xmin,ymin,xmax,ymax} WCS đơn vị bản vẽ; null = cả bản vẽ */ public double CaoSan, CaoOng; /* m */ }
+        public double[] Khung; /* {xmin,ymin,xmax,ymax} WCS đơn vị bản vẽ; null = cả bản vẽ */ public double CaoSan, CaoOng; /* m */
+        public bool GocTuDong { get { return Khung != null && GocX == Khung[0] && GocY == Khung[1]; } } /* gốc để mặc định ở góc khung chọn tay */ }
     public class DoanTho { public string Khoa = ""; /* handle + "#" + chỉ số cạnh */ public int Tang; public double X1, Y1, Z1 = double.NaN, X2, Y2, Z2 = double.NaN;
         public string NguonZ = ""; /* "xdata" | "z" | "" */ public int Dn; public string NguonDn = ""; /* "xdata" "layer" "chu" "nhap" "" */
         public int DnGoc = -1; public string NguonDnGoc = ""; /* DN, nguồn DN của bản vẽ khi Dn đang là số sửa tay; -1 = không sửa (PhienThuyLuc.SuaDn) */
@@ -45,6 +46,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<HongTho> Hong = new List<HongTho>();
         public List<OngDungTho> OngDung = new List<OngDungTho>();
         public List<ChuTho> Chu = new List<ChuTho>();
+        public List<NocMai> Noc = new List<NocMai>(); // đường nóc mái (PCCC_TT_MAI): cao độ ống theo mái thay cho CaoOng của tầng
         public double[] Nguon;                 // {x, y, tang} hệ chung; null = tự chọn
         public List<double[]> NguonThem = new List<double[]>(); // {x, y, tang} chỗ nước vào thứ 2, 3… của mạng sprinkler (hai trục cấp từ một ống góp): cùng áp với Nguon
         public double[] NguonHong;             // {x, y, tang} nguồn mạch họng RIÊNG; null = tự chọn (PB tieu-chuan N17)
@@ -65,6 +67,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double K = double.NaN;                 // đầu phun, dạng lõi
         public string NguonK = "";                    // như DauTho.NguonK
         public double ZDau = double.NaN;              // cao độ tấm phun (đầu phun) / van (họng), m tuyệt đối
+        public bool ZDauRieng;                        // ZDau đọc từ bản vẽ (không phải cao ống ± chênh): mái dời ống thì ZDau đứng yên
         public int Huong;                             // như DauTho.Huong
         public string Handle = "", Nhan = "";         // Nhan: số nút trùng bảng (đặt sau khi giải)
         public List<int> Ke = new List<int>();        // id đoạn kề
@@ -73,8 +76,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
     {
         public int Id, Tu, Toi, Dn; public double L;   // L: m, chiều dài 3D thật
         public double KtGhiDe = double.NaN;
+        public double ZTu, ZToi; public bool ZRieng;  // m tuyệt đối, cao tim ống ở hai đầu khi dựng phẳng (khác Z của nút ⇒ có đoạn đứng); ZRieng: ống có cao độ riêng, thắng mái
         public bool OngDung, NhanhHong;
         public string Khoa = "", NguonDn = "", Nhan = "";   // Khoa: DoanTho.Khoa | "dung:<tên>#<chỉ số tầng dưới>" | "hong:<handle tủ>" (PB cad N8) — SuaDn dùng
+        public List<double[]> Duong;                       // null = thẳng từ nút Tu tới Toi; có ⇒ các đỉnh {x, y, z} m từ Tu tới Toi (ống theo kèo mái gãy ở nóc, ống giật cấp có đoạn đứng)
         public int Khac(int nut) { return nut == Tu ? Toi : Tu; }
     }
     public class MangOng
@@ -88,6 +93,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<string> CanhBao = new List<string>();
         public List<string> DauLe = new List<string>();      // handle đầu phun không nối ống
         public int SoThanhPhanRoi;                           // thành phần không nối nguồn
+        public List<int> TiepNuoc = new List<int>();         // nút đầu ống của họng tiếp nước xe chữa cháy (theo chữ trên bản vẽ)
         public Dictionary<string, List<string>> KyHieuDung = new Dictionary<string, List<string>>(); // "dung:<tên trục>" ⇒ handle các ký hiệu của trục (PhienThuyLuc.SuaDn)
     }
 

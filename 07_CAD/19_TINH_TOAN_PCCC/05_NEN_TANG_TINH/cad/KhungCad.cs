@@ -98,7 +98,13 @@ namespace TKPCCC
                 string v;
                 if (TT_DocXData(e).TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal)) xoa.Add(id);
             }
-            if (xoa.Count == 0) return 0;
+            TT_XoaMoKhoa(tr, xoa);
+            return xoa.Count;
+        }
+
+        /// Xoá đối tượng, kể cả trên layer đang khoá (mở tạm rồi khoá lại).
+        static void TT_XoaMoKhoa(Transaction tr, List<ObjectId> xoa)
+        {
             List<LayerTableRecord> khoaLai = new List<LayerTableRecord>();
             try
             {
@@ -115,18 +121,27 @@ namespace TKPCCC
             {
                 foreach (LayerTableRecord l in khoaLai) l.IsLocked = true;
             }
-            return xoa.Count;
         }
 
-        /// DamBaoLayer rồi MỞ băng / bật / mở khoá, đặt lineweight + linetype (đã có thì dùng; chưa có thì nạp acadiso.lin; lỗi ⇒ Continuous).
-        static ObjectId TT_DamBaoLayerSoDo(Database db, Transaction tr, string ten, short mau, LineWeight lw, string linetype)
+        /// Layer của sơ đồ theo tên người dùng chọn (TKPCCC.TinhToan.ThuyLuc.MauSd): MỞ băng / bật / mở khoá; bản vẽ đã có layer thì giữ màu, nét của nó.
+        static ObjectId TT_DamBaoLayerSoDo(Database db, Transaction tr, string ten, short mau, LineWeight lw, string linetype) { return TT_TaoLayer(db, tr, TKPCCC.TinhToan.ThuyLuc.MauSd.TenLop(ten), mau, lw, linetype); }
+
+        /// Như trên nhưng đúng tên đưa vào. Layer mới: linetype đã có thì dùng; chưa có thì nạp acadiso.lin; lỗi ⇒ Continuous.
+        static ObjectId TT_TaoLayer(Database db, Transaction tr, string ten, short mau, LineWeight lw, string linetype)
         {
+            bool co = ((LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead)).Has(ten);
             ObjectId id = DamBaoLayer(db, tr, ten, mau);
             LayerTableRecord l = (LayerTableRecord)tr.GetObject(id, OpenMode.ForWrite);
             if (l.IsFrozen && id != db.Clayer) l.IsFrozen = false;
             if (l.IsOff) l.IsOff = false;
             if (l.IsLocked) l.IsLocked = false;
-            l.LineWeight = lw;
+            if (co) return id;
+            l.LineWeight = lw; l.LinetypeObjectId = TT_KieuNet(db, tr, linetype);
+            return id;
+        }
+
+        static ObjectId TT_KieuNet(Database db, Transaction tr, string linetype)
+        {
             string lt = string.IsNullOrEmpty(linetype) ? "Continuous" : linetype;
             LinetypeTable ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
             if (!ltt.Has(lt))
@@ -135,8 +150,7 @@ namespace TKPCCC
                 catch (System.Exception) { } // không có file .lin / tên lạ: dùng Continuous
                 ltt = (LinetypeTable)tr.GetObject(db.LinetypeTableId, OpenMode.ForRead);
             }
-            l.LinetypeObjectId = ltt.Has(lt) ? ltt[lt] : db.ContinuousLinetype;
-            return id;
+            return ltt.Has(lt) ? ltt[lt] : db.ContinuousLinetype;
         }
 
         /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (vàng, đỏ nhạt như trang; đạt, ThongTin không tô: bảng nộp nền trắng); gắn XData dau.
@@ -336,23 +350,25 @@ namespace TKPCCC
         }
 
         /// Mở cửa sổ Tính toán PCCC (TKPCCC.UI.dll) bằng phản chiếu: không có UI.dll đã nạp (accoreconsole) ⇒ false.
-        static bool TT_MoUi(string maHangMuc)
+        static bool TT_MoUi(string maHangMuc) { return TT_GoiUi("TKPCCC.TinhToan.CuaSoTinhToan", "Mo", maHangMuc, "cửa sổ Tính toán PCCC"); }
+
+        static bool TT_GoiUi(string kieu, string ham, string thamSo, string tenHien)
         {
             foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
             {
                 if (a.GetName().Name != "TKPCCC.UI") continue;
-                Type t = a.GetType("TKPCCC.TinhToan.CuaSoTinhToan", false);
+                Type t = a.GetType(kieu, false);
                 if (t == null) return false;
-                MethodInfo m = t.GetMethod("Mo", BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(string) }, null);
+                MethodInfo m = t.GetMethod(ham, BindingFlags.Public | BindingFlags.Static, null, new Type[] { typeof(string) }, null);
                 if (m == null) return false;
-                try { m.Invoke(null, new object[] { maHangMuc }); return true; }
+                try { m.Invoke(null, new object[] { thamSo }); return true; }
                 catch (TargetInvocationException ex)
                 {
                     System.Exception g = ex.InnerException ?? ex;
                     try
                     {
                         var doc = AcApp.DocumentManager.MdiActiveDocument;
-                        if (doc != null) doc.Editor.WriteMessage("\n[TKPCCC] Không mở được cửa sổ Tính toán PCCC: " + g.Message);
+                        if (doc != null) doc.Editor.WriteMessage("\n[TKPCCC] Không mở được " + tenHien + ": " + g.Message);
                     }
                     catch (System.Exception) { }
                     return false;

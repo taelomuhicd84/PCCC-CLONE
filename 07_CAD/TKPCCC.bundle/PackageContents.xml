@@ -63,6 +63,9 @@
         <Command Local="PCCC_TT_VUNG" Global="PCCC_TT_VUNG" />
         <Command Local="PCCC_TT_SODOKG" Global="PCCC_TT_SODOKG" />
         <Command Local="PCCC_TT_SODOBOM" Global="PCCC_TT_SODOBOM" />
+        <Command Local="PCCC_TT_SDNL" Global="PCCC_TT_SDNL" />
+        <Command Local="PCCC_TT_MAI" Global="PCCC_TT_MAI" />
+        <Command Local="PCCC_MAUSODO" Global="PCCC_MAUSODO" />
         <Command Local="PCCC_TT_HUTKHOI" Global="PCCC_TT_HUTKHOI" />
         <Command Local="PCCC_TT_HK_DEXUAT" Global="PCCC_TT_HK_DEXUAT" />
         <Command Local="PCCC_TT_HK_TUYEN" Global="PCCC_TT_HK_TUYEN" />

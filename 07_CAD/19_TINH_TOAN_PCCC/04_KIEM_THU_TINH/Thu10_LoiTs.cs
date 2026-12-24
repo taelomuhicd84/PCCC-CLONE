@@ -554,7 +554,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             "TL_HONG_SO_TIA", "TL_HONG_Q_MIN", "TL_HONG_Q_THEM", "TL_HONG_LOAI_NHA", "TL_HONG_DN", "TL_HONG_LANG", "TL_HONG_CAO_TIA", "TL_HONG_L_H7",
             "TL_HONG_Q_TIA", "TL_HONG_P_LANG", "TL_HONG_L_VOI", "TL_HONG_KP", "TL_HONG_CACH_VOI", "TL_HONG_CAO_VAN", "TL_HONG_L_NHANH", "TL_HONG_DZ",
             "TL_VE_BOM_SO_TRUC", "TL_Z_THAT", "TL_NOI_GIAO", "TL_DS_NUT", "TL_DS_DAU", "TL_DS_HONG", "TL_DS_ONG_DUNG", "TL_DS_CHU_DN",
-            "TL_SD_GOC", "TL_SD_HE_SO", "TL_SD_TI_LE", "TL_SD_CAO_CHU", "TL_SD_TACH_TANG" };
+            "TL_SD_GOC", "TL_SD_HE_SO", "TL_SD_TI_LE", "TL_SD_XOAY", "TL_SD_KQ", "TL_SD_CAO_CHU", "TL_SD_TACH_TANG" };
         static void Dat(List<ThamSo> ds, string ma, string gt) { ThamSo t = ThamSoTl.Tim(ds, ma); if (t != null) { t.GiaTri = gt; t.Nguon = NguonSo.Nhap; } }
         static bool CoChua(List<string> ds, string con) { foreach (string s in ds) if (s.Contains(con)) return true; return false; }
         static string Noi(List<string> ds) { return string.Join(" | ", ds.ToArray()); }

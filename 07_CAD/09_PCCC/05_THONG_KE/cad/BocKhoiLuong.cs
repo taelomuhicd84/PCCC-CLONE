@@ -291,6 +291,7 @@ namespace TKPCCC
             {
                 BlockTableRecord btr = (BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
                 if (btr.IsFromExternalReference || btr.IsDependent) return; // bỏ XREF (cửa, nội thất của kiến trúc)
+                if (btr.Name.StartsWith(TKPCCC.TinhToan.KyHieuSd.TIEN_TO_BLOCK, StringComparison.OrdinalIgnoreCase)) return; // ký hiệu sơ đồ chữa cháy: thiết bị thật đếm ở mặt bằng
                 MInsertBlock mi = br as MInsertBlock;
                 int lap = nhan * (mi != null ? mi.Rows * mi.Columns : 1);
                 string ma = MaThietBi(br, bc);
@@ -321,7 +322,7 @@ namespace TKPCCC
             Curve c = e as Curve;
             if (c == null || !e.Layer.StartsWith(TIEN_TO_LAYER, StringComparison.OrdinalIgnoreCase)) return;
             VatTu v = TimMa(bc.Dm, e.Layer.Substring(TIEN_TO_LAYER.Length));
-            if (v == null || v.loai != "tuyen") return;
+            if (v == null || v.loai != "tuyen" || TT_DocXData(e).ContainsKey("sodo")) return; // nét sơ đồ chữa cháy có thể nằm trên layer ống của người dùng
             double dai;
             try { dai = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam); }
             catch (Autodesk.AutoCAD.Runtime.Exception) { return; } // đường suy biến (độ dài 0), xline/ray

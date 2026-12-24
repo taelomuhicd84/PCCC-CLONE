@@ -224,44 +224,40 @@ namespace TKPCCC.TinhToan
                 g.Clear(Color.White);
                 g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias;
                 Func<double, double, PointF> P = delegate(double u, double v) { return new PointF((float)(LE + (u - b[0]) * tl), (float)(LE + (b[3] - v) * tl)); };
-                foreach (NetPhang n in h.Net)
+                Action<NetPhang, short, double, bool, Func<double, double, PointF>> net = delegate(NetPhang n, short mau, double day, bool dut, Func<double, double, PointF> doi)
                 {
-                    LopPhang l = h.Lop[n.Lop];
-                    List<PointF> ds = new List<PointF>();
-                    int m = n.Dinh.Count;
-                    for (int i = 0; i < m; i++)
+                    PointF[] ds = KyHieuSd.Duong(n).ConvertAll<PointF>(delegate(double[] p) { return doi(p[0], p[1]); }).ToArray();
+                    if (ds.Length < 2) return;
+                    if (n.To) { using (SolidBrush b0 = new SolidBrush(MauNen(mau, false))) g.FillPolygon(b0, ds); return; }
+                    using (Pen but = new Pen(MauNen(mau, false), (float)day))
                     {
-                        double[] p = n.Dinh[i], q = n.Dinh[(i + 1) % m];
-                        ds.Add(P(p[0], p[1]));
-                        if (p.Length < 3 || p[2] == 0 || (i == m - 1 && !n.Kin)) continue;
-                        double a = 4 * Math.Atan(p[2]), du = q[0] - p[0], dv = q[1] - p[1], k = 0.5 / Math.Tan(a / 2); // tâm cung = trung điểm dây + k·pháp tuyến trái
-                        double u0 = (p[0] + q[0]) / 2 - k * dv, v0 = (p[1] + q[1]) / 2 + k * du;
-                        for (int j = 1; j < 8; j++)
-                        {
-                            double t = a * j / 8, x = p[0] - u0, y = p[1] - v0;
-                            ds.Add(P(u0 + x * Math.Cos(t) - y * Math.Sin(t), v0 + x * Math.Sin(t) + y * Math.Cos(t)));
-                        }
+                        but.LineJoin = LineJoin.Round;
+                        if (dut) but.DashStyle = DashStyle.Dash;
+                        if (n.Kin) g.DrawPolygon(but, ds); else g.DrawLines(but, ds);
                     }
-                    using (Pen but = new Pen(MauNen(l.Mau, false), l.Net >= 30 ? 2.6f : 1.1f))
-                    {
-                        if (l.Dut) but.DashStyle = DashStyle.Dash;
-                        if (n.Kin) g.DrawPolygon(but, ds.ToArray()); else if (ds.Count > 1) g.DrawLines(but, ds.ToArray());
-                    }
-                }
-                foreach (ChuPhang t in h.Chu)
+                };
+                Action<ChuPhang, short, PointF, double, double> chu = delegate(ChuPhang t, short mau, PointF p, double goc, double cao)
                 {
-                    float em = (float)(t.Cao * tl / 0.716); // chữ hoa Arial cao 0,716 em
-                    if (em < 1) continue;
+                    float em = (float)(cao * tl / 0.716); // chữ hoa Arial cao 0,716 em
+                    if (em < 1) return;
                     using (Font f = new Font("Arial", em, GraphicsUnit.Pixel))
-                    using (SolidBrush but = new SolidBrush(MauNen(h.Lop[t.Lop].Mau, false)))
+                    using (SolidBrush but = new SolidBrush(MauNen(mau, false)))
                     {
-                        PointF p = P(t.U, t.V);
                         float r = g.MeasureString(t.Chu, f, p, sf).Width;
-                        g.TranslateTransform(p.X, p.Y); g.RotateTransform((float)(-t.Goc * 180 / Math.PI));
+                        g.TranslateTransform(p.X, p.Y); g.RotateTransform((float)(-goc * 180 / Math.PI));
                         g.DrawString(t.Chu, f, but, -(t.Can + 1) * r / 2, -0.547f * em, sf);
                         g.ResetTransform();
                     }
+                };
+                foreach (NetPhang n in h.Net) { LopPhang l = h.Lop[n.Lop]; net(n, l.Mau, n.Day > 0 ? Math.Max(1, n.Day * tl) : l.Net >= 30 ? 2.6 : 1.1, l.Dut, P); }
+                foreach (KhoiPhang k in h.Khoi)
+                {
+                    KhoiSd b1 = KyHieuSd.Lay(k.Ten); short mau = h.Lop[k.Lop].Mau; double inMm = tl * k.TiLe, netMm = h.Lop[k.Lop].Net / 100.0; // điểm ảnh trên một mm giấy in
+                    Func<double, double, PointF> doi = delegate(double x, double y) { double[] p = KyHieuSd.Dat(k, x, y); return P(p[0], p[1]); };
+                    foreach (NetPhang n in b1.Net) net(n, mau, Math.Max(1.1, (n.Day > 0 ? n.Day : netMm) * inMm), false, doi);
+                    foreach (ChuPhang t in b1.Chu) chu(t, mau, doi(t.U, t.V), k.Goc, t.Cao * k.TiLe);
                 }
+                foreach (ChuPhang t in h.Chu) chu(t, h.Lop[t.Lop].Mau, P(t.U, t.V), t.Goc, t.Cao);
                 using (MemoryStream ms = new MemoryStream()) { bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
             }
         }

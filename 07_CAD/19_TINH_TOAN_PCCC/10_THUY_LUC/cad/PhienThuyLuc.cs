@@ -59,6 +59,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Lệnh xong: câu chính đứng trước các lưu ý việc đã ghi vào CauLenh.
         internal static void XongLenh(string cau) { CauLenh = (cau + " " + CauLenh).Trim(); LenhXong = true; }
 
+        /// Dấu của nguồn đang chọn, để biết nguồn do spec đặt hay người dùng bấm; "" = tự chọn.
+        public static string DauNguon { get { return DuLieu == null || DuLieu.Nguon == null ? "" : "nguon=" + SoVn.Inv(DuLieu.Nguon[0], 3) + ";" + SoVn.Inv(DuLieu.Nguon[1], 3); } }
+
+        /// Phiên có số người dùng nhập: DatMoi của bản vẽ khác xoá hết các số này. boQua: "mã=giá trị" các tham số và DauNguon do spec ghi, không phải người dùng.
+        public static bool CoNhap(ICollection<string> boQua)
+        {
+            return PhuongAn.Count + VeBom.Count + HangOng.Count + KNhap.Count + DnNhap.Count + Nhan.Count > 0
+                || (DuLieu != null && (DuLieu.CachVung != "TuDong" || DuLieu.NguonHong != null || (DuLieu.Nguon != null && !boQua.Contains(DauNguon)))) || (DsThamSo != null && DsThamSo.Exists(t => t.Nguon == NguonSo.Nhap && !boQua.Contains(t.Ma + "=" + t.GiaTri)));
+        }
+
         // ---------------- quét / dựng ----------------
 
         /// Trước khi quét: lần quét trước (null khi bản vẽ khác) và bảng "Nhận là" cho lần quét này (bản vẽ khác ⇒ bảng trống).
@@ -281,6 +291,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return double.IsNaN(x) ? duPhong : x;
         }
 
+        /// Có ghi khu vực tính toán, tên nút lên sơ đồ không gian vẽ trong bản vẽ không (TL_SD_KQ).
+        internal static bool SoDoGhiKq() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KQ"); return t != null && t.GiaTri == "Có"; }
+
+        /// Cao chữ của sơ đồ ngoài thực, m = cao chữ in × mẫu số tỉ lệ. Tỉ lệ trống ⇒ tỉ lệ nhỏ nhất từ 1:100 mà mạng ống của sơ đồ không gian vừa 600 × 330 mm (tờ A1 còn chỗ cho bảng, khung tên).
+        internal static double CaoChuSoDo()
+        {
+            double cao = SoThamSo("TL_SD_CAO_CHU", 2.5), tiLe = SoThamSo("TL_SD_TI_LE", double.NaN);
+            if (!(tiLe > 0))
+            {
+                tiLe = 100;
+                double u0 = double.MaxValue, v0 = double.MaxValue, u1 = double.MinValue, v1 = double.MinValue;
+                if (Mang != null)
+                {
+                    PhepChieu pc = PhepChieuSoDo(); Dictionary<int, double> nang = MoHinhThuyLuc.NangTang(Mang, DzTang(pc));
+                    foreach (NutMang n in Mang.Nut) { double u, v; pc.Chieu(n.X, n.Y, n.Z + MoHinhThuyLuc.Nang(nang, n.Tang), out u, out v); u0 = Math.Min(u0, u); u1 = Math.Max(u1, u); v0 = Math.Min(v0, v); v1 = Math.Max(v1, v); }
+                }
+                foreach (double x in new double[] { 150, 200, 250, 300, 400, 500, 750, 1000 }) if (u1 - u0 > 0.6 * tiLe || v1 - v0 > 0.33 * tiLe) tiLe = x;
+            }
+            return (cao > 0 ? cao : 2.5) / 1000 * tiLe;
+        }
+
         static bool SoDoXien() { ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_SD_KIEU"); return t != null && t.GiaTri == ThamSoTl.SD_KIEU[1]; }
 
         /// Chữ chú thích của kiểu sơ đồ đang chọn.
@@ -292,8 +323,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Phép chiếu của sơ đồ theo TL_SD_KIEU — chung cho CAD, ảnh thuyết minh và khung xem 3D.
         public static PhepChieu PhepChieuSoDo()
         {
-            if (!SoDoXien()) return PhepChieu.TrucDoDeu();
-            return PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5));
+            PhepChieu pc = SoDoXien() ? PhepChieu.TrucDoXien(SoThamSo("TL_SD_GOC", 45), SoThamSo("TL_SD_HE_SO", 0.5)) : PhepChieu.TrucDoDeu();
+            double xoay = SoThamSo("TL_SD_XOAY", double.NaN);
+            pc.Goc = double.IsNaN(xoay) ? MoHinhThuyLuc.GocXoay(Mang, DuLieu == null ? null : DuLieu.Noc) : xoay * Math.PI / 180;
+            return pc;
         }
 
         /// Khoảng nâng mỗi tầng của sơ đồ: TL_SD_TACH_TANG; trống ⇒ tự (độ cao hình chiếu lớn nhất một tầng + 2 m).
@@ -509,6 +542,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 1e-6) return false;
             return true;
         }
+
+        /// PCCC_TT_MAI vừa đổi DuLieu.Noc: dựng lại mạng theo mái mới, bỏ kết quả cũ.
+        public static void DoiMai() { KetQua = null; DungLai(); PhatDoi(); }
 
         /// nguonThem: chỗ nước vào thứ 2, 3… (null = không có); chỉ có nghĩa khi đã chỉ nguồn thứ nhất.
         /// false = đúng các nguồn đang có (Enter giữ nguồn trả lại chính các mảng đó): không đổi gì, kết quả còn nguyên.

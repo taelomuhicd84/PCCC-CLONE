@@ -40,7 +40,6 @@ namespace TKPCCC
             Editor ed = doc.Editor; Database db = doc.Database;
             bool hopThoai = PhienThuyLuc.TuHopThoai;
             PhienThuyLuc.TuHopThoai = false; // đặt lại ngay: lệnh lỗi giữa chừng cũng không để cờ treo
-            string banVe = doc.Name ?? "";
             Dictionary<string, string> nhan;
             DuLieuQuet cu = PhienThuyLuc.BatDauQuet(TT_CungBanVe(doc), out nhan);
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs): INSUNITS sai thì chiều dài ống, Stt nhân sai
@@ -78,27 +77,15 @@ namespace TKPCCC
                 }
             }
 
-            DuLieuQuet dq;
-            using (Transaction tr = db.TransactionManager.StartTransaction())
+            DuLieuQuet dq = TT_ChayQuet(doc, tang, heSo, nhan, delegate(DuLieuQuet d)
             {
-                dq = TT_QuetMangOng(db, tr, tang, heSo, nhan);
-                tr.Commit();
-            }
-            dq.BanVe = banVe;
-            dq.Nguon = nguon; dq.NguonThem = nguonThem; dq.NguonHong = nguonHong;
-            dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
-            if (hopThoai ? cu != null && !PhienThuyLuc.GiuNguonVung(dq) : doiTang && PhienThuyLuc.MatNguonVung(dq))
-                dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
+            d.Nguon = nguon; d.NguonThem = nguonThem; d.NguonHong = nguonHong;
+            d.CachVung = cach; d.DaGiac = daGiac; d.TangVung = tangVung;
+            if (hopThoai ? cu != null && !PhienThuyLuc.GiuNguonVung(d) : doiTang && PhienThuyLuc.MatNguonVung(d))
+                d.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
             if (hopThoai && cu == null && PhienThuyLuc.DuLieu != null)
-                dq.CanhBao.Insert(0, "Bảng tầng (khung, gốc, cao độ) đang dùng nhập từ bản vẽ " + PhienThuyLuc.BanVe + ": kiểm thẻ Tầng, khác thì sửa rồi quét lại.");
-            PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
-            string luuY = PhienThuyLuc.CauLenh; // DatMoi xoá câu báo
-            PhienThuyLuc.DatMoi(dq, nhan);
-            PhienThuyLuc.CauLenh = luuY;
-            PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
-            doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
-            TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));
-            TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
+                d.CanhBao.Insert(0, "Bảng tầng (khung, gốc, cao độ) đang dùng nhập từ bản vẽ " + PhienThuyLuc.BanVe + ": kiểm thẻ Tầng, khác thì sửa rồi quét lại.");
+            });
             if (TT_MoUi("10"))
             {
                 int canhBao = dq.CanhBao.Count + (PhienThuyLuc.Mang == null ? 0 : PhienThuyLuc.Mang.CanhBao.Count);
@@ -108,8 +95,31 @@ namespace TKPCCC
             TT_TinhVaIn(ed); // không có UI (accoreconsole): tính với tham số mặc định + file ghi đè
         }
 
+        /// Quét bản vẽ theo bảng tầng rồi thay phiên thủy lực; dat: điền nguồn, vùng, cảnh báo trước khi dựng mạng.
+        static DuLieuQuet TT_ChayQuet(Document doc, List<TangQuet> tang, double heSo, Dictionary<string, string> nhan, Action<DuLieuQuet> dat)
+        {
+            Editor ed = doc.Editor; Database db = doc.Database; DuLieuQuet dq;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                dq = TT_QuetMangOng(db, tr, tang, heSo, nhan);
+                tr.Commit();
+            }
+            dq.BanVe = doc.Name ?? "";
+            dat(dq);
+            PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
+            string luuY = PhienThuyLuc.CauLenh; // DatMoi xoá câu báo
+            PhienThuyLuc.DatMoi(dq, nhan);
+            PhienThuyLuc.CauLenh = luuY;
+            PhienThuyLuc.DauBanVe = Guid.NewGuid().ToString("N");
+            doc.UserData[TT_DAU_PHIEN] = PhienThuyLuc.DauBanVe;
+            TT_In(ed, "QUET", PhienThuyLuc.DongQuet() + " he_so_met=" + heSo.ToString("R", CultureInfo.InvariantCulture));
+            TT_InCanhBao(ed, dq.CanhBao, PhienThuyLuc.Mang == null ? null : PhienThuyLuc.Mang.CanhBao);
+            return dq;
+        }
+
         static void TT_TinhVaIn(Editor ed)
         {
+            TT_NapMau(); // ảnh sơ đồ của thuyết minh vẽ theo ký hiệu người dùng đã thay
             KetQuaMang kq = PhienThuyLuc.Tinh();
             TT_In(ed, "KQ", PhienThuyLuc.KqJson());
             try { PhienThuyLuc.GhiKqJson(null); }

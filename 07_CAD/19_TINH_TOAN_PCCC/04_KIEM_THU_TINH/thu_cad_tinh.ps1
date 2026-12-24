@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -67,6 +67,8 @@ function Can([string]$ten) { return ($Chi -split ',') -contains $ten }
 
 # TimDuLieu: nguon_vat_tu.txt cua DLL thu tro cay goc nen phai dat bien nay (PB cad N2)
 $env:TKPCCC_TT_DIR = $G19
+# File mau so do (MAU_SO_DO.dwg, .json) tao o thu muc thu, khong dung ban nguoi dung sua o 15_THU_VIEN_BLOCK
+$env:TKPCCC_MAU_SD = "$T\mau_goc"
 
 # K_T DN50 khi-nuoc doc tu JSON du lieu (khong viet cung tri so quy chuan)
 $js = Get-Content -Raw -Encoding UTF8 "$G19\03_DU_LIEU_TINH\thuy_luc_7336.json" | ConvertFrom-Json
@@ -375,6 +377,99 @@ $d15 = Chay 'p0' @('PCCC_TT_SODOBOM') 'ch.a c. phi.n'
 Kiem ((Dong $d15 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
 }
 
+# ===== Lan 13: PCCC_MAUSODO - thay block, layer cua nguoi dung; ve so do bom theo mau; quet lai khong nhan net so do tren layer ong; tra ve goc; file mau khoa / hong =====
+if (Can 'mau') {
+$env:TKPCCC_MAU_SD = "$T\mau"
+$d17 = Chay 'mau' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') +
+  @('THU_TT_DUNG', 'MAUKHOI', 'PCCC_MAUSODO', 'Block', '', 'van giam sat', 'L', '', '', 'PCCC_MAUSODO', 'Layer', 'ong chinh', 'L', '', 'PCCC_TT_THUYLUC') + $giu +
+  @('PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU', 'PCCC_TT_THUYLUC') + $giu +
+  @('PCCC_MAUSODO', 'Mo', 'PCCC_MAUSODO', 'Goc', 'Layer', 'ONG_CHINH', 'PCCC_MAUSODO', 'Goc', 'Block', 'VAN_GIAM_SAT', 'PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU',
+    'PCCC_MAUSODO', 'Goc', 'Tatca', 'Co', 'THU_TT_DUNG', 'MAUCU'))
+$m = Dong $d17 'MAUSODO'; $q = Dong $d17 'QUET'; $sb = Dong $d17 'SODOBOM'; $km = DongThu $d17 'MAU'
+if ($m.Count -eq 6 -and $q.Count -eq 3 -and $sb.Count -eq 2 -and $km.Count -eq 2) {
+  Kiem ($m[0] -match 'block=VAN_GIAM_SAT ti_le=0\.009500 goc=0\.00 doi_tuong=1 bo=0 tu=ZZ_VAN(Regenerating model\.)?$') "MAU thay block: co 500 mm ve 4,75 mm" $m[0]
+  Kiem ($m[1] -match 'layer=ONG_CHINH mau=4 day=50 doi_ten=1 kieu=Continuous ten=PCCC_ONG_DN50(Regenerating model\.)?$') "MAU thay layer: ten, mau, be day" $m[1]
+  Kiem ([int](Truong $km[0] 'chen') -gt 0 -and (Truong $km[0] 'ruot') -eq '1' -and (Truong $km[0] 'rong') -eq '4.7500' -and [int](Truong $km[0] 'layer_moi') -gt 0 -and (Truong $km[0] 'layer_goc') -eq '0' -and $km[0] -match 'thay=\[VAN_GIAM_SAT\]') "MAU so do bom ve bang block, layer da thay; chi mot ky hieu khac goc" $km[0]
+  Kiem ($q[2] -eq $q[1]) "MAU quet lai: net so do tren layer ong cua nguoi dung khong thanh ong" "$($q[1]) / $($q[2])"
+  Kiem ([int](Truong $km[1] 'ruot') -gt 5 -and (Truong $km[1] 'layer_moi') -eq '0' -and [int](Truong $km[1] 'layer_goc') -gt 0 -and $km[1] -match 'thay=\[\]') "MAU tra ve goc: hinh, layer goc" $km[1]
+  Kiem ((Test-Path "$T\mau\MAU_SO_DO.dwg") -and @(Get-ChildItem "$T\mau\MAU_SO_DO_cu_*.dwg", "$T\mau\MAU_SO_DO_cu_*.json").Count -eq 3 -and -not (Test-Path "$T\mau\MAU_SO_DO.json")) "MAU tra tat ca ve goc, ban plugin moi doi hinh goc: file cu cat theo ngay gio, file moi tao lai" ''
+  $mc = DongThu $d17 'MAUCU'
+  Kiem ($mc.Count -eq 1 -and $mc[0] -match 'thay=\[VAN_CONG\] dau=35 tu=1') "MAU ban plugin moi doi hinh goc: ky hieu, layer chua ai sua thi theo, cai nguoi dung sua thi giu" "$mc"
+} else { Kiem $false "MAU" "MAUSODO $($m.Count), QUET $($q.Count), SODOBOM $($sb.Count), MAU $($km.Count) (mong 6, 3, 2, 2)" }
+# file mau hong: ve bang hinh goc, khong ghi de file
+Set-Content -Encoding ascii "$T\mau\MAU_SO_DO.dwg" 'hong'
+$d18 = Chay 'mau2' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac', '-1000,-8000', '21000,-8000', '21000,7000', '-1000,7000', '') + @('PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU'))
+$km = DongThu $d18 'MAU'
+Kiem ($km.Count -eq 1 -and [int](Truong $km[0] 'ruot') -gt 5 -and [int](Truong $km[0] 'layer_goc') -gt 0 -and (Get-Content "$T\mau\MAU_SO_DO.dwg") -eq 'hong') "MAU file mau hong: van ve bang hinh goc, khong ghi de" ($km -join '; ')
+$env:TKPCCC_MAU_SD = "$T\mau_goc"
+}
+# ===== SD: mot lan goi ra ca hai so do: PCCC_TT_SDNL (mai theo keo), spec so_do_chua_chay (giat cap, ve lai dung cho cu), lai PCCC_TT_SDNL (ong phang) =====
+if (Can 'sd') {
+$cuTs = $env:TKPCCC_TT_THAMSO; $env:TKPCCC_TT_THAMSO = ''
+[IO.File]::WriteAllText("$T\sd.json", '{"ops":[{"op":"so_do_chua_chay","cao_ong":4,"mai":"cap","z_noc":6,"buoc":4,"nhom":"2"}]}')
+[IO.File]::WriteAllText("$T\sd_loi.json", '{"ops":[{"op":"so_do_chua_chay","mai":"keo"}]}')
+$d19 = Chay 'sd' (@('THU_TT_DUNG', 'A', 'PCCC_TT_SDNL', '', '', '4', 'Khong', 'Keo', '', '5.5', '', 'PCCC_TT_MAI', 'Hien', 'PCCC_SPEC', "$T\sd.json", 'THU_TT_DUNG', 'KIEMSODO',
+  'PCCC_SPEC', "$T\sd_loi.json", 'PCCC_TT_SDNL', '', '', '', '', 'Phang', '', 'PCCC_TT_MAI', 'An'))
+$env:TKPCCC_TT_THAMSO = $cuTs
+$s = Dong $d19 'SDNL'; $m = Dong $d19 'MAI'; $sb = Dong $d19 'SODOBOM'; $sk = Dong $d19 'SODO'
+if ($s.Count -eq 3 -and $m.Count -eq 2 -and $sb.Count -eq 3 -and $sk.Count -eq 3) {
+  Kiem (@($s | Where-Object { (Truong $_ 'dau') -ne '48' -or (Truong $_ 'tinh') -ne '1' -or [int](Truong $_ 've') -le 100 }).Count -eq 0) "SD ba lan deu quet du 48 dau, tinh duoc, ve hai so do" ($s -join ' / ')
+  Kiem ((Truong $s[0] 'tai') -eq (Truong $s[1] 'tai') -and (Truong $s[1] 'tai') -eq (Truong $s[2] 'tai') -and [int](Truong $sk[1] 'xoa') -gt 0 -and [int](Truong $sb[2] 'xoa') -gt 0) "SD ve lai dung cho cu, thay hinh cu" ($s -join ' / ')
+  Kiem ([double](Truong $s[1] 'ong') -gt [double](Truong $s[2] 'ong')) "SD mai giat cap dai ong hon ong phang" ($s -join ' / ')
+  Kiem ([int](Truong $m[0] 'hien') -gt 40 -and [int](Truong $m[1] 'an') -eq [int](Truong $m[0] 'hien')) "SD hien, an chu cao do" ($m -join ' / ')
+  Kiem ((Get-Content "$T\sd_loi.kq.json" -Raw -Encoding UTF8) -match '"loi":\[.*cao_ong') "SD spec thieu cao_ong: bao loi" ''
+  $k = (Get-Content "$T\sd.kq.json" -Raw -Encoding UTF8 | ConvertFrom-Json).doc[0]
+  Kiem ($k.op -eq 'so_do_chua_chay' -and $k.dau_phun -eq 48 -and $k.q_ls -gt 0 -and $k.h_m -gt 0 -and $k.be_m3 -gt 0 -and $k.bom.Count -eq 2) "SD ket qua spec cho AI: so dau, Q, H, be, cho dat" ($k | ConvertTo-Json -Compress)
+} else { Kiem $false "SD" "SDNL $($s.Count), MAI $($m.Count), SODOBOM $($sb.Count), SODO $($sk.Count) (mong 3, 2, 3, 3)" }
+# hai tang deu co dau phun, co tu; noc o xuong (tang 1, dau phun xa noc nhat 6,7 m): z_hien = 5, z_noc = 5 + 0,15 x 6,7 = 6,0
+$h = '{"op":"so_do_chua_chay","khung":[[-5000,-10000],[30000,10000],[95000,-10000],[130000,10000]],"goc":[[0,0],[110000,0]],"cao_san":[0,8],"cao_ong":[5,3]'; $nx = '"noc":[[0,0],[19800,0]]'
+$sp = [ordered]@{
+  s1 = "$h,`"mai`":`"keo`",$nx,`"nhom`":`"2`"}"
+  s2 = "$h,`"mai`":`"keo`",$nx,`"z_noc`":5.5,`"nguon`":[[19800,0]]}"
+  s3 = "$h,`"z_noc`":4}"
+  s4 = "$h,`"z_hien`":5}"
+  s5 = "$h,`"so_tia`":-1}"
+  s6 = ($h -replace '\[5,3\]', '7000') + '},' + ($h -replace '\[0,8\]', '[0,4500]') + "},$h,`"mai`":`"keo`",`"noc`":[[0,50000],[9,50000]]}"
+  s7 = "$h,`"nhom`":`"2`"}"
+  s8 = "$h,`"bo_phien`":true,`"mai`":`"cap`",$nx,`"nhom`":`"2`",`"nguon`":[[19800,0]]}"
+  s8a = '{"op":"so_do_chua_chay","mai":"keo"}'
+  s8b = "$h,`"nguon`":[[19800,0]]}"
+  s9 = ($h -replace '-5000,', '-5001,') + ',"mai":"phang"}'
+  s10 = '{"op":"mai","noc":[[0,0],[19800,0]],"z_noc":10,"z_hien":5},{"op":"mai","noc":[[19800,0],[0,0]],"z_noc":8,"z_hien":5}'
+  s11 = "$h,`"mai`":`"keo`",`"noc`":[[0,-3350],[19800,-3350],[0,3350],[19800,3350]]}"
+  s12 = '{"op":"so_do_chua_chay","khung":[[-5000,-10000],[30000,10000],[-5000,20000],[30000,40000]],"cao_ong":5,"mai":"keo","noc":[[0,30000],[19800,30000]],"z_noc":10}'
+  s13 = '{"op":"so_do_chua_chay","khung":[[-5000,-10000],[30000,10000],[-5000,20000],[30000,40000]],"cao_ong":5,"mai":"keo","noc":[[0,0],[19800,0]],"z_noc":8}'
+}
+foreach ($x in $sp.Keys) { [IO.File]::WriteAllText("$T\sd2_$x.json", "{`"ops`":[$($sp[$x])]}") }
+function GoiSpec([string]$x) { @('PCCC_SPEC', "$T\sd2_$x.json") }
+# PCCC_TT_SDNL hai tang, bang tang giu: moi tang 4 Enter (khung, cao san, cao ong, them tang); mai Keo, tang 1, hien, noc, so tia, cho dat
+$d22 = Chay 'sd2' (@('THU_TT_DUNG', 'SD2') + (GoiSpec 's1') + @('THU_TT_DUNG', 'LUUPA', 'PCCC_TT_SODOKG', '-500000,-500000') + (GoiSpec 's2') + (GoiSpec 's3') +
+  @('PCCC_TT_SDNL', '', '', '', '', '', '', '', '', 'Keo', '1', '', '5.5', '', '') +
+  @('_.ZOOM', '_E', '_.ERASE', '_W', '113000,-2000000', '9000000,2000000', '', 'THU_TT_DUNG', 'LUUPA', 'PCCC_TT_SODOKG', '200000,0') + (GoiSpec 's4') + (GoiSpec 's5') + (GoiSpec 's6') + @('PCCC_TT_MAI', 'Xoa') +
+  @('THU_TT_DUNG', 'DAUKHAC') + (GoiSpec 's7') + (GoiSpec 's8') + @('THU_TT_DUNG', 'DAUKHAC') + (GoiSpec 's8a') + (GoiSpec 's8b') + @('_.-LAYER', '_LO', 'PCCC_TT_NOC', '') + (GoiSpec 's9') + (GoiSpec 's10') + (GoiSpec 's11') + @('PCCC_TT_MAI', 'Xoa') + (GoiSpec 's12') + (GoiSpec 's13') + @('PCCC_TT_MAI', 'Xoa'))
+$s = Dong $d22 'SDNL'; $m = Dong $d22 'MAI'; $kq = @{}
+foreach ($x in $sp.Keys) { if (Test-Path "$T\sd2_$x.kq.json") { $kq[$x] = Get-Content "$T\sd2_$x.kq.json" -Raw -Encoding UTF8 | ConvertFrom-Json } }
+function Bao([string]$x, [string]$mau) { return @(@($kq[$x].doc)[0].canh_bao -match $mau).Count }
+if ($s.Count -eq 12 -and $m.Count -eq 3 -and $kq.Count -eq 15) {
+  $k = $kq['s1'].doc[0]
+  Kiem ($k.q_ls -gt 0 -and $k.tu -eq 1 -and $k.ket_luan -and (Bao 's1' 'n.c t. l.y 6 m') -eq 1) "SD2 noc trong khung xuong: cao noc theo tang xuong, co ket luan" ($k | ConvertTo-Json -Compress)
+  Kiem ((Bao 's1' 't. l.y 2 \(QCVN.*S2, S3') -eq 1 -and (Bao 's2' 't. l.y 2 \(QCVN') -eq 1) "SD2 so tia tu lay: lan nao cung bao" ($kq['s2'].doc[0].canh_bao -join ' | ')
+  Kiem ((Bao 's1' 'TL_Z_BOM') -ge 1) "SD2 canh bao cua phep tinh vao ket qua spec" ($k.canh_bao -join ' | ')
+  Kiem ((Truong $s[0] 'tai') -eq (Truong $s[1] 'tai') -and (Truong $s[1] 'tai') -eq (Truong $s[2] 'tai')) "SD2 co so do phuong an khac: van ve lai dung cho cu" ($s -join ' / ')
+  Kiem ((Bao 's3' 'thi.u mai.*keo') -eq 1 -and (Bao 's3' '2 t.ng c. ..u phun.*T.ng 2') -eq 1) "SD2 thieu mai, thieu noc: hieu la keo, neu ten tang dat mai" ($kq['s3'].doc[0].canh_bao -join ' | ')
+  Kiem ([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\sd2.out.txt")) -match 'C.nh b.o: S. tia h.ng n..c t. l.y') "SD2 lenh go tay in canh bao" ''
+  Kiem ([double](Truong $s[4] 'tai').Split(';')[0] -gt 200100) "SD2 khong co hinh cung phuong an: dat ben phai so do phuong an khac" $s[4]
+  Kiem ($kq['s5'].doc[0].loi_tinh -and -not $kq['s5'].doc[0].bom -and (Bao 's5' '.. xo. s. .. nguy.n l. b.m') -eq 1) "SD2 khong tinh duoc: xoa so do bom cu" ($kq['s5'].doc[0] | ConvertTo-Json -Compress)
+  Kiem (@($kq['s6'].loi).Count -eq 3 -and $kq['s6'].loi[0].ly_do -match 'cao_ong.*M.T' -and $kq['s6'].loi[1].ly_do -match 'cao_san.*M.T' -and $kq['s6'].loi[2].ly_do -match 'ngo.i khung') "SD2 cao do theo mm, noc ngoai khung: bao loi" ($kq['s6'].loi | ConvertTo-Json -Compress)
+  Kiem ((Truong $m[0] 'xoa') -eq '2') "SD2 moi tang con mot noc: chay lai thay noc cu cua dung tang" $m[0]
+  Kiem ($kq['s7'].loi[0].ly_do -match 'khac\.dwg.*bo_phien' -and $kq['s8'].ok -and $kq['s8a'].loi -and $kq['s8b'].ok) "SD2 phien ban ve khac co so nhap: dung, co bo_phien thi chay; chi co so cua spec (ca sau mot spec sai): chay" ($kq['s7'].loi + $kq['s8b'].loi | ConvertTo-Json -Compress)
+  Kiem ($kq['s9'].ok -and (Bao 's9' 'ngu.n v. v.ng t.nh tr. v. t. ch.n') -eq 1) "SD2 layer noc khoa: van xoa duoc noc; doi khung: bao mat nguon" ($kq['s9'] | ConvertTo-Json -Compress -Depth 5)
+  Kiem ($kq['s10'].ok -and $kq['s10'].xoa -eq 1) "SD2 thao tac mai cung hai diem: thay noc cu" ($kq['s10'] | ConvertTo-Json -Compress)
+  Kiem ((Bao 's4' 'thi.u mai: b. qua z_hien') -eq 1) "SD2 z_hien ma thieu mai: bao bo qua" ($kq['s4'].doc[0].canh_bao -join ' | ')
+  Kiem ((Bao 's11' 'n.c t. l.y 5,5 m') -eq 1 -and (Truong $m[1] 'xoa') -eq '2') "SD2 hai noc mot tang (nha hai nhip): be rong mai do toi noc gan nhat" ($kq['s11'].doc[0].canh_bao -join ' | ')
+  Kiem ($kq['s12'].ok -and $kq['s13'].ok -and (Truong $m[2] 'xoa') -eq '1') "SD2 hai to mot tang: noc moi o to nay thay noc cu o to kia" $m[2]
+} else { Kiem $false "SD2" "SDNL $($s.Count), MAI $($m.Count), kq $($kq.Count) (mong 12, 3, 15)" }
+}
 # ===== Lan 13: HK phep tinh 13. So sau dau # = so cau tra loi cua lenh; thieu mot cau la accoreconsole treo, moi cau hoi moi cua lenh phai them dung mot dong =====
 if (Can 'hk') {
 $env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio" # block nguoi dung thay: khong ghi vao 15_THU_VIEN_BLOCK cua repo

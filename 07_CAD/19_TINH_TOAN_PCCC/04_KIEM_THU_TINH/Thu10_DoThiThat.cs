@@ -9,7 +9,7 @@ public class Thu10_DoThiThat
 {
     public static void Chay(ThuKiem k)
     {
-        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); OngVuot(k); TrucDung(k); HaiTo(k); Nguon(k); NguonChu(k); TangRoi(k);
+        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); OngVuot(k); TrucDung(k); HaiTo(k); KhopTo(k); Nguon(k); NguonChu(k); HaiTrucMotChu(k); DauTiepNuoc(k); TangRoi(k);
         LanTheoCuLy(k); NhanhCuoi(k); GocXien(k); ChuGiuaHaiOng(k); OngTrung(k); DauHoCoNhanh(k); MauQuaVan(k); HaiToRieng(k); KyHieuHaiTo(k); TuLungDoiLung(k); SuaDnTuNoi(k); KyHieuDoan(k); LanVaoNhanh(k); SoatNguon(k); DaoThuTu(k);
         SuaMotDoan(k); SuaDnGiuHinh(k); ChuHeKhac(k); ChuKhongOng(k); MuiNutTe(k); NhanhLanNguoc(k); NguonThieuCo(k); ChuDeuHaiOng(k); SuaNgauNhien(k);
     }
@@ -228,6 +228,46 @@ public class Thu10_DoThiThat
         k.Dung("DT khác cao sàn ⇒ hai tầng riêng", SoTp(m, LoaiNut.Hong) == 0 && !Co(m, "coi là một tầng"), Cb(m));
     }
 
+    // hai khung của một tầng, gốc để ở góc dưới trái khung; rong2: bề rộng khung tờ họng (khung tờ sprinkler rộng 70 m)
+    static void HaiKhung(B b, double rong2)
+    {
+        b.dq.Tang[0].Khung = new double[] { 0, 0, 70, 40 }; b.dq.Tang[1].Khung = new double[] { 100, 0, 100 + rong2, 40 }; b.dq.Tang[1].GocX = 100;
+    }
+
+    static void KhopTo(ThuKiem k)
+    {
+        Func<MangOng, string> ta = m => Co(m, "dời tờ này") + " " + Co(m, "chọn điểm gốc") + " " + m.NutNguonHong.Count;
+        // hệ họng đi ống riêng dọc tường 60 × 30 m; ống chính sprinkler giữa nhà, nhánh vẽ một nét cắt ngang | ống sprinkler chữ L song song cách 0,8 m
+        foreach (bool chuL in new bool[] { false, true })
+            foreach (double rong2 in new double[] { 70, 70.05, 71 })
+            {
+                B b = new B(0, 0); b.dq.Nguon = new double[] { 0, chuL ? 0.8 : 15, 0 };
+                if (chuL) { b.Ong(0, 0, 0.8, 59.2, 0.8, 100, "s"); b.Ong(0, 59.2, 0.8, 59.2, 30, 100, "s"); b.Dau(0, 59.2, 30); }
+                else { b.Ong(0, 0, 15, 59, 15, 100, "s"); for (int x = 3; x < 60; x += 3) { b.Ong(0, x, 3, x, 27, 32, "n"); b.Dau(0, x, 3); b.Dau(0, x, 27); } }
+                b.Ong(1, 0, 0, 60, 0, 80, "h"); b.Ong(1, 60, 0, 60, 30, 80, "h"); foreach (int x in new int[] { 10, 30, 50 }) { b.Ong(1, x, 0, x, 0.5, 50, "t"); b.Tu(1, x, 0.5); }
+                HaiKhung(b, rong2); k.Chu("KT họng đi ống riêng" + (chuL ? " chữ L cách 0,8 m" : "") + ", khung rộng 70 và " + So(rong2) + " m ⇒ không dời" + (rong2 > 70.1 ? ", báo chọn gốc" : ""), MoiThuTu(b, ta), "False " + (rong2 > 70.1) + " 1");
+            }
+        // hai tờ vẽ cùng một mạng, tờ họng lệch (2; −1) m
+        Func<B> cung = delegate
+        {
+            B b = new B(0, 0); b.dq.Nguon = new double[] { 0, 0, 0 }; b.Ong(0, 0, 0, 40, 0, 100, "s"); b.Ong(0, 40, 0, 40, 20, 100, "s"); foreach (int x in new int[] { 10, 20, 30 }) { b.Ong(0, x, 0, x, 9, 32, "n"); b.Dau(0, x, 9); }
+            b.Ong(1, 2, -1, 42, -1, 100, "s"); b.Ong(1, 42, -1, 42, 19, 100, "s"); b.Ong(1, 17, -1, 17, -4, 50, "t"); b.Tu(1, 17, -4); HaiKhung(b, 71); return b;
+        };
+        B c = cung(); k.Chu("KT hai tờ vẽ cùng một mạng, khung khác cỡ ⇒ dời cho trùng", MoiThuTu(c, m => ta(m) + " " + Co(m, "dời tờ này (-2; 1) m") + " " + SoTp(m, LoaiNut.Hong)), "True False 0 True 1");
+        c = cung(); HaiKhung(c, 70); k.Chu("KT hai tờ vẽ cùng một mạng, khung cùng cỡ mà nhà đặt lệch ⇒ dời cho trùng", MoiThuTu(c, ta), "True False 0");
+        foreach (int t in new int[] { 0, 1 }) { c = cung(); c.dq.Tang[t].GocX += 3; k.Chu("KT người dùng đặt gốc riêng cho tờ " + (t + 1) + " ⇒ tin gốc đó, báo độ lệch", MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Co(m, "nếu dời (-2; 1) m") + " " + Co(m, "điểm gốc đặt riêng")), "False True True"); }
+        // tờ họng vẽ lại ống chính chung chỉ tới tủ cuối, một nét thẳng: chỗ trùng không chỉ ra một độ dời ⇒ không dời nhưng phải nhắc, kể cả khung cùng cỡ. Ống khác cỡ là ống họng đi riêng
+        foreach (int dn in new int[] { 100, 80 })
+        {
+            c = new B(0, 0); c.dq.Nguon = new double[] { 0, 0, 0 }; c.Ong(0, 0, 0, 40, 0, 100, "s"); foreach (int x in new int[] { 10, 20, 30 }) { c.Ong(0, x, 0, x, 9, 32, "n"); c.Dau(0, x, 9); }
+            c.Ong(1, 2, -1, 37, -1, dn, "h"); foreach (int x in new int[] { 9, 37 }) { c.Ong(1, x, -1, x, -3, 50, "t"); c.Tu(1, x, -3); } HaiKhung(c, 70);
+            k.Chu("KT tờ họng vẽ ống chính một nét DN" + dn + ", khung cùng cỡ ⇒ " + (dn == 100 ? "nhắc chọn gốc" : "ống riêng, không nhắc"), MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Co(m, "chọn điểm gốc")), "False " + (dn == 100));
+        }
+        // cụm van chỉ có ở tờ họng: dời tờ xong vẫn biết block nào là công tắc dòng chảy
+        c = cung(); c.dq.Nguon = null; c.dq.UngVienNguon.Add(new double[] { 9, -1, 1, 1 }); c.dq.UngVienNguon.Add(new double[] { 10, -1, 1 });
+        k.Chu("KT dời tờ có van báo động + công tắc dòng chảy ⇒ nguồn ở van", MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Ng(m)), "True 8;0");
+    }
+
     static B HaiTruc(double r)     // ống chính 20 m hai đầu hở, 3 nhánh; r > 0: hai đầu có ký hiệu ống đứng
     {
         B b = new B(); b.Ong(0, 0, 20, 0, 80); foreach (int x in new int[] { 5, 10, 15 }) { b.Ong(x, 0, x, 4, 25); b.Dau(x, 4); }
@@ -284,6 +324,39 @@ public class Thu10_DoThiThat
         b = new B(0, 4); foreach (int t in new int[] { 0, 1 }) { b.Ong(t, 0, 0, 9, 0, 100, "a"); b.Ong(t, 5, 0, 5, 3, 25, "n"); b.Dau(t, 5, 3); b.Dung(t, 9, 0, 0.09); } b.dq.OngDung[1].Dn = 65; m = b.Mang();
         DoanMang d = m.Doan.Find(delegate(DoanMang o) { return o.OngDung; });
         k.Dung("DT ống đứng có cỡ từ chữ ⇒ DN theo chữ", d != null && d.Dn == 65 && d.NguonDn == "chu" && !Co(m, "đoán theo ống nối"), d == null ? "-" : d.Dn + d.NguonDn);
+    }
+
+    static void HaiTrucMotChu(ThuKiem k)
+    {
+        Func<MangOng, string> ta = m => string.Join(" ", XNguon(m).ConvertAll(So).ToArray()) + ", hai trục " + Co(m, "hai trục cấp") + ", hoà " + Co(m, "như nhau để") + ", bỏ " + Co(m, "xa chữ chỉ chỗ bơm");
+        // hai ống từ bơm sát nhau, một chữ "từ trạm bơm" gần một ống hơn: ống cạnh có thể là ống xả cặn
+        foreach (double x in new double[] { 20, 19 }) { B b = HaiTruc(0); b.Ong(20, 0, 20, 3, 80); b.Ong(19.7, 0, 19.7, 2.8, 80); Cau(b, "bom", 0, x, 4); k.Chu("HT hai trục sát nhau, một chữ bơm ở x = " + So(x) + " ⇒ nguồn ở đầu gần chữ, báo đầu cạnh", MoiThuTu(b, ta), (x == 20 ? "20" : "19.7") + ", hai trục False, hoà False, bỏ True"); }
+        // hai trục có ký hiệu ống đứng chắc chắn, ngược hướng
+        B c = HaiTruc(0); c.Ong(20, 0, 20, 3, 80); c.Ong(19.7, 0, 19.7, -2.8, 80); Cau(c, "bom", 0, 22, 0.2); B d = HaiTruc(0); d.Ong(20, 0, 20, 3, 80); d.Ong(19.7, 0, 19.7, -2.8, 80); Cau(d, "bom", 0, 22, 0.2); d.Dung(0, 20, 3, 0.09); d.Dung(0, 19.7, -2.8, 0.09);
+        k.Chu("HT hai ký hiệu ống đứng chắc chắn, một chữ bơm ⇒ một nguồn, báo đầu bỏ", MoiThuTu(d, ta), "20, hai trục False, hoà False, bỏ True");
+        k.Chu("HT hai đầu ngược hướng, không ký hiệu ⇒ đầu gần chữ hơn, báo chỗ đầu bỏ", MoiThuTu(c, m => ta(m) + " " + m.CanhBao.Exists(s => s.Contains("xa chữ chỉ chỗ bơm") && s.Contains("(19,7; -2,8)"))), "20, hai trục False, hoà False, bỏ True True");
+        // hai đầu cách nhau 3 m, chữ ở cạnh một đầu
+        c = HaiTruc(0); c.Ong(20, 0, 20, 3, 80); c.Ong(17, 0, 17, 3, 80); Cau(c, "bom", 0, 20, 4); k.Chu("HT đầu xa chữ hơn 1 m ⇒ một nguồn, báo chỗ đầu bỏ", MoiThuTu(c, m => ta(m) + " " + m.CanhBao.Exists(s => s.Contains("xa chữ chỉ chỗ bơm") && s.Contains("(17; 3)"))), "20, hai trục False, hoà False, bỏ True True");
+        // hai đầu ngược hướng cách đều chữ: không phân xử được, không theo thứ tự vẽ
+        c = HaiTruc(0); c.Ong(20, 0, 20, 3, 80); c.Ong(20, 0, 20, -3, 80); Cau(c, "bom", 0, 24, 0); k.Chu("HT hai đầu cách đều chữ bơm ⇒ báo chọn lại", MoiThuTu(c, m => ta(m) + " " + Ng(m)), "20, hai trục False, hoà True, bỏ False 20;-3");
+    }
+
+    static void DauTiepNuoc(ThuKiem k)
+    {
+        Func<MangOng, string> ta = m => string.Join(" ", m.TiepNuoc.ConvertAll(i => So(m.Nut[i].X) + ";" + So(m.Nut[i].Y)).ToArray());
+        Func<B> nha = delegate { B c = HaiTruc(0); c.Ong(20, 0, 20, 3, 80); Cau(c, "tiep_nuoc", 0, -2, 0.5); return c; };
+        B b = nha(); k.Chu("TN nguồn tự chọn", MoiThuTu(b, ta), "0;0");
+        b.dq.Nguon = new double[] { 20, 3, 0 }; k.Chu("TN bấm nguồn ⇒ vẫn thấy đầu họng tiếp nước", MoiThuTu(b, ta), "0;0");
+        b.dq.NguonThem.Add(new double[] { 0, 0, 0 }); k.Chu("TN bấm nguồn thêm đúng đầu đó ⇒ là nguồn, không phải họng tiếp nước", MoiThuTu(b, ta), "");
+        // sprinkler và họng hai mạch riêng, một chữ ở cuối ống họng; ống chính sprinkler cũng có đầu cụt trong 5 m
+        b = new B(); b.Ong(0, 0, 40, 0, 100); foreach (int x in new int[] { 10, 20, 30 }) { b.Ong(x, 0, x, -6, 32); b.Dau(x, -6); } b.Ong(0, 3, 42, 3, 80); b.Ong(12, 3, 12, 5, 50); b.Tu(0, 12, 5); b.dq.Nguon = new double[] { 0, 0, 0 }; b.dq.NguonHong = new double[] { 0, 3, 0 };
+        Cau(b, "tiep_nuoc", 0, 43, 3.2); k.Chu("TN hai mạch, một chữ ⇒ một họng tiếp nước", MoiThuTu(b, ta), "42;3"); Cau(b, "tiep_nuoc", 0, 40.5, -0.5); k.Chu("TN hai mạch, hai chữ ⇒ mỗi mạch một họng", MoiThuTu(b, m => { List<string> s = m.TiepNuoc.ConvertAll(i => So(m.Nut[i].X)); s.Sort(); return string.Join(" ", s.ToArray()); }), "40 42");
+        b = new B(); b.Ong(0, 0, 20, 0, 80); b.Ong(20, -2, 20, 2, 80); b.Ong(10, 0, 10, 4, 25); b.Dau(10, 4); b.dq.Nguon = new double[] { 0, 0, 0 }; Cau(b, "tiep_nuoc", 0, 21, 0); k.Chu("TN chữ cách đều hai đầu ống ⇒ không theo thứ tự vẽ", MoiThuTu(b, ta), "20;-2");
+        b = nha(); b.dq.UngVienNguon.Add(new double[] { 20, 2, 0 }); k.Chu("TN nguồn ở van báo động", MoiThuTu(b, ta), "0;0");
+        b = nha(); b.dq.Nguon = new double[] { 0, 0, 0 }; k.Chu("TN bấm nguồn vào chính đầu đó", MoiThuTu(b, ta), "");
+        // mạng chỉ có họng
+        b = new B(); b.Ong(0, 0, 20, 0, 65); b.Tu(0, 10, 0.5); Cau(b, "tiep_nuoc", 0, -2, 0.5); b.dq.Nguon = new double[] { 20, 0, 0 }; k.Chu("TN mạng chỉ có họng, bấm nguồn", MoiThuTu(b, ta), "0;0");
+        b.dq.Nguon = null; b.dq.NguonHong = new double[] { 20, 0, 0 }; k.Chu("TN mạng chỉ có họng, bấm nguồn họng", MoiThuTu(b, ta), "0;0");
     }
 
     static void TangRoi(ThuKiem k)
