@@ -145,7 +145,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gDoan.Columns.Add(Cot("Nhãn", 70, true, null));
             gDoan.Columns.Add(Cot("L (m)", 70, true, null));
             gDoan.Columns.Add(Cot("DN (mm)", 70, false, "TL_DOAN_DN"));
-            gDoan.Columns.Add(Cot("Nguồn DN", 80, true, null));
+            gDoan.Columns.Add(Cot("Nguồn DN", 190, true, null));
             GanHoi(gDoan, "TL_DOAN_DN", null);
             gDoan.CellEndEdit += SuaDoan;
             tDoan = The("Đoạn ống", gDoan, null);

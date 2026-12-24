@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -112,6 +112,16 @@ public class Thu10_TrinhBay
         string t1 = string.Join(" ", kq.Nut.ConvertAll(delegate(KqNut n) { return n.Nhan; }).ToArray()) + string.Join(" ", kq.Doan.ConvertAll(delegate(KqDoan d) { return d.Nhan; }).ToArray());
         TrinhBayTl.DatTenNut(m, kq);
         k.Chu("TB đặt tên hai lần như một", string.Join(" ", kq.Nut.ConvertAll(delegate(KqNut n) { return n.Nhan; }).ToArray()) + string.Join(" ", kq.Doan.ConvertAll(delegate(KqDoan d) { return d.Nhan; }).ToArray()), t1);
+    }
+
+    // áp đầu chủ đạo dưới mức hãng: K7 chỉ q1 cần nhập; nhập đúng số ấy thì đạt
+    static void ApHang(ThuKiem k)
+    {
+        DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; MangOng m; DauVaoMang dv = Dv(); dv.PMinHang = 0.1;
+        PhepKiem a = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 ")); System.Text.RegularExpressions.Match so = System.Text.RegularExpressions.Regex.Match(a.GiaTri, "q1 ≥ ([0-9,]+) l/s");
+        k.Dung("TB K7 thiếu áp hãng ⇒ cảnh báo có q1 cần nhập", a.Muc == MucDat.CanhBao && so.Success, a.GiaTri);
+        dv.Q1 = So(so.Groups[1].Value); PhepKiem b = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 "));
+        k.Dung("TB K7 nhập q1 ấy ⇒ đạt", b.Muc == MucDat.Dat && !b.GiaTri.Contains("nhập q1"), b.GiaTri);
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn

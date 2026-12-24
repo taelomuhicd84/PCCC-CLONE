@@ -425,7 +425,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             so.ThemKiem("K6 Áp đầu hoạt động", "P ≤ 1 MPa", pVuot.Count == 0 ? "đạt" : string.Join("; ", pVuot.ToArray()), pVuot.Count == 0, false, T + "5.1.4");
             so.ThemKiem("K6b Áp lớn nhất mọi đầu (cận trên)", "P_max ≤ 1 MPa", kq.DsDauVuot.Count == 0 ? V(kq.ApDauMax, 3) : "cần giảm áp / chia vùng: " + string.Join("; ", kq.DsDauVuot.ToArray()),
                 kq.DsDauVuot.Count == 0, true, T + "5.1.4");
-            so.ThemKiem("K7 Áp đầu chủ đạo", "P1 ≥ P_min hãng", V(kq.P1, 4) + " ≥ " + V(dv.PMinHang, 3), kq.P1 >= dv.PMinHang - 1e-12, true, "catalogue — CHƯA CÓ NGUYÊN VĂN");
+            bool k7 = kq.P1 >= dv.PMinHang - 1e-12; double kcd = kq.DauChuDao >= 0 && m.Nut[kq.DauChuDao].K > 0 ? m.Nut[kq.DauChuDao].K : dv.KMacDinh;
+            so.ThemKiem("K7 Áp đầu chủ đạo", "P1 ≥ P_min hãng", V(kq.P1, 4) + (k7 ? " ≥ " : " < ") + V(dv.PMinHang, 3) + (k7 ? "" : " MPa: đầu phun có thể không phun đều; theo hãng thì nhập q1 ≥ "
+                + V(Math.Ceiling(1000 * kcd * Math.Sqrt(dv.PMinHang)) / 1000, 3) + " l/s ở thẻ Tham số rồi Tính lại"), k7, true, "catalogue — CHƯA CÓ NGUYÊN VĂN");
             so.ThemKiem("K8 Áp bộ điều khiển (" + (dv.ViTriBdk == "nguon" ? "tại điểm nguồn" : "tại trạm bơm") + ")", "≤ 1 MPa (trừ khi thông số kỹ thuật cho phép)",
                 V(kq.ApBoDieuKhien, 4), kq.ApBoDieuKhien <= TriSoTl.P_BDK_MAX + 1e-12, false, T + "B.3.14");
             HongTl hg = dv.Hong;
