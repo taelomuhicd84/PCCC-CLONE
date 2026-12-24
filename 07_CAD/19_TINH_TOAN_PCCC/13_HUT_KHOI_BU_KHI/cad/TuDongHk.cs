@@ -26,6 +26,7 @@ namespace TKPCCC
         const double TT_HK_CUA = 0.9;                                   // m, quy ước: cánh cửa khi không đọc được
         const double TT_HK_CACH_BANG = 2;                               // m, quy ước: bảng cách cửa sổ quét, cách nhau
         const double TT_HK_NHIN_XA = 15, TT_HK_KHUC = 8;                // m, quy ước: từ ranh nhìn ra xa thế mà thoáng là mặt ngoài nhà; khúc ranh dài hơn thì thử nhiều chỗ đặt quạt
+        const double TT_HK_TUONG = 1, TT_HK_THANG = 1.5;                // m, quy ước: mảng tường đặc hẹp hơn thế không đủ chỗ cho ống; bậc thang ngoài nhà cách tường trong thế là vướng
         const double TT_HK_GAN_TRUC = 15, TT_HK_HOP_MIN = 0.5;          // m, quy ước: trục có chữ xa vùng hơn thế thì xét hộp không chữ; cạnh hộp kể cả thành
         const string TT_HK_TONG = "HK-TONG-HOP", TT_HK_CHUA_LAM = "CHƯA LÀM ĐƯỢC"; // dấu hkphu của bảng tổng hợp; kết luận của hệ lỗi
         static readonly string[] TT_HK_BO_XET = { "sảnh thang máy", "sảnh trước thang bộ", "ram dốc" }; // lý do bỏ (GhiBo, Rai.cs) mà hút khói vẫn phải xét
@@ -654,10 +655,11 @@ namespace TKPCCC
                     VungHk v = new VungHk { A = ds[i].Con(), Bien = TT_HkCucBo(ds[i].D, g, m) };
                     foreach (TT_VungHk l in ds[i].Lo) v.Lo.Add(TT_HkCucBo(l.D, g, m));
                     v.Ts = ThamSoHk.TaoVung(ten[i], v.A, ct);
-                    List<double[]> ngoai = TT_HkRanhNgoai(nk, can, ds, ds[i].D, m);
+                    List<double[]> tuong, ngoai = TT_HkRanhNgoai(nk, can, ds, ds[i].D, m, out tuong);
+                    Converter<double[], double[]> cb = c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2] };
                     TT_VungHk vi = ds[i];
                     Predicate<Point2d> trong = p => TrongDaGiac(vi.D, p) && !vi.Lo.Exists(l => TrongDaGiac(l.D, p));
-                    kq.Add(new VungTd { V = v, Ten = ten[i], TenKhac = i < khac.Length ? khac[i] : new List<string>(), TangCuoi = t.Cuoi, Phun = ttHkPhun.Exists(trong), BaoKhoi = ttHkKhoi.Exists(trong), GiapNgoai = ngoai.Count > 0, ChoNgoai = ngoai.ConvertAll(c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2] }) });
+                    kq.Add(new VungTd { V = v, Ten = ten[i], TenKhac = i < khac.Length ? khac[i] : new List<string>(), TangCuoi = t.Cuoi, Phun = ttHkPhun.Exists(trong), BaoKhoi = ttHkKhoi.Exists(trong), GiapNgoai = ngoai.Count > 0, ChoNgoai = ngoai.ConvertAll(cb), TuongNgoai = tuong.ConvertAll(cb) });
                 }
                 TT_HkCua(nk, ds, kq, bo, m);
                 nen.Truc.AddRange(TT_HkCucBo(nk.Chu.Where(c => TT_HK_TRUC.IsMatch(ChuVn.BoDau(c.Value).ToUpperInvariant())).Select(c => c.Key).ToList(), g, m));
@@ -809,9 +811,10 @@ namespace TKPCCC
         }
 
         /// {x, y, dài m} giữa từng khúc ranh giáp mặt ngoài nhà, máy đoán: khúc dài từ 1 m, dài quá TT_HK_KHUC thì chia. can: cạnh tường, cầu khép cửa, ranh vùng của cả tầng.
-        static List<double[]> TT_HkRanhNgoai(NenKhoi nk, List<Point2d[]> can, List<TT_VungHk> ds, List<Point2d> d, double m)
+        /// tuong: {x, y, khoảng dời được m} giữa từng mảng tường đặc trong các khúc đó; dời trong khoảng đó thì tâm quạt vẫn cách ô cửa ít nhất nửa TT_HK_TUONG.
+        static List<double[]> TT_HkRanhNgoai(NenKhoi nk, List<Point2d[]> can, List<TT_VungHk> ds, List<Point2d> d, double m, out List<double[]> tuong)
         {
-            List<double[]> kq = new List<double[]>();
+            List<double[]> kq = new List<double[]>(), dac = tuong = new List<double[]>();
             double chieu = DienTichDaGiac(d) < 0 ? -1 : 1;
             for (int i = 0; i < d.Count; i++)
             {
@@ -824,16 +827,51 @@ namespace TKPCCC
                 for (int k = 0; k <= n; k++)
                 {
                     if (k < n && TT_HkRaNgoai(nk, can, ds, d[i] + u * (dai * (k + 0.5) / n), ra, m)) continue;
-                    double khuc = dai * m * (k - tu) / n;
-                    int chia = khuc < 1 ? 0 : (int)Math.Ceiling(khuc / TT_HK_KHUC);
-                    for (int j = 0; j < chia; j++)
+                    Action<List<double[]>, double, double, double> them = (vao, a, b, bot) =>
                     {
-                        Point2d p = d[i] + u * (dai * (tu + (k - tu) * (j + 0.5) / chia) / n);
-                        kq.Add(new double[] { p.X, p.Y, khuc / chia });
-                    }
+                        double khuc = (b - a) * m;
+                        int chia = khuc < 1 ? 0 : (int)Math.Ceiling(khuc / TT_HK_KHUC);
+                        for (int j = 0; j < chia; j++)
+                        {
+                            Point2d p = d[i] + u * (a + (b - a) * (j + 0.5) / chia);
+                            vao.Add(new double[] { p.X, p.Y, khuc / chia - bot });
+                        }
+                    };
+                    them(kq, dai * tu / n, dai * k / n, 0);
+                    foreach (double[] t in TT_HkTuongDac(nk, d[i], u, ra, dai * tu / n, dai * k / n, m)) them(dac, t[0], t[1], TT_HK_TUONG);
                     tu = k + 1;
                 }
             }
+            return kq;
+        }
+
+        /// Các mảng tường đặc {đầu, cuối} (đơn vị bản vẽ, đo từ g dọc u) trong khúc t1..t2 của một cạnh ranh: trừ ô cửa, cửa sổ, lối mở trên tường đó và đoạn có bậc thang ngay ngoài.
+        static List<double[]> TT_HkTuongDac(NenKhoi nk, Point2d g, Vector2d u, Vector2d ra, double t1, double t2, double m)
+        {
+            List<double[]> che = new List<double[]>(), kq = new List<double[]>();
+            Action<IEnumerable<Point2d>, double, double, double> them = (hinh, xa, day, no) =>
+            {
+                double s0 = hinh.Min(p => (p - g).DotProduct(ra)) * m, s1 = hinh.Max(p => (p - g).DotProduct(ra)) * m;
+                if (s0 <= xa && s1 >= -0.1 && s1 - s0 <= day) che.Add(new double[] { hinh.Min(p => (p - g).DotProduct(u)) - no / m, hinh.Max(p => (p - g).DotProduct(u)) + no / m });
+            };
+            foreach (List<Point2d> c in nk.Cau) them(c, 0.1, KC_DAY_MAX_M + 0.1, 0);
+            foreach (Point2d[] s in nk.DsCua) them(s, KC_DAY_MAX_M, 0.1, 0);
+            // Cửa có nét tường chạy suốt qua ô thì không có cầu khép: lấy hộp ký hiệu cửa, trừ cửa của tường vuông góc (như CoCuaO)
+            for (int j = 0; j < nk.HopCua.Count; j++)
+            {
+                double[] h = nk.HopCua[j]; Vector2d hc;
+                if (nk.HuongCua.TryGetValue(j, out hc) && Math.Abs(hc.X * u.Y - hc.Y * u.X) > 0.34) continue;
+                them(new Point2d[] { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) }, KC_DAY_MAX_M, double.MaxValue, 0);
+            }
+            foreach (Point2d[] s in nk.Bac) them(s, TT_HK_THANG, double.MaxValue, 0.2);
+            double t = t1;
+            foreach (double[] c in che.OrderBy(x => x[0]))
+            {
+                if (c[0] > t) kq.Add(new double[] { t, Math.Min(c[0], t2) });
+                t = Math.Max(t, c[1]);
+                if (t >= t2) return kq;
+            }
+            kq.Add(new double[] { t, t2 });
             return kq;
         }
 

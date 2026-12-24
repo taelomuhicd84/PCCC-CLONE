@@ -27,8 +27,16 @@ namespace TKPCCC.TinhToan.HutKhoi
                 return p;
             }
 
-            List<double[]> ngoai = Cho(he.Vung.FindAll(v => v.GiapNgoai), true);
+            // Tường đặc trước: trục, quạt đặt giữa ô cửa thì chắn lối thoát, giữa cửa sổ thì không có chỗ gắn
+            List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
+            List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
             double[] kq = ReNhat(ngoai, gia, kx, ky);
+            cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, thang ngoài nhà";
+            if (kq == null)
+            {
+                kq = ReNhat(ngoai = Cho(giap, true), gia, kx, ky);
+                cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)" + (giap.Exists(v => v.ChoNgoai.Count > 0) ? ". Không có mảng tường ngoài nào dùng được, chỗ này có thể là ô cửa, cửa sổ hoặc sát thang ngoài nhà: dời quạt" : "");
+            }
             // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh ⇒ bớt một co sát quạt
             double[] co = kq == null || coCuoi == null ? null : coCuoi(new double[] { kq[0], kq[1] });
             if (co != null && he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, co) <= 0.01) && ngoai.Exists(c => c[0] == kq[0] && c[1] == kq[1] && DungTuyenHk.Cach(c[0], c[1], co[0], co[1]) <= c[2] / 2))
@@ -36,7 +44,6 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double h = Math.Round(gia(co), 1);
                 if (h < kq[2]) kq = new double[] { co[0], co[1], h };
             }
-            cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)";
             if (kq == null)
             {
                 kq = ReNhat(Cho(he.Vung, false), gia, kx, ky);

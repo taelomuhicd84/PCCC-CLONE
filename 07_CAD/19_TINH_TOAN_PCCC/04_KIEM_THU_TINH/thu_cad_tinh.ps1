@@ -757,6 +757,10 @@ $d36 = Chay 'hk36' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGC', '_.ZOOM', '_E', '
 $d37 = Chay 'hk37' @('OSMODE', '0', 'THU_TT_DUNG', 'HKNGANGN', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '22000,12000')   # o mo chi co mot net chan ngang (cua cuon)
 $t37 = @(Dong $d37 'HK_TUDONG' | ForEach-Object { Kq $_ })
 Kiem ($t37.Count -eq 1 -and @(@($t37[0].vung) | Where-Object { Gan $_.a 100 0.003 }).Count -eq 1 -and @(@($t37[0].vung) | Where-Object { Gan $_.a 9.2 0.01 }).Count -eq 1 -and "$($t37[0].luu_y)" -match 'khe h.p . \S+; \S+: ' -and "$($t37[0].luu_y)" -notmatch '\D m. . \d') "HK37 o mo co mot net chan ngang: de rieng hai vung, co bao cho ngo" "$($d37 -join '')"
+# hk38: dau trai hanh lang la cua thoat nan thi quat sang dau phai; thang ngoai nha ap giua mat ngoai thi quat ra khoi doan thang (47..53 m)
+$d38 = Chay 'hk38' @('OSMODE', '0', 'THU_TT_DUNG', 'HKCUA', '_.ZOOM', '_E', 'PCCC_TT_HK_TUDONG', '-2000,-5000', '62000,12000', 'THU_TT_DUNG', 'KIEMHE')   # 2: hai goc
+$k38 = "$(DongThu $d38 'KIEMHE')"; $a = He $k38 'HK-T1-HL'; $b = He $k38 'HK-T2-HL'
+Kiem ($a.Count -eq 7 -and [int]$a[5] -gt 19900 -and $b.Count -eq 7 -and ([int]$b[5] -le 46500 -or [int]$b[5] -ge 53500)) "HK38 quat ne cua thoat nan va thang ngoai nha" "$k38 $($d38 -join '')"
 $t35 = Dong $d35 'HK_TUDONG'; $t36 = Dong $d36 'HK_TUDONG'
 if ($t35.Count -eq 1 -and $t36.Count -eq 1) {
   $a = Kq $t35[0]; $b = Kq $t36[0]
