@@ -170,6 +170,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double ApTuMax = double.NaN, ApDauMax = double.NaN;  // cận trên áp tĩnh-động ở điểm làm việc của MỌI tủ / MỌI đầu quét được (4.8)
         public List<string> DsTuVuot = new List<string>(), DsDauVuot = new List<string>(); // "handle: P MPa" — K10, K17 / K6b
         public int TuHong = -1, NutRe = -1;                     // tủ họng bất lợi, nút rẽ họng
+        public int NutNguon = -1;                               // nguồn đã giải của đường quyết định khi khác MangOng.NutNguon: chỉ có họng ⇒ nguồn của mạch chứa TuHong; -1 = MangOng.NutNguon
         public List<int[]> DnTu = new List<int[]>();            // họng chung mạch, MỌI tủ nối nguồn: {nút tủ, DN ống sprinkler tủ rẽ vào (ống từ chỗ rẽ về nguồn)} — K14; tủ nối thẳng nguồn không ghi
         public bool HongThang;                                  // đường họng quyết định cột áp bơm (PBHong > PBSp); PDD1, PDD2, PCB, Z, PJ là của đường quyết định
         public double PBSp = double.NaN, PBHong = double.NaN; public string ThayPBHai = ""; // PB theo đường đầu phun / đường họng, mỗi đường cộng cục bộ của chính nó [KBT:41]; PBHong = NaN khi không có họng chung mạch

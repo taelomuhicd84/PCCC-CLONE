@@ -208,7 +208,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 kq.Q1 = qvt; kq.DauHoatDong.Add(cStar);
                 kq = GiaiVung(kq, kq.DauHoatDong, cStar, out qNho);
                 if (kq.Loi.Count > 0) return kq;
-                Xong(kq);
+                kq.NutNguon = src; Xong(kq);
                 if (m.DauLe.Count > 0) kq.CanhBao.Add(m.DauLe.Count + " đầu phun trên bản vẽ không nối ống nào: CHỈ tính họng nước, chưa tính hệ thống tự động.");
                 kq.ChiHong = true; kq.DauChuDao = -1; kq.DauHoatDong.Clear(); kq.Q1 = kq.P1 = kq.K1 = 0; kq.Itb = double.NaN;
                 return kq;
@@ -262,7 +262,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     List<int> them = DoGiuaNhanh(ds, ca, lay, ra, gan); thu += giai(them, VungMs); lay.UnionWith(them); gioiHan = lay.Count;
                 }
                 tuThu = null;
-                List<int> xep = ra.Keys.OrderByDescending(delegate(int h) { return ra[h].PB; }).ToList();
+                List<int> xep = XepNang(ra).Select(delegate(KeyValuePair<int, KetQuaMang> x) { return x.Key; }).ToList();
                 if (gon && xep.Count > 0)
                 {
                     int q = xep.OrderByDescending(delegate(int h) { return ra[h].Qbom; }).First();
@@ -327,11 +327,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             const int GON_VUNG = 3, GON_GOC = 12;
             KetQuaMang TimVungGon(KetQuaMang chon)
             {
-                List<int> goc = new List<int>(); int dem = 0; double pb = 0, sp = 0;
-                foreach (KeyValuePair<int, KetQuaMang> v in daGiaiVung.OrderByDescending(delegate(KeyValuePair<int, KetQuaMang> x) { return x.Value.PB; }).ThenByDescending(delegate(KeyValuePair<int, KetQuaMang> x) { return x.Value.PBSp; }))
+                List<int> goc = new List<int>(); int dem = 0; double pb = 0;
+                foreach (KeyValuePair<int, KetQuaMang> v in XepNang(daGiaiVung))
                 {
-                    if (dem++ >= GON_VUNG && (v.Value.PB < pb - HOA_KQ || v.Value.PBSp < sp - HOA_KQ)) break;
-                    pb = v.Value.PB; sp = v.Value.PBSp; goc.Add(v.Key);
+                    if (dem++ >= GON_VUNG && v.Value.PB < pb - HOA_KQ) break;
+                    pb = v.Value.PB; goc.Add(v.Key);
                     List<KqNut> dau = v.Value.Nut.FindAll(delegate(KqNut n) { return v.Value.DauHoatDong.Contains(n.Nut); }); double qMin = dau.Min(delegate(KqNut n) { return n.QDau; });
                     foreach (KqNut n in dau) if (n.QDau <= qMin * (1 + 1e-6)) goc.Add(n.Nut);
                 }
@@ -396,7 +396,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
 
             // bằng PB (họng riêng quyết định) thì theo PB_sp: người dùng tách bơm sẽ lấy số đó
-            static bool NangHon(KetQuaMang a, KetQuaMang b) { return a.PB > b.PB || (a.PB == b.PB && a.PBSp > b.PBSp); }
+            // Bằng cả hai thì lấy vùng có nhiều khoảng cách đầu sai hơn (K13): lấy theo thứ tự nút thì cắt ống khác đi là K13 đổi giữa ĐẠT và KHÔNG ĐẠT
+            bool NangHon(KetQuaMang a, KetQuaMang b)
+            {
+                if (Hon(a.PB, b.PB, a.PBSp, b.PBSp + HOA_KQ)) return true;
+                return !Hon(b.PB, a.PB, b.PBSp, a.PBSp + HOA_KQ) && VungTinh.KiemKhoangCach(m, a.DauHoatDong, dv.LMax).Count > VungTinh.KiemKhoangCach(m, b.DauHoatDong, dv.LMax).Count;
+            }
+
+            // nặng nhất trước, làm tròn để nhiễu số thực không xếp thay cho PB_sp
+            static IEnumerable<KeyValuePair<int, KetQuaMang>> XepNang(IEnumerable<KeyValuePair<int, KetQuaMang>> v)
+            {
+                return v.OrderByDescending(delegate(KeyValuePair<int, KetQuaMang> x) { return Math.Round(x.Value.PB, 8); }).ThenByDescending(delegate(KeyValuePair<int, KetQuaMang> x) { return Math.Round(x.Value.PBSp, 8); });
+            }
 
             // K19: ½ Q mỗi nửa vòng là QUY ƯỚC (#14), lệch phân lưu thật về cả hai phía ⇒ giải mạng thêm, cùng vùng. Tủ bất lợi theo giải mạng có khi là tủ khác ⇒ giải với từng tủ chung mạch, lấy PB lớn nhất;
             // Q_CT so ở tủ đã chọn
