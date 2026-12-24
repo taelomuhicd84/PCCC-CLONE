@@ -75,6 +75,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public double KtGhiDe = double.NaN;
         public bool OngDung, NhanhHong;
         public string Khoa = "", NguonDn = "", Nhan = "";   // Khoa: DoanTho.Khoa | "dung:<tên>#<chỉ số tầng dưới>" | "hong:<handle tủ>" (PB cad N8) — SuaDn dùng
+        public List<double[]> Duong;                       // null = thẳng từ nút Tu tới Toi; có ⇒ các đỉnh {x, y, z} m từ Tu tới Toi (ống theo kèo mái gãy ở nóc, ống giật cấp có đoạn đứng)
         public int Khac(int nut) { return nut == Tu ? Toi : Tu; }
     }
     public class MangOng

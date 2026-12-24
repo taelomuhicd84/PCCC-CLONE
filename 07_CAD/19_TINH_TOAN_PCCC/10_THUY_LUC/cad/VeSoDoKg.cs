@@ -1,5 +1,5 @@
 // PCCC_TT_SODOKG: sơ đồ không gian (hình phẳng SoDoKg) vẽ thẳng entity lên ModelSpace tại điểm người dùng chọn + bốn bảng hồ sơ TrinhBayTl.BANG_HO_SO
-// (mục 5.4 KE_HOACH_THUY_LUC). Không vẽ 3D thật, không đổi view, không chèn block thư viện (ký hiệu bằng Line ⇒ không bị thống kê là thiết bị).
+// (mục 5.4 KE_HOACH_THUY_LUC). Không vẽ 3D thật, không đổi view. Ký hiệu là block PCCC_SD_* trên layer PCCC_TT_SD_*, mang XData sodo ⇒ không bị quét ống hay thống kê thiết bị.
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -69,7 +69,7 @@ namespace TKPCCC
             PhienThuyLuc.XongLenh("Đã vẽ sơ đồ không gian" + (soBang > 0 ? " và " + soBang + " bảng" : "") + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
         }
 
-        /// Hình phẳng (m) ⇒ Line / Polyline / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.
+        /// Hình phẳng (m) ⇒ Line / Polyline / Solid / BlockReference / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.
         /// Trả số entity; hop = hộp bao.
         static int TT_VeHinhPhang(Database db, Transaction tr, HinhPhang hinh, Point3d goc, double caoChu, Dictionary<string, string> dau, out Extents3d hop)
         {
@@ -85,18 +85,17 @@ namespace TKPCCC
 
             List<Entity> ds = new List<Entity>();
             foreach (NetPhang n in hinh.Net)
-            {
-                Entity e;
-                if (n.Dinh.Count == 2 && n.Dinh[0][2] == 0) e = new Line(new Point3d(n.Dinh[0][0] * tl, n.Dinh[0][1] * tl, 0), new Point3d(n.Dinh[1][0] * tl, n.Dinh[1][1] * tl, 0));
-                else
+                foreach (Entity e in TT_NetHinh(n, tl))
                 {
-                    Polyline pl = new Polyline();
-                    for (int i = 0; i < n.Dinh.Count; i++) pl.AddVertexAt(i, new Point2d(n.Dinh[i][0] * tl, n.Dinh[i][1] * tl), n.Dinh[i][2], 0, 0);
-                    pl.Closed = n.Kin; e = pl;
+                    TT_ByLayer(e, n.Lop);
+                    if (hinh.Lop[n.Lop].Dut) e.LinetypeScale = tlNet;
+                    ds.Add(e);
                 }
-                TT_ByLayer(e, n.Lop);
-                if (hinh.Lop[n.Lop].Dut) e.LinetypeScale = tlNet;
-                ds.Add(e);
+            foreach (KhoiPhang k in hinh.Khoi)
+            {
+                BlockReference br = new BlockReference(new Point3d(k.U * tl, k.V * tl, 0), TT_DamBaoKhoi(db, tr, bt, kieu, k.Ten));
+                br.ScaleFactors = new Scale3d((k.Lat ? -1 : 1) * k.TiLe * tl, k.TiLe * tl, k.TiLe * tl); br.Rotation = k.Goc;
+                TT_ByLayer(br, k.Lop); ds.Add(br);
             }
             foreach (ChuPhang t in hinh.Chu)
                 ds.Add(TT_Chu(t.U * tl, t.V * tl, t.Chu, t.Cao * tl, t.Goc, t.Lop, kieu, t.Can < 0 ? TextHorizontalMode.TextLeft : t.Can > 0 ? TextHorizontalMode.TextRight : TextHorizontalMode.TextCenter, TextVerticalMode.TextVerticalMid));
@@ -125,6 +124,49 @@ namespace TKPCCC
             foreach (Entity e in ds) e.TransformBy(doi);
             hop = new Extents3d(new Point3d(goc.X, goc.Y, 0), new Point3d(goc.X + (x1 - x0), goc.Y + (y1 - y0), 0));
             return ds.Count;
+        }
+
+        /// Nét của hình phẳng / ký hiệu ⇒ Line, Polyline (có bề rộng nếu Day > 0); nét tô ⇒ quạt Solid. tl: đơn vị hình sang đơn vị bản vẽ.
+        static List<Entity> TT_NetHinh(NetPhang n, double tl)
+        {
+            List<Entity> ds = new List<Entity>();
+            if (n.To)
+            {
+                List<Point3d> p = KyHieuSd.Duong(n).ConvertAll<Point3d>(delegate(double[] d) { return new Point3d(d[0] * tl, d[1] * tl, 0); });
+                for (int i = 1; i + 1 < p.Count; i += 2) // Solid 4 đỉnh: đỉnh 3, 4 đảo so với đa giác
+                    ds.Add(i + 2 < p.Count ? new Solid(p[0], p[i], p[i + 2], p[i + 1]) : new Solid(p[0], p[i], p[i + 1]));
+                return ds;
+            }
+            if (n.Dinh.Count == 2 && n.Dinh[0][2] == 0 && !n.Kin && n.Day <= 0)
+            {
+                ds.Add(new Line(new Point3d(n.Dinh[0][0] * tl, n.Dinh[0][1] * tl, 0), new Point3d(n.Dinh[1][0] * tl, n.Dinh[1][1] * tl, 0)));
+                return ds;
+            }
+            Polyline pl = new Polyline();
+            for (int i = 0; i < n.Dinh.Count; i++) pl.AddVertexAt(i, new Point2d(n.Dinh[i][0] * tl, n.Dinh[i][1] * tl), n.Dinh[i][2], n.Day * tl, n.Day * tl);
+            pl.Closed = n.Kin; ds.Add(pl);
+            return ds;
+        }
+
+        /// Định nghĩa block PCCC_SD_<khoá> trong bản vẽ: đã có thì giữ (người dùng sửa hình trong bản vẽ được), chưa có thì tạo từ KyHieuSd.
+        /// Nét nằm trên layer 0, ByLayer ⇒ ăn màu, bề dày của layer chèn block.
+        static ObjectId TT_DamBaoKhoi(Database db, Transaction tr, BlockTable bt, ObjectId kieu, string ten)
+        {
+            string t = KyHieuSd.TIEN_TO_BLOCK + ten;
+            if (bt.Has(t)) return bt[t];
+            KhoiSd k = KyHieuSd.Lay(ten);
+            BlockTableRecord b = new BlockTableRecord(); b.Name = t; b.Origin = Point3d.Origin; b.Units = UnitsValue.Millimeters; b.Comments = k.Nghia;
+            if (!bt.IsWriteEnabled) bt.UpgradeOpen();
+            ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            List<Entity> ds = new List<Entity>();
+            foreach (NetPhang n in k.Net) ds.AddRange(TT_NetHinh(n, 1));
+            foreach (ChuPhang c in k.Chu)
+            {
+                MText m = new MText(); m.Contents = c.Chu; m.TextStyleId = kieu; m.TextHeight = c.Cao; m.Attachment = AttachmentPoint.MiddleCenter; m.Location = new Point3d(c.U, c.V, 0);
+                ds.Add(m);
+            }
+            foreach (Entity e in ds) { TT_ByLayer(e, "0"); b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            return id;
         }
 
         static DBText TT_Chu(double u, double v, string chu, double cao, double gocRad, string lop, ObjectId kieu, TextHorizontalMode ngang, TextVerticalMode doc)

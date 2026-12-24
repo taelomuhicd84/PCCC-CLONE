@@ -96,7 +96,8 @@ namespace TKPCCC.TinhToan
 
     // ===== Hình phẳng đã dàn xong: CAD và ảnh PNG cùng vẽ từ đây nên luôn giống nhau. Toạ độ m, v hướng lên. =====
     public class LopPhang { public short Mau = 7; public int Net; /* 1/100 mm; 0 = mặc định */ public bool Dut; }
-    public class NetPhang { public List<double[]> Dinh = new List<double[]>(); /* {u, v, bulge} */ public bool Kin; public string Lop = ""; }
+    public class NetPhang { public List<double[]> Dinh = new List<double[]>(); /* {u, v, bulge} */ public bool Kin, To; /* To: tô đặc */ public double Day; /* bề rộng nét, đơn vị của hình; 0 = nét mảnh theo LopPhang.Net */ public string Lop = ""; }
+    public class KhoiPhang { public string Ten = "", Lop = ""; /* Ten: khoá KyHieuSd */ public double U, V, TiLe = 1, Goc; /* rad */ public bool Lat; /* lật trái–phải trước khi quay */ }
     public class ChuPhang { public double U, V, Cao, Goc; /* V: giữa chiều cao chữ hoa; Goc rad */ public int Can; /* -1 trái, 0 giữa, 1 phải */ public string Chu = "", Lop = ""; }
 
     public class HinhPhang
@@ -104,6 +105,7 @@ namespace TKPCCC.TinhToan
         public Dictionary<string, LopPhang> Lop = new Dictionary<string, LopPhang>(); // khoá = TÊN LAYER ĐỦ
         public List<NetPhang> Net = new List<NetPhang>();
         public List<ChuPhang> Chu = new List<ChuPhang>();
+        public List<KhoiPhang> Khoi = new List<KhoiPhang>();
 
         /// Bề rộng chữ Arial theo cao chữ hoa (ước lượng đủ để dàn trang).
         public static double RongChu(string chu, double cao)
@@ -117,7 +119,12 @@ namespace TKPCCC.TinhToan
         public double[] Hop()
         {
             double[] h = { double.MaxValue, double.MaxValue, double.MinValue, double.MinValue };
-            foreach (NetPhang n in Net) foreach (double[] d in n.Dinh) Gop(h, d[0], d[1], 0);
+            foreach (NetPhang n in Net) foreach (double[] d in n.Dinh) Gop(h, d[0], d[1], n.Day / 2);
+            foreach (KhoiPhang k in Khoi)
+            {
+                double[] b = KyHieuSd.Lay(k.Ten).Hop;
+                for (int i = 0; i < 4; i++) { double[] p = KyHieuSd.Dat(k, b[i % 2 == 0 ? 0 : 2], b[i < 2 ? 1 : 3]); Gop(h, p[0], p[1], 0); }
+            }
             foreach (ChuPhang t in Chu)
             {
                 double w = RongChu(t.Chu, t.Cao), c = Math.Cos(t.Goc), s = Math.Sin(t.Goc), a = -(t.Can + 1) * w / 2;
