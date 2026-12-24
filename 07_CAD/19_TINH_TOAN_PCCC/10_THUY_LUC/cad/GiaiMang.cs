@@ -32,6 +32,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
+        internal static int TuThu = 1;          // thử thuần đặt lớn để nới vùng (c) với đủ mọi tủ
         internal static int VungMs = 60000;     // chỉ để chống treo khi tìm vùng (c); thử thuần đặt -1 để xét riêng vùng (a), (b)
 
         const string CC_B22 = "TCVN 7336:2021 B.2.2, B.2.9";
@@ -207,8 +208,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // (c) đầu bất lợi nhất về thủy lực: đầu xa nhất, đầu cao nhất có thể rơi vào cụm nhánh dày (Ω nhỏ) hoặc nhánh ống to, thấp hơn vùng khác tới một nửa. Xếp mọi đầu cuối nhánh (mạng nhỏ: mọi đầu) theo
             // áp ước lượng ở nguồn, giải đủ MỌI vùng từ nặng nhất. null = không còn đầu nào ngoài (a), (b) hoặc không vùng nào giải được
             const int DAU_NGANG = 8;
-            // shortcut: nhiều tủ chung mạch thì lượt đầu mỗi vùng chỉ thử TU_THU tủ (tủ đang bất lợi, tủ nặng nhất), rồi tính lại đủ mọi tủ cho VUNG_LAI vùng PB lớn nhất và vùng Qbom lớn nhất
-            const int TU_THU = 2, VUNG_LAI = 5;
+            // shortcut: nhiều tủ chung mạch thì vùng của mỗi đầu nới theo TuThu tủ đang bất lợi, các tủ khác tính trên đúng vùng đó; rồi nới lại đủ mọi tủ cho mọi vùng có PB hoặc Qbom kém số lớn nhất không quá LAI_LECH
+            // (đổi tủ thì vùng hơn kém vài đầu, PB xê dịch vài phần trăm); chênh nhiều hơn thì tăng TuThu
+            const double LAI_LECH = 0.1;
             KetQuaMang BatLoiNhat(IEnumerable<int> daThu, int tuChon, out string dong, out List<string> cb)
             {
                 dong = ""; cb = null;
@@ -216,41 +218,56 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 List<int> ds = ungVien.FindAll(delegate(int h) { return !bo.Contains(h) && (ungVien.Count <= 60 || m.Nut[h].Ke.Count == 1); });
                 if (ds.Count == 0) ds = ungVien.FindAll(delegate(int h) { return !bo.Contains(h); });
                 ds = ds.OrderByDescending(delegate(int h) { return uoc[h]; }).ToList();
-                int soLoi = 0; string loi = ""; Stopwatch dongHo = Stopwatch.StartNew();
-                Dictionary<int, KetQuaMang> ra = new Dictionary<int, KetQuaMang>(); Dictionary<int, List<string>> raCb = new Dictionary<int, List<string>>();
-                NapBang();
-                // các vùng không phụ thuộc nhau ⇒ giải song song, phát từng vùng theo đúng thứ tự xếp; trả số vùng đầu dãy đã giải
-                Func<IEnumerable<int>, long, int> giai = delegate(IEnumerable<int> day, long han)
-                {
-                    int[] v = day.ToArray(); KetQuaMang[] r = new KetQuaMang[v.Length]; List<string>[] c = new List<string>[v.Length];
-                    ParallelLoopResult lap = Parallel.ForEach(Partitioner.Create(Enumerable.Range(0, v.Length), EnumerablePartitionerOptions.NoBuffering), BanSao, delegate(int i, ParallelLoopState st, Bo b)
-                    {
-                        if (dongHo.ElapsedMilliseconds > han) st.Break(); else r[i] = b.Rieng(delegate { return b.TuDong(v[i]); }, out c[i]);
-                        return b;
-                    }, delegate(Bo b) { });
-                    int so = (int)(lap.LowestBreakIteration ?? v.Length);
-                    for (int i = 0; i < so; i++)
-                        if (r[i].Loi.Count > 0) { if (soLoi++ == 0) loi = r[i].Loi[0]; ra.Remove(v[i]); } else { ra[v[i]] = r[i]; raCb[v[i]] = c[i]; }
-                    return so;
-                };
-                List<KeyValuePair<double, List<int>>> moiTu = dsTu; bool gon = chung && moiTu.Count > TU_THU;
-                if (gon) dsTu = moiTu.OrderByDescending(delegate(KeyValuePair<double, List<int>> t) { return t.Value[0] == tuChon; }).Take(TU_THU).ToList();
-                int thu = giai(ds, VungMs); chuaThu = ds.Count - thu;
-                dsTu = moiTu;
-                List<int> xep = ra.Keys.OrderByDescending(delegate(int h) { return ra[h].PB; }).ToList();
-                if (gon && xep.Count > 0)
-                {
-                    int q = xep.OrderByDescending(delegate(int h) { return ra[h].Qbom; }).First();
-                    xep = xep.Take(VUNG_LAI).Union(new int[] { q }).ToList(); giai(xep, long.MaxValue);
-                    xep = xep.FindAll(ra.ContainsKey);
-                }
+                int thu, soLoi, hc; string loi; KetQuaMang tot = TimVung(ds, VungMs, tuChon, out thu, out soLoi, out loi, out hc, out cb);
+                chuaThu = ds.Count - thu;
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
                 if (chuaThu > 0) Bao("Chưa tìm xong vùng bất lợi nhất: còn " + chuaThu + " trong " + ds.Count + " vùng chưa tính sau " + VungMs / 1000 + " giây. PB, Qbom, bể có thể THẤP hơn số cần, chưa dùng để chọn bơm: bấm Tính lại khi máy rảnh hoặc khoanh vùng tính bằng đa giác.");
-                if (xep.Count == 0) return null;
-                int hc = xep[0]; foreach (int h in xep) if (NangHon(ra[h], ra[hc])) hc = h;
-                foreach (KetQuaMang r in ra.Values) LayQLonHon(ra[hc], r);
-                cb = raCb[hc]; dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng)" + PbQ(ra[hc]);
-                return ra[hc];
+                if (tot != null) dong = "(c) đầu bất lợi nhất về thủy lực " + Ten(hc) + " (giải đủ " + thu + " vùng)" + PbQ(tot);
+                return tot;
+            }
+
+            // giải vùng lấy từ mỗi đầu của ds: song song, phát theo đúng thứ tự; thu = số vùng đầu dãy đã giải trong han ms. Trả vùng PB lớn nhất (đầu hc), Qbom lớn nhất của mọi vùng
+            KetQuaMang TimVung(List<int> ds, long han, int tuChon, out int thu, out int soLoi, out string loi, out int hc, out List<string> cb)
+            {
+                Stopwatch dongHo = Stopwatch.StartNew(); NapBang();
+                List<KeyValuePair<double, List<int>>> moiTu = dsTu; bool gon = chung && moiTu.Count > TuThu;
+                if (gon) dsTu = moiTu.OrderByDescending(delegate(KeyValuePair<double, List<int>> t) { return t.Value[0] == tuChon; }).Take(TuThu).ToList();
+                KetQuaMang[] ra = new KetQuaMang[ds.Count]; List<string>[] raCb = new List<string>[ds.Count]; double[] pb = new double[ds.Count], qb = new double[ds.Count];
+                Func<List<int>, bool, int> giai = delegate(List<int> day, bool cacTuKhac)
+                {
+                    ParallelLoopResult lap = Parallel.ForEach(Partitioner.Create(day, EnumerablePartitionerOptions.NoBuffering), BanSao, delegate(int i, ParallelLoopState st, long x, Bo b)
+                    {
+                        if (dongHo.ElapsedMilliseconds > han) { st.Break(); return b; }
+                        KetQuaMang r = b.Rieng(delegate { return b.TuDong(ds[i]); }, out raCb[i]); pb[i] = r.PB; qb[i] = r.Qbom;
+                        if (cacTuKhac)
+                            foreach (KeyValuePair<double, List<int>> t in moiTu)
+                            {
+                                if (r.Loi.Count > 0) break;
+                                if (b.dsTu.Contains(t)) continue;
+                                b.cStar = t.Value[0]; double qNho; List<string> bo;
+                                KetQuaMang k = b.Rieng(delegate { return b.GiaiMotTu(r.DauHoatDong, ds[i], r.Stt, new double[] { r.BuocN, r.BuocD }, out qNho); }, out bo);
+                                if (k.Loi.Count > 0) r = k; else { pb[i] = Math.Max(pb[i], k.PB); qb[i] = Math.Max(qb[i], k.Qbom); }
+                            }
+                        ra[i] = r; return b;
+                    }, delegate(Bo b) { });
+                    return (int)(lap.LowestBreakIteration ?? day.Count);
+                };
+                thu = giai(Enumerable.Range(0, ds.Count).ToList(), gon);
+                dsTu = moiTu;
+                Predicate<int> duoc = delegate(int i) { return ra[i].Loi.Count == 0; };
+                List<int> xep = Enumerable.Range(0, thu).Where(delegate(int i) { return duoc(i); }).OrderByDescending(delegate(int i) { return pb[i]; }).ToList(), co = xep;
+                if (gon && xep.Count > 0)
+                {
+                    double pbLon = xep.Max(delegate(int i) { return pb[i]; }), qbLon = xep.Max(delegate(int i) { return qb[i]; });
+                    xep = xep.FindAll(delegate(int i) { return pb[i] >= pbLon * (1 - LAI_LECH) || qb[i] >= qbLon * (1 - LAI_LECH); }); han = long.MaxValue; giai(xep, false);
+                    xep = xep.FindAll(duoc);
+                }
+                soLoi = 0; loi = ""; for (int i = 0; i < thu; i++) if (!duoc(i) && soLoi++ == 0) loi = ra[i].Loi[0];
+                hc = -1; cb = null; if (xep.Count == 0) return null;
+                int c = xep[0]; foreach (int i in xep) if (NangHon(ra[i], ra[c])) c = i;
+                foreach (int i in co) if (duoc(i)) LayQLonHon(ra[c], ra[i]);
+                hc = ds[c]; cb = raCb[c];
+                return ra[c];
             }
 
             // cho một luồng: phần trạng thái đổi trong lúc giải là của riêng, mạng và số liệu vào dùng chung chỉ đọc
@@ -598,7 +615,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // shortcut: mỗi tủ giải lại trọn vùng (320 tủ, vùng nới 11 → 26 đầu ≈ 5 s); cần nhanh hơn thì chỉ giải tủ có nhánh nặng nhất trong các tủ cùng nút rẽ j
             KetQuaMang MoiTu(Func<KetQuaMang> giai)
             {
-                if (!chung || dsTu.Count <= 1) return giai();
+                if (!chung || dsTu.Count == 0) return giai();
+                if (dsTu.Count == 1) { cStar = dsTu[0].Value[0]; return giai(); }
                 List<KetQuaMang> ds = new List<KetQuaMang>(); List<List<string>> dsCb = new List<List<string>>();
                 foreach (KeyValuePair<double, List<int>> t in dsTu)
                 {

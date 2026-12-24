@@ -88,6 +88,14 @@ public class Thu10_VungThat
         M x = new M(); int d0 = x.Nut(0, 0, 0, LoaiNut.Nguon); x.m.NutNguon = d0;
         for (int i = 0; i < 130; i++) { int c = x.Nut(3 * i + 3, 0); x.Ong(d0, c, 150); d0 = c; x.Nhanh(c, 3 * i + 3, 0, 0, 1, new double[] { 1.5, 4.5, 7.5 }, 50); }
         k.Dung("vùng (c): mạng hơn 120 nhánh vẫn thử hết", (kq = GiaiMang.Giai(x.m, Dv(36, 5))).Loi.Count == 0 && kq.VungChuaThu == 0 && kq.PhuongAnDauChuDao.Exists(delegate(string s) { return s.Contains("giải đủ 129 vùng"); }), Loi(kq) + string.Join(" | ", kq.PhuongAnDauChuDao.ToArray()));
+        // phải: 8 nhánh ống nhỏ, hai tủ nặng nhất khi chỉ có QVT; trái: ống cấp nhỏ có tủ riêng ⇒ cặp (vùng trái, tủ trái) mới quyết định PB, dù vùng trái nhẹ hơn khi xét với tủ phải
+        M y = new M(); int g0 = y.Nut(0, 0, 0, LoaiNut.Nguon), ap = g0, at = y.Nut(-35, 0); y.m.NutNguon = g0; y.Ong(g0, at, 50);
+        for (int i = 0; i < 8; i++) { int c = y.Nut(50 + 3 * i, 0); y.Ong(ap, c, 150); ap = c; y.Nhanh(c, 50 + 3 * i, 0, 0, 1, D4, 25); }
+        for (int i = 0; i < 2; i++) y.Ong(ap, y.Nut(131, -3 * i, 0, LoaiNut.Hong), 50).NhanhHong = true;
+        y.Ong(at, y.Nut(-35, -2, 0, LoaiNut.Hong), 50).NhanhHong = true;
+        for (int i = 0; i < 4; i++) { y.Nhanh(at, -35 - 3 * i, 0, 0, 1, D4, 50); if (i < 3) { int c = y.Nut(-38 - 3 * i, 0); y.Ong(at, c, 100); at = c; } }
+        dt = Dv(60, 5); dt.Hong = Hong(false); kq = GiaiMang.Giai(y.m, dt); int tuThu = GiaiMang.TuThu; GiaiMang.TuThu = 999; try { kt = GiaiMang.Giai(y.m, dt); } finally { GiaiMang.TuThu = tuThu; }
+        k.Dung("vùng (c) nhiều tủ: thử đủ mọi cặp vùng × tủ", kq.Loi.Count == 0 && kq.HongThang && y.m.Nut[kq.DauChuDao].X < 0 && y.m.Nut[kq.TuHong].X < 0 && Math.Abs(kq.PB - kt.PB) < 1e-9 && Math.Abs(kq.Qbom - kt.Qbom) < 1e-9, Loi(kq) + " " + kq.PB + " / " + kt.PB + "; Q " + kq.Qbom + " / " + kt.Qbom);
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;
         kq = GiaiMang.Giai(b.m, Dv(60, 5));
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));
