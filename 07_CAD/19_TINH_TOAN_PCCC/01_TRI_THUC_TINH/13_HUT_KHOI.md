@@ -233,7 +233,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 ### 11.2 Máy làm gì
 - Có vùng trên layer `PCCC_VUNG` thì dùng; tầng nào chưa có thì máy tự nhận và vẽ vùng lên layer đó. Vùng sai thì sửa polyline rồi chạy lại.
 - Mỗi tên mặt bằng có số tầng là một tầng. Không đọc được tên thì mỗi cụm vùng cách nhau trên 5 m là một tầng, đánh số từ trái sang phải.
-- Hành lang bị cắt thành nhiều mảnh chung cạnh thì gộp thành một vùng. Có màn ngăn khói ở giữa thì sửa ranh hai vùng cách nhau trên 10 mm.
+- Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
 - Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
 - Đặt quạt ở trục kỹ thuật có chữ; không có thì hộp không chữ gần đó, rồi ranh giáp mặt ngoài. Lấy chỗ có cột áp nhỏ nhất.
 - Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
