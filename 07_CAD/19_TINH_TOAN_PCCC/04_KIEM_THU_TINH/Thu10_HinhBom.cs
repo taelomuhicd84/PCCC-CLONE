@@ -39,6 +39,15 @@ public class Thu10_HinhBom
         VeBom(hai, 200, true, false); s = SoLieuBom.Tu(Mang(125, 0, 65), kq, hai);
         k.Dung("HB hai trục + ống góp DN200: ra trục vẫn DN150", s.Ra[0].Dn == 150 && s.Ra[1].Dn == 150 && s.DnGop == 200 && s.DnDay == 200, Ra(s) + "góp DN" + s.DnGop);
 
+        // van báo động đặt tại chỗ nước vào mạng: trạm bơm chỉ còn van cổng, DN ra trục không đổi
+        hai.ViTriBdk = "nguon"; s = SoLieuBom.Tu(Mang(125, 0, 65), kq, hai);
+        k.Dung("HB van báo động tại nguồn: ba tuyến ra, không cụm van báo động, vẫn DN150", s.Ra.Count == 3 && !s.Ra.Exists(r => r.BaoDong) && s.Ra[0].Dn == 150 && s.Ra[1].Dn == 150 && s.Ra[2].Dn == 65, Ra(s));
+        Hinh(k, "van báo động tại nguồn", s, 0, 3);
+
+        // một trục: ống về bơm to hơn ống sát nguồn là ống ra trục; khai một trục mà mạng hai nguồn thì ống đó là ống chung
+        DauVaoMang mot = new DauVaoMang(); VeBom(mot, 150, false, false);
+        k.Dung("HB một trục: ra trục theo ống về bơm DN150", SoLieuBom.Tu(Mang(125, 0, 0), kq, mot).Ra[0].Dn == 150 && SoLieuBom.Tu(Mang(125, 100, 0), kq, mot).Ra[1].Dn == 100);
+
         // họng chung mạch: không có tuyến riêng từ trạm bơm; hai trục khai tay mà mạng một nguồn
         dv.Hong.Rieng = false; dv.QNgoai = 0;
         s = SoLieuBom.Tu(Mang(125, 0, 0), kq, dv);
