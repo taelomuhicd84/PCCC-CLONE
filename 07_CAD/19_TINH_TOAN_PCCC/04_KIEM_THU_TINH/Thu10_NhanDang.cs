@@ -46,7 +46,15 @@ public class Thu10_NhanDang
 
     public static void Chay(ThuKiem k)
     {
-        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
+        CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k); SaiDonVi(k);
+    }
+
+    // bản vẽ mm mà đơn vị ghi là mét: nét dài gấp 1 000 lần ⇒ dừng với câu nói rõ đơn vị, không dựng lưới tới hết bộ nhớ
+    static void SaiDonVi(ThuKiem k)
+    {
+        B b = new B(); for (int i = 0; i < 1000; i++) b.Net("0", 7, 0, 10 * i, 4000, 10 * i);
+        string loi = ""; try { b.Chay(); } catch (InvalidOperationException ex) { loi = ex.Message; }
+        k.Dung("ND nét dài bất thường ⇒ câu lỗi nói đơn vị bản vẽ", loi.Contains("INSUNITS"), loi);
     }
 
     static void CoTrongTen(ThuKiem k)

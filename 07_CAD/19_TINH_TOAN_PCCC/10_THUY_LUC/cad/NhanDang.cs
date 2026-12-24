@@ -244,9 +244,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ===== lưới cạnh =====
         static long O(int t, int x, int y) { return ((long)t << 56) ^ ((long)(x & 0xFFFFFFF) << 28) ^ (long)(y & 0xFFFFFFF); }
 
+        const int O_TOI_DA = 2000000;   // ô 1 m có nét, chặn bộ nhớ (quy ước plugin, ~200 MB)
         void DungLuoi()
         {
-            luoi = new Dictionary<long, List<int>>(); canh = new List<double[]>();
+            luoi = new Dictionary<long, List<int>>(); canh = new List<double[]>(); int so = 0;
             for (int i = 0; i < Net.Count; i++)
             {
                 NetNd n = Net[i];
@@ -262,6 +263,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         long o = O(n.Tang, (int)Math.Floor(x1 + (x2 - x1) * j / s), (int)Math.Floor(y1 + (y2 - y1) * j / s));
                         if (o == truoc) continue;
                         truoc = o;
+                        if (++so > O_TOI_DA) throw new InvalidOperationException("Nét trong khung dài bất thường (tổng hơn " + O_TOI_DA / 1000 + " km): đơn vị bản vẽ (INSUNITS) đang sai, đặt lại đúng đơn vị rồi quét lại.");
                         List<int> ds;
                         if (!luoi.TryGetValue(o, out ds)) luoi[o] = ds = new List<int>();
                         ds.Add(canh.Count);

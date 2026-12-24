@@ -680,9 +680,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (tTot <= HO_THAN && NoiVe(i, NutTaiCho(n.Tang, n.X + tTot * u[0], n.Y + tTot * u[1], n.Z))) noi.Add(Cho(n));
                 }
                 // hai đầu hở đối nhau, thẳng hàng, cùng chữ ký: nét ngắt tại van / công tắc dòng chảy
-                List<double[]> cap = new List<double[]>();
+                List<double[]> cap = new List<double[]>(); Dictionary<long, List<int>> luoiHo = new Dictionary<long, List<int>>(); // ô cạnh HO_VAN
+                Func<int, int, int, long> oHo = delegate(int i, int dx, int dy) { return Khoa(nut[i].Tang, (long)Math.Floor(nut[i].X / HO_VAN) + dx, (long)Math.Floor(nut[i].Y / HO_VAN) + dy); };
+                for (int p = 0; p < ho.Count; p++) { List<int> ds; if (!luoiHo.TryGetValue(oHo(ho[p], 0, 0), out ds)) luoiHo[oHo(ho[p], 0, 0)] = ds = new List<int>(); ds.Add(p); }
                 for (int p = 0; p < ho.Count; p++)
-                    for (int q = p + 1; q < ho.Count; q++)
+                {
+                    List<int> gan = new List<int>(), ds;
+                    for (int o = 0; o < 9; o++) if (luoiHo.TryGetValue(oHo(ho[p], o % 3 - 1, o / 3 - 1), out ds)) foreach (int q in ds) if (q > p) gan.Add(q);
+                    gan.Sort(); // theo thứ tự đầu hở: cặp cách đều nhau không đổi theo ô lưới
+                    foreach (int q in gan)
                     {
                         NutT a = nut[ho[p]], b = nut[ho[q]]; double dx = b.X - a.X, dy = b.Y - a.Y, d = Math.Sqrt(dx * dx + dy * dy);
                         if (a.Bo || b.Bo || a.Tang != b.Tang || d > HO_VAN || Math.Abs(a.Z - b.Z) > dzMax || ky[ho[p]] != ky[ho[q]]) continue;
@@ -690,6 +696,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (u[0] * v[0] + u[1] * v[1] > -0.99 || dx * u[0] + dy * u[1] <= 0 || Math.Abs(dx * u[1] - dy * u[0]) > HO_NGANG) continue;
                         cap.Add(new double[] { d, ho[p], ho[q] });
                     }
+                }
                 cap.Sort((p, q) => p[0].CompareTo(q[0])); HashSet<int> daNoi = new HashSet<int>();
                 foreach (double[] c in cap)
                     if (!nut[(int)c[1]].Bo && !nut[(int)c[2]].Bo && !daNoi.Contains((int)c[2]) && !daNoi.Contains((int)c[1]) && NoiVe((int)c[1], (int)c[2])) { daNoi.Add((int)c[2]); noi.Add(Cho(nut[(int)c[1]])); }

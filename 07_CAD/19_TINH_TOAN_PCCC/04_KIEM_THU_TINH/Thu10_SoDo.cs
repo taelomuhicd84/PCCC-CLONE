@@ -86,6 +86,8 @@ public class Thu10_SoDo
         k.Dung("SD không hai chữ nào đè nhau (" + h.Chu.Count + " chữ)", de == "", de);
         int dn100 = ChuLop(h, "CHU_DN").FindAll(t => t.Chu == "DN100").Count;
         k.Dung("SD DN100: dãy 60 m lặp chữ, không ghi từng mét", dn100 >= 4 && dn100 <= 12, dn100 + " chữ");
+        int day = ChuLop(SoDoKg.Dung(m, kq, dv, pc, dz, 0.0025), "CHU_DN").FindAll(t => t.Chu == "DN100").Count;
+        k.Dung("SD tỉ lệ in 1:1: mỗi dãy lặp tối đa 20 chữ", day >= 20 && day <= 45, day + " chữ"); // hai dãy DN100: ống tầng 1, ống đứng
         k.Dung("SD chữ DN đọc xuôi", ChuLop(h, "CHU_DN").TrueForAll(t => t.Goc > -Math.PI / 2 - 1e-9 + 0.04 && t.Goc < Math.PI / 2 + 0.06));
 
         // tên nút: có đầu chủ đạo, có nguồn, không có đầu của nhánh khác

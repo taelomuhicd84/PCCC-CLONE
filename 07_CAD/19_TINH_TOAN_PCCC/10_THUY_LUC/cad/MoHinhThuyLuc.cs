@@ -352,7 +352,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (l < w && !batBuoc) return;
             double g = Math.Atan2(b[1] - a[1], b[0] - a[0]);
             if (g > Math.PI / 2 + 0.05) g -= Math.PI; else if (g <= -Math.PI / 2 + 0.05) g += Math.PI; // ống gần đứng: luôn đọc từ dưới lên
-            int n = Math.Max(1, (int)Math.Round(l / (45 * c)));
+            int n = Math.Max(1, Math.Min(20, (int)Math.Round(l / (45 * c)))); // chữ rất nhỏ (tỉ lệ in 1:1): dãy dài lặp hàng nghìn chữ thì treo
             for (int i = 0; i < n; i++)
             {
                 double tot = double.MaxValue, ut = 0, vt = 0, giua = (i + 0.5) / n, xa = Math.Max(0, l / n - w) / 2;

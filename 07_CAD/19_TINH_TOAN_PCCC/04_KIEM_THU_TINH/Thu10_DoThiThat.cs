@@ -140,6 +140,10 @@ public class Thu10_DoThiThat
         k.Dung("DT đứt 0,3 m thẳng hàng + hụt 0,15 m tới thân ống ⇒ nối, báo 2 chỗ có toạ độ", SoTp(m, LoaiNut.DauPhun) == 1 && Co(m, "Tự nối 2 chỗ") && Co(m, "(7,85; 0)"), Cb(m));
         b = new B(); b.Ong(0, 0, 4, 0, 50); b.Ong(4.6, 0, 8, 0, 50); b.Ong(0, 3, 4, 3, 50); b.Ong(4.3, 3.1, 8, 3.1, 50); b.Ong(4.3, 6, 4.3, 9, 50); b.Ong(0, 6, 4, 6, 50); b.Dau(8, 0); m = b.Mang();
         k.Dung("DT đứt 0,6 m / lệch ngang 0,1 m / vuông góc không chạm ⇒ không tự nối", !Co(m, "Tự nối") && m.Doan.Count == 6, m.Doan.Count + " " + Cb(m));
+        // chọn nhầm layer kiến trúc là ống: 40 000 nét rời, 80 000 đầu hở; hai nét đầu hàng đứt 0,3 m vẫn phải nối
+        b = new B(); for (int i = 0; i < 40000; i++) { double x = 2 * (i % 200), y = 2 * (i / 200); b.Ong(x - (i == 1 ? 0.7 : 0), y, x + 1, y, 25); }
+        System.Diagnostics.Stopwatch w = System.Diagnostics.Stopwatch.StartNew(); m = b.Mang(); w.Stop(); Console.WriteLine("DT 40000 net roi: " + w.ElapsedMilliseconds + " ms");
+        k.Dung("DT 40 000 nét rời dựng ≤ 5 s, chỗ đứt vẫn nối", w.ElapsedMilliseconds < 5000 && Co(m, "Tự nối 1 chỗ") && m.Doan.Count == 40000, w.ElapsedMilliseconds + " ms " + m.Doan.Count + " " + Cb(m));
     }
 
     static void OngVuot(ThuKiem k)
