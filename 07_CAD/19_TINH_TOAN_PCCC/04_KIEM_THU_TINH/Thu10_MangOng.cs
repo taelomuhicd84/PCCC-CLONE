@@ -2899,6 +2899,23 @@ public class Thu10_MangOng
             return noi > 20 && ba > 20 ? "" : "số nhà phải nới vùng " + noi + ", có nhóm từ 3 đầu " + ba;
             } finally { GiaiMang.VungMax = 120; }
         });
+        ca("VungQ, VungGon tren nha co vong: 8 huong nhu nhau; cung tap dau ma Qbom lay cua nut n khac thi VungQ null", delegate
+        {
+            int cungTap = 0, coGon = 0;
+            for (int hat = 0; hat < 24; hat++)
+            {
+                Random r = new Random(hat); string[] t = { "", "" }; for (int i = 0; i < 20; i++) t[i % 2] += r.Next(5) == 0 || i == 14 ? "0" : "1"; int mam = r.Next(); double S = 9.6 * r.Next(3, 10) - 1; double[] moc = null;
+                for (int l = 0; l < 8; l++)
+                {
+                    B b = NhaBaDau(16, 8, xs5, t[0], t[1], 50, 50, true); Random rk = new Random(mam); foreach (DauTho d in b.dq.Dau) if (rk.Next(3) == 0) d.K = Kg(8); if ((l & 1) != 0) Lat(b, 0); if ((l & 2) != 0) Lat(b, 1); if ((l & 4) != 0) Lat(b, 2); MangOng m;
+                    if (l == 0) { KetQuaMang caNha = Tinh(b, DvRv(null, false), out m); if (caNha.Loi.Count > 0) return Loi(caNha); if (caNha.VungQ != null) return "hạt " + hat + ": cả nhà một tập đầu mà có VungQ"; if (caNha.Qbom > caNha.Qct + 1e-6) cungTap++; }
+                    KetQuaMang kq = Tinh(b, DvTd(null, S, 1), out m), q = kq.VungQ, v = kq.VungGon; if (kq.Loi.Count > 0) return Loi(kq); if (l == 0 && v != null) coGon++;
+                    double[] so = { kq.PB, kq.Qbom, q == null ? 0 : q.PB, q == null ? 0 : q.Qbom, v == null ? 0 : v.PB, v == null ? 0 : v.Qbom }; moc = moc ?? so;
+                    for (int i = 0; i < so.Length; i++) if (!(Math.Abs(so[i] - moc[i]) <= 1e-8)) return "hạt " + hat + " hướng " + l + " số thứ " + i + ": " + so[i] + " / " + moc[i];
+                }
+            }
+            return cungTap > 0 && coGon > 0 ? "" : "Qbom của nút n khác: " + cungTap + ", có vùng gọn: " + coGon;
+        });
         ca("moi nhanh mot dau (khong cap dau nao ke doc nhanh): khoang hai nhanh do vuong goc voi ong noi vao dau, khong theo truc X ban ve", delegate
         {
             for (int l = 0; l < 2; l++)
@@ -3218,7 +3235,8 @@ public class Thu10_MangOng
         k.So("G13 Qbom = Q_yc + QHmin + QNgoai", kq.Qbom, 10 + 2 * 2.5 + 10, 1e-12);
         k.So("G13 W be", kq.WBe, 3.6 * (60 / 60.0) * (kq.Qbom - 10) + 3.6 * 3 * 10, 1e-9);
         foreach (double gio in new double[] { 1, 2 }) { dv.TNgoaiH = gio; MangOng mg; KetQuaMang kg = Tinh(b, dv, out mg); k.So("G13 W be, nuoc ngoai nha " + gio + " h", kg.WBe, 3.6 * (60 / 60.0) * (kq.Qbom - 10) + 3.6 * gio * 10, 1e-9); }
-        k.So("G13 ApBoDieuKhien = PB + PH", kq.ApBoDieuKhien, kq.PB + kq.PH, 1e-12);
+        k.So("G13 HTinhMax = H bom chon, PB lam tron len boi 5 m", kq.HTinhMax, Math.Ceiling(20 * kq.PB - 1e-6) / 20, 1e-12);
+        k.So("G13 ApBoDieuKhien = HTinhMax + PH", kq.ApBoDieuKhien, kq.HTinhMax + kq.PH, 1e-12);
         List<double> qVb = new List<double>(); foreach (KqDoan d in kq.Doan) if (d.VeBom) qVb.Add(d.Q - kq.QNguon);
         k.Dung("G13 SoTruc 1: dong ve bom khong danh dau mang Q nguon, dong 'ca Q' mang them Q ngoai", qVb.Count == 2 && Math.Abs(qVb[0]) < 1e-12 && Math.Abs(qVb[1] - 10) < 1e-12, string.Join(" ", qVb.ConvertAll(ThuKiem.In).ToArray()));
         k.Dung("G13 canh bao Q ngoai nha", CoChu(kq.CanhBao, "ngoài nhà"));
