@@ -1481,6 +1481,29 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         lc.Doan.Add(new int[] { cuc[tdX[itH]], soS }); lc.A.Add(aSau / 4); lc.DoanGoc.Add(-2 - itH);
                         lc.QCoDinh[soS] = 2 * b.qvt; lc.QCoDinh[cuc[tdX[itH]]] = -b.qvt;
                     }
+                    // đặc tính đóng của từng nút (cùng P0; QVT chảy trong vùng ⇒ không gộp được)
+                    DacTinh[] dt = new DacTinh[soS]; bool duoc = !duoiE;
+                    for (int i = soS - 1; i >= 0 && duoc; i--)
+                    {
+                        int v = nutS[i];
+                        List<DacTinh> ds = new List<DacTinh>();
+                        if (tapH.Contains(v)) ds.Add(DacTinh.Dau(lc.K[i], b.P0(v)));
+                        foreach (int c in con[v]) if (cuc.ContainsKey(c)) ds.Add(DacTinh.QuaDoan(dt[cuc[c]], aCha[c], (m.Nut[c].Z - m.Nut[v].Z) / TriSoTl.M_MPA));
+                        dt[i] = DacTinh.Gop(ds);
+                        if (dt[i] == null) duoc = false;
+                    }
+                    if (ChiQct && duoc)
+                    {
+                        // cùng P0 thì mọi q ∝ √(P − P0) ⇒ Q_CT = q1·Q_E/q_min, khỏi lặp GGA; sát Q_yc thì vẫn giải đủ
+                        double[] p = new double[soS]; p[0] = 1; double qNhoNhat = double.PositiveInfinity;
+                        for (int i = 0; i < soS; i++)
+                        {
+                            if (lc.K[i] > 0) qNhoNhat = Math.Min(qNhoNhat, lc.K[i] * Math.Sqrt(p[i]));
+                            foreach (int c in con[nutS[i]]) if (cuc.ContainsKey(c)) p[cuc[c]] = p[i] / (1 + aCha[c] * dt[cuc[c]].B());
+                        }
+                        kq.Qct = kq.Q1 * Math.Sqrt(dt[0].B()) / qNhoNhat;
+                        if (Math.Abs(kq.Qct - kq.Qyc) > 1e-6 * kq.Qyc) return kq;
+                    }
                     double pE; KqLuoi kl;
                     for (int lan = 0; ; lan++)
                     {
@@ -1505,17 +1528,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     b.BaoKhac(hSao, h0);
                     kq.Itb = kq.Stt > 0 ? qct / kq.Stt : double.NaN;
 
-                    // kiểm chéo GGA ≡ đặc tính đóng (cùng P0; QVT chảy trong vùng ⇒ không gộp được)
-                    DacTinh[] dt = new DacTinh[soS]; bool duoc = !duoiE;
-                    for (int i = soS - 1; i >= 0 && duoc; i--)
-                    {
-                        int v = nutS[i];
-                        List<DacTinh> ds = new List<DacTinh>();
-                        if (tapH.Contains(v)) ds.Add(DacTinh.Dau(lc.K[i], b.P0(v)));
-                        foreach (int c in con[v]) if (cuc.ContainsKey(c)) ds.Add(DacTinh.QuaDoan(dt[cuc[c]], aCha[c], (m.Nut[c].Z - m.Nut[v].Z) / TriSoTl.M_MPA));
-                        dt[i] = DacTinh.Gop(ds);
-                        if (dt[i] == null) duoc = false;
-                    }
+                    // kiểm chéo GGA ≡ đặc tính đóng
                     if (duoc)
                     {
                         kq.SaiSoKiemCheo = Math.Abs(dt[0].Q(pE) - qct) / qct;
