@@ -53,6 +53,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             luoi.FileMd = fileMd;
             luoi.Nap(ds);
+            luoi.DaSua += delegate { slCuoi = null; }; // thuyết minh in cả lưới này: phải Tính lại đã
 
             gTrai = LuoiDoan("TS_DOAN_TRAI");
             gPhai = LuoiDoan("TS_DOAN_PHAI");
@@ -244,6 +245,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ---------- các nút ----------
         bool Tinh()
         {
+            slCuoi = null;
             TsSoLieu sl = DocVao();
             if (sl == null) return false;
             TsKetQua kq = null;

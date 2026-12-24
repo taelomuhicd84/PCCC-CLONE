@@ -125,10 +125,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!string.IsNullOrEmpty(f)) ThamSoTl.GhiDe(DsThamSo, f, VeBom, HangOng, _canhBaoGhiDe);
             ThamSoTl.CapNhatTraBang(DsThamSo);
             DuLieu = dq;
+            TangNhap = dq.Tang.ConvertAll<TangQuet>(ChepTang); // chỉ đổi khi quét xong: huỷ hoặc lỗi giữa chừng thì bảng tầng vẫn khớp số liệu cũ
             if (nhan != null) Nhan = nhan;
             DauVao = null; KetQua = null;
             DungLai();
             PhatDoi();
+        }
+
+        public static TangQuet ChepTang(TangQuet t)
+        {
+            TangQuet c = new TangQuet();
+            c.Chi = t.Chi; c.Ten = t.Ten; c.GocX = t.GocX; c.GocY = t.GocY; c.CaoSan = t.CaoSan; c.CaoOng = t.CaoOng;
+            c.Khung = t.Khung == null ? null : (double[])t.Khung.Clone();
+            return c;
         }
 
         // không nhận được gì thì nói ngay việc phải làm; đứng đầu danh sách vì dòng lệnh chỉ in 12 cảnh báo
@@ -185,8 +194,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ---------------- tính ----------------
 
+        static string _dauVao = ""; // DauVaoChu của lần Tính gần nhất
+
+        /// Tham số, đoạn về bơm hoặc hàng ống B.2 đã đổi từ lần Tính ra KetQua: kết quả là của số cũ, không lưu phương án, không ghi thuyết minh.
+        public static bool ThamSoDoi { get { return KetQua != null && DauVaoChu() != _dauVao; } }
+
+        static string DauVaoChu()
+        {
+            StringBuilder s = new StringBuilder();
+            if (DsThamSo != null) foreach (ThamSo t in DsThamSo) s.Append(t.Ma).Append('=').Append(t.GiaTri).Append('|').Append(t.Nguon).Append('\n');
+            foreach (DoanVeBom d in VeBom) s.Append(d.Dn).Append('|').Append(d.L).Append('|').Append(d.CaQ).Append('|').Append(d.Hut).Append('|').Append(d.KtGhiDe).Append('\n');
+            foreach (KeyValuePair<int, HangB2> h in HangOng) if (h.Value != null) s.Append(h.Key).Append('|').Append(h.Value.Loai).Append('|').Append(h.Value.Od).Append('|').Append(h.Value.Day).Append('\n');
+            return s.ToString();
+        }
+
         public static KetQuaMang Tinh()
         {
+            _dauVao = DauVaoChu();
             KetQuaMang kq = new KetQuaMang();
             if (DuLieu == null)
             {
@@ -313,15 +337,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // Polyline đổi số cạnh từ lúc sửa DN ⇒ chỉ số cạnh không còn trỏ đúng đoạn: bỏ DN sửa tay của đường đó và báo.
+        // Ống đứng tự nối khoá theo chỉ số tầng ⇒ bảng tầng đổi (số tầng, khung, gốc) thì cũng vậy.
         // shortcut: không so toạ độ; đảo chiều polyline (REVERSE) giữ nguyên số cạnh nên DN sang cạnh đối xứng — thêm so toạ độ khi có người gặp
         static void BoDnLech(DuLieuQuet dq)
         {
-            int bo = 0;
+            const string TU_NOI = "dung:" + DungDoThi.KHOA_TU_NOI;
+            int bo = 0; bool doiTang = CanQuetLai(dq.Tang); List<string> tuNoi = new List<string>();
             foreach (string k in new List<string>(DnNhap.Keys))
             {
                 int n = SoCanh(dq, k);
                 if (n != 0 && n != DnNhap[k][1]) { DnNhap.Remove(k); bo++; }
+                else if (doiTang && k.StartsWith(TU_NOI, StringComparison.Ordinal))
+                {
+                    int chi = int.Parse(k.Substring(TU_NOI.Length), CultureInfo.InvariantCulture);
+                    tuNoi.Add("DN" + DnNhap[k][0] + (chi < DuLieu.Tang.Count ? " (" + DuLieu.Tang[chi].Ten + ")" : "")); DnNhap.Remove(k);
+                }
             }
+            if (tuNoi.Count > 0) dq.CanhBao.Add("DN sửa tay của ống đứng tự nối đã bỏ vì bảng tầng đổi số tầng, khung hoặc gốc: " + string.Join(", ", tuNoi.ToArray()) + " — kiểm lại DN ống đứng ở thẻ Đoạn ống rồi nhập lại.");
             if (bo > 0) dq.CanhBao.Add(bo + " DN sửa tay ở thẻ Đoạn ống đã bỏ vì polyline đổi số cạnh từ lúc sửa: kiểm lại DN rồi nhập lại.");
         }
 
@@ -424,10 +456,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (DuLieu != null && chi >= 0 && chi < DuLieu.Tang.Count)
             {
                 // bảng tầng lệch lần quét (đã xoá / thêm dòng, đổi khung): chỉ số dòng không còn trỏ đúng tầng đã quét ⇒ không ghi DuLieu
-                if (!CanQuetLai()) { DuLieu.Tang[chi].CaoSan = caoSan; DuLieu.Tang[chi].CaoOng = caoOng; DungLai(); }
+                if (!CanQuetLai()) { DuLieu.Tang[chi].CaoSan = caoSan; DuLieu.Tang[chi].CaoOng = caoOng; TrucBomMacDinh(); DungLai(); }
                 KetQua = null;
             }
             PhatDoi();
+        }
+
+        // cao độ trục bơm mặc định theo sàn thấp nhất hiện có; ô người dùng đã sửa thì giữ số đó, chỉ đổi số trả về khi xoá trống ô
+        static void TrucBomMacDinh()
+        {
+            ThamSo z = ThamSoTl.Tim(DsThamSo, "TL_Z_BOM");
+            if (z == null) return;
+            z.GiaTriMacDinh = ThamSoTl.Tim(ThamSoTl.TaoMacDinh(DuLieu), "TL_Z_BOM").GiaTriMacDinh;
+            if (z.Nguon == NguonSo.MacDinh) z.GiaTri = z.GiaTriMacDinh;
         }
 
         /// Bảng tầng (TangNhap) không còn khớp lần quét (số tầng, khung, gốc) ⇒ phải quét lại. TangNhap rỗng (chưa dùng bảng) ⇒ false.
@@ -470,13 +511,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         /// nguonThem: chỗ nước vào thứ 2, 3… (null = không có); chỉ có nghĩa khi đã chỉ nguồn thứ nhất.
-        public static void DatNguon(double[] nguon, double[] nguonHong, List<double[]> nguonThem = null)
+        /// false = đúng các nguồn đang có (Enter giữ nguồn trả lại chính các mảng đó): không đổi gì, kết quả còn nguyên.
+        public static bool DatNguon(double[] nguon, double[] nguonHong, List<double[]> nguonThem = null)
         {
-            if (DuLieu == null) return;
-            DuLieu.Nguon = nguon; DuLieu.NguonHong = nguonHong; DuLieu.NguonThem = nguon == null || nguonThem == null ? new List<double[]>() : nguonThem;
+            if (DuLieu == null) return false;
+            List<double[]> them = nguon == null || nguonThem == null ? new List<double[]>() : nguonThem;
+            if (nguon == DuLieu.Nguon && nguonHong == DuLieu.NguonHong && (them == DuLieu.NguonThem || them.Count + DuLieu.NguonThem.Count == 0)) return false;
+            DuLieu.Nguon = nguon; DuLieu.NguonHong = nguonHong; DuLieu.NguonThem = them;
             KetQua = null;
             DungLai();
             PhatDoi();
+            return true;
         }
 
         public static void DatVung(string cach, List<double[]> daGiac, int tang)
@@ -489,6 +534,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ThamSo t = ThamSoTl.Tim(DsThamSo, "TL_VUNG");
             if (t != null) { t.GiaTri = ThamSoTl.TenVung(c); t.Nguon = NguonSo.BanVe; }
             KetQua = null;
+            MoHinh = MoHinhThuyLuc.Tao(Mang, null, 0); // khung 3D hết tô đậm phần tính của vùng cũ
             PhatDoi();
         }
 
@@ -496,7 +542,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         public static void LuuPhuongAn(string ten)
         {
-            if (KetQua == null || KetQua.Loi.Count > 0) return; // chưa có kết quả hợp lệ: không có gì để lưu
+            if (KetQua == null || KetQua.Loi.Count > 0 || ThamSoDoi) return; // chưa có kết quả hợp lệ của tham số đang hiện: không có gì để lưu
             string t = (ten ?? "").Trim();
             if (t == "")
             {
@@ -505,8 +551,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 t = "PA" + k;
             }
             KetQua.Ten = t;
-            ThamSo nh = ThamSoTl.Tim(DsThamSo, "TL_NHOM");
-            if (nh != null && nh.GiaTri != "") KetQua.Nhom = nh.GiaTri;
             int i = TimPa(t);
             if (i >= 0) PhuongAn[i] = KetQua; else PhuongAn.Add(KetQua);
             CapNhatBangPa();
@@ -561,6 +605,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static string GhiThuyetMinh(string thuMuc)
         {
             if (KetQua == null) throw new InvalidOperationException("Chưa có kết quả: bấm Tính (hoặc chạy PCCC_TT_THUYLUC) trước khi ghi thuyết minh.");
+            if (ThamSoDoi) throw new InvalidOperationException("Tham số đã đổi từ lần Tính gần nhất: bấm Tính trước khi ghi thuyết minh.");
             if (KetQua.So == null) { KetQua.So = new SoTinh(); foreach (string l in KetQua.Loi) KetQua.So.GhiChu.Add(l); }
             CapNhatBangPa();
             string md = null;
