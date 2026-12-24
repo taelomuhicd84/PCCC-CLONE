@@ -27,6 +27,7 @@ AutoCAD không mở: chạy cùng gói đó bằng `.claude/skills/tkpccc-ve-cad
 ```
 Đọc kết quả: `buoc` phải là 1; `vung` = số vùng; `dong` = lý do từng phòng bị bỏ; `cach` + `cach_vi` = cách đã giữ và vì sao; `doc` cho `h` (handle), `m2`, đỉnh từng vùng.
 `ghep_cum` (có thì mới in): các phòng plugin đã tự lấy theo cách kia vì chữ `S = … m²` hoặc tên phòng khớp hơn (`m² trước => m² sau@x,y vì …`); chỉ cần liếc lại, không phải lỗi.
+`cach_tang` (có thì mới in): quét nhiều tầng một lượt mà tầng này hợp cách này, tầng kia hợp cách kia; mỗi tầng ra y như quét riêng. Nhiều tầng thì ghi mỗi mặt bằng một khung `"hop":[[..],[..]]`; MỘT khung lớn trùm hai mặt bằng còn sai (24/12: tầng 1 Hoàng Anh 2 thiếu khoảng 99 m² hành lang và sảnh, không in `cach_tang`).
 Hai danh sách phải soát TRƯỚC: `ten_khong_vung` (`chữ@x,y`: tên phòng chưa nằm trong vùng nào) và `can_soat` (`m²@x,y lý do`: "chữ S = …" = m² vùng lệch chữ `S` ghi trên bản vẽ, xem trước tiên; chỗ hai cách khác nhau; "bỏ trống một phần" = phòng chỉ có vùng ở một phần, thiếu đúng mảng m² đó). Mỗi chỗ có một vòng tròn đánh số kèm lý do trên bản vẽ (layer `PCCC_SOAT`, không in, `dau_soat` = số dấu): chụp ảnh gửi người dùng thì giữ nguyên các dấu này, lượt chạy sau tự xoá. Chữ `S` có khi tính cả WC, quầy, bề dày tường nên lệch chưa chắc là sai. `cach_vi` có chữ "chưa so được hai cách" (khối cứng quá 30 giây, hoặc cách cũ chạy hết giờ gói) là máy CHƯA so: `can_soat` trống, hay chỉ có dòng chữ S, hatch, mái che, không có nghĩa là hết chỗ phải soát.
 Sai nhiều phòng cùng lúc: xoá các vùng vừa vẽ, chạy lại bước 1 với cách kia (`"cach":"khoi"` hoặc `"cach":"cu"`), giữ bản đúng hơn rồi mới sửa từng phòng. `vung` = 0 mà `doc` vẫn ra vùng: trong `hop` đã có `PCCC_VUNG` từ trước nên máy không nhận lại; hỏi người dùng giữ hay xoá vùng cũ.
 Luôn giữ `"chi_vung":true` ở bước này: bỏ nó mà trong `hop` đã có vùng thì máy rải luôn.
@@ -83,9 +84,18 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 
 ## (b) Bảng soát vùng
 
+**Sảnh thông tầng, khu vực thông tầng: nhìn TRẦN** (người dùng 24/12). Đầu báo gắn trên trần, nên ở từng tầng chỉ hỏi một câu: ngay phía trên chỗ này có trần hay sàn không? Có thì có vùng, không thì thôi.
+Khoang = ô dấu X + các vế thang chạy sát mép ô + chiếu nghỉ, chỉ ngăn bằng lan can, không có tường.
+- Trên khoang là trần, mái (tầng cao nhất của khoang): MỘT vùng trọn khoang, ôm cả thang, không khoét. Ví dụ tầng 2 Hoàng Anh 2: 6,3 x 11,7 m = 73,71 m².
+- Tầng dưới khoang (trên là lỗ): khoang không vùng, hành lang bên cạnh vẫn là vùng riêng.
+- Phía trên còn một tầng có miếng sàn mà thang đi tiếp lên: tầng dưới = khoang trừ phần thang, tầng có miếng sàn thì đủ, không khoét.
+- Không biết phía trên có gì (ô X không có thang, bản vẽ không có mặt bằng tầng trên): không vùng.
+- Giữa ô dấu X và thang có vách hoặc cửa: đó là buồng thang riêng, không nối vào khoang. Lối đi sau thang vẫn là vùng.
+Máy làm đúng vậy từ 24/12, in `khoang_thong_tang=` ("trừ thang" = tầng trên vẽ thang ở đúng chỗ đó; dải hẹp dưới 1 m cạnh khoang không thành vùng, ranh ở layer `PCCC_VUNG_BO`). Chi tiết: `01_TRI_THUC_VE/nhan_dang/cua_thang_khu.md` mục "SẢNH THÔNG TẦNG CÓ THANG".
+
 | Dấu hiệu | Thường do | Làm gì |
 |---|---|---|
-| Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_phong_giat`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`, `bo_ngoai_nha`, `bo_mat_hep`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
+| Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_phong_giat`, `bo_ban_cong`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`, `bo_ngoai_nha`, `bo_mat_hep`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
 | m² lệch nhãn S= trên bản vẽ quá 1 m² | cầu khép sai chỗ, thiếu tường, nuốt WC | chồng ảnh, tìm cạnh không nằm trên mặt tường, dựng lại phòng đó |
 | Hành lang bị chẻ, không có cửa ở chỗ chẻ | hành lang lệch trục, rộng nối hẹp, vòng quanh khối phòng (máy chưa gộp được) | gộp: xoá các mảnh, vẽ một `net` `PCCC_VUNG` theo mặt tường. Hành lang nối nhau là MỘT vùng kể cả L, T, Z |
 | Hộp kỹ thuật, hộp gen, hộp PCCC nằm trong vùng ("lòi") | máy lấy cách cũ (`cach`:"cu", cách này không biết hộp); hộp to hơn 0,65 × 0,87 m; hộp đứng rời giữa phòng | thử `vung_tu_dong` `"cach":"khoi"` cho riêng phòng đó; vẫn lòi thì vẽ lại, khoét theo mặt ngoài hộp |
@@ -94,8 +104,9 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 | Hành lang, sảnh thiếu một khúc hoặc bị cắt chéo dọc một dải răng cưa | mây khoanh sửa đổi. Máy tự bỏ mây REVCLOUD (`dong`: `net_hinh … may=N`); mây vẽ tay hoặc nằm trong block co giãn lệch thì chưa nhận | xoá mây trên bản chép rồi chạy lại bước 1, hoặc vẽ tay khúc thiếu |
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
-| Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
+| Vùng ở sân thượng, sân, lô gia, ban công | máy chạy từng tầng, không thấy dấu X tầng trên; ô ban công không ghi chữ (có chữ BAN CÔNG, LÔ GIA thì máy tự bỏ, in `bo_ban_cong=`) | xem mặt bằng TẦNG TRÊN hoặc mái: có dấu X ở đó là hở trời, xoá |
 | Sân thượng, sân trong, sảnh dưới lỗ thông tầng vẫn có vùng khi quét riêng một tầng | máy tự tìm mặt bằng tầng ngay trên (24/12), nhưng `dong` có `tang_tren=khong dung …`, hoặc không có dòng `tang_tren=` nào (máy không đọc được tên tầng của khung đang quét, hay bản vẽ không có tầng đó) | xoá vùng, chạy lại bước 1 với `"hop_tren":[x1,y1,x2,y2]` = khung mặt bằng tầng ngay trên (chỉ đọc dấu X, không vẽ gì ở đó); nhiều tầng một lượt: `"hop":[[..],[..]]`, mỗi khung có tên mặt bằng ghi số tầng |
+| Vùng sảnh thông tầng khấc theo mép thang, bị khoét thang, hoặc chỉ phủ một phần khoang | `dong` không có `khoang_thong_tang=`: máy không nối được thang với ô dấu X (vế cách mép ô quá 80 mm, dưới 4 bậc, có nét tường hoặc cửa ở giữa, chữ THANG BỘ nằm trong ô); có chữ "trừ thang" thì xem mặt bằng tầng trên có vẽ thang ở đó thật không | trên khoang là trần: xoá vùng đó, vẽ một `net` `PCCC_VUNG` theo mặt tường và lan can quanh cả khoang |
 | Ô dấu X lớn không có vùng (`dong` có `bo_o_x_lon=`) | người dùng 23/12 "Không rải": quét một tầng, ô X không có thang thì không vùng | để vậy. Sảnh thông tầng trong nhà, trên có trần mà cần đầu báo: `vung_tu_dong` `p` giữa ô, ghi chú lắp ở đỉnh sảnh |
 | `khep_dai` > 0 | cầu dài hơn 6 m | soi từng cầu, nêu cho người dùng |
 | Vùng tràn ra ngoài nhà ở mặt kính | kính vẽ một nét, tường cong có ô cửa | vẽ tay theo mặt trong kính |

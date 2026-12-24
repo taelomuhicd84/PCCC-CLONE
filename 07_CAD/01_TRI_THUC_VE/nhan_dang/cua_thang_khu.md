@@ -71,6 +71,12 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   Còn nếu tầng 1-2 mà còn có tầng 3 mà có miếng sàn thì mới đục khoét 1 vùng trừ vùng thang tại tầng 2, tầng 3 thì full. tôi đã train rồi mà"). Nghĩ theo TRẦN: ở mỗi tầng, chỗ nào trong khoang (ô X + thang + chiếu nghỉ) có trần hay sàn ngay phía trên thì có vùng.
   (a) Tầng cao nhất của khoang, phía trên là trần / mái: MỘT vùng trọn khoang, ôm cả thang, không khoét (Hoàng Anh 2 tầng 2: 73,71 m²). Quét một tầng hay nhiều tầng một lượt phải ra như nhau.
   (b) Phía trên còn một tầng có sàn che khoang mà thang đi tiếp lên tầng đó: tầng dưới vùng = khoang TRỪ phần thang (trên thang là lỗ), tầng có miếng sàn: vùng đủ, không trừ gì.
+  MÃ 24/12 (`KhoangOX`, `NhanVung.cs`; gọi ở `Rai.cs` cạnh `xThang`, chung cho cả `cu`, `khoi`, `tu`; in `khoang_thong_tang=`): khoang = hộp ô X lớn nới ra các vế thang chạy dọc sát mép ngoài ô (từ 4 nét bậc vuông góc cạnh ô, đầu bậc cách cạnh ≤ 80 mm), cả chiếu nghỉ giữa và cạnh các vế.
+  Mỗi cạnh ô nới một lần, sâu bằng bề rộng vế, xét lại các cạnh kia (thang chữ L). KHÔNG nới, để như trước, khi: thang chạm mép ô bằng đầu hẹp (Hoàng Gia tầng 5); có tường, hoặc cửa mở qua cạnh ô (vách mỏng ≤ 80 mm), giữa ô và thang (buồng thang riêng) hay tường cắt ngang phần nới; chỗ trống cạnh vế dài quá 2 lần bề rộng vế (lối đi);
+  phần nới có tên phòng, lớn hơn ô (thang quanh giếng), hoặc trùm từ 1/2 một vùng có tên khác. (b): `PhanTangX` cho biết dời lên từng tầng trên (quét cùng, `hop_tren`, `TangTren`); tầng ngay trên có hộp thang bộ (từ 6 bậc) nằm trong khoang thì khoang đó khoét thang (in "trừ thang"), hộp thang ở tầng cao nhất còn vẽ thang thì không khoét.
+  Vùng khác chỉ bị trừ phần nằm trong khoang, lối đi sau thang còn vùng (mảnh hẹp dưới 1 m: `vung_bo`); khoang cắt theo mặt tường (`CatTheoMat`, dấu X hay vẽ lố); ô của tầng trên chỉ đọc cũng dựng khoang để chiếu xuống tầng dưới; mặt chứa ô đã bỏ vì chữ thang, WC nằm trong ô thì không dựng khoang.
+  Hoàng Anh 2 tầng 2 và Karaoke 123 tầng 2: 73,71 ở cả ba cách (trước 70,29 / 69,03 / 61,78 / 55,86). Test W7. Chưa có: quét riêng tầng CÓ SÀN (không quét tầng dưới) thì vẫn khoét thang như L7; thang chỉ nằm TRONG ô X mà tầng trên vẽ thang tiếp: vẫn trọn ô;
+  tầng trên có một thang KHÁC đứng trên sàn che khoang: vẫn trừ thang ở tầng dưới; giếng thang máy, hộp kỹ thuật nằm giữa ô X lớn: khoang phủ luôn; đầu phun: không khoét thang ở tầng nào; ép cách cũ: thang chữ U dọc một cạnh ô thì vế ngoài thành vùng riêng.
 - THAY 05/12 (thắng dòng 02/12 ngay dưới; `phong_vung.md` mục LUẬT 05/12, mã CHƯA): buồng thang bộ có cửa ⇒ trừ CẢ buồng; thang hở giữa sảnh ⇒
   trừ phần bậc; bậc nhận cả nét đứt và polyline kín bậc. Ô X: có ở MỌI tầng tại vị trí đó ⇒ không vùng; có tầng không X ⇒ tầng cao nhất có X rải vùng
   ôm ô X; quét một tầng ⇒ có vùng + cảnh báo. Ban công (lan can + mặt nhà), lối đi / hành lang thoát nạn quanh nhà không tường bao ⇒ ngoài nhà,
@@ -85,8 +91,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   song song cách ≤ 0,3 m, cùng chiều dài bậc (bề hộp theo phương kề nhau lệch ≤ 5 cm), chồng ≥ 80 % theo phương kia là MỘT thang: luật 50 % xét trên
   TỔNG hai vế (buồng 3 x 5 m hai vế 4,3 m²: 8,6 / 14,2 → bỏ cả buồng; trước còn vùng 9,9 m²); in thêm `thang_2_ve=N` sau `bo_buong_thang=`.
   SỬA VÒNG 1 01/12 (review mục 8, soát S6; khung 7 tầng 2 buồng 2,7 x 6 m, hai vế 2,7 + 2,4 m² = 31 %, hai chiếu nghỉ 1,5 / 2,1 m còn vùng 11,16 / 10,35):
-  thang 2 vế (cặp vế như (a), bỏ điều kiện tổng ≥ 50 %) mà hộp hai vế phủ ≥ 90 % BỀ NGANG phòng (đo vuông góc vế) và phần dọc vế còn lại ≤ 2 lần bề ngang
-  (hai chiếu nghỉ, mỗi chiếu sâu cỡ bề ngang buồng) = BUỒNG THANG: bỏ cả phòng, in `buong_2_ve=N` sau `bo_buong_thang=`. Sảnh rộng có thang 2 vế sát
+  thang 2 vế (cặp vế như (a), bỏ điều kiện tổng ≥ 50 %) mà hộp hai vế phủ ≥ 90 % BỀ NGANG phòng (đo vuông góc vế) và phần dọc vế còn lại mỗi đầu ≤ 1 lần bề ngang
+  (chiếu nghỉ; 24/12, trước cộng hai đầu ≤ 2 lần) = BUỒNG THANG: bỏ cả phòng, in `buong_2_ve=N` sau `bo_buong_thang=`; vùng có tên phòng, hoặc một đầu dài hơn, thì không áp, chỉ khoét cả hai vế lẫn chiếu nghỉ (phòng có tên: chiếu nghỉ ≤ 0,65 bề ngang; 24/12, test W6). Sảnh rộng có thang 2 vế sát
   một tường (hai vế phủ < 90 % bề ngang) vẫn chỉ khoét vế. Vế xoay (`ThangXoay`) chưa xét. Test E81C, E81D (âm). Khung 7 trước có vùng 11,16 x 2 + 10,35.
   (b) VẾ THANG XIÊN (phòng xoay): hộp vế lấy theo 4 góc thật (phương bậc), khoét và tính diện tích trong hệ trục của vế rồi xoay về; hộp trục toạ độ
   của vế xoay 30° rộng hơn vế (khoét 6,9 m² thay 4 m²).
@@ -96,14 +102,15 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   khu tiếp giáp (hành lang giáp sảnh, ô cạnh thang hở) vẫn là vùng riêng, rải trên trần tầng đó. Ranh giới hai vùng: đường kẻ thẳng theo mép sàn / mặt
   tường (đường xanh dương người dùng vẽ ở x ≈ 356515, tim trục giữa dãy phòng giữa và ô thang), KHÔNG gộp hành lang vào vùng thông tầng.
   Ô thang hở: đường bao bám mép bậc thang (đường đỏ người dùng: đi theo mép thang, khấc theo vế thang), khép kín, không kẻ thẳng băng ngang thang.
+  [THAY 24/12, mục SẢNH THÔNG TẦNG CÓ THANG: chỉ còn đúng cho (b), tầng trên có sàn mà thang đi tiếp lên; tầng cao nhất của khoang: một vùng trọn khoang, ôm cả thang.]
   Plugin ĐÃ LÀM 23/11 tối (in `thong_tang=N m2=..(dài x rộng)@tâm`): dấu X nhận cả trên layer bỏ (trục: Karaoke vẽ X trên `19- TIM TRUC`) và layer thường
   ở lượt chỉ-tường (`NetBo`, nét xiên). Ô X KHÔNG rải (`o_x=`, `OXKhongRai`) khi cỡ giếng thang máy (mọi cạnh ≤ 4 m và ≤ 12 m²) hoặc dải dài hẹp
   (cạnh dài ≥ 4 lần cạnh ngắn = khe giữa hai khối: Quyết Thắng khe 41,4 x 5 m giữa 2 xưởng, đáp án bỏ) hoặc > 300 m² (trường học khung 6: ô 19 x 32 m,
   mẫu không có thiết bị = sân / khoảng trống); còn lại là sảnh / lỗ thông tầng: rải như vùng thường. Dấu X từ nguồn mới (layer bỏ, layer thường lượt
   chỉ-tường) CHỈ nhận khi là thông tầng (trường học có 40 block "ống thoát nước" vẽ dấu X ~1 m: nhận làm giếng thì bỏ nhầm 5 phòng sát nó). Ô thông tầng không thành mặt kín (Karaoke: cạnh trên là thang hở, góc cửa kính hở) thì dựng mặt từ khung X + nét trong ô (mép thang, lan can),
-  lấy mặt lớn nhất (`MatThongTang`): Karaoke T2 61,78 m² khấc theo vế thang. Test E24. shortcut: lỗ thông tầng nhỏ cỡ giếng hay dài hẹp vẫn bỏ (bấm điểm).
+  lấy mặt lớn nhất (`MatThongTang`): Karaoke T2 61,78 m² khấc theo vế thang (24/12: 73,71, trọn khoang `KhoangOX`). Test E24, W7. shortcut: lỗ thông tầng nhỏ cỡ giếng hay dài hẹp vẫn bỏ (bấm điểm).
 - NGƯỜI DÙNG 23/12 "Không rải" (nguyên văn câu hỏi ở `phong_vung.md` 8a (6)): THAY gạch 23/11 ngay trên khi chỉ quét MỘT tầng và ô dấu X KHÔNG có thang: không vùng, không
-  đầu báo. Ô có thang vẫn một vùng (24/12: thang nằm TRONG ô thì vùng là trọn ô, không khấc theo mép thang; thang sát ngoài mép ô thì vẫn khấc như Karaoke 123 T2): tâm hộp thang nằm trong ô, hoặc từ 4 nét bậc có đầu nằm trong ô hay cách mép ô ≤ 80 mm (Karaoke 123 T2: thang sát ngoài mép ô, cách 60 mm). Quét nhiều tầng: các gạch 25/11, 28/11, 30/11 dưới đây.
+  đầu báo. Ô có thang vẫn một vùng (24/12: thang nằm TRONG ô thì vùng là trọn ô, không khấc theo mép thang; tối 24/12: thang sát ngoài mép ô thì vùng là trọn khoang, mục SẢNH THÔNG TẦNG CÓ THANG): tâm hộp thang nằm trong ô, hoặc từ 4 nét bậc có đầu nằm trong ô hay cách mép ô ≤ 80 mm (Karaoke 123 T2: thang sát ngoài mép ô, cách 60 mm). Quét nhiều tầng: các gạch 25/11, 28/11, 30/11 dưới đây.
 - NGƯỜI DÙNG 25/11 (Karaoke 123, quét tầng 1 + tầng 2 một lần; "tại trục (A-B)/4 tầng 1 chưa bao đúng vùng rải"): các tầng trên có dấu X lỗ thông tầng
   mà tầng dưới KHÔNG có dấu X ở đó (tầng dưới là sàn đáy sảnh) thì VÙNG RẢI của tầng dưới ở chỗ đó NHƯ CÁC TẦNG TRÊN: tách riêng đúng đường bao vùng
   ô X tầng trên (đầu báo / đầu phun lắp ở đỉnh sảnh); phần còn lại của phòng tầng dưới là vùng riêng, lắp ở trần tầng đó. Tầng dưới không có tường ngăn
@@ -129,7 +136,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (a) Trên k còn tầng đã quét KHÔNG có X ở đó, hoặc k là tầng cao nhất đã quét → lỗ DỪNG ở k: ô X tầng k là vùng riêng, rải đầu báo ở đó.
   [THAY 02/12, L5 `phong_vung.md` mục VÙNG MẪU NHÀ PHỐ: ô X KHÔNG thang ⇒ tầng đó không có sàn ⇒ không vùng, kể cả ở k (L5 (a); nhà phố lửng 2,48 /
   19,68 / 9,4); ô X CÓ thang ⇒ ở k một vùng ôm cả ô (L5 (b)). Tầng dưới k vẫn không vùng. Mốc sửa mã soát Karaoke T2 61,78 (gạch 23/11): ô X đó có
-  thang trong hộp thì giữ vùng theo L5 (b); không có thì L5 (a) bỏ vùng, trái lời người dùng 23/11 ⇒ hỏi lại trước khi đổi E24, E31.]
+  thang trong hộp thì giữ vùng theo L5 (b); không có thì L5 (a) bỏ vùng, trái lời người dùng 23/11 ⇒ hỏi lại trước khi đổi E24, E31. Đã rõ 24/12: trọn khoang 73,71.]
   (b) X lên tới tầng trên cùng của nhà (MÁI / TUM) → thông toàn bộ: không vùng, không đầu báo ở mọi tầng của cột lỗ.
   Các tầng có X thấp hơn k: không vùng. Tầng sàn lỗ (ngay dưới cột lỗ, không có X): chỉ lắp ở tầng k, nên phần nằm dưới ô X được tách khỏi phòng, không vùng
   (NGƯỜI DÙNG CHỐT 30/11: "phòng ngay dưới ô X (tầng trên có X, tầng này không) thì không khoanh vùng"; trước đó là cách hiểu của Claude 28/11).
