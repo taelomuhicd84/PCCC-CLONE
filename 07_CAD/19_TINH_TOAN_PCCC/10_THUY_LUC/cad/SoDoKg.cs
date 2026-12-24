@@ -100,7 +100,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int noi = 0; thieuDn = 0;
             foreach (DoanMang d in m.Doan)
             {
-                if (d.Khoa == MangOng.KHOA_NGUON_AO) continue;
+                if (d.Khoa == MangOng.KHOA_NGUON_AO || d.NhanhHong) continue; // nhánh xuống tủ vẽ ở Tu()
                 List<double[]> r = DuongVe(d);
                 if (r.Count < 2) continue;
                 if (d.Dn <= 0) thieuDn++;
@@ -191,6 +191,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 if (tham.Contains(s) || s.Dn <= 0) continue;
                 List<double[]> r = Day(s, true, tham);
+                if (s.Dn < 65 && Math.Abs(s.A[0] - s.B[0]) < 1e-6 && Dai(r[0], r[r.Count - 1]) < 6 * c) continue; // bậc của ống nhánh giật cấp: cỡ đã ghi ở khúc ngang
                 day.Add(new object[] { r[0], r[r.Count - 1], s.Dn });
             }
             day.Sort(delegate(object[] x, object[] y) { return Dai((double[])y[0], (double[])y[1]).CompareTo(Dai((double[])x[0], (double[])x[1])); });
@@ -205,11 +206,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
             can.Add(new double[] { p[0], p[1], huong == 2 ? p[0] + 2.2 * c : p[0], huong == 2 ? p[1] : p[1] + (huong == 1 ? 2.2 : -2.2) * c, 1.2 });
         }
 
-        // tủ ở đáy ống thả đứng (cao thật, thấp quá thì kéo cho đủ chỗ), van giảm áp ở hai phần ba
+        // tủ ở đáy ống thả đứng từ ống chính (cao thật, thấp quá thì kéo cho đủ chỗ), van giảm áp ở hai phần ba
         void Tu(NutMang n, bool giamAp)
         {
-            double[] p = uv[n.Id]; double tha = Math.Max((giamAp ? 8 : 4) * c, double.IsNaN(n.ZDau) ? 0 : n.Z - n.ZDau); int dn = 0;
-            foreach (int s in n.Ke) if (m.Doan[s].Dn > 0 && (dn == 0 || m.Doan[s].Dn < dn)) dn = m.Doan[s].Dn;
+            double[] p = uv[n.Id]; double tha = 0; int dn = 0;
+            foreach (int s in n.Ke)
+            {
+                DoanMang d = m.Doan[s]; if (!d.NhanhHong) continue;
+                NutMang o = m.Nut[d.Khac(n.Id)]; dn = d.Dn; p = P(n.X, n.Y, Z(o)); tha = Z(o) - Z(n);
+                if (Dai(uv[o.Id], p) > 0.05 * c) OngNet(dn, uv[o.Id], p);
+            }
+            tha = Math.Max(tha, (giamAp ? 8 : 4) * c);
             OngDung(dn, p[0], p[1], p[1] - tha, giamAp ? new object[] { "VAN_GIAM_AP", p[1] - 0.68 * tha } : new object[0]);
             if (dn > 0) day.Add(new object[] { p, D(p[0], p[1] - (giamAp ? 0.5 : 1) * tha), dn });
             ChanKh(Kh("TU_1", p[0], p[1] - tha, 0, 1));
@@ -219,15 +226,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void XaKhi(List<int> nguon)
         {
             if (nguon.Count == 0) return;
-            NutMang g = m.Nut[nguon[0]], tot = null;
+            double[] g = uv[nguon[0]], tot = null; double cao = double.MinValue;
             foreach (DoanMang d in m.Doan)
-                if (d.Dn >= 65 && d.Khoa != MangOng.KHOA_NGUON_AO)
-                    foreach (int i in new int[] { d.Tu, d.Toi })
-                    {
-                        NutMang n = m.Nut[i]; double z = Z(n);
-                        if (!nguon.Contains(i) && (tot == null || z > Z(tot) + 0.05 || (z > Z(tot) - 0.05 && Xa(n, g) > Xa(tot, g)))) tot = n;
-                    }
-            if (tot != null) ChanKh(Kh("VAN_XA_KHI", uv[tot.Id][0], uv[tot.Id][1], 0, 1));
+            {
+                if (d.Dn < 65 || d.Khoa == MangOng.KHOA_NGUON_AO) continue;
+                List<double[]> v = new List<double[]>(); double n = MoHinhThuyLuc.Nang(nang, m.Nut[d.Tu].Tang);
+                if (d.Duong != null) foreach (double[] x in d.Duong) { double[] p = P(x[0], x[1], x[2] + n); v.Add(new double[] { p[0], p[1], x[2] + n }); }
+                else foreach (int i in new int[] { d.Tu, d.Toi }) v.Add(new double[] { uv[i][0], uv[i][1], Z(m.Nut[i]) });
+                foreach (double[] x in v) if (Dai(x, g) > c && (x[2] > cao + 0.05 || (x[2] > cao - 0.05 && Dai(x, g) > Dai(tot, g)))) { tot = x; cao = x[2]; }
+            }
+            if (tot != null) ChanKh(Kh("VAN_XA_KHI", tot[0], tot[1], 0, 1));
         }
 
         // họng tiếp nước từ xe cho mạng tủ: ở góc phải nhất của ống chính, xuống thấp rồi lên van một chiều
@@ -431,10 +439,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (int s in nguon) z0 = Math.Min(z0, Z(m.Nut[s]) - tha - cao);
             double z1 = z0 + cao;
             NutMang g = m.Nut[nguon[0]];
-            bool theoX = g.X - b[0] <= g.Y - b[1];
-            double mep = theoX ? b[0] : b[1], q = theoX ? g.Y : g.X, sg = q <= (theoX ? b[1] + b[3] : b[0] + b[2]) / 2 ? 1 : -1; // bể, ống họng xe chạy về phía mạng còn dài
-            double p = mep - (16 + 4.5 * (nguon.Count - 1)) * c;
+            bool theoX = g.X - b[0] < g.Y - b[1] - 0.5; // ở góc: về phía trước bên phải như hồ sơ mẫu
+            double mep = theoX ? b[0] : b[1], q = theoX ? g.Y : g.X; double sg = q <= (theoX ? b[1] + b[3] : b[0] + b[2]) / 2 ? 1 : -1; // bể, ống họng xe chạy về phía mạng còn dài
             Func<double, double, double, double[]> T = delegate(double i, double j, double z) { return theoX ? P(i, j, z) : P(j, i, z); }; // i: hướng ra ngoài, j: dọc mép
+            // chỗ phòng bơm + bể: gần mạng nhất mà không đè tủ, ống
+            double p = 0, tot = double.MaxValue, sg0 = sg;
+            for (int k = 0; k < 16; k++)
+            {
+                double pk = mep - (16 + 4.5 * (nguon.Count - 1) + 4 * (k / 2)) * c, sk = k % 2 == 0 ? sg0 : -sg0, x = CheKhoi(T, pk - r / 2 - 8 * c, pk + r / 2, q - sk * r / 2, q + sk * 40 * c, z0, z1 + 5 * c) + 0.4 * k;
+                if (x < tot) { tot = x; p = pk; sg = sk; }
+            }
             lopQu = "ONG_VE_BOM";
             for (int i = 0; i < nguon.Count; i++)
             {
@@ -450,7 +464,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (dn > 0) { day.Add(new object[] { i == 0 ? d1 : T(io - 2 * c, je, z1), d2, dn }); }
                 if (i > 0) continue;
                 // ống xả cặn sau van
-                double ux = o[0] + 3 * c, vx = d1[1] + 1.4 * c;
+                double ux = o[0] + (d2[0] > d1[0] ? -3 : 3) * c, vx = d1[1] + 1.4 * c; // phía không có ống về phòng bơm
                 OngNet(32, D(o[0], vx), D(ux, vx)); OngDung(32, ux, vx, vx - 6 * c, "VAN_KHOA", vx - 2.6 * c);
                 Net("ONG_VE_BOM", 1, 13, false, ux - 0.5 * c, vx - 6.5 * c, ux + 0.5 * c, vx - 6.5 * c).Kin = true;
                 foreach (double[] x in h.Net[h.Net.Count - 1].Dinh) x[2] = 1; // hai nửa cung: vòng tròn miệng xả
@@ -469,10 +483,25 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Hop3D(T, p - r / 2, p + r / 2, q - r / 2, q + r / 2, z0, cao, false);
             double i1 = p - r / 2 - 8 * c, i2 = p + r / 2 - 2.6 * c, j2 = q + sg * (r / 2 + 28 * c);
             Hop3D(T, i1, i2, js, j2, z0, cao, true);
-            double[] t1 = T((i1 + i2) / 2, (js + j2) / 2, z1), t2 = T(p - r / 2, q - r / 2, z0);
+            double[] t1 = T((i1 + i2) / 2, (js + j2) / 2, z1), t2 = T(p, q, z0);
             string be = "BỂ NƯỚC NGẦM PCCC" + (bom == null ? "" : " " + SoVn.VietGon(bom.VBe, 2) + " m³"), ten = "PHÒNG BƠM PCCC";
             Chu(t1[0], t1[1], 1.3 * c, 0, 0, be, "PHONG_BOM", 7); ChanChu(t1[0], t1[1], 0, HinhPhang.RongChu(be, 1.3 * c), 1.3 * c);
-            Chu(t2[0], t2[1] - 1.8 * c, 1.3 * c, 0, 0, ten, "PHONG_BOM", 7); ChanChu(t2[0], t2[1] - 1.8 * c, 0, HinhPhang.RongChu(ten, 1.3 * c), 1.3 * c);
+            double wt = HinhPhang.RongChu(ten, 1.3 * c); int ben = Math.Sign(t2[0] - t1[0]); // tên phòng bơm ở phía không có bể, ngoài mép khối
+            t2[0] += ben * (Math.Abs(T(p - r / 2, q - r / 2, 0)[0] - T(p + r / 2, q + r / 2, 0)[0]) / 2 + Math.Abs(T(p - r / 2, q + r / 2, 0)[0] - T(p + r / 2, q - r / 2, 0)[0]) / 2 + wt / 2 + c);
+            Chu(t2[0], t2[1], 1.3 * c, 0, 0, ten, "PHONG_BOM", 7); ChanChu(t2[0], t2[1], 0, wt, 1.3 * c);
+        }
+
+        // trọng vật cản nằm trong hình chiếu của khối (ô chữ nhật nghiêng theo cạnh j ôm tám góc)
+        double CheKhoi(Func<double, double, double, double[]> T, double i1, double i2, double j1, double j2, double za, double zb)
+        {
+            double[] o = T(i1, j1, za), h1 = T(i1, j2, za); double g = Math.Atan2(h1[1] - o[1], h1[0] - o[0]), a0 = 1e99, a1 = -1e99, b0 = 1e99, b1 = -1e99;
+            foreach (double i in new double[] { i1, i2 }) foreach (double j in new double[] { j1, j2 }) foreach (double z in new double[] { za, zb })
+            {
+                double[] x = T(i, j, z); double a = x[0] * Math.Cos(g) + x[1] * Math.Sin(g), b = x[1] * Math.Cos(g) - x[0] * Math.Sin(g);
+                a0 = Math.Min(a0, a); a1 = Math.Max(a1, a); b0 = Math.Min(b0, b); b1 = Math.Max(b1, b);
+            }
+            double am = (a0 + a1) / 2, bm = (b0 + b1) / 2;
+            return Cham(am * Math.Cos(g) - bm * Math.Sin(g), am * Math.Sin(g) + bm * Math.Cos(g), g, a1 - a0, b1 - b0);
         }
 
         // khoi: nét liền, bỏ ba cạnh khuất; ngam (bể ngầm): nét đứt, đủ mười hai cạnh như hồ sơ mẫu
