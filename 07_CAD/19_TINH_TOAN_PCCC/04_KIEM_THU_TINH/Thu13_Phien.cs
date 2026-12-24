@@ -130,10 +130,13 @@ public class Thu13_Phien
         ThoHk t = PhienHutKhoi.DeXuat(loi);
         kq = PhienHutKhoi.Tinh();
         k.Dung("  đề xuất rồi tính: hai vùng đều có miệng, ra H", t != null && t.Mieng.Exists(delegate(MiengHk m) { return m.Vung == 0; }) && t.Mieng.Exists(delegate(MiengHk m) { return m.Vung == 1; }) && kq.HCan > 0, string.Join(" | ", loi.ToArray()) + Loi(kq));
+        Go(PhienHutKhoi.Vung[1].Ts, "HK_VTEN", "NHÀ XE"); PhienHutKhoi.DsHien();
+        k.Chu("  tên khác của chỗ để xe cũng EI 60, kể cả ống xả đứng", Hk.Chu(PhienHutKhoi.Ts, "HK_EI") + PhienHutKhoi.EiXa(PhienHutKhoi.Ts), "EI 60EI 60");
         Go(PhienHutKhoi.Vung[1].Ts, "HK_VTEN", "KHO 2"); PhienHutKhoi.DsHien();
         k.Chu("  đổi tên, hết chữ hầm: về EI 30", Hk.Chu(PhienHutKhoi.Ts, "HK_EI"), "EI 30");
+        k.Chu("  ống xả đứng EI 45", PhienHutKhoi.EiXa(PhienHutKhoi.Ts), "EI 45");
         Go("HK_EI", "EI 120"); PhienHutKhoi.DsHien();
-        k.Chu("  người dùng chọn thì giữ", Hk.Chu(PhienHutKhoi.Ts, "HK_EI"), "EI 120");
+        k.Chu("  người dùng chọn thì giữ", Hk.Chu(PhienHutKhoi.Ts, "HK_EI") + PhienHutKhoi.EiXa(PhienHutKhoi.Ts), "EI 120EI 120");
     }
 
     // Phòng 300 m² gần quạt, phòng 120 m² ở xa: Q = 34.649 và 21.914 m³/h; tuyến bất lợi là của phòng nhỏ

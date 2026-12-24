@@ -148,13 +148,16 @@ namespace TKPCCC.TinhToan.HutKhoi
         public int Tang, Loai, Hut = KHONG;                             // Loai: chỉ số trong Hk.LOAI_VUNG; Hut: máy đề xuất
         public string LyDo = "", Dieu = "", XemLai = "";                // XemLai: số liệu còn thiếu, rỗng = chắc
         public List<double[]> ChoNgoai = new List<double[]>();          // {x, y, dài}: giữa từng khúc ranh giáp mặt ngoài, m cục bộ; GiapNgoai mà rỗng thì lấy giữa mọi cạnh
+        public List<string> TenKhac = new List<string>();               // chữ tên phòng khác nằm trong vùng; PhanLoaiHk.Xet chọn chữ nặng nhất làm Ten
+        public bool Phun, BaoKhoi;                                      // có đầu phun, đầu báo khói nằm trong vùng
+        public int TangCuoi;                                            // mặt bằng dùng cho nhiều tầng: tầng cao nhất; 0 = một tầng
         public const int KHONG = 0, CO = 1;
     }
 
     /// Một hệ (một quạt) do máy tách.
     public class HeTd
     {
-        public string Ten = "", CachChonQuat = "";
+        public string Ten = "", CachChonQuat = "", LuuY = "";
         public int Tang; public bool HanhLang;
         public List<VungTd> Vung = new List<VungTd>();
         public double[] Quat;                                           // m cục bộ

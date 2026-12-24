@@ -11,6 +11,7 @@
 // HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKVONGN (HKVONG có thêm hành lang ngang ở giữa),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
+// HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -136,6 +137,7 @@ namespace TKPCCC.ThuTinh
                         case "HKVONG": VongHk(); break;
                         case "HKVONGN": VongNgangHk(); break;
                         case "HKTD": TuDongHk(); break;
+                        case "HKTD2": TuDongHk2(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
                     tr.Commit();
@@ -202,6 +204,19 @@ namespace TKPCCC.ThuTinh
             ChuHk(43000, 4000, "PHÒNG NGỦ 1", 250); ChuHk(51000, 4000, "PHÒNG NGỦ 2", 250); ChuHk(47000, 800, "HÀNH LANG", 250); ChuHk(46000, -3000, "MẶT BẰNG TẦNG 2", 500);
             ChuHk(0, -7500, "KHUNG TÊN", 500);                          // ngoài cửa sổ quét, ngay chỗ đặt bảng
             ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
+        }
+
+        /// Tầng 1: hội trường 120 m² có đầu phun, siêu thị 120 m² còn chữ SẢNH ĐÓN; tầng điển hình (không số): hội trường 200 m²; tầng 3-15: khu đậu xe 120 m², phòng 48 m² chữ TCVN3.
+        void TuDongHk2()
+        {
+            Layer("TUONG");
+            Tuong(-200, -200, 24400, 10200); Tuong(0, 0, 12000, 10000); Tuong(12200, 0, 24200, 10000);
+            ChuHk(3000, 5000, "HỘI TRƯỜNG", 300); DauTt("DAU_PHUN_THU", 6000, 8000, "MA_VT", "SPR_DAU_UP");
+            ChuHk(15000, 6000, "SIÊU THỊ", 400); ChuHk(15000, 2000, "SẢNH ĐÓN", 250); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
+            Tuong(39800, -200, 60200, 10200); Tuong(40000, 0, 60000, 10000);
+            ChuHk(47000, 5000, "HỘI TRƯỜNG", 300); ChuHk(46000, -3000, "MẶT BẰNG TẦNG ĐIỂN HÌNH", 500);
+            Tuong(79800, -200, 97200, 10200); Tuong(80000, 0, 92000, 10000); Tuong(92200, 0, 97000, 10000);
+            ChuHk(83000, 5000, "KHU ĐẬU XE", 300); ChuHk(92500, 5000, "S\u00B6nh thang m\u00B8y", 250); ChuHk(84000, -3000, "MẶT BẰNG TẦNG 3-15", 500);
         }
 
         void Tuong(double x0, double y0, double x1, double y1)

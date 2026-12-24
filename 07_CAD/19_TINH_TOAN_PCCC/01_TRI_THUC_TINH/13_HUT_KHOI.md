@@ -63,7 +63,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_CO` | Một cỡ cho cả tuyến | — | mm | nhập dạng 400x200; nhãn sửa tay vẫn hơn ô này; ống xả theo cỡ đoạn vào quạt | trống = máy chọn từng đoạn | — |
 | `HK_V` | Vận tốc lớn nhất trong ống | V | m/s | nhập | 12 | quy ước |
 | `HK_CAO` | Cao ống lớn nhất | — | mm | nhập theo khoảng trống trên trần | 500 | quy ước |
-| `HK_EI` | Giới hạn chịu lửa của ống | EI | phút | chọn; chỉ in ra nhãn, bảng. Vùng là gara, hầm, chỗ để xe thì máy chọn EI 60 | EI 30 | `[C9]` |
+| `HK_EI` | Giới hạn chịu lửa của ống | EI | phút | chọn; chỉ in ra nhãn, bảng. Vùng là gara, chỗ để xe thì máy chọn EI 60. Riêng ống xả đứng máy ghi EI 45: nằm trong giếng ngăn cháy có giới hạn chịu lửa tương đương thì không yêu cầu (chú thích 1) | EI 30 | `[C9]` |
 | `HK_D` | Đường kính cổ quạt | D | mm | catalogue | trống = cùng tiết diện ống | TẠM TÍNH |
 | `HK_R` | Co mặt bằng: bán kính tim / bề rộng | r/W | — | nhập 0 (co vát) hoặc 0,5 tới 2 | 1 | ASHRAE CR3-1; bảng mẫu |
 | `HK_VM` | Vận tốc lớn nhất qua miệng | V | m/s | nhập | 8 | quy ước |
@@ -77,14 +77,14 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 |---|---|---|---|---|---|---|
 | `HK_NHA` | Loại nhà | — | — | chọn | Công cộng | QCVN 06 D.2 a, c; nhà ở tính hành lang theo H.1, còn lại H.2 |
 | `HK_TANG` | Số tầng | — | tầng | nhập, kể cả tầng nửa hầm | 2, hoặc số mặt bằng quét được nếu nhiều hơn | D.2 c; mặc định là quy ước |
-| `HK_NT_CAO` | Cao một tầng | — | m | nhập | 3,6 | quy ước; để ước ống từ tầng lên mái |
+| `HK_NT_CAO` | Cao một tầng | — | m | nhập | 3,6 | quy ước; để ước ống từ tầng lên mái, gõ thì ước cả chiều cao nhà |
 | `HK_HPCCC` | Chiều cao PCCC | — | m | nhập | trống = máy ước theo số tầng | D.2 a |
 | `HK_HAM` | Mặt bằng là hầm, nửa hầm | — | — | chọn | Theo tên mặt bằng | D.2 b |
-| `HK_THANGN` | Có buồng thang không nhiễm khói | — | — | chọn | Theo chiều cao: trên 28 m là có | D.2 d |
-| `HK_CCTD` | Chữa cháy tự động | — | — | có đầu phun trong cửa sổ thì máy chọn Nước, bọt | Không | D.3 a |
+| `HK_THANGN` | Có buồng thang không nhiễm khói | — | — | chọn | Theo chiều cao: trên 28 m là có; nhà sản xuất, kho hạng A, B từ 2 tầng cũng là có | D.2 d; 3.4.13 |
+| `HK_CCTD` | Chữa cháy tự động | — | — | chọn; Nước, bọt thì áp cho mọi vùng | Theo đầu phun trên bản vẽ: chỉ vùng có đầu phun nằm trong | D.3 a |
 | `HK_TGTN` | Hành lang có thông gió tự nhiên khi cháy | — | — | chọn | Không | D.2 c, chú thích |
-| `HK_BCK` | Tầng có đầu báo cháy khói | — | — | có đầu báo khói trong cửa sổ thì máy chọn Có | Không | D.2 c, chú thích |
-| `HK_HANG` | Hạng của kho, xưởng | — | — | chọn | C1 tới C3 | D.2 f; mặc định là quy ước |
+| `HK_BCK` | Tầng có đầu báo cháy khói | — | — | chọn; Có thì áp cho mọi tầng | Theo đầu báo trên bản vẽ: chỉ tầng có đầu báo nằm trong vùng | D.2 c, chú thích |
+| `HK_HANG` | Hạng của kho, xưởng | — | — | chọn; A, B thì kho, xưởng, phòng chưa rõ công năng không được miễn theo D.3 a | C1 tới C3 | D.2 f, D.3 a; mặc định là quy ước |
 
 - Số tạm tính chỉ hết dấu `*` khi có người gõ vào ô. Số mặc định đã đúng thì vẫn phải gõ lại, vd xác nhận 5 m thì gõ `5,0`.
 - Có sprinkler thì chu vi đám cháy lấy 12 m ở MỌI diện tích: phòng nhỏ có Q tăng tới 3 lần, không phải lỗi `[C2]`.

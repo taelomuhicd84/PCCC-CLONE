@@ -261,14 +261,13 @@ namespace TKPCCC
         // ---------- tên phòng ----------
 
         /// Chú thích trên mặt bằng, không phải tên phòng.
-        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC(?! SACH|.*\bHAM\b)|HUONG|VI TRI(?! (DE|DO) XE)|ONG)\b");
+        static readonly Regex TT_HK_CHU_THICH = new Regex(@"^(TI LE|CUA(?! HANG)|TUONG|VACH|MAN NGAN|TRAN|LAN CAN|CHI TIET|MAT (CAT|BANG|DUNG)|GHI CHU|XEM|DOC(?! SACH|.*\bHAM\b)|HUONG|VI TRI(?! (DE|DO|DAU|GIU) (XE|O TO))|ONG)\b");
         static readonly Regex TT_HK_TEN_UU_TIEN = new Regex(@"\b(PHONG(?! CHAY)|HAM|GARA|KHO|HANH LANG|SANH)\b");
 
-        /// Chữ gõ bằng font TCVN3 (.VnTime): ký tự Latin-1 mà Unicode tiếng Việt và VNI không dùng. Chừa ² ³ ° ± · º « ».
-        static readonly Regex TT_HK_TCVN3 = new Regex("[\u00A1-\u00AA\u00AC-\u00AF\u00B5\u00B6\u00B8\u00B9\u00BC-\u00BF\u00C7\u00DF\u00E7\u00FE]");
+        static readonly Regex TT_HK_TCVN3 = PhanLoaiHk.TCVN3;
 
-        /// Tên từng vùng theo chữ (cả thuộc tính block) nằm trong vùng: ưu tiên chữ có PHÒNG, HẦM, GARA..., rồi chữ cao nhất; không có ⇒ "Vùng 1".
-        static string[] TT_HkTenPhong(Database db, Transaction tr, List<TT_VungHk> ds, double m)
+        /// Tên từng vùng theo chữ (cả thuộc tính block) nằm trong vùng: ưu tiên chữ có PHÒNG, HẦM, GARA..., rồi chữ cao nhất; không có ⇒ "Vùng 1". khac: nhận thêm mọi chữ trong từng vùng có thể dẫn tới yêu cầu hút khói.
+        static string[] TT_HkTenPhong(Database db, Transaction tr, List<TT_VungHk> ds, double m, List<string>[] khac = null)
         {
             string[] ten = new string[ds.Count];
             double[] diem = new double[ds.Count];
@@ -299,13 +298,15 @@ namespace TKPCCC
                 if (lop.IsOff || lop.IsFrozen) continue;
                 Point3d p = t != null ? t.Position : mt.Location;
                 double h = (t != null ? t.Height : mt.TextHeight) + (TT_HK_TEN_UU_TIEN.IsMatch(kd) ? 1e9 : 0);
+                bool xet = khac != null && PhanLoaiHk.DangXet(chu);
                 Point2d? tam = null; // dàn chữ chậm: chỉ khi điểm chèn gần vùng
                 for (int i = 0; i < ds.Count; i++)
                 {
-                    if (h <= diem[i] || !TT_HkGan(ds[i].D, p, 5 / m)) continue;
+                    if (h <= diem[i] && !xet || !TT_HkGan(ds[i].D, p, 5 / m)) continue;
                     if (tam == null) try { tam = TamO(HopChu(e)); } catch (System.Exception) { tam = new Point2d(p.X, p.Y); }
                     if (!TrongDaGiac(ds[i].D, tam.Value) || ds[i].Lo.Exists(delegate(TT_VungHk l) { return TrongDaGiac(l.D, tam.Value); })) continue;
-                    diem[i] = h; ten[i] = chu;
+                    if (xet && !khac[i].Contains(chu)) khac[i].Add(chu);
+                    if (h > diem[i]) { diem[i] = h; ten[i] = chu; }
                 }
             }
             for (int i = 0; i < ten.Length; i++) if (ten[i] == null) ten[i] = "Vùng " + (i + 1);

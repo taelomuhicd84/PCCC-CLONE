@@ -13,7 +13,7 @@ public class Thu13_TuDong
     public static void Chay(ThuKiem k)
     {
         k.CoMien("HK-TD ô công trình", ThamSoHk.TaoCongTrinh());
-        try { HanhLang(k); Phong(k); TenPhong(k); NguoiDung(k); LuuLuong(k); UocNgoai(k); TachHe(k); ChonQuat(k); NhieuHe(k); TongHop(k); }
+        try { HanhLang(k); Phong(k); TenPhong(k); NguoiDung(k); LuuLuong(k); UocNgoai(k); TachHe(k); NhieuChu(k); DauPhun(k); NhieuTang(k); ChonQuat(k); NhieuHe(k); TongHop(k); }
         finally { Moi(); PhienHutKhoi.BanVe = ""; }
     }
 
@@ -79,7 +79,7 @@ public class Thu13_TuDong
         Ca(k, "hành lang hầm 8 m", Vung("HÀNH LANG", 0, 0, 8, 2, -1), hai, CO_XEM, "D.2 b");
         Ca(k, "ô hầm chọn Không thắng tên mặt bằng", Vung("HÀNH LANG", 0, 0, 8, 2, -1), Nha("HK_TANG", "2", "HK_HAM", "#2"), KHONG, "D.2 c");
         Ca(k, "n trường học 4 tầng, có đầu báo khói", Vung("HÀNH LANG", 40, 2), Nha("HK_NHA", "#2", "HK_TANG", "4", "HK_BCK", "#1"), KHONG, "D.2 c, chú thích");
-        Ca(k, "n chưa gõ số tầng thì không miễn", Vung("HÀNH LANG", 40, 2), Nha("HK_NHA", "#2", "HK_BCK", "#1"), CO, "D.2 c");
+        Ca(k, "n chưa gõ số tầng thì không miễn", Vung("HÀNH LANG", 40, 2), Nha("HK_NHA", "#2", "HK_BCK", "#1"), CO_XEM, "D.2 c");
         Ca(k, "n trường học 7 tầng thì không miễn", Vung("HÀNH LANG", 40, 2), Nha("HK_NHA", "#2", "HK_TANG", "7", "HK_BCK", "#1"), CO, "D.2 c");
         v = Ca(k, "o vùng không tên 16 x 2,4 m", Vung("Vùng 3", 16, 2.4), hai, CO_XEM, "D.2 c");
         k.Dung("  vùng không tên thành hành lang công cộng ở cả ô nhập", v.Loai == Hk.LOAI_CONG_CONG && v.V.HanhLang());
@@ -91,6 +91,19 @@ public class Thu13_TuDong
         for (int i = 7; i >= 0; i--) { double x = 9.5 - 1.2 * i; v.V.Bien.InsertRange(3, new double[][] { new double[] { x, 5 }, new double[] { x, 4 }, new double[] { x - 0.1, 4 }, new double[] { x - 0.1, 5 } }); }
         PhanLoaiHk.Xet(new List<VungTd> { v }, hai);
         k.Dung("HK-TD phòng nhiều hốc, chưa rõ công năng: không coi là hành lang", v.Dai > 20 && v.Rong < 2.5 && !v.V.HanhLang() && v.Hut == VungTd.KHONG, v.Dai + " x " + v.Rong + " | " + v.Dieu + " | " + v.LyDo);
+
+        // Cao một tầng người dùng gõ: 6 tầng x 6 m = 5 x 6 + 1,05 = 31,05 m
+        Ca(k, "6 tầng, mỗi tầng 6 m: trên 28 m", Vung("HÀNH LANG", 12, 2), Nha("HK_TANG", "6", "HK_NT_CAO", "6"), CO, "D.2 a");
+        Ca(k, "6 tầng, không gõ cao tầng", Vung("HÀNH LANG", 12, 2), Nha("HK_TANG", "6"), KHONG, "D.2 c");
+        v = Ca(k, "xưởng hạng A, B 2 tầng: buồng thang không nhiễm khói theo 3.4.13", Vung("HÀNH LANG", 12, 2), Nha("HK_NHA", "#4", "HK_HANG", "#0", "HK_TANG", "2"), CO_XEM, "D.2 d");
+        Ca(k, "xưởng hạng A, B 2 tầng, người dùng chọn không có buồng thang đó", Vung("HÀNH LANG", 12, 2), Nha("HK_NHA", "#4", "HK_HANG", "#0", "HK_TANG", "2", "HK_THANGN", "#2"), KHONG, "D.2 c");
+        Ca(k, "hành lang bên, nhà trên 28 m", Vung("HÀNH LANG BÊN", 40, 2), Nha("HK_HPCCC", "40"), KHONG_XEM, "D.2 a, d");
+        Ca(k, "hành lang bên trái không phải hành lang bên", Vung("HÀNH LANG BÊN TRÁI", 40, 2), Nha("HK_HPCCC", "40"), CO, "D.2 a");
+        foreach (int tang in new int[] { 1, -1 })
+        {
+            v = Vung("HÀNH LANG", 0, 0, 40, 2, tang); PhanLoaiHk.Xet(new List<VungTd> { v }, Nha("HK_TANG", "1", "HK_HPCCC", "30"));
+            k.Dung("HK-TD nhà một tầng, câu D.8 chỉ cho tầng nổi, tầng " + tang, v.Bat && v.LyDo.Contains("D.8") == (tang > 0), v.LyDo);
+        }
 
         // Hai đoạn 10 m chạm nhau: 20 m > 15 m; tách nhau 0,3 m hoặc khác tầng thì mỗi đoạn 10 m
         foreach (double[] c in new double[][] { new double[] { 10, 1, 1 }, new double[] { 10.3, 1, 0 }, new double[] { 10, 2, 0 } })
@@ -109,12 +122,20 @@ public class Thu13_TuDong
         List<ThamSo> hai = Nha("HK_TANG", "2"), nuoc = Nha("HK_TANG", "2", "HK_CCTD", "#1");
         Ca(k, "c karaoke 40 m²", Vung("PHÒNG HÁT 3", 8, 5), Nha(), KHONG, "D.2 g");
         Ca(k, "d phòng không tên 250 m²", Vung("", 25, 10), hai, CO_XEM, "D.2 g");
-        Ca(k, "phòng không tên 48 m²", Vung("PHÒNG 14", 8, 6), hai, KHONG, "D.2 g");
+        Ca(k, "phòng không tên 48 m²", Vung("PHÒNG 14", 8, 6), hai, KHONG_XEM, "D.2 g");
+        foreach (string ten in new string[] { "GARAGE", "Ga ra ô tô", "GA-RA", "Khu đậu xe", "Bãi đậu xe", "Khu xe máy", "Khu vực để ô tô", "NHÀ XE", "GIỮ XE", "PARKING", "DỐC XUỐNG HẦM", "ĐƯỜNG XUỐNG HẦM", "XE MÁY" })
+            Ca(k, "chỗ để xe " + ten + " 40 m², có sprinkler: không miễn", Vung(ten, 0, 0, 8, 5, -1), nuoc, CO, "D.2 h");
+        Ca(k, "vùng chỉ ghi tầng hầm", Vung("TẦNG HẦM", 0, 0, 12, 10, -1), nuoc, CO_XEM, "D.2 h");
+        Ca(k, "chưa rõ công năng 120 m² có sprinkler: miễn nhưng xem lại", Vung("PHÒNG 14", 12, 10), nuoc, KHONG_XEM, "D.3 a");
+        Ca(k, "kho sơn 150 m² có sprinkler: có thể hạng A, B, không miễn", Vung("KHO SƠN", 15, 10), nuoc, CO_XEM, "D.2 f");
+        Ca(k, "phòng pha 150 m², hạng A, B, có sprinkler: không miễn", Vung("PHÒNG PHA CHẾ", 15, 10), Nha("HK_TANG", "2", "HK_NHA", "#4", "HK_HANG", "#0", "HK_CCTD", "#1"), CO_XEM, "D.2 g");
+        Ca(k, "gian sản xuất chưa rõ tên 45 m²", Vung("KHU ĐÓNG GÓI", 9, 5), Nha("HK_NHA", "#4"), KHONG_XEM, "D.2 g");
         Ca(k, "e gara ngầm nhỏ, có sprinkler: không miễn", Vung("GARA Ô TÔ", 0, 0, 10, 10, -1), nuoc, CO, "D.2 h");
         VungTd v = Vung("ĐỂ XE", 10, 10); v.GiapNgoai = true;
         Ca(k, "gara nổi giáp ngoài", v, hai, CO_XEM, "D.2 h");
         Ca(k, "g kho 300 m², sprinkler không miễn", Vung("KHO HÀNG", 20, 15), nuoc, CO_XEM, "D.2 f");
-        Ca(k, "kho 60 m² có sprinkler", Vung("KHO HÀNG", 10, 6), nuoc, KHONG, "D.3 a");
+        Ca(k, "kho 60 m² có sprinkler", Vung("KHO HÀNG", 10, 6), nuoc, KHONG_XEM, "D.3 a");
+        Ca(k, "kho 60 m² đã chọn hạng C, có sprinkler", Vung("KHO HÀNG", 10, 6), Nha("HK_CCTD", "#1", "HK_HANG", "#1"), KHONG, "D.3 a");
         Ca(k, "kho 60 m² hạng A, B có sprinkler: không miễn", Vung("KHO HÀNG", 10, 6), Nha("HK_CCTD", "#1", "HK_HANG", "#0"), CO_XEM, "D.2 f");
         Ca(k, "kho 10 m² nhà công cộng", Vung("KHO", 4, 2.5), hai, KHONG_XEM, "D.2 f");
         Ca(k, "kho 10 m² nhà xưởng", Vung("KHO", 4, 2.5), Nha("HK_NHA", "#4"), CO_XEM, "D.2 f");
@@ -206,6 +227,65 @@ public class Thu13_TuDong
         k.Chu("  tên theo mặt bằng, hai mặt bằng trùng tên không đè nhau", tach(new Dictionary<int, string> { { 1, "MẶT BẰNG TẦNG 1" }, { 2, "Tầng 1" }, { -1, "TẦNG HẦM" } }), "HK-HAM-HL*1 HK-T1-HL*1 HK-T1-P2 HK-T1-G1 HK-T1-K1 HK-T1.2-HL*1");
         d.Reverse();
         k.Chu("  đổi thứ tự vẽ: vùng trong hệ vẫn trái sang phải", string.Join(" ", TachHeHk.Tach(d, null).Find(delegate(HeTd h) { return h.Ten == "HK-T1-P"; }).Vung.ConvertAll(delegate(VungTd v) { return v.Ten; }).ToArray()), "KARAOKE HỘI TRƯỜNG");
+    }
+
+    static VungTd Them(VungTd v, params string[] khac) { v.TenKhac.AddRange(khac); return v; }
+    static void NhieuChu(ThuKiem k)
+    {
+        List<ThamSo> hai = Nha("HK_TANG", "2");
+        VungTd v = Ca(k, "vùng 1000 m² ghi SẢNH THANG MÁY và KHU ĐỂ XE ở hầm", Them(Vung("SẢNH THANG MÁY", 0, 0, 40, 25, -1), "SẢNH THANG MÁY", "KHU ĐỂ XE"), hai, CO_XEM, "D.2 h");
+        k.Dung("  tên vùng, ô Tên vùng theo chữ nặng hơn, kể chữ còn lại", v.Ten == "KHU ĐỂ XE" && Hk.Chu(v.V.Ts, "HK_VTEN") == "KHU ĐỂ XE" && v.XemLai.Contains("SẢNH THANG MÁY") && !v.XemLai.Contains("KHU ĐỂ XE"), v.Ten + " | " + v.XemLai);
+        string truoc = v.Ten + v.XemLai + v.Dieu; PhanLoaiHk.Xet(new List<VungTd> { v }, hai);
+        k.Chu("  xét lại lần nữa vẫn thế", v.Ten + v.XemLai + v.Dieu, truoc);
+        foreach (string cao in new string[] { "10", "40" })
+        {
+            v = Ca(k, "siêu thị 600 m² có chữ SẢNH ĐÓN, nhà cao " + cao + " m", Them(Vung("SẢNH ĐÓN", 30, 20), "SẢNH ĐÓN", "SIÊU THỊ"), Nha("HK_HPCCC", cao), CO_XEM, "D.2 g");
+            k.Dung("  tính như phòng", !v.V.HanhLang() && v.Ten == "SIÊU THỊ", v.Ten);
+        }
+        v = Ca(k, "gara hầm có chữ HÀNH LANG", Them(Vung("HÀNH LANG", 0, 0, 40, 25, -1), "ĐỂ XE"), hai, CO_XEM, "D.2 h");
+        v = Ca(k, "hành lang vòng có chữ KHO", Them(Vong("HÀNH LANG"), "KHO", "HÀNH LANG"), hai, CO_XEM, "D.2 c");
+        v = Ca(k, "siêu thị có chữ THÔNG TẦNG vẫn bật", Them(Vung("THÔNG TẦNG", 30, 20), "SIÊU THỊ"), hai, CO_XEM, "D.2 g");
+        Ca(k, "nhiều chữ cùng công năng thì không nhắc", Them(Vung("GARA", 0, 0, 40, 25, -1), "ĐỂ XE MÁY", "KHU ĐỂ XE"), hai, CO, "D.2 h");
+        v = Them(Vung("WC", 10, 6), "KARAOKE"); Go(v.V.Ts, "HK_VTEN", "WC");
+        Ca(k, "người dùng đã gõ tên vùng thì theo họ", v, hai, KHONG, "D.2");
+        v = Ca(k, "chữ font TCVN3", Vung("S\u00B6nh thang m\u00B8y", 6, 5), hai, KHONG_XEM, "D.2 g");
+        k.Dung("  nói rõ font cũ", v.XemLai.Contains("TCVN3") && !PhanLoaiHk.TCVN3.IsMatch("SẢNH THANG MÁY 12 m² Đỗ xe ủ"), v.XemLai);
+    }
+
+    static void DauPhun(ThuKiem k)
+    {
+        VungTd co = Vung("KARAOKE", 0, 0, 10, 6, 1), khong = Vung("KARAOKE", 20, 0, 10, 6, 1), tren = Vung("HỘI TRƯỜNG", 0, 0, 10, 6, 2);
+        List<VungTd> d = new List<VungTd> { co, khong, tren };
+        Func<string, string> bat = delegate(string cctd) { PhanLoaiHk.Xet(d, cctd == "" ? Nha("HK_TANG", "2") : Nha("HK_TANG", "2", "HK_CCTD", cctd)); return string.Join(" ", d.ConvertAll(delegate(VungTd v) { return (v.Bat ? 1 : 0) + "/" + Hk.Chon(v.V.Ts, "HK_VSPK"); }).ToArray()); };
+        co.Phun = true;
+        k.Chu("HK-TD chỉ vùng có đầu phun nằm trong được miễn D.3 a, tính Q như có sprinkler", bat(""), "0/1 1/0 1/0");
+        k.Chu("  người dùng gõ Nước, bọt: mọi vùng; gõ Không: không vùng nào", bat("#1") + " " + bat("#2"), "0/1 0/1 0/1 1/0 1/0 1/0");
+        VungTd h1 = Vung("HÀNH LANG", 0, 0, 40, 2, 1), h2 = Vung("HÀNH LANG", 0, 0, 40, 2, 2), p1 = Vung("PHÒNG HỌC", 0, 10, 8, 6, 1); p1.BaoKhoi = true;
+        PhanLoaiHk.Xet(new List<VungTd> { h1, h2, p1 }, Nha("HK_NHA", "#2", "HK_TANG", "4"));
+        k.Dung("HK-TD nhà F4: chỉ tầng có đầu báo khói được miễn theo chú thích D.2 c", !h1.Bat && h2.Bat, h1.LyDo + h2.LyDo);
+    }
+
+    static void NhieuTang(ThuKiem k)
+    {
+        Func<string, string> day = delegate(string s) { int dau, cuoi, n = TachHeHk.DayTang(s, out dau, out cuoi); return n + ":" + dau + "-" + cuoi; };
+        string[] ds = { "MẶT BẰNG TẦNG 3-15", "13:3-15", "MẶT BẰNG TẦNG 3 ĐẾN 15", "13:3-15", "MB TẦNG 3 ĐẾN TẦNG 15 (TL 1/100)", "13:3-15", "TẦNG ĐIỂN HÌNH 3 – 15", "13:3-15", "TẦNG 2, 4", "2:2-4", "TẦNG 2, 4-6", "4:2-6",
+            "MẶT BẰNG TẦNG 1", "1:1-1", "MẶT BẰNG TẦNG 1 - TỈ LỆ 1/100", "1:1-1", "MẶT BẰNG TẦNG 1 - 1/100", "1:1-1", "TẦNG 12 - 05", "1:12-12", "TẦNG ĐIỂN HÌNH", "0:0-0" };
+        List<string> sai = new List<string>();
+        for (int i = 0; i < ds.Length; i += 2) if (day(ds[i]) != ds[i + 1]) sai.Add(ds[i] + " ra " + day(ds[i]));
+        k.Dung("HK-TD đọc dãy tầng trong tên mặt bằng", sai.Count == 0, string.Join("; ", sai.ToArray()));
+        VungTd v = Vung("HÀNH LANG", 0, 0, 12, 2, 3); v.TangCuoi = 15;
+        k.Dung("  số tầng nhà lấy tầng cao nhất của dãy", PhanLoaiHk.SoTang(new List<VungTd> { v }, Nha()) == 15);
+
+        string[] ten = { "HỘI TRƯỜNG", "SIÊU THỊ", "PHÒNG HỌC", "NHÀ HÀNG", "TRIỂN LÃM", "PHÒNG ĐA NĂNG", "KARAOKE" };
+        List<VungTd> d = new List<VungTd>();
+        for (int i = 0; i < ten.Length; i++) d.Add(Vung(ten[i], 20 * i, 0, 12, 10, 1));
+        PhanLoaiHk.Xet(d, Nha("HK_TANG", "2"));
+        Func<string> tach = delegate { return string.Join(" ", TachHeHk.Tach(d, null).ConvertAll(delegate(HeTd h) { return h.Ten + h.Vung.Count + (h.LuuY.Contains("D.1.6") ? "!" : ""); }).ToArray()); };
+        k.Chu("HK-TD D.1.6: phòng khác công năng mỗi loại một hệ, chưa rõ vào -P", tach(), "HK-T1-P1 HK-T1-AN1 HK-T1-HOC1 HK-T1-KG2 HK-T1-TL1 HK-T1-TM1");
+        d.RemoveAll(delegate(VungTd x) { return x.Ten != "KARAOKE" && x.Ten != "PHÒNG ĐA NĂNG"; });
+        k.Chu("  một công năng thì vẫn -P, có phòng chưa rõ thì nhắc", tach(), "HK-T1-P2!");
+        d[1].Ten = "PHÒNG ĐA NĂNG 2"; k.Chu("  nhiều phòng chưa rõ cùng tên: không nhắc", tach(), "HK-T1-P2");
+        d[1].Ten = "PHÒNG CHỜ"; k.Chu("  khác tên: nhắc", tach(), "HK-T1-P2!");
     }
 
     static string Diem(double[] p) { return p == null ? "null" : SoVn.Inv(p[0], 2) + ";" + SoVn.Inv(p[1], 2); }

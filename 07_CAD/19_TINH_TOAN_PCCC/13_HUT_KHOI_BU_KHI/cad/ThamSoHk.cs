@@ -48,7 +48,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             Co(O(d, "HK_CO", G, "Một cỡ cho cả tuyến", "", "mm", "", double.NaN, double.NaN, "", "Dạng 400x200; trống = máy chọn từng đoạn. Nhãn sửa tay trên bản vẽ vẫn hơn ô này"));
             O(d, "HK_V", G, "Vận tốc lớn nhất trong ống", "V", "m/s", "12", 1, 40, QU, "Chưa có nguyên văn quy chuẩn");
             O(d, "HK_CAO", G, "Cao ống lớn nhất", "", "mm", "500", 200, 3000, QU, "Theo khoảng trống trên trần");
-            Hop(d, "HK_EI", G, "Giới hạn chịu lửa của ống", new string[] { "EI 30", "EI 45", "EI 60", "EI 120" }, 0, D + "D.9 b", "Gara kín EI 60; ống nằm ngoài khoang cháy phục vụ EI 120. Chỉ in ra nhãn, bảng");
+            Hop(d, "HK_EI", G, "Giới hạn chịu lửa của ống", new string[] { "EI 30", "EI 45", "EI 60", "EI 120" }, 0, D + "D.9 b", "Gara kín EI 60; ống nằm ngoài khoang cháy phục vụ EI 120. Ống xả đứng máy ghi từ EI 45, nằm trong giếng ngăn cháy tương đương thì không yêu cầu. Chỉ in ra nhãn, bảng");
             O(d, "HK_D", I, "Đường kính cổ quạt", "D", "mm", "", 100, 3000, CAT, "Trống = cùng tiết diện ống, tạm tính");
             BanKinh(O(d, "HK_R", I, "Co mặt bằng: bán kính tim / bề rộng", "r/W", "", "1", double.NaN, double.NaN, "ASHRAE CR3-1; " + MAU, "0 = co vát (CR3-6)"));
             O(d, "HK_VM", I, "Vận tốc lớn nhất qua miệng", "V", "m/s", "8", 0.5, 40, QU, "Chưa có nguyên văn quy chuẩn");
@@ -66,14 +66,14 @@ namespace TKPCCC.TinhToan.HutKhoi
             string[] co = { "Không", "Có" };
             Hop(d, "HK_NHA", N, "Loại nhà", new string[] { "Công cộng", "Nhà ở", "Trường học, văn phòng (F4)", "Hỗn hợp", "Sản xuất, kho hạng A, B, C", "Sản xuất, kho hạng D, E" }, 0, D + "D.2 a, c", "Nhà ở tính hành lang theo công thức H.1, còn lại H.2");
             O(d, "HK_TANG", N, "Số tầng", "", "tầng", "2", 1, 150, D + "D.2 c; mặc định " + QU, "Kể cả tầng nửa hầm. Quét được nhiều mặt bằng hơn thì máy lấy số mặt bằng");
-            O(d, "HK_NT_CAO", N, "Cao một tầng", "", "m", "3,6", 2, 20, QU, "Để ước chiều dài ống từ tầng lên mái");
+            O(d, "HK_NT_CAO", N, "Cao một tầng", "", "m", "3,6", 2, 20, QU, "Để ước chiều dài ống từ tầng lên mái; gõ thì máy ước cả chiều cao nhà theo số này");
             O(d, "HK_HPCCC", N, "Chiều cao PCCC", "", "m", "", 1, 500, D + "D.2 a", "Trống = máy ước theo số tầng: 8, 9 tầng coi là trên 28 m và nhắc xem lại");
             Hop(d, "HK_HAM", N, "Mặt bằng là hầm, nửa hầm", new string[] { "Theo tên mặt bằng", "Có", "Không" }, 0, D + "D.2 b", "Không đọc được tên mặt bằng thì máy coi là tầng nổi");
-            Hop(d, "HK_THANGN", N, "Có buồng thang không nhiễm khói", new string[] { "Theo chiều cao: trên 28 m là có", "Có", "Không" }, 0, D + "D.2 d; QCVN 06, 3.4.13", "Buồng thang N1, N2, N3. Nhà thấp hơn vẫn có thể có, ví dụ từ hai tầng hầm");
-            Hop(d, "HK_CCTD", N, "Chữa cháy tự động", new string[] { "Không", "Nước, bọt" }, 0, D + "D.3 a", "Có thì phòng tới 200 m² được miễn, nhưng phòng phải hút lại tính theo chu vi đám cháy 12 m");
+            Hop(d, "HK_THANGN", N, "Có buồng thang không nhiễm khói", new string[] { "Theo chiều cao: trên 28 m là có", "Có", "Không" }, 0, D + "D.2 d; QCVN 06, 3.4.13", "Buồng thang N1, N2, N3. Nhà thấp hơn vẫn có thể có, ví dụ từ hai tầng hầm. Nhà sản xuất, kho hạng A, B từ hai tầng thì máy coi là có");
+            Hop(d, "HK_CCTD", N, "Chữa cháy tự động", new string[] { "Theo đầu phun trên bản vẽ", "Nước, bọt", "Không" }, 0, D + "D.3 a", "Theo bản vẽ: chỉ vùng có đầu phun nằm trong mới tính là có. Chọn Nước, bọt thì áp cho mọi vùng. Có thì phòng tới 200 m² được miễn (trừ hạng A, B), nhưng phòng phải hút lại tính theo chu vi đám cháy 12 m");
             Hop(d, "HK_TGTN", N, "Hành lang có thông gió tự nhiên khi cháy", co, 0, D + "D.2 c, chú thích 1, 2, 4", "Chọn Có khi cửa sổ mở được đủ theo chú thích");
-            Hop(d, "HK_BCK", N, "Tầng có đầu báo cháy khói", co, 0, D + "D.2 c, chú thích", "Chỉ dùng cho nhà F4 tới 6 tầng");
-            Hop(d, "HK_HANG", N, "Hạng của kho, xưởng", new string[] { "A, B", "C1 tới C3", "C4 trong nhà bậc chịu lửa IV", "Hạng khác" }, 1, D + "D.2 f; mặc định " + QU, "Chỉ dùng khi có vùng kho, xưởng");
+            Hop(d, "HK_BCK", N, "Tầng có đầu báo cháy khói", new string[] { "Theo đầu báo trên bản vẽ", "Có", "Không" }, 0, D + "D.2 c, chú thích", "Chỉ dùng cho nhà F4 tới 6 tầng");
+            Hop(d, "HK_HANG", N, "Hạng của kho, xưởng", new string[] { "A, B", "C1 tới C3", "C4 trong nhà bậc chịu lửa IV", "Hạng khác" }, 1, D + "D.2 f; mặc định " + QU, "Dùng cho kho, xưởng, phòng chưa rõ công năng. Hạng A, B không được miễn theo D.3 a");
             return d;
         }
 
@@ -91,7 +91,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = MAY + CHO;
                 if (t.Nguon != NguonSo.Nhap) t.GiaTri = o[1];
             }
-            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : "Ống ngoài mặt bằng máy ước " + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m), " + Hk.Chu(ts, "HK_NCX") + " co: gõ đè theo mặt cắt.";
+            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : "Ống ngoài mặt bằng máy ước " + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m), " + Hk.Chu(ts, "HK_NCX") + " co: gõ đè theo mặt cắt. " + PhienHutKhoi.CAU_EI_XA;
         }
 
         static void BanKinh(ThamSo r)

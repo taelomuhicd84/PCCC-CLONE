@@ -118,7 +118,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 for (int i = 0; i < co.Count; i++) if (co.IndexOf(co[i]) == i) mieng.Add(co.FindAll(delegate(string s) { return s == co[i]; }).Count + " × " + co[i]);
                 DongCotAp d = ong[k];
                 b.Them(d.Tam ? MucDat.CanhBao : MucDat.ThongTin, kq.Tuyen.Doan(thuTu[k]) + (thuTu[k] == 0 ? " (ống xả)" : ""), SoVn.Viet(d.Q, 0), Co(d.Rong, d.Cao), SoVn.Viet(d.V, 2), SoVn.Viet(d.PaM, 2),
-                    Sao(SoVn.Viet(d.L, 2), d.Tam), Hk.Chu(kq.Ts, "HK_EI"), string.Join(", ", mieng.ToArray()), n.BatLoi || thuTu[k] == 0 ? "x" : "");
+                    Sao(SoVn.Viet(d.L, 2), d.Tam), thuTu[k] == 0 ? PhienHutKhoi.EiXa(kq.Ts) : Hk.Chu(kq.Ts, "HK_EI"), string.Join(", ", mieng.ToArray()), n.BatLoi || thuTu[k] == 0 ? "x" : "");
             }
             return b;
         }
@@ -167,7 +167,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<string> tam = new List<string>();
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
-                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "");
+                + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "") + (kq.Dong != null ? "\n" + PhienHutKhoi.CAU_EI_XA : "");
             so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn to: quạt. Ống xả, trục đứng không có trên mặt bằng.";
             so.Bang = Bang(kq, false);
             so.GhiChu.AddRange(new string[] {

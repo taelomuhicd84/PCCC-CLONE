@@ -10,7 +10,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     {
         public const string DU_LIEU = "hut_khoi.json", HE_SO = "hut_khoi_he_so.json", TRI_THUC = "13_HUT_KHOI.md";
         const double LECH = 0.05;                                       // quy ước: tâm và diện tích lệch dưới 5 % là vẫn vùng cũ
-        const int EI_30 = 0, EI_60 = 2;                                 // mục của ô Giới hạn chịu lửa
+        const int EI_30 = 0, EI_45 = 1, EI_60 = 2;                                 // mục của ô Giới hạn chịu lửa
         public static List<ThamSo> Ts = new List<ThamSo>();             // ô chung của hệ
         public static readonly List<VungHk> Vung = new List<VungHk>();
         public static ThoHk Tho;                                        // lần đọc bản vẽ gần nhất; null = chưa có tuyến
@@ -35,7 +35,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 VungHk v = Vung[i];
                 string so = "Vùng " + (i + 1), ten = v.Ten();
-                gara |= Regex.IsMatch(ChuVn.BoDau(ten).ToUpperInvariant(), @"\b(GARA|HAM|DE XE|DO XE)\b");
+                gara |= PhanLoaiHk.Nhom(ten) == NhomHk.Gara;
                 foreach (ThamSo t in v.Ts)
                 {
                     t.Nhom = ten == so ? so : so + " · " + ten;
@@ -50,6 +50,14 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (ei.Nguon != NguonSo.Nhap) ei.GiaTri = ei.GiaTriMacDinh;
             d.AddRange(Ts.FindAll(delegate(ThamSo t) { return t.Ma != "HK_GOP" || Vung.Count > 1; }));
             return d;
+        }
+
+        public const string CAU_EI_XA = "Ống xả đứng trong khoang cháy: EI 45, gara EI 60 (D.9 b). Nằm trong giếng ngăn cháy có giới hạn chịu lửa tương đương thì không yêu cầu (chú thích 1).";
+        /// Giới hạn chịu lửa của ống xả đứng. Máy không biết ống có nằm trong giếng ngăn cháy không ⇒ lấy mức cao; người dùng đã chọn thì theo họ.
+        public static string EiXa(List<ThamSo> ts)
+        {
+            ThamSo ei = Hk.Tim(ts, "HK_EI");
+            return ei != null && ei.Nguon != NguonSo.Nhap && Hk.Chon(ts, "HK_EI") < EI_45 ? ei.LuaChon[EI_45] : Hk.Chu(ts, "HK_EI");
         }
 
         /// Ô Tên hệ; trống ⇒ "HK-01".
