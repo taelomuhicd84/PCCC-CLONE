@@ -12,4 +12,4 @@ Luật:
 2. Việc chạy lâu (Claude, thẩm định, Excel): lưu `const da = duAn()` lúc bấm; sau `await` mà `duAn() !== da` thì KHÔNG vẽ, KHÔNG lưu kết quả. Nút dùng `cho()` + `bao()`.
 3. Số gửi lên server giữ nguyên chữ người dùng gõ (server đọc bằng `docSoVN`); hiện số bằng `toLocaleString("vi-VN")`. Mọi chuỗi từ server đi qua `esc()` trước khi vào `innerHTML`.
 4. Một file, không bundler, không thư viện ngoài. Chỉ dùng tiếng Việt có dấu trong giao diện.
-Kiểm xong: trích `<script>` chạy `node --check`; `npm test`; mở preview `tkpccc-runner` (`.claude/launch.json`), `read_console_messages` không lỗi, bấm qua 6 tab, thử đổi dự án giữa lúc việc dài chạy.
+Kiểm xong: trích `<script>` chạy `node --check`; `npm test`; mở preview `tkpccc-runner` (`.claude/launch.json`), `read_console_messages` không lỗi, bấm tab vừa sửa; đụng việc chạy lâu thì thử đổi dự án giữa lúc nó chạy.

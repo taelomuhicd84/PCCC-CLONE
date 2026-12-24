@@ -25,8 +25,7 @@ Luật chung: `CLAUDE.md` gốc repo và `07_CAD/CLAUDE.md` vẫn áp dụng. Fi
   công thức nào dùng phải đối chiếu tiêu chuẩn trước. Kết quả soát: `00_QUAN_LY_DU_AN/khao_sat/C*.md`.
 - Độ rọi đèn sự cố / exit và cường độ âm thanh báo cháy PHẢI có mô phỏng + hình ảnh (bản đồ màu trên bản vẽ + ảnh PNG trong thuyết minh).
 - Kết quả mỗi phép tính: bảng trên bản vẽ + thuyết minh tính toán (HTML, in ra PDF được) có công thức, số thay vào, căn cứ, kết luận ĐẠT / KHÔNG ĐẠT.
-- Nhịp phiên, hạn mức: theo `CLAUDE.md` gốc, QUY TẮC SỐ 1 (22/12: ngữ cảnh 80 % mới sang phiên mới; 5 giờ 95 % thì dừng, ghi
-  `00_QUAN_LY_DU_AN/TIEN_DO.md` + `LICH_SU.md` của dự án con, commit, push; reset thì TỰ chạy tiếp, không hỏi quyền).
+- Hạn mức, ngữ cảnh: `CLAUDE.md` gốc, QUY TẮC SỐ 1. Sổ của dự án con: `00_QUAN_LY_DU_AN/TIEN_DO.md` + `LICH_SU.md`.
 
 ## Cách làm
 - Viết mã: agent `cad-lap-trinh` (Opus); review mỗi mốc: `cad-review` (Opus max), như `07_CAD/CLAUDE.md`. Skill của module: `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/`.
