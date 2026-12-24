@@ -4,7 +4,7 @@
 // SUAK (thay ô K thẻ Đầu phun (K): sửa K đầu ĐẦU TIÊN của phiên = 4 dạng lõi), KDAU (in vị trí, nguồn K, K của mọi đầu trong phiên),
 // DAUMAT (bản vẽ đóng rồi mở lại: Document mới, UserData trống), DAUKHAC (DAUMAT + phiên của bản vẽ tên khác).
 // AQ (125 thiết bị báo cháy của ví dụ tay phép tính 16 + tủ, đầu phun, một bản copy đè, một mã lạ), AQM (11 nút ấn trên bản vẽ theo mét mà INSUNITS = mm, một mã BC_ ngoài danh mục, một nút ấn lồng 5 tầng block), AQTEN (đổi tên tủ), AQTU (thay ô tham số tủ của trang 16),
-// MAUKHOI (block + layer của người dùng để PCCC_MAUSODO chọn, thêm vào bản vẽ đang có), KIEMMAU (ký hiệu van, layer của sơ đồ bơm vừa vẽ),
+// MAUKHOI (block + layer của người dùng để PCCC_MAUSODO chọn, thêm vào bản vẽ đang có), KIEMMAU (ký hiệu van, layer của sơ đồ bơm vừa vẽ), MAUCU (file mẫu do bản plugin trước dựng),
 // HK (phép tính 13: hai phòng tường LINE hai mép, chữ tên phòng, lõi thang giữa phòng lớn), HKHAM (thêm tuyến ca tầng hầm người dùng tự vẽ, không xoá bản vẽ), KIEMHK (đếm theo dấu hk, hkphu),
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
@@ -80,6 +80,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
                 if (ca == "MAUKHOI") { MauKhoi(); return; }
                 if (ca == "KIEMMAU") { KiemMau(ed); return; }
+                if (ca == "MAUCU") { MauCu(ed); return; }
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
                 if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO") { SuaHk(ed, ca); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
@@ -409,6 +410,47 @@ namespace TKPCCC.ThuTinh
                 BlockReference br = new BlockReference(new Point3d(-90000, 0, 0), id); br.Layer = "PCCC_ONG_DN50"; Them(br);
                 tr.Commit();
             }
+        }
+
+        // File mẫu do bản plugin trước dựng: van khoá, layer đầu phun còn nguyên hình gốc cũ; van cổng, layer tủ người dùng đã sửa. Nạp lại: cái cũ theo gốc mới, cái đã sửa giữ.
+        void MauCu(Editor ed)
+        {
+            string f = Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MAU_SD"), "MAU_SO_DO.dwg"); int day = 0; Database dangLam = HostApplicationServices.WorkingDatabase;
+            foreach (bool sua in new bool[] { true, false })
+            {
+                if (!sua) Lenh.TT_NapMau();
+                using (Database m = new Database(false, true))
+                {
+                    m.ReadDwgFile(f, FileOpenMode.OpenForReadAndAllShare, true, ""); m.CloseInput(true); HostApplicationServices.WorkingDatabase = m;
+                    try
+                    {
+                        using (Transaction t = m.TransactionManager.StartTransaction())
+                        {
+                            LayerTable lt = (LayerTable)t.GetObject(m.LayerTableId, OpenMode.ForRead); LayerTableRecord dau = (LayerTableRecord)t.GetObject(lt["PCCC_TT_SD_DAU"], OpenMode.ForWrite); day = (int)dau.LineWeight;
+                            if (sua)
+                            {
+                                BlockTable bt = (BlockTable)t.GetObject(m.BlockTableId, OpenMode.ForRead);
+                                foreach (string ten in new string[] { "VAN_KHOA", "VAN_CONG" })
+                                {
+                                    BlockTableRecord b = (BlockTableRecord)t.GetObject(bt["PCCC_SD_" + ten], OpenMode.ForWrite);
+                                    if (ten == "VAN_KHOA")
+                                    {
+                                        foreach (ObjectId id in b) t.GetObject(id, OpenMode.ForWrite).Erase();
+                                        KhoiSd k = new KhoiSd(); NetPhang n = new NetPhang(); n.Dinh.Add(new double[] { 0, 0, 0 }); n.Dinh.Add(new double[] { 1, 0, 0 }); k.Net.Add(n); b.Comments = "VAN KHÓA" + MauSd.DauGoc(k);
+                                    }
+                                    Line l = new Line(Point3d.Origin, new Point3d(1, 0, 0)); b.AppendEntity(l); t.AddNewlyCreatedDBObject(l, true);
+                                }
+                                dau.LineWeight = LineWeight.LineWeight013; dau.Description = MauSd.DauGoc("7", 13, "Continuous");
+                                ((LayerTableRecord)t.GetObject(lt["PCCC_TT_SD_TU"], OpenMode.ForWrite)).Color = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 1);
+                            }
+                            t.Commit();
+                        }
+                        if (sua) m.SaveAs(f, DwgVersion.Current);
+                    }
+                    finally { HostApplicationServices.WorkingDatabase = dangLam; }
+                }
+            }
+            ed.WriteMessage("\n[THU] MAUCU thay=[" + string.Join(",", new List<string>(KyHieuSd.Thay.Keys).ToArray()) + "] dau=" + day + " tu=" + MauSd.LopDoc["PCCC_TT_SD_TU"].Mau);
         }
 
         // Ký hiệu van giám sát trong bản vẽ: số lần chèn, số đối tượng, bề rộng hình; nét sơ đồ nằm trên layer người dùng / layer gốc; ký hiệu đang bị thay khi vẽ ảnh PNG.

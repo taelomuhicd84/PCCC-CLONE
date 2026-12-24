@@ -98,7 +98,13 @@ namespace TKPCCC
                 string v;
                 if (TT_DocXData(e).TryGetValue(k, out v) && string.Equals(v, giaTri ?? "", StringComparison.Ordinal)) xoa.Add(id);
             }
-            if (xoa.Count == 0) return 0;
+            TT_XoaMoKhoa(tr, xoa);
+            return xoa.Count;
+        }
+
+        /// Xoá đối tượng, kể cả trên layer đang khoá (mở tạm rồi khoá lại).
+        static void TT_XoaMoKhoa(Transaction tr, List<ObjectId> xoa)
+        {
             List<LayerTableRecord> khoaLai = new List<LayerTableRecord>();
             try
             {
@@ -115,7 +121,6 @@ namespace TKPCCC
             {
                 foreach (LayerTableRecord l in khoaLai) l.IsLocked = true;
             }
-            return xoa.Count;
         }
 
         /// Layer của sơ đồ theo tên người dùng chọn (TKPCCC.TinhToan.ThuyLuc.MauSd): MỞ băng / bật / mở khoá; bản vẽ đã có layer thì giữ màu, nét của nó.

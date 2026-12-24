@@ -19,11 +19,22 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_BIEN_MAU = "TKPCCC_MAU_SD"; // biến môi trường: thư mục chứa file mẫu (bộ thử), trống = cùng chỗ PCCC_Blocks.dwg
-        static string ttMauDoc = ""; // dấu thời điểm ghi của file mẫu đã nạp; "" = chưa nạp được, đang dùng hình gốc
+        static string ttMauDoc = ""; // dấu của file mẫu đã nạp; "" = chưa nạp được, đang dùng hình gốc
 
         static string TT_FileMau { get { string d = Environment.GetEnvironmentVariable(TT_BIEN_MAU); return Path.Combine(string.IsNullOrEmpty(d) ? ThuMucBlockPccc : d, "MAU_SO_DO.dwg"); } }
         static string TT_FileAnhXa { get { return Path.ChangeExtension(TT_FileMau, ".json"); } }
-        static string TT_DauMau() { return File.Exists(TT_FileMau) ? TT_FileMau + "|" + File.GetLastWriteTimeUtc(TT_FileMau).Ticks + "|" + File.GetLastWriteTimeUtc(TT_FileAnhXa).Ticks : ""; }
+
+        /// Dấu của file mẫu; "" = chưa có file. So nội dung, không so giờ ghi: AutoCAD còn giữ file vừa ghi thì giờ ghi chưa đổi.
+        static string TT_DauMau()
+        {
+            if (!File.Exists(TT_FileMau)) return "";
+            string s = TT_FileMau;
+            foreach (string f in new string[] { TT_FileMau, TT_FileAnhXa })
+                if (File.Exists(f))
+                    using (FileStream d = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    { byte[] b = new byte[d.Length]; d.Read(b, 0, b.Length); s += "|" + Convert.ToBase64String(b); }
+            return s;
+        }
 
         // ======================= nạp mẫu =======================
 
@@ -89,12 +100,12 @@ namespace TKPCCC
 
         static string TT_TenMau(Color c) { return c.ColorMethod == ColorMethod.ByAci ? c.ColorIndex.ToString(CultureInfo.InvariantCulture) : c.ColorValue.R + "," + c.ColorValue.G + "," + c.ColorValue.B; }
 
-        /// Thêm ký hiệu, layer file mẫu chưa có và bày ra model space; cái đã có không động tới. Trả có thêm gì không.
+        /// Thêm ký hiệu, layer file mẫu chưa có và bày ra model space; cái đã có mà người dùng chưa sửa (còn khớp dấu MauSd.DauGoc) thì theo hình gốc của bản plugin này. Trả có đổi gì không.
         static bool TT_BoSungMau(Database db, Transaction tr)
         {
             const double RONG = 45, CAO = 40; const int COT = 8; // mm, ô bày một ký hiệu
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead); LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-            ObjectId kieu = DamBaoKieuChu(db, tr); List<Entity> bay = new List<Entity>(); double y = 0;
+            ObjectId kieu = DamBaoKieuChu(db, tr); List<Entity> bay = new List<Entity>(); double y = 0; bool doi = false;
             Action<double, double, double, double, string> chu = delegate(double x0, double y0, double cao, double rong, string s)
             { MText t = new MText(); t.Contents = s; t.TextStyleId = kieu; t.TextHeight = cao; t.Width = rong; t.Attachment = AttachmentPoint.TopLeft; t.Location = new Point3d(x0, y0, 0); bay.Add(t); };
             if (!bt.Has(KyHieuSd.TIEN_TO_BLOCK + "VAN_CONG")) chu(0, 14, 3, COT * RONG, "MẪU SƠ ĐỒ CHỮA CHÁY: sửa hình bằng BEDIT (block " + KyHieuSd.TIEN_TO_BLOCK + "…, gốc 0,0 là điểm nối ống), sửa màu và nét bằng LAYER (" + MauSd.TIEN_TO_LOP + "…), rồi lưu file.");
@@ -102,7 +113,12 @@ namespace TKPCCC
                 foreach (KeyValuePair<string, LopPhang> p in l.Lop)
                 {
                     y -= 5;
-                    if (lt.Has(p.Key)) continue;
+                    if (lt.Has(p.Key))
+                    {
+                        LayerTableRecord co = (LayerTableRecord)tr.GetObject(lt[p.Key], OpenMode.ForRead); string cu = co.Description;
+                        if (cu == TT_DauLop(tr, co) && cu != TT_DauLop(p.Value)) { TT_LopGoc(db, tr, p.Key, p.Value); doi = true; }
+                        continue;
+                    }
                     TT_LopGoc(db, tr, p.Key, p.Value);
                     Line n = new Line(new Point3d(COT * RONG + 20, y, 0), new Point3d(COT * RONG + 50, y, 0)); n.Layer = p.Key; n.LinetypeScale = 0.25; bay.Add(n);
                     chu(COT * RONG + 54, y + 1, 2, 120, p.Key + ": " + l.Ten);
@@ -110,7 +126,13 @@ namespace TKPCCC
             int i = -1;
             foreach (KhoiSd k in KyHieuSd.Goc.Values)
             {
-                i++; if (bt.Has(KyHieuSd.TIEN_TO_BLOCK + k.Ten)) continue;
+                i++;
+                if (bt.Has(KyHieuSd.TIEN_TO_BLOCK + k.Ten))
+                {
+                    BlockTableRecord co = (BlockTableRecord)tr.GetObject(bt[KyHieuSd.TIEN_TO_BLOCK + k.Ten], OpenMode.ForRead); string dau = MauSd.DauGoc(TT_DocKhoi(TT_Ruot(tr, co)));
+                    if ((co.Comments ?? "").EndsWith(dau) && dau != MauSd.DauGoc(TT_DocKhoi(TT_HinhKh(k, ObjectId.Null)))) { co.UpgradeOpen(); TT_DungKhoi(tr, co, kieu, k); doi = true; }
+                    continue;
+                }
                 double x0 = i % COT * RONG, y0 = -(i / COT) * CAO;
                 BlockReference br = new BlockReference(new Point3d(x0 + RONG / 2 - (k.Hop[0] + k.Hop[2]) / 2, y0 - 13 - (k.Hop[1] + k.Hop[3]) / 2, 0), TT_DamBaoKhoi(db, tr, bt, kieu, k.Ten));
                 br.Layer = MauSd.LopKhoi(k.Ten); bay.Add(br);
@@ -118,18 +140,22 @@ namespace TKPCCC
             }
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
             foreach (Entity e in bay) { ms.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
-            return bay.Count > 0;
+            return doi || bay.Count > 0;
         }
+
+        static string TT_DauLop(LopPhang g) { return MauSd.DauGoc(g.Mau.ToString(CultureInfo.InvariantCulture), TT_BeDay(g), g.Dut ? "DASHED" : "Continuous"); }
+        static string TT_DauLop(Transaction tr, LayerTableRecord l) { return MauSd.DauGoc(TT_TenMau(l.Color), (int)l.LineWeight, ((LinetypeTableRecord)tr.GetObject(l.LinetypeObjectId, OpenMode.ForRead)).Name); }
+        static int TT_BeDay(LopPhang g) { return g.Net > 0 ? g.Net : (int)LineWeight.ByLineWeightDefault; }
 
         static void TT_LopGoc(Database db, Transaction tr, string ten, LopPhang g)
         {
-            TT_GanLop(db, tr, ten, Color.FromColorIndex(ColorMethod.ByAci, g.Mau), g.Net > 0 ? (LineWeight)g.Net : LineWeight.ByLineWeightDefault, g.Dut ? "DASHED" : "Continuous");
+            TT_GanLop(db, tr, ten, Color.FromColorIndex(ColorMethod.ByAci, g.Mau), (LineWeight)TT_BeDay(g), g.Dut ? "DASHED" : "Continuous").Description = TT_DauLop(g);
         }
 
-        static void TT_GanLop(Database db, Transaction tr, string ten, Color mau, LineWeight day, string kieuNet)
+        static LayerTableRecord TT_GanLop(Database db, Transaction tr, string ten, Color mau, LineWeight day, string kieuNet)
         {
             LayerTableRecord l = (LayerTableRecord)tr.GetObject(DamBaoLayer(db, tr, ten, 7), OpenMode.ForWrite);
-            l.Color = mau; l.LineWeight = day; l.LinetypeObjectId = TT_KieuNet(db, tr, kieuNet);
+            l.Color = mau; l.LineWeight = day; l.LinetypeObjectId = TT_KieuNet(db, tr, kieuNet); return l;
         }
 
         /// Chép từ file mẫu sang bản vẽ những ký hiệu, layer hình này dùng mà bản vẽ CHƯA có. Gọi ngoài transaction; TT_VeHinhPhang tự tạo cái còn thiếu theo hình gốc.
@@ -178,7 +204,7 @@ namespace TKPCCC
             return ds;
         }
 
-        static void TT_XoaRuot(Transaction tr, BlockTableRecord b) { foreach (Entity e in TT_Ruot(tr, b)) { e.UpgradeOpen(); e.Erase(); } }
+        static void TT_XoaRuot(Transaction tr, BlockTableRecord b) { TT_XoaMoKhoa(tr, TT_Ruot(tr, b).ConvertAll<ObjectId>(e => e.ObjectId)); }
 
         /// Thứ không hiện ra khi chèn ký hiệu: bị block động ẩn, thuộc tính chưa có giá trị.
         static bool TT_KhongHien(Entity e) { AttributeDefinition a = e as AttributeDefinition; return !e.Visible || (a != null && (!a.Constant || a.Invisible)); }
@@ -252,11 +278,12 @@ namespace TKPCCC
             if (pham == "Tatca")
             {
                 if (TT_HoiTu(ed, "Bỏ hết ký hiệu, layer đã thay? [Co/Khong] <Khong>: ", new string[] { "Co", "Khong" }, "Khong") != "Co") { TT_BaoTl(ed, "Giữ nguyên file mẫu."); return; }
-                foreach (string f in new string[] { TT_FileMau, TT_FileAnhXa }) if (File.Exists(f)) { File.Copy(f, f + ".cu", true); File.Delete(f); }
+                string cat = Path.Combine(Path.GetDirectoryName(TT_FileMau), "MAU_SO_DO_cu_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)); // không đè bản cất lần trước: hình người dùng sửa chỉ có ở đó
+                foreach (string f in new string[] { TT_FileMau, TT_FileAnhXa }) if (File.Exists(f)) File.Move(f, cat + Path.GetExtension(f));
                 TT_VeGoc(doc, KyHieuSd.Goc.Keys, MauSd.Loai);
                 TT_NapMau();
-                TT_In(ed, "MAUSODO", "goc=tatca cu=" + TT_FileMau + ".cu");
-                PhienThuyLuc.XongLenh("Đã trả mọi ký hiệu, layer về mẫu gốc; file cũ cất ở " + TT_FileMau + ".cu.");
+                TT_In(ed, "MAUSODO", "goc=tatca cu=" + cat + ".dwg");
+                PhienThuyLuc.XongLenh("Đã trả mọi ký hiệu, layer về mẫu gốc; file cũ cất ở " + cat + ".dwg.");
                 return;
             }
             string khoa = pham == "Block" ? TT_HoiMau(ed, "Ký hiệu (khoá hoặc tên, không cần dấu, Enter = liệt kê): ", MauSd.DsKhoi()) : TT_HoiMau(ed, "Loại nét (khoá hoặc tên, không cần dấu, Enter = liệt kê): ", MauSd.DsLoai());
@@ -307,7 +334,6 @@ namespace TKPCCC
                 }
                 m.SaveAs(TT_FileMau, DwgVersion.Current);
             }
-            ttMauDoc = ""; // vừa ghi file mẫu: lần TT_NapMau kế phải đọc lại, không dựa vào giờ ghi của file
         }
 
         /// Thay ký hiệu: định nghĩa PCCC_SD_<khoá> dựng ngay trong bản vẽ đang mở (sơ đồ đã vẽ đổi theo) rồi chép sang file mẫu.

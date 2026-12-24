@@ -60,7 +60,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Nut(duoi, "Mở file mẫu", delegate { Gui("Mo ", false); });
             Nut(duoi, "Trả tất cả về gốc", delegate
             {
-                if (MessageBox.Show("Bỏ hết ký hiệu, layer đã thay, trở về mẫu gốc?\nFile mẫu cũ được cất cùng chỗ, thêm đuôi .cu.", "TKPCCC — Mẫu sơ đồ", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Gui("Goc Tatca Co ", false);
+                if (MessageBox.Show("Bỏ hết ký hiệu, layer đã thay, trở về mẫu gốc?\nFile mẫu cũ được cất cùng chỗ, tên MAU_SO_DO_cu_<ngày giờ>.", "TKPCCC — Mẫu sơ đồ", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Gui("Goc Tatca Co ", false);
             });
             trangThai.AutoSize = true; trangThai.Padding = new Padding(4, 8, 4, 2);
             trangThai.Text = "Chọn một dòng, bấm Thay rồi chọn block hoặc đối tượng trên bản vẽ. Sơ đồ vẽ lần sau dùng mẫu mới.";

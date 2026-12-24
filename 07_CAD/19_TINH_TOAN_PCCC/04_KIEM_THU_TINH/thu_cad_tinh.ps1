@@ -384,7 +384,7 @@ $d17 = Chay 'mau' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac'
   @('THU_TT_DUNG', 'MAUKHOI', 'PCCC_MAUSODO', 'Block', '', 'van giam sat', 'L', '', '', 'PCCC_MAUSODO', 'Layer', 'ong chinh', 'L', '', 'PCCC_TT_THUYLUC') + $giu +
   @('PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU', 'PCCC_TT_THUYLUC') + $giu +
   @('PCCC_MAUSODO', 'Mo', 'PCCC_MAUSODO', 'Goc', 'Layer', 'ONG_CHINH', 'PCCC_MAUSODO', 'Goc', 'Block', 'VAN_GIAM_SAT', 'PCCC_TT_SODOBOM', '200000,0', 'THU_TT_DUNG', 'KIEMMAU',
-    'PCCC_MAUSODO', 'Goc', 'Tatca', 'Co'))
+    'PCCC_MAUSODO', 'Goc', 'Tatca', 'Co', 'THU_TT_DUNG', 'MAUCU'))
 $m = Dong $d17 'MAUSODO'; $q = Dong $d17 'QUET'; $sb = Dong $d17 'SODOBOM'; $km = DongThu $d17 'MAU'
 if ($m.Count -eq 6 -and $q.Count -eq 3 -and $sb.Count -eq 2 -and $km.Count -eq 2) {
   Kiem ($m[0] -match 'block=VAN_GIAM_SAT ti_le=0\.009500 goc=0\.00 doi_tuong=1 bo=0 tu=ZZ_VAN(Regenerating model\.)?$') "MAU thay block: co 500 mm ve 4,75 mm" $m[0]
@@ -392,7 +392,9 @@ if ($m.Count -eq 6 -and $q.Count -eq 3 -and $sb.Count -eq 2 -and $km.Count -eq 2
   Kiem ([int](Truong $km[0] 'chen') -gt 0 -and (Truong $km[0] 'ruot') -eq '1' -and (Truong $km[0] 'rong') -eq '4.7500' -and [int](Truong $km[0] 'layer_moi') -gt 0 -and (Truong $km[0] 'layer_goc') -eq '0' -and $km[0] -match 'thay=\[VAN_GIAM_SAT\]') "MAU so do bom ve bang block, layer da thay; chi mot ky hieu khac goc" $km[0]
   Kiem ($q[2] -eq $q[1]) "MAU quet lai: net so do tren layer ong cua nguoi dung khong thanh ong" "$($q[1]) / $($q[2])"
   Kiem ([int](Truong $km[1] 'ruot') -gt 5 -and (Truong $km[1] 'layer_moi') -eq '0' -and [int](Truong $km[1] 'layer_goc') -gt 0 -and $km[1] -match 'thay=\[\]') "MAU tra ve goc: hinh, layer goc" $km[1]
-  Kiem ((Test-Path "$T\mau\MAU_SO_DO.dwg") -and (Test-Path "$T\mau\MAU_SO_DO.dwg.cu") -and (Test-Path "$T\mau\MAU_SO_DO.json.cu") -and -not (Test-Path "$T\mau\MAU_SO_DO.json")) "MAU tra tat ca ve goc: file cu cat thanh .cu, file moi tao lai" ''
+  Kiem ((Test-Path "$T\mau\MAU_SO_DO.dwg") -and @(Get-ChildItem "$T\mau\MAU_SO_DO_cu_*.dwg", "$T\mau\MAU_SO_DO_cu_*.json").Count -eq 2 -and -not (Test-Path "$T\mau\MAU_SO_DO.json")) "MAU tra tat ca ve goc: file cu cat theo ngay gio, file moi tao lai" ''
+  $mc = DongThu $d17 'MAUCU'
+  Kiem ($mc.Count -eq 1 -and $mc[0] -match 'thay=\[VAN_CONG\] dau=35 tu=1') "MAU ban plugin moi doi hinh goc: ky hieu, layer chua ai sua thi theo, cai nguoi dung sua thi giu" "$mc"
 } else { Kiem $false "MAU" "MAUSODO $($m.Count), QUET $($q.Count), SODOBOM $($sb.Count), MAU $($km.Count) (mong 6, 3, 2, 2)" }
 # file mau hong: ve bang hinh goc, khong ghi de file
 Set-Content -Encoding ascii "$T\mau\MAU_SO_DO.dwg" 'hong'

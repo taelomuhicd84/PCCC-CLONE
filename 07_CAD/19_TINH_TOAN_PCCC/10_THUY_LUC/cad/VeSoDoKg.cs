@@ -172,8 +172,8 @@ namespace TKPCCC
         static void TT_DungKhoi(Transaction tr, BlockTableRecord b, ObjectId kieu, KhoiSd k)
         {
             TT_XoaRuot(tr, b);
-            b.Comments = k.Nghia;
-            foreach (Entity e in TT_HinhKh(k, kieu)) { TT_ByLayer(e, "0"); b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            List<Entity> ds = TT_HinhKh(k, kieu); b.Comments = k.Nghia + MauSd.DauGoc(TT_DocKhoi(ds));
+            foreach (Entity e in ds) { TT_ByLayer(e, "0"); b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
         }
 
         /// Nét và chữ của ký hiệu thành đối tượng CAD (chưa vào bản vẽ nào).

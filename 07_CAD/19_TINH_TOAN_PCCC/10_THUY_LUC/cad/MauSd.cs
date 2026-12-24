@@ -2,6 +2,7 @@
 // không dấu, co block người dùng về cỡ hình gốc, ánh xạ loại nét ⇒ layer người dùng (MAU_SO_DO.json). File THUẦN; phần đọc, ghi MAU_SO_DO.dwg ở MauSoDo.cs.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 
@@ -124,6 +125,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (h > 1e-9 && gh > 1e-9) return gh / h;
             return w > 1e-9 ? (goc.Hop[2] - goc.Hop[0]) / w : 0;
         }
+
+        /// Dấu ghi kèm ký hiệu, layer do plugin tự dựng trong file mẫu. Đọc lại còn khớp dấu = người dùng chưa sửa ⇒ bản plugin sau đổi hình gốc thì được thay theo; lệch dấu = của người dùng, giữ.
+        public static string DauGoc(KhoiSd k)
+        {
+            StringBuilder s = new StringBuilder(); Action<double> so = x => s.Append(Math.Round(x, 4).ToString("0.####", CultureInfo.InvariantCulture)).Append(' ');
+            foreach (NetPhang n in k.Net) { s.Append(n.Kin ? 'k' : '-').Append(n.To ? 't' : '-'); so(n.Day); foreach (double[] d in n.Dinh) { so(d[0]); so(d[1]); so(d[2]); } }
+            foreach (ChuPhang c in k.Chu) { s.Append(c.Chu).Append('|'); so(c.U); so(c.V); so(c.Cao); }
+            uint h = 2166136261; foreach (char c in s.ToString()) h = unchecked((h ^ c) * 16777619); // FNV-1a
+            return " [mẫu gốc " + h.ToString("x8") + "]";
+        }
+        public static string DauGoc(string mau, int net, string kieuNet) { return "Mẫu gốc " + mau + "/" + net + "/" + kieuNet; }
 
         /// Hai hình cùng nét, cùng chữ (sai số 1e-6 mm).
         public static bool Giong(KhoiSd a, KhoiSd b)
