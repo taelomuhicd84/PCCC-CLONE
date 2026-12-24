@@ -18,7 +18,10 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
   - Trường học tầng 2 (= trường Nguyễn Huệ): năm phòng học cánh trái + phòng bộ môn KHXH không ra vùng (12 đầu báo), hành lang bên quanh sân lại có vùng (M).
 - Bảy phần sửa trên gốc `e339a05`, mỗi phần một thư mục `moc_T3/hop_cua/<chữ>` (đề bài, `ma.diff`, `thu.diff`, báo cáo, bài soát), mã và DLL ở `C:/TKPCCC_THU/moc_T3/hop_cua/<chữ>`: A hộp cạnh cửa làm mất dải phòng, B thang xoay, C đọc chữ S, E dấu soát trên bản vẽ (C, E đã soát xong), G, K, L, M như trên.
   D (thang bị xén) BỎ khỏi lượt này: làm Hoàng Anh 2 tầng 2 mất một đầu báo đúng.
-- VIỆC KẾ: nhận G, K, L, M, A, B; phần nào còn lỗi chặn thì để lại. `gom/do_gop.sh <src…>` ghép + đo 46 mặt bằng, `so_duyet.py`, `vao_cay.py cam` + `ghep.sh thu` + bộ thử một lần, một lượt `cad-review`, `vao_cay.py vao`, ghi luật + sổ, commit, `ghep.sh day`, `nap_plugin.sh`.
+- 10:15 bản ghép thử: 12 trong 15 mặt bằng khớp hẳn (trước 5). Trường Nguyễn Huệ sót 0, hở 0. Hoàng Anh 2 tầng 1 đạt 59/59 khi máy tự đọc dấu X tầng trên. Còn lệch nhỏ: căn hộ Hoàng Văn Thụ (dải 1,2 m, khoảng sân kính, lửng chưa tự ghép được tầng 2).
+- VIỆC KẾ: `gom/gop4.sh` ghép ba bước và dựng DLL `C:/TKPCCC_THU/moc_T3/gop4/dll`: (1) A C E G K L M, (2) B2 thang xoay, N = trường học + sân trong tầng khác, AKL2 = sửa lỗi soát A K L, (3) O = sửa lỗi soát G B2. Đang chạy lúc ghi: AKL2, N, O (sửa), `soat_M` (soát).
+  Xong thì: `so_duyet.py chay` 15 khung + `khung.py chay` 46 khung trên `gop4/dll`, `vao_cay.py cam C:/TKPCCC_THU/moc_T3/gop4/src` + `ghep.sh thu` + `bo_thu.sh` một lần, `cad-review` phần chênh, `vao_cay.py vao`, `tai_lieu_gop.py ghi`, sổ, commit, `ghep.sh day`, `nap_plugin.sh`, `duyet/trang_duyet.py ve` (trang so hình gửi người dùng).
+- Máy ADMIN từng nghẽn hết bộ nhớ vì accoreconsole kêu bíp vô tận khi hết đầu vào (sáng 24/12, 23/12): mở qua vỏ `gom/VoAcad.cs` (`vo_acad.py` chèn vào ba kịch bản thử), lưới canh `C:/TKPCCC_THU/canh/Canh.exe`.
 - Người dùng cần chốt: P.giặt tầng 1 căn hộ Hoàng Văn Thụ bản duyệt KHÔNG có đầu báo (tầng hầm thì có), còn mẫu người dùng vẽ tay 02/12 có vùng: giữ vùng như hiện nay.
 
 ## 23/12: PLUGIN TỰ CHỌN CÁCH NHẬN VÙNG — mốc D XONG, phần đổi mặc định của mốc B XONG, mốc E XONG (skill `tkpccc-bao-chay`)
