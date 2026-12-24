@@ -104,7 +104,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 
 ## 12. WC và khu bỏ
 - WC không vùng, không đầu báo, không đầu phun; phòng chủ đi vòng mặt ngoài tường WC · 26/11, 30/11 "WC không vùng, không đầu báo hoặc đầu phun" · C, K · PV 430, 484
-- Phòng giặt (P.GIẶT) CÓ vùng, không coi như WC, kể cả khi bản duyệt của tầng đó không đặt đầu báo (ngoại lệ của luật "chỗ nào có đầu báo thì mới có vùng rải") · 24/12 "Giữ vùng" (P.GIẶT tầng 1 căn hộ Hoàng Văn Thụ) · quét riêng tầng 1 thì có vùng; quét tầng 1 và tầng lửng cùng lúc thì còn mất: CHƯA sửa · PV 559
+- Phòng giặt (chữ GIẶT) KHÔNG vùng, không đầu báo, như WC · 24/12 "phòng giặt không lấy vùng nha" (đổi lại ngay sau câu "Giữ vùng" cùng ngày) · CHƯA có mã · PV 559. Nhà phố tầng 1: mẫu duyệt 02/12 có vùng P.giặt, đang hỏi lại người dùng, chưa đổi đáp án
 - Nhận WC bằng chữ (WC, VỆ SINH, TOILET, VS) hoặc hình thiết bị (bồn cầu, tiểu nam, lavabo), mọi cỡ · 30/11 "phải phán đoán NGAY và LUÔN là WC" · C `ThietBiWc`, `GomKhu` · PV 462
 - Ô nhỏ có tường + cửa, không chữ, không thiết bị: vẫn khoanh; ô > 5 m² là kho · 26/11, 30/11 · C · PV 429 (mục (5))
 - Bếp (chậu rửa, tủ bếp, chữ BẾP) không phải WC · 02/12 (L4) · C `ChuBep` · PV 348
