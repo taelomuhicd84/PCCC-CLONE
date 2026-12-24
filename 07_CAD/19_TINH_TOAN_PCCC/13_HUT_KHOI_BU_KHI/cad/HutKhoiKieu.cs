@@ -142,11 +142,11 @@ namespace TKPCCC.TinhToan.HutKhoi
     public class VungTd
     {
         public VungHk V; public string Ten = "";
-        public double Dai, Rong, Cua = double.NaN;                      // m; Cua: cửa rộng nhất trên biên, NaN = không đọc được
+        public double Dai, Rong, Cua = double.NaN;                      // m; Cua: cánh lớn của cửa ra thang hoặc ra ngoài (H.1), NaN = không đọc được
         public bool GiapNgoai, Bat;                                     // Bat: có đưa vào tính (người dùng bật tắt được)
-        public int Tang, Loai, Hut = CAN_XEM;                           // Loai: chỉ số trong Hk.LOAI_VUNG
-        public string LyDo = "", Dieu = "";
-        public const int KHONG = 0, CO = 1, CAN_XEM = 2;
+        public int Tang, Loai, Hut = KHONG;                             // Loai: chỉ số trong Hk.LOAI_VUNG; Hut: máy đề xuất
+        public string LyDo = "", Dieu = "", XemLai = "";                // XemLai: số liệu còn thiếu, rỗng = chắc
+        public const int KHONG = 0, CO = 1;
     }
 
     /// Một hệ (một quạt) do máy tách.
