@@ -14,6 +14,7 @@ using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.PlottingServices;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
+using TKPCCC.TinhToan;
 
 namespace TKPCCC
 {
@@ -479,6 +480,7 @@ namespace TKPCCC
             {
                 case "dat": OpDat(g, o); break;
                 case "ong": OpOng(g, o); break;
+                case "mai": OpMai(g, o); break;             // 07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LenhMai.cs (đường nóc mái, layer không in)
                 case "net": OpNet(g, o); break;
                 case "tron": OpTron(g, o); break;
                 case "chu": OpChu(g, o); break;
@@ -642,7 +644,11 @@ namespace TKPCCC
             string ma = LayChu(o, "ma", "");
             VatTu v = TimMa(g.Dm, ma);
             if (v == null || v.loai != "tuyen") throw new System.Exception("mã ống/dây không có trong danh mục: " + ma);
-            Them(g, TaoPline(DsP(g, Lay(o, "p"), "p"), false, DamBaoLayer(g.Db, g.Tr, TIEN_TO_LAYER + v.ma, MauHe(v.he))));
+            string z = Lay(o, "z") == null ? null : SoVn.Inv(TT_CaoOp(o, "z"), 4);
+            if (z != null && !LaOngNuoc(v)) throw new System.Exception("\"z\" chỉ dùng cho ống nước ONG_DN..");
+            Polyline pl = TaoPline(DsP(g, Lay(o, "p"), "p"), false, DamBaoLayer(g.Db, g.Tr, TIEN_TO_LAYER + v.ma, MauHe(v.he)));
+            Them(g, pl);
+            if (z != null) TT_GhiXData(g.Db, g.Tr, pl, new Dictionary<string, string> { { "z", z } }); // như PCCC_TT_GAN, Caodo
         }
 
         static void OpNet(GoiSpec g, Dictionary<string, object> o)

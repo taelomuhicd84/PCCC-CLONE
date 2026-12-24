@@ -510,6 +510,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return true;
         }
 
+        /// PCCC_TT_MAI vừa đổi DuLieu.Noc: dựng lại mạng theo mái mới, bỏ kết quả cũ.
+        public static void DoiMai() { KetQua = null; DungLai(); PhatDoi(); }
+
         /// nguonThem: chỗ nước vào thứ 2, 3… (null = không có); chỉ có nghĩa khi đã chỉ nguồn thứ nhất.
         /// false = đúng các nguồn đang có (Enter giữ nguồn trả lại chính các mảng đó): không đổi gì, kết quả còn nguyên.
         public static bool DatNguon(double[] nguon, double[] nguonHong, List<double[]> nguonThem = null)
