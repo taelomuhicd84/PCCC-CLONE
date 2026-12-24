@@ -30,8 +30,13 @@ namespace TKPCCC.TinhToan.HutKhoi
             // Tường đặc trước: trục, quạt đặt giữa ô cửa thì chắn lối thoát, giữa cửa sổ thì không có chỗ gắn
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
-            double[] kq = ReNhat(ngoai, gia, kx, ky);
+            double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky);
             cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, cột, thang ngoài nhà";
+            if (kq == null)
+            {
+                kq = ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky);
+                cach += ". Mảng tường này hẹp dưới 1 m: xoay ống đứng khi xuyên tường, hoặc dời quạt";
+            }
             if (kq == null)
             {
                 kq = ReNhat(ngoai = Cho(giap, true), gia, kx, ky);

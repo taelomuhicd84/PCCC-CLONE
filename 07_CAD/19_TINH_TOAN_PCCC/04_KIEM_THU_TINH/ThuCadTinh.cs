@@ -259,8 +259,9 @@ namespace TKPCCC.ThuTinh
             return id;
         }
 
-        /// Tầng 1: hành lang 20 × 2 m giữa hai dãy phòng ngủ, đầu trái có cửa hai cánh 1,2 m ra ngoài, đầu phải tường đặc.
-        /// Tầng 2: hành lang 20 × 2 m chạy dọc mặt ngoài phía dưới, thang ngoài nhà 6 m áp giữa mặt ngoài đó (x = 47..53 m).
+        /// Tầng 1: hành lang 20 × 2 m giữa hai dãy phòng ngủ, đầu trái có cửa hai cánh 1,2 m ra ngoài mà nét mặt trong tường vẽ suốt qua ô cửa, đầu phải tường đặc.
+        /// Tầng 2: hành lang 20 × 2 m chạy dọc mặt ngoài phía dưới, thang ngoài nhà 6 m áp giữa mặt ngoài đó (x = 47..53 m), hai bên thang mỗi bên một cửa sổ 3 m (x = 42..45, 55..58 m):
+        /// nét tường chạy suốt, khung là một polyline kín đúng bề dày tường, một nét kính ở giữa.
         void CuaHk()
         {
             Layer("TUONG");
@@ -270,11 +271,18 @@ namespace TKPCCC.ThuTinh
             net(0, 4000, 20000, 4000); net(20000, 4000, 20000, 6000); net(20000, 6000, 0, 6000);
             net(-200, -200, -200, 4400); net(-200, 4400, 0, 4400); net(0, 4400, 0, 4000);      // má dưới của cửa
             net(-200, 10200, -200, 5600); net(-200, 5600, 0, 5600); net(0, 5600, 0, 6000);     // má trên
+            net(0, 4400, 0, 5600);
             ObjectId id = KhoiCuaThu();
             foreach (int k in new int[] { 1, -1 }) { BlockReference br = new BlockReference(new Point3d(-100, k > 0 ? 4400 : 5600, 0), id); br.ScaleFactors = new Scale3d(0.6 * k, 0.6, 1); br.Rotation = Math.PI / 2; br.Layer = "0"; Them(br); }
             ChuHk(3000, 1500, "PHÒNG NGỦ 1", 250); ChuHk(3000, 8000, "PHÒNG NGỦ 2", 250); ChuHk(9000, 4800, "HÀNH LANG", 250); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
             Tuong(39800, -200, 60200, 6200); Tuong(40000, 0, 60000, 2000); Tuong(40000, 2200, 60000, 6000);
             for (int x = 47000; x <= 53000; x += 300) { Line l = new Line(new Point3d(x, -1500, 0), new Point3d(x, -250, 0)); l.Layer = "0"; Them(l); }
+            foreach (int x in new int[] { 42000, 55000 })
+            {
+                Polyline o = new Polyline(); o.Layer = "0"; o.Closed = true;
+                for (int i = 0; i < 4; i++) o.AddVertexAt(i, new Point2d(x + (i == 1 || i == 2 ? 3000 : 0), i < 2 ? -200 : 0), 0, 0, 0);
+                Them(o); net(x + 50, -100, x + 2950, -100);
+            }
             ChuHk(43000, 4000, "PHÒNG NGỦ 3", 250); ChuHk(49000, 800, "HÀNH LANG", 250); ChuHk(46000, -3500, "MẶT BẰNG TẦNG 2", 500);
             ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
         }
