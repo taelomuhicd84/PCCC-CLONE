@@ -77,7 +77,10 @@ dòng n (QUY TẮC NGƯỜI DÙNG ĐÃ CHỐT, không phải văn bản pháp qu
   vị trí tương đối với gốc tầng ≤ 0,5 m (`TL_DS_ONG_DUNG`). Cùng tên ở hai tầng kề ⇒ một đoạn đứng dài = chênh cao tim ống.
   Tầng có đầu phun mà thiếu ký hiệu: máy tự nối ống đứng từ đầu ống hở của tầng đó tới nguồn hoặc ống đứng gần nhất của mạng chính (≤ 3 m trên mặt bằng) + CẢNH BÁO kèm toạ độ, DN; xa hơn thì
   báo tầng chưa có đường cấp. DN sửa tay của ống đứng tự nối bị bỏ + CẢNH BÁO khi quét lại với bảng tầng đã đổi số tầng, khung hoặc gốc.
-- **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). **Quy ước Z**: XData `z` (ống và đầu phun)
+- **Cao độ**: z ống = cao sàn tầng + cao tim ống (thẻ Tầng); đoạn khác cao gán `PCCC_TT_GAN` Caodo (m so với SÀN). Tầng có đường nóc (`PCCC_TT_MAI`) thì theo mái thay cho cao tim ống
+  của thẻ Tầng (khác nhau thì CẢNH BÁO): bề rộng = từ nóc tới đầu phun xa nhất; theo kèo = dốc đều từ cao nóc xuống cao mái hiên; giật cấp = từng cấp ngang, nối bằng đoạn đứng (chỉ có một
+  cấp thì mọi ống ở cao mái hiên + CẢNH BÁO). Ống từ DN65 chạy theo chiều dốc nằm ngang ở chỗ thấp nhất của nó, trừ khi có đầu phun gắn thẳng vào. Ống có cao độ riêng giữ nguyên. Chưa ghi
+  cao nóc thì lấy độ dốc 15 % (các số 15 %, DN65 là quy ước plugin). **Quy ước Z**: XData `z` (ống và đầu phun)
   LUÔN là cao độ SO VỚI SÀN tầng. Z thật của đối tượng (Position.Z / toạ độ đỉnh) mặc định cũng so với sàn; bản vẽ 3D ghi cao độ tuyệt đối ⇒ đặt `TL_Z_THAT` = Tuyệt đối
   (chỉ áp cho Z thật, không áp cho XData `z`; plugin cảnh báo khi Z thật ≥ 0,5 chiều cao tầng mà chưa đổi, cho cả ống và đầu phun).
 - **Ống cắt nhau** cùng cao độ được nối thành tê chữ thập (`TL_NOI_GIAO` = Có); khác cao độ thì không nối.
@@ -532,7 +535,7 @@ vòng (125; 85), (125; 44,3), (125; 34), (125; 4; cả Q). K_T DN32 16,5 · DN40
 ## 8. Giới hạn, giả thiết
 - **Không làm (đợt 1):** Hazen-Williams; Hardy-Cross (thay bằng GGA); foam, pre-action, drencher chi tiết; kho giá kệ > 5,5 m; nhóm 4.2; ống nhựa; áp THỦY TĨNH H.2.6 (cần
   đường đặc tính bơm tại Q = 0 — chỉ kiểm cận trên ở điểm làm việc K6b/K10/K17); kiểm 150 % / 65 % / 140 % đường đặc tính bơm ở chế độ bản vẽ (CNNV, chỉ hiện ở chế độ
-  tính nhanh như web); block lồng nhiều cấp, Xref (chỉ đếm, cảnh báo); chữ cote BOP / +x.xxx; mái dốc, mặt cắt; sơ đồ cho chế độ tính nhanh; xuất Excel; vẽ 3D thật vào CAD.
+  tính nhanh như web); block lồng nhiều cấp, Xref (chỉ đếm, cảnh báo); chữ cote BOP / +x.xxx; hai nóc vuông góc trên một tầng (tách thành hai khung tầng); mặt cắt; sơ đồ cho chế độ tính nhanh; xuất Excel; vẽ 3D thật vào CAD.
 - **Ba dạng giải** (mục 4 bước 7): mặc định MỌI khối vòng = cung cụt tới n + hai nửa ½ Q — QUY ƯỚC [KBT:22] cho B.2.12, mở rộng cho khối nhiều vòng / hàng nối hai nhánh /
   lưới theo người dùng chốt 18/12 (hai nửa = hai đường rời nút ít sức cản nhất; thường thiên an toàn so với phân lưu thật, không chứng minh cho mọi mạng ⇒ K19 so với giải mạng
   ở MỌI lượt tính có vòng. Quét mạng vòng ngẫu nhiên 22/12, PB thấp hơn giải mạng: lưới ống ô vuông 4 % số mạng, quá 1 % ở 0,3 % số mạng (họng rẽ trên trục 8 % và 0,3 %);
