@@ -480,7 +480,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (vuot.Count > 0) Bao(vuot.Count + " chỗ ống nhỏ vượt qua ống lớn (nhỏ hơn ≥ 2 cấp, đã lấy nước ở đầu mút từ ống lớn khác): không nối, tại " + Ke(vuot) + " — nếu là tê thì tách ống nhỏ tại chỗ giao.");
             }
 
-
             void TachChuT()
             {
                 double dzMax = Math.Max(0.1, dsNut);
