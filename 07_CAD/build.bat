@@ -42,7 +42,7 @@ if exist "%OUT%\TKPCCC.Cad.dll" move /y "%OUT%\TKPCCC.Cad.dll" "%OUT%\TKPCCC.Cad
 
 "%FW%\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /optimize+ %DEF% %RES% /out:"%OUT%\TKPCCC.Cad.dll" ^
   /r:"%ACAD%\acdbmgd.dll" /r:"%ACAD%\accoremgd.dll" ^
-  /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+  /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   %CS_CAD% "%CHUNG%\HangDoi.cs" || exit /b 1
 
 copy /y "%~dp0..\03_DU_LIEU\vat_tu.json" "%OUT%\vat_tu.json" >nul

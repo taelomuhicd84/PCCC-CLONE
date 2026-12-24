@@ -28,7 +28,7 @@ namespace TKPCCC.TinhToan
             new string[] { "10", "10 · Thủy lực (sprinkler + họng nước)", "TKPCCC.TinhToan.ThuyLuc.TrangThuyLuc", "10_THUY_LUC.md" },
             new string[] { "11", "11 · Bọt chữa cháy", "", "" },
             new string[] { "12", "12 · Bơm", "", "" },
-            new string[] { "13", "13 · Hút khói, bù khí", "", "" },
+            new string[] { "13", "13 · Hút khói", "TKPCCC.TinhToan.HutKhoi.TrangHutKhoi", "13_HUT_KHOI.md" },
             new string[] { "14", "14 · Tăng áp", "", "" },
             new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
             new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },

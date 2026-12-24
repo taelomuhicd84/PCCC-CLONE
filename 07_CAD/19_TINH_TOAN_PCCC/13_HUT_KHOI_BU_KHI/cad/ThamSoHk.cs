@@ -1,0 +1,86 @@
+// Phép tính 13 hút khói — ô nhập: tên, đơn vị, mặc định, miền, căn cứ. Mã HK_V* của riêng từng vùng, còn lại dùng chung cho cả hệ. File THUẦN. C# 5.
+// Trị số quy chuẩn lấy ở 03_DU_LIEU_TINH/hut_khoi.json; mặc định ghi "quy ước" là của plugin, chưa có nguyên văn.
+using System;
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+
+namespace TKPCCC.TinhToan.HutKhoi
+{
+    public static class ThamSoHk
+    {
+        const string H = "TCVN 5687:2024 phụ lục H, ", D = "QCVN 06 phụ lục D, ", QU = "quy ước plugin", MAU = "bảng mẫu cột áp quạt", CAT = "catalogue";
+        const string CHO = "Số tạm tính: thay bằng số thật rồi dấu * mới hết. Xác nhận đúng số mặc định thì gõ lại, vd 5,0";
+
+        static ThamSo O(List<ThamSo> ds, string ma, string nhom, string ten, string ky, string dv, string gt, double min, double max, string canCu, string ghiChu)
+        {
+            ThamSo t = new ThamSo();
+            t.Ma = ma; t.Nhom = nhom; t.Ten = ten; t.KyHieu = ky; t.DonVi = dv; t.GiaTri = gt; t.GiaTriMacDinh = gt; t.Nguon = t.NguonTrong = NguonSo.MacDinh;
+            t.Min = min; t.Max = max; t.CanCu = canCu; t.GhiChu = ghiChu;
+            ds.Add(t);
+            return t;
+        }
+        static ThamSo Hop(List<ThamSo> ds, string ma, string nhom, string ten, string[] muc, int chon, string canCu, string ghiChu)
+        {
+            ThamSo t = O(ds, ma, nhom, ten, "", "", muc[chon], double.NaN, double.NaN, canCu, ghiChu);
+            t.LuaChon = muc;
+            return t;
+        }
+        static string V(double x) { return SoVn.VietGon(x, 3); }
+
+        /// Ô chung của cả hệ.
+        public static List<ThamSo> TaoMacDinh()
+        {
+            List<ThamSo> d = new List<ThamSo>();
+            const string Q = "Quạt", X = "Ống xả, trục đứng", M = "Miệng, van", G = "Ống", I = "Ít khi sửa";
+            O(d, "HK_TEN", Q, "Tên hệ", "", "", "HK-01", double.NaN, double.NaN, "", "Đổi tên = sang hệ khác; tuyến đã vẽ vẫn mang tên cũ");
+            Hop(d, "HK_GOP", Q, "Nhiều vùng chung quạt", new string[] { "Cộng: các vùng bật cùng lúc", "Lớn nhất: có van hoặc màn ngăn, chỉ bật vùng cháy" }, 0, "cách hiểu " + D + "D.7", "");
+            O(d, "HK_Q", Q, "Lưu lượng quạt gõ đè", "Q", "m³/h", "", 100, 500000, "người dùng nhập", "Trống = dùng Q tính. Gõ số thì thuyết minh in cả hai");
+            O(d, "HK_H", Q, "Cột áp quạt chọn", "H", "Pa", "", 10, 5000, "người dùng nhập", "Trống = gợi ý làm tròn lên bội 50 Pa");
+            O(d, "HK_LX", X, "Chiều dài không có trên mặt bằng", "L", "m", "5", 0, 500, MAU, "Gồm trục đứng trước và sau quạt. " + CHO);
+            O(d, "HK_NCX", X, "Số co 90° ở phần đó", "", "cái", "1", 0, 50, MAU, "Tính theo co vát đứng. " + CHO);
+            O(d, "HK_CX", X, "Hệ số đầu xả", "Co", "", "1,0", 0, 20, "ASHRAE 2-1", "Miệng bằng mặt tường 0,88 (ASHRAE 2-2). " + CHO);
+            O(d, "HK_DPL", X, "Tổn thất louver, tiêu âm", "ΔP", "Pa", "0", 0, 2000, CAT, "0 = không có");
+            O(d, "HK_DPM", M, "Tổn thất miệng hút + OBD", "ΔP", "Pa", "30", 0, 2000, MAU, CHO);
+            O(d, "HK_NVAN", M, "Số van chặn lửa trên tuyến", "", "cái", "1", 0, 20, MAU, "");
+            O(d, "HK_DPV", M, "Tổn thất một van", "ΔP", "Pa", "30", 0, 2000, MAU, CHO);
+            Co(O(d, "HK_MIENG", M, "Cỡ miệng hút", "", "mm", "", double.NaN, double.NaN, "", "Dạng 400x200; trống = máy chọn theo vận tốc qua miệng"));
+            Co(O(d, "HK_CO", G, "Một cỡ cho cả tuyến", "", "mm", "", double.NaN, double.NaN, "", "Dạng 400x200; trống = máy chọn từng đoạn. Nhãn sửa tay trên bản vẽ vẫn hơn ô này"));
+            O(d, "HK_V", G, "Vận tốc lớn nhất trong ống", "V", "m/s", "12", 1, 40, QU, "Chưa có nguyên văn quy chuẩn");
+            O(d, "HK_CAO", G, "Cao ống lớn nhất", "", "mm", "500", 200, 3000, QU, "Theo khoảng trống trên trần");
+            Hop(d, "HK_EI", G, "Giới hạn chịu lửa của ống", new string[] { "EI 30", "EI 45", "EI 60", "EI 120" }, 0, D + "D.9 b", "Gara kín EI 60; ống nằm ngoài khoang cháy phục vụ EI 120. Chỉ in ra nhãn, bảng");
+            O(d, "HK_D", I, "Đường kính cổ quạt", "D", "mm", "", 100, 3000, CAT, "Trống = cùng tiết diện ống, tạm tính");
+            ThamSo r = O(d, "HK_R", I, "Co mặt bằng: bán kính tim / bề rộng", "r/W", "", "1", double.NaN, double.NaN, "ASHRAE CR3-1; " + MAU, "0 = co vát (CR3-6)");
+            r.Kiem = delegate { string loi; double x = SoVn.DocO(r.GiaTri, "", out loi); return loi.Length > 0 ? r.Ten + ": " + loi : x == 0 || (x >= 0.5 && x <= 2) ? "" : r.Ten + " = " + r.GiaTri + ": chỉ nhận 0 (co vát) hoặc từ 0,5 tới 2"; };
+            O(d, "HK_VM", I, "Vận tốc lớn nhất qua miệng", "V", "m/s", "8", 0.5, 40, QU, "Chưa có nguyên văn quy chuẩn");
+            O(d, "HK_NHAM", I, "Độ nhám thành ống", "ε", "mm", "0,09", 0.01, 5, "ASHRAE, tôn mạ kẽm; " + MAU, "");
+            O(d, "HK_ETA", I, "Hiệu suất chung của quạt", "η", "", "0,5", 0.1, 1, QU, "Đã gồm dự phòng động cơ; công suất chỉ để tham khảo");
+            O(d, "HK_TL", I, "Tỉ lệ in 1/", "", "", "100", 1, 2000, QU, "Chữ cao 2,5 mm trên giấy");
+            return d;
+        }
+
+        static void Co(ThamSo t)
+        {
+            t.Kiem = delegate { int r, c; return Hk.DocCo(t.GiaTri, out r, out c) ? "" : t.Ten + ": không đọc được \"" + t.GiaTri.Trim() + "\", gõ dạng 400x200 (rộng x cao, mm)"; };
+        }
+
+        /// Ô của một vùng. Tên có HÀNH LANG, SẢNH thì chọn sẵn hành lang nhà công cộng.
+        public static List<ThamSo> TaoVung(string ten, double a)
+        {
+            List<ThamSo> d = new List<ThamSo>();
+            bool hl = Regex.IsMatch(ChuVn.BoDau(ten).ToUpperInvariant(), @"\b(HANH LANG|SANH)\b");
+            ThamSo t = O(d, "HK_VTEN", ten, "Tên vùng", "", "", ten, double.NaN, double.NaN, "bản vẽ", "Chữ đọc được trong phòng; sửa được");
+            t.Nguon = NguonSo.BanVe;
+            t = O(d, "HK_VA", ten, "Diện tích", "A", "m²", SoVn.Viet(a, 2), double.NaN, double.NaN, "bản vẽ", "Đo trên bản vẽ, đã trừ lõi thang và phòng kín nằm trong vùng");
+            t.Nguon = NguonSo.BanVe; t.ChiDoc = true;
+            Hop(d, "HK_VLOAI", ten, "Loại vùng, vật cháy", Hk.LOAI_VUNG, hl ? Hk.LOAI_CONG_CONG : 0, H + "H.1, H.2, H.3", "γ là trọng lượng riêng của khói, N/m³");
+            O(d, "HK_VY", ten, "Cao từ sàn tới mép dưới lớp khói", "Y", "m", V(HangSo.So(PhienHutKhoi.DU_LIEU, "y_mac_dinh")), 0.5, 20, H + "H.2", "Có màn ngăn khói thì lấy cao tới mép dưới của màn");
+            Hop(d, "HK_VSPK", ten, "Có sprinkler", new string[] { "Không", "Có" }, 0, H + "H.2", "Có thì chu vi đám cháy lấy 12 m: phòng nhỏ tăng tới 3 lần, không phải lỗi");
+            t = O(d, "HK_VB", ten, "Rộng cánh cửa lớn nhất", "B", "m", "", 0.3, 6, H + "H.1", "Cửa từ hành lang ra cầu thang hoặc ra ngoài");
+            t.Nguon = t.NguonTrong = NguonSo.Thieu;
+            O(d, "HK_VH", ten, "Cao cửa", "H", "m", "2,1", 1, 6, H + "H.1; mặc định " + QU, "Dưới 2 m lấy 2 m; trên 2,5 m lấy 2,5 m");
+            Hop(d, "HK_VKD", ten, "Người thoát qua một cửa", new string[] { "Từ 25 người (Kd = 1)", "Dưới 25 người (Kd = 0,8)" }, 0, H + "H.1", "");
+            O(d, "HK_VN", ten, "Số miệng hút", "", "cái", "", 1, 100, D + "D.6, D.7; 5.000 m³/h một miệng là " + QU, "Trống = máy chọn. Dùng khi bấm Đề xuất tuyến");
+            return d;
+        }
+    }
+}

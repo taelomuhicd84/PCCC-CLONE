@@ -149,7 +149,7 @@ else { // build nhu chay_thu.ps1: moi 07_CAD\NN_*\cad\*.cs va 07_CAD\NN_*\NN_*\c
     for (const b of fs.readdirSync(path.join(C, a)).filter(f => /^\d\d_/.test(f) && fs.statSync(path.join(C, a, f)).isDirectory())) cad(path.join(C, a, b));
   }
   const r = cp.spawnSync(FW + '\\csc.exe', ['/nologo', '/target:library', '/platform:x64', '/codepage:65001', '/out:' + T + '\\TKPCCC.Cad.dll',
-    '/r:' + ACAD + '\\acdbmgd.dll', '/r:' + ACAD + '\\accoremgd.dll', '/r:' + FW + '\\System.Web.Extensions.dll', '/r:System.Core.dll', '/r:System.Management.dll',
+    '/r:' + ACAD + '\\acdbmgd.dll', '/r:' + ACAD + '\\accoremgd.dll', '/r:' + FW + '\\System.Web.Extensions.dll', '/r:System.Core.dll', '/r:System.IO.Compression.dll', '/r:System.Management.dll',
     '/r:System.Windows.Forms.dll', '/r:System.Drawing.dll', ...cs, path.join(C, '05_NEN_TANG', 'chung', 'HangDoi.cs')], { encoding: 'utf8' });
   if (r.status !== 0) { console.log('BIEN DICH LOI ' + (r.error ? r.error.message : 'ma ' + r.status) + '\n' + (r.stdout || '').split('\n').filter(l => / error /.test(l)).slice(0, 5).join('\n')); process.exit(1); }
 }

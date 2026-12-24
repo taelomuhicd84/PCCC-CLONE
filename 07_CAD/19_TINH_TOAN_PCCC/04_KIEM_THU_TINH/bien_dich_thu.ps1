@@ -18,7 +18,7 @@ $T = if ($Ra) { $Ra } else { Join-Path $env:TEMP ('tkpccc_tt_' + [guid]::NewGuid
 New-Item -ItemType Directory -Force $T | Out-Null
 
 & "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\TKPCCC.Cad.dll" `
-  "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" "/r:$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll `
+  "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" "/r:$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Management.dll `
   /r:System.Windows.Forms.dll /r:System.Drawing.dll $CS_CAD "$CAD\05_NEN_TANG\chung\HangDoi.cs"
 if ($LASTEXITCODE) { Write-Host "LOI: bien dich TKPCCC.Cad.dll"; exit 1 }
 

@@ -61,7 +61,7 @@ $T = Join-Path $env:TEMP ('tkpccc_tt_' + [guid]::NewGuid().ToString('N').Substri
 New-Item -ItemType Directory $T | Out-Null
 $exe = "$T\ThuTinhToan.exe"
 & "$FW\csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /out:"$exe" `
-  /r:System.Core.dll /r:System.Drawing.dll "/r:$FW\System.Web.Extensions.dll" $nguon $thu
+  /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Drawing.dll "/r:$FW\System.Web.Extensions.dll" $nguon $thu
 if ($LASTEXITCODE) { Write-Host "CO LOI BIEN DICH"; exit 1 }
 
 $env:TKPCCC_TT_DIR = $G19

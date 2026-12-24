@@ -97,7 +97,7 @@ Remove-Item -Recurse -Force "$T\rieng" # khoa rieng thu khong de lai tren may
 
 # Ban phat hanh: bien dich duoc voi BAN_QUYEN va co khoa cong khai nhung trong DLL.
 & "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /define:BAN_QUYEN "/resource:$cong,khoa_cong_khai.xml" /out:"$T\TKPCCC.Cad.dll" `
-  /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
+  /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll `
   $CS_CAD "$GOC\07_CAD\05_NEN_TANG\chung\HangDoi.cs"
 Kiem 'bien dich ban phat hanh' ($LASTEXITCODE -eq 0)
 $a = [Reflection.Assembly]::LoadFile("$T\TKPCCC.Cad.dll")

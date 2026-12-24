@@ -20,7 +20,7 @@ public static partial class ThuTrangTl
     static Color NenThat(Control c) { while (c.BackColor.A < 255 && c.Parent != null) c = c.Parent; return c.BackColor; }
     static void SoiMau(string noi, Color chu, Color nen, HashSet<string> loi) { double t = TuongPhan(chu, nen); if (t < 3) loi.Add("MỜ " + t.ToString("F1") + " " + noi); }
 
-    static void SoiMa(string noi, string chu, HashSet<string> loi) { if (Regex.IsMatch(chu ?? "", @"\bT[LS]_[A-Z]|\b[a-z_]+=\d")) loi.Add("MÃ MÁY " + noi + ": " + chu); }
+    static void SoiMa(string noi, string chu, HashSet<string> loi) { if (Regex.IsMatch(chu ?? "", @"\b(T[LS]|HK)_[A-Z]|\b[a-z_]+=\d")) loi.Add("MÃ MÁY " + noi + ": " + chu); }
 
     static void Soi(Control c, HashSet<string> loi)
     {
@@ -90,6 +90,7 @@ public static partial class ThuTrangTl
                 F<RadioButton>("rbNhanh").Checked = true; Bom(); SoiTrang(cs, tr, d + "_tinh_nhanh");
                 Kt("  Tinh nhanh hien that", tr.Controls.Count > 0 && !F<Panel>("pBanVe").Visible && F<TrangTinhNhanh>("nhanh") != null, "trang khong doi");
             }
+            CuaSoTinhToan.Mo("13"); Bom(); Control hkc = ((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cs))["13"]; SoiTrang(cs, hkc, mau + "_hut_khoi");
             CuaSoTinhToan.Mo("16"); Bom(); Control aqc = ((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cs))["16"]; SoiTrang(cs, aqc, mau + "_ac_quy"); // shortcut: chỉ soi lúc chưa có số liệu; ô tóm tắt lúc đã tính (TrangAcQuy.tomTat) còn chữ sáng trên nền sáng ở kiểu tối, sửa xong thì soi thêm
             CuaSoTinhToan.Mo("10"); Bom();
             if (mau == "toi") { cs.Size = new Size(1280, 800); F<RadioButton>("rbBanVe").Checked = true; Bom(); Luong(cs); cs = DongMoLai(cs); }

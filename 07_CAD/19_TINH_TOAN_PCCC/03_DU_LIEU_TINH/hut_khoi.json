@@ -1,0 +1,149 @@
+{
+ "_mo_ta": "Trị số của phép tính 13 (hút khói). Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Vận tốc ống, vận tốc miệng, hiệu suất quạt, tổn thất miệng và van KHÔNG có ở đây: chưa có nguyên văn, là ô người dùng sửa.",
+ "hang_so": {
+  "phong_he_so": {
+   "gia_tri": 678.8,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:179",
+   "nguyen_van": "- (H.3) gian phòng: G = 678,8·Pf·Y^1,5·Ks"
+  },
+  "pf_he_so": {
+   "gia_tri": 0.38,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:72",
+   "nguyen_van": "> 4 ≤Pf =0,38A⁰,⁵ ≤12 (H.4)"
+  },
+  "pf_min": {
+   "gia_tri": 4,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:72",
+   "nguyen_van": "> 4 ≤Pf =0,38A⁰,⁵ ≤12 (H.4)"
+  },
+  "pf_max": {
+   "gia_tri": 12,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:72",
+   "nguyen_van": "> 4 ≤Pf =0,38A⁰,⁵ ≤12 (H.4)"
+  },
+  "pf_sprinkler": {
+   "gia_tri": 12,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:70",
+   "nguyen_van": "> giá trị Pf = 12 m. Nếu chu vi đám cháy giai đoạn đầu không thể xác định được thì cho phép"
+  },
+  "y_mac_dinh": {
+   "gia_tri": 2.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:180",
+   "nguyen_van": "- Y là khoảng cách từ mép dưới của vùng khói đến sàn nhà, tính bằng mét (m), đối với gian phòng lấy bằng 2,5 m, hoặc đo từ mép dưới của vách lửng hình thành bể khói đến sàn nhà"
+  },
+  "y_max": {
+   "gia_tri": 4,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:182",
+   "nguyen_van": "- CHÚ THÍCH sau (H.4): Với chu vi đám cháy giai đoạn đầu Pf > 12 m hay khoảng cách Y > 4 m thì lượng khói phải được xác định theo H.3 (mục H.3, công thức H.5; không phải công thức (H.3))."
+  },
+  "y_min": {
+   "gia_tri": 2,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:21",
+   "nguyen_van": "Có thể áp dụng một hoặc đồng thời nhiều giải pháp nêu trên, và phải bảo đảm điều kiện biên dưới của lớp khói không thấp hơn 2 m (hoặc lấy theo giá trị quy định trong tài liệu chuẩn áp dụng)146 so với mặt sàn cao nhất có thể đi bộ trong gian phòng hoặc trong hành lang được bảo vệ chống khói. 145 Đoạn “Nếu không có các quy định cụ thể về thời gian tiếp cận công trình của lực lượng chữa cháy và thời gian mà lực lượng chữa cháy sẽ hoạt động trong công trình để chữa cháy, và không có yêu cầu về bảo vệ tài sản khi xảy ra cháy, thì việc thiết kế bảo vệ chống khói của nhà cần bảo đảm mục tiêu tối thiểu là an toàn cho người thoát nạn ra ngoài.” được bổ sung theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 146 Cụm từ “(hoặc lấy theo giá trị quy định trong tài liệu chuẩn áp dụng)” được bổ sung theo quy định tại"
+  },
+  "ks_quat": {
+   "gia_tri": 1.0,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:181",
+   "nguyen_van": "- Ks là hệ số, lấy bằng 1,0; đối với hệ thống thải khói bằng hút tự nhiên kết hợp với chữa cháy bằng hệ phun nước sprinkler lấy bằng 1,2"
+  },
+  "be_khoi_max": {
+   "gia_tri": 1600,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:63",
+   "nguyen_van": "> Khối lượng khói đối với các phòng có diện tích dưới 1 600 m2 hay đối với bể khói cho phòng có diện"
+  },
+  "vung_khoi_max": {
+   "gia_tri": 3000,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:105",
+   "nguyen_van": "b) Từ các gian phòng nêu tại các đoạn e), f), g) và h) của D.2 – cho mỗi vùng khói có diện tích không lớn hơn 3 000 m2."
+  },
+  "mieng_dien_tich_max": {
+   "gia_tri": 1000,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:115",
+   "nguyen_van": "D.7 Khi hút khói trực tiếp từ các gian phòng có diện tích lớn hơn 3 000 m2 thì phải ngăn chia gian phòng (bằng giải pháp bao che (sử dụng các bộ phận ngăn khói) hoặc giải pháp giả định) thành các vùng khói (bể khói) có diện tích không lớn hơn 3 000 m2 và phải tính đến khả năng xảy ra cháy ở một trong các vùng đó. Mỗi cửa thu khói chỉ được tính phục vụ cho một diện tích không quá 1 000 m2."
+  },
+  "hl_doan_max": {
+   "gia_tri": 60,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:103",
+   "nguyen_van": "a) Từ các hành lang nêu tại các đoạn a), b), c) và d) của D.2 – cho mỗi đoạn chiều dài không lớn hơn 60 m;"
+  },
+  "hl_mieng_thang": {
+   "gia_tri": 45,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:111",
+   "nguyen_van": "D.6 Cửa thu khói của các giếng hút khói để hút khói từ các hành lang phải đặt ở dưới trần của hành lang và không được thấp hơn dạ cửa (cạnh trên của lỗ cửa đi) của lối ra thoát nạn. Cho phép đặt các cửa thu khói trên các ống nhánh dẫn vào giếng hút khói. Chiều dài hành lang cần lắp một cửa thu khói như sau: − Không lớn hơn 45 m nếu là hành lang thẳng; − Không lớn hơn 30 m nếu là hành lang gấp khúc; − Không lớn hơn 20 m nếu là hành lang dạng vòng khép kín."
+  },
+  "hl_mieng_gap": {
+   "gia_tri": 30,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:111",
+   "nguyen_van": "D.6 Cửa thu khói của các giếng hút khói để hút khói từ các hành lang phải đặt ở dưới trần của hành lang và không được thấp hơn dạ cửa (cạnh trên của lỗ cửa đi) của lối ra thoát nạn. Cho phép đặt các cửa thu khói trên các ống nhánh dẫn vào giếng hút khói. Chiều dài hành lang cần lắp một cửa thu khói như sau: − Không lớn hơn 45 m nếu là hành lang thẳng; − Không lớn hơn 30 m nếu là hành lang gấp khúc; − Không lớn hơn 20 m nếu là hành lang dạng vòng khép kín."
+  },
+  "gamma_long_khi": {
+   "gia_tri": 4,
+   "don_vi": "N/m³",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:102",
+   "nguyen_van": "> γv = 4 N/m3, t = 600 °C – khi chất cháy là dạng khí hay lỏng;"
+  },
+  "gamma_ran": {
+   "gia_tri": 5,
+   "don_vi": "N/m³",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:103",
+   "nguyen_van": "> γ = 5 N/m3, t = 450 °C – khi chất cháy ở dạng vật thể rắn;"
+  },
+  "gamma_soi": {
+   "gia_tri": 6,
+   "don_vi": "N/m³",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:104",
+   "nguyen_van": "> γ = 6 N/m3, t = 300 °C – khi vật cháy ở dạng sợi và khói được thải từ hành lang hay từ"
+  },
+  "gamma_hanh_lang": {
+   "gia_tri": 6,
+   "don_vi": "N/m³",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:104",
+   "nguyen_van": "> γ = 6 N/m3, t = 300 °C – khi vật cháy ở dạng sợi và khói được thải từ hành lang hay từ"
+  },
+  "hl_nha_o": {
+   "gia_tri": 3420,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:25",
+   "nguyen_van": "> G 1 = 3420 B⋅n⋅H¹,⁵ (H.1)"
+  },
+  "hl_cong_cong": {
+   "gia_tri": 4300,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:178",
+   "nguyen_van": "- (H.2) nhà công cộng: G1 = 4300·B·n·H^1,5·Kd"
+  },
+  "hl_h_min": {
+   "gia_tri": 2,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:32",
+   "nguyen_van": "> H là chiều cao của cửa đi; khi chiều cao cửa đi nhỏ hơn 2 m thì lấy H = 2 m; khi chiều cửa đi [sic] lớn"
+  },
+  "hl_h_max": {
+   "gia_tri": 2.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:33",
+   "nguyen_van": "> hơn 2,5 m thì lấy H = 2,5 m;"
+  },
+  "hl_kd_it": {
+   "gia_tri": 0.8,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:37",
+   "nguyen_van": "> 0,8 – nếu số người thoát nạn dưới 25 người đi qua một cửa;"
+  }
+ }
+}
