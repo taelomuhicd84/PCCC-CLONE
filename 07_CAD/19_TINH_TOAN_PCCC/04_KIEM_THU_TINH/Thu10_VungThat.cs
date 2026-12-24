@@ -67,7 +67,8 @@ public class Thu10_VungThat
     static void BatLoi(ThuKiem k)
     {
         M b = HaiPhia(); DauVaoMang dv = Dv(60, 5); KetQuaMang kq = GiaiMang.Giai(b.m, dv); double pbA;
-        GiaiMang.VungMax = 0; try { pbA = GiaiMang.Giai(b.m, dv).PB; } finally { GiaiMang.VungMax = 120; }
+        int ms = GiaiMang.VungMs; KetQuaMang ka; GiaiMang.VungMs = -1; try { ka = GiaiMang.Giai(b.m, dv); pbA = ka.PB; } finally { GiaiMang.VungMs = ms; }
+        k.Dung("vùng (c): bị cắt vì quá giờ thì ghi số vùng chưa thử, cảnh báo", ka.VungChuaThu > 0 && Co(ka.CanhBao, "còn " + ka.VungChuaThu + " trong " + ka.VungChuaThu + " vùng chưa tính") && kq.VungChuaThu == 0, ka.VungChuaThu + " " + string.Join(" | ", ka.CanhBao.ToArray()));
         k.Dung("vùng (c): đầu bất lợi ở phía ống nhỏ, PB lớn hơn vùng đầu xa nhất", kq.Loi.Count == 0 && b.m.Nut[kq.DauChuDao].X < 0 && kq.PB > 1.5 * pbA, Loi(kq) + " " + kq.PB + " / " + pbA);
         foreach (string s in new string[] { "(a) đầu xa nhất", "(b) đầu cao nhất", "(c) đầu bất lợi nhất" }) k.Dung("vùng (c): phương án ghi đủ " + s, Co(kq.PhuongAnDauChuDao, s));
         double lon = 0;      // mọi vùng 2 nhánh kề × 4 đầu đều không được nặng hơn
@@ -84,8 +85,9 @@ public class Thu10_VungThat
         foreach (NutMang n in t.m.Nut) if (n.Loai == LoaiNut.DauPhun && !kq.DauHoatDong.Contains(n.Id)) n.Loai = LoaiNut.Thuong;      // chỉ còn các đầu của vùng đã chọn
         dt.CachVung = "DaGiac"; dt.DaGiac = new List<double[]> { new double[] { -99, -99 }, new double[] { 99, -99 }, new double[] { 99, 99 }, new double[] { -99, 99 } }; dt.Q1 = kq.Q1; KetQuaMang kt = GiaiMang.Giai(t.m, dt);
         k.Dung("vùng (c) nhiều tủ: PB như giải đủ mọi tủ của vùng đó", kq.Loi.Count == 0 && soTu >= 5 && kt.N == kq.N && Math.Abs(kt.PB - kq.PB) < 1e-9 && kt.TuHong == kq.TuHong, Loi(kq) + " " + soTu + " tủ, " + kq.N + "/" + kt.N + " đầu, " + kq.PB + " / " + kt.PB);
-        GiaiMang.VungMax = 1; try { kq = GiaiMang.Giai(b.m, Dv(60, 5)); } finally { GiaiMang.VungMax = 120; }
-        k.Dung("vùng (c): bị cắt bởi giới hạn thì cảnh báo", Co(kq.CanhBao, "chỉ giải đủ 1 vùng"), string.Join(" | ", kq.CanhBao.ToArray()));
+        M x = new M(); int d0 = x.Nut(0, 0, 0, LoaiNut.Nguon); x.m.NutNguon = d0;
+        for (int i = 0; i < 130; i++) { int c = x.Nut(3 * i + 3, 0); x.Ong(d0, c, 150); d0 = c; x.Nhanh(c, 3 * i + 3, 0, 0, 1, new double[] { 1.5, 4.5, 7.5 }, 50); }
+        k.Dung("vùng (c): mạng hơn 120 nhánh vẫn thử hết", (kq = GiaiMang.Giai(x.m, Dv(36, 5))).Loi.Count == 0 && kq.VungChuaThu == 0 && kq.PhuongAnDauChuDao.Exists(delegate(string s) { return s.Contains("giải đủ 129 vùng"); }), Loi(kq) + string.Join(" | ", kq.PhuongAnDauChuDao.ToArray()));
         foreach (DoanMang d in b.m.Doan) if (d.Dn == 25 && b.m.Nut[d.Toi].Y > 10) d.Dn = 0;
         kq = GiaiMang.Giai(b.m, Dv(60, 5));
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));

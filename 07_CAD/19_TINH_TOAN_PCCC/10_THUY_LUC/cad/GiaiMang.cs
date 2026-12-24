@@ -32,8 +32,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        internal static int VungMax = 120;     // số vùng (c) giải đủ; thử thuần đặt 0 để xét riêng vùng (a), (b)
-        internal static int VungMs = 3000;     // thử thuần nới ra để kết quả không theo tốc độ máy
+        internal static int VungMs = 60000;     // chỉ để chống treo khi tìm vùng (c); thử thuần đặt -1 để xét riêng vùng (a), (b)
 
         const string CC_B22 = "TCVN 7336:2021 B.2.2, B.2.9";
         const string CC_TU = "QCVN 10:2025 Bảng H.7; TCVN 4513 6.19 (tủ họng)";
@@ -59,6 +58,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool[] noiSp;               // nút cùng thành phần nguồn sprinkler
             double[] distSrc, canSrc; int[] chaSrc; List<int> xaDan = new List<int>();
             List<int> dsXa;             // vùng tự động: các đầu xa nhất (để gọi đúng tên đầu lấy vùng)
+            int chuaThu;                // số vùng (c) chưa giải kịp trong VungMs
             List<int> ungVien = new List<int>();
             // họng
             HongTl hg; bool chung; double qvt = 0, pvt = double.NaN;
@@ -173,7 +173,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             KetQuaMang Xong(KetQuaMang chon)
             {
                 if (chon.Loi.Count > 0) return chon;
-                chon.Nhom = dv.Nhom;
+                chon.Nhom = dv.Nhom; chon.VungChuaThu = chuaThu;
                 if (chon.CachGiai == "b212" || rcNua) DoiChieuMang(chon);
                 GhiDnTu(chon); ApLonNhat(chon); BaoNghen(chon);
                 foreach (string s in dv.CanhBaoVao) chon.CanhBao.Add(s);
@@ -205,8 +205,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             static string PbQ(KetQuaMang k) { return ": PB = " + SoVn.Viet(k.PB, 4) + " MPa, Qbom = " + SoVn.Viet(k.Qbom, 3) + " l/s"; }
 
             // (c) đầu bất lợi nhất về thủy lực: đầu xa nhất, đầu cao nhất có thể rơi vào cụm nhánh dày (Ω nhỏ) hoặc nhánh ống to, thấp hơn vùng khác tới một nửa. Xếp mọi đầu cuối nhánh (mạng nhỏ: mọi đầu) theo
-            // áp ước lượng ở nguồn, giải đủ lần lượt từ nặng nhất. null = không còn đầu nào ngoài (a), (b) hoặc không vùng nào giải được
-            // shortcut: dừng ở VungMax vùng hoặc VungMs (máy chậm hơn có thể thử ít hơn), có cảnh báo; tăng hai số này khi cần thử hết
+            // áp ước lượng ở nguồn, giải đủ MỌI vùng từ nặng nhất. null = không còn đầu nào ngoài (a), (b) hoặc không vùng nào giải được
             const int DAU_NGANG = 8;
             // shortcut: nhiều tủ chung mạch thì lượt đầu mỗi vùng chỉ thử TU_THU tủ (tủ đang bất lợi, tủ nặng nhất), rồi tính lại đủ mọi tủ cho VUNG_LAI vùng PB lớn nhất và vùng Qbom lớn nhất
             const int TU_THU = 2, VUNG_LAI = 5;
@@ -236,7 +235,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 };
                 List<KeyValuePair<double, List<int>>> moiTu = dsTu; bool gon = chung && moiTu.Count > TU_THU;
                 if (gon) dsTu = moiTu.OrderByDescending(delegate(KeyValuePair<double, List<int>> t) { return t.Value[0] == tuChon; }).Take(TU_THU).ToList();
-                int thu = giai(ds.Take(VungMax), VungMs);
+                int thu = giai(ds, VungMs); chuaThu = ds.Count - thu;
                 dsTu = moiTu;
                 List<int> xep = ra.Keys.OrderByDescending(delegate(int h) { return ra[h].PB; }).ToList();
                 if (gon && xep.Count > 0)
@@ -246,7 +245,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     xep = xep.FindAll(ra.ContainsKey);
                 }
                 if (soLoi > 0) Bao("Tìm đầu bất lợi nhất: " + soLoi + " vùng không giải được, KHÔNG so được với vùng đã chọn — " + loi);
-                if (thu < ds.Count) Bao("Tìm đầu bất lợi nhất: chỉ giải đủ " + thu + " vùng nặng nhất theo ước lượng trong " + ds.Count + " đầu cuối nhánh (giới hạn " + VungMax + " vùng, " + VungMs / 1000 + " giây) — nghi vùng khác bất lợi hơn thì khoanh vùng tính bằng đa giác.");
+                if (chuaThu > 0) Bao("Chưa tìm xong vùng bất lợi nhất: còn " + chuaThu + " trong " + ds.Count + " vùng chưa tính sau " + VungMs / 1000 + " giây. PB, Qbom, bể có thể THẤP hơn số cần, chưa dùng để chọn bơm: bấm Tính lại khi máy rảnh hoặc khoanh vùng tính bằng đa giác.");
                 if (xep.Count == 0) return null;
                 int hc = xep[0]; foreach (int h in xep) if (NangHon(ra[h], ra[hc])) hc = h;
                 foreach (KetQuaMang r in ra.Values) LayQLonHon(ra[hc], r);
