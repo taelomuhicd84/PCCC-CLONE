@@ -372,7 +372,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 so.ThemBuoc(n6, "So cột áp hai đường", "PB = max(đường đầu phun; đường họng), mỗi đường = P_ĐP + P_DĐ + P_CB + Z − P_H, P_CB lấy theo tổn thất dọc đường của chính nó", "P_ĐP: P1 | P_VT; MPa",
                     kq.ThayPBHai, "PB = " + V(kq.PB, 4) + " MPa — " + duong + " quyết định (số của đường này ở các bước dưới)", "", "[KBT:41]; " + T + "B.3.9, B.3.13");
             double zDp = dv.ZBom + kq.Z * TriSoTl.M_MPA;   // = cao độ điểm quyết định GiaiMang dùng cho Z (đầu chủ đạo: tấm phun; họng: van tủ c*)
-            double zNg = m != null && m.NutNguon >= 0 ? m.Nut[m.NutNguon].Z : m != null && m.NutNguonHong.Count > 0 ? m.Nut[m.NutNguonHong[0]].Z : double.NaN;
+            double zNg = m != null && kq.NutNguon >= 0 ? m.Nut[kq.NutNguon].Z : m != null && m.NutNguon >= 0 ? m.Nut[m.NutNguon].Z : m != null && m.NutNguonHong.Count > 0 ? m.Nut[m.NutNguonHong[0]].Z : double.NaN;
             double pDp = hong ? kq.PVT : kq.P1;
             // đồng nhất thức GiaiMang (PB = P_J + P_CB + (z_nguồn − z_B)/100 − P_H, kiểm ≤ 1e-9) ⇒ P_DĐ1 + P_DĐ2 = P_J − P_ĐP − (z_ĐP − z_nguồn)/100
             so.ThemBuoc(n6, "Tổn thất dọc đường", "P_DĐ1 + P_DĐ2 = P_J − P_ĐP − (z_ĐP − z_nguồn)/100 (chuỗi kiểm soát; P_DĐ1 ngang gồm Σ ΔP_Bi về bơm, P_DĐ2 đứng)", "P MPa; z m",
@@ -689,7 +689,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 else if (cuoiOng)
                 {
                     double pQd = sau != null ? sau.PDau : kq.PJ;      // áp tại nguồn của đường quyết định
-                    if (sau != null && kq.QNguon - d.Q > 1e-6) kh.Add("Nước vào mạng ở nhiều chỗ từ một ống góp: tổng lưu lượng Q = " + V(kq.QNguon, 3) + " l/s");
+                    if (sau != null && kq.QNguon - d.Q > 1e-6)
+                    {
+                        string tong = "tổng lưu lượng Q = " + V(kq.QNguon, 3) + " l/s"; double qh = !double.IsNaN(kq.PBHong) && !kq.ChiHong && (kq.TuHong < 0 || kq.NutRe == m.NutNguon) ? kq.QVT : 0;      // họng lấy nước ngay tại nguồn
+                        if (qh > 0) { kh.Add("Lưu lượng họng nước vách tường QVT = " + V(qh, 3) + " l/s (" + (kq.TuHong < 0 ? "tủ ảo tại nguồn" : "tủ rẽ tại nguồn") + ")"); if (kq.QNguon - d.Q - qh <= 1e-6) kh.Add(tong.Substring(0, 1).ToUpper() + tong.Substring(1)); }
+                        if (kq.QNguon - d.Q - qh > 1e-6) kh.Add((m.Doan.Exists(delegate(DoanMang x) { return x.Khoa == MangOng.KHOA_NGUON_AO; }) ? "Nước vào mạng ở nhiều chỗ từ một ống góp: " : "Nguồn còn cấp đường ống khác của mạng: ") + tong);
+                    }
                     if (kq.HongThang && !kq.ChiHong && Math.Abs(pQd - pg) > 1e-6) kh.Add("Đường họng nước quyết định cột áp bơm: từ đây tính theo áp suất của đường họng P" + ganH + " = " + V(pQd, 5) + " MPa");
                 }
                 else

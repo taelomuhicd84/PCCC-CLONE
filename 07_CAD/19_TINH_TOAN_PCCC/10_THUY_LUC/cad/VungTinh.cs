@@ -170,8 +170,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static double[] BuocDau(MangOng m, List<int> dau, out string canhBao)
         {
             canhBao = "";
-            List<int[]> cap; List<double> kc;
-            CapKe(m, dau, out cap, out kc);
+            List<int[]> cap; List<double> kc; string so;
+            CapKe(m, dau, out cap, out kc, out so);
             double goc = HuongTroi(m, dau, cap);
             double an = kc.Count > 0 ? TrungVi(kc) : TriSoTl.BUOC_MAC_DINH;
             List<double> khe = KheNhanh(m, dau, cap, goc, an, null);
@@ -186,6 +186,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 HashSet<int> co = new HashSet<int>(); foreach (int[] c in cap) co.UnionWith(c);
                 if (2 * co.Count < dau.Count) canhBao = "Bước đầu dọc nhánh a_n = " + SoVn.VietGon(an, 2) + " m chỉ đo được ở " + co.Count + "/" + dau.Count + " đầu phun, có thể nhỏ hơn thật: kiểm lại, cần thì nhập TL_Q1 hoặc vẽ đa giác vùng tính.";
             }
+            if (so != "") canhBao += (canhBao == "" ? "" : " ") + so;
             return new double[] { an, ad, goc };
         }
 
@@ -193,8 +194,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static List<string> KiemKhoangCach(MangOng m, List<int> dau, double lMax)
         {
             List<string> kq = new List<string>();
-            List<int[]> cap; List<double> kc;
-            CapKe(m, dau, out cap, out kc);
+            List<int[]> cap; List<double> kc; string so;
+            CapKe(m, dau, out cap, out kc, out so);
             for (int i = 0; i < cap.Count; i++)
                 if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
                     kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
@@ -298,10 +299,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const double LMAX_ONG_NGAN = 1.0;
 
         // cặp đầu kề dọc nhánh: đi từ điểm gắn của đầu (chính đầu, hoặc nút rẽ / khuỷu cuối ống ngắn của đầu cụt) qua các nút Thuong
-        // bậc 2 tới điểm gắn của một đầu khác của tập; kc = khoảng giữa hai đầu
-        static void CapKe(MangOng m, List<int> dau, out List<int[]> cap, out List<double> kc)
+        // bậc 2 tới điểm gắn của một đầu khác của tập; kc = khoảng giữa hai đầu; canhBao: xem BoCapPhong
+        static void CapKe(MangOng m, List<int> dau, out List<int[]> cap, out List<double> kc, out string canhBao)
         {
-            cap = new List<int[]>(); kc = new List<double>();
+            cap = new List<int[]>(); kc = new List<double>(); canhBao = ""; List<int[]> ong = new List<int[]>();
             if (dau == null) return;
             HashSet<int> tap = new HashSet<int>(dau);
             Dictionary<int, int> gan = new Dictionary<int, int>(), tay = new Dictionary<int, int>(), dauTai = new Dictionary<int, int>();
@@ -342,10 +343,73 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     long khoa = (long)Math.Min(h, h2) * (m.Nut.Count + 1) + Math.Max(h, h2);
                     if (!daCo.Add(khoa)) continue;
                     cap.Add(new int[] { Math.Min(h, h2), Math.Max(h, h2) });
-                    kc.Add(Math.Sqrt(Sq(m.Nut[h].X - m.Nut[h2].X) + Sq(m.Nut[h].Y - m.Nut[h2].Y)));
+                    kc.Add(Kc(m, h, h2));
+                    ong.Add(coGan ? new int[] { h, h2, g, m.Doan[s0].Khac(g), v } : v != h2 ? new int[] { h2, h, v, m.Doan[s].Khac(v), g } : new int[] { h, h2, g, -1, v });
                 }
             }
+            canhBao = BoCapPhong(m, dau, cap, kc, ong);
         }
+
+        // Hai đầu kề lệch phía nhau so với ống đi qua chỗ rẽ của ống ngắn: hai đầu so le trên MỘT nhánh, hay hai phòng hai bên hành lang (nhánh vào phòng không quá 1 m)?
+        // Coi nhầm hai phòng là một nhánh thì a_n là khoảng cách qua ống chính, Ω, q1, PB thấp: KHÔNG an toàn. Cỡ ống không phân biệt được (ống nhánh, ống hành lang đều to dần về nguồn) nên xét chỗ đặt đầu (quy ước plugin):
+        //   ben: có đoạn ống mang đầu khác chạy song song, cách 1–4,5 m ⇒ là nhánh trong một phòng rộng;
+        //   phong: hàng đầu cùng phía cách nhau ≤ 4,5 m ⇒ mỗi phía đã tự đủ bước, không cần đầu phía kia ⇒ hai dãy phòng;
+        //   thua: cùng phía cách nhau hơn 4,5 m mà đầu phía kia nằm xen giữa, cách đều được ⇒ đầu so le trên một nhánh.
+        // Đọc là hai phòng thì bỏ cặp. Trả câu báo kèm toạ độ khi không chắc. ong[i] = {đầu trên ống ngắn; đầu kia; nút rẽ của nó; nút kế trên ống về phía đầu kia (−1: không có ống ngắn); chỗ gắn của đầu kia}
+        static string BoCapPhong(MangOng m, List<int> dau, List<int[]> cap, List<double> kc, List<int[]> ong)
+        {
+            const double GAN = 1.5 * TriSoTl.BUOC_MAC_DINH; HashSet<int> bo = new HashSet<int>(), dauPhong = new HashSet<int>(); int[] so = new int[2]; string[] cho = new string[2];
+            for (int i = 0; i < ong.Count; i++)
+            {
+                if (ong[i][3] < 0) continue;
+                int a = ong[i][0], b = ong[i][1]; NutMang g = m.Nut[ong[i][2]], w = m.Nut[ong[i][3]]; double ux = w.X - g.X, uy = w.Y - g.Y, l = Math.Sqrt(ux * ux + uy * uy);
+                if (l < 1e-3) continue;
+                ux /= l; uy /= l; Func<int, double> doc = delegate(int x) { return (m.Nut[x].X - g.X) * ux + (m.Nut[x].Y - g.Y) * uy; }, lech = delegate(int x) { return (m.Nut[x].Y - g.Y) * ux - (m.Nut[x].X - g.X) * uy; };
+                double va = lech(a), vb = lech(b), ta = doc(a), tb = doc(b), cung = double.PositiveInfinity; int pa = Phia(va), pb = Phia(vb); bool xen = false;
+                // ống ngắn và nhánh một đầu ở hai phía cùng một tê: bước giữa hai đầu của một hàng ngang qua ống chính, hay hai phòng đối diện? Dưới 3 m thì không lấy: bước tạm 3 m cho q1 lớn hơn
+                if (pa == 0 && pb == 0 && ta < -0.1 && tb > 0.1 && m.Nut[b].Ke.Count == 1 && kc[i] < TriSoTl.BUOC_MAC_DINH - TriSoTl.HOA) { bo.Add(i); dauPhong.Add(a); Ghi(m, 0, a, b, so, cho); continue; }
+                if (pa == pb) continue;
+                foreach (int x in dau)
+                {
+                    if (x == a || x == b || m.Nut[x].Tang != m.Nut[a].Tang) continue;
+                    double v = lech(x), t = doc(x); int p = Phia(v);
+                    bool quaB = p == pa && t > tb && Math.Abs(v) <= Math.Max(LMAX_ONG_NGAN, Math.Abs(va)) + 0.1, quaA = p == pb && t < ta && Math.Abs(v) <= Math.Max(LMAX_ONG_NGAN, Math.Abs(vb)) + 0.1;
+                    if (!quaB && !quaA) continue;
+                    cung = Math.Min(cung, Kc(m, x, quaB ? a : b)); xen |= Kc(m, x, quaB ? b : a) <= GAN;
+                }
+                bool phong = cung <= GAN + TriSoTl.HOA, thua = !phong && xen && kc[i] <= GAN;
+                if (!phong && pa * pb == 0) continue;      // một đầu trên ống, đầu kia ống ngắn, không có gì cho thấy là phòng: nhánh thường
+                bool ben = NhanhBen(m, ong, i, ux, uy, GAN);
+                if (ben && !phong) continue;
+                int k = ben || thua ? 1 : 0; if (k == 0) { bo.Add(i); dauPhong.Add(a); if (ong[i][4] != b) dauPhong.Add(b); }
+                Ghi(m, k, a, b, so, cho);
+            }
+            // đầu đã đọc là của một phòng thì khoảng sang phòng cạnh nó (dọc ống hành lang) cũng không phải bước dọc nhánh
+            for (int i = cap.Count - 1; i >= 0; i--) if (bo.Contains(i) || dauPhong.Contains(cap[i][0]) || dauPhong.Contains(cap[i][1])) { cap.RemoveAt(i); kc.RemoveAt(i); }
+            if (so[0] + so[1] == 0) return "";
+            return "Đầu phun trên ống ngắn không quá 1 m, lệch phía nhau, không phân biệt chắc chắn được đầu so le trên một nhánh với phòng hai bên hành lang: " +
+                (so[0] > 0 ? so[0] + " cặp đọc là hai phòng, không lấy khoảng giữa hai đầu làm bước a_n" + cho[0] : "") + (so[0] > 0 && so[1] > 0 ? "; " : "") +
+                (so[1] > 0 ? so[1] + " cặp đọc là cùng một nhánh, a_n lấy cả khoảng giữa hai đầu (nếu thật ra là hai phòng thì q1, PB thấp hơn thật)" + cho[1] : "") + ". Kiểm lại, đọc sai thì nhập TL_Q1 hoặc vẽ đa giác vùng tính.";
+        }
+        static void Ghi(MangOng m, int k, int a, int b, int[] so, string[] cho)
+        {
+            if (so[k]++ == 0) cho[k] = ", ví dụ hai đầu tại (" + SoVn.VietGon(m.Nut[a].X, 2) + "; " + SoVn.VietGon(m.Nut[a].Y, 2) + ") và (" + SoVn.VietGon(m.Nut[b].X, 2) + "; " + SoVn.VietGon(m.Nut[b].Y, 2) + ")";
+        }
+        static int Phia(double lech) { return lech > 0.1 ? 1 : lech < -0.1 ? -1 : 0; }
+
+        // có đoạn ống nối hai đầu kề khác chạy song song với ống của cặp i (hướng ux, uy), cách hơn 1 m tới xa, hình chiếu dọc ống phủ nhau
+        static bool NhanhBen(MangOng m, List<int[]> ong, int i, double ux, double uy, double xa)
+        {
+            NutMang p = m.Nut[ong[i][2]], q = m.Nut[ong[i][4]]; double nua = Math.Abs((q.X - p.X) * ux + (q.Y - p.Y) * uy) / 2;
+            foreach (int[] o in ong)
+            {
+                NutMang r = m.Nut[o[2]], s = m.Nut[o[4]]; double x = s.X - r.X, y = s.Y - r.Y, l = Math.Sqrt(x * x + y * y), dx = (r.X + s.X - p.X - q.X) / 2, dy = (r.Y + s.Y - p.Y - q.Y) / 2, kc = Math.Abs(ux * dy - uy * dx);
+                if (l > 0.1 && r.Tang == p.Tang && kc > LMAX_ONG_NGAN && kc <= xa + TriSoTl.HOA && Math.Abs(ux * y - uy * x) <= LECH_SONG_SONG * l && Math.Abs(ux * dx + uy * dy) <= nua + l / 2 - 0.1) return true;
+            }
+            return false;
+        }
+        static double Kc(MangOng m, int a, int b) { return Math.Sqrt(Sq(m.Nut[a].X - m.Nut[b].X) + Sq(m.Nut[a].Y - m.Nut[b].Y)); }
+
         // đầu của tập gắn tại nút v (đầu nằm ngay tại v, hoặc ống ngắn của đúng một đầu rẽ ra từ v); không ⇒ −1
         static int DauTai(HashSet<int> tap, Dictionary<int, int> dauTai, int v)
         {
@@ -355,14 +419,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // không có cặp nào (mỗi nhánh một đầu) ⇒ theo đoạn ngang dài nhất của nhánh: đặt cứng trục X thì bản vẽ xoay 90° đo ra bước khác. Không nhánh nào có đoạn ngang ⇒ macDinh
+        // Mỗi đầu một phiếu, đầu có ống đi qua nửa phiếu: đầu của hành lang nằm trên ống chính không được kéo hướng nhánh về hướng ống chính
         static double HuongTroi(MangOng m, List<int> dau, List<int[]> cap, double macDinh = 0)
         {
-            if (cap.Count == 0 && dau != null) { cap = new List<int[]>(); foreach (int h in dau) cap.AddRange(DoanNgangDai(m, h)); }
+            List<double> phieu = new List<double>();
+            if (cap.Count == 0 && dau != null) { cap = new List<int[]>(); foreach (int h in dau) { List<int[]> d = DoanNgangDai(m, h); cap.AddRange(d); foreach (int[] x in d) phieu.Add((m.Nut[h].Ke.Count == 1 ? 1.0 : 0.5) / d.Count); } }
             double sc = 0, ss = 0, c0 = 0, s0 = 0;
-            foreach (int[] c in cap)
+            for (int i = 0; i < cap.Count; i++)
             {
-                double t = Math.Atan2(m.Nut[c[1]].Y - m.Nut[c[0]].Y, m.Nut[c[1]].X - m.Nut[c[0]].X);
-                sc += Math.Cos(2 * t); ss += Math.Sin(2 * t); if (c0 == 0 && s0 == 0) { c0 = sc; s0 = ss; }
+                int[] c = cap[i]; double t = Math.Atan2(m.Nut[c[1]].Y - m.Nut[c[0]].Y, m.Nut[c[1]].X - m.Nut[c[0]].X), w = phieu.Count > 0 ? phieu[i] : 1;
+                sc += w * Math.Cos(2 * t); ss += w * Math.Sin(2 * t); if (c0 == 0 && s0 == 0) { c0 = sc; s0 = ss; }
             }
             if (cap.Count == 0) return macDinh;
             if (sc * sc + ss * ss < 1e-12 * cap.Count * cap.Count) { sc = c0; ss = s0; }      // nhánh ngang và nhánh dọc nhiều bằng nhau: lấy theo cặp đầu tiên (TuDong đưa vào theo thứ tự C07 ⇒ nhánh của đầu chủ đạo), không để nhiễu số thực chọn
@@ -420,18 +486,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (lan == 1)
                 {
                     List<int> le = dau.FindAll(delegate(int h) { return !coCap.Contains(h); });
-                    double g = dai == null ? HuongTroi(m, le, new List<int[]>(), goc) : goc;      // theo ống của chính các nhánh 1 đầu: sảnh có nhánh quay ngang thì goc là hướng của sảnh
+                    double g = HuongTroi(m, le, new List<int[]>(), goc);      // theo ống của chính các nhánh 1 đầu: sảnh có nhánh quay ngang thì goc là hướng của sảnh
                     foreach (int h in le)
                     {
                         // khoảng ± a_n/2 quanh đầu, phía ống chính chỉ tới nửa nhánh: vượt qua ống chính thì nhánh của phòng đối diện thành nhánh kề, a_d ra khoảng so le.
                         // Nửa nhánh chứ không trọn nhánh: ống chính chéo thì chỗ gắn của hai nhánh đối diện lệch nhau
-                        double c = Math.Cos(g), s = Math.Sin(g), t0 = -an / 2, t1 = an / 2; List<int> cuoi = new List<int>(); DoanNgangDai(m, h, cuoi);
+                        double c = Math.Cos(g), s = Math.Sin(g), t0 = -an / 2, t1 = an / 2; List<int> cuoi = new List<int>(); DoanNgangDai(m, h, cuoi); bool ngang = false, vao = false;
                         foreach (int v in cuoi)
                         {
-                            double t = (m.Nut[v].X - m.Nut[h].X) * c + (m.Nut[v].Y - m.Nut[h].Y) * s;
+                            double t = (m.Nut[v].X - m.Nut[h].X) * c + (m.Nut[v].Y - m.Nut[h].Y) * s, l = Kc(m, v, h);
+                            ngang |= l > 0.1; vao |= m.Nut[h].Ke.Count > 1 ? m.Nut[v].Loai != LoaiNut.DauPhun && Math.Abs(t) >= Math.Max(0.1, l / 2) : Math.Abs(t) >= 0.1;
                             if (m.Nut[v].Ke.Count < 2 || Math.Abs(t) < 0.1) continue;
                             if (t < 0) t0 = Math.Max(t0, t / 2); else t1 = Math.Min(t1, t / 2);
                         }
+                        if (ngang && !vao) continue;      // ống ở mọi phía đều vuông góc với nhánh: đầu của hành lang nằm trên ống chính, không phải một nhánh (coi là nhánh thì a_d ra khoảng từ tê tới đầu đó)
                         double tg = (t0 + t1) / 2; ds.Add(new double[] { m.Nut[h].X + tg * c, m.Nut[h].Y + tg * s, c, s, (t1 - t0) / 2, h });
                     }
                 }

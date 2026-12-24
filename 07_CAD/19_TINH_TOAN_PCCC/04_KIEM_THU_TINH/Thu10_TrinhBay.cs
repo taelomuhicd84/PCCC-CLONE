@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); VungKhac(k); ApTheoBomChon(k); BeChiHong(k); DienTichThuc(k); BomBeChon(k); CanCuTheoBang(k); DauTrenVong(k); HongTrongNhanh(k); DuongQuyetDinh(k); TenHaiLan(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); VungKhac(k); ApTheoBomChon(k); BeChiHong(k); DienTichThuc(k); BomBeChon(k); CanCuTheoBang(k); DauTrenVong(k); HongTrongNhanh(k); DuongQuyetDinh(k); TenHaiLan(k); HaiMachHong(k); NuocTaiNguon(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -211,6 +211,43 @@ public class Thu10_TrinhBay
 
     static BuocTinh Buoc(KetQuaMang kq, string dau) { return kq.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten.StartsWith(dau); }); }
     static PhepKiem Kiem(KetQuaMang kq, string ma) { return kq.So.Kiem.Find(delegate(PhepKiem x) { return x.Ten.StartsWith(ma + " "); }); }
+
+    // hai mạch họng rời ở hai tầng, tủ bất lợi ở tầng trên: phép thay số của tổn thất dọc đường phải ra đúng kết quả in bên cạnh (z_nguồn của đúng mạch có tủ đó)
+    static void HaiMachHong(ThuKiem k)
+    {
+        foreach (bool dao in new bool[] { false, true })
+        {
+            DuLieuQuet q = new DuLieuQuet(); for (int i = 0; i < 2; i++) { TangQuet t = new TangQuet(); t.Chi = i; t.Ten = (i + 1).ToString(); t.CaoSan = 3.6 * i; t.CaoOng = 3; q.Tang.Add(t); }
+            foreach (int i in dao ? new int[] { 1, 0 } : new int[] { 0, 1 })
+            {
+                double x = i == 0 ? 20 : 60, y = 30 * i; Ong(q, 0, y, x, y, 65); q.Doan[q.Doan.Count - 1].Tang = i; Tu(q, x, y); q.Hong[q.Hong.Count - 1].Tang = i;
+            }
+            DauVaoMang dv = new DauVaoMang(); dv.Hong = Hong(true); dv.ZBom = -3; dv.ZNuoc = -4; dv.VeBom.Add(Ve(100, 12, true));
+            MangOng m = DungDoThi.Dung(q, dv); KetQuaMang kq = GiaiMang.Giai(m, dv); string g = dao ? " (vẽ ngược)" : "";
+            if (!k.Dung("TB hai mạch họng hai tầng: giải được, tủ ở tầng trên" + g, kq.Loi.Count == 0 && m.NutNguonHong.Count == 2 && kq.TuHong >= 0 && m.Nut[kq.TuHong].Tang == 1, string.Join(" | ", kq.Loi.ToArray()) + " " + m.NutNguonHong.Count)) continue;
+            TrinhBayTl.DatTenNut(m, kq); TrinhBayTl.DienSo(kq, m, dv, null); string s = kq.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten == "Tổn thất dọc đường"; }).ThaySo;
+            System.Text.RegularExpressions.Match c = System.Text.RegularExpressions.Regex.Match(s, @"^(\S+) − (\S+) − \((\S+) − (\S+)\)/100 = (-?[\d,]+)"); double[] v = new double[5]; for (int i = 0; c.Success && i < 5; i++) v[i] = So(c.Groups[i + 1].Value.Replace("−", "-"));
+            k.Dung("TB hai mạch họng hai tầng: thay số ra đúng kết quả" + g, c.Success && Math.Abs(v[0] - v[1] - (v[2] - v[3]) / 100 - v[4]) < 2.1e-5, s);
+        }
+    }
+
+    // nước vào mạng tại nguồn nhiều hơn đoạn cuối: vì họng của tủ ảo, hay vì có chỗ nước vào thứ hai
+    static void NuocTaiNguon(ThuKiem k)
+    {
+        const string NHIEU = "Nước vào mạng ở nhiều chỗ";
+        foreach (bool hai in new bool[] { false, true }) foreach (bool hong in new bool[] { false, true })
+        {
+            DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; MangOng m; DauVaoMang dv = Dv(); if (hong) dv.Hong = Hong(false);
+            if (hai) { Ong(q, 9, 0, 12, 0, 80); q.NguonThem.Add(new double[] { 12, 0, 0 }); }
+            KetQuaMang kq = Tinh(q, dv, out m); string s = Het(Bang(kq, 1)), g = (hai ? ", hai chỗ nước vào" : ", một nguồn") + (hong ? ", tủ ảo" : ", không họng"); bool ao = m.Doan.Exists(delegate(DoanMang d) { return d.Khoa == MangOng.KHOA_NGUON_AO; });
+            k.Dung("TB nước tại nguồn: dựng đúng" + g, ao == hai && (!hong || kq.TuHong < 0), ao + " " + kq.TuHong);
+            k.Dung("TB nước tại nguồn: câu nhiều chỗ chỉ khi có nguồn thứ hai" + g, s.Contains(NHIEU) == hai, s);
+            k.Dung("TB nước tại nguồn: QVT của tủ ảo" + g, s.Contains("QVT = 5,200 l/s (tủ ảo tại nguồn)") == hong && (!hong || s.Contains("ổng lưu lượng Q = " + SoVn.Viet(kq.QNguon, 3) + " l/s")), s);
+        }
+        // nguồn ở giữa ống chính, đầu phun hai phía: một chỗ nước vào
+        DuLieuQuet qg = BaNhanh(); qg.Nguon = new double[] { 6, 0, 0 }; MangOng mg; KetQuaMang kg = Tinh(qg, Dv(), out mg); string sg = Het(Bang(kg, 1));
+        k.Dung("TB nguồn ở giữa ống chính: không nói nước vào nhiều chỗ, vẫn ghi tổng Q", !sg.Contains(NHIEU) && sg.Contains("Nguồn còn cấp đường ống khác của mạng: tổng lưu lượng Q = " + SoVn.Viet(kg.QNguon, 3)), sg);
+    }
 
     // vùng cho Q khác vùng cho PB, vùng gọn, vùng chưa so: các trường điền tay, không chờ bộ giải
     static void VungKhac(ThuKiem k)
