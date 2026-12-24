@@ -85,10 +85,14 @@ public class Thu13_Phien
         k.Dung("  6 miệng 450x400", t.Mieng.Count == 6 && t.Mieng.TrueForAll(delegate(MiengHk m) { return m.Rong == 450 && m.Cao == 400; }), t.Mieng.Count + " x " + Hk.VietCo(t.Mieng[0].Rong, t.Mieng[0].Cao));
         kq = PhienHutKhoi.Tinh();
         k.Dung("  tính ra H, đủ bảng", kq.Loi.Count == 0 && kq.Tuyen.Loi.Count == 0 && kq.HCan > 0 && kq.HChon >= kq.HCan && kq.So.Bang.Count == 4, Loi(kq) + kq.HCan);
+        PhienHutKhoi.LuuY.Add("câu thử của máy"); PhienHutKhoi.GhiThuyetMinh(kq);
         string html = PhienHutKhoi.GhiThuyetMinh(kq), xlsx = PhienHutKhoi.GhiExcel(kq);
         k.Dung("  ghi thuyết minh, Excel vào thư mục bản vẽ", File.Exists(html) && File.Exists(xlsx) && Path.GetDirectoryName(html) == PhienHutKhoi.ThuMucKq && Path.GetDirectoryName(xlsx) == PhienHutKhoi.ThuMucKq, html + " " + xlsx);
         string chu = File.ReadAllText(html);
         k.Dung("  thuyết minh có ảnh, câu tham khảo", chu.Contains("data:image/png") && chu.Contains(Hk.THAM_KHAO));
+        string to2;
+        using (ZipArchive z = new ZipArchive(File.OpenRead(xlsx), ZipArchiveMode.Read)) to2 = string.Join("", z.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet")).Select(e => { using (StreamReader r = new StreamReader(e.Open())) return r.ReadToEnd(); }).ToArray());
+        k.Dung("  lưu ý của máy có trong thuyết minh (ghi hai lần vẫn một câu) và trong Excel", Regex.Matches(chu, "Lưu ý: Câu thử của máy").Count == 1 && to2.Contains("Câu thử của máy.") && to2.Contains("5. Lưu ý của máy"), Regex.Matches(chu, "Câu thử của máy").Count + "");
         double h = kq.HCan;
         Go("HK_DPM", "50");
         k.SoTuyetDoi("  miệng 30 thành 50 Pa: H tăng 20 · 1,1", PhienHutKhoi.Tinh().HCan - h, 22, 1e-6);

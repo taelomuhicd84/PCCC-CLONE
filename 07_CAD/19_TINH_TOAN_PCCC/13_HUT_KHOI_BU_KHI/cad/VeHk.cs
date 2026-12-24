@@ -2,6 +2,7 @@
 // Ống, phụ kiện, van bằng block: VeKhoiHk.cs. Khoá hk = hình học người dùng được kéo sửa (không xoá khi vẽ lại); hkphu = phần phụ, xoá và vẽ lại mỗi lần.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.Geometry;
 using TKPCCC.TinhToan;
@@ -107,6 +108,30 @@ namespace TKPCCC
             p = new Point3d(p.X, p.Y, 0);
             if (TT_HkChen(db, tr, k, p, Hk.LOP_MIENG, TT_HkDau("hk", "quat")) == null)
                 TT_HkThem(db, tr, new Circle(p, Vector3d.ZAxis, TT_HK_R_QUAT / m), Hk.LOP_MIENG, TT_HkDau("hk", "quat"));
+        }
+
+        /// Ghi bề rộng mảng tường (mm, 0 = không rõ) vào quạt của hệ, kèm chỗ đang đứng: quạt dời đi thì số này hết hiệu lực.
+        static void TT_HkGhiTuong(Database db, Transaction tr, double m, double tuong)
+        {
+            foreach (ObjectId id in TT_HkTim(db, tr, PhienHutKhoi.TenHe(), delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }))
+            {
+                Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
+                Dictionary<string, string> xd = TT_DocXData(e);
+                double[] q = TT_HkTamKhoi(tr, e, xd, m);
+                xd.Remove("tuong");
+                if (tuong > 0 && q != null) xd["tuong"] = SoVn.Inv(tuong, 0) + ";" + SoVn.Inv(q[0], 3) + ";" + SoVn.Inv(q[1], 3);
+                TT_GhiXData(db, tr, e, xd);
+            }
+        }
+
+        static double TT_HkDocTuong(Transaction tr, ObjectId quat, double m)
+        {
+            Entity e = (Entity)tr.GetObject(quat, OpenMode.ForRead);
+            Dictionary<string, string> xd = TT_DocXData(e);
+            double[] q = TT_HkTamKhoi(tr, e, xd, m), so = new double[3];
+            string[] c = TT_HkXd(xd, "tuong").Split(';');
+            for (int i = 0; i < 3; i++) if (c.Length != 3 || !double.TryParse(c[i], NumberStyles.Float, CultureInfo.InvariantCulture, out so[i])) return 0;
+            return q != null && DungTuyenHk.Cach(q[0], q[1], so[1], so[2]) <= 0.01 ? so[0] : 0;
         }
 
         /// Vẽ tuyến máy đề xuất: tim ống, miệng HK_MIENG, cạnh rộng dọc theo ống (không có block mẫu ⇒ khung chữ nhật).

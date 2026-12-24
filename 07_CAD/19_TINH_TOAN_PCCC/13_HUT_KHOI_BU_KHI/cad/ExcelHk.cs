@@ -208,6 +208,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             d2.Add(new KeyValuePair<string, List<string>>("2. Số tạm tính (ô tô vàng ở bảng)", tam));
             d2.Add(new KeyValuePair<string, List<string>>("3. Nguồn hệ số tổn thất", he));
             d2.Add(new KeyValuePair<string, List<string>>("4. Lưu lượng", q));
+            if (kq.LuuY.Count > 0) d2.Add(new KeyValuePair<string, List<string>>("5. Lưu ý của máy, phải soát lại", kq.LuuY));
             return d2;
         }
 

@@ -308,9 +308,10 @@ public class Thu13_TuDong
         Func<double[], double> re27 = delegate(double[] p) { return 100 + Math.Abs(p[0] - 27); };
         Func<double, string> co = delegate(double x) { return Diem(ChonQuatHk.Chon(he, khong, re27, out cach, delegate { return new double[] { x, 10 }; })); };
         k.Chu("  ống ngoặt ngay trước quạt: dời quạt tới chỗ ngoặt khi rẻ hơn và còn trong khúc ranh đó", co(27) + " " + co(22) + " " + co(35), "27.00;10.00 25.00;10.00 25.00;10.00");
-        // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m
-        v2.TuongNgoai.Add(new double[] { 28, 10, -0.4 });
-        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, câu nhắc xoay ống đứng", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Mảng tường này hẹp dưới 1 m: xoay ống đứng"), cach);
+        // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m; bốn số sau là hai đầu mảng
+        v2.TuongNgoai.Add(new double[] { 28, 10, -0.4, 27.7, 10, 28.3, 10 });
+        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, nhắc soát các tầng trên", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Ống xả đi ngoài tường này: tự soát cửa sổ"), cach);
+        k.Chu("  bề rộng tường đều hai bên quạt: giữa mảng 0,6 m, lệch 0,2 m, ngoài mảng, tường đối diện", string.Join(" ", new double[][] { new double[] { 28, 10 }, new double[] { 28.2, 10 }, new double[] { 28.4, 10 }, new double[] { 28, 12 } }.Select(p => ChonQuatHk.RongTuong(he, p).ToString("0"))), "600 200 0 0");
         v2.TuongNgoai.Add(new double[] { 5, 10, 0 }); v2.TuongNgoai.Add(new double[] { 21, 10, 2 });
         k.Chu("  có mảng tường đặc: chỗ rẻ nhất trong các mảng tường, không lấy giữa khúc ranh (ô cửa)", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("né ô cửa") && !cach.Contains("hẹp") ? "" : cach), "21.00;10.00");
         k.Chu("  dời theo chỗ ống ngoặt: chỉ trong mảng tường", co(22) + " " + co(23), "22.00;10.00 21.00;10.00");

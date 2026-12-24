@@ -132,6 +132,30 @@ public class Thu13_PhuKien
         // người dùng đang để quạt ở trạng thái Quat (vuông theo Rong): hàm đo đổi trạng thái
         d = PhuKienHk.Dung(Tinh(thang, 6000).Tuyen, Tinh(thang, 6000).Ts, delegate(string v, Dictionary<string, double> so, Dictionary<string, string> ch) { if (v == "HK_QUAT") ch["Kieu"] = "Quat"; return null; }, y);
         k.Dung("HK-PK quạt vuông: ống dừng cách tâm 300", Vai(d, "HK_ONG").Exists(x => La(x, 9.7, 0, 0, "Dai", 10000)), In(d));
+
+        // quạt gắn mảng tường hẹp hơn ống 600x300: cạnh 300 nằm dọc tường, nửa khung dọc ống 600/2, côn 600 về 300 dài 1,5 x 300 = 450, van trước côn 300
+        Func<double, ThoHk, List<KhoiHk>> hep = delegate(double tuong, ThoHk t) { y.Clear(); KqHk q = Tinh(t, 6000); return PhuKienHk.Dung(q.Tuyen, q.Ts, null, y, tuong); };
+        Func<string> cau = delegate { return string.Join("; ", y.ToArray()); };
+        d = hep(400, thang);
+        k.Dung("HK-PK tường 0,4 m, ống 600x300: quay quạt, côn sát quạt, van trước côn", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 300, "Cao", 600) && Vai(d, "HK_CON").Exists(x => La(x, 19.25, 0, 0, "Rong1", 600, "Rong2", 300, "Dai", 450)) && La(Vai(d, "HK_VAN")[0], 18.85, 0, 0, "Rong", 600), In(d));
+        k.Dung("  một lưu ý: bề rộng tường, cỡ ống, cạnh dọc tường, chưa cộng côn", y.Count == 1 && y[0].Contains("0,40 m") && y[0].Contains("600x300") && y[0].Contains("cạnh 300 mm nằm dọc tường") && y[0].Contains("chưa cộng tổn thất") && y[0].Contains("Không quay được thì dời quạt"), cau());
+        d = hep(200, thang);
+        k.Dung("  tường 0,2 m: quay rồi vẫn chưa lọt, phải dời", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 300) && y.Count == 1 && y[0].Contains("Vẫn chưa lọt, phải dời quạt"), cau());
+        foreach (double rong in new double[] { 0, 550, 2000 })
+        {
+            d = hep(rong, thang);
+            k.Dung("  tường " + rong + " mm (0 = không rõ; máy dò hụt tới 50): để nguyên, không lưu ý", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 600, "Cao", 300) && Vai(d, "HK_CON").Count == 1 && y.Count == 0, In(d) + cau());
+        }
+        d = hep(400, Co(Tho(q20, new double[] { 0, 0 }, chinh), 5, 0, 0, 500, 500));
+        k.Dung("  ống vuông 500x500: quay không ích gì, chỉ nhắc dời", La(Vai(d, "HK_QUAT")[0], 20, 0, 0, "Rong", 500, "Cao", 500) && Vai(d, "HK_CON").Count == 0 && y.Count == 1 && y[0].EndsWith("phải dời quạt."), In(d) + cau()); y.Clear();
+
+        // co 900x500 vát chân 450, quạt nửa khung 250: đoạn 0,85 m chỉ còn 150 < van 200 ⇒ van lùi về đoạn trước, cách co 300; miệng ở chỗ co thì không được lùi
+        ThoHk vanNgan = Tho(new double[] { 5, 0.85 }, new double[] { 0, 0 }, D(0, 0, 5, 0, 5, 0.85));
+        d = Dung(Tinh(vanNgan, 2000, "HK_CO", "900x500", "HK_R", "0"), y);
+        k.Dung("HK-PK đoạn vào quạt không đủ chỗ cho van: van ở đoạn trước", La(Vai(d, "HK_VAN")[0], 4.15, 0, 0, "Rong", 900) && y.Count == 0, In(d) + cau()); y.Clear();
+        vanNgan = Tho(new double[] { 5, 0.85 }, new double[] { 0, 0, 5, 0 }, D(0, 0, 5, 0, 5, 0.85));
+        d = Dung(Tinh(vanNgan, 2000, "HK_CO", "900x500", "HK_R", "0"), y);
+        k.Dung("  chỗ co có miệng: van vẫn ở đoạn vào quạt", Vai(d, "HK_VAN").Count == 1 && Bang(Vai(d, "HK_VAN")[0].X, 5) && Vai(d, "HK_VAN")[0].Y > 0.4, In(d)); y.Clear();
     }
 
     // ---- bất biến ----

@@ -657,7 +657,7 @@ namespace TKPCCC
                     foreach (TT_VungHk l in ds[i].Lo) v.Lo.Add(TT_HkCucBo(l.D, g, m));
                     v.Ts = ThamSoHk.TaoVung(ten[i], v.A, ct);
                     List<double[]> tuong, ngoai = TT_HkRanhNgoai(nk, can, ds, ds[i].D, m, out tuong);
-                    Converter<double[], double[]> cb = c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2] };
+                    Converter<double[], double[]> cb = c => new double[] { c[0] * m - g[0], c[1] * m - g[1], c[2], c[3] * m - g[0], c[4] * m - g[1], c[5] * m - g[0], c[6] * m - g[1] };
                     TT_VungHk vi = ds[i];
                     Predicate<Point2d> trong = p => TrongDaGiac(vi.D, p) && !vi.Lo.Exists(l => TrongDaGiac(l.D, p));
                     kq.Add(new VungTd { V = v, Ten = ten[i], TenKhac = i < khac.Length ? khac[i] : new List<string>(), TangCuoi = t.Cuoi, Phun = ttHkPhun.Exists(trong), BaoKhoi = ttHkKhoi.Exists(trong), GiapNgoai = ngoai.Count > 0, ChoNgoai = ngoai.ConvertAll(cb), TuongNgoai = tuong.ConvertAll(cb) });
@@ -811,8 +811,8 @@ namespace TKPCCC
             });
         }
 
-        /// {x, y, dài m} giữa từng khúc ranh giáp mặt ngoài nhà, máy đoán: khúc dài từ 1 m, dài quá TT_HK_KHUC thì chia. can: cạnh tường, cầu khép cửa, ranh vùng của cả tầng.
-        /// tuong: {x, y, khoảng dời được m, âm là mảng hẹp dưới TT_HK_TUONG} giữa từng mảng tường đặc trong các khúc đó; dời trong khoảng đó thì tâm quạt vẫn cách ô cửa, cột nửa TT_HK_TUONG.
+        /// {x, y, dài m, xa, ya, xb, yb: hai đầu khúc chưa chia} giữa từng khúc ranh giáp mặt ngoài nhà, máy đoán: khúc dài từ 1 m, dài quá TT_HK_KHUC thì chia. can: cạnh tường, cầu khép cửa, ranh vùng của cả tầng.
+        /// tuong: {x, y, khoảng dời được m, âm là mảng hẹp dưới TT_HK_TUONG, hai đầu mảng} giữa từng mảng tường đặc trong các khúc đó; dời trong khoảng đó thì tâm quạt vẫn cách ô cửa, cột nửa TT_HK_TUONG.
         static List<double[]> TT_HkRanhNgoai(NenKhoi nk, List<Point2d[]> can, List<TT_VungHk> ds, List<Point2d> d, double m, out List<double[]> tuong)
         {
             List<double[]> kq = new List<double[]>(), dac = tuong = new List<double[]>();
@@ -831,11 +831,12 @@ namespace TKPCCC
                     Action<List<double[]>, double, double, double, double> them = (vao, a, b, min, bot) =>
                     {
                         double khuc = (b - a) * m;
+                        Point2d x = d[i] + u * a, y = d[i] + u * b;
                         int chia = Math.Round(khuc, 3) < min ? 0 : (int)Math.Ceiling(khuc / TT_HK_KHUC); // làm tròn: số mẫu × bước vừa đúng ngưỡng thì không theo chiều vẽ
                         for (int j = 0; j < chia; j++)
                         {
                             Point2d p = d[i] + u * (a + (b - a) * (j + 0.5) / chia);
-                            vao.Add(new double[] { p.X, p.Y, Math.Round(khuc / chia - bot, 3) });
+                            vao.Add(new double[] { p.X, p.Y, Math.Round(khuc / chia - bot, 3), x.X, x.Y, y.X, y.Y });
                         }
                     };
                     them(kq, dai * tu / n, dai * k / n, 1, 0);
@@ -976,7 +977,8 @@ namespace TKPCCC
             }
             string khoa = PhienHutKhoi.DauBanVe + "|" + t.Ten;
             bool giu = q != null && (tay || !ttHkQuatMay.TryGetValue(khoa, out cho) || Math.Max(Math.Abs(cho[0] - q[0] - g[0]), Math.Abs(cho[1] - q[1] - g[1])) > 0.005);
-            if (giu) t.CachChonQuat = "Giữ quạt ở chỗ đang có trên bản vẽ, máy không chọn lại.";
+            if (giu) t.CachChonQuat = "Giữ quạt ở chỗ đang có trên bản vẽ, máy không chọn lại."
+                + (ChonQuatHk.OMatNgoai(t, q) && ChonQuatHk.RongTuong(t, q) == 0 ? " Chỗ này không nằm trên mảng tường ngoài đặc nào, có thể là ô cửa, cửa sổ, cột: xoá quạt rồi chạy lại thì máy chọn chỗ khác." : "");
             else if (tay) throw new System.Exception("tuyến tự vẽ của hệ này chưa có quạt: chạy PCCC_TT_HK_TUYEN để chỉ quạt");
             else q = TT_HkChonQuat(t, nen);
             t.Quat = q;
@@ -988,6 +990,7 @@ namespace TKPCCC
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 if (!giu) TT_HkVeQuat(db, tr, TT_HkRa(q[0], q[1], m), m, ChonQuatHk.OMatNgoai(t, q) ? "Quat" : "Truc dung");
+                TT_HkGhiTuong(db, tr, m, ChonQuatHk.RongTuong(t, q));
                 if (tay)
                 {
                     kq = TT_HkVeLai(ed, db, tr, goc, 0, false);

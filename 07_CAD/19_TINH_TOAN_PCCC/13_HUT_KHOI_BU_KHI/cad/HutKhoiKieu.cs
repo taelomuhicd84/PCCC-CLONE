@@ -111,6 +111,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public List<VungHk> Vung = new List<VungHk>();
         public List<ThamSo> Ts = new List<ThamSo>();                    // ô chung
         public List<string> Loi = new List<string>();                   // khác rỗng ⇒ số phía sau chưa có
+        public List<string> LuuY = new List<string>();                  // lưu ý của máy lúc đi ống, vẽ; PhienHutKhoi điền khi ghi file
         public SoTinh So = new SoTinh();
         public double QTinh = double.NaN, QQuat = double.NaN;           // Q tính, đã gồm QRo; Q đang dùng (gõ đè hoặc bằng QTinh)
         public double QRo;                                              // khí rò qua van khói đóng, người dùng nhập
@@ -148,7 +149,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public int Tang, Loai, Hut = KHONG;                             // Loai: chỉ số trong Hk.LOAI_VUNG; Hut: máy đề xuất
         public string LyDo = "", Dieu = "", XemLai = "";                // XemLai: số liệu còn thiếu, rỗng = chắc
         public List<double[]> ChoNgoai = new List<double[]>();          // {x, y, dài}: giữa từng khúc ranh giáp mặt ngoài, m cục bộ; GiapNgoai mà rỗng thì lấy giữa mọi cạnh
-        public List<double[]> TuongNgoai = new List<double[]>();        // {x, y, khoảng dời được, âm là mảng hẹp hơn 1 m}: giữa từng mảng tường đặc trong các khúc đó, không có ô cửa, cửa sổ, cột, thang áp ngoài
+        public List<double[]> TuongNgoai = new List<double[]>();        // {x, y, khoảng dời được, âm là mảng hẹp hơn 1 m, xa, ya, xb, yb}: giữa và hai đầu từng mảng tường đặc trong các khúc đó, không có ô cửa, cửa sổ, cột, thang áp ngoài
         public List<string> TenKhac = new List<string>();               // chữ tên phòng khác nằm trong vùng; PhanLoaiHk.Xet chọn chữ nặng nhất làm Ten
         public bool Phun, BaoKhoi;                                      // có đầu phun, đầu báo khói nằm trong vùng
         public int TangCuoi;                                            // mặt bằng dùng cho nhiều tầng: tầng cao nhất; 0 = một tầng

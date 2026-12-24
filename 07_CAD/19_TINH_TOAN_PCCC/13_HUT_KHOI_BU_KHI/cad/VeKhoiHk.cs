@@ -30,7 +30,7 @@ namespace TKPCCC
                 if (!daDo.TryGetValue(khoa, out k)) daDo[khoa] = k = TT_HkDoKhoi(db, tr, vaiTro, so, chon);
                 return k;
             };
-            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY))
+            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m)))
             {
                 if (k.VaiTro == "HK_QUAT") { quat = k; continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);

@@ -168,7 +168,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
                 + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "") + (kq.Dong != null ? "\n" + PhienHutKhoi.CAU_EI_XA : "");
-            so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn to: quạt. Ống xả, trục đứng không có trên mặt bằng.";
+            so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn không số: quạt. Ống xả, trục đứng không có trên mặt bằng.";
             so.Bang = Bang(kq, false);
             so.GhiChu.AddRange(new string[] {
                 "Phụ lục H của TCVN 5687:2024 là phụ lục tham khảo. Cột áp tính theo khí tiêu chuẩn như bảng mẫu. H cần là cột áp toàn phần: catalogue ghi áp tĩnh thì cộng áp động ở cửa ra quạt rồi mới so.",
@@ -285,6 +285,10 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double w = HinhPhang.RongChu(t.Chu, cao);
                 Dat(h, chu, net, t, w, 1.4 * cao, DocDoan(nut[i], nut[nut[i].Cha], goc[i], w, cao, 1, 4, 0.3), false);
             }
+            // "Quạt" đứng đầu: VeHk nhận chữ tên vùng bằng đầu câu
+            ChuPhang tq = ChuMoi("Quạt " + TenHe(kq) + ": " + SoVn.Viet(kq.QQuat, 0) + " m³/h, " + SoVn.Viet(kq.HChon, 0) + " Pa", cao, 0, Hk.LOP_NHAN);
+            double rq = HinhPhang.RongChu(tq.Chu, cao);
+            Dat(h, chu, net, tq, rq, 1.4 * cao, QuanhQuat(nut[0], rq, cao), false);
             for (int i = 0; i < nut.Count; i++)
             {
                 ChuPhang t = ChuMoi(nut[i].So.ToString(), cao, 0, Hk.LOP_NHAN);
@@ -318,6 +322,19 @@ namespace TKPCCC.TinhToan.HutKhoi
                         d.Add(new double[] { (a.X + b.X) / 2 + doc * c - ngang * s, (a.Y + b.Y) / 2 + doc * s + ngang * c, 1.2 * k + 0.4 * p + Math.Abs(doc) / w });
                     }
             return d.OrderBy(delegate(double[] x) { return x[2]; }).ToList();
+        }
+
+        /// Chỗ đặt nhãn quạt: trên, dưới, phải, trái quạt, xa dần.
+        static IEnumerable<double[]> QuanhQuat(NutHk n, double w, double cao)
+        {
+            double r = Math.Max(0.3, Math.Max(n.Rong, n.Cao) / 2000.0) + cao;
+            for (int k = 0; k < 8; k++, r += 1.5 * cao)
+            {
+                yield return new double[] { n.X, n.Y + r };
+                yield return new double[] { n.X, n.Y - r };
+                yield return new double[] { n.X + r + w / 2, n.Y };
+                yield return new double[] { n.X - r - w / 2, n.Y };
+            }
         }
 
         /// Chỗ đặt vòng số: bốn hướng lệch 45° khỏi tim, xa dần.

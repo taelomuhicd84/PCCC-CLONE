@@ -30,14 +30,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             // Tường đặc trước: trục, quạt đặt giữa ô cửa thì chắn lối thoát, giữa cửa sổ thì không có chỗ gắn
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
-            double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky);
-            string nhac = "";
+            double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky) ?? ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky); // hẹp dưới 1 m xét sau: ống có khi phải quay đứng mới lọt
+            string nhac = " Ống xả đi ngoài tường này: tự soát cửa sổ, ban công các tầng trên.";
             cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, cột, thang ngoài nhà";
-            if (kq == null)
-            {
-                kq = ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky);
-                nhac = " Mảng tường này hẹp dưới 1 m: xoay ống đứng khi xuyên tường, hoặc dời quạt.";
-            }
             if (kq == null)
             {
                 kq = ReNhat(ngoai = Cho(giap, true), gia, kx, ky);
@@ -64,6 +59,18 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         /// q nằm trên khúc ranh giáp mặt ngoài: quạt gắn tường chứ không phải trục đứng. Quạt có thể đã dời dọc khúc ranh tới chỗ ống ngoặt.
         public static bool OMatNgoai(HeTd he, double[] q) { return he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, q) <= 0.01 && v.ChoNgoai.Exists(c => DungTuyenHk.Cach(c[0], c[1], q[0], q[1]) <= c[2] / 2 + 1e-6)); }
+
+        /// Bề rộng tường đặc tính đều hai bên q, mm; 0 = q không nằm trên mảng tường ngoài nào đã dò được.
+        public static double RongTuong(HeTd he, double[] q)
+        {
+            double kq = 0;
+            foreach (double[] c in he.Vung.SelectMany(v => v.TuongNgoai))
+            {
+                double a = DungTuyenHk.Cach(q[0], q[1], c[3], c[4]), b = DungTuyenHk.Cach(q[0], q[1], c[5], c[6]);
+                if (a + b <= DungTuyenHk.Cach(c[3], c[4], c[5], c[6]) + 0.01) kq = Math.Max(kq, 2000 * Math.Min(a, b));
+            }
+            return kq;
+        }
 
         /// {x, y, dài} các chỗ thử trên ranh: giữa khúc giáp mặt ngoài đã dò được, không có thì giữa mỗi cạnh.
         static List<double[]> Cho(List<VungTd> vung, bool ngoai)

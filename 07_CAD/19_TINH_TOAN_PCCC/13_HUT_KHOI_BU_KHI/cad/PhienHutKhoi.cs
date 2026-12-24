@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.HutKhoi
@@ -9,6 +10,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     public static class PhienHutKhoi
     {
         public const string DU_LIEU = "hut_khoi.json", HE_SO = "hut_khoi_he_so.json", TRI_THUC = "13_HUT_KHOI.md";
+        const string LUU_Y = "Lưu ý: ";
         const double LECH = 0.05;                                       // quy ước: tâm và diện tích lệch dưới 5 % là vẫn vùng cũ
         const int EI_30 = 0, EI_45 = 1, EI_60 = 2;                                 // mục của ô Giới hạn chịu lửa
         public static List<ThamSo> Ts = new List<ThamSo>();             // ô chung của hệ
@@ -181,6 +183,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             };
         }
 
+        /// Lưu ý của máy và của tuyến, mỗi câu một lần: bảng tổng hợp, thuyết minh, Excel cùng một danh sách.
+        static List<string> GomLuuY(KqHk kq) { return LuuY.Concat(kq.Tuyen == null ? new List<string>() : kq.Tuyen.LuuY).Select(s => Cau(s)).Distinct().ToList(); }
+
         /// Dòng của hệ đang mở trong bảng tổng hợp; Html, Xlsx do nơi ghi file điền. H là cột áp CẦN; Co là cỡ ống ở quạt.
         public static TomTatHe TomTat(KqHk kq)
         {
@@ -190,8 +195,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<string> cau = new List<string>(kq.Loi);
             if (kq.Tuyen != null) foreach (LoiHk l in kq.Tuyen.Loi) cau.Add(l.Chu);
             foreach (PhepKiem k in kq.So.Kiem) if (k.Muc == MucDat.CanhBao || k.Muc == MucDat.KhongDat) cau.Add(k.Ten + ": " + k.GiaTri + ", yêu cầu " + k.DieuKien + (k.GhiChu.Length > 0 ? ". " + k.GhiChu : ""));
-            cau.AddRange(LuuY);
-            if (kq.Tuyen != null) cau.AddRange(kq.Tuyen.LuuY);
+            cau.AddRange(GomLuuY(kq));
             foreach (string s in cau) { string c = Cau(s); if (!t.CanhBao.Contains(c)) t.CanhBao.Add(c); }
             return t;
         }
@@ -315,8 +319,10 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc(TRI_THUC));
             kq.So.AnhPng = TrinhBayHk.Anh(kq);
+            kq.So.GhiChu.RemoveAll(delegate(string s) { return s.StartsWith(LUU_Y, StringComparison.Ordinal); });   // ghi lần hai trên cùng kết quả
+            kq.So.GhiChu.InsertRange(0, GomLuuY(kq).ConvertAll(delegate(string s) { return LUU_Y + s; }));
             return ThuyetMinhHtml.Ghi(kq.So, md == null ? null : MdHtml.LayMuc(md, 9), ThuMucKq, "HUT_KHOI_" + ChuVn.Slug(TenHe()));
         }
-        public static string GhiExcel(KqHk kq) { return ExcelHk.Ghi(kq, TrinhBayHk.Anh(kq), ThuMucKq); }
+        public static string GhiExcel(KqHk kq) { kq.LuuY = GomLuuY(kq); return ExcelHk.Ghi(kq, TrinhBayHk.Anh(kq), ThuMucKq); }
     }
 }

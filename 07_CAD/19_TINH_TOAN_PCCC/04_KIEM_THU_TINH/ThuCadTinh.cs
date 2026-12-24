@@ -262,6 +262,7 @@ namespace TKPCCC.ThuTinh
         /// Tầng 1: hành lang 20 × 2 m giữa hai dãy phòng ngủ, đầu trái có cửa hai cánh 1,2 m ra ngoài mà hai nét tường vẽ suốt qua ô cửa, đầu phải tường đặc.
         /// Tầng 2: hành lang 20 × 2 m chạy dọc mặt ngoài phía dưới, thang ngoài nhà 6 m áp giữa mặt ngoài đó (x = 47..53 m). Hai đầu hành lang rẻ hơn mà không đặt được: đầu trái là cửa sổ 1,6 m
         /// (nét tường chạy suốt, khung là một polyline kín đúng bề dày tường, một nét kính ở giữa), đầu phải có cột dẹt 0,2 × 1 m giữa tường.
+        /// Tầng 3: hành lang 20 × 2 m giữa hai dãy phòng, đầu trái toàn cửa sổ, đầu phải cửa sổ chừa 0,6 m tường: ống rộng hơn mảng đó, phải quay đứng.
         void CuaHk()
         {
             Layer("TUONG");
@@ -277,13 +278,15 @@ namespace TKPCCC.ThuTinh
             ChuHk(3000, 1500, "PHÒNG NGỦ 1", 250); ChuHk(3000, 8000, "PHÒNG NGỦ 2", 250); ChuHk(9000, 4800, "HÀNH LANG", 250); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
             Tuong(39800, -200, 60200, 6200); Tuong(40000, 0, 60000, 2000); Tuong(40000, 2200, 60000, 6000);
             for (int x = 47000; x <= 53000; x += 300) { Line l = new Line(new Point3d(x, -1500, 0), new Point3d(x, -250, 0)); l.Layer = "0"; Them(l); }
-            foreach (double[] h in new double[][] { new double[] { 39800, 200, 40000, 1800 }, new double[] { 60000, 500, 60200, 1500 } })
+            Tuong(79800, -200, 100200, 10200); Tuong(80000, 0, 100000, 3800); Tuong(80000, 4000, 100000, 6000); Tuong(80000, 6200, 100000, 10000);
+            foreach (double[] h in new double[][] { new double[] { 39800, 200, 40000, 1800 }, new double[] { 60000, 500, 60200, 1500 }, new double[] { 79800, 4000, 80000, 6000 }, new double[] { 100000, 4600, 100200, 6000 } })
             {
                 Polyline o = new Polyline(); o.Layer = "0"; o.Closed = true;
                 for (int i = 0; i < 4; i++) o.AddVertexAt(i, new Point2d(h[i == 1 || i == 2 ? 2 : 0], h[i < 2 ? 1 : 3]), 0, 0, 0);
                 Them(o);
             }
-            net(39900, 250, 39900, 1750);
+            net(39900, 250, 39900, 1750); net(79900, 4050, 79900, 5950); net(100100, 4650, 100100, 5950);
+            ChuHk(83000, 1500, "PHÒNG NGỦ 4", 250); ChuHk(83000, 8000, "PHÒNG NGỦ 5", 250); ChuHk(89000, 4800, "HÀNH LANG", 250); ChuHk(86000, -3000, "MẶT BẰNG TẦNG 3", 500);
             ChuHk(43000, 4000, "PHÒNG NGỦ 3", 250); ChuHk(49000, 800, "HÀNH LANG", 250); ChuHk(46000, -3500, "MẶT BẰNG TẦNG 2", 500);
             ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
         }
@@ -343,7 +346,7 @@ namespace TKPCCC.ThuTinh
         void KiemHe(Editor ed)
         {
             SortedDictionary<string, int[]> he = new SortedDictionary<string, int[]>(StringComparer.Ordinal); Dictionary<string, string> cho = new Dictionary<string, string>();
-            int tong = 0, vung = 0, lop = 0;
+            int tong = 0, vung = 0, lop = 0; List<string> co = new List<string>();
             using (tr = db.TransactionManager.StartTransaction())
             {
                 foreach (ObjectId id in (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead)) lop++;
@@ -356,14 +359,18 @@ namespace TKPCCC.ThuTinh
                     int[] n; if (!he.TryGetValue(ten, out n)) { he[ten] = n = new int[5]; cho[ten] = ""; }
                     xd.TryGetValue("hk", out hk);
                     n[hk == "quat" ? 0 : hk == "mieng" ? 1 : hk == "tuyen" ? 2 : e is Table ? 4 : 3]++;
-                    if (hk == "quat") { Point3d p = TamHk(e); cho[ten] += string.Format(CultureInfo.InvariantCulture, "@{0:0},{1:0}", p.X, p.Y); }
+                    if (hk != "quat") continue;
+                    Point3d p = TamHk(e); cho[ten] += string.Format(CultureInfo.InvariantCulture, "@{0:0},{1:0}", p.X, p.Y);
+                    double r = 0, c = 0;                                // 0: khối tĩnh người dùng thay vào
+                    if (e is BlockReference) foreach (DynamicBlockReferenceProperty q in ((BlockReference)e).DynamicBlockReferencePropertyCollection) { if (q.PropertyName == "Rong") r = (double)q.Value; else if (q.PropertyName == "Cao") c = (double)q.Value; }
+                    co.Add(string.Format(CultureInfo.InvariantCulture, "{0}:{1:0}x{2:0}", ten, r, c));
                 }
                 tr.Commit();
             }
             string s = "";
             foreach (KeyValuePair<string, int[]> p in he) s += " " + p.Key + "=" + string.Join("/", Array.ConvertAll(p.Value, delegate(int x) { return x.ToString(); })) + cho[p.Key];
             KqHk kq = PhienHutKhoi.Tinh();
-            ed.WriteMessage("\n[THU] KIEMHE tong=" + tong + " vung=" + vung + " lop=" + lop + s + string.Format(CultureInfo.InvariantCulture, " phien={0}:{1:0.0}:{2}", PhienHutKhoi.TenHe(), kq.HCan, string.Join(",", TKPCCC.Lenh.TT_HkDsHe().ToArray())));
+            ed.WriteMessage("\n[THU] KIEMHE tong=" + tong + " vung=" + vung + " lop=" + lop + s + string.Format(CultureInfo.InvariantCulture, " phien={0}:{1:0.0}:{2}", PhienHutKhoi.TenHe(), kq.HCan, string.Join(",", TKPCCC.Lenh.TT_HkDsHe().ToArray())) + " quat=" + string.Join(",", co.ToArray()));
         }
 
         void ChuHk(double x, double y, string chu, double cao)
