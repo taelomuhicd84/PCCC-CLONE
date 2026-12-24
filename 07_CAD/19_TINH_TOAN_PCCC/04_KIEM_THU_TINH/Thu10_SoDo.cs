@@ -16,6 +16,8 @@ public class Thu10_SoDo
         ChuaTinh(k);
         ChiCoHong(k);
         TachTang(k);
+        HaiChoVao(k);
+        TrucTuNoi(k);
         MangLon(k);
     }
 
@@ -139,6 +141,42 @@ public class Thu10_SoDo
         HinhPhang h = SoDoKg.Dung(DungDoThi.Dung(q, Dv()), null, null, PhepChieu.TrucDoDeu(), 0, 0);
         double[] b = h.Hop();
         k.Dung("SD chỉ có họng: tiêu đề vách tường, có tủ, số hữu hạn", ChuLop(h, "TIEU_DE").Count == 1 && ChuLop(h, "TIEU_DE")[0].Chu.EndsWith("CHỮA CHÁY VÁCH TƯỜNG") && CoChu(h, "TỦ CHỮA CHÁY") && !CoChu(h, "ĐẦU PHUN") && b[2] - b[0] > 10 && b[2] - b[0] < 1e4);
+    }
+
+    // chỗ vào 1 ống DN100 ở (0; 0), chỗ vào 2 ống DN65 ở (30; 20): đoạn về bơm của mỗi chỗ mang cỡ ống của chính nó, mỗi chỗ một cụm van
+    static void HaiChoVao(ThuKiem k)
+    {
+        DuLieuQuet q = new DuLieuQuet(); Tang(q, 0, 0); Ong(q, 0, 0, 0, 30, 0, 100); Ong(q, 0, 30, 0, 30, 20, 65); Ong(q, 0, 15, 0, 15, 6, 32);
+        DauTho d = new DauTho(); d.Handle = "D0"; d.X = 15; d.Y = 6; q.Dau.Add(d); q.Nguon = new double[] { 0, 0, 0 }; q.NguonThem.Add(new double[] { 30, 20, 0 });
+        MangOng m = DungDoThi.Dung(q, Dv()); PhepChieu pc = PhepChieu.TrucDoDeu(); HinhPhang h = SoDoKg.Dung(m, null, null, pc, 0, 0.25);
+        List<NetPhang> ve = h.Net.FindAll(n => n.Lop == "PCCC_TT_SD_ONG_VE_BOM");
+        k.Dung("SD hai chỗ nước vào: đoạn về bơm ghi cỡ ống của chỗ đó", ve.Count == 2 && ChuDoc(h, ve[0]) == "DN100" && ChuDoc(h, ve[1]) == "DN65", ve.Count + " đường: " + string.Join(" / ", ve.ConvertAll(n => ChuDoc(h, n)).ToArray()));
+        ChuPhang ten = h.Chu.Find(t => t.Chu.StartsWith("NGUỒN CẤP NƯỚC")), so = ten == null ? null : h.Chu.Find(t => t != ten && t.Lop == ten.Lop && Math.Abs(t.V - ten.V) < 1e-9);
+        k.Dung("SD hai chỗ nước vào: hai ký hiệu cụm van, bảng ghi 2", Dem(h, "NGUON") == 3 && so != null && so.Chu == "2", Dem(h, "NGUON") + " ký hiệu (gồm 1 ở bảng), bảng ghi " + (so == null ? "?" : so.Chu)); // 2 trên mạng + 1 ở bảng ký hiệu
+    }
+
+    // chữ DN nằm dọc đoạn đầu (từ chỗ nước vào ra ngoài mặt bằng) của một đường về bơm; chữ cao 0,25 đặt cách nét 0,85 lần cao
+    static string ChuDoc(HinhPhang h, NetPhang n)
+    {
+        double[] a = n.Dinh[0], b = n.Dinh[1]; double dx = b[0] - a[0], dy = b[1] - a[1], l = Math.Sqrt(dx * dx + dy * dy); string s = "";
+        foreach (ChuPhang t in ChuLop(h, "CHU_DN"))
+        {
+            double doc = ((t.U - a[0]) * dx + (t.V - a[1]) * dy) / l, ngang = Math.Abs((t.U - a[0]) * dy - (t.V - a[1]) * dx) / l;
+            if (doc > 0 && doc < l && ngang < 0.25 && !s.Contains(t.Chu)) s += (s == "" ? "" : ",") + t.Chu;
+        }
+        return s;
+    }
+
+    // tầng 2 không vẽ ký hiệu ống đứng ⇒ máy tự nối; tên nội bộ của trục tự nối không phải tên trục trên bản vẽ
+    static void TrucTuNoi(ThuKiem k)
+    {
+        DuLieuQuet q = HaiTangQuet(2); q.OngDung.Clear();
+        MangOng m = DungDoThi.Dung(q, Dv()); HinhPhang h = SoDoKg.Dung(m, null, null, PhepChieu.TrucDoDeu(), 10, 0.25);
+        k.Dung("SD ống đứng tự nối: không in tên nội bộ lên sơ đồ, khung 3D", m.Doan.Exists(x => x.Khoa.StartsWith("dung:tự nối ")) && !CoChu(h, "tự nối") && !MoHinhThuyLuc.Tao(m, null, 0).Nhan.Exists(n => n.Chu.Contains("tự nối")),
+            m.Doan.FindAll(x => x.OngDung).Count + " ống đứng; chữ: " + string.Join(", ", ChuLop(h, "KHAC").ConvertAll(t => t.Chu).ToArray()));
+        MangOng g = new MangOng(); NutMang u = new NutMang();
+        foreach (string khoa in new string[] { "dung:tự nối Tầng 3#1", "dung:OD1#0" }) { DoanMang x = new DoanMang(); x.Id = g.Doan.Count; x.Khoa = khoa; g.Doan.Add(x); u.Ke.Add(x.Id); }
+        k.Chu("SD nút có cả ống tự nối và trục thật: ghi tên trục thật", MoHinhThuyLuc.TenOngDung(g, u), "OD1");
     }
 
     // hai tầng 60 × 20 m: nâng đủ để không chồng nhau trên hình, nhưng ít hơn cả độ cao hình chiếu

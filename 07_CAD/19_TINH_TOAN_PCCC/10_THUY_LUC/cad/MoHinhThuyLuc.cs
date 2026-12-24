@@ -193,6 +193,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (int s in n.Ke)
             {
                 string k = m.Doan[s].Khoa;
+                if (k.StartsWith("dung:tự nối ")) continue; // tên nội bộ của ống đứng máy tự nối (DungDoThi), bản vẽ không có trục này
                 if (k.StartsWith("dung:")) { int h = k.IndexOf('#'); return h > 5 ? k.Substring(5, h - 5) : k.Substring(5); }
             }
             return "";
@@ -256,12 +257,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             c = caoChu > 0 ? caoChu : Math.Max(0.05, Math.Max((b[2] - b[0]) / 190, (b[3] - b[1]) / 170));
 
             int thieuDn; int soNoi = Ong(out thieuDn);
-            int[] soDau = new int[3]; int soTu = 0, soNguon = 0;
+            int[] soDau = new int[3]; int soTu = 0;
             foreach (NutMang n in m.Nut)
                 if (n.Loai == LoaiNut.DauPhun) { Dau(uv[n.Id][0], uv[n.Id][1], n.Huong, true); soDau[Math.Max(0, Math.Min(2, n.Huong))]++; }
                 else if (n.Loai == LoaiNut.Hong) { Tu(uv[n.Id][0], uv[n.Id][1], true); soTu++; }
-                else if (n.Loai == LoaiNut.Nguon) { Van(uv[n.Id][0], uv[n.Id][1], "NGUON", 4); soNguon++; }
-            PhongBom();
+            List<int> nguon = DsNguon();
+            foreach (int s in nguon) Van(uv[s][0], uv[s][1], "NGUON", 4);
+            PhongBom(nguon);
             bool sprinkler = soDau[0] + soDau[1] + soDau[2] > 0 && !(kq != null && kq.ChiHong);
             double[] may = coKq && kq.DauHoatDong.Count > 0 ? May() : null;
             if (coKq) TenNut();
@@ -277,7 +279,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             // khung ngoài: bảng ký hiệu + thông số bơm ở trên, tiêu đề ở dưới
             double[] k = h.Hop();
-            double x = KyHieu(k[0], k[3] + 5 * c, soDau, soTu, soNguon, soNoi, thieuDn) + 6 * c;
+            double x = KyHieu(k[0], k[3] + 5 * c, soDau, soTu, nguon.Count, soNoi, thieuDn) + 6 * c;
             if (coKq && dv != null) KhungBom(x, k[3] + 5 * c, TrinhBayTl.ChonBom(kq, dv));
             string td = "SƠ ĐỒ KHÔNG GIAN HỆ THỐNG CHỮA CHÁY " + (sprinkler ? "TỰ ĐỘNG SPRINKLER" : "VÁCH TƯỜNG");
             double um = (k[0] + k[2]) / 2, vd = k[1] - 6 * c, rong = HinhPhang.RongChu(td, 2.4 * c);
@@ -499,14 +501,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
         }
 
-        // ===== phòng bơm + bể: khối quy ước ngoài mặt bằng, phía trục −x hoặc −y gần nguồn hơn =====
-        void PhongBom()
+        // mọi chỗ nước vào mạng; chỗ thứ 2, 3… của mạng sprinkler không mang LoaiNut.Nguon, chỉ nhận ra qua cạnh ảo nối về nguồn thứ nhất
+        List<int> DsNguon()
         {
             List<int> nguon = new List<int>();
             if (m.NutNguon >= 0) nguon.Add(m.NutNguon);
             foreach (int s in m.NutNguonHong) if (!nguon.Contains(s)) nguon.Add(s);
-            if (nguon.Count == 0) return;
             foreach (DoanMang d in m.Doan) if (d.Khoa == MangOng.KHOA_NGUON_AO) { int s = nguon.Contains(d.Tu) ? d.Toi : d.Tu; if (!nguon.Contains(s)) nguon.Add(s); }
+            return nguon;
+        }
+
+        // ===== phòng bơm + bể: khối quy ước ngoài mặt bằng, phía trục −x hoặc −y gần nguồn hơn =====
+        void PhongBom(List<int> nguon)
+        {
+            if (nguon.Count == 0) return;
             double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue;
             foreach (NutMang n in m.Nut) { x0 = Math.Min(x0, n.X); y0 = Math.Min(y0, n.Y); z0 = Math.Min(z0, Z(n)); }
             foreach (TangQuet t in m.Tang) z0 = Math.Min(z0, t.CaoSan + MoHinhThuyLuc.Nang(nang, t.Chi));
@@ -518,7 +526,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (int s in nguon)
             {
                 NutMang n = m.Nut[s];
-                int dn = 0; foreach (int e in n.Ke) dn = Math.Max(dn, m.Doan[e].Dn);
+                int dn = 0; foreach (int e in n.Ke) if (m.Doan[e].Khoa != MangOng.KHOA_NGUON_AO) dn = Math.Max(dn, m.Doan[e].Dn); // cạnh ảo mang cỡ lớn nhất của hai chỗ vào
                 if (coKq) foreach (KqDoan d in kq.Doan) if (d.VeBom && d.Dn > 0) { dn = d.Dn; break; }
                 double[] o1 = uv[s], o2 = T(p, theoX ? n.Y : n.X, Z(n)), o3 = T(p, q, Z(n)), o4 = T(p, q, z0 + cao);
                 Net("ONG_VE_BOM", 1, 30, false, o1[0], o1[1], o2[0], o2[1], o3[0], o3[1], o4[0], o4[1]);

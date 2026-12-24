@@ -18,7 +18,7 @@ namespace TKPCCC
         const string TT_LAYER_ONGDUNG = "PCCC_TT_ONGDUNG";
         static readonly int[] TT_DN_HOP_LE = NhanDang.DN_HOP_LE;
 
-        static DuLieuQuet TT_QuetMangOng(Database db, Transaction tr, List<TangQuet> tang, double heSo)
+        static DuLieuQuet TT_QuetMangOng(Database db, Transaction tr, List<TangQuet> tang, double heSo, Dictionary<string, string> nhan)
         {
             DuLieuQuet dq = new DuLieuQuet();
             dq.HeSoMet = heSo;
@@ -35,7 +35,7 @@ namespace TKPCCC
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForRead);
             Dictionary<ObjectId, int> bang = new Dictionary<ObjectId, int>(); // layer ⇒ màu, −1 = đóng băng
-            TT_GomQuet g = new TT_GomQuet(); g.Dq = dq; g.Tr = tr; g.Bc = bc; g.Qu = qu; g.Nd = new NhanDang(qu); g.Nd.NguoiDung = PhienThuyLuc.Nhan;
+            TT_GomQuet g = new TT_GomQuet(); g.Dq = dq; g.Tr = tr; g.Bc = bc; g.Qu = qu; g.Nd = new NhanDang(qu); g.Nd.NguoiDung = nhan;
             HashSet<string> daBao = new HashSet<string>(StringComparer.Ordinal);
             int dem = 0, soSpline = 0, soPl2d = 0;
             foreach (ObjectId id in ms)

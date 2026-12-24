@@ -122,6 +122,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gUv.Columns[4].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill; gUv.Columns[4].MinimumWidth = 120;
             GanHoi(gUv, "TL_QUET", null);
             gUv.CurrentCellDirtyStateChanged += delegate { if (gUv.IsCurrentCellDirty) gUv.CommitEdit(DataGridViewDataErrorContexts.Commit); };
+            gUv.CellValueChanged += SuaNhan;
             pUv.Dock = DockStyle.Top; pUv.Visible = false;
             pUv.Controls.Add(gUv); pUv.Controls.Add(nuv);
             tQuet = The("Số quét được", gQuet, pUv);
@@ -485,7 +486,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     : "Trong khung không có nét hay block nào giống ống, đầu phun: xem lại khung ở thẻ Tầng, bản vẽ có nằm trong xref không.");
             int chua = m.DauLe.Count, thieu = 0;
             bool[] noi = NutNoiNguon(m);
-            if (noi != null) foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && !noi[n.Id]) chua++;
+            foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && (noi == null || !noi[n.Id])) chua++; // null = mạng chưa có nguồn: không đầu nào có nước
             foreach (DoanMang o in m.Doan) if (o.Dn <= 0 && o.Khoa != MangOng.KHOA_NGUON_AO) thieu++;
             return s + "; " + chua + " đầu chưa nối, " + thieu + " đoạn thiếu DN.";
         }
@@ -720,7 +721,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (UngVien u in ds)
             {
                 bool goiY = !u.DaDung && !u.NguoiDung && u.Nhan != "";
-                int r = gUv.Rows.Add((u.Khoa.StartsWith("K:", StringComparison.Ordinal) ? "Block " : "Layer ") + u.Ten, u.So, NHAN_CHU[Math.Max(0, Array.IndexOf(NHAN_MA, u.Nhan))],
+                string ma; // ô hiện đúng bảng gán mà lần quét sau dùng, kể cả khi vừa đóng cửa sổ mở lại
+                if (!PhienThuyLuc.Nhan.TryGetValue(u.Khoa, out ma)) ma = u.NguoiDung ? "" : u.Nhan; // đã gán mà bảng không còn = người dùng vừa trả về Tự động
+                int r = gUv.Rows.Add((u.Khoa.StartsWith("K:", StringComparison.Ordinal) ? "Block " : "Layer ") + u.Ten, u.So, NHAN_CHU[Math.Max(0, Array.IndexOf(NHAN_MA, ma))],
                     u.NguoiDung ? "Bạn chọn" : u.DaDung ? "Đang dùng" : goiY ? "Gợi ý, chưa dùng" : "Chưa nhận", u.LyDo);
                 gUv.Rows[r].Tag = u;
                 if (goiY) ToO(gUv.Rows[r].Cells[2], NEN_CAM, "Máy đoán, chưa dùng: đúng thì bấm Nhận và quét lại");
@@ -729,13 +732,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
             CaoUngVien();
         }
 
+        static string MaNhan(DataGridViewRow r) { return NHAN_MA[Math.Max(0, Array.IndexOf(NHAN_CHU, O(r, 2)))]; }
+
+        // ghi ngay khi đổi ô: bấm nút quét nào, hay gõ lệnh quét, cũng theo lựa chọn này
+        void SuaNhan(object s, DataGridViewCellEventArgs e)
+        {
+            if (dangNap || e.RowIndex < 0 || e.ColumnIndex != 2) return;
+            UngVien u = (UngVien)gUv.Rows[e.RowIndex].Tag;
+            string ma = MaNhan(gUv.Rows[e.RowIndex]);
+            PhienThuyLuc.DatNhan(u.Khoa, ma == u.Nhan && u.DaDung && !u.NguoiDung ? "" : ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
+            if (ma == "" && !u.DaDung) u.Nhan = ""; // từ chối gợi ý: bảng gán không ghi được "Tự động", bỏ luôn gợi ý kẻo trang nạp lại hiện ra như chưa từ chối
+        }
+
         void NhanUngVien()
         {
             foreach (DataGridViewRow r in gUv.Rows)
             {
                 UngVien u = (UngVien)r.Tag;
-                string ma = NHAN_MA[Math.Max(0, Array.IndexOf(NHAN_CHU, O(r, 2)))];
-                if (ma != u.Nhan || !u.DaDung) PhienThuyLuc.DatNhan(u.Khoa, ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
+                if (!u.DaDung) PhienThuyLuc.DatNhan(u.Khoa, MaNhan(r)); // đồng ý cả các dòng máy gợi ý; dòng đã đổi thì SuaNhan ghi rồi
             }
             Quet();
         }
