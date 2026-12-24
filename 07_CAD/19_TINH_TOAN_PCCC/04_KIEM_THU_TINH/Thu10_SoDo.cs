@@ -116,6 +116,11 @@ public class Thu10_SoDo
         k.Dung("SD hai cụm đầu ⇒ hai mây, mỗi mây chỉ ôm đầu của cụm mình", Dem(hc, "VUNG") == 2 && MayDung(hc, m, kq, pc, dz) && CoChu(hc, "2 cụm: " + hd.Count + " + 1 đầu"), Dem(hc, "VUNG") + " mây");
         kq.DauHoatDong = cu; kq.N = soCu;
 
+        // đường dẫn của hai chữ dẫn không gạch qua chữ nào
+        string gach = ""; foreach (double cao in new double[] { 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6 }) foreach (int ben in new int[] { 0, 1 })
+            { HinhPhang g = SoDoKg.Dung(m, kq, dv, ben == 0 ? pc : PhepChieu.TrucDoXien(45, 0.5), dz, cao); string s = GachChu(g); if (s != "") gach += cao + "/" + ben + ": " + s + "; "; }
+        k.Dung("SD đường dẫn không gạch qua chữ", gach == "", gach);
+
         // cạnh ảo của nguồn thêm: không vẽ thành ống, nhưng nguồn thêm vẫn có đường về bơm
         int truoc = 0; foreach (NetPhang n in h.Net) if (n.Lop.StartsWith("PCCC_TT_SD_ONG_DN")) truoc++;
         DoanMang ao = new DoanMang(); ao.Id = m.Doan.Count; ao.Tu = m.NutNguon; ao.Toi = kq.DauChuDao; ao.Dn = 100; ao.L = 0.001; ao.Khoa = MangOng.KHOA_NGUON_AO; m.Doan.Add(ao); m.Nut[ao.Tu].Ke.Add(ao.Id); m.Nut[ao.Toi].Ke.Add(ao.Id);
@@ -130,6 +135,15 @@ public class Thu10_SoDo
             for (int y = 0; y < b.Height; y += 2) for (int x = 0; x < b.Width; x += 2) { Color c = b.GetPixel(x, y); if (c.R > 200 && c.G < 90 && c.B < 90) doo++; if (c.G > c.R + 50 && c.G > c.B + 50) luc++; }
             k.Dung("SD ảnh PNG: ống đỏ, chữ lục, vừa khít hình", doo > 200 && luc > 20 && Math.Max(b.Width, b.Height) >= 1199 && Math.Abs((double)(b.Width - 30) / (b.Height - 30) - (hop[2] - hop[0]) / (hop[3] - hop[1])) < 0.02, doo + " " + luc + " " + b.Width + "x" + b.Height);
         }
+    }
+
+    static string GachChu(HinhPhang h)
+    {
+        foreach (NetPhang n in h.Net)
+            if (n.Lop == "PCCC_TT_SD_GHI_CHU" && n.Dinh.Count == 3)
+                foreach (ChuPhang t in h.Chu)
+                    for (int i = 1; i < 200; i++) { double[] a = n.Dinh[1], b = n.Dinh[2]; if (Trong(new List<double[]>(Goc4(t)), a[0] + (b[0] - a[0]) * i / 200, a[1] + (b[1] - a[1]) * i / 200)) return t.Chu; }
+        return "";
     }
 
     static bool MayDung(HinhPhang h, MangOng m, KetQuaMang kq, PhepChieu pc, double dz)

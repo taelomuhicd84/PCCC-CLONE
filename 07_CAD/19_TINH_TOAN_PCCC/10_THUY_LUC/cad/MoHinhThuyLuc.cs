@@ -377,7 +377,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 if (n.Loai != LoaiNut.OngDung) continue;
                 string t = MoHinhThuyLuc.TenOngDung(m, n);
-                if (t != "" && !t.StartsWith("?")) DatCanh(uv[n.Id], t, 1.2 * c, "KHAC", 4);
+                if (t != "" && !t.StartsWith("?") && !t.StartsWith("tự nối")) DatCanh(uv[n.Id], t, 1.2 * c, "KHAC", 4);
             }
         }
 
@@ -469,21 +469,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     double g = Math.PI / 4 + j * Math.PI / 12, u = um + r * Math.Cos(g) + Math.Sign(Math.Round(Math.Cos(g), 6)) * w / 2, v = vm + r * Math.Sin(g);
                     double d = Cham(u, v, 0, w + 2 * c, ho + c) + r / (400 * c);
-                    if (d < tot && dich.Length == 2) // mũi tên không đè tên nút sát đích
+                    if (d < tot) // đường dẫn + mũi tên không gạch qua chữ khác, không vòng qua chữ của chính nó
                     {
-                        double gm = Math.Atan2(v + ho / 2 - 1.75 * cao - vm, u - Math.Sign(u - um) * w / 2 - um);
-                        d += Cham(um + 2 * c * Math.Cos(gm), vm + 2 * c * Math.Sin(gm), gm, 3 * c, 0.8 * c) >= DAY ? 1 : 0;
+                        double[] p = { um < u ? u - w / 2 : u + w / 2, v + ho / 2 - 1.75 * cao }, q = GanNhat(dich, p);
+                        if ((um < u ? q[0] > p[0] : q[0] < p[0]) || Cham((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.Atan2(p[1] - q[1], p[0] - q[0]), Dai(p, q), 0.8 * c, DAY) > 0) d += 2;
                     }
                     if (d < tot) { tot = d; ut = u; vt = v; }
                 }
             for (int i = 0; i < dong.Length; i++) Chu(ut - w / 2, vt + ho / 2 - (i + 0.5) * 1.8 * cao, cao, 0, -1, dong[i], "GHI_CHU", 7);
             ChanChu(ut, vt, 0, w, ho);
-            double vg = vt + ho / 2 - 1.75 * cao, ug = um < ut ? ut - w / 2 : ut + w / 2, gan = double.MaxValue, ud = 0, vd = 0;
-            for (int i = 0; i < dich.Length; i += 2) { double d = Dai(new double[] { ug, vg }, new double[] { dich[i], dich[i + 1] }); if (d < gan) { gan = d; ud = dich[i]; vd = dich[i + 1]; } }
+            double vg = vt + ho / 2 - 1.75 * cao, ug = um < ut ? ut - w / 2 : ut + w / 2; double[] toi = GanNhat(dich, new double[] { ug, vg }); double ud = toi[0], vd = toi[1];
             Net("GHI_CHU", 7, 0, false, um < ut ? ut + w / 2 : ut - w / 2, vg, ug, vg, ud, vd);
             can.Add(new double[] { ug, vg, ud, vd, DAY });
             double a = Math.Atan2(vg - vd, ug - ud), t = 1.8 * c;
             NetPhang mui = Net("GHI_CHU", 7, 0, false, ud, vd, ud + t * Math.Cos(a + 0.2), vd + t * Math.Sin(a + 0.2), ud + t * Math.Cos(a - 0.2), vd + t * Math.Sin(a - 0.2)); mui.Kin = true;
+        }
+
+        static double[] GanNhat(double[] dich, double[] p)
+        {
+            double[] r = null;
+            for (int i = 0; i < dich.Length; i += 2) { double[] q = { dich[i], dich[i + 1] }; if (r == null || Dai(p, q) < Dai(p, r)) r = q; }
+            return r;
         }
 
         // tên ngắn cạnh một điểm: 8 hướng × 3 khoảng cách, chỗ ít đè nhất; đè chữ khác thì bỏ
@@ -707,12 +713,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (int i = -1; i <= 1; i++) { them(-w / 2, i * ho / 2, w / 2, i * ho / 2); if (i != 0) them(i * w / 2, -ho / 2, i * w / 2, ho / 2); }
         }
 
-        // tổng trọng các vật cản cắt ô chữ w × ho, tâm (u, v), nghiêng g
-        double Cham(double u, double v, double g, double w, double ho)
+        // tổng trọng các vật cản (nặng ≥ tu) cắt ô chữ w × ho, tâm (u, v), nghiêng g
+        double Cham(double u, double v, double g, double w, double ho, double tu = 0)
         {
             double r = (w + ho) / 2, a = Math.Cos(g), b = Math.Sin(g), s = 0;
             foreach (double[] d in can)
             {
+                if (d[4] < tu) continue;
                 if (Math.Min(d[0], d[2]) > u + r || Math.Max(d[0], d[2]) < u - r || Math.Min(d[1], d[3]) > v + r || Math.Max(d[1], d[3]) < v - r) continue;
                 double x1 = (d[0] - u) * a + (d[1] - v) * b, y1 = (d[1] - v) * a - (d[0] - u) * b, dx = (d[2] - d[0]) * a + (d[3] - d[1]) * b, dy = (d[3] - d[1]) * a - (d[2] - d[0]) * b, t0 = 0, t1 = 1;
                 if (Cat(-dx, x1 + w / 2, ref t0, ref t1) && Cat(dx, w / 2 - x1, ref t0, ref t1) && Cat(-dy, y1 + ho / 2, ref t0, ref t1) && Cat(dy, ho / 2 - y1, ref t0, ref t1)) s += d[4];
