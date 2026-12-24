@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -122,6 +122,19 @@ public class Thu10_TrinhBay
         k.Dung("TB K7 thiếu áp hãng ⇒ cảnh báo có q1 cần nhập", a.Muc == MucDat.CanhBao && so.Success, a.GiaTri);
         dv.Q1 = So(so.Groups[1].Value); PhepKiem b = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 "));
         k.Dung("TB K7 nhập q1 ấy ⇒ đạt", b.Muc == MucDat.Dat && !b.GiaTri.Contains("nhập q1"), b.GiaTri);
+    }
+
+    static KetQuaMang TinhCut(DauVaoMang dv, out MangOng m) { DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; return Tinh(q, dv, out m); }
+    static PhepKiem Kiem(KetQuaMang kq, string ma) { return kq.So.Kiem.Find(x => x.Ten.StartsWith(ma + " ")); }
+    static string In(PhepKiem p) { return p == null ? "(không có)" : p.Muc + ": " + p.GiaTri; }
+
+    // ống về bơm bỏ trống: nói rõ P bơm chưa gồm đoạn này, kèm số mét đứng
+    static void VeBom(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); KetQuaMang kq = TinhCut(dv, out m); PhepKiem p = Kiem(kq, "K22");
+        k.Dung("TB K22 có ống về bơm ⇒ đạt, ghi ΣL, DN", p != null && p.Muc == MucDat.Dat && p.GiaTri == "ΣL = 54,65 m; DN125" && Het(Bang(kq, 2)).Contains(p.GiaTri), In(p));
+        dv.VeBom.Clear(); kq = TinhCut(dv, out m); p = Kiem(kq, "K22");
+        k.Dung("TB K22 trống ⇒ cảnh báo, ít nhất 6 m đứng", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("CHƯA gồm") && p.GiaTri.Contains("ít nhất 6 m") && Het(Bang(kq, 2)).Contains("chưa nhập"), In(p));
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn

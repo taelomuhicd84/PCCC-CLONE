@@ -107,7 +107,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // mạng chỉ có họng: các phép kiểm, dòng bảng TỔNG còn nghĩa
-        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18" };
+        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18", "K22" };
         static readonly string[] TONG_HONG = { "P_ĐP", "P_DĐ1 / P_DĐ2", "P_CB", "Z / P_H", "PB", "PB (m)", "Qbom", "Q_ngoài", "W", "v_max", "P_họng" };
 
         const string T = "TCVN 7336:2021 ";
@@ -315,6 +315,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 "đơn giản hoá so với " + H + "H.2.11 CT2 (≤ 2 tia mỗi tủ, 2 tia từ 2 tủ)");
         }
 
+        static double ZNguon(MangOng m) { return m.NutNguon >= 0 ? m.Nut[m.NutNguon].Z : m.NutNguonHong.Count > 0 ? m.Nut[m.NutNguonHong[0]].Z : double.NaN; }
+
         static void BuocBom(SoTinh so, KetQuaMang kq, MangOng m, DauVaoMang dv)
         {
             string n5 = "5. Đường về bơm";
@@ -337,7 +339,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 so.ThemBuoc(n6, "So cột áp hai đường", "PB = max(đường đầu phun; đường họng), mỗi đường = P_ĐP + P_DĐ + P_CB + Z − P_H, P_CB lấy theo tổn thất dọc đường của chính nó", "P_ĐP: P1 | P_VT; MPa",
                     kq.ThayPBHai, "PB = " + V(kq.PB, 4) + " MPa — " + duong + " quyết định (số của đường này ở các bước dưới)", "", "[KBT:41]; " + T + "B.3.9, B.3.13");
             double zDp = dv.ZBom + kq.Z * TriSoTl.M_MPA;   // = cao độ điểm quyết định GiaiMang dùng cho Z (đầu chủ đạo: tấm phun; họng: van tủ c*)
-            double zNg = m != null && m.NutNguon >= 0 ? m.Nut[m.NutNguon].Z : m != null && m.NutNguonHong.Count > 0 ? m.Nut[m.NutNguonHong[0]].Z : double.NaN;
+            double zNg = ZNguon(m);
             double pDp = hong ? kq.PVT : kq.P1;
             // đồng nhất thức GiaiMang (PB = P_J + P_CB + (z_nguồn − z_B)/100 − P_H, kiểm ≤ 1e-9) ⇒ P_DĐ1 + P_DĐ2 = P_J − P_ĐP − (z_ĐP − z_nguồn)/100
             so.ThemBuoc(n6, "Tổn thất dọc đường", "P_DĐ1 + P_DĐ2 = P_J − P_ĐP − (z_ĐP − z_nguồn)/100 (chuỗi kiểm soát; P_DĐ1 ngang gồm Σ ΔP_Bi về bơm, P_DĐ2 đứng)", "P MPa; z m",
@@ -475,8 +477,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     !thieu && !thua, true, "½ Q: quy ước người dùng chốt 18/12 [KBT:22]; ngưỡng: quy ước plugin");
                 if (kq.LoiMang != "") k19.Muc = MucDat.ThongTin;
             }
+            double dung = ZNguon(m) - dv.ZBom;
+            so.ThemKiem("K22 Đường ống từ cụm van về bơm", "đã nhập chiều dài, đường kính", dv.VeBom.Count > 0 ? OngVeBom(dv)
+                : "chưa nhập: P_bơm CHƯA gồm tổn thất đoạn này" + (dung > 0.5 ? " (ít nhất " + G(dung, 2) + " m ống đứng)" : "") + "; nhập ở thẻ Về bơm rồi Tính lại", dv.VeBom.Count > 0, true, T + "B.1.9 gạch 7, B.3.10");
             List<string> kc = VungTinh.KiemKhoangCach(m, kq.DauHoatDong, dv.LMax);
             so.ThemKiem("K13 Khoảng cách giữa các đầu", "≤ L_max = " + G(dv.LMax, 1) + " m và ≥ 1,5 m", kc.Count == 0 ? "đạt" : string.Join("; ", kc.ToArray()), kc.Count == 0, false, T + "Bảng 1, 5.2.22");
+        }
+
+        static string OngVeBom(DauVaoMang dv)
+        {
+            return "ΣL = " + G(dv.VeBom.Sum(delegate(DoanVeBom v) { return v.L; }), 2) + " m; DN" + string.Join(", DN", dv.VeBom.Select(delegate(DoanVeBom v) { return v.Dn.ToString(); }).Distinct().ToArray());
         }
 
         // vùng gồm mọi đầu phun nối nguồn của tầng đầu chủ đạo (cùng điều kiện "H.Count ≥ soUvTang" của GiaiMang.GiaiMotTu)
@@ -547,6 +557,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Hang(r, "Lưu lượng bơm yêu cầu", "QB", V(kq.Qbom, 3), "l/s", (kq.Qbom - dv.QNgoai - (h != null ? h.QThem : 0) > Math.Max((kq.ChiHong ? 0 : kq.Qct) + kq.QVT, (kq.ChiHong ? 0 : kq.Qyc) + qhMin) + 1e-6 ? "Phương án vùng tính khác cần lưu lượng lớn hơn (xem ghi chú)" : "Trị số lớn hơn của Qtt, QBmin") + (h != null && h.QThem > 0 ? ", cộng " + G(h.QThem, 2) + " l/s (H.2.3)" : "") + (dv.QNgoai > 0 ? ", cộng Qnn" : ""));
             Hang(r, hong ? "Áp suất ở van họng (lăng + cuộn vòi)" : "Áp suất tại đầu phun chủ đạo", hong ? "P_LP + P_HR" : "P1", V(hong ? kq.PVT : kq.P1, 4), "MPa", hong ? H + "Bảng H.7; TCVN 4513:1988 6.19" : T + "B.2.2");
             Hang(r, "Tổn thất dọc đường", "P_DĐ", V(kq.PDD1 + kq.PDD2, 4), "MPa", T + "B.3.10");
+            Hang(r, "Đường ống từ cụm van về bơm", "", dv.VeBom.Count > 0 ? OngVeBom(dv) : "chưa nhập", "", dv.VeBom.Count > 0 ? "Đã gồm trong P_DĐ; " + T + "B.1.9" : "P_DĐ CHƯA gồm đoạn này (" + T + "B.1.9)");
             Hang(r, "Tổn thất cục bộ" + (dv.CucBoChiTiet ? "" : " = 20 % tổn thất dọc đường"), "P_CB", V(kq.PCB, 4), "MPa", T + (dv.CucBoChiTiet ? "B.3.12" : "B.3.13"));
             Hang(r, "Chênh cao " + (hong ? "van họng" : "đầu phun") + " với trục bơm", "Z", V(kq.Z, 4), "MPa", T + "B.3.9");
             if (Math.Abs(kq.PH) > 1e-9) Hang(r, "Áp suất ở cửa vào của bơm", "P_H", V(kq.PH, 4), "MPa", T + "B.3.9");
