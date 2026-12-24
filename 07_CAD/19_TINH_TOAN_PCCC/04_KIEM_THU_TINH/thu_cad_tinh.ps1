@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p,mau', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -387,8 +387,8 @@ $d17 = Chay 'mau' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac'
     'PCCC_MAUSODO', 'Goc', 'Tatca', 'Co'))
 $m = Dong $d17 'MAUSODO'; $q = Dong $d17 'QUET'; $sb = Dong $d17 'SODOBOM'; $km = DongThu $d17 'MAU'
 if ($m.Count -eq 6 -and $q.Count -eq 3 -and $sb.Count -eq 2 -and $km.Count -eq 2) {
-  Kiem ($m[0] -match 'block=VAN_GIAM_SAT ti_le=0\.009500 goc=0\.00 doi_tuong=1 bo=0 tu=ZZ_VAN$') "MAU thay block: co 500 mm ve 4,75 mm" $m[0]
-  Kiem ($m[1] -match 'layer=ONG_CHINH mau=4 day=50 doi_ten=1 kieu=Continuous ten=PCCC_ONG_DN50$') "MAU thay layer: ten, mau, be day" $m[1]
+  Kiem ($m[0] -match 'block=VAN_GIAM_SAT ti_le=0\.009500 goc=0\.00 doi_tuong=1 bo=0 tu=ZZ_VAN(Regenerating model\.)?$') "MAU thay block: co 500 mm ve 4,75 mm" $m[0]
+  Kiem ($m[1] -match 'layer=ONG_CHINH mau=4 day=50 doi_ten=1 kieu=Continuous ten=PCCC_ONG_DN50(Regenerating model\.)?$') "MAU thay layer: ten, mau, be day" $m[1]
   Kiem ([int](Truong $km[0] 'chen') -gt 0 -and (Truong $km[0] 'ruot') -eq '1' -and (Truong $km[0] 'rong') -eq '4.7500' -and [int](Truong $km[0] 'layer_moi') -gt 0 -and (Truong $km[0] 'layer_goc') -eq '0' -and $km[0] -match 'thay=\[VAN_GIAM_SAT\]') "MAU so do bom ve bang block, layer da thay; chi mot ky hieu khac goc" $km[0]
   Kiem ($q[2] -eq $q[1]) "MAU quet lai: net so do tren layer ong cua nguoi dung khong thanh ong" "$($q[1]) / $($q[2])"
   Kiem ([int](Truong $km[1] 'ruot') -gt 5 -and (Truong $km[1] 'layer_moi') -eq '0' -and [int](Truong $km[1] 'layer_goc') -gt 0 -and $km[1] -match 'thay=\[\]') "MAU tra ve goc: hinh, layer goc" $km[1]
@@ -400,6 +400,23 @@ $d18 = Chay 'mau2' (@('THU_TT_DUNG', 'A', 'PCCC_TT_THUYLUC') + $moi1 + @('DaGiac
 $km = DongThu $d18 'MAU'
 Kiem ($km.Count -eq 1 -and [int](Truong $km[0] 'ruot') -gt 5 -and [int](Truong $km[0] 'layer_goc') -gt 0 -and (Get-Content "$T\mau\MAU_SO_DO.dwg") -eq 'hong') "MAU file mau hong: van ve bang hinh goc, khong ghi de" ($km -join '; ')
 $env:TKPCCC_MAU_SD = "$T\mau_goc"
+}
+# ===== SD: mot lan goi ra ca hai so do: PCCC_TT_SDNL (mai theo keo), spec so_do_chua_chay (giat cap, ve lai dung cho cu), lai PCCC_TT_SDNL (ong phang) =====
+if (Can 'sd') {
+$cuTs = $env:TKPCCC_TT_THAMSO; $env:TKPCCC_TT_THAMSO = ''
+[IO.File]::WriteAllText("$T\sd.json", '{"ops":[{"op":"so_do_chua_chay","cao_ong":4,"mai":"cap","z_noc":6,"buoc":4,"nhom":"2"}]}')
+[IO.File]::WriteAllText("$T\sd_loi.json", '{"ops":[{"op":"so_do_chua_chay","mai":"keo"}]}')
+$d19 = Chay 'sd' (@('THU_TT_DUNG', 'A', 'PCCC_TT_SDNL', '', '', '4', 'Khong', 'Keo', '', '5.5', '2', '', 'PCCC_TT_MAI', 'Hien', 'PCCC_SPEC', "$T\sd.json", 'THU_TT_DUNG', 'KIEMSODO',
+  'PCCC_SPEC', "$T\sd_loi.json", 'PCCC_TT_SDNL', '', '', '', '', 'Phang', '', 'PCCC_TT_MAI', 'An'))
+$env:TKPCCC_TT_THAMSO = $cuTs
+$s = Dong $d19 'SDNL'; $m = Dong $d19 'MAI'; $sb = Dong $d19 'SODOBOM'; $sk = Dong $d19 'SODO'
+if ($s.Count -eq 3 -and $m.Count -eq 2 -and $sb.Count -eq 3 -and $sk.Count -eq 3) {
+  Kiem (@($s | Where-Object { (Truong $_ 'dau') -ne '48' -or (Truong $_ 'tinh') -ne '1' -or [int](Truong $_ 've') -le 100 }).Count -eq 0) "SD ba lan deu quet du 48 dau, tinh duoc, ve hai so do" ($s -join ' / ')
+  Kiem ((Truong $s[0] 'tai') -eq (Truong $s[1] 'tai') -and (Truong $s[1] 'tai') -eq (Truong $s[2] 'tai') -and [int](Truong $sk[1] 'xoa') -gt 0 -and [int](Truong $sb[2] 'xoa') -gt 0) "SD ve lai dung cho cu, thay hinh cu" ($s -join ' / ')
+  Kiem ([double](Truong $s[1] 'ong') -gt [double](Truong $s[2] 'ong')) "SD mai giat cap dai ong hon ong phang" ($s -join ' / ')
+  Kiem ([int](Truong $m[0] 'hien') -gt 40 -and [int](Truong $m[1] 'an') -eq [int](Truong $m[0] 'hien')) "SD hien, an chu cao do" ($m -join ' / ')
+  Kiem (($d19 -join ' ') -match 'cao_ong') "SD spec thieu cao_ong: bao loi" ''
+} else { Kiem $false "SD" "SDNL $($s.Count), MAI $($m.Count), SODOBOM $($sb.Count), SODO $($sk.Count) (mong 3, 2, 3, 3)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

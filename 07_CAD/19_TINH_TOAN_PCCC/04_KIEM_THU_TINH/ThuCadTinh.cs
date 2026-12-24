@@ -232,6 +232,12 @@ namespace TKPCCC.ThuTinh
                 tr.Commit();
             }
             List<string> thay = new List<string>(KyHieuSd.Thay.Keys);
+            foreach (string k in thay)
+            {
+                KhoiSd a = KyHieuSd.Goc[k], b = KyHieuSd.Thay[k]; ed.WriteMessage("\n[THU] KHAC " + k + " net=" + a.Net.Count + "/" + b.Net.Count + " chu=" + a.Chu.Count + "/" + b.Chu.Count);
+                foreach (KhoiSd c in new KhoiSd[] { a, b })
+                    foreach (NetPhang n in c.Net) { string d = ""; foreach (double[] p in n.Dinh) d += p[0].ToString("R", CultureInfo.InvariantCulture) + "," + p[1].ToString("R", CultureInfo.InvariantCulture) + "," + p[2].ToString("R", CultureInfo.InvariantCulture) + " "; ed.WriteMessage("\n[THU] KHAC   " + (c == a ? "goc " : "doc ") + n.Kin + " " + n.To + " " + n.Day + " | " + d); }
+            }
             ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] MAU chen={0} ruot={1} rong={2:F4} layer_moi={3} layer_goc={4} thay=[{5}]", chen, ruot, rong, moi, goc, string.Join(",", thay.ToArray())));
         }
 
