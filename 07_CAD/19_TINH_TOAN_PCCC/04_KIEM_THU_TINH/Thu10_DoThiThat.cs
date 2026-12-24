@@ -9,7 +9,7 @@ public class Thu10_DoThiThat
 {
     public static void Chay(ThuKiem k)
     {
-        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); TrucDung(k); HaiTo(k); Nguon(k);
+        ChuDn(k); LanDn(k); LayerVaChu(k); NoiHo(k); OngVuot(k); TrucDung(k); HaiTo(k); Nguon(k); NguonChu(k); TangRoi(k);
     }
 
     class B
@@ -100,6 +100,18 @@ public class Thu10_DoThiThat
         k.Dung("DT nhánh không chữ ⇒ cỡ đa số cùng chữ ký nét", Dn(m, 15, 2) == 50 && Co(m, "cùng kiểu nét"), Dn(m, 15, 2) + " " + Cb(m));
         b.dq.Chu[b.dq.Chu.Count - 1].Chu = "DN32"; m = b.Mang();
         k.Dung("DT không có đa số tuyệt đối ⇒ thiếu DN, không đoán", Dn(m, 15, 2) == 0, Dn(m, 15, 2).ToString());
+        // ống chính một polyline hai cạnh DN100, giữa hai chỗ rẽ có chữ DN50 của nhánh đặt sát hơn ống chính
+        b = new B(); b.Ong(0, 0, 0, 20, 0, 0, "v").Khoa = "P#0"; b.Ong(0, 20, 0, 20, 20, 0, "v").Khoa = "P#1"; foreach (int x in new int[] { 6, 12 }) { b.Ong(0, x, 0, x, 4, 25, "n"); b.Dau(x, 4); } b.Ong(0, 20, 4, 24, 4, 25, "n"); b.Dau(24, 4);
+        b.Chu(3, 0.3, 0, 100); b.Chu(9, 0.3, 0, 50); b.Chu(20.3, 15, DOC, 100); m = b.Mang();
+        k.Dung("DT chữ nhỏ kẹp giữa hai quãng lớn trên một polyline ⇒ bỏ chữ, báo có toạ độ", Dn(m, 3, 0) == 100 && Dn(m, 9, 0) == 100 && Dn(m, 16, 0) == 100 && Dn(m, 20, 2) == 100 && Co(m, "DN50 (9; 0,3)"), Dn(m, 9, 0) + "/" + Dn(m, 16, 0) + " " + Cb(m));
+        b.dq.Chu[1].Chu = "DN80"; m = b.Mang();
+        k.Dung("DT quãng giữa nhỏ hơn một cấp ⇒ theo chữ", Dn(m, 9, 0) == 80 && Dn(m, 3, 0) == 100, Dn(m, 9, 0).ToString());
+        b.dq.Chu[1].Chu = "DN50"; b.dq.Chu[2].Chu = "DN32"; m = b.Mang();
+        k.Dung("DT cỡ nhỏ dần theo dòng chảy ⇒ theo chữ", Dn(m, 9, 0) == 50 && Dn(m, 20, 15) == 32, Dn(m, 9, 0) + "/" + Dn(m, 20, 15));
+        // quãng thiếu cỡ: cạnh cùng polyline (xa, có chữ) trước, ống khác cùng nét đâm thẳng vào (gần, có chữ) sau
+        b = new B(); b.Ong(0, 0, 0, 20, 0, 0, "v").Khoa = "P#0"; b.Ong(0, 20, 0, 20, 20, 0, "v").Khoa = "P#1"; b.Ong(0, 20, 0, 24, 0, 0, "v"); foreach (int x in new int[] { 4, 8, 12, 16 }) { b.Ong(0, x, 0, x, 4, 25, "n"); b.Dau(x, 4); }
+        b.Chu(20.3, 15, DOC, 100); b.Chu(22, 0.3, 0, 50); m = b.Mang();
+        k.Dung("DT quãng thiếu cỡ lấy cỡ cạnh cùng polyline trước", Dn(m, 2, 0) == 100 && Dn(m, 18, 0) == 100 && Dn(m, 22, 0) == 50, Dn(m, 2, 0) + "/" + Dn(m, 18, 0) + "/" + Dn(m, 22, 0));
     }
 
     static void LayerVaChu(ThuKiem k)
@@ -128,6 +140,28 @@ public class Thu10_DoThiThat
         k.Dung("DT đứt 0,3 m thẳng hàng + hụt 0,15 m tới thân ống ⇒ nối, báo 2 chỗ có toạ độ", SoTp(m, LoaiNut.DauPhun) == 1 && Co(m, "Tự nối 2 chỗ") && Co(m, "(7,85; 0)"), Cb(m));
         b = new B(); b.Ong(0, 0, 4, 0, 50); b.Ong(4.6, 0, 8, 0, 50); b.Ong(0, 3, 4, 3, 50); b.Ong(4.3, 3.1, 8, 3.1, 50); b.Ong(4.3, 6, 4.3, 9, 50); b.Ong(0, 6, 4, 6, 50); b.Dau(8, 0); m = b.Mang();
         k.Dung("DT đứt 0,6 m / lệch ngang 0,1 m / vuông góc không chạm ⇒ không tự nối", !Co(m, "Tự nối") && m.Doan.Count == 6, m.Doan.Count + " " + Cb(m));
+    }
+
+    static void OngVuot(ThuKiem k)
+    {
+        // nhánh DN25 cấp từ ống chính x = 0, đi ngang trên hai ống cấp DN80 x = 1; 1,25 ⇒ chỉ nối ở đầu mút
+        B b = new B(); b.Ong(0, -5, 0, 5, 80); b.Ong(1, -5, 1, 5, 80); b.Ong(1.25, -5, 1.25, 5, 80); b.Ong(0, 5, 1.25, 5, 80); DoanTho n = b.Ong(4, 0, 0, 0, 25); b.Dau(4, 0); b.dq.Nguon = new double[] { 1, -5, 0 };
+        MangOng m = b.Mang();
+        k.Dung("DT nhánh nhỏ đã cấp từ đầu mút vượt ống lớn ⇒ không nối tại chỗ cắt, một dòng báo", !m.Nut.Exists(delegate(NutMang p) { return p.Y == 0 && p.X > 0.5 && p.X < 2; }) && m.Nut.Exists(delegate(NutMang p) { return p.X == 0 && p.Y == 0 && p.Ke.Count == 3; })
+            && SoTp(m, LoaiNut.DauPhun) == 1 && m.CanhBao.FindAll(delegate(string c) { return c.Contains("vượt qua ống lớn"); }).Count == 1 && Co(m, "(1; 0), (1,25; 0)"), Cb(m));
+        n.X2 = -0.5; m = b.Mang();      // đầu mút không nằm trên ống lớn nào ⇒ nối mọi chỗ cắt như cũ
+        k.Dung("DT nhánh cắt ngang, chưa có chỗ cấp ở đầu mút ⇒ vẫn nối", m.Nut.FindAll(delegate(NutMang p) { return p.Y == 0 && p.Ke.Count == 4; }).Count == 3 && !Co(m, "vượt qua"), Cb(m));
+        n.X2 = 0; n.Dn = 65; m = b.Mang();
+        k.Dung("DT hai ống lệch một cấp cỡ ⇒ vẫn nối tại chỗ cắt", m.Nut.FindAll(delegate(NutMang p) { return p.Y == 0 && p.Ke.Count == 4; }).Count == 2, Cb(m));
+        // nhánh gấp khúc: cạnh kia của cùng nét chạm ống chính
+        b = new B(); b.Ong(0, -5, 0, 5, 80); b.Ong(0, 3, 9, 3, 80); n = b.Ong(0, 0, 4, 0, 25); n.Khoa = "P#0"; n = b.Ong(4, 0, 4, 6, 25); n.Khoa = "P#1"; b.Dau(4, 6); b.dq.Nguon = new double[] { 0, -5, 0 }; m = b.Mang();
+        k.Dung("DT nhánh gấp khúc đã cấp ở cạnh trước ⇒ không nối chỗ vượt", !m.Nut.Exists(delegate(NutMang p) { return p.X == 4 && p.Y == 3; }) && SoTp(m, LoaiNut.DauPhun) == 1, Cb(m));
+        // nhánh DN25 vẽ đè lên một quãng ống chính DN100 (tờ họng chồng lên tờ sprinkler), nhánh vẽ trước hay sau đều vậy
+        foreach (bool truoc in new bool[] { true, false })
+        {
+            b = new B(); if (!truoc) b.Ong(0, 0, 10, 0, 100); b.Ong(4, 0.02, 6, 0.02, 25); if (truoc) b.Ong(0, 0, 10, 0, 100); b.Ong(4, 0.02, 4, 3, 25); b.Ong(6, 0.02, 6, 3, 25); b.Dau(4, 3); b.Dau(6, 3); m = b.Mang();
+            k.Dung("DT ống nhỏ vẽ đè ống lớn ⇒ giữ ống lớn" + (truoc ? "" : " (vẽ sau)"), m.Doan.Count == 5 && m.Doan.FindAll(delegate(DoanMang d) { return d.Dn == 100; }).Count == 3 && Co(m, "vẽ chồng"), Dn(m, 5, 0.02) + " " + Cb(m));
+        }
     }
 
     static string So(double x) { return Math.Round(x, 2).ToString(System.Globalization.CultureInfo.InvariantCulture); }
@@ -182,6 +216,12 @@ public class Thu10_DoThiThat
         // tờ 2 vẽ lại ống tờ 1 (lệch 0) và còn một ống riêng đi song song cách 0,33 m ⇒ ống riêng giữ nguyên
         B c = new B(0, 0); c.Ong(0, 0, 0, 20, 0, 80, "a"); c.Dau(20, 0); c.Ong(1, 0, 0, 20, 0, 80, "a"); c.Ong(1, 0, 0.33, 20, 0.33, 125, "b"); MangOng mc = c.Mang();
         k.Dung("DT ống riêng của tờ 2 chạy sát ống tờ 1 ⇒ không gộp", Dn(mc, 10, 0.33) == 125 && Dn(mc, 10, 0) == 80, Dn(mc, 10, 0.33) + " " + Cb(mc));
+        // ống chính DN100 của tờ họng chạy sát nhánh DN25 tờ sprinkler: khác cỡ xa ⇒ không phải ống vẽ lại
+        c = new B(0, 0); c.Ong(0, 0, 0, 5, 0, 80, "a"); c.Ong(0, 5, 0, 5, 4, 25, "n"); c.Dau(5, 4); c.Ong(1, 0, 0, 5, 0, 80, "a"); c.Ong(1, 5.02, 0, 5.02, 9, 100, "h"); c.Tu(1, 5, 9); mc = c.Mang();
+        k.Dung("DT ống họng lớn đè nhánh nhỏ tờ kia ⇒ giữ ống lớn", SoTp(mc, LoaiNut.Hong) == 1 && SoTp(mc, LoaiNut.DauPhun) == 1 && !mc.Doan.Exists(delegate(DoanMang d) { return d.Dn == 25 && d.L > 0.1; }), Cb(mc));
+        // vòng họng rẽ ra từ giữa ống chính của tờ họng, vẽ lại ống tờ sprinkler nhưng dài hơn 0,4 m ở phía chỗ rẽ ⇒ chỗ rẽ vẫn nối
+        c = new B(0, 0); c.Ong(0, 0.4, 0, 9, 0, 80, "a"); c.Ong(0, 9, 0, 9, 4, 25, "n"); c.Dau(9, 4); c.Ong(1, 0, 0, 9, 0, 80, "a"); c.Ong(1, 0, -5, 0, 5, 80, "h"); c.Tu(1, 0, 5.5); mc = c.Mang();
+        k.Dung("DT ống vẽ lại dài hơn ≤ 0,45 m mà rẽ từ ống khác ⇒ giữ mẩu nối", SoTp(mc, LoaiNut.Hong) == 1 && SoTp(mc, LoaiNut.DauPhun) == 1 && mc.NutNguonHong.Count == 0, SoTp(mc, LoaiNut.Hong) + "/" + SoTp(mc, LoaiNut.DauPhun) + " " + Cb(mc));
         b.dq.Tang[1].CaoSan = 6; m = b.Mang();
         k.Dung("DT khác cao sàn ⇒ hai tầng riêng", SoTp(m, LoaiNut.Hong) == 0 && !Co(m, "coi là một tầng"), Cb(m));
     }
@@ -211,5 +251,58 @@ public class Thu10_DoThiThat
         // vòng kín, mọi đầu ống đều là đầu phun; có mẩu ống rời không đầu phun
         b = new B(); b.Ong(0, 0, 10, 0, 100); b.Ong(10, 0, 10, 10, 100); b.Ong(10, 10, 0, 10, 100); b.Ong(0, 10, 0, 0, 100); b.Ong(5, 0, 5, 4, 25); b.Dau(5, 4); b.Ong(30, 0, 35, 0, 150); m = b.Mang();
         k.Dung("DT mạng kín ⇒ không nguồn, báo mạng kín + nút Nguồn", m.NutNguon < 0 && Co(m, "mạng kín") && Co(m, "Nguồn…"), m.NutNguon + " " + Cb(m));
+    }
+
+    static void Cau(B b, string loai, int tang, double x, double y) { ChuTho c = new ChuTho(); c.Loai = loai; c.Tang = tang; c.X = x; c.Y = y; b.dq.Chu.Add(c); }
+    static List<double> XNguon(MangOng m)     // x của nút nguồn và các nguồn thêm, tăng dần
+    {
+        List<double> r = new List<double>(); if (m.NutNguon < 0) return r; r.Add(Math.Round(m.Nut[m.NutNguon].X, 2));
+        foreach (DoanMang d in m.Doan) if (d.Khoa == MangOng.KHOA_NGUON_AO) r.Add(Math.Round(m.Nut[d.Khac(m.NutNguon)].X, 2));
+        r.Sort(); return r;
+    }
+
+    static void NguonChu(ThuKiem k)
+    {
+        // hai ống từ bơm song song ở cuối ống chính, đầu kia là họng tiếp nước
+        Func<double, B> hai = delegate(double y2) { B c = HaiTruc(0); c.Ong(20, 0, 20, 3, 80); c.Ong(19.7, 0, 19.7, y2, 80); return c; };
+        B b = hai(2.8); MangOng m = b.Mang();
+        k.Dung("DT ba đầu hở như nhau, không có chữ ⇒ một nguồn, báo chọn lại", XNguon(m).Count == 1 && Co(m, "như nhau"), Cb(m));
+        Cau(b, "tiep_nuoc", 0, -2, 0.5); m = b.Mang(); List<double> x = XNguon(m);
+        k.Dung("DT loại họng tiếp nước ⇒ hai ống từ bơm sát nhau là hai nguồn, một câu báo", x.Count == 2 && x[0] == 19.7 && x[1] == 20 && m.CanhBao.FindAll(delegate(string c) { return c.Contains("hai trục cấp"); }).Count == 1 && Co(m, "tiếp nước") && !Co(m, "như nhau để"), Cb(m));
+        b = hai(-2.8); Cau(b, "tiep_nuoc", 0, -2, 0.5); m = b.Mang();
+        k.Dung("DT hai đầu hở sát nhau mà ngược hướng ⇒ vẫn một nguồn, báo chọn lại", XNguon(m).Count == 1 && Co(m, "như nhau"), Cb(m));
+        b = HaiTruc(0); Cau(b, "bom", 0, 26, 1); m = b.Mang(); x = XNguon(m);
+        k.Dung("DT đầu hở gần chữ bơm ⇒ nguồn, không hỏi lại", x.Count == 1 && x[0] == 20 && !Co(m, "như nhau"), Cb(m));
+        b.dq.Chu[0].X = 35; m = b.Mang();
+        k.Dung("DT chữ bơm cách > 10 m ⇒ không dùng", Co(m, "như nhau"), Cb(m));
+        // chỉ còn đầu của họng tiếp nước: vẫn tính được, có báo
+        b = new B(); b.Ong(0, 0, 20, 0, 80); b.Dau(20, 0); b.Ong(10, 0, 10, 4, 25); b.Dau(10, 4); Cau(b, "tiep_nuoc", 0, -1, 0); m = b.Mang(); x = XNguon(m);
+        k.Dung("DT chỉ có đầu hở của họng tiếp nước ⇒ tạm lấy, có báo", x.Count == 1 && x[0] == 0 && Co(m, "họng tiếp nước") && Co(m, "tạm lấy"), Cb(m));
+        // cỡ đọc từ câu "Trục đứng DN…" thắng cỡ ống nối
+        b = new B(0, 4); foreach (int t in new int[] { 0, 1 }) { b.Ong(t, 0, 0, 9, 0, 100, "a"); b.Ong(t, 5, 0, 5, 3, 25, "n"); b.Dau(t, 5, 3); b.Dung(t, 9, 0, 0.09); } b.dq.OngDung[1].Dn = 65; m = b.Mang();
+        DoanMang d = m.Doan.Find(delegate(DoanMang o) { return o.OngDung; });
+        k.Dung("DT ống đứng có cỡ từ chữ ⇒ DN theo chữ", d != null && d.Dn == 65 && d.NguonDn == "chu" && !Co(m, "đoán theo ống nối"), d == null ? "-" : d.Dn + d.NguonDn);
+    }
+
+    static void TangRoi(ThuKiem k)
+    {
+        Func<double, int, B> hai = delegate(double x0, int dn)
+        {
+            B c = new B(0, 4); c.Ong(0, 0, 0, 20, 0, 100, "a"); c.Ong(0, 10, 0, 10, 4, 25, "n"); c.Dau(0, 10, 4); c.Dau(0, 20, 0); c.dq.Nguon = new double[] { 0, 0, 0 };
+            c.Ong(1, x0, 1, 20, 1, 100, "a"); if (dn != 100) c.Ong(1, x0, 1, x0, 0, dn, "n"); c.Dau(1, 20, 1); foreach (int x in new int[] { 12, 16 }) { c.Ong(1, x, 1, x, 4, 25, "n"); c.Dau(1, x, 4); } return c;
+        };
+        B b = hai(1.5, 100); MangOng m = b.Mang(); DoanMang d = m.Doan.Find(delegate(DoanMang o) { return o.OngDung; });
+        k.Dung("DT tầng không có ống đứng, đầu hở cách nguồn ≤ 3 m ⇒ tự nối + báo", d != null && d.Dn == 100 && Math.Abs(d.L - 4 - Kc(0, 0, 1.5, 1)) < 1e-9 && SoTp(m, LoaiNut.DauPhun) == 5 && m.SoThanhPhanRoi == 0 && Co(m, "tự nối"), Cb(m));
+        b.Tu(1, 18, 1.2); m = b.Mang();
+        k.Dung("DT tầng đó có cả tủ họng ⇒ vẫn nối, không thành mạch họng riêng", SoTp(m, LoaiNut.DauPhun) == 5 && SoTp(m, LoaiNut.Hong) == 1 && m.NutNguonHong.Count == 0, Cb(m));
+        m = hai(6, 100).Mang();
+        k.Dung("DT đầu hở cách nguồn > 3 m ⇒ không nối, một câu nêu tầng", SoTp(m, LoaiNut.DauPhun) == 2 && Co(m, "Tầng 2: 3 đầu phun chưa có đường cấp") && !Co(m, "Phần mạng"), Cb(m));
+        m = hai(1.5, 25).Mang();
+        k.Dung("DT đầu hở là ống nhỏ hơn hẳn ống chính của tầng ⇒ không coi là đường cấp", SoTp(m, LoaiNut.DauPhun) == 2 && Co(m, "chưa có đường cấp"), Cb(m));
+        b = hai(1.5, 100); b.dq.Doan[2].X1 = 0.5; b.dq.Doan[2].X2 = 20; b.Dau(1, 0.5, 1); b.Dung(1, 2, 1, 0.09); b.dq.OngDung[0].Dn = 80; m = b.Mang(); d = m.Doan.Find(delegate(DoanMang o) { return o.OngDung; });
+        k.Dung("DT ký hiệu ống đứng chỉ có ở tầng trên, nằm giữa ống ⇒ nối tại ký hiệu, cỡ của ký hiệu", d != null && d.Dn == 80 && SoTp(m, LoaiNut.DauPhun) == 6 && Co(m, "tự nối") && !Co(m, "chưa nối tầng"), Cb(m));
+        // cụm rời cùng tầng: một dòng
+        b = hai(1.5, 100); for (int i = 0; i < 6; i++) { b.Ong(0, 40, 5 * i, 44, 5 * i, 25, "n"); b.Dau(0, 40, 5 * i); if (i < 5) b.Dau(0, 44, 5 * i); } m = b.Mang();
+        k.Dung("DT nhiều cụm rời ⇒ một dòng: tổng, số cụm, ≤ 4 cụm lớn nhất", m.CanhBao.FindAll(delegate(string c) { return c.Contains("Phần mạng không nối nguồn"); }).Count == 1 && Co(m, "11 đầu phun trong 6 cụm") && Co(m, "2 đầu (40; 0 Tầng 1)") && Co(m, "2 đầu (40; 15 Tầng 1)") && !Co(m, "(40; 20 Tầng 1)") && m.SoThanhPhanRoi == 6, Cb(m));
     }
 }
