@@ -27,6 +27,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         readonly string fileMd = CuaSoTinhToan.FileTriThuc(Hk.MA);
         KqHk kq;
         bool banVeKhac, daChuyenThe, dangNap;
+        List<ThamSo> daNap = new List<ThamSo>();     // các ô đang nằm trong luoi
 
         public TrangHutKhoi()
         {
@@ -155,8 +156,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 heChon.Items.Clear();
                 heChon.Items.AddRange(Lenh.TT_HkDsHe().ToArray());
-                heChon.Visible = heChon.Items.Count > 1;
-                heChon.SelectedItem = PhienHutKhoi.TenHe();             // hệ chưa lưu: để trống
+                string dang = PhienHutKhoi.Vung.Count == 0 ? null : PhienHutKhoi.TenHe(); // phiên trống: để trống, chọn hệ nào cũng mở được
+                heChon.Visible = heChon.Items.Count > 1 || (heChon.Items.Count == 1 && !heChon.Items[0].Equals(dang));
+                heChon.SelectedItem = dang;                             // hệ chưa lưu: để trống
                 luoiCt.Nap(Lenh.TT_HkCongTrinh());
                 gVung.Rows.Clear();
                 foreach (VungTd v in Lenh.TT_HkVungTd)
@@ -185,7 +187,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         void NapLuoi()
         {
             int dau = g.FirstDisplayedScrollingRowIndex;
-            luoi.Nap(PhienHutKhoi.DsHien());
+            luoi.Nap(daNap = PhienHutKhoi.DsHien());
             foreach (DataGridViewRow r in g.Rows) { DataGridViewComboBoxCell o = r.Cells[2] as DataGridViewComboBoxCell; if (o != null) o.DropDownWidth = 330; }
             if (dau > 0 && dau < g.Rows.Count) g.FirstDisplayedScrollingRowIndex = dau;   // đang sửa vùng 3 thì vẫn thấy vùng 3
         }
@@ -208,6 +210,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<string> d = new List<string>();
             foreach (Label l in soChinh) l.Text = "";
             if (!BanQuyen.ChoChay()) { kq = null; Muc("Chưa có bản quyền", NEN_LOI); cau.Text = "Bản quyền TKPCCC chưa hợp lệ: chạy PCCC_BANQUYEN."; luoiKq.Nap(null, null); return; }
+            List<ThamSo> oMoi = PhienHutKhoi.DsHien();
+            bool thay = oMoi.Count != daNap.Count || !oMoi.TrueForAll(daNap.Contains); // spec, lệnh gõ tay vừa thay ô lúc trang đang mở
+            if (thay) { NapLuoi(); NapTuDong(); }
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             banVeKhac = doc != null && !Lenh.TT_HkCungBanVe(doc);       // trước Tinh(): bản vẽ vừa lưu tên khác thì tên của phiên đổi theo
             if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienHutKhoi.BanVe + "): bấm " + N_QUET + " cho bản vẽ đang mở.");
@@ -239,6 +244,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kichBan.Length > 0) d.Add(kichBan + ".");
             if (kq.Tuyen != null) foreach (string s in kq.Tuyen.LuuY) d.Add("Tuyến: " + s + ".");
             foreach (string s in PhienHutKhoi.LuuY) d.Add("Lưu ý: " + s);
+            if (thay) d.Insert(0, "Một lượt chạy khác vừa thay số liệu: trang đã nạp lại. Số vừa gõ không còn trong bảng thì gõ lại.");
             cau.Text = d.Count == 0 ? "" : "• " + string.Join("\r\n• ", d.ToArray());
 
             NapKetQua();

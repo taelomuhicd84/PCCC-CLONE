@@ -130,6 +130,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public double X, Y, Goc;                                        // gốc block (nút của tim ống), m cục bộ; Goc rad, +X của block theo chiều khí
         public bool Lat;                                                // lật qua trục X của block (rẽ phải)
         public int Nut = -1;                                            // đoạn hoặc nút sinh ra khối, chỉ số trong TuyenHk.Nut
+        public double Giua;                                             // HK_ONG: từ gốc block tới giữa ĐOẠN tim, dọc +X, m; ống lùi quá miệng nên giữa block có thể nằm ở đoạn kề
         public Dictionary<string, double> So = new Dictionary<string, double>();        // tham số của block, mm
         public Dictionary<string, string> Chon = new Dictionary<string, string>();      // trạng thái nhìn thấy
         public List<List<double[]>> Net = new List<List<double[]>>();   // {x, y, bulge}, m cục bộ

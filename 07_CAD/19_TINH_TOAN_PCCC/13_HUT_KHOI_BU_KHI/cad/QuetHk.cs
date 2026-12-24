@@ -179,6 +179,38 @@ namespace TKPCCC
             return kq;
         }
 
+        /// Mảnh v nằm trong một lỗ của c và thông với c ở cạnh lỗ (nhánh vào giữa hành lang vòng) ⇒ các lỗ còn lại sau khi nhập v; không phải ⇒ null.
+        static List<TT_VungHk> TT_HkLapLo(NenKhoi n, TT_VungHk c, TT_VungHk v, double tol)
+        {
+            foreach (TT_VungHk l in c.Lo)
+            {
+                List<Point2d> nguoc = new List<Point2d>(l.D); nguoc.Reverse(); // ruột hành lang ở ngoài lỗ
+                List<List<Point2d>> bot = TT_HkChoThong(n, nguoc, v.D), con = new List<List<Point2d>> { l.D };
+                if (bot.Count == 0) continue;
+                bot.Add(v.D);
+                foreach (List<Point2d> x in bot)
+                {
+                    List<List<Point2d>> moi = new List<List<Point2d>>();
+                    foreach (List<Point2d> d in con)
+                    {
+                        List<List<Point2d>> h = BoolVung(d, x, BooleanOperationType.BoolSubtract, tol, new HashSet<List<Point2d>>());
+                        if (h == null) return null;
+                        moi.AddRange(h);
+                    }
+                    con = moi;
+                }
+                List<TT_VungHk> kq = c.Lo.FindAll(delegate(TT_VungHk x) { return x != l; });
+                kq.AddRange(v.Lo);
+                foreach (List<Point2d> d in con)
+                {
+                    TT_VungHk x = TT_HkVungMoi(BoThangHang(d, tol), n.M);
+                    if (x.A > 0.05) kq.Add(x);                          // m²: nhỏ hơn là vụn do hai cạnh lệch vài mm
+                }
+                return kq;
+            }
+            return null;
+        }
+
         /// Vùng vừa bấm (cuối ds) là mảnh khác của cùng một hành lang vòng ⇒ nhập vào vùng bấm trước. Bộ nhận vùng cắt hành lang vòng thành nhiều mảnh để rải
         /// đầu báo; để riêng thì mỗi mảnh ra một Q, cộng lại gấp mấy lần.
         static void TT_HkGop(Editor ed, List<TT_VungHk> ds, NenKhoi n)
@@ -190,28 +222,37 @@ namespace TKPCCC
             {
                 TT_VungHk c = ds[i];
                 List<List<Point2d>> thong = c.Bam ? TT_HkChoThong(n, c.D, v.D) : new List<List<Point2d>>();
-                if (thong.Count == 0) continue;
-                thong.Add(v.D);
-                List<Point2d> vien = c.D;
-                foreach (List<Point2d> x in thong)
-                {
-                    List<List<Point2d>> h = BoolVung(vien, x, BooleanOperationType.BoolUnite, tol, new HashSet<List<Point2d>>());
-                    vien = h == null || h.Count != 1 ? null : h[0];
-                    if (vien == null) break;
-                }
-                if (vien == null) continue;
                 TT_VungHk g = new TT_VungHk(); g.Bam = true;
-                g.Lo.AddRange(c.Lo); g.Lo.AddRange(v.Lo);
                 g.Manh.AddRange(c.Manh); g.Manh.AddRange(v.Manh); g.Manh.Add(c); g.Manh.Add(v);
-                foreach (List<Point2d> x in TT_HkTachLo(vien))
+                if (thong.Count == 0)
                 {
-                    TT_VungHk l = new TT_VungHk();
-                    l.D = BoThangHang(x, tol);
-                    if (DienTichDaGiac(l.D) < 0) l.D.Reverse();
-                    l.A = DienTichDaGiac(l.D) * n.M * n.M;
-                    g.Lo.Add(l);
+                    TT_VungHk vo = c; List<TT_VungHk> lo = c.Bam ? TT_HkLapLo(n, c, v, tol) : null;
+                    if (lo == null && c.Bam) { vo = v; lo = TT_HkLapLo(n, v, c, tol); }
+                    if (lo == null) continue;
+                    g.D = vo.D; g.A = vo.A; g.Lo = lo;
                 }
-                g.D = BoThangHang(vien, tol); g.A = DienTichDaGiac(g.D) * n.M * n.M;
+                else
+                {
+                    thong.Add(v.D);
+                    List<Point2d> vien = c.D;
+                    foreach (List<Point2d> x in thong)
+                    {
+                        List<List<Point2d>> h = BoolVung(vien, x, BooleanOperationType.BoolUnite, tol, new HashSet<List<Point2d>>());
+                        vien = h == null || h.Count != 1 ? null : h[0];
+                        if (vien == null) break;
+                    }
+                    if (vien == null) continue;
+                    g.Lo.AddRange(c.Lo); g.Lo.AddRange(v.Lo);
+                    foreach (List<Point2d> x in TT_HkTachLo(vien))
+                    {
+                        TT_VungHk l = new TT_VungHk();
+                        l.D = BoThangHang(x, tol);
+                        if (DienTichDaGiac(l.D) < 0) l.D.Reverse();
+                        l.A = DienTichDaGiac(l.D) * n.M * n.M;
+                        g.Lo.Add(l);
+                    }
+                    g.D = BoThangHang(vien, tol); g.A = DienTichDaGiac(g.D) * n.M * n.M;
+                }
                 ds[i] = g; ds.Remove(v); v = g;
                 ed.WriteMessage("\n[TKPCCC] Hai chỗ bấm là hai đoạn của một hành lang: gộp thành Vùng " + (i + 1) + ", " + SoVn.Viet(g.Con(), 2) + " m². Có màn ngăn khói ở giữa thì vẽ polyline kín cho từng phần rồi gõ C để chọn.");
             }
@@ -445,7 +486,7 @@ namespace TKPCCC
                         if (q == null) { khac++; continue; }
                         g.X = q[0]; g.Y = q[1]; g.Rong = rM; g.Cao = cM;
                         BlockReference br = e as BlockReference; int r, c;
-                        if (br != null && (xd.ContainsKey("khoi") || TenBlock(br, tr) == "HK_MIENG") && TT_HkCoKhoi(br, xd, out r, out c)) { g.Rong = r; g.Cao = c; }
+                        if (br != null && (xd.ContainsKey("khoi") || TenBlock(br, tr) == "HK_MIENG") && TT_HkCoKhoi(br, xd, m, out r, out c)) { g.Rong = r; g.Cao = c; }
                     }
                     tho.Mieng.Add(g);
                 }

@@ -81,6 +81,11 @@ public class Thu13_PhuKien
         d = Dung(Tinh(Tho(q20, new double[] { 0, 0, 10, -8 }, chinh, D(10, -8, 10, 0)), 6000), y);
         k.Dung("HK-PK tê nhánh bên phải thì lật", Vai(d, "HK_TE")[0].Lat, In(d));
         BatBien(k, "tê", te, 6000);
+        ThoHk satTe = Co(Tho(q20, new double[] { 0, 0, 5.5, 0, 6, 8 }, chinh, D(6, 8, 6, 0)), 3, 0, 0, 400, 300, 5.75, 0, 0, 500, 300, 6, 4, 90, 400, 300, 15, 0, 0, 600, 300);
+        KqHk kSat = Tinh(satTe, 6000);
+        KhoiHk oSat = Vai(Dung(kSat, new List<string>()), "HK_ONG").Find(x => Math.Abs(kSat.Tuyen.Nut[x.Nut].X - 5.5) < 1e-6);
+        k.Dung("HK-PK ống ngắn cạnh miệng: giữa block nằm ở đoạn kề, dấu giữa đoạn thì đúng", oSat != null && DoanKeo(kSat, satTe, oSat, oSat.So["Dai"] / 2000) != oSat.Nut && DoanKeo(kSat, satTe, oSat, oSat.Giua) == oSat.Nut, oSat == null ? "không thấy ống" : In(oSat));
+        BatBien(k, "miệng cách tê 0,5 m", satTe, 6000);
 
         ThoHk thap = Co(Tho(q20, new double[] { 0, 0, 10, 8, 10, -8 }, chinh, D(10, 8, 10, 0, 10, -8)), 5, 0, 0, 400, 300, 10, 4, 90, 300, 300, 10, -4, 90, 500, 300, 15, 0, 0, 800, 300);
         d = Dung(Tinh(thap, 9000), y);
@@ -131,6 +136,15 @@ public class Thu13_PhuKien
 
     // ---- bất biến ----
 
+    /// Quét lại sau khi kéo Rong của ống o thêm 100 mm, cỡ mới đặt cách gốc block doc (m): chỉ số đoạn nhận cỡ sửa tay, -1 = mất.
+    static int DoanKeo(KqHk kq, ThoHk t, KhoiHk o, double doc)
+    {
+        NutHk a = kq.Tuyen.Nut[o.Nut];
+        ThoHk r = new ThoHk { Quat = t.Quat, Ong = t.Ong, Mieng = t.Mieng };
+        r.Nhan.Add(new NhanHk { X = o.X + doc * Math.Cos(o.Goc), Y = o.Y + doc * Math.Sin(o.Goc), Goc = o.Goc, Rong = a.Rong + 100, Cao = a.Cao });
+        return DungTuyenHk.Dung(r, null).Nut.FindIndex(x => x.CoTay);
+    }
+
     static void BatBien(ThuKiem k, string ten, ThoHk t, double q)
     {
         List<string> y = new List<string>();
@@ -139,6 +153,10 @@ public class Thu13_PhuKien
         List<string> hong = new List<string>();
         for (int i = 1; i < kq.Tuyen.Nut.Count; i++) { string s = PhuDoan(kq.Tuyen, d, i); if (s != "") hong.Add(s); }
         k.Dung("HK-PK " + ten + ": ống + chân + côn phủ kín từng đoạn, không chồng", hong.Count == 0, string.Join("; ", hong.ToArray()) + " / " + In(d));
+
+        List<string> lac = new List<string>();
+        foreach (KhoiHk o in Vai(d, "HK_ONG")) { int i = DoanKeo(kq, t, o, o.Giua); if (i != o.Nut) lac.Add(In(o) + " rơi vào đoạn " + i); }
+        k.Dung("HK-PK " + ten + ": kéo rộng ống nào thì đúng đoạn đó đổi cỡ", lac.Count == 0, string.Join(" | ", lac.ToArray()));
 
         // so với bảng cột áp, tuyến bất lợi nhất; phụ kiện mẫu không khớp thì bảng vẫn tính nên trừ ra
         List<NutHk> nut = kq.Tuyen.Nut;

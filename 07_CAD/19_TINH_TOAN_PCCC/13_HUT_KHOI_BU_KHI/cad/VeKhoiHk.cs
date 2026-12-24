@@ -1,5 +1,5 @@
 // Phép tính 13 hút khói — vẽ ống, phụ kiện, van bằng block từ tim ống (phần phụ, xoá và vẽ lại mỗi lần); chỉnh cỡ, hướng quạt; đọc lại block ống, miệng, quạt. C# 5.
-// Dấu của khối phần phụ: hkphu = tên hệ, khoi = vai trò, nut = đoạn hoặc nút, co = cỡ ống lúc vẽ (HK_ONG). Miệng, quạt mang hk như cũ, thêm khoi, co.
+// Dấu của khối phần phụ: hkphu = tên hệ, khoi = vai trò, nut = đoạn hoặc nút, co = cỡ ống lúc vẽ, tim = khoảng tới giữa đoạn (HK_ONG). Miệng, quạt mang hk như cũ, thêm khoi, co.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -42,7 +42,7 @@ namespace TKPCCC
                     TT_HkThem(db, tr, pl, Hk.LOP_ONG, dau);
                 }
                 if (k.VaiTro == "") continue;
-                if (k.VaiTro == "HK_ONG") dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao);
+                if (k.VaiTro == "HK_ONG") { dau["co"] = Hk.VietCo(kq.Tuyen.Nut[k.Nut].Rong, kq.Tuyen.Nut[k.Nut].Cao); dau["tim"] = SoVn.Inv(k.Giua, 3); }
                 TT_HkChen(db, tr, k, TT_HkRa(k.X, k.Y, m), k.VaiTro == "HK_VAN" ? Hk.LOP_VAN : Hk.LOP_ONG, dau);
             }
             if (quat != null) TT_HkChinhThietBi(db, tr, ten, quat, m);
@@ -64,17 +64,17 @@ namespace TKPCCC
                 {
                     k = new KhoiHk(); k.VaiTro = "HK_MIENG"; k.Goc = br.Rotation;
                     int r, c;
-                    if (!TT_HkCoKhoi(br, xd, out r, out c)) continue;
+                    if (!TT_HkCoKhoi(br, xd, m, out r, out c)) continue;
                     k.So["Rong"] = r; k.So["Cao"] = c;
                 }
                 if (block[k.VaiTro].IsNull) continue;
+                double[] p = TT_HkTamKhoi(tr, e, xd, m);                // trước khi xoay: gốc block người dùng có thể nằm ngoài tâm hình
                 if (br != null && block[k.VaiTro] == (br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord))
                 {
                     if (!laQuat) continue;
                     br.Rotation = k.Goc;
                     if (TT_HkDatSo(br, k.So, k.Chon)) continue;
                 }
-                double[] p = TT_HkTamKhoi(tr, e, xd, m);
                 if (p == null) continue;
                 xd["co"] = Hk.VietCo((int)k.So["Rong"], (int)k.So["Cao"]);
                 e.Erase();
@@ -95,25 +95,32 @@ namespace TKPCCC
             return new double[] { p.X * m, p.Y * m };
         }
 
-        /// Cỡ miệng: tham số Rong, Cao của block, không có thì cỡ lúc vẽ.
-        static bool TT_HkCoKhoi(BlockReference br, Dictionary<string, string> xd, out int rong, out int cao)
+        /// Cỡ miệng: tham số Rong, Cao của block, không có (hoặc block đã co giãn cho khít) thì cỡ lúc vẽ nhân mức người dùng SCALE từ lúc đó.
+        static bool TT_HkCoKhoi(BlockReference br, Dictionary<string, string> xd, double m, out int rong, out int cao)
         {
-            double r = TT_HkDocSo(br, "Rong"), c = TT_HkDocSo(br, "Cao");
-            if (double.IsNaN(r) || double.IsNaN(c)) return Hk.DocCo(TT_HkXd(xd, "co"), out rong, out cao);
+            double r = TT_HkDocSo(br, "Rong", m), c = TT_HkDocSo(br, "Cao", m);
+            if (xd.ContainsKey("tam") || double.IsNaN(r) || double.IsNaN(c))
+            {
+                if (!Hk.DocCo(TT_HkXd(xd, "co"), out rong, out cao)) return false;
+                string[] t = TT_HkXd(xd, "tl").Split(';');
+                if (t.Length != 2 || !double.TryParse(t[0], NumberStyles.Float, CultureInfo.InvariantCulture, out r) || !double.TryParse(t[1], NumberStyles.Float, CultureInfo.InvariantCulture, out c)) return true;
+                r = rong * Math.Abs(br.ScaleFactors.X) / r; c = cao * Math.Abs(br.ScaleFactors.Y) / c;
+            }
             rong = (int)Math.Round(r); cao = (int)Math.Round(c);
             return true;
         }
 
-        /// HK_ONG mà người dùng đã kéo Rong khác lúc vẽ ⇒ cỡ sửa tay, đặt ở giữa ống (m, WCS); còn lại ⇒ null. Cao giữ nguyên.
+        /// HK_ONG mà người dùng đã kéo Rong khác lúc vẽ ⇒ cỡ sửa tay, đặt ở giữa đoạn tim (m, WCS); còn lại, kể cả block đã co giãn cho khít ⇒ null. Cao giữ nguyên.
         static NhanHk TT_HkOngTay(Entity e, Dictionary<string, string> xd, double m)
         {
             BlockReference br = e as BlockReference;
             NhanHk n = new NhanHk();
-            if (br == null || TT_HkXd(xd, "khoi") != "HK_ONG" || !Hk.DocCo(TT_HkXd(xd, "co"), out n.Rong, out n.Cao)) return null;
-            double r = TT_HkDocSo(br, "Rong"), dai = TT_HkDocSo(br, "Dai");
-            if (double.IsNaN(r) || double.IsNaN(dai) || Math.Abs(r - n.Rong) < 1) return null;
+            if (br == null || TT_HkXd(xd, "khoi") != "HK_ONG" || xd.ContainsKey("tam") || !Hk.DocCo(TT_HkXd(xd, "co"), out n.Rong, out n.Cao)) return null;
+            double r = TT_HkDocSo(br, "Rong", m), giua;
+            if (!double.TryParse(TT_HkXd(xd, "tim"), NumberStyles.Float, CultureInfo.InvariantCulture, out giua)) giua = TT_HkDocSo(br, "Dai", m) / 2000; // ống của bản vẽ cũ không có dấu này
+            if (double.IsNaN(r) || double.IsNaN(giua) || Math.Abs(r - n.Rong) < 1) return null;
             n.Rong = (int)Math.Round(r); n.Goc = br.Rotation;
-            Point3d p = new Point3d(dai / 2, 0, 0).TransformBy(br.BlockTransform);
+            Point3d p = br.Position + Vector3d.XAxis.TransformBy(br.BlockTransform).GetNormal() * (giua / m);
             n.X = p.X * m; n.Y = p.Y * m;
             return n;
         }

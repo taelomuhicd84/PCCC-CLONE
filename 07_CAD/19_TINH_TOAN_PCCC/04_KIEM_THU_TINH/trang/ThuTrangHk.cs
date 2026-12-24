@@ -112,6 +112,14 @@ public static partial class ThuTrangTl
         Kt("HK doi he: sang vung cua he kia, co luu y cua he do", Convert.ToString(OHk("HK_VTEN", 0).Value).EndsWith("HK-T1-P") && Convert.ToString(OHk("HK_Q", 0).Value) == "" && ChuHk().Contains("Lưu ý của hệ HK-T1-P"), ChuHk());
         heChon.SelectedItem = "HK-T2-P"; Bom(); Kt("  quay lai: so vua go con", Convert.ToString(OHk("HK_Q", 0).Value) == "7000", Convert.ToString(OHk("HK_Q", 0).Value));
 
+        PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); Hk.Tim(PhienHutKhoi.Ts, "HK_TEN").GiaTri = "HK-T2-P"; GoHk("HK_Q", 0, "8000"); // như spec chạy lúc trang đang mở
+        Kt("HK phien thay o luc trang dang mo: nap lai luoi, co bao", ChuHk().Contains("trang đã nạp lại") && PhienHutKhoi.Ts.Contains((ThamSo)OHk("HK_Q", 0).OwningRow.Tag) && Convert.ToString(OHk("HK_Q", 0).Value) == "", ChuHk());
+        GoHk("HK_Q", 0, "8000"); Kt("  go lai: vao phep tinh, het bao", ChuHk().Contains("Q 8.000") && !ChuHk().Contains("trang đã nạp lại"), ChuHk());
+        doc.Name = "hk1.dwg"; PhienHutKhoi.DatVung("hk1.dwg", new List<VungHk> { VungHkMoi("KHO", 0, 20, 10) }, new double[] { 0, 0 }); PhienHutKhoi.LuuHe(); hk.MoLai(); Bom();
+        Kt("HK mot he dang mo: hop chon he an", !heChon.Visible && heChon.Items.Count == 1, heChon.Items.Count.ToString());
+        PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.HeVung = ""; hk.MoLai(); Bom(); bool hien = heChon.Visible && heChon.SelectedItem == null; heChon.SelectedIndex = 0; Bom();
+        Kt("HK phien trong ma con mot he da luu: chon mo lai duoc", hien && PhienHutKhoi.Vung.Count == 1 && !heChon.Visible, "hien " + hien + ", " + PhienHutKhoi.Vung.Count + " vung"); doc.Name = "hk.dwg";
+
         // ----- 8. bảng Thay block -----
         foreach (string mau in new string[] { "sang", "toi" })
         {

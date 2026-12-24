@@ -172,6 +172,10 @@ public class Thu13_Tuyen
         k.Dung("HK-DX gõ 1 miệng thì chỉ 1 miệng, giữa phòng", mot != null && mot.Mieng.Count == 1 && Math.Abs(mot.Mieng[0].X - 20) < 0.3);
         Mot(k, "quat_tren_truc", 12, 6, 0, Vung("P", 4, Hcn(0, 0, 30, 12)));
         Mot(k, "hep_0,7", 11, 0.35, 0, Vung("KHE", 1, Hcn(0, 0, 10, 0.7)));
+        ThoHk vong = DeXuatHk.Tao(new List<VungHk> { Vung("HÀNH LANG", 3, D(0, 0, 19.8, 0, 19.8, 7.2, 33, 7.2, 33, 9, 0, 9), D(1.8, 1.8, 17.1, 1.8, 17.1, 7.2, 1.8, 7.2)) }, new double[] { 19.8, 1.8 }, 0.85, new List<string>(), new List<string>());
+        List<double[]> dinh = vong == null ? new List<double[]>() : vong.Ong.SelectMany(o => o).ToList();
+        double ganNhat = dinh.SelectMany(p1 => dinh.Select(p2 => Math.Sqrt((p1[0] - p2[0]) * (p1[0] - p2[0]) + (p1[1] - p2[1]) * (p1[1] - p2[1])))).Where(x => x > 1e-3).DefaultIfEmpty(0).Min();
+        k.Dung("HK-DX ống 850 trong hành lang vòng: hai chỗ rẽ cách nhau từ 1 m, đủ chỗ cho hai phụ kiện", ganNhat >= 0.99, ganNhat.ToString("0.###"));
         NhanhHep(k);
         NgauNhien(k);
 

@@ -373,7 +373,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                         int x2 = h == 0 ? x + 1 : h == 2 ? x - 1 : x, y2 = h == 1 ? y + 1 : h == 3 ? y - 1 : y, j = y2 * nx + x2;
                         if (x2 < 0 || y2 < 0 || x2 >= nx || y2 >= ny || gia[j] < 0 || cha[j] != -2) continue;
                         bool dich = manhO[j] > 0;
-                        int g2 = gt + (satOng[j] && !dich ? Math.Max(GIA_SAT * TI_LE, gia[j]) : gia[j]) + (h == h0 ? 0 : re);
+                        int g2 = gt + (satOng[j] && !dich ? Math.Max(GIA_SAT * TI_LE, gia[j]) : gia[j]) + (h == h0 ? 0 : re + (GanRe(st, truoc) ? re : 0));
                         if (dich) { Manh g = manh[manhO[j] - 1]; if (g.O.Length > 1 && g.D != h % 2) g2 += re; }
                         if (g2 >= kc[4 * j + h]) continue;
                         kc[4 * j + h] = g2; truoc[4 * j + h] = st;
@@ -381,6 +381,14 @@ namespace TKPCCC.TinhToan.HutKhoi
                     }
                 }
                 return -1;
+            }
+
+            /// Từ trạng thái st lùi dưới 1 m đã gặp chỗ rẽ khác hoặc cây ống.
+            bool GanRe(int st, int[] truoc)
+            {
+                int k = (int)Math.Round(1 / o), s = st;
+                for (int i = 0; i < k; i++) { if (truoc[s] < 0) return i > 0; if (truoc[s] % 4 != s % 4) return true; s = truoc[s]; }
+                return false;
             }
 
             /// Miệng sát co, tê, quạt thì dời dọc trục tới chỗ gần nhất cách 1 m; không có chỗ thì để nguyên.

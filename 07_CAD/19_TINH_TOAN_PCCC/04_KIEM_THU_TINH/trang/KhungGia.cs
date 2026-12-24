@@ -59,7 +59,7 @@ namespace TKPCCC
         public static List<string> TT_HkDsHe() { return TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.DsHe(); }
         public static bool TT_HkMoHe(string ten)
         {
-            TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.LuuHe();
+            if (TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.Vung.Count > 0) TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.LuuHe();
             if (!TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.MoHe(ten)) return false;
             TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.LuuY.Add("Lưu ý của hệ " + ten + ".");
             return true;

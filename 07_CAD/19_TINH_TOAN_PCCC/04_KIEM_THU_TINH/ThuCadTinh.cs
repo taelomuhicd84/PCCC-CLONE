@@ -8,6 +8,7 @@
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
 // HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
+// HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKVONGN (HKVONG có thêm hành lang ngang ở giữa),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
@@ -82,8 +83,9 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
                 if (ca == "KIEMHK") { KiemHk(ed); return; }
-                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO" || ca == "HKHAMM" || ca.StartsWith("HKRONG") || ca == "HKTRA" || ca == "HKCU") { SuaHk(ed, ca); return; }
-                if (ca == "HKTHAY") { ThayCoHk(ed); return; }
+                if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO" || ca == "HKHAMM" || ca.StartsWith("HKRONG") || ca == "HKPHONG" || ca == "HKLA" || ca == "HKTRA" || ca == "HKCU") { SuaHk(ed, ca); return; }
+                if (ca == "HKTHAY") { ThayCoHk(ed, "HK_CO", "CO_CUA_TOI"); return; }
+                if (ca == "HKTHAYQ" || ca == "HKTHAYTE") { ThayCoHk(ed, ca == "HKTHAYQ" ? "HK_QUAT" : "HK_TE", "QUAT_CUA_TOI"); return; }
                 if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
@@ -132,6 +134,7 @@ namespace TKPCCC.ThuTinh
                         case "AQM": CaAcQuyMet(); break;
                         case "HK": CaHk(); break;
                         case "HKVONG": VongHk(); break;
+                        case "HKVONGN": VongNgangHk(); break;
                         case "HKTD": TuDongHk(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
                     }
@@ -178,6 +181,14 @@ namespace TKPCCC.ThuTinh
             Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
             Tuong(2000, 2000, 18000, 7000); Tuong(2200, 2200, 9900, 6800); Tuong(10100, 2200, 17800, 6800);
             ChuHk(3000, 3000, "VỊ TRÍ ĐỂ XE MÁY", 250); ChuHk(4000, 800, "TỈ LỆ CỬA TRÊN TƯỜNG", 250);
+        }
+
+        /// Hành lang vòng 20 × 9 m rộng 2 m, thêm một hành lang ngang rộng 2 m nối hai cạnh dài.
+        void VongNgangHk()
+        {
+            Layer("TUONG");
+            Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
+            Tuong(2000, 2000, 9000, 7000); Tuong(2200, 2200, 8800, 6800); Tuong(11000, 2000, 18000, 7000); Tuong(11200, 2200, 17800, 6800);
         }
 
         /// Hội trường 20 × 10 m; cách 40 m là hành lang rộng 2 m vòng quanh khối 16 × 5 m có hai phòng ngủ 7,7 × 4,6 m; tên mặt bằng ở dưới.
@@ -270,6 +281,8 @@ namespace TKPCCC.ThuTinh
                     db.Insunits = UnitsValue.Meters;
                 }
                 else if (ca.StartsWith("HKRONG")) KeoRongHk(double.Parse(ca.Substring(6), CultureInfo.InvariantCulture));
+                else if (ca == "HKPHONG") KeoRongHk(double.NaN);
+                else if (ca == "HKLA") KhoiTinhHk("HK_CO");
                 else if (ca == "HKTRA") GoiLenh("TT_HkTraMau", "HK_CO");
                 else if (ca == "HKCU") QuatCuHk();
                 else if (ca == "HKFONT")
@@ -332,7 +345,7 @@ namespace TKPCCC.ThuTinh
             throw new System.Exception("block khong co tham so " + ten);
         }
 
-        /// Kéo Rong của HK_ONG ở đoạn mang số 1 (miệng bất lợi), như người dùng kéo chấm trên block.
+        /// Kéo Rong của HK_ONG ở đoạn mang số 1 (miệng bất lợi), như người dùng kéo chấm trên block; NaN = lệnh SCALE 1,5 lần.
         static string nutKeo;                                       // kéo lần sau vẫn đoạn đó, dù miệng bất lợi đã đổi
         void KeoRongHk(double rong)
         {
@@ -344,32 +357,40 @@ namespace TKPCCC.ThuTinh
                 Dictionary<string, string> xd = DauHk(br); string k, n;
                 if (!xd.TryGetValue("khoi", out k) || k != "HK_ONG" || !xd.TryGetValue("nut", out n) || n != nutKeo) continue;
                 br.UpgradeOpen();
-                ThamSoHk13(br, "Rong").Value = rong * Math.Abs(br.ScaleFactors.X);
+                if (double.IsNaN(rong)) br.TransformBy(Matrix3d.Scaling(1.5, br.Position)); else ThamSoHk13(br, "Rong").Value = rong * Math.Abs(br.ScaleFactors.X);
                 return;
             }
             throw new System.Exception("khong thay HK_ONG cua doan 1");
         }
 
-        /// Block tĩnh 300 x 500, gốc cách hình 1 m, có chữ: phải ra đúng khung của co mẫu.
-        void ThayCoHk(Editor ed)
+        /// Block tĩnh 300 x 500, gốc cách hình 1 m, có chữ; đã có tên đó thì dùng.
+        ObjectId KhoiTinhHk(string ten)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            if (bt.Has(ten)) return bt[ten];
+            BlockTableRecord b = new BlockTableRecord(); b.Name = ten;
+            ObjectId idB = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            Polyline pl = KhungHk(1150, 1250, 300, 500); pl.Layer = "0";
+            DBText t = new DBText(); t.Position = new Point3d(3000, 3000, 0); t.Height = 100; t.TextString = "CO"; t.Layer = "0";
+            foreach (Entity e in new Entity[] { pl, t }) { b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            return idB;
+        }
+
+        /// Thay vai trò bằng KhoiTinhHk: phải ra đúng khung của block mẫu.
+        void ThayCoHk(Editor ed, string vaiTro, string ten)
         {
             ObjectId id;
             using (tr = db.TransactionManager.StartTransaction())
             {
                 BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
                 ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
-                BlockTableRecord b = new BlockTableRecord(); b.Name = "CO_CUA_TOI";
-                ObjectId idB = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
-                Polyline pl = KhungHk(1150, 1250, 300, 500); pl.Layer = "0";
-                DBText t = new DBText(); t.Position = new Point3d(3000, 3000, 0); t.Height = 100; t.TextString = "CO"; t.Layer = "0";
-                foreach (Entity e in new Entity[] { pl, t }) { b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
-                BlockReference br = new BlockReference(Point3d.Origin, idB); br.Layer = "0";
+                BlockReference br = new BlockReference(Point3d.Origin, KhoiTinhHk(ten)); br.Layer = "0";
                 Them(br); id = br.ObjectId;
                 tr.Commit();
             }
             using (tr = db.TransactionManager.StartTransaction())
             {
-                ed.WriteMessage("\n[THU] HKCAU " + GoiLenh("TT_HkThayBlock", db, tr, id, "HK_CO"));
+                ed.WriteMessage("\n[THU] HKCAU " + GoiLenh("TT_HkThayBlock", db, tr, id, vaiTro));
                 tr.GetObject(id, OpenMode.ForWrite).Erase();
                 tr.Commit();
             }

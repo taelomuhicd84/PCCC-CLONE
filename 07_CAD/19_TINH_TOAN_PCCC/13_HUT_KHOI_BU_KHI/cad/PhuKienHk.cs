@@ -120,7 +120,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (den - tu > SAI)
                 {
                     KhoiHk o = Tai(Khoi("HK_ONG", nut[i], goc[i], i), tu);
-                    o.So["Rong"] = nut[i].Rong; o.So["Dai"] = den - tu;
+                    o.So["Rong"] = nut[i].Rong; o.So["Dai"] = den - tu; o.Giua = (dai[i] / 2 - tu) / 1000;
                     kq.Add(o);
                 }
                 int k = nut[i].Cha;

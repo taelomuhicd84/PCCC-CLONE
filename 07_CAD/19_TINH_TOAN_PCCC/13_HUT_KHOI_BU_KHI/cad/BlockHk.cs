@@ -3,6 +3,7 @@
 // Block vẽ mm; chèn tỉ lệ f thì tham số chiều dài đọc, đặt theo đơn vị bản vẽ = mm × f (đo 24/12). Lật = tỉ lệ Y âm, không đổi trị tham số.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -113,11 +114,11 @@ namespace TKPCCC
             return null;
         }
 
-        /// Tham số chiều dài, mm; không có ⇒ NaN.
-        static double TT_HkDocSo(BlockReference br, string ten)
+        /// Tham số chiều dài đúng như đang thấy trên bản vẽ, mm: người dùng SCALE block thì cỡ đổi theo. m = HeSoMet. Không có ⇒ NaN.
+        static double TT_HkDocSo(BlockReference br, string ten, double m)
         {
             DynamicBlockReferenceProperty p = TT_HkThamSo(br, ten);
-            return p != null && p.Value is double ? (double)p.Value / Math.Abs(br.ScaleFactors.X) : double.NaN;
+            return p != null && p.Value is double ? (double)p.Value * m * 1000 : double.NaN;
         }
 
         /// br đã nằm trong bản vẽ, mở ForWrite. false = có tham số số không có hoặc không nhận trị; trạng thái nhìn thấy không có thì bỏ qua.
@@ -138,7 +139,8 @@ namespace TKPCCC
                     if (p == null || p.ReadOnly || !(p.Value is double)) return false;
                     if (Math.Abs((double)p.Value / f - s.Value) <= 0.01) continue;
                     if (luot == 2) return false;
-                    lech = true; p.Value = s.Value * f;
+                    lech = true;
+                    try { p.Value = s.Value * f; } catch (System.Exception) { return false; } // tham số của người dùng có danh sách trị, bước nhảy: coi như không có
                 }
                 if (!lech) return true;
             }
@@ -190,18 +192,23 @@ namespace TKPCCC
             double f = 0.001 / HeSoMet(db), lat = k.Lat ? -1 : 1;
             BlockReference br = new BlockReference(p, id);
             br.ScaleFactors = new Scale3d(f, lat * f, f); br.Rotation = k.Goc;
-            dau["khoi"] = k.VaiTro; dau.Remove("tam");
+            dau["khoi"] = k.VaiTro; dau.Remove("tam"); dau.Remove("tl");
             TT_HkThem(db, tr, br, lop, dau);
             if (TT_HkDatSo(br, k.So, k.Chon)) return br;
 
             double[] a = TT_HkKhung(tr, br.BlockTableRecord), b = mau.IsNull || mau == id ? null : TT_HkDoThu(db, tr, mau, k.So, k.Chon);
-            if (a == null || b == null) return br;
-            double sx = a[2] - a[0] > 1e-6 ? (b[2] - b[0]) / (a[2] - a[0]) : 1, sy = a[3] - a[1] > 1e-6 ? (b[3] - b[1]) / (a[3] - a[1]) : 1;
-            if (((BlockTableRecord)tr.GetObject(id, OpenMode.ForRead)).BlockScaling == BlockScaling.Uniform) sx = sy = Math.Min(sx, sy);
-            br.ScaleFactors = new Scale3d(f * sx, lat * f * sy, f);
-            Point3d tam = new Point3d((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, 0);
-            br.Position += p + new Vector3d(f * (b[0] + b[2]) / 2, lat * f * (b[1] + b[3]) / 2, 0).RotateBy(k.Goc, Vector3d.ZAxis) - tam.TransformBy(br.BlockTransform);
+            Point3d tam = Point3d.Origin;
+            if (b == null) TT_HkNhac(mau.IsNull ? "Không thấy block mẫu " + TT_HK_FILE_MAU + ": block thay cho " + k.VaiTro + " không co giãn theo cỡ ống được." : "Block " + k.VaiTro + " trong bản vẽ không phải block mẫu của plugin, hình không theo cỡ ống: đổi tên block đó bằng RENAME rồi vẽ lại. Muốn dùng hình của bạn thì bấm Thay block.");
+            else if (a != null)
+            {
+                double sx = a[2] - a[0] > 1e-6 ? (b[2] - b[0]) / (a[2] - a[0]) : 1, sy = a[3] - a[1] > 1e-6 ? (b[3] - b[1]) / (a[3] - a[1]) : 1;
+                if (((BlockTableRecord)tr.GetObject(id, OpenMode.ForRead)).BlockScaling == BlockScaling.Uniform) sx = sy = Math.Min(sx, sy);
+                br.ScaleFactors = new Scale3d(f * sx, lat * f * sy, f);
+                tam = new Point3d((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, 0);
+                br.Position += p + new Vector3d(f * (b[0] + b[2]) / 2, lat * f * (b[1] + b[3]) / 2, 0).RotateBy(k.Goc, Vector3d.ZAxis) - tam.TransformBy(br.BlockTransform);
+            }
             dau["tam"] = SoVn.Inv(tam.X, 3) + ";" + SoVn.Inv(tam.Y, 3); // gốc block người dùng ở đâu cũng được: tâm hình mới là vị trí
+            dau["tl"] = Math.Abs(br.ScaleFactors.X).ToString("R", CultureInfo.InvariantCulture) + ";" + Math.Abs(br.ScaleFactors.Y).ToString("R", CultureInfo.InvariantCulture); // tỉ lệ lúc vẽ: khác đi là người dùng đã SCALE
             TT_GhiXData(db, tr, br, dau);
             return br;
         }
@@ -222,6 +229,8 @@ namespace TKPCCC
             if (TT_HkKhung(tr, r.BlockTableRecord) == null) throw new System.Exception("block \"" + b.Name + "\" không có nét nào");
 
             Dictionary<string, string> anhXa = TT_HkDocAnhXa();         // file hỏng thì dừng trước khi đổi gì
+            foreach (KeyValuePair<string, string> a in anhXa)
+                if (a.Key != vaiTro && a.Value.Equals(b.Name, StringComparison.OrdinalIgnoreCase)) throw new System.Exception("block \"" + b.Name + "\" trùng tên block đang thay cho " + a.Key + ": đổi tên bằng RENAME rồi chọn lại");
             string thuMuc = TT_HkThuMucRieng(), f = Path.Combine(thuMuc, TT_HK_FILE_RIENG), tam = Path.Combine(thuMuc, "ONG_GIO_CUA_TOI_tam.dwg");
             Directory.CreateDirectory(thuMuc);
             bool co = File.Exists(f);

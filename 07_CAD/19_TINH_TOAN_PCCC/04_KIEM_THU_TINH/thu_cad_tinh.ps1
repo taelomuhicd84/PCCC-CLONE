@@ -506,6 +506,33 @@ $d24 = Chay 'hk8' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAMM', '_.ZOOM', '_E') +
 $kh8 = DongThu $d24 'HKKHOI'; $k8 = Dong $d24 'HUTKHOI_KQ'
 Kiem ($kh8.Count -eq 2 -and $k8.Count -eq 2 -and $kh8[0] -eq $kh[0] -and $kh8[1] -eq $kh[1] -and $k8[0] -eq $k[0] -and $k8[1] -eq $k[1]) "HK8 ban ve don vi met: block, so nhu ban ve mm" "$($kh8 -join ' / '); $($k8 -join ' / ')"
 
+# hk31: ban ve met, SCALE 1,5 lan ong doan 1 (400 thanh 600): nhu hk7 keo Rong len 600
+$d31 = Chay 'hk31' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAMM', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-0.5,19.5', '10.9,23', '', '10.475,22.682') +                                               # 5
+  @('THU_TT_DUNG', 'HKPHONG', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKKHOI'))                                          # 1
+$kh31 = DongThu $d31 'HKKHOI'; $k31 = Dong $d31 'HUTKHOI_KQ'
+Kiem ($kh31.Count -eq 1 -and $k31.Count -eq 2 -and $kh31[0] -eq $kh[1] -and $k31[1] -eq $k[1]) "HK31 SCALE ong 1,5 lan: doc dung co dang thay" "$($kh31 -join ' / '); $($k31 -join ' / ')"
+
+# hk32: thay quat bang block tinh goc lech, ong vao quat di len (quat phai xoay 90 do): quet lai quat van o dau ong; block da thay quat thi khong duoc thay te
+$gioCu = $env:TKPCCC_ONG_GIO_DIR; $env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio32"
+$d32 = Chay 'hk32' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK', 'THU_TT_DUNG', 'HKTHAYQ', '_.ZOOM', '_E') +
+  @('PCCC_TT_HUTKHOI', '24000,6000', '', '24200,12600', 'PCCC_TT_HK_DEXUAT') +                                           # 3: kho, Enter, quat; 0
+  @('PCCC_TT_HK_TUYEN', '', 'PCCC_TT_HK_TUYEN', '', 'THU_TT_DUNG', 'HKTHAYTE')) 'QUAT_CUA_TOI.*HK_QUAT'                  # 1, 1
+$env:TKPCCC_ONG_GIO_DIR = $gioCu
+$k32 = Dong $d32 'HUTKHOI_KQ'
+Kiem ($k32.Count -eq 4 -and (Kq $k32[1]).h_can -gt 0 -and $k32[2] -eq $k32[1] -and $k32[3] -eq $k32[1]) "HK32 quat la block goc lech, xoay 90 do: khong nhay khoi dau ong" ($k32 -join ' / ')
+
+# hk33: ban ve co san block la ten HK_CO: van ve, co cau bao RENAME
+$d33 = Chay 'hk33' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAM', 'THU_TT_DUNG', 'HKLA', '_.ZOOM', '_E') +
+  @('PCCC_TT_HK_TUYEN', 'W', '-500,19500', '10900,23000', '', '10475,22682'))                                            # 5
+$k33 = Dong $d33 'HUTKHOI_KQ'; $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\hk33.out.txt"))
+Kiem ($k33.Count -eq 1 -and $k33[0] -eq $k[0] -and $chu -match 'Block HK_CO trong b.n v[\s\S]*RENAME') "HK33 block la ten HK_CO: so khong doi, co bao doi ten" ($k33 -join ' / ')
+
+# hk34: hanh lang vong co hanh lang ngang o giua, bam ngang SAU khi vong da khep: van gop mot vung (180 - 2 x 35 = 110 m2, hai lo)
+$d34 = Chay 'hk34' @('OSMODE', '0', 'THU_TT_DUNG', 'HKVONGN', 'PCCC_TT_HUTKHOI', '4000,1000', '4000,8000', '1000,4500', '19000,4500', '16000,1000', '16000,8000', '10000,4500', '', '21500,4500')
+$vu = Dong $d34 'HK_VUNG'
+Kiem ($vu.Count -eq 1 -and $vu[0] -match 'vung=1 lo=2 a=(\d+\.\d+) ' -and (Gan ([double]$Matches[1]) 110 0.003)) "HK34 hanh lang vong co hanh lang ngang: mot vung 110 m2, hai lo" "$($vu -join ' / ')"
+
 # hk9: tu dong tu vung, mot cua so hai mat bang ra hai he; chay lai (Enter = cua so cu) va thao tac spec ra cung so
 '{"ops":[{"op":"hut_khoi","cua_so":[-2000,-5000,62000,12000]}]}' | Set-Content -Encoding ascii "$T\hk9.json"
 $d25 = Chay 'hk9' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD', '_.ZOOM', '_E') +
