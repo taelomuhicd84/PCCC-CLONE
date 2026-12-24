@@ -44,6 +44,27 @@ namespace TKPCCC.TinhToan.HutKhoi
             kq["he"] = h; kq["vung"] = v; kq["khong_hut"] = khong;
             return DocJson.Viet(kq);
         }
+
+        /// Góc trái dưới của chỗ trống cho khối bảng rong x cao quanh cửa sổ quét: thử dưới, phải, trên, trái, mỗi phía đẩy xa dần tới khi không đè vật nào; lấy phía phải đẩy ít nhất. vat, cua: {x0, y0, x1, y1}.
+        public static double[] ChoTrong(List<double[]> vat, double[] cua, double rong, double cao, double cach)
+        {
+            double[] kq = null; double it = double.MaxValue;
+            for (int phia = 0; phia < 4; phia++)
+            {
+                double x = phia == 1 ? cua[2] + cach : phia == 3 ? cua[0] - cach - rong : cua[0], y = phia == 0 ? cua[1] - cach - cao : phia == 2 ? cua[3] + cach : cua[3] - cao, x0 = x, y0 = y;
+                while (true)
+                {
+                    List<double[]> de = vat.FindAll(delegate(double[] v) { return v[0] < x + rong && v[2] > x && v[1] < y + cao && v[3] > y; });
+                    if (de.Count == 0) break;
+                    foreach (double[] v in de)
+                        if (phia == 0) y = Math.Min(y, v[1] - cach - cao); else if (phia == 1) x = Math.Max(x, v[2] + cach); else if (phia == 2) y = Math.Max(y, v[3] + cach); else x = Math.Min(x, v[0] - cach - rong);
+                }
+                double xa = Math.Abs(x - x0) + Math.Abs(y - y0);
+                if (xa < it - 1e-9) { it = xa; kq = new double[] { x, y }; }
+            }
+            return kq;
+        }
+
         static object So(double x, int soLe) { return double.IsNaN(x) ? null : (object)Math.Round(x, soLe, MidpointRounding.AwayFromZero); }
     }
 }

@@ -146,6 +146,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         public bool GiapNgoai, Bat;                                     // Bat: có đưa vào tính (người dùng bật tắt được)
         public int Tang, Loai, Hut = KHONG;                             // Loai: chỉ số trong Hk.LOAI_VUNG; Hut: máy đề xuất
         public string LyDo = "", Dieu = "", XemLai = "";                // XemLai: số liệu còn thiếu, rỗng = chắc
+        public List<double[]> ChoNgoai = new List<double[]>();          // {x, y, dài}: giữa từng khúc ranh giáp mặt ngoài, m cục bộ; GiapNgoai mà rỗng thì lấy giữa mọi cạnh
         public const int KHONG = 0, CO = 1;
     }
 

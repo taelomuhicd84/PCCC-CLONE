@@ -13,7 +13,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         const string SUA = " Máy tự chọn: kéo quạt trên bản vẽ rồi quét lại được.";
 
         /// truc: chỗ đặt trục, hộp kỹ thuật. gia: H cần (Pa) khi đặt quạt ở điểm đó, NaN = không đi ống được. Không có chỗ nào ⇒ null. cach: câu giải thích để in.
-        public static double[] Chon(HeTd he, List<double[]> truc, Func<double[], double> gia, out string cach)
+        /// coCuoi: chỗ ống ngoặt lần cuối trước khi tới quạt đặt ở điểm đó, null = không ngoặt.
+        public static double[] Chon(HeTd he, List<double[]> truc, Func<double[], double> gia, out string cach, Func<double[], double[]> coCuoi = null)
         {
             double x0 = he.Vung.Min(v => v.V.Bien.Min(p => p[0])), y0 = he.Vung.Min(v => v.V.Bien.Min(p => p[1]));
             // Toạ độ trong khung vùng, tới mm: bằng điểm thì xếp theo đây, không theo thứ tự vẽ
@@ -26,11 +27,19 @@ namespace TKPCCC.TinhToan.HutKhoi
                 return p;
             }
 
-            double[] kq = ReNhat(he.Vung.FindAll(v => v.GiapNgoai), gia, kx, ky);
+            List<double[]> ngoai = Cho(he.Vung.FindAll(v => v.GiapNgoai), true);
+            double[] kq = ReNhat(ngoai, gia, kx, ky);
+            // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh ⇒ bớt một co sát quạt
+            double[] co = kq == null || coCuoi == null ? null : coCuoi(new double[] { kq[0], kq[1] });
+            if (co != null && he.Vung.Exists(v => PhanLoaiHk.ToiRanh(v.V, co) <= 0.01) && ngoai.Exists(c => c[0] == kq[0] && c[1] == kq[1] && DungTuyenHk.Cach(c[0], c[1], co[0], co[1]) <= c[2] / 2))
+            {
+                double h = Math.Round(gia(co), 1);
+                if (h < kq[2]) kq = new double[] { co[0], co[1], h };
+            }
             cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)";
             if (kq == null)
             {
-                kq = ReNhat(he.Vung, gia, kx, ky);
+                kq = ReNhat(Cho(he.Vung, false), gia, kx, ky);
                 cach = "Không có trục gần vùng, không có chỗ giáp mặt ngoài dùng được: tạm đặt ở ranh vùng, cần xem lại vì chỗ này phải có trục đứng";
             }
             if (kq == null) { cach = "Không có chỗ nào đặt quạt mà đi ống được: tự chỉ điểm đặt quạt."; return null; }
@@ -38,17 +47,27 @@ namespace TKPCCC.TinhToan.HutKhoi
             return new double[] { kq[0], kq[1] };
         }
 
-        /// {x, y, H} của chỗ có H nhỏ nhất trong các điểm giữa cạnh ranh, cạnh dài thử trước.
-        static double[] ReNhat(List<VungTd> vung, Func<double[], double> gia, Func<double[], double> kx, Func<double[], double> ky)
+        /// {x, y, dài} các chỗ thử trên ranh: giữa khúc giáp mặt ngoài đã dò được, không có thì giữa mỗi cạnh.
+        static List<double[]> Cho(List<VungTd> vung, bool ngoai)
         {
-            List<double[]> canh = new List<double[]>(), thu = new List<double[]>();    // {x, y, dài}
+            List<double[]> kq = new List<double[]>();
             foreach (VungTd v in vung)
+            {
+                if (ngoai && v.ChoNgoai.Count > 0) { kq.AddRange(v.ChoNgoai); continue; }
                 for (int i = 0, j = v.V.Bien.Count - 1; i < v.V.Bien.Count; j = i++)
                 {
                     double[] a = v.V.Bien[j], b = v.V.Bien[i];
-                    canh.Add(new double[] { (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.Round(DungTuyenHk.Cach(a[0], a[1], b[0], b[1]), 3) });
+                    kq.Add(new double[] { (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, DungTuyenHk.Cach(a[0], a[1], b[0], b[1]) });
                 }
-            foreach (double[] c in canh.OrderByDescending(p => p[2]).ThenBy(kx).ThenBy(ky))
+            }
+            return kq;
+        }
+
+        /// {x, y, H} của chỗ có H nhỏ nhất, khúc dài thử trước.
+        static double[] ReNhat(List<double[]> canh, Func<double[], double> gia, Func<double[], double> kx, Func<double[], double> ky)
+        {
+            List<double[]> thu = new List<double[]>();
+            foreach (double[] c in canh.OrderByDescending(p => Math.Round(p[2], 3)).ThenBy(kx).ThenBy(ky))
                 if (thu.Count < MAX_THU && thu.TrueForAll(p => DungTuyenHk.Cach(p[0], p[1], c[0], c[1]) >= CACH - 1e-6)) thu.Add(c);
             double[] kq = null;
             foreach (double[] c in thu.OrderBy(kx).ThenBy(ky))

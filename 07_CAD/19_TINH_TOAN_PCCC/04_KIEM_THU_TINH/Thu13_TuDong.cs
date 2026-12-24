@@ -83,6 +83,14 @@ public class Thu13_TuDong
         Ca(k, "n trường học 7 tầng thì không miễn", Vung("HÀNH LANG", 40, 2), Nha("HK_NHA", "#2", "HK_TANG", "7", "HK_BCK", "#1"), CO, "D.2 c");
         v = Ca(k, "o vùng không tên 16 x 2,4 m", Vung("Vùng 3", 16, 2.4), hai, CO_XEM, "D.2 c");
         k.Dung("  vùng không tên thành hành lang công cộng ở cả ô nhập", v.Loai == Hk.LOAI_CONG_CONG && v.V.HanhLang());
+        v = Vung("Vùng 4", 18, 18); v.V.A = 68; v.V.Bien.Clear();       // ngã tư, bốn nhánh 8 m rộng 2 m: đường tròn nằm lọt ở giữa 2,83 m
+        foreach (double[] p in new double[][] { new double[] { 8, 0 }, new double[] { 10, 0 }, new double[] { 10, 8 }, new double[] { 18, 8 }, new double[] { 18, 10 }, new double[] { 10, 10 },
+            new double[] { 10, 18 }, new double[] { 8, 18 }, new double[] { 8, 10 }, new double[] { 0, 10 }, new double[] { 0, 8 }, new double[] { 8, 8 } }) v.V.Bien.Add(p);
+        Ca(k, "o ngã tư hành lang không tên", v, hai, CO_XEM, "D.2 c");
+        v = Vung("PHÒNG 4", 10, 5); v.V.A = 49.2;                       // 8 vách con 1 m: suy từ chu vi ra dài 20,6 m, rộng 2,4 m, thật ra lòng phòng còn trống 4 m
+        for (int i = 7; i >= 0; i--) { double x = 9.5 - 1.2 * i; v.V.Bien.InsertRange(3, new double[][] { new double[] { x, 5 }, new double[] { x, 4 }, new double[] { x - 0.1, 4 }, new double[] { x - 0.1, 5 } }); }
+        PhanLoaiHk.Xet(new List<VungTd> { v }, hai);
+        k.Dung("HK-TD phòng nhiều hốc, chưa rõ công năng: không coi là hành lang", v.Dai > 20 && v.Rong < 2.5 && !v.V.HanhLang() && v.Hut == VungTd.KHONG, v.Dai + " x " + v.Rong + " | " + v.Dieu + " | " + v.LyDo);
 
         // Hai đoạn 10 m chạm nhau: 20 m > 15 m; tách nhau 0,3 m hoặc khác tầng thì mỗi đoạn 10 m
         foreach (double[] c in new double[][] { new double[] { 10, 1, 1 }, new double[] { 10.3, 1, 0 }, new double[] { 10, 2, 0 } })
@@ -215,6 +223,12 @@ public class Thu13_TuDong
         k.Dung("  nói rõ không có chỗ giáp ngoài", cach.Contains("không có chỗ giáp mặt ngoài") && cach.Contains("100 Pa"), cach);
         VungTd v2 = Vung("HÀNH LANG", 0, 10, 30, 2, 1); v2.GiapNgoai = true; he.Vung.Add(v2);
         k.Chu("  vùng giáp ngoài được xét trước", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("(máy đoán)") ? "" : cach), "30.00;11.00");
+        v2.ChoNgoai.Add(new double[] { 5, 10, 4 }); v2.ChoNgoai.Add(new double[] { 25, 10, 8 });
+        k.Chu("  biết khúc ranh nào giáp ngoài: chỉ thử các khúc đó", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)), "25.00;10.00");
+        Func<double[], double> re27 = delegate(double[] p) { return 100 + Math.Abs(p[0] - 27); };
+        Func<double, string> co = delegate(double x) { return Diem(ChonQuatHk.Chon(he, khong, re27, out cach, delegate { return new double[] { x, 10 }; })); };
+        k.Chu("  ống ngoặt ngay trước quạt: dời quạt tới chỗ ngoặt khi rẻ hơn và còn trong khúc ranh đó", co(27) + " " + co(22) + " " + co(35), "27.00;10.00 25.00;10.00 25.00;10.00");
+        v2.ChoNgoai.Clear();
         k.Dung("  không chỗ nào đi được: null, có câu", ChonQuatHk.Chon(he, khong, delegate { return double.NaN; }, out cach) == null && cach.Contains("tự chỉ điểm"), cach);
 
         // Mọi chỗ bằng giá: vẽ ngược chiều, đổi đỉnh đầu, đổi thứ tự vùng đều ra cùng một chỗ
@@ -290,6 +304,17 @@ public class Thu13_TuDong
 
     static void TongHop(ThuKiem k)
     {
+        // Chỗ trống cho bảng 40 x 10 quanh cửa sổ 100 x 50, cách 2
+        List<double[]> vat = new List<double[]>();
+        Func<string> cho = delegate { return Diem(TongHopHk.ChoTrong(vat, new double[] { 0, 0, 100, 50 }, 40, 10, 2)); };
+        k.Chu("HK-TH bảng không vướng gì: ngay dưới cửa sổ", cho(), "0.00;-12.00");
+        vat.Add(new double[] { -5, -20, 105, 55 });
+        k.Chu("  khung tên bao quanh: sang phía ra khỏi khung gần nhất", cho(), "107.00;40.00");
+        vat.Add(new double[] { 110, -20, 220, 55 });
+        k.Chu("  bên phải là tờ khác: lên trên", cho(), "0.00;57.00");
+        vat.Add(new double[] { -1000, -20, -5, 55 }); vat.Add(new double[] { 220, -20, 1000, 55 }); vat.Add(new double[] { -5, 55, 105, 1000 }); vat.Add(new double[] { 10, -35, 30, -25 });
+        k.Chu("  ba phía kín: xuống dưới, qua cả bảng có sẵn", cho(), "0.00;-47.00");
+
         Moi();
         VungTd a = Vong("HÀNH LANG"), hat = Vung("PHÒNG HÁT 1", 8, 5), kho = Vung("KHO", 4, 2.5), tt = Vung("THÔNG TẦNG", 10, 7.4);
         List<VungTd> vung = new List<VungTd> { a, hat, kho, tt };

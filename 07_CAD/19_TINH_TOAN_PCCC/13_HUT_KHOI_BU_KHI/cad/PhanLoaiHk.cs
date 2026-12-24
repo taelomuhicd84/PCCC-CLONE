@@ -147,8 +147,19 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         static bool TrongLo(VungHk v, List<double[]> lo) { return DungTuyenHk.TrongDaGiac(lo, v.Bien.Average(p => p[0]), v.Bien.Average(p => p[1])); }
 
-        /// Quy ước: rộng tới 4 m và dài quá ngưỡng D.2 c, hoặc rộng tới 3 m, dài từ 3 lần rộng, từ 6 m² (như bộ nhận vùng).
-        static bool GiongHanhLang(VungTd v) { return v.Rong <= 4 && v.Dai > So("d2_hl_dai") + 1e-6 || v.Rong <= 3 && v.Dai >= 3 * v.Rong && v.V.A >= 6; }
+        /// Quy ước: rộng tới 4 m và dài quá ngưỡng D.2 c, hoặc rộng tới 3 m, dài từ 3 lần rộng, từ 6 m² (như bộ nhận vùng). Dai, Rong suy từ chu vi nên phòng nhiều hốc cũng ra
+        /// dài và hẹp ⇒ chỗ rộng nhất không được quá 1,5 lần Rong (đường tròn nằm lọt ở ngã tư hành lang là 1,41 lần).
+        static bool GiongHanhLang(VungTd v) { return (v.Rong <= 4 && v.Dai > So("d2_hl_dai") + 1e-6 || v.Rong <= 3 && v.Dai >= 3 * v.Rong && v.V.A >= 6) && !CoChoRong(v.V, 1.5 * v.Rong); }
+
+        /// Có đường tròn đường kính d nằm lọt trong vùng (dò lưới 0,25 m).
+        static bool CoChoRong(VungHk v, double d)
+        {
+            double x0 = v.Bien.Min(p => p[0]), x1 = v.Bien.Max(p => p[0]), y0 = v.Bien.Min(p => p[1]), y1 = v.Bien.Max(p => p[1]);
+            for (double x = x0 + 0.125; x < x1; x += 0.25)
+                for (double y = y0 + 0.125; y < y1; y += 0.25)
+                    if (DungTuyenHk.TrongVung(v, x, y) && ToiRanh(v, new double[] { x, y }) > d / 2) return true;
+            return false;
+        }
 
         /// Ô Hút khói vùng này thắng máy; Hut, LyDo của máy vẫn giữ để in cả hai.
         static void NguoiDung(VungTd v)

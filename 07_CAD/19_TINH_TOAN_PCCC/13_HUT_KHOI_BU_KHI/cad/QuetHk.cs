@@ -147,7 +147,18 @@ namespace TKPCCC
                     double t1 = Math.Max(0, q.DotProduct(u)), t2 = Math.Min(dai, p.DotProduct(u));
                     if ((t2 - t1) * n.M < TT_HK_LIEN_M || Math.Abs(p.DotProduct(v)) > le * le || Math.Abs(q.DotProduct(v)) > le * le) continue;
                     Point2d g = o + u * ((t1 + t2) / 2);
-                    if (n.DsCat.Any(c => CachDoan(c, g) <= le)) kq.Add(new List<Point2d> { o + u * t1 - v, o + u * t1 + v, o + u * t2 + v, o + u * t2 - v });
+                    if (!n.DsCat.Any(c => CachDoan(c, g) <= le)) continue;
+                    // Đường cắt xiên: góc dải lòi khỏi tường tạo cạnh ngắn hơn sai số ghép, phép hợp hỏng ⇒ lùi góc đó dọc cạnh cho tới khi nằm trong mảnh của nó
+                    Func<List<Point2d>, double, int, Vector2d, Point2d> goc = delegate(List<Point2d> manh, double t, int huong, Vector2d ra)
+                    {
+                        for (int k = 0; k <= 20; k++)
+                        {
+                            Point2d c = o + u * (t + huong * k * le / 2) + ra;
+                            if (TrongDaGiac(manh, c) || CachVien(manh, c) <= le / 1000) return c;
+                        }
+                        return o + u * t + ra;
+                    };
+                    kq.Add(new List<Point2d> { goc(a, t1, 1, -v), goc(b, t1, 1, v), goc(b, t2, -1, v), goc(a, t2, -1, -v) });
                 }
             }
             return kq;

@@ -520,8 +520,9 @@ if ($td.Count -eq 2 -and $kb.Count -eq 3 -and (Test-Path "$T\hk9.kq.json")) {
   Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-T2-HL' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_mieng -gt 0 }).Count -eq 2) "HK9 hai mat bang ra hai he, du Q, H, mieng" $td[0]
   Kiem (@($a.vung).Count -eq 2 -and (Gan $a.vung[0].a 200 0.01) -and (Gan $a.vung[1].a 100 0.03) -and @($a.khong_hut).Count -eq 2) "HK9 hanh lang vong mot vung 100 m2, hai phong ngu khong hut" ($a.vung | ConvertTo-Json -Compress)
   Kiem (@($a.he | Where-Object { (Test-Path $_.html) -and (Test-Path $_.xlsx) }).Count -eq 2) "HK9 moi he co thuyet minh, Excel" (@($a.he | ForEach-Object { $_.html }) -join ', ')
+  Kiem ($kb[0] -match ' x=64000 y=12000 ') "HK9 bang ne chu co san duoi cua so: sang ben phai" $kb[0]
   Kiem ((Gon9 $b) -eq (Gon9 $a) -and $kb[1] -eq $kb[0]) "HK9 chay lai cung cua so: so y cu, khong nhan doi hinh" "$($kb[0]) / $($kb[1])"
-  Kiem (@($s.loi).Count -eq 0 -and (Gon9 $c) -eq (Gon9 $b) -and $kb[2] -eq $kb[0]) "HK9 spec hut_khoi ra cung so voi lenh" "$(Gon9 $c)"
+  Kiem ($s.ok -and -not $s.loi -and (Gon9 $c) -eq (Gon9 $b) -and $kb[2] -eq $kb[0]) "HK9 spec hut_khoi ra cung so voi lenh" "$(Gon9 $c)"
   Kiem ($tb.Count -eq 1 -and $tb[0] -match 'vai=HK_CO ve_lai=2$') "HK9 tra ve mau: ve lai ca hai he" "$($tb -join '')"
 } else { Kiem $false "HK9" "HK_TUDONG $($td.Count), KIEMHK $($kb.Count) (mong 2, 3), kq.json $(Test-Path "$T\hk9.kq.json")" }
 }

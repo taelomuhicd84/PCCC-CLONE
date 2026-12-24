@@ -189,6 +189,7 @@ namespace TKPCCC.ThuTinh
             Tuong(39800, -200, 60200, 9200); Tuong(40000, 0, 60000, 9000);
             Tuong(42000, 2000, 58000, 7000); Tuong(42200, 2200, 49900, 6800); Tuong(50100, 2200, 57800, 6800);
             ChuHk(43000, 4000, "PHÒNG NGỦ 1", 250); ChuHk(51000, 4000, "PHÒNG NGỦ 2", 250); ChuHk(47000, 800, "HÀNH LANG", 250); ChuHk(46000, -3000, "MẶT BẰNG TẦNG 2", 500);
+            ChuHk(0, -7500, "KHUNG TÊN", 500);                          // ngoài cửa sổ quét, ngay chỗ đặt bảng
             ThamSo t = Hk.Tim(TKPCCC.Lenh.TT_HkCongTrinh(), "HK_TANG"); t.GiaTri = "3"; t.Nguon = NguonSo.Nhap;
         }
 
