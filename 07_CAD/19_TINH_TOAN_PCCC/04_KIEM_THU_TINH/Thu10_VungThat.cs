@@ -6,7 +6,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_VungThat
 {
-    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); VungQ(k); VungGon(k); HTinhMax(k); }
+    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); LuoiVong(k); TuCungDuong(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); VungQ(k); VungGon(k); HTinhMax(k); }
 
     // mạng dựng thẳng: toạ độ xoay goc quanh gốc
     class M
@@ -78,7 +78,7 @@ public class Thu10_VungThat
             lon = Math.Max(lon, GiaiMang.Giai(b.m, dv).PB);
         }
         k.Dung("vùng (c): không thấp hơn vùng đa giác bước đều nào", lon > 0 && kq.PB >= lon * 0.995, kq.PB + " / " + lon);
-        // 6 tủ chung mạch (lượt đầu mỗi vùng chỉ thử 2 tủ): PB cuối vẫn phải là PB của đủ mọi tủ
+        // 6 tủ chung mạch: PB cuối phải là PB của đủ mọi tủ
         M t = HaiPhia(); for (int i = 0; i < 6; i++) { NutMang c = t.m.Nut.Find(delegate(NutMang n) { return n.Loai == LoaiNut.Thuong && n.Handle == "" && n.Ke.Count == 3 && !n.Ke.Exists(delegate(int s) { return t.m.Doan[s].NhanhHong; }); }); if (c == null) break; int h = t.Nut(c.X, -1 - i, 1.2, LoaiNut.Hong); t.Ong(c.Id, h, 50).NhanhHong = true; }
         DauVaoMang dt = Dv(60, 5); dt.Hong = Hong(false); kq = GiaiMang.Giai(t.m, dt); int soTu = t.m.Nut.FindAll(delegate(NutMang n) { return n.Loai == LoaiNut.Hong; }).Count;
         foreach (NutMang n in t.m.Nut) if (n.Loai == LoaiNut.DauPhun && !kq.DauHoatDong.Contains(n.Id)) n.Loai = LoaiNut.Thuong;      // chỉ còn các đầu của vùng đã chọn
@@ -96,6 +96,77 @@ public class Thu10_VungThat
         // vùng lấy từ 16 đầu phía trái đều chứa đầu cuối nhánh của mình (ống chưa có DN); phía phải 16 đầu giải được
         k.Dung("chưa thử: vùng không giải được cũng tính là chưa có kết quả", kq.VungChuaThu == 16, kq.VungChuaThu + "");
         k.Dung("vùng (c): vùng không giải được thì báo, không bỏ im lặng", kq.Loi.Count == 0 && Co(kq.CanhBao, "vùng không giải được"), Loi(kq) + " / " + string.Join(" | ", kq.CanhBao.ToArray()));
+    }
+
+    // lưới: ống chính, ống góp dọc x, nhánh nối hai ống; nhánh bước 3 m, đầu bước 3 m
+    static void Luoi(M b, int ng, int hang, int cot, int dn, int gop, int phia, double z = 0)
+    {
+        int a = ng, t = -1;
+        for (int i = 0; i < hang; i++)
+        {
+            int c = b.Nut(3 * i, 0, z), g = b.Nut(3 * i, phia * 3 * cot, z); b.Ong(a, c, 100); a = c; double[] dau = new double[cot]; for (int j = 0; j < cot; j++) dau[j] = 1.5 + 3 * j;
+            b.Ong(b.Nhanh(c, 3 * i, 0, 0, phia, dau, dn, z), g, dn); if (t >= 0) b.Ong(t, g, gop); t = g;
+        }
+    }
+    // PB lớn nhất khi lấy vùng N đầu theo C07 từ LẦN LƯỢT mọi đầu (có hoành độ từ x0 trở đi), mỗi vùng giải riêng: không qua bước chọn vùng của bộ giải
+    static double NangNhat(M b, DauVaoMang dv, KetQuaMang kq, double x0 = -999)
+    {
+        List<int> dau = b.Dau(); double lon = 0, q1 = dv.Q1; dv.Q1 = kq.Q1; dv.CachVung = "DaGiac"; dv.DaGiac = new List<double[]> { new double[] { -999, -999 }, new double[] { 999, -999 }, new double[] { 999, 999 }, new double[] { -999, 999 } };
+        foreach (int h in dau.FindAll(delegate(int d) { return b.m.Nut[d].X > x0; }))
+        {
+            HashSet<int> vung = new HashSet<int>(VungTinh.ThuTuC07(b.m, h, dau, b.m.NutNguon).GetRange(0, kq.N));
+            foreach (int d in dau) b.m.Nut[d].Loai = vung.Contains(d) ? LoaiNut.DauPhun : LoaiNut.Thuong;
+            lon = Math.Max(lon, GiaiMang.Giai(b.m, dv).PB);
+        }
+        foreach (int d in dau) b.m.Nut[d].Loai = LoaiNut.DauPhun;
+        dv.Q1 = q1; dv.CachVung = "TuDong"; dv.DaGiac = null; return lon;
+    }
+    static void LuoiVong(ThuKiem k)
+    {
+        // nhánh của lưới được cấp từ hai phía: đầu bất lợi nhất ở giữa nhánh, không phải đầu mút của cây đường ngắn nhất
+        foreach (bool gm in new bool[] { false, true }) foreach (int[] c in new int[][] { new int[] { 12, 8, 40, 80 }, new int[] { 12, 8, 32, 80 }, new int[] { 10, 10, 32, 100 } })
+        {
+            string g = " lưới " + c[0] + " nhánh DN" + c[2] + " × " + c[1] + " đầu, ống góp DN" + c[3] + (gm ? ", giải mạng" : ", ½ Q"); M b = new M(); b.m.NutNguon = b.Nut(-5, 0, 0, LoaiNut.Nguon); Luoi(b, b.m.NutNguon, c[0], c[1], c[2], c[3], 1);
+            DauVaoMang dv = Dv(60, 5); dv.LuonGiaiMang = gm; KetQuaMang kq = GiaiMang.Giai(b.m, dv); double lon = NangNhat(b, dv, kq);
+            k.Dung("vùng (c): không vùng nào nặng hơn," + g, kq.Loi.Count == 0 && lon > 0 && kq.PB >= lon * (1 - 1e-6) && kq.VungChuaThu == 0, Loi(kq) + " " + kq.PB + " / " + lon + ", chưa thử " + kq.VungChuaThu);
+        }
+        {
+            // 800 đầu, giải mạng chỉ thử được vài chục vùng: vẫn phải tìm ra đầu nặng ở giữa nhánh (đầu mút thấp hơn gần nửa), và nói rõ là chưa thử hết. Nhánh xa nhất của lưới đều là nhánh nặng nhất
+            M b = new M(); b.m.NutNguon = b.Nut(-5, 0, 0, LoaiNut.Nguon); Luoi(b, b.m.NutNguon, 40, 20, 25, 80, 1); DauVaoMang dv = Dv(60, 5); dv.LuonGiaiMang = true;
+            KetQuaMang kq = GiaiMang.Giai(b.m, dv); double lon = NangNhat(b, dv, kq, 113);
+            k.Dung("vùng (c): lưới 800 đầu, bị cắt số vùng vẫn tìm ra đầu giữa nhánh", kq.Loi.Count == 0 && lon > 0 && kq.PB >= lon * 0.995 && kq.VungChuaThu > 700 && Co(kq.CanhBao, "chỉ giải đủ"), Loi(kq) + " " + kq.PB + " / " + lon + ", chưa thử " + kq.VungChuaThu);
+        }
+        // tầng dưới là lưới lớn (áp ước lượng cao hơn thật nhiều), tầng trên 24 đầu trên ống nhỏ, có hoặc không có ống chính khép vòng: lưới không được chiếm hết lượt thử của tầng trên
+        foreach (bool gm in new bool[] { false, true }) foreach (bool vong in new bool[] { false, true })
+        {
+            string g = (vong ? " ống chính khép vòng" : " mạng cụt") + (gm ? ", giải mạng" : ", ½ Q"); M b = new M(); int ng = b.Nut(-5, 0, 0, LoaiNut.Nguon); b.m.NutNguon = ng; Luoi(b, ng, 40, 20, 32, 80, 1); Luoi(b, ng, 40, 20, 32, 80, -1);
+            List<int> luoi = b.Dau(); b.Tang(60); int a = b.Nut(-5, 0, 60), dau = a; b.Ong(ng, a, 65);
+            for (int i = 0; i < 6; i++) { int c = b.Nut(3 * i, 0, 60); b.Ong(a, c, 65); a = c; b.Nhanh(c, 3 * i, 0, 0, 1, D4, i == 3 ? 25 : 32, 60); }
+            if (vong) { int c = b.Nut(15, -3, 60), d = b.Nut(-5, -3, 60); b.Ong(a, c, 65); b.Ong(c, d, 65); b.Ong(d, dau, 65); }
+            DauVaoMang dv = Dv(60, 5); dv.LuonGiaiMang = gm; KetQuaMang kq = GiaiMang.Giai(b.m, dv); foreach (int h in luoi) b.m.Nut[h].Loai = LoaiNut.Thuong; KetQuaMang tren = GiaiMang.Giai(b.m, dv);
+            k.Dung("vùng (c): lưới lớn ở tầng dưới, tầng trên" + g + ": PB không thấp hơn khi chỉ có tầng trên", kq.Loi.Count == 0 && tren.Loi.Count == 0 && kq.PB >= tren.PB - 1e-9 && kq.VungChuaThu > 0 && Co(kq.CanhBao, "chỉ giải đủ"), Loi(kq) + Loi(tren) + " " + kq.PB + " / " + tren.PB + ", chưa thử " + kq.VungChuaThu);
+        }
+    }
+
+    // chung mạch ba tủ trở lên: ít lượt giải thì thử đủ, nhiều thì lượt đầu mỗi vùng chỉ thử vài tủ; kết quả đều phải bằng thử đủ mọi tủ
+    static KetQuaMang DuTu(MangOng m, DauVaoMang dv) { GiaiMang.TuThu = 999; try { return GiaiMang.Giai(m, dv); } finally { GiaiMang.TuThu = 2; } }
+    static void TuCungDuong(ThuKiem k)
+    {
+        // 10 cụm 9 đầu (30 đầu cuối nhánh) trên ống chính DN100, ống cấp cụm DN40; một tủ rẽ ở chân cụm đầu (đi chung ống DN40 với cụm đó), hai nhánh DN50 riêng dài 45 m ở cuối ống chính, mỗi nhánh 1 hoặc 6 tủ
+        foreach (int moi in new int[] { 1, 6 })
+        {
+            string g = (2 * moi + 1) + " tủ chung mạch: "; M b = new M(); int a = b.Nut(0, 0, 0, LoaiNut.Nguon); b.m.NutNguon = a;
+            for (int c = 0; c < 10; c++)
+            {
+                double x = 20 * c + 10, y = c == 0 ? 10 : 12; int p = b.Nut(x, 0), e = b.Nut(x, y); b.Ong(a, p, 100); a = p; b.Ong(p, e, 40);
+                if (c == 0) b.Ong(e, b.Nut(9, y, 1.2, LoaiNut.Hong), 50).NhanhHong = true;
+                for (int i = 0; i < 3; i++) { if (i > 0) { int n = b.Nut(x, y + 3 * i); b.Ong(e, n, 40); e = n; } b.Nhanh(e, x, y + 3 * i, 1, 0, new double[] { 1.5, 4.5, 7.5 }, 32); }
+            }
+            foreach (int h in new int[] { 1, -1 }) { int u = b.Nut(190, 45 * h); b.Ong(a, u, 50).NhanhHong = true; for (int i = 0; i < moi; i++) b.Ong(u, b.Nut(191 + i, 45 * h, 1.2, LoaiNut.Hong), 50).NhanhHong = true; }
+            DauVaoMang dv = Dv(60, 5); dv.Hong = Hong(false); KetQuaMang kq = GiaiMang.Giai(b.m, dv), du = DuTu(b.m, dv);
+            k.Dung(g + "vùng đi chung ống nhỏ với tủ của nó, PB như thử đủ mọi tủ", kq.Loi.Count == 0 && Math.Abs(kq.PB - du.PB) < 1e-9 && kq.TuHong == du.TuHong, Loi(kq) + " " + kq.PB + " / " + du.PB);
+            k.So(g + "Qbom như thử đủ mọi tủ", kq.Qbom, du.Qbom, 1e-9);
+        }
     }
 
     // nguồn → 20 m ống cấp → 4 nhánh; đoạn giữa (dài l0, tâm (10; 0)) cỡ dnGiua, nhánh đầu cỡ dnNhanh
@@ -172,8 +243,23 @@ public class Thu10_VungThat
             KetQuaMang kh = GiaiMang.Giai(HaiLuoc(delegate(double x, double y) { return x == 4.5 && y == 6 ? 0 : x > 6 && y == 3 ? 8 : 4; }, 1e13, 0, false, dao).m, Dv(18, 2));
             k.Dung("vùng gọn: nhiều vùng bằng PB, dựng " + (dao ? "ngược" : "xuôi") + ": Qbom = 3·q1, của bơm 2·q1", kh.Loi.Count == 0 && kh.VungGon != null && Math.Abs(kh.VungGon.Qbom - 3 * Q1L) < 1e-6 && Math.Abs(kh.Qbom - 2 * Q1L) < 1e-6, Loi(kh) + " " + kh.Qbom + " / " + (kh.VungGon == null ? "null" : kh.VungGon.Qbom + ""));
         }
+        // hơn hai tủ chung mạch (3 tủ: thử đủ; 33 tủ: lượt đầu thử vài tủ). PVT > p1 nên đường họng quyết định. Tủ trái ngay ống chính trái, ống J → trái A = 6/(100 × 200) = 3e-4; các tủ phải có nhánh riêng A = 3,5e-4:
+        // chỉ có QVT thì tủ phải nặng hơn, thêm nước đầu phun thì tủ trái nặng hơn. C07: 4 đầu trái. Gọn: 3 đầu trái + 1 đầu phải;
+        // ống J → trái mang 3·q1 + QVT nên áp tại J là p1 + A·(3·q1 + QVT)², đầu phải (K8) phun theo áp đó
+        foreach (int soPhai in new int[] { 2, 32 })
+        {
+            string g = " (" + (soPhai + 1) + " tủ)"; M b = HaiLuoc(delegate(double x, double y) { return x < 6 ? 4 : 8; }, 200);
+            Func<double, double, NutMang> tai = delegate(double x, double y) { return b.m.Nut.Find(delegate(NutMang n) { return Math.Abs(n.X - x) + Math.Abs(n.Y - y) < 1e-6; }); };
+            int trai = b.Nut(-1, 9, 0, LoaiNut.Hong); DoanMang o = b.Ong(tai(0, 9).Id, trai, 50); o.KtGhiDe = 1e13; o.NhanhHong = true;
+            for (int i = 0; i < soPhai; i++) { o = b.Ong(tai(12, 0).Id, b.Nut(15.5, 0, 0, LoaiNut.Hong), 50); o.KtGhiDe = 100; o.NhanhHong = true; }
+            DauVaoMang dh = Dv(36, 4); dh.Hong = Hong(false); double pvt = HongBom.PvtTaiTu(dh.Hong), v = 5.2, q = Q1L, dTrai = 3e-4 * (3 * q + v) * (3 * q + v), qGon = 3 * q + 8 * Math.Sqrt(q * q / 16 + dTrai) + v; KetQuaMang kq = GiaiMang.Giai(b.m, dh);
+            if (!k.Dung("vùng gọn, nhiều tủ: có" + g, kq.Loi.Count == 0 && kq.VungGon != null, Loi(kq) + " " + kq.PB + " " + kq.Qbom)) continue;
+            k.So("vùng gọn, nhiều tủ: PB của bơm theo C07" + g, kq.PB, pvt + 1.2 * (3e-4 + AN) * (4 * q + v) * (4 * q + v), 1e-6); k.So("vùng gọn, nhiều tủ: Qbom của bơm = 4·q1 + QVT" + g, kq.Qbom, 4 * q + v, 1e-6);
+            k.So("vùng gọn, nhiều tủ: PB tính tay" + g, kq.VungGon.PB, pvt + 1.2 * (dTrai + AN * qGon * qGon), 1e-6); k.So("vùng gọn, nhiều tủ: Qbom tính tay" + g, kq.VungGon.Qbom, qGon, 1e-6);
+            k.Dung("vùng gọn, nhiều tủ: cả hai vùng lấy tủ trái" + g, kq.TuHong == trai && kq.VungGon.TuHong == trai, kq.TuHong + " " + kq.VungGon.TuHong);
+        }
         // hết giờ ngay từ đầu: 16 đầu, trừ đầu của (a) ⇒ còn vùng chưa thử, không đối chiếu vùng gọn mà nói rõ
-        GiaiMang.VungMs = -1; KetQuaMang kg; try { kg = GiaiMang.Giai(HaiLuoc(delegate(double x, double y) { return x < 6 ? 4 : 8; }).m, Dv(36, 4)); } finally { GiaiMang.VungMs = 3000; }
+        GiaiMang.VungMs = -1; KetQuaMang kg; try { kg = GiaiMang.Giai(HaiLuoc(delegate(double x, double y) { return x < 6 ? 4 : 8; }).m, Dv(36, 4)); } finally { GiaiMang.VungMs = 10000; }
         k.Dung("vùng gọn: hết giờ thì báo chưa đối chiếu", kg.Loi.Count == 0 && kg.VungGon == null && kg.VungChuaThu > 0 && Co(kg.CanhBao, "Chưa đối chiếu vùng gọn"), Loi(kg) + " " + kg.VungChuaThu);
         // đa giác người dùng khoanh: không đối chiếu
         M bd = HaiLuoc(delegate(double x, double y) { return x < 6 ? 4 : 8; }); DauVaoMang dv = Dv(36, 4); dv.CachVung = "DaGiac"; dv.DaGiac = new List<double[]> { new double[] { 1, 4 }, new double[] { 5, 4 }, new double[] { 5, 10 }, new double[] { 1, 10 } };
@@ -335,6 +421,39 @@ public class Thu10_VungThat
             for (int i = 0; i < 3; i++) b.Nhanh(c[i], 0, 3.3 * i, 1, 0, new double[] { 2 });
             double[] bd = VungTinh.BuocDau(b.m, b.Dau(), out cb);
             k.So("a_d: toàn nhánh 1 đầu thì đo giữa các nhánh 1 đầu" + g, bd[1], 3.3, 1e-9); k.Chua("a_n không đo được: có cảnh báo" + g, cb, "a_n");
+
+            // hành lang 30 phòng mỗi phòng một đầu, cách nhau 4 m; sảnh nhỏ 2 nhánh × 2 đầu không được quyết định bước của cả tầng
+            foreach (bool quay in new bool[] { false, true }) foreach (double s in new double[] { 3, 2.5 })
+            {
+                b = new M(goc); int t = b.Nut(0, 0), c0 = t; string gs = ", sảnh bước " + s + " m" + (quay ? " quay ngang" : "") + g;
+                for (int i = 0; i < 2; i++)
+                {
+                    int e = quay ? b.Nut(0, 6 + s * i) : b.Nut(2 + s * i, 0); b.Ong(c0, e, 80); c0 = e; if (!quay) t = e;
+                    if (quay) b.Nhanh(e, 0, 6 + s * i, -1, 0, new double[] { 1.5, 1.5 + s }); else b.Nhanh(e, 2 + s * i, 0, 0, 1, new double[] { 1.5, 1.5 + s });
+                }
+                for (int i = 0; i < 15; i++) { int e = b.Nut(10 + 4 * i, 0); b.Ong(t, e, 65); t = e; foreach (int p in new int[] { 1, -1 }) b.Nhanh(e, 10 + 4 * i, 0, 0, p, new double[] { 1.2 }); }
+                bd = VungTinh.BuocDau(b.m, b.Dau(), out cb); k.So("a_d: hành lang phòng một đầu" + gs, bd[1], 4, 1e-9);
+                k.Dung("a_n: chỉ đo được ở 4 trong 34 đầu thì cảnh báo" + gs, Math.Abs(bd[0] - s) < 1e-9 && cb.Contains("a_n") && cb.Contains("4/34"), bd[0] + " " + cb);
+            }
+
+            // cũng hành lang đó, đầu phun không nằm thẳng cuối nhánh: hướng nhánh vẫn là hướng đoạn dài vào phòng
+            for (int kieu = 0; kieu < 5; kieu++) foreach (bool sanh in new bool[] { false, true }) foreach (int phia in new int[] { 1, 2 })
+            {
+                string gs = new string[] { "quặt ngang 0,5 m", "ống đứng 0,3 m", "quặt ngang rồi ống đứng", "quặt ngang, nhánh chia hai đoạn ngắn hơn đoạn quặt", "đuôi dư 0,3 m quặt ngang sau đầu" }[kieu] + (sanh ? ", có sảnh quay ngang" : "") + (phia == 1 ? ", phòng một phía" : "") + g;
+                b = new M(goc); int t = b.Nut(0, 0); if (sanh) for (int i = 0; i < 2; i++) { int e = b.Nut(0, 6 + 3 * i); b.Ong(t, e, 80); b.Nhanh(e, 0, 6 + 3 * i, -1, 0, new double[] { 1.5, 4.5 }); }
+                for (int i = 0; i < 15; i++)
+                {
+                    double x = 10 + 4 * i; int e = b.Nut(x, 0); b.Ong(t, e, 65); t = e;
+                    for (int p = 1; p >= 3 - 2 * phia; p -= 2)
+                    {
+                        int n = e; if (kieu == 3) { n = b.Nut(x, 0.4 * p); b.Ong(e, n, 25); int n2 = b.Nut(x, 0.8 * p); b.Ong(n, n2, 25); n = n2; }
+                        int kh = b.Nut(x, 1.2 * p, 0, kieu == 4 ? LoaiNut.DauPhun : LoaiNut.Thuong); b.Ong(n, kh, 25); if (kieu == 1) { b.Ong(kh, b.Nut(x, 1.2 * p, -0.3, LoaiNut.DauPhun), 25); continue; }
+                        if (kieu == 4) { b.Ong(kh, b.Nut(x + 0.3, 1.2 * p), 25); continue; }
+                        int dc = b.Nut(x + 0.5, 1.2 * p, 0, kieu == 2 ? LoaiNut.Thuong : LoaiNut.DauPhun); b.Ong(kh, dc, 25); if (kieu == 2) b.Ong(dc, b.Nut(x + 0.5, 1.2 * p, -0.3, LoaiNut.DauPhun), 25);
+                    }
+                }
+                k.So("a_d: hành lang phòng một đầu, " + gs, VungTinh.BuocDau(b.m, b.Dau(), out cb)[1], 4, 1e-9);
+            }
         }
     }
 }

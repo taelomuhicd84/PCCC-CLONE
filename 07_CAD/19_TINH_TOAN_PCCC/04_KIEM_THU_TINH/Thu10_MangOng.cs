@@ -14,7 +14,7 @@ public class Thu10_MangOng
     public static void Chay(ThuKiem k)
     {
         G0(k); G1(k); G2(k); G3(k); G4(k); G5(k); G6(k); G7(k); G8(k); G9(k); G9b(k); G9c(k); G9d(k); G9e(k); G9f(k); G9g(k); G9h(k); G9i(k); G9k(k); G9l(k); G9m(k); G9n(k); G9o(k); G9p(k); G9q(k); G9r(k); G9s(k); G9t(k);
-        G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k);
+        G10(k); G11(k); G12(k); G13(k); G14(k); G15(k); G16(k); G17(k); G18(k); G19(k); G20(k); G21(k); G22(k);
     }
 
     // ===================== bộ dựng bản vẽ thử =====================
@@ -3465,17 +3465,55 @@ public class Thu10_MangOng
         {
             B b = Luoi40(ca == 1 || ca == 2 || ca == 3, ca >= 2, 7);
             DauVaoMang dv = Dv("3", 0.24, 60, 120, Kg(5.6)); dv.CachVung = "TuDong"; dv.Q1 = double.NaN; dv.LuonGiaiMang = ca == 2;
-            Stopwatch sw = Stopwatch.StartNew();
-            MangOng m; KetQuaMang kq = Tinh(b, dv, out m);
-            sw.Stop();
+            // giờ CPU của chính tiến trình thử, không phải giờ đồng hồ: máy bận thì giờ đồng hồ tăng, giờ CPU gần như không. Ngưỡng ≈ 3 lần số đo 24/12/2026 (lưới giải mạng 9 s, các ca khác 3–5,5 s):
+            // đủ chỗ cho máy chậm hơn; thử nhiều vùng như trước khi có giới hạn (50 s) hoặc bộ giải chậm đi vài lần thì vượt
+            TimeSpan cpu = Process.GetCurrentProcess().TotalProcessorTime; MangOng m; KetQuaMang kq;
+            GiaiMang.VungMs = 600000; try { kq = Tinh(b, dv, out m); } finally { GiaiMang.VungMs = 10000; }      // bỏ chốt đồng hồ: số vùng phải tự dừng ở giới hạn tất định
+            double giay = (Process.GetCurrentProcess().TotalProcessorTime - cpu).TotalSeconds;
             string ten = ca == 0 ? "G17 luoi 40x40 TuDong" : ca == 1 ? "G17b nhieu cao do" : ca == 2 ? "G17b luoi that (ong gop 2 dau, LuonGiaiMang)"
                 : ca == 3 ? "G17c luoi that nhieu cao do, B.2.12 mo rong" : "G17c luoi that phang, B.2.12 mo rong";
-            k.Dung(ten + " < 5 s, khong loi", kq.Loi.Count == 0 && sw.ElapsedMilliseconds < 5000, Loi(kq) + " " + sw.ElapsedMilliseconds + " ms, n=" + kq.N + ", " + kq.CachGiai);
+            int han = ca == 2 ? 30 : 15; k.Dung(ten + " < " + han + " s CPU, khong loi", kq.Loi.Count == 0 && giay < han, Loi(kq) + " " + giay + " s CPU, n=" + kq.N + ", " + kq.CachGiai);
             if (ca == 1 && kq.Loi.Count == 0) k.Dung("G17b cay nhieu cao do: khong kiem cheo (P0 khac)", double.IsNaN(kq.SaiSoKiemCheo));
-            if (ca == 2 && kq.Loi.Count == 0) k.Chu("G17b luoi that: giai_mang", kq.CachGiai, "giai_mang");
+            if (ca == 2 && kq.Loi.Count == 0)
+            {
+                k.Chu("G17b luoi that: giai_mang", kq.CachGiai, "giai_mang");
+                // 1600 đầu đều nằm trên vòng, trừ hai đầu xa như nhau của (a) và đầu cao nhất của (b); giới hạn = MANG_DOAN 30000 / 1797 đoạn trên vòng = 16 vùng, thêm 4 rồi 5 vùng dò giữa nhánh nặng nhất
+                k.Dung("G17b luoi that: so vung thu theo co mang, khong theo dong ho", m.Doan.Count == 1798 && kq.VungChuaThu == 1600 - 3 - 25 && CoChu(kq.CanhBao, "giới hạn 25 vùng"), m.Doan.Count + " đoạn, chưa thử " + kq.VungChuaThu);
+            }
             if (ca >= 3 && kq.Loi.Count == 0) k.Chu("G17c luoi that: b212", kq.CachGiai, "b212");
         }
     }
+
+    // ===================== G22 bộ giải trên bản vẽ dựng qua DungDoThi =====================
+    static void G22(ThuKiem k)
+    {
+        // 72 đầu: phía phải 14 nhánh DN50 xa nguồn, phía trái 4 nhánh DN25 trên ống chính DN50 (vùng bất lợi thật). Cuối nhánh trái: 0 dừng đúng đầu cuối · 1 vẽ dư 0,3 m · 2 nối vào ống góp thứ hai (mạng thang)
+        double pb = 0;
+        for (int ca = 0; ca < 3; ca++)
+        {
+            B b = new B(); b.Nguon(0, 0, 0); b.Ong(0, 0, 0, 55, 0, 100); b.Ong(0, 0, 0, -19, 0, 50); double[] buoc = { 1.5, 3, 3, 3 };
+            for (int i = 0; i < 14; i++) b.Chuoi(0, 16 + 3 * i, 0, 0, 1, buoc, new int[] { 50, 50, 50, 50 }, null);
+            for (int i = 0; i < 4; i++) { b.Chuoi(0, -10 - 3 * i, 0, 0, 1, buoc, new int[] { 25, 25, 25, 25 }, null); if (ca > 0) b.Ong(0, -10 - 3 * i, 10.5, -10 - 3 * i, ca == 1 ? 10.8 : 12, 25); }
+            if (ca == 2) b.Ong(0, -10, 12, -19, 12, 25);
+            MangOng m; KetQuaMang kq = Tinh(b, Dv22(0.12, 60, 5), out m); string g = ca == 0 ? "nhanh dung dung dau cuoi" : ca == 1 ? "nhanh ve du 0,3 m qua dau cuoi" : "nhanh noi hai ong chinh";
+            k.Dung("G22 " + g + ": vung bat loi o phia ong nho", kq.Loi.Count == 0 && SoDau22(m) == 72 && m.Nut[kq.DauChuDao].X < 0, Loi(kq) + " x = " + (kq.DauChuDao < 0 ? "?" : m.Nut[kq.DauChuDao].X + "") + ", PB " + kq.PB);
+            if (ca == 0) pb = kq.PB; else if (ca == 1) k.So("G22 " + g + ": PB nhu khong ve du", kq.PB, pb, 1e-9);
+        }
+
+        // hai trục DN50 cấp ống chính 6 nhánh; tủ rẽ ngay chân trục thứ hai ⇒ nối thẳng nguồn, không có ống sprinkler nào để kiểm K14
+        foreach (bool rieng in new bool[] { false, true })
+        {
+            B b = new B(); b.Nguon(0, 0, 0); b.Ong(0, 0, 0, 20, 0, 50); b.Ong(0, 0, 15, 20, 15, 50); b.Ong(0, 20, 0, 20, 15, 50); b.dq.NguonThem.Add(new double[] { 0, 15, 0 });
+            for (int i = 0; i < 6; i++) b.Chuoi(0, 20, 3 * i, 1, 0, new double[] { 1.5, 3, 3, 3 }, new int[] { 32, 32, 32, 32 }, null);
+            b.Ong(0, 0, 15, -1, 15, 50); TuTen(b, 0, -1, 15, "T1");
+            DauVaoMang dv = Dv22(0.12, 60, 5); dv.Hong = rieng ? HongRieng(0.21) : HongRv(0.21); MangOng m; KetQuaMang kq = Tinh(b, dv, out m); string g = rieng ? " (khai mach rieng)" : "";
+            k.Dung("G22 tu re tai nguon thu hai: khong ghi DnTu" + g, kq.Loi.Count == 0 && m.Doan.Exists(delegate(DoanMang d) { return d.Khoa == MangOng.KHOA_NGUON_AO; }) && kq.DnTu.Count == 0, Loi(kq) + " " + string.Join(",", kq.DnTu.ConvertAll(delegate(int[] t) { return m.Nut[t[0]].Handle + ":" + t[1]; }).ToArray()));
+            TrinhBayTl.DienSo(kq, m, dv, null); k.Dung("G22 tu re tai nguon thu hai: khong co dong K14" + g, Kiem(kq, "K14") == null, Kiem(kq, "K14") == null ? "" : Kiem(kq, "K14").GiaTri);
+            k.Dung("G22 tu re tai nguon thu hai: khong bao tu re tu ong dang cap dau phun" + g, !CoChu(kq.CanhBao, "tủ rẽ từ ống đang cấp đầu phun"));
+        }
+    }
+    static int SoDau22(MangOng m) { return m.Nut.FindAll(delegate(NutMang n) { return n.Loai == LoaiNut.DauPhun; }).Count; }
+    static DauVaoMang Dv22(double i, double s, double qmin) { DauVaoMang dv = Dv("2", i, qmin, s, 6); dv.CachVung = "TuDong"; return dv; }
 
     // ===================== G18 không sửa mạng =====================
     static void G18(ThuKiem k)
