@@ -63,25 +63,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             if (dau == null || dau.Count == 0) return 0;
             List<double[]> o = OXoay(m, dau, an, ad, gocRad);
+            o.Sort(delegate(double[] a, double[] b) { return a[2].CompareTo(b[2]); });
             List<double> xs = new List<double>();
             foreach (double[] r in o) { xs.Add(r[0]); xs.Add(r[1]); }
             xs.Sort();
             double tong = 0;
-            List<double[]> kh = new List<double[]>();
             for (int i = 0; i + 1 < xs.Count; i++)
             {
                 double x0 = xs[i], x1 = xs[i + 1];
                 if (x1 - x0 <= 0) continue;
                 double xm = 0.5 * (x0 + x1);
-                kh.Clear();
-                foreach (double[] r in o) if (r[0] <= xm && r[1] >= xm) kh.Add(new double[] { r[2], r[3] });
-                if (kh.Count == 0) continue;
-                kh.Sort(delegate(double[] a, double[] b) { return a[0].CompareTo(b[0]); });
-                double dai = 0, s = kh[0][0], e = kh[0][1];
-                for (int j = 1; j < kh.Count; j++)
+                double dai = 0, s = 0, e = 0; bool co = false;
+                foreach (double[] r in o)
                 {
-                    if (kh[j][0] > e) { dai += e - s; s = kh[j][0]; e = kh[j][1]; }
-                    else if (kh[j][1] > e) e = kh[j][1];
+                    if (r[0] > xm || r[1] < xm) continue;
+                    if (!co) { s = r[2]; e = r[3]; co = true; }
+                    else if (r[2] > e) { dai += e - s; s = r[2]; e = r[3]; }
+                    else if (r[3] > e) e = r[3];
                 }
                 dai += e - s;
                 tong += dai * (x1 - x0);
