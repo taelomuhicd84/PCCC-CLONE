@@ -100,6 +100,51 @@ Cột "Ngưỡng JSON" = khoá trong `thuy_luc_7336.json` mã phải đọc (kh�
 
 ---
 
+## 13 — Hút khói (`13_HUT_KHOI_BU_KHI/`, tri thức `01_TRI_THUC_TINH/13_HUT_KHOI.md`, dữ liệu `03_DU_LIEU_TINH/hut_khoi.json`, hệ số phụ kiện `hut_khoi_he_so.json`)
+Viết tắt file: **H** = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` · **D** = `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md`. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Phụ lục H là phụ lục THAM KHẢO, phụ lục D của QCVN 06 là BẮT BUỘC: thuyết minh nói rõ hai mức này. "Quy ước" = số của plugin, chưa có nguyên văn, người dùng sửa được ở ô.
+
+### 13.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON | Hàm mã |
+|---|---|---|---|---|---|---|---|
+| K1 | Mép dưới lớp khói, thấp nhất | Y ≥ 2 m | KHÔNG ĐẠT | QCVN 06 D.1.2 | D:21 | `y_min` | `LuuLuongHk.Tinh` |
+| K2 | Phạm vi công thức (H.3) | Y ≤ 4 m | KHÔNG ĐẠT "phải tính theo mục H.3 của phụ lục, bản này chưa tính"; đã gõ Q ⇒ CẢNH BÁO | TCVN 5687:2024 H.2, CHÚ THÍCH | H:182 | `y_max` | `LuuLuongHk.Tinh` |
+| K3 | Lưu lượng đang dùng | Q dùng ≥ Q tính | CẢNH BÁO, in cả hai số | TCVN 5687:2024 H.1, H.2 | H:178, 179 | — | `LuuLuongHk.Tinh` |
+| K4 | Diện tích vùng khói | A ≤ 3.000 m² | CẢNH BÁO | QCVN 06 D.4 b, D.7 | D:105, 115 | `vung_khoi_max` | `LuuLuongHk.Tinh` |
+| K5 | Phòng và hành lang chung hệ | không lẫn | CẢNH BÁO | QCVN 06 D.5 | D:107 | — | `LuuLuongHk.Tinh` |
+| K6 | Rộng cánh cửa trong Bảng H.1 | 0,6 ≤ B ≤ 2,4 m | CẢNH BÁO, lấy mép bảng | TCVN 5687:2024 Bảng H.1 | H:49, 54 | bảng `H1` | `LuuLuongHk.Tinh` |
+| K7 | Diện tích một miệng hút (chỉ gian phòng) | A vùng / số miệng thật ≤ 1.000 m² | CẢNH BÁO | QCVN 06 D.7 | D:115 | `mieng_dien_tich_max` | `CotApHk.Tinh` |
+| K7a | Chiều dài hành lang một miệng hút | L / số miệng thật ≤ 45 m thẳng, 30 m gấp khúc, 20 m vòng khép kín | CẢNH BÁO, nêu số miệng cần | QCVN 06 D.6 | D:111 | `hl_mieng_thang`, `hl_mieng_gap`, `hl_mieng_vong` | `CotApHk.KiemHanhLang` |
+| K7b | Chiều dài đoạn hành lang | L ≤ 60 m | CẢNH BÁO "tính lưu lượng cho từng đoạn" | QCVN 06 D.4 a | D:103 | `hl_doan_max` | `CotApHk.KiemHanhLang` |
+| K8 | Vận tốc mọi đoạn ống | V ≤ ô Vận tốc lớn nhất trong ống | CẢNH BÁO, nêu đoạn lớn nhất | quy ước, CHƯA CÓ NGUYÊN VĂN | — | — | `CotApHk.Tinh` |
+| K9 | Vận tốc qua miệng rõ cỡ | V ≤ ô Vận tốc lớn nhất qua miệng | CẢNH BÁO "tăng cỡ hoặc số miệng" | quy ước, CHƯA CÓ NGUYÊN VĂN | — | — | `CotApHk.Tinh` |
+| K10 | Dáng ống | rộng / cao ≤ 4 | CẢNH BÁO "tăng cao ống hoặc chia hai hệ" | quy ước | — | — | `CotApHk.Tinh` |
+| K11 | Cỡ ống về phía quạt | không nhỏ lại | CẢNH BÁO (chỉ khi sửa tay) | quy ước | — | — | `CotApHk.Tinh` |
+| K12 | Số ống vào thẳng quạt | một ống | CẢNH BÁO "chưa kể tổn thất hộp góp" | — (không có bảng hệ số cho hộp góp) | — | — | `CotApHk.Tinh` |
+| K13 | Cột áp quạt | H chọn ≥ H cần | KHÔNG ĐẠT; ô trống ⇒ THÔNG TIN "chưa chọn quạt" kèm gợi ý bội 50 Pa | bảng mẫu cột áp quạt | — | — | `CotApHk.Tinh` |
+| K14 | Vùng của hệ đang mở | vùng quét cho đúng tên hệ | CẢNH BÁO "bấm Quét mặt bằng" | quy ước | — | — | `PhienHutKhoi.Tinh` |
+
+Phép không áp dụng thì không ghi. Số tạm tính (*) không đổi mức, chỉ kèm vào câu kết luận.
+
+### 13.2 Lỗi chặn (`KqHk.Loi`: không ra số phía sau, không vẽ bảng, không ghi Excel)
+Chưa có vùng và chưa gõ Q; ô ngoài miền hoặc thiếu (hành lang thiếu Rộng cánh cửa lớn nhất); vùng chưa có miệng hút. Lỗi của tuyến (`TuyenHk.Loi`): vòng kín, miệng hoặc quạt cách tim ống quá 1,0 m,
+miệng chưa thông về quạt, miệng không thuộc vùng nào (cách ranh quá 0,5 m; hệ chỉ có một vùng thì quá 5 m): khoanh đỏ trên bản vẽ, không tính cột áp.
+
+### 13.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Số bể khói | n = ⌈A/1600⌉ | TCVN 5687:2024 H.2 | H:63 | `LuuLuongHk.Tinh` | `be_khoi_max` |
+| Chu vi đám cháy | 4 ≤ Pf = 0,38·√A ≤ 12; sprinkler 12 | H.2, công thức H.4 | H:70, 72 | `LuuLuongHk.Tinh` | `pf_he_so`, `pf_min`, `pf_max`, `pf_sprinkler` |
+| Khối lượng khói, phòng | G = 678,8·Pf·Y^1,5·Ks | H.2, công thức H.3 | H:179, 180, 181 | `LuuLuongHk.Tinh` | `phong_he_so`, `y_mac_dinh`, `ks_quat` |
+| Khối lượng khói, hành lang | G = 3420·B·n·H^1,5; 4300·B·n·H^1,5·Kd | H.1, công thức H.1, H.2, Bảng H.1 | H:25, 178, 32, 33, 37, 51, 52 | `LuuLuongHk.Tinh` | `hl_nha_o`, `hl_cong_cong`, `hl_h_min`, `hl_h_max`, `hl_kd_it`, bảng `H1` |
+| Đổi ra m³/h | L = n·G·9,81/γ | H.3 | H:102, 103, 104 | `LuuLuongHk.Tinh` | `gamma_long_khi`, `gamma_ran`, `gamma_soi`, `gamma_hanh_lang` |
+| Nhiều vùng chung quạt | cộng, hoặc lớn nhất khi có màn, van | QCVN 06 D.7 (cách hiểu) | D:115, 117 | `LuuLuongHk.Tinh` | — |
+| Số miệng hành lang | dài / 45; gấp khúc dài / 30; vòng khép kín dài / 20; đoạn ≤ 60 m | QCVN 06 D.4 a, D.6 | D:103, 111 | `DungTuyenHk.DaiHanhLang`, `DeXuatHk.Tao` | `hl_mieng_thang`, `hl_mieng_gap`, `hl_mieng_vong`, `hl_doan_max` |
+| Ma sát, phụ kiện, tổng cột áp | như bảng mẫu; Co tra ASHRAE | bảng mẫu cột áp quạt; ASHRAE (tài liệu kỹ thuật) | `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/README.md` | `CotApHk.Cong`, `BangCoHk` | `hut_khoi_he_so.json` |
+| Giới hạn chịu lửa ống (chỉ in nhãn) | EI 30 / 45 / 60 / 120 | QCVN 06 D.9 b | D:139 | `TrinhBayHk` | — |
+
+---
+
 ## 16 — Ắc quy báo cháy (`16_AC_QUY_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/ac_quy_7568_14.json`)
 Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`. Hàm mã ở `16_AC_QUY_BAO_CHAY/cad/PhienAcQuy.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
 Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết minh nói rõ hai mức này.

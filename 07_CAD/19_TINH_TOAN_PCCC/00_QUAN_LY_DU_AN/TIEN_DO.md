@@ -4,8 +4,21 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
-Từ một mặt bằng ra Q, H quạt, cỡ ống tham khảo và bảng cột áp; chạy nhiều agent, không làm lag máy. Đề bài, công thức, số đối chứng, luật chống lag, các bước: `KE_HOACH_HUT_KHOI.md`.
-Đang ở: đã lập kế hoạch, CHƯA viết mã. Bước kế: mục 7 bước 1 (khảo sát) của file đó, làm trong phiên nhánh mở ngày 24/12.
+**ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:
+tự lấy vùng, chọn vùng phải hút (QCVN 06 D.2, D.3), rải miệng, tính Q, chọn chỗ quạt, tuyến, cỡ ống, cột áp; ống, co, tê, chạc ba là block động mẫu, có nút thay block; AI chỉ gọi lệnh.
+Đề bài đủ nằm ngoài repo, máy ADMIN: `DE_BAI_HUT_KHOI_TU_DONG.md` trong thư mục ghi chú chung của phiên.
+- XONG 24/12 21:30 (nhánh `hut-khoi-2` = `026c55f`): 9 block động ống gió `07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ONG_GIO.dwg`, kịch bản sinh lại, skill `tkpccc-block-dong`; .NET trong accoreconsole đọc và đặt đủ tham số.
+- VIỆC KẾ: `KE_HOACH_HUT_KHOI_TU_DONG.md` (chữ ký hàm, thuật toán phụ kiện, ca thử, chia nhóm N1 lõi, N2 block và vẽ, N3 lệnh + trang + spec). Làm lần lượt: chốt chỗ [KS] ⇒ commit gốc kiểu dữ liệu ⇒ ba nhóm viết mã ⇒ demo hai tầng ⇒ soát ⇒ ghép `main`. Chưa có mã C# nào.
+
+**Bản bấm tay: đã vào `main` (`53af2d6`) và gói plugin ở máy ADMIN tối 24/12. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Lệnh `PCCC_TT_HUTKHOI`, `PCCC_TT_HK_DEXUAT`, `PCCC_TT_HK_TUYEN`, `PCCC_TT_HK_VE`. Công thức, số đối chứng, thiết kế: `KE_HOACH_HUT_KHOI.md`.
+- Kiểm trên bản đã trộn phần nhận vùng mới của báo cháy: `chay_thu` 747 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER), trong đó lõi 4.737 ca; nhóm `hk` 39 DAT; `thu_mcp` 15 DAT; `npm test` 68; `pytest` 50 đạt, 5 hỏng cũ; gói plugin `GOI DAT` (166 ca).
+  Chạy thử trên một công trình thật có hồ sơ đã duyệt, Excel mở bằng Excel thật 0 ô lỗi, một agent tính lại độc lập cả tuyến lệch 1,3 %.
+- Số quy ước, chưa có nguyên văn: V ống 12 m/s, V miệng 8 m/s, 5.000 m³/h một miệng, cao ống ≤ 500 mm, rộng / cao ≤ 4, hiệu suất 0,5, miệng 30 Pa, van 30 Pa, phần ngoài mặt bằng 5 m + 1 co vát, hệ số xả 1,0, cao cửa 2,1 m.
+  Khí rò qua van khói đóng: công thức chưa có nguyên văn nên chỉ có ô gõ số (`HK_QRO`). Loại "thư viện, kho lưu trữ γ = 7" bỏ vì repo chưa có nguyên văn điều 7.7, dùng γ = 5 (lưu lượng lớn hơn).
+- Chưa thử: cửa sổ AutoCAD thật; UCS xoay, bản vẽ theo mét, polyline 2D / 3D kiểu cũ; tên phòng nằm trong block, Xref (ra "Vùng 1", sửa ở ô Tên vùng).
+- Nợ: hai nhánh đâm đầu vào nhau rồi rẽ vào ống chung đang tra bảng 5-3 (Co 0,88), số thật có thể cao hơn, cần nguyên văn hệ số chạc đối đầu; lõi thang bấm điểm chỉ trừ lòng, không trừ bề dày tường; máy không tự trừ cột;
+  hành lang có lỗ nhỏ bị coi là vòng khép kín (đòi 20 m một miệng); mục KẾT LUẬN của thuyết minh không nhắc số tạm tính (bảng CỘT ÁP có nhắc).
+- Việc khác thấy, chưa sửa: `LuoiKetQua` cắt tên cột hai dòng; `GiaoDien.DoiMau` không đổi màu hàng nhóm của `LuoiThamSo`; phụ lục số liệu của thuyết minh lộ cột mã (TL_, AQ_, HK_).
 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 
@@ -25,6 +38,8 @@ Từ một mặt bằng ra Q, H quạt, cỡ ống tham khảo và bảng cột 
 2. ĐANG LÀM (người dùng giao 24/12 19:00): làm lại SƠ ĐỒ NGUYÊN LÝ CHỮA CHÁY của plugin theo bản vẽ mẫu người dùng đã duyệt: "tư duy lại sdnl chữa cháy đi, kết quả tôi muốn vẽ giống vậy, kí hiệu thiết bị là block giống vậy (bao gồm van,vv...).
    Xưởng có 2 cách vẽ là theo kèo mái hoặc giật cấp. Hãy xem và điều chỉnh theo ý bạn muốn, tôi chỉ cần kết quả". Cho dùng nhiều agent, cần nhanh, không để tràn RAM, CPU, GPU.
    Đường dẫn bản mẫu và số đo bóc được để ngoài repo: `12_KET_QUA/SDNL_CHUA_CHAY/BAN_GIAO.md` (không commit; repo công khai nên không ghi tên công trình, tên khách ở đây).
+   Người dùng bổ sung 24/12 tối: ống mang cao độ ẩn (không in) để vẽ 3D, mái xưởng theo kèo / giật cấp; block + layer mẫu có nút thay để người dùng tự sửa; plugin tự làm tối đa, AI chỉ gọi lệnh; chạy nhiều agent mà không nặng máy.
+   Đang làm: bộ 31 ký hiệu block xong ở nhánh `tl-sdnl` (`99a4d3c`, đã push); nhánh con `sd-n1` (mẫu block, layer), `sd-n2` (cao độ, mái), `sd-n3` (sơ đồ không gian), `sd-n4` (sơ đồ bơm), worktree `C:\TKPCCC_THU\Temp\sd_n1..4`; chia việc ở phần 2 của BAN_GIAO.md.
 
 **Nợ biết trước** (không mở lượt soát mới; người dùng gặp trên bản vẽ thật thì sửa)
 - Đầu cấp nước vẽ ngắn ≤ 0,5 m trước tê đầu có thể bị coi là đuôi vẽ dư, nguồn nhảy sang ký hiệu máy đoán ở cuối nhánh (có câu báo kèm toạ độ). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì chưa đếm, không báo.

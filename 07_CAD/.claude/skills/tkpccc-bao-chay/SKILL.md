@@ -85,7 +85,7 @@ Rải theo ý khác TCVN, thiếu chiều cao trần, chọn khói hay nhiệt k
 
 | Dấu hiệu | Thường do | Làm gì |
 |---|---|---|
-| Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
+| Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_phong_giat`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`, `bo_ngoai_nha`, `bo_mat_hep`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
 | m² lệch nhãn S= trên bản vẽ quá 1 m² | cầu khép sai chỗ, thiếu tường, nuốt WC | chồng ảnh, tìm cạnh không nằm trên mặt tường, dựng lại phòng đó |
 | Hành lang bị chẻ, không có cửa ở chỗ chẻ | hành lang lệch trục, rộng nối hẹp, vòng quanh khối phòng (máy chưa gộp được) | gộp: xoá các mảnh, vẽ một `net` `PCCC_VUNG` theo mặt tường. Hành lang nối nhau là MỘT vùng kể cả L, T, Z |
 | Hộp kỹ thuật, hộp gen, hộp PCCC nằm trong vùng ("lòi") | máy lấy cách cũ (`cach`:"cu", cách này không biết hộp); hộp to hơn 0,65 × 0,87 m; hộp đứng rời giữa phòng | thử `vung_tu_dong` `"cach":"khoi"` cho riêng phòng đó; vẫn lòi thì vẽ lại, khoét theo mặt ngoài hộp |

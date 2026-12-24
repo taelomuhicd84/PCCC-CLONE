@@ -39,6 +39,7 @@ New-Item -ItemType Directory "$T\yt", "$T\bot" | Out-Null
 Copy-Item "$BYT\TKPCCC.YouTube.dll", "$BYT\Microsoft.Web.WebView2.Core.dll", "$BYT\Microsoft.Web.WebView2.WinForms.dll", "$BYT\WebView2Loader.dll" "$T\yt"
 Copy-Item "$BBOT\TKPCCC.BotChat.dll" "$T\bot"
 $env:TKPCCC_CAD_HANG_DOI = "$T\hd"   # ca AutoCAD lan Mcp.exe mo tu day deu thua huong bien nay
+$env:TKPCCC_CAI_DAT = "$T\cai_dat.json"   # phep lan chuot tren o "Cach vung": hong thi cung khong ghi vao cai dat cua nguoi dung
 # Phim tat PHX = PCCC_HELP (phim_tat.txt canh DLL): kich ban go PHX, bang lenh hien ra = phim tat da dang ky va PCCC_HELP mo bang.
 'PHX=PCCC_HELP' | Set-Content -Encoding ascii "$T\b\phim_tat.txt"
 # PHX de cuoi: phim tat gui PCCC_HELP bat dong bo (SendStringToExecute), dat truoc thi lenh sau cua kich ban chen ngang.
@@ -110,7 +111,20 @@ public static class WinU {
     return kq;
   }
   public static void DatChu(IntPtr h, string s) { SendMessage(h, 0x000C, IntPtr.Zero, s); } // WM_SETTEXT: o tim nhan EN_CHANGE, bang loc lai
+  public static int SoDongDs(IntPtr h) { return (int)SendMessage(h, 0x018B, IntPtr.Zero, null); } // LB_GETCOUNT
+  public static void BamDongDau(IntPtr h) { PostMessage(h, 0x0201, (IntPtr)1, (IntPtr)0x00050005); PostMessage(h, 0x0202, IntPtr.Zero, (IntPtr)0x00050005); } // chuot trai xuong, len tai (5, 5)
   public static void Bam(IntPtr h) { PostMessage(h, 0x00F5, IntPtr.Zero, IntPtr.Zero); } // BM_CLICK
+  public static void LanXuong(IntPtr h) { PostMessage(h, 0x020A, (IntPtr)(-120 * 65536), IntPtr.Zero); } // WM_MOUSEWHEEL, mot nac xuong
+  [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")] static extern IntPtr LayChu(IntPtr h, int m, IntPtr w, StringBuilder l);
+  /// Chu (WM_GETTEXT) cua moi cua so con co ten lop chua lop. GetWindowText khac tien trinh khong doc duoc dong dang chon cua ComboBox.
+  public static Dictionary<IntPtr, string> ChuLop(IntPtr h, string lop) {
+    Dictionary<IntPtr, string> kq = new Dictionary<IntPtr, string>();
+    EnumChildWindows(h, delegate(IntPtr c, IntPtr l) {
+      StringBuilder t = new StringBuilder(128), k = new StringBuilder(128); GetClassName(c, k, 128);
+      if (k.ToString().Contains(lop)) { LayChu(c, 0x000D, (IntPtr)128, t); kq[c] = t.ToString(); }
+      return true; }, IntPtr.Zero);
+    return kq;
+  }
 }
 '@
   $AE = [Windows.Automation.AutomationElement]; $TS = [Windows.Automation.TreeScope]
@@ -239,6 +253,35 @@ public static class WinU {
   $k3 = if ($r.isError) { $null } else { $r.content[0].text | ConvertFrom-Json }
   Kiem ($k3 -and $k3.dem.BC_KHOI -eq 6) "nut Chon nhan BC_KHOI (dong dau sau loc), PCCC_DAT dat 2 diem: BC_KHOI = $(if ($k3) { $k3.dem.BC_KHOI }) (can 4 rai MCP + 2)"
 
+  # Tab Bo tri: o "Cach vung" va danh sach "Cho can soat" (24/12). Phong vach lung + chu PHONG B ngoai troi = 2 dau PCCC_SOAT; mo lai PCCC_BOTRI thi danh sach doc lai, chon dong thi phong toi.
+  # Hai diem PCCC_DAT luc dau cach nhau 1 m lam plugin doan ban ve theo m (ca ban ve dai duoi 2 m): dat lai mm.
+  $acApp = [Runtime.InteropServices.Marshal]::GetActiveObject('AutoCAD.Application')
+  for ($i = 0; $i -lt 20; $i++) { try { $acApp.ActiveDocument.SetVariable('INSUNITS', [int16]4); break } catch { Start-Sleep -Milliseconds 500 } }
+  $r = GoiCongCu 11 'cad_chay' @{ ops = @(
+      @{ op = 'tuong'; p = @(@(5000000, 0), @(5010000, 0), @(5010000, 7000), @(5000000, 7000)); d = 200; kin = $true },
+      @{ op = 'tuong'; p = @(@(5006000, 0), @(5006000, 3000)); d = 100; vach = $true },
+      @{ op = 'cua'; p = @(5003000, 0); w = 900; ve = @(5003000, 1500); mo = 'trai' },
+      @{ op = 'chu'; l = 'CHU'; p = @(5017000, 5000); t = 'PHONG B'; cao = 200 },
+      @{ op = 'rai_phong'; ma = 'BC_KHOI'; hop = @(4999500, -500, 5019000, 8000); chi_vung = $true }) }
+  $k6 = if ($r.isError) { $null } else { $r.content[0].text | ConvertFrom-Json }
+  foreach ($lenh in "PCCC_TIENICH`n", "PCCC_BOTRI`n") { for ($i = 0; $i -lt 20; $i++) { try { $acApp.ActiveDocument.SendCommand($lenh); break } catch { Start-Sleep -Milliseconds 500 } }; Start-Sleep -Seconds 2 }
+  # UI Automation khong thay o con cua palette: tim theo ten lop cua so.
+  $hp = if ($khung) { [IntPtr]$khung.Current.NativeWindowHandle } else { [IntPtr]::Zero }
+  function CachVung { @([WinU]::ChuLop($hp, 'COMBOBOX').GetEnumerator() | Where-Object { $_.Value -match '^(T\S+ ch\S+n|Kh\S+i c\S+ng|C\S+ch c\S+)$' }) }
+  $oCach = @(CachVung)
+  Kiem ($oCach.Count -eq 1) "tab Bo tri co o 'Cach vung', dang chon: $($oCach | ForEach-Object { $_.Value })"
+  if ($oCach.Count -eq 1) {
+    [WinU]::LanXuong($oCach[0].Key); Start-Sleep -Milliseconds 500
+    $sauLan = @(CachVung)
+    Kiem ($sauLan.Count -eq 1 -and $sauLan[0].Value -eq $oCach[0].Value) "lan chuot tren o 'Cach vung' khong doi lua chon: $($sauLan | ForEach-Object { $_.Value })"
+  }
+  $hs = [WinU]::Con($hp, 'LISTBOX', ''); $soDong = 0; $caoNhin = 0
+  if ($hs -ne [IntPtr]::Zero) {
+    $soDong = [WinU]::SoDongDs($hs); [WinU]::BamDongDau($hs); Start-Sleep -Seconds 1
+    try { $caoNhin = [double]$acApp.ActiveDocument.GetVariable('VIEWSIZE') } catch { }
+  }
+  Kiem ($k6 -and @($k6.rai)[0].dau_soat -eq 2 -and $soDong -eq 2 -and [Math]::Abs($caoNhin - 10000) -lt 1) "danh sach Cho can soat: $soDong dong (can 2 = dau_soat $(if ($k6) { @($k6.rai)[0].dau_soat })), chon dong 1 thi khung nhin cao $caoNhin (can 10000)"
+
   # Nguoi dung 19/11: "dung bot chat o tab nay, qua tab file khac van lam duoc, khong nhan dien sai file". Mo ban ve thu hai (COM, tu thanh ban dang hien),
   # goi viec khoa ban_ve = ban ve dau: phai ve vao ban ve dau (chay nen), "anh" trong goi bi tu choi; cad_tt khong khoa thi la ban ve dang hien.
   $dau = if ($tt) { [string]$tt.ban_ve } else { 'Drawing1.dwg' }
@@ -248,6 +291,7 @@ public static class WinU {
   }
   Kiem $moi 'COM mo ban ve thu hai'
   Start-Sleep -Seconds 3
+  Kiem ($hs -ne [IntPtr]::Zero -and [WinU]::SoDongDs($hs) -eq 0) "doi ban ve: danh sach Cho can soat doc lai theo ban ve moi (0 dong)"
   $r = GoiCongCu 6 'cad_chay' @{ ban_ve = $dau; ops = @(@{ op = 'tron'; l = 'NEN_BOT'; c = @(0, 0); r = 100 }, @{ op = 'anh'; rong = 640 }) }
   $k4 = if ($r.isError) { $null } else { $r.content[0].text | ConvertFrom-Json }
   Kiem ($k4 -and $k4.ban_ve -eq $dau -and $k4.ve -eq 1 -and @($k4.loi).Count -eq 1 -and $k4.loi[0].op -eq 'anh') "viec khoa '$dau' chay nen khi ban ve khac dang hien (ve 1, anh tu choi): $($r.content[0].text)"

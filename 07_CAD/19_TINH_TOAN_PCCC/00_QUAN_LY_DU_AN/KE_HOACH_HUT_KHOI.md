@@ -76,4 +76,8 @@ Hai điểm từng để chờ ở `README.md` của `01_COT_AP_QUAT` nay đã r
 Tuyến máy đề xuất chỉ là tham khảo: kỹ sư kéo sửa rồi quét lại. Câu này phải có trên trang và trong thuyết minh.
 
 ## 8. Thiết kế đã chốt
-(phiên điều phối ghi sau bước 2)
+Bản đủ (363 dòng) nằm ngoài repo, máy ADMIN: `C:\TKPCCC_THU\hk\thiet_ke\CHOT.md`. Phần còn hiệu lực đã nằm trong mã, trong `../01_TRI_THUC_TINH/13_HUT_KHOI.md` và `../02_LUAT_TINH/LUAT.md` mục 13.
+- Lõi thuần: `HutKhoiKieu` (kiểu, hằng), `ThamSoHk` (ô nhập), `LuuLuongHk` (Q), `BangCoHk` (Co ASHRAE), `CotApHk` (chọn cỡ, tuyến bất lợi, H, phép kiểm), `DungTuyenHk` (hình thô thành cây), `DeXuatHk` (đề xuất tuyến), `PhienHutKhoi` (phiên), `TrinhBayHk` (bảng, hình, thuyết minh), `ExcelHk` (mẫu Excel).
+- Bản vẽ: `QuetHk` (đọc), `VeHk` (vẽ), `LenhHutKhoi` (bốn lệnh). Dấu XData `sodo=hutkhoi`, `hk`, `hkten`, `hkphu`. Trang: `TrangHutKhoi`.
+- Sửa Q ở `LuuLuongHk`, cột áp ở `CotApHk`, hệ số ở `../03_DU_LIEU_TINH/hut_khoi_he_so.json`, trị số quy chuẩn ở `hut_khoi.json`. Thử: `thu_tinh_toan.ps1 -PhepTinh 13`, `thu_trang.ps1`, `thu_cad_tinh.ps1 -Chi hk` (hk tới hk6).
+  Sửa nhận vùng thì chạy thêm một mặt bằng thật. Sửa Excel thì mở bằng Excel thật, đếm ô lỗi.

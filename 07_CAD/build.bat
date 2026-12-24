@@ -21,9 +21,9 @@ rem Nguoi dung 18/12 (19_TINH_TOAN_PCCC KE_HOACH_THUY_LUC 9.3 #13): 20_Tinh_PCCC
 for /d %%g in ("%~dp0??_*") do if /i not "%%~nxg"=="20_Tinh_PCCC" for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\cad\" set CS_CAD=!CS_CAD! "%%~d\cad\*.cs"
 for /d %%g in ("%~dp0??_*") do if /i not "%%~nxg"=="20_Tinh_PCCC" for /d %%d in ("%%~g" "%%~g\??_*") do if exist "%%~d\ui\" set CS_UI=!CS_UI! "%%~d\ui\*.cs"
 endlocal & set "CS_CAD=%CS_CAD%" & set "CS_UI=%CS_UI%"
-rem 27/11: goi build.bat kieu ".\build.bat" tu PowerShell tung gom rong -> csc chi canh bao CS2008, ra DLL rong 4 KB (lenh PCCC mat). Rong thi dung han.
-if "%CS_CAD%"=="" (echo LOI: khong tim thay NN_*\cad\*.cs tu "%~dp0". Chay bang duong dan day du: "%~f0" & exit /b 1)
-if "%CS_UI%"=="" (echo LOI: khong tim thay NN_*\ui\*.cs tu "%~dp0". Chay bang duong dan day du: "%~f0" & exit /b 1)
+rem 27/11: goi build.bat kieu ".\build.bat" tu PowerShell tung gom rong -> csc chi canh bao CS2008, ra DLL rong 4 KB (lenh PCCC mat). Rong thi dung han (if not defined: duong dan co dau cach lam hong phep so chuoi).
+if not defined CS_CAD (echo LOI: khong tim thay NN_*\cad\*.cs tu "%~dp0". Chay bang duong dan day du: "%~f0" & exit /b 1)
+if not defined CS_UI (echo LOI: khong tim thay NN_*\ui\*.cs tu "%~dp0". Chay bang duong dan day du: "%~f0" & exit /b 1)
 set CHUNG=%~dp005_NEN_TANG\chung
 
 rem AutoCAD dang mo thi DLL bi khoa ghi nhung van doi ten duoc: doi ten ban cu, AutoCAD mo lai se nap ban moi.
@@ -42,7 +42,7 @@ if exist "%OUT%\TKPCCC.Cad.dll" move /y "%OUT%\TKPCCC.Cad.dll" "%OUT%\TKPCCC.Cad
 
 "%FW%\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /optimize+ %DEF% %RES% /out:"%OUT%\TKPCCC.Cad.dll" ^
   /r:"%ACAD%\acdbmgd.dll" /r:"%ACAD%\accoremgd.dll" ^
-  /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+  /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   %CS_CAD% "%CHUNG%\HangDoi.cs" || exit /b 1
 
 copy /y "%~dp0..\03_DU_LIEU\vat_tu.json" "%OUT%\vat_tu.json" >nul

@@ -35,13 +35,14 @@ namespace TKPCCC
 
         // Phân hệ "Tính PCCC" = dự án con 19_TINH_TOAN_PCCC (người dùng chốt 18/12, KE_HOACH_THUY_LUC 9.3 #13: 20_Tinh_PCCC bỏ khỏi build).
         public static readonly string[][] TINH_PCCC = {
-            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, ắc quy báo cháy; nút ? công thức + căn cứ", "PCCC_TINHTOAN\n" },
+            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, hút khói, ắc quy báo cháy; nút ? công thức + căn cứ", "PCCC_TINHTOAN\n" },
             new[] { "1", "TL", "Quét thủy lực", "Hỏi lại bảng tầng; xong cửa sổ tự mở, bấm Tính", "PCCC_TT_THUYLUC\n" },
             new[] { "1", "SD", "Sơ đồ không gian", "Bấm Tính trước; vẽ trục đo 2D + 4 bảng hồ sơ lên bản vẽ", "PCCC_TT_SODOKG\n" },
             new[] { "1", "SD", "Sơ đồ chữa cháy (một lần)", "Quét, đặt mái kèo / giật cấp, tính, vẽ sơ đồ không gian + sơ đồ bơm", "PCCC_TT_SDNL\n" },
             new[] { "1", "MA", "Mái nhà xưởng (cao độ ống)", "Đường nóc theo kèo hoặc giật cấp; hiện, ẩn chữ cao độ, không in", "PCCC_TT_MAI\n" },
             new[] { "1", "MD", "Block, layer mẫu của sơ đồ", "Thay ký hiệu, layer bằng block, layer của mình; mở file mẫu", "PCCC_MAUSODO\n" },
             new[] { "1", "SB", "Sơ đồ nguyên lý bơm", "Bấm Tính trước; cụm bơm, bể, bảng bơm chữa cháy", "PCCC_TT_SODOBOM\n" },
+            new[] { "1", "HK", "Hút khói", "Quét mặt bằng: Q, H, ống tham khảo, bảng cột áp quạt", "PCCC_TT_HUTKHOI\n" },
             new[] { "1", "AQ", "Ắc quy báo cháy", "Quét thiết bị của một tủ: dung lượng, dòng nạp, thuyết minh", "PCCC_TT_ACQUY\n" },
             new[] { "2", "TANG", "Thêm tầng", "Khung + gốc, vào bảng tầng của cửa sổ", "PCCC_TT_TANG\n" },
             new[] { "2", "GAN", "Gán dữ liệu thủy lực", "Cao độ, DN, K, ống đứng, bỏ đoạn", "PCCC_TT_GAN\n" },

@@ -73,7 +73,7 @@ namespace TKPCCC.TinhToan
         public List<PhepKiem> Kiem = new List<PhepKiem>();
         public List<BangKq> Bang = new List<BangKq>();
         public List<string> GhiChu = new List<string>();
-        public byte[] AnhPng; public string ChuThichAnh;
+        public byte[] AnhPng; public string ChuThichAnh, TenAnh = "SƠ ĐỒ KHÔNG GIAN"; // TenAnh: tiêu đề mục hình của hồ sơ
 
         public BuocTinh ThemBuoc(string nhom, string ten, string congThuc, string kyHieu, string thaySo, string ketQua, string donVi, string canCu)
         {

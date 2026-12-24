@@ -1,0 +1,109 @@
+// Trang 13 · Hút khói thật (TrangHutKhoi) ngoài AutoCAD; khung thử, desktop ẩn, canh hộp thoại ở ThuTrangTl.cs. Đặt THU_ANH = thư mục thì ghi ảnh từng thẻ.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Reflection;
+using System.Windows.Forms;
+using TKPCCC;
+using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.HutKhoi;
+public static partial class ThuTrangTl
+{
+    static TrangHutKhoi hk;
+    static T Fh<T>(string ten) { return (T)typeof(TrangHutKhoi).GetField(ten, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(hk); }
+    static VungHk VungHkMoi(string ten, double x, double rong, double cao)
+    {
+        VungHk v = new VungHk(); v.A = rong * cao; v.Ts = ThamSoHk.TaoVung(ten, v.A);
+        v.Bien.AddRange(new double[][] { new double[] { x, 0 }, new double[] { x + rong, 0 }, new double[] { x + rong, cao }, new double[] { x, cao } });
+        return v;
+    }
+    /// Ô giá trị của lần gặp thứ lan của mã (ô vùng lặp theo từng vùng); không hiện ⇒ null.
+    static DataGridViewCell OHk(string ma, int lan)
+    {
+        DataGridView g = (DataGridView)Fh<LuoiThamSo>("luoi").Controls[0];
+        foreach (DataGridViewRow r in g.Rows) { ThamSo t = r.Tag as ThamSo; if (t != null && t.Ma == ma && lan-- == 0) return r.Cells[2]; }
+        return null;
+    }
+    static void GoHk(string ma, int lan, string v)
+    {
+        DataGridViewCell o = OHk(ma, lan); if (o == null) { Kt("HK co o " + ma, false, "khong thay"); return; }
+        if (o is DataGridViewComboBoxCell) o.Value = v; else { Go(o.DataGridView, o.RowIndex, 2, v); Roi(o.DataGridView, o.RowIndex); }
+        Bom();
+    }
+    static string BamHk(string nut) { NutAq(hk, nut).PerformClick(); Bom(); return Hop(); }
+    static string ChuHk() { string s = Fh<Label>("mucKl").Text; foreach (Label l in Fh<Label[]>("soChinh")) s += " · " + l.Text; return s + " || " + Fh<TextBox>("cau").Text; }
+
+    static void ChayHk()
+    {
+        var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument; List<string> gui = Autodesk.AutoCAD.ApplicationServices.Document.Gui; string h;
+        doc.Name = "hk.dwg"; PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.Ts = new List<ThamSo>();
+        CuaSoTinhToan.Mo("13"); Bom();
+        Form cs = (Form)typeof(CuaSoTinhToan).GetField("the", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+        hk = (TrangHutKhoi)((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cs))["13"];
+        TabControl the = Fh<TabControl>("the");
+
+        // ----- 1. chưa có gì -----
+        Kt("HK chua co gi: noi bam nut nao", ChuHk().StartsWith("CHƯA TÍNH ĐƯỢC") && ChuHk().Contains("bấm Quét mặt bằng"), ChuHk());
+        SoiHai(cs, "1_chua_co_gi");
+        int n = gui.Count;
+        foreach (string s in new string[] { "2 Đề xuất tuyến", "4 Vẽ kết quả", "Thuyết minh", "Excel" }) { h = BamHk(s); Kt("  " + s + " khi thieu so: noi thieu gi, khong gui lenh", h.Contains("Chưa có vùng hút khói") && gui.Count == n && cs.Visible, h); }
+
+        // ----- 2. bốn nút lệnh cất cửa sổ, xong hoặc Esc thì hiện lại -----
+        h = BamHk("1 Quét mặt bằng"); Kt("HK Quet: gui lenh, cat cua so", gui[gui.Count - 1] == "PCCC_TT_HUTKHOI" && !cs.Visible && h == "khong hop thoai", h);
+        PhienHutKhoi.DatVung("hk.dwg", new List<VungHk> { VungHkMoi("KHO VẬT TƯ", 0, 20, 10), VungHkMoi("HÀNH LANG TẦNG HẦM", 20.2, 12, 2.4) }, new double[] { 0, 0 });
+        PhienHutKhoi.Tho = new ThoHk { Quat = new double[] { 34, 1.2 } };
+        doc.Xong(false); Bom(); Kt("  lenh xong: hien lai, co hai vung, bao thieu rong canh cua bang ten o", cs.Visible && OHk("HK_VTEN", 1) != null && ChuHk().Contains("HÀNH LANG TẦNG HẦM: thiếu Rộng cánh cửa lớn nhất"), ChuHk());
+        h = BamHk("2 Đề xuất tuyến"); Kt("  De xuat khi con thieu o: noi ten o", h.Contains("Rộng cánh cửa lớn nhất") && !h.Contains("HK_"), h);
+        GoHk("HK_VB", 0, "0,9"); Kt("  go 0,9: ra Q, nhac viec ke", ChuHk().Contains("CHƯA CÓ TUYẾN") && ChuHk().Contains("m³/h") && ChuHk().Contains("2 Đề xuất tuyến"), ChuHk());
+        SoiHai(cs, "2_co_vung");
+        foreach (string s in new string[] { "Thuyết minh", "Excel" }) { h = BamHk(s); Kt("  " + s + " khi chua co tuyen: noi vi sao", h.Contains("Chưa có tuyến ống"), h); }
+
+        // ----- 3. đổi loại vùng: ô hiện, ô ẩn theo loại; số của vùng khác còn -----
+        GoHk("HK_VY", 0, "3"); GoHk("HK_VLOAI", 0, Hk.LOAI_VUNG[Hk.LOAI_HANH_LANG]);
+        Kt("HK vung 1 thanh hanh lang: o cua hien, o phong an, vung 2 con 0,9", OHk("HK_VY", 0) == null && Convert.ToString(OHk("HK_VB", 0).Value) == "" && Convert.ToString(OHk("HK_VB", 1).Value) == "0,9", ChuHk());
+        GoHk("HK_VLOAI", 0, Hk.LOAI_VUNG[0]); Kt("  tro lai phong: so 3 m con", Convert.ToString(OHk("HK_VY", 0).Value) == "3" && OHk("HK_VB", 1) == null, ChuHk());
+        GoHk("HK_VTEN", 0, "GARA"); Kt("  doi ten vung: tieu de nhom doi, ong EI 60", Convert.ToString(OHk("HK_VTEN", 0).DataGridView.Rows[0].Cells[0].Value) == "Vùng 1 · GARA" && Convert.ToString(OHk("HK_EI", 0).Value) == "EI 60", Convert.ToString(OHk("HK_EI", 0).Value));
+        DataGridView gT = OHk("HK_VTEN", 0).DataGridView; gT.FirstDisplayedScrollingRowIndex = 3; GoHk("HK_GOP", 0, Hk.Tim(PhienHutKhoi.Ts, "HK_GOP").LuaChon[1]);
+        Kt("  doi hop chon: luoi khong nhay ve dau", gT.FirstDisplayedScrollingRowIndex > 0, gT.FirstDisplayedScrollingRowIndex.ToString());
+
+        // ----- 4. có tuyến: tự sang thẻ Kết quả một lần -----
+        BamHk("2 Đề xuất tuyến"); List<string> loi = new List<string>(); PhienHutKhoi.DeXuat(loi); doc.Xong(false); Bom();
+        Kt("HK de xuat xong: ra H, sang the Ket qua", gui[gui.Count - 1] == "PCCC_TT_HK_DEXUAT" && the.SelectedIndex == 1 && ChuHk().Contains("H cần") && ChuHk().Contains("số tạm tính (*)"), string.Join("|", loi.ToArray()) + ChuHk());
+        SoiHai(cs, "3_du_ket_qua");
+        the.SelectedIndex = 0; Bom(); string cu = ChuHk(); GoHk("HK_Q", 0, "9000"); Kt("  go Q: H doi, van o the So lieu", ChuHk().Contains("Q 9.000 m³/h") && ChuHk() != cu && the.SelectedIndex == 0, ChuHk());
+        GoHk("HK_H", 0, "100"); Kt("  chon 100 Pa: KHONG DAT", ChuHk().StartsWith("KHÔNG ĐẠT") && ChuHk().Contains("chọn 100 Pa"), ChuHk());
+        BamHk("4 Vẽ kết quả"); Kt("  Ve ket qua: gui lenh", gui[gui.Count - 1] == "PCCC_TT_HK_VE" && !cs.Visible, gui[gui.Count - 1]); doc.Xong(true); Bom(); Kt("  Esc: hien lai, so con", cs.Visible && ChuHk().Contains("chọn 100 Pa"), ChuHk());
+
+        // ----- 5. tuyến có lỗi -----
+        PhienHutKhoi.Tho.Mieng[0].Y += 1.6; PhienHutKhoi.Tho.Quat[0] += 3; hk.MoLai(); Bom();
+        Kt("HK tuyen loi: con Q, het H, chi cach sua", ChuHk().StartsWith("TUYẾN CÓ LỖI") && ChuHk().Contains("Q 9.000") && !ChuHk().Contains("H cần") && ChuHk().Contains("3 Quét lại tuyến"), ChuHk());
+        SoiHai(cs, "4_tuyen_loi");
+        h = BamHk("Excel"); Kt("  Excel bi chan, noi loi", h.Contains("Lỗi 1") && h.Contains("khoanh đỏ"), h);
+
+        // ----- 6. bản vẽ khác; không có bản vẽ -----
+        doc.Name = "khac.dwg"; hk.MoLai(); Bom(); Kt("HK ban ve khac: bao", ChuHk().StartsWith("BẢN VẼ KHÁC") && ChuHk().Contains("hk.dwg"), ChuHk());
+        n = gui.Count; h = BamHk("4 Vẽ kết quả"); Kt("  Ve bi chan", h.Contains("bản vẽ khác") && gui.Count == n, h); doc.Name = "hk.dwg";
+        var ds = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; ds.MdiActiveDocument = null; h = BamHk("1 Quét mặt bằng"); ds.MdiActiveDocument = doc;
+        Kt("HK khong co ban ve: bao, cua so khong bien mat", h.Contains("Chưa mở bản vẽ") && cs.Visible, h);
+        cs.Close(); Bom();
+        PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.BanVe = "";
+    }
+
+    /// Soi cả hai thẻ ở cỡ mặc định và cỡ nhỏ nhất, kiểu tối và kiểu sáng.
+    static void SoiHai(Form cs, string ten)
+    {
+        foreach (string mau in new string[] { "sang", "toi" })
+        {
+            GiaoDien.DatChuDe(mau); hk.MoLai(); Bom();   // nạp lại: hàng tiêu đề nhóm của LuoiThamSo không tự đổi màu khi đổi kiểu lúc đang mở
+            cs.Size = new Size(1280, 800); Bom(); SoiTrang(cs, hk, "hk_" + ten + "_" + mau);
+            cs.Size = cs.MinimumSize; Bom(); SoiTrang(cs, hk, "hk_" + ten + "_" + mau + "_nho");
+        }
+        if (PhienHutKhoi.Tinh().Dong != null)                           // bảng cột áp, bảng đoạn ống
+        {
+            TabControl trong = (TabControl)typeof(LuoiKetQua).GetField("the", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Fh<LuoiKetQua>("luoiKq")); Fh<TabControl>("the").SelectedIndex = 1;
+            DataGridView b = (DataGridView)trong.TabPages[1].Controls[0]; trong.SelectedIndex = 1; Bom(); b.FirstDisplayedScrollingColumnIndex = 15; Bom(); Kt("HK bang cot ap cuon toi cot cuoi: con thay ten dong", b.Columns[1].Displayed && b.Columns[20].Displayed, "");
+            for (int i = 1; i <= 2; i++) { trong.SelectedIndex = i; Bom(); Anh(cs, "hk_bang" + i + "_nho"); cs.Size = new Size(1280, 800); Bom(); Anh(cs, "hk_bang" + i); cs.Size = cs.MinimumSize; }
+        }
+        cs.Size = new Size(1280, 800); Bom();
+    }
+}

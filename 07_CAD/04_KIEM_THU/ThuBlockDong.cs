@@ -1,5 +1,6 @@
 // Chỉ cho 07_CAD/04_KIEM_THU/chay_thu.ps1: chèn block động từ bản vẽ mẫu của Autodesk (cài cùng AutoCAD, không đưa vào repo) và đặt trạng thái
 // Visibility/Lookup, vì accoreconsole không có setpropertyvalue, BEDIT. Không thuộc plugin, không build vào bundle.
+// THU_SOAT: gọi hai hàm palette dùng cho danh sách "Chỗ cần soát" (Lenh.DocDauSoat, Lenh.PhongToi), in dấu và khung nhìn sau khi phóng.
 // File danh sách (biến môi trường TKPCCC_THU_DONG), mỗi dòng: bản vẽ mẫu|tên block|tên tham số|giá trị|x|y
 using System;
 using System.Globalization;
@@ -7,6 +8,7 @@ using System.IO;
 using System.Text;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
@@ -17,6 +19,19 @@ namespace TKPCCC.Thu
 {
     public class BlockDong
     {
+        [CommandMethod("THU_SOAT")]
+        public void Soat()
+        {
+            Editor ed = AcApp.DocumentManager.MdiActiveDocument.Editor;
+            foreach (Tuple<int, double, double, string> d in Lenh.DocDauSoat())
+            {
+                Lenh.PhongToi(d.Item2, d.Item3);
+                using (ViewTableRecord v = ed.GetCurrentView())
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\nSOAT={0}@{1:0},{2:0} nhin={3:0},{4:0} cao={5:0} {6}$", d.Item1, d.Item2, d.Item3, v.CenterPoint.X, v.CenterPoint.Y, v.Height, d.Item4));
+            }
+            ed.WriteMessage("\nSOAT_HET$");
+        }
+
         [CommandMethod("THU_BLOCKDONG")]
         public void Chen()
         {

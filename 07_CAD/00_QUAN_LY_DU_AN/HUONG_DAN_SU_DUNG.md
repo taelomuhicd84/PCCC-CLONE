@@ -52,8 +52,16 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
 - **`PCCC_RAI` chạy HAI BƯỚC** (30/11): không bao giờ rải ngay sau khi tự nhận vùng.
   - Lần 1: quét chọn mặt bằng CHƯA có vùng `PCCC_VUNG` → plugin nhận phòng, vẽ vùng hồng `PCCC_VUNG` rồi DỪNG ("Đã vẽ N vùng ... CHƯA RẢI").
   - Kiểm tra, sửa tay: kéo đỉnh vùng, tách bằng `PCCC_TACHVUNG`, xoá vùng thừa, vẽ thêm polyline kín layer `PCCC_VUNG`.
-  - Lần 2: chạy lại `PCCC_RAI` (hoặc bấm BỐ TRÍ lần nữa), quét chọn CẢ các vùng: plugin hỏi "Có N vùng PCCC_VUNG ... [Rai/NhanLai] <Rai>": Enter = rải theo
-    đúng các vùng đó (kể cả vùng đã sửa, vẽ tay); `NhanLai` = xoá các vùng đó, nhận lại từ đầu (lại dừng sau khi vẽ vùng).
+  - Lần 2: chạy lại `PCCC_RAI` (hoặc bấm BỐ TRÍ lần nữa), quét chọn CẢ các vùng: plugin hỏi "Có N vùng PCCC_VUNG ... [Rai/NhanLai/Them] <Rai>": Enter = rải theo
+    đúng các vùng đó (kể cả vùng đã sửa, vẽ tay); `NhanLai` = xoá các vùng đó, nhận lại từ đầu (lại dừng sau khi vẽ vùng);
+    `Them` = giữ nguyên các vùng đó, bấm điểm trong từng phòng còn thiếu vùng để vẽ thêm, Enter = xong (cũng dừng, chưa rải).
+  - Plugin tự chọn cách nhận vùng hợp bản vẽ (dòng `cach_vi=` nói vì sao). Thấy sai nhiều phòng thì xoá vùng, chạy lại, ở dấu nhắc "Bấm điểm trong phòng cần rải" gõ `Doicach` để đổi cách cho riêng lượt đó.
+  - **Soát chỗ nghi** (24/12): vẽ vùng xong, chỗ máy không chắc có vòng tròn đánh số kèm lý do trên layer `PCCC_SOAT` (không in, tự xoá khi rải); dòng lệnh in `can_soat=`, `ten_khong_vung=` (tên phòng chưa có vùng). Soát mấy chỗ đó trước.
+    - Vùng có chỗ nghi vẽ màu cam (30), vùng khác theo màu layer.
+    - Trang Báo cháy, dưới dòng kết quả có danh sách "Chỗ cần soát": bấm một dòng thì khung nhìn phóng tới chỗ đó. Danh sách đọc lại khi rải xong, khi mở trang, khi đổi tab.
+    - Phòng máy bỏ (WC, buồng thang, ngoài nhà...) có ranh xám kèm lý do trên layer `PCCC_VUNG_BO` (không in, tự xoá khi rải). Bỏ nhầm thì chạy lại `PCCC_RAI`, `Them`, bấm vào phòng đó.
+  - **Cách vùng** (ô chọn ngay trên nút BỐ TRÍ): Tự chọn (mặc định), Khối cứng, Cách cũ. Lựa chọn được nhớ và áp cho cả `PCCC_RAI` gõ tay; muốn đổi riêng một lượt thì dùng `Doicach`.
+  - **Tầng ngay trên** (24/12): quét khung MỘT tầng mà bản vẽ có mặt bằng tầng ngay trên (tên mặt bằng ghi số tầng) thì plugin tự đọc dấu X ở đó để bỏ chỗ hở trời, chỗ dưới lỗ thông tầng; không vẽ gì ở tầng trên. Dòng `tang_tren=` nói đã dùng mặt bằng nào, hoặc vì sao không dùng.
   - Áp cho đầu báo, sprinkler (cùng lệnh), nút BỐ TRÍ / RẢI của trang Báo cháy. Bot chat: AI dựng vùng (`rai_phong` `chi_vung`), chờ bạn duyệt rồi mới rải.
 - `PCCC_RAI` tự dựng phòng từ nét tường trong khung chọn (bỏ trục, nét khuất, cửa, nội thất, chữ, dim). Khe cửa nhỏ hơn 3 m được nối.
 - Hành lang (30/11): mọi hình (thẳng, L, U, Z, T) là MỘT vùng; chỉ chia ở vách / tường hoặc cửa đi, cửa trượt cắt ngang hành lang. Cửa trượt nhận khi
@@ -210,6 +218,10 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Bấm **Tính** trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt |
 | `PCCC_TT_ACQUY` | Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C) | Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ tự mở, nhập dòng tĩnh / dòng báo cháy theo catalogue (nhớ theo mã thiết bị), kết quả tính lại ngay |
 | `PCCC_TT_ACQUY_BANG` | Vẽ hai bảng THIẾT BỊ, KẾT QUẢ của phép tính ắc quy (layer `PCCC_TT_BANG`) | Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ |
+| `PCCC_TT_HUTKHOI` | Quét mặt bằng để tính hút khói: lưu lượng Q, cột áp H, ống tham khảo (TCVN 5687:2024 phụ lục H, QCVN 06 phụ lục D) | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter, bấm điểm đặt quạt; cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
+| `PCCC_TT_HK_DEXUAT` | Vẽ tuyến ống hút khói máy đề xuất, chỉ để tham khảo | Quét mặt bằng và xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay. Nét bạn vẽ không bị xoá |
+| `PCCC_TT_HK_TUYEN` | Quét lại tuyến sau khi kéo sửa, hoặc nhận tuyến tự vẽ | Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín, block). Sửa cỡ ống: sửa chữ ở nhãn, vd `600x300` |
+| `PCCC_TT_HK_VE` | Vẽ nhãn cỡ ống, số nút, hai bảng CỘT ÁP QUẠT, ĐOẠN ỐNG THAM KHẢO. Thuyết minh và Excel ghi bằng nút trong cửa sổ | Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ |
 
 ## 5. Mã vật tư thường dùng
 
@@ -240,7 +252,11 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_NHAN` | Chữ DN, nhãn |
 | `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
 | `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
-| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, vẽ lại cùng tên tủ thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`; vẽ lại cùng tên tủ, tên hệ thì thay |
+| `PCCC_TT_HK_TUYEN` | Tim ống hút khói: máy đề xuất hoặc bạn vẽ, kéo sửa được; lệnh `PCCC_TT_HK_TUYEN` đọc lại |
+| `PCCC_TT_HK_MIENG` | Miệng hút (hình chữ nhật đúng cỡ, kéo giãn là đổi cỡ), vòng tròn vị trí quạt |
+| `PCCC_TT_HK_NHAN` | Nhãn cỡ ống (sửa chữ được), lưu lượng, số nút, vòng đỏ báo lỗi tuyến; vẽ lại thì thay |
+| `PCCC_TT_HK_VUNG` | Ranh vùng hút khói đã quét |
 
 ## 7. Lưu ý đã gặp khi thiết kế thật
 
