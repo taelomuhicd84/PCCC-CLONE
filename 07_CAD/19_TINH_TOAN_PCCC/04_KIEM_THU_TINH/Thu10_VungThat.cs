@@ -6,7 +6,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_VungThat
 {
-    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); LuoiVong(k); TuCungDuong(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); VungQ(k); VungGon(k); HTinhMax(k); }
+    public static void Chay(ThuKiem k) { BuocNhanh(k); PhongSoLe(k); BatLoi(k); LuoiVong(k); TuCungDuong(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); VungQ(k); VungGon(k); HTinhMax(k); }
 
     // mạng dựng thẳng: toạ độ xoay goc quanh gốc
     class M
@@ -379,6 +379,41 @@ public class Thu10_VungThat
             k.Dung("Stt thực: ghi căn cứ CT5" + g, kq.Loi.Count == 0 && Co(kq.CanhBao, "CHÚ THÍCH 5"), Loi(kq));
             if (!dg) k.Dung("Stt thực: đủ 45,5 m² và đủ Q, không ép tới S", kq.Stt >= 45.5 - 1e-6 && kq.Stt < 100 && kq.Qct >= kq.Qyc, kq.Stt + " m², " + kq.Qct);
             dv.SttThuc = 130; kq = GiaiMang.Giai(b.m, dv); k.Dung("Stt thực ≥ S: không giảm" + g, kq.HeSoCt5 == 1 && kq.Qyc == 30, kq.HeSoCt5 + "");
+        }
+    }
+
+    // Hành lang dọc x, mỗi phòng một đầu, phòng cùng phía cách nhau 4 m, phía dưới lệch phía trên s: nhánh cạnh nhau là hai nhánh CÙNG phía ⇒ a_d = 4 với mọi s, mọi chiều dài nhánh (> 1 m: ngắn hơn thì CapKe coi là ống ngắn arm-over).
+    // xien: ống chính chéo so với phương vuông góc của nhánh. sanh: thêm 2 nhánh × 2 đầu bước 4 m ⇒ a_n = 4
+    static M HanhLang(double goc, int soPhong, double s, double tren, double duoi, double xien = 0, bool sanh = false)
+    {
+        M b = new M(goc); int t = b.Nut(0, 0);
+        if (sanh) for (int i = 0; i < 2; i++) { int e = b.Nut(-4 - 4 * i, 0); b.Ong(i == 0 ? t : e - 3, e, 80); b.Nhanh(e, -4 - 4 * i, 0, 0, 1, new double[] { 2, 6 }); }
+        for (int i = 0; i < soPhong; i++) for (int p = 0; p < 2; p++)
+        {
+            double x = 10 + 4 * i + s * p, y = x * Math.Tan(xien);
+            int e = p == 1 && s == 0 ? t : b.Nut(x, y); if (e != t) b.Ong(t, e, 65); t = e; b.Nhanh(e, x, y, 0, p == 0 ? 1 : -1, new double[] { p == 0 ? tren : duoi });
+        }
+        return b;
+    }
+    static void PhongSoLe(ThuKiem k)
+    {
+        foreach (double goc in new double[] { 0, 0.5236, 1.5708, 2.9 })
+        {
+            string cb; M b;
+            foreach (double s in new double[] { 0, 0.3, 1, 2, 3 }) foreach (double[] l in new double[][] { new double[] { 1.2, 1.2 }, new double[] { 1.05, 1.05 }, new double[] { 1.1, 2 }, new double[] { 1.5, 1.5 }, new double[] { 3, 3 } })
+            {
+                string g = " so le " + s + ", nhánh " + l[0] + " / " + l[1] + " (xoay " + goc + ")"; b = HanhLang(goc, 10, s, l[0], l[1]);
+                k.So("a_d: phòng hai bên hành lang" + g, VungTinh.BuocDau(b.m, b.Dau())[1], 4, 1e-9);
+                List<string> kc = VungTinh.KiemKhoangCach(b.m, b.Dau(), 4); k.Dung("K13: phòng hai bên hành lang không phải hai nhánh kề" + g, kc.Count == 0, string.Join(" | ", kc.ToArray()));
+            }
+            foreach (double x in new double[] { 0.1745, -0.1745 }) { b = HanhLang(goc, 10, 1, 1.2, 1.2, x); k.So("a_d: phòng so le 1 m, ống chính chéo " + x + " (xoay " + goc + ")", VungTinh.BuocDau(b.m, b.Dau())[1], 4, 1e-9); }
+            b = HanhLang(goc, 10, 1, 1.8, 1.8, 0, true); double[] bd = VungTinh.BuocDau(b.m, b.Dau()); k.So("a_n: sảnh bước 4 m (xoay " + goc + ")", bd[0], 4, 1e-9); k.So("a_d: a_n = 4, phòng so le 1 m, nhánh 1,8 m (xoay " + goc + ")", bd[1], 4, 1e-9);
+            b = HanhLang(goc, 1, 1, 1.2, 1.2); k.Dung("a_d: chỉ hai phòng đối diện so le ⇒ tạm 3 m, có cảnh báo (xoay " + goc + ")", VungTinh.BuocDau(b.m, b.Dau(), out cb)[1] == 3 && cb.Contains("a_d"), cb);
+
+            // hai ống chính cách nhau 4 m, nhánh 1 đầu của hai ống xen kẽ, quay mặt vào nhau: x = 0, 3, 6… là các nhánh cạnh nhau thật ⇒ a_d = 3
+            b = new M(goc); int[] t = { b.Nut(-1, 0), b.Nut(-1, 4) }; b.Ong(t[0], t[1], 80);
+            for (int i = 0; i < 10; i++) { int p = i % 2, e = b.Nut(3 * i, 4 * p); b.Ong(t[p], e, 65); t[p] = e; b.Nhanh(e, 3 * i, 4 * p, 0, 1 - 2 * p, new double[] { 1.2 }); }
+            k.So("a_d: nhánh 1 đầu từ hai ống chính xen kẽ trong một phòng (xoay " + goc + ")", VungTinh.BuocDau(b.m, b.Dau())[1], 3, 1e-9);
         }
     }
 
