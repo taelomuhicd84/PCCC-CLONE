@@ -156,8 +156,12 @@ else { // build nhu chay_thu.ps1: moi 07_CAD\NN_*\cad\*.cs va 07_CAD\NN_*\NN_*\c
 for (const [f, d] of [['vat_tu.json', '03_DU_LIEU'], ['khoang_cach_rai.json', '03_DU_LIEU'], ['PCCC_Blocks.dwg', '07_CAD/15_THU_VIEN_BLOCK/01_PCCC']])
   fs.copyFileSync(path.join(GOC, d, f), path.join(T, f));
 
+// VoAcad.cs: kich ban ket o cho hoi diem thi nam cho toi qua gio, khong doc EOF roi keu bip vo tan (da lam sap may 23/12, 24/12).
+const VO = T + '\\accoreconsole.exe';
+if (cp.spawnSync(FW + '\\csc.exe', ['/nologo', '/platform:x64', '/out:' + VO, path.join(__dirname, 'VoAcad.cs')]).status !== 0) { console.log('BIEN DICH VoAcad LOI'); process.exit(1); }
+
 // Mot accoreconsole cho moi DWG, cac tang theo thu tu ban.js (khung tang tang dan theo x).
-const env = Object.assign({}, process.env, { TKPCCC_CAI_DAT: T + '\\cai_dat.json', TKPCCC_RAI_MOT_BUOC: '1' });
+const env = Object.assign({}, process.env, { TKPCCC_CAI_DAT: T + '\\cai_dat.json', TKPCCC_RAI_MOT_BUOC: '1', ACAD_GOC: ACAD });
 const dwgs = [...new Set(ca.map(c => c.dwg))];
 // canh_may.ps1: tat accoreconsole ket o cho hoi diem truoc khi no lam sap may (nhu chay_thu.ps1); tu thoat khi node thoat.
 cp.spawnSync('powershell', ['-NoProfile', '-Command', `Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile -ExecutionPolicy Bypass -File "${path.join(__dirname, 'canh_may.ps1').replace(/'/g, "''")}" -Cha ${process.pid} -ThuMuc "${T}"'`], { stdio: 'ignore' });
@@ -171,7 +175,7 @@ dwgs.forEach((dwg, k) => {
   try { fs.unlinkSync(`${T}\\${ten}.kq.json`); } catch (e) { }
   fs.writeFileSync(`${T}\\${ten}.scr`, ['INSUNITS', '4', 'NETLOAD', `"${T}\\TKPCCC.Cad.dll"`, 'PCCC_SPEC', `${T}\\${ten}.json`, '_.QSAVE', '_.QUIT', '_Y', ''].join('\r\n'));
   const out = fs.openSync(`${T}\\${ten}.out.txt`, 'w');
-  cp.spawnSync(ACAD + '\\accoreconsole.exe', ['/i', `${T}\\${ten}.dwg`, '/s', `${T}\\${ten}.scr`, '/l', 'en-US'], { cwd: T, env, stdio: ['ignore', out, 'ignore'], timeout: 400000 });
+  cp.spawnSync(VO, ['/i', `${T}\\${ten}.dwg`, '/s', `${T}\\${ten}.scr`, '/l', 'en-US'], { cwd: T, env, stdio: ['ignore', out, 'ignore'], timeout: 400000 });
   fs.closeSync(out);
   let kq = null;
   try { kq = JSON.parse(fs.readFileSync(`${T}\\${ten}.kq.json`, 'utf8').replace(/^\uFEFF/, '')); } catch (e) { }

@@ -1716,3 +1716,11 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
   Nợ: luật "cùng số vùng" mới dựa một khung thật (Hoàng Anh 2 T2); tường 110 hai nét không hatch, mặt kính cũng khớp hình ban công (chỉ lệch điểm chọn, vẫn in `can_soat`); mây trong block tỉ lệ X khác Y, Polyline2d cũ, mây vẽ tay chưa nhận;
   ép `"cach":"khoi"` ở Hoàng Anh 2 T1 vẫn 11 vùng 314,2 m² (tường hở, không do mây); phòng mà Region không cắt được (Quyết Thắng) thì `can_soat` chỉ in một dòng cho nhiều mảng trống, m² cộng gộp (`may/soat3.md`);
   sảnh Hoàng Anh 2 T1 (124,10 m²) còn phủ cả kho và thang CT3: hai vế chỉ có 4–6 nét bậc liền, phần còn lại vẽ nét đứt hoặc dài ngắn khác nhau nên `ThangRoi` (cần ≥ 6 nét dài bằng nhau) không nhận.
+
+## 24/12 — Vùng máy theo bản vẽ đã duyệt
+- Người dùng gửi thư mục hồ sơ thẩm duyệt, dặn "chỉ nên xem các file pccc", "chỗ nào có đầu báo thì mới có vùng rải, nếu mà bạn nhận diện sai thì kiểm tra lại". Đọc 12 mặt bằng trùng bản vẽ đang thử, ghi toạ độ 401 đầu báo làm đáp án, chấm tự động.
+- Bản cũ sai ở những chỗ bộ thử tự dựng không lộ: xưởng 2.836 m² mất cả vùng vì một điểm tâm rơi vào dải hatch thoát nạn; năm phòng học mất vùng vì lớp trát bọc cột; hành lang bên quanh sân lại có vùng. Sửa mười một phần (danh sách ở `TIEN_DO.md` mục 24/12).
+- Kết quả 15 khung: đầu báo ngoài vùng 35 còn 6, vùng thừa 26 còn 11, mảng trống 4 còn 0.
+- Bài học: (1) đáp án thật rẻ hơn mọi bộ hình tự dựng: đọc bản duyệt trước rồi mới sửa mã. (2) Ghép ca thử của hai người bằng `git merge-file --union` làm hỏng cú pháp `chay_thu.ps1`: ghép xong phải phân tích cú pháp trước khi chạy. (3) Điểm "ít vùng hơn thì thắng" thưởng luôn cho cách gộp sai (Hoàng Yến tầng 1 gộp sảnh với hai hành lang thành 293 m²): sửa một cách nhận vùng thì phải xem lại máy chọn cách nào ở những mặt bằng đã duyệt. (4) Hạn giờ làm kết quả đổi theo máy nhanh chậm: ca thử phải đọc dòng `cach_vung=` rồi mới chọn đáp án.
+- Máy sập: accoreconsole kêu bíp vô tận khi hết đầu vào; chữa tận gốc bằng vỏ `VoAcad.cs`.
+- Rà `CLAUDE.md` và skill theo bài "Getting the most out of Opus 5.6" (người dùng giao): commit `e67c3fe`.

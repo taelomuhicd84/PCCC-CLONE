@@ -415,8 +415,10 @@ namespace TKPCCC
             string f = Path.Combine(tm, DateTime.Now.ToString("yyyyMMdd_HHmmss_fff") + ".png");
             object nen = AcApp.GetSystemVariable("BACKGROUNDPLOT");
             AcApp.SetSystemVariable("BACKGROUNDPLOT", (short)0); // in nền thì hàm trả về khi file chưa có
+            bool inSoat = false;
             try
             {
+                inSoat = DatInSoat(g.Db, true); // ảnh để soát vùng nên phải có dấu soát (layer không in)
                 using (Transaction tr = g.Db.TransactionManager.StartTransaction())
                 {
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(g.Db), OpenMode.ForRead);
@@ -462,7 +464,11 @@ namespace TKPCCC
                     tr.Commit();
                 }
             }
-            finally { AcApp.SetSystemVariable("BACKGROUNDPLOT", nen); }
+            finally
+            {
+                AcApp.SetSystemVariable("BACKGROUNDPLOT", nen);
+                if (inSoat) DatInSoat(g.Db, false);
+            }
             if (!File.Exists(f)) throw new System.Exception("không in được ảnh (bản vẽ trống, vùng \"hop\" rỗng hoặc thiếu thiết bị in \"PublishToWeb PNG.pc3\")");
             return f;
         }
@@ -881,6 +887,7 @@ namespace TKPCCC
                     DBText t = e as DBText;
                     MText mt = e as MText;
                     if (t == null && mt == null) continue;
+                    if (LaDauSoat(e) && !LAYER_SOAT.Equals(l, StringComparison.OrdinalIgnoreCase)) continue; // không phải tên phòng; muốn đọc thì ghi rõ "l"
                     if (++n > DOC_TOI_DA) continue;
                     Point3d q = t != null ? t.Position : mt.Location;
                     ds.Add(new Dictionary<string, object> { { "t", t != null ? t.TextString : mt.Text }, { "p", new double[] { Lt(q.X), Lt(q.Y) } }, { "l", e.Layer } });

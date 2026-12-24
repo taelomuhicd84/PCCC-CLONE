@@ -61,13 +61,13 @@ namespace TKPCCC
             return DocDam(e, out b, out h) ? ChuBxh(b, h) : null;
         }
 
-        static void DangKyAppDam(Database db, Transaction tr)
+        static void DangKyAppDam(Database db, Transaction tr, string app = APP_DAM)
         {
             RegAppTable rat = (RegAppTable)tr.GetObject(db.RegAppTableId, OpenMode.ForRead);
-            if (rat.Has(APP_DAM)) return;
+            if (rat.Has(app)) return;
             rat.UpgradeOpen();
             RegAppTableRecord r = new RegAppTableRecord();
-            r.Name = APP_DAM;
+            r.Name = app;
             rat.Add(r);
             tr.AddNewlyCreatedDBObject(r, true);
         }
