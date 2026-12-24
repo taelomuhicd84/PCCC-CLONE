@@ -13,7 +13,7 @@ $T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Sub
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,p', 'k,khac,aqm,dv' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -356,6 +356,43 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $sb.Count -eq 2) {
 } else { Kiem $false "P" "QUET $($q.Count), KQ $($k.Count), SODOBOM $($sb.Count) (mong 2, 2, 2)" }
 $d15 = Chay 'p0' @('PCCC_TT_SODOBOM') 'ch.a c. phi.n'
 Kiem ((Dong $d15 'SODOBOM').Count -eq 0) "P0 chua co phien: khong ve" ''
+}
+# ===== Lan 13: don vi, cau bao cho cua so, ve lai so do, giu nguon / vung khi bam sai =====
+if (Can 'dv') {
+$bao = @('THU_TT_DUNG', 'BAO')
+$d16 = Chay 'dv' (@('THU_TT_DUNG', 'C1', 'PCCC_TT_THUYLUC') + $moi1 + @('') + $bao +
+  @('INSUNITS', '1', 'PCCC_TT_THUYLUC') + $giu + $bao +
+  @('INSUNITS', '1', 'PCCC_TT_THUYLUC') + $giu + $bao +
+  @('INSUNITS', '4', 'PCCC_TT_THUYLUC') + $giu + $bao +
+  @('INSUNITS', '1', 'PCCC_TT_SODOKG', '200000,0') + $bao)
+$q = Dong $d16 'QUET'; $b = DongThu $d16 'BAO'; $sd = Dong $d16 'SODO'
+if ($q.Count -eq 4 -and $b.Count -eq 5 -and $sd.Count -eq 1) {
+  Kiem ($b[0] -match 'u=4 kq=1 ' -and $b[0] -match 'dv=<1 .*= 1 mm \(INSUNITS = 4\)>' -and $b[0] -match 'cau=<.*: \d+ .* phun') "DV quet: ghi cau don vi, cau bao dem duoc" $b[0]
+  Kiem ($b[4] -match 'u=4 ' -and $b[4] -match 'cau=<.*\+ 4 b.*INSUNITS = 4') "DV INSUNITS bi doi (Undo) roi ve so do: dat lai 4, bao da ve + 4 bang" $b[4]
+  Kiem ($b[1] -match 'u=4 ' -and $b[1] -match 'dv=<.* inch\)>' -and $b[1] -match 'cb=<.*inch.*Undo' -and (Truong $q[1] 'he_so_met') -eq '0.001' -and (Truong $q[1] 'dau') -eq (Truong $q[0] 'dau')) "DV INSUNITS bi doi roi quet lai: van theo mm, co canh bao" "$($q[1]) $($b[1])"
+  Kiem ($b[2] -match 'u=1 ' -and (Truong $q[2] 'he_so_met') -eq '0.0254' -and $b[2] -match 'cb=<.*mm sang inch') "DV dat inch lan nua: theo nguoi dung, co canh bao" "$($q[2]) $($b[2])"
+  Kiem ($b[3] -match 'u=4 ' -and (Truong $q[3] 'he_so_met') -eq '0.001') "DV sua inch ve mm: nhan ngay, khong keo lai inch" "$($q[3]) $($b[3])"
+} else { Kiem $false "DV" "QUET $($q.Count), BAO $($b.Count), SODO $($sd.Count) (mong 4, 5, 1)" }
+$d17 = Chay 'dv2' (@('THU_TT_DUNG', 'B', 'INSUNITS', '1', 'PCCC_TT_THUYLUC', '-5000,-5000', '50000,20000', '0,0', '', '0', 'Khong', '', '', '') + $bao) 'khung T.*INSUNITS 4'
+$b = DongThu $d17 'BAO'
+Kiem ((Dong $d17 'QUET').Count -eq 0 -and $b.Count -eq 1 -and $b[0] -match 'cau=<Khung T.*INSUNITS 4') "DV khung 55 000 theo inch: dung, noi dat INSUNITS 4" ($b -join '; ')
+# khu 1 = vong tang 2 cua ca B2, khu 2 = tang 1 (khung khac han)
+$d18 = Chay 'dv3' (@('THU_TT_DUNG', 'B2', 'PCCC_TT_THUYLUC', '95000,-5000', '150000,20000', '100000,0', '0', '0', 'Khong', '', '', '') + @('PCCC_TT_SODOKG', '200000,0') +
+  @('PCCC_TT_THUYLUC', '-5000,-5000', '50000,20000', '0,0', '0', '0', 'Khong', '', '', '') + @('PCCC_TT_SODOKG', '400000,0') +
+  @('PCCC_TT_THUYLUC', '-5100,-4900', '50300,20200', '0,0', '0', '0', 'Khong', '', '', '') + @('PCCC_TT_SODOKG', '400000,0') + $bao +
+  @('PCCC_TT_NGUON', '', '') + $bao + @('PCCC_TT_NGUON', '900000,0', '') + $bao + @('PCCC_TT_NGUON', '0,0', '', '', 'PCCC_TT_NGUON', 'Tudong', '') + $bao +
+  @('PCCC_TT_VUNG', 'DaGiac', '-1000,-1000', '1000,-1000', '1000,1000', '-1000,1000', '', 'PCCC_TT_VUNG', 'DaGiac', '-1000,-1000', '1000,-1000', '') + $bao +
+  @('PCCC_TT_GAN', 'ALL', '', 'K', '5,6') + $bao)
+$sd = Dong $d18 'SODO'; $b = DongThu $d18 'BAO'; $gn = Dong $d18 'GAN'
+if ($sd.Count -eq 3 -and $b.Count -eq 6 -and $gn.Count -eq 1) {
+  Kiem ((Truong $sd[0] 'xoa') -eq '0' -and (Truong $sd[1] 'xoa') -eq '0') "DV ve khu 2: giu so do khu 1" "$($sd[0]); $($sd[1])"
+  Kiem ([int](Truong $sd[2] 'xoa') -eq [int](Truong $sd[1] 've') -and $b[0] -match "cau=<.*xo. $(Truong $sd[1] 've') ") "DV bam lai khung khu 2 lech it: chi thay so do khu 2, bao so da xoa" "$($sd[2]); $($b[0])"
+  Kiem ($b[1] -match 'kq=1 ') "DV PCCC_TT_NGUON Enter het: ket qua con nguyen" $b[1]
+  Kiem ($b[2] -match 'kq=1 nguon=0' -and $b[2] -match 'cau=<.*khung') "DV diem nguon ngoai khung: giu nguon cu + bao" $b[2]
+  Kiem ($b[3] -match 'kq=0 nguon=0') "DV PCCC_TT_NGUON Tudong: bo diem da chi" $b[3]
+  Kiem ($b[4] -match 'vung=DaGiac' -and $b[4] -match 'cau=<.*3 ') "DV vung 2 dinh: giu vung cu + bao" $b[4]
+  Kiem ($gn[0] -match 'k=4\.2549\d*$' -and $b[5] -match 'cau=<K = 5,6 gpm.*4,2549') "DV PCCC_TT_GAN K = 5,6 khong don vi: hieu la gpm nhu cua so" "$($gn[0]) $($b[5])"
+} else { Kiem $false "DV khu, nguon, vung" "SODO $($sd.Count), BAO $($b.Count), GAN $($gn.Count) (mong 3, 6, 1)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

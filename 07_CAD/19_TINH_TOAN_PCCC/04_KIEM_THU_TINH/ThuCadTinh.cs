@@ -57,6 +57,13 @@ namespace TKPCCC.ThuTinh
                 }
                 if (ca == "NDKHONG") { PhienThuyLuc.DatNhan("K:ZZ_DAU", "khong"); return; }
                 if (ca == "NDIN") { InNhanDang(ed); return; }
+                if (ca == "BAO")
+                {
+                    DuLieuQuet q = PhienThuyLuc.DuLieu;
+                    ed.WriteMessage("\n[THU] BAO u=" + (int)doc.Database.Insunits + " kq=" + (PhienThuyLuc.KetQua != null ? 1 : 0) + " nguon=" + (q != null && q.Nguon != null ? 1 : 0) + " vung=" + (q == null ? "" : q.CachVung)
+                        + " dv=<" + (q == null ? "" : q.DonVi) + "> cb=<" + (q == null || q.CanhBao.Count == 0 ? "" : q.CanhBao[0]) + "> cau=<" + PhienThuyLuc.CauLenh + ">");
+                    return;
+                }
                 if (ca == "TRANGTHAI")
                 {
                     ed.WriteMessage("\n[THU] TRANGTHAI TuHopThoai=" + PhienThuyLuc.TuHopThoai + " tang_nhap=" + PhienThuyLuc.TangNhap.Count + " dang_chon=" + PhienThuyLuc.TangDangChon

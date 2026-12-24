@@ -123,7 +123,7 @@ namespace TKPCCC
             else if (cu != null && Math.Abs(heSo - cu.HeSoMet) > 1e-9)
             {
                 UnitsValue[] xet;
-                bool nghi = truoc == UnitsValue.Inches || truoc == UnitsValue.Feet || Array.IndexOf(DV, truoc) < 0 || (daXetDv.TryGetValue(db.UnmanagedObject, out xet) && xet[1] == truoc);
+                bool nghi = truoc == UnitsValue.Inches || truoc == UnitsValue.Feet || Array.IndexOf(DV, truoc) < 0 || (daXetDv.TryGetValue(db.UnmanagedObject, out xet) && xet[1] == truoc && xet[0] != truoc);
                 if (nghi && ttDaTraDv != db.UnmanagedObject)
                 {
                     bao = TT_TraDonVi(db, cu.HeSoMet) + " Đúng là vẽ theo " + ThamSoTl.TenDonVi(heSo) + " thì đặt INSUNITS lần nữa rồi quét lại.";
