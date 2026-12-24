@@ -1672,7 +1672,7 @@ public class Thu10_MangOng
             k.Dung("G9n chon (b): con canh bao cua (b), Qbom va be theo phuong an Q lon nhat", kq.Loi.Count == 0 && m.Nut[kq.DauChuDao].Tang == 1 && CoChu(kq.CanhBao, "tạm 3 m") && kq.Qbom > 1.5 * kq.Qct && Math.Abs(kq.Qbom - qa) <= 6e-4 && Math.Abs(kq.WBe - 3.6 * kq.Qbom) <= 1e-9,
                 Loi(kq) + ThuKiem.In(kq.Qbom) + " / " + ThuKiem.In(qa) + " W " + ThuKiem.In(kq.WBe) + " " + string.Join(" | ", kq.CanhBao.ToArray()));
             if (kq.Loi.Count == 0) TrinhBayTl.DienSo(kq, m, dv, null); BuocTinh qb = kq.Loi.Count == 0 ? Buoc(kq, "Lưu lượng bơm") : null;
-            k.Dung("G9n chon (b): thuyet minh noi Qbom lay cua phuong an khac", qb != null && qb.ThaySo.Contains("phương án khác") && qb.KetQua == SoVn.Viet(kq.Qbom, 3), qb == null ? "" : qb.ThaySo);
+            k.Dung("G9n chon (b): thuyet minh noi Qbom lay cua khu vuc khac", qb != null && qb.ThaySo.Contains("khu vực khác") && qb.KetQua == SoVn.Viet(kq.Qbom, 3), qb == null ? "" : qb.ThaySo);
             B b = HaiTangOd(100, 25); foreach (DoanTho d in b.dq.Doan) if (d.Tang == 1 && d.X2 > 9) d.Dn = 0;      // đoạn giữa hai đầu cuối: không suy được từ ống kề
             kq = Tinh(b, DvTd(null, 60, 5), out m); k.Dung("G9n (b) thieu DN: bao loi, khong lang le lay (a)", kq.Loi.Count == 1 && Loi(kq).Contains("thiếu DN") && Loi(kq).Contains("(b)"), Loi(kq) + ThuKiem.In(kq.PB));
         }
@@ -3498,7 +3498,7 @@ public class Thu10_MangOng
             k.Dung(t + ": 6 đầu, Stt < S", kq.N == 6 && kq.Stt < 60, kq.N + " đầu, Stt " + kq.Stt);
             PhepKiem k3 = Kiem(kq, "K3");
             k.Dung(t + ": K3 đạt (vùng gồm mọi đầu)", k3 != null && k3.Muc == MucDat.Dat, k3 == null ? "null" : k3.GiaTri);
-            if (!ct5) k.Chua(t + ": K3 ghi CT5 tắt ⇒ Q_yc = Q_H", k3.GiaTri, "CT5 tắt");
+            if (!ct5) k.Chua(t + ": K3 ghi không giảm Q_yc", k3.GiaTri, "không giảm lưu lượng yêu cầu");
             if (!ct5) k.So(t + ": Q_yc = Q_H", kq.Qyc, 10, 1e-12);
             if (!ct5) continue;
             // mọi bước 5–8 + Q_CT có ký hiệu và có số thay vào

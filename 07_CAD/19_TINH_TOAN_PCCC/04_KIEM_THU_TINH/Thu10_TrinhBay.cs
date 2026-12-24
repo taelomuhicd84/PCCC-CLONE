@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); CaoTran(k); DauSoSanh(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); CaoTran(k); DauSoSanh(k); ThongSo(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -196,6 +196,24 @@ public class Thu10_TrinhBay
         k.Dung("TB K5 tên đoạn của bảng, DN, tầng", k5.Muc == MucDat.KhongDat && k5.GiaTri.StartsWith("B-C (DN80, tầng 1): 11,00 m/s"), In(k5)); k.Dung("TB K5 chưa nhập ống hút: chỉ nêu DN cần", !k5.DieuKien.Contains("hút") && k5.GiaTri.Contains("ống hút chưa nhập, cần từ DN"), In(k5));
         k.Dung("TB K16 hai tia một tủ là giả thiết tính", k16.Muc == MucDat.ThongTin && k16.GiaTri.Contains("2 tủ khác nhau"), In(k16));
         dv = Dv(); dv.VeBom.Add(Ve(150, 2, true)); dv.VeBom[2].Hut = true; k5 = Kiem(TinhCut(dv, out m), "K5"); k.Dung("TB K5 có ống hút: kiểm 2,8 m/s", k5.DieuKien.Contains("ống hút ≤ 2,8") && !k5.GiaTri.Contains("chưa nhập"), In(k5));
+    }
+
+    // bảng thông số: căn cứ đúng Bảng 1 / 2 / 3, phép nhân hệ số viết rõ, K theo B.2.2 kèm nguồn, mô tả nhóm, các hàng điền tay
+    static void ThongSo(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); dv.Nhom = "5"; dv.CaoPhong = 14; dv.CaoXep = 3; dv.I = 0.288; dv.Qmin = 54; dv.Smin = 90; dv.LMax = 3; dv.CanCuBang = Bang7336.TraNhom("5", 14, 3).CanCu;
+        KetQuaMang kq = TinhCut(dv, out m); string s = "\n" + Het(Bang(kq, 0)) + "\n", r = Het(Bang(kq, 2));
+        foreach (string x in new string[] { "|i|0,24 × 1,2 = 0,288|l/(s·m²)|TCVN 7336:2021 Bảng 2 CHÚ THÍCH 3\n", "|S|90|m²|TCVN 7336:2021 Bảng 1\n", "45 × 1,2 = 54|l/s|TCVN 7336:2021 Bảng 2 CHÚ THÍCH 3", "Phụ lục A: Kho chứa vật liệu không cháy trong bao bì dễ cháy. Kho vật liệu dễ cháy", "\nChiều cao phòng|H|14|m|",
+            "\nChiều cao xếp hàng|h_x|3|m|", "|L_max|3|m|TCVN 7336:2021 Bảng 1\n", "|t|60|phút|TCVN 7336:2021 Bảng 1\n", "nhỏ hơn 50|(m·s)^0,5|TCVN 7336:2021 5.2.19", "Loại hệ sprinkler", "Nhiệt độ tác động", "Công năng, hàng hoá", "|K|0,6078\n(8 gpm/psi^0,5)|", "|P1 = (q1/(10·K))²|", "Số mặc định; đối chiếu",
+            "|n ≥ S/Ω|" + Math.Ceiling(90 / kq.Omega - 1e-6) + "|cái|TCVN 7336:2021 B.3.2" }) k.Chua("TB thông số nhóm 5: " + x.Trim(), s, x);
+        k.Chua("TB lưu lượng bơm nhỏ nhất dẫn Bảng 2", r, "54,000|l/s|TCVN 7336:2021 Bảng 2"); k.Dung("TB nhóm 5: không ô rỗng", Sach(kq));
+        dv.I = 0.35; s = Het(Bang(TinhCut(dv, out m), 0)); k.Chua("TB i gõ tay: người thiết kế chọn, nêu số của bảng", s, "|i|0,35|l/(s·m²)|Người thiết kế chọn (Bảng 2: 0,288)");
+        dv = Dv(); dv.CaoPhong = 13; ThongSoBang b3 = Bang7336.TraNhom("2", 13, double.NaN); dv.I = b3.I; dv.Qmin = b3.Q; dv.Smin = b3.S; dv.CanCuBang = b3.CanCu; s = Het(Bang(TinhCut(dv, out m), 0)) + "\n";
+        k.Chua("TB phòng cao: S theo Bảng 3", s, "|S|" + SoVn.VietGon(b3.S, 2) + "|m²|TCVN 7336:2021 Bảng 3\n"); k.Chua("TB phòng cao: i theo Bảng 3", s, "|l/(s·m²)|TCVN 7336:2021 Bảng 3\n");
+        dv = Dv(); dv.I = 0.18; dv.Qmin = 45; dv.Smin = 120; dv.CanCuBang = "TCVN 7336:2021 Bảng 1 × 1,5 (TCVN 7336:2021 Phụ lục A CHÚ THÍCH 4)"; kq = TinhCut(dv, out m); s = Het(Bang(kq, 0));
+        k.Chua("TB tải trọng cháy nhóm 2 nhân 1,5", s, "|i|0,12 × 1,5 = 0,18|l/(s·m²)|TCVN 7336:2021 Bảng 1; Phụ lục A CHÚ THÍCH 4"); k.Chua("TB nhóm 2: danh sách dài không in trong bảng", s, "đối chiếu công năng với danh sách nhóm 2");
+        k.Dung("TB nhóm 2: nguyên văn ở bước tính", kq.So.Buoc.Exists(x => x.Ten.StartsWith("Mô tả nhóm") && x.KetQua.Contains("Chợ, trung tâm thương mại, siêu thị, cửa hàng")));
+        m.Nut[kq.DauChuDao].NguonK = "ghi_chu"; TrinhBayTl.DienSo(kq, m, dv, null); k.Chua("TB K đọc từ chữ trên bản vẽ ghi đúng nguồn", Het(Bang(kq, 0)), "Theo ghi chú chung (đoán) trên bản vẽ");
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn
