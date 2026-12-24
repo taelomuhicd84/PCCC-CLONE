@@ -56,5 +56,8 @@ Tường vẽ bằng `tuong` nên `vung_tu_dong` chỉ dò layer tường, khôn
 - `cad_chay` báo "đang bận": người dùng đang dở một lệnh trong AutoCAD, nhờ họ kết thúc lệnh rồi gọi lại.
 - Thiếu thao tác cho một hình lặp lại nhiều lần: ghi đề nghị thêm thao tác spec để giao `cad-lap-trinh`, đừng liệt kê hàng trăm nét.
 - Người dùng muốn hoàn tác: một lần `cad_chay` là một bước Undo (gõ `U` trong AutoCAD).
-- Sơ đồ nguyên lý sprinkler: thao tác `so_do` (truyền số đếm `dem` của từng tầng + cao độ `cot`; cách vẽ ở `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`).
+- Sơ đồ chữa cháy đủ bộ (không gian + cụm bơm) từ mặt bằng ống có sẵn: MỘT thao tác `so_do_chua_chay` (`cao_ong` bắt buộc; nhà xưởng thêm `mai`:"keo" hoặc "cap", `z_noc`); plugin tự quét, tính, vẽ, trả Q, H, bể, số đầu, `canh_bao`.
+  Quy ước: `07_CAD/01_TRI_THUC_VE/ve/so-do-chua-chay.md`. Đổi ký hiệu, layer: người dùng bấm "Mẫu block, layer" (`PCCC_MAUSODO`), AI không vẽ tay ký hiệu.
+- Cần bản vẽ thật để học cách trình bày hồ sơ thẩm định PCCC: Claude tự mở bộ CAD người dùng đã chỉ định (đường dẫn trong memory `ho-so-cad-tham-dinh-de-train`, không ghi vào repo), chỉ đọc bản sao.
+- Sơ đồ nguyên lý sprinkler theo tầng: thao tác `so_do` (truyền số đếm `dem` của từng tầng + cao độ `cot`; cách vẽ ở `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`).
 - Sơ đồ nguyên lý báo cháy hệ thường: `so_do` `he`:"bc" (skill `tkpccc-bao-chay` bước 7). Hệ địa chỉ: chưa có.

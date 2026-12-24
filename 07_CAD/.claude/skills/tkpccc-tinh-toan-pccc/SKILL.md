@@ -26,6 +26,7 @@ nút ?, quét vùng thay nhập tay, dùng tri thức repo + kho FP). Bản đ�
   (máy còn dưới ~1,7 GB RAM trống: đặt `TKPCCC_RAM_MIN=0.5` trước, không thì `canh_may.ps1` tắt accoreconsole và ra hàng loạt LOI giả; build, `chay_thu` rồi `thu_mcp` lần lượt, in dòng LOI và số đếm; `chay_thu` tự gọi ba script `thu_tinh_toan`, `thu_cad_tinh`, `thu_trang`). Trong lúc chờ không sửa file nào trong worktree.
 - Sửa giao diện ⇒ thêm `07_CAD\04_KIEM_THU\thu_gui.ps1` khi không có `acad.exe` nào mở; bước gọi MCP chập chờn, LOI thì chạy lại một lần.
 - Rồi ở cây chính `python -I 09_SCRIPTS/kiem_lien_ket.py`. Lỗi lạ: chạy cùng bộ ở `main` HEAD đối chứng; lỗi mới do mình ⇒ sửa tới khi đạt.
+- Sửa sơ đồ chữa cháy (`SoDoKg`, `HinhBom`, `MaiNha`, `MauSoDo`, `ky_hieu_sodo.json`) ⇒ `thu_tinh_toan.ps1 -PhepTinh 10` + nhóm `mau`, `sd` của `thu_cad_tinh.ps1`, rồi IN bằng AutoCAD ra PDF và so cạnh tờ mẫu (cách làm: `07_CAD/01_TRI_THUC_VE/ve/so-do-chua-chay.md`, mục cuối).
 - Sửa bộ giải thủy lực ⇒ thêm `bash 19/00_QUAN_LY_DU_AN/review_dot_d/quet/quet_het.sh` (63 bộ, ≈ 3,5 phút): mọi số "doi", "sai", "loi" phải bằng 0.
 - accoreconsole hết kịch bản mà còn dấu nhắc thì kêu bíp vô hạn, ăn hết RAM (sập một máy 23/12): script mới tự gọi accoreconsole thì bật `07_CAD/04_KIEM_THU/canh_may.ps1` (cách gọi ở đầu file).
 

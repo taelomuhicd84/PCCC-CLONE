@@ -1363,6 +1363,8 @@ Chuỗi cảnh báo và mọi số khác giữ như TS, trừ PB_m / H bơm dùn
 
 ## 5. Sơ đồ không gian (trục đo 2D trên CAD + khung xem 3D)
 
+**Từ 24/12/2026 hình vẽ lên CAD và PNG theo bản mẫu người dùng đã duyệt** (`SoDoKg.cs`, `HinhBom.cs`): bố cục, góc chiếu, màu, ký hiệu ở `07_CAD/01_TRI_THUC_VE/ve/so-do-chua-chay.md`. Các mục 5.2–5.4 dưới đây chỉ còn đúng cho khung xem 3D (`MoHinhThuyLuc`), nhãn nút, bảng và cách xoá bản cũ.
+
 Căn cứ: "Sơ đồ nguyên lý mạng đường ống và mặt bằng vị trí bố trí đầu phun … phải được thể hiện dưới dạng sơ đồ không gian (không bắt buộc phải theo tỷ lệ)" (B.1.7 [7336:535]);
 "Khu vực để tính toán của hệ thống phải được đánh dấu trên sơ đồ tại vị trí bố trí đầu phun chủ đạo" (B.1.8 [7336:537]). Kiểu chiếu, góc, hệ số, cỡ chữ là QUY ƯỚC
 CHỌN ĐƯỢC (kho FP và TCVN không có nguyên văn về hình chiếu trục đo — khảo sát D mục d): thuyết minh và nút ? ghi rõ điều này.
