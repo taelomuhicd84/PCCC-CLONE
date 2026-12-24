@@ -87,6 +87,12 @@ namespace TKPCCC.ThuTinh
                     return;
                 }
                 db = doc.Database;
+                if (ca == "GCEP")
+                {
+                    // Dọn bộ nhớ .NET liên tục ở luồng khác: đối tượng AutoCAD mà mã quên Dispose bị huỷ ngay giữa lệnh, lỗi "sập lúc có lúc không" lộ ra trong vài lượt (25/12)
+                    System.Threading.Thread gt = new System.Threading.Thread(delegate() { while (true) { GC.Collect(); GC.WaitForPendingFinalizers(); System.Threading.Thread.Sleep(1); } });
+                    gt.IsBackground = true; gt.Start(); return;
+                }
                 if (ca == "KIEMSODO") { KiemSoDo(ed); return; }
                 if (ca == "KIEMAQ") { KiemAcQuy(ed); return; }
                 if (ca == "MAUKHOI") { MauKhoi(); return; }
@@ -304,10 +310,11 @@ namespace TKPCCC.ThuTinh
         void SuaMatBang(string ca)
         {
             using (tr = db.TransactionManager.StartTransaction())
+            using (ObjectIdCollection ids = new ObjectIdCollection())
+            using (IdMapping map = new IdMapping())
             {
                 ObjectId idMs = SymbolUtilityServices.GetBlockModelSpaceId(db);
                 ms = (BlockTableRecord)tr.GetObject(idMs, ca == "HKTHEM" ? OpenMode.ForWrite : OpenMode.ForRead);
-                ObjectIdCollection ids = new ObjectIdCollection();
                 foreach (ObjectId id in ms)
                 {
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); DBText t = e as DBText;
@@ -318,7 +325,6 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKTHEM") { Tuong(22000, 0, 30000, 6000); Tuong(21800, -200, 30200, 6200); ChuHk(24000, 3000, "KHO SÁCH", 250); }
                 if (ids.Count > 0)
                 {
-                    IdMapping map = new IdMapping();
                     db.DeepCloneObjects(ids, idMs, map, false);
                     foreach (IdPair p in map) if (p.IsCloned && p.IsPrimary) ((Entity)tr.GetObject(p.Value, OpenMode.ForWrite, false, true)).TransformBy(Matrix3d.Displacement(new Vector3d(0, 80000, 0)));
                 }
@@ -365,7 +371,7 @@ namespace TKPCCC.ThuTinh
                     if (hk != "quat") continue;
                     Point3d p = TamHk(e); cho[ten] += string.Format(CultureInfo.InvariantCulture, "@{0:0},{1:0}", p.X, p.Y);
                     double r = 0, c = 0;                                // 0: khối tĩnh người dùng thay vào
-                    if (e is BlockReference) foreach (DynamicBlockReferenceProperty q in ((BlockReference)e).DynamicBlockReferencePropertyCollection) { if (q.PropertyName == "Rong") r = (double)q.Value; else if (q.PropertyName == "Cao") c = (double)q.Value; }
+                    if (e is BlockReference) using (DynamicBlockReferencePropertyCollection ds = ((BlockReference)e).DynamicBlockReferencePropertyCollection) foreach (DynamicBlockReferenceProperty q in ds) { if (q.PropertyName == "Rong") r = (double)q.Value; else if (q.PropertyName == "Cao") c = (double)q.Value; }
                     co.Add(string.Format(CultureInfo.InvariantCulture, "{0}:{1:0}x{2:0}", ten, r, c));
                 }
                 tr.Commit();
@@ -425,9 +431,17 @@ namespace TKPCCC.ThuTinh
             DauTt("DAU_LA", 4500, 22682, "MA_VT", "BC_KHOI");
             Layer("PCCC_BC_KHOI"); ChenKhoi("DAU_TRAN", 6500, 22682).Layer = "PCCC_BC_KHOI";
             BlockReference b = ChenKhoi("MIENG_B", 5500, 22682);
-            ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP));
-            foreach (string s in new string[] { "sodo=hutkhoi", "hk=mieng", "hkten=HK-09", "may=1" }) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
-            b.XData = rb;
+            GhiXd(b, "sodo=hutkhoi", "hk=mieng", "hkten=HK-09", "may=1");
+        }
+
+        /// Ghi XData của plugin. Bộ đệm phải Dispose ngay: để .NET tự dọn ở luồng khác thì accoreconsole sập, lúc có lúc không.
+        static void GhiXd(Entity e, params string[] cap)
+        {
+            using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP)))
+            {
+                foreach (string s in cap) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
+                e.XData = rb;
+            }
         }
 
         static ObjectId miengHk; static Vector3d hoHk; // miệng HKKEO đã kéo, chỗ HKHO đã dời
@@ -535,9 +549,11 @@ namespace TKPCCC.ThuTinh
             }
         }
 
-        static DynamicBlockReferenceProperty ThamSoHk13(BlockReference br, string ten)
+        /// Đọc tham số số của block động; dat khác NaN thì đặt trước. Bộ tham số phải Dispose ngay, như TT_HkThamSo.
+        static double ThamSoHk13(BlockReference br, string ten, double dat = double.NaN)
         {
-            foreach (DynamicBlockReferenceProperty p in br.DynamicBlockReferencePropertyCollection) if (p.PropertyName == ten) return p;
+            using (DynamicBlockReferencePropertyCollection ds = br.DynamicBlockReferencePropertyCollection)
+                foreach (DynamicBlockReferenceProperty p in ds) if (p.PropertyName == ten) { if (!double.IsNaN(dat)) p.Value = dat; return (double)p.Value; }
             throw new System.Exception("block khong co tham so " + ten);
         }
 
@@ -553,7 +569,7 @@ namespace TKPCCC.ThuTinh
                 Dictionary<string, string> xd = DauHk(br); string k, n;
                 if (!xd.TryGetValue("khoi", out k) || k != "HK_ONG" || !xd.TryGetValue("nut", out n) || n != nutKeo) continue;
                 br.UpgradeOpen();
-                if (double.IsNaN(rong)) br.TransformBy(Matrix3d.Scaling(1.5, br.Position)); else ThamSoHk13(br, "Rong").Value = rong * Math.Abs(br.ScaleFactors.X);
+                if (double.IsNaN(rong)) br.TransformBy(Matrix3d.Scaling(1.5, br.Position)); else ThamSoHk13(br, "Rong", rong * Math.Abs(br.ScaleFactors.X));
                 return;
             }
             throw new System.Exception("khong thay HK_ONG cua doan 1");
@@ -600,9 +616,7 @@ namespace TKPCCC.ThuTinh
                 if (br == null || !DauHk(br).TryGetValue("hk", out hk) || hk != "quat") continue;
                 Circle c = new Circle(br.Position, Vector3d.ZAxis, 300); c.Layer = br.Layer;
                 Them(c);
-                ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP));
-                foreach (string s in new string[] { "sodo=hutkhoi", "hk=quat", "hkten=" + PhienHutKhoi.TenHe(), "may=1" }) rb.Add(new TypedValue((int)DxfCode.ExtendedDataAsciiString, s));
-                c.XData = rb;
+                GhiXd(c, "sodo=hutkhoi", "hk=quat", "hkten=" + PhienHutKhoi.TenHe(), "may=1");
                 br.UpgradeOpen(); br.Erase();
                 return;
             }
@@ -623,7 +637,7 @@ namespace TKPCCC.ThuTinh
                     if (br == null || !DauHk(br).TryGetValue("khoi", out k)) continue;
                     string ten = ((BlockTableRecord)tr.GetObject(br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord, OpenMode.ForRead)).Name;
                     int n; dem.TryGetValue(ten, out n); dem[ten] = n + 1;
-                    if (k == "HK_ONG") dai += (double)ThamSoHk13(br, "Dai").Value * m;
+                    if (k == "HK_ONG") dai += ThamSoHk13(br, "Dai") * m;
                     if (k != "HK_CO") continue;
                     foreach (ObjectId i in (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)) // chỉ nét đang hiện
                     {
@@ -920,9 +934,7 @@ namespace TKPCCC.ThuTinh
         void Dau(double x, double y)
         {
             BlockReference br = ChenKhoi("SPR_DAU_DOWN", x, y);
-            if (zDau != null)
-                br.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP),
-                                            new TypedValue((int)DxfCode.ExtendedDataAsciiString, "z=" + zDau));
+            if (zDau != null) GhiXd(br, "z=" + zDau);
         }
         void Van(double x, double y) { ChenKhoi("SPR_VAN_BD", x, y); }
 
@@ -932,8 +944,7 @@ namespace TKPCCC.ThuTinh
             Circle c = new Circle(new Point3d(x, y, 0), Vector3d.ZAxis, 100);
             c.Layer = "PCCC_TT_ONGDUNG";
             Them(c);
-            c.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP),
-                                       new TypedValue((int)DxfCode.ExtendedDataAsciiString, "dn=" + dn));
+            GhiXd(c, "dn=" + dn);
             DBText t = new DBText();
             t.Position = new Point3d(x + 150, y + 150, 0); t.Height = 200; t.TextString = ten; t.Layer = "PCCC_TT_ONGDUNG";
             Them(t);
@@ -1074,7 +1085,7 @@ namespace TKPCCC.ThuTinh
         {
             NhanM(3000, 1800, 2500, "K80"); NhanM(-6500, 4600, 6400, "K115");
             Ong(2600, 1500, 2600, 4500, 25); DauTt("SPRINKLER A3", 2600, 4500, "K", "5.600");
-            ChenKhoi("HVT_TU", 7000, 500).XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "k=4"));
+            GhiXd(ChenKhoi("HVT_TU", 7000, 500), "k=4");
             ChenKhoi("GHE_NGOI", 8000, 700);
         }
 

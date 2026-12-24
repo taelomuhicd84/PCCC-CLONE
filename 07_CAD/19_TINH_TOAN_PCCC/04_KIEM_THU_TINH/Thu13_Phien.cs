@@ -205,13 +205,14 @@ public class Thu13_Phien
         double h = PhienHutKhoi.Tinh().HCan; ThoHk cu = PhienHutKhoi.Tho;
         Go("HK_TEN", "HK-02"); KqHk kq = PhienHutKhoi.Tinh();
         k.Dung("HK-HE chỉ gõ tên, chưa bấm nút nào: vẫn tuyến, vùng một hệ, chỉ CẢNH BÁO", h > 0 && kq.HCan == h && kq.Loi.Count == 0, Loi(kq));
-        Quat(22, 5); PhienHutKhoi.DeXuat(new List<string>()); PhienHutKhoi.Tho.He = "HK-02"; PhienHutKhoi.LuuY.Add("Đã chuyển 5 đối tượng."); kq = PhienHutKhoi.Tinh();
-        k.Dung("  bấm 3: vùng HK-01, tuyến HK-02 thì không ra cột áp, câu của lệnh vừa chạy còn", double.IsNaN(kq.HCan) && Loi(kq).Contains("là của hệ HK-01, bấm Quét mặt bằng") && PhienHutKhoi.LuuY.Contains("Đã chuyển 5 đối tượng."), Loi(kq));
+        Quat(22, 5); PhienHutKhoi.DeXuat(new List<string>()); PhienHutKhoi.Tho.He = "HK-02"; PhienHutKhoi.LuuY.Add("Đã chuyển 5" + PhienHutKhoi.CauChuyen("HK-01") + "HK-02: chọn nhầm thì Undo."); kq = PhienHutKhoi.Tinh();
+        k.Dung("  bấm 3: vùng HK-01, tuyến HK-02 thì không ra cột áp, câu của lệnh vừa chạy còn", double.IsNaN(kq.HCan) && Loi(kq).Contains("là của hệ HK-01, bấm Quét mặt bằng") && PhienHutKhoi.LuuY.Exists(s => s.StartsWith("Đã chuyển 5")), Loi(kq));
         Go("HK_TEN", "HK-01"); PhienHutKhoi.LuuHe(); PhienHutKhoi.LuuY.Add("Câu của HK-02."); kq = PhienHutKhoi.Tinh();
         const string CHI = "Tuyến đang giữ là của hệ HK-02, bấm Quét lại tuyến rồi Enter để đọc tuyến của HK-01.";
-        k.Dung("  gõ lại tên cũ: vẫn chặn, chỉ nút phải bấm, hết câu của hệ kia; JSON không kết luận", double.IsNaN(kq.HCan) && !double.IsNaN(kq.QQuat) && Loi(kq) == CHI && PhienHutKhoi.LuuY.Count == 0 && PhienHutKhoi.KqJson(kq).Contains("\"ket_luan\":null") && PhienHutKhoi.TomTat(kq).KetLuan == "CHƯA TÍNH ĐƯỢC CỘT ÁP", Loi(kq));
+        k.Dung("  gõ lại tên cũ: vẫn chặn, chỉ nút phải bấm, hết câu của hệ kia, còn câu báo hệ này vừa mất nét; JSON không kết luận", double.IsNaN(kq.HCan) && !double.IsNaN(kq.QQuat) && Loi(kq) == CHI && PhienHutKhoi.LuuY.Count == 1 && PhienHutKhoi.LuuY[0].StartsWith("Đã chuyển 5") && PhienHutKhoi.KqJson(kq).Contains("\"ket_luan\":null") && PhienHutKhoi.TomTat(kq).KetLuan == "CHƯA TÍNH ĐƯỢC CỘT ÁP", Loi(kq));
         k.Dung("  cất rồi mở lại ở hộp chọn hệ: vẫn chặn", PhienHutKhoi.MoHe("HK-01") && Loi(PhienHutKhoi.Tinh()) == CHI, Loi(PhienHutKhoi.Tinh()));
         PhienHutKhoi.Tho = cu; k.Dung("  đọc lại đúng tuyến: ra số như cũ", PhienHutKhoi.Tinh().HCan == h);
+        PhienHutKhoi.Tho = new ThoHk { He = "HK-02" }; k.Dung("  hệ kia chưa có tuyến: không báo đang giữ tuyến của nó, chỉ nút đọc lại tuyến hệ này", Loi(PhienHutKhoi.Tinh()) == "Chưa đọc lại tuyến của HK-01, bấm Quét lại tuyến rồi Enter; chưa vẽ tuyến thì bấm Đề xuất tuyến.", Loi(PhienHutKhoi.Tinh()));
 
         // 60 m hành lang cần từ 2 miệng trở lên, gõ 1
         Moi(); VungHk hl = Vung("HÀNH LANG", 0, 0, 60, 2); Go(hl.Ts, "HK_VB", "0,9"); Go(hl.Ts, "HK_VN", "1"); Quet("a.dwg", hl); Quat(62, 1); PhienHutKhoi.DeXuat(new List<string>());

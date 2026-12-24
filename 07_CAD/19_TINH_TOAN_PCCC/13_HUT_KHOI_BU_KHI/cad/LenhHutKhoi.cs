@@ -220,11 +220,8 @@ namespace TKPCCC
                 {
                     if (daCo && TT_HoiTu(ed, "Xoá tuyến cũ, vẽ tuyến mới?", new string[] { "Co", "Khong" }, "Khong") != "Co")
                     {
-                        ThoHk moi = PhienHutKhoi.Tho; ve();             // tuyến, quạt theo bản vẽ vừa đọc: người dùng có thể vừa kéo
-                        ThoHk cu = PhienHutKhoi.Tho;
-                        if (cu != null && cu.He == moi.He) { moi.OngDung = cu.OngDung; moi.CoVe = cu.CoVe; }
-                        PhienHutKhoi.Tho = moi;
-                        ed.WriteMessage("\n[TKPCCC] Giữ tuyến cũ."); TT_HkXong(doc, null, false); return;
+                        using (Transaction tr = db.TransactionManager.StartTransaction()) { kq = TT_HkVeLai(ed, db, tr, null, 0, false); tr.Commit(); } // như Quét lại tuyến, Enter: người dùng có thể vừa kéo tuyến, quạt
+                        ed.WriteMessage("\n[TKPCCC] Giữ tuyến cũ."); TT_HkXong(doc, kq, false); return;
                     }
                     kq = TT_HkThayTuyen(ed, db, loi, null, m);
                 }
@@ -282,7 +279,7 @@ namespace TKPCCC
             PromptSelectionResult sr = ed.GetSelection(so);
             if (sr.Status == PromptStatus.Cancel) return;
             // Enter tìm tuyến theo tên hệ đang mở: bản vẽ khác có hệ trùng tên thì đi tiếp là xoá số của bản vẽ kia
-            if (sr.Status != PromptStatus.OK) TT_HkCanCungBanVe(doc, "hệ máy vẽ tự động ở bản vẽ này thì bấm Tự động từ vùng để mở lại, hệ quét tay thì bấm Quét mặt bằng (tên khác HK-01 thì gõ Tên hệ rồi quét lần nữa), tuyến mới tự vẽ thì chọn tim ống và miệng hút");
+            if (sr.Status != PromptStatus.OK) TT_HkCanCungBanVe(doc, "hệ máy vẽ tự động ở bản vẽ này thì bấm Tự động từ vùng để mở lại; hệ quét tay thì bấm Quét mặt bằng, quét đúng phòng của HK-01, hệ tên khác thì sau đó mới gõ Tên hệ rồi quét phòng của hệ đó; tuyến mới tự vẽ thì chọn tim ống và miệng hút");
             List<string> cu = new List<string>(PhienHutKhoi.LuuY);
             PhienHutKhoi.LuuY.Clear();
             string ten = PhienHutKhoi.TenHe();
@@ -344,7 +341,7 @@ namespace TKPCCC
                     }
                 }
                 if (!coQuat) TT_HkVeQuat(db, tr, q, m);
-                foreach (KeyValuePair<string, int> p in chuyen) PhienHutKhoi.LuuY.Add("Đã chuyển " + p.Value + " đối tượng từ hệ " + p.Key + " sang " + ten + ": chọn nhầm thì Undo rồi bấm Quét lại tuyến, Enter.");
+                foreach (KeyValuePair<string, int> p in chuyen) PhienHutKhoi.LuuY.Add("Đã chuyển " + p.Value + PhienHutKhoi.CauChuyen(p.Key) + ten + ": chọn nhầm thì Undo rồi bấm Quét lại tuyến, Enter.");
                 if (khoi.Count > 1) PhienHutKhoi.LuuY.Add("Nhận miệng hút từ " + khoi.Count + " loại block (" + string.Join(", ", new List<string>(khoi.Keys).ToArray()) + "): loại nào không phải miệng hút thì quét lại, bỏ loại đó ra.");
                 kq = TT_HkVeLai(ed, db, tr, null, bo, false);
                 tr.Commit();

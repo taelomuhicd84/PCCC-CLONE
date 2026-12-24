@@ -283,10 +283,13 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         internal const string CUA_RA = "ra thang hoặc ra ngoài";
 
+        /// Giữa câu báo "Đã chuyển N đối tượng từ hệ này sang hệ kia"; LocLuuY nhận lại câu theo đoạn này.
+        internal static string CauChuyen(string tu) { return " đối tượng từ hệ " + tu + " sang "; }
+
         /// Ô người dùng đã gõ: câu "máy ước", "máy đo", "miệng đã gõ" của ô đó thành câu sai, không để vào hồ sơ.
         public static void LocLuuY()
         {
-            if (TuyenHeKhac() && HeKhac() == "") LuuY.Clear();          // câu của lệnh chạy dưới tên hệ kia
+            if (TuyenHeKhac() && HeKhac() == "") LuuY.RemoveAll(s => !s.Contains(CauChuyen(HeVung))); // câu của lệnh chạy dưới tên hệ kia; trừ câu báo hệ này vừa mất nét, miệng
             LuuY.RemoveAll(s => s.Contains(" miệng đã gõ") && !Vung.Exists(v => s.Contains(" hơn " + (int)Hk.So(v.Ts, "HK_VN") + " miệng đã gõ")));
             LuuY.RemoveAll(s => s.StartsWith(ThamSoHk.CAU_UOC, StringComparison.Ordinal) && Hk.Tim(Ts, "HK_LX").Nguon == NguonSo.Nhap
                 || s.Contains(CUA_RA) && Vung.Exists(v => Hk.Tim(v.Ts, "HK_VB").Nguon == NguonSo.Nhap && (s.StartsWith(v.Ten() + ": ", StringComparison.Ordinal)
@@ -298,7 +301,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             KqHk kq = TinhQ();
             LocLuuY();
             if (kq.Loi.Count == 0 && TuyenHeKhac())
-                kq.Loi.Add(Cau(HeKhac() != "" ? HeKhac() : "tuyến đang giữ là của hệ " + Tho.He + ", bấm Quét lại tuyến rồi Enter để đọc tuyến của " + HeVung));
+                kq.Loi.Add(Cau(HeKhac() != "" ? HeKhac() : Tho.Ong.Count > 0 ? "tuyến đang giữ là của hệ " + Tho.He + ", bấm Quét lại tuyến rồi Enter để đọc tuyến của " + HeVung
+                    : "chưa đọc lại tuyến của " + HeVung + ", bấm Quét lại tuyến rồi Enter; chưa vẽ tuyến thì bấm Đề xuất tuyến"));
             if (kq.Loi.Count == 0 && HeKhac().Length > 0)
                 kq.So.ThemKiem("Vùng của hệ đang mở", "vùng quét cho hệ " + TenHe(), "đang giữ vùng của hệ " + HeVung, false, true, "quy ước plugin").GhiChu = "Bấm Quét mặt bằng để lấy vùng của hệ " + TenHe() + ".";
             if (kq.Loi.Count == 0 && Tho != null && Tho.Ong.Count > 0)

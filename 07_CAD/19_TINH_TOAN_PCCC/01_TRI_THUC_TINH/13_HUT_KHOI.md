@@ -28,7 +28,7 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 
 - Tuyến lỗi (hở, vòng kín, miệng xa ống) thì có vòng đỏ và chữ ngay tại chỗ sai trên bản vẽ. Sửa xong bấm 3 thì vòng đỏ mất.
 - Ô đã gõ mất khi đóng AutoCAD hoặc khi quét ở bản vẽ khác; tuyến, nhãn, bảng còn trong bản vẽ. Mở lại thì quét mặt bằng lại (hệ máy vẽ tự động thì bấm **Tự động từ vùng**, mục 11.4), chưa quét thì máy không vẽ đè lên bảng cũ.
-- Đổi Tên hệ là sang hệ khác: phải bấm **1 Quét mặt bằng** lại. Đổi tên mà chưa quét thì có cảnh báo, máy không vẽ đè. Xem hệ khác của lượt tự động thì chọn ở ô đầu trang, đừng gõ Tên hệ. Lỡ gõ rồi bấm nút 2, 3 hoặc 4 thì máy dừng, không ghép tuyến hệ này với vùng hệ kia: chọn lại hệ ở đầu trang, bấm **3 Quét lại tuyến**, Enter.
+- Đổi Tên hệ là sang hệ khác: phải bấm **1 Quét mặt bằng** lại. Đổi tên mà chưa quét thì có cảnh báo, máy không vẽ đè. Xem hệ khác của lượt tự động thì chọn ở ô đầu trang, đừng gõ Tên hệ. Lỡ gõ rồi bấm nút 2, 3 hoặc 4 thì máy dừng, không ghép tuyến hệ này với vùng hệ kia: chọn lại hệ ở đầu trang (hệ quét tay thì gõ lại tên cũ), bấm **3 Quét lại tuyến**, Enter.
 - Quét chọn miệng hút: máy bỏ thiết bị PCCC của plugin (đầu báo, đầu phun...), nhận từ hai loại block trở lên thì nhắc tên.
 
 ## 3. Số liệu vào
