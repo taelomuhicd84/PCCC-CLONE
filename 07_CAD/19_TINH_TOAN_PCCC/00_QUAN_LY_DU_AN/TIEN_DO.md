@@ -23,7 +23,9 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 3. Báo cáo rà CLAUDE.md và skill: `12_KET_QUA/ra_luat_opus56_2412/RA_LUAT.md` ở cây mới (không commit), đã gửi người dùng 24/12; chỉ sửa khi người dùng đồng ý.
 4. Test tổng một lần: `thu_cad_tinh`, `chay_thu`, `thu_mcp` (phiên báo cháy cùng dùng accoreconsole: xem RAM trước khi chạy).
 5. Ghép vào `main` ở cây mới theo skill, mục "Merge nhánh". Cây đó có 10 file sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC` và `GhimPalette`), 6 file trùng file cần ghép và khớp hết với
-   `20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` ở cây cũ; 4 file còn lại chưa so. Vẫn sao lưu `git diff` trước, không dùng stash; giữ phần `GhimPalette` của `BangChinh.cs`.
+   `20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` ở cây cũ; 4 file còn lại cũng khớp (so 24/12 11:01). Cây cũ đã được dời từ `D:\1_DriveHQP\My Drive\1_TKPCCC` sang
+   `D:\1_DriveHQP\My Drive\1.PHÒNG THIẾT KẾ\1_Claude\1_TKPCCC1` sáng 24/12; `19_TINH_TOAN_PCCC` ở đó không có gì chưa commit. Người dùng đã chốt 21/12 "1/ bỏ, 2/ gỡ"
+   (bỏ `GhimPalette`, gỡ phần dùng `CuaSoCad20`) nên khi ghép: sao lưu `git diff` vào `20_Tinh_PCCC/00_QUAN_LY_DU_AN/`, trả cả 10 file về HEAD, rồi `--ff-only`. Không dùng stash.
    Người dùng xác nhận 24/12: máy HP không còn mã nào sau `a8416f6` chưa đẩy lên GitHub, nên chỉ máy ADMIN làm tiếp đợt này.
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.

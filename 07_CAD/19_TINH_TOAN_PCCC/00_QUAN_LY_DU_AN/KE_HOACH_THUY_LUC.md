@@ -1243,9 +1243,10 @@ QHmin = Hong ? SoTia·QMin1Tia : 0
 Qbom = max(Q_CT + QVT, Q_yc + QHmin) + QThem + QNgoai   — B.3.8 [7336:810–814] + quy tắc người dùng "QBmin = tổng; QTK = max(Qtt, QBmin)" [KBT:15, 25]
        (PB tieu-chuan N5); NhanhQbom ghi nhánh thắng; nước ngoài nhà ⇒ K18; QThem = H.2.3 [PLH:208–210] (chỉ bơm + bể)
 W_bể = 3,6·(TPhut/60)·(Qbom − QNgoai) + 3,6·TNgoaiH·QNgoai  (m³)  — B.3.15 [7336:876] (t theo Bảng 1), B.3.16 [7336:878] (họng cùng t), H.2.9 [PLH:222], H.1.3.3 [PLH:101]
-ApBoDieuKhien (B.3.14 ≤ 1 MPa [7336:874]; PB tieu-chuan C4):  ViTriBdk "tram_bom" ⇒ PB + PH (áp sau bơm, thiên an toàn);  "nguon" ⇒ PNguon (áp tại điểm nguồn quét)
+HTinhMax = max(PB; H bơm chọn/100), H bơm chọn = TrinhBayTl.ChonBom (số nhập TL_BOM_H; trống ⇒ PB làm tròn lên bội 5 m): bơm lắp thật có H lớn hơn PB nên mọi áp lớn nhất dưới đây tính theo số này; PB, ApHong giữ nguyên (24/12)
+ApBoDieuKhien (B.3.14 ≤ 1 MPa [7336:874]; PB tieu-chuan C4):  ViTriBdk "tram_bom" ⇒ HTinhMax + PH (áp sau bơm, thiên an toàn);  "nguon" ⇒ PNguon + HTinhMax − PB (áp tại điểm nguồn quét; mạch họng riêng: trừ PBSp)
 ÁP LỚN NHẤT ở điểm làm việc (PB tieu-chuan C4 — kiểm ở chỗ áp CAO, không chỉ chỗ áp thấp): với MỌI tủ / MỌI đầu phun quét được nối nguồn (kể cả ngoài vùng):
-       P_max(e) = PB + PH − (z_e − ZBom)/100   (bỏ mọi tổn thất ⇒ cận trên, thiên an toàn; z_e = z_van | ZDau)
+       P_max(e) = HTinhMax + PH − (z_e − ZBom)/100   (bỏ mọi tổn thất ⇒ cận trên, thiên an toàn; z_e = z_van | ZDau)
        ApTuMax = max tủ; DsTuVuot = tủ có P_max > 0,4 (K10, chung mạch) hoặc > 0,45 (K17, mọi tủ);  ApDauMax, DsDauVuot = đầu có P_max > 1 (K6b)
        (đây là áp ĐỘNG ở lưu lượng tính toán; áp thủy tĩnh tại Q = 0 của H.2.6 cần đường đặc tính bơm — không làm, mục 1.1)
 ```
