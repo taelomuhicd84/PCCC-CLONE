@@ -31,11 +31,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public bool TamPhu;      // có vòng tròn tầm phủ (R > 5 m)
         public bool CoTu;        // chứa block con mang tên tủ
         public bool XdDau, XdDung;
+        public bool MayDoan;     // kết quả: ống đứng chỉ đoán theo vòng tròn nhỏ ở đầu ống
         public string Nhan = ""; // kết quả, như UngVien.Nhan
     }
 
     public class TronNd { public int Tang; public double X, Y, R; public bool Dung; }
-    public class ChuNd { public int Tang, Dn; public double X, Y, Goc = double.NaN; }
+    public class ChuNd { public int Tang, Dn; public double X, Y, Goc = double.NaN; public List<MuiNd> Mui = new List<MuiNd>(); /* đầu các mũi chỉ của chữ */ }
 
     /// Mẫu block / dòng chữ của bảng chú thích, cùng một hệ toạ độ (ModelSpace hoặc một định nghĩa block).
     public class MauCt { public string Ten = ""; public double X, Y, Co; }
@@ -54,6 +55,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public readonly List<KhoiNd> Khoi = new List<KhoiNd>();
         public readonly List<TronNd> Tron = new List<TronNd>();
         public readonly List<ChuNd> Chu = new List<ChuNd>();
+        public readonly List<ChuNd> ChuMl = new List<ChuNd>(); // chữ cỡ ống của MLeader: chỉ dùng để biết cỡ ống khi nhận ống đứng
         public readonly Dictionary<string, string> ChuThich = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); // tên block ⇒ nhãn theo bảng chú thích
         public readonly HashSet<string> HuongChuThich = new HashSet<string>(); // "dau_len" | "dau_ngang" | "dau" mọi dòng "ĐẦU PHUN … HƯỚNG …" của bản vẽ
         public Dictionary<string, string> NguoiDung = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -162,7 +164,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (double[] c in cap)
             {
                 if (xong.Contains((int)c[1]) || !daDung.Add((int)c[2])) continue;
-                xong.Add((int)c[1]); OngDungTho o = dq.OngDung[(int)c[2]]; if (o.Dn <= 0) { o.Dn = mui[(int)c[1]].Dn; SoCoTruc(dq, o); }
+                xong.Add((int)c[1]); OngDungTho o = dq.OngDung[(int)c[2]]; o.MayDoan = false; if (o.Dn <= 0) o.Dn = mui[(int)c[1]].Dn;
             }
             for (int i = 0; i < mui.Count; i++)
             {
@@ -179,25 +181,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (s.Tang == m.Tang && d <= tot) { tot = d; x = s.X1 + t * dx; y = s.Y1 + t * dy; co = true; }
                     }
                 if (!co || dq.OngDung.Exists(delegate(OngDungTho z) { return z.Tang == m.Tang && Kc(z.X, z.Y, x, y) <= R_MUI_ONG; })) continue;
-                OngDungTho o = new OngDungTho(); o.Handle = m.Handle; o.Tang = m.Tang; o.X = x; o.Y = y; o.Dn = m.Dn; dq.OngDung.Add(o); SoCoTruc(dq, o);
+                OngDungTho o = new OngDungTho(); o.Handle = m.Handle; o.Tang = m.Tang; o.X = x; o.Y = y; o.Dn = m.Dn; dq.OngDung.Add(o);
             }
         }
         static double KcDoan(double x, double y, DoanTho s) { return KcCanh(x, y, new double[] { s.X1, s.Y1, s.X2, s.Y2 }); }
-        // cỡ theo mũi chỉ nhỏ hơn mọi ống nối từ 2 cấp: có thể là mũi của trục khác đứng sát bên
-        static void SoCoTruc(DuLieuQuet dq, OngDungTho o)
-        {
-            int ong = 0; bool ngoai;
-            List<NetNd> net = dq.Doan.ConvertAll(delegate(DoanTho s) { return new NetNd { Tang = s.Tang, X = new double[] { s.X1, s.X2 }, Y = new double[] { s.Y1, s.Y2 }, Dn = s.Dn, Ong = true }; });
-            List<ChuNd> chu = dq.Chu.FindAll(delegate(ChuTho c) { return c.Loai == "dn"; }).ConvertAll(delegate(ChuTho c) { return new ChuNd { Tang = c.Tang, X = c.X, Y = c.Y, Goc = c.Goc, Dn = DnTuChu(c.Chu, out ngoai) }; });
-            for (int i = 0; i < net.Count; i++)
-            {
-                if (net[i].Tang != o.Tang || KcDoan(o.X, o.Y, dq.Doan[i]) > R_MUI_DUNG) continue;
-                int dn = net[i].Dn > 0 ? net[i].Dn : DnTheoChu(net[i], o.X, o.Y, net, chu); // chữ cỡ ống tới lúc dựng đồ thị mới gán cho đoạn
-                if (dn > 0 && (ong == 0 || dn < ong)) ong = dn;
-            }
-            if (Bang7336.DsDnKhiNuoc().FindAll(delegate(int d) { return d != 90 && d > o.Dn && d <= ong; }).Count >= 2) // DN90 cùng cấp DN80
-                dq.CanhBao.Add("Ống đứng tại " + Diem(o.Tang, o.X, o.Y) + " (m) lấy DN" + o.Dn + " theo chữ ở mũi chỉ, nhỏ hơn ống nối vào nó (DN" + ong + "): kiểm lại mũi chỉ có đúng của trục này không.");
-        }
 
         /// Chữ cỡ ống có mũi chỉ: mỗi đầu mũi chạm ống một chữ, thay cho chữ ở chỗ viết; không mũi nào chạm ống thì giữ chỗ viết.
         public static void DatChuDn(DuLieuQuet dq, ChuTho chu, List<MuiNd> mui)
@@ -213,6 +200,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         /// Vòng tròn đồng tâm to hơn hẳn phần hình còn lại (m) là vòng bảo vệ của đầu phun, không phải thân thiết bị.
         public static bool LaVongBao(double r, double lech, double canh) { return r >= R_VONG_BAO && r >= 3 * canh && lech <= canh / 2; }
+
+        /// Thêm ký hiệu ống đứng; ký hiệu vẽ bằng nhiều vòng tròn đồng tâm, hoặc block + vòng tròn: chỉ giữ một.
+        public static void ThemDung(DuLieuQuet dq, string handle, int tang, double x, double y, double r, bool mayDoan)
+        {
+            foreach (OngDungTho o in dq.OngDung)
+                if (o.Tang == tang && Math.Abs(o.X - x) < 0.05 && Math.Abs(o.Y - y) < 0.05) { o.R = Math.Max(o.R, r); o.MayDoan &= mayDoan; return; }
+            OngDungTho m = new OngDungTho(); m.Handle = handle; m.Tang = tang; m.X = x; m.Y = y; m.R = r; m.MayDoan = mayDoan; dq.OngDung.Add(m);
+        }
 
         static string Diem(int tang, double x, double y) { return "(" + SoVn.VietGon(x, 2) + "; " + SoVn.VietGon(y, 2) + ")" + (tang > 0 ? " tầng thứ " + (tang + 1) : ""); }
         static string KeCho(List<string> cho) { return string.Join(", ", cho.GetRange(0, Math.Min(5, cho.Count)).ToArray()) + (cho.Count > 5 ? ", …" : "") + " (m)"; }
@@ -808,7 +803,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             for (int i = 0; m != null && i < 30; i++)
             {
-                int dn = m[3] > 0 ? (int)m[3] : DnTheoChu(Net[(int)m[5]], m[0], m[1], Net, Chu);
+                int dn = m[3] > 0 ? (int)m[3] : DnTheoChu(Net[(int)m[5]], m[0], m[1], Net, chuMui);
                 if (dn > 0) return dn;
                 double[] a = m, cuoi = mut.Find(delegate(double[] z) { return z != a && z[5] == a[5]; });
                 m = mut.Find(delegate(double[] z) { return z[5] != a[5] && Tai(z, (int)cuoi[2], cuoi[0], cuoi[1], 0.02) && Math.Cos(z[4] - cuoi[4]) < -0.98; });
@@ -836,8 +831,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return g.Exists(delegate(double[] a) { return g.Exists(delegate(double[] b) { return Math.Cos(a[4] - b[4]) < -0.98; }); });
         }
 
+        /// Chữ cỡ ống đặt ở chỗ nó chỉ, như DatChuDn: mỗi đầu mũi chạm ống một chữ; không mũi nào chạm ống thì ở nơi viết.
+        List<ChuNd> ChuTheoMui()
+        {
+            List<ChuNd> tat = new List<ChuNd>(Chu), kq = new List<ChuNd>(); tat.AddRange(ChuMl);
+            foreach (ChuNd c in tat)
+            {
+                int so = kq.Count;
+                foreach (MuiNd m in c.Mui) if (TrenOng(m.Tang, m.X, m.Y, R_MUI_ONG)) { ChuNd n = new ChuNd(); n.Tang = m.Tang; n.X = m.X; n.Y = m.Y; n.Dn = c.Dn; kq.Add(n); }
+                if (kq.Count == so) kq.Add(c);
+            }
+            return kq;
+        }
+        List<ChuNd> chuMui; // của DnDau
+
         void TuVaOngDung()
         {
+            chuMui = ChuTheoMui();
             List<double[]> mut = DauMut();
             // tủ tên vô nghĩa: thân nhỏ kèm vòng tròn tầm phủ, ống chạm thân (bình chữa cháy cũng có vòng tầm phủ nhưng không có ống)
             Dictionary<string, int[]> tu = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
@@ -857,7 +867,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 else if (b.Nhan == "" && b.R > 0.02 && b.R <= R_DUNG_MAX && !TenKhop(b.Ten, qu.KhoiBo) && mut.Exists(delegate(double[] m) { return Tai(m, b.Tang, b.X, b.Y, 0.02); }))
                 {
                     if (giua.Contains(b.Ten) || !CoMut(mut, b.Tang, b.X, b.Y, 0.02)) { tronBo.Add(b.Ten); continue; }
-                    b.Nhan = "dung"; doan.Add(Diem(b.Tang, b.X, b.Y)); lyDo["K:" + b.Ten] = "vòng tròn nhỏ, tâm ở đầu ống";
+                    b.Nhan = "dung"; b.MayDoan = true; doan.Add(Diem(b.Tang, b.X, b.Y)); lyDo["K:" + b.Ten] = "vòng tròn nhỏ, tâm ở đầu ống";
                 }
             }
             foreach (TronNd t in Tron) { t.Dung = t.R > 0.02 && t.R <= R_TRON_MAX && CoMut(mut, t.Tang, t.X, t.Y, 0.02); if (t.Dung) doan.Add(Diem(t.Tang, t.X, t.Y)); }
