@@ -233,7 +233,8 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 ### 11.2 Máy làm gì
 - Có vùng trên layer `PCCC_VUNG` thì dùng; tầng nào chưa có thì máy tự nhận và vẽ vùng lên layer đó. Vùng sai thì sửa polyline rồi chạy lại.
 - Mỗi tên mặt bằng có số tầng là một tầng. Không đọc được tên thì mỗi cụm vùng cách nhau trên 5 m là một tầng, đánh số từ trái sang phải.
-- Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
+- Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng; Lưu ý ghi toạ độ từng ô mở để bạn soát. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
+- Ô mở có cánh cửa, hoặc có một nét chắn ngang như cửa cuốn, thì để hai vùng riêng. Chỗ nào không chắc máy ghi toạ độ ở Lưu ý.
 - Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
 - Đặt quạt ở trục kỹ thuật có chữ; không có thì hộp không chữ gần đó, rồi ranh giáp mặt ngoài. Lấy chỗ có cột áp nhỏ nhất.
 - Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
@@ -254,6 +255,9 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 - Tự vẽ, thêm nhánh: làm như mục 2, bấm **3 Quét lại tuyến**. Lần tự động sau máy giữ nguyên tuyến của hệ đó, chỉ tính lại.
 - Muốn máy đi ống lại từ đầu thì xoá nét tự vẽ, hoặc bấm **2 Đề xuất tuyến**.
 - Đổi cỡ một đoạn: kéo bề rộng ngay trên block ống, hoặc sửa chữ ở nhãn, rồi bấm **3 Quét lại tuyến**.
+- Đổi tên phòng rồi chạy lại: hệ cũ của phòng đó giữ tên, chỗ quạt và số đã gõ. Ranh vùng đổi trên 5 % diện tích thì số gõ cho vùng không còn dùng, Lưu ý kể ra để gõ lại.
+- COPY mặt bằng đã có hệ rồi quét bản copy: máy đổi tên hệ của bản copy, bản gốc giữ nguyên.
+- Phòng không còn phải hút: máy chỉ xoá hệ tự vẽ từ lúc mở AutoCAD mà bạn chưa sửa. Hệ khác để nguyên và báo, không cần thì bạn tự xoá.
 
 ### 11.5 Thay block
 1. Vẽ sẵn block của bạn trên bản vẽ. Tên phải khác tên block mẫu (tên bắt đầu bằng `HK_`); trùng thì đổi bằng RENAME.
