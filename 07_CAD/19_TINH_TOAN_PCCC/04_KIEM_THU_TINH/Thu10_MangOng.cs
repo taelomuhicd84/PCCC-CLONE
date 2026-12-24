@@ -1046,7 +1046,7 @@ public class Thu10_MangOng
                 k.So("G9h R1" + pl + ": P_sprinkler(j) tay", kq.PSpNutRe, pj, 1e-9);
                 k.So("G9h R1" + pl + ": P_họng(j) tay", kq.PHongNutRe, ph, 1e-9);
                 k.SoTuyetDoi("G9h R1" + pl + ": áp dời đều", kq.DoiAp, Math.Max(0, ph - pj), 1e-9);
-                k.SoTuyetDoi("G9h R1" + pl + ": ApHong tay (C4-6)", kq.ApHong, pvt + Math.Max(0, pj - ph), 1e-9);
+                k.SoTuyetDoi("G9h R1" + pl + ": ApHong tay (C4-6)", kq.ApHong, pvt + Math.Max(0, pj - ph) + kq.HTinhMax - kq.PB, 1e-9);
             }
             // tủ trên nửa vòng: R2 (30;5), cách x 10 m; R3 (28;10), cách x 3 m (n = (15;0): nửa kia 50 m nặng hơn)
             foreach (double[] t in new double[][] { new double[] { 30.5, 5, 30, 5, 10 }, new double[] { 28, 10.5, 28, 10, 3 } })
@@ -1331,7 +1331,7 @@ public class Thu10_MangOng
             if (d.DuongVong == 0 && (Math.Abs(d.PDau - nut[ab[0]].P) > 1e-9 || (Math.Abs(d.PCuoi - nut[ab[1]].P) > 1e-9 && nut[ab[1]].Nut != nutSo))) return "áp dòng khác áp nút " + d.Nhan;
         }
         foreach (KeyValuePair<string, double> c in can) if (Math.Abs(c.Value) > 1e-8) return "mất cân bằng nút " + c.Key + ": " + ThuKiem.In(c.Value);
-        if (!(kq.ApHong >= kq.PVT - 1e-9) || (kq.PHongNutRe >= kq.PSpNutRe && Math.Abs(kq.ApHong - kq.PVT) > 1e-9)) return "ApHong " + ThuKiem.In(kq.ApHong) + " PVT " + ThuKiem.In(kq.PVT);
+        double apTu = kq.ApHong - (double.IsNaN(kq.HTinhMax) ? 0 : kq.HTinhMax - kq.PB);     // giải mạng đối chiếu không chọn bơm if (!(apTu >= kq.PVT - 1e-9) || (kq.PHongNutRe >= kq.PSpNutRe && Math.Abs(apTu - kq.PVT) > 1e-9)) return "ApHong " + ThuKiem.In(kq.ApHong) + " PVT " + ThuKiem.In(kq.PVT);
         if (kq.CachGiai == "cay" && kq.TuHong >= 0)
         {
             double[] pd = new double[2];
@@ -2961,7 +2961,7 @@ public class Thu10_MangOng
         ca("mach hong rieng, sprinkler quyet dinh cot ap: ap tai tu = PVT + phan PB vuot PB_VT", delegate
         {
             DauVaoMang dv = DvRv(HongRieng(0.15), false); dv.Q1 = 2.4; MangOng m; KetQuaMang kq = Tinh(VongRieng(50, 2.0, 500.0, "T1"), dv, out m); if (kq.Loi.Count > 0) return Loi(kq);
-            return kq.PB > kq.PBVt + 0.05 && Math.Abs(kq.ApHong - (kq.PVT + kq.PB - kq.PBVt)) <= 1e-9 ? "" : "PB " + kq.PB + " PB_VT " + kq.PBVt + " áp tủ " + kq.ApHong + " PVT " + kq.PVT;
+            return kq.PB > kq.PBVt + 0.05 && Math.Abs(kq.ApHong - (kq.PVT + kq.HTinhMax - kq.PBVt)) <= 1e-9 ? "" : "PB " + kq.PB + " PB_VT " + kq.PBVt + " áp tủ " + kq.ApHong + " PVT " + kq.PVT;
         });
     }
 
@@ -3218,7 +3218,7 @@ public class Thu10_MangOng
         k.So("G13 Qbom = Q_yc + QHmin + QNgoai", kq.Qbom, 10 + 2 * 2.5 + 10, 1e-12);
         k.So("G13 W be", kq.WBe, 3.6 * (60 / 60.0) * (kq.Qbom - 10) + 3.6 * 3 * 10, 1e-9);
         foreach (double gio in new double[] { 1, 2 }) { dv.TNgoaiH = gio; MangOng mg; KetQuaMang kg = Tinh(b, dv, out mg); k.So("G13 W be, nuoc ngoai nha " + gio + " h", kg.WBe, 3.6 * (60 / 60.0) * (kq.Qbom - 10) + 3.6 * gio * 10, 1e-9); }
-        k.So("G13 ApBoDieuKhien = PB + PH", kq.ApBoDieuKhien, kq.PB + kq.PH, 1e-12);
+        k.So("G13 ApBoDieuKhien = HTinhMax + PH", kq.ApBoDieuKhien, kq.HTinhMax + kq.PH, 1e-12);
         List<double> qVb = new List<double>(); foreach (KqDoan d in kq.Doan) if (d.VeBom) qVb.Add(d.Q - kq.QNguon);
         k.Dung("G13 SoTruc 1: dong ve bom khong danh dau mang Q nguon, dong 'ca Q' mang them Q ngoai", qVb.Count == 2 && Math.Abs(qVb[0]) < 1e-12 && Math.Abs(qVb[1] - 10) < 1e-12, string.Join(" ", qVb.ConvertAll(ThuKiem.In).ToArray()));
         k.Dung("G13 canh bao Q ngoai nha", CoChu(kq.CanhBao, "ngoài nhà"));

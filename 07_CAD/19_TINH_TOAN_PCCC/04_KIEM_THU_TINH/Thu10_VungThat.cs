@@ -6,7 +6,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_VungThat
 {
-    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); ChiHong(k); NguonAo(k); Nghen(k); }
+    public static void Chay(ThuKiem k) { BuocNhanh(k); BatLoi(k); DienTichThuc(k); BomChonDu(k); ChiHong(k); NguonAo(k); Nghen(k); }
 
     // mạng dựng thẳng: toạ độ xoay goc quanh gốc
     class M
@@ -151,7 +151,7 @@ public class Thu10_VungThat
             if (!vong || !gm) k.So("chỉ họng: PB = PVT + 1,2·ΣΔP + Z − P_H" + g, kq.PB, pvt + 1.2 * ma + 2.2 / 100 + 0.01, 1e-9);
             else k.Dung("chỉ họng: giải mạng không quá số ½ Q" + g, kq.PB < pvt + 1.2 * ma + 2.2 / 100 + 0.01 && kq.PB > pvt, kq.PB + "");
             k.Dung("chỉ họng: PB = PB_VT, không có số sprinkler" + g, kq.PB == kq.PBVt && double.IsNaN(kq.PBSp) && kq.Qct == 0 && kq.N == 0 && kq.DauChuDao < 0, kq.PB + " / " + kq.PBVt);
-            k.So("chỉ họng: Qbom = QVT" + g, kq.Qbom, 5.2, 1e-12); k.So("chỉ họng: bể 1 h (H.2.9)" + g, kq.WBe, 5.2 * 3.6, 1e-12); k.So("chỉ họng: áp tại van = PVT" + g, kq.ApHong, pvt, 1e-12);
+            k.So("chỉ họng: Qbom = QVT" + g, kq.Qbom, 5.2, 1e-12); k.So("chỉ họng: bể 1 h (H.2.9)" + g, kq.WBe, 5.2 * 3.6, 1e-12); k.So("chỉ họng: áp tại van = PVT + phần bơm chọn dư" + g, kq.ApHong, pvt + kq.HTinhMax - kq.PB, 1e-12);
             double qMax = 0; foreach (KqDoan d in kq.Doan) qMax = Math.Max(qMax, d.Q);
             k.Dung("chỉ họng: bảng đoạn đủ đường tủ → bơm" + g, kq.Doan.Count == (vong ? 7 : 4) && Math.Abs(qMax - 5.2) < 1e-9 && kq.Doan.TrueForAll(delegate(KqDoan d) { return d.Nhan != ""; }), kq.Doan.Count + " đoạn, Q " + qMax);
             // cùng mạch họng đó đặt cạnh một mạng sprinkler, khai mạch riêng: PB_VT phải trùng
@@ -179,6 +179,37 @@ public class Thu10_VungThat
                 if (ca == 1) k.Dung("nguồn thứ hai: cạnh ảo không vào bảng đoạn, không vượt vận tốc" + g, kq.Loi.Count == 0 && !kq.Doan.Exists(delegate(KqDoan d) { return d.Doan == ao.Id; }) && kq.VMax < 20 && !Co(kq.CanhBao, "DN1"), Loi(kq) + " v " + kq.VMax);
             }
             k.Dung("nguồn thứ hai: PB thấp hơn một nguồn" + g, pb[1] > 0 && pb[1] < pb[0], pb[1] + " / " + pb[0]); k.So("nguồn thứ hai: như ống góp thật rất to" + g, pb[1], pb[2], 1e-4);
+        }
+    }
+
+    // áp so với ngưỡng theo cột áp bơm chọn, không theo PB vừa đủ; Q thêm của họng đi qua ống chung về bơm
+    static void BomChonDu(ThuKiem k)
+    {
+        foreach (bool rieng in new bool[] { false, true })
+        {
+            string g = rieng ? " (họng riêng)" : " (chung)"; KetQuaMang[] r = new KetQuaMang[3]; DauVaoMang dv = null; double zTu = 0;
+            for (int i = 0; i < 3; i++)      // 0: H tự làm tròn · 1: H = 85 m · 2: H thấp hơn cần
+            {
+                M b = HaiPhia(); int c = b.Nut(16, -1, 1.2, LoaiNut.Hong), a = b.m.Nut.FindIndex(delegate(NutMang n) { return n.X == 16 && n.Y == 0; }); b.Ong(a, c, 50); zTu = 1.2;
+                dv = Dv(60, 5); dv.Hong = Hong(rieng); dv.ViTriBdk = "nguon"; dv.ZBom = -2; dv.ZNuoc = -3; if (i > 0) dv.HBomChon = i == 1 ? 85 : 5; r[i] = GiaiMang.Giai(b.m, dv);
+            }
+            if (!k.Dung("bơm chọn dư: giải được" + g, r[0].Loi.Count + r[1].Loi.Count + r[2].Loi.Count == 0, Loi(r[0]))) continue;
+            k.So("bơm chọn dư: H tự làm tròn lên bội 5 m" + g, r[0].HTinhMax, 0.05 * Math.Ceiling(r[0].PB / 0.05 - 1e-6), 1e-12); k.So("bơm chọn dư: H người dùng chọn" + g, r[1].HTinhMax, 0.85, 1e-12); k.So("bơm chọn dư: H thiếu thì theo PB" + g, r[2].HTinhMax, r[2].PB, 1e-12);
+            k.So("bơm chọn dư: áp lớn nhất tại tủ" + g, r[1].ApTuMax, 0.85 - 0.01 - (zTu + 2) / 100, 1e-12); k.So("bơm chọn dư: áp lớn nhất tại đầu phun" + g, r[1].ApDauMax, 0.85 - 0.01 - 0.02, 1e-12);
+            k.Dung("bơm chọn dư: 0,85 MPa thì tủ phải vào danh sách cần giảm áp" + g, r[1].DsTuVuot.Count == 1, r[1].DsTuVuot.Count + "");
+            k.So("bơm chọn dư: áp tại van tủ tăng đúng phần dư" + g, r[1].ApHong - r[2].ApHong, 0.85 - r[2].PB, 1e-12);
+            // không có đường ống về bơm: áp ở nguồn = áp sau bơm trừ cục bộ và chênh cao
+            k.So("bơm chọn dư: áp ở bộ điều khiển đặt tại nguồn" + g, r[1].ApBoDieuKhien, r[1].PNguon + 0.85 - (rieng ? r[1].PBSp : r[1].PB), 1e-12);
+            k.Dung("bơm chọn dư: PB, bảng NÚT không đổi" + g, r[1].PB == r[2].PB && r[1].Nut.Count == r[2].Nut.Count && r[1].Nut.TrueForAll(delegate(KqNut n) { return n.P == r[2].Nut.Find(delegate(KqNut x) { return x.Nhan == n.Nhan; }).P; }));
+
+            double[] pb = new double[2]; double q = 0;
+            for (int i = 0; i < 2; i++)
+            {
+                M b = HaiPhia(); DauVaoMang dt = Dv(60, 5); dt.Hong = Hong(rieng); dt.Hong.QThem = 5 * i; dt.VeBom.Add(new DoanVeBom { Dn = 100, L = 30, CaQ = true }); dt.VeBom.Add(new DoanVeBom { Dn = 100, L = 30 });
+                KetQuaMang kq = GiaiMang.Giai(b.m, dt); pb[i] = kq.PB; q = kq.Qct + 5.2; List<KqDoan> vb = kq.Doan.FindAll(delegate(KqDoan d) { return d.VeBom; });
+                k.Dung("Q thêm của họng: chỉ vào ống cả Q" + g, kq.Loi.Count == 0 && Math.Abs(vb[0].Q - q - 5 * i) < 1e-9 && Math.Abs(vb[1].Q - (rieng ? q - 5.2 : q)) < 1e-9, Loi(kq) + " " + vb[0].Q + " " + vb[1].Q);
+            }
+            k.So("Q thêm của họng: PB tăng đúng phần ma sát của ống cả Q" + g, pb[1] - pb[0], 1.2 * A(100, 30) * ((q + 5) * (q + 5) - q * q), 1e-9);
         }
     }
 

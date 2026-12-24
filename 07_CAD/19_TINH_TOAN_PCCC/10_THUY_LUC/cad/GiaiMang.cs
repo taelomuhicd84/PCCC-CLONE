@@ -176,7 +176,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (chon.Loi.Count > 0) return chon;
                 chon.Nhom = dv.Nhom; chon.VungChuaThu = chuaThu;
                 if (chon.CachGiai == "b212" || rcNua) DoiChieuMang(chon);
-                GhiDnTu(chon); ApLonNhat(chon); BaoNghen(chon);
+                GhiDnTu(chon); TheoBomChon(chon); ApLonNhat(chon); BaoNghen(chon);
                 foreach (string s in dv.CanhBaoVao) chon.CanhBao.Add(s);
                 foreach (string s in canhBao) if (!chon.CanhBao.Contains(s)) chon.CanhBao.Add(s);
                 // nhãn lên m cho phương án được chọn
@@ -2091,14 +2091,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (o.Loi != "") { kq.Loi.Add(o.Loi); return; }
                     if (o.Cb != "") Bao(o.Cb);
                     bool gop = vb.CaQ || vb.Hut, haiMach = gop && machRieng;      // ống góp sát bơm, ống hút mang nước của MỌI mạch cùng bơm: sprinkler, họng riêng, ngoài nhà [KBT:24], [KBT:41]
-                    double qd = gop ? qNguon + (haiMach ? qvt : 0) + dv.QNgoai : dv.SoTruc == 1 ? qNguon : qNguon / 2;
+                    double qThem = gop && hg != null ? hg.QThem : 0;     // H.2.3: lấy ở họng khác, chưa có trong mạng tính nhưng vẫn qua ống chung
+                    double qd = gop ? qNguon + (haiMach ? qvt : 0) + qThem + dv.QNgoai : dv.SoTruc == 1 ? qNguon : qNguon / 2;
                     sumVb += o.a * qd * qd;
                     if (machRieng) { double qh = gop ? qd : dv.SoTruc == 1 ? qvt : qvt / 2; sumVbVt += o.a * qh * qh; rieng |= !gop; }
                     KqDoan k = new KqDoan();
                     k.Doan = -1; k.Nhan = "B" + (i + 1); k.Dn = vb.Dn; k.D = o.d; k.L = vb.L; k.Kt = o.Kt; k.A = o.A; k.Q = qd; k.V = VanToc(qd, o.d);
                     k.DeltaP = o.a * qd * qd; k.DeltaZ = 0; k.VeBom = true; k.Hut = vb.Hut;
                     k.CanCu = "TCVN 7336:2021 B.2.5; số trục cấp [KBT:24]";
-                    k.GhiChu = (haiMach ? "cả hai mạch: Q_CT + QVT" : gop || dv.SoTruc == 1 ? "cả Q" : "½ Q (2 trục)") + (gop && dv.QNgoai > 0 ? " + Q ngoài nhà" : "") + (vb.Hut ? "; ống hút" : "");
+                    k.GhiChu = (haiMach ? "cả hai mạch: Q_CT + QVT" : gop || dv.SoTruc == 1 ? "cả Q" : "½ Q (2 trục)") + (qThem > 0 ? " + Q thêm của họng (H.2.3)" : "") + (gop && dv.QNgoai > 0 ? " + Q ngoài nhà" : "") + (vb.Hut ? "; ống hút" : "");
                     kq.Doan.Add(k); veBom.Add(k);
                 }
                 if (dv.SoTruc == 2 && (kq.CachGiai == "b212" || (kq.CachGiai == "giai_mang" && kq.SoKhoiVong > 0)))
@@ -2195,10 +2196,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             const double NGHEN_MAT_AP = 0.1;     // quy ước plugin: các ống nhỏ cùng cỡ mất chưa tới 10 % PB thì không báo
 
-            // áp lớn nhất ở điểm làm việc (cận trên): P_max(e) = PB + PH − (z_e − ZBom)/100; duyệt cả mạng nên chỉ làm cho phương án được chọn
+            // áp đem so với ngưỡng cho phép phải theo cột áp bơm sẽ LẮP (làm tròn lên hoặc người dùng chọn), không theo PB vừa đủ; bảng NÚT, ĐOẠN vẫn theo PB
+            void TheoBomChon(KetQuaMang kq)
+            {
+                kq.HTinhMax = Math.Max(kq.PB, TrinhBayTl.ChonBom(kq, dv).H / TriSoTl.M_MPA);
+                // họng riêng quyết định PB thì áp ở nguồn đầu phun cũng cao hơn PNguon phần PB_VT − PB_SP
+                kq.ApBoDieuKhien += kq.HTinhMax - (dv.ViTriBdk == "nguon" && !double.IsNaN(kq.PBVt) && !double.IsNaN(kq.PBSp) ? kq.PBSp : kq.PB);
+                kq.ApHong += kq.HTinhMax - kq.PB;
+            }
+
+            // áp lớn nhất ở điểm làm việc (cận trên): P_max(e) = HTinhMax + PH − (z_e − ZBom)/100; duyệt cả mạng nên chỉ làm cho phương án được chọn
             void ApLonNhat(KetQuaMang kq)
             {
-                double goc = kq.PB + kq.PH + dv.ZBom / TriSoTl.M_MPA;
+                double goc = kq.HTinhMax + kq.PH + dv.ZBom / TriSoTl.M_MPA;
                 foreach (NutMang n in m.Nut)
                 {
                     if (n.Loai == LoaiNut.Hong && (hg == null ? noiSp[n.Id] : tuNoi.Contains(n.Id)))
