@@ -44,12 +44,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         static bool KhacXa(int a, int b) { a = ChuanDn(a); b = ChuanDn(b); return a > 0 && b > 0 && Lech(a, b) >= 2; }
 
+        // Ống đứng tự nối không có ký hiệu nào: MangOng.KyHieuDung ghi KHOA_TU_NOI + chỉ số tầng thay cho handle; DN sửa tay của nó vào DuLieuQuet.Chu, Loai = CHU_TU_NOI (PhienThuyLuc.ApDn)
+        internal const string KHOA_TU_NOI = "tự nối ", CHU_TU_NOI = "tu_noi";
+
         class NutT { public int Tang; public bool Bo; /* đầu hở đã dời sang nút khác */ public double X, Y, Z; public LoaiNut Loai; public double K = double.NaN, ZDau = double.NaN; public int Huong; public string Handle = "", NguonK = ""; }
         class DoanT
         {
             public int A, B, Tang, Dn; public string NguonDn = "", Khoa = "", NguonZ = "";
             public double Kt = double.NaN, LCung = double.NaN, LCo = double.NaN; public bool OngDung, NhanhHong, Song = true;
             public string Ky = ""; /* chữ ký nét; thiếu thì tên layer */ public int To = 1; /* bit tờ bản vẽ có ống này */
+            public int DnBv = -1; /* cỡ trên bản vẽ, chưa kể số sửa tay (gồm cỡ của ống trùng nó); 0 = chưa có cỡ; −1 = không phải ống quét được */ public bool KhongCo; /* chính nét này không ghi cỡ */
+            public bool Mau; /* mẩu tự nối chỗ vẽ hở, không phải ống trên bản vẽ */
             public DoanT Chep() { return (DoanT)MemberwiseClone(); }
         }
 
@@ -90,6 +95,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 GanChuDn();
                 LanDn();
                 LanKyVaThang();
+                if (quaGoc.Count > 0) Bao("Cỡ ống chính lan qua góc sang ống chỉ mang đầu phun, không có nhánh song song cùng kiểu nét nào ghi cỡ nhỏ hơn để so, tại " + Ke(quaGoc) + " — nếu đó là nhánh cuối thì ghi chữ DN hoặc nhập ở thẻ Đoạn ống.");
                 DnOngDung();
                 ChonNguon();
                 return XuatMang();
@@ -163,6 +169,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             static readonly MethodInfo CHEP = typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
             static T Ban<T>(T o) { return (T)CHEP.Invoke(o, null); }
             Dictionary<DoanTho, int> bitTo = new Dictionary<DoanTho, int>();
+            Dictionary<object, int> toGoc = new Dictionary<object, int>();   // tủ, chữ, ký hiệu ống đứng của tờ phụ ⇒ bit tờ
+            // bit tờ của tủ, chữ, đầu phun, ký hiệu; tờ chính là 1; 0 = không có tờ nào gộp, khỏi xét
+            int ToCua(object o) { int b; return toGoc.TryGetValue(o, out b) ? b : bitTo.Count > 0 ? 1 : 0; }
+            // tủ, ký hiệu ống đứng: tờ sprinkler hay giữ ký hiệu của hệ họng làm nền, nên ký hiệu ở tờ chính không nói được nó thuộc ống tờ nào (0 = lấy ống gần nhất)
+            int ToPhu(object o) { int b; return toGoc.TryGetValue(o, out b) ? b : 0; }
 
             // Tờ không có đầu phun, cùng cao sàn + cao tim ống với tờ khác ⇒ một tầng: mọi thứ chuyển sang tờ kia (bản chép, không sửa dữ liệu quét)
             void GopTo()
@@ -183,32 +194,34 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (nhan != null) ve[t.Chi] = nhan.Chi;
                 }
                 if (ve.Count == 0) return;
-                DuLieuQuet g = Ban(dq);
+                DuLieuQuet g = Ban(dq); Dictionary<int, int> soPhu = new Dictionary<int, int>();
                 foreach (KeyValuePair<int, int> kv in ve)
                 {
-                    int tu = kv.Key, toi = kv.Value, gop;
+                    int tu = kv.Key, toi = kv.Value, thu; List<string> gop;
+                    // đánh số riêng trong từng tầng gộp: lấy theo chỉ số tờ thì hai tờ cách nhau 16 trùng bit
+                    soPhu.TryGetValue(toi, out thu); soPhu[toi] = ++thu; int bit = 1 << Math.Min(thu, 30);
                     List<DoanTho> chinh = g.Doan.FindAll(d => d.Tang == toi), phu = g.Doan.FindAll(d => d.Tang == tu).ConvertAll(d => Ban(d));
                     foreach (DoanTho d in phu) d.Tang = toi;
-                    phu = GopOng(chinh, phu, 1 << (tu & 15), out gop);
+                    phu = GopOng(chinh, phu, bit, out gop);
                     List<DoanTho> ds = g.Doan.FindAll(d => d.Tang != tu); ds.AddRange(phu); g.Doan = ds;
-                    g.Hong = g.Hong.ConvertAll(h => { if (h.Tang != tu) return h; h = Ban(h); h.Tang = toi; return h; });
-                    g.Chu = g.Chu.ConvertAll(c => { if (c.Tang != tu) return c; c = Ban(c); c.Tang = toi; return c; });
+                    g.Hong = g.Hong.ConvertAll(h => { if (h.Tang != tu) return h; h = Ban(h); h.Tang = toi; toGoc[h] = bit; return h; });
+                    g.Chu = g.Chu.ConvertAll(c => { if (c.Tang != tu) return c; c = Ban(c); c.Tang = toi; toGoc[c] = bit; return c; });
                     List<OngDungTho> dung = g.OngDung.FindAll(o => o.Tang == toi);
                     g.OngDung = g.OngDung.FindAll(o => o.Tang != tu || !dung.Exists(p => HopTruc(o, p) && Kc(o.X, o.Y, p.X, p.Y) <= LECH_TO))
-                        .ConvertAll(o => { if (o.Tang != tu) return o; o = Ban(o); o.Tang = toi; return o; });
+                        .ConvertAll(o => { if (o.Tang != tu) return o; o = Ban(o); o.Tang = toi; toGoc[o] = bit; return o; });
                     Converter<double[], double[]> doi = p => { if (p == null || (int)p[2] != tu) return p; p = (double[])p.Clone(); p[2] = toi; return p; };
                     g.UngVienNguon = g.UngVienNguon.ConvertAll(doi); g.NguonThem = g.NguonThem.ConvertAll(doi); g.Nguon = doi(g.Nguon); g.NguonHong = doi(g.NguonHong);
                     TangQuet a = Tang(tu), b = Tang(toi);
-                    Bao("Tờ «" + a.Ten + "» cùng cao sàn " + SoVn.VietGon(a.CaoSan, 2) + " m, cùng cao tim ống với «" + b.Ten + "»: coi là một tầng" + (gop > 0 ? ", gộp " + gop + " cạnh ống vẽ lại" : "") +
+                    Bao("Tờ «" + a.Ten + "» cùng cao sàn " + SoVn.VietGon(a.CaoSan, 2) + " m, cùng cao tim ống với «" + b.Ten + "»: coi là một tầng" + (gop.Count > 0 ? ", gộp " + gop.Count + " cạnh ống vẽ lại tại " + Ke(gop) : "") +
                         " — nếu là hai tầng khác nhau thì sửa cao sàn ở thẻ Tầng.");
                 }
                 dq = g;
             }
 
             // Bỏ quãng ống tờ phụ trùng (song song, lệch ≤ LECH_TO) ống tờ chính; đầu các ống còn lại dời sang ống tờ chính để không mất chỗ nối
-            List<DoanTho> GopOng(List<DoanTho> chinh, List<DoanTho> phu, int bit, out int gop)
+            List<DoanTho> GopOng(List<DoanTho> chinh, List<DoanTho> phu, int bit, out List<string> gop)
             {
-                gop = 0;
+                gop = new List<string>();
                 List<DoanTho> giu = new List<DoanTho>();
                 List<KeyValuePair<DoanTho, List<double[]>>> trung = new List<KeyValuePair<DoanTho, List<double[]>>>();   // ống phụ + {a, b, chỉ số ống chính | −1 = quãng còn hở}
                 List<KeyValuePair<DoanTho, bool>> dau = new List<KeyValuePair<DoanTho, bool>>();                       // đầu ống phải dời (true = đầu 1)
@@ -232,9 +245,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         }
                     }
                     if (q.Count == 0) { giu.Add(p); dau.Add(new KeyValuePair<DoanTho, bool>(p, true)); dau.Add(new KeyValuePair<DoanTho, bool>(p, false)); continue; }
-                    gop++;
+                    gop.Add(Cho(p.Tang, 0.5 * (p.X1 + p.X2), 0.5 * (p.Y1 + p.Y2)));
                     q.Sort((x, y) => x[0].CompareTo(y[0]));
-                    foreach (double[] c in q) { int cu; if (!bitTo.TryGetValue(chinh[(int)c[2]], out cu)) cu = 1 << (chinh[(int)c[2]].Tang & 15); bitTo[chinh[(int)c[2]]] = cu | bit; }
+                    foreach (double[] c in q) { int cu; if (!bitTo.TryGetValue(chinh[(int)c[2]], out cu)) cu = 1; bitTo[chinh[(int)c[2]]] = cu | bit; }
                     double den = 0; List<double[]> ho = new List<double[]>();
                     foreach (double[] c in q) { if (c[0] - den > LECH_TO) ho.Add(new double[] { den, c[0], -1 }); den = Math.Max(den, c[1]); }
                     if (l - den > LECH_TO) ho.Add(new double[] { den, l, -1 });
@@ -354,13 +367,31 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (capDoan.TryGetValue(k, out cu) && doan[cu].Song)
                 {
                     // hai ống vẽ đè nhau: nước đi ống lớn
-                    string bo = d.Khoa; if (d.Dn > doan[cu].Dn && doan[cu].Dn > 0) { bo = doan[cu].Khoa; doan[cu] = d; }
-                    if (!chong.Contains(bo)) chong.Add(bo);
+                    DoanT o = doan[cu], bo = d;
+                    if (d.DnBv < 0 || o.DnBv < 0) { if (d.Dn > o.Dn && o.Dn > 0) { bo = o; doan[cu] = d; } }
+                    else
+                    {
+                        if (GiuHon(d, o)) { bo = o; doan[cu] = d; }
+                        DoanT giu = doan[cu]; giu.To |= bo.To;
+                        if (HonCo(bo, giu) > 0) { if (giu.NguonDn != "nhap") { giu.Dn = bo.Dn; giu.NguonDn = bo.NguonDn; } giu.DnBv = bo.DnBv; }
+                    }
+                    if (!chong.Contains(bo.Khoa)) chong.Add(bo.Khoa);
                     return -1;
                 }
                 doan.Add(d);
                 capDoan[k] = doan.Count - 1;
                 return doan.Count - 1;
+            }
+
+            static int Bac(string nguon) { return nguon == "nhap" ? 2 : nguon == "xdata" ? 1 : 0; }
+            // cỡ của BẢN VẼ trước, nguồn sau: số sửa tay nhỏ hơn không làm ống đang sửa thua ống trùng nó, nhánh nhỏ có XData không thắng ống chính nó đè lên
+            static int HonCo(DoanT a, DoanT b) { int s = a.DnBv.CompareTo(b.DnBv); return s != 0 ? s : Bac(a.NguonDn).CompareTo(Bac(b.NguonDn)); }
+            // giữ nét a hơn b: nét chưa có cỡ trước (thường là ống chính chờ chữ DN; nó nhận cỡ của nét kia nên chữ vẫn sửa lại được), rồi nét lớn; như nhau thì theo chữ ký, khoá, không theo thứ tự vẽ
+            static bool GiuHon(DoanT a, DoanT b)
+            {
+                if (a.KhongCo != b.KhongCo) return a.KhongCo;
+                int s = a.KhongCo ? (a.NguonDn == "nhap").CompareTo(b.NguonDn == "nhap") : HonCo(a, b); if (s == 0) s = string.CompareOrdinal(b.Ky, a.Ky); if (s == 0) s = string.CompareOrdinal(b.Khoa, a.Khoa);
+                return s > 0;
             }
 
             void NapDoan()
@@ -378,8 +409,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     DoanT s = new DoanT();
                     s.A = LayNut(d.Tang, d.X1, d.Y1, z1); s.B = LayNut(d.Tang, d.X2, d.Y2, z2);
                     s.Tang = d.Tang; s.Dn = ChuanDn(d.Dn); s.NguonDn = s.Dn > 0 ? d.NguonDn : ""; s.Khoa = d.Khoa; s.NguonZ = d.NguonZ;
+                    s.DnBv = ChuanDn(d.DnGoc >= 0 ? d.DnGoc : d.Dn); s.KhongCo = s.DnBv == 0;
                     s.Kt = d.KtGhiDe; s.LCung = d.LCung; s.Ky = string.IsNullOrEmpty(d.Ky) ? d.Layer ?? "" : d.Ky;
-                    if (!bitTo.TryGetValue(d, out s.To)) s.To = 1 << (d.Tang & 15);
+                    if (!bitTo.TryGetValue(d, out s.To)) s.To = 1;
                     ThemDoan(s);
                 }
             }
@@ -555,8 +587,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return x1 < x0 - TriSoTl.HOA || (x1 <= x0 + TriSoTl.HOA && y1 < y0 - TriSoTl.HOA);
             }
 
-            // trả nút gần nhất (≤ r, khoảng cách bằng) đã gắn vào mạng; tách đoạn nếu cần; −1 nếu không có. chiXem: chỉ đo, không tách
-            int GanVao(int tang, double x, double y, double r, bool chiXem, out double kc)
+            // như GanVao, ống của tờ mình trước; tờ mình không có ống trong tầm mới lấy ống tờ gộp chung
+            int GanVaoTo(int tang, double x, double y, double r, int to, out double kc)
+            {
+                int i = GanVao(tang, x, y, r, false, out kc, to);
+                return i >= 0 || to == 0 ? i : GanVao(tang, x, y, r, false, out kc);
+            }
+
+            // trả nút gần nhất (≤ r, khoảng cách bằng) đã gắn vào mạng; tách đoạn nếu cần; −1 nếu không có. chiXem: chỉ đo, không tách; to ≠ 0: chỉ ống của tờ đó
+            int GanVao(int tang, double x, double y, double r, bool chiXem, out double kc, int to = 0)
             {
                 kc = double.MaxValue;
                 int nTot = -1, sTot = -1; double tTot = 0, xTot = 0, yTot = 0;
@@ -569,14 +608,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             foreach (int i in ds)
                             {
                                 DoanT s = doan[i];
-                                if (!s.Song || s.Tang != tang) continue;
+                                if (!s.Song || s.Tang != tang || (to != 0 && (s.To & to) == 0)) continue;
                                 NutT a = nut[s.A], b = nut[s.B];
                                 double rx = b.X - a.X, ry = b.Y - a.Y, l2 = rx * rx + ry * ry;
                                 double t = l2 > 0 ? Math.Max(0, Math.Min(1, ((x - a.X) * rx + (y - a.Y) * ry) / l2)) : 0;
                                 double cx = a.X + t * rx, cy = a.Y + t * ry, d = Math.Sqrt(Sq(cx - x) + Sq(cy - y));
                                 if (GanHon(d, cx, cy, kc, xTot, yTot)) { kc = d; xTot = cx; yTot = cy; sTot = i; tTot = t; nTot = -1; }
                             }
-                        if (luoiNut.TryGetValue(Khoa(tang, gx, gy), out ds))
+                        if (to == 0 && luoiNut.TryGetValue(Khoa(tang, gx, gy), out ds))
                             foreach (int ni in ds)
                             {
                                 NutT n = nut[ni];
@@ -605,20 +644,42 @@ namespace TKPCCC.TinhToan.ThuyLuc
             const double HO_DAU = 0.3, HO_VAN = 0.5, HO_THAN = 0.2, HO_NGANG = 0.05;   // m: tới tâm đầu phun, qua van, tới thân ống kia; lệch ngang
 
             // chỗ (x, y) trên mạng (tách ống nếu cần) hoặc nút mới
-            int NutTaiCho(int tang, double x, double y, double z)
+            int NutTaiCho(int tang, double x, double y, double z, int to)
             {
-                double kc; int j = GanVao(tang, x, y, dsNut, false, out kc);
+                double kc; int j = GanVao(tang, x, y, dsNut, false, out kc, to);
                 return j >= 0 && Math.Abs(nut[j].Z - z) <= Math.Max(0.1, dsNut) ? j : TaoNut(tang, x, y, z);
             }
 
-            // dời đầu ống hở i tới nút j; mẩu cụt i–j thì bỏ
+            // các đoạn còn sống tại nút i (nới 1e-6 m vì nút nằm đúng mép ô lưới)
+            List<int> OngTai(int i)
+            {
+                NutT n = nut[i]; List<int> ds; SortedSet<int> kq = new SortedSet<int>();
+                foreach (double dx in new double[] { -1e-6, 1e-6 })
+                    foreach (double dy in new double[] { -1e-6, 1e-6 })
+                        if (luoiDoan.TryGetValue(Khoa(n.Tang, (long)Math.Floor(n.X + dx), (long)Math.Floor(n.Y + dy)), out ds))
+                            foreach (int k in ds) if (doan[k].Song && (doan[k].A == i || doan[k].B == i)) kq.Add(k);
+                return new List<int>(kq);
+            }
+
+            // ống tại nút i đi thẳng tiếp sang j nhất
+            DoanT OngThang(List<int> ds, int i, int j)
+            {
+                NutT n = nut[i], g = nut[j]; DoanT tot = null; double cTot = 0;
+                foreach (int k in ds)
+                {
+                    NutT a = nut[doan[k].A == i ? doan[k].B : doan[k].A]; double c = ((n.X - a.X) * (g.X - n.X) + (n.Y - a.Y) * (g.Y - n.Y)) / Math.Max(1e-9, Kc(n.X, n.Y, a.X, a.Y));
+                    if (tot == null || c > cTot + 1e-9) { tot = doan[k]; cTot = c; }
+                }
+                return tot;
+            }
+
+            // dời đầu ống hở i tới nút j; mẩu cụt i–j thì bỏ. Nút i đã có ống khác bám vào thì thêm mẩu ống i–j: dời một ống sẽ bỏ rơi ống kia
             bool NoiVe(int i, int j)
             {
-                NutT n = nut[i]; List<int> ds;
-                if (i == j || !luoiDoan.TryGetValue(Khoa(n.Tang, (long)Math.Floor(n.X), (long)Math.Floor(n.Y)), out ds)) return false;
-                int k = ds.FindIndex(x => doan[x].Song && (doan[x].A == i || doan[x].B == i));
-                if (k < 0) return false;
-                DoanT s = doan[ds[k]], c = s.Chep();
+                if (i == j) return false;
+                List<int> ds = OngTai(i); if (ds.Count == 0) return false;
+                if (ds.Count > 1) { ThemMau(OngThang(ds, i, j), i, j); return true; }
+                NutT n = nut[i]; DoanT s = doan[ds[0]], c = s.Chep();
                 s.Song = false; capDoan.Remove((long)Math.Min(s.A, s.B) * 10000000L + Math.Max(s.A, s.B)); n.Bo = true;
                 if (c.A == i) c.A = j; else c.B = j;
                 if (c.A == c.B) return true;
@@ -627,16 +688,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return true;
             }
 
+            void ThemMau(DoanT mau, int i, int j)
+            {
+                DoanT c = mau.Chep(); c.A = i; c.B = j; c.LCung = double.NaN; c.Mau = true;
+                int id = ThemDoan(c); if (id >= 0) DangKyDoan(luoiDoan, id, 0);
+            }
+
             void NoiHo()
             {
                 List<int>[] ke = KeNut(); double dzMax = Math.Max(0.1, dsNut);
-                List<int> ho = new List<int>(); Dictionary<int, double[]> huong = new Dictionary<int, double[]>(); Dictionary<int, string> ky = new Dictionary<int, string>();
+                List<int> ho = new List<int>(); Dictionary<int, double[]> huong = new Dictionary<int, double[]>(); Dictionary<int, DoanT> ong = new Dictionary<int, DoanT>();
                 for (int i = 0; i < nut.Count; i++)
                 {
                     if (ke[i].Count != 1) continue;
                     DoanT s = doan[ke[i][0]]; NutT a = nut[s.A == i ? s.B : s.A], n = nut[i]; double l = Kc(a.X, a.Y, n.X, n.Y);
                     if (l < 1e-9 || !double.IsNaN(s.LCung)) continue;
-                    ho.Add(i); huong[i] = new double[] { (n.X - a.X) / l, (n.Y - a.Y) / l }; ky[i] = s.Ky;
+                    ho.Add(i); huong[i] = new double[] { (n.X - a.X) / l, (n.Y - a.Y) / l }; ong[i] = s;
                 }
                 // ống cắt ở mép ký hiệu đầu phun ⇒ kéo tới tâm (hai nửa hai bên ký hiệu nối lại). shortcut: duyệt đầu hở × đầu phun, lưới ô khi bản vẽ quá ~10 000 đầu
                 List<string> keo = new List<string>(), noi = new List<string>(); HashSet<int> coDau = new HashSet<int>();
@@ -646,12 +713,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (DauTho d in dq.Dau)
                     {
                         double dx = d.X - n.X, dy = d.Y - n.Y;
-                        if (d.Tang != n.Tang || Math.Abs(dx) > dv.DsDau || Math.Abs(dy) > dv.DsDau) continue;
+                        if (d.Tang != n.Tang || Kc(d.X, d.Y, n.X, n.Y) > dv.DsDau + HO_NGANG) continue;
                         coDau.Add(i);
                         double doc = dx * u[0] + dy * u[1];
                         if (doc > 1e-6 && doc <= dTot && Math.Abs(dx * u[1] - dy * u[0]) <= HO_NGANG) { dTot = doc; tot = d; }
                     }
-                    if (tot != null && NoiVe(i, NutTaiCho(n.Tang, tot.X, tot.Y, n.Z)) && dTot > dsNut) keo.Add(Cho(n));
+                    if (tot != null && NoiVe(i, NutTaiCho(n.Tang, tot.X, tot.Y, n.Z, ong[i].To)) && dTot > dsNut) keo.Add(Cho(n));
                 }
                 // ống cắt ở mép ký hiệu ống đứng ⇒ tâm trục
                 foreach (OngDungTho o in dq.OngDung)
@@ -659,25 +726,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         NutT n = nut[i];
                         if (n.Bo || !(o.R > 0) || n.Tang != o.Tang || Kc(n.X, n.Y, o.X, o.Y) > Math.Min(o.R, HO_DAU) + dsNut) continue;
-                        NoiVe(i, NutTaiCho(n.Tang, o.X, o.Y, n.Z)); coDau.Add(i);
+                        NoiVe(i, NutTaiCho(n.Tang, o.X, o.Y, n.Z, ong[i].To)); coDau.Add(i);
                     }
                 ho.RemoveAll(i => nut[i].Bo || coDau.Contains(i));
-                // đầu ống dừng ngay trước thân ống kia
+                // đầu ống dừng ngay trước thân ống kia (cùng tờ, như TachGiao: ống họng dừng cạnh nhánh sprinkler của tờ kia là hai ống khác nhau)
+                List<string> khacTo = new List<string>();
                 foreach (int i in ho)
                 {
-                    NutT n = nut[i]; double[] u = huong[i]; double tTot = HO_THAN + 1e-9;
+                    NutT n = nut[i]; double[] u = huong[i]; double tTot = HO_THAN + 1e-9; bool kia = false;
                     HashSet<int> gan = new HashSet<int>(); List<int> ds;
-                    foreach (double t in new double[] { 0, 0.5 * HO_THAN, HO_THAN })
-                        if (luoiDoan.TryGetValue(Khoa(n.Tang, (long)Math.Floor(n.X + t * u[0]), (long)Math.Floor(n.Y + t * u[1])), out ds)) gan.UnionWith(ds);
+                    NutT toi = new NutT(); toi.X = n.X + HO_THAN * u[0]; toi.Y = n.Y + HO_THAN * u[1];
+                    DuyetO(n, toi, 1e-6, delegate(long x, long y) { if (luoiDoan.TryGetValue(Khoa(n.Tang, x, y), out ds)) gan.UnionWith(ds); });     // mọi ô trên đường kéo, kể cả góc ô chỉ lướt qua
                     foreach (int k in gan)
                     {
                         DoanT s = doan[k]; if (!s.Song || s.A == i || s.B == i) continue;
                         NutT a = nut[s.A], b = nut[s.B]; double sx = b.X - a.X, sy = b.Y - a.Y, l = Math.Sqrt(sx * sx + sy * sy), den = u[0] * sy - u[1] * sx;
                         if (l < 1e-9 || Math.Abs(den) < 0.3 * l) continue;
                         double t = ((a.X - n.X) * sy - (a.Y - n.Y) * sx) / den, w = ((a.X - n.X) * u[1] - (a.Y - n.Y) * u[0]) / den;
-                        if (t > 0 && t < tTot && w * l >= -dsNut && (w - 1) * l <= dsNut && Math.Abs(a.Z + Math.Max(0, Math.Min(1, w)) * (b.Z - a.Z) - n.Z) <= dzMax) tTot = t;
+                        if (t > 0 && t < tTot && w * l >= -dsNut && (w - 1) * l <= dsNut && Math.Abs(a.Z + Math.Max(0, Math.Min(1, w)) * (b.Z - a.Z) - n.Z) <= dzMax) { if ((s.To & ong[i].To) != 0) tTot = t; else kia = true; }
                     }
-                    if (tTot <= HO_THAN && NoiVe(i, NutTaiCho(n.Tang, n.X + tTot * u[0], n.Y + tTot * u[1], n.Z))) noi.Add(Cho(n));
+                    if (tTot <= HO_THAN && NoiVe(i, NutTaiCho(n.Tang, n.X + tTot * u[0], n.Y + tTot * u[1], n.Z, ong[i].To))) noi.Add(Cho(n));
+                    else if (kia && TuGan(n) == null) khacTo.Add(Cho(n));     // ống hết tại tủ của nó thì không phải vẽ hụt
                 }
                 // hai đầu hở đối nhau, thẳng hàng, cùng chữ ký: nét ngắt tại van / công tắc dòng chảy
                 List<double[]> cap = new List<double[]>();
@@ -685,18 +754,34 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     for (int q = p + 1; q < ho.Count; q++)
                     {
                         NutT a = nut[ho[p]], b = nut[ho[q]]; double dx = b.X - a.X, dy = b.Y - a.Y, d = Math.Sqrt(dx * dx + dy * dy);
-                        if (a.Bo || b.Bo || a.Tang != b.Tang || d > HO_VAN || Math.Abs(a.Z - b.Z) > dzMax || ky[ho[p]] != ky[ho[q]]) continue;
+                        if (a.Bo || b.Bo || a.Tang != b.Tang || d > HO_VAN || Math.Abs(a.Z - b.Z) > dzMax || ong[ho[p]].Ky != ong[ho[q]].Ky) continue;
                         double[] u = huong[ho[p]], v = huong[ho[q]];
                         if (u[0] * v[0] + u[1] * v[1] > -0.99 || dx * u[0] + dy * u[1] <= 0 || Math.Abs(dx * u[1] - dy * u[0]) > HO_NGANG) continue;
+                        HongTho ta = TuGan(a), tb = TuGan(b); if (ta != null && tb != null && ta != tb) continue;     // hai tủ lưng đối lưng, mỗi tủ một ống cấp; ống cắt hai bên ký hiệu của một tủ thì vẫn nối
+                        if ((ong[ho[p]].To & ong[ho[q]].To) == 0) { if (ta == null && tb == null) khacTo.Add(Cho(a)); continue; }
                         cap.Add(new double[] { d, ho[p], ho[q] });
                     }
                 cap.Sort((p, q) => p[0].CompareTo(q[0])); HashSet<int> daNoi = new HashSet<int>();
                 foreach (double[] c in cap)
-                    if (!nut[(int)c[1]].Bo && !nut[(int)c[2]].Bo && !daNoi.Contains((int)c[2]) && !daNoi.Contains((int)c[1]) && NoiVe((int)c[1], (int)c[2])) { daNoi.Add((int)c[2]); noi.Add(Cho(nut[(int)c[1]])); }
+                {
+                    int p = (int)c[1], q = (int)c[2]; if (nut[p].Bo || nut[q].Bo || daNoi.Contains(p) || daNoi.Contains(q)) continue;
+                    // thêm mẩu ống, không dời đầu nào: nhánh vừa nối vào đầu hở còn nguyên, và nút không đổi chỗ theo ống nào vẽ trước
+                    DoanT a = OngThang(OngTai(p), p, q), b = OngThang(OngTai(q), q, p); if (a == null || b == null) continue;
+                    ThemMau(GiuHon(a, b) ? a : b, p, q); daNoi.Add(p); daNoi.Add(q); noi.Add(Cho(nut[p]));
+                }
+                if (khacTo.Count > 0) Bao(khacTo.Count + " đầu ống dừng ngay trước ống của tờ khác: không tự nối vì có thể là hai hệ ống riêng, tại " + Ke(khacTo) + " — nếu nước đi từ ống kia sang thì vẽ đầu ống chạm vào ống đó.");
                 if (keo.Count > 0) Bao(keo.Count + " đầu ống vẽ dừng ở mép ký hiệu đầu phun: đã kéo tới tâm đầu, tại " + Ke(keo) + ".");
                 if (noi.Count > 0) Bao("Tự nối " + noi.Count + " chỗ ống vẽ hở (ngắt ≤ " + SoVn.VietGon(HO_VAN, 1) + " m tại van, hụt ≤ " + SoVn.VietGon(HO_THAN, 1) + " m trước ống kia): " + Ke(noi) + " — không đúng thì sửa nét trên bản vẽ.");
             }
-            string Cho(NutT n) { return "(" + SoVn.VietGon(n.X, 2) + "; " + SoVn.VietGon(n.Y, 2) + (dq.Tang.Count > 1 ? " " + Tang(n.Tang).Ten : "") + ")"; }
+            HongTho TuGan(NutT n)
+            {
+                HongTho tot = null; double d = HO_DAU + TriSoTl.HOA;
+                foreach (HongTho h in dq.Hong) if (h.Tang == n.Tang && Kc(h.X, h.Y, n.X, n.Y) < d) { d = Kc(h.X, h.Y, n.X, n.Y); tot = h; }
+                return tot;
+            }
+            string Cho(NutT n) { return Cho(n.Tang, n.X, n.Y); }
+            string Cho(DoanT s) { return Cho(s.Tang, 0.5 * (nut[s.A].X + nut[s.B].X), 0.5 * (nut[s.A].Y + nut[s.B].Y)); }
+            string Cho(int tang, double x, double y) { return "(" + SoVn.VietGon(x, 2) + "; " + SoVn.VietGon(y, 2) + (dq.Tang.Count > 1 ? " " + Tang(tang).Ten : "") + ")"; }
             static string Ke(List<string> ds) { return string.Join(", ", ds.GetRange(0, Math.Min(6, ds.Count)).ToArray()) + (ds.Count > 6 ? ", …" : ""); }
 
             // ---------- bước 4: đầu phun ----------
@@ -706,7 +791,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (DauTho d in dq.Dau)
                 {
                     double kc;
-                    int ni = GanVao(d.Tang, d.X, d.Y, dv.DsDau, false, out kc);
+                    int ni = GanVaoTo(d.Tang, d.X, d.Y, dv.DsDau, ToCua(d), out kc);
                     if (ni < 0) { m.DauLe.Add(d.Handle); soLe++; continue; }
                     NutT n = nut[ni];
                     if (n.Loai == LoaiNut.DauPhun) { Bao("Hai đầu phun trùng chỗ: bỏ đầu " + d.Handle + " (giữ " + n.Handle + ")."); continue; }
@@ -730,7 +815,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (HongTho h in dq.Hong)
                 {
                     double kc;
-                    int ni = GanVao(h.Tang, h.X, h.Y, dv.DsHong, false, out kc);
+                    int ni = GanVaoTo(h.Tang, h.X, h.Y, dv.DsHong, ToPhu(h), out kc);
                     if (ni < 0) { Bao("Tủ họng " + h.Handle + " không chạm ống (cách > " + SoVn.VietGon(dv.DsHong, 2) + " m): bỏ qua."); continue; }
                     TangQuet t = Tang(h.Tang);
                     int nh = TaoNut(h.Tang, h.X, h.Y, t.CaoSan + (dv.Hong != null ? dv.Hong.CaoVan : CaoVanMacDinh()));
@@ -788,7 +873,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         OngDungTho o = dq.OngDung[i];
                         double kc;
-                        int ni = GanVao(o.Tang, o.X, o.Y, dv.DsDau, false, out kc);
+                        int ni = GanVaoTo(o.Tang, o.X, o.Y, dv.DsDau, ToPhu(o), out kc);
                         // ống sát đó là của ký hiệu khác gần hơn (trục xả cạnh trục cấp) ⇒ ký hiệu này không chạm ống
                         if (ni >= 0 && dq.OngDung.Exists(p => p != o && p.Tang == o.Tang && Kc(p.X, p.Y, nut[ni].X, nut[ni].Y) < Kc(o.X, o.Y, nut[ni].X, nut[ni].Y) - TriSoTl.HOA)) ni = -1;
                         if (ni >= 0) soCham++;
@@ -837,8 +922,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     for (int i = 0; dn == 0 && i < tr.KyHieu.Count; i++)
                     {
                         OngDungTho o = tr.KyHieu[i];
-                        ChuTho c = dq.Chu.Find(x => x.Loai == "dn" && x.Tang == o.Tang && !chuCuaOng.Contains(x) && Kc(x.X, x.Y, o.X, o.Y) <= 1.0 && DocDn(x.Chu) > 0);
-                        if (c != null) { dn = DocDn(c.Chu); nguon = "chu"; }
+                        double gan = double.MaxValue;
+                        foreach (ChuTho x in dq.Chu)
+                        {
+                            double d = Kc(x.X, x.Y, o.X, o.Y); int v = x.Loai == "dn" && x.Tang == o.Tang && !chuCuaOng.Contains(x) && d <= 1.0 ? DocDn(x.Chu) : 0;
+                            if (v == 0 || dq.OngDung.Exists(p => p != o && p.Tang == o.Tang && Kc(x.X, x.Y, p.X, p.Y) < d - TriSoTl.HOA)) continue;     // chữ của trục khác gần nó hơn
+                            if (d < gan - TriSoTl.HOA || (d <= gan + TriSoTl.HOA && v < dn)) { gan = d; dn = v; nguon = "chu"; }
+                        }
                     }
                     if (dn == 0)
                     {
@@ -939,21 +1029,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // ---------- bước 7–8: chữ DN, lan DN ----------
             HashSet<ChuTho> chuCuaOng = new HashSet<ChuTho>();
             static bool CoDinh(DoanT s) { return s.Dn > 0 && (s.NguonDn == "xdata" || s.NguonDn == "nhap" || s.NguonDn == "chu"); }
-            // m, quy ước plugin: chữ cách ống tới CHU_XA vẫn nhận khi chỉ có một ống hợp hướng, hợp cỡ quanh nó; tới CHU_KHOP khi khớp đúng cỡ layer của ống
-            const double CHU_XA = 0.95, CHU_KHOP = 1.5, PHAT_CAP = 0.3;      // PHAT_CAP: mỗi cấp cỡ lệch layer (chưa biết cỡ, không song song: một cấp) coi như xa thêm 0,3 m
+            // m, quy ước plugin: chữ cách ống tới chuXa vẫn nhận khi chỉ có một ống hợp hướng, hợp cỡ quanh nó; tới chuKhop khi khớp đúng cỡ layer của ống. Hai số ứng với
+            // TL_DS_CHU_DN mặc định 0,6 m và đổi theo ô đó; chặn ở CHU_TRAN vì ô nhận tới 2 000 m, lưới quanh mỗi chữ sẽ thành hàng triệu ô
+            const double DS_CHU = 0.6, CHU_XA = 0.95, CHU_KHOP = 1.5, CHU_TRAN = 5, PHAT_CAP = 0.3;      // PHAT_CAP: mỗi cấp cỡ lệch layer (chưa biết cỡ, không song song: một cấp) coi như xa thêm 0,3 m
 
             // Chữ DN ⇒ ống song song gần nhất, lệch cấp cỡ với layer thì kém ưu tiên; chữ khớp đúng cỡ layer của ống không song song sát đó là chữ của ống ấy.
             // Rồi lan theo dãy ống cùng chữ ký. Chữ thắng layer; riêng chữ lẻ khác layer ≥ 2 cấp mà không chữ nào khác cùng dãy đồng ý (hoặc chữ hợp layer nhiều hơn) thì giữ layer.
             void GanChuDn()
             {
                 Dictionary<int, List<double[]>> chu = new Dictionary<int, List<double[]>>();   // đoạn ⇒ {DN, cách ống, x, y}
+                double chuXa = Math.Min(CHU_TRAN, CHU_XA * (dv.DsChuDn / DS_CHU)), chuKhop = Math.Min(CHU_TRAN, CHU_KHOP * (dv.DsChuDn / DS_CHU)); List<string> giua = new List<string>();
                 foreach (ChuTho c in dq.Chu)
                 {
                     int v = c.Loai == "dn" ? DocDn(c.Chu) : 0;
                     if (v <= 0) continue;
-                    List<double[]> uv = new List<double[]>(); HashSet<int> da = new HashSet<int>();      // {điểm phạt, cách, đoạn, lệch ngang có dấu, 1 = song song}
-                    for (long gx = (long)Math.Floor(c.X - CHU_KHOP); gx <= (long)Math.Floor(c.X + CHU_KHOP); gx++)
-                        for (long gy = (long)Math.Floor(c.Y - CHU_KHOP); gy <= (long)Math.Floor(c.Y + CHU_KHOP); gy++)
+                    List<double[]> uv = new List<double[]>(); HashSet<int> da = new HashSet<int>();      // {điểm phạt, cách, đoạn, lệch ngang có dấu theo chiều đoạn, 1 = song song, hướng x, hướng y, dài}
+                    for (long gx = (long)Math.Floor(c.X - chuKhop); gx <= (long)Math.Floor(c.X + chuKhop); gx++)
+                        for (long gy = (long)Math.Floor(c.Y - chuKhop); gy <= (long)Math.Floor(c.Y + chuKhop); gy++)
                         {
                             List<int> ds;
                             if (!luoiDoan.TryGetValue(Khoa(c.Tang, gx, gy), out ds)) continue;
@@ -967,19 +1059,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
                                 double t = Math.Max(0, Math.Min(1, ((c.X - a.X) * rx + (c.Y - a.Y) * ry) / (l * l)));
                                 double d = Kc(a.X + t * rx, a.Y + t * ry, c.X, c.Y);
                                 bool ss = double.IsNaN(c.Goc) || Math.Abs(rx * Math.Sin(c.Goc) - ry * Math.Cos(c.Goc)) <= 0.17 * l;   // sin 10°
-                                if (d > (s.Dn == v ? CHU_KHOP : CHU_XA) || (!ss && s.Dn != v)) continue;
-                                uv.Add(new double[] { d + PHAT_CAP * (ss && s.Dn > 0 ? Lech(s.Dn, v) : 1), d, i, ((c.X - a.X) * ry - (c.Y - a.Y) * rx) / l * (rx + 1e-9 * ry < 0 ? -1 : 1), ss ? 1 : 0 });
+                                if (d > (s.Dn == v ? chuKhop : chuXa) || (!ss && s.Dn != v)) continue;
+                                uv.Add(new double[] { d + PHAT_CAP * (ss && s.Dn > 0 ? Lech(s.Dn, v) : 1), d, i, ((c.X - a.X) * ry - (c.Y - a.Y) * rx) / l, ss ? 1 : 0, rx / l, ry / l, l });
                             }
                         }
+                    int toC = ToCua(c); if (uv.Exists(q => (doan[(int)q[2]].To & toC) != 0)) uv.RemoveAll(q => (doan[(int)q[2]].To & toC) == 0);     // ống của tờ mình trước
                     if (uv.Count == 0) continue;
-                    uv.Sort((p, q) => { int s = p[0].CompareTo(q[0]); return s != 0 ? s : p[2].CompareTo(q[2]); });
-                    double[] g = uv[0];
-                    if (g[1] > dv.DsChuDn && g[4] == 1 && uv.Exists(q => q[4] == 1 && Math.Abs(q[3] - g[3]) > 0.05 && (doan[(int)q[2]].Dn == 0 || Lech(doan[(int)q[2]].Dn, v) < 2))) continue;
+                    double[] g = uv[0]; foreach (double[] q in uv) if (HonChu(q, g)) g = q;
+                    if (g[4] == 1 && uv.Exists(q => q[4] == 1 && Math.Abs(q[0] - g[0]) <= TriSoTl.HOA && Math.Abs(q[1] - g[1]) <= TriSoTl.HOA && !CungTruc(q, g)))
+                    {
+                        chuCuaOng.Add(c); giua.Add("DN" + v + " " + Cho(c.Tang, c.X, c.Y)); continue;
+                    }
+                    if (g[1] > dv.DsChuDn && g[4] == 1 && uv.Exists(q => q[4] == 1 && !CungTruc(q, g) && (doan[(int)q[2]].Dn == 0 || Lech(doan[(int)q[2]].Dn, v) < 2))) continue;
                     chuCuaOng.Add(c);
                     if (g[4] == 0) continue;
                     List<double[]> cu; if (!chu.TryGetValue((int)g[2], out cu)) chu[(int)g[2]] = cu = new List<double[]>();
                     cu.Add(new double[] { v, g[1], c.X, c.Y });
                 }
+                if (giua.Count > 0) Bao(giua.Count + " chữ DN nằm đúng giữa hai ống: không biết của ống nào nên không dùng, tại " + Ke(giua) + " — đặt chữ sát ống của nó hoặc nhập DN ở thẻ Đoạn ống.");
                 if (chu.Count == 0) return;
 
                 List<int>[] ke = KeNut(); int[] day = new int[doan.Count];     // dãy ống liền cùng chữ ký
@@ -999,22 +1096,24 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
 
                 Dictionary<int, KeyValuePair<int, string>> layerGoc = new Dictionary<int, KeyValuePair<int, string>>(); Dictionary<int, double[]> choChu = new Dictionary<int, double[]>();   // đoạn ⇒ DN trước khi có chữ | chữ đã nhận
-                Queue<int> hang = new Queue<int>(); int[] layer = new int[doan.Count]; List<string> le = new List<string>();
+                List<int> hang = new List<int>(); List<string> hoa = new List<string>(); int[] layer = new int[doan.Count]; List<string> le = new List<string>();
                 for (int i = 0; i < layer.Length; i++) layer[i] = doan[i].NguonDn == "layer" ? doan[i].Dn : 0;
                 foreach (KeyValuePair<int, List<double[]>> kv in chu)
                 {
                     DoanT s = doan[kv.Key]; int xa, gan; soXa.TryGetValue(day[kv.Key], out xa); soGan.TryGetValue(day[kv.Key], out gan);
                     if (s.NguonDn == "xdata" || s.NguonDn == "nhap") continue;
-                    double[] tot = null; int nTot = 0;
+                    double[] tot = null; int nTot = 0; bool bang = false;      // bang: chữ khác cỡ cũng đáng tin như chữ đang chọn
                     layerGoc[kv.Key] = new KeyValuePair<int, string>(s.Dn, s.NguonDn);
                     foreach (double[] c in kv.Value)
                     {
                         if (layer[kv.Key] > 0 && Lech(layer[kv.Key], (int)c[0]) >= 2 && (xa < 2 || xa <= gan)) { le.Add("chữ DN" + c[0] + " cạnh ống layer DN" + layer[kv.Key] + " (" + SoVn.VietGon(c[2], 1) + "; " + SoVn.VietGon(c[3], 1) + ")"); continue; }
                         int n = kv.Value.FindAll(q => q[0] == c[0]).Count;
-                        if (tot == null || n > nTot || (n == nTot && c[1] < tot[1])) { tot = c; nTot = n; }
+                        int s1 = tot == null || n > nTot ? 1 : n < nTot ? -1 : Math.Abs(c[1] - tot[1]) > TriSoTl.HOA ? (c[1] < tot[1] ? 1 : -1) : 0;
+                        if (s1 > 0) bang = false; else if (s1 == 0 && c[0] != tot[0]) bang = true;
+                        if (s1 > 0 || (s1 == 0 && c[0] < tot[0])) { tot = c; nTot = n; }
                     }
                     if (tot == null) continue;
-                    s.Dn = (int)tot[0]; s.NguonDn = "chu"; hang.Enqueue(kv.Key); choChu[kv.Key] = tot;
+                    s.Dn = (int)tot[0]; s.NguonDn = "chu"; hang.Add(kv.Key); choChu[kv.Key] = tot; if (bang) hoa.Add(Cho(s));
                 }
                 // cỡ nhỏ kẹp giữa hai quãng lớn hơn ≥ 2 cấp của cùng đường ống: chữ của ống khác đặt sát hơn
                 List<int> lac = new List<int>(); foreach (int i in hang) if (KepGiua(ke, i)) lac.Add(i);
@@ -1022,21 +1121,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int i in lac) { keLac.Add("DN" + doan[i].Dn + " (" + SoVn.VietGon(choChu[i][2], 2) + "; " + SoVn.VietGon(choChu[i][3], 2) + ")"); doan[i].Dn = layerGoc[i].Key; doan[i].NguonDn = layerGoc[i].Value; }
                 if (lac.Count > 0) Bao(lac.Count + " chữ DN nhỏ nằm giữa hai quãng lớn hơn của cùng một ống: coi là chữ của ống khác, bỏ — " + Ke(keLac) + " — sai thì sửa ở thẻ Đoạn ống.");
                 HashSet<int> daLan = new HashSet<int>(hang); daLan.ExceptWith(lac);
-                foreach (bool cungNet in new bool[] { true, false })      // cạnh cùng polyline trước, rồi mới sang ống khác
-                for (hang = new Queue<int>(daLan); hang.Count > 0; )
-                {
-                    int i = hang.Dequeue();
-                    foreach (int[] t in TiepTheo(ke, i, true))
-                    {
-                        DoanT s = doan[t[0]];
-                        if (CoDinh(s) || daLan.Contains(t[0]) || (cungNet && Net(s.Khoa) != Net(doan[i].Khoa))) continue;
-                        // nhánh rẽ lớn hơn cấp vào giữa dãy: bên kia có thể cỡ khác
-                        bool lon = false; foreach (int x in ke[t[1]]) if (x != i && x != t[0] && doan[x].Dn > doan[i].Dn) lon = true;
-                        if (lon) continue;
-                        if (s.Dn != doan[i].Dn) { s.Dn = doan[i].Dn; s.NguonDn = "lan"; }
-                        daLan.Add(t[0]); hang.Enqueue(t[0]);
-                    }
-                }
+                // chữ gần đầu nút u nhất trong các chữ ghi đúng cỡ đã nhận
+                Func<int, int, double> tuChu = delegate(int i, int u) { double d = double.MaxValue; foreach (double[] c in chu[i]) if (c[0] == doan[i].Dn) d = Math.Min(d, Kc(c[2], c[3], nut[u].X, nut[u].Y)); return d; };
+                Dictionary<int, double> xa1 = new Dictionary<int, double>();
+                foreach (bool cungNet in new bool[] { true, false }) LanXa(ke, daLan, xa1, tuChu, false, cungNet, hoa);      // cạnh cùng polyline trước, rồi mới sang ống khác
+                BaoHoaLan(hoa);
                 SortedDictionary<string, int> khac = new SortedDictionary<string, int>(StringComparer.Ordinal);
                 for (int i = 0; i < layer.Length; i++)
                     if (doan[i].Song && layer[i] > 0 && layer[i] != doan[i].Dn) { string c = "layer DN" + layer[i] + " / chữ DN" + doan[i].Dn; int n; khac.TryGetValue(c, out n); khac[c] = n + 1; }
@@ -1047,6 +1136,66 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 if (le.Count > 0) Bao(le.Count + " chữ DN lẻ khác xa layer, giữ theo layer: " + Ke(le) + " — sai thì sửa ở thẻ Đoạn ống.");
             }
+
+            // q đáng nhận chữ hơn g: điểm phạt, song song, gần, rồi đoạn dài (chữ ở đúng chỗ nối hai quãng của một ống), toạ độ nhỏ; không theo thứ tự vẽ
+            bool HonChu(double[] q, double[] g)
+            {
+                if (Math.Abs(q[0] - g[0]) > TriSoTl.HOA) return q[0] < g[0];
+                if (q[4] != g[4]) return q[4] > g[4];
+                if (Math.Abs(q[1] - g[1]) > TriSoTl.HOA) return q[1] < g[1];
+                if (Math.Abs(q[7] - g[7]) > TriSoTl.HOA) return q[7] > g[7];
+                DoanT a = doan[(int)q[2]], b = doan[(int)g[2]];
+                return GanHon(0, nut[a.A].X + nut[a.B].X, nut[a.A].Y + nut[a.B].Y, 0, nut[b.A].X + nut[b.B].X, nut[b.A].Y + nut[b.B].Y);
+            }
+
+            // hai đoạn quanh một chữ nằm trên một đường ống: song song, lệch ngang như nhau (dấu lấy theo chiều của g, ống vẽ chiều nào, nằm hướng nào cũng vậy), hoặc hai cạnh kề của cùng nét
+            bool CungTruc(double[] q, double[] g)
+            {
+                if (Math.Abs(q[5] * g[6] - q[6] * g[5]) <= 0.17 && Math.Abs((q[5] * g[5] + q[6] * g[6] < 0 ? -q[3] : q[3]) - g[3]) <= 0.05) return true;
+                DoanT a = doan[(int)q[2]], b = doan[(int)g[2]];
+                return Net(a.Khoa) == Net(b.Khoa) && (a.A == b.A || a.A == b.B || a.B == b.A || a.B == b.B);
+            }
+
+            // Lan cỡ từ các đoạn trong da ra dãy ống nối tiếp, chỗ gần nguồn cỡ (m ống) trước. Tới cùng lúc với hai cỡ ⇒ cỡ nhỏ (tổn thất lớn hơn, thiên về an toàn) + hoa.
+            // Các đoạn tới cùng cự ly đặt cỡ xong mới đi tiếp: kết quả không theo thứ tự vẽ. xa: đoạn đã lan ⇒ cự ly tới đầu gần; dau(i, u): cự ly từ nguồn cỡ của đoạn gốc i tới nút u.
+            // thieu: chỉ điền đoạn chưa có DN, qua cả ống khác chữ ký nét
+            void LanXa(List<int>[] ke, HashSet<int> da, Dictionary<int, double> xa, Func<int, int, double> dau, bool thieu, bool cungNet, List<string> hoa)
+            {
+                const double DOT = 1e-3;      // m
+                List<double[]> cho = new List<double[]>();      // {cự ly, DN, đoạn, đoạn trước, nút chung}
+                Action<int> mo = delegate(int i)
+                {
+                    foreach (int[] t in TiepTheo(ke, i, !thieu))
+                    {
+                        DoanT s = doan[t[0]];
+                        if (da.Contains(t[0]) || (thieu ? s.Dn > 0 : CoDinh(s)) || (cungNet && Net(s.Khoa) != Net(doan[i].Khoa))) continue;
+                        // nhánh rẽ lớn hơn cấp vào giữa dãy: bên kia có thể cỡ khác
+                        bool lon = false; if (!thieu) foreach (int x in ke[t[1]]) if (x != i && x != t[0] && doan[x].Dn > doan[i].Dn) lon = true;
+                        if (lon) continue;
+                        double d; if (xa.TryGetValue(i, out d)) d += Dai(doan[i]); else d = dau(i, t[1]);
+                        cho.Add(new double[] { d, doan[i].Dn, t[0], i, t[1] });
+                    }
+                };
+                foreach (int i in new List<int>(da)) mo(i);
+                while (cho.Count > 0)
+                {
+                    double gan = double.MaxValue; foreach (double[] c in cho) gan = Math.Min(gan, c[0]);
+                    List<double[]> dot = cho.FindAll(c => c[0] <= gan + DOT); cho.RemoveAll(c => c[0] <= gan + DOT);
+                    dot.RemoveAll(c => da.Contains((int)c[2]));
+                    dot.Sort((p, q) => p[1].CompareTo(q[1])); List<int> moi = new List<int>(), bang = new List<int>();
+                    foreach (double[] c in dot)
+                    {
+                        int j = (int)c[2]; DoanT s = doan[j];
+                        if (!da.Add(j)) { if (s.Dn != (int)c[1] && !bang.Contains(j)) bang.Add(j); continue; }
+                        xa[j] = c[0]; moi.Add(j);
+                        if (s.Dn != (int)c[1]) { s.Dn = (int)c[1]; s.NguonDn = "lan"; GhiGoc(ke, (int)c[3], j, (int)c[4]); }
+                    }
+                    foreach (int j in bang) hoa.Add(Cho(doan[j]));
+                    foreach (int j in moi) mo(j);
+                }
+            }
+            double Dai(DoanT s) { return double.IsNaN(s.LCung) ? Kc(nut[s.A].X, nut[s.A].Y, nut[s.B].X, nut[s.B].Y) : s.LCung; }
+            void BaoHoaLan(List<string> hoa) { if (hoa.Count > 0) Bao(hoa.Count + " quãng ống cách đều hai chỗ ghi cỡ khác nhau: tạm lấy cỡ nhỏ, tại " + Ke(hoa) + " — kiểm ở thẻ Đoạn ống."); }
 
             // đi từ mỗi đầu đoạn i theo cùng nét (hoặc qua nút 2 ống): hai phía gặp hai quãng khác nhau có cỡ chắc chắn lớn hơn i ≥ 2 cấp
             bool KepGiua(List<int>[] ke, int i)
@@ -1078,13 +1227,67 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (int j in ke[u])
                     {
                         DoanT q = doan[j];
-                        if (j == s || q.OngDung || q.NhanhHong || (cungKy && q.Ky != p.Ky)) continue;
+                        if (j == s || q.OngDung || q.NhanhHong || (cungKy && q.Ky != p.Ky) || GocDoiCo(ke, s, j, u)) continue;
                         NutT o = nut[u], a = nut[p.A == u ? p.B : p.A], b = nut[q.A == u ? q.B : q.A];
                         double cos = ((a.X - o.X) * (b.X - o.X) + (a.Y - o.Y) * (b.Y - o.Y)) / Math.Max(1e-9, Kc(a.X, a.Y, o.X, o.Y) * Kc(b.X, b.Y, o.X, o.Y));
                         if (cos < -0.985 || ke[u].Count == 2 || (cungKy && Net(p.Khoa) == Net(q.Khoa))) ds.Add(new int[] { j, u });
                     }
                 return ds;
             }
+
+            // Nút u có hai ống khác nét, đổi hướng: đi từ s sang j là qua góc giữa ống chính và nhánh cuối (nhánh = chỉ mang đầu phun, không ống nào rẽ ra). 0 = không phải; 1 = j là nhánh; −1 = s là nhánh. h: hướng của j
+            int GocNhanh(List<int>[] ke, int s, int j, int u, out DoanT h)
+            {
+                DoanT p = doan[s], q = doan[j]; h = q;
+                if (ke[u].Count != 2 || p.OngDung || q.OngDung || p.NhanhHong || q.NhanhHong || Net(p.Khoa) == Net(q.Khoa)) return 0;
+                bool a = LaNhanh(ke, s, u), b = LaNhanh(ke, j, u); if (a == b) return 0;
+                h = Huong(ke, j, u, a);      // từ nhánh đi lên: mẩu vát rời còn là của nhánh, mẩu vát cùng nét với ống chính là của ống chính
+                return Math.Abs(CosGiua(Huong(ke, s, u, false), h)) > 0.985 ? 0 : b ? 1 : -1;
+            }
+            const double GOC_NGAN = 1;       // m, quy ước plugin: mẩu vát ở góc dài tới đây không cho biết hướng của ống
+            // hướng của đường ống từ nút u vào đoạn i: bỏ qua cung và mẩu vát ở góc, đi tiếp qua các nút 2 ống; không có đoạn thẳng nào đủ dài thì lấy đoạn thẳng dài nhất
+            DoanT Huong(List<int>[] ke, int i, int u, bool cungNet)
+            {
+                DoanT tot = doan[i]; HashSet<int> da = new HashSet<int>();
+                while (da.Add(i))
+                {
+                    DoanT s = doan[i]; bool thang = double.IsNaN(s.LCung);
+                    if (thang && Dai(s) > GOC_NGAN + TriSoTl.HOA) return s;
+                    if (thang && (!double.IsNaN(tot.LCung) || Dai(s) > Dai(tot) + TriSoTl.HOA)) tot = s;
+                    u = s.A == u ? s.B : s.A; if (ke[u].Count != 2) break;
+                    i = ke[u][0] == i ? ke[u][1] : ke[u][0]; if (doan[i].OngDung || (cungNet && Net(doan[i].Khoa) != Net(s.Khoa))) break;
+                }
+                return tot;
+            }
+            // x cùng tầng, cùng kiểu nét với j và song song h
+            bool SongSong(DoanT x, DoanT j, DoanT h) { return x.Song && !x.OngDung && !x.NhanhHong && x.Tang == j.Tang && x.Ky == j.Ky && Math.Abs(CosGiua(x, h)) > 0.985; }
+            double CosGiua(DoanT p, DoanT q)
+            {
+                NutT a = nut[p.A], b = nut[p.B], c = nut[q.A], d = nut[q.B];
+                return ((b.X - a.X) * (d.X - c.X) + (b.Y - a.Y) * (d.Y - c.Y)) / Math.Max(1e-9, Kc(a.X, a.Y, b.X, b.Y) * Kc(c.X, c.Y, d.X, d.Y));
+            }
+            // từ nút u đi hết đoạn i và các nút 2 ống tiếp theo: có đầu phun, tới đầu cụt mà không gặp tê
+            bool LaNhanh(List<int>[] ke, int i, int u)
+            {
+                bool dau = false; HashSet<int> da = new HashSet<int>();
+                while (da.Add(i))
+                {
+                    u = doan[i].A == u ? doan[i].B : doan[i].A; if (nut[u].Loai == LoaiNut.DauPhun) dau = true;
+                    if (ke[u].Count == 1) return dau;
+                    if (ke[u].Count > 2) return false;
+                    i = ke[u][0] == i ? ke[u][1] : ke[u][0];
+                }
+                return false;
+            }
+            // qua góc đó thì đổi cỡ: ống cùng kiểu nét, song song j đã ghi cỡ khác s dù chỉ một cấp, đúng chiều (nhánh nhỏ hơn ống chính). Không có góc nào như vậy thì ống chính gấp L vẫn lan qua
+            bool GocDoiCo(List<int>[] ke, int s, int j, int u)
+            {
+                if (doan[s].Dn == 0) return false; DoanT h; int g = GocNhanh(ke, s, j, u, out h); if (g == 0) return false;
+                return doan.Exists(x => CoDinh(x) && Lech(x.Dn, doan[s].Dn) > 0 && (x.Dn < doan[s].Dn) == (g > 0) && SongSong(x, doan[j], h));
+            }
+            // cỡ vừa lan từ ống chính s qua góc sang nhánh j mà không có nhánh nào ghi cỡ để so: vẫn là đoán, phải báo chỗ
+            void GhiGoc(List<int>[] ke, int s, int j, int u) { DoanT h; if (GocNhanh(ke, s, j, u, out h) > 0 && !quaGoc.Contains(Cho(nut[u]))) quaGoc.Add(Cho(nut[u])); }
+            List<string> quaGoc = new List<string>();
             static string Net(string khoa) { int i = khoa.LastIndexOf('#'); return i < 0 ? khoa : khoa.Substring(0, i); }
 
             // Đoạn vẫn thiếu DN: cỡ của đa số tuyệt đối các đoạn cùng chữ ký nét, rồi cỡ ống thẳng hàng liền nó có chữ (ống khai cỡ bằng layer / XData mà thiếu là người vẽ bỏ sót: phải hỏi). Không có ⇒ để thiếu, không đoán
@@ -1096,25 +1299,34 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 {
                     DoanT s = doan[i]; if (!s.Song || s.OngDung || s.NhanhHong) continue;
                     if (s.Dn == 0) { thieu.Add(i); continue; }
+                    if (s.Mau) continue;
                     Dictionary<int, int> p; if (!phieu.TryGetValue(s.Ky, out p)) phieu[s.Ky] = p = new Dictionary<int, int>();
                     int n; p.TryGetValue(s.Dn, out n); p[s.Dn] = n + 1;
                 }
                 if (thieu.Count == 0) return;
-                int soKy = 0;
+                int soKy = 0; List<int>[] ke = KeNut();
+                // nhánh cuối vừa bị chặn cỡ ống chính ở góc: chỉ hỏi các ống song song nó, ống chính nhiều đoạn hơn thì đa số chung lại là cỡ ống chính
+                Dictionary<int, Dictionary<int, int>> cuoi = new Dictionary<int, Dictionary<int, int>>();
+                foreach (List<int> hai in ke)
+                    for (int c = 0; c < 2 && hai.Count == 2; c++)
+                    {
+                        int s = hai[c], j = hai[1 - c], u = doan[s].A == doan[j].A || doan[s].A == doan[j].B ? doan[s].A : doan[s].B; DoanT h;
+                        if (doan[j].Dn > 0 || !GocDoiCo(ke, s, j, u) || GocNhanh(ke, s, j, u, out h) < 0) continue;
+                        Dictionary<int, int> p = new Dictionary<int, int>();
+                        foreach (DoanT x in doan) if (x.Dn > 0 && !x.Mau && SongSong(x, doan[j], h)) { int n; p.TryGetValue(x.Dn, out n); p[x.Dn] = n + 1; }
+                        for (int i = j; !cuoi.ContainsKey(i) && doan[i].Dn == 0; ) { cuoi[i] = p; u = doan[i].A == u ? doan[i].B : doan[i].A; if (ke[u].Count == 2) i = ke[u][0] == i ? ke[u][1] : ke[u][0]; }
+                    }
                 foreach (int i in thieu)
                 {
-                    Dictionary<int, int> p; if (!doan[i].Ky.Contains("|") || !phieu.TryGetValue(doan[i].Ky, out p)) continue;     // chỉ có tên layer: chưa đủ để suy cỡ
+                    Dictionary<int, int> p; if (!doan[i].Ky.Contains("|") || (!cuoi.TryGetValue(i, out p) && !phieu.TryGetValue(doan[i].Ky, out p))) continue;     // chỉ có tên layer: chưa đủ để suy cỡ
                     int tong = 0; foreach (int n in p.Values) tong += n;
                     foreach (KeyValuePair<int, int> kv in p) if (2 * kv.Value > tong) { doan[i].Dn = kv.Key; doan[i].NguonDn = "lan"; soKy++; }
                 }
                 if (soKy > 0) Bao(soKy + " đoạn ống không có chữ DN: lấy cỡ của đa số ống cùng kiểu nét (layer, màu, bề rộng) — kiểm ở thẻ Đoạn ống.");
-                List<int>[] ke = KeNut(); Queue<int> hang = new Queue<int>();
-                foreach (int i in thieu) if (doan[i].Dn == 0) foreach (int[] t in TiepTheo(ke, i, false)) if (doan[t[0]].NguonDn == "chu" || doan[t[0]].NguonDn == "lan") hang.Enqueue(t[0]);
-                while (hang.Count > 0)
-                {
-                    int i = hang.Dequeue();
-                    foreach (int[] t in TiepTheo(ke, i, false)) if (doan[t[0]].Dn == 0) { doan[t[0]].Dn = doan[i].Dn; doan[t[0]].NguonDn = "lan"; hang.Enqueue(t[0]); }
-                }
+                HashSet<int> da = new HashSet<int>(); List<string> hoa = new List<string>();
+                foreach (int i in thieu) if (doan[i].Dn == 0) foreach (int[] t in TiepTheo(ke, i, false)) if (doan[t[0]].NguonDn == "chu" || doan[t[0]].NguonDn == "lan") da.Add(t[0]);
+                LanXa(ke, da, new Dictionary<int, double>(), (i, u) => 0, true, false, hoa);
+                BaoHoaLan(hoa);
             }
 
             void LanDn()
@@ -1134,13 +1346,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         {
                             if (nut[u].Loai != LoaiNut.Thuong || ke[u].Count != 2) continue;
                             foreach (int s2 in ke[u])
-                                if (!tham[s2] && !doan[s2].OngDung && !doan[s2].NhanhHong) { tham[s2] = true; st.Push(s2); }
+                                if (!tham[s2] && !doan[s2].OngDung && !doan[s2].NhanhHong && !GocDoiCo(ke, s, s2, u) && !GocDoiCo(ke, s2, s, u)) { tham[s2] = true; st.Push(s2); }
                         }
                     }
                     int gt = 0; bool nhieu = false;
                     foreach (int s in chay) if (doan[s].Dn > 0) { if (gt == 0) gt = doan[s].Dn; else if (gt != doan[s].Dn) nhieu = true; }
                     if (gt == 0 || nhieu) continue;
-                    foreach (int s in chay) if (doan[s].Dn == 0) { doan[s].Dn = gt; doan[s].NguonDn = "lan"; }
+                    List<int> thieu = chay.FindAll(s => doan[s].Dn == 0);
+                    foreach (int s in thieu) { doan[s].Dn = gt; doan[s].NguonDn = "lan"; }
+                    foreach (int j in thieu) foreach (int u in new int[] { doan[j].A, doan[j].B }) if (ke[u].Count == 2) GhiGoc(ke, ke[u][0] == j ? ke[u][1] : ke[u][0], j, u);
                 }
             }
 
@@ -1260,6 +1474,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 for (int i = 0; i < nut.Count; i++) if (nut[i].Loai == LoaiNut.Hong && (ng < 0 || tp[i] != tp[ng])) tpTu.Add(tp[i]);
                 List<string> tuLay = new List<string>();     // mạch họng riêng không có nguồn người dùng bấm
                 double[] bam = dq.NguonHong ?? (coDau ? null : dq.Nguon);
+                if (dq.NguonHong != null)
+                {
+                    double kc; int thu = GanVao((int)bam[2], bam[0], bam[1], r, true, out kc);
+                    if (thu < 0) Bao("Điểm nguồn họng đã chọn " + Cho((int)bam[2], bam[0], bam[1]) + " không chạm mạng ống (cách > " + SoVn.VietGon(r, 2) + " m): chọn lại nguồn.");
+                    else if (ng >= 0 && tp[thu] == tp[ng]) Bao("Điểm nguồn họng đã chọn " + Cho((int)bam[2], bam[0], bam[1]) + " nằm trên mạng đã có nguồn sprinkler nên không dùng: tủ của mạng đó lấy nước chung. Họng đi ống riêng thì kiểm chỗ ống họng chạm ống sprinkler" +
+                        (bitTo.Count > 0 ? ", hoặc ống họng vẽ cách ống sprinkler ≤ " + SoVn.VietGon(LECH_TO, 2) + " m nên bị gộp như ống vẽ lại" : "") + ".");
+                }
                 foreach (int c in tpTu)
                 {
                     int nh = -1;
@@ -1347,7 +1568,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     {
                         if (nut[i].Tang != t.Chi || dau[tp[i]] == 0 || !(dungLe.Contains(i) || (nut[i].Loai == LoaiNut.Thuong && ke[i].Count == 1))) continue;
                         OngDungTho o = dungLe.Contains(i) ? dq.OngDung.Find(q => q.Tang == t.Chi && q.Handle == nut[i].Handle) : null;
-                        int dn = o != null && ChuanDn(o.Dn) > 0 ? ChuanDn(o.Dn) : DnKeMax(ke, i);
+                        int dn = o != null ? ChuanDn(o.DnGoc >= 0 ? o.DnGoc : o.Dn) : 0; if (dn == 0) dn = DnKeMax(ke, i);      // chọn chỗ nối theo cỡ của bản vẽ: DN sửa tay chỉ đổi cỡ, không đổi chỗ
                         if (dn < lon[tp[i]] && KhacXa(dn, lon[tp[i]])) continue;       // đầu bịt của ống nhánh
                         for (int j = 0; j < nut.Count; j++)
                         {
@@ -1357,15 +1578,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             if (s == 0) s = dn.CompareTo(dnU);
                             if (s == 0 && Math.Abs(d - kc) > TriSoTl.HOA) s = d < kc ? 1 : -1;
                             if (s == 0) s = Math.Abs(nut[v].Z - nut[i].Z).CompareTo(Math.Abs(nut[j].Z - nut[i].Z));
+                            if (s == 0) s = GanHon(0, nut[i].X, nut[i].Y, 0, nut[u].X, nut[u].Y) || (i == u && GanHon(0, nut[j].X, nut[j].Y, 0, nut[v].X, nut[v].Y)) ? 1 : -1;
                             if (s > 0) { u = i; v = j; dnU = dn; kc = d; }
                         }
                     }
                     if (u < 0) { tangRoi.Add(t.Chi); Bao(t.Ten + ": " + tong + " đầu phun chưa có đường cấp — vẽ ký hiệu ống đứng hoặc bấm Nguồn… thêm."); continue; }
                     bool duoi = nut[v].Z <= nut[u].Z; DoanT x = new DoanT(); x.A = duoi ? v : u; x.B = duoi ? u : v; x.Tang = nut[x.A].Tang; x.OngDung = true; x.Dn = dnU; x.NguonDn = "lan";
-                    x.Khoa = "dung:tự nối " + t.Ten + "#" + x.Tang; x.LCo = Math.Abs(nut[u].Z - nut[v].Z) + kc; ThemDoan(x);
+                    string ten = "dung:tự nối " + t.Ten + (dq.Tang.Exists(q => q != t && q.Ten == t.Ten) ? " (" + (t.Chi + 1) + ")" : "");
+                    x.Khoa = ten + "#" + x.Tang; x.LCo = Math.Abs(nut[u].Z - nut[v].Z) + kc; ThemDoan(x);
                     foreach (int i in new int[] { u, v }) if (nut[i].Loai == LoaiNut.Thuong) nut[i].Loai = LoaiNut.OngDung;
-                    List<string> h = dq.OngDung.FindAll(o => o.Tang == t.Chi && o.Handle == nut[u].Handle).ConvertAll(o => o.Handle); if (h.Count > 0) m.KyHieuDung["dung:tự nối " + t.Ten] = h;
-                    Bao(t.Ten + ": " + dau[tp[u]] + " đầu phun không có ống đứng tới mạng chính, đã tự nối ống đứng" + (dnU > 0 ? " DN" + dnU : "") + " từ " + Cho(nut[v]) + " tới " + Cho(nut[u]) + " (lệch " + SoVn.VietGon(kc, 2) + " m trên mặt bằng) — sai thì vẽ ký hiệu ống đứng cùng chỗ ở cả hai tầng hoặc bấm Nguồn… thêm.");
+                    OngDungTho kh = dungLe.Contains(u) ? dq.OngDung.Find(o => o.Tang == t.Chi && o.Handle == nut[u].Handle) : null;
+                    if (kh != null) { if (ChuanDn(kh.Dn) > 0) { x.Dn = ChuanDn(kh.Dn); x.NguonDn = kh.DnGoc >= 0 ? "nhap" : kh.DnXd ? "xdata" : "chu"; } }
+                    else { ChuTho sua = dq.Chu.Find(c => c.Loai == CHU_TU_NOI && c.Tang == t.Chi); if (sua != null) { x.Dn = DocDn(sua.Chu); x.NguonDn = "nhap"; } }
+                    m.KyHieuDung[ten] = new List<string> { kh != null ? kh.Handle : KHOA_TU_NOI + t.Chi };
+                    Bao(t.Ten + ": " + dau[tp[u]] + " đầu phun không có ống đứng tới mạng chính, đã tự nối ống đứng" + (x.Dn > 0 ? " DN" + x.Dn : "") + " từ " + Cho(nut[v]) + " tới " + Cho(nut[u]) + " (lệch " + SoVn.VietGon(kc, 2) + " m trên mặt bằng) — sai thì vẽ ký hiệu ống đứng cùng chỗ ở cả hai tầng hoặc bấm Nguồn… thêm.");
                 }
             }
             HashSet<int> tangRoi = new HashSet<int>();
@@ -1393,7 +1619,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // ---------- bước 10: BFS, đánh Id, Ke ----------
             MangOng XuatMang()
             {
-                if (chong.Count > 0) Bao(chong.Count + " ống vẽ chồng ống khác (trùng hai mút), chỉ giữ ống lớn hơn, đã bỏ: " + Ke(chong) + ".");
+                if (chong.Count > 0) Bao(chong.Count + " ống vẽ chồng ống khác (trùng hai mút), mỗi chỗ giữ một ống với cỡ lớn nhất, đã bỏ: " + Ke(chong) + ".");
                 List<int>[] ke = KeNut();
                 int[] tp = ThanhPhan(ke);
                 HashSet<int> tpNguon = new HashSet<int>();

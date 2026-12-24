@@ -311,6 +311,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (o.DnGoc >= 0) { o.Dn = o.DnGoc; o.DnGoc = -1; }
                 if (DnNhap.TryGetValue("dung:" + o.Handle, out v)) { o.DnGoc = o.Dn; o.Dn = v[0]; }
             }
+            // ống đứng tự nối không có ký hiệu để giữ DN sửa tay: khoá "dung:tự nối <chỉ số tầng>", chuyển cho DungDoThi bằng một chữ riêng loại
+            dq.Chu.RemoveAll(x => x.Loai == DungDoThi.CHU_TU_NOI);
+            foreach (TangQuet t in dq.Tang)
+                if (DnNhap.TryGetValue("dung:" + DungDoThi.KHOA_TU_NOI + t.Chi, out v)) dq.Chu.Add(new ChuTho { Loai = DungDoThi.CHU_TU_NOI, Tang = t.Chi, Chu = "DN" + v[0] });
             foreach (HongTho t in dq.Hong)
             {
                 if (t.DnGoc >= 0) { t.Dn = t.DnGoc; t.DnGoc = -1; }
