@@ -43,6 +43,7 @@ namespace TKPCCC
                 if (++dem % 500 == 0) KiemEsc();
                 Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
                 if (e == null) continue;
+                if (string.Equals(e.Layer, TT_LAYER_NOC, StringComparison.OrdinalIgnoreCase)) { TT_ThemNoc(dq, e); continue; } // trước khi xét đóng băng: người dùng đóng băng layer này cho gọn mắt
                 int mauLayer;
                 if (!bang.TryGetValue(e.LayerId, out mauLayer))
                 {
@@ -51,7 +52,7 @@ namespace TKPCCC
                 }
                 if (mauLayer < 0) continue;
                 string layer = e.Layer ?? "";
-                if (layer.StartsWith("PCCC_TT_SD", StringComparison.OrdinalIgnoreCase) || layer.StartsWith("PCCC_SODO", StringComparison.OrdinalIgnoreCase)) continue;
+                if (layer.StartsWith("PCCC_TT_SD", StringComparison.OrdinalIgnoreCase) || layer.StartsWith("PCCC_SODO", StringComparison.OrdinalIgnoreCase) || string.Equals(layer, TT_LAYER_CAODO, StringComparison.OrdinalIgnoreCase)) continue;
                 Dictionary<string, string> xd = TT_DocXData(e);
                 if (xd.ContainsKey("sodo")) continue;
 

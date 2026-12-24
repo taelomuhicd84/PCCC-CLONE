@@ -170,6 +170,9 @@ public class Thu10_Mai
         k.Dung("Mai cột áp: giải được", a.Loi.Count == 0 && b.Loi.Count == 0, string.Join("; ", a.Loi.ToArray()) + string.Join("; ", b.Loi.ToArray()));
         k.SoTuyetDoi("Mai cột áp: mái phẳng cao thêm 4 m ⇒ PB + 0,04 MPa", b.PB - a.PB, 0.04, 1e-9);
         // kèo 9 / 6: Z = (ZDau đầu chủ đạo − ZBom) / 100 đọc đúng nút trên mái
+        // lệnh PCCC_TT_MAI đổi nóc giữa phiên: mạng dựng lại ngay, xoá nóc thì trở về tầng
+        q = DauHoi(5); PhienThuyLuc.DatMoi(q); q.Noc.Add(Noc(10, 0, 10, 8, 9, 6, MaiNha.KEO, 6)); PhienThuyLuc.DoiMai(); m = PhienThuyLuc.Mang; double z1 = m.Nut[Nut(m, 10, 4)].Z; q.Noc.Clear(); PhienThuyLuc.DoiMai(); m = PhienThuyLuc.Mang;
+        k.Dung("Mai: đổi nóc giữa phiên", Math.Abs(z1 - 9.5) < 1e-12 && Math.Abs(m.Nut[Nut(m, 10, 4)].Z - 5.5) < 1e-12 && PhienThuyLuc.KetQua == null, z1 + " rồi " + m.Nut[Nut(m, 10, 4)].Z);
         q = DauHoi(5); q.Noc.Add(Noc(10, 0, 10, 8, 9, 6, MaiNha.KEO, 6)); b = Giai(q, out m2); NutMang c = m2.Nut[b.DauChuDao]; double mong = 0.5 + 9 - 3 * Math.Abs(c.X - 10) / 8 - 0.1;
         k.SoTuyetDoi("Mai cột áp: kèo, Z của đầu chủ đạo theo mặt mái", b.Z, mong / 100, 1e-12);
     }
