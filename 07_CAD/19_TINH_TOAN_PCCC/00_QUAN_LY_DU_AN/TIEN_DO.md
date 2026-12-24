@@ -20,7 +20,7 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 3. Báo cáo rà CLAUDE.md và skill cho người dùng; chỉ sửa khi người dùng đồng ý.
 4. Test tổng một lần: `thu_cad_tinh`, `chay_thu`, `thu_mcp` (phiên báo cháy cùng dùng accoreconsole: xem RAM trước khi chạy).
 5. Ghép vào `main` ở cây mới theo skill, mục "Merge nhánh". Cây đó có 10 file sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC` và `GhimPalette`), 6 file trùng file cần ghép: sao lưu `git diff` ra patch trước, không dùng stash.
-   Trước khi ghép xem lại `origin/tinh-toan-pccc`: máy HP có thể đã đẩy thêm.
+   Người dùng xác nhận 24/12: máy HP không còn mã nào sau `a8416f6` chưa đẩy lên GitHub, nên chỉ máy ADMIN làm tiếp đợt này.
 
 Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/skills/tkpccc-tinh-toan-pccc/SKILL.md`. Bản đồ file: `../README.md`.
 
