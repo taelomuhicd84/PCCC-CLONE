@@ -348,3 +348,4 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Dựng lại ba plugin, MCP, Hub, KeyGen từ `c393fb8` rồi thay vào gói (trước đó gói còn kèm mã `20_`). `thu_goi.ps1` GOI DAT. Sửa `thu_goi.ps1` (thư mục thử `C:\TKPCCC_THU`), thêm biến `TKPCCC_SONG` cho `thu_cad_tinh.ps1`: máy ADMIN đặt 1 để mỗi lúc chỉ một accoreconsole.
 - Gỡ chín worktree tạm và sáu nhánh `tl-*`, `ra-luat` đã gộp.
 - 15:20 người dùng chốt K22, K23: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (trước đó CẢNH BÁO). Sửa mã, ca thử, `LUAT.md`, `KE_HOACH_THUY_LUC.md` 4.9, nút ? (`83efd73`), dựng lại gói plugin.
+- 15:42 người dùng chốt K21: hết giới hạn số vùng thì chỉ CẢNH BÁO, vì đầu xa nhất và đầu cao nhất luôn đã tính. Thêm `KetQuaMang.VungLoi`: có vùng tính lỗi thì vẫn KHÔNG ĐẠT (`7cd354e`). `chay_thu` 682 đạt, đúng 4 LOI có sẵn; `thu_mcp` đạt; dựng lại gói plugin.
