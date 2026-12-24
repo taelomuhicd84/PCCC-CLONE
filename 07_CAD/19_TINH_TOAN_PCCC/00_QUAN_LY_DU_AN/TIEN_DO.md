@@ -22,6 +22,9 @@ Từ một mặt bằng ra Q, H quạt, cỡ ống tham khảo và bảng cột 
 
 **VIỆC KẾ của đợt này**
 1. Người dùng thử, báo lỗi ⇒ sửa trước (mục VIỆC KẾ số 1 bên dưới).
+2. ĐANG LÀM (người dùng giao 24/12 19:00): làm lại SƠ ĐỒ NGUYÊN LÝ CHỮA CHÁY của plugin theo bản vẽ mẫu người dùng đã duyệt: "tư duy lại sdnl chữa cháy đi, kết quả tôi muốn vẽ giống vậy, kí hiệu thiết bị là block giống vậy (bao gồm van,vv...).
+   Xưởng có 2 cách vẽ là theo kèo mái hoặc giật cấp. Hãy xem và điều chỉnh theo ý bạn muốn, tôi chỉ cần kết quả". Cho dùng nhiều agent, cần nhanh, không để tràn RAM, CPU, GPU.
+   Đường dẫn bản mẫu và số đo bóc được để ngoài repo: `12_KET_QUA/SDNL_CHUA_CHAY/BAN_GIAO.md` (không commit; repo công khai nên không ghi tên công trình, tên khách ở đây).
 
 **Nợ biết trước** (không mở lượt soát mới; người dùng gặp trên bản vẽ thật thì sửa)
 - Đầu cấp nước vẽ ngắn ≤ 0,5 m trước tê đầu có thể bị coi là đuôi vẽ dư, nguồn nhảy sang ký hiệu máy đoán ở cuối nhánh (có câu báo kèm toạ độ). Đầu phun đã EXPLODE mà ống cắt ở mép vòng tròn thì chưa đếm, không báo.
