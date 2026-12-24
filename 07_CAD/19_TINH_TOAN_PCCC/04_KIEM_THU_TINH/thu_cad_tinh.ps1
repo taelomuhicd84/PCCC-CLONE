@@ -528,6 +528,21 @@ if ($td.Count -eq 3 -and $kb.Count -eq 4 -and (Test-Path "$T\hk9.kq.json")) {
   $d = Kq $td[2]; $sua = @(0, 1 | Where-Object { $d.he[$_].h -ne $a.he[$_].h })
   Kiem ($sua.Count -eq 1 -and $kb[3] -match ' tay=1 ' -and "$($d.he[$sua[0]].canh_bao)" -match 's.a tay' -and "$($d.he[1 - $sua[0]].canh_bao)" -notmatch 's.a tay') "HK9 keo Rong mot ong roi chay lai tu dong: he do giu co da sua, H doi theo; he kia nhu cu" "$($kb[3]); $($td[2])"
 } else { Kiem $false "HK9" "HK_TUDONG $($td.Count), KIEMHK $($kb.Count) (mong 3, 4), kq.json $(Test-Path "$T\hk9.kq.json")" }
+
+# hk10: ten mat bang khong so tang, day tang, dau phun chi o mot phong, phong hai chu ten, cho de xe ten la, chu TCVN3
+# so tang nha = 15: tang 3 len mai 13 x 3,6 + 2 = 48,8 m; tang dien hinh coi la tang 2: 14 x 3,6 + 2 = 52,4 m
+$d26 = Chay 'hk10' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKTD2', '_.ZOOM', '_E') + @('PCCC_TT_HK_TUDONG', '-2000,-5000', '100000,12000'))  # 2: hai goc
+$td = Dong $d26 'HK_TUDONG'
+if ($td.Count -eq 1) {
+  $a = Kq $td[0]; $luuY = "$($a.luu_y)"
+  Kiem ((@($a.he | ForEach-Object { $_.ten }) -join ',') -eq 'HK-T1-P,HK-DIEN-HINH-P,HK-T3-G' -and @($a.he | Where-Object { $_.q -gt 0 -and $_.h -gt 0 -and $_.so_vung -eq 1 }).Count -eq 3) "HK10 mat bang khong so tang khong nhap vao tang co so" $td[0]
+  Kiem ($luuY -match 'DIEN-HINH: ' -and $luuY -match '3-15" .* 13 t.ng' -and "$($a.he[2].canh_bao)" -match '48,8 m' -and "$($a.he[1].canh_bao)" -match '52,4 m') "HK10 tang 3-15: ong dung theo tang 3 nha 15 tang, noi ro 13 tang" "$luuY / $($a.he[2].canh_bao)"
+  $st = @($a.vung | Where-Object { $_.tang -eq 1 -and $_.hut -eq 1 })
+  Kiem (@($a.khong_hut).Count -eq 1 -and $a.khong_hut[0] -match 'TR..NG$' -and $st.Count -eq 1 -and $st[0].dieu -match 'D\.2 g$') "HK10 chi phong co dau phun duoc mien D.3 a" $td[0]
+  Kiem ($st.Count -eq 1 -and $st[0].ten -match '^SI.U TH' -and $st[0].xem_lai -match 'S.NH ..N') "HK10 hai chu ten: lay chu phai hut, ke chu con lai" ($st | ConvertTo-Json -Compress)
+  $xe = @($a.vung | Where-Object { $_.tang -eq 3 })
+  Kiem ($xe.Count -eq 2 -and @($xe | Where-Object { $_.dieu -match 'D\.2 h$' -and $_.hut -eq 1 }).Count -eq 1 -and @($xe | Where-Object { $_.xem_lai -match 'TCVN3' }).Count -eq 1 -and $luuY -match 'TCVN3') "HK10 khu dau xe phai hut, chu TCVN3 co bao" ($xe | ConvertTo-Json -Compress)
+} else { Kiem $false "HK10" "HK_TUDONG $($td.Count) (mong 1)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
