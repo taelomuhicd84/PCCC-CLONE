@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.ThuyLuc
 {
-    // Mục 4.9: KetQuaMang → SoTinh (bước tính: công thức → ký hiệu + đơn vị → số thay → kết quả → căn cứ; bảng NÚT / ĐOẠN / TỔNG; kiểm K1–K21).
+    // Mục 4.9: KetQuaMang → SoTinh (bước tính: công thức → ký hiệu + đơn vị → số thay → kết quả → căn cứ; bảng NÚT / ĐOẠN / TỔNG; kiểm K1–K23).
     public static class TrinhBayTl
     {
         /// Bảng vẽ lên bản vẽ theo khuôn hồ sơ nộp thẩm định, đúng thứ tự (tên trong SoTinh.Bang).
@@ -23,6 +23,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             b.VBe = double.IsNaN(dv.VBeChon) ? Math.Ceiling(kq.WBe - 1e-6) : dv.VBeChon;
             return b;
         }
+
+        // "" = bơm, bể chọn đủ. So với số đầy đủ, in số yêu cầu làm tròn LÊN: nhập đúng số đã in là đủ
+        internal static string ThieuBom(BomChon b, KetQuaMang kq)
+        {
+            return b.Q < kq.Qbom - DS_CHON || b.H < kq.PB_m - DS_CHON ? "KHÔNG ĐỦ: cần Q ≥ " + LenSo(kq.Qbom, 2) + " l/s, H ≥ " + LenSo(kq.PB_m, 1) + " m" : "";
+        }
+        internal static string ThieuBe(BomChon b, KetQuaMang kq) { return b.VBe < kq.WBe - DS_CHON ? "KHÔNG ĐỦ: cần ≥ " + LenSo(kq.WBe, 2) + " m³" : ""; }
+        const double DS_CHON = 1e-6;      // cùng dung sai làm tròn của ChonBom: bơm, bể tự chọn không bị báo thiếu
+        internal static string LenSo(double x, int n) { double k = Math.Pow(10, n); return V(Math.Ceiling((x - DS_CHON) * k) / k, n); }
 
         /// Đổi KqNut.Nhan, KqDoan.Nhan (và nhãn trên mạng) sang tên theo khuôn hồ sơ: đầu phun trên đường chủ đạo 1, 2, 3…; chỗ lưu lượng hoặc ống đổi A, B, C…; về bơm D, E, F…; nút khác đánh số tiếp.
         /// Xếp lại bảng NÚT, ĐOẠN: đường chủ đạo trước. DienSo tự gọi; gọi trước đó hay gọi lại không đổi gì thêm.
@@ -42,9 +51,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (nut[g].Loai != LoaiNut.DauPhun && !ten.ContainsKey(g) && !(i + 1 < cd.Count && CungOng(cd[i], cd[i + 1]))) ten[g] = ChuCai(chu++);
             }
             foreach (string s in thuTu) if (s == dau || nut[s].Loai == LoaiNut.DauPhun) ten[s] = (++so).ToString();
-            foreach (KqNut n in kq.Nut) if (!ten.ContainsKey(n.Nhan)) ten[n.Nhan] = (++so).ToString();
 
             kq.Nut = kq.Nut.OrderBy(delegate(KqNut n) { int i = thuTu.IndexOf(n.Nhan); return i < 0 ? int.MaxValue : i; }).ToList();
+            foreach (KqNut n in kq.Nut) if (!ten.ContainsKey(n.Nhan)) ten[n.Nhan] = (++so).ToString();      // sau khi xếp: gọi lại thì cùng thứ tự, cùng số
             kq.Doan = kq.Doan.OrderBy(delegate(KqDoan d) { int i = cd.IndexOf(d); return i >= 0 ? i : d.VeBom ? int.MaxValue : int.MaxValue - 1; }).ToList();
             foreach (KqNut n in kq.Nut) { n.Nhan = ten[n.Nhan]; if (n.Nut >= 0) m.Nut[n.Nut].Nhan = n.Nhan; }
             string cuoi = ten[thuTu[thuTu.Count - 1]];
@@ -107,7 +116,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // mạng chỉ có họng: các phép kiểm, dòng bảng TỔNG còn nghĩa
-        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18" };
+        static readonly string[] KIEM_HONG = { "K5", "K9", "K15", "K16", "K17", "K18", "K22", "K23" };
         static readonly string[] TONG_HONG = { "P_ĐP", "P_DĐ1 / P_DĐ2", "P_CB", "Z / P_H", "PB", "PB (m)", "Qbom", "Q_ngoài", "W", "v_max", "P_họng" };
 
         const string T = "TCVN 7336:2021 ";
@@ -163,12 +172,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static string G(double x, int n) { return SoVn.VietGon(x, n); }
         static string NhanCua(Dictionary<int, string> nh, int v) { string s; return v >= 0 && nh.TryGetValue(v, out s) ? s : "—"; }
 
+        static string CcBang(DauVaoMang dv) { return dv.CanCuBang != "" ? dv.CanCuBang : T + "Bảng 1, 2, 3"; }
+        // hệ số nhân (Phụ lục A CHÚ THÍCH 4, Bảng 2 CHÚ THÍCH 3) ghi sau dấu × ở cuối căn cứ: chỉ nhân vào i và Q, không nhân S
+        static string CcS(DauVaoMang dv) { string s = CcBang(dv); int i = s.IndexOf(" × ", StringComparison.Ordinal); return i < 0 ? s : s.Substring(0, i); }
+        // người dùng khai diện tích thực nhỏ hơn S (TL_STT_THUC): Q_yc và diện tích vùng tính theo số đó, như GiaiMang
+        static bool KhaiThuc(KetQuaMang kq, DauVaoMang dv) { return dv.SttThuc > 0 && dv.SttThuc < kq.Smin; }
+        // thời gian tính bể, phút: nhà chỉ có họng nước theo H.2.9, không theo nhóm nguy cơ của sprinkler
+        static double TPhutBe(KetQuaMang kq, DauVaoMang dv) { return kq.ChiHong ? 60 * TriSoTl.T_HONG_H : dv.TPhut; }
+
         static void BuocThongSo(SoTinh so, KetQuaMang kq, MangOng m, DauVaoMang dv)
         {
             string n1 = "1. Thông số thiết kế";
             so.ThemBuoc(n1, "Nhóm nguy cơ, cường độ, lưu lượng, diện tích, thời gian", "tra bảng", "i l/(s·m²); Q_H l/s; S m²; t phút",
                 "nhóm " + dv.Nhom + (dv.CaoPhong > 0 ? ", H = " + G(dv.CaoPhong, 2) + " m" : ""),
-                "i = " + G(dv.I, 4) + "; Q_H = " + G(dv.Qmin, 2) + "; S = " + G(dv.Smin, 1) + "; t = " + G(dv.TPhut, 0), "", dv.CanCuBang != "" ? dv.CanCuBang : T + "Bảng 1, 2, 3");
+                "i = " + G(dv.I, 4) + "; Q_H = " + G(dv.Qmin, 2) + "; S = " + G(dv.Smin, 1) + "; t = " + G(dv.TPhut, 0), "", CcBang(dv));
             if ((dv.CachVung == "DaGiac" || dv.CachVung == "Chon") && dv.DaGiac != null)
             {
                 // Stt = VungTinh.DienTich(đa giác) (mục 4.5) — in đúng công thức đã dùng, thay toạ độ đỉnh (m, hệ chung)
@@ -185,8 +202,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double.IsNaN(dv.Q1) ? G(kq.Omega, 3) + "·" + G(kq.I, 4) : "nhập", V(kq.Q1, 4), "l/s", double.IsNaN(dv.Q1) ? "q1min [KBT:14]" : "người dùng nhập");
             so.ThemBuoc(n1, "Áp đầu chủ đạo", "P1 = (q1/K)²", "K l/(s·MPa^0,5) (= 10 × K của B.2.2)", "(" + G(kq.Q1, 4) + "/" + G(kq.K1, 5) + ")²", V(kq.P1, 5), "MPa",
                 T + "B.2.2; K đầu chủ đạo: " + KGhiChu.TenNguon(m.Nut[kq.DauChuDao].NguonK));
-            so.ThemBuoc(n1, "Lưu lượng yêu cầu", kq.HeSoCt5 < 1 ? "Q_yc = Q_H·Stt/S (Bảng 1 CT5 — vùng gồm mọi đầu)" : "Q_yc = Q_H", "Q_yc l/s",
-                kq.HeSoCt5 < 1 ? G(kq.Qmin, 2) + "·" + G(kq.Stt, 2) + "/" + G(kq.Smin, 1) : G(kq.Qmin, 2), V(kq.Qyc, 3), "l/s", T + "Bảng 1 CT5, Bảng 3 CT4");
+            bool khai = KhaiThuc(kq, dv);
+            so.ThemBuoc(n1, "Lưu lượng yêu cầu", khai ? "Q_yc = Q_H·S_thực/S (Bảng 1 CHÚ THÍCH 5; Bảng 3 CHÚ THÍCH 4 — diện tích thực đã khai)" : kq.HeSoCt5 < 1 ? "Q_yc = Q_H·Stt/S (Bảng 1 CT5 — vùng gồm mọi đầu)" : "Q_yc = Q_H", "Q_yc l/s",
+                kq.HeSoCt5 < 1 ? G(kq.Qmin, 2) + "·" + G(khai ? dv.SttThuc : kq.Stt, 2) + "/" + G(kq.Smin, 1) : G(kq.Qmin, 2), V(kq.Qyc, 3), "l/s", T + "Bảng 1 CT5, Bảng 3 CT4");
         }
 
         // các đoạn trên đường chủ đạo h* → … (theo nhãn: bắt đầu "1-"), dừng ở đoạn nửa vòng / về bơm
@@ -321,7 +339,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ghi sau mỗi áp lớn nhất: số đó tính theo H của bơm chọn chứ không theo PB; "" khi hai số bằng nhau
         static string TheoHBom(KetQuaMang kq)
         {
-            return PTinhMax(kq) > kq.PB + 1e-9 ? " (theo H bơm chọn = " + G(kq.HTinhMax * TriSoTl.M_MPA, 1) + " m, lớn hơn PB = " + V(kq.PB, 4) + " MPa)" : "";
+            return PTinhMax(kq) > kq.PB + 1e-9 ? " (theo H bơm chọn = " + G(kq.HTinhMax * TriSoTl.M_MPA, 2) + " m, lớn hơn PB = " + V(kq.PB, 4) + " MPa)" : "";
         }
 
         static string MoTaVung(KetQuaMang v) { return v.N + " đầu phun, Stt = " + V(v.Stt, 2) + " m², Q_CT = " + V(v.Qct, 3) + " l/s"; }
@@ -394,11 +412,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 V(kq.Qbom, 3), "l/s", T + "B.3.8; [KBT:15, 25, 58]; " + H + "H.2.3; Q_ngoài chỉ khi thuộc diện " + CC_NGOAI);
             string n7 = "7. Bể";
             so.ThemBuoc(n7, "Thể tích nước chữa cháy", "W = 3,6·(t/60)·(Qbom − Q_ngoài) + 3,6·t_ngoài·Q_ngoài", "t phút; t_ngoài h; Q l/s",
-                "3,6·(" + G(dv.TPhut, 0) + "/60)·(" + V(kq.Qbom, 3) + " − " + V(dv.QNgoai, 3) + ") + 3,6·" + G(dv.TNgoaiH, 2) + "·" + V(dv.QNgoai, 3) + (kq.VungQ != null ? "; Qbom của vùng tính " + MoTaVung(kq.VungQ) : ""),
+                "3,6·(" + G(TPhutBe(kq, dv), 0) + "/60)·(" + V(kq.Qbom, 3) + " − " + V(dv.QNgoai, 3) + ") + 3,6·" + G(dv.TNgoaiH, 2) + "·" + V(dv.QNgoai, 3) + (kq.VungQ != null ? "; Qbom của vùng tính " + MoTaVung(kq.VungQ) : ""),
                 V(kq.WBe, 2), "m³", T + "B.3.15, B.3.16; " + H + "H.2.9, H.1.3.3");
             string n8 = "8. Áp lớn nhất ở điểm làm việc";
             so.ThemBuoc(n8, "Cận trên áp tại tủ / đầu", "P_max(e) = P_bơm + P_H − (z_e − z_B)/100 (e: " + (kq.ChiHong ? "tủ" : "tủ / đầu") + " thấp nhất nối nguồn)", "P_bơm = max(PB; H bơm chọn/100); P MPa; H, z m",
-                "P_bơm = " + (double.IsNaN(kq.HTinhMax) ? "PB" : "max(" + V(kq.PB, 4) + "; " + G(ChonBom(kq, dv).H, 1) + "/100)") + " = " + V(PTinhMax(kq), 4) +
+                "P_bơm = " + (double.IsNaN(kq.HTinhMax) ? "PB" : "max(" + V(kq.PB, 4) + "; " + G(ChonBom(kq, dv).H, 2) + "/100)") + " = " + V(PTinhMax(kq), 4) +
                 (double.IsNaN(kq.HTinhMax) ? "" : double.IsNaN(dv.HBomChon) ? " (H plugin chọn ghi hồ sơ)" : " (H người thiết kế chọn)") + "; tủ: " + ThayCanTren(kq, m, dv, LoaiNut.Hong, kq.ApTuMax) + (kq.ChiHong ? "" : "; đầu: " + ThayCanTren(kq, m, dv, LoaiNut.DauPhun, kq.ApDauMax)),
                 "tủ: " + V(kq.ApTuMax, 4) + (kq.ChiHong ? "" : "; đầu: " + V(kq.ApDauMax, 4)), "MPa", T + "5.1.4, 5.2.23; " + H + "H.2.6 (áp động, không phải áp thủy tĩnh)");
         }
@@ -423,10 +441,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             so.ThemKiem("K1 Lưu lượng hệ", "Q_CT ≥ Q_yc", V(kq.Qct, 3) + " ≥ " + V(kq.Qyc, 3), kq.Qct >= kq.Qyc - 1e-9, false, T + "B.3.1");
             so.ThemKiem("K2 Cường độ trung bình vùng tính", "Q_CT/Stt ≥ i", V(kq.Itb, 4) + " ≥ " + V(kq.I, 4), kq.Itb >= kq.I - 1e-12, false, T + "B.1.9 gạch 4");
-            bool du = kq.Stt >= kq.Smin - TriSoTl.HOA, moiDau = !du && GomMoiDau(kq, m);
-            so.ThemKiem("K3 Diện tích vùng tính", "Stt ≥ S (hoặc vùng gồm mọi đầu, áp CT5 khi bật)", V(kq.Stt, 2) + " / " + V(kq.Smin, 1) +
-                (moiDau ? (kq.HeSoCt5 < 1 ? "; vùng gồm mọi đầu của tầng ⇒ áp CT5" : "; vùng gồm mọi đầu của tầng; CT5 tắt ⇒ Q_yc = Q_H") : ""),
-                du || moiDau || kq.HeSoCt5 < 1, false, T + "Bảng 1");
+            bool khai = KhaiThuc(kq, dv); double sCan = khai ? dv.SttThuc : kq.Smin;
+            bool du = kq.Stt >= sCan - TriSoTl.HOA, moiDau = !du && GomMoiDau(kq, m);
+            so.ThemKiem("K3 Diện tích vùng tính", khai ? "Stt ≥ diện tích thực đã khai (hoặc vùng gồm mọi đầu)" : "Stt ≥ S (hoặc vùng gồm mọi đầu, áp CT5 khi bật)", V(kq.Stt, 2) + " / " + (khai ? V(sCan, 2) + " (diện tích thực, TL_STT_THUC)" : V(sCan, 1)) +
+                (moiDau ? (khai ? "; vùng gồm mọi đầu của tầng" : kq.HeSoCt5 < 1 ? "; vùng gồm mọi đầu của tầng ⇒ áp CT5" : "; vùng gồm mọi đầu của tầng; CT5 tắt ⇒ Q_yc = Q_H") : ""),
+                du || moiDau || (!khai && kq.HeSoCt5 < 1), false, CcS(dv) + (khai ? "; Bảng 1 CHÚ THÍCH 5; Bảng 3 CHÚ THÍCH 4" : ""));
             so.ThemKiem("K4 Diện tích một đầu", "Ω = Stt/n ≤ Ω_max", V(kq.Omega, 3) + " ≤ " + V(dv.OmegaMax, 1), kq.Omega <= dv.OmegaMax + TriSoTl.HOA, true, "quy tắc người dùng 05/11 (C07) — CHƯA CÓ NGUYÊN VĂN TCVN");
             List<string> vVuot = kq.Doan.FindAll(QuaNhanh).ConvertAll(delegate(KqDoan d) { return d.Nhan + ": " + G(d.V, 2) + " m/s"; });
             so.ThemKiem("K5 Vận tốc", "v ≤ 10 m/s; ống hút ≤ 2,8 m/s", vVuot.Count == 0 ? "v_max = " + V(kq.VMax, 2) + " m/s" : string.Join("; ", vVuot.ToArray()), vVuot.Count == 0, false, T + "B.1.9 gạch 2");
@@ -503,6 +522,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 so.ThemKiem("K21 So đủ các vùng tính", "mọi vùng có thể bất lợi nhất đều đã tính và so", "còn " + kq.VungChuaThu +
                     " vùng chưa có kết quả để so (hết giới hạn số vùng hoặc thời gian, hoặc vùng đó tính lỗi): PB, Qbom có thể chưa phải lớn nhất. Bấm Vùng…, khoanh vùng bất lợi nhất bằng đa giác rồi Tính lại",
                     false, false, "bơm lấy số lớn nhất của các phương án [KBT:58]; giới hạn số vùng: quy ước plugin");
+            BomChon c = ChonBom(kq, dv);
+            if (!double.IsNaN(dv.QBomChon) || !double.IsNaN(dv.HBomChon))
+            {
+                string thieu = ThieuBom(c, kq);
+                so.ThemKiem("K22 Bơm đã chọn", "Q ≥ QB; H ≥ P_B", "Q = " + G(c.Q, 2) + " l/s; H = " + G(c.H, 2) + " m" + (thieu == "" ? "" : ". " + thieu), thieu == "", true, T + "B.3.8, B.3.9");
+            }
+            if (!double.IsNaN(dv.VBeChon))
+            {
+                string thieu = ThieuBe(c, kq);
+                so.ThemKiem("K23 Bể đã chọn", "V ≥ thể tích nước chữa cháy", "V = " + G(c.VBe, 2) + " m³" + (thieu == "" ? "" : ". " + thieu), thieu == "", true, T + "B.3.15, B.3.16; " + H + "H.2.9, H.1.3.3");
+            }
             List<string> kc = VungTinh.KiemKhoangCach(m, kq.DauHoatDong, dv.LMax);
             so.ThemKiem("K13 Khoảng cách giữa các đầu", "≤ L_max = " + G(dv.LMax, 1) + " m và ≥ 1,5 m", kc.Count == 0 ? "đạt" : string.Join("; ", kc.ToArray()), kc.Count == 0, false, T + "Bảng 1, 5.2.22");
         }
@@ -551,14 +581,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!kq.ChiHong)
             {
                 Hang(t, "Nhóm nguy cơ phát sinh cháy", "", dv.Nhom, "", T + "Phụ lục A");
-                Hang(t, "Diện tích tính toán tối thiểu", "S", G(kq.Smin, 2), "m²", T + "Bảng 1");
+                Hang(t, "Diện tích tính toán tối thiểu", "S", G(kq.Smin, 2), "m²", CcS(dv));
                 Hang(t, "Diện tích vùng tính", "Stt", V(kq.Stt, 2), "m²", "Theo bố trí trên bản vẽ");
-                Hang(t, "Cường độ phun tối thiểu", "i", G(kq.I, 3), "l/(s·m²)", dv.CanCuBang != "" ? dv.CanCuBang : T + "Bảng 1, 2");
+                Hang(t, "Cường độ phun tối thiểu", "i", G(kq.I, 3), "l/(s·m²)", CcBang(dv));
                 Hang(t, "Số đầu phun hoạt động đồng thời", "n", kq.N.ToString(), "cái", "Theo bố trí trên bản vẽ");
                 Hang(t, "Lưu lượng đầu phun chủ đạo", double.IsNaN(dv.Q1) ? "q1 = i·Stt/n" : "q1", V(kq.Q1, 3), "l/s", double.IsNaN(dv.Q1) ? "Cường độ phun nhân diện tích một đầu bảo vệ" : "Người thiết kế chọn");
                 Hang(t, "Hệ số hiệu suất đầu phun", "K", V(kq.K1, 3) + "\n(" + G(kq.K1 / Bang7336.DoiK(1, "gpm"), 2) + " gpm/psi^0,5)", "l/(s·MPa^0,5)", "Tài liệu kỹ thuật của nhà sản xuất");
                 Hang(t, "Áp suất tại đầu phun chủ đạo", "P1 = (q1/K)²", V(kq.P1, 5), "MPa", T + "B.2.2");
-                Hang(t, "Lưu lượng sprinkler tối thiểu", kq.HeSoCt5 < 1 ? "Qsp = Q·" + G(kq.HeSoCt5, 3) : "Qsp", V(kq.Qyc, 2), "l/s", T + "Bảng 1" + (kq.HeSoCt5 < 1 ? ", CHÚ THÍCH 5: diện tích bảo vệ nhỏ hơn S" : ""));
+                Hang(t, "Lưu lượng sprinkler tối thiểu", kq.HeSoCt5 < 1 ? "Qsp = Q·" + G(kq.HeSoCt5, 3) : "Qsp", V(kq.Qyc, 2), "l/s", CcBang(dv) + (kq.HeSoCt5 < 1 ? "; Bảng 1 CHÚ THÍCH 5, Bảng 3 CHÚ THÍCH 4: diện tích bảo vệ nhỏ hơn S" : ""));
             }
             if (h != null)
             {
@@ -571,7 +601,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool hong = kq.HongThang || kq.ChiHong;      // các số P_DĐ, P_CB, Z của kq là của đường quyết định cột áp
             BangKq r = BangMoi(so, 2, "Nội dung", "Ký hiệu", "Giá trị", "Đơn vị", "Căn cứ");
             Hang(r, "Lưu lượng tính toán" + (h != null && !kq.ChiHong ? " (đầu phun + họng nước)" : "") + (kq.VungQ != null ? ", vùng cần lưu lượng lớn nhất: " + vq.N + " đầu phun" : ""), "Qtt", V((kq.ChiHong ? 0 : vq.Qct) + vq.QVT, 3), "l/s", T + "B.3.1" + (h != null ? ", B.3.8" : ""));
-            Hang(r, "Lưu lượng bơm nhỏ nhất", "QBmin", V((kq.ChiHong ? 0 : vq.Qyc) + qhMin, 3), "l/s", (kq.ChiHong ? "" : T + "Bảng 1" + (h != null ? "; " : "")) + (h != null ? H + "Bảng H.5, H.6" : ""));
+            Hang(r, "Lưu lượng bơm nhỏ nhất", "QBmin", V((kq.ChiHong ? 0 : vq.Qyc) + qhMin, 3), "l/s", (kq.ChiHong ? "" : CcBang(dv) + (h != null ? "; " : "")) + (h != null ? H + "Bảng H.5, H.6" : ""));
             if (dv.QNgoai > 0) Hang(r, "Lưu lượng chữa cháy ngoài nhà chung bơm", "Qnn", V(dv.QNgoai, 2), "l/s", H + "Phụ lục C, H.1.2");
             Hang(r, "Lưu lượng bơm yêu cầu", "QB", V(kq.Qbom, 3), "l/s", (kq.Qbom - dv.QNgoai - (h != null ? h.QThem : 0) > Math.Max((kq.ChiHong ? 0 : vq.Qct) + vq.QVT, (kq.ChiHong ? 0 : vq.Qyc) + qhMin) + 1e-6 ? "Phương án vùng tính khác cần lưu lượng lớn hơn (xem ghi chú)" : "Trị số lớn hơn của Qtt, QBmin") + (h != null && h.QThem > 0 ? ", cộng " + G(h.QThem, 2) + " l/s (H.2.3)" : "") + (dv.QNgoai > 0 ? ", cộng Qnn" : "") + (kq.VungQ != null ? "; " + HaiVung(kq) : ""));
             Hang(r, hong ? "Áp suất ở van họng (lăng + cuộn vòi)" : "Áp suất tại đầu phun chủ đạo", hong ? "P_LP + P_HR" : "P1", V(hong ? kq.PVT : kq.P1, 4), "MPa", hong ? H + "Bảng H.7; TCVN 4513:1988 6.19" : T + "B.2.2");
@@ -586,20 +616,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Hang(r, "Cột áp theo đường họng nước", "P_B2", V(hai, 4), "MPa", T + "B.3.9; gồm lăng + cuộn vòi " + V(kq.PVT, 4) + " MPa, tính riêng, không cộng vào đường đầu phun");
             }
             Hang(r, "Cột áp bơm yêu cầu" + (kq.ChiHong || double.IsNaN(hai) ? "" : hai > kq.PBSp ? " (đường họng quyết định)" : " (đường đầu phun quyết định)"), "P_B", V(kq.PB, 4), "MPa", V(kq.PB_m, 1) + " m cột nước");
-            BomChon c = ChonBom(kq, dv); string chinh = "Q = " + G(c.Q, 2) + " l/s (" + G(3.6 * c.Q, 2) + " m³/h); H = " + G(c.H, 1) + " m";
-            MucDat du = c.Q < kq.Qbom - 1e-6 || c.H < kq.PB_m - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin;
-            string cc = du == MucDat.ThongTin ? "Q ≥ QB; H ≥ P_B; " + T + "B.3.8, B.3.9" : "KHÔNG ĐỦ: cần Q ≥ " + V(kq.Qbom, 2) + " l/s, H ≥ " + V(kq.PB_m, 1) + " m";
+            BomChon c = ChonBom(kq, dv); string chinh = "Q = " + G(c.Q, 2) + " l/s (" + G(3.6 * c.Q, 2) + " m³/h); H = " + G(c.H, 2) + " m";
+            string cc = ThieuBom(c, kq), thieuBe = ThieuBe(c, kq); MucDat du = cc != "" ? MucDat.KhongDat : MucDat.ThongTin;
+            if (cc == "") cc = "Q ≥ QB; H ≥ P_B; " + T + "B.3.8, B.3.9";
             r.Them(du, "Chọn máy bơm chữa cháy chính", "01 máy", chinh, "", cc);
             r.Them(du, "Chọn máy bơm chữa cháy dự phòng", "01 máy", chinh, "", "Bằng máy bơm chính");
             Hang(r, "Chọn máy bơm bù áp", "01 máy", "Q = " + G(c.QBu, 2) + " l/s (" + G(3.6 * c.QBu, 2) + " m³/h); H = " + G(c.HBu, 1) + " m", "", "Người thiết kế chọn");
 
             BangKq v = BangMoi(so, 3, "Nội dung", "Q (l/s)", "t (h)", "V = 3,6·Q·t (m³)", "Căn cứ");
-            double qh = h == null ? 0 : (vq.NhanhQbom.Contains("QHmin") ? qhMin : vq.QVT) + h.QThem, gio = dv.TPhut / 60, qsp = kq.Qbom - dv.QNgoai - qh; int muc = 0;
+            double qh = h == null ? 0 : (vq.NhanhQbom.Contains("QHmin") ? qhMin : vq.QVT) + h.QThem, gio = TPhutBe(kq, dv) / 60, qsp = kq.Qbom - dv.QNgoai - qh; int muc = 0;
             if (h != null) Hang(v, LaMa(++muc) + ". Họng nước trong nhà", V(kq.ChiHong ? kq.Qbom - dv.QNgoai : qh, 2), G(gio, 2), V(3.6 * (kq.ChiHong ? kq.Qbom - dv.QNgoai : qh) * gio, 2), H + "Bảng H.6, H.2.9" + (kq.ChiHong ? "" : "; " + T + "B.3.16"));
             Hang(v, LaMa(++muc) + ". Chữa cháy ngoài nhà", V(dv.QNgoai, 2), dv.QNgoai > 0 ? G(dv.TNgoaiH, 2) : "", V(3.6 * dv.QNgoai * dv.TNgoaiH, 2), H + (dv.QNgoai > 0 ? "H.1.3.3" : "Phụ lục C: không tính chung bể này"));
             if (!kq.ChiHong) Hang(v, LaMa(++muc) + ". Sprinkler" + (kq.VungQ != null ? " (vùng tính " + vq.N + " đầu phun)" : ""), V(qsp, 2), G(gio, 2), V(3.6 * qsp * gio, 2), T + "Bảng 1, B.3.15");
             Hang(v, "Thể tích nước chữa cháy", "", "", V(kq.WBe, 2), "Tổng các mục trên");
-            v.Them(c.VBe < kq.WBe - 1e-6 ? MucDat.KhongDat : MucDat.ThongTin, "Chọn bể nước chữa cháy", "", "", G(c.VBe, 2), c.VBe < kq.WBe - 1e-6 ? "KHÔNG ĐỦ: cần ≥ " + V(kq.WBe, 2) + " m³" : "");
+            v.Them(thieuBe != "" ? MucDat.KhongDat : MucDat.ThongTin, "Chọn bể nước chữa cháy", "", "", G(c.VBe, 2), thieuBe);
         }
 
         // đường chủ đạo từ đầu phun 1 về bơm, mỗi nhánh nhập vào có khối "Cân bằng lưu lượng tại nút"
@@ -623,6 +653,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 gom.TryGetValue(s, out k); gom[s] = k + 1;
             }
+            // đặc tính Bp là của các đầu phun: nước họng rẽ ở phía xa hơn nút đang xét phải trừ ra. reVao: đoạn đưa nước đó vào đường chủ đạo; null = rẽ ngay trên đường này hoặc trên nửa vòng kia
+            KqNut nutRe = kq.Nut.Find(delegate(KqNut n) { return n.Nut == kq.NutRe; }); string re = nutRe != null && !kq.ChiHong ? nutRe.Nhan : ""; bool daRe = false;
+            KqDoan reVao = re == "" || tren.Contains(re) ? null : ChuoiVeNguon(m, kq, re, tren).LastOrDefault();
             // tên hiện trong bảng: nửa vòng quay lại nút đã qua thì áp ở đó khác lần trước ⇒ thêm dấu '
             List<string> hien = new List<string> { dau }; foreach (KqDoan d in cd) { string t = NutGan(d); while (hien.Contains(t)) t += "'"; hien.Add(t); }
             Func<string, List<KqDoan>> nhap = delegate(string g) { return kq.Doan.FindAll(delegate(KqDoan x) { return !x.VeBom && !LaAo(m, x) && x.DuongVong == 0 && !string.IsNullOrEmpty(x.Nhan) && NutGan(x) == g && !cd.Contains(x); }); };
@@ -632,6 +665,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
             List<KqDoan> het = new List<KqDoan>(cd); het.AddRange(kq.Doan.FindAll(delegate(KqDoan d) { return d.VeBom; }));
             int dem = 0, nhanh = 1, cuoiNhanh = -1; bool trongI = !kq.ChiHong; string cot0Truoc = ""; double qTai = kq.ChiHong ? kq.QVT : 0;
+            // Áp nút của bộ giải là số lớn hơn trong hai đường. Đường đầu phun quyết định cột áp ⇒ bảng đi theo đường đó: bu = phần áp họng nhỉnh hơn, trừ khỏi áp nút để áp cuối bảng = P_J đem cộng ra PB.
+            // buVong: bu ở đầu khối vòng, dùng cho nửa kia (nửa không có tủ không mang phần nhỉnh hơn của nửa này)
+            double bu = !kq.HongThang && kq.DoiAp > 0 ? kq.DoiAp : 0, buVong = bu; bool daNoiHong = false;
             for (int i = 0; i + 1 < cd.Count; i++) if (!giuaNua(i) && nut[NutGan(cd[i])].Loai != LoaiNut.DauPhun && nhap(NutGan(cd[i])).Exists(delegate(KqDoan x) { return laNhanh(x, cd[i], cd[i + 1]); })) cuoiNhanh = i;
             for (int i = 0; i < het.Count; i++)
             {
@@ -642,17 +678,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     e = het[++i]; L += e.L; dp += e.DeltaP; dz += e.DeltaZ;
                     if (!gc.Contains(e.GhiChu)) gc += (gc == "" ? "" : "; ") + e.GhiChu;
                 }
+                if (!d.VeBom && (xa == re || reVao != null && xa == NutGan(reVao))) daRe = true;
                 string gan = NutGan(e), ganH = e.VeBom ? gan : hien[i + 1], doan = xaH + "-" + ganH; KqDoan sau = i + 1 < het.Count ? het[i + 1] : null;
                 bool dauPhun = nut.ContainsKey(xa) && nut[xa].Loai == LoaiNut.DauPhun, ganDau = !d.VeBom && nut[gan].Loai == LoaiNut.DauPhun;
                 string cot0 = trongI ? "I" : i <= cuoiNhanh ? LaMa(nhanh + 1) : d.VeBom ? "Về bơm" : "Ống cấp";
 
                 // khối cân bằng tại nút cuối đoạn
-                List<string> kh = new List<string>(); double pg = e.PCuoi, qg = d.Q;
-                if (d.VeBom || sau == null) { }
-                else if (sau.VeBom)
+                List<string> kh = new List<string>(); double pDau = d.PDau - (d.VeBom ? 0 : bu), pCuoi = e.PCuoi - (d.VeBom ? 0 : bu), pg = pCuoi, qg = d.Q; bool cuoiOng = !d.VeBom && (sau == null || sau.VeBom);
+                if (d.VeBom) { }
+                else if (cuoiOng)
                 {
-                    if (kq.QNguon - d.Q > 1e-6) kh.Add("Nước vào mạng ở nhiều chỗ từ một ống góp: tổng lưu lượng Q = " + V(kq.QNguon, 3) + " l/s");
-                    if (sau.PDau < pg - 1e-6) kh.Add("Đường họng nước quyết định cột áp bơm: từ đây tính theo áp suất của đường họng P" + ganH + " = " + V(sau.PDau, 5) + " MPa");
+                    double pQd = sau != null ? sau.PDau : kq.PJ;      // áp tại nguồn của đường quyết định
+                    if (sau != null && kq.QNguon - d.Q > 1e-6) kh.Add("Nước vào mạng ở nhiều chỗ từ một ống góp: tổng lưu lượng Q = " + V(kq.QNguon, 3) + " l/s");
+                    if (kq.HongThang && !kq.ChiHong && Math.Abs(pQd - pg) > 1e-6) kh.Add("Đường họng nước quyết định cột áp bơm: từ đây tính theo áp suất của đường họng P" + ganH + " = " + V(pQd, 5) + " MPa");
                 }
                 else
                 {
@@ -663,22 +701,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     }
                     else
                     {
+                        double qKia = 0;
                         if (d.DuongVong > 0)
                         {
                             KqDoan kia = kq.Doan.Find(delegate(KqDoan x) { return x.KhoiVong == d.KhoiVong && x.DuongVong == 3 - d.DuongVong && NutGan(x) == gan; });
-                            if (kia != null) { qg += kia.Q; kh.Add("Hai nửa vòng gặp nhau: Q = " + V(d.Q, 3) + " + " + V(kia.Q, 3) + " = " + V(qg, 3) + " l/s; lấy nửa có áp suất lớn hơn (nửa kia " + V(kia.PCuoi, 5) + " MPa)"); }
+                            KqDoan sauRe = daRe ? null : kq.Doan.Find(delegate(KqDoan x) { return x.KhoiVong == d.KhoiVong && x.DuongVong == 3 - d.DuongVong && NutXa(x) == re; }); if (sauRe != null) daRe = true;
+                            if (kia != null) { qg += kia.Q; kh.Add("Hai nửa vòng gặp nhau: Q = " + V(d.Q, 3) + " + " + V(kia.Q, 3) + " = " + V(qg, 3) + " l/s; lấy nửa có áp suất lớn hơn (nửa kia " + V(kia.PCuoi - buVong, 5) + " MPa" + (sauRe != null ? ", gồm QVT = " + V(kq.QVT, 3) + " l/s họng nước" : "") + ")"); pg = Math.Max(pg, kia.PCuoi - buVong); qKia = kia.Q; }
                         }
-                        double qn = 0, qk = 0, qc = 0; int soDau = 0, dauKia = 0;
-                        foreach (KqDoan x in nhap(gan)) if (laNhanh(x, d, sau)) { qn += x.Q; soDau += qua[x]; } else if (qua.ContainsKey(x)) { qc += x.Q; dauKia += qua[x]; } else qk += x.Q;
+                        double qn = 0, qk = 0, qc = 0, qRe = 0; int soDau = 0, dauKia = 0;
+                        foreach (KqDoan x in nhap(gan)) if (laNhanh(x, d, sau)) { qn += x.Q; soDau += qua[x]; if (x == reVao) qRe = kq.QVT; } else if (qua.ContainsKey(x)) { qc += x.Q; dauKia += qua[x]; } else qk += x.Q;
                         if (trongI && !ganDau)
                         {
-                            string qi = "Q" + doan + (qn > 0 ? " + Q phía bên kia (" + soDau + " đầu phun) = " + V(d.Q, 3) + " + " + V(qn, 3) : ""); double q = d.Q + qn;
+                            if (daRe) qRe = kq.QVT;
+                            string qi = "Q" + doan + (qKia > 0 ? " + Q nửa vòng kia" : "") + (qn > 0 ? " + Q phía bên kia (" + soDau + " đầu phun)" : "") + (qRe > 0 ? " − QVT họng nước" : ""); double q = d.Q + qKia + qn - qRe;
+                            if (qKia + qn + qRe > 0) qi += " = " + V(d.Q, 3) + (qKia > 0 ? " + " + V(qKia, 3) : "") + (qn > 0 ? " + " + V(qn, 3) : "") + (qRe > 0 ? " − " + V(qRe, 3) : "");
                             kh.Add("Nhánh I: QI = " + qi + " = " + V(q, 3) + " l/s; đặc tính thủy lực Bp1 = QI²/P" + ganH + " = " + So0(q * q / pg));
                         }
                         else if (qn > 0)
                         {
-                            nhanh++; string n = LaMa(nhanh);
-                            kh.Add("Nhánh " + n + " (" + soDau + " đầu phun): Q" + n + " = √(Bp" + nhanh + "·P" + ganH + ") = " + V(qn, 3) + " l/s; đặc tính thủy lực Bp" + nhanh + " = Q" + n + "²/P" + ganH + " = " + So0(qn * qn / pg));
+                            nhanh++; string n = LaMa(nhanh); double q = qn - qRe;
+                            kh.Add("Nhánh " + n + " (" + soDau + " đầu phun): Q" + n + " = √(Bp" + nhanh + "·P" + ganH + ") = " + V(q, 3) + " l/s; đặc tính thủy lực Bp" + nhanh + " = Q" + n + "²/P" + ganH + " = " + So0(q * q / pg));
+                            if (qRe > 0) kh.Add("Lưu lượng họng nước vách tường QVT = " + V(kq.QVT, 3) + " l/s rẽ trên nhánh này, cộng riêng");
                         }
                         if (qc > 0) kh.Add("Nước từ phía kia của ống chính (" + dauKia + " đầu phun): Q = " + V(qc, 3) + " l/s");
                         if (qk > 1e-9) kh.Add(Math.Abs(qk - kq.QVT) < 1e-6 ? "Lưu lượng họng nước vách tường QVT = " + V(qk, 3) + " l/s" : "Nước từ đường ống khác của mạng: Q = " + V(qk, 3) + " l/s");
@@ -687,14 +730,28 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (sau.DuongVong > 0) kh.Add("Do mạng vòng nên lưu lượng chia 2: " + V(qg, 3) + "/2 = " + V(sau.Q, 3) + " l/s mỗi nửa vòng" + (hien.Exists(delegate(string t) { return t.EndsWith("'"); }) ? " (dấu ': nút đã qua, áp tính lại theo nửa vòng này)" : ""));
                         else if (qg - sau.Q > 1e-6) kh.Add("Nước chia theo nhiều đường của mạng (cân bằng nút): đường này " + V(sau.Q, 3) + " l/s");
                     }
-                    if (sau.PDau - pg > 1e-6) { kh.Add("Lấy áp suất lớn hơn: đường đầu phun " + V(pg, 5) + ", đường họng nước " + V(sau.PDau, 5) + " MPa (" + T + "B.2.11.3)"); pg = sau.PDau; }
+                    if (kq.HongThang && sau.PDau - pg > 1e-6) { kh.Add("Lấy áp suất lớn hơn: đường đầu phun " + V(pg, 5) + ", đường họng nước " + V(sau.PDau, 5) + " MPa (" + T + "B.2.11.3)"); pg = sau.PDau; }
+                }
+                if (!d.VeBom && !kq.HongThang)
+                {
+                    double pNut = cuoiOng ? e.PCuoi : sau.PDau;
+                    if (bu > 0 || pNut - pg > 1e-6)
+                    {
+                        if (!daNoiHong && (cuoiOng || pNut - pg > bu + 1e-6 || nut[gan].Nut == kq.NutRe))
+                        {
+                            daNoiHong = true;
+                            kh.Add("Đường họng nước cần " + V(pNut, 5) + " MPa ở nút này, so riêng ở bảng BƠM; đường đầu phun quyết định cột áp bơm nên bảng này tính theo đường đầu phun");
+                        }
+                        bu = pNut - pg;
+                    }
+                    if (!giuaNua(i)) buVong = bu;
                 }
                 if (kh.Count > 0) kh[0] = "Cân bằng lưu lượng tại nút " + ganH + ": áp suất P" + ganH + " = " + V(pg, 5) + " MPa\n" + kh[0];
 
                 string q0 = d.VeBom ? "" : "q" + xaH + " = " + V(dauPhun ? nut[xa].QDau : qTai, 3) + "\n";
                 b.Them(QuaNhanh(d) ? MucDat.KhongDat : MucDat.ThongTin, cot0 == cot0Truoc ? "" : cot0, doan, q0 + "Q" + doan + " = " + V(d.Q, 3), kq.ChiHong ? "" : dem.ToString(),
                     d.Dn.ToString(), G(d.D, 1), V(d.V, 3), G(L, 3), !double.IsNaN(d.Kt) ? So0(d.Kt) : "A = " + G(d.A, 7),
-                    "P" + xaH + " = " + V(d.PDau, 5) + "\nP" + doan + " = " + V(dp, 5) + (Math.Abs(dz) > 5e-6 ? "\nΔZ = " + V(dz, 5) : "") + (kh.Count > 0 || sau == null || sau.VeBom && !d.VeBom ? "\nP" + ganH + " = " + V(e.PCuoi, 5) : ""), gc);
+                    "P" + xaH + " = " + V(pDau, 5) + "\nP" + doan + " = " + V(dp, 5) + (Math.Abs(dz) > 5e-6 ? "\nΔZ = " + V(dz, 5) : "") + (kh.Count > 0 || sau == null || sau.VeBom && !d.VeBom ? "\nP" + ganH + " = " + V(pCuoi, 5) : ""), gc);
                 if (kh.Count > 0) b.Them(MucDat.ThongTin, "", string.Join("\n", kh.ToArray()));
                 cot0Truoc = cot0; qTai = qg; if (!d.VeBom && !ganDau) trongI = false;
             }

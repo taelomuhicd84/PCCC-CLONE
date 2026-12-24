@@ -31,6 +31,13 @@ public class Thu10_HinhBom
         k.Dung("HB thể tích bể", Co(h, "BỂ NƯỚC CHỮA CHÁY 291 m³"));
         Anh(h, Environment.GetEnvironmentVariable("HINHBOM_PNG"));
 
+        // hai trục, ống về bơm mỗi trục to hơn ống sát nguồn: ống ra trục, ống đẩy, ống góp không nhỏ hơn ống đã khai; tuyến họng riêng không theo ống đó
+        DauVaoMang hai = new DauVaoMang(); hai.SoTruc = 2; hai.Hong = new HongTl(); hai.Hong.Rieng = true; VeBom(hai, 150, false, false);
+        s = SoLieuBom.Tu(Mang(125, 0, 65), kq, hai);
+        k.Dung("HB hai trục: ống về bơm DN150 ra đủ hai trục, đẩy, góp", s.Ra.Count == 3 && s.Ra[0].Dn == 150 && s.Ra[1].Dn == 150 && !s.Ra[0].TuChon && s.Ra[2].Dn == 65 && s.DnDay == 150 && s.DnGop == 150, Ra(s) + "đẩy DN" + s.DnDay + " góp DN" + s.DnGop);
+        VeBom(hai, 200, true, false); s = SoLieuBom.Tu(Mang(125, 0, 65), kq, hai);
+        k.Dung("HB hai trục + ống góp DN200: ra trục vẫn DN150", s.Ra[0].Dn == 150 && s.Ra[1].Dn == 150 && s.DnGop == 200 && s.DnDay == 200, Ra(s) + "góp DN" + s.DnGop);
+
         // họng chung mạch: không có tuyến riêng từ trạm bơm; hai trục khai tay mà mạng một nguồn
         dv.Hong.Rieng = false; dv.QNgoai = 0;
         s = SoLieuBom.Tu(Mang(125, 0, 0), kq, dv);
@@ -40,8 +47,11 @@ public class Thu10_HinhBom
         // chỉ họng nước
         kq.ChiHong = true;
         s = SoLieuBom.Tu(Mang(0, 0, 65), kq, dv);
-        k.Dung("HB chỉ họng nước: một tuyến, không van báo động", s.Ra.Count == 1 && s.Ra[0].Dn == 65 && !s.Ra[0].BaoDong, Ra(s));
+        k.Dung("HB chỉ họng nước: một tuyến, không van báo động, DN100 của ống mỗi trục", s.Ra.Count == 1 && s.Ra[0].Dn == 100 && !s.Ra[0].BaoDong, Ra(s));
         Hinh(k, "chỉ họng nước", s, 0, 1);
+        // chỉ họng, hai trục: ống về bơm to hơn ống sát nguồn không mất khỏi sơ đồ; tuyến ngoài nhà không theo ống đó
+        hai = new DauVaoMang(); hai.SoTruc = 2; hai.Hong = new HongTl(); hai.QNgoai = 15; VeBom(hai, 150, false, false); s = SoLieuBom.Tu(Mang(0, 0, 100), kq, hai);
+        k.Dung("HB chỉ họng, hai trục: ra họng, đẩy, góp theo ống về bơm DN150", s.Ra.Count == 2 && s.Ra[0].Dn == 150 && !s.Ra[0].BaoDong && s.Ra[1].Dn == 100 && s.DnDay == 150 && s.DnGop == 150, Ra(s) + "đẩy DN" + s.DnDay + " góp DN" + s.DnGop);
 
         BangKq b = HinhBom.Bang(s.Bom);
         k.Chu("HB bảng bơm", string.Join("|", b.Cot) + "/" + string.Join("|", b.Hang[0]) + "/" + b.Hang[1][0] + "|" + b.Hang[1][2] + "|" + b.Hang[1][3] + "/" + b.Hang[2][0] + "|" + b.Hang[2][2] + "|" + b.Hang[2][3],
