@@ -12,6 +12,7 @@
 // HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
 // HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKVONGN (HKVONG có thêm hành lang ngang ở giữa),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
+// HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), KIEMHE (đếm theo tên hệ).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
@@ -95,6 +96,11 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKTHAYQ" || ca == "HKTHAYTE") { ThayCoHk(ed, ca == "HKTHAYQ" ? "HK_QUAT" : "HK_TE", "QUAT_CUA_TOI"); return; }
                 if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
+                if (ca == "KIEMHE") { KiemHe(ed); return; }
+                if (ca == "HKCOPY" || ca == "HKBOTEN" || ca == "HKTHEM") { SuaMatBang(ca); return; }
+                if (ca == "HKDUNG" || ca == "HKTHOI") { typeof(TKPCCC.Lenh).GetField("ttHkThuDung", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, ca == "HKDUNG" ? "HK-T2-HL" : ""); return; }
+                if (ca == "HKGO") { NhapHk("HK_LX", "30"); return; }
+                if (ca == "HKGOTEN") { ThamSo t = Hk.Tim(PhienHutKhoi.Vung[0].Ts, "HK_VTEN"); t.GiaTri = "PHÒNG NGỦ LỚN"; t.Nguon = NguonSo.Nhap; return; }
                 if (ca == "HKTL") { NhapHk("HK_TL", "200"); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
                 if (ca == "HKKHAC") { NhapHk("HK_H", "650"); PhienHutKhoi.BanVe = "khac.dwg"; PhienHutKhoi.DauBanVe = "khac"; return; }
@@ -230,6 +236,59 @@ namespace TKPCCC.ThuTinh
         {
             double[] x = { x0, x1, x1, x0 }, y = { y0, y0, y1, y1 };
             for (int i = 0; i < 4; i++) { Line l = new Line(new Point3d(x[i], y[i], 0), new Point3d(x[(i + 1) % 4], y[(i + 1) % 4], 0)); l.Layer = "TUONG"; Them(l); }
+        }
+
+        /// HKCOPY: COPY mặt bằng trái (mọi thứ có mép trái dưới x = 35 m, kể cả hệ hút khói, bảng) lên 80 m. HKBOTEN: xoá chữ tên mặt bằng. HKTHEM: thêm KHO 8 × 6 m trong mặt bằng trái, chưa có vùng.
+        void SuaMatBang(string ca)
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                ObjectId idMs = SymbolUtilityServices.GetBlockModelSpaceId(db);
+                ms = (BlockTableRecord)tr.GetObject(idMs, ca == "HKTHEM" ? OpenMode.ForWrite : OpenMode.ForRead);
+                ObjectIdCollection ids = new ObjectIdCollection();
+                foreach (ObjectId id in ms)
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); DBText t = e as DBText;
+                    if (ca == "HKBOTEN" && t != null && t.TextString.StartsWith("MẶT BẰNG")) { t.UpgradeOpen(); t.Erase(); }
+                    double x = 0; try { x = e.GeometricExtents.MinPoint.X; } catch (System.Exception) { }
+                    if (ca == "HKCOPY" && (x < 35000 || DauHk(e).ContainsKey("hkphu")) && !(t != null && t.TextString == "KHUNG TÊN")) ids.Add(id);
+                }
+                if (ca == "HKTHEM") { Tuong(22000, 0, 30000, 6000); Tuong(21800, -200, 30200, 6200); ChuHk(24000, 3000, "KHO SÁCH", 250); }
+                if (ids.Count > 0)
+                {
+                    IdMapping map = new IdMapping();
+                    db.DeepCloneObjects(ids, idMs, map, false);
+                    foreach (IdPair p in map) if (p.IsCloned && p.IsPrimary) ((Entity)tr.GetObject(p.Value, OpenMode.ForWrite, false, true)).TransformBy(Matrix3d.Displacement(new Vector3d(0, 80000, 0)));
+                }
+                tr.Commit();
+            }
+        }
+
+        /// Mọi thứ trên bản vẽ và từng hệ theo tên (đếm quạt, miệng, tim ống, phần phụ, bảng; chỗ quạt), hệ đang mở trong phiên. Hai dòng bằng nhau là bản vẽ và phiên y như nhau.
+        void KiemHe(Editor ed)
+        {
+            SortedDictionary<string, int[]> he = new SortedDictionary<string, int[]>(StringComparer.Ordinal); Dictionary<string, string> cho = new Dictionary<string, string>();
+            int tong = 0, vung = 0, lop = 0;
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead)) lop++;
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead);
+                    tong++; if (e.Layer == "PCCC_VUNG") vung++;
+                    Dictionary<string, string> xd = DauHk(e); string ten, hk;
+                    if (!xd.TryGetValue("hkten", out ten) && !xd.TryGetValue("hkphu", out ten)) continue;
+                    int[] n; if (!he.TryGetValue(ten, out n)) { he[ten] = n = new int[5]; cho[ten] = ""; }
+                    xd.TryGetValue("hk", out hk);
+                    n[hk == "quat" ? 0 : hk == "mieng" ? 1 : hk == "tuyen" ? 2 : e is Table ? 4 : 3]++;
+                    if (hk == "quat") { Point3d p = TamHk(e); cho[ten] += string.Format(CultureInfo.InvariantCulture, "@{0:0},{1:0}", p.X, p.Y); }
+                }
+                tr.Commit();
+            }
+            string s = "";
+            foreach (KeyValuePair<string, int[]> p in he) s += " " + p.Key + "=" + string.Join("/", Array.ConvertAll(p.Value, delegate(int x) { return x.ToString(); })) + cho[p.Key];
+            KqHk kq = PhienHutKhoi.Tinh();
+            ed.WriteMessage("\n[THU] KIEMHE tong=" + tong + " vung=" + vung + " lop=" + lop + s + string.Format(CultureInfo.InvariantCulture, " phien={0}:{1:0.0}:{2}", PhienHutKhoi.TenHe(), kq.HCan, string.Join(",", TKPCCC.Lenh.TT_HkDsHe().ToArray())));
         }
 
         void ChuHk(double x, double y, string chu, double cao)

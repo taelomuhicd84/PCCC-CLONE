@@ -134,8 +134,29 @@ namespace TKPCCC.TinhToan.HutKhoi
         /// Tên các hệ đã lưu, theo thứ tự lưu.
         public static List<string> DsHe() { return dsHe.ConvertAll(delegate(HeLuu h) { return h.Ten; }); }
 
+        /// Chụp cả phiên trước lượt tự động; gọi hàm trả về là phiên về đúng lúc chụp. Lượt tự động chỉ thay danh sách, không sửa ô, vùng, tuyến cũ nên giữ tham chiếu là đủ.
+        public static Action Chup()
+        {
+            List<ThamSo> ts = Ts; List<VungHk> vung = new List<VungHk>(Vung); ThoHk tho = Tho; double[] goc = Goc;
+            string banVe = BanVe, dau = DauBanVe, thuMuc = ThuMucKq, heVung = HeVung;
+            List<string> luuY = new List<string>(LuuY); List<HeLuu> he = new List<HeLuu>(dsHe);
+            return delegate
+            {
+                Ts = ts; Vung.Clear(); Vung.AddRange(vung); Tho = tho; Goc = goc;
+                BanVe = banVe; DauBanVe = dau; ThuMucKq = thuMuc; HeVung = heVung;
+                LuuY.Clear(); LuuY.AddRange(luuY); dsHe.Clear(); dsHe.AddRange(he);
+            };
+        }
+
+        /// Phiên, kể cả các hệ đã lưu, có số người dùng gõ. Tên hệ không kể: lượt tự động tự đặt.
+        public static bool CoSoGo()
+        {
+            Func<List<ThamSo>, List<VungHk>, bool> co = delegate(List<ThamSo> ts, List<VungHk> vung) { return ts.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap && t.Ma != "HK_TEN"; }) || vung.Exists(delegate(VungHk v) { return CoNhap(v.Ts); }); };
+            return co(Ts, Vung) || dsHe.Exists(delegate(HeLuu h) { return co(h.Ts, h.Vung); });
+        }
+
         /// Chép trị số sang bộ ô mới dựng: phép kiểm riêng của ô (Kiem) gắn với chính ô đó nên không chép ô nguyên khối được.
-        static List<ThamSo> ChepO(List<ThamSo> tu, List<ThamSo> moi)
+        internal static List<ThamSo> ChepO(List<ThamSo> tu, List<ThamSo> moi)
         {
             foreach (ThamSo t in tu)
             {

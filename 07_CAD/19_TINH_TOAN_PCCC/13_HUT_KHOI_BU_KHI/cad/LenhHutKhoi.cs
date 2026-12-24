@@ -1,6 +1,7 @@
 // Lệnh CAD phép tính 13: PCCC_TT_HUTKHOI (quét mặt bằng), PCCC_TT_HK_DEXUAT (vẽ tuyến máy đề xuất), PCCC_TT_HK_TUYEN (quét lại tuyến), PCCC_TT_HK_VE (nhãn + bảng). C# 5.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -233,6 +234,8 @@ namespace TKPCCC
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
                     Dictionary<string, string> xd = TT_DocXData(e);
                     xd["tuyen"] = TT_HkDauTuyen(PhienHutKhoi.Tho); // lượt tự động sau so lại, biết tuyến đã bị sửa tay chưa
+                    double[] q = TT_HkTamKhoi(tr, e, xd, m);
+                    if (q != null) xd["cho"] = q[0].ToString("R", CultureInfo.InvariantCulture) + ";" + q[1].ToString("R", CultureInfo.InvariantCulture); // copy cả mặt bằng thì mọi nét lệch đúng bằng quạt: vẫn là tuyến của máy
                     TT_GhiXData(db, tr, e, xd);
                 }
                 tr.Commit();
@@ -363,6 +366,7 @@ namespace TKPCCC
         static void TT_HkXong(Document doc, KqHk kq, bool ghiFile)
         {
             Editor ed = doc.Editor;
+            if (kq != null && TT_HkCoTrongTong(doc.Database, PhienHutKhoi.TenHe())) PhienHutKhoi.LuuY.Add("Bảng TỔNG HỢP HÚT KHÓI trên bản vẽ còn số cũ của " + PhienHutKhoi.TenHe() + ": bấm Tự động từ vùng rồi Enter để máy vẽ lại.");
             foreach (string s in PhienHutKhoi.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
             if (TT_MoUi(Hk.MA)) return;
             TT_HkCanCungBanVe(doc, "chạy PCCC_TT_HUTKHOI để quét mặt bằng bản vẽ này");

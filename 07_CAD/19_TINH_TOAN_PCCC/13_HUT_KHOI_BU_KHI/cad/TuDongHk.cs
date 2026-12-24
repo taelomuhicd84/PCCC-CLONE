@@ -41,6 +41,10 @@ namespace TKPCCC
         static readonly Dictionary<string, List<string>> ttHkLuuY = new Dictionary<string, List<string>>(); // lưu ý của từng hệ: MoHe xoá LuuY
         static readonly HashSet<string> ttHkBoHe = new HashSet<string>(); // hệ lượt trước, lượt này không còn
         static readonly Dictionary<string, double[]> ttHkQuatMay = new Dictionary<string, double[]>(); // chỗ máy đặt quạt, m WCS: khác đi là người dùng đã kéo
+        static TT_GoHk ttHkGo = new TT_GoHk();                          // số người dùng đã gõ của bản vẽ ttHkDauTd, mọi cửa sổ
+        static Dictionary<string, string> ttHkCtCu = new Dictionary<string, string>(); // ô công trình đang là số gõ lúc xong lượt trước: sang bản vẽ khác, ô không đổi từ đó là của bản vẽ cũ
+        static HashSet<string> ttHkDat = new HashSet<string>();         // ô "dat" của lượt spec vừa rồi
+        static string ttHkThuDung = "";                                 // chỉ cho kiểm thử: tên hệ mà tới lượt nó thì dừng như bấm Esc
 
         /// Ô công trình của lượt tự động, sửa được trước khi chạy.
         public static List<ThamSo> TT_HkCongTrinh() { return ttHkCt ?? (ttHkCt = ThamSoHk.TaoCongTrinh()); }
@@ -87,17 +91,62 @@ namespace TKPCCC
             if ((h[2] - h[0]) * m < 1 || (h[3] - h[1]) * m < 1) throw new System.Exception("cửa sổ quét nhỏ hơn 1 m: bấm hai góc quanh cả mặt bằng");
             ghiDe = ghiDe ?? new Dictionary<string, string>();
             TT_HkSoatGhiDe(ghiDe);
+            ghiDe = ghiDe.Where(p => p.Value.Trim() != "").ToDictionary(p => p.Key, p => p.Value); // trị rỗng: để mặc định
 
+            // Cả lượt một giao dịch: Esc, hết giờ, lỗi không lường trước thì bản vẽ và phiên cùng về như trước lượt
+            Action traLai = TT_HkChup(doc);
+            try
+            {
+                using (Transaction tr = db.TransactionManager.StartTransaction())
+                {
+                    string kq = TT_HkCaLuot(doc, h, g, ghiDe, m);
+                    tr.Commit();
+                    return kq;
+                }
+            }
+            catch (System.Exception ex)
+            {
+                traLai();
+                if (ex.Message.Contains("bản vẽ không đổi")) throw;
+                throw new System.Exception(ex.Message.TrimEnd('.') + ": đã bỏ cả lượt, bản vẽ không đổi", ex);
+            }
+        }
+
+        /// Ảnh chụp phiên và mọi biến nhớ của lượt tự động; gọi hàm trả về là về như lúc chụp.
+        static Action TT_HkChup(Document doc)
+        {
+            Action phien = PhienHutKhoi.Chup();
+            List<ThamSo> ct = TT_HkCongTrinh(), giu = PhienHutKhoi.ChepO(ct, ThamSoHk.TaoCongTrinh());
+            List<VungTd> vung = TT_HkVungTd; List<TomTatHe> he = TT_HkHeTd; double[] cua = ttHkCua; string dau = ttHkDauTd;
+            TT_GoHk go = ttHkGo; Dictionary<string, string> ctCu = ttHkCtCu; HashSet<string> dat = ttHkDat, boHe = new HashSet<string>(ttHkBoHe); object ud = doc.UserData[TT_DAU_HK];
+            Action a = TT_HkChup(ttHkTenHo), b = TT_HkChup(ttHkLuuY), c = TT_HkChup(ttHkQuatMay), d = TT_HkChup(ttHkChoBang);
+            return delegate
+            {
+                phien(); a(); b(); c(); d();
+                PhienHutKhoi.ChepO(giu, ct);
+                TT_HkVungTd = vung; TT_HkHeTd = he; ttHkCua = cua; ttHkDauTd = dau; ttHkGo = go; ttHkCtCu = ctCu; ttHkDat = dat;
+                ttHkBoHe.Clear(); ttHkBoHe.UnionWith(boHe); doc.UserData[TT_DAU_HK] = ud;
+            };
+        }
+        static Action TT_HkChup<T>(Dictionary<string, T> d)
+        {
+            Dictionary<string, T> cu = new Dictionary<string, T>(d);
+            return delegate { d.Clear(); foreach (KeyValuePair<string, T> p in cu) d[p.Key] = p.Value; };
+        }
+
+        static string TT_HkCaLuot(Document doc, double[] h, double[] g, Dictionary<string, string> ghiDe, double m)
+        {
+            Editor ed = doc.Editor; Database db = doc.Database;
             PhienHutKhoi.LuuY.Clear();
             bool cung = ttHkDauTd != "" && TT_HkCungBanVe(doc) && ttHkDauTd == PhienHutKhoi.DauBanVe;
-            bool lai = cung && Enumerable.Range(0, 4).All(i => Math.Abs(ttHkCua[i] - h[i]) * m < 1e-3);
-            if (!cung && ttHkDauTd != "") ttHkCt = null;                // bản vẽ khác là công trình khác
+            bool trum = cung && h[0] <= ttHkCua[0] + 1 / m && h[1] <= ttHkCua[1] + 1 / m && h[2] >= ttHkCua[2] - 1 / m && h[3] >= ttHkCua[3] - 1 / m; // quét lại đủ chỗ của lượt trước
             TT_HkNhanBanVe(doc);
             List<string> chung = new List<string>(PhienHutKhoi.LuuY);
+            if (!cung && ttHkDauTd != "") TT_HkBoCongTrinhCu(chung);    // bản vẽ khác là công trình khác
             if (PhienHutKhoi.Vung.Count > 0) PhienHutKhoi.LuuHe();      // hệ đang mở, số vừa gõ
-            TT_GoHk go = lai ? TT_HkNhoSo(g) : new TT_GoHk();
-            List<string> heCu = lai ? TT_HkHeTd.ConvertAll(x => x.Ten) : new List<string>();
-            List<ThamSo> ct = TT_HkCongTrinh();
+            TT_GoHk go = ttHkGo = cung ? TT_HkNhoSo(m) : new TT_GoHk();
+            List<string> heCu = trum ? TT_HkHeTd.ConvertAll(x => x.Ten) : new List<string>();
+            List<ThamSo> ct = PhienHutKhoi.ChepO(TT_HkCongTrinh(), ThamSoHk.TaoCongTrinh()); // "dat" chỉ có hiệu lực trong lượt này
             TT_HkApGhiDe(ct, ghiDe);
             TT_HkThietBiCo(db, h, ct, chung);
 
@@ -107,7 +156,8 @@ namespace TKPCCC
             Dictionary<int, string> tenTang = new Dictionary<int, string>();
             TT_NenHk nen = new TT_NenHk();
             int han = hanChot;                                          // spec có hạn chung của cả gói; lệnh gõ tay đặt hạn cho từng tầng
-            foreach (TT_TangHk t in TT_HkTachTang(db, h, m))
+            List<TT_TangHk> khung = TT_HkTachTang(db, h, m); HashSet<int> hong = new HashSet<int>();
+            foreach (TT_TangHk t in khung)
             {
                 try
                 {
@@ -120,14 +170,23 @@ namespace TKPCCC
                 catch (System.Exception ex)
                 {
                     if (TT_HkPhaiDung(ex, han)) throw;
+                    hong.Add(t.So);                                     // hệ cũ của tầng này để nguyên
                     he.Add(TT_HkHong(t.Ten == "" ? "Cửa sổ quét" : "Tầng " + t.Ten, 0, "KHÔNG RA VÙNG", ex.Message));
                 }
                 finally { hanChot = han; }
             }
-            if (vung.Count > 0 && tenTang.Count == 0) TT_HkChiaCum(vung, chung);
+            if (vung.Count > 0 && tenTang.Count == 0)
+            {
+                TT_HkChiaCum(vung, chung);
+                khung = vung.GroupBy(v => v.Tang).Select(k => new TT_TangHk { So = k.Key, H = new double[] { (k.Min(v => v.V.Bien.Min(p => p[0])) + g[0]) / m, (k.Min(v => v.V.Bien.Min(p => p[1])) + g[1]) / m, (k.Max(v => v.V.Bien.Max(p => p[0])) + g[0]) / m, (k.Max(v => v.V.Bien.Max(p => p[1])) + g[1]) / m } }).ToList();
+            }
 
             // 2. số đã gõ, luật, tách hệ
-            foreach (VungTd v in vung) { go.TraVung(v.V, g); TT_HkApGhiDe(v.V.Ts, ghiDe); }
+            foreach (VungTd v in vung)
+            {
+                go.TraVung(v.V, g); TT_HkApGhiDe(v.V.Ts, ghiDe);
+                if (Hk.Tim(v.V.Ts, "HK_VTEN").Nguon == NguonSo.Nhap && Hk.Chu(v.V.Ts, "HK_VTEN") != "") v.Ten = Hk.Chu(v.V.Ts, "HK_VTEN"); // tên người dùng gõ thắng chữ trên bản vẽ, xếp loại theo nó
+            }
             List<HeTd> ds = new List<HeTd>(); int soTang = 1;
             if (vung.Count > 0)
             {
@@ -145,11 +204,12 @@ namespace TKPCCC
             }
             foreach (VungTd v in vung) if (v.Hut == VungTd.CO && !v.Bat && Hk.Chon(v.V.Ts, "HK_VHUT") != 2) chung.Add(v.Ten + ": " + v.LyDo + " " + v.XemLai);
 
-            // 3. từng hệ một giao dịch
+            // 3. nhận hệ cũ theo chỗ, rồi từng hệ một giao dịch con
+            List<string> thua = TT_HkNhanHeCu(db, ds, khung, hong, h, g, go, chung, m);
             List<ObjectId> bang = new List<ObjectId>();                 // bảng lần đầu vẽ: xếp một hàng dưới cửa sổ, cuối lượt dời ra chỗ trống
             foreach (HeTd t in ds)
             {
-                try { he.Add(TT_HkMotHe(doc, t, h, g, ct, soTang, nen, ghiDe, go, bang, m)); }
+                try { if (t.Ten == ttHkThuDung) throw new System.Exception("đã dừng bằng Esc, bản vẽ không đổi"); he.Add(TT_HkMotHe(doc, t, h, g, ct, soTang, nen, ghiDe, go, bang, m)); }
                 catch (System.Exception ex)
                 {
                     if (TT_HkPhaiDung(ex, han)) throw;
@@ -157,11 +217,13 @@ namespace TKPCCC
                     he.Add(TT_HkHong(t.Ten, t.Vung.Count, "CHƯA LÀM ĐƯỢC", ex.Message));
                 }
             }
-            foreach (string s in heCu) if (!he.Exists(x => x.Ten == s)) TT_HkBoHe(db, s, chung);
+            foreach (string s in thua) TT_HkBoHe(db, s, chung, m);
+            foreach (string s in heCu) if (!he.Exists(x => x.Ten == s) && TT_HkTim(db, s).Count == 0) ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + s); // hệ chưa làm được lần nào, hoặc người dùng đã xoá hết hình
             foreach (TomTatHe t in he) ttHkBoHe.Remove(PhienHutKhoi.DauBanVe + "|" + t.Ten);
             TT_HkVeTong(db, he, h, bang, m);
             TT_HkDoiBang(db, bang, h, m);
 
+            List<string> dsGo = TT_HkXongDat(he, vung, ct, ghiDe);
             TT_HkVungTd = vung; TT_HkHeTd = he; ttHkCua = h; ttHkDauTd = PhienHutKhoi.DauBanVe;
             PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.HeVung = ""; PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh();
             PhienHutKhoi.LuuY.Clear();
@@ -173,7 +235,7 @@ namespace TKPCCC
             JavaScriptSerializer js = new JavaScriptSerializer();
             js.MaxJsonLength = int.MaxValue;
             Dictionary<string, object> kq = (Dictionary<string, object>)js.DeserializeObject(TongHopHk.Json(he, vung));
-            kq["luu_y"] = chung;
+            kq["luu_y"] = chung; kq["go"] = dsGo;
             return js.Serialize(kq);
         }
 
@@ -184,6 +246,8 @@ namespace TKPCCC
             if (c.Count < 4) throw new System.Exception("\"cua_so\" phải là [x1,y1,x2,y2]");
             double x1 = D(c[0]) + g.Gx, y1 = D(c[1]) + g.Gy, x2 = D(c[2]) + g.Gx, y2 = D(c[3]) + g.Gy;
             Dictionary<string, object> dat = Lay(o, "dat") as Dictionary<string, object> ?? new Dictionary<string, object>();
+            if (!TT_HkCungBanVe(g.Doc) && (PhienHutKhoi.CoSoGo() || TT_HkVungTd.Exists(v => TT_GoHk.Go(v.V.Ts).Count > 0) || ttHkCtCu.Count > 0))
+                throw new System.Exception("trang Hút khói đang giữ số người dùng gõ của bản vẽ khác (" + Path.GetFileName(PhienHutKhoi.BanVe) + "), chạy ở đây là mất: báo người dùng tự chạy PCCC_TT_HK_TUDONG ở bản vẽ này, hoặc làm tiếp trên bản vẽ kia");
             string kq = TT_HkTuDong(g.Doc, new Extents2d(Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2)),
                 dat.ToDictionary(p => p.Key, p => Convert.ToString(p.Value, new CultureInfo("vi-VN")))); // ô đọc số kiểu Việt Nam: 3.6 trong JSON ⇒ "3,6"
             g.KqDoc.Add(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(kq));
@@ -215,7 +279,7 @@ namespace TKPCCC
             return true;
         }
 
-        /// Sai mã, sai trị thì dừng trước khi đụng bản vẽ.
+        /// Sai mã, sai trị thì dừng trước khi đụng bản vẽ. Trị rỗng: chỉ kiểm mã.
         static void TT_HkSoatGhiDe(Dictionary<string, string> ghiDe)
         {
             List<ThamSo> o = ThamSoHk.TaoCongTrinh();
@@ -224,6 +288,7 @@ namespace TKPCCC
             {
                 ThamSo t = Hk.Tim(o, p.Key);
                 if (t == null || t.ChiDoc || t.Ma == "HK_TEN" || t.Ma == "HK_VTEN") throw new System.Exception("không có ô \"" + p.Key + "\" để gõ đè");
+                if (p.Value.Trim() == "") continue;
                 if (!TT_HkDatO(t, p.Value, NguonSo.Nhap)) throw new System.Exception(p.Key + " không có mục \"" + p.Value + "\", chọn một trong: " + string.Join("; ", t.LuaChon));
                 if (t.NgoaiMien().Length > 0) throw new System.Exception(p.Key + ": " + t.NgoaiMien());
             }
@@ -235,26 +300,76 @@ namespace TKPCCC
             foreach (ThamSo t in ts) if (ghiDe.TryGetValue(t.Ma, out s)) TT_HkDatO(t, s, NguonSo.Nhap);
         }
 
-        /// Số người dùng đã gõ ở lượt trước trên cùng cửa sổ, để lượt sau không mất.
+        /// Sang bản vẽ khác: ô công trình không đổi từ lượt trước là số của bản vẽ kia, bỏ; ô vừa gõ thì giữ.
+        static void TT_HkBoCongTrinhCu(List<string> luuY)
+        {
+            List<string> bo = new List<string>(); string cu;
+            foreach (ThamSo t in TT_HkCongTrinh())
+                if (t.Nguon == NguonSo.Nhap && ttHkCtCu.TryGetValue(t.Ma, out cu) && cu == t.GiaTri)
+                {
+                    bo.Add(t.Ten + " = " + t.GiaTri);
+                    t.GiaTri = t.GiaTriMacDinh; t.Nguon = t.NguonTrong;
+                }
+            if (bo.Count > 0) luuY.Add("Bản vẽ khác, đã bỏ số công trình gõ cho bản vẽ trước: " + string.Join("; ", bo) + ". Vẫn đúng thì gõ lại.");
+        }
+
+        /// Cuối lượt: trả câu "ô = trị" của mọi ô đang khác mặc định vì người dùng gõ hoặc "dat"; ô "dat" thôi là số người dùng gõ; số máy đọc về lại lưới Công trình.
+        static List<string> TT_HkXongDat(List<TomTatHe> he, List<VungTd> vung, List<ThamSo> ct, Dictionary<string, string> ghiDe)
+        {
+            List<string> kq = ghiDe.Select(p => p.Key + " = " + p.Value + " (dat)").ToList();
+            Action<string, List<ThamSo>> xet = delegate(string cho, List<ThamSo> ts)
+            {
+                foreach (ThamSo t in TT_GoHk.Go(ts))
+                    if (ghiDe.ContainsKey(t.Ma)) t.Nguon = NguonSo.MacDinh;
+                    else if (t.GiaTri != t.GiaTriMacDinh) kq.Add(cho + t.Ma + " = " + t.GiaTri);
+            };
+            foreach (ThamSo t in TT_HkCongTrinh())
+                if (!ghiDe.ContainsKey(t.Ma)) { ThamSo c = Hk.Tim(ct, t.Ma); t.GiaTri = c.GiaTri; t.Nguon = c.Nguon; }
+            xet("", ct);
+            foreach (VungTd v in vung) xet(v.Ten + ": ", v.V.Ts);
+            foreach (TomTatHe t in he)
+            {
+                if (!PhienHutKhoi.MoHe(t.Ten)) continue;
+                xet(t.Ten + ": ", PhienHutKhoi.Ts);
+                foreach (VungHk v in PhienHutKhoi.Vung) foreach (ThamSo o in TT_GoHk.Go(v.Ts)) if (ghiDe.ContainsKey(o.Ma)) o.Nguon = NguonSo.MacDinh;
+                PhienHutKhoi.LuuHe();
+            }
+            ttHkDat = new HashSet<string>(ghiDe.Keys);
+            ttHkCtCu = TT_GoHk.Go(TT_HkCongTrinh()).ToDictionary(t => t.Ma, t => t.GiaTri);
+            return kq;
+        }
+
+        /// Số người dùng đã gõ trên bản vẽ này, để lượt sau không mất: của hệ theo tên hệ, của vùng theo chỗ.
         class TT_GoHk
         {
             public Dictionary<string, List<ThamSo>> He = new Dictionary<string, List<ThamSo>>();
             public List<KeyValuePair<double[], List<ThamSo>>> Vung = new List<KeyValuePair<double[], List<ThamSo>>>(); // {x, y, A}, m WCS
 
-            public void NhoVung(VungHk v, double[] g, bool vhut) { Vung.Add(new KeyValuePair<double[], List<ThamSo>>(Tam(v, g), Go(v.Ts).FindAll(t => (t.Ma == "HK_VHUT") == vhut))); }
+            /// vhut: chỉ ô Hút khói vùng này (lưới vùng của trang), không thì mọi ô còn lại.
+            public void NhoVung(VungHk v, double[] g, bool vhut) { Vung.Add(new KeyValuePair<double[], List<ThamSo>>(Tam(v, g).Concat(new double[] { vhut ? 1 : 0 }).ToArray(), Go(v.Ts).FindAll(t => (t.Ma == "HK_VHUT") == vhut))); }
+            /// Thêm số nhớ từ các lượt trước: hệ, vùng mà phiên đang giữ thì phiên thắng, chỉ lấy lại ô bị "dat" của lượt trước đè.
+            public void Gop(TT_GoHk cu)
+            {
+                List<ThamSo> nay;
+                foreach (KeyValuePair<string, List<ThamSo>> p in cu.He)
+                    if (!He.TryGetValue(p.Key, out nay)) He[p.Key] = p.Value; else nay.AddRange(p.Value.FindAll(t => ttHkDat.Contains(t.Ma) && Hk.Tim(nay, t.Ma) == null));
+                Vung = cu.Vung.Select(p => new KeyValuePair<double[], List<ThamSo>>(p.Key, p.Value.FindAll(t => ttHkDat.Contains(t.Ma) || !Vung.Exists(q => q.Key[3] == p.Key[3] && Trung(q.Key, p.Key)))))
+                    .Where(p => p.Value.Count > 0).Concat(Vung).ToList(); // TraVung: mục sau thắng
+            }
             /// Cùng chỗ, diện tích lệch dưới 5 % (như PhienHutKhoi.DatVung) là vẫn vùng đó.
+            static bool Trung(double[] p, double[] a) { return Math.Abs(p[2] - a[2]) <= 0.05 * a[2] && Math.Max(Math.Abs(p[0] - a[0]), Math.Abs(p[1] - a[1])) <= 0.05 * Math.Sqrt(a[2]); }
             public void TraVung(VungHk v, double[] g)
             {
                 double[] a = Tam(v, g);
-                foreach (KeyValuePair<double[], List<ThamSo>> p in Vung)
-                    if (Math.Abs(p.Key[2] - a[2]) <= 0.05 * a[2] && Math.Max(Math.Abs(p.Key[0] - a[0]), Math.Abs(p.Key[1] - a[1])) <= 0.05 * Math.Sqrt(a[2])) Tra(v.Ts, p.Value);
+                foreach (KeyValuePair<double[], List<ThamSo>> p in Vung) if (Trung(p.Key, a)) Tra(v.Ts, p.Value);
             }
             static double[] Tam(VungHk v, double[] g) { return new double[] { g[0] + (v.Bien.Min(p => p[0]) + v.Bien.Max(p => p[0])) / 2, g[1] + (v.Bien.Min(p => p[1]) + v.Bien.Max(p => p[1])) / 2, v.A }; }
             public static List<ThamSo> Go(List<ThamSo> ts) { return ts.FindAll(t => t.Nguon == NguonSo.Nhap && t.Ma != "HK_TEN"); }
             public static void Tra(List<ThamSo> ts, List<ThamSo> go) { foreach (ThamSo t in go) { ThamSo n = Hk.Tim(ts, t.Ma); n.GiaTri = t.GiaTri; n.Nguon = NguonSo.Nhap; } }
         }
 
-        static TT_GoHk TT_HkNhoSo(double[] g)
+        /// Số nhớ từ các lượt trước cộng số vừa gõ ở trang.
+        static TT_GoHk TT_HkNhoSo(double m)
         {
             TT_GoHk go = new TT_GoHk();
             foreach (string ten in TT_HkDsHe())
@@ -263,7 +378,8 @@ namespace TKPCCC
                 go.He[ten] = TT_GoHk.Go(PhienHutKhoi.Ts);
                 foreach (VungHk v in PhienHutKhoi.Vung) go.NhoVung(v, PhienHutKhoi.Goc, false);
             }
-            foreach (VungTd v in TT_HkVungTd) go.NhoVung(v.V, g, true); // ô Hút khói vùng này chỉ sửa ở lưới vùng của trang
+            foreach (VungTd v in TT_HkVungTd) go.NhoVung(v.V, new double[] { ttHkCua[0] * m, ttHkCua[1] * m }, true); // ô Hút khói vùng này chỉ sửa ở lưới vùng của trang
+            go.Gop(ttHkGo);
             return go;
         }
 
@@ -431,6 +547,20 @@ namespace TKPCCC
                 .Where(x => PhanLoaiHk.Nhom(x) != NhomHk.Khong && PhanLoaiHk.Nhom(x) != NhomHk.NgoaiD2).Distinct());
         }
 
+        /// Chữ giống tên phòng cần xét D.2, trong khung h mà không nằm trong vùng nào.
+        static List<string> TT_HkTenNgoai(NenKhoi nk, double[] h, List<List<Point2d>> vung)
+        {
+            List<string> kq = new List<string>();
+            foreach (KeyValuePair<Point2d, string> c in nk.Chu)
+            {
+                string s = c.Value.Split('\r', '\n')[0].Trim(), kd = ChuVn.BoDau(s).ToUpperInvariant();
+                NhomHk n = PhanLoaiHk.Nhom(s);
+                if (!TT_HkTrong(h, c.Key) || s.Length > 40 || kd.StartsWith("TANG", StringComparison.Ordinal) || TT_HK_CHU_THICH.IsMatch(kd) || vung.Exists(v => TrongDaGiac(v, c.Key))) continue;
+                if (n != NhomHk.Khong && n != NhomHk.NgoaiD2 && (n != NhomHk.ChuaRo || TT_HK_TEN_UU_TIEN.IsMatch(kd)) && !kq.Contains(s)) kq.Add(s);
+            }
+            return kq;
+        }
+
         static readonly Regex TT_HK_KHONG_TEN = new Regex(@"^Vùng (\S+-)?\d+$"); // TT_HkTenPhong đặt khi vùng không có chữ, TT_HkVungTang thêm tên tầng
         /// Gợi ý chỗ đặt quạt của mọi tầng, m cục bộ: trục có chữ, hộp không chữ.
         class TT_NenHk { public List<double[]> Truc = new List<double[]>(), Hop = new List<double[]>(); }
@@ -441,18 +571,22 @@ namespace TKPCCC
             string o = t.Ten == "" ? "" : t.Ten + ": ", khoa = PhienHutKhoi.DauBanVe + "|" + string.Join(";", t.H.Select(x => SoVn.Inv(x * m, 1))), ho;
             Func<List<List<Point2d>>> docVung = () => VungCoSan(db).Where(d => d.Count > 2 && TT_HkTrong(t.H, DiemTrongMat(d))).ToList();
             List<List<Point2d>> co = docVung();
-            if (co.Count == 0)
+            bool san = co.Count > 0;
+            if (!san)
             {
                 ttHkTenHo[khoa] = TT_HkNhanVung(ed, db, t.H, m);
                 co = docVung();
                 if (co.Count == 0) throw new System.Exception("bộ nhận vùng không ra gian phòng nào: vẽ polyline kín quanh từng phòng trên layer " + LAYER_VUNG + " rồi chạy lại");
                 luuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả.");
             }
+            else luuY.Add(o + "dùng " + co.Count + " vùng có sẵn trên layer " + LAYER_VUNG + ", máy không tự nhận thêm vùng.");
             if (ttHkTenHo.TryGetValue(khoa, out ho) && ho != "") luuY.Add(o + "có tên trên bản vẽ mà không nhận ra vùng: " + ho + ". Xem D.2 có đòi hút ở đó không; có thì vẽ polyline kín trên layer " + LAYER_VUNG + " rồi chạy lại.");
             List<VungTd> kq = new List<VungTd>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 NenKhoi nk = DungNenKhoi(db, tr, false, t.H);
+                List<string> ngoaiVung = san ? TT_HkTenNgoai(nk, t.H, co).Except((ho ?? "").Split(new string[] { ", " }, StringSplitOptions.None)).ToList() : new List<string>();
+                if (ngoaiVung.Count > 0) luuY.Add(o + "phòng có tên mà nằm ngoài mọi vùng, máy chưa xét: " + string.Join(", ", ngoaiVung) + ". Cần xét thì vẽ polyline kín trên layer " + LAYER_VUNG + ", hoặc xoá hết vùng của tầng để máy nhận lại, rồi chạy lại.");
                 List<TT_VungHk> ds = new List<TT_VungHk>();
                 foreach (List<Point2d> d in co)
                 {
@@ -640,7 +774,6 @@ namespace TKPCCC
         {
             Editor ed = doc.Editor; Database db = doc.Database;
             KiemEsc();
-            t.Ten = TT_HkTenTrong(db, t.Ten, h, m);
             List<string> y = new List<string>();
             PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Tho = null; PhienHutKhoi.HeVung = "";
             List<ThamSo> ts = PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(), daGo;
@@ -666,13 +799,7 @@ namespace TKPCCC
             {
                 ThoHk cu = TT_HkDoc(db, tr);
                 q = cu.Quat;
-                if (cu.Ong.Count > 0)                                   // xoá hết tim ống là muốn máy đi lại
-                    TT_HkTim(db, tr, t.Ten, delegate(Entity e, Dictionary<string, string> xd)
-                    {
-                        string dau = TT_HkXd(xd, "tuyen");              // ở quạt, TT_HkThayTuyen ghi
-                        if (TT_HkLaTuyen(e, xd) && TT_HkXd(xd, "may") != "1" || dau != "" && (cu.Nhan.Count > 0 || dau != TT_HkDauTuyen(cu))) tay = true;
-                        return false;
-                    });
+                tay = TT_HkSuaTay(db, tr, t.Ten, cu, m);
                 tr.Commit();
             }
             string khoa = PhienHutKhoi.DauBanVe + "|" + t.Ten;
@@ -688,7 +815,7 @@ namespace TKPCCC
             Point3d? goc = TT_HkBang(db, t.Ten).Count > 0 ? (Point3d?)null : TT_HkGocBang(db, bang, h, m);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                if (!giu) TT_HkVeQuat(db, tr, TT_HkRa(q[0], q[1], m), m, t.Vung.Exists(v => v.ChoNgoai.Exists(c => c[0] == q[0] && c[1] == q[1])) ? "Quat" : "Truc dung");
+                if (!giu) TT_HkVeQuat(db, tr, TT_HkRa(q[0], q[1], m), m, ChonQuatHk.OMatNgoai(t, q) ? "Quat" : "Truc dung");
                 if (tay)
                 {
                     kq = TT_HkVeLai(ed, db, tr, goc, 0, false);
@@ -713,10 +840,30 @@ namespace TKPCCC
             return th;
         }
 
-        /// Dấu hình của tim ống, miệng (WCS, tới mm), không theo thứ tự vẽ: lượt sau khác đi là người dùng đã kéo nét, dời miệng, xoá bớt.
-        static string TT_HkDauTuyen(ThoHk t)
+        /// Tuyến của hệ ten (đọc ra cu) có nét người dùng tự vẽ, hoặc khác dấu máy ghi ở quạt lúc vẽ. Xoá hết tim ống là muốn máy đi lại.
+        static bool TT_HkSuaTay(Database db, Transaction tr, string ten, ThoHk cu, double m)
         {
-            Func<double, int, string> so = (x, i) => Math.Round((x + PhienHutKhoi.Goc[i]) * 1000 + 0.27).ToString("F0", CultureInfo.InvariantCulture); // 0,27: toạ độ chẵn nửa mm không rơi vào mép làm tròn
+            bool tay = false;
+            if (cu.Ong.Count > 0)
+                TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd)
+                {
+                    string dau = TT_HkXd(xd, "tuyen");                  // ở quạt, TT_HkThayTuyen ghi
+                    if (TT_HkLaTuyen(e, xd) && TT_HkXd(xd, "may") != "1" || dau != "" && cu.Nhan.Count > 0) tay = true;
+                    if (dau == "" || dau == TT_HkDauTuyen(cu)) return false;
+                    double[] q = TT_HkTamKhoi(tr, e, xd, m); double x, y;
+                    string[] c = TT_HkXd(xd, "cho").Split(';');
+                    // Quạt và cả tuyến cùng dời hơn 5 m: mặt bằng được copy hoặc dời, không phải sửa tuyến
+                    if (q == null || c.Length != 2 || !double.TryParse(c[0], NumberStyles.Float, CultureInfo.InvariantCulture, out x) || !double.TryParse(c[1], NumberStyles.Float, CultureInfo.InvariantCulture, out y)
+                        || DungTuyenHk.Cach(q[0], q[1], x, y) < TT_HK_CACH_CUM || dau != TT_HkDauTuyen(cu, x - q[0], y - q[1])) tay = true;
+                    return false;
+                });
+            return tay;
+        }
+
+        /// Dấu hình của tim ống, miệng (WCS, tới mm), không theo thứ tự vẽ: lượt sau khác đi là người dùng đã kéo nét, dời miệng, xoá bớt. dx, dy: dời thử, m.
+        static string TT_HkDauTuyen(ThoHk t, double dx = 0, double dy = 0)
+        {
+            Func<double, int, string> so = (x, i) => Math.Round((x + PhienHutKhoi.Goc[i] + (i == 0 ? dx : dy)) * 1000 + 0.27).ToString("F0", CultureInfo.InvariantCulture); // 0,27: toạ độ chẵn nửa mm không rơi vào mép làm tròn
             IEnumerable<string> nd = t.Ong.Select(o => string.Join(" ", o.Select(p => so(p[0], 0) + "," + so(p[1], 1)))).Concat(t.Mieng.Select(g => so(g.X, 0) + "," + so(g.Y, 1) + "," + Hk.VietCo(g.Rong, g.Cao)));
             uint h = 2166136261;                                        // FNV-1a
             foreach (char c in string.Join(";", nd.OrderBy(s => s, StringComparer.Ordinal))) h = unchecked((h ^ c) * 16777619);
@@ -749,29 +896,66 @@ namespace TKPCCC
             return q;
         }
 
-        /// Tên hệ đã dùng cho mặt bằng ngoài cửa sổ này (nhà khác cùng bản vẽ) ⇒ thêm số, không đè hệ kia.
-        static string TT_HkTenTrong(Database db, string ten, double[] h, double m)
+        class TT_NetHk { public ObjectId Id; public string Ten, Hk; public double[] P; public int Cho; public Type Kieu; }
+
+        /// Tên hệ của lượt này lấy theo hệ đang nằm trên chính mặt bằng đó (HeCuHk.Gan); hệ được copy sang chỗ khác thì phần trong cửa sổ đổi tên, bản kia không đụng. Trả các hệ cũ của mặt bằng đã quét mà lượt này không còn.
+        static List<string> TT_HkNhanHeCu(Database db, List<HeTd> ds, List<TT_TangHk> khung, HashSet<int> hong, double[] h, double[] g, TT_GoHk go, List<string> luuY, double m)
         {
+            Func<double[], double[], double> xa = (b, p) => Math.Sqrt(Math.Pow(Math.Max(0, Math.Max(b[0] - p[0], p[0] - b[2])), 2) + Math.Pow(Math.Max(0, Math.Max(b[1] - p[1], p[1] - b[3])), 2)) * m; // p: WCS, đơn vị bản vẽ
             using (Transaction tr = db.TransactionManager.StartTransaction())
-                for (int i = 1; ; i++)
+            {
+                List<TT_NetHk> net = new List<TT_NetHk>();
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
                 {
-                    string s = i == 1 ? ten : ten + "-" + i;
-                    bool trong = false, ngoai = false;
-                    TT_HkTim(db, tr, s, delegate(Entity e, Dictionary<string, string> xd)
-                    {
-                        double[] c = xd.ContainsKey("hk") ? TT_HkTam(e, m) : null;
-                        if (c != null) if (TT_HkTrong(h, new Point2d(c[0] / m, c[1] / m))) trong = true; else ngoai = true;
-                        return false;
-                    });
-                    if (trong || !ngoai) return s;
+                    Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    Dictionary<string, string> xd = TT_DocXData(e);
+                    string ten = TT_HkXd(xd, "hkten") != "" ? TT_HkXd(xd, "hkten") : TT_HkXd(xd, "hkphu");
+                    if (ten == "" || ten == TT_HK_TONG) continue;
+                    double[] p = xd.ContainsKey("hk") ? TT_HkTamKhoi(tr, e, xd, m) : e is Table ? new double[] { ((Table)e).Position.X * m, ((Table)e).Position.Y * m } : TT_HkTam(e, m);
+                    if (p == null) continue;
+                    p[0] /= m; p[1] /= m;
+                    // Cửa sổ không có tên mặt bằng: khung là hộp bao từng cụm vùng, trục đặt quạt ở ngoài hộp
+                    TT_TangHk t = e is Table || !TT_HkTrong(h, new Point2d(p[0], p[1])) ? null : khung.OrderBy(k => xa(k.H, p)).FirstOrDefault(k => k.Ten != "" || xa(k.H, p) <= TT_HK_GAN_TRUC);
+                    net.Add(new TT_NetHk { Id = id, Ten = ten, Hk = TT_HkXd(xd, "hk"), P = p, Kieu = e.GetType(), Cho = t == null ? HeCuHk.NGOAI : t.So });
                 }
+                List<string> thua;
+                List<DoiTenHk> doi = HeCuHk.Gan(ds, net.Where(n => n.Hk != "").Select(n => new DauHk { Ten = n.Ten, Quat = n.Hk == "quat", P = new double[] { n.P[0] * m - g[0], n.P[1] * m - g[1] },
+                    Cho = hong.Contains(n.Cho) ? HeCuHk.NGOAI : n.Cho, Xa = hong.Contains(n.Cho) ? double.MaxValue : xa(h, n.P) }).ToList(), out thua);
+                foreach (DoiTenHk d in doi)
+                {
+                    List<TT_NetHk> trong = net.FindAll(n => n.Ten == d.Cu && n.Cho == d.Cho), ngoai = net.FindAll(n => n.Ten == d.Cu && n.Cho != d.Cho);
+                    TT_NetHk quat = trong.Find(n => n.Hk == "quat"); List<TT_NetHk> quatKia = ngoai.FindAll(n => n.Hk == "quat");
+                    // Bảng nằm đâu cũng được, không theo mặt bằng: chỉ lấy khi bản kia cũng có một cái y chỗ đó so với quạt của nó (đã copy theo), không thì để lại cho bản kia
+                    if (quat != null && quatKia.Count > 0)
+                        trong.AddRange(ngoai.FindAll(n => n.Cho == HeCuHk.NGOAI && quatKia.TrueForAll(k => ngoai.Exists(b => b != n && b.Kieu == n.Kieu && Math.Max(Math.Abs(b.P[0] - k.P[0] - n.P[0] + quat.P[0]), Math.Abs(b.P[1] - k.P[1] - n.P[1] + quat.P[1])) * m <= 0.01))));
+                    foreach (TT_NetHk n in trong)
+                    {
+                        Entity e = (Entity)tr.GetObject(n.Id, OpenMode.ForWrite, false, true);
+                        Dictionary<string, string> xd = TT_DocXData(e);
+                        foreach (string k in new string[] { "hkten", "hkphu" }) if (TT_HkXd(xd, k) == d.Cu) xd[k] = d.Moi;
+                        TT_GhiXData(db, tr, e, xd);
+                    }
+                    foreach (TT_NetHk n in trong) n.Ten = d.Moi;
+                    List<ThamSo> daGo; double[] cho; string khoaCu = PhienHutKhoi.DauBanVe + "|" + d.Cu, khoa = PhienHutKhoi.DauBanVe + "|" + d.Moi;
+                    if (go.He.TryGetValue(d.Cu, out daGo)) go.He[d.Moi] = daGo;
+                    if (ttHkQuatMay.TryGetValue(khoaCu, out cho)) ttHkQuatMay[khoa] = cho;
+                    // Số đang nhớ theo tên cũ là của chính mặt bằng này: tên đó giờ thuộc bản kia, chưa tính
+                    if (PhienHutKhoi.MoHe(d.Cu) && PhienHutKhoi.Vung.Count > 0 && TT_HkTrong(h, new Point2d((PhienHutKhoi.Vung[0].Bien[0][0] + PhienHutKhoi.Goc[0]) / m, (PhienHutKhoi.Vung[0].Bien[0][1] + PhienHutKhoi.Goc[1]) / m))) ttHkBoHe.Add(khoaCu);
+                    if (!thua.Contains(d.Moi)) luuY.Add("Hệ " + d.Cu + " có hai bản trên bản vẽ (mặt bằng được copy): bản ở " + ToaDoGon(new Point2d(trong[0].P[0], trong[0].P[1])) + " trong cửa sổ này đổi tên thành " + d.Moi + ".");
+                }
+                tr.Commit();
+                return thua;
+            }
         }
 
-        static List<ObjectId> TT_HkBang(Database db, string ten)
+        static List<ObjectId> TT_HkBang(Database db, string ten) { return TT_HkTim(db, ten).FindAll(id => id.ObjectClass.IsDerivedFrom(RXObject.GetClass(typeof(Table)))); }
+
+        /// Mọi hình mang dấu của hệ ten.
+        static List<ObjectId> TT_HkTim(Database db, string ten)
         {
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                List<ObjectId> kq = TT_HkTim(db, tr, ten, (e, xd) => e is Table);
+                List<ObjectId> kq = TT_HkTim(db, tr, ten, (e, xd) => true);
                 tr.Commit();
                 return kq;
             }
@@ -819,14 +1003,18 @@ namespace TKPCCC
             }
         }
 
-        /// Hệ lượt trước không còn vùng nào bật: xoá nét máy vẽ. Có nét người dùng tự vẽ thì để nguyên cả hệ.
-        static void TT_HkBoHe(Database db, string ten, List<string> luuY)
+        /// Hệ lượt trước không còn vùng nào bật: xoá nét máy vẽ. Có nét người dùng tự vẽ hoặc đã sửa thì để nguyên cả hệ.
+        static void TT_HkBoHe(Database db, string ten, List<string> luuY, double m)
         {
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                if (TT_HkTim(db, tr, ten, (e, xd) => TT_HkLaTuyen(e, xd) && TT_HkXd(xd, "may") != "1").Count > 0)
+                List<ThamSo> ts = PhienHutKhoi.Ts;
+                PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); TT_HkDatO(Hk.Tim(PhienHutKhoi.Ts, "HK_TEN"), ten, NguonSo.Nhap); // TT_HkDoc đọc hệ mang tên ở phiên
+                bool tay = TT_HkSuaTay(db, tr, ten, TT_HkDoc(db, tr), m);
+                PhienHutKhoi.Ts = ts;
+                if (tay)
                 {
-                    luuY.Add("Hệ " + ten + " không còn vùng nào phải hút nhưng có nét người dùng tự vẽ: máy để nguyên trên bản vẽ.");
+                    luuY.Add("Hệ " + ten + " không còn vùng nào phải hút nhưng có nét người dùng tự vẽ hoặc đã sửa: máy để nguyên trên bản vẽ.");
                     return;
                 }
                 if (TT_HkXoa(tr, TT_HkTim(db, tr, ten, (e, xd) => true)) > 0) luuY.Add("Đã xoá hệ " + ten + " của lượt trước: không còn vùng nào phải hút.");
@@ -835,14 +1023,33 @@ namespace TKPCCC
             ttHkBoHe.Add(PhienHutKhoi.DauBanVe + "|" + ten);
         }
 
-        /// Bảng tổng hợp ở bên phải bảng của hệ cuối; lượt sau trên cùng cửa sổ thay bảng cũ, tại chỗ.
+        /// Bảng tổng hợp trên bản vẽ có dòng của hệ ten.
+        static bool TT_HkCoTrongTong(Database db, string ten)
+        {
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                bool co = TT_HkTim(db, tr, TT_HK_TONG, delegate(Entity e, Dictionary<string, string> xd) { Table t = e as Table; return t != null && Enumerable.Range(0, t.Rows.Count).Any(i => t.Cells[i, 0].TextString == ten); }).Count > 0;
+                tr.Commit();
+                return co;
+            }
+        }
+
+        /// "cua" (x0;y0;x1;y1, m) của bảng tổng hợp cũ giao cửa sổ h: hai bảng cùng nói về một chỗ.
+        static bool TT_HkGiaoCua(string cua, double[] h, double m)
+        {
+            string[] s = cua.Split(';'); double[] c = new double[4];
+            for (int i = 0; i < 4; i++) if (s.Length != 4 || !double.TryParse(s[i], NumberStyles.Float, CultureInfo.InvariantCulture, out c[i])) return false;
+            return c[0] < h[2] * m && c[2] > h[0] * m && c[1] < h[3] * m && c[3] > h[1] * m;
+        }
+
+        /// Bảng tổng hợp ở bên phải bảng của hệ cuối; lượt sau có cửa sổ giao cửa sổ cũ thì thay bảng cũ, tại chỗ.
         static void TT_HkVeTong(Database db, List<TomTatHe> he, double[] h, List<ObjectId> bang, double m)
         {
             string cua = string.Join(";", h.Select(x => SoVn.Inv(x * m, 2)));
             Point3d moi = TT_HkGocBang(db, bang, h, m);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                Func<List<ObjectId>> tim = () => TT_HkTim(db, tr, TT_HK_TONG, (e, xd) => TT_HkXd(xd, "cua") == cua);
+                Func<List<ObjectId>> tim = () => TT_HkTim(db, tr, TT_HK_TONG, (e, xd) => TT_HkGiaoCua(TT_HkXd(xd, "cua"), h, m));
                 List<Table> cu = tim().Select(id => (Table)tr.GetObject(id, OpenMode.ForRead)).ToList();
                 Point3d goc = cu.Count > 0 ? cu[0].Position : moi;
                 TT_HkXoa(tr, tim());
