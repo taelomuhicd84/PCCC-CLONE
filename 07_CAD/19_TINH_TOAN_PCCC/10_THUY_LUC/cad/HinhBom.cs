@@ -97,233 +97,283 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
     }
 
-    public class NetBom { public string Lop; public double[] P; /* x1,y1,x2,y2… */ public bool Kin, To; /* To: tô đặc, 3–4 đỉnh */ }
-    public class CungBom { public string Lop; public double X, Y, R, Tu, Den; /* độ, ngược chiều kim đồng hồ; 0–360 = tròn */ }
-    public class ChuBom { public string Lop, Chu; public double X, Y, Cao, Goc; /* độ */ public bool Giua; /* X, Y là tâm chữ; không thì góc dưới trái */ }
-
-    /// Sơ đồ nguyên lý cụm bơm: nét, cung, chữ theo đơn vị mm in (chữ thường cao 2,5), x sang phải, y lên. Bố cục theo hồ sơ mẫu của người dùng.
+    /// Sơ đồ nguyên lý cụm bơm ra HinhPhang: đơn vị mm in (chữ cao 2,5), x sang phải, y lên. Bố cục đo theo hồ sơ mẫu của người dùng;
+    /// GIAN = khoảng nới giữa bơm và khớp mềm đẩy để tên bơm chữ Arial không đè cáp.
     public class HinhBom
     {
-        public const double CAO = 2.5, X_TRAI = -35, X_BANG = 205;
-        const double CAO_HANG = 11; // một hàng của bảng ký hiệu
-        const int DN_XA = 50, DN_MOI = 25, DN_BE = 40, DN_TIEP = 80; // quy ước plugin theo hồ sơ mẫu (không có số tính)
+        const double CAO = 2.5, NET_ONG = 0.3, NET_BANG = 0.25, GIAN = 7;
+        const double XG = 208.7 + GIAN, X_RA = 272.4 + GIAN, BUOC_RA = 12.8; // trục ống góp; mũi tên tuyến ra; khoảng hai tuyến ra
+        const int DN_XA = 50, DN_MOI = 25, DN_CAP = 40, DN_PHAO = 32, DN_TIEP = 80; // quy ước plugin theo hồ sơ mẫu (không có số tính)
         const string ONG = "PCCC_TT_SD_BOM_ONG", VAN = "PCCC_TT_SD_BOM_VAN", KHOA = "PCCC_TT_SD_BOM_KHOA", BOM = "PCCC_TT_SD_BOM_MAY", BE = "PCCC_TT_SD_BOM_BE",
             DIEN = "PCCC_TT_SD_BOM_DIEN", KY = "PCCC_TT_SD_BOM_KYHIEU", CHU = "PCCC_TT_SD_BOM_CHU"; // tiền tố PCCC_TT_SD: lần quét ống sau bỏ qua
-        public static readonly Dictionary<string, short> MauLop = new Dictionary<string, short> { { ONG, 1 }, { VAN, 30 }, { KHOA, 4 }, { BOM, 3 }, { BE, 6 }, { DIEN, 42 }, { KY, 7 }, { CHU, 7 } };
+        static readonly Dictionary<string, short> MAU = new Dictionary<string, short> { { ONG, 1 }, { VAN, 2 }, { KHOA, 4 }, { BOM, 3 }, { BE, 8 }, { DIEN, 42 }, { KY, 7 }, { CHU, 7 } };
 
-        // ký hiệu nằm trên ống: nửa chiều dài (ống ngắt ở hai mép)
-        static readonly Dictionary<string, double> NUA = new Dictionary<string, double> {
-            { "giam_sat", 3 }, { "van_cong", 3 }, { "khoa", 2 }, { "mot_chieu", 2.2 }, { "an_toan", 2 }, { "mem", 2.8 }, { "y_loc", 0 }, { "dong_ho", 0 }, { "bom", 4 }, { "bom_bu", 3 }, { "bao_dong", 3 } };
-        static readonly string[,] BANG_KY_HIEU = {
-            { "giam_sat", "Van cổng có tín hiệu giám sát" }, { "bao_dong", "Van báo động" }, { "van_cong", "Van cổng" }, { "khoa", "Van khóa" }, { "mot_chieu", "Van một chiều" },
-            { "an_toan", "Van an toàn" }, { "mem", "Khớp nối mềm" }, { "y_loc", "Y lọc" }, { "ro", "Rọ hút (luppe)" }, { "dong_ho", "Đồng hồ đo áp" }, { "cong_tac", "Công tắc áp lực" },
-            { "binh", "Bình tích áp" }, { "tiep_nuoc", "Họng tiếp nước" } };
+        // layer của từng ký hiệu, tỉ lệ chèn trên hình (bảng ký hiệu tự co theo ô)
+        static readonly Dictionary<string, string> LOP = new Dictionary<string, string> {
+            { "VAN_GIAM_SAT", VAN }, { "VAN_KHOA", KHOA }, { "BOM", BOM }, { "BOM_BU", BOM }, { "VAN_BAO_DONG", BOM }, { "VAN_1_CHIEU", KY }, { "KHOP_MEM", KY }, { "Y_LOC", KY },
+            { "DONG_HO", KY }, { "BINH_TICH_AP", KY }, { "TU_BOM", KY }, { "VAN_PHAO", KY }, { "HONG_TIEP_BOM", KY } }; // không có ở đây: layer ống
+        static readonly Dictionary<string, double> TI_LE = new Dictionary<string, double> {
+            { "VAN_GIAM_SAT", 0.8 }, { "VAN_CONG", 0.8 }, { "VAN_KHOA", 0.8 }, { "VAN_1_CHIEU", 0.91 }, { "VAN_AN_TOAN", 0.8 }, { "VAN_BAO_DONG", 0.58 }, { "RO_HUT", 1.1 }, { "DONG_HO", 0.9 },
+            { "HONG_TIEP_BOM", 0.73 }, { "HONG_LAY", 0.65 } }; // không có ở đây: 1
+        static readonly string[] BANG_KY_HIEU = { "VAN_GIAM_SAT", "VAN_BAO_DONG", "VAN_CONG", "VAN_KHOA", "VAN_1_CHIEU", "VAN_AN_TOAN", "KHOP_MEM", "Y_LOC", "RO_HUT", "DONG_HO", "CONG_TAC_AP", "HONG_TIEP_BOM", "HONG_LAY" };
 
-        public List<NetBom> Net = new List<NetBom>();
-        public List<CungBom> Cung = new List<CungBom>();
-        public List<ChuBom> Chu = new List<ChuBom>();
-        public Dictionary<string, int> Dem = new Dictionary<string, int>(); // số ký hiệu đã vẽ ngoài bảng ký hiệu
-        public double YTren = 58, YBang;                                     // mép trên cả hình; mép trên bảng BƠM CHỮA CHÁY đặt ở X_BANG
-
-        public static BangKq Bang(BomChon b)
-        {
-            BangKq t = new BangKq();
-            t.Ten = "BƠM CHỮA CHÁY"; t.Cot = new string[] { "KÍ HIỆU", "MÔ TẢ", "LƯU LƯỢNG (l/s)", "CỘT ÁP (mcn)" };
-            string q = SoVn.VietGon(b.Q, 2), h = SoVn.VietGon(b.H, 2);
-            t.Them(MucDat.ThongTin, "EP-01", "Máy bơm động cơ điện (bơm chính)", q, h);
-            t.Them(MucDat.ThongTin, "DP-01", "Máy bơm động cơ diesel (bơm dự phòng)", q, h);
-            t.Them(MucDat.ThongTin, "JP-01", "Máy bơm bù áp", SoVn.VietGon(b.QBu, 2), SoVn.VietGon(b.HBu, 2));
-            return t;
-        }
+        readonly HinhPhang h = new HinhPhang();
 
         // shortcut: luôn vẽ bể thấp hơn bơm (có rọ hút, đường mồi) như hồ sơ mẫu; bể cao hơn bơm thì người dùng xoá hai thứ đó, nâng cấp khi có hồ sơ mẫu kiểu ấy
-        public static HinhBom Tao(SoLieuBom s)
+        /// Ký hiệu của hình đứng trước trong Khoi, ký hiệu của bảng ký hiệu là các khối cuối.
+        public static HinhPhang Tao(SoLieuBom s)
         {
-            HinhBom h = new HinhBom();
-            double xg = 262, ra = 362;
-            List<RaBom> tren = s.Ra.FindAll(delegate(RaBom r) { return r.BaoDong; }), duoi = s.Ra.FindAll(delegate(RaBom r) { return !r.BaoDong; });
+            HinhBom b = new HinhBom();
+            foreach (KeyValuePair<string, short> l in MAU) { LopPhang p = new LopPhang(); p.Mau = l.Value; b.h.Lop[l.Key] = p; }
+            b.BeNuoc(s.Bom.VBe);
+            b.BaTuyen(s);
+            b.TuDien();
+            double yTren = b.TuyenRa(s), yTiep = b.PhiaOngGop(s);
+            b.ChuThich();
+            double x = b.BangKyHieu(yTren);
+            b.BangBom(s.Bom, Math.Min(-96, yTiep - 36), x);
+            return b.h;
+        }
 
-            // bể
-            h.Ve(BE, true, 0, -106, 190, -106, 190, -44, 0, -44);
-            h.Ve(BE, true, 2, -104, 188, -104, 188, -46, 2, -46);
-            h.Ve(BE, false, 2, -58, 188, -58);
-            h.To(ONG, 158.8, -56, 161.2, -56, 160, -58); h.Viet(163, -56.8, "Mực nước");
-            for (double x = 145; x < 180; x += 9) h.Ve(BE, false, x, -60, x + 2, -59.4, x + 4, -60.6, x + 6, -60);
-            h.Viet(127, -82, "BỂ NƯỚC CHỮA CHÁY" + (s.Bom.VBe > 0 ? " " + SoVn.VietGon(s.Bom.VBe, 2) + " m³" : ""));
-            h.Tuyen(ONG, X_TRAI, -52, 0, 73, "khoa", 57, "khoa", 71);
-            h.Ve(KY, false, 38, -52, 42, -56); h.Tron(KY, 42.7, -56.8, 1);
-            h.Viet(X_TRAI, -51, "Cấp nước vào bể"); h.Viet(X_TRAI, -55.8, "DN" + DN_BE); h.Viet(32, -49.5, "Van phao");
+        void BeNuoc(double vBe)
+        {
+            Net(BE, true, 20.9, -78.4, 154.4, -78.4, 154.4, -30.4, 20.9, -30.4);
+            Net(BE, true, 21.9, -77.4, 153.4, -77.4, 153.4, -30.4, 21.9, -30.4);
+            Net(BE, false, 21.9, -43.4, 153.4, -43.4);
+            foreach (double x in new double[] { 46.1, 51, 55.9, 124, 128.9, 133.8, 138.9 }) // gợn nước
+                Net(BE, false, x + 1.67, -43.5, x + 0.2, -43.6, x + 1.88, -44, x + 2.6, -44.4, x + 0.35, -44.6, x + 2.55, -44.8, x + 0.3, -44.95, x + 0.05, -45.2, x + 0.8, -45.7);
+            To(ONG, 124.5, -42.1, 125.7, -42.1, 125.1, -43.4); Viet(120.9, -41.5, "Mực nước", 1.7);
+            Giua(128, -58, "BỂ NƯỚC NGẦM PCCC"); if (vBe > 0) Giua(128, -62.6, SoVn.VietGon(vBe, 2) + " m³");
 
-            // ba tuyến hút – bơm – đẩy
+            // cấp nước vào bể: nhánh dưới qua van phao, nhánh trên xả thẳng
+            Tuyen(-6, -42, 0, 65.76, "VAN_KHOA", 59.4); Dat("VAN_PHAO", 59.76, -42, 0);
+            Net(ONG, false, 30, -42, 30, -36.5); Tuyen(30, -36.5, 0, 40, "VAN_KHOA", 23.4); Net(ONG, false, 70, -36.5, 70, -63.6); MuiTen(ONG, 70, -63.6, -90);
+            string[] nguon = { "ỐNG DN" + DN_CAP, "Đến hệ thống", "cấp nước trong" };
+            for (int i = 0; i < 3; i++) Viet(-4, -32 - 4.3 * i, nguon[i]);
+            Viet(-4, -45.6, "24h");
+            Viet(31, -41.2, "Ống DN" + DN_PHAO); Viet(55.7, -35.7, "Ống DN" + DN_PHAO); Giua(70, -65.9, "Cấp nước");
+            Viet(33.5, -27.5, "Khóa DN" + DN_PHAO); ChiDan(1.2, 33.5, -28.4, 51.5, -28.4, 53, -35.2); ChiDan(1.2, 51.5, -28.4, 51.5, -28.4, 52.2, -40.8);
+            Viet(37, -50.1, "Van phao DN" + DN_PHAO); ChiDan(1.2, 37, -51, 65.8, -51, 65.8, -43.5);
+
+            // khoảng cách miệng hút tới đáy bể
+            Net(KY, false, 103.7, -71.98, 107.4, -71.98); Net(KY, false, 106.1, -70.4, 106.1, -78.6);
+            foreach (double y in new double[] { -71.98, -77.4 }) Day(KY, 0.35, 105.5, y + 0.6, 106.7, y - 0.6);
+            ChuPhang c = Giua(107.9, -74.7, "150"); c.Cao = 2; c.Goc = Math.PI / 2;
+            Giua(97, -86, "SƠ ĐỒ NGUYÊN LÝ CỤM BƠM CHỮA CHÁY").Cao = 3; Day(KY, NET_ONG, 53, -88.6, 141, -88.6);
+        }
+
+        /// Ba tuyến hút – bơm – đẩy, ống thông hai tuyến hút, đường mồi nước.
+        void BaTuyen(SoLieuBom s)
+        {
             string[] ten = { "EP-01", "JP-01", "DP-01" };
+            double[] ys = { -0.6, -13.4, -26.2 }, yc = { -3.4, -17.7, -32.1 }, yCap = { 4.93, -8.8, -20.68 }, r = { 1, 1.5, 2 };
             for (int i = 0; i < 3; i++)
             {
                 bool bu = i == 1;
-                double y = -18 * i, xh = 100 + 7 * i, r = bu ? 3 : 4, xd = 200 + 2 * i;
-                h.Ve(ONG, false, xh, -94, xh, y); h.KyHieu("ro", xh, -94, 0);
-                h.Tuyen(ONG, xh, y, 0, xg - xh, "dong_ho", 145 - xh, "giam_sat", 155 - xh, "y_loc", 174 - xh, "mem", 183 - xh, bu ? "bom_bu" : "bom", 195 - xh, "mem", 210 - xh,
-                    "mot_chieu", 218 - xh, "dong_ho", 236 - xh, "giam_sat", 246 - xh);
-                h.Viet(117, y + 0.9, Dn(bu ? s.DnBu : s.DnHut, bu || s.HutTuChon));
-                h.Viet(221.5, y + 0.9, Dn(bu ? s.DnBu : s.DnDay, bu || s.DayTuChon));
-                h.So(188.5, y + 7.5, i + 1); h.Giua(CHU, 195, y - 6.4, ten[i], CAO, 0);
-                h.Ve(DIEN, false, 195, y + r, 195, y + 7, xd, y + 7, xd, 24 + 3 * i, 100, 24 + 3 * i); // cáp từ tủ điều khiển
+                double y = ys[i], xh = 92.7 + 4.3 * i, xc = 165.9 + 2.5 * i + GIAN, yd = y + (bu ? 2.15 : 3.05), yt = 15.2 + 2.45 * i;
+                Day(ONG, NET_ONG, xh, -68.2, xh, y, xh + 1, y); Dat("RO_HUT", xh, -68.2, 0);
+                Tuyen(xh + 1, y, 0, XG - xh - 1, "DONG_HO", 122.3 - xh, "VAN_GIAM_SAT", 129.5 - xh, "Y_LOC", 145.1 - xh, "KHOP_MEM", 151.3 - xh, bu ? "BOM_BU" : "BOM", 159.35 - xh,
+                    "KHOP_MEM", 173.8 + GIAN - xh, "VAN_1_CHIEU", 180.7 + GIAN - xh, "DONG_HO", 188.3 + GIAN - xh, "VAN_GIAM_SAT", 195.7 + GIAN - xh);
+                Viet(101.2, y + 0.8, Dn(bu ? s.DnBu : s.DnHut, bu || s.HutTuChon));
+                Viet(175.2 + GIAN, y + 2.7, Dn(bu ? s.DnBu : s.DnDay, bu || s.DayTuChon));
+                So(156.8, y + 5.6 - 0.4 * i, i + 1); Viet(162.4, y + (bu ? 1.1 : 2.7), ten[i]);
+                // cáp từ tủ điều khiển, bo góc
+                NetPhang cap = Net(DIEN, false, 91, yt, xc - r[i], yt, xc, yt - r[i], xc, yCap[i] + r[i], xc - r[i], yCap[i], 161.35, yCap[i], 160.35, yCap[i] - 1, 160.35, yd);
+                cap.Dinh[1][2] = cap.Dinh[3][2] = -0.4142; cap.Dinh[5][2] = 0.4142;
                 // công tắc áp lực của từng bơm, trên ống góp
-                double yc = i == 0 ? 9 : -12 - 17 * (i - 1);
-                h.Ve(ONG, false, xg, yc, xg + 6, yc); h.KyHieu("cong_tac", xg + 6, yc, 0);
+                Net(ONG, false, XG, yc[i], XG + 2.4, yc[i]); Dat("CONG_TAC_AP", XG + 2.4, yc[i], 0);
             }
-            h.Ve(KY, false, 114, -100, 126, -100); h.Ve(KY, false, 124, -100, 124, -104); h.Viet(125.5, -103.3, "150");
-            h.Ve(KY, false, 123.2, -100.8, 124.8, -99.2); h.Ve(KY, false, 123.2, -104.8, 124.8, -103.2);
+            // ống thông: vượt tuyến JP bằng cung
+            Tuyen(137.2, -0.6, 270, 11.85, "VAN_GIAM_SAT", 6.7); Net(ONG, false, 137.2, -12.45, 137.2, -14.35).Dinh[0][2] = -1; Net(ONG, false, 137.2, -14.35, 137.2, -26.2);
+            Doc(139.2, -19.8, Dn(s.DnHut, s.HutTuChon));
 
-            // ống thông hai tuyến hút EP, DP: vượt qua tuyến JP
-            h.Tuyen(ONG, 164, 0, 270, 16.8, "giam_sat", 9); h.Cong(ONG, 164, -18, 1.2, 270, 450); h.Ve(ONG, false, 164, -19.2, 164, -36);
-            h.Giua(CHU, 166.9, -27.5, Dn(s.DnHut, s.HutTuChon), CAO, 90);
+            Net(ONG, false, 12, 5, 118.7, 5); Viet(12, 6.2, "ĐƯỜNG MỒI NƯỚC"); Viet(12, 1, "DN" + DN_MOI + " NỐI ĐẾN HỆ THỐNG CẤP NƯỚC");
+            Tuyen(114.7, 5, 270, 31.2, "VAN_KHOA", 25.6); Tuyen(118.7, 5, 270, 5.6, "VAN_KHOA", 2.6);
+            Net(ONG, false, 114.7, -4.6, 118.7, -4.6); Tuyen(118.7, -4.6, 270, 8.8, "VAN_KHOA", 3.2);
+        }
 
-            // mồi nước
-            h.Ve(DIEN, false, 30, 12, 138, 12); h.Viet(30, 13, "ĐƯỜNG MỒI NƯỚC DN" + DN_MOI); h.Viet(30, 8.2, "nối từ hệ thống cấp nước");
-            h.Tuyen(DIEN, 138, 12, 270, 12, "khoa", 6);
-            h.Tuyen(DIEN, 133, 12, 270, 48, "khoa", 38);
-            h.Ve(DIEN, false, 133, -7, 138, -7); h.Tuyen(DIEN, 138, -7, 270, 11, "khoa", 5.5);
-
-            // tủ điều khiển, cảm biến mực nước, tín hiệu báo cháy
-            h.Ve(KY, true, 78, 16, 100, 16, 100, 50, 78, 50);
-            for (int i = 0; i < 3; i++) h.Tron(KY, 84 + 5 * i, 47, 0.7);
-            h.Ve(KY, true, 85.5, 40.5, 92.5, 40.5, 92.5, 45, 85.5, 45); h.Cong(KY, 89, 41, 2.8, 20, 160); h.Ve(KY, false, 89, 41, 87.6, 43);
-            string[] tu = { "Tủ điều khiển", "Bơm điện", "Bơm bù áp", "Bơm diesel" };
-            for (int i = 0; i < 4; i++) h.Giua(CHU, 89, 36.5 - 5 * i, tu[i], 2, 0);
-            h.So(104, 44, 5);
-            for (int i = 0; i < 3; i++) { double x = 82 + 3 * i, y = -61 - 20 * i; h.Ve(DIEN, false, x, 16, x, y); h.Ve(DIEN, false, x - 1, y - 1, x + 1, y + 1); }
-            h.Viet(48, -99.8, "Cảm biến mực nước"); h.Ve(KY, false, 48, -101, 88, -101);
-            h.Ve(ONG, false, 89, 50, 89, 56, 160, 56); h.MuiTen(160, 56, 1); h.Viet(104, 51.5, "Tín hiệu kết nối vào tủ trung tâm báo cháy");
-
-            // tuyến ra: sprinkler ở trên (chồng lên cao dần), họng ở dưới (thấp dần), dưới cùng là họng tiếp nước
-            for (int i = 0; i < tren.Count; i++) h.VeRa(tren[i], xg, ra, 4 + 18 * (tren.Count - 1 - i));
-            for (int i = 0; i < duoi.Count; i++) h.VeRa(duoi[i], xg, ra, -34 - 14 * i);
-            if (tren.Count > 0)
+        void TuDien()
+        {
+            Dat("TU_BOM", 82.95, 10.1, 0); So(93.8, 25.1, 5);
+            Net(DIEN, false, 82.95, 34.3, 82.95, 43.3, 166, 43.3); MuiTen(DIEN, 166, 43.3, 0); Viet(94, 38.4, "Tín hiệu kết nối vào tủ trung tâm báo cháy");
+            for (int i = 0; i < 3; i++)
             {
-                double y2 = 4 + 18 * (tren.Count - 1) + 9;
-                h.Ve(KY, true, 273, -4, 298, -4, 298, y2, 273, y2); h.Viet(273, y2 + 1.5, "CỤM VAN BÁO ĐỘNG");
-                h.YTren = Math.Max(h.YTren, y2 + 6);
+                double x = 80.4 + 2.55 * i, y = -43.4 - 15 * i; // cảm biến mực nước
+                Net(DIEN, false, x, 10.1, x, y); Net(DIEN, false, x - 0.7, y - 0.7, x + 0.7, y + 0.7);
             }
-            double yt = -34 - 14 * duoi.Count, dinh = Math.Max(38, 4 + 18 * tren.Count - 8), day = Math.Min(yt, -54) - 6;
-            h.Tuyen(ONG, 300, yt, 180, 300 - xg, "mot_chieu", 12, "van_cong", 22); h.KyHieu("tiep_nuoc", 304.6, yt, 0);
-            h.Viet(263.5, yt + 0.9, "DN" + DN_TIEP); h.Viet(312, yt - 1.2, "Họng tiếp nước từ xe chữa cháy");
+            Viet(48, -72.4, "Cảm biến mực nước"); ChiDan(1.2, 48, -73.4, 84, -73.4, 85.2, -73.4);
+        }
 
-            // ống góp, bình tích áp
-            h.Ve(ONG, false, xg, day, xg, dinh);
-            foreach (double y in new double[] { day, day - 1, dinh, dinh + 1 }) h.Ve(ONG, false, xg - 2, y, xg + 2, y);
-            h.Giua(CHU, 259.6, -45, Dn(s.DnGop, s.DayTuChon), CAO, 90);
-            h.Ve(ONG, false, 253.2, -54, xg, -54); h.KyHieu("binh", 250, -54, 0); h.So(250, -61.5, 4);
+        /// Tuyến ra: qua van báo động ở trên (chồng cao dần), qua van cổng ở dưới (thấp dần). Trả mép dưới của bảng ký hiệu.
+        double TuyenRa(SoLieuBom s)
+        {
+            int tren = 0, duoi = 0;
+            foreach (RaBom r in s.Ra) if (r.BaoDong) tren++;
+            double yMay = -5.3 + BUOC_RA * (tren - 1) + 4.9, xm = 213.7 + GIAN;
+            int iTren = 0;
+            foreach (RaBom r in s.Ra)
+            {
+                double y = r.BaoDong ? -5.3 + BUOC_RA * (tren - 1 - iTren++) : -24.3 - BUOC_RA * duoi++;
+                Tuyen(XG, y, 0, X_RA - XG, r.BaoDong ? "VAN_GIAM_SAT" : "VAN_CONG", 8.95); MuiTen(ONG, X_RA, y, 0);
+                if (r.BaoDong) Dat("VAN_BAO_DONG", 222.7 + GIAN, y, -90);
+                Viet(232.5 + GIAN, y + 0.8, Dn(r.Dn, r.TuChon)); Viet(232.1 + GIAN, y - 5.5, r.Ten);
+            }
+            yRaCuoi = Math.Min(-37, -24.3 - BUOC_RA * (duoi - 1)); yRaDau = yMay;
+            if (tren == 0) return 21.3;
+            May(xm, -11.1, xm + 17.1, yMay);
+            ChiDan(2.2, xm + 32, yMay + 5.4, xm + 10.5, yMay + 5.4, xm + 10.5, yMay); Viet(xm + 7.7, yMay + 6.6, "CỤM VAN BÁO ĐỘNG");
+            return Math.Max(21.3, yMay + 12.5);
+        }
+        double yRaCuoi, yRaDau; // tuyến ra thấp nhất; mép trên cụm van báo động
 
-            // xả về bể qua van khoá (thử bơm) và van an toàn
-            h.Tuyen(ONG, 212, 34, 0, xg - 212, "khoa", 44); h.MuiTen(212, 34, -1);
-            h.Ve(ONG, false, 238, 34, 238, 26); h.Tuyen(ONG, 238, 26, 0, xg - 238, "an_toan", 8, "khoa", 18);
-            h.Viet(216, 35, "Ra bể nước"); h.Viet(243, 35, "DN" + DN_XA); h.Viet(239.5, 21.5, "Van an toàn");
+        /// Ống góp, bình tích áp, họng tiếp nước, họng lấy nước, đường xả. Trả cao độ ống họng tiếp nước.
+        double PhiaOngGop(SoLieuBom s)
+        {
+            double yt = Math.Min(-52, yRaCuoi - 18), dinh = Math.Max(30.3, yRaDau), x1 = 229.6 + GIAN, x2 = 240 + GIAN;
+            Net(ONG, false, XG, yt - 4.5, XG, dinh);
+            foreach (double y in new double[] { yt - 4.5, yt - 5, dinh, dinh + 0.5 }) Day(ONG, NET_ONG, XG - 0.9, y, XG + 0.9, y);
+            Doc(XG + 2.3, (yRaCuoi + yt) / 2, Dn(s.DnGop, s.DayTuChon));
+            Tuyen(194.15 + GIAN, -38.4, 0, XG - 194.15 - GIAN, "BINH_TICH_AP", 0); So(198.4 + GIAN, -43.2, 4);
 
-            string[] goi = { "Bơm điện EP-01", "Bơm bù áp JP-01", "Bơm diesel DP-01", "Bình tích áp", "Tủ điều khiển bơm" };
-            for (int i = 0; i < 5; i++) { h.So(200, -52 - 6 * i, i + 1); h.Viet(204, -53.2 - 6 * i, goi[i]); }
-            h.Giua(CHU, 95, -114, "SƠ ĐỒ NGUYÊN LÝ CỤM BƠM CHỮA CHÁY", 4, 0); h.Ve(KY, false, 36, -118, 154, -118);
+            Net(ONG, false, XG, yt, x2, yt, x2, yt + 3.5); Dat("HONG_LAY", x2, yt + 3.5, 0);
+            Tuyen(x1, yt + 6.6, 270, 6.6, "VAN_1_CHIEU", 3.6); Dat("HONG_TIEP_BOM", x1, yt + 6.6, 0);
+            Viet(225.8 + GIAN, yt - 3.6, "DN" + DN_TIEP);
+            string[] ten = { "Họng tiếp nước bơm PCCC", "Họng lấy nước PCCC" };
+            for (int i = 0; i < 2; i++)
+            {
+                double x = (i == 0 ? 220.3 : 233.5) + GIAN, y = yt - 12.6 - 10 * i;
+                ChiDan(5, x - HinhPhang.RongChu(ten[i], CAO), y, x, y, i == 0 ? x1 - 1 : x2 - 0.4, i == 0 ? yt + 5.8 : yt + 3.6); Viet(x - HinhPhang.RongChu(ten[i], CAO) + 1, y + 0.8, ten[i]);
+            }
 
-            h.VeBangKyHieu(375, h.YTren);
-            h.YBang = Math.Min(-86, day - 6);
-            List<string> gc = new List<string>();
-            gc.Add("Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.");
-            gc.Add("DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s (TCVN 7336:2021 B.1.9),");
-            gc.Add("ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn DN100: kiểm lại.");
-            gc.Add("DN đường xả, mồi nước, cấp nước bể, họng tiếp nước: trị số thường dùng, chưa tính: kiểm lại.");
-            h.Viet(0, -126, "Ghi chú:");
-            for (int i = 0; i < gc.Count; i++) h.Viet(0, -131 - 4.5 * i, (i == 2 ? "  " : "- ") + gc[i]);
-            return h;
+            // xả về bể qua van khoá (thử bơm) và qua van an toàn
+            Tuyen(157.4, 26.2, 0, XG - 157.4, "VAN_KHOA", 47.3 + GIAN);
+            Net(KY, false, 157.7, 27.6, 156.9, 27, 157.4, 26.2, 157.8, 25.5, 156.9, 25);
+            double xa = 197.76 + GIAN;
+            Net(ONG, false, 191.3 + GIAN, 26.2, 191.3 + GIAN, 20.7, xa - 1.4, 20.7, xa - 1.4, 18.9, xa - 0.9, 18.9);
+            Tuyen(xa, 20.7, 0, XG - xa, "VAN_KHOA", 204.7 + GIAN - xa); Dat("VAN_AN_TOAN", xa, 20.7, 0);
+            Viet(158.5, 21.8, "Ra bể nước PCCC"); Viet(191.5 + GIAN, 27.2, "DN" + DN_XA); Viet(183.5 + GIAN, 17.2, "DN" + DN_XA);
+            Viet(177 + GIAN, 11.6, "Van an toàn"); ChiDan(0, 177 + GIAN, 10.5, 195.96 + GIAN, 10.5, xa, 16);
+            return yt;
+        }
+
+        void ChuThich()
+        {
+            string[] goi = { "Bơm điện", "Bơm bù áp", "Bơm diesel", "Bình tích áp", "Tủ điều khiển máy bơm" };
+            for (int i = 0; i < 5; i++) { So(162, -35.7 - 5.25 * i, i + 1); Viet(164.9, -36.95 - 5.25 * i, goi[i]); }
+        }
+
+        /// Bảng ký hiệu góc trên phải, mép dưới ở y; trả mép phải.
+        double BangKyHieu(double y)
+        {
+            const double HANG = 6.1, DAU = 7.9, X = 247.4, XC = X + 16, X2 = X + 83;
+            int n = BANG_KY_HIEU.Length; double dinh = y + HANG * n + DAU;
+            Khung(X, y, X2, dinh); Day(KY, NET_BANG, XC, y, XC, dinh);
+            Giua((X + XC) / 2, dinh - DAU / 2, "KÝ HIỆU"); Giua((XC + X2) / 2, dinh - DAU / 2, "GIẢI THÍCH KÝ HIỆU");
+            for (int i = 0; i < n; i++)
+            {
+                double yt = dinh - DAU - HANG * i, goc = BANG_KY_HIEU[i] == "VAN_AN_TOAN" ? Math.PI / 2 : 0;
+                KhoiSd k = KyHieuSd.Lay(BANG_KY_HIEU[i]); double[] b = k.Hop;
+                if (goc > 0) b = new double[] { -b[3], b[0], -b[1], b[2] }; // van an toàn nằm ngang như mẫu
+                double tl = Math.Min(1, Math.Min(5 / (b[3] - b[1]), 11 / (b[2] - b[0])));
+                Day(KY, NET_BANG, X, yt, X2, yt);
+                KhoiPhang q = Khoi(k.Ten, (X + XC) / 2 - tl * (b[0] + b[2]) / 2, yt - HANG / 2 - tl * (b[1] + b[3]) / 2, tl); q.Goc = goc;
+                Viet(XC + 2.6, yt - HANG / 2 - CAO / 2, k.Ten == "HONG_LAY" ? "HỌNG LẤY NƯỚC CHỮA CHÁY" : k.Nghia);
+            }
+            return X2;
+        }
+
+        /// Bảng bơm song ngữ góc dưới trái (mép trên ở y), ghi chú bên phải bảng.
+        void BangBom(BomChon b, double y, double phai)
+        {
+            double[] x = { 0, 19, 108, 137, 156 };
+            double[] hang = { y, y - 5, y - 13.5, y - 18, y - 23, y - 28, y - 33 };
+            Khung(x[0], hang[6], x[4], y);
+            foreach (int i in new int[] { 1, 3, 4, 5 }) Net(KY, false, x[0], hang[i], x[4], hang[i]);
+            Net(KY, false, x[2], hang[2], x[4], hang[2]);
+            for (int i = 1; i < 4; i++) Net(KY, false, x[i], hang[1], x[i], hang[6]);
+            Viet(2, y - 3.75, "FIRE PUMP LEVEL GROUND BƠM CHỮA CHÁY");
+            string[] anh = { "LEGEND", "DESCRIPTION", "FLOWRATE", "HEAD" }, viet = { "KÍ HIỆU", "MÔ TẢ", "LƯU LƯỢNG", "CỘT ÁP" }, donVi = { "", "", "(L/s)", "(mcn)" };
+            for (int i = 0; i < 4; i++)
+            {
+                double xc = (x[i] + x[i + 1]) / 2;
+                if (i < 2) { Viet(x[i] + 2, y - 8.6, anh[i]); Viet(x[i] + 2, y - 12.7, viet[i]); }
+                else { Giua(xc, y - 7.35, anh[i]); Giua(xc, y - 11.45, viet[i]); Giua(xc, y - 15.75, donVi[i]); }
+            }
+            string q = SoVn.VietGon(b.Q, 2), cot = SoVn.VietGon(b.H, 2);
+            string[,] o = { { "EP-01", "MÁY BƠM ĐỘNG CƠ ĐIỆN (BƠM CHÍNH)", q, cot }, { "DP-01", "MÁY BƠM ĐỘNG CƠ DIESEL (BƠM DỰ PHÒNG)", q, cot }, { "JP-01", "MÁY BƠM BÙ ÁP", SoVn.VietGon(b.QBu, 2), SoVn.VietGon(b.HBu, 2) } };
+            for (int i = 0; i < 3; i++)
+                for (int j = 0; j < 4; j++) { double yc = hang[i + 3] - 2.5; if (j < 2) Viet(x[j] + 2, yc - 1.25, o[i, j]); else Giua((x[j] + x[j + 1]) / 2, yc, o[i, j]); }
+
+            string[] gc = { "Ghi chú:", "- Van trên đường ống hút, ống đẩy là van có tín hiệu giám sát trạng thái đóng - mở.",
+                "- DN có dấu * do máy tự chọn: nhỏ nhất đạt vận tốc ống hút ≤ " + SoVn.VietGon(TriSoTl.V_HUT, 1) + " m/s, ống đẩy ≤ " + SoVn.VietGon(TriSoTl.V_MAX, 1) + " m/s",
+                "  (TCVN 7336:2021 B.1.9), ống đẩy không nhỏ hơn ống ra trục, ống ngoài nhà không nhỏ hơn", "  DN100: kiểm lại.",
+                "- DN đường xả, mồi nước, cấp nước bể, họng tiếp nước: trị số thường dùng, chưa tính: kiểm lại." };
+            for (int i = 0; i < gc.Length; i++) Viet(x[4] + 6, y - 3.75 - 4.7 * i, gc[i]);
         }
 
         static string Dn(int dn, bool tuChon) { return "DN" + (dn > 0 ? dn.ToString() : "?") + (tuChon ? "*" : ""); }
 
-        void VeRa(RaBom r, double xg, double ra, double y)
-        {
-            if (r.BaoDong) Tuyen(ONG, xg, y, 0, ra - xg, "giam_sat", 279 - xg, "bao_dong", 290 - xg);
-            else Tuyen(ONG, xg, y, 0, ra - xg, "van_cong", 279 - xg);
-            MuiTen(ra, y, 1);
-            Viet(301, y + 0.9, Dn(r.Dn, r.TuChon)); Viet(301, y - 3.9, r.Ten);
-        }
-
-        void VeBangKyHieu(double x, double y)
-        {
-            int n = BANG_KY_HIEU.GetLength(0);
-            double x2 = x + 85, xc = x + 22, day = y - 8 - CAO_HANG * n;
-            Ve(KY, true, x, day, x2, day, x2, y, x, y); Ve(KY, false, xc, day, xc, y);
-            Giua(CHU, x + 11, y - 4, "KÝ HIỆU", CAO, 0); Giua(CHU, (xc + x2) / 2, y - 4, "GIẢI THÍCH KÝ HIỆU", CAO, 0);
-            Dictionary<string, int> giu = Dem; Dem = new Dictionary<string, int>();
-            for (int i = 0; i < n; i++)
-            {
-                double yt = y - 8 - CAO_HANG * i; string l = BANG_KY_HIEU[i, 0];
-                Ve(KY, false, x, yt, x2, yt);
-                KyHieu(l, x + 11, yt - CAO_HANG / 2 + (l == "dong_ho" || l == "cong_tac" ? -4 : l == "ro" ? 3 : l == "bao_dong" ? -0.6 : 0), 0);
-                Viet(xc + 3, yt - CAO_HANG / 2 - CAO / 2, BANG_KY_HIEU[i, 1]);
-            }
-            Dem = giu;
-        }
-
         /// Ống thẳng dài L từ (x, y) theo hướng quay (độ, bội 90), kh = "ký hiệu", khoảng cách từ đầu ống…; ống ngắt ở hai mép ký hiệu.
-        void Tuyen(string lop, double x, double y, int quay, double L, params object[] kh)
+        void Tuyen(double x, double y, int quay, double L, params object[] kh)
         {
             double a = quay * Math.PI / 180, c = Math.Round(Math.Cos(a)), s = Math.Round(Math.Sin(a)), t = 0;
             for (int i = 0; i <= kh.Length; i += 2)
             {
-                double tam = i < kh.Length ? Convert.ToDouble(kh[i + 1]) : L, nua = i < kh.Length ? NUA[(string)kh[i]] : 0;
-                if (tam - nua > t) Ve(lop, false, x + c * t, y + s * t, x + c * (tam - nua), y + s * (tam - nua));
-                if (i < kh.Length) KyHieu((string)kh[i], x + c * tam, y + s * tam, quay);
+                double tam = L, nua = 0;
+                if (i < kh.Length) { tam = Convert.ToDouble(kh[i + 1]); KhoiPhang k = Dat((string)kh[i], x + c * tam, y + s * tam, quay); nua = KyHieuSd.Lay(k.Ten).Nua * k.TiLe; }
+                if (i < kh.Length && nua == 0) continue;
+                if (tam - nua > t) Net(ONG, false, x + c * t, y + s * t, x + c * (tam - nua), y + s * (tam - nua));
                 t = tam + nua;
             }
         }
 
-        /// Ký hiệu tại (x, y) là tâm trên ống (rọ hút: mép trên); quay (độ) xoay cả ký hiệu.
-        void KyHieu(string loai, double x, double y, int quay)
+        KhoiPhang Dat(string ten, double x, double y, int quay) { double tl; KhoiPhang k = Khoi(ten, x, y, TI_LE.TryGetValue(ten, out tl) ? tl : 1); k.Goc = quay * Math.PI / 180; return k; }
+        KhoiPhang Khoi(string ten, double x, double y, double tl)
         {
-            int n; Dem.TryGetValue(loai, out n); Dem[loai] = n + 1;
-            int net0 = Net.Count, cung0 = Cung.Count; // vẽ quanh gốc rồi xoay + dời
-            switch (loai)
-            {
-                case "giam_sat": No(VAN, 3, 1.8); Ve(VAN, false, 0, 0, 0, 3); Ve(VAN, true, -1.2, 3, 1.2, 3, 1.2, 4.4, -1.2, 4.4); break;
-                case "van_cong": No(ONG, 3, 1.8); Ve(ONG, false, 0, 0, 0, 3); Ve(ONG, false, -1.8, 3, 1.8, 3); break;
-                case "khoa": No(KHOA, 2, 1.3); Ve(KHOA, false, 0, 0, 0, 1.8); Ve(KHOA, false, 0, 1.8, 1.6, 1.8); break;
-                case "mot_chieu": Ve(ONG, false, -2.2, -1.8, -2.2, 1.8, 2.2, -1.8, 2.2, 1.8); break;
-                case "an_toan": No(ONG, 2, 1.3); Ve(ONG, false, 0, 0, 0, 1, -0.8, 1.4, 0.8, 1.9, -0.8, 2.4, 0.8, 2.9, 0, 3.3, 0, 4.2); break;
-                case "mem":
-                    foreach (double d in new double[] { -2.8, 2 }) Ve(KY, true, d, -2.6, d + 0.8, -2.6, d + 0.8, 2.6, d, 2.6);
-                    Ve(KY, false, -2, 2, -1, 1.5, 1, 1.5, 2, 2); Ve(KY, false, -2, -2, -1, -1.5, 1, -1.5, 2, -2); break;
-                case "y_loc": Ve(ONG, false, -1.6, -1.6, -1.6, 1.6); Ve(ONG, false, 2.4, -1.6, 2.4, 1.6); Ve(ONG, false, -1, 0, 1.6, -2.6); Ve(ONG, false, 0.8, -3.4, 2.4, -1.8); break;
-                case "dong_ho":
-                    Ve(KY, false, 0, 0, 0, 1.2); Ve(KY, true, -0.9, 1.2, 0.9, 1.2, -0.9, 4, 0.9, 4); Ve(KY, false, 0, 4, 0, 4.8);
-                    Tron(KY, 0, 6.5, 1.7); Ve(KY, false, -0.8, 5.7, 0.9, 7.4); break;
-                case "bom": case "bom_bu": { double r = NUA[loai]; Tron(BOM, 0, 0, r); To(BOM, -r / 2, -r * 0.866, -r / 2, r * 0.866, r, 0); break; }
-                case "bao_dong":
-                    Ve(BOM, true, -3, -2, 3, -2, 3, 2, -3, 2); Ve(BOM, false, -3, -2, 3, 2); To(BOM, 0.2, 0.9, 1.2, -0.3, 3, 2);
-                    Ve(BOM, false, -2, 2, -2, 4, -3.6, 4); Tron(BOM, -4.3, 4, 0.7); Ve(BOM, false, 2, 2, 2, 5, 0.6, 5); Tron(BOM, -0.1, 5, 0.7);
-                    Ve(BOM, false, 0, -2, 0, -3.8, 2, -3.8); Tron(BOM, 2.7, -3.8, 0.7); break;
-                case "cong_tac": Ve(ONG, false, 0, 0, 0, 2); Ve(ONG, true, -2.4, 2, 2.4, 2, 2.4, 6, -2.4, 6); Giua(CHU, x, y + 4, "SW", 1.6, 0); break;
-                case "ro": Ve(ONG, false, -1.8, 0, 1.8, 0); Ve(ONG, true, -1.1, -1.4, 1.1, -1.4, 1.1, 0, -1.1, 0); To(ONG, -1.7, -6, 1.7, -6, 1.7, -1.4, -1.7, -1.4); break;
-                case "binh": Tron(KY, 0, 0, 3.2); Tron(KY, 0, 0, 1.6); To(KY, 0, 0, 1.4, 0, 0, 1.4); To(KY, 0, 0, -1.4, 0, 0, -1.4); break;
-                case "tiep_nuoc":
-                    Ve(ONG, false, -4.6, 0, 4.6, 0);
-                    foreach (double d in new double[] { -2.4, 2.4 }) { Tron(ONG, d, 0, 2); Ve(ONG, false, d, -2, d, 2); }
-                    Cong(ONG, 0, 0, 3.6, 40, 140); break;
-                default: throw new ArgumentException("ký hiệu lạ: " + loai);
-            }
-            double a = quay * Math.PI / 180, c = Math.Round(Math.Cos(a)), s = Math.Round(Math.Sin(a));
-            for (int i = net0; i < Net.Count; i++)
-                for (int j = 0; j < Net[i].P.Length; j += 2)
-                { double u = Net[i].P[j], v = Net[i].P[j + 1]; Net[i].P[j] = x + c * u - s * v; Net[i].P[j + 1] = y + s * u + c * v; }
-            for (int i = cung0; i < Cung.Count; i++)
-            { CungBom g = Cung[i]; double u = g.X, v = g.Y; g.X = x + c * u - s * v; g.Y = y + s * u + c * v; g.Tu += quay; g.Den += quay; }
+            KhoiPhang k = new KhoiPhang(); string l;
+            k.Ten = ten; k.Lop = LOP.TryGetValue(ten, out l) ? l : ONG; k.U = x; k.V = y; k.TiLe = tl; h.Khoi.Add(k); return k;
         }
 
-        void No(string lop, double a, double b) { Ve(lop, true, -a, -b, -a, b, a, -b, a, b); } // thân van hình nơ
-        void Ve(string lop, bool kin, params double[] p) { NetBom n = new NetBom(); n.Lop = lop; n.P = p; n.Kin = kin; Net.Add(n); }
-        void To(string lop, params double[] p) { Ve(lop, true, p); Net[Net.Count - 1].To = true; }
-        void Tron(string lop, double x, double y, double r) { Cong(lop, x, y, r, 0, 360); }
-        void Cong(string lop, double x, double y, double r, double tu, double den) { CungBom c = new CungBom(); c.Lop = lop; c.X = x; c.Y = y; c.R = r; c.Tu = tu; c.Den = den; Cung.Add(c); }
-        void Viet(double x, double y, string chu) { Giua(CHU, x, y, chu, CAO, 0); Chu[Chu.Count - 1].Giua = false; }
-        void Giua(string lop, double x, double y, string chu, double cao, double goc) { ChuBom c = new ChuBom(); c.Lop = lop; c.X = x; c.Y = y; c.Chu = chu; c.Cao = cao; c.Goc = goc; c.Giua = true; Chu.Add(c); }
-        void So(double x, double y, int so) { Tron(BOM, x, y, 2.3); Giua(CHU, x, y, so.ToString(), CAO, 0); }
-        void MuiTen(double x, double y, int huong) { Ve(ONG, false, x - 3 * huong, y + 1.2, x, y, x - 3 * huong, y - 1.2); }
+        NetPhang Net(string lop, bool kin, params double[] p)
+        {
+            NetPhang n = new NetPhang(); n.Lop = lop; n.Kin = kin; if (lop == ONG) n.Day = NET_ONG;
+            for (int i = 0; i < p.Length; i += 2) n.Dinh.Add(new double[] { p[i], p[i + 1], 0 });
+            h.Net.Add(n); return n;
+        }
+        void Day(string lop, double day, params double[] p) { Net(lop, false, p).Day = day; }
+        void To(string lop, params double[] p) { NetPhang n = Net(lop, true, p); n.To = true; n.Day = 0; }
+        void Khung(double x1, double y1, double x2, double y2) { Net(KY, true, x1, y1, x2, y1, x2, y2, x1, y2).Day = NET_BANG; }
+
+        ChuPhang Giua(double x, double y, string chu) { ChuPhang c = new ChuPhang(); c.Lop = CHU; c.U = x; c.V = y; c.Chu = chu; c.Cao = CAO; h.Chu.Add(c); return c; } // (x, y): tâm chữ
+        void Viet(double x, double y, string chu) { Viet(x, y, chu, CAO); }
+        void Viet(double x, double y, string chu, double cao) { ChuPhang c = Giua(x, y + cao / 2, chu); c.Can = -1; c.Cao = cao; } // (x, y): góc dưới trái
+        void Doc(double x, double y, string chu) { Giua(x, y, chu).Goc = -Math.PI / 2; }
+        void So(double x, double y, int so) { NetPhang n = Net(BOM, true, x - 2.1, y, x + 2.1, y); n.Dinh[0][2] = n.Dinh[1][2] = 1; Giua(x, y, so.ToString()); }
+
+        void MuiTen(string lop, double x, double y, int huong) // mũi tên hở, huong độ
+        {
+            double a = huong * Math.PI / 180, c = Math.Cos(a), s = Math.Sin(a);
+            Net(lop, false, x - 2.6 * c - 0.85 * s, y - 2.6 * s + 0.85 * c, x, y, x - 2.6 * c + 0.85 * s, y - 2.6 * s - 0.85 * c);
+        }
+
+        /// Đường dẫn gãy một lần (x1, y1) – (x2, y2) – (x, y), đầu mũi đặc dài mui.
+        void ChiDan(double mui, double x1, double y1, double x2, double y2, double x, double y)
+        {
+            double L = Math.Sqrt((x - x2) * (x - x2) + (y - y2) * (y - y2)), c = (x - x2) / L, s = (y - y2) / L;
+            Net(KY, false, x1, y1, x2, y2, x, y);
+            if (mui > 0) To(KY, x, y, x - mui * c - mui * s / 6, y - mui * s + mui * c / 6, x - mui * c + mui * s / 6, y - mui * s - mui * c / 6);
+        }
+
+        /// Khung mây: cung lồi ra ngoài, mỗi cung ≈ 1,3 mm.
+        void May(double x1, double y1, double x2, double y2)
+        {
+            NetPhang n = Net(KY, true);
+            double[,] g = { { x1, y1, x2, y1 }, { x2, y1, x2, y2 }, { x2, y2, x1, y2 }, { x1, y2, x1, y1 } };
+            for (int i = 0; i < 4; i++)
+            {
+                double dx = g[i, 2] - g[i, 0], dy = g[i, 3] - g[i, 1]; int m = (int)Math.Round((Math.Abs(dx) + Math.Abs(dy)) / 1.3);
+                for (int j = 0; j < m; j++) n.Dinh.Add(new double[] { g[i, 0] + dx * j / m, g[i, 1] + dy * j / m, 0.5 });
+            }
+        }
     }
 }
