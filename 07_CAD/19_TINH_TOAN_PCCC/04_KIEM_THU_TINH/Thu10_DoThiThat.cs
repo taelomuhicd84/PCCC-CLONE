@@ -254,7 +254,7 @@ public class Thu10_DoThiThat
         k.Dung("DT mạng chỉ có họng, bấm Nguồn… ⇒ là nguồn mạch họng", m.NutNguon < 0 && m.NutNguonHong.Count == 1 && m.Nut[m.NutNguonHong[0]].X == 5, m.NutNguon + "/" + m.NutNguonHong.Count);
         // vòng kín, mọi đầu ống đều là đầu phun; có mẩu ống rời không đầu phun
         b = new B(); b.Ong(0, 0, 10, 0, 100); b.Ong(10, 0, 10, 10, 100); b.Ong(10, 10, 0, 10, 100); b.Ong(0, 10, 0, 0, 100); b.Ong(5, 0, 5, 4, 25); b.Dau(5, 4); b.Ong(30, 0, 35, 0, 150); m = b.Mang();
-        k.Dung("DT mạng kín ⇒ không nguồn, báo mạng kín + nút Nguồn", m.NutNguon < 0 && Co(m, "mạng kín") && Co(m, "Nguồn…"), m.NutNguon + " " + Cb(m));
+        k.Dung("DT mạng kín ⇒ không nguồn, báo mạng kín + nút Nguồn", m.NutNguon < 0 && Co(m, "mạng kín") && Co(m, "Nguồn nước…"), m.NutNguon + " " + Cb(m));
     }
 
     static void Cau(B b, string loai, int tang, double x, double y) { ChuTho c = new ChuTho(); c.Loai = loai; c.Tang = tang; c.X = x; c.Y = y; b.dq.Chu.Add(c); }

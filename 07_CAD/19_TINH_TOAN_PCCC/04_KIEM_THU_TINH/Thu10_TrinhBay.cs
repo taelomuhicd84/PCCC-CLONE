@@ -172,6 +172,7 @@ public class Thu10_TrinhBay
         k.Chua("TB Q bơm: ghi vùng cho Q lớn nhất ở bảng", Het(Bang(kq, 2)), mong); k.Dung("TB Q bơm: ghi vùng ở bước tính", kq.So.Buoc.Exists(b => b.Ten == "Lưu lượng bơm" && b.ThaySo.Contains(mong)));
         kq.VungGon = v; TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K20"); k.Dung("TB K20 bơm chọn đủ ⇒ thông tin", p != null && p.Muc == MucDat.ThongTin && p.GiaTri.Contains(mong), In(p));
         v.PB_m = 250; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K20"); k.Dung("TB K20 bơm chọn thiếu ⇒ cảnh báo, có Q, H cần", p.Muc == MucDat.CanhBao && p.GiaTri.Contains("H = 250,0 m"), In(p));
+        v.PB = 2.5; v.PBMang = 0.02; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K20"); k.Dung("TB K20 có giải mạng: xét theo giải mạng, vẫn ghi số ½ Q", p.Muc == MucDat.ThongTin && p.GiaTri.Contains("H = 2,0 m theo giải mạng (chia ½ Q mỗi nửa vòng: 250,0 m)"), In(p));
     }
 
     // chiều cao phòng bỏ trống, đầu phun thấp xa trần: cảnh báo; hàng Z ghi hai cao độ

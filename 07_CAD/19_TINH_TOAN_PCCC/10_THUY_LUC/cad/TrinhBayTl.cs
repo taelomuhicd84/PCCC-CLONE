@@ -525,12 +525,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<string> xacNhan = new List<string>();
             if (hg == null && !kq.ChiHong && LaMacDinh(so, "TL_HONG_CO")) xacNhan.Add("họng nước trong nhà KHÔNG tính vì không thấy tủ trên bản vẽ: xác nhận công trình không thuộc Phụ lục B");
             if (dv.NhacNgoai == "" && !(dv.QNgoai > 0) && LaMacDinh(so, "TL_NGOAI_DIEN")) xacNhan.Add("nước chữa cháy ngoài nhà KHÔNG tính: xác nhận công trình không thuộc Bảng C.1, hoặc được miễn theo 2.3.2, hoặc có nguồn riêng");
-            if (xacNhan.Count > 0) so.ThemKiem("K25 Phần nước chưa tính", "người thiết kế xác nhận", string.Join("; ", xacNhan.ToArray()), false, true, H + "2.3.1, 2.3.2, 2.4.1");
+            if (xacNhan.Count > 0) so.ThemKiem("K25 Phần nước chưa tính", "người thiết kế xác nhận", string.Join("; ", xacNhan.ToArray()) + " (đúng thì chọn lại \"Không\" ở thẻ Tham số)", false, true, H + "2.3.1, 2.3.2, 2.4.1");
             if (kq.VungGon != null)
             {
-                bool duGon = c.Q >= kq.VungGon.Qbom - 1e-6 && c.H >= kq.VungGon.PB_m - 1e-6;
-                PhepKiem k20 = so.ThemKiem("K20 Đối chiếu khu vực gọn quanh một đầu phun", "bơm đã chọn đủ cho các đầu phun gần nhau nhất", "khu vực gọn " + MoTaVung(kq.VungGon, m, dv) + "; cần Q = " + V(kq.VungGon.Qbom, 2) + " l/s, H = " + V(kq.VungGon.PB_m, 1)
-                    + " m; bơm chọn Q = " + G(c.Q, 2) + " l/s, H = " + G(c.H, 1) + " m" + (duGon ? "" : " KHÔNG đủ: nên chọn bơm theo khu vực gọn"), duGon, true, "Đối chiếu, quy ước tính");
+                // khu vực gọn nằm trọn một nửa vòng: chia ½ Q cho áp cao giả ⇒ có giải mạng thì xét theo số nhỏ hơn
+                KetQuaMang gon = kq.VungGon; bool theoMang = gon.LoiMang == "" && gon.PBMang < gon.PB - 1e-9;
+                double hGon = theoMang ? TriSoTl.M_MPA * gon.PBMang : gon.PB_m; bool duGon = c.H >= hGon - 1e-6;
+                PhepKiem k20 = so.ThemKiem("K20 Đối chiếu khu vực gọn quanh một đầu phun", "cột áp bơm đã chọn đủ cho các đầu phun gần nhau nhất", "khu vực gọn " + MoTaVung(gon, m, dv) + "; cần Q = " + V(gon.Qbom, 2) + " l/s, H = " + V(hGon, 1)
+                    + " m" + (theoMang ? " theo giải mạng (chia ½ Q mỗi nửa vòng: " + V(gon.PB_m, 1) + " m)" : "") + "; bơm chọn Q = " + G(c.Q, 2) + " l/s, H = " + G(c.H, 1) + " m" + (duGon ? "" : " KHÔNG đủ cột áp: nên chọn bơm theo khu vực gọn"), duGon, true, "Đối chiếu, quy ước tính");
                 if (duGon) k20.Muc = MucDat.ThongTin;
             }
             if (kq.VungChuaThu > 0)
@@ -538,7 +540,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             double dung = ZNguon(m) - dv.ZBom;
             so.ThemKiem("K22 Đường ống từ cụm van về bơm", "đã nhập chiều dài, đường kính", dv.VeBom.Count > 0 ? OngVeBom(dv)
                 : "chưa nhập: P_bơm CHƯA gồm tổn thất đoạn này" + (dung > 0.5 ? " (ít nhất " + G(dung, 2) + " m ống đứng)" : "") + "; nhập ở thẻ Về bơm rồi Tính lại", dv.VeBom.Count > 0, true, T + "B.1.9 gạch 7, B.3.10");
-            List<string> kc = VungTinh.KiemKhoangCach(m, kq.DauHoatDong, dv.LMax);
+            List<string> kc = VungTinh.KiemKhoangCach(m, kq.DauHoatDong, dv.LMax, delegate(int v) { return "nút " + NhanCua(nhan, v); });
             so.ThemKiem("K13 Khoảng cách giữa các đầu", "≤ L_max = " + G(dv.LMax, 1) + " m và ≥ 1,5 m", kc.Count == 0 ? "đạt" : string.Join("; ", kc.ToArray()), kc.Count == 0, false, T + "Bảng 1, 5.2.22");
         }
 
@@ -563,7 +565,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string max = ds.OrderByDescending(SoSau).First(), h = max.Substring(0, max.LastIndexOf(": ")); NutMang n = m.Nut.Find(delegate(NutMang x) { return x.Handle == h || h == "nút " + x.Id; });
             return ds.Count + " " + loai + " vượt, lớn nhất " + V(SoSau(max), 3) + " MPa" + (n == null ? "" : " ở " + TenTang(m, n.Tang));
         }
-        static string TenTang(MangOng m, int chi)
+        internal static string TenTang(MangOng m, int chi)
         {
             TangQuet t = m.Tang.Find(delegate(TangQuet x) { return x.Chi == chi; }); string s = t == null ? (chi + 1).ToString() : t.Ten;
             return s.StartsWith("tầng", StringComparison.OrdinalIgnoreCase) ? s : "tầng " + s;

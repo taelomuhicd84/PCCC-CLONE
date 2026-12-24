@@ -97,7 +97,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (!(dv.Qmin > 0)) loi.Loi.Add("Lưu lượng tối thiểu Q_H không hợp lệ (TL_QMIN).");
                 if (!(dv.Smin > 0)) loi.Loi.Add("Diện tích tính toán S không hợp lệ (TL_SMIN).");
                 if (!(dv.TPhut > 0)) loi.Loi.Add("Thời gian chữa cháy t không hợp lệ (TL_T).");
-                if (src < 0 || src >= N) loi.Loi.Add("Không có nguồn sprinkler: chọn nguồn (nút Nguồn… / PCCC_TT_NGUON).");
+                if (src < 0 || src >= N) loi.Loi.Add("Không có nguồn sprinkler: chọn nguồn (nút Nguồn nước… / PCCC_TT_NGUON).");
                 for (int i = 0; i < N; i++) if (m.Nut[i].Id != i) { loi.Loi.Add("lỗi nội bộ: Id nút không liên tục."); break; }
                 for (int i = 0; i < m.Doan.Count; i++) if (m.Doan[i].Id != i) { loi.Loi.Add("lỗi nội bộ: Id đoạn không liên tục."); break; }
                 if (loi.Loi.Count > 0) return loi;
@@ -193,7 +193,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 KetQuaMang kq = new KetQuaMang(); double qNho;
                 string l = ChuanBiHong(); if (l != "") { kq.Loi.Add(l); return kq; }
                 if (!(pvt > 0)) { kq.Loi.Add("Họng nước: áp tại họng phải lớn hơn 0 (TL_HONG_P_LANG, TL_HONG_KP)."); return kq; }
-                if (cStar < 0) { kq.Loi.Add("Tủ họng nước không nối nguồn nào: chọn nguồn (nút Nguồn… / PCCC_TT_NGUON)."); return kq; }
+                if (cStar < 0) { kq.Loi.Add("Tủ họng nước không nối nguồn nào: chọn nguồn (nút Nguồn nước… / PCCC_TT_NGUON)."); return kq; }
                 src = nguonCStar; tuLaDau = true;
                 LanNguon(); VungTinh.Dijkstra(m, src, out distSrc, out chaSrc, out canSrc);
                 kq.Q1 = qvt; kq.DauHoatDong.Add(cStar);
@@ -356,7 +356,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 chon.Qbom = kia.Qbom; chon.WBe = Math.Max(chon.WBe, kia.WBe); chon.NhanhQbom = kia.NhanhQbom;
             }
 
-            string Ten(int v) { NutMang n = m.Nut[v]; return n.Handle != "" ? "(handle " + n.Handle + ")" : "(nút tại " + SoVn.VietGon(n.X, 2) + "; " + SoVn.VietGon(n.Y, 2) + " m)"; }
+            string Ten(int v) { NutMang n = m.Nut[v]; return "(" + TrinhBayTl.TenTang(m, n.Tang) + ", x = " + SoVn.VietGon(n.X, 2) + ", y = " + SoVn.VietGon(n.Y, 2) + " m)"; }   // toạ độ từ gốc tầng
 
             void LanNguon()
             {

@@ -34,7 +34,7 @@ namespace TKPCCC.TinhToan
             gt.ReadOnly = false;
             g.Columns.Add(gt);
             g.Columns.Add(GiaoDien.Cot("Đơn vị", 80, true));
-            g.Columns.Add(GiaoDien.Cot("Nguồn", 90, true));
+            g.Columns.Add(GiaoDien.Cot("Lấy từ", 90, true));
             g.Columns.Add(CotHoi());
             g.Columns[C_TEN].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             g.Columns[C_TEN].MinimumWidth = 120; // cửa sổ hẹp: thanh cuộn ngang, không để cột Tên co về 0
@@ -42,6 +42,11 @@ namespace TKPCCC.TinhToan
             g.CurrentCellDirtyStateChanged += delegate
             {
                 if (g.IsCurrentCellDirty && g.CurrentCell is DataGridViewComboBoxCell) g.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            };
+            g.EditingControlShowing += delegate(object s, DataGridViewEditingControlShowingEventArgs e)
+            {
+                ComboBox cb = e.Control as ComboBox; // lưới dùng lại một ô chọn cho mọi dòng
+                if (cb != null) { cb.SelectionChangeCommitted -= ChonLai; cb.SelectionChangeCommitted += ChonLai; }
             };
             g.CellValueChanged += delegate(object s, DataGridViewCellEventArgs e)
             {
@@ -162,6 +167,20 @@ namespace TKPCCC.TinhToan
             if (moi.Length == 0) { ts.GiaTri = ts.GiaTriMacDinh ?? ""; ts.Nguon = ts.GiaTri.Length == 0 ? ts.NguonTrong : NguonSo.MacDinh; }
             else if (moi == ts.GiaTri) return; // ô Thiếu rời đi mà không gõ gì
             else { ts.GiaTri = moi; ts.Nguon = NguonSo.Nhap; }
+            Bao(ts);
+        }
+
+        // chọn lại đúng giá trị mặc định = người dùng xác nhận số đó; giá trị không đổi nên lưới không có sự kiện nào khác
+        void ChonLai(object s, EventArgs e) { DataGridViewRow r = g.CurrentRow; if (r != null) XacNhan(r.Tag as ThamSo, Convert.ToString(((ComboBox)s).SelectedItem)); }
+
+        internal void XacNhan(ThamSo ts, string chon)
+        {
+            if (ts == null || ts.ChiDoc || ts.Nguon != NguonSo.MacDinh || chon != ts.GiaTri) return;
+            ts.Nguon = NguonSo.Nhap; Bao(ts);
+        }
+
+        void Bao(ThamSo ts)
+        {
             // Báo SAU khi lưới xong sự kiện sửa (người nghe có thể gọi LamMoi / Nap: tránh gọi lồng SetCurrentCellAddressCore).
             BeginInvoke((MethodInvoker)delegate
             {

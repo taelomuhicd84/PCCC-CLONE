@@ -122,13 +122,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             switch (nguonK ?? "")
             {
-                case "xdata": return "XData";
+                case "xdata": return "K đã gán trong bản vẽ";
                 case "thuoc_tinh": return "thuộc tính block";
                 case "chu": return "nhãn chữ sát đầu (đoán)";
                 case "ten_block": return "tên block (đoán)";
                 case "ghi_chu": return "ghi chú chung (đoán)";
                 case "nhap": return "nhập tay ở thẻ Đầu phun (K)";
-                default: return "mặc định TL_K";
+                default: return "K mặc định ở thẻ Tham số";
             }
         }
 

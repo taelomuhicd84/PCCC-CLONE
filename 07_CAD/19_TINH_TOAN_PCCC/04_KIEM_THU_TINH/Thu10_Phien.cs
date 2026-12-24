@@ -83,7 +83,7 @@ public class Thu10_Phien
         kq = PhienThuyLuc.Tinh();
         BomChon b = TrinhBayTl.ChonBom(kq, PhienThuyLuc.DauVao);
         k.Dung("P-B số chọn vào ChonBom", b.Q == 0.5 && b.H == 300 && b.QBu == 1 && b.HBu == 90 && b.VBe == 0.1);
-        k.Dung("P-B Q, bể nhỏ hơn tính ⇒ cảnh báo; H đủ ⇒ không", Co(kq.CanhBao, "(TL_BOM_Q)") && Co(kq.CanhBao, "(TL_BE)") && !Co(kq.CanhBao, "(TL_BOM_H)"), string.Join(" | ", kq.CanhBao.ToArray()));
+        PhepKiem k21 = kq.So.Kiem.Find(p => p.Ten.StartsWith("K21")); k.Dung("P-B Q, bể nhỏ hơn tính ⇒ K21 không đạt; H đủ; không nhắc lại ở cảnh báo", k21.Muc == MucDat.KhongDat && k21.GiaTri.Contains("Q = 0,5") && k21.GiaTri.Contains("bể 0,1") && k21.GiaTri.Contains("H = 300,0 ≥") && !Co(kq.CanhBao, "không đủ"), k21.GiaTri + " | " + string.Join(" | ", kq.CanhBao.ToArray()));
         double s = PhienThuyLuc.DauVao.Smin;
         k.Dung("P-B diện tích thực trống = NaN", double.IsNaN(PhienThuyLuc.DauVao.SttThuc));
         DatSo("TL_STT_THUC", "24"); PhienThuyLuc.Tinh();

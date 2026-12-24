@@ -99,7 +99,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public bool ChiPhanVuot;                       // false = cộng toàn bộ L·q²·Kp (quy tắc người dùng); true = chỉ phần vượt L_H7 (H.2.7 CT1)
         public int Dn = 50; public double CaoVan = 1.20, LNhanh, DzNguon; // CaoVan: QCVN 10 H.2.12 "1,20 m ± 0,15 m" (PB tieu-chuan N2)
         public double CaoTia, CaoTiaMin;               // m: chiều cao tia đặc đã chọn (dòng H.7) · tối thiểu H.2.7 theo loại nhà (kiểm K15)
-        public double QThem;                           // l/s cộng thêm H.2.3 (chỉ vào Q bơm + bể, không vào ống)
+        public double QThem;                           // l/s cộng thêm H.2.3: vào Q bơm, bể, đoạn về bơm "cả Q" / "hút"; không vào mạng trong nhà
     }
     public class DauVaoMang
     {

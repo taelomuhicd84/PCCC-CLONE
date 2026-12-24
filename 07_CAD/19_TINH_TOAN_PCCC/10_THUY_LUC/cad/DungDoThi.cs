@@ -1192,7 +1192,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double r = 2 * dv.DsDau;
                 bool coDau = nut.Exists(n => n.Loai == LoaiNut.DauPhun);
                 List<double[]> them = new List<double[]>(dq.NguonThem);
-                if (!coDau) { }                                  // chỉ có họng nước: nguồn (cả điểm bấm Nguồn…) dành cho mạch họng ở dưới
+                if (!coDau) { }                                  // chỉ có họng nước: nguồn (cả điểm bấm Nguồn nước…) dành cho mạch họng ở dưới
                 else if (dq.Nguon != null)
                 {
                     double kc;
@@ -1240,9 +1240,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (soHoa == 1 && tp0[hoa[0]] == tp0[ng] && ((TuOngDung(ke0, ng) && TuOngDung(ke0, hoa[0])) || SongDoi(ke0, ng, hoa[0])))
                         {
                             NutT a = nut[ng], b = nut[hoa[0]]; soHoa = 0; them.Add(new double[] { b.X, b.Y, b.Tang });
-                            Bao("Nguồn tự nhận: hai trục cấp như nhau tại " + Cho(a) + " và " + Cho(b) + ", coi là lấy nước từ một ống góp — chỉ có một trục cấp thì chọn lại bằng nút Nguồn….");
+                            Bao("Nguồn tự nhận: hai trục cấp như nhau tại " + Cho(a) + " và " + Cho(b) + ", coi là lấy nước từ một ống góp — chỉ có một trục cấp thì chọn lại bằng nút Nguồn nước….");
                         }
-                        if (ng < 0) Bao("Không tìm được nguồn sprinkler: mạng kín, không có đầu ống hở nào và không có cụm van — bấm nút Nguồn… rồi chỉ chỗ nước vào mạng.");
+                        if (ng < 0) Bao("Không tìm được nguồn sprinkler: mạng kín, không có đầu ống hở nào và không có cụm van — bấm nút Nguồn nước… rồi chỉ chỗ nước vào mạng.");
                     }
                     if (soHoa > 0 && ng >= 0) BaoHoa("nguồn sprinkler", tot >= 0 ? "cụm van" : "đầu ống hở", soHoa + 1, nut[ng]);
                 }
@@ -1312,7 +1312,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (tiep.Count > 0)
                 {
                     bool het = tiep.Count == ho.Count; string cho = Ke(tiep.ConvertAll(i => Cho(nut[i])));
-                    Bao(het ? "Chỉ có đầu ống hở của họng tiếp nước xe chữa cháy " + cho + ": tạm lấy làm nguồn — chỉ lại chỗ nước từ bơm vào mạng bằng nút Nguồn…." : "Đầu ống hở " + cho + " là họng tiếp nước xe chữa cháy: không lấy làm nguồn.");
+                    Bao(het ? "Chỉ có đầu ống hở của họng tiếp nước xe chữa cháy " + cho + ": tạm lấy làm nguồn — chỉ lại chỗ nước từ bơm vào mạng bằng nút Nguồn nước…." : "Đầu ống hở " + cho + " là họng tiếp nước xe chữa cháy: không lấy làm nguồn.");
                     if (!het) ho.RemoveAll(i => tiep.Contains(i));
                 }
                 foreach (int i in ho)
@@ -1370,12 +1370,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
                             if (s > 0) { u = i; v = j; dnU = dn; kc = d; }
                         }
                     }
-                    if (u < 0) { tangRoi.Add(t.Chi); Bao(TenTang(t) + ": " + tong + " đầu phun chưa có đường cấp — vẽ ký hiệu ống đứng hoặc bấm Nguồn… thêm."); continue; }
+                    if (u < 0) { tangRoi.Add(t.Chi); Bao(TenTang(t) + ": " + tong + " đầu phun chưa có đường cấp — vẽ ký hiệu ống đứng hoặc bấm Nguồn nước… thêm."); continue; }
                     bool duoi = nut[v].Z <= nut[u].Z; DoanT x = new DoanT(); x.A = duoi ? v : u; x.B = duoi ? u : v; x.Tang = nut[x.A].Tang; x.OngDung = true; x.Dn = dnU; x.NguonDn = "lan";
                     x.Khoa = "dung:tự nối " + t.Ten + "#" + x.Tang; x.LCo = Math.Abs(nut[u].Z - nut[v].Z) + kc; ThemDoan(x);
                     foreach (int i in new int[] { u, v }) if (nut[i].Loai == LoaiNut.Thuong) nut[i].Loai = LoaiNut.OngDung;
                     List<string> h = dq.OngDung.FindAll(o => o.Tang == t.Chi && o.Handle == nut[u].Handle).ConvertAll(o => o.Handle); if (h.Count > 0) m.KyHieuDung["dung:tự nối " + t.Ten] = h;
-                    Bao(TenTang(t) + ": " + dau[tp[u]] + " đầu phun không có ống đứng tới mạng chính, đã tự nối ống đứng" + (dnU > 0 ? " DN" + dnU : "") + " từ " + Cho(nut[v]) + " tới " + Cho(nut[u]) + " (lệch " + SoVn.VietGon(kc, 2) + " m trên mặt bằng) — sai thì vẽ ký hiệu ống đứng cùng chỗ ở cả hai tầng hoặc bấm Nguồn… thêm.");
+                    Bao(TenTang(t) + ": " + dau[tp[u]] + " đầu phun không có ống đứng tới mạng chính, đã tự nối ống đứng" + (dnU > 0 ? " DN" + dnU : "") + " từ " + Cho(nut[v]) + " tới " + Cho(nut[u]) + " (lệch " + SoVn.VietGon(kc, 2) + " m trên mặt bằng) — sai thì vẽ ký hiệu ống đứng cùng chỗ ở cả hai tầng hoặc bấm Nguồn nước… thêm.");
                 }
             }
             HashSet<int> tangRoi = new HashSet<int>();
@@ -1397,7 +1397,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 return false;
             }
-            void BaoHoa(string gi, string cho, int so, NutT n) { Bao(so + " " + cho + " như nhau để làm " + gi + ": tạm lấy " + cho + " tại (" + SoVn.VietGon(n.X, 2) + "; " + SoVn.VietGon(n.Y, 2) + " m) — chọn nguồn bằng nút Nguồn…."); }
+            void BaoHoa(string gi, string cho, int so, NutT n) { Bao(so + " " + cho + " như nhau để làm " + gi + ": tạm lấy " + cho + " tại (" + SoVn.VietGon(n.X, 2) + "; " + SoVn.VietGon(n.Y, 2) + " m) — chọn nguồn bằng nút Nguồn nước…."); }
             int nguonSp = -1; List<int> nguonHong = new List<int>();
 
             // ---------- bước 10: BFS, đánh Id, Ke ----------

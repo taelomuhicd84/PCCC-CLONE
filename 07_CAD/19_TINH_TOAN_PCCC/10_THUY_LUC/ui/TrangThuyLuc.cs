@@ -961,7 +961,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (HangH56 x in h)
                 hang.Add(new string[] { x.Bang, x.DoiTuong, x.DieuKien, x.SoTia.ToString(), SoVn.VietGon(x.Q, 2), SoVn.VietGon(x.QThem, 2), x.Nguon });
             int i = TrangTinhNhanh.ChonTrongBang(this, "QCVN 10:2025 Bảng H.5 / H.6 — chọn dòng", "Chọn dòng đúng đối tượng ⇒ điền Số tia, q tối thiểu 1 tia, lưu lượng tăng thêm.",
-                new string[] { "Bảng", "Đối tượng", "Điều kiện", "Số tia", "q 1 tia (l/s)", "Q thêm (l/s)", "Nguồn" }, hang, -1);
+                new string[] { "Bảng", "Đối tượng", "Điều kiện", "Số tia", "q 1 tia (l/s)", "Q thêm (l/s)", "Căn cứ" }, hang, -1);
             if (i < 0) return;
             // dòng H.2.3 "lưu lượng tăng thêm" không ghi số tia / q (JSON null ⇒ 0): giữ số tia, q đã chọn
             if (h[i].SoTia > 0) Dat(ds, "TL_HONG_SO_TIA", h[i].SoTia.ToString(), h[i]);
@@ -1158,7 +1158,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     foreach (HangB2 h in ds) cb.Items.Add(ChuHang(h));
                     if (ds.Count == 0)
                     {
-                        gOng.Rows[r].Cells[3].Value = "DN" + dn + " không có trong Bảng B.2 — ghi K_T ghi đè (PCCC_TT_GAN) hoặc sửa DN";
+                        gOng.Rows[r].Cells[3].Value = "DN" + dn + " không có trong Bảng B.2: sửa DN ở thẻ Đoạn ống";
                         ToO(gOng.Rows[r].Cells[3], NEN_CAM, "");
                         continue;
                     }
@@ -1224,7 +1224,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             foreach (DataGridViewCell o in new List<DataGridViewCell>(oSai.Keys)) if (o.DataGridView == null || o.DataGridView == gVeBom) oSai.Remove(o); // ghi lại từ đầu; dòng vừa xoá: ô không còn lưới
             List<DoanVeBom> moi = new List<DoanVeBom>();
-            int sai = 0;
+            int sai = 0; string nhac = "";
             foreach (DataGridViewRow r in gVeBom.Rows)
             {
                 if (r.IsNewRow) continue;
@@ -1235,7 +1235,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (double.IsNaN(dn)) { BaoSai(r.Cells[0], dong, loi); ok = false; } else ToO(r.Cells[0], Color.Empty, "");
                 double l = sL == "" ? double.NaN : DocSo(sL, "m", 0, L_MAX, out loi);
                 if (sL == "") loi = "Thiếu L";
-                if (double.IsNaN(l) || l <= 0) { BaoSai(r.Cells[1], dong, l <= 0 ? "L phải > 0" : loi); ok = false; } else ToO(r.Cells[1], Color.Empty, "");
+                if (double.IsNaN(l) || l <= 0) { BaoSai(r.Cells[1], dong, l <= 0 ? "L phải > 0" : loi); ok = false; }
+                else { nhac = l < 1000 ? nhac : dong + ": L đọc là " + SoVn.Inv(l, 0) + " m (dấu chấm = phân cách nghìn)."; ToO(r.Cells[1], l < 1000 ? Color.Empty : NEN_CAM_NHAT, l < 1000 ? "" : nhac); }
                 double kt = double.NaN;
                 if (sKt != "")
                 {
@@ -1253,6 +1254,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             PhienThuyLuc.VeBom.AddRange(moi);
             thongBao = "";
             BoKetQua();
+            if (nhac != "") thongBao = nhac;
             if (sai > 0) thongBao = "Về bơm: " + sai + " dòng sai (ô đỏ) chưa dùng.";
             CapNhatNut();
         }
@@ -1311,7 +1313,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 List<string> cb = kq.CanhBao.FindAll(s => !s.StartsWith("Thông tin:", StringComparison.Ordinal)); // câu chỉ để biết: hiện cuối bảng, không đếm
                 MucDat kl = kq.So == null ? MucDat.ThongTin : kq.So.KetLuan();
-                lSo.Text = "PB = " + SoVn.Viet(kq.PB, 3) + " MPa (" + SoVn.Viet(kq.PB_m, 1) + " m)   ·   Q bơm = " + SoVn.Viet(kq.Qbom, 2) + " l/s (" + SoVn.Viet(kq.Qbom * 3.6, 1)
+                lSo.Text = "P_bơm = " + SoVn.Viet(kq.PB, 3) + " MPa (" + SoVn.Viet(kq.PB_m, 1) + " m)   ·   Q bơm = " + SoVn.Viet(kq.Qbom, 2) + " l/s (" + SoVn.Viet(kq.Qbom * 3.6, 1)
                     + " m³/h)   ·   Bể " + SoVn.Viet(kq.WBe, 1) + " m³";
                 lKq.Text = "Kết luận: " + SoTinh.ChuMuc(kl) + " · Q chữa cháy trong nhà = " + SoVn.Viet(kq.Qct, 2) + " l/s · v lớn nhất = " + SoVn.Viet(kq.VMax, 2) + " m/s" + (cb.Count > 0 ? " · đọc " + cb.Count + " câu ở thẻ CẢNH BÁO" : "");
                 ToNen(lKq, kl == MucDat.KhongDat ? NEN_DO : kl == MucDat.CanhBao || cb.Count > 0 ? NEN_CAM_NHAT : Color.Empty);

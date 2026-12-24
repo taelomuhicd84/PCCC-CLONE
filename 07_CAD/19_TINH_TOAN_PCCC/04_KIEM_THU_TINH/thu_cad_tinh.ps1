@@ -281,6 +281,10 @@ if ($k.Count -eq 2 -and $ng.Count -eq 1) {
   Kiem ((Truong $ng[0] 'nguon') -eq '5.000,0.000@0' -and (Truong $ng[0] 'nguon_hong') -eq 'tu_chon') "N PCCC_TT_NGUON nhan diem" $ng[0]
   Kiem (@($n1.loi).Count -eq 0 -and (Gan $n1.qct $n0.qct 1e-9) -and (Gan ($n0.pnguon - $n1.pnguon) ($n0.qct * $n0.qct * 5 / (100 * $KT50)) 1e-6)) "N doi nguon: pnguon giam dung Q^2*5/(100*K_T DN50)" "$($n0.pnguon) -> $($n1.pnguon)"
 } else { Kiem $false "N" "co $($k.Count) dong KQ, $($ng.Count) dong NGUON (mong 2, 1)" }
+# layer ong tat: van tinh nhu cu, co bao
+$d19 = Chay 'n3' (@('THU_TT_DUNG', 'C1', '_.-LAYER', '_OFF', 'PCCC_ONG_DN50', '', 'PCCC_TT_THUYLUC') + $moi1 + @('', 'THU_TT_DUNG', 'BAO'))
+$k3 = Dong $d19 'KQ'; $b = DongThu $d19 'BAO'
+Kiem ($k3.Count -eq 1 -and $k.Count -eq 2 -and $k3[0] -eq $k[0] -and $b.Count -eq 1 -and $b[0] -match 'cb=<.*PCCC_ONG_DN50') "N3 layer ong dang tat: van duoc tinh, co canh bao ten layer" "$($k3 -join ';') $($b -join ';')"
 # nguon thu 2: PCCC_TT_THUYLUC hoi sau nguon da chi; Enter o PCCC_TT_NGUON giu ca hai; quet lai tu hop thoai (khung khong doi) giu ca hai
 $d13 = Chay 'n2' (@('THU_TT_DUNG', 'C', 'PCCC_TT_THUYLUC') + $hai[0..11] + @('0,0', '5000,0', '', '', '') + @('THU_TT_DUNG', 'HOPTHOAI', 'PCCC_TT_THUYLUC', 'PCCC_TT_NGUON', '', ''))
 $q = Dong $d13 'QUET'; $ng = Dong $d13 'NGUON'

@@ -177,20 +177,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return new double[] { an, ad, goc };
         }
 
-        // K13: bước dọc nhánh và khoảng giữa hai nhánh kề > lMax hoặc < 1,5 m (5.2.22) ⇒ "handle–handle: x m"
-        public static List<string> KiemKhoangCach(MangOng m, List<int> dau, double lMax)
+        // K13: bước dọc nhánh và khoảng giữa hai nhánh kề > lMax hoặc < 1,5 m (5.2.22) ⇒ "<ten>–<ten>: x m"
+        public static List<string> KiemKhoangCach(MangOng m, List<int> dau, double lMax, Func<int, string> ten)
         {
             List<string> kq = new List<string>();
             List<int[]> cap; List<double> kc;
             CapKe(m, dau, out cap, out kc);
             for (int i = 0; i < cap.Count; i++)
                 if (kc[i] > lMax + TriSoTl.HOA || kc[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
-                    kq.Add(m.Nut[cap[i][0]].Handle + "–" + m.Nut[cap[i][1]].Handle + ": " + SoVn.VietGon(kc[i], 2) + " m");
-            List<string[]> dai = new List<string[]>();
+                    kq.Add(ten(cap[i][0]) + "–" + ten(cap[i][1]) + ": " + SoVn.VietGon(kc[i], 2) + " m");
+            List<int[]> dai = new List<int[]>();
             List<double> khe = KheNhanh(m, dau, cap, HuongTroi(m, dau, cap), TriSoTl.BUOC_MAC_DINH, dai);
             for (int i = 0; i < khe.Count; i++)
                 if (khe[i] > lMax + TriSoTl.HOA || khe[i] < TriSoTl.KC_MIN - TriSoTl.HOA)
-                    kq.Add(dai[i][0] + "–" + dai[i][1] + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
+                    kq.Add(ten(dai[i][0]) + "–" + ten(dai[i][1]) + " (giữa hai nhánh): " + SoVn.VietGon(khe[i], 2) + " m");
             return kq;
         }
 
@@ -367,7 +367,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // Chiếu chung mọi nhánh lên một phương thì nhánh phía kia ống chính, phòng khác, nhánh cụt xen giữa làm a_d nhỏ hơn thật ⇒ Ω, q1, PB thấp: KHÔNG an toàn.
         // Khe > 6 m, hoặc > 4,5 m và hơn 1,5 lần khe phía kia, là sang phòng khác, không phải bước nhánh (quy ước plugin).
         // Nhánh 1 đầu chỉ dùng khi không còn gì khác. dai != null (K13): mọi cặp nhánh, kể cả nhánh 1 đầu, mỗi cặp một dòng
-        static List<double> KheNhanh(MangOng m, List<int> dau, List<int[]> cap, double goc, double an, List<string[]> dai)
+        static List<double> KheNhanh(MangOng m, List<int> dau, List<int[]> cap, double goc, double an, List<int[]> dai)
         {
             List<double> kq = new List<double>();
             if (dau == null || dau.Count == 0) return kq;
@@ -401,7 +401,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                         if (dai == null) { if (gan[t] <= 2 * TriSoTl.BUOC_MAC_DINH && gan[t] <= Math.Max(1.5 * gan[1 - t], 1.5 * TriSoTl.BUOC_MAC_DINH)) kq.Add(gan[t]); continue; }
                         int r1 = Goc(me, (int)a[5]), r2 = Goc(me, kia[t]);
                         if (!daKe.Add(Math.Min(r1, r2) + " " + Math.Max(r1, r2) + " " + Math.Round(gan[t], 1))) continue;
-                        kq.Add(gan[t]); dai.Add(new string[] { m.Nut[(int)a[5]].Handle, m.Nut[kia[t]].Handle });
+                        kq.Add(gan[t]); dai.Add(new int[] { (int)a[5], kia[t] });
                     }
                 }
             }

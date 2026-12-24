@@ -61,8 +61,8 @@ namespace TKPCCC.TinhToan
             Bo(@"[,;]? *chờ người dùng chốt", ""), Bo(@"\b(quy tắc|quy ước|thói quen)( của)? người dùng( đã)?( chốt)?( \d+/\d+)?", "quy ước tính"),
             Bo(@"\bquy ước plugin( theo hồ sơ mẫu của người dùng)?", "quy ước tính"), Bo(@" *\(C07\)", " (tập huấn C07)"), Bo(@"\bngười dùng( đã)? chốt( \d+/\d+)?", ""),
             Bo(@" *(của |do )?(người dùng|plugin)\b", ""), Bo(@"^mục \d\.\d+$", ""), Bo(@"\d[.,]\d+E-\d+|0[.,]0+E\+0+", "≈ 0") };
-        static readonly Regex R_NGHI = new Regex(@"KBT:|CHƯA CÓ NGUYÊN|người dùng|plugin|handle |\.md|\.json|KE_HOACH|\(#|C07|\dE[-+]\d|^mục \d\.|giới hạn \d+ vùng|(TL|TS|AQ|PCCC)_|\bthẻ |\bbấm|\bnút Nguồn|khoanh vùng|tính lại|quét lại|chọn lại|nhập tay|rồi nhập|\bweb\b", IC);
-        static readonly Regex R_THAO_TAC = new Regex(@"\b(ở|mở) thẻ |(?<!tự )\bbấm\b(?! *điểm)|\bnút Nguồn|\bkhoanh vùng|\btính lại\b|\bquét lại\b|\bchọn lại\b|\bnhập tay\b|\brồi nhập\b|\bweb\b|PCCC_[A-Z]", IC);
+        static readonly Regex R_NGHI = new Regex(@"KBT:|CHƯA CÓ NGUYÊN|người dùng|plugin|handle |\.md|\.json|KE_HOACH|\(#|C07|\dE[-+]\d|^mục \d\.|giới hạn \d+ vùng|(TL|TS|AQ|PCCC)_|\bthẻ |\bbấm|\bnút (Nguồn|Vùng)|khoanh vùng|tính lại|quét lại|chọn lại|nhập tay|rồi nhập|\bweb\b", IC);
+        static readonly Regex R_THAO_TAC = new Regex(@"\b(ở|mở) thẻ |(?<!tự )\bbấm\b(?! *điểm)|\bnút (Nguồn|Vùng)|\bkhoanh vùng|\btính lại\b|\bquét lại\b|\bchọn lại\b|\bnhập tay\b|\brồi nhập\b|\bweb\b|PCCC_[A-Z]", IC);
         static readonly KeyValuePair<Regex, string>[] DON = { Bo(@"\( *[,;—]? *\)", ""), Bo(@"\( *[,;—] *", "("), Bo(@" *[,;—]+ *\)", ")"), Bo(@"([,;])( *[,;])+", "$1"), Bo(@" *—(?=[,;:])", ""), Bo(@" *[,;:—]+ *(?=\n|$)", ""), Bo(@"(?<=\n|^) *[,;:—] *", ""), Bo(@" +(?=[ .,;)])", "") };
         static KeyValuePair<Regex, string> Bo(string mau, string thay) { return new KeyValuePair<Regex, string>(new Regex(mau, IC), thay); }
         static string Thay(string s, KeyValuePair<Regex, string>[] ds) { foreach (KeyValuePair<Regex, string> b in ds) s = b.Key.Replace(s, b.Value); return s; }
@@ -124,6 +124,7 @@ namespace TKPCCC.TinhToan
             else h.Append("<p>(không có sơ đồ)</p>\n");
             if (!string.IsNullOrEmpty(so.ChuThichAnh)) h.Append("<p class=\"nho\">").Append(Dong(so.ChuThichAnh)).Append("</p>\n");
             if (hoSo) h.Append("</div>\n");
+            if (hoSo && so.AnhPhong != null) h.Append("<div class=\"a3\"><h2>SƠ ĐỒ KHÔNG GIAN: PHÓNG TO KHU VỰC TÍNH TOÁN</h2>\n<p><img alt=\"khu vực tính toán phóng to\" src=\"data:image/png;base64,").Append(Convert.ToBase64String(so.AnhPhong)).Append("\"></p>\n</div>\n");
         }
 
         static void VietBuoc(StringBuilder h, SoTinh so, string so_, bool hoSo)

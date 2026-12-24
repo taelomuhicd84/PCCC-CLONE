@@ -242,6 +242,8 @@ namespace TKPCCC.TinhToan
             k.Chua("K-HS câu chốt bể kèm đơn vị, không kèm căn cứ", h, "<li>bể nước chữa cháy: 140 m³</li>");
             k.Dung("K-HS khung thông tin, ba ô ký, không có Chế độ", h.Contains("Chủ đầu tư: ") && h.Contains("Đơn vị thiết kế: ") && h.Contains("Người kiểm tra") && h.Contains("Chủ trì thiết kế") && !h.Contains("Chế độ:") && !h.Contains("TKPCCC"));
             k.Dung("K-HS sơ đồ nằm trang A3 ngang riêng", h.Contains("@page a3{size:A3 landscape") && h.Contains("<div class=\"a3\"><h2 id=\"so-do\">"));
+            k.Dung("K-HS không có hình phóng to thì không có trang phóng to", !h.Contains("PHÓNG TO"));
+            s.AnhPhong = s.AnhPng; k.Dung("K-HS hình phóng to: thêm một trang A3 ngay sau sơ đồ", ThuyetMinhHtml.Tao(s, "").Split(new string[] { "<div class=\"a3\">" }, StringSplitOptions.None).Length == 3); s.AnhPhong = null;
             k.Dung("K-HS nhóm bước đánh số một lần", h.Contains("<h3>6. Bơm</h3>"));
             k.Dung("K-HS căn cứ: chỉ điều được dẫn, không đường dẫn, không quy ước nội bộ", h.Contains("có dẫn") && h.Contains("chú thích có dẫn") && !h.Contains("số điều dài hơn") && !h.Contains("chú thích không dẫn") && !h.Contains("nội bộ") && !h.Contains("01_TRI") && !h.Contains("9. Căn cứ"));
         }

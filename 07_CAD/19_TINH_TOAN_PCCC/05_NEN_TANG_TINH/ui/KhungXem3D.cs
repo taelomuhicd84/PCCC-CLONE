@@ -66,6 +66,7 @@ namespace TKPCCC.TinhToan
             if (mh == null) { Invalidate(); return; }
             Rectangle k = ClientRectangle;
             if (k.Width < 4 || k.Height < 4) return; // chưa có kích thước: lần OnResize đầu sẽ vừa khung
+            k.Height -= Math.Min(24, k.Height / 4); // trên cùng là dòng hướng dẫn
             VeGdi.VuaKhung(mh, pc, k, Math.Min(k.Width, k.Height) * LE_VUA);
             daVua = true;
             Invalidate();

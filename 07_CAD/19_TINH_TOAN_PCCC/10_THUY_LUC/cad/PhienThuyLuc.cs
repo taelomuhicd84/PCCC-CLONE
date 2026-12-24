@@ -357,7 +357,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 Mang = DungDoThi.Dung(DuLieu, dv);
                 kq = GiaiMang.Giai(Mang, dv);
                 TrinhBayTl.DatTenNut(Mang, kq); // trước DienSo, mô hình, KqJson: mọi nơi cùng một bộ tên nút
-                if (kq.Loi.Count == 0) KiemBomChon(kq, dv);
                 kq.Nhom = dv.Nhom;
                 TrinhBayTl.DienSo(kq, Mang, dv, DsThamSo);
             }
@@ -378,8 +377,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             try
             {
                 PhepChieu pc = PhepChieuSoDo();
-                KetQua.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, KetQua, DauVao, pc, DzTang(pc), 0), 2400, 2400);
-                KetQua.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
+                double[] tinh; HinhPhang h = SoDoKg.Dung(Mang, KetQua, DauVao, pc, DzTang(pc), 0, out tinh);
+                KetQua.So.AnhPng = VeGdi.Png(h, 2400, 2400);
+                KetQua.So.AnhPhong = tinh == null ? null : VeGdi.Png(h, 2400, 1600, tinh);   // cả mạng in A3 thì chữ DN dưới 1,5 mm: thêm hình phóng to khu vực tính toán
+                KetQua.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7), " + TenKieuSoDo() + ", không theo tỷ lệ; tên nút trùng các bảng.";
             }
             catch (Exception ex) { KetQua.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
         }
@@ -391,19 +392,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
             KetQua = null;
             DungLai();
             return true;
-        }
-
-        // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
-        static void KiemBomChon(KetQuaMang kq, DauVaoMang dv)
-        {
-            SoChon(kq, "Bơm chọn không đủ: Q", dv.QBomChon, kq.Qbom, "l/s", "TL_BOM_Q");
-            SoChon(kq, "Bơm chọn không đủ: H", dv.HBomChon, kq.PB_m, "m", "TL_BOM_H");
-            SoChon(kq, "Bể chọn không đủ: V", dv.VBeChon, kq.WBe, "m³", "TL_BE");
-        }
-
-        static void SoChon(KetQuaMang kq, string dau, double chon, double can, string dv, string ma)
-        {
-            if (chon < can - 1e-6) kq.CanhBao.Add(dau + " chọn " + SoVn.VietGon(chon, 2) + " " + dv + " < " + SoVn.VietGon(can, 2) + " " + dv + " cần theo tính toán (" + ma + ")");
         }
 
         /// Số của ô tham số mã ma (ô trống / sai ⇒ giá trị mặc định của ô ⇒ duPhong). Dùng cho tham số sơ đồ.
@@ -696,7 +684,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             BangKq b = new BangKq();
             b.Ten = "PHƯƠNG ÁN";
-            b.Cot = new string[] { "Tên", "Nhóm", "Vùng (n; Stt m²)", "Q_CT (l/s)", "Q bơm (l/s)", "PB (MPa)", "PB (m)", "W bể (m³)" };
+            b.Cot = new string[] { "Tên", "Nhóm", "Vùng (n; Stt m²)", "Q_CT (l/s)", "Q bơm (l/s)", "P_bơm (MPa)", "H bơm (m)", "W bể (m³)" };
             double qb = double.NaN, pb = double.NaN, pbm = double.NaN, w = double.NaN;
             foreach (KetQuaMang p in PhuongAn)
             {

@@ -91,7 +91,7 @@ namespace TKPCCC
             dq.Nguon = nguon; dq.NguonThem = nguonThem; dq.NguonHong = nguonHong;
             dq.CachVung = cach; dq.DaGiac = daGiac; dq.TangVung = tangVung;
             if (hopThoai && cu != null && !PhienThuyLuc.GiuNguonVung(dq))
-                dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn…, Vùng….");
+                dq.CanhBao.Insert(0, "Khung hoặc gốc tầng đã đổi: nguồn và vùng tính trở về tự chọn, chọn lại bằng nút Nguồn nước…, Vùng tính….");
             if (doiDonVi != "") dq.CanhBao.Insert(0, doiDonVi);
             PhienThuyLuc.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThuyLuc.DatMoi(dq);

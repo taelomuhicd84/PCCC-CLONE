@@ -317,8 +317,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     ts.HeSo = 1 + _ct3Tang * Math.Ceiling((caoPhong - _ct3TuCao) / 2 - 1e-9);
                     ts.I = hang.I * ts.HeSo; ts.Q = hang.Q * ts.HeSo;
                     ts.CanCu += " × " + SoVn.VietGon(ts.HeSo, 2) + " (CHÚ THÍCH 3 Bảng 2)";
-                    string cb = "CT3 Bảng 2: phòng cao " + SoVn.VietGon(caoPhong, 2) + " m ⇒ i, Q × " + SoVn.VietGon(ts.HeSo, 2) +
-                                " (phần lẻ 2 m làm tròn LÊN, chờ người dùng chốt)";
+                    string cb = "Bảng 2 CHÚ THÍCH 3: phòng cao " + SoVn.VietGon(caoPhong, 2) + " m ⇒ i, Q × " + SoVn.VietGon(ts.HeSo, 2) +
+                                " (phần lẻ 2 m làm tròn lên)";
                     ts.CanhBao = ts.CanhBao == "" ? cb : ts.CanhBao + "; " + cb;
                 }
                 return ts;

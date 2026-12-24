@@ -144,7 +144,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             O(d, "TL_P_MIN_HANG", DP, "Áp tối thiểu theo hãng", "P_min", "MPa", "0,05", NguonSo.MacDinh, P_MIN, P_MAX, "catalogue / tập huấn C07 — CHƯA CÓ NGUYÊN VĂN", "");
             O(d, "TL_OMEGA_MAX", DP, "Diện tích tối đa một đầu", "Ω_max", "m²", "", NguonSo.Tinh, S_MIN, S_MAX, "quy tắc người dùng 05/11, tập huấn C07 — CHƯA CÓ NGUYÊN VĂN TCVN", "12 (nhóm 1–3) / 9 (4.1–7)");
             ThamSo vung = C(d, "TL_VUNG", VU, "Cách chọn vùng tính", VUNG, TenVung(dq == null ? null : dq.CachVung),
-                NguonSo.BanVe, "lệnh PCCC_TT_THUYLUC / PCCC_TT_VUNG", "Đổi bằng nút Vùng…");
+                NguonSo.BanVe, "lệnh PCCC_TT_THUYLUC / PCCC_TT_VUNG", "Đổi bằng nút Vùng tính…");
             vung.ChiDoc = true;
             C(d, "TL_LOAI_ONG", ONG, "Loại ống", LOAI_ONG, LOAI_ONG[0], NguonSo.MacDinh, T7336 + "Bảng B.2", "DN không có ở loại đã chọn ⇒ hàng mặc định loại kia + cảnh báo");
             C(d, "TL_PP_TON_THAT", ONG, "Công thức tổn thất", PP_TON_THAT, PP_TON_THAT[0], NguonSo.MacDinh, T7336 + "B.2.5", "");
@@ -240,9 +240,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             {
                 ThongSoBang ts = Bang7336.TraNhom(nhom, So(ds, "TL_CAO_PHONG"), So(ds, "TL_CAO_XEP"));
                 string gc = ts.Loi != "" ? ts.Loi : ts.CanhBao;
-                double[] x = { ts.I, ts.Q, ts.S, ts.TPhut, ts.LMax };
+                double[] x = { ts.I, ts.Q, ts.S, ts.TPhut, ts.LMax }; string ccStl = ts.CanCu.Split('×')[0].Trim();   // hệ số chiều cao, tải trọng cháy chỉ nhân vào i, Q
                 if (ts.Loi != "") { x[0] = double.NaN; x[1] = double.NaN; }
-                for (int i = 0; i < maBang.Length; i++) DatTinh(Tim(ds, maBang[i]), x[i], ts.CanCu, gc);
+                for (int i = 0; i < maBang.Length; i++) DatTinh(Tim(ds, maBang[i]), x[i], i < 2 ? ts.CanCu : ccStl, gc);
             }
             ThamSo om = Tim(ds, "TL_OMEGA_MAX");
             if (DuocTra(om))

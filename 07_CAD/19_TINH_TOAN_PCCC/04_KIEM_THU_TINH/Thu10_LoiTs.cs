@@ -459,7 +459,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.Dung("B-TRA (5; 4; 3) = {0,24; 45; 90; 60}", Math.Abs(t.I - 0.24) < 1e-12 && t.Q == 45 && t.S == 90 && t.TPhut == 60 && t.Loi == "");
             t = Bang7336.TraNhom("5", 12, 3);
             k.So("B-TRA (5; 12; 3) HeSo 1,1", t.HeSo, 1.1, 1e-12); k.So("B-TRA (5; 12; 3) i 0,264", t.I, 0.264, 1e-12);
-            k.So("B-TRA (5; 12; 3) Q 49,5", t.Q, 49.5, 1e-12); k.Chu("B-TRA (5; 12; 3) Loi rỗng", t.Loi, ""); k.Chua("B-TRA (5; 12; 3) CanhBao CT3", t.CanhBao, "CT3");
+            k.So("B-TRA (5; 12; 3) Q 49,5", t.Q, 49.5, 1e-12); k.Chu("B-TRA (5; 12; 3) Loi rỗng", t.Loi, ""); k.Chua("B-TRA (5; 12; 3) CanhBao CT3", t.CanhBao, "CHÚ THÍCH 3");
             k.So("B-TRA (5; 13; 3) HeSo 1,2", Bang7336.TraNhom("5", 13, 3).HeSo, 1.2, 1e-12);
             k.Dung("B-TRA (7; 4; 2) Loi", Bang7336.TraNhom("7", 4, 2).Loi != "");
             k.Dung("B-TRA (4.2; 4) Loi", Bang7336.TraNhom("4.2", 4, double.NaN).Loi != "");

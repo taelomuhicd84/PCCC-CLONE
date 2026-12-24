@@ -212,10 +212,10 @@ namespace TKPCCC.TinhToan
         }
 
         /// PNG nền trắng của hình phẳng: rộng rong px, cao theo đúng tỉ lệ hình (không chừa khoảng trống), tối đa caoMax px.
-        public static byte[] Png(HinhPhang h, int rong, int caoMax)
+        public static byte[] Png(HinhPhang h, int rong, int caoMax, double[] khung = null) // khung {u1, v1, u2, v2}: chỉ vẽ phần đó
         {
             const double LE = 15;
-            double[] b = h.Hop();
+            double[] b = khung ?? h.Hop();
             double w = Math.Max(1e-6, b[2] - b[0]), c = Math.Max(1e-6, b[3] - b[1]), tl = Math.Min((rong - 2 * LE) / w, (caoMax - 2 * LE) / c);
             using (Bitmap bmp = new Bitmap((int)Math.Ceiling(w * tl + 2 * LE), (int)Math.Ceiling(c * tl + 2 * LE), PixelFormat.Format32bppArgb))
             using (Graphics g = Graphics.FromImage(bmp))

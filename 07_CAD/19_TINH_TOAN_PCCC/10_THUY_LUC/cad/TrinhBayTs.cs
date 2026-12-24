@@ -109,7 +109,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             so.ThemBuoc(N5, "Áp cuối đường ống (họng song song: lấy max)",
                 maxVt ? "PJ = max(P_vùng + ΔP_vòng 1; PVT) + Σ ΔP_vòng còn lại (không có vòng: PJ = max(P_vùng; PVT))" : "PJ = P_vùng + Σ ΔP_vòng",
-                "P_vùng — áp nút hàng cuối, MPa; ΔP_vòng — MPa; PVT — áp yêu cầu tại họng, MPa", "PJ = " + tsPj, V(kq.PJ, 6), "MPa", T + "B.2.12; quy tắc người dùng [KBT:41]");
+                "P_vùng — áp nút hàng cuối, MPa; ΔP_vòng — MPa; PVT — áp yêu cầu tại họng, MPa", "PJ = " + tsPj, V(kq.PJ, 6), "MPa", T + "B.2.12; quy ước tính [KBT:41]");
 
             // 6. bơm, bể, vận tốc
             const string N6 = "6. Bơm, bể, vận tốc";
@@ -127,14 +127,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 double qTrong = kq.Qbom - qn, tPhut = LoiTs.TPhutNhom(sl.Nhom);
                 if (double.IsNaN(tPhut)) tPhut = LoiTs.T_PHUT_MD;
                 so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6) + Q_ngoài", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
-                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện " + TrinhBayTl.CC_NGOAI);
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + ") + " + G(qn), V(kq.Qbom, 4), "l/s", T + "B.3.8; quy ước tính QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện " + TrinhBayTl.CC_NGOAI);
                 so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·(t/60)·Qbơm_trong + 3,6·t_ng·Q_ngoài", "Q — l/s; t — phút (Bảng 1); t_ng — h; W — m³",
                     "W = 3,6·(" + G(tPhut) + "/60)·" + V(qTrong, 4) + " + 3,6·" + G(LoiTs.T_NGOAI_H) + "·" + G(qn), V(kq.BeM3, 2), "m³", T + "B.3.15, B.3.16; QCVN 10:2025 H.1.3.3");
             }
             else
             {
                 so.ThemBuoc(N6, "Lưu lượng bơm", "Qbơm = max(Qsp + QVT; Q_min + n_t·q_H6 + Q_ngoài)", "n_t — tia; q_H6 — l/s/tia (Bảng H.5/H.6); Q — l/s",
-                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + " + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy tắc người dùng QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện QCVN 10:2025/BCA 2.3.1, Bảng C.1");
+                    "Qbơm = max(" + V(kq.Qsp, 4) + " + " + V(kq.QVT, 3) + "; " + G(sl.QMin) + " + " + tsH6 + " + " + G(qn) + ")", V(kq.Qbom, 4), "l/s", T + "B.3.8; quy ước tính QBmin [KBT:15]; Q_ngoài chỉ khi thuộc diện QCVN 10:2025/BCA 2.3.1, Bảng C.1");
                 so.ThemBuoc(N6, "Thể tích bể", "W = 3,6·Qbơm + 3,6·2·Q_ngoài (Excel mẫu)", "Q — l/s; W — m³",
                     "W = 3,6·" + V(kq.Qbom, 4) + " + 3,6·2·" + G(qn), V(kq.BeM3, 2), "m³", "lõi web (Excel mẫu)");
             }

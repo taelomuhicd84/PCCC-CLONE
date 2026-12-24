@@ -236,9 +236,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
         double c;
 
         /// kq null / còn lỗi ⇒ chỉ vẽ mạng. caoChu: cao chữ DN (m); ≤ 0 ⇒ tự theo khổ mạng (ảnh thuyết minh).
-        public static HinhPhang Dung(MangOng m, KetQuaMang kq, DauVaoMang dv, PhepChieu pc, double dzTang, double caoChu)
+        public static HinhPhang Dung(MangOng m, KetQuaMang kq, DauVaoMang dv, PhepChieu pc, double dzTang, double caoChu) { double[] tinh; return Dung(m, kq, dv, pc, dzTang, caoChu, out tinh); }
+
+        /// tinh: {u1, v1, u2, v2} khung quanh các đầu hoạt động để phóng to; null = không có đầu, hoặc khu vực đã chiếm quá nửa hình.
+        public static HinhPhang Dung(MangOng m, KetQuaMang kq, DauVaoMang dv, PhepChieu pc, double dzTang, double caoChu, out double[] tinh)
         {
-            return m == null || m.Doan.Count == 0 ? new HinhPhang() : new SoDoKg(m, kq, dv, pc, dzTang, caoChu).h;
+            tinh = null; if (m == null || m.Doan.Count == 0) return new HinhPhang();
+            SoDoKg s = new SoDoKg(m, kq, dv, pc, dzTang, caoChu);
+            if (!s.coKq || kq.DauHoatDong.Count == 0) return s.h;
+            double[] a = s.uv[kq.DauHoatDong[0]], t = { a[0], a[1], a[0], a[1] }, b = s.h.Hop(); double le = 14 * s.c;
+            foreach (int v in kq.DauHoatDong) { a = s.uv[v]; t[0] = Math.Min(t[0], a[0]); t[1] = Math.Min(t[1], a[1]); t[2] = Math.Max(t[2], a[0]); t[3] = Math.Max(t[3], a[1]); }
+            t[0] -= le; t[1] -= le; t[2] += le; t[3] += le;
+            if (Math.Max((t[2] - t[0]) / (b[2] - b[0]), (t[3] - t[1]) / (b[3] - b[1])) < 0.6) tinh = t;
+            return s.h;
         }
 
         SoDoKg(MangOng m, KetQuaMang kq, DauVaoMang dv, PhepChieu pc, double dzTang, double caoChu)
