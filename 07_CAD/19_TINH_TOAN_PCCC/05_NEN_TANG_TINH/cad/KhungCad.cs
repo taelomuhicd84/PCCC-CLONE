@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -17,6 +18,19 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_APP = "TKPCCC_TT";
+
+        /// doc có phải bản vẽ mà một phiên tính đã quét: theo dấu (mỗi lần quét một dấu) đặt vào Document.UserData[khoa], nên lưu tên khác vẫn là bản vẽ đó.
+        /// Không bản vẽ đang mở nào mang dấu (đóng rồi mở lại) ⇒ theo tên.
+        static bool TT_CungBanVe(Document doc, string khoa, string dau, string tenPhien)
+        {
+            if (TT_MangDau(doc, khoa, dau)) return true;
+            foreach (Document d in AcApp.DocumentManager) if (TT_MangDau(d, khoa, dau)) return false;
+            if (!string.Equals(tenPhien, doc.Name ?? "", StringComparison.OrdinalIgnoreCase)) return false;
+            doc.UserData[khoa] = dau;
+            return true;
+        }
+
+        static bool TT_MangDau(Document d, string khoa, string dau) { return dau.Length > 0 && d.UserData[khoa] as string == dau; }
 
         /// Đăng ký RegApp TKPCCC_TT nếu chưa có (mẫu DangKyAppDam, Dam.cs).
         static void TT_DamBaoApp(Database db, Transaction tr)
@@ -125,7 +139,8 @@ namespace TKPCCC
             return id;
         }
 
-        /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (Dat 3, CanhBao 2, KhongDat 1, ThongTin không tô); gắn XData dau.
+        /// Table từ BangKq: dòng tiêu đề (gộp) + đầu cột + hàng; nền hàng theo MucDat (xanh, vàng, đỏ nhạt như trang; ThongTin không tô); gắn XData dau.
+        /// Nền, chữ là màu thật: màu ACI in bằng monochrome.ctb ra đen hết, mất chữ của dòng kết luận.
         static ObjectId TT_VeBang(Database db, Transaction tr, BlockTableRecord ms, BangKq b, Point3d gocTrenTrai, double caoChu,
                                   ObjectId lop, Dictionary<string, string> dau)
         {
@@ -143,6 +158,10 @@ namespace TKPCCC
             t.Position = gocTrenTrai;
             if (!lop.IsNull) t.LayerId = lop;
             t.SetSize(nDong, nCot);
+#pragma warning disable 618 // API thay thế đặt theo từng cạnh của từng ô
+            t.HorizontalCellMargin = 0.5 * caoChu; // lề của kiểu bảng là số tuyệt đối (1,5): bản vẽ mm chữ dính vạch ("8,94" nhìn như "3,94"), bản vẽ mét ô phình ra
+            t.VerticalCellMargin = 0.2 * caoChu;
+#pragma warning restore 618
             if (nCot > 1)
                 try { t.MergeCells(CellRange.Create(t, 0, 0, 0, nCot - 1)); } catch (Autodesk.AutoCAD.Runtime.Exception) { } // kiểu bảng gộp sẵn dòng tiêu đề
 
@@ -155,23 +174,19 @@ namespace TKPCCC
                     t.Cells[1, c].TextString = s;
                     doDai[c] = Math.Max(doDai[c], s.Length);
                 }
-            Color chuToi = Color.FromColorIndex(ColorMethod.ByAci, 250);
+            Color chuDen = Color.FromRgb(0, 0, 0);
             for (int i = 0; i < b.Hang.Count; i++)
             {
                 int r = 1 + coDau + i;
                 string[] h = b.Hang[i] ?? new string[0];
                 MucDat m = i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin;
-                short nen = m == MucDat.Dat ? (short)3 : m == MucDat.CanhBao ? (short)2 : m == MucDat.KhongDat ? (short)1 : (short)0;
+                Color nen = m == MucDat.Dat ? Color.FromRgb(198, 239, 206) : m == MucDat.CanhBao ? Color.FromRgb(255, 235, 156) : m == MucDat.KhongDat ? Color.FromRgb(255, 199, 206) : null;
                 for (int c = 0; c < nCot; c++)
                 {
                     string s = c < h.Length ? (h[c] ?? "") : "";
                     t.Cells[r, c].TextString = s;
                     doDai[c] = Math.Max(doDai[c], s.Length);
-                    if (nen != 0)
-                    {
-                        t.Cells[r, c].BackgroundColor = Color.FromColorIndex(ColorMethod.ByAci, nen);
-                        t.Cells[r, c].ContentColor = chuToi; // chữ đen xám đọc được trên nền xanh / vàng / đỏ
-                    }
+                    if (nen != null) { t.Cells[r, c].BackgroundColor = nen; t.Cells[r, c].ContentColor = chuDen; }
                 }
             }
             for (int r = 0; r < nDong; r++)
@@ -200,6 +215,30 @@ namespace TKPCCC
             return id;
         }
 
+        /// Vẽ các bảng vào ModelSpace, từ trên xuống, cách nhau 5 lần cao chữ, layer lop (màu 7); trả số bảng.
+        static int TT_VeCacBang(Database db, Transaction tr, List<BangKq> bang, Point3d gocTrenTrai, double caoChu, string lop, Dictionary<string, string> dau)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+            ObjectId idLop = TT_DamBaoLayerSoDo(db, tr, lop, 7, LineWeight.ByLineWeightDefault, "Continuous");
+            double y = gocTrenTrai.Y;
+            foreach (BangKq b in bang)
+            {
+                Table tb = (Table)tr.GetObject(TT_VeBang(db, tr, ms, b, new Point3d(gocTrenTrai.X, y, gocTrenTrai.Z), caoChu, idLop, dau), OpenMode.ForRead);
+                double day = double.NaN;
+                try { day = tb.GeometricExtents.MinPoint.Y; } catch (System.Exception) { }
+                y = (double.IsNaN(day) ? y - tb.Height : day) - 5 * caoChu;
+            }
+            return bang.Count;
+        }
+
+        /// Mọi lệnh tính vẽ, quét ở model space: đang ở giấy (layout, chưa vào khung nhìn) thì điểm bấm là toạ độ giấy, bảng vẽ ra nằm sai chỗ mà không thấy.
+        static void TT_CanModel(Editor ed)
+        {
+            Database db = ed.Document.Database;
+            if (db.CurrentSpaceId != SymbolUtilityServices.GetBlockModelSpaceId(db)) throw new System.Exception("đang ở layout: sang thẻ Model rồi chạy lại lệnh");
+        }
+
         static Matrix3d TT_Ucs(Editor ed, out bool laWorld)
         {
             Matrix3d ucs = ed.CurrentUserCoordinateSystem;
@@ -211,6 +250,7 @@ namespace TKPCCC
         static bool TT_HoiKhung(Editor ed, string loiNhac, out Point3d p1, out Point3d p2)
         {
             p1 = Point3d.Origin; p2 = Point3d.Origin;
+            TT_CanModel(ed);
             PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
             o.AllowNone = true;
             PromptPointResult r = ed.GetPoint(o);
@@ -239,6 +279,7 @@ namespace TKPCCC
         static Point3d TT_HoiDiem(Editor ed, string loiNhac, bool choEnter, out bool daEnter)
         {
             daEnter = false;
+            TT_CanModel(ed);
             PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
             o.AllowNone = choEnter;
             PromptPointResult r = ed.GetPoint(o);
@@ -248,9 +289,9 @@ namespace TKPCCC
             return r.Value.TransformBy(TT_Ucs(ed, out laWorld));
         }
 
-        /// Hỏi số kiểu VN (GetString → SoVn.DocSoNhap). Enter ⇒ macDinh (batBuoc mà macDinh NaN ⇒ hỏi lại). Ngoài [min, max] (NaN = không kiểm)
-        /// ⇒ in gợi ý như ThamSo.NgoaiMien rồi hỏi lại. Esc ⇒ throw. Hỏi lại tối đa 10 lần (kịch bản .scr sai không quay vòng mãi).
-        static double TT_HoiSo(Editor ed, string loiNhac, double macDinh, bool batBuoc, double min, double max)
+        /// Hỏi số kiểu VN theo donVi (GetString → SoVn.DocO). Enter ⇒ macDinh (batBuoc mà macDinh NaN ⇒ hỏi lại). Không đọc được / ngoài [min, max]
+        /// (có ít nhất một cận) ⇒ in lý do như ThamSo.NgoaiMien rồi hỏi lại. Esc ⇒ throw. Hỏi lại tối đa 10 lần (kịch bản .scr sai không quay vòng mãi).
+        static double TT_HoiSo(Editor ed, string loiNhac, string donVi, double macDinh, bool batBuoc, double min, double max)
         {
             for (int lan = 0; lan < 10; lan++)
             {
@@ -264,13 +305,11 @@ namespace TKPCCC
                     if (batBuoc && double.IsNaN(macDinh)) { ed.WriteMessage("\n[TKPCCC] Bắt buộc nhập một số (kiểu VN: \"3,5\")."); continue; }
                     return macDinh;
                 }
-                double x = SoVn.DocSoNhap(s);
-                if (double.IsNaN(x)) { ed.WriteMessage("\n[TKPCCC] \"" + s + "\" không đọc được số — gõ kiểu VN, vd \"3,5\" hoặc \"1.200\"."); continue; }
                 ThamSo ts = new ThamSo();
-                ts.Ten = "Giá trị"; ts.GiaTri = s; ts.Min = min; ts.Max = max;
+                ts.Ten = "Giá trị"; ts.DonVi = donVi; ts.GiaTri = s; ts.Min = min; ts.Max = max;
                 string nm = ts.NgoaiMien();
-                if (nm.Length > 0) { ed.WriteMessage("\n[TKPCCC] " + nm + ". Nhập lại."); continue; }
-                return x;
+                if (nm.Length > 0) { ed.WriteMessage("\n[TKPCCC] " + nm + ". Nhập lại (kiểu VN, vd \"3,5\" hoặc \"1.200\")."); continue; }
+                return ts.So();
             }
             throw new System.Exception("nhập sai số quá 10 lần, dừng lệnh (bản vẽ không đổi)");
         }

@@ -19,7 +19,7 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
 
 ## 2. Bắt đầu
 
-- `PCCC`: mở palette chính. Thanh dọc trái chọn phân hệ: Quy trình vẽ, Tiện ích, Báo cháy, Chữa cháy, Thống kê, Thư viện, Lệnh, Cài đặt. Nút ☰ góc phải đầu palette: menu chuyển phân hệ và "Thu gọn thanh dọc" / "Hiện thanh dọc" (nhớ cho lần sau).
+- `PCCC`: mở palette chính. Thanh dọc trái chọn phân hệ: Quy trình vẽ, Tiện ích, Báo cháy, Chữa cháy, Thống kê, Tính PCCC, Thư viện, Lệnh, Cài đặt. Nút ☰ góc phải đầu palette: menu chuyển phân hệ và "Thu gọn thanh dọc" / "Hiện thanh dọc" (nhớ cho lần sau).
 - **3 plugin riêng** (17/11): PCCC (palette `PCCC`), YouTube (`TKYOUTUBE`), Bot chat (`TKBOTCHAT`). Cài / gỡ từng cái ở Hub (`07_CAD\16_HUB_CAI_DAT\TKPCCC.Hub.exe`); thiếu plugin nào thì các plugin khác vẫn chạy.
 - YouTube (`TKYOUTUBE`): cửa sổ riêng, thu nhỏ (nút _), phóng to, kéo giãn 4 cạnh; AutoCAD nhớ vị trí, kích thước. Xem video bằng Edge WebView2. Dán link hoặc gõ từ khoá rồi Enter; "Mở bằng trình duyệt" mở video đang xem ra ngoài; đóng cửa sổ thì video tự dừng. Lần sau mở lại đúng trang cuối. Nút "Xem bằng Brave": link / từ khoá mở thành tab mới trong cửa sổ Brave riêng của TKPCCC (hồ sơ riêng, có tab + thanh địa chỉ: lướt web, thêm tab như Brave thường; Brave không nhúng được vào cửa sổ). Cửa sổ Brave này thuộc về AutoCAD như hộp thoại của CAD: thao tác trên bản vẽ nó vẫn hiện bên trên, thu nhỏ AutoCAD thì ẩn theo. Lần đầu cửa sổ áp mép phải AutoCAD, chỉnh vị trí / cỡ một lần là Brave nhớ. Nút toàn màn hình của YouTube (và mọi trang) trong cửa sổ đó chỉ phủ khung cửa sổ, Esc hoặc bấm lại để thoát. "Xem trong CAD" để quay lại. Lựa chọn được nhớ.
 - Bot chat (`TKBOTCHAT`, palette riêng neo trái / phải): đầu khung chọn máy AI (Claude: đọc + vẽ CAD qua MCP; Gemini: chỉ đọc + trả lời), model và effort (mức suy nghĩ: low → max; Gemini: low / medium / high, Hydrogen có xhigh); "+ Thư mục dự án" gắn thẻ thư mục cho AI đọc hồ sơ (bấm thẻ để bỏ). Như VS Code / Claude Code (18/11): Enter gửi, Shift+Enter xuống dòng; Ctrl+V dán ảnh chụp màn hình (hoặc kéo thả file ảnh, nút "+ Ảnh"), ảnh hiện thành thẻ nhỏ trên ô nhập. Quét chọn đối tượng trên bản vẽ (hoặc nút "⬚ Quét vùng CAD" = lệnh `TKBOTCHON`) thì hiện thẻ "N đối tượng đang chọn": gõ yêu cầu (vd "dời nhóm này sang phải 2 m", "đổi sang layer PCCC_BC", "xoá các đầu báo trùng") là Claude đọc và sửa đúng phần đó (thao tác `sua`, `xoa` theo handle). Ảnh và vùng chọn đi kèm một lời nhắn, gửi xong thì bỏ. Bố cục như khung chat Claude (18/11): thanh đầu có nút dự án ở giữa, ＋ (mới), lịch sử, cài đặt; tin dạng bong bóng; khung soạn có chip (Link, Vùng CAD, thư mục, skill, ảnh), nút + (ảnh, vùng CAD, thư mục gắn kèm, chỗ chứa skill, câu mẫu), nút / (skill), nút model "Opus 5.5 High ▾" (Claude: Opus 5.5 / 5 / 4.8 / 4.7 / 4.6, Sonnet 5.5 / 5 / 4.6; Antigravity: Gemini 4 Hydrogen / Argon / Carbon, Gemini 3.8 Flash, Orchestrator... đọc từ `agy models`; dưới cùng là mức effort), nút gửi tròn (đang chạy thành nút dừng; Enter lúc đang chạy thì lời nhắn xếp hàng, gửi khi xong lượt). Claude ghi / sửa được file trong thư mục dự án và thư mục gắn kèm (không chạy lệnh máy). Đổi thư mục nhanh: copy đường dẫn ở thanh địa chỉ Explorer rồi bấm nút dự án → "Dùng đường dẫn đã copy", hoặc kéo thư mục thả vào nút dự án; hộp chọn thư mục là hộp kiểu Explorer, dán được đường dẫn (Ctrl+L). Nút dự án (18/11): AI làm việc trong thư mục đó (đọc CLAUDE.md, dùng skill trong `.claude\skills`; thư mục cad của TKPCCC vẫn được gắn kèm để vẽ CAD); "Chọn thư mục dự án…" để thêm. "+ Skill": thêm chỗ chứa skill (thư mục skills như `C:\Users\<tên>\.claude\skills`, plugin có thư mục `skills`, hoặc dự án có `.claude\skills`); nút "/ Skill" chèn lệnh skill vào lời nhắn. "Lịch sử / Link": nối tiếp một phiên Claude Code (VS Code, CLI, Claude Desktop, Bot chat) hoặc hội thoại Antigravity: khung hiện vài tin cuối, thẻ "Link · …". Với Claude, lời nhắn kế chạy tiếp ngữ cảnh phiên đó ở nhánh mới (phiên gốc trong VS Code không bị ghi đè); với Antigravity, ghi tiếp vào đúng hội thoại. "＋ Mới" = hội thoại mới. Claude cần `claude` đăng nhập (`claude` rồi `/login`), Gemini cần Antigravity CLI `agy` đã đăng nhập.
@@ -195,6 +195,22 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_SPEC` | Chạy file spec JSON (như Claude gọi `cad_chay`) | Nhập đường dẫn .json; kết quả `<tên>.kq.json` |
 | `PCCC_BANQUYEN` | Bản quyền | Email, Đăng ký hoặc dán key, Kích hoạt |
 
+### 4.8. Tính toán PCCC (`19_TINH_TOAN_PCCC`, phân hệ "Tính PCCC" trên palette)
+
+Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_PCCC/01_TRI_THUC_TINH/`). Bản đồ file: `19_TINH_TOAN_PCCC/README.md`.
+
+| Lệnh | Việc | Cách dùng |
+|---|---|---|
+| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, ắc quy báo cháy | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
+| `PCCC_TT_THUYLUC` | Quét mạng ống để tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính; quét xong cửa sổ tự mở, bấm Tính. Lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập ở cửa sổ: đã nhập ở đó thì bấm **Quét bản vẽ** trong cửa sổ |
+| `PCCC_TT_TANG` | Thêm một tầng vào bảng tầng của cửa sổ | 2 góc khung, điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng. Sửa tầng đã có: nút **Chọn trên bản vẽ…** trong cửa sổ |
+| `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị. K chỉ ghi cho đầu phun (gõ kèm đơn vị được: `80 lpm`, `5,6 gpm`; số trần là l/(s·MPa^0,5)), bỏ qua tủ họng, ống đứng, thiết bị khác |
+| `PCCC_TT_GHIK` | Ghi K đã sửa (thẻ Đầu phun (K)) vào bản vẽ | Không hỏi |
+| `PCCC_TT_NGUON`, `PCCC_TT_VUNG` | Đổi nguồn cấp / vùng tính, không quét lại | Bấm điểm nguồn (Enter = giữ nguồn đang dùng); vùng Tudong / Dagiac / Chon |
+| `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Bấm **Tính** trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt |
+| `PCCC_TT_ACQUY` | Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C) | Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ tự mở, nhập dòng tĩnh / dòng báo cháy theo catalogue (nhớ theo mã thiết bị), kết quả tính lại ngay |
+| `PCCC_TT_ACQUY_BANG` | Vẽ hai bảng THIẾT BỊ, KẾT QUẢ của phép tính ắc quy (layer `PCCC_TT_BANG`) | Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ |
+
 ## 5. Mã vật tư thường dùng
 
 Nguồn duy nhất: `03_DU_LIEU/vat_tu.json`.
@@ -222,6 +238,9 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_KT` | Dim sau khi rải (đổi ở trang Cài đặt) |
 | `PCCC_KIEM`, `PCCC_KIEM_MU` | Khoanh đỏ của lệnh kiểm tra |
 | `PCCC_NHAN` | Chữ DN, nhãn |
+| `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
+| `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, vẽ lại cùng tên tủ thì thay |
 
 ## 7. Lưu ý đã gặp khi thiết kế thật
 

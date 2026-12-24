@@ -11,7 +11,7 @@ namespace TKPCCC.TinhToan
     {
         public static void Chay(ThuKiem k)
         {
-            SoNhap(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Tim(k); Chieu(k); ChonGan(k); Png(k);
+            SoNhap(k); OChat(k); SoCote(k); VietSo(k); Md(k); KetLuan(k); Mien(k); Html(k); Tim(k); Chieu(k); ChonGan(k); Png(k);
         }
 
         static void SoNhap(ThuKiem k)
@@ -22,6 +22,39 @@ namespace TKPCCC.TinhToan
             k.Dung("K-SO1 DocSoNhap(\"abc\") = NaN", double.IsNaN(SoVn.DocSoNhap("abc")));
             k.Dung("K-SO1 DocSoNhap(\"\") = NaN", double.IsNaN(SoVn.DocSoNhap("")));
             k.Dung("K-SO1 DocSoNhap(null) = NaN", double.IsNaN(SoVn.DocSoNhap(null)));
+        }
+
+        /// Ô nhập (SoVn.DocO): cả ô là MỘT số kiểu VN, kèm hoặc không kèm đúng đơn vị của ô. Trước 23/12 ô lấy số đầu tiên: "12V 7Ah" thành 12 Ah, "500 mA" thành 500 A.
+        static void OChat(ThuKiem k)
+        {
+            string[][] dung = {
+                new string[] { "3,5", "", "3.5" }, new string[] { ",5", "A", "0.5" }, new string[] { ".5", "A", "0.5" }, new string[] { "0.500", "", "0.5" }, new string[] { "12,375", "", "12.375" },
+                new string[] { "1.200", "", "1200" }, new string[] { "1 200,5", "", "1200.5" }, new string[] { "1.234.567,5", "", "1234567.5" }, new string[] { "1,200.5", "", "1200.5" },
+                new string[] { "-5", "", "-5" }, new string[] { "\u22125", "", "-5" }, new string[] { "+3,5", "m", "3.5" }, new string[] { "35.", "", "35" }, new string[] { "  3,2  ", "m", "3.2" },
+                new string[] { "0,5 A", "A", "0.5" }, new string[] { "0,5a", "A", "0.5" }, new string[] { "7 Ah", "Ah", "7" }, new string[] { "59 cái", "cái", "59" },
+                new string[] { "0,12 l/s.m2", "l/(s·m²)", "0.12" }, new string[] { "0,12 L/(s.m²)", "l/(s·m²)", "0.12" },
+                new string[] { "35 \u00B5A", "\u00B5A", "35" }, new string[] { "35 \u03BCA", "\u00B5A", "35" }, new string[] { "35uA", "\u00B5A", "35" },
+                new string[] { "DN65", "mm", "65" }, new string[] { "dn 65", "mm", "65" }, new string[] { "65mm", "mm", "65" } };
+            string loi;
+            foreach (string[] d in dung)
+            {
+                double x = SoVn.DocO(d[0], d[1], out loi);
+                k.Dung("K-O \"" + d[0] + "\" ở ô " + d[1] + " = " + d[2], loi == "" && x == double.Parse(d[2], System.Globalization.CultureInfo.InvariantCulture), x + " " + loi);
+            }
+            string[][] sai = {
+                new string[] { "12V 7Ah", "Ah" }, new string[] { "7200 mAh", "Ah" }, new string[] { "500 mA", "A" }, new string[] { "0,15 A", "mA" }, new string[] { "24VDC 2A", "A" }, new string[] { "30 phút", "h" },
+                new string[] { "0:30", "h" }, new string[] { "5x20", "cái" }, new string[] { "24 + 12", "cái" }, new string[] { "24/25", "cái" }, new string[] { "1e3", "cái" }, new string[] { "59\t24", "cái" }, new string[] { "35 40", "\u00B5A" },
+                new string[] { "1.2.3", "" }, new string[] { "1,5,3", "" }, new string[] { "--5", "" }, new string[] { "3-5", "" }, new string[] { "abc", "" }, new string[] { "DN65", "m" }, new string[] { "3,2 cm", "m" } };
+            foreach (string[] d in sai)
+            {
+                double x = SoVn.DocO(d[0], d[1], out loi);
+                k.Dung("K-O \"" + d[0] + "\" ở ô " + d[1] + ": từ chối", double.IsNaN(x) && loi.Contains("\"" + d[0] + "\" không đọc được") && (d[1] == "" || loi.EndsWith("theo " + d[1])), x + " " + loi);
+            }
+            k.Dung("K-O ô trống: NaN, không lỗi", double.IsNaN(SoVn.DocO("  ", "A", out loi)) && loi == "" && double.IsNaN(SoVn.DocO(null, null, out loi)) && loi == "");
+            ThamSo t = new ThamSo(); t.Ten = "Dòng nạp"; t.DonVi = "A"; t.Min = 0; t.Max = 100; t.GiaTri = "500 mA";
+            k.Dung("K-O tham số \"500 mA\" ở ô A: không ra số, nêu lý do", double.IsNaN(t.So()) && t.NgoaiMien() == "Dòng nạp: \"500 mA\" không đọc được, ô này chỉ nhận một số theo A", t.So() + " " + t.NgoaiMien());
+            ThamSo c = new ThamSo(); c.GiaTri = "3 họng 2,5 l/s"; c.LuaChon = new string[] { c.GiaTri };
+            k.So("K-O hộp chọn vẫn lấy số đầu", c.So(), 3, 0);
         }
 
         static void SoCote(ThuKiem k)
