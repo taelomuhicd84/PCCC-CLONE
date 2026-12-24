@@ -142,7 +142,7 @@ khác mẫu DA-02 (vách ngăn chia buồng thang ở tầng 1). Gặp bản v�
   EI tự đóng, áp suất dương); hai cửa D1 tầng 1 mở đúng chiều thoát nạn, cánh không quét vào cung vế; mặt bằng tầng 2 để biết thang
   có lên tầng trên không (chưa có thì không khẳng định).
 
-## Thang hở nối các TẦNG NỔI (thang xoắn "di chuyển nội bộ, không dùng thoát nạn"): hút khói đồng thời các tầng (người dùng dạy 2026-11-06)
+## Thang hở nối các TẦNG NỔI (thang xoắn "di chuyển nội bộ, không dùng thoát nạn"): hút khói đồng thời các tầng (người dùng dạy 2026-11-06, chốt lại 2026-12-24)
 Áp cho tư vấn và thẩm định. CHỈ xét các tầng nổi; tầng hầm là khoang cháy riêng, không ghi bài này cho hầm.
 - Thang bộ hở (thang xoắn, thang trang trí, thang nội bộ ghi "không dùng thoát nạn") không đóng kín giữa các tầng nổi: các tầng nó nối
   là MỘT không gian thông tầng. Ghi "không dùng thoát nạn" chỉ bỏ nó khỏi số lối thoát nạn, KHÔNG miễn các yêu cầu ngăn cháy, chống khói.
@@ -179,7 +179,7 @@ khác mẫu DA-02 (vách ngăn chia buồng thang ở tầng 1). Gặp bản v�
 - QCVN 06 4.28: tầng hầm, nửa hầm, trước lối vào thang máy phải có khoang đệm ngăn cháy loại 1, áp suất dương khi cháy; 3.2.1: thang hầm chung buồng thang tầng trên (nhà < 28 m, không lối riêng) vào qua khoang đệm.
 - Cách vẽ người dùng chỉ (nét đỏ + cửa xanh trên `ban_ve.pdf`): HẦM quây một khối gồm CẢ thang bộ lẫn thang máy (tường tại mép ngoài), chỉ 1 cửa EI 60 ở tường trái; TRỆT: tường quây vế trên (tường trái dọc theo sảnh), vách giếng thang máy, tường dưới vế dưới, 2 cửa EI 60 ra sảnh; thang máy cửa E30.
 - Người dùng tự vẽ nét trên PDF gốc thì GIỮ NGUYÊN nét đó (đọc `a.vertices` từ annotation Line), không tự vẽ tường/cửa thêm.
-- (2026-11-09, người dùng sửa) Thang bộ hở loại 2 KHÔNG phải lỗ thông tầng: chỉ ghi "đai sprinkler, màn ngăn khói E45, hút khói đồng thời các tầng" (bảng KS TT 17, 19) khi bản vẽ CÓ lỗ thông tầng/sảnh thông tầng/giếng trời. Thang hở thoát nạn thì xử lý bằng quây kín buồng thang (TT 11, 15).
+- (2026-12-24, người dùng chốt, thay lời 2026-11-09) Thang bộ hở nối các TẦNG NỔI TÍNH là không gian thông tầng, như lỗ thông tầng, sảnh thông tầng, giếng trời: ghi "đai sprinkler, màn ngăn khói E45, hút khói đồng thời các tầng" (bảng KS TT 17, 19), theo mục "Thang hở nối các TẦNG NỔI" ở trên. Đã quây kín buồng thang (TT 11, 15) thì không còn là thông tầng.
 - (2026-11-09, người dùng nhắc) LUÔN xem thang có rẽ quạt, bậc chéo hay không (zoom ≥ 8 lần từng góc chiếu nghỉ; một nét chéo đơn ở chiếu nghỉ lớn là NÉT CẮT thang, không phải bậc chéo: người dùng sửa 2026-11-09, không ghi nghi ngờ). Có rẽ quạt/bậc chéo thì đó là lỗi chính của thang (3.4.4).
 - (2026-11-09, người dùng sửa) Thang máy nằm TRONG buồng thang quây kín (đường người dùng vẽ ôm cả thang máy) thì KHÔNG ghi cửa E30; E30 chỉ khi thang máy nằm ngoài buồng.
 - Cách viết BCKS (mục THOÁT NẠN, NGĂN CHÁY, ảnh và ghi chú gọn; các lời dặn 09/11): skill `tkpccc-bang-doi-chieu`, mục "LOGIC BCKS" và "Ảnh BCKS".

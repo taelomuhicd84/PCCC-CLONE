@@ -268,4 +268,4 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 - Đổi đáng chú ý: bỏ ghim model ở `tkpccc-xong-dau-muc`, `tkpccc-cad-console`, `tkpccc-tinh-toan-pccc` (model của skill áp cho cả phần còn lại của lượt); bỏ khối `rtk` ở `CLAUDE.md` gốc (máy ADMIN không cài);
   điều kiện xong việc CAD là "không thêm lỗi so với danh sách lỗi có sẵn" thay cho "ra TAT CA DAT"; `test_tong.ps1` chạy hai bộ thử lần lượt vì mỗi lúc một accoreconsole.
 - Plugin `caveman`, `superpowers` tắt cho riêng dự án này bằng `.claude/settings.local.json` ở gốc repo (không commit); `ponytail` giữ.
-- Chờ người dùng: lời dặn 06/11 (thang hở nối các tầng nổi là không gian thông tầng, phải hút khói) và 09/11 (thang bộ hở không phải lỗ thông tầng) trái nhau; skill bảng đối chiếu theo 09/11, bài trong `01_TRI_THUC/05_THOAT_NAN` còn theo 06/11.
+- Thang bộ hở nối các tầng nổi: lời dặn 06/11 (là không gian thông tầng, phải hút khói) và 09/11 (không phải lỗ thông tầng) trái nhau; người dùng chốt 24/12 theo 06/11. Đã sửa skill `tkpccc-bang-doi-chieu` (mục NGĂN CHÁY) và `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`.
