@@ -623,10 +623,10 @@ $d33 = Chay 'hk33' (@('OSMODE', '0', 'THU_TT_DUNG', 'HKHAM', 'THU_TT_DUNG', 'HKL
 $k33 = Dong $d33 'HUTKHOI_KQ'; $chu = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\hk33.out.txt"))
 Kiem ($k33.Count -eq 1 -and $k33[0] -eq $k[0] -and $chu -match 'Block HK_CO trong b.n v[\s\S]*RENAME') "HK33 block la ten HK_CO: so khong doi, co bao doi ten" ($k33 -join ' / ')
 
-# hk34: hanh lang vong co hanh lang ngang o giua, bam ngang SAU khi vong da khep: van gop mot vung (180 - 2 x 35 = 110 m2, hai lo)
-$d34 = Chay 'hk34' @('OSMODE', '0', 'THU_TT_DUNG', 'HKVONGN', 'PCCC_TT_HUTKHOI', '4000,1000', '4000,8000', '1000,4500', '19000,4500', '16000,1000', '16000,8000', '10000,4500', '', '21500,4500')
-$vu = Dong $d34 'HK_VUNG'
-Kiem ($vu.Count -eq 1 -and $vu[0] -match 'vung=1 lo=2 a=(\d+\.\d+) ' -and (Gan ([double]$Matches[1]) 110 0.003)) "HK34 hanh lang vong co hanh lang ngang: mot vung 110 m2, hai lo" "$($vu -join ' / ')"
+# hk34: gop hanh lang vong co hanh lang ngang (hai lo, 236 m2), co nhanh cut (mot lo, 196 m2) bang Region that: moi thu tu manh deu ra mot vung
+$d34 = Chay 'hk34' @('OSMODE', '0', 'THU_TT_DUNG', 'HKGOP')
+$g34 = DongThu $d34 'HKGOP'
+Kiem ($g34.Count -eq 2 -and @($g34 -match ' thu_tu=120 hong=0$').Count -eq 2) "HK34 hanh lang vong co nhanh vao giua: moi thu tu gop ra mot vung" ($g34 -join ' / ')
 
 # hk9: tu dong tu vung, mot cua so hai mat bang ra hai he; chay lai (Enter = cua so cu) va thao tac spec ra cung so
 '{"ops":[{"op":"hut_khoi","cua_so":[-2000,-5000,62000,12000]}]}' | Set-Content -Encoding ascii "$T\hk9.json"

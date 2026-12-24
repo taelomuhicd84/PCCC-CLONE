@@ -10,7 +10,7 @@
 // HKKEO, HKHO, HKGAN (kéo dài ống cùng miệng bất lợi 0,5 m; dời miệng đó khỏi ống 1,5 m; trả lại), HKNHAN (sửa tay nhãn đoạn đó thành 600x300), HKBANG (dời bảng),
 // HKTL (tỉ lệ in 1/200), HKMOI (phiên trống như vừa mở lại AutoCAD), HKTEN1..3 (đổi tên hệ; 2: gõ thêm H chọn 850), HKKHAC (phiên thành của bản vẽ khác, có số gõ tay), HKFONT (tên phòng mã TCVN3, VNI), HKDAUBAO (hai thiết bị PCCC và một miệng của hệ HK-09 nằm trên ống HKHAM).
 // HKHAMM (như HKHAM, bản vẽ theo mét), HKRONG<mm> (kéo Rong của HK_ONG đoạn số 1), HKTHAY, HKTRA (thay HK_CO bằng một block tĩnh gốc lệch; trả về mẫu), HKCU (quạt thành vòng tròn như bản vẽ cũ),
-// HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKVONGN (HKVONG có thêm hành lang ngang ở giữa),
+// HKPHONG (SCALE 1,5 lần HK_ONG đoạn số 1), HKTHAYQ (thay HK_QUAT bằng block tĩnh gốc lệch), HKTHAYTE (lấy đúng block đó thay HK_TE: phải bị từ chối), HKLA (block tĩnh lạ tên HK_CO), HKGOP (gộp mảnh hành lang vòng có nhánh vào giữa bằng Region thật, mọi thứ tự),
 // HKKHOI (đếm block theo tên, tổng dài HK_ONG, khung của mọi co; m).
 // HKCOPY, HKBOTEN, HKTHEM (sửa mặt bằng của HKTD), HKDUNG / HKTHOI (lượt tự động dừng như Esc ở hệ HK-T2-HL / thôi), HKGO, HKGOTEN (gõ Chiều dài ống ngoài, Tên vùng của hệ đang mở), KIEMHE (đếm theo tên hệ).
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
@@ -18,6 +18,7 @@
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -94,6 +95,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKHAM" || ca == "HKKEO" || ca == "HKHO" || ca == "HKGAN" || ca == "HKNHAN" || ca == "HKBANG" || ca == "HKFONT" || ca == "HKDAUBAO" || ca == "HKHAMM" || ca.StartsWith("HKRONG") || ca == "HKPHONG" || ca == "HKLA" || ca == "HKTRA" || ca == "HKCU") { SuaHk(ed, ca); return; }
                 if (ca == "HKTHAY") { ThayCoHk(ed, "HK_CO", "CO_CUA_TOI"); return; }
                 if (ca == "HKTHAYQ" || ca == "HKTHAYTE") { ThayCoHk(ed, ca == "HKTHAYQ" ? "HK_QUAT" : "HK_TE", "QUAT_CUA_TOI"); return; }
+                if (ca == "HKGOP") { GopHk(ed); return; }
                 if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "KIEMHE") { KiemHe(ed); return; }
@@ -148,7 +150,6 @@ namespace TKPCCC.ThuTinh
                         case "AQM": CaAcQuyMet(); break;
                         case "HK": CaHk(); break;
                         case "HKVONG": VongHk(); break;
-                        case "HKVONGN": VongNgangHk(); break;
                         case "HKTD": TuDongHk(); break;
                         case "HKTD2": TuDongHk2(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -196,14 +197,6 @@ namespace TKPCCC.ThuTinh
             Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
             Tuong(2000, 2000, 18000, 7000); Tuong(2200, 2200, 9900, 6800); Tuong(10100, 2200, 17800, 6800);
             ChuHk(3000, 3000, "VỊ TRÍ ĐỂ XE MÁY", 250); ChuHk(4000, 800, "TỈ LỆ CỬA TRÊN TƯỜNG", 250);
-        }
-
-        /// Hành lang vòng 20 × 9 m rộng 2 m, thêm một hành lang ngang rộng 2 m nối hai cạnh dài.
-        void VongNgangHk()
-        {
-            Layer("TUONG");
-            Tuong(-200, -200, 20200, 9200); Tuong(0, 0, 20000, 9000);
-            Tuong(2000, 2000, 9000, 7000); Tuong(2200, 2200, 8800, 6800); Tuong(11000, 2000, 18000, 7000); Tuong(11200, 2200, 17800, 6800);
         }
 
         /// Hội trường 20 × 10 m; cách 40 m là hành lang rộng 2 m vòng quanh khối 16 × 5 m có hai phòng ngủ 7,7 × 4,6 m; tên mặt bằng ở dưới.
@@ -418,6 +411,36 @@ namespace TKPCCC.ThuTinh
         {
             try { return typeof(TKPCCC.Lenh).GetMethod(ham, BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, thamSo); }
             catch (TargetInvocationException ex) { throw new System.Exception(ham + ": " + ex.InnerException.Message); }
+        }
+
+        /// Vòng 30 × 20 m rộng 2 m cắt 4 mảnh + một mảnh ở giữa (hành lang ngang; nhánh cụt 6 m), chung cạnh: 120 thứ tự đều phải ra một vùng. Gọi thẳng TT_HkGop
+        /// vì vẽ tường thì bộ nhận vùng quyết định chỗ cắt: lối 2 m giữa hai góc tường thẳng hàng nó coi là ô cửa, chừa 200 mm bề dày tường, hai mảnh không chạm.
+        static void GopHk(Editor ed)
+        {
+            Type tNen = typeof(TKPCCC.Lenh).GetNestedType("NenKhoi", BindingFlags.NonPublic), tVung = typeof(TKPCCC.Lenh).GetNestedType("TT_VungHk", BindingFlags.NonPublic);
+            for (int nhanh = 0; nhanh < 2; nhanh++)
+            {
+                double[][] manh = { new double[] { 0, 0, 30, 2 }, new double[] { 0, 18, 30, 20 }, new double[] { 0, 2, 2, 18 }, new double[] { 28, 2, 30, 18 }, new double[] { 2, 9, nhanh == 0 ? 28 : 8, 11 } };
+                int hong = 0; string vd = "";
+                for (int so = 0; so < 120; so++)
+                {
+                    object nen = Activator.CreateInstance(tNen, true); tNen.GetField("M").SetValue(nen, 0.001);
+                    IList cat = (IList)tNen.GetField("DsCat").GetValue(nen), ds = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(tVung));
+                    List<double[]> con = new List<double[]>(manh); string thuTu = "";
+                    for (int k = so; con.Count > 0; )
+                    {
+                        int i = k % con.Count; k /= con.Count; double[] h = con[i]; con.RemoveAt(i); thuTu += Array.IndexOf(manh, h);
+                        List<Point2d> d = new List<Point2d> { new Point2d(h[0] * 1000, h[1] * 1000), new Point2d(h[2] * 1000, h[1] * 1000), new Point2d(h[2] * 1000, h[3] * 1000), new Point2d(h[0] * 1000, h[3] * 1000) };
+                        for (int j = 0; j < 4; j++) cat.Add(new Point2d[] { d[j], d[(j + 1) % 4] });
+                        ds.Add(GoiLenh("TT_HkVungMoi", d, 0.001));
+                        GoiLenh("TT_HkGop", ed, ds, nen);
+                    }
+                    double a = (double)tVung.GetMethod("Con").Invoke(ds[0], null); int lo = ((IList)tVung.GetField("Lo").GetValue(ds[0])).Count;
+                    if (ds.Count == 1 && lo == 2 - nhanh && Math.Abs(a - (nhanh == 0 ? 236 : 196)) < 0.1) continue;
+                    if (hong++ == 0) vd = string.Format(CultureInfo.InvariantCulture, " vd={0}:vung={1},lo={2},a={3:0.00}", thuTu, ds.Count, lo, a);
+                }
+                ed.WriteMessage("\n[THU] HKGOP nhanh=" + nhanh + " thu_tu=120 hong=" + hong + vd);
+            }
         }
 
         static DynamicBlockReferenceProperty ThamSoHk13(BlockReference br, string ten)
