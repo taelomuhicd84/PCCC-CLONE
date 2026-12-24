@@ -88,7 +88,7 @@ public static partial class ThuTrangTl
                 Moi(); F<Button>("bTinh").PerformClick(); Bom(); SoiTrang(cs, tr, d + "_da_tinh");
                 Moi(); ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri = ""; F<Button>("bTinh").PerformClick(); Bom(); Hop(); SoiTrang(cs, tr, d + "_loi");
                 F<RadioButton>("rbNhanh").Checked = true; Bom(); SoiTrang(cs, tr, d + "_tinh_nhanh");
-                Kt("  Tinh nhanh hien that", tr.Controls.Count > 0 && !F<Panel>("pBanVe").Visible && F<TrangTinhNhanh>("nhanh") != null, "trang khong doi");
+                Kt("  Tinh nhanh hien that", tr.Controls.Count > 0 && !F<Panel>("pBanVe").Visible && F<TrangTinhNhanh>("nhanh") != null, "trang khong doi"); if (d == "toi") ThuNhanh();
             }
             CuaSoTinhToan.Mo("16"); Bom(); Control aqc = ((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cs))["16"]; SoiTrang(cs, aqc, mau + "_ac_quy"); // shortcut: chỉ soi lúc chưa có số liệu; ô tóm tắt lúc đã tính (TrangAcQuy.tomTat) còn chữ sáng trên nền sáng ở kiểu tối, sửa xong thì soi thêm
             CuaSoTinhToan.Mo("10"); Bom();

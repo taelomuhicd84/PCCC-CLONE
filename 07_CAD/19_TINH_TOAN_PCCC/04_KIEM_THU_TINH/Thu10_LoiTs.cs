@@ -582,7 +582,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             foreach (ThamSo t in moi)
             {
                 string o; if (!mien.TryGetValue(t.Ma, out o)) { lechMien.Add(t.Ma + ": không có trong bảng"); continue; }
-                string can = t.Kiem != null ? "1…30 (dạng lõi)" : double.IsNaN(t.Min) ? "" : SoVn.VietGon(t.Min, 3).Replace('-', '−') + "…" + SoVn.VietGon(t.Max, 3).Replace(".", " ");
+                string can = double.IsNaN(t.Min) && t.Kiem != null ? "1…30 (dạng lõi)" : double.IsNaN(t.Min) ? "" : SoVn.VietGon(t.Min, 3).Replace('-', '−') + "…" + SoVn.VietGon(t.Max, 3).Replace(".", " ");
                 if (can == "" ? Regex.IsMatch(o, @"\d…\d") : o.Replace("\u00a0", " ") != can && !(t.LuaChon == null && o.StartsWith(can + " ("))) lechMien.Add(t.Ma + ": bảng \"" + o + "\", mã \"" + can + "\"");
             }
             k.Dung("P-TL P-TS cột Miền của 10_THUY_LUC.md đúng Min … Max trong mã (" + moi.Count + " tham số)", lechMien.Count == 0 && mien.Count > 90, Noi(lechMien));
@@ -749,7 +749,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             k.Dung("P-TS GhiRa q1 = 3,18 (Tinh)", tq.GiaTri == "3,18" && tq.Nguon == NguonSo.Tinh, tq.GiaTri);
             // sơ bộ qua lưới = T6
             List<ThamSo> mb = ThamSoTs.TaoMacDinh();
-            Dat(mb, "TS_MB_NHOM", "2"); Dat(mb, "TS_MB_CAO", "4"); Dat(mb, "TS_MB_L_BOM", "60"); Dat(mb, "TS_MB_Z", "8");
+            Dat(mb, "TS_MB_NHOM", "2"); Dat(mb, "TS_MB_K", "8"); Dat(mb, "TS_MB_CAO", "4"); Dat(mb, "TS_MB_L_BOM", "60"); Dat(mb, "TS_MB_Z", "8");
             loi = new List<string>();
             TsMatBang m2 = ThamSoTs.DocMatBang(mb, loi);
             k.Dung("P-TS mặt bằng không lỗi", loi.Count == 0, Noi(loi));

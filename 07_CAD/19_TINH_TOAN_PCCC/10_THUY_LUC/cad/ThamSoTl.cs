@@ -40,6 +40,42 @@ namespace TKPCCC.TinhToan.ThuyLuc
         const int CAO_TIA_LE = 2;
 
 
+        static readonly double[] DON_VI = { 0.001, 0.01, 0.1, 1, 0.0254, 0.3048 };
+        static readonly string[] DON_VI_TEN = { "mm", "cm", "dm", "m", "inch", "foot" };
+        public static string TenDonVi(double heSoMet) { int i = Array.FindIndex(DON_VI, x => Math.Abs(x - heSoMet) < 1e-9); return i < 0 ? "đơn vị khác" : DON_VI_TEN[i]; }
+
+        /// Khung tầng ra cỡ vô lý theo đơn vị bản vẽ (INSUNITS sai mà nền không đoán được) ⇒ câu nói đặt INSUNITS nào; "" = hợp lý. Khung null (cả bản vẽ) không xét: khổ bản vẽ hay có nét lạc.
+        public static string KhungVoLy(List<TangQuet> tang, double heSoMet)
+        {
+            foreach (TangQuet t in tang)
+            {
+                if (t.Khung == null) continue;
+                double kho = Math.Max(Math.Abs(t.Khung[2] - t.Khung[0]), Math.Abs(t.Khung[3] - t.Khung[1])), met = kho * heSoMet;
+                bool mm = met > 1000 && kho >= 5000 && kho <= 1e6, m = met < 1 && kho >= 5 && kho <= 1000;
+                if (!mm && met >= 1) continue;
+                return "khung " + t.Ten + " dài " + SoVn.VietGon(met, met < 1 ? 3 : 0) + " m theo đơn vị bản vẽ hiện tại (" + TenDonVi(heSoMet) + ")"
+                    + (mm ? ", theo mm là " + SoVn.VietGon(kho / 1000, 1) + " m: gõ INSUNITS 4 rồi quét lại"
+                        : m ? ", theo m là " + SoVn.VietGon(kho, 1) + " m: gõ INSUNITS 6 rồi quét lại" : ": chọn lại khung bao cả mặt bằng tầng");
+            }
+            return "";
+        }
+
+        /// Dấu khung quét gắn vào sơ đồ đã vẽ: khung tầng đầu "x0;y0;x1;y1", "ca" = cả bản vẽ.
+        public static string DauKhung(List<TangQuet> tang)
+        {
+            return tang.Count == 0 || tang[0].Khung == null ? "ca" : string.Join(";", Array.ConvertAll(tang[0].Khung, x => SoVn.Inv(x, 3)));
+        }
+
+        /// Hai dấu là cùng một khu: bấm lại khung bằng tay không bao giờ trùng từng số ⇒ so phần chung với phần hợp (trên một nửa).
+        public static bool CungKhungSoDo(string a, string b)
+        {
+            string[] m = a.Split(';'), n = b.Split(';');
+            if (a == b || m.Length != 4 || n.Length != 4) return a == b;
+            double[] p = Array.ConvertAll(m, x => double.Parse(x, CultureInfo.InvariantCulture)), q = Array.ConvertAll(n, x => double.Parse(x, CultureInfo.InvariantCulture));
+            double chung = Math.Max(0, Math.Min(p[2], q[2]) - Math.Max(p[0], q[0])) * Math.Max(0, Math.Min(p[3], q[3]) - Math.Max(p[1], q[1]));
+            return chung > 0.5 * ((p[2] - p[0]) * (p[3] - p[1]) + (q[2] - q[0]) * (q[3] - q[1]) - chung);
+        }
+
         public static ThamSo Tim(List<ThamSo> ds, string ma)
         {
             if (ds == null) return null;
@@ -62,6 +98,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
             return t;
         }
         static string V(double x) { return SoVn.VietGon(x, 6); }
+        /// Ô đếm (số tia): số lẻ ⇒ ô đỏ; nhận thì lúc tính bị làm tròn mà ô vẫn hiện số lẻ.
+        internal static void ChiNhanNguyen(ThamSo t)
+        {
+            t.Kiem = delegate
+            {
+                string loi; double x = SoVn.DocO(t.GiaTri, t.DonVi, out loi);
+                if (loi != "") return t.Ten + ": " + loi;
+                return x >= t.Min && x <= t.Max && x == Math.Round(x) ? "" : t.Ten + " = " + t.GiaTri + ": phải là số nguyên từ " + V(t.Min) + " đến " + V(t.Max);
+            };
+        }
         /// Bản vẽ chỉ có họng nước: không hỏi nhóm nguy cơ, i, Q, S, K của sprinkler.
         internal static bool ChiHong(DuLieuQuet dq) { return dq != null && dq.Dau.Count == 0 && dq.Hong.Count > 0; }
 
@@ -89,7 +135,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 "Trống = theo vùng tính. Nhỏ hơn S thì được giảm Q theo S_tt/S");
             DauTho dauGc = dq == null ? null : dq.Dau.Find(x => x.NguonK == "ghi_chu"); // KGhiChu.Gan đã xét chú thích chỉ ghi một K
             ThamSo tK = O(d, "TL_K", DP, "K đầu phun không ghi K", "K", "theo TL_K_DV", dauGc == null ? "5,6" : KGhiChu.HienK(dauGc.K, K_DV_MA[0]), dauGc == null ? NguonSo.MacDinh : NguonSo.BanVe, double.NaN, double.NaN, T7336 + "B.2.2 (lấy từ tài liệu kỹ thuật)",
-                "Số theo đơn vị TL_K_DV hoặc kèm đơn vị (80lpm). Luôn kiểm catalogue đầu phun (tính nhanh mặc định 8 gpm như web)");
+                "Số theo đơn vị TL_K_DV hoặc kèm đơn vị (80lpm). Luôn kiểm catalogue đầu phun");
             tK.Kiem = delegate { return KGhiChu.LoiNhap(tK.GiaTri, DvKMa(d), DvKChu(d)); };
             C(d, "TL_K_DV", DP, "Đơn vị K", K_DV, K_DV[0], NguonSo.MacDinh, "định nghĩa đơn vị (q = K·√P)",
                 "'TCVN B.2.2' = K theo B.2.2 (q1 = 10·K·√P); 'l/(s·MPa^0,5)' = K dạng q = K·√P = 10 × K của B.2.2 (cùng nhãn đơn vị): K catalogue ghi theo B.2.2 thì chọn 'TCVN B.2.2'");
@@ -128,7 +174,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool coTu = dq != null && dq.Hong.Count > 0;
             C(d, "TL_HONG_CO", HO, "Có họng nước vách tường", CO_KHONG, coTu ? "Có" : "Không", coTu ? NguonSo.BanVe : NguonSo.MacDinh, "QCVN 10:2025 PL H", "Có nếu quét được tủ");
             C(d, "TL_HONG_MACH", HO, "Mạch họng", MACH, MACH[0], NguonSo.MacDinh, "QCVN 10:2025 H.2.15", "");
-            O(d, "TL_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", coTu ? NguonSo.Thieu : NguonSo.MacDinh, 0, HSO_MAX, "QCVN 10:2025 Bảng H.5/H.6, H.5 CT2, H.2.2, H.2.4", "Nút chọn dòng H.5/H.6");
+            ChiNhanNguyen(O(d, "TL_HONG_SO_TIA", HO, "Số tia", "n_t", "tia", "", coTu ? NguonSo.Thieu : NguonSo.MacDinh, 0, HSO_MAX, "QCVN 10:2025 Bảng H.5/H.6, H.5 CT2, H.2.2, H.2.4", "Nút chọn dòng H.5/H.6"));
             O(d, "TL_HONG_Q_MIN", HO, "q tối thiểu 1 tia", "q_min1", "l/s", V(Q_MIN_1_TIA), NguonSo.MacDinh, Q_MIN, Q_MAX, "quy tắc người dùng 01/11", "");
             O(d, "TL_HONG_Q_THEM", HO, "Lưu lượng tăng thêm H.2.3", "Q_thêm", "l/s", "0", NguonSo.MacDinh, Q_MIN, Q_MAX, "QCVN 10:2025 H.2.3", "");
             C(d, "TL_HONG_LOAI_NHA", HO, "Loại nhà theo H.2.7", LOAI_NHA, LOAI_NHA[0], NguonSo.MacDinh, "QCVN 10:2025 H.2.7", "");
@@ -156,7 +202,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             C(d, "TL_SD_KIEU", SD, "Kiểu sơ đồ không gian", SD_KIEU, SD_KIEU[0], NguonSo.MacDinh, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Mặc định như hồ sơ mẫu của người dùng");
             O(d, "TL_SD_GOC", SD, "Góc trục y", "α", "°", "45", NguonSo.MacDinh, 0, 90, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Chỉ dùng cho trục đo xiên");
             O(d, "TL_SD_HE_SO", SD, "Hệ số biến dạng y", "k", "—", "0,5", NguonSo.MacDinh, HSO_MIN, HSO_MAX, "quy ước chọn được — CHƯA CÓ NGUYÊN VĂN", "Chỉ dùng cho trục đo xiên");
-            O(d, "TL_SD_TI_LE", SD, "Mẫu số tỉ lệ in", "1:M", "—", "100", NguonSo.MacDinh, 1, 10000, "quy ước chọn được", "");
+            O(d, "TL_SD_TI_LE", SD, "Mẫu số tỉ lệ in", "1:M", "—", "100", NguonSo.MacDinh, 20, 10000, "quy ước chọn được", "Vẽ 1:100 thì gõ 100");
             O(d, "TL_SD_CAO_CHU", SD, "Cao chữ in", "h_chữ", "mm", "2,5", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước chọn được", "");
             O(d, "TL_SD_TACH_TANG", SD, "Khoảng tách tầng thêm", "Δ", "m", "", NguonSo.MacDinh, L_MIN, L_MAX, "quy ước chọn được", "Trống = tự (độ cao hình chiếu lớn nhất một tầng + 2 m)");
             CapNhatTraBang(d);
@@ -302,6 +348,16 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (tq != null && tq.Nguon == NguonSo.Tinh) dv.Qmin *= hs;
                 canCu.Add("× " + SoVn.VietGon(hs, 2) + " (TCVN 7336:2021 Phụ lục A CHÚ THÍCH 4)");
             }
+            if (ts != null && !loiBang) // ô gõ tay giữ nguyên khi đổi nhóm: thấp hơn bảng của nhóm đang chọn thì phải nói
+            {
+                string[] ma = { "TL_I", "TL_QMIN", "TL_SMIN", "TL_T" }; double[] bang = { ts.I * hs, ts.Q * hs, ts.S, ts.TPhut };
+                for (int j = 0; j < ma.Length; j++)
+                {
+                    ThamSo t = Tim(ds, ma[j]);
+                    if (t != null && t.Nguon == NguonSo.Nhap && t.So() < bang[j] - 1e-9)
+                        dv.CanhBaoVao.Add(t.Ten + " " + t.KyHieu + " nhập " + V(t.So()) + " " + t.DonVi + ", thấp hơn trị số của nhóm " + nhom + " là " + V(bang[j]) + " " + t.DonVi + " (" + string.Join(" ", canCu.ToArray()) + "): xoá trống ô để lấy theo bảng");
+                }
+            }
             dv.CanCuBang = string.Join(" ", canCu.ToArray());
             if (ts != null && ts.CanhBao != "") dv.CanhBaoVao.Add(ts.CanhBao);
             // ----- đầu phun -----
@@ -353,9 +409,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
             dv.ZBom = Doc0(ds, "TL_Z_BOM", 0, loi);
             dv.ZNuoc = Doc0(ds, "TL_Z_NUOC", dv.ZBom, loi);
             ThamSo zb = Tim(ds, "TL_Z_BOM"), zn = Tim(ds, "TL_Z_NUOC");
-            if ((zb != null && zb.Nguon == NguonSo.MacDinh) || (zn != null && zn.Nguon == NguonSo.MacDinh && Chu(ds, "TL_Z_NUOC") == ""))
-                dv.CanhBaoVao.Add("Chưa nhập cao độ trục bơm / mực nước thấp nhất (TL_Z_BOM, TL_Z_NUOC): tạm z_B = " + SoVn.VietGon(dv.ZBom, 3) +
-                    " m, z_n = " + SoVn.VietGon(dv.ZNuoc, 3) + " m");
+            if (zb != null && zb.Nguon == NguonSo.MacDinh)
+                dv.CanhBaoVao.Add("Chưa nhập cao độ trục bơm (TL_Z_BOM): tạm lấy z_B = " + SoVn.VietGon(dv.ZBom, 3) + " m, cao độ sàn thấp nhất đã quét");
+            if (zn != null && zn.Nguon == NguonSo.MacDinh && Chu(ds, "TL_Z_NUOC") == "")
+                dv.CanhBaoVao.Add("Chưa nhập mực nước thấp nhất của bể (TL_Z_NUOC): tạm lấy bằng cao độ trục bơm, z_n = " + SoVn.VietGon(dv.ZNuoc, 3) + " m");
             double qNg = Doc0(ds, "TL_Q_NGOAI", 0, loi); bool dien = Chu(ds, "TL_NGOAI_DIEN") == "Có";
             dv.TNgoaiH = Doc0(ds, "TL_T_NGOAI", Bang7336.Nguong("t_ngoai_nha_h"), loi);
             dv.QNgoai = dien ? qNg : 0;       // 9.3 #12, #17: chỉ cộng khi thuộc diện Phụ lục C (QCVN 10:2025/BCA 2.3.1)

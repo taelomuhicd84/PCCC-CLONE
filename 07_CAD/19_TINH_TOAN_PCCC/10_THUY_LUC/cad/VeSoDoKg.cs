@@ -17,29 +17,27 @@ namespace TKPCCC
     public partial class Lenh
     {
         [CommandMethod("PCCC_TT_SODOKG")]
-        public void TT_LenhSoDo() { Chay(TT_SoDo); }
+        public void TT_LenhSoDo() { TT_ChayTl(TT_SoDo); }
 
         static void TT_SoDo()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (!TT_KiemPhien(doc)) return;
+            TT_KiemPhien(doc);
             Editor ed = doc.Editor; Database db = doc.Database;
-            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { ed.WriteMessage("\n[TKPCCC] Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
-            KetQuaMang kq = PhienThuyLuc.KetQua;
+            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) throw new System.Exception("mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)");
+            DuLieuQuet dq = PhienThuyLuc.DuLieu; KetQuaMang kq = PhienThuyLuc.KetQua;
+            double heSo = dq.HeSoMet, caoChu = TT_CaoChuSoDo(heSo);
             bool coKq = kq != null && kq.Loi.Count == 0;
             if (!coKq) ed.WriteMessage("\n[TKPCCC] Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
             PhepChieu pc = PhienThuyLuc.PhepChieuSoDo();
             double dz = PhienThuyLuc.DzTang(pc);
             string pa = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
             Dictionary<string, string> dau = new Dictionary<string, string>();
-            dau["sodo"] = "thuyluc"; dau["pa"] = pa;
+            dau["sodo"] = "thuyluc"; dau["pa"] = pa; dau["khung"] = ThamSoTl.DauKhung(dq.Tang);
             bool enter;
             Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ (góc dưới trái): ", false, out enter);
-            KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs)
-            double heSo = HeSoMet(db);
-            // cao chữ = cao in × mẫu số tỉ lệ (đơn vị bản vẽ)
-            double caoChu = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / heSo;
-            if (!(caoChu > 0)) caoChu = 2.5 / 1000.0 * 100 / heSo;
+            TT_KiemDoi(dq, kq);
+            string traDonVi = TT_TraDonVi(db, heSo); // trước mọi phép đổi m -> đơn vị bản vẽ
 
             HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo);
 
@@ -47,7 +45,7 @@ namespace TKPCCC
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 TT_DamBaoApp(db, tr);
-                xoa = TT_XoaTheoDau(db, tr, "pa", pa);
+                xoa = TT_XoaSoDoCu(db, tr, dau);
                 Extents3d hop;
                 ve = TT_VeHinhPhang(db, tr, hinh, goc, caoChu, dau, out hop);
                 if (coKq && kq.So != null)
@@ -66,6 +64,36 @@ namespace TKPCCC
             foreach (NutMang n in PhienThuyLuc.Mang.Nut) if (n.Nhan != "") nut++;
             if (coKq) { HashSet<int> d = new HashSet<int>(); foreach (KqDoan k in kq.Doan) if (k.Doan >= 0) d.Add(k.Doan); doan = d.Count; }
             TT_In(ed, "SODO", "ve=" + (ve + soBang) + " xoa=" + xoa + " nut=" + nut + " doan=" + doan + " bang=" + soBang + " pa=" + pa);
+            TT_BaoVe(ed, coKq ? "Đã vẽ sơ đồ không gian + " + soBang + " bảng" : "Đã vẽ mạng ống, chưa có tên nút và bảng vì chưa Tính", xoa, traDonVi);
+        }
+
+        /// Cao chữ sơ đồ (đơn vị bản vẽ) = cao in × mẫu số tỉ lệ. Ô ngoài miền ⇒ dừng trước khi vẽ: tỉ lệ 1:1 ra hàng vạn chữ DN, AutoCAD đứng.
+        static double TT_CaoChuSoDo(double heSo)
+        {
+            foreach (string ma in new string[] { "TL_SD_TI_LE", "TL_SD_CAO_CHU" })
+            {
+                ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma);
+                string loi = t == null ? "" : t.NgoaiMien();
+                if (loi != "") throw new System.Exception(loi + ": sửa ở thẻ Tham số rồi vẽ lại");
+            }
+            double c = PhienThuyLuc.SoThamSo("TL_SD_CAO_CHU", 2.5) / 1000.0 * PhienThuyLuc.SoThamSo("TL_SD_TI_LE", 100) / heSo;
+            return c > 0 ? c : 2.5 / 1000.0 * 100 / heSo;
+        }
+
+        /// Xoá bản cũ của cùng sơ đồ, cùng khung quét, cùng phương án (bản "chinh" vẽ trước khi đặt tên phương án là bản nháp: phương án nào vẽ cũng thay nó).
+        static int TT_XoaSoDoCu(Database db, Transaction tr, Dictionary<string, string> dau)
+        {
+            return TT_XoaTheoDau(db, tr, delegate(Dictionary<string, string> kv)
+            {
+                string so, khung, pa, paNay;
+                if (!kv.TryGetValue("sodo", out so) || so != dau["sodo"] || !kv.TryGetValue("khung", out khung) || !ThamSoTl.CungKhungSoDo(khung, dau["khung"])) return false;
+                return !dau.TryGetValue("pa", out paNay) || !kv.TryGetValue("pa", out pa) || pa == paNay || pa == "chinh";
+            });
+        }
+
+        static void TT_BaoVe(Editor ed, string daVe, int xoa, string traDonVi)
+        {
+            TT_Bao(ed, daVe + (xoa > 0 ? ", thay bản cũ của cùng khung quét (đã xoá " + xoa + " đối tượng)." : ".") + (traDonVi == "" ? "" : " " + traDonVi));
         }
 
         /// Hình phẳng (m) ⇒ Line / Polyline / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.

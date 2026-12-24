@@ -18,6 +18,70 @@ public class Thu10_KGhiChu
         GanMepChu(k);
         GanNhanVaGhiChu(k);
         GanNhieuChung(k);
+        KhungDonVi(k);
+        CanhBaoO(k);
+    }
+
+    // Ô gõ tay trái với bảng, ô còn thiếu, ô số nguyên: câu báo nêu đúng số, đúng ô
+    static void CanhBaoO(ThuKiem k)
+    {
+        List<ThamSo> ds = ThamSoTl.TaoMacDinh(null);
+        Action<string, string> dat = delegate(string ma, string gt) { ThamSo t = ThamSoTl.Tim(ds, ma); t.GiaTri = gt; t.Nguon = NguonSo.Nhap; };
+        Func<string> doc = delegate
+        {
+            List<string> loi = new List<string>();
+            DauVaoMang dv = ThamSoTl.DocVao(ds, null, new List<DoanVeBom>(), new Dictionary<int, HangB2>(), loi);
+            return string.Join(" | ", dv.CanhBaoVao.ToArray()) + " || " + string.Join(" | ", loi.ToArray());
+        };
+        dat("TL_NHOM", "4.1");
+        k.Dung("CB i, Q, S, t tra bảng ⇒ không báo thấp hơn", doc().IndexOf("thấp hơn trị số") < 0, doc());
+        ThongSoBang ts = Bang7336.TraNhom("4.1", double.NaN, double.NaN);
+        string[] ma4 = { "TL_I", "TL_QMIN", "TL_SMIN", "TL_T" }; double[] x4 = { ts.I, ts.Q, ts.S, ts.TPhut };
+        for (int i = 0; i < 4; i++)
+        {
+            ThamSo t = ThamSoTl.Tim(ds, ma4[i]); string tra = t.GiaTri; dat(ma4[i], SoVn.VietGon(x4[i] / 2, 6));
+            k.Chua("CB " + ma4[i] + " gõ nửa trị số bảng ⇒ báo cả hai số", doc(), "nhập " + SoVn.VietGon(x4[i] / 2, 6) + " " + t.DonVi + ", thấp hơn trị số của nhóm 4.1 là " + SoVn.VietGon(x4[i], 6));
+            dat(ma4[i], tra);
+        }
+        dat("TL_Z_BOM", "0");
+        k.Dung("CB đã nhập trục bơm ⇒ chỉ nhắc mực nước", doc().Contains("mực nước thấp nhất") && !doc().Contains("Chưa nhập cao độ trục bơm"), doc());
+        dat("TL_Z_NUOC", "-1,5");
+        k.Dung("CB nhập đủ hai cao độ ⇒ không nhắc", !doc().Contains("Chưa nhập"), doc());
+        dat("TL_SD_TI_LE", "1"); k.Dung("CB tỉ lệ 1:1 ⇒ ô đỏ", ThamSoTl.Tim(ds, "TL_SD_TI_LE").NgoaiMien() != "");
+        dat("TL_SD_TI_LE", "20"); k.Chu("CB tỉ lệ 1:20 nhận", ThamSoTl.Tim(ds, "TL_SD_TI_LE").NgoaiMien(), "");
+        List<ThamSo> ts2 = ThamSoTs.TaoMacDinh();
+        foreach (ThamSo t in new ThamSo[] { ThamSoTl.Tim(ds, "TL_HONG_SO_TIA"), ThamSoTl.Tim(ts2, "TS_HONG_SO_TIA") })
+            foreach (string[] c in new string[][] { new string[] { "2", "" }, new string[] { "", "" }, new string[] { "1,5", "số nguyên" }, new string[] { "11", "số nguyên" }, new string[] { "hai", "Số tia" } })
+            { t.GiaTri = c[0]; k.Dung("CB " + t.Ma + " = \"" + c[0] + "\"", c[1] == "" ? t.NgoaiMien() == "" : t.NgoaiMien().Contains(c[1]), t.NgoaiMien()); }
+        // tính nhanh
+        ts2 = ThamSoTs.TaoMacDinh();
+        k.Chu("CB K mặc định hai chế độ như nhau", ThamSoTl.Tim(ts2, "TS_K").GiaTri + ThamSoTl.Tim(ts2, "TS_MB_K").GiaTri, "5,65,6");
+        Func<List<string>, TsSoLieu> nhanh = delegate(List<string> loi) { return ThamSoTs.DocVao(ts2, new List<TsDoan>(), null, new List<TsDoan>(), null, loi); };
+        k.Dung("CB tính nhanh K mặc định ⇒ nhắc catalogue", nhanh(new List<string>()).CanhBaoVao.Exists(s => s.Contains("số mặc định 5,6 gpm")));
+        ThamSoTl.Tim(ts2, "TS_K").Nguon = NguonSo.Nhap;
+        k.Dung("CB tính nhanh K đã nhập ⇒ không nhắc", !nhanh(new List<string>()).CanhBaoVao.Exists(s => s.Contains("số mặc định")));
+        ThamSoTl.Tim(ts2, "TS_Z").GiaTri = "15"; List<string> l2 = new List<string>(); nhanh(l2);
+        k.Dung("CB Z gõ theo mét ⇒ câu báo nêu MPa", l2.Exists(s => s.Contains("15 m = 0,15 MPa")), string.Join(" | ", l2.ToArray()));
+        k.Chu("CB số kiểu Việt Nam, giữ số điều và nhóm", ThamSoTs.SoKieuVn("PB 2.033 MPa > 1 MPa (B.3.14, 5.1.4), 9.99 < Qmin 10.5. nhóm 4.1"), "PB 2,033 MPa > 1 MPa (B.3.14, 5.1.4), 9,99 < Qmin 10,5. nhóm 4.1");
+    }
+
+    // Đơn vị bản vẽ sai mà nền không đoán ra: khung tầng dài vô lý thì dừng, nói đặt INSUNITS nào
+    static void KhungDonVi(ThuKiem k)
+    {
+        Func<double, double, string> thu = delegate(double kho, double heSo)
+        {
+            TangQuet t = new TangQuet(); t.Ten = "Tầng 1"; t.Khung = new double[] { 0, 0, kho, kho / 2 };
+            return ThamSoTl.KhungVoLy(new List<TangQuet> { t }, heSo);
+        };
+        k.Chua("DV khung 100 000 theo inch (2 540 m) ⇒ INSUNITS 4", thu(100000, 0.0254), "INSUNITS 4");
+        k.Chua("DV khung 60 theo mm (0,06 m) ⇒ INSUNITS 6", thu(60, 0.001), "INSUNITS 6");
+        k.Chua("DV khung 2 theo mm ⇒ chọn lại khung", thu(2, 0.001), "chọn lại khung");
+        k.Dung("DV khung hợp lý: mm 60 000, m 60, inch 4 000, mm 1 200 000 ⇒ quét", thu(60000, 0.001) + thu(60, 1) + thu(4000, 0.0254) + thu(1200000, 0.001) == "");
+        Func<double, string> dau = delegate(double x) { TangQuet t = new TangQuet(); t.Khung = new double[] { x, 0, x + 60000, 30000 }; return ThamSoTl.DauKhung(new List<TangQuet> { t }); };
+        k.Dung("DV dấu khung: bấm lại lệch 900 ⇒ cùng khu; khu bên cạnh, cả bản vẽ ⇒ khác", ThamSoTl.CungKhungSoDo(dau(0), dau(900)) && ThamSoTl.CungKhungSoDo("ca", "ca")
+            && !ThamSoTl.CungKhungSoDo(dau(0), dau(70000)) && !ThamSoTl.CungKhungSoDo(dau(0), "ca"), dau(900));
+        TangQuet ca = new TangQuet(); ca.Ten = "Tầng 1";
+        k.Chu("DV cả bản vẽ (không khung) ⇒ không xét", ThamSoTl.KhungVoLy(new List<TangQuet> { ca }, 0.0254), "");
     }
 
     static double G(double x) { return Bang7336.DoiK(x, "gpm"); }
