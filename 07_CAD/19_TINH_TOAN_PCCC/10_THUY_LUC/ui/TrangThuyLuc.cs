@@ -35,6 +35,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly KhungXem3D k3d = new KhungXem3D();
         readonly ComboBox cbSoTruc = new ComboBox();
         readonly ToolTip goiY = new ToolTip();
+        readonly Timer khoa = new Timer(); // đang bật = lệnh vừa gửi chưa xong: khoá nút, bấm đúp không gửi hai lần. Tự mở sau 5 giây phòng khi lệnh không bao giờ chạy (bản vẽ đóng giữa chừng)
         // thẻ Số quét được: layer / block máy thấy ⇒ người dùng chọn "Nhận là", nhận và quét lại một lần bấm
         static readonly string[] NHAN_CHU = { "Tự động", "Ống", "Đầu phun xuống", "Đầu phun lên", "Đầu phun ngang", "Tủ họng", "Ống đứng", "Bỏ" },
             NHAN_MA = { "", "ong", "dau", "dau_len", "dau_ngang", "tu", "dung", "khong" };
@@ -45,7 +46,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly Dictionary<DataGridViewCell, string> oSai = new Dictionary<DataGridViewCell, string>(); // ô đỏ đang chờ sửa ⇒ lời báo; còn ô đỏ thì không Quét, không Tính
         List<ThamSo> dsDangNap;
         bool dangNap, choLamMoi, daNghe;
-        bool choY; // thongBao là việc cần chú ý (lệnh bị huỷ): tô nền dòng trạng thái một lần
+        string choY = ""; // câu cần chú ý (lệnh bị huỷ, lý do dừng): thongBao còn là câu này thì dòng trạng thái tô nền
         string thongBao = "";
 
         public TrangThuyLuc()
@@ -63,12 +64,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             // ----- chế độ theo bản vẽ -----
             FlowLayoutPanel nut = CuaSoTinhToan.Dai();
             bQuet = Nut(nut, "Quét bản vẽ", Quet);
+            bNguon = Nut(nut, "Nguồn nước…", delegate { GuiLenhCanQuet("PCCC_TT_NGUON"); }); // thứ tự nút = thứ tự làm
+            bVung = Nut(nut, "Vùng tính…", delegate { GuiLenhCanQuet("PCCC_TT_VUNG"); });
             bTinh = Nut(nut, "Tính", Tinh);
             bVe = Nut(nut, "Vẽ sơ đồ + bảng", delegate { if (CanPhien("vẽ sơ đồ")) GuiLenh("PCCC_TT_SODOKG", true, null, null); });
             bBom = Nut(nut, "Vẽ sơ đồ nguyên lý bơm", delegate { if (CoKetQua("vẽ sơ đồ nguyên lý bơm")) GuiLenh("PCCC_TT_SODOBOM", true, null, null); });
             bTm = Nut(nut, "Thuyết minh", ThuyetMinh);
-            bNguon = Nut(nut, "Nguồn…", delegate { GuiLenhCanQuet("PCCC_TT_NGUON"); });
-            bVung = Nut(nut, "Vùng…", delegate { GuiLenhCanQuet("PCCC_TT_VUNG"); });
             Nut(nut, "?", delegate { CuaSoTroGiup.Mo(fileMd, null, "10 · Thủy lực"); });
 
             trangThai.AutoSize = true; trangThai.MinimumSize = new Size(0, 36); trangThai.Padding = new Padding(4, 2, 4, 2);
@@ -132,8 +133,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             FlowLayoutPanel nv = CuaSoTinhToan.Dai();
             lNguonVung.AutoSize = true; lNguonVung.Padding = new Padding(4, 8, 8, 0);
             nv.Controls.Add(lNguonVung);
-            Nut(nv, "Nguồn…", delegate { GuiLenhCanQuet("PCCC_TT_NGUON"); });
-            Nut(nv, "Vùng…", delegate { GuiLenhCanQuet("PCCC_TT_VUNG"); });
+            Nut(nv, "Nguồn nước…", delegate { GuiLenhCanQuet("PCCC_TT_NGUON"); });
+            Nut(nv, "Vùng tính…", delegate { GuiLenhCanQuet("PCCC_TT_VUNG"); });
             Nut(nv, "Chọn dòng H.5/H.6…", ChonH56);
             tTs = The("Tham số", luoiTs, nv);
 
@@ -148,7 +149,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gDoan.Columns.Add(Cot("Nguồn DN", 190, true, null));
             GanHoi(gDoan, "TL_DOAN_DN", null);
             gDoan.CellEndEdit += SuaDoan;
-            tDoan = The("Đoạn ống", gDoan, null);
+            gDoan.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e) { if (e.RowIndex >= 0 && e.ColumnIndex != 5) GiaoDien.An(delegate { PhongToi(HandleDoan(gDoan.Rows[e.RowIndex].Tag as string)); }); };
+            Label hdDoan = new Label();
+            hdDoan.AutoSize = true; hdDoan.Padding = new Padding(4, 6, 0, 4);
+            hdDoan.Text = "Bấm đúp một dòng: bản vẽ phóng tới ống đó (cửa sổ này thu nhỏ, bấm vào để mở lại). Ô cam = thiếu DN hoặc DN máy đoán.";
+            tDoan = The("Đoạn ống", gDoan, CuaSoTinhToan.Dai(hdDoan));
 
             // Đầu phun (K): KHU SỬA K theo nhóm block / từng đầu (9.3 #9); dòng giữ danh sách handle ở Tag
             gK = Luoi("TL_SUA_K");
@@ -161,6 +166,12 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gK.Columns[5].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             GanHoi(gK, "TL_SUA_K", null);
             gK.CellEndEdit += SuaK;
+            gK.CellDoubleClick += delegate(object s, DataGridViewCellEventArgs e)
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex == 3) return;
+                List<string> h = gK.Rows[e.RowIndex].Tag as List<string>;
+                GiaoDien.An(delegate { if (h != null && h.Count == 1) PhongToi(h[0]); else { thongBao = "Dòng này gồm nhiều đầu phun: chọn Từng đầu rồi bấm đúp để phóng tới một đầu."; CapNhatNut(); } });
+            };
             FlowLayoutPanel nk = CuaSoTinhToan.Dai();
             rbNhomK.Text = "Theo nhóm block"; rbNhomK.AutoSize = true; rbNhomK.Checked = true;
             rbDauK.Text = "Từng đầu"; rbDauK.AutoSize = true;
@@ -169,7 +180,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bGhiK = Nut(nk, "Ghi K đã sửa vào bản vẽ", GhiK);
             Label hdK = new Label();
             hdK.AutoSize = true; hdK.Padding = new Padding(8, 8, 0, 0);
-            hdK.Text = "Gõ số theo đơn vị ở tiêu đề cột, hoặc kèm đơn vị (5,6gpm · 80lpm). Xoá trống = trả K của bản vẽ. Ô cam = K máy đoán.";
+            hdK.Text = "Gõ số theo đơn vị ở tiêu đề cột, hoặc kèm đơn vị (5,6gpm · 80lpm). Xoá trống = trả K của bản vẽ. Ô cam = K máy đoán. Bấm đúp dòng ở Từng đầu: phóng tới đầu đó.";
             nk.Controls.Add(hdK);
             tK = The("Đầu phun (K)", gK, nk);
 
@@ -256,6 +267,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Controls.Add(pNoi);
             Controls.Add(dau);
 
+            khoa.Interval = 5000;
+            khoa.Tick += delegate { khoa.Stop(); CapNhatNut(); };
             HandleCreated += delegate { Nghe(true); };
             HandleDestroyed += delegate { Nghe(false); };
         }
@@ -403,9 +416,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ================= nghe phiên =================
         void Nghe(bool co)
         {
-            if (daNghe) PhienThuyLuc.DaDoi -= PhienDoi;
+            if (daNghe) { PhienThuyLuc.DaDoi -= PhienDoi; AcApp.DocumentManager.DocumentActivated -= SangBanVe; }
             daNghe = false;
-            if (co && !IsDisposed) { PhienThuyLuc.DaDoi += PhienDoi; daNghe = true; }
+            if (co && !IsDisposed) { PhienThuyLuc.DaDoi += PhienDoi; AcApp.DocumentManager.DocumentActivated += SangBanVe; daNghe = true; }
         }
 
         void PhienDoi()
@@ -421,7 +434,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { Nghe(false); goiY.Dispose(); }
+            if (disposing) { Nghe(false); goiY.Dispose(); khoa.Dispose(); }
             base.Dispose(disposing);
         }
 
@@ -441,6 +454,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ================= nạp lại từ phiên =================
         public void MoLai()
         {
+            DoiTheoBanVe();
             dangNap = true;
             try
             {
@@ -464,6 +478,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
             finally { dangNap = false; }
         }
 
+        // Sang bản vẽ khác: bảng tầng (khung, gốc) là của bản vẽ cũ, thay bằng bảng của bản vẽ đang mở. true = vừa thay.
+        bool DoiTheoBanVe()
+        {
+            Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return false;
+            BanVeKhac(); // bản vẽ vừa lưu tên khác: phiên lấy tên mới trước đã
+            string bao;
+            if (!PhienThuyLuc.DoiBanVe(doc.Name, out bao)) return false;
+            thongBao = bao;
+            return true;
+        }
+
+        void SangBanVe(object s, Autodesk.AutoCAD.ApplicationServices.DocumentCollectionEventArgs e) { HoanLai(delegate { if (DoiTheoBanVe()) MoLai(); }); }
+
+        static string TenBanVeCu() { return System.IO.Path.GetFileName(PhienThuyLuc.BanVe); }
+
         bool BanVeKhac()
         {
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -471,6 +501,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         static bool ThieuMang() { DuLieuQuet d = PhienThuyLuc.DuLieu; return d.Doan.Count == 0 || d.Dau.Count + d.Hong.Count == 0; }
+
+        // đủ ống, đầu phun mà chưa biết nước vào từ đâu: Tính chắc chắn dừng
+        static bool ThieuNguon() { MangOng m = PhienThuyLuc.Mang; return !ThieuMang() && (PhienThuyLuc.DuLieu.Dau.Count > 0 ? NutNoiNguon(m) == null : m.NutNguonHong.Count == 0); }
 
         static string TomTatQuet()
         {
@@ -485,7 +518,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bool[] noi = NutNoiNguon(m);
             if (noi != null) foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun && !noi[n.Id]) chua++;
             foreach (DoanMang o in m.Doan) if (o.Dn <= 0 && o.Khoa != MangOng.KHOA_NGUON_AO) thieu++;
-            return s + "; " + chua + " đầu chưa nối, " + thieu + " đoạn thiếu DN.";
+            return s + "; " + (ThieuNguon() ? "CHƯA CÓ NGUỒN NƯỚC: bấm Nguồn nước… rồi chỉ chỗ nước vào mạng ống" : chua + " đầu chưa nối") + "; " + thieu + " đoạn thiếu DN."
+                + " Quét lúc " + PhienThuyLuc.LucQuet.ToString("HH:mm") + ", sửa bản vẽ sau đó thì quét lại.";
         }
 
         void CapNhatNut()
@@ -494,26 +528,27 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string thieu = PhienThuyLuc.ThieuTang(PhienThuyLuc.TangNhap, out iThieu);
             bool duCao = thieu == "";
             bool coQuet = PhienThuyLuc.DuLieu != null && PhienThuyLuc.Mang != null;
-            bool quetLai = coQuet && PhienThuyLuc.CanQuetLai();
+            bool khac = BanVeKhac(), quetLai = coQuet && !khac && PhienThuyLuc.CanQuetLai();
             bQuet.Text = quetLai ? "Quét bản vẽ (cần quét lại)" : "Quét bản vẽ";
             ToNen(bQuet, quetLai ? NEN_CAM : Color.Empty);
-            bQuet.Enabled = duCao;
-            bTinh.Enabled = coQuet && PhienThuyLuc.DsThamSo != null && !quetLai && duCao;
-            bVe.Enabled = bBom.Enabled = coQuet;
-            bTm.Enabled = PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && PhienThuyLuc.KetQua.So != null;
-            bNguon.Enabled = bVung.Enabled = coQuet;
-            bGhiK.Enabled = coQuet && PhienThuyLuc.KNhap.Count > 0;
+            bool ranh = !khoa.Enabled;
+            bQuet.Enabled = ranh && duCao;
+            bTinh.Enabled = ranh && coQuet && PhienThuyLuc.DsThamSo != null && !quetLai && duCao;
+            bVe.Enabled = bBom.Enabled = ranh && coQuet;
+            bTm.Enabled = ranh && PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && PhienThuyLuc.KetQua.So != null;
+            bNguon.Enabled = bVung.Enabled = ranh && coQuet;
+            bGhiK.Enabled = ranh && coQuet && PhienThuyLuc.KNhap.Count > 0;
 
             StringBuilder sb = new StringBuilder();
+            if (khac) sb.Append("Đang mở bản vẽ khác (số liệu trước là của " + TenBanVeCu() + "): kiểm khung, cao độ từng tầng rồi bấm Quét bản vẽ.  ");
             if (!duCao) sb.Append(thieu).Append(" — bổ sung ở thẻ Tầng (ô cam) rồi bấm Quét bản vẽ.  ");
-            else if (!coQuet) sb.Append("Chưa quét: bấm Quét bản vẽ (không hỏi gì ở dòng lệnh).  ");
-            if (BanVeKhac()) sb.Append("PHIÊN THUỘC BẢN VẼ KHÁC (" + PhienThuyLuc.BanVe + "): quét lại.  ");
+            else if (!coQuet) sb.Append(PhienThuyLuc.TangNhap.Count == 1 && PhienThuyLuc.TangNhap[0].Khung == null
+                ? "Chưa quét. Bản vẽ có nhiều mặt bằng: bấm Chọn trên bản vẽ… để khoanh khung từng tầng. Chỉ có một mặt bằng: bấm Quét bản vẽ.  " : "Chưa quét: bấm Quét bản vẽ.  ");
             if (quetLai) sb.Append("Bảng tầng đã đổi khung / gốc / số tầng: quét lại.  ");
-            if (coQuet) sb.Append(TomTatQuet()).Append("  ");
+            if (coQuet && !khac) sb.Append(TomTatQuet()).Append("  ");
             if (thongBao.Length > 0) sb.Append(thongBao);
             trangThai.Text = sb.ToString().Trim();
-            ToNen(trangThai, !duCao || BanVeKhac() || quetLai || choY ? NEN_CAM : Color.Empty);
-            choY = false;
+            ToNen(trangThai, !duCao || khac || quetLai || (thongBao != "" && thongBao == choY) || (coQuet && ThieuNguon()) ? NEN_CAM : Color.Empty);
         }
 
         // ----- Tầng -----
@@ -584,12 +619,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             int i = gTang.CurrentCell == null ? -1 : gTang.CurrentCell.RowIndex;
             if (i < 0) { MessageBox.Show("Chọn một dòng tầng cần xoá.", "TKPCCC — Thủy lực"); return; }
             if (PhienThuyLuc.TangNhap.Count <= 1) { MessageBox.Show("Phải còn ít nhất một tầng.", "TKPCCC — Thủy lực"); return; }
+            if (MessageBox.Show("Xoá " + PhienThuyLuc.TenTang(PhienThuyLuc.TangNhap[i].Ten) + "? Khung, gốc và cao độ đã nhập của tầng này sẽ mất.", "TKPCCC — Thủy lực", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
             PhienThuyLuc.XoaTang(i);
             MoLai();
         }
 
         void ChonTang(int i)
         {
+            if (DoiTheoBanVe()) { MoLai(); return; } // vừa thay bảng tầng: dòng i không còn là tầng người dùng bấm
             PhienThuyLuc.TangDangChon = i;
             GuiLenh("PCCC_TT_TANG", true, null, BaoHuy);
         }
@@ -598,6 +635,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void Quet()
         {
             if (ConOSai()) return;
+            if (DoiTheoBanVe()) { MoLai(); the.SelectedTab = tTang; return; } // cho người dùng thấy khung sắp quét
             int iThieu;
             string thieu = PhienThuyLuc.ThieuTang(PhienThuyLuc.TangNhap, out iThieu);
             if (thieu != "")
@@ -608,12 +646,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return;
             }
             thongBao = "";
-            PhienThuyLuc.TuHopThoai = true;
-            GuiLenh("PCCC_TT_THUYLUC", false, delegate { the.SelectedTab = tQuet; }, delegate
+            if (!BanVeKhac()) GhiNhan(false);
+            DuLieuQuet cu = PhienThuyLuc.DuLieu;
+            Action sau = delegate
             {
                 PhienThuyLuc.TuHopThoai = false;
-                MessageBox.Show("Chưa quét được: lệnh bị huỷ hoặc báo lỗi, đọc dòng lệnh AutoCAD (phím F2). Số liệu cũ giữ nguyên.", "TKPCCC — Thủy lực");
-            });
+                if (PhienThuyLuc.DuLieu != cu) { the.SelectedTab = tQuet; return; }
+                MessageBox.Show("Chưa quét được, số liệu cũ giữ nguyên. " + (PhienThuyLuc.CauLenh != "" ? PhienThuyLuc.CauLenh : "Lệnh bị huỷ hoặc báo lỗi: đọc dòng lệnh AutoCAD (phím F2)."), "TKPCCC — Thủy lực");
+            };
+            if (GuiLenh("PCCC_TT_THUYLUC", false, sau, sau)) PhienThuyLuc.TuHopThoai = true; // lệnh chạy sau khi hàm này xong; không gửi được thì không để cờ treo
         }
 
         bool CanPhien(string viec)
@@ -625,7 +666,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             if (BanVeKhac())
             {
-                MessageBox.Show("Phiên thuộc bản vẽ khác (" + PhienThuyLuc.BanVe + "): bấm Quét bản vẽ trên bản vẽ đang mở.", "TKPCCC — Thủy lực");
+                MessageBox.Show("Số liệu đang có là của bản vẽ khác (" + TenBanVeCu() + "): bấm Quét bản vẽ cho bản vẽ đang mở.", "TKPCCC — Thủy lực");
                 return false;
             }
             return true;
@@ -641,10 +682,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         /// Gửi lệnh, xong thì nạp lại trang. cat = lệnh chờ bấm điểm: cất cửa sổ (che gần hết bản vẽ) tới lúc lệnh xong hoặc huỷ.
-        /// Phiên không đổi gì (Esc, lệnh báo lỗi) ⇒ khongDoi thay cho xong; số liệu cũ còn nguyên.
-        void GuiLenh(string lenh, bool cat, Action xong, Action khongDoi)
+        /// Phiên không đổi gì (Esc, lệnh báo lỗi) ⇒ khongDoi thay cho xong; số liệu cũ còn nguyên. Câu báo của lệnh (PhienThuyLuc.CauLenh) hiện ở dòng trạng thái. false = không gửi được.
+        bool GuiLenh(string lenh, bool cat, Action xong, Action khongDoi)
         {
-            if (AcApp.DocumentManager.MdiActiveDocument == null) { MessageBox.Show("Chưa mở bản vẽ nào trong AutoCAD.", "TKPCCC — Thủy lực"); return; }
+            if (AcApp.DocumentManager.MdiActiveDocument == null) { MessageBox.Show("Chưa mở bản vẽ nào trong AutoCAD.", "TKPCCC — Thủy lực"); return false; }
+            if (khoa.Enabled) return false;
+            khoa.Start();
+            CapNhatNut();
+            PhienThuyLuc.CauLenh = "";
             Form f = cat ? FindForm() : null;
             bool doi = false;
             Action nghe = delegate { doi = true; };
@@ -655,14 +700,38 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 PhienThuyLuc.DaDoi -= nghe;
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (IsDisposed) return;
-                thongBao = "";
+                khoa.Stop();
+                thongBao = PhienThuyLuc.CauLenh ?? "";
+                choY = thongBao.StartsWith("Đã ", StringComparison.Ordinal) ? "" : thongBao; // "Đã vẽ…" là xong việc; câu khác là lý do dừng
                 MoLai();
                 Action sau = doi ? xong : khongDoi;
                 if (sau != null) sau();
             });
+            return true;
         }
 
-        void BaoHuy() { thongBao = "Chưa đổi gì (lệnh bị huỷ): số liệu cũ giữ nguyên."; choY = true; CapNhatNut(); }
+        // Handle đối tượng của một dòng thẻ Đoạn ống (khoá: "<handle>#<cạnh>", "hong:<handle tủ>", "dung:<trục>#<tầng>"); null = máy tự nối, không có nét
+        static string HandleDoan(string khoa)
+        {
+            if (khoa == null) return null;
+            if (khoa.StartsWith("hong:", StringComparison.Ordinal)) return khoa.Substring(5);
+            string dau = khoa.Substring(0, Math.Max(0, khoa.LastIndexOf('#')));
+            List<string> ds;
+            if (!dau.StartsWith("dung:", StringComparison.Ordinal)) return dau;
+            return PhienThuyLuc.Mang != null && PhienThuyLuc.Mang.KyHieuDung.TryGetValue(dau, out ds) && ds.Count > 0 ? ds[0] : null;
+        }
+
+        // Phóng bản vẽ tới một đối tượng rồi chọn sáng nó; cửa sổ thu nhỏ vì che đúng giữa màn hình.
+        void PhongToi(string handle)
+        {
+            if (!CanPhien("tìm trên bản vẽ")) return;
+            if (string.IsNullOrEmpty(handle) || !Regex.IsMatch(handle, "^[0-9A-Za-z]+$")) { thongBao = "Đoạn này do máy tự nối, không có nét trên bản vẽ."; CapNhatNut(); return; }
+            Form f = FindForm();
+            if (f != null) f.WindowState = FormWindowState.Minimized;
+            GiaoDien.GuiLenh("((lambda (e) (if (and e (entget e)) (progn (command \"_.ZOOM\" \"_O\" e \"\") (sssetfirst nil (ssadd e))) (princ \"\\n[TKPCCC] Doi tuong khong con tren ban ve: quet lai.\")) (princ)) (handent \"" + handle + "\"))\n", null, null);
+        }
+
+        void BaoHuy() { if (PhienThuyLuc.CauLenh != "") return; thongBao = "Chưa đổi gì (lệnh bị huỷ): số liệu cũ giữ nguyên."; choY = thongBao; CapNhatNut(); }
 
         void GuiLenhCanQuet(string lenh)
         {
@@ -697,6 +766,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (!CoKetQua("lập thuyết minh")) return;
             BanVeKhac(); // bản vẽ vừa lưu tên khác: thuyết minh ghi tên mới, vào thư mục mới
             string f = PhienThuyLuc.GhiThuyetMinh(null);
+            thongBao = "Đã ghi thuyết minh: " + f;
+            CapNhatNut();
             try { Process.Start(f); }
             catch (Exception ex) { MessageBox.Show("Đã ghi " + f + " nhưng không mở được trình duyệt: " + ex.Message, "TKPCCC — Thuyết minh"); }
         }
@@ -731,16 +802,20 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void NhanUngVien()
         {
+            GhiNhan(true);
+            Quet();
+        }
+
+        // ô Nhận là khác lúc nạp = người dùng vừa đổi: ghi lại; ô máy gợi ý mà không ai đụng thì chỉ nút Nhận và quét lại mới nhận
+        void GhiNhan(bool caGoiY)
+        {
             foreach (DataGridViewRow r in gUv.Rows)
             {
                 UngVien u = (UngVien)r.Tag;
                 string ma = NHAN_MA[Math.Max(0, Array.IndexOf(NHAN_CHU, O(r, 2)))];
-                if (ma != u.Nhan || !u.DaDung) PhienThuyLuc.DatNhan(u.Khoa, ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
+                if (ma != u.Nhan || (caGoiY && !u.DaDung)) PhienThuyLuc.DatNhan(u.Khoa, ma); // máy đang dùng đúng thì để máy tự nhận, không ghim
             }
-            Quet();
         }
-
-        static string TenTang(string ten) { return ten.Length > 0 && char.IsDigit(ten[0]) ? "Tầng " + ten : ten; }
 
         void NapQuet()
         {
@@ -750,10 +825,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DuLieuQuet dq = PhienThuyLuc.DuLieu;
             MangOng m = PhienThuyLuc.Mang;
             if (dq == null) { DongQuet("Chưa quét bản vẽ", "Nhập bảng tầng rồi bấm Quét bản vẽ", "TL_QUET", false); return; }
+            if (!string.IsNullOrEmpty(dq.DonVi)) DongQuet("Đơn vị bản vẽ", dq.DonVi, "TL_QUET", dq.DonVi.Contains("máy")); // máy đã đổi / máy đoán: chiều dài sai theo hệ số nếu đoán sai
             bool[] noiNguon = NutNoiNguon(m);
             for (int t = 0; t < dq.Tang.Count; t++)
             {
-                string ten = TenTang(dq.Tang[t].Ten) + " (sàn " + SoVn.VietGon(dq.Tang[t].CaoSan, 3) + " m): ";
+                string ten = PhienThuyLuc.TenTang(dq.Tang[t].Ten) + " (sàn " + SoVn.VietGon(dq.Tang[t].CaoSan, 3) + " m): ";
                 int dau = 0, doan = 0, thieu = 0, dung = 0, hong = 0;
                 SortedDictionary<int, double> theoDn = new SortedDictionary<int, double>();
                 Action<int, double> cong = delegate(int dn, double l) { double cu; theoDn.TryGetValue(dn, out cu); theoDn[dn] = cu + l; if (dn <= 0) thieu++; };
@@ -799,8 +875,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             DongQuet("Đầu phun trong block khác (cần EXPLODE), ống trong block lồng", dq.SoDauTrongBlock + " · " + dq.SoOngTrongBlock, "TL_QUET_TRONG_BLOCK",
                 dq.SoDauTrongBlock + dq.SoOngTrongBlock > 0);
-            DongQuet("Xref · MINSERT · đối tượng bỏ qua · cạnh cong", dq.SoXref + " · " + dq.SoMInsert + " · " + dq.SoBoQua + " · " + dq.SoCung, "TL_QUET_TRONG_BLOCK",
-                dq.SoXref + dq.SoMInsert > 0);
+            string[] tenBo = { "Bản vẽ tham chiếu (xref)", "Block chèn thành mảng (MINSERT)", "Đối tượng bỏ qua", "Cạnh cong của ống" };
+            int[] soBo = { dq.SoXref, dq.SoMInsert, dq.SoBoQua, dq.SoCung };
+            for (int i = 0; i < soBo.Length; i++) if (soBo[i] > 0) DongQuet(tenBo[i], soBo[i].ToString(), "TL_QUET_TRONG_BLOCK", i < 2);
             foreach (string c in dq.CanhBao) DongQuet("Cảnh báo quét", DeDoc(c), "TL_QUET", true);
             if (m != null && !ThieuMang()) foreach (string c in m.CanhBao) DongQuet("Cảnh báo mạng", DeDoc(c), "TL_QUET", true);
         }
@@ -814,13 +891,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
             else luoiTs.LamMoi();
             DuLieuQuet dq = PhienThuyLuc.DuLieu;
             if (dq == null) { lNguonVung.Text = "Nguồn: — · Vùng: — (quét trước)"; return; }
-            lNguonVung.Text = "Nguồn sprinkler: " + Diem(dq.Nguon) + string.Concat(dq.NguonThem.ConvertAll(p => " + " + Diem(p)).ToArray()) + " · nguồn họng riêng: " + Diem(dq.NguonHong) + " · Vùng: " + ChuVung(dq);
+            MangOng m = PhienThuyLuc.Mang;
+            string chon = m != null && m.NutNguon >= 0 ? "máy chọn tại " + Diem(new double[] { m.Nut[m.NutNguon].X, m.Nut[m.NutNguon].Y, m.Nut[m.NutNguon].Tang }) + ", kiểm ở thẻ 3D" : "chưa có";
+            lNguonVung.Text = "Nguồn sprinkler: " + (dq.Nguon == null ? chon : Diem(dq.Nguon)) + string.Concat(dq.NguonThem.ConvertAll(p => " + " + Diem(p)).ToArray()) + " · nguồn họng riêng: " + Diem(dq.NguonHong) + " · Vùng: " + ChuVung(dq);
         }
 
         static string Diem(double[] p)
         {
-            if (p == null || p.Length < 2) return "tự chọn";
-            return SoVn.VietGon(p[0], 2) + "; " + SoVn.VietGon(p[1], 2) + " m" + (p.Length > 2 ? " (tầng " + ((int)p[2] + 1) + ")" : "");
+            if (p == null || p.Length < 2) return "máy tự chọn";
+            return SoVn.VietGon(p[0], 2) + "; " + SoVn.VietGon(p[1], 2) + " (m, từ gốc tầng" + (p.Length > 2 ? " " + ((int)p[2] + 1) : "") + ")";
         }
 
         static string ChuVung(DuLieuQuet dq)
@@ -835,9 +914,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> ds = PhienThuyLuc.DsThamSo;
             if (ds == null) return;
-            if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
             ThamSoTl.CapNhatTraBang(ds);
             luoiTs.LamMoi();
+            if (ts != null && ts.Ma.StartsWith("TL_SD_", StringComparison.Ordinal)) PhienThuyLuc.VeAnh(); else BoKetQua(); // ô Sơ đồ chỉ đổi hình vẽ
             if (ts != null && ts.Ma == "TL_LOAI_ONG")
             {
                 // hàng B.2 đã chọn (tay / _hang_ong) của loại cũ: bỏ để Tính khớp hàng lưới hiện (DocVao ưu tiên HangOng); giữ DN loại mới không có
@@ -923,7 +1002,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 NutMang n0;
                 string tang = nut.TryGetValue(d.Tu, out n0) ? (n0.Tang + 1).ToString() : "";
                 string loai = d.OngDung ? "ống đứng" : d.NhanhHong ? "nhánh họng" : "ống";
-                r = gDoan.Rows.Add(khoa, loai, tang, d.Nhan ?? "", SoVn.VietGon(d.L, 2), d.Dn > 0 ? d.Dn.ToString() : "", NguonDn(d.NguonDn));
+                r = gDoan.Rows.Add(TenDoan(khoa), loai, tang, d.Nhan ?? "", SoVn.VietGon(d.L, 2), d.Dn > 0 ? d.Dn.ToString() : "", NguonDn(d.NguonDn));
                 gDoan.Rows[r].Tag = khoa;
                 dong[khoa] = r;
                 if (d.Dn <= 0) ToO(gDoan.Rows[r].Cells[5], NEN_CAM, "Thiếu DN — nhập DN (lỗi chặn khi tính)");
@@ -935,7 +1014,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             switch (n ?? "")
             {
-                case "xdata": return "XData";
+                case "xdata": return "đã gán trên bản vẽ";
                 case "layer": return "layer";
                 case "chu": return "chữ DN (đoán)";
                 case "lan": return "theo ống liền (đoán)";
@@ -962,7 +1041,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return;
             }
             double x = DocDn(chu, out loi);
-            if (double.IsNaN(x)) { BaoSai(r.Cells[5], "Đoạn " + khoa, loi); return; }
+            if (double.IsNaN(x)) { BaoSai(r.Cells[5], "Đoạn " + TenDoan(khoa), loi); return; }
             int dn = (int)Math.Round(x);
             if (dc != null && dc.Dn == dn) { if (dangDo) HoanLai(MoLai); return; } // đi qua ô (EditOnEnter) / gõ lại đúng DN cũ: giữ nguồn DN (cờ "đoán") và kết quả
             HoanLai(delegate { PhienThuyLuc.SuaDn(khoa, dn); MoLai(); });
@@ -1115,7 +1194,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (k < 0 || k >= ds.Count) return;
             PhienThuyLuc.HangOng[ds[k].Dn] = ds[k];
             gOng.Rows[e.RowIndex].Cells[2].Value = SoVn.VietGon(ds[k].DTrong(), 2);
-            if (PhienThuyLuc.KetQua != null) { thongBao = "Đổi hàng ống B.2: bấm Tính để cập nhật kết quả."; CapNhatNut(); }
+            BoKetQua();
+            CapNhatNut();
         }
 
         // ----- Về bơm -----
@@ -1171,12 +1251,26 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             PhienThuyLuc.VeBom.Clear();
             PhienThuyLuc.VeBom.AddRange(moi);
-            thongBao = sai > 0 ? "Về bơm: " + sai + " dòng sai (ô đỏ) chưa dùng." : PhienThuyLuc.KetQua != null ? "Đổi đường về bơm: bấm Tính để cập nhật kết quả." : "";
+            thongBao = "";
+            BoKetQua();
+            if (sai > 0) thongBao = "Về bơm: " + sai + " dòng sai (ô đỏ) chưa dùng.";
             CapNhatNut();
         }
 
         // ----- Kết quả + phương án -----
-        static string DeDoc(string s) { return LuoiThamSo.DeDoc(PhienThuyLuc.DsThamSo, s); }
+        // Số liệu vừa đổi ở lưới nhập: kết quả cũ không còn đúng, bỏ khỏi thẻ Kết quả, hình 3D, thuyết minh. Chỉ nạp lại hai chỗ đó: lưới đang gõ giữ nguyên.
+        void BoKetQua()
+        {
+            if (!PhienThuyLuc.BoKetQua()) return;
+            thongBao = "Số liệu đã đổi, kết quả cũ đã bỏ: bấm Tính.";
+            NapKetQua();
+            k3d.Nap(PhienThuyLuc.MoHinh);
+        }
+
+        static string DeDoc(string s) { return LuoiThamSo.DeDoc(PhienThuyLuc.DsThamSo, Regex.Replace(s ?? "", @"\s*\[KBT:\d+\]", "")); }
+
+        // Khoá đoạn ống viết cho người đọc: "hong:1935" ⇒ "tủ 1935", "dung:OD1#0" ⇒ "trục OD1#0"
+        static string TenDoan(string khoa) { return khoa.Replace("hong:", "tủ ").Replace("dung:", "trục "); }
 
         static string ViecCanLam(string loi)
         {
@@ -1185,9 +1279,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
             ThamSo t = PhienThuyLuc.DsThamSo == null ? null : ThamSoTl.Tim(PhienThuyLuc.DsThamSo, Regex.Match(loi, "TL_[A-Z0-9_]+").Value);
             if (t != null) return "Thẻ Tham số: " + (t.LuaChon != null ? "chọn" : "nhập") + " ô \"" + t.Ten + "\"";
             if (loi.Contains("DN")) return "Thẻ Đoạn ống: nhập DN ở ô cam, hoặc ghi chữ DN cạnh ống rồi quét lại";
-            if (loi.Contains("đa giác")) return "Nút Vùng…: bấm lại vùng ôm các đầu phun";
-            if (loi.Contains("đầu phun") || loi.Contains("tủ") || loi.Contains("họng")) return "Thẻ Số quét được: xem dòng không nối nguồn; nối liền nét ống rồi quét lại, hoặc nút Nguồn… bấm lại chỗ nước vào";
-            if (loi.Contains("nguồn")) return "Nút Nguồn…: bấm chỗ nước vào mạng ống";
+            if (loi.Contains("đa giác")) return "Nút Vùng tính…: bấm lại vùng ôm các đầu phun";
+            if (loi.Contains("đầu phun") || loi.Contains("tủ") || loi.Contains("họng")) return "Thẻ Số quét được: xem dòng không nối nguồn; nối liền nét ống rồi quét lại, hoặc nút Nguồn nước… bấm lại chỗ nước vào";
+            if (loi.Contains("nguồn")) return "Nút Nguồn nước…: bấm chỗ nước vào mạng ống";
             if (loi.Contains("Quét") || loi.Contains("quét")) return "Bấm Quét bản vẽ";
             return "Xem thẻ Số quét được và thẻ Tham số";
         }
@@ -1197,6 +1291,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             KetQuaMang kq = PhienThuyLuc.KetQua;
             List<BangKq> bang = new List<BangKq>();
             List<PhepKiem> kiem = null; // chưa tính / lỗi: không dựng thẻ "Kiểm tra (0)" trống đứng trước thẻ LỖI
+            BangKq canhBao = null;
             lSo.Text = "";
             if (kq == null)
             {
@@ -1214,11 +1309,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             else
             {
+                List<string> cb = kq.CanhBao.FindAll(s => !s.StartsWith("Thông tin:", StringComparison.Ordinal)); // câu chỉ để biết: hiện cuối bảng, không đếm
                 MucDat kl = kq.So == null ? MucDat.ThongTin : kq.So.KetLuan();
                 lSo.Text = "PB = " + SoVn.Viet(kq.PB, 3) + " MPa (" + SoVn.Viet(kq.PB_m, 1) + " m)   ·   Q bơm = " + SoVn.Viet(kq.Qbom, 2) + " l/s (" + SoVn.Viet(kq.Qbom * 3.6, 1)
                     + " m³/h)   ·   Bể " + SoVn.Viet(kq.WBe, 1) + " m³";
-                lKq.Text = "Kết luận: " + SoTinh.ChuMuc(kl) + " · Q chữa cháy trong nhà = " + SoVn.Viet(kq.Qct, 2) + " l/s · v lớn nhất = " + SoVn.Viet(kq.VMax, 2) + " m/s · " + kq.CanhBao.Count + " cảnh báo";
-                ToNen(lKq, kl == MucDat.KhongDat ? NEN_DO : kl == MucDat.CanhBao ? NEN_CAM_NHAT : Color.Empty);
+                lKq.Text = "Kết luận: " + SoTinh.ChuMuc(kl) + " · Q chữa cháy trong nhà = " + SoVn.Viet(kq.Qct, 2) + " l/s · v lớn nhất = " + SoVn.Viet(kq.VMax, 2) + " m/s" + (cb.Count > 0 ? " · đọc " + cb.Count + " câu ở thẻ CẢNH BÁO" : "");
+                ToNen(lKq, kl == MucDat.KhongDat ? NEN_DO : kl == MucDat.CanhBao || cb.Count > 0 ? NEN_CAM_NHAT : Color.Empty);
+                if (kq.CanhBao.Count > 0)
+                {
+                    canhBao = new BangKq();
+                    canhBao.Ten = cb.Count > 0 ? "CẢNH BÁO (" + cb.Count + ")" : "LƯU Ý"; canhBao.Cot = new string[] { "Đọc trước khi dùng số ở trên" };
+                    foreach (string c in cb) canhBao.Them(MucDat.CanhBao, DeDoc(c));
+                    foreach (string c in kq.CanhBao) if (!cb.Contains(c)) canhBao.Them(MucDat.ThongTin, DeDoc(c));
+                }
                 BangKq pa = null;
                 if (PhienThuyLuc.PhuongAn.Count > 0)
                 {
@@ -1232,7 +1335,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
                 if (pa != null) bang.Add(pa);
             }
-            luoiKq.Nap(bang, kiem);
+            luoiKq.Nap(bang, kiem, canhBao);
         }
 
         void LuuPa()

@@ -25,6 +25,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static event Action DaDoi;
         public static string CauLenh = ""; // câu báo của lệnh CAD chạy gần nhất (đã vẽ gì, vì sao dừng): lệnh ghi rồi gọi BaoDoi, UI hiện ở dòng trạng thái
         public static List<TangQuet> TangNhap = new List<TangQuet>();
+        public static string BanVeTang = ""; // bản vẽ của TangNhap (Document.Name); khác BanVe khi đã sang bản vẽ khác mà chưa quét
+        public static DateTime LucQuet;      // giờ của lần quét đang dùng
         public static bool TuHopThoai;
         // "Nhận là" ở thẻ Số quét được: UngVien.Khoa ⇒ UngVien.Nhan; quét đọc bảng này TRƯỚC mọi luật. Của một bản vẽ (tên block vô nghĩa không dùng chung được): quét bản vẽ khác ⇒ xoá
         public static Dictionary<string, string> Nhan = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -32,12 +34,18 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static void DatNhan(string khoa, string nhan) { if (string.IsNullOrEmpty(nhan)) Nhan.Remove(khoa); else Nhan[khoa] = nhan; }
         public static int TangDangChon = -1;
 
+        // K đã ghi vào XData bằng PCCC_TT_GHIK: Undo gỡ XData thì lần quét sau đưa lại về KNhap
+        static Dictionary<string, double> kDaGhi = new Dictionary<string, double>(StringComparer.Ordinal);
+        static Dictionary<string, object> choNap;   // số đã nhập lần trước của BanVeTang, chờ lần quét bản vẽ đó ghép vào
+        static Dictionary<string, string> nhanCu;   // nhãn của bản vẽ trong phiên khi đang quét bản vẽ khác: lệnh bị huỷ thì trả lại
+
         public const string BIEN_THAM_SO = "TKPCCC_TT_THAMSO";
         static List<string> _canhBaoGhiDe = new List<string>(); // của lần GhiDe gần nhất ⇒ Tinh chép vào DauVao.CanhBaoVao
         const string FILE_TRI_THUC = "10_THUY_LUC.md";
 
         static void PhatDoi()
         {
+            LuuNhap();
             Action h = DaDoi;
             if (h != null) h();
         }
@@ -47,13 +55,17 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         // ---------------- quét / dựng ----------------
 
-        /// Trước khi quét: lần quét trước nếu cùng bản vẽ; bản vẽ khác ⇒ null và bỏ các nhãn "Nhận là" của bản vẽ cũ.
+        /// Trước khi quét: lần quét trước nếu cùng bản vẽ; bản vẽ khác ⇒ null, nhãn "Nhận là" của bản vẽ cũ thay bằng nhãn đã lưu của bản này.
         public static DuLieuQuet BatDauQuet(bool cungBanVe)
         {
-            if (cungBanVe) return DuLieu;
-            Nhan.Clear();
+            if (cungBanVe) { TraNhan(); return DuLieu; }
+            LuuNhap();
+            if (nhanCu == null) nhanCu = Nhan;
+            Nhan = DocNhan(choNap);
             return null;
         }
+
+        static void TraNhan() { if (nhanCu != null) { Nhan = nhanCu; nhanCu = null; } }
 
         /// Quét lại từ hộp thoại (không hỏi nguồn, vùng): khung và gốc các tầng không đổi thì giữ nguồn, vùng đã chọn. false = phải bỏ (khung đã đổi). Gọi trước DatMoi.
         public static bool GiuNguonVung(DuLieuQuet moi)
@@ -71,8 +83,21 @@ namespace TKPCCC.TinhToan.ThuyLuc
             Bang7336.Nap(null); // thiếu thuy_luc_7336.json ⇒ Exception nêu đường dẫn đã tìm (lệnh in ra)
             string cu = BanVe ?? "";
             bool cungBanVe = string.Equals(cu, dq.BanVe ?? "", StringComparison.OrdinalIgnoreCase) && DsThamSo != null;
-            if (!cungBanVe) { PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); KNhap = new Dictionary<string, double>(StringComparer.Ordinal); DnNhap = new Dictionary<string, int[]>(StringComparer.Ordinal); }
-            foreach (DauTho d in dq.Dau) { double k; if (KNhap.TryGetValue(d.Handle, out k)) DatKNhap(d, k); }
+            Dictionary<string, object> luu = null;
+            if (!cungBanVe)
+            {
+                PhuongAn.Clear(); VeBom = new List<DoanVeBom>(); HangOng = new Dictionary<int, HangB2>(); KNhap = new Dictionary<string, double>(StringComparer.Ordinal); DnNhap = new Dictionary<string, int[]>(StringComparer.Ordinal); kDaGhi.Clear();
+                luu = DocNhap(dq.BanVe);
+                if (luu != null) NapNhap(luu, dq);
+            }
+            int mat = 0;
+            foreach (DauTho d in dq.Dau)
+            {
+                double k;
+                if (d.NguonK != "xdata" && !KNhap.ContainsKey(d.Handle) && kDaGhi.TryGetValue(d.Handle, out k)) { KNhap[d.Handle] = k; kDaGhi.Remove(d.Handle); mat++; }
+                if (KNhap.TryGetValue(d.Handle, out k)) DatKNhap(d, k);
+            }
+            if (mat > 0) dq.CanhBao.Add(mat + " đầu phun: K đã ghi vào bản vẽ không còn (lệnh ghi đã bị lùi lại), dùng lại K sửa tay. Muốn giữ trong bản vẽ thì bấm Ghi K đã sửa vào bản vẽ.");
             BoDnLech(dq);
             ApDn(dq);
             BaoTrong(dq);
@@ -80,12 +105,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             List<ThamSo> moi = ThamSoTl.TaoMacDinh(dq);
             if (cungBanVe) GiuNhap(DsThamSo, moi); // quét lại cùng bản vẽ: giữ ô người dùng đã nhập
             DsThamSo = moi;
+            if (luu != null) ThamSoTl.GhiDe(DsThamSo, FileNhap(dq.BanVe), VeBom, HangOng, null);
             string f = Environment.GetEnvironmentVariable(BIEN_THAM_SO);
             _canhBaoGhiDe = new List<string>();
             if (!string.IsNullOrEmpty(f)) ThamSoTl.GhiDe(DsThamSo, f, VeBom, HangOng, _canhBaoGhiDe);
             ThamSoTl.CapNhatTraBang(DsThamSo);
             DuLieu = dq;
             DauVao = null; KetQua = null;
+            BanVeTang = BanVe; choNap = null; nhanCu = null; LucQuet = DateTime.Now;
             DungLai();
             PhatDoi();
         }
@@ -93,7 +120,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // không nhận được gì thì nói ngay việc phải làm; đứng đầu danh sách vì dòng lệnh chỉ in 12 cảnh báo
         static void BaoTrong(DuLieuQuet dq)
         {
-            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm Quét bản vẽ.";
+            const string LAM = " mở thẻ Số quét được, cột \"Nhận là\": chọn layer hoặc block đúng rồi bấm nút Nhận và quét lại.";
             if (dq.Dau.Count == 0)
                 dq.CanhBao.Insert(0, dq.Hong.Count > 0 ? "Không nhận được đầu phun nào: chỉ tính họng nước. Bản vẽ có đầu phun thì" + LAM : "Không nhận được đầu phun, tủ họng nào:" + LAM);
             if (dq.Doan.Count == 0) dq.CanhBao.Insert(0, "Không nhận được ống nào:" + LAM);
@@ -102,9 +129,167 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Bản vẽ của phiên vừa lưu sang tên khác: vẫn phiên đó, chỉ đổi tên hiện và thư mục ghi kết quả.
         public static void DoiTen(string ten, string thuMucKq)
         {
+            if (CungTen(BanVeTang, BanVe)) BanVeTang = ten;
             BanVe = ten; ThuMucKq = thuMucKq;
             if (DuLieu != null) DuLieu.BanVe = ten;
             if (KetQua != null && KetQua.So != null) KetQua.So.BanVe = ten;
+            LuuNhap();
+        }
+
+        // ---------------- số đã nhập, lưu theo bản vẽ ----------------
+        // File cùng khuôn file ghi đè tham số (ThamSoTl.GhiDe) + các khoá "_…" ở dưới; hỏng, thiếu quyền ghi thì bỏ qua: không bao giờ chặn việc đang làm.
+
+        static readonly string LUOT = Guid.NewGuid().ToString("N").Substring(0, 8); // bản vẽ chưa lưu ("Drawing1.dwg") chỉ nhớ trong một lần mở AutoCAD
+
+        static bool CungTen(string a, string b) { return string.Equals(a ?? "", b ?? "", StringComparison.OrdinalIgnoreCase); }
+
+        /// File giữ số đã nhập của một bản vẽ: trong thư mục kết quả cạnh DWG. null = không lưu (chưa có tên; đang chạy với file ghi đè tham số thì số vào là của file đó).
+        public static string FileNhap(string banVe)
+        {
+            if (string.IsNullOrEmpty(banVe) || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(BIEN_THAM_SO))) return null;
+            try
+            {
+                return Path.IsPathRooted(banVe) ? Path.Combine(Path.GetDirectoryName(banVe), "TKPCCC_TinhToan", Path.GetFileNameWithoutExtension(banVe) + ".so_da_nhap.json")
+                    : Path.Combine(Path.GetTempPath(), "TKPCCC_TinhToan", LUOT + "_" + banVe + ".so_da_nhap.json");
+            }
+            catch (ArgumentException) { return null; }
+        }
+
+        static Dictionary<string, object> DocNhap(string banVe)
+        {
+            string f = FileNhap(banVe);
+            if (f == null || !File.Exists(f)) return null;
+            try { return DocJson.Obj(DocJson.Doc(f)); }
+            catch (Exception) { return null; }
+        }
+
+        static void GhiNhap(string banVe, Dictionary<string, object> o)
+        {
+            string f = FileNhap(banVe);
+            if (f == null) return;
+            try { Directory.CreateDirectory(Path.GetDirectoryName(f)); File.WriteAllText(f, DocJson.Viet(o), new UTF8Encoding(false)); }
+            catch (Exception) { }
+        }
+
+        static object So(double x) { return double.IsNaN(x) || double.IsInfinity(x) ? null : (object)x; }
+
+        static Dictionary<string, object> Obj(params object[] cap)
+        {
+            Dictionary<string, object> o = new Dictionary<string, object>();
+            for (int i = 0; i < cap.Length; i += 2) o[(string)cap[i]] = cap[i + 1];
+            return o;
+        }
+
+        static object VietTang(List<TangQuet> ds) { return ds.ConvertAll<object>(t => Obj("ten", t.Ten, "goc", new double[] { t.GocX, t.GocY }, "khung", t.Khung, "san", So(t.CaoSan), "ong", So(t.CaoOng))); }
+
+        static void LuuNhap()
+        {
+            if (DuLieu == null || DsThamSo == null || FileNhap(BanVe) == null) return;
+            Dictionary<string, object> o = Obj("_tang", VietTang(CungTen(BanVeTang, BanVe) && TangNhap.Count > 0 ? TangNhap : DuLieu.Tang),
+                "_ve_bom", VeBom.ConvertAll<object>(d => Obj("dn", d.Dn, "l", So(d.L), "ca", d.CaQ, "hut", d.Hut, "kt", So(d.KtGhiDe))),
+                "_nhan", nhanCu ?? Nhan, "_k", KNhap, "_k_da_ghi", kDaGhi, "_dn", DnNhap,
+                "_nguon", DuLieu.Nguon, "_nguon_them", DuLieu.NguonThem, "_nguon_hong", DuLieu.NguonHong, "_cach_vung", DuLieu.CachVung, "_da_giac", DuLieu.DaGiac, "_tang_vung", DuLieu.TangVung,
+                "_phuong_an", PhuongAn.ConvertAll<object>(p => Obj("ten", p.Ten, "nhom", p.Nhom, "n", p.N, "stt", So(p.Stt), "qct", So(p.Qct), "qbom", So(p.Qbom), "pb", So(p.PB), "pb_m", So(p.PB_m), "be", So(p.WBe))));
+            Dictionary<string, object> ho = new Dictionary<string, object>();
+            foreach (KeyValuePair<int, HangB2> kv in HangOng)
+                if (kv.Value != null) ho[kv.Key.ToString(CultureInfo.InvariantCulture)] = kv.Value.Loai + "|" + SoVn.VietGon(kv.Value.Od, 4) + "|" + SoVn.VietGon(kv.Value.Day, 4);
+            o["_hang_ong"] = ho;
+            foreach (ThamSo t in DsThamSo) if (t != null && t.Nguon == NguonSo.Nhap && !string.IsNullOrEmpty(t.GiaTri) && t.Ma != "TL_VUNG") o[t.Ma] = t.GiaTri;
+            GhiNhap(BanVe, o);
+        }
+
+        // {x, y, …}; phần tử không phải số ⇒ null
+        static double[] DaySo(object o)
+        {
+            object[] m = DocJson.Mang(o);
+            double[] d = m == null ? null : Array.ConvertAll<object, double>(m, DocJson.So);
+            return d == null || Array.Exists(d, double.IsNaN) ? null : d;
+        }
+
+        static List<double[]> DayDiem(object o)
+        {
+            List<double[]> ds = new List<double[]>();
+            foreach (object x in DocJson.Mang(o) ?? new object[0]) { double[] d = DaySo(x); if (d != null) ds.Add(d); }
+            return ds;
+        }
+
+        static IEnumerable<KeyValuePair<string, object>> Cap(Dictionary<string, object> luu, string khoa) { return DocJson.Obj(DocJson.Lay(luu, khoa)) ?? new Dictionary<string, object>(); }
+
+        static Dictionary<string, string> DocNhan(Dictionary<string, object> luu)
+        {
+            Dictionary<string, string> n = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (KeyValuePair<string, object> kv in Cap(luu, "_nhan")) n[kv.Key] = DocJson.Chu(kv.Value);
+            return n;
+        }
+
+        static List<TangQuet> DocTang(Dictionary<string, object> luu)
+        {
+            List<TangQuet> ds = new List<TangQuet>();
+            foreach (object x in DocJson.Mang(DocJson.Lay(luu, "_tang")) ?? new object[0])
+            {
+                Dictionary<string, object> d = DocJson.Obj(x);
+                double[] goc = DaySo(DocJson.Lay(d, "goc")), khung = DaySo(DocJson.Lay(d, "khung"));
+                if (goc == null || goc.Length != 2) continue;
+                TangQuet t = new TangQuet();
+                t.Chi = ds.Count; t.Ten = DocJson.Chu(DocJson.Lay(d, "ten")); t.GocX = goc[0]; t.GocY = goc[1]; t.Khung = khung != null && khung.Length == 4 ? khung : null;
+                t.CaoSan = DocJson.So(DocJson.Lay(d, "san")); t.CaoOng = DocJson.So(DocJson.Lay(d, "ong"));
+                ds.Add(t);
+            }
+            return ds;
+        }
+
+        // ghép số đã lưu vào lần quét dq vừa xong (tham số, đường về bơm, hàng ống: ThamSoTl.GhiDe ở DatMoi)
+        static void NapNhap(Dictionary<string, object> luu, DuLieuQuet dq)
+        {
+            foreach (KeyValuePair<string, object> kv in Cap(luu, "_k")) { double k = DocJson.So(kv.Value); if (k > 0) KNhap[kv.Key] = k; }
+            foreach (KeyValuePair<string, object> kv in Cap(luu, "_k_da_ghi")) { double k = DocJson.So(kv.Value); if (k > 0) kDaGhi[kv.Key] = k; }
+            foreach (KeyValuePair<string, object> kv in Cap(luu, "_dn")) { double[] d = DaySo(kv.Value); if (d != null && d.Length == 2 && kv.Key.IndexOfAny(new char[] { '#', ':' }) > 0) DnNhap[kv.Key] = new int[] { (int)d[0], (int)d[1] }; }
+            foreach (object x in DocJson.Mang(DocJson.Lay(luu, "_phuong_an")) ?? new object[0])
+            {
+                Dictionary<string, object> d = DocJson.Obj(x);
+                if (d == null) continue;
+                KetQuaMang p = new KetQuaMang();
+                Func<string, double> so = s => DocJson.So(DocJson.Lay(d, s));
+                double n = so("n");
+                p.Ten = DocJson.Chu(DocJson.Lay(d, "ten")); p.Nhom = DocJson.Chu(DocJson.Lay(d, "nhom")); p.N = double.IsNaN(n) ? 0 : (int)n; p.Stt = so("stt"); p.Qct = so("qct"); p.Qbom = so("qbom"); p.PB = so("pb"); p.PB_m = so("pb_m"); p.WBe = so("be");
+                PhuongAn.Add(p);
+            }
+            // quét từ cửa sổ (không hỏi nguồn, vùng) với đúng khung cũ: dùng lại; lệnh gõ tay thì đã hỏi, theo câu trả lời
+            double[] ng = DaySo(DocJson.Lay(luu, "_nguon")), hong = DaySo(DocJson.Lay(luu, "_nguon_hong"));
+            if (choNap != null && CungTang(DocTang(luu), dq.Tang))
+            {
+                if (ng != null && ng.Length == 3) { dq.Nguon = ng; dq.NguonThem = DayDiem(DocJson.Lay(luu, "_nguon_them")); }
+                if (hong != null && hong.Length == 3) dq.NguonHong = hong;
+                List<double[]> dg = DayDiem(DocJson.Lay(luu, "_da_giac")); double tv = DocJson.So(DocJson.Lay(luu, "_tang_vung"));
+                if (dg.Count >= 3 && tv >= 0 && tv < dq.Tang.Count) { dq.CachVung = DocJson.Chu(DocJson.Lay(luu, "_cach_vung")); dq.DaGiac = dg; dq.TangVung = (int)tv; }
+            }
+            bool chuaNhan = false;
+            if (Nhan.Count == 0) { Nhan = DocNhan(luu); chuaNhan = Nhan.Count > 0; }
+            object[] vb = DocJson.Mang(DocJson.Lay(luu, "_ve_bom"));
+            if (new List<string>(luu.Keys).Exists(s => s.StartsWith("TL_", StringComparison.Ordinal)) || KNhap.Count + DnNhap.Count + PhuongAn.Count + Nhan.Count > 0 || (vb != null && vb.Length > 0))
+                dq.CanhBao.Add("Đã dùng lại số nhập lần trước của bản vẽ này (tham số, K, DN, đường về bơm, hàng ống, phương án): xem lại trước khi Tính."
+                + (chuaNhan ? " Các layer, block đã nhận bằng tay có tác dụng từ lần quét sau: quét lại một lần nữa." : ""));
+        }
+
+        /// Trang thấy bản vẽ đang mở (ten) không phải bản vẽ của bảng tầng: cất bảng tầng đang nhập, thay bằng bảng của bản vẽ này. true = đã đổi; bao = câu cho người dùng ("" = chưa từng nhập).
+        public static bool DoiBanVe(string ten, out string bao)
+        {
+            bao = "";
+            if (string.IsNullOrEmpty(ten) || CungTen(BanVeTang, ten)) return false;
+            bool chuaBiet = BanVeTang == "" && TangNhap.Count > 0; // bảng tầng nhập bằng lệnh trước khi mở cửa sổ: là của bản vẽ này
+            if (DuLieu != null && CungTen(BanVeTang, BanVe)) LuuNhap();
+            else if (!chuaBiet && TangNhap.Exists(t => t.Khung != null || !double.IsNaN(t.CaoOng))) { Dictionary<string, object> o = choNap ?? Obj(); o["_tang"] = VietTang(TangNhap); GhiNhap(BanVeTang, o); }
+            BanVeTang = ten;
+            Dictionary<string, object> luu = DocNhap(ten);
+            bool cuaPhien = DuLieu != null && CungTen(BanVe, ten);
+            choNap = cuaPhien ? null : luu;
+            if (cuaPhien) TraNhan();
+            if (chuaBiet) return false;
+            List<TangQuet> ds = DocTang(luu);
+            if (ds.Count == 0 && cuaPhien) ds = DocTang(Obj("_tang", ((List<object>)VietTang(DuLieu.Tang)).ToArray()));
+            TangNhap.Clear(); TangNhap.AddRange(ds);
+            if (choNap != null) bao = "Đã nạp lại số nhập lần trước của bản vẽ này: xem lại bảng tầng rồi bấm Quét bản vẽ.";
+            return true;
         }
 
         // ô Nguon = Nhap của danh sách cũ chép sang danh sách mới (cùng mã), trừ ô do bản vẽ quyết định (TL_VUNG)
@@ -179,17 +364,33 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (kq.So == null) { kq.So = new SoTinh(); foreach (string l in kq.Loi) kq.So.ThemKiem("Lỗi chặn — chưa tính được", "sửa số liệu rồi tính lại", l, false, false, ""); }
             kq.So.BanVe = BanVe;
             MoHinh = MoHinhThuyLuc.Tao(Mang, kq, 0);
-            try
-            {
-                PhepChieu pc = PhepChieuSoDo();
-                kq.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, kq, dv, pc, DzTang(pc), 0), 2400, 2400);
-                kq.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
-            }
-            catch (Exception ex) { kq.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
             KetQua = kq;
+            VeAnh();
             CapNhatBangPa();
             PhatDoi();
             return kq;
+        }
+
+        /// Vẽ (lại) ảnh sơ đồ của kết quả đang có theo các ô TL_SD_* (kiểu, góc, tách tầng): đổi kiểu hình không phải tính lại.
+        public static void VeAnh()
+        {
+            if (KetQua == null || KetQua.So == null) return;
+            try
+            {
+                PhepChieu pc = PhepChieuSoDo();
+                KetQua.So.AnhPng = VeGdi.Png(SoDoKg.Dung(Mang, KetQua, DauVao, pc, DzTang(pc), 0), 2400, 2400);
+                KetQua.So.ChuThichAnh = "Sơ đồ không gian (TCVN 7336:2021 B.1.7) — " + TenKieuSoDo() + " (quy ước chọn được, CHƯA CÓ NGUYÊN VĂN về kiểu hình chiếu); tên nút trùng bảng.";
+            }
+            catch (Exception ex) { KetQua.So.GhiChu.Add("Không tạo được ảnh sơ đồ: " + ex.Message); }
+        }
+
+        /// Số liệu vào vừa đổi mà không quét lại: bỏ kết quả cũ, mạng và hình 3D dựng lại theo số mới. false = không có kết quả để bỏ. Không báo DaDoi: người gọi đang giữa lưới nhập.
+        public static bool BoKetQua()
+        {
+            if (KetQua == null) return false;
+            KetQua = null;
+            DungLai();
+            return true;
         }
 
         // bơm / bể người dùng chọn nhỏ hơn kết quả tính ⇒ cảnh báo, không chặn
@@ -308,7 +509,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public static int BoNhap(ICollection<string> handle, bool k, bool dn)
         {
             HashSet<string> hs = new HashSet<string>(handle, StringComparer.Ordinal), bo = new HashSet<string>(StringComparer.Ordinal);
-            if (k) foreach (string h in hs) if (KNhap.Remove(h)) bo.Add(h);
+            if (k) foreach (string h in hs) { kDaGhi.Remove(h); if (KNhap.Remove(h)) bo.Add(h); }
             if (!dn) return bo.Count;
             if (Mang != null) foreach (List<string> truc in Mang.KyHieuDung.Values) if (truc.Exists(h => hs.Contains(h))) hs.UnionWith(truc); // gán một ký hiệu là gán cả trục
             foreach (string kh in new List<string>(DnNhap.Keys))
@@ -349,7 +550,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (DuLieu == null || handle == null || handle.Count == 0) return;
             HashSet<string> hs = new HashSet<string>(handle, StringComparer.Ordinal);
             foreach (DauTho d in DuLieu.Dau)
-                if (hs.Contains(d.Handle) && d.NguonK == "nhap") { d.NguonK = "xdata"; d.KGoc = d.K; d.NguonKGoc = "xdata"; }
+                if (hs.Contains(d.Handle) && d.NguonK == "nhap") { kDaGhi[d.Handle] = d.K; d.NguonK = "xdata"; d.KGoc = d.K; d.NguonKGoc = "xdata"; }
             foreach (string h in hs) KNhap.Remove(h);
             PhatDoi();
         }
@@ -387,15 +588,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Bảng tầng (TangNhap) không còn khớp lần quét (số tầng, khung, gốc) ⇒ phải quét lại. TangNhap rỗng (chưa dùng bảng) ⇒ false.
         public static bool CanQuetLai()
         {
-            if (DuLieu == null || TangNhap.Count == 0) return false;
-            if (DuLieu.Tang.Count != TangNhap.Count) return true;
-            for (int i = 0; i < TangNhap.Count; i++)
-            {
-                TangQuet a = TangNhap[i], b = DuLieu.Tang[i];
-                if (!CungKhung(a.Khung, b.Khung) || Math.Abs(a.GocX - b.GocX) > 1e-6 || Math.Abs(a.GocY - b.GocY) > 1e-6) return true;
-            }
-            return false;
+            return DuLieu != null && TangNhap.Count > 0 && !CungTang(TangNhap, DuLieu.Tang);
         }
+
+        static bool CungTang(List<TangQuet> ds1, List<TangQuet> ds2)
+        {
+            if (ds1.Count != ds2.Count) return false;
+            for (int i = 0; i < ds1.Count; i++)
+            {
+                TangQuet a = ds1[i], b = ds2[i];
+                if (!CungKhung(a.Khung, b.Khung) || Math.Abs(a.GocX - b.GocX) > 1e-6 || Math.Abs(a.GocY - b.GocY) > 1e-6) return false;
+            }
+            return true;
+        }
+
+        /// Tên tầng trong câu: "1" ⇒ "Tầng 1"; "Tầng 1", "Hầm" giữ nguyên.
+        public static string TenTang(string ten) { return ten.Length > 0 && char.IsDigit(ten[0]) ? "Tầng " + ten : ten; }
 
         /// Bảng tầng đủ để quét (dùng chung cho hộp thoại TrangThuyLuc và lệnh TT_KiemBangTang). "" = đủ; i = tầng thiếu (-1 khi đủ).
         public static string ThieuTang(List<TangQuet> ds, out int i)
@@ -403,7 +611,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             for (i = 0; i < ds.Count; i++)
             {
                 TangQuet t = ds[i];
-                string ten = "Tầng \"" + (string.IsNullOrEmpty(t.Ten) ? (i + 1).ToString() : t.Ten) + "\"";
+                string ten = TenTang(string.IsNullOrEmpty(t.Ten) ? (i + 1).ToString() : t.Ten);
                 if (double.IsNaN(t.CaoOng)) return ten + " chưa có cao tim ống so với sàn";
                 if (double.IsNaN(t.CaoSan)) return ten + " chưa có cao độ sàn";
                 if (ds.Count > 1 && t.Khung == null) return ten + " chưa chọn khung: nhiều tầng thì mỗi tầng phải có khung riêng (nút Chọn trên bản vẽ…)";
@@ -456,10 +664,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 t = "PA" + k;
             }
             KetQua.Ten = t;
-            ThamSo nh = ThamSoTl.Tim(DsThamSo, "TL_NHOM");
-            if (nh != null && nh.GiaTri != "") KetQua.Nhom = nh.GiaTri;
+            KetQuaMang p = new KetQuaMang(), k0 = KetQua; // bản sao các số của bảng PHƯƠNG ÁN: một kết quả lưu được nhiều tên, lưu tên sau không sửa dòng trước
+            p.Ten = t; p.Nhom = k0.Nhom; p.N = k0.N; p.Stt = k0.Stt; p.Qct = k0.Qct; p.Qbom = k0.Qbom; p.PB = k0.PB; p.PB_m = k0.PB_m; p.WBe = k0.WBe;
             int i = TimPa(t);
-            if (i >= 0) PhuongAn[i] = KetQua; else PhuongAn.Add(KetQua);
+            if (i >= 0) PhuongAn[i] = p; else PhuongAn.Add(p);
             CapNhatBangPa();
             PhatDoi();
         }

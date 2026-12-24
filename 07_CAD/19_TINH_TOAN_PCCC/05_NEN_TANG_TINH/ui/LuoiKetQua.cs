@@ -24,12 +24,14 @@ namespace TKPCCC.TinhToan
         }
 
         /// Dựng bộ thẻ mới rồi thay cả cụm: bỏ thẻ đang chọn của bộ cũ thì TabControl giành con trỏ, đang gõ ở lưới nhập là đứt. Đang xem thẻ thứ mấy thì vẫn thẻ đó.
-        public void Nap(List<BangKq> bang, List<PhepKiem> kiem)
+        /// dau = bảng đứng trước cả bảng Kiểm tra (cảnh báo của phép tính); null = không có.
+        public void Nap(List<BangKq> bang, List<PhepKiem> kiem, BangKq dau = null)
         {
             TabControl cu = the;
             the = new TabControl();
             the.Dock = DockStyle.Fill;
             luoiNhan.Clear();
+            if (dau != null) NapBang(dau);
             if (kiem != null)
             {
                 int kd = 0, cb = 0;
@@ -42,42 +44,48 @@ namespace TKPCCC.TinhToan
                 }
                 Them(g, "Kiểm tra (" + kiem.Count + (kd > 0 ? ", " + kd + " không đạt" : "") + (cb > 0 ? ", " + cb + " cảnh báo" : "") + ")");
             }
-            if (bang != null)
-                foreach (BangKq b in bang)
-                {
-                    if (b == null) continue;
-                    int nCot = b.Cot != null ? b.Cot.Length : 0;
-                    foreach (string[] h in b.Hang) if (h != null && h.Length > nCot) nCot = h.Length;
-                    string[] cot = new string[Math.Max(1, nCot)];
-                    for (int c = 0; c < cot.Length; c++) cot[c] = b.Cot != null && c < b.Cot.Length ? b.Cot[c] : "";
-                    DataGridView g = Luoi(cot);
-                    for (int i = 0; i < b.Hang.Count; i++)
-                    {
-                        object[] o = new object[cot.Length];
-                        string[] h = b.Hang[i] ?? new string[0];
-                        for (int c = 0; c < o.Length; c++) o[c] = c < h.Length ? h[c] : "";
-                        int r = g.Rows.Add(o);
-                        To(g.Rows[r], i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin);
-                    }
-                    string ten = string.IsNullOrEmpty(b.Ten) ? "Bảng" : b.Ten;
-                    if (LaBangNhan(ten))
-                    {
-                        luoiNhan.Add(g);
-                        g.CellClick += delegate(object s, DataGridViewCellEventArgs e)
-                        {
-                            if (e.RowIndex < 0) return;
-                            string nhan = Convert.ToString(((DataGridView)s).Rows[e.RowIndex].Cells[0].Value);
-                            Action<string> h2 = ChonNhan;
-                            if (h2 != null && !string.IsNullOrEmpty(nhan)) GiaoDien.An(delegate { h2(nhan); });
-                        };
-                    }
-                    Them(g, ten);
-                }
+            if (bang != null) foreach (BangKq b in bang) if (b != null) NapBang(b);
             if (cu.SelectedIndex > 0 && cu.SelectedIndex < the.TabPages.Count) the.SelectedIndex = cu.SelectedIndex;
             the.Visible = the.TabPages.Count > 0;
             Controls.Add(the);
             Controls.Remove(cu);
             cu.Dispose();
+        }
+
+        void NapBang(BangKq b)
+        {
+            int nCot = b.Cot != null ? b.Cot.Length : 0;
+            foreach (string[] h in b.Hang) if (h != null && h.Length > nCot) nCot = h.Length;
+            string[] cot = new string[Math.Max(1, nCot)];
+            for (int c = 0; c < cot.Length; c++) cot[c] = b.Cot != null && c < b.Cot.Length ? b.Cot[c] : "";
+            DataGridView g = Luoi(cot);
+            if (cot.Length == 1) // bảng toàn câu chữ: xuống dòng theo bề rộng khung, không cuộn ngang
+            {
+                g.Columns[0].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+                g.Columns[0].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+                g.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            }
+            for (int i = 0; i < b.Hang.Count; i++)
+            {
+                object[] o = new object[cot.Length];
+                string[] h = b.Hang[i] ?? new string[0];
+                for (int c = 0; c < o.Length; c++) o[c] = c < h.Length ? h[c] : "";
+                int r = g.Rows.Add(o);
+                To(g.Rows[r], i < b.MucHang.Count ? b.MucHang[i] : MucDat.ThongTin);
+            }
+            string ten = string.IsNullOrEmpty(b.Ten) ? "Bảng" : b.Ten;
+            if (LaBangNhan(ten))
+            {
+                luoiNhan.Add(g);
+                g.CellClick += delegate(object s, DataGridViewCellEventArgs e)
+                {
+                    if (e.RowIndex < 0) return;
+                    string nhan = Convert.ToString(((DataGridView)s).Rows[e.RowIndex].Cells[0].Value);
+                    Action<string> h2 = ChonNhan;
+                    if (h2 != null && !string.IsNullOrEmpty(nhan)) GiaoDien.An(delegate { h2(nhan); });
+                };
+            }
+            Them(g, ten);
         }
 
         static bool LaBangNhan(string ten)
