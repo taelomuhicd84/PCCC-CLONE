@@ -111,6 +111,7 @@ namespace TKPCCC.ThuTinh
                         case "K": CaK(); break;
                         case "KM": CaK(); CaKm(); break;
                         case "ND": CaNd(); break;
+                        case "NDB": CaNdb(); break;
                         case "AQ": CaAcQuy(); break;
                         case "AQM": CaAcQuyMet(); break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -476,6 +477,38 @@ namespace TKPCCC.ThuTinh
             DatTam(ct.ObjectId, 0, 0, 300000, 300000, 1, 0);
         }
 
+        // NDB = mọi ống trên một layer không ghi cỡ, khung là cả bản vẽ. Nhánh y = 0: ký hiệu lệch một phía (hộp hình lệch điểm chèn 1,15 m), chèn xoay, lật; y = 3000: block tên lạ hình cách điểm chèn
+        // hàng trăm mét, kèm vòng bảo vệ R 2,1 m, có nhãn họng nước đặt cạnh; y = 6000: đầu phun theo tên; y = 9000: block của người dùng mang MA_VT, hình ở xa điểm chèn.
+        // Ống chính ghi DN100 bằng MLeader, DN65 bằng Leader mà chữ nằm sát nhánh y = 6000.
+        // Bảng chú thích ở x = 60000 cũng nằm trong khung, chỉ một dòng nói về tủ, dòng kia là van: block mẫu ZZ_TUB phải thành tủ
+        void CaNdb()
+        {
+            const double X = 500000, Y = 80000;
+            ObjectId[] dau = {
+                KhoiVe("DAU PHUN NGANG", new Circle(Point3d.Origin, Vector3d.ZAxis, 100), new Line(Point3d.Origin, new Point3d(300, 2400, 0)), new Line(Point3d.Origin, new Point3d(-300, 2400, 0))),
+                KhoiVe("ZZ_VONG", new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 150), new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 2100)),
+                KhoiVe("SPRINKLER X", new Circle(Point3d.Origin, Vector3d.ZAxis, 150)),
+                KhoiVe("ZZ_MA", new Circle(new Point3d(X, Y, 0), Vector3d.ZAxis, 200)) };
+            Net("ONG", 1, false, 0, -6000, 0, 9000);
+            for (int i = 0; i < 4; i++)
+            {
+                bool xa = i % 2 == 1; Net("ONG", 1, false, 0, 3000 * i, 9000, 3000 * i); ChuM("DN32", 7000, 3000 * i + 400);
+                for (int k = 1; k <= 3; k++)
+                {
+                    BlockReference b = DatTam(dau[i], xa ? X : 0, xa ? Y : 0, 3000 * k, 3000 * i, k == 2 ? -1 : 1, k == 3 ? Math.PI : 0);
+                    if (i < 3) continue;
+                    AttributeReference a = new AttributeReference(b.Position, "SPR_DAU_UP", "MA_VT", db.Textstyle); a.Height = 100; b.AttributeCollection.AppendAttribute(a); tr.AddNewlyCreatedDBObject(a, true);
+                }
+            }
+            ChuM("HỌNG NƯỚC CHỮA CHÁY VÁCH TƯỜNG", 4000, 3125);
+            DatTam(KhoiVe("ZZ_TUB", new Line(new Point3d(-300, -100, 0), new Point3d(300, 100, 0))), 0, 0, 60000, 30000, 1, 0); ChuM("TỦ CHỮA CHÁY VÁCH TƯỜNG", 61000, 30125);
+            DatTam(KhoiVe("ZZ_CHAN", new Line(new Point3d(-200, -100, 0), new Point3d(200, 100, 0))), 0, 0, 60000, 28500, 1, 0); ChuM("VAN CHẶN", 61000, 28625);
+            ChuM("DN65", 3000, 6650); MuiVe(0, 7500, 2950, 6525);
+            MLeader ml = new MLeader(); ml.SetDatabaseDefaults(db); ml.ContentType = ContentType.MTextContent;
+            MText mt = new MText(); mt.SetDatabaseDefaults(db); mt.TextHeight = 250; mt.Contents = "DN100"; mt.Location = new Point3d(-4000, -4000, 0); ml.MText = mt;
+            int dong = ml.AddLeaderLine(new Point3d(-4000, -4000, 0)); ml.AddFirstVertex(dong, new Point3d(0, -3000, 0)); ml.Layer = "0"; Them(ml);
+        }
+
         void ChuM(string t, double x, double y) { MText m = new MText(); m.Location = new Point3d(x, y, 0); m.TextHeight = 250; m.Contents = t; m.Layer = "0"; Them(m); }
         void MuiVe(double x, double y, double x2, double y2)
         {
@@ -500,10 +533,10 @@ namespace TKPCCC.ThuTinh
         }
 
         // chèn sao cho điểm (gx, gy) của định nghĩa rơi đúng (x, y); tl < 0 = lật theo trục x
-        void DatTam(ObjectId khoi, double gx, double gy, double x, double y, double tl, double goc)
+        BlockReference DatTam(ObjectId khoi, double gx, double gy, double x, double y, double tl, double goc)
         {
             BlockReference b = new BlockReference(Point3d.Origin, khoi); b.ScaleFactors = new Scale3d(tl, Math.Abs(tl), Math.Abs(tl)); b.Rotation = goc; b.Layer = "0";
-            Point3d t = new Point3d(gx, gy, 0).TransformBy(b.BlockTransform); b.Position = new Point3d(x - t.X, y - t.Y, 0); Them(b);
+            Point3d t = new Point3d(gx, gy, 0).TransformBy(b.BlockTransform); b.Position = new Point3d(x - t.X, y - t.Y, 0); Them(b); return b;
         }
 
         static void InNhanDang(Editor ed)

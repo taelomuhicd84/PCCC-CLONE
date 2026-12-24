@@ -13,7 +13,7 @@ $T = Join-Path $env:TEMP ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Sub
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n', 'b,c,d,nd,ndb,p', 'k,khac,aqm' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -341,6 +341,19 @@ if ($q.Count -eq 2 -and $n.Count -eq 14) {
   Kiem ($n[6] -match 'K:ZZ_DAU=dau_len\*' -and $n[6] -match 'M:0\|240=ong\*' -and $n[6] -match 'K:ZZ_TU=tu\*') "ND danh sach kieu da nhan" $n[6]
   Kiem ((Truong $q[1] 'dau') -eq '0' -and $n[13] -match 'K:ZZ_DAU=khong!') "ND nguoi dung bo block ZZ_DAU roi quet lai: 0 dau" "$($q[1]); $($n[13])"
 } else { Kiem $false "ND" "co $($q.Count) dong QUET, $($n.Count) dong ND (mong 2, 14)" }
+}
+
+# ===== Lan 11b: NDB nhan tren mat bang khong phai bang chu thich (ND-2), vong bao ve (ND-6), nhan DN co mui chi (ND-7), diem dat block (ND-11) =====
+if (Can 'ndb') {
+$d16 = Chay 'ndb' (@('THU_TT_DUNG', 'NDB', 'PCCC_TT_THUYLUC') + $moi1 + @('') + @('THU_TT_DUNG', 'NDIN'))
+$q = Dong $d16 'QUET'; $n = DongThu $d16 'ND'
+if ($q.Count -eq 1 -and $n.Count -eq 7) {
+  $vt = @(); foreach ($y in 0, 3, 6, 9) { foreach ($x in 3, 6, 9) { $vt += "$x.000,$y.000,$(if ($y -eq 9) { 1 } else { 0 })" } }
+  Kiem ((Truong $q[0] 'dau') -eq '12' -and (Truong $q[0] 'hong') -eq '1' -and (Truong $q[0] 'dau_le') -eq '0') "NDB QUET 12 dau, 1 tu, 0 dau le" $q[0]
+  Kiem ((($n[0] -replace '^.*dau=').Split(';') | Sort-Object) -join ';' -eq (($vt | Sort-Object) -join ';')) "NDB dau phun dung cho: ky hieu lech lay diem chen, block MA_VT va block co vong bao ve lay tam hinh" $n[0]
+  Kiem ($n[1] -match 'tu=60\.000,30\.000$') "NDB bang chu thich trong khung, mot dong tu + mot dong van: block mau la tu; nhan hong nuoc canh ZZ_VONG thi khong" $n[1]
+  Kiem ($n[3] -match 'DN100@0\.0,-3\.0,NaN' -and $n[3] -match 'DN65@0\.0,7\.5,NaN' -and [regex]::Matches($n[3], 'DN(100|65)@').Count -eq 2 -and [regex]::Matches($n[3], 'DN32@').Count -eq 4) "NDB nhan DN co mui chi (MLeader, Leader) nam o dau mui, chu khong mui giu cho" $n[3]
+} else { Kiem $false "NDB" "co $($q.Count) dong QUET, $($n.Count) dong ND (mong 1, 7)" }
 }
 
 # ===== Lan 12: PCCC_TT_SODOBOM - ve, ve lai thay ban cu, quet lai khong nhan net so do la ong; chua co phien: bao va khong ve =====
