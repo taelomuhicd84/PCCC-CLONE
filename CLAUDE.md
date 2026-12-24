@@ -42,6 +42,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Khối lượng, báo giá, tab Khảo sát web | `tkpccc-bao-gia` | |
 | Hướng dẫn thiết kế B0–B7 | `tkpccc-huong-dan` | |
 | Plugin AutoCAD: build, kiểm thử, thêm lệnh và thao tác spec | `tkpccc-cad-console` (ở `07_CAD/.claude/skills/`) | |
+| Block động AutoCAD tạo bằng kịch bản (thư viện ống gió `07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO`) | `tkpccc-block-dong` (ở `07_CAD/.claude/skills/`) | |
 | Vẽ CAD tự động qua MCP CAD (`cad_tt`, `cad_chay`, spec ngắn) | `tkpccc-ve-cad` (ở `07_CAD/.claude/skills/`) | |
 | Báo cháy trên CAD, một chỗ duy nhất: nhận vùng gian phòng, rải đầu báo, chuông nút đèn, dây zone, sơ đồ; sửa mã nhận vùng | `tkpccc-bao-chay` (ở `07_CAD/.claude/skills/`) | |
 | Plugin AutoCAD tính toán PCCC (`07_CAD/19_TINH_TOAN_PCCC`: thủy lực + sơ đồ không gian, phép tính 06–18) | `tkpccc-tinh-toan-pccc` (ở `07_CAD/.claude/skills/`) | |

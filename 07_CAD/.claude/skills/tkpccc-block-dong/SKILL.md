@@ -10,7 +10,7 @@ description: Tạo hoặc sửa BLOCK ĐỘNG của AutoCAD bằng kịch bản 
 ## Chạy
 1. Không có `acad.exe` nào đang mở. Chạy nền `scripts/mo_acad.ps1 -Phut 15` (giữ khoá `Global\TKPCCC_ACAD`, mở một AutoCAD chạy vòng chờ `may_chu.lsp`, quá giờ thì tắt đúng PID mình mở).
    Sẵn sàng khi `C:\TKPCCC_THU\hk2\bd\kq.txt` có dòng `SANSANG`. Thư mục này phải nằm trong TRUSTEDPATHS (máy ADMIN đã có `C:\TKPCCC_THU\...`); không đổi SECURELOAD.
-2. Giao việc: `scripts/viec.ps1 -F <file.lsp>`; trong LISP gọi `(mc-ghi "...")` để in ra `kq.txt`. Lời nhắc của từng lệnh nằm trong log mới nhất ở `bd\log`.
+2. Giao việc: `scripts/viec.ps1 -F <file.lsp>`; trong LISP gọi `(mc-ghi "...")` để in ra file kết quả đó. Lời nhắc của từng lệnh nằm trong log mới nhất ở `bd\log`.
 3. Sinh lại thư viện ống gió: file việc hai dòng `(load ".../02_ONG_GIO/nguon/tao_ong_gio.lsp")`, `(mc-ghi (vl-princ-to-string (tao-ong-gio "C:/.../ONG_GIO.dwg")))`; đúng thì in `TAO XONG`, khoảng 20 giây.
 4. Xong: `scripts/dong_acad.ps1` (đóng êm qua COM; kịch bản khởi động không tự chạy tiếp `QUIT` sau `SAVEAS`).
 

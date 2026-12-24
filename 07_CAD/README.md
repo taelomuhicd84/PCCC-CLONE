@@ -12,7 +12,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 07_CAD/
 ├─ CLAUDE.md · README.md · .mcp.json · .claude/   file công cụ bắt buộc ở gốc: luật riêng, bản đồ này, MCP "cad", agent + skill CAD
 │     .claude/agents/  cad-thiet-ke (lập spec) · cad-ve (chạy spec) · cad-kiem (soát bản vẽ) · cad-lap-trinh (sửa plugin) · cad-review (review mỗi mốc); bảng việc ở CLAUDE.md
-│     .claude/skills/  tkpccc-ve-cad (vẽ qua MCP; scripts/pdf_ti_le.py, scripts/chay_spec.ps1) · tkpccc-cad-console (build, kiểm thử, in PNG; scripts/hinh_tu_pdf.py)
+│     .claude/skills/  tkpccc-ve-cad (vẽ qua MCP; scripts/pdf_ti_le.py, scripts/chay_spec.ps1) · tkpccc-cad-console (build, kiểm thử, in PNG; scripts/hinh_tu_pdf.py) · tkpccc-block-dong (tạo block động bằng kịch bản)
 ├─ build.bat · cai_dat.bat   build mọi DLL + exe, chép dữ liệu vào bundle · liên kết 3 bundle vào %APPDATA%\Autodesk\ApplicationPlugins (`/lai` build tự gọi, `/go` gỡ)
 ├─ TKPCCC.bundle/ · TKPCCC_BotChat.bundle/ · TKPCCC_YouTube.bundle/   gói AutoCAD tự nạp + kết quả build (giữ ở gốc: liên kết AutoCAD và Hub trỏ tới đây)
 │
@@ -44,7 +44,8 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 14_HUB/               Hub.cs -> 16_HUB_CAI_DAT/TKPCCC.Hub.exe (cài mọi thứ: Nền tảng · MCP cad · Bot chat · YouTube; nút "Cài tất cả còn thiếu")
 ├─ 15_THU_VIEN_BLOCK/    DÙNG CHUNG, menu Kiến trúc · Xây dựng · PCCC. Phần chung: cad/ Block.cs (PCCC_THEMBLOCK, ảnh xem trước) · ui/ BangBlock.cs (PCCC_BLOCK, 3 tab)
 │  └─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block báo cháy)
-│                        (sau này 02_KIEN_TRUC/, 03_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
+│                        (sau này 03_KIEN_TRUC/, 04_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
+│  └─ 02_ONG_GIO/        block động ống gió hút khói: ONG_GIO.dwg (9 block HK_*, mẫu chỉ đọc) · nguon/tao_ong_gio.lsp (sinh lại, skill tkpccc-block-dong); block của người dùng nằm cạnh, không commit
 └─ 19_TINH_TOAN_PCCC/    DỰ ÁN CON tính toán PCCC (người dùng giao 01/12): luật riêng CLAUDE.md, tiến độ + nhật ký riêng 00_QUAN_LY_DU_AN/; 05 khung chung, 06–18 mỗi số một phép tính (bảng ở 19_TINH_TOAN_PCCC/README.md)
 ```
 Hạng mục tính năng ↔ trang palette: Quy trình vẽ = 06–08 + `09_PCCC/01` · Báo cháy = `09_PCCC/01` + `02` · Chữa cháy = `09_PCCC/03` · Thống kê = `09_PCCC/05` · Tính PCCC = 19 · Thư viện = 15 · Tiện ích = 10 · Lệnh, Cài đặt = 05.
