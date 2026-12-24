@@ -167,6 +167,7 @@ public class Thu13_Tuyen
         k.Dung("HK-DX gõ 1 miệng thì chỉ 1 miệng, giữa phòng", mot != null && mot.Mieng.Count == 1 && Math.Abs(mot.Mieng[0].X - 20) < 0.3);
         Mot(k, "quat_tren_truc", 12, 6, 0, Vung("P", 4, Hcn(0, 0, 30, 12)));
         Mot(k, "hep_0,7", 11, 0.35, 0, Vung("KHE", 1, Hcn(0, 0, 10, 0.7)));
+        NhanhHep(k);
         NgauNhien(k);
 
         List<string> loi = new List<string>();
@@ -177,6 +178,28 @@ public class Thu13_Tuyen
         k.Dung("HK-DX lưới gần trần 160.000 ô", Mot(k, "lon_96x96", 97, 48, 6, lon) != null);
         Console.WriteLine("      hai lượt đề xuất lưới lớn: " + dongHo.ElapsedMilliseconds + " ms");
         k.Dung("HK-DX lưới lớn dưới 3 giây một lượt", dongHo.ElapsedMilliseconds < 6000);
+    }
+
+    /// Hành lang gấp khúc, vòng kín rộng 1,5 tới 3 m: không chỗ nào xa miệng quá 15 m (đường chim bay), số miệng đủ theo QCVN 06 D.6.
+    static void NhanhHep(ThuKiem k)
+    {
+        foreach (double w in new double[] { 1.5, 2, 3 })
+        {
+            Phu(k, "hl_L_" + w, 42, w / 2, w, D(0, 0, 40, 0, 40, w, w, w, w, 30, 0, 30));
+            Phu(k, "hl_T_" + w, 20, -2, w, D(0, 0, 40, 0, 40, w, 20 + w / 2, w, 20 + w / 2, 25, 20 - w / 2, 25, 20 - w / 2, w, 0, w));
+            Phu(k, "hl_U_" + w, -2, 1, w, D(0, 0, 40, 0, 40, 25, 40 - w, 25, 40 - w, w, w, w, w, 25, 0, 25));
+            Phu(k, "hl_vong_" + w, 42, 12, w, Hcn(0, 0, 40, 25), Hcn(w, w, 40 - 2 * w, 25 - 2 * w));
+        }
+    }
+    static void Phu(ThuKiem k, string ten, double qx, double qy, double w, List<double[]> bien, params List<double[]>[] lo)
+    {
+        VungHk v = Vung("HÀNH LANG", 1, bien, lo); ThamSo loai = Hk.Tim(v.Ts, "HK_VLOAI"); loai.GiaTri = Hk.LOAI_VUNG[Hk.LOAI_CONG_CONG];
+        ThoHk t = Mot(k, ten, qx, qy, 12, v);
+        if (t == null) return;
+        double xa = 0;
+        for (double x = 0.25; x < 40; x += 0.5) for (double y = 0.25; y < 30; y += 0.5) if (DungTuyenHk.TrongVung(v, x, y)) xa = Math.Max(xa, t.Mieng.Min(m => Math.Sqrt((m.X - x) * (m.X - x) + (m.Y - y) * (m.Y - y))));
+        double dai = v.A / w; int can = (int)Math.Ceiling(dai / (lo.Length > 0 ? 20 : 30) - 1e-6);
+        k.Dung("HK-DX " + ten + ": phủ hết, từ " + can + " miệng", xa <= 15 && t.Mieng.Count >= can, "xa nhất " + xa.ToString("0.0") + " m, " + t.Mieng.Count + " miệng");
     }
 
     /// 40 phòng ngẫu nhiên (hạt cố định): cắt góc, có lõi, xoay, quạt đặt bất kỳ; phải luôn dựng được cây vuông góc đủ miệng.

@@ -91,6 +91,12 @@
    "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:111",
    "nguyen_van": "D.6 Cửa thu khói của các giếng hút khói để hút khói từ các hành lang phải đặt ở dưới trần của hành lang và không được thấp hơn dạ cửa (cạnh trên của lỗ cửa đi) của lối ra thoát nạn. Cho phép đặt các cửa thu khói trên các ống nhánh dẫn vào giếng hút khói. Chiều dài hành lang cần lắp một cửa thu khói như sau: − Không lớn hơn 45 m nếu là hành lang thẳng; − Không lớn hơn 30 m nếu là hành lang gấp khúc; − Không lớn hơn 20 m nếu là hành lang dạng vòng khép kín."
   },
+  "hl_mieng_vong": {
+   "gia_tri": 20,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:111",
+   "nguyen_van": "D.6 Cửa thu khói của các giếng hút khói để hút khói từ các hành lang phải đặt ở dưới trần của hành lang và không được thấp hơn dạ cửa (cạnh trên của lỗ cửa đi) của lối ra thoát nạn. Cho phép đặt các cửa thu khói trên các ống nhánh dẫn vào giếng hút khói. Chiều dài hành lang cần lắp một cửa thu khói như sau: − Không lớn hơn 45 m nếu là hành lang thẳng; − Không lớn hơn 30 m nếu là hành lang gấp khúc; − Không lớn hơn 20 m nếu là hành lang dạng vòng khép kín."
+  },
   "gamma_long_khi": {
    "gia_tri": 4,
    "don_vi": "N/m³",

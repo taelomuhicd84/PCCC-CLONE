@@ -214,7 +214,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                                     Dai(d, i, h, r, out tu, out den);
                                     int len = tong[i + (den - h) * bv] - tong[i], xuong = tong[i - bv] - tong[i - (h - tu + 1) * bv];
                                     diem += len + xuong - 0.5 * Math.Abs(len - xuong) + tong[i] - tong[i - bv];
-                                    if (Math.Min(h - t0, t1 - h) + 0.5 < Math.Min(TUONG / o, 0.4 * (t1 - t0 + 1)) - 1e-9) diem -= 2 * (t1 - t0 + 1);
+                                    if (Math.Min(h - t0, t1 - h) + 0.5 < Math.Min(TUONG / o, 0.4 * (t1 - t0 + 1)) - 1e-9) diem -= 2 * Math.Min(t1 - t0 + 1, 2 * r); // chỗ hai nhánh giao nhau dây dài bằng cả nhánh kia
                                 }
                                 if (p == a) continue;
                                 if (thangHang[d].Contains(h)) diem *= THANG_HANG;
@@ -262,8 +262,9 @@ namespace TKPCCC.TinhToan.HutKhoi
                 int so = Math.Max(vg.SoMieng, truc.Count);
                 if (vg.HanhLang())
                 {
-                    so = Math.Max(so, (int)Math.Ceiling(truc.Sum(t => t.B - t.A + 1) * o / So(truc.Count > 1 ? "hl_mieng_gap" : "hl_mieng_thang") - 1e-6));
-                    if (truc.Exists(t => (t.B - t.A + 1) * o > So("hl_doan_max"))) LuuY.Add(vg.Ten() + ": QCVN 06 D.4 a: chia hành lang thành đoạn không quá " + SoVn.VietGon(So("hl_doan_max"), 0) + " m");
+                    string khoa; double dai = DungTuyenHk.DaiHanhLang(vg, out khoa);
+                    so = Math.Max(so, (int)Math.Ceiling(dai / So(khoa) - 1e-6));
+                    if (dai > So("hl_doan_max") + 1e-6) LuuY.Add(vg.Ten() + ": QCVN 06 D.4 a: chia hành lang thành đoạn không quá " + SoVn.VietGon(So("hl_doan_max"), 0) + " m");
                 }
                 if (so > vg.SoMieng && !Hk.Tam(vg.Ts, "HK_VN")) LuuY.Add(vg.Ten() + ": đặt " + so + " miệng, nhiều hơn " + vg.SoMieng + " miệng đã gõ, để phủ hết vùng");
                 for (int i = truc.Count; i < so; i++) truc.OrderByDescending(t => (double)t.Tong / t.SoMieng).First().SoMieng++;

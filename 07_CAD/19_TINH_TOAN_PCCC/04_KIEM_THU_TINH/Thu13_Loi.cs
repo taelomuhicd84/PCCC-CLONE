@@ -19,6 +19,9 @@ public class Thu13_Loi
         CayMau(k);
         TinhChat(k);
         KiemVaLoi(k);
+        XaDaiNhat(k);
+        KiemHanhLang(k);
+        DocCo(k);
     }
 
     // ---- dựng số liệu ----
@@ -330,5 +333,67 @@ public class Thu13_Loi
         kq = Ham(2000, "HK_R", "0", "HK_NVAN", "0", "HK_NCX", "0", "HK_DPL", "50"); CotApHk.Tinh(kq);
         k.Dung("HK-DONG bỏ dòng 0 cái, co vát khi r/W = 0, louver cuối", Dong(kq, "Van chặn lửa") == null && Dong(kq, "Co vát 90° đứng") == null && Dong(kq, "Co vát 90° (nút 2 và 3)") != null
             && kq.Dong[kq.Dong.Count - 1].Ten == "Louver, tiêu âm" && kq.Dong[kq.Dong.Count - 1].U == 50);
+    }
+
+    // gõ lại đúng số ống xả dài nhất đã in thì vẫn đủ cột áp, dài thêm 0,2 m thì thiếu
+    static void GoLaiXa(ThuKiem k, string ca, Func<KqHk> tao, string h)
+    {
+        KqHk kq = tao(); Dat(kq.Ts, "HK_H", h); CotApHk.Tinh(kq);
+        string dai = kq.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten.StartsWith("Ống xả dài nhất", StringComparison.Ordinal); }).KetQua;
+        kq = tao(); Dat(kq.Ts, "HK_H", h, "HK_LX", dai); CotApHk.Tinh(kq);
+        MucLa(k, ca + ": gõ lại " + dai + " m vẫn đạt, H cần " + SoVn.Viet(kq.HCan, 3), kq, "Cột áp quạt", MucDat.Dat);
+        kq = tao(); Dat(kq.Ts, "HK_H", h, "HK_LX", SoVn.Viet(SoVn.DocSoNhap(dai) + 0.2, 1)); CotApHk.Tinh(kq);
+        MucLa(k, ca + ": dài thêm 0,2 m thì thiếu", kq, "Cột áp quạt", MucDat.KhongDat);
+    }
+    // vùng 0 ở xa, 3.000 m³/h, thắng lúc đầu; vùng 1 sát quạt, 6.000 m³/h: ống xả dài thêm thì vượt lên
+    static KqHk HaiKichBan()
+    {
+        KqHk kq = Cay(Kq(), 6000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 0), N(12, 0, 1, 1), N(10, 60, 1, 1) });
+        Muc(kq.Ts, "HK_GOP", 1);
+        kq.Vung.Add(Vung(100, 0)); kq.Vung.Add(Vung(100, 0));
+        kq.Vung[0].Q = 3000; kq.Vung[1].Q = 6000; kq.QTinh = 6000;
+        kq.Tuyen.Mieng[0].Vung = 1; kq.Tuyen.Mieng[1].Vung = 0;
+        return kq;
+    }
+    static void XaDaiNhat(ThuKiem k)
+    {
+        KqHk kq = HaiKichBan(); CotApHk.Tinh(kq);
+        k.Dung("HK-XA hai kịch bản: vùng xa thắng lúc đầu", kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; }).Q == 3000, kq.HCan + "");
+        GoLaiXa(k, "HK-XA lớn nhất hai vùng", HaiKichBan, SoVn.Viet(Math.Ceiling(kq.HCan / 50) * 50 + 300, 0));
+        foreach (string h in new string[] { "650", "700", "710", "900" }) GoLaiXa(k, "HK-XA cây tê, H " + h, Te, h);
+    }
+
+    static List<double[]> Diem(params double[] xy) { List<double[]> d = new List<double[]>(); for (int i = 0; i < xy.Length; i += 2) d.Add(new double[] { xy[i], xy[i + 1] }); return d; }
+    static void HanhLang(ThuKiem k, string ca, double a, List<double[]> bien, List<double[]> lo, int soMieng, string giaTri, string dieuKien, MucDat mieng, MucDat doan)
+    {
+        VungHk v = Vung(a, 4); v.Bien = bien; if (lo != null) v.Lo.Add(lo);
+        double[][] nut = new double[soMieng + 1][];
+        for (int i = 0; i <= soMieng; i++) nut[i] = N(5 * i, 0, i - 1, i == 0 ? 0 : 1);
+        KqHk kq = Cay(Kq("HK_H", "9000"), 2000, nut);
+        kq.Vung.Add(v); v.Q = kq.QTinh = 2000;
+        foreach (MiengHk m in kq.Tuyen.Mieng) m.Vung = 0;
+        CotApHk.Tinh(kq);
+        MucLa(k, "K7 " + ca + ": chiều dài một miệng", kq, "Chiều dài hành lang một miệng hút", mieng);
+        MucLa(k, "K7 " + ca + ": đoạn 60 m", kq, "Chiều dài đoạn hành lang", doan);
+        PhepKiem p = Phep(kq, "Chiều dài hành lang một miệng hút");
+        k.Dung("K7 " + ca + ": số in, căn cứ, không còn D.7", p != null && p.GiaTri == giaTri && p.DieuKien.Contains(dieuKien) && p.CanCu.EndsWith("D.6", StringComparison.Ordinal) && Phep(kq, "Diện tích một miệng") == null, p == null ? "" : p.GiaTri + " / " + p.DieuKien);
+    }
+    static void KiemHanhLang(ThuKiem k)
+    {
+        List<double[]> t100 = Diem(0, 0, 100, 0, 100, 1.5, 0, 1.5);
+        HanhLang(k, "thẳng 100 m, 1 miệng", 150, t100, null, 1, "100 m", "45 m", MucDat.CanhBao, MucDat.CanhBao);
+        HanhLang(k, "thẳng 100 m, 3 miệng", 150, t100, null, 3, "33,3 m", "45 m", MucDat.Dat, MucDat.CanhBao);
+        HanhLang(k, "thẳng 40 m, tường có đỉnh thừa và hốc cửa 0,2 m", 60.2, Diem(0, 0, 20, 0, 20, -0.2, 21, -0.2, 21, 0, 40, 0, 40, 1.5, 13, 1.5, 0, 1.5), null, 1, "40,2 m", "45 m", MucDat.Dat, MucDat.Dat);
+        List<double[]> l48 = Diem(0, 0, 30, 0, 30, 2, 2, 2, 2, 20, 0, 20);
+        HanhLang(k, "chữ L 48 m, 1 miệng", 96, l48, null, 1, "48 m", "30 m", MucDat.CanhBao, MucDat.Dat);
+        HanhLang(k, "chữ L 48 m, 2 miệng", 96, l48, null, 2, "24 m", "30 m", MucDat.Dat, MucDat.Dat);
+        HanhLang(k, "vòng kín 56 m, 2 miệng", 112, Diem(0, 0, 20, 0, 20, 12, 0, 12), Diem(2, 2, 18, 2, 18, 10, 2, 10), 2, "28 m", "20 m", MucDat.CanhBao, MucDat.Dat);
+    }
+
+    static void DocCo(ThuKiem k)
+    {
+        object[][] o = { new object[] { "1.200x500", 1200, 500 }, new object[] { "1,200x500 EI30", 1200, 500 }, new object[] { "500x1.000", 500, 1000 }, new object[] { "400x200 EI45", 400, 200 },
+            new object[] { "EI 30 600x300", 600, 300 }, new object[] { "EI30,600x300", 600, 300 }, new object[] { "2 600x300", 600, 300 } };
+        foreach (object[] a in o) { int r, c; k.Dung("HK-DOCCO " + a[0], Hk.DocCo((string)a[0], out r, out c) && r == (int)a[1] && c == (int)a[2], Hk.VietCo(r, c)); }
     }
 }

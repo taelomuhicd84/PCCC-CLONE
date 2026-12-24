@@ -9,7 +9,7 @@ namespace TKPCCC.TinhToan.HutKhoi
     public static class DungTuyenHk
     {
         // Dung sai, m (quy ước của plugin)
-        const double NGAN = 0.02, GOP = 0.05, HO = 0.20, SAT_NUT = 0.15, XA = 1.0, DUOI = 0.30, NGOAI_RANH = 0.5;
+        const double NGAN = 0.02, GOP = 0.05, HO = 0.20, SAT_NUT = 0.15, XA = 1.0, DUOI = 0.30, NGOAI_RANH = 0.5, HOC = 0.3;
         const double THANG = 5, LECH_NHAN = 10; // độ
         const int MAX_DOAN = 400, MAX_MIENG = 200;
 
@@ -310,6 +310,23 @@ namespace TKPCCC.TinhToan.HutKhoi
             double dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
             t = l2 < 1e-18 ? 0 : Math.Max(0, Math.Min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
             return Cach(x, y, a[0] + t * dx, a[1] + t * dy);
+        }
+        /// Chiều dài tim hành lang rộng đều: dải dài L, rộng w có nửa chu vi L + w, diện tích L·w; vòng kín thì nửa chu vi (kể lỗ) = L. khoa = trị số QCVN 06 D.6 theo hình hành lang.
+        internal static double DaiHanhLang(VungHk v, out string khoa)
+        {
+            double s = 0, canh = 0;
+            foreach (List<double[]> r in new List<List<double[]>>(v.Lo) { v.Bien })
+                for (int i = 0, j = r.Count - 1; i < r.Count; j = i++) s += Cach(r[i][0], r[i][1], r[j][0], r[j][1]) / 2;
+            for (int i = 0, j = v.Bien.Count - 1; i < v.Bien.Count; j = i++)    // cạnh dài nhất, kể cả tường bị chẻ bởi đỉnh thừa, hốc cửa
+            {
+                double[] a = v.Bien[j], b = v.Bien[i]; double l = Cach(a[0], a[1], b[0], b[1]);
+                if (l < NGAN) continue;
+                List<double> doc = v.Bien.Where(p => Math.Abs(Phia(a, b, p)) <= HOC * l).Select(p => ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / l).ToList();
+                canh = Math.Max(canh, doc.Max() - doc.Min());
+            }
+            double dai = v.Lo.Count > 0 ? s : (s + Math.Sqrt(Math.Max(0, s * s - 4 * v.A))) / 2;
+            khoa = v.Lo.Count > 0 ? "hl_mieng_vong" : canh >= 0.9 * dai ? "hl_mieng_thang" : "hl_mieng_gap";
+            return dai;
         }
         internal static bool TrongDaGiac(List<double[]> d, double x, double y)
         {

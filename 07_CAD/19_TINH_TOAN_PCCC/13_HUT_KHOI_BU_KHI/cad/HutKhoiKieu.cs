@@ -116,6 +116,8 @@ namespace TKPCCC.TinhToan.HutKhoi
         public TuyenHk Tuyen;                                           // null = chưa có tuyến
         public List<DongCotAp> Dong;                                    // null = chưa có bảng cột áp
         public double AnToan, Tong, HCan = double.NaN, HChon = double.NaN, XaMax = double.NaN, Kw = double.NaN;
+        /// Ống xả dài nhất để in, làm tròn xuống 0,1 m: gõ lại đúng số này vẫn đủ cột áp.
+        public double XaIn() { return Math.Floor(XaMax * 10 + 1e-9) / 10; }
         public int SoTam() { return Dong == null ? 0 : Dong.FindAll(delegate(DongCotAp d) { return d.Tam; }).Count; }
     }
 
@@ -139,11 +141,12 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static bool Tam(List<ThamSo> ds, string ma) { ThamSo t = Tim(ds, ma); return t != null && t.Nguon != NguonSo.Nhap; }
 
         static readonly Regex CO = new Regex(@"(?<!\d)(\d{3,4})\s*[xX×*]\s*(\d{3,4})(?!\d)");
+        static readonly Regex NGHIN = new Regex(@"(?<=(?<!\d)\d)[.,](?=\d{3}(?!\d))");    // dấu nghìn: "1.200x500"
         /// "400x200 EI45" ⇒ 400, 200 (rộng trước, cao sau; mỗi cạnh 100 tới 5000 mm). Không phải cỡ ⇒ false.
         public static bool DocCo(string s, out int rong, out int cao)
         {
             rong = cao = 0;
-            Match m = CO.Match(s ?? "");
+            Match m = CO.Match(NGHIN.Replace(s ?? "", ""));
             if (!m.Success) return false;
             int r = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), c = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
             if (r < 100 || c < 100 || r > 5000 || c > 5000) return false;

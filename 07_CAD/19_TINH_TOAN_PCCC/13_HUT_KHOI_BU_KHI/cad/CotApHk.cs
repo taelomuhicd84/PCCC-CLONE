@@ -14,7 +14,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         const string MAU = "bảng mẫu cột áp quạt", QU = "quy ước plugin", TAM = "TẠM TÍNH, chờ catalogue", NHAP = "theo số nhập";
 
         /// Một cách đi từ miệng hút về quạt trong một kịch bản bật vùng.
-        internal class UngVien { public double[] QMieng, Q; public int Nut, Mieng; public double Tong, Dai; }
+        internal class UngVien { public double[] QMieng, Q; public int Nut, Mieng; public double Tong, Dai; public DongCotAp Xa; }
 
         static double So(KqHk kq, string ma) { return Hk.So(kq.Ts, ma); }
         static int Nguyen(KqHk kq, string ma) { return (int)Math.Round(So(kq, ma)); }
@@ -43,12 +43,15 @@ namespace TKPCCC.TinhToan.HutKhoi
             kq.HCan = kq.Tong;
             double hGo = So(kq, "HK_H");
             kq.HChon = double.IsNaN(hGo) ? Math.Ceiling(kq.HCan / H_BOI - 1e-9) * H_BOI : hGo;
-            DongCotAp xa = kq.Dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; });   // dòng ống đầu tiên là ống xả
-            kq.XaMax = Math.Max(0, xa.L + (kq.HChon - kq.HCan) / (xa.PaM * (1 + Hk.AN_TOAN)));
+            UngVien het = u;    // tuyến hết cột áp trước khi ống xả dài thêm: vùng khác có Q lớn hơn thì H của nó tăng nhanh hơn
+            foreach (UngVien x in ds) if (x.QMieng != u.QMieng && XaDai(kq, x) < XaDai(kq, het)) het = x;
+            kq.XaMax = Math.Max(0, XaDai(kq, het));
             kq.Kw = kq.QQuat * kq.HChon / (3.6e6 * So(kq, "HK_ETA"));
-            GhiBuoc(kq, u, xa);
+            GhiBuoc(kq, u, het);
             GhiKiem(kq, ds, hGo);
         }
+
+        static double XaDai(KqHk kq, UngVien u) { return u.Xa.L + (kq.HChon - u.Tong) / (u.Xa.PaM * (1 + Hk.AN_TOAN)); }
 
         /// Lưu lượng từng kịch bản, cỡ từng đoạn, rồi tổng cột áp từ mọi miệng đang mở.
         internal static List<UngVien> XetTuyen(KqHk kq)
@@ -79,7 +82,12 @@ namespace TKPCCC.TinhToan.HutKhoi
             }
             DatCo(kq);
             double anToan;
-            foreach (UngVien u in ds) Cong(DungDong(kq, u), out anToan, out u.Tong);
+            foreach (UngVien u in ds)
+            {
+                List<DongCotAp> dong = DungDong(kq, u);
+                Cong(dong, out anToan, out u.Tong);
+                u.Xa = dong.Find(delegate(DongCotAp d) { return d.Loai == LoaiDong.Ong; });   // dòng ống đầu tiên là ống xả
+            }
             return ds;
         }
 
@@ -281,7 +289,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             tong = cong + anToan;
         }
 
-        static void GhiBuoc(KqHk kq, UngVien u, DongCotAp xa)
+        static void GhiBuoc(KqHk kq, UngVien u, UngVien het)
         {
             const string N = "Cột áp quạt";
             SoTinh so = kq.So;
@@ -309,8 +317,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             foreach (DongCotAp d in kq.Dong) if (d.Loai == LoaiDong.Ong) ong += d.U; else if (d.Loai == LoaiDong.PhuKien) phu += d.U; else thietBi += d.U;
             so.ThemBuoc(N, "Tổng tổn thất tuyến bất lợi nhất", "ΣΔP = thiết bị + ống + phụ kiện", "từng dòng xem bảng cột áp", SoVn.Viet(thietBi, 2) + " + " + SoVn.Viet(ong, 2) + " + " + SoVn.Viet(phu, 2), SoVn.Viet(kq.Tong - kq.AnToan, 2), "Pa", MAU);
             so.ThemBuoc(N, "Cột áp cần", "H = ΣΔP + " + V(Hk.AN_TOAN * 100) + " %", "", SoVn.Viet(kq.Tong - kq.AnToan, 2) + " + " + SoVn.Viet(kq.AnToan, 2), SoVn.Viet(kq.HCan, 2), "Pa", MAU);
-            so.ThemBuoc(N, "Ống xả dài nhất với cột áp đang chọn", "L = L xả + (H chọn − H cần) / (R·" + V(1 + Hk.AN_TOAN) + ")", "R: tổn thất ma sát 1 m ống xả, Pa/m",
-                V(xa.L) + " + (" + V(kq.HChon) + " − " + SoVn.Viet(kq.HCan, 2) + ") / (" + SoVn.Viet(xa.PaM, 3) + "·" + V(1 + Hk.AN_TOAN) + ")", SoVn.Viet(kq.XaMax, 1), "m", "số co giữ nguyên");
+            so.ThemBuoc(N, "Ống xả dài nhất với cột áp đang chọn", "L = L xả + (H chọn − H cần) / (R·" + V(1 + Hk.AN_TOAN) + ")", "R: tổn thất ma sát 1 m ống xả, Pa/m" + (het == u ? "" : "; H cần, R tính khi chỉ hút vùng " + kq.Vung[kq.Tuyen.Mieng[het.Mieng].Vung].Ten()),
+                V(het.Xa.L) + " + (" + V(kq.HChon) + " − " + SoVn.Viet(het.Tong, 2) + ") / (" + SoVn.Viet(het.Xa.PaM, 3) + "·" + V(1 + Hk.AN_TOAN) + ")", SoVn.Viet(kq.XaIn(), 1), "m", "số co giữ nguyên; làm tròn xuống");
             so.ThemBuoc(N, "Công suất động cơ (tham khảo)", "N = Q·H / (3,6·10⁶·η)", "η: hiệu suất chung", V(kq.QQuat) + "·" + V(kq.HChon) + " / (3,6·10⁶·" + V(So(kq, "HK_ETA")) + ")", SoVn.Viet(kq.Kw, 2), "kW", QU);
         }
 
@@ -321,6 +329,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             double aMax = HangSo.So(PhienHutKhoi.DU_LIEU, "mieng_dien_tich_max");
             for (int v = 0; v < kq.Vung.Count; v++)
             {
+                if (kq.Vung[v].HanhLang()) { KiemHanhLang(kq, v); continue; }
                 double a = kq.Vung[v].A / SoMieng(kq, v);
                 so.ThemKiem("Diện tích một miệng hút — " + kq.Vung[v].Ten(), "A vùng / số miệng ≤ " + V(aMax) + " m²", SoVn.VietGon(a, 1) + " m²", a <= aMax + 1e-9, true, D + "D.7");
             }
@@ -359,6 +368,16 @@ namespace TKPCCC.TinhToan.HutKhoi
             string can = SoVn.Viet(Math.Ceiling(kq.HCan * 10 - 1e-6) / 10, 1);   // làm tròn lên: gõ đúng số này là đạt
             k = so.ThemKiem("Cột áp quạt", "H chọn ≥ H cần = " + can + " Pa", chua ? "chưa chọn quạt: cần ≥ " + can + " Pa, gợi ý " + V(kq.HChon) + " Pa" : V(hGo) + " Pa", hGo >= kq.HCan - 1e-6, false, MAU);
             if (chua) k.Muc = MucDat.ThongTin;
+        }
+        // D.7 là điều của gian phòng; hành lang kiểm theo chiều dài.
+        static void KiemHanhLang(KqHk kq, int v)
+        {
+            string khoa, ten = kq.Vung[v].Ten();
+            double dai = DungTuyenHk.DaiHanhLang(kq.Vung[v], out khoa), mot = dai / SoMieng(kq, v), max = HangSo.So(PhienHutKhoi.DU_LIEU, khoa), doan = HangSo.So(PhienHutKhoi.DU_LIEU, "hl_doan_max");
+            PhepKiem k = kq.So.ThemKiem("Chiều dài hành lang một miệng hút — " + ten, "L / số miệng ≤ " + V(max) + " m (" + (khoa == "hl_mieng_vong" ? "vòng khép kín" : khoa == "hl_mieng_gap" ? "gấp khúc" : "thẳng") + ")", SoVn.VietGon(mot, 1) + " m", mot <= max + 1e-6, true, "QCVN 06 phụ lục D, D.6");
+            if (k.Muc != MucDat.Dat) k.GhiChu = "Cần ít nhất " + Math.Ceiling(dai / max - 1e-6) + " miệng hút.";
+            k = kq.So.ThemKiem("Chiều dài đoạn hành lang — " + ten, "L ≤ " + V(doan) + " m", SoVn.VietGon(dai, 1) + " m", dai <= doan + 1e-6, true, "QCVN 06 phụ lục D, D.4 a");
+            if (k.Muc != MucDat.Dat) k.GhiChu = "Tính lưu lượng cho từng đoạn không quá " + V(doan) + " m.";
         }
         static double VMieng(TuyenHk t, UngVien u)
         {
