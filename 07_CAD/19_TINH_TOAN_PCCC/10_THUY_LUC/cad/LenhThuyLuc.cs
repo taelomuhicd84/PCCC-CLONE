@@ -27,7 +27,7 @@ namespace TKPCCC
             Chay(delegate
             {
                 try { viec(); }
-                catch (System.Exception ex) { TT_GhiCau(char.ToUpper(ex.Message[0]) + ex.Message.Substring(1) + "."); throw; }
+                catch (System.Exception ex) { TT_GhiCau(char.ToUpper(ex.Message[0]) + ex.Message.Substring(1).TrimEnd('.') + "."); throw; }
             });
             if (PhienThuyLuc.CauLenh != "") PhienThuyLuc.BaoDoi();
         }
