@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -135,6 +135,31 @@ public class Thu10_TrinhBay
         k.Dung("TB K22 có ống về bơm ⇒ đạt, ghi ΣL, DN", p != null && p.Muc == MucDat.Dat && p.GiaTri == "ΣL = 54,65 m; DN125" && Het(Bang(kq, 2)).Contains(p.GiaTri), In(p));
         dv.VeBom.Clear(); kq = TinhCut(dv, out m); p = Kiem(kq, "K22");
         k.Dung("TB K22 trống ⇒ cảnh báo, ít nhất 6 m đứng", p != null && p.Muc == MucDat.CanhBao && p.GiaTri.Contains("CHƯA gồm") && p.GiaTri.Contains("ít nhất 6 m") && Het(Bang(kq, 2)).Contains("chưa nhập"), In(p));
+    }
+
+    // bơm / bể người dùng chọn nhỏ hơn cần: phép kiểm không đạt; tìm vùng bị cắt: không đạt
+    static void BomThieu(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); KetQuaMang kq = TinhCut(dv, out m); PhepKiem p = Kiem(kq, "K21");
+        k.Dung("TB K21 bơm tự chọn ⇒ đạt", p != null && p.Muc == MucDat.Dat && !p.GiaTri.Contains("<") && Kiem(kq, "K26") == null, In(p));
+        foreach (int i in new int[] { 0, 1, 2 })
+        {
+            dv = Dv(); if (i == 0) dv.QBomChon = 1; else if (i == 1) dv.HBomChon = 2; else dv.VBeChon = 3; kq = TinhCut(dv, out m); p = Kiem(kq, "K21");
+            k.Dung("TB K21 " + new string[] { "Q", "H", "bể" }[i] + " chọn nhỏ hơn cần ⇒ KHÔNG ĐẠT", p != null && p.Muc == MucDat.KhongDat && p.GiaTri.Split('<').Length == 2 && kq.So.KetLuan() == MucDat.KhongDat, In(p));
+        }
+        kq.VungChuaThu = 7; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K26"); k.Dung("TB K26 còn vùng chưa thử ⇒ KHÔNG ĐẠT", p != null && p.Muc == MucDat.KhongDat && p.GiaTri.Contains("7 khu vực"), In(p));
+    }
+    // áp lớn nhất theo cột áp bơm chọn: số do bộ giải ghi, bảng kiểm nói rõ theo H nào, không in handle
+    static void BomLon(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); dv.HBomChon = 120; dv.Hong = Hong(false); DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; Ong(q, 1, 0, 1, -3, 65); Tu(q, 1, -3);
+        KetQuaMang kq = Tinh(q, dv, out m); string tu = m.Nut.Find(x => x.Loai == LoaiNut.Hong).Handle; List<string> dau = new List<string>(); foreach (NutMang n in m.Nut) if (n.Loai == LoaiNut.DauPhun) dau.Add(n.Handle);
+        kq.HTinhMax = 1.2; kq.ApDauMax = 1.14; kq.ApTuMax = 1.188; kq.ApBoDieuKhien = 1.2; kq.DsTuVuot = new List<string> { tu + ": 1,1880 MPa" }; kq.DsDauVuot = new List<string> { dau[0] + ": 1,1000 MPa", dau[1] + ": 1,1400 MPa" };
+        TrinhBayTl.DienSo(kq, m, dv, null); string sai = "";
+        foreach (string ma in new string[] { "K6b", "K8", "K10", "K17" }) { PhepKiem p = Kiem(kq, ma); if (p == null || p.Muc == MucDat.Dat || !p.GiaTri.Contains("theo cột áp bơm chọn H = 120 m") || p.GiaTri.Contains(tu + ":") || p.GiaTri.Contains(dau[1])) sai += ma + " " + In(p) + " | "; }
+        k.Chu("TB K6b, K8, K10, K17 theo cột áp bơm chọn, không in handle", sai, "");
+        k.Chua("TB K6b đếm + số lớn nhất + tầng", Kiem(kq, "K6b").GiaTri, "2 đầu phun vượt, lớn nhất 1,140 MPa ở tầng 1");
+        kq.HTinhMax = double.NaN; TrinhBayTl.DienSo(kq, m, dv, null); k.Dung("TB HTinhMax trống: không nhắc bơm chọn", !Kiem(kq, "K8").GiaTri.Contains("bơm chọn"), In(Kiem(kq, "K8")));
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn
