@@ -353,16 +353,39 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ống gió, ống luồn dây, xà gồ có token của layer_ong_bo nhưng không bao giờ mang chữ DN: kể vào thì chữ của ống chữa cháy nằm sát chúng bị mất
         static readonly Regex RE_ONG_NUOC = new Regex(@"(?<![A-Z0-9])(?:ONG|PIPE|NUOC|THOAT|THAI|SINH[^A-Z0-9]*HOAT)(?![A-Z0-9])");
         static readonly Regex RE_KHONG_DN = new Regex(@"(?<![A-Z0-9])(?:GIO|DUCT|DIEN|LUON|XA[^A-Z0-9]*GO|TIN[^A-Z0-9]*HIEU)(?![A-Z0-9])");
+        static readonly Regex RE_HE_NUOC = new Regex(@"(?<![A-Z0-9])(?:NUOC|CTN|DRAIN)(?![A-Z0-9])"), RE_NUOC_KHONG_ONG = new Regex(@"(?<![A-Z0-9])(?:CC|BE|TUONG|WALL|DAM)(?![A-Z0-9])");
+        const double DAI_LA = 2; // m, quy ước plugin: nét lạ ngắn hơn là gạch chân chữ, đuôi mũi chỉ, ký hiệu
+        readonly Dictionary<string, bool> heNuoc = new Dictionary<string, bool>();
+        // tên layer nói là ống của hệ nước khác; "NUOC", "CTN", "DRAIN" trần chỉ tính khi layer ấy không có ống nào của mạng
+        bool HeNuocKhac(string layer)
+        {
+            bool co; if (heNuoc.TryGetValue(layer, out co)) return co;
+            string l = Hoa(layer);
+            return heNuoc[layer] = !RE_KHONG_DN.IsMatch(l) && (((TuBo(layer, qu) || RE_SINH_HOAT.IsMatch(l)) && RE_ONG_NUOC.IsMatch(l))
+                || (RE_HE_NUOC.IsMatch(l) && !RE_CHUA_CHAY.IsMatch(l) && !RE_NUOC_KHONG_ONG.IsMatch(l) && !Net.Exists(delegate(NetNd n) { return n.Ong && n.Layer == layer; })));
+        }
         /// Gọi sau Chay: nét của hệ nước khác (tên layer) và nét người dùng bỏ, mỗi cạnh một đoạn; chữ DN đứng sát chúng là của chúng.
         public List<DoanTho> NetNgoai()
         {
-            List<DoanTho> kq = new List<DoanTho>(); List<NetNd> ds = new List<NetNd>();
+            List<NetNd> ds = new List<NetNd>();
             foreach (NetNd n in Net)
             {
-                string ng = NguoiGan("M:" + n.Kieu) ?? NguoiGan("L:" + n.Layer), l = Hoa(n.Layer);
-                if (!n.Ong && !n.May && (ng == "khong" || (ng == null && (TuBo(n.Layer, qu) || RE_SINH_HOAT.IsMatch(l)) && RE_ONG_NUOC.IsMatch(l) && !RE_KHONG_DN.IsMatch(l)))) ds.Add(n);
+                string ng = NguoiGan("M:" + n.Kieu) ?? NguoiGan("L:" + n.Layer);
+                if (!n.Ong && !n.May && (ng == "khong" || (ng == null && HeNuocKhac(n.Layer)))) ds.Add(n);
             }
-            ds.AddRange(NetBo);
+            ds.AddRange(NetBo); return Canh(ds);
+        }
+
+        /// Gọi sau Chay: cạnh dài của nét hở mà tên layer không nói là gì (không phải ống, hệ nước khác, tường, trục, điện, gió…). Có thể là ống hệ khác: chỉ để báo.
+        public List<DoanTho> NetLa()
+        {
+            List<DoanTho> kq = Canh(Net.FindAll(delegate(NetNd n) { return !n.Ong && !n.Bo && !n.May && !n.Kin && !LayerLoai(n.Layer) && !HeNuocKhac(n.Layer) && !RE_KHONG_DN.IsMatch(Hoa(n.Layer)); }));
+            kq.RemoveAll(delegate(DoanTho d) { return Kc(d.X1, d.Y1, d.X2, d.Y2) < DAI_LA; }); return kq;
+        }
+
+        static List<DoanTho> Canh(List<NetNd> ds)
+        {
+            List<DoanTho> kq = new List<DoanTho>();
             foreach (NetNd n in ds)
                 for (int i = 0, m = n.X.Length; i + 1 < m + (n.Kin ? 1 : 0); i++)
                 { DoanTho d = new DoanTho(); d.Tang = n.Tang; d.Layer = n.Layer; d.Ky = n.Ky; d.X1 = n.X[i]; d.Y1 = n.Y[i]; d.X2 = n.X[(i + 1) % m]; d.Y2 = n.Y[(i + 1) % m]; kq.Add(d); }

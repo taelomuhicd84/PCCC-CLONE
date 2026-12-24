@@ -40,6 +40,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         public List<TangQuet> Tang = new List<TangQuet>();
         public List<DoanTho> Doan = new List<DoanTho>();
         public List<DoanTho> DoanNgoai = new List<DoanTho>(); // nét không thuộc mạng đang tính (hệ khác, kiểu nét người dùng bỏ): để chữ DN của chúng không dính sang ống của mạng
+        public List<DoanTho> DoanLa = new List<DoanTho>(); // nét dài tên layer không nói là gì: chữ DN sát chúng vẫn của ống, chỉ báo khi chữ trái với các chữ khác của ống
         public List<DauTho> Dau = new List<DauTho>();
         public List<HongTho> Hong = new List<HongTho>();
         public List<OngDungTho> OngDung = new List<OngDungTho>();

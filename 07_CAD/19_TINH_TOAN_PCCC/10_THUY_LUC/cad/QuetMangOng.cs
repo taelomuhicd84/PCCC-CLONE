@@ -114,7 +114,7 @@ namespace TKPCCC
             for (int i = 0; i < g.Khoi.Count; i++) TT_DoKhoi(g, g.Khoi[i], g.Nd.Khoi[i], daBao);
             for (int i = 0; i < g.Tron.Count; i++) if (g.Nd.Tron[i].Dung) { TronNd c = g.Nd.Tron[i]; NhanDang.ThemDung(dq, g.Tron[i].Handle.ToString(), c.Tang, c.X, c.Y, c.R, true); }
             NhanDang.GhepChuTruc(dq, g.ChuMui, truc, g.TrucRoi);
-            dq.DoanNgoai = g.Nd.NetNgoai();
+            dq.DoanNgoai = g.Nd.NetNgoai(); dq.DoanLa = g.Nd.NetLa();
             if (!dq.Chu.Exists(delegate(ChuTho c) { return c.Loai == "k_chung"; })) dq.Chu.AddRange(g.KTrongKhoi);
             dq.UngVien = g.Nd.UngVien; dq.CanhBao.AddRange(g.Nd.CanhBao);
             dq.SoBoQua += g.Nd.SoHinhBo;
