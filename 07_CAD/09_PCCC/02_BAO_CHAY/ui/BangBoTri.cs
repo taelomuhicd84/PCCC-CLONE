@@ -36,7 +36,9 @@ namespace TKPCCC
         readonly TrackBar k = new TrackBar();
         readonly OTong oBuoc = new OTong("Bước ≤"), oTuong = new OTong("Cách tường ≤"), oR = new OTong("R ≤");
         readonly CheckBox theoHang = new CheckBox(), coDam = new CheckBox();
-        readonly ComboBox preset = new ComboBox(), congNang = new ComboBox();
+        readonly ComboBox preset = new ComboBox(), congNang = new ComboBox(), cachVung = new ComboBox();
+        readonly ListBox choSoat = new ListBox(); // "Chỗ cần soát": dấu PCCC_SOAT trong bản vẽ (DemLai)
+        List<Tuple<int, double, double, string>> dauSoat = new List<Tuple<int, double, double, string>>();
         readonly Label goiYCn = new Label();
         readonly List<string[]> bangCn = new List<string[]>(); // { khu vực, loại, căn cứ }
         NutIcon phuR;
@@ -190,6 +192,16 @@ namespace TKPCCC
             f.Controls.Add(theoHang);
             f.Controls.Add(Chu("Ống gió: polyline kín (hoặc vòng tròn) trên layer tên có ONG_GIO, ONG-GIO hoặc DUCT, quét chọn cùng mặt bằng: đầu báo rơi vào ống tự dịch ra ngoài biên ống.", 0));
 
+            f.Controls.Add(Chu("Cách vùng (bước 1 nhận phòng từ tường)", 0));
+            string[] cach = { "tu", "khoi", "cu" }; // thứ tự dòng của ô chọn = giá trị cài đặt cach_vung
+            cachVung.DropDownStyle = ComboBoxStyle.DropDownList;
+            cachVung.Width = 290;
+            cachVung.AccessibleName = "Cách vùng";
+            cachVung.Items.AddRange(new object[] { "Tự chọn", "Khối cứng", "Cách cũ" });
+            cachVung.SelectedIndex = Math.Max(0, Array.IndexOf(cach, GiaoDien.DocCaiDat("cach_vung", "tu")));
+            cachVung.SelectedIndexChanged += delegate { GiaoDien.LuuCaiDat("cach_vung", cach[cachVung.SelectedIndex]); };
+            cachVung.MouseWheel += delegate(object s, MouseEventArgs e) { if (!cachVung.DroppedDown) ((HandledMouseEventArgs)e).Handled = true; }; // lăn để cuộn trang không đổi cài đặt
+            f.Controls.Add(cachVung);
             NutBo boTri = new NutBo("▶  BỐ TRÍ", GiaoDien.XanhDam);
             boTri.Size = new Size(300, 38);
             boTri.Margin = new Padding(0, 12, 0, 4);
@@ -208,6 +220,17 @@ namespace TKPCCC
             ketQua.MaximumSize = new Size(290, 0);
             ketQua.Margin = new Padding(0, 4, 0, 0);
             f.Controls.Add(ketQua);
+            choSoat.AccessibleName = "Chỗ cần soát";
+            choSoat.BackColor = GiaoDien.The;
+            choSoat.ForeColor = GiaoDien.ChuDam;
+            choSoat.BorderStyle = BorderStyle.FixedSingle;
+            choSoat.HorizontalScrollbar = true;
+            choSoat.Visible = false;
+            choSoat.Tag = "rong";
+            EventHandler phong = delegate { GiaoDien.An(delegate { int i = choSoat.SelectedIndex; if (i >= 0) Lenh.PhongToi(dauSoat[i].Item2, dauSoat[i].Item3); }); };
+            choSoat.SelectedIndexChanged += phong; // bấm dòng khác, phím mũi tên
+            choSoat.Click += phong;                // bấm lại dòng đang chọn
+            f.Controls.Add(choSoat);
             f.Controls.Add(new TieuDeNhom("Vùng rải & làm lại", GiaoDien.MauLa));
             FlowLayoutPanel nut = Luoi();
             GiaoDien.NutLuoi(nut, "\u25AD", "Bố trí nhanh", GiaoDien.MauLa, delegate { BoTri(false, "RECTANG"); });
@@ -374,10 +397,15 @@ namespace TKPCCC
             t.ResumeLayout();
         }
 
-        /// Đếm lại vùng trong bản vẽ (sau lệnh, khi mở trang, khi đổi tab) rồi vẽ lại khung trạng thái.
-        void DemLai()
+        /// Đếm lại vùng trong bản vẽ (sau lệnh, khi mở trang, khi đổi tab, khi đổi bản vẽ) rồi vẽ lại khung trạng thái.
+        public void DemLai()
         {
             try { vungDem = Lenh.DemVung(); } catch (System.Exception) { vungDem = new[] { -1, -1 }; } // đang chạy lệnh khác: để lần sau
+            try { dauSoat = Lenh.DocDauSoat(); } catch (System.Exception) { }
+            choSoat.Items.Clear();
+            foreach (Tuple<int, double, double, string> d in dauSoat) choSoat.Items.Add(d.Item1 + ". " + d.Item4);
+            choSoat.Height = choSoat.ItemHeight * (Math.Min(dauSoat.Count, 8) + 2);
+            choSoat.Visible = dauSoat.Count > 0;
             CapNhatTrangThai();
         }
 

@@ -37,7 +37,12 @@ namespace TKPCCC
                 ps.Visible = true;
                 ps.Size = new Size(400, 700);
                 ps.Dock = DockSides.Left;
-                AcApp.DocumentManager.DocumentActivated += delegate { if (ps.Visible && nd.block != null) GiaoDien.An(nd.block.DemLai); };
+                AcApp.DocumentManager.DocumentActivated += delegate
+                {
+                    if (!ps.Visible) return;
+                    if (nd.block != null) GiaoDien.An(nd.block.DemLai);
+                    if (nd.dangXem == BO_TRI) GiaoDien.An(((BangBoTri)nd.trang[BO_TRI]).DemLai); // "Chỗ cần soát" theo bản vẽ đang hiện
+                };
             }
             ps.Visible = true;
             nd.ChonTrang(trang ?? nd.dangXem ?? QUY_TRINH);
