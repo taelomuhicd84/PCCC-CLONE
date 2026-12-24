@@ -63,12 +63,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 }
             }
 
-            // số nút (trùng bảng NÚT)
-            if (coKq)
-                foreach (KqNut kn in kq.Nut)
+            // số nút (trùng bảng NÚT); nút nối mang số ghi sau: hình chật thì nhường chỗ cho đầu phun, nút chữ
+            foreach (bool noi in new bool[] { false, true })
+                foreach (KqNut kn in coKq ? kq.Nut : new List<KqNut>())
                 {
                     if (kn.Nut < 0 || kn.Nut >= m.Nut.Count || kn.Nhan == "") continue;
                     NutMang n = m.Nut[kn.Nut];
+                    if (((n.Loai == LoaiNut.Thuong || n.Loai == LoaiNut.OngDung) && char.IsDigit(kn.Nhan[0])) != noi) continue;
                     ThemNhan(mh, n.X, n.Y, n.Z + Nang(nang, n.Tang), kn.Nhan, "PCCC_TT_SD_NUT", 7, true);
                 }
 

@@ -126,14 +126,15 @@ namespace TKPCCC.TinhToan
                     if (d != null && d.Length >= 3) yield return d;
         }
 
-        /// Vẽ: nền, vùng (nét đứt), ống theo độ sâu giảm dần (họa sĩ; Dam ⇒ bút 2,5 px), ký hiệu cỡ 8 px, nhãn (bỏ nhãn trùng ô 6 px).
+        /// Vẽ: nền, vùng (nét đứt), ống theo độ sâu giảm dần (họa sĩ; Dam ⇒ bút 2,5 px), ký hiệu cỡ 8 px, nhãn. Nhãn đè nhãn đã vẽ thì bỏ (phóng to là hiện); vẽ trước = giữ: chữ thường, số nút theo thứ tự danh sách, chữ DN.
         public static void Ve(Graphics g, MoHinh3D mh, PhepChieu pc, Rectangle khung, bool nenToi, Font chu)
         {
             if (g == null || mh == null || pc == null) return;
-            using (SolidBrush nen = new SolidBrush(nenToi ? Color.FromArgb(32, 33, 36) : Color.White)) g.FillRectangle(nen, khung);
+            Color mauNen = nenToi ? Color.FromArgb(32, 33, 36) : Color.White;
+            using (SolidBrush nen = new SolidBrush(mauNen)) g.FillRectangle(nen, khung);
             Font f = chu ?? SystemFonts.DefaultFont;
             int day = khung.Bottom;
-            HashSet<long> oDaCo = new HashSet<long>();
+            List<RectangleF> da = new List<RectangleF>();
 
             foreach (VungDaGiac3 vg in mh.Vung)
             {
@@ -147,7 +148,7 @@ namespace TKPCCC.TinhToan
                     p.DashStyle = DashStyle.Dash;
                     g.DrawPolygon(p, ds.ToArray());
                 }
-                if (!string.IsNullOrEmpty(vg.Nhan)) VeChu(g, f, vg.Nhan, MauNen(vg.Mau, nenToi), ds[0].X, ds[0].Y - f.Height, false, false, oDaCo);
+                if (!string.IsNullOrEmpty(vg.Nhan)) VeChu(g, f, vg.Nhan, MauNen(vg.Mau, nenToi), ds[0].X, ds[0].Y - f.Height, false, false, da, mauNen);
             }
 
             List<Net3> net = new List<Net3>(mh.Net);
@@ -172,18 +173,19 @@ namespace TKPCCC.TinhToan
                     foreach (double[] l in MoHinh3D.NetKyHieu(k.Loai, u, v, 8))
                         g.DrawLine(p, (float)l[0], (float)(day - l[1]), (float)l[2], (float)(day - l[3]));
             }
+            foreach (bool tron in new bool[] { false, true })
+                foreach (Nhan3 t in mh.Nhan)
+                {
+                    if (t.KhungTron != tron || string.IsNullOrEmpty(t.Chu)) continue;
+                    PointF a = Diem(pc, t.X, t.Y, t.Z, day);
+                    // nhãn chữ thường (đầu chủ đạo, NGUỒN…) lên một dòng trên điểm neo: không đè vòng số nút cùng điểm
+                    VeChu(g, f, t.Chu, MauNen(t.Mau, nenToi), a.X, tron ? a.Y : a.Y - f.Height, tron, tron, da, mauNen);
+                }
             foreach (Net3 n in net)
             {
                 if (string.IsNullOrEmpty(n.Nhan)) continue;
                 PointF a = Diem(pc, n.X1, n.Y1, n.Z1, day), b = Diem(pc, n.X2, n.Y2, n.Z2, day);
-                VeChu(g, f, n.Nhan, MauNen(n.Mau, nenToi), (a.X + b.X) / 2, (a.Y + b.Y) / 2 - f.Height * 0.6f, true, false, oDaCo);
-            }
-            foreach (Nhan3 t in mh.Nhan)
-            {
-                if (string.IsNullOrEmpty(t.Chu)) continue;
-                PointF a = Diem(pc, t.X, t.Y, t.Z, day);
-                // nhãn chữ thường (đầu chủ đạo, NGUỒN…) lên một dòng trên điểm neo: không đè vòng số nút cùng điểm
-                VeChu(g, f, t.Chu, MauNen(t.Mau, nenToi), a.X, t.KhungTron ? a.Y : a.Y - f.Height, t.KhungTron, t.KhungTron, oDaCo);
+                VeChu(g, f, n.Nhan, MauNen(n.Mau, nenToi), (a.X + b.X) / 2, (a.Y + b.Y) / 2 - f.Height * 0.6f, true, false, da, mauNen);
             }
         }
 
@@ -194,20 +196,19 @@ namespace TKPCCC.TinhToan
             return new PointF((float)u, (float)(day - v));
         }
 
-        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. Bỏ nhãn khi ô 6 px của điểm neo đã có nhãn CÙNG loại (tron / không).
-        static void VeChu(Graphics g, Font f, string chu, Color mau, float x, float y, bool giua, bool tron, HashSet<long> oDaCo)
+        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. da: khung các nhãn đã vẽ.
+        static void VeChu(Graphics g, Font f, string chu, Color mau, float x, float y, bool giua, bool tron, List<RectangleF> da, Color nen)
         {
             if (!Ve0(new PointF(x, y))) return;
-            long o = ((((long)Math.Floor(x / 6.0) << 32) ^ (long)(uint)(int)Math.Floor(y / 6.0)) << 1) | (tron ? 1L : 0L);
-            if (!oDaCo.Add(o)) return;
             SizeF c = g.MeasureString(chu, f);
-            float x0 = giua ? x - c.Width / 2 : x + 3, y0 = giua ? y - c.Height / 2 : y - c.Height / 2;
+            float x0 = giua ? x - c.Width / 2 : x + 3, y0 = y - c.Height / 2;
+            RectangleF o = new RectangleF(x0 + 2, y0 + 2, Math.Max(1, c.Width - 4), Math.Max(1, c.Height - 4)); // chừa 2 px: MeasureString đo dư lề
+            foreach (RectangleF r0 in da) if (r0.IntersectsWith(o)) return;
+            da.Add(o);
+            float r = Math.Max(c.Width, c.Height) / 2 + 1;
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(200, nen))) { if (tron) g.FillEllipse(b, x - r, y - r, 2 * r, 2 * r); else g.FillRectangle(b, o); } // chữ nổi trên nét ống
             using (SolidBrush b = new SolidBrush(mau)) g.DrawString(chu, f, b, x0, y0);
-            if (tron)
-            {
-                float r = Math.Max(c.Width, c.Height) / 2 + 1;
-                using (Pen p = new Pen(mau, 1f)) g.DrawEllipse(p, x - r, y - r, 2 * r, 2 * r);
-            }
+            if (tron) using (Pen p = new Pen(mau, 1f)) g.DrawEllipse(p, x - r, y - r, 2 * r, 2 * r);
         }
 
         /// PNG nền trắng của hình phẳng: rộng rong px, cao theo đúng tỉ lệ hình (không chừa khoảng trống), tối đa caoMax px.

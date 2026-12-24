@@ -103,6 +103,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             gQuet.Columns.Add(Cot("Mục", 360, true, null));
             gQuet.Columns.Add(Cot("Số", 380, true, null));
             gQuet.Columns[1].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            gQuet.RowTemplate.MinimumHeight = gQuet.RowTemplate.Height; gQuet.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells; // cảnh báo dài xuống dòng
             GanHoi(gQuet, "TL_QUET", delegate(int i) { return i < maQuet.Count ? maQuet[i] : "TL_QUET"; });
             FlowLayoutPanel nuv = CuaSoTinhToan.Dai();
             Nut(nuv, "Nhận và quét lại", NhanUngVien).Font = GiaoDien.Dam;
@@ -705,6 +706,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             int r = gQuet.Rows.Add(muc, so);
             maQuet.Add(ma);
+            if (so.Length > 60) { gQuet.Rows[r].Cells[1].Style.WrapMode = DataGridViewTriState.True; gQuet.Rows[r].Cells[1].Style.Alignment = DataGridViewContentAlignment.MiddleLeft; }
             if (canXem) gQuet.Rows[r].DefaultCellStyle.BackColor = NEN_CAM_NHAT;
             if (canXem) gQuet.Rows[r].DefaultCellStyle.ForeColor = Color.Black;
         }
@@ -754,17 +756,15 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 string ten = TenTang(dq.Tang[t].Ten) + " (sàn " + SoVn.VietGon(dq.Tang[t].CaoSan, 3) + " m): ";
                 int dau = 0, doan = 0, thieu = 0, dung = 0, hong = 0;
                 SortedDictionary<int, double> theoDn = new SortedDictionary<int, double>();
+                Action<int, double> cong = delegate(int dn, double l) { double cu; theoDn.TryGetValue(dn, out cu); theoDn[dn] = cu + l; if (dn <= 0) thieu++; };
                 foreach (DauTho d in dq.Dau) if (d.Tang == t) dau++;
                 foreach (DoanTho d in dq.Doan)
                 {
                     if (d.Tang != t || d.BoQua) continue;
                     doan++;
-                    if (d.Dn <= 0) thieu++;
-                    double l = double.IsNaN(d.LCung) ? Math.Sqrt((d.X2 - d.X1) * (d.X2 - d.X1) + (d.Y2 - d.Y1) * (d.Y2 - d.Y1)) : d.LCung;
-                    double cu;
-                    theoDn.TryGetValue(d.Dn, out cu);
-                    theoDn[d.Dn] = cu + l;
+                    if (m == null) cong(d.Dn, double.IsNaN(d.LCung) ? Math.Sqrt((d.X2 - d.X1) * (d.X2 - d.X1) + (d.Y2 - d.Y1) * (d.Y2 - d.Y1)) : d.LCung);
                 }
+                if (m != null) foreach (DoanMang d in m.Doan) if (!d.OngDung && d.Khoa != MangOng.KHOA_NGUON_AO && m.Nut[d.Tu].Tang == t) cong(d.Dn, d.L); // DN của mạng: đã đọc chữ DN trên bản vẽ
                 foreach (OngDungTho o in dq.OngDung) if (o.Tang == t) dung++;
                 foreach (HongTho h in dq.Hong) if (h.Tang == t) hong++;
                 StringBuilder sb = new StringBuilder();

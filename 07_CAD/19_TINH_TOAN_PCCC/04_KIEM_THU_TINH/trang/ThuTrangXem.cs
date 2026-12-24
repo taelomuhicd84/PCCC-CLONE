@@ -129,6 +129,9 @@ public static partial class ThuTrangTl
         var ds = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; ds.MdiActiveDocument = null; F<DataGridView>("gTang"); the.SelectedIndex = 0; Bom(); n = gui.Count; typeof(TrangThuyLuc).GetMethod("ChonTang", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(tr, new object[] { 0 }); Bom(); h = Hop(); ds.MdiActiveDocument = doc;
         Kt("Khong co ban ve: bao, cua so khong bien mat", cs.Visible && gui.Count == n && h.Contains("Chưa mở bản vẽ"), h);
 
+        DuLieuQuet dc = Dq(); dc.Doan[0].Dn = 0; dc.Doan[0].NguonDn = ""; ChuTho ct = new ChuTho(); ct.X = 5; ct.Y = 0.2; ct.Chu = "DN65"; ct.Loai = "dn"; dc.Chu.Add(ct); PhienThuyLuc.DatMoi(dc); tr.MoLai(); Bom();
+        DataGridView gq = F<DataGridView>("gQuet"); int thieu = Hang(gq, 0, "Tầng 1 (sàn 0 m): đoạn thiếu DN"); Kt("DN doc tu chu: bang va dong trang thai cung bao 0 doan thieu", thieu >= 0 && O(gq, thieu, 1).StartsWith("'0'") && Tt().Contains(" 0 đoạn thiếu DN"), (thieu < 0 ? "?" : O(gq, thieu, 1)) + Tt());
+
         Moi(); n = gui.Count; bBom.PerformClick(); Bom(); h = Hop(); Kt("So do bom khi chua tinh: bao bam Tinh, khong gui lenh", h.Contains("Bấm Tính") && gui.Count == n, h);
         ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri = ""; bTinh.PerformClick(); Bom(); h = Hop();
         TabControl tk = (TabControl)typeof(LuoiKetQua).GetField("the", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(F<LuoiKetQua>("luoiKq")); DataGridView gl = (DataGridView)tk.TabPages[0].Controls[0]; bool du = gl.Rows.Count > 0; foreach (DataGridViewRow r in gl.Rows) if (Convert.ToString(r.Cells[1].Value).Length < 10) du = false;

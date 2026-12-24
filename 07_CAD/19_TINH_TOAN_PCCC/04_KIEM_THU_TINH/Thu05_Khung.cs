@@ -361,6 +361,9 @@ namespace TKPCCC.TinhToan
             bool khac = a1.Length != a2.Length;
             for (int i = 0; !khac && i < a1.Length; i++) if (a1[i] != a2[i]) khac = true;
             k.Dung("K-PNG nhãn đầu chủ đạo trùng điểm số nút vẫn vẽ", khac);
+            MoHinh3D de = MoHinhMau();
+            Nhan3 t2 = new Nhan3(); t2.Chu = "2"; t2.KhungTron = true; t2.X = 9.95; t2.Y = 4.95; t2.Mau = 7; de.Nhan.Add(t2);
+            k.Dung("K-PNG số nút đè số nút đã vẽ thì bỏ", Convert.ToBase64String(VeGdi.Png(de, PhepChieu.TrucDoXien(45, 0.5), 400, 300)) == Convert.ToBase64String(a1));
 
             // zoom quá lớn (toạ độ ~1e10 px): Ve không ném OverflowException, không treo; TrongGioi báo vượt
             MoHinh3D vz = MoHinhMau();
