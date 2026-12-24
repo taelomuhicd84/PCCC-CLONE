@@ -255,7 +255,14 @@ public class Thu10_DoThiThat
         };
         B c = cung(); k.Chu("KT hai tờ vẽ cùng một mạng, khung khác cỡ ⇒ dời cho trùng", MoiThuTu(c, m => ta(m) + " " + Co(m, "dời tờ này (-2; 1) m") + " " + SoTp(m, LoaiNut.Hong)), "True False 0 True 1");
         c = cung(); HaiKhung(c, 70); k.Chu("KT hai tờ vẽ cùng một mạng, khung cùng cỡ mà nhà đặt lệch ⇒ dời cho trùng", MoiThuTu(c, ta), "True False 0");
-        foreach (int t in new int[] { 0, 1 }) { c = cung(); c.dq.Tang[t].GocX += 3; k.Chu("KT người dùng đặt gốc riêng cho tờ " + (t + 1) + " ⇒ tin gốc đó", MoiThuTu(c, m => Co(m, "dời tờ này") + ""), "False"); }
+        foreach (int t in new int[] { 0, 1 }) { c = cung(); c.dq.Tang[t].GocX += 3; k.Chu("KT người dùng đặt gốc riêng cho tờ " + (t + 1) + " ⇒ tin gốc đó, báo độ lệch", MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Co(m, "nếu dời (-2; 1) m") + " " + Co(m, "điểm gốc đặt riêng")), "False True True"); }
+        // tờ họng vẽ lại ống chính chung chỉ tới tủ cuối, một nét thẳng: chỗ trùng không chỉ ra một độ dời ⇒ không dời nhưng phải nhắc, kể cả khung cùng cỡ. Ống khác cỡ là ống họng đi riêng
+        foreach (int dn in new int[] { 100, 80 })
+        {
+            c = new B(0, 0); c.dq.Nguon = new double[] { 0, 0, 0 }; c.Ong(0, 0, 0, 40, 0, 100, "s"); foreach (int x in new int[] { 10, 20, 30 }) { c.Ong(0, x, 0, x, 9, 32, "n"); c.Dau(0, x, 9); }
+            c.Ong(1, 2, -1, 37, -1, dn, "h"); foreach (int x in new int[] { 9, 37 }) { c.Ong(1, x, -1, x, -3, 50, "t"); c.Tu(1, x, -3); } HaiKhung(c, 70);
+            k.Chu("KT tờ họng vẽ ống chính một nét DN" + dn + ", khung cùng cỡ ⇒ " + (dn == 100 ? "nhắc chọn gốc" : "ống riêng, không nhắc"), MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Co(m, "chọn điểm gốc")), "False " + (dn == 100));
+        }
         // cụm van chỉ có ở tờ họng: dời tờ xong vẫn biết block nào là công tắc dòng chảy
         c = cung(); c.dq.Nguon = null; c.dq.UngVienNguon.Add(new double[] { 9, -1, 1, 1 }); c.dq.UngVienNguon.Add(new double[] { 10, -1, 1 });
         k.Chu("KT dời tờ có van báo động + công tắc dòng chảy ⇒ nguồn ở van", MoiThuTu(c, m => Co(m, "dời tờ này") + " " + Ng(m)), "True 8;0");
@@ -341,6 +348,10 @@ public class Thu10_DoThiThat
         B b = nha(); k.Chu("TN nguồn tự chọn", MoiThuTu(b, ta), "0;0");
         b.dq.Nguon = new double[] { 20, 3, 0 }; k.Chu("TN bấm nguồn ⇒ vẫn thấy đầu họng tiếp nước", MoiThuTu(b, ta), "0;0");
         b.dq.NguonThem.Add(new double[] { 0, 0, 0 }); k.Chu("TN bấm nguồn thêm đúng đầu đó ⇒ là nguồn, không phải họng tiếp nước", MoiThuTu(b, ta), "");
+        // sprinkler và họng hai mạch riêng, một chữ ở cuối ống họng; ống chính sprinkler cũng có đầu cụt trong 5 m
+        b = new B(); b.Ong(0, 0, 40, 0, 100); foreach (int x in new int[] { 10, 20, 30 }) { b.Ong(x, 0, x, -6, 32); b.Dau(x, -6); } b.Ong(0, 3, 42, 3, 80); b.Ong(12, 3, 12, 5, 50); b.Tu(0, 12, 5); b.dq.Nguon = new double[] { 0, 0, 0 }; b.dq.NguonHong = new double[] { 0, 3, 0 };
+        Cau(b, "tiep_nuoc", 0, 43, 3.2); k.Chu("TN hai mạch, một chữ ⇒ một họng tiếp nước", MoiThuTu(b, ta), "42;3"); Cau(b, "tiep_nuoc", 0, 40.5, -0.5); k.Chu("TN hai mạch, hai chữ ⇒ mỗi mạch một họng", MoiThuTu(b, m => { List<string> s = m.TiepNuoc.ConvertAll(i => So(m.Nut[i].X)); s.Sort(); return string.Join(" ", s.ToArray()); }), "40 42");
+        b = new B(); b.Ong(0, 0, 20, 0, 80); b.Ong(20, -2, 20, 2, 80); b.Ong(10, 0, 10, 4, 25); b.Dau(10, 4); b.dq.Nguon = new double[] { 0, 0, 0 }; Cau(b, "tiep_nuoc", 0, 21, 0); k.Chu("TN chữ cách đều hai đầu ống ⇒ không theo thứ tự vẽ", MoiThuTu(b, ta), "20;-2");
         b = nha(); b.dq.UngVienNguon.Add(new double[] { 20, 2, 0 }); k.Chu("TN nguồn ở van báo động", MoiThuTu(b, ta), "0;0");
         b = nha(); b.dq.Nguon = new double[] { 0, 0, 0 }; k.Chu("TN bấm nguồn vào chính đầu đó", MoiThuTu(b, ta), "");
         // mạng chỉ có họng

@@ -254,11 +254,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (d.Dn >= 65 && d.Khoa != MangOng.KHOA_NGUON_AO) foreach (int i in new int[] { d.Tu, d.Toi }) if (coTu.Contains(i) && (phai < 0 || uv[i][0] > uv[phai][0])) phai = i;
                 if (phai >= 0) ds.Add(phai);
             }
-            lopQu = "ONG_VE_BOM";
+            lopQu = "ONG_VE_BOM"; List<double[]> da = new List<double[]>();
             foreach (int nut in ds)
             {
                 int dn = Math.Min(100, SoLieuBom.DnSat(m, nut, true)); bool tu = coTu.Contains(nut); tiepSp |= !tu;
                 double u = uv[nut][0] + 3 * c, v = uv[nut][1] - 1.7 * c, u2 = u + 4.8 * c, v2 = v - 12 * c;
+                while (da.Exists(x => Math.Abs(x[0] - u2) < 4.5 * c && Math.Abs(x[1] - v2) < 9 * c)) u2 += 4.8 * c; // hai họng cạnh nhau: họng sau đứng ra ngoài
+                da.Add(D(u2, v2));
                 OngNet(dn, uv[nut], D(u, v), D(u, v2), D(u2, v2), D(u2, v2 + 1.5 * c));
                 if (dn > 0) day.Add(new object[] { D(u, v), D(u, v2), dn });
                 HongXe("HONG_TIEP_TU", dn, u2, v2 + 1.5 * c, 1, "HỌNG TIẾP NƯỚC", tu ? "TỦ VÁCH TƯỜNG" : "SPRINKLER");

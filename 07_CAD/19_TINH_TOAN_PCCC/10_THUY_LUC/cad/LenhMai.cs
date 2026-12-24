@@ -54,7 +54,7 @@ namespace TKPCCC
             if (cung && moi.Count > 0)
             {
                 if (tang < 0) tang = TT_TimTang(dq, TT_Giua(moi[0]));
-                if (tang >= 0 && !double.IsNaN(dq.Tang[tang].CaoOng)) { hien = dq.Tang[tang].CaoOng; noc = TT_CaoNocMd(dq, tang, moi[0], hien); }
+                if (tang >= 0 && !double.IsNaN(dq.Tang[tang].CaoOng)) { hien = dq.Tang[tang].CaoOng; noc = TT_CaoNocMd(dq, tang, moi, hien); }
             }
             if (sua.Count > 0)
                 using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -82,11 +82,19 @@ namespace TKPCCC
             return new Point3d[] { new Point3d(t[0] / dq.HeSoMet + g.GocX, t[1] / dq.HeSoMet + g.GocY, 0), new Point3d(t[2] / dq.HeSoMet + g.GocX, t[3] / dq.HeSoMet + g.GocY, 0) };
         }
 
-        /// Cao tim ống ở nóc theo độ dốc quy ước, từ cao tim ống ở mái hiên.
-        static double TT_CaoNocMd(DuLieuQuet dq, int tang, Point3d[] p, double hien)
+        /// Cao tim ống ở nóc theo độ dốc quy ước, từ cao tim ống ở mái hiên. noc: mọi nóc của tầng, bề rộng mái đo tới nóc gần nhất như lúc áp mái.
+        static double TT_CaoNocMd(DuLieuQuet dq, int tang, List<Point3d[]> noc, double hien)
         {
-            NocMai n = new NocMai(); TT_HeChung(dq, tang, p[0], out n.X1, out n.Y1); TT_HeChung(dq, tang, p[1], out n.X2, out n.Y2);
-            return Math.Round(hien + MaiNha.DOC * MaiNha.BeRong(PhienThuyLuc.Mang, tang, new List<NocMai> { n }), 1);
+            List<NocMai> ds = noc.ConvertAll(p => { NocMai n = new NocMai(); TT_HeChung(dq, tang, p[0], out n.X1, out n.Y1); TT_HeChung(dq, tang, p[1], out n.X2, out n.Y2); return n; });
+            return Math.Round(hien + MaiNha.DOC * MaiNha.BeRong(PhienThuyLuc.Mang, tang, ds), 1);
+        }
+
+        /// Hai chỉ số là một tầng: trùng nhau, hoặc hai tờ cùng cao độ mà một tờ đã gộp sang tờ kia (không còn nút nào).
+        static bool TT_MotTang(DuLieuQuet dq, int a, int b)
+        {
+            if (a < 0 || a == b) return a == b;
+            TangQuet p = dq.Tang[a], q = dq.Tang[b]; List<NutMang> nut = PhienThuyLuc.Mang.Nut;
+            return Math.Abs(p.CaoSan - q.CaoSan) <= 0.05 && Math.Abs(p.CaoOng - q.CaoOng) <= 0.05 && !(nut.Exists(n => n.Tang == a) && nut.Exists(n => n.Tang == b));
         }
 
         /// Ghi đường nóc lên bản vẽ và áp vào phiên. tangThay ≥ 0: xoá nóc cũ của tầng đó trước. Trả số nóc đã xoá.
@@ -98,7 +106,7 @@ namespace TKPCCC
                 TT_LayerAn(db, tr, TT_LAYER_NOC, 6);
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
                 if (tangThay >= 0)
-                    foreach (Line l in TT_CacNoc(db, tr)) if (TT_TimTang(dq, TT_Giua(l)) == tangThay) { l.UpgradeOpen(); l.Erase(); xoa++; }
+                    foreach (Line l in TT_CacNoc(db, tr)) if (TT_MotTang(dq, TT_TimTang(dq, TT_Giua(l)), tangThay)) { l.UpgradeOpen(); l.Erase(); xoa++; }
                 foreach (Point3d[] p in moi) { Line l = TT_LineNoc(p[0], p[1]); ms.AppendEntity(l); tr.AddNewlyCreatedDBObject(l, true); TT_GhiXData(db, tr, l, kv); }
                 foreach (ObjectId id in sua) TT_GhiXData(db, tr, (Entity)tr.GetObject(id, OpenMode.ForWrite), kv);
                 tr.Commit();

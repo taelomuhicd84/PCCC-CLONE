@@ -59,10 +59,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
         /// Lệnh xong: câu chính đứng trước các lưu ý việc đã ghi vào CauLenh.
         internal static void XongLenh(string cau) { CauLenh = (cau + " " + CauLenh).Trim(); LenhXong = true; }
 
-        /// Phiên có số người dùng nhập: DatMoi của bản vẽ khác xoá hết các số này. boQua: "mã=giá trị" các tham số do spec ghi, không phải người dùng.
+        /// Dấu của nguồn đang chọn, để biết nguồn do spec đặt hay người dùng bấm; "" = tự chọn.
+        public static string DauNguon { get { return DuLieu == null || DuLieu.Nguon == null ? "" : "nguon=" + SoVn.Inv(DuLieu.Nguon[0], 3) + ";" + SoVn.Inv(DuLieu.Nguon[1], 3); } }
+
+        /// Phiên có số người dùng nhập: DatMoi của bản vẽ khác xoá hết các số này. boQua: "mã=giá trị" các tham số và DauNguon do spec ghi, không phải người dùng.
         public static bool CoNhap(ICollection<string> boQua)
         {
-            return PhuongAn.Count + VeBom.Count + HangOng.Count + KNhap.Count + DnNhap.Count > 0 || (DsThamSo != null && DsThamSo.Exists(t => t.Nguon == NguonSo.Nhap && !boQua.Contains(t.Ma + "=" + t.GiaTri)));
+            return PhuongAn.Count + VeBom.Count + HangOng.Count + KNhap.Count + DnNhap.Count + Nhan.Count > 0
+                || (DuLieu != null && (DuLieu.CachVung != "TuDong" || DuLieu.NguonHong != null || (DuLieu.Nguon != null && !boQua.Contains(DauNguon)))) || (DsThamSo != null && DsThamSo.Exists(t => t.Nguon == NguonSo.Nhap && !boQua.Contains(t.Ma + "=" + t.GiaTri)));
         }
 
         // ---------------- quét / dựng ----------------

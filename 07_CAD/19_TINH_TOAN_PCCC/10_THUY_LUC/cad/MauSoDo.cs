@@ -52,7 +52,7 @@ namespace TKPCCC
             }
             catch (System.Exception ex)
             {
-                KyHieuSd.Thay.Clear(); MauSd.Nguon.Clear(); MauSd.LopDoc.Clear(); MauSd.AnhXa.Clear();
+                ttMauDoc = ""; KyHieuSd.Thay.Clear(); MauSd.Nguon.Clear(); MauSd.LopDoc.Clear(); MauSd.AnhXa.Clear();
                 Document doc = AcApp.DocumentManager.MdiActiveDocument;
                 if (doc != null) TT_BaoTl(doc.Editor, "Không dùng được file mẫu sơ đồ " + TT_FileMau + " (" + ex.Message + "): vẽ bằng ký hiệu, layer gốc.");
             }
@@ -60,7 +60,7 @@ namespace TKPCCC
 
         static void TT_DocMau()
         {
-            bool moi = !File.Exists(TT_FileMau), them;
+            bool moi = !File.Exists(TT_FileMau), them, doi;
             using (Database db = new Database(moi, true))
             {
                 if (moi) db.Insunits = UnitsValue.Millimeters;
@@ -71,7 +71,7 @@ namespace TKPCCC
                 {
                     using (Transaction tr = db.TransactionManager.StartTransaction())
                     {
-                        them = TT_BoSungMau(db, tr);
+                        them = TT_BoSungMau(db, tr, out doi);
                         BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
                         foreach (KhoiSd g in KyHieuSd.Goc.Values)
                         {
@@ -93,19 +93,30 @@ namespace TKPCCC
                 }
                 finally { HostApplicationServices.WorkingDatabase = dangLam; }
                 if (!them) return;
-                try { db.SaveAs(TT_FileMau, DwgVersion.Current); }
-                catch (System.Exception) { if (moi) throw; } // file đang mở nơi khác, chỉ thiếu vài ký hiệu mới: vẫn dùng được phần đã đọc, lần sau bổ sung
+                string cat = doi ? TT_ChoCat() + ".dwg" : null; // dấu gốc chỉ xét hình, màu và nét của layer: người dùng có thể đã sửa màu, chữ, thuộc tính trong ký hiệu bị thay
+                try { if (cat != null) File.Copy(TT_FileMau, cat); db.SaveAs(TT_FileMau, DwgVersion.Current); }
+                catch (System.Exception) { if (cat != null) File.Delete(cat); if (moi) throw; return; } // file đang mở nơi khác, chỉ thiếu vài ký hiệu mới: vẫn dùng được phần đã đọc, lần sau bổ sung
+                Document doc = AcApp.DocumentManager.MdiActiveDocument;
+                if (cat != null && doc != null) TT_BaoTl(doc.Editor, "File mẫu sơ đồ: ký hiệu, layer chưa ai sửa hình đã đổi theo bản plugin này; bản trước cất ở " + cat + ".");
             }
+        }
+
+        /// Đường dẫn (chưa có đuôi) để cất file mẫu đang có: không đè bản cất nào, hình người dùng sửa chỉ có ở đó.
+        static string TT_ChoCat()
+        {
+            string g = Path.Combine(Path.GetDirectoryName(TT_FileMau), "MAU_SO_DO_cu_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)), t = g;
+            for (int i = 2; File.Exists(t + ".dwg"); i++) t = g + "_" + i;
+            return t;
         }
 
         static string TT_TenMau(Color c) { return c.ColorMethod == ColorMethod.ByAci ? c.ColorIndex.ToString(CultureInfo.InvariantCulture) : c.ColorValue.R + "," + c.ColorValue.G + "," + c.ColorValue.B; }
 
-        /// Thêm ký hiệu, layer file mẫu chưa có và bày ra model space; cái đã có mà người dùng chưa sửa (còn khớp dấu MauSd.DauGoc) thì theo hình gốc của bản plugin này. Trả có đổi gì không.
-        static bool TT_BoSungMau(Database db, Transaction tr)
+        /// Thêm ký hiệu, layer file mẫu chưa có và bày ra model space; cái đã có mà người dùng chưa sửa (còn khớp dấu MauSd.DauGoc) thì theo hình gốc của bản plugin này (doi). Trả có thêm hoặc đổi gì không.
+        static bool TT_BoSungMau(Database db, Transaction tr, out bool doi)
         {
             const double RONG = 45, CAO = 40; const int COT = 8; // mm, ô bày một ký hiệu
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead); LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
-            ObjectId kieu = DamBaoKieuChu(db, tr); List<Entity> bay = new List<Entity>(); double y = 0; bool doi = false;
+            ObjectId kieu = DamBaoKieuChu(db, tr); List<Entity> bay = new List<Entity>(); double y = 0; doi = false;
             Action<double, double, double, double, string> chu = delegate(double x0, double y0, double cao, double rong, string s)
             { MText t = new MText(); t.Contents = s; t.TextStyleId = kieu; t.TextHeight = cao; t.Width = rong; t.Attachment = AttachmentPoint.TopLeft; t.Location = new Point3d(x0, y0, 0); bay.Add(t); };
             if (!bt.Has(KyHieuSd.TIEN_TO_BLOCK + "VAN_CONG")) chu(0, 14, 3, COT * RONG, "MẪU SƠ ĐỒ CHỮA CHÁY: sửa hình bằng BEDIT (block " + KyHieuSd.TIEN_TO_BLOCK + "…, gốc 0,0 là điểm nối ống), sửa màu và nét bằng LAYER (" + MauSd.TIEN_TO_LOP + "…), rồi lưu file.");
@@ -278,7 +289,7 @@ namespace TKPCCC
             if (pham == "Tatca")
             {
                 if (TT_HoiTu(ed, "Bỏ hết ký hiệu, layer đã thay? [Co/Khong] <Khong>: ", new string[] { "Co", "Khong" }, "Khong") != "Co") { TT_BaoTl(ed, "Giữ nguyên file mẫu."); return; }
-                string cat = Path.Combine(Path.GetDirectoryName(TT_FileMau), "MAU_SO_DO_cu_" + DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture)); // không đè bản cất lần trước: hình người dùng sửa chỉ có ở đó
+                string cat = TT_ChoCat();
                 foreach (string f in new string[] { TT_FileMau, TT_FileAnhXa }) if (File.Exists(f)) File.Move(f, cat + Path.GetExtension(f));
                 TT_VeGoc(doc, KyHieuSd.Goc.Keys, MauSd.Loai);
                 TT_NapMau();

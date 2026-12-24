@@ -40,7 +40,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 foreach (int n in m.NutNguonHong) dn = Math.Max(dn, DnSat(m, n, true));
                 if (dn == 0 && kq.ChiHong) dn = DnSat(m, m.NutNguon, true);
                 s.ThemRa("Ra họng nước chữa cháy trong nhà", dn, kq.QVT, false, dv);
-                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong); if (kq.ChiHong) s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon);
+                s.Ra[s.Ra.Count - 1].Nut.AddRange(m.NutNguonHong.FindAll(n => DnSat(m, n, true) == dn)); if (kq.ChiHong) s.Ra[s.Ra.Count - 1].Nut.Add(m.NutNguon);
             }
             if (dv.QNgoai > 0)
             {
@@ -54,9 +54,10 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 if (v.Hut) s.DnHut = Math.Max(s.DnHut, v.Dn);
                 else if (v.CaQ) { s.DnGop = Math.Max(s.DnGop, v.Dn); gopMin = Math.Min(gopMin, v.Dn); }
                 else nhanh = Math.Max(nhanh, v.Dn);
+            if (nhanh == 0 && dv.SoTruc == 1) { DoanVeBom v = dv.VeBom.Find(x => !x.Hut); if (v != null) nhanh = v.Dn; } // một trục chỉ khai ống "cả Q": dòng đầu là ống sát nguồn
             // ống về bơm không "cả Q" là ống của từng trục sprinkler; hệ chỉ có họng thì là ống của tuyến họng. Khai một trục mà mạng nhiều chỗ vào: ống đó là ống chung, không của riêng trục nào
             if (nhanh > 0 && (dv.SoTruc == 2 || s.Ra.FindAll(t => t.BaoDong).Count < 2))
-                foreach (RaBom t in s.Ra) if ((t.BaoDong || kq.ChiHong && t == s.Ra[0]) && (t.TuChon || nhanh > t.Dn)) { t.Dn = nhanh; t.TuChon = false; }
+                foreach (RaBom t in s.Ra) if ((t.BaoDong || kq.ChiHong && t == s.Ra[0])) { t.Dn = nhanh; t.TuChon = false; }
             foreach (RaBom t in s.Ra) raMax = Math.Max(raMax, t.Dn);
             s.HutTuChon = s.DnHut == 0;
             if (s.HutTuChon) s.DnHut = DnNho(s.Bom.Q, TriSoTl.V_HUT, dv);

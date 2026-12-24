@@ -207,6 +207,10 @@ public class Thu10_SoDo
 
         // họng tiếp nước: mỗi nút một họng, tên theo mạng chứa nút
         m.TiepNuoc.Clear(); m.TiepNuoc.Add(ts.Id); m.TiepNuoc.Add(th.Id); HinhPhang h = SoDoKg.Dung(m, null, null, pc, 0, 0.25);
+        DuLieuQuet qs = HaiMachQuet(false); Ong(qs, 0, 0, -0.4, 30, -0.4, 65); HongTho ta = new HongTho(); ta.Handle = "T0"; ta.X = 10; ta.Y = -0.4; ta.Dn = 50; qs.Hong.Add(ta); qs.NguonHong = new double[] { 0, -0.4, 0 };
+        MangOng sat = DungDoThi.Dung(qs, Dv()); sat.TiepNuoc.Clear(); sat.TiepNuoc.Add(NutTai(sat, 30, 0, 0).Id); sat.TiepNuoc.Add(NutTai(sat, 30, -0.4, 0).Id);
+        List<KhoiPhang> tn = SoDoKg.Dung(sat, null, null, pc, 0, 0.25).Khoi.FindAll(x => x.Ten == "HONG_TIEP_TU");
+        k.Dung("SD hai họng tiếp nước cách nhau 0,4 m: ký hiệu không đè nhau", tn.Count == 3 && tn.TrueForAll(x => tn.TrueForAll(y => x == y || Math.Abs(x.U - y.U) + Math.Abs(x.V - y.V) > 0.25 * 4)), string.Join(" ", tn.ConvertAll(x => x.U.ToString("0.##") + ";" + x.V.ToString("0.##")).ToArray()));
         k.Dung("SD hai họng tiếp nước: vẽ đủ, đúng tên từng mạng", DemKhoi(h, "HONG_TIEP_TU") == 3 && h.Chu.FindAll(t => t.Chu == "SPRINKLER").Count == 1 && h.Chu.FindAll(t => t.Chu == "TỦ VÁCH TƯỜNG").Count == 1, DemKhoi(h, "HONG_TIEP_TU") + "");
         MangOng ms = DungDoThi.Dung(HaiMachQuet(false), Dv()); ms.TiepNuoc.Clear(); HinhPhang h0 = SoDoKg.Dung(ms, null, null, pc, 0, 0.25); ms.TiepNuoc.Add(NutTai(ms, 30, 0, 0).Id); HinhPhang h1 = SoDoKg.Dung(ms, null, null, pc, 0, 0.25);
         k.Dung("SD nhà chỉ có sprinkler: có chữ thì vẽ họng tiếp nước, không có thì thôi", DemKhoi(h0, "HONG_TIEP_TU") == 0 && DemKhoi(h1, "HONG_TIEP_TU") == 2 && CoChu(h1, "SPRINKLER") && !CoChu(h1, "TỦ VÁCH TƯỜNG"), DemKhoi(h0, "HONG_TIEP_TU") + " " + DemKhoi(h1, "HONG_TIEP_TU"));

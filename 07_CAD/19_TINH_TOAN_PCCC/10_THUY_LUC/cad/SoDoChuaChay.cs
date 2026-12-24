@@ -58,14 +58,14 @@ namespace TKPCCC
                 y.Noc.Add(noc);
                 double hien = dq.Tang[tang].CaoOng;
                 y.ZHien = TT_HoiSo(ed, "Cao tim ống ở mái hiên so với sàn (m) <" + SoVn.VietGon(hien, 3) + ">: ", "m", hien, true, TT_CAO_MIN, TT_CAO_MAX);
-                double cao = TT_CaoNocMd(dq, tang, noc, y.ZHien);
+                double cao = TT_CaoNocMd(dq, tang, y.Noc, y.ZHien);
                 y.ZNoc = TT_HoiSo(ed, "Cao tim ống ở nóc so với sàn (m) <" + SoVn.VietGon(cao, 3) + ">: ", "m", cao, true, TT_CAO_MIN, TT_CAO_MAX);
                 if (mai == "Giatcap") y.Buoc = TT_HoiSo(ed, "Chiều dài mỗi cấp (m) <" + SoVn.VietGon(y.Buoc, 3) + ">: ", "m", y.Buoc, true, 0.5, 1000);
             }
             ThamSo nhom = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM");
             if (nhom != null && string.IsNullOrEmpty(nhom.GiaTri))
             {
-                PromptResult r = ed.GetString("\nNhóm nguy cơ phát sinh cháy, TCVN 7336 Phụ lục A (" + string.Join(", ", nhom.LuaChon) + ") <Enter = chỉ vẽ mạng, không tính>: ");
+                PromptResult r = ed.GetString("\nNhóm nguy cơ phát sinh cháy, TCVN 7336 Phụ lục A (" + string.Join(", ", nhom.LuaChon) + ") <Enter = chỉ vẽ mạng, không tính, xoá sơ đồ bơm cũ nếu có>: ");
                 if (r.Status == PromptStatus.Cancel) throw new System.Exception("đã huỷ, bản vẽ không đổi");
                 if (!string.IsNullOrEmpty(r.StringResult)) y.ThamSo["TL_NHOM"] = r.StringResult.Trim();
             }
@@ -125,7 +125,7 @@ namespace TKPCCC
                     List<Point3d[]> noc = y.Noc.FindAll(p => (y.TangMai >= 0 ? y.TangMai : TT_TimTang(dq, TT_Giua(p))) == tang); if (noc.Count == 0) continue;
                     // tờ đã gộp sang tờ cùng cao sàn không còn nút nào: không có bề rộng để tính cao nóc
                     if (double.IsNaN(y.ZNoc) && !PhienThuyLuc.Mang.Nut.Exists(n => n.Tang == tang)) throw new System.Exception("«" + dq.Tang[tang].Ten + "» không có ống riêng để tính cao nóc: ghi z_noc, hoặc vẽ noc trong khung có đầu phun");
-                    double hien = double.IsNaN(y.ZHien) ? dq.Tang[tang].CaoOng : y.ZHien, cao = double.IsNaN(y.ZNoc) ? TT_CaoNocMd(dq, tang, noc[0], hien) : y.ZNoc;
+                    double hien = double.IsNaN(y.ZHien) ? dq.Tang[tang].CaoOng : y.ZHien, cao = double.IsNaN(y.ZNoc) ? TT_CaoNocMd(dq, tang, noc, hien) : y.ZNoc;
                     if (double.IsNaN(y.ZNoc)) bao.Add("Cao tim ống ở nóc tự lấy " + SoVn.VietGon(cao, 2) + " m theo độ dốc quy ước " + SoVn.VietGon(MaiNha.DOC * 100, 1) + " %: khác bản vẽ thì ghi z_noc.");
                     TT_DatNoc(doc, noc, new List<ObjectId>(), TT_KvNoc(y.Kieu, cao, hien, y.Buoc), tang);
                 }
@@ -192,15 +192,15 @@ namespace TKPCCC
             return hop;
         }
 
-        // tham số ("mã=giá trị") spec đã ghi vào phiên: chạy lần lượt nhiều bản vẽ thì không coi là số người dùng nhập
+        // tham số ("mã=giá trị") và nguồn (DauNguon) spec đã ghi vào phiên: chạy lần lượt nhiều bản vẽ thì không coi là số người dùng nhập
         static readonly HashSet<string> TT_TuSpec = new HashSet<string>();
 
         /// {"op":"so_do_chua_chay","khung":[[x1,y1],[x2,y2],…],"cao_san":0,"cao_ong":7,"mai":"keo","z_noc":10,"nhom":"2"}: mọi khoá trừ cao_ong bỏ được.
         static void OpSoDoChuaChay(GoiSpec g, Dictionary<string, object> o)
         {
-            if (PhienThuyLuc.DuLieu != null && !TT_CungBanVe(g.Doc) && PhienThuyLuc.CoNhap(TT_TuSpec) && !LayCo(o, "bo_phien", false))
-                throw new System.Exception("phiên thủy lực đang giữ số đã nhập (tham số, K, DN, về bơm, phương án) của bản vẽ \"" + System.IO.Path.GetFileName(PhienThuyLuc.BanVe) + "\", chạy ở bản vẽ này thì mất: thêm \"bo_phien\":true để bỏ các số đó và chạy tiếp");
-            if (!TT_CungBanVe(g.Doc)) TT_TuSpec.Clear();
+            bool cung = TT_CungBanVe(g.Doc);
+            if (PhienThuyLuc.DuLieu != null && !cung && PhienThuyLuc.CoNhap(TT_TuSpec) && !LayCo(o, "bo_phien", false))
+                throw new System.Exception("phiên thủy lực đang giữ số đã nhập (tham số, K, DN, nguồn, vùng, Nhận là, về bơm, phương án) của bản vẽ \"" + System.IO.Path.GetFileName(PhienThuyLuc.BanVe) + "\", chạy ở bản vẽ này thì mất: thêm \"bo_phien\":true để bỏ các số đó và chạy tiếp");
             List<Point3d> k = Lay(o, "khung") == null ? new List<Point3d>() : DsP(g, Lay(o, "khung"), "khung"), goc = Lay(o, "goc") == null ? new List<Point3d>() : DsP(g, Lay(o, "goc"), "goc");
             if (k.Count % 2 != 0) throw new System.Exception("\"khung\" cần số điểm chẵn: mỗi hai góc một khung");
             YcSoDo y = new YcSoDo(); y.ZHien = Lay(o, "z_hien") == null ? double.NaN : TT_CaoOp(o, "z_hien"); y.ZNoc = Lay(o, "z_noc") == null ? double.NaN : TT_CaoOp(o, "z_noc");
@@ -223,6 +223,7 @@ namespace TKPCCC
                 y.Kieu = Lay(o, "buoc") != null ? MaiNha.CAP : MaiNha.KEO;
                 y.Bao.Add("Spec có noc, z_noc hoặc buoc mà thiếu mai: hiểu là \"" + y.Kieu + "\"" + (y.Kieu == MaiNha.CAP ? " (giật cấp)." : " (theo kèo)."));
             }
+            if (y.Kieu == "" && Lay(o, "z_hien") != null && Lay(o, "cao_ong") != null) y.Bao.Add("Spec có z_hien mà thiếu mai: bỏ qua z_hien.");
             if (y.Kieu != "" && y.Kieu != TT_MAI_PHANG && y.Kieu != MaiNha.KEO && y.Kieu != MaiNha.CAP) throw new System.Exception("\"mai\" là \"" + TT_MAI_PHANG + "\", \"" + MaiNha.KEO + "\" (theo kèo) hoặc \"" + MaiNha.CAP + "\" (giật cấp)");
             List<Point3d> noc = Lay(o, "noc") == null ? new List<Point3d>() : DsP(g, Lay(o, "noc"), "noc"); if (noc.Count % 2 != 0) throw new System.Exception("\"noc\" cần số điểm chẵn: mỗi hai điểm một đường nóc");
             for (int i = 0; i < noc.Count; i += 2) y.Noc.Add(new Point3d[] { noc[i], noc[i + 1] });
@@ -231,9 +232,15 @@ namespace TKPCCC
             Dictionary<string, object> ts = Lay(o, "tham_so") as Dictionary<string, object>; if (ts != null) y.ThamSo = new Dictionary<string, object>(ts);
             if (Lay(o, "nhom") != null) y.ThamSo["TL_NHOM"] = LayChu(o, "nhom", "");
             if (Lay(o, "so_tia") != null) y.ThamSo["TL_HONG_SO_TIA"] = Lay(o, "so_tia");
-            TT_QuetSdnl(g.Doc, y);
-            Dictionary<string, object> ra = TT_VeSdnl(g.Doc, y); ra["op"] = "so_do_chua_chay";
-            foreach (string ma in y.ThamSo.Keys) { ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma); if (t != null) TT_TuSpec.Add(ma + "=" + t.GiaTri); }
+            // lỗi giữa chừng thì dấu vẫn phải khớp phiên: phiên còn của bản vẽ cũ thì giữ dấu cũ, đã sang bản vẽ này thì ghi dấu mới
+            try { TT_QuetSdnl(g.Doc, y); } finally { if (!cung && TT_CungBanVe(g.Doc)) TT_TuSpec.Clear(); }
+            Dictionary<string, object> ra;
+            try { ra = TT_VeSdnl(g.Doc, y); ra["op"] = "so_do_chua_chay"; }
+            finally
+            {
+                foreach (string ma in y.ThamSo.Keys) { ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, ma); if (t != null) TT_TuSpec.Add(ma + "=" + t.GiaTri); }
+                if (y.Nguon.Count > 0) TT_TuSpec.Add(PhienThuyLuc.DauNguon);
+            }
             g.KqDoc.Add(ra); g.Ve += (int)ra["ve"];
         }
 

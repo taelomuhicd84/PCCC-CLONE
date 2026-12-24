@@ -143,10 +143,14 @@ public class Thu10_Mai
     // spec chạy ở bản vẽ khác chỉ chặn khi phiên có số người dùng nhập
     static void CoNhap(ThuKiem k)
     {
-        DuLieuQuet q = DauHoi(5); q.BanVe = "co_nhap.dwg"; PhienThuyLuc.DatMoi(q); k.Dung("Phiên vừa quét: chưa có số nhập", !PhienThuyLuc.CoNhap(new string[0]));
+        DuLieuQuet q = DauHoi(5); q.Nguon = null; q.BanVe = "co_nhap.dwg"; PhienThuyLuc.DatMoi(q); k.Dung("Phiên vừa quét: chưa có số nhập", !PhienThuyLuc.CoNhap(new string[0]));
         ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM"); t.GiaTri = "2"; t.Nguon = NguonSo.Nhap; k.Dung("Phiên có tham số nhập", PhienThuyLuc.CoNhap(new string[0])); k.Dung("Phiên chỉ có tham số do spec ghi", !PhienThuyLuc.CoNhap(new string[] { "TL_NHOM=2" })); t.GiaTri = ""; t.Nguon = NguonSo.Thieu;
         PhienThuyLuc.SuaK(new List<string> { "D0" }, 4); k.Dung("Phiên có K nhập", PhienThuyLuc.CoNhap(new string[0])); PhienThuyLuc.SuaK(new List<string> { "D0" }, double.NaN);
         PhienThuyLuc.VeBom.Add(new DoanVeBom()); k.Dung("Phiên có bảng về bơm", PhienThuyLuc.CoNhap(new string[0])); PhienThuyLuc.VeBom.Clear(); k.Dung("Phiên bỏ hết số nhập", !PhienThuyLuc.CoNhap(new string[0]));
+        PhienThuyLuc.DatNhan("L|X", "ong"); k.Dung("Phiên có nhãn Nhận là", PhienThuyLuc.CoNhap(new string[0])); PhienThuyLuc.DatNhan("L|X", "");
+        q.CachVung = "DaGiac"; k.Dung("Phiên có vùng người dùng vẽ", PhienThuyLuc.CoNhap(new string[0])); q.CachVung = "TuDong";
+        q.Nguon = new double[] { 1.5, 0, 0 }; k.Dung("Phiên có nguồn người dùng bấm", PhienThuyLuc.CoNhap(new string[] { "nguon=1;0" })); k.Dung("Phiên chỉ có nguồn do spec đặt", !PhienThuyLuc.CoNhap(new string[] { PhienThuyLuc.DauNguon })); q.Nguon = null;
+        k.Dung("Phiên về như lúc vừa quét", !PhienThuyLuc.CoNhap(new string[0]));
     }
 
     static void KhacZ(ThuKiem k)
