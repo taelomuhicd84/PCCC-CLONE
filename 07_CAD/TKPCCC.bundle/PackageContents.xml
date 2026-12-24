@@ -54,6 +54,16 @@
         <Command Local="PCCC_TYLE" Global="PCCC_TYLE" />
         <Command Local="PCCC_VUNGBV" Global="PCCC_VUNGBV" />
         <Command Local="PCCC_XOAY" Global="PCCC_XOAY" />
+        <Command Local="PCCC_TINHTOAN" Global="PCCC_TINHTOAN" />
+        <Command Local="PCCC_TT_THUYLUC" Global="PCCC_TT_THUYLUC" />
+        <Command Local="PCCC_TT_TANG" Global="PCCC_TT_TANG" />
+        <Command Local="PCCC_TT_GAN" Global="PCCC_TT_GAN" />
+        <Command Local="PCCC_TT_GHIK" Global="PCCC_TT_GHIK" />
+        <Command Local="PCCC_TT_NGUON" Global="PCCC_TT_NGUON" />
+        <Command Local="PCCC_TT_VUNG" Global="PCCC_TT_VUNG" />
+        <Command Local="PCCC_TT_SODOKG" Global="PCCC_TT_SODOKG" />
+        <Command Local="PCCC_TT_ACQUY" Global="PCCC_TT_ACQUY" />
+        <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
       </Commands>
     </ComponentEntry>
   </Components>

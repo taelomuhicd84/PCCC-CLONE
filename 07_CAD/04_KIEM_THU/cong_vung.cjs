@@ -141,10 +141,10 @@ const ca = da.duyet.map(c => Object.assign({ nhom: 'duyet' }, c)).concat(da.chup
 fs.mkdirSync(T, { recursive: true });
 const t0 = Date.now(), iDll = process.argv.indexOf('--dll'), iCach = process.argv.indexOf('--cach'), CACH = iCach > 0 ? process.argv[iCach + 1] : 'tu';
 if (iDll > 0) fs.copyFileSync(process.argv[iDll + 1], T + '\\TKPCCC.Cad.dll');
-else { // build nhu chay_thu.ps1: moi 07_CAD\NN_*\cad\*.cs va 07_CAD\NN_*\NN_*\cad\*.cs + HangDoi.cs
+else { // build nhu chay_thu.ps1: moi 07_CAD\NN_*\cad\*.cs va 07_CAD\NN_*\NN_*\cad\*.cs + HangDoi.cs, tru 20_Tinh_PCCC (khong vao plugin)
   try { fs.unlinkSync(T + '\\TKPCCC.Cad.dll'); } catch (e) { } // build hong thi khong chay nham DLL cu; chi xoa o nhanh build (--dll co the tro dung file nay)
   const C = path.join(GOC, '07_CAD'), cs = [], cad = d => fs.existsSync(path.join(d, 'cad')) && fs.readdirSync(path.join(d, 'cad')).filter(f => f.endsWith('.cs')).forEach(f => cs.push(path.join(d, 'cad', f)));
-  for (const a of fs.readdirSync(C).filter(f => /^\d\d_/.test(f) && fs.statSync(path.join(C, f)).isDirectory())) {
+  for (const a of fs.readdirSync(C).filter(f => /^\d\d_/.test(f) && f !== '20_Tinh_PCCC' && fs.statSync(path.join(C, f)).isDirectory())) {
     cad(path.join(C, a));
     for (const b of fs.readdirSync(path.join(C, a)).filter(f => /^\d\d_/.test(f) && fs.statSync(path.join(C, a, f)).isDirectory())) cad(path.join(C, a, b));
   }

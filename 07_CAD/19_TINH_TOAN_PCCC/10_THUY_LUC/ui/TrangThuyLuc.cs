@@ -35,6 +35,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         readonly ToolTip goiY = new ToolTip();
         readonly List<string> maQuet = new List<string>();        // mã ? của từng dòng thẻ Số quét
         readonly List<List<HangB2>> hangOngDong = new List<List<HangB2>>(); // hàng B.2 của từng dòng thẻ Ống theo DN
+        readonly Dictionary<DataGridViewCell, string> oSai = new Dictionary<DataGridViewCell, string>(); // ô đỏ đang chờ sửa ⇒ lời báo; còn ô đỏ thì không Quét, không Tính
         List<ThamSo> dsDangNap;
         bool dangNap, choLamMoi, daNghe;
         string thongBao = "";
@@ -185,7 +186,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             vb.Controls.Add(lTruc); vb.Controls.Add(cbSoTruc);
             Nut(vb, "?", delegate { LuoiThamSo.NutHoi(fileMd, "TL_VE_BOM_SO_TRUC", "Số trục cấp"); });
             Label hdVb = new Label(); hdVb.AutoSize = true; hdVb.Padding = new Padding(8, 8, 0, 0);
-            hdVb.Text = "Các đoạn từ nguồn quét về bơm (thứ tự từ nguồn). 2 trục ⇒ dòng không \"cả Q\" mang ½ Q.";
+            hdVb.Text = "Thứ tự từ nguồn về bơm. \"Cả Q\", \"ống hút\" = đoạn chung mọi mạch cùng bơm; 2 trục ⇒ dòng còn lại mang ½ Q. Bỏ một dòng: xoá trống các ô số của dòng đó.";
             vb.Controls.Add(hdVb);
             tVeBom = The("Về bơm", gVeBom, vb);
 
@@ -318,12 +319,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             o.ToolTipText = tip ?? "";
         }
 
-        // Đọc số kiểu VN trong miền [min; max]; sai ⇒ NaN + lời báo (kèm gợi ý khi "3.200" bị đọc là 3 200).
-        static double DocSo(string s, double min, double max, out string loi)
+        // Đọc ô theo donVi trong miền [min; max]; sai ⇒ NaN + lời báo (kèm gợi ý khi "3.200" bị đọc là 3 200).
+        static double DocSo(string s, string donVi, double min, double max, out string loi)
         {
-            loi = "";
-            double x = SoVn.DocSoNhap(s);
-            if (double.IsNaN(x)) { loi = "\"" + s + "\" không phải số (viết kiểu VN: 3,2)"; return double.NaN; }
+            double x = SoVn.DocO(s, donVi, out loi);
+            if (loi.Length > 0) return double.NaN;
             if (x < min || x > max)
             {
                 loi = "Ngoài miền [" + SoVn.VietGon(min, 3) + "; " + SoVn.VietGon(max, 3) + "]: \"" + s + "\" đọc là " + SoVn.VietGon(x, 3);
@@ -336,15 +336,41 @@ namespace TKPCCC.TinhToan.ThuyLuc
         static double DocDn(string s, out string loi)
         {
             if (s.Length == 0) { loi = "Thiếu DN"; return double.NaN; }
-            double x = DocSo(s, DN_MIN, DN_MAX, out loi);
+            double x = DocSo(s, "mm", DN_MIN, DN_MAX, out loi);
             if (!double.IsNaN(x) && Math.Abs(x - Math.Round(x)) > 1e-9) { loi = "DN phải là số nguyên (mm)"; return double.NaN; }
             return x;
         }
 
-        static void XoaHang(DataGridView g)
+        // Nạp lại lưới: ô đỏ của lưới mất theo ⇒ nói rõ số vừa gõ không được dùng.
+        void XoaHang(DataGridView g)
         {
             if (g.IsCurrentCellInEditMode) g.CancelEdit();
+            foreach (DataGridViewCell o in new List<DataGridViewCell>(oSai.Keys))
+                if (o.DataGridView == g) { thongBao = oSai[o] + " — đã bỏ, dùng số cũ."; oSai.Remove(o); }
             g.Rows.Clear();
+        }
+
+        // Ô gõ sai: tô đỏ, giữ chữ đã gõ, báo ở dòng trạng thái; số đang dùng vẫn là số cũ.
+        void BaoSai(DataGridViewCell o, string ten, string loi)
+        {
+            ToO(o, NEN_DO, loi);
+            oSai[o] = thongBao = ten + ": " + loi;
+            CapNhatNut();
+        }
+
+        // Người dùng vừa gõ lại ô o: bỏ lời báo cũ. true = ô đang đỏ.
+        bool HetSai(DataGridViewCell o)
+        {
+            if (!oSai.Remove(o)) return false;
+            thongBao = "";
+            return true;
+        }
+
+        bool ConOSai()
+        {
+            if (oSai.Count == 0) return false;
+            MessageBox.Show("Còn ô đỏ gõ sai, số đó chưa được dùng:\n\n• " + string.Join("\n• ", new List<string>(oSai.Values).ToArray()) + "\n\nSửa ô đỏ rồi bấm lại.", "TKPCCC — Thủy lực");
+            return true;
         }
 
         double SoTs(string ma, double macDinh)
@@ -420,11 +446,8 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         bool BanVeKhac()
         {
-            if (string.IsNullOrEmpty(PhienThuyLuc.BanVe) || PhienThuyLuc.DuLieu == null) return false;
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (doc == null) return false;
-            // PhienThuyLuc.BanVe = Document.Name (PCCC_TT_THUYLUC gán), so y như LenhThuyLuc
-            return !string.Equals(PhienThuyLuc.BanVe, doc.Name ?? "", StringComparison.OrdinalIgnoreCase);
+            return PhienThuyLuc.DuLieu != null && doc != null && !Lenh.TT_CungBanVe(doc);
         }
 
         void CapNhatNut()
@@ -437,7 +460,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bQuet.Text = quetLai ? "Quét bản vẽ (cần quét lại)" : "Quét bản vẽ";
             bQuet.BackColor = quetLai ? NEN_CAM : SystemColors.Control;
             bQuet.Enabled = duCao;
-            bTinh.Enabled = coQuet && PhienThuyLuc.DsThamSo != null && !quetLai;
+            bTinh.Enabled = coQuet && PhienThuyLuc.DsThamSo != null && !quetLai && duCao;
             bVe.Enabled = coQuet;
             bTm.Enabled = PhienThuyLuc.KetQua != null && PhienThuyLuc.KetQua.Loi.Count == 0 && PhienThuyLuc.KetQua.So != null;
             bNguon.Enabled = bVung.Enabled = coQuet;
@@ -487,18 +510,19 @@ namespace TKPCCC.TinhToan.ThuyLuc
                 return;
             }
             if (e.ColumnIndex != 1 && e.ColumnIndex != 2) return;
+            HetSai(r.Cells[e.ColumnIndex]);
             string chu = O(r, e.ColumnIndex), loi;
             double x;
             if (chu.Length == 0)
             {
-                if (e.ColumnIndex == 1 && i > 0) { ToO(r.Cells[1], NEN_CAM, "Thiếu — bắt buộc từ tầng 2"); return; }
+                if (e.ColumnIndex == 1 && i > 0) { t.CaoSan = double.NaN; ToO(r.Cells[1], NEN_CAM, "Thiếu — bắt buộc từ tầng 2"); CapNhatNut(); return; }
                 x = e.ColumnIndex == 1 ? 0 : double.NaN;
                 if (double.IsNaN(x)) { t.CaoOng = double.NaN; ToO(r.Cells[2], NEN_CAM, "Thiếu — bắt buộc trước khi quét"); CapNhatNut(); return; }
             }
             else
             {
-                x = DocSo(chu, CAO_MIN, CAO_MAX, out loi);
-                if (double.IsNaN(x)) { ToO(r.Cells[e.ColumnIndex], NEN_DO, loi); thongBao = "Tầng " + t.Ten + ": " + loi; CapNhatNut(); return; }
+                x = DocSo(chu, "m", CAO_MIN, CAO_MAX, out loi);
+                if (double.IsNaN(x)) { BaoSai(r.Cells[e.ColumnIndex], "Tầng " + t.Ten, loi); return; }
             }
             ToO(r.Cells[e.ColumnIndex], Color.Empty, "");
             thongBao = "";
@@ -534,6 +558,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ----- Quét, Tính, Vẽ, Thuyết minh, Nguồn / Vùng -----
         void Quet()
         {
+            if (ConOSai()) return;
             int iThieu;
             string thieu = PhienThuyLuc.ThieuTang(PhienThuyLuc.TangNhap, out iThieu);
             if (thieu != "")
@@ -571,7 +596,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void Tinh()
         {
-            if (!CanPhien("tính")) return;
+            if (!CanPhien("tính") || ConOSai()) return;
             if (PhienThuyLuc.DsThamSo == null) { MessageBox.Show("Chưa có tham số: bấm Quét bản vẽ.", "TKPCCC — Thủy lực"); return; }
             if (!BanQuyen.ChoChay()) { MessageBox.Show("Bản quyền TKPCCC chưa hợp lệ: chạy PCCC_BANQUYEN.", "TKPCCC — Thủy lực"); return; }
             KetQuaMang kq = PhienThuyLuc.Tinh();
@@ -600,6 +625,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             KetQuaMang kq = PhienThuyLuc.KetQua;
             if (kq == null || kq.Loi.Count > 0 || kq.So == null) { MessageBox.Show("Bấm Tính (không còn lỗi) trước khi lập thuyết minh.", "TKPCCC — Thủy lực"); return; }
+            BanVeKhac(); // bản vẽ vừa lưu tên khác: thuyết minh ghi tên mới, vào thư mục mới
             string f = PhienThuyLuc.GhiThuyetMinh(null);
             try { Process.Start(f); }
             catch (Exception ex) { MessageBox.Show("Đã ghi " + f + " nhưng không mở được trình duyệt: " + ex.Message, "TKPCCC — Thuyết minh"); }
@@ -712,6 +738,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         {
             List<ThamSo> ds = PhienThuyLuc.DsThamSo;
             if (ds == null) return;
+            if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
             ThamSoTl.CapNhatTraBang(ds);
             luoiTs.LamMoi();
             if (ts != null && ts.Ma == "TL_LOAI_ONG")
@@ -726,7 +753,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             if (ts != null && ts.Ma == "TL_VE_BOM_SO_TRUC") { dangNap = true; try { NapVeBom(); } finally { dangNap = false; } }
             if (ts != null && ts.Ma == "TL_K_DV") { dangNap = true; try { NapK(); } finally { dangNap = false; } }
-            if (PhienThuyLuc.KetQua != null) thongBao = "Tham số đã đổi: bấm Tính để cập nhật kết quả.";
             CapNhatNut();
         }
 
@@ -826,37 +852,25 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DataGridViewRow r = gDoan.Rows[e.RowIndex];
             string khoa = r.Tag as string;
             if (khoa == null) return;
-            string loi;
-            double x = DocDn(O(r, 5), out loi);
-            if (double.IsNaN(x)) { ToO(r.Cells[5], NEN_DO, loi); return; }
-            int dn = (int)Math.Round(x);
+            string chu = O(r, 5), loi;
+            bool dangDo = HetSai(r.Cells[5]);
             DoanMang dc = null;
             if (PhienThuyLuc.Mang != null) foreach (DoanMang d in PhienThuyLuc.Mang.Doan) if (d.Khoa == khoa) { dc = d; break; }
-            if (dc != null && dc.Dn == dn)
+            if (chu == "")
             {
-                // đi qua ô (EditOnEnter) / gõ lại đúng DN cũ: giữ nguồn DN (cờ "đoán") và kết quả; chỉ trả màu ô như NapDoan
-                bool doan = dc.NguonDn == "chu" || dc.NguonDn == "";
-                ToO(r.Cells[5], doan ? NEN_CAM_NHAT : Color.Empty, doan ? "DN đoán (chữ gần ống / mặc định) — kiểm lại" : "");
+                // xoá trống = bỏ DN sửa tay, trả DN của bản vẽ; chưa sửa tay thì nạp lại số cũ (ô thiếu DN vốn trống: chỉ đi qua)
+                if (PhienThuyLuc.DnDaSua(khoa)) HoanLai(delegate { PhienThuyLuc.SuaDn(khoa, 0); MoLai(); });
+                else if (dangDo || (dc != null && dc.Dn > 0)) HoanLai(MoLai);
                 return;
             }
+            double x = DocDn(chu, out loi);
+            if (double.IsNaN(x)) { BaoSai(r.Cells[5], "Đoạn " + khoa, loi); return; }
+            int dn = (int)Math.Round(x);
+            if (dc != null && dc.Dn == dn) { if (dangDo) HoanLai(MoLai); return; } // đi qua ô (EditOnEnter) / gõ lại đúng DN cũ: giữ nguồn DN (cờ "đoán") và kết quả
             HoanLai(delegate { PhienThuyLuc.SuaDn(khoa, dn); MoLai(); });
         }
 
         // ----- Đầu phun (K) -----
-        static string NguonK(string n)
-        {
-            switch (n ?? "")
-            {
-                case "xdata": return "XData";
-                case "thuoc_tinh": return "thuộc tính block";
-                case "chu": return "nhãn chữ sát đầu (đoán)";
-                case "ten_block": return "tên block (đoán)";
-                case "ghi_chu": return "ghi chú chung (đoán)";
-                case "nhap": return "Sửa tay (chưa ghi bản vẽ)";
-                default: return "mặc định TL_K";
-            }
-        }
-
         void NapK()
         {
             XoaHang(gK);
@@ -864,7 +878,6 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (dq == null) return;
             string dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo);
             gK.Columns[3].HeaderText = "K (" + ThamSoTl.DvKChu(PhienThuyLuc.DsThamSo) + ")";
-            double mot = Bang7336.DoiK(1, dvMa); // K dạng lõi của 1 đơn vị đang chọn
             List<string> thuTu = new List<string>();
             Dictionary<string, List<DauTho>> nhom = new Dictionary<string, List<DauTho>>(StringComparer.Ordinal);
             foreach (DauTho d in dq.Dau)
@@ -889,13 +902,13 @@ namespace TKPCCC.TinhToan.ThuyLuc
                     if (!(double.IsNaN(d.K) && double.IsNaN(d0.K)) && !(Math.Abs(d.K - d0.K) <= 1e-9 * Math.Max(1, Math.Abs(d0.K)))) cungK = false;
                 }
                 string ten = rbDauK.Checked ? (d0.Ten ?? "") + " · " + d0.Handle : (khoa == "" ? "(không tên)" : khoa);
-                string chuK = !cungK ? "nhiều giá trị" : double.IsNaN(d0.K) ? "" : SoVn.VietGon(d0.K / mot, 4);
+                string chuK = !cungK ? "nhiều giá trị" : KGhiChu.HienK(d0.K, dvMa);
                 string chuLoi = !cungK ? "" : double.IsNaN(d0.K) ? "TL_K" : SoVn.VietGon(d0.K, 4);
                 string tg = string.Join(", ", new List<int>(tang).ConvertAll(x => x.ToString()).ToArray());
-                int r = gK.Rows.Add(ten, tg, ds.Count.ToString(), chuK, chuLoi, cungNguon ? NguonK(d0.NguonK) : "nhiều nguồn");
+                int r = gK.Rows.Add(ten, tg, ds.Count.ToString(), chuK, chuLoi, !cungNguon ? "nhiều nguồn" : d0.NguonK == "nhap" ? "Sửa tay (chưa ghi bản vẽ)" : KGhiChu.TenNguon(d0.NguonK));
                 gK.Rows[r].Tag = handle;
-                bool doan = !cungNguon || d0.NguonK == "" || d0.NguonK == "chu" || d0.NguonK == "ten_block" || d0.NguonK == "ghi_chu";
-                if (doan) ToO(gK.Rows[r].Cells[3], d0.NguonK == "" && cungNguon ? NEN_CAM : NEN_CAM_NHAT, "K đoán / mặc định — kiểm catalogue rồi nhập K");
+                bool doan = !cungNguon || d0.NguonK == "" || KGhiChu.LaDoan(d0.NguonK);
+                if (doan) ToO(gK.Rows[r].Cells[3], d0.NguonK == "" && cungNguon ? NEN_CAM : NEN_CAM_NHAT, "K đoán / mặc định — kiểm catalogue rồi nhập K; đúng K đang hiện thì gõ lại kèm đơn vị để xác nhận, vd 5,6gpm · 80lpm");
             }
         }
 
@@ -905,23 +918,23 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DataGridViewRow r = gK.Rows[e.RowIndex];
             List<string> handle = r.Tag as List<string>;
             if (handle == null) return;
-            string chu = O(r, 3);
+            string chu = O(r, 3), dvMa = ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo);
+            bool dangDo = HetSai(r.Cells[3]);
             if (chu == "nhiều giá trị") return; // đi qua ô không sửa
             double k = double.NaN;
             if (chu != "")
             {
-                k = KGhiChu.DocNhap(chu, ThamSoTl.DvKMa(PhienThuyLuc.DsThamSo));
-                if (double.IsNaN(k)) { ToO(r.Cells[3], NEN_DO, "\"" + chu + "\" không đọc được K: gõ số (đơn vị TL_K_DV) hoặc kèm đơn vị, vd 5,6gpm · 80lpm"); return; }
+                k = KGhiChu.DocNhap(chu, dvMa);
+                if (double.IsNaN(k)) { BaoSai(r.Cells[3], "Đầu phun " + O(r, 0), KGhiChu.LoiNhap(chu, dvMa, ThamSoTl.DvKChu(PhienThuyLuc.DsThamSo))); return; }
             }
             bool nhap = false, giong = true;
             foreach (DauTho d in PhienThuyLuc.DuLieu.Dau)
                 if (handle.Contains(d.Handle))
                 {
                     if (d.NguonK == "nhap") nhap = true;
-                    if (double.IsNaN(k) ? !double.IsNaN(d.K) || d.NguonK != "" : !(Math.Abs(d.K - k) <= 1e-9 * Math.Max(1, k))) giong = false;
+                    if (double.IsNaN(k) ? !double.IsNaN(d.K) || d.NguonK != "" : !KGhiChu.GiuK(d, chu, k, dvMa)) giong = false;
                 }
-            if (double.IsNaN(k) && !nhap) { if (!giong) HoanLai(MoLai); return; } // xoá ô mà chưa sửa tay: không có gì để trả, nạp lại số cũ
-            if (!double.IsNaN(k) && giong) return;                               // đi qua ô / gõ lại đúng K cũ
+            if (double.IsNaN(k) ? !nhap : giong) { if (dangDo || !giong) HoanLai(MoLai); return; } // đi qua ô / gõ lại đúng K cũ / xoá ô chưa sửa tay: chỉ nạp lại số cũ
             HoanLai(delegate { PhienThuyLuc.SuaK(handle, k); MoLai(); });
         }
 
@@ -1028,27 +1041,28 @@ namespace TKPCCC.TinhToan.ThuyLuc
             SuaThamSo(t);
         }
 
-        // Ghi lưới Về bơm vào PhienThuyLuc.VeBom (dòng sai tô đỏ và bỏ qua, báo ở dòng trạng thái).
+        // Ghi lưới Về bơm vào PhienThuyLuc.VeBom (dòng sai tô đỏ, chưa dùng; còn dòng đỏ thì Tính dừng).
         void GhiVeBom()
         {
+            foreach (DataGridViewCell o in new List<DataGridViewCell>(oSai.Keys)) if (o.DataGridView == null || o.DataGridView == gVeBom) oSai.Remove(o); // ghi lại từ đầu; dòng vừa xoá: ô không còn lưới
             List<DoanVeBom> moi = new List<DoanVeBom>();
             int sai = 0;
             foreach (DataGridViewRow r in gVeBom.Rows)
             {
                 if (r.IsNewRow) continue;
-                string sDn = O(r, 0), sL = O(r, 1), sKt = O(r, 4), loi;
-                if (sDn == "" && sL == "" && sKt == "") continue;
+                string sDn = O(r, 0), sL = O(r, 1), sKt = O(r, 4), loi, dong = "Về bơm dòng " + (r.Index + 1);
+                if (sDn == "" && sL == "" && sKt == "") { foreach (int c in new int[] { 0, 1, 4 }) ToO(r.Cells[c], Color.Empty, ""); continue; } // xoá trống = bỏ dòng
                 bool ok = true;
                 double dn = DocDn(sDn, out loi);
-                if (double.IsNaN(dn)) { ToO(r.Cells[0], NEN_DO, loi); ok = false; } else ToO(r.Cells[0], Color.Empty, "");
-                double l = sL == "" ? double.NaN : DocSo(sL, 0, L_MAX, out loi);
+                if (double.IsNaN(dn)) { BaoSai(r.Cells[0], dong, loi); ok = false; } else ToO(r.Cells[0], Color.Empty, "");
+                double l = sL == "" ? double.NaN : DocSo(sL, "m", 0, L_MAX, out loi);
                 if (sL == "") loi = "Thiếu L";
-                if (double.IsNaN(l) || l <= 0) { ToO(r.Cells[1], NEN_DO, l <= 0 ? "L phải > 0" : loi); ok = false; } else ToO(r.Cells[1], Color.Empty, "");
+                if (double.IsNaN(l) || l <= 0) { BaoSai(r.Cells[1], dong, l <= 0 ? "L phải > 0" : loi); ok = false; } else ToO(r.Cells[1], Color.Empty, "");
                 double kt = double.NaN;
                 if (sKt != "")
                 {
-                    kt = DocSo(sKt, 1e-9, 1e12, out loi);
-                    if (double.IsNaN(kt)) { ToO(r.Cells[4], NEN_DO, loi); ok = false; } else ToO(r.Cells[4], Color.Empty, "");
+                    kt = DocSo(sKt, "", 1e-9, 1e12, out loi);
+                    if (double.IsNaN(kt)) { BaoSai(r.Cells[4], dong, loi); ok = false; } else ToO(r.Cells[4], Color.Empty, "");
                 }
                 if (!ok) { sai++; continue; }
                 DoanVeBom d = new DoanVeBom();

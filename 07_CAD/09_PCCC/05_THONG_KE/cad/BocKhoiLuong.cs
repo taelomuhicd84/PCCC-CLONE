@@ -257,6 +257,9 @@ namespace TKPCCC
             Cong(bc.Kq.DongKhu[ten], DongKhoa(ma, loai), sl);
         }
 
+        /// Mã viết theo danh mục: "bc_khoi" gõ tay ở attribute là BC_KHOI, không thành loại thứ hai. Mã lạ giữ nguyên.
+        static string MaChuan(BoiCanh bc, string ma) { VatTu v = TimMa(bc.Dm, ma); return v != null ? v.ma : ma; }
+
         /// Mã thiết bị của block: attribute MA_VT > gán riêng trạng thái block động ("tên|chủng loại", PCCC_GAN Rieng) > tên block là mã
         /// trong danh mục > tên block đã gán (PCCC_GAN). null = không phải thiết bị.
         static string MaThietBi(BlockReference br, BoiCanh bc)
@@ -264,17 +267,17 @@ namespace TKPCCC
             foreach (ObjectId id in br.AttributeCollection)
             {
                 AttributeReference ar = bc.Tr.GetObject(id, OpenMode.ForRead) as AttributeReference;
-                if (ar != null && ar.Tag.ToUpperInvariant() == TAG_MA && ar.TextString.Trim() != "") return ar.TextString.Trim();
+                if (ar != null && ar.Tag.ToUpperInvariant() == TAG_MA && ar.TextString.Trim() != "") return MaChuan(bc, ar.TextString.Trim());
             }
             string ten = TenBlock(br, bc.Tr), ma;
             if (br.IsDynamicBlock && bc.CoAliasLoai(ten))
             {
                 string loai = ChungLoai(br);
-                if (loai != null && bc.Alias.TryGetValue(ten + "|" + loai, out ma)) return ma;
+                if (loai != null && bc.Alias.TryGetValue(ten + "|" + loai, out ma)) return MaChuan(bc, ma);
             }
             VatTu v = TimMa(bc.Dm, ten);
             if (v != null && v.loai == "block") return v.ma;
-            return bc.Alias.TryGetValue(ten, out ma) ? ma : null;
+            return bc.Alias.TryGetValue(ten, out ma) ? MaChuan(bc, ma) : null;
         }
 
         /// nhan = số lần lặp của các MINSERT cha (block nằm trong MINSERT 3x4 được đếm 12 lần).

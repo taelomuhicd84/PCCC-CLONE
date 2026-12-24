@@ -192,6 +192,103 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Chưa có ca thử: nhánh > 16 tổ hợp; lần 2 tìm điểm vào (cho vào S tại đầu phun); tủ gắn trên hai nửa của khối nằm dưới E; JSON phiên chưa xuất `KhoiVong`/`NutKhoi`
   (UI chỉ đọc `CachGiai`); chưa thử bản vẽ thật. Review `cad-review` để cuối đợt C (sau C5).
 
+## 2026-12-19 chiều (máy HP) — C5: bỏ 20_Tinh_PCCC khỏi build + tích hợp file chung 9.2 (`06ed59a`, `9a815a2`, `673630f`)
+Người dùng: "chạy tiếp tính toán" ⇒ C5 theo chốt 18/12 tối #13 ("Bỏ khỏi build": 20_ không vào plugin, 19_ thay thế, trang "Tính PCCC" mở `PCCC_TINHTOAN`).
+- Soát: diff chưa commit ở 10 file chung 07_CAD (sửa lần cuối 12/12 và 14/12, không phiên nào đụng từ đó) đều là tích hợp 20_; `BangTraCuu.cs`, `LenhBotChat.cs`, `LenhYoutube.cs`
+  dùng lớp `CuaSoCad20` của 20_ (bỏ 20_ khỏi build thì không biên dịch được). Sao lưu `git diff` ra `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch`
+  (kiểm `git apply --check -R` OK) + bản sao 10 file `ban_sao_file_chung_1412/`, rồi trả 9 file về HEAD. `BangChinh.cs`: giữ trang "Tính PCCC" (hằng `TINH_PCCC`, nút 🧮 màu hồng),
+  thay `TrangHubTinh20` bằng `BangTienIch(PhanHe.TINH_PCCC, ...)`; phần `GhimPalette` (không thuộc 20_) để nguyên ngoài commit (commit bằng blob `hash-object` + `update-index`).
+- Mã: `DS_LENH` + `PackageContents.xml` 8 lệnh; `PhanHe.TINH_PCCC` 8 thẻ (nhóm 1 Tính toán: TINHTOAN, THUYLUC, SODOKG; nhóm 2 Sửa số liệu: TANG, GAN, GHIK, NGUON, VUNG);
+  `build.bat` lọc `20_Tinh_PCCC` ở vòng gom + `xcopy` 19_ `01_TRI_THUC_TINH`, `03_DU_LIEU_TINH` vào `Contents\tinh_toan` (kiểm có `thuy_luc_7336.json`); glob biên dịch của `chay_thu`,
+  `thu_mcp`, `thu_ban_quyen`, `bien_dich_thu` lọc 20_; `chay_thu.ps1` cuối gọi `thu_tinh_toan.ps1` + `thu_cad_tinh.ps1` (in dòng LOI, Kiem theo mã thoát); `kiem_lien_ket`
+  phep8_9 loại `04_KIEM_THU_TINH`, `20_Tinh_PCCC` vào SKIP; `HUONG_DAN_SU_DUNG.md` 4.8; README 07_CAD "Tính PCCC = 19".
+- Sự cố + sửa: `build.bat` trong worktree gọi `cai_dat.bat /lai` dù có chốt chặn ⇒ liên kết `ApplicationPlugins\TKPCCC*.bundle` của AutoCAD trỏ sang worktree. Nguyên nhân CÓ SẴN:
+  `findstr /C:"\.claude\worktrees\"` — `findstr` coi `\` là ký tự thoát (cả trong /C:) nên không bao giờ khớp (cả `\Temp\`). Trả liên kết về cây chính (`cai_dat.bat /lai` ở cây
+  chính), sửa thành `\\` (thử 4 đường dẫn bằng .bat tạm, build lại trong worktree: liên kết giữ nguyên).
+- Test (log `%TEMP%\tt_test_tong_1912d`, worktree = `main` `06ed59a`): build OK 4 s; `chay_thu` 327 / 6 / 5 (6 LOI có sẵn của báo cháy, +2 dòng 19_: `thu_tinh_toan` 1593 ca DAT,
+  `thu_cad_tinh` DAT); `thu_mcp` TAT CA DAT; `thu_gui` lần 1 LOI `cad_tt` đầu tiên (các gọi MCP sau DAT), chạy lại TAT CA DAT; `kiem_lien_ket` 12 lỗi (skill phiên khác), 31 cảnh báo
+  (trước khi đưa 20_ vào SKIP: 62, 31 cái của 20_).
+- Để lại cho người dùng: `GhimPalette` chưa commit; sửa cửa sổ modeless 3 file dùng `CuaSoCad20` (trong patch); thử tay trang "Tính PCCC". Việc kế: review cuối đợt C.
+
+## 2026-12-21 — người dùng chốt 2 điểm để lại của C5
+"1/ bỏ, 2/ gỡ": `GhimPalette` bỏ (`BangChinh.cs` cây chính trả về HEAD; bản cũ trong `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/ban_sao_file_chung_1412/`); sửa cửa sổ
+modeless dùng `CuaSoCad20` ở 3 file gỡ hẳn (đã gỡ ở C5, không áp lại). Cây chính 07_CAD hết phần sửa dở của đợt 20_.
+
+## 2026-12-21 — review cuối đợt C (C1–C5): 1 CHẶN, 11 NÊN SỬA ⇒ đợt D
+- Test tổng trên `673630f` (worktree, log `%TEMP%\tt_test_tong_2112a`): build OK; `chay_thu` 327 DAT / đúng 6 LOI có sẵn / 5 bỏ qua (19_: 1593 ca DAT, `thu_cad_tinh` DAT);
+  `thu_mcp` TAT CA DAT; liên kết ApplicationPlugins vẫn trỏ cây chính.
+- Workflow `wf_52de9a14-ef4` (vai `cad-review`, `general-purpose` Opus effort max, chỉ đọc + chương trình thử trong %TEMP%): 4 góc song song C4 / C3 / C1+C2 / C5 rồi 1 kiểm chứng
+  đối kháng. Góc C4 + kiểm chứng chạm 429 (reset 13:50) ⇒ 15:15 resume cùng run id: 3 góc lấy cache, chạy lại 2 agent.
+- Kết quả: 31 phát hiện — 1 CHẶN (C4-1: tủ họng dưới đoạn tương đương nằm dưới E ⇒ IndexOutOfRange ở `GiaiMang.cs:1076`, chế độ mặc định; trước C4 ra số), 11 NÊN SỬA
+  (C4-2 P_họng thiếu Q_tđ/2; C3-1..4 ô sửa K + ca thử; C12-1..3 cảnh báo Q ngoài chỉ ở Ghi chú, ngưỡng H.1.3.3 viết cứng, chú thích ngoại lệ sai; C5-1..3 `.gitignore`,
+  DS_LENH NGUON, thẻ palette TANG / TL), 19 GHI CHÚ. Kiểm chứng: cả 12 CHẶN + NÊN SỬA ĐÚNG. Phần đúng đã xác nhận: A_1 = 0,01108 khớp Bảng B.1; M_MPA = 100 nhất quán;
+  nguyên văn [C81]–[C85] đúng; 8 lệnh khai đủ, khớp `[CommandMethod]`; bộ lọc 20_ và chốt findstr đúng; vòng đơn giữ số; > 16 tổ hợp khớp vét cạn (2 mạng).
+- Lưu: bảng ở `REVIEW_THUY_LUC.md` mục 4; JSON đủ ở `review_dot_c/review_dot_c.json`; nguồn chương trình thử `review_dot_c/rv_*`. Sửa ngay C5-1 (`.gitignore` thêm
+  `07_CAD/TKPCCC.bundle/Contents/tinh_toan/`). TIEN_DO: việc kế đợt D (D1 CHẶN C4 ⇒ D2 C3 ⇒ D3 C1+C2 ⇒ D4 C5).
+
+## 2026-12-22 (máy HP) — D1: tủ họng trong vùng sprinkler, tủ bất lợi, cột áp bơm hai đường, kết quả không theo cách vẽ (`5ca5dd2`, `776ea73`, `3f975ea`, `ed7f27d`, `b3348c9`, `ded44e5`, `415bebf`, `626d3c3`)
+Người dùng: "chạy tiếp tính toán" ⇒ đợt D, việc D1 (C4-1 … C4-7 của review 21/12).
+- **D1 (`5ca5dd2`)**: nút rẽ j = nút có nước sprinkler đầu tiên gặp khi đi từ tủ c* (mạng con, trục, hai nửa của mọi khối). j dưới E ⇒ QVT là lưu lượng lấy ra cố định tại j trong giải mạng; j trên
+  nửa của khối dưới E ⇒ nút phụ lấy ra 2·QVT, x trả lại QVT; họng quyết định ⇒ dời đều áp vùng, giữ lưu lượng đầu. Hết IndexOutOfRange (C4-1), P_họng đủ phần sprinkler (C4-2), ca thử + KQ.json
+  "khoi" (C4-3, C4-7), dòng phương án / cảnh báo / ApHong theo phương án được chọn (C4-4 … C4-6). GiaiLuoi: đầu đang đóng mở lại bằng K·√(H − H_đầu); dừng khi tới nền nhiễu số thực.
+- **Kiểm chứng vòng 1** (`wf_c2209b80-34c`, 3 góc: thủy lực độc lập bằng Python / mã + báo cáo / test + tài liệu): C4-1 … C4-7 ĐÚNG; hai góc cùng tìm một lỗi CHẶN CÓ TỪ TRƯỚC (tủ bất lợi chọn theo
+  R_c) + 12 NÊN SỬA + 16 GHI CHÚ.
+- **D1b (`776ea73`)**: thử lấy nước ở từng tủ, PB và Qbom lớn nhất; cảnh báo của phương án bị loại không lẫn vào kết quả; K6, K14 sửa; đánh số nút, ống theo toạ độ (trước: xoá vẽ lại ống làm đổi PB ở 4,7 %
+  mạng nhiều vòng, tới 5,8 lần). Bản đầu gom tủ theo nút nối để bớt lần giải là SAI (vòng chỉ có tủ) ⇒ bỏ, giải đủ từng tủ.
+- **Kiểm chứng vòng 2** (`wf_c6295ead-6a1`, 2 góc trên `776ea73`, chạm hạn mức 5 giờ ⇒ lấy phát hiện từ bản ghi agent): 1 CHẶN có từ trước (họng riêng khác tầng chọn sai tủ: PB 0,2485 thay vì 0,4473 MPa),
+  1 hồi quy của D1b (mất cảnh báo Bảng B.2), 6 NÊN SỬA, 3 GHI CHÚ, 10 dòng mã chưa có ca thử giữ.
+- **D1c (`3f975ea`)**: sửa hết vòng 2. Cột áp bơm = max hai đường đi trọn tới bơm, mỗi đường 20 % của chính nó [KBT:41]; mỗi tủ một trường hợp, vùng riêng; họng riêng chọn tủ theo PB_VT; hoà nhau có dung sai
+  1e-6 m rồi theo toạ độ; nhiều nguồn như nhau ⇒ cảnh báo; phương án (b) lỗi ⇒ lỗi chặn. Tự quét "tăng dần P lăng" lộ thêm một lỗi có từ trước mà mọi cách kiểm khác bỏ sót: vùng tự động có vòng hai vị trí
+  nút n chỉ xét Q_yc ở một vị trí ⇒ P lăng 0,15 → 0,2 MPa làm số đầu 10 → 9, PB 0,5329 → 0,4379; nay xét mọi vị trí.
+- **Kiểm chứng vòng 3** (`wf_510d80ac-17c`, 2 góc trên `3f975ea`): bộ tính độc lập viết riêng bằng Python khớp plugin ≤ 6e-11 ở hơn 8 000 lượt (cây, một vòng ½ Q, giải mạng, vùng tự động, nhiều tầng, họng chung và riêng); 22 phát hiện, 0 CHẶN. Sửa ở D1d, D1e, D1f,
+trừ 3A-2 (mạch họng riêng có vòng, thiên an toàn) ⇒ D3 (từng dòng: `review_dot_d/d1_vong3.json`, trường `xu_ly`).
+- **D1d (`ed7f27d`)**: nhiều tủ chậm gấp 9,6 (320 tủ: 1,2 → 11,6 s) ⇒ sắp nhãn vùng một lần, còn 4,5 s; > 4 khối hai vị trí nút n: leo hai lượt (theo đường đầu phun, theo đường họng), so với thử hết tổ hợp còn 1/150 mạng lệch
+  (0,8 %; trước 4 mạng, tới 1,8 %); hoà nhau ở khối nhiều vòng lấy cung có tổng sức cản hai nửa gần nhau hơn; C07 làm tròn lệch biên; ngưỡng cân bằng khối lượng 1e-6; K6 cho họng riêng cùng bơm; cụm van ≤ 3 m là một chỗ.
+- **D1e (`b3348c9`)**: hai chỗ im lặng có từ trước do bộ tính độc lập tìm ra: khai họng RIÊNG mà tủ vẽ trên ống sprinkler (PB thấp 7–18 %), tủ rời nguồn bị bỏ (ống hở 0,4 m ⇒ PB thấp 8,6 %) ⇒ CẢNH BÁO nêu tên tủ.
+- **D1f (`ded44e5`)**: phần còn lại của vòng 3 và những gì phép thử LẬT GƯƠNG lộ ra: hoà nhau phân xử theo ống nhỏ hơn thay vì toạ độ; đầu xa như nhau tính từng đầu; tủ trên đoạn vòng khô đi đường ít sức cản
+  nhất; họng riêng cùng bơm ống chung mang cả hai lưu lượng; đa giác bắt điểm; van báo động trước công tắc dòng chảy; > 4 khối vòng thêm lượt tìm Q_CT nhỏ nhất. Thử bỏ bớt đầu "đối xứng" cho nhanh là SAI
+  (lệch 51 %) ⇒ bỏ, tính đủ. 118 đột biến: 21 cái lọt lần đầu ⇒ thêm 9 ca, siết 6 ca (lộ thêm 1 lỗi: báo cảnh báo DN của ống không dùng), nay 114 đỏ, 4 không đổi kết quả.
+- **D1g (`415bebf`)**: phép thử CẮT KHÚC (vẽ liền so với chia nhiều khúc) lộ lỗi có từ trước: ống dài đều thì nhiều cách đi bằng hệt nhau, nhiễu số thực 1e-16 chọn thay, nên chia một ống thành hai khúc đổi PB ở
+  494/3 708 lưới đều 3 × 3 (13 %, tới 6,7 %), 37/13 120 lưới ngẫu nhiên (tới 15 %), 1 % vòng đơn đều. Sửa ở bốn chỗ chọn (khe bỏ của vòng đơn, cung, hai nửa, chỗ nhánh tủ nối vào): so có dung sai, bằng nhau thì
+  phân xử theo hai trục của chính mạng (`TrucHoa`). Bản đầu phân xử theo trục X, Y của bản vẽ: hết lỗi cắt khúc nhưng nhà lật gương lệch nhiều hơn (8 → 23 lượt trong 3 810, tới 28 %) ⇒ đổi sang trục của mạng, nay
+  vùng đa giác lật gương 0 lượt lệch. 14 đột biến, 14 đỏ.
+- Quét ngẫu nhiên trên mã cuối (`review_dot_d/quet/`, kiểu quét ở `REVIEW_THUY_LUC.md` mục 5): 0 lỗi nội bộ, 0 sai bất biến; nhiều tủ: PB = lớn nhất của từng tủ (13 752 mạng đa giác, 3 318 mạng vùng tự động);
+  K14 41 832 tủ khớp cách tính khác; nhiều tầng 5 492 mạng; họng riêng 3 859 mạng; tăng dần P lăng 52 169 lượt không chỗ nhảy; vẽ lại / xoay / toạ độ VN2000 39 669 lần so không đổi; cắt khúc 69 514 lần so +
+  103 796 lưới đều, vòng đều không đổi; lật gương 1 300 mạng × 3 kiểu: vùng đa giác, giải mạng không đổi; vùng tự động 1–2 đầu không đo được bước còn lệch (số đo ở `10_THUY_LUC.md`).
+- Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212d`): build OK; `thu_tinh_toan` **1827 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` đúng 5 LOI có sẵn của báo cháy.
+  `thu_gui` không chạy (AutoCAD của người dùng đang mở).
+
+## 2026-12-22 (máy HP) — D2: K đầu phun (`ac8b4ad`)
+Tiếp đợt D, bảy phát hiện C3-1 … C3-7 của review 21/12.
+- C3-1: bấm vào ô K rồi đi ra là K đoán / K XData thành "Sửa tay" ⇒ chỉ coi là sửa khi CHỮ khác chữ đang hiện (`KGhiChu.HienK`, `GiuK`); gõ lại đúng số KÈM đơn vị = xác nhận K đoán.
+- C3-2, C3-3: ô sửa "K80" đọc thành 80 gpm (K lớn gấp 14–19 lần nhãn cùng chữ), đơn vị lạ nhận im lặng ⇒ `Bang7336.DocK` một chỗ cho ô sửa, `PCCC_TT_GAN`, thuộc tính, nhãn; đơn vị lạ ⇒ từ chối, báo lỗi.
+  Bản vá đầu coi "TCVN" trên bản vẽ là đơn vị ("K=5.6 TCVN 6305" ⇒ K gấp 13 lần): tự bắt bằng ca thử, sửa trước khi commit.
+- C3-4: thêm ca thử nhánh thuộc tính + `kNhan`; accoreconsole đọc giá trị K từng đầu, thuộc tính block và XData `PCCC_TT_GHIK` ghi.
+- C3-5: khoảng cách nhãn – đầu đo từ mép hình bao chữ (đối chứng: tắt hộp chữ ⇒ 4 LOI trong accoreconsole). C3-6: chữ "K115 SPRINKLER" vừa là nhãn vừa là ghi chú chung, nhãn không gắn được đầu nào ⇒ báo.
+- C3-7: nguồn K theo tới kết quả (`NutMang.NguonK`): K11 CẢNH BÁO kèm số đầu có K đoán, bước P1 ghi nguồn K của đầu chủ đạo.
+- 52 đột biến: 51 đỏ, 1 không đổi kết quả. Test tổng (log `%TEMP%\tt_test_tong_2212e`): build OK; `thu_tinh_toan` **1910 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT,
+  đúng 5 LOI có sẵn, 5 bỏ qua. Chưa làm: bấm thử thẻ Đầu phun (K) trên AutoCAD thật (việc treo 7.6).
+
+## 2026-12-22 (máy HP) — D3: nước ngoài nhà (C12), K19 đối chiếu giải mạng, mạch họng riêng có vòng, GGA (`7fd2345`)
+- C12: câu nhắc nước ngoài nhà nay là phép kiểm K18 + dòng trong bảng TỔNG (trước chỉ nằm ở Ghi chú cuối thuyết minh); đủ ngoại lệ H.1.3.3; ngưỡng đọc từ JSON. Viết K18 mới lộ: ống hút, ống góp sát bơm
+  chưa mang Q ngoài nhà ⇒ vận tốc hút và tổn thất thấp hơn thật, sửa luôn.
+- K19: số ½ Q luôn được so với giải mạng cùng vùng, cùng tủ. Đo trên vòng cỡ thật: DN100 cao hơn giữa 1,14 lần (tối đa 1,48); DN80 1,46 (2,83); DN65 1,86 (4,98: PB 0,854 so với 0,171 MPa) ⇒ ngưỡng 1,5 lần
+  cảnh báo đúng vòng dài ống nhỏ và hệ lưới, không kêu ở vòng DN100.
+- Mạch họng riêng có vòng: mỗi nửa ½ QVT (trước một đường mang cả QVT, cao hơn thật tới 2,23 lần). Chọn tủ theo giải mạng: theo ½ QVT thì tủ sát chỗ cấp của vòng lại nặng nhất.
+- GGA: ống ngắn cỡ lớn mang lưu lượng nhỏ làm 100 vòng lặp không xong. Hạ dần gradient tối thiểu: ma trận suy biến ⇒ bỏ; tính tuyến tính dưới ngưỡng: 0 lưới không ra. Bản đầu đổi công thức đúng lúc vừa
+  hội tụ làm sai số còn 6,7e-6 MPa: tự bắt bằng bộ quét, sửa bằng cờ `tuyen`. Mạng thường: kết quả y như cũ từng chữ số.
+- Excel mẫu: tính lại bằng Excel thật trên bản sao rồi chỉ vá 6 giá trị lưu sẵn + 1 chuỗi căn cứ trong file gốc.
+- Quét ngẫu nhiên trên mã cuối: P lăng tăng dần 52 130 lượt không chỗ nhảy; K14 41 832 tủ khớp; vẽ lại, cắt khúc, xoay, lật gương như mốc D1g; nhiều tầng: 2 369 mạng họng chung hoặc giải mạng bằng lớn nhất
+  của từng tủ, 2 081 mạng họng riêng ½ Q có PB_VT đủ cho mọi tủ (bất biến của bộ quét sửa theo cách chọn tủ mới, `them.cs` `SoatTuRieng`).
+- Test tổng trên kết quả merge `main` (log `%TEMP%\tt_test_tong_2212f`): build OK; `thu_tinh_toan` **1927 ca** DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `npm test` 68/68; `chay_thu` 387 DAT,
+  đúng 5 LOI có sẵn, 5 bỏ qua. 51 đột biến: 48 đỏ, 3 không đổi kết quả.
+
+## 2026-12-22 (máy HP) — D4: chữ trên palette, trợ giúp, tài liệu dùng (`0c41141`)
+- C5-2 … C5-7 + phần sót của C12-5 (từng dòng: `REVIEW_THUY_LUC.md` mục 8). Không đổi phép tính, không đổi cách chạy lệnh.
+- Bộ quét loạt báo lệch 107 + 159 lượt ở loại `nt`: không phải lỗi mã, bất biến cũ hết đúng sau D3. Thay bất biến, chạy lại 0 lệch (2 369 lưới chung / giải mạng, 2 081 lưới mạch họng riêng ½ Q).
+- C5-3 chọn sửa chữ: bảng tầng nhập ở cửa sổ chưa gắn với bản vẽ nào trước lần quét đầu, lấy nó làm mặc định cho lệnh có thể áp khung tầng của bản vẽ khác.
+- Test tổng (log `%TEMP%\tt_test_tong_2212g`): build OK; `thu_tinh_toan` 1927 ca DAT; `bien_dich_thu` OK; `thu_cad_tinh` DAT; `thu_mcp` DAT; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua. `thu_gui` lần 1 một LOI (lần gọi đếm qua MCP trả rỗng, chập chờn như hôm trước), chạy lại TAT CA DAT (28).
+
 ## 2026-12-23 (máy ADMIN) — 13/01 cột áp quạt hút khói: bảng tính Excel theo mẫu người dùng
 - Người dùng giao: lập hạng mục tính cột áp trong hạng mục hút khói, bảng Excel giữ nguyên công thức và hình thức như file mẫu gửi kèm; plugin làm sau.
 - Làm: `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/BANG_TINH_COT_AP_QUAT.xlsx`, sửa thẳng XML của mẫu (thư viện `openpyxl` làm mất 6 ô chữ công thức). Khác mẫu 5 chỗ, ghi ở `README.md` cùng thư mục.
@@ -204,3 +301,32 @@ lịch sử, sang session mới làm tiếp; KHÔNG tự auto compact (đã gỡ
 - Cùng ngày, người dùng giao tính cột áp cho một tầng hầm thật theo bản vẽ PDF. Bóc tuyến hai lần độc lập (chiều dài trùng tới 0,01 m), tra hệ số phụ kiện có nguồn, tính ở lưu lượng bản vẽ 2 000 m³/h:
   203,8 Pa với ống xả tạm lấy 5 m, quạt 250 Pa đủ tới khi ống xả dài 25,3 m (10,8 m nếu có louver 30 Pa). Excel và số tính riêng trùng nhau; 175 công thức không ô lỗi; bốn ca đổi số đầu vào chạy đúng.
 - Bản vẽ đó nhân lưu lượng khói H.2 với A/1600, cùng loại lỗi đã ghi ở `khao_sat/C2_khoi_thong_gio.md` mục 4.4: 19 316 còn 1 622 m³/h. Agent phản biện không bác được. Đã báo; người dùng chốt giữ 2 000 m³/h.
+
+## 2026-12-23 (máy HP) — review cuối đợt D: 43 phát hiện, sửa hết ⇒ ĐỢT D XONG (`ae2626f` … `73f5d12`)
+Một lượt review (3 góc Opus max: bộ giải; K + phiên + giao diện; căn cứ + chữ + Excel) + 1 kiểm chứng đối kháng: 43/43 ĐÚNG (2 CHẶN, 26 NÊN SỬA, 15 GHI CHÚ), thêm 2 do người kiểm chứng tìm. Bảng từng mã: `REVIEW_THUY_LUC.md` mục 9.
+- **Bộ giải**: nhà đối xứng mà tải hai bên lệch thì xoay bản vẽ làm PB đổi (tới 34 % vòng đơn, 80 % khối nhiều vòng) ⇒ hai khe bằng hẳn nhau thì tính cả hai. Vùng tự động lấy dở một nhóm đầu ngang nhau thì xoay 180° đổi PB
+  tới 74 % ⇒ tính mọi cách lấy. Bản sửa đầu dùng sáu cách xếp cố định: bộ quét còn bắt được 1 nhà trong 6 000 (hạt 870) ⇒ đổi sang vét theo TẬP đầu, vừa đủ vừa nhanh hơn (480 đầu + 120 tủ: 2,05 s còn 1,20 s).
+- **K19** giải mạng ở mọi tủ chung mạch; mạch họng riêng có vòng so bằng số giải mạng của chính nó (trước đó so ½ QVT với ½ QVT nên luôn "đạt").
+- **Mạch họng riêng vẽ hở ống** (người kiểm chứng tìm): phần rời tự lấy nguồn ở đầu hở, PB thấp 29,8 % mà không báo ⇒ cảnh báo kèm toạ độ.
+- **Phiên**: "Lưu tên khác" từng làm mất mọi số nhập tay ⇒ nhận bản vẽ bằng dấu trong `Document.UserData`. DN sửa tay nay giữ khi quét lại. Ô đỏ chặn nút Tính thay vì lặng lẽ tính bằng số cũ.
+- **K đầu phun**: một chữ đọc ra một số ở mọi nơi; chặn ngoài 1…30 l/(s·MPa^0,5) (nhầm đơn vị); nhãn MText đo theo chữ thật; gán K không biến tủ họng thành đầu phun.
+- **Chữ, căn cứ**: 15 chỗ của nhóm C; mẫu Excel 6 ô còn dẫn QCVN 06:2021 hoặc nhầm bảng (chỉ sửa chữ, 8 926 ô khác nguyên).
+- Thử mới: `thu_trang.ps1` dựng trang "Tính PCCC" thật ngoài AutoCAD trên desktop ẩn (57 ca, 18 s); `thu_cad_tinh.ps1` tự dừng `accoreconsole` khi `taskhostw` vượt 1 500 luồng (phiên báo cháy 23/12: hết kịch bản mà còn dấu
+  nhắc thì kêu bíp vô hạn, sập máy); bộ quét cuối gom một lệnh `review_dot_d/quet/quet_het.sh`.
+- Test tổng (log `%TEMP%\tt_test_tong_1223`): build OK; `chay_thu` 387 DAT, đúng 5 LOI có sẵn, 5 bỏ qua (trong đó `thu_tinh_toan` 2077 ca, `thu_cad_tinh` DAT); `thu_mcp` DAT; `thu_trang` 57 ca DAT; `npm test` 68 DAT; `pytest` 54 DAT, 1 LOI có sẵn (bộ soát liên kết). Bộ quét 63 bộ: 0 đổi, 0 sai bất biến, 3 phút 20 giây.
+- Sau test tổng: `chay_thu.ps1` gọi thêm `thu_trang.ps1`. Lần chạy đầu lúc máy bận ra 3 LOI giả (đọc hộp thoại trước khi nó có chữ) ⇒ sửa bộ thử, 8 lần chạy cùng lúc với bộ quét đều đạt.
+- CHƯA làm: `thu_gui` và build lại DLL ở cây chính (AutoCAD đang mở bản vẽ của người dùng).
+
+## 2026-12-23 tối (máy HP) — phép tính 16 ắc quy báo cháy XONG, sửa khung chung, ĐÓNG GÓI PLUGIN cho người dùng thử rồi NGƯNG
+- Người dùng: "chạy tiếp. xong hết thì đóng thành plugin nha", rồi "chạy xong là chạy xong tính toán thuỷ lực là ngưng rồi đóng plugin cho tôi test trước nha" ⇒ không làm phép tính 18 trở đi.
+- **Phép tính 16** (`c55f15c` … `309f04a`): quét thiết bị của một tủ, dung lượng ắc quy C20, dòng nạp, dòng nguồn chính theo TCVN 7568-14:2025 5.13 + Phụ lục C; trang nhập trong cửa sổ tính toán, hai bảng trên bản vẽ, thuyết minh HTML. Sơ đồ nguyên lý (`so_do`) dùng chung hàm C20, dòng nạp.
+- Review: hai góc Opus max (công thức + nguồn + chữ: 21 phát hiện; phiên + trang + bản vẽ: 25), kiểm chứng đối kháng dở vì chạm hạn mức 5 giờ (phần đã xong xác nhận gần hết góc thứ nhất). Sửa hết, để lại 4 chỗ nhỏ (ghi ở `TIEN_DO.md`).
+  Nặng nhất: ô "12V 7Ah" đọc thành 12 và kết luận ĐẠT; quét lại lúc đang gõ dở thì lưới cũ ghi đè số vừa quét; dòng "Kết luận" nền xanh khi KHÔNG ĐẠT; hai tủ trong một bản vẽ dùng chung số.
+- **Sửa ở khung chung, có lợi cho cả thủy lực**: ô số chỉ nhận đúng MỘT số (`SoVn.DocO`: "2x7", "35 40", "12V 7Ah" là ô đỏ, chặn Tính); con trỏ không còn nhảy sang bảng kết quả sau mỗi ô; bảng trên bản vẽ tô bằng màu thật vì màu ACI in qua
+  `monochrome.ctb` ra thanh đen che hết chữ (hầu hết dòng bảng NÚT, ĐOẠN của thủy lực); lề ô theo cỡ chữ (trước là 1,5 đơn vị cố định: bản vẽ mm chữ dính vạch, "8,94" nhìn như "3,94"; bản vẽ mét ô phình ra).
+- Kiểm: 86 đột biến, chỉ 2 không bắt được vì không đổi kết quả; `thu_cad_tinh` chạy 12 lượt theo ba nhóm cùng lúc (18 giây thay 38); in thử bảng bằng `monochrome.ctb` và xem ảnh.
+- Ghép `origin/main` (máy ADMIN: plugin tự chọn cách nhận vùng, ô dấu X) không xung đột. Bộ canh mới `canh_may.ps1` tắt mọi accoreconsole trên máy này vì RAM trống 0,9–1,3 GB dưới mức 1,2 GB ⇒ thêm biến `TKPCCC_RAM_MIN` (mặc định vẫn 1,2; hai canh số luồng và "Invalid point." giữ nguyên).
+- Test tổng trên mã đóng gói (log `%TEMP%\tt_test_tong_dong_goi`): build OK; `chay_thu` 475 DAT, 6 LOI đều ở phần nhận vùng báo cháy (danh sách ở `TIEN_DO.md`), trong đó `thu_tinh_toan` 2291 ca, `thu_cad_tinh`, `thu_trang` DAT; `thu_mcp` TAT CA DAT; `npm test` 68 DAT; `pytest` 54 DAT, 1 LOI có sẵn (bộ soát liên kết, tài liệu phiên khác).
+- **Đóng gói**: `07_CAD\build.bat` ở cây chính khi AutoCAD đang mở (DLL cũ đang bị giữ được đổi tên). `scripts/thu_goi.ps1` (mới) GOI DAT: DLL mới hơn mọi file mã, dữ liệu trong gói y như repo, 101 ca accoreconsole chạy trên chính DLL của gói. Chép gói ra ngoài repo, bỏ mọi biến môi trường: ca MAU ra Q 155,5224 l/s, P 0,444462 MPa đúng đáp số, có thuyết minh và sơ đồ 3 bảng.
+  Đủ 53 lệnh của mã nguồn. So với bản đang cài ở máy HP (16/12) chỉ mất nhóm lệnh của `20_Tinh_PCCC` (`PCCC_TT20*`, `PCCC_GAN_CAO_DO`, `PCCC_XOA_TAG_CAO_DO`): người dùng chốt bỏ khỏi plugin 18/12 (9.3 #13). Đây là bản đầu tiên cài ở máy HP có cửa sổ Tính toán của `19_`.
+- CHƯA làm: `thu_gui` (AutoCAD của người dùng đang mở); soát độc lập lần hai phần mã 16 sửa theo review.
