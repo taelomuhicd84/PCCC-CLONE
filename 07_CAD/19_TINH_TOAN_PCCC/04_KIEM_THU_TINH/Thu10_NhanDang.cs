@@ -48,7 +48,7 @@ public class Thu10_NhanDang
     public static void Chay(ThuKiem k)
     {
         CoTrongTen(k); LayerDn(k); CungMau(k); LayerKhong(k); VoNghia(k); KhongCoSprinkler(k); TuVaTruc(k); NguoiDung(k); ChuThich(k); UngVien(k); CauChu(k); MuiChi(k); KhoiLa(k);
-        PhuKien(k); BoLaBo(k); DamMay(k); TrucDoan(k); VongBao(k); NhanTrenMatBang(k); NhanMuiChi(k); CoCong(k); CapNuoc(k); TrucXa(k); DiemChen(k); TrucChac(k); CoTheoMui(k); SoCoSauLan(k);
+        PhuKien(k); BoLaBo(k); DamMay(k); TrucDoan(k); VongBao(k); NhanTrenMatBang(k); NhanMuiChi(k); CoCong(k); CapNuoc(k); TrucXa(k); DiemChen(k); TrucChac(k); CoTheoMui(k); SoCoSauLan(k); QuaMang(k);
     }
 
     static string Cb(B b) { return string.Join(" | ", b.Nd.CanhBao.ToArray()); }
@@ -254,12 +254,14 @@ public class Thu10_NhanDang
         DuLieuQuet q = new DuLieuQuet(); foreach (double x in new double[] { 0, 20, 40, 60 }) { OngDungTho o = new OngDungTho(); o.X = x; q.OngDung.Add(o); }
         Doan(q, -9, 0, 0, 0).Dn = 100; Doan(q, 11, 0, 20, 0).Dn = 100; Doan(q, 20, 0, 20, 9).Dn = 65; Doan(q, 31, 0, 40, 0).Dn = 80; Doan(q, 51, 0, 60, 0);
         NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 0, 0.3, 50), Mui(0, 20, 0.3, 50), Mui(0, 40, 0.3, 65), Mui(0, 60, 0.3, 50) });
+        k.Chu("ND23 … ngoài ra không câu báo nào lạ", KhacMui(q), "");
         k.Dung("ND23 cỡ theo mũi chỉ nhỏ hơn mọi ống nối từ 2 cấp: có câu báo; có ống nối kề cấp, chưa rõ cỡ thì không", q.OngDung[0].Dn == 50 && BaoMui(q).Count == 1 && BaoMui(q)[0].Contains("(0; 0)") && BaoMui(q)[0].Contains("DN50") && BaoMui(q)[0].Contains("DN100"), string.Join(" | ", BaoMui(q).ToArray()));
         // cỡ ống ghi bằng chữ: DN100 dọc ống chính, DN40 dọc nhánh; DN90 cùng cấp DN80
         foreach (int co in new int[] { 50, 80 })
         {
             q = new DuLieuQuet(); OngDungTho o = new OngDungTho(); q.OngDung.Add(o); Doan(q, 0, 0, 0, 20); Doan(q, 0, 1, 9, 1);
             q.Chu.Add(ChuDn(-0.3, 9, Math.PI / 2, "DN100")); q.Chu.Add(ChuDn(0.4, 1.3, 0, "DN40")); NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, 0, 0.3, co) });
+            k.Chu("ND23 … ngoài ra không câu báo nào lạ (mũi chỉ DN" + co + ")", KhacMui(q), "");
             k.Dung("ND23 ống ghi cỡ bằng chữ DN100, mũi chỉ DN" + co + (co == 50 ? ": có câu báo" : ": lệch một cấp, không báo"), o.Dn == co && BaoMui(q).Count == (co == 50 ? 1 : 0), string.Join(" | ", BaoMui(q).ToArray()));
         }
     }
@@ -269,6 +271,13 @@ public class Thu10_NhanDang
     {
         List<string> ds = new List<string>(q.CanhBao); ds.AddRange(DungDoThi.Dung(q, DauVaoMang.MacDinhQuet()).CanhBao);
         return ds.FindAll(delegate(string s) { return s.Contains("theo chữ ở mũi chỉ"); });
+    }
+
+    // các câu báo còn lại ngoài câu của BaoMui và hai câu có sẵn của ca thử (không khai bảng tầng, chỉ một tầng)
+    static string KhacMui(DuLieuQuet q)
+    {
+        List<string> ds = new List<string>(q.CanhBao); ds.AddRange(DungDoThi.Dung(q, DauVaoMang.MacDinhQuet()).CanhBao);
+        ds.RemoveAll(delegate(string s) { return s.Contains("theo chữ ở mũi chỉ") || s.Contains("không có trong bảng tầng") || s.Contains("(mới quét một tầng)"); }); return string.Join(" | ", ds.ToArray());
     }
 
     static void TrucChac(ThuKiem k)
@@ -544,5 +553,234 @@ public class Thu10_NhanDang
         b.Chay();
         k.Dung("ND10 tối đa 30 kiểu, kiểu đã đọc đứng đầu", b.Nd.UngVien.Count == NhanDang.SO_UNG_VIEN && b.Nd.UngVien[0].DaDung && b.Nd.UngVien[1].DaDung && b.Nd.UngVien[2].DaDung && !b.Nd.UngVien[3].DaDung, b.Nd.UngVien.Count.ToString());
         k.Dung("ND10 không cảnh báo khi đã nhận đủ", b.Nd.CanhBao.Count == 0, string.Join(" | ", b.Nd.CanhBao.ToArray()));
+    }
+
+    // ===== bản vẽ giả đi hết đường của QuetMangOng sau bước gom: nhận dạng, đổ ống / đầu phun / tủ / ống đứng, ghép chữ, dựng mạng, giải (nhóm 2) =====
+    class Nha
+    {
+        public DuLieuQuet Dq = new DuLieuQuet(); public NhanDang Nd = new NhanDang(QU); public List<KeyValuePair<ChuTho, List<MuiNd>>> ChuMui = new List<KeyValuePair<ChuTho, List<MuiNd>>>();
+        public List<MuiNd> Truc = new List<MuiNd>(); public List<ChuTho> Roi = new List<ChuTho>(); public MangOng M; public KetQuaMang Kq; static int lan;
+        public Nha(params double[] san) { foreach (double z in san) { TangQuet t = new TangQuet(); t.Chi = Dq.Tang.Count; t.Ten = "T" + (t.Chi + 1); t.CaoSan = z; t.CaoOng = 3; Dq.Tang.Add(t); } Dq.Nguon = new double[] { 0, 0, 0 }; }
+        public NetNd Net(int t, string layer, int mau, params double[] xy)
+        {
+            NetNd n = new NetNd(); n.Tang = t; n.Layer = layer; n.Mau = mau; n.X = new double[xy.Length / 2]; n.Y = new double[xy.Length / 2];
+            for (int i = 0; i < n.X.Length; i++) { n.X[i] = xy[2 * i]; n.Y[i] = xy[2 * i + 1]; }
+            Nd.Net.Add(n); return n;
+        }
+        public KhoiNd Khoi(int t, string ten, double x, double y, double co) { KhoiNd b = new KhoiNd(); b.Tang = t; b.Ten = ten; b.X = x; b.Y = y; b.Co = co; Nd.Khoi.Add(b); return b; }
+        public ChuTho Chu(int t, double x, double y, double goc, string s)
+        {
+            bool ng; ChuNd n = new ChuNd(); n.Tang = t; n.X = x; n.Y = y; n.Goc = goc; n.Dn = NhanDang.DnTuChu(s, out ng); Nd.Chu.Add(n);
+            ChuTho c = ChuDn(x, y, goc, s); c.Tang = t; Dq.Chu.Add(c); return c;
+        }
+        /// Câu s viết ở (xc; yc), mũi chỉ vào (x; y).
+        public void Mui(int t, string s, double xc, double yc, double x, double y)
+        {
+            MuiNd m = new MuiNd(); m.Tang = t; m.X = x; m.Y = y; m.Handle = "L" + (Truc.Count + ChuMui.Count); m.Dn = NhanDang.DnTruc(s); m.Chinh = NhanDang.LaTrucChinh(s);
+            if (m.Dn > 0) Truc.Add(m); else ChuMui.Add(new KeyValuePair<ChuTho, List<MuiNd>>(Chu(t, xc, yc, 0, s), new List<MuiNd> { m }));
+        }
+        /// Câu "Trục đứng DN…" không có mũi chỉ; hình bao chữ dài 2 m, cao 0,3 m, góc trái dưới ở (x; y).
+        public void ChuRoi(int t, double x, double y, string s) { ChuTho c = ChuDn(x + 1, y + 0.15, 0, s); c.Loai = "truc"; c.Tang = t; c.Hop = new double[] { x, y, x + 2, y + 0.3 }; Roi.Add(c); }
+        /// Ống chính (0; 0)–(25; 0), 7 nhánh 4 đầu phun, ký hiệu ống đứng ở (0; 0); layer "ONG" thì ghi DN32 cạnh từng nhánh.
+        public Nha Tang(int t, string chinh, string nhanh)
+        {
+            Net(t, chinh, 1, 0, 0, 25, 0); Khoi(t, "ONG DUNG", 0, 0, 0.2);
+            for (int i = 0; i < 7; i++) { double x = 3 + 3.5 * i; Net(t, nhanh, 3, x, 0, x, 11.4); if (nhanh == "ONG") Chu(t, x - 0.3, 5, Math.PI / 2, "DN32"); for (int j = 1; j <= 4; j++) Khoi(t, "SPRINKLER", x, 2.8 * j, 0.3); }
+            return this;
+        }
+        public Nha Chay()
+        {
+            Nd.Chay(); int h = 0;
+            foreach (NetNd n in Nd.Net)
+            {
+                h++; bool cd, ng; if (!n.Ong) continue;
+                for (int i = 0; i + 1 < n.X.Length; i++)
+                {
+                    DoanTho d = Doan(Dq, n.X[i], n.Y[i], n.X[i + 1], n.Y[i + 1]); d.Tang = n.Tang; d.Khoa = "N" + h + "#" + i; d.Layer = n.Layer; d.Ky = n.Ky; d.Dn = NhanDang.DnTuLayer(n.Layer, out cd, out ng); d.NguonDn = d.Dn > 0 ? "layer" : "";
+                }
+            }
+            foreach (KhoiNd b in Nd.Khoi)
+            {
+                h++;
+                if (b.Nhan.StartsWith("dau", StringComparison.Ordinal)) { DauTho d = new DauTho(); d.Handle = "S" + h; d.Tang = b.Tang; d.X = b.X; d.Y = b.Y; Dq.Dau.Add(d); }
+                else if (b.Nhan == "tu") { HongTho d = new HongTho(); d.Handle = "T" + h; d.Tang = b.Tang; d.X = b.X; d.Y = b.Y; Dq.Hong.Add(d); }
+                else if (b.Nhan == "dung") NhanDang.ThemDung(Dq, "O" + h, b.Tang, b.X, b.Y, b.R > 0 ? b.R : b.Co <= 2 * NhanDang.R_DUNG_MAX ? b.Co / 2 : 0, b.MayDoan);
+            }
+            foreach (TronNd c in Nd.Tron) { h++; if (c.Dung) NhanDang.ThemDung(Dq, "V" + h, c.Tang, c.X, c.Y, c.R, true); }
+            NhanDang.GhepChuTruc(Dq, ChuMui, Truc, Roi); Dq.CanhBao.AddRange(Nd.CanhBao);
+            Dq.BanVe = "nha" + (++lan) + ".dwg"; PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DsThamSo = null; PhienThuyLuc.DatMoi(Dq); return Giai();
+        }
+        public Nha Giai()
+        {
+            foreach (string s in Dq.Hong.Count > 0 ? new string[] { "TL_NHOM|2", "TL_HONG_SO_TIA|1" } : new string[] { "TL_NHOM|2" })
+            { ThamSo t = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, s.Split('|')[0]); t.GiaTri = s.Split('|')[1]; t.Nguon = NguonSo.Nhap; ThamSoTl.CapNhatTraBang(PhienThuyLuc.DsThamSo); }
+            Kq = PhienThuyLuc.Tinh(); M = PhienThuyLuc.Mang; return this;
+        }
+        /// "PB | cỡ ống chính (mọi đoạn y = 0) | x của các ống đứng: cỡ".
+        public string Ta()
+        {
+            SortedDictionary<int, bool> chinh = new SortedDictionary<int, bool>(); List<string> dung = new List<string>();
+            foreach (DoanMang d in M.Doan)
+            {
+                NutMang a = M.Nut[d.Tu], b = M.Nut[d.Toi];
+                if (d.OngDung) dung.Add(SoVn.VietGon(a.X, 2) + ": " + d.Dn); else if (!d.NhanhHong && Math.Abs(a.Y) < 1e-6 && Math.Abs(b.Y) < 1e-6) chinh[d.Dn] = true;
+            }
+            dung.Sort(StringComparer.Ordinal); List<string> c = new List<string>(); foreach (int x in chinh.Keys) c.Add(x.ToString());
+            return (Kq.Loi.Count > 0 ? "không tính được" : SoVn.VietGon(Kq.PB_m, 1)) + " | " + string.Join(",", c.ToArray()) + " | " + string.Join("; ", dung.ToArray());
+        }
+        public bool Bao(params string[] co)
+        {
+            List<string> ds = new List<string>(Dq.CanhBao); ds.AddRange(M.CanhBao);
+            return ds.Exists(delegate(string s) { foreach (string c in co) if (!s.Contains(c)) return false; return true; });
+        }
+        public string Cb() { return string.Join(" | ", Dq.CanhBao.ToArray()) + " | " + string.Join(" | ", M.CanhBao.ToArray()); }
+    }
+
+    static void QuaMang(ThuKiem k)
+    {
+        try { MuiVaoKyHieu(k); TrucChinh(k); DungLech(k); DauExplode(k); TrucHongSat(k); TrucKhongMui(k); NetHeKhac(k); HaiMuiMotHandle(k); }
+        finally { PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DsThamSo = null; PhienThuyLuc.DuLieu = null; PhienThuyLuc.Mang = null; PhienThuyLuc.MoHinh = null; PhienThuyLuc.KetQua = null; PhienThuyLuc.BanVe = ""; }
+    }
+
+    // chữ chỉ ghi "DN…" mà mũi chỉ vào ký hiệu ống đứng: cỡ của trục, không phải của ống chính
+    static void MuiVaoKyHieu(ThuKiem k)
+    {
+        Func<string, double, double, Nha> mot = delegate(string mui, double x, double y) { Nha n = new Nha(0).Tang(0, "ONG", "ONG"); n.Chu(0, 1.5, 0.25, 0, "DN80"); if (mui != "") n.Mui(0, mui, -2, 2, x, y); return n.Chay(); };
+        string dung = mot("", 0, 0).Ta();
+        k.Dung("ND28 ống chính ghi DN80 bằng chữ: đúng DN80", dung.EndsWith(" | 80 | ", StringComparison.Ordinal), dung);
+        k.Chu("ND28 mũi \"DN125\" vào ký hiệu ống đứng ở đầu ống chính: ống chính vẫn DN80", mot("DN125", 0, 0).Ta(), dung);
+        k.Chu("ND28 … mũi chạm mép ký hiệu", mot("DN125", -0.07, 0.07).Ta(), dung);
+        foreach (string l in new string[] { "ONG", "DN80" })
+        {
+            Func<string, string> hai = delegate(string mui) { Nha n = new Nha(0, 4); for (int t = 0; t < 2; t++) { n.Tang(t, l, l == "ONG" ? l : "DN32"); if (l == "ONG") n.Chu(t, 1.5, 0.25, 0, "DN80"); n.Mui(t, mui, -2, 2, 0, 0); } return n.Chay().Ta(); };
+            string d2 = hai("TRỤC ĐỨNG DN125");
+            k.Dung("ND28 hai tầng, câu \"TRỤC ĐỨNG DN125\" (ống chính " + l + "): ống chính DN80, trục DN125", d2.EndsWith(" | 80 | 0: 125", StringComparison.Ordinal), d2);
+            k.Chu("ND28 … chữ chỉ ghi \"DN125\": như vậy", hai("DN125"), d2);
+        }
+        // chữ của ống chính cũng có mũi chỉ, viết xa ống, đọc sau chữ của trục
+        Nha sau = new Nha(0).Tang(0, "ONG", "ONG"); sau.Mui(0, "DN125", -2, 2, 0, 0); sau.Mui(0, "DN80", 10, -4, 12, 0); sau.Chay();
+        k.Dung("ND28 chữ DN80 của ống chính có mũi, đọc sau chữ của trục: ống chính DN80", sau.Ta() == dung, sau.Ta() + "; " + sau.Cb());
+        // ống chính không ghi cỡ ở đâu khác: vẫn lấy cỡ đó như trước, nhưng phải nói ra
+        Nha it = new Nha(0).Tang(0, "ONG", "ONG"); it.Mui(0, "DN100", -2, 2, 0, 0); it.Chay();
+        k.Dung("ND28 ống chính không ghi cỡ nào khác: tạm lấy cỡ ở mũi, có câu báo kèm toạ độ", it.Ta().EndsWith(" | 100 | ", StringComparison.Ordinal) && it.Bao("DN100", "ký hiệu ống đứng", "(0; 0)"), it.Ta() + "; " + it.Cb());
+        // ký hiệu đã có câu "TRỤC ĐỨNG DN100" riêng, mũi "DN80" vào cùng chỗ là cỡ ống chính
+        Nha ro = new Nha(0, 4); for (int t = 0; t < 2; t++) { ro.Tang(t, "ONG", "ONG"); ro.Mui(t, "DN80", -2, 2, 0, 0); ro.Mui(t, "TRỤC ĐỨNG DN100", -2, 4, 0, 0); } ro.Chay();
+        k.Dung("ND28 ký hiệu đã có câu \"TRỤC ĐỨNG DN100\", mũi \"DN80\" cùng chỗ: ống chính DN80 như trước, có câu báo", ro.Ta().EndsWith(" | 80 | 0: 100", StringComparison.Ordinal) && ro.Bao("DN80", "DN100", "(0; 0)"), ro.Ta() + "; " + ro.Cb());
+    }
+
+    // "TRỤC CHÍNH" nói cả ống nằm ngang: mũi vào giữa ống thì là cỡ của ống ấy, không dựng ống đứng
+    static void TrucChinh(ThuKiem k)
+    {
+        Func<int, string, double, string> ta = delegate(int nt, string s, double x) { Nha n = nt == 1 ? new Nha(0) : new Nha(0, 4); for (int t = 0; t < nt; t++) { n.Tang(t, nt == 1 ? "ONG" : "DN80", nt == 1 ? "ONG" : "DN32"); n.Mui(t, s, 14, -2, x, 0); } return n.Chay().Ta(); };
+        string mot = ta(1, "ỐNG CHÍNH DN80", 15.6), hai = ta(2, "ỐNG CHÍNH DN80", 15.6);
+        k.Dung("ND29 mũi \"ỐNG CHÍNH DN80\" vào giữa ống: DN80, hai tầng chỉ có trục thật", mot.EndsWith(" | 80 | ", StringComparison.Ordinal) && hai.EndsWith(" | 80 | 0: 80", StringComparison.Ordinal), mot + " / " + hai);
+        foreach (string s in new string[] { "ỐNG TRỤC CHÍNH DN80", "TRỤC CHÍNH CẤP NƯỚC CHỮA CHÁY DN80" })
+        {
+            k.Chu("ND29 \"" + s + "\" vào giữa ống, một tầng: là cỡ ống nằm ngang", ta(1, s, 15.6), mot);
+            k.Chu("ND29 … hai tầng: không dựng ống đứng giả", ta(2, s, 15.6), hai);
+        }
+        k.Chu("ND29 \"TRỤC CẤP DN80\" vào giữa ống: vẫn là ống đứng", ta(2, "TRỤC CẤP DN80", 15.6).Split('|')[2], " 0: 80; 15,6: 80");
+        k.Chu("ND29 \"TRỤC CHÍNH DN100\" vào ký hiệu ống đứng: cỡ của trục", ta(2, "TRỤC CHÍNH DN100", 0).Split('|')[2], " 0: 100");
+        k.Chu("ND29 \"TRỤC CHÍNH DN100\" vào đầu ống không ký hiệu: vẫn là ống đứng", ta(2, "TRỤC CHÍNH DN100", 25).Split('|')[2], " 0: 80; 25: 100");
+        // ống chính vẽ cắt từng đoạn, mũi vào đúng chỗ cắt có nhánh rẽ
+        DuLieuQuet q = new DuLieuQuet(); Doan(q, 0, 0, 5, 0); Doan(q, 5, 0, 12, 0); Doan(q, 5, 0, 5, 9); MuiNd m = Mui(0, 5.1, 0.1, 80); m.Chinh = true; NhanDang.GanTruc(q, new List<MuiNd> { m });
+        k.Dung("ND29 mũi vào chỗ cắt giữa hai đoạn thẳng hàng: là cỡ ống", q.OngDung.Count == 0 && q.Chu.Count == 1 && q.Chu[0].Chu == "DN80" && q.Chu[0].Loai == "dn", q.OngDung.Count + " ống đứng, " + q.Chu.Count + " chữ");
+        k.Dung("ND29 nhận câu \"TRỤC CHÍNH\"; có chữ ĐỨNG, CẤP thì không", NhanDang.LaTrucChinh("ỐNG TRỤC CHÍNH DN80") && !NhanDang.LaTrucChinh("TRỤC ĐỨNG CHÍNH DN80") && !NhanDang.LaTrucChinh("TRỤC CHÍNH (ỐNG ĐỨNG) DN80") && !NhanDang.LaTrucChinh("TRỤC CẤP DN80"));
+    }
+
+    // ký hiệu ống đứng có hình lệch khỏi điểm chèn
+    static void DungLech(ThuKiem k)
+    {
+        Func<double, string> ta = delegate(double e)
+        {
+            Nha n = new Nha(0, 4); for (int t = 0; t < 2; t++) { n.Tang(t, "DN100", "DN32"); KhoiNd r = n.Nd.Khoi.FindLast(delegate(KhoiNd b) { return b.Ten == "ONG DUNG"; }); if (e > 0) { r.X = -e; r.Y = e; r.Co = 0.85; } r.XChen = r.YChen = 0; }
+            n.Net(0, "DN100", 1, -10, 0, 0, 0); n.Dq.Nguon = null; return n.Chay().Ta();
+        };
+        string dung = ta(0); k.Dung("ND30 ký hiệu ống đứng đúng tâm: trục DN100 nối hai tầng", dung.EndsWith(" | 100 | 0: 100", StringComparison.Ordinal), dung);
+        k.Chu("ND30 tâm hình lệch 0,45 m, điểm chèn ở đầu ống: vẫn nối", ta(0.32), dung);
+    }
+
+    // đầu phun đã EXPLODE thành vòng tròn rời
+    static void DauExplode(ThuKiem k)
+    {
+        Func<int, Nha> nha = delegate(int no)
+        {
+            Nha n = new Nha(0).Tang(0, "DN65", "DN32"); List<KhoiNd> bo = n.Nd.Khoi.FindAll(delegate(KhoiNd b) { return b.Ten == "SPRINKLER" && b.X > 24.5 - 3.5 * no; });
+            foreach (KhoiNd b in bo) { n.Nd.Khoi.Remove(b); TronNd t = new TronNd(); t.X = b.X; t.Y = b.Y; t.R = 0.12; n.Nd.Tron.Add(t); } return n.Chay();
+        };
+        Nha a = nha(2); k.Dung("ND31 8 đầu phun là vòng tròn rời trên ống: không tính, có câu báo số cái và vị trí", a.Dq.Dau.Count == 20 && a.Bao("8 vòng tròn", "đầu phun", "(20,5; 2,8)"), a.Dq.Dau.Count + " đầu; " + a.Cb());
+        k.Dung("ND31 đủ 28 đầu là block: không báo", !nha(0).Bao("vòng tròn"), nha(0).Cb());
+        // vòng tròn vẽ thêm trên đầu phun đã nhận, vòng tròn ngoài ống, hai vòng tròn lẻ: không báo
+        B b1 = new B().Mang("DN80", 1, "DN25", 3, "SPRINKLER", 4); for (int i = 1; i <= 3; i++) { Tron(b1, 3 * i, 1, 0.12); Tron(b1, 3 * i, 2.5, 0.12); } Tron(b1, 1.5, 1, 0.12); Tron(b1, 4.5, 1, 0.12); b1.Chay();
+        k.Dung("ND31 vòng tròn trùng đầu phun đã nhận, ngoài ống, hai cái lẻ: không báo", b1.Nd.CanhBao.Count == 0, Cb(b1));
+        B b2 = new B().Mang("DN80", 1, "DN25", 3, "SPRINKLER", 4); for (int i = 0; i < 3; i++) { Tron(b2, 1.5 + 3 * i, 1, 0.12); Tron(b2, 1.5 + 3 * i, 1, 0.08); } b2.Chay();
+        k.Dung("ND31 ký hiệu hai vòng đồng tâm: đếm một lần", Bao(b2, "3 vòng tròn", "(1,5; 1)"), Cb(b2));
+    }
+
+    // trục họng chỉ có mũi chỉ, đứng sát ký hiệu trục sprinkler
+    static void TrucHongSat(ThuKiem k)
+    {
+        Func<double, Nha> nha = delegate(double yh)
+        {
+            Nha n = new Nha(0, 4); for (int t = 0; t < 2; t++) { n.Tang(t, "DN100", "DN32"); n.Net(t, "DN65", 4, 0.35, yh, 14, yh); n.Khoi(t, "TU CHUA CHAY", 14, yh - 0.5, 0.6); n.Mui(t, "TRỤC ĐỨNG HỌNG NƯỚC DN65", -2, -2, 0.35, yh); } return n.Chay();
+        };
+        string xa = nha(-0.6).Ta(), sat = nha(-0.3).Ta();
+        k.Dung("ND32 mũi vào đầu ống họng cách ký hiệu trục sprinkler 0,69 m: hai trục", xa.EndsWith("| 0,35: 65; 0: 100", StringComparison.Ordinal), xa);
+        k.Dung("ND32 … cách 0,46 m: vẫn hai trục, trục sprinkler không thành DN65", sat.EndsWith("| 0,35: 65; 0: 100", StringComparison.Ordinal), sat + ", cách 0,69 m: " + xa);
+        // ống cắt ở mép ký hiệu; đoạn ống ngắn nối vào ký hiệu; ống chính chạy qua, nhánh rẽ ngay cạnh: mũi vẫn là của ký hiệu
+        foreach (string s in new string[] { "0.1", "0.3", "ngắn", "nhánh" })
+        {
+            DuLieuQuet q = new DuLieuQuet(); OngDungTho o = new OngDungTho(); o.R = 0.1; q.OngDung.Add(o); double x = 0.4;
+            if (s == "ngắn") { Doan(q, 0, 0, 0.4, 0); Doan(q, 0.4, 0, 20, 0); } else if (s == "nhánh") { Doan(q, 0, 0, 20, 0); Doan(q, 0.4, 0, 0.4, 9); } else { x = s == "0.1" ? 0.1 : 0.3; Doan(q, x, 0, 20, 0); }
+            NhanDang.GanTruc(q, new List<MuiNd> { Mui(0, x, 0, 100) });
+            k.Dung("ND32 mũi vào đầu ống của chính ký hiệu (" + s + "): cỡ của ký hiệu, không thêm trục", q.OngDung.Count == 1 && o.Dn == 100, q.OngDung.Count + " trục, DN" + o.Dn);
+        }
+    }
+
+    // câu "TRỤC ĐỨNG DN65" viết cạnh ký hiệu, không mũi chỉ
+    static void TrucKhongMui(ThuKiem k)
+    {
+        Func<string, Nha> nha = delegate(string kieu)
+        {
+            Nha n = new Nha(0, 4); for (int t = 0; t < 2; t++) { n.Tang(t, "DN100", "DN32"); if (kieu == "mũi") n.Mui(t, "TRỤC ĐỨNG DN65", -2, 1, 0, 0); if (kieu == "cạnh") n.ChuRoi(t, -2.5, 0.4, "TRỤC ĐỨNG DN65"); if (kieu == "xa") n.ChuRoi(t, -3.2, 0.4, "TRỤC ĐỨNG DN65"); } return n.Chay();
+        };
+        string mui = nha("mũi").Ta(), khong = nha("").Ta(); k.Dung("ND33 có mũi: trục DN65; không ghi gì: theo ống DN100", mui.EndsWith("| 0: 65", StringComparison.Ordinal) && khong.EndsWith("| 0: 100", StringComparison.Ordinal), mui + " / " + khong);
+        k.Chu("ND33 câu không mũi, hình bao chữ cách ký hiệu 0,64 m: như có mũi", nha("cạnh").Ta(), mui);
+        Nha xa = nha("xa"); k.Dung("ND33 … cách 1,26 m: không dùng, có câu báo kèm toạ độ", xa.Ta() == khong && xa.Bao("DN65", "không có mũi chỉ", "(-2,2; 0,55)"), xa.Ta() + "; " + xa.Cb());
+        // ký hiệu gần nhất đã có cỡ khác: giữ, có câu báo; hai chữ quanh hai ký hiệu: mỗi chữ một ký hiệu gần nhất, không theo thứ tự vẽ
+        foreach (bool dao in new bool[] { false, true })
+        {
+            Nha n = new Nha(0); foreach (double x in new double[] { 0, 0.9, 9 }) { OngDungTho o = new OngDungTho(); o.X = x; n.Dq.OngDung.Add(o); } n.Dq.OngDung[2].Dn = 125;
+            n.ChuRoi(0, 1, 0.2, "TRỤC ĐỨNG DN65"); n.ChuRoi(0, -2.1, 0.2, "TRỤC ĐỨNG DN100"); n.ChuRoi(0, 9, 0.2, "TRỤC ĐỨNG DN80"); if (dao) n.Roi.Reverse();
+            NhanDang.GhepChuTruc(n.Dq, n.ChuMui, n.Truc, n.Roi); List<OngDungTho> d = n.Dq.OngDung; string cb = string.Join(" | ", n.Dq.CanhBao.ToArray());
+            k.Chu("ND33 mỗi chữ cho ký hiệu gần nhất, ký hiệu đã có cỡ thì giữ" + (dao ? " (đảo thứ tự vẽ)" : ""), d[0].Dn + " " + d[1].Dn + " " + d[2].Dn, "100 65 125");
+            k.Dung("ND33 … có câu báo chữ bị bỏ", n.Dq.CanhBao.Count == 1 && cb.Contains("DN80") && cb.Contains("DN125") && cb.Contains("(9; 0)"), cb);
+        }
+        // "TRỤC CHÍNH DN80" không mũi, viết dọc ống nằm ngang: cỡ của ống ấy
+        Nha c = new Nha(0).Tang(0, "ONG", "ONG"); c.ChuRoi(0, 13, 0.2, "TRỤC CHÍNH DN80"); c.Chay();
+        k.Dung("ND33 \"TRỤC CHÍNH DN80\" viết dọc ống chính: ống chính DN80", c.Ta().EndsWith(" | 80 | ", StringComparison.Ordinal), c.Ta() + "; " + c.Cb());
+    }
+
+    // nét của hệ khác và nét người dùng bỏ phải còn trong số liệu quét để chữ DN của chúng không dính sang ống sprinkler
+    static void NetHeKhac(ThuKiem k)
+    {
+        B b = new B().Mang("ONG CHUA CHAY", 1, "ONG CHUA CHAY", 3, "SPRINKLER", 2); b.Net("ONG THOAT NUOC MUA", 5, -0.9, 0, -0.9, 20).Tang = 1; b.Net("ONG CAP NUOC SINH HOAT", 5, 1, 2, 3, 4, 5, 6); b.Net("NUOC SINH HOAT", 5, 1, 3, 2, 3);
+        b.Net("ONG CHUA CHAY", 6, 30, 0, 30, 9); b.Nd.NguoiDung["M:ONG CHUA CHAY|6"] = "khong"; NetNd kin = b.Net("0", 8, 40, 0, 41, 0, 41, 1); kin.Kin = true; b.Nd.NguoiDung["L:0"] = "khong"; // người dùng bỏ
+        foreach (string l in new string[] { "TUONG", "0-TRUC", "DIM", "ONG GIO THAI", "ONG LUON DAY DIEN", "XA GO", "LAY LA" }) b.Net(l, 7, 50, 0, 50, 9); NetNd may = May(b, "ONG THOAT NUOC MUA", 5);
+        b.Nd.NguoiDung["L:ONG THOAT TRAN"] = "ong"; b.Net("ONG THOAT TRAN", 2, 0, 20, 9, 20); // hệ khác theo tên nhưng người dùng nhận là ống
+        NetNd boXd = new NetNd(); boXd.Tang = 2; boXd.Layer = "ONG CHUA CHAY"; boXd.X = new double[] { 60, 61 }; boXd.Y = new double[] { 1, 2 }; b.Nd.NetBo.Add(boXd); b.Chay();
+        List<string> ds = new List<string>(); foreach (DoanTho d in b.Nd.NetNgoai()) ds.Add(d.Layer + " t" + d.Tang + " " + d.X1 + "," + d.Y1 + ">" + d.X2 + "," + d.Y2);
+        k.Chu("ND34 nét hệ khác, nét người dùng bỏ: đủ cạnh, đúng tầng; tường, trục, ống gió, ống luồn, đám mây, nét đã nhận là ống thì không", string.Join("; ", ds.ToArray()).Replace("-0.9", "-0,9"),
+            "ONG THOAT NUOC MUA t1 -0,9,0>-0,9,20; ONG CAP NUOC SINH HOAT t0 1,2>3,4; ONG CAP NUOC SINH HOAT t0 3,4>5,6; NUOC SINH HOAT t0 1,3>2,3; ONG CHUA CHAY t0 30,0>30,9; 0 t0 40,0>41,0; 0 t0 41,0>41,1; 0 t0 41,1>40,0; ONG CHUA CHAY t2 60,1>61,2");
+    }
+
+    static void HaiMuiMotHandle(ThuKiem k)
+    {
+        Nha n = new Nha(0, 4); for (int t = 0; t < 2; t++) { n.Tang(t, "DN100", "DN32"); n.Nd.Khoi.RemoveAll(delegate(KhoiNd b) { return b.Ten == "ONG DUNG"; }); foreach (double x in new double[] { 0, 25 }) { MuiNd m = Mui(t, x, 0, 100); m.Handle = "ML" + t; n.Truc.Add(m); } } n.Chay();
+        List<string> h = new List<string>(); foreach (OngDungTho o in n.Dq.OngDung) h.Add(o.Handle);
+        k.Chu("ND35 một MLeader hai mũi vào hai trục không ký hiệu: mỗi trục một handle", string.Join(" ", h.ToArray()), "ML0 ML0/2 ML1 ML1/2");
+        k.Chu("ND35 … hai trục DN100", n.Ta().Split('|')[2], " 0: 100; 25: 100");
+        PhienThuyLuc.SuaDn(n.M.Doan.Find(delegate(DoanMang d) { return d.OngDung && n.M.Nut[d.Tu].X == 0; }).Khoa, 65); n.Giai();
+        k.Chu("ND35 sửa tay DN một trục: trục kia giữ nguyên", n.Ta().Split('|')[2], " 0: 65; 25: 100");
     }
 }

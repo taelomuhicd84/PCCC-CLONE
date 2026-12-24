@@ -481,6 +481,7 @@ namespace TKPCCC.ThuTinh
         // hàng trăm mét, kèm vòng bảo vệ R 2,1 m, có nhãn họng nước đặt cạnh; y = 6000: đầu phun theo tên; y = 9000: block của người dùng mang MA_VT, hình ở xa điểm chèn.
         // Ống chính ghi DN100 bằng MLeader, DN65 bằng Leader mà chữ nằm sát nhánh y = 6000.
         // Bảng chú thích ở x = 60000 cũng nằm trong khung, chỉ một dòng nói về tủ, dòng kia là van: block mẫu ZZ_TUB phải thành tủ
+        // Ký hiệu ống đứng ở (0, -6000), câu "TRỤC ĐỨNG DN80" viết cạnh nó, không mũi chỉ; ống thoát nước x = -20000 và nét layer PCCC_ONG_SPK x = -25000 không phải ống của mạng
         void CaNdb()
         {
             const double X = 500000, Y = 80000;
@@ -504,6 +505,8 @@ namespace TKPCCC.ThuTinh
             DatTam(KhoiVe("ZZ_TUB", new Line(new Point3d(-300, -100, 0), new Point3d(300, 100, 0))), 0, 0, 60000, 30000, 1, 0); ChuM("TỦ CHỮA CHÁY VÁCH TƯỜNG", 61000, 30125);
             DatTam(KhoiVe("ZZ_CHAN", new Line(new Point3d(-200, -100, 0), new Point3d(200, 100, 0))), 0, 0, 60000, 28500, 1, 0); ChuM("VAN CHẶN", 61000, 28625);
             ChuM("DN65", 3000, 6650); MuiVe(0, 7500, 2950, 6525);
+            Layer("PCCC_TT_ONGDUNG"); Circle truc = new Circle(new Point3d(0, -6000, 0), Vector3d.ZAxis, 100); truc.Layer = "PCCC_TT_ONGDUNG"; Them(truc); ChuM("TRỤC ĐỨNG DN80", 300, -5800);
+            Net("ONG THOAT NUOC", 5, false, -20000, 0, -20000, 5000); Net("PCCC_ONG_SPK", 5, false, -25000, 0, -25000, 5000);
             MLeader ml = new MLeader(); ml.SetDatabaseDefaults(db); ml.ContentType = ContentType.MTextContent;
             MText mt = new MText(); mt.SetDatabaseDefaults(db); mt.TextHeight = 250; mt.Contents = "DN100"; mt.Location = new Point3d(-4000, -4000, 0); ml.MText = mt;
             int dong = ml.AddLeaderLine(new Point3d(-4000, -4000, 0)); ml.AddFirstVertex(dong, new Point3d(0, -3000, 0)); ml.Layer = "0"; Them(ml);
@@ -555,7 +558,9 @@ namespace TKPCCC.ThuTinh
             foreach (DoanTho x in q.Doan) if (!d.Contains(x.Ky + ":" + x.Dn)) d.Add(x.Ky + ":" + x.Dn);
             ed.WriteMessage("\n[THU] ND ky=" + string.Join(";", d.ToArray()) + " doan=" + q.Doan.Count); d.Clear();
             foreach (UngVien x in q.UngVien) d.Add(x.Khoa + "=" + x.Nhan + (x.DaDung ? "*" : "") + (x.NguoiDung ? "!" : ""));
-            ed.WriteMessage("\n[THU] ND ung=" + string.Join(";", d.ToArray()));
+            string ung = string.Join(";", d.ToArray()); d.Clear();
+            foreach (DoanTho x in q.DoanNgoai) d.Add(string.Format(c, "{0}@{1:0.0},{2:0.0}>{3:0.0},{4:0.0}", x.Layer, x.X1, x.Y1, x.X2, x.Y2));
+            ed.WriteMessage("\n[THU] ND ung=" + ung + " ngoai=" + string.Join(";", d.ToArray()));
         }
 
         // D: TT1, ống chính DN50 vẽ CUỐI CÙNG trên layer không DN ("Select objects: L" chọn được) — cụm van vẽ trước
