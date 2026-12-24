@@ -150,6 +150,54 @@
    "don_vi": "",
    "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:37",
    "nguyen_van": "> 0,8 – nếu số người thoát nạn dưới 25 người đi qua một cửa;"
+  },
+  "d2_cao_min": {
+   "gia_tri": 28,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:49",
+   "nguyen_van": "a) Từ hành lang (trừ hành lang bên) và sảnh của nhà ở, nhà công cộng, nhà hành chính - phụ trợ (trong các cơ sở công nghiệp) và nhà hỗn hợp có chiều cao PCCC lớn hơn 28 m;"
+  },
+  "d2_hl_dai": {
+   "gia_tri": 15,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:53",
+   "nguyen_van": "c) Từ các hành lang có chiều dài lớn hơn 15 m mà không có thông gió tự nhiên khi có cháy của các nhà từ 2 tầng trở lên sau: − Nhà sản xuất, nhà kho hạng A, B và C; − Nhà công cộng, bao gồm cả nhà hành chính - phụ trợ trong các cơ sở công nghiệp; − Nhà hỗn hợp; 149 Đoạn “Cho phép thay đổi các yêu cầu trong Phụ lục D này trên cơ sở có luận chứng kỹ thuật về các giải pháp thiết kế bảo vệ chống khói phù hợp với tiêu chuẩn được phép áp dụng và thỏa mãn yêu cầu tại D.1.1” được thay thế bởi đoạn: “Cho phép thay đổi các yêu cầu trong Phụ lục D này trên cơ sở có thiết kế bảo vệ chống khói phù hợp với tiêu chuẩn được phép áp dụng và thỏa mãn yêu cầu tại D.1.1” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 150 Cụm từ “ISO 14644” được thay thế bởi cụm từ “TCVN 8664 (ISO 14644)” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 151 Cụm từ “hút xả khói” được thay thế bởi cụm từ “thoát khói” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023."
+  },
+  "d2_tang_min": {
+   "gia_tri": 2,
+   "don_vi": "tầng",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:53",
+   "nguyen_van": "c) Từ các hành lang có chiều dài lớn hơn 15 m mà không có thông gió tự nhiên khi có cháy của các nhà từ 2 tầng trở lên sau: − Nhà sản xuất, nhà kho hạng A, B và C; − Nhà công cộng, bao gồm cả nhà hành chính - phụ trợ trong các cơ sở công nghiệp; − Nhà hỗn hợp; 149 Đoạn “Cho phép thay đổi các yêu cầu trong Phụ lục D này trên cơ sở có luận chứng kỹ thuật về các giải pháp thiết kế bảo vệ chống khói phù hợp với tiêu chuẩn được phép áp dụng và thỏa mãn yêu cầu tại D.1.1” được thay thế bởi đoạn: “Cho phép thay đổi các yêu cầu trong Phụ lục D này trên cơ sở có thiết kế bảo vệ chống khói phù hợp với tiêu chuẩn được phép áp dụng và thỏa mãn yêu cầu tại D.1.1” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 150 Cụm từ “ISO 14644” được thay thế bởi cụm từ “TCVN 8664 (ISO 14644)” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 151 Cụm từ “hút xả khói” được thay thế bởi cụm từ “thoát khói” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023."
+  },
+  "d2_f4_tang_max": {
+   "gia_tri": 6,
+   "don_vi": "tầng",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:57",
+   "nguyen_van": "CHÚ THÍCH152: Không yêu cầu thiết kế thoát khói cho các hành lang có chiều dài lớn hơn 15 m mà không có thông gió tự nhiên khi có cháy trong các tầng của nhà thuộc nhóm F4 cao từ 6 tầng trở xuống, khi các tầng này được trang bị báo cháy tự động với đầu báo cháy khói, hoặc chữa cháy tự động."
+  },
+  "d2_phong_min": {
+   "gia_tri": 50,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:65",
+   "nguyen_van": "g) Từ mỗi gian phòng liên thông với buồng thang bộ không nhiễm khói, hoặc từ mỗi gian phòng không có thông gió tự nhiên khi có cháy sau: − Diện tích từ 50 m2 trở lên, thường xuyên hoặc nhất thời tập trung đông người (số lượng hơn 1 người trên 1 m2 sàn, không tính diện tích chiếm chỗ của các thiết bị, vật dụng); − Các gian thương mại, trưng bày sản phẩm hàng hóa với diện tích lớn hơn 50 m2 154; − Các phòng đọc và lưu trữ sách của thư viện, các gian triển lãm, bảo tàng có diện tích từ 50 m2 trở lên, có người làm việc thường xuyên, dùng để lưu trữ hoặc sử dụng các chất và vật liệu cháy; − Phòng thay đồ, gửi đồ diện tích từ 200 m2 trở lên;"
+  },
+  "d2_thay_do_min": {
+   "gia_tri": 200,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:65",
+   "nguyen_van": "g) Từ mỗi gian phòng liên thông với buồng thang bộ không nhiễm khói, hoặc từ mỗi gian phòng không có thông gió tự nhiên khi có cháy sau: − Diện tích từ 50 m2 trở lên, thường xuyên hoặc nhất thời tập trung đông người (số lượng hơn 1 người trên 1 m2 sàn, không tính diện tích chiếm chỗ của các thiết bị, vật dụng); − Các gian thương mại, trưng bày sản phẩm hàng hóa với diện tích lớn hơn 50 m2 154; − Các phòng đọc và lưu trữ sách của thư viện, các gian triển lãm, bảo tàng có diện tích từ 50 m2 trở lên, có người làm việc thường xuyên, dùng để lưu trữ hoặc sử dụng các chất và vật liệu cháy; − Phòng thay đồ, gửi đồ diện tích từ 200 m2 trở lên;"
+  },
+  "d3_phong_max": {
+   "gia_tri": 200,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:87",
+   "nguyen_van": "a) Các gian phòng có diện tích đến 200 m2, được trang bị hệ thống chữa cháy tự động bằng bọt hoặc nước (trừ gian phòng hạng nguy hiểm cháy A, B, các gian phòng liên thông trực tiếp với các buồng thang bộ không nhiễm khói N2 và N3, và các gara ô tô kín với việc đỗ xe thủ công (lái xe phải tự đỗ xe));"
+  },
+  "d3_phong_con_max": {
+   "gia_tri": 50,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:93",
+   "nguyen_van": "d) Các gian phòng diện tích đến 50 m2 mỗi gian, nằm trong gian phòng chính đã được thiết kế thoát khói; 155 Chú thích này được bổ sung theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023."
   }
  }
 }

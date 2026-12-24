@@ -19,6 +19,10 @@ namespace TKPCCC.TinhToan.HutKhoi
         public static string HeVung = "";                               // tên hệ lúc quét vùng: phiên chỉ giữ vùng, số gõ của một hệ
         public static readonly List<string> LuuY = new List<string>();  // việc plugin tự làm ở lần quét, lần đề xuất gần nhất
 
+        /// Ảnh chụp trọn một hệ của lượt tự động; phiên vẫn chỉ mở một hệ.
+        class HeLuu { public string Ten, HeVung; public List<ThamSo> Ts; public List<VungHk> Vung; public ThoHk Tho; public double[] Goc; }
+        static readonly List<HeLuu> dsHe = new List<HeLuu>();
+
         public static List<ThamSo> DamBaoThamSo() { if (Ts.Count == 0) Ts = ThamSoHk.TaoMacDinh(); return Ts; }
 
         /// Ô từng vùng rồi ô chung, bỏ ô không dùng.
@@ -36,7 +40,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 {
                     t.Nhom = ten == so ? so : so + " · " + ten;
                     bool cuaPhong = t.Ma == "HK_VY" || t.Ma == "HK_VSPK", cuaHanhLang = t.Ma == "HK_VB" || t.Ma == "HK_VH" || t.Ma == "HK_VKD";
-                    if (v.HanhLang() ? cuaPhong : cuaHanhLang) continue;
+                    if (t.Ma == "HK_VHUT" || (v.HanhLang() ? cuaPhong : cuaHanhLang)) continue;    // HK_VHUT: chỉ lệnh tự động đọc
                     if (t.Ma == "HK_VKD" && Hk.Chon(v.Ts, "HK_VLOAI") != Hk.LOAI_CONG_CONG) continue;
                     d.Add(t);
                 }
@@ -62,7 +66,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (KhacBanVe(banVe))
             {
                 if (Vung.Exists(delegate(VungHk v) { return CoNhap(v.Ts); }) || CoNhap(Ts)) LuuY.Add("Đã bỏ số liệu gõ tay của " + Path.GetFileName(BanVe) + ": bản vẽ này là hệ khác.");
-                Vung.Clear(); Ts = new List<ThamSo>(); Tho = null; Goc = null; HeVung = "";
+                Vung.Clear(); Ts = new List<ThamSo>(); Tho = null; Goc = null; HeVung = ""; dsHe.Clear();
             }
             double dx = 0, dy = 0;
             if (goc != null)
@@ -95,6 +99,72 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             string he = TenHe();
             return Vung.Count == 0 || HeVung.Length == 0 || HeVung == he ? "" : "vùng và số liệu đang giữ là của hệ " + HeVung + ", bấm Quét mặt bằng để lấy vùng của hệ " + he;
+        }
+
+        // ---- nhiều hệ của lượt tự động ----
+
+        /// Chụp hệ đang mở theo Tên hệ; lưu lại hệ cũ thì thay tại chỗ.
+        public static void LuuHe()
+        {
+            HeLuu h = new HeLuu { Ten = TenHe(), HeVung = HeVung, Ts = ChepO(Ts, ThamSoHk.TaoMacDinh()), Vung = Vung.ConvertAll<VungHk>(Chep), Tho = Chep(Tho), Goc = Goc };
+            int i = dsHe.FindIndex(delegate(HeLuu x) { return x.Ten == h.Ten; });
+            if (i < 0) dsHe.Add(h); else dsHe[i] = h;
+        }
+
+        /// Mở hệ đã lưu: số gõ, vùng, tuyến về đúng lúc lưu. Số của hệ đang mở mà chưa LuuHe thì mất. Không có hệ đó ⇒ false, phiên giữ nguyên.
+        public static bool MoHe(string ten)
+        {
+            HeLuu h = dsHe.Find(delegate(HeLuu x) { return x.Ten == ten; });
+            if (h == null) return false;
+            Ts = ChepO(h.Ts, ThamSoHk.TaoMacDinh());
+            Vung.Clear(); Vung.AddRange(h.Vung.ConvertAll<VungHk>(Chep));
+            HeVung = h.HeVung; Tho = Chep(h.Tho); Goc = h.Goc;
+            LuuY.Clear();
+            return true;
+        }
+
+        /// Tên các hệ đã lưu, theo thứ tự lưu.
+        public static List<string> DsHe() { return dsHe.ConvertAll(delegate(HeLuu h) { return h.Ten; }); }
+
+        /// Chép trị số sang bộ ô mới dựng: phép kiểm riêng của ô (Kiem) gắn với chính ô đó nên không chép ô nguyên khối được.
+        static List<ThamSo> ChepO(List<ThamSo> tu, List<ThamSo> moi)
+        {
+            foreach (ThamSo t in tu)
+            {
+                ThamSo n = Hk.Tim(moi, t.Ma);
+                n.GiaTri = t.GiaTri; n.GiaTriMacDinh = t.GiaTriMacDinh; n.Nguon = t.Nguon; n.NguonTrong = t.NguonTrong; n.Nhom = t.Nhom; n.CanCu = t.CanCu; n.GhiChu = t.GhiChu;
+            }
+            return moi;
+        }
+        static VungHk Chep(VungHk v)
+        {
+            return new VungHk { Bien = new List<double[]>(v.Bien), Lo = v.Lo.ConvertAll(delegate(List<double[]> l) { return new List<double[]>(l); }), A = v.A, Ts = ChepO(v.Ts, ThamSoHk.TaoVung(v.Ten(), v.A)), Q = v.Q, SoBe = v.SoBe, SoMieng = v.SoMieng };
+        }
+        static ThoHk Chep(ThoHk t)
+        {
+            if (t == null) return null;
+            return new ThoHk
+            {
+                Quat = t.Quat == null ? null : (double[])t.Quat.Clone(),
+                Ong = t.Ong.ConvertAll(delegate(List<double[]> o) { return o.ConvertAll(delegate(double[] p) { return (double[])p.Clone(); }); }),
+                Mieng = t.Mieng.ConvertAll(delegate(MiengHk m) { return new MiengHk { X = m.X, Y = m.Y, Rong = m.Rong, Cao = m.Cao, Vung = m.Vung }; }),
+                Nhan = t.Nhan.ConvertAll(delegate(NhanHk m) { return new NhanHk { X = m.X, Y = m.Y, Goc = m.Goc, Rong = m.Rong, Cao = m.Cao }; })
+            };
+        }
+
+        /// Dòng của hệ đang mở trong bảng tổng hợp; Html, Xlsx do nơi ghi file điền. H là cột áp CẦN; Co là cỡ ống ở quạt.
+        public static TomTatHe TomTat(KqHk kq)
+        {
+            TomTatHe t = new TomTatHe { Ten = TrinhBayHk.TenHe(kq), SoVung = kq.Vung.Count, Q = kq.QQuat, H = kq.HCan, Kw = kq.Kw };
+            if (kq.Dong != null) { t.SoMieng = kq.Tuyen.Mieng.Count; t.Co = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); }
+            t.KetLuan = double.IsNaN(kq.HCan) ? "CHƯA TÍNH ĐƯỢC CỘT ÁP" : TrinhBayHk.KetLuan(kq);
+            List<string> cau = new List<string>(kq.Loi);
+            if (kq.Tuyen != null) foreach (LoiHk l in kq.Tuyen.Loi) cau.Add(l.Chu);
+            foreach (PhepKiem k in kq.So.Kiem) if (k.Muc == MucDat.CanhBao || k.Muc == MucDat.KhongDat) cau.Add(k.Ten + ": " + k.GiaTri + ", yêu cầu " + k.DieuKien + (k.GhiChu.Length > 0 ? ". " + k.GhiChu : ""));
+            cau.AddRange(LuuY);
+            if (kq.Tuyen != null) cau.AddRange(kq.Tuyen.LuuY);
+            foreach (string s in cau) { string c = Cau(s); if (!t.CanhBao.Contains(c)) t.CanhBao.Add(c); }
+            return t;
         }
 
         static bool CoNhap(List<ThamSo> ds) { return ds.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; }); }

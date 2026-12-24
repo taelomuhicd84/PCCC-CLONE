@@ -1,8 +1,7 @@
-// Phép tính 13 hút khói — ô nhập: tên, đơn vị, mặc định, miền, căn cứ. Mã HK_V* của riêng từng vùng, còn lại dùng chung cho cả hệ. File THUẦN. C# 5.
+// Phép tính 13 hút khói — ô nhập: tên, đơn vị, mặc định, miền, căn cứ. Mã HK_V* của riêng từng vùng; ô công trình chung mọi hệ của lệnh tự động; còn lại dùng chung cho cả hệ. File THUẦN. C# 5.
 // Trị số quy chuẩn lấy ở 03_DU_LIEU_TINH/hut_khoi.json; mặc định ghi "quy ước" là của plugin, chưa có nguyên văn.
 using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.HutKhoi
 {
@@ -59,6 +58,42 @@ namespace TKPCCC.TinhToan.HutKhoi
             return d;
         }
 
+        /// Ô cấp công trình, lệnh tự động dùng để xét D.2, D.3 và ước phần ống ngoài mặt bằng.
+        public static List<ThamSo> TaoCongTrinh()
+        {
+            List<ThamSo> d = new List<ThamSo>();
+            const string N = "Công trình";
+            string[] co = { "Không", "Có" };
+            Hop(d, "HK_NHA", N, "Loại nhà", new string[] { "Công cộng", "Nhà ở", "Trường học, văn phòng (F4)", "Hỗn hợp", "Sản xuất, kho hạng A, B, C", "Sản xuất, kho hạng D, E" }, 0, D + "D.2 a, c", "Nhà ở tính hành lang theo công thức H.1, còn lại H.2");
+            O(d, "HK_TANG", N, "Số tầng", "", "tầng", "2", 1, 150, D + "D.2 c; mặc định " + QU, "Kể cả tầng nửa hầm. Quét được nhiều mặt bằng hơn thì máy lấy số mặt bằng");
+            O(d, "HK_NT_CAO", N, "Cao một tầng", "", "m", "3,6", 2, 20, QU, "Để ước chiều dài ống từ tầng lên mái");
+            O(d, "HK_HPCCC", N, "Chiều cao PCCC", "", "m", "", 1, 500, D + "D.2 a", "Trống = máy ước theo số tầng: 8, 9 tầng coi là trên 28 m và nhắc xem lại");
+            Hop(d, "HK_HAM", N, "Mặt bằng là hầm, nửa hầm", new string[] { "Theo tên mặt bằng", "Có", "Không" }, 0, D + "D.2 b", "Không đọc được tên mặt bằng thì máy coi là tầng nổi");
+            Hop(d, "HK_THANGN", N, "Có buồng thang không nhiễm khói", new string[] { "Theo chiều cao: trên 28 m là có", "Có", "Không" }, 0, D + "D.2 d; QCVN 06, 3.4.13", "Buồng thang N1, N2, N3. Nhà thấp hơn vẫn có thể có, ví dụ từ hai tầng hầm");
+            Hop(d, "HK_CCTD", N, "Chữa cháy tự động", new string[] { "Không", "Nước, bọt" }, 0, D + "D.3 a", "Có thì phòng tới 200 m² được miễn, nhưng phòng phải hút lại tính theo chu vi đám cháy 12 m");
+            Hop(d, "HK_TGTN", N, "Hành lang có thông gió tự nhiên khi cháy", co, 0, D + "D.2 c, chú thích 1, 2, 4", "Chọn Có khi cửa sổ mở được đủ theo chú thích");
+            Hop(d, "HK_BCK", N, "Tầng có đầu báo cháy khói", co, 0, D + "D.2 c, chú thích", "Chỉ dùng cho nhà F4 tới 6 tầng");
+            Hop(d, "HK_HANG", N, "Hạng của kho, xưởng", new string[] { "A, B", "C1 tới C3", "C4 trong nhà bậc chịu lửa IV", "Hạng khác" }, 1, D + "D.2 f; mặc định " + QU, "Chỉ dùng khi có vùng kho, xưởng");
+            return d;
+        }
+
+        /// Ước phần ống ngoài mặt bằng của hệ ở một tầng: từ sàn tầng đó lên mái + 2 m, 2 co cong. Ô đã gõ thì giữ. Trả câu để in, "" khi người dùng đã gõ chiều dài.
+        public static string UocNgoai(List<ThamSo> ts, List<ThamSo> congTrinh, int tang, int soTang)
+        {
+            const double RA_MAI = 2;                                    // m, quy ước plugin
+            const string MAY = "Máy ước theo số tầng, không có trên mặt bằng. ";
+            double cao = Hk.So(congTrinh, "HK_NT_CAO");
+            int so = Math.Max(1, tang > 0 ? soTang - tang + 1 : soTang - tang);    // hầm: tang âm
+            string dai = V(so * cao + RA_MAI);
+            foreach (string[] o in new string[][] { new string[] { "HK_LX", dai }, new string[] { "HK_NCX", "2" }, new string[] { "HK_RX", "1" } })
+            {
+                ThamSo t = Hk.Tim(ts, o[0]);
+                t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = MAY + CHO;
+                if (t.Nguon != NguonSo.Nhap) t.GiaTri = o[1];
+            }
+            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : "Ống ngoài mặt bằng máy ước " + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m), " + Hk.Chu(ts, "HK_NCX") + " co: gõ đè theo mặt cắt.";
+        }
+
         static void BanKinh(ThamSo r)
         {
             r.Kiem = delegate { string loi; double x = SoVn.DocO(r.GiaTri, "", out loi); return loi.Length > 0 ? r.Ten + ": " + loi : x == 0 || (x >= 0.5 && x <= 2) ? "" : r.Ten + " = " + r.GiaTri + ": chỉ nhận 0 (co vát) hoặc từ 0,5 tới 2"; };
@@ -68,16 +103,15 @@ namespace TKPCCC.TinhToan.HutKhoi
             t.Kiem = delegate { int r, c; return Hk.DocCo(t.GiaTri, out r, out c) ? "" : t.Ten + ": không đọc được \"" + t.GiaTri.Trim() + "\", gõ dạng 400x200 (rộng x cao, mm)"; };
         }
 
-        /// Ô của một vùng. Tên có HÀNH LANG, SẢNH thì chọn sẵn hành lang nhà công cộng.
-        public static List<ThamSo> TaoVung(string ten, double a)
+        /// Ô của một vùng. Loại vùng chọn sẵn theo tên; congTrinh (lệnh tự động) thêm: hành lang nhà ở, có sprinkler.
+        public static List<ThamSo> TaoVung(string ten, double a, List<ThamSo> congTrinh = null)
         {
             List<ThamSo> d = new List<ThamSo>();
-            bool hl = Regex.IsMatch(ChuVn.BoDau(ten).ToUpperInvariant(), @"\b(HANH LANG|SANH)\b");
             ThamSo t = O(d, "HK_VTEN", ten, "Tên vùng", "", "", ten, double.NaN, double.NaN, "bản vẽ", "Chữ đọc được trong phòng; sửa được");
             t.Nguon = NguonSo.BanVe;
             t = O(d, "HK_VA", ten, "Diện tích", "A", "m²", SoVn.Viet(a, 2), double.NaN, double.NaN, "bản vẽ", "Đo trên bản vẽ, đã trừ lõi thang và phòng kín nằm trong vùng");
             t.Nguon = NguonSo.BanVe; t.ChiDoc = true;
-            Hop(d, "HK_VLOAI", ten, "Loại vùng, vật cháy", Hk.LOAI_VUNG, hl ? Hk.LOAI_CONG_CONG : 0, H + "H.1, H.2, H.3", "γ là trọng lượng riêng của khói, N/m³");
+            Hop(d, "HK_VLOAI", ten, "Loại vùng, vật cháy", Hk.LOAI_VUNG, 0, H + "H.1, H.2, H.3", "γ là trọng lượng riêng của khói, N/m³");
             O(d, "HK_VY", ten, "Cao từ sàn tới mép dưới lớp khói", "Y", "m", V(HangSo.So(PhienHutKhoi.DU_LIEU, "y_mac_dinh")), 0.5, 20, H + "H.2", "Có màn ngăn khói thì lấy cao tới mép dưới của màn");
             Hop(d, "HK_VSPK", ten, "Có sprinkler", new string[] { "Không", "Có" }, 0, H + "H.2", "Có thì chu vi đám cháy lấy 12 m: phòng nhỏ tăng tới 3 lần, không phải lỗi");
             t = O(d, "HK_VB", ten, "Rộng cánh cửa lớn nhất", "B", "m", "", 0.3, 6, H + "H.1", "Cửa từ hành lang ra cầu thang hoặc ra ngoài");
@@ -85,6 +119,8 @@ namespace TKPCCC.TinhToan.HutKhoi
             O(d, "HK_VH", ten, "Cao cửa", "H", "m", "2,1", 1, 6, H + "H.1; mặc định " + QU, "Dưới 2 m lấy 2 m; trên 2,5 m lấy 2,5 m");
             Hop(d, "HK_VKD", ten, "Người thoát qua một cửa", new string[] { "Từ 25 người (Kd = 1)", "Dưới 25 người (Kd = 0,8)" }, 0, H + "H.1", "");
             O(d, "HK_VN", ten, "Số miệng hút", "", "cái", "", 1, 100, D + "D.6, D.7; 5.000 m³/h một miệng là " + QU, "Trống = máy chọn. Dùng khi bấm Đề xuất tuyến");
+            Hop(d, "HK_VHUT", ten, "Hút khói vùng này", new string[] { "Theo luật", "Có", "Không" }, 0, D + "D.2, D.3", "Chỉ lệnh tự động dùng; chọn Có, Không thì thắng máy");
+            PhanLoaiHk.DatO(d, PhanLoaiHk.LoaiTheoTen(ten, congTrinh), congTrinh);
             return d;
         }
     }
