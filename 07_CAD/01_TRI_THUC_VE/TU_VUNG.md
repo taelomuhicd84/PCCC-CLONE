@@ -5,7 +5,9 @@ Thao tác (`op`):
 - `tuong` p:[[x,y],...] tim, d (dày), kin, vach:true
 - `cua` p (tâm trên tường), w, ve:[x,y] (phía mở), mo:"trai"|"phai"
 - `dat` ma (vd BC_KHOI), p:[[x,y],...], goc (độ)
-- `ong` ma (ONG_DN50, DAY_BC...), p
+- `ong` ma (ONG_DN50, DAY_BC...), p, z (m so với sàn, ẩn)
+- `mai` noc, z_noc, z_hien, kieu (keo / cap), buoc
+- `so_do_chua_chay` cao_ong, khung, cao_san, mai (keo / cap / phang), z_noc, z_hien, nhom, tham_so, nguon, tai
 - `net` l (layer), p, kin, mau
 - `tron` l, c, r
 - `chu` l, p, t, cao, goc, can:"giua"
@@ -34,7 +36,9 @@ Mọi thao tác vẽ nhận `l` (layer, mặc định `0`; chưa có thì tạo 
 |---|---|---|
 | `luoi_truc` | `x`, `y` (dãy nhịp), `cao`, `r` (bán kính bóng, mặc định 1,15 × cao), `du` (đoạn trục kéo dài, mặc định 5 × cao), `ten_x`, `ten_y`, `p`, `kt` | Trục đứng đánh theo `ten_x`, trục ngang theo `ten_y`. Layer `TRUC` (đỏ, nét CENTER), `KH_TRUC` (bóng + tên), `DIM_TRUC` (kích thước nhịp + tổng ở dưới và bên trái) |
 | `dat` | `ma`, `p`, `goc` | Block lấy từ thư viện `PCCC_Blocks.dwg`, layer `PCCC_<hệ>`, có thuộc tính `MA_VT` để `PCCC_BOC` đếm. Van sprinkler: `SPR_VAN_OSY_DN<DN ống chính>` (65–150), `SPR_CTDC` (công tắc dòng chảy), `SPR_VAN_XK` (van xả khí); `goc` 90 trên ống đứng |
-| `ong` | `ma`, `p` | Polyline trên layer `PCCC_<mã>`; `PCCC_BOC` tính chiều dài theo layer này |
+| `ong` | `ma`, `p`, `z` | Polyline trên layer `PCCC_<mã>`; `PCCC_BOC` tính chiều dài theo layer này. `z`: cao tim ống so với sàn, mét, ghi ẩn vào ống cho sơ đồ không gian |
+| `mai` | `noc`, `z_noc`, `z_hien`, `kieu`, `buoc` | Đường nóc mái trên layer không in: mỗi hai điểm một nóc. `kieu`: `keo` (ống dốc theo kèo) hoặc `cap` (ống giật cấp, mỗi cấp dài `buoc` mét, mặc định 6). `z_noc`, `z_hien`: cao tim ống ở nóc, ở mái hiên, mét |
+| `so_do_chua_chay` | `cao_ong` (bắt buộc), còn lại bỏ được: `khung`, `cao_san`, `goc`, `mai`, `z_noc`, `z_hien`, `buoc`, `noc`, `nhom`, `tham_so`, `nguon`, `tai` | MỘT thao tác ra đủ sơ đồ không gian + sơ đồ nguyên lý bơm: quét ống, đầu phun, tủ trên mặt bằng, đặt mái, tính thủy lực, vẽ. `khung`: mỗi hai góc một mặt bằng (bỏ trống = cả bản vẽ); hai mặt bằng cùng `cao_san` (đầu phun và tủ vẽ riêng) tự khớp thành một tầng. `cao_ong`, `cao_san`: một số hoặc mảng theo khung, mét. `mai`: `keo`, `cap`, `phang`; bỏ trống = theo đường nóc có sẵn. `nhom`: nhóm nguy cơ cháy TCVN 7336 (`"1"`…`"7"`), thiếu thì chỉ vẽ mạng. `tham_so`: ghi đè tham số tính, ví dụ `{"TL_SD_TI_LE":200}`. `tai`: góc dưới trái, bỏ trống = chỗ vẽ lần trước hoặc bên phải bản vẽ. Kết quả `doc`: số đầu phun, tủ, mét ống, Q, H bơm, bể, cảnh báo |
 | `net` | `l`, `p`, `kin`, `mau` | Polyline thường (tường, vùng, khung) |
 | `tron` | `l`, `c`, `r` | |
 | `chu` | `l`, `p`, `t`, `cao` (mặc định 250), `goc`, `can` | Chữ Arial có dấu tiếng Việt. `can:"giua"` căn tâm tại `p`, mặc định `p` là góc dưới trái |

@@ -164,6 +164,8 @@ namespace TKPCCC
             }
             y.Kieu = LayChu(o, "mai", ""); y.Buoc = LaySo(o, "buoc", MaiNha.BUOC);
             if (y.Kieu != "" && y.Kieu != TT_MAI_PHANG && y.Kieu != MaiNha.KEO && y.Kieu != MaiNha.CAP) throw new System.Exception("\"mai\" là \"" + TT_MAI_PHANG + "\", \"" + MaiNha.KEO + "\" (theo kèo) hoặc \"" + MaiNha.CAP + "\" (giật cấp)");
+            List<Point3d> noc = Lay(o, "noc") == null ? new List<Point3d>() : DsP(g, Lay(o, "noc"), "noc"); if (noc.Count % 2 != 0) throw new System.Exception("\"noc\" cần số điểm chẵn: mỗi hai điểm một đường nóc");
+            for (int i = 0; i < noc.Count; i += 2) y.Noc.Add(new Point3d[] { noc[i], noc[i + 1] });
             if (Lay(o, "nguon") != null) y.Nguon = DsP(g, Lay(o, "nguon"), "nguon");
             if (Lay(o, "tai") != null) y.Tai = DsP(g, new object[] { Lay(o, "tai") }, "tai")[0];
             Dictionary<string, object> ts = Lay(o, "tham_so") as Dictionary<string, object>; if (ts != null) y.ThamSo = new Dictionary<string, object>(ts);
