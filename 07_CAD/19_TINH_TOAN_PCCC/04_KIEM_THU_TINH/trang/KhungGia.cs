@@ -21,7 +21,14 @@ namespace Autodesk.AutoCAD.ApplicationServices
             Application.Ranh();
         }
     }
-    public class DocumentCollection { public Document MdiActiveDocument = new Document(); }
+    public class DocumentCollectionEventArgs : EventArgs { }
+    public delegate void DocumentCollectionEventHandler(object s, DocumentCollectionEventArgs e);
+    public class DocumentCollection
+    {
+        public Document MdiActiveDocument = new Document(); public event DocumentCollectionEventHandler DocumentActivated;
+        /// Người dùng bấm sang bản vẽ d.
+        public void Sang(Document d) { MdiActiveDocument = d; DocumentCollectionEventHandler h = DocumentActivated; if (h != null) h(this, new DocumentCollectionEventArgs()); }
+    }
     public static class Application
     {
         public static DocumentCollection DocumentManager = new DocumentCollection(); public static void ShowModelessDialog(Form f) { f.Show(); }

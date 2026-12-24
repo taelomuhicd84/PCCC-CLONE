@@ -28,6 +28,8 @@ public class Thu10_Phien
         BomChonVaDienTich(k);
         KieuSoDo(k);
         KChuThich(k);
+        LuuSoNhap(k);
+        GhiKRoiLui(k);
         Xoa();
     }
 
@@ -161,7 +163,67 @@ public class Thu10_Phien
         PhienThuyLuc.DsThamSo = null; PhienThuyLuc.BanVe = ""; PhienThuyLuc.TangNhap.Clear(); PhienThuyLuc.PhuongAn.Clear();
         PhienThuyLuc.VeBom = new List<DoanVeBom>(); PhienThuyLuc.HangOng = new Dictionary<int, HangB2>();
         PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
-        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
+        PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear(); PhienThuyLuc.BanVeTang = "";
+        foreach (string f in new string[] { "phien_a.dwg", "phien_b.dwg", "phien_moi.dwg", "n.dwg", "h.dwg", "v.dwg" }) System.IO.File.Delete(PhienThuyLuc.FileNhap(f)); // ca trước đã lưu số nhập
+    }
+
+    // ux8, an8, ux9, an3: số nhập theo bản vẽ, sống qua lần đóng AutoCAD và lần quét bản vẽ khác; khung của bản vẽ này không sang bản vẽ kia
+    static void LuuSoNhap(ThuKiem k)
+    {
+        string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "tkpccc_so_nhap_" + Guid.NewGuid().ToString("N").Substring(0, 6)), a = System.IO.Path.Combine(dir, "a.dwg"), b = System.IO.Path.Combine(dir, "b.dwg"), bao;
+        System.IO.Directory.CreateDirectory(dir);
+        try
+        {
+            Xoa(); k.Dung("P-L bản vẽ chưa từng nhập: bảng tầng trống, không báo gì", PhienThuyLuc.DoiBanVe(a, out bao) && bao == "" && PhienThuyLuc.TangNhap.Count == 0, bao);
+            Mo(DqDn(a, false)); DatSo("TL_NHOM", "3"); DatSo("TL_QMIN", "31,5");
+            PhienThuyLuc.SuaK(new List<string> { PhienThuyLuc.DuLieu.Dau[0].Handle }, 5); PhienThuyLuc.SuaDn("P2#1", 32); PhienThuyLuc.DatNhan("L:ONG", "ong");
+            DoanVeBom vb = new DoanVeBom(); vb.Dn = 100; vb.L = 12.5; vb.CaQ = true; PhienThuyLuc.VeBom.Add(vb); PhienThuyLuc.HangOng[100] = Bang7336.CacHangB2("han_dien", 100)[1];
+            PhienThuyLuc.DatNguon(new double[] { -5, 0, 0 }, new double[] { 0, 0, 1 }, new List<double[]> { new double[] { 0, 0, 0 } });
+            PhienThuyLuc.DatVung("DaGiac", new List<double[]> { new double[] { -1, -1 }, new double[] { 9.5, -1 }, new double[] { 9.5, 4 }, new double[] { -1, 4 } }, 1);
+            KetQuaMang kq = PhienThuyLuc.Tinh(); if (!k.Dung("P-L tính không lỗi", kq.Loi.Count == 0, kq.Loi.Count > 0 ? kq.Loi[0] : "")) return;
+            PhienThuyLuc.LuuPhuongAn("PA1"); double pb = kq.PB, q = kq.Qbom;
+            k.Dung("P-L file nằm trong thư mục kết quả cạnh bản vẽ", PhienThuyLuc.FileNhap(a) == System.IO.Path.Combine(dir, "TKPCCC_TinhToan", "a.so_da_nhap.json") && System.IO.File.Exists(PhienThuyLuc.FileNhap(a)));
+
+            Action<string> mo = delegate(string ca)
+            {
+                k.Dung(ca + ": mở lại bản vẽ, bảng tầng về và có báo", PhienThuyLuc.DoiBanVe(a, out bao) && bao.Contains("nạp lại") && PhienThuyLuc.TangNhap.Count == 2 && PhienThuyLuc.TangNhap[1].GocY == 100 && PhienThuyLuc.TangNhap[1].Khung[3] == 150 && PhienThuyLuc.TangNhap[1].CaoSan == 3.6, bao + PhienThuyLuc.TangNhap.Count);
+                PhienThuyLuc.BatDauQuet(false); k.Dung(ca + ": nhãn Nhận là có trước khi quét", PhienThuyLuc.Nhan.Count == 1 && PhienThuyLuc.Nhan["l:ong"] == "ong", PhienThuyLuc.Nhan.Count.ToString());
+                DuLieuQuet dq = DqDn(a, false); dq.Nguon = null; PhienThuyLuc.DatMoi(dq); KetQuaMang k2 = PhienThuyLuc.Tinh();
+                k.Dung(ca + ": đủ K, DN, về bơm, hàng ống, phương án; tính ra đúng số cũ", SoNhap() == 5 && dq.Dau[0].K == 5 && MoiDn("P2#1", 32) && PhienThuyLuc.VeBom[0].CaQ && double.IsNaN(PhienThuyLuc.VeBom[0].KtGhiDe) && ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_QMIN").GiaTri == "31,5"
+                    && dq.NguonThem.Count == 1 && dq.NguonHong != null && dq.CachVung == "DaGiac" && dq.DaGiac.Count == 4 && PhienThuyLuc.PhuongAn[0].Ten == "PA1" && PhienThuyLuc.PhuongAn[0].PB == pb && k2.PB == pb && k2.Qbom == q, SoNhap() + " " + dq.CachVung + " PB " + k2.PB + "/" + pb + (k2.Loi.Count > 0 ? k2.Loi[0] : ""));
+                k.Dung(ca + ": bảng Số quét được nói đã dùng lại", Co(dq.CanhBao, "số nhập lần trước"));
+            };
+            Xoa(); mo("P-L đóng AutoCAD");
+
+            // sang b.dwg mà chưa quét, quay lại; quét b rồi quay lại
+            k.Dung("P-L sang bản vẽ khác: không còn khung của bản cũ", PhienThuyLuc.DoiBanVe(b, out bao) && bao == "" && PhienThuyLuc.TangNhap.Count == 0 && PhienThuyLuc.DuLieu.BanVe == a);
+            PhienThuyLuc.ThemTang(); PhienThuyLuc.TangNhap[0].CaoOng = 3.3;
+            PhienThuyLuc.BatDauQuet(false); k.Dung("P-L lệnh quét bản khác bị huỷ, quay lại: nhãn, tầng, kết quả còn", PhienThuyLuc.Nhan.Count == 0 && PhienThuyLuc.DoiBanVe(a, out bao) && bao == "" && PhienThuyLuc.TangNhap.Count == 2 && !PhienThuyLuc.CanQuetLai() && PhienThuyLuc.Nhan.Count == 1 && PhienThuyLuc.KetQua != null, PhienThuyLuc.Nhan.Count + " " + PhienThuyLuc.TangNhap.Count);
+            k.Dung("P-L bảng tầng nhập dở của b còn", PhienThuyLuc.DoiBanVe(b, out bao) && PhienThuyLuc.TangNhap.Count == 1 && PhienThuyLuc.TangNhap[0].CaoOng == 3.3);
+            PhienThuyLuc.BatDauQuet(false); PhienThuyLuc.DatMoi(DqDn(b, false)); k.Dung("P-L quét b: không số nào của a", SoNhap() == 0 && PhienThuyLuc.Nhan.Count == 0 && ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_NHOM").GiaTri == "", SoNhap().ToString());
+            mo("P-L quét b rồi về a");
+
+            System.IO.File.WriteAllText(PhienThuyLuc.FileNhap(a), "{ hỏng"); Xoa(); PhienThuyLuc.DoiBanVe(a, out bao); PhienThuyLuc.DatMoi(DqDn(a, false));
+            k.Dung("P-L file hỏng: như bản vẽ mới, không lỗi", bao == "" && SoNhap() == 0 && PhienThuyLuc.Mang != null);
+            string la = "{\"_tang\":[1,{\"goc\":\"x\"}],\"_k\":[2],\"_dn\":{\"a\":1,\"P2#1\":[\"x\",1]},\"_phuong_an\":[null,3],\"_ve_bom\":5,\"_nguon\":[1],\"TL_LA\":\"1\"}";
+            System.IO.File.WriteAllText(PhienThuyLuc.FileNhap(a), la); Xoa(); PhienThuyLuc.DoiBanVe(a, out bao); PhienThuyLuc.DatMoi(DqDn(a, false)); k.Dung("P-L file sai kiểu: bỏ phần sai, không lỗi", SoNhap() == 0 && PhienThuyLuc.Mang != null, SoNhap().ToString());
+            string g = System.IO.Path.Combine(dir, "khong_co", "TKPCCC_TinhToan"); System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(g)); System.IO.File.WriteAllText(g, ""); // chỗ thư mục là một file: không ghi được
+            Xoa(); PhienThuyLuc.DatMoi(DqDn(System.IO.Path.Combine(dir, "khong_co", "c.dwg"), false)); k.Dung("P-L không ghi được: vẫn quét, tính bình thường", PhienThuyLuc.Mang != null);
+        }
+        finally { Xoa(); try { System.IO.Directory.Delete(dir, true); } catch (Exception) { } }
+    }
+
+    // an9: ghi K vào bản vẽ rồi Undo: lần quét sau không còn XData thì K sửa tay về lại, có báo; gán K khác thì không
+    static void GhiKRoiLui(ThuKiem k)
+    {
+        Xoa(); Mo("phien_a.dwg");
+        List<string> h = new List<string> { PhienThuyLuc.DuLieu.Dau[0].Handle, PhienThuyLuc.DuLieu.Dau[1].Handle };
+        PhienThuyLuc.SuaK(h, 4); PhienThuyLuc.DaGhiK(h);
+        DuLieuQuet dq = Dq("phien_a.dwg"); foreach (DauTho d in dq.Dau) if (h.Contains(d.Handle)) { d.K = 4; d.NguonK = "xdata"; }
+        PhienThuyLuc.DatMoi(dq); k.Dung("P-U ghi K còn trong bản vẽ: không thành sửa tay", PhienThuyLuc.KNhap.Count == 0 && dq.CanhBao.Count == 0);
+        PhienThuyLuc.BoNhap(new string[] { h[1] }, true, false);
+        dq = Dq("phien_a.dwg"); PhienThuyLuc.DatMoi(dq);
+        k.Dung("P-U lùi lệnh ghi: K sửa tay về lại, có báo; đầu đã gán lại bằng lệnh thì không", PhienThuyLuc.KNhap.Count == 1 && DauCua(h[0]).K == 4 && DauCua(h[0]).NguonK == "nhap" && double.IsNaN(DauCua(h[1]).K) && Co(dq.CanhBao, "1 đầu phun: K đã ghi"), PhienThuyLuc.KNhap.Count + " " + string.Join("|", dq.CanhBao.ToArray()));
     }
 
     // 2 tầng (sàn 0 và 3,6, tim ống 0): tầng 1 ống nguồn + ống đứng OD1 DN50; tầng 2 nhánh 2 × 3 đầu

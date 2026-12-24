@@ -403,9 +403,9 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ================= nghe phiên =================
         void Nghe(bool co)
         {
-            if (daNghe) PhienThuyLuc.DaDoi -= PhienDoi;
+            if (daNghe) { PhienThuyLuc.DaDoi -= PhienDoi; AcApp.DocumentManager.DocumentActivated -= SangBanVe; }
             daNghe = false;
-            if (co && !IsDisposed) { PhienThuyLuc.DaDoi += PhienDoi; daNghe = true; }
+            if (co && !IsDisposed) { PhienThuyLuc.DaDoi += PhienDoi; AcApp.DocumentManager.DocumentActivated += SangBanVe; daNghe = true; }
         }
 
         void PhienDoi()
@@ -441,6 +441,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         // ================= nạp lại từ phiên =================
         public void MoLai()
         {
+            DoiTheoBanVe();
             dangNap = true;
             try
             {
@@ -463,6 +464,22 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             finally { dangNap = false; }
         }
+
+        // Sang bản vẽ khác: bảng tầng (khung, gốc) là của bản vẽ cũ, thay bằng bảng của bản vẽ đang mở. true = vừa thay.
+        bool DoiTheoBanVe()
+        {
+            Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return false;
+            BanVeKhac(); // bản vẽ vừa lưu tên khác: phiên lấy tên mới trước đã
+            string bao;
+            if (!PhienThuyLuc.DoiBanVe(doc.Name, out bao)) return false;
+            thongBao = bao;
+            return true;
+        }
+
+        void SangBanVe(object s, Autodesk.AutoCAD.ApplicationServices.DocumentCollectionEventArgs e) { HoanLai(delegate { if (DoiTheoBanVe()) MoLai(); }); }
+
+        static string TenBanVeCu() { return System.IO.Path.GetFileName(PhienThuyLuc.BanVe); }
 
         bool BanVeKhac()
         {
@@ -494,7 +511,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             string thieu = PhienThuyLuc.ThieuTang(PhienThuyLuc.TangNhap, out iThieu);
             bool duCao = thieu == "";
             bool coQuet = PhienThuyLuc.DuLieu != null && PhienThuyLuc.Mang != null;
-            bool quetLai = coQuet && PhienThuyLuc.CanQuetLai();
+            bool khac = BanVeKhac(), quetLai = coQuet && !khac && PhienThuyLuc.CanQuetLai();
             bQuet.Text = quetLai ? "Quét bản vẽ (cần quét lại)" : "Quét bản vẽ";
             ToNen(bQuet, quetLai ? NEN_CAM : Color.Empty);
             bQuet.Enabled = duCao;
@@ -505,14 +522,14 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bGhiK.Enabled = coQuet && PhienThuyLuc.KNhap.Count > 0;
 
             StringBuilder sb = new StringBuilder();
+            if (khac) sb.Append("Đang mở bản vẽ khác (số liệu trước là của " + TenBanVeCu() + "): kiểm khung, cao độ từng tầng rồi bấm Quét bản vẽ.  ");
             if (!duCao) sb.Append(thieu).Append(" — bổ sung ở thẻ Tầng (ô cam) rồi bấm Quét bản vẽ.  ");
             else if (!coQuet) sb.Append("Chưa quét: bấm Quét bản vẽ (không hỏi gì ở dòng lệnh).  ");
-            if (BanVeKhac()) sb.Append("PHIÊN THUỘC BẢN VẼ KHÁC (" + PhienThuyLuc.BanVe + "): quét lại.  ");
             if (quetLai) sb.Append("Bảng tầng đã đổi khung / gốc / số tầng: quét lại.  ");
-            if (coQuet) sb.Append(TomTatQuet()).Append("  ");
+            if (coQuet && !khac) sb.Append(TomTatQuet()).Append("  ");
             if (thongBao.Length > 0) sb.Append(thongBao);
             trangThai.Text = sb.ToString().Trim();
-            ToNen(trangThai, !duCao || BanVeKhac() || quetLai || choY ? NEN_CAM : Color.Empty);
+            ToNen(trangThai, !duCao || khac || quetLai || choY ? NEN_CAM : Color.Empty);
             choY = false;
         }
 
@@ -590,6 +607,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
 
         void ChonTang(int i)
         {
+            if (DoiTheoBanVe()) { MoLai(); return; } // vừa thay bảng tầng: dòng i không còn là tầng người dùng bấm
             PhienThuyLuc.TangDangChon = i;
             GuiLenh("PCCC_TT_TANG", true, null, BaoHuy);
         }
@@ -598,6 +616,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         void Quet()
         {
             if (ConOSai()) return;
+            if (DoiTheoBanVe()) { MoLai(); the.SelectedTab = tTang; return; } // cho người dùng thấy khung sắp quét
             int iThieu;
             string thieu = PhienThuyLuc.ThieuTang(PhienThuyLuc.TangNhap, out iThieu);
             if (thieu != "")
@@ -626,7 +645,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             }
             if (BanVeKhac())
             {
-                MessageBox.Show("Phiên thuộc bản vẽ khác (" + PhienThuyLuc.BanVe + "): bấm Quét bản vẽ trên bản vẽ đang mở.", "TKPCCC — Thủy lực");
+                MessageBox.Show("Số liệu đang có là của bản vẽ khác (" + TenBanVeCu() + "): bấm Quét bản vẽ cho bản vẽ đang mở.", "TKPCCC — Thủy lực");
                 return false;
             }
             return true;
