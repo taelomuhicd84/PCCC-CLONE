@@ -30,7 +30,9 @@ namespace TKPCCC
             Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ nguyên lý bơm (góc trên trái): ", false, out enter);
             KiemDonVi(doc);
             double caoChu = PhienThuyLuc.CaoChuSoDo() / HeSoMet(db);
+            TT_NapMau();
             HinhPhang h = HinhBom.Tao(sl);
+            TT_ChepMau(db, h);
             // hình tính bằng mm in (chữ cao CHU) ⇒ m thật, đơn vị của TT_VeHinhPhang
             double k = caoChu * HeSoMet(db) / KyHieuSd.CHU;
             foreach (NetPhang n in h.Net) { n.Day *= k; foreach (double[] d in n.Dinh) { d[0] *= k; d[1] *= k; } }

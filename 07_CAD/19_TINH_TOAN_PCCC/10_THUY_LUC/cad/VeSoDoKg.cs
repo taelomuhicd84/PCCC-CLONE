@@ -40,7 +40,9 @@ namespace TKPCCC
             // cao chữ = cao in × mẫu số tỉ lệ (đơn vị bản vẽ)
             double caoChu = PhienThuyLuc.CaoChuSoDo() / heSo;
 
+            TT_NapMau();
             HinhPhang hinh = SoDoKg.Dung(PhienThuyLuc.Mang, coKq ? kq : null, PhienThuyLuc.DauVao, pc, dz, caoChu * heSo, PhienThuyLuc.SoDoGhiKq());
+            TT_ChepMau(db, hinh);
 
             int ve, xoa, soBang = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -147,25 +149,38 @@ namespace TKPCCC
             return ds;
         }
 
-        /// Định nghĩa block PCCC_SD_<khoá> trong bản vẽ: đã có thì giữ (người dùng sửa hình trong bản vẽ được), chưa có thì tạo từ KyHieuSd.
+        /// Định nghĩa block PCCC_SD_<khoá> trong bản vẽ: đã có (của bản vẽ, hoặc TT_ChepMau vừa chép từ file mẫu) thì giữ, chưa có thì tạo từ KyHieuSd.
         /// Nét nằm trên layer 0, ByLayer ⇒ ăn màu, bề dày của layer chèn block.
         static ObjectId TT_DamBaoKhoi(Database db, Transaction tr, BlockTable bt, ObjectId kieu, string ten)
         {
             string t = KyHieuSd.TIEN_TO_BLOCK + ten;
             if (bt.Has(t)) return bt[t];
-            KhoiSd k = KyHieuSd.Lay(ten);
-            BlockTableRecord b = new BlockTableRecord(); b.Name = t; b.Origin = Point3d.Origin; b.Units = UnitsValue.Millimeters; b.Comments = k.Nghia;
+            BlockTableRecord b = new BlockTableRecord(); b.Name = t; b.Origin = Point3d.Origin; b.Units = UnitsValue.Millimeters;
             if (!bt.IsWriteEnabled) bt.UpgradeOpen();
             ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            TT_DungKhoi(tr, b, kieu, KyHieuSd.Lay(ten));
+            return id;
+        }
+
+        /// Đổ hình k vào định nghĩa block, thay mọi thứ đang có trong đó.
+        static void TT_DungKhoi(Transaction tr, BlockTableRecord b, ObjectId kieu, KhoiSd k)
+        {
+            TT_XoaRuot(tr, b);
+            b.Comments = k.Nghia;
+            foreach (Entity e in TT_HinhKh(k, kieu)) { TT_ByLayer(e, "0"); b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+        }
+
+        /// Nét và chữ của ký hiệu thành đối tượng CAD (chưa vào bản vẽ nào).
+        static List<Entity> TT_HinhKh(KhoiSd k, ObjectId kieu)
+        {
             List<Entity> ds = new List<Entity>();
             foreach (NetPhang n in k.Net) ds.AddRange(TT_NetHinh(n, 1));
             foreach (ChuPhang c in k.Chu)
             {
-                MText m = new MText(); m.Contents = c.Chu; m.TextStyleId = kieu; m.TextHeight = c.Cao; m.Attachment = AttachmentPoint.MiddleCenter; m.Location = new Point3d(c.U, c.V, 0);
+                MText m = new MText(); m.Contents = c.Chu; if (!kieu.IsNull) m.TextStyleId = kieu; m.TextHeight = c.Cao; m.Attachment = AttachmentPoint.MiddleCenter; m.Location = new Point3d(c.U, c.V, 0);
                 ds.Add(m);
             }
-            foreach (Entity e in ds) { TT_ByLayer(e, "0"); b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
-            return id;
+            return ds;
         }
 
         static DBText TT_Chu(double u, double v, string chu, double cao, double gocRad, string lop, ObjectId kieu, TextHorizontalMode ngang, TextVerticalMode doc)
@@ -181,7 +196,7 @@ namespace TKPCCC
 
         static void TT_ByLayer(Entity e, string lop)
         {
-            e.Layer = string.IsNullOrEmpty(lop) ? "0" : lop;
+            e.Layer = string.IsNullOrEmpty(lop) ? "0" : MauSd.TenLop(lop);
             e.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
             e.Linetype = "ByLayer";
             e.LineWeight = LineWeight.ByLayer;

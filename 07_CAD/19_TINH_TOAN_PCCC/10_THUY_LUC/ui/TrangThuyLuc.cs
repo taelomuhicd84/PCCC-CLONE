@@ -67,6 +67,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             bTinh = Nut(nut, "Tính", Tinh);
             bVe = Nut(nut, "Vẽ sơ đồ + bảng", delegate { if (CanPhien("vẽ sơ đồ")) GuiLenh("PCCC_TT_SODOKG", true, null, null); });
             bBom = Nut(nut, "Vẽ sơ đồ nguyên lý bơm", delegate { if (CoKetQua("vẽ sơ đồ nguyên lý bơm")) GuiLenh("PCCC_TT_SODOBOM", true, null, null); });
+            Nut(nut, "Mẫu block, layer…", delegate { CuaSoMauSoDo.Mo(FindForm()); });
             bTm = Nut(nut, "Thuyết minh", ThuyetMinh);
             bNguon = Nut(nut, "Nguồn…", delegate { GuiLenhCanQuet("PCCC_TT_NGUON"); });
             bVung = Nut(nut, "Vùng…", delegate { GuiLenhCanQuet("PCCC_TT_VUNG"); });
@@ -678,6 +679,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             if (ThieuMang()) { the.SelectedTab = tQuet; MessageBox.Show(TomTatQuet(), "TKPCCC — Thủy lực"); return; }
             if (PhienThuyLuc.DsThamSo == null) { MessageBox.Show("Chưa có tham số: bấm Quét bản vẽ.", "TKPCCC — Thủy lực"); return; }
             if (!BanQuyen.ChoChay()) { MessageBox.Show("Bản quyền TKPCCC chưa hợp lệ: chạy PCCC_BANQUYEN.", "TKPCCC — Thủy lực"); return; }
+            Lenh.TT_NapMau(); // ảnh sơ đồ vẽ theo ký hiệu người dùng đã thay
             KetQuaMang kq = PhienThuyLuc.Tinh();
             thongBao = "";
             MoLai();

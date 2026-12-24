@@ -65,6 +65,7 @@ copy /y "%~dp015_THU_VIEN_BLOCK\01_PCCC\hinh_bc.json" "%OUT%\hinh_bc.json" >nul
 rem Nguoi dung 26/11: PCCC_Blocks.dwg, block_alias.json nam o 15_THU_VIEN_BLOCK\01_PCCC (plugin tim qua nguon_vat_tu.txt, doc + ghi tai do).
 rem Ban chep canh DLL chi cho ban phat hanh khong co repo; AutoCAD dang giu file cu thi bo qua.
 for %%f in (PCCC_Blocks.dwg block_alias.json) do copy /y "%~dp015_THU_VIEN_BLOCK\01_PCCC\%%f" "%OUT%\%%f" >nul 2>&1
+rem MAU_SO_DO.dwg, MAU_SO_DO.json (mau block, layer so do chua chay, lenh PCCC_MAUSODO) cung thu muc do, plugin tu tao lan dau: KHONG chep, KHONG xoa o day, build / cai lai giu ban nguoi dung da sua.
 rem Dia chi web app Apps Script cap key, link Google Form (PCCC_BANQUYEN doc canh DLL).
 copy /y "%~dp003_DU_LIEU_VE\ban_quyen\cau_hinh_ban_quyen.json" "%OUT%\cau_hinh_ban_quyen.json" >nul
 rem Tri thuc nut ? va bang so cua 19_TINH_TOAN_PCCC (TimDuLieu doc thu muc DLL\tinh_toan truoc repo), giu cay con 01_TRI_THUC_TINH, 03_DU_LIEU_TINH.

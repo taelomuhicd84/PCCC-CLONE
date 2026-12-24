@@ -21,7 +21,12 @@ namespace Autodesk.AutoCAD.ApplicationServices
             Application.Ranh();
         }
     }
-    public class DocumentCollection { public Document MdiActiveDocument = new Document(); }
+    public class DocumentCollection : System.Collections.IEnumerable
+    {
+        public Document MdiActiveDocument = new Document(); public static List<string> DaMo = new List<string>();
+        public System.Collections.IEnumerator GetEnumerator() { return new Document[] { MdiActiveDocument }.GetEnumerator(); }
+        public Document Open(string f, bool chiDoc) { DaMo.Add(f); return MdiActiveDocument; }
+    }
     public static class Application
     {
         public static DocumentCollection DocumentManager = new DocumentCollection(); public static void ShowModelessDialog(Form f) { f.Show(); }
@@ -41,7 +46,7 @@ namespace Autodesk.AutoCAD.Runtime
 namespace TKPCCC
 {
     // bản thật: dấu trong Document.UserData (LenhThuyLuc.cs); ở đây theo tên, DoiTen giả lập "đã lưu tên khác"
-    public class Lenh { public static bool LuuTenKhac, NenSang; public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); }
+    public class Lenh { public static bool LuuTenKhac, NenSang; public static void TT_NapMau() { } public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); }
         public static bool TT_AcQuyCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
             if (LuuTenKhac) { TKPCCC.TinhToan.AcQuy.PhienAcQuy.BanVe = d.Name; TKPCCC.TinhToan.AcQuy.PhienAcQuy.ThuMucKq = "thu muc moi"; return true; }
