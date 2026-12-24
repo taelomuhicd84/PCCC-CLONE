@@ -40,21 +40,25 @@ namespace TKPCCC.TinhToan.HutKhoi
 
             KhoiHk[] pk = new KhoiHk[n];
             double r = Hk.So(ts, "HK_R");
-            for (int k = 1; k < n; k++)
+            Action<int> doChan = delegate(int k)
             {
-                List<int> con = t.Con(k);
-                pk[k] = con.Count == 0 ? null : ChonLoai(t, k, con, goc, r > 0);
-                if (pk[k] == null || pk[k].VaiTro == "") continue;
                 double[] h = Khung(pk[k], doKhoi);
                 bool co = pk[k].VaiTro == "HK_CO";
                 dau[k] = Math.Max(0, !co ? h[2] : pk[k].Chon["Kieu"].EndsWith("45", StringComparison.Ordinal) ? -h[0] : h[3]);
-                foreach (int c in con)
+                foreach (int c in t.Con(k))
                 {
                     double ngang = co ? 0 : Math.Sin(goc[c] - goc[k]);  // âm: nhánh từ phía +Y đổ vào
                     cuoi[c] = Math.Max(0, Math.Abs(ngang) < 0.5 ? -h[0] : ngang < 0 || pk[k].Lat ? h[3] : -h[1]);
                 }
+            };
+            for (int k = 1; k < n; k++)
+            {
+                List<int> con = t.Con(k);
+                pk[k] = con.Count == 0 ? null : ChonLoai(t, k, con, goc, r > 0);
+                if (pk[k] != null && pk[k].VaiTro != "") doChan(k);
             }
-            // Đoạn ngắn hơn hai chân: bỏ phụ kiện có chân dài hơn. Mỗi lượt xét hết rồi mới bỏ để kết quả không theo thứ tự nút.
+            // Đoạn ngắn hơn hai chân: phụ kiện có chân dài hơn mà là co cong 90 thì đổi sang co vuông (chân ngắn một nửa), không thì bỏ. Mỗi lượt xét hết rồi mới sửa để kết quả không theo thứ tự nút.
+            int vuong = 0;
             while (true)
             {
                 HashSet<int> bo = new HashSet<int>();
@@ -65,7 +69,9 @@ namespace TKPCCC.TinhToan.HutKhoi
                     if (j > 0 && cuoi[i] >= dau[i] - 1e-6) bo.Add(j); else if (dau[i] > 0) bo.Add(i);
                 }
                 if (bo.Count == 0) break;
-                foreach (int k in bo) { pk[k] = Khoi("", nut[k], 0, k); dau[k] = 0; foreach (int c in t.Con(k)) cuoi[c] = 0; }
+                foreach (int k in bo)
+                    if (pk[k].VaiTro == "HK_CO" && pk[k].Chon["Kieu"] == "Cong 90") { pk[k].Chon["Kieu"] = "Vat 90"; doChan(k); vuong++; }
+                    else { pk[k] = Khoi("", nut[k], 0, k); dau[k] = 0; foreach (int c in t.Con(k)) cuoi[c] = 0; }
             }
 
             for (int k = 1; k < n; k++)
@@ -129,6 +135,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 kq.Add(v);
             }
 
+            if (vuong > 0) luuY.Add(vuong + " chỗ hẹp không đủ chỗ cho co cong: vẽ co vuông, khi lắp phải có cánh hướng dòng. Số tính vẫn theo r/W = " + SoVn.VietGon(r, 2) + "; muốn tính theo co vuông thì đặt ô bán kính co = 0.");
             if (hong > 0) luuY.Add(hong + " chỗ nối ống góc lẻ hoặc quá sát nhau, không có phụ kiện mẫu khớp: vẽ vòng tròn ở chỗ nối, kỹ sư tự sửa hình.");
             if (matCon > 0) luuY.Add(matCon + " chỗ đổi cỡ không còn đoạn thẳng để vẽ côn: hai cỡ ống nối sát nhau trên hình.");
             if (ngan > 0) luuY.Add(ngan + " đoạn ống nằm lọt trong khung quạt: dời quạt hoặc nút ống ra xa hơn.");
@@ -178,7 +185,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             double x, y;
             switch (k.VaiTro)
             {
-                case "HK_CO": x = k.So["Rong"] * (k.Chon["Kieu"].EndsWith("45", StringComparison.Ordinal) ? Math.Sqrt(2) - 1 : 1); return new double[] { -x, -x, x, x };
+                case "HK_CO": x = k.So["Rong"] * (k.Chon["Kieu"].EndsWith("45", StringComparison.Ordinal) ? Math.Sqrt(2) - 1 : k.Chon["Kieu"] == "Vat 90" ? 0.5 : 1); return new double[] { -x, -x, x, x };
                 case "HK_CHAC": x = k.So["RongN"] / 2; y = k.So["Rong"] / 2 + 150; return new double[] { -x, -y, x + 150, y };
                 case "HK_QUAT": y = k.So["Rong"] / 2; x = k.Chon["Kieu"] == "Quat" ? y : k.So["Cao"] / 2; return new double[] { -x, -y, x, y };
                 default: x = k.So["RongN"] / 2 + 100; y = k.So["Rong2"] / 2 + 150; return new double[] { -x, -y, x, y };   // tê, chữ thập

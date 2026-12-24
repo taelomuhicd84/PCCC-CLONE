@@ -23,4 +23,6 @@ Thêm đoạn `(mo "TEN") ... (luu)` trong `og-block` và một dòng `*og-ds*`.
 - Phóng tỉ lệ theo tham số có gốc ở giữa thì lệch tâm: phải kiểu gốc Independent, mà lời nhắc đó chỉ có khi `BACTIONBARMODE` = 0.
 - Một đỉnh thuộc hai khung thì chịu cả hai hành động (đúng ý ở góc tê); đỉnh không muốn dời thì dùng `keocp` chừa ra.
 - `GeometricExtents` và `getboundingbox` tính CẢ nét đang ẩn của trạng thái khác: đo khung bằng entity `Visible` trong BTR vô danh.
+- `CMDACTIVE` có bit 4 khi kịch bản khởi động chưa hết dòng: xét còn lệnh dở bằng `(logand 3 (getvar "CMDACTIVE"))`, không so với 0.
+- Sinh lại lần hai trong cùng phiên AutoCAD: `ERASE ALL` + `PURGE` trước, không thì block cũ còn chèn trong ModelSpace nên không xoá được.
 - Thử: chèn, đặt mọi tham số, so khung với số tính tay, in PNG xem. Đặt 19 block mất 28 ms.

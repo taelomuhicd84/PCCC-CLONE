@@ -100,10 +100,18 @@ public class Thu13_PhuKien
         BatBien(k, "nhánh xiên", le, 6000);
         ThoHk sat = Tho(new double[] { 10, 0.5 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.5, 10, 0.5));
         d = Dung(Tinh(sat, 2000, "HK_CO", "400x200"), y);
-        k.Dung("HK-PK hai co cách nhau 0,5 m: bỏ một, giữ một", Vai(d, "HK_CO").Count == 1 && Vai(d, "").Count == 1 && y.Count == 1, In(d)); y.Clear();
+        k.Dung("HK-PK hai co cách nhau 0,5 m: hết chỗ cho co cong, vẽ hai co vuông", Vai(d, "HK_CO").Count == 2 && Vai(d, "HK_CO").TrueForAll(x => x.Chon["Kieu"] == "Vat 90") && Vai(d, "").Count == 0 && y.Count == 1 && y[0].StartsWith("2 chỗ hẹp"), In(d) + string.Join("; ", y.ToArray())); y.Clear();
+        BatBien(k, "hai co vuông", Co(sat, 1, 0, 0, 400, 200, 3, 0.25, 90, 400, 200, 6, 0.5, 0, 400, 200), 2000);
+        sat = Tho(new double[] { 10, 0.3 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.3, 10, 0.3));
+        d = Dung(Tinh(sat, 2000, "HK_CO", "400x200"), y);
+        k.Dung("HK-PK hai co cách nhau 0,3 m: co vuông cũng không đủ chỗ, bỏ một, giữ một", Vai(d, "HK_CO").Count == 1 && Vai(d, "").Count == 1 && y.Count == 2, In(d) + string.Join("; ", y.ToArray())); y.Clear();
+        ThoHk satQuat = Tho(new double[] { 5, 0.95 }, new double[] { 0, 0 }, D(0, 0, 5, 0, 5, 0.95));
+        d = Dung(Tinh(satQuat, 2000, "HK_CO", "900x500"), y);
+        k.Dung("HK-PK co cách quạt 0,95 m, ống 900x500: co vuông, không vòng tròn", Vai(d, "HK_CO").Count == 1 && Vai(d, "HK_CO")[0].Chon["Kieu"] == "Vat 90" && Vai(d, "").Count == 0, In(d)); y.Clear();
+        sat = Tho(new double[] { 10, 0.5 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.5, 10, 0.5));
         Dung(Tinh(sat, 2000), y);                                       // máy chọn 250x200 rồi 250x250: hai chân vừa hết đoạn, không còn chỗ cho côn
         k.Dung("HK-PK đổi cỡ mà hết chỗ vẽ côn: có lưu ý", y.Count == 1 && y[0].StartsWith("1 chỗ đổi cỡ"), string.Join("; ", y.ToArray())); y.Clear();
-        BatBien(k, "hai co sát nhau", Co(sat, 1, 0, 0, 400, 200, 3, 0.25, 90, 400, 200, 6, 0.5, 0, 400, 200), 2000);
+        BatBien(k, "hai co sát nhau", Tho(new double[] { 10, 0.3 }, new double[] { 0, 0 }, D(0, 0, 3, 0, 3, 0.3, 10, 0.3)), 9000);
         ThoHk gan = Co(Tho(new double[] { 10, 0 }, new double[] { 0, 0, 9.5, 0 }, D(0, 0, 10, 0)), 5, 0, 0, 400, 200, 9.7, 0, 0, 400, 200);
         d = Dung(Tinh(gan, 2000), y);
         k.Dung("HK-PK đoạn cuối 0,4 m: van ở giữa đoạn", La(Vai(d, "HK_VAN")[0], 9.7, 0, 0) && y.Count == 0, In(d));
@@ -163,7 +171,7 @@ public class Thu13_PhuKien
         switch (p.VaiTro)
         {
             case "HK_QUAT": return p.So["Cao"] / 2;
-            case "HK_CO": return p.So["Rong"] * (p.Chon["Kieu"].Contains("45") ? 0.414213562 : 1);
+            case "HK_CO": return p.So["Rong"] * (p.Chon["Kieu"].Contains("45") ? 0.414213562 : p.Chon["Kieu"] == "Vat 90" ? 0.5 : 1);
             case "HK_CHAC": return nhanh ? p.So["Rong"] / 2 + 150 : p.So["RongN"] / 2 + 150;
             default: return nhanh ? p.So["Rong2"] / 2 + 150 : p.So["RongN"] / 2 + 100;
         }

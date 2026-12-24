@@ -1,7 +1,7 @@
 ; may_chu.lsp: vong cho viec trong mot AutoCAD that (thu block dong). Bo file viec.lsp vao thu muc nay => chay, ket qua ra kq.txt; dung.txt => thoat.
 (setq *G* "C:/TKPCCC_THU/hk2/bd/")
 (defun mc-ghi (s / f) (setq f (open (strcat *G* "kq.txt") "a")) (write-line s f) (close f))
-(defun mc-thoat-lenh ( / i) (setq i 0) (while (and (> (getvar "CMDACTIVE") 0) (< i 10)) (command) (setq i (1+ i))))
+(defun mc-thoat-lenh ( / i) (setq i 0) (while (and (> (logand 3 (getvar "CMDACTIVE")) 0) (< i 10)) (command) (setq i (1+ i))))
 (defun mc ( / n r cu bien)
   (setq bien '("CMDECHO" "FILEDIA" "CMDDIA" "OSMODE" "ATTDIA" "LOGFILEPATH" "BACTIONBARMODE" "BLOCKEDITLOCK"))
   (mc-ghi (strcat "SANSANG " (getvar "ACADVER") " " (getvar "DWGNAME")))
