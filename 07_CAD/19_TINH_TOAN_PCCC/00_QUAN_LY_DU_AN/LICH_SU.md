@@ -369,3 +369,9 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Soát hai lượt: lượt đầu ba người soát và ba người phản biện (33 phát hiện, 29 đúng, ba agent sửa trong ba worktree); lượt sau hai người soát phần vừa sửa (15 phát hiện, không có lỗi chặn, đã sửa hết). Không còn phát hiện nào bỏ ngỏ.
 - Bài học: ảnh dựng từ DXF không cho thấy bảng và bề nét thật, phải in bằng máy in của AutoCAD rồi so cạnh tờ mẫu. File `MAU_SO_DO.dwg` sinh từ bản cũ che mất hình mới sửa ⇒ bản thử dùng thư mục mẫu riêng (`TKPCCC_MAU_SD`), plugin thì tự đổi theo hình gốc mới cho ký hiệu chưa ai sửa.
   AutoCAD còn giữ file mẫu thì giờ ghi của file không đổi ⇒ so nội dung, không so giờ ghi.
+
+## 2026-12-25 (04:35–04:50, máy ADMIN) — giao ba phép tính mới 14, 17, 18: khảo sát, chốt thiết kế
+- Người dùng giao: bù khí – tăng áp (buồng thang, buồng đệm thang máy), độ rọi exit / đèn sự cố, cường độ âm thanh thiết bị báo cháy và loa PCCC. Gửi thêm một hồ sơ CAD tham khảo tính tăng áp.
+- Người dùng cho phép mở AutoCAD thật, tự bấm OK / Yes khi hiện hộp thoại.
+- Soạn `KE_HOACH_3_PHEP_TINH.md`. Bù khí đặt ở phép tính 14, không ở 13 (13 chưa tính bù khí và đang có phiên khác sửa). Mã âm thanh, exit trong `07_CAD/20_Tinh_PCCC` chỉ tham khảo công thức; tìm thấy hai chỗ nó lệch nguyên văn (ghi ở mục 1 kế hoạch).
+- Đang chạy: agent bóc hồ sơ CAD mẫu ra `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`.

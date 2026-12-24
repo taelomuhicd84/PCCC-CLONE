@@ -3,6 +3,13 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
+## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
+**Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
+- XONG 25/12: khảo sát, chốt thiết kế. Chưa có mã C#, chưa có worktree.
+- Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
+- Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
+- **VIỆC KẾ:** mục 6 của kế hoạch, từ bước 1: tạo worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`), chạy agent nền chung + agent tra nguồn; ba agent viết mã chạy sau 07:00 (cửa sổ 5 giờ reset).
+
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:
 tự lấy vùng, chọn vùng phải hút (QCVN 06 D.2, D.3), rải miệng, tính Q, chọn chỗ quạt, tuyến, cỡ ống, cột áp; ống, co, tê, chạc ba là block động mẫu, có nút thay block; AI chỉ gọi lệnh.
