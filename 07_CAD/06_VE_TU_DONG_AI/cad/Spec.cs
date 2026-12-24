@@ -480,6 +480,7 @@ namespace TKPCCC
             {
                 case "dat": OpDat(g, o); break;
                 case "ong": OpOng(g, o); break;
+                case "so_do_chua_chay": OpSoDoChuaChay(g, o); break; // 07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/SoDoChuaChay.cs
                 case "mai": OpMai(g, o); break;             // 07_CAD/19_TINH_TOAN_PCCC/10_THUY_LUC/cad/LenhMai.cs (đường nóc mái, layer không in)
                 case "net": OpNet(g, o); break;
                 case "tron": OpTron(g, o); break;

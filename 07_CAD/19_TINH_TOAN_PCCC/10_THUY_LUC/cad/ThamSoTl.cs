@@ -418,6 +418,11 @@ namespace TKPCCC.TinhToan.ThuyLuc
             try { g = DocJson.Obj(DocJson.Doc(fileJson)); }
             catch (Exception ex) { cb.Add("File ghi đè tham số đọc lỗi (" + fileJson + "): " + ex.Message); return; }
             if (g == null) { cb.Add("File ghi đè tham số không phải object JSON: " + fileJson); return; }
+            GhiDe(ds, g, veBom, hangOng, cb);
+        }
+
+        public static void GhiDe(List<ThamSo> ds, Dictionary<string, object> g, List<DoanVeBom> veBom, Dictionary<int, HangB2> hangOng, List<string> cb)
+        {
             foreach (KeyValuePair<string, object> kv in g)
             {
                 if (kv.Key == "_ve_bom")

@@ -23,18 +23,23 @@ namespace TKPCCC
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             if (!TT_KiemPhien(doc)) return;
+            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { TT_BaoTl(doc.Editor, "Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
+            if (PhienThuyLuc.KetQua == null || PhienThuyLuc.KetQua.Loi.Count > 0) TT_BaoTl(doc.Editor, "Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
+            bool enter;
+            TT_VeSoDoKg(doc, TT_HoiDiem(doc.Editor, "Điểm đặt sơ đồ (góc dưới trái): ", false, out enter));
+        }
+
+        /// Vẽ (vẽ lại) sơ đồ không gian + bảng số của phiên, góc dưới trái tại goc. Trả số đối tượng.
+        static int TT_VeSoDoKg(Document doc, Point3d goc)
+        {
             Editor ed = doc.Editor; Database db = doc.Database;
-            if (PhienThuyLuc.Mang == null || PhienThuyLuc.Mang.Doan.Count == 0) { TT_BaoTl(ed, "Lỗi: mạng ống trống — không có gì để vẽ (kiểm layer ống / khung tầng rồi quét lại)."); return; }
             KetQuaMang kq = PhienThuyLuc.KetQua;
             bool coKq = kq != null && kq.Loi.Count == 0;
-            if (!coKq) TT_BaoTl(ed, "Cảnh báo: chưa có kết quả tính hợp lệ — vẽ CHỈ MẠNG (không tên nút, không khu vực tính toán, không bảng).");
             PhepChieu pc = PhienThuyLuc.PhepChieuSoDo();
             double dz = PhienThuyLuc.DzTang(pc);
             string pa = coKq && !string.IsNullOrEmpty(kq.Ten) ? kq.Ten : "chinh";
             Dictionary<string, string> dau = new Dictionary<string, string>();
             dau["sodo"] = "thuyluc"; dau["pa"] = pa;
-            bool enter;
-            Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ (góc dưới trái): ", false, out enter);
             KiemDonVi(doc); // trước mọi phép đổi m -> đơn vị bản vẽ (Lenh.cs)
             double heSo = HeSoMet(db);
             // cao chữ = cao in × mẫu số tỉ lệ (đơn vị bản vẽ)
@@ -68,6 +73,7 @@ namespace TKPCCC
             if (coKq) { HashSet<int> d = new HashSet<int>(); foreach (KqDoan k in kq.Doan) if (k.Doan >= 0) d.Add(k.Doan); doan = d.Count; }
             TT_In(ed, "SODO", "ve=" + (ve + soBang) + " xoa=" + xoa + " nut=" + nut + " doan=" + doan + " bang=" + soBang + " pa=" + pa);
             PhienThuyLuc.XongLenh("Đã vẽ sơ đồ không gian" + (soBang > 0 ? " và " + soBang + " bảng" : "") + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
+            return ve + soBang;
         }
 
         /// Hình phẳng (m) ⇒ Line / Polyline / Solid / BlockReference / DBText. Hộp bao hình (kể cả chữ) có góc dưới trái tại goc. caoChu (đơn vị bản vẽ): chỉ để gạch nét đứt in đúng cỡ.

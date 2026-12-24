@@ -21,13 +21,18 @@ namespace TKPCCC
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             if (!TT_KiemPhien(doc)) return;
-            Editor ed = doc.Editor; Database db = doc.Database;
             KetQuaMang kq = PhienThuyLuc.KetQua;
             if (kq == null || kq.Loi.Count > 0 || PhienThuyLuc.DauVao == null || PhienThuyLuc.Mang == null)
-            { TT_BaoTl(ed, "Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
-            SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, kq, PhienThuyLuc.DauVao);
+            { TT_BaoTl(doc.Editor, "Lỗi: chưa có kết quả tính hợp lệ — bấm Tính trong cửa sổ PCCC_TINHTOAN rồi vẽ sơ đồ bơm."); return; }
             bool enter;
-            Point3d goc = TT_HoiDiem(ed, "Điểm đặt sơ đồ nguyên lý bơm (góc trên trái): ", false, out enter);
+            TT_VeSoDoBom(doc, TT_HoiDiem(doc.Editor, "Điểm đặt sơ đồ nguyên lý bơm (góc trên trái): ", false, out enter));
+        }
+
+        /// Vẽ (vẽ lại) sơ đồ nguyên lý bơm từ kết quả của phiên, góc trên trái tại goc. Trả số đối tượng.
+        static int TT_VeSoDoBom(Document doc, Point3d goc)
+        {
+            Editor ed = doc.Editor; Database db = doc.Database;
+            SoLieuBom sl = SoLieuBom.Tu(PhienThuyLuc.Mang, PhienThuyLuc.KetQua, PhienThuyLuc.DauVao);
             KiemDonVi(doc);
             double caoChu = PhienThuyLuc.CaoChuSoDo() / HeSoMet(db);
             TT_NapMau();
@@ -55,6 +60,7 @@ namespace TKPCCC
             TT_In(ed, "SODOBOM", "ve=" + ve + " xoa=" + xoa + " ra=" + sl.Ra.Count + " dn_hut=" + sl.DnHut + " dn_day=" + sl.DnDay + " dn_gop=" + sl.DnGop
                 + " q=" + SoVn.Inv(sl.Bom.Q, 2) + " h=" + SoVn.Inv(sl.Bom.H, 2) + " be=" + SoVn.Inv(sl.Bom.VBe, 2));
             PhienThuyLuc.XongLenh("Đã vẽ sơ đồ nguyên lý bơm và bảng bơm chữa cháy" + (xoa > 0 ? ", thay hình vẽ lần trước." : "."));
+            return ve;
         }
     }
 }

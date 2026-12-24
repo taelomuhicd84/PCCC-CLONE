@@ -43,10 +43,9 @@ namespace TKPCCC
             if (viec == "Tudong")
             {
                 tang = TT_TangMai(ed, dq);
-                double[] t = MaiNha.TuNhan(PhienThuyLuc.Mang, tang);
+                Point3d[] t = TT_NocTuNhan(dq, tang);
                 if (t == null) { TT_BaoTl(ed, "Không nhận được nóc: " + dq.Tang[tang].Ten + " không có ống nhánh. Chạy lại, nhánh Chon để chỉ đường nóc."); return; }
-                TangQuet g = dq.Tang[tang];
-                moi.Add(new Point3d[] { new Point3d(t[0] / dq.HeSoMet + g.GocX, t[1] / dq.HeSoMet + g.GocY, 0), new Point3d(t[2] / dq.HeSoMet + g.GocX, t[3] / dq.HeSoMet + g.GocY, 0) });
+                moi.Add(t);
             }
             else TT_ChonNoc(ed, db, moi, sua);
             if (moi.Count + sua.Count == 0) { TT_BaoTl(ed, "Chưa có đường nóc nào."); return; }
@@ -55,11 +54,7 @@ namespace TKPCCC
             if (cung && moi.Count > 0)
             {
                 if (tang < 0) tang = TT_TimTang(dq, moi[0][0] + (moi[0][1] - moi[0][0]) / 2);
-                if (tang >= 0 && !double.IsNaN(dq.Tang[tang].CaoOng))
-                {
-                    NocMai n = new NocMai(); TT_HeChung(dq, tang, moi[0][0], out n.X1, out n.Y1); TT_HeChung(dq, tang, moi[0][1], out n.X2, out n.Y2);
-                    hien = dq.Tang[tang].CaoOng; noc = Math.Round(hien + MaiNha.DOC * MaiNha.BeRong(PhienThuyLuc.Mang, tang, new List<NocMai> { n }), 1);
-                }
+                if (tang >= 0 && !double.IsNaN(dq.Tang[tang].CaoOng)) { hien = dq.Tang[tang].CaoOng; noc = TT_CaoNocMd(dq, tang, moi[0], hien); }
             }
             if (sua.Count > 0)
                 using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -73,30 +68,58 @@ namespace TKPCCC
             hien = TT_HoiSo(ed, "Cao tim ống ở mái hiên so với sàn (m) <" + SoVn.VietGon(hien, 3) + ">: ", "m", hien, true, TT_CAO_MIN, TT_CAO_MAX);
             if (kieu == "Giatcap") buoc = TT_HoiSo(ed, "Chiều dài mỗi cấp (m) <" + SoVn.VietGon(buoc, 3) + ">: ", "m", buoc, true, 0.5, 1000);
 
-            Dictionary<string, string> kv = TT_KvNoc(kieu == "Giatcap" ? MaiNha.CAP : MaiNha.KEO, noc, hien, buoc); int xoa = 0;
+            Dictionary<string, string> kv = TT_KvNoc(kieu == "Giatcap" ? MaiNha.CAP : MaiNha.KEO, noc, hien, buoc);
+            int xoa = TT_DatNoc(doc, moi, sua, kv, viec == "Tudong" ? tang : -1);
+            TT_In(ed, "MAI", "noc=" + (moi.Count + sua.Count) + " kieu=" + kv["kieu"] + " z_noc=" + kv["z_noc"] + " z_hien=" + kv["z_hien"] + " buoc=" + kv["buoc"] + " xoa=" + xoa);
+            PhienThuyLuc.XongLenh("Đã đặt " + (moi.Count + sua.Count) + " đường nóc" + (cung ? ": cao độ ống theo mái, bấm Tính để có kết quả mới." : ", áp dụng khi quét bản vẽ."));
+        }
+
+        /// Đường nóc máy tự nhận của một tầng, WCS; null = tầng không có ống nhánh.
+        static Point3d[] TT_NocTuNhan(DuLieuQuet dq, int tang)
+        {
+            double[] t = MaiNha.TuNhan(PhienThuyLuc.Mang, tang); if (t == null) return null;
+            TangQuet g = dq.Tang[tang];
+            return new Point3d[] { new Point3d(t[0] / dq.HeSoMet + g.GocX, t[1] / dq.HeSoMet + g.GocY, 0), new Point3d(t[2] / dq.HeSoMet + g.GocX, t[3] / dq.HeSoMet + g.GocY, 0) };
+        }
+
+        /// Cao tim ống ở nóc theo độ dốc quy ước, từ cao tim ống ở mái hiên.
+        static double TT_CaoNocMd(DuLieuQuet dq, int tang, Point3d[] p, double hien)
+        {
+            NocMai n = new NocMai(); TT_HeChung(dq, tang, p[0], out n.X1, out n.Y1); TT_HeChung(dq, tang, p[1], out n.X2, out n.Y2);
+            return Math.Round(hien + MaiNha.DOC * MaiNha.BeRong(PhienThuyLuc.Mang, tang, new List<NocMai> { n }), 1);
+        }
+
+        /// Ghi đường nóc lên bản vẽ và áp vào phiên. tangThay ≥ 0: xoá nóc cũ của tầng đó trước. Trả số nóc đã xoá.
+        static int TT_DatNoc(Document doc, List<Point3d[]> moi, List<ObjectId> sua, Dictionary<string, string> kv, int tangThay)
+        {
+            Database db = doc.Database; DuLieuQuet dq = PhienThuyLuc.DuLieu; int xoa = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 TT_LayerAn(db, tr, TT_LAYER_NOC, 6);
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
-                if (viec == "Tudong") // chạy lại thì thay nóc cũ của tầng đó
-                    foreach (Line l in TT_CacNoc(db, tr)) if (TT_TimTang(dq, TT_Giua(l)) == tang) { l.UpgradeOpen(); l.Erase(); xoa++; }
+                if (tangThay >= 0)
+                    foreach (Line l in TT_CacNoc(db, tr)) if (TT_TimTang(dq, TT_Giua(l)) == tangThay) { l.UpgradeOpen(); l.Erase(); xoa++; }
                 foreach (Point3d[] p in moi) { Line l = TT_LineNoc(p[0], p[1]); ms.AppendEntity(l); tr.AddNewlyCreatedDBObject(l, true); TT_GhiXData(db, tr, l, kv); }
                 foreach (ObjectId id in sua) TT_GhiXData(db, tr, (Entity)tr.GetObject(id, OpenMode.ForWrite), kv);
                 tr.Commit();
             }
             TT_CapNhatMai(doc);
-            TT_In(ed, "MAI", "noc=" + (moi.Count + sua.Count) + " kieu=" + kv["kieu"] + " z_noc=" + kv["z_noc"] + " z_hien=" + kv["z_hien"] + " buoc=" + kv["buoc"] + " xoa=" + xoa);
-            PhienThuyLuc.XongLenh("Đã đặt " + (moi.Count + sua.Count) + " đường nóc" + (cung ? ": cao độ ống theo mái, bấm Tính để có kết quả mới." : ", áp dụng khi quét bản vẽ."));
+            return xoa;
         }
 
         /// Tầng đặt mái: tầng cao nhất có đầu phun (cả mạng không có thì có ống); nhiều tầng thì hỏi.
         static int TT_TangMai(Editor ed, DuLieuQuet dq)
         {
+            int md = TT_TangMaiMd(dq);
+            return dq.Tang.Count < 2 ? md : (int)Math.Round(TT_HoiSo(ed, "Mái của tầng thứ mấy trong bảng tầng (1 đến " + dq.Tang.Count + ") <" + (md + 1) + ">: ", "", md + 1, true, 1, dq.Tang.Count)) - 1;
+        }
+
+        static int TT_TangMaiMd(DuLieuQuet dq)
+        {
             MangOng m = PhienThuyLuc.Mang; bool coDau = m.Nut.Exists(n => n.Loai == LoaiNut.DauPhun); int md = -1;
             foreach (NutMang n in m.Nut)
                 if ((!coDau || n.Loai == LoaiNut.DauPhun) && (md < 0 || dq.Tang[n.Tang].CaoSan > dq.Tang[md].CaoSan)) md = n.Tang;
-            if (md < 0) md = 0; // mạng trống: TuNhan trả null, lệnh báo
-            return dq.Tang.Count < 2 ? md : (int)Math.Round(TT_HoiSo(ed, "Mái của tầng thứ mấy trong bảng tầng (1 đến " + dq.Tang.Count + ") <" + (md + 1) + ">: ", "", md + 1, true, 1, dq.Tang.Count)) - 1;
+            return Math.Max(0, md); // mạng trống: TuNhan trả null, lệnh báo
         }
 
         /// Chọn Line / Polyline có sẵn (mỗi cạnh một nóc; đường nóc đã có ⇒ sửa số liệu), Enter ⇒ bấm từng cặp điểm.
