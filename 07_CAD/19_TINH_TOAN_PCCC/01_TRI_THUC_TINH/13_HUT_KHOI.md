@@ -236,7 +236,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 - Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng; Lưu ý ghi toạ độ từng ô mở để bạn soát. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
 - Ô mở có cánh cửa, hoặc có một nét chắn ngang như cửa cuốn, thì để hai vùng riêng. Chỗ nào không chắc máy ghi toạ độ ở Lưu ý.
 - Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
-- Đặt quạt ở trục kỹ thuật có chữ; không có thì hộp không chữ gần đó, rồi mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà; không có thì mảng rộng từ 0,5 m kèm lời nhắc xoay ống đứng khi xuyên tường; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Lấy chỗ có cột áp nhỏ nhất.
+- Đặt quạt ở trục kỹ thuật có chữ, gần vùng nhất; không có thì hộp không chữ gần đó; không có nữa thì mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà, lấy chỗ có cột áp nhỏ nhất. Không có mảng rộng thì lấy mảng từ 0,5 m kèm lời nhắc xoay ống đứng khi xuyên tường; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Tự soát hai thứ máy không nhận ra: chiếu nghỉ của thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét trên bản vẽ không tô hatch tường.
 - Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
 
 ### 11.3 Số máy tự ước, phải soát

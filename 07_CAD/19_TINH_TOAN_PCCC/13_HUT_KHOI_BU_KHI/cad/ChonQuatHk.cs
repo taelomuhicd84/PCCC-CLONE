@@ -31,16 +31,18 @@ namespace TKPCCC.TinhToan.HutKhoi
             List<VungTd> giap = he.Vung.FindAll(v => v.GiapNgoai);
             List<double[]> ngoai = giap.SelectMany(v => v.TuongNgoai).ToList();
             double[] kq = ReNhat(ngoai.FindAll(p => p[2] >= 0), gia, kx, ky);
+            string nhac = "";
             cach = "Không có trục gần vùng: đặt ở mảng tường ngoài (máy đoán), né ô cửa, cửa sổ, cột, thang ngoài nhà";
             if (kq == null)
             {
                 kq = ReNhat(ngoai.FindAll(p => p[2] < 0), gia, kx, ky);
-                cach += ". Mảng tường này hẹp dưới 1 m: xoay ống đứng khi xuyên tường, hoặc dời quạt";
+                nhac = " Mảng tường này hẹp dưới 1 m: xoay ống đứng khi xuyên tường, hoặc dời quạt.";
             }
             if (kq == null)
             {
                 kq = ReNhat(ngoai = Cho(giap, true), gia, kx, ky);
-                cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)" + (giap.Exists(v => v.ChoNgoai.Count > 0) ? ". Không có mảng tường ngoài nào dùng được, chỗ này có thể là ô cửa, cửa sổ, cột hoặc sát thang ngoài nhà: dời quạt" : "");
+                cach = "Không có trục gần vùng: đặt ở ranh vùng giáp mặt ngoài (máy đoán)";
+                nhac = giap.Exists(v => v.ChoNgoai.Count > 0) ? " Không có mảng tường ngoài nào dùng được: chỗ này có thể là ô cửa, cửa sổ, cột hoặc sát thang ngoài nhà, phải dời quạt." : "";
             }
             // Khúc ống cuối chỉ men theo tường: dời quạt tới đúng chỗ ống chạm tường, cùng khúc ranh ⇒ bớt một co sát quạt
             double[] co = kq == null || coCuoi == null ? null : coCuoi(new double[] { kq[0], kq[1] });
@@ -52,10 +54,11 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kq == null)
             {
                 kq = ReNhat(Cho(he.Vung, false), gia, kx, ky);
-                cach = "Không có trục gần vùng, không có chỗ giáp mặt ngoài dùng được: tạm đặt ở ranh vùng, cần xem lại vì chỗ này phải có trục đứng";
+                cach = "Không có trục gần vùng, không có chỗ giáp mặt ngoài dùng được: tạm đặt ở ranh vùng";
+                nhac = " Chỗ này có thể là ô cửa: phải dời quạt tới chỗ có trục đứng.";
             }
             if (kq == null) { cach = "Không có chỗ nào đặt quạt mà đi ống được: tự chỉ điểm đặt quạt."; return null; }
-            cach += "; chỗ có cột áp cần nhỏ nhất, " + SoVn.Viet(kq[2], 0) + " Pa." + SUA;
+            cach += "; chỗ có cột áp cần nhỏ nhất, " + SoVn.Viet(kq[2], 0) + " Pa." + nhac + SUA;
             return new double[] { kq[0], kq[1] };
         }
 

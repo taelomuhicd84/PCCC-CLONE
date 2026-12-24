@@ -300,7 +300,7 @@ public class Thu13_TuDong
         k.Dung("  câu giải thích: khoảng cách, cần xem lại, kéo sửa được", cach.Contains("3,0 m") && cach.Contains("Cần xem lại") && cach.Contains("kéo quạt"), cach);
         k.Chu("  trục đó không đi ống được: sang trục kế", Diem(ChonQuatHk.Chon(he, truc, delegate(double[] p) { return p[1] < 0 ? double.NaN : 100; }, out cach)), "10.00;8.00");
         k.Chu("  trục xa quá 15 m: bỏ, lấy cạnh ranh có cột áp nhỏ nhất", Diem(ChonQuatHk.Chon(he, truc.GetRange(2, 1), toi, out cach)), "30.00;1.00");
-        k.Dung("  nói rõ không có chỗ giáp ngoài", cach.Contains("không có chỗ giáp mặt ngoài") && cach.Contains("100 Pa"), cach);
+        k.Dung("  nói rõ không có chỗ giáp ngoài, câu nhắc dời đứng sau số cột áp", cach.Contains("không có chỗ giáp mặt ngoài") && cach.Contains("100 Pa. Chỗ này có thể là ô cửa: phải dời quạt"), cach);
         VungTd v2 = Vung("HÀNH LANG", 0, 10, 30, 2, 1); v2.GiapNgoai = true; he.Vung.Add(v2);
         k.Chu("  vùng giáp ngoài được xét trước", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("(máy đoán)") ? "" : cach), "30.00;11.00");
         v2.ChoNgoai.Add(new double[] { 5, 10, 4 }); v2.ChoNgoai.Add(new double[] { 25, 10, 8 });
@@ -310,7 +310,7 @@ public class Thu13_TuDong
         k.Chu("  ống ngoặt ngay trước quạt: dời quạt tới chỗ ngoặt khi rẻ hơn và còn trong khúc ranh đó", co(27) + " " + co(22) + " " + co(35), "27.00;10.00 25.00;10.00 25.00;10.00");
         // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m
         v2.TuongNgoai.Add(new double[] { 28, 10, -0.4 });
-        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, câu nhắc xoay ống đứng", co(27.9) == "28.00;10.00" && cach.Contains("hẹp dưới 1 m: xoay ống đứng"), cach);
+        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, câu nhắc xoay ống đứng", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Mảng tường này hẹp dưới 1 m: xoay ống đứng"), cach);
         v2.TuongNgoai.Add(new double[] { 5, 10, 0 }); v2.TuongNgoai.Add(new double[] { 21, 10, 2 });
         k.Chu("  có mảng tường đặc: chỗ rẻ nhất trong các mảng tường, không lấy giữa khúc ranh (ô cửa)", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("né ô cửa") && !cach.Contains("hẹp") ? "" : cach), "21.00;10.00");
         k.Chu("  dời theo chỗ ống ngoặt: chỉ trong mảng tường", co(22) + " " + co(23), "22.00;10.00 21.00;10.00");

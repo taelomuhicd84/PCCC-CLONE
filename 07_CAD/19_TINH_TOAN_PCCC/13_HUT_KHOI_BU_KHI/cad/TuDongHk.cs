@@ -831,11 +831,11 @@ namespace TKPCCC
                     Action<List<double[]>, double, double, double, double> them = (vao, a, b, min, bot) =>
                     {
                         double khuc = (b - a) * m;
-                        int chia = khuc < min ? 0 : (int)Math.Ceiling(khuc / TT_HK_KHUC);
+                        int chia = Math.Round(khuc, 3) < min ? 0 : (int)Math.Ceiling(khuc / TT_HK_KHUC); // làm tròn: số mẫu × bước vừa đúng ngưỡng thì không theo chiều vẽ
                         for (int j = 0; j < chia; j++)
                         {
                             Point2d p = d[i] + u * (a + (b - a) * (j + 0.5) / chia);
-                            vao.Add(new double[] { p.X, p.Y, khuc / chia - bot });
+                            vao.Add(new double[] { p.X, p.Y, Math.Round(khuc / chia - bot, 3) });
                         }
                     };
                     them(kq, dai * tu / n, dai * k / n, 1, 0);
@@ -869,6 +869,10 @@ namespace TKPCCC
             Point2d[] o = { g + u * t1, g + u * t2, g + u * t1 + ra * (KC_DAY_MAX_M / m), g + u * t2 + ra * (KC_DAY_MAX_M / m) };
             double x0 = o.Min(p => p.X), x1 = o.Max(p => p.X), y0 = o.Min(p => p.Y), y1 = o.Max(p => p.Y);
             List<KhoiRan> khoi = nk.Khoi.FindAll(k => !k.Mong && k.X0 <= x1 && k.X1 >= x0 && k.Y0 <= y1 && k.Y1 >= y0);
+            // LoaiDao xếp cột dẹt vào dải tường ⇒ khối ngắn cỡ cột thì coi là cột. shortcut: mẩu tường tô hatch đứng lẻ dài tới 1,2 m cũng bị bỏ; muốn phân biệt thì NenKhoi phải giữ mẫu hatch.
+            Predicate<KhoiRan> cot = k => k.Loai == 2 || (k.Nguon != "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
+            // Tường có tô hatch: đoạn không tô là cửa sổ, cửa cuốn, lối mở vẽ hai nét
+            if (khoi.Exists(k => k.Nguon == "hatch" && !cot(k))) khoi.RemoveAll(k => k.Nguon != "hatch" && !cot(k));
             Func<double, bool> dac = t =>
             {
                 double day = 0;                                         // mặt xa của dải tường
@@ -876,7 +880,7 @@ namespace TKPCCC
                 {
                     Point2d p = g + u * t + ra * (s / m);
                     List<KhoiRan> k = khoi.FindAll(x => x.Chua(p));
-                    if (k.Exists(x => x.Loai == 2)) return false;
+                    if (k.Exists(cot)) return false;
                     if (k.Count > 0) day = s;
                 }
                 return day > 0 && !kinh.Exists(c => t > c[0] && t < c[1] && c[2] <= day - TT_HK_KINH);
