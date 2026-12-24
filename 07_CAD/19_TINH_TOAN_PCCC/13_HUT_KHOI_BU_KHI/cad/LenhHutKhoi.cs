@@ -77,10 +77,14 @@ namespace TKPCCC
                 if (r.Status == PromptStatus.Keyword) { TT_HkChonVung(ed, db, ds, m); continue; }
                 if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
                 Point3d p = r.Value.TransformBy(ed.CurrentUserCoordinateSystem);
-                string lyDo; List<Point2d> d;
+                string lyDo = ""; List<Point2d> d;
+                Point2d q2 = new Point2d(p.X, p.Y); double leM = 0; int khep, nhap;
                 using (Transaction tr = db.TransactionManager.StartTransaction())
                 {
-                    d = VungTaiDiem(db, tr, new Point2d(p.X, p.Y), HO_CUA_M / m, out lyDo);
+                    // Khối cứng trước như PCCC_RAI: bản vẽ thật đầy nét đồ đạc thì mặt kín nhỏ nhất quanh điểm chỉ là một ô vụn. Không ra mới dùng mặt kín nhỏ nhất.
+                    NenKhoi nk = CachVung() == "cu" ? null : NenKhoiQuanhDiem(db, tr, false, new List<Point3d> { p }, out leM);
+                    d = nk == null ? null : VungKhoiGon(nk, leM, q2, out khep, out nhap, out lyDo);
+                    if (d == null) d = VungTaiDiem(db, tr, q2, HO_CUA_M / m, out lyDo);
                     tr.Commit();
                 }
                 if (d == null) ed.WriteMessage("\n[TKPCCC] Không ra phòng ở điểm này: " + lyDo + ". Gõ C để chọn polyline kín.");
