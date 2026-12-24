@@ -349,3 +349,7 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Gỡ chín worktree tạm và sáu nhánh `tl-*`, `ra-luat` đã gộp.
 - 15:20 người dùng chốt K22, K23: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (trước đó CẢNH BÁO). Sửa mã, ca thử, `LUAT.md`, `KE_HOACH_THUY_LUC.md` 4.9, nút ? (`83efd73`), dựng lại gói plugin.
 - 15:42 người dùng chốt K21: hết giới hạn số vùng thì chỉ CẢNH BÁO, vì đầu xa nhất và đầu cao nhất luôn đã tính. Thêm `KetQuaMang.VungLoi`: có vùng tính lỗi thì vẫn KHÔNG ĐẠT (`7cd354e`). `chay_thu` 682 đạt, đúng 4 LOI có sẵn; `thu_mcp` đạt; dựng lại gói plugin.
+
+## 2026-12-24 (máy ADMIN) — giao phép tính 13 hút khói
+- Người dùng bỏ qua phần còn dở của ca tính thử 23/12 (ống xả, catalogue) và giao làm phép tính 13 trong plugin: từ mặt bằng ra Q, H, cỡ ống tham khảo, bảng cột áp như file Excel đã làm; chạy nhiều agent, tránh lag máy.
+- Lập `KE_HOACH_HUT_KHOI.md` từ những gì đã làm ngày 23/12: công thức, hệ số, số đối chứng, luật chống lag, cách chia agent. Chưa viết mã. Ngữ cảnh phiên cũ gần 80 % nên chuyển phiên nhánh.

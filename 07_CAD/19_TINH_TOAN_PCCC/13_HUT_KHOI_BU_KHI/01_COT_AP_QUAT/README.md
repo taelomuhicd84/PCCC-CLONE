@@ -68,6 +68,6 @@ bề ngang một trang A4), bỏ đường dẫn máy cũ lưu trong file.
 - Miệng hút 400x200 ở 667 m³/h: khoảng 18 Pa khi OBD mở hết, 45 Pa khi mở một nửa (Grada G-170); khoảng 31 Pa (Holyoake RL25, không ghi có OBD). Mức 30 Pa của mẫu dùng tạm được.
 - Tuyến ít hơn 11 đoạn ống: chép A43:V43 đè lên các dòng ống thừa để làm dòng phụ kiện, khỏi xoá hay chèn dòng.
 
-## Còn chờ người dùng trước khi làm plugin
+## Hai điểm từng chờ trước khi làm plugin (đã rõ 24/12: lấy số co, hợp lưu từ tuyến ống; tính theo khí tiêu chuẩn như mẫu; xem `00_QUAN_LY_DU_AN/KE_HOACH_HUT_KHOI.md`)
 1. Số lượng và loại co, tê, côn trên tuyến bất lợi nhất: chưa điền thì tổng 499,30 Pa còn thiếu phần này.
 2. Tính theo khí tiêu chuẩn (1,204 kg/m³, `Re = 66,4·Dh·V`) như mẫu hay theo nhiệt độ khói. Giữ như mẫu thì G phải là lưu lượng thể tích ở nhiệt độ khói (cùng file C2, mục HK9).

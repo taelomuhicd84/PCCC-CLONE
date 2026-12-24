@@ -3,6 +3,10 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
+## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
+Từ một mặt bằng ra Q, H quạt, cỡ ống tham khảo và bảng cột áp; chạy nhiều agent, không làm lag máy. Đề bài, công thức, số đối chứng, luật chống lag, các bước: `KE_HOACH_HUT_KHOI.md`.
+Đang ở: đã lập kế hoạch, CHƯA viết mã. Bước kế: mục 7 bước 1 (khảo sát) của file đó, làm trong phiên nhánh mở ngày 24/12.
+
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 
 **ĐANG Ở ĐÂU (24/12 16:05, máy ADMIN): đợt sửa thủy lực sau đợt D đã vào `main` (`c393fb8`, thêm K22, K23 ở `83efd73`, K21 ở `7cd354e`) và vào gói plugin ở cây này. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Mục "Đang ở đâu (23/12 tối)" bên dưới là trạng thái trước đó.
@@ -59,7 +63,7 @@ Quy trình (đọc trước, đủ dùng làm runbook): skill `07_CAD/.claude/sk
 2. Thao tác "Xác nhận DN" (`REVIEW_THUY_LUC.md` mục 3 (1)) có làm không.
 3. File của người dùng `08_BANG_TINH/thuy_luc/mẫu 2 hàng ko cùng đặc tính.xlsx` (chưa track) còn A_1 = 0,001108 ở I207, S263 (đúng là 0,01108): không tự sửa.
 4. Năm điểm cuối `KE_HOACH.md` (lõi thủy lực (a), áp suất dư trên cửa, văn bản thiếu, catalogue thiết bị, mẫu thuyết minh): làm trước bằng mặc định + tuỳ chọn.
-5. Cột áp quạt hút khói (mục dưới): số co / tê / côn trên tuyến bất lợi nhất; tính theo khí tiêu chuẩn hay nhiệt độ khói.
+5. Cột áp quạt hút khói: hết treo 24/12 (co, hợp lưu lấy từ tuyến; tính theo khí tiêu chuẩn như mẫu), xem `KE_HOACH_HUT_KHOI.md`.
 
 **Phép tính 16: chỗ biết mà để lại** (nhỏ, không sai số): chép bảng `PCCC_TT_ACQUY_BANG` sang chỗ khác rồi vẽ lại cùng tên tủ thì bản chép cũng bị thay; tên tủ quá 249 ký tự; bấm Esc ở dòng mới còn lại một dòng trống;
 chuyển bản vẽ khi cửa sổ đang mở thì dòng tóm tắt đổi ở lần bấm kế.
