@@ -560,6 +560,7 @@ L1 + L2 sửa chung mốc truonghoc, người dùng chốt 02/12). Toạ độ m
   `PhongThat` bỏ vì hẹp (`phong_ten=`; P.giặt 1,4 x 2,4 m, 2 bậc ở đáy để ngoài); bếp / bồn rửa trong phòng có tên không làm phòng thành WC.
   [02/12 người dùng chốt: P.giặt này là vùng rải RIÊNG, tách do BẬC (L8 (a), ranh ở nét bậc thẳng hàng mặt tường hành lang, dải bậc thuộc P.giặt) và
   do CHỮ TÊN (L8 (d): chữ tên một mình cũng tạo ranh với hành lang / mặt tên khác); luật `phong_ten` này GIỮ. Diện tích gộp gian (L8 (c)).]
+  [24/12 THAY: phòng giặt KHÔNG vùng, không đầu báo, như WC ("phòng giặt không lấy vùng nha"); luật ranh do bậc (L8 (a)) và do chữ tên (L8 (d)) không đổi.]
   CHƯA TỰ DỰNG (chỉ báo `sanh_thang_bo_vun=N m2=a@x,y`): sảnh trước thang bộ bị khe khép ngang cắt vụn (TESTVUNGBCHAY tầng 1 trục 4–5/B–C: hai cửa
   đối nhau qua sảnh có má cửa ngắn thẳng hàng cách 2,3 m, tường giữa hai vế thang thẳng hàng tường dưới; mảnh 1,06 / 0,34 / 1,16 m² không mảnh nào
   thành vùng). Đã thử coi má cửa (chạm hộp cung cánh) là nắp: sảnh lửng nuốt chiếu nghỉ, bỏ. Người dùng vẽ PCCC_VUNG hoặc bấm điểm.

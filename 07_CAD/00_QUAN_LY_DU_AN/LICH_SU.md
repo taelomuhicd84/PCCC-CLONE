@@ -1725,3 +1725,4 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Máy sập: accoreconsole kêu bíp vô tận khi hết đầu vào; chữa tận gốc bằng vỏ `VoAcad.cs`.
 - Rà `CLAUDE.md` và skill theo bài "Getting the most out of Opus 5.6" (người dùng giao): commit `e67c3fe`.
 - Người dùng xem trang so 12 tầng, trả lời "Nhận cả 12": ghi lại nhóm chụp của cổng vùng bằng plugin đang cài (dựng 15:05 từ c393fb8). 12 tầng trùng từng đỉnh với trang đã gửi, năm tầng duyệt 5/5.
+- Người dùng: "phòng giặt không lấy vùng nha". Đính chính: vùng thừa 6,6 m² tầng 1 căn hộ Hoàng Văn Thụ mà sổ và trang so gọi là P.GIẶT là ghi nhầm, chỗ đó không có tên phòng; P.giặt là phòng 3,33 m² (`nha pho.dwg`, điểm 13516,12152).
