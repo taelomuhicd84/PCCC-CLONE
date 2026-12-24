@@ -180,6 +180,9 @@ public class Thu13_Xuat
                 if (!Hk.DocCo(h.Chu[i - 1].Chu, out r, out c) || r != kq.Tuyen.Nut[i].Rong || c != kq.Tuyen.Nut[i].Cao) loi.Add("nhãn " + (i - 1) + " = " + h.Chu[i - 1].Chu);
                 double g = h.Chu[i - 1].Goc;
                 if (!(g > -Math.PI / 2 && g <= Math.PI / 2 + 1e-9)) loi.Add("nhãn ngược " + g);
+                NutHk p = kq.Tuyen.Nut[i], q = kq.Tuyen.Nut[p.Cha];
+                double dai = Math.Sqrt((q.X - p.X) * (q.X - p.X) + (q.Y - p.Y) * (q.Y - p.Y)), mep = p.Rong / 2000.0, lech = Math.Abs(((q.X - p.X) * (h.Chu[i - 1].V - p.Y) - (q.Y - p.Y) * (h.Chu[i - 1].U - p.X)) / dai);
+                if (dai >= 1.5 * HinhPhang.RongChu(h.Chu[i - 1].Chu, cao) && lech - cao / 2 < mep && lech + cao / 2 > mep) loi.Add("cao " + cao + ": " + h.Chu[i - 1].Chu + " đè mép ống");
             }
             for (int a = 0; a < h.Chu.Count; a++)
                 for (int b = 0; b < h.Chu.Count; b++) if (a != b && De(h.Chu[a], h.Chu[b])) loi.Add("cao " + cao + ": " + h.Chu[a].Chu + " đè " + h.Chu[b].Chu);

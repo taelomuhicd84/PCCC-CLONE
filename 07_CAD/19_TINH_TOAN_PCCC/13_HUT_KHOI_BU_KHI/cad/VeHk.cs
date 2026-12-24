@@ -86,7 +86,7 @@ namespace TKPCCC
 
         static void TT_HkLop(Database db, Transaction tr)
         {
-            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_TUYEN, 30, LineWeight.LineWeight050, "Continuous");
+            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_TUYEN, 30, LineWeight.LineWeight018, "CENTER");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_MIENG, 4, LineWeight.LineWeight035, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_NHAN, 7, LineWeight.ByLineWeightDefault, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VUNG, 2, LineWeight.ByLineWeightDefault, "Continuous");

@@ -261,7 +261,8 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double g = Math.Atan2(b.Y - a.Y, b.X - a.X), dai = Dai(a, b);
                 Net(h, Hk.LOP_TUYEN, false, new double[] { a.X, a.Y }, new double[] { b.X, b.Y });
                 if (a.BatLoi) Net(h, LOP_BAT_LOI, false, new double[] { a.X, a.Y }, new double[] { b.X, b.Y });
-                net.Add(new Khung((a.X + b.X) / 2, (a.Y + b.Y) / 2, g, dai / 2, 0));
+                for (int p = -1; p <= 1; p++)                           // tim và hai mép ống
+                    net.Add(new Khung((a.X + b.X) / 2 - p * a.Rong / 2000.0 * Math.Sin(g), (a.Y + b.Y) / 2 + p * a.Rong / 2000.0 * Math.Cos(g), g, dai / 2, 0));
                 goc[i] = g > Math.PI / 2 + 1e-9 ? g - Math.PI : g <= -Math.PI / 2 + 1e-9 ? g + Math.PI : g;
             }
             if (nut.Count > 1) goc[0] = goc[1];
@@ -288,7 +289,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 ChuPhang t = ChuMoi(nut[i].So.ToString(), cao, 0, Hk.LOP_NHAN);
                 double r = Math.Max(0.95 * cao, HinhPhang.RongChu(t.Chu, cao) / 2 + 0.25 * cao);
-                Dat(h, chu, net, t, 2.1 * r, 2.1 * r, QuanhNut(nut[i], goc[i], r, i == 0 ? 0.3 : 0), false);
+                double tranh = i == 0 ? Math.Max(0.3, Math.Max(nut[0].Rong, nut[0].Cao) / 2000.0) : nut[i].Rong / 2000.0;
+                foreach (int c in kq.Tuyen.Con(i)) tranh = Math.Max(tranh, nut[c].Rong / 2000.0);
+                Dat(h, chu, net, t, 2.1 * r, 2.1 * r, QuanhNut(nut[i], goc[i], r, tranh), false);
                 Tron(h, Hk.LOP_NHAN, t.U, t.V, r);
             }
             for (int i = 1; i < nut.Count; i++)
@@ -301,16 +304,17 @@ namespace TKPCCC.TinhToan.HutKhoi
 
         static double Dai(NutHk a, NutHk b) { return Math.Sqrt((b.X - a.X) * (b.X - a.X) + (b.Y - a.Y) * (b.Y - a.Y)); }
 
-        /// Chỗ đặt chữ dọc đoạn, gần giữa đoạn và sát ống trước; phia = 1 trên tim, −1 dưới. lan: phần chữ được lấn ra ngoài đầu đoạn, lấn nhiều thì đọc nhầm sang đoạn kế.
+        /// Chỗ đặt chữ dọc đoạn a, gần giữa đoạn và sát ống trước; phia = 1 trên tim, −1 dưới. Nửa ống chứa vừa chữ thì đặt trong ống, không thì ngoài mép ống. lan: phần chữ được lấn ra ngoài đầu đoạn, lấn nhiều thì đọc nhầm sang đoạn kế.
         static List<double[]> DocDoan(NutHk a, NutHk b, double goc, double w, double cao, int phia, int soHang, double lan)
         {
-            double c = Math.Cos(goc), s = Math.Sin(goc), xa = Math.Max(0, (Dai(a, b) - w) / 2) + lan * w;
+            double c = Math.Cos(goc), s = Math.Sin(goc), xa = Math.Max(0, (Dai(a, b) - w) / 2) + lan * w, mep = a.Rong / 2000.0;
+            if (mep >= 1.65 * cao) mep = 0;
             List<double[]> d = new List<double[]>();
             for (int k = 0; k < soHang; k++)
                 for (int p = 0; p < 2; p++)
                     for (int j = -8; j <= 8; j++)
                     {
-                        double doc = xa * j / 8, ngang = (p == 0 ? phia : -phia) * (0.95 + 1.5 * k) * cao;
+                        double doc = xa * j / 8, ngang = (p == 0 ? phia : -phia) * (mep + (0.95 + 1.5 * k) * cao);
                         d.Add(new double[] { (a.X + b.X) / 2 + doc * c - ngang * s, (a.Y + b.Y) / 2 + doc * s + ngang * c, 1.2 * k + 0.4 * p + Math.Abs(doc) / w });
                     }
             return d.OrderBy(delegate(double[] x) { return x[2]; }).ToList();
