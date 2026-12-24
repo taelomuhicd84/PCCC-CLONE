@@ -1,5 +1,5 @@
 // Phép tính 13 hút khói — ghi bản vẽ: dấu XData, xoá theo dấu, tuyến + miệng + quạt máy đề xuất, phần phụ (ranh vùng, nhãn, số nút, vòng lỗi, bảng). C# 5.
-// Khoá hk = hình học người dùng được kéo sửa (không xoá khi vẽ lại); hkphu = phần phụ, xoá và vẽ lại mỗi lần.
+// Ống, phụ kiện, van bằng block: VeKhoiHk.cs. Khoá hk = hình học người dùng được kéo sửa (không xoá khi vẽ lại); hkphu = phần phụ, xoá và vẽ lại mỗi lần.
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -11,7 +11,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
-        const double TT_HK_R_QUAT = 0.3, TT_HK_R_LOI = 0.5; // m, quy ước: vòng tròn quạt, vòng khoanh lỗi
+        const double TT_HK_R_QUAT = 0.3, TT_HK_R_LOI = 0.5; // m, quy ước: nửa cạnh quạt lúc chưa có cỡ ống, vòng khoanh lỗi
         /// Chỗ bảng lúc tuyến có lỗi (bảng tạm không vẽ), để sửa xong bảng về đúng chỗ. Khoá: dấu bản vẽ + tên hệ.
         static readonly Dictionary<string, Point3d> ttHkChoBang = new Dictionary<string, Point3d>();
         static string TT_HkKhoaBang(string ten) { return PhienHutKhoi.DauBanVe + "|" + ten; }
@@ -54,15 +54,15 @@ namespace TKPCCC
             TT_GhiXData(db, tr, e, xd);
         }
 
-        /// Xoá phần phụ của hệ. caVung = false: chừa ranh, tên vùng; giuTay: chừa nhãn cỡ người dùng đã sửa. gocBang = góc trên trái của bảng cao nhất trước khi xoá.
+        /// Xoá phần phụ của hệ. caVung = false: chừa ranh, tên vùng; giuTay: chừa nhãn cỡ, ống HK_ONG người dùng đã sửa. gocBang = góc trên trái của bảng cao nhất trước khi xoá.
         static int TT_HkXoaPhu(Database db, Transaction tr, string ten, bool caVung, bool giuTay, out Point3d? gocBang)
         {
-            Point3d? g = null;
+            Point3d? g = null; double m = HeSoMet(db);
             List<ObjectId> ds = TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd)
             {
                 if (!xd.ContainsKey("hkphu") || (!caVung && xd.ContainsKey("vung"))) return false;
                 int r, c; bool docDuoc;
-                if (giuTay && TT_HkNhanTay(e, xd, out r, out c, out docDuoc)) return false;
+                if (giuTay && (TT_HkNhanTay(e, xd, out r, out c, out docDuoc) || TT_HkOngTay(e, xd, m) != null)) return false;
                 Table t = e as Table;
                 if (t != null && (g == null || t.Position.Y > g.Value.Y)) g = t.Position;
                 return true;
@@ -90,20 +90,26 @@ namespace TKPCCC
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_MIENG, 4, LineWeight.LineWeight035, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_NHAN, 7, LineWeight.ByLineWeightDefault, "Continuous");
             TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VUNG, 2, LineWeight.ByLineWeightDefault, "Continuous");
+            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_ONG, 30, LineWeight.LineWeight035, "Continuous");
+            TT_DamBaoLayerSoDo(db, tr, Hk.LOP_VAN, 1, LineWeight.LineWeight035, "Continuous");
         }
 
         /// Điểm cục bộ (m) ⇒ WCS, đơn vị bản vẽ.
         static Point3d TT_HkRa(double x, double y, double m) { return new Point3d((x + PhienHutKhoi.Goc[0]) / m, (y + PhienHutKhoi.Goc[1]) / m, 0); }
 
-        /// Thay vòng tròn quạt của hệ. p: WCS, đơn vị bản vẽ.
-        static void TT_HkVeQuat(Database db, Transaction tr, Point3d p, double m)
+        /// Thay quạt của hệ. p: WCS, đơn vị bản vẽ. kieu: "Truc dung" hoặc "Quat" (quạt đặt ở tường ngoài). Cỡ, hướng theo ống xả đặt lại ở TT_HkVeKhoi. Không có block mẫu ⇒ vòng tròn.
+        static void TT_HkVeQuat(Database db, Transaction tr, Point3d p, double m, string kieu = "Truc dung")
         {
             TT_HkXoa(tr, TT_HkTim(db, tr, PhienHutKhoi.TenHe(), delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }));
             TT_HkLop(db, tr);
-            TT_HkThem(db, tr, new Circle(new Point3d(p.X, p.Y, 0), Vector3d.ZAxis, TT_HK_R_QUAT / m), Hk.LOP_MIENG, TT_HkDau("hk", "quat"));
+            KhoiHk k = new KhoiHk();
+            k.VaiTro = "HK_QUAT"; k.So["Rong"] = k.So["Cao"] = 2000 * TT_HK_R_QUAT; k.Chon["Kieu"] = kieu;
+            p = new Point3d(p.X, p.Y, 0);
+            if (TT_HkChen(db, tr, k, p, Hk.LOP_MIENG, TT_HkDau("hk", "quat")) == null)
+                TT_HkThem(db, tr, new Circle(p, Vector3d.ZAxis, TT_HK_R_QUAT / m), Hk.LOP_MIENG, TT_HkDau("hk", "quat"));
         }
 
-        /// Vẽ tuyến máy đề xuất: tim ống, miệng (khung chữ nhật, cạnh rộng dọc theo ống).
+        /// Vẽ tuyến máy đề xuất: tim ống, miệng HK_MIENG, cạnh rộng dọc theo ống (không có block mẫu ⇒ khung chữ nhật).
         static void TT_HkVeTuyen(Database db, Transaction tr, ThoHk tho, double m)
         {
             TT_HkLop(db, tr);
@@ -125,6 +131,11 @@ namespace TKPCCC
                         if (c >= gan - 1e-9 || a.GetDistanceTo(b) < 1e-9) continue;
                         gan = c; u = (b - a).GetNormal();
                     }
+                KhoiHk mk = new KhoiHk();
+                mk.VaiTro = "HK_MIENG"; mk.Goc = u.Angle; mk.So["Rong"] = g.Rong; mk.So["Cao"] = g.Cao;
+                Dictionary<string, string> dau = TT_HkDau("hk", "mieng");
+                dau["co"] = Hk.VietCo(g.Rong, g.Cao);
+                if (TT_HkChen(db, tr, mk, TT_HkRa(g.X, g.Y, m), Hk.LOP_MIENG, dau) != null) continue;
                 Vector2d v = new Vector2d(-u.Y, u.X);
                 List<Point3d> ps = new List<Point3d>();
                 foreach (double[] k in new double[][] { new double[] { -1, -1 }, new double[] { 1, -1 }, new double[] { 1, 1 }, new double[] { -1, 1 } })
@@ -194,6 +205,7 @@ namespace TKPCCC
                     dau["co"] = Hk.VietCo(n.Rong, n.Cao);
                     double dx = (n.X + ch.X) / 2 - c.U, dy = (n.Y + ch.Y) / 2 - c.V, cs = Math.Cos(c.Goc), sn = Math.Sin(c.Goc);
                     dau["tim"] = SoVn.Inv(dx * cs + dy * sn, 3) + ";" + SoVn.Inv(dy * cs - dx * sn, 3); // từ chữ tới giữa đoạn ống, theo hướng chữ, m: chữ nằm xa tim (tỉ lệ in nhỏ) vẫn biết của đoạn nào
+                    dau["nut"] = (i + 1).ToString();
                     if (n.CoTay) dau["tay"] = "1";
                 }
                 else
@@ -210,7 +222,7 @@ namespace TKPCCC
 
         static bool TT_HkCoDinh(List<double[]> d, double[] p) { return d.Exists(delegate(double[] q) { return Math.Abs(q[0] - p[0]) < 1e-6 && Math.Abs(q[1] - p[1]) < 1e-6; }); }
 
-        /// Vẽ phần phụ (đã xoá bản cũ). Chưa ra bảng cột áp ⇒ chỉ ranh vùng và vòng lỗi. Trả {nhãn, vòng nút, bảng}.
+        /// Vẽ phần phụ (đã xoá bản cũ). Chưa ra bảng cột áp ⇒ chỉ ranh vùng và vòng lỗi, không có ống và phụ kiện. Trả {nhãn, vòng nút, bảng}.
         static int[] TT_HkVePhu(Database db, Transaction tr, KqHk kq, Point3d? gocBang)
         {
             double m = HeSoMet(db), cao = TT_HkCaoChu() / m;
@@ -221,6 +233,7 @@ namespace TKPCCC
             if (du)
             {
                 ttHkChoBang.Remove(khoa);
+                TT_HkVeKhoi(db, tr, kq, m);
                 List<BangKq> ds = TrinhBayHk.Bang(kq, false);
                 if (gocBang != null) bang = TT_VeCacBang(db, tr, ds.GetRange(0, Math.Min(2, ds.Count)), gocBang.Value, cao, "PCCC_TT_BANG", TT_HkDau("hkphu", ten));
             }
