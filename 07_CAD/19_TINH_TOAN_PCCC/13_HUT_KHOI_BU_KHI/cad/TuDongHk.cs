@@ -605,12 +605,19 @@ namespace TKPCCC
             }
             PhienHutKhoi.DatVung(PhienHutKhoi.BanVe, t.Vung.ConvertAll(v => v.V), g);
 
-            // Quạt người dùng đã kéo, tuyến người dùng tự vẽ: giữ
-            bool tay; double[] q, cho;
+            // Quạt người dùng đã kéo, tuyến người dùng tự vẽ hoặc đã sửa: giữ
+            bool tay = false; double[] q, cho;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                q = TT_HkDoc(db, tr).Quat;
-                tay = TT_HkTim(db, tr, t.Ten, (e, xd) => TT_HkLaTuyen(e, xd) && TT_HkXd(xd, "may") != "1").Count > 0;
+                ThoHk cu = TT_HkDoc(db, tr);
+                q = cu.Quat;
+                if (cu.Ong.Count > 0)                                   // xoá hết tim ống là muốn máy đi lại
+                    TT_HkTim(db, tr, t.Ten, delegate(Entity e, Dictionary<string, string> xd)
+                    {
+                        string dau = TT_HkXd(xd, "tuyen");              // ở quạt, TT_HkThayTuyen ghi
+                        if (TT_HkLaTuyen(e, xd) && TT_HkXd(xd, "may") != "1" || dau != "" && (cu.Nhan.Count > 0 || dau != TT_HkDauTuyen(cu))) tay = true;
+                        return false;
+                    });
                 tr.Commit();
             }
             string khoa = PhienHutKhoi.DauBanVe + "|" + t.Ten;
@@ -630,7 +637,7 @@ namespace TKPCCC
                 if (tay)
                 {
                     kq = TT_HkVeLai(ed, db, tr, goc, 0, false);
-                    y.Add("Hệ có nét người dùng tự vẽ: giữ nguyên tuyến, chỉ tính lại. Muốn máy đi ống lại thì bấm Đề xuất tuyến.");
+                    y.Add("Tuyến của hệ này đã sửa tay (nét tự vẽ, nét máy bị kéo hay xoá, cỡ ống đổi): giữ nguyên, chỉ tính lại. Muốn máy đi ống lại từ đầu thì bấm Đề xuất tuyến.");
                 }
                 else
                 {
@@ -649,6 +656,16 @@ namespace TKPCCC
             if (kq.Dong != null) { th.Html = PhienHutKhoi.GhiThuyetMinh(kq); th.Xlsx = PhienHutKhoi.GhiExcel(kq); }
             PhienHutKhoi.LuuHe();
             return th;
+        }
+
+        /// Dấu hình của tim ống, miệng (WCS, tới mm), không theo thứ tự vẽ: lượt sau khác đi là người dùng đã kéo nét, dời miệng, xoá bớt.
+        static string TT_HkDauTuyen(ThoHk t)
+        {
+            Func<double, int, string> so = (x, i) => Math.Round((x + PhienHutKhoi.Goc[i]) * 1000 + 0.27).ToString("F0", CultureInfo.InvariantCulture); // 0,27: toạ độ chẵn nửa mm không rơi vào mép làm tròn
+            IEnumerable<string> nd = t.Ong.Select(o => string.Join(" ", o.Select(p => so(p[0], 0) + "," + so(p[1], 1)))).Concat(t.Mieng.Select(g => so(g.X, 0) + "," + so(g.Y, 1) + "," + Hk.VietCo(g.Rong, g.Cao)));
+            uint h = 2166136261;                                        // FNV-1a
+            foreach (char c in string.Join(";", nd.OrderBy(s => s, StringComparer.Ordinal))) h = unchecked((h ^ c) * 16777619);
+            return h.ToString("x8");
         }
 
         static bool TT_HkSat(double[] a, double[] b) { return DungTuyenHk.Cach(a[0], a[1], b[0], b[1]) <= 1e-3; }

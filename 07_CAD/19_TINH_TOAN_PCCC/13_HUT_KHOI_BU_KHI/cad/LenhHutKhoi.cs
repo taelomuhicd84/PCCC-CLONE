@@ -228,6 +228,13 @@ namespace TKPCCC
                 TT_HkXoaPhu(db, tr, ten, true, false, out goc);
                 TT_HkVeTuyen(db, tr, moi, m);
                 kq = TT_HkVeLai(ed, db, tr, gocMoi ?? goc, 0, false);
+                foreach (ObjectId id in TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; }))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
+                    Dictionary<string, string> xd = TT_DocXData(e);
+                    xd["tuyen"] = TT_HkDauTuyen(PhienHutKhoi.Tho); // lượt tự động sau so lại, biết tuyến đã bị sửa tay chưa
+                    TT_GhiXData(db, tr, e, xd);
+                }
                 tr.Commit();
             }
             return kq;
