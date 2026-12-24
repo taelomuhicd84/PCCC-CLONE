@@ -7,7 +7,7 @@ using TKPCCC.TinhToan.ThuyLuc;
 
 public class Thu10_TrinhBay
 {
-    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
+    public static void Chay(ThuKiem k) { Cut(k); ApHang(k); VeBom(k); BomThieu(k); BomLon(k); VungKhac(k); CaoTran(k); DauSoSanh(k); Vong(k); Cung(k); HongRieng(k); ChiHong(k); NguonAo(k); Html(k); }
 
     static int dem;
     static void Ong(DuLieuQuet q, double x1, double y1, double x2, double y2, int dn)
@@ -119,7 +119,7 @@ public class Thu10_TrinhBay
     {
         DuLieuQuet q = BaNhanh(); Ong(q, 3, 0, 0, 0, 100); q.Nguon = new double[] { 0, 0, 0 }; MangOng m; DauVaoMang dv = Dv(); dv.PMinHang = 0.1;
         PhepKiem a = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 ")); System.Text.RegularExpressions.Match so = System.Text.RegularExpressions.Regex.Match(a.GiaTri, "q1 ≥ ([0-9,]+) l/s");
-        k.Dung("TB K7 thiếu áp hãng ⇒ cảnh báo có q1 cần nhập", a.Muc == MucDat.CanhBao && so.Success, a.GiaTri);
+        k.Dung("TB K7 thiếu áp hãng ⇒ KHÔNG ĐẠT, có q1 cần nhập", a.Muc == MucDat.KhongDat && a.GiaTri.Contains(" < ") && a.CanCu.Contains("B.1.9 gạch 4") && so.Success, a.GiaTri);
         dv.Q1 = So(so.Groups[1].Value); PhepKiem b = Tinh(q, dv, out m).So.Kiem.Find(x => x.Ten.StartsWith("K7 "));
         k.Dung("TB K7 nhập q1 ấy ⇒ đạt", b.Muc == MucDat.Dat && !b.GiaTri.Contains("nhập q1"), b.GiaTri);
     }
@@ -171,6 +171,31 @@ public class Thu10_TrinhBay
         k.Chua("TB Q bơm: ghi vùng cho Q lớn nhất ở bảng", Het(Bang(kq, 2)), mong); k.Dung("TB Q bơm: ghi vùng ở bước tính", kq.So.Buoc.Exists(b => b.Ten == "Lưu lượng bơm" && b.ThaySo.Contains(mong)));
         kq.VungGon = v; TrinhBayTl.DienSo(kq, m, dv, null); PhepKiem p = Kiem(kq, "K20"); k.Dung("TB K20 bơm chọn đủ ⇒ thông tin", p != null && p.Muc == MucDat.ThongTin && p.GiaTri.Contains(mong), In(p));
         v.PB_m = 250; TrinhBayTl.DienSo(kq, m, dv, null); p = Kiem(kq, "K20"); k.Dung("TB K20 bơm chọn thiếu ⇒ cảnh báo, có Q, H cần", p.Muc == MucDat.CanhBao && p.GiaTri.Contains("H = 250,0 m"), In(p));
+    }
+
+    // chiều cao phòng bỏ trống, đầu phun thấp xa trần: cảnh báo; hàng Z ghi hai cao độ
+    static void CaoTran(ThuKiem k)
+    {
+        double[] cao = { double.NaN, 6.3, 6.4, 8, 5 }; MucDat[] mong = { MucDat.CanhBao, MucDat.Dat, MucDat.Dat, MucDat.CanhBao, MucDat.CanhBao }; string[] chu = { "dưới 10 m", "cách trần 0,3 m", "cách trần 0,4 m", "cách trần 2 m", "cao hơn trần 1 m" };
+        for (int i = 0; i < cao.Length; i++)
+        {
+            MangOng m; DauVaoMang dv = Dv(); dv.CaoPhong = cao[i]; dv.ZBom = -3.2; KetQuaMang kq = TinhCut(dv, out m); PhepKiem p = Kiem(kq, "K23");
+            k.Dung("TB K23 phòng cao " + cao[i] + ", đầu phun 6 m", p != null && p.Muc == mong[i] && p.GiaTri.Contains(chu[i]), In(p));
+            if (i == 0) k.Chua("TB hàng Z ghi hai cao độ", Het(Bang(kq, 2)), "Chênh cao đầu phun (+6,00) với trục bơm (−3,20)|Z|");
+        }
+    }
+    // dấu so sánh theo đúng kết quả; K1 hụt nói sửa ô nào; K5 theo tên đoạn của bảng; ống hút chưa nhập không ghi "đạt 2,8 m/s"
+    static void DauSoSanh(ThuKiem k)
+    {
+        MangOng m; DauVaoMang dv = Dv(); dv.Qmin = 40; dv.I = 0.3; dv.Smin = 500; dv.OmegaMax = 1; dv.Hong = Hong(false); dv.Hong.QTia = 2; dv.Hong.CaoTia = 5; dv.Hong.SoTia = 2; dv.ApDungCt5 = false;
+        KetQuaMang kq = TinhCut(dv, out m); kq.QctMang = 12.345; string sai = "";
+        kq.Doan.Find(d => d.Nhan == "B-C").V = 11; TrinhBayTl.DienSo(kq, m, dv, null);
+        foreach (string x in new string[] { "K1 <", "K2 <", "K3 <", "K4 >", "K9 <", "K15 <" }) { PhepKiem p = Kiem(kq, x.Split(' ')[0]); if (!p.GiaTri.Contains(" " + x.Split(' ')[1] + " ") || p.GiaTri.Contains("≥") || p.GiaTri.Contains("≤")) sai += x + ": " + In(p) + " | "; }
+        k.Chu("TB dấu so sánh khi không đạt", sai, ""); PhepKiem k1 = Kiem(kq, "K1"), k5 = Kiem(kq, "K5"), k16 = Kiem(kq, "K16");
+        k.Dung("TB K1 hụt: nói tăng q1, có số giải mạng", k1.Muc == MucDat.KhongDat && k1.GiaTri.Contains("tăng lưu lượng đầu chủ đạo q1") && k1.GiaTri.Contains("theo giải mạng 12,345"), In(k1));
+        k.Dung("TB K5 tên đoạn của bảng, DN, tầng", k5.Muc == MucDat.KhongDat && k5.GiaTri.StartsWith("B-C (DN80, tầng 1): 11,00 m/s"), In(k5)); k.Dung("TB K5 chưa nhập ống hút: chỉ nêu DN cần", !k5.DieuKien.Contains("hút") && k5.GiaTri.Contains("ống hút chưa nhập, cần từ DN"), In(k5));
+        k.Dung("TB K16 hai tia một tủ là giả thiết tính", k16.Muc == MucDat.ThongTin && k16.GiaTri.Contains("2 tủ khác nhau"), In(k16));
+        dv = Dv(); dv.VeBom.Add(Ve(150, 2, true)); dv.VeBom[2].Hut = true; k5 = Kiem(TinhCut(dv, out m), "K5"); k.Dung("TB K5 có ống hút: kiểm 2,8 m/s", k5.DieuKien.Contains("ống hút ≤ 2,8") && !k5.GiaTri.Contains("chưa nhập"), In(k5));
     }
 
     // trục cấp vào vòng, tủ họng chung mạch gần nguồn
