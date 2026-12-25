@@ -14,12 +14,13 @@ Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONG
   - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.
 
 ## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 20:20, MÃ ĐÃ GHÉP VÀ SỬA THEO SOÁT, CÒN SOÁT LẠI + CẢ BỘ THỬ)
-Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (8.13 thắng 8.12, 8.12 thắng 8.11). Báo cáo agent: `review_19/dot_1.md` đến `dot_3.md`.
+Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (8.13 thắng 8.12, 8.12 thắng 8.11). Báo cáo agent: `review_19/dot_1.md` đến `dot_4.md`.
 - XONG: lõi tính, bảng, thuyết minh, bộ đọc sơ đồ, ba lệnh `PCCC_TT_DIEN`, `PCCC_TT_DIEN_L`, `PCCC_TT_DIEN_BANG`, trang 19, tri thức; mục 8.12, 8.13; soát năm góc (63 phát hiện, 13 CHẶN) đã sửa. Nhánh `tinh-19` = `b51af859`, đã đẩy, đã merge `main` 20:10 (có phép tính 15); worktree `C:\TKPCCC_THU\Temp\wt_19`.
 - ĐÃ THỬ trên `b51af859`: `thu_tinh_toan.ps1 -PhepTinh 19` 1158 ca đạt; `thu_trang.ps1` đạt; C# khớp bản Python độc lập 6966 lộ, 529 571 phép so.
-- ĐANG CHẠY từ 20:15: nhóm CAD `dn` + ba bản vẽ thật (`C:\TKPCCC_THU\el19\chay_cad.sh`, kết quả ở `el19\ct\`); đợt 4 (Workflow, run `wf_35f70493-40e`): soát lại phần vừa sửa, có hạn giờ, rồi sửa trong `wt_19`, chưa commit. Dừng giữa chừng: `git diff` trong `wt_19` rồi giao lại phần thiếu.
+- Trên bản vẽ thật (accoreconsole, `fc710ebe`): nhóm `dn` 16/16 đạt; bản vẽ mẫu đủ 10 lộ, vẽ được bảng (đã gửi người dùng xem trước 20:28); bản vẽ thứ ba ra 79 lộ.
+- Đợt 4 xong 20:50 (`review_19/dot_4.md`), đã sửa, commit `fdb48958`: lõi 1244 ca, trang 453 ca đạt. ĐANG CHẠY đợt 5 từ 21:00 (Workflow `tinh-19-dot-5`): dọn ghi chú, soát phần sửa của đợt 4 và 5, sửa trong `wt_19`, chưa commit. Dừng giữa chừng: `git diff` trong `wt_19` rồi giao lại phần thiếu.
 **VIỆC KẾ:**
-1. Nhận kết quả đợt 4: đọc diff, chạy lại nhóm `dn` + `thu_tinh_toan` + `thu_trang`, commit, đẩy.
+1. Nhận kết quả đợt 5: đọc diff, chạy lại nhóm `dn` + `thu_tinh_toan` + `thu_trang`, commit, đẩy.
 2. Cả bộ thử một lần (skill `tkpccc-tinh-toan-pccc`, mục Test); `thu_gui.ps1` khi không có AutoCAD nào mở. Lỗi cũ chấp nhận: `pytest` 5 hỏng, `chay_thu.ps1` 2 LOI (khung 7, khung 6 SPRINKLER), `kiem_lien_ket.py` 4 lỗi.
 3. Merge vào `main`, `07_CAD\build.bat`, ghi `README.md`, sổ này, `LICH_SU.md`, push; gỡ hai worktree `wt_19l`, `wt_19t`.
 Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng mẫu và vì sao; PE 2,5 mm² đi hở bị CẢNH BÁO (đi trong ống, máng kín thì chọn B2); không làm phần 1 của tờ EL-01 (công suất máy biến áp); bản thử `07_CAD/20_Tinh_PCCC` cùng tồn tại; file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs" nhưng commit, push vẫn chạy.
