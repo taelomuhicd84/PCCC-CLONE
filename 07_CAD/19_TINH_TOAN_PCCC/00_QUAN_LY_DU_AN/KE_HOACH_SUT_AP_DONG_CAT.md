@@ -189,7 +189,7 @@ Lưới lộ dựng từ `CotLo.Ds` + các cột kết quả chỉ đọc (Idm, 
 14. Bước tính trong thuyết minh: (a) lộ cộng dồn lớn nhất trong các lộ nối được tới nguồn, kèm các lộ phía trên; (b) lộ chưa nối tới nguồn nếu cộng dồn lớn hơn (a); (c) động cơ có sụt áp khởi động lớn nhất nếu chưa nằm trong (a), (b). Mỗi lộ thêm dòng chọn N và PE.
 15. `KqLo` thêm `Nhom` (cách xếp đã dùng cho lộ: THANG, MANG, TUONG, BO, RIENG) để bảng, bước tính, trang in ra.
 
-### 8.12 Còn phải làm sau lượt so số (25/12 15:45, đã quyết, CHƯA viết mã)
+### 8.12 Còn phải làm sau lượt so số (25/12 15:45, đã quyết; đã viết mã ở đợt 3)
 1. Cách lắp D: DN_K4 mặc định TRỐNG = tra ABB Vol. 2 bảng 11 (cáp chôn đặt sát nhau) theo số mạch; gõ thì dùng số gõ. Lý do: hai bơm 200 kW đang ra 520 A, bảng 11 chỉ cho 312 A.
 2. Phép kiểm mới KT_NHU_CAU: động cơ tên có BƠM mà gõ Kc dưới 100 % ⇒ CẢNH BÁO (TCVN 9206:2012 5.10).
 3. PE máy chọn: cách lắp C, E, F (đi hở) ⇒ max(Bảng 2; 4 mm²); B1, B2, D ⇒ max(Bảng 2; 2,5 mm²) (QCVN 12 2.2.5.3). Người dùng gõ đủ Bảng 2 nhưng dưới mức đó ⇒ CẢNH BÁO như cũ.
@@ -198,6 +198,21 @@ Lưới lộ dựng từ `CotLo.Ds` + các cột kết quả chỉ đọc (Idm, 
 6. Đổi tên một tủ ở ô Đến ⇒ ô Từ của các lộ con đổi theo (hàm trong `PhienDien`, trang gọi).
 7. Giữ nguyên: ngưỡng MCCB nhỏ 600 A; dây sau thiết bị AT 1600 A phải chịu 1600 A dù tải nhỏ; một ô sai thì ẩn kết quả tới khi sửa.
 Bản Python `C:\TKPCCC_THU\el19\doi_chung\tinh_lai.py` sửa theo điểm 1 đến 5 rồi chạy lại `chay_so.ps1` (lần cuối: 1066 ca, 5507 lộ, 386 654 phép so, lệch 0).
+
+### 8.13 Quyết thêm sau đợt soát 3 (25/12 20:10, đã viết mã): khác các mục trên thì theo mục này
+1. Số mạch đi chung đếm RIÊNG cáp chôn (cách lắp D) và cáp trong không khí; gõ `DN_SO_MACH` thì dùng cho cả hai. Số đã dùng ghi ở `KqLo.SoMach`. Bảng 11 hết ở 6 mạch: trên 6 cáp chôn thì báo thiếu, đòi gõ `DN_K4`.
+2. Lộ thiếu hệ số vì số mạch vượt bảng: khi đếm lại vẫn kể số cáp đã chọn ở lượt trước. Lộ hết cỡ dây kể 6 cáp.
+3. Tên tủ: `BangDien.KhoaTen` giữ dấu ngăn giữa hai chữ số ("TĐ-1.1" khác "TĐ-11"); bộ đọc sơ đồ dùng cùng hàm đó.
+4. Chưa biết máy biến áp: từng lộ CẢNH BÁO "chưa kiểm khả năng cắt"; phép kiểm chung ghi một dòng, bảng trên bản vẽ ghi "(mọi lộ)".
+5. Lộ quét về mà sơ đồ không ghi tủ cấp: ô Từ để trống, coi là CHƯA nối nguồn (CẢNH BÁO) tới khi người dùng gõ. Lộ thêm tay để trống ô Từ vẫn là tủ nguồn.
+6. Động cơ dự phòng (TCVN 9206:2012 5.9): công suất tủ = số lớn hơn trong hai số: tổng các lộ chạy thường, lộ dự phòng lớn nhất.
+7. Hệ số nhu cầu của bơm (5.10) xét ở mọi cấp phía trên bơm, không chỉ ở lộ động cơ.
+8. Tủ 3 pha chỉ cấp đúng một tải 1 pha thì tính như 1 pha (`KqLo.MotPha`), khi ô P của tủ trống hoặc không lớn hơn tải đó.
+9. Cách điện lấy theo tên cáp đang dùng (gõ ở lộ hay ở `DN_CAP`): XLPE, CXV, EPR ⇒ XLPE; PVC, CV, VV ⇒ PVC; tên không nói rõ thì theo `DN_CACH_DIEN` và CẢNH BÁO. Cáp nhôm (AL, AV, AXV, AVV, ABC, "nhôm") bị chặn.
+10. Sụt áp cho phép gõ trên 5 %: căn cứ đổi thành "ngưỡng gõ tay, vượt mức 5 % của QCVN 12", lộ vượt 5 % ⇒ CẢNH BÁO.
+11. Động cơ để trống Ikđ/Idm ⇒ CẢNH BÁO chưa kiểm khởi động. PE của cáp song song: nói rõ là của mỗi cáp.
+12. Đo chiều dài xong thì lộ đang chọn hết hiệu lực, gõ lại lệnh là hỏi tên lộ. Quét ở bản vẽ khác mà bảng có số gõ tay ⇒ hỏi trước khi bỏ.
+So C# với Python lần cuối: 1231 ca, 6966 lộ, 529 571 phép so, lệch 0 (so thêm `SoMach`, `LOI`, `K4`, `KhongCong`).
 
 ## 9. VIỆC KẾ
 1. Worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19` (đã có `KieuDien.cs`).
