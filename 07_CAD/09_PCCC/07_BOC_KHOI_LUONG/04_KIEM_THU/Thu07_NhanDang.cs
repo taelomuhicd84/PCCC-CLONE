@@ -102,7 +102,56 @@ namespace TKPCCC.TinhToan
             gio("400X200 EI30", "400x200|EI30||ong"); gio("EAD 600x300 - EI60 (BOP+2800)", "600x300|EI60|thai|ong"); gio("PAG: 1200x600", "1200x600||tang_ap|mieng"); gio("SMFD 500×300", "500x300|||van"); gio("$GV400x200", "400x200|||ong"); gio("$H600x300", "600x300|||ong");
             foreach (string s in new[] { "CỘT 300x300", "KÈO I (750x1250)x250x8x14", "CỬA ĐI 900x2200mm", "TẤM THÉP 200x400x4MM", "130 X 91 = 1183 M2", "DN25" }) gio(s, "");
 
+            // nhãn ống gió ghi kèm lưu lượng, vận tốc, cao độ vẫn là cỡ ống; thép hình, cột và nhãn quạt thì không
+            gio("800x400 - 12000 m3/h", "800x400|||ong"); gio("800x400\n12000 m3/h", "800x400|||ong"); gio("800x400 (12000m³/h)", "800x400|||ong"); gio("800x400 L=12000 m3/h", "800x400|||ong"); gio("SEAD 800x400 Q=12.000m3/h", "800x400||hut_khoi|ong");
+            gio("800x400 3500 l/s", "800x400|||ong"); gio("800x400 V=8m/s", "800x400|||ong"); gio("800x400 H=2800", "800x400|||ong"); gio("600x300 (H+2800)", "600x300|||ong"); gio("SAG 300x300 500 m3/h", "300x300||cap_bu|mieng");
+            foreach (string s in new[] { "H 400x200", "H-400x200x8x13", "H-400x200", "V 50x50", "L=100x100", "CỘT 300x300 H=3500", "QUẠT 600x600 12000 m3/h" }) gio(s, "");
+
+            BangTenLayer(k, n);
             HoSoThat(k);
+        }
+
+        // tên layer hay gặp → kết quả đúng: số = ống chữa cháy DN đó, ong = ống chữa cháy chưa rõ cỡ, gio = ống gió, tang_ap = ống gió tăng áp, khong = không phải ống, dây PCCC
+        const string TEN_LAYER = @"ỐNG DN25=25|ONG_DN40=40|DN65=65|SP-DN25=25|SPRINKLER D65=65|CC-D100=100|ỐNG CHỮA CHÁY DN100=100|CHỮA CHÁY D80=80|FIRE PIPE D100=100|FF-PIPE-DN100=100|ỐNG THÉP TRÁNG KẼM DN100=100|ONG PHI 90=80|ỐNG CẤP NƯỚC CHỮA CHÁY DN150=150|ỐNG HỌNG NƯỚC VÁCH TƯỜNG DN50=50|ỐNG CẤP HỌNG D65=65
+|ỐNG ĐỨNG DN100=100|ỐNG TRỤC DN100 - TẦNG HẦM=100|ỐNG CỘT ÁP DN100=100|ỐNG DN100 CỐT +3.200=100|FIRE HYDRANT PIPE DN100=100|ỐNG CPVC SPRINKLER DN25=25|ỐNG CPVC DN25=25|ỐNG PPR CHỮA CHÁY D60=50|ỐNG CẤP NƯỚC TRỤ DN100=100|ỐNG CẤP NƯỚC SINH HOẠT VÀ CHỮA CHÁY DN100=100|ỐNG CHỮA CHÁY LỐI THOÁT NẠN DN65=65|ỐNG BƠM TĂNG ÁP DN65=65|FF-DRAIN DN50=50|ỐNG HÚT BƠM DN150=150|CHỮA CHÁY VÁCH TƯỜNG DN65=65
+|ỐNG CHỮA CHÁY=ong|CHỮA CHÁY=ong|CẤP NƯỚC CHỮA CHÁY=ong|SPRINKLER PIPE=ong|FIRE HYDRANT=ong|CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG HỌNG NƯỚC VÁCH TƯỜNG=ong|HỆ THỐNG CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG TRỤC CHỮA CHÁY=ong|TRỤC ĐỨNG CHỮA CHÁY=ong|TRỤC CẤP NƯỚC CHỮA CHÁY=ong|WALL HYDRANT PIPE=ong
+|HỆ THỐNG PHÒNG CHÁY CHỮA CHÁY=ong|HỆ THỐNG TỰ ĐỘNG CHỮA CHÁY=ong|ỐNG CHỮA CHÁY PHÒNG BƠM=ong|ỐNG HÚT BỂ NƯỚC CHỮA CHÁY=ong|CHỮA CHÁY KHU VỰC 1=ong
+|ỐNG THOÁT D90=khong|ỐNG THOÁT SÀN D90=khong|ỐNG THOÁT XÍ D114=khong|ỐNG THOÁT NƯỚC DN100=khong|ỐNG THÔNG HƠI D60=khong|ỐNG NƯỚC NGƯNG D34=khong|ỐNG CẤP NƯỚC D60=khong|ỐNG CẤP NƯỚC LẠNH D42=khong|ỐNG NƯỚC NÓNG D27=khong|CẤP NƯỚC SINH HOẠT DN50=khong|NƯỚC SINH HOẠT DN50=khong|ỐNG UPVC D90=khong|ỐNG PPR D60=khong|ỐNG GAS DN25=khong|ỐNG ĐỒNG D34=khong|ỐNG HÚT WC D100=khong|ỐNG HÚT MÙI D110=khong|ỐNG NƯỚC GIẢI NHIỆT DN150=khong|ỐNG LUỒN DN20=khong
+|WASTE PIPE D90=khong|SOIL PIPE D114=khong|DRAINAGE PIPE D114=khong|VENT PIPE D60=khong|RAIN WATER PIPE D90=khong|COLD WATER PIPE DN50=khong|HOT WATER PIPE DN50=khong|DOMESTIC WATER PIPE DN50=khong|CHILLED WATER PIPE DN100=khong|CONDENSATE PIPE D34=khong|CỘT ỐNG THÉP D90=khong|CỘT ỐNG THÉP D114=khong|DETAIL PIPE DN50=khong|CENTER LINE PIPE DN100=khong
+|ĐƯỜNG XE CHỮA CHÁY=khong|BÃI ĐỖ XE CHỮA CHÁY=khong|BỂ NƯỚC CHỮA CHÁY=khong|BỂ NƯỚC PCCC=khong|TRẠM BƠM CHỮA CHÁY=khong|PHÒNG BƠM CHỮA CHÁY=khong|THANG CHỮA CHÁY=khong|TỦ CHỮA CHÁY=khong|BÌNH CHỮA CHÁY=khong|KHU VỰC CHỮA CHÁY=khong|BÁN KÍNH CHỮA CHÁY=khong
+|ỐNG GIÓ=gio|ỐNG GIÓ HÚT KHÓI=gio|HÚT KHÓI=gio|HÚT KHÓI HÀNH LANG=gio|HÚT KHÓI BUỒNG THANG=gio|ỐNG HÚT KHÓI D150=gio|ỐNG HÚT KHÓI D300=gio|GIÓ THẢI=gio|GIÓ TƯƠI=gio|SMOKE EXHAUST DUCT=gio|STAIR EXHAUST AIR=gio|M-HVAC-DUCT=gio|SEAD=gio|ỐNG GIÓ TẦNG ÁP MÁI=gio
+|TĂNG ÁP=tang_ap|ỐNG TĂNG ÁP=tang_ap|ỐNG TĂNG ÁP D300=tang_ap|TĂNG ÁP CẦU THANG=tang_ap|TĂNG ÁP BUỒNG THANG=tang_ap|TĂNG ÁP THANG BỘ=tang_ap|TĂNG ÁP THANG MÁY=tang_ap|TĂNG ÁP BUỒNG ĐỆM=tang_ap|ỐNG TĂNG ÁP CẦU THANG=tang_ap|HỆ THỐNG TĂNG ÁP CẦU THANG=tang_ap|GIÓ TĂNG ÁP BUỒNG THANG N1=tang_ap|ỐNG GIÓ TĂNG ÁP BUỒNG THANG=tang_ap|TĂNG ÁP CẦU THANG - HÚT KHÓI HÀNH LANG=tang_ap
+|BUỒNG THANG TĂNG ÁP=khong|CẦU THANG TĂNG ÁP=khong|BUỒNG ĐỆM TĂNG ÁP=khong|TẦNG ÁP MÁI=khong|MẶT BẰNG TẦNG ÁP MÁI=khong|TƯỜNG=khong|TƯỜNG NGĂN CHÁY=khong|VÁCH KÍNH=khong|TƯỜNG BỂ NƯỚC CHỮA CHÁY=khong|PCCC-TRUC=khong|TRỤC ĐỊNH VỊ=khong|CỘT=khong|CẦU THANG=khong|THANG MÁY=khong|CỬA CHỐNG CHÁY=khong|LỐI THOÁT NẠN=khong|A-WALL=khong|FURNITURE=khong|PRODUCTION LINE=khong
+";
+        const string TEN_VNI = @"OÁNG THOAÙT NÖÔÙC DN100=khong|OÁNG THOAÙT D90=khong|NÖÔÙC SINH HOAÏT DN50=khong|OÁNG LUOÀN DN20=khong|TAÊNG AÙP CAÀU THANG=tang_ap|BUOÀNG THANG TAÊNG AÙP=khong|TAÀNG AÙP MAÙI=khong|OÁNG CHÖÕA CHAÙY VAÙCH TÖÔØNG=ong|OÁNG CHÖÕA CHAÙY DN100=100|ÑÖÔØNG XE CHÖÕA CHAÙY=khong|OÁNG PPR CHÖÕA CHAÙY D60=50";
+
+        // bảng mã TCVN3 (font .VnTime): chữ có dấu thường, theo thứ tự mã A8..FE
+        const string DAU_UNI = "ăâêôơưđàảãáạằẳẵắặầẩẫấậèẻẽéẹềểễếệìỉĩíịòỏõóọồổỗốộờởỡớợùủũúụừửữứựỳỷỹýỵ";
+        static string Tcvn3(string s)
+        {
+            List<char> ma = new List<char>();
+            for (int i = 0xA8; i <= 0xFE; i++) if ((i < 0xAF || i > 0xB4) && i != 0xBA && (i < 0xBF || i > 0xC5) && i != 0xCD && (i < 0xD9 || i > 0xDB) && i != 0xE0 && i != 0xF0) ma.Add((char)i);
+            return new string(s.ToLowerInvariant().Select(c => DAU_UNI.IndexOf(c) < 0 ? c : ma[DAU_UNI.IndexOf(c)]).ToArray());
+        }
+
+        static void BangTenLayer(ThuKiem k, NhanDangKl n)
+        {
+            foreach (string d in (TEN_LAYER + "|" + TEN_VNI).Replace("\r", "").Replace("\n", "").Split('|'))
+            {
+                string ten = d.Substring(0, d.LastIndexOf('=')), mong = d.Substring(d.LastIndexOf('=') + 1);
+                // tên tiếng Việt thử thêm hai cách gõ: bỏ dấu, TCVN3. TCVN3 không có ký tự riêng nào ngoài "èng" thì không phân biệt được với Unicode, không thử
+                List<string> cach = new List<string> { ten }; string t3 = Tcvn3(ten);
+                if (!TEN_VNI.Contains(ten + "=") && ten.Any(c => DAU_UNI.IndexOf(char.ToLowerInvariant(c)) >= 0)) { cach.Add(ChuVn.BoDau(ten)); if (t3.Any(c => c >= 0xA8 && c <= 0xBE) || t3.StartsWith("èng ", StringComparison.Ordinal)) cach.Add(t3); }
+                foreach (string s in cach)
+                {
+                    GoiY g = n.Lop(s, 7, ""); int dn;
+                    string ra = g.Loai == "ong" ? (g.Ma == "" ? "ong" : g.Ma.Replace("ONG_DN", "")) : g.Loai == "ong_gio" ? (mong == "gio" && g.Ma != "ONG_GIO_TA" ? "gio" : g.Ma == "ONG_GIO_TA" ? "tang_ap" : "gio") : g.Loai == "day" ? "day" : "khong";
+                    k.Dung("tên layer " + s + " (" + ten + ")", ra == mong && (!int.TryParse(mong, out dn) || g.Chac == 0.9), ra + ", đúng là " + mong + "; " + Viet(g));
+                }
+            }
+            // tên giống ống mà bị loại thì phải có lý do để câu báo nói ra
+            foreach (string s in new[] { "ỐNG THOÁT D90", "COLD WATER PIPE DN50", "ĐƯỜNG XE CHỮA CHÁY", "BUỒNG THANG TĂNG ÁP" }) k.Dung("layer " + s + ": loại thì có lý do", n.Lop(s, 7, "").LyDo != "");
+            k.Chu("layer không liên quan thì không có lý do", n.Lop("NỘI THẤT", 7, "").LyDo, "");
         }
 
         // bộ thử rút từ hồ sơ mẫu người dùng gửi: chỉ có trên máy làm, máy khác bỏ qua

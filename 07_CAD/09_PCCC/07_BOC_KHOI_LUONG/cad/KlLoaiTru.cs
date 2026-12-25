@@ -8,6 +8,9 @@ using TKPCCC.TinhToan;
 
 namespace TKPCCC.KhoiLuong
 {
+    /// Một nhóm nét của KlLoaiTru.OngTheoDau. Mét: CoDau = nét có đầu phun; Theo = nét không có đầu phun, nhận vì nối vào; MotDau = nét chạm ống ở một đầu, dài quá nên không nhận; DaCoOng = nhóm không nhận vì các đầu phun trên nét đã nằm trên ống khác.
+    public class TheoDauKl { public int SoDau; public double CoDau, Theo, MotDau, DaCoOng; }
+
     public static class KlLoaiTru
     {
         class Hang { public DiemKl K; public ChuKl C; public string Ma; public double Trai; }
@@ -135,15 +138,18 @@ namespace TKPCCC.KhoiLuong
             tl = 1; return 0;
         }
         static double CoGiua(List<DiemKl> ds) { return ds.Select(k => k.W + k.H).OrderBy(x => x).ElementAt(ds.Count / 2); }
-        /// Số thứ tự các điểm của a trùng chỗ với điểm của b (sai 0,1 m) sau phép dời hợp nhất. Chừng 40 điểm rải đều của a ghép với mọi điểm của b để bầu phép dời, chỉ xét kỹ 10 phép dời nhiều phiếu nhất:
-        /// thử mọi cặp thì cụm nghìn đầu phun chạy nhiều phút.
+        /// Số thứ tự các điểm của a trùng chỗ với điểm của b (sai 0,1 m) sau phép dời hợp nhất. Chừng 40 điểm rải đều của a ghép với mọi điểm của b để bầu phép dời theo ô 0,1 m, chỉ xét kỹ 10 phép dời nhiều phiếu nhất:
+        /// thử mọi cặp thì cụm nghìn đầu phun chạy nhiều phút. Khoảng dời rơi đúng mép ô thì phiếu tách ra tới bốn ô: cộng phiếu các ô kề, và chỉ giữ ô nhiều phiếu nhất trong đám kề nhau.
         static List<int> TrungCho(List<double[]> a, List<double[]> b)
         {
             const double SAI = 0.1; int buoc = Math.Max(1, a.Count / 40);
-            Func<double, double, long> o = (x, y) => ((long)Math.Round(x / SAI) << 32) ^ (uint)(int)Math.Round(y / SAI);
-            ILookup<long, double[]> cho = b.ToLookup(q => o(q[0], q[1]));
-            Func<double, double, bool> co = (x, y) => Enumerable.Range(0, 9).Any(i => cho[o(x + (i % 3 - 1) * SAI, y + (i / 3 - 1) * SAI)].Any(m => Math.Abs(m[0] - x) <= SAI && Math.Abs(m[1] - y) <= SAI));
-            return a.Where((p, i) => i % buoc == 0).SelectMany(p => b.Select(q => new[] { q[0] - p[0], q[1] - p[1] })).GroupBy(d => o(d[0], d[1])).OrderByDescending(g => g.Count()).Take(10).Select(g => g.First())
+            Func<double, double, int, long> o = (x, y, ke) => (((long)Math.Floor(x / SAI) + ke % 3 - 1) << 32) ^ (uint)((int)Math.Floor(y / SAI) + ke / 3 - 1); // ke 0–8: ô kề, 4 = chính ô đó
+            ILookup<long, double[]> cho = b.ToLookup(q => o(q[0], q[1], 4));
+            Func<double, double, bool> co = (x, y) => Enumerable.Range(0, 9).Any(i => cho[o(x, y, i)].Any(m => Math.Abs(m[0] - x) <= SAI && Math.Abs(m[1] - y) <= SAI));
+            var phieu = a.Where((p, i) => i % buoc == 0).SelectMany(p => b.Select(q => new[] { q[0] - p[0], q[1] - p[1] })).GroupBy(d => o(d[0], d[1], 4)).Select((g, i) => new { D = g.First(), So = g.Count(), I = i }).ToList();
+            var bau = phieu.ToDictionary(c => o(c.D[0], c.D[1], 4)); int lon = phieu.Max(c => c.So);
+            return phieu.Where(c => 8 * c.So >= lon).Select(c => new { C = c, Ke = Enumerable.Range(0, 9).Select(i => o(c.D[0], c.D[1], i)).Where(bau.ContainsKey).Select(h => bau[h]).ToList() })
+                .Where(x => !x.Ke.Any(c => c.So > x.C.So || c.So == x.C.So && c.I < x.C.I)).OrderByDescending(x => x.Ke.Sum(c => c.So)).Take(10).Select(x => x.C.D)
                 .Select(d => Enumerable.Range(0, a.Count).Where(i => co(a[i][0] + d[0], a[i][1] + d[1])).ToList()).OrderByDescending(l => l.Count).First();
         }
 
@@ -198,11 +204,11 @@ namespace TKPCCC.KhoiLuong
             return kq;
         }
 
-        /// Hàng của bảng cao không quá 8 lần chữ trong ô (bảng thật 3–5 lần); mạch vòng quanh các nhà thì 30 lần.
+        /// Hàng của bảng cao không quá 8 lần chữ trong ô (bảng thật 3–5 lần); mạch vòng quanh các nhà thì 30 lần. Từ nửa chiều cao bảng trở lên phải là hàng như vậy: mạch vòng có một hành lang hẹp thì không phải bảng.
         static bool HangSat(IEnumerable<double> y, List<ChuKl> trong)
         {
-            List<double> t = y.OrderBy(v => v).ToList();
-            return Enumerable.Range(1, t.Count - 1).Select(i => t[i] - t[i - 1]).Where(d => d > 0.01).DefaultIfEmpty(0).Min() <= 8 * trong.Max(c => Cao(c));
+            List<double> t = y.OrderBy(v => v).ToList(); double cao = 8 * trong.Max(c => Cao(c));
+            return Enumerable.Range(1, t.Count - 1).Select(i => t[i] - t[i - 1]).Where(d => d <= cao).Sum() >= 0.5 * (t[t.Count - 1] - t[0]);
         }
 
         /// Bảng mà mỗi hàng là một hình chữ nhật kín: từ ba hình cùng hai mép trái phải xếp chồng khít, hàng nào cũng có chữ. Bỏ cả vách đứng, nét mẫu nằm lọt trong bảng.
@@ -227,13 +233,13 @@ namespace TKPCCC.KhoiLuong
             }
         }
 
-        /// Handle các ký hiệu có tâm nằm trên nét ống (không quá nửa cỡ ký hiệu, tối đa 0,3 m).
+        /// Handle các ký hiệu có tâm nằm trên nét ống (không quá nửa cỡ ký hiệu, tối đa 0,3 m; ký hiệu chỉ có chữ thì khung rỗng: 0,05 m như DauTrenNet).
         public static HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong)
         {
             List<double[]> doan = ong.SelectMany(n => Doan(n)).ToList();
             return new HashSet<string>(kh.Where(k => TrenDoan(k, doan)).Select(k => k.Handle));
         }
-        static bool TrenDoan(DiemKl k, List<double[]> doan) { double r = Math.Min(0.3, Math.Max(k.W, k.H) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }
+        static bool TrenDoan(DiemKl k, List<double[]> doan) { double r = Math.Min(0.3, Math.Max(0.1, Math.Max(k.W, k.H)) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }
 
         /// Mã của ống có ký hiệu nằm trên (gần tâm nhất); "" = không nằm trên ống nào.
         public static string OngDuoi(DiemKl k, List<NetKl> ong)
@@ -292,27 +298,47 @@ namespace TKPCCC.KhoiLuong
         }
 
         /// Ống vẽ lẫn trên layer kiến trúc, layer 0, layer kích thước: nhóm nét cùng layer, màu, kiểu nét có từ ba nét, mỗi nét đi đúng tâm từ hai đầu phun chưa nằm trên ống nào (dau). Ở bản vẽ thật nhóm ống có 12–460 nét như vậy, nhóm khác không có nét nào.
-        /// Nhận các nét đó rồi lan sang nét hở cùng nhóm đấu đầu vào chúng, song song hoặc vuông góc (đường dẫn của chữ DN thì xiên). Trả nhóm → các nét là ống.
-        public static Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau)
+        /// Nhận các nét đó rồi lan sang nét hở cùng nhóm đấu đầu vào chúng, song song hoặc vuông góc (đường dẫn của chữ DN thì xiên): nét có đầu phun, nét nối hai ống đã nhận ở hai chỗ khác nhau thì nhận;
+        /// nét chỉ chạm ở một chỗ (ống cấp, ống chính cụt, mà cũng có thể là tường) cùng mọi nét nối tiếp nó chỉ nhận khi cả thảy không dài hơn các nét có đầu phun.
+        /// Nhóm nhiều đầu phun xét trước (bằng nhau thì nhóm ngắn hơn: trục nhà chạy hết nhà), đầu phun đã nằm trên ống nhận rồi không làm chứng cho nhóm sau. Trả nhóm → các nét là ống; chiTiet (nếu có): số mét từng phần, cả nhóm bị loại vì đầu phun đã có ống.
+        public static Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau, Dictionary<string, TheoDauKl> chiTiet = null)
         {
             Dictionary<string, List<NetKl>> kq = new Dictionary<string, List<NetKl>>();
-            foreach (KeyValuePair<string, List<NetKl>> g in nhom)
+            HashSet<DiemKl> daCo = new HashSet<DiemKl>(); // đầu phun đã nằm trên ống của nhóm nhận trước
+            // hai đầu phun hướng lên, hướng xuống đặt trùng tâm là một chỗ
+            Func<IEnumerable<DiemKl>, bool> haiCho = s => { List<DiemKl> c = s.Where(k => !daCo.Contains(k)).ToList(); return c.Any(k => Math.Abs(k.X - c[0].X) > 0.05 || Math.Abs(k.Y - c[0].Y) > 0.05); };
+            foreach (var g in nhom.Select(x => new { Ten = x.Key, Net = x.Value, Tren = DauTrenNet(x.Value, dau) }).Select(x => new { x.Ten, x.Net, x.Tren, Goc = x.Tren.Where(t => haiCho(t.Value)).Select(t => t.Key).ToList() }).Where(x => x.Goc.Count >= 3)
+                .Select(x => new { x.Ten, x.Net, x.Tren, x.Goc, So = x.Goc.SelectMany(n => x.Tren[n]).Distinct().Count(), Dai = x.Goc.Sum(n => n.Dai) }).OrderByDescending(x => x.So).ThenBy(x => x.Dai).ToList())
             {
-                List<NetKl> ong = DauTrenNet(g.Value, dau).Where(x => x.Value.Count >= 2).Select(x => x.Key).ToList();
-                if (ong.Count < 3) continue;
+                List<NetKl> ong = g.Goc.Where(n => haiCho(g.Tren[n])).ToList();
+                if (ong.Count < 3) { if (chiTiet != null) chiTiet[g.Ten] = new TheoDauKl { SoDau = g.So, DaCoOng = g.Dai }; continue; }
                 HashSet<NetKl> da = new HashSet<NetKl>(ong);
-                var mut = g.Value.Where(n => n.P.Length >= 4 && Math.Abs(n.P[0] - n.P[n.P.Length - 2]) + Math.Abs(n.P[1] - n.P[n.P.Length - 1]) > 0.02).SelectMany(n => { List<double[]> d = Doan(n).ToList(); return new[] { new { N = n, X = n.P[0], Y = n.P[1], D = d[0] }, new { N = n, X = n.P[n.P.Length - 2], Y = n.P[n.P.Length - 1], D = d[d.Count - 1] } }; }).ToLookup(m => O1(m.X, m.Y));
+                Func<NetKl, bool> coDau = n => { HashSet<DiemKl> s; return g.Tren.TryGetValue(n, out s) && s.Any(k => !daCo.Contains(k)); };
+                var mut = g.Net.Where(n => n.P.Length >= 4 && Math.Abs(n.P[0] - n.P[n.P.Length - 2]) + Math.Abs(n.P[1] - n.P[n.P.Length - 1]) > 0.02).SelectMany(n => { List<double[]> d = Doan(n).ToList(); return new[] { new { N = n, X = n.P[0], Y = n.P[1], D = d[0] }, new { N = n, X = n.P[n.P.Length - 2], Y = n.P[n.P.Length - 1], D = d[d.Count - 1] } }; }).ToLookup(m => O1(m.X, m.Y));
                 Dictionary<double[], NetKl> cua = new Dictionary<double[], NetKl>(); foreach (NetKl n in mut.SelectMany(m => m).Select(m => m.N).Distinct()) foreach (double[] d in Doan(n)) cua[d] = n;
                 LuoiKl luoi = new LuoiKl(cua.Keys.ToList(), d => 0.02);
-                Action<NetKl> them = n => { if (da.Add(n)) ong.Add(n); };
-                for (int i = 0; i < ong.Count; i++)
+                Dictionary<NetKl, List<double[]>> cham = new Dictionary<NetKl, List<double[]>>(); int nNoi = -1; // cham: nét chưa nhận → {x, y, số thứ tự ống} các chỗ chạm ống đã nhận; nNoi: từ số này là nét nhận thêm vì chạm một đầu
+                Action<int, NetKl, double, double> gap = (so, n, x, y) =>
                 {
+                    if (da.Contains(n)) return;
+                    List<double[]> l; if (!cham.TryGetValue(n, out l)) cham[n] = l = new List<double[]>();
+                    if (nNoi >= 0 || coDau(n) || l.Any(c => c[2] != so && (Math.Abs(c[0] - x) > 0.05 || Math.Abs(c[1] - y) > 0.05))) { da.Add(n); ong.Add(n); } else l.Add(new[] { x, y, so });
+                };
+                for (int i = 0; ; i++)
+                {
+                    if (i == ong.Count && nNoi < 0) { nNoi = i; foreach (NetKl n in cham.Keys.Where(n => !da.Contains(n)).ToList()) { da.Add(n); ong.Add(n); } }
+                    if (i == ong.Count) break;
                     List<double[]> ds = Doan(ong[i]).ToList(); double[] a = ds[0], b = ds[ds.Count - 1];
-                    foreach (double[] d in ds) foreach (var m in Quanh(mut, d)) if (Cach(m.X, m.Y, d) <= 0.02 && Thuoc(d, m.D)) them(m.N);     // đầu nét khác đấu vào ống này
-                    foreach (double[] d in luoi.Tai(a[0], a[1])) if (Cach(a[0], a[1], d) <= 0.02 && Thuoc(d, a)) them(cua[d]);                 // đầu ống này đấu vào giữa nét khác
-                    foreach (double[] d in luoi.Tai(b[2], b[3])) if (Cach(b[2], b[3], d) <= 0.02 && Thuoc(d, b)) them(cua[d]);
+                    foreach (double[] d in ds) foreach (var m in Quanh(mut, d)) if (Cach(m.X, m.Y, d) <= 0.02 && Thuoc(d, m.D)) gap(i, m.N, m.X, m.Y);     // đầu nét khác đấu vào ống này
+                    foreach (double[] d in luoi.Tai(a[0], a[1])) if (Cach(a[0], a[1], d) <= 0.02 && Thuoc(d, a)) gap(i, cua[d], a[0], a[1]);                 // đầu ống này đấu vào giữa nét khác
+                    foreach (double[] d in luoi.Tai(b[2], b[3])) if (Cach(b[2], b[3], d) <= 0.02 && Thuoc(d, b)) gap(i, cua[d], b[2], b[3]);
                 }
-                kq[g.Key] = ong;
+                double motDau = ong.Skip(nNoi).Sum(n => n.Dai), bo = 0;
+                if (motDau > ong.Take(nNoi).Where(coDau).Sum(n => n.Dai) + 0.01) { ong.RemoveRange(nNoi, ong.Count - nNoi); bo = motDau; }
+                List<NetKl> mang = ong.Where(coDau).ToList(); List<DiemKl> tren = mang.SelectMany(n => g.Tren[n]).Where(k => !daCo.Contains(k)).Distinct().ToList();
+                if (chiTiet != null) chiTiet[g.Ten] = new TheoDauKl { SoDau = tren.Count, CoDau = mang.Sum(n => n.Dai), Theo = ong.Sum(n => n.Dai) - mang.Sum(n => n.Dai), MotDau = bo };
+                daCo.UnionWith(tren);
+                kq[g.Ten] = ong;
             }
             return kq;
         }

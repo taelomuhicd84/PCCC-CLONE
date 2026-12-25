@@ -77,6 +77,16 @@ namespace TKPCCC.TinhToan
                 foreach (NetKl n in bang) n.Ma = maLop;
                 k.Chu("khung bảng trên layer có ghi cỡ ống: giữ " + maLop, Gop(KlLoaiTru.KhungBang(bang, koKh, o4, nd)), maLop == "" ? "c0 c1 h0 h1 h2 h3 v10 v15 v5" : "");
             }
+            // mạch vòng quanh ba kho sâu 16 m có hành lang rộng 4 m (một phía, hai phía), tên phòng cao 0,5 m: hàng hành lang chỉ cao 8 lần chữ nhưng phần lớn chiều cao là kho: 16/20 m, 16/24 m
+            List<NetKl> hanhLang = new List<NetKl> { Net("n1", "ONG", 0, 0, 30, 0), Net("n2", "ONG", 0, 4, 30, 4), Net("n3", "ONG", 0, 20, 30, 20), Net("d1", "ONG", 0, 0, 0, 20), Net("d2", "ONG", 30, 0, 30, 20), Net("g1", "ONG", 10, 4, 10, 20), Net("g2", "ONG", 20, 4, 20, 20) };
+            List<ChuKl> phongKho = new[] { "KHO 1", "KHO 2", "KHO 3", "HÀNH LANG" }.Select((t, i) => new ChuKl { Chu = t, X = i < 3 ? 5 + 10 * i : 15, Y = i < 3 ? 12 : 2, W = 0.3 * t.Length, H = 0.5 }).ToList();
+            k.Chu("mạch vòng ba kho và một hành lang: giữ", Gop(KlLoaiTru.KhungBang(hanhLang, koKh, phongKho, nd)), "");
+            List<NetKl> haiHanhLang = hanhLang.Where(n => n.Handle[0] != 'd').Concat(new[] { Net("n4", "ONG", 0, 24, 30, 24), Net("d1", "ONG", 0, 0, 0, 24), Net("d2", "ONG", 30, 0, 30, 24) }).ToList();
+            k.Chu("mạch vòng ba kho và hai hành lang: giữ", Gop(KlLoaiTru.KhungBang(haiHanhLang, koKh, phongKho, nd)), "");
+            // bảng tính thủy lực thật: hàng đầu cao 2,4 m, chín hàng 0,8 m (7,2/9,6 m là hàng thấp, chữ 0,25 m), sáu cột 5 m, cột hai ghi DN; 11 nét ngang + 7 nét đứng = 18
+            List<NetKl> thuyLuc = Enumerable.Range(0, 10).Select(i => Net("n" + i, "ONG", 0, 0.8 * i, 30, 0.8 * i)).Concat(new[] { Net("dau", "ONG", 0, 9.6, 30, 9.6) }).Concat(Enumerable.Range(0, 7).Select(i => Net("d" + i, "ONG", 5 * i, 0, 5 * i, 9.6))).ToList();
+            List<ChuKl> oTl = Enumerable.Range(0, 60).Select(i => Chu(i >= 54 ? "Lưu lượng" : i % 6 == 1 ? "DN100" : "1,25", 5 * (i % 6) + 1, i >= 54 ? 8.4 : 0.8 * (i / 6) + 0.4)).ToList();
+            k.So("khung bảng tính thủy lực: bỏ đủ 18 nét", KlLoaiTru.KhungBang(thuyLuc, koKh, oTl, nd).Count, 18, 0);
             // bảng ký hiệu mỗi hàng một hình chữ nhật kín 20 × 1,5 m xếp chồng (lệch nhau 2 mm), một vách đứng, một nét mẫu ống trong ô; ống thật ở ngoài
             List<NetKl> chong = Enumerable.Range(0, 4).Select(i => Chu4("o" + i, 100, 1.5 * i + 0.002 * (i % 2), 120, 1.5 * i + 1.5)).ToList();
             chong.Add(Net("vach", "FF", 105, 0, 105, 6)); chong.Add(Net("mau", "FF", 101, 0.7, 104, 0.7)); chong.Add(Net("ngoai", "FF", 118, 3, 130, 3));
@@ -92,16 +102,39 @@ namespace TKPCCC.TinhToan
             k.So("bảy nhánh: chưa đủ", KlLoaiTru.OngChinh(la, nhanh.Take(7).ToList()).Count, 0, 0);
             k.Chu("ký hiệu nằm trên ống", Gop(KlLoaiTru.TrenOng(new List<DiemKl> { Kh("tren", 11, 2.2), Kh("canh", 11, 4) }, nhanh)), "tren"); // cỡ 0,6 ⇒ cách tim tối đa 0,3
 
-            // ----- ống vẽ lẫn trên layer cột: ba nhánh 10 m cách 3 m, mỗi nhánh bốn đầu phun; ống chính 6 m đấu đầu ba nhánh, nối tiếp 20 m; cùng nhóm nét còn cột vuông, đường dẫn chữ xiên chạm ống, tường không chạm. Trục nhà đi qua hai đầu phun của hai nhánh -----
+            // ----- ống vẽ lẫn trên layer cột: ba nhánh 10 m cách 3 m, mỗi nhánh bốn đầu phun; ống chính 6 m đấu đầu ba nhánh, nối tiếp 20 m; cùng nhóm nét còn cột vuông, đường dẫn chữ xiên chạm ống, tường không chạm. Bốn trục nhà dài 50 m, mỗi trục đi qua ba đầu phun của ba nhánh: đủ cả 12 đầu phun như ống, nhưng các đầu phun đó đã nằm trên ống -----
             Dictionary<string, List<NetKl>> nen = new Dictionary<string, List<NetKl>>();
             nen["COT|1"] = Enumerable.Range(0, 3).Select(i => Net("nh" + i, "COT", 0, 3 * i, 10, 3 * i)).Concat(new[] { Net("chinh", "COT", 0, 0, 0, 6), Net("noi", "COT", 0, 6, 0, 26), Net("dan", "COT", 5, 3, 6, 4.5), Net("tuong", "COT", -5, -1, 15, -1), Chu4("cot", 9.9, 5.9, 10.5, 6.5) }).ToList();
-            nen["TRUC|8"] = new List<NetKl> { Net("truc", "TRUC", 4.5, -10, 4.5, 40), Net("truc2", "TRUC", 7.5, -10, 7.5, 40) };
+            nen["TRUC|8"] = new[] { 1.5, 4.5, 7.5, 9.5 }.Select(xx => Net("truc" + xx, "TRUC", xx, -10, xx, 40)).ToList();
             List<DiemKl> dauCot = Enumerable.Range(0, 12).Select(i => Kh("p" + i, 1.5 + 3 * (i % 4) - (i % 4 == 3 ? 1 : 0), 3 * (i / 4) + 0.03)).ToList();
             Func<List<DiemKl>, string> theoDau = ds => string.Join(" ", KlLoaiTru.OngTheoDau(nen, ds).Select(x => x.Key + ":" + Gop(new HashSet<string>(x.Value.Select(n => n.Handle)))).ToArray());
             k.Chu("ống trên layer cột nhận theo đầu phun, lan theo đầu ống", theoDau(dauCot), "COT|1:chinh nh0 nh1 nh2 noi");
-            k.Chu("hai nhánh có đầu phun: chưa đủ", theoDau(dauCot.Take(8).ToList()), "");
-            k.Chu("đầu phun lệch tim 0,1 m: không phải ống", theoDau(dauCot.Select(d => Kh(d.Handle, d.X, d.Y + 0.1)).ToList()), "");
+            k.Chu("trục đứng trước ống trong danh sách: vẫn chỉ nhận ống", string.Join(" ", KlLoaiTru.OngTheoDau(nen.OrderByDescending(x => x.Key).ToDictionary(x => x.Key, x => x.Value), dauCot).Keys.ToArray()), "COT|1");
+            k.Chu("hai nhánh có đầu phun: chưa đủ", KlLoaiTru.OngTheoDau(nen.Where(x => x.Key == "COT|1").ToDictionary(x => x.Key, x => x.Value), dauCot.Take(8).ToList()).Count + "", "0");
+            k.Chu("đầu phun lệch tim 0,1 m: không phải ống", theoDau(dauCot.Select(d => Kh(d.Handle, d.X + 0.1, d.Y + 0.1)).ToList()), "");
             k.Chu("đầu phun chưa nằm trên ống đã biết", string.Join(" ", KlLoaiTru.NgoaiOng(dauCot, new List<NetKl> { On("biet", "DN25", 0, 3, 10, 3), On("biet2", "DN25", 0, 6, 10, 6) }).Select(d => d.Handle).ToArray()), "p0 p1 p2 p3");
+            // tường cùng layer, cùng màu: 11 vách 5 m + hai tường 60 m = 175 m, chạm ống cấp 5 m ở x = -5. Ống có đầu phun 30 m, ống chính 6 m nối ba nhánh; phần chạm một đầu 5 + 175 = 180 m > 30 m thì không nhận
+            Func<List<NetKl>, string> motNhom = ds => string.Join(" ", KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "TG", ds } }, dauCot).Select(x => Math.Round(x.Value.Sum(n => n.Dai), 3) + ":" + Gop(x.Value.Select(n => n.Handle))).ToArray());
+            List<NetKl> baNhanh = nen["COT|1"].Take(3).ToList(), vach = Enumerable.Range(0, 11).Select(i => Net("v" + i, "COT", -5, 6 * i, -10, 6 * i)).Concat(new[] { Net("t1", "COT", -5, 0, -5, 60), Net("t2", "COT", -10, 0, -10, 60) }).ToList();
+            k.Chu("ống cấp dừng ở mép tường: không kéo theo 175 m tường", motNhom(baNhanh.Concat(new[] { Net("chinh", "COT", 0, 0, 0, 6), Net("cap", "COT", 0, 4, -5, 4) }).Concat(vach).ToList()), "36:chinh nh0 nh1 nh2");
+            Dictionary<string, TheoDauKl> phan = new Dictionary<string, TheoDauKl>(); nen["COT|2"] = nen["COT|1"].Take(4).Concat(new[] { Net("cap", "COT", 0, 4, -5, 4) }).Concat(vach).ToList();
+            KlLoaiTru.OngTheoDau(new[] { "COT|2", "TRUC|8" }.ToDictionary(x => x, x => nen[x]), dauCot, phan); nen.Remove("COT|2");
+            k.Chu("số mét từng phần để báo: 3 × 10 có đầu phun, 6 nối theo, 5 + 175 chạm một đầu; bốn trục 50 m có đầu phun đã nằm trên ống", string.Join(" ", phan.Select(x => x.Key + ":" + x.Value.SoDau + ";" + x.Value.CoDau + ";" + x.Value.Theo + ";" + x.Value.MotDau + ";" + x.Value.DaCoOng).ToArray()), "COT|2:12;30;6;180;0 TRUC|8:12;0;0;0;200");
+            k.Chu("ống cấp đấu đúng chỗ nối hai mảnh ống chính: vẫn là chạm một đầu", motNhom(baNhanh.Concat(new[] { Net("c1", "COT", 0, 0, 0, 3), Net("c2", "COT", 0, 3, 0, 6), Net("cap", "COT", 0, 3, -5, 3) }).Concat(vach).ToList()), "36:c1 c2 nh0 nh1 nh2");
+            k.Chu("đầu tường cách tim nhánh 15 mm: không kéo theo 190 m tường", motNhom(baNhanh.Concat(new[] { Net("chinh", "COT", 0, 0, 0, 6), Net("ngan", "COT", 6, 6.015, 6, 12), Net("w1", "COT", -20, 12, 40, 12), Net("w2", "COT", 40, 12, 40, -50), Net("w3", "COT", -20, 12, -20, -50) }).ToList()), "36:chinh nh0 nh1 nh2");
+            k.Chu("chạm một đầu dài đúng bằng 30 m có đầu phun: nhận", motNhom(baNhanh.Concat(new[] { Net("chinh", "COT", 0, 0, 0, 6), Net("cap", "COT", 0, 6, 0, 36) }).ToList()), "66:cap chinh nh0 nh1 nh2");
+            // nhánh cụt 2 m mang một đầu phun (11,5; 3,03) nối đuôi nh1, kèm 175 m tường: có đầu phun thì nhận, không tính là lan
+            k.Chu("đoạn cuối nhánh chỉ có một đầu phun: nhận", string.Join(" ", KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "TG", baNhanh.Concat(new[] { Net("cut", "COT", 10, 3, 12, 3), Net("cap", "COT", 0, 4, -5, 4), Net("chinh", "COT", 0, 0, 0, 6) }).Concat(vach).ToList() } }, dauCot.Concat(new[] { Kh("p12", 11.5, 3.03) }).ToList()).Select(x => Gop(x.Value.Select(n => n.Handle))).ToArray()), "chinh cut nh0 nh1 nh2");
+            // mỗi chỗ hai đầu phun (hướng lên, hướng xuống) trùng tâm, ba đường dẫn chú giải xuất phát từ ba chỗ: mỗi nét chỉ đi qua một chỗ
+            k.So("đường dẫn từ chỗ có hai đầu phun trùng tâm: không phải ống", KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "TEXT", Enumerable.Range(0, 3).Select(i => Net("dc" + i, "TEXT", 3 + 3 * i, 6, 5 + 3 * i, 9)).ToList() } }, Enumerable.Range(0, 24).Select(i => Kh("d" + i, 3 + 3 * (i / 2 % 4), 3 * (i / 8))).ToList()).Count, 0, 0);
+            k.So("đầu phun chỉ có chữ, khung rỗng, đặt đúng tim ống xiên: nằm trên ống", KlLoaiTru.NgoaiOng(Enumerable.Range(1, 6).Select(i => new DiemKl { Handle = "z" + i, X = 10.1 * i / 7, Y = 3.3 * i / 7 }).ToList(), new List<NetKl> { Net("xien", "fire", 0, 0, 10.1, 3.3) }).Count, 0, 0);
+            // 5.000 nét ngẫu nhiên và 40 nhánh 200 m = 8.000 m, 2.000 đầu phun. Nét khác layer: không nhận nét nào
+            System.Diagnostics.Stopwatch dhDau = System.Diagnostics.Stopwatch.StartNew(); Random rd = new Random(1);
+            List<NetKl> loan = Enumerable.Range(0, 5000).Select(i => { double xx = rd.NextDouble() * 200, yy = rd.NextDouble() * 100, l = 2 + rd.NextDouble() * 20; return rd.Next(2) == 0 ? Net("w" + i, "NT", xx, yy, xx + l, yy) : Net("w" + i, "NT", xx, yy, xx, yy + l); }).ToList(), nhanh40 = Enumerable.Range(0, 40).Select(i => Net("b" + i, "0", 0, 2.5 * i, 200, 2.5 * i)).ToList();
+            List<DiemKl> dau2000 = Enumerable.Range(0, 2000).Select(i => Kh("d" + i, 2 + 4 * (i % 50), 2.5 * (i / 50))).ToList();
+            k.Chu("5.000 nét nội thất đi ngang qua đầu phun đã nằm trên ống: không nhận", string.Join(" ", KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "NT", loan }, { "0", nhanh40 } }, dau2000).Select(x => x.Key + "=" + x.Value.Sum(n => n.Dai)).ToArray()), "0=8000");
+            KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "0", nhanh40.Concat(loan).ToList() } }, dau2000); KlLoaiTru.NgoaiOng(dau2000, loan);
+            k.Dung("ba phép trên bản vẽ 5.040 nét, 2.000 đầu phun xong trong 4 giây", dhDau.Elapsed.TotalSeconds < 4, dhDau.Elapsed.TotalSeconds + " s");
 
             // ----- ống vẽ lặp: tám nhánh cách 3 m, mỗi nhánh mảnh DN32 dài 5 m nối tiếp mảnh DN40 dài 2,6 m; bên phải 100 m có tám mảnh DN40 chép rời; n0 vẽ hai lần, một lần ngược chiều -----
             List<NetKl> mang = new List<NetKl>();
@@ -115,6 +148,14 @@ namespace TKPCCC.TinhToan
             for (int i = 0; i < 8; i++) mang.Add(On("s" + i, "DN32", 100 + 3 * i, 0, 100 + 3 * i, 5));
             trung.Clear(); roi.Clear(); KlLoaiTru.NetLap(mang, trung, roi);
             k.Chu("tầng điển hình chép đủ mạng: giữ hết", Gop(roi), "");
+
+            // 100 nhánh 2,7 m, 4 cột bước 2,4 m, 25 hàng bước 10 m, chép rời sang phải: khoảng dời lẻ 50 mm rơi đúng mép ô bầu phiếu, vẫn phải bỏ đủ 100. Toạ độ mm nhân 0,001 như khi đọc bản vẽ
+            foreach (int doi in new[] { 300100, 300150, 300050 })
+            {
+                Func<string, int, IEnumerable<NetKl>> nhanhMm = (h, x0) => Enumerable.Range(0, 100).Select(i => On(h + i, "DN25", (x0 + 2400 * (i % 4)) * 0.001, 10000 * (i / 4) * 0.001, (x0 + 2400 * (i % 4)) * 0.001, (10000 * (i / 4) + 2700) * 0.001));
+                trung.Clear(); roi.Clear(); KlLoaiTru.NetLap(nhanhMm("m", 0).Concat(nhanhMm("c", doi)).Concat(Enumerable.Range(0, 25).Select(i => On("chinh" + i, "DN100", 0, 10 * i, 10, 10 * i))).ToList(), trung, roi);
+                k.So("100 nhánh chép rời, dời " + doi + " mm: bỏ đủ", roi.Count(h => h[0] == 'c' && h[1] != 'h'), 100, 0); k.So("không bỏ nét gốc nào, dời " + doi, roi.Count + trung.Count, 100, 0);
+            }
 
             // ----- đầu phun trên ống: nhánh dài 30 m, đầu cách 3 m (cỡ 0,4 m): 10 cái, 7 cái đúng tim, 3 cái lệch 1 m = 70 % -----
             List<NetKl> ong = new List<NetKl> { On("o", "DN25", 0, 0, 30, 0), On("o2", "DN65", 0, 50, 300, 50) };
@@ -149,6 +190,9 @@ namespace TKPCCC.TinhToan
             k.Chu("chép cùng tầng: nhắc", viet(KlLoaiTru.BanChep(haiCho, t1, chuaBo)), "DEN_SUCO 5 MẶT BẰNG BÁO CHÁY TẦNG 1|MẶT BẰNG ĐÈN TẦNG 1");
             k.Chu("hai tầng giống nhau thật: không nhắc", viet(KlLoaiTru.BanChep(haiCho, t2, chuaBo)), "");
             k.Chu("không tiêu đề, ba chỗ: một câu", viet(KlLoaiTru.BanChep(haiCho.Concat(chep(100, 0)).ToList(), new List<ChuKl>(), chuaBo)), "DEN_SUCO 5 ||");
+            // 200 đầu báo, 20 cột bước 3; 3,05; 2,75 m, 10 hàng bước 3 m, chép dời 500; 500,05; 500,15 m: trùng đủ 200
+            Func<string, int, int, IEnumerable<DiemKl>> khoMm = (h, x0, bx) => Enumerable.Range(0, 200).Select(i => tb(h + i, "BC_KHOI", (x0 + bx * (i % 20)) * 0.001, 3000 * (i / 20) * 0.001));
+            k.Chu("mặt bằng chép dời lẻ 50 mm: đủ 200 cái", string.Join(" ", new[] { 3000, 3050, 2750 }.SelectMany(bx => new[] { 500000, 500050, 500150 }.Select(doi => KlLoaiTru.BanChep(khoMm("a", 0, bx).Concat(khoMm("b", doi, bx)).ToList(), new List<ChuKl>(), chuaBo).Sum(l => l.So) + "")).ToArray()), "200 200 200 200 200 200 200 200 200");
             k.Chu("bố cục khác nhau: không nhắc", viet(KlLoaiTru.BanChep(den.Concat(Enumerable.Range(0, 6).Select(i => tb("f" + i, "DEN_SUCO", 50 + py[i] * 2, px[i]))).ToList(), t1, chuaBo)), "");
             // mặt bằng dán thêm một bản phóng 2 lần: ký hiệu cũng to gấp đôi. Công trình khác có bước gấp đôi mà ký hiệu cùng cỡ thì không phải bản chép
             Func<double, List<DiemKl>> phong = co => den.Concat(den.Select(d => new DiemKl { Handle = "s" + d.Handle, Ten = d.Ten, Ma = d.Ma, X = 200 + (co < 1 ? co : 2) * d.X, Y = (co < 1 ? co : 2) * d.Y, W = co * d.W, H = co * d.H })).ToList();

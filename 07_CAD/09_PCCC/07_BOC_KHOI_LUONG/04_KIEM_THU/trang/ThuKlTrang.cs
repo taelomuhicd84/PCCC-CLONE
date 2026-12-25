@@ -255,6 +255,10 @@ public static class ThuKlTrang
         MoThe(4); TheKl t = The(4); TabControl con = CayCon(t).OfType<TabControl>().First(); DataGridView kh = F<DataGridView>(t, "gKhu"), so = F<DataGridView>(t, "gSo"), sr = F<DataGridView>(t, "gSuyRa"), ta = F<DataGridView>(t, "gTach");
         Go(Hang(kh, "ten", "Tầng 2-4"), "tuyen", "3,2"); Go(Hang(kh, "ten", "Tầng 1"), "san", "-3,5"); Go(Hang(kh, "ten", "Tầng 2-4"), "tang", "2,5");
         Kt("  sửa khu tính lại ngay, không quét lại", Lenh.SoLanBoc == boc0 && Lenh.SoLanTinh == tinh0 + 2, Lenh.SoLanTinh + " " + tinh0); Kt("khu: cao tuyến 3,2; sàn hầm -3,5; số tầng 2,5 bị chặn", Lenh.Phien.Khu[1].CaoTuyen == 3.2 && Lenh.Phien.Khu[0].CaoSan == -3.5 && Lenh.Phien.Khu[1].SoTang == 3 && Cau().Contains("số nguyên"), Cau());
+        // cao độ sàn ghi như trên bản vẽ: +3.600 là 3,6 m, cùng cách đọc với dòng lệnh
+        Kt("cao sàn +3.600, 3.600, 7,2, −3,5, ±0.000: 3,6; 3,6; 7,2; -3,5; 0", string.Join(" ", new[] { "+3.600", "", "3.600", "7,2", "\u22123,5", "±0.000" }.Select(s => { Go(Hang(kh, "ten", "Tầng 2-4"), "san", s); return Lenh.Phien.Khu[1].CaoSan.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "[" + O(Hang(kh, "ten", "Tầng 2-4"), "san") + "]"; }).ToArray()) == "3.6[3,6] NaN[] 3.6[3,6] 7.2[7,2] -3.5[-3,5] 0[0]",
+            Lenh.Phien.Khu[1].CaoSan + " " + O(Hang(kh, "ten", "Tầng 2-4"), "san"));
+        Go(Hang(kh, "ten", "Tầng 2-4"), "san", "abc"); Kt("  gõ abc: báo, giữ số cũ", Cau().Contains("Giữ số cũ") && Cau().Contains("abc") && Lenh.Phien.Khu[1].CaoSan == 0 && O(Hang(kh, "ten", "Tầng 2-4"), "san") == "0", Cau());
         con.SelectedIndex = 1; Bom(); string ten = Lenh.KL_DuLieu().QuyUoc.First(q => q.Ma == "HH_DAY").Ten; Go(Hang(so, "ten", ten), "tri", "2,5"); Lenh.DocLaiDuLieu();
         Kt("quy ước hao hụt dây 2,5: ghi file, đọc lại đúng", Lenh.KL_DuLieu().Tri("HH_DAY") == 2.5 && Hang(so, "ten", ten).Cells["tri"].Style.BackColor == Vang, Lenh.KL_DuLieu().Tri("HH_DAY").ToString());
         Go(Hang(so, "ten", ten), "tri", ""); Lenh.DocLaiDuLieu(); Kt("  xoá trống: về số mẫu 10", Lenh.KL_DuLieu().Tri("HH_DAY") == 10 && O(Hang(so, "ten", ten), "tri") == "10", O(Hang(so, "ten", ten), "tri"));
@@ -294,6 +298,17 @@ public static class ThuKlTrang
         Go(tay("HVT_TU"), "qc", "TỦ 2 CUỘN VÒI"); Bom(); Kt("  quy cách 2 cuộn vòi: vòi 4 + 5 × 2 = 14 ngay", O(HangMa(g, "HVT_VOI"), "dung") == "14", O(HangMa(g, "HVT_VOI"), "dung"));
         g.CurrentCell = tay("HVT_TU").Cells["ten"]; Bam(The(0), "Xoá dòng"); Kt("  xoá dòng thêm tay: vòi về 4 ngay", O(HangMa(g, "HVT_VOI"), "dung") == "4", O(HangMa(g, "HVT_VOI"), "dung"));
         g.CurrentCell = tay("ONG_DN100").Cells["ten"]; Bam(The(0), "Xoá dòng");
+
+        // ô Cảnh báo đi theo số vừa sửa dù bộ dòng không đổi
+        Func<string> cb = () => F<Label>(The(0), "nhanCanhBao").Text + " | " + F<TextBox>(The(0), "canhBao").Text;
+        chonMa("ONG_DN100"); Go(tay("ONG_DN100"), "dung", "30"); string cb30 = cb(); Go(tay("ONG_DN100"), "dung", "35"); string cb35 = cb(); Go(tay("ONG_DN100"), "dvt", "cây"); string cbCay = cb(); Go(tay("ONG_DN100"), "dung", "0");
+        Kt("  thêm tay 30 rồi 35, đổi ĐVT, rồi 0: ô Cảnh báo đổi theo từng lần, cuối cùng hết câu", cb30.Contains("(1)") && cb30.Contains("100,00 + 30,00 m") && cb35.Contains("100,00 + 35,00 m") && !cb35.Contains("30,00") && cbCay.Contains("100,00 m và 35 cây") && cb() == "Cảnh báo: không có | ", cb30 + " || " + cb35 + " || " + cbCay + " || " + cb());
+        g.CurrentCell = tay("ONG_DN100").Cells["ten"]; Bam(The(0), "Xoá dòng");
+
+        // tủ gõ 5 rồi bị xoá trên bản vẽ: sửa ghi chú dòng đó, gõ số dòng khác thì vòi, lăng vẫn 5
+        Go(HangMa(g, "HVT_TU"), "dung", "5"); Mon tuVe = p.Mon[0]; p.Mon.RemoveAt(0); Lenh.KL_TinhLai(); Mo(p); Go(HangMa(g, "HVT_TU"), "ghi", "tủ dự phòng"); Go(HangMa(g, "ONG_DN100"), "dung", "120"); Bom();
+        Kt("  tủ mất trên bản vẽ, đã sửa ghi chú: tủ 5, vòi 5, lăng 5", new[] { "HVT_TU", "HVT_VOI", "HVT_LANG" }.All(ma => HangMa(g, ma) != null && O(HangMa(g, ma), "dung") == "5") && O(HangMa(g, "HVT_TU"), "ghi").StartsWith("tủ dự phòng"), string.Join(",", p.Dong.Where(x => !x.An).Select(x => x.Ma + "=" + x.Dung).ToArray()));
+        Go(HangMa(g, "HVT_TU"), "dung", ""); p.Mon.Insert(0, tuVe); Lenh.KL_TinhLai(); Mo(p); Go(HangMa(g, "ONG_DN100"), "dung", ""); Bom();
 
         MoThe(4); TheKl t = The(4); Button bang = CayCon(t).OfType<Button>().First(b => b.Text == "Theo bảng của bạn"), dm = CayCon(t).OfType<Button>().First(b => b.Text.StartsWith("Theo định mức")); Label sua = F<Label>(t, "nhanBo"); DataGridView so = F<DataGridView>(t, "gSo");
         Func<string> sang = () => (bang.BackColor == GiaoDien.Cam ? "bang " : "") + (dm.BackColor == GiaoDien.Cam ? "dm " : "") + (sua.Visible ? "sua" : "");

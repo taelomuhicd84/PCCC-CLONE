@@ -19,7 +19,7 @@ namespace TKPCCC.TinhToan
         public static void Chay(ThuKiem k)
         {
             BoDuLieu d = Thu07_DuLieu.Mau("");
-            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d); ChuaBiet(k, d); DaVe(k, d); GoDe(k, d); CuonVoi(k, d); HaoHut(k, d); Truc(k, d); ThemTay(k, d);
+            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d); ChuaBiet(k, d); DaVe(k, d); GoDe(k, d); CuonVoi(k, d); HaoHut(k, d); Truc(k, d); ThemTay(k, d); DongMat(k, d); CauBao(k, d); CungVung(k);
         }
 
         /// Ống chưa rõ cỡ, dây chưa rõ loại: mỗi layer một dòng, không hao hụt, không sinh ống luồn hay phụ kiện, không kêu thiếu mã.
@@ -280,6 +280,105 @@ namespace TKPCCC.TinhToan
             foreach (double so in new[] { 100.0, 0, 160 }) { List<Dong> a = lai(null, luon); Tim(a, "ONG_LUON_D20").Chot = so; k.So("ống luồn vẽ 140 m, gõ " + so + ": tổng đúng số gõ", Tong(lai(a, luon), "ONG_LUON"), so, 1e-9); }
         }
 
+        /// Qua phần cất trong bản vẽ: ghi JSON, đọc lại như lúc mở bản vẽ. banTruoc: bản plugin trước chưa cất "mat".
+        static List<Dong> MoLai(IEnumerable<Dong> ds, bool banTruoc = false)
+        {
+            System.Web.Script.Serialization.JavaScriptSerializer js = new System.Web.Script.Serialization.JavaScriptSerializer();
+            return ds.Select(x => KlTinh.DocDong((Dictionary<string, object>)js.DeserializeObject(js.Serialize(KlTinh.VietDong(x).Where(o => !banTruoc || o.Key != "mat").ToDictionary(o => o.Key, o => o.Value))))).ToList();
+        }
+        static string So3(List<Dong> ds, params string[] ma) { return string.Join(" ", ma.Select(m => Tim(ds, m).Dung.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)).ToArray()); }
+
+        /// Món đã mất (hoặc vắng một lượt) mà người dùng có gõ số, hao hụt, ghi chú: không phần nào được mất im lặng.
+        static void DongMat(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl(); BoDuLieu dung = d, dm = Thu07_DuLieu.Mau(""); dm.DatBoHaoHut(BoDuLieu.BO_DINH_MUC);
+            Func<List<Dong>, Mon[], List<Dong>> lai = (truoc, m) => { cb.Clear(); return KlTinh.Gop(m.ToList(), new List<ThemKl>(), new List<KhuKl>(), dung, tc, cb, truoc); };
+            Mon[] khoi = { M("BC_KHOI", 2) }; string[] tu = { "HVT_TU", "HVT_VOI", "HVT_LANG", "HVT_VAN_GOC" };
+
+            // 3 tủ gõ 5, tủ bị xoá trên bản vẽ: mỗi tủ 1 vòi, 1 lăng, 1 van góc ⇒ đều 5, dù người dùng viết gì vào ghi chú
+            List<Dong> a = lai(null, new[] { M("HVT_TU", 3), khoi[0] }); Tim(a, "HVT_TU").Chot = 5; a = lai(a, khoi);
+            k.Chu("tủ mất mà gõ 5: tủ, vòi, lăng, van góc đều 5", So3(a, tu), "5 5 5 5");
+            List<Dong> cat = MoLai(a.Where(x => x.Ma == "HVT_TU" && !x.An), true); // bản trước cất chưa có dấu riêng, chỉ có câu trong ghi chú
+            k.Chu("  mở bản vẽ cất bằng bản trước: vẫn 5 5 5 5", So3(lai(cat, khoi), tu), "5 5 5 5");
+            foreach (string ghi in new[] { "tủ dự phòng", "" })
+            {
+                Tim(a, "HVT_TU").GhiChu = ghi; List<Dong> mo = lai(MoLai(a.Where(x => x.Ma == "HVT_TU" && !x.An)), khoi), b = lai(a, khoi), c = lai(b, khoi);
+                k.Chu("  sửa ghi chú thành \"" + ghi + "\", tính lại hai lần, lưu rồi mở lại: vẫn đủ", So3(b, tu) + " | " + So3(c, tu) + " | " + So3(mo, tu), "5 5 5 5 | 5 5 5 5 | 5 5 5 5");
+                k.Dung("  ghi chú của người dùng còn, câu của máy có lại", Tim(c, "HVT_TU").GhiChu.StartsWith(ghi) && Tim(c, "HVT_TU").GhiChu.Contains("không còn thấy"), Tim(c, "HVT_TU").GhiChu);
+            }
+            a = lai(null, new[] { M("NUOC_BOM_DIEN", 2), khoi[0] }); Tim(a, "NUOC_BOM_DIEN").Chot = 3; a = lai(a, khoi); Tim(a, "NUOC_BOM_DIEN").GhiChu = ""; // mỗi bơm 1 van một chiều, 1 y lọc, 1 rọ hút
+            k.Chu("3 bơm gõ tay, bơm mất, xoá trống ghi chú: van một chiều, y lọc, rọ hút vẫn 3", So3(lai(a, khoi), "NUOC_BOM_DIEN", "HVT_VAN_1C", "Y_LOC", "RO_HUT"), "3 3 3 3");
+            TuyChonKl tach = new TuyChonKl(); tach.Tach.Add("VT_PHU_DIEN"); Mon[] day = { M("DAY_BC_10", 60) };
+            tc = tach; a = lai(null, day); Tim(a, "HOP_NOI").Chot = 20; tc = new TuyChonKl(); a = lai(a, day); Tim(a, "HOP_NOI").GhiChu = "đếm tại chỗ"; a = lai(lai(a, day), day);
+            k.Dung("hộp nối gõ 20 lúc tách, gộp lại, sửa ghi chú: còn 20, ghi chú nói đang gộp chứ không nói mất", Tim(a, "HOP_NOI").Dung == 20 && Tim(a, "HOP_NOI").GhiChu.StartsWith("đếm tại chỗ") && Tim(a, "HOP_NOI").GhiChu.Contains("đang gộp") && !Tim(a, "HOP_NOI").GhiChu.Contains("không còn thấy"), Tim(a, "HOP_NOI").GhiChu);
+
+            // hao hụt ống thép 20 %, định mức 0,5 %
+            Func<List<Dong>, string, double> dat = (ds, ma) => Math.Round(Tim(ds, ma).DatHang, 6); Mon[] o50 = { M("ONG_DN50", 40), M("ONG_DN100", 10) }, o100 = { M("ONG_DN100", 10) };
+            a = lai(null, o50); Tim(a, "ONG_DN50").Chot = 40; a = lai(a, o100); dung = dm;
+            k.So("ống mất giữ 40 m, đổi sang định mức: 40 × 1,005 = 40,2", dat(lai(a, o100), "ONG_DN50"), 40.2, 1e-9);
+            dung = d; a = lai(null, o50); Dong x50 = Tim(a, "ONG_DN50"); x50.Chot = 40; x50.HaoHut = 20; x50.SuaHh = true; a = lai(a, o100); dung = dm;
+            k.So("  tự gõ hao hụt 20 đúng bằng số máy rồi ống mất, đổi định mức: vẫn 40 × 1,2 = 48", dat(lai(lai(a, o100), o100), "ONG_DN50"), 48, 1e-9);
+            dung = d; a = lai(null, o50); Tim(a, "ONG_DN50").SuaHh = true; a = lai(a, o100); dung = dm;
+            k.So("  không gõ số, chỉ gõ hao hụt 20, ống vắng một lượt rồi có lại: 40 × 1,2 = 48", dat(lai(lai(a, o100), o50), "ONG_DN50"), 48, 1e-9);
+            dung = d; Dong t80 = new Dong { Muc = Tim(a, "ONG_DN100").Muc, Ma = "ONG_DN80", Ten = "Ống DN80", Dvt = "m", Chot = 30, HaoHut = 20, HaoHutMay = 20, Cach = CachKl.Tay }; a = lai(null, o100); a.Add(t80); dung = dm;
+            k.So("ống thêm tay 30 m theo số máy, đổi định mức: 30 × 1,005 = 30,15", dat(lai(a, o100), "ONG_DN80"), 30.15, 1e-9);
+            t80.SuaHh = true; k.So("  tự gõ hao hụt 20 đúng bằng số máy, lưu, mở lại, đổi định mức: vẫn 30 × 1,2 = 36", dat(lai(lai(MoLai(a), o100), o100), "ONG_DN80"), 36, 1e-9);
+
+            // ống gió máy đo 10 m, vỏ 12 m2: gõ 50 m, sang m2, ống vắng một lượt, có lại, về m: vẫn 50 m
+            dung = d; TuyChonKl theoM = new TuyChonKl(), m2 = new TuyChonKl { OngGioM2 = true }; Mon[] gio = { new Mon { Ma = "ONG_GIO_HK", QuyCach = "400x200", Sl = 10, M2 = 12 } }, het = new Mon[0];
+            tc = theoM; a = lai(null, gio); Tim(a, "ONG_GIO_HK").Chot = 50; tc = m2; a = lai(a, gio); List<Dong> vang = lai(MoLai(lai(a, het)), het), co = lai(vang, gio);
+            k.Dung("vắng một lượt rồi có lại ở m2: máy 12, còn câu số gõ cũ 50 m", vang.All(x => x.An) && Tim(co, "ONG_GIO_HK").Dung == 12 && Tim(co, "ONG_GIO_HK").GhiChu.Contains("50 m chưa áp"), Tim(co, "ONG_GIO_HK").GhiChu);
+            tc = theoM; k.So("  về m: lại 50 m", Tim(lai(co, gio), "ONG_GIO_HK").Dung, 50, 1e-9);
+            Tim(a, "ONG_GIO_HK").Chot = 15; tc = m2; co = lai(lai(a, het), gio); tc = theoM; k.So("  gõ thêm 15 m2 rồi ống mất, có lại: m2 còn 15, m còn 50", Tim(co, "ONG_GIO_HK").Dung * 1000 + Tim(lai(co, gio), "ONG_GIO_HK").Dung, 15050, 1e-9);
+
+            // dòng thêm tay mã tủ: tên người dùng gõ còn nguyên; chưa đổi tên thì theo tách / gộp như dòng máy
+            Mon[] tu4 = { M("HVT_TU", 4) }; tc = new TuyChonKl(); TuyChonKl gopTu = new TuyChonKl(); gopTu.Tach.Add("HVT_TU"); a = lai(null, tu4);
+            a.Add(new Dong { Muc = Tim(a, "HVT_TU").Muc, Ma = "HVT_TU", Ten = "Tủ chữa cháy ngoài nhà", Dvt = "bộ", Chot = 2, Cach = CachKl.Tay });
+            Func<List<Dong>, string> ten = ds => string.Join(" | ", ds.Where(x => x.Ma == "HVT_TU").OrderBy(x => x.Cach).Select(x => x.Ten).ToArray()); string dmTu = d.Tim("HVT_TU").Ten;
+            a = lai(a, tu4); k.Chu("tên gõ cho dòng thêm tay mã tủ: tính lại vẫn giữ", ten(a), "Vỏ tủ họng nước vách tường | Tủ chữa cháy ngoài nhà");
+            tc = gopTu; k.Chu("  bỏ tách: vẫn giữ", ten(lai(a, tu4)), dmTu + " | Tủ chữa cháy ngoài nhà");
+            tc = new TuyChonKl(); a[a.FindIndex(x => x.Cach == CachKl.Tay)].Ten = dmTu; a = lai(a, tu4); k.Chu("  còn tên danh mục: đổi theo dòng máy", ten(a), "Vỏ tủ họng nước vách tường | Vỏ tủ họng nước vách tường");
+            tc = gopTu; k.Chu("  rồi bỏ tách: về tên danh mục", ten(lai(a, tu4)), dmTu + " | " + dmTu);
+        }
+
+        /// Câu báo nói đúng số nào của máy, số nào của người dùng, đơn vị nào.
+        static void CauBao(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl(); Func<string, double, Dong> tay = (ma, so) => new Dong { Muc = d.Tim(ma).Muc, Ma = ma, Ten = d.Tim(ma).Ten, Dvt = "m", Chot = so, Cach = CachKl.Tay };
+            Func<List<Dong>, Mon[], List<Dong>> lai = (truoc, m) => { cb.Clear(); return KlTinh.Gop(m.ToList(), new List<ThemKl>(), new List<KhuKl>(), d, tc, cb, truoc); };
+            // dây 100 m, thêm tay 30 m ống luồn: suy ra thêm 70
+            List<Dong> a = lai(new List<Dong> { tay("ONG_LUON_D25", 30) }, new[] { M("DAY_BC_10", 100) });
+            k.Dung("ống luồn thêm tay 30 m: câu báo nói bạn thêm, không nói bản vẽ đã có", Tong(a, "ONG_LUON") == 100 && cb.Any(c => c.Contains("bạn đã thêm tay, trừ 30,00 m") && c.Contains("thêm 70,00 m")) && !cb.Any(c => c.Contains("bản vẽ đã có")), Cau(cb));
+            // vẽ 20 m, thêm tay 30 m: suy ra thêm 50
+            Mon[] ve = { M("DAY_BC_10", 100), M("ONG_LUON_D20", 20) }; a = lai(new List<Dong> { tay("ONG_LUON_D25", 30) }, ve);
+            k.Dung("vẽ 20 m và thêm tay 30 m: ghi riêng từng phần, còn 50", Tong(a, "ONG_LUON") == 100 && cb.Any(c => c.Contains(d.Tim("ONG_LUON_D20").Ten + ": bản vẽ đã có, trừ 20,00 m; " + d.Tim("ONG_LUON_D25").Ten + ": bạn đã thêm tay, trừ 30,00 m") && c.Contains("thêm 50,00 m")), Cau(cb));
+            // vẽ 20 m, gõ đè 45: suy ra thêm 55
+            a = lai(null, ve); Tim(a, "ONG_LUON_D20").Chot = 45; a = lai(a, ve);
+            k.Dung("vẽ 20 m gõ đè 45: câu báo nói số bạn gõ, còn 55", Tong(a, "ONG_LUON") == 100 && cb.Any(c => c.Contains("bạn đã gõ số, trừ 45,00 m") && c.Contains("thêm 55,00 m")) && !cb.Any(c => c.Contains("bản vẽ đã có")), Cau(cb));
+
+            // ống gió máy 12 m2, dòng thêm tay 30 m cùng quy cách
+            Mon[] gio = { new Mon { Ma = "ONG_GIO_HK", QuyCach = "400x200", Sl = 10, M2 = 12 } }; tc = new TuyChonKl { OngGioM2 = true }; a = lai(null, gio); Dong t = tay("ONG_GIO_HK", 30); t.QuyCach = "400x200"; a.Add(t); lai(a, gio);
+            k.Dung("máy theo m2, thêm tay theo m: ghi đơn vị từng số, không cộng chung", cb.Count(c => c.StartsWith("Đang cộng cả") && c.Contains("12,00 m2") && c.Contains("30,00 m") && !c.Contains("12,00 + 30,00")) == 1, Cau(cb));
+            tc = new TuyChonKl(); lai(a, gio); k.Dung("  cùng theo m: 10,00 + 30,00 m", cb.Any(c => c.Contains("10,00 + 30,00 m")), Cau(cb));
+        }
+
+        /// Món trong một block lớn cùng mang handle của block đó: vùng khác nhau chỉ thấy ở chỗ đứng.
+        static void CungVung(ThuKiem k)
+        {
+            Func<string, double[], List<Mon>> mon = (h, x) => x.Select((v, i) => new Mon { Ma = "BC_KHOI", Sl = 1, Handle = h == "" ? "H" + v : h, X = v, Y = 5000 }).ToList();
+            List<double[]> p1 = new List<double[]> { new double[] { 0, 0, 20000, 10000 } }, p1b = new List<double[]> { new double[] { -50, -20, 20050, 10050 } }, p2 = new List<double[]> { new double[] { 50000, 0, 90000, 10000 } };
+            double[] hai = { 5000, 9000 }, nam = { 55000, 60000, 65000, 70000, 75000 };
+            Func<List<Mon>, List<double[]>, List<Mon>, List<double[]>, bool> cung = (a, ka, b, kb) => KlTinh.CungVung(a, ka, b, kb);
+            k.Dung("block lớn: vùng 2 cái sang vùng 5 cái là vùng khác", !cung(mon("NEN", hai), p1, mon("NEN", nam), p2));
+            k.Dung("  bấm lại hai góc lệch 50 mm: cùng vùng", cung(mon("NEN", hai), p1, mon("NEN", hai), p1b) && cung(mon("", hai), p1, mon("", hai), p1b));
+            k.Dung("  không có block lớn: vẫn phân biệt", !cung(mon("", hai), p1, mon("", nam), p2));
+            k.Dung("  hai vùng rời nhau cùng không còn món nào: khác", !cung(new List<Mon>(), p1, new List<Mon>(), p2) && cung(new List<Mon>(), p1, new List<Mon>(), p1b));
+            // phụ kiện suy từ mạng ống: X, Y theo gốc riêng của mạng, đổi theo lượt quét
+            Func<double, List<Mon>> pk = x => new List<Mon> { new Mon { Ma = "ONG_DN50", Handle = "A1", X = 5000 }, new Mon { Ma = "PK_BIT", Handle = "A1", X = x, Nguon = "đầu ống cụt" } };
+            k.Dung("  phụ kiện ống lệch gốc: không tính là vùng khác", cung(pk(0), p1, pk(1234), p1b));
+            k.Dung("  chọn từng đối tượng, không có khung: so theo món", cung(mon("", hai), null, mon("", hai), p1) && !cung(mon("NEN", hai), null, mon("NEN", nam), null));
+        }
+
         static void GoDe(ThuKiem k, BoDuLieu d)
         {
             List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl(), tach = new TuyChonKl(); tach.Tach.Add("VT_PHU_DIEN");
@@ -327,6 +426,8 @@ namespace TKPCCC.TinhToan
             List<Dong> ds = Gop(d, tc, null, null, cb, M("HVT_TU", 109), doi);
             k.Dung("109 tủ một cuộn + 18 tủ hai cuộn: 145 cuộn, 127 lăng", Tim(ds, "HVT_VOI").May == 145 && Tim(ds, "HVT_LANG").May == 127);
             k.Dung("diễn giải ghi riêng tủ hai cuộn", Tim(ds, "HVT_VOI").DienGiai.Any(s => s.Contains("[TỦ 2 CUỘN VÒI] 18 × 1 × 2")), Cau(Tim(ds, "HVT_VOI").DienGiai));
+            // 18 tủ, ghi "02 cuộn": 36; "12 cuộn" không phải số cuộn của một tủ: theo quy ước 1 ⇒ 18
+            foreach (string qc in new[] { "TỦ 02 CUỘN VÒI", "02 cuộn vòi D50", "TỦ 12 CUỘN" }) { Mon x = M("HVT_TU", 18); x.QuyCach = qc; k.So("18 tủ \"" + qc + "\"", Tim(Gop(d, tc, null, null, cb, x), "HVT_VOI").May, qc.Contains("12") ? 18 : 36, 1e-9); }
             // quy ước 2 cuộn: tủ không ghi 109 × 2, tủ ghi 1 cuộn 10 × 1 ⇒ 228
             BoDuLieu d2 = Thu07_DuLieu.Mau(""); d2.QuyUoc.First(q => q.Ma == "SO_HONG_TU").Tri = 2; Mon don = M("HVT_TU", 10); don.QuyCach = "1 cuộn vòi";
             k.So("số ghi ở trạng thái thắng quy ước", Tim(Gop(d2, tc, null, null, cb, M("HVT_TU", 109), don), "HVT_VOI").May, 228, 1e-9);

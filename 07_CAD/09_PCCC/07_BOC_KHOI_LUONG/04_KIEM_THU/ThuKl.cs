@@ -258,6 +258,15 @@ namespace TKPCCC.Thu
             Lenh.KL_GanLop(abc, "");
         }
 
+        /// Bóc lại rồi in mọi món đã gộp theo mã quy cách, cả phụ kiện, và từng câu báo.
+        [CommandMethod("THU_KL_MON")]
+        public void MonThu()
+        {
+            Lenh.KL_BocLai(); PhienKl p = Lenh.KL_Phien();
+            In("MON", string.Join(";", p.Mon.GroupBy(m => (m.Ma + " " + m.QuyCach).Trim()).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + "=" + Math.Round(g.Sum(m => m.Sl), 2).ToString(CultureInfo.InvariantCulture)).ToArray()));
+            foreach (string c in p.CanhBao) In("CB", c);
+        }
+
         [CommandMethod("THU_KL_HONG")]
         public void Hong()
         {

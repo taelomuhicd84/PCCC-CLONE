@@ -100,6 +100,7 @@ namespace TKPCCC.KhoiLuong
         public string GhiChu = "";
         public bool Ngo;
         public bool An;                             // dòng bị gộp vào dòng khác (bật tách thì hiện)
+        public bool Mat;                            // dòng chỉ còn vì có số gõ tay, lần bóc này không có món; câu trong Ghi chú chỉ để người đọc, sửa được
 
         public string Khoa { get { return Muc + "\t" + Ma + "\t" + QuyCach; } }
         /// Bản chép rời: tính lại trên bản chép thì dòng của lần bóc trước không bị đổi theo.
@@ -237,6 +238,7 @@ namespace TKPCCC.KhoiLuong
     //                 string LoaiTheoChu(string tho, DiemKl k, List<ChuKl> chu) /* bơm, quạt chưa rõ loại: mã theo chữ cạnh ký hiệu */
     // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao, List<Dong> cu = null); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
     //                 cu = các dòng của lần tính trước: số gõ tay được ghép TRƯỚC khi suy ra nên vòi, lăng, ống luồn… theo số mới; Gop đã tự gọi GiuSuaTay, gọi thêm lần nữa không đổi gì.
+    //                 Dictionary<string, object> VietDong(Dong x), Dong DocDong(o) /* dòng cất trong bản vẽ */; bool CungVung(List<Mon> a, List<double[]> khungA, List<Mon> b, List<double[]> khungB) /* hai lần bóc cùng một vùng */.
     // KlDay.cs      public static class KlDay { List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao);
     //                 List<ThemKl> ThemOng(List<NetKl> ong, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); }
     //                 ThemOng: đoạn đứng xuống tủ họng, đoạn rơi xuống đầu phun; tự lọc ống thép và thiết bị nên đưa cùng hai danh sách với Them. Nối hai kết quả rồi mới gọi Gop.

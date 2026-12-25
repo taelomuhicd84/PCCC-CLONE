@@ -13,6 +13,8 @@ namespace TKPCCC.TinhToan
         static DiemKl Tb(string h, double x, double y) { return new DiemKl { Handle = h, Ma = "BC_KHOI", X = x, Y = y, W = 0.6, H = 0.6 }; }
         static double[] A3(double x) { return new[] { x, 0, x + 42, 29.7 }; }
         static string Loc(List<double[]> khung, List<ChuKl> chu, params DiemKl[] mon) { return string.Join(" ", KlTo.Loc(khung, chu, mon.ToList()).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + ":" + p.Value.Ten).ToArray()); }
+        /// Tên các tờ, hình máy còn nghi nên vẫn đếm (câu "Vẫn đếm trên … tờ")
+        static string Nghi(List<double[]> khung, List<ChuKl> chu, params DiemKl[] mon) { List<ToKl> n = new List<ToKl>(); KlTo.Loc(khung, chu, mon.ToList(), n); return string.Join("; ", n.Select(t => t.Ten).ToArray()); }
         static string Loai(string ten, params ChuKl[] them) { return KlTo.Tim(new List<double[]> { A3(0) }, new[] { Chu(ten, 30, 3) }.Concat(them).ToList()).Select(t => t.Loai.ToString()).FirstOrDefault() ?? "khong co to"; }
 
         public static void Chay(ThuKiem k)
@@ -80,6 +82,66 @@ namespace TKPCCC.TinhToan
             List<ToKl> nghi = new List<ToKl>(); KlTo.Loc(khung, new List<ChuKl> { Chu("CHI TIẾT", 30, 3), Chu("TẦNG 2 - BÁO CHÁY", 30, 8, 1.2) }, new List<DiemKl>(), nghi);
             k.Chu("tờ còn nghi mà vẫn đếm thì kể ra", string.Join(" ", nghi.Select(t => t.Ten).ToArray()), "CHI TIẾT");
             k.Chu("cụm kéo ra khỏi tầm của tên hình: vẫn đếm", Loc(khung, chu, Tb("d", 31, 8), Tb("e", 33, 9), Tb("f", 35, 8), Tb("g", 33, 13), Tb("h", 33, 17)), "");
+
+            // ----- tên sơ đồ: chắc chắn là sơ đồ thì bỏ, tên SƠ ĐỒ khác thì vẫn đếm và phải nhắc -----
+            foreach (string s in new[] { "SƠ ĐỒ KHỐI HỆ THỐNG BÁO CHÁY", "SO DO KHOI HE THONG BAO CHAY", "SÔ ÑOÀ KHOÁI HEÄ THOÁNG BAÙO CHAÙY", "SƠ ĐỒ ĐỨNG HỆ THỐNG CHỮA CHÁY", "SÔ ÑOÀ ÑÖÙNG HEÄ THOÁNG CHÖÕA CHAÙY", "SƠ ĐỒ KẾT NỐI HỆ THỐNG BÁO CHÁY", "SƠ ĐỒ ỐNG ĐỨNG CHỮA CHÁY", "SƠ ĐỒ THẲNG ĐỨNG BÁO CHÁY", "SƠ ĐỒ BÁO CHÁY TỰ ĐỘNG", "SÔ ÑOÀ BAÙO CHAÙY TÖÏ ÑOÄNG", "SƠ ĐỒ CHỮA CHÁY VÁCH TƯỜNG", "SƠ ĐỒ CÔNG NGHỆ TRẠM BƠM", "SƠ ĐỒ LẮP ĐẶT TỦ TRUNG TÂM" })
+                k.Chu("tờ " + s, Loai(s), "KhongDem");
+            List<double[]> mot = new List<double[]> { A3(0) }; DiemKl a1 = Tb("a", 10, 15);
+            foreach (string s in new[] { "SƠ ĐỒ BỐ TRÍ THIẾT BỊ PCCC TẦNG 1", "SÔ ÑOÀ ÑI DAÂY BAÙO CHAÙY", "SƠ ĐỒ TUYẾN ỐNG", "SƠ ĐỒ HỆ THỐNG BÁO CHÁY TẦNG 2", "SƠ ĐỒ BÁO CHÁY TẦNG 2", "SƠ ĐỒ CHỮA CHÁY NHÀ XƯỞNG", "SƠ ĐỒ KHỐI NHÀ A", "SƠ ĐỒ KHỐI B", "SƠ ĐỒ LẮP ĐẶT ĐẦU BÁO", "TẦNG 1 - SƠ ĐỒ ĐI DÂY" })
+            {
+                k.Chu("tờ " + s + ": vẫn đếm", Loc(mot, new List<ChuKl> { Chu(s, 30, 3) }, a1), "");
+                k.Chu("tờ " + s + ": có nhắc", Nghi(mot, new List<ChuKl> { Chu(s, 30, 3) }, a1), s);
+            }
+            chu = new List<ChuKl> { Chu("SƠ ĐỒ NGUYÊN LÝ", 8, 20) };
+            k.Chu("tên sơ đồ nằm giữa tờ, tờ không có tên khác: vẫn đếm và nhắc", Loc(mot, chu, a1) + Nghi(mot, chu, a1), "SƠ ĐỒ NGUYÊN LÝ");
+            chu = new List<ChuKl> { Chu("SƠ ĐỒ ĐI DÂY BÁO CHÁY", 25, 3), Chu("CHI TIẾT A", 36, 20, 0.5) }; // tên tờ cao 0,8 m, tên chi tiết 0,5 m
+            k.Chu("tờ sơ đồ đi dây có chi tiết nhỏ ở cột phải: vẫn đếm và nhắc", Loc(mot, chu, a1) + Nghi(mot, chu, a1), "SƠ ĐỒ ĐI DÂY BÁO CHÁY");
+            chu = new List<ChuKl> { Chu("SƠ ĐỒ ĐI DÂY BÁO CHÁY", 25, 3), Chu("GHI CHÚ", 36, 20) };
+            k.Chu("tờ sơ đồ đi dây có ghi chú chữ to bằng tên tờ: vẫn đếm và nhắc", Loc(mot, chu, a1) + Nghi(mot, chu, a1), "SƠ ĐỒ ĐI DÂY BÁO CHÁY");
+            chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT", 30, 3), Chu("SƠ ĐỒ ĐI DÂY", 10, 5, 0.5) };
+            k.Chu("tờ chi tiết có một hình nhỏ tên SƠ ĐỒ ĐI DÂY: vẫn là tờ chi tiết", Loc(mot, chu, a1), "a:CHI TIẾT LẮP ĐẶT");
+            chu = new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu("SƠ ĐỒ ĐI DÂY", 10, 5) };
+            k.Chu("tờ có tên mặt bằng: không nhắc", Nghi(mot, chu, a1), "");
+
+            // ----- sơ đồ trục đứng: tên tầng xếp theo chiều cao cả tờ, chỉ tầng dưới nằm ở chỗ tên tờ (dải dưới 0,25 × 29,7 = 7,4 m) -----
+            k.Chu("sơ đồ 4 tầng, tên tầng ở y = 5 11 17 23", Loai("SƠ ĐỒ NGUYÊN LÝ", Chu("TẦNG 1", 3, 5), Chu("TẦNG 2", 3, 11), Chu("TẦNG 3", 3, 17), Chu("TẦNG 4", 3, 23)), "KhongDem");
+            k.Chu("sơ đồ có LẦU, MÁI", Loai("SƠ ĐỒ NGUYÊN LÝ", Chu("TRỆT", 3, 5), Chu("LẦU 1", 3, 11), Chu("LẦU 2", 3, 17), Chu("MÁI", 3, 23)), "KhongDem");
+            k.Chu("sơ đồ 4 tầng, chữ tầng 0,5 m to hơn tên tờ 0,4 m", KlTo.Tim(mot, new List<ChuKl> { Chu("SO DO NGUYEN LY HE THONG BAO CHAY", 30, 1.7, 0.4), Chu("TANG 1", 3, 6, 0.5), Chu("TANG 2", 3, 12, 0.5), Chu("TANG 3", 3, 18, 0.5), Chu("TANG MAI", 3, 24, 0.5) })[0].Loai.ToString(), "KhongDem");
+            k.Chu("bốn mặt bằng nhỏ xếp 2 × 2, mỗi hàng hai tên tầng: chỉ hai hàng, không phải trục đứng", Loai("SƠ ĐỒ NGUYÊN LÝ", Chu("TẦNG 1", 5, 6), Chu("TẦNG 2", 18, 6), Chu("TẦNG 3", 5, 18), Chu("TẦNG 4", 18, 18)), "KhongRo");
+            k.Chu("nhãn thiết bị có chữ TẦNG không phải tên tầng", Loai("SƠ ĐỒ NGUYÊN LÝ", Chu("TẦNG 1", 3, 5), Chu("QUẠT TẦNG 2", 15, 12), Chu("TỦ TẦNG 3", 15, 20)), "KhongRo");
+
+            // ----- phòng có câu ghi chú, ký hiệu phòng: không phải bảng -----
+            phong = new List<double[]> { A3(0), new[] { 20.0, 22, 26, 26 } }; ChuKl mb = Chu("MẶT BẰNG TẦNG 1", 10, 5); DiemKl[] bao = { Tb("1A", 22, 24), Tb("1B", 24, 24) };
+            k.Chu("phòng có câu ghi chú ở trên, hai đầu báo có chữ S trong ký hiệu", Loc(phong, new List<ChuKl> { mb, Chu("GHI CHÚ: TRẦN GIẢ", 23, 26.3, 0.2), Chu("S", 22, 24, 0.2, "1A"), Chu("S", 24, 24, 0.2, "1B") }, bao), "");
+            k.Chu("tiêu đề GHI CHÚ, dưới nó chỉ có chữ của hai ký hiệu", Loc(phong, new List<ChuKl> { mb, Chu("GHI CHÚ", 23, 26.3, 0.4), Chu("S", 22, 24, 0.2, "2F"), Chu("S", 24, 24, 0.2, "2F") }, Tb("2F#1", 22, 24), Tb("2F#2", 24, 24)), "");
+            foreach (string s in new[] { "GHI CHÚ: TRẦN GIẢ", "KÝ HIỆU CỬA: D1", "KÝ HIỆU PHÒNG P.101", "DANH MỤC HÀNG HOÁ" })
+            {
+                // tên phòng, diện tích thẳng mép trái x = 22 (tâm = 22 + nửa bề rộng 0,6 × 0,25 × số chữ / 2): mới hai dòng, chưa phải bảng
+                chu = new List<ChuKl> { mb, Chu(s, 23, 25.5, 0.2), Chu("PHÒNG HỌP", 22.675, 24.6, 0.25), Chu("S=24M2", 22.45, 23, 0.25) };
+                k.Chu("phòng có tên, diện tích và chữ " + s, Loc(phong, chu, bao), "");
+                k.Chu("phòng có tên, diện tích và chữ " + s + ": có nhắc", Nghi(phong, chu, bao), s);
+            }
+            chu = new List<ChuKl> { mb, Chu("GHI CHÚ: ĐẦU BÁO KHÓI", 23, 25.5, 0.2), Chu("DÒNG MỘT", 22.6, 24.6, 0.2), Chu("DÒNG THỨ HAI", 22.84, 24, 0.2), Chu("DÒNG BA", 22.54, 23.4, 0.2) }; // mép trái 22,12
+            k.Chu("câu ghi chú có ba dòng chữ thẳng mép trái ở dưới: là bảng", Loc(phong, chu, bao), "1A:GHI CHÚ: ĐẦU BÁO KHÓI 1B:GHI CHÚ: ĐẦU BÁO KHÓI");
+            chu = new List<ChuKl> { mb, Chu("BẢNG KÝ HIỆU", 23, 25.5, 0.3), Chu("ĐẦU BÁO KHÓI", 24, 24.6, 0.2), Chu("NÚT ẤN", 24, 23.4, 0.2) };
+            k.Chu("bảng ký hiệu trong góc mặt bằng, chữ canh giữa: vẫn là bảng", Loc(phong, chu, bao), "1A:BẢNG KÝ HIỆU 1B:BẢNG KÝ HIỆU");
+
+            // ----- tờ mặt bằng: sáu đầu báo nằm trọn trên tên một chi tiết (rộng 0,6 × 0,6 × 28 = 10 m), tờ không còn ký hiệu nào khác -----
+            chu = new List<ChuKl> { Chu("MẶT BẰNG BÁO CHÁY TRẠM BƠM", 34, 2, 0.5), Chu("CHI TIẾT LẮP ĐẶT ĐẦU BÁO KHÓI", 14, 4, 0.6) };
+            DiemKl[] sau = { Tb("a", 9, 10), Tb("b", 13, 10), Tb("c", 17, 10), Tb("d", 9, 13), Tb("e", 13, 13), Tb("f", 17, 13) };
+            k.Chu("bỏ thì tờ mặt bằng không còn ký hiệu nào: vẫn đếm", Loc(mot, chu, sau), "");
+            k.Chu("bỏ thì tờ mặt bằng không còn ký hiệu nào: có nhắc", Nghi(mot, chu, sau), "CHI TIẾT LẮP ĐẶT ĐẦU BÁO KHÓI");
+
+            // ----- tên MẶT BẰNG ngay trên tờ sơ đồ là của tờ khổ kéo dài 63 × 29,7 m (tỉ lệ 2,1, không nhận là tờ) -----
+            List<double[]> dai = new List<double[]> { A3(0), new[] { 0.0, 34.7, 63, 64.4 } };
+            foreach (string s in new[] { "SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG BÁO CHÁY", "CHI TIẾT LẮP ĐẶT" })
+                k.Chu("tờ " + s + " ngay dưới tờ mặt bằng khổ kéo dài", Loc(dai, new List<ChuKl> { Chu(s, 20, 2.5), Chu("MẶT BẰNG BÁO CHÁY TẦNG 1", 20, 37.5) }, Tb("a", 10, 15), Tb("b", 20, 45)), "a:" + s);
+            nha = new List<ChuKl> { Chu("MẶT BẰNG BÁO CHÁY NHÀ KHO", 90, 5), Chu("SƠ ĐỒ NGUYÊN LÝ TỦ BƠM", 110, 15, 0.4) }; phong = new List<double[]> { new[] { 60.0, 10, 120, 52 } };
+            k.Chu("nét bao nhà có sơ đồ nhỏ ở góc, tên mặt bằng ghi dưới nét: vẫn đếm và nhắc", Loc(phong, nha, Tb("a", 70, 30)) + Nghi(phong, nha, Tb("a", 70, 30)), "SƠ ĐỒ NGUYÊN LÝ TỦ BƠM");
+
+            // ----- block mặt bằng 5F có chi tiết trùng tên với tờ chi tiết bên ngoài mà nó đè lên -----
+            chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT", 30, 3), Chu("MẶT BẰNG TẦNG TRỆT", 60, 12, 0.8, "5F"), Chu("CHI TIẾT LẮP ĐẶT", 90, 12, 0.8, "5F") };
+            k.Chu("chi tiết trong block trùng tên với tờ bên ngoài", Loc(mot, chu, Tb("5F#1", 25, 20), Tb("5F#2", 60, 20), Tb("a", 10, 20)), "a:CHI TIẾT LẮP ĐẶT");
         }
     }
 }

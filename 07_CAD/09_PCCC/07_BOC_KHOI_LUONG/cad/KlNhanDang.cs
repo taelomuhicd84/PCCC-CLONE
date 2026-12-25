@@ -13,7 +13,7 @@ namespace TKPCCC.KhoiLuong
 {
     public class NhanDangKl
     {
-        class LuatLop { public string Loai, Ma, GhiChu; public bool Tam; public Regex Re; } // Tam: tên chỉ nói hệ, mã là tạm lấy
+        class LuatLop { public string Loai, Ma, GhiChu, ViSao; public bool Tam; public Regex Re, Tru; } // Tam: tên chỉ nói hệ, mã là tạm lấy. Tru: tên khớp luật nhưng là thứ khác, ViSao nói là gì
         class TuBlock { public string[] Ma; public string GhiChu; public bool Chac; public int So; public HashSet<string> Chu; }
 
         readonly BoDuLieu d;
@@ -33,7 +33,10 @@ namespace TKPCCC.KhoiLuong
             d = dl;
             Dictionary<string, object> n = dl.NhanDang;
             foreach (Dictionary<string, object> o in Ds(n, "lop").OfType<Dictionary<string, object>>())
-                lop.Add(new LuatLop { Loai = Chu(o, "loai"), Ma = Chu(o, "ma"), GhiChu = Chu(o, "ghi_chu"), Tam = Chu(o, "tam") == "True", Re = Re(Chu(o, "re")) });
+            {
+                Dictionary<string, object> t = Tu(Tu(n, "tru"), Chu(o, "tru"));
+                lop.Add(new LuatLop { Loai = Chu(o, "loai"), Ma = Chu(o, "ma"), GhiChu = Chu(o, "ghi_chu"), Tam = Chu(o, "tam") == "True", Re = Re(Chu(o, "re")), Tru = t.Count == 0 ? null : Re(Chu(t, "re")), ViSao = Chu(t, "vi_sao") });
+            }
             foreach (Dictionary<string, object> o in Ds(n, "kieu_net").OfType<Dictionary<string, object>>())
                 kieuNet.Add(new KeyValuePair<string, string>(Tron(Chu(o, "net")), Chu(o, "ma")));
             foreach (string[] c in Ds(n, "ten_thiet_bi").Select(Mang)) tenTb.Add(new KeyValuePair<string, Regex>(c[0], Re(c[1])));
@@ -61,12 +64,25 @@ namespace TKPCCC.KhoiLuong
         /// "X-01$0$$.2.7DN40", "X|$.2.7DN40" ⇒ "$.2.7DN40"
         static string BoTienTo(string ten) { return RE_XREF.Replace((ten ?? "").Normalize(NormalizationForm.FormC), ""); }
 
-        /// Hai cách đọc, chữ hoa không dấu: Unicode, rồi mã VNI. Giống NhanDang.HoaVni nhưng tách rời để "^" và "$" trong luật đúng cho từng cách.
+        // TCVN3 (font .VnTime): chữ cái của mã A1..FE, "." = mã không dùng
+        const string TCVN3 = "AAEOOUDAAEOOUD......AAAAA.AAAA.......AAAAAAE.EEEEEEEEEII...IIIO.OOOOOOOOOOOOOOU.UUUUUUUUUYYYYY";
+        // ký tự chỉ TCVN3 mới dùng cạnh chữ cái, hoặc "èng" (ỐNG)
+        static readonly Regex RE_TCVN3 = new Regex("(?i:[a-z])[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE]|[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE](?i:[a-z])|\\b\u00E8ng\\b");
+        // số lưu lượng, vận tốc, cao độ, chiều dài ghi kèm cỡ ống: "12000 m3/h", "8 m/s", "H+2800", "L=1200"; số có "x" theo sau là cỡ thép hình
+        internal static readonly Regex RE_THONG_SO = new Regex(@"[\d.,]*\s*(?:M[3³]\s*/\s*(?:H|S|GIO)|[LM]\s*/\s*S)\b|\b[HLQV]\s*(?:[=:]\s*[+\-]?|[+\-])\s*(?![\d.,]*\s*[X×*])[\d.,]+"), RE_MAY = new Regex(@"KW\b|\b(QUAT|FAN)\b");
+
+        /// Các cách đọc, chữ hoa không dấu: Unicode, rồi mã VNI, rồi TCVN3 (chỉ khi tên có ký tự riêng của nó). Giống NhanDang.HoaVni nhưng tách rời để "^" và "$" trong luật đúng cho từng cách.
         /// KHỐI (khối nhà, khối lượng) bỏ dấu ra trùng KHÓI nên đổi trước.
         internal static string[] DocHai(string s)
         {
-            string t = RE_TRANG.Replace((s ?? "").Normalize(NormalizationForm.FormC).ToUpperInvariant(), " ").Trim().Replace("KHỐI", "KHOOI").Replace("KHOÁI", "KHOOI");
+            string goc = (s ?? "").Normalize(NormalizationForm.FormC), t = RE_TRANG.Replace(goc.ToUpperInvariant(), " ").Trim().Replace("KHỐI", "KHOOI").Replace("KHOÁI", "KHOOI");
             string a = ChuVn.BoDau(t), b = ChuVn.BoDau(TKPCCC.TinhToan.ThuyLuc.NhanDang.RE_VNI.Replace(t, "").Replace('Ñ', 'D').Replace('Ö', 'U'));
+            if (RE_TCVN3.IsMatch(goc) && goc.All(c => c <= '\u00FF'))
+            {
+                char[] g = goc.Replace("kh\u00E8i", "KHOOI").ToCharArray();
+                for (int i = 0; i < g.Length; i++) if (g[i] >= '\u00A1' && g[i] <= '\u00FE' && TCVN3[g[i] - '\u00A1'] != '.') g[i] = TCVN3[g[i] - '\u00A1'];
+                return new[] { a, b, ChuVn.BoDau(RE_TRANG.Replace(new string(g).ToUpperInvariant(), " ").Trim()) };
+            }
             return a == b ? new[] { a } : new[] { a, b };
         }
         static string Tron(string s) { return DocHai(s)[0]; }
@@ -105,12 +121,13 @@ namespace TKPCCC.KhoiLuong
 
         GoiY LopTheoLuat(string ten, bool boMau)
         {
-            string[] doc = DocHai(ten);
+            string[] doc = DocHai(ten); string moiCach = string.Join("|", doc), viSao = "";
             foreach (LuatLop l in lop)
                 foreach (string s in doc)
                 {
                     Match m = l.Re.Match(s);
                     if (!m.Success) continue;
+                    if (l.Tru != null && l.Tru.IsMatch(moiCach)) { if (viSao == "") viSao = l.ViSao; break; } // xét trên mọi cách đọc: tên gõ VNI, TCVN3 chỉ lộ chữ loại trừ ở một cách
                     string noi = "tên layer: " + l.GhiChu;
                     if (l.Tam) return Goi(l.Ma, GoiY.NGUONG, l.Loai, l.GhiChu);
                     if (l.Ma == "") return Goi("", boMau ? 1 : 0.9, l.Loai, noi);
@@ -126,12 +143,12 @@ namespace TKPCCC.KhoiLuong
                     // còn chữ khác sau tên mẫu ("FA-SMOKE DETECTOR - AD") thì có thể là layer ký hiệu
                     return Goi(l.Ma, boMau ? 1 : m.Index + m.Length == s.Length ? 0.85 : 0.7, l.Loai, noi);
                 }
-            return Goi("", 0, "", "");
+            return Goi("", 0, "", viSao);
         }
 
         static string HeOngGio(string s)
         {
-            return Regex.IsMatch(s, @"TANG AP|TAO AP|\bPAD\b") ? "ONG_GIO_TA" : Regex.IsMatch(s, @"EXH|THAI|HUT|\bS?EAD?\b|\bM-EA\b") ? "ONG_GIO_HK"
+            return Regex.IsMatch(s, @"TANG AP(?![ .\-]*MAI)|TAO AP|\bPAD\b") ? "ONG_GIO_TA" : Regex.IsMatch(s, @"EXH|THAI|HUT|\bS?EAD?\b|\bM-EA\b") ? "ONG_GIO_HK"
                 : Regex.IsMatch(s, @"SUPPLY|TUOI|FRESH|GIO CAP|\b(SA|OA|PA|SAD|OAD|FAD)\b") ? "ONG_GIO_BK" : "";
         }
 
@@ -299,7 +316,7 @@ namespace TKPCCC.KhoiLuong
             rong = cao = 0; ei = "";
             string[] doc = DocHai(chu);
             Match m = reGio.Match(doc[0]);
-            if (!m.Success || doc.Any(reKhongGio.IsMatch)) return false;
+            if (!m.Success || doc.Any(s => reKhongGio.IsMatch(RE_MAY.IsMatch(s) ? s : RE_THONG_SO.Replace(s, " ")))) return false; // nhãn quạt ghi cỡ kèm lưu lượng thì không phải ống
             rong = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture); cao = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
             Match e = Regex.Match(doc[0], @"\bEI[ \-]?(\d{2,3})\b");
             if (e.Success) ei = "EI" + e.Groups[1].Value;

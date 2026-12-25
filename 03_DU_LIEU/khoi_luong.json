@@ -429,14 +429,15 @@
   "nhan_dang": {
     "lop": [
       {"loai": "linh_tinh", "ma": "", "re": "^DN250$", "ghi_chu": "trong hồ sơ người dùng DN250 là layer linh tinh (tủ, đèn, sơ đồ), không phải ống DN250"},
-      {"loai": "ong", "ma": "ONG_DN{n}", "re": "^(?!.*\\b(?:TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|K[YI] ?HIEU|NOTES?|ANNO\\w*|HATCH|LEADER|TEN|TITLE|SYMB\\w*|SUPPOR\\w*|LUON|GIO|THOA?T NUOC|NUOC THAI|NUOC MUA|BE TONG|SINH HOAT)\\b).*\\b(?:ONG|PIPES?|PIPING)\\b.*?(?:DN|\\bD|\\bPHI)[ .\\-]?(\\d{2,3})(?![0-9])", "ghi_chu": "tên ghi rõ ống kèm cỡ: là ống dù tên còn có chữ trục, tường, đầu phun"},
+      {"loai": "ong", "ma": "ONG_DN{n}", "tru": "ong", "re": "^.*\\b(?:ONG|PIPES?|PIPING)\\b.*?(?:DN|\\bD|\\bPHI)[ .\\-]?(\\d{2,3})(?![0-9])", "ghi_chu": "tên ghi rõ ống kèm cỡ: là ống dù tên còn có chữ trục, tường, đầu phun"},
       {"loai": "day", "ma": "ONG_LUON_D16", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?16(?![0-9])", "ghi_chu": "ống luồn dây"},
       {"loai": "day", "ma": "ONG_LUON_D20", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?20(?![0-9])", "ghi_chu": "ống luồn dây"},
       {"loai": "day", "ma": "ONG_LUON_D25", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?25(?![0-9])", "ghi_chu": "ống luồn dây"},
       {"loai": "day", "ma": "ONG_LUON_D32", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?32(?![0-9])", "ghi_chu": "ống luồn dây"},
       {"loai": "thiet_bi", "ma": "", "re": "EQUIP|EQMT|EQMNT|\\bEQ\\b|THIET ?BI|VALVE|DAU PHUN|SPKLER HEAD|\\$\\.1\\.SMOKE|\\$\\.1\\.1 NET LIEN|\\$\\.2\\.10 SPRINKLER|RESISTOR|\\bFA-ALARM\\b|EMERGENCY|EXIT EQUIP", "ghi_chu": "layer ký hiệu thiết bị: không cộng chiều dài"},
-      {"loai": "bo", "ma": "", "re": "\\$\\.4\\.|\\b(TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|KY ?HIEU|KI ?HIEU|NOTES?|ANNO\\w*|HATCH|HACTH|KHUNG|TRUC|GRID\\w*|TITLE|TEN|LEADER|SUPPOR\\w*|SYMB\\w*|DEFPOINTS|WALL|TUONG|DOOR|CUA|COT|COL\\w*|BEAM|DAM|DETAIL|CENTER LINE)\\b", "ghi_chu": "chữ, kích thước, nền; không gợi ý theo tên, nhưng VẪN xét nếu nét chạm thiết bị hoặc nằm cạnh chữ DN"},
-      {"loai": "ong", "ma": "ONG_DN{n}", "re": "^(?!.*\\b(?:LUON|GIO|THOA?T NUOC|NUOC THAI|NUOC MUA|BE TONG|SINH HOAT)\\b).*?(?:(?<![A-Z])DN[ .\\-]?|(?:ONG|PIPE|SPR|SPRINKLER|CHUA CHAY|FP|FF|CC)\\b.*\\b(?:D|PHI)[ .\\-]?)(\\d{2,3})(?![0-9])", "ghi_chu": "cỡ nằm trong tên layer"},
+      {"loai": "bo", "ma": "", "re": "\\$\\.4\\.|\\b(TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|KY ?HIEU|KI ?HIEU|NOTES?|ANNO\\w*|HATCH|HACTH|KHUNG|GRID\\w*|TITLE|TEN|LEADER|SUPPOR\\w*|SYMB\\w*|DEFPOINTS|DOOR|CUA|COT|COL(?!D\\b)\\w*|BEAM|DAM|DETAIL|CENTER LINE)\\b", "ghi_chu": "chữ, kích thước, nền; không gợi ý theo tên, nhưng VẪN xét nếu nét chạm thiết bị hoặc nằm cạnh chữ DN"},
+      {"loai": "bo", "ma": "", "tru": "tuong_truc", "re": "\\b(TRUC|WALL|TUONG)\\b", "ghi_chu": "tường, lưới trục; họng nước vách tường, trục đứng chữa cháy thì là ống"},
+      {"loai": "ong", "ma": "ONG_DN{n}", "tru": "ong", "re": "^.*?(?:(?<![A-Z])DN[ .\\-]?|(?:ONG|PIPE|SPR|SPRINKLER|CHUA CHAY|FP|FF|CC)\\b.*\\b(?:D|PHI)[ .\\-]?)(\\d{2,3})(?![0-9])", "ghi_chu": "cỡ nằm trong tên layer"},
       {"loai": "day", "ma": "DAY_BC_10_FR", "re": "\\bFA-FR-SMOKE\\b", "ghi_chu": "mẫu người dùng: dây tín hiệu chống cháy"},
       {"loai": "day", "ma": "DAY_BC_10", "re": "\\bFA-SMOKE\\b", "ghi_chu": "mẫu người dùng: dây tín hiệu thường"},
       {"loai": "day", "ma": "DAY_NGUON_15_FR", "re": "\\bFA-FR-BELL\\b", "ghi_chu": "mẫu người dùng: dây nguồn chuông, đèn chống cháy"},
@@ -447,12 +448,19 @@
       {"loai": "ong", "ma": "KHI_DAN", "re": "HFC|FM ?200|NOVEC|\\bCO2\\b|KHI CHUA CHAY", "ghi_chu": "ống khí"},
       {"loai": "ong", "ma": "ONG_DN?", "re": "\\bFOAM\\b|\\bBOT\\b", "ghi_chu": "ống bọt"},
       {"loai": "ong_gio", "ma": "", "re": "GRILL|DIFFUSER|LOUVER|LOUVRE|MIENG GIO", "ghi_chu": "miệng gió: đếm cái, không cộng dài"},
-      {"loai": "ong_gio", "ma": "ONG_GIO_?", "re": "(?<!\\bPRO|\\bCON|\\bRE|\\bVIA|\\bIN)DUCT|ONG GIO|\\bONG-?GIO|^(?!.*\\b(?:THANG|BUONG|TUONG|VACH|STAIRS?|WALLS?)\\b).*\\b(GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b", "ghi_chu": "ống gió; hệ hút / cấp đọc ở tên: EXHAUST, EA, THAI, HUT = hút; SUPPLY, SA, TUOI, FRESH, OA, PA, TANG AP = cấp"},
+      {"loai": "ong_gio", "ma": "ONG_GIO_?", "re": "(?<!\\bPRO|\\bCON|\\bRE|\\bVIA|\\bIN)DUCT|ONG GIO|\\bONG-?GIO", "ghi_chu": "ống gió; hệ hút / cấp đọc ở tên: EXHAUST, EA, THAI, HUT = hút; SUPPLY, SA, TUOI, FRESH, OA, PA, TANG AP = cấp"},
+      {"loai": "ong_gio", "ma": "ONG_GIO_?", "tru": "thang_tuong", "re": "\\b(?:GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP(?![ .\\-]*MAI)|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b", "ghi_chu": "tên chỉ nói hệ gió, không ghi ống: nét hai mép chỉ đếm khi layer có chữ cỡ ống"},
       {"loai": "day", "ma": "DAY_BC_10", "tam": true, "re": "^([0-9.]+ ?|PC ?- ?|TH )?(DAY |TUYEN |HE THONG |HT )?(BAO ?CHAY|FIRE ?ALARM)$|^(\\w+ - )?DAY (BC|TIN HIEU)$", "ghi_chu": "tên layer là dây báo cháy, không ghi loại, tạm lấy dây tín hiệu 2x1,0"},
       {"loai": "day", "ma": "DAY_DEN_15", "tam": true, "re": "^(\\w+ - )?DAY (DC|EXIT|(DEN )?SU CO)$", "ghi_chu": "tên layer là dây đèn, không ghi loại, tạm lấy dây nguồn đèn 2x1,5"},
       {"loai": "day", "ma": "DAY_?", "re": "FA-WIRE|\\bDAY\\b|TIN HIEU|F-CABLE|\\bCAP\\b(?! NUOC)|CABLE|\\bWIRE\\b|FIRE ?ALARM|BAO ?CHAY|\\bFA-(?:DEVICE|MULTI|FR|BELL)", "ghi_chu": "dây, cáp; loại lấy từ kiểu nét hoặc chữ cạnh"},
-      {"loai": "ong", "ma": "ONG_DN?", "re": "^FIRE$|FF-PIPE|FIRE PIPE|F-PIPE|\\bFP\\b|SPRINK|\\bSPR\\b|SPR CAR|CHUA ?CHAY|CUU HOA|HY?D?RANT|FF-DRAIN|TUYEN CHINH|ONG (CHINH|NHANH|PCCC)|\\bPCCC|\\bFF\\b", "ghi_chu": "ống nước chữa cháy, cỡ lấy từ chữ DN cạnh ống"}
+      {"loai": "ong", "ma": "ONG_DN?", "tru": "xe_be", "re": "^FIRE$|FF-PIPE|FIRE PIPE|F-PIPE|\\bFP\\b|SPRINK|\\bSPR\\b|SPR CAR|CHUA ?CHAY|HONG NUOC VACH TUONG|\\bONG\\b.*\\bHONG NUOC\\b|CUU HOA|HY?D?RANT|FF-DRAIN|TUYEN CHINH|ONG (CHINH|NHANH|PCCC)|\\bPCCC|\\bFF\\b", "ghi_chu": "ống nước chữa cháy, cỡ lấy từ chữ DN cạnh ống"}
     ],
+    "tru": {
+      "ong": {"re": "\\b(?:TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|K[YI] ?HIEU|NOTES?|ANNO\\w*|HATCH|LEADER|TEN|TITLE|SYMB\\w*|SUPPOR\\w*|DETAIL|CENTER ?LINE|LUON|GIO|HUT KHOI|THAI KHOI|TAO AP|(?<!BOM )TANG AP(?![ .\\-]*MAI)|THOAT NUOC|NUOC THAI|NUOC MUA|BE TONG|COT (?:ONG|THEP))\\b|^(?!.*(?:CHUA ?CHAY|CUU ?HOA|PC ?CC|SPR?INK|\\bSP[RK]|HY?D?RANT|\\bFIRE|DRENCHER|FOAM|\\b(?:CC|HONG|TRU|FF|FP)\\b)).*\\b(?:THOAT(?! (?:NAN|HIEM))|THONG HOI|NUOC NGUNG|NUOC LANH|NUOC NONG|CAP NUOC|SINH HOAT|GIAI NHIET|HOI NONG|KHI NEN|U?PVC|PPR|GAS|ONG DONG|ONG THAI|(?:HUT|THAI) (?:MUI|WC|BEP)|WASTE|SOIL|DRAIN\\w*|VENT|RAIN|HOT (?:WATER|PIPE)|COLD|CHILLED|CHILLER|CONDENSATE|DOMESTIC|WATER SUPPLY|COL(?:UMN)?S? PIPE)\\b", "vi_sao": "tên nói là ống luồn, ống gió, ống cấp thoát nước, điều hoà hoặc cột, chi tiết"},
+      "tuong_truc": {"re": "\\b(?:ONG|PIPES?|PIPING)\\b[^|]*(?:CHUA ?CHAY|CUU ?HOA|PC ?CC)|(?:CHUA ?CHAY|CUU ?HOA|PC ?CC)[^|]*\\b(?:ONG|PIPES?|PIPING|VACH TUONG|TRUC DUNG)\\b|\\bTRUC (?:(?:DUNG|CAP|CHINH|ONG)\\b[^|]*(?:CHUA ?CHAY|CUU ?HOA|PC ?CC)|CHUA ?CHAY|CUU ?HOA)|HY?D?RANT|\\bHONG NUOC VACH TUONG|\\bONG\\b[^|]*\\bHONG NUOC\\b"},
+      "xe_be": {"re": "^(?!.*\\b(?:ONG|PIPES?|PIPING|TUYEN|TRUC|CAP NUOC|TIEP NUOC)\\b).*\\b(?:XE|DUONG GIAO THONG|BAI DO|LOI VAO|BE|TRAM|PHONG(?! CHAY)|BOM|THANG|TU(?! DONG)|BINH|KHU VUC|VUNG|BAN KINH)\\b[^|]*(?:CHUA ?CHAY|CUU ?HOA|PC ?CC)", "vi_sao": "tên nói là đường xe, bể, trạm bơm, tủ, bình, khu vực chữa cháy"},
+      "thang_tuong": {"re": "(?:^|\\|)(?:(?!\\b(?:ONG|GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b)[^|])*\\b(?:THANG|BUONG|TUONG|VACH|WALLS?)\\b[^|]*\\b(?:GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b", "vi_sao": "tên nói là buồng thang, tường, vách của hệ gió"}
+    },
     "kieu_net": [
       {"net": "TÍN_HIỆU", "ma": "DAY_BC_10_FR"},
       {"net": "NGUỒN", "ma": "DAY_NGUON_15_FR"},

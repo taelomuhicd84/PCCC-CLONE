@@ -9,17 +9,21 @@ namespace TKPCCC.KhoiLuong
 {
     public static class KlTo
     {
-        const int MAT_BANG = 1, SO_DO = 2, HINH = 3, PHU = 4, CAU = 5;
+        const int MAT_BANG = 1, SO_DO = 2, HINH = 3, PHU = 4, CAU = 5, SO_DO_LA = 6; // SO_DO_LA: tên có chữ SƠ ĐỒ nhưng có thể vẽ trên mặt bằng: luôn đếm, luôn nhắc
         class TieuDe { public ChuKl C; public int K; public double Cao; }
+        class ToCua : ToKl { public ChuKl C; } // C: chính dòng chữ làm tên
 
         static readonly Regex RE_MAT_BANG = new Regex(@"\bMAT BANG\b|^\W*MB\b|\b(FLOOR|CEILING|ROOF|SITE|GROUND|BASEMENT|KEY)\b.*\bPLAN\b|\bLAYOUT\b");
         const string DAU = @"^\W*(HINH \d+\W*|\d+\W+)?(BAN VE )?((DIEU CHINH|CAI TAO|BO SUNG|LAP MOI|HOAN CONG) )*";
         // "SƠ ĐỒ" trơn chưa đủ: sơ đồ bố trí, đi dây, tuyến ống, phân vùng, tổng thể vẽ trên mặt bằng
-        static readonly Regex RE_SO_DO = new Regex(DAU + @"(SO DO (NGUYEN L|KHONG GIAN|DON TUYEN|TRUC\b|KHOI\b|CAP (DIEN|NUOC|NGUON)|DAU (NOI|DAY|TU)\b|LIEN DONG|DIEU KHIEN|MACH\b|NUT\b|QUY TRINH|THUY LUC|HE THONG(?!.*\b(TANG|LAU)\b))|NGUYEN L[YI] (?!HOAT DONG)|.*\b(ISOMETRIC|SCHEMATIC|RISER DIAGRAM|SINGLE LINE)\b)"),
+        static readonly Regex RE_SO_DO = new Regex(DAU + @"(SO DO (NGUYEN L|KHONG GIAN|DON TUYEN|TRUC\b|(ONG |THANG )?DUNG\b|KHO?OI\b(?! (NHA|[A-Z]?\d+|[A-Z])\b)|CONG NGHE|CAP (DIEN|NUOC|NGUON)|DAU (NOI|DAY|TU)\b|LIEN DONG|DIEU KHIEN|MACH\b|NUT\b|QUY TRINH|THUY LUC|(HE THONG|KET NOI|LAP DAT TU (TRUNG TAM|BAO CHAY|DIEN|DIEU KHIEN|BOM)\b)(?!.*\b(TANG|LAU)\b)|(BAO|CHUA) CHAY\b(?!.*\b(TANG|LAU|HAM|TRET|MAI|NHA|KHO|KHOOI|KHU|XUONG|PHONG)\b))|NGUYEN L[YI] (?!HOAT DONG)|.*\b(ISOMETRIC|SCHEMATIC|RISER DIAGRAM|SINGLE LINE)\b)"),
             RE_HINH = new Regex(DAU + @"(CAC )?(CHI TIET|MAT CAT|MAT DUNG|HINH CAT|(TYPICAL |CROSS )?(DETAILS?|SECTIONS?))\b"),
             // "KÍ HIỆU.BV" là ô số hiệu của khung tên, không phải tên tờ
             RE_PHU = new Regex(DAU + @"((BANG )?(K[YI] ?HIEU(?!\W*(BV|BAN VE)\b)|GHI CHU|CHU THICH|CHU GIAI|THUYET MINH|DANH MUC|LEGENDS?|SYMBOLS?|GENERAL NOTES?)\b|(BANG )?TINH TOAN (THUY LUC|NGUON DIEN|AC ?QUY))"),
             RE_CAU = new Regex(@"^[^:=]*[:=]\W*\w"), // "GHI CHÚ: TRẦN GIẢ" là một câu, đặt tên cho bảng thì được, cho cả tờ thì không
+            RE_BANG = new Regex(@"\bBANG (K|TINH)"),
+            RE_SO_DO_LA = new Regex(@"\bSO DO\b(?! (CHI DAN|THOAT|VI TRI)\b)"), // ba loại này là biển treo tường, hình chỉ vị trí ở khung tên
+            RE_TEN_TANG = new Regex(@"^\W*((TANG|LAU) (?<ten>\d+|HAM ?\d*|TRET|LUNG|MAI|KY THUAT|AP MAI|TUM|DIEN HINH|THUONG)|(?<ten>MAI|TRET|HAM \d+|SAN THUONG))\b"),
             RE_HE = new Regex(@"^\W*(HE THONG|BO TRI|BAO CHAY|CHUA CHAY|HUT KHOI|TANG AP|CHIEU SANG)\b"),
             RE_TANG = new Regex(@"\b(TANG|LAU) (\d+|HAM ?\d*|TRET|LUNG|MAI|KY THUAT|AP MAI|TUM|DIEN HINH)\b|\bSAN THUONG\b|\bTRET\b|\b(\d+(ST|ND|RD|TH)|GROUND|BASEMENT|ROOF) FLOOR\b"),
             RE_NHA = new Regex(@"\b(KHO|NHA|KHOI|KHOOI|BLOCK|KHU|THAP|TOA|XUONG) ([A-Z]?\d+|[A-Z])\b");
@@ -30,7 +34,7 @@ namespace TKPCCC.KhoiLuong
         {
             if (chu.Length > 100) return 0;
             string[] s = Doc(chu);
-            return s.Any(RE_MAT_BANG.IsMatch) ? MAT_BANG : s.Any(RE_SO_DO.IsMatch) ? SO_DO : s.Any(RE_HINH.IsMatch) ? HINH : s.Any(RE_PHU.IsMatch) ? s.Any(RE_CAU.IsMatch) ? CAU : PHU : 0;
+            return s.Any(RE_MAT_BANG.IsMatch) ? MAT_BANG : s.Any(RE_SO_DO.IsMatch) ? SO_DO : s.Any(RE_HINH.IsMatch) ? HINH : s.Any(RE_PHU.IsMatch) ? s.Any(RE_CAU.IsMatch) ? CAU : PHU : s.Any(RE_SO_DO_LA.IsMatch) ? SO_DO_LA : 0;
         }
         public static bool LaMatBang(string chu) { return Kieu(chu) == MAT_BANG; }
         /// Tầng, nhà ghi trong tên mặt bằng: "MẶT BẰNG BÁO CHÁY KHO K1 TẦNG 2" ⇒ "TANG 2 KHO K1". "" = không ghi.
@@ -41,7 +45,7 @@ namespace TKPCCC.KhoiLuong
         static bool Trong(double[] k, ChuKl c) { return Trong(k, c.X, c.Y); }
         static bool Chua(double[] to, double[] nho) { return Trong(to, nho[0], nho[1]) && Trong(to, nho[2], nho[3]); }
         static double Dt(double[] k) { return (k[2] - k[0]) * (k[3] - k[1]); }
-        static ToKl To(double[] k, LoaiTo loai, ChuKl ten) { return new ToKl { X0 = k[0], Y0 = k[1], X1 = k[2], Y1 = k[3], Loai = loai, Ten = ten == null ? "" : Gon(ten.Chu) }; }
+        static ToKl To(double[] k, LoaiTo loai, ChuKl ten) { return new ToCua { C = ten, X0 = k[0], Y0 = k[1], X1 = k[2], Y1 = k[3], Loai = loai, Ten = ten == null ? "" : Gon(ten.Chu) }; }
         static double[] Khung(ToKl t) { return new[] { t.X0, t.Y0, t.X1, t.Y1 }; }
         static List<TieuDe> DocTieuDe(IEnumerable<ChuKl> chu) { return chu.Select(c => new TieuDe { C = c, K = Kieu(c.Chu), Cao = KlLoaiTru.Cao(c) }).Where(t => t.K > 0).ToList(); }
 
@@ -64,8 +68,8 @@ namespace TKPCCC.KhoiLuong
                 to.Add(k);
             }
             List<ToKl> kq = to.Select(k => XetTo(k, chu, td.Where(t => Trong(k, t.C)).OrderByDescending(t => t.Cao).ToList())).ToList();
-            // nét bao nhà cũng có khi đúng tỉ lệ khổ giấy: tên MẶT BẰNG ghi ngay trên, dưới nét đó và không thuộc tờ nào
-            foreach (ToKl t in kq.Where(t => t.Loai == LoaiTo.KhongDem && td.Any(x => x.K == MAT_BANG && x.C.X >= t.X0 && x.C.X <= t.X1 && Math.Max(t.Y0 - x.C.Y, x.C.Y - t.Y1) <= 15 && !to.Any(k => Trong(k, x.C))))) t.Loai = LoaiTo.KhongRo;
+            // nét bao nhà cũng có khi đúng tỉ lệ khổ giấy: tên MẶT BẰNG ghi ngay trên, dưới nét đó và không nằm trong khung khác (tờ khổ kéo dài bên cạnh cũng là khung)
+            foreach (ToKl t in kq.Where(t => t.Loai == LoaiTo.KhongDem && td.Any(x => x.K == MAT_BANG && x.C.X >= t.X0 && x.C.X <= t.X1 && Math.Max(t.Y0 - x.C.Y, x.C.Y - t.Y1) <= 15 && !khung.Any(k => Math.Min(k[2] - k[0], k[3] - k[1]) >= 10 && Trong(k, x.C) && !Chua(k, Khung(t)))))) t.Loai = LoaiTo.KhongRo;
             return kq;
         }
 
@@ -75,31 +79,41 @@ namespace TKPCCC.KhoiLuong
             if (ten != null) return To(k, LoaiTo.MatBang, ten.C);
             // chi tiết, ghi chú có cả trên mặt bằng nên phải là tên tờ: ở dải dưới hoặc cột phải của khung
             Func<ChuKl, bool> choTen = c => c.Y <= k[1] + 0.25 * (k[3] - k[1]) || c.X >= k[0] + 0.7 * (k[2] - k[0]);
-            ten = td.FirstOrDefault(t => t.K == SO_DO && choTen(t.C)) ?? td.FirstOrDefault(t => t.K != CAU && choTen(t.C));
-            if (ten == null) return To(k, LoaiTo.KhongRo, null);
+            ten = td.FirstOrDefault(t => t.K == SO_DO && choTen(t.C)) ?? td.FirstOrDefault(t => t.K < CAU && choTen(t.C));
+            if (ten == null) return To(k, LoaiTo.KhongRo, td.Where(t => t.K == SO_DO || t.K == SO_DO_LA).Select(t => t.C).FirstOrDefault());
+            TieuDe la = ten.K == SO_DO ? null : td.FirstOrDefault(t => t.K == SO_DO_LA && choTen(t.C) && t.Cao >= (ten.K == PHU ? 1 : 1.2) * ten.Cao); // to hơn hẳn tên chi tiết thì đó mới là tên tờ
+            if (la != null) return To(k, LoaiTo.KhongRo, la.C);
+            if (ten.K == SO_DO && TrucDung(chu.Where(c => c.Chu.Length <= 60 && Trong(k, c)))) return To(k, LoaiTo.KhongDem, ten.C);
             // chữ to bằng tên tờ ở chỗ tên tờ. Một, hai tên tầng: có thể là mặt bằng ghi tên lạ ("TẦNG 2 - BÁO CHÁY"); sơ đồ, mặt cắt thì ghi tên nhiều tầng. Nhãn thiết bị giữa hình ("QUẠT TẦNG HẦM") không tính
-            List<ChuKl> to = chu.Where(c => c.Chu.Length <= 60 && Trong(k, c) && choTen(c) && KlLoaiTru.Cao(c) >= ten.Cao && Kieu(c.Chu) == 0).ToList();
+            List<ChuKl> to = chu.Where(c => c.Chu.Length <= 60 && Trong(k, c) && choTen(c) && KlLoaiTru.Cao(c) >= ten.Cao && new[] { 0, SO_DO_LA }.Contains(Kieu(c.Chu))).ToList();
             if (to.Any(c => RE_HE.IsMatch(Doc(c.Chu)[0]) && Math.Abs(c.Y - ten.C.Y) > 3 * ten.Cao)) return To(k, LoaiTo.KhongRo, ten.C); // "HỆ THỐNG BÁO CHÁY NHÀ XƯỞNG"
             if (ten.K == PHU && to.Any(c => c.Chu.Count(char.IsLetter) >= 8)) return To(k, LoaiTo.KhongRo, ten.C); // tờ nào cũng có ghi chú, ký hiệu: còn tên khác to hơn thì đó mới là tên tờ
             int tang = to.SelectMany(c => RE_TANG.Matches(Doc(c.Chu)[0]).Cast<Match>().Select(m => m.Value)).Distinct().Count();
             return To(k, tang == 1 || tang == 2 ? LoaiTo.KhongRo : LoaiTo.KhongDem, ten.C);
         }
 
+        /// Sơ đồ trục đứng: từ ba tên tầng khác nhau, ở ba độ cao khác nhau (mấy mặt bằng nhỏ xếp ngang trên một tờ thì tên tầng ngang hàng nhau).
+        static bool TrucDung(IEnumerable<ChuKl> chu)
+        {
+            var tang = chu.Select(c => new { c.Y, Ten = Doc(c.Chu).Select(s => RE_TEN_TANG.Match(s)).Where(m => m.Success).Select(m => m.Groups["ten"].Value.Trim()).FirstOrDefault() }).Where(t => t.Ten != null).OrderBy(t => t.Y).ToList();
+            return tang.Select(t => t.Ten).Distinct().Count() >= 3 && tang.Where((t, i) => i == 0 || t.Y - tang[i - 1].Y > 1).Count() >= 3;
+        }
+
         /// Handle của món (mon: ký hiệu có khung W, H; nét thì W = 0) → tờ hoặc hình không đếm chứa nó.
-        /// nghi (nếu có): nhận thêm các tờ có tên sơ đồ, chi tiết, mặt cắt mà còn nghi nên vẫn đếm.
+        /// nghi (nếu có): nhận thêm các tờ, hình có tên sơ đồ, chi tiết, mặt cắt, ghi chú mà còn nghi nên vẫn đếm.
         public static Dictionary<string, ToKl> Loc(List<double[]> khung, List<ChuKl> chu, List<DiemKl> mon, List<ToKl> nghi = null)
         {
             Dictionary<string, ToKl> kq = new Dictionary<string, ToKl>();
             List<TieuDe> td = DocTieuDe(chu);
             if (td.All(t => t.K == MAT_BANG)) return kq;
-            List<ToKl> to = Tim(khung, chu, td), hinh = to.Where(t => t.Loai == LoaiTo.KhongDem).Concat(Hop(khung, to, td, chu)).ToList();
-            if (nghi != null) nghi.AddRange(to.Where(t => t.Loai == LoaiTo.KhongRo && t.Ten != "" && Kieu(t.Ten) != PHU));
+            List<ToKl> to = Tim(khung, chu, td), hop = Hop(khung, to, td, chu, mon).ToList(), hinh = to.Concat(hop).Where(t => t.Loai == LoaiTo.KhongDem).ToList();
+            if (nghi != null) nghi.AddRange(to.Where(t => t.Loai == LoaiTo.KhongRo && t.Ten != "" && Kieu(t.Ten) != PHU).Concat(hop.Where(t => t.Loai == LoaiTo.KhongRo)));
             // mặt bằng dán thành block, có tên riêng và không nằm trong tờ nào: đè lên tờ chi tiết của người khác thì vẫn là mặt bằng, chỉ bỏ theo tờ, hình nằm ngay trong block đó
-            HashSet<string> roi = new HashSet<string>(td.Where(t => t.K == MAT_BANG && t.C.Khoi != "" && !to.Any(k => Trong(Khung(k), t.C))).Select(t => t.C.Khoi)), cua = new HashSet<string>(td.Where(t => roi.Contains(t.C.Khoi)).Select(t => t.C.Khoi + "|" + Gon(t.C.Chu)));
+            HashSet<string> roi = new HashSet<string>(td.Where(t => t.K == MAT_BANG && t.C.Khoi != "" && !to.Any(k => Trong(Khung(k), t.C))).Select(t => t.C.Khoi));
             foreach (DiemKl m in mon)
             {
                 string b = m.Handle.Split('#')[0];
-                ToKl t = hinh.FirstOrDefault(h => Trong(Khung(h), m.X, m.Y) && (!roi.Contains(b) || cua.Contains(b + "|" + h.Ten)));
+                ToKl t = hinh.FirstOrDefault(h => Trong(Khung(h), m.X, m.Y) && (!roi.Contains(b) || ((ToCua)h).C.Khoi == b));
                 if (t != null) kq[m.Handle] = t;
             }
 
@@ -133,7 +147,8 @@ namespace TKPCCC.KhoiLuong
                 {
                     ToKl o = To(new[] { h.Value.Min(m => m.X), h.Value.Min(m => m.Y), h.Value.Max(m => m.X), h.Value.Max(m => m.Y) }, LoaiTo.KhongDem, h.Key.C);
                     List<DiemKl> le = tb.Where(m => !daCo.Contains(m) && Trong(Khung(o), m.X, m.Y)).ToList(), con = tb.Where(m => !daCo.Contains(m) && !le.Contains(m)).ToList(); // le: van, đồng hồ lẻ nằm giữa các cụm
-                    if (con.Count > 0 && con.Min(m => m.X) <= o.X1 && con.Max(m => m.X) >= o.X0 && con.Min(m => m.Y) <= o.Y1 && con.Max(m => m.Y) >= o.Y0) continue;
+                    if (con.Count == 0) { if (nghi != null) { o.Loai = LoaiTo.KhongRo; nghi.Add(o); } continue; } // bỏ nữa thì tờ mặt bằng không còn ký hiệu nào
+                    if (con.Min(m => m.X) <= o.X1 && con.Max(m => m.X) >= o.X0 && con.Min(m => m.Y) <= o.Y1 && con.Max(m => m.Y) >= o.Y0) continue;
                     foreach (DiemKl m in h.Value.Concat(le)) kq[m.Handle] = o;
                 }
             }
@@ -142,10 +157,18 @@ namespace TKPCCC.KhoiLuong
 
         static double Rong(KeyValuePair<TieuDe, List<DiemKl>> h) { return h.Value.Max(m => m.X) - h.Value.Min(m => m.X); }
 
-        /// Ô chữ nhật vẽ quanh một hình, tên hình ngay dưới ô hoặc trong ô; bảng ký hiệu, ghi chú thì tên ở trên và trong ô phải có từ hai chữ (căn phòng có câu ghi chú ở trên thì không phải). Tên phải rộng từ 25 % ô: khung bao cả nhà có chữ "MẶT CẮT A-A" thì không phải.
-        static IEnumerable<ToKl> Hop(List<double[]> khung, List<ToKl> to, List<TieuDe> td, List<ChuKl> chu)
+        /// Tên bảng trơn ("GHI CHÚ", "BẢNG KÝ HIỆU"): từ hai dòng chữ. "GHI CHÚ: TRẦN GIẢ", "KÝ HIỆU PHÒNG P.101" hay ghi trong phòng, cùng tên phòng và diện tích: phải có ba dòng thẳng mép trái.
+        static bool LaBang(TieuDe t, List<ChuKl> dong)
         {
-            foreach (TieuDe t in td.Where(t => t.K != MAT_BANG))
+            if (t.K == PHU && Doc(t.C.Chu).Any(s => RE_BANG.IsMatch(s) || RE_PHU.IsMatch(s) && !RE_PHU.Replace(s, "").Any(char.IsLetterOrDigit))) return dong.Count >= 2;
+            List<double> trai = dong.Select(x => x.X - x.W / 2).OrderBy(x => x).ToList();
+            return trai.Where((x, i) => i >= 2 && x - trai[i - 2] <= 0.3 * t.Cao).Any();
+        }
+
+        /// Ô chữ nhật vẽ quanh một hình, tên hình ngay dưới ô hoặc trong ô; bảng ký hiệu, ghi chú thì tên ở trên và trong ô phải có các dòng của bảng (LaBang), không thì có thể là căn phòng: trả về KhongRo, vẫn đếm. Tên phải rộng từ 25 % ô: khung bao cả nhà có chữ "MẶT CẮT A-A" thì không phải.
+        static IEnumerable<ToKl> Hop(List<double[]> khung, List<ToKl> to, List<TieuDe> td, List<ChuKl> chu, List<DiemKl> mon)
+        {
+            foreach (TieuDe t in td.Where(t => t.K != MAT_BANG && t.K != SO_DO_LA))
             {
                 ChuKl c = t.C; double x0 = c.X - c.W / 2, x1 = c.X + c.W / 2;
                 double[] o = khung.Where(k =>
@@ -155,8 +178,12 @@ namespace TKPCCC.KhoiLuong
                     bool trong = Trong(k, c), duoi = !trong && c.Y < k[1] && k[1] - c.Y <= c.H / 2 + 3 * t.Cao, tren = !trong && c.Y > k[3] && c.Y - k[3] <= c.H / 2 + 3 * t.Cao;
                     return t.K >= PHU ? tren || trong && c.Y >= k[3] - 0.25 * h - c.H / 2 : trong || duoi;
                 }).OrderBy(Dt).FirstOrDefault();
-                if (o == null || t.K >= PHU && chu.Count(x => x != c && Trong(o, x)) < 2 || td.Any(x => x.K == MAT_BANG && Trong(o, x.C)) || to.Any(a => Chua(o, Khung(a)) || Chua(Khung(a), o) && Dt(o) > 0.25 * Dt(Khung(a)))) continue;
-                yield return To(o, LoaiTo.KhongDem, c);
+                if (o == null || td.Any(x => x.K == MAT_BANG && Trong(o, x.C)) || to.Any(a => Chua(o, Khung(a)) || Chua(Khung(a), o) && Dt(o) > 0.25 * Dt(Khung(a)))) continue;
+                List<ChuKl> dong = t.K < PHU ? null : chu.Where(x => x != c && Trong(o, x)).ToList();
+                if (dong != null && dong.Count < 2) continue;
+                // chữ S, H của ký hiệu đầu báo không phải dòng chữ của bảng
+                bool bang = dong == null || LaBang(t, dong.Where(x => !mon.Any(m => m.W > 0 && (m.Handle == x.Khoi || Math.Abs(x.X - m.X) <= m.W / 2 && Math.Abs(x.Y - m.Y) <= m.H / 2))).ToList());
+                if (bang || !to.Any(a => a.Loai == LoaiTo.KhongDem && Chua(Khung(a), o))) yield return To(o, bang ? LoaiTo.KhongDem : LoaiTo.KhongRo, c);
             }
         }
     }

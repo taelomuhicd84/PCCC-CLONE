@@ -329,5 +329,43 @@ So $k9 'SPR_DAU_DOWN' 12 0 '3 x 4'
 So $k9 'ONG_DN25' 30 0.01 '3 x 10'
 So $k9 'ONG_DN65' 26 0.01 '6 + 20'
 Kiem (@($k9.canh_bao | Where-Object { $_ -like 'Layer TDM COT* 1: * 56 m * 12 *22,4 m*' }).Count -eq 1) "noi ro da nhan 56 m theo 12 dau phun, con 0,6 x 4 + 20 = 22,4 m chua dem"
+
+'--- ong lan tren layer kien truc: khong keo theo tuong, truc; mau RGB; duong dan cua chu DN; ong chinh khong cong hai lan; to so do chi co ong; vung phong khong phai khung to ---'
+function BocMon($ten, $lop, $ops, $kbThem = @()) {
+  ('{"ops":[' + ($ops -join ',') + ']}').Replace('LOP', $lop) | Set-Content -Encoding ascii "$T\$ten.json"
+  $o = Chay $ten (@('INSUNITS', '4') + $nap + @('OSMODE', '0', '_.SAVEAS', '2018', "`"$T\$ten.dwg`"", 'PCCC_SPEC', "$T\$ten.json", 'ZOOM', 'E') + $kbThem + @('THU_KL_MON', '_.QUIT', '_Y'))
+  $script:mon = [regex]::Match($o, 'KL_MON=([^\r\n]*)\$').Groups[1].Value; $script:cb = @([regex]::Matches($o, 'KL_CB=([^\r\n]*)\$') | ForEach-Object { $_.Groups[1].Value })
+  Kiem ($script:mon -and $o -notmatch 'Unknown command|Invalid|Exception|\[TKPCCC\] L') "$ten`: kich ban khong lech dau nhac"
+}
+function KiemMon($mong, $ten) { Kiem ($script:mon -eq $mong) "$ten`: $mong, may ra $($script:mon)" }
+# ba nhanh 10 m (12 dau phun), ong chinh 6 m; noi tiep 20 m
+$ong3 = @(0, 3000, 6000 | ForEach-Object { "{`"op`":`"net`",`"l`":`"LOP`",`"p`":[[0,$_],[10000,$_]]}"; "{`"op`":`"chu`",`"p`":[5500,$($_ + 250)],`"t`":`"DN25`",`"cao`":200}"; "{`"op`":`"dat`",`"ma`":`"SPR_DAU_DOWN`",`"p`":[[1500,$_],[4500,$_],[7500,$_],[9500,$_]]}" })
+$ong3 += '{"op":"net","l":"LOP","p":[[0,0],[0,6000]]}', '{"op":"chu","p":[-250,1500],"t":"DN65","cao":200,"goc":90}'
+$noi = '{"op":"net","l":"LOP","p":[[0,6000],[0,26000]]}', '{"op":"chu","p":[-250,16000],"t":"DN65","cao":200,"goc":90}'
+# tuong cung layer: 11 vach 5 m + 2 x 60 m = 175 m, ong cap 5 m dung o mep tuong; 4 truc nha 10 m di qua 12 dau phun (layer TRUC da bi phien 4 gan "-")
+$tuong = @(0..10 | ForEach-Object { "{`"op`":`"net`",`"l`":`"LOP`",`"p`":[[-5000,$(6000 * $_)],[-10000,$(6000 * $_)]]}" }) + '{"op":"net","l":"LOP","p":[[-5000,0],[-5000,60000]]}' + '{"op":"net","l":"LOP","p":[[-10000,0],[-10000,60000]]}' + '{"op":"net","l":"LOP","p":[[0,4000],[-5000,4000]]}'
+$truc = @(1500, 4500, 7500, 9500 | ForEach-Object { "{`"op`":`"net`",`"l`":`"TRUC NHA`",`"p`":[[$_,-2000],[$_,8000]]}" })
+BocMon 'tuong' 'TUONG' ($ong3 + $tuong + $truc)
+Kiem ($mon -match '^ONG_DN25=30;ONG_DN65=6;' -and $mon -notmatch 'CHUA_RO') "ong lan voi tuong: DN25 3 x 10, DN65 6, khong co tuong, truc; may ra $mon"
+Kiem (@($cb | Where-Object { $_ -match '^Layer TUONG: \S+ 36 m .* 30 m .* 12 .* 6 m .* 180 m ' }).Count -eq 1) 'bao tach: 36 m = 30 m co dau phun + 6 m nhan theo; 5 + 175 = 180 m cham mot dau chua dem'
+Kiem (@($cb | Where-Object { $_ -match '^Layer TRUC NHA: 40 m .* 12 ' }).Count -eq 1) 'bao 4 truc x 10 m di qua 12 dau phun da nam tren ong: khong dem'
+# phu kien tinh tay: 12 te dau phun; 3 dau cut nhanh; goc (0,0) = co DN65 + con thu; te thu o (0,3), (0,6)
+$mongCot = 'ONG_DN25=30;ONG_DN65=26;PK_BIT DN25=3;PK_CO90 DN65=1;PK_CON_THU DN65x25=1;PK_TE_THU DN25=12;PK_TE_THU DN65x25=2;SPR_DAU_DOWN=12'
+BocMon 'cotrgb' 'TDM COT' ($ong3 + $noi) @('_.CHPROP', 'C', '-6000,-4500', '16000,27000', '', '_C', '_T', '255,0,0', ''); KiemMon $mongCot 'ong mau RGB: du co, phu kien nhu mau ByLayer'
+$dan = @(@(3000, 0), @(3000, 3000), @(6000, 3000), @(3000, 6000) | ForEach-Object { "{`"op`":`"net`",`"l`":`"LOP`",`"p`":[[$($_[0]),$($_[1])],[$($_[0] + 800),$($_[1] + 1200)]]}" })
+BocMon 'cotdan' 'TDM COT' ($ong3 + $noi + $dan) @('_.CHPROP', 'W', '2900,2900', '3900,4300', '', '_C', '3', ''); KiemMon $mongCot 'bon duong dan xien cua chu DN cham ong (mot cai mau khac): khong thanh te'
+# ong chinh layer la 3 x 30 m, 9 nhanh DN40 dai 2 m; 6 dau phun chi co chu (khung rong) dat lech tim 10 mm
+$chinh = @(0, 10000, 20000 | ForEach-Object { $y = $_; "{`"op`":`"net`",`"l`":`"MAINX`",`"p`":[[0,$y],[30000,$y]]}"; 5000, 15000, 25000 | ForEach-Object { "{`"op`":`"net`",`"l`":`"`$.2.7DN40`",`"p`":[[$_,$y],[$_,$($y + 2000)]]}" } })
+$chen = @('-LAYER', 'S', '0', '', '-TEXT', '60000,0', '200', '0', 'DP', '-BLOCK', 'DAU_PHUN_HUONG_XUONG', '60000,0', 'L', '') + @(10, 10010, 20010 | ForEach-Object { '-INSERT', 'DAU_PHUN_HUONG_XUONG', "10000,$_", '1', '', '0', '-INSERT', 'DAU_PHUN_HUONG_XUONG', "20000,$_", '1', '', '0' })
+BocMon 'chinh' '0' $chinh $chen
+Kiem ($mon -match 'ONG_CHUA_RO MAINX=90(;|$)' -and $mon -match 'SPR_DAU_DOWN=6(;|$)' -and @($cb | Where-Object { $_ -match '^Layer MAINX' }).Count -eq 0) "ong chinh 3 x 30 = 90 m, khong nhan lai theo dau phun; may ra $mon"
+# mat bang 20 m ong; to so do 30 + 15 + 30 = 75 m ong, khong ky hieu nao
+$to = '{"op":"net","l":"KHUNG","p":[[X0,0],[X1,0],[X1,29700],[X0,29700]],"kin":true}'
+BocMon 'kgian' '$.2.6DN50' @($to.Replace('X0', '0').Replace('X1', '42000'), $to.Replace('X0', '50000').Replace('X1', '92000'), '{"op":"chu","p":[24000,2500],"t":"MAT BANG CHUA CHAY TANG 1","cao":500}', '{"op":"chu","p":[70000,1500],"t":"SO DO KHONG GIAN","cao":400}', '{"op":"chu","p":[66000,4500],"t":"HE THONG CHUA CHAY","cao":600}',
+  '{"op":"net","l":"LOP","p":[[55000,10000],[85000,10000],[85000,25000],[55000,25000]]}', '{"op":"net","l":"LOP","p":[[5000,10000],[25000,10000]]}')
+Kiem (@($cb | Where-Object { $_ -match 'SO DO KHONG GIAN' }).Count -eq 1) "to so do chi co ong: dem hay bo deu phai noi ten to; may ra $mon"
+# hai phong 6 x 4 m la vung do plugin ve, co cau ghi chu ngay tren mep phong 1
+BocMon 'phong' 'PCCC_VUNG' @('{"op":"net","l":"LOP","p":[[0,0],[6000,0],[6000,4000],[0,4000]],"kin":true}', '{"op":"net","l":"LOP","p":[[7000,0],[13000,0],[13000,4000],[7000,4000]],"kin":true}', '{"op":"chu","p":[1500,4200],"t":"GHI CHU: TRAN GIA","cao":200}', '{"op":"chu","p":[2000,2600],"t":"PHONG HOP","cao":250}', '{"op":"chu","p":[2000,600],"t":"S=24M2","cao":250}', '{"op":"dat","ma":"BC_KHOI","p":[[1500,2000],[4500,2000],[8500,2000],[11500,2000]]}')
+KiemMon 'BC_KHOI=4' 'vung phong do plugin ve khong phai o ghi chu: 2 + 2 dau bao'
 "Thu muc thu: $T"
 if ($loi) { "CO $loi LOI"; exit 1 } else { 'TAT CA DAT'; exit 0 }

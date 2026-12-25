@@ -63,6 +63,13 @@ namespace TKPCCC.KhoiLuong
             haoHut.Text = "Hao hụt: " + BoDuLieu.TenBoHaoHut(Lenh.KL_DuLieu().BoHaoHut) + ", chỉ nhân vào cột Đặt hàng, đổi bộ ở thẻ Quy ước." + (n == 0 ? "" : " Bạn sửa riêng " + n + " dòng (ô vàng): xoá trống ô thì về số máy.");
         }
 
+        void HienCanhBao()
+        {
+            PhienKl p = Cs.Phien;
+            canhBao.Text = p == null ? "" : string.Join("\r\n", p.CanhBao.Select(c => "• " + c).ToArray());
+            nhanCanhBao.Text = p == null || p.CanhBao.Count == 0 ? "Cảnh báo: không có" : "Cảnh báo (" + p.CanhBao.Count + ")";
+        }
+
         static bool SuaHaoHut(Dong d) { return d.HhRieng; }
 
         static TextBox OChu()
@@ -96,9 +103,7 @@ namespace TKPCCC.KhoiLuong
             finally { dangNap = false; }
             tomTat.Text = p == null ? "Chưa bóc bản vẽ này." : "Bóc lúc " + p.Luc + "  ·  đơn vị " + p.DonVi + "  ·  " + SoVn.VietGon(p.Mon.Count, 0) + " đối tượng, " + p.Dong.Count(x => !x.An)
                 + " dòng, " + p.Dong.Count(x => !x.An && x.Ngo) + " dòng máy đoán";
-            canhBao.Text = p == null ? "" : string.Join("\r\n", p.CanhBao.Select(c => "• " + c).ToArray());
-            nhanCanhBao.Text = p == null || p.CanhBao.Count == 0 ? "Cảnh báo: không có" : "Cảnh báo (" + p.CanhBao.Count + ")";
-            HienHaoHut();
+            HienCanhBao(); HienHaoHut();
             Loc();
         }
 
@@ -246,7 +251,7 @@ namespace TKPCCC.KhoiLuong
                 case "ghi": d.GhiChu = v; Cs.Luu(); return;
                 case "ten": if (v == "") VeDong(r); else { d.Ten = v; Cs.Luu(); } return;
                 case "qc": d.QuyCach = v; break; // "TỦ 2 CUỘN VÒI" đổi số vòi suy ra
-                case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); VeDong(r); Cs.Luu(); return;
+                case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); break; // câu cảnh báo có ghi đơn vị
                 case "hh":
                     if (!Cs.DocSo(v, "%", out x)) { VeDong(r); return; }
                     d.SuaHh = !double.IsNaN(x); d.HaoHut = d.SuaHh ? x : d.HaoHutMay; break;
@@ -267,7 +272,7 @@ namespace TKPCCC.KhoiLuong
             List<DataGridViewRow> hang = g.Rows.Cast<DataGridViewRow>().Where(r => r.Tag is Dong).ToList();
             if (ds.Count != hang.Count || ds.Where((x, i) => x.Value.Khoa != ((Dong)hang[i].Tag).Khoa).Any()) { BeginInvoke((Action)delegate { GiaoDien.An(delegate { Nap(Cs.Phien); }); }); return; }
             for (int i = 0; i < ds.Count; i++) { hang[i].Tag = ds[i].Value; hang[i].Cells["stt"].Value = ds[i].Key; VeDong(hang[i]); }
-            HienDienGiai(); HienHaoHut();
+            HienDienGiai(); HienCanhBao(); HienHaoHut();
         }
 
         bool CoSo()

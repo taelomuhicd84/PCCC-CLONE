@@ -181,10 +181,14 @@ namespace TKPCCC.KhoiLuong
         {
             KhuKl k = r.Tag as KhuKl; TuyChonKl t = Cs.Phien.TuyChon; double x;
             double cu = cot == "tang" ? k.SoTang : cot == "san" ? k.CaoSan : k == null ? t.CaoTuyen : k.CaoTuyen;
-            string v = CuaSoKhoiLuong.O(r, cot), loi;
+            string v = CuaSoKhoiLuong.O(r, cot);
             if (v == So(cu)) return;
             r.Cells[cot].Value = So(cu);
-            if (cot == "san") { x = SoVn.DocO(v, "m", out loi); if (loi != "") { Cs.Bao(loi + ". Giữ số cũ.", true); return; } } // hầm: cao sàn âm
+            if (cot == "san") // đọc như dòng lệnh: "+3.600" trên bản vẽ là 3,6 m; hầm thì cao sàn âm
+            {
+                x = v == "" ? double.NaN : SoVn.DocSoCote(v.Replace('\u2212', '-'));
+                if (v != "" && double.IsNaN(x)) { Cs.Bao("\"" + v + "\" không đọc được, ô này chỉ nhận một số theo m. Giữ số cũ.", true); return; }
+            }
             else if (!Cs.DocSo(v, cot == "tang" ? "tầng" : "m", out x)) return;
             if (cot == "tang" && !(x >= 1 && x == Math.Floor(x) && x < 1000)) { Cs.Bao("Số tầng phải là số nguyên từ 1. Giữ số cũ.", true); return; }
             if (cot == "tang") k.SoTang = (int)x; else if (cot == "san") k.CaoSan = x; else if (k == null) t.CaoTuyen = x; else k.CaoTuyen = x;

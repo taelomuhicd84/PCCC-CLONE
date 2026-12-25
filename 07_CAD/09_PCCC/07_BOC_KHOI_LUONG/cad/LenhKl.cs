@@ -96,7 +96,7 @@ namespace TKPCCC
             List<string> cb = new List<string>();
             KL_TinhDong(n, cb, null);
             n.CbQuet = p.CanhBao.Except(cb).ToList();
-            if (cu != null && cu.Nhac != "") n.CbQuet.Insert(0, n.Nhac = cu.Nhac);
+            if (cu != null) n.Nhac = cu.Nhac;
             if (theoKhung)
             {
                 p.Khu.Clear(); p.Mon.RemoveAll(m => m.Khu == KHU_NGOAI);
@@ -186,15 +186,7 @@ namespace TKPCCC
             List<string> cb = new List<string>();
             n.DauTinh = KL_DauTinh();
             n.P.Dong = KL_TinhDong(n, cb, cu);
-            // Dòng thêm tay chép nguyên từ lần trước: đổi bộ hao hụt thì số máy của nó cũng đổi, số người dùng sửa riêng thì giữ.
-            foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay && KL_DuLieu().Tim(x.Ma) != null))
-            {
-                double h = KL_DongTay(x.Ma).HaoHut;
-                if (x.HhRieng) x.SuaHh = true; else x.HaoHut = h;
-                x.HaoHutMay = h;
-            }
-            string loi = KL_DuLieu().LoiRieng;
-            n.P.CanhBao = (loi == "" ? new List<string>() : new List<string> { loi }).Concat(n.CbQuet).Concat(cb).Distinct().ToList();
+            n.P.CanhBao = new[] { KL_DuLieu().LoiRieng, n.Nhac }.Where(s => s != "").Concat(n.CbQuet).Concat(cb).Distinct().ToList();
         }
 
         /// Dòng thêm tay cho một mã trong danh mục, chưa có số: tên, đơn vị, mục in, hao hụt như dòng máy đo của mã đó (tính thử một món bằng chính KlTinh).
@@ -270,12 +262,7 @@ namespace TKPCCC
         {
             Action<Dictionary<string, object>, string, double> so = (o, k, v) => { if (!double.IsNaN(v)) o[k] = v; }; // JSON không có NaN
             List<object> dong = new List<object>(), khu = new List<object>();
-            foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay || KL_GoDe(x) || x.HhRieng || x.GhiChu != ""))
-            {
-                Dictionary<string, object> o = new Dictionary<string, object> { { "muc", x.Muc }, { "ma", x.Ma }, { "qc", x.QuyCach }, { "ten", x.Ten }, { "dvt", x.Dvt }, { "cach", (int)x.Cach }, { "may", x.May + x.Them }, { "hh", x.HaoHut }, { "hh_may", x.HaoHutMay }, { "ghi", x.GhiChu } };
-                so(o, "chot", x.Chot); so(o, "chot_cu", x.ChotCu); if (x.ChotCuDvt != "") o["chot_cu_dvt"] = x.ChotCuDvt; if (x.SuaHh) o["sua_hh"] = true;
-                dong.Add(o);
-            }
+            foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay || KL_GoDe(x) || x.HhRieng || x.GhiChu != "")) dong.Add(KlTinh.VietDong(x));
             foreach (Khu k in n.Khu)
             {
                 KhuKl v = n.P.Khu.First(x => x.Ten == k.Ten);
@@ -330,9 +317,7 @@ namespace TKPCCC
             try
             {
                 Dictionary<string, object> goi = (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(js);
-                foreach (Dictionary<string, object> o in DS(goi["dong"], "dong"))
-                    n.P.Dong.Add(new Dong { Muc = LayChu(o, "muc", ""), Ma = LayChu(o, "ma", ""), QuyCach = LayChu(o, "qc", ""), Ten = LayChu(o, "ten", ""), Dvt = LayChu(o, "dvt", ""), Cach = (CachKl)(int)LaySo(o, "cach", 0), May = LaySo(o, "may", 0),
-                        HaoHut = LaySo(o, "hh", 0), HaoHutMay = LaySo(o, "hh_may", 0), SuaHh = LayCo(o, "sua_hh", false), GhiChu = LayChu(o, "ghi", ""), Chot = LaySo(o, "chot", double.NaN), ChotCu = LaySo(o, "chot_cu", double.NaN), ChotCuDvt = LayChu(o, "chot_cu_dvt", "") });
+                foreach (Dictionary<string, object> o in DS(goi["dong"], "dong")) n.P.Dong.Add(KlTinh.DocDong(o));
                 foreach (Dictionary<string, object> o in DS(goi["khu"], "khu"))
                 {
                     Khu k = new Khu { Ten = LayChu(o, "ten", ""), Handle = LayChu(o, "h", "") };
@@ -665,14 +650,13 @@ namespace TKPCCC
                 n.Nhac = KL_Nho(doc) == null ? cu.Nhac : ""; // câu kê số bị bỏ của lần đổi vùng trước hết hạn khi người dùng chọn vùng lại
                 // Số gõ đè chỉ còn đúng khi bóc lại cùng vùng: bấm lại hai góc không bao giờ trùng khít, nên so các món vùng cũ và vùng mới bắt được lúc này.
                 if (go.Count > 0 && !(KL_DauKhu(cu.Khu).SetEquals(KL_DauKhu(khu)) && (cu.Chon == null && cu.Khung == null && chon == null && khung == null
-                    || new HashSet<string>(KL_Boc(doc, cu.Chon, cu.Khung, cu.Khu, new List<KhuKl>(), tc, null).P.Mon.Select(m => m.Handle)).SetEquals(n.P.Mon.Select(m => m.Handle)))))
+                    || KlTinh.CungVung(KL_Boc(doc, cu.Chon, cu.Khung, cu.Khu, new List<KhuKl>(), tc, null).P.Mon, cu.Khung, n.P.Mon, khung))))
                 {
                     dong = dong.Select(x => x.Chep()).ToList();
                     foreach (Dong x in dong.Where(KL_GoDe)) { x.Chot = x.ChotCu = double.NaN; x.ChotCuDvt = ""; }
                     n.Nhac = "Vùng bóc khác lần trước nên bỏ các số bạn đã gõ ở cột Dùng: " + string.Join("; ", go.Select(x => KL_TenHang(x) + " = "
                         + So(double.IsNaN(x.Chot) ? x.ChotCu : x.Chot) + " " + KL_Dvt(double.IsNaN(x.Chot) ? x.ChotCuDvt : x.Dvt)).ToArray()) + ". Dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.";
                 }
-                if (n.Nhac != "") n.CbQuet.Insert(0, n.Nhac);
                 KL_Tinh(n, dong);
             }
             KL_DatPhien(doc, n);

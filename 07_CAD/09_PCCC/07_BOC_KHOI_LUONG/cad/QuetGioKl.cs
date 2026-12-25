@@ -125,6 +125,7 @@ namespace TKPCCC
             readonly Dictionary<string, double> gioTrong = new Dictionary<string, double>();    // tên block lớn → mét ống gió trong nó
             readonly HashSet<GioGom> haiNet = new HashSet<GioGom>();
             static string Hoa(string s) { return ChuVn.BoDau(s).ToUpperInvariant().Replace('_', ' '); }
+            static string MoiCach(string s) { return string.Join("|", NhanDangKl.DocHai(s)); } // tên layer gõ VNI, TCVN3 cũng đọc ra hệ
 
             /// Chữ nằm trong block lớn có chứa ống gió: ThemChu chỉ đọc chữ nằm thẳng trong Model.
             List<ChuKl> ChuTrongBlock()
@@ -154,6 +155,9 @@ namespace TKPCCC
                 }
             }
 
+            /// Chữ thông số quạt; "PA 600x300", "800x400 - 12000 m3/h" là nhãn cỡ ống.
+            bool LaThongSo(string chu) { int r, c; string ei; return RE_QUAT.IsMatch(Hoa(chu)) && (NhanDangKl.RE_MAY.IsMatch(Hoa(chu)) || !Nd.CoGio(chu, out r, out c, out ei)); }
+
             /// Ống gió vẽ hai nét trên layer ống gió: ghép mép ở KlOngGioNet, nét đã ghép không còn báo là nét chưa rõ mã.
             void OngHaiNet(List<ChuCoGio> chu)
             {
@@ -161,7 +165,7 @@ namespace TKPCCC
                     .Concat(NetLa.Where(n => Bc.Doan != null && RE_LOP_GIO.IsMatch(Hoa(n.L.Lop)))).ToList();
                 if (net.Count == 0) return;
                 List<double[]> daCo = Gio.Where(g => g.K.Kieu == KieuGio.Ong).Select(g => new[] { g.Truc[0], g.Truc[1], g.Truc[2], g.Truc[3], g.K.W1 / 1000.0 }).ToList();
-                KqOngNet kq = KlOngGioNet.Ghep(net.Select(n => n.N).ToList(), chu, CHU_CACH, ngat, Chu.Where(c => RE_QUAT.IsMatch(Hoa(c.Chu))).Select(c => new[] { c.X, c.Y }).ToList(), daCo, new HashSet<string>(net.Where(n => n.L.DaGan).Select(n => n.L.Lop)));
+                KqOngNet kq = KlOngGioNet.Ghep(net.Select(n => n.N).ToList(), chu, CHU_CACH, ngat, Chu.Where(c => LaThongSo(c.Chu)).Select(c => new[] { c.X, c.Y }).ToList(), daCo, new HashSet<string>(net.Where(n => n.L.DaGan).Select(n => n.L.Lop)));
                 foreach (OngNet o in kq.Ong)
                 {
                     double x = (o.Tim[0] + o.Tim[2]) / 2, y = (o.Tim[1] + o.Tim[3]) / 2;
@@ -175,8 +179,10 @@ namespace TKPCCC
                 }
                 Net.RemoveAll(n => kq.Dung.Contains(n.N.Handle));
                 if (kq.KyHieu > 0) CanhBao.Add("Đã bỏ " + So(kq.KyHieu) + " m ống gió mẫu nằm giữa hai dấu ngắt ống (bảng ký hiệu).");
-                if (kq.KhongRo.Count > 0) CanhBao.Add("Chưa đếm " + So(kq.KhongRo.Sum(o => o.Dai)) + " m hai nét song song trên layer ống gió, vì cạnh nó không có chữ cỡ ống hoặc bề rộng không khớp chữ cỡ (cũng có thể là tường, hình chi tiết, sơ đồ): "
-                    + string.Join("; ", kq.KhongRo.GroupBy(o => o.Lop).Select(x => x.Key + " " + So(x.Sum(o => o.Dai)) + " m, rộng " + string.Join(", ", x.Select(o => Math.Round(o.RongVe * 1000).ToString(CultureInfo.InvariantCulture)).Distinct().Take(6).ToArray())).ToArray()) + ". Là ống thật thì ghi chữ cỡ cạnh ống, hoặc gán layer đó ở thẻ Layer, rồi bóc lại.");
+                foreach (IGrouping<bool, OngNet> may in kq.KhongRo.GroupBy(o => o.ChuMay))
+                    CanhBao.Add("Chưa đếm " + So(may.Sum(o => o.Dai)) + " m hai nét song song trên layer ống gió, vì " + (may.Key ? "giữa hai nét có chữ lưu lượng, cột áp hoặc công suất, giống khung thông số quạt: " : "cạnh nó không có chữ cỡ ống hoặc bề rộng không khớp chữ cỡ (cũng có thể là tường, hình chi tiết, sơ đồ): ")
+                        + string.Join("; ", may.GroupBy(o => o.Lop).Select(x => x.Key + " " + So(x.Sum(o => o.Dai)) + " m, rộng " + string.Join(", ", x.Select(o => Math.Round(o.RongVe * 1000).ToString(CultureInfo.InvariantCulture)).Distinct().Take(6).ToArray()) + ", chỗ dài nhất tại " + So((x.First().Tim[0] + x.First().Tim[2]) / 2 / M) + "; " + So((x.First().Tim[1] + x.First().Tim[3]) / 2 / M)).ToArray())
+                        + (may.Key ? ". Là ống thật thì đặt chữ cỡ ống vào giữa hai nét rồi bóc lại." : ". Là ống thật thì ghi chữ cỡ cạnh ống, hoặc gán layer đó ở thẻ Layer, rồi bóc lại."));
                 if (kq.MotMep.Count > 0) CanhBao.Add("Ống gió chỉ thấy một mép, chưa đếm: " + string.Join("; ", kq.MotMep.Select(x => x.Key + " " + So(x.Value) + " m").ToArray()) + ".");
             }
 
@@ -185,13 +191,13 @@ namespace TKPCCC
             {
                 if (choHe.Count == 0) return;
                 Dictionary<GioGom, string> ten = choHe.Keys.Where(Gio.Contains).ToDictionary(g => g, g => lopGio[g]);
-                HoSoGio hs = KlOngGioNet.HoSo(Chu.Select(c => Hoa(c.Chu)), Net.Select(n => n.L.Lop).Concat(ten.Values).Distinct().Select(Hoa).ToList(), chu);
+                HoSoGio hs = KlOngGioNet.HoSo(Chu.Select(c => Hoa(c.Chu)), Net.Select(n => n.L.Lop).Concat(ten.Values).Distinct().Select(MoiCach).ToList(), chu);
                 HoSoGio hsHut = new HoSoGio { Hut = true, Bu = hs.Bu, Hoi = hs.Hoi, ThaiEi = hs.ThaiEi };
                 Dictionary<string, double> ngoai = new Dictionary<string, double>(); HashSet<GioGom> bo = new HashSet<GioGom>();
                 foreach (GioGom g in ten.Keys)
                 {
                     ChuCoGio c; if (!chuGio.TryGetValue(g, out c) && !haiNet.Contains(g)) c = KlOngGioNet.TimChu(chu, g.Truc, g.K.W1 / 1000.0, CHU_CACH);
-                    string he = KlOngGioNet.He(Hoa(ten[g]), c, choHe[g] == "ONG_GIO_HK" ? hsHut : hs); // block khai sẵn là ống hút khói thì layer "thải" chung chung không đổi được
+                    string he = KlOngGioNet.He(MoiCach(ten[g]), c, choHe[g] == "ONG_GIO_HK" ? hsHut : hs); // block khai sẵn là ống hút khói thì layer "thải" chung chung không đổi được
                     if (he == "") he = HeCuaMa(choHe[g]);
                     if (!KlOngGioNet.LaPccc(he)) { bo.Add(g); Cong(ngoai, "layer " + ten[g] + " (" + (he == "thai" ? "gió thải" : he == "tuoi" ? "gió tươi" : "điều hoà") + ")", Gio.Count(x => x == g) * (g.K.Kieu == KieuGio.Ong ? g.K.Dai : 0)); continue; }
                     g.K.He = he; ((KhoiGioDo)g.K).Ngo |= he != ""; // "" thì RaMon đã nhắc
@@ -226,6 +232,12 @@ namespace TKPCCC
                     if (!Nd.CoGio(t.Chu, out x.R, out x.C, out x.Ei)) continue;
                     x.He = Nd.HeGio(t.Chu, out loai); if (loai == "ong") chu.Add(x);
                 }
+                if (Bc.Doan != null) // tên giống ống mà luật layer loại ra (LyDo): nói rõ, không bỏ im lặng
+                    foreach (IGrouping<string, NetGom> x in NetLa.Where(n => n.L.GoiY.Loai == "" && n.L.GoiY.LyDo != "" && !n.L.DaGan).GroupBy(n => n.L.GoiY.LyDo))
+                    {
+                        List<IGrouping<string, NetGom>> lop = x.GroupBy(n => n.L.Lop).OrderByDescending(l => l.Sum(n => n.M.Sl)).ToList();
+                        CanhBao.Add("Không cộng " + So(x.Sum(n => n.M.Sl)) + " m nét trên " + lop.Count + " layer, vì " + x.Key + ": " + string.Join("; ", lop.Take(8).Select(l => l.Key + " " + So(l.Sum(n => n.M.Sl)) + " m").ToArray()) + (lop.Count > 8 ? "; …" : "") + ". Là ống PCCC thì gán mã cho layer đó ở thẻ Layer rồi bóc lại.");
+                    }
                 OngHaiNet(chu); // tắt máy đoán thì chỉ ghép nét trên layer người dùng đã gán ống gió
                 PhanHe(chu);
                 List<GioGom> khoi = Gio.Distinct().Where(g => g.Nut == "" && g.K.Kieu == KieuGio.Ong && !haiNet.Contains(g)).ToList(); double chong = 0;
