@@ -277,6 +277,12 @@ def test_kiem_kien_nghi(dc, loi):
     assert (kq == []) if loi is None else any(loi in x for x in kq), kq
 
 
+def test_moi_trang_cua_kien_nghi_phai_co_khung():
+    canh_bao = lambda *trang: [x for x in bdc.kiem(_dc(_kn(trang=list(trang))))["canh_bao"] if "chưa có khung" in x]
+    assert canh_bao(3) == []
+    assert "trang [4]" in canh_bao(3, 4)[0]
+
+
 def test_luat_in_nguyen_van_canh_kien_nghi(tmp_path):
     dc = _dc(_kn(can_cu="Điều 5.1.12 TCVN 7336:2021; Điều H.3.1 QCVN 10:2025/BCA; khoản 3 Điều 46 Nghị định 105/2025/NĐ-CP"), _kn(khung=[2]))
     f = tmp_path / "dc.json"

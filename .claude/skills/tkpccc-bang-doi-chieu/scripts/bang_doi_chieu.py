@@ -547,8 +547,8 @@ def kiem_kien_nghi(dc: dict) -> tuple[list, list]:
             if khoa in da_gap:
                 loi.append(f"{ten}: trùng căn cứ và vị trí với kien_nghi {da_gap[khoa]}, gộp lại")
             da_gap.setdefault(khoa, ma)
-        if not any((str(k), t) in ve for k in m.get("khung") or [] for t in m["trang"]):
-            canh_bao.append(f"{ten}: chưa có khung trên trang {m['trang']}, PDF sẽ ghi \"chưa xác định vị trí\"")
+        if thieu := [t for t in m["trang"] if not any((str(k), t) in ve for k in m.get("khung") or [])]:
+            canh_bao.append(f"{ten}: chưa có khung trên trang {thieu}; bảng tóm tắt PDF sẽ trỏ tới trang không có chỗ khoanh")
     if hs.get("ten") in LOAI_HO_SO[1:] and not (ds and ds[0].get("loai") == "KN" and ds[0].get("he_thong") == HE_THONG[0]):
         loi.append(f"{hs['ten']}: kiến nghị số 1 phải là nộp hồ sơ đã duyệt cũ (he_thong {HE_THONG[0]!r})")
     co = {str(k) for m in ds for k in m.get("khung") or []}
