@@ -75,10 +75,23 @@ namespace TKPCCC.TinhToan.Dien
                 moi.Add(n);
             }
             List<string> bo = new List<string>();
+            foreach (LoDien l in cu) if (!l.ThemTay && l.Tay.Count == 0) bo.Add(l["DEN"]);
+            cu.RemoveAll(delegate(LoDien l) { return l.ThemTay ? Trong(l) : l.Tay.Count == 0; });
+            moi.AddRange(cu);
+            Lo.Clear(); Lo.AddRange(cu); // DoiDen chỉ được đổi ô Từ của các lộ giữ lại, không đụng lộ vừa đọc và lộ sắp bỏ
             foreach (LoDien l in cu)
-                if (l.ThemTay) { if (!Trong(l)) moi.Add(l); }
-                else if (l.Tay.Count > 0) { l.KhongConBv = true; moi.Add(l); LuuY.Add(l["DEN"] + ": bản vẽ không còn lộ này, giữ lại vì có ô sửa tay; không dùng thì xoá lộ."); }
-                else bo.Add(l["DEN"]);
+            {
+                string den = l["DEN"], ten = den;
+                if (CoTen(q.Lo, den)) // trùng tên thì cả bảng không tính được
+                {
+                    string goc = ten = den + " (" + (l["TU"].Length > 0 ? l["TU"] : "lộ cũ") + ")";
+                    for (int i = 2; CoTen(moi, ten); i++) ten = goc + " " + i;
+                    DoiDen(l, ten);
+                }
+                string doi = ten == den ? "" : ", đổi tên thành " + ten + " vì trùng tên lộ vừa đọc";
+                if (!l.ThemTay) { l.KhongConBv = true; LuuY.Add(den + ": bản vẽ không còn lộ này, giữ lại vì có ô sửa tay" + doi + "; không dùng thì xoá lộ."); }
+                else if (doi.Length > 0) LuuY.Add(den + ": lộ thêm tay" + doi + ".");
+            }
             if (bo.Count > 0) LuuY.Add("Không có trong vùng quét, đã bỏ lộ: " + string.Join(", ", bo.ToArray()) + ".");
             // tủ đã đổi tên bằng tay: lộ quét về còn ghi tên cũ thì theo tên mới
             foreach (LoDien t in moi)
@@ -100,6 +113,8 @@ namespace TKPCCC.TinhToan.Dien
             LuuY.AddRange(q.LuuY);
             BanVe = banVe ?? "";
         }
+
+        static bool CoTen(List<LoDien> lo, string den) { string t = BangDien.KhoaTen(den); return t.Length > 0 && lo.Exists(delegate(LoDien l) { return BangDien.KhoaTen(l["DEN"]) == t; }); }
 
         /// Ghi DenQuet, KhoaQuet = tủ|tên gốc|thứ tự trong tủ. Tên gốc: bản đọc sơ đồ thêm " 2", " 3" cho lộ trùng tên theo thứ tự đọc cả bản vẽ, nên phải bỏ số đó.
         static void GhiKhoaQuet(List<LoDien> lo)
@@ -343,7 +358,15 @@ namespace TKPCCC.TinhToan.Dien
             if (ten.Length > 0) Nhac(kq, "Cáp 3 lõi, không có số pha, số cực: tính là 1 pha (hai lõi và dây PE), tải 3 pha thì gõ ô Pha: " + ten + ".");
             if (BangDien.CachDienTen(C(ts, "DN_CAP")) == "XLPE" && C(ts, "DN_CACH_DIEN") == "PVC" && ds.Exists(delegate(Nut n) { return n.Lo["CAP"].Length == 0; }))
                 Nhac(kq, "DN_CACH_DIEN ghi PVC nhưng loại cáp mặc định " + C(ts, "DN_CAP") + " (DN_CAP) là XLPE: lộ để trống ô Loại cáp tính theo XLPE. Dùng cáp PVC thì sửa DN_CAP.");
-            GhiTen(so, ds, delegate(Nut n) { return n.Kq.DuPhong && n.Kq.KhongCong; }, "Động cơ dự phòng không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9): ", ".");
+            ten = Ten(ds, delegate(Nut n) { return n.Kq.DuPhong && n.Kq.KhongCong; });
+            if (ten.Length > 0) Nhac(kq, "Động cơ dự phòng không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9): " + ten + ".");
+            List<string> dongCo = new List<string>(); // bảng không có cột η, Ikđ/Idm: không ghi thì bấm lại Idm, P của tủ không ra
+            foreach (Nut n in ds)
+            {
+                string eta = double.IsNaN(n.O("ETA")) ? "" : "η = " + V(n.O("ETA")), ist = double.IsNaN(n.O("IST")) ? "" : "Ikđ/Idm = " + V(n.O("IST"));
+                if (eta.Length + ist.Length > 0) dongCo.Add(n.Ten + " (" + eta + (eta.Length > 0 && ist.Length > 0 ? "; " : "") + ist + ")");
+            }
+            if (dongCo.Count > 0) Nhac(kq, "Hiệu suất, bội số dòng khởi động đã gõ: " + string.Join(", ", dongCo.ToArray()) + ". Lộ không ghi η thì η = 1; tủ để trống ô P: P = Σ Ptt/η của các lộ nhận điện.");
             ten = Ten(ds, delegate(Nut n) { return n.Con.Exists(delegate(Nut c) { return c.Kq.KhongCong && !c.Kq.DuPhong; }); });
             if (ten.Length > 0) Nhac(kq, "Tủ có động cơ dự phòng lớn hơn tổng các tải khác, công suất tủ lấy theo động cơ dự phòng lớn nhất để chọn dây và thiết bị (TCVN 9206:2012 5.9): " + ten + ".");
             GhiTen(so, ds, delegate(Nut n) { return n.Soi >= 3; }, "Lộ từ 3 cáp song song (", "): một thiết bị bảo vệ chung không chắc tác động khi chạm chập trên một cáp thì phải đặt thiết bị bảo vệ ngắn mạch ở cả hai đầu của từng cáp (" + QC + "2.6.5.3 b).");
@@ -639,6 +662,7 @@ namespace TKPCCC.TinhToan.Dien
             n.LsPha = lsPT + lsP / n.Soi; n.LsTt = lsTT + lsT / n.Soi;
             bool coTt = !n.BaPha || n.N > 0;
             k.IkMin = TinhDien.IkMin(G(ts, coTt ? "DN_U1" : "DN_U3"), coTt ? lsPT + lsTT + (lsP + lsT) / kp : 2 * (lsPT + lsP / kp));
+            if (k.IkCuoi < k.IkMin) k.IkMin = k.IkCuoi; // công thức ABB bỏ trở kháng máy biến áp: dây ngắn, to thì ra lớn hơn cả ngắn mạch lớn nhất
             ThietBiTheoIk(n, ts);
         }
 

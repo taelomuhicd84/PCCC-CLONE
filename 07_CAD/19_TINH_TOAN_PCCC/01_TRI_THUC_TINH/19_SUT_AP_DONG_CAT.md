@@ -23,13 +23,15 @@ Ba mức nguồn: **quy chuẩn, tiêu chuẩn Việt Nam** (QCVN 12, TCVN 9206,
 1. Gõ `PCCC_TT_DIEN` (hoặc `PCCC_TINHTOAN` → **19 · Sụt áp, đóng cắt điện** → **Quét sơ đồ**), quét vùng sơ đồ nguyên lý điện (sơ đồ một sợi); Enter = cả model space.
    Máy đọc tên tủ, tên lộ, công suất (`0,093 kW`), aptomat (`MCB 2P 10A 16kA`), cáp (`2Cx2,5 + E2,5`), máy biến áp (`2500 kVA`). Chỗ đọc không chắc ghi ở "Lưu ý": phải xem lại.
 2. Xem **bảng lộ**. Chữ đen = bạn gõ hoặc đọc từ bản vẽ. Chữ xanh nghiêng = máy chọn vì ô trống. Nền cam = thiếu số. Nền đỏ = không đạt. Xoá trắng một ô = trả về cho máy chọn.
-   Không có sơ đồ thì bấm **Thêm lộ** và gõ: chỉ cần **Đến**, **P**, **L**; lộ cấp cho tủ thì để trống P, máy tự cộng.
+   Không có sơ đồ thì bấm **Thêm lộ** và gõ: **Đến**, **P**, **L**; lộ lấy điện từ tủ khác tủ nguồn thì gõ thêm **Từ** (tên tủ đó). Lộ cấp cho tủ thì để trống P, máy tự cộng.
+   Thiếu ô Từ thì máy coi lộ lấy điện thẳng từ tủ nguồn: P của tủ không cộng được, sụt áp cộng dồn thiếu đoạn phía trên.
 3. Nhập **chiều dài L** (sơ đồ một sợi không có số này). Chọn một lộ → **Đo chiều dài** (`PCCC_TT_DIEN_L`) → chọn tuyến dây trên mặt bằng, ở bản vẽ nào đang mở cũng được. Lộ đã có L thì máy hỏi cộng thêm hay thay.
    Đo trên mặt bằng chưa có đoạn đứng, đoạn đấu nối: gõ số mét thêm ở ô `DN_L_CONG`.
 4. Xem **lưới tham số**: tên tủ nguồn, cách lắp cáp, số mạch đi chung, nhiệt độ, công suất máy biến áp. Sửa số nào khác công trình → **Tính**.
 5. **Vẽ bảng** (`PCCC_TT_DIEN_BANG`: một bảng theo khuôn bảng tính cáp, vẽ lại thì thay bảng cũ) · **Thuyết minh** (HTML, in ra PDF). Còn thiếu số liệu thì máy từ chối và nói thiếu gì, ở lộ nào.
 
-Quét lại sơ đồ: ô bạn đã sửa và lộ bạn thêm tay giữ nguyên. Lộ có ô sửa tay mà bản vẽ không còn thì vẫn giữ, có ghi ở "Lưu ý", ở thuyết minh và dưới bảng. Quét sang bản vẽ khác thì bỏ hết số cũ.
+Quét lại sơ đồ: ô bạn đã sửa và lộ bạn thêm tay giữ nguyên. Lộ có ô sửa tay mà bản vẽ không còn thì vẫn giữ, có ghi ở "Lưu ý", ở thuyết minh và dưới bảng.
+Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay hoặc chiều dài đã đo thì máy hỏi `Giu` hay `Bo`: Enter là **giữ bảng cũ, không lấy số của bản vẽ mới**; chọn `Bo` mới thay.
 - Máy nhận ra lộ cũ theo tủ cấp, tên lộ và thứ tự trong tủ đó. Bản vẽ chuyển lộ sang tủ khác, hoặc số lộ cùng tên trong một tủ thay đổi: "Lưu ý" nêu tên lộ, phải xem lại L vì số đo có thể là của tuyến cũ. Hai tủ trùng tên trên bản vẽ thì máy chỉ phân biệt được theo thứ tự: nên đặt tên khác nhau.
 - Đổi tên tủ ở ô Đến thì ô Từ của các lộ sau nó đổi theo, cả lộ mới quét về còn ghi tên cũ.
 - Sơ đồ không ghi tủ cấp điện: máy không tự coi là tủ nguồn, báo CẢNH BÁO tới khi bạn gõ ô Từ.
@@ -205,10 +207,11 @@ Thuyết minh kèm các câu nhắc, không phải phép kiểm:
 - Năng lượng nhiệt cho qua lúc ngắn mạch chưa kiểm, vì cần số I²t của hãng aptomat `[C8]`.
 
 ## 6. Cách đọc kết quả
-- **Bảng trên bản vẽ**: mỗi lộ một dòng. Đọc hai cột "Kết luận": cột đầu cho aptomat và cáp, cột cuối cho sụt áp. `Icp·K − AT` là phần dư của cáp: âm là không đạt.
+- **Bảng trên bản vẽ**: mỗi lộ một dòng. Xem ô **Đến** trước: nền đỏ là lộ không đạt, nền vàng là có cảnh báo; lý do ở các dòng "KHÔNG ĐẠT", "CẢNH BÁO" dưới bảng.
+  Hai cột "Kết luận" chỉ xét một phần: cột đầu là aptomat với dòng điện và cáp, cột cuối là sụt áp cộng dồn. Hai cột này không xét khả năng cắt Icu, dây PE, dây trung tính, tiết diện nhỏ nhất, lúc khởi động: cả hai ghi ĐẠT mà lộ vẫn có thể không đạt. `Icp·K − AT` là phần dư của cáp: âm là không đạt.
 - **Cộng dồn** là số đem so với 5 %, không phải ΔU của riêng lộ.
 - **Lộ đạt mà có CẢNH BÁO**: hồ sơ vẫn dùng được, nhưng phải đọc câu cảnh báo và trả lời được khi thẩm định hỏi.
-- **Ô chữ xanh nghiêng** là số máy chọn. Số của bản vẽ khác số máy chọn chưa chắc sai: xem cột Kết luận.
+- **Ô chữ xanh nghiêng** là số máy chọn. Số của bản vẽ khác số máy chọn chưa chắc sai: xem ô Đến và các dòng dưới bảng.
 
 **Không đạt thì sửa gì**
 - Sụt áp quá 5 %: tăng tiết diện của đoạn có ΔU lớn nhất, thường là lộ tổng; hoặc dời tủ lại gần tải.

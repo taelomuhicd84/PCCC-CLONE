@@ -91,7 +91,7 @@ namespace TKPCCC.TinhToan.Dien
         public bool MotPha;                                                     // tủ 3 pha chỉ cấp một tải 1 pha: dòng, sụt áp tính theo 1 pha
         public bool DuPhiaTren;                                                 // true: CongDon đã kể hết từ tủ nguồn
         public double IkDau = double.NaN, IkCuoi = double.NaN;                  // A, ngắn mạch LỚN nhất ở đầu lộ (tủ TU) và cuối lộ (DEN); NaN khi chưa biết máy biến áp
-        public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ; dòng chắc chắn cắt tức thời
+        public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ, không quá IkCuoi; dòng chắc chắn cắt tức thời
         public double DuKd = double.NaN;                                        // %, cộng dồn lúc động cơ khởi động
         public readonly List<string> KhongDat = new List<string>(), CanhBao = new List<string>(), Thieu = new List<string>(); // câu ngắn, không kèm tên lộ
     }

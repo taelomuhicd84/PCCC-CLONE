@@ -143,7 +143,7 @@ namespace TKPCCC.TinhToan
                 if (g != null && g.CurrentCell != null && g.EditMode == DataGridViewEditMode.EditOnEnter) g.BeginEdit(true);
             };
             GiaoDien.DangMo.Add(this);
-            FormClosed += delegate { GiaoDien.DangMo.Remove(this); foreach (Control c in daTao.Values) GiaoDien.DangMo.Remove(c); };
+            FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
         }
 
         bool dangChon;
@@ -173,11 +173,12 @@ namespace TKPCCC.TinhToan
             {
                 c = TaoTrang(h);
                 daTao[h[0]] = c;
-                GiaoDien.DangMo.Add(c); // trang không đang hiện nằm ngoài cây control của cửa sổ: đổi kiểu màu phải tới được nó
             }
             trang.SuspendLayout();
-            trang.Controls.Clear(); // trang cũ giữ trong daTao (không Dispose) để quay lại không mất số đang nhập
-            trang.Controls.Add(c);
+            // trang cũ chỉ ẩn, không gỡ: quay lại không mất số đang nhập, và đổi kiểu màu vẫn tới nó (gỡ ra thì màu thừa hưởng thành màu Windows)
+            foreach (Control k in trang.Controls) if (k != c) k.Visible = false;
+            if (c.Parent == null) trang.Controls.Add(c);
+            c.Visible = true;
             trang.ResumeLayout();
             ITrangTinh t = c as ITrangTinh;
             if (t != null) t.MoLai();
@@ -207,13 +208,6 @@ namespace TKPCCC.TinhToan
             l.ForeColor = GiaoDien.ChuMo;
             l.Text = loi == null ? h[1] + "\n\nchưa có" : h[1] + "\n\nkhông mở được trang: " + loi;
             return l;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-                foreach (Control c in daTao.Values) if (!c.IsDisposed && c.Parent == null) c.Dispose(); // trang không đang hiện: Form không tự Dispose
-            base.Dispose(disposing);
         }
     }
 }

@@ -36,6 +36,7 @@ public class Thu19_Dien
         DoiTenTu(k);
         LoiSoat(k);
         LoiPhien(k);
+        LoiIn(k);
     }
 
     // ----- dụng cụ -----
@@ -554,6 +555,32 @@ public class Thu19_Dien
         k.Chu("DN-D thiếu L: vẫn cảnh báo cắt nhầm, lộ đạt đứng sau không che mất", Muc(Tinh(lo), PhienDien.KT_KHOI_DONG), "CanhBao");
     }
 
+    /// Ngắn mạch nhỏ nhất không in ra lớn hơn ngắn mạch lớn nhất; η, Ikđ/Idm, động cơ dự phòng có dưới bảng trên bản vẽ.
+    static void LoiIn(ThuKiem k)
+    {
+        // 400 kVA uk 4 %: Xba = 0,04·399²/400.000 = 15,920 mΩ; R = 0,387·5 = 1,935 mΩ; X = 15,920 + 0,4 = 16,320 mΩ; 399/√3/16,434 mΩ = 14 017 A. ABB: 176/(0,027·10/50) = 32 593 A
+        LoDien l = L("T1", "PHA", "3", "LOAI", "DIEU_KHIEN", "P", "50", "L", "5", "S", "50", "N", "50"); KqDien q = Mot(l, "DN_SBA", "400", "DN_UK", "4");
+        k.SoTuyetDoi("DN-I dây ngắn: Ik nhỏ nhất lấy bằng Ik lớn nhất cuối lộ", l.Kq.IkMin, 14017, 2);
+        BuocTinh b = q.So.Buoc.Find(delegate(BuocTinh x) { return x.Ten.StartsWith("Dòng ngắn mạch nhỏ nhất"); });
+        k.Dung("DN-I thuyết minh nói vì sao không lấy số của công thức", b.KyHieu.Contains("bỏ trở kháng máy biến áp") && b.ThaySo.Contains("32.593") && b.KetQua == q.So.Buoc.Find(delegate(BuocTinh x) { return x.Ten.StartsWith("Dòng ngắn mạch lớn nhất"); }).KetQua, b.KyHieu + " | " + b.ThaySo + " | " + b.KetQua);
+        Thu19_Xuat.BamLai(k, "DN-I Ik nhỏ nhất bị chặn", q.So);
+        l = L("T1", "PHA", "3", "LOAI", "DIEU_KHIEN", "P", "50", "L", "5", "S", "50", "N", "50"); q = Mot(l);
+        k.SoTuyetDoi("DN-I chưa biết máy biến áp: giữ số của công thức", l.Kq.IkMin, 32592.6, 0.1);
+        // 160 kVA uk 4 %: 100 m 240 mm²: R = 7,54 mΩ; X = 39,80 + 8 = 47,80 mΩ ⇒ 4 760 A < 12·400 = 4 800 A
+        l = L("T1", "PHA", "3", "LOAI", "DIEU_KHIEN", "P", "80", "L", "100", "S", "240", "N", "240", "AT", "400"); q = Mot(l, "DN_SBA", "160", "DN_UK", "4");
+        k.Dung("DN-I Ik lớn nhất cuối dây dưới ngưỡng cắt tức thời: cảnh báo, không ĐẠT", l.Kq.IkCuoi < 4800 && Muc(q, PhienDien.KT_CUOI_DAY) == "CanhBao", l.Kq.IkCuoi + " " + l.Kq.IkMin + " " + Muc(q, PhienDien.KT_CUOI_DAY));
+
+        string[] o = { "TU", "TĐ-BƠM", "PHA", "3", "COS", "0,86", "L", "20" };
+        LoDien b1 = L("BƠM 1", o), b2 = L("BƠM 2", o), bu = L("BƠM BÙ", o);
+        b1["P"] = b2["P"] = "132"; b1["ETA"] = b2["ETA"] = "0,94"; b2["TEN"] = "Bơm chữa cháy dự phòng"; bu["P"] = "3"; bu["ETA"] = "0,85"; bu["IST"] = "6";
+        q = Tinh(Ds(L("TĐ-BƠM", "PHA", "3", "L", "30"), b1, b2, bu), "DN_SBA", "2500");
+        // 132/0,94 + 3/0,85 = 143,955 kW; 132000/(√3·380·0,86·0,94) = 248,09 A
+        k.Chu("DN-I tủ bơm", Chon(q.Lo[0], "P") + " " + SoVn.Viet(b1.Kq.Idm, 2), "143,955 248,09");
+        foreach (string g in new string[] { Bg(q), GhiChu(q) })
+            k.Dung("DN-I bảng, thuyết minh có η, Ikđ/Idm của từng lộ và câu động cơ dự phòng", g.Contains("BƠM 1 (η = 0,94)") && g.Contains("BƠM BÙ (η = 0,85; Ikđ/Idm = 6)") && g.Contains("Ptt/η") && g.Contains("không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9): BƠM 2."), g);
+        k.Dung("DN-I không gõ η, Ikđ/Idm: không có câu đó", !Bg(Mot(L("A", "P", "1", "L", "1"))).Contains("Ptt/η"));
+    }
+
     static LoDien[] HaiBom200()
     {
         string[] o = { "TEN", "Bơm chữa cháy", "PHA", "3", "P", "200", "COS", "0,85", "ETA", "0,93", "L", "45" };
@@ -811,6 +838,31 @@ public class Thu19_Dien
         PhienDien.DatQuet("a.dwg", Quet(L("TĐ", "TU", "TBA", "PHA", "3"), L("QUẠT", "TU", "TĐ", "PHA", "3", "P", "5"))); PhienDien.DatChieuDai("TĐ", 30, false); PhienDien.DatChieuDai("QUẠT", 30, false); q = PhienDien.Tinh();
         k.Dung("DN-R lộ giữ lại vì gõ tay: thuyết minh và bảng nói không còn trên sơ đồ", GhiChu(q).Contains("Lộ không còn trên sơ đồ, giữ theo số gõ tay: QUẠT CŨ.") && Bg(q).Contains("Lộ không còn trên sơ đồ, giữ theo số gõ tay: QUẠT CŨ."), GhiChu(q));
         PhienDien.DatQuet("a.dwg", Quet(L("TĐ", "TU", "TBA", "PHA", "3"), L("QUẠT CŨ", "TU", "TĐ", "PHA", "3", "P", "11"), L("QUẠT", "TU", "TĐ", "PHA", "3", "P", "5"))); k.Dung("DN-R lộ có lại trên bản vẽ: hết câu đó", !GhiChu(PhienDien.Tinh()).Contains("không còn trên sơ đồ"));
+
+        // lộ giữ lại trùng tên lộ vừa đọc: đổi tên kèm tủ cũ, bảng vẫn ra kết quả
+        KqDocSoDo mot = Quet(L("TĐ-T1", "TU", "TBA"), L("TĐ-T2", "TU", "TBA"), L("EX", "TU", "TĐ-T1", "P", "0,1"), L("EX 2", "TU", "TĐ-T2", "P", "0,2"));
+        PhienMoi(); PhienDien.DatQuet("a.dwg", mot); PhienDien.DatChieuDai("EX", 160, false); PhienDien.DatChieuDai("EX 2", 15, false);
+        PhienDien.DatQuet("a.dwg", Quet(L("TĐ-T2", "TU", "TBA"), L("EX", "TU", "TĐ-T2", "P", "0,2"))); q = PhienDien.Tinh();
+        k.Dung("DN-R bỏ tủ TĐ-T1 đã đo EX: vẫn ra bảng, EX cũ mang tên tủ cũ, chiều dài đúng chủ", Loi(q) == "" && q.So != null && LoPhien("EX")["L"] == "15" && LoPhien("EX (TĐ-T1)")["L"] == "160" && LuuY().Contains("EX (TĐ-T1)") && Bg(q).Contains("EX (TĐ-T1)"), Loi(q) + LuuY());
+        PhienDien.DatQuet("a.dwg", Quet(L("TĐ-T1", "TU", "TBA"), L("TĐ-T2", "TU", "TBA"), L("EX", "TU", "TĐ-T1", "P", "0,1"), L("EX 2", "TU", "TĐ-T2", "P", "0,2"))); q = PhienDien.Tinh();
+        k.Dung("DN-R TĐ-T1 có lại: về đúng lộ, không sinh lộ đôi", Loi(q) == "" && PhienDien.Lo.Count == 4 && CuaTu("TĐ-T1", "EX")["L"] == "160" && CuaTu("TĐ-T2", "EX")["L"] == "15" && !GhiChu(q).Contains("không còn trên sơ đồ"), Loi(q) + PhienDien.Lo.Count);
+        PhienMoi();
+        for (int lan = 0; lan < 4; lan++) // quét tầng 1, 2, 1, 2, mỗi tầng hai EX, đo hết sau hai lần đầu
+        {
+            string tu = lan % 2 == 0 ? "TĐ-T1" : "TĐ-T2";
+            PhienDien.DatQuet("a.dwg", Quet(L("EX", "TU", tu, "P", "0,1"), L("EX 2", "TU", tu, "P", "0,1"))); q = PhienDien.Tinh();
+            if (lan < 2) { PhienDien.DatChieuDai("EX", 10 * lan + 11, false); PhienDien.DatChieuDai("EX 2", 10 * lan + 12, false); }
+            k.Dung("DN-R quét từng tầng, mỗi tầng hai EX, lần " + (lan + 1) + ": ra bảng", Loi(q) == "" && PhienDien.Lo.Count == (lan == 0 ? 2 : 4), Loi(q) + PhienDien.Lo.Count);
+        }
+        string dai = ""; foreach (string tu in new string[] { "TĐ-T1", "TĐ-T2" }) foreach (string ex in new string[] { "EX", "EX 2" }) dai += PhienDien.Lo.Find(delegate(LoDien x) { return x["TU"] == tu && x.DenQuet == ex; })["L"] + " ";
+        k.Chu("DN-R bốn lần quét: chiều dài đúng chủ", dai, "11 12 21 22 ");
+        // tủ giữ lại trùng tên: lộ con giữ lại đi theo nó, lộ con không sửa tay vẫn bỏ
+        PhienMoi(); PhienDien.DatQuet("a.dwg", Quet(L("TĐ", "TU", "A"), L("TĐ 2", "TU", "B"), L("X", "TU", "TĐ", "P", "1"), L("Y", "TU", "TĐ", "P", "1"))); PhienDien.DatChieuDai("TĐ", 30, false); PhienDien.DatChieuDai("Y", 9, false);
+        PhienDien.DatQuet("a.dwg", Quet(L("TĐ", "TU", "B"), L("Z", "TU", "TĐ", "P", "1"))); q = PhienDien.Tinh();
+        k.Dung("DN-R tủ giữ lại đổi tên: lộ con của nó theo, lộ con của tủ vừa đọc thì không, lộ không sửa tay vẫn bỏ", Loi(q) == "" && LoPhien("Y")["TU"] == "TĐ (A)" && LoPhien("Z")["TU"] == "TĐ" && LoPhien("X") == null && LuuY().Contains("đã bỏ lộ: X."), Loi(q) + LuuY());
+        PhienMoi(); them = L("EX", "TU", "TĐ-T1", "P", "0,1", "L", "7"); them.ThemTay = true; PhienDien.Lo.Add(them);
+        PhienDien.DatQuet("a.dwg", Quet(L("EX", "TU", "TĐ-T2", "P", "0,1"), L("EX 2", "TU", "TĐ-T3", "P", "0,1"))); q = PhienDien.Tinh();
+        k.Dung("DN-R lộ thêm tay trùng tên lộ vừa đọc: cũng đổi tên, có lưu ý", Loi(q) == "" && LoPhien("EX (TĐ-T1)") == them && LuuY().Contains("EX (TĐ-T1)"), Loi(q) + LuuY());
         PhienMoi();
     }
 

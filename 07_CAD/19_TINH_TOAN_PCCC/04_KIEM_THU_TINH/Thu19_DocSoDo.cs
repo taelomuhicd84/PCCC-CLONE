@@ -180,7 +180,10 @@ public class Thu19_DocSoDo
             "RCBO 1P+N C16 30mA 6kA|MCB 2 - 16 6", "MCB-1P-6A-4,5KA|MCB 1 - 6 4,5", "MCB 3P 0.5A 6 kA|MCB 3 - 0,5 6", "2P;MCB;20A|MCB 2 - 20 -", "ACB 3P 1600A;Icu = 85kA|ACB 3 - 1600 85", "CB 2P 16A|- 2 - 16 -",
             "MCB 2P,C16,6kA|MCB 2 - 16 6", "MCB 2P,16A,6kA|MCB 2 - 16 6", "MCCB 3P AF250 AT200 36kA|MCCB 3 250 200 36", "MCCB 3P AF250/AT200 36kA|MCCB 3 250 200 36", "MCCB 3P 100AF 75AT 36kA|MCCB 3 100 75 36", "MCCB 3P 100 AF 75 AT|MCCB 3 100 75 -",
             "ACB 3P 1.600A 65kA|ACB 3 - 1600 65", "ACB 3P 2.500AF/2.000AT 65kA|ACB 3 2500 2000 65", "ATM 3P 200A 36kA|- 3 - 200 36", "MCB 2P 10A 4,5kA|MCB 2 - 10 4,5",
-            "MCCB 3P 100A 36kA CÓ CUỘN CẮT TỪ XA|MCCB 3 - 100 36", "ACB 3P 1600A 85kA CÓ CUỘN CẮT TỪ XA|ACB 3 - 1600 85", "MCCB 3P 100A 36kA SCHNEIDER HOẶC TƯƠNG ĐƯƠNG|MCCB 3 - 100 36" };
+            "MCCB 3P 100A 36kA CÓ CUỘN CẮT TỪ XA|MCCB 3 - 100 36", "ACB 3P 1600A 85kA CÓ CUỘN CẮT TỪ XA|ACB 3 - 1600 85", "MCCB 3P 100A 36kA SCHNEIDER HOẶC TƯƠNG ĐƯƠNG|MCCB 3 - 100 36",
+            // tiêu đề AF/AT đứng chung cho hai số
+            "MCCB 3P AF/AT 250/200A 36kA|MCCB 3 250 200 36", "MCCB AF/AT=250/200A 3P 36kA|MCCB 3 250 200 36", "MCCB AT/AF 75/100A 3P 36kA|MCCB 3 100 75 36", "MCCB 3P AF/AT: 250/200 36kA|MCCB 3 250 200 36", "MCCB 3P 250/200A (AF/AT) 36kA|MCCB 3 250 200 36",
+            "ACB 3P AF/AT 1.600/1.250 65kA|ACB 3 1600 1250 65", "MCCB 3P 250AF/AT200 36kA|MCCB 3 250 200 36" };
         foreach (string s in ca)
         {
             string[] c = s.Split('|'); LoDien l = MotLo(c[0], "4x4", "1 kW");
@@ -195,12 +198,27 @@ public class Thu19_DocSoDo
             "2x(4x95mm2)|2 4C 95 95 0", "Cu/XLPE/PVC 2x(4Cx95)+E95|2 4C 95 95 95", "2x4Cx95+PE50|2 4C 95 95 50", "Cu/XLPE/PVC 3x25+1x16+E16|- 3C 25 16 16", "4x35+1x16|- 4C 35 35 16", "4x(1Cx240)+E120|- 1C 240 240 120",
             "2x[3x(1Cx240)]+N120+E120|2 1C 240 120 120", "Cu/PVC 2x1Cx2.5+E1x2.5|- 1C 2,5 2,5 2,5", "3Cx25mm2 + 1Cx16mm2 (E)|- 3C 25 0 16", "5x6|- 4C 6 6 6", "3G2,5|- 2C 2,5 2,5 2,5", "Cu/XLPE/PVC-FR 4C-16mm² + E-16mm²|- 4C 16 16 16", "4*10+E10|- 4C 10 10 10",
             "Cu/XLPE/PVC-2Cx2,5mm2 + Cu/PVC-1Cx1,5mm2(E)|- 2C 2,5 2,5 1,5", "Cu/XLPE/PVC-2Cx2,5mm2 + Cu/PVC-1Cx2,5mm2(E)|- 2C 2,5 2,5 2,5", "CXV 2x4mm2 + CV-1x2,5mm2 (PE)|- 2C 4 4 2,5", "4C-16 E-16|- 4C 16 16 16", "4x1Cx95mm2+1x1Cx50mm2(E)|- 1C 95 95 50",
-            "CXV 3x120+70+E70|- 3C 120 70 70", "Cu/XLPE/PVC 4Cx95mm2 + Cu/PVC 1Cx50mm2|- 4C 95 95 50", "2 sợi CXV 4x95+E50|2 4C 95 95 50", "2x4x(1Cx95)+E95|2 1C 95 95 95", "Cáp 2x2.5|- 2C 2,5 2,5 0" };
+            "CXV 3x120+70+E70|- 3C 120 70 70", "Cu/XLPE/PVC 4Cx95mm2 + Cu/PVC 1Cx50mm2|- 4C 95 95 50", "2 sợi CXV 4x95+E50|2 4C 95 95 50", "2x4x(1Cx95)+E95|2 1C 95 95 95", "Cáp 2x2.5|- 2C 2,5 2,5 0",
+            // ống luồn, dây PE, cấp điện áp viết liền với cỡ dây hoặc loại cáp
+            "Cu/XLPE/PVC 2x2.5mm2/PVC D20|- 2C 2,5 2,5 0", "Cu/XLPE/PVC 2x2.5mm2-PVC D20|- 2C 2,5 2,5 0", "Cu/XLPE/PVC 2x2.5/PVC D20|- 2C 2,5 2,5 0", "CV 2x1,5mm2/PVC D16|- 2C 1,5 1,5 0", "Cu/PVC 2x1,5mm2+E1,5mm2/PVC D20|- 2C 1,5 1,5 1,5", "Cu/PVC 2x1.5mm2+E1.5mm2/PVC D20|- 2C 1,5 1,5 1,5",
+            "0,6/1kV-Cu/XLPE/PVC 4x16+E16|- 4C 16 16 16", "Cu/XLPE/PVC 4x16 + Cu/PVC-E16|- 4C 16 16 16", "Cu/XLPE/PVC 3x50+N25 + Cu/PVC-E25|- 3C 50 25 25", "Cu/XLPE/PVC 4x16mm2 + Cu/PVC/E 16mm2|- 4C 16 16 16", "Cu/XLPE/PE 2x2.5mm2|- 2C 2,5 2,5 0", "CÁP CHỐNG CHÁY FR 2x1C/1.5mm2|- 1C 1,5 1,5 0" };
         foreach (string s in ca)
         {
             string[] c = s.Split('|'); LoDien l = MotLo("MCCB 3P 100A", c[0], "1 kW");
             k.Chu("DN-CAP " + c[0], string.Join(" ", new string[] { "SOI", "LOI", "S", "N", "PE" }.Select(m => l[m].Length == 0 ? "-" : l[m]).ToArray()), c[1]);
         }
+        // không đọc được, hoặc mới đọc được một phần: phải báo; ống, máng, cấp điện áp thì không báo
+        foreach (string s in new string[] { "3Cx70+1Cx35+1Cx35", "4C50+1C25E", "3 LÕI x 2,5mm2", "2 RUỘT 2,5mm2", "Cu/XLPE/PVC 3 LÕI x 2,5mm2", "Cu/XLPE/PVC 3Cx70mm2+1Cx35mm2+1Cx35mm2", "Cu/PVC 2x1C" })
+        {
+            List<string> luuY = SoDo("TĐ-1", "", "", "", new string[] { "MCCB 3P 100A|" + s + "|TTBC|1 kW" }, false).Doc().LuuY;
+            k.Dung("DN-CAP đọc không hết có lưu ý: " + s, luuY.Any(t => t.Contains(s)), string.Join(" / ", luuY.ToArray()));
+        }
+        foreach (string s in new string[] { "Cu/XLPE/PVC 4x16+E16 MÁNG 200x100", "Cu/XLPE/PVC 0,6/1kV 4x16+E16", "Cu/XLPE/PVC 2x2.5mm2/PVC D20" })
+        {
+            List<string> luuY = SoDo("TĐ-1", "", "", "", new string[] { "MCCB 3P 100A|" + s + "|TTBC|1 kW" }, false).Doc().LuuY;
+            k.Dung("DN-CAP đọc đủ thì không báo: " + s, luuY.Count == 0, string.Join(" / ", luuY.ToArray()));
+        }
+        foreach (string s in new string[] { "0,6/1kV-Cu/XLPE/PVC 4x16+E16|Cu/XLPE/PVC", "Cu/XLPE/PVC-FR 2x2.5mm2/PVC D20|Cu/XLPE/PVC-FR" }) k.Chu("DN-CAP loại cáp " + s.Split('|')[0], MotLo("MCCB 3P 100A", s.Split('|')[0], "1 kW")["CAP"], s.Split('|')[1]);
         LoDien x = MotLo("MCB 2P 10A", "Cu/Mica/XLPE/FR-PVC 2x1.5mm2 L=35,5m", "1 kW");
         k.Chu("DN-CAP loại cáp giữ nguyên chữ, chiều dài", x["CAP"] + "|" + x["S"] + "|" + x["L"], "Cu/Mica/XLPE/FR-PVC|1,5|35,5");
         x = MotLo("MCB 2P 10A", "3Cx2,5mm2", "1 kW");
@@ -217,11 +235,15 @@ public class Thu19_DocSoDo
     static void CongSuat(ThuKiem k)
     {
         string[] ca = { "0,093 kW|0,093", "0.093kw|0,093", "Pđ = 37 kW|37", "(15kW)|15", "51W|0,051", "2x18W|0,036", "7.5 KW|7,5", "1.125 kW|1,125", "P: 110kW|110",
-            "120x3W|0,36", "100x18W|1,8", "2×22kW|44", "2*22kW|44", "22kW x 2|44", "(2x22)kW|44", "2X22 kW|44", "1 500W|1,5", "P = 1 500 W|1,5", "22kW x 380V|22" };
+            "120x3W|0,36", "100x18W|1,8", "2×22kW|44", "2*22kW|44", "22kW x 2|44", "(2x22)kW|44", "2X22 kW|44", "1 500W|1,5", "P = 1 500 W|1,5", "22kW x 380V|22",
+            "1,200W|1,2", "1.200W|1,2", "2x1,500W|3", "1,5W|0,0015", "1,200 kW|1,2" };
         foreach (string s in ca) { string[] c = s.Split('|'); k.Chu("DN-P " + c[0], MotLo("MCB 2P 10A", "2x2,5", c[0])["P"], c[1]); }
         foreach (string s in new string[] { "3x(2x18W)", "22+15kW" }) k.Dung("DN-P " + s + " còn số chưa dùng: có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC|" + s }, false).Doc().LuuY.Any(x => x.Contains(s)));
         k.Dung("DN-P 1.125 kW có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC|1.125 kW" }, false).Doc().LuuY.Any(s => s.Contains("1.125")));
-        LoDien l = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|BƠM BÙ ÁP 1,5kW|" }, false).Doc().Lo[0];
+        foreach (string s in new string[] { "1,200W", "1.200W" }) k.Dung("DN-P " + s + " có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC|" + s }, false).Doc().LuuY.Any(x => x.Contains(s) && x.Contains("nghìn")));
+        LoDien l = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|ĐÈN EXIT 1,200W|" }, false).Doc().Lo[0];
+        k.Chu("DN-P công suất W có dấu nghìn chung dòng với tên", l["DEN"] + "|" + l["P"], "ĐÈN EXIT|1,2");
+        l = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|BƠM BÙ ÁP 1,5kW|" }, false).Doc().Lo[0];
         k.Chu("DN-P tên và công suất chung một dòng", l["DEN"] + "|" + l["P"], "BƠM BÙ ÁP|1,5");
         l = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC: TỦ TRUNG TÂM BÁO CHÁY|1kW" }, false).Doc().Lo[0];
         k.Chu("DN-P mã và tên chung một dòng", l["DEN"] + "|" + l["TEN"], "TTBC|TỦ TRUNG TÂM BÁO CHÁY");
@@ -453,6 +475,16 @@ public class Thu19_DocSoDo
             q = SoDo("TĐ-1", "TBA 400kVA", "MCCB 3P 160A 36kA", "4x50+E25", new string[] { "MCB 3P 32A 10kA|4x6+E6|" + t + "|", BA[1] }, false).Doc();
             k.Dung("DN-KVA tải ghi kVA giữ tên lộ: " + t, q.SBa == 400 && q.Lo.Count == 3 && q.Lo.Any(l => l["DEN"].StartsWith(t.Substring(0, 8)) && l["AT"] == "32") && q.LuuY.Any(s => s.Contains("kVA")), q.SBa + " " + Het(q));
         }
+        // công suất tính toán, đặt, yêu cầu của tủ ghi sát nửa trên dây vào
+        foreach (string t in new string[] { "Stt=50kVA", "Sđ = 50 kVA", "Syc: 50kVA" })
+            foreach (string nguon in new string[] { "TỪ TỦ ĐIỆN TỔNG", "TBA" })
+            {
+                Bv b = SoDo("TĐ-1", nguon, "MCCB 3P 100A 6kA", "4x35", BA, false); b.Chu(t, 22, 50, 90, 2.5); KqDocSoDo r = b.Doc();
+                k.Dung("DN-KVA " + t + " cạnh dây vào, nguồn " + nguon, double.IsNaN(r.SBa) && r.Lo.Count == 4 && r.Lo[0]["TU"] == (nguon == "TBA" ? "TBA" : "TỦ ĐIỆN TỔNG") && r.LuuY.Any(s => s.Contains(t)), r.SBa + " " + Het(r) + " / " + string.Join(" / ", r.LuuY.ToArray()));
+            }
+        q = SoDo("TĐ-1", "TBA Stt=300kVA", "MCCB 3P 160A 36kA", "4x50+E25", BA, false).Doc();
+        k.Dung("DN-KVA TBA chỉ ghi công suất tính toán", double.IsNaN(q.SBa) && q.Lo.Count == 4 && q.Lo[0]["TU"] == "TBA" && q.LuuY.Any(s => s.Contains("Stt=300kVA")), q.SBa + " " + Het(q));
+        k.So("DN-KVA Sđm là công suất máy biến áp", SoDo("TĐ-1", "Sđm=1000kVA", "MCCB 3P 160A 36kA", "4x50+E25", BA, false).Doc().SBa, 1000, 0);
         q = SoDo("TĐ-1", "22/0,4kV-1000kVA", "MCCB 3P 160A 36kA", "4x50+E25", BA, false).Doc();
         k.Dung("DN-KVA số kVA ở đầu dây nguồn, không có chữ TBA", q.SBa == 1000 && q.Lo.Count == 4 && q.Lo[0]["TU"] == "TBA", q.SBa + " " + Het(q));
     }

@@ -51,7 +51,7 @@ public static partial class ThuTrangTl
         MoDn(); string h; int n;
 
         // ----- 1. chưa có lộ nào; vừa quét: thiếu L -----
-        n = GiaoDienLenh(); h = BamDn("Vẽ bảng"); Kt("DN chua co lo: noi cach lam, khong gui lenh", h.Contains("Chưa có lộ nào") && GiaoDienLenh() == n, h);
+        n = GiaoDienLenh(); h = BamDn("Vẽ bảng"); Kt("DN chua co lo: noi cach lam, khong gui lenh", h.Contains("Chưa có lộ nào") && h.Contains("ô Từ") && GiaoDienLenh() == n, h);
         DatDn("DN_CACH", "B2"); DatDn("DN_NHOM", "THANG"); BamDn("Quét sơ đồ"); Kt("DN Quet so do: gui lenh", LenhCuoi() == "PCCC_TT_DIEN", LenhCuoi());
         QuetDn("dn.dwg"); doc.Xong(false); Bom();
         Kt("DN vua quet: 9 dong, o L cam co ly do, Tu va Den dung yen", LuoiDn.Rows.Count == 9 && Cam(ODn("TTBC", "L")) && ODn("TTBC", "L").ToolTipText.StartsWith("Thiếu L (m)") && LuoiDn.Columns["TU"].Frozen && LuoiDn.Columns["DEN"].Frozen && !LuoiDn.Columns["TEN"].Frozen, LuoiDn.Rows.Count + ODn("TTBC", "L").ToolTipText);
@@ -142,7 +142,16 @@ public static partial class ThuTrangTl
         doc.Name = "mat bang.dwg"; dn.MoLai(); Bom(); Kt("DN dang o ban ve khac (do tuyen): noi so do cua ban ve nao, van tinh", TtDn.Contains("bản vẽ dn.dwg, đang mở mat bang.dwg") && Hien(ODn("EX", "KQ_CD")).Length > 0, TtDn); doc.Name = "dn.dwg";
         Lenh.LuuTenKhac = true; doc.Name = "luu.dwg"; dn.MoLai(); Bom(); Kt("DN luu ten khac: khong bao ban ve khac, phien theo ten moi", !TtDn.Contains("đang mở") && PhienDien.BanVe == "luu.dwg", TtDn + PhienDien.BanVe); doc.Name = "dn.dwg"; dn.MoLai(); Bom(); Lenh.LuuTenKhac = false;
         string mauCu = GiaoDien.ChuDe; GiaoDien.DatChuDe("toi"); CuaSoTinhToan.Mo("19"); CuaSoTinhToan.Mo("16"); GiaoDien.DatChuDe("sang"); CuaSoTinhToan.Mo("19"); Bom(); TextBox tomDn = Fd<TextBox>("tomTat");
-        Kt("DN doi kieu mau khi dang o trang khac: ve lai van doc duoc", TuongPhan(tomDn.ForeColor, tomDn.BackColor) >= 3 && LuoiDn.BackgroundColor == GiaoDien.Bang().BackgroundColor, tomDn.ForeColor + " " + tomDn.BackColor); GiaoDien.DatChuDe(mauCu);
+        Kt("DN doi kieu mau khi dang o trang khac: ve lai van doc duoc", TuongPhan(tomDn.ForeColor, tomDn.BackColor) >= 3 && LuoiDn.BackgroundColor == GiaoDien.Bang().BackgroundColor, tomDn.ForeColor + " " + tomDn.BackColor);
+        cuaSoDn.Close(); Bom(); MoDn(); // cửa sổ mới: chưa control nào của trang bị ghi màu riêng
+        foreach (string s in new string[] { "10", "13", "15", "16" }) { CuaSoTinhToan.Mo(s); Bom(); }
+        foreach (string mau in new string[] { "toi", "claude", "sang", "toi" }) // các trang trừ 16 đang khuất lúc đổi kiểu
+        {
+            CuaSoTinhToan.Mo("16"); GiaoDien.DatChuDe(mau); Bom();
+            foreach (string s in new string[] { "10", "13", "15", "19" }) { CuaSoTinhToan.Mo(s); SoiTrang(cuaSoDn, ((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cuaSoDn))[s], "khuat_doi_" + mau + "_" + s); }
+            Color dai = NutAq(dn, "Vẽ bảng").Parent.BackColor; Kt("  trang 19: nen dai nut dung kieu " + mau, dai.ToArgb() == GiaoDien.Nen.ToArgb() && dn.BackColor.ToArgb() == GiaoDien.Nen.ToArgb(), dai + " " + dn.BackColor);
+        }
+        GiaoDien.DatChuDe(mauCu);
         cuaSoDn.Close(); Bom();
         Kt("  dong cua so: khong giu trang nao", GiaoDien.DangMo.Count == 0, GiaoDien.DangMo.Count.ToString());
         foreach (string s in new string[] { "Quét sơ đồ", "Đo chiều dài" })

@@ -373,7 +373,7 @@ namespace TKPCCC.TinhToan.Dien
         }
 
         const string CHUA_TINH = "Chưa tính được, sửa các ô sau (nền đỏ: sai, nền cam: thiếu):";
-        const string CHUA_CO = "Chưa có lộ nào: bấm Quét sơ đồ, hoặc Thêm lộ rồi gõ Đến, P, L.";
+        const string CHUA_CO = "Chưa có lộ nào: bấm Quét sơ đồ, hoặc Thêm lộ rồi gõ Đến, P, L; lộ lấy điện từ tủ khác tủ nguồn thì gõ thêm ô Từ.";
 
         List<string> Thieu() { return kq.Thieu.ConvertAll(delegate(string s) { return "Lộ " + s + "."; }); }
 

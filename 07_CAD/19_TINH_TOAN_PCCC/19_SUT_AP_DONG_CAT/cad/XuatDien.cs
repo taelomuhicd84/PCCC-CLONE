@@ -267,9 +267,11 @@ namespace TKPCCC.TinhToan.Dien
                 }
                 string tu = V(BangDien.H("ikmin_u")), mau = V(BangDien.H("ikmin_r")) + "·" + V(BangDien.H("rho")), hai = coTt ? "" : "2·";
                 double u = Ts(so, coTt ? "DN_U1" : "DN_U3");
+                bool chan = k.IkMin == k.IkCuoi; // PhienDien đã lấy Ik lớn nhất thay cho số của công thức
                 so.ThemBuoc(nh, "Tổng chiều dài trên tiết diện", coTt ? "Σ(L/S + L/N)" : "Σ L/S", (coTt ? "S: dây pha, N: dây trung tính, mm²" : "S: dây pha, mm²") + (t.Exists(delegate(string x) { return x.Contains("("); }) ? "; tiết diện nhân thêm hệ số điện kháng của cáp lớn và hệ số số cáp song song" : ""), string.Join(" + ", t.ToArray()), N(tong), "m/mm²", ABB + "tr. 73");
                 b = so.ThemBuoc(nh, "Dòng ngắn mạch nhỏ nhất ở cuối lộ", "Ikmin = " + tu + "·U/(" + mau + "·" + hai + "Σ) ≥ ngưỡng cắt tức thời", "U: điện áp " + (coTt ? "pha" : "dây") + ", V; " + V(BangDien.H("rho")) + ": điện trở suất đồng, Ω·mm²/m; ngưỡng cắt tức thời "
-                    + V(k.NguongTu) + " A", tu + "·" + V(u) + "/(" + mau + "·" + hai + N(tong) + ")", A(k.IkMin), "A", QC + "2.6.5.4 b; " + ABB + "tr. 73");
+                    + V(k.NguongTu) + " A" + (chan ? "; công thức bỏ trở kháng máy biến áp nên lấy không quá Ik lớn nhất ở cuối lộ" : ""),
+                    tu + "·" + V(u) + "/(" + mau + "·" + hai + N(tong) + ")" + (chan ? " = " + A(TinhDien.IkMin(u, coTt ? tong : 2 * tong)) + "; lấy " + A(k.IkCuoi) : ""), A(k.IkMin), "A", QC + "2.6.5.4 b; " + ABB + "tr. 73");
                 b.Muc = k.IkMin >= k.NguongTu - 1e-9 ? MucDat.Dat : MucDat.CanhBao;
             }
         }
