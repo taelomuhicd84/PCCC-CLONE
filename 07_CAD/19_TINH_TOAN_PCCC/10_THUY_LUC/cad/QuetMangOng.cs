@@ -352,8 +352,8 @@ namespace TKPCCC
             if (t < 0) return true;
             DBText dt = e as DBText;
             if (dt != null) { double[] k = TT_HopChu(g.Dq, t, e); TT_ThemChuDn(g, t, chu, p, k, dt.Rotation); return true; }
-            DBObjectCollection manh = new DBObjectCollection(); int so = 0;
-            try
+            int so = 0;
+            using (DBObjectCollection manh = new DBObjectCollection()) try
             {
                 e.Explode(manh);
                 foreach (DBObject o in manh)
@@ -620,8 +620,7 @@ namespace TKPCCC
         /// MText: GeometricExtents là KHUNG kéo lúc vẽ, thường rộng hơn chữ ⇒ tách tạm thành từng dòng chữ (Explode, không ghi bản vẽ) rồi lấy bao chung.
         static double[] TT_HopChu(DuLieuQuet dq, int t, Entity e)
         {
-            DBObjectCollection dong = new DBObjectCollection();
-            try
+            using (DBObjectCollection dong = new DBObjectCollection()) try
             {
                 Extents3d h = new Extents3d();
                 if (e is MText) { e.Explode(dong); foreach (DBObject o in dong) h.AddExtents(((Entity)o).GeometricExtents); }

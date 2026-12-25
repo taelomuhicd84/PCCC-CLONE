@@ -647,7 +647,7 @@ namespace TKPCCC
                     h.PatternScale = 0.6 / m / 3.175; // ANSI31: vạch cách 3,175 đơn vị ở tỉ lệ 1
                     h.SetHatchPattern(HatchPatternType.PreDefined, "ANSI31");
                     h.Associative = false;
-                    h.AppendLoop(HatchLoopTypes.Outermost, new ObjectIdCollection { id });
+                    using (ObjectIdCollection bien = new ObjectIdCollection { id }) h.AppendLoop(HatchLoopTypes.Outermost, bien);
                     h.EvaluateHatch(true);
                     m2 += Math.Abs(pl.Area) * m * m;
                     n++;

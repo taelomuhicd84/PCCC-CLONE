@@ -31,9 +31,9 @@ namespace TKPCCC
             try
             {
                 DrawOrderTable dot = (DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForWrite);
-                dot.MoveToTop(new ObjectIdCollection(new ObjectId[] { e.ObjectId }));
+                using (ObjectIdCollection ids = new ObjectIdCollection(new ObjectId[] { e.ObjectId })) dot.MoveToTop(ids);
                 LayerTableRecord l = (LayerTableRecord)tr.GetObject(e.LayerId, OpenMode.ForRead);
-                if (l.Color.ColorIndex != MAU_VUNG) { l.UpgradeOpen(); l.Color = Color.FromColorIndex(ColorMethod.ByAci, MAU_VUNG); }
+                using (Color cu = l.Color, moi = Color.FromColorIndex(ColorMethod.ByAci, MAU_VUNG)) if (cu.ColorIndex != MAU_VUNG) { l.UpgradeOpen(); l.Color = moi; }
             }
             catch (System.Exception) { } // không đổi được thứ tự / màu: nét vẫn vẽ, không chặn
         }
@@ -440,10 +440,9 @@ namespace TKPCCC
             ObjectId net = KieuNet(n, e, lop, chaNet);
             string mau = n.Mau == null && n.BoMau == null ? null : MauKhoa(n, e, lop, chaMau);
             BlockReference br = e as BlockReference;
-            if (br != null)
+            if (br != null && (br is Table || sau > 6)) return;
+            if (br != null) using (DBObjectCollection con = new DBObjectCollection())
             {
-                if (br is Table || sau > 6) return;
-                DBObjectCollection con = new DBObjectCollection();
                 try { br.Explode(con); } catch (System.Exception) { }
                 bool cu = n.ChiCua, cuCua = n.TrongCua, cuBlock = n.TrongBlockCua;
                 // Karaoke ABC 21/11: block cửa (≤ 3,5 m, có cung cánh cửa) đặt trên layer tường: khuôn, cánh cửa không phải tường. Trước đây khuôn cửa bên này lối
@@ -459,13 +458,13 @@ namespace TKPCCC
                 catch (System.Exception) { } // không có hộp bao: xử lý như block thường
                 // Luật 05/12 S1: bóng trục / thẻ ký hiệu / cao độ nhận theo HÌNH (loivungBC: bóng trục layer "tuong", thẻ cửa A-Win-Tags) không làm tường;
                 // vẫn gom chữ, vòng trục, WIPEOUT như block cửa (TrongCua).
-                bool chuThich = !blockCua && KhoiChuThich(n, br, con) > 0;
-                if (chuThich) n.DemChuThich++;
-                n.ChiCua = tatIn ? n.ChiCua : chiCua; // block chèn trên layer tắt in: AutoCAD vẫn in nét con đặt layer khác; con layer 0 tự mang layer này (chaLop)
-                n.TrongCua = cuCua || blockCua || chuThich;
-                n.TrongBlockCua = cuBlock || blockCua;
                 try
                 {
+                    bool chuThich = !blockCua && KhoiChuThich(n, br, con) > 0;
+                    if (chuThich) n.DemChuThich++;
+                    n.ChiCua = tatIn ? n.ChiCua : chiCua; // block chèn trên layer tắt in: AutoCAD vẫn in nét con đặt layer khác; con layer 0 tự mang layer này (chaLop)
+                    n.TrongCua = cuCua || blockCua || chuThich;
+                    n.TrongBlockCua = cuBlock || blockCua;
                     foreach (DBObject x in con)
                     {
                         Entity c = x as Entity;
@@ -803,8 +802,7 @@ namespace TKPCCC
             double k = 0.002 / n.Tol, r = (x.MaxPoint.X - x.MinPoint.X) * k, c = (x.MaxPoint.Y - x.MinPoint.Y) * k;
             if (r < 0.8 || c < 0.8 || r > 8 || c > 8 || r * c > 50) return false;
             List<Point2d[]> s = new List<Point2d[]>();
-            DBObjectCollection con = new DBObjectCollection();
-            try { br.Explode(con); } catch (System.Exception) { }
+            using (DBObjectCollection con = new DBObjectCollection()) { try { br.Explode(con); } catch (System.Exception) { }
             foreach (DBObject o in con)
             {
                 Line ln = o as Line;
@@ -814,7 +812,7 @@ namespace TKPCCC
                     for (int i = 0; i < (pl.Closed ? pl.NumberOfVertices : pl.NumberOfVertices - 1); i++)
                         if (pl.GetSegmentType(i) == SegmentType.Line) { LineSegment2d g = pl.GetLineSegment2dAt(i); s.Add(new[] { g.StartPoint, g.EndPoint }); }
                 o.Dispose();
-            }
+            } }
             s = s.Where(q => { double L = q[0].GetDistanceTo(q[1]) * k; return L >= 0.6 && L <= 2.5; }).ToList();
             if (s.Count < 6 || s.Count > 2000) return false;
             foreach (Point2d[] a in s)
@@ -1944,8 +1942,8 @@ namespace TKPCCC
                     pa.Closed = true;
                     for (int i = 0; i < b.Count; i++) pb.AddVertexAt(i, b[i], 0, 0, 0);
                     pb.Closed = true;
-                    ca = Region.CreateFromCurves(new DBObjectCollection { pa });
-                    cb = Region.CreateFromCurves(new DBObjectCollection { pb });
+                    using (DBObjectCollection da = new DBObjectCollection { pa }) ca = Region.CreateFromCurves(da);
+                    using (DBObjectCollection db = new DBObjectCollection { pb }) cb = Region.CreateFromCurves(db);
                 }
                 Region ra = (Region)ca[0];
                 ra.BooleanOperation(op, (Region)cb[0]);
@@ -1957,15 +1955,14 @@ namespace TKPCCC
             finally
             {
                 foreach (DBObjectCollection dc in new[] { ca, cb })
-                    if (dc != null) foreach (DBObject o in dc) o.Dispose();
+                    if (dc != null) { foreach (DBObject o in dc) o.Dispose(); dc.Dispose(); }
             }
         }
 
         /// Các mặt của Region (nổ ra Region con khi nhiều mặt, ra cạnh khi một mặt): nối cạnh thành vòng, vòng lớn nhất là viền, vòng khác là lỗ.
         static void MatRegion(Region r, double tol, List<List<Point2d>> kq, HashSet<List<Point2d>> lo)
         {
-            DBObjectCollection con = new DBObjectCollection();
-            try
+            using (DBObjectCollection con = new DBObjectCollection()) try
             {
                 r.Explode(con);
                 List<Point2d[]> s = new List<Point2d[]>();
@@ -2541,8 +2538,8 @@ namespace TKPCCC
         /// shortcut: thang giữa phòng (thành lỗ) hoặc cắt đôi phòng thì không khoét; gặp thật thì nối lỗ ra tường gần nhất.
         static List<Point2d> KhoetHop(List<Point2d> z, Point2d[] h, double tol)
         {
-            DBObjectCollection ca = null, cb = null, con = new DBObjectCollection();
-            try
+            DBObjectCollection ca = null, cb = null;
+            using (DBObjectCollection con = new DBObjectCollection()) try
             {
                 using (Polyline pa = new Polyline())
                 using (Polyline pb = new Polyline())
@@ -2552,8 +2549,8 @@ namespace TKPCCC
                     Point2d[] g = { h[0], new Point2d(h[1].X, h[0].Y), h[1], new Point2d(h[0].X, h[1].Y) };
                     for (int i = 0; i < 4; i++) pb.AddVertexAt(i, g[i], 0, 0, 0);
                     pb.Closed = true;
-                    ca = Region.CreateFromCurves(new DBObjectCollection { pa });
-                    cb = Region.CreateFromCurves(new DBObjectCollection { pb });
+                    using (DBObjectCollection da = new DBObjectCollection { pa }) ca = Region.CreateFromCurves(da);
+                    using (DBObjectCollection db = new DBObjectCollection { pb }) cb = Region.CreateFromCurves(db);
                 }
                 Region ra = (Region)ca[0];
                 ra.BooleanOperation(BooleanOperationType.BoolSubtract, (Region)cb[0]);
@@ -2584,8 +2581,9 @@ namespace TKPCCC
             catch (System.Exception) { return null; } // modeler không trừ được: giữ vùng cũ
             finally
             {
-                foreach (DBObjectCollection dc in new[] { ca, cb, con })
-                    if (dc != null) foreach (DBObject o in dc) o.Dispose();
+                foreach (DBObjectCollection dc in new[] { ca, cb })
+                    if (dc != null) { foreach (DBObject o in dc) o.Dispose(); dc.Dispose(); }
+                foreach (DBObject o in con) o.Dispose();
             }
         }
 
@@ -4020,7 +4018,7 @@ namespace TKPCCC
                 {
                     BlockReference b = e as BlockReference;
                     if (b == null) return false;
-                    DBObjectCollection c = new DBObjectCollection();
+                    using (DBObjectCollection c = new DBObjectCollection())
                     try { b.Explode(c); return KhoiChuThich(n, b, c) > 0; }
                     catch (System.Exception) { return false; }
                     finally { foreach (DBObject x in c) x.Dispose(); }

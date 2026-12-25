@@ -61,6 +61,8 @@ vì kịch bản kẹt ở chỗ hỏi điểm làm hết RAM trước khi hết
 - `Table` kế thừa `BlockReference`: quét block phải bỏ `Table`, không thì ký hiệu trong bảng thống kê bị đếm như thiết bị.
 - `PromptKeywordOptions`/`PromptStringOptions` có mặc định tự nối `[A/B] <mặc định>` vào câu nhắc: đừng tự viết lại (sẽ lặp).
 - Block thư viện vẽ theo mm: chèn bằng API phải tự nhân tỉ lệ `0.001 / HeSoMet(db)` theo `INSUNITS`.
+- Đối tượng bọc tạo tạm (`ObjectIdCollection`, `DBObjectCollection`, `IdMapping`, `ResultBuffer`, `DynamicBlockReferencePropertyCollection`, `Color`) phải nằm trong `using`, kể cả khi là kết quả của lời gọi khác
+  (`GetXDataForApplication`, `CreateFromCurves`). Để .NET tự dọn thì nó huỷ ở luồng khác, AutoCAD sập lúc có lúc không (gốc lỗi: commit `050fd5c`). Phép canh ở nhóm `hk` của `thu_cad_tinh.ps1` báo đỏ khi thiếu, nhưng không thấy `Color` và `CreateFromCurves`.
 - Font SHX (`txt.shx`) không có dấu tiếng Việt: chữ tiếng Việt dùng kiểu chữ TrueType (`PCCC_ARIAL`).
 
 ## Khi thêm lệnh mới
