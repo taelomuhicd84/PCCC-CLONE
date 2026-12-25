@@ -429,9 +429,14 @@
   "nhan_dang": {
     "lop": [
       {"loai": "linh_tinh", "ma": "", "re": "^DN250$", "ghi_chu": "trong hồ sơ người dùng DN250 là layer linh tinh (tủ, đèn, sơ đồ), không phải ống DN250"},
+      {"loai": "ong", "ma": "ONG_DN{n}", "re": "^(?!.*\\b(?:TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|K[YI] ?HIEU|NOTES?|ANNO\\w*|HATCH|LEADER|TEN|TITLE|SYMB\\w*|SUPPOR\\w*|LUON|GIO|THOA?T NUOC|NUOC THAI|NUOC MUA|BE TONG|SINH HOAT)\\b).*\\b(?:ONG|PIPES?|PIPING)\\b.*?(?:DN|\\bD|\\bPHI)[ .\\-]?(\\d{2,3})(?![0-9])", "ghi_chu": "tên ghi rõ ống kèm cỡ: là ống dù tên còn có chữ trục, tường, đầu phun"},
+      {"loai": "day", "ma": "ONG_LUON_D16", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?16(?![0-9])", "ghi_chu": "ống luồn dây"},
+      {"loai": "day", "ma": "ONG_LUON_D20", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?20(?![0-9])", "ghi_chu": "ống luồn dây"},
+      {"loai": "day", "ma": "ONG_LUON_D25", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?25(?![0-9])", "ghi_chu": "ống luồn dây"},
+      {"loai": "day", "ma": "ONG_LUON_D32", "re": "\\bLUON\\b.*\\b(?:D|PHI) ?32(?![0-9])", "ghi_chu": "ống luồn dây"},
       {"loai": "thiet_bi", "ma": "", "re": "EQUIP|EQMT|EQMNT|\\bEQ\\b|THIET ?BI|VALVE|DAU PHUN|SPKLER HEAD|\\$\\.1\\.SMOKE|\\$\\.1\\.1 NET LIEN|\\$\\.2\\.10 SPRINKLER|RESISTOR|\\bFA-ALARM\\b|EMERGENCY|EXIT EQUIP", "ghi_chu": "layer ký hiệu thiết bị: không cộng chiều dài"},
       {"loai": "bo", "ma": "", "re": "\\$\\.4\\.|\\b(TEXT\\w*|TXT\\w*|CHU|DIM\\w*|KICH ?THUOC|GHI ?CHU|KY ?HIEU|KI ?HIEU|NOTES?|ANNO\\w*|HATCH|HACTH|KHUNG|TRUC|GRID\\w*|TITLE|TEN|LEADER|SUPPOR\\w*|SYMB\\w*|DEFPOINTS|WALL|TUONG|DOOR|CUA|COT|COL\\w*|BEAM|DAM|DETAIL|CENTER LINE)\\b", "ghi_chu": "chữ, kích thước, nền; không gợi ý theo tên, nhưng VẪN xét nếu nét chạm thiết bị hoặc nằm cạnh chữ DN"},
-      {"loai": "ong", "ma": "ONG_DN{n}", "re": "(?:(?<![A-Z])DN[ .\\-]?|(?:ONG|PIPE|SPR|SPRINKLER|CHUA CHAY|FP|FF|CC)\\b.*\\b(?:D|PHI)[ .\\-]?)(\\d{2,3})(?![0-9])", "ghi_chu": "cỡ nằm trong tên layer"},
+      {"loai": "ong", "ma": "ONG_DN{n}", "re": "^(?!.*\\b(?:LUON|GIO|THOA?T NUOC|NUOC THAI|NUOC MUA|BE TONG|SINH HOAT)\\b).*?(?:(?<![A-Z])DN[ .\\-]?|(?:ONG|PIPE|SPR|SPRINKLER|CHUA CHAY|FP|FF|CC)\\b.*\\b(?:D|PHI)[ .\\-]?)(\\d{2,3})(?![0-9])", "ghi_chu": "cỡ nằm trong tên layer"},
       {"loai": "day", "ma": "DAY_BC_10_FR", "re": "\\bFA-FR-SMOKE\\b", "ghi_chu": "mẫu người dùng: dây tín hiệu chống cháy"},
       {"loai": "day", "ma": "DAY_BC_10", "re": "\\bFA-SMOKE\\b", "ghi_chu": "mẫu người dùng: dây tín hiệu thường"},
       {"loai": "day", "ma": "DAY_NGUON_15_FR", "re": "\\bFA-FR-BELL\\b", "ghi_chu": "mẫu người dùng: dây nguồn chuông, đèn chống cháy"},
