@@ -161,7 +161,7 @@ namespace TKPCCC
                     .Concat(NetLa.Where(n => Bc.Doan != null && RE_LOP_GIO.IsMatch(Hoa(n.L.Lop)))).ToList();
                 if (net.Count == 0) return;
                 List<double[]> daCo = Gio.Where(g => g.K.Kieu == KieuGio.Ong).Select(g => new[] { g.Truc[0], g.Truc[1], g.Truc[2], g.Truc[3], g.K.W1 / 1000.0 }).ToList();
-                KqOngNet kq = KlOngGioNet.Ghep(net.Select(n => n.N).ToList(), chu, CHU_CACH, ngat, Chu.Where(c => RE_QUAT.IsMatch(Hoa(c.Chu))).Select(c => new[] { c.X, c.Y }).ToList(), daCo);
+                KqOngNet kq = KlOngGioNet.Ghep(net.Select(n => n.N).ToList(), chu, CHU_CACH, ngat, Chu.Where(c => RE_QUAT.IsMatch(Hoa(c.Chu))).Select(c => new[] { c.X, c.Y }).ToList(), daCo, new HashSet<string>(net.Where(n => n.L.DaGan).Select(n => n.L.Lop)));
                 foreach (OngNet o in kq.Ong)
                 {
                     double x = (o.Tim[0] + o.Tim[2]) / 2, y = (o.Tim[1] + o.Tim[3]) / 2;

@@ -44,12 +44,12 @@ namespace TKPCCC.KhoiLuong
 
         /// net: nét trên layer ống gió (nét kín thì điểm cuối lặp điểm đầu). chuCach: chữ cỡ ghi cách tim tới đâu. ngat: chỗ đặt ký hiệu ngắt ống {x, y}.
         /// boChu: tâm chữ của bảng thông số quạt, khung quanh chữ đó không phải ống. daCo: tim {x0, y0, x1, y1, rộng} của ống đã đếm bằng block.
-        public static KqOngNet Ghep(List<NetKl> net, List<ChuCoGio> chu, double chuCach, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo)
+        public static KqOngNet Ghep(List<NetKl> net, List<ChuCoGio> chu, double chuCach, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo, ICollection<string> lopTin = null)
         {
             KqOngNet kq = new KqOngNet();
             List<double[]> canh = new List<double[]>(); List<OngNet> ung = new List<OngNet>();
             foreach (IGrouping<string, NetKl> lop in net.GroupBy(n => n.Lop)) { List<double[]> c = new List<double[]>(); UngVien(lop.Key, lop.ToList(), chu, chuCach, c, ung); canh.AddRange(c); }
-            Chon(net, canh, ung, ngat, boChu, daCo, kq);
+            Chon(net, canh, ung, ngat, boChu, daCo, lopTin, kq);
             return kq;
         }
 
@@ -146,20 +146,22 @@ namespace TKPCCC.KhoiLuong
 
         }
 
-        static void Chon(List<NetKl> net, List<double[]> canh, List<OngNet> ung, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo, KqOngNet kq)
+        static void Chon(List<NetKl> net, List<double[]> canh, List<OngNet> ung, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo, ICollection<string> lopTin, KqOngNet kq)
         {
             List<OngNet> nhan = new List<OngNet>(), roi = new List<OngNet>();
             Func<OngNet, bool> trung = o => nhan.Any(n => De(n, o) || MatDau(n, o) || Canh(n, o));
-            List<double[]> hop = HopCheo(canh);
+            List<double[]> hop = HopCheo(canh); List<OngNet> bangQuat = new List<OngNet>();
+            HashSet<string> coChu = new HashSet<string>(ung.Where(o => o.Co != null).Select(o => o.Lop)); // layer không có chữ cỡ nào thì hai nét song song có thể là tường, băng tải: chỉ báo
             // vỏ bọc vẽ thêm một vòng ngoài, có khi ở layer khác: cùng dài thì lấy vòng trong
             foreach (OngNet o in ung.OrderByDescending(x => x.Diem).ThenByDescending(x => Math.Round(x.L0, 1)).ThenBy(x => x.RongVe))
             {
-                if (daCo.Any(d => KlLoaiTru.Cach((o.Tim[0] + o.Tim[2]) / 2, (o.Tim[1] + o.Tim[3]) / 2, d) <= Math.Max(d[4], o.RongVe) / 2)) { kq.Dung.UnionWith(o.Handle); continue; }
-                if (boChu.Any(c => KlLoaiTru.Cach(c[0], c[1], o.Tim) <= o.RongVe / 2)) continue; // khung bảng thông số quạt
+                if (daCo.Any(d => KlLoaiTru.SongSong(d, o.Tim) && KlLoaiTru.Cach((o.Tim[0] + o.Tim[2]) / 2, (o.Tim[1] + o.Tim[3]) / 2, d) <= Math.Max(d[4], o.RongVe) / 2)) { kq.Dung.UnionWith(o.Handle); continue; }
+                // khung thông số quạt thì bỏ, dòng dài có thể là ống nên để báo; chữ thông số nằm ngay trong nhãn cỡ của ống ("800x400 - 12000 m3/h") thì là ống
+                if (boChu.Any(c => KlLoaiTru.Cach(c[0], c[1], o.Tim) <= o.RongVe / 2 && !(o.Co != null && Math.Abs(c[0] - o.Co.X) + Math.Abs(c[1] - o.Co.Y) <= 0.01))) { if (o.L0 >= 3 * o.RongVe) bangQuat.Add(o); continue; }
                 if (hop.Any(h => TrongHop(h, o))) continue;
                 if (Mau(o, ngat)) { if (!kq.Dung.Contains(o.Handle[0])) kq.KyHieu += o.L0; kq.Dung.UnionWith(o.Handle); continue; }
                 if (trung(o)) continue;
-                if (o.Diem % 10 >= 2 || Tron(o) && o.L0 >= 0.5 && o.L0 >= 1.5 * o.RongVe) nhan.Add(o); else roi.Add(o);
+                if (o.Diem % 10 >= 2 || (lopTin == null || lopTin.Contains(o.Lop) || coChu.Contains(o.Lop)) && Tron(o) && o.L0 >= 0.5 && o.L0 >= 1.5 * o.RongVe) nhan.Add(o); else roi.Add(o);
             }
             double w; double[] st;
             for (bool doi = true; doi; ) // đoạn ngắn không có chữ: nhận khi nối với ống đã nhận cùng bề rộng
@@ -175,7 +177,7 @@ namespace TKPCCC.KhoiLuong
                 }
             }
             nhan.RemoveAll(o => nhan.Any(n => n != o && Ngang(n, o)));
-            foreach (OngNet o in roi.Where(o => o.L0 >= 1 && o.L0 >= 1.5 * o.RongVe).OrderByDescending(o => o.L0))
+            foreach (OngNet o in roi.Concat(bangQuat).Where(o => o.L0 >= 1 && o.L0 >= 1.5 * o.RongVe).OrderByDescending(o => o.L0))
                 if (!trung(o) && !kq.KhongRo.Any(n => De(n, o) || MatDau(n, o) || Canh(n, o))) { o.Dai = o.L0; kq.KhongRo.Add(o); }
 
             List<double[]> tim = Noi(nhan, canh);

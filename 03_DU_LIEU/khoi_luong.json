@@ -447,7 +447,7 @@
       {"loai": "ong", "ma": "KHI_DAN", "re": "HFC|FM ?200|NOVEC|\\bCO2\\b|KHI CHUA CHAY", "ghi_chu": "ống khí"},
       {"loai": "ong", "ma": "ONG_DN?", "re": "\\bFOAM\\b|\\bBOT\\b", "ghi_chu": "ống bọt"},
       {"loai": "ong_gio", "ma": "", "re": "GRILL|DIFFUSER|LOUVER|LOUVRE|MIENG GIO", "ghi_chu": "miệng gió: đếm cái, không cộng dài"},
-      {"loai": "ong_gio", "ma": "ONG_GIO_?", "re": "DUCT|ONG GIO|\\bONG-?GIO|\\b(GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b", "ghi_chu": "ống gió; hệ hút / cấp đọc ở tên: EXHAUST, EA, THAI, HUT = hút; SUPPLY, SA, TUOI, FRESH, OA, PA, TANG AP = cấp"},
+      {"loai": "ong_gio", "ma": "ONG_GIO_?", "re": "(?<!\\bPRO|\\bCON|\\bRE|\\bVIA|\\bIN)DUCT|ONG GIO|\\bONG-?GIO|^(?!.*\\b(?:THANG|BUONG|TUONG|VACH|STAIRS?|WALLS?)\\b).*\\b(GIO THAI|GIO CAP|GIO TUOI|HUT KHOI|TANG AP|TAO AP|EXHAUST|FRESH ?AIR|S?EAD|SAD|PAD|FAD|OAD|M-EA|M-OA|M-SA)\\b", "ghi_chu": "ống gió; hệ hút / cấp đọc ở tên: EXHAUST, EA, THAI, HUT = hút; SUPPLY, SA, TUOI, FRESH, OA, PA, TANG AP = cấp"},
       {"loai": "day", "ma": "DAY_BC_10", "tam": true, "re": "^([0-9.]+ ?|PC ?- ?|TH )?(DAY |TUYEN |HE THONG |HT )?(BAO ?CHAY|FIRE ?ALARM)$|^(\\w+ - )?DAY (BC|TIN HIEU)$", "ghi_chu": "tên layer là dây báo cháy, không ghi loại, tạm lấy dây tín hiệu 2x1,0"},
       {"loai": "day", "ma": "DAY_DEN_15", "tam": true, "re": "^(\\w+ - )?DAY (DC|EXIT|(DEN )?SU CO)$", "ghi_chu": "tên layer là dây đèn, không ghi loại, tạm lấy dây nguồn đèn 2x1,5"},
       {"loai": "day", "ma": "DAY_?", "re": "FA-WIRE|\\bDAY\\b|TIN HIEU|F-CABLE|\\bCAP\\b(?! NUOC)|CABLE|\\bWIRE\\b|FIRE ?ALARM|BAO ?CHAY|\\bFA-(?:DEVICE|MULTI|FR|BELL)", "ghi_chu": "dây, cáp; loại lấy từ kiểu nét hoặc chữ cạnh"},

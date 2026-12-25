@@ -40,6 +40,7 @@ namespace TKPCCC.TinhToan
             // tên ghi rõ là ống kèm cỡ thì là ống, dù có chữ trục, tường, đầu phun; ống luồn, ống gió, ống thoát nước không phải ống chữa cháy
             lop("ỐNG TRỤC ĐỨNG DN100", "", "ong", "ONG_DN100", 0.9); lop("ỐNG ĐẦU PHUN DN25", "", "ong", "ONG_DN25", 0.9); lop("ỐNG CẤP TỦ TƯỜNG D60", "", "ong", "ONG_DN50", 0.9); lop("TEXT ỐNG DN100", "", "bo", "", 0.9); lop("KÝ HIỆU ỐNG DN50", "", "bo", "", 0.9); lop("TDM COT", "", "bo", "", 0.9);
             lop("ỐNG LUỒN D20", "", "day", "ONG_LUON_D20", 0.85); lop("ỐNG LUỒN DÂY D25 BC", "", "day", "ONG_LUON_D25", 0.7); lop("ỐNG GIÓ D300", "", "ong_gio", "", 0.6); lop("ỐNG THOÁT NƯỚC D90", "", "", "", 0);
+            lop("PRODUCTION LINE", "", "", "", 0); lop("BUỒNG THANG TĂNG ÁP", "", "", "", 0); lop("ỐNG GIÓ TĂNG ÁP BUỒNG THANG", "", "ong_gio", "ONG_GIO_TA", 0.6); lop("MAINDUCT", "", "ong_gio", "", 0.6); lop("TĂNG ÁP", "", "ong_gio", "ONG_GIO_TA", 0.6);
             // tên chỉ nói hệ: tạm lấy dây tín hiệu, vừa đủ ngưỡng 0,8 để được cộng; kiểu nét nói rõ hơn thì theo kiểu nét; ống không có cỡ thì mã rỗng
             foreach (string s in new[] { "BAOCHAY", "BAO CHAY", "bao_chay", "DAY BAO CHAY", "BÁO CHÁY", "FIRE ALARM", "FIRE_ALARM", "X$0$BAOCHAY", "1P - day BC", "DAY TIN HIEU", "PC - Bao chay", "000.BAO CHAY", "TH BAO CHAY" }) lop(s, "Continuous", "day", "DAY_BC_10", 0.8);
             k.Dung("layer BAOCHAY nói rõ là tạm lấy", n.Lop("BAOCHAY", 6, "").LyDo == "tên layer là dây báo cháy, không ghi loại, tạm lấy dây tín hiệu 2x1,0", n.Lop("BAOCHAY", 6, "").LyDo);

@@ -27,6 +27,22 @@ namespace TKPCCC.TinhToan
             n.Add(N(-0.2, 0.3, 6.2, 0.3)); // nét tim không chia ống làm hai ống 300
             k.Chu("có nét tim", Ke(Ghep(n, C(3, 1, 600, 300, ""))), "600x300:6");
 
+            // nhãn ống ghi luôn lưu lượng, nằm trong lòng ống 10 × 0,8 m: vẫn là ống; dòng bảng thông số quạt 6 × 1 m không có cỡ ống thì không đếm nhưng phải báo; khung 2 × 1 m quanh thông số quạt thì bỏ
+            Func<List<NetKl>, double, double, ChuCoGio[], KqOngNet> coQuat = (net, x, y, co) => KlOngGioNet.Ghep(net, co.ToList(), 2, new List<double[]>(), new List<double[]> { new[] { x, y } }, new List<double[]>());
+            k.Chu("nhãn ống có cả m3/h", Ke(coQuat(new List<NetKl> { N(0, 0, 10, 0), N(0, 0.8, 10, 0.8) }, 5, 0.4, new[] { C(5, 0.4, 800, 400, "") })), "800x400:10");
+            KqOngNet bangQuat = coQuat(new List<NetKl> { Hop(0, 0, 6, 1) }, 3, 0.5, new ChuCoGio[0]);
+            k.Dung("dòng bảng thông số quạt: không đếm, có báo", bangQuat.Ong.Count == 0 && bangQuat.KhongRo.Count == 1);
+            bangQuat = coQuat(new List<NetKl> { Hop(0, 0, 2, 1) }, 1, 0.5, new ChuCoGio[0]);
+            k.Dung("khung nhỏ quanh thông số quạt: bỏ, không báo", bangQuat.Ong.Count == 0 && bangQuat.KhongRo.Count == 0);
+            // ống hai nét đứng bắt chéo qua ống block nằm ngang rộng 1 m: là hai ống; nằm trùng ống block thì là một
+            Func<double[], KqOngNet> coBlock = b => KlOngGioNet.Ghep(new List<NetKl> { N(4.8, -5, 4.8, 5), N(5.2, -5, 5.2, 5) }, new List<ChuCoGio> { C(5, 3, 400, 300, "") }, 2, new List<double[]>(), new List<double[]>(), new List<double[]> { b });
+            k.Chu("ống hai nét bắt chéo ống block", Ke(coBlock(new double[] { 0, 0, 10, 0, 1 })), "400x300:10");
+            k.Chu("ống hai nét trùng ống block", Ke(coBlock(new double[] { 5, -5, 5, 5, 0.4 })), "");
+            // tường buồng thang, băng tải: cả layer không có chữ cỡ nào thì không đếm, chỉ báo; người dùng đã gán layer là ống gió thì đếm
+            Func<string[], KqOngNet> layerLa = tin => KlOngGioNet.Ghep(new List<NetKl> { N(0, 0, 20, 0), N(0, 0.6, 20, 0.6) }, new List<ChuCoGio>(), 2, new List<double[]>(), new List<double[]>(), new List<double[]>(), tin);
+            k.Dung("layer không có chữ cỡ ống: không đếm, có báo 20 m", layerLa(new string[0]).Ong.Count == 0 && layerLa(new string[0]).KhongRo.Sum(o => o.Dai) == 20);
+            k.Chu("layer đã gán là ống gió: đếm", Ke(layerLa(new[] { "DUCT" })), "600x?:20");
+
             KqOngNet le = Ghep(new List<NetKl> { N(0, 0, 6, 0), N(0, 0.617, 6, 0.617) }, C(3, 1, 400, 200, ""));
             k.Chu("rộng 617 không khớp chữ, không tròn 50: không đếm", Ke(le), "");
             k.So("rộng lẻ thì báo 6 m", le.KhongRo.Sum(o => o.Dai), 6, 1e-6);

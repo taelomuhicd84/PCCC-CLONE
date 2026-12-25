@@ -424,6 +424,13 @@ namespace TKPCCC.KhoiLuong
         static string Tam(DiemKl k) { return Math.Round(k.X, 2) + "|" + Math.Round(k.Y, 2); }
         static double Giua(IEnumerable<double> x) { List<double> t = x.OrderBy(v => v).ToList(); return t[t.Count / 2]; }
 
+        /// Hai đoạn song song, sai không quá 6°.
+        internal static bool SongSong(double[] a, double[] b)
+        {
+            double ax = a[2] - a[0], ay = a[3] - a[1], bx = b[2] - b[0], by = b[3] - b[1];
+            return Math.Abs(ax * by - ay * bx) <= 0.1 * Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by));
+        }
+
         static IEnumerable<double[]> Doan(NetKl n) { for (int i = 0; i + 3 < n.P.Length; i += 2) yield return new[] { n.P[i], n.P[i + 1], n.P[i + 2], n.P[i + 3] }; }
         internal static double Cach(double x, double y, double[] t)
         {
