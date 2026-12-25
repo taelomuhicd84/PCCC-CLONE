@@ -474,8 +474,9 @@ if ($s.Count -eq 12 -and $m.Count -eq 3 -and $kq.Count -eq 15) {
 }
 # ===== Lan 13: HK phep tinh 13. So sau dau # = so cau tra loi cua lenh; thieu mot cau la accoreconsole treo, moi cau hoi moi cua lenh phai them dung mot dong =====
 if (Can 'hk') {
-$ho = @(Select-String -Path "$G19\13_HUT_KHOI_BU_KHI\cad\*.cs", "$G19\05_NEN_TANG_TINH\cad\*.cs" -Pattern '(?<!using \([^()]*)(new (IdMapping|ObjectIdCollection|ResultBuffer|DBObjectCollection)\b|\.DynamicBlockReferencePropertyCollection)')
-Kiem ($ho.Count -eq 0 -and (Test-Path "$G19\13_HUT_KHOI_BU_KHI\cad\BlockHk.cs")) 'HK moi bo tham so block dong, IdMapping, ObjectIdCollection, ResultBuffer deu nam trong using' ($ho -join '; ')
+$canh = '05_NEN_TANG\cad', '07_KIEN_TRUC\cad', '09_PCCC\*\cad', '10_TIEN_ICH\cad', '15_THU_VIEN_BLOCK\cad', '15_THU_VIEN_BLOCK\*\cad', '19_TINH_TOAN_PCCC\*\cad' | ForEach-Object { "$(Split-Path -Parent $G19)\$_\*.cs" }
+$ho = @($canh | ForEach-Object { if (Test-Path $_) { Select-String -Path $_ -Pattern '(?<!using \([^()]*)(new (IdMapping|ObjectIdCollection|ResultBuffer|DBObjectCollection)\b|\.DynamicBlockReferencePropertyCollection|\.GetXDataForApplication\()' } else { "khong co tep nao: $_" } })
+Kiem ($ho.Count -eq 0) 'HK moi bo tham so block dong, IdMapping, ObjectIdCollection, ResultBuffer (ke ca XData doc ra), DBObjectCollection tao trong ma cad cua 05, 07, 09, 10, 15, 19 deu nam trong using' ($ho -join '; ')
 $env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio" # block nguoi dung thay: khong ghi vao 15_THU_VIEN_BLOCK cua repo
 $d17 = Chay 'hk' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK') +
   @('PCCC_TT_HUTKHOI', '3000,3000', '10000,6000', '24000,6000', '25000,3000', '', '29500,6000') + # 6: ham xe, loi thang (thanh lo), kho, kho lan hai (bo), Enter, quat

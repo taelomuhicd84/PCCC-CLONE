@@ -196,14 +196,17 @@ namespace TKPCCC
 
         static void TT_Chep(Database nguon, ObjectId bangNguon, ICollection<string> ten, Database dich, ObjectId bangDich)
         {
-            ObjectIdCollection ids = new ObjectIdCollection();
-            using (Transaction tr = nguon.TransactionManager.StartTransaction())
+            using (ObjectIdCollection ids = new ObjectIdCollection())
+            using (IdMapping bang = new IdMapping())
             {
-                SymbolTable b = (SymbolTable)tr.GetObject(bangNguon, OpenMode.ForRead);
-                foreach (string t in ten) if (b.Has(t)) ids.Add(b[t]);
-                tr.Commit();
+                using (Transaction tr = nguon.TransactionManager.StartTransaction())
+                {
+                    SymbolTable b = (SymbolTable)tr.GetObject(bangNguon, OpenMode.ForRead);
+                    foreach (string t in ten) if (b.Has(t)) ids.Add(b[t]);
+                    tr.Commit();
+                }
+                if (ids.Count > 0) nguon.WblockCloneObjects(ids, bangDich, bang, DuplicateRecordCloning.Ignore, false);
             }
-            if (ids.Count > 0) nguon.WblockCloneObjects(ids, bangDich, new IdMapping(), DuplicateRecordCloning.Ignore, false);
         }
 
         // ======================= block ⇒ KhoiSd (ảnh PNG vẽ đúng hình người dùng thay) =======================
@@ -383,8 +386,8 @@ namespace TKPCCC
                 if (g.Nua > 0 && Math.Abs(hop[0] + hop[2]) > 0.3 * g.Nua) TT_BaoTl(ed, "Lưu ý: điểm chèn của block \"" + tu + "\" không ở giữa chiều dài, ký hiệu sẽ lệch khỏi chỗ ngắt ống. Đổi điểm gốc block (BEDIT) rồi thay lại.");
                 tr.Commit();
             }
-            ObjectIdCollection ids = new ObjectIdCollection(); ids.Add(idKhoi);
-            TT_SuaMau(delegate(Database mau) { db.WblockCloneObjects(ids, mau.BlockTableId, new IdMapping(), DuplicateRecordCloning.Replace, false); }, null);
+            using (ObjectIdCollection ids = new ObjectIdCollection { idKhoi })
+                TT_SuaMau(delegate(Database mau) { using (IdMapping bang = new IdMapping()) db.WblockCloneObjects(ids, mau.BlockTableId, bang, DuplicateRecordCloning.Replace, false); }, null);
             TT_In(ed, "MAUSODO", "block=" + khoa + " ti_le=" + SoVn.Inv(tl, 6) + " goc=" + SoVn.Inv(quay * 180 / Math.PI, 2) + " doi_tuong=" + moi.Count + " bo=" + bo + " tu=" + tu);
             PhienThuyLuc.XongLenh("Đã thay ký hiệu " + MauSd.TenKhoi(khoa) + " bằng block \"" + tu + "\"" + (bo > 0 ? " (bỏ " + bo + " đối tượng không chép được)." : "."));
         }

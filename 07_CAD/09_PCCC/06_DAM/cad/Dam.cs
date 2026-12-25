@@ -44,10 +44,12 @@ namespace TKPCCC
         static bool DocDam(Entity e, out double b, out double h)
         {
             b = h = 0;
-            ResultBuffer rb = e.GetXDataForApplication(APP_DAM);
-            if (rb == null) return false;
-            TypedValue[] v = rb.AsArray();
-            rb.Dispose();
+            TypedValue[] v;
+            using (ResultBuffer rb = e.GetXDataForApplication(APP_DAM))
+            {
+                if (rb == null) return false;
+                v = rb.AsArray();
+            }
             if (v.Length < 4 || Convert.ToString(v[1].Value) == "nhan") return false;
             b = Convert.ToDouble(v[2].Value, CultureInfo.InvariantCulture);
             h = Convert.ToDouble(v[3].Value, CultureInfo.InvariantCulture);
@@ -110,8 +112,7 @@ namespace TKPCCC
             DangKyAppDam(db, tr);
             double m = HeSoMet(db), cao = 0.25 / m;
             MText nhan = null;
-            ResultBuffer cu = e.GetXDataForApplication(APP_DAM);
-            if (cu != null)
+            using (ResultBuffer cu = e.GetXDataForApplication(APP_DAM)) if (cu != null)
             {
                 foreach (TypedValue t in cu.AsArray())
                     if (t.TypeCode == (int)DxfCode.ExtendedDataHandle)
@@ -123,7 +124,6 @@ namespace TKPCCC
                         }
                         catch (System.Exception) { }
                     }
-                cu.Dispose();
             }
             string chu = "D " + ChuBxh(b, h);
             if (nhan == null)
@@ -166,11 +166,11 @@ namespace TKPCCC
                 them(nhan);
             }
             else nhan.Contents = chu;
-            nhan.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_DAM), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "nhan"),
-                new TypedValue((int)DxfCode.ExtendedDataHandle, e.Handle.ToString()));
-            e.XData = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_DAM), new TypedValue((int)DxfCode.ExtendedDataAsciiString, ChuBxh(b, h)),
+            using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_DAM), new TypedValue((int)DxfCode.ExtendedDataAsciiString, "nhan"),
+                new TypedValue((int)DxfCode.ExtendedDataHandle, e.Handle.ToString()))) nhan.XData = rb;
+            using (ResultBuffer rb = new ResultBuffer(new TypedValue((int)DxfCode.ExtendedDataRegAppName, APP_DAM), new TypedValue((int)DxfCode.ExtendedDataAsciiString, ChuBxh(b, h)),
                 new TypedValue((int)DxfCode.ExtendedDataReal, b), new TypedValue((int)DxfCode.ExtendedDataReal, h),
-                new TypedValue((int)DxfCode.ExtendedDataHandle, nhan.Handle.ToString()));
+                new TypedValue((int)DxfCode.ExtendedDataHandle, nhan.Handle.ToString()))) e.XData = rb;
             return nhan;
         }
 
@@ -281,9 +281,8 @@ namespace TKPCCC
                     double b, h;
                     if (!DocDam(e, out b, out h))
                     {
-                        ResultBuffer rb = e.GetXDataForApplication(APP_DAM);
-                        if (rb != null) rb.Dispose(); // nhãn dầm của plugin: không đối chiếu với chính nó
-                        else khac.Add(id);
+                        using (ResultBuffer rb = e.GetXDataForApplication(APP_DAM))
+                            if (rb == null) khac.Add(id); // có XData là nhãn dầm của plugin: bỏ, không đối chiếu với chính nó
                         continue;
                     }
                     idDam.Add(id);
