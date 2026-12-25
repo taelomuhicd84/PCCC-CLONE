@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -16,6 +17,7 @@ namespace TKPCCC
     public partial class Lenh
     {
         const double TT_MP_TUA = 0.15, TT_MP_HO_NHAC = 1, TT_MP_CUA_MIN = 0.3; // m, quy ước: ô hẹp hơn CUA_MIN không phải cửa; ranh cách nét tường trong thế là tựa vào tường; phòng hở nhiều hơn thế thì nhắc
+        const double TT_MP_VO = 0.5, TT_MP_ROI = 0.05; // m, quy ước: hai ranh cách nhau trong thế là của cùng một phòng (vẽ lại theo tim hay mép ngoài tường); hình cách ranh phòng từ thế trở lên là đứng rời
 
         /// h: cửa sổ {x0, y0, x1, y1}, WCS, đơn vị bản vẽ. Mỗi mặt bằng có tên tầng một phần tử; tầng nào hỏng thì ghi luuY và bỏ qua, hỏng hết thì ném lỗi.
         /// Tầng chưa có vùng trên layer PCCC_VUNG thì máy tự nhận và VẼ vùng ở đó như PCCC_TT_HK_TUDONG.
@@ -52,22 +54,26 @@ namespace TKPCCC
             string o = t.Ten == "" ? "" : t.Ten + ": ";
             double[] g = { t.H[0] * m, t.H[1] * m };
             MatBangMp mb = new MatBangMp { Ten = t.Ten, Chu = t.Chu, SoTang = t.SoTang, GocX = g[0], GocY = g[1], M = m, H = t.H };
-            Func<List<List<Point2d>>> docVung = () => VungCoSan(db).Where(d => d.Count > 2 && TT_HkTrong(t.H, DiemTrongMat(d))).ToList();
+            Func<List<List<Point2d>>> docVung = () => TT_MpDocVung(db, t.H);
             List<List<Point2d>> co = docVung();
-            if (co.Count == 0)
+            bool san = co.Count > 0; string ho = "";
+            if (!san)
             {
-                string ho = TT_HkNhanVung(doc.Editor, db, t.H, m);
+                ho = TT_HkNhanVung(doc.Editor, db, t.H, m);
                 TT_MpTheoMat(db, t.H, m, o, mb.LuuY);                       // LocNetMp.cs
                 co = docVung();
                 if (co.Count == 0) throw new System.Exception("bộ nhận vùng không ra gian phòng nào: vẽ polyline kín quanh từng phòng trên layer " + LAYER_VUNG + " rồi chạy lại");
                 mb.LuuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả.");
-                if (ho != "") mb.LuuY.Add(o + "có tên trên bản vẽ mà không nhận ra vùng: " + ho + ". Cần tính thì vẽ polyline kín trên layer " + LAYER_VUNG + " rồi chạy lại.");
             }
             else mb.LuuY.Add(o + "dùng " + co.Count + " vùng có sẵn trên layer " + LAYER_VUNG + ", máy không tự nhận thêm vùng.");
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 NenKhoi nk = DungNenKhoi(db, tr, false, t.H);
+                List<KeyValuePair<List<Point2d>, string>> bo = TT_HkVungBo(db, tr, t.H, m); // buồng thang, thang máy, WC, hộp kỹ thuật
+                List<List<Point2d>> moiVung = co.Concat(bo.Select(b => b.Key)).ToList(); List<string> ngoaiVung = TT_MpTenNgoai(nk, t.H, moiVung);
+                ngoaiVung.AddRange(ho.Split(new string[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(x => !ngoaiVung.Exists(y => y.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) && !nk.Chu.Exists(c => c.Value.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0 && moiVung.Exists(v => TrongDaGiac(v, c.Key)))).ToList()); // bộ nhận vùng rút gọn tên
+                if (ngoaiVung.Count > 0) mb.LuuY.Add(o + "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: " + string.Join(", ", ngoaiVung) + ". Cần tính thì vẽ polyline kín trên layer " + LAYER_VUNG + (san ? ", hoặc xoá hết vùng của tầng để máy nhận lại," : "") + " rồi chạy lại.");
                 List<Point2d[]> cat = new List<Point2d[]>(nk.DsCat);    // TT_HkGopHanhLang ghi thêm vào DsCat
                 List<TT_VungHk> ds = new List<TT_VungHk>();
                 foreach (List<Point2d> d in co)
@@ -78,13 +84,12 @@ namespace TKPCCC
                 List<string> ngo, qua = new List<string>();
                 TT_HkGopHanhLang(db, tr, ds, nk, ThamSoHk.TaoCongTrinh(), m, qua, out ngo);
                 int chinh = ds.Count; List<string> lyDo = new List<string>();
-                foreach (KeyValuePair<List<Point2d>, string> b in TT_HkVungBo(db, tr, t.H, m)) // buồng thang, thang máy, WC, hộp kỹ thuật
+                foreach (KeyValuePair<List<Point2d>, string> b in bo)
                 {
-                    Point2d p = DiemTrongMat(b.Key);
-                    if (ds.Exists(v => TrongDaGiac(v.D, p) && !v.Lo.Exists(l => TrongDaGiac(l.D, p)))) continue;
-                    ds.Add(TT_HkVungMoi(b.Key, m)); lyDo.Add(b.Value == "" ? "bộ nhận vùng bỏ" : b.Value);
+                    TT_VungHk v = TT_HkVungMoi(b.Key, m); Point2d p = DiemTrongMat(v.D);
+                    if (ds.Exists(c => TT_HkTrung(v, c) || TrongDaGiac(c.D, p) && c.D.TrueForAll(q => CachVien(v.D, q) * m <= TT_MP_VO))) continue; // người dùng vẽ vùng cho chính phòng này; còn nằm lọt giữa phòng lớn hơn thì thành lỗ
+                    ds.Add(v); lyDo.Add(b.Value == "" ? "bộ nhận vùng bỏ" : b.Value);
                 }
-                string[] ten = TT_HkTenPhong(db, tr, ds, m);
                 int[] tt = Enumerable.Range(0, ds.Count).OrderByDescending(i => ds[i].A).ToArray(); // lớn trước: lỗ của lỗ không bị trừ hai lần
                 int chong = 0;
                 for (int a = 0; a < tt.Length; a++)
@@ -97,6 +102,7 @@ namespace TKPCCC
                         else if (qh == 1 && !lon.Lo.Exists(l => TrongDaGiac(l.D, p))) lon.Lo.Add(nho);
                     }
                 if (chong > 0) mb.LuuY.Add(o + chong + " cặp vùng chồng một phần lên nhau: thiết bị ở chỗ chồng chỉ tính cho một phòng, sửa ranh trên layer " + LAYER_VUNG + ".");
+                string[] ten = TT_HkTenPhong(db, tr, ds, m);            // sau khi có lỗ: chữ trong lõi không thành tên phòng bao ngoài
                 for (int i = 0; i < ds.Count; i++)
                 {
                     PhongMp p = new PhongMp { Ten = ten[i], LyDoBo = i < chinh ? "" : lyDo[i - chinh], Bien = TT_HkCucBo(ds[i].D, g, m) };
@@ -115,11 +121,69 @@ namespace TKPCCC
             return mb;
         }
 
+        /// Vùng PCCC_VUNG trong cửa sổ như VungCoSan, nhưng cạnh cung được chia nhỏ, không thành dây cung.
+        static List<List<Point2d>> TT_MpDocVung(Database db, double[] h)
+        {
+            List<List<Point2d>> kq = new List<List<Point2d>>();
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForRead))
+                {
+                    Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (e == null || !string.Equals(e.Layer, LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) continue;
+                    List<Point2d> d = TT_HkDaGiac(e);
+                    if (d != null && d.Count > 2 && TT_HkTrong(h, DiemTrongMat(d))) kq.Add(d);
+                }
+                tr.Commit();
+            }
+            return kq;
+        }
+
+        static readonly Regex TT_MP_TEN = new Regex(@"\b(CAN HO|BEP|LAM VIEC)\b"), TT_MP_THANG = new Regex(@"\b(THANG|DEM)\b");
+
+        /// Chữ giống tên phòng trong khung h mà không nằm trong vùng nào. Không dùng TT_HkTenNgoai: hàm đó bỏ phòng ngủ, văn phòng, phòng kỹ thuật... vì D.2 không bắt hút khói. Chữ WC, trục kỹ thuật thì bỏ, ba phép tính đều không tính.
+        static List<string> TT_MpTenNgoai(NenKhoi nk, double[] h, List<List<Point2d>> vung)
+        {
+            List<string> kq = new List<string>();
+            foreach (KeyValuePair<Point2d, string> c in nk.Chu)
+            {
+                string s = c.Value.Split('\r', '\n')[0].Trim(), du = Regex.Replace(s, @"^P\s*\.\s*(?=\p{L}{2})", "PHÒNG ", RegexOptions.IgnoreCase), kd = ChuVn.BoDau(du).ToUpperInvariant();
+                if (!TT_HkTrong(h, c.Key) || s.Length > 40 || kq.Contains(s) || kd.StartsWith("TANG", StringComparison.Ordinal) || TT_HK_CHU_THICH.IsMatch(kd) || vung.Exists(v => TrongDaGiac(v, c.Key))) continue;
+                NhomHk n = PhanLoaiHk.Nhom(du);
+                if (n == NhomHk.Khong ? TT_MP_THANG.IsMatch(kd) : n != NhomHk.ChuaRo && n != NhomHk.NgoaiD2 || TT_HK_TEN_UU_TIEN.IsMatch(kd) || TT_MP_TEN.IsMatch(kd)) kq.Add(s);
+            }
+            return kq;
+        }
+
         /// Tường, cột từ khối cứng; ô giữa hai đầu tường xếp thành cửa, kính hay ô trống; đo chỗ ranh phòng không tựa vào đâu.
         static void TT_MpVach(NenKhoi nk, List<Point2d[]> cat, MatBangMp mb, double[] g, string o)
         {
             double m = nk.M; List<Vach> ds = new List<Vach>(), mo = new List<Vach>();
-            foreach (KhoiRan k in nk.Khoi) ds.Add(new Vach { Loai = LoaiVach.Tuong, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) });
+            Func<KhoiRan, Vach> vach = k => new Vach { Loai = LoaiVach.Tuong, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) };
+            // Hình nhỏ không tô (polyline kín cỡ cột, cặp hai nét ngắn), đứng rời giữa phòng: trên bản vẽ thật là bàn ghế. Cột có tô thì khối hatch trùng chỗ vẫn chắn tia
+            List<KhoiRan> roi = nk.Khoi.FindAll(k => k.Loai == 2 && k.Nguon == "pl" || k.Nguon == "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
+            ds.AddRange(nk.Khoi.Except(roi).Select(vach));
+            while (true)                                                // khối chạm vào thứ đã là tường thì cũng là tường, lan dần tới khi hết
+            {
+                CoVach chac = new CoVach(ds.ToList());
+                List<KhoiRan> dinh = roi.FindAll(k =>
+                {
+                    double x = (k.X0 + k.X1) / 2 * m - g[0], y = (k.Y0 + k.Y1) / 2 * m - g[1]; int i = mb.PhongTai(x, y);
+                    if (i < 0 || chac.TrongTuong(x, y)) return true;
+                    List<double[]> v = TT_HkCucBo(k.Vong[0], g, m); PhongMp p = mb.Phong[i];
+                    for (int a = 0, b = v.Count - 1; a < v.Count; b = a++)
+                    {
+                        double dx = v[a][0] - v[b][0], dy = v[a][1] - v[b][1]; int n = Math.Max(1, (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy) / 0.05));
+                        for (int s = 0; s < n; s++) { double qx = v[b][0] + dx * s / n, qy = v[b][1] + dy * s / n; if (!p.Trong(qx, qy) || p.ToiRanh(qx, qy) < TT_MP_ROI || chac.Gan(qx, qy, 0.03)) return true; }
+                    }
+                    return false;
+                });
+                if (dinh.Count == 0) break;
+                ds.AddRange(dinh.Select(vach)); roi.RemoveAll(dinh.Contains);
+            }
+            if (roi.Count > 0)
+                mb.LuuY.Add(o + roi.Count + " hình nhỏ không tô đứng rời giữa phòng (" + string.Join("; ", roi.GroupBy(k => SoVn.VietGon(Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " × " + SoVn.VietGon(Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " m").OrderByDescending(x => x.Count()).Take(6).Select(x => x.Count() + " hình " + x.Key + " ở " + string.Join("; ", x.Take(3).Select(k => ToaDoGon(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)))) + (x.Count() > 3 ? "..." : "")))
+                    + "): máy coi là bàn ghế, không chắn ánh sáng và âm. Hình nào là cột thì tô hatch rồi chạy lại.");
             foreach (List<Point2d> q in nk.Cau)
             {
                 KiemEsc();
@@ -139,6 +203,7 @@ namespace TKPCCC
             foreach (Point2d[] s in TT_MpGhepCanh(nk)) if (TT_MpCua(nk, mb, LoaiVach.Cua, s[0], s[1], s[0].GetDistanceTo(s[1]) * m, true, g)) suot++;
             if (suot > 0) mb.LuuY.Add(o + suot + " cửa có nét tường vẽ suốt qua ô: đã đếm là cửa, nhưng ánh sáng và âm qua đó đang tính như qua tường.");
             mb.Vach = new CoVach(ds);
+            TT_MpBuongKin(nk, mb, g, o);
             int chuaChac = mb.Cua.Count(c => !c.Chac);
             if (chuaChac > 0) mb.LuuY.Add(o + chuaChac + " ô có nét chắn ngang mà không chắc là cửa, đang coi là cửa đóng.");
 
@@ -155,6 +220,40 @@ namespace TKPCCC
             }
             List<PhongMp> hoTen = mb.Phong.FindAll(p => p.RanhHo > TT_MP_HO_NHAC);
             if (hoTen.Count > 0) mb.LuuY.Add(o + "ranh phòng không tựa vào tường nào đọc được, ánh sáng và âm đi xuyên qua chỗ đó: " + string.Join("; ", hoTen.Take(6).Select(p => p.Ten + " " + SoVn.VietGon(p.RanhHo, 1) + " m")) + (hoTen.Count > 6 ? "..." : "") + ".");
+        }
+
+        /// Buồng nằm lọt trong một phòng mà không có vùng riêng: bốn bề là tường thì trừ ra (tia không vào được, để lại thì điểm nhỏ nhất luôn bằng 0); có cửa, hoặc mang chính tên phòng bao ngoài thì chỉ nhắc.
+        static void TT_MpBuongKin(NenKhoi nk, MatBangMp mb, double[] g, string o)
+        {
+            double m = nk.M; CoVach tuong = new CoVach(mb.Vach.Ds.FindAll(v => v.Loai == LoaiVach.Tuong)); List<string> tru = new List<string>(), nhac = new List<string>();
+            foreach (List<Point2d> f in nk.Mat.OrderByDescending(x => Math.Abs(DienTichDaGiac(x))))
+            {
+                KiemEsc();
+                Point2d t = DiemTrongMat(f); int i = mb.PhongTai(t.X * m - g[0], t.Y * m - g[1]);
+                if (i < 0 || mb.Phong[i].LyDoBo != "") continue;
+                PhongMp p = mb.Phong[i], b = new PhongMp { Bien = TT_HkCucBo(f, g, m) };
+                if (b.A() < 0.01 || !b.Bien.TrueForAll(q => p.Trong(q[0], q[1]) || p.ToiRanh(q[0], q[1]) <= 0.005) || b.A() >= p.A() / 2 || MatTrongKhoi(nk, f)) continue; // quá nửa phòng: lòng của chính phòng này
+                bool kin = true, dac = true;
+                for (int k = 0, j = b.Bien.Count - 1; k < b.Bien.Count && kin; j = k++)
+                {
+                    double dx = b.Bien[k][0] - b.Bien[j][0], dy = b.Bien[k][1] - b.Bien[j][1]; int n = (int)Math.Ceiling(Math.Sqrt(dx * dx + dy * dy) / 0.1);
+                    for (int s = 0; s < n && kin; s++)
+                    {
+                        double x = b.Bien[j][0] + dx * (s + 0.5) / n, y = b.Bien[j][1] + dy * (s + 0.5) / n;
+                        if (tuong.Gan(x, y, 0.01)) continue;
+                        dac = false; kin = mb.Vach.Gan(x, y, 0.01);
+                    }
+                }
+                if (!kin) continue;
+                KeyValuePair<Point2d, string> chu = nk.Chu.Find(c => TrongDaGiac(f, c.Key));
+                string ten = chu.Value == null ? "" : chu.Value.Split('\r', '\n')[0].Trim() + " ";
+                dac = dac && !ten.StartsWith(p.Ten + " ", StringComparison.OrdinalIgnoreCase);
+                (dac ? tru : nhac).Add(ten + SoVn.VietGon(b.A(), 1) + " m² ở " + ToaDoGon(t) + " trong " + p.Ten);
+                if (dac) p.Lo.Add(b.Bien);
+            }
+            Func<List<string>, string> ke = s => string.Join("; ", s.Take(6)) + (s.Count > 6 ? "..." : "");
+            if (tru.Count > 0) mb.LuuY.Add(o + "đã trừ " + tru.Count + " buồng kín, không thấy cửa, nằm lọt trong phòng: " + ke(tru) + ". Cần tính buồng nào thì vẽ polyline kín quanh buồng đó trên layer " + LAYER_VUNG + ".");
+            if (nhac.Count > 0) mb.LuuY.Add(o + nhac.Count + " buồng ngăn riêng bằng tường, cửa mà đang tính chung với phòng bao ngoài, ánh sáng và âm từ ngoài không vào được: " + ke(nhac) + ". Sửa ranh trên layer " + LAYER_VUNG + ", mỗi buồng một polyline kín, rồi chạy lại.");
         }
 
         /// Đường cửa đóng của từng cánh ⇒ từng cửa: hai cánh thẳng hàng chạm nhau là một cửa, đường ngưỡng song song cách không quá 0,3 m là của cùng cánh.
@@ -244,9 +343,10 @@ namespace TKPCCC
             {
                 string o = mb.Ten == "" ? "" : mb.Ten + ": ";
                 mb.Tb = mb.Tb.OrderBy(t => t.Phong < 0 ? int.MaxValue : t.Phong).ThenByDescending(t => Math.Round(t.Y, 1)).ThenBy(t => t.X).ToList();
-                int ngoai = mb.Tb.Count(t => t.Phong < 0), ngo = mb.Tb.Count(t => t.Ngo);
+                int ngoai = mb.Tb.Count(t => t.Phong < 0), ngo = mb.Tb.Count(t => t.Ngo), ket = mb.Tb.Count(t => t.Phong >= 0 && mb.Vach.TrongTuong(t.Xt, t.Yt, LoaiVach.TatCa));
                 if (ngoai > 0) luuY.Add(o + ngoai + " thiết bị nằm ngoài mọi phòng.");
                 if (ngo > 0) luuY.Add(o + ngo + " thiết bị nằm giữa tường hai phòng, máy đang tính cho phòng gần hơn: dời hẳn sang mặt tường của phòng cần đặt.");
+                if (ket > 0) luuY.Add(o + ket + " thiết bị nằm trong ruột tường, cột mà quanh đó không có chỗ trống: đang tính như bị che kín, dời thiết bị ra ngoài rồi chạy lại.");
             }
         }
 
@@ -255,11 +355,14 @@ namespace TKPCCC
             if (!br.Visible || br is Table || br.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) return; // như Duyet (BocKhoiLuong.cs)
             BlockTableRecord btr = (BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
             if (btr.IsFromExternalReference || btr.IsDependent || btr.Name.StartsWith(KyHieuSd.TIEN_TO_BLOCK, StringComparison.OrdinalIgnoreCase)) return;
+            MInsertBlock mi = br as MInsertBlock; List<Vector3d> doi = new List<Vector3d>(); // độ dời của từng ô MINSERT, hệ toạ độ của block chứa br
+            for (int r = 0; r < (mi == null ? 1 : mi.Rows); r++)
+                for (int c = 0; c < (mi == null ? 1 : mi.Columns); c++) doi.Add(mi == null ? new Vector3d() : new Vector3d(c * mi.ColumnSpacing, r * mi.RowSpacing, 0).RotateBy(br.Rotation, Vector3d.ZAxis));
             string ma = MaThietBi(br, bc);
             if (ma == null)
             {
                 if (sau >= SAU_TOI_DA || !CoThietBi(br.BlockTableRecord, bc)) return;
-                foreach (ObjectId id in btr) { BlockReference con = bc.Tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) TT_MpGomTb(con, tf * br.BlockTransform, sau + 1, bc, them); }
+                foreach (ObjectId id in btr) { BlockReference con = bc.Tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) foreach (Vector3d d in doi) TT_MpGomTb(con, tf * Matrix3d.Displacement(d) * br.BlockTransform, sau + 1, bc, them); }
                 return;
             }
             Point2d p = P2K(br.Position, tf);
@@ -269,13 +372,7 @@ namespace TKPCCC
                 if (!TT_HkTrong(h, p)) p = new Point2d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2);
             }
             catch (System.Exception) { } // block rỗng: không có hộp bao
-            MInsertBlock mi = br as MInsertBlock;
-            for (int r = 0; r < (mi == null ? 1 : mi.Rows); r++)
-                for (int c = 0; c < (mi == null ? 1 : mi.Columns); c++)
-                {
-                    Vector3d d = mi == null ? new Vector3d() : new Vector3d(c * mi.ColumnSpacing, r * mi.RowSpacing, 0).RotateBy(br.Rotation, Vector3d.ZAxis).TransformBy(tf);
-                    them(ma, new Point2d(p.X + d.X, p.Y + d.Y));
-                }
+            foreach (Vector3d d0 in doi) { Vector3d d = d0.TransformBy(tf); them(ma, new Point2d(p.X + d.X, p.Y + d.Y)); }
         }
     }
 }

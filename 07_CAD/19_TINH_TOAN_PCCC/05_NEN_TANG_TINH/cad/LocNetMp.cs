@@ -19,7 +19,7 @@ namespace TKPCCC
         const double TT_MP_PHU = 0.8, TT_MP_KHOI = 2, TT_MP_DAY_MIN = 0.05, TT_MP_DAY_MAX = 0.45;
         static readonly Regex TT_MP_LOP = new Regex(@"TUONG|WALL|(?<![A-Z])(COT|COLUMN|VACH|CUA|DOOR)(?![A-Z])"); // layer công trình theo tên, đã bỏ dấu
         static readonly Regex TT_MP_CHU_DAY = new Regex(@"\b(ZONE|LOOP) ?\d*\b|\dC? ?[xX] ?\d|MM2|mm2|mm²|^\s*L ?\d|\d ?P[aA]\b"); // ghi dây, zone, áp suất: không phải tên phòng
-        static readonly Regex TT_MP_TEN = new Regex(@"^P\s?\.\s?[A-Z]|\b(THANG|DEM|WC|VE SINH)\b");
+        static readonly Regex TT_MP_TEN_KT = new Regex(@"^P\s?\.\s?[A-Z]|\b(THANG|DEM|WC|VE SINH)\b");
 
         /// TT_MpMatBang trên bản vẽ đã dọn. Lỗi giữa chừng thì cả giao dịch bỏ, bản vẽ như trước.
         static MatBangMp TT_MpTang(Document doc, TT_TangHk t, double m, List<string> luuY)
@@ -44,7 +44,7 @@ namespace TKPCCC
         {
             string kd = ChuVn.BoDau(s).ToUpperInvariant();
             if (s.Length > 60 || TT_MP_CHU_DAY.IsMatch(s) || TT_HK_CHU_THICH.IsMatch(kd)) return false;
-            return PhanLoaiHk.Nhom(s) != NhomHk.ChuaRo || PhienAmThanh.LoaiTheoTen(s).Ma != "KHAC" || TT_HK_TEN_UU_TIEN.IsMatch(kd) || TT_MP_TEN.IsMatch(kd);
+            return PhanLoaiHk.Nhom(s) != NhomHk.ChuaRo || PhienAmThanh.LoaiTheoTen(s).Ma != "KHAC" || TT_HK_TEN_UU_TIEN.IsMatch(kd) || TT_MP_TEN_KT.IsMatch(kd);
         }
 
         /// Ẩn thứ không phải công trình trong khung h (WCS), chép tên phòng nằm trong block ra model space vì TT_HkTenPhong chỉ đọc chữ rời. Trả hàm trả lại bản vẽ như cũ; bo = số đối tượng rời đã ẩn vì kiến trúc nằm trong block.
@@ -73,7 +73,7 @@ namespace TKPCCC
                 List<Entity> cong = khac.FindAll(e => e is Curve);
                 if (dt(hop[nen]) >= 30 && 2 * net(nen) >= khac.Sum(net) && cong.Count(e => trong(e)) >= TT_MP_PHU * cong.Count)
                 {
-                    HashSet<Entity> tuong = TT_MpTuongRoi(tr, khac, hop, m);
+                    HashSet<Entity> tuong = TT_MpTuongRoi(tr, khac, hop, m, nen);
                     foreach (Entity e in khac)
                     {
                         string s = chu(e);
@@ -110,9 +110,9 @@ namespace TKPCCC
             return nho[id] = n;
         }
 
-        /// Trong các đối tượng vẽ rời, cái nào là công trình: khối từ 2 m có nét trên layer công trình, block cửa; trên layer công trình thì hình kín, hatch, nét có nét song song cách đúng bề dày tường.
+        /// Trong các đối tượng vẽ rời, cái nào là công trình: khối từ 2 m có nét trên layer công trình, block cửa; trên layer công trình thì hình kín, hatch, nét có nét song song (vẽ rời hay trong block nền) cách đúng bề dày tường.
         /// Tên layer một mình không đủ: người vẽ hay đặt tuyến thoát nạn, mũi tên lên chính layer tường.
-        static HashSet<Entity> TT_MpTuongRoi(Transaction tr, List<Entity> ds, Dictionary<Entity, double[]> hop, double m)
+        static HashSet<Entity> TT_MpTuongRoi(Transaction tr, List<Entity> ds, Dictionary<Entity, double[]> hop, double m, BlockReference nen)
         {
             HashSet<Entity> kq = new HashSet<Entity>(); List<Point2d[]> doan = new List<Point2d[]>(); List<Entity> cua = new List<Entity>();
             NenKhoi n = new NenKhoi { Db = ds.Count == 0 ? null : ds[0].Database, Tr = tr, M = m };
@@ -131,9 +131,11 @@ namespace TKPCCC
                 else if (p != null) for (int i = 1; i < p.NumberOfVertices; i++) { doan.Add(new Point2d[] { p.GetPoint2dAt(i - 1), p.GetPoint2dAt(i) }); cua.Add(e); }
                 else if (e is Line) { Line l = (Line)e; doan.Add(new Point2d[] { P2K(l.StartPoint, Matrix3d.Identity), P2K(l.EndPoint, Matrix3d.Identity) }); cua.Add(e); }
             }
-            if (doan.Count < 2) return kq;
+            if (doan.Count == 0) return kq;
+            DocKhoi(n, (BlockTableRecord)tr.GetObject(nen.BlockTableRecord, OpenMode.ForRead), nen.BlockTransform, nen.Layer, 1);
+            doan.AddRange(n.Net); foreach (KhoiRan k in n.Khoi) foreach (List<Point2d> v in k.Vong) ThemCanh(doan, v); // nét kia của tường có thể nằm trong block
             LuoiDoan luoi = new LuoiDoan(doan, 1 / m);
-            for (int i = 0; i < doan.Count; i++)
+            for (int i = 0; i < cua.Count; i++)
                 if (doan[i][0].GetDistanceTo(doan[i][1]) > 0 && SongSong(doan, luoi, i, TT_MP_DAY_MAX / m, 0.3 / m).Exists(k => Math.Abs(k.Value) * m >= TT_MP_DAY_MIN)) kq.Add(cua[i]);
             return kq;
         }
@@ -342,7 +344,7 @@ namespace TKPCCC
                     List<List<Point2d>> ngoai = BoolVung(f.D, nua, BooleanOperationType.BoolIntersect, tol, new HashSet<List<Point2d>>()), trong = BoolVung(f.D, nua, BooleanOperationType.BoolSubtract, tol, new HashSet<List<Point2d>>());
                     if (ngoai == null || trong == null) continue;
                     List<TT_VgMp> manh = ngoai.Concat(trong).Select(d => TT_MpVg(d, m, null)).Where(x => x.A >= TT_MP_SAN_MIN).ToList();
-                    if (manh.Count > 1 && Math.Abs(manh.Sum(x => x.A) - f.A) < 1 && manh.Exists(x => x.A <= TT_MP_THANG_MAX && TT_MpThang(nk, x, bac, m))) return manh;
+                    if (manh.Count > 1 && Math.Abs(manh.Sum(x => x.A) - f.A) < 1 && manh.Exists(x => x.A <= f.A / 2 && x.A <= TT_MP_THANG_MAX && TT_MpThang(nk, x, bac, m))) return manh; // phần không bậc nhỏ hơn: chiếu nghỉ của chính buồng thang
                 }
             }
             return nguyen;
