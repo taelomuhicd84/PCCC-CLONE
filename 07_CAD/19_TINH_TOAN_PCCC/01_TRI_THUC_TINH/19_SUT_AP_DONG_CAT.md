@@ -22,15 +22,16 @@ Ba mức nguồn: **quy chuẩn, tiêu chuẩn Việt Nam** (QCVN 12, TCVN 9206,
 ## 2. Cách dùng trong AutoCAD
 1. Gõ `PCCC_TT_DIEN` (hoặc `PCCC_TINHTOAN` → **19 · Sụt áp, đóng cắt điện** → **Quét sơ đồ**), quét vùng sơ đồ nguyên lý điện (sơ đồ một sợi); Enter = cả model space.
    Máy đọc tên tủ, tên lộ, công suất (`0,093 kW`), aptomat (`MCB 2P 10A 16kA`), cáp (`2Cx2,5 + E2,5`), máy biến áp (`2500 kVA`). Chỗ đọc không chắc ghi ở "Lưu ý": phải xem lại.
-2. Xem **bảng lộ**. Chữ đen = bạn gõ hoặc đọc từ bản vẽ. Chữ xanh nghiêng = máy chọn vì ô trống. Nền cam = thiếu số. Nền đỏ = không đạt. Xoá trắng một ô = trả về cho máy chọn.
+2. Xem **bảng lộ**. Chữ đứng, màu thường = bạn gõ hoặc đọc từ bản vẽ. Chữ xanh nghiêng = máy chọn vì ô trống. Nền cam = thiếu số, hoặc cỡ gõ vào không có trong bảng, hoặc không cỡ nào đủ. Nền đỏ = gõ sai hoặc không đạt. Rê chuột vào ô để xem vì sao. Xoá trắng một ô = trả về cho máy chọn.
    Không có sơ đồ thì bấm **Thêm lộ** và gõ: **Đến**, **P**, **L**; lộ lấy điện từ tủ khác tủ nguồn thì gõ thêm **Từ** (tên tủ đó). Lộ cấp cho tủ thì để trống P, máy tự cộng.
    Thiếu ô Từ thì máy coi lộ lấy điện thẳng từ tủ nguồn: P của tủ không cộng được, sụt áp cộng dồn thiếu đoạn phía trên.
-3. Nhập **chiều dài L** (sơ đồ một sợi không có số này). Chọn một lộ → **Đo chiều dài** (`PCCC_TT_DIEN_L`) → chọn tuyến dây trên mặt bằng, ở bản vẽ nào đang mở cũng được. Lộ đã có L thì máy hỏi cộng thêm hay thay.
-   Đo trên mặt bằng chưa có đoạn đứng, đoạn đấu nối: gõ số mét thêm ở ô `DN_L_CONG`.
+3. Nhập **chiều dài L** (sơ đồ một sợi không có số này). **Mở bản vẽ mặt bằng trước**, rồi chọn một lộ trong cửa sổ → bấm **Đo chiều dài** → chọn tuyến dây. Nút đo ở bản vẽ đang mở, nên quên đổi bản vẽ thì nhấn Esc, đổi rồi bấm lại. Lộ đã có L thì máy hỏi cộng thêm hay thay.
+   Gõ lệnh `PCCC_TT_DIEN_L` thay cho bấm nút thì máy hỏi tên lộ (tên ở cột Đến), dù đang chọn sẵn một dòng.
+   Đo trên mặt bằng chưa có đoạn đứng, đoạn đấu nối: gõ số mét thêm ở ô **Cộng thêm mỗi tuyến khi đo** (`DN_L_CONG`), từ 0 tới 500 m; ngoài khoảng đó máy không đo và báo sửa ô.
 4. Xem **lưới tham số**: tên tủ nguồn, cách lắp cáp, số mạch đi chung, nhiệt độ, công suất máy biến áp. Sửa số nào khác công trình → **Tính**.
-5. **Vẽ bảng** (`PCCC_TT_DIEN_BANG`: một bảng theo khuôn bảng tính cáp, vẽ lại thì thay bảng cũ) · **Thuyết minh** (HTML, in ra PDF). Còn thiếu số liệu thì máy từ chối và nói thiếu gì, ở lộ nào.
+5. **Vẽ bảng** (`PCCC_TT_DIEN_BANG`: một bảng theo khuôn bảng tính cáp, bấm góc trên trái, gõ chiều cao chữ hoặc Enter; vẽ lại thì thay bảng cũ) · **Thuyết minh** (HTML, in ra PDF). Còn thiếu số liệu thì máy từ chối và nói thiếu gì, ở lộ nào.
 
-Quét lại sơ đồ: ô bạn đã sửa và lộ bạn thêm tay giữ nguyên. Lộ có ô sửa tay mà bản vẽ không còn thì vẫn giữ, có ghi ở "Lưu ý", ở thuyết minh và dưới bảng.
+Quét lại sơ đồ: ô bạn đã sửa và lộ bạn thêm tay giữ nguyên. Lộ có ô sửa tay mà vùng vừa quét không có thì vẫn giữ, có ghi ở "Lưu ý", ở thuyết minh và dưới bảng.
 Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay hoặc chiều dài đã đo thì máy hỏi `Giu` hay `Bo`: Enter là **giữ bảng cũ, không lấy số của bản vẽ mới**; chọn `Bo` mới thay.
 - Máy nhận ra lộ cũ theo tủ cấp, tên lộ và thứ tự trong tủ đó. Bản vẽ chuyển lộ sang tủ khác, hoặc số lộ cùng tên trong một tủ thay đổi: "Lưu ý" nêu tên lộ, phải xem lại L vì số đo có thể là của tuyến cũ. Hai tủ trùng tên trên bản vẽ thì máy chỉ phân biệt được theo thứ tự: nên đặt tên khác nhau.
 - Đổi tên tủ ở ô Đến thì ô Từ của các lộ sau nó đổi theo, cả lộ mới quét về còn ghi tên cũ.
@@ -41,14 +42,14 @@ Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay
 ### 3.1 Cột của bảng lộ (một dòng một lộ)
 | Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Để trống thì | Căn cứ |
 |---|---|---|---|---|---|---|
-| `TU` | Từ: tủ cấp điện cho lộ | — | — | sơ đồ, nhập | lộ gõ tay: tủ nguồn (`DN_NGUON`); lộ quét về: chưa rõ, CẢNH BÁO | — |
+| `TU` | Từ: tủ cấp điện cho lộ | — | — | sơ đồ, nhập | lộ gõ tay: ô Tên tủ nguồn (`DN_NGUON`); lộ quét về: chưa rõ, CẢNH BÁO | — |
 | `DEN` | Đến: tủ hoặc thiết bị nhận điện | — | — | sơ đồ, nhập | bắt buộc, mỗi lộ một tên. DB-1.1 và DB-11 là hai tên; TĐ-UT và TD UT là một | — |
 | `TEN` | Tên phụ tải, in ra bảng | — | — | sơ đồ, nhập | không in tên | — |
 | `LOAI` | Loại tải: DEN (đèn), DIEU_KHIEN (tủ điều khiển), DONG_CO (bơm, quạt, thang máy), TU (tủ phân phối) | — | — | nhập | máy đoán theo tên | `[C2]` |
 | `PHA` | Số pha: 1 hoặc 3 | — | — | sơ đồ, nhập | theo số cực, số lõi, lộ nhận điện; không có thì 1. Cáp 3C không phải động cơ: tính 1 pha (hai lõi và PE), có nhắc | — |
 | `P` | Công suất đặt | P | kW | sơ đồ, nhập | tổng các lộ nhận điện từ tủ này, xem bước 1 | `[C10]` |
 | `KC` | Hệ số nhu cầu | kc | % | nhập | 100 | bơm chữa cháy, tủ cấp cho bơm phải 100 %, gõ nhỏ hơn thì máy CẢNH BÁO `[C10]`; còn lại quy ước |
-| `COS` | Hệ số công suất | cosφ | — | nhãn máy | ô `DN_COS`; lộ cấp cho tủ: gộp từ các lộ nhận điện, xem bước 1 | — |
+| `COS` | Hệ số công suất | cosφ | — | nhãn máy | ô Hệ số công suất mặc định (`DN_COS`); lộ cấp cho tủ: gộp từ các lộ nhận điện, xem bước 1 | — |
 | `ETA` | Hiệu suất động cơ | η | — | nhãn động cơ | 1 | — |
 | `IST` | Dòng khởi động gấp mấy lần Idm | Ikđ/Idm | — | catalogue động cơ | CẢNH BÁO chưa kiểm lúc khởi động | `[C10]` |
 | `TB` | Loại thiết bị: MCB, MCCB, ACB | — | — | sơ đồ, nhập | theo AT và dòng ngắn mạch, xem bước 3 | quy ước `[C19]` |
@@ -57,13 +58,13 @@ Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay
 | `AT` | Dòng định mức của thiết bị | AT | A | sơ đồ, nhập | cỡ nhỏ nhất hợp lệ, xem bước 3 | `[C5]` `[C19]` |
 | `ICU` | Khả năng cắt ngắn mạch | Icu | kA | sơ đồ, catalogue | cỡ nhỏ nhất ≥ dòng ngắn mạch, khi đã biết máy biến áp | `[C6]` |
 | `VT` | Chỗ đặt thiết bị: DAU = trong tủ cấp điện, CUOI = trong tủ nhận điện | — | — | sơ đồ, nhập | DAU | `[C7]` |
-| `CAP` | Loại cáp. Tên quyết định cách điện: có XLPE, CXV, EPR là XLPE; chỉ có PVC, CV, CVV, VV là PVC; không cho biết thì theo `DN_CACH_DIEN`, kèm CẢNH BÁO. Cáp nhôm (Al, AXV, AVV, ABC) bị chặn | — | — | sơ đồ, nhập | ô `DN_CAP` | `[C11]` |
+| `CAP` | Loại cáp. Tên quyết định cách điện: có XLPE, CXV, EPR là XLPE; chỉ có PVC, CV, CVV, VV là PVC; không cho biết thì theo ô Cách điện mặc định (`DN_CACH_DIEN`), kèm CẢNH BÁO. Cáp nhôm (Al, AXV, AVV, ABC) bị chặn | — | — | sơ đồ, nhập | ô Loại cáp mặc định (`DN_CAP`) | `[C11]` |
 | `SOI` | Số cáp đi song song cho một lộ. Cáp một lõi: số sợi của MỖI pha, không phải tổng số sợi | n | — | sơ đồ, nhập | 1; một cáp không đủ thì máy tăng, tối đa 6 | `[C21]` |
 | `LOI` | Số lõi mang điện: 1C, 2C, 3C, 4C | — | — | sơ đồ, nhập | cách lắp B1, F: 1C; cách khác: 1 pha 2C, 3 pha động cơ hoặc không có trung tính 3C, 3 pha khác 4C | — |
 | `S` | Tiết diện dây pha | S | mm² | sơ đồ, nhập | cỡ nhỏ nhất hợp lệ, xem bước 5 | `[C2]` `[C5]` `[C1]` |
 | `N` | Tiết diện dây trung tính của MỖI cáp; 0 = không có | N | mm² | sơ đồ, nhập | bằng dây pha; động cơ 3 pha: 0 | `[C3]` |
 | `PE` | Tiết diện dây bảo vệ (tiếp địa) của MỖI cáp; 0 = bản vẽ không ghi | PE | mm² | sơ đồ, nhập | theo Bảng 2, không dưới 2,5 mm² (cáp đi hở C, E, F: 4 mm²), xem bước 5 | `[C4]` |
-| `CACH` | Cách lắp cáp: B1, B2, C, E, F, D | — | — | nhập | ô `DN_CACH` | `[C12]` |
+| `CACH` | Cách lắp cáp: B1, B2, C, E, F, D | — | — | nhập | ô Cách lắp mặc định (`DN_CACH`) | `[C12]` |
 | `L` | Chiều dài cáp MỘT chiều | L | m | đo trên mặt bằng, nhập | bắt buộc | — |
 
 ### 3.2 Tham số chung
@@ -82,7 +83,7 @@ Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay
 | `DN_DU_KD` | Sụt áp cho phép lúc động cơ khởi động | ΔUkđ | % | nhập | 15 | `[C10]` |
 | `DN_COS_KD` | cosφ lúc khởi động | cosφkđ | — | nhập | 0,35 | quy ước |
 | `DN_CAP` | Loại cáp mặc định, cho lộ để trống ô Loại cáp; tên này cũng quyết định cách điện của lộ đó | — | — | nhập | Cu/XLPE/PVC-FR | `[C11]` |
-| `DN_CACH_DIEN` | Cách điện khi tên cáp (cả `DN_CAP`) không cho biết: XLPE (90 °C) hoặc PVC (70 °C) | — | — | chọn | XLPE | `[C12]` |
+| `DN_CACH_DIEN` | Cách điện khi tên cáp (cả tên ở ô Loại cáp mặc định, `DN_CAP`) không cho biết: XLPE (90 °C) hoặc PVC (70 °C) | — | — | chọn | XLPE | `[C12]` |
 | `DN_CACH` | Cách lắp mặc định, cho lộ để trống ô Cách lắp | — | — | chọn | E | `[C12]` |
 | `DN_X` | Điện kháng của cáp | x | Ω/km | catalogue cáp | trống = 0,1 tới 16 mm²; 0,08 từ 25 mm² | `[C15]` |
 | `DN_L_CONG` | Mét cộng thêm cho mỗi lần đo (đoạn đứng, đấu nối) | — | m | nhập | 0 | — |
@@ -90,7 +91,7 @@ Quét sang bản vẽ khác thì thay cả bảng. Bảng đang có số gõ tay
 | `DN_SO_MACH` | Số mạch đi chung | — | — | nhập | trống = tổng số cáp trong bảng, kể cả cáp song song máy chọn; cáp chôn đếm riêng với cáp trong không khí | `[C13]` |
 | `DN_NHIET` | Nhiệt độ không khí chỗ đặt cáp, để tra K6 | — | °C | nhập | 40 | `[C13]`; mặc định theo hồ sơ mẫu |
 | `DN_NHIET_DAT` | Nhiệt độ đất, để tra K1 (chỉ cáp chôn, cách D) | — | °C | nhập | 25 | `[C13]`; mặc định theo hồ sơ mẫu |
-| `DN_K1` | Hệ số nhiệt độ đất (chỉ cách D) | K1 | — | nhập | trống = tra theo `DN_NHIET_DAT` và cách điện | `[C13]` |
+| `DN_K1` | Hệ số nhiệt độ đất (chỉ cách D) | K1 | — | nhập | trống = tra theo ô Nhiệt độ đất (`DN_NHIET_DAT`) và cách điện | `[C13]` |
 | `DN_K2` | Hệ số độ chôn sâu (chỉ cách D) | K2 | — | nhập | 1 | quy ước, theo hồ sơ mẫu |
 | `DN_K3` | Hệ số nhiệt trở của đất (chỉ cách D) | K3 | — | nhập | 1 | `[C13]` |
 | `DN_K4` | Hệ số nhóm mạch chôn chung (chỉ cách D) | K4 | — | nhập | trống = tra theo số mạch đi chung, coi như các cáp chôn sát nhau; bảng chỉ tới 6 mạch | `[C13]` |
@@ -118,10 +119,10 @@ Dòng định mức:
 - 3 pha: `Idm = Ptt·1000/(√3·U·cosφ·η)` (A)
 
 ### Bước 2 — Dòng tính toán
-`Itt = 1,2·Idm` (A). Hệ số 1,2 là quy ước, sửa ở ô `DN_KAT`. Itt chỉ dùng để chọn aptomat; sụt áp tính theo Idm.
+`Itt = 1,2·Idm` (A). Hệ số 1,2 là quy ước, sửa ở ô Hệ số an toàn dòng tính toán (`DN_KAT`). Itt chỉ dùng để chọn aptomat; sụt áp tính theo Idm.
 
 ### Bước 3 — Chọn aptomat (khi để trống)
-- AT = cỡ nhỏ nhất trong dãy 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200 A thoả cả ba: `AT ≥ Itt`; `AT ≥ DN_AT_MIN`; lớn hơn AT của mọi lộ con phía sau.
+- AT = cỡ nhỏ nhất trong dãy 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3200 A thoả cả ba: `AT ≥ Itt`; AT không dưới ô AT nhỏ nhất (`DN_AT_MIN`); lớn hơn AT của mọi lộ con phía sau.
 - AF = cỡ khung nhỏ nhất ≥ AT trong dãy 32, 63, 100, 125, 160, 250, 400, 630, 800, 1000, 1600, 2000, 2500, 3200 A. MCCB lấy từ 100 A trở lên (quy ước: khung MCCB nhỏ nhất hay gặp).
 - Loại: AT tới 63 A là MCB, tới 800 A là MCCB, lớn hơn là ACB. Dòng ngắn mạch tại chỗ đặt trên **25 kA** thì chọn MCCB dù AT nhỏ, vì dãy khả năng cắt của MCB dừng ở 25 kA `[C19]`.
 - Icu = cỡ nhỏ nhất ≥ dòng ngắn mạch (bước 8) trong dãy 6, 10, 16, 25, 36, 50, 65, 85, 100, 150 kA, khi đã biết máy biến áp.
@@ -133,14 +134,14 @@ Dãy AT tới 125 A: tham khảo `[C19]`; các cỡ lớn hơn, dãy AF, dãy Ic
 - Icp tra theo vật liệu cách điện, số ruột mang tải (1 pha: 2; 3 pha: 3), cách lắp, tiết diện `[C12]`.
 - Cáp đặt trong không khí: K5 = hệ số nhóm, K6 = hệ số nhiệt độ không khí `[C13]`; K1 đến K4 bằng 1.
 - Cáp chôn (cách D): K1 tra theo nhiệt độ đất và cách điện, K4 tra theo số mạch đi chung `[C13]`; K2, K3 lấy ở ô nhập; K5, K6 bằng 1.
-  K4 khi các cáp chôn sát nhau: 1 mạch 1; 2 mạch 0,75; 3 mạch 0,65; 4 mạch 0,60; 5 mạch 0,55; 6 mạch 0,50. Trên 6 mạch: ngoài bảng, máy báo thiếu, phải gõ `DN_K4`. Các cáp chôn cách xa nhau thì K4 lớn hơn: gõ `DN_K4` theo bảng gốc.
-- Nhiệt độ hoặc số mạch nằm giữa hai cột của bảng: lấy cột bất lợi hơn. Xếp một lớp quá 9 mạch: giữ trị của 9 mạch. Bó (BO) quá 20 mạch: ngoài bảng, máy báo thiếu, phải gõ `DN_SO_MACH`.
+  K4 khi các cáp chôn sát nhau: 1 mạch 1; 2 mạch 0,75; 3 mạch 0,65; 4 mạch 0,60; 5 mạch 0,55; 6 mạch 0,50. Trên 6 mạch: ngoài bảng, máy báo thiếu, phải gõ ô Nhóm mạch chôn trong đất (`DN_K4`). Các cáp chôn cách xa nhau thì K4 lớn hơn: gõ ô đó theo bảng gốc.
+- Nhiệt độ hoặc số mạch nằm giữa hai cột của bảng: lấy cột bất lợi hơn. Xếp một lớp quá 9 mạch: giữ trị của 9 mạch. Bó (BO) quá 20 mạch: ngoài bảng, máy báo thiếu, phải gõ ô Số mạch đi chung (`DN_SO_MACH`).
 - Máy tự thêm cáp song song thì đếm lại số mạch rồi tính lại, tới khi số cáp không đổi. Lộ không cỡ dây nào đủ thì kể 6 cáp; lộ thiếu hệ số vì số mạch vượt bảng thì kể số cáp đã chọn ở lượt trước.
 
 Quy chuẩn còn đòi `I2 ≤ 1,45·Iz`. Điều này tự thoả khi `AT ≤ Icp·K`, vì I2 không quá 1,45·AT với MCB và 1,3·AT với MCCB `[C20]`.
 
 ### Bước 5 — Chọn dây (khi để trống)
-- **Dây pha S** = cỡ nhỏ nhất thoả cả ba: không nhỏ hơn 1,5 mm² (đèn), 2,5 mm² (tủ điều khiển, động cơ), 4 mm² (tủ phân phối) `[C2]`; `Icp·K ≥ AT`; sụt áp cộng dồn không quá giới hạn (tới tải `DN_DU_MAX`, tới tủ `DN_DU_TU`).
+- **Dây pha S** = cỡ nhỏ nhất thoả cả ba: không nhỏ hơn 1,5 mm² (đèn), 2,5 mm² (tủ điều khiển, động cơ), 4 mm² (tủ phân phối) `[C2]`; `Icp·K ≥ AT`; sụt áp cộng dồn không quá giới hạn (ô Sụt áp cho phép tới tải, `DN_DU_MAX`; lộ cấp tủ: ô Sụt áp tới tủ khi máy chọn dây, `DN_DU_TU`).
   Phía trên đã quá giới hạn sụt áp thì tăng dây của lộ này không cứu được: máy chọn theo dòng điện.
 - **Trung tính N** = S, cả 1 pha và 3 pha. Động cơ 3 pha không có trung tính; lộ 3 pha gõ Lõi = 3C cũng vậy, nếu phía sau không có tải 1 pha.
   Quy chuẩn cho N nhỏ hơn S khi lộ 3 pha có S trên 16 mm², nhưng phải đủ cả ba điều kiện `[C3]`: tải cân bằng giữa các pha và ít sóng hài; N có bảo vệ quá dòng; N ≥ S/2 và ≥ 16 mm². Muốn dùng thì gõ N, máy sẽ CẢNH BÁO để bạn soát ba điều kiện đó.
@@ -153,8 +154,8 @@ Quy chuẩn còn đòi `I2 ≤ 1,45·Iz`. Điều này tự thoả khi `AT ≤ I
 - `ΔU% = 100·ΔU/U`, U là 220 V với lộ 1 pha, 380 V với lộ 3 pha.
 - `Cộng dồn = DN_DU0 + ΔU% của mọi lộ phía trên + ΔU% của lộ`. So với 5 % `[C1]`.
 
-### Bước 7 — Sụt áp khi động cơ khởi động (chỉ khi đã nhập `IST`)
-Động cơ chưa có `IST` thì máy CẢNH BÁO chưa kiểm.
+### Bước 7 — Sụt áp khi động cơ khởi động (chỉ khi đã nhập ô Ikđ/Idm)
+Động cơ để trống ô Ikđ/Idm thì máy CẢNH BÁO chưa kiểm. Dưới đây `IST` là số ở ô đó.
 Trên lộ của động cơ: ΔU tính với dòng `IST·Idm` và cosφ khởi động. Trên các lộ phía trên: ΔU thường, cộng ΔU của phần dòng tăng thêm `(IST − 1)·Idm`. Tổng so với 15 % `[C10]`.
 
 ### Bước 8 — Dòng ngắn mạch lớn nhất: aptomat có cắt nổi không
@@ -172,6 +173,10 @@ Dây dài và nhỏ thì dòng ngắn mạch cuối dây rất nhỏ, aptomat t�
 
 Σ kể mọi đoạn từ tủ nguồn. S từ 120 mm² nhân thêm hệ số ksec. Có n cáp song song: đoạn phía trên thay S bằng n·S; đoạn của chính lộ thay S bằng kpar·S, `kpar = 4·(n − 1)/n` (2 cáp: 2; 3 cáp: 2,67; 4 cáp: 3), vì chỉ một trong các cáp bị chạm chập.
 
+Công thức này bỏ trở kháng máy biến áp, nên dây ngắn và to thì ra số lớn hơn cả dòng ngắn mạch lớn nhất. Khi đã biết máy biến áp, máy chặn lại theo Ik lớn nhất ở cuối lộ (bước 8):
+- Có trung tính: IkMin không quá Ik lớn nhất ở cuối lộ.
+- Không có trung tính: IkMin không quá `√3/2·Ik` (0,866 lần), vì ngắn mạch nhỏ nhất ở đó là chập hai pha: `U20/(2·Z)` so với chập ba pha `U20/(√3·Z)`.
+
 So với **ngưỡng cắt tức thời**, tức dòng mà từ đó aptomat chắc chắn cắt ngay:
 - MCB `[C19]`: loại B 5·AT, loại C 10·AT, loại D 20·AT.
 - MCCB `[C18]`: `1,2·10·AT`, nhưng không dưới `1,2·500 = 600 A`, vì MCCB cỡ nhỏ đặt sẵn ngưỡng từ cố định 500 A. 1,2 là sai số của ngưỡng.
@@ -187,8 +192,8 @@ Mỗi phép kiểm nêu lộ bất lợi nhất và tên mọi lộ không đạ
 | Hệ số nhu cầu của bơm | Kc của bơm và của tủ có bơm phía sau = 100 % (nhận bơm theo động cơ có tên BƠM) | CẢNH BÁO: máy vẫn tính theo số đã gõ; bơm không dùng cho chữa cháy thì bỏ qua | TCVN 9206:2012 5.10 `[C10]` |
 | Cỡ khung thiết bị | AT ≤ AF | KHÔNG ĐẠT: ghi nhầm một trong hai số | định nghĩa cỡ khung |
 | Dòng cho phép của cáp | AT ≤ Icp·K | KHÔNG ĐẠT: dây nóng quá mà aptomat chưa cắt. CẢNH BÁO khi tên cáp không cho biết cách điện; khi cáp một lõi mà gõ Số cáp từ 3 (dễ nhầm tổng số sợi với số sợi mỗi pha) | QCVN 12:2014 2.6.3.1 `[C5]` |
-| Cách xếp cáp và cách lắp | cách xếp đi với cách lắp (mục 3.2); số cáp song song không nhiều hơn số mạch đã gõ (cáp chôn: chỉ xét điều này, khi `DN_K4` trống); cáp nhiều lõi không đi với B1, F | CẢNH BÁO: K5 lấy nhầm hàng của bảng, hoặc K4, K5 tra thiếu mạch | tham khảo `[C13]` |
-| Sụt áp cộng dồn | ≤ `DN_DU_MAX` (5 %) | KHÔNG ĐẠT. Gõ `DN_DU_MAX` quá 5 %: lộ trên 5 % mà chưa quá số gõ là CẢNH BÁO, căn cứ ghi là ngưỡng gõ tay | QCVN 12:2014 2.1.7 `[C1]` |
+| Cách xếp cáp và cách lắp | cách xếp đi với cách lắp (mục 3.2); số cáp song song không nhiều hơn số mạch đã gõ (cáp chôn: chỉ xét điều này, khi trống ô Nhóm mạch chôn trong đất, `DN_K4`); cáp nhiều lõi không đi với B1, F | CẢNH BÁO: K5 lấy nhầm hàng của bảng, hoặc K4, K5 tra thiếu mạch | tham khảo `[C13]` |
+| Sụt áp cộng dồn | ≤ ô Sụt áp cho phép tới tải (`DN_DU_MAX`), mặc định 5 % | KHÔNG ĐẠT. Gõ ô đó quá 5 %: lộ trên 5 % mà chưa quá số gõ là CẢNH BÁO, căn cứ ghi là ngưỡng gõ tay | QCVN 12:2014 2.1.7 `[C1]` |
 | Đủ đường cấp điện từ nguồn | có lộ cấp điện tới tủ đầu | CẢNH BÁO: cộng dồn chưa kể đoạn từ tủ nguồn tới tủ này; sơ đồ không ghi tủ cấp thì gõ ô Từ | QCVN 12:2014 2.1.7 `[C1]` |
 | Khả năng cắt ngắn mạch | Icu ≥ Ik tại chỗ đặt | KHÔNG ĐẠT. CẢNH BÁO khi chưa có công suất máy biến áp, lộ chưa nối tới nguồn, hoặc gõ MCB ở chỗ cần trên 25 kA | QCVN 12:2014 2.3.4.2, 2.6.5.4 a `[C6]` |
 | Chỗ đặt thiết bị bảo vệ | đặt ở đầu đường dây | CẢNH BÁO: đường dây chưa có thiết bị bảo vệ ở đầu | QCVN 12:2014 2.6.3.2 a, 2.6.5.2 a `[C7]` |
@@ -199,7 +204,7 @@ Mỗi phép kiểm nêu lộ bất lợi nhất và tên mọi lộ không đạ
 | Tiết diện dây PE | theo Bảng 2, bước 5 | KHÔNG ĐẠT; đủ Bảng 2 mà dưới 2,5 mm² (C, E, F: dưới 4 mm²): CẢNH BÁO "chỉ được khi chung vỏ cáp, chung ống với dây pha"; PE = 0: CẢNH BÁO "bản vẽ không ghi dây PE". Nhiều cáp song song mà gõ PE: CẢNH BÁO, PE tính cho mỗi cáp | QCVN 12:2014 2.2.5.1 e, Bảng 2, 2.2.5.3 `[C4]` |
 | Cáp chống cháy | tên cáp có FR, FRT, FIRE, MICA hoặc "chống cháy" | CẢNH BÁO | TCVN 9207:2012 5.3 `[C11]` |
 | Công suất lộ tổng | P lộ tổng ≥ tổng tính như bước 1 | CẢNH BÁO: sửa một trong hai số | — (số liệu phải khớp nhau) |
-| Khởi động động cơ (thiếu `IST`: CẢNH BÁO chưa kiểm) | sụt áp ≤ `DN_DU_KD` (15 %); ngưỡng cắt từ dưới (B 3·AT, C 5·AT, D 10·AT; MCCB, ACB 8·AT) ≥ IST·Idm | sụt áp quá mức: KHÔNG ĐẠT; aptomat có thể nhảy lúc khởi động: CẢNH BÁO | TCVN 9206:2012 4.5 `[C10]`; ngưỡng tham khảo `[C19]`, 8 = 0,8·10 `[C18]` |
+| Khởi động động cơ (trống ô Ikđ/Idm: CẢNH BÁO chưa kiểm) | sụt áp ≤ ô Sụt áp cho phép khi khởi động (`DN_DU_KD`), mặc định 15 %; ngưỡng cắt từ dưới (B 3·AT, C 5·AT, D 10·AT; MCCB, ACB 8·AT) ≥ dòng khởi động | sụt áp quá mức: KHÔNG ĐẠT; aptomat có thể nhảy lúc khởi động: CẢNH BÁO | TCVN 9206:2012 4.5 `[C10]`; ngưỡng tham khảo `[C19]`, 8 = 0,8·10 `[C18]` |
 
 Thuyết minh kèm các câu nhắc, không phải phép kiểm:
 - Bơm chữa cháy, quạt hút khói đang chạy mà aptomat cắt vì quá tải thì mất bơm, mất quạt, nguy hiểm hơn. Khi đó quy chuẩn đòi báo quá tải để xử lý, không tự cắt `[C9]`.
@@ -215,7 +220,7 @@ Thuyết minh kèm các câu nhắc, không phải phép kiểm:
 
 **Không đạt thì sửa gì**
 - Sụt áp quá 5 %: tăng tiết diện của đoạn có ΔU lớn nhất, thường là lộ tổng; hoặc dời tủ lại gần tải.
-- AT > Icp·K: tăng tiết diện, hoặc giảm AT nếu vẫn ≥ Itt; hoặc tách cáp ra (`DN_NHOM`, `DN_SO_MACH` đúng thực tế).
+- AT > Icp·K: tăng tiết diện, hoặc giảm AT nếu vẫn ≥ Itt; hoặc tách cáp ra rồi sửa ô Cách xếp cáp (`DN_NHOM`), ô Số mạch đi chung (`DN_SO_MACH`) đúng thực tế.
 - Khả năng cắt thiếu: chọn aptomat có Icu lớn hơn. Dòng ngắn mạch lớn nhất ở sát máy biến áp và giảm rất nhanh theo chiều dài dây nhỏ.
   Được dùng aptomat có Icu nhỏ hơn khi phía nguồn đã có thiết bị đủ khả năng cắt và hãng xác nhận hai thiết bị phối hợp được `[C6]`.
 - Ngắn mạch cuối dây không cắt ngay: tăng tiết diện hoặc dùng loại B. RCD không giúp được ở đây: nó chỉ bắt dòng rò ra vỏ, ra đất, không bắt chập pha với trung tính.
@@ -272,8 +277,8 @@ Cáp 2,5 mm²: `7,41·1,28·0,8 + 0,06 = 7,64784`. Cáp 1,5 mm²: `12,1·1,28·0
 - `r = 0,727·1,28 = 0,93056`; sinφ = 0,52678; `0,93056·0,85 + 0,08·0,52678 = 0,83312`; `ΔU = √3·73,48·0,06·0,83312 = 6,362 V = 1,674 %`: ĐẠT.
 - Khởi động 6 lần: `Ikđ = 6·73,48 = 440,9 A`; cosφ 0,35 (sin 0,93675): `ΔU = √3·440,91·0,06·(0,93056·0,35 + 0,08·0,93675) = 18,357 V = 4,831 %` ≤ 15 %: ĐẠT. Ngưỡng cắt từ dưới `8·100 = 800 A` ≥ 440,9 A: aptomat không nhảy.
 - Ngắn mạch cuối dây, không trung tính: `0,8·380/(0,027·2·60/25) = 304/0,1296 = 2346 A` ≥ `1,2·10·100 = 1200 A`: cắt ngay.
-- Gõ `DN_SO_MACH` = 8: `K = 0,78·0,91 = 0,7098`; 25 mm²: `127·0,7098 = 90,1 < 100`; 35 mm²: `158·0,7098 = 112,15 ≥ 100` ⇒ **35 mm²**, ΔU 4,676 V = 1,230 %.
-- Gõ `DN_CACH` = B2 (cáp trong ống, máy tự lấy BO, 1 mạch): 25 mm²: `105·0,91 = 95,55 < 100`; 35 mm²: `128·0,91 = 116,48` ⇒ **35 mm²**.
+- Gõ ô Số mạch đi chung (`DN_SO_MACH`) = 8: `K = 0,78·0,91 = 0,7098`; 25 mm²: `127·0,7098 = 90,1 < 100`; 35 mm²: `158·0,7098 = 112,15 ≥ 100` ⇒ **35 mm²**, ΔU 4,676 V = 1,230 %.
+- Chọn ô Cách lắp mặc định (`DN_CACH`) = B2 (cáp trong ống, máy tự lấy BO, 1 mạch): 25 mm²: `105·0,91 = 95,55 < 100`; 35 mm²: `128·0,91 = 116,48` ⇒ **35 mm²**.
 
 ### 7.6 Bơm 160 kW, cosφ 0,85, η 0,93, dài 60 m, để trống S và số cáp
 - `Idm = 160 000/(√3·380·0,85·0,93) = 307,52 A`; `Itt = 369,02 A` ⇒ AT 400 A.
@@ -298,18 +303,18 @@ Cáp 2,5 mm²: `7,41·1,28·0,8 + 0,06 = 7,64784`. Cáp 1,5 mm²: `12,1·1,28·0
 - **Chỉ cáp đồng.** Gõ tên cáp nhôm thì máy báo lỗi.
 - **Trục đứng**: đường trục cấp điện cho một hoặc nhiều tầng phải từ 6 mm² `[C2]`. Máy không biết lộ nào là trục đứng, chỉ giữ mức 4 mm² cho lộ cấp tủ: gõ S cho đúng.
 - **Tủ điều khiển được cấp 220 V** xếp vào mạch động lực (2,5 mm²), không phải mạch tín hiệu và điều khiển (0,5 mm²). Đây là cách hiểu của plugin.
-- **Số mạch tự đếm** chỉ tách cáp chôn và cáp trong không khí; mọi cáp trong không khí coi như đi chung một tuyến, mọi cáp chôn coi như chung một rãnh, nên thiên về an toàn. Biết số cáp thật đi cạnh nhau thì gõ `DN_SO_MACH`.
-- **Tủ sau tủ**: máy giữ sụt áp tới mọi tủ trong `DN_DU_TU` (3 %). Tủ trước đã gần 3 % thì dây của tủ sau ra rất lớn, hoặc máy báo không có cỡ dây: tăng dây lộ trước, hoặc nâng `DN_DU_TU`.
+- **Số mạch tự đếm** chỉ tách cáp chôn và cáp trong không khí; mọi cáp trong không khí coi như đi chung một tuyến, mọi cáp chôn coi như chung một rãnh, nên thiên về an toàn. Biết số cáp thật đi cạnh nhau thì gõ ô Số mạch đi chung (`DN_SO_MACH`).
+- **Tủ sau tủ**: máy giữ sụt áp tới mọi tủ trong ô Sụt áp tới tủ khi máy chọn dây (`DN_DU_TU`), mặc định 3 %. Tủ trước đã gần 3 % thì dây của tủ sau ra rất lớn, hoặc máy báo không có cỡ dây: tăng dây lộ trước, hoặc nâng ô đó.
 - **Lộ 3 pha cấp cho từ hai tải 1 pha**: tính như tải chia đều ba pha. Dồn lệch pha thì dòng và sụt áp thật lớn hơn.
-- **Cáp chôn K4**: gõ `DN_SO_MACH` thì số đó dùng cho cả cáp chôn và cáp trong không khí. Trên 6 cáp chôn là ngoài bảng, máy báo thiếu: gõ `DN_K4`.
+- **Cáp chôn K4**: gõ ô Số mạch đi chung (`DN_SO_MACH`) thì số đó dùng cho cả cáp chôn và cáp trong không khí. Trên 6 cáp chôn là ngoài bảng, máy báo thiếu: gõ ô Nhóm mạch chôn trong đất (`DN_K4`).
 - **Đổi tên tủ** ở ô Đến: ô Từ của các lộ con đổi theo. Có hai lộ trùng tên đó thì máy không biết lộ con thuộc tủ nào, để nguyên: sửa ô Từ bằng tay.
 - **Đoán loại tải** dựa vào tên: xem lại cột Loại tải khi tên viết tắt lạ.
 - **RCD** chỉ được nhắc, không tính. Sơ đồ nối đất TT, TN-S bắt buộc có RCD `[C8]`.
-- **IkMin** là công thức gần đúng, bỏ qua điện kháng và nguồn phía trên tủ nguồn.
+- **IkMin** là công thức gần đúng, bỏ qua điện kháng và nguồn phía trên tủ nguồn. Chưa nhập công suất máy biến áp thì không có Ik lớn nhất để chặn: lộ ngắn, dây to có thể ra số lớn hơn thật.
 - **Ngưỡng cắt từ của MCCB** mỗi hãng, mỗi cỡ một khác `[C18]`: có catalogue thì so lại với cột "Ik nhỏ nhất".
 
 ## 9. Căn cứ (trích nguyên văn)
-`[Q12:n]` = `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md`, dòng n (QCVN 12:2014/BXD).
+`[Q12:n]` = dòng n trong bản chữ QCVN 12:2014/BXD dùng để đối chiếu.
 
 **Quy chuẩn, tiêu chuẩn Việt Nam**
 - `[C1]` QCVN 12:2014/BXD, 2.1.7 — "Độ sụt điện áp giữa điểm đầu cấp điện so với mọi thiết bị điện trong hệ thống điện nhà không được lớn hơn 5% điện áp danh định của hệ thống điện nhà." — nguồn: `[Q12:222]`.
@@ -321,8 +326,8 @@ Cáp 2,5 mm²: `7,41·1,28·0,8 + 0,06 = 7,64784`. Cáp 1,5 mm²: `12,1·1,28·0
 - `[C7]` QCVN 12:2014/BXD, 2.6.3.2 a — "Thiết bị bảo vệ chống quá tải phải được lắp đặt ở chỗ có sự thay đổi (tiết diện dây dẫn, phương pháp lắp đặt, kết cấu) làm cho khả năng tải dòng điện cho phép của dây dẫn bị giảm đi, trừ các trường hợp quy định tại Điểm b của mục 2.6.3.2 và tại mục 2.6.4."; 2.6.5.2 a nói tương tự cho ngắn mạch — nguồn: `[Q12:176]`, `[Q12:262]`.
 - `[C8]` QCVN 12:2014/BXD, 2.6.5.4 b — "Đối với cáp và dây dẫn có cách điện thì tất cả dòng điện do ngắn mạch gây ra ở một điểm bất kỳ của mạch điện phải được cắt trước khi cách điện của dây dẫn nóng tới giới hạn nhiệt độ cho phép"; 2.6.5.4 c — "giá trị (kxS)2 phải lớn hơn năng lượng cho qua (I2xt)"; 2.4.2.2 — "Đối với sơ đồ TT và TN-S phải lắp đặt RCD để bảo vệ chống sự cố chạm vỏ." — nguồn: `[Q12:276]`, `[Q12:306]`, `[Q12:252]`.
 - `[C9]` QCVN 12:2014/BXD, 2.3.8.3 — "Trường hợp cắt quá tải làm mất nguồn cấp điện có thể gây ra mối nguy hiểm lớn hơn thì thiết bị bảo vệ chống quá tải không được tự động cắt nguồn điện mà phải có biện pháp theo dõi sự xuất hiện của quá tải để khắc phục."; 2.3.8.5 — "Thiết bị bảo vệ chống quá dòng phải được chọn và lắp đặt sao cho không để quá dòng trong một mạch làm ảnh hưởng đến hoạt động đúng của mạch dùng cho dịch vụ an toàn." — nguồn: `[Q12:100]`, `[Q12:104]`.
-- `[C10]` TCVN 9206:2012, 4.3 — "Cấp điện cho các động cơ điện (máy điện) phải lấy từ lưới điện 380/220 V trung tính nối đất trực tiếp."; 4.5 — "Tổn thất điện áp ở cực của các bóng đèn và của các thiết bị động lực đặt xa nhất so với điện áp định mức không được vượt quá các trị số sau: … Khi khởi động động cơ: 15%"; 5.9 — "Khi xác định công suất tính toán của phụ tải động lực không tính công suất của các động cơ điện dự phòng, trừ trường hợp để chọn khí cụ bảo vệ và mặt cắt dây dẫn cấp điện cho động cơ dự phòng đó."; 5.10 — "Khi xác định công suất tính toán của các động cơ điện của thiết bị chữa cháy, phải lấy hệ số yêu cầu bằng 1 với số lượng động cơ bất kì." — nguồn: bản chữ của TCVN 9206:2012 trên mạng, tr. 7 và 12 của file; chưa chép vào repo.
-- `[C11]` TCVN 9207:2012, 5.3 — ý chính: dây cấp điện cho phụ tải PCCC (đèn thoát hiểm, trung tâm báo cháy, bơm, quạt tăng áp…) phải có vỏ chống cháy. CHƯA CÓ NGUYÊN VĂN trong repo; tóm tắt ở `00_QUAN_LY_DU_AN/khao_sat/C4_dien_bao_chay.md` mục 19.1, nên chỉ dùng để cảnh báo.
+- `[C10]` TCVN 9206:2012, 4.3 — "Cấp điện cho các động cơ điện (máy điện) phải lấy từ lưới điện 380/220 V trung tính nối đất trực tiếp."; 4.5 — "Tổn thất điện áp ở cực của các bóng đèn và của các thiết bị động lực đặt xa nhất so với điện áp định mức không được vượt quá các trị số sau: … Khi khởi động động cơ: 15%"; 5.9 — "Khi xác định công suất tính toán của phụ tải động lực không tính công suất của các động cơ điện dự phòng, trừ trường hợp để chọn khí cụ bảo vệ và mặt cắt dây dẫn cấp điện cho động cơ dự phòng đó."; 5.10 — "Khi xác định công suất tính toán của các động cơ điện của thiết bị chữa cháy, phải lấy hệ số yêu cầu bằng 1 với số lượng động cơ bất kì." — nguồn: bản chữ TCVN 9206:2012 trên mạng, tr. 7 và 12; chưa đối chiếu với bản in của tiêu chuẩn.
+- `[C11]` TCVN 9207:2012, 5.3 — ý chính: dây cấp điện cho phụ tải PCCC (đèn thoát hiểm, trung tâm báo cháy, bơm, quạt tăng áp…) phải có vỏ chống cháy. CHƯA CÓ NGUYÊN VĂN để đối chiếu, nên chỉ dùng để cảnh báo.
 - `[C21]` QCVN 12:2014/BXD, 2.1.4.5 — "Trường hợp không thể phân bổ dòng điện hoặc phải mắc song song từ 4 dây dẫn trở lên thì phải xem xét đến phương án dùng thanh dẫn."; 2.6.5.3 b — "Nếu tác động của một thiết bị bảo vệ duy nhất không hiệu quả, thì phải sử dụng một hay nhiều biện pháp sau đây: … Đối với mạch điện có số dây dẫn đấu song song nhiều hơn 2 dây, các thiết bị bảo vệ chống ngắn mạch phải lắp đặt ở cả hai đầu phía nguồn cấp và phía phụ tải của từng dây dẫn." — nguồn: `[Q12:280]`, `[Q12:296]` đến `[Q12:302]`.
 
 **Tham khảo (tài liệu nước ngoài, không phải quy chuẩn Việt Nam)**
@@ -331,7 +336,7 @@ Cáp 2,5 mm²: `7,41·1,28·0,8 + 0,06 = 7,64784`. Cáp 1,5 mm²: `12,1·1,28·0
 - `[C14]` Điện trở r20 của ruột đồng lớp 2 (IEC 60228), đọc ở bảng cáp IEC 60502-1 của hãng cáp: "12,1 7,41 4,61 3,08 1,83 1,15 0,727 0,524 0,387 0,268" Ω/km cho 1,5 đến 70 mm².
 - `[C15]` Hệ số nhiệt và điện kháng: Schneider Electric, Cahier technique no. 158, tr. 25 — "The factor 0.004 / °C is valid for copper, aluminium and aluminium alloys."; tr. 15 — "0.08 mΩ/ m for a three-phase cable". Trị 0,1 Ω/km tới 16 mm² theo bảng cáp của hồ sơ mẫu.
 - `[C16]` uk của máy biến áp: IS 2026-5:2011 (chép IEC 60076-5), Table 1, trị NHỎ NHẤT — "25-630: 4.0; 631-1 250: 5.0; 1 251-2 500: 6.0; 2 501-6 300: 7.0" %.
-- `[C17]` Hệ số 1,05: Schneider Electric, Cahier technique no. 158, tr. 12 — điện áp không tải của máy biến áp "is 3 to 5 % greater than the on-load voltage across the terminals". IS 13234:1992 (chép IEC 909:1988), Table I, "Other voltages: 1.05"; ví dụ ở tr. 57 tính cho lưới 380 V cũng dùng "1.05 * 380 V". Lưới khai 400 V (ô `DN_U3` = 400): vẫn nhân 1,05, dòng ra lớn hơn khoảng 5 %, an toàn.
+- `[C17]` Hệ số 1,05: Schneider Electric, Cahier technique no. 158, tr. 12 — điện áp không tải của máy biến áp "is 3 to 5 % greater than the on-load voltage across the terminals". IS 13234:1992 (chép IEC 909:1988), Table I, "Other voltages: 1.05"; ví dụ ở tr. 57 tính cho lưới 380 V cũng dùng "1.05 * 380 V". Lưới khai 400 V (ô Điện áp dây = 400): vẫn nhân 1,05, dòng ra lớn hơn khoảng 5 %, an toàn.
 - `[C18]` Dòng ngắn mạch nhỏ nhất: ABB Volume 2, tr. 73, công thức (2.1), (2.2), (3): điện trở suất đồng "0.018"; ksec "0.9 0.85 0.80 0.75 0.72" cho 120, 150, 185, 240, 300 mm²; "kpar = 4 (n-1)/n"; "1.2 is the tolerance at the trip threshold". Ngưỡng cắt từ của MCCB: ABB Volume 1, mục 3.2: "I3 = 10 x In", trị thật "within the range 0.8·I3 and 1.2·I3"; tr. 52, loại T1 160: "In = 16 A ⇒ I3 = 500 A", giống vậy tới 40 A. Tr. 53 có đường cong khác của T1 160 đặt 630 A, chắc chắn cắt ở `1,2·630 = 756 A`: đã mua loại đó thì so với 756 A.
 - `[C19]` MCB: BEAMA, Guide to low voltage circuit-breaker standards (2022), mục 3.2.1 tr. 9 — "The preferred values are 6, 8, 10, 13, 16, 20, 25, 32, 40, 50, 63, 80, 100 and 125A."; mục 3.3.1 tr. 10 — "B 3 to 5 In", "C 5 to 10 In", "D 10 to 20 In"; mục 3.4.5 — "The preferred short-circuit capacities up to 25 kA are recognised with the following values of Icn". Ranh giới MCB / MCCB / ACB theo ampe, dãy AF, AT trên 125 A: quy ước.
 - `[C20]` I2: Siemens, Miniature Circuit Breakers Technology primer, tr. 46 — MCB "= 1.45 x In"; ABB, Electrical installation handbook, Volume 1, 4th edition, mục 3.2.1 — "must trip within 1.3 times the set current".
@@ -349,10 +354,11 @@ Bảng "Tính toán cáp chính, sụt áp và thiết bị bảo vệ" của h�
 | Cách B2, 2 ruột (lộ 1 pha) | 22 | 30 | 40 | 51 | 69 | 91 | 119 | 146 | 175 | 221 | 265 |
 
 **Muốn ra y bảng mẫu thì gõ**
-- `DN_CACH` = **B2**, `DN_NHOM` = **THANG**. Icp·K của ba cỡ dây trên ra `40·0,7098 = 28,39`, `30·0,7098 = 21,29`, `22·0,7098 = 15,62 A`. Máy CẢNH BÁO cách xếp không đi với cách lắp.
-- Lộ 3 pha: `DN_CACH` = **C**, `DN_NHOM` = **THANG**, đúng ở mọi cỡ, cũng có cảnh báo đó. Lộ 1 pha từ 6 mm² không có cách lắp nào trùng hẳn; B2 gần nhất và nhỏ hơn hoặc bằng.
-- Ô PE: gõ như bảng mẫu (EX, EM 1,5; các lộ 2,5 mm² gõ 2,5). Để trống thì máy chọn không dưới 2,5 với B2, không dưới 4 với C, E, F.
-- Đã nhập công suất máy biến áp mà ngắn mạch ở tủ nguồn trên 25 kA thì lộ ở đó ra MCCB; muốn giữ như bảng mẫu thì gõ Thiết bị = MCB.
+- Ô **Cách lắp mặc định** (`DN_CACH`) = **B2**, ô **Cách xếp cáp** (`DN_NHOM`) = **THANG**. Icp·K của ba cỡ dây trên ra `40·0,7098 = 28,39`, `30·0,7098 = 21,29`, `22·0,7098 = 15,62 A`. Máy CẢNH BÁO cách xếp không đi với cách lắp.
+- Riêng lộ có thiết bị 1600 A: chọn ô **Cách lắp** của chính lộ đó = **E**. B2 chỉ có tới 120 mm², sáu cáp vẫn không đủ 1600 A, nên để B2 thì máy báo không có cỡ dây nào đủ và không cho vẽ bảng, ghi thuyết minh.
+- Lộ 3 pha khác: ô **Cách lắp** của lộ = **C**, Cách xếp cáp vẫn **THANG**, Icp đúng ở mọi cỡ của bảng mẫu, cũng có cảnh báo đó. Lộ 1 pha từ 6 mm² không có cách lắp nào trùng hẳn; B2 gần nhất và nhỏ hơn hoặc bằng.
+- Ô **PE**: gõ như bảng mẫu (EX, EM 1,5; các lộ 2,5 mm² gõ 2,5). EX, EM sẽ có CẢNH BÁO: PE dưới 2,5 mm² chỉ được khi chung vỏ cáp, chung ống với dây pha `[C4]`. Để trống thì máy chọn không dưới 2,5 với B2, không dưới 4 với C, E, F.
+- Đã nhập công suất máy biến áp mà ngắn mạch ở tủ nguồn trên 25 kA thì lộ ở đó ra MCCB; muốn giữ như bảng mẫu thì chọn ô **Thiết bị** = MCB. Máy sẽ CẢNH BÁO: chỗ đó cần trên 25 kA, dãy khả năng cắt của MCB không có `[C19]`.
 
 **Chỗ khác nữa**
 - **Cộng dồn**: bảng mẫu cho lộ đèn sự cố bắt đầu từ 0, bỏ mất đoạn từ nguồn tới tủ của nó. Plugin báo thiếu đoạn phía trên.

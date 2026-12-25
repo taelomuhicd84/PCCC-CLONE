@@ -34,6 +34,9 @@ namespace TKPCCC.TinhToan.Dien
         /// Ngắn mạch nhỏ nhất ở cuối dây, A. uV, tongLS (m/mm²): có trung tính là điện áp pha, Σ(L/S + L/N); không có trung tính là điện áp dây, 2·Σ L/S.
         public static double IkMin(double uV, double tongLS) { return BangDien.H("ikmin_u") * uV / (BangDien.H("ikmin_r") * BangDien.H("rho") * tongLS); }
 
+        /// Chặn trên của ngắn mạch nhỏ nhất, A: ngắn mạch lớn nhất ở cùng điểm; không có trung tính thì là ngắn mạch hai pha, √3/2 lần ngắn mạch ba pha.
+        public static double IkTran(double ikCuoiA, bool coTrungTinh) { return coTrungTinh ? ikCuoiA : CAN3 / 2 * ikCuoiA; }
+
         /// Số sợi có tác dụng khi ngắn mạch xảy ra trên một trong n cáp song song (kpar).
         public static double KPar(double n) { return n < 2 ? 1 : 4 * (n - 1) / n; }
 

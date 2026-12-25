@@ -207,7 +207,7 @@ namespace TKPCCC
             new[] { "PCCC_TT_THONGGIO", "Chọn khu vực để tính thông gió (thoát khói) tự nhiên bằng áp suất hoặc theo NFPA 204", "Bấm vào từng phòng (gõ Chon để chọn polyline kín), Enter; tên và diện tích vào thẻ đang mở của cửa sổ PCCC_TINHTOAN, cửa sổ tự mở" },
             new[] { "PCCC_TT_THONGGIO_BANG", "Vẽ bảng tính thông gió tự nhiên và hình mặt cắt lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng cách tính, cùng vùng, cùng tên khu vực thì thay hình cũ" },
             new[] { "PCCC_TT_DIEN", "Tính sụt áp, chọn aptomat và cáp cho điện PCCC (QCVN 12:2014/BXD): đọc sơ đồ một sợi ra bảng lộ", "Quét vùng sơ đồ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, ô trống thì máy chọn" },
-            new[] { "PCCC_TT_DIEN_L", "Đo chiều dài cáp của một lộ điện trên mặt bằng", "Chọn lộ trong cửa sổ trước (chưa chọn thì gõ tên lộ), rồi chọn line, polyline, arc, spline ở bản vẽ nào đang mở cũng được" },
+            new[] { "PCCC_TT_DIEN_L", "Đo chiều dài cáp của một lộ điện trên mặt bằng", "Mở bản vẽ mặt bằng, chọn lộ rồi bấm Đo chiều dài trong cửa sổ (hoặc gõ lệnh rồi gõ tên lộ), chọn line, polyline, arc, spline" },
             new[] { "PCCC_TT_DIEN_BANG", "Vẽ bảng tính cáp, sụt áp, thiết bị bảo vệ lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại thì thay bảng cũ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };
 

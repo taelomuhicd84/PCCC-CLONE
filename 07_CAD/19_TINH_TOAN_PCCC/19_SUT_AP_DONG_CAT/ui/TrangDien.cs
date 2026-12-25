@@ -7,6 +7,7 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -290,12 +291,45 @@ namespace TKPCCC.TinhToan.Dien
             o.ToolTipText = chuGiai;
         }
 
-        /// Lý do lõi tính chê ô này; câu của lõi luôn có dạng "Lộ TTBC, ô AT: …".
+        /// Lý do lõi tính chê ô này; câu của lõi có dạng "Lộ TTBC, ô AT: …", riêng vòng kín kể tên các lộ.
         string LoiO(string lo, CotLo c)
         {
             string dau = "Lộ " + lo + ", ô " + c.Ten + ": ";
             foreach (string s in kq.Loi) if (s.StartsWith(dau, StringComparison.Ordinal)) return s.Substring(dau.Length);
+                else if (c.Ma == "TU" && s.StartsWith(VONG, StringComparison.Ordinal) && (" → " + s.Substring(VONG.Length)).Contains(" → " + lo + " → ")) return s;
             return "";
+        }
+        const string VONG = "Vòng kín: ";
+
+        // chữ trong câu KqLo.Thieu → cột phải sửa: câu báo nói nền cam thì ô đó phải cam
+        static readonly string[][] COT_THIEU = {
+            new string[] { "cỡ thiết bị", "AT" }, new string[] { "cỡ khung", "AF" }, new string[] { "cỡ dây", "S" }, new string[] { "dây pha", "S" },
+            new string[] { "bảng dòng cho phép", "S" }, new string[] { "dây trung tính", "N" } };
+
+        static string ThieuO(KqLo k, CotLo c)
+        {
+            if (k != null)
+                foreach (string s in k.Thieu)
+                {
+                    if (s == "thiếu " + c.Ma) return "Thiếu " + c.Ten + (c.DonVi.Length > 0 ? " (" + c.DonVi + ")" : "") + ".";
+                    string[] m = Array.Find(COT_THIEU, delegate(string[] x) { return s.Contains(x[0]); });
+                    if (m != null && m[1] == c.Ma) return char.ToUpper(s[0]) + s.Substring(1) + ".";
+                }
+            return "";
+        }
+
+        /// Lưới tham số dùng chung chỉ tự tô ô ngoài miền; ô khác mà câu báo gọi tên thì tô ở đây.
+        void ToThamSo()
+        {
+            luoi.LamMoi();
+            foreach (DataGridViewRow r in ((DataGridView)luoi.Controls[0]).Rows)
+            {
+                ThamSo t = r.Tag as ThamSo;
+                if (t == null) continue;
+                Predicate<string> goi = delegate(string s) { return s.Contains(t.Ten) || t.Ma == "DN_NHIET" && Regex.IsMatch(s, @"hệ số ở \d"); }; // câu của K6 không ghi tên ô
+                string sai = kq.Loi.Find(delegate(string s) { return !s.StartsWith("Lộ ", StringComparison.Ordinal) && goi(s); }), thieu = kq.Thieu.Find(goi);
+                if (sai != null || thieu != null) To(r.Cells[2], sai != null ? NEN_LOI : NEN_THIEU, (sai ?? "Lộ " + thieu + ".") + "\n" + r.Cells[2].ToolTipText);
+            }
         }
 
         void HienDong(DataGridViewRow r)
@@ -308,8 +342,9 @@ namespace TKPCCC.TinhToan.Dien
             foreach (CotLo c in CotLo.Ds)
             {
                 string v = l[c.Ma], loi = LoiO(ten, c), may = MayChon(r.Index, g.Columns[c.Ma].Index);
-                if (loi.Length == 0 && v.Length == 0 && !trong && (c.Ma == "L" || (k != null && k.Thieu.Contains("thiếu " + c.Ma)))) loi = "Thiếu " + c.Ten + (c.DonVi.Length > 0 ? " (" + c.DonVi + ")" : "") + ".";
-                To(r.Cells[c.Ma], loi.Length == 0 ? Color.Empty : v.Length == 0 ? NEN_THIEU : NEN_LOI, (loi.Length > 0 ? loi + "\n" : may.Length > 0 ? "Máy chọn: " + may + ".\n" : "") + c.GoiY);
+                bool thieuO = loi.Length == 0 && !trong;
+                if (thieuO) loi = c.Ma == "L" && v.Length == 0 ? "Thiếu L (m)." : ThieuO(k, c);
+                To(r.Cells[c.Ma], loi.Length == 0 ? Color.Empty : thieuO || v.Length == 0 ? NEN_THIEU : NEN_LOI, (loi.Length > 0 ? loi + "\n" : may.Length > 0 ? "Máy chọn: " + may + ".\n" : "") + c.GoiY);
             }
 
             double[] so = k == null ? null : new double[] { k.Idm, k.Itt, k.IcpK, k.DuPt, k.CongDon, k.IkDau / 1000 };
@@ -344,6 +379,7 @@ namespace TKPCCC.TinhToan.Dien
             dangNap = true;
             try { foreach (DataGridViewRow r in g.Rows) HienDong(r); }
             finally { dangNap = false; }
+            ToThamSo();
             GoiY();
             g.Invalidate(); // chữ máy chọn vẽ lúc CellFormatting, trị của ô không đổi nên lưới không tự vẽ lại
 

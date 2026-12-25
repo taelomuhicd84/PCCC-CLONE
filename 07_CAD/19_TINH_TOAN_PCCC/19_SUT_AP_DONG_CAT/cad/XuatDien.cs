@@ -76,7 +76,7 @@ namespace TKPCCC.TinhToan.Dien
         static string[] HangLo(LoDien l, int stt, double duMax)
         {
             KqLo k = l.Kq;
-            double kc = So(l, "KC"), p = So(l, "P"), hieu = k.IcpK - So(l, "AT");
+            double kc = So(l, "KC"), p = So(l, "P"), at = So(l, "AT");
             if (double.IsNaN(kc)) kc = 100;
             if (double.IsNaN(p)) p = k.Ptt * 100 / kc;
             string ten = l["TEN"], den = Ngat(l["DEN"]);
@@ -85,10 +85,10 @@ namespace TKPCCC.TinhToan.Dien
             return new string[]
             {
                 stt.ToString(), Chu(l, "TU"), den, BaPha(l) ? (So(l, "N") > 0 ? "3Φ4W" : "3Φ3W") : "1Φ2W", V(k.U), SoVn.Viet(p, 3), V(kc),
-                SoVn.Viet(k.Ptt, 3), V(k.Cos), SoVn.VietGon(k.Sin, 2), V2(k.Idm), V2(k.Itt / k.Idm), V2(k.Itt),
-                Chu(l, "TB"), cuc == "—" ? cuc : cuc + "P", V(So(l, "AF")), V(So(l, "AT")), V(So(l, "ICU")),
-                Chu(l, "CAP"), V(So(l, "SOI")), Chu(l, "LOI"), V(So(l, "S")), Day(l, "N"), Day(l, "PE"), SoVn.Viet(k.Icp, 0),
-                CachLap(l), V2(k.Ki[1]), V2(k.Ki[2]), V2(k.Ki[3]), V2(k.Ki[4]), V2(k.Ki[5]), V2(k.Ki[6]), SoVn.Viet(k.K, 3), SoVn.Viet(k.IcpK, 0), VietSat(hieu, 0, 0), ChuKl(MucDong(l)),
+                SoVn.Viet(k.Ptt, 3), V(k.Cos), SoVn.VietGon(k.Sin, 2), VietSat(k.Idm, at, 2), V2(k.Itt / k.Idm), VietSat(k.Itt, at, 2),
+                Chu(l, "TB"), cuc == "—" ? cuc : cuc + "P", V(So(l, "AF")), V(at), V(So(l, "ICU")),
+                Chu(l, "CAP"), V(So(l, "SOI")), Chu(l, "LOI"), V(So(l, "S")), Day(l, "N"), Day(l, "PE"), SoVn.VietGon(k.Icp, 1),
+                CachLap(l), V2(k.Ki[1]), V2(k.Ki[2]), V2(k.Ki[3]), V2(k.Ki[4]), V2(k.Ki[5]), V2(k.Ki[6]), SoVn.Viet(k.K, 3), VietSat(k.IcpK, at, 0), VietSat(k.IcpK - at, 0, 0), ChuKl(MucDong(l)),
                 V(So(l, "L")), V2(k.DuV), V2(k.DuPt), VietSat(k.CongDon, duMax, 2), ChuKl(MucAp(l, duMax))
             };
         }
@@ -180,22 +180,22 @@ namespace TKPCCC.TinhToan.Dien
             {
                 if (LoCap(kq, x) != l) continue;
                 if (x.Kq.KhongCong) { if (x.Kq.DuPhong) coDuPhong = true; else theoDuPhong = true; continue; }
-                double pc = x.Kq.Ptt / x.Kq.Eta; string t = N(x.Kq.Ptt) + (x.Kq.Eta != 1 ? "/" + V(x.Kq.Eta) : "");
+                double pc = x.Kq.Ptt / x.Kq.Eta; string t = N(x.Kq.Ptt) + (x.Kq.Eta != 1 ? "/" + N(x.Kq.Eta) : "");
                 tongP += pc; tongQ += pc * x.Kq.Sin / x.Kq.Cos;
                 con.Add(t); khang.Add(t + "·" + N(x.Kq.Sin / x.Kq.Cos));
             }
             bool gopP = con.Count > 0 && l["P"].Length == 0;
             so.ThemBuoc(nh, "Công suất tính toán", "Ptt = P·Kc/100", gopP && theoDuPhong ? "P: Ptt/η của động cơ dự phòng lớn nhất, vì lớn hơn tổng các tải khác (TCVN 9206:2012 5.9), kW; Kc: hệ số nhu cầu, %" : gopP ? "P: tổng Ptt/η các lộ nhận điện từ tủ này" + (coDuPhong ? ", không kể động cơ dự phòng (TCVN 9206:2012 5.9)" : "") + ", kW; Kc: hệ số nhu cầu, %" : "P: công suất đặt, kW; Kc: hệ số nhu cầu, %",
-                (gopP ? "(" + string.Join(" + ", con.ToArray()) + ")" : V(So(l, "P"))) + "·" + V(kc) + "/100", V(k.Ptt), "kW", "số liệu phụ tải");
+                (gopP ? "(" + string.Join(" + ", con.ToArray()) + ")" : N(So(l, "P"))) + "·" + V(kc) + "/100", V(k.Ptt), "kW", "số liệu phụ tải");
             if (con.Count > 0 && l["COS"].Length == 0)
             {
                 so.ThemBuoc(nh, "Công suất phản kháng của các lộ nhận điện", "Q = Σ Pi·tanφi", "Pi = Ptt/η của từng lộ nhận điện, kW", string.Join(" + ", khang.ToArray()), SoVn.Viet(tongQ, 3), "kvar", "công thức công suất mạch xoay chiều");
                 so.ThemBuoc(nh, "Hệ số công suất của lộ", "cosφ = ΣPi/√((ΣPi)² + Q²)", "gộp từ các lộ nhận điện", N(tongP) + "/√(" + N(tongP) + "² + " + N(tongQ) + "²)", V4(k.Cos), "", "công thức công suất mạch xoay chiều");
             }
             so.ThemBuoc(nh, "Dòng điện định mức", "Idm = Ptt·1000/(" + (ba ? "√3·" : "") + "U·cosφ" + (coEta ? "·η" : "") + ")", "U: điện áp " + (ba ? "dây" : "pha") + ", V; cosφ: hệ số công suất" + (k.MotPha ? "; tủ 3 pha chỉ cấp một tải 1 pha nên tính theo 1 pha" : "") + (coEta ? "; η: hiệu suất động cơ" : ""),
-                N(k.Ptt) + "·1000/(" + (ba ? "√3·" : "") + V(k.U) + "·" + N(k.Cos) + (coEta ? "·" + V(k.Eta) : "") + ")", V2(k.Idm), "A", "công thức công suất mạch xoay chiều " + (ba ? "3" : "1") + " pha");
+                N(k.Ptt) + "·1000/(" + (ba ? "√3·" : "") + V(k.U) + "·" + N(k.Cos) + (coEta ? "·" + N(k.Eta) : "") + ")", V2(k.Idm), "A", "công thức công suất mạch xoay chiều " + (ba ? "3" : "1") + " pha");
             so.ThemBuoc(nh, "Dòng điện tính toán", "Itt = K·Idm", "K: hệ số an toàn", V(k.Itt / k.Idm) + "·" + N(k.Idm), V2(k.Itt), "A", "quy ước (theo hồ sơ mẫu)");
-            BuocTinh b = so.ThemBuoc(nh, "Chọn thiết bị đóng cắt", "Idm ≤ Itt ≤ AT ≤ AF", "AT: dòng định mức của thiết bị (In), A; AF: cỡ khung, A", "Idm = " + V2(k.Idm) + "; Itt = " + V2(k.Itt) + "; AT = " + V(at) + "; AF = " + V(So(l, "AF")),
+            BuocTinh b = so.ThemBuoc(nh, "Chọn thiết bị đóng cắt", "Idm ≤ Itt ≤ AT ≤ AF", "AT: dòng định mức của thiết bị (In), A; AF: cỡ khung, A", "Idm = " + VietSat(k.Idm, at, 2) + "; Itt = " + VietSat(k.Itt, at, 2) + "; AT = " + V(at) + "; AF = " + V(So(l, "AF")),
                 ThietBi(l) + ", " + ChuKl(MucTb(l)), "", QC + "2.6.3.1");
             b.Muc = MucTb(l);
 
@@ -203,7 +203,7 @@ namespace TKPCCC.TinhToan.Dien
                 ngam ? "K1: nhiệt độ đất; K2: độ chôn sâu; K3: nhiệt trở đất; K4: nhóm " + V(k.SoMach) + " mạch trong đất" : "K5: nhóm " + V(k.SoMach) + " mạch đi chung, cáp xếp " + ChuXep(k.Nhom) + "; K6: nhiệt độ không khí",
                 ngam ? V(k.Ki[1]) + "·" + V(k.Ki[2]) + "·" + V(k.Ki[3]) + "·" + V(k.Ki[4]) : V(k.Ki[5]) + "·" + V(k.Ki[6]), V4(k.K), "", ABB + (ngam ? "bảng 10 (K1), bảng 14 (K3), bảng 11 (K4)" : "bảng 5 (K5), bảng 4 (K6)"));
             b = so.ThemBuoc(nh, "Dòng cho phép của cáp " + CapGon(l), (n > 1 ? "Icp·n·K" : "Icp·K") + " ≥ AT", "Icp: dòng cho phép của một cáp ở cách lắp " + CachLap(l) + ", A" + (n > 1 ? "; n: số cáp song song" : "") + "; AT = " + V(at) + " A",
-                V(k.Icp) + (n > 1 ? "·" + V(n) : "") + "·" + N(k.K), V2(k.IcpK), "A", QC + "2.6.3.1; Icp: " + cd);
+                V(k.Icp) + (n > 1 ? "·" + V(n) : "") + "·" + N(k.K), VietSat(k.IcpK, at, 2), "A", QC + "2.6.3.1; Icp: " + cd);
             b.Muc = at <= k.IcpK + 1e-9 ? MucCau(l, "dòng cho phép") : MucDat.KhongDat;
             BuocNPe(so, nh, l);
 
@@ -214,7 +214,7 @@ namespace TKPCCC.TinhToan.Dien
                 can + "·" + N(k.Idm) + "·" + V(len) + "/1000·(" + N(k.R) + "·" + N(k.Cos) + " + " + N(k.X) + "·" + N(k.Sin) + ")", V2(k.DuV), "V", ABB + "tr. 57; x: xem ô Điện kháng cáp");
             so.ThemBuoc(nh, "Sụt áp theo phần trăm", "ΔU % = ΔU/U·100", "", N(k.DuV) + "/" + V(k.U) + "·100", V2(k.DuPt), "%", ABB + "tr. 57");
             b = so.ThemBuoc(nh, "Sụt áp cộng dồn", "ΣΔU % = ΔU % phía trên + ΔU % của lộ ≤ " + V(duMax) + " %",
-                i > 0 ? "phía trên: lộ " + TenLo(chuoi[i - 1]) : k.DuPhiaTren ? "phía trên: sụt áp có sẵn tới tủ nguồn (DN_DU0)" : "CHƯA kể đoạn từ nguồn tới tủ " + (l.Dung("TU").Length > 0 ? l.Dung("TU") : "cấp: sơ đồ không ghi tủ cấp, gõ ô Từ"),
+                i > 0 ? "phía trên: lộ " + TenLo(chuoi[i - 1]) : k.DuPhiaTren ? "phía trên: " + PhienDien.TenO("DN_DU0") : "CHƯA kể đoạn từ nguồn tới tủ " + (l.Dung("TU").Length > 0 ? l.Dung("TU") : "cấp: sơ đồ không ghi tủ cấp, gõ ô Từ"),
                 N(truoc) + " + " + N(k.DuPt), VietSat(k.CongDon, duMax, 2), "%", PhienDien.CanCuDu(duMax));
             b.Muc = MucAp(l, duMax);
 
@@ -251,7 +251,7 @@ namespace TKPCCC.TinhToan.Dien
             {
                 bool cuoi = l["VT"] == "CUOI";
                 b = so.ThemBuoc(nh, "Khả năng cắt của thiết bị", "Icu ≥ Ik tại chỗ đặt", "Ik: dòng ngắn mạch lớn nhất ở " + (cuoi ? "cuối lộ (" + l["DEN"] : "đầu lộ (" + l.Dung("TU")) + "), kA",
-                    "Icu = " + V(So(l, "ICU")) + "; Ik = " + SoVn.Viet(IkDat(l) / 1000, 2), ChuKl(MucCat(l)), "", QC + "2.3.4.2, 2.6.5.4 a");
+                    "Icu = " + V(So(l, "ICU")) + "; Ik = " + VietSat(IkDat(l) / 1000, So(l, "ICU"), 2), ChuKl(MucCat(l)), "", QC + "2.3.4.2, 2.6.5.4 a");
                 b.Muc = MucCat(l);
             }
             if (!double.IsNaN(k.IkMin))
@@ -267,11 +267,11 @@ namespace TKPCCC.TinhToan.Dien
                 }
                 string tu = V(BangDien.H("ikmin_u")), mau = V(BangDien.H("ikmin_r")) + "·" + V(BangDien.H("rho")), hai = coTt ? "" : "2·";
                 double u = Ts(so, coTt ? "DN_U1" : "DN_U3");
-                bool chan = k.IkMin == k.IkCuoi; // PhienDien đã lấy Ik lớn nhất thay cho số của công thức
+                bool chan = k.IkMin == TinhDien.IkTran(k.IkCuoi, coTt); // PhienDien đã lấy chặn trên thay cho số của công thức
                 so.ThemBuoc(nh, "Tổng chiều dài trên tiết diện", coTt ? "Σ(L/S + L/N)" : "Σ L/S", (coTt ? "S: dây pha, N: dây trung tính, mm²" : "S: dây pha, mm²") + (t.Exists(delegate(string x) { return x.Contains("("); }) ? "; tiết diện nhân thêm hệ số điện kháng của cáp lớn và hệ số số cáp song song" : ""), string.Join(" + ", t.ToArray()), N(tong), "m/mm²", ABB + "tr. 73");
                 b = so.ThemBuoc(nh, "Dòng ngắn mạch nhỏ nhất ở cuối lộ", "Ikmin = " + tu + "·U/(" + mau + "·" + hai + "Σ) ≥ ngưỡng cắt tức thời", "U: điện áp " + (coTt ? "pha" : "dây") + ", V; " + V(BangDien.H("rho")) + ": điện trở suất đồng, Ω·mm²/m; ngưỡng cắt tức thời "
-                    + V(k.NguongTu) + " A" + (chan ? "; công thức bỏ trở kháng máy biến áp nên lấy không quá Ik lớn nhất ở cuối lộ" : ""),
-                    tu + "·" + V(u) + "/(" + mau + "·" + hai + N(tong) + ")" + (chan ? " = " + A(TinhDien.IkMin(u, coTt ? tong : 2 * tong)) + "; lấy " + A(k.IkCuoi) : ""), A(k.IkMin), "A", QC + "2.6.5.4 b; " + ABB + "tr. 73");
+                    + V(k.NguongTu) + " A" + (chan ? "; công thức bỏ trở kháng máy biến áp nên lấy không quá " + (coTt ? "Ik lớn nhất ở cuối lộ" : "ngắn mạch hai pha = √3/2·Ik lớn nhất ở cuối lộ") : ""),
+                    tu + "·" + V(u) + "/(" + mau + "·" + hai + N(tong) + ")" + (chan ? " = " + A(TinhDien.IkMin(u, coTt ? tong : 2 * tong)) + "; lấy " + (coTt ? "" : "√3/2·") + A(k.IkCuoi) : ""), VietSat(k.IkMin, k.NguongTu, k.IkMin >= 1000 ? 0 : 2), "A", QC + "2.6.5.4 b; " + ABB + "tr. 73");
                 b.Muc = k.IkMin >= k.NguongTu - 1e-9 ? MucDat.Dat : MucDat.CanhBao;
             }
         }
@@ -290,7 +290,7 @@ namespace TKPCCC.TinhToan.Dien
             else b = so.ThemBuoc(nh, "Chọn dây trung tính", "N ≥ S", "N: dây trung tính, S: dây pha, mm²", ts, V(n) + " mm², " + ChuKl(m), "", QC + "2.1.5.2" + (ba && s > BangDien.H("n_bang_pha") ? "" : " a"));
             b.Muc = m;
 
-            m = MucCau(l, "PE"); min = BangDien.PeMin(s);
+            m = MucCau(l, "dây PE"); min = BangDien.PeMin(s);
             bool lon = s > BangDien.H("pe_toi");
             b = so.ThemBuoc(nh, "Chọn dây PE", "PE ≥ " + (s <= BangDien.H("pe_bang_pha") ? "S" : lon ? V(BangDien.H("pe_ty_le")) + "·S" : V(min)),
                 "PE: dây bảo vệ bằng đồng, mm²" + (l["PE"].Length == 0 ? "; máy chọn cỡ chuẩn kế trên" + (pe > BangDien.ToiThieu(BangDien.CoDay(), min) ? ", đủ cả khi dây PE đi riêng (2.2.5.3)" : "") : ""),
@@ -320,10 +320,10 @@ namespace TKPCCC.TinhToan.Dien
             b.Cot = new string[] { "Lộ", "L (m)", "r (Ω/km)", "x (Ω/km)", "ΔU (V)", "ΔU (%)", "Cộng dồn (%)", "Khi khởi động (%)", "Ik chỗ đặt (kA)", "Ik nhỏ nhất (A)", "Ngưỡng cắt tức thời (A)", "Kết luận sụt áp", "Kết luận chung của lộ" };
             foreach (LoDien l in kq.Lo)
             {
-                KqLo k = l.Kq;
-                a.Them(MucDong(l), TenLo(l), SoVn.Viet(k.Ptt, 3), V2(k.Idm), V2(k.Itt), ThietBi(l), V(So(l, "ICU")), CapGon(l), Day(l, "N") + " / " + Day(l, "PE"), CachLap(l), V(k.Icp), SoVn.Viet(k.K, 3), SoVn.Viet(k.IcpK, 0),
-                    VietSat(k.IcpK - So(l, "AT"), 0, 0), ChuKl(MucDong(l)));
-                b.Them(MucLo(l), TenLo(l), V(So(l, "L")), V4(k.R), V4(k.X), V2(k.DuV), V2(k.DuPt), VietSat(k.CongDon, duMax, 2), V2(k.DuKd), SoVn.Viet(IkDat(l) / 1000, 2), A(k.IkMin), V(k.NguongTu),
+                KqLo k = l.Kq; double at = So(l, "AT");
+                a.Them(MucDong(l), TenLo(l), SoVn.Viet(k.Ptt, 3), VietSat(k.Idm, at, 2), VietSat(k.Itt, at, 2), ThietBi(l), V(So(l, "ICU")), CapGon(l), Day(l, "N") + " / " + Day(l, "PE"), CachLap(l), V(k.Icp), SoVn.Viet(k.K, 3), VietSat(k.IcpK, at, 0),
+                    VietSat(k.IcpK - at, 0, 0), ChuKl(MucDong(l)));
+                b.Them(MucLo(l), TenLo(l), V(So(l, "L")), V4(k.R), V4(k.X), V2(k.DuV), V2(k.DuPt), VietSat(k.CongDon, duMax, 2), VietSat(k.DuKd, Ts(so, "DN_DU_KD"), 2), VietSat(IkDat(l) / 1000, So(l, "ICU"), 2), VietSat(k.IkMin, k.NguongTu, k.IkMin >= 1000 ? 0 : 2), V(k.NguongTu),
                     ChuKl(MucAp(l, duMax)), ChuKl(MucLo(l)));
             }
             so.Bang.Add(a); so.Bang.Add(b);
@@ -385,9 +385,9 @@ namespace TKPCCC.TinhToan.Dien
         // sáu chữ số có nghĩa: số thay vào công thức phải ra đúng kết quả đã in
         static string N(double x) { return SoVn.VietGon(x, x == 0 || double.IsNaN(x) ? 0 : Math.Min(9, Math.Max(0, 5 - (int)Math.Floor(Math.Log10(Math.Abs(x)))))); }
         // số đem so với giới hạn: thêm số lẻ khi làm tròn che mất kết luận (5,003 so với 5 không in "5,00")
-        static string VietSat(double x, double gioiHan, int le)
+        internal static string VietSat(double x, double gioiHan, int le)
         {
-            while (le < 6 && Math.Abs(x - gioiHan) > 1e-6 && Math.Round(x, le) == gioiHan) le++;
+            while (le < 6 && Math.Abs(x - gioiHan) > 1e-6 && Math.Round(x, le) == Math.Round(gioiHan, le)) le++;
             return SoVn.Viet(x, le);
         }
         static string Chu(LoDien l, string ma) { string s = l.Dung(ma); return s.Length == 0 ? "—" : Ngat(s); }

@@ -116,9 +116,11 @@ namespace TKPCCC
                     return;
                 }
             }
-            string den = lo["DEN"], cu = lo["L"], loi;
-            double them = SoVn.DocO(PhienDien.Tim(PhienDien.DamBaoThamSo(), "DN_L_CONG").GiaTri, "m", out loi);
-            if (loi.Length > 0) { ed.WriteMessage("\n[TKPCCC] Chưa đo được: ô Cộng thêm mỗi tuyến khi đo (DN_L_CONG): " + loi + "."); return; }
+            string den = lo["DEN"], cu = lo["L"];
+            ThamSo tCong = PhienDien.Tim(PhienDien.DamBaoThamSo(), "DN_L_CONG");
+            string loi = tCong.NgoaiMien();
+            if (loi.Length > 0) { ed.WriteMessage("\n[TKPCCC] Chưa đo, chiều dài lộ " + den + " giữ nguyên. Sửa ô " + loi + "."); return; }
+            double them = tCong.So();
             ed.WriteMessage("\n[TKPCCC] Đang đo lộ " + den + (lo["TEN"].Length > 0 ? " (" + lo["TEN"] + ")" : "") + ", chiều dài đang ghi: " + (cu.Length > 0 ? cu + " m" : "chưa có") + ".");
             PromptSelectionOptions so = new PromptSelectionOptions();
             so.MessageForAdding = "\nChọn tuyến cáp của lộ " + den + " (line, polyline, arc, spline): ";

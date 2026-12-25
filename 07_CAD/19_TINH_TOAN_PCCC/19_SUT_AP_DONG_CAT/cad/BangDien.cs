@@ -137,11 +137,15 @@ namespace TKPCCC.TinhToan.Dien
             return Regex.IsMatch(t, "XLPE|CXV|EPR") ? "XLPE" : Regex.IsMatch(t, "PVC|CV|VV") ? "PVC" : "";
         }
 
-        /// Tên cáp ruột nhôm: AL đứng riêng, AXV, AVV, ABC, chữ "nhôm" (khác "nhóm A" của cáp chống cháy).
+        /// Tên cáp ruột nhôm: AL, ALU, AV đứng riêng, ALUMINIUM, AXLPE, AXV, AVV, ABC, chữ "nhôm". Không dấu mà theo sau là A, B, C đứng riêng thì là "nhóm A" của cáp chống cháy.
         public static bool CapNhom(string cap)
         {
-            return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "(?<![A-Z])A[LV](?![A-Z])|AXV|AVV|ABC") || Regex.IsMatch((cap ?? "").Normalize(), "nhôm|nhom", RegexOptions.IgnoreCase);
+            return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "(?<![A-Z])(AL|ALU|AV)(?![A-Z])|ALUMIN|(?<![A-Z])AXLPE|AXV|AVV|ABC")
+                || Regex.IsMatch((cap ?? "").Normalize(), @"nhôm|nhom(?!\s*[ABC](?!\p{L}))", RegexOptions.IgnoreCase);
         }
+
+        /// Tên cáp có ghi loại chống cháy; FREE (halogen free) thì không phải FR.
+        public static bool CapChongChay(string cap) { return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "FR(?!EE)|FIRE|MICA|CHONG CHAY"); }
 
         /// Tủ TU là nguồn của cả bảng: tên ở ô DN_NGUON, máy biến áp, tủ điện tổng.
         public static bool LaNguon(string khoaTu, string tenNguon)

@@ -25,7 +25,7 @@ namespace TKPCCC.TinhToan.Dien
 
         public static readonly CotLo[] Ds =
         {
-            Chu("TU", "Từ", 110, "Tủ cấp điện cho lộ này. Trống: tủ nguồn (ô Tên tủ nguồn)."),
+            Chu("TU", "Từ", 110, "Tủ cấp điện cho lộ này. Lộ gõ tay để trống: nhận điện từ tủ nguồn (ô Tên tủ nguồn). Lộ quét về để trống: chưa rõ tủ cấp, gõ tên tủ."),
             Chu("DEN", "Đến", 110, "Tủ hoặc thiết bị nhận điện. Bắt buộc, mỗi lộ một tên."),
             Chu("TEN", "Tên phụ tải", 170, "Tên đầy đủ, in ra bảng và thuyết minh."),
             Chu("LOAI", "Loại tải", 90, "Trống: máy đoán theo tên. TU = cấp cho tủ phân phối.", "", "DEN", "DIEU_KHIEN", "DONG_CO", "TU"),
@@ -65,8 +65,10 @@ namespace TKPCCC.TinhToan.Dien
         public HashSet<string> Tay = new HashSet<string>(); // ô người dùng đã sửa: quét lại không đè
         public bool ThemTay;                                // lộ người dùng thêm: quét lại không xoá
         public string KhoaQuet = "", DenQuet = "";          // tủ|tên gốc|thứ tự trong tủ, ô Đến như bản vẽ ghi: đổi tên bằng tay rồi quét lại vẫn khớp. Rỗng: không phải lộ quét về
+        public string DenGoc = "";                          // tên trên bản vẽ khi bộ đọc sơ đồ đã thêm số vào ô Đến vì trùng tên; rỗng: ô Đến đúng như bản vẽ ghi
         public string DenCu = "";                           // tên ngay trước khi ô Đến bị xoá trắng: gõ tên mới thì lộ con còn theo
-        public bool KhongConBv;                             // lần quét gần nhất không thấy, giữ lại vì có ô sửa tay
+        public int SoCung;                                  // số lộ cùng tủ, cùng tên gốc ở lần quét gần nhất có tủ đó
+        public bool KhongConBv;                             // không có trong vùng quét gần nhất, giữ lại vì có ô sửa tay
         public KqLo Kq;                                     // kết quả lần tính gần nhất, null = chưa tính
         /// Trị số dùng để tính: ô người dùng, trống thì số plugin chọn.
         public string Dung(string ma)
@@ -91,7 +93,7 @@ namespace TKPCCC.TinhToan.Dien
         public bool MotPha;                                                     // tủ 3 pha chỉ cấp một tải 1 pha: dòng, sụt áp tính theo 1 pha
         public bool DuPhiaTren;                                                 // true: CongDon đã kể hết từ tủ nguồn
         public double IkDau = double.NaN, IkCuoi = double.NaN;                  // A, ngắn mạch LỚN nhất ở đầu lộ (tủ TU) và cuối lộ (DEN); NaN khi chưa biết máy biến áp
-        public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ, không quá IkCuoi; dòng chắc chắn cắt tức thời
+        public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ, không quá TinhDien.IkTran; dòng chắc chắn cắt tức thời
         public double DuKd = double.NaN;                                        // %, cộng dồn lúc động cơ khởi động
         public readonly List<string> KhongDat = new List<string>(), CanhBao = new List<string>(), Thieu = new List<string>(); // câu ngắn, không kèm tên lộ
     }

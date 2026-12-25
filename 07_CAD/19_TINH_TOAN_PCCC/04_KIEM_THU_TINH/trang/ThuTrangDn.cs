@@ -99,6 +99,14 @@ public static partial class ThuTrangTl
         }
         Kt("  go lai dung: ve 2,69", Hien(ODn("TTBC", "KQ_CD")) == "2,69" && !Do(ODn("TTBC", "TU")), TtDn);
 
+        // ô mà câu báo kể ra thì chính ô đó có nền cam, nền đỏ
+        GoDn("TTBC", "S", "8"); Kt("DN go S 8, khong phai co chuan: o Day pha nen cam, noi vi sao", Cam(ODn("TTBC", "S")) && ODn("TTBC", "S").ToolTipText.Contains("cỡ chuẩn") && TtDn.StartsWith("Còn thiếu số liệu (ô cam)") && !Cam(ODn("TTBC", "N")), ODn("TTBC", "S").ToolTipText + TtDn);
+        GoDn("TTBC", "S", "4"); GoDn("TTBC", "N", "8"); Kt("  go N 8: o Trung tinh cam, o Day pha het cam", Cam(ODn("TTBC", "N")) && !Cam(ODn("TTBC", "S")), ODn("TTBC", "N").ToolTipText + TtDn); GoDn("TTBC", "S", ""); GoDn("TTBC", "N", "");
+        GoDn("TTBC", "AT", "4000"); Kt("DN go AT 4000: o AF, o Day pha cua lo do va o AT cua lo cap nen cam", Cam(ODn("TTBC", "AF")) && ODn("TTBC", "AF").ToolTipText.Contains("cỡ khung") && Cam(ODn("TTBC", "S")) && Cam(ODn("TĐ-UT", "AT")) && !Cam(ODn("TTBC", "AT")), ODn("TTBC", "AF").ToolTipText + TtDn);
+        GoDn("TTBC", "AT", ""); Kt("  xoa trang: het cam", !Cam(ODn("TTBC", "AF")) && !Cam(ODn("TTBC", "S")) && !Cam(ODn("TĐ-UT", "AT")), TtDn);
+        GoDn("TĐ-UT", "TU", "TTBC"); Kt("DN vong kin: o Tu cua hai lo trong vong do, lo ngoai vong khong", Do(ODn("TĐ-UT", "TU")) && Do(ODn("TTBC", "TU")) && ODn("TTBC", "TU").ToolTipText.Contains("Vòng kín") && !Do(ODn("EX", "TU")) && !Do(ODn("EM", "TU")), ODn("TTBC", "TU").ToolTipText + TtDn);
+        GoDn("TĐ-UT", "TU", "Tủ điện tổng"); Kt("  go lai tu nguon: het do, ve 2,69", !Do(ODn("TTBC", "TU")) && Hien(ODn("TTBC", "KQ_CD")) == "2,69", TtDn);
+
         GoDn("TĐ-UT", "DEN", "TĐ-1"); Kt("DN doi ten tu o o Den: o Tu cua lo con doi theo, cong don con nguyen", Hien(ODn("TTBC", "TU")) == "TĐ-1" && Hien(ODn("EX", "TU")) == "TĐ-1" && Hien(ODn("EM", "TU")) == "TĐ-KUT" && Hien(ODn("TTBC", "KQ_CD")) == "2,69" && !TtDn.StartsWith("Chưa tính được"), Hien(ODn("TTBC", "TU")) + " " + Hien(ODn("TTBC", "KQ_CD")) + TtDn);
         GoDn("TĐ-1", "DEN", "TĐ-UT");
 
@@ -130,6 +138,13 @@ public static partial class ThuTrangTl
         GoTs(gT, "DN_KAT", "1,5"); Kt("DN he so an toan 1,5: Itt bom 110,23", Hien(ODn("Bơm chữa cháy", "KQ_ITT")) == "110,23", Hien(ODn("Bơm chữa cháy", "KQ_ITT")));
         GoTs(gT, "DN_KAT", "abc"); Kt("  go chu: o do, khong ra so", Do(HangTs(gT, "DN_KAT").Cells[2]) && TtDn.StartsWith("Chưa tính được") && Hien(ODn("EX", "KQ_CD")) == "", TtDn); GoTs(gT, "DN_KAT", ""); Kt("  xoa trang: ve mac dinh 1,2", Hien(ODn("Bơm chữa cháy", "KQ_ITT")) == "88,18", Hien(ODn("Bơm chữa cháy", "KQ_ITT")));
 
+        GoDn("Bơm chữa cháy", "AT", "1600"); bool camB2 = Cam(ODn("Bơm chữa cháy", "S")); GoDn("Bơm chữa cháy", "CACH", "E"); Kt("DN thiet bi 1600 A: B2 khong co co day (nen cam), doi Cach lap cua rieng lo thanh E thi co", camB2 && !Cam(ODn("Bơm chữa cháy", "S")) && Hien(ODn("Bơm chữa cháy", "S")).Length > 0, camB2 + " " + Hien(ODn("Bơm chữa cháy", "S")) + TtDn); GoDn("Bơm chữa cháy", "CACH", ""); GoDn("Bơm chữa cháy", "AT", "");
+        GoTs(gT, "DN_SO_MACH", "25"); GoTs(gT, "DN_NHOM", "BO"); Kt("DN bo 25 mach, bang chi toi 20: o So mach di chung nen cam", Cam(HangTs(gT, "DN_SO_MACH").Cells[2]) && HangTs(gT, "DN_SO_MACH").Cells[2].ToolTipText.Contains("bó"), TtDn);
+        GoTs(gT, "DN_NHOM", "THANG"); Kt("  xep THANG: het cam", !Cam(HangTs(gT, "DN_SO_MACH").Cells[2]), TtDn);
+        GoTs(gT, "DN_SO_MACH", "1,5"); Kt("  so mach 1,5: o do", Do(HangTs(gT, "DN_SO_MACH").Cells[2]) && TtDn.Contains("số nguyên"), TtDn); GoTs(gT, "DN_SO_MACH", "");
+        GoTs(gT, "DN_CAP", "Cu/PVC/PVC"); GoTs(gT, "DN_NHIET", "75"); Kt("DN cap PVC o 75 do C, bang khong co he so: o Nhiet do khong khi cam, o Nhiet do dat khong", Cam(HangTs(gT, "DN_NHIET").Cells[2]) && !Cam(HangTs(gT, "DN_NHIET_DAT").Cells[2]), TtDn); GoTs(gT, "DN_NHIET", "");
+        GoTs(gT, "DN_CAP", "AXV"); Kt("  cap nhom o Loai cap mac dinh: o do, chi o do", Do(HangTs(gT, "DN_CAP").Cells[2]) && !Do(HangTs(gT, "DN_CACH").Cells[2]) && !Do(HangTs(gT, "DN_SO_MACH").Cells[2]), TtDn); GoTs(gT, "DN_CAP", ""); Kt("  xoa trang: het do", !Do(HangTs(gT, "DN_CAP").Cells[2]) && !TtDn.StartsWith("Chưa tính được"), TtDn);
+
         // ----- 10. nút ?, bản vẽ khác -----
         // lần bấm đầu bỏ qua: luồng thử là MTA nên WebBrowser của cửa sổ trợ giúp không dựng được, các lần sau vẫn ghi neo
         foreach (string[] m in new string[][] { new string[] { "L", null }, new string[] { "L", "r-l" }, new string[] { "DEN", "r-den" }, new string[] { "KQ_CD", "4-cong-thuc-tung-buoc" } })
@@ -139,6 +154,7 @@ public static partial class ThuTrangTl
             if (m[1] != null) Kt("DN bam tieu de cot " + m[0] + ": tro giup dung muc co trong file", neo == m[1] && MdHtml.Doi(TimDuLieu.DocChu(TimDuLieu.FileTriThuc(PhienDien.TRI_THUC)), "").Contains("id=\"" + neo + "\""), neo);
         }
         ((Form)typeof(CuaSoTroGiup).GetField("khung", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Close(); Bom(); Hop();
+        string muc9 = MdHtml.LayMuc(TimDuLieu.DocChu(TimDuLieu.FileTriThuc(PhienDien.TRI_THUC)), 9); Kt("DN phu luc can cu in ra ho so: khong co chu repo, duong dan noi bo, ma o", muc9.Contains("[C21]") && !muc9.Contains("repo") && !muc9.Contains("0_QUAN_LY") && !muc9.Contains("_TRI_THUC") && !muc9.Contains("DN_"), muc9);
         doc.Name = "mat bang.dwg"; dn.MoLai(); Bom(); Kt("DN dang o ban ve khac (do tuyen): noi so do cua ban ve nao, van tinh", TtDn.Contains("bản vẽ dn.dwg, đang mở mat bang.dwg") && Hien(ODn("EX", "KQ_CD")).Length > 0, TtDn); doc.Name = "dn.dwg";
         Lenh.LuuTenKhac = true; doc.Name = "luu.dwg"; dn.MoLai(); Bom(); Kt("DN luu ten khac: khong bao ban ve khac, phien theo ten moi", !TtDn.Contains("đang mở") && PhienDien.BanVe == "luu.dwg", TtDn + PhienDien.BanVe); doc.Name = "dn.dwg"; dn.MoLai(); Bom(); Lenh.LuuTenKhac = false;
         string mauCu = GiaoDien.ChuDe; GiaoDien.DatChuDe("toi"); CuaSoTinhToan.Mo("19"); CuaSoTinhToan.Mo("16"); GiaoDien.DatChuDe("sang"); CuaSoTinhToan.Mo("19"); Bom(); TextBox tomDn = Fd<TextBox>("tomTat");

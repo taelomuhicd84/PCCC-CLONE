@@ -40,11 +40,11 @@ namespace TKPCCC.TinhToan.Dien
         static readonly Regex R_CUC = new Regex(@"(?<![\d.,])([1-4])\s*P(\s*\+\s*N|N)?(?![A-Z])");
         // chỉ nhận chữ cái: "2x2.5mm2/PVC", "1kV-CU/PVC", "CU/PVC-E16" thì cỡ dây, cấp điện áp, dây PE không thuộc loại cáp
         const string DUOI_LOAI = @"(?:[/\-](?!(?:PE|E|G|TE|GND|N)\s*[-=:]?\s*\d+(?:[.,]\d+)?(?!\s*[CXG.,\d]))[A-Z]+)";
-        static readonly Regex R_CAP_LOAI = new Regex(@"(?<![\p{L}])(?:(?:(?!MM|KV)[A-Z]+[/\-])*(?:XLPE|PVC|CXV|CVV|CV|AXV|AVV|AV|ABC|NH[OÔ]M|MICA|LSZH|LSHF|LSFH)" + DUOI_LOAI + "*|(?:CU|AL)" + DUOI_LOAI + @"+)(?![\p{L}])", RegexOptions.IgnoreCase);
+        static readonly Regex R_CAP_LOAI = new Regex(@"(?<![\p{L}])(?:(?:(?!MM|KV)[A-Z]+[/\-])*(?:XLPE|PVC|CXV|CVV|CV|AXLPE|AXV|AVV|AV|ABC|ALU(?:MINI?UM)?|NHÔM|NHOM(?!\s*[ABC](?!\p{L}))|MICA|LSZH|LSHF|LSFH)" + DUOI_LOAI + "*|(?:CU|AL)" + DUOI_LOAI + @"+)(?![\p{L}])", RegexOptions.IgnoreCase);
         static readonly Regex R_CAP_CHAC = new Regex(@"XLPE|CXV|CVV|MICA|(CU|AL)[/\-]", RegexOptions.IgnoreCase); // chỉ có loại, không có tiết diện: "PVC" một mình là ống luồn
-        const string MOT_LOI = @"(?:1\s*X\s*)?(?:1\s*C?\s*X\s*)?"; // "1x1Cx50", "1Cx50", "1x50"
-        static readonly Regex R_PE = new Regex(@"(?:^|[+/\s\-]|(?<!\d),)\s*\(?\s*(?:(?:PE|E|G|TE|GND)\s*[-=:]?\s*\(?\s*" + MOT_LOI + SO + "|" + MOT_LOI + SO + @"\s*\(?\s*(?:PE|E|G|TE|GND)(?![A-Z0-9]|\s*[-=:]?\s*\(?\s*\d))\s*\)?");
-        static readonly Regex R_N = new Regex(@"\+[\s\-]*\(?\s*(?:N\s*[-=]?\s*\(?\s*" + MOT_LOI + SO + "|" + MOT_LOI + SO + @"\s*\(?\s*N(?![A-Z])|(?:1\s*X\s*)?1\s*C?\s*X\s*" + SO + "|" + SO + @"(?!\s*[CXG(]))\s*\)?");
+        const string MOT_LOI = @"(?:1\s*X\s*\(?\s*|(?<=\+\s*\(?\s*)(?<h>[2-6])\s*X\s*\(?\s*(?=1\s*C))?(?:1\s*(?:C\s*[X\-]?|X)\s*)?"; // "1x1Cx50", "1x(1Cx50)", "1Cx50", "1C-50", "1x50"; h: "+2x(1Cx95)"
+        static readonly Regex R_PE = new Regex(@"(?:^|[+/\s\-]|(?<!\d),)\s*\(?\s*(?:(?:PE|E|G|TE|GND)\s*[-=:]?\s*\(?\s*" + MOT_LOI + SO + "|" + MOT_LOI + SO + @"\s*\)?\s*\(?\s*(?:PE|E|G|TE|GND)(?![A-Z0-9]|\s*[-=:]?\s*\(?\s*\d))\s*\)?");
+        static readonly Regex R_N = new Regex(@"\+[\s\-]*\(?\s*(?:N\s*[-=]?\s*\(?\s*" + MOT_LOI + SO + "|" + MOT_LOI + SO + @"\s*\)?\s*\(?\s*N(?![A-Z])|(?:1\s*X\s*\(?\s*)?1\s*C?\s*X\s*" + SO + "|" + SO + @"(?!\s*[CXG(]))\s*\)?");
         // năm nhóm như nhau: số cáp, số ruột, "C", "1Cx" của nhóm cáp một lõi, cỡ dây
         static readonly Regex R_NHOM = new Regex(@"(?<![\d.,])(\d{1,2})\s*(?:X\s*[(\[]?|[(\[])\s*([1-5])\s*()X\s*[(\[]?\s*(1\s*C?\s*X\s*)" + SO);        // 2X(3X(1CX240)), 2X4X(1CX95)
         static readonly Regex R_LOI3 = new Regex(@"(?<![\d.,])(\d{1,2})\s*X?\s*[(\[]\s*([1-5])\s*(C?)\s*[X\-]\s*\(?\s*()" + SO);                       // 3(1CX50), 2X(4X95)
@@ -78,7 +78,7 @@ namespace TKPCCC.TinhToan.Dien
         {
             Vat v = new Vat(); v.L = Loai.ThietBi;
             string s = Regex.Replace(k, @"\d+\s*MA(?![A-Z])", " "), t = ""; bool dau = false, atm = false;
-            s = Regex.Replace(s, @"(?<=[A-Z]),|(?<=(?<![A-Z0-9])[BCD]\s?\d{1,3}),", " ");                                   // "2P,C16,6KA": phẩy ngăn cách
+            s = Regex.Replace(s, @"(?<=[A-Z]),|(?<=(?<![A-Z0-9])[BCD]\s?(?:6|10|13|16|20|25|32|40|50|63|80|100|125)),", " "); // "2P,C16,6KA": phẩy ngăn cách; "C1,6A", "C 4,5KA": số thập phân
             s = Regex.Replace(s, @"(?<![\d.,])([1-9]\d?)[.,](\d{3})(?=\s*A[FT]?(?![A-Z])|\s*/\s*\d)", "$1$2");           // "1.600A": dấu chấm nghìn
             Match m = R_KHOA_TB.Match(s);
             if (m.Success) { v.TuKhoa = true; t = m.Value; dau = SoTu(s.Substring(0, m.Index)) == 0; atm = t == "ATM"; s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); if (t == "MCCB" || t == "MCB" || t == "ACB") v.O["TB"] = t; else if (t == "RCBO") v.O["TB"] = "MCB"; }
@@ -119,18 +119,20 @@ namespace TKPCCC.TinhToan.Dien
             Vat v = new Vat(); v.L = Loai.Cap;
             bool coMm = Regex.IsMatch(k, "MM2|MM²|SQMM|\\d\\s*MM(?![A-Z])");
             string s = Regex.Replace(k, "MM2|MM²|SQMM|MM(?![A-Z])", "").Replace('×', 'X').Replace('*', 'X');
-            Match loai = R_CAP_LOAI.Match(raw);
+            string pe = null, n = null, soi = null, loi = null, day = null; int ruot = 0, nhieu = 0;
+            Match m = Regex.Match(s, @"^\W*(\d{1,2})\s*X\s*(?=[A-Z]{2})");                     // "2xCu/XLPE/PVC 4x95": số cáp đứng trước loại cáp
+            if (m.Success) { soi = m.Groups[1].Value; nhieu = int.Parse(soi); s = s.Substring(m.Length); }
+            Match loai = R_CAP_LOAI.Match(m.Success ? Regex.Replace(raw, @"^\W*\d{1,2}\s*[xX×*]", " ") : raw);
             if (loai.Success) { v.O["CAP"] = loai.Value.Trim('-', '/', '.'); s = R_CAP_LOAI.Replace(s, " "); }
-            string pe = null, n = null, soi = null, loi = null, day = null; int ruot = 0;
-            Match m = Regex.Match(s, @"^\W*(\d{1,2})\s*(?:SOI|CAP|TUYEN)(?![A-Z])"); int nhieu = 0;
+            m = Regex.Match(s, @"^\W*(\d{1,2})\s*(?:SOI|CAP|TUYEN)(?![A-Z])");
             if (m.Success) { soi = m.Groups[1].Value; nhieu = int.Parse(soi); s = s.Remove(m.Index, m.Length); }
-            m = R_PE.Match(s);
-            if (m.Success) { pe = CoS(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, coMm); if (pe != null) s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); }
+            m = R_PE.Match(s); string hs = "", hsN = "";                                          // "+2x(1Cx95)E": đúng cỡ của mỗi cáp khi có 2 cáp song song
+            if (m.Success) { hs = m.Groups["h"].Value; pe = CoS(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, coMm); if (pe != null) s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); }
             Match mn = R_N.Match(s); bool chuN = false;
             if (mn.Success)
             {
                 string g = mn.Groups[1].Success ? mn.Groups[1].Value : mn.Groups[2].Success ? mn.Groups[2].Value : mn.Groups[3].Success ? mn.Groups[3].Value : mn.Groups[4].Value;
-                n = CoS(g, coMm); chuN = mn.Groups[1].Success || mn.Groups[2].Success; if (n != null) s = s.Remove(mn.Index, mn.Length).Insert(mn.Index, " ");
+                hsN = mn.Groups["h"].Value; n = CoS(g, coMm); chuN = mn.Groups[1].Success || mn.Groups[2].Success; if (n != null) s = s.Remove(mn.Index, mn.Length).Insert(mn.Index, " ");
             }
             m = R_NHOM.Match(s); if (!m.Success) m = R_LOI3.Match(s); if (!m.Success) m = R_LOI2.Match(s);
             if (m.Success)
@@ -147,7 +149,8 @@ namespace TKPCCC.TinhToan.Dien
                 day = CoS(m.Groups[3].Value, coMm); ruot = int.Parse(m.Groups[1].Value);
                 if (m.Groups[2].Value == "G" && ruot > 2) { ruot--; pe = pe ?? day; }         // 3G2,5: đã kể dây PE
             }
-            if (loai.Success && Regex.IsMatch(Hoa(v.O["CAP"]), @"(^|[/\-])(AL|AXV|AVV|AV|ABC|NHOM)([/\-]|$)")) v.Ghi.Add("\"" + raw + "\": cáp ruột nhôm, bảng dòng cho phép chỉ có ruột đồng");
+            if (soi != null && ruot == 1) { ruot = int.Parse(soi); loi = "1C"; soi = null; nhieu = ruot > 5 ? 7 : 0; } // "2xCu/PVC 1x2.5": hai dây một lõi L, N, không phải hai cáp song song
+            if (loai.Success && BangDien.CapNhom(v.O["CAP"])) v.Ghi.Add("\"" + raw + "\": cáp ruột nhôm, bảng dòng cho phép chỉ có ruột đồng");
             if (nhieu > 6) { v.Ghi.Add("\"" + raw + "\": nhiều hơn 6 cáp, máy không nhận, gõ lại ô Số cáp"); soi = null; }
             bool sot;
             if (day == null) { if (pe == null && !(v.O.ContainsKey("CAP") && R_CAP_CHAC.IsMatch(v.O["CAP"]))) return null; sot = Regex.IsMatch(Regex.Replace(s, @"[\d.,/]+\s*KV|L\s*[=:]\s*[\d.,]+\s*M|(?<![A-Z])D\s*\d+", " "), @"\d"); }
@@ -161,7 +164,7 @@ namespace TKPCCC.TinhToan.Dien
                 v.O["PE"] = pe ?? "0";
             }
             if (day == null && pe != null) v.O["PE"] = pe;
-            if (sot) v.Ghi.Add("\"" + raw + "\": chữ cáp còn số chưa đọc được, xem lại ô S, N, PE");
+            if (sot || hs.Length > 0 && hs != soi || hsN.Length > 0 && hsN != soi) v.Ghi.Add("\"" + raw + "\": chữ cáp còn số chưa đọc được, xem lại ô S, N, PE");
             s = Regex.Replace(s, @"(?<![A-Z])L\s*[=:]\s*[\d.,]+\s*M(?![A-Z])", " ");
             if (!coMm && !loai.Success) s = Regex.Replace(s, @"(?<![A-Z])(CAP|DAY)( DIEN| DAN)?(?![A-Z])", " ");
             if (SoTu(s) > (coMm || loai.Success ? 4 : 0) || (!coMm && !loai.Success && Regex.IsMatch(s, @"[A-Z\d]"))) return null;
@@ -176,7 +179,7 @@ namespace TKPCCC.TinhToan.Dien
             raw = Regex.Replace(raw, @"^(\W*(?:P\p{L}{0,3}\s*[=:]\s*)?[1-9]\d{0,2}) (\d{3})(?=\s*k?W(?!\p{L}))", "$1$2", RegexOptions.IgnoreCase); // "1 500W"
             string k = Hoa(raw);
             Vat v = DocCap(raw, k);
-            if (v != null && Regex.IsMatch(k, "CHONG CHAY") && !Regex.IsMatch(v.O.ContainsKey("CAP") ? v.O["CAP"] : "", "FR|MICA", RegexOptions.IgnoreCase)) v.O["CHAY"] = "1";
+            if (v != null && Regex.IsMatch(k, "CHONG CHAY") && !BangDien.CapChongChay(v.O.ContainsKey("CAP") ? v.O["CAP"] : "")) v.O["CHAY"] = "1";
             if (v == null && Regex.IsMatch(k, @"^\W*(LOAI )?(DAY |CAP )+(DIEN )?CHONG CHAY\W*$")) { v = new Vat(); v.L = Loai.Cap; v.O["CHAY"] = "1"; }
             Match m = Regex.Match(k, @"(?<![A-Z])L\s*[=:]\s*(\d[\d.,]*)\s*M(?![A-Z\d])");
             if (m.Success)
@@ -235,6 +238,8 @@ namespace TKPCCC.TinhToan.Dien
             ChuBv c = new ChuBv(); c.Chu = chu; c.X = goc.X; c.Y = goc.Y; c.Cao = goc.Cao; c.Goc = goc.Goc; c.Dai = goc.Dai > 0 ? goc.Dai : chu.Length * goc.Cao * 0.7;
             return c;
         }
+
+        static double KvaCua(Vat v) { return v.O.ContainsKey("KVA") ? double.Parse(v.O["KVA"], CultureInfo.InvariantCulture) : double.NaN; }
 
         /// Bảng phụ tải kèm sơ đồ: hàng (hoặc cột) "CÔNG SUẤT (kW)" chỉ ghi số ⇒ thêm đơn vị vào từng số để đọc như chữ công suất rời.
         static List<ChuBv> HangCongSuat(List<ChuBv> chu)
@@ -414,9 +419,10 @@ namespace TKPCCC.TinhToan.Dien
 
             // dây có nghĩa: dây tải xuất phát từ thanh cái, từ máy biến áp hoặc có công suất; và dây vào của các thanh cái đó
             List<Vat> nguon = ds.Where(v => v.L == Loai.Nguon && (v.TuKhoa || v.O.ContainsKey("KVA") && day.Any(d => (d.Cuoi == null || d.Dau == null) && v.Ym > d.Duoi + (d.Tren - d.Duoi) / 2 && Ho(v.X1, v.X2, d.X) <= 4 * h && Ho(v.Y1, v.Y2, d.Tren) <= 6 * h && DauDay(d, ngang, h) == null))).ToList();
-            List<double> kva = nguon.Where(v => v.O.ContainsKey("KVA")).Select(v => double.Parse(v.O["KVA"], CultureInfo.InvariantCulture)).Where(x => x >= 10).Distinct().ToList();
+            List<double> kva = nguon.Select(KvaCua).Where(x => x >= 10).Distinct().ToList();
             if (kva.Count > 0) kq.SBa = kva.Max();
             if (kva.Count > 1) kq.LuuY.Add("Có " + kva.Count + " công suất máy biến áp trên bản vẽ (" + string.Join(", ", kva.Select(x => Viet(x)).ToArray()) + " kVA), lấy số lớn nhất.");
+            if (kva.Count > 0 && !nguon.Any(v => v.TuKhoa && KvaCua(v) == kq.SBa)) kq.LuuY.Add("\"" + nguon.First(v => KvaCua(v) == kq.SBa).Dong(" ") + "\": không có chữ máy biến áp, đang lấy " + Viet(kq.SBa) + " kVA làm công suất máy biến áp; nếu là công suất tải thì xoá ô Công suất máy biến áp.");
             foreach (Vat v in ds.Where(x => x.L == Loai.Nguon && !nguon.Contains(x))) kq.LuuY.AddRange(v.Ghi.Select(g => g + "."));
             List<Day> chinh = tai.Where(d => d.Dau != null || suat.ContainsKey(d.Cuoi) || GanNguon(d, nguon, h) || giong.Values.Any(g => g.Contains(d))).ToList();
             Dictionary<Ngang, Day> vao = new Dictionary<Ngang, Day>();
@@ -521,6 +527,7 @@ namespace TKPCCC.TinhToan.Dien
                 bool cuoi = tb != null && !(dau - tb.Ym < (tb.Ym - b.Y) * (tu != null ? 1 : 0.5)); // gần tủ cấp, gần đầu dây hơn ⇒ đặt ở đầu dây
                 string[] tn = b.Ten == null ? new string[] { b.TenTam, "" } : TachTen(b.Ten); tn[0] = TenCai(b);
                 TaoLo(kq, tren, tn, m, null, cuoi);
+                if (b.Ten != null && b.TenTam != null) kq.Lo[kq.Lo.Count - 1].DenGoc = TachTen(b.Ten)[0];
                 tuDaCo.Add(BangDien.KhoaTen(tn[0]));
             }
             foreach (Day d in lo.OrderByDescending(d => d.Dau == null ? double.MinValue : d.Dau.Y).ThenBy(d => d.X))
@@ -540,13 +547,13 @@ namespace TKPCCC.TinhToan.Dien
                     tu = tn[0]; tren = duoi;
                 }
             }
-            // hai lộ trùng tên: thêm số
+            // hai lộ trùng tên: thêm số, ghi lại tên gốc cho lần quét sau
             HashSet<string> co = new HashSet<string>(); List<string> doi = new List<string>();
             foreach (LoDien l in kq.Lo)
             {
                 string goc = l["DEN"]; int i = 2;
                 while (!co.Add(BangDien.KhoaTen(l["DEN"]))) l["DEN"] = goc + " " + i++;
-                if (l["DEN"] != goc) doi.Add(l["DEN"]);
+                if (l["DEN"] != goc) { doi.Add(l["DEN"]); if (l.DenGoc.Length == 0) l.DenGoc = goc; }
             }
             if (doi.Count > 0) kq.LuuY.Add("Có lộ trùng tên, đã thêm số: " + Ke(doi) + ".");
             List<string> roi = thua.Where(v => v.L == Loai.ThietBi || v.L == Loai.KW || v.O.ContainsKey("S")).Select(v => v.Dong(" ")).ToList();
@@ -879,7 +886,7 @@ namespace TKPCCC.TinhToan.Dien
                 kq.LuuY.Add(l["DEN"] + ": thiết bị " + l["CUC"] + " cực, cáp 3 lõi (ba cáp một lõi): hiểu là 2 lõi dẫn điện + 1 lõi PE.");
             }
             if (l["S"].Length > 0 && !CoChuan(l["S"])) kq.LuuY.Add(l["DEN"] + ": cỡ dây " + l["S"] + " mm² không có trong dãy cỡ tiêu chuẩn, xem lại.");
-            if (chay && !Regex.IsMatch(l["CAP"], "FR|MICA|chống cháy", RegexOptions.IgnoreCase)) l["CAP"] = (l["CAP"] + " chống cháy").Trim();
+            if (chay && !BangDien.CapChongChay(l["CAP"])) l["CAP"] = (l["CAP"] + " chống cháy").Trim();
         }
     }
 }
