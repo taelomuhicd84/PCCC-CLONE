@@ -64,6 +64,7 @@ namespace TKPCCC.TinhToan.Dien
         }
         public HashSet<string> Tay = new HashSet<string>(); // ô người dùng đã sửa: quét lại không đè
         public bool ThemTay;                                // lộ người dùng thêm: quét lại không xoá
+        public string KhoaQuet = "";                        // khoá TU|DEN lúc quét: đổi tên tủ bằng tay rồi quét lại vẫn khớp
         public KqLo Kq;                                     // kết quả lần tính gần nhất, null = chưa tính
         /// Trị số dùng để tính: ô người dùng, trống thì số plugin chọn.
         public string Dung(string ma)
@@ -78,9 +79,9 @@ namespace TKPCCC.TinhToan.Dien
     {
         public readonly Dictionary<string, string> DeXuat = new Dictionary<string, string>(); // khoá cột → trị số plugin chọn cho ô trống
         public double U = double.NaN, Ptt = double.NaN, Cos = double.NaN, Sin = double.NaN, Eta = double.NaN, Idm = double.NaN, Itt = double.NaN; // V, kW, A
-        public double Icp = double.NaN, K = double.NaN, IcpK = double.NaN;      // A; K = tích Ki
+        public double Icp = double.NaN, K = double.NaN, IcpK = double.NaN;      // A; Icp của MỘT cáp; K = tích Ki; IcpK = số cáp·Icp·K
         public readonly double[] Ki = { double.NaN, 1, 1, 1, 1, 1, 1 };         // Ki[1..6] = K1..K6
-        public double R = double.NaN, X = double.NaN;                           // Ω/km ở nhiệt độ ruột dẫn làm việc
+        public double R = double.NaN, X = double.NaN;                           // Ω/km ở nhiệt độ ruột dẫn làm việc, của cả lộ: đã chia số cáp song song
         public double DuV = double.NaN, DuPt = double.NaN, CongDon = double.NaN;// V, %, % từ nguồn tới cuối lộ
         public bool DuPhiaTren;                                                 // true: CongDon đã kể hết từ tủ nguồn
         public double IkDau = double.NaN, IkCuoi = double.NaN;                  // A, ngắn mạch LỚN nhất ở đầu lộ (tủ TU) và cuối lộ (DEN); NaN khi chưa biết máy biến áp

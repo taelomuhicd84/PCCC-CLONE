@@ -1,0 +1,585 @@
+// PhienDien.cs — phép tính 19 (sụt áp, thiết bị đóng cắt điện): số liệu của phiên, tham số DN_*, trình tự tính cả bảng lộ, phép kiểm, quét lại, xuất.
+// Công thức, căn cứ: 01_TRI_THUC_TINH/19_SUT_AP_DONG_CAT.md; trị số: 03_DU_LIEU_TINH/dien_ha_ap.json. File THUẦN. C# 5.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
+
+namespace TKPCCC.TinhToan.Dien
+{
+    public static class PhienDien
+    {
+        public const string DU_LIEU = BangDien.DU_LIEU, TRI_THUC = "19_SUT_AP_DONG_CAT.md", TEN = "19 · Sụt áp, đóng cắt điện";
+        const string QC = "QCVN 12:2014/BXD ", QU = "quy ước, theo hồ sơ mẫu", ABB = "tham khảo ABB Electrical installation handbook Vol. 2 (2006), ";
+
+        // tên phép kiểm trong SoTinh.Kiem
+        public const string KT_DONG = "Dòng điện và thiết bị bảo vệ", KT_CAP = "Dòng cho phép của cáp", KT_SUT_AP = "Sụt áp cộng dồn", KT_PHIA_TREN = "Đủ đường cấp điện từ nguồn",
+            KT_CAT = "Khả năng cắt ngắn mạch", KT_VI_TRI = "Chỗ đặt thiết bị bảo vệ", KT_CUOI_DAY = "Cắt tức thời khi ngắn mạch cuối dây", KT_CHON_LOC = "Chọn lọc giữa hai cấp",
+            KT_TIET_DIEN = "Tiết diện dây pha nhỏ nhất", KT_TRUNG_TINH = "Tiết diện dây trung tính", KT_PE = "Tiết diện dây PE", KT_CAP_CHAY = "Cáp chống cháy",
+            KT_TONG_P = "Công suất lộ tổng", KT_KHOI_DONG = "Khởi động động cơ";
+
+        // ----- phiên (một bản vẽ một lúc) -----
+        public static readonly List<LoDien> Lo = new List<LoDien>();
+        public static List<ThamSo> Ts = new List<ThamSo>();
+        public static string BanVe = "", DauBanVe = "", ThuMucKq = null;
+        public static string LoDangDo = ""; // ô Đến của lộ trang đang chọn, lệnh đo chiều dài đọc
+        public static readonly List<string> LuuY = new List<string>(); // việc plugin tự làm, chỗ đọc không chắc ở lần quét gần nhất
+
+        public static List<ThamSo> DamBaoThamSo() { if (Ts.Count == 0) Ts = TaoMacDinh(); return Ts; }
+
+        /// Số liệu đang giữ quét từ bản vẽ khác (số gõ tay chưa quét lần nào thì dùng được cho mọi bản vẽ).
+        public static bool KhacBanVe(string banVe) { return BanVe.Length > 0 && !string.Equals(BanVe, banVe ?? "", StringComparison.OrdinalIgnoreCase); }
+
+        static string Khoa(LoDien l) { return BangDien.KhoaTen(l["TU"]) + "|" + BangDien.KhoaTen(l["DEN"]); }
+        static bool Trong(LoDien l) { foreach (CotLo c in CotLo.Ds) if (l[c.Ma].Length > 0) return false; return true; }
+
+        /// Kết quả một lần quét: ô đã sửa tay, lộ thêm tay giữ nguyên; lộ cũ có ô sửa tay mà bản vẽ không còn thì giữ và báo. Bản vẽ khác ⇒ bỏ hết số liệu cũ.
+        public static void DatQuet(string banVe, KqDocSoDo q)
+        {
+            LuuY.Clear();
+            if (KhacBanVe(banVe))
+            {
+                if (Lo.Exists(delegate(LoDien l) { return l.ThemTay || l.Tay.Count > 0; }) || Ts.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; }))
+                    LuuY.Add("Đã bỏ số liệu gõ tay của " + Path.GetFileName(BanVe) + ".");
+                Lo.Clear(); Ts.Clear(); LoDangDo = "";
+            }
+            List<LoDien> cu = new List<LoDien>(Lo), moi = new List<LoDien>();
+            foreach (LoDien n in q.Lo)
+            {
+                n.KhoaQuet = Khoa(n);
+                LoDien c = cu.Find(delegate(LoDien l) { return l.KhoaQuet == n.KhoaQuet; }) ?? cu.Find(delegate(LoDien l) { return Khoa(l) == n.KhoaQuet; });
+                if (c != null)
+                {
+                    cu.Remove(c);
+                    List<string> khac = new List<string>();
+                    foreach (CotLo o in CotLo.Ds)
+                    {
+                        if (!c.Tay.Contains(o.Ma) && !(c.ThemTay && c[o.Ma].Length > 0)) continue;
+                        if (n[o.Ma].Length > 0 && n[o.Ma] != c[o.Ma]) khac.Add(o.Ten + " = " + (c[o.Ma].Length > 0 ? c[o.Ma] : "(trống)") + " (bản vẽ " + n[o.Ma] + ")");
+                        n[o.Ma] = c[o.Ma]; n.Tay.Add(o.Ma);
+                    }
+                    if (khac.Count > 0) LuuY.Add(n["DEN"] + ": giữ ô sửa tay " + string.Join(", ", khac.ToArray()) + ".");
+                }
+                moi.Add(n);
+            }
+            List<string> bo = new List<string>();
+            foreach (LoDien l in cu)
+                if (l.ThemTay) { if (!Trong(l)) moi.Add(l); }
+                else if (l.Tay.Count > 0) { moi.Add(l); LuuY.Add(l["DEN"] + ": bản vẽ không còn lộ này, giữ lại vì có ô sửa tay; không dùng thì xoá lộ."); }
+                else bo.Add(l["DEN"]);
+            if (bo.Count > 0) LuuY.Add("Không có trong vùng quét, đã bỏ lộ: " + string.Join(", ", bo.ToArray()) + ".");
+            Lo.Clear(); Lo.AddRange(moi);
+            ThamSo s = Tim(DamBaoThamSo(), "DN_SBA");
+            if (!double.IsNaN(q.SBa) && s.Nguon != NguonSo.Nhap) { s.GiaTri = V(q.SBa); s.Nguon = NguonSo.BanVe; }
+            LuuY.AddRange(q.LuuY);
+            BanVe = banVe ?? "";
+        }
+
+        /// Ghi chiều dài đo được vào lộ có ô Đến = den; cong: cộng vào số đang có. false khi không có lộ đó.
+        public static bool DatChieuDai(string den, double met, bool cong)
+        {
+            LoDien l = Lo.Find(delegate(LoDien x) { return BangDien.KhoaTen(x["DEN"]) == BangDien.KhoaTen(den); });
+            if (l == null || BangDien.KhoaTen(den).Length == 0) return false;
+            string loi;
+            double co = SoVn.DocO(l["L"], "m", out loi);
+            l["L"] = SoVn.VietGon(met + (cong && !double.IsNaN(co) ? co : 0), 2);
+            l.Tay.Add("L");
+            return true;
+        }
+
+        // ----- tham số -----
+        static ThamSo O(List<ThamSo> ds, string ma, string nhom, string ten, string ky, string dv, string gt, double min, double max, string canCu, string ghiChu, params string[] chon)
+        {
+            ThamSo t = new ThamSo();
+            t.Ma = ma; t.Nhom = nhom; t.Ten = ten; t.KyHieu = ky; t.DonVi = dv; t.GiaTri = gt; t.GiaTriMacDinh = gt; t.Min = min; t.Max = max; t.CanCu = canCu; t.GhiChu = ghiChu;
+            t.Nguon = t.NguonTrong = gt.Length > 0 || ma == "DN_SBA" ? NguonSo.MacDinh : NguonSo.Tinh; // ô trống được: máy tự lấy
+            if (chon.Length > 0) t.LuaChon = chon;
+            ds.Add(t);
+            return t;
+        }
+
+        static string V(double x) { return SoVn.VietGon(x, 6); }
+
+        public static List<ThamSo> TaoMacDinh()
+        {
+            List<ThamSo> d = new List<ThamSo>();
+            const string NG = "Nguồn điện", TT = "Tải và giới hạn", CA = "Cáp", HS = "Hệ số dòng cho phép", TB = "Thiết bị đóng cắt";
+            double KO = double.NaN;
+            O(d, "DN_NGUON", NG, "Tên tủ nguồn", "", "", "Tủ điện tổng", KO, KO, "", "Tủ đầu tiên của bảng; TBA, MBA, MSB, trạm biến áp cũng được coi là nguồn");
+            O(d, "DN_U1", NG, "Điện áp pha", "U1", "V", "220", 100, 300, "TCVN 9206:2012 4.3", "Lộ 1 pha");
+            O(d, "DN_U3", NG, "Điện áp dây", "U3", "V", "380", 200, 700, "TCVN 9206:2012 4.3", "Lộ 3 pha");
+            O(d, "DN_SBA", NG, "Công suất máy biến áp", "SBA", "kVA", "", 10, 10000, QC + "2.6.5.1", "Đọc từ sơ đồ hoặc gõ. Trống = chưa kiểm được khả năng cắt");
+            O(d, "DN_UK", NG, "Điện áp ngắn mạch máy biến áp", "uk", "%", "", 1, 20, "tham khảo IEC 60076-5 bảng 1", "Trống = tra theo công suất máy biến áp");
+            O(d, "DN_DU0", NG, "Sụt áp có sẵn tới tủ nguồn", "ΔU0", "%", "0", 0, 10, QC + "2.1.7", "Từ máy biến áp tới tủ nguồn");
+            O(d, "DN_COS", TT, "Hệ số công suất mặc định", "cosφ", "", "0,8", 0.1, 1, QU, "Dùng cho lộ để trống ô cosφ");
+            O(d, "DN_KAT", TT, "Hệ số an toàn dòng tính toán", "K", "", "1,2", 1, 3, QU, "Itt = K·Idm");
+            O(d, "DN_DU_MAX", TT, "Sụt áp cho phép tới tải", "ΔUmax", "%", V(BangDien.H("du_max")), 0.5, 15, QC + "2.1.7", "Cộng dồn từ tủ nguồn tới tải");
+            O(d, "DN_DU_TU", TT, "Sụt áp tới tủ khi máy chọn dây", "", "%", "3", 0.5, 15, QU, "Chừa phần còn lại cho các lộ sau tủ; không phải điều kiện đạt");
+            O(d, "DN_DU_KD", TT, "Sụt áp cho phép khi khởi động", "ΔUkđ", "%", V(BangDien.H("du_kd")), 1, 40, "TCVN 9206:2012 4.5", "Chỉ kiểm lộ có ô Ikđ/Idm");
+            O(d, "DN_COS_KD", TT, "cosφ lúc khởi động", "cosφkđ", "", "0,35", 0.1, 1, "quy ước", "Có số của hãng thì sửa");
+            O(d, "DN_CAP", CA, "Loại cáp mặc định", "", "", "Cu/XLPE/PVC-FR", KO, KO, "TCVN 9207:2012 5.3", "Dùng cho lộ để trống ô Loại cáp");
+            O(d, "DN_CACH_DIEN", CA, "Cách điện mặc định", "", "", "XLPE", KO, KO, "", "Ô Loại cáp của lộ ghi rõ XLPE, CXV hoặc PVC, CVV thì theo ô đó", "XLPE", "PVC");
+            O(d, "DN_CACH", CA, "Cách lắp mặc định", "", "", "B2", KO, KO, ABB + "bảng 3", "B1: dây đơn trong ống; B2: cáp trong ống, hộp; C: sát tường, trần; E: cáp nhiều ruột trên thang, máng; F: cáp một ruột trên thang, máng; D: chôn đất", "B1", "B2", "C", "E", "F", "D");
+            O(d, "DN_X", CA, "Điện kháng cáp", "x", "Ω/km", "", 0, 1, "tham khảo", "Trống = " + V(BangDien.H("x_nho")) + " tới " + V(BangDien.H("x_moc")) + " mm², " + V(BangDien.H("x_lon")) + " từ cỡ lớn hơn");
+            O(d, "DN_L_CONG", CA, "Cộng thêm mỗi tuyến khi đo", "", "m", "0", 0, 500, "", "Đoạn đứng, đấu nối không có trên mặt bằng");
+            O(d, "DN_NHOM", HS, "Cách xếp cáp", "", "", "THANG", KO, KO, ABB + "bảng 5", "THANG: một lớp trên thang cáp; MANG: máng đục lỗ; TUONG: sát tường, sàn, máng kín; BO: bó chung, trong ống; RIENG: đi riêng", "THANG", "MANG", "TUONG", "BO", "RIENG");
+            O(d, "DN_SO_MACH", HS, "Số mạch đi chung", "", "", "", 1, 100, ABB + "bảng 5", "Trống = tổng số cáp trong bảng");
+            O(d, "DN_NHIET", HS, "Nhiệt độ không khí", "", "°C", "40", 10, 80, ABB + "bảng 4", "Tra K6");
+            O(d, "DN_K1", HS, "Nhiệt độ đất", "K1", "", "1", 0.1, 2, ABB + "bảng 10", "Chỉ dùng cho cách lắp D");
+            O(d, "DN_K2", HS, "Độ chôn sâu", "K2", "", "1", 0.1, 2, QU, "Chỉ dùng cho cách lắp D");
+            O(d, "DN_K3", HS, "Nhiệt trở đất", "K3", "", "1", 0.1, 2, ABB + "bảng 14", "Chỉ dùng cho cách lắp D");
+            O(d, "DN_K4", HS, "Nhóm mạch chôn trong đất", "K4", "", "1", 0.1, 2, ABB + "bảng 11 đến 13", "Chỉ dùng cho cách lắp D");
+            O(d, "DN_AT_MIN", TB, "AT nhỏ nhất", "", "A", "10", 1, 100, QU, "Máy không chọn thiết bị nhỏ hơn");
+            O(d, "DN_DT", TB, "Đặc tính cắt của MCB", "", "", "C", KO, KO, "tham khảo EN 60898-1", "B: 3–5·In; C: 5–10·In; D: 10–20·In", "B", "C", "D");
+            return d;
+        }
+
+        public static ThamSo Tim(List<ThamSo> ds, string ma)
+        {
+            foreach (ThamSo t in ds) if (t.Ma == ma) return t;
+            return null;
+        }
+
+        // ----- tính -----
+        /// Một lộ đang tính: số đọc từ ô, chỗ của nó trong cây, tổng trở dồn từ nguồn.
+        class Nut
+        {
+            public LoDien Lo; public KqLo Kq; public string KTu, KDen, Loai, Tb, CachDien;
+            public Dictionary<string, double> So = new Dictionary<string, double>();
+            public Nut Cha; public readonly List<Nut> Con = new List<Nut>();
+            public bool Nguon, BaPha; public int PhaGo;       // Nguon: nhận điện thẳng từ tủ nguồn; PhaGo: 0 = các ô không cho biết
+            public double At, Af, S, N, Pe, Soi, L, Icu;
+            public double RPha, XPha, RTt, XTt;               // Ω từ sau máy biến áp tới cuối lộ, ruột ở 20 °C: dây pha, trung tính
+            public double LsPha, LsTt;                        // m/mm², kể mọi sợi song song: phần của các lộ sau tính tiếp
+            public double O(string ma) { return So[ma]; }
+            public string Ten { get { return Lo["DEN"]; } }
+            /// Số của ô; trống thì lấy số máy chọn và ghi vào DeXuat.
+            public double Chon(string ma, double may)
+            {
+                double x = So[ma];
+                if (!double.IsNaN(x)) return x;
+                if (!double.IsNaN(may)) Kq.DeXuat[ma] = SoVn.VietGon(may, 3);
+                return may;
+            }
+            public string Chu(string ma, string may)
+            {
+                if (Lo[ma].Length > 0) return Lo[ma];
+                Kq.DeXuat[ma] = may;
+                return may;
+            }
+        }
+
+        public static KqDien Tinh()
+        {
+            KqDien kq = Tinh(Lo, DamBaoThamSo(), BanVe);
+            if (kq.So == null || BanVe.Length == 0) return kq;
+            List<string> sua = new List<string>(), them = new List<string>();
+            foreach (LoDien l in kq.Lo)
+            {
+                List<string> o = new List<string>();
+                foreach (CotLo c in CotLo.Ds) if (l.Tay.Contains(c.Ma) && c.Ma != "L" && l[c.Ma].Length > 0) o.Add(c.Ten + " = " + l[c.Ma]);
+                if (l.ThemTay) them.Add(l["DEN"]); else if (o.Count > 0) sua.Add(l["DEN"] + " (" + string.Join(", ", o.ToArray()) + ")");
+            }
+            if (sua.Count > 0) kq.So.GhiChu.Add("Ô sửa tay, không lấy theo sơ đồ: " + string.Join("; ", sua.ToArray()) + ".");
+            if (them.Count > 0) kq.So.GhiChu.Add("Lộ thêm tay, không có trên sơ đồ: " + string.Join(", ", them.ToArray()) + ".");
+            return kq;
+        }
+
+        public static KqDien Tinh(List<LoDien> lo, List<ThamSo> ts, string banVe)
+        {
+            KqDien kq = new KqDien();
+            kq.BanVe = banVe ?? "";
+            DocThamSo(ts, kq.Loi);
+            List<Nut> ds = DocLo(lo, kq.Loi);
+            if (kq.Loi.Count == 0) ds = NoiCay(ds, ts, kq.Loi);
+            if (kq.Loi.Count > 0) { foreach (LoDien l in lo) l.Kq = null; return kq; }
+
+            kq.SBa = G(ts, "DN_SBA");
+            if (!double.IsNaN(kq.SBa))
+            {
+                kq.Uk = double.IsNaN(G(ts, "DN_UK")) ? BangDien.Uk(kq.SBa) : G(ts, "DN_UK");
+                kq.IkNguon = TinhDien.IkMax(U20(ts), 0, TinhDien.XBienAp(kq.SBa, kq.Uk, U20(ts)));
+            }
+            double soMach = G(ts, "DN_SO_MACH");
+            if (double.IsNaN(soMach)) { soMach = 0; foreach (Nut n in ds) soMach += double.IsNaN(n.O("SOI")) ? 1 : n.O("SOI"); }
+
+            for (int i = ds.Count - 1; i >= 0; i--) TaiVaThietBi(ds[i], ts);
+            foreach (Nut n in ds) CapVaSutAp(n, ts, soMach, kq);
+            foreach (Nut n in ds)
+            {
+                kq.Lo.Add(n.Lo);
+                foreach (string t in n.Kq.Thieu) kq.Thieu.Add(n.Ten + ": " + t);
+            }
+
+            SoTinh so = new SoTinh();
+            kq.So = so;
+            so.TieuDe = "Thuyết minh tính sụt áp, chọn cáp và thiết bị đóng cắt điện";
+            so.HangMuc = TEN; so.BanVe = kq.BanVe; so.CheDo = kq.BanVe.Length == 0 ? "Nhập tay" : "Theo bản vẽ";
+            so.DsThamSo = ts;
+            KiemTra(so, ds, ts, kq);
+            if (ds.Exists(delegate(Nut n) { return n.Loai == "DONG_CO"; }))
+                so.GhiChu.Add("Động cơ chữa cháy, hút khói: nơi cắt quá tải làm mất điện gây nguy hiểm lớn hơn thì thiết bị bảo vệ quá tải không được tự động cắt, mà phải có biện pháp theo dõi quá tải (" + QC + "2.3.8.3).");
+            if (ds.Exists(delegate(Nut n) { return n.BaPha && n.Con.Exists(delegate(Nut c) { return !c.BaPha; }); }))
+                so.GhiChu.Add("Lộ 3 pha cấp cho tải 1 pha: dòng điện tính với tải chia đều ba pha.");
+            so.GhiChu.Add("Dòng cho phép, hệ số hiệu chỉnh, điện kháng, công thức ngắn mạch lấy theo tài liệu nước ngoài, dùng tham khảo; yêu cầu bắt buộc theo " + QC + "và TCVN 9206:2012.");
+            if (kq.Lo.Count > 0 && kq.Thieu.Count == 0) XuatDien.Buoc(so, kq);
+            return kq;
+        }
+
+        static double G(List<ThamSo> ts, string ma) { return Tim(ts, ma).So(); }
+        static string C(List<ThamSo> ts, string ma) { return Tim(ts, ma).GiaTri.Trim(); }
+        static double U20(List<ThamSo> ts) { return BangDien.H("he_so_u20") * G(ts, "DN_U3"); }
+
+        static void DocThamSo(List<ThamSo> ts, List<string> loi)
+        {
+            foreach (ThamSo t in ts)
+            {
+                string l = t.NgoaiMien(), g = (t.GiaTri ?? "").Trim();
+                if (l.Length > 0) loi.Add(l + " (" + t.Ma + ").");
+                else if (g.Length == 0 && t.GiaTriMacDinh.Length > 0) loi.Add("Thiếu: " + t.Ten + " (" + t.Ma + ").");
+                else if (t.LuaChon != null && Array.IndexOf(t.LuaChon, g) < 0) loi.Add(t.Ten + ": \"" + g + "\" không có trong danh sách chọn (" + t.Ma + ").");
+            }
+            if (loi.Count > 0) return;
+            double m = G(ts, "DN_SO_MACH");
+            if (m != Math.Round(m) && !double.IsNaN(m)) loi.Add("Số mạch đi chung phải là số nguyên (DN_SO_MACH).");
+        }
+
+        /// Đọc ô của mọi lộ; lộ trống hết thì bỏ qua.
+        static List<Nut> DocLo(List<LoDien> lo, List<string> loi)
+        {
+            List<Nut> ds = new List<Nut>();
+            for (int i = 0; i < lo.Count; i++)
+            {
+                LoDien l = lo[i];
+                l.Kq = null;
+                if (Trong(l)) continue;
+                Nut n = new Nut();
+                n.Lo = l; n.KTu = BangDien.KhoaTen(l["TU"]); n.KDen = BangDien.KhoaTen(l["DEN"]);
+                string ten = "Lộ " + (l["DEN"].Length > 0 ? l["DEN"] : "thứ " + (i + 1));
+                if (n.KDen.Length == 0) loi.Add(ten + ", ô Đến: thiếu tên tủ hoặc thiết bị nhận điện.");
+                foreach (CotLo c in CotLo.Ds)
+                {
+                    string g = l[c.Ma], e = "";
+                    if (c.LaSo)
+                    {
+                        double x = n.So[c.Ma] = SoVn.DocO(g, c.DonVi, out e);
+                        if (e.Length == 0 && (x < c.Min || x > c.Max)) e = g + " ngoài miền [" + V(c.Min) + "; " + V(c.Max) + "]";
+                        if (e.Length == 0 && (c.Ma == "CUC" || c.Ma == "SOI") && !double.IsNaN(x) && x != Math.Round(x)) e = g + " phải là số nguyên";
+                    }
+                    else if (c.Chon != null && Array.IndexOf(c.Chon, g) < 0) e = "\"" + g + "\" không có trong danh sách chọn";
+                    if (e.Length > 0) loi.Add(ten + ", ô " + c.Ten + ": " + e + ".");
+                }
+                if (Regex.IsMatch(ChuVn.BoDau(l["CAP"]).ToUpperInvariant(), @"^\s*(AL\b|AXV|NHOM)")) loi.Add(ten + ", ô Loại cáp: bảng dòng cho phép chỉ có ruột đồng.");
+                ds.Add(n);
+            }
+            return ds;
+        }
+
+        /// Nối cây theo tên tủ, soát pha; trả danh sách đã xếp: nguồn trước, mỗi lộ rồi tới các lộ của tủ nó cấp.
+        static List<Nut> NoiCay(List<Nut> ds, List<ThamSo> ts, List<string> loi)
+        {
+            Dictionary<string, Nut> theoDen = new Dictionary<string, Nut>();
+            string nguon = C(ts, "DN_NGUON");
+            foreach (Nut n in ds)
+            {
+                if (theoDen.ContainsKey(n.KDen)) loi.Add("Lộ " + n.Ten + ", ô Đến: trùng tên với lộ khác, mỗi lộ một tên.");
+                else theoDen[n.KDen] = n;
+                if (n.KTu.Length == 0) n.KTu = BangDien.KhoaTen(nguon);
+                if (n.KTu == n.KDen) loi.Add("Lộ " + n.Ten + ", ô Từ: trùng với ô Đến.");
+            }
+            if (loi.Count > 0) return ds;
+            foreach (Nut n in ds)
+                if (theoDen.TryGetValue(n.KTu, out n.Cha)) n.Cha.Con.Add(n);
+                else n.Nguon = BangDien.LaNguon(n.KTu, nguon);
+            List<Nut> xep = new List<Nut>();
+            foreach (Nut n in ds) if (n.Cha == null && n.Nguon) Xep(n, xep);
+            foreach (Nut n in ds) if (n.Cha == null && !n.Nguon) Xep(n, xep);
+            if (xep.Count < ds.Count) // lộ không tới được từ gốc nào: nằm trong hoặc sau một vòng kín
+            {
+                Nut n = ds.Find(delegate(Nut x) { return !xep.Contains(x); });
+                for (int i = 0; i < ds.Count; i++) n = n.Cha; // chắc chắn đứng trong vòng
+                List<string> vong = new List<string>();
+                Nut dau = n;
+                do { vong.Insert(0, n.Ten); n = n.Cha; } while (n != dau);
+                loi.Add("Vòng kín: " + string.Join(" → ", vong.ToArray()) + " → " + vong[0] + ". Sửa ô Từ của một lộ.");
+                return ds;
+            }
+            for (int i = xep.Count - 1; i >= 0; i--)
+            {
+                Nut n = xep[i];
+                double cuc = n.O("CUC"); string pha = n.Lo["PHA"], loiCap = n.Lo["LOI"];
+                n.PhaGo = pha.Length > 0 ? (pha == "3" ? 3 : 1) : cuc <= 2 ? 1 : cuc >= 3 ? 3 : loiCap == "2C" ? 1 : loiCap == "3C" || loiCap == "4C" ? 3 : 0;
+                n.BaPha = n.PhaGo == 3 || (n.PhaGo == 0 && n.Con.Exists(delegate(Nut c) { return c.BaPha; }));
+                if (n.BaPha && cuc < 3) loi.Add("Lộ " + n.Ten + ", ô Pole: lộ 3 pha phải cắt cả ba pha.");
+                if (n.BaPha && loiCap == "2C") loi.Add("Lộ " + n.Ten + ", ô Lõi: lộ 3 pha không dùng cáp 2 lõi.");
+            }
+            foreach (Nut n in xep)
+                if (n.BaPha && n.Cha != null && !n.Cha.BaPha) loi.Add("Lộ " + n.Ten + ", ô Pha: lộ 3 pha nhận điện từ lộ 1 pha " + n.Cha.Ten + ".");
+            return xep;
+        }
+
+        static void Xep(Nut n, List<Nut> ra) { ra.Add(n); foreach (Nut c in n.Con) Xep(c, ra); }
+
+        static string DoanLoai(Nut n)
+        {
+            if (n.Con.Count > 0) return "TU";
+            string t = (n.Lo["DEN"] + " " + n.Lo["TEN"]).ToLowerInvariant();
+            if (Regex.IsMatch(t, @"\bđèn|\bexit|chiếu sáng|chieu sang") || Regex.IsMatch(n.KDen, @"^(EX|EM)\d*$")) return "DEN";
+            if (Regex.IsMatch(t, @"\bbơm|\bbom\b|\bquạt|\bquat\b|thang máy|thang may|động cơ|dong co|motor")) return "DONG_CO";
+            // loa, tủ báo hiệu sự cố không phải mạch chiếu sáng: dây nhỏ nhất 2,5 chứ không 1,5
+            return Regex.IsMatch(t, @"thoát nạn|thoat nan|sự cố|su co|\bden\b") && !Regex.IsMatch(t, @"\bloa\b|âm thanh|am thanh|\btủ\b|\btu\b") ? "DEN" : "DIEU_KHIEN";
+        }
+
+        /// Từ dưới lên: công suất, dòng điện, thiết bị.
+        static void TaiVaThietBi(Nut n, List<ThamSo> ts)
+        {
+            KqLo k = n.Kq = n.Lo.Kq = new KqLo();
+            n.Loai = n.Chu("LOAI", DoanLoai(n));
+            n.Chu("PHA", n.BaPha ? "3" : "1");
+            if (n.Lo["TU"].Length == 0) k.DeXuat["TU"] = C(ts, "DN_NGUON");
+            double kc = n.Chon("KC", 100), p = n.Chon("P", n.Con.Count > 0 ? TongCon(n) : double.NaN);
+            if (double.IsNaN(p) && n.Con.Count == 0) k.Thieu.Add("thiếu P");
+            k.Ptt = p * kc / 100;
+            k.Cos = n.Chon("COS", G(ts, "DN_COS")); k.Sin = TinhDien.Sin(k.Cos);
+            k.Eta = n.Chon("ETA", 1);
+            k.U = G(ts, n.BaPha ? "DN_U3" : "DN_U1");
+            k.Idm = TinhDien.Idm(k.Ptt, k.U, k.Cos, k.Eta, n.BaPha);
+            k.Itt = G(ts, "DN_KAT") * k.Idm;
+
+            double can = Math.Max(k.Itt, G(ts, "DN_AT_MIN")); // NaN khi thiếu P
+            foreach (Nut c in n.Con) if (c.At >= can) can = c.At + 1e-6; // lớn hơn hẳn thiết bị của lộ con: chọn lọc
+            n.At = n.Chon("AT", BangDien.ToiThieu(BangDien.Day("day", "at"), can));
+            if (double.IsNaN(n.At) && !double.IsNaN(can)) k.Thieu.Add("không có cỡ thiết bị nào đủ dòng");
+            n.Af = n.Chon("AF", BangDien.ToiThieu(BangDien.Day("day", "af"), n.At));
+            n.Tb = double.IsNaN(n.At) ? n.Lo["TB"] : n.Chu("TB", n.At <= 63 ? "MCB" : n.At <= 800 ? "MCCB" : "ACB");
+            n.Chon("CUC", n.BaPha ? 3 : 2);
+            n.Chu("VT", "DAU");
+        }
+
+        /// Công suất điện các lộ con lấy từ tủ, kW: động cơ kể cả tổn hao (Ptt/η).
+        static double TongCon(Nut n) { double t = 0; foreach (Nut c in n.Con) t += c.Kq.Ptt / c.Kq.Eta; return t; }
+
+        static double SMin(string loai) { return BangDien.H(loai == "DEN" ? "s_den" : loai == "TU" ? "s_tu" : "s_dong_luc"); }
+        static bool CanTrungTinh(Nut n) { return !n.BaPha || n.Con.Exists(delegate(Nut c) { return !c.BaPha; }); }
+
+        /// Từ trên xuống: cáp, dòng cho phép, sụt áp cộng dồn, ngắn mạch.
+        static void CapVaSutAp(Nut n, List<ThamSo> ts, double soMach, KqDien kq)
+        {
+            KqLo k = n.Kq; Nut cha = n.Cha;
+            k.DuPhiaTren = cha == null ? n.Nguon : cha.Kq.DuPhiaTren;
+            n.L = n.O("L");
+            if (double.IsNaN(n.L)) k.Thieu.Add("thiếu L");
+            n.CachDien = C(ts, "DN_CACH_DIEN");
+            string cap = n.Lo["CAP"].ToUpperInvariant();
+            if (Regex.IsMatch(cap, "XLPE|CXV|EPR")) n.CachDien = "XLPE"; else if (Regex.IsMatch(cap, "PVC|CVV")) n.CachDien = "PVC";
+            n.Chu("CAP", C(ts, "DN_CAP"));
+            string cach = n.Chu("CACH", C(ts, "DN_CACH"));
+            if (cach == "D") for (int i = 1; i <= 4; i++) k.Ki[i] = G(ts, "DN_K" + i);
+            else
+            {
+                k.Ki[5] = BangDien.KNhom(C(ts, "DN_NHOM"), soMach);
+                k.Ki[6] = BangDien.KNhiet(n.CachDien, G(ts, "DN_NHIET"));
+                if (double.IsNaN(k.Ki[5])) k.Thieu.Add("bảng hệ số nhóm không có trị cho bó " + V(soMach) + " mạch, gõ số mạch thật đi chung một bó (DN_SO_MACH)");
+                if (double.IsNaN(k.Ki[6])) k.Thieu.Add("cách điện " + n.CachDien + " không có hệ số ở " + C(ts, "DN_NHIET") + " °C");
+            }
+            k.K = 1;
+            for (int i = 1; i <= 6; i++) k.K *= k.Ki[i];
+
+            double truoc = cha != null ? cha.Kq.CongDon : n.Nguon ? G(ts, "DN_DU0") : 0; // % tới đầu lộ
+            double theta = n.CachDien == "XLPE" ? 90 : 70, x = G(ts, "DN_X");
+            n.S = n.O("S"); n.Soi = n.O("SOI");
+            if (double.IsNaN(n.S) && !double.IsNaN(n.At) && !double.IsNaN(k.K))
+            {
+                double gh = G(ts, "DN_DU_MAX");
+                if (n.Loai == "TU") gh = Math.Min(gh, G(ts, "DN_DU_TU"));
+                // phía trên đã quá giới hạn (hoặc chưa biết): cỡ dây của lộ này không cứu được, chọn theo dòng điện
+                bool xetDu = truoc < gh;
+                for (double m = double.IsNaN(n.Soi) ? 1 : n.Soi; double.IsNaN(n.S) && m <= (double.IsNaN(n.Soi) ? 6 : n.Soi); m++)
+                    foreach (double s in BangDien.CoDay())
+                    {
+                        if (s < SMin(n.Loai) || !(m * BangDien.Icp(cach, n.CachDien, n.BaPha ? 3 : 2, s) * k.K >= n.At - 1e-9)) continue;
+                        double du = TinhDien.SutAp(k.Idm, n.L, TinhDien.RNong(BangDien.R20(s), theta) / m, (double.IsNaN(x) ? TinhDien.XCap(s) : x) / m, k.Cos, n.BaPha) / k.U * 100;
+                        if (xetDu && truoc + du > gh + 1e-9) continue;
+                        n.S = s; n.Soi = n.Chon("SOI", m);
+                        break;
+                    }
+                if (double.IsNaN(n.S)) k.Thieu.Add("không có cỡ dây nào đủ");
+                else n.Chon("S", n.S);
+            }
+            if (double.IsNaN(n.Soi)) n.Soi = n.Chon("SOI", 1);
+            bool khongTt = n.BaPha && !CanTrungTinh(n) && (n.Loai == "DONG_CO" || n.Lo["LOI"] == "3C");
+            n.N = n.Chon("N", double.IsNaN(n.S) ? double.NaN : khongTt ? 0 : BangDien.ToiThieu(BangDien.CoDay(), BangDien.NMin(n.S, n.BaPha)));
+            n.Pe = n.Chon("PE", double.IsNaN(n.S) ? double.NaN : BangDien.ToiThieu(BangDien.CoDay(), BangDien.PeMin(n.S)));
+            n.Chu("LOI", !n.BaPha ? "2C" : n.N == 0 || khongTt ? "3C" : "4C");
+            if (double.IsNaN(n.S)) return;
+
+            double r20 = BangDien.R20(n.S), sTt = n.N > 0 ? n.N : n.S, rTt = BangDien.R20(sTt); // thiếu dây trung tính (phép kiểm báo): tính như bằng dây pha
+            k.Icp = BangDien.Icp(cach, n.CachDien, n.BaPha ? 3 : 2, n.S);
+            if (double.IsNaN(r20)) k.Thieu.Add("dây pha " + V(n.S) + " mm² không phải cỡ chuẩn trong bảng");
+            else if (double.IsNaN(k.Icp)) k.Thieu.Add("bảng dòng cho phép không có cỡ " + V(n.S) + " mm² ở cách lắp " + cach);
+            if (double.IsNaN(rTt) && !double.IsNaN(r20)) k.Thieu.Add("dây trung tính " + V(n.N) + " mm² không phải cỡ chuẩn trong bảng");
+            k.IcpK = n.Soi * k.Icp * k.K;
+            double xKm = double.IsNaN(x) ? TinhDien.XCap(n.S) : x, xKmTt = double.IsNaN(x) ? TinhDien.XCap(sTt) : x;
+            k.R = TinhDien.RNong(r20, theta) / n.Soi; k.X = xKm / n.Soi;
+            k.DuV = TinhDien.SutAp(k.Idm, n.L, k.R, k.X, k.Cos, n.BaPha);
+            k.DuPt = k.DuV / k.U * 100;
+            k.CongDon = truoc + k.DuPt;
+            double ist = n.O("IST");
+            if (!double.IsNaN(ist))
+            {
+                // ΔU thường của các lộ phía trên + phần dòng thêm (Ikđ − Idm) chạy qua chúng; lộ của động cơ chịu cả dòng khởi động
+                double cosKd = G(ts, "DN_COS_KD");
+                k.DuKd = truoc + TinhDien.SutAp(ist * k.Idm, n.L, k.R, k.X, cosKd, n.BaPha) / k.U * 100;
+                for (Nut t = cha; t != null; t = t.Cha) k.DuKd += TinhDien.SutAp((ist - 1) * k.Idm, t.L, t.Kq.R, t.Kq.X, cosKd, n.BaPha) / k.U * 100;
+            }
+
+            double lOm = n.L / 1000 / n.Soi;
+            n.RPha = (cha == null ? 0 : cha.RPha) + r20 * lOm; n.XPha = (cha == null ? 0 : cha.XPha) + xKm * lOm;
+            n.RTt = (cha == null ? 0 : cha.RTt) + rTt * lOm; n.XTt = (cha == null ? 0 : cha.XTt) + xKmTt * lOm;
+            if (k.DuPhiaTren && !double.IsNaN(kq.SBa))
+            {
+                double xba = TinhDien.XBienAp(kq.SBa, kq.Uk, U20(ts));
+                k.IkDau = cha == null ? kq.IkNguon : cha.Kq.IkCuoi;
+                k.IkCuoi = n.BaPha ? TinhDien.IkMax(U20(ts), n.RPha, xba + n.XPha) : TinhDien.IkMax(U20(ts), n.RPha + n.RTt, xba + n.XPha + n.XTt);
+            }
+            double lsP = n.L / (n.S * BangDien.KSec(n.S)), lsT = n.L / (sTt * BangDien.KSec(sTt)), kp = TinhDien.KPar(n.Soi);
+            double lsPT = cha == null ? 0 : cha.LsPha, lsTT = cha == null ? 0 : cha.LsTt;
+            n.LsPha = lsPT + lsP / n.Soi; n.LsTt = lsTT + lsT / n.Soi;
+            bool coTt = !n.BaPha || n.N > 0;
+            k.IkMin = TinhDien.IkMin(G(ts, coTt ? "DN_U1" : "DN_U3"), coTt ? lsPT + lsTT + (lsP + lsT) / kp : 2 * (lsPT + lsP / kp));
+            if (!double.IsNaN(n.At)) k.NguongTu = TinhDien.NguongTu(n.Tb, C(ts, "DN_DT"), n.At);
+
+            n.Icu = n.Chon("ICU", BangDien.ToiThieu(BangDien.Day("day", "icu_ka"), IkCho(n) / 1000));
+        }
+
+        /// Ngắn mạch lớn nhất tại chỗ đặt thiết bị, A.
+        static double IkCho(Nut n) { return n.Lo["VT"] == "CUOI" ? n.Kq.IkCuoi : n.Kq.IkDau; }
+
+        // ----- phép kiểm -----
+        /// Một loại phép kiểm trên cả bảng: giữ trị số của lộ bất lợi nhất, tên các lộ không đạt, các lộ cảnh báo.
+        class Kt
+        {
+            public PhepKiem P; public string Them = ""; public int SoLo;
+            double xau = double.NegativeInfinity;
+            readonly List<string> kd = new List<string>(), cb = new List<string>();
+            public Kt(string ten, string dieuKien, string canCu) { P = new PhepKiem(); P.Ten = ten; P.DieuKien = dieuKien; P.CanCu = canCu; P.GiaTri = P.GhiChu = ""; P.Muc = MucDat.Dat; }
+            /// ty: càng lớn càng bất lợi. cau: câu ngắn ghi vào lộ khi không đạt.
+            public void Xet(Nut n, MucDat muc, double ty, string giaTri, string cau)
+            {
+                SoLo++;
+                if (muc == MucDat.KhongDat) { kd.Add(n.Ten); n.Kq.KhongDat.Add(cau); }
+                if (muc == MucDat.CanhBao) { cb.Add(n.Ten); n.Kq.CanhBao.Add(cau); }
+                double d = (int)muc * 1e9 + (ty > 1e8 ? 1e8 : ty);
+                if (d > xau) { xau = d; P.GiaTri = n.Ten + ": " + giaTri; P.Muc = muc; }
+            }
+            public void Ghi(SoTinh so)
+            {
+                if (SoLo == 0) return;
+                List<string> g = new List<string>();
+                if (kd.Count > 0) g.Add("Không đạt: " + string.Join(", ", kd.ToArray()) + ".");
+                if (cb.Count > 0) g.Add("Cảnh báo: " + string.Join(", ", cb.ToArray()) + ".");
+                if (g.Count > 0 && Them.Length > 0) g.Add(Them);
+                P.GhiChu = string.Join(" ", g.ToArray());
+                so.Kiem.Add(P);
+            }
+        }
+
+        static MucDat M(bool dat, bool chiCanhBao) { return dat ? MucDat.Dat : chiCanhBao ? MucDat.CanhBao : MucDat.KhongDat; }
+        static string V2(double x) { return SoVn.Viet(x, 2); }
+
+        static void KiemTra(SoTinh so, List<Nut> ds, List<ThamSo> ts, KqDien kq)
+        {
+            double duMax = G(ts, "DN_DU_MAX"), duKd = G(ts, "DN_DU_KD");
+            Kt dong = new Kt(KT_DONG, "Idm ≤ AT (nên Itt = " + C(ts, "DN_KAT") + "·Idm ≤ AT)", QC + "2.6.3.1"), cap = new Kt(KT_CAP, "AT ≤ Icp·K", QC + "2.6.3.1"),
+                ap = new Kt(KT_SUT_AP, "ΔU cộng dồn ≤ " + V(duMax) + " %", QC + "2.1.7"), tren = new Kt(KT_PHIA_TREN, "có lộ cấp điện tới mọi tủ trong bảng", QC + "2.1.7"),
+                cat = new Kt(KT_CAT, "Icu ≥ Ik tại chỗ đặt", QC + "2.3.4.2, 2.6.5.4 a"), viTri = new Kt(KT_VI_TRI, "thiết bị đặt ở đầu đường dây", QC + "2.6.3.2 a, 2.6.5.2 a"),
+                cuoi = new Kt(KT_CUOI_DAY, "Ik nhỏ nhất ở cuối dây ≥ ngưỡng cắt tức thời", QC + "2.6.5.4 b, 2.4.2.2; " + ABB + "tr. 73"), loc = new Kt(KT_CHON_LOC, "AT lộ cấp > AT lộ nhận", QC + "2.3.8.5"),
+                td = new Kt(KT_TIET_DIEN, "S ≥ cỡ nhỏ nhất theo loại tải", QC + "2.1.5.1"), tt = new Kt(KT_TRUNG_TINH, "N ≥ cỡ nhỏ nhất theo dây pha", QC + "2.1.5.2"),
+                pe = new Kt(KT_PE, "PE ≥ cỡ nhỏ nhất theo dây pha", QC + "2.2.5.1 e, Bảng 2"), chay = new Kt(KT_CAP_CHAY, "tên cáp ghi loại chống cháy (FR, mica)", "TCVN 9207:2012 5.3"),
+                tong = new Kt(KT_TONG_P, "P lộ tổng ≥ tổng công suất các lộ nhận", ""), kd = new Kt(KT_KHOI_DONG, "ΔU khi khởi động ≤ " + V(duKd) + " %; thiết bị không cắt nhầm lúc khởi động", "TCVN 9206:2012 4.5");
+            tren.Them = "Sụt áp cộng dồn chưa kể đoạn từ nguồn tới tủ đầu: thêm lộ cấp cho tủ đó, hoặc khai nó là tủ nguồn (DN_NGUON) kèm sụt áp có sẵn (DN_DU0).";
+            viTri.Them = "Đường dây phía trước thiết bị phải có thiết bị bảo vệ khác ở đầu.";
+            cuoi.Them = "Chạm chập ở cuối tuyến có thể không cắt tức thời: tăng tiết diện, chọn đặc tính B, hoặc thêm RCD.";
+            cap.Them = "Tăng tiết diện hoặc số cáp.";
+            foreach (Nut n in ds)
+            {
+                KqLo k = n.Kq;
+                if (!double.IsNaN(k.Idm + n.At))
+                {
+                    bool afThieu = n.Af < n.At;
+                    dong.Xet(n, afThieu ? MucDat.KhongDat : M(k.Itt <= n.At + 1e-9, k.Idm <= n.At + 1e-9), k.Itt / n.At, "Idm " + V2(k.Idm) + " A, Itt " + V2(k.Itt) + " A, AT " + V(n.At) + " A",
+                        afThieu ? "AT lớn hơn cỡ khung AF" : k.Idm > n.At ? "dòng định mức lớn hơn AT" : "dòng tính toán (kể hệ số an toàn) lớn hơn AT");
+                }
+                if (!double.IsNaN(k.IcpK + n.At)) cap.Xet(n, M(n.At <= k.IcpK + 1e-9, false), n.At / k.IcpK, "AT " + V(n.At) + " A, Icp·K " + V2(k.IcpK) + " A", "AT lớn hơn dòng cho phép của cáp");
+                if (!double.IsNaN(k.CongDon)) ap.Xet(n, M(k.CongDon <= duMax + 1e-9, false), k.CongDon, V2(k.CongDon) + " %", "sụt áp cộng dồn quá " + V(duMax) + " %");
+                string tuDau = n.Lo.Dung("TU");
+                tren.Xet(n, M(k.DuPhiaTren, true), 0, k.DuPhiaTren ? "nối tới nguồn" : "chưa nối tới nguồn", "cộng dồn chưa kể đoạn phía trên");
+                if (!double.IsNaN(kq.SBa) && !double.IsNaN(n.Icu))
+                {
+                    double ik = IkCho(n);
+                    if (!double.IsNaN(ik)) cat.Xet(n, M(n.Icu * 1000 >= ik - 1e-6, false), ik / n.Icu / 1000, "Icu " + V(n.Icu) + " kA, Ik " + SoVn.Viet(ik / 1000, 2) + " kA", "khả năng cắt nhỏ hơn dòng ngắn mạch tại chỗ đặt");
+                }
+                if (!double.IsNaN(kq.SBa) && !k.DuPhiaTren) cat.Xet(n, MucDat.CanhBao, 0, "chưa biết Ik ở tủ " + tuDau, "chưa kiểm khả năng cắt: chưa nối tới nguồn");
+                else if (!double.IsNaN(IkCho(n)) && double.IsNaN(n.Icu)) cat.Xet(n, MucDat.KhongDat, 1e8, "Ik " + SoVn.Viet(IkCho(n) / 1000, 2) + " kA", "dòng ngắn mạch vượt mọi cỡ khả năng cắt trong dãy");
+                bool sau = n.Lo["VT"] == "CUOI";
+                viTri.Xet(n, M(!sau, true), 0, sau ? "đặt ở cuối dây, tại " + n.Ten : "đặt ở đầu dây", "đầu đường dây chưa có thiết bị bảo vệ");
+                if (!double.IsNaN(k.IkMin + k.NguongTu)) cuoi.Xet(n, M(k.IkMin >= k.NguongTu - 1e-9, true), k.NguongTu / k.IkMin, "Ik nhỏ nhất " + V2(k.IkMin) + " A, ngưỡng " + V2(k.NguongTu) + " A", "ngắn mạch cuối dây nhỏ hơn ngưỡng cắt tức thời");
+                if (n.Cha != null && !double.IsNaN(n.At + n.Cha.At)) loc.Xet(n, M(n.Cha.At > n.At, true), n.At / n.Cha.At, "AT " + V(n.At) + " A, lộ cấp " + n.Cha.Ten + " AT " + V(n.Cha.At) + " A", "AT không nhỏ hơn AT của lộ cấp");
+                if (!double.IsNaN(n.S))
+                {
+                    double sMin = SMin(n.Loai), nMin = BangDien.NMin(n.S, n.BaPha), peMin = BangDien.PeMin(n.S);
+                    td.Xet(n, M(n.S >= sMin, false), sMin / n.S, V(n.S) + " mm², nhỏ nhất " + V(sMin) + " mm²", "dây pha nhỏ hơn " + V(sMin) + " mm²");
+                    if (n.N > 0 || CanTrungTinh(n)) tt.Xet(n, M(n.N >= nMin, false), nMin / n.N, V(n.N) + " mm², nhỏ nhất " + V(nMin) + " mm²", n.N == 0 ? "thiếu dây trung tính cho tải 1 pha" : "dây trung tính nhỏ hơn quy định");
+                    pe.Xet(n, M(n.Pe >= peMin, n.Pe == 0), peMin / n.Pe, n.Pe == 0 ? "bản vẽ không ghi dây PE" : V(n.Pe) + " mm², nhỏ nhất " + V(peMin) + " mm²", n.Pe == 0 ? "bản vẽ không ghi dây PE" : "dây PE nhỏ hơn quy định");
+                }
+                string ten = n.Lo.Dung("CAP");
+                bool fr = Regex.IsMatch(ChuVn.BoDau(ten).ToUpperInvariant(), "FR|FIRE|MICA|CHONG CHAY");
+                chay.Xet(n, M(fr, true), 0, ten, "tên cáp không ghi loại chống cháy");
+                if (n.Con.Count > 0 && !double.IsNaN(n.O("P") + TongCon(n)))
+                    tong.Xet(n, M(n.O("P") >= TongCon(n) - 1e-6, true), TongCon(n) / n.O("P"), V2(n.O("P")) + " kW, các lộ nhận " + V2(TongCon(n)) + " kW", "P nhỏ hơn tổng công suất các lộ nhận");
+                if (!double.IsNaN(n.O("IST") + k.Idm))
+                {
+                    double ikd = n.O("IST") * k.Idm, duoi = double.IsNaN(n.At) ? double.NaN : TinhDien.NguongTuDuoi(n.Tb, C(ts, "DN_DT"), n.At);
+                    string gt = "ΔU " + V2(k.DuKd) + " %, Ikđ " + V2(ikd) + " A, ngưỡng cắt từ dưới " + V2(duoi) + " A";
+                    if (k.DuKd > duKd + 1e-9) kd.Xet(n, MucDat.KhongDat, k.DuKd, gt, "sụt áp khi khởi động quá " + V(duKd) + " %");
+                    else if (!double.IsNaN(k.DuKd + duoi)) kd.Xet(n, M(duoi > ikd, true), k.DuKd, gt, "dòng khởi động có thể làm thiết bị cắt nhầm");
+                }
+            }
+            foreach (Kt x in new Kt[] { dong, cap, ap, tren }) x.Ghi(so);
+            if (double.IsNaN(kq.SBa) && ds.Count > 0) so.ThemKiem(KT_CAT, cat.P.DieuKien, "chưa biết máy biến áp", false, true, cat.P.CanCu).GhiChu = "Chưa kiểm: gõ công suất máy biến áp (DN_SBA) hoặc quét sơ đồ có ghi kVA.";
+            else cat.Ghi(so);
+            foreach (Kt x in new Kt[] { viTri, cuoi, loc, td, tt, pe, chay, tong, kd }) x.Ghi(so);
+        }
+
+        // ----- xuất -----
+        /// Một dòng JSON (số InvariantCulture) cho bộ thử và cho AI đọc dòng lệnh.
+        public static string KqJson(KqDien kq)
+        {
+            Dictionary<string, object> o = new Dictionary<string, object>();
+            List<object> lo = new List<object>();
+            foreach (LoDien l in kq.Lo)
+            {
+                KqLo k = l.Kq;
+                Dictionary<string, object> d = new Dictionary<string, object>();
+                d["tu"] = l.Dung("TU"); d["den"] = l["DEN"]; d["loai"] = l.Dung("LOAI"); d["tb"] = l.Dung("TB");
+                foreach (string ma in new string[] { "P", "AF", "AT", "ICU", "SOI", "S", "N", "PE", "L" }) { string loi; d[ma.ToLowerInvariant()] = So4(SoVn.DocO(l.Dung(ma), CotLo.Tim(ma).DonVi, out loi)); }
+                d["idm"] = So4(k.Idm); d["itt"] = So4(k.Itt); d["icp"] = So4(k.Icp); d["k"] = So4(k.K); d["icp_k"] = So4(k.IcpK);
+                d["du_v"] = So4(k.DuV); d["du_pt"] = So4(k.DuPt); d["cong_don"] = So4(k.CongDon); d["du_kd"] = So4(k.DuKd); d["du_phia_tren"] = k.DuPhiaTren;
+                d["ik_dau"] = So4(k.IkDau); d["ik_cuoi"] = So4(k.IkCuoi); d["ik_min"] = So4(k.IkMin); d["nguong_tu"] = So4(k.NguongTu);
+                d["khong_dat"] = k.KhongDat; d["canh_bao"] = k.CanhBao;
+                lo.Add(d);
+            }
+            o["lo"] = lo; o["sba_kva"] = So4(kq.SBa); o["ik_nguon"] = So4(kq.IkNguon);
+            o["ket_luan"] = kq.So == null ? null : kq.So.KetLuan().ToString();
+            o["thieu"] = kq.Thieu; o["loi"] = kq.Loi;
+            return DocJson.Viet(o);
+        }
+        static object So4(double x) { return double.IsNaN(x) || double.IsInfinity(x) ? null : (object)Math.Round(x, 4); }
+
+        public static string GhiThuyetMinh(KqDien kq, string thuMuc)
+        {
+            string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc(TRI_THUC));
+            return ThuyetMinhHtml.Ghi(kq.So, md == null ? null : MdHtml.LayMuc(md, 9), thuMuc, "SUT_AP_DONG_CAT");
+        }
+    }
+}

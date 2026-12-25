@@ -180,3 +180,97 @@ b) Thiết bị bảo vệ chống quá tải có thể được lắp đặt tr
 - Phần dây dẫn này được bảo vệ chống ngắn mạch phù hợp với quy định tại mục 2.6.5;
 
 - Phần dây dẫn này có chiều dài không quá 3 m, có rủi ro ngắn mạch ít nhất, giảm rủi ro cháy và nguy hiểm cho người ở mức thấp nhất.
+
+### 2.1 và 2.2 Tiết diện dây dẫn, độ sụt điện áp, dây PE (trích 2.1.5.1, 2.1.5.2, 2.1.7, 2.2.5.1, ngày 25/12/2026, từ bản PDF ký số trên cổng thông tin nhà nước)
+
+**2.1.5** Yêu cầu về tiết diện của các dây dẫn (tr. 12)
+
+**2.1.5.1** Tiết diện của dây pha trong các mạch xoay chiều không được nhỏ hơn các giá trị sau: (tr. 12)
+
+- Cho mạch chiếu sáng: 1,5 mm2;
+
+- Cho mạch động lực và chiếu sáng và mạch dành riêng cho động lực: 2,5 mm2;
+
+- Cho mạch tín hiệu và điều khiển: 0,5 mm2;
+
+- Cho đường dẫn điện từ tủ điện tầng đến tủ điện của các căn hộ hoặc phòng: 4 mm2;
+
+- Cho đường dẫn điện trục đứng cấp điện cho một hoặc một số tầng: 6 mm2;
+
+**2.1.5.2** Tiết diện của dây trung tính (tr. 12)
+
+a) Dây trung tính phải có tiết diện ít nhất bằng tiết diện của dây pha trong các trường hợp sau đây:
+
+- Trong mạch điện một pha 2 dây;
+
+- Trong mạch điện ba pha, tiết diện của dây pha nhỏ hơn hoặc bằng 16 mm2;
+
+- Trong mạch điện 3 pha có sóng hài bậc 3 và bội số lẻ của 3 và độ méo do các sóng hài này từ 15 % đến 33 % biên độ của dòng điện tần số cơ bản;
+
+b) Trường hợp sóng hài bậc 3 và bội số lẻ của 3 gây ra độ méo lớn hơn 33 %, thì phải chọn tiết diện của dây trung tính lớn hơn tiết diện của dây pha;
+
+c) Đối với các mạch điện ba pha mà tiết diện của dây pha lớn hơn 16 mm2, tiết diện của dây trung tính có thể nhỏ hơn tiết diện dây pha nếu đáp ứng đồng thời các điều kiện sau:
+
+- Phụ tải của mạch điện là cân bằng giữa các pha và sóng hài bậc 3 và bội số lẻ của 3 không vượt quá 15 % biên độ của dòng điện tần số cơ bản. Trong điều kiện này, tiết diện của dây trung tính cũng không được nhỏ hơn 50 % tiết diện của dây pha;
+
+- Dây trung tính được bảo vệ chống quá dòng điện;
+
+- Tiết diện của dây trung tính không nhỏ hơn 16 mm2.
+
+**2.1.7** Yêu cầu về độ sụt điện áp tại nơi tiêu thụ (tr. 12)
+
+Độ sụt điện áp giữa điểm đầu cấp điện so với mọi thiết bị điện trong hệ thống điện nhà không được lớn hơn 5% điện áp danh định của hệ thống điện nhà.
+
+**2.2.5** Yêu cầu đối với dây PE (tr. 16)
+
+**2.2.5.1** Dây PE phải đáp ứng các yêu cầu sau đây: (tr. 16)
+
+a) Dây PE phải được bảo vệ chống các hư hỏng về cơ, hoá và điện hoá, chịu được các lực động điện và tác động nhiệt trong mọi điều kiện làm việc;
+
+b) Trên dây PE không được đặt thiết bị đóng cắt, và không được bố trí các mối nối, trừ các mối nối có thể tách bằng dụng cụ chuyên dùng;
+
+c) Không được dùng vỏ kim loại của thiết bị làm một phần của dây PE cho các thiết bị khác;
+
+d) Các mối nối của dây PE phải được tiếp cận dễ dàng để kiểm tra và thử nghiệm, trừ các mối nối được bọc kín hoặc lấp đầy bằng chất độn;
+
+đ) Khi kiểm tra thông mạch của hệ thống nối đất không được mắc nối tiếp các thiết bị chuyên dùng (như bộ tác động cảm biến, cuộn dây) vào dây PE;
+
+e) Tiết diện của dây PE không nhỏ hơn các trị số quy định tại Bảng 2.
+
+Bảng 2 - Tiết diện nhỏ nhất cho phép của dây PE (tr. 17)
+
+| Tiết diện của dây dẫn pha, S (mm2) | Tiết diện nhỏ nhất cho phép của dây PE tương ứng (mm2): Dây PE bằng đồng | Dây PE bằng thép |
+|---|---|---|
+| S ≤ 16 | S | 3×S |
+| 16 < S ≤ 35 | 16 | 3×16 |
+| S > 35 | S/2 | 3×S/2 |
+
+### 2.4 Bảo vệ chống điện giật (trích 2.4.2.2, ngày 25/12/2026, cùng bản PDF ký số)
+
+**2.4.2** Yêu cầu về bảo vệ chống điện giật do tiếp xúc gián tiếp (tr. 21)
+
+**2.4.2.2** Đối với sơ đồ TT và TN-S phải lắp đặt RCD để bảo vệ chống sự cố chạm vỏ. (tr. 21)
+
+### 2.6.5 Bảo vệ chống ngắn mạch (trích 2.6.5.1, 2.6.5.2, 2.6.5.4 điểm a và b, ngày 25/12/2026, cùng bản PDF ký số)
+
+**2.6.5** Yêu cầu về bảo vệ chống ngắn mạch (tr. 27)
+
+**2.6.5.1** Dòng điện ngắn mạch dự kiến ở từng điểm liên quan của hệ thống điện nhà phải xác định qua tính toán hoặc qua đo lường. (tr. 27)
+
+**2.6.5.2** Vị trí lắp đặt thiết bị bảo vệ chống ngắn mạch (tr. 27)
+
+a) Thiết bị bảo vệ chống ngắn mạch phải lắp đặt tại vị trí mà tiết diện dây dẫn giảm hoặc có thay đổi nào khác làm thay đổi dòng điện cho phép trong dây dẫn, trừ các trường hợp quy định tại các điểm b, c của mục này và tại mục 2.6.5.3. (tr. 28)
+
+b) Trường hợp thiết bị bảo vệ chống ngắn mạch lắp đặt ở vị trí khác với vị trí quy định tại điểm a của mục này thì trong phần dây dẫn (từ vị trí lắp đặt thiết bị bảo vệ đến vị trí có tiết diện giảm hoặc có sự thay đổi khác) phải không có mạch rẽ nhánh và ổ cắm, không dài hơn 3 m, lắp đặt theo cách giảm thiểu nguy cơ bị ngắn mạch và không gần vật dễ cháy; (tr. 28)
+
+c) Trường hợp lắp đặt thiết bị bảo vệ chống ngắn mạch ở phía trước vị trí dây dẫn có thay đổi (tiết diện hoặc thay đổi khác) thì thiết bị đó phải có các đặc tính tác động đáp ứng yêu cầu bảo vệ chống ngắn mạch đường dẫn điện ở phía tải, giống như trường hợp được lắp đặt ở phía sau. (tr. 28)
+
+**2.6.5.4** Thiết bị bảo vệ chống ngắn mạch phải đáp ứng các đặc tính sau: (tr. 28)
+
+a) Dòng cắt của mỗi thiết bị bảo vệ chống ngắn mạch không được nhỏ hơn dòng ngắn mạch dự kiến ở chỗ đặt thiết bị bảo vệ chống ngắn mạch, trừ các trường hợp sau đây:
+
+- Ở phía nguồn cấp điện đã có một thiết bị bảo vệ khác có đủ khả năng cắt cần thiết; năng lượng cho qua bởi hai thiết bị này không được vượt quá năng lượng mà thiết bị ở phía phụ tải và dây dẫn được bảo vệ có thể chịu đựng được;
+
+- Đối với thiết bị ở phía phụ tải, ngoài năng lượng cho qua, phải tính đến chi tiết các đặc tính khác theo quy định của nhà chế tạo;
+
+b) Đối với cáp và dây dẫn có cách điện thì tất cả dòng điện do ngắn mạch gây ra ở một điểm bất kỳ của mạch điện phải được cắt trước khi cách điện của dây dẫn nóng tới giới hạn nhiệt độ cho phép;
