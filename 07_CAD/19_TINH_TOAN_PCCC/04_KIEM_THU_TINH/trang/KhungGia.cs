@@ -46,7 +46,7 @@ namespace Autodesk.AutoCAD.Runtime
 namespace TKPCCC
 {
     // bản thật: dấu trong Document.UserData (LenhThuyLuc.cs); ở đây theo tên, DoiTen giả lập "đã lưu tên khác"
-    public class Lenh { public static bool LuuTenKhac, NenSang; public static void TT_NapMau() { } public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); }
+    public partial class Lenh { public static bool LuuTenKhac, NenSang; public static void TT_NapMau() { } public static bool TT_CungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d) { if (LuuTenKhac) { TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.DoiTen(d.Name, ""); return true; } return string.Equals(TKPCCC.TinhToan.ThuyLuc.PhienThuyLuc.BanVe, d.Name, StringComparison.OrdinalIgnoreCase); }
         public static bool TT_AcQuyCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
             if (LuuTenKhac) { TKPCCC.TinhToan.AcQuy.PhienAcQuy.BanVe = d.Name; TKPCCC.TinhToan.AcQuy.PhienAcQuy.ThuMucKq = "thu muc moi"; return true; }
