@@ -1,0 +1,39 @@
+# Phép tính 19, đợt 5 (25/12, 21:00–21:25): dọn ghi chú, soát phần sửa của đợt 4 và 5
+
+Hai người sửa, hai người soát, một người sửa cuối. 9 phát hiện: 1 CHẶN, 2 NÊN SỬA (đã sửa cả ba, có ca thử), 6 GHI CHÚ (để lại, xem nợ ở `TIEN_DO.md`).
+
+| Mã | Mức | Chỗ | Lỗi | Cách sửa |
+|---|---|---|---|---|
+| R1 | CHẶN | DocSoDoDien.cs:124 | Số đứng trước loại cáp luôn thành Số cáp song song, kể cả khi sau đó là dây một lõi: "2xCu/PVC 1x2.5" (hai dây L, N) bị tính 2 sợi mỗi pha. Lỗi mới, bản b51af859 để trống Số cáp; chưa được chốt mốc. | Nhớ cờ truoc = m.Success ở dòng 124; trong nhánh R_LOI1: truoc và ruot == 1 thì ruot = nhieu, loi = "1C", soi = null, nhieu = ruot > 5 ? 7 : 0. Đã thử trên bản chép. |
+| R2 | NÊN SỬA | DocSoDoDien.cs:418 | C2 chưa hết: mới chặn chữ Stt, Sđ, Syc. "S=50kVA", "Std=50kVA" hay "50kVA" cạnh dây vào tủ vẫn được lấy làm công suất máy biến áp, không có lưu ý nào. | Khi nhận kVA mà TuKhoa = false, thêm lưu ý: đang lấy số này làm công suất máy biến áp; nếu là công suất tải thì xoá ô Công suất máy biến áp. Chưa thử. |
+| R3 | NÊN SỬA | DocSoDoDien.cs:158 | Dây PE ghi kiểu "1C-2.5mm2 (E)" được đọc đúng nhưng vẫn báo "chữ cáp còn số chưa đọc được, xem lại ô S, N, PE". Lỗi mới: R_PE để sót "+ 1C", R_CON coi đó là số chưa đọc. | Dòng 45, khúc cuối MOT_LOI: đổi (?:1\s*C?\s*X\s*)? thành (?:1\s*(?:C\s*[X\-]?/X)\s*)?. Đã thử trên bản chép với 269 dòng chữ: hết lưu ý sai, không hỏng dòng nào khác. |
+| R4 | GHI CHÚ | PhienDien.cs:103 | Bớt hoặc thêm một tủ trùng tên thì lộ con của tủ còn lại nhận L của tủ kia. Lưu ý theo SoCung chỉ nêu tên tủ, không nêu lộ con; tủ chưa nhập L thì không có lưu ý nào. | Khi SoCung của một tủ đổi, thêm tên các lộ con đang có L vào câu "xem lại L", kể cả khi tủ chưa có L. Chưa thử. |
+| R5 | GHI CHÚ | DocSoDoDien.cs:123 | Cáp có hai số đứng trước loại cáp đọc ra S = 4 mm², loại cáp "xCu/XLPE/PVC"; bản cũ đọc S = 240. Có lưu ý chữ cáp còn số chưa đọc được, và sai về phía an toàn. | Dòng 123: nhận thêm dạng a x b x đứng trước loại cáp, a là Số cáp, b là số dây một lõi. Chưa thử. |
+| R6 | GHI CHÚ | DocSoDoDien.cs:81 | Aptomat 2 A, 4 A ghi kèm dấu phẩy bị mất số AT, không có lưu ý; viết liền thì Icu cũng đọc sai. Bản cũ đọc đúng. | Thêm cỡ 1, 2, 3, 4 vào danh sách ở dòng 81 khi sau dấu phẩy là số kèm KA, trừ "4,5KA". Chưa thử. |
+| R7 | GHI CHÚ | XuatDien.cs:388 | E13 còn sót: VietSat so bằng Math.Round (nửa về số chẵn) nhưng in bằng SoVn.Viet (nửa làm tròn lên). Trị đúng nửa đơn vị vẫn in trùng với ngưỡng. | So hai chuỗi sẽ in: SoVn.Viet(x, le) == SoVn.Viet(gioiHan, le), hoặc thêm MidpointRounding.AwayFromZero vào cả hai Math.Round. |
+| R8 | GHI CHÚ | TrangDien.cs:351 | E13 báo đã áp cho mọi số in cạnh ngưỡng, nhưng các cột kết quả trên lưới trang vẫn in cố định 2 số lẻ, không qua VietSat. | Đổi VietSat thành public (trang nằm ở TKPCCC.UI.dll, khác DLL), dòng 351 gọi nó cho Itt, Icp·K với ngưỡng AT và Cộng dồn với giới hạn sụt áp. |
+| R9 | GHI CHÚ | PhienDien.cs:87 | Máy tự đổi tên lộ giữ lại khi trùng tên, nhưng DoiDen đánh dấu ô Đến là sửa tay. Các lần quét sau báo người dùng đã sửa ô này và không trả lại tên của bản vẽ. | Sau DoiDen ở dòng 87, ghi cờ tên do máy đổi. Lần quét sau gặp lại lộ đó thì lấy tên bản vẽ, không đưa vào câu "giữ ô sửa tay". |
+
+## Báo cáo
+
+**Sửa lõi, bộ đọc, thuyết minh**
+- Đã sửa: Xong đủ 12 việc trong `C:/TKPCCC_THU/Temp/wt_19/07_CAD/19_TINH_TOAN_PCCC`: sáu file lõi ở `19_SUT_AP_DONG_CAT/cad`, ca thử ở `04_KIEM_THU_TINH/Thu19_Dien.cs`, `Thu19_DocSoDo.cs`, bản đối chứng `C:/TKPCCC_THU/el19/doi_chung/tinh_lai.py`. Trường mới: `LoDien.DenGoc` (P1), `SoCung` (P8). Hàm chung: `TenO` (B10), `CapChongChay`, `IkTran`.
+- Thử: Trên mã cũ: 49 ca đỏ (1 do ca thử của tôi viết sai, đã sửa). Sau khi sửa: `loi` đạt 1346/1346. `so`: 1239 ca, 6970 lộ, 529 959 phép so, lệch 0. `trang`, chạy một lần khi người kia còn sửa: TAT CA DAT. Log: `C:/TKPCCC_THU/el19/d4_19.log`, `d4_so.log`, `d4_loi_trang.log`.
+- Khác đề: P8: đếm bằng `SoCung` thay vì bỏ qua lộ giữ lại; bỏ qua thì mất câu nhắc khi quét vùng khác rồi quay lại. E13: áp cho mọi số in cạnh ngưỡng (Idm, Itt, Icp·K, Ik, khởi động), không riêng sụt áp. P3: tủ tổng cũng được nhắc khi một tủ con có nhiều tải 1 pha. D14: chỉ loại chữ FREE để FRLS vẫn là chống cháy. C6: "+2x(1Cx95)E" chỉ nhận im lặng khi hệ số bằng số cáp, khác thì có lưu ý.
+- Chưa làm: Chưa chạy AutoCAD, accoreconsole, bản vẽ thật. Ca P1 a, b, c dựng lộ thẳng; qua bộ đọc chỉ thử tên QUẠT, QUẠT 2. `Thu19_Xuat.cs` không sửa, ca mới nằm ở `Thu19_Dien.cs`. Rủi ro: "C6,3A" vẫn bị tách thành C6 và 3A; "NHOM D" vẫn bị coi là nhôm (đề chỉ nêu A, B, C). Trang tô màu ô tham số bằng cách tìm tên ô trong câu báo: đổi tên ô hoặc sửa câu thì phải chạy lại `trang`.
+
+**Sửa trang, hướng dẫn**
+- Đã sửa: Trong C:/TKPCCC_THU/Temp/wt_19/07_CAD: tri thức 19, LUAT.md, HUONG_DAN_SU_DUNG.md và DS_LENH (H4–H9, M5, ví dụ B2 + THANG + 1600 A dùng E, mức chặn Ik nhỏ nhất √3/2). LenhDien.cs: DN_L_CONG ngoài 0–500 m thì dừng, báo, không ghi. TrangDien.cs: ô bị câu báo nêu có nền cam hoặc đỏ.
+- Thử: chay_dot4.sh trang: trước khi sửa B6 có 7 ca đỏ đúng chỗ mới viết; lần cuối TAT CA DAT, 0 lỗi (log C:/TKPCCC_THU/el19/d4_trang.log). loi: 1346 ca đạt, 0 hỏng. Biên dịch cả plugin (Cad + UI): đạt.
+- Khác đề: B6 làm rộng hơn ba ví dụ: tô cả dây trung tính, lộ cấp thiếu cỡ thiết bị và ô ở lưới tham số (số mạch, loại cáp, nhiệt độ), vì câu báo cũng nói các ô đó có nền. S = 8 tô cam vì lõi tính xếp vào "thiếu số". Phụ lục giữ cụm "CHƯA CÓ NGUYÊN VĂN" theo luật dự án; đường dẫn khảo sát chuyển sang LUAT.md. Sửa thêm vài câu "không có trong vùng vừa quét" cho khớp lõi mới.
+- Chưa làm: A7 chỉ biên dịch, chưa chạy lệnh đo và chưa có ca thử (cần accoreconsole; nên thêm vào thu_cad_tinh.ps1). Ba ca viết sau khi sửa mã nên chưa thấy đỏ: PVC 75 °C, 1600 A đổi sang E, phụ lục sạch chữ nội bộ. Chưa mở xem ảnh trang, chưa mở thuyết minh HTML. Rủi ro: trang nhận ô theo chữ trong câu báo của PhienDien.cs; đổi lời câu báo có thể làm mất nền. Chưa commit.
+
+**Sửa cuối**
+- Đã sửa: Sửa cả ba lỗi trong C:/TKPCCC_THU/Temp/wt_19/07_CAD/19_TINH_TOAN_PCCC/19_SUT_AP_DONG_CAT/cad/DocSoDoDien.cs. R1: số đứng trước cáp một lõi là số dây. R2: kVA không có chữ máy biến áp mà vẫn được lấy thì có lưu ý. R3: đọc hết "1C-2.5 (E)", không còn báo sai. Ca thử thêm ở 04_KIEM_THU_TINH/Thu19_DocSoDo.cs.
+- Thử: Mã cũ: 11 ca mới đỏ, đủ cả R1, R2, R3. Sau khi sửa, chạy chay_dot4.sh: loi đạt 1360 ca, hỏng 0; trang TAT CA DAT; so 1239 ca, 529 959 phép so, lệch 0. Log: C:/TKPCCC_THU/el19/d4_19.log, d4_trang.log, d4_py.log, d4_so.log.
+- Khác đề: R1 đặt một dòng chung sau các nhánh đọc cỡ dây, không chỉ ở R_LOI1, vì "2xCu/PVC 1x(1Cx2.5)" và "2 sợi CV 1x2.5" sai y hệt. Ca cũ "4C50+1C25E" trước đòi có lưu ý; mẫu mới đọc đủ (4C 50, N 50, PE 25) nên tôi chuyển nó sang nhóm so trị số. Không sửa tinh_lai.py vì lõi tính không đổi.
+- Chưa làm: R1 chỉ thử ở bước đọc chữ, chưa tính lại 6,52 % và 454 A. Chưa đọc lại ba bản vẽ thật và 269 dòng chữ. Chưa chạy accoreconsole, AutoCAD, cả bộ chay_thu.ps1. "2 cáp 1x240" (hai cáp một lõi song song mỗi pha) nay thành hai dây L, N: thiên an toàn, không có lưu ý. R2: "Sđm=1000kVA", "22/0,4kV-1000kVA" cũng có lưu ý dù đúng là máy biến áp. Chưa commit.
+
+Người soát 1: Đọc diff DocSoDoDien, PhienDien, BangDien. Chạy bản cũ và mới: ba bản vẽ thật (10, 0, 79 lộ) không đổi số lộ, S, AT, P; 269 dòng chữ cáp; hơn 8.000 lượt quét lại ngẫu nhiên, không mất L, ca nhầm L đã xem đều do trùng tên. Chưa mở log bộ thử, chưa chạy AutoCAD, không soát giao diện.
+
+Người soát 2: Đọc: PhienDien, XuatDien, TrangDien, CuaSoTinhToan, LenhDien, VeBangDien, tài liệu mục 2, 6, 10. Chạy: bấm lại 215 bước của 7 bảng (lệch 1, do làm tròn); trang thật với khung giả: đổi trang, đóng mở, ba kiểu màu ở sáu trang; biên dịch tách hai DLL. Log tác giả chỉ đọc. Chưa: AutoCAD, accoreconsole, HTML, quét DWG.

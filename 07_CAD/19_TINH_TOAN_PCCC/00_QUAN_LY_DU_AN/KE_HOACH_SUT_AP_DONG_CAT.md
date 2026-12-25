@@ -214,6 +214,15 @@ Bản Python `C:\TKPCCC_THU\el19\doi_chung\tinh_lai.py` sửa theo điểm 1 đ�
 12. Đo chiều dài xong thì lộ đang chọn hết hiệu lực, gõ lại lệnh là hỏi tên lộ. Quét ở bản vẽ khác mà bảng có số gõ tay ⇒ hỏi trước khi bỏ.
 So C# với Python lần cuối: 1231 ca, 6966 lộ, 529 571 phép so, lệch 0 (so thêm `SoMach`, `LOI`, `K4`, `KhongCong`).
 
+### 8.14 Quyết thêm ở đợt 4, 5 (25/12 21:30, đã viết mã): khác các mục trên thì theo mục này
+1. Ik nhỏ nhất cuối lộ lấy không quá Ik lớn nhất ở đó; lộ không có trung tính lấy không quá √3/2 lần số đó (ngắn mạch hai pha), vì công thức ABB trang 73 bỏ trở kháng máy biến áp.
+2. Chữ kVA: Stt, Sđ, Syc đứng trước số thì là công suất tải. Chữ không nói rõ là máy biến áp mà nằm ở đầu dây nguồn thì vẫn lấy, kèm Lưu ý. Quét lại không thấy chữ kVA thì giữ số lần trước, kèm Lưu ý.
+3. Số đứng trước tên cáp một lõi là số DÂY ("2xCu/PVC 1x2.5" = một mạch hai dây), không phải số cáp song song. Chữ cáp còn số chưa hiểu thì luôn có Lưu ý.
+4. Lộ trùng tên: bộ đọc ghi tên gốc vào `LoDien.DenGoc`, quét lại khớp theo trường đó; tên thật "QUẠT 2" không bị coi là số máy thêm. Lộ giữ lại mà trùng tên lộ vừa đọc thì đổi thành "TÊN (tủ)".
+5. Câu báo cho người dùng gọi ô bằng tên trên màn hình (`TenO`), không nêu mã `DN_*`. Trang tô nền ô theo tên ô trong câu báo: đổi tên ô hoặc đổi câu thì chạy lại `thu_trang.ps1`.
+6. Cáp nhôm nhận thêm ALU, ALUMINIUM, AXLPE; chữ FREE không phải ký hiệu chống cháy.
+7. Trang của mọi phép tính nay chỉ ẩn khi đổi mục, không gỡ khỏi cửa sổ (`CuaSoTinhToan.Chon`): đổi kiểu màu tới được trang khuất.
+
 ## 9. VIỆC KẾ
 1. Worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19` (đã có `KieuDien.cs`).
 2. Workflow 2: đợt 1 LÕI, XUẤT, ĐỌC, TRI THỨC; đợt 2 LỆNH, TRANG. Luật agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`, khác một điểm: file dùng chung ghi ở 8.1 thì agent giữ được sửa.
