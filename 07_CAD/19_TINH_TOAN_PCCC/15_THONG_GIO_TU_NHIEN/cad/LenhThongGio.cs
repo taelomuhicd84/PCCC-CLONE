@@ -1,6 +1,8 @@
 // Lệnh CAD phép tính 15: PCCC_TT_THONGGIO (chọn vùng ⇒ tên, diện tích sàn vào phiên; không có UI ⇒ tính luôn, in KQ + HTML), PCCC_TT_THONGGIO_BANG (vẽ bảng + hình mặt cắt). C# 5.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -15,6 +17,8 @@ namespace TKPCCC
     public partial class Lenh
     {
         const string TT_DAU_TG = "TKPCCC_TT_THONGGIO"; // khoá trong Document.UserData
+        /// Tâm khu vực đã chọn của từng cách tính, "x;y" theo m, làm tròn 0,1; "" = số gõ tay. Vào khoá vẽ lại: hai phòng trùng tên hoặc không tên giữ hai bảng.
+        public static readonly string[] TT_TgTam = { "", "" };
 
         [CommandMethod("PCCC_TT_THONGGIO")]
         public void TT_LenhThongGio() { Chay(TT_ThongGio); }
@@ -44,23 +48,31 @@ namespace TKPCCC
                 TT_MoUi("15");
                 return;
             }
-            string ten; double a = 0;
+            string[] phong; double a = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                ten = string.Join(" + ", TT_HkTenPhong(db, tr, ds, m));
+                phong = TT_HkTenPhong(db, tr, ds, m);
                 tr.Commit();
             }
             foreach (TT_VungHk v in ds) a += v.Con();
             TT_TgCungBanVe(doc); // bản vẽ đã lưu tên khác: đổi tên phiên trước, không thì DatVung coi là bản vẽ khác và bỏ hết số gõ tay
-            PhienThongGio.DatVung(doc.Name, ten, a);
+            int cach = PhienThongGio.Cach; string oTen = cach == PhienThongGio.NFPA ? "TGB_TEN" : "TGA_TEN";
+            bool khac = PhienThongGio.KhacBanVe(doc.Name), giu = !khac && phong.All(s => TT_HK_KHONG_TEN.IsMatch(s)) && PhienThongGio.Tim(cach, oTen).Nguon == NguonSo.Nhap;
+            PhienThongGio.DatVung(doc.Name, giu ? "" : string.Join(" + ", phong), a); // tên rỗng: giữ tên người dùng gõ
+            string ten = PhienThongGio.Tim(cach, oTen).GiaTri;
+            if (khac) TT_TgTam[0] = TT_TgTam[1] = "";
+            List<Point2d> dinh = ds.SelectMany(v => v.D).ToList();
+            TT_TgTam[cach] = string.Format(CultureInfo.InvariantCulture, "{0:0.0};{1:0.0}", (dinh.Min(p => p.X) + dinh.Max(p => p.X)) / 2 * m, (dinh.Min(p => p.Y) + dinh.Max(p => p.Y)) / 2 * m);
+            if (phong.Any(s => TT_HK_KHONG_TEN.IsMatch(s)))
+                PhienThongGio.LuuY.Add((ds.Count > 1 ? "Có vùng" : "Vùng vừa chọn") + " không có chữ tên trong bản vẽ: " + (giu ? "giữ tên bạn đã gõ" : "tạm đặt tên") + " \"" + ten + "\", " + (giu ? "là khu vực khác thì " : "") + "đặt lại tên ở dòng Cụ thể.");
             if (TT_HK_TCVN3.IsMatch(ten)) PhienThongGio.LuuY.Add("Tên khu vực \"" + ten + "\" gõ bằng font cũ (TCVN3), máy không đọc được: sửa lại ở dòng Cụ thể.");
             PhienThongGio.ThuMucKq = TT_ThuMucKetQua(db);
             PhienThongGio.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_TG] = PhienThongGio.DauBanVe;
             foreach (string s in PhienThongGio.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
-            TT_In(ed, "THONGGIO", "vung=" + ds.Count + " a=" + SoVn.Inv(a, 2) + " cach=" + PhienThongGio.Cach + " ten=" + ten);
+            TT_In(ed, "THONGGIO", "vung=" + ds.Count + " a=" + SoVn.Inv(a, 2) + " cach=" + cach + " ten=" + ten);
             if (TT_MoUi("15")) return;
-            KqTg kq = PhienThongGio.Tinh(PhienThongGio.Cach); // không có UI (accoreconsole)
+            KqTg kq = PhienThongGio.Tinh(cach); // không có UI (accoreconsole)
             TT_In(ed, "THONGGIO_KQ", PhienThongGio.KqJson(kq));
             if (kq.Loi.Count > 0) TT_InLoiTg(ed, kq);
             else TT_In(ed, "HTML", PhienThongGio.GhiThuyetMinh(kq));
@@ -117,6 +129,7 @@ namespace TKPCCC
             cao = TT_HoiSo(ed, "Chiều cao chữ (đơn vị bản vẽ) <" + SoVn.VietGon(cao, 6) + ">: ", "", cao, false, 1e-6, double.NaN);
             // XData cắt ở 255 ký tự: tên nối từ nhiều phòng dài hơn thì rút gọn, thêm mã băm để hai tên khác nhau vẫn khác dấu
             string ten = kq.Ten.Trim(), khoa = kq.Cach + "|" + (ten.Length <= 200 ? ten : ten.Substring(0, 180) + "#" + ten.GetHashCode());
+            if (TT_TgTam[kq.Cach] != "") khoa += "|" + TT_TgTam[kq.Cach];
             Dictionary<string, string> dau = new Dictionary<string, string>();
             dau["thonggio"] = khoa;
             HinhPhang h = kq.Hinh;
@@ -137,6 +150,7 @@ namespace TKPCCC
                 ve = TT_VeHinhPhang(db, tr, h, new Point3d(goc.X + t.Width + 5 * cao, goc.Y - (b[3] - b[1]) / m, 0), cao, dau, out hop);
                 tr.Commit();
             }
+            if (xoa > 0) ed.WriteMessage("\n[TKPCCC] Đã thay bảng và hình cũ của khu vực \"" + ten + "\" (" + PhienThongGio.CACH[kq.Cach] + ").");
             TT_In(ed, "THONGGIO_BANG", "cach=" + kq.Cach + " bang=1 hinh=" + ve + " xoa=" + xoa);
         }
     }

@@ -38,7 +38,7 @@ namespace TKPCCC.TinhToan.ThongGio
             b.KichThuoc(-4.5, 0, k.Z1, "z1", k.Z1, T); b.KichThuoc(-6.5, 0, k.Z0, "z0", k.Z0, T); b.KichThuoc(-8.5, 0, k.Z2, "z2", k.Z2, T);
             string t1 = "H1 = " + So(k.H1), t2 = "H2 = " + So(k.H2);
             double[] vk = { k.Z1 + k.H1 / 2, k.Z0 + k.H2 / 2 };
-            Day(vk, new double[] { HinhPhang.RongChu(t1, c) / 2, HinhPhang.RongChu(t2, c) / 2 }, 0, T);
+            Day(vk, new double[] { HinhPhang.RongChu(t1, c) / 2 + 0.25 * c, HinhPhang.RongChu(t2, c) / 2 + 0.25 * c }, 0, T);
             b.Do(15.6, k.Z1, k.Z0, t1, vk[0]); b.Do(15.6, k.Z0, k.Z2, t2, vk[1]);
             b.KichThuoc(17.6, k.Z1, k.Z2, "H", k.H, T);
 
@@ -72,7 +72,7 @@ namespace TKPCCC.TinhToan.ThongGio
             b.Net("LOP_KHOI", false, CHAY - 2.5, 0, CHAY - nuaCot, len); b.Net("LOP_KHOI", false, CHAY + 2.5, 0, CHAY + nuaCot, len);
             b.MuiTen("KHOI", CHAY, len * 0.62, CHAY, len * 0.95);
 
-            double khi = Math.Max(cua / 2, 1.8 * c);
+            double khi = Math.Max(Math.Min(cua, k.Zs) / 2, 1.8 * c); // khí vào dưới lớp khói
             b.Chu(CHAY, -1.3 * c, "ĐÁM CHÁY", 0); b.Chu(3, khi + c, "KHÔNG KHÍ", -1); b.Chu(3, khi - c, "VÀO", -1); b.Chu(NOC1 - 3.7, tam, "KHÓI RA", 1);
             double lop = Math.Max((k.Zs + T) / 2, k.Zs + 1.2 * c); if (lop > diem - c && diem - c > k.Zs + c) lop = diem - c;
             if (T - k.Zs > 2.4 * c) b.Chu(NHA / 2, lop, "LỚP KHÓI", 0);
@@ -148,11 +148,11 @@ namespace TKPCCC.TinhToan.ThongGio
                 H.Chu.Add(t);
             }
 
-            /// Kích thước đứng ở cột u; chữ quay dọc bên trái, giữa đoạn, không ra ngoài [0, tren].
+            /// Kích thước đứng ở cột u; chữ quay dọc bên trái, giữa đoạn, không đè nét sàn, không vượt tren.
             public void KichThuoc(double u, double v1, double v2, string ten, double so, double tren)
             {
                 string chu = ten + " = " + So(so); double[] v = { (v1 + v2) / 2 };
-                Day(v, new double[] { HinhPhang.RongChu(chu, C) / 2 }, 0, tren);
+                Day(v, new double[] { HinhPhang.RongChu(chu, C) / 2 }, 0.3 * C, tren);
                 Do(u, v1, v2, chu, v[0]);
             }
 

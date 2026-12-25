@@ -16,7 +16,7 @@
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
-// TG, TGM (phép tính 15: mặt bằng HK + hai polyline kín 10 x 8 m, 5 x 4 m có chữ tên; TGM theo mét), TGNFPA (mở thẻ NFPA 204), TGSAI, TGDUNG (gõ sai, gõ lại ô khoảng cách hai cửa của thẻ bằng áp suất, về thẻ đó), TGKHAC (phiên thành của bản vẽ khác), KIEMTG (đếm bảng, hình theo dấu thonggio).
+// TG, TGM (phép tính 15: mặt bằng HK + hai polyline kín 10 x 8 m, 5 x 4 m có chữ tên + hai polyline 4 x 3 m không tên; TGM theo mét), TGNFPA (mở thẻ NFPA 204), TGSAI, TGDUNG (gõ sai, gõ lại ô khoảng cách hai cửa của thẻ bằng áp suất, về thẻ đó), TGKHAC (phiên thành của bản vẽ khác), TGTEN (gõ tay tên khu vực), KIEMTG (đếm bảng, hình theo dấu thonggio).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -124,6 +124,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMTG") { KiemTg(ed); return; }
                 if (ca == "TGNFPA") { PhienThongGio.Cach = PhienThongGio.NFPA; return; }
                 if (ca == "TGSAI" || ca == "TGDUNG") { PhienThongGio.Cach = PhienThongGio.AP_SUAT; PhienThongGio.Sua(PhienThongGio.Tim(PhienThongGio.AP_SUAT, "TGA_H"), ca == "TGSAI" ? "abc" : "4,4"); return; }
+                if (ca == "TGTEN") { PhienThongGio.Sua(PhienThongGio.Tim(PhienThongGio.AP_SUAT, "TGA_TEN"), "Kho tạm"); return; }
                 if (ca == "TGKHAC") { PhienThongGio.BanVe = "khac.dwg"; PhienThongGio.DauBanVe = "khac"; return; }
                 if (ca == "AQTAY")
                 {
@@ -195,7 +196,7 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
             PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
             XoaPhienHk();
-            PhienThongGio.Cach = PhienThongGio.AP_SUAT; PhienThongGio.BanVe = ""; PhienThongGio.DauBanVe = ""; PhienThongGio.LuuY.Clear();
+            PhienThongGio.Cach = PhienThongGio.AP_SUAT; PhienThongGio.BanVe = ""; PhienThongGio.DauBanVe = ""; PhienThongGio.LuuY.Clear(); Lenh.TT_TgTam[0] = Lenh.TT_TgTam[1] = "";
             foreach (int c in new int[] { PhienThongGio.AP_SUAT, PhienThongGio.NFPA }) foreach (ThamSo o in new List<ThamSo>(PhienThongGio.Ts(c))) PhienThongGio.Sua(o, "");
         }
 
@@ -206,6 +207,7 @@ namespace TKPCCC.ThuTinh
             CaHk();
             Them(KhungHk(5000, -8000, 10000, 8000)); ChuHk(2000, -8000, "SẢNH THÔNG TẦNG", 300);
             Them(KhungHk(14500, -10000, 5000, 4000)); ChuHk(13000, -10000, "HÀNH LANG", 300);
+            Them(KhungHk(32000, -10500, 4000, 3000)); Them(KhungHk(38000, -10500, 4000, 3000));
             if (!met) return;
             foreach (ObjectId id in ms) { Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite); if (!e.IsErased) e.TransformBy(Matrix3d.Scaling(0.001, Point3d.Origin)); }
             db.Insunits = UnitsValue.Meters;

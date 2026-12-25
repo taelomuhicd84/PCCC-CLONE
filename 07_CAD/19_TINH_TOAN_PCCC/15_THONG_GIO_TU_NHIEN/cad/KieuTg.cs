@@ -6,7 +6,7 @@ namespace TKPCCC.TinhToan.ThongGio
     /// Một dòng của tờ tính. MỘT danh sách này dùng cho cả ba nơi: lưới trên trang, bảng trên bản vẽ, thuyết minh.
     public class DongTg
     {
-        public string Tt = "";                    // "1".."22"; "I", "II": dòng nhóm; "": dòng con, dòng kết luận
+        public string Tt = "";                    // "1".."23"; "I", "II": dòng nhóm; "": dòng con, dòng kết luận
         public bool Nhom, Con, KetLuan;
         public string Ten = "", GiaTri = "", DonVi = "";
         public string GhiChu = "";                // công thức + căn cứ ngắn, chữ thường
@@ -35,7 +35,8 @@ namespace TKPCCC.TinhToan.ThongGio
     public class ApSuatKq
     {
         public double T0, T1, Rho0, Rho1, A1, A2, H, H1, H2, Z0, Z1, Z2, P1, P2, V1, V2, M, M2, Q1, Q2; // M tính ở cửa bù khí, M2 ở cửa thoát khói: phải bằng nhau
-        public double Q1yc = double.NaN, Q2yc = double.NaN, A2Can = double.NaN;                         // A2Can: NaN khi tăng cửa thoát khói cũng không đủ
+        public double Q1yc = double.NaN, Q2yc = double.NaN, A2Can = double.NaN;
+        public double Y = double.NaN, A1k = double.NaN, Q2k = double.NaN; // lúc đáy lớp khói ở cao độ Y: phần A1 nằm dưới Y, lưu lượng khói ra. A2Can tính cho lúc này; NaN khi tăng cửa thoát khói cũng không đủ
         public int N1 = 1, N2 = 1;                        // số cửa
         public double Rong1, Cao1, Rong2, Cao2;           // một cửa bù khí, một cửa thoát khói
     }

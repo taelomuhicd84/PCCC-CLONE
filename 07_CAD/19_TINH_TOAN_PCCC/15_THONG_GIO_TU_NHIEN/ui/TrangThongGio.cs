@@ -112,13 +112,15 @@ namespace TKPCCC.TinhToan.ThongGio
     class ToTinhTg : UserControl
     {
         const int C_TT = 0, C_TEN = 1, C_GT = 2, C_DV = 3, C_GHI = 4;
-        const int HEP = 760; // tờ hẹp hơn chừng này (px) thì hình để cạnh bảng không còn đọc được số
+        const int HEP = 760; // tờ hẹp hơn chừng này (px ở 96 dpi) thì hình để cạnh bảng không còn đọc được số
         enum Kieu { Nhom, Doc, Go, Chon, Hinh }
 
         // Tờ giấy trắng chữ đen ở mọi kiểu nền. Trắng 255,255,254: DatChuDe đổi mọi màu trùng bảng màu cũ, mà trắng tuyền là màu thẻ của kiểu sáng.
         static readonly Color GIAY = Color.FromArgb(255, 255, 254), DEN = Color.Black, O_NHAP = Color.FromArgb(255, 252, 204), O_SAI = Color.FromArgb(255, 170, 170), CHON = Color.FromArgb(217, 230, 244),
             DAT = Color.FromArgb(0, 110, 45), KHONG = Color.FromArgb(196, 0, 0), CANH_BAO = Color.FromArgb(178, 84, 0);
         static readonly Font THUONG = new Font("Times New Roman", 9f), DAM = new Font("Times New Roman", 9f, FontStyle.Bold), TEN_TO = new Font("Times New Roman", 13f, FontStyle.Bold);
+        /// Kích thước viết ở 96 dpi đổi theo màn hình 125 %, 150 %: phông tính theo điểm nên tự to lên, 13,8 là dòng cao của THUONG ở 96 dpi.
+        static int Px(int n) { return (int)Math.Round(n * THUONG.GetHeight() / 13.8); }
         const TextFormatFlags XUONG_DONG = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix;
 
         public event Action DaSua;
@@ -138,12 +140,12 @@ namespace TKPCCC.TinhToan.ThongGio
             BackColor = GIAY; ForeColor = DEN;
 
             Label tenTo = new Label();
-            tenTo.Text = "THÔNG GIÓ TỰ NHIÊN"; tenTo.Font = TEN_TO; tenTo.Dock = DockStyle.Top; tenTo.Height = 28; tenTo.TextAlign = ContentAlignment.MiddleCenter;
+            tenTo.Text = "THÔNG GIÓ TỰ NHIÊN"; tenTo.Font = TEN_TO; tenTo.Dock = DockStyle.Top; tenTo.Height = Px(28); tenTo.TextAlign = ContentAlignment.MiddleCenter;
             Panel cuThe = new Panel();
-            cuThe.Dock = DockStyle.Top; cuThe.Height = 24;
+            cuThe.Dock = DockStyle.Top; cuThe.Height = Px(24);
             Label l = new Label();
             l.Text = "Cụ thể:"; l.Font = DAM; l.AutoSize = true; l.Location = new Point(3, 3);
-            ten.Font = DAM; ten.BorderStyle = BorderStyle.None; ten.BackColor = O_NHAP; ten.ForeColor = DEN; ten.Location = new Point(58, 4);
+            ten.Font = DAM; ten.BorderStyle = BorderStyle.None; ten.BackColor = O_NHAP; ten.ForeColor = DEN; ten.Location = new Point(Px(58), 4);
             ten.TextChanged += delegate { XepTen(); };
             cuThe.SizeChanged += delegate { XepTen(); };
             ten.KeyDown += delegate(object s, KeyEventArgs e) { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; GiaoDien.An(SuaTen); } };
@@ -160,7 +162,7 @@ namespace TKPCCC.TinhToan.ThongGio
             DataGridViewCellStyle k = g.DefaultCellStyle, d = g.ColumnHeadersDefaultCellStyle;
             k.Font = THUONG; k.BackColor = GIAY; k.ForeColor = k.SelectionForeColor = DEN; k.SelectionBackColor = CHON; k.WrapMode = DataGridViewTriState.True; k.Padding = new Padding(2, 0, 2, 0);
             d.Font = DAM; d.BackColor = d.SelectionBackColor = GIAY; d.ForeColor = d.SelectionForeColor = DEN;
-            g.ColumnHeadersHeight = 22;
+            g.ColumnHeadersHeight = Px(22);
             string[] cot = { "TT", "Thông số", "Giá trị", "Đơn vị", "Ghi chú" };
             for (int i = 0; i < cot.Length; i++)
             {
@@ -172,6 +174,8 @@ namespace TKPCCC.TinhToan.ThongGio
             }
             g.CurrentCellDirtyStateChanged += delegate { if (g.IsCurrentCellDirty && g.CurrentCell is DataGridViewComboBoxCell) g.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             g.CellValueChanged += SauSua;
+            g.CellParsing += XacNhan;
+            g.EditingControlShowing += delegate(object s, DataGridViewEditingControlShowingEventArgs e) { e.Control.MouseWheel -= LanChuot; if (e.Control is ComboBox) e.Control.MouseWheel += LanChuot; }; // lưới dùng lại một hộp
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             g.CellPainting += VeO;
             g.RowPostPaint += VeHang;
@@ -277,7 +281,7 @@ namespace TKPCCC.TinhToan.ThongGio
             // Ô đang mở mà số đổi theo ô khác (đổi vật cháy ⇒ T1): nạp lại hộp gõ, không thì rời ô là số cũ ghi đè
             if (!(r.Cells[C_GT].IsInEditMode && g.IsCurrentCellDirty) && Dat(r.Cells[C_GT], gt) && r.Cells[C_GT].IsInEditMode) g.RefreshEdit();
 
-            r.Cells[C_TEN].Style.Padding = new Padding(d.Con ? 16 : 2, 0, 2, 0);
+            r.Cells[C_TEN].Style.Padding = new Padding(d.Con ? Px(16) : 2, 0, 2, 0);
             if (d.KetLuan) r.Cells[C_TEN].Style.Font = DAM;
             DataGridViewCellStyle o = r.Cells[C_GT].Style;
             o.BackColor = d.Loi.Length > 0 ? O_SAI : d.O != null && !d.O.ChiDoc ? O_NHAP : Color.Empty;
@@ -302,6 +306,24 @@ namespace TKPCCC.TinhToan.ThongGio
             Hen();
         }
 
+        /// Gõ lại đúng số mẫu là xác nhận số đó; lưới không báo CellValueChanged khi số không đổi. Bước qua không gõ thì không tới đây.
+        void XacNhan(object s, DataGridViewCellParsingEventArgs e)
+        {
+            DongTg d = g.Rows[e.RowIndex].Tag as DongTg;
+            if (dangNap || d == null || d.O == null || Convert.ToString(e.Value).Trim() != d.O.GiaTri) return;
+            GiaoDien.An(delegate { PhienThongGio.Sua(d.O, d.O.GiaTri); });
+            Hen();
+        }
+
+        /// Hộp chọn chưa xổ thì lăn chuột là cuộn bảng, không đổi lựa chọn.
+        void LanChuot(object s, MouseEventArgs e)
+        {
+            if (((ComboBox)s).DroppedDown) return;
+            ((HandledMouseEventArgs)e).Handled = true;
+            int dau = g.FirstDisplayedScrollingRowIndex - Math.Sign(e.Delta) * SystemInformation.MouseWheelScrollLines;
+            if (g.FirstDisplayedScrollingRowIndex >= 0) g.FirstDisplayedScrollingRowIndex = Math.Max(0, Math.Min(g.Rows.Count - 1, dau));
+        }
+
         /// Báo trang tính lại SAU khi lưới xong sự kiện sửa (dựng lại hàng ngay trong sự kiện thì lưới ném lỗi gọi lồng).
         void Hen()
         {
@@ -323,7 +345,7 @@ namespace TKPCCC.TinhToan.ThongGio
 
         int XepCao(int rong)
         {
-            int[] w = { 30, 0, 100, 62, 0 }; int con = rong - w[C_TT] - w[C_GT] - w[C_DV], tong = 0;
+            int[] w = { Px(30), 0, Px(100), Px(62), 0 }; int con = rong - w[C_TT] - w[C_GT] - w[C_DV], tong = 0;
             w[C_TEN] = con * 45 / 100; w[C_GHI] = con - w[C_TEN];
             for (int i = 0; i < w.Length; i++) g.Columns[i].Width = w[i];
             foreach (DataGridViewRow r in g.Rows)
@@ -331,8 +353,8 @@ namespace TKPCCC.TinhToan.ThongGio
                 DongTg d = (DongTg)r.Tag; int h = d == null ? CaoHinh() : 0;
                 if (d != null)
                 {
-                    h = Math.Max(d.Nhom ? Cao(d.Ten, DAM, RongNhom() - 8) : Cao(d.Ten, d.KetLuan ? DAM : THUONG, w[C_TEN] - (d.Con ? 22 : 8)), CaoGhi(d));
-                    h = Math.Max(h, Cao(Convert.ToString(r.Cells[C_GT].Value), DAM, w[C_GT] - (KieuO(d) == Kieu.Chon ? 25 : 8)));
+                    h = Math.Max(d.Nhom ? Cao(d.Ten, DAM, RongNhom() - 8) : Cao(d.Ten, d.KetLuan ? DAM : THUONG, w[C_TEN] - (d.Con ? Px(16) + 6 : 8)), CaoGhi(d));
+                    h = Math.Max(h, Cao(Convert.ToString(r.Cells[C_GT].Value), DAM, w[C_GT] - (KieuO(d) == Kieu.Chon ? SystemInformation.VerticalScrollBarWidth + 8 : 8)));
                     h = Math.Max(h, Cao(d.DonVi, THUONG, w[C_DV] - 6)) + 4;
                 }
                 if (r.Height != h) r.Height = h;
@@ -383,7 +405,7 @@ namespace TKPCCC.TinhToan.ThongGio
         }
 
         // ----- hình -----
-        bool Hep() { return Width < HEP; }
+        bool Hep() { return Width < Px(HEP); }
         int CaoHinh() { return Math.Max(120, Math.Min(g.ClientSize.Height - g.ColumnHeadersHeight - 4, Width)); }
 
         void XepHinh()
@@ -400,7 +422,7 @@ namespace TKPCCC.TinhToan.ThongGio
         {
             if (anh != null) { anh.Dispose(); anh = null; }
             int w = (Hep() ? Width - 24 : hinh.Width) - 4, h = Hep() ? CaoHinh() - 6 : hinh.Height;
-            if (Kq != null && Kq.Hinh != null && w > 40 && h > 40) 
+            if (Kq != null && Kq.Hinh != null && w > 40 && h > 40)
             {
                 // chọn dáng hình theo khung để chữ to nhất: khung cao thì kéo cao, khung thấp (hình là hàng cuối của bảng) thì ép lại
                 double rongChu = Kq.A != null ? 28.5 : 32.5, cao = Math.Max(24, Math.Min(42, (h - 30) * rongChu / (w - 30) - 4));

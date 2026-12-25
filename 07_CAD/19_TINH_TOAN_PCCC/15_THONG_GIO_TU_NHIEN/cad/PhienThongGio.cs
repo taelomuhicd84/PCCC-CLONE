@@ -14,11 +14,13 @@ namespace TKPCCC.TinhToan.ThongGio
         public const int AP_SUAT = 0, NFPA = 1;
         public static readonly string[] CACH = { "Bằng áp suất", "NFPA 204" };
         public const string LUU_Y_NFPA = "Các trị số NFPA 204 lấy theo bảng tính người dùng giao, chưa đối chiếu nguyên văn tiêu chuẩn.";
-        const string QC = "QCVN 06:2022/BXD phụ lục D, ", TC = "TCVN 5687:2024 ", NF = "NFPA 204-2021 mục ", ASH = "ASHRAE Fundamentals 2021 chương 16", KT = "–";
+        const string QC = "QCVN 06:2022/BXD phụ lục D, ", TC = "TCVN 5687:2024 ", NF = "NFPA 204-2021 mục ", ASH = "ASHRAE Fundamentals 2021 chương 16", KT = "–", NHAP = "người dùng nhập";
         const string SO_MAU = "số mẫu, sửa theo công trình";
         /// Ô mà mặc định là số mẫu của file Excel, không phải trị số có căn cứ.
         static readonly string[] MAU = { "TGA_CUA1", "TGA_CUA2", "TGA_S", "TGA_H", "TGA_Z1", "TGA_Q",
             "TGB_H", "TGB_S", "TGB_AF", "TGB_QM", "TGB_ZS", "TGB_CUA1", "TGB_CUA2", "TGB_HV", "TGB_KC", "TGB_R" };
+        /// Ô mà mặc định mang tên một nguồn: gõ số khác thì căn cứ là người dùng nhập.
+        static readonly string[] CO_NGUON = { "TGA_T1", "TGA_K", "TGA_CD", "TGB_CDV", "TGB_CDI" };
         const int GO_SO = 0, PHONG = 1, HANH_LANG = 2;                  // mục của ô TGA_QCACH
         static readonly string[] KHOA_T1 = { "t1_soi", "t1_ran", "t1_long_khi" };
         static readonly int[] LOAI_HK = { 1, 0, 2 };                    // mục của TGA_LOAI -> mục của Hk.LOAI_VUNG
@@ -73,7 +75,7 @@ namespace TKPCCC.TinhToan.ThongGio
             Cua(d, "TGA_CUA1", N_BU, "Cửa bù khí: số × rộng × cao", "1 × 1 × 1", "");
             O(d, "TGA_K", N_BU, "Tỉ lệ diện tích hữu hiệu của cửa (k)", "k", "", V(So("k_hh")), 0.1, 1, "quy ước của bảng Excel", "Dùng cho cả hai cửa");
             Hop(d, "TGA_THOAT", N_BU, "Người thoát nạn qua cửa bù khí", QC + "D.14.5 a", "Không có người thoát nạn qua cửa thì không áp giới hạn vận tốc", "Có", "Không");
-            O(d, "TGA_Z1", N_BU, "Cao độ tâm cửa bù khí (z1)", "z1", "m", "0,5", 0.05, 100, "", "Tính từ mặt sàn; chưa gõ thì bằng nửa chiều cao cửa bù khí");
+            O(d, "TGA_Z1", N_BU, "Cao độ tâm cửa bù khí (z1)", "z1", "m", "0,5", CUA_MIN / 2, 100, "", "Tính từ mặt sàn; chưa gõ thì bằng nửa chiều cao cửa bù khí");
             Cua(d, "TGA_CUA2", N_THOAT, "Cửa thoát khói: số × rộng × cao", "1 × 1,3 × 1,8", QC + "D.2 CHÚ THÍCH 4");
             O(d, "TGA_S", N_THOAT, "Diện tích sàn khu vực (F)", "F", "m²", "76,3", 1, 1e5, QC + "D.2 CHÚ THÍCH 4", "Bấm Chọn vùng để lấy trên bản vẽ");
             O(d, "TGA_H", N_THOAT, "Khoảng cách tâm cửa bù khí và tâm cửa thoát khói (H)", "H", "m", "4,4", 0.2, 200, "", "Theo phương đứng");
@@ -173,12 +175,15 @@ namespace TKPCCC.TinhToan.ThongGio
         public static bool KhacBanVe(string banVe) { return BanVe.Length > 0 && !string.Equals(BanVe, banVe ?? "", StringComparison.OrdinalIgnoreCase); }
 
         // ----- tính -----
+        static bool KhacNguon(ThamSo o) { string l; return Array.IndexOf(CO_NGUON, o.Ma) >= 0 && o.So() != SoVn.DocO(o.GiaTriMacDinh, o.DonVi, out l); }
+
         /// Ô đang dùng: ô của cách lấy lưu lượng khói không chọn thì không hiện, không kiểm.
         static bool Hien(string ma)
         {
             int c = Array.IndexOf(new string[] { "TGA_Q", "TGA_Y", "TGA_SPK", "TGA_NHA", "TGA_B", "TGA_HC", "TGA_KD" }, ma);
             if (c < 0) return true;
             if (ma == "TGA_KD" && Hk.Chon(Ts(AP_SUAT), "TGA_NHA") != 1) return false;
+            if (ma == "TGA_Y") return Hk.Chon(Ts(AP_SUAT), "TGA_QCACH") != HANH_LANG; // hành lang, sảnh: đáy lớp khói lấy z_min
             return Hk.Chon(Ts(AP_SUAT), "TGA_QCACH") == (c == 0 ? GO_SO : c < 3 ? PHONG : HANH_LANG);
         }
 
@@ -223,6 +228,7 @@ namespace TKPCCC.TinhToan.ThongGio
                 ThamSo o = Tim(Kq.Cach, ma);
                 DongTg d = Them(soTt, o.Ten, o.GiaTri, o.DonVi, !LaMau(o) ? ghiChu : ghiChu.Length > 0 ? "số mẫu; " + ghiChu : SO_MAU);
                 d.O = o; d.KyHieu = o.GhiChu; d.CanCu = o.CanCu;
+                if (KhacNguon(o)) { d.CanCu = NHAP; d.GhiChu = (ma == "TGA_T1" ? DoK(ma) : "") + NHAP; }
                 string l;
                 if (Loi.TryGetValue(ma, out l)) d.Loi = l.StartsWith(o.Ten, StringComparison.Ordinal) ? l.Substring(o.Ten.Length).TrimStart(':', ' ') : l; // tên ô đã ở cột Thông số
                 return d;
@@ -284,7 +290,9 @@ namespace TKPCCC.TinhToan.ThongGio
                 so.TieuDe = "Thuyết minh tính thông gió (thoát khói) tự nhiên: " + Kq.Ten;
                 so.HangMuc = TEN + ", " + CACH[Kq.Cach]; so.BanVe = BanVe; so.CheDo = BanVe.Length == 0 ? "Nhập tay" : "Theo bản vẽ";
                 so.LuuYDau = luuYDau + (mau.Count == 0 ? "" : (luuYDau.Length > 0 ? "\n" : "") + "Còn " + mau.Count + " ô đang là số mẫu, chưa sửa theo công trình: " + string.Join("; ", mau.ToArray()) + ".");
-                foreach (ThamSo o in Ts(Kq.Cach)) if (Hien(o.Ma)) so.DsThamSo.Add(o);
+                foreach (ThamSo o in Ts(Kq.Cach))
+                    if (Hien(o.Ma) && !KhacNguon(o)) so.DsThamSo.Add(o);
+                    else if (Hien(o.Ma)) PhienThongGio.O(so.DsThamSo, o.Ma, o.Nhom, o.Ten, o.KyHieu, o.DonVi, o.GiaTri, o.Min, o.Max, NHAP, o.GhiChu).Nguon = o.Nguon; // bản chép: ô gốc giữ căn cứ của nguồn
                 List<BuocTinh> loi13 = so.Buoc;                         // bước tính lưu lượng khói của lõi 13: xếp sau
                 so.Buoc = new List<BuocTinh>();
                 string nhom = "";
@@ -327,7 +335,11 @@ namespace TKPCCC.TinhToan.ThongGio
 
             ApSuatKq a = TinhThongGio.ApSuat(c1[0] * c1[1] * c1[2] * k, c2[0] * c2[1] * c2[2] * k, h, z1, t1 + k0, t0 + k0, cd);
             a.Q2yc = q / 3600; a.Q1yc = So("bu_ty_le") * a.Q2yc * a.Rho1 / a.Rho0;
-            a.A2Can = TinhThongGio.A2Can(a.A1, h, a.T1, a.T0, cd, a.Q2yc * a.Rho1);
+            // lúc đáy lớp khói ở Y: khói chỉ đẩy trên đoạn Y tới z2, không khí chỉ vào phần cửa nằm dưới Y
+            double y = a.Y = qc == HANH_LANG ? So("z_min") : t.So("TGA_Y"), hk = Math.Round(a.Z2 - y, 9);   // làm tròn: 2,5 − 2,9 + 0,4 của máy không ra đúng 0
+            a.A1k = a.A1 * Math.Round(Math.Max(0, Math.Min(1, (y - z1 + c1[2] / 2) / c1[2])), 9);
+            a.Q2k = hk > 0 && a.A1k > 0 ? TinhThongGio.ApSuat(a.A1k, a.A2, hk, y, a.T1, a.T0, cd).Q2 : 0;
+            a.A2Can = TinhThongGio.A2Can(a.A1k, hk, a.T1, a.T0, cd, a.Q2yc * a.Rho1);
             if (t.Dung) { a.N1 = (int)c1[0]; a.Rong1 = c1[1]; a.Cao1 = c1[2]; a.N2 = (int)c2[0]; a.Rong2 = c2[1]; a.Cao2 = c2[2]; }
             t.Kq.A = a;
 
@@ -352,14 +364,14 @@ namespace TKPCCC.TinhToan.ThongGio
             d = t.O("", "TGA_CUA2", "");
             t.Kiem(d, "Mép dưới cửa thoát khói", "mép dưới", a.Z2 - c2[2] / 2, false, "", So("cua_thoat_thap"), 2, "m", false, false, QC + "D.2 CHÚ THÍCH 4", "");
             t.O("", "TGA_S", Tim(AP_SUAT, "TGA_S").Nguon == NguonSo.BanVe ? "đo trên bản vẽ" : "");
-            t.O("9", "TGA_H", "");
+            t.O("9", "TGA_H", Tim(AP_SUAT, "TGA_H").Nguon == NguonSo.Nhap && Tim(AP_SUAT, "TGA_Z1").Nguon == NguonSo.MacDinh ? "tính từ z1 = " + V(z1) + " m; đổi cửa thì đo lại" : "");
             t.Tinh("10", "Từ tâm cửa bù khí tới mặt phẳng cân bằng áp suất (H1)", a.H1, 2, "m", "H1 = H / (1 + (ρ0/ρ1)·(A1/A2)²)", "H1 = H / (1 + (ρ0/ρ1)·(A1/A2)²)", "khối lượng không khí vào bằng khối lượng khói ra",
                 V(h) + " / (1 + (" + V(a.Rho0) + "/" + V(a.Rho1) + ")·(" + V(a.A1) + "/" + V(a.A2) + ")²)", "suy từ " + h24 + " và cân bằng khối lượng");
             t.Tinh("11", "Từ tâm cửa thoát khói tới mặt phẳng cân bằng áp suất (H2)", a.H2, 2, "m", "H2 = H − H1", "H2 = H − H1", "", V(h) + " − " + V(a.H1), "");
             d = t.O("12", "TGA_Z1", Tim(AP_SUAT, "TGA_Z1").Nguon == NguonSo.MacDinh ? "cửa sát sàn: nửa chiều cao cửa" : "");
             t.Kiem(d, "Dòng một chiều qua cửa bù khí", "mép trên cửa", z1 + c1[2] / 2, true, "z0", a.Z0, 2, "m", true, true, h38, "khí đi hai chiều qua cửa");
             d = t.Tinh("13", "Cao độ mặt phẳng cân bằng áp suất (z0)", a.Z0, 2, "m", "z1 + H1; không phải biên dưới lớp khói", "z0 = z1 + H1", "", V(z1) + " + " + V(a.H1), "");
-            t.Kiem(d, "Cao độ mặt phẳng cân bằng", "z0", a.Z0, false, "", So("z_min"), 2, "m", false, false, QC + "D.1.2, D.8", "");
+            t.Kiem(d, "Cao độ mặt phẳng cân bằng", "z0", a.Z0, false, "", So("z_min"), 2, "m", false, false, EX + ": trên z0 khói bị đẩy ra qua khe cửa", "");
             d = t.Tinh("14", "Cao độ tâm cửa thoát khói (z2)", a.Z2, 2, "m", "z2 = z1 + H", "z2 = z1 + H", "", V(z1) + " + " + V(h), "");
             t.Kiem(d, "Dòng một chiều qua cửa thoát khói", "mép dưới cửa", a.Z2 - c2[2] / 2, false, "z0", a.Z0, 2, "m", true, true, h38, "khí đi hai chiều qua cửa");
             string roro = "(" + V(a.Rho0) + " − " + V(a.Rho1) + ")·" + g + "·";
@@ -370,16 +382,27 @@ namespace TKPCCC.TinhToan.ThongGio
             d = t.Tinh("18", "Lưu lượng thoát khói yêu cầu (Q2yc)", a.Q2yc, 2, "m³/s", double.IsNaN(q) ? "" : "= " + V(q) + " m³/h" + gcQ, "Q2yc = Q / 3600", "Q: lưu lượng khói, m³/h", V(q) + " / 3600", qc == GO_SO ? "người dùng nhập" : TC + "phụ lục H");
             foreach (PhepKiem x in kiemQ) { t.Kq.So.Kiem.Add(x); if (x.Muc > MucDat.Dat) t.Ghi(d, x.Muc, (d.Muc == x.Muc ? "" : SoTinh.ChuMuc(x.Muc) + ": ") + "cần " + x.DieuKien + ", đang " + x.GiaTri); }
             t.O("", "TGA_QCACH", "");
-            foreach (ThamSo o in Ts(AP_SUAT)) if (o.Nhom == N_Q && o.Ma != "TGA_QCACH" && Hien(o.Ma)) t.O("", o.Ma, "");
-            d = t.Tinh("19", "Vận tốc không khí qua cửa bù khí (V1)", a.V1, 2, "m/s", "V1 = √(2·P1/ρ0)", "V1 = √(2·P1/ρ0)", "", "√(2·" + V(a.P1) + "/" + V(a.Rho0) + ")", "áp suất động p = ρ·V²/2");
-            if (coNguoi) t.Kiem(d, "Vận tốc qua cửa bù khí", "V1", a.V1, true, "", So("v_max"), 2, "m/s", false, false, QC + "D.14.5 a", "");
+            foreach (ThamSo o in Ts(AP_SUAT)) if (o.Nhom == N_Q && o.Ma != "TGA_QCACH" && Hien(o.Ma))
+                {
+                    d = t.O("", o.Ma, o.Ma == "TGA_Y" ? "đáy lớp khói, dùng ở dòng 23" : "");
+                    if (o.Ma == "TGA_Y") t.Kiem(d, "Mép dưới lớp khói", "Y", y, false, "", So("z_min"), 2, "m", false, false, QC + "D.1.2, D.8", "");
+                }
+            d = t.Tinh("19", "Vận tốc không khí qua cửa bù khí (V1)", a.V1, 2, "m/s", "V1 = √(2·P1/ρ0); Q1tt/A1 = Cd·V1", "V1 = √(2·P1/ρ0)", "Cd·V1 = Q1tt/A1: vận tốc trung bình qua cửa, số đem so với giới hạn", "√(2·" + V(a.P1) + "/" + V(a.Rho0) + ")", "áp suất động p = ρ·V²/2");
+            if (coNguoi) t.Kiem(d, "Vận tốc qua cửa bù khí", "Cd·V1", cd * a.V1, true, "", So("v_max"), 2, "m/s", false, false, QC + "D.14.5 a", "");
             t.Tinh("20", "Vận tốc khói qua cửa thoát khói (V2)", a.V2, 2, "m/s", "V2 = √(2·|P2|/ρ1)", "V2 = √(2·|P2|/ρ1)", "", "√(2·" + V(-a.P2) + "/" + V(a.Rho1) + ")", "áp suất động p = ρ·V²/2");
             d = t.Tinh("21", "Lưu lượng bù khí tính toán (Q1tt)", a.Q1, 2, "m³/s", "Q1tt = Cd·A1·V1" + (t.Dung ? " (" + SoVn.Viet(a.M, 2) + " kg/s)" : ""), "Q1tt = Cd·A1·V1; m = Q1tt·ρ0", "m: khối lượng không khí vào, kg/s", V(cd) + "·" + V(a.A1) + "·" + V(a.V1) + "; m = " + V(a.M) + " kg/s", h38);
             t.Kiem(d, "Lưu lượng bù khí", "Q1tt", a.Q1, false, "Q1yc", a.Q1yc, 2, "m³/s", false, false, TC + "G.7.1", "");
             t.O("", "TGA_CD", "ASHRAE 2021 chương 16; gõ 1 là bỏ hệ số");
             d = t.Tinh("22", "Lưu lượng thoát khói tính toán (Q2tt)", a.Q2, 2, "m³/s", "Q2tt = Cd·A2·V2" + (t.Dung ? " (" + SoVn.Viet(a.M2, 2) + " kg/s)" : ""), "Q2tt = Cd·A2·V2; m = Q2tt·ρ1", "m: khối lượng khói ra, bằng khối lượng không khí vào", V(cd) + "·" + V(a.A2) + "·" + V(a.V2) + "; m = " + V(a.M2) + " kg/s", h38);
-            t.Kiem(d, "Lưu lượng thoát khói", "Q2tt", a.Q2, false, "Q2yc", a.Q2yc, 2, "m³/s", false, false, TC + "phụ lục H",
-                double.IsNaN(a.A2Can) ? "phải tăng cửa bù khí hoặc khoảng cách H" : "cần A2 ≥ " + SoVn.Viet(Math.Ceiling(a.A2Can * 100 - 1e-6) / 100, 2) + " m²");
+            t.Kiem(d, "Lưu lượng thoát khói", "Q2tt", a.Q2, false, "Q2yc", a.Q2yc, 2, "m³/s", false, false, TC + "phụ lục H", "");
+            double r1k = a.Rho0 / a.Rho1 * (a.A1k / a.A2) * (a.A1k / a.A2);
+            d = t.Tinh("23", "Q2 khi đáy lớp khói ở Y (Q2k)", a.Q2k, 2, "m³/s", !t.Dung ? "" : a.A1k < a.A1 ? "Y = " + V(y) + " m; cửa bù khí chỉ tính phần dưới Y" : "chỉ kể đoạn khói từ Y = " + V(y) + " m lên z2",
+                "Q2k = Cd·A2·√(2·(ρ0 − ρ1)·g·H2k/ρ1), H2k = (z2 − Y)·r/(1 + r), r = (ρ0/ρ1)·(A1k/A2)²", "Y: đáy lớp khói; A1k: phần A1 của cửa bù khí nằm dưới Y",
+                a.Q2k > 0 ? "A1k = " + V(a.A1k) + "; r = (" + V(a.Rho0) + "/" + V(a.Rho1) + ")·(" + V(a.A1k) + "/" + V(a.A2) + ")² = " + V(r1k) + "; H2k = (" + V(a.Z2) + " − " + V(y) + ")·r/(1 + r) = " + V(hk * r1k / (1 + r1k))
+                    + "; Q2k = " + V(cd) + "·" + V(a.A2) + "·√(2·" + roro + V(hk * r1k / (1 + r1k)) + "/" + V(a.Rho1) + ")" : hk > 0 ? "cửa bù khí không có phần nào dưới Y" : "z2 = " + V(a.Z2) + " ≤ Y = " + V(y),
+                QC + "D.8, D.14.5 a; " + h24 + ", (38)");
+            t.Kiem(d, "Lưu lượng thoát khói khi đáy lớp khói ở Y", "Q2k", a.Q2k, false, "Q2yc", a.Q2yc, 2, "m³/s", false, false, QC + "D.8, D.14.5 a; " + TC + "phụ lục H",
+                !(hk > 0) ? "cửa thoát phải cao hơn đáy khói" : a.A1k == 0 ? "cửa bù khí phải nằm dưới đáy khói" : double.IsNaN(a.A2Can) ? "phải tăng cửa bù khí hoặc khoảng cách H" : "cần A2 ≥ " + SoVn.Viet(Math.Ceiling(a.A2Can * 100 - 1e-6) / 100, 2) + " m²");
             return t.Xong("");
         }
 
@@ -411,7 +434,7 @@ namespace TKPCCC.TinhToan.ThongGio
                 ghiChu += ", Ks = " + V(ks);
                 t.Kq.So.ThemBuoc(hk.So.Buoc[0].Nhom, "Hút khói tự nhiên kết hợp sprinkler", "Q = L·Ks", "Ks: thay cho hệ số 1 ở bước trên", V(v.Q) + "·" + V(ks), V(q), "m³/h", TC + "phụ lục H, H.2 (hệ số Ks)");
             }
-            kiem.AddRange(hk.So.Kiem);
+            kiem.AddRange(hk.So.Kiem.FindAll(delegate(PhepKiem x) { return !x.Ten.StartsWith("Mép dưới lớp khói"); })); // Y ≥ 2 m đã kiểm ở ô TGA_Y
             double tBang = So(KHOA_T1[cachQ == PHONG ? Hk.Chon(d, "TGA_LOAI") : 0]); // lõi 13 đổi kg ra m³ theo nhiệt độ này: khói nóng hơn nở nhiều hơn, Q2yc bị thiếu
             if (t1 > tBang)
                 kiem.Add(new SoTinh().ThemKiem("Nhiệt độ khói theo H.3", "T1 ≤ " + V(tBang) + " °C", V(t1) + " °C", false, true, TC + "phụ lục H, H.3"));
@@ -428,7 +451,8 @@ namespace TKPCCC.TinhToan.ThongGio
             if (zs >= h) t.Sai("TGB_ZS", "phải thấp hơn nóc gió " + V(h) + " m");
             else if (hv >= h - zs) t.Sai("TGB_HV", "phải nhỏ hơn độ dày lớp khói " + V(h - zs) + " m");
             double cao1 = Math.Min(c1[2], zs), ai = c1[0] * c1[1] * cao1;
-            NfpaKq b = TinhThongGio.Nfpa204(af, qm, h, zs, t0, cdv, cdi, ai);
+            NfpaKq b = TinhThongGio.Nfpa204(af, qm, h - hv, zs, t0, cdv, cdi, ai); // lực đẩy tính tới TÂM cửa thoát
+            b.H = h; b.Dk = h - zs;
             double toiDa = So("nf_av_max") * b.Dk * b.Dk, mot = c2[1] * c2[2];
             b.AvCo = c2[0] * Math.Min(mot, toiDa);
             b.HvNho = hv; b.Hv = h - hv; b.S = s; b.R = r;
@@ -471,8 +495,8 @@ namespace TKPCCC.TinhToan.ThongGio
             t.O("", "TGB_THOAT", GcThoat(coNguoi));
             d = t.Tinh("20", "Vận tốc không khí qua cửa bù khí (v)", b.V, 2, "m/s", "v = mp/(ρ0·Ai)", "v = mp / (ρ0·Ai)", "không khí vào bằng khối lượng khói ra", V(b.Mp) + " / (" + V(b.Rho0) + "·" + V(b.Ai) + ")", QC + "D.14.5 a");
             if (coNguoi) t.Kiem(d, "Vận tốc qua cửa bù khí", "v", b.V, true, "", So("v_max"), 2, "m/s", false, false, QC + "D.14.5 a", "");
-            t.Tinh("21", "Diện tích khí động cần của cửa thoát khói (Ava)", b.Ava, 2, "m²", "Ava = mp/√(2·ρ0²·g·d·T0·ΔT/T²)", "Ava = mp / √(2·ρ0²·g·d·T0·ΔT/T²)", "mp: kg/s; T, T0: K",
-                V(b.Mp) + " / √(2·" + V(b.Rho0) + "²·" + g + "·" + V(b.Dk) + "·" + V(t0) + "·" + V(b.DeltaT) + "/" + V(b.T) + "²)", NF + "D.7, công thức D.7a");
+            t.Tinh("21", "Diện tích khí động cần của cửa thoát khói (Ava)", b.Ava, 2, "m²", "Ava = mp/√(2·ρ0²·g·(d − hv)·T0·ΔT/T²)", "Ava = mp / √(2·ρ0²·g·(d − hv)·T0·ΔT/T²)", "mp: kg/s; T, T0: K; d − hv: từ đáy lớp khói tới tâm cửa thoát khói",
+                V(b.Mp) + " / √(2·" + V(b.Rho0) + "²·" + g + "·" + V(b.Dk - hv) + "·" + V(t0) + "·" + V(b.DeltaT) + "/" + V(b.T) + "²)", NF + "D.7, công thức D.7a");
             d = t.Tinh("22", "Hệ số hiệu chỉnh do cửa bù khí (M)", b.M, 3, "", "M = 1/√(1 − x)" + (t.Dung ? ", x = " + SoVn.Viet(b.X, 3) : ""), "M = 1/√(1 − x), x = (Ava/(Cdi·Ai))²·T0/T", "suy từ phương trình dòng chảy qua hai cửa nối tiếp",
                 "x = (" + V(b.Ava) + "/(" + V(cdi) + "·" + V(b.Ai) + "))²·" + V(t0) + "/" + V(b.T) + " = " + V(b.X), NF + "D.7");
             if (t.Dung && double.IsNaN(b.M))
@@ -512,7 +536,7 @@ namespace TKPCCC.TinhToan.ThongGio
         public static string GhiThuyetMinh(KqTg kq)
         {
             if (kq.Loi.Count > 0) throw new InvalidOperationException(string.Join(" ", kq.Loi.ToArray()));
-            if (kq.Hinh != null && kq.Hinh.Net.Count > 0) kq.So.AnhPng = VeGdi.Png(kq.Hinh, 1400, 1000);
+            if (kq.Hinh != null && kq.Hinh.Net.Count > 0) kq.So.AnhPng = VeGdi.Png(HinhTg.Tao(kq, 24), 1000, 620);
             string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc(TRI_THUC));
             return ThuyetMinhHtml.Ghi(kq.So, md == null ? null : MdHtml.LayMuc(md, 9), ThuMucKq, kq.Cach == NFPA ? "THONG_GIO_NFPA_204" : "THONG_GIO_AP_SUAT");
         }

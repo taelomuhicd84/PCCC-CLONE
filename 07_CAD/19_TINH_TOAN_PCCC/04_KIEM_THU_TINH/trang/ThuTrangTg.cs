@@ -48,6 +48,25 @@ public static partial class ThuTrangTl
         return loi;
     }
 
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+
+    /// Chữ quay dọc (kích thước) cùng một cột cách nhau từ 0,3 lần cao chữ, không đè nét sàn. Trả chỗ sai.
+    static string DeHinh(double z1, double cao1, double h1, double h2, double cao2)
+    {
+        ApSuatKq a = new ApSuatKq(); a.Z1 = z1; a.H1 = h1; a.H2 = h2; a.H = h1 + h2; a.Z0 = z1 + h1; a.Z2 = a.Z0 + h2; a.Cao1 = cao1; a.Cao2 = cao2;
+        KqTg k = new KqTg(); k.A = a; string loi = "";
+        foreach (double so in new double[] { 24, 34, 42 })
+        {
+            List<ChuPhang> dung = HinhTg.Tao(k, so).Chu.FindAll(delegate(ChuPhang t) { return t.Goc > 1; });
+            for (int i = 0; i < dung.Count; i++)
+            {
+                double duoi = dung[i].V - HinhPhang.RongChu(dung[i].Chu, dung[i].Cao) / 2; if (duoi < 0.2 * dung[i].Cao) loi += " | " + so + ": đè sàn " + dung[i].Chu;
+                for (int j = 0; j < dung.Count; j++) if (j != i && dung[j].U == dung[i].U && dung[j].V <= dung[i].V && duoi - dung[j].V - HinhPhang.RongChu(dung[j].Chu, dung[j].Cao) / 2 < 0.3 * dung[i].Cao) loi += " | " + so + ": " + dung[j].Chu + dung[i].Chu;
+            }
+        }
+        return loi;
+    }
+
     static void ChayTg()
     {
         var doc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument; List<string> gui = Autodesk.AutoCAD.ApplicationServices.Document.Gui; string h;
@@ -60,8 +79,8 @@ public static partial class ThuTrangTl
         Color vang = Color.FromArgb(255, 252, 204), doO = Color.FromArgb(255, 170, 170);
 
         // ----- 1. tờ tính đủ dòng, đúng số đối chứng -----
-        string cot = ""; foreach (DataGridViewColumn c in Gtg.Columns) cot += c.HeaderText + "|"; string tt = ""; for (int i = 1; i <= 22; i++) if (Htg(i.ToString()) == null) tt += " " + i;
-        Kt("TG nam cot nhu Excel, du dong 1 toi 22", cot == "TT|Thông số|Giá trị|Đơn vị|Ghi chú|" && tt == "" && ((DongTg)Gtg.Rows[0].Tag).Nhom, cot + " thieu" + tt);
+        string cot = ""; foreach (DataGridViewColumn c in Gtg.Columns) cot += c.HeaderText + "|"; string tt = ""; for (int i = 1; i <= 23; i++) if (Htg(i.ToString()) == null) tt += " " + i;
+        Kt("TG nam cot nhu Excel, du dong 1 toi 23", cot == "TT|Thông số|Giá trị|Đơn vị|Ghi chú|" && tt == "" && ((DongTg)Gtg.Rows[0].Tag).Nhom, cot + " thieu" + tt);
         Kt("  so mau: z0 3,80, V1 5,41, Q2 5,46", Vtg("13").StartsWith("3,8") && Vtg("19").StartsWith("5,41") && Vtg("22").StartsWith("5,46"), Vtg("13") + " " + Vtg("19") + " " + Vtg("22"));
         Kt("  ten khu vuc o dong Cu the", Ftg<TextBox>("ten").Text == "Sảnh thông tầng", Ftg<TextBox>("ten").Text);
         Kt("  o nhap vang sua duoc, o tinh chi doc", Htg("TGA_H").Cells[TG_GT].Style.BackColor == vang && !Htg("TGA_H").Cells[TG_GT].ReadOnly && Htg("13").Cells[TG_GT].Style.BackColor.IsEmpty && Htg("13").Cells[TG_GT].ReadOnly, Htg("TGA_H").Cells[TG_GT].ReadOnly + " " + Htg("13").Cells[TG_GT].ReadOnly);
@@ -99,10 +118,26 @@ public static partial class ThuTrangTl
         Kt("TG doi vat chay: o T1 dang mo hien 450", Vtg("TGA_T1") == "450" && Gtg.EditingControl != null && Gtg.EditingControl.Text == "450", Vtg("TGA_T1") + " / " + (Gtg.EditingControl == null ? "khong mo" : Gtg.EditingControl.Text));
         Roi(Gtg, 0); Bom(); Kt("  roi o: van 450", Vtg("TGA_T1") == "450", Vtg("TGA_T1")); GoTg("TGA_LOAI", loai[0]); Kt("  tra lai: 300", Vtg("TGA_T1") == "300", Vtg("TGA_T1"));
 
+        // ----- 4b. lăn chuột ở ô chọn; gõ lại đúng số mẫu; chữ kích thước -----
+        foreach (string ma in new string[] { "TGA_THOAT", "TGA_LOAI", "TGA_THOAT" }) // lần ba: hộp dùng lại, gắn chồng thì cuộn gấp bội
+        {
+            Gtg.FirstDisplayedScrollingRowIndex = 0; Gtg.CurrentCell = Htg(ma).Cells[TG_GT]; Gtg.BeginEdit(true); Bom(); string cu = Vtg(ma); ComboBox hop = Gtg.EditingControl as ComboBox; int dau0 = Gtg.FirstDisplayedScrollingRowIndex;
+            if (hop != null) hop.Text = cu; // luồng thử là MTA nên lưới không tự đặt được chữ vào hộp; AutoCAD (STA) thì đặt được
+            if (hop != null) SendMessage(hop.Handle, 0x020A, new IntPtr(-120 << 16), IntPtr.Zero); Bom(); int cuon = Gtg.FirstDisplayedScrollingRowIndex - dau0;
+            Kt("TG lan chuot o o " + ma + ": lua chon khong doi, bang cuon mot nac", hop != null && Vtg(ma) == cu && hop.Text == cu && cuon == SystemInformation.MouseWheelScrollLines, cu + " -> " + Vtg(ma) + ", hop " + (hop == null ? "null" : hop.Text) + ", cuon " + cuon + "/" + SystemInformation.MouseWheelScrollLines);
+            GoTg(ma, cu);
+        }
+        ThamSo z1 = PhienThongGio.Tim(PhienThongGio.AP_SUAT, "TGA_Z1"); Gtg.CurrentCell = Htg("TGA_Z1").Cells[TG_GT]; Gtg.BeginEdit(true); Bom(); Roi(Gtg, 0); Bom();
+        Kt("TG buoc qua o so mau ma khong go: van la so mau", z1.Nguon == NguonSo.MacDinh && Ghi("TGA_Z1").Contains("số mẫu"), z1.Nguon + Ghi("TGA_Z1"));
+        Gtg.CurrentCell = Htg("TGA_Z1").Cells[TG_GT]; Gtg.BeginEdit(true); Bom(); Gtg.EditingControl.Text = ""; Bom(); GoTg("TGA_Z1", "0,5"); Kt("  go lai dung 0,5: da xac nhan, het chu so mau", z1.Nguon == NguonSo.Nhap && !Ghi("TGA_Z1").Contains("số mẫu"), z1.Nguon + Ghi("TGA_Z1"));
+        h = DeHinh(1.5, 3, 0.71, 1.29, 3); Kt("TG hinh: H1, H2 ngan khong dinh chu", h == "", h); h = DeHinh(0.5, 1, 3.3, 1.1, 1.8); Kt("  chu z1 khong de net san", h == "", h);
+        NfpaKq thap = new NfpaKq(); thap.H = 9; thap.Zs = 2; thap.Dk = 7; thap.HvNho = 0.5; thap.Cao1 = 5; KqTg kThap = new KqTg(); kThap.B = thap;
+        NetPhang vao = HinhTg.Tao(kThap).Net.Find(delegate(NetPhang n) { return n.Lop == "PCCC_TT_TG_KHI"; }); Kt("  mui ten khi vao nam duoi lop khoi (cua cao hon zs)", vao != null && vao.Dinh[0][1] < thap.Zs, vao == null ? "" : vao.Dinh[0][1].ToString());
+
         // ----- 5. đổi thẻ rồi quay lại -----
         cs.Activate(); Gtg.Focus(); GoTg("TGA_H", "5"); Go(Gtg, Htg("TGA_S").Index, TG_GT, "80"); the.Focus(); the.SelectedIndex = 1; Bom();
         Kt("TG the NFPA 204: dat Cach, to rieng", PhienThongGio.Cach == PhienThongGio.NFPA && Htg("TGB_H") != null && Htg("28") != null && Ftg<Image>("anh") != null, PhienThongGio.Cach + " " + Vtg("TGB_H"));
-        Kt("  so mau: Av can 25,5", Vtg("23").StartsWith("25,5"), Vtg("23")); GoTg("TGB_ZS", "4"); the.SelectedIndex = 0; Bom();
+        Kt("  so mau: Av can 26,8", Vtg("23").StartsWith("26,8"), Vtg("23")); GoTg("TGB_ZS", "4"); the.SelectedIndex = 0; Bom();
         Kt("  quay lai: 5 m va o dang go do 80 m2 con nguyen", Vtg("TGA_H") == "5" && Vtg("TGA_S") == "80", Vtg("TGA_H") + " " + Vtg("TGA_S"));
         the.SelectedIndex = 1; Bom(); Kt("  the kia cung con 4 m", Vtg("TGB_ZS") == "4", Vtg("TGB_ZS")); GoTg("TGB_ZS", "3"); the.SelectedIndex = 0; Bom(); GoTg("TGA_H", "4,4"); GoTg("TGA_S", "76,3");
 
@@ -134,5 +169,22 @@ public static partial class ThuTrangTl
             for (int c = 0; c < 2; c++) { the.SelectedIndex = c; Bom(); Gtg.FirstDisplayedScrollingRowIndex = Gtg.Rows.Count - 1; Bom(); Anh(cs, "tg" + d + "_" + c + "_cuoi"); Kt("  the " + c + ": " + (nho ? "hinh la hang cuoi, thay tron" : "hinh ben phai, rong tu 290 px"), nho ? Gtg.Rows[Gtg.Rows.Count - 1].Tag == null && Gtg.GetRowDisplayRectangle(Gtg.Rows.Count - 1, true).Height >= Ftg<Image>("anh").Height : Ftg<PictureBox>("hinh").Visible && Ftg<Image>("anh").Width >= 290, Ftg<Image>("anh").Size.ToString()); }
         }
         cs.Close(); Bom();
+
+        // ----- 8. màn hình phóng 125 %, 150 %: giả lập bằng phông to lên (phông tính theo điểm nên máy thật cũng to lên đúng như vậy) -----
+        string[] tenPhong = { "THUONG", "DAM", "TEN_TO" }; Font[] goc = new Font[3];
+        for (int i = 0; i < 3; i++) goc[i] = (Font)typeof(ToTinhTg).GetField(tenPhong[i], BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+        foreach (float tl in new float[] { 1.25f, 1.5f })
+        {
+            for (int i = 0; i < 3; i++) typeof(ToTinhTg).GetField(tenPhong[i], BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, new Font(goc[i].FontFamily, goc[i].Size * tl, goc[i].Style));
+            CuaSoTinhToan.Mo("15"); Bom(); cs = (Form)typeof(CuaSoTinhToan).GetField("the", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+            tg = (TrangThongGio)((Dictionary<string, Control>)typeof(CuaSoTinhToan).GetField("daTao", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(cs))["15"]; the = (TabControl)typeof(TrangThongGio).GetField("the", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(tg);
+            for (int c = 0; c < 2; c++)
+            {
+                the.SelectedIndex = c; Bom(); string cut = CutTg(); HashSet<string> loi = new HashSet<string>(); Soi(cs, loi); TextBox o = Ftg<TextBox>("ten"); foreach (Control l in o.Parent.Controls) if (l is Label && l.Right > o.Left) cut += " Cụ thể đè tên";
+                Kt("TG man hinh phong " + tl * 100 + " %, the " + c + ": khong chu nao cut", cut == "" && loi.Count == 0, cut + string.Join(" | ", new List<string>(loi).ToArray())); Anh(cs, "tg_phong" + tl * 100 + "_" + c);
+            }
+            cs.Close(); Bom();
+        }
+        for (int i = 0; i < 3; i++) typeof(ToTinhTg).GetField(tenPhong[i], BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, goc[i]);
     }
 }
