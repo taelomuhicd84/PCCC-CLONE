@@ -16,6 +16,7 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 - XONG: lõi tính, bảng, thuyết minh, bộ đọc sơ đồ, ba lệnh `PCCC_TT_DIEN`, `PCCC_TT_DIEN_L`, `PCCC_TT_DIEN_BANG`, trang 19, tri thức. Đã ghép vào nhánh `tinh-19` (`444149c9`, đã đẩy; worktree `C:\TKPCCC_THU\Temp\wt_19`).
 - ĐÃ THỬ trên bản ghép: `thu_tinh_toan.ps1 -PhepTinh 19` 855 ca đạt; `thu_trang.ps1` đạt. Trước khi ghép: nhóm CAD `dn` 14 ca đạt, bản vẽ mẫu đọc đủ 10 lộ và vẽ được bảng; C# khớp bản Python độc lập 5507 lộ.
 - CHƯA THỬ: nhóm `dn` trên bản ghép, các nhóm CAD khác, AutoCAD thật có giao diện, cả bộ thử.
+- ĐANG CHẠY đợt 3 từ 15:55 (Workflow, run `wf_87407267-37c`): việc 1 và 2 dưới đây, sửa trong `wt_19` (đã merge `main`, `c0d4d80b`), chưa commit; `wt_19l` là bản chụp đứng yên cho người soát. Dừng giữa chừng: `git status`, `git diff` trong `wt_19` rồi giao lại phần thiếu.
 **VIỆC KẾ:**
 1. Làm mục 8.12 (một agent sửa C# và ca thử, một agent sửa bản Python, rồi so lại), cập nhật tri thức.
 2. Merge `main` vào `tinh-19`. Soát mã một lần (`cad-review`), nhiều góc: công thức so với nguồn, lệnh CAD, trang, bộ đọc; sửa. Xem ảnh `C:\TKPCCC_THU\el19\anh\bang.png` và `trang_*.png`.
