@@ -209,7 +209,7 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 
 | Lệnh | Việc | Cách dùng |
 |---|---|---|
-| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, thông gió tự nhiên, ắc quy báo cháy | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
+| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, hút khói, tăng áp và bù khí, thông gió tự nhiên, ắc quy báo cháy, độ rọi đèn sự cố, âm thanh còi và loa | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
 | `PCCC_TT_THUYLUC` | Quét mạng ống để tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính; quét xong cửa sổ tự mở, bấm Tính. Lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập ở cửa sổ: đã nhập ở đó thì bấm **Quét bản vẽ** trong cửa sổ |
 | `PCCC_TT_TANG` | Thêm một tầng vào bảng tầng của cửa sổ | 2 góc khung, điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng. Sửa tầng đã có: nút **Chọn trên bản vẽ…** trong cửa sổ |
 | `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị. K chỉ ghi cho đầu phun (gõ kèm đơn vị được: `80 lpm`, `5,6 gpm`; số trần là l/(s·MPa^0,5)), bỏ qua tủ họng, ống đứng, thiết bị khác |
@@ -262,8 +262,9 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_NHAN` | Chữ DN, nhãn |
 | `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
 | `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
-| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`, `PCCC_TT_HK_TUDONG`, `PCCC_TT_THONGGIO_BANG`; vẽ lại cùng tên tủ, tên hệ, tên khu vực (thông gió tự nhiên: cả cùng vùng) thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`, `PCCC_TT_HK_TUDONG`, `PCCC_TT_THONGGIO_BANG`, `PCCC_TT_TANGAP_VE`, `PCCC_TT_DOROI_VE`, `PCCC_TT_AMTHANH_VE`; vẽ lại cùng tên tủ, tên hệ, tên bảng, tên khu vực (thông gió tự nhiên: cả cùng vùng) thì thay |
 | `PCCC_TT_TG_*` | Hình mặt cắt của `PCCC_TT_THONGGIO_BANG`, vẽ lại thì thay |
+| `PCCC_TT_TA_*` | Sơ đồ nguyên lý tăng áp, bù khí của `PCCC_TT_TANGAP_VE`, vẽ lại thì thay |
 | `PCCC_TT_HK_TUYEN` | Tim ống hút khói: máy đề xuất hoặc bạn vẽ, kéo sửa được; lệnh `PCCC_TT_HK_TUYEN` đọc lại |
 | `PCCC_TT_HK_MIENG` | Miệng hút và quạt, đều là block; kéo cỡ miệng là đổi cỡ, dời quạt là đổi chỗ đặt quạt |
 | `PCCC_TT_HK_ONG` | Ống và phụ kiện (co, tê, côn...) bằng block, vẽ lại thì thay; kéo bề rộng ống là đổi cỡ đoạn đó |

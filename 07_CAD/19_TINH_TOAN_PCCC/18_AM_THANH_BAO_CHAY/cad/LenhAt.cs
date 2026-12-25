@@ -69,7 +69,7 @@ namespace TKPCCC
             Editor ed = doc.Editor; Database db = doc.Database;
             if (PhienAmThanh.BanVe.Length == 0) throw new System.Exception("chưa có mặt bằng nào: quét bằng PCCC_TT_AMTHANH trước");
             if (!TT_AtCungBanVe(doc)) throw new System.Exception("số liệu âm thanh quét từ bản vẽ khác (" + PhienAmThanh.BanVe + "): quét lại bằng PCCC_TT_AMTHANH");
-            int doi = TT_AtDoiCho(db);
+            int doi = TT_AtDoiCho(doc);
             if (doi > 0) throw new System.Exception(doi + " thiết bị đề xuất đã được dời sau lần vẽ trước mà kết quả đang giữ còn tính ở chỗ cũ. Quét lại bằng PCCC_TT_AMTHANH (Enter = cửa sổ lần trước) rồi vẽ: thiết bị giữ nguyên chỗ bạn dời");
             KqAmThanh kq = PhienAmThanh.Tinh();
             if (kq.So == null) { TT_AtInThieu(ed, kq); return; }

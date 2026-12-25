@@ -19,9 +19,9 @@ namespace TKPCCC
         static ObjectId TT_AtBlock(Database db, string khoa) { ObjectId id; return db.TryGetObjectId(new Handle(Convert.ToInt64(khoa, 16)), out id) && !id.IsErased ? id : ObjectId.Null; }
 
         /// Số thiết bị đề xuất đã vẽ mà người dùng đã dời, xoay khỏi chỗ đang tính.
-        static int TT_AtDoiCho(Database db)
+        public static int TT_AtDoiCho(Document doc)
         {
-            double m = HeSoMet(db); int so = 0;
+            Database db = doc.Database; double m = HeSoMet(db); int so = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 foreach (KeyValuePair<string, NguonAm> d in PhienAmThanh.DaVe)

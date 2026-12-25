@@ -19,6 +19,8 @@ namespace TKPCCC
             if (LuuTenKhac) { PhienAmThanh.BanVe = d.Name; return true; }
             return !PhienAmThanh.KhacBanVe(d.Name);
         }
+        public static int DoiCho;                                       // bản thật (VeAt.cs) đếm thiết bị đề xuất đã vẽ mà bị dời
+        public static int TT_AtDoiCho(Autodesk.AutoCAD.ApplicationServices.Document d) { return DoiCho; }
     }
 }
 public static partial class ThuTrangTl
@@ -147,6 +149,8 @@ public static partial class ThuTrangTl
 
         NutAq(at, "Vẽ kết quả").PerformClick(); Bom(); Hop(); Lenh.TT_AtTin = "Lệnh vừa rồi chưa chạy xong: 1 thiết bị đã được dời."; doc.Xong(false); Bom(); Kt("AT lenh Ve bi dung: ly do dung dau o tom tat khi cua so hien lai", tt.Text.StartsWith("• Lệnh vừa rồi chưa chạy xong: 1 thiết bị đã được dời."), tt.Text);
         NutAq(at, "Vẽ kết quả").PerformClick(); Bom(); Hop(); doc.Xong(false); Bom(); Kt("  lan sau chay xong: cau do het", !tt.Text.Contains("chưa chạy xong"), tt.Text);
+
+        Lenh.DoiCho = 2; NutAq(at, "Thuyết minh").PerformClick(); Bom(); h = Hop(); Lenh.DoiCho = 0; Kt("AT Thuyet minh khi thiet bi de xuat da bi doi: chan, bao quet lai", h.Contains("2 thiết bị đề xuất") && h.Contains("Quét bản vẽ"), h);
 
         // ----- 9. nút ?; lần bấm đầu bỏ qua (luồng thử MTA, như trang 16) -----
         foreach (object[] m in new object[][] { new object[] { gTb, 0, null }, new object[] { gTb, 0, "r-at-tb" }, new object[] { gTb, 5, "r-at-tb-nac" }, new object[] { gP, 4, "r-at-phong-on" }, new object[] { gP, 1, "r-at-phong" }, new object[] { gC, 3, "r-at-tb-cao" } })
