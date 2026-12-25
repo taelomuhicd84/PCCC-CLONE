@@ -11,7 +11,7 @@ namespace TKPCCC.KhoiLuong
 {
     public static class KlTinh
     {
-        const string MAT = "không còn thấy trên bản vẽ, giữ số gõ tay", TAY_MAY = "dòng thêm tay nay máy đọc được trên bản vẽ, giữ số gõ tay", VO_TU = "Vỏ tủ họng nước vách tường", DA_GOM = "đã gồm ",
+        const string MAT = "không còn thấy trên bản vẽ, giữ số gõ tay", VO_TU = "Vỏ tủ họng nước vách tường", DA_GOM = "đã gồm ",
             DANG_GOP = "gõ lúc tách riêng, nay đang gộp vào một dòng khác: giữ số gõ tay, xem có trùng không", DA_CO = "đã có số này, không suy ra thêm: ";
         static readonly Regex RE_KHAC_DVT = new Regex(@"(; )?số gõ tay cũ [\d.,]+ \S+ chưa áp vì dòng đã đổi sang \S+"), RE_SO_CUON = new Regex(@"(?<!\d)([1-9]) ?CUON\b");
 
@@ -22,6 +22,10 @@ namespace TKPCCC.KhoiLuong
             if (cu != null)
             {
                 GiuSuaTay(ds, cu);
+                // món vắng mặt ở vùng này mà có ghi chú, hao hụt riêng: giữ ẩn, bóc lại vùng có nó thì áp lại
+                HashSet<string> co = new HashSet<string>(ds.Where(x => x.Cach != CachKl.Tay).Select(x => x.Khoa));
+                foreach (Dong c in cu.Where(x => x.Cach != CachKl.Tay && !co.Contains(x.Khoa) && (x.HhRieng || GhiChuSach(x) != "")))
+                    ds.Add(new Dong { Muc = c.Muc, Ma = c.Ma, QuyCach = c.QuyCach, Ten = c.Ten, Dvt = c.Dvt, HaoHut = c.HaoHut, HaoHutMay = c.HaoHutMay, SuaHh = c.SuaHh, GhiChu = GhiChuSach(c), Cach = c.Cach, An = true });
                 // dòng con vắng vì đang gộp, không phải vì bản vẽ mất món
                 foreach (Dong r in ds.Where(x => x.GhiChu.Contains(MAT) && d.GopTach.Any(g => g.MacDinhTach == tc.Tach.Contains(g.MaGop) && g.MaTach.Contains(x.Ma) && ds.Any(c => c.Ma == g.MaGop)))) r.GhiChu = r.GhiChu.Replace(MAT, DANG_GOP);
             }
@@ -83,7 +87,7 @@ namespace TKPCCC.KhoiLuong
                 TachToHop();
                 GhepSoGo();
                 if (tc.SuyRa) foreach (QuyTacKl q in d.QuyTac.OrderBy(q => q.Tu.ContainsKey("nhom:ong_luon") ? 1 : 0).ToList()) if (q.Bat || EpBat(q)) QuyTac(q);
-                NhacBoQua(); NhacHaoHut(); if (tc.CongThem) NhacTruc();
+                NhacTayTrung(); NhacBoQua(); NhacHaoHut(); if (tc.CongThem) NhacTruc();
                 foreach (GopTachKl g in d.GopTach) GopTach(g);
                 foreach (Dong r in dong) r.Handle = r.Handle.Distinct().ToList();
                 Dictionary<string, int> tMuc = new Dictionary<string, int>(), tMa = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -216,7 +220,7 @@ namespace TKPCCC.KhoiLuong
                 // Món đã có trên bản vẽ nằm ở mục nào cũng tính: bước quét không biết van, ống luồn thuộc hệ nào nên để ở mục mặc định của mã.
                 List<Dong> daCo = goc.Where(r => d.ThuocNhom(r.Ma, thay)).ToList();
                 List<IGrouping<string, Phan>> nhom = nguon.GroupBy(p => q.TuMuc == "=" ? p.R.Muc : "").ToList();
-                double conLai = daCo.Where(r => !GoTay(r) || !nhom.Any(g => g.Key == r.Muc)).Sum(r => r.Dung);
+                double conLai = daCo.Where(r => !GoTay(r) || !nhom.Any(g => g.Key == r.Muc)).Sum(r => Math.Max(r.Dung, r.May + r.Them)); // gõ ít hơn số đã vẽ là muốn ít đi: không suy ra bù phần chênh
                 foreach (IGrouping<string, Phan> g in nhom)
                 {
                     string muc = q.MucRa == "" ? MucIn(d, q.Ra, "") : q.MucRa == "=" ? g.First().R.Muc : q.MucRa;
@@ -258,6 +262,18 @@ namespace TKPCCC.KhoiLuong
                 }
             }
 
+            /// Dòng thêm tay luôn là dòng riêng, cộng vào số máy đo cùng mã (ống trục đứng, phần không vẽ): nhắc để người dùng xoá khi hai số là một.
+            void NhacTayTrung()
+            {
+                List<string> s = new List<string>();
+                foreach (Dong t in dong.Where(r => r.Cach == CachKl.Tay && r.Dung > 0))
+                {
+                    double may = dong.Where(r => r.Cach != CachKl.Tay && r.Ma == t.Ma && r.QuyCach == t.QuyCach).Sum(r => r.Dung);
+                    if (may > 0) s.Add(t.Ten + " " + (t.DemCai ? Gon(may) + " + " + Gon(t.Dung) : So(may) + " + " + So(t.Dung)) + " " + t.Dvt);
+                }
+                if (s.Count > 0) canhBao.Add("Đang cộng cả số máy đo và dòng bạn thêm tay: " + string.Join("; ", s.ToArray()) + ". Hai số là cùng một chỗ trên công trình thì xoá dòng thêm tay.");
+            }
+
             /// Hàng mét chưa có số hao hụt: bộ của người dùng có số mà định mức không có, hoặc không bộ nào có. Số 0 của tôn ống gió là số thật.
             void NhacHaoHut()
             {
@@ -279,7 +295,7 @@ namespace TKPCCC.KhoiLuong
                 if (coOng.Count < 2) return;
                 List<double> san = khu.Where(k => coOng.Contains(k.Ten) && !double.IsNaN(k.CaoSan)).Select(k => k.CaoSan).ToList();
                 double chenh = san.Count > 1 ? san.Max() - san.Min() : 0;
-                canhBao.Add("Ống chữa cháy có ở " + coOng.Count + " khu: chưa cộng ống trục đứng giữa các tầng" + (chenh > 0 ? ", chênh cao sàn lớn nhất " + So(chenh) + " m" : "") + ". Bấm nút Thêm dòng ở thẻ Khối lượng, chọn đúng cỡ ống, gõ số trục × chiều cao.");
+                canhBao.Add("Ống chữa cháy có ở " + coOng.Count + " khu: chưa cộng ống trục đứng giữa các tầng" + (chenh > 0 ? ", chênh cao sàn lớn nhất " + So(chenh) + " m" : "") + ". Bấm nút Thêm dòng ở thẻ Khối lượng, chọn đúng cỡ ống, gõ số trục × chiều cao: dòng đó cộng thêm vào số đo.");
             }
 
             /// khu = null: cả công trình. CoThi tính một lần cho cả nhóm nguồn, ChiaKhu tự đặt nó vào khu đầu tiên có nguồn.
@@ -365,7 +381,10 @@ namespace TKPCCC.KhoiLuong
             }
         }
 
-        /// Chép số người dùng gõ từ lần bóc trước sang. Dòng thêm tay và dòng có số gõ đè mà bản vẽ không còn món thì vẫn giữ. Gọi lại với cùng cu thì không đổi gì.
+        /// Ghi chú người dùng gõ, bỏ các câu máy nối vào.
+        static string GhiChuSach(Dong c) { return RE_KHAC_DVT.Replace(c.GhiChu.Replace("; " + MAT, "").Replace(MAT, "").Replace("; " + DANG_GOP, "").Replace(DANG_GOP, ""), ""); }
+
+        /// Chép số người dùng gõ từ lần bóc trước sang. Dòng thêm tay luôn đứng riêng, kể cả khi máy đo được cùng mã; dòng có số gõ đè mà bản vẽ không còn món thì vẫn giữ. Gọi lại với cùng cu thì không đổi gì.
         public static void GiuSuaTay(List<Dong> moi, List<Dong> cu)
         {
             Dictionary<string, Dong> may = new Dictionary<string, Dong>();
@@ -375,22 +394,22 @@ namespace TKPCCC.KhoiLuong
             foreach (Dong c in cu)
             {
                 bool tay = c.Cach == CachKl.Tay;
-                string ghiChu = RE_KHAC_DVT.Replace(c.GhiChu.Replace("; " + MAT, "").Replace(MAT, "").Replace("; " + DANG_GOP, "").Replace(DANG_GOP, ""), "");
+                string ghiChu = GhiChuSach(c);
                 Dong r = daGiu.FirstOrDefault(x => x.Khoa == c.Khoa && (x.Cach == CachKl.Tay) == tay);
                 if (r != null) { daGiu.Remove(r); continue; }
+                if (tay) { Chen(moi, c.Chep()); continue; }
                 if (!may.TryGetValue(c.Khoa, out r) || !daChep.Add(r))
                 {
-                    if (tay) Chen(moi, c.Chep());
-                    else if (!double.IsNaN(c.Chot))
+                    if (!double.IsNaN(c.Chot))
                     {
-                        Dong m = new Dong { Muc = c.Muc, Ma = c.Ma, QuyCach = c.QuyCach, Ten = c.Ten, Dvt = c.Dvt, Chot = c.Chot, HaoHut = c.HaoHut, HaoHutMay = c.HaoHutMay, Cach = c.Cach, Ngo = true, GhiChu = Noi(ghiChu, MAT) };
+                        Dong m = new Dong { Muc = c.Muc, Ma = c.Ma, QuyCach = c.QuyCach, Ten = c.Ten, Dvt = c.Dvt, Chot = c.Chot, HaoHut = c.HaoHut, HaoHutMay = c.HaoHutMay, SuaHh = c.SuaHh, Cach = c.Cach, Ngo = true, GhiChu = Noi(ghiChu, MAT) };
                         m.DienGiai.Add("số gõ tay " + Gon(c.Chot) + " " + c.Dvt + "; lần bóc trước máy ra " + Gon(c.May + c.Them));
                         Chen(moi, m);
                     }
                     continue;
                 }
                 r.GhiChu = ghiChu;
-                double chot = tay ? c.Dung : c.Chot;
+                double chot = c.Chot;
                 if (c.Dvt == r.Dvt)
                 {
                     if (!double.IsNaN(chot)) r.Chot = chot;
@@ -403,8 +422,7 @@ namespace TKPCCC.KhoiLuong
                     r.ChotCu = co ? chot : c.ChotCu; r.ChotCuDvt = double.IsNaN(r.ChotCu) ? "" : co ? c.Dvt : c.ChotCuDvt;
                 }
                 if (!double.IsNaN(r.ChotCu) && double.IsNaN(r.Chot)) r.GhiChu = Noi(ghiChu, "số gõ tay cũ " + Gon(r.ChotCu) + " " + r.ChotCuDvt + " chưa áp vì dòng đã đổi sang " + r.Dvt);
-                if (tay && !double.IsNaN(chot) && !r.DienGiai.Contains(TAY_MAY)) r.DienGiai.Add(TAY_MAY);
-                if (c.HaoHut != c.HaoHutMay) r.HaoHut = c.HaoHut;
+                if (c.HhRieng) { r.HaoHut = c.HaoHut; r.SuaHh = true; }
             }
         }
 

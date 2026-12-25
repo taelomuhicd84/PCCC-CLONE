@@ -91,7 +91,9 @@ namespace TKPCCC.KhoiLuong
         public double M2;
         public double Chot = double.NaN;            // người dùng gõ đè; NaN = dùng số máy
         public double ChotCu = double.NaN; public string ChotCuDvt = "";   // số gõ khi dòng còn ở đơn vị khác (ống gió m ↔ m2): đơn vị trở lại thì áp lại
-        public double HaoHut, HaoHutMay;            // %; HaoHutMay = số máy đặt, khác HaoHut là người dùng đã sửa
+        public double HaoHut, HaoHutMay;            // %; HaoHutMay = số máy đặt
+        public bool SuaHh;                          // người dùng đã tự gõ hao hụt cho dòng này, kể cả khi số gõ trùng số máy: đổi bộ hao hụt thì giữ
+        public bool HhRieng { get { return SuaHh || HaoHut != HaoHutMay; } }
         public CachKl Cach;
         public List<string> DienGiai = new List<string>();   // mỗi câu một phần của con số: "mặt bằng 60,00 m", "xuống 10 thiết bị × 2 × 1,80 m = 36,00 m"
         public List<string> Handle = new List<string>();

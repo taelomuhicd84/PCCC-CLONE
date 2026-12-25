@@ -54,7 +54,7 @@ namespace TKPCCC.KhoiLuong
         void GuiWeb()
         {
             string nhac;
-            if (CoSo() && Cs.Duoc(Lenh.KL_GuiWeb(out nhac))) Cs.Bao("Đã gửi khối lượng lên web báo giá. " + nhac, nhac != "");
+            if (CoSo() && Cs.Duoc(Lenh.KL_GuiWeb(out nhac))) Cs.Bao("Đã gửi khối lượng lên web báo giá, dự án \"" + Cs.Phien.DuAn + "\". " + nhac, nhac != "");
         }
 
         void HienHaoHut()
@@ -63,7 +63,7 @@ namespace TKPCCC.KhoiLuong
             haoHut.Text = "Hao hụt: " + BoDuLieu.TenBoHaoHut(Lenh.KL_DuLieu().BoHaoHut) + ", chỉ nhân vào cột Đặt hàng, đổi bộ ở thẻ Quy ước." + (n == 0 ? "" : " Bạn sửa riêng " + n + " dòng (ô vàng): xoá trống ô thì về số máy.");
         }
 
-        static bool SuaHaoHut(Dong d) { return d.HaoHut != d.HaoHutMay; }
+        static bool SuaHaoHut(Dong d) { return d.HhRieng; }
 
         static TextBox OChu()
         {
@@ -245,11 +245,11 @@ namespace TKPCCC.KhoiLuong
             {
                 case "ghi": d.GhiChu = v; Cs.Luu(); return;
                 case "ten": if (v == "") VeDong(r); else { d.Ten = v; Cs.Luu(); } return;
-                case "qc": d.QuyCach = v; Cs.Luu(); return;
+                case "qc": d.QuyCach = v; break; // "TỦ 2 CUỘN VÒI" đổi số vòi suy ra
                 case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); VeDong(r); Cs.Luu(); return;
                 case "hh":
                     if (!Cs.DocSo(v, "%", out x)) { VeDong(r); return; }
-                    d.HaoHut = double.IsNaN(x) ? d.HaoHutMay : x; break;
+                    d.SuaHh = !double.IsNaN(x); d.HaoHut = d.SuaHh ? x : d.HaoHutMay; break;
                 case "dung":
                     if (!Cs.DocSo(v, d.Dvt, out x)) { VeDong(r); return; }
                     d.Chot = x; break; // ô trống = NaN = trở về số máy
@@ -285,19 +285,23 @@ namespace TKPCCC.KhoiLuong
             List<Dong> ds = Cs.Phien.Dong;
             Dong dang = g.CurrentRow == null ? null : g.CurrentRow.Tag as Dong, d;
             VatTuKl vt = Lenh.KL_DuLieu().Tim(ma);
-            if (vt != null) d = ds.FirstOrDefault(x => x.Ma == vt.Ma && x.QuyCach == "" && !x.An) ?? Lenh.KL_DongTay(vt.Ma);
+            // máy đo được mã này thì thêm dòng riêng cộng vào; dòng suy ra, dòng giữ số gõ cũ thì gõ thẳng vào dòng đó
+            if (vt != null) d = ds.Where(x => x.Ma == vt.Ma && x.QuyCach == "" && !x.An && (x.Cach == CachKl.Tay || x.Cach == CachKl.SuyRa || x.May + x.Them == 0)).OrderByDescending(x => x.Cach == CachKl.Tay).FirstOrDefault() ?? Lenh.KL_DongTay(vt.Ma);
             else
             {
                 int n = 1; while (ds.Any(x => x.Ma == MA_TAY + n)) n++;
                 d = new Dong { Muc = dang == null ? "KHAC" : dang.Muc, Ma = MA_TAY + n, Ten = "Dòng mới", Dvt = "cái", Cach = CachKl.Tay, Chot = 0 };
             }
             bool daCo = ds.Contains(d);
-            if (!daCo) { ds.Add(d); Cs.Luu(); }
+            if (!daCo) ds.Add(d);
+            double may = vt == null || daCo ? 0 : ds.Where(x => x.Ma == vt.Ma && !x.An && x != d).Sum(x => x.Dung);
             chonMuc.SelectedIndex = 0; tim.Text = "";
             Nap(Cs.Phien);
             DataGridViewRow r = g.Rows.Cast<DataGridViewRow>().First(x => x.Tag == d);
             g.CurrentCell = r.Cells[vt == null ? "ten" : "dung"];
-            Cs.Bao(daCo ? "Bảng đã có dòng này: gõ số vào cột Dùng." : "Đã thêm dòng: gõ số vào cột Dùng.", false);
+            Cs.Bao(daCo ? d.Cach == CachKl.Tay ? "Bảng đã có dòng thêm tay này: sửa số ở cột Dùng." : "Máy đang ghi " + So(d.Dung, d) + " " + d.Dvt + ": số bạn gõ ở cột Dùng sẽ thay số đó."
+                : may > 0 ? "Đã thêm dòng riêng, cộng vào " + So(may, d) + " " + d.Dvt + " máy đo: gõ phần thêm vào cột Dùng." : "Đã thêm dòng: gõ số vào cột Dùng.", false);
+            Cs.Luu(); // sau cùng: câu "chưa cất được" không bị đè
         }
 
         void XoaDong()
@@ -306,6 +310,7 @@ namespace TKPCCC.KhoiLuong
             if (d == null) return;
             if (d.Cach != CachKl.Tay) { Cs.Bao("Dòng máy đo không xoá được: không tính thì gõ 0 vào cột Dùng.", false); return; }
             Cs.Phien.Dong.Remove(d);
+            Lenh.KL_TinhLai(); // phụ kiện suy ra từ dòng này đi theo
             Nap(Cs.Phien);
             Cs.Luu();
         }

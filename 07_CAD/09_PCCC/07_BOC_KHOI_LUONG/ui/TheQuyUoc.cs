@@ -80,6 +80,9 @@ namespace TKPCCC.KhoiLuong
         void DoiBo(string bo)
         {
             BoDuLieu d = Lenh.KL_DuLieu(); Dictionary<QuyUocKl, double> cu = d.QuyUoc.ToDictionary(q => q, q => q.Tri);
+            string[] go = d.QuyUoc.Where(q => !double.IsNaN(q.DinhMuc) && q.Tri != q.Goc && q.Tri != q.DinhMuc).Select(q => q.Ten + ": " + So(q.Tri) + " " + q.Dvt).ToArray();
+            if (go.Length > 0 && MessageBox.Show("Đổi sang \"" + BoDuLieu.TenBoHaoHut(bo) + "\" thì mất các số hao hụt bạn đã gõ, ở mọi bản vẽ:\n\n" + string.Join("\n", go) + "\n\nĐổi không?", CuaSoKhoiLuong.TIEU_DE,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             d.DatBoHaoHut(bo);
             try { Luu(d, delegate { foreach (KeyValuePair<QuyUocKl, double> x in cu) x.Key.Tri = x.Value; }); }
             finally { NapSo(d); HienBo(d); }

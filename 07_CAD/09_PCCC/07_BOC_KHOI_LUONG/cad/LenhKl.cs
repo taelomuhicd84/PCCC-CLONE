@@ -41,7 +41,7 @@ namespace TKPCCC
             public List<NetKl> Net, Ong; public List<DiemKl> Tb;
             public List<ThemKl> Them = new List<ThemKl>();    // phần cộng thêm của lần tính đang hiện, một tầng: gói gửi web chia số Dùng về khu
             public List<string> CbQuet = new List<string>();  // cảnh báo của bước quét, tách khỏi cảnh báo của bước tính để tính lại không in hai lần
-            public string Dau = "", DauTinh = "", Nhac = "";  // dấu của bảng gán lúc quét, của quy ước lúc tính (KL_DauGan, KL_DauTinh); Nhac: câu nhắc khi đọc phần cất trong bản vẽ
+            public string Dau = "", DauTinh = "", Nhac = "";  // dấu của bảng gán lúc quét, của quy ước lúc tính (KL_DauGan, KL_DauTinh); Nhac: phần cất trong bản vẽ hỏng, hoặc số gõ bị bỏ vì đổi vùng, giữ qua các lần bóc lại
         }
 
         /// KL_Quet đặt ba danh sách đã đưa vào KlDay.Them (klNet, klTb) và KlDay.ThemOng (klOng, klTb), để KL_TinhLai tính lại phần cộng thêm (đổi số tầng, cao tuyến, quy ước) mà không phải quét lại bản vẽ.
@@ -62,7 +62,7 @@ namespace TKPCCC
         static void KL_GhiTen(Document doc, PhienKl p)
         {
             p.DuongDan = doc.Name; p.BanVe = Path.GetFileName(doc.Name);
-            if (p.DuAn == "") p.DuAn = Path.GetFileNameWithoutExtension(doc.Name);
+            p.DuAn = Path.GetFileNameWithoutExtension(doc.Name); // luôn theo tên đang có: giữ tên cũ sau Save As thì web cộng cả hai bản vào một dự án
         }
 
         /// khung khác null: chỉ đối tượng chạm một khung; phần nằm ngoài của đối tượng đó KL_Boc bỏ sau khi quét.
@@ -91,13 +91,12 @@ namespace TKPCCC
             p.TuyChon = tc; p.Luc = DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
             if (chon != null) p.Luc += ", đang bóc " + ids.Count + " đối tượng đã chọn"; else if (khung != null) p.Luc += ", chỉ trong " + khung.Count + " khung đã chọn"; // Excel, cửa sổ in nguyên câu này
             p.HeSoMet = HeSoMet(doc.Database); p.DonVi = TenDonVi(doc.Database);
-            if (cu != null) p.DuAn = cu.P.DuAn;
             KL_GhiTen(doc, p);
             // Bước quét đã tính một lần với khu chưa khai: câu nào của bước tính thì bỏ, còn lại là cảnh báo của bước quét.
             List<string> cb = new List<string>();
             KL_TinhDong(n, cb, null);
             n.CbQuet = p.CanhBao.Except(cb).ToList();
-            if (cu != null && cu.Nhac != "") n.CbQuet.Insert(0, cu.Nhac);
+            if (cu != null && cu.Nhac != "") n.CbQuet.Insert(0, n.Nhac = cu.Nhac);
             if (theoKhung)
             {
                 p.Khu.Clear(); p.Mon.RemoveAll(m => m.Khu == KHU_NGOAI);
@@ -114,7 +113,27 @@ namespace TKPCCC
             return n;
         }
 
-        static Khu KL_KhuHop(string ten, double[] h) { return new Khu { Ten = ten, Dinh = new List<Point2d> { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) } }; }
+        /// h = {x1, y1, x2, y2}; UCS xoay thì thêm bốn góc thật của ô người dùng bấm (KL_KhungGoc).
+        static Khu KL_KhuHop(string ten, double[] h)
+        {
+            double[] g = h.Length > 4 ? h.Skip(4).ToArray() : new[] { h[0], h[1], h[2], h[1], h[2], h[3], h[0], h[3] };
+            return new Khu { Ten = ten, Dinh = Enumerable.Range(0, 4).Select(i => new Point2d(g[2 * i], g[2 * i + 1])).ToList() };
+        }
+
+        /// Hộp bao của bốn góc WCS; ô nằm xiên thì kèm luôn bốn góc.
+        static double[] KL_KhungGoc(Point3d[] g)
+        {
+            double[] h = { g.Min(p => p.X), g.Min(p => p.Y), g.Max(p => p.X), g.Max(p => p.Y) };
+            double sai = 1e-6 * (h[2] - h[0] + h[3] - h[1]);
+            bool thang = g.All(p => Math.Min(p.X - h[0], h[2] - p.X) <= sai && Math.Min(p.Y - h[1], h[3] - p.Y) <= sai);
+            return thang ? h : h.Concat(g.SelectMany(p => new[] { p.X, p.Y })).ToArray();
+        }
+
+        /// Khu theo đường bao, không theo tên hay thứ tự bấm: hai đường bao khác nhau có thể cùng tên "Khu 1".
+        static HashSet<string> KL_DauKhu(List<Khu> khu)
+        {
+            return new HashSet<string>(khu.Select(k => string.Join(" ", (k.Dinh == null ? new[] { k.Tam.X, k.Tam.Y, k.R } : k.Dinh.SelectMany(p => new[] { p.X, p.Y })).Select(v => v.ToString("F3", CultureInfo.InvariantCulture)).ToArray())));
+        }
 
         /// Dấu của mọi thứ làm đổi kết quả quét ngoài bản vẽ: bảng gán, block thay, bảng layer mẫu, các ô bật tắt buộc quét lại. Quy ước, quy tắc chỉ cần tính lại nên không ở đây.
         static string KL_DauGan(TuyChonKl tc)
@@ -171,7 +190,7 @@ namespace TKPCCC
             foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay && KL_DuLieu().Tim(x.Ma) != null))
             {
                 double h = KL_DongTay(x.Ma).HaoHut;
-                if (x.HaoHut == x.HaoHutMay) x.HaoHut = h;
+                if (x.HhRieng) x.SuaHh = true; else x.HaoHut = h;
                 x.HaoHutMay = h;
             }
             string loi = KL_DuLieu().LoiRieng;
@@ -191,33 +210,50 @@ namespace TKPCCC
 
         static bool KL_GoDe(Dong x) { return x.Cach != CachKl.Tay && !(double.IsNaN(x.Chot) && double.IsNaN(x.ChotCu)); }
 
-        /// Cất số gõ đè, hao hụt riêng, ghi chú, dòng thêm tay, khu, vùng bóc vào bản vẽ đang mở. Gọi sau mỗi lần người dùng sửa; chưa sửa gì thì không đụng bản vẽ.
-        public static string KL_LuuSua()
+        /// Cất số gõ đè, hao hụt riêng, ghi chú, dòng thêm tay, khu, vùng bóc, lựa chọn vào bản vẽ đang mở. Gọi sau mỗi lần người dùng sửa, sau mỗi lần bóc lại; chưa sửa gì thì không đụng bản vẽ.
+        public static string KL_LuuSua() { return KL_Khoa(KL_Cat); }
+
+        static void KL_Cat(Document doc)
         {
-            return KL_Khoa(delegate(Document doc)
+            NhoKl n = KL_Nho(doc);
+            if (n == null) return;
+            string js = KL_VietSua(n);
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
             {
-                NhoKl n = KL_Nho(doc);
-                if (n == null) return;
-                string js = KL_VietSua(n);
-                using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                if (js == KL_DocNod(tr, doc.Database)) return;
+                DBDictionary nod = (DBDictionary)tr.GetObject(doc.Database.NamedObjectsDictionaryId, OpenMode.ForWrite);
+                if (js == "") tr.GetObject(nod.GetAt(KL_KHOA_NOD), OpenMode.ForWrite).Erase();
+                else
                 {
-                    if (js == KL_DocNod(tr, doc.Database)) return;
-                    DBDictionary nod = (DBDictionary)tr.GetObject(doc.Database.NamedObjectsDictionaryId, OpenMode.ForWrite);
-                    if (js == "") tr.GetObject(nod.GetAt(KL_KHOA_NOD), OpenMode.ForWrite).Erase();
-                    else
+                    Xrecord x;
+                    if (nod.Contains(KL_KHOA_NOD)) x = (Xrecord)tr.GetObject(nod.GetAt(KL_KHOA_NOD), OpenMode.ForWrite);
+                    else { x = new Xrecord(); nod.SetAt(KL_KHOA_NOD, x); tr.AddNewlyCreatedDBObject(x, true); }
+                    using (ResultBuffer rb = new ResultBuffer())
                     {
-                        Xrecord x;
-                        if (nod.Contains(KL_KHOA_NOD)) x = (Xrecord)tr.GetObject(nod.GetAt(KL_KHOA_NOD), OpenMode.ForWrite);
-                        else { x = new Xrecord(); nod.SetAt(KL_KHOA_NOD, x); tr.AddNewlyCreatedDBObject(x, true); }
-                        using (ResultBuffer rb = new ResultBuffer())
-                        {
-                            for (int i = 0; i < js.Length; i += 250) rb.Add(new TypedValue((int)DxfCode.Text, js.Substring(i, Math.Min(250, js.Length - i))));
-                            x.Data = rb;
-                        }
+                        for (int i = 0; i < js.Length; i += 250) rb.Add(new TypedValue((int)DxfCode.Text, js.Substring(i, Math.Min(250, js.Length - i))));
+                        x.Data = rb;
                     }
-                    tr.Commit();
                 }
-            });
+                tr.Commit();
+            }
+        }
+
+        /// Lệnh U gỡ phần đã cất mà bảng vẫn hiện số gõ; lúc gõ số cũng có khi chưa cất được vì lệnh khác đang chạy. Cất lại ngay trước khi AutoCAD ghi file.
+        static void KL_TruocLuu(object s, DatabaseIOEventArgs e)
+        {
+            Document doc = null;
+            try
+            {
+                doc = AcApp.DocumentManager.GetDocument((Database)s);
+                if (doc != null) using (doc.LockDocument()) KL_Cat(doc);
+            }
+            catch (System.Exception ex) { if (doc != null) doc.Editor.WriteMessage("\n[TKPCCC] Chưa cất được số bạn gõ ở bảng khối lượng vào bản vẽ: " + ex.Message); }
+        }
+
+        static void KL_DatPhien(Document doc, NhoKl n)
+        {
+            if (KL_Nho(doc) == null) doc.Database.BeginSave += KL_TruocLuu;
+            doc.UserData[KL_KHOA_PHIEN] = n;
         }
 
         /// Chữ đang cất trong bản vẽ, "" = chưa có.
@@ -234,10 +270,10 @@ namespace TKPCCC
         {
             Action<Dictionary<string, object>, string, double> so = (o, k, v) => { if (!double.IsNaN(v)) o[k] = v; }; // JSON không có NaN
             List<object> dong = new List<object>(), khu = new List<object>();
-            foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay || KL_GoDe(x) || x.HaoHut != x.HaoHutMay || x.GhiChu != ""))
+            foreach (Dong x in n.P.Dong.Where(x => x.Cach == CachKl.Tay || KL_GoDe(x) || x.HhRieng || x.GhiChu != ""))
             {
                 Dictionary<string, object> o = new Dictionary<string, object> { { "muc", x.Muc }, { "ma", x.Ma }, { "qc", x.QuyCach }, { "ten", x.Ten }, { "dvt", x.Dvt }, { "cach", (int)x.Cach }, { "may", x.May + x.Them }, { "hh", x.HaoHut }, { "hh_may", x.HaoHutMay }, { "ghi", x.GhiChu } };
-                so(o, "chot", x.Chot); so(o, "chot_cu", x.ChotCu); if (x.ChotCuDvt != "") o["chot_cu_dvt"] = x.ChotCuDvt;
+                so(o, "chot", x.Chot); so(o, "chot_cu", x.ChotCu); if (x.ChotCuDvt != "") o["chot_cu_dvt"] = x.ChotCuDvt; if (x.SuaHh) o["sua_hh"] = true;
                 dong.Add(o);
             }
             foreach (Khu k in n.Khu)
@@ -248,12 +284,38 @@ namespace TKPCCC
                 if (k.Dinh != null) o["p"] = k.Dinh.SelectMany(p => new[] { p.X, p.Y }).ToArray(); else o["tron"] = new[] { k.Tam.X, k.Tam.Y, k.R };
                 khu.Add(o);
             }
-            if (dong.Count + khu.Count == 0) return "";
+            Dictionary<string, object> tc = KL_VietTuyChon(n.P.TuyChon);
+            if (dong.Count + khu.Count + tc.Count == 0) return "";
             Dictionary<string, object> goi = new Dictionary<string, object> { { "dong", dong }, { "khu", khu } };
+            if (tc.Count > 0) goi["tuy_chon"] = tc;
             if (n.Khung != null) goi["khung"] = n.Khung;
             if (n.Chon != null) goi["chon"] = n.Chon.Where(id => id.IsValid && !id.IsErased).Select(id => id.Handle.ToString()).ToArray();
             // chỉ ASCII: DWG đời trước 2007 lưu chữ theo bảng mã, chữ Việt dài ra quá 255 byte một đoạn
             return Regex.Replace(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(goi), "[^ -~]", m => "\\u" + ((int)m.Value[0]).ToString("x4", CultureInfo.InvariantCulture));
+        }
+
+        /// Chỉ các lựa chọn khác mặc định.
+        static Dictionary<string, object> KL_VietTuyChon(TuyChonKl t)
+        {
+            TuyChonKl md = new TuyChonKl(); Dictionary<string, object> o = new Dictionary<string, object>();
+            if (t.MayDoan != md.MayDoan) o["may_doan"] = t.MayDoan;
+            if (t.BoBangKyHieu != md.BoBangKyHieu) o["bo_bang"] = t.BoBangKyHieu;
+            if (t.KeLayerTat != md.KeLayerTat) o["layer_tat"] = t.KeLayerTat;
+            if (t.CongThem != md.CongThem) o["cong_them"] = t.CongThem;
+            if (t.SuyRa != md.SuyRa) o["suy_ra"] = t.SuyRa;
+            if (t.OngGioM2 != md.OngGioM2) o["gio_m2"] = t.OngGioM2;
+            if (t.Tach.Count > 0) o["tach"] = t.Tach.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            if (!double.IsNaN(t.CaoTuyen)) o["cao_tuyen"] = t.CaoTuyen;
+            return o;
+        }
+
+        static TuyChonKl KL_DocTuyChon(Dictionary<string, object> o)
+        {
+            TuyChonKl t = new TuyChonKl();
+            t.MayDoan = LayCo(o, "may_doan", t.MayDoan); t.BoBangKyHieu = LayCo(o, "bo_bang", t.BoBangKyHieu); t.KeLayerTat = LayCo(o, "layer_tat", t.KeLayerTat);
+            t.CongThem = LayCo(o, "cong_them", t.CongThem); t.SuyRa = LayCo(o, "suy_ra", t.SuyRa); t.OngGioM2 = LayCo(o, "gio_m2", t.OngGioM2); t.CaoTuyen = LaySo(o, "cao_tuyen", double.NaN);
+            if (Lay(o, "tach") != null) foreach (object m in DS(o["tach"], "tach")) t.Tach.Add((string)m);
+            return t;
         }
 
         /// Phiên của bản vẽ; chưa có thì dựng từ phần đã cất trong bản vẽ (chỉ có vùng, khu, dòng người dùng sửa: phải quét mới có số). null = chưa có gì.
@@ -270,7 +332,7 @@ namespace TKPCCC
                 Dictionary<string, object> goi = (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(js);
                 foreach (Dictionary<string, object> o in DS(goi["dong"], "dong"))
                     n.P.Dong.Add(new Dong { Muc = LayChu(o, "muc", ""), Ma = LayChu(o, "ma", ""), QuyCach = LayChu(o, "qc", ""), Ten = LayChu(o, "ten", ""), Dvt = LayChu(o, "dvt", ""), Cach = (CachKl)(int)LaySo(o, "cach", 0), May = LaySo(o, "may", 0),
-                        HaoHut = LaySo(o, "hh", 0), HaoHutMay = LaySo(o, "hh_may", 0), GhiChu = LayChu(o, "ghi", ""), Chot = LaySo(o, "chot", double.NaN), ChotCu = LaySo(o, "chot_cu", double.NaN), ChotCuDvt = LayChu(o, "chot_cu_dvt", "") });
+                        HaoHut = LaySo(o, "hh", 0), HaoHutMay = LaySo(o, "hh_may", 0), SuaHh = LayCo(o, "sua_hh", false), GhiChu = LayChu(o, "ghi", ""), Chot = LaySo(o, "chot", double.NaN), ChotCu = LaySo(o, "chot_cu", double.NaN), ChotCuDvt = LayChu(o, "chot_cu_dvt", "") });
                 foreach (Dictionary<string, object> o in DS(goi["khu"], "khu"))
                 {
                     Khu k = new Khu { Ten = LayChu(o, "ten", ""), Handle = LayChu(o, "h", "") };
@@ -279,7 +341,8 @@ namespace TKPCCC
                     n.Khu.Add(k);
                     n.P.Khu.Add(new KhuKl { Ten = k.Ten, Handle = k.Handle, SoTang = (int)LaySo(o, "so_tang", 1), CaoSan = LaySo(o, "cao_san", double.NaN), CaoTuyen = LaySo(o, "cao_tuyen", double.NaN) });
                 }
-                if (Lay(goi, "khung") != null) n.Khung = DS(goi["khung"], "khung").Cast<IList>().Select(h => new[] { D(h[0]), D(h[1]), D(h[2]), D(h[3]) }).ToList();
+                if (Lay(goi, "khung") != null) n.Khung = DS(goi["khung"], "khung").Cast<IList>().Select(h => h.Cast<object>().Select(D).ToArray()).ToList();
+                if (Lay(goi, "tuy_chon") != null) n.P.TuyChon = KL_DocTuyChon((Dictionary<string, object>)goi["tuy_chon"]);
                 if (Lay(goi, "chon") != null)
                 {
                     n.Chon = new List<ObjectId>(); ObjectId id;
@@ -343,7 +406,8 @@ namespace TKPCCC
         {
             NhoKl c = KL_NhoHoacNod(doc), n = c == null ? KL_Boc(doc, null, null, new List<Khu>(), new List<KhuKl>(), new TuyChonKl(), null)
                 : KL_Boc(doc, c.Chon, c.Khung, c.Khu, c.P.Khu, c.P.TuyChon, c);
-            doc.UserData[KL_KHOA_PHIEN] = n;
+            KL_DatPhien(doc, n);
+            KL_Cat(doc);
             return n;
         }
 
@@ -431,6 +495,16 @@ namespace TKPCCC
                 return "block này được tính theo thuộc tính MA_VT, theo tên hoặc theo block mẫu, không có gán riêng để bỏ. Không muốn tính thì bấm Không đếm, muốn mã khác thì bấm Chọn mã.";
             if (loi == "") { b.Ma = ma == BoDuLieu.BO_QUA ? "" : ma ?? ""; b.DaGan = !string.IsNullOrEmpty(ma); }
             return loi;
+        }
+
+        /// PCCC_GAN vừa gán tên (hoặc tên + trạng thái): các dòng gán của chính block đó ở cửa sổ khối lượng nhận cùng mã. Trả câu báo, "" = không có dòng nào che.
+        static string KL_GanLenhGan(string ten, string loai, string ma)
+        {
+            Func<string, bool> cung = delegate(string k) { string[] p = k.Split('|'); return KL_Cung(p[0], ten) && (loai == null || p.Length > 1 && KL_Cung(p[1], loai)); };
+            List<string> khoa = KL_DuLieu().GanBlock.Keys.Where(cung).ToList();
+            if (khoa.Count == 0) return "";
+            string loi = KL_Gan(ma, v => true, "", delegate(BoDuLieu d, string m) { foreach (string k in khoa) d.GanBlock[k] = m; });
+            return loi == "" ? "Block này còn được gán ở cửa sổ Bóc khối lượng: đã đổi theo mã vừa gán." : "Block này đang gán mã khác ở cửa sổ Bóc khối lượng và số đó được dùng trước: " + loi;
         }
 
         public static string KL_GanLop(LopLa l, string ma)
@@ -563,8 +637,8 @@ namespace TKPCCC
             if (vung == "Chon")
             {
                 bool lai = cu != null && (cu.Khung != null || cu.Chon != null);
-                Point3d a, b; khung = new List<double[]>();
-                while (TT_HoiKhung(ed, khung.Count > 0 ? "Góc thứ nhất của vùng kế tiếp <xong>: " : "Góc thứ nhất của vùng bóc" + (lai ? " <vùng lần trước>" : "") + ": ", out a, out b)) khung.Add(new[] { a.X, a.Y, b.X, b.Y });
+                Point3d[] goc; khung = new List<double[]>();
+                while (TT_HoiKhung(ed, khung.Count > 0 ? "Góc thứ nhất của vùng kế tiếp <xong>: " : "Góc thứ nhất của vùng bóc" + (lai ? " <vùng lần trước>" : "") + ": ", out goc)) khung.Add(KL_KhungGoc(goc));
                 if (khung.Count == 0)
                 {
                     if (!lai) throw new System.Exception("chưa chọn vùng nào, dừng lệnh");
@@ -587,21 +661,21 @@ namespace TKPCCC
             NhoKl n = KL_Boc(doc, chon, khung, khu, khai, tc, null);
             if (cu != null)
             {
-                if (cu.P.DuAn != "") n.P.DuAn = cu.P.DuAn;
                 List<Dong> dong = cu.P.Dong, go = dong.Where(KL_GoDe).ToList();
+                n.Nhac = KL_Nho(doc) == null ? cu.Nhac : ""; // câu kê số bị bỏ của lần đổi vùng trước hết hạn khi người dùng chọn vùng lại
                 // Số gõ đè chỉ còn đúng khi bóc lại cùng vùng: bấm lại hai góc không bao giờ trùng khít, nên so các món vùng cũ và vùng mới bắt được lúc này.
-                if (go.Count > 0 && !(cu.Khu.Select(k => k.Ten).SequenceEqual(khu.Select(k => k.Ten)) && (cu.Chon == null && cu.Khung == null && chon == null && khung == null
+                if (go.Count > 0 && !(KL_DauKhu(cu.Khu).SetEquals(KL_DauKhu(khu)) && (cu.Chon == null && cu.Khung == null && chon == null && khung == null
                     || new HashSet<string>(KL_Boc(doc, cu.Chon, cu.Khung, cu.Khu, new List<KhuKl>(), tc, null).P.Mon.Select(m => m.Handle)).SetEquals(n.P.Mon.Select(m => m.Handle)))))
                 {
                     dong = dong.Select(x => x.Chep()).ToList();
                     foreach (Dong x in dong.Where(KL_GoDe)) { x.Chot = x.ChotCu = double.NaN; x.ChotCuDvt = ""; }
-                    n.CbQuet.Insert(0, "Vùng bóc khác lần trước nên bỏ các số bạn đã gõ ở cột Dùng: " + string.Join("; ", go.Select(x => KL_TenHang(x) + " = "
-                        + So(double.IsNaN(x.Chot) ? x.ChotCu : x.Chot) + " " + KL_Dvt(double.IsNaN(x.Chot) ? x.ChotCuDvt : x.Dvt)).ToArray()) + ". Dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.");
+                    n.Nhac = "Vùng bóc khác lần trước nên bỏ các số bạn đã gõ ở cột Dùng: " + string.Join("; ", go.Select(x => KL_TenHang(x) + " = "
+                        + So(double.IsNaN(x.Chot) ? x.ChotCu : x.Chot) + " " + KL_Dvt(double.IsNaN(x.Chot) ? x.ChotCuDvt : x.Dvt)).ToArray()) + ". Dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.";
                 }
-                if (cu.Nhac != "") n.CbQuet.Insert(0, cu.Nhac);
+                if (n.Nhac != "") n.CbQuet.Insert(0, n.Nhac);
                 KL_Tinh(n, dong);
             }
-            doc.UserData[KL_KHOA_PHIEN] = n;
+            KL_DatPhien(doc, n);
             KL_In(ed, n.P);
             string loi = KL_LuuSua();
             if (loi != "") ed.WriteMessage("\n[TKPCCC] Chưa cất được phần bạn gõ vào bản vẽ: " + loi);

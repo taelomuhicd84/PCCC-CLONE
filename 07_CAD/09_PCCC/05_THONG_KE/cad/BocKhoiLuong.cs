@@ -102,6 +102,8 @@ namespace TKPCCC
                 alias[khoa] = v.ma;
                 File.WriteAllText(FileAlias, new JavaScriptSerializer().Serialize(alias), Encoding.UTF8);
                 ed.WriteMessage("\nĐã gán \"" + khoa + "\" = " + v.ma + " (" + v.ten + "). Lưu ở " + FileAlias);
+                string che = KL_GanLenhGan(ten, loai, v.ma); // gán ở cửa sổ khối lượng thắng mọi thứ khác: không cập nhật thì lệnh này không có tác dụng
+                if (che != "") ed.WriteMessage("\n[TKPCCC] " + che);
             }
         }
 
@@ -191,6 +193,7 @@ namespace TKPCCC
             public List<string> TenKhu = new List<string>();
             public HashSet<string> ViTri = new HashSet<string>();
             public int Trung, NgoaiDanhMuc, QuaSau;
+            public int KhongDem; // block người dùng đặt "Không đếm" ở cửa sổ khối lượng
             public int BoHinh; // vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã: không phải tuyến
             public int SuyBien; // nét trên layer ống, dây dài 0, trùng điểm: không đo được
             public Dictionary<string, double> Kin = new Dictionary<string, double>(); // layer của người dùng -> mét nét kín nằm thẳng trong Model, đã cộng: mạch vòng, có thể lẫn khung, ký hiệu
@@ -432,7 +435,7 @@ namespace TKPCCC
                 string ma = MaKhoi(br, bc, out nk);
                 Point3d p = br.Position.TransformBy(tf);
                 if (ma == null || ma == BoDuLieu.BO_QUA) BaoMon(bc, br, tf, ma, lap, p, bc.NhanMon == null ? null : ChungLoai(br), nk);
-                if (ma == BoDuLieu.BO_QUA) return;
+                if (ma == BoDuLieu.BO_QUA) { bc.Kq.KhongDem += lap; return; }
                 if (ma != null)
                 {
                     if (lap == 1)
@@ -531,6 +534,7 @@ namespace TKPCCC
             KetQua kq = bc.Kq;
             if (kq.TheoKhu.ContainsKey(KHU_NGOAI)) kq.TenKhu.Add(KHU_NGOAI);
 
+            if (kq.KhongDem > 0) ed.WriteMessage("\nĐã bỏ " + kq.KhongDem + " block bạn đặt \"Không đếm\" ở cửa sổ Bóc khối lượng, thẻ Gán block.");
             if (kq.Tong.Count == 0) { ed.WriteMessage("\nKhông tìm thấy thiết bị/ống PCCC nào. Vẽ bằng PCCC_DAT / PCCC_ONG, hoặc gán block có sẵn bằng PCCC_GAN."); return; }
             if (db.Insunits != UnitsValue.Millimeters && db.Insunits != UnitsValue.Meters && db.Insunits != UnitsValue.Centimeters)
                 ed.WriteMessage("\nChú ý: INSUNITS không phải mm/cm/m — chiều dài ống tính theo giả định bản vẽ đơn vị mm.");

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.Colors;
@@ -278,6 +279,19 @@ namespace TKPCCC
         static bool TT_HoiKhung(Editor ed, string loiNhac, out Point3d p1, out Point3d p2)
         {
             p1 = Point3d.Origin; p2 = Point3d.Origin;
+            Point3d[] goc;
+            if (!TT_HoiKhung(ed, loiNhac, out goc)) return false;
+            bool laWorld;
+            TT_Ucs(ed, out laWorld);
+            if (!laWorld) ed.WriteMessage("\n[TKPCCC] Chú ý: UCS khác World — khung quét lấy hộp bao WCS của 4 góc; nên đặt UCS World (lệnh UCS, W) trước khi quét.");
+            p1 = new Point3d(goc.Min(g => g.X), goc.Min(g => g.Y), goc.Min(g => g.Z)); p2 = new Point3d(goc.Max(g => g.X), goc.Max(g => g.Y), goc.Max(g => g.Z));
+            return true;
+        }
+
+        /// Như trên nhưng trả bốn góc WCS theo thứ tự quanh khung, không nhắc UCS: nơi gọi tự giữ đúng ô xiên.
+        static bool TT_HoiKhung(Editor ed, string loiNhac, out Point3d[] goc)
+        {
+            goc = null;
             TT_CanModel(ed);
             PromptPointOptions o = new PromptPointOptions("\n" + loiNhac);
             o.AllowNone = true;
@@ -289,17 +303,8 @@ namespace TKPCCC
             if (r2.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
             bool laWorld;
             Matrix3d ucs = TT_Ucs(ed, out laWorld);
-            if (!laWorld) ed.WriteMessage("\n[TKPCCC] Chú ý: UCS khác World — khung quét lấy hộp bao WCS của 4 góc; nên đặt UCS World (lệnh UCS, W) trước khi quét.");
             Point3d a = r.Value, b = r2.Value;
-            Point3d[] goc = { new Point3d(a.X, a.Y, a.Z), new Point3d(b.X, a.Y, a.Z), new Point3d(b.X, b.Y, a.Z), new Point3d(a.X, b.Y, a.Z) };
-            double x0 = double.MaxValue, y0 = double.MaxValue, z0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue, z1 = double.MinValue;
-            foreach (Point3d g in goc)
-            {
-                Point3d w = g.TransformBy(ucs);
-                x0 = Math.Min(x0, w.X); y0 = Math.Min(y0, w.Y); z0 = Math.Min(z0, w.Z);
-                x1 = Math.Max(x1, w.X); y1 = Math.Max(y1, w.Y); z1 = Math.Max(z1, w.Z);
-            }
-            p1 = new Point3d(x0, y0, z0); p2 = new Point3d(x1, y1, z1);
+            goc = new[] { a, new Point3d(b.X, a.Y, a.Z), new Point3d(b.X, b.Y, a.Z), new Point3d(a.X, b.Y, a.Z) }.Select(g => g.TransformBy(ucs)).ToArray();
             return true;
         }
 
