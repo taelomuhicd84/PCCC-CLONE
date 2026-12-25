@@ -196,19 +196,20 @@ namespace TKPCCC.TinhToan
             return new PointF((float)u, (float)(day - v));
         }
 
-        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. da: khung các nhãn đã vẽ.
-        static void VeChu(Graphics g, Font f, string chu, Color mau, float x, float y, bool giua, bool tron, List<RectangleF> da, Color nen)
+        // giua: căn giữa tại (x, y); tron: vòng tròn quanh chữ. da: khung các nhãn đã vẽ. Đè nhãn đã vẽ thì bỏ, trả false.
+        internal static bool VeChu(Graphics g, Font f, string chu, Color mau, float x, float y, bool giua, bool tron, List<RectangleF> da, Color nen)
         {
-            if (!Ve0(new PointF(x, y))) return;
+            if (!Ve0(new PointF(x, y))) return false;
             SizeF c = g.MeasureString(chu, f);
             float x0 = giua ? x - c.Width / 2 : x + 3, y0 = y - c.Height / 2;
             RectangleF o = new RectangleF(x0 + 2, y0 + 2, Math.Max(1, c.Width - 4), Math.Max(1, c.Height - 4)); // chừa 2 px: MeasureString đo dư lề
-            foreach (RectangleF r0 in da) if (r0.IntersectsWith(o)) return;
+            foreach (RectangleF r0 in da) if (r0.IntersectsWith(o)) return false;
             da.Add(o);
             float r = Math.Max(c.Width, c.Height) / 2 + 1;
             using (SolidBrush b = new SolidBrush(Color.FromArgb(200, nen))) { if (tron) g.FillEllipse(b, x - r, y - r, 2 * r, 2 * r); else g.FillRectangle(b, o); } // chữ nổi trên nét ống
             using (SolidBrush b = new SolidBrush(mau)) g.DrawString(chu, f, b, x0, y0);
             if (tron) using (Pen p = new Pen(mau, 1f)) g.DrawEllipse(p, x - r, y - r, 2 * r, 2 * r);
+            return true;
         }
 
         /// PNG nền trắng của hình phẳng: rộng rong px, cao theo đúng tỉ lệ hình (không chừa khoảng trống), tối đa caoMax px.
