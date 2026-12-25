@@ -436,4 +436,5 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - 17: đèn đề xuất từng dồn vào góc, có khi hai đèn cách nhau 0,25 m, vì mọi chỗ cùng đạt thì máy lấy chỗ đứng đầu theo toạ độ. Chấm theo điểm tối nhất vẫn kẹt (đèn không với tới điểm đó thì đứng yên); chấm bằng tổng mọi điểm, điểm càng tối càng nặng, thì hết, và bớt được đèn ở một số hành lang.
 - 18: hai mặt bằng cùng tên tầng mà một khu quên vẽ loa từng ra ĐẠT; nay KHÔNG ĐẠT. 14: van xả áp tính từng tầng; tên mặt bằng có cao độ, tên khối, tum, áp mái đọc đúng tầng; quét lại không xoá hệ bù khí.
 - AutoCAD 2021 thật (16:29): cả ba quét, tính, vẽ được trên bản chép, không sập; ảnh ở `12_KET_QUA/BA_PHEP_TINH/autocad_that/`.
+- Sáu bản vẽ thật chạy lại trên bản gộp: không lỗi. Dừng 16:37 vì hạn mức 5 giờ 93 %, cả bộ thử để máy chạy nốt.
 - Bài học: phép dò ra kết quả rỗng thì kiểm nó có biên dịch được không trước khi kết luận (một lần dò sai tên biến suýt làm giữ lại đoạn mã thừa).
