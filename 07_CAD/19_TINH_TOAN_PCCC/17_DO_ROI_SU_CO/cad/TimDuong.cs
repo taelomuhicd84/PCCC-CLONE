@@ -160,6 +160,19 @@ namespace TKPCCC.TinhToan.DoRoi
             return kq.Where(p => Trong(vong, p) && ToiRanh(vong, p, out gan) >= v - 1e-6).ToList();
         }
 
+        /// Điểm p thuộc dải của một nhánh; ô vuông ở góc chữ L nằm ngoài cả hai nhánh nhưng trong phần kéo dài của cả hai, cũng là thuộc.
+        public static bool TrongNhanh(List<NhanhTim> tim, double[] p)
+        {
+            int keo = 0;
+            foreach (NhanhTim t in tim)
+            {
+                double ux = (t.X1 - t.X0) / t.Dai, uy = (t.Y1 - t.Y0) / t.Dai, l = (p[0] - t.X0) * ux + (p[1] - t.Y0) * uy, ra = Math.Max(-l, l - t.Dai), nua = t.Rong / 2 + 0.01;
+                if (Math.Abs((p[1] - t.Y0) * ux - (p[0] - t.X0) * uy) > nua || ra > nua) continue;
+                if (ra <= 0.01 || ++keo > 1) return true;
+            }
+            return false;
+        }
+
         static double[] Diem(Nhanh n, double s) { return new double[] { s * n.U[0] - n.V * n.U[1], s * n.U[1] + n.V * n.U[0] }; }
 
         public static bool Trong(List<List<double[]>> vong, double[] p)

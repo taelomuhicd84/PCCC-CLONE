@@ -12,14 +12,18 @@ namespace TKPCCC.TinhToan.DoRoi
         public double X, Y;
         public double Can;                       // lux phải đạt ở chính điểm này; 0 = không đòi
         public bool Tim;                         // nằm trên tim đường: vào số trung bình
+        public int Dai;                          // số thứ tự dải của đường rộng, từ 1; 0 = đường không phải chia dải. Mỗi dải một số trung bình riêng
         public bool Deu;                         // vào tỉ số lớn nhất / nhỏ nhất
         public bool Mep;                         // thêm ở đường viền lõi để bắt chỗ thấp nhất: không vào trung bình vùng lõi
+        public bool Phinh;                       // phần đường thoát nạn phình ra ngoài mọi nhánh của tim (sảnh bên, đoạn rẽ ngắn): xét như khoảng trống
     }
 
     /// Kết quả xét. Các số đã làm tròn về phía bất lợi, là số đem in và đem so.
     public class KqXet
     {
-        public double Tb = double.NaN;           // trung bình dọc tim
+        public double Tb = double.NaN;           // trung bình dọc tim; đường chia nhiều dải: của dải thấp nhất
+        public double[] TbDai;                   // trung bình từng dải (chỉ số = DiemXet.Dai), chưa làm tròn; NaN = dải không có điểm
+        public int DaiXau;                       // dải có trung bình Tb
         public double Min = double.NaN;          // nhỏ nhất trong các điểm có đòi độ rọi
         public double TySo = double.NaN;         // lớn nhất / nhỏ nhất; +vô cực = có chỗ 0 lux; NaN = không xét, hoặc cả phòng tối (0/0)
         public double EMax = double.NaN, EMin = double.NaN; // hai số của tỉ số, chưa làm tròn
@@ -40,24 +44,30 @@ namespace TKPCCC.TinhToan.DoRoi
     {
         public List<DiemXet> Diem = new List<DiemXet>();
         public double CanTb = double.NaN;        // trung bình dọc tim phải ≥ (NaN = không xét)
+        public int SoDai = 1;                    // số giá trị của DiemXet.Dai
         public double TySoMax = double.NaN;      // lớn nhất / nhỏ nhất phải ≤ (NaN = không xét)
         public bool PhaiCoDen;                   // phòng bắt buộc có đèn mà chưa có cái nào: đề xuất ít nhất một
 
         /// e: độ rọi ở từng điểm của Diem.
         public KqXet Xet(double[] e)
         {
-            KqXet k = new KqXet(); double tong = 0, xau = double.MaxValue;
+            KqXet k = new KqXet(); double xau = double.MaxValue; double[] tong = new double[SoDai]; int[] dem = new int[SoDai];
             for (int i = 0; i < e.Length; i++)
             {
                 DiemXet d = Diem[i];
-                if (d.Tim) { tong += e[i]; k.SoTim++; }
+                if (d.Tim) { tong[d.Dai] += e[i]; dem[d.Dai]++; k.SoTim++; }
                 if (d.Deu) { k.EMax = double.IsNaN(k.EMax) ? e[i] : Math.Max(k.EMax, e[i]); k.EMin = double.IsNaN(k.EMin) ? e[i] : Math.Min(k.EMin, e[i]); }
                 if (!(d.Can > 0)) continue;
                 if (e[i] / d.Can < xau) { xau = e[i] / d.Can; k.IMin = i; k.Min = TinhDoRoi.Xuong(e[i], 2); }
                 if (TinhDoRoi.Xuong(e[i], 2) < d.Can - 1e-9) k.SoThieu++;
             }
             k.DatMin = k.SoThieu == 0;
-            if (k.SoTim > 0) { k.Tb = TinhDoRoi.Xuong(tong / k.SoTim, 2); k.DatTb = double.IsNaN(CanTb) || k.Tb >= CanTb - 1e-9; }
+            k.TbDai = tong.Select((t, i) => dem[i] > 0 ? t / dem[i] : double.NaN).ToArray();
+            if (k.SoTim > 0)
+            {
+                k.DaiXau = Array.IndexOf(k.TbDai, k.TbDai.Where(t => !double.IsNaN(t)).Min());
+                k.Tb = TinhDoRoi.Xuong(k.TbDai[k.DaiXau], 2); k.DatTb = double.IsNaN(CanTb) || k.Tb >= CanTb - 1e-9;
+            }
             if (k.EMax > 0 && !double.IsNaN(TySoMax)) { k.TySo = k.EMin > 0 ? TinhDoRoi.Len(k.EMax / k.EMin, 1) : double.PositiveInfinity; k.DatTySo = k.TySo <= TySoMax + 1e-9; }
             return k;
         }
@@ -175,16 +185,17 @@ namespace TKPCCC.TinhToan.DoRoi
         /// Tổng phần thiếu ở các điểm xet khi có nền e và thêm đèn g; 0 = đủ mọi ngưỡng. Đã vượt tran thì thôi cộng tiếp.
         static double Thieu(BaiDen b, List<int> xet, double[] e, double[] g, double tran)
         {
-            double max = 0, thieu = 0, tong = 0; int tim = 0;
+            double max = 0, thieu = 0; double[] tong = new double[b.SoDai]; int[] tim = new int[b.SoDai];
             for (int j = 0; j < xet.Count; j++) if (b.Diem[xet[j]].Deu) max = Math.Max(max, e[j] + g[j]);
             double deu = double.IsNaN(b.TySoMax) ? 0 : max / b.TySoMax;
             for (int j = 0; j < xet.Count && thieu < tran; j++)
             {
                 DiemXet d = b.Diem[xet[j]]; double x = e[j] + g[j];
                 thieu += Math.Max(0, Math.Max(d.Can, d.Deu ? deu : 0) - x);
-                if (d.Tim) { tong += x; tim++; }
+                if (d.Tim) { tong[d.Dai] += x; tim[d.Dai]++; }
             }
-            return thieu >= tran ? thieu : thieu + (tim > 0 && !double.IsNaN(b.CanTb) ? Math.Max(0, tim * b.CanTb - tong) : 0);
+            if (thieu < tran && !double.IsNaN(b.CanTb)) for (int d = 0; d < tim.Length; d++) thieu += Math.Max(0, tim[d] * b.CanTb - tong[d]);
+            return thieu;
         }
 
         static double[] Cong(double[] e0, IEnumerable<int> ds, Dictionary<int, double[]> du)
@@ -200,14 +211,14 @@ namespace TKPCCC.TinhToan.DoRoi
         /// Phần thiếu được bù khi thêm đèn có độ rọi g tại các điểm xet.
         static double Loi(BaiDen b, KqXet k, double[] e, List<int> xet, double[] g)
         {
-            double loi = 0, them = 0, tong = 0, tim = 0;
+            double loi = 0, tong = 0; double[] them = new double[b.SoDai]; int[] tim = new int[b.SoDai];
             for (int j = 0; j < xet.Count; j++)
             {
                 int i = xet[j]; double can = Can(b, k, i);
                 loi += Math.Max(0, Math.Min(can, e[i] + g[j]) - e[i]); tong += g[j];
-                if (b.Diem[i].Tim) { tim++; them += g[j]; }
+                if (b.Diem[i].Tim) { tim[b.Diem[i].Dai]++; them[b.Diem[i].Dai] += g[j]; }
             }
-            if (!k.DatTb && tim > 0) loi += Math.Min(them, tim * (b.CanTb + 0.01 - k.Tb));
+            if (!k.DatTb) for (int d = 0; d < tim.Length; d++) if (tim[d] > 0) loi += Math.Min(them[d], tim[d] * Math.Max(0, b.CanTb + 0.01 - TinhDoRoi.Xuong(k.TbDai[d], 2)));
             return k.Dat ? tong : loi;           // đã đạt mà vẫn vào đây: phòng bắt buộc có đèn, lấy chỗ sáng nhất
         }
 

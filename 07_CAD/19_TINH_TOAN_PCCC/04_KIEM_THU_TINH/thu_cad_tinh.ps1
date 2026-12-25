@@ -901,10 +901,30 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $dx.Count -eq 1 -and $ve.Count -eq 2
   $n = [int](Truong $ve[0] 'den')
   Kiem ($n -eq (@($b.phong | ForEach-Object { $_.them }) | Measure-Object -Sum).Sum -and $ve[0] -match 'ban_do=2 .* xoa_den=0 bang=2$' -and $kd[1] -match "den=$(2 + $n) dau=$n bang=2 .* cg=64000,") "DR ve: 2 ban do, 2 bang, moi den de xuat mot block, chu giai nam ngoai mat bang" "$($ve[0]) / $($kd[1])"
   Kiem ($ve[1] -match "den=$n xoa_den=$n bang=2$" -and $kd[2] -eq $kd[1]) "DR ve lai: thay ban cu, khong chong den" "$($ve[1]) / $($kd[2]) / $($kd[1])"
-  Kiem ($q[1] -match "phong=6 den=$(2 + $n) " -and $kd[3] -match "den=$(2 + $n) " -and -not (Compare-Object @($b.phong | ForEach-Object { "$($_.ten) $($_.e_min) $($_.muc)" }) @($c.phong | ForEach-Object { "$($_.ten) $($_.e_min) $($_.muc)" }))) "DR quet lai (Enter = cua so cu): den da ve thanh den cua ban ve, do roi y nguyen" "$($q[1]) / $($dx[0]) / $($k[1])"
+  Kiem ($q[1] -match "phong=6 den=$(2 + $n) " -and $kd[3] -match "den=$(2 + $n) " -and @($c.phong | Where-Object { $m = $_; -not @($b.phong | Where-Object { $_.ten -eq $m.ten -and $_.muc -eq $m.muc -and $m.e_min -ge $_.e_min -and $m.e_min -le $_.e_min + 0.1 }) }).Count -eq 0) "DR quet lai (Enter = cua so cu): den da ve thanh den cua ban ve, cung ket luan; chi sang them chut it nho den phong ben qua o trong" "$($q[1]) / $($dx[0]) / $($k[1])"
   $f = $ht[0].Substring($ht[0].IndexOf('HTML ') + 5).Trim(); $w = $(if (Test-Path $f) { Get-Content -Raw -Encoding UTF8 $f } else { '' })
   Kiem ($w -match 'data:image/png;base64,' -and $w -match 'id="so-do"') "DR thuyet minh co ban do mau" $f
+  Kiem (($w -replace '\s+', ' ') -match 'DEN KHAN CAP.{0,200}DEN_SUCO') "DR thuyet minh ghi ca block giong den chua tinh" $f
 } else { Kiem $false "DR" "DOROI $($q.Count), KQ $($k.Count), DX $($dx.Count), VE $($ve.Count), KIEMDR $($kd.Count), HTML $($ht.Count) (mong 2, 2, 1, 2, 4, 2)" }
+# dr2: ve lai khi nguoi dung da sua den, doi bang; quet it tang hon; nha thu hai cung ten TANG 1
+'{ "dr_den_DEN_SUCO_phi": "100", "dr_den_DEN_SUCO_beta": "120" }' | Set-Content -Encoding ascii "$T\cai_dat_dr2.json"
+$env:TKPCCC_CAI_DAT = "$T\cai_dat_dr2.json"
+$v = @('PCCC_TT_DOROI_VE', '', 'THU_TT_DUNG', 'KIEMDR')
+$d40 = Chay 'dr2' (@('OSMODE', '0', 'THU_TT_DUNG', 'DR2', '_.ZOOM', '_E', 'PCCC_TT_DOROI', '-2000,-5000', '62000,12000') + $v +
+  @('THU_TT_DUNG', 'DRSUA') + $v + @('THU_TT_DUNG', 'DRBANG', 'PCCC_TT_DOROI', '') + $v + @('PCCC_TT_DOROI', '-2000,-5000', '30000,12000') + $v +
+  @('PCCC_TT_DOROI', '98000,-5000', '122000,12000') + $v + @('PCCC_TT_DOROI', '-2000,-5000', '122000,12000') + $v) 'ch.a v. g.'
+$env:TKPCCC_CAI_DAT = $null
+$kd = DongThu $d40 'KIEMDR'; $dv = DongThu $d40 'DRVE'
+if ($dv.Count -eq 6 -and $kd.Count -eq 6) {
+  $so = { param($s) [int](Truong $s 'den') }
+  Kiem ((& $so $kd[1]) -eq (& $so $kd[0]) + 1 -and $dv[1] -eq $dv[0]) "DR2 den de xuat da doi, da chep: khong ve gi, giu den cua nguoi dung" "$($kd[0]) / $($kd[1])"
+  $b0 = @((Truong $dv[0] 'bang') -split ',' | ForEach-Object { $c = $_ -split ';'; "$($c[0]);$([int]$c[1] + 30000)" })
+  Kiem ((Truong $dv[2] 'so_bang') -eq '2' -and ((Truong $dv[2] 'bang') -split ',')[0] -eq $b0[0] -and (Truong $dv[2] 'cg') -eq (Truong $dv[0] 'cg')) "DR2 bang da doi: ve lai + Enter van o cho moi" "$($dv[0]) / $($dv[2])"
+  Kiem ((Truong $dv[3] 'so_bang') -eq '2' -and (Truong $dv[3] 'so_nen') -eq '2') "DR2 quet lai rieng T1: bang cu co T1 bi thay, khong con hai ket qua" "$($dv[2]) / $($dv[3])"
+  Kiem ((Truong $dv[4] 'so_bang') -eq '3' -and (Truong $dv[4] 'nen') -match '^0,' -and (Truong $dv[4] 'nen') -match ',100(,|$)') "DR2 nha B cung ten T1: ban do va bang nha A con" "$($dv[3]) / $($dv[4])"
+  Kiem ((Truong $dv[5] 'so_bang') -eq '2' -and (Truong $dv[5] 'so_nen') -eq '3') "DR2 hai T1 trong mot cua so: moi nha mot ban do, bang gop thay bang le" "$($dv[4]) / $($dv[5])"
+  Kiem (@(DongThu $d40 'DRLUUY' | Where-Object { $_ -match 'DEN KHAN CAP", layer "0", n.m trong block "CUM B".*INSERT' }).Count -ge 1) "DR2 den nam trong block khac: noi block nao, cach gan ma"
+} else { Kiem $false "DR2" "DRVE $($dv.Count), KIEMDR $($kd.Count) (mong 6, 6)" }
 }
 # ===== at: phep tinh 18, quet - de xuat - ve - ve lai - quet lai (ThuCadTinh.cs CaAt): phong hop A 10 x 6 m co chuong, kho B 8 x 6 m co loa am tran, cua dong giua hai phong =====
 if (Can 'at') {

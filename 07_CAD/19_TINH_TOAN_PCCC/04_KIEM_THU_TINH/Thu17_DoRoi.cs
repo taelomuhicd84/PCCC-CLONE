@@ -15,7 +15,7 @@ public class Thu17_DoRoi
     {
         k.NguyenVan("DR-JSON", DocJson.Doc(TimDuLieu.FileDuLieu(PhienDoRoi.DU_LIEU)), 18);
         k.CoMien("DR-O", PhienDoRoi.TaoMacDinh());
-        Quang(k); Tim(k); Loai(k); HanhLang(k); TrongPhong(k); Bien(k); LoiDi(k); Loa(k); Them(k); ThuTu(k); QuetLai(k); ONhap(k); TriThuc(k);
+        Quang(k); Tim(k); Loai(k); HanhLang(k); RongHon(k); TrongPhong(k); Bien(k); LoiDi(k); Loa(k); Them(k); ThuTu(k); QuetLai(k); ONhap(k); Soat(k); TriThuc(k);
     }
 
     // ----- dựng số liệu -----
@@ -53,6 +53,8 @@ public class Thu17_DoRoi
     }
     static int dem;
     static void Dat(string ma, string v) { ThamSo t = PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), ma); t.GiaTri = v; t.Nguon = NguonSo.Nhap; }
+    /// Cách xét đường rộng hơn 2 m: 0 = chia dải, 1 = như khoảng trống.
+    static void Cach(int i) { ThamSo t = PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), "DR_RONG_HON"); if (t != null) { t.GiaTri = t.LuaChon[i]; t.Nguon = NguonSo.Nhap; } }
     static PhepKiem Kiem(KqDoRoi q, string duoi) { return q.So.Kiem.Find(p => p.Ten.Contains(duoi)); }
     static string Muc(KqDoRoi q, string duoi) { PhepKiem p = Kiem(q, duoi); return p == null ? "(không có)" : p.Muc.ToString(); }
 
@@ -136,6 +138,9 @@ public class Thu17_DoRoi
         double i0 = 100 / Math.PI, xa = 6.25 + 4.99 * 4.99 + 0.375 * 0.375; // đầu hành lang lùi 1 cm: cách 4,99 m, mép dải 0,375 m
         k.So("DR-H mép dải giữa ở cuối hành lang", r.E[r.Xet.IMin], i0 * 6.25 / (xa * xa), TOL);
         k.Dung("DR-H in và so 0,20 lux ⇒ dải giữa KHÔNG ĐẠT, trung bình 1,91 ĐẠT", r.Xet.Min == 0.2 && r.Xet.Tb == 1.91 && Muc(q, "dải giữa rộng 0,75 m") == "KhongDat" && Muc(q, "trung bình dọc tim") == "Dat", r.Xet.Min + " " + r.Xet.Tb);
+        // đầu tim (4,99 m): 31,831·6,25/(6,25 + 24,9001)² = 198,944/970,329 = 0,2050
+        k.Chu("DR-H in thêm trị nhỏ nhất dọc tim (hình A.2)", Kiem(q, "trung bình dọc tim").GiaTri, "1,91 lux; nhỏ nhất dọc tim 0,2 lux");
+        k.Dung("DR-H nhỏ nhất dọc tim dưới 1 lux: vẫn kết luận theo trung bình, ghi rõ hình A.2", Kiem(q, "trung bình dọc tim").GhiChu.Contains("hình A.2") && Kiem(q, "trung bình dọc tim").GhiChu.Contains("bản chép"), Kiem(q, "trung bình dọc tim").GhiChu);
         double max = i0 * 6.25 / Math.Pow(6.25 + 0.125 * 0.125, 2), min = i0 * 6.25 / Math.Pow(6.25 + 4.99 * 4.99, 2);
         k.So("DR-H lớn nhất / nhỏ nhất dọc tim, làm tròn lên", r.Xet.TySo, Math.Ceiling(max / min * 10) / 10, TOL);
         k.Dung("DR-H kết luận chung KHÔNG ĐẠT, bảng tô đúng mức", q.So.KetLuan() == MucDat.KhongDat && r.Muc == MucDat.KhongDat && q.So.Bang[0].MucHang[0] == MucDat.KhongDat);
@@ -152,16 +157,41 @@ public class Thu17_DoRoi
         p = P("HÀNH LANG", Hcn(0, 0, 10, 1.5)); Moi(p); q = PhienDoRoi.Tinh();
         k.Dung("DR-H không đèn: KHÔNG ĐẠT, 0/0 không xét tỉ số, không ra vô cực trong JSON", Muc(q, "có đèn sự cố") == "KhongDat" && Muc(q, "trung bình dọc tim") == "KhongDat" && Kiem(q, "lớn nhất / nhỏ nhất") == null && !PhienDoRoi.KqJson(q).Contains("Infinity"), PhienDoRoi.KqJson(q));
 
-        p = P("HÀNH LANG", Hcn(0, 0, 10, 3)); Moi(p); q = PhienDoRoi.Tinh();
-        k.Dung("DR-H rộng 3 m: 5.1.2 chỉ CẢNH BÁO, nêu chưa có nguyên văn, kể cả khi đủ sáng", Muc(q, "trung bình dọc tim") == "CanhBao" && Muc(q, "dải giữa") == "CanhBao" && Kiem(q, "dải giữa").GhiChu.Contains("CHƯA CÓ NGUYÊN VĂN"));
-        PhienDoRoi.Den[0].Phi = "9000"; q = PhienDoRoi.Tinh(); PhienDoRoi.Phong[0].Den.Add(T(5, 1.5)); q = PhienDoRoi.Tinh();
-        k.Dung("DR-H rộng 3 m, đủ sáng: vẫn CẢNH BÁO, không nói đạt", q.Phong[0].Xet.DatTb && q.Phong[0].Xet.DatMin && Muc(q, "trung bình dọc tim") == "CanhBao" && Muc(q, "dải giữa") == "CanhBao");
-        PhienDoRoi.Phong[0].Den.Clear(); PhienDoRoi.Den[0].Phi = "100";
-        PhienDoRoi.Phong[0].RongTay = "2"; q = PhienDoRoi.Tinh();
+        p = P("HÀNH LANG", Hcn(0, 0, 10, 3)); Moi(p); PhienDoRoi.Phong[0].RongTay = "2"; q = PhienDoRoi.Tinh();
         k.Dung("DR-H gõ bề rộng 2 m: áp 5.1.2, dải giữa 1 m, ghi rõ sửa tay", Muc(q, "dải giữa rộng 1 m") == "KhongDat" && q.So.GhiChu.Exists(g => g.Contains("bề rộng sửa tay 2 m") && g.Contains("rộng 3 m")));
 
         p = P("HÀNH LANG", Hcn(0, 0, 10, 1.5)); p.Den.Add(T(5, 0.75)); p.Thay = (ax, ay, bx, by) => (ax < 7) == (bx < 7); Moi(p); q = PhienDoRoi.Tinh();
         k.Dung("DR-H vách chắn ở x = 7: phía sau 0 lux", q.Phong[0].Xet.Min == 0 && q.Phong[0].XauNhat()[0] > 7 && Math.Abs(PhienDoRoi.HamDoRoi(p)(5, 0.75) - i0 / 6.25) < 1e-9 && PhienDoRoi.HamDoRoi(p)(8, 0.75) == 0);
+    }
+
+    /// Đường 10 × 3 m chia hai dải 1,5 m, tim dải lệch trục 0,75 m, dải giữa của mỗi dải rộng 0,75 m (mép ngoài lệch 1,125 m). Đèn (5; 1,5) cao 2,5 m, Φ = 100 lm, I0 = 31,831 cd.
+    /// Trung bình trên tim một dải, a² = 6,25 + 0,75² = 6,8125: 0,2·I0·6,25·[5/(2·a²·(a² + 25)) + atan(5/a)/(2·a³)] = 1,67818. Mép ngoài ở đầu đường: 198,944/(6,25 + 4,99² + 1,125²)² = 0,18933.
+    static void RongHon(ThuKiem k)
+    {
+        PhongDr p = P("HÀNH LANG", Hcn(0, 0, 10, 3)); p.Den.Add(T(5, 1.5)); Moi(p); KqDoRoi q = PhienDoRoi.Tinh(); KqXet x = q.Phong[0].Xet;
+        k.Dung("DR-R rộng 3 m, chia 2 dải: trung bình 1,67 ĐẠT, mép dải 0,18 KHÔNG ĐẠT, tỉ số 4,26704/0,19782 = 21,6", x.Tb == 1.67 && x.Min == 0.18 && x.TySo == 21.6 && Muc(q, "trung bình dọc tim") == "Dat" && Muc(q, "dải giữa") == "KhongDat", x.Tb + " " + x.Min + " " + x.TySo + " " + Muc(q, "trung bình dọc tim") + " " + Muc(q, "dải giữa"));
+        k.Dung("DR-R in rõ đã chia dải, căn cứ theo bản chép, có trong bảng kết quả", Kiem(q, "dải giữa").GhiChu.Contains("2 dải rộng 1,5 m") && Kiem(q, "dải giữa").GhiChu.Contains("chưa đối chiếu bản chính thức") && q.So.Bang[0].Hang[0][2] == "3 (2 dải)", Kiem(q, "dải giữa").GhiChu + " / " + q.So.Bang[0].Hang[0][2]);
+        PhienDoRoi.Den[0].Phi = "300"; q = PhienDoRoi.Tinh(); // gấp ba: mép dải 0,568 lux
+        k.Dung("DR-R 300 lm: đủ cả ba điều, nói ĐẠT chứ không bỏ lửng", q.Phong[0].Xet.Min == 0.56 && Muc(q, "trung bình dọc tim") == "Dat" && Muc(q, "dải giữa") == "Dat" && Muc(q, "lớn nhất / nhỏ nhất") == "Dat", q.Phong[0].Xet.Min + " " + Muc(q, "dải giữa"));
+        // 200 lm: mép dải 0,37866 lux (chia dải KHÔNG ĐẠT); góc lõi (0,5; 0,5) cách đèn (4,5; 1): 397,887/(6,25 + 21,25)² = 0,52613 (khoảng trống ĐẠT)
+        PhienDoRoi.Den[0].Phi = "200"; q = PhienDoRoi.Tinh(); k.Dung("DR-R 200 lm, chia dải: 0,37 lux KHÔNG ĐẠT", q.Phong[0].Xet.Min == 0.37 && Muc(q, "dải giữa") == "KhongDat", q.Phong[0].Xet.Min.ToString());
+        Cach(1); q = PhienDoRoi.Tinh(); PhepKiem m = Kiem(q, "mọi điểm vùng lõi");
+        k.Dung("DR-R 200 lm, chọn cách khoảng trống: 0,52 lux ĐẠT, không đòi 1 lux dọc tim, in rõ cách đã dùng", m != null && q.Phong[0].Xet.Min == 0.52 && m.Muc == MucDat.Dat && Kiem(q, "trung bình dọc tim") == null && m.GhiChu.Contains("như khoảng trống") && m.GhiChu.Contains("chưa đối chiếu bản chính thức") && q.So.Bang[0].Hang[0][2] == "3 (như khoảng trống)", m == null ? "không có" : q.Phong[0].Xet.Min + " " + m.Muc + " " + m.GhiChu);
+        k.Chu("DR-R cách khoảng trống: căn cứ điểm thấp nhất là 5.1.3", q.So.Buoc.Find(b => b.Ten.Contains("điểm thấp nhất")).CanCu.Contains("5.1.3") ? "" : "sai điều", "");
+        PhienDoRoi.Den[0].Phi = "100"; q = PhienDoRoi.Tinh(); k.Chu("DR-R 100 lm, cách khoảng trống: 0,26 lux KHÔNG ĐẠT", Muc(q, "mọi điểm vùng lõi"), "KhongDat");
+
+        // Đèn lệch hẳn về một bên (y = 0,75), 70 lm: dải gần 1,3433 lux, dải xa (cách 1,5 m) 0,8306 lux, gộp chung 1,087 lux
+        p = P("HÀNH LANG", Hcn(0, 0, 10, 3)); p.Den.Add(T(5, 0.75)); Moi(p); PhienDoRoi.Den[0].Phi = "70"; q = PhienDoRoi.Tinh();
+        k.Dung("DR-R mỗi dải là một đường: dải tối 0,83 lux KHÔNG ĐẠT dù gộp chung trên 1 lux", q.Phong[0].Xet.Tb == 0.83 && Muc(q, "trung bình dọc tim") == "KhongDat", q.Phong[0].Xet.Tb.ToString());
+        PhongDr r = P("HÀNH LANG", Hcn(0, 0, 10, 4.5)); Moi(r); q = PhienDoRoi.Tinh(); k.Dung("DR-R rộng 4,5 m, không đèn: 3 dải 1,5 m, KHÔNG ĐẠT", Muc(q, "trung bình dọc tim") == "KhongDat" && Kiem(q, "dải giữa").GhiChu.Contains("3 dải rộng 1,5 m"), Kiem(q, "dải giữa").GhiChu);
+
+        // Chữ L: nhánh đứng rộng 3 m, nhánh ngang rộng 1,6 m. Nhánh 1,6 m bắt buộc theo 5.1.2 nên không được xét cả đường như khoảng trống
+        r = P("HÀNH LANG", new List<double[]> { D(0, 0), D(12, 0), D(12, 1.6), D(3, 1.6), D(3, 9), D(0, 9) }); Moi(r); Cach(1); q = PhienDoRoi.Tinh();
+        k.Dung("DR-R có nhánh 1,6 m: chọn khoảng trống vẫn chia dải, có nói", Kiem(q, "trung bình dọc tim") != null && Kiem(q, "trung bình dọc tim").GhiChu.Contains("có nhánh rộng không quá 2 m"), In(r.Tim));
+        PhienDoRoi.Phong[0].RongTay = "3"; q = PhienDoRoi.Tinh(); k.Dung("DR-R gõ 3 m cho cả đường: nhánh 1,6 m vẫn được chấm điểm", Kiem(q, "trung bình dọc tim") != null && q.Phong[0].Bai.Diem.Exists(d => d.Tim && d.X > 10));
+
+        p = P("HÀNH LANG", Hcn(0, 0, 20, 3)); Moi(p); PhienDoRoi.DeXuat(); q = PhienDoRoi.Tinh();
+        k.Dung("DR-R đề xuất cho đường 20 × 3 m: đạt, không quá 5 đèn", p.DeXuatLoi == "" && q.Phong[0].Muc == MucDat.Dat && p.DeXuat.Count > 0 && p.DeXuat.Count <= 5, Vt(p) + " " + p.DeXuatLoi + " " + q.Phong[0].Muc);
     }
 
     static void TrongPhong(ThuKiem k)
@@ -171,14 +201,17 @@ public class Thu17_DoRoi
         double i0 = 100 / Math.PI, xa = 6.25 + 2 * 3.5 * 3.5; // góc lõi (0,5; 0,5), lưới chỉ tới (0,75; 0,75)
         k.Dung("DR-P lõi 196 điểm lưới, thêm điểm đường viền", r.Bai.Diem.Count(d => !d.Mep) == 196 && r.E.Length > 196, r.E.Length.ToString());
         k.So("DR-P góc lõi cách đèn 3,5 × 3,5", r.E[r.Xet.IMin], i0 * 6.25 / (xa * xa), TOL);
-        k.Dung("DR-P góc lõi 0,21 lux, trung bình vẫn trên 0,5: trung bình ĐẠT, mọi điểm chỉ CẢNH BÁO", r.Xet.Min == 0.21 && Muc(q, "trung bình vùng lõi") == "Dat" && Muc(q, "mọi điểm vùng lõi") == "CanhBao", r.Xet.Min + " " + r.TbLoi);
+        PhepKiem md = Kiem(q, "mọi điểm vùng lõi");
+        k.Dung("DR-P góc lõi 198,944/30,75² = 0,2104 lux, trung bình vẫn trên 0,5: so trị nhỏ nhất ⇒ KHÔNG ĐẠT", r.Xet.Min == 0.21 && r.TbLoi > 0.5 && md.Muc == MucDat.KhongDat && Kiem(q, "trung bình vùng lõi") == null, r.Xet.Min + " " + r.TbLoi + " " + md.Muc);
+        k.Dung("DR-P căn cứ nói rõ 5.1.3 nhắc cả trung bình lẫn mọi điểm, hình A.3 theo bản chép", md.CanCu.Contains("hình A.3") && md.CanCu.Contains("\"trung bình\" lẫn \"mọi điểm\"") && md.CanCu.Contains("chưa đối chiếu bản chính thức"), md.CanCu);
+        PhienDoRoi.Den[0].Phi = "300"; q = PhienDoRoi.Tinh(); k.Dung("DR-P 300 lm: góc lõi 0,6312 lux, tỉ số 23,3 ⇒ phòng ĐẠT", q.Phong[0].Xet.Min == 0.63 && q.Phong[0].Muc == MucDat.Dat, q.Phong[0].Xet.Min + " " + q.Phong[0].Xet.TySo);
         p = P("GARA", Hcn(0, 0, 8, 8), 0.5); Moi(p); q = PhienDoRoi.Tinh();
-        k.Dung("DR-P không đèn: trung bình lõi 0 ⇒ KHÔNG ĐẠT", Muc(q, "trung bình vùng lõi") == "KhongDat");
+        k.Dung("DR-P không đèn: 0 lux ⇒ KHÔNG ĐẠT", Muc(q, "mọi điểm vùng lõi") == "KhongDat");
         p = P("SẢNH", Hcn(0, 0, 6, 0.9), 0.1); p.Den.Add(T(3, 0.45)); Moi(p); q = PhienDoRoi.Tinh();
-        k.Dung("DR-P phòng rộng 0,9 m: bỏ viền thì hết điểm ⇒ xét cả phòng, có báo, không nói đạt", q.Phong[0].E.Length == p.Luoi.Count && Muc(q, "trung bình vùng lõi") == "CanhBao" && q.Phong[0].TbLoi > 0.5 && Kiem(q, "trung bình vùng lõi").GhiChu.Contains("không còn điểm nào"));
+        k.Dung("DR-P phòng rộng 0,9 m: bỏ viền thì hết điểm ⇒ xét cả phòng, có báo, không nói đạt", q.Phong[0].E.Length == p.Luoi.Count && Muc(q, "mọi điểm vùng lõi") == "CanhBao" && q.Phong[0].TbLoi > 0.5 && Kiem(q, "mọi điểm vùng lõi").GhiChu.Contains("không còn điểm nào"));
         // Hành lang cong, không có đoạn ranh nào song song: không dựng được tim ⇒ không được nói đạt theo mức 0,5 lux của khoảng trống
         p = P("HÀNH LANG", Enumerable.Range(0, 24).Select(i => D(3 * Math.Cos(i * Math.PI / 12), 3 * Math.Sin(i * Math.PI / 12))).ToList()); p.Den.Add(T(0, 0)); Moi(p); PhienDoRoi.Phong[0].Tim.Clear(); PhienDoRoi.Den[0].Phi = "900"; q = PhienDoRoi.Tinh();
-        k.Dung("DR-P đường thoát nạn không dựng được tim: đủ 0,5 lux vẫn CẢNH BÁO", q.Phong[0].Xet.DatMin && Muc(q, "trung bình vùng lõi") == "CanhBao" && Kiem(q, "trung bình vùng lõi").GhiChu.Contains("5.1.2"));
+        k.Dung("DR-P đường thoát nạn không dựng được tim: đủ 0,5 lux vẫn CẢNH BÁO", q.Phong[0].Xet.DatMin && Muc(q, "mọi điểm vùng lõi") == "CanhBao" && Kiem(q, "mọi điểm vùng lõi").GhiChu.Contains("5.1.2"));
         // Cột 0,4 × 0,4 ở giữa hành lang, trên tim: điểm trong thân cột không phải mặt sàn, không được tính là chỗ 0 lux
         p = P("HÀNH LANG", Hcn(0, 0, 10, 2)); Func<double, double, bool> cot = (x, y) => Math.Abs(x - 5) < 0.2 && Math.Abs(y - 1) < 0.2; p.Luoi.RemoveAll(d => cot(d[0], d[1])); p.Thay = (ax, ay, bx, by) => cot(ax, ay) == cot(bx, by); p.Den.Add(T(2.5, 1)); p.Den.Add(T(7.5, 1)); Moi(p); q = PhienDoRoi.Tinh();
         k.Dung("DR-P điểm nằm trong thân cột bị bỏ", q.Phong[0].Xet.EMin > 0 && !q.Phong[0].Bai.Diem.Exists(d => cot(d.X, d.Y)));
@@ -205,6 +238,7 @@ public class Thu17_DoRoi
         PhienDoRoi.Tim(PhienDoRoi.Ts, "DR_BIEN_Z").GiaTri = PhienDoRoi.Tim(PhienDoRoi.Ts, "DR_BIEN_Z").LuaChon[1]; k.Chu("DR-B Z = 100 ⇒ cần 129 mm", Kiem(PhienDoRoi.Tinh(), "Bề cao biển").DieuKien, "h_biển ≥ 129 mm");
         foreach (string[] c in new string[][] { new string[] { "1,9", "KhongDat" }, new string[] { "2", "Dat" }, new string[] { "2,7", "Dat" }, new string[] { "2,8", "CanhBao" } })
         { Dat("DR_BIEN_CAO", c[0]); k.Chu("DR-B lắp cao " + c[0] + " m ⇒ " + c[1], Muc(PhienDoRoi.Tinh(), "Cao độ lắp biển"), c[1]); }
+        k.Dung("DR-B nhắc 5.2.8: chỗ khói tụ thì thấp hơn trần 0,5 m, không dùng biển chiếu ngoài; đang chọn Z = 100 thì nói thêm", q.So.GhiChu.Exists(g => g.Contains("thấp hơn trần từ 0,5 m") && g.Contains("chưa đối chiếu bản chính thức") && !g.Contains("Đang chọn")) && PhienDoRoi.Tinh().So.GhiChu.Exists(g => g.Contains("Đang chọn biển chiếu sáng từ bên ngoài")));
         PhongDr nho = P("HÀNH LANG", Hcn(0, 0, 30, 1.5)); nho.BienBao.Add(T(1, 0.75)); nho.BienBao.Add(new TbDr { X = 29, Y = 3, TrongPhong = false }); Moi(nho); KqDoRoi qn = PhienDoRoi.Tinh();
         k.Dung("DR-B biển phòng bên: tính vào tầm nhìn, không tính vào khoảng cách hai biển", Kiem(qn, "Khoảng cách giữa hai biển") == null && qn.Phong[0].Nhin < 16 && Muc(qn, "Biển trên đường") == "(không có)", qn.Phong[0].Nhin.ToString());
         k.Chu("DR-B hành lang có biển thì không báo thiếu", Muc(q, "Biển trên đường thoát nạn"), "(không có)");
@@ -244,8 +278,20 @@ public class Thu17_DoRoi
             k.So("DR-LOA H = " + c[0] + " m ⇒ " + c[1] + " cd", PhienDoRoi.GioiHanLoa(c[0]), c[1], TOL);
         PhongDr p = P("HÀNH LANG", Hcn(0, 0, 10, 1.5)); p.Den.Add(T(5, 0.75)); Moi(p); LoaiDen d = PhienDoRoi.Den[0];
         d.Phi = ""; d.I0 = "900"; k.Chu("DR-LOA 900 cd ở 2,5 m ⇒ ĐẠT", Muc(PhienDoRoi.Tinh(), "Lóa"), "Dat");
-        d.I0 = "1000"; KqDoRoi q = PhienDoRoi.Tinh(); // trong 60 – 90°: 1000·cos 60° = 500
-        k.Dung("DR-LOA 1000 cd ⇒ chỉ CẢNH BÁO, nói rõ trong 60 – 90° là 500 cd", Muc(q, "Lóa") == "CanhBao" && Kiem(q, "Lóa").GhiChu.Contains("500 cd, không vượt"), Kiem(q, "Lóa").GhiChu);
+        d.I0 = "1800"; KqDoRoi q = PhienDoRoi.Tinh(); // β = 120° ⇒ m = 1; trong 60 – 90° lớn nhất ở 60°: 1800·cos 60° = 900, giới hạn 900 cd
+        k.Dung("DR-LOA sàn ngang, 1800 cd: 60 – 90° là 900 cd ⇒ ĐẠT, dặn không lắp ở thang bộ", Muc(q, "Lóa") == "Dat" && Kiem(q, "Lóa").GiaTri == "lớn nhất 900 cd" && Kiem(q, "Lóa").GhiChu.Contains("1.800 cd") && Kiem(q, "Lóa").GhiChu.Contains("thang bộ"), Kiem(q, "Lóa").GiaTri + " " + Kiem(q, "Lóa").GhiChu);
+        k.Dung("DR-LOA căn cứ ghi góc đo từ phương thẳng đứng, theo bản chép", Kiem(q, "Lóa").CanCu.Contains("phương thẳng đứng hướng xuống") && Kiem(q, "Lóa").CanCu.Contains("chưa đối chiếu bản chính thức"), Kiem(q, "Lóa").CanCu);
+        d.I0 = "1802"; k.Chu("DR-LOA sàn ngang, 1802 cd: 901 cd ⇒ KHÔNG ĐẠT", Muc(PhienDoRoi.Tinh(), "Lóa"), "KhongDat");
+        d.I0 = ""; d.Bang = "0:100;50:80"; k.Chu("DR-LOA bảng dừng ở 50°: không có số 60 – 90° ⇒ CẢNH BÁO, không nói đạt", Muc(PhienDoRoi.Tinh(), "Lóa"), "CanhBao"); d.Bang = "";
+        // Cùng một mã đèn 1000 cd ở hành lang (500 cd trong 60 – 90°) và ở thang, đường dốc (1000 cd > 900 cd ở góc 0)
+        foreach (string ten in new string[] { "CẦU THANG BỘ", "ĐƯỜNG DỐC XUỐNG HẦM" })
+        {
+            PhongDr h = P("HÀNH LANG", Hcn(0, 0, 10, 1.5)), t = P(ten, Hcn(0, 0, 4, 4)); h.Den.Add(T(5, 0.75)); t.Den.Add(T(2, 2)); Moi(h, t); PhienDoRoi.Den[0].Phi = ""; PhienDoRoi.Den[0].I0 = "1000"; q = PhienDoRoi.Tinh();
+            List<PhepKiem> lo = q.So.Kiem.FindAll(x => x.Ten.StartsWith("Lóa"));
+            k.Dung("DR-LOA " + ten + ": xét mọi góc ⇒ KHÔNG ĐẠT, hành lang cùng đèn ĐẠT", lo.Count == 2 && lo[0].Muc == MucDat.Dat && lo[1].Muc == MucDat.KhongDat && lo[1].DieuKien.Contains("mọi góc"), string.Join(" | ", lo.Select(x => x.Ten + " " + x.GiaTri + " " + x.Muc).ToArray()));
+        }
+        k.Dung("DR-LOA phòng đọc không phải đường dốc", !PhanLoaiPhong.Doc(new PhongDr { Ten = "PHÒNG ĐỌC" }) && PhanLoaiPhong.Doc(new PhongDr { Ten = "RAM DỐC" }));
+        Moi(p); q = PhienDoRoi.Tinh();
         k.Chu("DR-LOA chưa nhập pin ⇒ CẢNH BÁO", Muc(q, "Thời gian sáng"), "CanhBao");
         Dat("DR_PIN", "90"); k.Chu("DR-LOA pin 90 min ⇒ KHÔNG ĐẠT", Muc(PhienDoRoi.Tinh(), "Thời gian sáng"), "KhongDat");
         Dat("DR_PIN", "120"); k.Chu("DR-LOA pin 120 min ⇒ ĐẠT", Muc(PhienDoRoi.Tinh(), "Thời gian sáng"), "Dat");
@@ -331,6 +377,87 @@ public class Thu17_DoRoi
         k.Dung("DR-QL bản vẽ chỉ có đèn lạ: không đòi thông số DEN_SUCO", PhienDoRoi.Den.Count == 1 && PhienDoRoi.Den[0].Ma == "DEN_LA");
     }
     static string LuuY() { return string.Join(" | ", PhienDoRoi.LuuY.ToArray()); }
+
+    /// Phát hiện của lượt soát 25/12: tên phòng bị sót, cảnh báo lúc quét, chỗ phình của hành lang, thiếu biển, pin của biển, đèn hai đầu.
+    static void Soat(ThuKiem k)
+    {
+        foreach (string[] c in new string[][] { new string[] { "THANG N1", "5.1.1 a" }, new string[] { "THANG SỐ 1", "5.1.1 a" }, new string[] { "THANG 2", "5.1.1 a" }, new string[] { "THANG BỘ + THANG MÁY", "5.1.1 a" }, new string[] { "THANG MÁY, THANG BỘ", "5.1.1 a" },
+            new string[] { "P. BƠM", "5.1.1 h" }, new string[] { "PHÒNG MÁY BƠM", "5.1.1 h" }, new string[] { "PHÒNG TRỰC BAN PCCC", "5.1.1 h" }, new string[] { "P. ĐIỀU KHIỂN PCCC", "5.1.1 h" }, new string[] { "PHÒNG ĐIỀU KHIỂN BÁO CHÁY", "5.1.1 h" },
+            new string[] { "KHOANG ĐỆM", "5.1.1 b" }, new string[] { "BUỒNG ĐỆM", "5.1.1 b" }, new string[] { "GARAGE", "5.1.1 e" }, new string[] { "HẦM XE", "5.1.1 e" }, new string[] { "PHÒNG BIẾN THẾ", "5.1.1 g" }, new string[] { "P. KT THANG MÁY", "5.1.1 g" }, new string[] { "PHÒNG MÁY THANG", "5.1.1 g" } })
+        { PhongDr n = P(c[0], Hcn(0, 0, 5, 4), 1); n.CuaRa.Add(D(0, 0)); k.Dung("DR-S " + c[0] + " 5 × 4 m: phải tính", L(n) == "KhoangTrong|" + c[1] && !n.ChuaRo, L(n)); }
+        foreach (string t in new string[] { "BUỒNG THANG MÁY", "CẦU THANG MÁY", "THANG MÁY 1", "WC TẦNG 2", "HỘP KỸ THUẬT" }) { PhongDr n = P(t, Hcn(0, 0, 2, 2), 1); n.CuaRa.Add(D(0, 0)); k.Chu("DR-S " + t + ": không cần", L(n), "KhongCan|"); }
+        PhongDr r = P("RAM DỐC", Hcn(0, 0, 5, 4), 1); r.CuaRa.Add(D(0, 0)); k.Dung("DR-S ram dốc: chưa rõ có trên đường thoát nạn, chỉ cảnh báo, lóa xét mọi góc", L(r) == "KhoangTrong|5.1.1 c" && r.ChuaRo && PhanLoaiPhong.Doc(r), L(r));
+        foreach (string[] c in new string[][] { new string[] { "CT-01", "buồng thang", "5.1.1 a", "" }, new string[] { "", "thang hở", "5.1.1 a", "" }, new string[] { "", "sảnh trước thang bộ", "5.1.1 b", "" }, new string[] { "", "ram dốc", "5.1.1 c", "?" },
+            new string[] { "", "ô hẹp, buồng đệm", "5.1.1 b", "?" }, new string[] { "", "thang máy, buồng thang", "5.1.1 a", "?" }, new string[] { "THANG MÁY", "buồng thang", "5.1.1 a", "?" }, new string[] { "Thang máy, buồng thang", "thang máy, buồng thang", "5.1.1 a", "?" }, new string[] { "", "hành lang bên", "5.1.1 b", "" } })
+        { PhongDr n = P(c[0], Hcn(0, 0, 3, 3), 1); n.LyDoBo = c[1]; k.Dung("DR-S \"" + c[0] + "\", bộ nhận vùng bỏ vì " + c[1] + ": phải tính" + (c[3] == "" ? "" : ", chỉ cảnh báo"), L(n).EndsWith("|" + c[2]) && n.LoaiMay != LoaiPhong.KhongCan && n.ChuaRo == (c[3] != ""), L(n) + " " + n.ChuaRo); }
+        foreach (string t in new string[] { "WC", "sảnh thang máy", "ô dấu X" }) { PhongDr n = P("", Hcn(0, 0, 2, 2), 1); n.LyDoBo = t; L(n); k.Dung("DR-S bộ nhận vùng bỏ vì " + t, n.LoaiMay == (t[0] == 's' ? LoaiPhong.KhoangTrong : LoaiPhong.KhongCan), n.LoaiMay.ToString()); }
+
+        // Hành lang đủ đèn, đủ biển; thang không đèn ⇒ tầng KHÔNG ĐẠT
+        Func<PhongDr> hl = delegate { PhongDr h = P("HÀNH LANG", Hcn(0, 0, 20, 1.8)); foreach (double x in new double[] { 2.5, 7.5, 12.5, 17.5 }) h.Den.Add(T(x, 0.9)); h.BienBao.Add(T(0.5, 0.9)); return h; };
+        Func<PhongDr[], KqDoRoi> du = delegate(PhongDr[] ds) { Moi(ds); PhienDoRoi.Den[0].Phi = "300"; Dat("DR_PIN", "120"); return PhienDoRoi.Tinh(); };
+        KqDoRoi q = du(new PhongDr[] { hl() }); k.Chu("DR-S hành lang đủ đèn, đủ biển (nền của các ca sau)", q.So.KetLuan().ToString(), "Dat");
+        PhongDr th = P("THANG N1", Hcn(0, 0, 5, 2.6)); th.LyDoBo = "buồng thang"; q = du(new PhongDr[] { hl(), th }); k.Chu("DR-S thêm THANG N1 không đèn", q.So.KetLuan().ToString(), "KhongDat");
+
+        // Cảnh báo lúc quét: còn sau đề xuất, sau bỏ đề xuất, có trong thuyết minh, không để ĐẠT trơn
+        const string NG = "6 đèn sự cố nằm ở chỗ không nhận ra phòng, độ rọi chỗ đó CHƯA TÍNH", TEN = "T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: Sảnh chung.";
+        du(new PhongDr[] { hl() }); PhienDoRoi.LuuY.Add(NG); PhienDoRoi.LuuY.Add(TEN); PhienDoRoi.DeXuat(); k.Dung("DR-S đề xuất không xoá cảnh báo lúc quét", LuuY().Contains(NG) && LuuY().Contains(TEN), LuuY());
+        PhienDoRoi.DeXuat(); k.Dung("DR-S đề xuất hai lần: câu của lần trước được thay", PhienDoRoi.LuuY.Count(s => s.Contains("đã đủ")) == 1, LuuY());
+        PhienDoRoi.BoDeXuat(); k.Dung("DR-S bỏ đề xuất: chỉ bỏ câu của lần đề xuất", LuuY().Contains(NG) && !LuuY().Contains("đã đủ"), LuuY());
+        q = PhienDoRoi.Tinh(); string html = ThuyetMinhHtml.Tao(q.So, null);
+        k.Dung("DR-S còn chỗ chưa tính: CẢNH BÁO chứ không ĐẠT, thuyết minh và bảng vẽ ghi đủ", q.So.KetLuan() == MucDat.CanhBao && html.Contains("6 đèn sự cố nằm ở chỗ không nhận ra phòng") && html.Contains("Sảnh chung") && q.So.LuuYDau.Contains("2 ") && q.So.Bang[0].Hang.Exists(h => h[h.Length - 1].Contains("Sảnh chung")), q.So.KetLuan() + " " + q.So.LuuYDau);
+
+        // Sảnh bên 4,2 × 2,5 m liền hành lang 20 × 1,8 m, đèn chỉ ở hành lang và bị góc tường che: phần phình ra phải được chấm
+        List<double[]> phinh = new List<double[]> { D(0, 0), D(20, 0), D(20, 1.8), D(12.2, 1.8), D(12.2, 4.3), D(8, 4.3), D(8, 1.8), D(0, 1.8) };
+        PhongDr s1 = P("HÀNH LANG", phinh); s1.Thay = (ax, ay, bx, by) => ThayDr(phinh, ax, ay, bx, by); foreach (double x in new double[] { 3, 7, 13.5, 17.5 }) s1.Den.Add(T(x, 0.9)); s1.BienBao.Add(T(0.5, 0.9)); q = du(new PhongDr[] { s1 }); KqPhongDr ks = q.Phong[0];
+        k.Dung("DR-S sảnh bên tối: KHÔNG ĐẠT, điểm xấu nhất nằm trong sảnh", ks.Muc == MucDat.KhongDat && ks.XauNhat()[1] > 1.8, ks.Muc + " " + ks.XauNhat()[0] + ";" + ks.XauNhat()[1]);
+        k.Dung("DR-S nói rõ đã chấm phần phình theo 5.1.3", Kiem(q, "dải giữa").GhiChu.Contains("phình") && Kiem(q, "dải giữa").CanCu.Contains("5.1.3") && q.So.Buoc.Exists(b => b.Ten.Contains("điểm thấp nhất") && b.CanCu.Contains("5.1.3")), Kiem(q, "dải giữa").GhiChu + " / " + Kiem(q, "dải giữa").CanCu);
+        PhienDoRoi.DeXuat(); q = PhienDoRoi.Tinh(); k.Dung("DR-S đề xuất đèn cho cả sảnh bên", s1.DeXuat.Count > 0 && q.Phong[0].Muc == MucDat.Dat, Vt(s1) + " " + s1.DeXuatLoi);
+        foreach (List<double[]> hinh in new List<double[]>[] { new List<double[]> { D(0, 0), D(10, 0), D(10, 1.6), D(1.6, 1.6), D(1.6, 8), D(0, 8) }, new List<double[]> { D(0, 0), D(12, 0), D(12, 1.6), D(7, 1.6), D(7, 8), D(5, 8), D(5, 1.6), D(0, 1.6) } })
+        { PhongDr l = P("HÀNH LANG", hinh); Moi(l); k.Dung("DR-S góc chữ L, chữ T không bị coi là phần phình", !Kiem(PhienDoRoi.Tinh(), "dải giữa").GhiChu.Contains("phình")); }
+
+        // Hành lang vòng 14 × 12 m rộng 1,8 m, đèn 60 lm, β 90°, cao 3 m: bóng góc lõi. Soát lại bằng mẫu 1 cm trong dải giữa: không chỗ nào dưới 0,5 lux
+        List<double[]> ng = Hcn(0, 0, 14, 12), lo = Hcn(1.8, 1.8, 12.2, 10.2); PhongDr v = P("HÀNH LANG", ng); v.Lo.Add(lo); v.Luoi.RemoveAll(d => TimDuong.Trong(new List<List<double[]>> { lo }, d));
+        foreach (double[] d in v.Luoi) d[2] = Math.Min(d[2], Ranh(lo, d[0], d[1])); v.Thay = (ax, ay, bx, by) => ThayDr(lo, ax, ay, bx, by) && ThayDr(ng, ax, ay, bx, by);
+        Moi(v); PhienDoRoi.Den[0].Phi = "60"; PhienDoRoi.Den[0].Beta = "90"; PhienDoRoi.Den[0].Cao = "3"; Dat("DR_MF", "0,8"); PhienDoRoi.DeXuat(); Func<double, double, double> e = PhienDoRoi.HamDoRoi(v); double thap = 9;
+        foreach (NhanhTim t in v.Tim) for (double l = 0.005; l < t.Dai; l += 0.01) for (double n = -0.45; n < 0.451; n += 0.05) { double ux = (t.X1 - t.X0) / t.Dai, uy = (t.Y1 - t.Y0) / t.Dai; thap = Math.Min(thap, e(t.X0 + l * ux - n * uy, t.Y0 + l * uy + n * ux)); }
+        k.Dung("DR-S đèn đề xuất chịu được lưới mịn 1 cm", v.DeXuat.Count > 0 && v.DeXuatLoi == "" && thap >= 0.5, v.DeXuat.Count + " đèn, " + thap);
+
+        PhongDr mot = P("SẢNH", Hcn(0, 0, 8, 8)); mot.ViTri = new List<double[]> { D(4, 4) }; Moi(mot); PhienDoRoi.Den[0].Phi = "248"; PhienDoRoi.DeXuat(); // góc lõi 0,210 × 2,48 = 0,52 lux: đạt mà không dư nổi 10 %
+        k.Dung("DR-S chỗ đặt duy nhất cho 0,52 lux: vẫn đề xuất, không báo thất bại", mot.DeXuat.Count == 1 && mot.DeXuatLoi == "" && PhienDoRoi.Tinh().Phong[0].Muc == MucDat.Dat, mot.DeXuat.Count + " " + mot.DeXuatLoi);
+
+        // 5.2.1: thang không biển, phòng 2 lối ra mới có 1 biển
+        th = P("BUỒNG THANG BỘ", Hcn(0, 0, 5, 2.6)); foreach (double x in new double[] { 1.25, 3.75 }) th.Den.Add(T(x, 1.3)); PhongDr ho = P("PHÒNG HỌP", Hcn(0, 0, 8, 5)); ho.CuaRa.Add(D(0, 0)); ho.CuaRa.Add(D(8, 5)); ho.BienBao.Add(T(0.5, 0.5));
+        q = du(new PhongDr[] { hl(), th, ho }); PhepKiem bt = Kiem(q, "lối vào thang"), bp = Kiem(q, "từ 2 lối ra");
+        k.Dung("DR-S thang không biển ⇒ CẢNH BÁO 5.2.1", bt != null && bt.Muc == MucDat.CanhBao && bt.GiaTri.Contains("BUỒNG THANG BỘ") && bt.CanCu.Contains("5.2.1"), bt == null ? "không có" : bt.GiaTri);
+        k.Dung("DR-S phòng 2 lối ra, 1 biển ⇒ CẢNH BÁO, in 1 / 2", bp != null && bp.Muc == MucDat.CanhBao && bp.GiaTri.Contains("PHÒNG HỌP (1 / 2)"), bp == null ? "không có" : bp.GiaTri);
+        th = P("BUỒNG THANG BỘ", Hcn(0, 2, 5, 4.6)); th.CuaRa.Add(D(1, 1.9)); q = du(new PhongDr[] { hl(), th }); k.Dung("DR-S biển gắn phía hành lang, cạnh cửa thang: đã có", Kiem(q, "lối vào thang") == null, "vẫn báo");
+
+        // Phòng hẹp chỉ cảnh báo: mọi dòng cùng một mức
+        PhongDr hep = P("PHÒNG BƠM", Hcn(0, 0, 8, 0.95)); hep.Den.Add(T(0.5, 0.45)); Moi(hep); q = PhienDoRoi.Tinh();
+        k.Dung("DR-S phòng hẹp: tỉ số vượt 40 cũng chỉ CẢNH BÁO như dòng độ rọi", q.Phong[0].Xet.TySo > 40 && Muc(q, "lớn nhất / nhỏ nhất") == "CanhBao" && q.Phong[0].Muc == MucDat.CanhBao, q.Phong[0].Xet.TySo + " " + Muc(q, "lớn nhất / nhỏ nhất"));
+
+        // Hành lang 60 m một biển ở đầu: đầu kia cách 59,4 m
+        PhongDr dai = P("HÀNH LANG", Hcn(0, 0, 60, 1.8)); dai.BienBao.Add(T(0.5, 0.9)); Moi(dai); q = PhienDoRoi.Tinh(); PhepKiem xa = Kiem(q, "tới biển gần nhất");
+        k.Dung("DR-S hành lang 60 m một biển ⇒ CẢNH BÁO xa quá 25 m", xa != null && xa.Muc == MucDat.CanhBao && xa.GiaTri.StartsWith("59,"), xa == null ? "không có" : xa.GiaTri);
+        k.Chu("DR-S hành lang 20 m một biển: không nhắc", Muc(du(new PhongDr[] { hl() }), "tới biển gần nhất"), "(không có)");
+
+        // Pin lấy theo mẫu đèn, bản vẽ có biển: chưa biết pin của biển
+        du(new PhongDr[] { hl() }); ThamSo pin = PhienDoRoi.Tim(PhienDoRoi.Ts, "DR_PIN"); pin.GiaTri = "180"; pin.Nguon = NguonSo.Tinh; q = PhienDoRoi.Tinh();
+        k.Dung("DR-S pin 180 min của mẫu đèn, có biển ⇒ CẢNH BÁO, nói chưa có pin của biển", Muc(q, "Thời gian sáng") == "CanhBao" && Kiem(q, "Thời gian sáng").GhiChu.Contains("pin của biển"), Muc(q, "Thời gian sáng"));
+        ThuVienDen.Chon(PhienDoRoi.Den[0], ThuVienDen.Ds().Find(m => m.Ten.Contains("EML2")).Ten); PhienDoRoi.Den[0].Phi = "250"; q = PhienDoRoi.Tinh();
+        k.Dung("DR-S mẫu đèn hai đầu: CẢNH BÁO mô hình một chùm, kể cả khi gõ lại Φ", q.So.KetLuan() != MucDat.Dat && q.So.Kiem.Exists(p => p.Muc == MucDat.CanhBao && p.GhiChu.Contains("hai đầu")));
+        k.Dung("DR-S pin ghi rõ lấy theo mẫu nào", pin.CanCu.Contains("EML2") && pin.CanCu.Contains("4.5"), pin.CanCu); Dat("DR_PIN", "180"); PhienDoRoi.Tinh(); k.Dung("DR-S gõ tay pin: hết ghi theo mẫu", !pin.CanCu.Contains("EML2") && Muc(PhienDoRoi.Tinh(), "Thời gian sáng") == "Dat", pin.CanCu);
+    }
+    /// Tia không cắt ranh.
+    static bool ThayDr(List<double[]> v, double ax, double ay, double bx, double by)
+    {
+        for (int i = 0, j = v.Count - 1; i < v.Count; j = i++)
+        {
+            Func<double, double, double, double, double, double, double> s = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+            if (s(ax, ay, bx, by, v[i][0], v[i][1]) * s(ax, ay, bx, by, v[j][0], v[j][1]) < 0 && s(v[i][0], v[i][1], v[j][0], v[j][1], ax, ay) * s(v[i][0], v[i][1], v[j][0], v[j][1], bx, by) < 0) return false;
+        }
+        return true;
+    }
 
     static string LoiTinh() { return string.Join(" | ", PhienDoRoi.Tinh().Loi.ToArray()); }
     static void ONhap(ThuKiem k)

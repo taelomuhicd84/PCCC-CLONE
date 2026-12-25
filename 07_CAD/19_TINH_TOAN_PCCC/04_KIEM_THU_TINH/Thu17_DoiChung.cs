@@ -1,4 +1,5 @@
 // Thu17_DoiChung.cs — phép tính 17: chạy mọi ca của bộ đối chứng Python độc lập (ca/doi_chung_17.json) qua lõi. Mỗi số so theo sai số ghi trong ca, kết luận phải trùng hẳn.
+// Ca có "doi_luat": đáp án sửa theo điều khoản đối chiếu được ngày 25/12/2026, lý do ghi ngay trong ca.
 // Ca có "phan_xu": hai bên lệch, đã mở lại nguyên văn, lấy kết luận ở đó. Ca lõi không có hàm tương ứng nằm ở KHONG_HAM, in ra từng dòng.
 using System;
 using System.Collections.Generic;
@@ -226,8 +227,8 @@ public class Thu17_DoiChung
             r["E_tb_tim_lux"] = o.E.Where((e, i) => o.Bai.Diem[i].Tim).Average(); r["E_nho_tim_lux"] = kx.EMin; r["E_lon_tim_lux"] = kx.EMax; r["E_nho_dai_giua_lux"] = o.E[kx.IMin];
             r["ket_luan.5.1.2_trung_binh_tim"] = Muc(Kiem(q, "trung bình dọc tim")); r["ket_luan.5.1.2_dai_giua"] = Muc(Kiem(q, "dải giữa")); return r;
         }
-        PhepKiem tb = Kiem(q, "trung bình vùng lõi"), mn = Kiem(q, "mọi điểm vùng lõi"); bool het = tb.GhiChu.Contains("không còn điểm nào");
+        PhepKiem mn = Kiem(q, "mọi điểm vùng lõi"); bool het = mn.GhiChu.Contains("không còn điểm nào");
         r["dien_tich_loi_m2"] = het ? 0 : o.Bai.Diem.Count(d => !d.Mep) * buoc * buoc; r["E_nho_loi_lux"] = o.E[kx.IMin]; r["E_lon_loi_lux"] = kx.EMax; r["E_tb_loi_lux"] = o.E.Where((e, i) => !o.Bai.Diem[i].Mep).Average();
-        r["ket_luan.5.1.3"] = het && Muc(tb) == "CANH_BAO" ? "KHONG_XAC_DINH" : Muc(tb.Muc > mn.Muc ? tb : mn); return r;
+        r["ket_luan.5.1.3"] = het && Muc(mn) == "CANH_BAO" ? "KHONG_XAC_DINH" : Muc(mn); return r;
     }
 }

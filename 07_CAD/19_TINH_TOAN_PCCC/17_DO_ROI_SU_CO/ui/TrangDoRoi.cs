@@ -46,7 +46,7 @@ namespace TKPCCC.TinhToan.DoRoi
             FlowLayoutPanel nut = CuaSoTinhToan.Dai(
                 Nut(N_QUET, delegate { GuiLenh("PCCC_TT_DOROI"); }),
                 Nut(N_DE_XUAT, DeXuat),
-                bBo = Nut(N_BO, delegate { PhienDoRoi.BoDeXuat(); PhienDoRoi.LuuY.Clear(); Hien(); }),
+                bBo = Nut(N_BO, delegate { PhienDoRoi.BoDeXuat(); Hien(); }),
                 Nut(N_VE, delegate { if (DuSo()) GuiLenh("PCCC_TT_DOROI_VE"); }),
                 Nut("Thuyết minh", ThuyetMinh),
                 Nut("?", delegate { CuaSoTroGiup.Mo(fileMd, null, PhienDoRoi.TEN); }));
@@ -63,7 +63,7 @@ namespace TKPCCC.TinhToan.DoRoi
             gPhong.Columns[P_LOAI].ToolTipText = "Nền xanh = máy chọn; sửa được";
             gPhong.Columns[P_RONG].ToolTipText = "Bề rộng đường thoát nạn. Nền xanh = đo từ bản vẽ; xoá trống = trả về số đo";
             gPhong.Columns[P_DEN].ToolTipText = "Đèn có trên bản vẽ + đèn đề xuất";
-            gPhong.Columns[P_TB].ToolTipText = "Đường thoát nạn: trung bình dọc tim. Khoảng trống: trung bình vùng lõi";
+            gPhong.Columns[P_TB].ToolTipText = "Đường thoát nạn: trung bình dọc tim (đường chia dải: của dải thấp nhất). Khoảng trống: trung bình vùng lõi";
             Noi(gDen, D_HOI, PhienDoRoi.MA_LUOI, new int[] { 0, 0, 1, 2, 3, 4, 5, 0 }, SuaDen);
             Noi(gPhong, P_HOI, PhienDoRoi.MA_LUOI, new int[] { 6, 7, 6, 8, 6, 6, 6, 7, 6 }, SuaPhong);
             gPhong.Columns[P_HOI].DisplayIndex = P_LYDO; // chữ dài nằm cuối, nút ? khỏi phải cuộn mới thấy
@@ -215,7 +215,7 @@ namespace TKPCCC.TinhToan.DoRoi
             {
                 ThuVienDen.Chon(d, v);
                 double pin = ThuVienDen.PinNganNhat(PhienDoRoi.Den); ThamSo t = PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), "DR_PIN");
-                if (t.Nguon != NguonSo.Nhap) { t.GiaTri = double.IsNaN(pin) ? "" : SoVn.VietGon(pin, 0); luoi.LamMoi(); } // số pin gõ tay thì giữ
+                if (t.Nguon != NguonSo.Nhap) { t.GiaTri = double.IsNaN(pin) ? "" : SoVn.VietGon(pin, 0); t.Nguon = double.IsNaN(pin) ? NguonSo.MacDinh : NguonSo.Tinh; luoi.LamMoi(); } // số pin gõ tay thì giữ
                 if (ThuVienDen.Tim(d) != null) { CaiDat.Luu(khoa + "_phi", d.Phi); CaiDat.Luu(khoa + "_beta", d.Beta); CaiDat.Luu(khoa + "_i0", d.I0); CaiDat.Luu(khoa + "_bang", d.Bang); }
             }
             else if (c == D_PHI) { d.Phi = v; if (PhienDoRoi.DocPhi(v, out x) == "") CaiDat.Luu(khoa + "_phi", v); }
