@@ -6,6 +6,15 @@ Hạn mức, ngữ cảnh: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
 Các runbook cũ chỉ còn để tra: `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mốc 05/12), `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (02/12, tạm dừng 05/12 theo lời người dùng "không cần xem và sửa những chỗ cũ"), `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (12/12).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 25/12: BÓC KHỐI LƯỢNG (`09_PCCC/07_BOC_KHOI_LUONG`) — khảo sát + thiết kế XONG, chưa viết mã
+- Người dùng giao 25/12: bóc đủ hệ PCCC trong plugin (thiết bị, dây chống cháy và thường, ống, van, quạt, ống gió), kèm thư viện block mẫu + layer mẫu đổi tên được, thay bằng block của họ; phát triển từ block mẫu đã có; "chạy nhiều agent nhất có thể" nhưng không làm lag, tràn RAM.
+- Xong: 12 agent khảo sát (mã có sẵn, 30 bản vẽ thật, 52 Excel thật, danh mục 311 mã); thiết kế `09_PCCC/07_BOC_KHOI_LUONG/THIET_KE.md`; hợp đồng kiểu `cad/KlKieu.cs` (biên dịch C# 5 đạt). Skill + runbook: `tkpccc-boc-khoi-luong`.
+- Chỗ làm: worktree `C:\TKPCCC_THU\Temp\wt_bkl`, nhánh `boc-khoi-luong` (đã ghép `main` f56bb62). Chưa có mã nào vào plugin, chưa chạy bộ thử nào.
+- **VIỆC KẾ:** (1) kiểm `get_usage`; (2) tự viết việc 0 của runbook: `vat_tu.json`, `khoi_luong.json`, `cad/KlDuLieu.cs`; (3) mở workflow việc 1–8 song song, mỗi agent một nhóm file, rồi việc 9 một người ghép; (4) review + bác bỏ, sửa;
+  (5) chạy cả bộ một lần, thử AutoCAD thật trên bản chép, so với bảng khối lượng thật; (6) ghép `main` mới nhất vào nhánh rồi ghép về `main`, `build.bat`, ghi sổ, push.
+- Hạn mức tuần đã 73 % lúc 10:00 ngày 25/12 (reset 31/12 01:00): đợt viết mã giữ khoảng 8 agent, đọc ít, không khảo sát lại.
+- Nợ, để sau: ống gió vẽ hai nét rời, ký hiệu vẽ nét rời, web hiện quy cách, mã ưu tiên 3.
+
 ## 24/12: VÙNG MÁY THEO BẢN VẼ ĐÃ DUYỆT — XONG, đã vào plugin
 - Người dùng 24/12: "chỗ nào có đầu báo thì mới có vùng rải, nếu mà bạn nhận diện sai thì kiểm tra lại". Đáp án đọc từ hồ sơ thẩm duyệt của chính các bản vẽ đang thử: 12 mặt bằng, 401 đầu báo (quét theo 15 khung = 552 lượt đầu báo).
   Công cụ (chỉ trên máy ADMIN, không commit): `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/duyet/so_duyet.py` (`chay <thư mục DLL> <ra> [tu|khoi|cu] [khung]`, `so <ra>`), đáp án `dau_duyet.json`; trang so hình `duyet/so_ban_duyet.html`.

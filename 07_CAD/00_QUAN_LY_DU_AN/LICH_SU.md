@@ -1743,3 +1743,7 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 - Làm ở hai bản chép song song (khoang thông tầng; chọn cách theo tầng) rồi ghép ba chiều, 0 chỗ đè nhau.
 - Soát (hai `cad-review` + một agent bác bỏ, 84 phút) ra 21 điểm đúng cả, dù ca thử lúc đó xanh hết và 46 khung không đổi: lỗi chỉ lộ trên hình tự vẽ (lối đi sau thang, vách mỏng có cửa, buồng thang một đầu dài). Sửa 10, đo lại 46 khung trùng hết. Một ca thử cũ (Karaoke 1 + 2, "26 vùng") xanh nhờ trùng số: kịch bản chép chồng thêm một tầng 2 lên bản vẽ đã có sẵn tầng 2.
 - Bài học: (1) một nhà có hai bản chép mang hai đáp án khác nhau: đổi luật thì tìm mọi bản chép của nhà đó, kể cả trong ca thử. (2) Người dùng nói "tôi đã train rồi": tìm nguyên văn các lần trước, xem lời nào thay lời nào, trước khi đọc mã. (3) Nghĩ theo TRẦN (đầu báo gắn ở đâu) giải thích được cả bốn luật thông tầng cũ; ghi luật theo lý do thì ít phải thêm ngoại lệ. (4) Luật mới "thay cả vùng" hoặc "bỏ cả vùng" thì hỏi ngay: phần nằm ngoài đi đâu, có dòng nào báo không.
+
+## 2026-12-25 — Bóc khối lượng: khảo sát và thiết kế
+12 agent đọc song song mã có sẵn, 30 bản vẽ thật, 52 file Excel thật. Phát hiện chính: `PCCC_BOC` không ra số trên hồ sơ thật vì ống, dây chỉ đếm ở layer `PCCC_<mã>` và thiết bị chỉ đếm khi có `MA_VT` hoặc tên block là mã;
+17/30 bản khai Inches mà vẽ mm. Chốt thiết kế ở `09_PCCC/07_BOC_KHOI_LUONG/THIET_KE.md`, hợp đồng kiểu `cad/KlKieu.cs`, skill `tkpccc-boc-khoi-luong`. Chưa viết phần chạy.

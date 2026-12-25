@@ -61,3 +61,6 @@ khoa_rieng*
 13_HSNT/01_MAU_BIEN_BAN/7.*/*.docx
 07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ONG_GIO_CUA_TOI.dwg
 07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ong_gio.json
+# Block, gán mã, quy ước người dùng đã sửa cho bóc khối lượng (repo công khai: không đưa tên block của hồ sơ khách lên)
+07_CAD/15_THU_VIEN_BLOCK/01_PCCC/PCCC_CUA_TOI.dwg
+07_CAD/15_THU_VIEN_BLOCK/01_PCCC/mau_cua_toi.json

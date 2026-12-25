@@ -1,0 +1,91 @@
+# Bóc khối lượng — thiết kế (25/12/2026)
+
+Người dùng giao: *"Bóc khối lượng bao gồm bóc luôn các thiết bị PCCC, dây tín hiệu dây nguồn (chống cháy và không chống cháy), ống chữa cháy, van tín hiệu, quạt hút khói tăng áp,
+ống gió, nói chung là đầy đủ các mục của hệ thống PCCC. Lưu ý 1: phải làm 1 thư viện block mẫu và layer mẫu (có thể thay đổi được tên và thay đổi block của tôi vào block mẫu).
+Lưu ý 2: hình như có build block mẫu rồi, hãy từ đó phát triển thêm."*
+
+Nền có sẵn, KHÔNG viết lại: `05_THONG_KE/cad/BocKhoiLuong.cs` (`Duyet`, `MaThietBi`, `ChonKhu`), `15_THU_VIEN_BLOCK/01_PCCC` (`PCCC_Blocks.dwg`, `hinh_bc.json`), bảng `lop_day` của `CaiDat.cs`,
+block ống gió `HK_*`, mạng ống của `10_THUY_LUC` (`TT_QuetMangOng`, `DungDoThi`).
+
+## 1. Vì sao PCCC_BOC hôm nay không ra số trên hồ sơ thật (đo ở 30 bản vẽ thật)
+
+| Nguyên nhân | Đo được | Cách xử lý |
+|---|---|---|
+| Ống, dây chỉ đếm ở layer tên đúng `PCCC_<mã>` | 0/30 bản dùng tên đó; 21/30 dùng bộ `$.1.FA-SMOKE`, `$.2.9DN25`… | bảng layer mẫu có cột mã + gán layer của bản vẽ + máy tự đoán |
+| Thiết bị chỉ đếm khi có `MA_VT` hoặc tên block là mã | 0/30 bản | gợi ý mã theo từ điển, chữ trong block, bảng ký hiệu; người dùng nhận một lần |
+| INSUNITS ghi Inches mà vẽ mm | 17/30 bản, dài gấp 25,4 lần | gọi `KiemDonVi` trước, in đơn vị, cho chọn lại |
+| Nét mẫu layer dán trong model, bảng ký hiệu bị đếm | 23 nét mẫu dài 110–953 m; tới 27 % ký hiệu ở một bản | tự loại, in số đã loại, có nút lấy lại |
+| Không có ống gió, quạt, van gió, dây đèn, phụ kiện bơm | thiếu 234 mã | thêm mã vào `vat_tu.json` |
+
+## 2. Người dùng thấy gì
+
+Lệnh `PCCC_KHOILUONG` (thẻ Thống kê): chọn vùng (toàn bộ / chọn / theo khu), máy quét, in tóm tắt, mở cửa sổ **Bóc khối lượng** không chặn AutoCAD, 5 thẻ:
+
+1. **Khối lượng**: lưới nhóm theo hệ. Cột: Mục, Tên, Quy cách, ĐVT, từng khu, Máy đo, Cộng thêm, Hao hụt %, Dùng (gõ đè được), Đặt hàng, Cách lấy, Ghi chú. Nút: Bóc lại, Xem (tô sáng + phóng tới),
+   Thêm dòng, Xuất Excel, Chèn bảng, Gửi web.
+2. **Gán block**: mọi block trong bản vẽ + số lượng + ảnh + mã gợi ý + lý do; Nhận hết dòng chắc, chọn mã khác, bỏ gán.
+3. **Block mẫu**: ảnh, mã, tên, block đang dùng; Lấy block của tôi thay mẫu, Đổi tên, Trả về mẫu, Chèn, Thay hết trên bản vẽ.
+4. **Layer**: trên là layer mẫu (mã, tên, màu, kiểu nét: đổi được; nút Bộ tên `$.` / Bộ tên `PCCC_`, Tạo vào bản vẽ, Trả về mẫu), dưới là layer của bản vẽ (số nét, mét, mã gợi ý, Nhận).
+5. **Quy ước**: hao hụt, cao lắp, cao tuyến, chừa đầu dây, quy tắc suy ra: bật tắt, sửa số, ghi rõ căn cứ hay "quy ước".
+
+Không có AI trong luồng này: bấm một nút ra kết quả, số máy tự chọn đều in ra và gõ đè được.
+
+## 3. Quyết định
+
+- **Đ1. Một bộ đếm.** Mọi lệnh vẫn qua `Duyet`. `BoiCanh` thêm trường tuỳ chọn (mặc định null = y như cũ): `NhanMon` (nhận từng món kèm đối tượng gốc), `OngGio` (móc nhận block ống gió), `Bo` (đối tượng loại trừ),
+  `DoanLop` (máy đoán layer chưa gán). `PCCC_BOC`, `PCCC_BANG`, `PCCC_GAN` giữ nguyên câu hỏi, dòng in, gói JSON gửi web.
+- **Đ2. Mã vật tư là khoá bất biến**, tên block và tên layer đổi thoải mái. Không đổi tên, không xoá, không đổi `he` của mã cũ.
+- **Đ3. Layer → mã**, theo thứ tự: gán riêng `layer|màu|kiểu nét` > gán riêng theo tên layer > bảng layer mẫu (`lop_day`, thêm cột thứ 6 `ma`) > `PCCC_<mã>` > máy đoán (chỉ `PCCC_KHOILUONG`, ghi "máy đoán").
+- **Đ4. Block → mã**: `MA_VT` > gán riêng (kèm dấu vân tay: chữ trong block + số đối tượng) > block của tôi thay mẫu > `block_alias.json` `tên|trạng thái` > tên là mã > alias tên > máy đoán chắc (chỉ `PCCC_KHOILUONG`).
+- **Đ5. Đồ của người dùng để file riêng, không commit** (repo công khai): `15_THU_VIEN_BLOCK/01_PCCC/PCCC_CUA_TOI.dwg` (block) và `mau_cua_toi.json` (ánh xạ, gán, quy ước đã sửa). Biến `TKPCCC_MAU_RIENG` đổi thư mục cho bộ thử.
+  File mẫu gốc không bao giờ bị ghi đè, nên Trả về mẫu lúc nào cũng được.
+- **Đ6. Mét ống một nguồn**: chiều dài nét. DN của từng nét lấy từ bộ quét thủy lực khi có (sửa tay > XData > chữ DN cạnh ống > layer), không thì theo layer; lệch nhau thì cảnh báo.
+  Phụ kiện (co, tê, côn, nút bịt) đếm từ bậc nút của đồ thị; mặc định in một dòng lô, bật thì tách từng cái.
+- **Đ7. Phần không vẽ** (đoạn đứng xuống thiết bị, chừa đầu dây, kéo từ đầu zone về tủ theo X/Y, đoạn trục giữa tầng) nằm ở cột **Cộng thêm**, tách khỏi số đo, có diễn giải. Chưa đủ số (chưa có cao trần, không thấy tủ) thì KHÔNG đoán, in câu nhắc.
+- **Đ8. Hao hụt** mặc định theo định mức có nguồn (dây 1 %, ống thép 0,5 %, ống luồn nhựa 2 %), sửa được. "Dùng" là khối lượng đo, "Đặt hàng" = Dùng × (1 + hao hụt), hàng đếm cái làm tròn lên.
+- **Đ9. Ống gió** giữ đủ mét, chu vi, m², EI; in mét theo cỡ + phụ kiện đếm cái, đổi được sang m². Nguồn: block `HK_*` (XData), block người dùng khai tham số dài / rộng (nạp sẵn `duct1110`, `duct1120`), đọc cao ở chữ cỡ cạnh ống.
+- **Đ10. Suy ra chỉ khi không đếm được**: có block thì lấy số đếm. Dòng suy ra ghi rõ "suy ra từ…", tắt được. Quy tắc là dữ liệu trong `03_DU_LIEU/khoi_luong.json`.
+- **Đ11. Excel** ghi bằng .NET thuần, công thức sống, 4 sheet: `THONG_KE` (đúng form 13_HSNT), `KHOI_LUONG` (cột của nhà, theo hệ), `DIEN_GIAI`, `CANH_BAO`. Không có cột đơn giá.
+- **Đ12. Chưa làm đợt này**: ống gió vẽ hai nét rời, ký hiệu vẽ nét rời, web hiện quy cách, mã ưu tiên 3 (bọt, chống sét chi tiết). Ghi ở mục nợ của TIEN_DO.
+
+## 4. Chia file
+
+`cad/` không có chữ `Autodesk` là file **thuần** (thử ngoài AutoCAD, 1 giây):
+
+| File | Việc | Thuần |
+|---|---|---|
+| `cad/KlKieu.cs` | kiểu dữ liệu chung (HỢP ĐỒNG, chỉ phiên điều phối sửa) | có |
+| `cad/KlDuLieu.cs` | đọc `vat_tu.json` + `khoi_luong.json` + `mau_cua_toi.json`, ghi phần người dùng | có |
+| `cad/KlNhanDang.cs` | gợi ý mã theo layer, block, chữ; đọc DN, cỡ ống gió | có |
+| `cad/KlTinh.cs` | gộp món thành dòng, quy tắc suy ra, hao hụt, giữ số gõ tay | có |
+| `cad/KlDay.cs` | đoạn thêm của dây: đứng, chừa đầu, về tủ | có |
+| `cad/KlOngGio.cs` | chu vi, m² ống gió và phụ kiện | có |
+| `cad/KlPhuKien.cs` | phụ kiện ống từ `MangOng` | có |
+| `cad/KlLoaiTru.cs` | nhận bảng ký hiệu, dải nét mẫu layer | có |
+| `cad/KlXlsx.cs` | ghi .xlsx, dựng 4 sheet | có |
+| `cad/QuetKl.cs` | quét bản vẽ ra `Mon`, layer lạ, block lạ | |
+| `cad/LenhKl.cs` | lệnh, hàm cho giao diện, thao tác spec `boc`, bảng trên bản vẽ | |
+| `cad/MauKl.cs` | thư viện block của người dùng: thay, đổi tên, trả về, thay trên bản vẽ | |
+| `cad/LopKl.cs` | layer mẫu: tạo, đổi tên, gán, bộ tên `$.` | |
+| `ui/CuaSoKhoiLuong.cs` + `ui/The*.cs` | cửa sổ 5 thẻ | |
+
+Chữ ký hàm giữa các file: xem chú thích trong `cad/KlKieu.cs`.
+
+## 5. Lệnh
+
+| Lệnh | Hỏi | Ra |
+|---|---|---|
+| `PCCC_KHOILUONG` | vùng [Tatca/Chon/Khu] | quét, in tóm tắt, mở cửa sổ |
+| `PCCC_KL_EXCEL` | không hỏi | file .xlsx cạnh bản vẽ, in dòng `[TKPCCC] XLSX …` |
+| `PCCC_KL_BANG` | điểm, cao chữ | bảng khối lượng trên bản vẽ |
+| `PCCC_KL_BLOCK` | [Gan/Nhanhet/Thay/Doiten/Trave/Thaybanve] | gán, thay block |
+| `PCCC_KL_LAYER` | [Gan/Nhanhet/Doiten/Tao/Boten/Trave] | gán, đổi tên, tạo layer |
+
+MCP: thao tác spec `boc` {hop, khu, excel, p}. `dem` giữ nguyên.
+
+## 6. Nghiệm thu
+
+1. Bộ thử thuần: từ điển nhận layer, chữ, DN đúng hết khoá `thu` của khảo sát; m² ống gió, phụ kiện, dây 60 m, quy tắc bơm khớp số tính tay.
+2. accoreconsole: bản vẽ thử có đủ thiết bị, dây 4 loại, ống 3 cỡ, ống gió, quạt; số ra đúng từng dòng; đổi tên layer, thay block, đổi tên block xong bóc lại ra y số cũ.
+3. Hồ sơ thật (máy này, không đưa vào repo): bóc bản vẽ có sẵn bảng khối lượng của người dùng, so từng dòng, giải thích dòng lệch.
+4. `chay_thu.ps1`, `npm test`, `pytest`, `thu_mcp.ps1` không thêm lỗi.

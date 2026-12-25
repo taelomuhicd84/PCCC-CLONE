@@ -1,0 +1,219 @@
+// Kiểu dữ liệu chung của hạng mục bóc khối lượng: phần quét đổ Mon vào, KlTinh gộp thành Dong, cửa sổ và Excel chỉ đọc Dong.
+// File thuần .NET: không được nhắc tới thư viện của AutoCAD để thu_kl_thuan.ps1 biên dịch được ngoài AutoCAD. Thiết kế: ../THIET_KE.md.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace TKPCCC.KhoiLuong
+{
+    /// Số của một dòng ở đâu ra. Thứ tự là độ tin: gộp hai cách khác nhau thì giữ cách kém tin hơn.
+    public enum CachKl { Dem = 0, Do = 1, OngGio = 2, SuyRa = 3, Tay = 4 }
+
+    // ===== Món đọc từ bản vẽ =====
+
+    /// Một món trên bản vẽ, chưa gộp. Mỗi đối tượng (hoặc mỗi bản lặp của MINSERT gộp lại) một món.
+    public class Mon
+    {
+        public string Ma = "";       // mã trong vat_tu.json
+        public string Muc = "";      // mục in ra (khoá MucKl); "" = mục của mã
+        public string QuyCach = "";  // "400x200 EI30", trạng thái block động; ống nước để "" vì DN nằm trong mã
+        public double Sl;            // theo đơn vị của mã: cái, hoặc mét thật (đã nhân hệ số đơn vị)
+        public double M2;            // ống gió: diện tích vỏ, m²; 0 = không áp dụng
+        public double X, Y;          // điểm đại diện, toạ độ WCS của bản vẽ
+        public string Khu = "";      // tên khu; "" = không chia khu
+        public string Handle = "";   // đối tượng NGOÀI CÙNG trong model, để tô sáng
+        public CachKl Cach;
+        public string Nguon = "";    // câu ngắn cho cột "Cách lấy": "layer $.2.9DN25", "block A$C2002c6ff (gán tay)"
+        public bool Ngo;             // máy đoán, cần người xem
+    }
+
+    /// Khu (tầng) người dùng chọn. Số bằng NaN = chưa biết: phần cộng thêm cần số đó thì bỏ qua và nhắc, không tự đoán.
+    public class KhuKl
+    {
+        public string Ten = "";
+        public string Handle = "";                 // đường bao
+        public int SoTang = 1;                     // số tầng giống nhau: nhân mọi món của khu
+        public double CaoSan = double.NaN;         // m, cao độ sàn
+        public double CaoTuyen = double.NaN;       // m, dây / ống đi cách sàn bao nhiêu
+    }
+
+    /// Layer có nét ống, dây, ống gió nhưng chưa gán mã, hoặc máy đoán. Khoá: "tên|màu|kiểu nét" như bản vẽ ghi.
+    public class LopLa
+    {
+        public string Lop = "", KieuNet = "";
+        public int Mau;                            // số ACI của nét; 256 = theo layer
+        public int SoNet; public double Met;
+        public string Ma = ""; public bool DaGan;  // Ma đang dùng để đếm; DaGan = người dùng (hoặc bảng layer mẫu) đã gán, false = máy đoán hoặc bỏ
+        public GoiY GoiY = new GoiY();
+        public List<string> Handle = new List<string>();
+        public string Khoa { get { return Lop + "|" + Mau + "|" + KieuNet; } }
+    }
+
+    /// Block có trong bản vẽ, chưa gán mã hoặc máy đoán.
+    public class BlockLa
+    {
+        public string Ten = "", TrangThai = "";    // TrangThai: Visibility của block động, "" = block thường
+        public string VanTay = "";                 // chữ trong block + số đối tượng: cùng tên mà khác vân tay là block khác
+        public int So;
+        public string Ma = ""; public bool DaGan;
+        public GoiY GoiY = new GoiY();
+        public List<string> Chu = new List<string>();    // chữ nằm trong block
+        public List<string> Handle = new List<string>();
+        public string Khoa { get { return Ten + "|" + TrangThai; } }
+    }
+
+    /// Gợi ý mã. Chac: 1 = người dùng / từ điển chắc, từ 0,8 thì tự nhận khi bóc, dưới 0,8 chỉ gợi ý.
+    public class GoiY
+    {
+        public const double NGUONG = 0.8;
+        public string Ma = "", LyDo = "";
+        public double Chac;
+        public string Loai = "";                   // "ong" "day" "ong_gio" "thiet_bi" "bo" "linh_tinh" "" (không biết)
+    }
+
+    // ===== Dòng khối lượng =====
+
+    public class Dong
+    {
+        public string Muc = "", Ma = "", QuyCach = "", Ten = "", Dvt = "";
+        public Dictionary<string, double> TheoKhu = new Dictionary<string, double>();  // tên khu → số máy của khu (đã nhân số tầng)
+        public double May;                          // số máy đo / đếm, tổng các khu
+        public double Them;                         // phần máy cộng thêm: đoạn đứng, chừa đầu dây, về tủ
+        public double M2;
+        public double Chot = double.NaN;            // người dùng gõ đè; NaN = dùng số máy
+        public double HaoHut;                       // %
+        public CachKl Cach;
+        public List<string> DienGiai = new List<string>();   // mỗi câu một phần của con số: "mặt bằng 60,00 m", "xuống 10 thiết bị × 2 × 1,80 m = 36,00 m"
+        public List<string> Handle = new List<string>();
+        public string GhiChu = "";
+        public bool Ngo;
+        public bool An;                             // dòng bị gộp vào dòng khác (bật tách thì hiện)
+
+        public string Khoa { get { return Muc + "\t" + Ma + "\t" + QuyCach; } }
+        public bool DemCai { get { return Dvt != "m" && Dvt != "m2" && Dvt != "kg"; } }
+        /// Khối lượng đo dùng để in: số gõ đè, không có thì máy + cộng thêm.
+        public double Dung { get { return double.IsNaN(Chot) ? May + Them : Chot; } }
+        /// Khối lượng đặt hàng: cộng hao hụt; hàng đếm cái thì làm tròn lên (trừ sai số dấu phẩy động).
+        public double DatHang
+        {
+            get
+            {
+                double x = Dung * (1 + HaoHut / 100);
+                return DemCai ? Math.Ceiling(x - 1e-6) : x;
+            }
+        }
+    }
+
+    /// Lựa chọn của một lần bóc.
+    public class TuyChonKl
+    {
+        public bool MayDoan = true;                 // dùng gợi ý chắc của máy cho layer, block chưa gán
+        public bool BoBangKyHieu = true;            // bỏ bảng ký hiệu và dải nét mẫu layer
+        public bool KeLayerTat = false;             // kể cả đối tượng trên layer tắt, đóng băng
+        public bool CongThem = true;                // đoạn đứng, chừa đầu, về tủ
+        public bool SuyRa = true;                   // quy tắc suy ra (vòi, lăng, phụ kiện bơm, quạt…)
+        public bool OngGioM2 = false;               // in ống gió theo m² thay cho mét
+        public HashSet<string> Tach = new HashSet<string>(StringComparer.OrdinalIgnoreCase);  // mã gộp đang bật tách ngược với mặc định (khoá GopTach.MaGop)
+        public double CaoTuyen = double.NaN;        // m, cao tuyến chung khi khu không khai
+    }
+
+    /// Phiên bóc của một bản vẽ. Cửa sổ, Excel, bảng trên bản vẽ cùng đọc chỗ này; bóc lại thì KlTinh.GiuSuaTay chép số gõ tay sang.
+    public class PhienKl
+    {
+        public string BanVe = "", DuongDan = "", DuAn = "", Luc = "", DonVi = "";
+        public double HeSoMet = 0.001;
+        public TuyChonKl TuyChon = new TuyChonKl();
+        public List<KhuKl> Khu = new List<KhuKl>();
+        public List<Mon> Mon = new List<Mon>();
+        public List<Dong> Dong = new List<Dong>();
+        public List<LopLa> Lop = new List<LopLa>();
+        public List<BlockLa> Block = new List<BlockLa>();
+        public List<string> CanhBao = new List<string>();
+        /// Tên các cột khu theo thứ tự người dùng chọn; không chia khu thì một cột "CÔNG TRÌNH" (form 13_HSNT cần ít nhất một cột).
+        public List<string> CotKhu()
+        {
+            List<string> t = Khu.Select(k => k.Ten).ToList();
+            foreach (Dong d in Dong) foreach (string k in d.TheoKhu.Keys) if (k != "" && !t.Contains(k)) t.Add(k);
+            return t.Count > 0 ? t : new List<string> { "CÔNG TRÌNH" };
+        }
+    }
+
+    // ===== Dữ liệu: vat_tu.json + khoi_luong.json + mau_cua_toi.json =====
+
+    public class VatTuKl
+    {
+        public string Ma = "", Ten = "", Dvt = "", He = "", Loai = "", KyHieu = "";
+        public string Muc = "KHAC", DoBang = "dem_block", DvtPhu = "";
+        public string Nhom = "";                    // "day_tin_hieu" "day_nguon" "cap" "ong_luon" "ong_thep" "ong_nhua" "ong_gio" "" — chọn hao hụt và quy tắc
+        public string MucIn = "";                   // "theo_tuyen" = in vào mục của tuyến nó nằm trên; "" = Muc
+        public bool? ChongChay;                     // dây: true chống cháy, false thường, null không áp dụng
+    }
+    public class MucKl { public string Ma = "", Ten = "", Hsnt = ""; }
+    public class QuyUocKl
+    {
+        public string Ma = "", Ten = "", Dvt = "", Nguon = "";
+        public double Goc, Tri;                     // Goc = số của file, Tri = số đang dùng (người dùng sửa)
+        public bool CoNguon;                        // false = "quy ước", không có căn cứ
+    }
+    /// Quy tắc suy ra: số = CoThi (khi tổng nguồn > 0) + Σ HeSo × số nguồn × quy ước Nhan ÷ quy ước Chia. Hàng đếm cái làm tròn lên.
+    public class QuyTacKl
+    {
+        public string Ma = "", Ra = "", DienGiai = "", CanCu = "";
+        public Dictionary<string, double> Tu = new Dictionary<string, double>();   // mã nguồn → hệ số; "nhom:<nhóm>" = mọi mã của nhóm
+        public string TuMuc = "";                   // chỉ lấy nguồn của mục này; "" = mọi mục, "=" = từng mục riêng (ống luồn theo hệ)
+        public string MucRa = "";                   // mục của dòng ra; "" = mục của mã ra, "=" = cùng mục với nguồn
+        public double CoThi; public string Nhan = "", Chia = "";
+        public bool ChiKhiThieu = true;             // đã đếm được mã ra trong cùng mục thì thôi
+        public bool Soat;                           // không ra dòng, chỉ so số đếm với số suy ra rồi cảnh báo khi lệch
+        public bool Bat = true;
+    }
+    public class GopTachKl { public string MaGop = "", LyDo = ""; public List<string> MaTach = new List<string>(); public bool MacDinhTach; }
+    /// Một dòng layer mẫu. Ten là tên đang dùng; BoTen: tên theo từng bộ ("PCCC_", "$.") để đổi cả bộ một lần.
+    public class LopMauKl
+    {
+        public string Ma = "", Ten = "", KieuNet = "Continuous", Nhom = "", GhiChu = "";
+        public string Mau = "7";
+        public Dictionary<string, string> BoTen = new Dictionary<string, string>();
+    }
+    /// Block ống gió người dùng: tham số nào là dài, rộng; cao đọc ở đâu.
+    public class BlockGioKl { public string Ten = "", Ma = "", Kieu = "ONG", Dai = "", Rong = "", Cao = "chu"; public double DaiCoDinh; /* mm, block không có tham số dài */ }
+
+    // ===== Hình học thuần cho dây, ống gió, bảng ký hiệu. Toạ độ và cỡ đều bằng MÉT, trừ chỗ ghi khác =====
+
+    public class NetKl { public string Ma = "", Handle = "", Khu = "", Lop = ""; public double[] P = new double[0]; /* x0,y0,x1,y1… */ public double Dai; }
+    public class DiemKl { public string Ma = "", Handle = "", Khu = "", Ten = ""; public double X, Y, W, H; /* tâm, bề rộng, bề cao khung */ }
+    public class ChuKl { public string Chu = ""; public double X, Y, W, H; }
+    /// Phần cộng thêm cho một mã dây / ống của một khu.
+    public class ThemKl { public string Ma = "", Muc = "", Khu = "", DienGiai = ""; public double Met; }
+
+    public enum KieuGio { Ong, Co, Te, Thap, Chac, Con, Van, Mieng, Quat, NoiMem }
+    /// Khối ống gió. Cỡ mm: 1 = phía vào, 2 = phía ra (côn) hoặc nhánh (tê), 3 = nhánh thứ hai. H = 0 là ống tròn đường kính W.
+    public class KhoiGio
+    {
+        public KieuGio Kieu; public string VaiTro = "", He = "", Ei = "", Handle = "", Khu = "";
+        public int W1, H1, W2, H2, W3, H3;
+        public double Dai, GocDo = 90, BanKinh;     // m; độ; m (co: bán kính trong)
+        public double X, Y; public bool ThieuCo;    // ThieuCo: không đọc được đủ cỡ, m² là ước
+    }
+
+    // ===== Hợp đồng giữa các file (chữ ký phải giữ đúng) =====
+    // KlDuLieu.cs   public class BoDuLieu { static BoDuLieu Doc(string fVatTu, string fKhoiLuong, string fRieng); void LuuRieng();
+    //                 Dictionary<string, VatTuKl> VatTu; List<MucKl> Muc; List<QuyUocKl> QuyUoc; List<QuyTacKl> QuyTac; List<GopTachKl> GopTach; List<LopMauKl> LopMau;
+    //                 List<BlockGioKl> BlockGio; Dictionary<string, string> GanLop /* khoá LopLa.Khoa hoặc tên layer → mã, "-" = bỏ */, GanBlock /* BlockLa.Khoa + "|" + VanTay, hoặc BlockLa.Khoa → mã */,
+    //                 BlockThay /* mã → tên block trong PCCC_CUA_TOI.dwg */; Dictionary<string, object> TuDien; VatTuKl Tim(string ma); double Tri(string maQuyUoc); string TenMuc(string ma); }
+    // KlNhanDang.cs public class NhanDangKl { NhanDangKl(BoDuLieu d); GoiY Lop(string lop, int mau, string kieuNet); GoiY Block(string ten, string trangThai, IList<string> chu, int soDoiTuong);
+    //                 GoiY TenThietBi(string chu); int Dn(string chu); bool CoGio(string chu, out int rong, out int cao, out string ei); }
+    // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
+    // KlDay.cs      public static class KlDay { List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); }
+    // KlOngGio.cs   public static class KlOngGio { double ChuVi(int w, int h); double M2(KhoiGio k); List<Mon> RaMon(IEnumerable<KhoiGio> ds, BoDuLieu d, List<string> canhBao); }
+    // KlPhuKien.cs  public static class KlPhuKien { List<Mon> Dem(TKPCCC.TinhToan.MangOng m, List<string> canhBao); }
+    // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net); }
+    // KlXlsx.cs     public static class KlXlsx { byte[] Tao(PhienKl p, BoDuLieu d); }
+    // QuetKl.cs     partial class Lenh: static PhienKl KL_Quet(Document doc, IEnumerable<ObjectId> ids, List<Khu> khu, TuyChonKl tc);
+    // LenhKl.cs     partial class Lenh, public static cho cửa sổ (ngữ cảnh ứng dụng, tự khoá bản vẽ, trả "" hoặc câu lỗi):
+    //                 PhienKl KL_Phien(); string KL_BocLai(); void KL_TinhLai(); string KL_XuatExcel(out string file); int KL_ChonVaPhong(List<string> handle); BoDuLieu KL_DuLieu();
+    //                 string KL_GanBlock(BlockLa b, string ma); string KL_GanLop(LopLa l, string ma);
+    // MauKl.cs      List<string[]> KL_DsMauBlock() /* {mã, tên, hệ, tên block đang dùng, "mau" | "cua_toi", file ảnh} */; string KL_DoiTenBlock(string ma, string ten); string KL_TraMau(string ma);
+    //                 string KL_ThayBanVe(string ma); static string KL_ThayBlock(Database, Transaction, ObjectId br, string ma); static string KL_TenKhoi(string ma);
+    // LopKl.cs      List<LopMauKl> KL_DsLopMau(); string KL_LuuLopMau(List<LopMauKl> ds); string KL_DoiTenLop(string ma, string ten); string KL_TaoLop(); string KL_BoTen(string bo);
+}
