@@ -255,7 +255,7 @@ namespace TKPCCC.KhoiLuong
 
         static readonly string[][] LOAI_CANH = {
             new[] { "NUOC_BOM_?", "NUOC_BOM_BU", @"\bJP\b|JOCKEY|\bBU AP\b|\bBOM BU\b" }, new[] { "NUOC_BOM_?", "NUOC_BOM_DIESEL", @"\bDP\b|DIE[SZ]EL|\b(BOM|DONG CO)\b.*\bDAU\b" }, new[] { "NUOC_BOM_?", "NUOC_BOM_DIEN", @"\bEP\b|\b(BOM|DONG CO)\b.*\bDIEN\b|ELECTRIC" },
-            new[] { "QUAT_?", "QUAT_TANG_AP", @"\b(PAF|SPF)\b|TANG AP|TAO AP" }, new[] { "QUAT_?", "QUAT_HUT_KHOI", @"\b(SEF|CEF)\b|HUT KHOI|SMOKE" }, new[] { "QUAT_?", "QUAT_BU_KHI", @"\b(FAF|OAF)\b|(CAP|BU) (KHI|GIO)" } };
+            new[] { "QUAT_?", "QUAT_TANG_AP", @"\b(PAF|SPF)\b|TANG AP(?![ .\-]*MAI)|TAO AP" }, new[] { "QUAT_?", "QUAT_HUT_KHOI", @"\b(SEF|CEF)\b|HUT KHOI|SMOKE" }, new[] { "QUAT_?", "QUAT_BU_KHI", @"\b(FAF|OAF)\b|(CAP|BU) (KHI|GIO)" } };
         const double CHU_CANH = 2; // m, quy ước máy: chữ cách mép ký hiệu tới đây là ghi cho ký hiệu đó
         /// Loại bơm, quạt theo chữ gần ký hiệu nhất: "EP-01" ⇒ NUOC_BOM_DIEN, "SEF" ⇒ QUAT_HUT_KHOI. "" = không thấy chữ nào nói loại, hoặc chữ gần nhất nói hai loại.
         public string LoaiTheoChu(string tho, DiemKl k, List<ChuKl> chu)

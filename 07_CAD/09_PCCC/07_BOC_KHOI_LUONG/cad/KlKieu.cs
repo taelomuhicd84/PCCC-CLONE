@@ -43,6 +43,15 @@ namespace TKPCCC.KhoiLuong
         public int SoTang = 1;                     // số tầng giống nhau: nhân mọi món của khu
         public double CaoSan = double.NaN;         // m, cao độ sàn
         public double CaoTuyen = double.NaN;       // m, dây / ống đi cách sàn bao nhiêu
+
+        /// Cao độ sàn (san) hoặc khoảng dây, ống cách sàn người dùng gõ, theo m, đọc như chữ cao độ trên bản vẽ: "+3.600" là 3,6. Trả "" hoặc câu lỗi; "3600" là gõ nhầm theo mm.
+        public static string DocCao(string chu, bool san, out double x)
+        {
+            x = TKPCCC.TinhToan.SoVn.DocSoCote(chu.Replace('\u2212', '-'));
+            if (double.IsNaN(x)) return "\"" + chu + "\" không đọc được, chỗ này chỉ nhận một số theo m";
+            if (san ? Math.Abs(x) >= 1000 : x <= 0 || x >= 100) return "\"" + chu + "\" chưa đúng: " + (san ? "cao độ sàn ghi theo m" : "dây, ống cách sàn ghi theo m, lớn hơn 0 và nhỏ hơn 100") + ", vd 3,6";
+            return "";
+        }
     }
 
     /// Layer có nét ống, dây, ống gió nhưng chưa gán mã, hoặc máy đoán. Khoá: "tên|màu|kiểu nét" như bản vẽ ghi.
@@ -249,7 +258,7 @@ namespace TKPCCC.KhoiLuong
     //                 void NetLap(List<NetKl> ong, HashSet<string> trung, HashSet<string> roi) /* điền vào hai tập: trùng khít; mảnh chép rời */; List<LapKl> BanChep(List<DiemKl> kh, List<ChuKl> chu, HashSet<string> daBo) /* chỉ để nhắc */;
     //                 nhận theo chỗ nằm: HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); HashSet<string> DauTrenOng(List<DiemKl> kh, List<NetKl> ong, List<ChuKl> chu) /* ký hiệu tròn là đầu phun */; string OngDuoi(DiemKl k, List<NetKl> ong) /* mã ống dưới van */;
     //                 Dictionary<string, int> OngChinh(List<NetKl> net, List<NetKl> ong) /* layer → số đầu ống nhánh đấu vào */; List<DiemKl> NgoaiOng(List<DiemKl> dau, List<NetKl> ong); Dictionary<NetKl, HashSet<DiemKl>> DauTrenNet(IEnumerable<NetKl> net, List<DiemKl> dau);
-    //                 Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau) /* nhóm "layer|màu|kiểu nét" → các nét là ống */
+    //                 Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau, Dictionary<string, TheoDauKl> chiTiet = null) /* nhóm "layer|màu|kiểu nét" → các nét là ống; chiTiet: số mét từng phần để viết câu báo */
     // KlTo.cs       public static class KlTo { List<ToKl> Tim(List<double[]> khung, List<ChuKl> chu); Dictionary<string, ToKl> Loc(List<double[]> khung, List<ChuKl> chu, List<DiemKl> mon, List<ToKl> nghi = null) /* Handle → tờ, hình không đếm; nghi: tờ còn nghi, vẫn đếm */;
     //                 bool LaMatBang(string chu); string Tang(string ten) /* tầng, nhà ghi trong tên mặt bằng, "" = không ghi */; }
     // KlOngGioNet.cs public static class KlOngGioNet { KqOngNet Ghep(List<NetKl> net, List<ChuCoGio> chu, double chuCach, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo, ICollection<string> lopTin = null) /* lopTin: layer người dùng đã gán ống gió */;

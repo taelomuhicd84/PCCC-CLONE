@@ -570,7 +570,7 @@ namespace TKPCCC
             Dictionary<string, ToKl> bo = KlTo.Loc(g.KhungTo, chu, g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).Concat(g.Net.Concat(g.NetLa).Where(n => n.N.P.Length > 1).Select(giua)).ToList(), nghi);
             List<DiemKl> dem0 = kh.Concat(g.Gio.Select(x => x.D)).Concat(g.Net.Where(n => !n.Dan && n.N.P.Length > 1).Select(giua)).ToList(); // tờ chỉ có ống, dây, ống gió cũng phải nhắc
             nghi.RemoveAll(t => !dem0.Any(k => k.X >= t.X0 && k.X <= t.X1 && k.Y >= t.Y0 && k.Y <= t.Y1));
-            if (nghi.Count > 0) g.CanhBao.Add("Vẫn đếm trên " + nghi.Count + " tờ mang tên sơ đồ, chi tiết hay mặt cắt nhưng chưa chắc: " + KL_Ke(nghi.Select(cho)) + ". Không phải mặt bằng thì bấm Chọn vùng, bóc riêng các mặt bằng.");
+            if (nghi.Count > 0) g.CanhBao.Add("Vẫn đếm trên " + nghi.Count + " tờ, hình mang tên sơ đồ, chi tiết, mặt cắt hay ghi chú nhưng chưa chắc: " + KL_Ke(nghi.Select(cho)) + ". Không phải mặt bằng thì bấm Chọn vùng, bóc riêng các mặt bằng.");
             HashSet<string> daBo = new HashSet<string>(bo.Keys);
             List<KhoiGom> boKh = g.Khoi.Where(k => bo.ContainsKey(k.D.Handle)).ToList(); List<NetGom> boNet = g.Net.Where(n => bo.ContainsKey(n.N.Handle)).ToList(); List<GioGom> boGio = g.Gio.Where(x => bo.ContainsKey(x.D.Handle)).ToList();
             if (bo.Count > 0 && boKh.Count(k => k.M != null) == kh.Count && boNet.Count == g.Net.Count && boGio.Count == g.Gio.Count)

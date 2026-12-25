@@ -184,12 +184,12 @@ namespace TKPCCC.KhoiLuong
             string v = CuaSoKhoiLuong.O(r, cot);
             if (v == So(cu)) return;
             r.Cells[cot].Value = So(cu);
-            if (cot == "san") // đọc như dòng lệnh: "+3.600" trên bản vẽ là 3,6 m; hầm thì cao sàn âm
+            if (cot != "tang") // hai cột cao độ đọc y như dòng lệnh
             {
-                x = v == "" ? double.NaN : SoVn.DocSoCote(v.Replace('\u2212', '-'));
-                if (v != "" && double.IsNaN(x)) { Cs.Bao("\"" + v + "\" không đọc được, ô này chỉ nhận một số theo m. Giữ số cũ.", true); return; }
+                x = double.NaN; string loi = v == "" ? "" : KhuKl.DocCao(v, cot == "san", out x);
+                if (loi != "") { Cs.Bao(loi + ". Giữ số cũ.", true); return; }
             }
-            else if (!Cs.DocSo(v, cot == "tang" ? "tầng" : "m", out x)) return;
+            else if (!Cs.DocSo(v, "tầng", out x)) return;
             if (cot == "tang" && !(x >= 1 && x == Math.Floor(x) && x < 1000)) { Cs.Bao("Số tầng phải là số nguyên từ 1. Giữ số cũ.", true); return; }
             if (cot == "tang") k.SoTang = (int)x; else if (cot == "san") k.CaoSan = x; else if (k == null) t.CaoTuyen = x; else k.CaoTuyen = x;
             r.Cells[cot].Value = So(x);

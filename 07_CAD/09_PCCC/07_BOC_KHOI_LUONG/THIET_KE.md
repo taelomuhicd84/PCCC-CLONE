@@ -46,7 +46,8 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
   **Đầu phun** chưa ai gán mã: nhóm ký hiệu tròn không chữ (block cùng tên, hoặc vòng tròn rời cùng bán kính cùng layer) từ 8 cái, từ 70 % có tâm hoặc điểm chèn nằm trên nét ống (lệch không quá nửa cỡ ký hiệu,
   tối đa 0,3 m), cỡ 0,15–1,5 m, cách nhau không quá 5 m thì là đầu phun. Block trùng tên đầu phun trong từ điển mà khác hình thì từng cái phải nằm trên ống mới đếm. Hướng theo chữ trong bản vẽ, không rõ thì hướng xuống kèm câu nhắc.
   **Ống theo đầu phun** (`KlLoaiTru.OngTheoDau`): còn từ 6 đầu phun không nằm trên ống nào thì xét mọi nét chưa có mã, kể cả layer cột, layer 0. Nhóm cùng layer, màu, kiểu nét có từ 3 nét mà mỗi nét đi qua tâm từ 2 đầu phun như vậy
-  thì các nét đó là ống, rồi lan sang nét hở cùng nhóm đấu đầu vào, song song hoặc vuông góc. Phần còn lại của nhóm không đếm; câu báo ghi cả hai số mét. Còn từ 5 đầu phun và từ 10 % số đầu không nằm trên ống nào thì in câu nhắc.
+  thì các nét đó là ống. Nét không có đầu phun, cùng nhóm, song song hoặc vuông góc: chạm hai ống khác nhau thì nhận; chỉ chạm một đầu (ống cấp, nhưng cũng có thể là tường) thì nhận khi tổng mét không quá tổng mét nét có đầu phun, vượt thì bỏ cả phần đó.
+  Nhóm nhiều đầu phun xét trước; đầu phun đã nằm trên ống nhận rồi không làm chứng cho nhóm sau (trục nhà, nét nội thất đi qua hàng đầu phun). Câu báo ghi riêng mét có đầu phun, mét nhận theo, mét chưa đếm. Còn từ 5 đầu phun và từ 10 % số đầu không nằm trên ống nào thì in câu nhắc.
   **Nét ống vẽ lặp** (ô "Bỏ bảng ký hiệu, tờ sơ đồ, chi tiết, nét vẽ lặp"): nét trùng khít nét khác (kể cả vẽ ngược chiều) chỉ tính một; từ 8 mảnh chép ra chỗ khác cùng một khoảng dời, bản gốc nối ống còn bản chép hở cả hai đầu
   thì bỏ bản chép. Tầng điển hình chép đủ cả mạng nên các nét vẫn nối nhau: giữ hết.
   **Chưa rõ cỡ, chưa rõ loại** (mã `ONG_CHUA_RO`, `DAY_CHUA_RO`, cố ý không có trong `vat_tu.json`): mỗi layer một dòng tô máy đoán ở mục ống, mục báo cháy; đúng số mét đo, không hao hụt, không vào quy tắc suy ra,
@@ -67,7 +68,7 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
   Hệ của ống theo chữ cạnh ống, rồi tên layer, rồi loại hồ sơ; gió thải, gió tươi, điều hoà không thuộc PCCC thì không cộng, báo số mét theo layer. Hai block ống cùng tim kéo chồng đầu nhau thì trừ phần chồng.
 - **Đ10. Suy ra chỉ phần chưa có trên bản vẽ**, xét ở MỌI mục (bước quét không biết van, ống luồn thuộc hệ nào nên để ở mục mặc định của mã). Hàng đếm cái: đếm được một cái, hoặc người dùng đã gõ số (kể cả gõ 0), là lấy số đó, không suy ra thêm;
   riêng quy tắc tính theo từng mục (`tu_muc` "=") thì dòng thêm tay ở mục khác không chặn. Lý do luôn ghi ở diễn giải; đếm ít hơn tổng các quy tắc mà chưa ai gõ số thì thêm câu nhắc.
-  Hàng đo mét (ống luồn): suy ra = mét dây trừ mét ống luồn đã vẽ ở mọi mục, dương mới ra dòng, hễ có trừ là có câu nhắc; máng, thang cáp không phải ống luồn. Gõ đè ít hơn số đã vẽ thì vẫn trừ theo số đã vẽ, không suy ra bù.
+  Hàng đo mét (ống luồn): suy ra = mét dây trừ mét ống luồn đã vẽ ở mọi mục, dương mới ra dòng, hễ có trừ là có câu nhắc, nói rõ phần trừ lấy từ bản vẽ, từ số gõ đè hay từ dòng thêm tay; máng, thang cáp không phải ống luồn. Gõ đè ít hơn số đã vẽ thì vẫn trừ theo số đã vẽ, không suy ra bù.
   Người dùng tự thêm dòng hay gõ đè ống luồn ở đúng mục đó thì giữ số của họ, mục đó không suy ra. Dòng suy ra ghi rõ "suy ra từ…", gõ đè được, tắt được từng quy tắc. Quy tắc là dữ liệu trong `03_DU_LIEU/khoi_luong.json`.
 - **Đ10b. Số người dùng gõ không bao giờ bị giấu**: dòng thêm tay và dòng gõ đè vẫn in dù mã đó đang gộp vào dòng khác. Dòng thêm tay luôn đứng riêng, cộng vào số máy đo cùng mã (ống trục đứng, phần không vẽ), trùng mã thì có câu nhắc. Số gõ nhớ kèm đơn vị: đổi ống gió sang m² rồi về mét thì số mét trở lại.
   Gõ đè dòng tổ hợp chuông, đèn, nút rồi tách thì nút, còi đèn theo số gõ.
@@ -75,7 +76,8 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
 - **Đ12. Chưa làm đợt này**: ký hiệu vẽ nét rời (trừ đầu phun tròn, xem Đ6), web hiện quy cách, mã ưu tiên 3 (bồn và bộ trộn bọt, chống sét chi tiết). Ghi ở mục nợ của TIEN_DO.
 - **Đ13. Phần người dùng gõ** (số đè kèm đơn vị, hao hụt riêng, ghi chú, dòng thêm tay), khu, lựa chọn khác mặc định (sáu ô bật tắt, gộp tách, cao tuyến cả công trình) và vùng bóc cất trong NOD của bản vẽ, khoá `TKPCCC_KHOI_LUONG` (Xrecord, JSON chỉ ký tự ASCII).
   Ghi mỗi lần sửa, mỗi lần bóc và ngay trước khi lưu DWG; nạp khi bản vẽ chưa có phiên. Chưa gõ, chưa chia khu, chưa đổi lựa chọn nào thì không ghi gì, kể cả vùng bóc. Số quy ước, bật tắt quy tắc, bảng gán không nằm ở đây mà ở `mau_cua_toi.json`, chung cho mọi bản vẽ.
-  Đổi vùng bóc (so các đối tượng bắt được và đường bao khu, không so toạ độ hai góc) thì bỏ số đè, kê ra ở cảnh báo, còn lại giữ.
+  Đổi vùng bóc (`KlTinh.CungVung`: so các đối tượng bắt được, kể cả từng món nằm trong một block lớn, và đường bao khu; không so toạ độ hai góc) thì bỏ số đè, kê ra ở cảnh báo, còn lại giữ.
+  Món đã gõ số mà lần quét sau không còn trên bản vẽ thì dòng vẫn giữ, đánh dấu bằng khoá `mat` trong phần cất (không dò câu ở cột Ghi chú, vì người dùng sửa được cột đó).
   Phiên nhớ dấu của bảng gán, layer mẫu lúc quét (`KL_DauGan`): dấu khác thì mở thẻ Khối lượng, xuất Excel, chèn bảng, gửi web đều tự bóc lại. Mỗi bản vẽ một file Excel, một bảng: bóc vùng nào cũng ghi đè đúng chỗ đó.
   File Excel người dùng đã lưu bằng Excel (trong zip có mục lạ so với thứ `KlXlsx` ghi) được cất thành `_cu_<ngày>_<giờ>.xlsx` trước khi ghi đè.
 

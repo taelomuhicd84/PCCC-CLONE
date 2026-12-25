@@ -87,6 +87,10 @@ namespace TKPCCC.TinhToan
             foreach (string[] c in new[] { new[] { "QUẠT HÚT KHÓI", "QUAT_HUT_KHOI" }, new[] { "CEF 2", "QUAT_HUT_KHOI" }, new[] { "QUẠT HÚT KHỐI ĐẾ", "" }, new[] { "VAN GÓC", "HVT_VAN_GOC" }, new[] { "VAN CONG", "VAN_CONG" }, new[] { "VAN BI", "VAN_BI" }, new[] { "VAN CHẶN", "HVT_VAN_CHAN" } })
                 blk(c[0], "", "", 9, c[1], c[1] == "" ? 0.5 : 0.85);
             blk("FD-DN50", "", "", 9, "", 0); blk("bom chim nuoc thai", "", "", 9, "", 0);
+            // "TẦNG ÁP MÁI" không phải "tăng áp", cả ở tên quạt lẫn ở chữ cạnh ký hiệu quạt
+            foreach (string[] c in new[] { new[] { "QUẠT HÚT KHÓI TẦNG ÁP MÁI", "QUAT_HUT_KHOI" }, new[] { "QUẠT TĂNG ÁP TẦNG ÁP MÁI", "QUAT_TANG_AP" }, new[] { "QUẠT TẦNG ÁP MÁI", "QUAT_?" } }) k.Chu("tên " + c[0], n.LuatTen(c[0]), c[1]);
+            foreach (string[] c in new[] { new[] { "HÚT KHÓI TẦNG ÁP MÁI", "QUAT_HUT_KHOI" }, new[] { "TĂNG ÁP TẦNG ÁP MÁI", "QUAT_TANG_AP" }, new[] { "TẦNG ÁP MÁI", "" } })
+                k.Chu("chữ cạnh quạt: " + c[0], n.LoaiTheoChu("QUAT_?", new DiemKl { X = 0, Y = 0, W = 1, H = 1 }, new List<ChuKl> { new ChuKl { X = 0, Y = 0.8, W = 1, H = 0.2, Chu = c[0] } }), c[1]);
             k.Chu("loại của ngắt ống, mũi tên, PUMP", n.Block("DUCT BREAK", "", new string[0], 1).Loai + "|" + n.Block("FLOW ARROW", "", new string[0], 2).Loai + "|" + n.Block("PUMP", "", new string[0], 3).Loai, "bo|bo|thiet_bi");
 
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
@@ -105,6 +109,7 @@ namespace TKPCCC.TinhToan
             // nhãn ống gió ghi kèm lưu lượng, vận tốc, cao độ vẫn là cỡ ống; thép hình, cột và nhãn quạt thì không
             gio("800x400 - 12000 m3/h", "800x400|||ong"); gio("800x400\n12000 m3/h", "800x400|||ong"); gio("800x400 (12000m³/h)", "800x400|||ong"); gio("800x400 L=12000 m3/h", "800x400|||ong"); gio("SEAD 800x400 Q=12.000m3/h", "800x400||hut_khoi|ong");
             gio("800x400 3500 l/s", "800x400|||ong"); gio("800x400 V=8m/s", "800x400|||ong"); gio("800x400 H=2800", "800x400|||ong"); gio("600x300 (H+2800)", "600x300|||ong"); gio("SAG 300x300 500 m3/h", "300x300||cap_bu|mieng");
+            gio("ỐNG HÚT KHÓI TẦNG HẦM 1200x400", "1200x400|||ong"); gio("ỐNG GIÓ HẦM B1 1200x400", "1200x400|||ong"); gio("HẦM TỰ HOẠI 2000x1500", ""); gio("HẦM 2000x1500", "");
             foreach (string s in new[] { "H 400x200", "H-400x200x8x13", "H-400x200", "V 50x50", "L=100x100", "CỘT 300x300 H=3500", "QUẠT 600x600 12000 m3/h" }) gio(s, "");
 
             BangTenLayer(k, n);
@@ -112,10 +117,11 @@ namespace TKPCCC.TinhToan
         }
 
         // tên layer hay gặp → kết quả đúng: số = ống chữa cháy DN đó, ong = ống chữa cháy chưa rõ cỡ, gio = ống gió, tang_ap = ống gió tăng áp, khong = không phải ống, dây PCCC
-        const string TEN_LAYER = @"ỐNG DN25=25|ONG_DN40=40|DN65=65|SP-DN25=25|SPRINKLER D65=65|CC-D100=100|ỐNG CHỮA CHÁY DN100=100|CHỮA CHÁY D80=80|FIRE PIPE D100=100|FF-PIPE-DN100=100|ỐNG THÉP TRÁNG KẼM DN100=100|ONG PHI 90=80|ỐNG CẤP NƯỚC CHỮA CHÁY DN150=150|ỐNG HỌNG NƯỚC VÁCH TƯỜNG DN50=50|ỐNG CẤP HỌNG D65=65
+        const string TEN_LAYER = @"ỐNG DN25=25|ONG_DN40=40|DN65=65|SP-DN25=25|SPRINKLER D65=65|CC-D100=100|ỐNG CHỮA CHÁY DN100=100|CHỮA CHÁY D80=80|FIRE PIPE D100=100|FF-PIPE-DN100=100|ỐNG THÉP TRÁNG KẼM DN100=100|ONG PHI 90=80|ỐNG CẤP NƯỚC CHỮA CHÁY DN150=150|ỐNG HỌNG NƯỚC VÁCH TƯỜNG DN50=50|ỐNG CẤP HỌNG D65=65|TUYENONG D100=100|PCCC D100=100
 |ỐNG ĐỨNG DN100=100|ỐNG TRỤC DN100 - TẦNG HẦM=100|ỐNG CỘT ÁP DN100=100|ỐNG DN100 CỐT +3.200=100|FIRE HYDRANT PIPE DN100=100|ỐNG CPVC SPRINKLER DN25=25|ỐNG CPVC DN25=25|ỐNG PPR CHỮA CHÁY D60=50|ỐNG CẤP NƯỚC TRỤ DN100=100|ỐNG CẤP NƯỚC SINH HOẠT VÀ CHỮA CHÁY DN100=100|ỐNG CHỮA CHÁY LỐI THOÁT NẠN DN65=65|ỐNG BƠM TĂNG ÁP DN65=65|FF-DRAIN DN50=50|ỐNG HÚT BƠM DN150=150|CHỮA CHÁY VÁCH TƯỜNG DN65=65
 |ỐNG CHỮA CHÁY=ong|CHỮA CHÁY=ong|CẤP NƯỚC CHỮA CHÁY=ong|SPRINKLER PIPE=ong|FIRE HYDRANT=ong|CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG HỌNG NƯỚC VÁCH TƯỜNG=ong|HỆ THỐNG CHỮA CHÁY VÁCH TƯỜNG=ong|ỐNG TRỤC CHỮA CHÁY=ong|TRỤC ĐỨNG CHỮA CHÁY=ong|TRỤC CẤP NƯỚC CHỮA CHÁY=ong|WALL HYDRANT PIPE=ong
-|HỆ THỐNG PHÒNG CHÁY CHỮA CHÁY=ong|HỆ THỐNG TỰ ĐỘNG CHỮA CHÁY=ong|ỐNG CHỮA CHÁY PHÒNG BƠM=ong|ỐNG HÚT BỂ NƯỚC CHỮA CHÁY=ong|CHỮA CHÁY KHU VỰC 1=ong
+|HỆ THỐNG PHÒNG CHÁY CHỮA CHÁY=ong|HỆ THỐNG TỰ ĐỘNG CHỮA CHÁY=ong|ỐNG CHỮA CHÁY PHÒNG BƠM=ong|ỐNG HÚT BỂ NƯỚC CHỮA CHÁY=ong|CHỮA CHÁY KHU VỰC 1=ong|FIRE FIGHTING PIPE=ong|FIRE FIGHTING=ong|ỐNG CC=ong|ỐNG CC VÁCH TƯỜNG=ong|DRENCHER=ong|SP-PIPE=ong
+|BAN CÔNG D60=khong|MÓNG D60=khong|BÓNG ĐÈN D90=khong|GIÁ ĐỠ ỐNG DN100=khong|GIÁ ĐỠ ỐNG CHỮA CHÁY=khong|TY TREO ỐNG DN100=khong|LỖ CHỜ ỐNG DN100=khong|LAN CAN ỐNG THÉP D60=khong|BÌNH CO2=khong|BÌNH CHỮA CHÁY CO2=khong|FIRE FIGHTING PUMP ROOM=khong
 |ỐNG THOÁT D90=khong|ỐNG THOÁT SÀN D90=khong|ỐNG THOÁT XÍ D114=khong|ỐNG THOÁT NƯỚC DN100=khong|ỐNG THÔNG HƠI D60=khong|ỐNG NƯỚC NGƯNG D34=khong|ỐNG CẤP NƯỚC D60=khong|ỐNG CẤP NƯỚC LẠNH D42=khong|ỐNG NƯỚC NÓNG D27=khong|CẤP NƯỚC SINH HOẠT DN50=khong|NƯỚC SINH HOẠT DN50=khong|ỐNG UPVC D90=khong|ỐNG PPR D60=khong|ỐNG GAS DN25=khong|ỐNG ĐỒNG D34=khong|ỐNG HÚT WC D100=khong|ỐNG HÚT MÙI D110=khong|ỐNG NƯỚC GIẢI NHIỆT DN150=khong|ỐNG LUỒN DN20=khong
 |WASTE PIPE D90=khong|SOIL PIPE D114=khong|DRAINAGE PIPE D114=khong|VENT PIPE D60=khong|RAIN WATER PIPE D90=khong|COLD WATER PIPE DN50=khong|HOT WATER PIPE DN50=khong|DOMESTIC WATER PIPE DN50=khong|CHILLED WATER PIPE DN100=khong|CONDENSATE PIPE D34=khong|CỘT ỐNG THÉP D90=khong|CỘT ỐNG THÉP D114=khong|DETAIL PIPE DN50=khong|CENTER LINE PIPE DN100=khong
 |ĐƯỜNG XE CHỮA CHÁY=khong|BÃI ĐỖ XE CHỮA CHÁY=khong|BỂ NƯỚC CHỮA CHÁY=khong|BỂ NƯỚC PCCC=khong|TRẠM BƠM CHỮA CHÁY=khong|PHÒNG BƠM CHỮA CHÁY=khong|THANG CHỮA CHÁY=khong|TỦ CHỮA CHÁY=khong|BÌNH CHỮA CHÁY=khong|KHU VỰC CHỮA CHÁY=khong|BÁN KÍNH CHỮA CHÁY=khong

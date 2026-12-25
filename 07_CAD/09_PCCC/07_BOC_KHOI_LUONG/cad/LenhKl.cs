@@ -688,10 +688,10 @@ namespace TKPCCC
                 if (r.Status != PromptStatus.OK) throw new System.Exception("đã huỷ, bản vẽ không đổi");
                 KhuKl k = new KhuKl { Ten = ten, SoTang = md.SoTang, CaoSan = md.CaoSan, CaoTuyen = md.CaoTuyen };
                 string[] o = r.StringResult.Split(';').Select(x => x.Trim()).ToArray();
-                string loi = o.Length > 3 ? "chỉ nhận ba số cách nhau bằng dấu chấm phẩy" : "", l;
+                string loi = o.Length > 3 ? "chỉ nhận ba số cách nhau bằng dấu chấm phẩy" : "";
                 if (loi == "" && o[0] != "" && (!int.TryParse(o[0], out k.SoTang) || k.SoTang < 1)) loi = "số tầng phải là số nguyên từ 1";
-                if (loi == "" && o.Length > 1 && o[1] != "" && double.IsNaN(k.CaoSan = SoVn.DocSoCote(o[1]))) loi = "không đọc được cao độ sàn \"" + o[1] + "\"";
-                if (loi == "" && o.Length > 2 && o[2] != "") { k.CaoTuyen = SoVn.DocO(o[2], "m", out l); loi = l != "" ? l : k.CaoTuyen <= 0 ? "dây, ống cách sàn phải lớn hơn 0" : ""; }
+                if (loi == "" && o.Length > 1 && o[1] != "") loi = KhuKl.DocCao(o[1], true, out k.CaoSan);
+                if (loi == "" && o.Length > 2 && o[2] != "") loi = KhuKl.DocCao(o[2], false, out k.CaoTuyen);
                 if (loi == "") return k;
                 ed.WriteMessage("\n[TKPCCC] " + loi + ". Nhập lại, vd \"3; 7,2; 3,2\".");
             }

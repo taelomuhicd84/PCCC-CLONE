@@ -170,6 +170,11 @@ $o8 = Chay 'kb8' ($nap + @('PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y
 {"op":"chu","p":[5500,250],"t":"DN25","cao":200},{"op":"chu","p":[5500,3250],"t":"DN25","cao":200},{"op":"chu","p":[5500,6250],"t":"DN25","cao":200},{"op":"chu","p":[-250,2500],"t":"DN65","cao":200,"goc":90},{"op":"chu","p":[-250,16000],"t":"DN65","cao":200,"goc":90}]}' | Set-Content -Encoding ascii "$T\cot.json"
 '{"ops":[{"op":"boc"}]}' | Set-Content -Encoding ascii "$T\cot_boc.json"
 $o9 = Chay 'kb9' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\cot.dwg`"", 'PCCC_SPEC', "$T\cot.json", 'ZOOM', 'E', '_.CHPROP', 'C', '-6000,-4500', '16000,27000', '', '_C', '1', '', '_.CHPROP', 'C', '-6000,-5500', '26000,-4800', '', '_C', '3', '', 'PCCC_SPEC', "$T\cot_boc.json", '_.QUIT', '_Y'))
+# khoi_lon.dwg: 2 BC_KHOI o [0,0]-[20000,10000], 5 BC_KHOI o [0,50000]-[40000,60000], tat ca nam trong MOT block NEN: doi vung thi so go cua vung cu phai bo
+'{"ops":[{"op":"dat","ma":"BC_KHOI","p":[[5000,5000],[9000,5000],[5000,55000],[10000,55000],[15000,55000],[20000,55000],[25000,55000]]}]}' | Set-Content -Encoding ascii "$T\khoi_lon.json"
+$p1 = @('PCCC_KHOILUONG', 'Chon', '-100,-100', '20100,10100', '')
+$o11 = Chay 'kb11' (@('INSUNITS', '4') + $nap + @('OSMODE', '0', '_.SAVEAS', '2018', "`"$T\khoi_lon.dwg`"", 'PCCC_SPEC', "$T\khoi_lon.json", 'ZOOM', 'E', '_.-BLOCK', 'NEN', '0,0', 'W', '-3000,-3000', '45000,65000', '', '_.-INSERT', 'NEN', '0,0', '1', '1', '0', 'ZOOM', 'E',
+  'PCCC_KHOILUONG', '', 'THU_KL_PHIEN', 'go', 'THU_KL_PHIEN', 'xem') + $p1 + @('THU_KL_PHIEN', 'xem', 'THU_KL_PHIEN', 'go') + $p1 + @('THU_KL_PHIEN', 'xem', 'PCCC_KHOILUONG', 'Chon', '-100,49900', '40100,60100', '', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y'))
 $o10 = Chay 'kb10' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\doan.dwg`"", 'THU_KL_DOAN', '_.QUIT', '_Y'))
 function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
 $q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
@@ -316,6 +321,10 @@ XemP $o7 5 '7;9;False;True;phien_b;11.25;1;0' 'QSAVE tu cat lai so 9; Save As th
 XemP $o7 6 '1;1;True;False;phien_b;0;0;0' 'UCS xoay 45 do: (9000,5000) trong o, (5000,5000) chi nam trong hop bao'
 XemP $o7 7 '7;7;False;False;phien_b;11.25;0;1' 'PCCC_GAN DAU_LA = BC_NHIET doi luon gan BC_LUA cua cua so'
 XemP $o8 1 '7;9;False;True;phien;11.25;0;1' 'mo lai phien.dwg: con so 9 da go, con cao tuyen ca cong trinh 3,2'
+XemP $o11 1 '7;9;False;True;khoi_lon;0;0;0' 'mat bang trong mot block lon: boc ca, go 9'
+XemP $o11 2 '2;2;True;False;khoi_lon;0;0;0' 'doi sang vung co 2 cai: bo so 9 va noi ro'
+XemP $o11 3 '2;9;False;True;khoi_lon;0;0;0' 'go 9 cho vung nay roi chon lai dung vung: con so 9'
+XemP $o11 4 '5;5;True;False;khoi_lon;0;0;0' 'doi sang vung co 5 cai: bo so 9 va noi ro'
 
 '--- may doan theo ten block, ten layer; gan layer ong gio; tat may doan ---'
 $dt = 'BC_KHOI=2;BC_NHIET=1;BC_NUTAN=1;MIENG_HUT 400x200=1;NUOC_BOM_DIESEL=1;ONG_DN100=20;{0}PK_BIT DN100=2;QUAT_HUT_KHOI=1;SPR_VAN_OSY_DN100=1'
