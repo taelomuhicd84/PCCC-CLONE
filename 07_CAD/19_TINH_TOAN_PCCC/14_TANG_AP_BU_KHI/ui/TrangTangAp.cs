@@ -21,7 +21,7 @@ namespace TKPCCC.TinhToan.TangAp
         // chữ lõi gọi từng cột trong câu lỗi, theo COT_CUA; cột 0 (tên) không sai được
         static readonly string[] TEN_LOI = { null, "loại cửa", "tầng", "rộng", "cao", "số cánh", "rộng cánh lớn", "chiều mở", "số cửa mỗi tầng", "số cửa mở", "khe nối tiếp" };
         static readonly string[] MACH = { "", "", "Dạng 5, 2-14, B1; trống = một tầng không tên", "", "", "1 hoặc 2", "Cửa hai cánh; trống = nửa bề rộng", "Cánh mở vào hay ra khỏi vùng tăng áp; trống = lấy khe lớn hơn",
-            "0 = không tính dòng này", "Trống cả bảng = máy chọn", "Khe phía sau cửa, vd cửa khoang đệm; trống = không có" };
+            "0 = không tính dòng này", "Trống = máy chọn; thang, giếng thang: gõ 0 là đóng; khoang đệm: gõ một dòng thì dòng trống là đóng", "Khe phía sau cửa, vd cửa khoang đệm; trống = không có" };
 
         readonly DataGridView gHe = GiaoDien.Bang(), g = GiaoDien.Bang();   // g: lưới cửa, Tag của dòng = CuaTa
         readonly LuoiThamSo luoi = new LuoiThamSo();
@@ -324,8 +324,10 @@ namespace TKPCCC.TinhToan.TangAp
             if (AcApp.DocumentManager.MdiActiveDocument == null) { Bao("Chưa mở bản vẽ nào trong AutoCAD: mở bản vẽ rồi bấm lại."); return; }
             Form f = FindForm();
             if (f != null) f.Hide();
+            Lenh.TT_TaTin = "";
             GiaoDien.GuiLenh(lenh + " ", lenh, delegate
             {
+                nhac = Lenh.TT_TaTin;
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (!IsDisposed) MoLai();
             });
@@ -383,7 +385,10 @@ namespace TKPCCC.TinhToan.TangAp
             KqTa k = dang < 0 ? null : kq.He[dang];
             ToMauCua(k != null && k.Loi.Count > 0);
 
-            List<string> d = new List<string>();
+            List<string> d = new List<string>();                            // lý do chưa có kết quả đứng đầu, rồi mới tới số và các câu lưu ý
+            bool tin = nhac.Length > 0 && nhac == Lenh.TT_TaTin;
+            if (tin) d.Add(nhac);
+            foreach (string l in k != null && k.Loi.Count > 0 ? k.Loi : kq.Loi) d.Add((k != null && k.Loi.Count == 0 ? "Chưa vẽ, chưa xuất được: " : "") + l);
             if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienTangAp.BanVe + "): bấm " + N_QUET + " cho bản vẽ đang mở.");
             if (k == null) Muc("Chưa có hệ nào", NEN_CB);
             else if (k.Loi.Count > 0) Muc(k.Ten() + " · CHƯA TÍNH ĐƯỢC · " + k.Loi.Count + " chỗ thiếu hoặc sai", NEN_LOI);
@@ -393,8 +398,7 @@ namespace TKPCCC.TinhToan.TangAp
                 Muc((banVeKhac ? "BẢN VẼ KHÁC · " : "") + k.Ten() + " · " + SoTinh.ChuMuc(m) + (k.CoQuat ? " · Q " + SoVn.Viet(k.QQuat, 0) + " m³/h · H " + So(k.HChon, 1) + " Pa" : " · bù tự nhiên"), m == MucDat.ThongTin ? NEN_CB : Nen(m));
                 TomTat(k, d);
             }
-            if (nhac.Length > 0) d.Add(nhac);
-            foreach (string l in k != null && k.Loi.Count > 0 ? k.Loi : kq.Loi) d.Add((k != null && k.Loi.Count == 0 ? "Chưa vẽ, chưa xuất được: " : "") + l);
+            if (nhac.Length > 0 && !tin) d.Add(nhac);
             foreach (string s in PhienTangAp.LuuY) d.Add("Lưu ý: " + s);
             tomTat.Text = d.Count == 0 ? "" : "• " + string.Join("\r\n• ", d.ToArray());
 

@@ -82,7 +82,8 @@ namespace TKPCCC.TinhToan.TangAp
             {
                 int j = i;
                 while (j > 0 && Math.Abs(kq.QTruc[j - 1] - kq.QTruc[i]) <= 1e-6) j--;
-                Ong(kq, ds, "Trục đứng, " + (i - j + 1) + " tầng", kq.Rong, kq.Cao, (i - j + 1) * cao, kq.QTruc[i], (i - j + 1) + " x " + V(cao) + " m");
+                int soTang = Xa(kq, i) - (j == 0 ? 0 : Xa(kq, j - 1));   // kể cả tầng trục chỉ đi qua, như trên sơ đồ
+                Ong(kq, ds, "Trục đứng, " + soTang + " tầng", kq.Rong, kq.Cao, soTang * cao, kq.QTruc[i], soTang + " x " + V(cao) + " m");
                 if (cuoi < 0) cuoi = ds.Count - 1;
                 i = j - 1;
             }
@@ -103,6 +104,13 @@ namespace TKPCCC.TinhToan.TangAp
             }
             return ds;
         }
+        static List<string> Nha(KqTa kq) { return kq.Nha ?? kq.Tang; }
+        /// Số tầng trục đi qua từ phía quạt tới hết tầng của miệng i.
+        static int Xa(KqTa kq, int i)
+        {
+            int k = Nha(kq).IndexOf(kq.TangMieng[i]);
+            return Hk.Chon(kq.He.Ts, "TA_QUAT") == 1 ? k + 1 : Nha(kq).Count - k;
+        }
         static DongCotAp Ong(KqTa kq, List<DongCotAp> ds, string ten, int rong, int cao, double l, double q, string ghi)
         {
             DongCotAp d = Them(ds, LoaiDong.Ong, ten, ghi, 1);
@@ -118,7 +126,7 @@ namespace TKPCCC.TinhToan.TangAp
 
         static void Ghi(KqTa kq, bool tay, bool tayMieng, double qTang, double du, double hGo)
         {
-            const string N = "Ống, miệng, quạt";
+            const string N = "Ống, miệng, quạt", MAY = "máy tự chọn cỡ theo mức này nên không tính là một phép kiểm";
             SoTinh so = kq.So;
             double vo = So(kq, "TA_VO"), vm = So(kq, "TA_VM");
             so.ThemBuoc(N, "Cỡ trục đứng", tay ? "theo số nhập" : "rộng ≥ Q / (3.600·V·cao)", "một cỡ cho cả trục; làm tròn lên 50 mm, cạnh nhỏ nhất 200 mm",
@@ -137,10 +145,16 @@ namespace TKPCCC.TinhToan.TangAp
             so.ThemBuoc(N, "Cột áp cần", "H = ΣΔP + " + V(Hk.AN_TOAN * 100) + " %" + (du > 0 ? " + áp dư" : ""), du > 0 ? "áp dư lớn nhất trong vùng tăng áp, Pa" : "", SoVn.Viet(kq.Tong - kq.AnToan, 2) + " + " + SoVn.Viet(kq.AnToan, 2) + (du > 0 ? " + " + V(du) : ""), V(kq.HCan), "Pa", MAU13 + (du > 0 ? "; QCVN 06 phụ lục D, D.12 a" : ""));
             so.ThemBuoc(N, "Công suất động cơ (tham khảo)", "N = Q·H / (3,6·10⁶·η)", "η: hiệu suất chung", V(kq.QQuat) + "·" + V(kq.HChon) + " / (3,6·10⁶·" + V(So(kq, "TA_ETA")) + ")", SoVn.Viet(kq.Kw, 2), "kW", QU);
 
-            so.ThemKiem("Vận tốc trong trục đứng", "V ≤ " + V(vo) + " m/s", SoVn.Viet(kq.VTruc, 2) + " m/s", kq.VTruc <= vo + 1e-9, true, QU);
-            so.ThemKiem("Vận tốc qua miệng cấp", "V ≤ " + V(vm) + " m/s", SoVn.Viet(kq.VMieng, 2) + " m/s", kq.VMieng <= vm + 1e-9, true, QU);
+            PhepKiem k = so.ThemKiem("Vận tốc trong trục đứng", "V ≤ " + V(vo) + " m/s", SoVn.Viet(kq.VTruc, 2) + " m/s", kq.VTruc <= vo + 1e-9, true, QU);
+            if (!tay && k.Muc == MucDat.Dat) { k.Muc = MucDat.ThongTin; k.GhiChu = MAY; }
+            k = so.ThemKiem("Vận tốc qua miệng cấp", "V ≤ " + V(vm) + " m/s", SoVn.Viet(kq.VMieng, 2) + " m/s", kq.VMieng <= vm + 1e-9, true, QU);
+            if (!tayMieng && k.Muc == MucDat.Dat) { k.Muc = MucDat.ThongTin; k.GhiChu = MAY; }
+            // quạt trên mái mà chưa biết phía trên còn mấy tầng: cột áp có thể thiếu nhiều
+            bool chuaGhi = double.IsNaN(So(kq, "TA_TANG")) && (kq.Nha == null || kq.Nha.Count <= kq.Tang.Count) && !kq.Cua.Exists(delegate(CuaSoTa c) { return c.Tang.Exists(delegate(string t) { return t.Length > 0; }); });
+            if (Hk.Chon(kq.He.Ts, "TA_QUAT") != 1 && (chuaGhi || TangTa.ThuTu(Nha(kq)[Nha(kq).Count - 1]) < 0))
+                so.ThemKiem("Số tầng trục đi qua", "biết đủ các tầng từ hệ lên mái", chuaGhi ? "chưa ghi tầng nào, đang tính " + Nha(kq).Count + " tầng" : "chỉ thấy tầng hầm", false, true, QU).GhiChu = "Trục, cột áp quạt đang tính ngắn hơn thật: gõ ô Số tầng trục phục vụ, thêm hệ ở các tầng trên, hoặc chọn quạt Dưới cùng.";
             bool chua = double.IsNaN(hGo);
-            PhepKiem k = so.ThemKiem("Cột áp quạt", "H chọn ≥ H cần = " + V(kq.HCan) + " Pa", chua ? "chưa chọn quạt: gợi ý " + V(kq.HChon) + " Pa" : V(hGo) + " Pa", hGo >= kq.HCan - 1e-9, false, MAU13);
+            k = so.ThemKiem("Cột áp quạt", "H chọn ≥ H cần = " + V(kq.HCan) + " Pa", chua ? "chưa chọn quạt: gợi ý " + V(kq.HChon) + " Pa" : V(hGo) + " Pa", hGo >= kq.HCan - 1e-9, false, MAU13);
             if (chua) k.Muc = MucDat.ThongTin;
 
             BangKq b = new BangKq { Ten = "CỘT ÁP — " + kq.Ten(), Cot = new string[] { "Đoạn, thiết bị", "Cỡ (mm)", "Q (m³/h)", "V (m/s)", "L (m) / Co", "Số lượng", "Tổn thất (Pa)", "Ghi chú" } };

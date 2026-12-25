@@ -12,6 +12,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
+        public static string TT_TaTin = "";                             // bản thật: LenhTa.cs, lệnh PCCC_TT_TANGAP đặt
         // bản thật: dấu trong Document.UserData (cad/ của phép tính 14)
         public static bool TT_TaCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
@@ -96,6 +97,8 @@ public static partial class ThuTrangTl
         GoCua(0, 3, "1,0"); GoTa("TA_DP", "40"); BamTa("Quét bản vẽ"); QuetTa("ta.dwg", "0,95", "35"); doc.Xong(false); Bom();
         Kt("  quet lai: Rong 1,0 va ap du 40 go tay con, co bao", Convert.ToString(g.Rows[0].Cells[3].Value) == "1,0" && Convert.ToString(HangTs(LuoiTsTa(), "TA_DP").Cells[2].Value) == "40" && ChuTa().StartsWith("THANG 1") && ChuTa().Contains("Lưu ý: THANG 1: giữ") && ChuTa().Contains("bản vẽ cho 35"), O(g, 0, 3) + ChuTa());
         BamTa("Quét bản vẽ"); doc.Xong(true); Bom(); Kt("  Esc: hien lai, so con", cs.Visible && Convert.ToString(g.Rows[0].Cells[3].Value) == "1,0", O(g, 0, 3));
+        BamTa("Quét bản vẽ"); Lenh.TT_TaTin = "Lần quét vừa rồi không thấy buồng thang nào."; doc.Xong(false); Bom(); Kt("TA quet khong thay buong nao: cau dau tien cua o tom tat, truoc cac cau luu y", Ft<TextBox>("tomTat").Text.StartsWith("• Lần quét vừa rồi không thấy buồng thang nào.") && ChuTa().Contains("Lưu ý: "), ChuTa());
+        GoCua(0, 3, "sai"); Kt("  so lieu sai: ly do dung truoc cac cau luu y", Ft<TextBox>("tomTat").Text.IndexOf("rộng") >= 0 && Ft<TextBox>("tomTat").Text.IndexOf("rộng") < Ft<TextBox>("tomTat").Text.IndexOf("Lưu ý: "), ChuTa()); GoCua(0, 3, "1,0");
 
         // ----- 6. đổi tên, trùng tên -----
         Go(gHe, 0, 0, "TA-04"); gHe.CurrentCell = gHe.Rows[0].Cells[1]; Bom(); Kt("TA doi ten o danh sach: o Ten he doi theo", PhienTangAp.He[0].Ten() == "TA-04" && Convert.ToString(HangTs(LuoiTsTa(), "TA_TEN").Cells[2].Value) == "TA-04", PhienTangAp.He[0].Ten());

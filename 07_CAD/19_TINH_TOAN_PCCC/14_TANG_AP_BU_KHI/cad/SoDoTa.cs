@@ -39,9 +39,7 @@ namespace TKPCCC.TinhToan.TangAp
             But b = new But();
             b.Lop(LOP_ONG, 5, 50, false); b.Lop(LOP_MIENG, 1, 18, false); b.Lop(LOP_CHU, 7, 18, false); b.Lop(LOP_TANG, 8, 13, true); b.Lop(LOP_QUAT, 3, 25, false); b.Lop(LOP_VAN, 4, 25, false); b.Lop(LOP_VUNG, 1, 13, true);
             he = he.FindAll(delegate(KqTa k) { return k.Loi.Count == 0; });
-            List<string> tang = new List<string>();
-            foreach (KqTa k in he) foreach (string t in k.Tang) if (!tang.Contains(t)) tang.Add(t);
-            TangTa.Xep(tang);
+            List<string> tang = TangNha(he);
             if (he.Count == 0) return b.H;
             double rong = he.Count * RONG_HE, nhan = 0, dinh = tang.Count * CAO_TANG;
             foreach (string t in tang) nhan = Math.Max(nhan, HinhPhang.RongChu(TangTa.Ten(t), 3.5) + 6);
@@ -55,6 +53,15 @@ namespace TKPCCC.TinhToan.TangAp
             if (he.Exists(delegate(KqTa k) { return k.CoQuat; }))
                 b.Chu(LOP_CHU, 1 - nhan, he.Exists(delegate(KqTa k) { return k.CoQuat && Hk.Chon(k.He.Ts, "TA_QUAT") == 1; }) ? -59 : -20, NHO, -1, 0, "SAG: miệng cấp gió. OBD: van chỉnh lưu lượng. M: van ngăn cháy có động cơ.");
             return b.H;
+        }
+
+        /// Tầng của mọi hệ, dưới lên: mức tầng trên sơ đồ, cũng là các tầng trục đứng đi qua khi tính cột áp.
+        public static List<string> TangNha(List<KqTa> he)
+        {
+            List<string> tang = new List<string>();
+            foreach (KqTa k in he) foreach (string t in k.Tang) if (!tang.Contains(t)) tang.Add(t);
+            TangTa.Xep(tang);
+            return tang;
         }
 
         static double Y(List<string> tang, string t) { return tang.IndexOf(t) * CAO_TANG; }
