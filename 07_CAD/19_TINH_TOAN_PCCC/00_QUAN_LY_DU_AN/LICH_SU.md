@@ -429,3 +429,11 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 ## 2026-12-25 15:05 — phép tính 15 thông gió tự nhiên: soát Excel, chốt thiết kế
 Người dùng giao thêm hai cách tính (bằng áp suất, NFPA 204) theo hai file Excel của mình. Soát ra: cách áp suất cân bằng thể tích thay vì khối lượng, vận tốc khói ra dùng mật độ không khí ngoài, không có hệ số lưu lượng;
 cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phương và cố định cửa bù 1,5 m², so ΔT với 383 thay vì 110. Thiết kế và số đối chứng: `KE_HOACH_THONG_GIO.md`. Ngữ cảnh phiên chạm 80 % nên chuyển phiên mới viết mã.
+
+## 2026-12-25 chiều (máy ADMIN): ba phép tính 14, 17, 18, sửa theo hai lượt soát và gộp
+- Soát hai lượt bằng `cad-review` (Opus max), lượt sau chỉ xét phần đã sửa. Ca thử viết trước, thấy đỏ trên mã cũ rồi mới sửa. Kết quả gộp ở nhánh `tinh-tong`.
+- Nền: bậc thang vẽ bằng ô kín từng bị đọc thành tường, nên tia sáng, tia âm bị chặn ở tam cấp và có cửa giả ở chiếu nghỉ. Nay bậc là sàn, vách giữa hai vế vẫn chắn. Vùng người dùng tự vẽ quanh thang mà không ghi tên thì mang tên Buồng thang.
+- 17: đèn đề xuất từng dồn vào góc, có khi hai đèn cách nhau 0,25 m, vì mọi chỗ cùng đạt thì máy lấy chỗ đứng đầu theo toạ độ. Chấm theo điểm tối nhất vẫn kẹt (đèn không với tới điểm đó thì đứng yên); chấm bằng tổng mọi điểm, điểm càng tối càng nặng, thì hết, và bớt được đèn ở một số hành lang.
+- 18: hai mặt bằng cùng tên tầng mà một khu quên vẽ loa từng ra ĐẠT; nay KHÔNG ĐẠT. 14: van xả áp tính từng tầng; tên mặt bằng có cao độ, tên khối, tum, áp mái đọc đúng tầng; quét lại không xoá hệ bù khí.
+- AutoCAD 2021 thật (16:29): cả ba quét, tính, vẽ được trên bản chép, không sập; ảnh ở `12_KET_QUA/BA_PHEP_TINH/autocad_that/`.
+- Bài học: phép dò ra kết quả rỗng thì kiểm nó có biên dịch được không trước khi kết luận (một lần dò sai tên biến suýt làm giữ lại đoạn mã thừa).
