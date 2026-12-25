@@ -869,7 +869,7 @@ if ($kt.Count -eq 4 -and $kq.Count -eq 4 -and $htm.Count -eq 4 -and $h.Count -eq
   Kiem ((Truong $kt[0] 'n') -eq '0' -and [int](Truong $kt[1] 'n') -gt 100 -and [int](Truong $kt[1] 'bang') -ge 7 -and (Truong $kt[1] 'n') -eq (Truong $kt[2] 'n')) "TA ve lai: thay ban cu" ($kt -join ' | ')
   Kiem ($h[4] -match 'TAHE BuongThang ' -and $h[5] -match 'TAHE GiengThang ') "TA bam vao khoang dem: bo he do, gieng thang may thanh he rieng" ($h[4..5] -join ' | ')
   $b = @((Kq $kq[3]).he | Where-Object { $_.loai -eq 'BuKhi' })
-  Kiem ($h[8] -match 'TAHE BuKhi khoa=BuKhi.13 ' -and $b.Count -eq 1 -and $b[0].q_quat_m3h -gt 0) "TA he bu khi lay luu luong cua phep tinh 13" "$($h[8]) | $($kq[3])"
+  Kiem ($h[8] -match 'TAHE BuKhi khoa=BuKhi.13.\S' -and $b.Count -eq 1 -and $b[0].q_quat_m3h -gt 0) "TA he bu khi lay luu luong cua phep tinh 13" "$($h[8]) | $($kq[3])"
   $f = $htm[0].Substring($htm[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "TA thuyet minh HTML" $f
 } else { Kiem $false "TA" "KIEMTA $($kt.Count), KQ $($kq.Count), HTML $($htm.Count), he $($h.Count), cua $($c.Count) (mong 4, 4, 4, 9, 18): $($h -join ' | ') $($c -join ' | ')" }

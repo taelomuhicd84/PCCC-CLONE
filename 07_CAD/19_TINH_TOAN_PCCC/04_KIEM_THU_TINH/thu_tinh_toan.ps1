@@ -55,6 +55,7 @@ if ($tenThu.Count) {
   elseif (-not $PhepTinh) { $thu += @(Get-ChildItem "$KT\Thu[1-9]?_*.cs" -ErrorAction SilentlyContinue | ForEach-Object FullName) }
 }
 $thu = @($thu | Select-Object -Unique)
+if ($thu -contains "$KT\Thu14_Quet.cs") { $nguon += "$G19\14_TANG_AP_BU_KHI\cad\QuetTa.cs" }   # Thu14_Quet.cs co kieu Autodesk gia, chay duoc phan quet ngoai AutoCAD
 Write-Host ("Nguon: " + (($nguon | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))
 Write-Host ("Thu: " + (($thu | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))
 

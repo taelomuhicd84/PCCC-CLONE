@@ -14,12 +14,13 @@ namespace TKPCCC.TinhToan.TangAp
         static double H(string khoa) { return HangSo.So(PhienTangAp.DU_LIEU, khoa); }
         static double So(KqTa kq, string ma) { return Hk.So(kq.He.Ts, ma); }
         static string V(double x) { return SoVn.VietGon(x, 3); }
-        static string V4(double x) { return SoVn.VietGon(x, 4); }
+        static string V4(double x) { return SoVn.VietGon(x, Math.Abs(x) < 0.01 ? 5 : 4); }
         static double Can(double dp) { return Math.Sqrt(dp); }
 
-        public static KqTa Tinh(HeTa he)
+        /// nha: tầng của cả nhà (SoDoTa.TangNha), null = chỉ biết tầng của hệ này.
+        public static KqTa Tinh(HeTa he, List<string> nha)
         {
-            KqTa kq = new KqTa(); kq.He = he;
+            KqTa kq = new KqTa(); kq.He = he; kq.Nha = nha;
             kq.So.TieuDe = "Tăng áp – bù khí — " + he.Ten(); kq.So.HangMuc = PhienTangAp.TEN; kq.So.DsThamSo = he.Ts;
             foreach (ThamSo t in he.Ts)
             {
@@ -83,6 +84,7 @@ namespace TKPCCC.TinhToan.TangAp
                 if (kq.Loi.Count > truoc) continue;
                 s.Canh = (int)canh; s.Sl = (int)sl; s.Mo = double.IsNaN(mo) ? -1 : (int)mo;
                 if (s.Sl == 0) continue;
+                if (c.Loai == CuaTa.PHU && s.Mo > 0) { kq.Loi.Add(s.Ten + ": số cửa mở của " + CuaTa.PHU.ToLower() + " phải trống hoặc 0, D.11 xét cửa trên lối thoát nạn. Là lối vào thang thì đổi loại cửa."); continue; }
                 bool dem = kq.He.Loai == LoaiHe.KhoangDem;                 // khoang đệm: cột này là của một tầng
                 int coCua = dem ? s.Sl : s.Tong;
                 if (s.Mo > coCua) { kq.Loi.Add(s.Ten + ": số cửa mở " + s.Mo + " lớn hơn số cửa " + coCua + (dem ? " của một tầng" : "") + "."); continue; }
@@ -95,14 +97,14 @@ namespace TKPCCC.TinhToan.TangAp
                 s.SMo = (motCanh ? s.RongCanh : s.Rong) * s.Cao;
                 if (s.Canh == 2 && !tm) haiCanh.Add(s.Ten + (motCanh ? ": cánh lớn " + V(s.RongCanh) + " m" : ": cả hai cánh " + V(s.Rong) + " m"));
                 Khe(kq, s, tm, thieuMo);
-                s.Ae = double.IsNaN(sau) ? s.Khe : Math.Round(CongThucTa.NoiTiep(s.Khe, sau), 4);
+                s.Ae = double.IsNaN(sau) ? s.Khe : Math.Round(CongThucTa.NoiTiep(s.Khe, sau), s.Khe < 0.01 || sau < 0.01 ? 6 : 4);
                 if (!double.IsNaN(sau)) s.GhiKhe += "; nối tiếp với " + V4(sau) + " m² ⇒ (1/" + V4(s.Khe) + "² + 1/" + V4(sau) + "²)^(−1/2) = " + V4(s.Ae);
                 kq.Cua.Add(s);
             }
             if (kq.Loi.Count > 0) return;
             if (kq.Cua.Count == 0) { kq.Loi.Add("Chưa có cửa: quét mặt bằng hoặc thêm dòng ở bảng cửa."); return; }
             foreach (CuaSoTa s in kq.Cua)
-                kq.So.ThemBuoc(N1, "Khe hở một cửa — " + s.Ten, s.Cua.Loai == CuaTa.THANG_MAY ? "Ae = Ae0" : "Ae = Ae0·(chu vi khe / chu vi chuẩn)", "Ae0: khe của cửa chuẩn, m²; làm tròn 3 số lẻ, nối tiếp 4 số lẻ", s.GhiKhe, V4(s.Ae), "m²", EN + ", Bảng A.3" + (s.Cua.Loai == CuaTa.THANG_MAY ? "" : "; cách nhân chu vi theo " + MAU + " I.4"));
+                kq.So.ThemBuoc(N1, "Khe hở một cửa — " + s.Ten, s.Cua.Loai == CuaTa.THANG_MAY ? "Ae = Ae0" : "Ae = Ae0·(chu vi khe / chu vi chuẩn)", "Ae0: khe của cửa chuẩn, m²; Ae0 từ 0,01 m² thì làm tròn 3 số lẻ, nối tiếp 4 số lẻ", s.GhiKhe, V4(s.Ae), "m²", EN + ", Bảng A.3" + (s.Cua.Loai == CuaTa.THANG_MAY ? "" : "; cách nhân chu vi theo " + MAU + " I.4"));
             if (haiCanh.Count > 0)
                 kq.So.ThemBuoc(N1, "Diện tích lỗ của cửa hai cánh", "cánh lớn khi đủ rộng cho thoát nạn, không thì cả hai cánh", "", "rộng lối thoát cần: " + (double.IsNaN(rongTn) ? "chưa gõ, tính cả hai cánh" : V(rongTn) + " m"), string.Join("; ", haiCanh.ToArray()), "", D + "D.12 b");
             if (thieuMo.Count > 0) kq.So.GhiChu.Add("Không rõ chiều mở, lấy khe lớn hơn: " + string.Join(", ", thieuMo.ToArray()) + ".");
@@ -115,8 +117,8 @@ namespace TKPCCC.TinhToan.TangAp
             if (s.Canh == 2) goc = So(kq, "TA_KHE_DOI");
             else if (s.Cua.Mo.Trim().Length == 0) { goc = Math.Max(So(kq, "TA_KHE_VAO"), So(kq, "TA_KHE_RA")); thieuMo.Add(s.Ten); }
             else goc = So(kq, s.Cua.Mo == CuaTa.MO[0] ? "TA_KHE_VAO" : "TA_KHE_RA");
-            s.Khe = CongThucTa.Tron3(goc * chuVi / chuan);
-            if (s.Khe == 0) s.Khe = goc * chuVi / chuan;                // cửa rất kín: không để làm tròn thành không rò
+            s.Khe = goc * chuVi / chuan;
+            if (goc >= 0.01) s.Khe = CongThucTa.Tron3(s.Khe);           // cửa kín theo catalogue: tròn 3 số lẻ mất tới một phần ba
             s.GhiKhe = V4(goc) + "·" + V(chuVi) + "/" + V(chuan);
         }
 
@@ -130,6 +132,8 @@ namespace TKPCCC.TinhToan.TangAp
             TangTa.Xep(d);
             if (coCua > n)
                 kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", V(go) + " tầng, bảng cửa có " + coCua, false, true, "").GhiChu = "Trục đứng tính theo số tầng của bảng cửa.";
+            if ((kq.He.Loai == LoaiHe.BuongThang || kq.He.Loai == LoaiHe.GiengThang) && n > Math.Max(1, coCua))
+                kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", n + " tầng, bảng cửa có " + coCua, false, true, D + "D.11").GhiChu = "Khí rò qua cửa các tầng này chưa tính, lưu lượng đang thiếu: " + TangTa.Gon(d.FindAll(delegate(string t) { return !kq.Cua.Exists(delegate(CuaSoTa s) { return s.Tang.Contains(t); }); })) + ". Thêm vào cột Tầng của bảng cửa.";
             if ((kq.He.Loai == LoaiHe.KhoangDem || kq.He.Loai == LoaiHe.BuKhi) && So(kq, "TA_NTC") > d.Count)
                 kq.So.ThemKiem("Số tầng cấp cùng lúc", "không lớn hơn số tầng phục vụ = " + d.Count, V(So(kq, "TA_NTC")) + " tầng", false, true, "").GhiChu = "Đang tính " + d.Count + " tầng: gõ ô Số tầng trục phục vụ hoặc cột Tầng của bảng cửa.";
         }
@@ -140,11 +144,15 @@ namespace TKPCCC.TinhToan.TangAp
         public static int SoTangCap(KqTa kq) { return Math.Min((int)So(kq, "TA_NTC"), kq.Tang.Count); }
         static bool CoGoMo(KqTa kq) { return kq.Cua.Exists(delegate(CuaSoTa s) { return s.Mo >= 0; }); }
 
-        /// Đặt số cửa mở của cách A: có hàng gõ thì hàng trống là đóng; không hàng nào gõ thì dùng cách chọn của máy.
-        static void DatMo(KqTa kq, Func<CuaSoTa, int> may)
+        /// Đặt số cửa mở của cách A cho buồng thang, giếng thang: hàng gõ theo số gõ, hàng trống máy chọn.
+        static void DatMo(KqTa kq, string canCu, Func<CuaSoTa, int> may)
         {
-            bool go = CoGoMo(kq);
-            foreach (CuaSoTa s in kq.Cua) s.Mo = go ? Math.Max(0, s.Mo) : may(s);
+            foreach (CuaSoTa s in kq.Cua) if (s.Mo < 0) s.Mo = may(s);
+            List<string> dong = new List<string>();
+            foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai == CuaTa.NGOAI && s.Mo == 0) dong.Add(s.Ten);
+            bool khong = !kq.Cua.Exists(delegate(CuaSoTa s) { return s.Mo > 0; });
+            if (khong || dong.Count > 0)
+                kq.So.ThemKiem("Cửa mở ở cách A", "có cửa mở, kể cả cửa ra ngoài trời", khong ? "không cửa nào mở" : "đang đóng: " + string.Join(", ", dong.ToArray()), false, true, canCu).GhiChu = "Lưu lượng cách A thiếu phần khí qua cửa mở: xoá trống cột Số cửa mở để máy chọn.";
         }
 
         // Cách A của trục thang: Q = Σ n_mở·v·S + Σ n_đóng·1,5·Ae·0,83·√ΔP
@@ -199,7 +207,7 @@ namespace TKPCCC.TinhToan.TangAp
             foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai == CuaTa.NGOAI) { sNgoai += s.Tong * s.SMo; aeNgoai += s.Tong * s.Ae; }
 
             bool may = !CoGoMo(kq);
-            DatMo(kq, delegate(CuaSoTa s) { return s.Cua.Loai == CuaTa.NGOAI ? s.Tong : s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(chay) ? s.Sl : 0; });
+            DatMo(kq, D + "D.11 b", delegate(CuaSoTa s) { return s.Cua.Loai == CuaTa.NGOAI ? s.Tong : s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(chay) ? s.Sl : 0; });
             if (may) kq.So.GhiChu.Add("Cách A, cửa mở do máy chọn: mọi cửa vào ở " + TangTa.Ten(chay).ToLower() + (sNgoai > 0 ? " và cửa ra ngoài trời" : "") + ". Muốn khác thì gõ cột Số cửa mở.");
             CachA(kq, "I.4");
             double q1 = CachB(kq, "trường hợp 1, cửa " + TangTa.Ten(chay).ToLower() + " mở", sMax, aeMo, D + "D.11 b, ý 1"), q2 = 0;
@@ -214,9 +222,15 @@ namespace TKPCCC.TinhToan.TangAp
         {
             string go = Hk.Chu(kq.He.Ts, "TA_TCHINH"), loi, chinh;
             List<string> g = TangTa.Doc(go, out loi), co = new List<string>();
-            foreach (CuaSoTa s in kq.Cua) foreach (string t in s.Tang) if (!co.Contains(t)) co.Add(t);
+            foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.PHU) foreach (string t in s.Tang) if (!co.Contains(t)) co.Add(t);
             TangTa.Xep(co);
+            if (co.Count == 0) { kq.Loi.Add("Giếng thang chưa có cửa tầng: thêm dòng loại \"" + CuaTa.THANG_MAY + "\"."); return; }
             chinh = g[0];
+            if (Hk.Tim(kq.He.Ts, "TA_TCHINH").Nguon != NguonSo.Nhap && co.Contains(TangTa.TRET) && chinh != TangTa.TRET)
+            {
+                chinh = TangTa.TRET;                                    // nhà có trệt thì "1" là lầu 1
+                kq.So.GhiChu.Add("Bảng cửa có tầng trệt: máy lấy tầng trệt làm tầng dừng chính. Muốn khác thì gõ ô Tầng dừng chính.");
+            }
             if (!co.Contains(chinh))
             {
                 if (Hk.Tim(kq.He.Ts, "TA_TCHINH").Nguon == NguonSo.Nhap) { kq.Loi.Add("Tầng dừng chính \"" + go + "\" không có trong cột Tầng của bảng cửa."); return; }
@@ -224,8 +238,8 @@ namespace TKPCCC.TinhToan.TangAp
                 kq.So.GhiChu.Add(chinh.Length == 0 ? "Bảng cửa không ghi tầng: máy coi mọi cửa đều ở tầng dừng chính và đang mở. Gõ cột Tầng để tách." : "Bảng cửa không có tầng " + go + ": máy lấy " + TangTa.Ten(chinh).ToLower() + " làm tầng dừng chính.");
             }
             double sMo = 0, aeMo = 0;
-            foreach (CuaSoTa s in kq.Cua) if (s.Tang.Contains(chinh)) { sMo += s.Sl * s.SMo; aeMo += s.Sl * s.Ae; }
-            DatMo(kq, delegate(CuaSoTa s) { return s.Tang.Contains(chinh) ? s.Sl : 0; });
+            foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(chinh)) { sMo += s.Sl * s.SMo; aeMo += s.Sl * s.Ae; }
+            DatMo(kq, D + "D.11 a", delegate(CuaSoTa s) { return s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(chinh) ? s.Sl : 0; });
             CachA(kq, "I.1");
             kq.QB = CachB(kq, "cửa tầng dừng chính mở, các cửa khác đóng", sMo, aeMo, D + "D.11 a, D.12 c");
             kq.QChon = CachChon(kq);
@@ -299,6 +313,7 @@ namespace TKPCCC.TinhToan.TangAp
 
         static void BuKhi(KqTa kq)
         {
+            if (kq.He.Lech13.Length > 0) kq.So.ThemKiem("Lưu lượng khói hút khớp phép tính 13", "đúng số đang có của hệ " + kq.He.He13, kq.He.Lech13, false, true, D + "D.14.5").GhiChu = "Số đang dùng lấy từ trước: bấm Lấy từ hút khói, hoặc gõ lại lưu lượng.";
             double lk = So(kq, "TA_LH"), tk = So(kq, "TA_TK"), ta = So(kq, "TA_TKK"), tl = So(kq, "TA_TILE"), rk = CongThucTa.Ro(tk), ra = CongThucTa.Ro(ta), vMax = H("v_bu");
             kq.Gk = lk * rk; kq.La = tl / 100 * kq.Gk / ra;
             kq.So.ThemBuoc(N2, "Khối lượng riêng của khói, của không khí", "ρ = 353/(273 + t)", "t: °C", "353/(273 + " + V(tk) + "); 353/(273 + " + V(ta) + ")", "khói " + SoVn.VietGon(rk, 5) + "; không khí " + SoVn.VietGon(ra, 5), "kg/m³", "khí lý tưởng ở áp suất khí quyển");
@@ -349,6 +364,8 @@ namespace TKPCCC.TinhToan.TangAp
                 string pIn = V(CongThucTa.Hien(kq.PMo, pMin, true, 1));
                 kq.So.ThemBuoc(N3, "Áp dư còn lại khi cửa mở", "P = [Q/(" + V(CongThucTa.C) + "·ΣA)]²", "Q: lưu lượng tới vùng, đã trừ rò ống, m³/s; ΣA: lỗ cửa mở + khe cửa đóng ở trường hợp xấu nhất của cách B, m²", "[" + V(kq.QVung) + "/(" + V(CongThucTa.C) + "·" + V4(a) + ")]²", pIn, "Pa", D + "D.11; công thức " + EN);
                 PhepKiem m = kq.So.ThemKiem("Áp dư khi cửa mở", "P ≥ " + V(pMin) + " Pa", pIn + " Pa", kq.PMo >= pMin - 1e-9, true, D + (kq.He.Loai == LoaiHe.BuongThang ? "D.11 b" : "D.11 a"));
+                double pTren = CongThucTa.ApDu(kq.QVung, a + (double.IsNaN(av) ? 0 : av));   // van chọn cũng mở khi áp lên cao
+                if (pTren > pMax + 1e-9) kq.So.ThemKiem("Áp dư khi cửa mở, cận trên", "P ≤ " + V(pMax) + " Pa", V(CongThucTa.Hien(pTren, pMax, false, 1)) + " Pa", false, true, D + "D.12 a").GhiChu = "Quạt lớn hơn mức cần khi cửa mở: soát cột Số cửa mở, ô Lưu lượng quạt, hoặc chọn van xả áp.";
                 if (m.Muc != MucDat.Dat) m.GhiChu = "Cách A giữ vận tốc qua cửa, không giữ áp. Theo sát chữ D.11 thì chọn cách B: " + V(kq.QB) + " m³/s.";
             }
             else if (Kieu(kq).V13 && !double.IsNaN(kq.Q13))
@@ -369,20 +386,27 @@ namespace TKPCCC.TinhToan.TangAp
             }
 
             // mọi cửa đóng: khoang đệm xét tầng kín nhất
-            double ae = TongKhe(kq), q = kq.QQuat / 3600;
-            if (dem) { ae = double.MaxValue; foreach (TangDem d in kq.Dem) ae = Math.Min(ae, d.Ae); q /= SoTangCap(kq); }
+            double ae = TongKhe(kq), q = kq.QQuat / 3600, aeHo = ae;    // aeHo: tầng rò nhiều nhất, áp dư thấp nhất
+            if (dem) { ae = double.MaxValue; aeHo = 0; foreach (TangDem d in kq.Dem) { ae = Math.Min(ae, d.Ae); aeHo = Math.Max(aeHo, d.Ae); } q /= SoTangCap(kq); }
             kq.AVan = CongThucTa.LenTren(CongThucTa.VanXa(q, ae, pMax), 3);
             string c = V(CongThucTa.C);
             kq.So.ThemBuoc(N3, "Van xả áp" + (dem ? " của một khoang đệm" : ""), "Av = (Q − " + c + "·ΣAe·√" + V(pMax) + ")/(" + c + "·√" + V(pMax) + ")", "Q: cả lưu lượng quạt, m³/s (coi ống không rò); ΣAe: khe khi mọi cửa đóng, m²",
                 "(" + V(q) + " − " + c + "·" + V4(ae) + "·√" + V(pMax) + ")/(" + c + "·√" + V(pMax) + ")", kq.AVan > 0 ? V(kq.AVan) : "0 (không cần van)", "m²", D + "D.12 a, d; công thức " + EN);
-            double p = CongThucTa.Hien(CongThucTa.ApDu(q, ae + (double.IsNaN(av) ? 0 : av)), pMax, false, 1);
+            double them = double.IsNaN(av) ? 0 : av, pThap = CongThucTa.ApDu(q, aeHo + them);
+            kq.PDong = CongThucTa.ApDu(q, ae + them);
             PhepKiem k;
             if (double.IsNaN(av) && kq.AVan > 0)
             {
+                kq.PDong = pMax;                                        // van đề xuất giữ đúng mức này
                 k = kq.So.ThemKiem("Van xả áp", "Av ≥ " + V(kq.AVan) + " m² ở " + V(pMax) + " Pa", "đề xuất, chưa chọn van", true, true, D + "D.12 a, d");
                 k.Muc = MucDat.ThongTin; k.GhiChu = "Không có van thì áp dư khi mọi cửa đóng vượt " + V(pMax) + " Pa.";
             }
-            else kq.So.ThemKiem("Áp dư khi mọi cửa đóng", "P ≤ " + V(pMax) + " Pa", V(p) + " Pa" + (double.IsNaN(av) ? "" : " với van " + V4(av) + " m²"), p <= pMax + 1e-9, false, D + "D.12 a");
+            else
+            {
+                string s1 = V(CongThucTa.Hien(pThap, pMin, true, 1)), s2 = V(CongThucTa.Hien(kq.PDong, pMax, false, 1));
+                k = kq.So.ThemKiem("Áp dư khi mọi cửa đóng", V(pMin) + " ≤ P ≤ " + V(pMax) + " Pa", (kq.PDong - pThap < 0.05 ? kq.PDong > pMax ? s2 : s1 : s1 + " tới " + s2) + " Pa" + (double.IsNaN(av) ? "" : " với van " + V4(av) + " m²"), pThap >= pMin - 1e-9 && kq.PDong <= pMax + 1e-9, false, D + "D.11, D.12 a");
+                if (!double.IsNaN(av) && pThap < pMin - 1e-9) k.GhiChu = "Tính khi van mở hết. Van lớn quá: cần " + (kq.AVan > 0 ? V(kq.AVan) + " m²." : "0 m², không phải lắp van.");
+            }
             if (kq.He.Loai == LoaiHe.GiengThang) return;                // cửa thang máy không phải lối thoát nạn
             k = kq.So.ThemKiem("Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời", "≤ " + V(pMax) + " Pa", "kỹ sư kiểm", true, true, D + "D.12 d");
             k.Muc = MucDat.ThongTin; k.GhiChu = "Áp dư ở trên phải cộng thêm độ âm của hành lang đang hút khói; máy chưa tính phần này.";
@@ -428,6 +452,8 @@ namespace TKPCCC.TinhToan.TangAp
             kq.So.Bang.Add(b);
             kq.So.ThemBuoc(N3, "Chênh áp do nhiệt độ trên một mét cao", "Δp = (ρn − ρt)·g", "ρ = 353/(273 + t), kg/m³; g = " + V(CongThucTa.G) + " m/s²", "(" + SoVn.VietGon(CongThucTa.Ro(tn), 5) + " − " + SoVn.VietGon(CongThucTa.Ro(tt), 5) + ")·" + V(CongThucTa.G), V(g1), "Pa/m", "vật lý; áp dư tính toán đặt ở giữa chiều cao trục là " + QU);
             kq.So.ThemKiem("Áp dư các tầng khi xét nhiệt độ", V(pMin) + " tới " + V(pMax) + " Pa", hien(kq.PMin) + " tới " + hien(kq.PMax) + " Pa", kq.PMin >= pMin - 1e-9 && kq.PMax <= pMax + 1e-9, true, D + "D.12 a").GhiChu = "Ngoài khoảng thì chia trục thành nhiều vùng cấp hoặc cấp nhiều điểm có van chỉnh.";
+            double thap = kq.PDong + kq.PMin - dp, cao = kq.PDong + kq.PMax - dp; // khi mọi cửa đóng quạt đẩy áp lên PDong, cao hơn áp thiết kế
+            kq.So.ThemKiem("Áp dư các tầng khi mọi cửa đóng, xét nhiệt độ", V(pMin) + " tới " + V(pMax) + " Pa", hien(thap) + " tới " + hien(cao) + " Pa", thap >= pMin - 1e-9 && cao <= pMax + 1e-9, true, D + "D.12 a").GhiChu = "Giữa trục " + V(CongThucTa.Hien(kq.PDong, pMax, false, 1)) + " Pa. Vượt thì chọn van xả áp lớn hơn để giữa trục còn khoảng " + V(Math.Max(pMin, pMax - (kq.PMax - dp))) + " Pa, hoặc chia trục thành nhiều vùng cấp.";
         }
 
         // Yêu cầu vị trí, cấp chịu lửa: máy không thấy trên bản vẽ nên chỉ nêu, có số gõ mới kết luận.

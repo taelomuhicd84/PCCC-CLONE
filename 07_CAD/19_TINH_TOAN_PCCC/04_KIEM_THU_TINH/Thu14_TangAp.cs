@@ -14,7 +14,7 @@ public class Thu14_TangAp
         k.NguyenVan("TA-JSON", DocJson.Doc(TimDuLieu.FileDuLieu(PhienTangAp.DU_LIEU)), 60);
         foreach (LoaiHe l in Enum.GetValues(typeof(LoaiHe))) k.CoMien("TA-O " + l, ThamSoTa.Tao(l, "X"));
         Xoa();
-        Mau(k); ThangN2(k); Gieng(k); Dem(k); HaiCanh(k); Bu(k); Nhiet(k); Ong(k); GoDe(k); Tang(k); ONhap(k); Soat(k); QuetLai(k); TuHutKhoi(k); SoDo(k); TriThuc(k);
+        Mau(k); ThangN2(k); Gieng(k); Dem(k); HaiCanh(k); Bu(k); Nhiet(k); Ong(k); GoDe(k); Tang(k); ONhap(k); Soat(k); QuetLai(k); TuHutKhoi(k); SoDo(k); TriThuc(k); SoatHai(k);
         Xoa();
     }
 
@@ -399,5 +399,125 @@ public class Thu14_TangAp
         k.Dung("TA-MD mọi mã có dòng trong bảng mục 3 (nút ?)", thieu.Count == 0, string.Join(", ", thieu.ToArray()));
         k.Dung("TA-MD mặc định trong trợ giúp = trong mã", lech.Count == 0, string.Join("; ", lech.ToArray()));
         k.Dung("TA-MD có mục 9 Căn cứ", (MdHtml.LayMuc(md, 9) ?? "").Contains("D.11"));
+    }
+
+    static string Khoang(string s) { string l; List<string> d = TangTa.Doc(s, out l); return l.Length > 0 ? "LỖI" : string.Join(" ", d.ToArray()); }
+    static string Day(string dau, int a, int b) { List<string> d = new List<string>(); if (dau.Length > 0) d.Add(dau); for (int i = a; i <= b; i++) d.Add(i.ToString()); return string.Join(" ", d.ToArray()); }
+
+    /// Lượt soát 25/12: mỗi ca là một số sai mà trước đó vẫn in ĐẠT (hoặc in số không kèm lời nào).
+    static void SoatHai(ThuKiem k)
+    {
+        // dãy tầng viết kiểu bản vẽ: đọc đủ hoặc báo lỗi, không lặng lẽ thành một tầng
+        string[,] doc = {
+            { "trệt-14", Day("TẦNG TRỆT", 1, 14) }, { "Tầng trệt - 14", Day("TẦNG TRỆT", 1, 14) }, { "B1-trệt", "B1 TẦNG TRỆT" }, { "lầu 1-14", Day("", 1, 14) }, { "Lầu 2 - Lầu 14", Day("", 2, 14) }, { "L1-L14", Day("", 1, 14) },
+            { "2~14", Day("", 2, 14) }, { "2÷14", Day("", 2, 14) }, { "2..14", Day("", 2, 14) }, { "2-12A", Day("", 2, 12) + " 12A" }, { "từ 2 đến 14", Day("", 2, 14) }, { "2 và 3", "2 3" }, { "Tầng điển hình (2-14)", Day("", 2, 14) },
+            { "2-14 (điển hình)", Day("", 2, 14) }, { "1—14", Day("", 1, 14) }, { "1−14", Day("", 1, 14) }, { "tầng 1→14", Day("", 1, 14) }, { "3A-5A", "3A 4 5 5A" }, { "hầm 2-4", "B4 B3 B2" }, { "hầm 1 - tầng 5", Day("B1", 1, 5) }, { "B2-2", "B2 B1 1 2" }, { "01-14", Day("", 1, 14) },
+            { "1-mái", "LỖI" }, { "1-14 trừ 13", "LỖI" }, { "1-1000", "LỖI" }, { "1 tới tầng mái", "LỖI" }, { "2 14", "LỖI" } };
+        for (int i = 0; i < doc.GetLength(0); i++) k.Chu("TA tầng \"" + doc[i, 0] + "\"", Khoang(doc[i, 0]), doc[i, 1]);
+        k.Dung("TA 12A nằm giữa 12 và 13", TangTa.ThuTu("12A") > 12 && TangTa.ThuTu("12A") < 13);
+        HeTa ht = He(LoaiHe.BuongThang, null, Cua14()); ht.Cua[0].Tang = "1-mái";
+        k.Chua("TA tầng không đọc được: hệ báo lỗi, không ra số", string.Join("", PhienTangAp.TinhHe(ht).Loi.ToArray()), "Cửa hành lang: tầng \"1-mái\"");
+
+        // số tầng gõ nhiều hơn bảng cửa: thiếu rò của các tầng không có cửa
+        KqTa q = Tinh(k, "TA thiếu tầng", He(LoaiHe.GiengThang, S("TA_TANG", "27"), C("Cửa tầng", CuaTa.THANG_MAY, "1", "1", "2", "", "1", "")));
+        k.Chu("TA giếng 27 tầng chỉ có cửa tầng 1: CẢNH BÁO", Muc(q, "Số tầng"), "CanhBao");
+        k.Chua("  nêu tên tầng thiếu", Kiem(q, "Số tầng") == null ? "" : Kiem(q, "Số tầng").GhiChu, "2-27");
+        k.Chu("  đủ cửa: không nhắc", Muc(Tinh(k, "TA đủ tầng", He(LoaiHe.BuongThang, S("TA_TANG", "14"), Cua14())), "Số tầng"), "(không có)");
+
+        // van gõ tay: phải giữ 20 tới 50 Pa. Đệm N2 cần 0,46 m²; van 0,8 còn 18 Pa, van 3 còn 1,4 Pa
+        const string DONG = "Áp dư khi mọi cửa đóng";
+        foreach (string v in S("0,8", "3")) k.Chu("TA khoang đệm N2 van " + v + " m² quá lớn: áp dưới 20 Pa ⇒ KHÔNG ĐẠT", Muc(Tinh(k, "TA van " + v, He(LoaiHe.KhoangDem, S("TA_KIEU", ThamSoTa.KIEU[1].Ten, "TA_AVAN", v), CuaDem("1"))), DONG), "KhongDat");
+        k.Chu("TA thang N2 van 1,3 vẫn đạt", Muc(Tinh(k, "TA van 1,3", He(LoaiHe.BuongThang, S("TA_AVAN", "1,3"), Cua14())), DONG), "Dat");
+        // P mở = (Qvung/(0,83·Ae))²; gõ mở cả 14 cửa mà chỉ chạy cách A: áp lúc cửa mở vọt quá 50 Pa
+        CuaTa[] c14 = Cua14(); c14[0].SlMo = "14";
+        k.Chu("TA thang mở 14 cửa: áp khi cửa mở vượt 50 Pa ⇒ báo", Muc(Tinh(k, "TA mở 14", He(LoaiHe.BuongThang, null, c14)), "Áp dư khi cửa mở, cận trên"), "CanhBao");
+
+        // số cửa mở: hàng gõ 0 không làm đóng các hàng trống
+        double qa = Tinh(k, "TA mở máy", He(LoaiHe.BuongThang, null, Cua14())).QA;
+        CuaTa wc = C("Cửa sang WC", CuaTa.PHU, "1-14", "0,8", "2,1", "Ra", "1", "0"), wcTrong = C("Cửa sang WC", CuaTa.PHU, "1-14", "0,8", "2,1", "Ra", "1", "");
+        q = Tinh(k, "TA WC gõ 0", He(LoaiHe.BuongThang, null, Cua14()[0], Cua14()[1], wc));
+        k.So("TA thang: WC gõ 0 y như để trống", q.QA, Tinh(k, "TA WC trống", He(LoaiHe.BuongThang, null, Cua14()[0], Cua14()[1], wcTrong)).QA, 1e-12);
+        k.Dung("  không nhỏ hơn khi chưa có WC", q.QA >= qa - 1e-9);
+        CuaTa ng = Cua14()[1]; ng.SlMo = "0";
+        k.Chu("TA thang: cửa ra ngoài gõ 0 ⇒ CẢNH BÁO", Muc(Tinh(k, "TA cửa ngoài đóng", He(LoaiHe.BuongThang, null, Cua14()[0], ng)), "Cửa mở ở cách A"), "CanhBao");
+        k.Chu("TA giếng gõ 0 ⇒ CẢNH BÁO", Muc(Tinh(k, "TA giếng đóng", He(LoaiHe.GiengThang, null, C("Cửa tầng", CuaTa.THANG_MAY, "1-27", "1", "2", "", "1", "0"))), "Cửa mở ở cách A"), "CanhBao");
+
+        // giếng: cửa phòng phụ luôn đóng. 10 cửa 1x2,1: A = 1·2,1 + 1,5·0,83·√30·9·khe; thêm PHU chỉ cộng rò
+        CuaTa gm = C("Cửa tầng", CuaTa.THANG_MAY, "1-10", "1", "2,1", "", "1", ""), gp = C("Cửa kỹ thuật", CuaTa.PHU, "1", "0,8", "2,1", "Ra", "1", "");
+        KqTa g0 = Tinh(k, "TA giếng", He(LoaiHe.GiengThang, null, gm)), g1 = Tinh(k, "TA giếng + PHU", He(LoaiHe.GiengThang, null, gm, gp));
+        double ro = g1.Cua[1].Khe;                                      // rò cửa phụ: 1,5·0,83·√30·khe (A), 0,83·√20·khe (B)
+        k.So("TA giếng: cửa phòng phụ chỉ rò, cách A", g1.QA, g0.QA + 1.5 * 0.83 * Math.Sqrt(30) * ro, 1e-9);
+        k.So("TA giếng: cửa phòng phụ chỉ rò, cách B", g1.QB, g0.QB + 0.83 * Math.Sqrt(20) * ro, 1e-9);
+        k.Dung("TA giếng chỉ có cửa phòng phụ ⇒ lỗi", PhienTangAp.TinhHe(He(LoaiHe.GiengThang, null, gp)).Loi.Count > 0);
+        CuaTa pm = C("Cửa sang WC", CuaTa.PHU, "", "0,8", "2,1", "Ra", "1", "1");
+        k.Chua("TA cửa phòng phụ gõ số cửa mở ⇒ lỗi", string.Join("", PhienTangAp.TinhHe(He(LoaiHe.KhoangDem, null, CuaDem("")[0], pm)).Loi.ToArray()), "Cửa sang WC: số cửa mở");
+        // giếng có tầng trệt: tầng dừng chính là trệt, không phải "1" (lầu 1)
+        CuaTa tret = C("Cửa trệt", CuaTa.THANG_MAY, "trệt", "1,2", "2,1", "", "1", ""), lau = C("Cửa lầu", CuaTa.THANG_MAY, "1-9", "1", "2,1", "", "1", "");
+        q = Tinh(k, "TA giếng trệt", He(LoaiHe.GiengThang, null, tret, lau));
+        k.Dung("TA giếng nhà có trệt: cửa trệt mở", q.Cua[0].Mo == 1 && q.Cua[1].Mo == 0, q.Cua[0].Mo + " " + q.Cua[1].Mo);
+
+        // nhiệt độ: van giữ 50 Pa ở giữa trục thì đầu trục vượt 50
+        q = Tinh(k, "TA nhiệt đóng cửa", He(LoaiHe.BuongThang, S("TA_CACH", ThamSoTa.CACH[1], "TA_TNGOAI", "35", "TA_TTRONG", "25"), Cua14()));
+        k.Chu("TA nhiệt độ: mọi cửa đóng 50 Pa giữa trục thì tầng chót vượt 50 ⇒ CẢNH BÁO", Muc(q, "Áp dư các tầng khi mọi cửa đóng, xét nhiệt độ"), "CanhBao");
+
+        // khe nhỏ không tròn về 3 số lẻ: 0,0013·(2·(0,9 + 2,1))/5,6 = 0,001393
+        CuaTa kin = C("Cửa kín", CuaTa.VAO, "1", "0,9", "2,1", "Ra", "1", "");
+        k.So("TA khe 0,0013 giữ đủ số", Tinh(k, "TA cửa kín", He(LoaiHe.BuongThang, S("TA_KHE_RA", "0,0013"), kin)).Cua[0].Khe, 0.0013 * 6 / 5.6, 1e-9);
+
+        // bù khí cưỡng bức chỉ có số máy tự chọn: không được kết luận ĐẠT
+        k.Dung("TA bù khí chưa nhập vị trí miệng: không ghi ĐẠT", TinhTa.KetLuan(Tinh(k, "TA bù khí trơn", He(LoaiHe.BuKhi, S("TA_LH", "20000", "TA_TANG", "5")))) != MucDat.Dat);
+
+        // trục: sảnh hầm B1-B2 cấp từ mái nhà 20 tầng, trục dài 22 tầng chứ không phải 2
+        Xoa();
+        PhienTangAp.He.Add(He(LoaiHe.KhoangDem, S("TA_TEN", "Sảnh hầm"), CuaDem("B1, B2"))); PhienTangAp.He.Add(He(LoaiHe.BuongThang, S("TA_TEN", "Thang"), C("Cửa", CuaTa.VAO, "1-20", "0,9", "2,1", "Ra", "1", ""), Cua14()[1]));
+        KqPhienTa p = PhienTangAp.Tinh(); double hNha = p.He[0].HCan, daiTruc = 0;
+        foreach (DongCotAp d in p.He[0].Dong) if (d.Ten.StartsWith("Trục đứng")) daiTruc += d.L;
+        k.So("TA trục sảnh hầm cấp từ mái đi qua 22 tầng x 3,6 m", daiTruc, 22 * 3.6, 1e-9);
+        k.Dung("  cột áp lớn hơn khi chỉ tính 2 tầng", hNha > PhienTangAp.TinhHe(PhienTangAp.He[0]).HCan + 1, hNha.ToString());
+        PhienTangAp.He.RemoveAt(1);
+        k.Chu("TA chỉ thấy tầng hầm, quạt trên mái ⇒ CẢNH BÁO", Muc(PhienTangAp.Tinh().He[0], "Số tầng trục đi qua"), "CanhBao");
+        PhienTangAp.LuuY.Add("bỏ hệ thử"); k.Chua("TA lưu ý lúc quét có ở đầu thuyết minh", PhienTangAp.Tinh().So.LuuYDau ?? "", "bỏ hệ thử");
+        Xoa(); HaiHe13(k); Xoa();
+    }
+
+    static VungHk V13(string ten, double x, double rong, double cao)
+    {
+        VungHk v = new VungHk(); v.A = rong * cao; v.Ts = ThamSoHk.TaoVung(ten, v.A);
+        v.Bien.AddRange(new double[][] { new double[] { x, 0 }, new double[] { x + rong, 0 }, new double[] { x + rong, cao }, new double[] { x, cao } });
+        return v;
+    }
+    static string Lh(HeTa h) { return Hk.Chu(h.Ts, "TA_LH"); }
+    static HeTa QuetBu()
+    {
+        List<HeTa> q = new List<HeTa>(); PhienTangAp.ThemBuKhi("a.dwg", q); PhienTangAp.DatQuet("a.dwg", q);
+        HeTa b = PhienTangAp.BuKhiDangMo(); PhienTangAp.LayTuHutKhoi(b); return b;
+    }
+    /// Phép tính 13 đổi sau khi 14 đã lấy số; 13 có hai hệ.
+    static void HaiHe13(ThuKiem k)
+    {
+        Action tra = PhienHutKhoi.Chup(); List<ThamSo> tsCu = PhienHutKhoi.Ts; string bvCu = PhienHutKhoi.BanVe;
+        try
+        {
+            PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); PhienHutKhoi.DatVung("a.dwg", new List<VungHk> { V13("KHO", 0, 20, 10) }, new double[] { 0, 0 }); PhienHutKhoi.LuuHe();
+            HeTa b1 = QuetBu(); string l1 = Lh(b1);
+            PhienHutKhoi.DatVung("a.dwg", new List<VungHk> { V13("KHO", 0, 40, 20) }, new double[] { 0, 0 }); PhienHutKhoi.LuuHe();
+            PhienTangAp.Tinh(); string l2 = Lh(b1);
+            k.Dung("TA-13 vùng ở phép tính 13 to ra: bù khí lấy số mới", l2 != l1 && l2 == SoVn.VietGon(PhienHutKhoi.Tinh().QQuat, 0), l1 + " → " + l2);
+            PhienTangAp.Dat(b1, "TA_LX", "35", NguonSo.Nhap);
+            Hk.Tim(PhienHutKhoi.Ts, "HK_TEN").GiaTri = "HK-02"; PhienHutKhoi.DatVung("a.dwg", new List<VungHk> { V13("KHO 2", 60, 15, 10) }, new double[] { 0, 0 }); PhienHutKhoi.LuuHe();
+            k.Dung("TA-13 nhắc hệ hút khói chưa có bù khí", string.Join(",", PhienTangAp.ChuaBuKhi().ToArray()) == PhienHutKhoi.TenHe(), string.Join(",", PhienTangAp.ChuaBuKhi().ToArray()));
+            HeTa b2 = QuetBu(); PhienTangAp.Tinh();
+            k.Dung("TA-13 hai hệ hút khói ⇒ hai hệ bù khí, mỗi hệ đúng số của mình", PhienTangAp.He.Count == 2 && b2 != PhienTangAp.He.Find(delegate(HeTa h) { return Lh(h) == l2; }) && Lh(b2) != l2, string.Join(" / ", PhienTangAp.He.ConvertAll<string>(delegate(HeTa h) { return h.Ten() + " " + Lh(h); }).ToArray()));
+            HeTa b1moi = PhienTangAp.He.Find(delegate(HeTa h) { return h != b2; });
+            k.Dung("  số gõ tay ở lại hệ cũ", b1moi != null && Hk.Chu(b1moi.Ts, "TA_LX") == "35" && Hk.Tim(b2.Ts, "TA_LX").Nguon != NguonSo.Nhap);
+            k.Chu("  phép tính 13 vẫn mở hệ đang mở", PhienHutKhoi.TenHe(), "HK-02");
+            // hai vùng, HK_GOP = Lớn nhất: chỉ một vùng cháy ⇒ T suy từ vùng nhiều kg/h nhất, không trung bình
+            VungHk a = V13("LỎNG", 0, 20, 10), b = V13("SỢI", 30, 30, 13); Hk.Tim(a.Ts, "HK_VLOAI").GiaTri = Hk.LOAI_VUNG[2]; Hk.Tim(b.Ts, "HK_VLOAI").GiaTri = Hk.LOAI_VUNG[1]; Hk.Tim(a.Ts, "HK_VLOAI").Nguon = Hk.Tim(b.Ts, "HK_VLOAI").Nguon = NguonSo.Nhap;
+            Xoa(); PhienHutKhoi.DatVung("a.dwg", new List<VungHk> { a, b }, new double[] { 0, 0 }); ThamSo gop = Hk.Tim(PhienHutKhoi.Ts, "HK_GOP"); gop.GiaTri = gop.LuaChon[1];
+            HeTa bg = QuetBu(); KqTa kg = PhienTangAp.TinhHe(bg); KqHk kh = PhienHutKhoi.Tinh(); double lon = 0;
+            foreach (VungHk v in kh.Vung) lon = Math.Max(lon, v.Q * (v == a ? 4 : 6) / 9.81);  // γ 4 khói chất lỏng, 6 khói sợi (N/m³)
+            k.Dung("TA-13 Lớn nhất: khối lượng khói ≥ vùng nặng nhất", kg.Loi.Count == 0 && kg.Gk >= lon * 0.995, kg.Gk + " / " + lon + string.Join(";", kg.Loi.ToArray()) + string.Join(";", kh.Loi.ToArray()));
+        }
+        finally { tra(); PhienHutKhoi.Ts = tsCu; PhienHutKhoi.BanVe = bvCu; }
     }
 }
