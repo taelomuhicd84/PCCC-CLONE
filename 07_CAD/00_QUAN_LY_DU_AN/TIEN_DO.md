@@ -10,7 +10,7 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - Người dùng giao 25/12: bóc đủ hệ PCCC trong plugin (thiết bị, dây chống cháy và thường, ống, van, quạt, ống gió), kèm thư viện block mẫu + layer mẫu đổi tên được, thay bằng block của họ; phát triển từ block mẫu đã có; "chạy nhiều agent nhất có thể" nhưng không làm lag, tràn RAM.
 - Xong: 12 agent khảo sát (mã có sẵn, 30 bản vẽ thật, 52 Excel thật, danh mục 311 mã); thiết kế `09_PCCC/07_BOC_KHOI_LUONG/THIET_KE.md`; hợp đồng kiểu `cad/KlKieu.cs` (biên dịch C# 5 đạt). Skill + runbook: `tkpccc-boc-khoi-luong`.
 - Chỗ làm: worktree `C:\TKPCCC_THU\Temp\wt_bkl`, nhánh `boc-khoi-luong` (đã ghép `main` f56bb62). Chưa có mã nào vào plugin, chưa chạy bộ thử nào.
-- **VIỆC KẾ:** (1) kiểm `get_usage`; (2) tự viết việc 0 của runbook: `vat_tu.json`, `khoi_luong.json`, `cad/KlDuLieu.cs`; (3) mở workflow việc 1–8 song song, mỗi agent một nhóm file, rồi việc 9 một người ghép; (4) review + bác bỏ, sửa;
+- **VIỆC KẾ:** (1) kiểm `get_usage`; (2) việc 0 của runbook XONG 25/12 (thêm 175 mã vào `vat_tu.json`, `03_DU_LIEU/khoi_luong.json`, `cad/KlDuLieu.cs`, bộ thử thuần `04_KIEM_THU/thu_kl_thuan.ps1` 11 ca đạt); (3) mở workflow việc 1–8 song song, mỗi agent một nhóm file, rồi việc 9 một người ghép; (4) review + bác bỏ, sửa;
   (5) chạy cả bộ một lần, thử AutoCAD thật trên bản chép, so với bảng khối lượng thật; (6) ghép `main` mới nhất vào nhánh rồi ghép về `main`, `build.bat`, ghi sổ, push.
 - Hạn mức tuần đã 73 % lúc 10:00 ngày 25/12 (reset 31/12 01:00): đợt viết mã giữ khoảng 8 agent, đọc ít, không khảo sát lại.
 - Nợ, để sau: ống gió vẽ hai nét rời, ký hiệu vẽ nét rời, web hiện quy cách, mã ưu tiên 3.

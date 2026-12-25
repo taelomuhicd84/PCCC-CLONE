@@ -155,7 +155,8 @@ namespace TKPCCC.KhoiLuong
         public double Goc, Tri;                     // Goc = số của file, Tri = số đang dùng (người dùng sửa)
         public bool CoNguon;                        // false = "quy ước", không có căn cứ
     }
-    /// Quy tắc suy ra: số = CoThi (khi tổng nguồn > 0) + Σ HeSo × số nguồn × quy ước Nhan ÷ quy ước Chia. Hàng đếm cái làm tròn lên.
+    /// Quy tắc suy ra: số = CoThi (khi có nguồn nào > 0) + Σ hệ số × số nguồn × quy ước Nhan ÷ quy ước Chia; hệ số âm thì trừ thẳng, không nhân quy ước. Kết quả âm lấy 0.
+    /// Hàng đếm cái làm tròn lên. Hai quy tắc cùng Ra thì cộng lại. Nguồn lấy số ĐO / ĐẾM (Dung), không lấy dòng do quy tắc khác sinh ra, trừ nhom:ong_luon.
     public class QuyTacKl
     {
         public string Ma = "", Ra = "", DienGiai = "", CanCu = "";
@@ -163,12 +164,14 @@ namespace TKPCCC.KhoiLuong
         public string TuMuc = "";                   // chỉ lấy nguồn của mục này; "" = mọi mục, "=" = từng mục riêng (ống luồn theo hệ)
         public string MucRa = "";                   // mục của dòng ra; "" = mục của mã ra, "=" = cùng mục với nguồn
         public double CoThi; public string Nhan = "", Chia = "";
-        public bool ChiKhiThieu = true;             // đã đếm được mã ra trong cùng mục thì thôi
+        public string Thay = "";                    // đã đếm được mã này (hoặc "nhom:…") trong cùng mục thì thôi; "" = Ra
+        public string CanCo = "";                   // bản vẽ phải có mã này (hoặc "nhom:…") thì mới áp
         public bool Soat;                           // không ra dòng, chỉ so số đếm với số suy ra rồi cảnh báo khi lệch
         public bool Bat = true;
     }
     public class GopTachKl { public string MaGop = "", LyDo = ""; public List<string> MaTach = new List<string>(); public bool MacDinhTach; }
-    /// Một dòng layer mẫu. Ten là tên đang dùng; BoTen: tên theo từng bộ ("PCCC_", "$.") để đổi cả bộ một lần.
+    /// Một dòng layer mẫu. Ma: mã tuyến / ống gió, hoặc "he:<hệ>" cho layer ký hiệu thiết bị. Ten là tên đang dùng; BoTen: bộ → "tên|màu|kiểu nét"
+    /// ("$." = bộ layer mẫu của người dùng, có ở 21/30 bản vẽ thật) để đổi cả bộ một lần.
     public class LopMauKl
     {
         public string Ma = "", Ten = "", KieuNet = "Continuous", Nhom = "", GhiChu = "";
@@ -197,10 +200,8 @@ namespace TKPCCC.KhoiLuong
     }
 
     // ===== Hợp đồng giữa các file (chữ ký phải giữ đúng) =====
-    // KlDuLieu.cs   public class BoDuLieu { static BoDuLieu Doc(string fVatTu, string fKhoiLuong, string fRieng); void LuuRieng();
-    //                 Dictionary<string, VatTuKl> VatTu; List<MucKl> Muc; List<QuyUocKl> QuyUoc; List<QuyTacKl> QuyTac; List<GopTachKl> GopTach; List<LopMauKl> LopMau;
-    //                 List<BlockGioKl> BlockGio; Dictionary<string, string> GanLop /* khoá LopLa.Khoa hoặc tên layer → mã, "-" = bỏ */, GanBlock /* BlockLa.Khoa + "|" + VanTay, hoặc BlockLa.Khoa → mã */,
-    //                 BlockThay /* mã → tên block trong PCCC_CUA_TOI.dwg */; Dictionary<string, object> TuDien; VatTuKl Tim(string ma); double Tri(string maQuyUoc); string TenMuc(string ma); }
+    // KlDuLieu.cs   BoDuLieu.Doc(fVatTu, fKhoiLuong, fRieng), LuuRieng(), Tim(ma), Tri(maQuyUoc), TenMuc(ma), ThuocNhom(ma, "nhom:…" | mã): đã viết, đọc thẳng file đó.
+    //                 LopMau lúc Doc là bản gốc trong khoi_luong.json; LopKl.cs chồng bảng lop_day của CaiDat lên.
     // KlNhanDang.cs public class NhanDangKl { NhanDangKl(BoDuLieu d); GoiY Lop(string lop, int mau, string kieuNet); GoiY Block(string ten, string trangThai, IList<string> chu, int soDoiTuong);
     //                 GoiY TenThietBi(string chu); int Dn(string chu); bool CoGio(string chu, out int rong, out int cao, out string ei); }
     // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
