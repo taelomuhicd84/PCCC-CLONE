@@ -42,6 +42,7 @@ namespace TKPCCC.TinhToan.Dien
             So("ICU", "Icu", "kA", 50, 0.5, 200, "Khả năng cắt. Trống: máy chọn khi biết máy biến áp."),
             Chu("VT", "Đặt ở", 60, "DAU = đầu đường dây, trong tủ cấp điện (trống cũng là DAU). CUOI = cuối đường dây, trong tủ nhận điện.", "", "DAU", "CUOI"),
             Chu("CAP", "Loại cáp", 130, "Trống: theo ô loại cáp mặc định."),
+            So("SOI", "Số cáp", "", 50, 1, 6, "Số cáp đi song song cho một lộ. Trống: 1, máy tăng khi một cáp không đủ tải."),
             Chu("LOI", "Lõi", 45, "Trống: 1 pha 2C; 3 pha động cơ 3C; 3 pha khác 4C.", "", "1C", "2C", "3C", "4C"),
             So("S", "Dây pha", "mm²", 60, 0.5, 630, "Trống: máy chọn."),
             So("N", "Trung tính", "mm²", 65, 0, 630, "0 = không có dây trung tính. Trống: máy chọn."),
