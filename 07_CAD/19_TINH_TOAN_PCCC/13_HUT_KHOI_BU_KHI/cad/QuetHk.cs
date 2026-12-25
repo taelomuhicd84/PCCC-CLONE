@@ -285,7 +285,7 @@ namespace TKPCCC
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                 DBText t = e as DBText; MText mt = e as MText;
-                if (e == null || (t == null && mt == null) || !e.Visible || e.Layer.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase)) continue;
+                if (e == null || (t == null && mt == null) || !e.Visible || CaiDat.LopPlugin(e.Layer)) continue;
                 AttributeReference ar = e as AttributeReference;
                 if (ar != null && ar.Invisible) continue;
                 string chu = Regex.Replace(t != null ? t.TextString : mt.Text, "%%[uUoO]", "").Trim().Split('\r', '\n')[0];
@@ -328,7 +328,7 @@ namespace TKPCCC
         /// Block là thiết bị của plugin (đầu báo, đầu phun...): layer PCCC_ không phải của phép tính này, hoặc có mã vật tư.
         static bool TT_HkThietBi(Transaction tr, BlockReference br)
         {
-            if (br.Layer.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase) && !br.Layer.StartsWith("PCCC_TT_HK_", StringComparison.OrdinalIgnoreCase)) return true;
+            if (CaiDat.LopPlugin(br.Layer) && !br.Layer.StartsWith("PCCC_TT_HK_", StringComparison.OrdinalIgnoreCase)) return true;
             foreach (ObjectId id in br.AttributeCollection)
             {
                 AttributeReference a = tr.GetObject(id, OpenMode.ForRead) as AttributeReference;

@@ -334,7 +334,7 @@ namespace TKPCCC
             else if (string.Equals(l.Name, LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) k = 1;
             else if (string.Equals(l.Name, LAYER_VUNG_BO, StringComparison.OrdinalIgnoreCase)) k = -1; // chữ lý do ("WC", "buồng thang") không phải chữ phòng
             else if (l.Name.StartsWith("PCCC_VUNG_", StringComparison.OrdinalIgnoreCase)) k = -2; // chữ tên vùng do người dùng ghi (PCCC_VUNG_CHU, PCCC_KHUVUC): chỉ đọc chữ
-            else if (l.Name.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase)) k = -1;       // thiết bị, ống, kích thước của plugin (không xem cả ký hiệu cửa)
+            else if (CaiDat.LopPlugin(l.Name)) k = -1;       // thiết bị, ống, kích thước của plugin (không xem cả ký hiệu cửa)
             else if (LOP_BO.Any(x => t.Contains(x))) k = 0;
             else if (LOP_TUONG.Any(x => t.Contains(x))) k = 2;
             else if (!l.IsPlottable) k = 0; // layer không in (như Defpoints): nét phụ, vd đường chéo khung in Hoàng Gia cắt góc sảnh

@@ -129,6 +129,9 @@ namespace TKPCCC
             return maTheoLop.TryGetValue(lop, out m) ? m : null;
         }
 
+        /// Layer do plugin vẽ: PCCC_… hoặc tên người dùng đổi trong bảng layer. Nhận vùng, hút khói không đọc nó như nét kiến trúc.
+        public static bool LopPlugin(string lop) { return lop.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase) || MaLop(lop) != null; }
+
         // ---------- Dây theo vai trò thiết bị (trang Báo cháy): khoá "day_<vai trò>" = tên layer trong bảng ----------
         // { khoá, nhãn, layer mặc định }
         public static readonly string[][] VAI_TRO = {

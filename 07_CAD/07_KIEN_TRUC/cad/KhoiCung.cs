@@ -1096,7 +1096,7 @@ namespace TKPCCC
             // nội thất / thiết bị không bao phòng (luật 2, phong_vung.md khối cứng 8e: tủ bếp, tủ lạnh, máy giặt layer "NA_07. THIET BI" nhà phố thành tường);
             // Defpoints không in (như LOP_BO cách cũ): khung máy giặt / tủ lạnh nhà phố P.101 600 x 600 thành cột, khấc vùng 7,58 / 8,30
             string up = lop.ToUpperInvariant();
-            bo = up.StartsWith("PCCC_") || LopNoiThat(lop) || up == "DEFPOINTS" || LopTatKhoi(n, lop);
+            bo = CaiDat.LopPlugin(lop) || LopNoiThat(lop) || up == "DEFPOINTS" || LopTatKhoi(n, lop);
             n.LopBo[lop] = bo;
             return bo;
         }
