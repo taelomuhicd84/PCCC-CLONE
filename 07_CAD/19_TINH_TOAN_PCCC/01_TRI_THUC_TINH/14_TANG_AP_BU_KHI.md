@@ -17,11 +17,12 @@ File này là nội dung nút **?** của hạng mục 14 trong bảng "Tính to
    Cột **Số cửa mở**, buồng thang và giếng thang máy: dòng trống thì máy chọn (mục 4), gõ số nào dùng số đó, gõ 0 là đóng. Khoang đệm: gõ một dòng thì dòng trống tính là đóng. Cửa phòng phụ luôn đóng, gõ khác 0 là lỗi. Tầng cháy (giếng thang: tầng dừng chính) không có cửa vào nào mở thì CẢNH BÁO.
 3. Chọn cách A hay B ở ô Cách tính. Bảng kết quả luôn in cả hai số.
 4. Quét lại cùng bản vẽ: số đã gõ, dòng thêm tay còn nguyên; bản vẽ đổi khác số đã gõ thì có báo ở "Lưu ý". Bản vẽ khác thì bắt đầu lại. Sửa hoặc xoá sau khi quét thì câu "Lưu ý" hết đúng tự mất, cả trong thuyết minh.
-5. Hệ bù khí lấy lưu lượng hút từ hệ đang mở ở phép tính 13; không có thì gõ. Phép tính 13 có nhiều hệ thì mở từng hệ rồi quét lại ở đây: mỗi hệ hút khói một hệ bù khí. Đã có hệ lấy số từ đúng hệ hút khói đó, kể cả hệ thêm tay, thì quét không lập thêm.
+5. Hệ bù khí lấy lưu lượng hút từ hệ đang mở ở phép tính 13; không có thì gõ. Phép tính 13 có nhiều hệ thì mở từng hệ rồi quét lại ở đây: mỗi hệ hút khói một hệ bù khí. Đã có hệ lấy số từ đúng hệ hút khói đó, kể cả hệ thêm tay, thì quét không lập thêm. Hệ thêm tay chưa bấm Lấy từ hút khói thì quét vẫn lập hệ mới, có nhắc tên cả hai: trùng nhau thì xoá bớt một. Câu "lưu lượng khói hút ... lấy từ phép tính 13" theo số và nguồn đang tính.
    Số đã lấy tự đổi theo phép tính 13. Phép tính 13 bỏ hoặc đổi tên hệ đó, hay sang bản vẽ khác, thì giữ số cũ và CẢNH BÁO. Quét lại không xoá hệ bù khí: không dùng nữa thì tự xoá.
    Nhà có tầng hầm: máy coi hệ bù khí ở tầng 1. Hệ cho tầng hầm thì gõ ô Số tầng trục phục vụ bằng số tầng trục đi qua, kể cả tầng hầm.
-6. Quét mỗi lần **một khối nhà**: cửa sổ có hai mặt bằng cùng tầng thì máy dừng, nêu tên hai mặt bằng. Tên ghi hai phần, khu, khối, đoạn, block khác nhau thì máy coi là hai mảnh của một tầng, chỉ nhắc: buồng nào vẽ ở cả hai mảnh thì xoá bớt một hệ. Mỗi lần quét bỏ các hệ không có trong cửa sổ, nên xuất xong khối này mới quét khối kia.
-7. Tên mặt bằng: máy bỏ cao độ ("+3,600") và tên khối sau dấu gạch ("TẦNG 5 - B2") rồi mới đọc tầng. Có cả tầng 1 và lầu 1, không có trệt, thì lầu 1 tính là tầng 2, có nhắc.
+6. Quét mỗi lần **một khối nhà**: cửa sổ có hai mặt bằng cùng tầng thì máy dừng, nêu tên hai mặt bằng. Tên ghi hai phần, khu, đoạn, trục khác nhau thì máy coi là hai mảnh của một tầng, chỉ nhắc: buồng nào vẽ ở cả hai mảnh thì xoá bớt một hệ. Hai khối, block, tháp, toà có danh sách tầng khác nhau thì máy dừng, vì khối thấp sẽ bị tính theo số tầng khối cao; danh sách tầng giống nhau thì chỉ nhắc. Mỗi lần quét bỏ các hệ không có trong cửa sổ, nên xuất xong khối này mới quét khối kia.
+7. Tên mặt bằng: máy bỏ cao độ ("+3,600", "+3,6", "-3,30"), tỉ lệ, mã tờ ("TA-01"), tên khối ("KHỐI A", "TẦNG 5 - B2") rồi mới đọc tầng. "TẦNG 2 (TẦNG 3-20 TƯƠNG TỰ)" là tầng 2 tới 20; "HẦM -1", "TẦNG -1" là hầm 1; "MÁI TẦNG THƯỢNG" là mái của tầng thượng; "THƯƠNG MẠI" không phải mái.
+   Tên còn chữ số hay chữ chỉ tầng chưa hiểu, ghi "tương tự", "điển hình" mà chỉ ra một tầng, hoặc hiểu được hai cách ("TẦNG 2 - 3,6"): máy nhắc và để CẢNH BÁO "Số tầng" ở mọi hệ có cửa trên mặt bằng đó, tới khi sửa ô Tầng của các cửa đó. Đã đủ tầng thì gõ lại có chữ tầng, vd "tầng 2". Có cả tầng 1 và lầu 1, không có trệt, thì lầu 1 tính là tầng 2, có nhắc.
 
 ## 3. Số liệu vào
 Bảng cửa:
@@ -153,6 +154,7 @@ Tỉ lệ 100 % là quy ước. TCVN 5687 G.7.1 khuyến nghị 85 tới 95 % ch
 | Áp dư khi cửa mở, cận trên (thang) | P ≤ 50 Pa | CẢNH BÁO: quạt lớn hơn mức cần | `[C4]` a |
 | Cửa mở ở cách A (thang) | cửa vào ở tầng cháy (giếng thang: tầng dừng chính) mở, cửa ra ngoài trời không gõ 0 | CẢNH BÁO | `[C3]` a, b |
 | Số tầng (thang) | ô Số tầng không lớn hơn số tầng có trong bảng cửa | CẢNH BÁO, nêu tầng chưa có cửa | `[C3]` |
+| Số tầng (mọi hệ có bảng cửa) | tên mặt bằng đọc được hết | CẢNH BÁO, nêu tên mặt bằng, tầng đã đọc; hết khi sửa cột Tầng | `[C3]` |
 | Vận tốc qua cửa mở (khoang đệm) | v ≥ 1,3 m/s | KHÔNG ĐẠT | `[C3]` |
 | Áp dư khi mọi cửa đóng | 20 ≤ P ≤ 50 Pa | KHÔNG ĐẠT; dưới 20 Pa chỉ vì van gõ lớn hơn mức cần ⇒ CẢNH BÁO; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | `[C3]` `[C4]` a |
 | Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm: máy chưa tính độ âm của hành lang | `[C4]` d |

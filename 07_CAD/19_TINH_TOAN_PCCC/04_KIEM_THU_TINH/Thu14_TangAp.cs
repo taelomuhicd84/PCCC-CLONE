@@ -16,7 +16,7 @@ public class Thu14_TangAp
         k.NguyenVan("TA-JSON", DocJson.Doc(TimDuLieu.FileDuLieu(PhienTangAp.DU_LIEU)), 60);
         foreach (LoaiHe l in Enum.GetValues(typeof(LoaiHe))) k.CoMien("TA-O " + l, ThamSoTa.Tao(l, "X"));
         Xoa();
-        Mau(k); ThangN2(k); Gieng(k); Dem(k); HaiCanh(k); Bu(k); Nhiet(k); Ong(k); GoDe(k); Tang(k); ONhap(k); Soat(k); QuetLai(k); TuHutKhoi(k); SoDo(k); TriThuc(k); SoatHai(k); SoatBa(k);
+        Mau(k); ThangN2(k); Gieng(k); Dem(k); HaiCanh(k); Bu(k); Nhiet(k); Ong(k); GoDe(k); Tang(k); ONhap(k); Soat(k); QuetLai(k); TuHutKhoi(k); SoDo(k); TriThuc(k); SoatHai(k); SoatBa(k); SoatTu(k);
         Xoa();
     }
 
@@ -615,11 +615,120 @@ public class Thu14_TangAp
         tra(); Xoa();
         TKPCCC.Lenh.ThuQuetTa3(k);
     }
+
+    /// Lượt soát 25/12 tối (14D). Tên mặt bằng: đọc hết mới được im lặng; dấu * = phải nhắc.
+    static void SoatTu(ThuKiem k)
+    {
+        string[,] ten = {
+            { "TẦNG 2 (TẦNG 3-20 TƯƠNG TỰ)", "2-20" }, { "TẦNG 2 (TẦNG 3, 4, 5 TƯƠNG TỰ)", "2-5" }, { "TẦNG 2 (3-20 TƯƠNG TỰ)", "2-20" }, { "TẦNG 2 => 14", "2-14" }, { "TẦNG 2 -> 14", "2-14" },
+            { "TẦNG 2 TO 14", "2-14" }, { "TẦNG 2 ~ 14", "2-14" }, { "TẦNG 2 ( 4 , 6 )", "2, 4, 6" }, { "TẦNG 20 VÀ TẦNG LÁNH NẠN 40", "20*" }, { "TẦNG 2 +3,6", "2" },
+            { "TẦNG 2 +3,60", "2" }, { "TẦNG 2 +7.2", "2" }, { "TẦNG 1 ±0,0", "1" }, { "HẦM 1 -3,30", "B1" }, { "TẦNG HẦM 1 -3,3", "B1" },
+            { "HẦM 1 -2,3", "B1*" }, { "TẦNG 1 -0,45", "1" }, { "TẦNG 2 + 3,4", "2-4*" }, { "TẦNG 2 -10,12", "2-10, 12*" }, { "TẦNG 2-10,12", "2-10, 12" },
+            { "TẦNG 2-10, 12, 14", "2-10, 12, 14" }, { "HẦM -1", "B1" }, { "HẦM - 2", "B2" }, { "TẦNG HẦM -1", "B1" }, { "TẦNG HẦM -2, -1", "B2, B1" },
+            { "TẦNG -1", "B1" }, { "TẦNG - 2", "2*" }, { "TẦNG THƯƠNG MẠI", "" }, { "TANG THUONG MAI", "" }, { "TẦNG 1 THƯƠNG MẠI", "1" },
+            { "TẦNG 1 (THƯƠNG MẠI DỊCH VỤ)", "1" }, { "TẦNG THƯỢNG", "SÂN THƯỢNG" }, { "MÁI TẦNG THƯỢNG", "MÁI SÂN THƯỢNG" }, { "MÁI TUM", "MÁI TUM" }, { "MÁI TẦNG TUM", "MÁI TUM" },
+            { "TẦNG KỸ THUẬT MÁI", "KỸ THUẬT MÁI" }, { "TẦNG KỸ THUẬT", "KỸ THUẬT" }, { "MÁI", "MÁI" }, { "MÁI TẦNG 3", "MÁI TẦNG 3" }, { "TẦNG ÁP MÁI", "ÁP MÁI" },
+            { "TẦNG 5 VÀ MÁI", "5, MÁI" }, { "TẦNG 5 - MÁI", "5*" }, { "TẦNG 2 (LẦU 1)", "2*" }, { "TẦNG 1 (TẦNG TRỆT)", "1*" }, { "TRỆT", "TẦNG TRỆT" },
+            { "TẦNG TRỆT, LẦU 1-3", "TẦNG TRỆT, 1-3" }, { "TẦNG 5 (CÁC TẦNG KHÁC TƯƠNG TỰ)", "5*" }, { "TẦNG 3 TƯƠNG TỰ", "3*" }, { "TẦNG 3-5 TƯƠNG TỰ", "3-5" }, { "TẦNG 2 ĐIỂN HÌNH", "2*" },
+            { "TẦNG ĐIỂN HÌNH 2-10", "2-10" }, { "TẦNG 3 TƯƠNG TỰ TẦNG 4-9", "3*" }, { "TẦNG 2 KHỐI A", "2" }, { "KHỐI B1 - TẦNG 3", "3" }, { "TẦNG 2 KHỐI A, B", "2" },
+            { "TẦNG 2 KHỐI A, 3 KHỐI B", "2*" }, { "TẦNG 1 THÁP T2", "1" }, { "TẦNG 3 - T1", "3" }, { "TẦNG 4 TOÀ NHÀ S2", "4" }, { "TẦNG 1 - PHẦN 2", "1" },
+            { "TẦNG 1 TRỤC 1-10/A-F", "1" }, { "TẦNG 1 KHU VỰC 3", "1" }, { "TẦNG 5 BLOCK C", "5" }, { "TẦNG 2 TA-01", "2" }, { "KT.05 TẦNG 2", "2" },
+            { "PCCC-T2-05 TẦNG 2", "2" }, { "TẦNG 2 TL: 1/100", "2" }, { "TẦNG 2 TỈ LỆ 1:100", "2" }, { "TẦNG 2 (TL 1/150)", "2" }, { "TẦNG 2 TỜ 3", "2" },
+            { "TẦNG 1 (S=850,5M2)", "1" }, { "TẦNG 1 CAO 4,5M", "1" }, { "TẦNG 1 KHU LƯU TRÚ", "1" }, { "TẦNG 2 - MÁI CHE", "2" }, { "TẦNG 1 VÀ TẦNG LỬNG", "1, LỬNG" },
+            { "LỬNG TẦNG 1", "LỬNG*" }, { "TẦNG 1 LỬNG", "1*" }, { "TẦNG 5, B2", "5*" }, { "TẦNG 5 (12 PHÒNG)", "5*" }, { "TẦNG 11/12", "11-12" },
+            { "TẦNG 2/3/4/5", "2-5" }, { "TẦNG 5 - 01", "5*" }, { "TẦNG 12A, 14", "12A, 14" }, { "TẦNG 3 (CAO ĐỘ +10,80)", "3" }, { "TẦNG B1 ĐẾN TẦNG 3", "B1, 1-3" },
+            { "TẦNG HẦM B3 - B1", "B3, B2, B1" }, { "BÁN HẦM", "BÁN HẦM" }, { "TẦNG 2, TẦNG 4 VÀ TẦNG 6", "2, 4, 6" }, { "TẦNG 3 - 450 M2", "3" }, { "TẦNG 2 + 10,12", "2, 10, 12*" }, { "TẦNG TRỆT - 10,12", "TẦNG TRỆT, 1-10, 12*" }, { "TẦNG HẦM 1 -3,35", "B1" }, { "TẦNG 2 + 3,60", "2" }, { "TẦNG 5 HOÀNG MAI", "5" }, { "TẦNG 2 - 3,60", "2-3, 60*" }, { "HẦM 2 - 6,60", "B2" }, { "T2-T5", "2-5" }, { "TẦNG 2 VÀ BA", "2*" }, { "TẦNG 4 (TẦNG 5)", "4*" }, { "TẦNG 2 (TƯƠNG TỰ TẦNG 3-20)", "2*" }, { "TẦNG 3 NHÀ LỚP HỌC", "3" } };
+        for (int i = 0; i < ten.GetLength(0); i++) { bool sot; string t = TangTa.TrongTen("MẶT BẰNG " + ten[i, 0], out sot); k.Chu("TA4 tên \"" + ten[i, 0] + "\"", t + (sot ? "*" : ""), ten[i, 1]); }
+        string l; foreach (string s in S("MÁI SÂN THƯỢNG", "MÁI TUM", "KỸ THUẬT MÁI", "MÁI LỬNG")) k.Chu("TA4 14D-4 khoá \"" + s + "\" đọc lại y nguyên", string.Join(" ", TangTa.Doc(s, out l).ToArray()) + l, s);
+        k.Dung("TA4 14D-4 mái của tầng nằm trên tầng đó", TangTa.ThuTu("MÁI SÂN THƯỢNG") > TangTa.ThuTu("SÂN THƯỢNG") && TangTa.ThuTu("MÁI TUM") > TangTa.ThuTu("TUM"));
+
+        // 14D-6: gõ theo câu khuyên phải ra đúng điều câu nói
+        TangTa.Doc("hầm 1, 2-5", out l); k.Dung("TA4 14D-6 câu khuyên gõ hầm 2-5", l.Contains("hầm 2-5") && !l.Contains("B2-5"), l); k.Chu("  gõ theo thì ra hầm 1 tới 5", DocT("hầm 1, hầm 2-5"), "B1 B5 B4 B3 B2");
+
+        // 14D-8: tầng 1 rò đủ, tầng 2-10 cần van
+        KqTa q = Tinh(k, "TA4 14D-8", He(LoaiHe.KhoangDem, S("TA_KIEU", ThamSoTa.KIEU[1].Ten), C("A", CuaTa.VAO, "1-10", "0,9", "2,2", "Vào", "1", ""), C("B", CuaTa.PHU, "1", "1,8", "2,2", "Ra", "100", "")));
+        string dk = Kiem(q, "Van xả áp") == null ? "" : Kiem(q, "Van xả áp").DieuKien;
+        k.Dung("TA4 14D-8 tầng không cần van tách riêng", dk.Contains(" m² ở tầng 2-10; tầng 1 không cần") && !dk.Contains("≥ không cần"), dk + " | " + q.GhiVan());
+        q = Tinh(k, "TA4 14D-8 nhiệt", He(LoaiHe.BuongThang, S("TA_AVAN", "3", "TA_TNGOAI", "35", "TA_TTRONG", "25"), Cua14()));
+        k.Dung("TA4 14D-8 van quá lớn, áp dưới 20: không khuyên van lớn hơn", !Kiem(q, "Áp dư các tầng khi mọi cửa đóng, xét nhiệt độ").GhiChu.Contains("lớn hơn"), Kiem(q, "Áp dư các tầng khi mọi cửa đóng, xét nhiệt độ").GhiChu);
+
+        Action tra = PhienHutKhoi.Chup(); List<ThamSo> tsCu = PhienHutKhoi.Ts; string bvCu = PhienHutKhoi.BanVe, dauCu = PhienHutKhoi.DauBanVe;
+        try
+        {
+            // 14D-7: câu lưu lượng khói theo số, nguồn lúc hiện
+            Func<string> cau = delegate { PhienTangAp.Tinh(); return string.Join(" / ", PhienTangAp.LuuYCon().FindAll(delegate(string s) { return s.Contains("lưu lượng khói hút"); }).ToArray()); };
+            Xoa(); Hut("a.dwg", "HK-01", 10); QuetBu("a.dwg", Quet("1", "3,6", Q1("0,9"), Q2())); HeTa b = PhienTangAp.BuKhiDangMo();
+            string c1 = cau(), l1 = Lh(b); k.Dung("TA4 14D-7 câu nêu số đang tính, nguồn phép tính 13", c1.Contains(l1 + " m³/h lấy từ phép tính 13"), c1);
+            Hut("a.dwg", "HK-01", 40); string c2 = cau(); k.Dung("  13 đổi số: câu theo số mới", Lh(b) != l1 && c2.Contains(Lh(b) + " m³/h") && !c2.Contains(l1 + " m³/h"), c2);
+            PhienTangAp.Dat(b, "TA_LH", "50000", NguonSo.Nhap); string c3 = cau(); k.Dung("  gõ tay: nói gõ tay, không nói lấy từ 13", c3.Contains("50000 m³/h gõ tay") && !c3.Contains("lấy từ phép tính 13"), c3);
+            // 14D-9: hệ thêm tay chưa gắn, quét lập thêm hệ
+            Xoa(); PhienHutKhoi.Vung.Clear(); PhienHutKhoi.BanVe = ""; HeTa tay = PhienTangAp.ThemHe(LoaiHe.BuKhi); PhienTangAp.Dat(tay, "TA_LH", "34649", NguonSo.Nhap);
+            Hut("a.dwg", "HK-01", 10); QuetBu("a.dwg", Quet("1", "3,6", Q1("0,9"), Q2()));
+            Predicate<string> hai = delegate(string s) { return s.Contains(tay.Ten()) && s.Contains("Bù khí HK-01") && s.Contains("xoá"); };
+            k.Dung("TA4 14D-9 nhắc hai hệ bù khí có thể trùng, không tự xoá", PhienTangAp.LuuYCon().Exists(hai) && PhienTangAp.He.Contains(tay), LuuY());
+            PhienTangAp.He.Remove(tay); k.Dung("  xoá bớt rồi thì hết nhắc", !PhienTangAp.LuuYCon().Exists(hai), LuuY());
+            // 14D-10 S3: cùng tệp, dấu quét mới
+            Xoa(); Hut("a.dwg", "HK-01", 10); PhienHutKhoi.DauBanVe = "d1"; tay = PhienTangAp.ThemHe(LoaiHe.BuKhi); PhienTangAp.LayTuHutKhoi(tay); l1 = Lh(tay);
+            Hut("a.dwg", "HK-01", 40); PhienHutKhoi.DauBanVe = "d2"; PhienTangAp.DongBo13();
+            k.Dung("TA4 14D-10 cùng tệp quét lại: không báo bản vẽ khác, số theo mới", tay.Lech13 == "" && Lh(tay) != l1, tay.Lech13 + " " + Lh(tay));
+            // 14D-11
+            Xoa(); Hut("a.dwg", "HK-01", 10); QuetBu("a.dwg", Quet("1", "3,6", Q1("0,9"), Q2())); PhienTangAp.DsHe13 = delegate { return new List<string>(S("HK-X")); }; Hut("a.dwg", "HK-X", 10); QuetBu("a.dwg", Quet("1", "3,6", Q1("0,9"), Q2()));
+            k.Dung("TA4 14D-11 dặn gõ lại số trước khi xoá hệ cũ", PhienTangAp.LuuY.Exists(delegate(string s) { return s.Contains("vẫn giữ số cũ") && s.Contains("gõ lại"); }), LuuY());
+        }
+        finally { PhienTangAp.DsHe13 = PhienHutKhoi.DsHe; tra(); PhienHutKhoi.Ts = tsCu; PhienHutKhoi.BanVe = bvCu; PhienHutKhoi.DauBanVe = dauCu; Xoa(); }
+        TKPCCC.Lenh.ThuQuetTa4(k);
+    }
 }
 namespace TKPCCC
 {
     public partial class Lenh
     {
+        /// Quét, đặt vào phiên, tính bằng cách B; "DỪNG: ..." khi quét dừng.
+        static KqPhienTa QNha(params string[] ten)
+        {
+            QXoa(); List<HeTa> he = QChay(ten.Select((t, i) => QTang("T" + (i + 1), "MẶT BẰNG " + t, 1, 40 * i, "SẢNH")).ToArray());
+            PhienTangAp.DatQuet("n.dwg", he); foreach (HeTa h in PhienTangAp.He) PhienTangAp.Dat(h, "TA_CACH", ThamSoTa.CACH[1], NguonSo.Nhap);
+            return PhienTangAp.Tinh();
+        }
+        static string QThu(params string[] ten) { try { QNha(ten); return ""; } catch (System.Exception ex) { return "DỪNG: " + ex.Message; } }
+        static PhepKiem QSoTang(KqTa q) { return q.So.Kiem.Find(x => x.Ten == "Số tầng" && x.Muc == MucDat.CanhBao); }
+        public static void ThuQuetTa4(ThuKiem k)
+        {
+            KqTa g = QNha("TẦNG 1", "TẦNG 2 (TẦNG 3-20 TƯƠNG TỰ)").He.Find(x => x.He.Loai == LoaiHe.GiengThang), g2 = QNha("TẦNG 1", "TẦNG 2-20").He.Find(x => x.He.Loai == LoaiHe.GiengThang);
+            k.So("TA4 14D-5 giếng 20 tầng ghi TƯƠNG TỰ = ghi 2-20", g.QQuat, g2.QQuat, 0.5); k.Dung("  có số (" + g.QQuat + "), hơn nhà 2 tầng", g.QQuat > QNha("TẦNG 1", "TẦNG 2").He.Find(x => x.He.Loai == LoaiHe.GiengThang).QQuat + 1000); QNha("TẦNG 1", "TẦNG 2-20"); k.Dung("  tên đọc hết: không nhắc số tầng", QSoTang(g2) == null && qLuuY.Count == 0, string.Join(" / ", qLuuY));
+            // tên đọc sót: cảnh báo ở hệ, hết khi sửa tay ô Tầng, còn hết sau lần quét lại
+            string la = "TẦNG 20 VÀ TẦNG LÁNH NẠN 40"; KqPhienTa p = QNha("TẦNG 1", la); KqTa th = p.He.Find(x => x.He.Loai == LoaiHe.BuongThang); PhepKiem s = QSoTang(th);
+            k.Dung("TA4 tên đọc sót: Số tầng CẢNH BÁO, nêu tên, tầng đã đọc, cột Tầng", s != null && (s.GiaTri + s.GhiChu).Contains(la) && (s.GiaTri + s.GhiChu).Contains("20") && s.GhiChu.Contains("cột Tầng"), s == null ? "không có" : s.GiaTri + " | " + s.GhiChu);
+            k.Dung("  hệ không ĐẠT trơn", TinhTa.KetLuan(th) != MucDat.Dat, TinhTa.KetLuan(th).ToString());
+            foreach (CuaTa c in th.He.Cua.Where(c => c.Tang.Contains("20"))) c.Tang = c.Tang.Replace("20", "20, 40");
+            string sua = string.Join(";", th.He.Cua.Select(c => c.Tang)); k.Dung("  sửa tay ô Tầng: hết cảnh báo", QSoTang(PhienTangAp.Tinh().He.Find(x => x.He == th.He)) == null, sua);
+            PhienTangAp.DatQuet("n.dwg", QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"), QTang("T2", "MẶT BẰNG " + la, 1, 40, "SẢNH")));
+            th = PhienTangAp.Tinh().He.Find(x => x.He.Loai == LoaiHe.BuongThang); k.Dung("  quét lại: số tầng gõ tay còn, vẫn không cảnh báo", string.Join(";", th.He.Cua.Select(c => c.Tang)) == sua && QSoTang(th) == null, string.Join(";", th.He.Cua.Select(c => c.Tang)));
+
+            // 14D-1, 14D-4
+            QXoa(); List<string> lu = new List<string>(); string t = TT_TaTenTang(new MatBangMp { Ten = "MAI", Chu = "MẶT BẰNG TẦNG THƯƠNG MẠI" }, lu), loi; TangTa.Doc(t, out loi);
+            k.Dung("TA4 14D-1 TẦNG THƯƠNG MẠI: không ra mái, báo không đọc được, chặn tính", loi != "" && lu.Count == 1 && lu[0].Contains("không ghi tầng nào"), t + " | " + string.Join(" / ", lu));
+            string[][] duoc = { new string[] { "TẦNG 1", "TẦNG 2-5", "TẦNG THƯỢNG", "MÁI TẦNG THƯỢNG" }, new string[] { "TẦNG 1", "TẦNG KỸ THUẬT MÁI", "MÁI" }, new string[] { "TẦNG 1", "TẦNG TUM", "MÁI TẦNG TUM" }, new string[] { "HẦM -2", "HẦM -1", "TẦNG 1" }, new string[] { "TẦNG HẦM 1 -3,30", "TẦNG 1 ±0,0", "TẦNG 2 +3,6", "TẦNG 3 +7,2" } };
+            foreach (string[] n in duoc) { string kq = QThu(n); k.Dung("TA4 nhà " + string.Join(" | ", n) + ": quét được, không nhắc", kq == "" && qLuuY.Count == 0, kq + string.Join(" / ", qLuuY)); }
+
+            // 14D-12
+            string d = QThu("TẦNG 1 KHỐI A", "TẦNG 2-3 KHỐI A", "TẦNG 1 KHỐI B", "TẦNG 2-20 KHỐI B"); k.Dung("TA4 14D-12 hai khối khác số tầng: dừng, dặn quét từng khối", d.StartsWith("DỪNG") && d.Contains("KHỐI A") && d.Contains("KHỐI B") && d.Contains("từng khối"), d);
+            d = QThu("TẦNG 1 THÁP A", "TẦNG 1 THÁP B", "TẦNG 2 THÁP B"); k.Dung("  hai tháp cũng vậy", d.StartsWith("DỪNG") && d.Contains("từng khối"), d);
+            d = QThu("TẦNG 1-3 KHỐI A", "TẦNG 1 KHỐI B", "TẦNG 2-3 KHỐI B"); k.Dung("  hai khối cùng danh sách tầng: chỉ nhắc", d == "" && qLuuY.Exists(x => x.Contains("từng khối")), d + string.Join(" / ", qLuuY));
+            foreach (string w in new string[] { "KHU A|KHU B", "TRỤC 1-5|TRỤC 5-9", "PHẦN 1|PHẦN 2" })
+            {
+                string[] m = w.Split('|'); d = QThu("TẦNG 1 " + m[0], "TẦNG 1 " + m[1], "TẦNG 2 " + m[0], "TẦNG 2 " + m[1], "TẦNG 3 " + m[0], "TẦNG 3 " + m[1]);
+                k.Dung("TA4 14D-12 " + w + ": chỉ nhắc, không kêu thiếu tầng", d == "" && qLuuY.Exists(x => x.Contains("hai mảnh")) && !qKe.Exists(x => x.Contains("không thấy ở tầng")), d + string.Join(" / ", qKe.Concat(qLuuY)));
+            }
+            QXoa(); MatBangMp giua = QMb("T2", "MẶT BẰNG TẦNG 2", 1, 40); QPh(giua, "PHÒNG HỌP", 8.6, 0, 14, 3, ""); QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"), giua, QTang("T3", "MẶT BẰNG TẦNG 3", 1, 80, "SẢNH"));
+            k.Dung("  thiếu thật ở tầng 2 thì vẫn kêu", qKe.Exists(x => x.Contains("không thấy ở tầng 2 ")), string.Join(" / ", qKe));
+
+            // tên phòng do máy đặt không phải chữ trên bản vẽ
+            QXoa(); MatBangMp may = QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"); may.Phong[0].Ten = "Buồng thang"; may.Phong[0].TenMay = true; QChay(may);
+            k.Dung("TA4 tên buồng do máy đặt: lý do không nói có chữ", qKe.Exists(x => x.Contains("có vế thang, bản vẽ không ghi tên")) && !qKe.Exists(x => x.Contains("chữ \"Buồng thang\"")), string.Join(" / ", qKe));
+            QXoa();
+        }
+
         /// 14C-1, 14C-2: tên mặt bằng thật ⇒ quét được, hay dừng.
         public static void ThuQuetTa3(ThuKiem k)
         {

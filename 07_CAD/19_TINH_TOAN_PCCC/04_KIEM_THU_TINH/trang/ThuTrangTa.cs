@@ -146,9 +146,16 @@ public static partial class ThuTrangTl
         HeTa he8 = PhienTangAp.ThemHe(LoaiHe.BuKhi); PhienTangAp.LayTuHutKhoi(he8); ta.MoLai(); Bom(); TheTa("Số liệu"); string lh1 = Hk.Chu(he8.Ts, "TA_LH");
         PhienHutKhoi.DatVung("ta.dwg", new List<VungHk> { VungHkMoi("KHO", 0, 40, 10) }, new double[] { 0, 0 }); ta.MoLai(); Bom(); string lh2 = Hk.Chu(he8.Ts, "TA_LH");
         Kt("TA phep tinh 13 doi, mo lai trang: o Luu luong khoi hut theo so moi", lh1 != lh2 && Convert.ToString(HangTs(LuoiTsTa(), "TA_LH").Cells[2].Value) == lh2, lh1 + " / " + lh2 + " / " + HangTs(LuoiTsTa(), "TA_LH").Cells[2].Value);
+        Kt("  cau luu y theo so moi (14D-7)", ChuTa().Contains("lưu lượng khói hút " + lh2 + " m³/h lấy từ phép tính 13") && !ChuTa().Contains("khói hút " + lh1 + " m³/h"), ChuTa());
         DataGridView l8 = LuoiTsTa(); cs.Activate(); l8.Focus(); Bom();
         foreach (string ma in new string[] { "TA_LH", "TA_TK", "TA_YK", "TA_TKK" }) { l8.CurrentCell = HangTs(l8, ma).Cells[2]; if (!l8.IsCurrentCellInEditMode) l8.BeginEdit(false); Bom(); }
         Kt("  bam luot qua o, khong go gi: so va nguon con nguyen", Hk.Chu(he8.Ts, "TA_LH") == lh2 && Hk.Tim(he8.Ts, "TA_LH").Nguon == NguonSo.Tinh && Hk.Tim(he8.Ts, "TA_TK").Nguon == NguonSo.Tinh, Hk.Chu(he8.Ts, "TA_LH") + " " + Hk.Tim(he8.Ts, "TA_LH").Nguon);
+        // ----- 12. khoang đệm: tầng 1 rò đủ, tầng 2-3 cần van (14D-8); mặt bằng đọc tên chưa hết (14D-5) -----
+        PhienTangAp.He.Clear(); HeTa he12 = PhienTangAp.ThemHe(LoaiHe.KhoangDem); he12.Cua.Add(new CuaTa { Ten = "D1", Tang = "1-3", Rong = "0,9", Cao = "2,2", Mo = "Vào", Sot = "\"MẶT BẰNG TẦNG 1-3 VÀ TẦNG X\": máy đọc được tầng 1-3" });
+        he12.Cua.Add(new CuaTa { Ten = "D2", Loai = CuaTa.PHU, Tang = "1", Rong = "1,8", Cao = "2,2", Mo = "Ra", Sl = "100" }); ta.MoLai(); Bom();
+        Kt("TA van tung tang: tach tang khong can, mot don vi", ChuTa().Contains(" m² ở tầng 2-3; tầng 1 không cần") && !ChuTa().Contains("cần không cần") && !ChuTa().Contains("không cần m²"), ChuTa());
+        he12.Cua[0].Quet = he12.Cua[0].O(); ta.MoLai(); Bom(); bool co12 = ChuTa().Contains("CẢNH BÁO · Số tầng") && ChuTa().Contains("TẦNG X"); GoCua(0, 2, "tầng 1-3");
+        Kt("TA ten mat bang doc sot: canh bao; go lai o Tang thi het", co12 && !ChuTa().Contains("TẦNG X"), co12 + ChuTa());
         cs.Close(); Bom(); PhienTangAp.He.Clear(); PhienTangAp.LuuY.Clear(); PhienTangAp.BanVe = ""; PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.BanVe = "";
     }
 }

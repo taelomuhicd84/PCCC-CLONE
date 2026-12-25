@@ -95,17 +95,16 @@ namespace TKPCCC
             if (cung13) PhienTangAp.ThemBuKhi(doc.Name, quet);
             PhienTangAp.DatQuet(doc.Name, quet);
             HeTa bu = PhienTangAp.BuKhiDangMo();
-            string lyDo = bu == null ? "chưa tính hút khói ở phép tính 13" : PhienTangAp.LayTuHutKhoi(bu);
+            string lyDo = bu == null ? (PhienHutKhoi.Vung.Count > 0 && cung13 ? "phép tính 13 đang mở hệ " + PhienHutKhoi.TenHe() + " nhưng hệ này không còn trong danh sách hệ ở đó; mở hệ khác rồi quét lại" : "chưa tính hút khói ở phép tính 13") : PhienTangAp.LayTuHutKhoi(bu);
             if (bu != null && bu.He13 == "" && Hk.Chu(bu.Ts, "TA_LH") == "") { PhienTangAp.He.Remove(bu); bu = null; }
             if (bu == null) ke.Add(PhienTangAp.CHUA_LAP + ": " + lyDo.TrimEnd('.') + ". Có hút khói thì bấm Thêm hệ, gõ lưu lượng khói hút.");
-            else ke.Add(bu.Ten() + ": lưu lượng khói hút " + Hk.Chu(bu.Ts, "TA_LH") + " m³/h " + (lyDo == "" ? "lấy từ phép tính 13." : "giữ số cũ, " + lyDo + "."));
             string chua = cung13 ? PhienTangAp.NhacChuaBu(bu != null ? PhienHutKhoi.TenHe() : "") : "";
             if (chua != "") ke.Add(chua);
             ttTaCua = h;
             PhienTangAp.ThuMucKq = TT_ThuMucKetQua(db);
             PhienTangAp.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_TA] = PhienTangAp.DauBanVe;
-            foreach (string s in PhienTangAp.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
+            foreach (string s in PhienTangAp.LuuYCon()) ed.WriteMessage("\n[TKPCCC] " + s);
             PhienTangAp.LuuY.AddRange(ke); PhienTangAp.LuuY.AddRange(luuY);
             TT_In(ed, "TANGAP", "mat_bang=" + ds.Count + " he=" + PhienTangAp.He.Count + " cua=" + PhienTangAp.He.Sum(x => x.Cua.Count));
             if (TT_MoUi("14")) return;

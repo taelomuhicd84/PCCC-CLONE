@@ -442,7 +442,7 @@ namespace TKPCCC.TinhToan.TangAp
             if (k.CoQuat)
             {
                 d.Add("Quạt: Q = " + SoVn.Viet(k.QQuat, 0) + " m³/h; H = " + So(k.HChon, 1) + " Pa (cần " + So(CongThucTa.LenTren(k.HCan, 1), 1) + "); động cơ ≥ " + So(CongThucTa.LenTren(k.Kw, 2), 2) + " kW");
-                d.Add("Trục " + Hk.VietCo(k.Rong, k.Cao) + "; miệng " + Hk.VietCo(k.RongMieng, k.CaoMieng) + " mm" + (double.IsNaN(k.AVan) ? "" : "; van xả áp: " + (k.AVan > 0 ? "cần " + k.GhiVan() + " m²" : "không cần")));
+                d.Add("Trục " + Hk.VietCo(k.Rong, k.Cao) + "; miệng " + Hk.VietCo(k.RongMieng, k.CaoMieng) + " mm" + (double.IsNaN(k.AVan) ? "" : "; van xả áp: " + (k.AVan > 0 ? "cần " + KqTa.VanM2(k.GhiVan()) : "không cần")));
             }
             foreach (PhepKiem p in k.So.Kiem)
                 if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao)
