@@ -92,6 +92,17 @@ namespace TKPCCC.TinhToan
             k.So("bảy nhánh: chưa đủ", KlLoaiTru.OngChinh(la, nhanh.Take(7).ToList()).Count, 0, 0);
             k.Chu("ký hiệu nằm trên ống", Gop(KlLoaiTru.TrenOng(new List<DiemKl> { Kh("tren", 11, 2.2), Kh("canh", 11, 4) }, nhanh)), "tren"); // cỡ 0,6 ⇒ cách tim tối đa 0,3
 
+            // ----- ống vẽ lẫn trên layer cột: ba nhánh 10 m cách 3 m, mỗi nhánh bốn đầu phun; ống chính 6 m đấu đầu ba nhánh, nối tiếp 20 m; cùng nhóm nét còn cột vuông, đường dẫn chữ xiên chạm ống, tường không chạm. Trục nhà đi qua hai đầu phun của hai nhánh -----
+            Dictionary<string, List<NetKl>> nen = new Dictionary<string, List<NetKl>>();
+            nen["COT|1"] = Enumerable.Range(0, 3).Select(i => Net("nh" + i, "COT", 0, 3 * i, 10, 3 * i)).Concat(new[] { Net("chinh", "COT", 0, 0, 0, 6), Net("noi", "COT", 0, 6, 0, 26), Net("dan", "COT", 5, 3, 6, 4.5), Net("tuong", "COT", -5, -1, 15, -1), Chu4("cot", 9.9, 5.9, 10.5, 6.5) }).ToList();
+            nen["TRUC|8"] = new List<NetKl> { Net("truc", "TRUC", 4.5, -10, 4.5, 40), Net("truc2", "TRUC", 7.5, -10, 7.5, 40) };
+            List<DiemKl> dauCot = Enumerable.Range(0, 12).Select(i => Kh("p" + i, 1.5 + 3 * (i % 4) - (i % 4 == 3 ? 1 : 0), 3 * (i / 4) + 0.03)).ToList();
+            Func<List<DiemKl>, string> theoDau = ds => string.Join(" ", KlLoaiTru.OngTheoDau(nen, ds).Select(x => x.Key + ":" + Gop(new HashSet<string>(x.Value.Select(n => n.Handle)))).ToArray());
+            k.Chu("ống trên layer cột nhận theo đầu phun, lan theo đầu ống", theoDau(dauCot), "COT|1:chinh nh0 nh1 nh2 noi");
+            k.Chu("hai nhánh có đầu phun: chưa đủ", theoDau(dauCot.Take(8).ToList()), "");
+            k.Chu("đầu phun lệch tim 0,1 m: không phải ống", theoDau(dauCot.Select(d => Kh(d.Handle, d.X, d.Y + 0.1)).ToList()), "");
+            k.Chu("đầu phun chưa nằm trên ống đã biết", string.Join(" ", KlLoaiTru.NgoaiOng(dauCot, new List<NetKl> { On("biet", "DN25", 0, 3, 10, 3), On("biet2", "DN25", 0, 6, 10, 6) }).Select(d => d.Handle).ToArray()), "p0 p1 p2 p3");
+
             // ----- ống vẽ lặp: tám nhánh cách 3 m, mỗi nhánh mảnh DN32 dài 5 m nối tiếp mảnh DN40 dài 2,6 m; bên phải 100 m có tám mảnh DN40 chép rời; n0 vẽ hai lần, một lần ngược chiều -----
             List<NetKl> mang = new List<NetKl>();
             for (int i = 0; i < 8; i++) { mang.Add(On("n" + i, "DN32", 3 * i, 0, 3 * i, 5)); mang.Add(On("t" + i, "DN40", 3 * i, 5, 3 * i, 7.6)); mang.Add(On("r" + i, "DN40", 100 + 3 * i, 5, 100 + 3 * i, 7.6)); }

@@ -261,6 +261,61 @@ namespace TKPCCC.KhoiLuong
             return kq;
         }
 
+        /// Đầu phun không nằm trên ống nào (ong). Điểm nằm trên ống: như TrenDoan.
+        public static List<DiemKl> NgoaiOng(List<DiemKl> dau, List<NetKl> ong)
+        {
+            LuoiKl luoi = new LuoiKl(ong.SelectMany(n => Doan(n)).ToList(), d => 0.3);
+            return dau.Where(k => !TrenDoan(k, luoi.Tai(k.X, k.Y))).ToList();
+        }
+
+        /// Nét → các điểm (đầu phun) mà nét đi đúng tâm, sai không quá 0,05 m.
+        public static Dictionary<NetKl, HashSet<DiemKl>> DauTrenNet(IEnumerable<NetKl> net, List<DiemKl> dau)
+        {
+            Dictionary<NetKl, HashSet<DiemKl>> kq = new Dictionary<NetKl, HashSet<DiemKl>>();
+            ILookup<long, DiemKl> o = dau.ToLookup(k => O1(k.X, k.Y));
+            foreach (NetKl n in net) foreach (double[] d in Doan(n)) foreach (DiemKl k in Quanh(o, d)) if (Cach(k.X, k.Y, d) <= 0.05) { HashSet<DiemKl> s; if (!kq.TryGetValue(n, out s)) kq[n] = s = new HashSet<DiemKl>(); s.Add(k); }
+            return kq;
+        }
+        static long O1(double x, double y) { return ((long)Math.Floor(x) << 32) ^ (uint)(int)Math.Floor(y); }
+        /// Vật trong các ô 1 m dọc đoạn d (có thể lặp).
+        static IEnumerable<T> Quanh<T>(ILookup<long, T> o, double[] d)
+        {
+            int n = 1 + (int)Math.Max(Math.Abs(d[2] - d[0]), Math.Abs(d[3] - d[1]));
+            for (int i = 0; i <= n; i++) for (int j = 0; j < 9; j++) foreach (T t in o[O1(d[0] + (d[2] - d[0]) * i / n + j % 3 - 1, d[1] + (d[3] - d[1]) * i / n + j / 3 - 1)]) yield return t;
+        }
+
+        /// Ống vẽ lẫn trên layer kiến trúc, layer 0, layer kích thước: nhóm nét cùng layer, màu, kiểu nét có từ ba nét, mỗi nét đi đúng tâm từ hai đầu phun chưa nằm trên ống nào (dau). Ở bản vẽ thật nhóm ống có 12–460 nét như vậy, nhóm khác không có nét nào.
+        /// Nhận các nét đó rồi lan sang nét hở cùng nhóm đấu đầu vào chúng, song song hoặc vuông góc (đường dẫn của chữ DN thì xiên). Trả nhóm → các nét là ống.
+        public static Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau)
+        {
+            Dictionary<string, List<NetKl>> kq = new Dictionary<string, List<NetKl>>();
+            foreach (KeyValuePair<string, List<NetKl>> g in nhom)
+            {
+                List<NetKl> ong = DauTrenNet(g.Value, dau).Where(x => x.Value.Count >= 2).Select(x => x.Key).ToList();
+                if (ong.Count < 3) continue;
+                HashSet<NetKl> da = new HashSet<NetKl>(ong);
+                var mut = g.Value.Where(n => n.P.Length >= 4 && Math.Abs(n.P[0] - n.P[n.P.Length - 2]) + Math.Abs(n.P[1] - n.P[n.P.Length - 1]) > 0.02).SelectMany(n => { List<double[]> d = Doan(n).ToList(); return new[] { new { N = n, X = n.P[0], Y = n.P[1], D = d[0] }, new { N = n, X = n.P[n.P.Length - 2], Y = n.P[n.P.Length - 1], D = d[d.Count - 1] } }; }).ToLookup(m => O1(m.X, m.Y));
+                Dictionary<double[], NetKl> cua = new Dictionary<double[], NetKl>(); foreach (NetKl n in mut.SelectMany(m => m).Select(m => m.N).Distinct()) foreach (double[] d in Doan(n)) cua[d] = n;
+                LuoiKl luoi = new LuoiKl(cua.Keys.ToList(), d => 0.02);
+                Action<NetKl> them = n => { if (da.Add(n)) ong.Add(n); };
+                for (int i = 0; i < ong.Count; i++)
+                {
+                    List<double[]> ds = Doan(ong[i]).ToList(); double[] a = ds[0], b = ds[ds.Count - 1];
+                    foreach (double[] d in ds) foreach (var m in Quanh(mut, d)) if (Cach(m.X, m.Y, d) <= 0.02 && Thuoc(d, m.D)) them(m.N);     // đầu nét khác đấu vào ống này
+                    foreach (double[] d in luoi.Tai(a[0], a[1])) if (Cach(a[0], a[1], d) <= 0.02 && Thuoc(d, a)) them(cua[d]);                 // đầu ống này đấu vào giữa nét khác
+                    foreach (double[] d in luoi.Tai(b[2], b[3])) if (Cach(b[2], b[3], d) <= 0.02 && Thuoc(d, b)) them(cua[d]);
+                }
+                kq[g.Key] = ong;
+            }
+            return kq;
+        }
+        /// Hai đoạn song song hoặc vuông góc, sai không quá 3°.
+        static bool Thuoc(double[] a, double[] b)
+        {
+            double ax = a[2] - a[0], ay = a[3] - a[1], bx = b[2] - b[0], by = b[3] - b[1], l = Math.Sqrt((ax * ax + ay * ay) * (bx * bx + by * by));
+            return l > 1e-9 && Math.Min(Math.Abs(ax * bx + ay * by), Math.Abs(ax * by - ay * bx)) <= 0.05 * l;
+        }
+
         class NetThang { public NetKl N; public double Dau, Cuoi, D, L; }
 
         /// Dải nét mẫu layer: từ năm nét thẳng song song, mỗi nét một layer. Hai kiểu: (a) ngắn dài gần bằng nhau, thẳng đầu, cách đều;
