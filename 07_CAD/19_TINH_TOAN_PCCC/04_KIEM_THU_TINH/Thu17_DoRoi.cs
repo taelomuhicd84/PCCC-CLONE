@@ -396,6 +396,21 @@ public class Thu17_DoRoi
         Func<PhongDr> hl = delegate { PhongDr h = P("HÀNH LANG", Hcn(0, 0, 20, 1.8)); foreach (double x in new double[] { 2.5, 7.5, 12.5, 17.5 }) h.Den.Add(T(x, 0.9)); h.BienBao.Add(T(0.5, 0.9)); return h; };
         Func<PhongDr[], KqDoRoi> du = delegate(PhongDr[] ds) { Moi(ds); PhienDoRoi.Den[0].Phi = "300"; Dat("DR_PIN", "120"); return PhienDoRoi.Tinh(); };
         KqDoRoi q = du(new PhongDr[] { hl() }); k.Chu("DR-S hành lang đủ đèn, đủ biển (nền của các ca sau)", q.So.KetLuan().ToString(), "Dat");
+        // tên viết tắt hay gặp trên bản vẽ Việt Nam; phòng 4 × 3 m có một lối ra nên không trúng tên thì thành "Không cần" mà không báo gì
+        foreach (string[] c in new string[][] {
+            new string[] { "5.1.1 a", "THANG", "THANG A", "THANG B1", "THANG TB1", "THANG T1", "THANG EXIT", "THANG KÍN", "THANG LOẠI 3", "LỒNG THANG", "T.BỘ", "T. BỘ 1", "CT-01", "CT1", "CẦU THANG" },
+            new string[] { "5.1.1 b", "P. ĐỆM", "P.ĐỆM", "ĐỆM", "KHÔNG GIAN ĐỆM", "TIỀN PHÒNG", "TIỀN PHÒNG THANG", "HL", "HL1", "HL 2", "H.LANG", "LỐI RA", "LỐI VÀO" },
+            new string[] { "5.1.1 c", "DỐC HẦM", "DỐC XUỐNG HẦM", "RAMP DỐC", "RAMP", "DỐC" },
+            new string[] { "5.1.1 e", "CHỖ ĐỖ Ô TÔ", "KHU ĐỖ Ô TÔ", "ĐỂ Ô TÔ", "KHU XE MÁY", "BÃI ĐỖ OTO" },
+            new string[] { "5.1.1 g", "TBA", "MBA", "TRẠM ĐIỆN", "KỸ THUẬT THANG" },
+            new string[] { "5.1.1 h", "P. ĐK PCCC", "P.ĐK BÁO CHÁY", "PHÒNG TT BÁO CHÁY", "TRUNG TÂM BÁO CHÁY", "PHÒNG PCCC", "PHÒNG CHỈ HUY PCCC", "PHÒNG KIỂM SOÁT PCCC", "FCC" },
+            new string[] { "", "THANG MÁY 1", "PHÒNG THANG MÁY", "HỐ THANG MÁY", "GIẾNG THANG", "THANG HÀNG", "THANG CUỐN", "THANG NÂNG HÀNG", "KHO GẦM CẦU THANG", "KHO DƯỚI THANG", "TRỤC ỐNG PCCC", "TRỤC CẤP NƯỚC CHỮA CHÁY", "TRỤC ĐIỆN + BÁO CHÁY", "PHÒNG ĐỌC", "PHÒNG TRỰC ĐÊM", "KHO HÓA CHẤT ĐỘC HẠI", "PHÒNG MÁY PHÁT THANH", "VĂN PHÒNG" } })
+            foreach (string t in c.Skip(1))
+            {
+                PhongDr x = P(t, Hcn(0, 0, 4, 3)); x.CuaRa.Add(new double[] { 0, 1.5 }); PhanLoaiPhong.Xet(x);
+                k.Chu("DR-S tên viết tắt " + t, x.Loai == LoaiPhong.KhongCan ? "" : x.Dieu, c[0]);
+            }
+
         PhongDr th = P("THANG N1", Hcn(0, 0, 5, 2.6)); th.LyDoBo = "buồng thang"; q = du(new PhongDr[] { hl(), th }); k.Chu("DR-S thêm THANG N1 không đèn", q.So.KetLuan().ToString(), "KhongDat");
 
         // Cảnh báo lúc quét: còn sau đề xuất, sau bỏ đề xuất, có trong thuyết minh, không để ĐẠT trơn

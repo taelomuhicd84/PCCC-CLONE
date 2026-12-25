@@ -17,19 +17,21 @@ namespace TKPCCC.TinhToan.DoRoi
 
         // Xét từ trên xuống, trúng dòng đầu tiên thì dừng. Mẫu là biểu thức chính quy trên chữ thường không dấu, khớp trọn từ
         static readonly Luat[] LUAT = {
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 g", "bien ap", "bien the", "may phat", "(ky thuat|kt|may) thang may", "(p|phong) may thang", "lanh nan"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 h", "((p|phong) )(truc|dieu khien) ([a-z0-9]+ )*(pccc|chong chay|chua chay|bao chay)", "(truc|dieu khien) ((?!ky |kt )[a-z0-9]+ )*(pccc|chong chay|chua chay|bao chay)", "truc dieu khien", "truc chay", "bom"),
-            new Luat(LoaiPhong.DuongThoatNan, "5.1.1 b", "hanh lang", "loi thoat", "duong thoat", "loi di"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 b", "sanh", "(khoang|buong|phong) dem"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 e", "garage", "gara", "ga ra", "(de|do|dau|bai|nha|ham|gui|giu) xe"),
-            new Luat(LoaiPhong.KhoangTrong, DOC, "(ram|duong|loi) doc", "doc xe"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 a", "thang (bo|thoat|ho|(so )?[0-9]+|n[0-9]+)", "(cau|buong) thang(?! may)"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 g", "bien ap", "bien the", "[tm]ba", "tram dien", "may phat(?! thanh)", "(ky thuat|kt|(?<!thang )may) thang( may)?", "lanh nan"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 h", "(truc|dieu khien|dk|trung tam|tt|chi huy|kiem soat|p|phong) ([a-z0-9]+ )*(pccc|chong chay|chua chay|bao chay)", "truc dieu khien", "dieu khien trung tam", "truc chay", "fcc", "bom"),
+            new Luat(LoaiPhong.DuongThoatNan, "5.1.1 b", "hanh lang", "h lang", "hl ?[0-9]*", "duong thoat", "loi (thoat|di|ra|vao)"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 b", "sanh", "(khoang|buong|phong|p|khong gian) dem", "(?<=^ )dem(?= $)", "tien phong"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 e", "garage", "gara", "ga ra", "(de|do|dau|bai|nha|ham|gui|giu|khu) (xe|o to|oto)"),
+            new Luat(LoaiPhong.KhoangTrong, DOC, "(ram|duong|loi) doc", "ramp", "doc (xe|ham|xuong|len)", "(?<=^ )doc(?= $)"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 a", "(?<!(gieng|ho) )thang(?! (may|cuon|hang|nang|tai) )", "t bo", "ct ?[0-9]+"),
             new Luat(LoaiPhong.KhongCan, "", "wc", "ve sinh", "toilet", "gieng", "ky thuat dien nuoc", "hop ky thuat", "hop gen", "thong tang", "ban cong", "lo gia", "thang may") };
         const string DOC = "5.1.1 c"; // đường dốc: không biết có nằm trên đường thoát nạn không, nên chỉ cảnh báo
 
         static Luat Khop(string s)
         {
+            s = Regex.Replace(s.Normalize(), "trục", "ống", RegexOptions.IgnoreCase); // bỏ dấu thì "trục" kỹ thuật lẫn với "trực" ban
             string t = " " + Regex.Replace(ChuVn.BoDau(s).ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " ";
+            t = Regex.Replace(t, " (gam|duoi) (cau |buong )?thang ", " "); // kho, WC dưới gầm thang không phải buồng thang
             return LUAT.FirstOrDefault(l => l.Tu.Any(x => Regex.IsMatch(t, " (" + x + ") ")));
         }
 
