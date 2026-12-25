@@ -36,4 +36,4 @@ Sau đó: một `cad-review` + một agent bác bỏ, sửa, chạy cả bộ m�
 - `DynamicBlockReferencePropertyCollection`, `IdMapping`, `ObjectIdCollection` phải bọc `using`, không thì AutoCAD sập lúc có lúc không.
 - Mã `he` = BC và `loai` = block tự vào bảng tính ắc quy: loa, thiết bị không lấy nguồn tủ báo cháy phải loại ra. Thêm `ONG_DN200` phải thêm cả `SPR_VAN_OSY_DN200`.
 - Tên layer mẫu của người dùng `DN250` là layer linh tinh, không phải ống DN250. Kiểu nét `TÍN_HIỆU`, `NGUỒN` là dây CHỐNG CHÁY.
-- Hai lệnh ghi `cai_dat.json` cùng khoá `lop_day` (trang Cài đặt, thẻ Layer): thêm cột phải sửa cả hai, không thì bấm Lưu ở Cài đặt xoá mất cột mã.
+- Hai lệnh ghi cai_dat.json (cạnh DLL) cùng khoá `lop_day` (trang Cài đặt, thẻ Layer): thêm cột phải sửa cả hai, không thì bấm Lưu ở Cài đặt xoá mất cột mã.

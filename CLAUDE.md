@@ -47,6 +47,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Báo cháy trên CAD, một chỗ duy nhất: nhận vùng gian phòng, rải đầu báo, chuông nút đèn, dây zone, sơ đồ; sửa mã nhận vùng | `tkpccc-bao-chay` (ở `07_CAD/.claude/skills/`) | |
 | Plugin AutoCAD tính toán PCCC (`07_CAD/19_TINH_TOAN_PCCC`: thủy lực + sơ đồ không gian, phép tính 06–18) | `tkpccc-tinh-toan-pccc` (ở `07_CAD/.claude/skills/`) | |
 | Vẽ lại bản vẽ từ PDF scan ra DWG/DXF 1:1 (Python + ezdxf, đo điểm ảnh, chồng hình soát) | `tkpccc-pdf-scan-cad` (ở `07_CAD/.claude/skills/`) | |
+| Bóc khối lượng PCCC trên CAD (`07_CAD/09_PCCC/07_BOC_KHOI_LUONG`: `PCCC_KHOILUONG`, `PCCC_KL_*`, block và layer mẫu, Excel) | `tkpccc-boc-khoi-luong` (ở `07_CAD/.claude/skills/`) | |
 | Tra quy chuẩn (chọn file, chỉ văn bản hiện hành) | `tkpccc-tra-quy-chuan` | |
 | Khép đầu mục: kiểm → TIEN_DO/LICH_SU → commit → push | `tkpccc-xong-dau-muc` | |
 | Việc nhiều bước: người dùng gõ MỘT prompt, phiên điều phối tự mở phiên con đúng model + effort (cấp việc, runbook, sổ phiên) | `tkpccc-chia-phien` | |

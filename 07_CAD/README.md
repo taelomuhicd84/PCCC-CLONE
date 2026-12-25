@@ -12,7 +12,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 07_CAD/
 ├─ CLAUDE.md · README.md · .mcp.json · .claude/   file công cụ bắt buộc ở gốc: luật riêng, bản đồ này, MCP "cad", agent + skill CAD
 │     .claude/agents/  cad-thiet-ke (lập spec) · cad-ve (chạy spec) · cad-kiem (soát bản vẽ) · cad-lap-trinh (sửa plugin) · cad-review (review mỗi mốc); bảng việc ở CLAUDE.md
-│     .claude/skills/  tkpccc-ve-cad (vẽ qua MCP; scripts/pdf_ti_le.py, scripts/chay_spec.ps1) · tkpccc-cad-console (build, kiểm thử, in PNG; scripts/hinh_tu_pdf.py) · tkpccc-block-dong (tạo block động bằng kịch bản)
+│     .claude/skills/  tkpccc-ve-cad (vẽ qua MCP; scripts/pdf_ti_le.py, scripts/chay_spec.ps1) · tkpccc-cad-console (build, kiểm thử, in PNG; scripts/hinh_tu_pdf.py, scripts/ve_hinh.py) · tkpccc-block-dong (tạo block động bằng kịch bản)
 ├─ build.bat · cai_dat.bat   build mọi DLL + exe, chép dữ liệu vào bundle · liên kết 3 bundle vào %APPDATA%\Autodesk\ApplicationPlugins (`/lai` build tự gọi, `/go` gỡ)
 ├─ TKPCCC.bundle/ · TKPCCC_BotChat.bundle/ · TKPCCC_YouTube.bundle/   gói AutoCAD tự nạp + kết quả build (giữ ở gốc: liên kết AutoCAD và Hub trỏ tới đây)
 │
@@ -34,7 +34,9 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │  ├─ 03_CHUA_CHAY/       cad/ Tuyen.cs (tuyen, PCCC_TUYEN, ống nhánh tự chọn DN) · VungBaoVe.cs (PCCC_VUNGBV)
 │  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
 │  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
-│  └─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
+│  ├─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
+│  └─ 07_BOC_KHOI_LUONG/  bóc khối lượng đủ hệ (THIET_KE.md): cad/ Kl*.cs lõi thuần (nhận dạng, gộp, dây, ống gió, phụ kiện, Excel) · QuetKl.cs (quét bản vẽ qua Duyet) · LenhKl.cs (PCCC_KHOILUONG, KL_EXCEL, KL_BANG, thao tác boc) · MauKl.cs (PCCC_KL_BLOCK) · LopKl.cs (PCCC_KL_LAYER)
+│                         ui/ CuaSoKhoiLuong.cs + 5 thẻ The*.cs · 04_KIEM_THU/ thu_kl_thuan, thu_kl, thu_kl_mau, thu_kl_trang (chay_thu.ps1 gọi cả bốn)
 ├─ 10_TIEN_ICH/          cad/ TienIch.cs (PCCC_KT, TRUNG, LOPCHUAN, DANHSO, XOAY, TYLE, DOIBLOCK, CANDIM, DOIDN, TACHVUNG, KHUVUC, DIENTICH, THOATNAN) · ui/ BangTienIch.cs (PCCC_TIENICH)
 ├─ 11_BAN_QUYEN/         HUONG_DAN.md · cad/ BanQuyen.cs · ui/ BanQuyenUi.cs (PCCC_BANQUYEN) · keygen/ KeyGen.cs -> 17_KEYGEN/TKPCCC.KeyGen.exe, keygen.py, apps_script/Code.gs
 ├─ 12_BOT_CHAT/          PLUGIN RIÊNG -> TKPCCC_BotChat.bundle (lệnh TKBOTCHAT, TKBOTCHON); build gom cả cây con:
@@ -43,7 +45,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 13_YOUTUBE/           PLUGIN RIÊNG -> TKPCCC_YouTube.bundle (TKYOUTUBE): BangYoutube.cs · LenhYoutube.cs · GanBrave.cs · webview2/ (3 DLL NuGet 1.0.2903.40) · brave_khung/ (extension Brave)
 ├─ 14_HUB/               Hub.cs -> 16_HUB_CAI_DAT/TKPCCC.Hub.exe (cài mọi thứ: Nền tảng · MCP cad · Bot chat · YouTube; nút "Cài tất cả còn thiếu")
 ├─ 15_THU_VIEN_BLOCK/    DÙNG CHUNG, menu Kiến trúc · Xây dựng · PCCC. Phần chung: cad/ Block.cs (PCCC_THEMBLOCK, ảnh xem trước) · ui/ BangBlock.cs (PCCC_BLOCK, 3 tab)
-│  ├─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block báo cháy)
+│  ├─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block mẫu mọi hệ PCCC)
 │                        (sau này 03_KIEN_TRUC/, 04_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
 │  └─ 02_ONG_GIO/        block động ống gió hút khói: ONG_GIO.dwg (9 block HK_*, mẫu chỉ đọc) · nguon/tao_ong_gio.lsp (sinh lại, skill tkpccc-block-dong); block của người dùng nằm cạnh, không commit
 └─ 19_TINH_TOAN_PCCC/    DỰ ÁN CON tính toán PCCC (người dùng giao 01/12): luật riêng CLAUDE.md, tiến độ + nhật ký riêng 00_QUAN_LY_DU_AN/; 05 khung chung, 06–18 mỗi số một phép tính (bảng ở 19_TINH_TOAN_PCCC/README.md)
@@ -109,6 +111,8 @@ AI chỉ viết một gói thao tác ngắn (spec JSON), plugin sinh hình. Mộ
 | Thêm một luật vẽ, nối tới quy chuẩn | 1 dòng trong `02_LUAT_VE/LUAT.md` |
 | Ghi bài học khi vẽ | luật -> đúng file `01_TRI_THUC_VE/nhan_dang/` hoặc `01_TRI_THUC_VE/ve/`; số đo bản mẫu -> `01_TRI_THUC_VE/mau/` (mục lục `01_TRI_THUC_VE/README.md`) |
 | Bảng KÝ HIỆU mặt bằng `PCCC_KYHIEU`, bảng quy định lắp đặt đầu báo `PCCC_QUYDINH`, thao tác spec `bang` | `09_PCCC/05_THONG_KE/cad/BangMb.cs` (trị số từ `03_DU_LIEU/khoang_cach_rai.json`) |
+| Bóc khối lượng đủ hệ `PCCC_KHOILUONG`, `PCCC_KL_*`, thao tác spec `boc` | `09_PCCC/07_BOC_KHOI_LUONG/` (chia file ở `THIET_KE.md` mục 4; skill `tkpccc-boc-khoi-luong`); mục, quy ước, quy tắc suy ra, layer mẫu, từ điển nhận dạng: `03_DU_LIEU/khoi_luong.json` gốc repo; đếm và đo nét: `Duyet` ở `09_PCCC/05_THONG_KE/cad/BocKhoiLuong.cs` |
+| Hình block mẫu mặc định của thiết bị | `15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json`, sinh bằng `.claude/skills/tkpccc-cad-console/scripts/hinh_tu_pdf.py` (báo cháy, từ PDF) và `ve_hinh.py` (các hệ khác) |
 | Dầm có thông số: vẽ `PCCC_DAM`, gán cỡ `PCCC_GANDAM`, thao tác spec `dam`, cách `PCCC_RAI` chia khoang theo dầm đã gán | `09_PCCC/06_DAM/cad/Dam.cs` (`DamThongSo`); chỗ gọi trong `09_PCCC/01_RAI_THIET_BI/cad/Rai.cs` (`RaiTay`, biến `coSo`) |
 | Thuyết minh theo hệ có trên bản vẽ `PCCC_THUYETMINH` (mục chọn ở `MUC_THEO_HE`) | `09_PCCC/05_THONG_KE/cad/BangMb.cs`; văn mẫu `01_TRI_THUC_VE/ve/mau-thuyet-minh-pccc.md` (build.bat chép cạnh DLL) |
 | Dim bước tia beam (`PCCC_RAI` BC_BEAM, layer `PCCC_BC_TIA_KT`); nhãn zone + diện tích, điện trở cuối dây (`PCCC_DAY`) | `09_PCCC/01_RAI_THIET_BI/cad/Tia.cs` (`KtTia`), `09_PCCC/02_BAO_CHAY/cad/DayTay.cs` (`DayTay`) |

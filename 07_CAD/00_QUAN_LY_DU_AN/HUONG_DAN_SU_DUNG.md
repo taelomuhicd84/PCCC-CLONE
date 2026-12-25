@@ -45,7 +45,7 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
 | 9 | Ống nhánh xương cá, cỡ ống tự động theo số đầu phun | `PCCC_TUYEN` (`TuDong`) |
 | 10 | Đặt van, công tắc dòng chảy, van kiểm tra | `PCCC_DAT` |
 | 11 | Dim bổ sung, dóng hàng dim | `PCCC_ADIM`, `PCCC_CDIM`, `PCCC_CANDIM` |
-| 12 | Bảng ký hiệu, quy định lắp đặt, thống kê, thuyết minh | `PCCC_KYHIEU`, `PCCC_QUYDINH`, `PCCC_BOC` + `PCCC_BANG`, `PCCC_THUYETMINH` |
+| 12 | Bảng ký hiệu, quy định lắp đặt, thống kê, thuyết minh | `PCCC_KYHIEU`, `PCCC_QUYDINH`, `PCCC_KHOILUONG`, `PCCC_THUYETMINH` |
 
 ### 3.1. Phân vùng (bước 2)
 
@@ -124,7 +124,10 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 
 - `PCCC_KYHIEU`: bảng ký hiệu chỉ gồm thiết bị, ống, dây có trên tờ. Chọn mặt bằng (Enter = cả bản vẽ), bấm góc trên trái, cao chữ.
 - `PCCC_QUYDINH`: bảng quy định lắp đặt đầu báo theo TCVN 7568-14:2025.
-- `PCCC_BOC`: bóc khối lượng (chọn vùng, Enter = cả bản vẽ; tách theo tầng, khu nếu muốn), gửi web báo giá. Rồi `PCCC_BANG`: chèn bảng thống kê (bấm điểm, cao chữ). Block động có Visibility tách dòng theo chủng loại.
+- `PCCC_KHOILUONG`: bóc khối lượng đủ hệ (thiết bị, dây, ống, phụ kiện, van, quạt, ống gió) rồi mở bảng 5 thẻ. Bản vẽ không vẽ bằng plugin vẫn đọc được: block, layer chưa có mã thì máy đoán và ghi rõ, bạn nhận hoặc gán lại một lần, các bản vẽ sau tự nhớ. Số nào cũng gõ đè được; đọc hết thẻ cảnh báo trước khi dùng số. Xuất Excel 4 trang bằng nút trong bảng hoặc `PCCC_KL_EXCEL`.
+- Mặt bằng nhiều tầng đặt cạnh nhau: chọn Khu khi bóc để tách cột theo tầng và để đoạn dây về tủ không đo ngang qua hai mặt bằng.
+- Ống, dây nằm trong block (sơ đồ, hình dán) mặc định không cộng, có câu báo số mét; là tuyến thật thì gán layer ở thẻ Layer. Nét kín trên layer ống, dây được cộng (mạch vòng), cũng có câu báo.
+- `PCCC_BOC`: bóc nhanh để gửi web (chọn vùng, Enter = cả bản vẽ; tách theo tầng, khu nếu muốn), gửi web báo giá. Rồi `PCCC_BANG`: chèn bảng thống kê (bấm điểm, cao chữ). Block động có Visibility tách dòng theo chủng loại.
 - `PCCC_THUYETMINH`: chèn thuyết minh văn mẫu theo các hệ có trên bản vẽ.
 
 ## 4. Danh sách lệnh
@@ -189,7 +192,10 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 |---|---|---|
 | `PCCC_KYHIEU` | Bảng ký hiệu thiết bị có trên tờ | Chọn mặt bằng, bấm góc trên trái, cao chữ |
 | `PCCC_QUYDINH` | Bảng quy định lắp đặt đầu báo | Bấm góc trên trái, cao chữ |
-| `PCCC_BOC` | Bóc khối lượng, gửi web báo giá | Chọn vùng (Enter = cả bản vẽ) |
+| `PCCC_KHOILUONG` | Bóc khối lượng đủ hệ, mở bảng sửa được | Cả bản vẽ, vùng chọn hoặc theo khu |
+| `PCCC_KL_EXCEL` | Xuất bảng khối lượng ra Excel 4 trang | Ghi cạnh bản vẽ; chưa bóc thì tự bóc cả bản vẽ |
+| `PCCC_KL_BANG` | Chèn bảng khối lượng vào bản vẽ | Bấm góc trên trái, cao chữ; chạy lại thì thay bảng cũ |
+| `PCCC_BOC` | Bóc nhanh, gửi web báo giá | Chọn vùng (Enter = cả bản vẽ) |
 | `PCCC_BANG` | Chèn bảng thống kê (theo lần `PCCC_BOC` gần nhất) | Bấm điểm chèn, cao chữ |
 | `PCCC_THUYETMINH` | Thuyết minh văn mẫu theo hệ | Bấm góc trên trái, cao chữ |
 
@@ -200,6 +206,8 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_LIB` | Nạp, cập nhật block từ `PCCC_Blocks.dwg` | Gõ lệnh; Taomoi = tạo lại thư viện mặc định |
 | `PCCC_THEMBLOCK` | Thêm block của bạn (kể cả block động) vào thư viện | Chọn block, nhập mã, tên, hệ, đơn vị |
 | `PCCC_GAN` | Gán block có sẵn trong bản vẽ vào mã vật tư | Chọn block, nhập mã (Rieng / Chung cho từng trạng thái Visibility) |
+| `PCCC_KL_BLOCK` | Block mẫu: thay bằng block của bạn, gán mã | Gan, Nhanhet, Thay, Doiten, Trave, Thaybanve; hỏi mã rồi chọn block |
+| `PCCC_KL_LAYER` | Layer mẫu: đổi tên, tạo, gán layer của bạn | Gan, Nhanhet, Doiten, Tao, Boten (cả bộ tên `$.`), Trave |
 | `PCCC_SPEC` | Chạy file spec JSON (như Claude gọi `cad_chay`) | Nhập đường dẫn .json; kết quả `<tên>.kq.json` |
 | `PCCC_BANQUYEN` | Bản quyền | Email, Đăng ký hoặc dán key, Kích hoạt |
 
@@ -247,8 +255,8 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 |---|---|
 | `PCCC_VUNG` | Vùng (phòng) để rải, polyline kín |
 | `PCCC_DIEN_TICH` | Ranh phòng + chữ m² của `PCCC_DIENTICH` (không dùng để rải) |
-| `PCCC_BC`, `PCCC_SPR`... | Thiết bị theo hệ |
-| `PCCC_ONG_DN25` … | Ống theo cỡ; dây `PCCC_DAY_BC`... (đổi được ở trang Cài đặt) |
+| `PCCC_BC`, `PCCC_SPR`... | Thiết bị theo hệ (đổi tên được bằng `PCCC_KL_LAYER`) |
+| `PCCC_ONG_DN25` … | Ống theo cỡ; dây `PCCC_DAY_BC`... (đổi được ở trang Cài đặt hoặc `PCCC_KL_LAYER`) |
 | `PCCC_KT` | Dim sau khi rải (đổi ở trang Cài đặt) |
 | `PCCC_KIEM`, `PCCC_KIEM_MU` | Khoanh đỏ của lệnh kiểm tra |
 | `PCCC_NHAN` | Chữ DN, nhãn |

@@ -37,6 +37,7 @@ Bước hoàn thiện Excel thủy lực (ẩn dòng trống, chèn dòng hàng 
    | `PCCC_GAN` | Bản vẽ không vẽ bằng plugin: chọn block có sẵn, gán mã vật tư (lưu `block_alias.json`, dùng cho mọi bản vẽ). |
    | `PCCC_BOC` | Bóc khối lượng: đếm block theo `MA_VT`/tên/đã gán (bỏ bản copy đè, đếm block lồng và MINSERT, bỏ XREF) + chiều dài tuyến theo layer. Tuỳ chọn tách theo tầng/khu (chọn polyline kín, tên lấy chữ to nhất bên trong). Gửi lên web; runner tắt thì lưu `<bản vẽ>_KL.json`. |
    | `PCCC_BANG` | Chèn bảng thống kê (ký hiệu, tên, ĐVT, số lượng theo khu) của lần `PCCC_BOC` gần nhất. |
+   | `PCCC_KHOILUONG` | Bóc khối lượng đủ hệ PCCC, kể cả bản vẽ không vẽ bằng plugin: mở bảng sửa được, ra Excel (`PCCC_KL_EXCEL`), chèn bảng (`PCCC_KL_BANG`); block, layer của bạn: `PCCC_KL_BLOCK`, `PCCC_KL_LAYER`. |
    | `PCCC_VUNGBV` | Vẽ vòng bảo vệ bán kính R (m, người thiết kế nhập theo tiêu chuẩn) quanh thiết bị, layer không in; báo thiết bị đứng lẻ. |
 4. Web:
    - **Hướng dẫn thiết kế**: các bước B0–B7, tài liệu quy chuẩn nguyên văn, hỏi Claude theo tài liệu của bước.
