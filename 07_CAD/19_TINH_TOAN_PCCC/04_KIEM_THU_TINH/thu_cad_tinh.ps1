@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,mp,ta,at,mp2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,mp,mp2,mpl,ta,at', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -795,6 +795,36 @@ if ($ta.Count -eq 6 -and $t3.Count -eq 1 -and $ti.Count -eq 1 -and $ve.Count -eq
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "MP anh PNG" $f
 } else { Kiem $false "MP" "MPTANG $($ta.Count), MPTIA $($ti.Count), MPVE $($ve.Count), MPPNG $($an.Count) (mong 6, 1, 2, 1)" }
 }
+# ===== mp2: loi thang, hop kin giua ham; ban ghe; den lot vao cot; MINSERT; vung co canh cung; phong co ten ma khong co vung =====
+if (Can 'mp2') {
+$d40 = Chay 'mp2' @('OSMODE', '0', 'THU_TT_DUNG', 'MP2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMP2', 'THU_TT_DUNG', 'HK', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMP3', '_.ZOOM', '_E')
+$ta = DongThu $d40 'MPTANG'; $ph = DongThu $d40 'MPPHONG'; $tb = DongThu $d40 'MPTB'; $ti = DongThu $d40 'MPTIA2'; $ly = DongThu $d40 'MPLUUY'
+if ($ta.Count -eq 3 -and $ti.Count -eq 1) {
+  # 240 - 3,6 x 3,6 - 2 x 2 = 223,04
+  Kiem (@($ph | Where-Object { $_ -match ' a=223\.04 .* lo=2 bo= ten=H.M XE$' }).Count -eq 1 -and @($ph | Where-Object { $_ -match ' a=12\.96 .* bo=\S+ ten=THANG B.$' }).Count -eq 2) "MP2 loi thang va hop kin la lo cua ham: 223,04 m2, buong thang van con" ($ph -join ' | ')
+  Kiem ((Truong $ti[0] 'ngoai') -eq '-1' -and @($ly | Where-Object { $_ -match ' 4 m. .*15100,9100' }).Count -eq 1) "MP2 hop kin khong ranh: tru va nhac cho" "$($ti[0]) $($ly -join ' | ')"
+  Kiem ((Truong $ti[0] 'ban') -eq 'False' -and (Truong $ti[0] 'ghe') -eq 'False' -and (Truong $ti[0] 'cot') -eq 'True' -and @($ly | Where-Object { $_ -match '0,6 . 1,2 m' }).Count -eq 1) "MP2 ban, ghe khong to khong chan tia, co nhac; cot co to van chan" "$($ti[0]) $($ly -join ' | ')"
+  Kiem (@($tb | Where-Object { $_ -match ' x=5\.00 y=5\.72 xt=5\.00 yt=5\.65 phong=0 ' }).Count -eq 1) "MP2 den lot vao cot 20 mm: tinh o ngoai mat cot 5 cm" ($tb -join ' | ')
+  $du = 0; foreach ($x in '16.00', '14.50') { foreach ($y in '2.00', '3.00', '4.00') { $du += @($tb | Where-Object { $_.Contains(" x=$x y=$y ") }).Count } }
+  Kiem ($du -eq 6 -and $ta[0] -match ' tb=7$') "MP2 MINSERT 3 x 2 xoay 90 do: du 6 den" "$($ta[0]) $($tb -join ' | ')"
+  # 5 x 6 + 8 tam giac trong nua vong tron r 2,5: 30 + 4 x 6,25 x sin(22,5 do) = 39,57
+  Kiem (@($ph | Where-Object { $_ -match ' a=39\.57 .*PH.NG H.P$' }).Count -eq 1) "MP2 vung co canh cung: 39,57 m2" ($ph -join ' | ')
+  Kiem (@($ly | Where-Object { $_ -match 'PH.NG NG. 2, V.N PH.NG, P\. K. TO.N, KHO\. ' -and $_ -cnotmatch 'H.P|T. L.|C.A' }).Count -eq 1) "MP2 phong co ten ma khong co vung: nhac du bon phong, khong nhac chu thich" ($ly -join ' | ')
+  Kiem (@($ly | Where-Object { $_ -match 'm.y ch.a t.nh: H.M XE\. ' }).Count -eq 1) "MP2 ban ve HK chua co vung, quet lan dau: nhac HAM XE" ($ly -join ' | ')
+} else { Kiem $false "MP2" "MPTANG $($ta.Count), MPTIA2 $($ti.Count) (mong 3, 1)" }
+}
+# ===== mpl: kien truc la mot block, tuyen thoat nan va chu ghi day ve roi (LocNetMp.cs) =====
+if (Can 'mpl') {
+$d40 = Chay 'mpl' @('OSMODE', '0', 'THU_TT_DUNG', 'MPL', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'KIEMMPL')
+$ta = DongThu $d40 'MPTANG'; $ph = DongThu $d40 'MPPHONG'; $ly = DongThu $d40 'MPLUUY'
+if ($ta.Count -eq 2) {
+  $p1 = @($ph | Select-Object -First ($ph.Count / 2)); $p2 = @($ph | Select-Object -Last ($ph.Count / 2))
+  Kiem ($p1.Count -eq 5 -and @($p1 | Where-Object { $_ -match ' a=40\.00 hl=1 .*ten=H.nh lang \d+$' }).Count -eq 1) "MPL tuyen thoat nan ve roi khong cat hanh lang: mot vung 40 m2" ($p1 -join ' | ')
+  Kiem (@($p1 | Where-Object { $_ -match ' a=37\.62 hl=0 .*ten=(PH.NG H.P|KHO|V.N PH.NG)$' }).Count -eq 3 -and @($p1 | Where-Object { $_ -match ' a=37\.62 hl=0 .*ten=V.ng \d+$' }).Count -eq 1) "MPL ten phong doc trong block, chu ghi day khong thanh ten phong" ($p1 -join ' | ')
+  Kiem (@($ly | Where-Object { $_ -match 'n.m trong block n.n \d+ n.t' }).Count -ge 1) "MPL nhac so net da bo" ($ly -join ' | ')
+  Kiem (($p1 -join '|') -eq ($p2 -join '|')) "MPL quet lai y nhu cu" "$($p2 -join ' | ')"
+} else { Kiem $false "MPL" "MPTANG $($ta.Count) (mong 2)" }
+}
 # ===== ta: phep tinh 14 tang ap - bu khi: quet hai mat bang (tang 1, tang 2-10), quet lai sau khi sua tay, ve hai lan, bam bo khoang dem =====
 if (Can 'ta') {
 $d40 = Chay 'ta' @('OSMODE', '0', 'THU_TT_DUNG', 'TA', '_.ZOOM', '_E',
@@ -886,24 +916,6 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $h.Count -eq 2 -and $dx.Count -eq 2 
   $f = $h[0].Substring($h[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Content -Raw -Encoding UTF8 $f) -match 'data:image/png;base64,') "AT HTML co anh ban do" $f
 } else { Kiem $false "AT" "AMTHANH $($q.Count), KQ $($k.Count), HTML $($h.Count), ATDX $($dx.Count), ATCUA $($cu.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 2, 2, 2, 2, 1, 5, 3)" }
-}
-# ===== mp2: loi thang, hop kin giua ham; ban ghe; den lot vao cot; MINSERT; vung co canh cung; phong co ten ma khong co vung =====
-if (Can 'mp2') {
-$d40 = Chay 'mp2' @('OSMODE', '0', 'THU_TT_DUNG', 'MP2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMP2', 'THU_TT_DUNG', 'HK', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMP3', '_.ZOOM', '_E')
-$ta = DongThu $d40 'MPTANG'; $ph = DongThu $d40 'MPPHONG'; $tb = DongThu $d40 'MPTB'; $ti = DongThu $d40 'MPTIA2'; $ly = DongThu $d40 'MPLUUY'
-if ($ta.Count -eq 3 -and $ti.Count -eq 1) {
-  # 240 - 3,6 x 3,6 - 2 x 2 = 223,04
-  Kiem (@($ph | Where-Object { $_ -match ' a=223\.04 .* lo=2 bo= ten=H.M XE$' }).Count -eq 1 -and @($ph | Where-Object { $_ -match ' a=12\.96 .* bo=\S+ ten=THANG B.$' }).Count -eq 2) "MP2 loi thang va hop kin la lo cua ham: 223,04 m2, buong thang van con" ($ph -join ' | ')
-  Kiem ((Truong $ti[0] 'ngoai') -eq '-1' -and @($ly | Where-Object { $_ -match ' 4 m. .*15100,9100' }).Count -eq 1) "MP2 hop kin khong ranh: tru va nhac cho" "$($ti[0]) $($ly -join ' | ')"
-  Kiem ((Truong $ti[0] 'ban') -eq 'False' -and (Truong $ti[0] 'ghe') -eq 'False' -and (Truong $ti[0] 'cot') -eq 'True' -and @($ly | Where-Object { $_ -match '0,6 . 1,2 m' }).Count -eq 1) "MP2 ban, ghe khong to khong chan tia, co nhac; cot co to van chan" "$($ti[0]) $($ly -join ' | ')"
-  Kiem (@($tb | Where-Object { $_ -match ' x=5\.00 y=5\.72 xt=5\.00 yt=5\.65 phong=0 ' }).Count -eq 1) "MP2 den lot vao cot 20 mm: tinh o ngoai mat cot 5 cm" ($tb -join ' | ')
-  $du = 0; foreach ($x in '16.00', '14.50') { foreach ($y in '2.00', '3.00', '4.00') { $du += @($tb | Where-Object { $_.Contains(" x=$x y=$y ") }).Count } }
-  Kiem ($du -eq 6 -and $ta[0] -match ' tb=7$') "MP2 MINSERT 3 x 2 xoay 90 do: du 6 den" "$($ta[0]) $($tb -join ' | ')"
-  # 5 x 6 + 8 tam giac trong nua vong tron r 2,5: 30 + 4 x 6,25 x sin(22,5 do) = 39,57
-  Kiem (@($ph | Where-Object { $_ -match ' a=39\.57 .*PH.NG H.P$' }).Count -eq 1) "MP2 vung co canh cung: 39,57 m2" ($ph -join ' | ')
-  Kiem (@($ly | Where-Object { $_ -match 'PH.NG NG. 2, V.N PH.NG, P\. K. TO.N, KHO\. ' -and $_ -cnotmatch 'H.P|T. L.|C.A' }).Count -eq 1) "MP2 phong co ten ma khong co vung: nhac du bon phong, khong nhac chu thich" ($ly -join ' | ')
-  Kiem (@($ly | Where-Object { $_ -match 'm.y ch.a t.nh: H.M XE\. ' }).Count -eq 1) "MP2 ban ve HK chua co vung, quet lan dau: nhac HAM XE" ($ly -join ' | ')
-} else { Kiem $false "MP2" "MPTANG $($ta.Count), MPTIA2 $($ti.Count) (mong 3, 1)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

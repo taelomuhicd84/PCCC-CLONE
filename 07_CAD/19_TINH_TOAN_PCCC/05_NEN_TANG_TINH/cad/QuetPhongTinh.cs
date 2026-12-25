@@ -34,7 +34,7 @@ namespace TKPCCC
                 try
                 {
                     if (han == 0) hanChot = (Environment.TickCount + HAN_SPEC_S * 1000) | 1;
-                    kq.Add(TT_MpMatBang(doc, t, m, luuY));
+                    kq.Add(TT_MpTang(doc, t, m, luuY));
                 }
                 catch (System.Exception ex)
                 {
@@ -60,6 +60,7 @@ namespace TKPCCC
             if (!san)
             {
                 ho = TT_HkNhanVung(doc.Editor, db, t.H, m);
+                TT_MpTheoMat(db, t.H, m, o, mb.LuuY);                       // LocNetMp.cs
                 co = docVung();
                 if (co.Count == 0) throw new System.Exception("bộ nhận vùng không ra gian phòng nào: vẽ polyline kín quanh từng phòng trên layer " + LAYER_VUNG + " rồi chạy lại");
                 mb.LuuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả.");
@@ -70,8 +71,8 @@ namespace TKPCCC
             {
                 NenKhoi nk = DungNenKhoi(db, tr, false, t.H);
                 List<KeyValuePair<List<Point2d>, string>> bo = TT_HkVungBo(db, tr, t.H, m); // buồng thang, thang máy, WC, hộp kỹ thuật
-                List<string> ngoaiVung = TT_MpTenNgoai(nk, t.H, co.Concat(bo.Select(b => b.Key)).ToList());
-                ngoaiVung.AddRange(ho.Split(new string[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(x => !ngoaiVung.Exists(y => y.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0)).ToList()); // bộ nhận vùng rút gọn tên
+                List<List<Point2d>> moiVung = co.Concat(bo.Select(b => b.Key)).ToList(); List<string> ngoaiVung = TT_MpTenNgoai(nk, t.H, moiVung);
+                ngoaiVung.AddRange(ho.Split(new string[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(x => !ngoaiVung.Exists(y => y.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) && !nk.Chu.Exists(c => c.Value.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0 && moiVung.Exists(v => TrongDaGiac(v, c.Key)))).ToList()); // bộ nhận vùng rút gọn tên
                 if (ngoaiVung.Count > 0) mb.LuuY.Add(o + "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: " + string.Join(", ", ngoaiVung) + ". Cần tính thì vẽ polyline kín trên layer " + LAYER_VUNG + (san ? ", hoặc xoá hết vùng của tầng để máy nhận lại," : "") + " rồi chạy lại.");
                 List<Point2d[]> cat = new List<Point2d[]>(nk.DsCat);    // TT_HkGopHanhLang ghi thêm vào DsCat
                 List<TT_VungHk> ds = new List<TT_VungHk>();
@@ -108,7 +109,7 @@ namespace TKPCCC
                     if (p.LyDoBo != "" && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = char.ToUpper(p.LyDoBo[0]) + p.LyDoBo.Substring(1);
                     foreach (TT_VungHk l in ds[i].Lo) p.Lo.Add(TT_HkCucBo(l.D, g, m));
                     NhomHk n = PhanLoaiHk.Nhom(p.Ten);
-                    p.HanhLang = p.LyDoBo == "" && (n == NhomHk.HanhLang || ds[i].Manh.Count > 0 || n == NhomHk.ChuaRo && LaHanhLangKhoi(nk, ds[i].D));
+                    p.HanhLang = p.LyDoBo == "" && (n == NhomHk.HanhLang || ds[i].Manh.Count > 0 || n == NhomHk.ChuaRo && (LaHanhLangKhoi(nk, ds[i].D) || TT_MpDangHanhLang(p)));
                     if (p.HanhLang && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = "Hành lang " + p.Ten.Substring(5);
                     mb.Phong.Add(p);
                 }

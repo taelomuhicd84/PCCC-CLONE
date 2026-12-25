@@ -37,7 +37,6 @@ namespace TKPCCC
             TT_MpThietBi(doc, ds, ma => TT_DrLaDen(ma) || TT_DrLaBien(ma) || TT_DrLaPhuongTien(ma), luuY);
             // Bản vẽ khác thì DatQuet bỏ tham số cũ: lưới phải theo bước mặc định, không theo bước gõ cho bản vẽ trước
             double buoc = cung ? PhienDoRoi.BuocLuoi() : SoVn.DocSoNhap(PhienDoRoi.Tim(PhienDoRoi.TaoMacDinh(), "DR_BUOC").GiaTri);
-            TT_DrTen(db, ds);
             List<PhongDr> phong = TT_DrPhong(ds, buoc);
             List<TbMp> tb = ds.SelectMany(mb => mb.Tb).ToList(); int soDen = tb.Count(t => TT_DrLaDen(t.Ma)), soBien = tb.Count(t => TT_DrLaBien(t.Ma));
             FileDanhMuc dm = DocDanhMuc();
