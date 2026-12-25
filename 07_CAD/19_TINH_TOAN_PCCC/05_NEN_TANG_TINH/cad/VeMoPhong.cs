@@ -67,7 +67,7 @@ namespace TKPCCC
             }
             BlockReference brNen = new BlockReference(new Point3d(goc.X, goc.Y, 0), nen.ObjectId);
             them(ms, brNen, lopMau, Gdi.Color.Empty);
-            ((DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForWrite)).MoveToBottom(new ObjectIdCollection(new ObjectId[] { brNen.ObjectId }));
+            using (ObjectIdCollection day = new ObjectIdCollection(new ObjectId[] { brNen.ObjectId })) ((DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForWrite)).MoveToBottom(day);
 
             Gdi.Color xam = Gdi.Color.FromArgb(50, 50, 50);
             foreach (KqPhongMp k in bd.Kq)

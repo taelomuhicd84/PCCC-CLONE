@@ -474,7 +474,7 @@ if ($s.Count -eq 12 -and $m.Count -eq 3 -and $kq.Count -eq 15) {
 }
 # ===== Lan 13: HK phep tinh 13. So sau dau # = so cau tra loi cua lenh; thieu mot cau la accoreconsole treo, moi cau hoi moi cua lenh phai them dung mot dong =====
 if (Can 'hk') {
-$ho = @(Select-String -Path "$G19\13_HUT_KHOI_BU_KHI\cad\*.cs", "$G19\05_NEN_TANG_TINH\cad\*.cs" -Pattern '(?<!using \([^()]*)(new (IdMapping|ObjectIdCollection|ResultBuffer|DBObjectCollection)\b|\.DynamicBlockReferencePropertyCollection)')
+$ho = @(Select-String -Path "$G19\1[3478]_*\cad\*.cs", "$G19\05_NEN_TANG_TINH\cad\*.cs" -Pattern '(?<!using \([^()]*)(new (IdMapping|ObjectIdCollection|ResultBuffer|DBObjectCollection)\b|\.DynamicBlockReferencePropertyCollection)')
 Kiem ($ho.Count -eq 0 -and (Test-Path "$G19\13_HUT_KHOI_BU_KHI\cad\BlockHk.cs")) 'HK moi bo tham so block dong, IdMapping, ObjectIdCollection, ResultBuffer deu nam trong using' ($ho -join '; ')
 $env:TKPCCC_ONG_GIO_DIR = "$T\ong_gio" # block nguoi dung thay: khong ghi vao 15_THU_VIEN_BLOCK cua repo
 $d17 = Chay 'hk' (@('OSMODE', '0', 'THU_TT_DUNG', 'HK') +

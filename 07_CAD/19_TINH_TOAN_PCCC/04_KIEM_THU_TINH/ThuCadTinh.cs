@@ -293,6 +293,7 @@ namespace TKPCCC.ThuTinh
         /// phòng ngủ 2 có đèn lồng trong block ở (15; 8); một đèn ngay tim tường 200 giữa phòng ngủ 1 và hành lang.
         void TbMpThu()
         {
+            foreach (ObjectId id in ms) { Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite); if (e.Bounds.HasValue && e.Bounds.Value.MinPoint.X > 78000) e.Erase(); } // bỏ tầng 3 của ca HK, chỗ đó dựng tầng 3 riêng
             ObjectId den = Khoi("DEN_SUCO");
             foreach (double[] p in new double[][] { new double[] { 10000, 5900 }, new double[] { 10000, 5900 }, new double[] { 2000, 3900 } }) Them(new BlockReference(new Point3d(p[0], p[1], 0), den) { Layer = "0" });
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
