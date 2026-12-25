@@ -266,7 +266,7 @@ namespace TKPCCC
             lt.UpgradeOpen();
             LayerTableRecord l = new LayerTableRecord();
             l.Name = ten;
-            l.Color = Color.FromColorIndex(ColorMethod.ByAci, mau);
+            using (Color c = Color.FromColorIndex(ColorMethod.ByAci, mau)) l.Color = c;
             ObjectId id = lt.Add(l);
             tr.AddNewlyCreatedDBObject(l, true);
             return id;

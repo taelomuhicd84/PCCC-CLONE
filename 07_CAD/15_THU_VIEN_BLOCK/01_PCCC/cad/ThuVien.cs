@@ -192,9 +192,10 @@ namespace TKPCCC
                     tr.Commit();
                 }
             using (Database src = new Database(false, true))
+            using (ObjectIdCollection ids = new ObjectIdCollection())
+            using (IdMapping bang = new IdMapping())
             {
                 src.ReadDwgFile(FileThuVien, FileOpenMode.OpenForReadAndAllShare, true, "");
-                ObjectIdCollection ids = new ObjectIdCollection();
                 using (Transaction tr = src.TransactionManager.StartTransaction())
                 {
                     BlockTable bt = (BlockTable)tr.GetObject(src.BlockTableId, OpenMode.ForRead);
@@ -203,7 +204,7 @@ namespace TKPCCC
                     tr.Commit();
                 }
                 if (ids.Count > 0)
-                    src.WblockCloneObjects(ids, dich.BlockTableId, new IdMapping(), DuplicateRecordCloning.Replace, false);
+                    src.WblockCloneObjects(ids, dich.BlockTableId, bang, DuplicateRecordCloning.Replace, false);
                 return ids.Count;
             }
         }
