@@ -19,7 +19,7 @@ namespace TKPCCC.TinhToan
         public static void Chay(ThuKiem k)
         {
             BoDuLieu d = Thu07_DuLieu.Mau("");
-            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d); ChuaBiet(k, d); DaVe(k, d); GoDe(k, d); CuonVoi(k, d); HaoHut(k, d); Truc(k, d);
+            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d); ChuaBiet(k, d); DaVe(k, d); GoDe(k, d); CuonVoi(k, d); HaoHut(k, d); Truc(k, d); ThemTay(k, d);
         }
 
         /// Ống chưa rõ cỡ, dây chưa rõ loại: mỗi layer một dòng, không hao hụt, không sinh ống luồn hay phụ kiện, không kêu thiếu mã.
@@ -261,6 +261,25 @@ namespace TKPCCC.TinhToan
         }
 
         /// Số người dùng gõ: không bị giấu khi gộp, trở lại khi đơn vị trở lại, đi theo khi tách tổ hợp.
+        /// Dòng thêm tay đứng riêng, cộng vào số máy đo; ghi chú, hao hụt riêng còn khi món vắng rồi có lại; gõ giảm ống luồn thì tổng đúng số gõ.
+        static void ThemTay(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl { SuyRa = false }; BoDuLieu dung = d;
+            Func<List<Dong>, Mon[], List<Dong>> lai = (truoc, m) => { cb.Clear(); return KlTinh.Gop(m.ToList(), new List<ThemKl>(), new List<KhuKl>(), dung, tc, cb, truoc); };
+            List<Dong> v1 = lai(null, new[] { M("ONG_DN50", 40) }); Dong o50 = Tim(v1, "ONG_DN50"); o50.GhiChu = "theo hiện trạng"; o50.HaoHut = 5;
+            v1.Add(new Dong { Muc = o50.Muc, Ma = "ONG_DN80", Ten = "Ống DN80", Dvt = "m", Chot = 30, Cach = CachKl.Tay });
+            List<Dong> v2 = lai(v1, new[] { M("ONG_DN80", 50) });
+            k.Dung("máy đo 50, thêm tay 30: hai dòng, tổng 80, có câu nhắc", v2.Count(r => r.Ma == "ONG_DN80") == 2 && Tong(v2, "ONG_DN80") == 80 && cb.Any(c => c.Contains("50,00 + 30,00 m")), Cau(cb));
+            k.Dung("món vắng mà có ghi chú, hao hụt riêng: không thành dòng trên bảng", v2.All(r => r.Ma != "ONG_DN50" || r.An));
+            List<Dong> v3 = lai(lai(v2, new[] { M("ONG_DN80", 50) }), new[] { M("ONG_DN50", 40) });
+            k.Dung("món có lại sau hai lần vắng: ghi chú, hao hụt 5 trở lại (40 × 1,05 = 42); thêm tay còn 30", Tim(v3, "ONG_DN50").GhiChu == "theo hiện trạng" && Math.Abs(Tim(v3, "ONG_DN50").DatHang - 42) < 1e-9 && Tong(v3, "ONG_DN80") == 30);
+            Dong x = Tim(v3, "ONG_DN50"); x.HaoHut = x.HaoHutMay; x.SuaHh = true; double go = x.HaoHut;
+            dung = Thu07_DuLieu.Mau(""); dung.QuyUoc.First(q => q.Ma == "HH_ONG").Tri = go + 7;
+            x = Tim(lai(v3, new[] { M("ONG_DN50", 40) }), "ONG_DN50"); k.Dung("hao hụt gõ trùng số máy, đổi quy ước: vẫn số đã gõ", x.HaoHut == go && x.HaoHutMay == go + 7);
+            dung = d; tc = new TuyChonKl(); Mon[] luon = { M("DAY_BC_10", 100), M("DAY_NGUON_15", 40), M("ONG_LUON_D20", 140) };
+            foreach (double so in new[] { 100.0, 0, 160 }) { List<Dong> a = lai(null, luon); Tim(a, "ONG_LUON_D20").Chot = so; k.So("ống luồn vẽ 140 m, gõ " + so + ": tổng đúng số gõ", Tong(lai(a, luon), "ONG_LUON"), so, 1e-9); }
+        }
+
         static void GoDe(ThuKiem k, BoDuLieu d)
         {
             List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl(), tach = new TuyChonKl(); tach.Tach.Add("VT_PHU_DIEN");

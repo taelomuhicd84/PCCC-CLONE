@@ -29,7 +29,7 @@ public static class ThuKlTrang
     [DllImport("user32.dll", SetLastError = true)] static extern bool SetThreadDesktop(IntPtr h);
     static IntPtr banAn;
     static readonly List<string> hop = new List<string>();
-    static int loiSo;
+    static int loiSo; static volatile int traLoi = 7; // hộp hỏi "Đổi sang …": 6 = Có, 7 = Không
 
     // Đóng hộp thoại (nút Có / OK), ghi lại chữ.
     static void CanhHop()
@@ -46,7 +46,7 @@ public static class ThuKlTrang
                 EnumChildWindows(h, delegate(IntPtr k, IntPtr l2) { StringBuilder c2 = new StringBuilder(64), t = new StringBuilder(2000); GetClassName(k, c2, 64); GetWindowText(k, t, 2000); if (c2.ToString() == "Static" && t.Length > 0) chu += t; return true; }, IntPtr.Zero);
                 if (chu == "") return true; // hộp vừa tạo, chưa có chữ
                 lock (hop) hop.Add(chu);
-                PostMessage(h, 0x0111, (IntPtr)(chu.StartsWith("Thay mọi") ? 6 : 2), IntPtr.Zero); // WM_COMMAND: IDYES; hộp một nút OK nhận IDCANCEL
+                PostMessage(h, 0x0111, (IntPtr)(chu.StartsWith("Thay mọi") ? 6 : chu.StartsWith("Đổi sang") ? traLoi : 2), IntPtr.Zero); // WM_COMMAND: IDYES; hộp một nút OK nhận IDCANCEL
                 for (int i = 0; i < 400 && IsWindow(h); i++) Thread.Sleep(5);
                 return true;
             }, IntPtr.Zero);
@@ -285,6 +285,16 @@ public static class ThuKlTrang
         chonMa("DAY_BC_10"); Kt("  thêm tay DAY_BC_10: vào mục BAO_CHAY, hao hụt 10", ((Dong)HangMa(g, "DAY_BC_10").Tag).Muc == "BAO_CHAY" && O(HangMa(g, "DAY_BC_10"), "hh") == "10", ((Dong)HangMa(g, "DAY_BC_10").Tag).Muc);
         foreach (string ma in new[] { "ONG_DN50", "DAY_BC_10" }) { g.CurrentCell = HangMa(g, ma).Cells["ten"]; Bam(The(0), "Xoá dòng"); }
 
+        // mã máy đo được: thêm dòng riêng cộng vào; xoá, sửa quy cách dòng thêm tay thì phụ kiện suy ra theo ngay
+        Func<string, DataGridViewRow> tay = ma => g.Rows.Cast<DataGridViewRow>().First(x => x.Tag is Dong && ((Dong)x.Tag).Ma == ma && ((Dong)x.Tag).Cach == CachKl.Tay);
+        chonMa("ONG_DN100"); string cau = Cau(); Go(tay("ONG_DN100"), "dung", "30");
+        Kt("thêm dòng cho ống máy đo 100 m: dòng riêng, câu báo nói cộng vào, có câu nhắc", cau.Contains("cộng vào 100,00 m") && O(HangMa(g, "ONG_DN100"), "dung") == "100,00" && O(tay("ONG_DN100"), "dung") == "30,00" && p.CanhBao.Any(c => c.Contains("100,00 + 30,00 m")), cau);
+        chonMa("HVT_VOI"); Kt("  mã đang suy ra: vào đúng dòng đó, nói số gõ sẽ thay", Cau().Contains("sẽ thay số đó") && g.Rows.Cast<DataGridViewRow>().Count(x => x.Tag is Dong && ((Dong)x.Tag).Ma == "HVT_VOI") == 1, Cau());
+        chonMa("HVT_TU"); Go(tay("HVT_TU"), "dung", "5"); Kt("  thêm 5 tủ vào 4 tủ máy đếm: vòi 9", O(HangMa(g, "HVT_VOI"), "dung") == "9", O(HangMa(g, "HVT_VOI"), "dung"));
+        Go(tay("HVT_TU"), "qc", "TỦ 2 CUỘN VÒI"); Bom(); Kt("  quy cách 2 cuộn vòi: vòi 4 + 5 × 2 = 14 ngay", O(HangMa(g, "HVT_VOI"), "dung") == "14", O(HangMa(g, "HVT_VOI"), "dung"));
+        g.CurrentCell = tay("HVT_TU").Cells["ten"]; Bam(The(0), "Xoá dòng"); Kt("  xoá dòng thêm tay: vòi về 4 ngay", O(HangMa(g, "HVT_VOI"), "dung") == "4", O(HangMa(g, "HVT_VOI"), "dung"));
+        g.CurrentCell = tay("ONG_DN100").Cells["ten"]; Bam(The(0), "Xoá dòng");
+
         MoThe(4); TheKl t = The(4); Button bang = CayCon(t).OfType<Button>().First(b => b.Text == "Theo bảng của bạn"), dm = CayCon(t).OfType<Button>().First(b => b.Text.StartsWith("Theo định mức")); Label sua = F<Label>(t, "nhanBo"); DataGridView so = F<DataGridView>(t, "gSo");
         Func<string> sang = () => (bang.BackColor == GiaoDien.Cam ? "bang " : "") + (dm.BackColor == GiaoDien.Cam ? "dm " : "") + (sua.Visible ? "sua" : "");
         Kt("bộ hao hụt mặc định: sáng nút Theo bảng của bạn", sang() == "bang ", sang());
@@ -295,6 +305,11 @@ public static class ThuKlTrang
         Go(Hang(so, "ten", ten), "tri", "7"); Kt("  sửa tay một số: hiện Số bạn sửa, không nút nào sáng, ô vàng", sang() == "sua" && sua.Text == "Số bạn sửa" && Hang(so, "ten", ten).Cells["tri"].Style.BackColor == Vang, sang());
         Go(Hang(so, "ten", ten), "tri", ""); Kt("  xoá trống khi đang theo định mức: về 0,5, sáng lại nút định mức", sang() == "dm " && O(Hang(so, "ten", ten), "tri") == "0,5", sang() + O(Hang(so, "ten", ten), "tri"));
         bang.PerformClick(); Bom(); MoThe(0); Kt("  bấm Theo bảng của bạn: về 120,00", sang() == "bang " && O(HangMa(g, "ONG_DN100"), "dat") == "120,00", sang() + O(HangMa(g, "ONG_DN100"), "dat"));
+        Go(HangMa(g, "ONG_DN100"), "hh", "0,5"); MoThe(4); dm.PerformClick(); Bom(); bang.PerformClick(); Bom(); MoThe(0);
+        Kt("  hao hụt riêng 0,5 trùng số định mức: đổi bộ qua lại vẫn 0,5", O(HangMa(g, "ONG_DN100"), "dat") == "100,50", O(HangMa(g, "ONG_DN100"), "dat")); Go(HangMa(g, "ONG_DN100"), "hh", "");
+        MoThe(4); Go(Hang(so, "ten", ten), "tri", "15"); Hop(); dm.PerformClick(); Bom(); string hoi = Hop();
+        Kt("  bộ đang là số bạn gõ: hỏi trước, kê số sẽ mất; trả lời Không thì giữ 15", hoi.StartsWith("Đổi sang") && hoi.Contains("15 %") && Lenh.KL_DuLieu().Tri("HH_ONG") == 15, hoi);
+        traLoi = 6; dm.PerformClick(); Bom(); Kt("  trả lời Có: theo định mức 0,5", Hop().StartsWith("Đổi sang") && Lenh.KL_DuLieu().Tri("HH_ONG") == 0.5, Lenh.KL_DuLieu().Tri("HH_ONG").ToString());
         File.Delete(Lenh.FileRieng); Lenh.DocLaiDuLieu();
         string h = Hop(); Kt("không hộp thoại lạ", h == "", h);
     }
