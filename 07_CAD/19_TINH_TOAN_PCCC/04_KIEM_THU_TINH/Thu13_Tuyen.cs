@@ -99,6 +99,11 @@ public class Thu13_Tuyen
         loi("miệng cách 1,2 m", DungTuyenHk.Dung(Tho(q0, new double[] { 10, 0, 5, 1.2 }, ong), null), "cách tim ống 1,20 m", 5, 1.2);
         loi("cụm rời hở 0,35 m", DungTuyenHk.Dung(Tho(q0, new double[] { 5, 0, 14, 0 }, ong, D(10.35, 0, 14, 0)), null), "chưa thông về quạt", 14, 0);
         loi("quạt cách 1,5 m", DungTuyenHk.Dung(Tho(new double[] { -1.5, 0 }, new double[] { 10, 0 }, ong), null), "quạt chưa nối ống, hở 1,50 m", -1.5, 0);
+        foreach (double ho in new double[] { 0.2, 0.9 })
+        {
+            TuyenHk c = DungTuyenHk.Dung(Tho(new double[] { -ho, 0 }, new double[] { 10, 0 }, ong), null);
+            k.Dung("HK-CAY quạt hở ống " + ho + " m: coi là nối, quá 0,2 m thì nói", c.Loi.Count == 0 && c.LuuY.Exists(delegate(string s) { return s.StartsWith("quạt cách ống 0,90 m"); }) == ho > 0.2, string.Join(" | ", c.LuuY.ToArray()));
+        }
         List<VungHk> hai = new List<VungHk> { Vung("A", 1, Hcn(0, -2, 4, 4)), Vung("B", 1, Hcn(12, -2, 4, 4)) };
         loi("miệng ngoài hai vùng", DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 8, 0, 11.6, 0 }, D(0, 0, 11.6, 0)), hai), "không thuộc vùng nào", 8, 0);
         TuyenHk v = DungTuyenHk.Dung(Tho(q0, new double[] { 3, 0, 11.6, 0 }, D(0, 0, 11.6, 0)), hai);
