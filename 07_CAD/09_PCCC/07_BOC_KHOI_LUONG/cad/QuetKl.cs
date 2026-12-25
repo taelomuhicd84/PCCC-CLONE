@@ -503,13 +503,13 @@ namespace TKPCCC
                 g.CanhBao.Add("Đã bỏ " + (dem.Sum(k => k.M.Sl) + gio) + " ký hiệu nằm trong bảng ký hiệu (" + string.Join(", ", dem.GroupBy(k => k.M.Ma).Select(x => x.Key + " " + x.Sum(k => k.M.Sl)).Concat(gio > 0 ? new[] { "ống gió, van, miệng gió " + gio } : new string[0]).ToArray())
                     + "). Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
 
-            HashSet<string> mau = KlLoaiTru.NetMauLayer(g.Net.Select(n => n.N).ToList());
+            HashSet<string> mau = KlLoaiTru.NetMauLayer(g.Net.Where(n => !n.Dan).Select(n => n.N).ToList());
             List<NetGom> nm = g.Net.Where(n => mau.Contains(n.N.Handle)).ToList();
             foreach (NetGom n in nm) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
             g.Net.RemoveAll(n => mau.Contains(n.N.Handle));
             if (nm.Count > 0) g.CanhBao.Add("Đã bỏ " + nm.Count + " nét mẫu layer dài " + So(nm.Sum(n => n.M.Sl)) + " m (" + KL_Ke(nm.Select(n => n.L.Lop)) + ").");
 
-            HashSet<string> khung = KlLoaiTru.KhungBang(g.Net.Where(n => !n.L.DaGan).Select(n => n.N).ToList(), g.Khoi.Concat(g.La).Select(k => k.D).ToList(), g.Chu, g.Nd);
+            HashSet<string> khung = KlLoaiTru.KhungBang(g.Net.Where(n => !n.L.DaGan && !n.Dan).Select(n => n.N).ToList(), g.Khoi.Concat(g.La).Select(k => k.D).ToList(), g.Chu, g.Nd);
             List<NetGom> nk = g.Net.Where(n => khung.Contains(n.N.Handle)).ToList();
             foreach (NetGom n in nk) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
             g.Net.RemoveAll(nk.Contains);
@@ -654,7 +654,7 @@ namespace TKPCCC
         {
             List<NetGom> bo = g.Net.Where(n => n.Dan).ToList();
             if (bo.Count == 0) return;
-            g.Net.RemoveAll(bo.Contains);
+            g.Net.RemoveAll(n => n.Dan);
             g.CanhBao.Add("Chưa cộng " + So(bo.Sum(n => n.M.Sl)) + " m nét giống ống, dây nằm trong block, vì thường là sơ đồ hoặc hình dán: " + KL_TheoCha(bo) + ". Là tuyến thật thì gán layer của nó ở thẻ Layer.");
         }
         static string KL_TheoCha(List<NetGom> ds)

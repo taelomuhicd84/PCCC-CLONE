@@ -180,16 +180,17 @@ namespace TKPCCC.KhoiLuong
 
             List<double[]> tim = Noi(nhan, canh);
             kq.Ong.AddRange(nhan);
+            KlLoaiTru.LuoiKl luoi = new KlLoaiTru.LuoiKl(tim, t => t[4] / 2 + 0.15);
             // nét nằm gọn trong thân ống hoặc chỗ nối là bích, cút, côn, vỏ bọc của ống
             foreach (OngNet o in nhan) kq.Dung.UnionWith(o.Handle);
             foreach (NetKl n in net)
-                if (Enumerable.Range(0, n.P.Length / 2).All(k => tim.Any(t => KlLoaiTru.Cach(n.P[2 * k], n.P[2 * k + 1], t) <= t[4] / 2 + 0.15))) kq.Dung.Add(n.Handle);
+                if (Enumerable.Range(0, n.P.Length / 2).All(k => luoi.Tai(n.P[2 * k], n.P[2 * k + 1]).Any(t => KlLoaiTru.Cach(n.P[2 * k], n.P[2 * k + 1], t) <= t[4] / 2 + 0.15))) kq.Dung.Add(n.Handle);
             // mép dài hơn phần đã ghép: mét chỉ thấy một mép
             foreach (var m in nhan.SelectMany(o => new[] { new { o.Lop, C = o.A }, new { o.Lop, C = o.B } }).GroupBy(m => m.C).Select(g => g.First()))
             {
                 double[] c = m.C;
                 double l = Dai(c), ho = 0; int n = Math.Max(1, (int)(l / 0.05));
-                for (int k = 0; k < n; k++) { double s = (k + 0.5) / n, x = c[0] + s * (c[2] - c[0]), y = c[1] + s * (c[3] - c[1]); if (!tim.Any(t => KlLoaiTru.Cach(x, y, t) <= t[4] / 2 + 0.05)) ho += l / n; }
+                for (int k = 0; k < n; k++) { double s = (k + 0.5) / n, x = c[0] + s * (c[2] - c[0]), y = c[1] + s * (c[3] - c[1]); if (!luoi.Tai(x, y).Any(t => KlLoaiTru.Cach(x, y, t) <= t[4] / 2 + 0.05)) ho += l / n; }
                 double cu; kq.MotMep.TryGetValue(m.Lop, out cu); if (ho >= 0.5) kq.MotMep[m.Lop] = cu + ho;
             }
         }

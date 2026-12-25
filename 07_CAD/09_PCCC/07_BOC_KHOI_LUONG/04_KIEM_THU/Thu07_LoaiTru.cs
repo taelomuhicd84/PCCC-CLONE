@@ -122,6 +122,19 @@ namespace TKPCCC.TinhToan
             k.Chu("bố cục khác nhau: không nhắc", viet(KlLoaiTru.BanChep(den.Concat(Enumerable.Range(0, 6).Select(i => tb("f" + i, "DEN_SUCO", 50 + py[i] * 2, px[i]))).ToList(), t1, chuaBo)), "");
             k.Chu("bản sao của hình trên sơ đồ đã bỏ", viet(KlLoaiTru.BanChep(haiCho, new List<ChuKl>(), new HashSet<string>(den.Select(d => d.Handle)))), "DEN_SUCO 5 sơ đồ, chi tiết đã bỏ|");
 
+            // ----- bản vẽ lớn không được treo (cách thử mọi cặp mất nhiều phút): 20.000 nhánh hở cùng hình; 30 ống chính, mỗi ống 100 nhánh, chép riêng nhánh sang phải 1 km; hai nhà kho, mỗi nhà 1.000 đầu phun -----
+            System.Diagnostics.Stopwatch dongHo = System.Diagnostics.Stopwatch.StartNew();
+            trung.Clear(); roi.Clear(); KlLoaiTru.NetLap(Enumerable.Range(0, 20000).Select(i => On("l" + i, "DN25", 5 * (i % 200), 5 * (i / 200), 5 * (i % 200) + 2.7, 5 * (i / 200))).ToList(), trung, roi);
+            k.So("20.000 nhánh hở, không nhánh nào nối ống: giữ hết", trung.Count + roi.Count, 0, 0);
+            Func<string, double, IEnumerable<NetKl>> nhanhLon = (h, x0) => Enumerable.Range(0, 3000).Select(i => On(h + i, "DN25", x0 + 3 * (i % 100), 10 * (i / 100), x0 + 3 * (i % 100), 10 * (i / 100) + 2.7));
+            KlLoaiTru.NetLap(nhanhLon("m", 0).Concat(nhanhLon("c", 1000)).Concat(Enumerable.Range(0, 30).Select(i => On("chinh" + i, "DN100", 0, 10 * i, 300, 10 * i))).ToList(), trung, roi);
+            k.So("3.000 nhánh chép rời khỏi ống chính: bỏ đúng 3.000", roi.Count(h => h.StartsWith("c", StringComparison.Ordinal)), 3000, 0);
+            k.So("không bỏ nhánh nào của bản gốc", roi.Count + trung.Count, 3000, 0);
+            Func<string, double, double, double, IEnumerable<DiemKl>> kho = (h, x0, bx, by) => Enumerable.Range(0, 1000).Select(i => tb(h + i, "SPR_DAU_DOWN", x0 + bx * (i % 20), by * (i / 20)));
+            k.Chu("hai kho 1.000 đầu phun khác bước: không nhắc", viet(KlLoaiTru.BanChep(kho("a", 0, 3, 3).Concat(kho("b", 500, 3.2, 2.9)).ToList(), new List<ChuKl>(), chuaBo)), "");
+            k.Chu("hai kho cùng bước: nhắc đủ số", viet(KlLoaiTru.BanChep(kho("a", 0, 3, 3).Concat(kho("b", 500, 3, 3)).ToList(), new List<ChuKl>(), chuaBo)), "SPR_DAU_DOWN 1000 |");
+            k.Dung("năm phép trên xong trong 20 giây", dongHo.Elapsed.TotalSeconds < 20, dongHo.Elapsed.TotalSeconds + " s");
+
             // ----- van chưa rõ cỡ, bơm, quạt chưa rõ loại -----
             k.Chu("van nằm trên ống DN100, cách ống DN25 1 m", KlLoaiTru.OngDuoi(tb("v", "", 5, 0.1), new List<NetKl> { On("o1", "DN25", 0, 1.1, 10, 1.1), On("o2", "DN100", 0, 0, 10, 0) }), "ONG_DN100");
             k.Chu("van đứng rời", KlLoaiTru.OngDuoi(tb("v", "", 5, 2), new List<NetKl> { On("o2", "DN100", 0, 0, 10, 0) }), "");

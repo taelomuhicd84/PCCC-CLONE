@@ -125,15 +125,19 @@ namespace TKPCCC.KhoiLuong
         {
             int nhieu = Math.Max(a.Count, b.Count);
             if (Math.Min(a.Count, b.Count) < 0.7 * nhieu) return 0;
-            // cặp ứng viên lấy từ 30 % + 1 cái đầu của a: trùng từ 70 % thì chắc chắn có cái trong số đó
-            foreach (DiemKl p in a.Take((int)(0.3 * nhieu) + 1))
-                foreach (DiemKl q in b)
-                {
-                    double x = q.X - p.X, y = q.Y - p.Y; int n = 0, hut = 0;
-                    foreach (DiemKl k in a) { if (b.Any(m => Math.Abs(m.X - k.X - x) <= 0.1 && Math.Abs(m.Y - k.Y - y) <= 0.1)) n++; else if (a.Count - ++hut < 0.7 * nhieu) break; }
-                    if (n >= 5 && n >= 0.7 * nhieu) return n;
-                }
-            return 0;
+            int n = TrungCho(a.Select(k => new[] { k.X, k.Y }).ToList(), b.Select(k => new[] { k.X, k.Y }).ToList()).Count;
+            return n >= 5 && n >= 0.7 * nhieu ? n : 0;
+        }
+        /// Số thứ tự các điểm của a trùng chỗ với điểm của b (sai 0,1 m) sau phép dời hợp nhất. Chừng 40 điểm rải đều của a ghép với mọi điểm của b để bầu phép dời, chỉ xét kỹ 10 phép dời nhiều phiếu nhất:
+        /// thử mọi cặp thì cụm nghìn đầu phun chạy nhiều phút.
+        static List<int> TrungCho(List<double[]> a, List<double[]> b)
+        {
+            const double SAI = 0.1; int buoc = Math.Max(1, a.Count / 40);
+            Func<double, double, long> o = (x, y) => ((long)Math.Round(x / SAI) << 32) ^ (uint)(int)Math.Round(y / SAI);
+            ILookup<long, double[]> cho = b.ToLookup(q => o(q[0], q[1]));
+            Func<double, double, bool> co = (x, y) => Enumerable.Range(0, 9).Any(i => cho[o(x + (i % 3 - 1) * SAI, y + (i / 3 - 1) * SAI)].Any(m => Math.Abs(m[0] - x) <= SAI && Math.Abs(m[1] - y) <= SAI));
+            return a.Where((p, i) => i % buoc == 0).SelectMany(p => b.Select(q => new[] { q[0] - p[0], q[1] - p[1] })).GroupBy(d => o(d[0], d[1])).OrderByDescending(g => g.Count()).Take(10).Select(g => g.First())
+                .Select(d => Enumerable.Range(0, a.Count).Where(i => co(a[i][0] + d[0], a[i][1] + d[1])).ToList()).OrderByDescending(l => l.Count).First();
         }
 
         static readonly Regex RE_TIEU_DE = new Regex(@"^\W*(BANG\s+)?(K[YI]\s*HIEU|CHU\s*THICH|CHU\s*GIAI|GHI\s*CHU|LEGENDS?|SYMBOLS?)\b");
@@ -297,14 +301,15 @@ namespace TKPCCC.KhoiLuong
             }
             const double CHAM = 0.05; // m, hai đầu ống cách nhau chừng này coi là nối
             List<double[]> doan = ds.SelectMany((n, i) => Doan(n).Select(d => new[] { d[0], d[1], d[2], d[3], i })).ToList();
-            Func<NetKl, int, bool> noi = (n, i) => new[] { 0, n.P.Length - 2 }.Any(k => doan.Any(d => (int)d[4] != i && Cach(n.P[k], n.P[k + 1], d) <= CHAM));
+            LuoiKl luoi = new LuoiKl(doan, d => CHAM);
+            Func<NetKl, int, bool> noi = (n, i) => new[] { 0, n.P.Length - 2 }.Any(k => luoi.Tai(n.P[k], n.P[k + 1]).Any(d => (int)d[4] != i && Cach(n.P[k], n.P[k + 1], d) <= CHAM));
             foreach (var nhom in ds.Select((n, i) => new { N = n, I = i }).GroupBy(x => x.N.Lop + "|" + x.N.P.Length + "|" + string.Join(" ", x.N.P.Select((v, k) => Math.Round(v - x.N.P[k % 2], 2) + 0.0))).Where(g => g.Count() >= 16))
             {
                 List<NetKl> ho = new List<NetKl>(), dinh = new List<NetKl>();
                 foreach (var x in nhom) (noi(x.N, x.I) ? dinh : ho).Add(x.N);
                 if (ho.Count < 8 || dinh.Count < 8) continue;
-                var tot = ho.SelectMany(a => dinh.Select(b => new { A = a, V = Math.Round(a.P[0] - b.P[0], 1) + "|" + Math.Round(a.P[1] - b.P[1], 1) })).GroupBy(x => x.V).OrderByDescending(g => g.Count()).First();
-                if (tot.Count() >= 8 && tot.Count() >= 0.8 * ho.Count) foreach (var x in tot) roi.Add(x.A.Handle);
+                List<int> tot = TrungCho(ho.Select(n => new[] { n.P[0], n.P[1] }).ToList(), dinh.Select(n => new[] { n.P[0], n.P[1] }).ToList());
+                if (tot.Count >= 8 && tot.Count >= 0.8 * ho.Count) foreach (int i in tot) roi.Add(ho[i].Handle);
             }
         }
 
@@ -338,6 +343,31 @@ namespace TKPCCC.KhoiLuong
         {
             double dx = t[2] - t[0], dy = t[3] - t[1], l = dx * dx + dy * dy, s = l < 1e-12 ? 0 : Math.Max(0, Math.Min(1, ((x - t[0]) * dx + (y - t[1]) * dy) / l));
             return Math.Sqrt(Math.Pow(x - t[0] - s * dx, 2) + Math.Pow(y - t[1] - s * dy, 2));
+        }
+
+        /// Lưới ô 1 m để hỏi đoạn nào ở gần một điểm mà không quét cả danh sách. tam: mỗi đoạn nới ra bấy nhiêu mét.
+        internal class LuoiKl
+        {
+            readonly Dictionary<long, List<double[]>> o = new Dictionary<long, List<double[]>>(); static readonly List<double[]> RONG = new List<double[]>();
+            static long Khoa(double x, double y) { return ((long)x << 32) ^ (uint)(int)y; }
+            public LuoiKl(List<double[]> doan, Func<double[], double> tam)
+            {
+                foreach (double[] d in doan)
+                {
+                    double r = tam(d), dx = d[2] - d[0], dy = d[3] - d[1]; int n = 1 + (int)Math.Max(Math.Abs(dx), Math.Abs(dy)); // chia đoạn theo ô: đoạn chéo dài không chiếm cả hình vuông
+                    for (int k = 0; k < n; k++)
+                    {
+                        double x0 = d[0] + dx * k / n, x1 = d[0] + dx * (k + 1) / n, y0 = d[1] + dy * k / n, y1 = d[1] + dy * (k + 1) / n;
+                        for (double x = Math.Floor(Math.Min(x0, x1) - r); x <= Math.Max(x0, x1) + r; x++)
+                            for (double y = Math.Floor(Math.Min(y0, y1) - r); y <= Math.Max(y0, y1) + r; y++)
+                            {
+                                List<double[]> l; long h = Khoa(x, y); if (!o.TryGetValue(h, out l)) o[h] = l = new List<double[]>();
+                                if (l.Count == 0 || l[l.Count - 1] != d) l.Add(d);
+                            }
+                    }
+                }
+            }
+            public List<double[]> Tai(double x, double y) { List<double[]> l; return o.TryGetValue(Khoa(Math.Floor(x), Math.Floor(y)), out l) ? l : RONG; }
         }
 
         static int Huong(NetKl n)
