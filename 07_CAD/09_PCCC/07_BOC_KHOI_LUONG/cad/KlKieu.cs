@@ -27,6 +27,14 @@ namespace TKPCCC.KhoiLuong
         public bool Ngo;             // máy đoán, cần người xem
     }
 
+    /// Nét đo được mét nhưng chưa biết cỡ ống, loại dây: mỗi layer một dòng, QuyCach = tên layer. Hai mã này cố ý KHÔNG có trong vat_tu.json nên không hao hụt, không vào quy tắc suy ra, không gửi web.
+    public static class ChuaRo
+    {
+        public const string ONG = "ONG_CHUA_RO", DAY = "DAY_CHUA_RO";
+        public static bool La(string ma) { return ma == ONG || ma == DAY; }
+        public static string Ten(string ma, string lop) { return (ma == ONG ? "Ống chữa cháy chưa rõ cỡ" : "Dây chưa rõ loại") + " (layer " + lop + ")"; }
+    }
+
     /// Khu (tầng) người dùng chọn. Số bằng NaN = chưa biết: phần cộng thêm cần số đó thì bỏ qua và nhắc, không tự đoán.
     public class KhuKl
     {
@@ -224,14 +232,15 @@ namespace TKPCCC.KhoiLuong
     //                 ThemOng: đoạn đứng xuống tủ họng, đoạn rơi xuống đầu phun; tự lọc ống thép và thiết bị nên đưa cùng hai danh sách với Them. Nối hai kết quả rồi mới gọi Gop.
     // KlOngGio.cs   public static class KlOngGio { double ChuVi(int w, int h); double M2(KhoiGio k); List<Mon> RaMon(IEnumerable<KhoiGio> ds, BoDuLieu d, List<string> canhBao); }
     // KlPhuKien.cs  public static class KlPhuKien { List<Mon> Dem(TKPCCC.TinhToan.MangOng m, List<string> canhBao); }
-    // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net); }
+    // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net);
+    //                 HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); void NetLap(…); HashSet<string> DauTrenOng(…); }
     // KlXlsx.cs     public static class KlXlsx { byte[] Tao(PhienKl p, BoDuLieu d); string TenHang(Dong x, BoDuLieu d); /* tên in: quy cách, (CHỐNG CHÁY) / (KHÔNG chống cháy) */ }
     // QuetKl.cs     partial class Lenh: static PhienKl KL_Quet(Document doc, IEnumerable<ObjectId> ids, List<Khu> khu, TuyChonKl tc);
     // LenhKl.cs     partial class Lenh, public static cho cửa sổ (ngữ cảnh ứng dụng, tự khoá bản vẽ, trả "" hoặc câu lỗi):
     //                 PhienKl KL_Phien(); string KL_BocLai(); void KL_TinhLai(); string KL_XuatExcel(out string file); int KL_ChonVaPhong(List<string> handle); BoDuLieu KL_DuLieu();
-    //                 string KL_GanBlock(BlockLa b, string ma); string KL_GanLop(LopLa l, string ma); string KL_GuiWeb(); string KL_AnhBlock(BlockLa b) /* đường dẫn PNG, "" = không vẽ được */;
+    //                 string KL_GanBlock(BlockLa b, string ma); string KL_GanLop(LopLa l, string ma); string KL_GuiWeb(out string nhac); string KL_GoiWeb(out string nhac) /* gói JSON; nhac = các dòng không gửi được vì không có mã, "" = gửi đủ */; string KL_AnhBlock(BlockLa b) /* đường dẫn PNG, "" = không vẽ được */;
     //                 Block, layer người dùng bảo đừng đếm: DaGan = true và Ma = "".
     // MauKl.cs      List<string[]> KL_DsMauBlock() /* {mã, tên, hệ, tên block đang dùng, "mau" | "cua_toi", file ảnh} */; string KL_DoiTenBlock(string ma, string ten); string KL_TraMau(string ma);
-    //                 string KL_ThayBanVe(string ma); static string KL_ThayBlock(Database, Transaction, ObjectId br, string ma); static string KL_TenKhoi(string ma);
+    //                 string KL_ThayBanVe(string ma); static string KL_ThayBlock(Database, Transaction, ObjectId br, string ma, bool giua) /* giua: dời gốc về giữa hình */; static string KL_TenKhoi(string ma);
     // LopKl.cs      List<LopMauKl> KL_DsLopMau(); string KL_LuuLopMau(List<LopMauKl> ds); string KL_DoiTenLop(string ma, string ten); string KL_TaoLop(); string KL_BoTen(string bo);
 }

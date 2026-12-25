@@ -375,8 +375,8 @@ namespace TKPCCC
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             Editor ed = doc.Editor;
-            TT_CanModel(ed);
             string vung = TT_HoiTu(ed, "Bóc khối lượng ở đâu", new[] { "Tatca", "Chon", "Khu" }, "Tatca");
+            KL_DocModel(ed, vung != "Tatca");
             List<ObjectId> chon = null; List<Khu> khu = new List<Khu>(); List<KhuKl> khai = new List<KhuKl>();
             NhoKl cu = KL_Nho(doc);
             if (vung == "Chon")
@@ -405,6 +405,16 @@ namespace TKPCCC
             if (!TT_GoiUi("TKPCCC.KhoiLuong.CuaSoKhoiLuong", "Mo", "", "cửa sổ Bóc khối lượng"))
                 ed.WriteMessage("\n[TKPCCC] Xuất Excel: PCCC_KL_EXCEL. Chèn bảng vào bản vẽ: PCCC_KL_BANG.");
         }
+
+        /// Bản vẽ hay được lưu ở thẻ layout: khối lượng vẫn đọc ở Model. sang = phải chọn trên bản vẽ nên chuyển hẳn sang thẻ Model.
+        static void KL_DocModel(Editor ed, bool sang)
+        {
+            if (!KL_OLayout(ed.Document.Database)) return;
+            if (sang) AcApp.SetSystemVariable("TILEMODE", (short)1);
+            ed.WriteMessage("\n[TKPCCC] " + KL_DANG_LAYOUT + (sang ? " Đã chuyển sang thẻ Model." : ""));
+        }
+        const string KL_DANG_LAYOUT = "Bản vẽ đang ở thẻ layout: khối lượng lấy ở Model.";
+        static bool KL_OLayout(Database db) { return db.CurrentSpaceId != SymbolUtilityServices.GetBlockModelSpaceId(db); }
 
         /// Một dòng cho mỗi khu: "số tầng; cao sàn; cao tuyến". Enter = số đang ghi trong ngoặc nhọn.
         static KhuKl KL_HoiKhu(Editor ed, string ten, KhuKl cu)
@@ -449,6 +459,7 @@ namespace TKPCCC
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             Editor ed = doc.Editor; Database db = doc.Database;
             NhoKl n = KL_CanPhien(doc);
+            KL_DocModel(ed, true);
             bool enter;
             Point3d goc = TT_HoiDiem(ed, "Điểm chèn bảng (góc trên trái): ", false, out enter);
             double cao = 0.25 / HeSoMet(db); // chữ in 2,5 mm ở tỉ lệ 1/100, như PCCC_BANG
@@ -463,7 +474,7 @@ namespace TKPCCC
         {
             NhoKl n = KL_Nho(doc);
             if (n != null) { KL_GhiTen(doc, n.P); return n; }
-            TT_CanModel(doc.Editor);
+            KL_DocModel(doc.Editor, false);
             doc.UserData[KL_KHOA_PHIEN] = n = KL_Boc(doc, null, new List<Khu>(), new List<KhuKl>(), new TuyChonKl(), null);
             KL_In(doc.Editor, n.P);
             return n;
@@ -559,7 +570,6 @@ namespace TKPCCC
         /// "boc" {hop, khu:[{ten, hop, so_tang, cao_san, cao_tuyen}], excel, p, cao}: bóc đủ hệ, trả ở "doc". Không đụng phiên người dùng đang mở trong cửa sổ (số gõ tay của họ còn nguyên).
         static void OpBoc(GoiSpec g, Dictionary<string, object> o)
         {
-            if (g.Ms.ObjectId != SymbolUtilityServices.GetBlockModelSpaceId(g.Db)) throw new System.Exception("boc: đang ở layout, sang thẻ Model rồi chạy lại");
             object p = Lay(o, "p");
             Point3d goc = p == null ? Point3d.Origin : P(g, p, "p");
             double cao = LaySo(o, "cao", 0.25 / HeSoMet(g.Db));
@@ -578,8 +588,13 @@ namespace TKPCCC
                     khai.Add(kh);
                     khu.Add(new Khu { Ten = ten, Dinh = new List<Point2d> { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) } });
                 }
-            NhoKl n = KL_Boc(g.Doc, hop == null ? null : Loc(g, null, hop, null, true).Select(e => e.ObjectId).ToList(), khu, khai, new TuyChonKl(), null);
+            BlockTableRecord dang = g.Ms; List<ObjectId> chon = null;
+            if (hop != null)
+                try { g.Ms = (BlockTableRecord)g.Tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(g.Db), OpenMode.ForRead); chon = Loc(g, null, hop, null, true).Select(e => e.ObjectId).ToList(); }
+                finally { g.Ms = dang; }
+            NhoKl n = KL_Boc(g.Doc, chon, khu, khai, new TuyChonKl(), null);
             PhienKl ph = n.P;
+            if (KL_OLayout(g.Db)) ph.CanhBao.Insert(0, KL_DANG_LAYOUT);
             List<object> dong = new List<object>();
             foreach (Dong d in ph.Dong.Where(x => !x.An))
             {

@@ -19,7 +19,21 @@ namespace TKPCCC.TinhToan
         public static void Chay(ThuKiem k)
         {
             BoDuLieu d = Thu07_DuLieu.Mau("");
-            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d);
+            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d); ChuaBiet(k, d);
+        }
+
+        /// Ống chưa rõ cỡ, dây chưa rõ loại: mỗi layer một dòng, không hao hụt, không sinh ống luồn hay phụ kiện, không kêu thiếu mã.
+        static void ChuaBiet(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>();
+            Func<string, string, string, double, Mon> la = (ma, muc, lop, sl) => new Mon { Ma = ma, Muc = muc, QuyCach = lop, Sl = sl, Cach = CachKl.Do, Ngo = true };
+            List<Dong> ds = Gop(d, new TuyChonKl(), null, null, cb, la(ChuaRo.ONG, "ONG", "fire", 100), la(ChuaRo.ONG, "ONG", "fire", 69.25), la(ChuaRo.ONG, "ONG", "CHUA CHAY", 8), la(ChuaRo.DAY, "BAO_CHAY", "WIRE", 5));
+            Dong fire = ds.First(r => r.QuyCach == "fire");
+            k.Dung("ba layer ra đúng ba dòng, không dòng suy ra nào", ds.Count == 3, string.Join(" | ", ds.Select(r => r.Ten).ToArray()));
+            k.Chu("tên dòng, không lặp tên layer", KlXlsx.TenHang(fire, d), "Ống chữa cháy chưa rõ cỡ (layer fire)");
+            k.So("100 + 69,25", fire.Dung, 169.25, 1e-9); k.So("không nhân hao hụt", fire.DatHang, 169.25, 1e-9);
+            k.Dung("mục ống, mét, máy đoán; dây ở mục báo cháy", fire.Muc == "ONG" && fire.Dvt == "m" && fire.Ngo && Tim(ds, ChuaRo.DAY).Muc == "BAO_CHAY" && Tim(ds, ChuaRo.DAY).Ten == "Dây chưa rõ loại (layer WIRE)");
+            k.Dung("không câu nào kêu thiếu mã", cb.Count == 0, string.Join(" | ", cb.ToArray()));
         }
 
         static void Day(ThuKiem k, BoDuLieu d)

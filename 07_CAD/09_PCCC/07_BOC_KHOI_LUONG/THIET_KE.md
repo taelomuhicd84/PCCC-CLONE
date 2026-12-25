@@ -43,6 +43,15 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
   Phụ kiện (co, tê, côn, nút bịt) đếm từ bậc nút của đồ thị; mặc định in một dòng lô, bật thì tách từng cái.
   **Nét kín** nằm thẳng trong Model trên layer ống, dây thì cộng (mạch vòng thật: hai bản mẫu bỏ nó thì thiếu 150–290 m) kèm câu báo số mét; nét kín trong block là hình vẽ, bỏ.
   **Nét trong block** mà mã do máy đoán thì không cộng, in số mét theo block (một bản mẫu có trang in dán vào, cộng thì thừa 10 km); người dùng gán layer hoặc layer có trong bảng thì cộng kèm câu báo.
+  **Đầu phun** chưa ai gán mã: nhóm ký hiệu tròn không chữ (block cùng tên, hoặc vòng tròn rời cùng bán kính cùng layer) từ 8 cái, từ 70 % có tâm hoặc điểm chèn nằm trên nét ống (lệch không quá nửa cỡ ký hiệu,
+  tối đa 0,3 m), cỡ 0,15–1,5 m, cách nhau không quá 5 m thì là đầu phun. Block trùng tên đầu phun trong từ điển mà khác hình thì từng cái phải nằm trên ống mới đếm. Hướng theo chữ trong bản vẽ, không rõ thì hướng xuống kèm câu nhắc.
+  **Nét ống vẽ lặp** (ô "Bỏ bảng ký hiệu, nét mẫu, nét ống vẽ lặp"): nét trùng khít nét khác (kể cả vẽ ngược chiều) chỉ tính một; từ 8 mảnh chép ra chỗ khác cùng một khoảng dời, bản gốc nối ống còn bản chép hở cả hai đầu
+  thì bỏ bản chép. Tầng điển hình chép đủ cả mạng nên các nét vẫn nối nhau: giữ hết.
+  **Chưa rõ cỡ, chưa rõ loại** (mã `ONG_CHUA_RO`, `DAY_CHUA_RO`, cố ý không có trong `vat_tu.json`): mỗi layer một dòng tô máy đoán ở mục ống, mục báo cháy; đúng số mét đo, không hao hụt, không vào quy tắc suy ra,
+  gửi web thì báo tên dòng bị bỏ. Cáp điện, máng cáp, ống gió chưa rõ mã không thành dòng, chỉ có câu "Chưa cộng … m". Ống chính trên layer tên không nói gì được nhận khi từ 8 đầu ống nhánh đấu vào và các nét được đấu chiếm từ 70 % chiều dài layer.
+  Layer chỉ ghi "báo cháy" mà trung bình dưới 2 m mỗi nét (theo nhóm layer, màu, kiểu nét; tên có chữ "dây", "tín hiệu" thì không xét) là ký hiệu vẽ tay: không cộng, chỉ báo số mét.
+- **Đ6b. Ký hiệu không phải thiết bị thật** (cùng ô bật tắt, mỗi loại một câu kèm số): bảng ký hiệu từ ba hàng có block; bảng ký hiệu phần lớn vẽ nét rời thì nhận ký hiệu có chữ nằm trong cột từ ba tên thiết bị, ngay dưới tiêu đề
+  KÝ HIỆU / GHI CHÚ / CHÚ THÍCH; ký hiệu rơi ở chỗ trống, quanh 50 m không có đối tượng nào; khung bảng kẻ vẽ nhờ layer ống. Hai mặt bằng của cùng một tầng (bản báo cháy và bản đèn, phương án cũ và mới) máy KHÔNG tự bỏ: chọn vùng hoặc chia Khu.
 - **Đ7. Phần không vẽ** (đoạn đứng xuống thiết bị, chừa đầu dây, kéo từ đầu zone về tủ theo X/Y, đoạn trục giữa tầng) nằm ở cột **Cộng thêm**, tách khỏi số đo, có diễn giải. Chưa đủ số (chưa có cao trần, không thấy tủ) thì KHÔNG đoán, in câu nhắc.
 - **Đ8. Hao hụt** có hai bộ, chuyển một nút: "Theo bảng của bạn" (mặc định: ống thép 20 %, dây 10 %, ống luồn 10 % vì bằng mét dây rồi nhân cùng hệ số, cáp nguồn 5 %, tôn 0 %) và "Theo định mức TT 38/2026"
   (0,5 % / 1 % / ống luồn nhựa 2 %, kim loại 0,5 % / cáp 1 % / 0 %); sửa một số thì gọi là "Số bạn sửa". Bộ đang dùng in ở trang KHOI_LUONG của Excel. "Dùng" là khối lượng đo, "Đặt hàng" = Dùng × (1 + hao hụt), hàng đếm cái làm tròn lên.
@@ -85,6 +94,7 @@ Chữ ký hàm giữa các file: xem chú thích trong `cad/KlKieu.cs`.
 | `PCCC_KL_LAYER` | [Gan/Nhanhet/Doiten/Tao/Boten/Trave] | gán, đổi tên, tạo layer |
 
 MCP: thao tác spec `boc` {hop, khu, excel, p}. `dem` giữ nguyên.
+Bản vẽ đang ở thẻ layout: lệnh và `boc` vẫn đọc Model, in một câu; chỗ phải chọn trên bản vẽ (Chon, Khu, điểm đặt bảng) thì chuyển sang thẻ Model.
 
 ## 6. Nghiệm thu
 

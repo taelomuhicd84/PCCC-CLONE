@@ -20,7 +20,7 @@ namespace TKPCCC.KhoiLuong
         {
             FlowLayoutPanel dai = CuaSoTinhToan.Dai();
             Chon(dai, "Dùng gợi ý chắc của máy", true, t => t.MayDoan, (t, b) => t.MayDoan = b);
-            Chon(dai, "Bỏ bảng ký hiệu, nét mẫu", true, t => t.BoBangKyHieu, (t, b) => t.BoBangKyHieu = b);
+            Chon(dai, "Bỏ bảng ký hiệu, nét mẫu, nét ống vẽ lặp", true, t => t.BoBangKyHieu, (t, b) => t.BoBangKyHieu = b);
             Chon(dai, "Kể cả layer tắt", true, t => t.KeLayerTat, (t, b) => t.KeLayerTat = b);
             Chon(dai, "Cộng đoạn đứng, chừa đầu dây", false, t => t.CongThem, (t, b) => t.CongThem = b);
             Chon(dai, "Suy ra phụ kiện", false, t => t.SuyRa, (t, b) => t.SuyRa = b);

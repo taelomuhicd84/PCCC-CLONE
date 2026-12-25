@@ -33,6 +33,13 @@ namespace TKPCCC.TinhToan
             string dai1 = string.Join(" ", Enumerable.Repeat("ĐẦU BÁO NHIỆT LẮP", 20).ToArray()); chu.Add(new ChuKl { Chu = dai1, X = 40, Y = 5, W = 7, H = 6 });
             k.Chu("có thêm đoạn ghi chú nhiều dòng", Gop(KlLoaiTru.BangKyHieu(kh, chu, nd)), "a0 a1 a2 a3 b0 b1 b2 b3");
             k.Chu("hai hàng chưa thành bảng", Gop(KlLoaiTru.BangKyHieu(kh.Take(4).ToList(), chu.Take(2).ToList(), nd)), "");
+            // bảng phần lớn hàng vẽ bằng nét rời: chỉ hộp họng là block; năm chữ thẳng mép x = 82,5 cách 1,5 m, tiêu đề GHI CHÚ ngay trên
+            List<DiemKl> kh1 = new List<DiemKl> { Kh("g", 81, -1.5) };
+            List<ChuKl> cot = new[] { "MÁY BƠM PCCC", "HỘP CHỮA CHÁY VÁCH TƯỜNG", "ĐẦU BÁO NHIỆT", "NÚT ẤN BÁO CHÁY" }.Select((s, i) => Chu(s, 82.5, -1.5 * i)).ToList();
+            k.Chu("một ký hiệu cạnh cột tên thiết bị, không có tiêu đề: có thể là nhãn thật, giữ", Gop(KlLoaiTru.BangKyHieu(kh1, cot, nd)), "");
+            k.Chu("có tiêu đề GHI CHÚ ngay trên cột: là bảng ký hiệu", Gop(KlLoaiTru.BangKyHieu(kh1, cot.Concat(new[] { Chu("GHI CHÚ", 82.5, 1.5) }).ToList(), nd)), "g");
+            k.Chu("tiêu đề ở xa phía trên 20 m: giữ", Gop(KlLoaiTru.BangKyHieu(kh1, cot.Concat(new[] { Chu("GHI CHÚ", 82.5, 20) }).ToList(), nd)), "");
+            k.Chu("dưới tiêu đề chỉ có một tên thiết bị và câu thường: giữ", Gop(KlLoaiTru.BangKyHieu(kh1, new List<ChuKl> { Chu("GHI CHÚ", 82.5, 0), cot[1], Chu("LẮP CAO 1,25 M", 82.5, -3), Chu("XEM BẢN VẼ KHÁC", 82.5, -4.5) }, nd)), "");
             k.Chu("bản vẽ không có chữ", Gop(KlLoaiTru.BangKyHieu(kh, new List<ChuKl>(), nd)), "");
 
             // (a) năm nét 10 m cách đều 1 m, năm layer
@@ -47,6 +54,24 @@ namespace TKPCCC.TinhToan
             net.Add(Net("gio", "GIO", -300, -700, 300, -700)); net.Add(Net("la", "0", -30, 200, 30, 200));   // ống gió của bộ mẫu cách 460 m; ống thật 60 m trên layer 0
             for (int i = 0; i < 5; i++) net.Add(Net("x" + i, "L" + i, 1000, 100 + 7 * i * i, 1060 + 5 * i, 100 + 7 * i * i));
             k.Chu("nét mẫu dài của bộ layer người dùng", Gop(KlLoaiTru.NetMauLayer(net)), "gio w0 w1 w2 w3 w4");
+
+            // ----- khung bảng kẻ nhờ layer ống: 20 × 3 m, bốn nét ngang, hai cạnh, ba vách giữa chỉ cao 2 m; bốn cột nên cần từ bốn chữ -----
+            List<NetKl> bang = new List<NetKl>();
+            foreach (double yy in new[] { 0.0, 1, 2, 3 }) bang.Add(Net("h" + yy, "FF", 0, yy, 20, yy));
+            bang.Add(Net("c0", "FF", 0, 3, 0, 0)); bang.Add(Net("c1", "FF", 20, 0, 20, 3)); foreach (double xx in new[] { 5.0, 10, 15 }) bang.Add(Net("v" + xx, "FF", xx, 0, xx, 2));
+            bang.Add(Net("ngoai", "FF", 20, 1, 30, 1));
+            List<ChuKl> o4 = new[] { "Khu vực", "Diện tích", "Số bình", "Ghi chú" }.Select((s, i) => Chu(s, 1 + 5 * i, 1.5)).ToList(); List<DiemKl> koKh = new List<DiemKl>();
+            k.Chu("khung bảng: chín nét, ống nối ra ngoài thì giữ", Gop(KlLoaiTru.KhungBang(bang, koKh, o4, nd)), "c0 c1 h0 h1 h2 h3 v10 v15 v5");
+            k.Chu("ba chữ cho bốn cột: chưa chắc là bảng", Gop(KlLoaiTru.KhungBang(bang, koKh, o4.Take(3).ToList(), nd)), "");
+            k.Chu("mạng ô lưới ghi cỡ ống: giữ", Gop(KlLoaiTru.KhungBang(bang, koKh, Enumerable.Range(0, 8).Select(i => Chu("DN25", 1 + 2 * i, 1.5)).ToList(), nd)), "");
+            k.Chu("có đầu phun nằm trên nét: là ống", Gop(KlLoaiTru.KhungBang(bang, new List<DiemKl> { Kh("p", 7, 1) }, o4, nd)), "");
+
+            // ----- ống chính trên layer lạ: vòng 10 × 40 m, tám nhánh DN32 dài 2 m đấu vào; tường cũng bị tám nhánh chạm nhưng chỉ ở một nét 40 m trong 240 m -----
+            List<NetKl> nhanh = Enumerable.Range(0, 8).Select(i => On("nh" + i, "DN32", 10, 2 + 4 * i, 12, 2 + 4 * i)).ToList();
+            List<NetKl> la = new List<NetKl> { new NetKl { Handle = "vong", Lop = "fire", P = new double[] { 0, 0, 10, 0, 10, 40, 0, 40, 0, 0 }, Dai = 100 }, Net("t0", "TG", 12, 0, 12, 40), Net("t1", "TG", 60, 0, 260, 0) };
+            k.Chu("vòng ống chính nhận theo nhánh, tường thì không", string.Join(" ", KlLoaiTru.OngChinh(la, nhanh).Select(p => p.Key + "=" + p.Value).ToArray()), "fire=8");
+            k.So("bảy nhánh: chưa đủ", KlLoaiTru.OngChinh(la, nhanh.Take(7).ToList()).Count, 0, 0);
+            k.Chu("ký hiệu nằm trên ống", Gop(KlLoaiTru.TrenOng(new List<DiemKl> { Kh("tren", 11, 2.2), Kh("canh", 11, 4) }, nhanh)), "tren"); // cỡ 0,6 ⇒ cách tim tối đa 0,3
 
             // ----- ống vẽ lặp: tám nhánh cách 3 m, mỗi nhánh mảnh DN32 dài 5 m nối tiếp mảnh DN40 dài 2,6 m; bên phải 100 m có tám mảnh DN40 chép rời; n0 vẽ hai lần, một lần ngược chiều -----
             List<NetKl> mang = new List<NetKl>();

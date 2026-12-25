@@ -123,6 +123,11 @@ namespace TKPCCC.Thu
             Lenh.KL_TinhLai();
             In("CANH_BAO_KHONG_LAP", Lenh.KL_Phien().CanhBao.Count == cb && Lenh.KL_Phien().CanhBao.Distinct().Count() == cb);
             Tim("ONG_DN100").Chot = double.NaN;
+            // đổi cao tuyến rồi tính lại, không quét: đoạn đứng xuống tủ họng theo số mới, bỏ cao tuyến thì hết
+            string dung = "";
+            foreach (double cao in new[] { 3.2, 4.25, double.NaN }) { Lenh.KL_Phien().TuyChon.CaoTuyen = cao; Lenh.KL_TinhLai(); dung += Math.Round(Tim("ONG_DN100").Them, 3).ToString(CultureInfo.InvariantCulture) + ";"; }
+            In("DUNG_DN100", dung);
+            string nhac0; In("GOI_WEB_BO", Lenh.KL_GoiWeb(out nhac0).IndexOf("CHUA_RO", StringComparison.Ordinal) < 0 && nhac0.Contains("Ống chữa cháy chưa rõ cỡ (layer CHUA CHAY)"));
             In("CHON", Lenh.KL_ChonVaPhong(Tim("ONG_DN100").Handle.Concat(new[] { "FFFFFF", "xx" }).ToList()));
             using (ViewTableRecord v = AcApp.DocumentManager.MdiActiveDocument.Editor.GetCurrentView())
                 In("NHIN", Math.Round(v.CenterPoint.X) + "," + Math.Round(v.CenterPoint.Y));

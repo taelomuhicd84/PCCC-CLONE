@@ -22,7 +22,8 @@ namespace TKPCCC.TinhToan
             d.TuDienBlock = new Dictionary<string, object> {
                 { "kh so 1", Tb("BC_KHOI|BC_NHIET", false, 3, "S", "H") }, { "kh so 2", Tb("BC_KHOI", true, 3) }, { "kh so 3", Tb("DEN_SUCO", true, 13, "M") },
                 { "kh so 4", Tb("DEN_EXIT_HUONG", true, 6, "EXIT") }, { "ĐẦU BÁO CHÁY", Tb("BC_KHOI|BC_NHIET", false, 10, "S", "H") }, { "kh so 5", Tb("BC_MODULE", true, 5, "MM", "FS") }, { "kh so 6", Tb("HVT_TU", false, 9) },
-                { "kh so 7", Tb("SPR_DAU_?", true, 15, "M") }, { "kh so 8", Tb("-", true, 4) }, { "kh so 9", Tb("DEN_SUCO+DEN_EXIT", true, 14, "EM", "EXIT") } };
+                { "kh so 7", Tb("SPR_DAU_?", true, 15, "M") }, { "kh so 8", Tb("-", true, 4) }, { "kh so 9", Tb("DEN_SUCO+DEN_EXIT", true, 14, "EM", "EXIT") },
+                { "kh so 10", Tb("-", true, 5) }, { "kh so 10|21", Tb("BC_BEAM", true, 21) }, { "VAN MFD", Tb("VAN_MFD", true, 17) }, { "kh so 11", Tb("CHUA_CO_MA", true, 7) } };
             return new NhanDangKl(d);
         }
 
@@ -37,9 +38,13 @@ namespace TKPCCC.TinhToan
             lop("0", "Continuous", "", "", 0); lop("DN250", "", "linh_tinh", "", 0.9); lop("ONG DN250", "", "ong", "", 0.5); lop("ỐNG D114", "", "ong", "ONG_DN100", 0.9);
             lop("FF-PIPE SP", "", "ong", "", 0.5); lop("FF-PIPE SP", "NGUỒN", "ong", "", 0.5); lop("GIO THAI", "", "ong_gio", "ONG_GIO_HK", 0.6); lop("FA-SMOKE DETECTOR - AD", "", "day", "DAY_BC_10", 0.7);
             // tên chỉ nói hệ: tạm lấy dây tín hiệu, vừa đủ ngưỡng 0,8 để được cộng; kiểu nét nói rõ hơn thì theo kiểu nét; ống không có cỡ thì mã rỗng
-            foreach (string s in new[] { "BAOCHAY", "BAO CHAY", "bao_chay", "DAY BAO CHAY", "BÁO CHÁY", "FIRE ALARM", "FIRE_ALARM", "X$0$BAOCHAY" }) lop(s, "Continuous", "day", "DAY_BC_10", 0.8);
-            k.Dung("layer BAOCHAY nói rõ là tạm lấy", n.Lop("BAOCHAY", 6, "").LyDo == "tên layer chỉ ghi báo cháy, tạm lấy dây tín hiệu 2x1,0", n.Lop("BAOCHAY", 6, "").LyDo);
-            lop("BAOCHAY", "TÍN_HIỆU", "day", "DAY_BC_10_FR", 0.9); lop("BAO CHAY", "NGUỒN", "day", "DAY_NGUON_15_FR", 0.9); lop("PC - BAO CHAY", "", "day", "", 0.5); lop("THIET BI BAO CHAY", "", "thiet_bi", "", 0.9);
+            foreach (string s in new[] { "BAOCHAY", "BAO CHAY", "bao_chay", "DAY BAO CHAY", "BÁO CHÁY", "FIRE ALARM", "FIRE_ALARM", "X$0$BAOCHAY", "1P - day BC", "DAY TIN HIEU", "PC - Bao chay", "000.BAO CHAY", "TH BAO CHAY" }) lop(s, "Continuous", "day", "DAY_BC_10", 0.8);
+            k.Dung("layer BAOCHAY nói rõ là tạm lấy", n.Lop("BAOCHAY", 6, "").LyDo == "tên layer là dây báo cháy, không ghi loại, tạm lấy dây tín hiệu 2x1,0", n.Lop("BAOCHAY", 6, "").LyDo);
+            lop("BAOCHAY", "TÍN_HIỆU", "day", "DAY_BC_10_FR", 0.9); lop("BAO CHAY", "NGUỒN", "day", "DAY_NGUON_15_FR", 0.9); lop("1P - day BC", "TÍN_HIỆU", "day", "DAY_BC_10_FR", 0.9); lop("1P - day BC", "NGUỒN", "day", "DAY_NGUON_15_FR", 0.9);
+            // kiểu nét CAP FR chỉ nói chống cháy: dây gì thì theo tên layer. Cáp tín hiệu chung, cáp FR theo tên, thiết bị thì không tạm lấy
+            lop("1P - day BC", "CAP FR", "day", "DAY_BC_10_FR", 0.8); lop("1P - DAY DC", "CAP FR", "day", "DAY_DEN_15_FR", 0.8); lop("DAY DC", "Continuous", "day", "DAY_DEN_15", 0.8); lop("1P - DAY DC", "DASHED2", "day", "DAY_DEN_15", 0.8);
+            lop("CAP TIN HIEU CAMERA", "", "day", "", 0.5); lop("Fire alarm FR Cable", "", "day", "", 0.5); lop("1P - THIET BI BC", "", "thiet_bi", "", 0.9);
+            lop("THIET BI BAO CHAY", "", "thiet_bi", "", 0.9);
             lop("Fire Pipe", "", "ong", "", 0.5);
 
             Action<string, string, string, int, string, double> blk = delegate(string ten, string tt, string chu, int so, string ma, double chac)
@@ -63,6 +68,17 @@ namespace TKPCCC.TinhToan
             k.Dung("MONITOR VALVE không phải bình khí NITO", n.Block("MONITOR VALVE", "", new string[0], 9).Ma != "KHI_BINH" && n.Block("BINH NITO", "", new string[0], 9).Ma == "KHI_BINH", n.Block("MONITOR VALVE", "", new string[0], 9).Ma + "|" + n.Block("BINH NITO", "", new string[0], 9).Ma);
             blk("Nút nhấn khẩn", "", "", 20, "BC_NUTAN", 0.85); blk("CTLD bom diesel", "", "", 500, "NUOC_BOM_DIESEL", 0.5); blk("CT LAP DAU BEAM", "", "", 60, "BC_BEAM", 0.5); blk("_ArchTick", "", "", 1, "", 0); blk("KHỐI NHÀ A", "", "", 9, "", 0);
 
+            // cùng tên, ruột khác hẳn: khoá "tên|số đối tượng"; tên nói đúng mã của từ điển thì số nét khác vẫn nhận; mã ngoài danh mục không được lọt ra
+            blk("kh so 10", "", "", 5, "", 1); blk("kh so 10", "", "", 21, "BC_BEAM", 0.9); blk("VAN MFD", "500", "", 5, "VAN_MFD", 0.85); blk("kh so 11", "", "", 7, "", 0.5);
+            // hệ gió, bơm; ngắt ống, mũi tên luồng gió: không đếm. "FD-DN50" là phễu thu sàn, "PUMP" chưa biết điện, diesel hay bù
+            foreach (string[] c in new[] { new[] { "VCD 300x200", "VAN_VCD" }, new[] { "VCD1", "VAN_VCD" }, new[] { "FD", "VAN_FD" }, new[] { "MFD", "VAN_MFD" }, new[] { "SFD 400x200", "VAN_MFD" }, new[] { "NRD1", "VAN_GIO_1C" }, new[] { "NOI MEM ONG GIO", "NOI_MEM_GIO" }, new[] { "FLEXIBLE CONNECTION 2", "NOI_MEM_GIO" },
+                new[] { "Flexible connector L", "KHOP_MEM" }, new[] { "LOUVER 400x200", "LOUVER" }, new[] { "SEF-1", "QUAT_HUT_KHOI" }, new[] { "JET FAN", "QUAT_HUT_KHOI" }, new[] { "PAF", "QUAT_TANG_AP" }, new[] { "SPF-01", "QUAT_TANG_AP" }, new[] { "TU DK QUAT HUT KHOI", "TU_QUAT" }, new[] { "TU DIEU KHIEN QUẠT", "TU_QUAT" },
+                new[] { "FIRE PUMP", "NUOC_BOM_DIEN" }, new[] { "JOCKEY PUMP", "NUOC_BOM_BU" }, new[] { "TU DK BOM", "NUOC_TU_DK" }, new[] { "TỦ BƠM", "NUOC_TU_DK" }, new[] { "PUMP CONTROL PANEL", "NUOC_TU_DK" } })
+                blk(c[0], "", "", 9, c[1], 0.85);
+            foreach (string s in new[] { "PUMP", "PUMP 1", "Bơm NM 50-200", "AXIAL FAN" }) blk(s, "", "", 9, "", 0.5);
+            blk("FD-DN50", "", "", 9, "", 0); blk("bom chim nuoc thai", "", "", 9, "", 0);
+            k.Chu("loại của ngắt ống, mũi tên, PUMP", n.Block("DUCT BREAK", "", new string[0], 1).Loai + "|" + n.Block("FLOW ARROW", "", new string[0], 2).Loai + "|" + n.Block("PUMP", "", new string[0], 3).Loai, "bo|bo|thiet_bi");
+
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
             tenTb("ÑAÀU PHUN SPRINKLER HÖÔÙNG LEÂN", "SPR_DAU_UP", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI DN100", "SPR_VAN_OSY_DN100", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI", "", true);
             tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
@@ -73,7 +89,7 @@ namespace TKPCCC.TinhToan
 
             Action<string, string> gio = delegate(string chu, string mong)
             { int w, h; string ei, loai, he = n.HeGio(chu, out loai); k.Chu("cỡ " + chu, n.CoGio(chu, out w, out h, out ei) ? w + "x" + h + "|" + ei + "|" + he + "|" + loai : "", mong); };
-            gio("400X200 EI30", "400x200|EI30||ong"); gio("EAD 600x300 - EI60 (BOP+2800)", "600x300|EI60|thai|ong"); gio("PAG: 1200x600", "1200x600||tang_ap|mieng"); gio("SMFD 500×300", "500x300|||van");
+            gio("400X200 EI30", "400x200|EI30||ong"); gio("EAD 600x300 - EI60 (BOP+2800)", "600x300|EI60|thai|ong"); gio("PAG: 1200x600", "1200x600||tang_ap|mieng"); gio("SMFD 500×300", "500x300|||van"); gio("$GV400x200", "400x200|||ong"); gio("$H600x300", "600x300|||ong");
             foreach (string s in new[] { "CỘT 300x300", "KÈO I (750x1250)x250x8x14", "CỬA ĐI 900x2200mm", "TẤM THÉP 200x400x4MM", "130 X 91 = 1183 M2", "DN25" }) gio(s, "");
 
             HoSoThat(k);
@@ -92,7 +108,7 @@ namespace TKPCCC.TinhToan
             Action<string, List<string>, int> xong = delegate(string ca, List<string> sai, int so) { k.Dung("hồ sơ thật, " + so + " " + ca, sai.Count == 0 && so > 0, string.Join("; ", sai.ToArray())); };
 
             List<string> loi = new List<string>();
-            foreach (object[] c in ds("layer")) { GoiY g = n.Lop((string)c[0], 256, ""); if (g.Loai != (string)c[1] || (g.Loai == "ong_gio" ? g.Ma != "" && (string)c[2] == "" : g.Ma != co((string)c[2]))) loi.Add(c[0] + " ra " + Viet(g)); }
+            foreach (object[] c in ds("layer")) { GoiY g = n.Lop((string)c[0], 256, ""); if (g.Chac == GoiY.NGUONG && co((string)c[2]) == "") g.Ma = ""; /* mã tạm lấy */ if (g.Loai != (string)c[1] || (g.Loai == "ong_gio" ? g.Ma != "" && (string)c[2] == "" : g.Ma != co((string)c[2]))) loi.Add(c[0] + " ra " + Viet(g)); }
             xong("tên layer", loi, ds("layer").Count()); loi = new List<string>();
             foreach (object[] c in ds("chu_thiet_bi")) { string ma = (string)c[1]; if (n.LuatTen((string)c[0]) != ma) loi.Add(c[0] + " ra " + n.LuatTen((string)c[0])); GoiY g = n.TenThietBi((string)c[0]); if (co(ma) != "" && g.Ma != ma) loi.Add(c[0] + " ra " + Viet(g)); }
             xong("tên thiết bị", loi, ds("chu_thiet_bi").Count()); loi = new List<string>();

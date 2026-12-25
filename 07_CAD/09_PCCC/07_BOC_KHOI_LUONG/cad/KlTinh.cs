@@ -105,7 +105,8 @@ namespace TKPCCC.KhoiLuong
                 if (theoKhoa.TryGetValue(khoa, out r)) return r;
                 r = new Dong { Muc = muc, Ma = ma, QuyCach = quyCach, Ten = v != null ? v.Ten : ma, Dvt = v == null ? "" : LaM2(ma) ? "m2" : v.Dvt, HaoHut = HaoHut(d, v) };
                 r.HaoHutMay = r.HaoHut;
-                if (v == null) canhBao.Add("Mã " + ma + " không có trong danh mục vật tư: dòng này chưa có tên, đơn vị.");
+                if (ChuaRo.La(ma)) { r.Ten = ChuaRo.Ten(ma, quyCach); r.Dvt = "m"; }
+                else if (v == null) canhBao.Add("Mã " + ma + " không có trong danh mục vật tư: dòng này chưa có tên, đơn vị.");
                 theoKhoa[khoa] = r; dong.Add(r); themKhu[r] = new Dictionary<string, double>();
                 return r;
             }

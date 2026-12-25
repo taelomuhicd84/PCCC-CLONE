@@ -2,6 +2,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
+using TKPCCC.TinhToan;
 
 namespace TKPCCC.KhoiLuong
 {
@@ -56,6 +58,90 @@ namespace TKPCCC.KhoiLuong
                 foreach (ChuKl c in thang) if (c.Y > y1 && c.Y - y1 <= 10 * h) y1 = c.Y;
                 for (int i = thang.Count - 1; i >= 0; i--) if (thang[i].Y < y0 && y0 - thang[i].Y <= 10 * h) y0 = thang[i].Y;
                 foreach (DiemKl k in kyHieu) if (k.X >= x0 && k.X <= x1 && k.Y >= y0 - 1.5 * h && k.Y <= y1 + 1.5 * h) kq.Add(k.Handle);
+            }
+            foreach (Hang a in hang) if (!kq.Contains(a.K.Handle) && DuoiTieuDe(a, theoY, nd)) kq.Add(a.K.Handle);
+            return kq;
+        }
+
+        static readonly Regex RE_TIEU_DE = new Regex(@"^\W*(BANG\s+)?(K[YI]\s*HIEU|CHU\s*THICH|CHU\s*GIAI|GHI\s*CHU|LEGENDS?|SYMBOLS?)\b");
+        static bool LaTieuDe(ChuKl c) { return RE_TIEU_DE.IsMatch(ChuVn.BoDau(c.Chu).ToUpperInvariant()); }
+        /// Bảng ký hiệu mà phần lớn hàng vẽ bằng nét rời nên không đủ ba block: chữ bên phải ký hiệu nằm trong một cột thẳng mép có từ ba tên thiết bị khác nhau, và ngay trên cột là tiêu đề KÝ HIỆU, GHI CHÚ, CHÚ THÍCH.
+        static bool DuoiTieuDe(Hang a, List<ChuKl> theoY, NhanDangKl nd)
+        {
+            double h = Cao(a.C); int i = theoY.IndexOf(a.C);
+            List<ChuKl> cot = new List<ChuKl> { a.C };
+            for (int j = i - 1; j >= 0 && cot[cot.Count - 1].Y - theoY[j].Y <= 10 * h; j--) if (Math.Abs(Trai(theoY[j]) - a.Trai) <= h) cot.Add(theoY[j]);
+            double tren = a.C.Y; bool co = false;
+            for (int j = i + 1; j < theoY.Count && theoY[j].Y - tren <= 10 * h && !co; j++)
+            {
+                if (Math.Abs(Trai(theoY[j]) - a.Trai) <= 30 * h && LaTieuDe(theoY[j])) co = true;
+                else if (Math.Abs(Trai(theoY[j]) - a.Trai) <= h) { cot.Add(theoY[j]); tren = theoY[j].Y; }
+            }
+            if (!co) return false;
+            List<string> ten = cot.Select(c => c.Chu.Trim().ToUpperInvariant()).Distinct().Where(s => nd.LuatTen(s) != "").ToList();
+            return ten.Count >= 3 && ten.Select(s => nd.LuatTen(s)).Distinct().Count() >= 2;
+        }
+
+        /// Khung bảng kẻ (bảng tính, bảng thống kê) vẽ nhờ layer ống: hai cạnh đứng cùng tầm, từ ba nét ngang dài hết bảng, từ hai vách giữa nối hai nét ngang, trong ô có chữ không phải cỡ ống.
+        /// Mạng ống ô lưới cũng có dạng đó nhưng chữ quanh nó là cỡ ống, hoặc có ký hiệu nằm trên nét: không đụng tới.
+        public static HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd)
+        {
+            const double S = 0.01; // m
+            HashSet<string> kq = new HashSet<string>();
+            foreach (IGrouping<string, NetKl> lop in net.Where(n => n.P.Length == 4).GroupBy(n => n.Lop))
+            {
+                List<NetKl> dung = lop.Where(n => Math.Abs(n.P[0] - n.P[2]) <= S && Math.Abs(n.P[1] - n.P[3]) > S).ToList();
+                foreach (List<NetKl> ngang in lop.Where(n => Math.Abs(n.P[1] - n.P[3]) <= S).GroupBy(n => Math.Round(Math.Min(n.P[0], n.P[2]), 2) + "|" + Math.Round(Math.Max(n.P[0], n.P[2]), 2)).Where(g => g.Count() >= 3).Select(g => g.ToList()))
+                {
+                    double x0 = Math.Min(ngang[0].P[0], ngang[0].P[2]), x1 = Math.Max(ngang[0].P[0], ngang[0].P[2]);
+                    foreach (NetKl t in dung.Where(n => Math.Abs(n.P[0] - x0) <= S))
+                    {
+                        double y0 = Math.Min(t.P[1], t.P[3]), y1 = Math.Max(t.P[1], t.P[3]);
+                        List<NetKl> hang = ngang.Where(n => n.P[1] >= y0 - S && n.P[1] <= y1 + S).ToList();
+                        List<NetKl> phai = dung.Where(n => Math.Abs(n.P[0] - x1) <= S && Math.Abs(Math.Min(n.P[1], n.P[3]) - y0) <= S && Math.Abs(Math.Max(n.P[1], n.P[3]) - y1) <= S).ToList();
+                        List<NetKl> giua = dung.Where(n => n.P[0] > x0 + S && n.P[0] < x1 - S && new[] { n.P[1], n.P[3] }.All(y => hang.Any(m => Math.Abs(m.P[1] - y) <= S))).ToList();
+                        if (hang.Count < 3 || phai.Count == 0 || giua.Count < 2) continue;
+                        List<ChuKl> trong = chu.Where(c => c.X > x0 && c.X < x1 && c.Y > y0 && c.Y < y1).ToList();
+                        int co = trong.Count(c => nd.Dn(c.Chu) > 0);
+                        List<NetKl> khung = hang.Concat(phai).Concat(giua).Concat(new[] { t }).ToList();
+                        if (trong.Count - co < giua.Count + 1 || co > trong.Count - co || TrenOng(kyHieu, khung).Count > 0) continue;
+                        foreach (NetKl n in khung) kq.Add(n.Handle);
+                    }
+                }
+            }
+            return kq;
+        }
+
+        /// Handle các ký hiệu có tâm nằm trên nét ống (không quá nửa cỡ ký hiệu, tối đa 0,3 m).
+        public static HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong)
+        {
+            List<double[]> doan = ong.SelectMany(n => Doan(n)).ToList();
+            return new HashSet<string>(kh.Where(k => TrenDoan(k, doan)).Select(k => k.Handle));
+        }
+        static bool TrenDoan(DiemKl k, List<double[]> doan) { double r = Math.Min(0.3, Math.Max(k.W, k.H) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }
+
+        /// Layer tên không nói gì mà nét của nó gánh các ống nhánh: từ tám đầu ống (ong: nét đã biết là ống) chạm vào nét của layer, và nét được chạm chiếm từ 70 % chiều dài layer. Tường, trục thì ống chỉ chạm vài nét lẻ trong cả layer.
+        /// Trả tên layer → số đầu ống. net: nét của các layer chưa biết.
+        public static Dictionary<string, int> OngChinh(List<NetKl> net, List<NetKl> ong)
+        {
+            const double CHAM = 0.02; // m
+            List<double[]> dau = ong.Where(n => n.P.Length >= 4).SelectMany(n => new[] { new[] { n.P[0], n.P[1] }, new[] { n.P[n.P.Length - 2], n.P[n.P.Length - 1] } }).OrderBy(p => p[0]).ToList();
+            double[] x = dau.Select(p => p[0]).ToArray();
+            Dictionary<string, int> kq = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            foreach (IGrouping<string, NetKl> lop in net.GroupBy(n => n.Lop, StringComparer.OrdinalIgnoreCase))
+            {
+                HashSet<int> cham = new HashSet<int>(); double dai = 0;
+                foreach (NetKl n in lop)
+                {
+                    bool co = false;
+                    foreach (double[] d in Doan(n))
+                    {
+                        int i = Array.BinarySearch(x, Math.Min(d[0], d[2]) - CHAM); if (i < 0) i = ~i; else while (i > 0 && x[i - 1] == x[i]) i--;
+                        for (; i < x.Length && x[i] <= Math.Max(d[0], d[2]) + CHAM; i++) if (Cach(x[i], dau[i][1], d) <= CHAM) { cham.Add(i); co = true; }
+                    }
+                    if (co) dai += n.Dai;
+                }
+                if (cham.Count >= 8 && dai >= 0.7 * lop.Sum(n => n.Dai)) kq[lop.Key] = cham.Count;
             }
             return kq;
         }
@@ -157,7 +243,7 @@ namespace TKPCCC.KhoiLuong
                 if (ds.Count < TU_SO_DAU) continue;
                 double co = Giua(ds.Select(k => Math.Max(k.W, k.H)));
                 if (co < CO_DAU_MIN || co > CO_DAU_MAX) continue;
-                if (ds.Count(k => { double r = Math.Min(0.3, Math.Max(k.W, k.H) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }) < TY_LE_TREN_ONG * ds.Count) continue;
+                if (ds.Count(k => TrenDoan(k, doan)) < TY_LE_TREN_ONG * ds.Count) continue;
                 if (Giua(ds.Take(300).Select(k => ds.Min(a => a == k ? double.MaxValue : Math.Sqrt((a.X - k.X) * (a.X - k.X) + (a.Y - k.Y) * (a.Y - k.Y))))) > CACH_DAU_MAX) continue;
                 if (ds.Count(k => chu.Any(c => Math.Abs(c.X - k.X) <= k.W / 2 && Math.Abs(c.Y - k.Y) <= k.H / 2)) > 0.3 * ds.Count) continue;
                 foreach (DiemKl k in ds) if (daCo.Add(Tam(k))) kq.Add(k.Handle);

@@ -16,6 +16,7 @@ MAU_SO_DO*.*
 07_CAD/TKPCCC.bundle/Contents/block_alias.json
 07_CAD/TKPCCC.bundle/Contents/*.pdb
 07_CAD/TKPCCC.bundle/Contents/vat_tu.json
+07_CAD/TKPCCC.bundle/Contents/khoi_luong.json
 *.bak
 *.dwl
 *.dwl2

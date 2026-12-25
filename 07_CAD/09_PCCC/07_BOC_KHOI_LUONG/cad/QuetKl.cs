@@ -46,7 +46,7 @@ namespace TKPCCC
             return r;
         }
 
-        class NetGom { public NetKl N; public Mon M; public LopLa L; public NguonMa Nguon; public bool Ngoai; public string Cha = ""; public bool Dan { get { return Cha != "" && (M.Ma == "" || Nguon == NguonMa.MayDoan); } } } // Cha: block ngoài cùng chứa nét. Dan: nét của hình dán, không cộng (KL_BoTrongBlock). Ngoai: nét nằm thẳng trong Model, bộ quét thủy lực đọc được
+        class NetGom { public NetKl N; public Mon M; public LopLa L; public NguonMa Nguon; public bool Ngoai, Kin; public string Cha = ""; public bool Dan { get { return Cha != "" && (M.Ma == "" || Nguon == NguonMa.MayDoan); } } } // Cha: block ngoài cùng chứa nét. Dan: nét của hình dán, không cộng (KL_BoTrongBlock). Ngoai: nét nằm thẳng trong Model, bộ quét thủy lực đọc được
         class KhoiGom { public DiemKl D; public Mon M, Kem, Cho; public BlockLa B; public double[] Chen; }       // M null = chưa biết mã; Kem: món thứ hai của ký hiệu đôi; Cho: món chờ KL_DauPhun xét; Chen: điểm chèn, m
         class GioGom { public DiemKl D; public KhoiGio K; public string Nut = ""; public double[] Truc; }        // Nut: hệ|đoạn của phép 13; Truc: hai đầu tim ống, m
         class CoGom { public int R, C; public string Ei = ""; public double X, Y; }
@@ -55,7 +55,7 @@ namespace TKPCCC
         partial class GomKl
         {
             public BoiCanh Bc; public BoDuLieu D; public NhanDangKl Nd; public double M; // M: hệ số ra mét
-            public readonly List<NetGom> Net = new List<NetGom>();
+            public readonly List<NetGom> Net = new List<NetGom>(), NetLa = new List<NetGom>(); // NetLa: nét nằm thẳng trong Model, tên layer không nói gì; KL_OngChinh xét
             public readonly List<KhoiGom> Khoi = new List<KhoiGom>(), La = new List<KhoiGom>(); // La: ký hiệu tròn chưa biết mã, có thể là đầu phun
             public readonly List<NetKl> Ong = new List<NetKl>();          // nét ống đã chốt DN, cho KlDay.ThemOng
             public readonly HashSet<GoiY> ChuaHuong = new HashSet<GoiY>(); // từ điển ghi SPR_DAU_?: là đầu phun, chưa rõ hướng
@@ -131,8 +131,9 @@ namespace TKPCCC
                 string ma = mo.Ma;
                 if (ma == "" && nguon == NguonMa.GanTay && !D.GanLop.TryGetValue(l.Khoa, out ma)) ma = D.GanLop[l.Lop]; // gán vào mã không phải tuyến (ống gió)
                 if (ma != "") l.Ma = ma == BoDuLieu.BO_QUA ? "" : ma;
-                if (mo.Ma == "" && (l.DaGan || l.GoiY.Loai != "ong" && l.GoiY.Loai != "day" && l.GoiY.Loai != "ong_gio")) return;
-                Net.Add(new NetGom { M = mo, L = l, Nguon = nguon, Ngoai = e.ObjectId == Bc.Goc, Cha = e.ObjectId == Bc.Goc ? "" : TenBlock((BlockReference)Bc.Tr.GetObject(Bc.Goc, OpenMode.ForRead), Bc.Tr),
+                bool la = mo.Ma == "" && l.GoiY.Loai != "ong" && l.GoiY.Loai != "day" && l.GoiY.Loai != "ong_gio";
+                if (mo.Ma == "" && l.DaGan || la && (l.GoiY.Loai != "" || e.ObjectId != Bc.Goc)) return;
+                (la ? NetLa : Net).Add(new NetGom { Kin = ((Curve)e).Closed, M = mo, L = l, Nguon = nguon, Ngoai = e.ObjectId == Bc.Goc, Cha = e.ObjectId == Bc.Goc ? "" : TenBlock((BlockReference)Bc.Tr.GetObject(Bc.Goc, OpenMode.ForRead), Bc.Tr),
                     N = new NetKl { Ma = mo.Ma, Handle = Khoa(e), Khu = mo.Khu, Lop = l.Lop, Dai = mo.Sl, P = Dinh((Curve)e, tf) } });
             }
 
@@ -301,19 +302,20 @@ namespace TKPCCC
                 }
                 List<string> cb = g.CanhBao;
                 if (hong.Count > 0) cb.Add("AutoCAD không đọc được " + hong.Count + " đối tượng, phần khối lượng của chúng chưa đủ (" + KL_Ke(hong) + "): chạy AUDIT rồi bóc lại.");
-                if (tc.MayDoan) KL_DauPhun(g, tc);
-                if (tc.BoBangKyHieu) KL_BoKyHieu(g);
+                if (tc.MayDoan) { KL_OngChinh(g); KL_DauPhun(g, tc); }
+                if (tc.BoBangKyHieu) { KL_BoKyHieu(g); KL_BoLeLoi(g, db); }
                 g.DienCo();
 
                 foreach (KhoiGom k in g.Khoi) { if (k.M != null) p.Mon.Add(k.M); if (k.Kem != null) p.Mon.Add(k.Kem); }
                 foreach (Mon x in KlOngGio.RaMon(g.Gio.Select(x => x.K), d, cb)) { x.X /= m; x.Y /= m; p.Mon.Add(x); }
                 KL_BoTrongBlock(g);
                 if (tc.BoBangKyHieu) KL_BoLap(g, tc);
+                KL_BoNetNgan(g);
                 KL_TheoDn(db, tr, g, p.Mon, tc);
                 KL_BaoBo(g, tc);
 
                 p.Lop = g.Lop.Values.Where(l => l.SoNet > 0 && (l.DaGan || l.GoiY.Loai != "bo")).OrderByDescending(l => l.DaGan || l.Ma != "").ThenByDescending(l => l.GoiY.Loai == "ong" || l.GoiY.Loai == "day" || l.GoiY.Loai == "ong_gio").ThenByDescending(l => l.Met).ToList();
-                p.Block = g.Block.Values.Where(b => b.So > 0).OrderByDescending(b => b.Ma != "").ThenByDescending(b => b.GoiY.Chac).ThenByDescending(b => b.So).ToList();
+                p.Block = g.Block.Values.Where(b => b.So > 0 && (b.DaGan || b.Ma != "" || b.GoiY.Loai != "bo")).OrderByDescending(b => b.Ma != "").ThenByDescending(b => b.GoiY.Chac).ThenByDescending(b => b.So).ToList();
                 klNet = g.Net.Where(n => n.M.Ma != "").Select(n => n.N).ToList(); klTb = g.Khoi.Where(k => k.M != null).Select(k => k.D).ToList();
                 klOng = g.Ong;
                 p.CanhBao.AddRange(cb);
@@ -339,7 +341,12 @@ namespace TKPCCC
             nhan = KlLoaiTru.DauTrenOng(g.La.Where(k => !ten.Contains(k.D.Ten)).Select(k => new DiemKl { Ten = k.D.Ten, Handle = k.D.Handle, X = k.Chen[0], Y = k.Chen[1], W = k.D.W, H = k.D.H }).ToList(), ong, g.Chu);
             la.AddRange(g.La.Where(k => nhan.Contains(k.D.Handle))); ten.UnionWith(la.Select(k => k.D.Ten));
 
-            HashSet<KhoiGom> giu = new HashSet<KhoiGom>(la);
+            // cùng tên với đầu phun trong từ điển mà hình khác: từng cái phải nằm trên ống, không nhận theo cả nhóm
+            List<KhoiGom> ngo = la.Where(k => k.B.GoiY.Ma != "" && k.B.GoiY.Chac < GoiY.NGUONG).ToList();
+            HashSet<string> tren = KlLoaiTru.TrenOng(ngo.Select(k => k.D).Concat(ngo.Select(k => new DiemKl { Handle = k.D.Handle, X = k.Chen[0], Y = k.Chen[1], W = k.D.W, H = k.D.H })).ToList(), ong);
+            HashSet<KhoiGom> ngoaiOng = new HashSet<KhoiGom>(ngo.Where(k => !tren.Contains(k.D.Handle)));
+            la.RemoveAll(ngoaiOng.Contains);
+            HashSet<KhoiGom> giu = new HashSet<KhoiGom>(la.Concat(ngoaiOng));
             foreach (KhoiGom k in g.La.Where(k => ten.Contains(k.D.Ten) && !giu.Contains(k))) { k.B.So -= (int)k.Cho.Sl; g.Bc.Kq.Trung++; g.Khoi.Remove(k); }
             List<KhoiGom> chuaRo = g.Khoi.Where(k => k.M != null && g.ChuaHuong.Contains(k.B.GoiY)).ToList();
             foreach (KhoiGom k in la)
@@ -384,6 +391,17 @@ namespace TKPCCC
 
         static bool KL_LaOng(NetGom n, TuyChonKl tc) { return n.M.Ma.StartsWith("ONG_DN", StringComparison.Ordinal) || n.M.Ma == "" && tc.MayDoan && n.L.GoiY.Loai == "ong"; }
 
+        /// Ống chính vẽ trên layer tên không nói gì ("fire"): nhận theo các ống nhánh đấu vào (KlLoaiTru.OngChinh). Cỡ vẫn đọc ở chữ cạnh ống, không có thì thành dòng chưa rõ cỡ.
+        static void KL_OngChinh(GomKl g)
+        {
+            Dictionary<string, int> lop = KlLoaiTru.OngChinh(g.NetLa.Select(n => n.N).ToList(), g.Net.Where(n => n.M.Ma.StartsWith("ONG_DN", StringComparison.Ordinal) && !n.Dan).Select(n => n.N).ToList());
+            foreach (NetGom n in g.NetLa.Where(n => lop.ContainsKey(n.L.Lop)))
+            {
+                n.L.GoiY = new GoiY { Loai = "ong", Chac = 0.7, LyDo = lop[n.L.Lop] + " đầu ống đấu vào nét của layer này" };
+                g.Net.Add(n);
+            }
+        }
+
         /// Nét ống trùng khít, mảnh ống chép ra chỗ khác (KlLoaiTru.NetLap).
         static void KL_BoLap(GomKl g, TuyChonKl tc)
         {
@@ -417,6 +435,70 @@ namespace TKPCCC
             foreach (NetGom n in nm) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
             g.Net.RemoveAll(n => mau.Contains(n.N.Handle));
             if (nm.Count > 0) g.CanhBao.Add("Đã bỏ " + nm.Count + " nét mẫu layer dài " + So(nm.Sum(n => n.M.Sl)) + " m (" + KL_Ke(nm.Select(n => n.L.Lop)) + ").");
+
+            HashSet<string> khung = KlLoaiTru.KhungBang(g.Net.Where(n => !n.L.DaGan).Select(n => n.N).ToList(), g.Khoi.Concat(g.La).Select(k => k.D).ToList(), g.Chu, g.Nd);
+            List<NetGom> nk = g.Net.Where(n => khung.Contains(n.N.Handle)).ToList();
+            foreach (NetGom n in nk) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
+            g.Net.RemoveAll(nk.Contains);
+            if (nk.Count > 0) g.CanhBao.Add("Đã bỏ " + nk.Count + " nét khung bảng kẻ dài " + So(nk.Sum(n => n.M.Sl)) + " m vẽ trên layer ống, dây (" + KL_Ke(nk.Select(n => n.L.Lop)) + "). Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
+        }
+
+        const double QUANH_KH = 50; // m, quy ước nhận dạng: thiết bị thật luôn nằm trong một mặt bằng
+        /// Ký hiệu rơi ở chỗ trống: trong Model quanh nó QUANH_KH không có đối tượng nào khác. Cả bản vẽ chỉ có những ký hiệu như vậy thì giữ.
+        static void KL_BoLeLoi(GomKl g, Database db)
+        {
+            List<KhoiGom> co = g.Khoi.Where(k => k.M != null).ToList();
+            List<KhoiGom> le = co.Where(k => k.D.Handle == k.M.Handle && !co.Any(b => b != k && Math.Abs(b.D.X - k.D.X) <= QUANH_KH && Math.Abs(b.D.Y - k.D.Y) <= QUANH_KH)).ToList();
+            if (le.Count == co.Count) return;
+            foreach (ObjectId id in (BlockTableRecord)g.Bc.Tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+            {
+                if (le.Count == 0) return;
+                Entity e = g.Bc.Tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if (e == null) continue;
+                string h = e.Handle.ToString();
+                try
+                {
+                    Extents3d x = e.GeometricExtents;
+                    le.RemoveAll(k => k.M.Handle != h && x.MinPoint.X * g.M <= k.D.X + QUANH_KH && x.MaxPoint.X * g.M >= k.D.X - QUANH_KH && x.MinPoint.Y * g.M <= k.D.Y + QUANH_KH && x.MaxPoint.Y * g.M >= k.D.Y - QUANH_KH
+                        && (!(e is Curve) || CachNgang((Curve)e, k.D.X / g.M, k.D.Y / g.M) * g.M <= QUANH_KH)); // nét kéo dài hàng trăm km có khung trùm cả bản vẽ: đo tới chính nét
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng, đường vô hạn: không có khung
+            }
+            if (le.Count == 0) return;
+            foreach (KhoiGom k in le) k.B.So -= (int)k.M.Sl;
+            g.Khoi.RemoveAll(le.Contains);
+            g.CanhBao.Add("Đã bỏ " + le.Sum(k => k.M.Sl) + " ký hiệu nằm lẻ ở chỗ trống, quanh nó " + QUANH_KH + " m không có nét, chữ nào (" + string.Join(", ", le.Select(k => k.M.Ma + " block " + k.B.Ten + " tại " + So(k.M.X) + "; " + So(k.M.Y)).Take(8).ToArray()) + "). Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
+        }
+
+        static double CachNgang(Curve c, double x, double y)
+        {
+            try { Point3d p = c.GetClosestPointTo(new Point3d(x, y, 0), Vector3d.ZAxis, false); return Math.Sqrt((p.X - x) * (p.X - x) + (p.Y - y) * (p.Y - y)); }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { return 0; } // không đo được: coi như ở gần, giữ ký hiệu
+        }
+
+        const double NET_NGAN = 2; // m, quy ước nhận dạng, đo ở hồ sơ thật: ký hiệu vẽ tay trung bình 0,27 m mỗi nét, dây thật 14,8 m
+        /// Layer chỉ ghi "báo cháy" (mã dây là tạm lấy, chắc đúng bằng ngưỡng) hay chứa cả ký hiệu vẽ tay: nhóm layer|màu|kiểu nét toàn nét ngắn thì không phải dây. Tên đã ghi rõ dây, tín hiệu thì tin tên.
+        static void KL_BoNetNgan(GomKl g)
+        {
+            List<string> ke = new List<string>(); double met = 0;
+            foreach (IGrouping<LopLa, NetGom> x in g.Net.Where(n => n.Nguon == NguonMa.MayDoan && n.L.GoiY.Loai == "day" && n.L.GoiY.Ma == "DAY_BC_10" && n.L.GoiY.Chac == GoiY.NGUONG && !RE_GHI_DAY.IsMatch(ChuVn.BoDau(n.L.Lop).ToUpperInvariant().Replace('_', ' '))).GroupBy(n => n.L).ToList())
+            {
+                double tong = x.Sum(n => n.M.Sl);
+                if (tong >= NET_NGAN * x.Count()) continue;
+                x.Key.Ma = ""; met += tong; ke.Add(x.Key.Lop + " màu " + x.Key.Mau + ": " + So(tong) + " m, trung bình " + So(tong / x.Count()) + " m mỗi nét");
+                HashSet<NetGom> bo = new HashSet<NetGom>(x); g.Net.RemoveAll(bo.Contains);
+            }
+            if (ke.Count > 0) g.CanhBao.Add("Chưa cộng " + So(met) + " m nét ngắn trên layer chỉ ghi báo cháy, giống ký hiệu vẽ tay hơn là dây (" + string.Join("; ", ke.Take(8).ToArray()) + "). Là dây thì gán layer ở thẻ Layer.");
+        }
+
+        static readonly Regex RE_GHI_DAY = new Regex(@"\bDAY\b|TIN ?HIEU"), RE_CAP_DIEN = new Regex(@"\bCAP\b|CABLE|TRAY|\bMANG\b|TRUNKING|POWER"), RE_BAO_CHAY = new Regex(@"BAO ?CHAY|TIN ?HIEU|\bBC\b|\bFA\b|FIRE|\bF-");
+        /// Nét biết là ống, dây mà không ra cỡ, loại: một dòng cho mỗi layer (ChuaRo). null = ống gió, cáp điện, máng cáp: chỉ báo số mét.
+        static Mon KL_MonChuaRo(NetGom n, double met, TuyChonKl tc)
+        {
+            string ten = ChuVn.BoDau(n.L.Lop).ToUpperInvariant().Replace('_', ' '); bool ong = n.L.GoiY.Loai == "ong";
+            if (!tc.MayDoan || !ong && (n.L.GoiY.Loai != "day" || RE_CAP_DIEN.IsMatch(ten) && !RE_BAO_CHAY.IsMatch(ten))) return null;
+            return new Mon { Ma = ong ? ChuaRo.ONG : ChuaRo.DAY, Muc = ong ? "ONG" : "BAO_CHAY", QuyCach = n.L.Lop, Sl = met, X = n.M.X, Y = n.M.Y, Khu = n.M.Khu, Handle = n.M.Handle, Cach = CachKl.Do, Ngo = true,
+                Nguon = "layer " + n.L.Lop + (n.L.GoiY.LyDo == "" ? "" : ", " + n.L.GoiY.LyDo) + ": gán " + (ong ? "cỡ" : "loại") + " ở thẻ Layer" };
         }
 
         /// Nét trong block mà mã do máy đoán: thường là sơ đồ, bản mẫu, trang in dán vào (một bản vẽ thật ra thừa 10 km ống vì vậy) nên không cộng; người dùng gán layer thì cộng.
@@ -477,6 +559,7 @@ namespace TKPCCC
 
             HashSet<string> ong = new HashSet<string>();
             Dictionary<string, double> lech = new Dictionary<string, double>(), chuaGan = new Dictionary<string, double>(), theoChu = new Dictionary<string, double>();
+            Action<NetGom, double> chuaRo = (n, met) => { Mon x = KL_MonChuaRo(n, met, tc); if (x == null) Cong(chuaGan, n.L.Lop, met); else mon.Add(x); };
             foreach (NetGom n in g.Net)
             {
                 Dictionary<int, double> co;
@@ -484,7 +567,7 @@ namespace TKPCCC
                 if (n.Ngoai && laOng(n) && dn.TryGetValue(n.M.Handle, out co)) tong = co.Values.Sum(); else co = null;
                 if (tong <= 0)
                 {
-                    if (n.M.Ma == "") Cong(chuaGan, n.L.Lop, n.M.Sl); else mon.Add(n.M);
+                    if (n.M.Ma == "") chuaRo(n, n.M.Sl); else mon.Add(n.M);
                     if (n.M.Ma != "" && laOng(n)) g.Ong.Add(n.N);
                     continue;
                 }
@@ -501,7 +584,7 @@ namespace TKPCCC
                 if (lon != "") g.Ong.Add(new NetKl { Ma = lon, Handle = n.N.Handle, Khu = n.N.Khu, Lop = n.N.Lop, P = n.N.P, Dai = n.N.Dai });
                 foreach (KeyValuePair<string, double> c in chia)
                 {
-                    if (c.Key == "") { Cong(chuaGan, n.L.Lop, c.Value); continue; }
+                    if (c.Key == "") { chuaRo(n, c.Value); continue; }
                     ong.Add(n.M.Handle);
                     bool layer = c.Key == n.M.Ma;
                     if (n.M.Ma == "") Cong(theoChu, n.L.Khoa + "\t" + c.Key, c.Value);
@@ -530,7 +613,9 @@ namespace TKPCCC
             List<string> cb = g.CanhBao;
             if (kq.LopBo.Count > 0) cb.Add("Đã bỏ " + kq.LopBo.Values.Sum() + " đối tượng trên " + kq.LopBo.Count + " layer đang tắt hoặc đóng băng (" + KL_Ke(kq.LopBo.OrderByDescending(x => x.Value).Select(x => x.Key)) + ").");
             if (kq.Xref.Count > 0) cb.Add(kq.Xref.Count + " xref không đọc vào trong (" + KL_Ke(kq.Xref) + "): thiết bị, ống nằm trong xref thì BIND rồi bóc lại.");
-            if (kq.Kin.Count > 0) cb.Add("Đang cộng " + So(kq.Kin.Values.Sum()) + " m nét kín trên layer ống, dây (coi là mạch vòng): " + string.Join("; ", kq.Kin.OrderByDescending(x => x.Value).Take(8).Select(x => x.Key + " " + So(x.Value) + " m").ToArray()) + ". Là khung, ký hiệu vẽ nhờ layer ống thì chuyển layer rồi bóc lại.");
+            Dictionary<string, double> kin = new Dictionary<string, double>(); // chỉ nét kín còn được cộng: khung bảng, ký hiệu vẽ tay đã bỏ ở trên
+            foreach (NetGom n in g.Net.Where(n => n.Kin && kq.Kin.ContainsKey(n.L.Lop))) Cong(kin, n.L.Lop, n.M.Sl);
+            if (kin.Count > 0) cb.Add("Đang cộng " + So(kin.Values.Sum()) + " m nét kín trên layer ống, dây (coi là mạch vòng): " + string.Join("; ", kin.OrderByDescending(x => x.Value).Take(8).Select(x => x.Key + " " + So(x.Value) + " m").ToArray()) + ". Là khung, ký hiệu vẽ nhờ layer ống thì chuyển layer rồi bóc lại.");
             if (kq.SuyBien > 0) cb.Add("Đã bỏ " + kq.SuyBien + " nét dài 0 trên layer ống, dây.");
             if (kq.BoHinh > 0) cb.Add("Đã bỏ " + kq.BoHinh + " vòng tròn, spline, mũi chỉ, nét kín trong block trên layer ống, dây.");
             List<NetGom> trong = g.Net.Where(n => n.Cha != "").ToList();

@@ -6,6 +6,9 @@ using System.Linq;
 
 namespace TKPCCC.KhoiLuong
 {
+    /// Ngo: cỡ hoặc hệ do máy đoán. Nguon: câu cho cột Cách lấy, "" = theo block.
+    public class KhoiGioDo : KhoiGio { public bool Ngo; public string Nguon = ""; }
+
     /// Cỡ của KhoiGio: côn 1 = vào, 2 = ra; tê 1 = vào, 2 = nhánh, 3 = ra thẳng (0 = như phía vào);
     /// thập 1 = vào, 2 và 3 = hai nhánh, 4 = ra thẳng (0 = như phía vào); chạc 1 = phía chung, 2 và 3 = hai nhánh. Cỡ 3 bỏ trống = như cỡ 2.
     /// VaiTro: "HK_VAN|MFD", "HK_CO|Vat 90" (tên block mẫu | trạng thái), hoặc thẳng một mã vật tư ("LOUVER", "VAN_XA_AP").
@@ -74,8 +77,9 @@ namespace TKPCCC.KhoiLuong
                 bool coThieu = k.ThieuCo || (k.Kieu != KieuGio.Quat && k.Kieu != KieuGio.NoiMem && k.W1 <= 0) || (haiCo && k.W2 <= 0) || ((k.Kieu == KieuGio.Ong || k.Kieu == KieuGio.Con) && !(k.Dai > 0));
                 if (ngoHe) khongHe.Add(k);
                 if (coThieu) thieu.Add(k);
+                KhoiGioDo o = k as KhoiGioDo;
                 kq.Add(new Mon { Ma = ma, QuyCach = QuyCach(k), Sl = k.Kieu == KieuGio.Ong ? k.Dai : 1, M2 = M2(k), X = k.X, Y = k.Y, Khu = k.Khu, Handle = k.Handle,
-                    Cach = k.Kieu == KieuGio.Ong ? CachKl.OngGio : CachKl.Dem, Nguon = k.VaiTro != "" ? "block ống gió " + k.VaiTro : "block ống gió", Ngo = coThieu || ngoHe });
+                    Cach = k.Kieu == KieuGio.Ong ? CachKl.OngGio : CachKl.Dem, Nguon = o != null && o.Nguon != "" ? o.Nguon : k.VaiTro != "" ? "block ống gió " + k.VaiTro : "block ống gió", Ngo = coThieu || ngoHe || o != null && o.Ngo });
             }
             if (thieu.Count > 0)
             {

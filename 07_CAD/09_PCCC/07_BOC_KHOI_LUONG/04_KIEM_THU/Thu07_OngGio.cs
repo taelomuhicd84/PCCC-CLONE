@@ -76,7 +76,9 @@ namespace TKPCCC.TinhToan
             k.Dung("thiếu cao: giữ mét, không bịa m², cờ ngờ, có câu báo", m.QuyCach == "400x?" && m.Sl == 3 && m.M2 == 0 && m.Ngo && cb.Count == 1 && cb[0].Contains("1A"), m.QuyCach + " " + m.M2);
             cb.Clear(); KhoiGio la = K(KieuGio.Van, 400, 200, 0, 0); la.VaiTro = "HK_VAN";
             k.Dung("van không rõ loại: không đếm nhưng có câu báo", KlOngGio.RaMon(new[] { la }, d, cb).Count == 0 && cb.Count == 1 && cb[0].Contains("HK_VAN"));
-            cb.Clear(); o.He = "";
+            cb.Clear(); m = KlOngGio.RaMon(new[] { new KhoiGioDo { Kieu = KieuGio.Ong, W1 = 600, H1 = 300, Dai = 2, He = "bu", Ngo = true, Nguon = "ống hai nét, layer DUCT" } }, d, cb)[0];
+            k.Dung("ống hai nét: cờ ngờ, ghi nguồn, không cảnh báo", m.Ma == "ONG_GIO_BK" && m.QuyCach == "600x300" && m.Ngo && m.Nguon == "ống hai nét, layer DUCT" && cb.Count == 0, m.Nguon);
+            o.He = "";
             k.Dung("không rõ hệ: tạm hút khói, cờ ngờ", KlOngGio.RaMon(new[] { o }, d, cb)[0].Ngo && cb.Count == 1);
         }
     }

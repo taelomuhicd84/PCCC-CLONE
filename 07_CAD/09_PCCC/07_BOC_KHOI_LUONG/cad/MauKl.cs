@@ -431,7 +431,7 @@ namespace TKPCCC
             if (viec == "Nhanhet")
             {
                 int n = 0;
-                foreach (BlockLa b in KL_PhienCo().Block.Where(x => !x.DaGan && x.GoiY.Ma != "" && x.GoiY.Chac >= GoiY.NGUONG).ToList()) { KL_Nem(KL_GanBlock(b, b.GoiY.Ma)); n++; }
+                foreach (BlockLa b in KL_PhienCo().Block.Where(x => !x.DaGan && x.GoiY.Chac >= GoiY.NGUONG && KL_DuLieu().Tim(x.GoiY.Ma) != null).ToList()) { KL_Nem(KL_GanBlock(b, b.GoiY.Ma)); n++; }
                 ed.WriteMessage("\n[TKPCCC] PCCC_KL_BLOCK nhan=" + n);
                 return;
             }

@@ -14,7 +14,7 @@ namespace TKPCCC.KhoiLuong
     public class NhanDangKl
     {
         class LuatLop { public string Loai, Ma, GhiChu; public bool Tam; public Regex Re; } // Tam: tên chỉ nói hệ, mã là tạm lấy
-        class TuBlock { public string[] Ma; public bool Chac; public int So; public HashSet<string> Chu; }
+        class TuBlock { public string[] Ma; public string GhiChu; public bool Chac; public int So; public HashSet<string> Chu; }
 
         readonly BoDuLieu d;
         readonly List<LuatLop> lop = new List<LuatLop>();
@@ -50,7 +50,7 @@ namespace TKPCCC.KhoiLuong
             {
                 Dictionary<string, object> o = p.Value as Dictionary<string, object>; object x;
                 if (o == null || Chu(o, "ma") == "") continue;
-                tuDien[p.Key.Normalize(NormalizationForm.FormC)] = new TuBlock { Ma = Chu(o, "ma").Split('|'), Chac = o.TryGetValue("chac", out x) && x is bool && (bool)x,
+                tuDien[p.Key.Normalize(NormalizationForm.FormC)] = new TuBlock { Ma = Chu(o, "ma").Split('|'), GhiChu = Chu(o, "ghi_chu"), Chac = o.TryGetValue("chac", out x) && x is bool && (bool)x,
                     So = o.TryGetValue("so", out x) ? Convert.ToInt32(x, CultureInfo.InvariantCulture) : 0, Chu = new HashSet<string>(Ds(o, "chu").Select(c => Tron(Convert.ToString(c)))) };
             }
         }
@@ -91,13 +91,16 @@ namespace TKPCCC.KhoiLuong
 
             string noiNet = "kiểu nét " + net + " là " + TenMa(maNet);
             if (g.Ma == maNet || g.Loai == "ong" || g.Loai == "ong_gio") return g;
+            bool ghiRo = Regex.IsMatch(tenNet, "TIN HIEU|NGUON");
+            if (g.Loai == "day" && g.Chac == GoiY.NGUONG && !ghiRo) // "CAP FR": kiểu nét chỉ nói chống cháy, dây gì thì tên layer nói
+                return d.Tim(g.Ma + "_FR") != null ? Goi(g.Ma + "_FR", GoiY.NGUONG, "day", g.LyDo + "; kiểu nét " + net + " nên lấy loại chống cháy") : g;
             if (g.Loai == "day" && g.Ma != "" && g.Chac != GoiY.NGUONG) // đúng bằng ngưỡng là mã tạm (LuatLop.Tam): kiểu nét nói rõ hơn
             {
                 if (g.Chac >= 1) { g.LyDo += "; " + noiNet + ", nên xem lại"; return g; }
                 return Goi(maNet, 0.7, "day", noiNet + ", tên layer lại là " + TenMa(g.Ma));
             }
             // tên kiểu nét chỉ ghi chung "FR" thì có thể là cáp nguồn, cáp điều khiển: chỉ gợi ý
-            return Goi(maNet, g.Loai != "thiet_bi" && Regex.IsMatch(tenNet, "TIN HIEU|NGUON") ? 0.9 : 0.7, "day", noiNet);
+            return Goi(maNet, g.Loai != "thiet_bi" && ghiRo ? 0.9 : 0.7, "day", noiNet);
         }
 
         GoiY LopTheoLuat(string ten, bool boMau)
@@ -146,17 +149,17 @@ namespace TKPCCC.KhoiLuong
         const int HINH_DAN = 1000;             // ký hiệu nhiều nét nhất đo ở hồ sơ thật là 990 đối tượng, mặt bằng dán thành block từ 1.200
 
         /// chu = chữ nằm trong block, soDoiTuong = số đối tượng trong định nghĩa. Thứ tự: chữ trong ký hiệu và trạng thái > từ điển > luật tên.
-        /// Từ điển: "A|B" = một trong hai, "A+B" = ký hiệu gồm cả hai, "-" = không phải thiết bị (Loai "bo").
+        /// Từ điển: "A|B" = một trong hai, "A+B" = ký hiệu gồm cả hai, "-" = không đếm (Loai "bo"; ghi_chu nói vì sao). Cùng tên mà ruột khác hẳn thì thêm khoá "tên|số đối tượng".
         public GoiY Block(string tenBlock, string trangThai, IList<string> chu, int soDoiTuong)
         {
             string ten = BoTienTo(tenBlock), tt = Tron(trangThai);
             if (soDoiTuong == 0) return Goi("", 1, "bo", "block rỗng");
-            TuBlock td; tuDien.TryGetValue(ten, out td);
+            TuBlock td; if (!tuDien.TryGetValue(ten + "|" + soDoiTuong, out td)) tuDien.TryGetValue(ten, out td);
             List<string> ch = (chu ?? new string[0]).Select(Tron).Where(c => c.Any(char.IsLetter) && !tinhTrang.Contains(c)).Distinct().ToList();
 
             if (td != null && td.Ma[0] == BoDuLieu.BO_QUA)
             {
-                if (Math.Abs(soDoiTuong - td.So) <= 1 && ch.All(td.Chu.Contains)) return Goi("", 1, "bo", "từ điển block: không phải thiết bị PCCC");
+                if (Math.Abs(soDoiTuong - td.So) <= 1 && ch.All(td.Chu.Contains)) return Goi("", 1, "bo", "từ điển block: " + (td.GhiChu != "" ? td.GhiChu : "không phải thiết bị PCCC"));
                 td = null; // trùng tên nhưng là block khác
             }
             string rieng = "", noi = "", m;
@@ -191,6 +194,8 @@ namespace TKPCCC.KhoiLuong
                 }
                 if (td.Ma.Length > 1) return Goi(td.Ma[0], 0.5, "thiet_bi", tuDienGhi + ", không đọc được chữ trong ký hiệu để chọn");
                 string[] doi = td.Ma[0].Split('+');
+                if (doi[0] != DAU_PHUN && d.Tim(doi[0]) == null) return Goi("", 0.5, "thiet_bi", tuDienGhi + ", danh mục chưa có mã này");
+                if (Math.Abs(soDoiTuong - td.So) > 1 && td.Chac && theoTen.Ma == doi[0]) return Goi(doi[0], 0.85, "thiet_bi", tuDienGhi + ", hợp với tên block");
                 if (Math.Abs(soDoiTuong - td.So) > 1) return Goi(doi[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng block này có " + soDoiTuong + " đối tượng, từ điển " + td.So);
                 string la = ch.FirstOrDefault(c => !td.Chu.Contains(c));
                 if (la != null) return Goi(doi[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng trong ký hiệu có chữ lạ " + la);
@@ -230,6 +235,7 @@ namespace TKPCCC.KhoiLuong
         {
             string ma = tho;
             if (tho == "") return Goi("", 0, "", "");
+            if (tho == BoDuLieu.BO_QUA) return Goi("", 0.9, "bo", "tên \"" + chu + "\": ký hiệu ngắt ống, mũi tên luồng gió, không phải thiết bị");
             if (tho == "BINH_BOT+BINH_CO2") return BinhDoi("tên \"" + chu + "\"", 0.7);
             if (tho == DAU_PHUN) return Goi(tho, 0.7, "thiet_bi", "chữ \"" + chu + "\": " + TenMa(tho));
             if (tho.EndsWith("_DN?", StringComparison.Ordinal)) ma = tho.Replace("?", Dn(chu).ToString(CultureInfo.InvariantCulture));
