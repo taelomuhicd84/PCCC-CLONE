@@ -1,0 +1,210 @@
+# 14 — Tăng áp – bù khí (QCVN 06 phụ lục D)
+
+File này là nội dung nút **?** của hạng mục 14 trong bảng "Tính toán PCCC", nguồn công thức + căn cứ của mã `14_TANG_AP_BU_KHI/cad/*.cs` và nguồn ca thử
+`04_KIEM_THU_TINH/Thu14_TangAp.cs` (mục 7). Trị số: `03_DU_LIEU_TINH/tang_ap.json` (mỗi khoá có `nguon` file:dòng và `nguyen_van`).
+`[Cx]` = căn cứ mục 9. EN = EN 12101-6:2005, **chỉ để tham khảo**: QCVN 06 cho mức áp dư, vận tốc và trường hợp tính, không cho công thức rò khe.
+
+---
+
+## 1. Dùng khi nào
+- Buồng thang bộ N2, giếng thang máy ở nhà có buồng thang không nhiễm khói, các khoang đệm và sảnh thang máy kể ở D.10 `[C2]`.
+- Bù khí cho hành lang, gian phòng có hút khói: chỉ đi kèm hệ hút khói tương ứng `[C1]`.
+- Ra: lưu lượng theo hai cách, lưu lượng và cột áp quạt, cỡ trục, miệng, van xả áp, lực mở cửa, sơ đồ nguyên lý, thuyết minh.
+
+## 2. Cách dùng trong AutoCAD
+1. Mỗi hệ là một quạt: buồng thang N2, giếng thang máy, khoang đệm, bù khí. Quét mặt bằng hoặc bấm Thêm hệ; mỗi hệ có ô nhập và bảng cửa riêng, sửa hệ này không đụng hệ kia.
+2. Bảng cửa: mỗi dòng một kiểu cửa. Cột **Tầng** nhận "5", "2-14", "B1, 1-3", "tầng trệt"; cột **Số cửa mỗi tầng** nhân với số tầng của dòng. Cột **Số cửa mở** trống cả bảng thì máy chọn (mục 4);
+   gõ một dòng thì dòng trống tính là đóng.
+3. Chọn cách A hay B ở ô Cách tính. Bảng kết quả luôn in cả hai số.
+4. Quét lại cùng bản vẽ: số đã gõ, dòng thêm tay còn nguyên; bản vẽ đổi khác số đã gõ thì có báo ở "Lưu ý". Bản vẽ khác thì bắt đầu lại.
+5. Hệ bù khí lấy lưu lượng hút từ hệ đang mở ở phép tính 13; không có thì gõ.
+
+## 3. Số liệu vào
+Bảng cửa:
+
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
+|---|---|---|---|---|---|---|
+| `TA_CUA_TEN` | Tên cửa | — | — | bản vẽ, gõ | — | — |
+| `TA_CUA_LOAI` | Cửa vào; Cửa ra ngoài trời; Cửa thang máy | — | — | bản vẽ, gõ | Cửa vào | `[C3]` |
+| `TA_CUA_TANG` | Tầng có cửa này; trống = một tầng không tên | — | — | bản vẽ, gõ | — | — |
+| `TA_CUA_RONG` | Rộng lỗ cửa | W | m | bản vẽ | — | — |
+| `TA_CUA_CAO` | Cao lỗ cửa | — | m | bản vẽ, gõ | — | — |
+| `TA_CUA_CANH` | Số cánh, 1 hoặc 2 | — | — | bản vẽ | 1 | `[C4]` |
+| `TA_CUA_CANHLON` | Rộng cánh lớn của cửa hai cánh; trống = nửa bề rộng | — | m | gõ | — | `[C4]` |
+| `TA_CUA_CHIEU` | Cánh mở Vào hay Ra khỏi vùng tăng áp; trống = lấy khe lớn hơn | — | — | bản vẽ | — | EN Bảng A.3 |
+| `TA_CUA_SL` | Số cửa ở mỗi tầng của dòng; 0 = không tính | — | cái | bản vẽ | 1 | — |
+| `TA_CUA_SLMO` | Số cửa đang mở của cả dòng (khoang đệm: ở một tầng); trống cả bảng = máy chọn | n | cái | gõ | — | `[C3]` |
+| `TA_CUA_SAU` | Khe nối tiếp phía sau cửa, vd cửa khoang đệm | A2 | m² | gõ | — | EN A.3 |
+
+Ô của hệ (mỗi loại hệ chỉ hiện ô của nó):
+
+| Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
+|---|---|---|---|---|---|---|
+| `TA_TEN` | Tên hệ | — | — | bản vẽ, gõ | TA-01 | — |
+| `TA_KIEU` | Loại khoang đệm theo D.10 | — | — | chọn | N3 | `[C2]` `[C3]` `[C5]` |
+| `TA_TANG` | Số tầng trục phục vụ | n | tầng | bảng cửa, gõ | theo bảng cửa | — |
+| `TA_HT` | Cao một tầng | h | m | bản vẽ, gõ | 3,6 | quy ước |
+| `TA_TCHAY` | Tầng cháy (buồng thang) | — | — | gõ | máy chọn | `[C3]` b |
+| `TA_TCHINH` | Tầng dừng chính của thang máy | — | — | gõ | 1 | `[C3]` a, `[C4]` c |
+| `TA_NTC` | Số tầng cấp cùng lúc (khoang đệm, bù khí) | — | tầng | gõ | 1 | `[C2]` d, h |
+| `TA_RONGTN` | Rộng lối thoát cần qua một cửa | — | m | gõ | — | `[C4]` b |
+| `TA_CACH` | Cách tính A hay B | — | — | chọn | A | mục 4 |
+| `TA_DP` | Áp dư khi cửa đóng | ΔP | Pa | gõ | 30 | `[C3]` `[C4]` a; 30 là số của bảng tính mẫu |
+| `TA_V` | Vận tốc qua cửa mở của cách A | v | m/s | gõ | 1,3 ; giếng thang máy 2 | bảng tính mẫu |
+| `TA_DUPHONG` | Dự phòng | — | % | gõ | 0 | quy ước |
+| `TA_RO` | Rò qua thành ống | — | % | gõ | 15 | EN 15.2.12 |
+| `TA_Q` | Lưu lượng quạt gõ đè | Q | m³/h | gõ | — | — |
+| `TA_KHE_VAO` | Khe cửa một cánh mở vào, cửa 2 x 0,8 m | Ae0 | m² | gõ | 0,01 | EN Bảng A.3 |
+| `TA_KHE_RA` | Khe cửa một cánh mở ra, cửa 2 x 0,8 m | Ae0 | m² | gõ | 0,02 | EN Bảng A.3 |
+| `TA_KHE_DOI` | Khe cửa hai cánh, cửa 2 x 1,6 m | Ae0 | m² | gõ | 0,03 | EN Bảng A.3 |
+| `TA_KHE_TM` | Khe cửa thang máy | Ae0 | m² | catalogue, gõ | 0,06 | EN Bảng A.3 |
+| `TA_AVAN` | Diện tích thông thoáng van xả áp chọn | Av | m² | catalogue | — | `[C4]` a, d |
+| `TA_FDC` | Lực tay co thuỷ lực | Fdc | N | catalogue | — | EN A.26 |
+| `TA_DTAY` | Tay nắm cách mép cánh | d | m | gõ | 0,06 | quy ước |
+| `TA_TNGOAI` | Nhiệt độ ngoài | tn | °C | gõ | — | vật lý |
+| `TA_TTRONG` | Nhiệt độ trong trục thang | tt | °C | gõ | — | vật lý |
+| `TA_LH` | Lưu lượng khói hút | Lk | m³/h | phép tính 13, gõ | bắt buộc | `[C1]` `[C6]` |
+| `TA_TK` | Nhiệt độ khói | tk | °C | phép tính 13, gõ | 300 | `[C7]` |
+| `TA_TKK` | Nhiệt độ không khí ngoài | ta | °C | gõ | 20 | quy ước |
+| `TA_TILE` | Tỉ lệ bù theo khối lượng | — | % | gõ | 100 | quy ước |
+| `TA_BUKIEU` | Bù cưỡng bức hay tự nhiên | — | — | chọn | cưỡng bức | `[C6]` |
+| `TA_ALO` | Diện tích thông khí lỗ chọn, chỉ kể phần nằm dưới lớp khói | A | m² | gõ | — | `[C6]` a |
+| `TA_NGUOI` | Người thoát nạn qua lỗ bù | — | — | chọn | Có | `[C6]` a |
+| `TA_YK` | Cao mép dưới lớp khói | Y | m | phép tính 13, gõ | — | `[C6]` a |
+| `TA_YLO` | Cao mép trên lỗ, miệng bù | — | m | gõ | — | `[C2]` i, `[C6]` a |
+| `TA_YHUT` | Cao mép dưới miệng hút khói | — | m | gõ | — | `[C5]` f |
+| `TA_QUAT` | Quạt trên mái hay dưới cùng | — | — | chọn | Trên mái | `[C5]` a |
+| `TA_VO` | Vận tốc lớn nhất trong ống | V | m/s | gõ | 12 | bảng tính mẫu |
+| `TA_CAO` | Cạnh ngắn lớn nhất của trục | — | mm | gõ | 600 | quy ước |
+| `TA_CO` | Cỡ trục đứng, dạng 600x600 | — | mm | gõ | máy chọn | — |
+| `TA_CAONH` | Cao ống nhánh lớn nhất | — | mm | gõ | 300 ; giếng thang máy 600 | quy ước |
+| `TA_NMT` | Số miệng mỗi tầng; giếng thang máy: số miệng cấp vào giếng | — | cái | gõ | 1 | quy ước |
+| `TA_VM` | Vận tốc lớn nhất qua miệng | V | m/s | gõ | 6 | bảng tính mẫu |
+| `TA_MIENG` | Cỡ miệng cấp | — | mm | gõ | máy chọn | — |
+| `TA_LNH` | Dài ống nhánh | L | m | gõ | 1 | tạm tính |
+| `TA_LX` | Dài ống ngoài trục đứng | L | m | gõ | 5 | tạm tính |
+| `TA_NCO` | Số co 90° ở phần đó | — | cái | gõ | 2 | tạm tính |
+| `TA_DPM` | Tổn thất miệng cấp + OBD | ΔP | Pa | catalogue | 30 | tạm tính |
+| `TA_NVAN` | Số van ngăn cháy trên tuyến | — | cái | gõ | 1 ; thang 0 | `[C5]` d, e |
+| `TA_DPV` | Tổn thất một van | ΔP | Pa | catalogue | 30 | tạm tính |
+| `TA_DPL` | Tổn thất louver lấy gió | ΔP | Pa | catalogue | 30 | tạm tính |
+| `TA_H` | Cột áp quạt chọn | H | Pa | gõ | gợi ý | — |
+| `TA_KCLAY` | Cửa lấy gió cách cửa xả khói | — | m | gõ | — | `[C5]` c |
+| `TA_CRE` | Hệ số rẽ nhánh từ trục | Co | — | gõ | 1 | quy ước |
+| `TA_NHAM` | Độ nhám thành ống | ε | mm | gõ | 0,09 | như phép tính 13 |
+| `TA_ETA` | Hiệu suất chung của quạt | η | — | gõ | 0,5 | quy ước |
+
+## 4. Công thức từng bước
+### Bước 1 — Khe hở cửa đóng
+`Ae = Ae0·(chu vi khe / chu vi chuẩn)`, m², làm tròn 3 số lẻ (khe nối tiếp 4 số lẻ; khe nhỏ hơn 0,0005 giữ nguyên). Chu vi khe = 2·(rộng + cao), cửa hai cánh cộng thêm khe giữa; chuẩn 5,6 m (một cánh 2 x 0,8 m), 9,2 m (hai cánh 2 x 1,6 m). Cửa thang máy giữ nguyên Ae0.
+Song song: `Ae = ΣAi`. Nối tiếp: `Ae = (1/A1² + 1/A2²)^(−1/2)`. Công thức EN A.1, A.3; cách nhân chu vi theo bảng tính mẫu I.4.
+**Khe cửa mở vào và mở ra:** EN Bảng A.3 cho mở vào vùng tăng áp 0,01, mở ra 0,02; bảng tính mẫu gán ngược lại. Plugin mặc định theo EN, sửa được.
+
+### Bước 2 — Lưu lượng cách A (bảng tính của hồ sơ mẫu người dùng gửi)
+- Buồng thang, giếng thang máy: `Q = Σ n_mở·v·S + Σ n_đóng·1,5·Ae·0,83·√ΔP` (m³/s).
+- Khoang đệm, sảnh: `Q = Σ nᵢ·0,827·Aeᵢ·√ΔP`, mọi cửa đóng. Cấp nhiều tầng cùng lúc: nhân số tầng với tầng cần nhiều nhất, vì trục chia đều.
+- Cửa mở do máy chọn khi cột Số cửa mở trống: buồng thang = mọi cửa vào ở tầng cháy + cửa ra ngoài trời; giếng thang máy = cửa ở tầng dừng chính. Không gõ tầng cháy thì lấy tầng có tổng diện tích cửa vào lớn nhất.
+
+### Bước 3 — Lưu lượng cách B (theo chữ D.11 `[C3]`)
+- Buồng thang: `Q = 0,83·(S_mở + ΣAe cửa đóng)·√20`, tính hai trường hợp (cửa tầng cháy mở; cửa ra ngoài trời mở), lấy số lớn hơn.
+- Giếng thang máy: cùng công thức, cửa tầng dừng chính mở.
+- Khoang đệm: `Q = 0,83·ΣAe·√ΔP` khi cửa đóng; chỗ D.11 đòi thì lấy số lớn hơn với bước 4.
+- "Cửa mở mà vẫn giữ 20 Pa" là một cách hiểu D.11 b; QCVN không nói vận tốc qua cửa mở của buồng thang.
+
+### Bước 4 — 1,3 m/s qua cửa mở của khoang đệm
+`Q = 1,3·S_mở + 0,83·ΣAe còn lại·√20`. Cửa mở: gõ, hoặc cửa rộng nhất (không kể cửa thang máy). D.11 đòi ở lối vào buồng thang N2, N3, cầu thang loại 2, sảnh thông tầng từ hầm, trước sảnh thang máy gara ngầm.
+Hệ thuộc diện này thì **cả hai cách** đều bị nâng lên không nhỏ hơn số của bước 4. Bảng tính mẫu không có bước này.
+
+### Bước 5 — Cửa hai cánh
+Cánh lớn rộng không nhỏ hơn lối thoát cần thì S tính một cánh, ngược lại tính cả hai cánh `[C4]` b. Chưa gõ lối thoát cần thì tính cả hai cánh (dư, an toàn).
+
+### Bước 6 — Lưu lượng quạt
+`Q quạt = Q·(1 + dự phòng + rò ống)·3.600`, m³/h, làm tròn lên. Gõ đè thì dùng số gõ và kiểm lại.
+
+### Bước 7 — Van xả áp, áp dư, lực mở cửa
+- Van: `Av = (Q quạt − 0,83·ΣAe·√50)/(0,83·√50)` khi mọi cửa đóng. Dùng cả Q quạt vì ống có thể không rò tới mức dự tính. Đã gõ van thì tính lại `P = [Q/(0,83·(ΣAe + Av))]²`.
+- Áp dư còn lại khi cửa mở (thang): `P = [Q/(0,83·ΣA)]²` ở trường hợp xấu nhất của cách B; Q đã trừ phần rò ống.
+- Lực mở cửa: `F = Fdc + ΔP·D·W/[2·(W − d)]` ở 50 Pa, suy từ EN A.26; chỉ xét cửa mở vào vùng tăng áp.
+
+### Bước 8 — Chênh áp do nhiệt độ (chỉ khi gõ cả hai nhiệt độ)
+`Δp = (ρn − ρt)·g` trên một mét cao, `ρ = 353/(273 + t)`. Áp dư tính toán đặt ở giữa chiều cao trục (quy ước): trong ấm hơn ngoài thì tầng trên áp lớn hơn, tầng dưới nhỏ hơn.
+
+### Bước 9 — Bù khí
+`Gk = Lk·ρk`, `La = tỉ lệ·Gk/ρa` (đổi qua khối lượng vì khói nóng nhẹ hơn). Bù tự nhiên: `A ≥ La/(3.600·6)` khi người thoát nạn qua lỗ `[C6]` a.
+Tỉ lệ 100 % là quy ước. TCVN 5687 G.7.1 khuyến nghị 85 tới 95 % cho không gian thể tích lớn (theo `khao_sat/C2_khoi_thong_gio.md`, chưa có nguyên văn trong `01_TRI_THUC/`).
+
+### Bước 10 — Trục, miệng, quạt
+- Trục một cỡ từ đầu tới cuối: `rộng ≥ Q/(3.600·V·cao)`, bước 50 mm. Buồng thang chia đều lưu lượng cho mọi tầng; khoang đệm, bù khí dồn cho tầng cháy, lấy tầng xa quạt nhất; giếng thang máy cấp một chỗ ở đầu gần quạt.
+- `H = 1,1·Σ(ma sát + phụ kiện + miệng + van + louver) + 50 Pa` (bù khí không cộng 50 Pa). Ma sát, co, côn quạt gọi thẳng phép tính 13 (`CotApHk.Cong`, `CotApHk.ChonCo`, `BangCoHk`).
+- Rẽ từ trục vào nhánh: bảng ASHRAE đang có chỉ cho dòng **nhập** (hút), không có dòng **chia** (cấp), nên để ô `TA_CRE`, mặc định mất trọn áp động của trục.
+
+## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
+| Kiểm | Điều kiện đạt | Khi không đạt | Căn cứ |
+|---|---|---|---|
+| Áp dư tính toán khi cửa đóng | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | `[C3]` `[C4]` a |
+| Áp dư khi cửa mở (thang) | P ≥ 20 Pa | CẢNH BÁO: cách A giữ vận tốc, không giữ áp | `[C3]` a, b |
+| Vận tốc qua cửa mở (khoang đệm) | v ≥ 1,3 m/s | KHÔNG ĐẠT | `[C3]` |
+| Áp dư khi mọi cửa đóng | P ≤ 50 Pa | KHÔNG ĐẠT; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | `[C4]` a |
+| Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm: máy chưa tính độ âm của hành lang | `[C4]` d |
+| Lực mở cửa | F ≤ 100 N | CẢNH BÁO | `[C1]` định tính; 100 N theo EN |
+| Áp dư các tầng khi xét nhiệt độ | 20 tới 50 Pa | CẢNH BÁO | `[C4]` a |
+| Cửa ra ngoài trời (buồng thang) | có trong bảng cửa | CẢNH BÁO: chưa tính trường hợp 2 | `[C3]` b |
+| Vận tốc qua lỗ bù tự nhiên | v ≤ 6 m/s, chỉ lỗ có người thoát qua | KHÔNG ĐẠT; chưa chọn lỗ, người không thoát qua ⇒ THÔNG TIN | `[C6]` a |
+| Mép trên lỗ bù | dưới lớp khói | miệng thổi: KHÔNG ĐẠT; lỗ tự nhiên: CẢNH BÁO, chỉ kể phần dưới; chưa gõ ⇒ nhắc | `[C2]` i, `[C6]` a |
+| Miệng bù cách miệng hút khói | ≥ 1,5 m theo phương đứng | KHÔNG ĐẠT; chưa gõ ⇒ nhắc | `[C5]` f |
+| Cửa lấy gió cách cửa xả khói | ≥ 5 m | KHÔNG ĐẠT; chưa gõ ⇒ nhắc | `[C5]` c |
+| Lưu lượng, cột áp quạt gõ đè | không nhỏ hơn số tính | KHÔNG ĐẠT | — |
+| Vận tốc trong trục, qua miệng | không quá ô nhập | CẢNH BÁO | quy ước |
+| EI của ống, của van | chỉ nêu yêu cầu | THÔNG TIN, kỹ sư kiểm | `[C5]` b, d, e |
+
+## 6. Cách đọc kết quả
+- **TỔNG HỢP CÁC HỆ**: mỗi hệ một dòng, có cả cách A và cách B. Hai số lệch nhau nhiều ở buồng thang là bình thường: cách A giữ 1,3 m/s qua cửa, cách B giữ 20 Pa nên khí qua cửa khoảng 3,7 m/s.
+- **CỘT ÁP**: dòng tô vàng là số tạm tính (dài ống, tổn thất thiết bị), thay bằng số thật.
+- **Sơ đồ nguyên lý**: trục, cỡ ống, miệng và lưu lượng từng tầng, van trên nhánh, van xả áp. Khoang đệm, bù khí: van chỉ mở ở tầng cháy.
+- Vận tốc trục vượt: tăng cỡ trục hoặc chia hai hệ. Áp dư tầng lệch do nhiệt độ: chia vùng cấp theo chiều cao.
+
+## 7. Ví dụ tính tay (dùng làm ca thử)
+Bốn đáp số của bảng tính mẫu, ΔP = 30 Pa, khe cửa mở vào 0,02, mở ra 0,01:
+- Buồng thang, 14 cửa 0,9 x 2,2 m, 2 mở: `2·1,3·1,98 + 12·1,5·0,022·0,83·√30 = 5,148 + 1,800 = 6,948 m³/s`.
+- Giếng thang máy, 27 cửa 1 x 2 m, 1 mở, 2 m/s: `2·2 + 26·1,5·0,06·0,83·√30 = 4 + 10,64 = 14,64 m³/s`.
+- Phòng đệm, 14 cửa + 27 cửa thang máy: `0,827·√30·(14·0,02 + 27·0,06) = 8,606 m³/s`.
+- Phòng đệm hầm, 2 cửa vào + 2 cửa ra: `0,827·√30·(2·0,02 + 2·0,01) = 0,272 m³/s`; theo 1,3 m/s cần `1,3·1,6 + 0,83·0,05·√20 = 2,266 m³/s` nên Q dùng là 2,266.
+
+Buồng thang N2, 14 tầng, cửa 0,9 x 2,2 m mở ra (khe 0,022), một cửa ra ngoài 1,2 x 2,2 m (khe 0,024), khe theo EN:
+- Cách A: `1,3·(1,98 + 2,64) + 1,5·0,83·√30·13·0,022 = 7,956 m³/s` ⇒ quạt `7,956·1,15·3.600 = 32.939 m³/h`.
+- Cách B: trường hợp 1 `0,83·√20·(1,98 + 13·0,022 + 0,024) = 8,500`; trường hợp 2 `0,83·√20·(2,64 + 14·0,022) = 10,943 m³/s`.
+- Van xả áp: `(9,150 − 0,83·0,332·√50)/(0,83·√50) = 1,227 m²`.
+
+Bù khí: hút 20.000 m³/h ở 300 °C, ngoài 20 °C: `Gk = 20.000·353/573 = 12.321 kg/h`; `La = 12.321/1,20478 = 10.227 m³/h`; lỗ tự nhiên `10.227/21.600 ⇒ 0,474 m²`.
+
+## 8. Giới hạn, giả thiết
+- Chỉ kể rò qua cửa. Tường, cửa sổ, trần, hộp kỹ thuật chưa kể; dự phòng để ở ô Dự phòng.
+- Chưa kể gió ngoài nhà (hệ số khí động CHƯA CÓ NGUYÊN VĂN) và hút khói chạy đồng thời; D.11 (cửa khoang đệm mở) và D.12 d (50 Pa trên cửa thoát nạn đóng) đều đòi xét hút khói, kỹ sư tự kiểm. Ví dụ thang dư 35 Pa, hành lang âm 20 Pa thì cửa chịu 55 Pa, vượt 50.
+- Hai cửa cùng mở nối tiếp trên đường vào thang (thang có khoang đệm): lấy một lỗ cửa thang, lớn hơn lỗ nối tiếp nên thiên an toàn.
+- D.11 chỉ nêu 1,3 m/s cho sảnh thang máy của **gara ngầm**; plugin áp cho mọi sảnh thang máy tầng hầm (D.10 m) để an toàn.
+- Cửa giếng thang máy ở tầng dừng chính tính cả diện tích lỗ, chưa trừ phần cabin che.
+- Khí trong giếng thang máy coi như đi thông suốt; giếng cao có thể phải cấp nhiều chỗ, không được xuống quá tầng dừng chính nếu D.10 áp cho sảnh hầm.
+- Vận tốc ống, miệng: chưa có nguyên văn quy chuẩn. EN 12101-6:2005 cần xác nhận còn hiệu lực hay đã bị thay.
+
+## 9. Căn cứ (trích nguyên văn)
+Nguồn: `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` (số sau dấu hai chấm là dòng).
+
+- `[C1]` D.1.6 — "Hệ thống cấp không khí bù (cấp không khí từ ngoài vào bù lại khối tích khói đã bị hút ra) chỉ được dùng phối hợp với hệ thống hút xả khói. Không được phép áp dụng riêng hệ thống cấp không khí bù mà không có hệ thống hút xả khói tương ứng. Trong mọi trường hợp, chênh lệch áp suất trên các cửa lối ra thoát nạn phải bảo đảm người bình thường có thể dễ dàng mở được cửa." — :35
+- `[C2]` D.10 — "Khi có cháy, hệ thống cấp không khí chống khói phải cấp không khí từ ngoài vào các khu vực sau:" các điểm a tới n — :167 tới :205, đủ nguyên văn ở `tang_ap.json`, mục `dieu`.
+- `[C3]` D.11 — "Lưu lượng không khí cấp vào của hệ thống cấp không khí chống khói phải được tính toán bảo đảm áp suất dư từ 20 Pa đến 50 Pa trong các khu vực sau:" "a) Trong các giếng thang máy – khi tất cả các cửa giếng thang máy đều đóng, trừ cửa tại tầng dừng chính của thang máy;"
+  "b) Trong các buồng thang bộ loại N2 – lấy giá trị lưu lượng lớn hơn trong các trường hợp sau: − Trên tầng có cháy: Khi các cửa từ hành lang và sảnh vào đường thoát nạn dẫn vào buồng thang bộ đều mở, hoặc các cửa từ các gian phòng trực tiếp vào buồng thang bộ đều mở; − Cửa từ trong nhà đi ra ngoài trời mở, còn tất cả các cửa khác dẫn từ hành lang và sảnh trên tất cả các tầng đều đóng;"
+  "c) Trong các khoang đệm ngăn cháy tại tầng có cháy (khi các cửa đều đóng)."
+  "Lưu lượng không khí cấp vào các khoang đệm ngăn cháy trên lối vào các buồng thang bộ N2 hoặc N3, vào các cầu thang bộ loại 2, trên các lối vào sảnh thông tầng từ các tầng hầm và nửa hầm, trước sảnh thang máy của các ga ra ngầm, cần được tính toán bảo đảm điều kiện vận tốc dòng khí qua lỗ cửa mở không nhỏ hơn 1,3 m/s, có xét đến hoạt động đồng thời của hệ thống hút xả khói." — :207 tới :219
+- `[C4]` D.12 — "b) Khi có cửa hai cánh thì lấy diện tích của cánh lớn hơn, khi đó diện tích này phải không nhỏ hơn diện tích cần thiết cho việc thoát nạn. Trong trường hợp ngược lại phải lấy diện tích toàn bộ cửa hai cánh;" "c) Buồng thang máy dừng ở tầng dừng chính;"
+  "d) Áp suất dư trên các cửa đóng của lối ra thoát nạn không được vượt quá 50 Pa dưới tác dụng đồng thời của hệ thống hút xả khói và cấp không khí chống khói." Điểm a: 20 tới 50 Pa cho các khu vực liệt kê — :221 tới :229
+- `[C5]` D.13 — "c) Các cửa lấy không khí bên ngoài phải bố trí cách cửa xả khói của hệ thống hút xả khói không nhỏ hơn 5 m;" "f) Khoảng cách tối thiểu giữa cửa thu khói của hệ thống hút xả khói và cửa cấp không khí của hệ thống cấp không khí chống khói nêu trong đoạn i) của D.10 không nhỏ hơn 1,5 m theo phương đứng." Điểm b, d, e: EI của kênh và van — :233 tới :251
+- `[C6]` D.14.5 — "Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:" Điểm a: "đáp ứng yêu cầu vận tốc dòng không khí đi qua các lỗ cửa không vượt quá 6 m/s" — :267 tới :273
+- `[C7]` TCVN 5687:2024 phụ lục H, H.3 — "γ = 6 N/m3, t = 300 °C – khi vật cháy ở dạng sợi và khói được thải từ hành lang" — `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:104`
+- EN 12101-6:2005 (tham khảo): Phụ lục A công thức A.1, A.3, A.16, A.26, Bảng A.3; 15.2.12; trích ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md` dòng 168 tới 171, 195.
+
+## 10. Đối chiếu bảng tính của hồ sơ mẫu
+- Số học của mục I.1 tới I.4 đúng và là ca thử hồi quy của cách A.
+- Phòng đệm (I.2, I.3) không tính cửa mở 1,3 m/s mà D.11 đòi: plugin nâng lưu lượng lên (bước 4).
+- Buồng thang chỉ có một trường hợp 2 cửa mở, không lấy số lớn hơn của hai trường hợp D.11 b: xem cột cách B.
+- Khe cửa mở vào và mở ra gán ngược với EN Bảng A.3.
+- Không có tính cột áp và van xả áp.

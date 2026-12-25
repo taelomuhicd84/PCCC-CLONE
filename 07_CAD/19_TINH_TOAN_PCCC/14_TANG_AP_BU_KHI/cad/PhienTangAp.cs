@@ -1,0 +1,220 @@
+// Phép tính 14 tăng áp – bù khí — phiên làm việc: danh sách hệ, quét lại, lấy lưu lượng hút từ phép tính 13, tính cả phiên, thuyết minh, JSON. File THUẦN. C# 5.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using TKPCCC.TinhToan.HutKhoi;
+
+namespace TKPCCC.TinhToan.TangAp
+{
+    public static class PhienTangAp
+    {
+        public const string DU_LIEU = "tang_ap.json", TRI_THUC = "14_TANG_AP_BU_KHI.md", TEN = "14 · Tăng áp – bù khí";
+        public static readonly string[] MA_LUOI = { "TA_CUA_TEN", "TA_CUA_LOAI", "TA_CUA_TANG", "TA_CUA_RONG", "TA_CUA_CAO", "TA_CUA_CANH", "TA_CUA_CANHLON", "TA_CUA_CHIEU", "TA_CUA_SL", "TA_CUA_SLMO", "TA_CUA_SAU" }; // neo nút ? của các cột lưới cửa
+        public static readonly string[] COT_CUA = { "Cửa", "Loại", "Tầng", "Rộng (m)", "Cao (m)", "Số cánh", "Cánh lớn (m)", "Mở", "Số cửa mỗi tầng", "Số cửa mở", "Khe nối tiếp (m²)" };
+
+        // ----- phiên (một bản vẽ một lúc) -----
+        public static readonly List<HeTa> He = new List<HeTa>();
+        public static string BanVe = "", DauBanVe = "", ThuMucKq;       // DauBanVe: dấu riêng của lần quét, lệnh đặt cả vào Document.UserData
+        public static readonly List<string> LuuY = new List<string>();  // việc plugin tự làm ở lần quét gần nhất
+
+        /// Hệ mới với ô mặc định, CHƯA vào phiên. ten rỗng ⇒ "TA-01", "BK-01"... chưa trùng. khoa: phần quét đặt, hệ thêm tay để "".
+        public static HeTa TaoHe(LoaiHe loai, string ten, string khoa)
+        {
+            if (string.IsNullOrEmpty(ten))
+                for (int i = 1; ten == null || ten.Length == 0 || He.Exists(delegate(HeTa h) { return h.Ten() == ten; }); i++) ten = (loai == LoaiHe.BuKhi ? "BK-" : "TA-") + i.ToString("00");
+            return new HeTa { Loai = loai, Khoa = khoa ?? "", Ts = ThamSoTa.Tao(loai, ten) };
+        }
+        /// Tạo và thêm vào phiên (nút Thêm hệ).
+        public static HeTa ThemHe(LoaiHe loai) { HeTa h = TaoHe(loai, "", ""); He.Add(h); return h; }
+
+        /// Đặt trị một ô, kèm nguồn. Phần quét gọi với NguonSo.BanVe.
+        public static void Dat(HeTa he, string ma, string giaTri, NguonSo nguon) { ThamSo t = Hk.Tim(he.Ts, ma); t.GiaTri = giaTri; t.Nguon = nguon; }
+
+        /// Số liệu đang giữ quét từ bản vẽ khác (số gõ tay chưa quét lần nào thì dùng được cho mọi bản vẽ).
+        public static bool KhacBanVe(string banVe) { return BanVe.Length > 0 && !string.Equals(BanVe, banVe ?? "", StringComparison.OrdinalIgnoreCase); }
+
+        static string TenCua(CuaTa c) { return c.Ten.Trim().Length > 0 ? c.Ten.Trim() : "cửa chưa đặt tên"; }
+        static bool SuaTay(HeTa h)
+        {
+            return h.Khoa.Length == 0 || h.Ts.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; })
+                || h.Cua.Exists(delegate(CuaTa c) { return c.Khoa.Length == 0 ? !c.Trong() : c.Quet != null && string.Join("|", c.O()) != string.Join("|", c.Quet); });
+        }
+
+        /// Kết quả một lần quét CẢ công trình; hệ và cửa phải có Khoa ổn định giữa hai lần quét (Khoa hệ rỗng ⇒ lấy loại + tên).
+        /// Cùng Khoa: ô, cột cửa đã gõ tay thắng số quét, có báo khi bản vẽ đổi. Hệ thêm tay, cửa thêm tay còn nguyên. Hệ, cửa hết trên bản vẽ thì bỏ. Bản vẽ khác ⇒ bỏ hết số cũ, có báo.
+        public static void DatQuet(string banVe, List<HeTa> quet)
+        {
+            LuuY.Clear();
+            if (KhacBanVe(banVe))
+            {
+                if (He.Exists(SuaTay)) LuuY.Add("Đã bỏ số liệu gõ tay của " + Path.GetFileName(BanVe) + ".");
+                He.Clear();
+            }
+            List<HeTa> cu = new List<HeTa>(He), moi = new List<HeTa>();
+            foreach (HeTa h in quet)
+            {
+                if (h.Khoa.Length == 0) h.Khoa = h.Loai + "|" + h.Ten();
+                h.KhoaCua = h.Cua.ConvertAll<string>(delegate(CuaTa c) { return c.Khoa; });
+                foreach (CuaTa c in h.Cua) c.Quet = c.O();
+                HeTa x = cu.Find(delegate(HeTa y) { return y.Khoa == h.Khoa && y.Loai == h.Loai; });
+                if (x != null) { cu.Remove(x); GiuTay(x, h); }
+                moi.Add(h);
+            }
+            foreach (HeTa x in cu)
+                if (x.Khoa.Length == 0) moi.Add(x);
+                else LuuY.Add("Không có trong vùng quét, đã bỏ hệ " + x.Ten() + (SuaTay(x) ? ", kể cả số đã gõ" : "") + ".");
+            He.Clear(); He.AddRange(moi);
+            BanVe = banVe ?? "";
+        }
+
+        static void GiuTay(HeTa cu, HeTa moi)
+        {
+            foreach (ThamSo t in cu.Ts)
+            {
+                ThamSo n = Hk.Tim(moi.Ts, t.Ma);
+                bool tay = t.Nguon == NguonSo.Nhap, may = t.Nguon == NguonSo.BanVe && (n.Nguon == NguonSo.MacDinh || n.Nguon == NguonSo.Thieu); // số lấy từ phép tính 13 còn dùng
+                if (!tay && !may) continue;
+                if (tay && n.Nguon == NguonSo.BanVe && n.GiaTri != t.GiaTri && t.Ma != "TA_TEN") LuuY.Add(cu.Ten() + ": giữ " + t.Ten + " gõ tay " + t.GiaTri + ", bản vẽ cho " + n.GiaTri + ".");
+                n.GiaTri = t.GiaTri; n.Nguon = t.Nguon; n.CanCu = t.CanCu;
+            }
+            foreach (CuaTa c in moi.Cua)
+            {
+                CuaTa x = c.Khoa.Length == 0 ? null : cu.Cua.Find(delegate(CuaTa y) { return y.Khoa == c.Khoa; });
+                if (x == null)
+                {
+                    if (c.Khoa.Length > 0 && cu.KhoaCua.Contains(c.Khoa)) LuuY.Add(cu.Ten() + ", " + TenCua(c) + ": dòng đã xoá được thêm lại; không tính thì gõ số cửa mỗi tầng 0.");
+                    continue;
+                }
+                string[] o = c.O(), tay = x.O();
+                for (int i = 0; i < o.Length; i++)
+                {
+                    if (x.Quet == null || tay[i] == x.Quet[i]) continue;    // ô không sửa tay: theo bản vẽ
+                    if (o[i] != x.Quet[i] && o[i] != tay[i]) LuuY.Add(cu.Ten() + ", " + TenCua(x) + ": giữ " + COT_CUA[i] + " gõ tay \"" + tay[i] + "\", bản vẽ đổi từ \"" + x.Quet[i] + "\" thành \"" + o[i] + "\".");
+                    o[i] = tay[i];
+                }
+                c.DatO(o);
+            }
+            List<string> bo = new List<string>();
+            foreach (CuaTa x in cu.Cua)
+                if (x.Khoa.Length == 0) { if (!x.Trong()) moi.Cua.Add(x); }
+                else if (!moi.Cua.Exists(delegate(CuaTa c) { return c.Khoa == x.Khoa; })) bo.Add(TenCua(x));
+            if (bo.Count > 0) LuuY.Add(cu.Ten() + ": không có trong vùng quét, đã bỏ " + string.Join(", ", bo.ToArray()) + ".");
+        }
+
+        /// Lấy lưu lượng quạt hút của hệ đang mở ở phép tính 13 vào hệ bù khí: TA_LH, TA_TK (từ γ của vùng, giữ đúng khối lượng), TA_YK. "" = được, khác = lý do. Ô người dùng đã gõ thì giữ.
+        public static string LayTuHutKhoi(HeTa he)
+        {
+            if (he.Loai != LoaiHe.BuKhi) return "chỉ hệ bù khí mới lấy lưu lượng hút khói";
+            if (PhienHutKhoi.Vung.Count == 0) return "phép tính 13 chưa có vùng hút khói: gõ lưu lượng khói hút, hoặc tính hút khói trước";
+            if (BanVe.Length > 0 && PhienHutKhoi.KhacBanVe(BanVe)) return "phép tính 13 đang giữ số của bản vẽ khác";
+            KqHk k = PhienHutKhoi.Tinh();
+            if (k.Loi.Count > 0 || double.IsNaN(k.QQuat)) return "phép tính 13 chưa ra lưu lượng: " + string.Join(" ", k.Loi.ToArray());
+            string[] gamma = { "gamma_ran", "gamma_soi", "gamma_long_khi", "gamma_hanh_lang", "gamma_hanh_lang" };  // theo thứ tự Hk.LOAI_VUNG
+            double q = 0, g = 0, y = double.MaxValue;
+            foreach (VungHk v in k.Vung)
+            {
+                q += v.Q; g += v.Q * HangSo.So(PhienHutKhoi.DU_LIEU, gamma[Hk.Chon(v.Ts, "HK_VLOAI")]) / CongThucTa.G;
+                double yv = Hk.So(v.Ts, "HK_VY");
+                if (!v.HanhLang() && !double.IsNaN(yv)) y = Math.Min(y, yv);
+            }
+            string nguon = "phép tính 13, hệ " + PhienHutKhoi.TenHe();
+            Lay(he, "TA_LH", SoVn.VietGon(k.QQuat, 0), nguon);
+            Lay(he, "TA_TK", SoVn.VietGon(353 * q / g - 273, 1), nguon + ", suy từ γ của khói");
+            if (y < double.MaxValue) Lay(he, "TA_YK", SoVn.VietGon(y, 3), nguon);
+            return "";
+        }
+        static void Lay(HeTa he, string ma, string giaTri, string nguon)
+        {
+            ThamSo t = Hk.Tim(he.Ts, ma);
+            if (t.Nguon == NguonSo.Nhap) return;
+            t.GiaTri = giaTri; t.Nguon = NguonSo.BanVe; t.CanCu = nguon;
+        }
+
+        // ----- tính -----
+        /// Tính một hệ; không động tới phiên.
+        public static KqTa TinhHe(HeTa he) { return TinhTa.Tinh(he); }
+
+        /// Tính mọi hệ của phiên: lưới kết quả, bảng trên bản vẽ, sơ đồ và thuyết minh cùng lấy từ đây.
+        public static KqPhienTa Tinh()
+        {
+            KqPhienTa p = new KqPhienTa();
+            if (He.Count == 0) { p.Loi.Add("Chưa có hệ nào: quét mặt bằng hoặc bấm Thêm hệ."); return p; }
+            foreach (HeTa h in He)
+            {
+                KqTa k = TinhTa.Tinh(h);
+                p.He.Add(k);
+                foreach (string l in k.Loi) p.Loi.Add(h.Ten() + ": " + l);
+            }
+            for (int i = 0; i < He.Count; i++)
+                for (int j = 0; j < i; j++) if (He[i].Ten() == He[j].Ten()) p.Loi.Add("Hai hệ cùng tên " + He[i].Ten() + ": đổi tên một hệ.");
+            if (p.Loi.Count > 0) return p;
+            p.Hinh = SoDoTa.Tao(p.He);
+            p.So = Gop(p.He);
+            return p;
+        }
+
+        static SoTinh Gop(List<KqTa> ds)
+        {
+            SoTinh s = new SoTinh { TieuDe = "Thuyết minh tính tăng áp – bù khí", HangMuc = TEN, BanVe = BanVe, CheDo = BanVe.Length > 0 ? "Theo bản vẽ" : "Nhập tay", TenAnh = "SƠ ĐỒ NGUYÊN LÝ" };
+            BangKq t = new BangKq { Ten = "TỔNG HỢP CÁC HỆ", Cot = new string[] { "Hệ", "Loại", "Cách A (m³/s)", "Cách B (m³/s)", "Q quạt (m³/h)", "H quạt (Pa)", "Trục (mm)", "Van xả áp (m²)", "Kết luận" } };
+            s.Bang.Add(t);
+            foreach (KqTa k in ds)
+            {
+                string ten = k.Ten();
+                bool bu = k.He.Loai == LoaiHe.BuKhi;
+                MucDat kl = TinhTa.KetLuan(k);
+                t.Them(kl, ten, ThamSoTa.TEN_LOAI[(int)k.He.Loai], bu ? "—" : SoVn.VietGon(k.QA, 3), bu ? "—" : SoVn.VietGon(k.QB, 3), k.CoQuat ? SoVn.Viet(k.QQuat, 0) : "bù tự nhiên", k.CoQuat ? SoVn.VietGon(k.HChon, 1) : "—",
+                    k.CoQuat ? Hk.VietCo(k.Rong, k.Cao) : "—", bu ? "—" : SoVn.VietGon(k.AVan, 3), SoTinh.ChuMuc(kl));
+                foreach (ThamSo o in k.He.Ts)
+                    if (o.GiaTri.Trim().Length > 0)
+                    {
+                        ThamSo c = new ThamSo { Ma = o.Ma, Nhom = ten + " · " + o.Nhom, Ten = o.Ten, KyHieu = o.KyHieu, GiaTri = o.GiaTri, DonVi = o.DonVi, Nguon = o.Nguon, CanCu = o.CanCu };
+                        s.DsThamSo.Add(c);
+                    }
+                foreach (BuocTinh b in k.So.Buoc) s.ThemBuoc(ten + " · " + b.Nhom, b.Ten, b.CongThuc, b.KyHieu, b.ThaySo, b.KetQua, b.DonVi, b.CanCu);
+                foreach (PhepKiem q in k.So.Kiem) s.Kiem.Add(new PhepKiem { Ten = ten + " — " + q.Ten, DieuKien = q.DieuKien, GiaTri = q.GiaTri, CanCu = q.CanCu, GhiChu = q.GhiChu, Muc = q.Muc });
+                foreach (string g in k.So.GhiChu) s.GhiChu.Add(ten + ": " + g);
+                s.Bang.AddRange(k.So.Bang);
+            }
+            if (ds.Exists(delegate(KqTa k) { return k.He.Loai == LoaiHe.BuKhi; })) s.GhiChu.Add("Hệ bù khí chỉ được dùng cùng hệ hút xả khói tương ứng (D.1.6).");
+            s.GhiChu.Add("Công thức rò khe, khe hở cửa, rò ống, lực mở cửa lấy theo EN 12101-6:2005, chỉ để tham khảo; QCVN 06 phụ lục D chỉ cho mức áp dư, vận tốc và trường hợp tính.");
+            s.GhiChu.Add("Dòng tô vàng ở bảng cột áp là số tạm tính: thay bằng số của tuyến ống thật và catalogue.");
+            return s;
+        }
+
+        // ----- xuất -----
+        /// PNG của sơ đồ nguyên lý.
+        public static byte[] Anh(KqPhienTa p) { return VeGdi.Png(p.Hinh, 1600, 2400); }
+
+        /// Ghi thuyết minh HTML có sơ đồ, trả đường dẫn. Cần p.Loi rỗng.
+        public static string GhiThuyetMinh(KqPhienTa p)
+        {
+            string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc(TRI_THUC));
+            p.So.AnhPng = Anh(p);
+            p.So.ChuThichAnh = "Sơ đồ nguyên lý tăng áp – bù khí. Lưu lượng, cỡ ống theo kết quả tính.";
+            return ThuyetMinhHtml.Ghi(p.So, md == null ? null : MdHtml.LayMuc(md, 9), ThuMucKq, "TANG_AP_BU_KHI");
+        }
+
+        /// Một dòng JSON (số InvariantCulture) cho bộ thử và cho AI đọc dòng lệnh; trị chưa có là null.
+        public static string KqJson(KqPhienTa p)
+        {
+            List<object> ds = new List<object>();
+            foreach (KqTa k in p.He)
+            {
+                Dictionary<string, object> o = new Dictionary<string, object>();
+                bool co = k.Loi.Count == 0;
+                o["ten"] = k.Ten(); o["loai"] = k.He.Loai.ToString();
+                o["qa_m3s"] = So(k.QA, 6); o["qb_m3s"] = So(k.QB, 6); o["q13_m3s"] = So(k.Q13, 6); o["q_chon_m3s"] = So(k.QChon, 6); o["q_quat_m3h"] = So(k.QQuat, 0);
+                o["h_can"] = So(k.HCan, 1); o["h_chon"] = So(k.HChon, 1); o["kw"] = So(k.Kw, 3); o["van_xa_m2"] = So(k.AVan, 3); o["p_mo_pa"] = So(k.PMo, 1); o["v_mo_ms"] = So(k.VMo, 2);
+                o["la_m3h"] = So(k.La, 1); o["a_lo_m2"] = So(k.ALo, 3);
+                o["truc"] = k.Dong == null ? null : Hk.VietCo(k.Rong, k.Cao); o["mieng"] = k.Dong == null ? null : Hk.VietCo(k.RongMieng, k.CaoMieng);
+                o["so_tang"] = k.Tang.Count; o["ket_luan"] = co ? TinhTa.KetLuan(k).ToString() : null;
+                ds.Add(o);
+            }
+            Dictionary<string, object> r = new Dictionary<string, object>();
+            r["he"] = ds; r["loi"] = p.Loi;
+            return DocJson.Viet(r);
+        }
+        static object So(double x, int soLe) { return double.IsNaN(x) ? null : (object)Math.Round(x, soLe); }
+    }
+}

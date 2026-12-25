@@ -1,0 +1,240 @@
+{
+ "_mo_ta": "Trị số của phép tính 14 (tăng áp – bù khí). hang_so: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó; mục có \"loai\" là số tham khảo, người dùng sửa được ở ô nhập. dieu: nguyên văn QCVN 06 phụ lục D, D.1.6 và D.10 tới D.14.5. Hệ số của bảng tính mẫu (0,827; 1,5·Ae; chu vi 5,6 m) là quy ước, nằm trong mã.",
+ "hang_so": {
+  "dp_min": {
+   "gia_tri": 20,
+   "don_vi": "Pa",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:223",
+   "nguyen_van": "a) Áp suất dư không nhỏ hơn 20 Pa và không lớn hơn 50 Pa trong các khu vực sau: − Buồng thang bộ N2; − Các khoang đệm ngăn cháy trên cửa vào các buồng thang bộ N2 hoặc N3 từ các tầng; − Các khoang đệm ngăn cháy trên cửa vào sảnh thông tầng từ các tầng hầm và nửa hầm; − Các khoang đệm ngăn cháy ngăn cách gian để ô tô với đường dốc của gara ngầm; − Các sảnh thang máy của các tầng hầm và nửa hầm; − Các hành lang chung của các gian phòng được hút khói trực tiếp; − Các phòng của vùng an toàn (nếu có); − Trong các giếng thang máy."
+  },
+  "dp_max": {
+   "gia_tri": 50,
+   "don_vi": "Pa",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:223",
+   "nguyen_van": "a) Áp suất dư không nhỏ hơn 20 Pa và không lớn hơn 50 Pa trong các khu vực sau: − Buồng thang bộ N2; − Các khoang đệm ngăn cháy trên cửa vào các buồng thang bộ N2 hoặc N3 từ các tầng; − Các khoang đệm ngăn cháy trên cửa vào sảnh thông tầng từ các tầng hầm và nửa hầm; − Các khoang đệm ngăn cháy ngăn cách gian để ô tô với đường dốc của gara ngầm; − Các sảnh thang máy của các tầng hầm và nửa hầm; − Các hành lang chung của các gian phòng được hút khói trực tiếp; − Các phòng của vùng an toàn (nếu có); − Trong các giếng thang máy."
+  },
+  "v_dem": {
+   "gia_tri": 1.3,
+   "don_vi": "m/s",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:217",
+   "nguyen_van": "Lưu lượng không khí cấp vào các khoang đệm ngăn cháy trên lối vào các buồng thang bộ N2 hoặc N3, vào các cầu thang bộ loại 2, trên các lối vào sảnh thông tầng từ các tầng hầm và nửa hầm, trước sảnh thang máy của các ga ra ngầm, cần được tính toán bảo đảm điều kiện vận tốc dòng khí qua lỗ cửa mở không nhỏ hơn 1,3 m/s, có xét đến hoạt động đồng thời của hệ thống hút xả khói."
+  },
+  "v_bu": {
+   "gia_tri": 6,
+   "don_vi": "m/s",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:269",
+   "nguyen_van": "a) Cấp không khí theo cơ chế tự nhiên: sử dụng các ô cửa, cửa sổ, hoặc khe hở khác có thể thông với không khí bên ngoài (mở khi có cháy). Các ô cửa, cửa sổ, khe hở phải được bố trí ở phần dưới của khu vực được bảo vệ. Tổng diện tích thông khí của các lỗ mở (phần ô cửa, cửa sổ, khe hở nằm dưới biên dưới của tầng khói) phải được xác định phù hợp với D.4 và đáp ứng yêu cầu vận tốc dòng không khí đi qua các lỗ cửa không vượt quá 6 m/s (không yêu cầu vận tốc này đối với các lỗ mở để bù không 161 Đoạn “Để bù lại khối tích khói đã bị hút ra khỏi gian phòng bởi hệ thống hút xả khói, phải thiết kế hệ thống cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” được thay thế bởi đoạn: “Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. khí mà con người không thoát nạn qua đó);162"
+  },
+  "cach_xa": {
+   "gia_tri": 5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:241",
+   "nguyen_van": "c) Các cửa lấy không khí bên ngoài phải bố trí cách cửa xả khói của hệ thống hút xả khói không nhỏ hơn 5 m;"
+  },
+  "cach_dung": {
+   "gia_tri": 1.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:251",
+   "nguyen_van": "f) Khoảng cách tối thiểu giữa cửa thu khói của hệ thống hút xả khói và cửa cấp không khí của hệ thống cấp không khí chống khói nêu trong đoạn i) của D.10 không nhỏ hơn 1,5 m theo phương đứng."
+  },
+  "ei_ong_ngoai": {
+   "gia_tri": 120,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:237",
+   "nguyen_van": "b) Các đường ống và kênh dẫn phải được chế tạo từ vật liệu không cháy (bao gồm cả các lớp bọc phủ cách nhiệt và bảo vệ chịu lửa của ống), có độ kín cấp B và giới hạn chịu lửa không thấp hơn: − EI 120 − đối với các giếng gom không khí và kênh cấp không khí nằm ngoài phạm vi khoang cháy được phục vụ; − EI 120 − đối với các kênh của hệ thống cấp không khí bảo vệ các khoang đệm của giếng thang máy chữa cháy; − EI 60 − đối với các kênh cấp không khí vào khoang đệm ngăn cháy trên lối vào buồng thang bộ N2 hoặc N3 từ các tầng, cũng như cấp không khí cho các gian của ga ra để xe kín; − EI 30 − đối với các giếng gom không khí và kênh cấp không khí trong phạm vi khoang cháy được phục vụ."
+  },
+  "ei_ong_ccc": {
+   "gia_tri": 120,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:237",
+   "nguyen_van": "b) Các đường ống và kênh dẫn phải được chế tạo từ vật liệu không cháy (bao gồm cả các lớp bọc phủ cách nhiệt và bảo vệ chịu lửa của ống), có độ kín cấp B và giới hạn chịu lửa không thấp hơn: − EI 120 − đối với các giếng gom không khí và kênh cấp không khí nằm ngoài phạm vi khoang cháy được phục vụ; − EI 120 − đối với các kênh của hệ thống cấp không khí bảo vệ các khoang đệm của giếng thang máy chữa cháy; − EI 60 − đối với các kênh cấp không khí vào khoang đệm ngăn cháy trên lối vào buồng thang bộ N2 hoặc N3 từ các tầng, cũng như cấp không khí cho các gian của ga ra để xe kín; − EI 30 − đối với các giếng gom không khí và kênh cấp không khí trong phạm vi khoang cháy được phục vụ."
+  },
+  "ei_ong_n": {
+   "gia_tri": 60,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:237",
+   "nguyen_van": "b) Các đường ống và kênh dẫn phải được chế tạo từ vật liệu không cháy (bao gồm cả các lớp bọc phủ cách nhiệt và bảo vệ chịu lửa của ống), có độ kín cấp B và giới hạn chịu lửa không thấp hơn: − EI 120 − đối với các giếng gom không khí và kênh cấp không khí nằm ngoài phạm vi khoang cháy được phục vụ; − EI 120 − đối với các kênh của hệ thống cấp không khí bảo vệ các khoang đệm của giếng thang máy chữa cháy; − EI 60 − đối với các kênh cấp không khí vào khoang đệm ngăn cháy trên lối vào buồng thang bộ N2 hoặc N3 từ các tầng, cũng như cấp không khí cho các gian của ga ra để xe kín; − EI 30 − đối với các giếng gom không khí và kênh cấp không khí trong phạm vi khoang cháy được phục vụ."
+  },
+  "ei_ong_trong": {
+   "gia_tri": 30,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:237",
+   "nguyen_van": "b) Các đường ống và kênh dẫn phải được chế tạo từ vật liệu không cháy (bao gồm cả các lớp bọc phủ cách nhiệt và bảo vệ chịu lửa của ống), có độ kín cấp B và giới hạn chịu lửa không thấp hơn: − EI 120 − đối với các giếng gom không khí và kênh cấp không khí nằm ngoài phạm vi khoang cháy được phục vụ; − EI 120 − đối với các kênh của hệ thống cấp không khí bảo vệ các khoang đệm của giếng thang máy chữa cháy; − EI 60 − đối với các kênh cấp không khí vào khoang đệm ngăn cháy trên lối vào buồng thang bộ N2 hoặc N3 từ các tầng, cũng như cấp không khí cho các gian của ga ra để xe kín; − EI 30 − đối với các giếng gom không khí và kênh cấp không khí trong phạm vi khoang cháy được phục vụ."
+  },
+  "ei_van_ccc": {
+   "gia_tri": 120,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:243",
+   "nguyen_van": "d) Các van ngăn cháy thường đóng trong các kênh cấp không khí vào khoang đệm ngăn cháy có giới hạn chịu lửa không nhỏ hơn: − EI 120 − đối với các hệ thống được quy định tại đoạn b) của D.10; − EI 60 − đối với các hệ thống được quy định tại các đoạn d), e), h), j), k), l) của D.10; − EI 30 − đối với các hệ thống trong các đoạn f), g), i) của D.10, cũng như đoạn m) của D.10 có kể đến đoạn b) của D.13."
+  },
+  "ei_van_n": {
+   "gia_tri": 60,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:243",
+   "nguyen_van": "d) Các van ngăn cháy thường đóng trong các kênh cấp không khí vào khoang đệm ngăn cháy có giới hạn chịu lửa không nhỏ hơn: − EI 120 − đối với các hệ thống được quy định tại đoạn b) của D.10; − EI 60 − đối với các hệ thống được quy định tại các đoạn d), e), h), j), k), l) của D.10; − EI 30 − đối với các hệ thống trong các đoạn f), g), i) của D.10, cũng như đoạn m) của D.10 có kể đến đoạn b) của D.13."
+  },
+  "ei_van_khac": {
+   "gia_tri": 30,
+   "don_vi": "phút",
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:243",
+   "nguyen_van": "d) Các van ngăn cháy thường đóng trong các kênh cấp không khí vào khoang đệm ngăn cháy có giới hạn chịu lửa không nhỏ hơn: − EI 120 − đối với các hệ thống được quy định tại đoạn b) của D.10; − EI 60 − đối với các hệ thống được quy định tại các đoạn d), e), h), j), k), l) của D.10; − EI 30 − đối với các hệ thống trong các đoạn f), g), i) của D.10, cũng như đoạn m) của D.10 có kể đến đoạn b) của D.13."
+  },
+  "c_khe": {
+   "gia_tri": 0.83,
+   "don_vi": "",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:168",
+   "nguyen_van": "  - Q = 0,83·Ae·ΔP^(1/R) (A.16), m³/s; R = 2 cho khe cửa và lỗ lớn, 1,6 cho khe cửa sổ.",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "khe_vao": {
+   "gia_tri": 0.01,
+   "don_vi": "m²",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:171",
+   "nguyen_van": "  - Bảng A.3 khe cửa (m²): cửa 1 cánh mở vào không gian tăng áp 0,01; mở ra 0,02; 2 cánh 0,03; cửa tầng thang máy 0,06. Bảng A.2: 50 Pa ↔ 5,9 m/s; 25 Pa ↔ 4,2 m/s qua khe.",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "khe_ra": {
+   "gia_tri": 0.02,
+   "don_vi": "m²",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:171",
+   "nguyen_van": "  - Bảng A.3 khe cửa (m²): cửa 1 cánh mở vào không gian tăng áp 0,01; mở ra 0,02; 2 cánh 0,03; cửa tầng thang máy 0,06. Bảng A.2: 50 Pa ↔ 5,9 m/s; 25 Pa ↔ 4,2 m/s qua khe.",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "khe_doi": {
+   "gia_tri": 0.03,
+   "don_vi": "m²",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:171",
+   "nguyen_van": "  - Bảng A.3 khe cửa (m²): cửa 1 cánh mở vào không gian tăng áp 0,01; mở ra 0,02; 2 cánh 0,03; cửa tầng thang máy 0,06. Bảng A.2: 50 Pa ↔ 5,9 m/s; 25 Pa ↔ 4,2 m/s qua khe.",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "khe_tm": {
+   "gia_tri": 0.06,
+   "don_vi": "m²",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:171",
+   "nguyen_van": "  - Bảng A.3 khe cửa (m²): cửa 1 cánh mở vào không gian tăng áp 0,01; mở ra 0,02; 2 cánh 0,03; cửa tầng thang máy 0,06. Bảng A.2: 50 Pa ↔ 5,9 m/s; 25 Pa ↔ 4,2 m/s qua khe.",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "he_so_dong": {
+   "gia_tri": 1.5,
+   "don_vi": "",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:170",
+   "nguyen_van": "  - Tổng: QDC (cửa đóng) + QDO (cửa mở theo cấp hệ thống); QSDO = Q + 15 % rò rỉ ống (15.2.12); QS = 1,5·QDC (A.3, \"adding at least 50 %\"); quạt lấy max(QS, QSDO) (15.2.14).",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "ro_ong": {
+   "gia_tri": 15,
+   "don_vi": "%",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:170",
+   "nguyen_van": "  - Tổng: QDC (cửa đóng) + QDO (cửa mở theo cấp hệ thống); QSDO = Q + 15 % rò rỉ ống (15.2.12); QS = 1,5·QDC (A.3, \"adding at least 50 %\"); quạt lấy max(QS, QSDO) (15.2.14).",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  },
+  "luc_max": {
+   "gia_tri": 100,
+   "don_vi": "N",
+   "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:195",
+   "nguyen_van": "- EN 12101-6 A.6.1 (A.26) ([EN] tr. PDF 90): P = 2·(100 − Fdc)·(Wd − d)/(DA·Wd); P (Pa) chênh áp lớn nhất; Fdc (N) lực thắng tay co thủy lực; Wd (m) rộng cánh; d (m) khoảng cách tay nắm tới mép cánh; DA (m²) diện tích cánh. Không biết Fdc ⇒ dùng tối đa 60 Pa. Giới hạn lực 100 N (4.2.2.3).",
+   "loai": "tham khảo EN 12101-6:2005, trích lại từ khảo sát C2; không phải quy chuẩn Việt Nam"
+  }
+ },
+ "dieu": {
+  "D.1.6": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:35",
+   "nguyen_van": [
+    "D.1.6 Hệ thống cấp không khí bù (cấp không khí từ ngoài vào bù lại khối tích khói đã bị hút ra) chỉ được dùng phối hợp với hệ thống hút xả khói. Không được phép áp dụng riêng hệ thống cấp không khí bù mà không có hệ thống hút xả khói tương ứng. Trong mọi trường hợp, chênh lệch áp suất trên các cửa lối ra thoát nạn phải bảo đảm người bình thường có thể dễ dàng mở được cửa."
+   ]
+  },
+  "D.10": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:167,169,171,173,175,177,179,183,185,187,189,191,193,195,197,199,201,203,205",
+   "nguyen_van": [
+    "D.10 Khi có cháy, hệ thống cấp không khí chống khói phải cấp không khí từ ngoài vào các khu vực sau:",
+    "a) Giếng thang máy (khi ở cửa ra giếng thang không có khoang đệm ngăn cháy được bảo vệ bởi hệ thống cấp không khí chống khói) ở những nhà có các buồng thang bộ không nhiễm khói;",
+    "b) Khoang đệm của các giếng thang máy chữa cháy;",
+    "c) Các buồng thang bộ không nhiễm khói loại N2;",
+    "d) Các khoang đệm ngăn cháy tại tầng có cháy của buồng thang bộ không nhiễm khói loại N3;",
+    "e) Các khoang đệm ngăn cháy từ cửa ra thang máy vào các gian để xe của ga ra ngầm;",
+    "f) Các khoang đệm ngăn cháy ở cầu thang bộ bên trong nhà, dẫn vào các gian phòng của tầng 1 từ các tầng hầm hoặc tầng nửa hầm có các phòng có sử dụng hoặc cất giữ các chất và vật liệu cháy hoặc có các hành lang không có thông gió tự nhiên. Trong các khoang đệm ở các gian xưởng luyện, đúc, cán và các gian gia công nhiệt khác cho phép cấp không khí vào từ các gian thông khí của nhà;",
+    "g) Khoang đệm ngăn cháy ở lối vào các sảnh thông tầng và khu bán hàng, từ cao trình của các tầng nửa hầm và tầng hầm;",
+    "h) Khoang đệm (nếu có yêu cầu trong quy chuẩn về việc phải bố trí khoang đệm ở buồng thang bộ loại N2) tại tầng có cháy của các buồng thang bộ loại N2 trong các nhà chung cư có chiều cao PCCC trên 75 m, nhà hỗn hợp chiều cao PCCC trên 28 m, và nhà công cộng có chiều cao PCCC trên 50 m;",
+    "i) Phần dưới của các gian phòng và hành lang được bảo vệ bằng hệ thống hút xả khói, nhằm bù lại khối tích khói đã bị hút xả ra ngoài;",
+    "CHÚ THÍCH: Phần dưới của các gian phòng hoặc hành lang: là phần của gian phòng hoặc hành lang nằm dưới lớp khói khi có cháy, được bảo vệ bởi hệ thống hút xả khói và cấp không khí chống khói.",
+    "j) Khoang đệm ngăn cháy, ngăn cách gara ô-tô kín dạng ngầm hoặc nổi với các gian phòng có công năng khác;",
+    "k) Khoang đệm ngăn cháy, ngăn chia gian giữ ô-tô với đường dốc kín của các gara ngầm;",
+    "l) Khoang đệm ngăn cháy ở các lối vào tiền sảnh từ buồng thang bộ loại N2 có thông với các tầng trên của nhà;",
+    "m) Khoang đệm ngăn cháy (sảnh thang máy) ở lối ra từ thang máy vào tầng nửa hầm và các tầng hầm của nhà;",
+    "n) Các gian phòng thuộc vùng an toàn (nếu có) trên tầng có đám cháy.",
+    "Cho phép cấp không khí tạo áp suất dương vào các hành lang chung của các gian phòng được hút khói trực tiếp, cũng như vào các hành lang liên thông với khu giải trí, phòng chờ, các hành lang khác, các sảnh, sảnh thông tầng được bảo vệ bởi hệ thống hút xả khói.",
+    "Trong các khoang đệm ngăn cháy (sảnh thang máy) trên lối ra từ thang máy vào các tầng hầm của nhà, không cho phép cấp không khí từ giếng thang qua các van ngăn cháy thường đóng, nếu tầng dừng chính của các thang này nằm tại tầng 1 của nhà, và các giếng thang được bảo vệ bởi hệ thống cấp không khí chống khói với không khí cấp vào không xuống quá tầng dừng chính.",
+    "Khi bố trí vùng an toàn tại các sảnh thang máy, không cho phép cấp không khí vào các sảnh này qua các van ngăn cháy thường đóng từ các giếng thang bên cạnh."
+   ]
+  },
+  "D.11": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:207,209,213,215,217,219",
+   "nguyen_van": [
+    "D.11 Lưu lượng không khí cấp vào của hệ thống cấp không khí chống khói phải được tính toán bảo đảm áp suất dư từ 20 Pa đến 50 Pa trong các khu vực sau:",
+    "a) Trong các giếng thang máy – khi tất cả các cửa giếng thang máy đều đóng, trừ cửa tại tầng dừng chính của thang máy;",
+    "b) Trong các buồng thang bộ loại N2 – lấy giá trị lưu lượng lớn hơn trong các trường hợp sau: − Trên tầng có cháy: Khi các cửa từ hành lang và sảnh vào đường thoát nạn dẫn vào buồng thang bộ đều mở, hoặc các cửa từ các gian phòng trực tiếp vào buồng thang bộ đều mở; − Cửa từ trong nhà đi ra ngoài trời mở, còn tất cả các cửa khác dẫn từ hành lang và sảnh trên tất cả các tầng đều đóng;",
+    "c) Trong các khoang đệm ngăn cháy tại tầng có cháy (khi các cửa đều đóng).",
+    "Lưu lượng không khí cấp vào các khoang đệm ngăn cháy trên lối vào các buồng thang bộ N2 hoặc N3, vào các cầu thang bộ loại 2, trên các lối vào sảnh thông tầng từ các tầng hầm và nửa hầm, trước sảnh thang máy của các ga ra ngầm, cần được tính toán bảo đảm điều kiện vận tốc dòng khí qua lỗ cửa mở không nhỏ hơn 1,3 m/s, có xét đến hoạt động đồng thời của hệ thống hút xả khói.",
+    "Giá trị áp suất dương được xác định so với các gian phòng lân cận phòng được bảo vệ."
+   ]
+  },
+  "D.12": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:221,223,225,227,229",
+   "nguyen_van": [
+    "D.12 Khi tính toán các tham số của hệ thống cấp không khí chống khói cần tuân thủ những yêu cầu sau:",
+    "a) Áp suất dư không nhỏ hơn 20 Pa và không lớn hơn 50 Pa trong các khu vực sau: − Buồng thang bộ N2; − Các khoang đệm ngăn cháy trên cửa vào các buồng thang bộ N2 hoặc N3 từ các tầng; − Các khoang đệm ngăn cháy trên cửa vào sảnh thông tầng từ các tầng hầm và nửa hầm; − Các khoang đệm ngăn cháy ngăn cách gian để ô tô với đường dốc của gara ngầm; − Các sảnh thang máy của các tầng hầm và nửa hầm; − Các hành lang chung của các gian phòng được hút khói trực tiếp; − Các phòng của vùng an toàn (nếu có); − Trong các giếng thang máy.",
+    "b) Khi có cửa hai cánh thì lấy diện tích của cánh lớn hơn, khi đó diện tích này phải không nhỏ hơn diện tích cần thiết cho việc thoát nạn. Trong trường hợp ngược lại phải lấy diện tích toàn bộ cửa hai cánh;",
+    "c) Buồng thang máy dừng ở tầng dừng chính;",
+    "d) Áp suất dư trên các cửa đóng của lối ra thoát nạn không được vượt quá 50 Pa dưới tác dụng đồng thời của hệ thống hút xả khói và cấp không khí chống khói."
+   ]
+  },
+  "D.13": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:233,235,237,239,241,243,245,249,251",
+   "nguyen_van": [
+    "D.13 Hệ thống cấp không khí chống khói phải thỏa mãn các điều kiện sau:",
+    "a) Các quạt đẩy có thể được lắp đặt tại các vị trí sau: − Trong các gian phòng không có các loại quạt khác, với giới hạn chịu lửa của kết cấu bao che không thấp hơn giới hạn chịu lửa yêu cầu đối với các kết cấu giao cắt với đường ống; − Trong phạm vi một khoang cháy: trong các gian phòng chứa hệ thống cấp không khí vào của hệ thống thông gió chung nếu thỏa mãn yêu cầu của tiêu chuẩn thiết kế, hoặc lắp đặt trực tiếp trong các buồng thang bộ, hành lang và các khoang đệm ngăn cháy; − Trên mái và ngoài nhà, với kết cấu bao che tránh sự tiếp cận của người lạ.",
+    "b) Các đường ống và kênh dẫn phải được chế tạo từ vật liệu không cháy (bao gồm cả các lớp bọc phủ cách nhiệt và bảo vệ chịu lửa của ống), có độ kín cấp B và giới hạn chịu lửa không thấp hơn: − EI 120 − đối với các giếng gom không khí và kênh cấp không khí nằm ngoài phạm vi khoang cháy được phục vụ; − EI 120 − đối với các kênh của hệ thống cấp không khí bảo vệ các khoang đệm của giếng thang máy chữa cháy; − EI 60 − đối với các kênh cấp không khí vào khoang đệm ngăn cháy trên lối vào buồng thang bộ N2 hoặc N3 từ các tầng, cũng như cấp không khí cho các gian của ga ra để xe kín; − EI 30 − đối với các giếng gom không khí và kênh cấp không khí trong phạm vi khoang cháy được phục vụ.",
+    "CHÚ THÍCH: Không yêu cầu giới hạn chịu lửa đối với các đường ống nằm trong kênh hoặc giếng kỹ thuật được bao che bởi các bộ phận ngăn cháy có giới hạn chịu lửa tương đương theo quy định.",
+    "c) Các cửa lấy không khí bên ngoài phải bố trí cách cửa xả khói của hệ thống hút xả khói không nhỏ hơn 5 m;",
+    "d) Các van ngăn cháy thường đóng trong các kênh cấp không khí vào khoang đệm ngăn cháy có giới hạn chịu lửa không nhỏ hơn: − EI 120 − đối với các hệ thống được quy định tại đoạn b) của D.10; − EI 60 − đối với các hệ thống được quy định tại các đoạn d), e), h), j), k), l) của D.10; − EI 30 − đối với các hệ thống trong các đoạn f), g), i) của D.10, cũng như đoạn m) của D.10 có kể đến đoạn b) của D.13.",
+    "CHÚ THÍCH: Không yêu cầu giới hạn chịu lửa đối với van ngăn cháy thường đóng trong các đường ống cấp không khí vào nằm trong kênh hoặc giếng kỹ thuật được bao bởi các bộ phận ngăn cháy có giới hạn chịu lửa tương đương theo quy định.",
+    "e) Van ngăn cháy không cần lắp đặt cho các hệ thống chỉ phục vụ một khoang đệm ngăn cháy. Không cho phép áp dụng cánh van không cách nhiệt trong các van ngăn cháy thường đóng trong các kênh dẫn không khí vào khoang đệm ngăn cháy;",
+    "f) Khoảng cách tối thiểu giữa cửa thu khói của hệ thống hút xả khói và cửa cấp không khí của hệ thống cấp không khí chống khói nêu trong đoạn i) của D.10 không nhỏ hơn 1,5 m theo phương đứng."
+   ]
+  },
+  "D.14.1": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:255,257,259",
+   "nguyen_van": [
+    "D.14.1 Các kết cấu bao che của các gian phòng để thiết bị thông gió chung nằm trong khoang cháy mà nó phục vụ phải có giới hạn chịu lửa không thấp hơn EI 45.",
+    "Các kết cấu bao che của các gian phòng để thiết bị thông gió thoát khói – theo các yêu cầu của D.9 và đoạn a) của D.13.",
+    "Cửa vào các gian phòng trên phải là cửa ngăn cháy loại 2 (trừ các gian phòng để thiết bị thông gió chung thuộc hạng E)."
+   ]
+  },
+  "D.14.2": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:261",
+   "nguyen_van": [
+    "D.14.2 Các kết cấu bao che của các gian phòng để thiết bị thông gió chung và thông gió thoát khói nằm ngoài khoang cháy mà nó phục vụ phải có giới hạn chịu lửa không thấp hơn EI 150. Cửa vào các gian phòng trên phải là cửa ngăn cháy loại 1."
+   ]
+  },
+  "D.14.3": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:263",
+   "nguyen_van": [
+    "D.14.3 Trong các nhà không được bảo vệ bởi hệ thống hút xả khói, không cho phép cửa thang máy được mở sẵn ở một tầng bất kỳ."
+   ]
+  },
+  "D.14.4": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:265",
+   "nguyen_van": [
+    "D.14.4 Lối ra từ thang máy vào ga ra ngầm phải có khoang đệm ngăn cháy được bảo vệ bởi hệ thống cấp không khí chống khói."
+   ]
+  },
+  "D.14.5": {
+   "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:267,269,273",
+   "nguyen_van": [
+    "D.14.5 Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:161",
+    "a) Cấp không khí theo cơ chế tự nhiên: sử dụng các ô cửa, cửa sổ, hoặc khe hở khác có thể thông với không khí bên ngoài (mở khi có cháy). Các ô cửa, cửa sổ, khe hở phải được bố trí ở phần dưới của khu vực được bảo vệ. Tổng diện tích thông khí của các lỗ mở (phần ô cửa, cửa sổ, khe hở nằm dưới biên dưới của tầng khói) phải được xác định phù hợp với D.4 và đáp ứng yêu cầu vận tốc dòng không khí đi qua các lỗ cửa không vượt quá 6 m/s (không yêu cầu vận tốc này đối với các lỗ mở để bù không 161 Đoạn “Để bù lại khối tích khói đã bị hút ra khỏi gian phòng bởi hệ thống hút xả khói, phải thiết kế hệ thống cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” được thay thế bởi đoạn: “Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. khí mà con người không thoát nạn qua đó);162",
+    "b) Hệ thống cấp không khí vào163 theo cơ chế cưỡng bức có thể được thiết kế độc lập hoặc sử dụng chính các hệ thống cấp không khí vào khoang đệm ngăn cháy hoặc các giếng thang máy (trừ các giếng thang máy chữa cháy và buồng thang bộ N2). 162 Đoạn “Không khí theo cơ chế tự nhiên có thể cấp vào qua các lỗ mở trên tường bao che ngoài hoặc qua các giếng cấp không khí với van được dẫn động tự động và dẫn động từ xa. Các lỗ mở phải được bố trí ở phần dưới của gian phòng được bảo vệ. Để bù không khí cho các sảnh thông tầng và hành lang bao quanh sảnh thông tầng có thể sử dụng các lỗ cửa đi của lối thoát nạn trực tiếp ra ngoài trời, khi đó các cửa này phải được điều khiển tự động từ xa. Tổng diện tích thông khí của các lỗ cửa mở phải được xác định phù hợp với D.4 và đáp ứng yêu cầu vận tốc dòng khí đi qua các lỗ cửa không vượt quá 6 m/s;” được thay thế bởi đoạn: “Cấp không khí theo cơ chế tự nhiên: sử dụng các ô cửa, cửa sổ, hoặc khe hở khác có thể thông với không khí bên ngoài (mở khi có cháy). Các ô cửa, cửa sổ, khe hở phải được bố trí ở phần dưới của khu vực được bảo vệ. Tổng diện tích thông khí của các lỗ mở (phần ô cửa, cửa sổ, khe hở nằm dưới biên dưới của tầng khói) phải được xác định phù hợp với D.4 và đáp ứng yêu cầu vận tốc dòng không khí đi qua các lỗ cửa không vượt quá 6 m/s (không yêu cầu vận tốc này đối với các lỗ mở để bù không khí mà con người không thoát nạn qua đó);” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 163 Cụm từ “chống khói” được thay thế bởi chữ “vào” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023."
+   ]
+  }
+ }
+}

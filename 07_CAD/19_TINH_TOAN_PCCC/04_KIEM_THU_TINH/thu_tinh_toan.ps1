@@ -19,6 +19,7 @@ $tenThu = Tach $Thu
 $thuMucCad = @("$G19\05_NEN_TANG_TINH\cad")
 if ($PhepTinh -and $PhepTinh -ne '05') {
   $thuMucCad += @(Get-ChildItem -Directory "$G19\$($PhepTinh)_*" -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'cad' })
+  if ($PhepTinh -eq '14') { $thuMucCad += "$G19\13_HUT_KHOI_BU_KHI\cad" }   # 14 goi CotApHk, BangCoHk, PhienHutKhoi cua 13
 } elseif (-not $PhepTinh) {
   $thuMucCad += @(Get-ChildItem -Directory "$G19\??_*" | Where-Object { $_.Name -match '^\d\d_' -and $_.Name -notmatch '^0[0-5]_' } | ForEach-Object { Join-Path $_.FullName 'cad' })
 }

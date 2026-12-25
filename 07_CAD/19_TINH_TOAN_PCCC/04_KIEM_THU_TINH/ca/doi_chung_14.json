@@ -1,0 +1,2673 @@
+[
+ {
+  "ma": "RO-01",
+  "loai": "thuong",
+  "mo_ta": "Rò khe một cửa một cánh mở vào vùng tăng áp, 50 Pa",
+  "cong_thuc": "Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": 0.058689862838483445,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.16)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "RO-02",
+  "loai": "thuong",
+  "mo_ta": "Ba cửa song song: 0,01 + 0,02 + 0,06 m2 ở 20 Pa",
+  "cong_thuc": "Ae = tổng Ai; Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "A": {
+    "gia_tri": [
+     0.01,
+     0.02,
+     0.06
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.09,
+    "don_vi": "m2"
+   },
+   "Q": {
+    "gia_tri": 0.33406855583846856,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.1), (A.16)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "RO-03",
+  "loai": "thuong",
+  "mo_ta": "Hai khe khác nhau nối tiếp: 0,02 rồi 0,01 m2 ở 50 Pa",
+  "cong_thuc": "Ae = (tổng 1/Ai^2)^(-1/2); Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "A": {
+    "gia_tri": [
+     0.02,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.00894427190999916,
+    "don_vi": "m2"
+   },
+   "Q": {
+    "gia_tri": 0.052493809158795104,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.3), (A.4)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Bản in EN lỗi ở (A.3): số mũ ½; đúng là −½. Ae phải nhỏ hơn khe nhỏ nhất."
+ },
+ {
+  "ma": "RO-04",
+  "loai": "thuong",
+  "mo_ta": "Hỗn hợp: hai cửa 0,02 song song, nối tiếp cửa 0,03",
+  "cong_thuc": "Ae = ((A1+A2)^-2 + A3^-2)^(-1/2)",
+  "vao": {
+   "A_song_song": {
+    "gia_tri": [
+     0.02,
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "A_noi_tiep": {
+    "gia_tri": 0.03,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.024,
+    "don_vi": "m2"
+   },
+   "Q": {
+    "gia_tri": 0.08908494822359163,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.1), (A.3)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Tay: 1/căn(1/0,04² + 1/0,03²) = 0,024 đúng."
+ },
+ {
+  "ma": "RO-05",
+  "loai": "bien",
+  "mo_ta": "Nối tiếp một phần tử bằng chính nó",
+  "cong_thuc": "Ae = A1",
+  "vao": {
+   "A": {
+    "gia_tri": [
+     0.03
+    ],
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.03,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.3)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "RO-06",
+  "loai": "hong",
+  "mo_ta": "Nối tiếp có khe diện tích 0",
+  "cong_thuc": "Ae = (tổng 1/Ai^2)^(-1/2)",
+  "vao": {
+   "A": {
+    "gia_tri": [
+     0.02,
+     0
+    ],
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "A2"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.3)",
+  "sai_so": {},
+  "ghi_chu": "Không được chia cho 0, không được bỏ qua khe 0 mà coi như lỗ thông."
+ },
+ {
+  "ma": "RO-07",
+  "loai": "hong",
+  "mo_ta": "Diện tích khe âm",
+  "cong_thuc": "Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "Ae": {
+    "gia_tri": -0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "Ae"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "RO-08",
+  "loai": "hong",
+  "mo_ta": "Chênh áp âm",
+  "cong_thuc": "Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": -20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "dP"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "RO-09",
+  "loai": "hong",
+  "mo_ta": "Thiếu chênh áp",
+  "cong_thuc": "Q = 0,83·Ae·căn(dP)",
+  "vao": {
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": null,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "dP"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "MAU-I4",
+  "loai": "mau",
+  "mo_ta": "Buồng thang bộ, cách A, ĐÚNG như bảng mẫu (Ae làm tròn 3 số lẻ)",
+  "cong_thuc": "Ae = làm tròn(Ae0·chu vi/5,6; 3); Q = n1·v·S + n2·1,5·Ae·0,83·căn(dP)",
+  "vao": {
+   "n1": {
+    "gia_tri": 2,
+    "don_vi": "cửa mở"
+   },
+   "rong": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "cao": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "n2": {
+    "gia_tri": 12,
+    "don_vi": "cửa đóng"
+   },
+   "Ae0": {
+    "gia_tri": 0.02,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.022,
+    "don_vi": "m2"
+   },
+   "Q_mo": {
+    "gia_tri": 5.148,
+    "don_vi": "m3/s"
+   },
+   "Q_dong": {
+    "gia_tri": 1.8002545020079799,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 6.94825450200798,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12/2026, mục I.4",
+  "sai_so": {
+   "tuyet_doi": 0.0006
+  },
+  "ghi_chu": "chu vi khe = 2·(0,9 + 2,2) = 6,2 m; bảng mẫu in 5,148 + 1,800 = 6,948. Chỉ ra được 6,948 khi Ae làm tròn thành 0,022 TRƯỚC khi nhân; xem MAU-I4b."
+ },
+ {
+  "ma": "MAU-I4b",
+  "loai": "mau",
+  "mo_ta": "Buồng thang bộ, cách A, theo công thức viết trong kế hoạch (Ae không làm tròn)",
+  "cong_thuc": "Ae = Ae0·chu vi/5,6; Q = n1·v·S + n2·1,5·Ae·0,83·căn(dP)",
+  "vao": {
+   "n1": {
+    "gia_tri": 2,
+    "don_vi": "cửa mở"
+   },
+   "rong": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "cao": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "n2": {
+    "gia_tri": 12,
+    "don_vi": "cửa đóng"
+   },
+   "Ae0": {
+    "gia_tri": 0.02,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Ae": {
+    "gia_tri": 0.022142857142857148,
+    "don_vi": "m2"
+   },
+   "Q_mo": {
+    "gia_tri": 5.148,
+    "don_vi": "m3/s"
+   },
+   "Q_dong": {
+    "gia_tri": 1.8119444663067332,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 6.959944466306733,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12/2026, mục I.4",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "6,960 m3/s, KHÔNG phải 6,948: chênh 0,0117 do bảng mẫu làm tròn Ae. Lõi chọn một trong hai và ghi rõ."
+ },
+ {
+  "ma": "MAU-I1",
+  "loai": "mau",
+  "mo_ta": "Giếng thang máy, cách A",
+  "cong_thuc": "Q = n_mo·v·S + n_dong·1,5·Ae·0,83·căn(dP)",
+  "vao": {
+   "n_mo": {
+    "gia_tri": 1,
+    "don_vi": "cửa"
+   },
+   "v": {
+    "gia_tri": 2,
+    "don_vi": "m/s"
+   },
+   "S": {
+    "gia_tri": 2,
+    "don_vi": "m2"
+   },
+   "n_dong": {
+    "gia_tri": 26,
+    "don_vi": "cửa"
+   },
+   "Ae": {
+    "gia_tri": 0.06,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_mo": {
+    "gia_tri": 4.0,
+    "don_vi": "m3/s"
+   },
+   "Q_dong": {
+    "gia_tri": 10.637867511865336,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 14.637867511865336,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12/2026, mục I.1",
+  "sai_so": {
+   "tuyet_doi": 0.006
+  },
+  "ghi_chu": "Bảng mẫu làm tròn phần cửa đóng 2 số lẻ: 4 + 10,64 = 14,64."
+ },
+ {
+  "ma": "MAU-I2",
+  "loai": "mau",
+  "mo_ta": "Phòng đệm, sảnh thang máy, cách A: 14 cửa 0,02 + 27 cửa thang máy 0,06",
+  "cong_thuc": "Q = tổng n·0,827·S·căn(dP)",
+  "vao": {
+   "n": {
+    "gia_tri": [
+     14,
+     0,
+     27
+    ],
+    "don_vi": "cửa mở vào, mở ra, thang máy"
+   },
+   "S": {
+    "gia_tri": [
+     0.02,
+     0.01,
+     0.06
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": 8.606364546078675,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12/2026, mục I.2",
+  "sai_so": {
+   "tuyet_doi": 0.0006
+  },
+  "ghi_chu": "Bảng mẫu in 8,606. Hệ số 0,827, không phải 0,83 (0,83 ra 8,638)."
+ },
+ {
+  "ma": "MAU-I3",
+  "loai": "mau",
+  "mo_ta": "Phòng đệm thang bộ hầm, cách A: 2 cửa 0,02 + 2 cửa 0,01",
+  "cong_thuc": "Q = tổng n·0,827·S·căn(dP)",
+  "vao": {
+   "n": {
+    "gia_tri": [
+     2,
+     2
+    ],
+    "don_vi": "cửa mở vào, mở ra"
+   },
+   "S": {
+    "gia_tri": [
+     0.02,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": 0.2717799330340634,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12/2026, mục I.3",
+  "sai_so": {
+   "tuyet_doi": 0.0006
+  },
+  "ghi_chu": "Bảng mẫu in 0,272. Số cửa vào = số cửa ra nên gán ngược khe 0,02 / 0,01 không lộ ở ca này."
+ },
+ {
+  "ma": "MAU-I2x",
+  "loai": "thuong",
+  "mo_ta": "Như MAU-I2 nhưng khe theo đúng bảng A.3 EN: cửa mở VÀO vùng tăng áp 0,01",
+  "cong_thuc": "Q = tổng n·0,827·S·căn(dP)",
+  "vao": {
+   "n": {
+    "gia_tri": [
+     14,
+     0,
+     27
+    ],
+    "don_vi": "cửa mở vào, mở ra, thang máy"
+   },
+   "S": {
+    "gia_tri": [
+     0.01,
+     0.02,
+     0.06
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": 7.972211368999194,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), bảng A.3",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Để so: bảng mẫu gán ngược nên lớn hơn 0,634 m3/s."
+ },
+ {
+  "ma": "N2-B1",
+  "loai": "thuong",
+  "mo_ta": "Cách B, 10 tầng, cửa ra ngoài lớn hơn: trường hợp 2 quyết định",
+  "cong_thuc": "Q = 0,83·A_mo·căn(20) + 0,83·tổng khe đóng·căn(20); lấy max(TH1, TH2)",
+  "vao": {
+   "A_mo_tang_chay": {
+    "gia_tri": [
+     1.98
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH1": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "A_mo_ra_ngoai": {
+    "gia_tri": [
+     2.64
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH2": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q1": {
+    "gia_tri": 7.757814241137771,
+    "don_vi": "m3/s"
+   },
+   "Q2": {
+    "gia_tri": 10.170531588860042,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 10.170531588860042,
+    "don_vi": "m3/s"
+   },
+   "quyet_dinh": "TH2"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 b), D.12 a); khe: EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "TH1 đóng: 9 cửa tầng + cửa ra ngoài; TH2 đóng: 10 cửa tầng."
+ },
+ {
+  "ma": "N2-B2",
+  "loai": "thuong",
+  "mo_ta": "Cách B, tầng cháy có hai cửa vào buồng thang đều mở: trường hợp 1 quyết định",
+  "cong_thuc": "Q = 0,83·A_mo·căn(20) + 0,83·tổng khe đóng·căn(20); lấy max(TH1, TH2)",
+  "vao": {
+   "A_mo_tang_chay": {
+    "gia_tri": [
+     1.98,
+     1.98
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH1": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "A_mo_ra_ngoai": {
+    "gia_tri": [
+     2.64
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH2": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q1": {
+    "gia_tri": 15.10732246958408,
+    "don_vi": "m3/s"
+   },
+   "Q2": {
+    "gia_tri": 10.20765031728654,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 15.10732246958408,
+    "don_vi": "m3/s"
+   },
+   "quyet_dinh": "TH1"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 b): các cửa ... đều mở",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Mọi cửa tầng cháy vào thang cùng mở; TH2 có 11 cửa tầng đóng."
+ },
+ {
+  "ma": "N2-B3",
+  "loai": "bien",
+  "mo_ta": "Cách B, hai trường hợp bằng nhau",
+  "cong_thuc": "Q = 0,83·A_mo·căn(20) + 0,83·tổng khe đóng·căn(20); lấy max(TH1, TH2)",
+  "vao": {
+   "A_mo_tang_chay": {
+    "gia_tri": [
+     1.98
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH1": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "A_mo_ra_ngoai": {
+    "gia_tri": [
+     1.98
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH2": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q1": {
+    "gia_tri": 7.683576784284778,
+    "don_vi": "m3/s"
+   },
+   "Q2": {
+    "gia_tri": 7.683576784284778,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 7.683576784284778,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 b)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "N2-B4",
+  "loai": "thuong",
+  "mo_ta": "Cách B, N2 có khoang đệm: cửa thang và cửa khoang đệm cùng mở, nối tiếp",
+  "cong_thuc": "A_mo = (tổng 1/Ai^2)^(-1/2); Q = 0,83·A_mo·căn(20) + 0,83·tổng khe đóng·căn(20); lấy max(TH1, TH2)",
+  "vao": {
+   "A_noi_tiep_tang_chay": {
+    "gia_tri": [
+     1.98,
+     1.98
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH1": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "A_mo_ra_ngoai": {
+    "gia_tri": [
+     2.64
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH2": {
+    "gia_tri": [
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "A_mo": {
+    "gia_tri": 1.4000714267493641,
+    "don_vi": "m2"
+   },
+   "Q1": {
+    "gia_tri": 5.605193119412176,
+    "don_vi": "m3/s"
+   },
+   "Q2": {
+    "gia_tri": 10.170531588860042,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 10.170531588860042,
+    "don_vi": "m3/s"
+   },
+   "quyet_dinh": "TH2"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 b), D.10 h)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Bỏ qua khí cấp riêng cho khoang đệm. Nếu lõi chỉ nhận một cửa mở mỗi tầng thì ca này là phần chưa làm, không phải sai số."
+ },
+ {
+  "ma": "N2-A1",
+  "loai": "thuong",
+  "mo_ta": "Cách A cho cùng buồng thang N2-B1 để in cạnh cách B: 2 cửa mở 1,98 m2, 10 cửa đóng khe 0,01 ở 20 Pa",
+  "cong_thuc": "Q = n1·v·S + n2·1,5·Ae·0,83·căn(dP)",
+  "vao": {
+   "n1": {
+    "gia_tri": 2,
+    "don_vi": "cửa"
+   },
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "S": {
+    "gia_tri": 1.98,
+    "don_vi": "m2"
+   },
+   "n2": {
+    "gia_tri": 10,
+    "don_vi": "cửa"
+   },
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_mo": {
+    "gia_tri": 5.148,
+    "don_vi": "m3/s"
+   },
+   "Q_dong": {
+    "gia_tri": 0.5567809263974476,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 5.704780926397447,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "cách A của kế hoạch; EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Cách A chỉ bằng khoảng 0,56 lần cách B (N2-B1)."
+ },
+ {
+  "ma": "N2-A2",
+  "loai": "bien",
+  "mo_ta": "Áp dư thật mà vận tốc 1,3 m/s của cách A giữ được qua cửa mở, soát với 20 Pa",
+  "cong_thuc": "dP = (v / 0,83)^2",
+  "vao": {
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   }
+  },
+  "ra": {
+   "dP": {
+    "gia_tri": 2.4531862389316306,
+    "don_vi": "Pa"
+   },
+   "v_o_20Pa": {
+    "gia_tri": 3.711872842649651,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11, D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "2,45 Pa < 20 Pa. Giữ 20 Pa qua cửa mở cần 3,71 m/s."
+ },
+ {
+  "ma": "N2-A3",
+  "loai": "bien",
+  "mo_ta": "Cách A không có cửa đóng (n2 = 0) là hợp lệ",
+  "cong_thuc": "Q = n1·v·S",
+  "vao": {
+   "n1": {
+    "gia_tri": 1,
+    "don_vi": "cửa"
+   },
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "S": {
+    "gia_tri": 2,
+    "don_vi": "m2"
+   },
+   "n2": {
+    "gia_tri": 0,
+    "don_vi": "cửa"
+   },
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": 2.6,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "cách A của kế hoạch",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "N2-H1",
+  "loai": "hong",
+  "mo_ta": "Diện tích cửa mở bằng 0",
+  "cong_thuc": "Q = 0,83·A_mo·căn(20) + 0,83·tổng khe đóng·căn(20); lấy max(TH1, TH2)",
+  "vao": {
+   "A_mo_tang_chay": {
+    "gia_tri": [
+     0
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH1": {
+    "gia_tri": [
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "A_mo_ra_ngoai": {
+    "gia_tri": [
+     2.64
+    ],
+    "don_vi": "m2"
+   },
+   "khe_dong_TH2": {
+    "gia_tri": [
+     0.01
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "A1"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 b)",
+  "sai_so": {},
+  "ghi_chu": "`o` = ô diện tích cửa tầng cháy."
+ },
+ {
+  "ma": "N2-H2",
+  "loai": "hong",
+  "mo_ta": "Số cửa mở âm",
+  "cong_thuc": "Q = n1·v·S + ...",
+  "vao": {
+   "n1": {
+    "gia_tri": -1,
+    "don_vi": "cửa"
+   },
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "S": {
+    "gia_tri": 1.98,
+    "don_vi": "m2"
+   },
+   "n2": {
+    "gia_tri": 10,
+    "don_vi": "cửa"
+   },
+   "Ae": {
+    "gia_tri": 0.01,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "n_mo"
+  },
+  "can_cu": "cách A của kế hoạch",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "TM-B1",
+  "loai": "thuong",
+  "mo_ta": "Giếng thang máy, cách B: một cửa tầng chính mở 2 m2, 26 cửa đóng khe 0,06, 20 Pa",
+  "cong_thuc": "Q = 0,83·A_mo·căn(20) + n·0,83·Ae·căn(20)",
+  "vao": {
+   "A_mo": {
+    "gia_tri": 2,
+    "don_vi": "m2"
+   },
+   "n_dong": {
+    "gia_tri": 26,
+    "don_vi": "cửa"
+   },
+   "Ae": {
+    "gia_tri": 0.06,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_mo": {
+    "gia_tri": 7.423745685299302,
+    "don_vi": "m3/s"
+   },
+   "Q_dong": {
+    "gia_tri": 5.790521634533455,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 13.214267319832757,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 a), D.12 c); EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Lấy cả lỗ cửa 2 m2; D.12 c) cho cabin đứng tại tầng đó nên lỗ thật nhỏ hơn: thiên an toàn, xem nghi vấn."
+ },
+ {
+  "ma": "KD-B1",
+  "loai": "thuong",
+  "mo_ta": "Khoang đệm N3 tầng cháy: một cửa 0,9×2,2 mở giữ 1,3 m/s, một cửa đóng khe 0,02 ở 20 Pa",
+  "cong_thuc": "Q = 1,3·S + 0,83·Ae·căn(20)",
+  "vao": {
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "S": {
+    "gia_tri": 1.98,
+    "don_vi": "m2"
+   },
+   "Ae_dong": {
+    "gia_tri": 0.02,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_mo": {
+    "gia_tri": 2.574,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0.07423745685299302,
+    "don_vi": "m3/s"
+   },
+   "Q": {
+    "gia_tri": 2.6482374568529927,
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 (đoạn vận tốc 1,3 m/s)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Rò cửa đóng lấy ở 20 Pa là thiên an toàn. Lưu lượng cho MỘT tầng cháy, không nhân số tầng."
+ },
+ {
+  "ma": "KD-B2",
+  "loai": "thuong",
+  "mo_ta": "Khoang đệm, mọi cửa đóng (0,01 + 0,02): lưu lượng ở hai đầu khoảng 20 – 50 Pa",
+  "cong_thuc": "Q = 0,83·tổng Ae·căn(dP)",
+  "vao": {
+   "A": {
+    "gia_tri": [
+     0.01,
+     0.02
+    ],
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": [
+     20,
+     50
+    ],
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q": {
+    "gia_tri": [
+     0.11135618527948953,
+     0.17606958851545032
+    ],
+    "don_vi": "m3/s"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11 c)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "V13-01",
+  "loai": "thuong",
+  "mo_ta": "Đủ vận tốc",
+  "cong_thuc": "v = (Q − Q_ro) / S >= 1,3",
+  "vao": {
+   "Q": {
+    "gia_tri": 3.0,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0.1,
+    "don_vi": "m3/s"
+   },
+   "S": {
+    "gia_tri": 1.98,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 1.4646464646464645,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "V13-02",
+  "loai": "bien",
+  "mo_ta": "Đúng 1,3 m/s là đạt",
+  "cong_thuc": "v = (Q − Q_ro) / S >= 1,3",
+  "vao": {
+   "Q": {
+    "gia_tri": 2.6,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0,
+    "don_vi": "m3/s"
+   },
+   "S": {
+    "gia_tri": 2.0,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 1.3,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "V13-03",
+  "loai": "bien",
+  "mo_ta": "Thiếu 0,0001 m3/s là không đạt",
+  "cong_thuc": "v = (Q − Q_ro) / S >= 1,3",
+  "vao": {
+   "Q": {
+    "gia_tri": 2.5999,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0,
+    "don_vi": "m3/s"
+   },
+   "S": {
+    "gia_tri": 2.0,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 1.29995,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "So ngưỡng bằng số chưa làm tròn: 1,29995 không được hiện 1,30 rồi báo đạt."
+ },
+ {
+  "ma": "V13-04",
+  "loai": "thuong",
+  "mo_ta": "Quạt phòng đệm hầm của hồ sơ mẫu (0,272 m3/s) đem kiểm cửa mở 0,9×2,2",
+  "cong_thuc": "v = (Q − Q_ro) / S >= 1,3",
+  "vao": {
+   "Q": {
+    "gia_tri": 0.272,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0,
+    "don_vi": "m3/s"
+   },
+   "S": {
+    "gia_tri": 1.98,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 0.1373737373737374,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "V13-05",
+  "loai": "hong",
+  "mo_ta": "Thiếu kích thước cửa",
+  "cong_thuc": "v = (Q − Q_ro) / S >= 1,3",
+  "vao": {
+   "Q": {
+    "gia_tri": 2.6,
+    "don_vi": "m3/s"
+   },
+   "Q_ro": {
+    "gia_tri": 0,
+    "don_vi": "m3/s"
+   },
+   "S": {
+    "gia_tri": null,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "S"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CUA2-01",
+  "loai": "thuong",
+  "mo_ta": "Cửa hai cánh 0,9 + 0,4 cao 2,2 m. Cánh lớn đủ rộng thoát nạn",
+  "cong_thuc": "S = cánh lớn nếu >= A_can, ngược lại cả cửa",
+  "vao": {
+   "rong_lon": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "rong_nho": {
+    "gia_tri": 0.4,
+    "don_vi": "m"
+   },
+   "cao": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "A_can": {
+    "gia_tri": 1.8,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "S": {
+    "gia_tri": 1.9800000000000002,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 b)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CUA2-02",
+  "loai": "bien",
+  "mo_ta": "Cửa hai cánh 0,9 + 0,4 cao 2,2 m. Cánh lớn vừa bằng diện tích cần (không nhỏ hơn)",
+  "cong_thuc": "S = cánh lớn nếu >= A_can, ngược lại cả cửa",
+  "vao": {
+   "rong_lon": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "rong_nho": {
+    "gia_tri": 0.4,
+    "don_vi": "m"
+   },
+   "cao": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "A_can": {
+    "gia_tri": 1.9800000000000002,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "S": {
+    "gia_tri": 1.9800000000000002,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 b)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CUA2-03",
+  "loai": "bien",
+  "mo_ta": "Cửa hai cánh 0,9 + 0,4 cao 2,2 m. Cánh lớn hụt: lấy cả hai cánh",
+  "cong_thuc": "S = cánh lớn nếu >= A_can, ngược lại cả cửa",
+  "vao": {
+   "rong_lon": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "rong_nho": {
+    "gia_tri": 0.4,
+    "don_vi": "m"
+   },
+   "cao": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "A_can": {
+    "gia_tri": 1.99,
+    "don_vi": "m2"
+   }
+  },
+  "ra": {
+   "S": {
+    "gia_tri": 2.8600000000000003,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 b)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "AP-01",
+  "loai": "bien",
+  "mo_ta": "Áp dư 19,99 Pa trong buồng thang N2",
+  "cong_thuc": "20 <= dP <= 50",
+  "vao": {
+   "dP": {
+    "gia_tri": 19.99,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11, D.12 a)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "AP-02",
+  "loai": "bien",
+  "mo_ta": "Áp dư 20,0 Pa trong buồng thang N2",
+  "cong_thuc": "20 <= dP <= 50",
+  "vao": {
+   "dP": {
+    "gia_tri": 20.0,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11, D.12 a)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "AP-03",
+  "loai": "bien",
+  "mo_ta": "Áp dư 50,0 Pa trong buồng thang N2",
+  "cong_thuc": "20 <= dP <= 50",
+  "vao": {
+   "dP": {
+    "gia_tri": 50.0,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11, D.12 a)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "AP-04",
+  "loai": "bien",
+  "mo_ta": "Áp dư 50,01 Pa trong buồng thang N2",
+  "cong_thuc": "20 <= dP <= 50",
+  "vao": {
+   "dP": {
+    "gia_tri": 50.01,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.11, D.12 a)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "AP-05",
+  "loai": "bien",
+  "mo_ta": "Cửa đóng trên lối thoát nạn: thang dư 35 Pa, hành lang âm 20 Pa vì đang hút khói",
+  "cong_thuc": "dP cửa = p_thang − p_hanh_lang <= 50",
+  "vao": {
+   "p_thang": {
+    "gia_tri": 35,
+    "don_vi": "Pa"
+   },
+   "p_hanh_lang": {
+    "gia_tri": -20,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "dP_cua": {
+    "gia_tri": 55,
+    "don_vi": "Pa"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 d): tác dụng đồng thời của hút xả khói và cấp khí",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Từng hệ riêng thì đạt, chạy cùng thì không. Kế hoạch chưa nêu phép kiểm này."
+ },
+ {
+  "ma": "QUAT-01",
+  "loai": "thuong",
+  "mo_ta": "Quạt cho 6,948 m3/s, dự phòng rò ống 15 %",
+  "cong_thuc": "Q_quat = Q·(1 + r/100)·3600",
+  "vao": {
+   "Q": {
+    "gia_tri": 6.948,
+    "don_vi": "m3/s"
+   },
+   "r": {
+    "gia_tri": 15,
+    "don_vi": "%"
+   }
+  },
+  "ra": {
+   "Q_quat": {
+    "gia_tri": 28764.719999999998,
+    "don_vi": "m3/h"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), 15.2.12",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Hồ sơ mẫu không cộng khoản này (đã có hệ số 1,5 ở khe cửa đóng)."
+ },
+ {
+  "ma": "QUAT-02",
+  "loai": "bien",
+  "mo_ta": "Quạt cho 6,948 m3/s, dự phòng rò ống 0 %",
+  "cong_thuc": "Q_quat = Q·(1 + r/100)·3600",
+  "vao": {
+   "Q": {
+    "gia_tri": 6.948,
+    "don_vi": "m3/s"
+   },
+   "r": {
+    "gia_tri": 0,
+    "don_vi": "%"
+   }
+  },
+  "ra": {
+   "Q_quat": {
+    "gia_tri": 25012.800000000003,
+    "don_vi": "m3/h"
+   }
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), 15.2.12",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Hồ sơ mẫu không cộng khoản này (đã có hệ số 1,5 ở khe cửa đóng)."
+ },
+ {
+  "ma": "QUAT-03",
+  "loai": "hong",
+  "mo_ta": "Dự phòng âm",
+  "cong_thuc": "Q_quat = Q·(1 + r/100)·3600",
+  "vao": {
+   "Q": {
+    "gia_tri": 6.948,
+    "don_vi": "m3/s"
+   },
+   "r": {
+    "gia_tri": -5,
+    "don_vi": "%"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "r"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), 15.2.12",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "VAN-01",
+  "loai": "thuong",
+  "mo_ta": "Buồng thang hồ sơ mẫu: 6,948 m3/s vào thang, 14 cửa đóng khe 0,022",
+  "cong_thuc": "Q_ro50 = 0,83·Ae·căn(50); A = max(0; Q − Q_ro50) / (0,83·căn(50))",
+  "vao": {
+   "Q_vao": {
+    "gia_tri": 6.948,
+    "don_vi": "m3/s"
+   },
+   "Ae_dong": {
+    "gia_tri": 0.308,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_thua": {
+    "gia_tri": 5.140352224574711,
+    "don_vi": "m3/s"
+   },
+   "A_van": {
+    "gia_tri": 0.8758501001648513,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a), d); EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.25) với 50 Pa thay 60 Pa",
+  "sai_so": {
+   "tuyet_doi": 1e-06
+  },
+  "ghi_chu": "Q_vao là khí thật vào thang (không gồm rò ống); rò cửa đóng tính ở 50 Pa, không nhân 1,5. Lấy rò ở áp thiết kế 20 hoặc 30 Pa thì van to hơn."
+ },
+ {
+  "ma": "VAN-02",
+  "loai": "bien",
+  "mo_ta": "Khí vào vừa bằng rò ở 50 Pa: van bằng 0",
+  "cong_thuc": "Q_ro50 = 0,83·Ae·căn(50); A = max(0; Q − Q_ro50) / (0,83·căn(50))",
+  "vao": {
+   "Q_vao": {
+    "gia_tri": 1.7606958851545031,
+    "don_vi": "m3/s"
+   },
+   "Ae_dong": {
+    "gia_tri": 0.3,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_thua": {
+    "gia_tri": 0.0,
+    "don_vi": "m3/s"
+   },
+   "A_van": {
+    "gia_tri": 0.0,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a), d); EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.25) với 50 Pa thay 60 Pa",
+  "sai_so": {
+   "tuyet_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "VAN-03",
+  "loai": "bien",
+  "mo_ta": "Khí vào ít hơn rò ở 50 Pa: không cần van, cấm ra diện tích âm",
+  "cong_thuc": "Q_ro50 = 0,83·Ae·căn(50); A = max(0; Q − Q_ro50) / (0,83·căn(50))",
+  "vao": {
+   "Q_vao": {
+    "gia_tri": 1.0,
+    "don_vi": "m3/s"
+   },
+   "Ae_dong": {
+    "gia_tri": 0.3,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "Q_thua": {
+    "gia_tri": 0.0,
+    "don_vi": "m3/s"
+   },
+   "A_van": {
+    "gia_tri": 0.0,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a), d); EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.25) với 50 Pa thay 60 Pa",
+  "sai_so": {
+   "tuyet_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "VAN-04",
+  "loai": "hong",
+  "mo_ta": "Thiếu diện tích khe cửa đóng",
+  "cong_thuc": "Q_ro50 = 0,83·Ae·căn(50); A = max(0; Q − Q_ro50) / (0,83·căn(50))",
+  "vao": {
+   "Q_vao": {
+    "gia_tri": 6.948,
+    "don_vi": "m3/s"
+   },
+   "Ae_dong": {
+    "gia_tri": null,
+    "don_vi": "m2"
+   },
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "Ae"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "LUC-01",
+  "loai": "thuong",
+  "mo_ta": "Cửa 0,9×2,2, 50 Pa, tay co 30 N",
+  "cong_thuc": "F = Fdc + dP·W·H·W / (2·(W − d)); giới hạn 100 N",
+  "vao": {
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   },
+   "W": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "H": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "d": {
+    "gia_tri": 0.06,
+    "don_vi": "m"
+   },
+   "Fdc": {
+    "gia_tri": 30,
+    "don_vi": "N"
+   }
+  },
+  "ra": {
+   "F": {
+    "gia_tri": 83.03571428571428,
+    "don_vi": "N"
+   },
+   "dP_max": {
+    "gia_tri": 65.993265993266,
+    "don_vi": "Pa"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.26), 4.2.2.3; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.1.6 chỉ nêu định tính",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "LUC-02",
+  "loai": "bien",
+  "mo_ta": "Đúng 100 N là đạt",
+  "cong_thuc": "F = Fdc + dP·W·H·W / (2·(W − d)); giới hạn 100 N",
+  "vao": {
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   },
+   "W": {
+    "gia_tri": 1.0,
+    "don_vi": "m"
+   },
+   "H": {
+    "gia_tri": 2.0,
+    "don_vi": "m"
+   },
+   "d": {
+    "gia_tri": 0.5,
+    "don_vi": "m"
+   },
+   "Fdc": {
+    "gia_tri": 0,
+    "don_vi": "N"
+   }
+  },
+  "ra": {
+   "F": {
+    "gia_tri": 100.0,
+    "don_vi": "N"
+   },
+   "dP_max": {
+    "gia_tri": 50.0,
+    "don_vi": "Pa"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.26), 4.2.2.3; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.1.6 chỉ nêu định tính",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "d = 0,5 m chỉ để ra số tròn, không phải tay nắm thật."
+ },
+ {
+  "ma": "LUC-03",
+  "loai": "bien",
+  "mo_ta": "Hơn 100 N một chút",
+  "cong_thuc": "F = Fdc + dP·W·H·W / (2·(W − d)); giới hạn 100 N",
+  "vao": {
+   "dP": {
+    "gia_tri": 50.01,
+    "don_vi": "Pa"
+   },
+   "W": {
+    "gia_tri": 1.0,
+    "don_vi": "m"
+   },
+   "H": {
+    "gia_tri": 2.0,
+    "don_vi": "m"
+   },
+   "d": {
+    "gia_tri": 0.5,
+    "don_vi": "m"
+   },
+   "Fdc": {
+    "gia_tri": 0,
+    "don_vi": "N"
+   }
+  },
+  "ra": {
+   "F": {
+    "gia_tri": 100.02,
+    "don_vi": "N"
+   },
+   "dP_max": {
+    "gia_tri": 50.0,
+    "don_vi": "Pa"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.26), 4.2.2.3; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.1.6 chỉ nêu định tính",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "LUC-04",
+  "loai": "thuong",
+  "mo_ta": "Cửa rộng 1,2×2,2, 50 Pa, tay co 45 N",
+  "cong_thuc": "F = Fdc + dP·W·H·W / (2·(W − d)); giới hạn 100 N",
+  "vao": {
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   },
+   "W": {
+    "gia_tri": 1.2,
+    "don_vi": "m"
+   },
+   "H": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "d": {
+    "gia_tri": 0.06,
+    "don_vi": "m"
+   },
+   "Fdc": {
+    "gia_tri": 45,
+    "don_vi": "N"
+   }
+  },
+  "ra": {
+   "F": {
+    "gia_tri": 114.47368421052633,
+    "don_vi": "N"
+   },
+   "dP_max": {
+    "gia_tri": 39.58333333333333,
+    "don_vi": "Pa"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2), (A.26), 4.2.2.3; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.1.6 chỉ nêu định tính",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "LUC-05",
+  "loai": "hong",
+  "mo_ta": "Tay nắm nằm ngoài cánh cửa (d >= W)",
+  "cong_thuc": "F = Fdc + dP·W·H·W / (2·(W − d)); giới hạn 100 N",
+  "vao": {
+   "dP": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   },
+   "W": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "H": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "d": {
+    "gia_tri": 0.9,
+    "don_vi": "m"
+   },
+   "Fdc": {
+    "gia_tri": 30,
+    "don_vi": "N"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "d"
+  },
+  "can_cu": "EN 12101-6:2005 (tham khảo, trích ở khao_sat/C2)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "NHIET-01",
+  "loai": "thuong",
+  "mo_ta": "Mùa lạnh: trong 25, ngoài 10 °C, áp dư chân thang 20 Pa",
+  "cong_thuc": "p(h) = p0 + (353/(273+t_ngoai) − 353/(273+t_trong))·9,81·h",
+  "vao": {
+   "p0": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   },
+   "t_trong": {
+    "gia_tri": 25,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": 10,
+    "don_vi": "độ C"
+   },
+   "h": {
+    "gia_tri": [
+     0,
+     3.5,
+     7,
+     35
+    ],
+    "don_vi": "m trên mốc p0"
+   }
+  },
+  "ra": {
+   "p": {
+    "gia_tri": [
+     20.0,
+     22.155759539450283,
+     24.311519078900567,
+     41.55759539450284
+    ],
+    "don_vi": "Pa"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "thủy tĩnh; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Mốc h = 0 đặt ở chân thang; so với không khí NGOÀI TRỜI, trong khi D.11 so với gian phòng lân cận."
+ },
+ {
+  "ma": "NHIET-02",
+  "loai": "thuong",
+  "mo_ta": "Mùa nóng: trong 26, ngoài 38 °C, áp dư chân thang 40 Pa: lên cao áp GIẢM",
+  "cong_thuc": "p(h) = p0 + (353/(273+t_ngoai) − 353/(273+t_trong))·9,81·h",
+  "vao": {
+   "p0": {
+    "gia_tri": 40,
+    "don_vi": "Pa"
+   },
+   "t_trong": {
+    "gia_tri": 26,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": 38,
+    "don_vi": "độ C"
+   },
+   "h": {
+    "gia_tri": [
+     0,
+     3.5,
+     7,
+     35
+    ],
+    "don_vi": "m trên mốc p0"
+   }
+  },
+  "ra": {
+   "p": {
+    "gia_tri": [
+     40.0,
+     38.43591112927335,
+     36.8718222585467,
+     24.35911129273351
+    ],
+    "don_vi": "Pa"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "thủy tĩnh; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Mốc h = 0 đặt ở chân thang; so với không khí NGOÀI TRỜI, trong khi D.11 so với gian phòng lân cận."
+ },
+ {
+  "ma": "NHIET-03",
+  "loai": "bien",
+  "mo_ta": "Trong bằng ngoài: áp như nhau mọi tầng",
+  "cong_thuc": "p(h) = p0 + (353/(273+t_ngoai) − 353/(273+t_trong))·9,81·h",
+  "vao": {
+   "p0": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   },
+   "t_trong": {
+    "gia_tri": 25,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": 25,
+    "don_vi": "độ C"
+   },
+   "h": {
+    "gia_tri": [
+     0,
+     3.5,
+     7,
+     35
+    ],
+    "don_vi": "m trên mốc p0"
+   }
+  },
+  "ra": {
+   "p": {
+    "gia_tri": [
+     30.0,
+     30.0,
+     30.0,
+     30.0
+    ],
+    "don_vi": "Pa"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "thủy tĩnh; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Mốc h = 0 đặt ở chân thang; so với không khí NGOÀI TRỜI, trong khi D.11 so với gian phòng lân cận."
+ },
+ {
+  "ma": "NHIET-04",
+  "loai": "thuong",
+  "mo_ta": "Thang cao 60 m, mùa lạnh: chân 20 Pa thì đỉnh vượt 50 Pa",
+  "cong_thuc": "p(h) = p0 + (353/(273+t_ngoai) − 353/(273+t_trong))·9,81·h",
+  "vao": {
+   "p0": {
+    "gia_tri": 20,
+    "don_vi": "Pa"
+   },
+   "t_trong": {
+    "gia_tri": 25,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": 10,
+    "don_vi": "độ C"
+   },
+   "h": {
+    "gia_tri": [
+     0,
+     60
+    ],
+    "don_vi": "m trên mốc p0"
+   }
+  },
+  "ra": {
+   "p": {
+    "gia_tri": [
+     20.0,
+     56.95587781914772
+    ],
+    "don_vi": "Pa"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "thủy tĩnh; QCVN 06:2022/BXD và Sửa đổi 1:2023, D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Mốc h = 0 đặt ở chân thang; so với không khí NGOÀI TRỜI, trong khi D.11 so với gian phòng lân cận."
+ },
+ {
+  "ma": "NHIET-05",
+  "loai": "bien",
+  "mo_ta": "Chiều cao thang lớn nhất còn giữ được 20 – 50 Pa ở mọi tầng, trong 25, ngoài 10 °C",
+  "cong_thuc": "H = 30 / (d_ro·9,81)",
+  "vao": {
+   "t_trong": {
+    "gia_tri": 25,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": 10,
+    "don_vi": "độ C"
+   }
+  },
+  "ra": {
+   "H": {
+    "gia_tri": 48.70673100524694,
+    "don_vi": "m"
+   }
+  },
+  "can_cu": "suy từ D.12 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Chỉ để tham khảo; bỏ qua tổn thất dọc thang."
+ },
+ {
+  "ma": "NHIET-06",
+  "loai": "bien",
+  "mo_ta": "Để trống nhiệt độ: không xét, không phải lỗi",
+  "cong_thuc": "p(h) = p0 + (353/(273+t_ngoai) − 353/(273+t_trong))·9,81·h",
+  "vao": {
+   "p0": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   },
+   "t_trong": {
+    "gia_tri": null,
+    "don_vi": "độ C"
+   },
+   "t_ngoai": {
+    "gia_tri": null,
+    "don_vi": "độ C"
+   },
+   "h": {
+    "gia_tri": [
+     0,
+     3.5,
+     7,
+     35
+    ],
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "xet_nhiet_do": false,
+   "ghi_ro_khong_xet": true
+  },
+  "can_cu": "kế hoạch mục 3",
+  "sai_so": {},
+  "ghi_chu": "Gõ một ô, trống một ô: phải nhắc, không tự lấy 0 °C."
+ },
+ {
+  "ma": "BU-01",
+  "loai": "thuong",
+  "mo_ta": "Bù 90 % cho 36.000 kg/h khói, không khí ngoài 35 °C",
+  "cong_thuc": "Ga = r·G; ro = 353/(273+t); La = Ga/ro; A >= La/3600/6",
+  "vao": {
+   "G_khoi": {
+    "gia_tri": 36000,
+    "don_vi": "kg/h"
+   },
+   "r": {
+    "gia_tri": 90,
+    "don_vi": "%"
+   },
+   "t": {
+    "gia_tri": 35,
+    "don_vi": "độ C"
+   }
+  },
+  "ra": {
+   "Ga": {
+    "gia_tri": 32400.0,
+    "don_vi": "kg/h"
+   },
+   "ro": {
+    "gia_tri": 1.146103896103896,
+    "don_vi": "kg/m3"
+   },
+   "La": {
+    "gia_tri": 28269.688385269124,
+    "don_vi": "m3/h"
+   },
+   "A_min": {
+    "gia_tri": 1.3087818696883853,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a); 353/T: kế hoạch mục 3",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Đổi qua KHỐI LƯỢNG: lấy thẳng thể tích khói nóng nhân tỉ lệ là sai."
+ },
+ {
+  "ma": "BU-02",
+  "loai": "bien",
+  "mo_ta": "Bù 100 % cho 36.000 kg/h khói, không khí ngoài 20 °C",
+  "cong_thuc": "Ga = r·G; ro = 353/(273+t); La = Ga/ro; A >= La/3600/6",
+  "vao": {
+   "G_khoi": {
+    "gia_tri": 36000,
+    "don_vi": "kg/h"
+   },
+   "r": {
+    "gia_tri": 100,
+    "don_vi": "%"
+   },
+   "t": {
+    "gia_tri": 20,
+    "don_vi": "độ C"
+   }
+  },
+  "ra": {
+   "Ga": {
+    "gia_tri": 36000.0,
+    "don_vi": "kg/h"
+   },
+   "ro": {
+    "gia_tri": 1.204778156996587,
+    "don_vi": "kg/m3"
+   },
+   "La": {
+    "gia_tri": 29881.01983002833,
+    "don_vi": "m3/h"
+   },
+   "A_min": {
+    "gia_tri": 1.3833805476864969,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a); 353/T: kế hoạch mục 3",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Đổi qua KHỐI LƯỢNG: lấy thẳng thể tích khói nóng nhân tỉ lệ là sai."
+ },
+ {
+  "ma": "BU-03",
+  "loai": "bien",
+  "mo_ta": "Đúng 6 m/s là đạt",
+  "cong_thuc": "v = La/3600/A <= 6, chỉ với lỗ người thoát qua",
+  "vao": {
+   "La": {
+    "gia_tri": 21600,
+    "don_vi": "m3/h"
+   },
+   "A": {
+    "gia_tri": 1.0,
+    "don_vi": "m2"
+   },
+   "nguoi_thoat_qua": true
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 6.0,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "BU-04",
+  "loai": "bien",
+  "mo_ta": "6,0003 m/s là không đạt",
+  "cong_thuc": "v = La/3600/A <= 6, chỉ với lỗ người thoát qua",
+  "vao": {
+   "La": {
+    "gia_tri": 21601,
+    "don_vi": "m3/h"
+   },
+   "A": {
+    "gia_tri": 1.0,
+    "don_vi": "m2"
+   },
+   "nguoi_thoat_qua": true
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 6.000277777777778,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "BU-05",
+  "loai": "thuong",
+  "mo_ta": "10 m/s qua lỗ người KHÔNG thoát qua: không có giới hạn vận tốc",
+  "cong_thuc": "v = La/3600/A <= 6, chỉ với lỗ người thoát qua",
+  "vao": {
+   "La": {
+    "gia_tri": 36000,
+    "don_vi": "m3/h"
+   },
+   "A": {
+    "gia_tri": 1.0,
+    "don_vi": "m2"
+   },
+   "nguoi_thoat_qua": false
+  },
+  "ra": {
+   "v": {
+    "gia_tri": 10.0,
+    "don_vi": "m/s"
+   },
+   "ket_luan": "KHÔNG ÁP DỤNG"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a)",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": ""
+ },
+ {
+  "ma": "BU-06",
+  "loai": "thuong",
+  "mo_ta": "Cửa bù 1,6 × 2,2 m, biên dưới lớp khói 2,0 m: chỉ tính phần dưới lớp khói",
+  "cong_thuc": "A = b·(min(mép trên; z_khoi) − mép dưới)",
+  "vao": {
+   "b": {
+    "gia_tri": 1.6,
+    "don_vi": "m"
+   },
+   "mep_duoi": {
+    "gia_tri": 0,
+    "don_vi": "m"
+   },
+   "mep_tren": {
+    "gia_tri": 2.2,
+    "don_vi": "m"
+   },
+   "z_khoi": {
+    "gia_tri": 2.0,
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "A": {
+    "gia_tri": 3.2,
+    "don_vi": "m2"
+   }
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.14.5 a): phần ô cửa nằm dưới biên dưới của tầng khói",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Lấy cả cửa (3,52 m2) là sai."
+ },
+ {
+  "ma": "BU-07",
+  "loai": "hong",
+  "mo_ta": "Không có lưu lượng hút khói (0): không được lập hệ bù khí riêng",
+  "cong_thuc": "Ga = r·G; ro = 353/(273+t); La = Ga/ro; A >= La/3600/6",
+  "vao": {
+   "G_khoi": {
+    "gia_tri": 0,
+    "don_vi": "kg/h"
+   },
+   "r": {
+    "gia_tri": 90,
+    "don_vi": "%"
+   },
+   "t": {
+    "gia_tri": 35,
+    "don_vi": "độ C"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "G_khoi"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.1.6: không được phép áp dụng riêng hệ thống cấp không khí bù mà không có hệ thống hút xả khói tương ứng",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "BU-08",
+  "loai": "hong",
+  "mo_ta": "Nhiệt độ −273 °C",
+  "cong_thuc": "Ga = r·G; ro = 353/(273+t); La = Ga/ro; A >= La/3600/6",
+  "vao": {
+   "G_khoi": {
+    "gia_tri": 36000,
+    "don_vi": "kg/h"
+   },
+   "r": {
+    "gia_tri": 90,
+    "don_vi": "%"
+   },
+   "t": {
+    "gia_tri": -273,
+    "don_vi": "độ C"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "t"
+  },
+  "can_cu": "chia cho 0",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CACH-01",
+  "loai": "bien",
+  "mo_ta": "Khoảng cách miệng cấp – miệng hút theo phương đứng: 1,5 m",
+  "cong_thuc": "khoảng cách >= ngưỡng",
+  "vao": {
+   "khoang_cach": {
+    "gia_tri": 1.5,
+    "don_vi": "m"
+   },
+   "nguong": {
+    "gia_tri": 1.5,
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.13 f)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CACH-02",
+  "loai": "bien",
+  "mo_ta": "Khoảng cách miệng cấp – miệng hút theo phương đứng: 1,49 m",
+  "cong_thuc": "khoảng cách >= ngưỡng",
+  "vao": {
+   "khoang_cach": {
+    "gia_tri": 1.49,
+    "don_vi": "m"
+   },
+   "nguong": {
+    "gia_tri": 1.5,
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.13 f)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CACH-03",
+  "loai": "bien",
+  "mo_ta": "Khoảng cách cửa lấy gió – cửa xả khói: 5,0 m",
+  "cong_thuc": "khoảng cách >= ngưỡng",
+  "vao": {
+   "khoang_cach": {
+    "gia_tri": 5.0,
+    "don_vi": "m"
+   },
+   "nguong": {
+    "gia_tri": 5.0,
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "ket_luan": "ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.13 c)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "CACH-04",
+  "loai": "bien",
+  "mo_ta": "Khoảng cách cửa lấy gió – cửa xả khói: 4,99 m",
+  "cong_thuc": "khoảng cách >= ngưỡng",
+  "vao": {
+   "khoang_cach": {
+    "gia_tri": 4.99,
+    "don_vi": "m"
+   },
+   "nguong": {
+    "gia_tri": 5.0,
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "ket_luan": "KHÔNG ĐẠT"
+  },
+  "can_cu": "QCVN 06:2022/BXD và Sửa đổi 1:2023, D.13 c)",
+  "sai_so": {},
+  "ghi_chu": ""
+ },
+ {
+  "ma": "ONG-01",
+  "loai": "thuong",
+  "mo_ta": "Trục đứng thép 800×600 mm, ba đoạn 4 m, 18.000 / 12.000 / 6.000 m3/h, miệng xa nhất 30 Pa (gõ), áp dư 50 Pa",
+  "cong_thuc": "V = Q/3600/A; Dh = 4A/P; Re = 66,4·Dh·V; f' = 0,11·(eps/Dh + 68/Re)^0,25 (f' < 0,018 thì f = 0,85f' + 0,0028); dP = 1000·f·L/Dh·ro·V²/2; H = tổng ma sát + miệng + 50",
+  "vao": {
+   "Q": {
+    "gia_tri": [
+     18000,
+     12000,
+     6000
+    ],
+    "don_vi": "m3/h"
+   },
+   "rong": {
+    "gia_tri": 800,
+    "don_vi": "mm"
+   },
+   "cao": {
+    "gia_tri": 600,
+    "don_vi": "mm"
+   },
+   "L": {
+    "gia_tri": [
+     4,
+     4,
+     4
+    ],
+    "don_vi": "m"
+   },
+   "nham": {
+    "gia_tri": 0.09,
+    "don_vi": "mm"
+   },
+   "ro": {
+    "gia_tri": 1.204,
+    "don_vi": "kg/m3"
+   },
+   "dP_mieng": {
+    "gia_tri": 30,
+    "don_vi": "Pa"
+   },
+   "ap_du": {
+    "gia_tri": 50,
+    "don_vi": "Pa"
+   }
+  },
+  "ra": {
+   "V": {
+    "gia_tri": [
+     10.416666666666668,
+     6.944444444444445,
+     3.4722222222222223
+    ],
+    "don_vi": "m/s"
+   },
+   "Dh": {
+    "gia_tri": 685.7142857142857,
+    "don_vi": "mm"
+   },
+   "Re": {
+    "gia_tri": [
+     474285.7142857144,
+     316190.4761904762,
+     158095.2380952381
+    ],
+    "don_vi": ""
+   },
+   "f": {
+    "gia_tri": [
+     0.014836383951224533,
+     0.015554926035024388,
+     0.01719209456932205
+    ],
+    "don_vi": ""
+   },
+   "ma_sat": {
+    "gia_tri": [
+     5.653259003405329,
+     2.6342455275685115,
+     0.7278754994848242
+    ],
+    "don_vi": "Pa"
+   },
+   "tong_ma_sat": {
+    "gia_tri": 9.015380030458665,
+    "don_vi": "Pa"
+   },
+   "H": {
+    "gia_tri": 89.01538003045866,
+    "don_vi": "Pa"
+   },
+   "H_an_toan_10": {
+    "gia_tri": 92.91691803350454,
+    "don_vi": "Pa"
+   }
+  },
+  "can_cu": "ASHRAE Fundamentals 2001 ch.34 (19), (21), (23), (24), như phép tính 13",
+  "sai_so": {
+   "tuong_doi": 1e-06
+  },
+  "ghi_chu": "Không kể cục bộ (tê, côn, cửa lấy gió, van). H_an_toan_10: 10 % của phép tính 13 chỉ nhân vào tổn thất, không nhân vào 50 Pa áp dư."
+ },
+ {
+  "ma": "ONG-02",
+  "loai": "hong",
+  "mo_ta": "Thiếu bề cao ống",
+  "cong_thuc": "Dh = 4A/P",
+  "vao": {
+   "Q": {
+    "gia_tri": [
+     18000
+    ],
+    "don_vi": "m3/h"
+   },
+   "rong": {
+    "gia_tri": 800,
+    "don_vi": "mm"
+   },
+   "cao": {
+    "gia_tri": null,
+    "don_vi": "mm"
+   },
+   "L": {
+    "gia_tri": [
+     4
+    ],
+    "don_vi": "m"
+   }
+  },
+  "ra": {
+   "chan": true,
+   "o": "cao"
+  },
+  "can_cu": "ASHRAE ch.34",
+  "sai_so": {},
+  "ghi_chu": ""
+ }
+]
