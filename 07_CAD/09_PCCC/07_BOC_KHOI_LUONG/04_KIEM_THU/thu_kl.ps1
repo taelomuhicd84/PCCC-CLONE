@@ -81,6 +81,12 @@ $ve = @'
 {"op":"net","l":"$.2.3DN100","p":[[90000,500],[95000,500]]}
 ]}
 '@
+# Dau phun nguoi dung ve bang block ten la, vong tron roi: nam ong DN65 dai 27 m (x 60000-87000), ngoai hai khu, y = 22000, 26000, 30000, 34000, 38000; ong y = 26000 ve hai lan (lan hai nguoc chieu).
+# Cach nhau 3 m tu x = 61500: 5 DAU_LA tren y 22000 + 5 tren 26000; 8 vong tron R100 tren 30000; 8 SO_TT (tron co so) va 8 MUI_TEN tren 34000; 8 vong tron R120 co so o giua tren 38000.
+$ong65 = @(22000, 26000, 30000, 34000, 38000 | ForEach-Object { "{`"op`":`"net`",`"l`":`"`$.2.5DN65`",`"p`":[[60000,$_],[87000,$_]]}" }) + '{"op":"net","l":"$.2.5DN65","p":[[87000,26000],[60000,26000]]}'
+$them = $ong65 + '{"op":"chu","p":[60000,42000],"t":"DAU PHUN SPRINKLER HUONG LEN K=5.6","cao":300}'
+foreach ($i in 0..7) { $x = 61500 + 3000 * $i; $them += "{`"op`":`"tron`",`"l`":`"0`",`"c`":[$x,30000],`"r`":100}", "{`"op`":`"tron`",`"l`":`"0`",`"c`":[$x,38000],`"r`":120}", "{`"op`":`"chu`",`"p`":[$($x - 40),37950],`"t`":`"$($i + 1)`",`"cao`":100}" }
+$ve = $ve.TrimEnd() -replace '\]\}$', (",`n" + ($them -join ",`n").Replace('$', '$$') + "`n]}")
 $ve | Set-Content -Encoding ascii "$T\ve.json"
 $g = "$CAD\15_THU_VIEN_BLOCK\02_ONG_GIO\ONG_GIO.dwg"
 $hk = 'sodo=hutkhoi;hkphu=HK-1'
@@ -92,7 +98,9 @@ $hk = 'sodo=hutkhoi;hkphu=HK-1'
   "$g|HK_QUAT|HK_QUAT|38000|11000|PCCC_TT_HK_MIENG|Rong=400;Cao=200|sodo=hutkhoi;hk=quat;hkten=HK-1;khoi=HK_QUAT;co=400x200",
   "$g|HK_ONG|duct1110|5000|2000|MVAC-EXH DUCT|Rong=600;Dai=2505|",
   "$g|HK_ONG|duct1110|7505|2000|MVAC-EXH DUCT|Rong=600;Dai=1000|",
-  "||600x300 EI30|6500|2500|MVAC-TEXT||") | Set-Content -Encoding ascii "$T\chen.txt"
+  "||600x300 EI30|6500|2500|MVAC-TEXT||",
+  "NET0|||70000|22000|`$.2.5DN65||") + @(0..4 | ForEach-Object { "x||DAU_LA|$(61500 + 3000 * $_)|22000|0||", "x||DAU_LA|$(61500 + 3000 * $_)|26000|0||" }) +
+  @(0..7 | ForEach-Object { "x||SO_TT|$(61500 + 3000 * $_)|34000|0||", "x||MUI_TEN|$(63000 + 3000 * $_)|34000|0||" }) | Set-Content -Encoding ascii "$T\chen.txt"
 $env:TKPCCC_THU_CHEN = "$T\chen.txt"
 
 # ---- 4. goi boc ----
@@ -113,6 +121,9 @@ $o1 = Chay 'kb1' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\boc.dw
   '-LAYER', 'S', '0', '', 'CIRCLE', '12000,3000', '150', '-BLOCK', 'DAU_KHACH', '12000,3000', 'L', '',
   '-INSERT', 'DAU_KHACH', '12000,3000', '1', '', '0', '-INSERT', 'DAU_KHACH', '14000,3000', '1', '', '0',
   '-LAYER', 'S', '$.2.2DN125', '', 'LINE', '50000,0', '56000,0', '', '-BLOCK', 'SO_DO_DAN', '50000,0', 'L', '', '-INSERT', 'SO_DO_DAN', '50000,0', '1', '', '0', '-LAYER', 'S', '0', '',
+  'ZOOM', 'W', '49000,4000', '51000,6000', 'CIRCLE', '50000,5000', '150', 'LINE', '49850,5000', '50150,5000', '', '-BLOCK', 'DAU_LA', '50000,5000', 'W', '49700,4700', '50300,5300', '',
+  'CIRCLE', '50000,5000', '150', '-TEXT', '49970,4950', '100', '0', '7', '-BLOCK', 'SO_TT', '50000,5000', 'W', '49700,4700', '50300,5300', '',
+  'LINE', '49800,4900', '50200,5000', '49800,5100', 'C', '-BLOCK', 'MUI_TEN', '50000,5000', 'W', '49700,4700', '50300,5300', '',
   'THU_KL_CHEN', '-LAYER', 'F', 'PCCC_ONG_DN32', '', 'ZOOM', 'E', 'INSUNITS', '1', '_.QSAVE', '_.QUIT', '_Y')) ''
 $o2 = Chay 'kb2' ($nap + @('PCCC_KHOILUONG', '', 'PCCC_SPEC', "$T\b1.json", 'THU_KL_CUASO', 'ZOOM', 'E',
   'PCCC_KHOILUONG', 'Khu', 'C', '-100,-100', '100,100', 'C', '-100,49900', '100,50100', '', '1; 0; 3,2', '3; 3,6; 3,2',
@@ -124,7 +135,8 @@ $napDll = @([regex]::Matches($o1 + $o2, 'plugin PCCC \(([^)]+)\)') | ForEach-Obj
 Kiem ($napDll.Count -ge 2 -and @($napDll | Where-Object { $_ -ine "$T\TKPCCC.Cad.dll" }).Count -eq 0) 'DLL dang chay la ban vua dich'
 $sai = @(($o1 + $o2) -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L|Unknown command|Invalid|Exception' })
 Kiem ($sai.Count -eq 0) "khong lenh nao bao loi, kich ban khong lech dau nhac $($sai -join ' | ')"
-Kiem ($o1 -match 'THU_KL_CHEN=9\$') 'ban ve thu: chen du 9 doi tuong ong gio'
+Kiem ($o1 -notmatch '\n0 found') 'ban ve thu: chon du net de tao block DAU_LA, SO_TT, MUI_TEN'
+Kiem ($o1 -match 'THU_KL_CHEN=36\$') 'ban ve thu: chen du 9 doi tuong ong gio, 1 net dai 0, 10 DAU_LA, 8 SO_TT, 8 MUI_TEN'
 function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
 $q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
 $k1 = (DocKq 'b1').doc[0]; $k2 = (DocKq 'b2').doc[0]; $k3 = (DocKq 'b3').doc[0]; $k4 = DocKq 'b4'
@@ -151,7 +163,12 @@ Kiem (@($k1.canh_bao | Where-Object { $_ -match 'SO_DO_DAN 6' }).Count -eq 1) 'c
 Kiem (@($k1.dong | Where-Object { $_.ma -eq 'ONG_DN125' -and $_.may_doan }).Count -eq 0) 'layer bo ten $. khong ghi la may doan'
 So $k1 'ONG_DN25' 3 0.01 '33-30'
 So $k1 'ONG_DN32' 0 0 'layer dong bang: khong dem'
-So $k1 'SPR_DAU_UP' 2 0 'dem'
+So $k1 'SPR_DAU_UP' 20 0 'dem 2 + 10 block DAU_LA tren ong + 8 vong tron roi; huong len vi ban ve chi ghi HUONG LEN; so thu tu, mui ten khong tinh'
+So $k1 'SPR_DAU_DOWN' 0 0 'khong co chu huong xuong'
+Kiem (@($k1.dong | Where-Object { $_.ma -eq 'SPR_DAU_UP' -and $_.may_doan }).Count -eq 1) 'dau phun nhan theo vi tri ghi la may doan'
+So $k1 'ONG_DN65' 135 0.01 '5 ong x 27 m; ong ve trung khit chi tinh mot lan' 'may'
+Kiem (@($k1.canh_bao | Where-Object { $_ -match ' 1 n.t d.i 0 ' }).Count -eq 1) 'net dai 0 chi bo chinh no, co cau bao'
+Kiem (@($k1.block_la | Where-Object { $_ -like 'SO_TT*: 8' -or $_ -like 'MUI_TEN*: 8' }).Count -eq 2) 'SO_TT, MUI_TEN van nam trong danh sach block la'
 So $k1 'SPR_VAN_OSY_DN100' 1 0 'van tin hieu'
 So $k1 'HVT_TU' 1 0 'dem'
 So $k1 'HVT_VOI' 1 0 'suy ra 1 tu x 1 hong'
@@ -208,10 +225,10 @@ So $k2 'DAY_BC_10_FR' 27.05 0.3 '8,90 + 18,15' 'them'
 So $k2 'DAY_BC_10' 15 0.3 've tu 3 + 10 = 13; xuong tu 1,7; chua 0,15 x 2' 'them'
 So $k2 'DAY_NGUON_15_FR' 3.4 0.05 'chuong 2 x (3,2-2,5) = 1,4; chua 0,15; day cham tu: xuong 1,7 + chua 0,15' 'them'
 So $k2 'DAY_NGUON_15' 0 0 'khong toi tu, khong thiet bi' 'them'
-So $k2 'DAY_BC_10_FR' 117.211 0.35 '(89 + 27,05) x 1,01' 'dat'
+So $k2 'DAY_BC_10_FR' 127.655 0.35 '(89 + 27,05) x 1,1' 'dat'
 So $k2 'ONG_LUON' 164.45 1 'suy ra bang tong day: 116,05 + 25 + 17,4 + 6'
 So $k2 'ONG_DN50' 18 0.01 '6 + 4 x 3'
-So $k2 'ONG_DN50' 18.09 0.01 '18 x 1,005' 'dat'
+So $k2 'ONG_DN50' 21.6 0.01 '18 x 1,2' 'dat'
 Kiem ($k2.excel -and (Test-Path $k2.excel) -and (Get-Item $k2.excel).Length -gt 1000 -and (Split-Path $k2.excel) -ieq $T) "Excel canh ban ve: $($k2.excel)"
 Kiem (Test-Path "$T\boc_KHOI_LUONG_cu.xlsx") 'xuat lai thi ban truoc con o _cu.xlsx'
 Kiem ($o2 -match '\[TKPCCC\] XLSX \S+boc_KHOI_LUONG\.xlsx') 'PCCC_KL_EXCEL in duong dan'

@@ -69,7 +69,7 @@ public static class ThuKlTrang
         Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start();
         Lenh.FileRieng = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mau_cua_toi.json");
-        ChuaBoc(); KhoiLuong(); Gan(); Mau(); Layer(); QuyUoc(); Nhin();
+        ChuaBoc(); KhoiLuong(); Gan(); Mau(); Layer(); QuyUoc(); SuyRaThat(); AnhBlock(); Nhin();
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
 
@@ -87,8 +87,8 @@ public static class ThuKlTrang
         p.Dong.Add(D("BC_TT", "", CachKl.Dem, 1, 0, 0)); p.Dong.Add(D("BC_KHOI", "", CachKl.Dem, 10, 30, 0, "Tầng 1: 10 cái", "Tầng 2-4: 10 cái × 3 tầng = 30 cái"));
         Dong nut = D("BC_NUTAN", "", CachKl.Dem, 2, 6, 0, "block NUT_AN_1, máy đoán theo chữ trong block"); nut.Ngo = true; p.Dong.Add(nut);
         p.Dong.Add(D("HVT_TU", "", CachKl.Dem, 1, 3, 0)); p.Dong.Add(D("HVT_VOI", "", CachKl.SuyRa, 1, 3, 0, "suy ra từ số tủ × số họng"));
-        Dong day = D("DAY_BC_10_FR", "", CachKl.Do, 60, 0, 20, "mặt bằng 60,00 m", "xuống thiết bị 20,00 m"); day.HaoHut = 1; p.Dong.Add(day);
-        Dong ong = D("ONG_DN100", "", CachKl.Do, 125.5, 1234.25, 0); ong.HaoHut = 0.5; ong.Ngo = true; p.Dong.Add(ong);
+        Dong day = D("DAY_BC_10_FR", "", CachKl.Do, 60, 0, 20, "mặt bằng 60,00 m", "xuống thiết bị 20,00 m"); day.HaoHut = day.HaoHutMay = 1; p.Dong.Add(day);
+        Dong ong = D("ONG_DN100", "", CachKl.Do, 125.5, 1234.25, 0); ong.HaoHut = ong.HaoHutMay = 0.5; ong.Ngo = true; p.Dong.Add(ong);
         Dong gio = D("ONG_GIO_HK", "400x200 EI30", CachKl.OngGio, 22.4, 0, 0); gio.M2 = 26.88; p.Dong.Add(gio); // 22,4 × 2 × (0,4 + 0,2) = 26,88
         Dong an = D("PK_CO90", "DN100", CachKl.Dem, 7, 0, 0); an.An = true; p.Dong.Add(an);
         p.CanhBao.Add("Đã bỏ 23 nét mẫu layer và 14 ký hiệu trong bảng ký hiệu."); p.CanhBao.Add("Khu Tầng 2-4 chưa có cao tuyến: chưa cộng đoạn xuống thiết bị. Nhập ở thẻ Quy ước.");
@@ -141,6 +141,9 @@ public static class ThuKlTrang
         Kt("8 dòng + 5 dòng nhóm, dòng ẩn không hiện", g.Rows.Count == 13 && HangMa(g, "PK_CO90") == null, g.Rows.Count.ToString());
         r = HangMa(g, "DAY_BC_10_FR"); // (60 + 20) × 1,01 = 80,8
         Kt("dây: máy 60,00, cộng thêm 20,00, dùng 80,00, đặt hàng 80,80", O(r, "may") == "60,00" && O(r, "them") == "20,00" && O(r, "dung") == "80,00" && O(r, "dat") == "80,80", O(r, "may") + "|" + O(r, "them") + "|" + O(r, "dung") + "|" + O(r, "dat"));
+        Go(r, "hh", "5"); r = HangMa(g, "DAY_BC_10_FR"); string chan = F<Label>(The(0), "haoHut").Text, dgh = F<TextBox>(The(0), "dienGiai").Text; // 80 × 1,05 = 84
+        Kt("sửa hao hụt 5: đặt hàng 84,00, ô vàng, chân thẻ và diễn giải nói số máy", O(r, "dat") == "84,00" && r.Cells["hh"].InheritedStyle.BackColor == Vang && chan.Contains("riêng 1 dòng") && chan.Contains("Theo bảng của bạn") && dgh.Contains("số máy là 1 %"), O(r, "dat") + "|" + chan + "|" + dgh);
+        Go(r, "hh", ""); r = HangMa(g, "DAY_BC_10_FR"); chan = F<Label>(The(0), "haoHut").Text; Kt("  xoá trống ô hao hụt: về số máy 1, hết vàng", O(r, "hh") == "1" && O(r, "dat") == "80,80" && r.Cells["hh"].InheritedStyle.BackColor != Vang && !chan.Contains("riêng"), O(r, "hh") + "|" + chan);
         Go(HangMa(g, "ONG_DN100"), "dung", null); Kt("mở ô Dùng rồi thôi: không chốt số", double.IsNaN(((Dong)HangMa(g, "ONG_DN100").Tag).Chot), "đã chốt");
         Go(HangMa(g, "ONG_DN100"), "dung", "1.200"); r = HangMa(g, "ONG_DN100"); // 1200 × 1,005 = 1206
         Kt("gõ 1.200 = 1200, đặt hàng 1.206,00, ô vàng, dòng cam", ((Dong)r.Tag).Chot == 1200 && O(r, "dat") == "1.206,00" && r.Cells["dung"].InheritedStyle.BackColor == Vang && r.Cells["ten"].InheritedStyle.BackColor == Cam, O(r, "dat"));
@@ -170,6 +173,7 @@ public static class ThuKlTrang
         g.CurrentCell = HangMa(g, "BC_KHOI").Cells["ten"]; Bam(The(0), "Xoá dòng"); Kt("  dòng máy đo không xoá, chỉ cách gõ 0", HangMa(g, "BC_KHOI") != null && Cau().Contains("gõ 0"), Cau());
 
         Bam(The(0), "Xuất Excel"); Kt("xuất Excel: báo đường dẫn", Cau().Contains("thu_KL.xlsx"), Cau()); Bam(The(0), "Gửi web"); Kt("web chưa bật: báo lỗi", Cau().Contains("chưa bật"), Cau());
+        string loiWeb = Lenh.LoiWeb; Lenh.LoiWeb = ""; Lenh.NhacWeb = "Không gửi 1 dòng vì không có mã trong danh mục: Giá treo tủ."; Bam(The(0), "Gửi web"); Kt("gửi web xong: nói dòng nào không gửi", Cau().Contains("Đã gửi") && Cau().Contains("Giá treo tủ"), Cau()); Lenh.LoiWeb = loiWeb; Lenh.NhacWeb = "";
         AcDoc doc = AcApp.DocumentManager.MdiActiveDocument; Bam(The(0), "Chèn bảng"); Kt("chèn bảng: gửi lệnh, cất cửa sổ", AcDoc.Gui.Last() == "PCCC_KL_BANG" && !cs.Visible, AcDoc.Gui.Last()); doc.Xong(true); Bom(); Kt("  Esc thì hiện lại", cs.Visible, "mất");
         Bam(The(0), "Bóc lại"); Kt("bóc lại: giữ dòng gõ tay", HangMa(g, "TAY_2") != null && Cau().Contains("Đã bóc lại"), Cau());
         string h = Hop(); Kt("không hộp thoại lạ", h == "", h);
@@ -228,7 +232,7 @@ public static class ThuKlTrang
         Kt("  sửa khu tính lại ngay, không quét lại", Lenh.SoLanBoc == boc0 && Lenh.SoLanTinh == tinh0 + 2, Lenh.SoLanTinh + " " + tinh0); Kt("khu: cao tuyến 3,2; sàn hầm -3,5; số tầng 2,5 bị chặn", Lenh.Phien.Khu[1].CaoTuyen == 3.2 && Lenh.Phien.Khu[0].CaoSan == -3.5 && Lenh.Phien.Khu[1].SoTang == 3 && Cau().Contains("số nguyên"), Cau());
         con.SelectedIndex = 1; Bom(); string ten = Lenh.KL_DuLieu().QuyUoc.First(q => q.Ma == "HH_DAY").Ten; Go(Hang(so, "ten", ten), "tri", "2,5"); Lenh.DocLaiDuLieu();
         Kt("quy ước hao hụt dây 2,5: ghi file, đọc lại đúng", Lenh.KL_DuLieu().Tri("HH_DAY") == 2.5 && Hang(so, "ten", ten).Cells["tri"].Style.BackColor == Vang, Lenh.KL_DuLieu().Tri("HH_DAY").ToString());
-        Go(Hang(so, "ten", ten), "tri", ""); Lenh.DocLaiDuLieu(); Kt("  xoá trống: về số mẫu 1", Lenh.KL_DuLieu().Tri("HH_DAY") == 1 && O(Hang(so, "ten", ten), "tri") == "1", O(Hang(so, "ten", ten), "tri"));
+        Go(Hang(so, "ten", ten), "tri", ""); Lenh.DocLaiDuLieu(); Kt("  xoá trống: về số mẫu 10", Lenh.KL_DuLieu().Tri("HH_DAY") == 10 && O(Hang(so, "ten", ten), "tri") == "10", O(Hang(so, "ten", ten), "tri"));
         con.SelectedIndex = 2; Bom(); DataGridViewRow r = sr.Rows.Cast<DataGridViewRow>().First(x => (string)x.Tag == "HVT_VOI"); r.Cells["bat"].Value = false; Bom(); Lenh.DocLaiDuLieu();
         Kt("tắt quy tắc cuộn vòi: ghi file", !Lenh.KL_DuLieu().QuyTac.First(q => q.Ma == "HVT_VOI").Bat, "còn bật");
         con.SelectedIndex = 3; Bom(); r = ta.Rows.Cast<DataGridViewRow>().First(x => ((GopTachKl)x.Tag).MaGop == "HVT_TU"); r.Cells["bat"].Value = false; Bom(); Kt("HVT_TU mặc định tách, bỏ đánh dấu: ghi ngược mặc định", Lenh.Phien.TuyChon.Tach.Contains("HVT_TU"), "không");
@@ -236,7 +240,51 @@ public static class ThuKlTrang
         CheckBox c = CayCon(t).OfType<CheckBox>().First(x => x.Text.StartsWith("Kể cả layer tắt")); c.Checked = true; Bom(); Kt("tuỳ chọn layer tắt vào phiên", Lenh.Phien.TuyChon.KeLayerTat, "không");
         int boc = Lenh.SoLanBoc; MoThe(0); Kt("  sang Khối lượng: bóc lại, giữ tuỳ chọn", Lenh.SoLanBoc == boc + 1 && Lenh.Phien.TuyChon.KeLayerTat && cs.Visible, Lenh.SoLanBoc.ToString());
         File.WriteAllText(Lenh.FileRieng, "{hỏng"); Lenh.DocLaiDuLieu(); MoThe(4); con.SelectedIndex = 1; Bom(); Go(Hang(so, "ten", ten), "tri", "9"); string h = Hop();
-        Kt("file riêng hỏng: báo, giữ số cũ, không ghi đè file", h.Contains("Không đọc được") && O(Hang(so, "ten", ten), "tri") == "1" && File.ReadAllText(Lenh.FileRieng) == "{hỏng", h); File.Delete(Lenh.FileRieng); Lenh.DocLaiDuLieu(); con.SelectedIndex = 0;
+        Kt("file riêng hỏng: báo, giữ số cũ, không ghi đè file", h.Contains("Không đọc được") && O(Hang(so, "ten", ten), "tri") == "10" && File.ReadAllText(Lenh.FileRieng) == "{hỏng", h); File.Delete(Lenh.FileRieng); Lenh.DocLaiDuLieu(); con.SelectedIndex = 0;
+    }
+
+    /// Tính bằng KlTinh thật: sửa số tủ thì vòi, lăng đổi theo ngay; đổi bộ hao hụt thì cột Đặt hàng đổi ngay.
+    static void SuyRaThat()
+    {
+        PhienKl p = new PhienKl { BanVe = "thu.dwg" };
+        p.Mon.Add(new Mon { Ma = "HVT_TU", Sl = 4, Handle = "1" }); p.Mon.Add(new Mon { Ma = "ONG_DN100", Sl = 100, Handle = "2", Cach = CachKl.Do });
+        Lenh.Phien = p; Lenh.KL_TinhLai(); Mo(p); MoThe(0); DataGridView g = Kl(); int boc = Lenh.SoLanBoc;
+        Kt("suy ra thật: 4 tủ ra 4 vòi, 4 lăng; ống 100 m × 1,2 = 120,00", O(HangMa(g, "HVT_VOI"), "dung") == "4" && O(HangMa(g, "HVT_LANG"), "dung") == "4" && O(HangMa(g, "ONG_DN100"), "dat") == "120,00", O(HangMa(g, "ONG_DN100"), "dat"));
+        Go(HangMa(g, "HVT_TU"), "dung", "6"); // 6 tủ × 1 cuộn, 1 lăng mỗi tủ
+        Kt("  gõ 6 tủ: vòi 6, lăng 6 ngay trên lưới, không quét lại", O(HangMa(g, "HVT_VOI"), "dung") == "6" && O(HangMa(g, "HVT_LANG"), "dung") == "6" && Lenh.SoLanBoc == boc, O(HangMa(g, "HVT_VOI"), "dung"));
+        Go(HangMa(g, "HVT_TU"), "dung", ""); Kt("  xoá trống: vòi, lăng về 4", O(HangMa(g, "HVT_VOI"), "dung") == "4" && O(HangMa(g, "HVT_LANG"), "dung") == "4", O(HangMa(g, "HVT_VOI"), "dung"));
+
+        MoThe(4); TheKl t = The(4); Button bang = CayCon(t).OfType<Button>().First(b => b.Text == "Theo bảng của bạn"), dm = CayCon(t).OfType<Button>().First(b => b.Text.StartsWith("Theo định mức")); Label sua = F<Label>(t, "nhanBo"); DataGridView so = F<DataGridView>(t, "gSo");
+        Func<string> sang = () => (bang.BackColor == GiaoDien.Cam ? "bang " : "") + (dm.BackColor == GiaoDien.Cam ? "dm " : "") + (sua.Visible ? "sua" : "");
+        Kt("bộ hao hụt mặc định: sáng nút Theo bảng của bạn", sang() == "bang ", sang());
+        dm.PerformClick(); Bom(); Lenh.DocLaiDuLieu();
+        Kt("  bấm định mức: sáng nút, đã ghi file, 0,5 / 1 / 2 %", sang() == "dm " && Lenh.KL_DuLieu().BoHaoHut == BoDuLieu.BO_DINH_MUC && Lenh.KL_DuLieu().Tri("HH_ONG") == 0.5 && Lenh.KL_DuLieu().Tri("HH_DAY") == 1 && Lenh.KL_DuLieu().Tri("HH_LUON_NHUA") == 2, sang() + Lenh.KL_DuLieu().BoHaoHut);
+        MoThe(0); Kt("  thẻ Khối lượng tính lại ngay: 100 × 1,005 = 100,50, chân thẻ ghi bộ định mức", O(HangMa(g, "ONG_DN100"), "dat") == "100,50" && F<Label>(The(0), "haoHut").Text.Contains("Theo định mức TT 38/2026") && Lenh.SoLanBoc == boc, O(HangMa(g, "ONG_DN100"), "dat"));
+        MoThe(4); CayCon(t).OfType<TabControl>().First().SelectedIndex = 1; Bom(); string ten = Lenh.KL_DuLieu().QuyUoc.First(q => q.Ma == "HH_ONG").Ten;
+        Go(Hang(so, "ten", ten), "tri", "7"); Kt("  sửa tay một số: hiện Số bạn sửa, không nút nào sáng, ô vàng", sang() == "sua" && sua.Text == "Số bạn sửa" && Hang(so, "ten", ten).Cells["tri"].Style.BackColor == Vang, sang());
+        Go(Hang(so, "ten", ten), "tri", ""); Kt("  xoá trống khi đang theo định mức: về 0,5, sáng lại nút định mức", sang() == "dm " && O(Hang(so, "ten", ten), "tri") == "0,5", sang() + O(Hang(so, "ten", ten), "tri"));
+        bang.PerformClick(); Bom(); MoThe(0); Kt("  bấm Theo bảng của bạn: về 120,00", sang() == "bang " && O(HangMa(g, "ONG_DN100"), "dat") == "120,00", sang() + O(HangMa(g, "ONG_DN100"), "dat"));
+        File.Delete(Lenh.FileRieng); Lenh.DocLaiDuLieu();
+        string h = Hop(); Kt("không hộp thoại lạ", h == "", h);
+    }
+
+    static void ChoAnh() { for (int i = 0, n = -1; i < 12; i++) { if (n != Lenh.SoLanAnh) { n = Lenh.SoLanAnh; i = 0; } Thread.Sleep(20); Application.DoEvents(); } }
+
+    /// 300 loại block: chỉ vẽ ảnh của hàng đang nhìn thấy, bóc lại không vẽ lại, đổi vân tay mới vẽ lại.
+    static void AnhBlock()
+    {
+        PhienKl p = PhienMau(); p.Block.Clear();
+        for (int i = 0; i < 300; i++) p.Block.Add(new BlockLa { Ten = "B" + i, So = i + 1, VanTay = "v", Handle = new List<string> { "H" + i }, GoiY = new GoiY { Ma = i % 100 == 0 ? "BC_KHOI" : "", Chac = 0.5 }, DaGan = i == 299 });
+        Mo(p); MoThe(0); Lenh.SoLanAnh = 0; MoThe(1); LuoiGan lu = F<LuoiGan>(The(1), "luoi"); DataGridView g = F<DataGridView>(lu, "g"); F<ComboBox>(lu, "tinhTrang").SelectedIndex = 0; ChoAnh();
+        int thay = g.DisplayedRowCount(true), n1 = Lenh.SoLanAnh;
+        Kt("300 block: chỉ vẽ ảnh hàng đang thấy", thay > 3 && n1 == thay && g.Rows[0].Cells["anh"].Value != null && g.Rows[150].Cells["anh"].Value == null, "thấy " + thay + ", vẽ " + n1);
+        // có gợi ý trước (B200 201 cái, B100, B0), rồi nhiều cái nhất (B298 299 cái), đã gán B299 xuống cuối
+        string tt = string.Join(",", new[] { 0, 1, 2, 3, 299 }.Select(i => O(g.Rows[i], "ten")).ToArray()); Kt("  thứ tự: có gợi ý, nhiều cái, đã gán cuối", tt == "B200,B100,B0,B298,B299", tt);
+        g.FirstDisplayedScrollingRowIndex = 150; ChoAnh(); int n2 = Lenh.SoLanAnh; Kt("  cuộn tới hàng 150: vẽ thêm đúng phần đang thấy", g.Rows[150].Cells["anh"].Value != null && n2 > n1 && n2 <= n1 + g.DisplayedRowCount(true) + 1, n1 + " " + n2);
+        g.FirstDisplayedScrollingRowIndex = 0; MoThe(0); Bam(The(0), "Bóc lại"); MoThe(1); ChoAnh(); Kt("  bóc lại: ảnh cũ dùng tiếp, không vẽ lại", Lenh.SoLanAnh == n2 && g.Rows[0].Cells["anh"].Value != null, n2 + " " + Lenh.SoLanAnh);
+        Lenh.Phien.Block.First(b => b.Ten == "B200").VanTay = "v2"; MoThe(0); Bam(The(0), "Bóc lại"); MoThe(1); ChoAnh(); Kt("  đổi vân tay một block: vẽ lại đúng một ảnh", Lenh.SoLanAnh == n2 + 1, n2 + " " + Lenh.SoLanAnh);
+        CheckBox loc = F<CheckBox>(lu, "chuaGan"); loc.Checked = true; Bom(); Kt("  Chỉ hiện chưa gán: bớt block đã gán", g.Rows.Count == 299 && Hang(g, "ten", "B299") == null, g.Rows.Count.ToString()); loc.Checked = false; Bom();
+        string h = Hop(); Kt("không hộp thoại lạ", h == "", h);
     }
 
     // ---------- nhìn: chữ cụt, nút bị che, ảnh từng thẻ ----------

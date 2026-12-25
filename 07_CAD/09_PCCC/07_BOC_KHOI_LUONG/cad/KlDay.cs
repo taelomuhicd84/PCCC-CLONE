@@ -1,4 +1,4 @@
-// Phần dây không vẽ trên mặt bằng: đoạn xuống thiết bị, chừa đầu dây, đoạn từ cuối tuyến về tủ, chênh cao giữa tầng. Toạ độ bằng mét.
+// Phần không vẽ trên mặt bằng. Dây: đoạn xuống thiết bị, chừa đầu dây, đoạn từ cuối tuyến về tủ, chênh cao giữa tầng. Ống: đoạn đứng xuống tủ họng, xuống đầu phun. Toạ độ bằng mét.
 // Số trả về tính cho MỘT tầng; KlTinh.Gop nhân số tầng của khu. Thiếu số thì bỏ phần đó và nhắc, không đoán. File thuần .NET.
 using System;
 using System.Collections.Generic;
@@ -9,6 +9,8 @@ namespace TKPCCC.KhoiLuong
     public static class KlDay
     {
         const string VE_TU = "về tủ theo X/Y";
+        const double XA_TU = 20; // m: chưa chia khu mà tủ cách khung của cụm dây quá số này thì coi là nằm ở mặt bằng khác
+        const string THIEU_TUYEN = "Chưa có cao tuyến", THIEU_GI = ": chưa cộng đoạn đứng của dây, ống xuống thiết bị, xuống tủ.";
         const double SAI = 0.1; // m: hở tới đây vẫn coi là chạm (dây hồ sơ mẫu dừng cách điểm chèn ký hiệu 0,10 m)
 
         public static List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao)
@@ -18,7 +20,7 @@ namespace TKPCCC.KhoiLuong
             List<Net> day = net.Where(n => n.P.Length >= 4 && d.Tim(n.Ma) != null).Select(n => new Net(n, d.Tim(n.Ma))).Where(n => n.TinHieu || n.V.Nhom == "day_nguon").ToList();
             if (day.Count == 0) return ra;
             Func<string, KhuKl> timKhu = ten => khu.FirstOrDefault(k => k.Ten == ten) ?? new KhuKl { Ten = ten };
-            Func<string, double> caoTuyen = ten => { double c = timKhu(ten).CaoTuyen; return double.IsNaN(c) ? tc.CaoTuyen : c; };
+            Func<string, double> caoTuyen = CaoTuyen(khu, tc);
             HashSet<string> thieuTuyen = new HashSet<string>();
 
             // (a), (b): từng thiết bị nối dây
@@ -51,11 +53,60 @@ namespace TKPCCC.KhoiLuong
             }
 
             // (c), (d): từng mạch về tủ. Dây nguồn chuông chỉ cộng đoạn xuống tủ khi đã vẽ tới tủ.
-            VeTu(day.Where(n => n.TinHieu && n.V.MucIn != "LOA").ToList(), "BC_TT", true, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
-            VeTu(day.Where(n => n.TinHieu && n.V.MucIn == "LOA").ToList(), "LOA_TU", true, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
-            VeTu(day.Where(n => !n.TinHieu && n.V.MucIn == "BAO_CHAY").ToList(), "BC_TT", false, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
-            foreach (string k in thieuTuyen) canhBao.Add(DauKhu(k) + "chưa có cao tuyến dây: chưa cộng đoạn xuống thiết bị và xuống tủ.");
+            int khongTu = VeTu(day.Where(n => n.TinHieu && n.V.MucIn != "LOA").ToList(), "BC_TT", true, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
+            int khongTuLoa = VeTu(day.Where(n => n.TinHieu && n.V.MucIn == "LOA").ToList(), "LOA_TU", true, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
+            int nguonKhongTu = VeTu(day.Where(n => !n.TinHieu && n.V.MucIn == "BAO_CHAY").ToList(), "BC_TT", false, tb, noiDay, timKhu, caoTuyen, d, chua, thieuTuyen, ra, canhBao);
+            Func<string, string> khongThay = ma => "Không thấy " + d.Tim(ma).Ten + " trên bản vẽ: chưa cộng đoạn về tủ của ";
+            if (tb.Any(t => t.Ma == "BC_TT")) { if (nguonKhongTu > 0) canhBao.Add("Dây nguồn chưa vẽ tới " + d.Tim("BC_TT").Ten + ": chưa cộng đoạn về tủ của " + nguonKhongTu + " tuyến dây nguồn."); }
+            else if (khongTu + nguonKhongTu > 0) canhBao.Add(khongThay("BC_TT") + (khongTu + nguonKhongTu) + " tuyến dây" + (nguonKhongTu > 0 ? ", trong đó " + nguonKhongTu + " tuyến dây nguồn" : "") + ".");
+            if (khongTuLoa > 0) canhBao.Add(khongThay("LOA_TU") + khongTuLoa + " tuyến dây.");
+            NhacCaoTuyen(thieuTuyen, canhBao);
             return ra;
+        }
+
+        /// Đoạn ống không vẽ: mỗi tủ họng một đoạn đứng từ cao tuyến tới van góc, mỗi đầu phun chạm ống một đoạn rơi ROI_DAU. Vào mã ống nhỏ nhất chạm tủ, đầu phun; đưa cùng hai danh sách với Them.
+        public static List<ThemKl> ThemOng(List<NetKl> ong, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao)
+        {
+            List<ThemKl> ra = new List<ThemKl>();
+            if (!tc.CongThem) return ra;
+            List<Net> nets = ong.Where(n => n.P.Length >= 4 && d.ThuocNhom(n.Ma, "nhom:ong_thep")).Select(n => new Net(n, d.Tim(n.Ma))).ToList();
+            Func<DiemKl, string> maOng = t => nets.Where(n => ChamKhung(n, t)).Select(n => n.V.Ma).OrderBy(m => int.Parse(m.Substring("ONG_DN".Length))).FirstOrDefault() ?? "";
+            Func<string, double> caoTuyen = CaoTuyen(khu, tc);
+            HashSet<string> thieuTuyen = new HashSet<string>();
+            foreach (var g in tb.Where(t => t.Ma == "HVT_TU").GroupBy(t => new { t.Khu, Ong = maOng(t) }))
+            {
+                double tuyen = caoTuyen(g.Key.Khu);
+                if (double.IsNaN(tuyen)) { thieuTuyen.Add(g.Key.Khu); continue; }
+                double cao = Math.Abs(tuyen - d.Tri("CAO_HVT_TU"));
+                Ghi(ra, g.Key.Ong == "" ? "ONG_DN50" : g.Key.Ong, g.Key.Khu, g.Count() * cao, "đứng xuống " + g.Count() + " tủ họng" + (g.Key.Ong == "" ? " (không ống nào chạm tủ, lấy DN50)" : "") + " × " + KlTinh.So(cao) + " m");
+            }
+            double roi = d.Tri("ROI_DAU");
+            if (roi > 0)
+            {
+                List<DiemKl> dau = tb.Where(t => t.Ma == "SPR_DAU_UP" || t.Ma == "SPR_DAU_DOWN" || t.Ma == "SPR_DAU_SIDE" || t.Ma == "SPR_DRENCHER").ToList(); int khongOng = 0;
+                foreach (var g in dau.GroupBy(t => new { t.Khu, Ong = maOng(t) }))
+                    if (g.Key.Ong == "") khongOng += g.Count();
+                    else Ghi(ra, g.Key.Ong, g.Key.Khu, g.Count() * roi, "rơi xuống " + g.Count() + " đầu phun × " + KlTinh.So(roi) + " m");
+                if (khongOng > 0) canhBao.Add(khongOng + " đầu phun không có ống chạm vào: chưa cộng đoạn rơi cho chúng.");
+            }
+            NhacCaoTuyen(thieuTuyen, canhBao);
+            return ra;
+        }
+
+        static Func<string, double> CaoTuyen(List<KhuKl> khu, TuyChonKl tc)
+        {
+            return ten => { KhuKl k = khu.FirstOrDefault(x => x.Ten == ten); return k == null || double.IsNaN(k.CaoTuyen) ? tc.CaoTuyen : k.CaoTuyen; };
+        }
+
+        /// Một câu cho cả dây lẫn ống, mọi khu: câu đã có thì thêm tên khu vào câu đó.
+        static void NhacCaoTuyen(HashSet<string> khu, List<string> canhBao)
+        {
+            if (khu.Count == 0) return;
+            int i = canhBao.FindIndex(c => c.StartsWith(THIEU_TUYEN, StringComparison.Ordinal) && c.EndsWith(THIEU_GI, StringComparison.Ordinal));
+            string cu = i < 0 ? "" : canhBao[i].Substring(THIEU_TUYEN.Length, canhBao[i].Length - THIEU_TUYEN.Length - THIEU_GI.Length);
+            if (cu != "") khu = new HashSet<string>(cu.Substring(" ở ".Length).Split(new[] { "; " }, StringSplitOptions.None).Concat(khu));
+            string cau = THIEU_TUYEN + (khu.All(k => k == "") ? "" : " ở " + string.Join("; ", khu.Where(k => k != "").ToArray())) + THIEU_GI;
+            if (i < 0) canhBao.Add(cau); else canhBao[i] = cau;
         }
 
         class Net
@@ -106,10 +157,11 @@ namespace TKPCCC.KhoiLuong
             return chon == null ? new List<Net>() : new List<Net> { chon };
         }
 
-        static void VeTu(List<Net> day, string maTu, bool cong, List<DiemKl> tb, List<DiemKl> noiDay, Func<string, KhuKl> timKhu, Func<string, double> caoTuyen, BoDuLieu d, double chua,
+        /// Trả số tuyến không có tủ để về (nơi gọi gộp thành một câu).
+        static int VeTu(List<Net> day, string maTu, bool cong, List<DiemKl> tb, List<DiemKl> noiDay, Func<string, KhuKl> timKhu, Func<string, double> caoTuyen, BoDuLieu d, double chua,
             HashSet<string> thieuTuyen, List<ThemKl> ra, List<string> canhBao)
         {
-            if (day.Count == 0) return;
+            if (day.Count == 0) return 0;
             List<DiemKl> tu = tb.Where(t => t.Ma == maTu).ToList();
             string tenTu = d.Tim(maTu).Ten, qu = "CAO_" + maTu; bool coCao = d.QuyUoc.Any(q => q.Ma == qu);
             int[] cha = Enumerable.Range(0, day.Count).ToArray();
@@ -121,7 +173,7 @@ namespace TKPCCC.KhoiLuong
                 int dau = -1;
                 for (int i = 0; i < day.Count; i++) if (ChamKhung(day[i], t)) { chamTb[i] = true; if (dau < 0) dau = i; else cha[goc(i)] = goc(dau); }
             }
-            List<ThemKl> ve = new List<ThemKl>(); int khongTu = 0, roi = 0; bool thieuCao = false; SortedSet<string> thieuSan = new SortedSet<string>(), khacTang = new SortedSet<string>();
+            List<ThemKl> ve = new List<ThemKl>(); int khongTu = 0, roi = 0, xa = 0; bool thieuCao = false; SortedSet<string> thieuSan = new SortedSet<string>(), khacTang = new SortedSet<string>();
             foreach (IGrouping<int, int> g in Enumerable.Range(0, day.Count).GroupBy(i => goc(i)))
             {
                 List<Net> mach = g.Select(i => day[i]).ToList(); Net cuoi; int soDau = 1; double ngang = 0, dung = 0;
@@ -134,9 +186,13 @@ namespace TKPCCC.KhoiLuong
                 else
                 {
                     if (!cong || tu.Count == 0) { khongTu++; continue; }
+                    if (!g.Any(i => chamTb[i])) { roi++; continue; } // nét rời hoặc nét vẽ đứt: không phải đầu mạch
+                    double x0 = mach.Min(n => n.X0) - XA_TU, x1 = mach.Max(n => n.X1) + XA_TU, y0 = mach.Min(n => n.Y0) - XA_TU, y1 = mach.Max(n => n.Y1) + XA_TU;
+                    Func<DiemKl, bool> cungMatBang = t => t.Khu != "" || (t.X >= x0 && t.X <= x1 && t.Y >= y0 && t.Y <= y1);
                     // Khác khu là hai mặt bằng vẽ cạnh nhau, dx dy giữa chúng vô nghĩa: chỉ so trong cùng khu.
-                    var gan = (from n in mach from p in n.Mut from t in tu where t.Khu == n.N.Khu select new { N = n, T = t, L = Math.Abs(p[0] - t.X) + Math.Abs(p[1] - t.Y) }).OrderBy(x => x.L).FirstOrDefault();
+                    var gan = (from n in mach from p in n.Mut from t in tu where t.Khu == n.N.Khu && cungMatBang(t) select new { N = n, T = t, L = Math.Abs(p[0] - t.X) + Math.Abs(p[1] - t.Y) }).OrderBy(x => x.L).FirstOrDefault();
                     if (gan != null) { cuoi = gan.N; den = gan.T; ngang = gan.L; }
+                    else if (mach.Any(n => n.N.Khu == "" && tu.Any(t => t.Khu == ""))) { xa++; continue; }
                     else
                     {
                         cuoi = mach[0];
@@ -146,7 +202,6 @@ namespace TKPCCC.KhoiLuong
                         khacTang.Add(cuoi.N.Khu);
                         if (double.IsNaN(dung)) { dung = 0; thieuSan.Add(cuoi.N.Khu); }
                     }
-                    if (!g.Any(i => chamTb[i])) roi++;
                 }
                 string ma = cuoi.V.Ma, k = cuoi.N.Khu;
                 if (ngang > 0) ve.Add(new ThemKl { Ma = ma, Khu = k, Met = ngang, DienGiai = VE_TU });
@@ -161,12 +216,13 @@ namespace TKPCCC.KhoiLuong
                 Ghi(ra, g.Key.Ma, g.Key.Khu, g.Sum(x => x.Met), g.Key.DienGiai + ", " + g.Count() + " đầu dây" + (g.Count() <= 6 ? ": " + string.Join(" + ", g.Select(x => KlTinh.So(x.Met)).ToArray()) : ""));
             double thang = ve.Where(x => x.Khu == "" && x.DienGiai == VE_TU).Sum(x => x.Met);
             if (thang > 0) canhBao.Add("Không chia khu: " + KlTinh.So(thang) + " m đoạn về " + tenTu + " đo thẳng trên cả bản vẽ. Bản vẽ có nhiều mặt bằng đặt cạnh nhau thì số này thừa: bóc lại, chọn Khu.");
-            if (khongTu > 0) canhBao.Add((tu.Count == 0 ? "Không thấy " + tenTu + " trên bản vẽ" : "Dây nguồn chưa vẽ tới " + tenTu) + ": chưa cộng đoạn về tủ của " + khongTu + " tuyến dây" + (cong ? "" : " nguồn") + ".");
+            if (xa > 0) canhBao.Add(xa + " tuyến dây ở cách " + tenTu + " quá " + XA_TU + " m, có thể là mặt bằng khác vẽ cạnh nhau: chưa cộng đoạn về tủ, chia Khu để tính.");
             if (thieuCao) canhBao.Add(tenTu + ": chưa có quy ước cao lắp, chưa cộng đoạn xuống tủ.");
-            if (roi > 0) canhBao.Add(roi + " tuyến dây không chạm thiết bị nào mà vẫn cộng đoạn về tủ: nét có thể bị đứt, nối lại hoặc sửa số cộng thêm.");
+            if (roi > 0) canhBao.Add(roi + " tuyến dây không chạm thiết bị nào (nét rời hoặc vẽ đứt): không cộng đoạn về " + tenTu + ".");
             foreach (string k in khacTang) canhBao.Add(DauKhu(k) + "tủ ở tầng khác, đoạn ngang tới trục kỹ thuật và từ trục tới tủ chưa cộng.");
             foreach (string k in thieuSan) canhBao.Add(DauKhu(k) + "thiếu cao độ sàn của khu này hoặc khu có tủ: chưa cộng đoạn trục giữa tầng.");
             foreach (string k in khacTang) if (timKhu(k).SoTang > 1) canhBao.Add(DauKhu(k) + "gồm " + timKhu(k).SoTang + " tầng giống nhau, đoạn trục tính theo một cao sàn rồi nhân số tầng.");
+            return khongTu;
         }
 
         // ---------- hình học ----------

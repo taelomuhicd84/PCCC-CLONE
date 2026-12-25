@@ -1,4 +1,4 @@
-// Nhận đồ vẽ mẫu nằm trong model để không đếm: bảng ký hiệu và dải nét mẫu layer. File thuần .NET, toạ độ mét.
+// Nhận theo hình học, không theo tên: bảng ký hiệu, dải nét mẫu layer, nét ống vẽ lặp (không đếm); ký hiệu nằm trên ống (đầu phun). File thuần .NET, toạ độ mét.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -117,6 +117,62 @@ namespace TKPCCC.KhoiLuong
 
         // nét ngắn hơn nằm lọt ít nhất 80 % trong tầm của nét kia
         static bool Lot(NetThang a, NetThang b) { return Math.Min(a.Cuoi, b.Cuoi) - Math.Max(a.Dau, b.Dau) >= 0.8 * Math.Min(a.L, b.L); }
+
+        /// Nét ống đếm thừa. trung: trùng khít một nét cùng mã (chưa rõ mã thì cùng layer). roi: mảnh chép ra chỗ khác, từ tám mảnh cùng một khoảng dời: bản gốc nối với ống khác còn bản chép thì hai đầu hở cả
+        /// (một bản vẽ thật có bản nháp như vậy cạnh mặt bằng, đếm gấp đôi). Tầng điển hình chép đủ cả mạng thì các nét vẫn nối nhau nên không đụng tới.
+        public static void NetLap(List<NetKl> ong, HashSet<string> trung, HashSet<string> roi)
+        {
+            HashSet<string> da = new HashSet<string>(); List<NetKl> ds = new List<NetKl>();
+            foreach (NetKl n in ong.Where(n => n.P.Length >= 4))
+            {
+                string[] p = Enumerable.Range(0, n.P.Length / 2).Select(i => Math.Round(n.P[2 * i], 3) + ";" + Math.Round(n.P[2 * i + 1], 3)).ToArray();
+                if (string.CompareOrdinal(p[0], p[p.Length - 1]) > 0) Array.Reverse(p);
+                if (da.Add((n.Ma == "" ? n.Lop : n.Ma) + "|" + Math.Round(n.Dai, 3) + "|" + string.Join(" ", p))) ds.Add(n); else trung.Add(n.Handle);
+            }
+            const double CHAM = 0.05; // m, hai đầu ống cách nhau chừng này coi là nối
+            List<double[]> doan = ds.SelectMany((n, i) => Doan(n).Select(d => new[] { d[0], d[1], d[2], d[3], i })).ToList();
+            Func<NetKl, int, bool> noi = (n, i) => new[] { 0, n.P.Length - 2 }.Any(k => doan.Any(d => (int)d[4] != i && Cach(n.P[k], n.P[k + 1], d) <= CHAM));
+            foreach (var nhom in ds.Select((n, i) => new { N = n, I = i }).GroupBy(x => x.N.Lop + "|" + x.N.P.Length + "|" + string.Join(" ", x.N.P.Select((v, k) => Math.Round(v - x.N.P[k % 2], 2) + 0.0))).Where(g => g.Count() >= 16))
+            {
+                List<NetKl> ho = new List<NetKl>(), dinh = new List<NetKl>();
+                foreach (var x in nhom) (noi(x.N, x.I) ? dinh : ho).Add(x.N);
+                if (ho.Count < 8 || dinh.Count < 8) continue;
+                var tot = ho.SelectMany(a => dinh.Select(b => new { A = a, V = Math.Round(a.P[0] - b.P[0], 1) + "|" + Math.Round(a.P[1] - b.P[1], 1) })).GroupBy(x => x.V).OrderByDescending(g => g.Count()).First();
+                if (tot.Count() >= 8 && tot.Count() >= 0.8 * ho.Count) foreach (var x in tot) roi.Add(x.A.Handle);
+            }
+        }
+
+        const int TU_SO_DAU = 8; const double TY_LE_TREN_ONG = 0.7, CO_DAU_MIN = 0.15, CO_DAU_MAX = 1.5, CACH_DAU_MAX = 5; // cỡ, khoảng cách bằng mét: quy ước nhận dạng của máy, không phải trị số quy chuẩn. Chấm tròn 70–94 mm trên ống ở một bản vẽ thật là chỗ ống lên xuống
+        /// Đầu phun nhận theo chỗ nằm. kh: ký hiệu tròn, không chữ, chưa biết mã (người gọi lọc); Ten = tên nhóm. Nhóm từ tám cái, từ 70 % có tâm nằm trên nét ống (không quá nửa cỡ ký hiệu, tối đa 0,3 m)
+        /// và cái này cách cái kia không quá 5 m: van, đồng hồ, trục đứng cũng nằm trên ống nhưng mỗi tầng một cái, ở xa nhau. Số thứ tự: vòng tròn có chữ ở giữa thì bỏ cả nhóm.
+        /// Trả Handle mọi cái của nhóm được nhận; hai cái trùng tâm (vòng tròn đồng tâm, bản copy đè) chỉ trả một.
+        public static HashSet<string> DauTrenOng(List<DiemKl> kh, List<NetKl> ong, List<ChuKl> chu)
+        {
+            HashSet<string> kq = new HashSet<string>(), daCo = new HashSet<string>();
+            List<double[]> doan = ong.SelectMany(n => Doan(n)).ToList();
+            if (doan.Count == 0) return kq;
+            foreach (IGrouping<string, DiemKl> g in kh.GroupBy(k => k.Ten, StringComparer.OrdinalIgnoreCase))
+            {
+                List<DiemKl> ds = g.GroupBy(Tam).Select(x => x.First()).ToList();
+                if (ds.Count < TU_SO_DAU) continue;
+                double co = Giua(ds.Select(k => Math.Max(k.W, k.H)));
+                if (co < CO_DAU_MIN || co > CO_DAU_MAX) continue;
+                if (ds.Count(k => { double r = Math.Min(0.3, Math.Max(k.W, k.H) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }) < TY_LE_TREN_ONG * ds.Count) continue;
+                if (Giua(ds.Take(300).Select(k => ds.Min(a => a == k ? double.MaxValue : Math.Sqrt((a.X - k.X) * (a.X - k.X) + (a.Y - k.Y) * (a.Y - k.Y))))) > CACH_DAU_MAX) continue;
+                if (ds.Count(k => chu.Any(c => Math.Abs(c.X - k.X) <= k.W / 2 && Math.Abs(c.Y - k.Y) <= k.H / 2)) > 0.3 * ds.Count) continue;
+                foreach (DiemKl k in ds) if (daCo.Add(Tam(k))) kq.Add(k.Handle);
+            }
+            return kq;
+        }
+        static string Tam(DiemKl k) { return Math.Round(k.X, 2) + "|" + Math.Round(k.Y, 2); }
+        static double Giua(IEnumerable<double> x) { List<double> t = x.OrderBy(v => v).ToList(); return t[t.Count / 2]; }
+
+        static IEnumerable<double[]> Doan(NetKl n) { for (int i = 0; i + 3 < n.P.Length; i += 2) yield return new[] { n.P[i], n.P[i + 1], n.P[i + 2], n.P[i + 3] }; }
+        internal static double Cach(double x, double y, double[] t)
+        {
+            double dx = t[2] - t[0], dy = t[3] - t[1], l = dx * dx + dy * dy, s = l < 1e-12 ? 0 : Math.Max(0, Math.Min(1, ((x - t[0]) * dx + (y - t[1]) * dy) / l));
+            return Math.Sqrt(Math.Pow(x - t[0] - s * dx, 2) + Math.Pow(y - t[1] - s * dy, 2));
+        }
 
         static int Huong(NetKl n)
         {

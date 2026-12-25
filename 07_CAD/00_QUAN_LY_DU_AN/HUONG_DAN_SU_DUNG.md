@@ -125,6 +125,10 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 - `PCCC_KYHIEU`: bảng ký hiệu chỉ gồm thiết bị, ống, dây có trên tờ. Chọn mặt bằng (Enter = cả bản vẽ), bấm góc trên trái, cao chữ.
 - `PCCC_QUYDINH`: bảng quy định lắp đặt đầu báo theo TCVN 7568-14:2025.
 - `PCCC_KHOILUONG`: bóc khối lượng đủ hệ (thiết bị, dây, ống, phụ kiện, van, quạt, ống gió) rồi mở bảng 5 thẻ. Bản vẽ không vẽ bằng plugin vẫn đọc được: block, layer chưa có mã thì máy đoán và ghi rõ, bạn nhận hoặc gán lại một lần, các bản vẽ sau tự nhớ. Số nào cũng gõ đè được; đọc hết thẻ cảnh báo trước khi dùng số. Xuất Excel 4 trang bằng nút trong bảng hoặc `PCCC_KL_EXCEL`.
+  - Sửa số tủ, mét dây ở cột Dùng thì cuộn vòi, lăng, ống luồn suy ra đổi theo ngay. Xoá trống ô Dùng hoặc ô Hao hụt là về số máy.
+  - Hao hụt chỉ nhân vào cột Đặt hàng, có hai bộ, đổi bằng một nút ở thẻ Quy ước: "Theo bảng của bạn" (ống 20 %, dây 10 %, cáp 5 %) và "Theo định mức TT 38/2026" (ống 0,5 %, dây 1 %, ống luồn nhựa 2 %). Sửa tay một số thì thẻ hiện "Số bạn sửa".
+  - Gửi web: gửi đúng số ở cột Dùng, theo khu có cả phần cộng thêm; dòng tự gõ tên không có mã thì không gửi và được nêu tên. Số gõ đè của dòng có nhiều khu nằm ở cột "CÔNG TRÌNH" vì máy không biết số đó của khu nào.
+  - Lấy block của bạn thay mẫu (`PCCC_KL_BLOCK`, Thay): điểm chèn nằm ngoài hình (hay gặp ở block `A$C...`) thì lệnh hỏi "Đặt gốc về giữa hình", Enter = Có. Plugin làm trên bản chép tên `<tên>_GIUA`, block gốc trên bản vẽ giữ nguyên và vẫn được đếm.
 - Mặt bằng nhiều tầng đặt cạnh nhau: chọn Khu khi bóc để tách cột theo tầng và để đoạn dây về tủ không đo ngang qua hai mặt bằng.
 - Ống, dây nằm trong block (sơ đồ, hình dán) mặc định không cộng, có câu báo số mét; là tuyến thật thì gán layer ở thẻ Layer. Nét kín trên layer ống, dây được cộng (mạch vòng), cũng có câu báo.
 - `PCCC_BOC`: bóc nhanh để gửi web (chọn vùng, Enter = cả bản vẽ; tách theo tầng, khu nếu muốn), gửi web báo giá. Rồi `PCCC_BANG`: chèn bảng thống kê (bấm điểm, cao chữ). Block động có Visibility tách dòng theo chủng loại.

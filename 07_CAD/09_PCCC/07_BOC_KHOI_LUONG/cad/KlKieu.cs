@@ -91,6 +91,13 @@ namespace TKPCCC.KhoiLuong
         public bool An;                             // dòng bị gộp vào dòng khác (bật tách thì hiện)
 
         public string Khoa { get { return Muc + "\t" + Ma + "\t" + QuyCach; } }
+        /// Bản chép rời: tính lại trên bản chép thì dòng của lần bóc trước không bị đổi theo.
+        public Dong Chep()
+        {
+            Dong r = (Dong)MemberwiseClone();
+            r.TheoKhu = new Dictionary<string, double>(TheoKhu); r.DienGiai = new List<string>(DienGiai); r.Handle = new List<string>(Handle);
+            return r;
+        }
         public bool DemCai { get { return Dvt != "m" && Dvt != "m2" && Dvt != "kg"; } }
         /// Khối lượng đo dùng để in: số gõ đè, không có thì máy + cộng thêm.
         public double Dung { get { return double.IsNaN(Chot) ? May + Them : Chot; } }
@@ -155,6 +162,8 @@ namespace TKPCCC.KhoiLuong
         public string Ma = "", Ten = "", Dvt = "", Nguon = "";
         public double Goc, Tri;                     // Goc = số của file, Tri = số đang dùng (người dùng sửa)
         public bool CoNguon;                        // false = "quy ước", không có căn cứ
+        public double DinhMuc = double.NaN;         // hao hụt: số theo định mức, bộ thứ hai bên cạnh Goc; NaN = quy ước không có hai bộ
+        public string NguonDm = "";
     }
     /// Quy tắc suy ra: số = CoThi (khi có nguồn nào > 0) + Σ hệ số × số nguồn × quy ước Nhan ÷ quy ước Chia; hệ số âm thì trừ thẳng, không nhân quy ước. Kết quả âm lấy 0.
     /// Hàng đếm cái làm tròn lên. Hai quy tắc cùng Ra thì cộng lại. Nguồn lấy số ĐO / ĐẾM (Dung), không lấy dòng do quy tắc khác sinh ra, trừ nhom:ong_luon.
@@ -203,12 +212,16 @@ namespace TKPCCC.KhoiLuong
 
     // ===== Hợp đồng giữa các file (chữ ký phải giữ đúng) =====
     // KlDuLieu.cs   BoDuLieu.Doc(fVatTu, fKhoiLuong, fRieng), LuuRieng(), Tim(ma), Tri(maQuyUoc), TenMuc(ma), ThuocNhom(ma, "nhom:…" | mã): đã viết, đọc thẳng file đó.
+    //                 Hao hụt hai bộ: BO_BANG, BO_DINH_MUC, BO_SUA; string BoHaoHut { get; } = bộ đang dùng; void DatBoHaoHut(bo) chỉ đổi Tri, người gọi gọi LuuRieng(); static string TenBoHaoHut(bo).
     //                 LopMau lúc Doc là bản gốc trong khoi_luong.json; LopKl.cs chồng bảng lop_day của CaiDat lên.
     // KlNhanDang.cs public class NhanDangKl { NhanDangKl(BoDuLieu d); GoiY Lop(string lop, int mau, string kieuNet); GoiY Block(string ten, string trangThai, IList<string> chu, int soDoiTuong);
     //                 GoiY TenThietBi(string chu); int Dn(string chu); bool CoGio(string chu, out int rong, out int cao, out string ei);
     //                 string HeGio(string chu, out string loai); }  CoGio đúng cả với nhãn miệng gió, van: lấy cỡ cho ống thì lọc loai == "ong"
-    // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
-    // KlDay.cs      public static class KlDay { List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); }
+    // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao, List<Dong> cu = null); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
+    //                 cu = các dòng của lần tính trước: số gõ tay được ghép TRƯỚC khi suy ra nên vòi, lăng, ống luồn… theo số mới; Gop đã tự gọi GiuSuaTay, gọi thêm lần nữa không đổi gì.
+    // KlDay.cs      public static class KlDay { List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao);
+    //                 List<ThemKl> ThemOng(List<NetKl> ong, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao); }
+    //                 ThemOng: đoạn đứng xuống tủ họng, đoạn rơi xuống đầu phun; tự lọc ống thép và thiết bị nên đưa cùng hai danh sách với Them. Nối hai kết quả rồi mới gọi Gop.
     // KlOngGio.cs   public static class KlOngGio { double ChuVi(int w, int h); double M2(KhoiGio k); List<Mon> RaMon(IEnumerable<KhoiGio> ds, BoDuLieu d, List<string> canhBao); }
     // KlPhuKien.cs  public static class KlPhuKien { List<Mon> Dem(TKPCCC.TinhToan.MangOng m, List<string> canhBao); }
     // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net); }

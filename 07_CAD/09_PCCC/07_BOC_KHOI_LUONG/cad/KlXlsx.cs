@@ -87,7 +87,7 @@ namespace TKPCCC.KhoiLuong
             Trang t = new Trang("KHOI_LUONG", 4, new double[] { 6, 48, 8 }.Concat(cot.Select(c => 12.0)).Concat(new double[] { 11, 13, 10, 13, 26, 34 }));
             t.GopHang(TIEU_DE, "BẢNG KHỐI LƯỢNG HỆ THỐNG PCCC", 24);
             t.GopHang(NHO, string.Join("    ", new[] { p.DuAn, p.BanVe == "" ? "" : "Bản vẽ: " + p.BanVe, p.Luc == "" ? "" : "Bóc lúc: " + p.Luc, p.DonVi == "" ? "" : "Đơn vị bản vẽ: " + p.DonVi }.Where(s => s != "").ToArray()), 16);
-            t.GopHang(NHO, "Nền vàng: số gõ đè hoặc gõ tay. Nền cam: máy tự đoán mã, cần xem lại. Đặt hàng = Khối lượng × (1 + Hao hụt); hàng đếm cái làm tròn lên. Hao hụt sửa thẳng được.", 30);
+            t.GopHang(NHO, "Nền vàng: số gõ đè hoặc gõ tay. Nền cam: máy tự đoán mã, cần xem lại. Đặt hàng = Khối lượng × (1 + Hao hụt); hàng đếm cái làm tròn lên. Hao hụt sửa thẳng được. " + BoHaoHut(d), 45);
             t.Mo(32); foreach (string s in new[] { "STT", "Tên hàng hóa", "ĐVT" }.Concat(cot).Concat(new[] { "Cộng thêm", "Khối lượng", "Hao hụt (%)", "Đặt hàng", "Cách lấy", "Ghi chú" })) t.O(DE, s); t.Dong();
             int nhom = 0;
             foreach (string ma in muc)
@@ -116,6 +116,12 @@ namespace TKPCCC.KhoiLuong
                 }
             }
             return t;
+        }
+
+        /// "Bộ hao hụt: Theo bảng của bạn (dây 10 %, …)."
+        static string BoHaoHut(BoDuLieu d)
+        {
+            return "Bộ hao hụt: " + BoDuLieu.TenBoHaoHut(d.BoHaoHut) + " (" + string.Join(", ", d.QuyUoc.Where(q => !double.IsNaN(q.DinhMuc)).Select(q => q.Ten.Replace("Hao hụt ", "").Replace(" khi đặt hàng", "") + " " + So(q.Tri) + " %").ToArray()) + ").";
         }
 
         static Trang DienGiai(BoDuLieu d, List<Dong> ds, List<string> muc, Dictionary<Dong, int> dong, string oKl)

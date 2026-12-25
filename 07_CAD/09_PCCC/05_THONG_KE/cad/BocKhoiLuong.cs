@@ -192,6 +192,7 @@ namespace TKPCCC
             public HashSet<string> ViTri = new HashSet<string>();
             public int Trung, NgoaiDanhMuc, QuaSau;
             public int BoHinh; // vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã: không phải tuyến
+            public int SuyBien; // nét trên layer ống, dây dài 0, trùng điểm: không đo được
             public Dictionary<string, double> Kin = new Dictionary<string, double>(); // layer của người dùng -> mét nét kín nằm thẳng trong Model, đã cộng: mạch vòng, có thể lẫn khung, ký hiệu
             public HashSet<string> Xref = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // xref không đọc vào trong
             public Dictionary<string, double> LopBo = new Dictionary<string, double>(); // layer trong BoiCanh.Bo -> số đối tượng đã bỏ
@@ -454,10 +455,14 @@ namespace TKPCCC
                 return;
             }
             double dai;
-            try { dai = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam); }
-            catch (Autodesk.AutoCAD.Runtime.Exception) { return; } // đường suy biến (độ dài 0), xline/ray
-            // Đoạn tính vào khu chứa trung điểm.
-            Point3d giua = c.GetPointAtDist(dai / 2).TransformBy(tf);
+            Point3d giua = Point3d.Origin; // đoạn tính vào khu chứa trung điểm
+            try
+            {
+                dai = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam);
+                if (dai > 0) giua = c.GetPointAtDist(dai / 2).TransformBy(tf); // nét dài 0: AutoCAD ném eDegenerateGeometry ở đây chứ không ở dòng trên
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { dai = 0; } // đường suy biến, xline/ray
+            if (!(dai > 0)) { if (mt != null) bc.Kq.SuyBien++; return; }
             dai = nhan * dai * bc.HeSo * Math.Abs(tf.GetScale());
             if (mt != null) Ghi(bc, mt, dai, giua, null);
             if (mt != null && !plugin && c.Closed) Cong(bc.Kq.Kin, e.Layer, dai);
@@ -528,6 +533,7 @@ namespace TKPCCC
             if (kq.NgoaiDanhMuc > 0) ed.WriteMessage("\nChú ý: " + kq.NgoaiDanhMuc + " block có MA_VT ngoài danh mục vat_tu.json.");
             if (kq.QuaSau > 0) ed.WriteMessage("\nChú ý: " + kq.QuaSau + " block lồng sâu hơn " + SAU_TOI_DA + " tầng chưa được quét.");
             foreach (KeyValuePair<string, double> k in kq.Kin) ed.WriteMessage("\nĐã cộng " + So(k.Value) + " m nét kín trên layer " + k.Key + " (coi là mạch vòng): là khung, ký hiệu thì chuyển layer rồi bóc lại.");
+            if (kq.SuyBien > 0) ed.WriteMessage("\nĐã bỏ " + kq.SuyBien + " nét dài 0 trên layer đã gán mã.");
             if (kq.BoHinh > 0) ed.WriteMessage("\nĐã bỏ " + kq.BoHinh + " vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã (không phải tuyến).");
             doc.UserData["TKPCCC_KQ"] = kq; // cho PCCC_BANG
 

@@ -18,7 +18,7 @@ namespace TKPCCC.KhoiLuong
         readonly DataGridView g = CuaSoKhoiLuong.Luoi(28);
         readonly ComboBox chonMuc;
         readonly TextBox tim, dienGiai = OChu(), canhBao = OChu();
-        readonly Label tomTat = new Label(), nhanCanhBao = new Label();
+        readonly Label tomTat = new Label(), nhanCanhBao = new Label(), haoHut = new Label();
         List<string> cotKhu; // null = chưa dựng cột
         bool dangNap;
 
@@ -31,7 +31,7 @@ namespace TKPCCC.KhoiLuong
             CuaSoKhoiLuong.Nut(nut, "Xoá dòng", XoaDong);
             CuaSoKhoiLuong.Nut(nut, "Xuất Excel", XuatExcel);
             CuaSoKhoiLuong.Nut(nut, "Chèn bảng", delegate { if (CoSo()) cs.Gui("PCCC_KL_BANG ", "PCCC_KL_BANG", ""); });
-            CuaSoKhoiLuong.Nut(nut, "Gửi web", delegate { if (CoSo() && cs.Duoc(Lenh.KL_GuiWeb())) cs.Bao("Đã gửi khối lượng lên web báo giá.", false); });
+            CuaSoKhoiLuong.Nut(nut, "Gửi web", GuiWeb);
             chonMuc = CuaSoKhoiLuong.HopChon(nut, 250, Loc);
             tim = CuaSoKhoiLuong.OTim(nut, Loc);
             tomTat.AutoSize = true; tomTat.Padding = new Padding(4, 4, 4, 4);
@@ -47,8 +47,23 @@ namespace TKPCCC.KhoiLuong
             SplitContainer duoi = new SplitContainer(); duoi.Dock = DockStyle.Bottom; duoi.Size = new Size(1000, 118); duoi.SplitterDistance = 500;
             Khung(duoi.Panel1, "Diễn giải dòng đang chọn", new Label(), dienGiai);
             Khung(duoi.Panel2, "Cảnh báo", nhanCanhBao, canhBao);
-            Controls.Add(g); Controls.Add(duoi); Controls.Add(dong2); Controls.Add(nut);
+            haoHut.Dock = DockStyle.Bottom; haoHut.Height = 24; haoHut.TextAlign = ContentAlignment.MiddleLeft; haoHut.AutoEllipsis = true;
+            Controls.Add(g); Controls.Add(duoi); Controls.Add(haoHut); Controls.Add(dong2); Controls.Add(nut);
         }
+
+        void GuiWeb()
+        {
+            string nhac;
+            if (CoSo() && Cs.Duoc(Lenh.KL_GuiWeb(out nhac))) Cs.Bao("Đã gửi khối lượng lên web báo giá. " + nhac, nhac != "");
+        }
+
+        void HienHaoHut()
+        {
+            int n = Cs.Phien == null ? 0 : Cs.Phien.Dong.Count(x => !x.An && SuaHaoHut(x));
+            haoHut.Text = "Hao hụt: " + BoDuLieu.TenBoHaoHut(Lenh.KL_DuLieu().BoHaoHut) + ", chỉ nhân vào cột Đặt hàng, đổi bộ ở thẻ Quy ước." + (n == 0 ? "" : " Bạn sửa riêng " + n + " dòng (ô vàng): xoá trống ô thì về số máy.");
+        }
+
+        static bool SuaHaoHut(Dong d) { return d.HaoHut != d.HaoHutMay; }
 
         static TextBox OChu()
         {
@@ -83,6 +98,7 @@ namespace TKPCCC.KhoiLuong
                 + " dòng, " + p.Dong.Count(x => !x.An && x.Ngo) + " dòng máy đoán";
             canhBao.Text = p == null ? "" : string.Join("\r\n", p.CanhBao.Select(c => "• " + c).ToArray());
             nhanCanhBao.Text = p == null || p.CanhBao.Count == 0 ? "Cảnh báo: không có" : "Cảnh báo (" + p.CanhBao.Count + ")";
+            HienHaoHut();
             Loc();
         }
 
@@ -102,7 +118,7 @@ namespace TKPCCC.KhoiLuong
                 CuaSoKhoiLuong.Cot(g, "khu" + i, khu[i], Math.Max(70, TextRenderer.MeasureText(khu[i], GiaoDien.Dam).Width + 14), true, false);
             CuaSoKhoiLuong.Cot(g, "may", "Máy đo", 78, true, false);
             CuaSoKhoiLuong.Cot(g, "them", "Cộng thêm", 86, true, false).ToolTipText = "Đoạn đứng, chừa đầu dây, kéo về tủ: không vẽ trên mặt bằng";
-            CuaSoKhoiLuong.Cot(g, "hh", "Hao hụt %", 82, true, true);
+            CuaSoKhoiLuong.Cot(g, "hh", "Hao hụt %", 82, true, true).ToolTipText = "Gõ số để dùng riêng cho dòng này; xoá trống thì trở về số máy (bộ hao hụt chọn ở thẻ Quy ước)";
             CuaSoKhoiLuong.Cot(g, "dung", "Dùng", 84, true, true).ToolTipText = "Gõ số để dùng thay số máy; xoá trống thì trở về số máy";
             CuaSoKhoiLuong.Cot(g, "dat", "Đặt hàng", 84, true, false).ToolTipText = "Dùng × (1 + hao hụt)";
             CuaSoKhoiLuong.Cot(g, "cach", "Cách lấy", 110, false, false);
@@ -205,6 +221,7 @@ namespace TKPCCC.KhoiLuong
             foreach (string c in new[] { "ten", "qc", "dvt" }) r.Cells[c].ReadOnly = d.Cach != CachKl.Tay;
             CuaSoKhoiLuong.To(r.DefaultCellStyle, d.Ngo ? CuaSoKhoiLuong.NEN_DOAN : Color.Empty);
             CuaSoKhoiLuong.To(r.Cells["dung"].Style, double.IsNaN(d.Chot) ? Color.Empty : CuaSoKhoiLuong.NEN_GO);
+            CuaSoKhoiLuong.To(r.Cells["hh"].Style, SuaHaoHut(d) ? CuaSoKhoiLuong.NEN_GO : Color.Empty);
         }
 
         void HienDienGiai()
@@ -214,6 +231,7 @@ namespace TKPCCC.KhoiLuong
             List<string> t = d.DienGiai.ToList();
             if (d.M2 > 0) t.Add("diện tích vỏ " + SoVn.Viet(d.M2, 2) + " m²");
             if (!double.IsNaN(d.Chot) && d.Cach != CachKl.Tay) t.Add("bạn gõ đè " + So(d.Chot, d) + " " + d.Dvt + ", số máy là " + So(d.May + d.Them, d) + " " + d.Dvt);
+            if (SuaHaoHut(d)) t.Add("bạn sửa hao hụt " + SoVn.VietGon(d.HaoHut, 2) + " %, số máy là " + SoVn.VietGon(d.HaoHutMay, 2) + " %");
             dienGiai.Text = KlXlsx.TenHang(d, Lenh.KL_DuLieu()) + "\r\n" + string.Join("\r\n", t.Select(x => "• " + x).ToArray());
         }
 
@@ -231,7 +249,7 @@ namespace TKPCCC.KhoiLuong
                 case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); VeDong(r); return;
                 case "hh":
                     if (!Cs.DocSo(v, "%", out x)) { VeDong(r); return; }
-                    d.HaoHut = double.IsNaN(x) ? 0 : x; break;
+                    d.HaoHut = double.IsNaN(x) ? d.HaoHutMay : x; break;
                 case "dung":
                     if (!Cs.DocSo(v, d.Dvt, out x)) { VeDong(r); return; }
                     d.Chot = x; break; // ô trống = NaN = trở về số máy
@@ -248,7 +266,7 @@ namespace TKPCCC.KhoiLuong
             List<DataGridViewRow> hang = g.Rows.Cast<DataGridViewRow>().Where(r => r.Tag is Dong).ToList();
             if (ds.Count != hang.Count || ds.Where((x, i) => x.Value.Khoa != ((Dong)hang[i].Tag).Khoa).Any()) { BeginInvoke((Action)delegate { GiaoDien.An(delegate { Nap(Cs.Phien); }); }); return; }
             for (int i = 0; i < ds.Count; i++) { hang[i].Tag = ds[i].Value; hang[i].Cells["stt"].Value = ds[i].Key; VeDong(hang[i]); }
-            HienDienGiai();
+            HienDienGiai(); HienHaoHut();
         }
 
         bool CoSo()

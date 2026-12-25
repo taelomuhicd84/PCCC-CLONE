@@ -12,6 +12,8 @@ namespace TKPCCC.KhoiLuong
     {
         readonly DataGridView gKhu = CuaSoKhoiLuong.Luoi(28), gSo = CuaSoKhoiLuong.Luoi(28), gSuyRa = CuaSoKhoiLuong.Luoi(28), gTach = CuaSoKhoiLuong.Luoi(28);
         readonly List<KeyValuePair<CheckBox, Func<TuyChonKl, bool>>> tuyChon = new List<KeyValuePair<CheckBox, Func<TuyChonKl, bool>>>();
+        readonly Button[] nutBo; // không dùng RadioButton: nó tự bấm khi nhận tiêu điểm, đổi mất số người dùng gõ
+        readonly Label nhanBo = new Label();
         bool dangNap;
 
         public TheQuyUoc(CuaSoKhoiLuong cs) : base(cs)
@@ -24,6 +26,12 @@ namespace TKPCCC.KhoiLuong
             Chon(dai, "Suy ra phụ kiện", false, t => t.SuyRa, (t, b) => t.SuyRa = b);
             Chon(dai, "Ống gió theo m²", false, t => t.OngGioM2, (t, b) => t.OngGioM2 = b);
 
+            Label tieuDe = new Label(); tieuDe.Text = "Bộ hao hụt:"; tieuDe.Font = GiaoDien.Dam;
+            foreach (Label l in new[] { tieuDe, nhanBo }) { l.AutoSize = true; l.Margin = new Padding(6, 9, 6, 4); }
+            FlowLayoutPanel daiBo = CuaSoTinhToan.Dai(tieuDe);
+            nutBo = new[] { BoDuLieu.BO_BANG, BoDuLieu.BO_DINH_MUC }.Select(bo => { Button b = CuaSoKhoiLuong.Nut(daiBo, BoDuLieu.TenBoHaoHut(bo), delegate { DoiBo(bo); }); b.Tag = bo; b.FlatStyle = FlatStyle.Flat; return b; }).ToArray();
+            daiBo.Controls.Add(nhanBo);
+
             CuaSoKhoiLuong.Gian(CuaSoKhoiLuong.Cot(gKhu, "ten", "Khu, tầng", 260, false, false), 200);
             CuaSoKhoiLuong.Cot(gKhu, "tang", "Số tầng giống nhau", 150, true, true);
             CuaSoKhoiLuong.Cot(gKhu, "san", "Cao sàn (m)", 120, true, true);
@@ -32,6 +40,7 @@ namespace TKPCCC.KhoiLuong
             CuaSoKhoiLuong.Gian(CuaSoKhoiLuong.Cot(gSo, "ten", "Quy ước", 280, false, false), 240);
             CuaSoKhoiLuong.Cot(gSo, "tri", "Đang dùng", 90, true, true).ToolTipText = "Xoá trống thì trở về số mẫu";
             CuaSoKhoiLuong.Cot(gSo, "goc", "Số mẫu", 80, true, false);
+            CuaSoKhoiLuong.Cot(gSo, "dm", "Định mức", 80, true, false).ToolTipText = "Hao hụt theo định mức TT 38/2026";
             CuaSoKhoiLuong.Cot(gSo, "dvt", "ĐVT", 60, true, false);
             CuaSoKhoiLuong.Gian(CuaSoKhoiLuong.Cot(gSo, "cu", "Căn cứ", 300, false, false), 260);
 
@@ -56,7 +65,52 @@ namespace TKPCCC.KhoiLuong
                 TabPage p = CuaSoTinhToan.The(ten[i]); p.Controls.Add(g); tab.TabPages.Add(p);
             }
             Sua(gKhu, SuaKhu); Sua(gSo, SuaSo); Danh(gSuyRa, BatQuyTac); Danh(gTach, DoiTach);
-            Controls.Add(tab); Controls.Add(dai);
+            Controls.Add(tab); Controls.Add(daiBo); Controls.Add(dai);
+        }
+
+        /// Sáng nút của bộ đang dùng; sửa tay một số thì không nút nào sáng, chữ bên cạnh nói "Số bạn sửa".
+        void HienBo(BoDuLieu d)
+        {
+            string bo = d.BoHaoHut;
+            foreach (Button b in nutBo) { b.BackColor = (string)b.Tag == bo ? GiaoDien.Cam : GiaoDien.The; b.ForeColor = (string)b.Tag == bo ? Color.Black : GiaoDien.ChuDam; }
+            nhanBo.Text = BoDuLieu.TenBoHaoHut(BoDuLieu.BO_SUA);
+            nhanBo.Visible = bo == BoDuLieu.BO_SUA; nhanBo.BackColor = CuaSoKhoiLuong.NEN_GO; nhanBo.ForeColor = Color.Black;
+        }
+
+        void DoiBo(string bo)
+        {
+            BoDuLieu d = Lenh.KL_DuLieu(); Dictionary<QuyUocKl, double> cu = d.QuyUoc.ToDictionary(q => q, q => q.Tri);
+            d.DatBoHaoHut(bo);
+            try { Luu(d, delegate { foreach (KeyValuePair<QuyUocKl, double> x in cu) x.Key.Tri = x.Value; }); }
+            finally { NapSo(d); HienBo(d); }
+            Cs.DaSuaSo("Hao hụt: " + BoDuLieu.TenBoHaoHut(bo) + ".");
+        }
+
+        /// Lưới số quy ước. Vàng = khác cả số mẫu lẫn định mức, tức bạn tự gõ.
+        void NapSo(BoDuLieu d)
+        {
+            bool giu = dangNap; dangNap = true;
+            try
+            {
+                gSo.Rows.Clear();
+                foreach (QuyUocKl q in d.QuyUoc)
+                {
+                    string nguon = q.Tri == q.DinhMuc && q.Tri != q.Goc ? q.NguonDm : (q.CoNguon || q.Nguon.StartsWith("quy ước") || q.Nguon.StartsWith("công thức") ? "" : "quy ước; ") + q.Nguon;
+                    DataGridViewRow r = gSo.Rows[gSo.Rows.Add(q.Ten, So(q.Tri), So(q.Goc), So(q.DinhMuc), q.Dvt, nguon)];
+                    r.Tag = q.Ma;
+                    ToSo(r, q);
+                }
+            }
+            finally { dangNap = giu; }
+        }
+
+        static void ToSo(DataGridViewRow r, QuyUocKl q) { CuaSoKhoiLuong.To(r.Cells["tri"].Style, q.Tri == q.Goc || q.Tri == q.DinhMuc ? Color.Empty : CuaSoKhoiLuong.NEN_GO); }
+
+        /// Số trở về khi xoá trống ô: các hao hụt khác đang theo định mức thì số định mức, không thì số mẫu.
+        static double SoVe(BoDuLieu d, QuyUocKl q)
+        {
+            List<QuyUocKl> khac = d.QuyUoc.Where(x => x != q && !double.IsNaN(x.DinhMuc)).ToList();
+            return !double.IsNaN(q.DinhMuc) && khac.Count > 0 && khac.All(x => x.Tri == x.DinhMuc) ? q.DinhMuc : q.Goc;
         }
 
         void Chon(FlowLayoutPanel p, string chu, bool phaiQuet, Func<TuyChonKl, bool> doc, Action<TuyChonKl, bool> ghi)
@@ -96,18 +150,13 @@ namespace TKPCCC.KhoiLuong
             try
             {
                 foreach (KeyValuePair<CheckBox, Func<TuyChonKl, bool>> c in tuyChon) { c.Key.Enabled = p != null; c.Key.Checked = c.Value(p == null ? new TuyChonKl() : p.TuyChon); }
-                gKhu.Rows.Clear(); gSo.Rows.Clear(); gSuyRa.Rows.Clear(); gTach.Rows.Clear();
+                NapSo(d); HienBo(d);
+                gKhu.Rows.Clear(); gSuyRa.Rows.Clear(); gTach.Rows.Clear();
                 if (p != null)
                 {
                     DataGridViewRow r = gKhu.Rows[gKhu.Rows.Add("Cả công trình", "", "", So(p.TuyChon.CaoTuyen))];
                     r.Cells["tang"].ReadOnly = r.Cells["san"].ReadOnly = true;
                     foreach (KhuKl k in p.Khu) gKhu.Rows[gKhu.Rows.Add(k.Ten, k.SoTang.ToString(), So(k.CaoSan), So(k.CaoTuyen))].Tag = k;
-                }
-                foreach (QuyUocKl q in d.QuyUoc)
-                {
-                    DataGridViewRow r = gSo.Rows[gSo.Rows.Add(q.Ten, So(q.Tri), So(q.Goc), q.Dvt, (q.CoNguon || q.Nguon.StartsWith("quy ước") ? "" : "quy ước; ") + q.Nguon)];
-                    r.Tag = q.Ma;
-                    if (q.Tri != q.Goc) CuaSoKhoiLuong.To(r.Cells["tri"].Style, CuaSoKhoiLuong.NEN_GO);
                 }
                 foreach (IGrouping<string, QuyTacKl> n in d.QuyTac.GroupBy(q => q.Ma)) // LuuRieng ghi bật tắt theo Ma
                 {
@@ -147,10 +196,10 @@ namespace TKPCCC.KhoiLuong
             if (v == So(cu)) return;
             r.Cells["tri"].Value = So(cu);
             if (!Cs.DocSo(v, q.Dvt, out x)) return;
-            q.Tri = double.IsNaN(x) ? q.Goc : x;
+            q.Tri = double.IsNaN(x) ? SoVe(d, q) : x;
             Luu(d, delegate { q.Tri = cu; });
             r.Cells["tri"].Value = So(q.Tri);
-            CuaSoKhoiLuong.To(r.Cells["tri"].Style, q.Tri == q.Goc ? Color.Empty : CuaSoKhoiLuong.NEN_GO);
+            ToSo(r, q); HienBo(d);
             Cs.DaSuaSo("Đã lưu " + q.Ten.ToLower() + " = " + So(q.Tri) + " " + q.Dvt + ".");
         }
 

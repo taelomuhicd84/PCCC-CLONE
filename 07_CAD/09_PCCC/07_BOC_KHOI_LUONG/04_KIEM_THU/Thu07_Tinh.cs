@@ -19,7 +19,7 @@ namespace TKPCCC.TinhToan
         public static void Chay(ThuKiem k)
         {
             BoDuLieu d = Thu07_DuLieu.Mau("");
-            Day(k, d); Bom(k, d); Khu(k, d); Tach(k, d); Tay(k, d);
+            Day(k, d); Ong(k, d); Bom(k, d); BaoChay(k, d); Khu(k, d); Tach(k, d); Tay(k, d); Lan(k, d);
         }
 
         static void Day(ThuKiem k, BoDuLieu d)
@@ -34,8 +34,8 @@ namespace TKPCCC.TinhToan
             List<Dong> ds = Gop(d, tc, null, t, cb, M("DAY_BC_10", 60), M("BC_KHOI", 10), M("BC_NUTAN", 1), M("BC_TT", 1));
             Dong day = Tim(ds, "DAY_BC_10");
             k.So("máy đo 60", day.May, 60, 1e-9); k.So("dùng 60 + 7,10", day.Dung, 67.10, 1e-9);
-            k.So("đặt hàng 67,10 × 1,01", day.DatHang, 67.771, 1e-9);
-            k.So("ống luồn suy ra = mét dây, đặt hàng × 1,02", Tim(ds, "ONG_LUON").DatHang, 68.442, 1e-9);
+            k.So("đặt hàng 67,10 × 1,1", day.DatHang, 73.81, 1e-9);
+            k.So("ống luồn suy ra = mét dây, đặt hàng × 1,1 như dây", Tim(ds, "ONG_LUON").DatHang, 73.81, 1e-9);
             k.Dung("dây báo cháy, ống luồn vào mục báo cháy", day.Muc == "BAO_CHAY" && Tim(ds, "ONG_LUON").Muc == "BAO_CHAY" && Tim(ds, "ONG_LUON").Cach == CachKl.SuyRa);
             k.Dung("diễn giải đủ phần", day.DienGiai.Contains("mặt bằng 60,00 m") && day.DienGiai.Contains("xuống 1 Nút ấn báo cháy × 2 × 1,80 m = 3,60 m"), string.Join(" | ", day.DienGiai.ToArray()));
 
@@ -44,19 +44,24 @@ namespace TKPCCC.TinhToan
             ds = Gop(d, tach, null, t, cb, M("DAY_BC_10", 60));
             k.Dung("tách vật tư phụ điện", Tim(ds, "HOP_NOI").May == 8 && Tim(ds, "KHOP_LUON").May == 26 && Tim(ds, "KEP_LUON").May == 61 && double.IsNaN(Tim(ds, "VT_PHU_DIEN").May));
 
-            // Hai tuyến, mỗi tuyến đầu gần tủ cách 12 × 5: 2 × 17 = 34; xuống tủ 2 × 1,7 = 3,4; chừa 2 × 0,15 = 0,3. Nhánh chữ T không thành tuyến thứ ba.
-            tb = new List<DiemKl> { T("BC_TT", "", 0, 0) }; cb.Clear();
+            // Hai tuyến, mỗi tuyến đầu gần tủ cách 12 × 5: 2 × 17 = 34; xuống tủ 2 × 1,7 = 3,4; chừa 2 × 0,15 = 0,3. Chừa đầu ở hai đầu báo 2 × 0,15 = 0,3. Nhánh chữ T không thành tuyến thứ ba.
+            tb = new List<DiemKl> { T("BC_TT", "", 0, 0), T("BC_KHOI", "", 40, 5), T("BC_KHOI", "", 40, -5) }; cb.Clear();
             List<NetKl> hai = new List<NetKl> { N("DAY_BC_10", "", 40, 5, 12, 5), N("DAY_BC_10", "", 12, -5, 40, -5), N("DAY_BC_10", "", 20, 5.05, 20, 8) };
             t = KlDay.Them(hai, tb, khong, d, tc, cb);
             k.Dung("không chia khu mà cộng đoạn về tủ: có nhắc chọn Khu", cb.Count(c => c.StartsWith("Không chia khu: ")) == 1, string.Join(" | ", cb.ToArray()));
             k.So("hai tuyến về tủ đi X/Y: 34 m", t.Where(x => x.DienGiai.StartsWith("về tủ")).Sum(x => x.Met), 34, 1e-9);
-            k.So("hai tuyến: 34 + 3,4 + 0,3", Met(t, "DAY_BC_10"), 37.7, 1e-9);
+            k.So("hai tuyến: 34 + 3,4 + 0,3 + 0,3", Met(t, "DAY_BC_10"), 38, 1e-9);
+            cb.Clear(); t = KlDay.Them(hai, new List<DiemKl> { tb[0] }, khong, d, tc, cb);
+            k.Dung("tuyến không chạm thiết bị nào: không cộng về tủ, một câu", t.Count == 0 && cb.Count == 1 && cb[0].StartsWith("2 tuyến dây không chạm thiết bị nào"), string.Join(" | ", cb.ToArray()));
+            // Dây x 100 → 120, khung cộng 20 m là 80 → 140, tủ ở x = 0: mặt bằng khác, chỉ còn chừa đầu báo 0,15
+            cb.Clear(); t = KlDay.Them(new List<NetKl> { N("DAY_BC_10", "", 100, 0, 120, 0) }, new List<DiemKl> { tb[0], T("BC_KHOI", "", 110, 0) }, khong, d, tc, cb);
+            k.Dung("chưa chia khu, tủ cách cụm dây quá 20 m: không cộng về tủ, nhắc chia Khu", Math.Abs(Met(t, "DAY_BC_10") - 0.15) < 1e-9 && cb.Count == 1 && cb[0].Contains("chia Khu để tính"), string.Join(" | ", cb.ToArray()));
             // Qua khung thiết bị: hai nét hở nhau 0,4 m ở hai mép đầu báo rộng 0,4 là một tuyến ⇒ về tủ một lần 12 + 5 = 17
             t = KlDay.Them(new List<NetKl> { N("DAY_BC_10", "", 12, 5, 19.8, 5), N("DAY_BC_10", "", 20.2, 5, 40, 5) }, new List<DiemKl> { tb[0], T("BC_KHOI", "", 20, 5) }, khong, d, tc, cb);
             k.So("nối qua khung đầu báo: về tủ một lần", t.Where(x => x.DienGiai.StartsWith("về tủ")).Sum(x => x.Met), 17, 1e-9);
 
             cb.Clear(); t = KlDay.Them(hai, tb, khong, d, new TuyChonKl(), cb);
-            k.Dung("thiếu cao tuyến: bỏ đoạn đứng, có nhắc", Math.Abs(Met(t, "DAY_BC_10") - 34.3) < 1e-9 && cb.Any(c => c.Contains("cao tuyến")));
+            k.Dung("thiếu cao tuyến: bỏ đoạn đứng, có nhắc", Math.Abs(Met(t, "DAY_BC_10") - 34.6) < 1e-9 && cb.Any(c => c.Contains("cao tuyến")));
             cb.Clear(); t = KlDay.Them(hai, new List<DiemKl>(), khong, d, tc, cb);
             k.Dung("không thấy tủ: không cộng, có nhắc", t.Count == 0 && cb.Any(c => c.StartsWith("Không thấy")));
 
@@ -64,18 +69,60 @@ namespace TKPCCC.TinhToan
             t = KlDay.Them(new List<NetKl> { N("DAY_LOOP", "", 0, 0, 20, 0, 20, 10, 0, 10, 0, 0) }, tb, khong, d, tc, cb);
             k.So("mạch vòng xuống tủ hai đầu", Met(t, "DAY_LOOP"), 3.7, 1e-9);
             // Tổ hợp: tín hiệu xuống nút 2 × 1,8 + 0,15 = 3,75; nguồn tới chuông 2 × (3,2 − 2,5) + 0,15 = 1,55. Không có tủ nên không có đoạn về tủ.
+            cb.Clear();
             t = KlDay.Them(new List<NetKl> { N("DAY_BC_10", "", 0, 0, 9, 0), N("DAY_NGUON_15", "", 0, 0.1, 9, 0.1) }, new List<DiemKl> { T("BC_TOHOP", "", 9, 0) }, khong, d, tc, cb);
             k.So("tổ hợp, dây tín hiệu", Met(t, "DAY_BC_10"), 3.75, 1e-9); k.So("tổ hợp, dây nguồn", Met(t, "DAY_NGUON_15"), 1.55, 1e-9);
+            k.Dung("không thấy tủ: dây tín hiệu và dây nguồn chung một câu", cb.Count == 1 && cb[0].EndsWith("của 2 tuyến dây, trong đó 1 tuyến dây nguồn."), string.Join(" | ", cb.ToArray()));
 
-            // Tầng 2 cao 4,2, tủ tầng 1 cao 0: 4,2 + 1,7 + 0,15 = 6,05; không lấy dx giữa hai mặt bằng vẽ cạnh nhau
+            // Tầng 2 cao 4,2, tủ tầng 1 cao 0: 4,2 + 1,7 + 0,15 = 6,05, chừa một đầu báo 0,15 ⇒ 6,20; không lấy dx giữa hai mặt bằng vẽ cạnh nhau
             List<KhuKl> tang = new List<KhuKl> { new KhuKl { Ten = "T1", CaoSan = 0 }, new KhuKl { Ten = "T2", CaoSan = 4.2 } };
-            List<NetKl> tren = new List<NetKl> { N("DAY_BC_10", "T2", 500, 0, 520, 0) }; List<DiemKl> tu1 = new List<DiemKl> { T("BC_TT", "T1", 0, 0) };
+            List<NetKl> tren = new List<NetKl> { N("DAY_BC_10", "T2", 500, 0, 520, 0) }; List<DiemKl> tu1 = new List<DiemKl> { T("BC_TT", "T1", 0, 0), T("BC_KHOI", "T2", 510, 0) };
             t = KlDay.Them(tren, tu1, tang, d, tc, cb);
             k.Dung("đã chia khu: không nhắc chọn Khu", !cb.Any(c => c.StartsWith("Không chia khu: ")));
-            k.So("khác tầng cộng chênh cao sàn", Met(t, "DAY_BC_10"), 6.05, 1e-9);
+            k.So("khác tầng cộng chênh cao sàn", Met(t, "DAY_BC_10"), 6.2, 1e-9);
             tang[1].CaoSan = double.NaN; cb.Clear(); t = KlDay.Them(tren, tu1, tang, d, tc, cb);
-            k.Dung("thiếu cao sàn: bỏ chênh tầng, có nhắc", Math.Abs(Met(t, "DAY_BC_10") - 1.85) < 1e-9 && cb.Any(c => c.Contains("cao độ sàn")));
+            k.Dung("thiếu cao sàn: bỏ chênh tầng, có nhắc", Math.Abs(Met(t, "DAY_BC_10") - 2) < 1e-9 && cb.Any(c => c.Contains("cao độ sàn")));
             k.Dung("tắt cộng thêm", KlDay.Them(hai, tb, khong, d, new TuyChonKl { CongThem = false }, cb).Count == 0);
+        }
+
+        static void Ong(ThuKiem k, BoDuLieu d)
+        {
+            TuyChonKl tc = new TuyChonKl { CaoTuyen = 3.2 }; List<string> cb = new List<string>(); List<KhuKl> khong = new List<KhuKl>();
+            // Đoạn đứng một tủ 3,2 − 1,25 = 1,95. Tủ ở 0 chạm DN65 và DN50 ⇒ DN50; tủ ở 10 chỉ chạm DN65; tủ ở 50 không ống nào ⇒ DN50. DN50 = 2 × 1,95 = 3,90; DN65 = 1,95
+            List<NetKl> ong = new List<NetKl> { N("ONG_DN65", "", 0, 0, 10, 0), N("ONG_DN50", "", 0, 0, 0, 5), N("ONG_DN32", "", 20, 0, 30, 0), N("ONG_DN25", "", 30, 0, 40, 0), N("DAY_BC_10", "", 0, 0, 10, 0) };
+            List<DiemKl> tb = new List<DiemKl> { T("HVT_TU", "", 0, 0), T("HVT_TU", "", 10, 0), T("HVT_TU", "", 50, 50), T("SPR_DAU_UP", "", 30, 0), T("SPR_DAU_UP", "", 40, 0) };
+            List<ThemKl> t = KlDay.ThemOng(ong, tb, khong, d, tc, cb);
+            k.So("ống đứng xuống tủ, cỡ nhỏ nhất chạm tủ hoặc DN50", Met(t, "ONG_DN50"), 3.9, 1e-9); k.So("ống đứng xuống tủ chỉ chạm DN65", Met(t, "ONG_DN65"), 1.95, 1e-9);
+            k.Dung("ROI_DAU = 0: không cộng đoạn rơi đầu phun, không cảnh báo", t.All(x => x.Ma == "ONG_DN50" || x.Ma == "ONG_DN65") && cb.Count == 0, string.Join(" | ", cb.ToArray()));
+            // Hai đầu phun, một ở chỗ DN32 gặp DN25: đều vào DN25, 2 × 0,5 = 1,0
+            BoDuLieu d2 = Thu07_DuLieu.Mau(""); d2.QuyUoc.First(q => q.Ma == "ROI_DAU").Tri = 0.5;
+            t = KlDay.ThemOng(ong, tb, khong, d2, tc, cb);
+            k.Dung("đoạn rơi đầu phun vào cỡ nhỏ nhất: 1,0 m DN25", Math.Abs(Met(t, "ONG_DN25") - 1) < 1e-9 && Met(t, "ONG_DN32") == 0);
+            // ống 10 m DN65 trên bản vẽ, không có nét DN50: 10 + 1,95 = 11,95, đặt hàng × 1,2 = 14,34; dòng DN50 chỉ có phần cộng thêm 3,90
+            List<Dong> ds = Gop(d, tc, null, t, cb, M("ONG_DN65", 10));
+            k.So("ống đo + đoạn đứng, đặt hàng × 1,2", Tim(ds, "ONG_DN65").DatHang, 14.34, 1e-9);
+            k.Dung("cỡ ống không có nét vẫn ra dòng cộng thêm", Tim(ds, "ONG_DN50").May == 0 && Math.Abs(Tim(ds, "ONG_DN50").Them - 3.9) < 1e-9);
+            k.So("cáp nguồn đặt hàng 100 × 1,05", Tim(Gop(d, tc, null, null, cb, M("CAP_BOM", 100)), "CAP_BOM").DatHang, 105, 1e-9);
+
+            // Khu có cao tuyến riêng 5 m: 5 − 1,25 = 3,75
+            t = KlDay.ThemOng(ong, new List<DiemKl> { T("HVT_TU", "T1", 0, 0) }, new List<KhuKl> { new KhuKl { Ten = "T1", CaoTuyen = 5 } }, d, tc, cb);
+            k.So("cao tuyến của khu", Met(t, "ONG_DN50"), 3.75, 1e-9);
+            // Thiếu cao tuyến: dây ở T1, ống ở T2, một câu cho cả hai
+            List<KhuKl> khu = new List<KhuKl> { new KhuKl { Ten = "T1" }, new KhuKl { Ten = "T2" } }; cb.Clear();
+            KlDay.Them(new List<NetKl> { N("DAY_BC_10", "T1", 0, 0, 9, 0) }, new List<DiemKl> { T("BC_NUTAN", "T1", 9, 0), T("BC_TT", "T1", 0, 0) }, khu, d, new TuyChonKl(), cb);
+            t = KlDay.ThemOng(ong, new List<DiemKl> { T("HVT_TU", "T2", 0, 0) }, khu, d, new TuyChonKl(), cb);
+            k.Dung("thiếu cao tuyến: không cộng, một câu cho cả dây lẫn ống", t.Count == 0 && cb.Count(c => c.Contains("cao tuyến")) == 1 && cb.Any(c => c.StartsWith("Chưa có cao tuyến ở T1; T2:")), string.Join(" | ", cb.ToArray()));
+        }
+
+        static void BaoChay(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>(); string[] ma = { "BC_TT", "BC_NGUON_PHU", "BC_TRUYEN_TIN" };
+            List<Dong> ds = Gop(d, new TuyChonKl(), null, null, cb, M("BC_NHIET_DC", 4));
+            k.Dung("có đầu báo, không thấy tủ: suy ra tủ trung tâm, nguồn phụ, truyền tin", ma.All(m => Tim(ds, m).Dung == 1 && Tim(ds, m).Muc == "BAO_CHAY" && Tim(ds, m).Cach == CachKl.SuyRa));
+            ds = Gop(d, new TuyChonKl(), null, null, cb, M("BC_BEAM", 4), M("BC_TT", 2));
+            k.Dung("đã đếm được tủ thì giữ số đếm", Tim(ds, "BC_TT").Dung == 2 && Tim(ds, "BC_TT").Cach == CachKl.Dem && Tim(ds, "BC_TRUYEN_TIN").Dung == 1);
+            ds = Gop(d, new TuyChonKl(), null, null, cb, M("BC_NUTAN", 2));
+            k.Dung("không có đầu báo: không suy ra tủ", ma.All(m => double.IsNaN(Tim(ds, m).May)));
         }
 
         static void Bom(ThuKiem k, BoDuLieu d)
@@ -91,6 +138,8 @@ namespace TKPCCC.TinhToan
             k.So("đã đếm được y lọc thì không suy ra", Tim(ds, "Y_LOC").Dung, 2, 1e-9);
             ds = Gop(d, new TuyChonKl { SuyRa = false }, null, null, cb, M("NUOC_BOM_DIEN", 2));
             k.Dung("tắt suy ra", ds.Count == 1);
+            ds = Gop(d, new TuyChonKl(), null, null, cb, M("NUOC_BOM_DIEN", 2), M("NUOC_TIEP", 1));
+            k.Dung("van một chiều: 2 của bơm ở trạm bơm, 1 của họng tiếp nước ở vách tường", ds.First(r => r.Ma == "HVT_VAN_1C" && r.Muc == "TRAM_BOM").May == 2 && ds.First(r => r.Ma == "HVT_VAN_1C" && r.Muc == "VACH_TUONG").May == 1);
         }
 
         static void Khu(ThuKiem k, BoDuLieu d)
@@ -113,13 +162,13 @@ namespace TKPCCC.TinhToan
         static void Tach(ThuKiem k, BoDuLieu d)
         {
             List<string> cb = new List<string>();
-            // 5 tủ, 2 van giảm áp: vòi 5, lăng 5, van góc 5 − 2 = 3; hai họng mỗi tủ: vòi 10, van góc 5 × 2 − 2 = 8
+            // 5 tủ, 2 van giảm áp: vòi 5, lăng 5, van góc 5; tủ đôi hai cuộn vòi: vòi 5 × 2 = 10, lăng 5, van góc 5 (bảng thật: tủ đôi 6 ⇒ vòi 12, lăng 6, giảm áp 6, van góc 6)
             Mon[] tu = { M("HVT_TU", 5), M("HVT_GIAM_AP", 2) };
             List<Dong> ds = Gop(d, new TuyChonKl(), null, null, cb, tu);
-            k.Dung("tủ vách tường tách, dòng tủ vẫn in", Tim(ds, "HVT_VOI").May == 5 && Tim(ds, "HVT_LANG").May == 5 && Tim(ds, "HVT_VAN_GOC").May == 3 && Tim(ds, "HVT_TU").May == 5 && Tim(ds, "HVT_TU").Ten.StartsWith("Vỏ tủ"));
+            k.Dung("tủ vách tường tách, dòng tủ vẫn in", Tim(ds, "HVT_VOI").May == 5 && Tim(ds, "HVT_LANG").May == 5 && Tim(ds, "HVT_VAN_GOC").May == 5 && Tim(ds, "HVT_TU").May == 5 && Tim(ds, "HVT_TU").Ten.StartsWith("Vỏ tủ"));
             BoDuLieu d2 = Thu07_DuLieu.Mau(""); d2.QuyUoc.First(q => q.Ma == "SO_HONG_TU").Tri = 2;
             ds = Gop(d2, new TuyChonKl(), null, null, cb, tu);
-            k.Dung("hai họng mỗi tủ, trừ thẳng van giảm áp", Tim(ds, "HVT_VOI").May == 10 && Tim(ds, "HVT_VAN_GOC").May == 8);
+            k.Dung("tủ đôi: chỉ cuộn vòi nhân hai", Tim(ds, "HVT_VOI").May == 10 && Tim(ds, "HVT_LANG").May == 5 && Tim(ds, "HVT_VAN_GOC").May == 5);
             TuyChonKl gop = new TuyChonKl(); gop.Tach.Add("HVT_TU"); gop.Tach.Add("BC_TOHOP"); gop.Tach.Add("VT_PHU_ONG");
             ds = Gop(d, gop, null, null, cb, tu);
             k.Dung("gộp tủ vách tường: một dòng", ds.Count(r => !r.An) == 1 && Tim(ds, "HVT_TU").Ten.Contains("van, lăng"));
@@ -154,6 +203,43 @@ namespace TKPCCC.TinhToan
             k.Dung("dòng thêm tay còn", Tim(moi, "BC_AC_QUY").Dung == 2);
             List<Dong> lai = Gop(d, tc, null, null, cb, M("BC_NHIET", 6)); KlTinh.GiuSuaTay(lai, moi);
             k.Dung("món có lại: bỏ câu ghi chú, vẫn giữ số gõ", Tim(lai, "BC_NHIET").May == 6 && Tim(lai, "BC_NHIET").Dung == 3 && Tim(lai, "BC_NHIET").GhiChu == "" && Tim(lai, "BC_KHOI").Dung == 12);
+        }
+
+        static string Anh(List<Dong> ds) { return string.Join("\n", ds.Select(r => r.Khoa + "|" + r.May + "|" + r.Dung + "|" + r.HaoHut + "|" + r.An + "|" + r.Ten + "|" + r.GhiChu + "|" + string.Join(";", r.DienGiai.ToArray())).ToArray()); }
+
+        /// Số gõ đè lan sang dòng suy ra; tính lại nhiều lần vẫn ra y như nhau.
+        static void Lan(ThuKiem k, BoDuLieu d)
+        {
+            List<string> cb = new List<string>(); TuyChonKl tc = new TuyChonKl(); List<ThemKl> khong = new List<ThemKl>(); List<KhuKl> khu0 = new List<KhuKl>();
+            List<Mon> mon = new List<Mon> { M("HVT_TU", 3), M("DAY_BC_10", 60), M("BINH_BOT", 4), M("BC_NHIET", 6), M("Y_LOC", 2) };
+            List<Dong> cu = KlTinh.Gop(mon, khong, khu0, d, tc, cb);
+            Tim(cu, "HVT_TU").Chot = 5; Tim(cu, "DAY_BC_10").Chot = 100; Tim(cu, "HVT_LANG").Chot = 9; Tim(cu, "BC_NHIET").Chot = 7; Tim(cu, "Y_LOC").Chot = 0;
+            cu.Add(new Dong { Muc = "TRAM_BOM", Ma = "NUOC_BOM_DIEN", Ten = "Bơm của tôi", Dvt = "bộ", Chot = 2, Cach = CachKl.Tay });
+            mon.RemoveAll(m => m.Ma == "BC_NHIET");
+            List<Dong> moi = KlTinh.Gop(mon, khong, khu0, d, tc, cb, cu);
+            k.Dung("gõ 5 tủ (máy 3): vòi 5, van góc 5, lăng giữ số gõ 9", Tim(moi, "HVT_TU").May == 3 && Tim(moi, "HVT_VOI").Dung == 5 && Tim(moi, "HVT_VAN_GOC").Dung == 5 && Tim(moi, "HVT_LANG").May == 5 && Tim(moi, "HVT_LANG").Dung == 9);
+            k.So("gõ 100 m dây: ống luồn đặt hàng 100 × 1,1", Tim(moi, "ONG_LUON").DatHang, 110, 1e-9);
+            k.Dung("bơm thêm tay 2 bộ: rọ hút 2; y lọc gõ 0 thì không suy ra lại", Tim(moi, "RO_HUT").Dung == 2 && Tim(moi, "Y_LOC").Dung == 0 && Tim(moi, "Y_LOC").May == 2);
+            k.Dung("đầu báo mất trên bản vẽ mà có số gõ: vẫn suy ra tủ trung tâm", Tim(moi, "BC_NHIET").Dung == 7 && Tim(moi, "BC_NHIET").GhiChu.Contains("không còn thấy") && Tim(moi, "BC_TT").Dung == 1);
+            string a = Anh(moi); KlTinh.GiuSuaTay(moi, cu);
+            k.Chu("gọi GiuSuaTay thêm lần nữa: không đổi gì", Anh(moi), a);
+            List<Dong> lai = KlTinh.Gop(mon, khong, khu0, d, tc, cb, moi), lan3 = KlTinh.Gop(mon, khong, khu0, d, tc, cb, lai);
+            k.Chu("tính lại hai lần: y như nhau", Anh(lan3), Anh(lai));
+            k.Dung("dòng thêm tay không nhân đôi, không đụng dòng cũ", lan3.Count(r => r.Ma == "NUOC_BOM_DIEN") == 1 && !cu.Contains(lan3.First(r => r.Ma == "NUOC_BOM_DIEN")));
+            Tim(lan3, "HVT_TU").Chot = double.NaN;
+            k.So("bỏ số gõ: vòi về số máy 3", Tim(KlTinh.Gop(mon, khong, khu0, d, tc, cb, lan3), "HVT_VOI").Dung, 3, 1e-9);
+
+            // Ống luồn gõ 50: hộp nối 50 / 9 = 5,56 → 6
+            TuyChonKl tach = new TuyChonKl(); tach.Tach.Add("VT_PHU_DIEN");
+            cu = Gop(d, tach, null, null, cb, M("DAY_BC_10", 60)); Tim(cu, "ONG_LUON").Chot = 50;
+            moi = KlTinh.Gop(new List<Mon> { M("DAY_BC_10", 60) }, khong, khu0, d, tach, cb, cu);
+            k.Dung("gõ đè dòng ống luồn suy ra: hộp nối theo", Tim(moi, "ONG_LUON").May == 60 && Tim(moi, "ONG_LUON").Dung == 50 && Tim(moi, "HOP_NOI").Dung == 6);
+
+            // Hai khu 3 + 2 tủ, gõ 8: vòi 8, không biết của khu nào nên không chia
+            mon = new List<Mon> { M("HVT_TU", 3, "T1", ""), M("HVT_TU", 2, "T2", "") }; List<KhuKl> khu = new List<KhuKl> { new KhuKl { Ten = "T1" }, new KhuKl { Ten = "T2" } };
+            cu = KlTinh.Gop(mon, khong, khu, d, tc, cb); Tim(cu, "HVT_TU").Chot = 8;
+            moi = KlTinh.Gop(mon, khong, khu, d, tc, cb, cu);
+            k.Dung("hai khu, gõ đè tổng: vòi 8, không chia khu", Tim(cu, "HVT_VOI").TheoKhu["T1"] == 3 && Tim(moi, "HVT_VOI").Dung == 8 && Tim(moi, "HVT_VOI").TheoKhu.Count == 0);
         }
     }
 }

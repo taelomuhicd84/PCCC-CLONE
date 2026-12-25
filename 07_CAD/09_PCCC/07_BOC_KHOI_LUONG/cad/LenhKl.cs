@@ -36,12 +36,13 @@ namespace TKPCCC
             public PhienKl P;
             public List<ObjectId> Chon;                 // null = cả Model space (bóc lại thì lấy cả đối tượng vẽ thêm)
             public List<Khu> Khu = new List<Khu>();     // shortcut: đường bao chụp lúc chọn; người dùng sửa đường bao thì chạy lại PCCC_KHOILUONG
-            public List<NetKl> Net; public List<DiemKl> Tb;
+            public List<NetKl> Net, Ong; public List<DiemKl> Tb;
+            public List<ThemKl> Them = new List<ThemKl>();    // phần cộng thêm của lần tính đang hiện, một tầng: gói gửi web chia số Dùng về khu
             public List<string> CbQuet = new List<string>();  // cảnh báo của bước quét, tách khỏi cảnh báo của bước tính để tính lại không in hai lần
         }
 
-        /// KL_Quet đặt hai danh sách đã đưa vào KlDay.Them, để KL_TinhLai tính lại phần cộng thêm (đổi số tầng, cao tuyến, quy ước) mà không phải quét lại bản vẽ.
-        static List<NetKl> klNet; static List<DiemKl> klTb;
+        /// KL_Quet đặt ba danh sách đã đưa vào KlDay.Them (klNet, klTb) và KlDay.ThemOng (klOng, klTb), để KL_TinhLai tính lại phần cộng thêm (đổi số tầng, cao tuyến, quy ước) mà không phải quét lại bản vẽ.
+        static List<NetKl> klNet, klOng; static List<DiemKl> klTb;
 
         static NhoKl KL_Nho(Document doc) { return doc == null ? null : doc.UserData[KL_KHOA_PHIEN] as NhoKl; }
 
@@ -75,9 +76,9 @@ namespace TKPCCC
         static NhoKl KL_Boc(Document doc, List<ObjectId> chon, List<Khu> khu, List<KhuKl> khai, TuyChonKl tc, PhienKl cu)
         {
             NhoKl n = new NhoKl { Chon = chon, Khu = khu };
-            klNet = null; klTb = null;
+            klNet = null; klOng = null; klTb = null;
             n.P = KL_Quet(doc, chon == null ? KL_Model(doc.Database) : chon.Where(id => id.IsValid && !id.IsErased).ToList(), khu, tc);
-            n.Net = klNet; n.Tb = klTb; klNet = null; klTb = null;
+            n.Net = klNet; n.Ong = klOng; n.Tb = klTb; klNet = null; klOng = null; klTb = null;
             PhienKl p = n.P;
             p.TuyChon = tc; p.Luc = DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
             p.HeSoMet = HeSoMet(doc.Database); p.DonVi = TenDonVi(doc.Database);
@@ -85,7 +86,7 @@ namespace TKPCCC
             KL_GhiTen(doc, p);
             // Bước quét đã tính một lần với khu chưa khai: câu nào của bước tính thì bỏ, còn lại là cảnh báo của bước quét.
             List<string> cb = new List<string>();
-            KL_TinhDong(n, cb);
+            KL_TinhDong(n, cb, null);
             n.CbQuet = p.CanhBao.Except(cb).ToList();
             foreach (KhuKl k in khai)
             {
@@ -93,27 +94,31 @@ namespace TKPCCC
                 if (co == null) { p.Khu.Add(k); continue; }
                 co.SoTang = k.SoTang; co.CaoSan = k.CaoSan; co.CaoTuyen = k.CaoTuyen;
             }
-            KL_Tinh(n);
-            if (cu != null) KlTinh.GiuSuaTay(p.Dong, cu.Dong);
+            KL_Tinh(n, cu == null ? null : cu.Dong);
             return n;
         }
 
-        static List<Dong> KL_TinhDong(NhoKl n, List<string> cb)
+        /// cu = các dòng đang mang số gõ tay, null = không có.
+        static List<Dong> KL_TinhDong(NhoKl n, List<string> cb, List<Dong> cu)
         {
             BoDuLieu d = KL_DuLieu();
             PhienKl p = n.P;
             List<ThemKl> them = new List<ThemKl>();
-            if (p.TuyChon.CongThem && n.Net != null) them = KlDay.Them(n.Net, n.Tb ?? new List<DiemKl>(), p.Khu, d, p.TuyChon, cb);
+            if (p.TuyChon.CongThem && n.Net != null)
+            {
+                them.AddRange(KlDay.Them(n.Net, n.Tb ?? new List<DiemKl>(), p.Khu, d, p.TuyChon, cb));
+                if (n.Ong != null) them.AddRange(KlDay.ThemOng(n.Ong, n.Tb ?? new List<DiemKl>(), p.Khu, d, p.TuyChon, cb));
+            }
             else if (p.TuyChon.CongThem) cb.Add("Bước quét không trả hình học dây: phần cộng thêm (đoạn đứng, chừa đầu, về tủ) chưa được tính.");
-            return KlTinh.Gop(p.Mon, them, p.Khu, d, p.TuyChon, cb);
+            List<Dong> kq = KlTinh.Gop(p.Mon, them, p.Khu, d, p.TuyChon, cb, cu);
+            n.Them = them;
+            return kq;
         }
 
-        static void KL_Tinh(NhoKl n)
+        static void KL_Tinh(NhoKl n, List<Dong> cu)
         {
             List<string> cb = new List<string>();
-            List<Dong> moi = KL_TinhDong(n, cb);
-            KlTinh.GiuSuaTay(moi, n.P.Dong);
-            n.P.Dong = moi;
+            n.P.Dong = KL_TinhDong(n, cb, cu);
             string loi = KL_DuLieu().LoiRieng;
             n.P.CanhBao = (loi == "" ? new List<string>() : new List<string> { loi }).Concat(n.CbQuet).Concat(cb).Distinct().ToList();
         }
@@ -177,7 +182,7 @@ namespace TKPCCC
         {
             NhoKl n = KL_Nho(AcApp.DocumentManager.MdiActiveDocument);
             if (n == null) return;
-            try { KL_Tinh(n); }
+            try { KL_Tinh(n, n.P.Dong); }
             catch (System.Exception ex) { n.P.CanhBao.Insert(0, "Không tính lại được, số trên bảng là số trước khi sửa: " + ex.Message); }
         }
 
@@ -280,26 +285,59 @@ namespace TKPCCC
             catch (System.Exception ex) { return "Không ghi được bảng gán: " + ex.Message; }
         }
 
-        /// Gửi lên web báo giá, cùng dạng gói với PCCC_BOC; số gửi là số Dùng (kể cả số gõ đè, cộng thêm, suy ra).
-        public static string KL_GuiWeb()
+        const string KL_CHUNG = "CÔNG TRÌNH"; // phần không biết của khu nào, cùng tên cột với Excel
+
+        /// Số Dùng của một dòng chia về từng khu: máy đo + cộng thêm của khu, tổng các khu bằng số Dùng. Số gõ đè không biết của khu nào nên chỉ giữ khu khi dòng có đúng một khu.
+        static Dictionary<string, double> KL_ChiaKhu(NhoKl n, Dong x)
         {
-            PhienKl p = KL_Phien();
-            if (p == null) return "Bản vẽ này chưa bóc khối lượng.";
+            Dictionary<string, double> kq = new Dictionary<string, double>(); double c;
+            foreach (KeyValuePair<string, double> k in x.TheoKhu) if (k.Value != 0) { string t = k.Key == "" ? KL_CHUNG : k.Key; kq.TryGetValue(t, out c); kq[t] = c + k.Value; }
+            var them = n.Them.Where(t => t.Ma.Equals(x.Ma, StringComparison.OrdinalIgnoreCase))
+                .Select(t => new { Khu = t.Khu == "" ? KL_CHUNG : t.Khu, Met = t.Met * n.P.Khu.Where(k => k.Ten == t.Khu).Select(k => Math.Max(1, k.SoTang)).DefaultIfEmpty(1).First() }).ToList();
+            double tongThem = them.Sum(t => t.Met);
+            if (x.Them > 0 && tongThem > 0) foreach (var t in them) { kq.TryGetValue(t.Khu, out c); kq[t.Khu] = c + t.Met * x.Them / tongThem; } // một mã nhiều dòng: chia theo phần thêm của dòng
+            if (!double.IsNaN(x.Chot)) { string k = kq.Count == 1 ? kq.Keys.First() : KL_CHUNG; kq.Clear(); kq[k] = x.Dung; }
+            double du = x.Dung - kq.Values.Sum();
+            if (Math.Abs(du) > 1e-6) { kq.TryGetValue(KL_CHUNG, out c); kq[KL_CHUNG] = c + du; }
+            return kq;
+        }
+
+        /// Gói JSON gửi web báo giá, cùng dạng với PCCC_BOC; mỗi mã một số bằng tổng cột Dùng của mã đó. nhac = tên các dòng không gửi được vì không có mã trong danh mục, "" = gửi đủ.
+        public static string KL_GoiWeb(out string nhac)
+        {
+            nhac = "";
+            KL_Phien(); // ghi lại tên bản vẽ
+            NhoKl n = KL_Nho(AcApp.DocumentManager.MdiActiveDocument);
+            if (n == null) throw new System.Exception("Bản vẽ này chưa bóc khối lượng.");
+            PhienKl p = n.P; BoDuLieu d = KL_DuLieu();
+            List<Dong> co = p.Dong.Where(x => !x.An && x.Dung > 0).ToList(), dong = co.Where(x => d.Tim(x.Ma) != null).ToList(), bo = co.Where(x => d.Tim(x.Ma) == null).ToList();
+            if (bo.Count > 0) nhac = "Không gửi " + bo.Count + " dòng vì không có mã trong danh mục: " + string.Join(", ", bo.Select(x => x.Ten).ToArray()) + ".";
+            if (dong.Count == 0) throw new System.Exception("Không có dòng nào để gửi. " + nhac);
+            Dong khac = dong.FirstOrDefault(x => d.Tim(x.Ma).Dvt != x.Dvt);
+            if (khac != null) throw new System.Exception("Dòng " + khac.Ten + " đang tính theo " + KL_Dvt(khac.Dvt) + ", web báo giá tính theo " + KL_Dvt(d.Tim(khac.Ma).Dvt) + ": đổi lại đơn vị rồi gửi.");
+            Dictionary<string, object> goi = new Dictionary<string, object> { { "du_an", p.DuAn }, { "ban_ve", p.BanVe }, { "luc", DateTime.Now.ToString("o") },
+                { "dong", DongJson(dong.GroupBy(x => x.Ma).ToDictionary(g => g.Key, g => g.Sum(x => x.Dung))) } };
+            if (p.Khu.Count > 0)
+            {
+                var chia = dong.SelectMany(x => KL_ChiaKhu(n, x).Select(k => new { Khu = k.Key, x.Ma, Sl = k.Value })).ToList();
+                goi["khu_vuc"] = p.CotKhu().Concat(new[] { KL_CHUNG }).Distinct().Where(k => k != KL_CHUNG || chia.Any(c => c.Khu == k))
+                    .Select(k => new Dictionary<string, object> { { "ten", k }, { "dong", DongJson(chia.Where(c => c.Khu == k).GroupBy(c => c.Ma).ToDictionary(g => g.Key, g => g.Sum(c => c.Sl))) } }).ToList();
+            }
+            return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(goi);
+        }
+
+        /// Trả "" hoặc câu lỗi; nhac: xem KL_GoiWeb.
+        public static string KL_GuiWeb(out string nhac)
+        {
+            nhac = "";
             string url = (Environment.GetEnvironmentVariable("TKPCCC_URL") ?? "http://127.0.0.1:8787") + "/api/khoi-luong";
             try
             {
-                BoDuLieu d = KL_DuLieu();
-                List<Dong> dong = p.Dong.Where(x => !x.An && x.Dung > 0).ToList();
-                Dong khac = dong.FirstOrDefault(x => d.Tim(x.Ma) != null && d.Tim(x.Ma).Dvt != x.Dvt);
-                if (khac != null) return "Dòng " + khac.Ten + " đang tính theo " + KL_Dvt(khac.Dvt) + ", web báo giá tính theo " + KL_Dvt(d.Tim(khac.Ma).Dvt) + ": đổi lại đơn vị rồi gửi.";
-                Dictionary<string, object> goi = new Dictionary<string, object> { { "du_an", p.DuAn }, { "ban_ve", p.BanVe }, { "luc", DateTime.Now.ToString("o") },
-                    { "dong", DongJson(dong.GroupBy(x => x.Ma).ToDictionary(g => g.Key, g => g.Sum(x => x.Dung))) } };
-                if (p.Khu.Count > 0)
-                    goi["khu_vuc"] = p.CotKhu().Select(k => new Dictionary<string, object> { { "ten", k }, { "dong", DongJson(dong.Where(x => x.TheoKhu.ContainsKey(k)).GroupBy(x => x.Ma).ToDictionary(g => g.Key, g => g.Sum(x => x.TheoKhu[k]))) } }).ToList();
+                string goi = KL_GoiWeb(out nhac);
                 using (WebClient wc = new WebClient { Encoding = Encoding.UTF8 })
                 {
                     wc.Headers[HttpRequestHeader.ContentType] = "application/json";
-                    wc.UploadString(url, "POST", new JavaScriptSerializer().Serialize(goi));
+                    wc.UploadString(url, "POST", goi);
                 }
                 return "";
             }
@@ -431,6 +469,9 @@ namespace TKPCCC
             return n;
         }
 
+        /// "Hao hụt ống thép khi đặt hàng" thành "ống thép".
+        static string KL_TenGon(string ten) { return Regex.Replace(ten, @"^\s*hao hụt\s+|\s+khi đặt hàng|\s*\(.*$", "", RegexOptions.IgnoreCase); }
+
         static string KL_TenHang(Dong d) { return KlXlsx.TenHang(d, KL_DuLieu()); }
         static string KL_Dvt(string dvt) { return dvt == "m2" ? "m²" : dvt == "m3" ? "m³" : dvt; }
 
@@ -439,6 +480,9 @@ namespace TKPCCC
             List<Dong> dong = p.Dong.Where(d => !d.An).ToList();
             ed.WriteMessage("\n[TKPCCC] KHOI_LUONG don_vi=" + p.DonVi + " he_so=" + p.HeSoMet.ToString(CultureInfo.InvariantCulture) + " mon=" + p.Mon.Count + " dong=" + dong.Count
                 + " may_doan=" + dong.Count(d => d.Ngo) + " canh_bao=" + p.CanhBao.Count);
+            BoDuLieu dl = KL_DuLieu();
+            ed.WriteMessage("\n  Hao hụt: " + BoDuLieu.TenBoHaoHut(dl.BoHaoHut) + " (" + string.Join(", ", dl.QuyUoc.Where(q => !double.IsNaN(q.DinhMuc)).Select(q => KL_TenGon(q.Ten) + " " + So(q.Tri) + " %").ToArray())
+                + "), chỉ nhân vào cột Đặt hàng. Đổi bộ ở thẻ Quy ước.");
             foreach (KhuKl k in p.Khu)
                 ed.WriteMessage("\n  Khu \"" + k.Ten + "\": " + k.SoTang + " tầng giống nhau, cao sàn " + KL_SoHoac(k.CaoSan) + ", dây ống cách sàn " + KL_SoHoac(k.CaoTuyen));
             string muc = null;

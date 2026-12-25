@@ -1,5 +1,5 @@
 // Chỉ cho thu_kl.ps1 (không thuộc plugin, không build vào bundle): accoreconsole không đặt được tham số block động, không ghi được XData, không bấm được cửa sổ.
-// THU_KL_CHEN: đọc file ở biến TKPCCC_THU_CHEN, mỗi dòng: dwg|block mẫu|tên mới|x|y|layer|tham số=trị;...|khoá XData=trị;... (dwg trống = MTEXT, tên mới là nội dung).
+// THU_KL_CHEN: đọc file ở biến TKPCCC_THU_CHEN, mỗi dòng: dwg|block mẫu|tên mới|x|y|layer|tham số=trị;...|khoá XData=trị;... (dwg trống = MTEXT, tên mới là nội dung; dwg "NET0" = nét dài 0; block đã có trong bản vẽ thì không đọc dwg).
 // THU_KL_CUASO: gọi các hàm KL_* đúng như cửa sổ gọi.
 using System;
 using System.Collections.Generic;
@@ -44,6 +44,7 @@ namespace TKPCCC.Thu
                     if (!lt.Has(c[5])) { LayerTableRecord l = new LayerTableRecord { Name = c[5] }; lt.Add(l); tr.AddNewlyCreatedDBObject(l, true); }
                     Entity e; BlockReference br = null;
                     if (c[0] == "") e = new MText { Contents = c[2], Location = p, TextHeight = 200 };
+                    else if (c[0] == "NET0") e = new Line(p, p);
                     else { Nap(db, tr, c[0], c[1], c[2]); e = br = new BlockReference(p, bt[c[2]]); }
                     e.Layer = c[5];
                     ms.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true);
@@ -125,7 +126,7 @@ namespace TKPCCC.Thu
             In("CHON", Lenh.KL_ChonVaPhong(Tim("ONG_DN100").Handle.Concat(new[] { "FFFFFF", "xx" }).ToList()));
             using (ViewTableRecord v = AcApp.DocumentManager.MdiActiveDocument.Editor.GetCurrentView())
                 In("NHIN", Math.Round(v.CenterPoint.X) + "," + Math.Round(v.CenterPoint.Y));
-            string loi = Lenh.KL_GuiWeb(); // bộ thử trỏ web tới cổng không ai nghe
+            string nhac, loi = Lenh.KL_GuiWeb(out nhac); // bộ thử trỏ web tới cổng không ai nghe
             In("GUI_WEB", loi.Contains("127.0.0.1:9/"));
             // Excel đang mở file: báo rõ, phiên còn nguyên
             string f; loi = Lenh.KL_XuatExcel(out f);

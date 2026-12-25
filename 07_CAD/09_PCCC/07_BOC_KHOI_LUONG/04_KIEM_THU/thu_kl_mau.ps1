@@ -16,7 +16,7 @@ else {
   $kq = & powershell -NoProfile -ExecutionPolicy Bypass -File "$CAD\19_TINH_TOAN_PCCC\04_KIEM_THU_TINH\bien_dich_thu.ps1" -Ra "$T\dll"
   if (-not ($kq -match '^OK ')) { $kq | Where-Object { $_ -notmatch 'warning CS' }; 'CO LOI BIEN DICH'; exit 1 }
 }
-& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\dll\ThuKlMau.dll" "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" /r:System.Core.dll "/r:$T\dll\TKPCCC.Cad.dll" "$PSScriptRoot\ThuKlMau.cs"
+& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\dll\ThuKlMau.dll" "/r:$ACAD\acdbmgd.dll" "/r:$ACAD\accoremgd.dll" /r:System.Core.dll "/r:$FW\System.Web.Extensions.dll" "/r:$T\dll\TKPCCC.Cad.dll" "$PSScriptRoot\ThuKlMau.cs"
 if ($LASTEXITCODE) { 'CO LOI BIEN DICH (ThuKlMau.cs)'; exit 1 }
 Copy-Item "$GOC\03_DU_LIEU\vat_tu.json", "$GOC\03_DU_LIEU\khoi_luong.json", "$CAD\15_THU_VIEN_BLOCK\01_PCCC\PCCC_Blocks.dwg", "$CAD\15_THU_VIEN_BLOCK\01_PCCC\hinh_bc.json" "$T\dll" -Force
 # nguon_vat_tu.txt tro ban chep: ThuMucBlockPccc = thu muc DLL, khong ghi thu vien cua repo
@@ -135,6 +135,56 @@ Co 'L nhan het layer may doan chac: them 6 m DN65' 'L dem DAY_BC_10=9 ONG_DN25=1
 Co 'M PCCC_ONG ve len layer da doi ten, dem dung 5 m' 'M dem DAY_BC_10=9 ONG_DN25=13 ONG_DN32=5 ONG_DN65=6[\r\n]'
 Co 'M layer moi lay mau cua layer mau' 'M lop \[ONG 32 CUA TOI\] mau=3 '
 Kiem (-not ($script:out -match '\[THU\] LOI|FATAL')) 'layer: khong ngoai le' "$T\lop.out.txt"
+
+# ===== Lan 4: block A$C... co goc nam xa hinh =====
+# Hinh 100x50, tam (20050,25); goc block (15000,0) => tam hinh cach goc 5050,25. Chen ti le 2 tai (7000,1000) => tam hinh o 7000 + 2x5050 = 17100, 1000 + 2x25 = 1050.
+$script:out = Chay 'goc' (@('PCCC_LIB', 'Nap', 'PCCC_KL_BLOCK', 'Trave', 'BC_KHOI', 'PCCC_KL_BLOCK', 'Trave', 'BC_NHIET', 'PCCC_DAT', 'BC_KHOI', '1000,1000', '',
+    'RECTANG', '20000,0', '20100,50', '-BLOCK', 'A$C0LECH', '15000,0', 'L', '', '-INSERT', 'A$C0LECH', '7000,1000', '2', '2', '0') +
+  # mac dinh Co vi goc nam ngoai hinh
+  @('PCCC_KL_BLOCK', 'Thay', 'BC_KHOI', 'L', '', '') + (Thu 'dem~A') + (Thu 'block~A') + @('PCCC_DAT', 'BC_KHOI', '3000,1000', '') + (Thu 'block~B') +
+  @('PCCC_KL_BLOCK', 'Thaybanve', 'BC_KHOI') + (Thu 'dem~C') + (Thu 'block~C') +
+  # goc o giua canh trai, con trong khung: mac dinh Khong, giu ten
+  @('RECTANG', '20000,0', '20100,50', '-BLOCK', 'TREO_TUONG', '20000,25', 'L', '', '-INSERT', 'TREO_TUONG', '7000,5000', '1', '1', '0', 'PCCC_KL_BLOCK', 'Thay', 'BC_NHIET', 'L', '', '', 'PCCC_DAT', 'BC_NHIET', '9000,5000', '') + (Thu 'block~D') +
+  # ngoai hinh ma tra loi Khong: lay nguyen; doi het tren ban ve thi hinh van khong nhay cho
+  @('PCCC_DAT', 'BC_CHUONG', '1000,9000', '', 'RECTANG', '20000,0', '20100,50', '-BLOCK', 'A$C0XA', '15000,0', 'L', '', '-INSERT', 'A$C0XA', '7000,9000', '1', '1', '0', 'PCCC_KL_BLOCK', 'Thay', 'BC_CHUONG', 'L', '', 'Khong', 'PCCC_KL_BLOCK', 'Thaybanve', 'BC_CHUONG') + (Thu 'block~E'))
+Co 'goc A: ban goc cua nguoi dung giu nguyen' 'A block \[A\$C0LECH\] p=7000,1000 [^\r\n]* tam=17100,1050 '
+Co 'goc A: ban goc van dem la dau khoi (1 mau + 1 goc)' 'A dem BC_KHOI=2[\r\n]'
+Co 'goc B: ky hieu ve ra nam dung diem dat' 'B block \[A\$C0LECH_GIUA\] p=3000,1000 [^\r\n]* ma=BC_KHOI [^\r\n]* tam=3000,1000 '
+Co 'goc C: mau cu doi sang block moi tai cho' 'C block \[A\$C0LECH_GIUA\] p=1000,1000 [^\r\n]* tam=1000,1000 '
+Co 'goc C: ban goc doi sang block moi, hinh khong nhay cho' 'C block \[A\$C0LECH_GIUA\] p=17100,1050 [^\r\n]* tam=17100,1050 '
+Co 'goc C: dem du 3' 'C dem BC_KHOI=3[\r\n]'
+Co 'goc D: goc o canh hinh thi giu nguyen block' 'D block \[TREO_TUONG\] p=9000,5000 '
+Co 'goc E: tra loi Khong thi giu ten, doi tren ban ve hinh van dung cho' 'E block \[A\$C0XA\] p=[^\r\n]* tam=1000,9000 '
+Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) 'goc: khong loi' "$T\goc.out.txt"
+
+# ===== Lan 5: hai block cua nguoi dung cung chua block con ten CON, hinh khac nhau (100x100 va 100x20) =====
+function Cha([string]$cha, [string]$goc2, [string]$ma) { @('PCCC_LIB', 'Nap', 'RECTANG', '20000,0', $goc2, '-BLOCK', 'CON', '20000,0', 'L', '', '-INSERT', 'CON', '20000,0', '1', '1', '0', '-BLOCK', $cha, '20050,10', 'L', '', '-INSERT', $cha, '7000,1000', '1', '1', '0', 'PCCC_KL_BLOCK', 'Thay', $ma, 'L', '') }
+$script:out = Chay 'con1' ((Cha 'CHA1' '20100,100' 'BC_KHOI') + @('Khong') + (Thu 'dem~A'))
+$script:out += Chay 'con2' ((Cha 'CHA2' '20100,20' 'BC_NHIET') + (Thu 'dem~A'))
+# ban ve thu ba co san block CON khac nua (10x100): khong duoc lan vao ky hieu
+$script:out += Chay 'con3' (@('PCCC_LIB', 'Nap', 'RECTANG', '20000,0', '20010,100', '-BLOCK', 'CON', '20000,0', 'L', '', 'PCCC_DAT', 'BC_KHOI', '1000,1000', '', 'PCCC_DAT', 'BC_NHIET', '3000,1000', '') + (Thu 'block~K'))
+Co 'block con trung ten: CHA1 van la 100x100' 'K block \[CHA1\] p=1000,1000 [^\r\n]* cao/rong=1[\r\n]'
+Co 'block con trung ten: CHA2 van la 100x20' 'K block \[CHA2\] p=3000,1000 [^\r\n]* cao/rong=0\.2[\r\n]'
+Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) 'block con: khong loi' "$T\con1.out.txt"
+
+# ===== Lan 6: goi gui web. Khu TANG 1 mot tang, TANG 2-3 hai tang giong nhau =====
+# Dau khoi 3 + 2 x 2 = 7, go de 9. Day 10 m moi khu, cham 2 dau khoi: chua dau 2 x 0,15 = 0,3 => TANG 1 10,3; TANG 2-3 10,3 x 2 = 20,6; tong 30,9. Dau nhiet 1 o TANG 1, go de 5.
+$script:out = Chay 'web' (@('PCCC_LIB', 'Nap', 'PCCC_DAT', 'BC_KHOI', '10000,15000', '20000,15000', '30000,15000', '10000,65000', '20000,65000', '', 'PCCC_DAT', 'BC_NHIET', '30000,5000', '',
+    '-LAYER', 'M', 'PCCC_DAY_BC_10', '', 'PLINE', '10000,15000', '20000,15000', '', 'PLINE', '10000,65000', '20000,65000', '', '-LAYER', 'S', '0', '',
+    'RECTANG', '0,0', '40000,30000', 'RECTANG', '0,50000', '40000,80000', '-TEXT', '1000,28500', '1000', '0', 'TANG 1', '-TEXT', '1000,78500', '1000', '0', 'TANG 2-3', 'ZOOM', 'E',
+    'PCCC_KHOILUONG', 'Khu', 'C', '-100,-100', '100,100', 'C', '-100,49900', '100,50100', '', '1; 0; 3,2', '2; 3,6; 3,2') + (Thu 'web'))
+Co 'web: gui duoc' 'web loi=\[\]'
+Co 'web: so go de' 'web tong BC_KHOI=9[\r\n]'
+Co 'web: go de hai khu thi vao cot chung' 'web khu \[cong trinh\] BC_KHOI=9[\r\n]'
+Co 'web: go de dong chi co mot khu thi giu khu' 'web khu \[tang 1\] BC_NHIET=5[\r\n]'
+Co 'web: day co phan cong them' 'web tong DAY_BC_10=30\.9[\r\n]'
+Co 'web: day theo khu co phan cong them (TANG 1)' 'web khu \[tang 1\] DAY_BC_10=10\.3[\r\n]'
+Co 'web: day theo khu co phan cong them (TANG 2-3)' 'web khu \[tang 2-3\] DAY_BC_10=20\.6[\r\n]'
+Co 'web: dong khong co ma bi bo, tong khu bang tong ma' 'web co_dong_go_tay=False lech_khu=\[\]'
+Co 'web: noi ten dong bi bo' 'web nhac=\[khong gui 1 dong [^\]]*: gia treo\.\]'
+Co 'web: moi ma dung bang cot Dung' 'web lech_bang=\[\] so_ma='
+Co 'lenh in bo hao hut dang dung' 'Hao h.t: Theo b.ng c.a b.n \('
+Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) 'web: khong loi' "$T\web.out.txt"
 "Log: $T"
 if ($script:loi) { "CO $($script:loi) LOI"; exit 1 }
 'TAT CA DAT'

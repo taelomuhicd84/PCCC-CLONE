@@ -44,7 +44,8 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
   **Nét kín** nằm thẳng trong Model trên layer ống, dây thì cộng (mạch vòng thật: hai bản mẫu bỏ nó thì thiếu 150–290 m) kèm câu báo số mét; nét kín trong block là hình vẽ, bỏ.
   **Nét trong block** mà mã do máy đoán thì không cộng, in số mét theo block (một bản mẫu có trang in dán vào, cộng thì thừa 10 km); người dùng gán layer hoặc layer có trong bảng thì cộng kèm câu báo.
 - **Đ7. Phần không vẽ** (đoạn đứng xuống thiết bị, chừa đầu dây, kéo từ đầu zone về tủ theo X/Y, đoạn trục giữa tầng) nằm ở cột **Cộng thêm**, tách khỏi số đo, có diễn giải. Chưa đủ số (chưa có cao trần, không thấy tủ) thì KHÔNG đoán, in câu nhắc.
-- **Đ8. Hao hụt** mặc định theo định mức có nguồn (dây 1 %, ống thép 0,5 %, ống luồn nhựa 2 %), sửa được. "Dùng" là khối lượng đo, "Đặt hàng" = Dùng × (1 + hao hụt), hàng đếm cái làm tròn lên.
+- **Đ8. Hao hụt** có hai bộ, chuyển một nút: "Theo bảng của bạn" (mặc định: ống thép 20 %, dây 10 %, ống luồn 10 % vì bằng mét dây rồi nhân cùng hệ số, cáp nguồn 5 %, tôn 0 %) và "Theo định mức TT 38/2026"
+  (0,5 % / 1 % / ống luồn nhựa 2 %, kim loại 0,5 % / cáp 1 % / 0 %); sửa một số thì gọi là "Số bạn sửa". Bộ đang dùng in ở trang KHOI_LUONG của Excel. "Dùng" là khối lượng đo, "Đặt hàng" = Dùng × (1 + hao hụt), hàng đếm cái làm tròn lên.
 - **Đ9. Ống gió** giữ đủ mét, chu vi, m², EI; in mét theo cỡ + phụ kiện đếm cái, đổi được sang m². Nguồn: block `HK_*` (XData), block người dùng khai tham số dài / rộng (nạp sẵn `duct1110`, `duct1120`), đọc cao ở chữ cỡ cạnh ống.
 - **Đ10. Suy ra chỉ khi không đếm được**: có block thì lấy số đếm. Dòng suy ra ghi rõ "suy ra từ…", tắt được. Quy tắc là dữ liệu trong `03_DU_LIEU/khoi_luong.json`.
 - **Đ11. Excel** ghi bằng .NET thuần, công thức sống, 4 sheet: `THONG_KE` (đúng form 13_HSNT), `KHOI_LUONG` (cột của nhà, theo hệ), `DIEN_GIAI`, `CANH_BAO`. Không có cột đơn giá.
@@ -96,7 +97,8 @@ MCP: thao tác spec `boc` {hop, khu, excel, p}. `dem` giữ nguyên.
 
 - Ống: (mét đo trên mặt bằng + số đoạn đứng × chiều cao) × 1,2 ở hai hồ sơ (8 dòng), × 1,1 ở một hồ sơ. Mét đo khớp chiều dài nét trên layer cỡ ống của bản vẽ bóc (lệch dưới 3 %).
 - Dây từng zone: (mặt bằng + đoạn đứng + về tủ) × 1,1 (17 dòng) hoặc × 1,2 (4 dòng); cáp điện × 1,05. Dây tín hiệu 1,0 mm² cho đầu báo, 1,5 mm² cho chuông, đèn, nút ấn.
-- Ống luồn = tổng mét dây sau khi nhân hệ số, không thêm hệ số riêng. Phích cắm = đèn sự cố + đèn exit. Kệ đôi = tiêu lệnh = tổng số bình / 2. Cuộn vòi = số tủ × số họng.
+- Ống luồn = tổng mét dây sau khi nhân hệ số, không thêm hệ số riêng. Phích cắm = đèn sự cố + đèn exit. Kệ đôi = tiêu lệnh = tổng số bình / 2. Cuộn vòi = số tủ × số cuộn mỗi tủ (tủ đôi 2);
+  lăng, van góc một cái mỗi tủ kể cả tủ đôi, có van giảm áp vẫn đủ van góc. Mỗi họng tiếp nước một van một chiều, ghi ở mục vách tường. Có đầu báo thì có tủ trung tâm, bộ truyền tin (7/7 bảng), tủ nguồn (6/7).
 - Mỗi bơm: 1 rọ hút, 1 Y lọc, 2 chống rung, 1 van một chiều; cụm bơm: 1 van an toàn, 3 công tắc áp lực, 4–5 đồng hồ áp, 1 bình tích áp khi có bơm bù. Khớp quy tắc suy ra đang có.
 - Đầu phun đếm trên bản vẽ bằng đúng số trong bảng (153 / 153).
 

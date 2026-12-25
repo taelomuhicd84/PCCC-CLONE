@@ -13,13 +13,13 @@ namespace TKPCCC.KhoiLuong
 {
     public class NhanDangKl
     {
-        class LuatLop { public string Loai, Ma, GhiChu; public Regex Re; }
+        class LuatLop { public string Loai, Ma, GhiChu; public bool Tam; public Regex Re; } // Tam: tên chỉ nói hệ, mã là tạm lấy
         class TuBlock { public string[] Ma; public bool Chac; public int So; public HashSet<string> Chu; }
 
         readonly BoDuLieu d;
         readonly List<LuatLop> lop = new List<LuatLop>();
         readonly List<KeyValuePair<string, string>> kieuNet = new List<KeyValuePair<string, string>>();
-        readonly List<KeyValuePair<string, Regex>> tenTb = new List<KeyValuePair<string, Regex>>();
+        readonly List<KeyValuePair<string, Regex>> tenTb = new List<KeyValuePair<string, Regex>>(), tenNgan = new List<KeyValuePair<string, Regex>>();
         readonly Dictionary<string, string> chuTrong = new Dictionary<string, string>();
         readonly HashSet<string> tinhTrang = new HashSet<string>();
         readonly Dictionary<string, TuBlock> tuDien = new Dictionary<string, TuBlock>(StringComparer.OrdinalIgnoreCase);
@@ -33,10 +33,11 @@ namespace TKPCCC.KhoiLuong
             d = dl;
             Dictionary<string, object> n = dl.NhanDang;
             foreach (Dictionary<string, object> o in Ds(n, "lop").OfType<Dictionary<string, object>>())
-                lop.Add(new LuatLop { Loai = Chu(o, "loai"), Ma = Chu(o, "ma"), GhiChu = Chu(o, "ghi_chu"), Re = Re(Chu(o, "re")) });
+                lop.Add(new LuatLop { Loai = Chu(o, "loai"), Ma = Chu(o, "ma"), GhiChu = Chu(o, "ghi_chu"), Tam = Chu(o, "tam") == "True", Re = Re(Chu(o, "re")) });
             foreach (Dictionary<string, object> o in Ds(n, "kieu_net").OfType<Dictionary<string, object>>())
                 kieuNet.Add(new KeyValuePair<string, string>(Tron(Chu(o, "net")), Chu(o, "ma")));
             foreach (string[] c in Ds(n, "ten_thiet_bi").Select(Mang)) tenTb.Add(new KeyValuePair<string, Regex>(c[0], Re(c[1])));
+            foreach (string[] c in Ds(n, "ten_ngan").Select(Mang)) tenNgan.Add(new KeyValuePair<string, Regex>(c[0], Re(c[1])));
             // khoá có chú thích "(cạnh ống)" cần biết ký hiệu nằm đâu, khoá "ABC + CO2" xử lý riêng ở Block
             foreach (KeyValuePair<string, object> p in Tu(n, "chu_trong"))
                 if (p.Key.IndexOf(' ') < 0) chuTrong[p.Key] = p.Value.ToString().Split(' ')[0];
@@ -90,7 +91,7 @@ namespace TKPCCC.KhoiLuong
 
             string noiNet = "kiểu nét " + net + " là " + TenMa(maNet);
             if (g.Ma == maNet || g.Loai == "ong" || g.Loai == "ong_gio") return g;
-            if (g.Loai == "day" && g.Ma != "")
+            if (g.Loai == "day" && g.Ma != "" && g.Chac != GoiY.NGUONG) // đúng bằng ngưỡng là mã tạm (LuatLop.Tam): kiểu nét nói rõ hơn
             {
                 if (g.Chac >= 1) { g.LyDo += "; " + noiNet + ", nên xem lại"; return g; }
                 return Goi(maNet, 0.7, "day", noiNet + ", tên layer lại là " + TenMa(g.Ma));
@@ -108,6 +109,7 @@ namespace TKPCCC.KhoiLuong
                     Match m = l.Re.Match(s);
                     if (!m.Success) continue;
                     string noi = "tên layer: " + l.GhiChu;
+                    if (l.Tam) return Goi(l.Ma, GoiY.NGUONG, l.Loai, l.GhiChu);
                     if (l.Ma == "") return Goi("", boMau ? 1 : 0.9, l.Loai, noi);
                     if (l.Ma.EndsWith("{n}", StringComparison.Ordinal))
                     {
@@ -140,15 +142,27 @@ namespace TKPCCC.KhoiLuong
         static readonly Regex RE_CUM = new Regex(@"\b(CTLD|CHI TIET|CT LAP|LAP DAT|CUA SO|TRUC|MAT BANG|MAT CAT|NGUYEN LY|KY HIEU|GHI CHU|KHUNG TEN)\b");
         static readonly Regex RE_DAU_BAO = new Regex(@"KHOI|NHIET|SMOKE|HEAT|DAU (BAO|DO)|DETECT|BAO CHAY");
 
+        const string DAU_PHUN = "SPR_DAU_?";   // đầu phun chưa rõ hướng: trả nguyên mã này, nơi gọi giải theo chữ trong bản vẽ
+        const int HINH_DAN = 1000;             // ký hiệu nhiều nét nhất đo ở hồ sơ thật là 990 đối tượng, mặt bằng dán thành block từ 1.200
+
         /// chu = chữ nằm trong block, soDoiTuong = số đối tượng trong định nghĩa. Thứ tự: chữ trong ký hiệu và trạng thái > từ điển > luật tên.
+        /// Từ điển: "A|B" = một trong hai, "A+B" = ký hiệu gồm cả hai, "-" = không phải thiết bị (Loai "bo").
         public GoiY Block(string tenBlock, string trangThai, IList<string> chu, int soDoiTuong)
         {
             string ten = BoTienTo(tenBlock), tt = Tron(trangThai);
+            if (soDoiTuong == 0) return Goi("", 1, "bo", "block rỗng");
             TuBlock td; tuDien.TryGetValue(ten, out td);
             List<string> ch = (chu ?? new string[0]).Select(Tron).Where(c => c.Any(char.IsLetter) && !tinhTrang.Contains(c)).Distinct().ToList();
 
+            if (td != null && td.Ma[0] == BoDuLieu.BO_QUA)
+            {
+                if (Math.Abs(soDoiTuong - td.So) <= 1 && ch.All(td.Chu.Contains)) return Goi("", 1, "bo", "từ điển block: không phải thiết bị PCCC");
+                td = null; // trùng tên nhưng là block khác
+            }
             string rieng = "", noi = "", m;
             GoiY theoTen = TenThietBi(ten);
+            if (theoTen.Loai == "") theoTen = TuMaTho(KhopTen(tenNgan, DocHai(ten)), ten);
+            if (td == null && theoTen.Loai == "" && soDoiTuong > HINH_DAN) return Goi("", 0.9, "bo", "block có " + soDoiTuong + " đối tượng: mặt bằng hoặc hình dán, không phải ký hiệu");
             if (tt != "" && !tinhTrang.Contains(tt))
             {
                 GoiY g = TenThietBi(ten + " " + tt);
@@ -164,26 +178,31 @@ namespace TKPCCC.KhoiLuong
                 kep = ma.Contains("BINH_BOT") && ma.Contains("BINH_CO2");
                 if (ma.Count == 1 || kep) { rieng = kep ? "BINH_BOT" : ma[0]; noi = "chữ " + string.Join(" + ", trung.ToArray()) + " trong ký hiệu"; }
             }
-            if (kep) return BinhDoi(noi);
+            if (kep) return BinhDoi(noi, ch.All(chuTrong.ContainsKey) ? 0.9 : 0.7); // còn chữ khác thì có thể là cả bảng ký hiệu gom thành block
 
             if (td != null)
             {
                 string tuDienGhi = "từ điển block: " + string.Join(" / ", td.Ma.Select(TenMa).ToArray());
-                if (rieng != "")
+                if (rieng != "" && td.Ma[0].IndexOf('+') < 0)
                 {
                     if (td.Ma.Contains(rieng)) return Goi(rieng, 0.95, "thiet_bi", noi + ", hợp với từ điển block");
                     bool deuDauBao = (rieng == "BC_KHOI" || rieng == "BC_NHIET") && td.Ma.All(x => x == "BC_KHOI" || x == "BC_NHIET");
                     if (!td.Ma[0].StartsWith(rieng + "_", StringComparison.Ordinal)) return Goi(rieng, deuDauBao ? 0.9 : 0.7, "thiet_bi", noi + ", " + tuDienGhi);
                 }
                 if (td.Ma.Length > 1) return Goi(td.Ma[0], 0.5, "thiet_bi", tuDienGhi + ", không đọc được chữ trong ký hiệu để chọn");
-                if (Math.Abs(soDoiTuong - td.So) > 1) return Goi(td.Ma[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng block này có " + soDoiTuong + " đối tượng, từ điển " + td.So);
+                string[] doi = td.Ma[0].Split('+');
+                if (Math.Abs(soDoiTuong - td.So) > 1) return Goi(doi[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng block này có " + soDoiTuong + " đối tượng, từ điển " + td.So);
                 string la = ch.FirstOrDefault(c => !td.Chu.Contains(c));
-                if (la != null) return Goi(td.Ma[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng trong ký hiệu có chữ lạ " + la);
-                return Goi(td.Ma[0], td.Chac ? 0.9 : 0.6, "thiet_bi", tuDienGhi);
+                if (la != null) return Goi(doi[0], 0.6, "thiet_bi", tuDienGhi + ", nhưng trong ký hiệu có chữ lạ " + la);
+                GoiY kq = Goi(doi[0], !td.Chac ? 0.6 : doi[0] == DAU_PHUN ? 0.7 : 0.9, "thiet_bi", tuDienGhi);
+                if (doi.Length > 1) kq.Kem = doi[1];
+                return kq;
             }
             if (rieng != "")
             {
                 if (theoTen.Ma == rieng || theoTen.Ma.StartsWith(rieng + "_", StringComparison.Ordinal)) return Goi(theoTen.Ma, 0.95, "thiet_bi", noi + ", hợp với tên block");
+                // "SMOKE" có chữ H: block đầu báo khói sửa chữ thành đầu nhiệt
+                if ((rieng == "BC_KHOI" || rieng == "BC_NHIET") && (theoTen.Ma == "BC_KHOI" || theoTen.Ma == "BC_NHIET")) return Goi(rieng, 0.9, "thiet_bi", noi);
                 if (theoTen.Ma != "" && !tuTrangThai) return Goi(rieng, 0.7, "thiet_bi", noi + ", tên block lại là " + TenMa(theoTen.Ma));
                 // chữ S, H, CM… đứng một mình cũng là tên trục, ghi chú: tên block phải nói tới đầu báo, còn không thì chỉ gợi ý
                 bool chac = tuTrangThai || rieng == "DEN_EXIT" || rieng == "BC_TT" || rieng == "SPR_VAN_XK" || ((rieng == "BC_KHOI" || rieng == "BC_NHIET") && DocHai(ten).Any(RE_DAU_BAO.IsMatch));
@@ -199,18 +218,20 @@ namespace TKPCCC.KhoiLuong
         {
             string ma; chu = chu ?? "";
             if (nho.TryGetValue(chu, out ma)) return ma;
-            string[] doc = DocHai(chu);
-            ma = tenTb.Where(p => doc.Any(p.Value.IsMatch)).Select(p => p.Key).FirstOrDefault() ?? "";
-            nho[chu] = ma;
+            nho[chu] = ma = KhopTen(tenTb, DocHai(chu));
             return ma;
         }
+        static string KhopTen(List<KeyValuePair<string, Regex>> luat, string[] doc) { return luat.Where(p => doc.Any(p.Value.IsMatch)).Select(p => p.Key).FirstOrDefault() ?? ""; }
 
         /// Tên thiết bị viết bằng chữ (bảng ký hiệu, tên block, nhãn) ⇒ mã. Loai = "thiet_bi" mà Ma rỗng: nhận ra thiết bị nhưng thiếu cỡ, loại, hoặc danh mục chưa có mã.
-        public GoiY TenThietBi(string chu)
+        public GoiY TenThietBi(string chu) { return TuMaTho(LuatTen(chu), chu); }
+
+        GoiY TuMaTho(string tho, string chu)
         {
-            string tho = LuatTen(chu), ma = tho;
+            string ma = tho;
             if (tho == "") return Goi("", 0, "", "");
-            if (tho == "BINH_BOT+BINH_CO2") return BinhDoi("tên \"" + chu + "\"");
+            if (tho == "BINH_BOT+BINH_CO2") return BinhDoi("tên \"" + chu + "\"", 0.7);
+            if (tho == DAU_PHUN) return Goi(tho, 0.7, "thiet_bi", "chữ \"" + chu + "\": " + TenMa(tho));
             if (tho.EndsWith("_DN?", StringComparison.Ordinal)) ma = tho.Replace("?", Dn(chu).ToString(CultureInfo.InvariantCulture));
             else if (tho.EndsWith("?", StringComparison.Ordinal))
             {
@@ -262,9 +283,9 @@ namespace TKPCCC.KhoiLuong
         }
 
         // ===== phụ =====
-        string TenMa(string ma) { VatTuKl v = d.Tim(ma); return v != null ? v.Ten : ma; }
+        string TenMa(string ma) { VatTuKl v = d.Tim(ma); return v != null ? v.Ten : ma == DAU_PHUN ? "Đầu phun sprinkler, chưa rõ hướng" : ma.IndexOf('+') > 0 ? string.Join(" + ", ma.Split('+').Select(TenMa).ToArray()) : ma; }
         static GoiY Goi(string ma, double chac, string loai, string lyDo) { return new GoiY { Ma = ma, Chac = chac, Loai = loai, LyDo = lyDo }; }
-        static GoiY BinhDoi(string noi) { GoiY g = Goi("BINH_BOT", 0.7, "thiet_bi", noi + ": một ký hiệu gồm 1 bình bột và 1 bình CO2, nhận thì đếm cả BINH_CO2"); g.Kem = "BINH_CO2"; return g; }
+        static GoiY BinhDoi(string noi, double chac) { GoiY g = Goi("BINH_BOT", chac, "thiet_bi", noi + ": một ký hiệu gồm 1 bình bột và 1 bình CO2, nhận thì đếm cả BINH_CO2"); g.Kem = "BINH_CO2"; return g; }
         static Regex Re(string s) { return new Regex(s, RegexOptions.CultureInvariant); }
         static Dictionary<string, object> Tu(Dictionary<string, object> o, string k) { object x; return o.TryGetValue(k, out x) && x is Dictionary<string, object> ? (Dictionary<string, object>)x : new Dictionary<string, object>(); }
         static IEnumerable<object> Ds(Dictionary<string, object> o, string k) { object x; return o.TryGetValue(k, out x) && x is IEnumerable && !(x is string) ? ((IEnumerable)x).Cast<object>() : Enumerable.Empty<object>(); }

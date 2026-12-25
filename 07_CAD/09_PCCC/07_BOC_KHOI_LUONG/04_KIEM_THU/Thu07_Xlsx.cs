@@ -61,6 +61,7 @@ namespace TKPCCC.TinhToan
 
             // KHOI_LUONG: D, E khu, F CÔNG TRÌNH, G cộng thêm, H khối lượng, I hao hụt, J đặt hàng; dòng 5 = tên mục I, dòng 6..9 báo cháy.
             k.Dung("XLSX KHOI_LUONG tên cột", (string)x("KHOI_LUONG!G4") == "Cộng thêm" && (string)x("KHOI_LUONG!H4") == "Khối lượng" && (string)x("KHOI_LUONG!J4") == "Đặt hàng" && (string)x("KHOI_LUONG!A5") == "I");
+            k.Dung("XLSX in bộ hao hụt đang dùng", ((string)x("KHOI_LUONG!A3")).Contains("Bộ hao hụt: Theo bảng của bạn (dây 10 %, cáp nguồn 5 %, ống thép 20 %, "), (string)x("KHOI_LUONG!A3"));
             k.Dung("XLSX gõ đè: khối lượng 8, khu vẫn là số máy 5 và 5", So(x("KHOI_LUONG!H7")) == 8 && So(x("KHOI_LUONG!D7")) == 5 && So(x("KHOI_LUONG!E7")) == 5);
             k.Gan("XLSX dây chống cháy 36 + 24 + 36,5 = 96,5", So(x("KHOI_LUONG!H8")), 96.5, 1e-12);
             k.Gan("XLSX đặt hàng dây 96,5 × 1,01 = 97,465", So(x("KHOI_LUONG!J8")), 97.465, 1e-12);

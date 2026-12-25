@@ -14,6 +14,7 @@ namespace TKPCCC.KhoiLuong
     public class BoDuLieu
     {
         public const string BO_QUA = "-"; // giá trị trong GanLop, GanBlock: người dùng bảo đừng đếm
+        public const string BO_BANG = "bang", BO_DINH_MUC = "dinh_muc", BO_SUA = "sua"; // bộ hao hụt
         public Dictionary<string, VatTuKl> VatTu = new Dictionary<string, VatTuKl>(StringComparer.OrdinalIgnoreCase);
         public List<MucKl> Muc = new List<MucKl>();
         public List<QuyUocKl> QuyUoc = new List<QuyUocKl>();
@@ -56,7 +57,7 @@ namespace TKPCCC.KhoiLuong
             foreach (Dictionary<string, object> o in Ds(k, "quy_uoc"))
             {
                 double tri = N(o, "tri", 0);
-                d.QuyUoc.Add(new QuyUocKl { Ma = S(o, "ma"), Ten = S(o, "ten"), Dvt = S(o, "dvt"), Nguon = S(o, "nguon"), Goc = tri, Tri = tri, CoNguon = B(o, "co_nguon", false) });
+                d.QuyUoc.Add(new QuyUocKl { Ma = S(o, "ma"), Ten = S(o, "ten"), Dvt = S(o, "dvt"), Nguon = S(o, "nguon"), Goc = tri, Tri = tri, CoNguon = B(o, "co_nguon", false), DinhMuc = N(o, "dinh_muc", double.NaN), NguonDm = S(o, "nguon_dm") });
             }
             foreach (Dictionary<string, object> o in Ds(k, "quy_tac"))
             {
@@ -135,6 +136,25 @@ namespace TKPCCC.KhoiLuong
             if (q == null) throw new KeyNotFoundException("khoi_luong.json thiếu quy ước " + maQuyUoc);
             return q.Tri;
         }
+
+        /// Bộ hao hụt đang dùng: mọi quy ước có định mức phải khớp trọn một bộ, lệch một số là "số bạn sửa".
+        public string BoHaoHut
+        {
+            get
+            {
+                List<QuyUocKl> hh = QuyUoc.Where(q => !double.IsNaN(q.DinhMuc)).ToList();
+                return hh.All(q => q.Tri == q.Goc) ? BO_BANG : hh.All(q => q.Tri == q.DinhMuc) ? BO_DINH_MUC : BO_SUA;
+            }
+        }
+
+        /// Chỉ đổi số đang dùng, chưa ghi file: người gọi gọi LuuRieng.
+        public void DatBoHaoHut(string bo)
+        {
+            if (bo != BO_BANG && bo != BO_DINH_MUC) return;
+            foreach (QuyUocKl q in QuyUoc.Where(x => !double.IsNaN(x.DinhMuc))) q.Tri = bo == BO_BANG ? q.Goc : q.DinhMuc;
+        }
+
+        public static string TenBoHaoHut(string bo) { return bo == BO_BANG ? "Theo bảng của bạn" : bo == BO_DINH_MUC ? "Theo định mức TT 38/2026" : "Số bạn sửa"; }
 
         public string TenMuc(string ma) { MucKl m = Muc.FirstOrDefault(x => x.Ma == ma); return m != null ? m.Ten : ma; }
 

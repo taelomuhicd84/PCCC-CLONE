@@ -28,6 +28,9 @@ namespace TKPCCC.TinhToan
             k.Dung("mỗi mã tuyến một layer mẫu, tên không trùng", d.VatTu.Values.Where(v => v.Loai == "tuyen").All(v => d.LopMau.Count(l => l.Ma == v.Ma) == 1) && d.LopMau.Select(l => l.Ten).Distinct().Count() == d.LopMau.Count);
             k.Dung("bộ tên $. có layer của người dùng", d.LopMau.First(l => l.Ma == "DAY_BC_10_FR").BoTen["$."].StartsWith("$.1.FA-FR-SMOKE|") && d.LopMau.First(l => l.Ma == "ONG_DN25").BoTen["$."].StartsWith("$.2.9DN25|"));
 
+            k.Dung("hao hụt mặc định theo bảng của người dùng: ống 20, dây 10, ống luồn 10, cáp 5, tôn 0", d.BoHaoHut == BoDuLieu.BO_BANG && new[] { "HH_ONG", "HH_DAY", "HH_LUON_NHUA", "HH_LUON_KL", "HH_CAP", "HH_TON" }.Select(d.Tri).SequenceEqual(new double[] { 20, 10, 10, 10, 5, 0 }));
+            k.Dung("mỗi số hao hụt ghi nguồn của cả hai bộ", d.QuyUoc.Where(q => q.Ma.StartsWith("HH_")).All(q => !double.IsNaN(q.DinhMuc) && q.Nguon != "" && q.NguonDm.Contains("TT 38/2026")) && d.QuyUoc.Where(q => !q.Ma.StartsWith("HH_")).All(q => double.IsNaN(q.DinhMuc)));
+
             string thu = Path.Combine(Path.GetTempPath(), "kl_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(thu);
             try
@@ -41,6 +44,11 @@ namespace TKPCCC.TinhToan
                 BoDuLieu b = Mau(f);
                 k.Dung("ghi rồi đọc lại đúng", b.GanLop["tuyen day|3|hidden"] == "DAY_BC_10" && b.GanBlock["DAU BAO|"] == "BC_KHOI" && b.BlockThay["BC_KHOI"] == "Đầu khói của tôi" && b.Tri("HH_DAY") == 7.5
                     && b.QuyTac.First(q => q.Ma == "SPR_NAP_CHUP").Bat && b.BlockGio.Any(g => g.Ten == "ong gio cty" && g.Dai == "L") && b.BlockGio.Any(g => g.Ten == "duct1110"));
+                k.Dung("sửa một số: bộ hao hụt là số bạn sửa", b.BoHaoHut == BoDuLieu.BO_SUA && BoDuLieu.TenBoHaoHut(b.BoHaoHut) == "Số bạn sửa");
+                b.DatBoHaoHut(BoDuLieu.BO_DINH_MUC); b.LuuRieng(); b = Mau(f);
+                k.Dung("chuyển bộ định mức, ghi, đọc lại: 0,5 / 1 / 2 / 0,5 / 1 / 0", b.BoHaoHut == BoDuLieu.BO_DINH_MUC && new[] { "HH_ONG", "HH_DAY", "HH_LUON_NHUA", "HH_LUON_KL", "HH_CAP", "HH_TON" }.Select(b.Tri).SequenceEqual(new double[] { 0.5, 1, 2, 0.5, 1, 0 }));
+                b.DatBoHaoHut(BoDuLieu.BO_BANG);
+                k.Dung("chuyển về bộ của người dùng, quy ước khác không đổi", b.BoHaoHut == BoDuLieu.BO_BANG && b.Tri("HH_ONG") == 20 && b.QuyUoc.All(q => q.Tri == q.Goc));
                 File.WriteAllText(f, "{ hỏng");
                 BoDuLieu c = Mau(f); bool chan = false;
                 try { c.LuuRieng(); } catch (IOException) { chan = true; }

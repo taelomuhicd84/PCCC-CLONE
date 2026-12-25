@@ -21,7 +21,8 @@ namespace TKPCCC.TinhToan
             BoDuLieu d = Thu07_DuLieu.Mau("");
             d.TuDienBlock = new Dictionary<string, object> {
                 { "kh so 1", Tb("BC_KHOI|BC_NHIET", false, 3, "S", "H") }, { "kh so 2", Tb("BC_KHOI", true, 3) }, { "kh so 3", Tb("DEN_SUCO", true, 13, "M") },
-                { "kh so 4", Tb("DEN_EXIT_HUONG", true, 6, "EXIT") }, { "ĐẦU BÁO CHÁY", Tb("BC_KHOI|BC_NHIET", false, 10, "S", "H") }, { "kh so 5", Tb("BC_MODULE", true, 5, "MM", "FS") }, { "kh so 6", Tb("HVT_TU", false, 9) } };
+                { "kh so 4", Tb("DEN_EXIT_HUONG", true, 6, "EXIT") }, { "ĐẦU BÁO CHÁY", Tb("BC_KHOI|BC_NHIET", false, 10, "S", "H") }, { "kh so 5", Tb("BC_MODULE", true, 5, "MM", "FS") }, { "kh so 6", Tb("HVT_TU", false, 9) },
+                { "kh so 7", Tb("SPR_DAU_?", true, 15, "M") }, { "kh so 8", Tb("-", true, 4) }, { "kh so 9", Tb("DEN_SUCO+DEN_EXIT", true, 14, "EM", "EXIT") } };
             return new NhanDangKl(d);
         }
 
@@ -35,6 +36,11 @@ namespace TKPCCC.TinhToan
             lop("0", "TÍN_HIỆU", "day", "DAY_BC_10_FR", 0.9); lop("DAY TIN HIEU", "NGUỒN", "day", "DAY_NGUON_15_FR", 0.9); lop("0", "CAP FR", "day", "DAY_BC_10_FR", 0.7); lop("DIM", "Continuous", "bo", "", 0.9);
             lop("0", "Continuous", "", "", 0); lop("DN250", "", "linh_tinh", "", 0.9); lop("ONG DN250", "", "ong", "", 0.5); lop("ỐNG D114", "", "ong", "ONG_DN100", 0.9);
             lop("FF-PIPE SP", "", "ong", "", 0.5); lop("FF-PIPE SP", "NGUỒN", "ong", "", 0.5); lop("GIO THAI", "", "ong_gio", "ONG_GIO_HK", 0.6); lop("FA-SMOKE DETECTOR - AD", "", "day", "DAY_BC_10", 0.7);
+            // tên chỉ nói hệ: tạm lấy dây tín hiệu, vừa đủ ngưỡng 0,8 để được cộng; kiểu nét nói rõ hơn thì theo kiểu nét; ống không có cỡ thì mã rỗng
+            foreach (string s in new[] { "BAOCHAY", "BAO CHAY", "bao_chay", "DAY BAO CHAY", "BÁO CHÁY", "FIRE ALARM", "FIRE_ALARM", "X$0$BAOCHAY" }) lop(s, "Continuous", "day", "DAY_BC_10", 0.8);
+            k.Dung("layer BAOCHAY nói rõ là tạm lấy", n.Lop("BAOCHAY", 6, "").LyDo == "tên layer chỉ ghi báo cháy, tạm lấy dây tín hiệu 2x1,0", n.Lop("BAOCHAY", 6, "").LyDo);
+            lop("BAOCHAY", "TÍN_HIỆU", "day", "DAY_BC_10_FR", 0.9); lop("BAO CHAY", "NGUỒN", "day", "DAY_NGUON_15_FR", 0.9); lop("PC - BAO CHAY", "", "day", "", 0.5); lop("THIET BI BAO CHAY", "", "thiet_bi", "", 0.9);
+            lop("Fire Pipe", "", "ong", "", 0.5);
 
             Action<string, string, string, int, string, double> blk = delegate(string ten, string tt, string chu, int so, string ma, double chac)
             { GoiY g = n.Block(ten, tt, chu == "" ? new string[0] : chu.Split('/'), so); k.Dung("block " + ten + " [" + tt + "|" + chu + "|" + so + "]", g.Ma == ma && g.Chac == chac, Viet(g)); };
@@ -42,14 +48,24 @@ namespace TKPCCC.TinhToan
             blk("kh so 2", "", "H", 3, "BC_NHIET", 0.9); blk("ĐẦU BÁO CHÁY", "KHÓI", "S/H", 10, "BC_KHOI", 0.95); blk("ĐẦU BÁO CHÁY", "NHIỆT", "S/H", 10, "BC_NHIET", 0.95);
             blk("kh so 3", "", "", 13, "DEN_SUCO", 0.9); blk("KH SO 3", "", "M", 14, "DEN_SUCO", 0.9); blk("kh so 3", "", "", 15, "DEN_SUCO", 0.6); blk("kh so 3", "", "BOM", 14, "DEN_SUCO", 0.6);
             blk("kh so 3", "", "EXIT", 14, "DEN_EXIT", 0.7); blk("kh so 4", "", "EXIT", 6, "DEN_EXIT_HUONG", 0.9); blk("kh so 5", "", "MM/FS", 5, "BC_MODULE", 0.9); blk("kh so 6", "", "", 9, "HVT_TU", 0.6);
-            blk("truc", "", "S", 2, "BC_KHOI", 0.7); blk("SMOKE", "", "S", 3, "BC_KHOI", 0.9); blk("abc", "", "EXIT", 4, "DEN_EXIT", 0.9); blk("binh", "", "ABC/CO2", 200, "BINH_BOT", 0.7);
+            blk("truc", "", "S", 2, "BC_KHOI", 0.7); blk("SMOKE", "", "S", 3, "BC_KHOI", 0.95); blk("SMOKE", "", "H", 3, "BC_NHIET", 0.9); blk("SMOKE", "", "", 3, "BC_KHOI", 0.85); blk("abc", "", "EXIT", 4, "DEN_EXIT", 0.9); blk("binh", "", "ABC/CO2", 200, "BINH_BOT", 0.9); blk("binh", "", "ABC/CO2/M", 200, "BINH_BOT", 0.9); blk("bang", "", "ABC/CO2/TIEU LENH", 18, "BINH_BOT", 0.7);
+            // từ điển: đầu phun chưa rõ hướng trả nguyên mã, dưới ngưỡng; "-" không phải thiết bị, khác số nét thì là block khác; "A+B" đếm cả hai
+            blk("kh so 7", "", "", 15, "SPR_DAU_?", 0.7); blk("X$0$kh so 7", "", "M", 16, "SPR_DAU_?", 0.7); blk("kh so 7", "", "", 95, "SPR_DAU_?", 0.6);
+            blk("kh so 8", "", "", 4, "", 1); blk("kh so 8", "", "S", 4, "BC_KHOI", 0.7); blk("kh so 8", "", "", 40, "", 0); blk("kh so 9", "", "EM/EXIT", 14, "DEN_SUCO", 0.9);
+            k.Chu("loại của SPR_DAU_?, \"-\", block rỗng, hình dán; mã đi kèm", n.Block("kh so 7", "", new string[0], 15).Loai + "|" + n.Block("kh so 8", "", new string[0], 4).Loai + "|" + n.Block("abc", "", new string[0], 0).Loai + "|"
+                + n.Block("abc", "", new[] { "S", "ABC" }, 1500).Loai + "|" + n.Block("kh so 9", "", new[] { "EM", "EXIT" }, 14).Kem, "thiet_bi|bo|bo|bo|DEN_EXIT");
+            // tên ngắn, viết tắt: chỉ xét cho tên block, không xét cho chữ trong bản vẽ
+            foreach (string[] c in new[] { new[] { "BINH CC", "BINH_BOT" }, new[] { "BINH CHUA CHAY", "BINH_BOT" }, new[] { "EM LIGHT", "DEN_SUCO" }, new[] { "EMER", "DEN_SUCO" }, new[] { "EXIT LIGHT", "DEN_EXIT" }, new[] { "HEAT", "BC_NHIET" }, new[] { "BELL", "BC_CHUONG" },
+                new[] { "MCP", "BC_NUTAN" }, new[] { "FHC", "HVT_TU" }, new[] { "TỦ CC", "HVT_TU" }, new[] { "TU PCCC", "HVT_TU" }, new[] { "VAN BD", "SPR_VAN_BD" }, new[] { "FS", "SPR_CTDC" }, new[] { "FLOW SW", "SPR_CTDC" }, new[] { "ALARM VALVE", "SPR_VAN_BD" }, new[] { "VAN 1 C", "HVT_VAN_1C" } })
+                blk(c[0], "", "", 9, c[1], 0.85);
+            blk("SPK", "", "", 9, "SPR_DAU_?", 0.7); blk("SPRINKLER HEAD", "", "", 9, "SPR_DAU_?", 0.7); blk("HONG CC", "", "", 9, "", 0.5); blk("EMBED", "", "", 9, "", 0); blk("SPRING", "", "", 9, "", 0); blk("FSD", "", "", 9, "", 0);
             k.Chu("ký hiệu bình đôi: mã đi kèm", n.Block("binh", "", "ABC/CO2".Split('/'), 200).Kem + "|" + n.Block("abc", "", new[] { "EXIT" }, 4).Kem, "BINH_CO2|");
             k.Dung("MONITOR VALVE không phải bình khí NITO", n.Block("MONITOR VALVE", "", new string[0], 9).Ma != "KHI_BINH" && n.Block("BINH NITO", "", new string[0], 9).Ma == "KHI_BINH", n.Block("MONITOR VALVE", "", new string[0], 9).Ma + "|" + n.Block("BINH NITO", "", new string[0], 9).Ma);
             blk("Nút nhấn khẩn", "", "", 20, "BC_NUTAN", 0.85); blk("CTLD bom diesel", "", "", 500, "NUOC_BOM_DIESEL", 0.5); blk("CT LAP DAU BEAM", "", "", 60, "BC_BEAM", 0.5); blk("_ArchTick", "", "", 1, "", 0); blk("KHỐI NHÀ A", "", "", 9, "", 0);
 
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
             tenTb("ÑAÀU PHUN SPRINKLER HÖÔÙNG LEÂN", "SPR_DAU_UP", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI DN100", "SPR_VAN_OSY_DN100", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI", "", true);
-            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "", true); tenTb("KHỐI LƯỢNG THÉP", "", false);
+            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
 
             // đường kính ngoài: 42,4 ⇒ DN32; 114,3 ⇒ DN100; 76,1 ⇒ DN65. Ø16, D20, C10 là thép
             foreach (string[] c in new[] { new[] { "SP-DN80", "80" }, new[] { "STKD42", "32" }, new[] { "Þ114", "100" }, new[] { "%%C76", "65" }, new[] { "ỐNG D100", "100" }, new[] { "DN70", "65" }, new[] { "Þ16", "0" }, new[] { "D20", "0" }, new[] { "%%C10", "0" }, new[] { "DN1000", "0" }, new[] { "", "0" } })

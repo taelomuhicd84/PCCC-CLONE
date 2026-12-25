@@ -1,4 +1,4 @@
-// Thử loại trừ: bảng ký hiệu, dải nét mẫu layer. Toạ độ mét.
+// Thử nhận theo hình học: bảng ký hiệu, dải nét mẫu layer, nét ống vẽ lặp, đầu phun nằm trên ống. Toạ độ mét.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +12,7 @@ namespace TKPCCC.TinhToan
         // chữ cao 0,25 m, mép trái ở x
         static ChuKl Chu(string s, double x, double y) { double w = 0.2 * s.Length; return new ChuKl { Chu = s, X = x + w / 2, Y = y, W = w, H = 0.25 }; }
         static NetKl Net(string h, string lop, double x0, double y0, double x1, double y1) { return new NetKl { Handle = h, Lop = lop, P = new[] { x0, y0, x1, y1 }, Dai = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) }; }
+        static NetKl On(string h, string ma, double x0, double y0, double x1, double y1) { NetKl n = Net(h, "$." + ma, x0, y0, x1, y1); n.Ma = "ONG_" + ma; return n; }
         static string Gop(IEnumerable<string> s) { return string.Join(" ", s.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
 
         public static void Chay(ThuKiem k)
@@ -46,6 +47,33 @@ namespace TKPCCC.TinhToan
             net.Add(Net("gio", "GIO", -300, -700, 300, -700)); net.Add(Net("la", "0", -30, 200, 30, 200));   // ống gió của bộ mẫu cách 460 m; ống thật 60 m trên layer 0
             for (int i = 0; i < 5; i++) net.Add(Net("x" + i, "L" + i, 1000, 100 + 7 * i * i, 1060 + 5 * i, 100 + 7 * i * i));
             k.Chu("nét mẫu dài của bộ layer người dùng", Gop(KlLoaiTru.NetMauLayer(net)), "gio w0 w1 w2 w3 w4");
+
+            // ----- ống vẽ lặp: tám nhánh cách 3 m, mỗi nhánh mảnh DN32 dài 5 m nối tiếp mảnh DN40 dài 2,6 m; bên phải 100 m có tám mảnh DN40 chép rời; n0 vẽ hai lần, một lần ngược chiều -----
+            List<NetKl> mang = new List<NetKl>();
+            for (int i = 0; i < 8; i++) { mang.Add(On("n" + i, "DN32", 3 * i, 0, 3 * i, 5)); mang.Add(On("t" + i, "DN40", 3 * i, 5, 3 * i, 7.6)); mang.Add(On("r" + i, "DN40", 100 + 3 * i, 5, 100 + 3 * i, 7.6)); }
+            mang.Add(On("n0b", "DN32", 0, 5, 0, 0));
+            HashSet<string> trung = new HashSet<string>(), roi = new HashSet<string>();
+            KlLoaiTru.NetLap(mang, trung, roi);
+            k.Chu("nét trùng khít, kể cả vẽ ngược chiều", Gop(trung), "n0b");
+            k.Chu("tám mảnh chép rời không nối ống nào", Gop(roi), "r0 r1 r2 r3 r4 r5 r6 r7");
+            // tầng điển hình: chép đủ cả DN32 thì là ống thật
+            for (int i = 0; i < 8; i++) mang.Add(On("s" + i, "DN32", 100 + 3 * i, 0, 100 + 3 * i, 5));
+            trung.Clear(); roi.Clear(); KlLoaiTru.NetLap(mang, trung, roi);
+            k.Chu("tầng điển hình chép đủ mạng: giữ hết", Gop(roi), "");
+
+            // ----- đầu phun trên ống: nhánh dài 30 m, đầu cách 3 m (cỡ 0,4 m): 10 cái, 7 cái đúng tim, 3 cái lệch 1 m = 70 % -----
+            List<NetKl> ong = new List<NetKl> { On("o", "DN25", 0, 0, 30, 0), On("o2", "DN65", 0, 50, 300, 50) };
+            Func<string, int, double, double, double, List<DiemKl>> day = (nhom, n, buoc, y0, lech) => Enumerable.Range(0, n).Select(i => new DiemKl { Ten = nhom, Handle = nhom + i, X = 1 + buoc * i, Y = y0 + (i < n - 3 ? 0 : lech), W = 0.4, H = 0.4 }).ToList();
+            List<ChuKl> khong = new List<ChuKl>();
+            k.So("10 ký hiệu, 7 cái trên ống: nhận cả 10", KlLoaiTru.DauTrenOng(day("a", 10, 3, 0, 1), ong, khong).Count, 10, 0);
+            k.So("9 ký hiệu, 6 cái trên ống (67 %): không", KlLoaiTru.DauTrenOng(day("a", 9, 3, 0, 1), ong, khong).Count, 0, 0);
+            k.So("7 cái đều trên ống: chưa đủ tám", KlLoaiTru.DauTrenOng(day("a", 7, 3, 0, 0), ong, khong).Count, 0, 0);
+            k.So("lệch tim 0,15 m, cỡ 0,4 m (nửa cỡ 0,2): nhận", KlLoaiTru.DauTrenOng(day("a", 8, 3, 0.15, 0), ong, khong).Count, 8, 0);
+            k.So("lệch tim 0,25 m: không", KlLoaiTru.DauTrenOng(day("a", 8, 3, 0.25, 0), ong, khong).Count, 0, 0);
+            k.So("chấm tròn 0,09 m chỗ ống lên xuống: không", KlLoaiTru.DauTrenOng(day("c", 10, 3, 0, 0).Select(x => { x.W = x.H = 0.09; return x; }).ToList(), ong, khong).Count, 0, 0);
+            k.So("10 van trên trục, cách nhau 30 m: không", KlLoaiTru.DauTrenOng(day("v", 10, 30, 50, 0), ong, khong).Count, 0, 0);
+            k.So("vòng số thứ tự có chữ ở giữa: không", KlLoaiTru.DauTrenOng(day("s", 10, 3, 0, 0), ong, Enumerable.Range(0, 10).Select(i => new ChuKl { Chu = "" + i, X = 1 + 3 * i, Y = 0, W = 0.1, H = 0.2 }).ToList()).Count, 0, 0);
+            k.So("hai vòng tròn đồng tâm mỗi đầu: 8 đầu chứ không 16", KlLoaiTru.DauTrenOng(day("R200", 8, 3, 0, 0).Concat(day("R100", 8, 3, 0, 0)).ToList(), ong, khong).Count, 8, 0);
         }
     }
 }

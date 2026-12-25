@@ -68,20 +68,23 @@ namespace TKPCCC
             if (cu != null) { p.TuyChon = cu.TuyChon; p.Khu = cu.Khu; p.Block = cu.Block; p.Lop = cu.Lop; foreach (Dong d in cu.Dong) if (!double.IsNaN(d.Chot)) { Dong m = p.Dong.FirstOrDefault(x => x.Khoa == d.Khoa); if (m == null) p.Dong.Add(d); else m.Chot = d.Chot; } }
             Phien = p; return "";
         }
-        /// Như bản thật: dòng là đối tượng MỚI, cuộn vòi = số tủ × số họng (quy tắc HVT_VOI), số tủ 0 thì mất dòng cuộn vòi.
+        /// Phiên có món mang mã: tính bằng KlTinh thật như bản thật. Phiên mẫu dựng sẵn dòng: dòng là đối tượng MỚI, cuộn vòi = số tủ × số họng (quy tắc HVT_VOI), số tủ 0 thì mất dòng cuộn vòi.
         public static void KL_TinhLai()
         {
             SoLanTinh++;
-            Phien.Dong = Phien.Dong.Select(d => new Dong { Muc = d.Muc, Ma = d.Ma, QuyCach = d.QuyCach, Ten = d.Ten, Dvt = d.Dvt, TheoKhu = d.TheoKhu, May = d.May, Them = d.Them, M2 = d.M2, Chot = d.Chot, HaoHut = d.HaoHut, Cach = d.Cach, DienGiai = d.DienGiai, Handle = d.Handle, GhiChu = d.GhiChu, Ngo = d.Ngo, An = d.An }).ToList();
+            if (Phien.Mon.Any(m => m.Ma != "")) { Phien.CanhBao.Clear(); Phien.Dong = KlTinh.Gop(Phien.Mon, new List<ThemKl>(), Phien.Khu, KL_DuLieu(), Phien.TuyChon, Phien.CanhBao, Phien.Dong); return; }
+            Phien.Dong = Phien.Dong.Select(d => d.Chep()).ToList();
             Dong tu = Phien.Dong.First(d => d.Ma == "HVT_TU"), voi = Phien.Dong.First(d => d.Ma == "HVT_VOI");
             voi.May = tu.Dung * KL_DuLieu().Tri("SO_HONG_TU"); voi.An = voi.May == 0;
         }
         public static string KL_XuatExcel(out string file) { file = "Z:\\khong_co\\thu_KL.xlsx"; return ""; }
-        public static string KL_GuiWeb() { return "Web nội bộ chưa bật."; }
+        public static string LoiWeb = "Web nội bộ chưa bật.", NhacWeb = "";
+        public static string KL_GuiWeb(out string nhac) { nhac = NhacWeb; return LoiWeb; }
         public static int KL_ChonVaPhong(List<string> h) { DaXem = h; return h.Count; }
         public static string KL_GanBlock(BlockLa b, string ma) { if (LoiGan != "") return LoiGan; DaGan.Add(b.Ten + "=" + ma); b.Ma = ma == "-" ? "" : ma; b.DaGan = ma != ""; return ""; }
         public static string KL_GanLop(LopLa l, string ma) { DaGan.Add(l.Lop + "=" + ma); l.Ma = ma == "-" ? "" : ma; l.DaGan = ma != ""; return ""; }
-        public static string KL_AnhBlock(BlockLa b) { return Ve("la_" + b.So, b.Chu.Count > 0 ? b.Chu[0] : ""); }
+        public static int SoLanAnh;
+        public static string KL_AnhBlock(BlockLa b) { SoLanAnh++; return Ve("la_" + b.So, b.Chu.Count > 0 ? b.Chu[0] : ""); }
 
         static string Ve(string ten, string chu)
         {
