@@ -269,3 +269,9 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
   điều kiện xong việc CAD là "không thêm lỗi so với danh sách lỗi có sẵn" thay cho "ra TAT CA DAT"; `test_tong.ps1` chạy hai bộ thử lần lượt vì mỗi lúc một accoreconsole.
 - Plugin `caveman`, `superpowers` tắt cho riêng dự án này bằng `.claude/settings.local.json` ở gốc repo (không commit); `ponytail` giữ.
 - Thang bộ hở nối các tầng nổi: lời dặn 06/11 (là không gian thông tầng, phải hút khói) và 09/11 (không phải lỗ thông tầng) trái nhau; người dùng chốt 24/12 theo 06/11. Đã sửa skill `tkpccc-bang-doi-chieu` (mục NGĂN CHÁY) và `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`.
+
+## 2026-12-25: Form và luật viết kết quả thẩm định
+- Đọc 29 văn bản duyệt và 14 công văn của cơ quan thẩm định: hồ sơ thẩm duyệt điều chỉnh luôn có kiến trúc + hệ thống và dẫn giấy cũ, hồ sơ thẩm định theo NĐ 105 chỉ có hệ thống. Thành bước 0 của skill thẩm định.
+- Bỏ mẫu thẻ `ve --the` và khoá `bia`, `ma_to`; thay bằng `ve --loi` + Word. Ghi chú Phụ lục III sửa theo NĐ 347/2026.
+- Soát ngược bằng 2 agent độc lập bắt được lỗi thật: ghi "không có bình, đèn" khi bản vẽ có; dẫn sai dòng Bảng A.1 (nhà hỗn hợp); khoanh nhầm chữ. Vì vậy bước soát ngược là bắt buộc.
+- Ô chữ trên PDF né cả bảng tính dán dạng ảnh (trước chỉ né chữ vector).

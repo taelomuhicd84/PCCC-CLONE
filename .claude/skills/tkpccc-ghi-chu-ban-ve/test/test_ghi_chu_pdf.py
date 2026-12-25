@@ -79,34 +79,71 @@ def test_ve_du_kieu(ban_ve, tmp_path):
     assert (tmp_path / "anh" / "trang_1.png").exists() and (tmp_path / "anh" / "trang_2.png").exists()
 
 
-def test_the_mau_doi_chieu(ban_ve, tmp_path):
-    """`ve --the` (mẫu 03_DU_LIEU/mau_note_thamdinh): trang kéo dài, panel thẻ KN/ĐC, nhãn mã ↔ thẻ bấm qua lại, trang xoay đúng chỗ."""
-    dc = {"ghi_chu": MUC + [{"khung": 30, "trang": 2, "kieu": "leader", "tu": [250, 200], "den": [100, 100], "mau": "xanh",
-                             "noi_dung": "Đủ hai tia", "ten": "Họng nước", "can_cu": "QCVN 10, H.2.1"}],
-          "bang": [{"dong": [{"khung": [11], "ket_luan": "CAN_XAC_NHAN", "noi_dung": "Buồng thang thoát nạn",
-                              "khoan_dieu": "Đ 3.4.4 / QCVN 06:2022 /"}]}],
-          "bia": [{"ten": "Buồng thang", "noi_dung": "KN 11, trang 1.", "trang": 1}], "ma_to": {"2": "KT-02"}}
+def test_loi_chi_trang_co_loi(tmp_path):
+    """`ve --loi`: trang tóm tắt + chỉ trang có lỗi; ô không đè chữ, khung tên, ô khác; trang xoay đúng chỗ; trang kín thì nới dưới."""
+    doc = pymupdf.open()
+    for i in range(5):
+        p = doc.new_page(width=600, height=400) if i != 2 else doc.new_page(width=400, height=600)
+        p.insert_text((60, 80), f"BOM {i + 1}", fontsize=12)
+        p.draw_rect(pymupdf.Rect(300, 200, 360, 260))
+    doc[2].set_rotation(270)                                        # nhìn thấy 600 x 400
+    for y in range(12, 400, 9):                                     # trang 4 kín chữ
+        doc[3].insert_text((4, y), "GHI CHU " * 20, fontsize=7)
+    vao = tmp_path / "ban_ve.pdf"
+    doc.save(vao)
+    kn = lambda trang, khung, sua, loai="KN": {"loai": loai, "he_thong": "Chữa cháy", "to": [f"CC-0{trang}"], "trang": [trang], "khung": khung,  # noqa: E731
+                                               "noi_dung": "Bể 20 m³ (CC-02).", "can_cu": "Điều 5.1 TCVN 7336:2021", "sua": sua}
+    dai = "CC-02: sửa bảng thống kê đầu phun thử nghiệm thành ≥ 24, ghi rõ số đầu phun đang dùng"
+    dc = {"zoom": 2, "ban_ve_goc": "HỒ SƠ.pdf", "loai_ho_so": {"ten": "THẨM ĐỊNH", "dien": "Thuộc diện."},
+          "ghi_chu": [{"khung": 1, "trang": 2, "kieu": "khung", "hop": [600, 400, 720, 520]}, {"khung": 2, "trang": 2, "kieu": "leader", "tu": [0, 0], "den": [200, 600]},
+                      {"khung": 3, "trang": 3, "kieu": "khung", "hop": [80, 100, 280, 240]}, {"khung": 4, "trang": 4, "kieu": "khung", "hop": [200, 200, 300, 260]}],
+          "kien_nghi": [kn(2, [1], dai), {**kn(2, [2], dai + " (2)"), "mau": "Ghi chú mẫu"}, kn(3, [3], dai), kn(4, [4], dai), kn(2, [9], "Bổ sung sơ đồ", "KC"),
+                        kn(5, [], "Đổi cỡ chữ", "TB"), kn(1, [], "Tường EI 60", "NP")]}
     spec = tmp_path / "doi_chieu.json"
     spec.write_text(json.dumps(dc, ensure_ascii=False), encoding="utf-8")
-    ra = tmp_path / "ra.pdf"
-    gc.main(["ve", str(ban_ve), str(spec), "-o", str(ra), "--the"])
-    doc = pymupdf.open(ra)
-    p1, p2 = doc[0], doc[1]
-    assert p1.rect.width == 600 and p1.rect.height > 400
-    assert p2.rotation == 0 and p2.rect.width == 400 and p2.rect.height > 600      # trang xoay 270: bỏ /Rotate, kéo dài mép dưới nhìn thấy
-    t1, t2 = (p.get_text().replace("\xa0", " ").replace("\n", " ") for p in (p1, p2))
-    assert "GHI CHÚ ĐỐI CHIẾU PCCC • BÌA HỒ SƠ • TRANG 01/02" in t1 and "Buồng thang KN 11, trang 1." in t1
-    assert "KN 11 • BỔ SUNG • Buồng thang thoát nạn" in t1 and "Căn cứ Đ 3.4.4, QCVN 06:2022" in t1   # kết luận + căn cứ từ dòng bảng
-    assert "KN 12 • BỔ SUNG" in t1                                                   # không có dòng: theo màu cam
-    assert "KT-02 • TRANG 02/02" in t2 and "ĐC 30 • ĐỐI CHIẾU • Họng nước" in t2 and "Căn cứ QCVN 10, H.2.1" in t2
-    assert "KN 3 • BỔ SUNG" in t2 and "PA2: Buồng thang mở rộng" in t2 and "ĐC 19,20" in t2
-    vuong = [a.rect for a in p2.annots() if a.type[1] == "Square"]
-    assert any(abs((r.x0 + r.x1) / 2 - 90) < 2 and abs((r.y0 + r.y1) / 2 - 85) < 2 for r in vuong)   # khung [40,50,140,120] đúng chỗ nhìn thấy
-    assert {"KN 3", "ĐC 30"} <= {a.info["content"] for a in p2.annots() if a.type[1] == "FreeText"}
-    den = [l["to"].y for l in p2.get_links()]
-    assert any(y > 600 for y in den) and any(y < 200 for y in den)                  # nhãn → thẻ dưới panel; thẻ → chỗ khoanh
-    with pytest.raises(SystemExit, match=r"bia\[0\]"):
-        gc.ve(ban_ve, MUC, tmp_path / "loi.pdf", the=True, bia=[{"ten": "x", "trang": 9}])
+    gc.main(["ve", str(vao), str(spec), "--loi", "--anh", str(tmp_path / "anh")])
+    ra = pymupdf.open(tmp_path / "ban_ve_CHI_LOI.pdf")
+    assert ra.page_count == 4                                       # tóm tắt + trang 2, 3, 4; trang 1, 5 (NP, TB) không vẽ
+    tt = " ".join(ra[0].get_text().replace("\xa0", " ").split())
+    assert "TÓM TẮT LỖI TRÊN BẢN VẼ" in tt and "HỒ SƠ.pdf — 3 trang có lỗi / 5 trang; 5 mục" in tt and "Loại hồ sơ: THẨM ĐỊNH. Thuộc diện." in tt
+    assert "Mẫu: “Ghi chú mẫu”" in tt and "KC1" in tt and "Tường EI 60" not in tt and "Đổi cỡ chữ" not in tt
+    assert [x["page"] for x in ra[0].get_links()] == [1, 1, 1, 2, 3]
+    for so, ma in ((1, ["1", "2", "KC1"]), (2, ["3"]), (3, ["4"])):
+        p = ra[so]
+        o = {a.info["title"]: a.rect for a in p.annots() if a.type[1] == "FreeText"}
+        assert set(o) == {f"PCCC [{x}]" for x in ma} | {"PCCC"}      # "PCCC" = nhãn "Trang gốc"
+        ds, chu = list(o.values()), [pymupdf.Rect(w[:4]) * doc[so].rotation_matrix for w in doc[so].get_text("words")]   # chữ của bản vẽ gốc
+        assert not any(a.intersects(b) for i, a in enumerate(ds) for b in ds[i + 1:])
+        cua_toi = [r for t, r in o.items() if t != "PCCC"]
+        assert not any(r.intersects(c) for r in cua_toi for c in chu) and all(r.x1 <= 600 * 0.86 + 2 or r.y0 >= 400 for r in cua_toi)
+        assert all(ra.xref_get_key(a.xref, "AP/N")[0] == "xref" for a in p.annots() if a.type[1] == "FreeText")
+    assert ra[3].rect.height > 400 and ra[1].rect.height == 400      # chỉ trang kín mới nới
+    xoay = ra[2]
+    assert xoay.rotation == 0 and (xoay.rect.width, xoay.rect.height) == (600, 400)
+    may = next(a.rect for a in xoay.annots() if a.type[1] == "Square")
+    assert abs((may.x0 + may.x1) / 2 - 90) < 2 and abs((may.y0 + may.y1) / 2 - 85) < 2      # [80,100,280,240] ở zoom 2, tọa độ nhìn thấy
+    nd = [a.info["content"] for a in ra[1].annots() if a.type[1] == "FreeText"]
+    assert any(x.startswith("1. CC-02: sửa bảng") for x in nd) and any("chưa xác định vị trí" in x and x.startswith("KC1.") for x in nd)
+    assert (tmp_path / "anh" / "loi_4.png").exists()
+    dc["kien_nghi"][0]["trang"] = [9]
+    with pytest.raises(SystemExit, match="kien_nghi 1: trang"):
+        gc.ve_loi(vao, dc, tmp_path / "x.pdf")
+
+
+def test_o_chu_ne_bang_dan_dang_anh(monkeypatch):
+    """Bảng tính dán dạng ảnh không có lớp chữ: ô chữ vẫn không được đè lên chữ trong ảnh."""
+    bang, dong = pymupdf.open().new_page(width=300, height=200), "Luu luong tinh toan 12,5 l/s; cot ap 60 m; ong DN100"
+    for y in range(12, 200, 14):
+        bang.insert_text((6, y), dong, fontsize=7)
+    p = pymupdf.open().new_page(width=600, height=400)
+    hop = pymupdf.Rect(0, 200, 300, 400)
+    p.insert_image(hop, pixmap=bang.get_pixmap(dpi=200))
+    o = lambda: gc.ChoTrong(p, []).tim(150, 40, pymupdf.Point(20, 380))[1]  # noqa: E731
+    chu = pymupdf.Rect(6, 206, 6 + pymupdf.get_text_length(dong, fontsize=7), 394)
+    assert not o().intersects(chu)
+    monkeypatch.setattr(pymupdf.Page, "get_image_info", lambda self: [])
+    monkeypatch.setattr(gc.ChoTrong, "_tong", lambda self, gia: [[0] * (self.w + 1) for _ in range(self.h + 1)])
+    assert o().intersects(chu)                                       # không né nét, không né ảnh thì đè thật
 
 
 def test_zoom_doi_px_sang_point(ban_ve, tmp_path):

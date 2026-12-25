@@ -16,7 +16,8 @@ Nguyên tắc (vì sao): người dùng là kỹ sư PCCC, kết quả đi vào 
 | Câu hỏi | File |
 |---|---|
 | Nghĩa của thuật ngữ (nhóm F, chiều cao PCCC, lối ra…) | `01_TRI_THUC/01_CHUNG_THUAT_NGU/dinh-nghia.md`, `01_TRI_THUC/01_CHUNG_THUAT_NGU/thuat-ngu-chuan.md` |
-| Có thuộc diện thẩm định thiết kế không | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/nghi-dinh-tham-dinh-dieu-chinh.md` (Phụ lục III), `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cv-2360-cahn-1183-c07-dien-tham-dinh.md` |
+| Có thuộc diện thẩm định thiết kế không; thẩm định hay thẩm duyệt điều chỉnh | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/nghi-dinh-tham-dinh-dieu-chinh.md` (Phụ lục III, mục 5–8), `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cv-2360-cahn-1183-c07-dien-tham-dinh.md` |
+| PC07 trả lời hồ sơ thế nào, hay yêu cầu sửa gì | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cong-van-pc07-huong-dan.md` (danh mục soát, không phải căn cứ) |
 | Bậc chịu lửa, cấp nguy hiểm cháy kết cấu | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-phu-luc-h.md` |
 | Ngăn cháy, khoảng cách PCCC, giáp ranh | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-dieu-4.md`, `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/giap-ranh-khoang-cach-pccc.md`, `02_DIEU_KHOAN/04_NGAN_CHAY_CHIU_LUA/SKILL_ngan_chay_cong_nang.md` |
 | Đường, bãi đỗ xe chữa cháy, thang máy chữa cháy, CNCH | `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/qcvn06-dieu-6.md`, `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/so-bo-thiet-ke-pccc.md` |
@@ -27,9 +28,12 @@ Nguyên tắc (vì sao): người dùng là kỹ sư PCCC, kết quả đi vào 
 | Nhà nào phải có báo cháy / chữa cháy tự động | `01_TRI_THUC/07_BAO_CHAY/qcvn10-2025-bao-chay-chua-chay-tu-dong.md` (Phụ lục A: Bảng A.1–A.4) |
 | Chọn loại đầu báo, khoảng cách đầu báo, khoang dầm | `01_TRI_THUC/07_BAO_CHAY/chon-loai-dau-bao.md` → `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`, `02_DIEU_KHOAN/07_BAO_CHAY/MOD_dau_bao_khoi_khoang_dam.md` |
 | Họng nước trong nhà, cấp nước ngoài nhà, trạm bơm | `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-nuoc-chua-chay.md` (Phụ lục B, C), `01_TRI_THUC/08_CHUA_CHAY_NUOC/qcvn10-2025-phu-luc-h.md` (H.1–H.3) |
-| Sprinkler, thủy lực TCVN 7336 | `01_TRI_THUC/07_BAO_CHAY/qcvn10-2025-bao-chay-chua-chay-tu-dong.md` (2.5), `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md` |
-| Bình chữa cháy, dụng cụ phá dỡ, mặt nạ, phương tiện cơ giới | `01_TRI_THUC/10_BINH_DUNG_CU/qcvn10-2025-binh-dung-cu-co-gioi.md` |
-| Đèn sự cố, EXIT, loa thông báo | `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md` |
+| Sprinkler, thủy lực TCVN 7336 | `01_TRI_THUC/07_BAO_CHAY/qcvn10-2025-bao-chay-chua-chay-tu-dong.md` (2.5), `01_TRI_THUC/08_CHUA_CHAY_NUOC/kiem-bang-tinh-thuy-luc-7336.md`, nguyên văn `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-thuy-luc.md` (5.1–5.3, Phụ lục A, B) |
+| Trạm bơm, bộ điều khiển, van khóa, đường ống, bồn nhiên liệu theo TCVN 7336 | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-lap-dat.md` (5.4–5.8, 7–9) |
+| Két nước, báo mực nước, bơm cấp nước (TCVN 4513) | `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-bom-ket-nuoc.md` |
+| Bình chữa cháy, dụng cụ phá dỡ, mặt nạ, phương tiện cơ giới | `01_TRI_THUC/10_BINH_DUNG_CU/qcvn10-2025-binh-dung-cu-co-gioi.md`; lựa chọn và bố trí bình: `01_TRI_THUC/10_BINH_DUNG_CU/tcvn7435-1-2004.md` |
+| Đèn sự cố, EXIT, loa thông báo | `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md`; cách lắp đặt, khoảng cách, độ rọi: `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md` |
+| Nguồn điện, cáp cho hệ thống PCCC và dịch vụ an toàn | `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md` (mục 2.3) |
 | Quy định chung QCVN 10, định nghĩa QCVN 10 | `01_TRI_THUC/01_CHUNG_THUAT_NGU/qcvn10-2025-chung.md` |
 | Quy định chuyển tiếp QCVN 06 | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/qcvn06-dieu-7.md` |
 | Viết báo cáo khảo sát (8 mục, form tư vấn 7 mục) | `01_TRI_THUC/11_KHAO_SAT_BAO_GIA/khao-sat-bao-gia.md` |

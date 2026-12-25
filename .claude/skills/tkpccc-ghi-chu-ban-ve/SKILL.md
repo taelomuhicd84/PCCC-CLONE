@@ -8,7 +8,7 @@ Phát triển module này: chỉ sửa trong thư mục này.
 
 | File | Việc |
 |---|---|
-| `scripts/ghi_chu_pdf.py` | CLI `ve` (vẽ), `luoi` (ảnh trang có lưới tọa độ), `tim` (vị trí chữ để neo) |
+| `scripts/ghi_chu_pdf.py` | CLI `ve` (vẽ), `ve --loi` (PDF kết quả thẩm định), `luoi` (ảnh trang có lưới tọa độ), `cat` (ảnh một vùng), `tim` (vị trí chữ để neo) |
 | `test/test_ghi_chu_pdf.py` | `python -m pytest .claude/skills/tkpccc-ghi-chu-ban-ve/test -q` |
 
 ## Lệnh
@@ -17,27 +17,26 @@ S=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
 python -X utf8 $S luoi 12_KET_QUA/<da>/ban_ve.pdf --trang 3 --zoom 1.6 -o 12_KET_QUA/<da>/anh/luoi_3.png
 python -X utf8 $S cat  12_KET_QUA/<da>/ban_ve.pdf --trang 3 --vung 400,300,900,700   # vùng px@1.6, phóng 2, lưới nhãn theo tọa độ 1.6
 python -X utf8 $S tim  12_KET_QUA/<da>/ban_ve.pdf "CT1" --zoom 1.6
-python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/ban_ve_ghi_chu.pdf --anh 12_KET_QUA/<da>/anh/ra [--the]
+python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/ban_ve_ghi_chu.pdf --anh 12_KET_QUA/<da>/anh/ra      # khảo sát – tư vấn: đủ trang
+python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json --loi -o "12_KET_QUA/<da>/<tên bản vẽ>_CHI_LOI.pdf" --anh 12_KET_QUA/<da>/anh/loi   # thẩm định
 ```
 `ve` đọc khoá `ghi_chu` (và `zoom`) của `doi_chieu.json`, hoặc một file chỉ có danh sách mục. Mục sai thì báo `ghi_chu[i]: …` cho từng mục và không ghi file.
 
-## Mẫu thẻ `--the` (THẨM ĐỊNH, người dùng giao 2026-12-17)
-Kết quả thẩm định PHẢI theo mẫu PDF trong `03_DU_LIEU/mau_note_thamdinh/` (hồ sơ khách, chỉ ở máy, không commit):
-- Trang có ghi chú kéo dài xuống, dưới bản vẽ có panel "GHI CHÚ ĐỐI CHIẾU PCCC • <mã tờ> • TRANG nn/tt" + chú giải KN/ĐC, thẻ xếp 3 cột (A3 ngang).
-- Mỗi số khung trên một trang = MỘT thẻ: "<mã> • <nhóm> • <tên>", rồi các đoạn "Vị trí …", "Rà soát …", "PA1: …", "Căn cứ …".
-  Thẻ KN (đỏ #bd1c14) = CHƯA ĐẠT hoặc BỔ SUNG (cần xác nhận); thẻ ĐC (xanh đậm #1c4069) = đối chiếu, có điều kiện.
-- Trên bản vẽ chỉ còn khung nét liền + nhãn mã nền vàng ("KN 5"); callout/leader thành mũi tên từ nhãn mã tới đối tượng; `chu` có số khung chỉ vào thẻ;
-  hình phương án (`tuong`, `cua`, `net`, `cung`, khung có `phuong_an`) vẽ như thường. Bấm nhãn mã sang thẻ, bấm thẻ về chỗ khoanh.
-- Kết luận, tên, căn cứ tự lấy từ dòng bảng đối chiếu cùng số khung (`ket_luan`, `noi_dung`, `khoan_dieu`); "Rà soát" = `noi_dung` các mục không phải phương án.
-- Khoá gốc của `doi_chieu.json`: `bia` = danh sách `{"ten", "noi_dung", "trang"}` (thẻ tóm tắt theo chủ đề ở trang 1, như mẫu; `noi_dung` mở đầu "KN 5, trang 3."),
-  `ma_to` = `{"3": "KT-03"}` (mã tờ đọc ở khung tên). Panel vẽ vào nội dung trang (annotation FreeText mất dấu tiếng Việt); sửa chữ thẻ thì sửa JSON rồi chạy lại `ve`.
+## Kết quả thẩm định `--loi` (mẫu CHI LOI người dùng giao 2026-12-25, thay mẫu thẻ vàng 17/12)
+Đọc khoá `kien_nghi` của `doi_chieu.json` (luật viết: skill `tkpccc-tham-dinh`), ra một PDF gồm:
+- Trang đầu A4 ngang "TÓM TẮT LỖI TRÊN BẢN VẼ": TT | Trang gốc | Ký hiệu | Hệ thống | Nội dung cần sửa, xếp theo trang; bấm dòng sang trang có lỗi.
+- Sau đó CHỈ các trang có lỗi, mỗi trang có nhãn vàng "Trang gốc n/N – <tờ> – <file>". Mỗi mục `KN`, `KC` có mây đỏ quanh đối tượng, ô trắng viền đỏ "số. <sua>", mũi tên đỏ.
+  Không ghi căn cứ trên PDF (xem file Word). `TB`, `NP` không vẽ.
+- Chỗ khoanh lấy từ mục `ghi_chu` cùng số `khung` trên trang đó: `khung` là chính nó; `leader`, `callout` là quanh điểm `den`; mục có `phuong_an` bỏ qua. Không có chỗ khoanh thì ô ghi
+  "(chưa xác định vị trí — xem toàn trang)": tìm cho ra vị trí rồi chạy lại.
+- Ô tự tìm chỗ trống gần đối tượng: không đè chữ của bản vẽ, khung tên (mặc định 14 % bên phải; khung tên chỗ khác thì đặt khoá gốc `khung_ten` [x0,y0,x1,y1] px ở zoom), mây, ô khác.
+  Trang quá kín thì nới dải trắng dưới bản vẽ; lệnh trả về `noi_dai` = các trang bị nới.
+- Mây, mũi tên, ô chữ là annotation thật, sửa và xoá được; sửa chữ thì sửa `sua` trong JSON rồi chạy lại để Word khớp PDF. `ban_ve_goc` = tên file khách gửi, in ở tiêu đề và nhãn.
 
 ## Đặc tả mục ghi chú
 Tọa độ = px trên ảnh `luoi` ở `zoom` (khoá `zoom` gốc file, mặc định 1 = point PDF), đúng chiều NHÌN THẤY; trang có /Rotate tự đổi.
 Trường chung: `trang` (từ 1), `kieu`, `mau`, `khung` (số = TT của bảng KS hoặc cột Khung khi thẩm định; danh sách = một ghi chú chung cho nhiều dòng), `noi_dung` (comment),
 `phuong_an` ("PA1"), `nhan` (chữ ngắn hiện trên bản vẽ), `nhan_lech` [dx, dy], `zoom` (ghi đè cho riêng mục).
-Cho thẻ `--the` (tuỳ chọn, ghi ở MỘT mục của khung; bỏ thì lấy từ bảng đối chiếu): `ten` (tên ngắn hạng mục), `vi_tri` (đối tượng nằm ở đâu
-trên tờ), `can_cu` (điều khoản), `ma` ("KN 2.1": ghi đè mã KN/ĐC + số khung), `nhom` ("CÓ ĐIỀU KIỆN"). `noi_dung` viết gọn, đủ ý vì in nguyên vào thẻ.
 
 | kieu | Trường riêng | Vẽ ra |
 |---|---|---|
@@ -60,22 +59,22 @@ Màu `mau`: `do` = CHƯA ĐẠT · `cam` = CẦN XÁC NHẬN, thiếu số liệ
    hoặc mặt cắt vẽ `net` ngang tại MÉP DƯỚI CỬA SỔ tầng trên cùng + nhãn cao độ đo được, callout trỏ vào nét đó; không trỏ cao độ sàn.
 2. Thiếu số liệu đầu vào: callout hoặc leader màu cam, ghi "Thiếu <số liệu>: phải đảm bảo ≥ … (điều)", đặt ở chỗ lẽ ra có số liệu
    (thang, cửa, mặt đứng, bảng thống kê). Nghi vấn: khung cam, comment nêu điều nghi và cần xác nhận gì.
-3. Phương án điều chỉnh: vẽ bằng kiểu có nghĩa (`tuong`, `cua`, `net` đường thoát nạn), mỗi mục có `phuong_an` + `nhan`;
+3. Phương án điều chỉnh (chỉ khảo sát – tư vấn; thẩm định không vẽ phương án, người dùng chốt 2026-12-25): vẽ bằng kiểu có nghĩa (`tuong`, `cua`, `net` đường thoát nạn), mỗi mục có `phuong_an` + `nhan`;
    mỗi phương án một màu (PA1 tím, PA2 xanh lá); comment ghi khả thi hay không và vì sao.
    Đóng kín buồng thang (người dùng dặn 2026-11-02): vẽ buồng thang bằng `tuong` NÉT LIỀN KHÉP KÍN (cả tường có sẵn lẫn tường mới) +
    `cua` (KHÔNG vẽ `cung` vế thang trừ khi người dùng bảo, 2026-11-06; chỉ note, xem `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`) ở mọi đầu vế giáp chiếu tầng, cho TẤT CẢ các tầng có thang (hầm, tầng 1, lửng, tầng điển hình, tầng thượng),
    không chỉ tầng điển hình. Ngoại lệ duy nhất: tầng nổi trên của nhà KHÔNG thuộc diện thẩm định có thang hở (mục "Checklist vẽ buồng thang" của `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`).
-4. Trang đầu có mục `chu`: "TƯ VẤN SƠ BỘ PCCC (ngày) – tham khảo, không phải kết luận thẩm định" hoặc "THẨM ĐỊNH SƠ BỘ PCCC (ngày)".
+4. Khảo sát – tư vấn: trang đầu có mục `chu` "TƯ VẤN SƠ BỘ PCCC (ngày) – tham khảo, không phải kết luận thẩm định".
 5. Phiên chính (không phải agent nhận job) chạy `ve --anh` rồi XEM ảnh, sửa tọa độ tới khi khung trùng hạng mục và chữ không đè nét chính của bản vẽ.
-6. Chỉ dùng annotation, không vẽ vào nội dung trang (draw_*, insert_text), để người dùng sửa, xoá được. Ngoại lệ duy nhất: panel thẻ của `ve --the`.
+6. Chỉ dùng annotation, không vẽ vào nội dung trang (draw_*, insert_text), để người dùng sửa, xoá được. Ngoại lệ duy nhất: trang tóm tắt của `ve --loi`.
 
 ## Giới hạn đã biết
 - Cỡ chữ ô callout ước lượng (thu tới 5 pt rồi kéo dài ô xuống): kiểm bằng ảnh.
 - `neo` cần chữ vector; bản scan thì đọc tọa độ trên ảnh `luoi`.
 - PyMuPDF: giữ biến doc và page khi đọc annot; đối tượng đã bị thu hồi thì Python sập (access violation).
 - Viền mây làm khung to ra vài point.
-- `--the`: trang có panel bị bỏ /Rotate và kéo dài (nội dung, annotation cũ giữ đúng chỗ nhìn thấy); font Arial lấy ở `C:/Windows/Fonts`
-  (máy khác không có thì dùng font sẵn của MuPDF, dấu có thể lệch); font được cắt gọn (`subset_fonts`) để file không phình.
+- `--loi`: trang xoay hoặc trang phải nới thì bỏ /Rotate (nội dung giữ đúng chỗ nhìn thấy); chữ tiếng Việt trong ô là hình chữ Arial gắn vào annotation, trình xem nào cho gõ lại
+  nội dung ô thì chữ gõ mới theo font của trình xem đó. Font lấy ở `C:/Windows/Fonts` (máy không có Arial thì dấu có thể lệch) và được cắt gọn để file không phình.
 
 ## Tường quây buồng thang (người dùng dặn 2026-11-06, trong MỌI tình huống)
 Trước khi đặt `tuong` hoặc `cua` cho buồng thang, đọc mục "Checklist vẽ buồng thang" và "Vẽ tường quây buồng thang" trong
