@@ -34,7 +34,7 @@ namespace TKPCCC.TinhToan.ThongGio
             return mau > 0 ? m * a1 * Math.Sqrt(r0 / mau) : double.NaN;
         }
 
-        /// NFPA 204: af m², q kW/m², h sàn tới tâm cửa thoát khói (bảng Excel lấy tới nóc), zs sàn tới đáy lớp khói, ai diện tích cửa bù khí. X từ 1 trở lên ⇒ M, AvCan = NaN.
+        /// NFPA 204: af m², q kW/m², h sàn tới tâm cửa thoát khói (Hình 5.4.2(b); bảng Excel lấy tới nóc), zs sàn tới đáy lớp khói, ai diện tích cửa bù khí. X từ 1 trở lên ⇒ M, AvCan = NaN.
         public static NfpaKq Nfpa204(double af, double q, double h, double zs, double t0, double cdv, double cdi, double ai)
         {
             NfpaKq k = new NfpaKq();

@@ -44,7 +44,7 @@ namespace TKPCCC.TinhToan.ThongGio
     /// NFPA 204. Q, Qc kW; Mp kg/s; Av m². M, AvCan = NaN khi cửa bù khí quá nhỏ (X từ 1 trở lên).
     public class NfpaKq
     {
-        public double T0, Rho0, Q, D, Qc, Zs, H, Dk, L, Zv, Mp, T, DeltaT, Ava, X, M = double.NaN, AvCan = double.NaN, AvCo, Ai, V; // Dk: độ dày lớp khói d
+        public double T0, Rho0, Q, D, Qc, Zs, H, Dk, L, Zv, Mp, T, DeltaT, Ava, X, M = double.NaN, AvCan = double.NaN, AvCo, Ai, V; // Dk: độ dày lớp khói d, tới tâm cửa thoát; H: tới nóc
         public int N1 = 1, N2 = 1;
         public double Rong1, Cao1, Rong2, Dai2;           // một cửa bù khí (rộng × cao từ sàn), một cửa thoát khói trên mái (rộng × dài)
         public double HvNho, Hv, S, R;                    // tâm cửa thoát tới nóc; sàn tới tâm cửa thoát; khoảng cách tâm hai cửa; tường xa nhất tới tâm cửa

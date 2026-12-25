@@ -78,7 +78,7 @@ namespace TKPCCC.TinhToan.ThongGio
             if (T - k.Zs > 2.4 * c) b.Chu(NHA / 2, lop, "LỚP KHÓI", 0);
 
             b.KichThuoc(-4.4, 0, k.Zs, "zs", k.Zs, T); b.KichThuoc(-6.4, 0, T, "H", k.H, T);
-            b.KichThuoc(NHA + 3, tam, T, "hv", k.HvNho, T); b.KichThuoc(NHA + 5, k.Zs, T, "d", k.Dk, T);
+            b.KichThuoc(NHA + 3, tam, T, "hv", k.HvNho, T); b.KichThuoc(NHA + 5, k.Zs, tam, "d", k.Dk, T);
 
             // lớp khói: nét ngang xám dày, không tô đặc vì monochrome.ctb in mọi màu thành đen
             for (double v = k.Zs + 0.6 * c; v < T - 0.2 * c; v += 0.6 * c)
@@ -88,8 +88,8 @@ namespace TKPCCC.TinhToan.ThongGio
             }
             b.Ngang("NET", 0, -6.9, NHA + 0.8, false);
             b.Ngang("TRUC", k.Zs, -4.9, NHA + 5.5, true);
-            b.Ngang("TRUC", T, -6.9, NOC1 - 1, true); b.Ngang("TRUC", T, NOC2 + 1, NHA + 5.5, true);
-            b.Ngang("TRUC", tam, NOC2 + 4, NHA + 3.5, true);
+            b.Ngang("TRUC", T, -6.9, NOC1 - 1, true); b.Ngang("TRUC", T, NOC2 + 1, NHA + 3.5, true);
+            b.Ngang("TRUC", tam, NOC2 + 4, NHA + 5.5, true);
             b.MuiTen("KHI", -3.6, khi, 2.5, khi); b.MuiTen("KHOI", NOC1 - 0.3, tam, NOC1 - 3.3, tam); b.MuiTen("KHOI", NOC2 + 0.3, tam, NOC2 + 3.3, tam);
         }
 

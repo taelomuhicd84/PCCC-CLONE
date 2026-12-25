@@ -196,7 +196,7 @@ rộng cánh lớn ngoài khoảng từ nửa tới cả bề rộng cửa; tay 
 ## 15 — Thông gió tự nhiên (`15_THONG_GIO_TU_NHIEN/`, tri thức `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`, dữ liệu `03_DU_LIEU_TINH/thong_gio.json`)
 Viết tắt file: **H** = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` · **D** = `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` · **C2** = `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md`.
 Hàm mã ở `15_THONG_GIO_TU_NHIEN/cad/PhienThongGio.cs`: cách A `TinhApSuat`, cách B `TinhNfpa`; công thức ở `TinhThongGio.cs`. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
-Khoá `nf_*` (NFPA 204-2021) lấy theo bảng tính Excel người dùng giao, **CHƯA CÓ NGUYÊN VĂN**: đầu thuyết minh cách B và nút ? in câu này. Quy ước, chưa có nguồn: `k_hh`, `nf_cdi`.
+Khoá `nf_*` đã đối chiếu bản tiếng Việt NFPA 204-2021 người dùng giao; **N** = file PDF đó (không để trong repo), số sau dấu hai chấm là trang PDF. Quy ước, chưa có nguồn: `k_hh`.
 
 ### 15.1 Phép kiểm
 | Mã kiểm | Dòng | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON |
@@ -211,18 +211,21 @@ Khoá `nf_*` (NFPA 204-2021) lấy theo bảng tính Excel người dùng giao, 
 | T8 | A 21 | Lưu lượng bù khí | Q1tt ≥ Q1yc = 0,85·Q2yc·ρ1/ρ0 | KHÔNG ĐẠT | TCVN 5687:2024 G.7.1 (không gian thể tích lớn) | C2:127 | `bu_ty_le` |
 | T9 | A 22 | Lưu lượng thoát khói | Q2tt ≥ Q2yc | KHÔNG ĐẠT | TCVN 5687:2024 phụ lục H | H:178, 179 | — |
 | T10 | B 8 | Đáy lớp khói | zs ≥ 2 m | KHÔNG ĐẠT | QCVN 06 D.1.2, D.8 | D:21, 129 | `z_min` |
-| T11 | B 18 | Chênh nhiệt độ | ΔT ≥ 110 K | CẢNH BÁO | NFPA 204 A.10.1.1, A.4.4.3 | CHƯA CÓ | `nf_dt` |
-| T12 | B 22 | Cửa bù khí đủ lớn | x < 1 | KHÔNG ĐẠT "tăng cửa thoát khói cũng không đủ" | NFPA 204 D.7 | CHƯA CÓ | — |
-| T13 | B 24 | Diện tích cửa thoát khói | Σ min(rộng·dài, 2d²) ≥ Av cần | KHÔNG ĐẠT | NFPA 204 D.7, 5.4.1.1 | CHƯA CÓ | `nf_av_max` |
-| T14 | B 27 | Khoảng cách hai cửa thoát khói | S ≤ 4Hv; chỉ một cửa thì không xét | KHÔNG ĐẠT | NFPA 204 5.4.2 | CHƯA CÓ | `nf_s` |
-| T15 | B 28 | Từ tường xa nhất tới cửa thoát khói | r ≤ 2,8Hv | KHÔNG ĐẠT | NFPA 204 5.4.3 | CHƯA CÓ | `nf_r` |
+| T11 | B 18 | Chênh nhiệt độ | ΔT ≥ 110 K | CẢNH BÁO | NFPA 204 A.10.1.1, A.4.4.3 | N:58, 47 | `nf_dt` |
+| T12 | B 22 | Cửa bù khí đủ lớn | x < 1 | KHÔNG ĐẠT "tăng cửa thoát khói cũng không đủ" | NFPA 204 9.2.4.1, 9.2.5.3 | N:31, 33 | — |
+| T13 | B 24 | Diện tích cửa thoát khói | n·rộng·dài ≥ Av cần | KHÔNG ĐẠT | NFPA 204 9.2.5.1, 9.2.5.3 | N:32, 33 | — |
+| T14 | B 27 | Khoảng cách hai cửa thoát khói | S ≤ 4Hv; chỉ một cửa thì không xét | KHÔNG ĐẠT | NFPA 204 5.4.2 | N:21, 22 | `nf_s` |
+| T15 | B 28 | Từ tường xa nhất tới cửa thoát khói | r ≤ 2,8Hv | KHÔNG ĐẠT | NFPA 204 5.4.3 | N:21 | `nf_r` |
 | T16 | A 23 | Lưu lượng thoát khói khi đáy lớp khói ở Y (hành lang, sảnh: 2 m) | Q2k ≥ Q2yc | KHÔNG ĐẠT, nêu A2 cần; hoặc "cửa thoát phải cao hơn đáy khói", "cửa bù khí phải nằm dưới đáy khói", "phải tăng cửa bù khí hoặc khoảng cách H" | QCVN 06 D.8, D.14.5 a; TCVN 5687:2024 phụ lục H | D:129, 269; H:178, 179 | `z_min` |
+| T18 | B 5 | Nhiệt lượng đám cháy | Q ≤ Qmax = 12.000·zs^2,5 | KHÔNG ĐẠT "NFPA 204 không áp dụng" | NFPA 204 1.3.5 | N:11 | `nf_q_max` |
+| T19 | B 17 | Nhiệt độ lớp khói | T ≤ 600 °C | KHÔNG ĐẠT "NFPA 204 không áp dụng" | NFPA 204 1.3.4, A.1.3.4 | N:11, 45 | `nf_t_max` |
+| T20 | B 24 | Diện tích một cửa thoát khói | rộng·dài ≤ 2d²; khi đó 5.4.1.2 tự thoả | KHÔNG ĐẠT | NFPA 204 5.4.1.1, 5.4.1.2 | N:21 | `nf_av_max` |
 | T17 | A 18 | Đáy lớp khói Y (gõ số, phòng) | Y ≥ 2 m | KHÔNG ĐẠT | QCVN 06 D.1.2, D.8 | D:21, 129 | `z_min` |
 
 So bằng số chưa làm tròn. Không đạt mà hai số in ra trùng nhau thì in thêm số lẻ.
 
 ### 15.2 Lỗi chặn (`KqTg.Loi`: tờ tính vẫn đủ dòng, ô tính in "–", không vẽ bảng, không ghi thuyết minh)
-Ô không phải MỘT số (`SoVn.DocO`), ngoài miền, thiếu Rộng cánh cửa lớn nhất khi tính hành lang; chuỗi cửa không đọc được (`DocCua`); T1 ≤ T0; mép dưới cửa bù khí dưới sàn; Af > F; zs ≥ H; hv ≥ d.
+Ô không phải MỘT số (`SoVn.DocO`), ngoài miền, thiếu Rộng cánh cửa lớn nhất khi tính hành lang; chuỗi cửa không đọc được (`DocCua`); T1 ≤ T0; mép dưới cửa bù khí dưới sàn; Af > F; zs ≥ H; hv ≥ H − zs.
 Ô mặc định là số mẫu của Excel (danh sách `MAU`) KHÔNG chặn: ghi "số mẫu, sửa theo công trình", đếm ở dòng KẾT LUẬN, kể tên ở đầu thuyết minh.
 
 ### 15.3 Phép tính ↔ điều khoản
@@ -235,7 +238,7 @@ So bằng số chưa làm tròn. Không đạt mà hai số in ra trùng nhau th
 | A2 cần | A2 = m·A1k·√(ρ0/(Cd²·A1k²·2ρ0ρ1(ρ0 − ρ1)g(z2 − Y) − m²ρ1)) | suy từ ba dòng trên | — | `TinhThongGio.A2Can` | — |
 | T0, T1 mặc định | trạm Đồng Phú tháng 3; theo vật cháy | QCVN 02:2022/BXD Bảng A.5; TCVN 5687:2024 H.3 | trang PDF 131; H:102, 103, 104 | `TaoApSuat`, `Sua` | `t0`, `t1_soi`, `t1_ran`, `t1_long_khi` |
 | Lưu lượng khói yêu cầu | lõi 13 (Ks = 1); phòng có sprinkler nhân Ks = 1,2 vì hút tự nhiên | TCVN 5687:2024 H.1, H.2 | H:178, 179, 181 | `KhoiYeuCau` → `LuuLuongHk.Tinh` | `ks_tu_nhien` |
-| Cột khói, lớp khói, cửa mái | mục 4B của file tri thức; lực đẩy tính tới tâm cửa thoát (d − hv) | NFPA 204-2021 9.2.3, 9.2.4, D.7 | CHƯA CÓ | `TinhThongGio.Nfpa204` | `nf_*` |
+| Cột khói, lớp khói, cửa mái | mục 4B của file tri thức; d đo tới tâm cửa thoát | NFPA 204-2021 5.4.2, 9.2.3, 9.2.4, 9.2.5.3 | N:22, 30 tới 33 | `TinhThongGio.Nfpa204` | `nf_*` |
 
 ---
 

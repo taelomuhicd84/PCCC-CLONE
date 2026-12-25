@@ -54,6 +54,17 @@ public class Thu15_ThongGio
         b = TinhThongGio.Nfpa204(45, 3000, 11, 3, 313.6, 0.55, 0.55, 12);
         Gan5(k, "TG-B cửa bù nhỏ x", b.X, 1.2884); Gan5(k, "TG-B cửa bù nhỏ v", b.V, 6.2598);
         k.Dung("TG-B cửa bù nhỏ: M, Av cần không có số", double.IsNaN(b.M) && double.IsNaN(b.AvCan));
+        // NFPA 204-2021 phụ lục D, Bảng D.8 (trang PDF 125): Q (MW), H − d (m, từ chân đám cháy), d (m), rồi ΔT, mp, M, Av in trong bảng. q″ = 100 MW/46,8 m², T0 = 294 K, Cd = 0,61, Ai = 1,5·Av
+        double[][] d8 = { new double[] { 100, 2.5, 6.1, 557, 62.8, 1.07, 17.6 }, new double[] { 100, 5.5, 3.1, 253, 137.8, 1.11, 53.8 }, new double[] { 100, 6.8, 1.8, 205, 170.4, 1.12, 89.2 },
+            new double[] { 86.8, 2.5, 6.1, 531, 57.2, 1.08, 16.1 }, new double[] { 86.8, 5.5, 3.1, 241, 125.9, 1.12, 49.7 }, new double[] { 86.8, 6.8, 1.8, 195, 155.7, 1.13, 82.6 },
+            new double[] { 34.4, 2.5, 6.1, 383, 31.4, 1.09, 8.6 }, new double[] { 34.4, 5.5, 3.1, 174, 69, 1.13, 28.3 }, new double[] { 34.4, 6.8, 1.8, 141, 85.3, 1.14, 47.8 } };
+        const double Q2 = 100000 / 46.8;
+        foreach (double[] c in d8)
+        {
+            b = TinhThongGio.Nfpa204(c[0] * 1000 / Q2, Q2, c[1] + c[2], c[1], 294, 0.61, 0.61, 1.5 * c[6]);
+            k.Dung("TG-B khớp Bảng D.8 của NFPA 204: " + c[0] + " MW, đáy khói " + c[1] + " m", Bang(b.DeltaT, c[3], 0.01) && Bang(b.Mp, c[4], 0.01) && Math.Abs(b.M - c[5]) < 0.01 && Bang(b.AvCan, c[6], 0.01),
+                "ΔT " + ThuKiem.In(b.DeltaT) + ", mp " + ThuKiem.In(b.Mp) + ", M " + ThuKiem.In(b.M) + ", Av " + ThuKiem.In(b.AvCan));
+        }
     }
 
     static void HaiTramCa(ThuKiem k)
@@ -112,7 +123,8 @@ public class Thu15_ThongGio
             string ca = "TG-" + (c == A ? "A" : "B");
             k.CoMien(ca, PhienThongGio.Ts(c));
             KqTg q = PhienThongGio.Tinh(c);
-            k.Dung(ca + " số mẫu tính được, đạt", q.Loi.Count == 0 && q.KetLuan == MucDat.Dat && Kl(q).KetLuan && Kl(q).GiaTri == "ĐẠT", string.Join("; ", q.Loi.ToArray()) + Kl(q).Cau);
+            // số mẫu cách B là của bảng Excel: hai cửa mái 3 × 42 m, mỗi cửa quá 2d²
+            k.Chu(ca + " số mẫu tính được", string.Join("; ", q.Loi.ToArray()) + q.KetLuan + "|" + Kl(q).KetLuan + "|" + Kl(q).GiaTri + "|" + Kl(q).Cau, c == A ? "Dat|True|ĐẠT|Mọi điều kiện đều đạt" : "KhongDat|True|KHÔNG ĐẠT|Không đạt dòng 24");
             k.Dung(ca + " chỉ một trong hai kết quả", (q.A != null) == (c == A) && (q.B != null) == (c == B) && q.So != null && q.Hinh != null);
             List<string> tt = new List<string>();
             foreach (DongTg d in q.Dong) if (!d.Nhom && d.Tt.Length > 0) tt.Add(d.Tt);
@@ -131,7 +143,9 @@ public class Thu15_ThongGio
         k.Dung("TG-A hai cửa cùng khối lượng", Dong(a, "21").GhiChu.EndsWith("(3,37 kg/s)") && Dong(a, "22").GhiChu.EndsWith("(3,37 kg/s)"));
         k.Chu("TG-A đổi °C ra K như Excel", Dong(a, "2").GhiChu.Substring(0, 8) + Dong(a, "3").GhiChu.Substring(0, 9), "= 573 K;= 313,6 K");
         k.Chu("TG-B dòng 24", Dong(b, "24").Cau, "Đảm bảo Av có = 252 ≥ Av cần = 26,8 m²");
-        k.Chua("TG-B dòng 16 ghi nhánh công thức", Dong(b, "16").GhiChu, "L ≥ zs");
+        k.Chu("TG-B một cửa mái không quá 2d², d đo tới tâm cửa", Dong(b, "9").GiaTri + "|" + DongO(b, "TGB_CUA2").Cau, "7,40|KHÔNG ĐẠT: một cửa = 126 > 2d² = 109,52 m²"); // d = 11 − 0,6 − 3
+        k.Chu("TG-B giới hạn áp dụng của NFPA 204", Dong(b, "5").Cau + "|" + Dong(b, "17").Cau, "Đảm bảo Q = 135.000 ≤ Qmax = 187.061 kW|Đảm bảo T = 599 ≤ 600 °C"); // 12000·3^2,5
+        k.Dung("TG-B dòng 16 ghi nhánh công thức", Dong(b, "16").GhiChu.Contains("L ≥ zs") && Dong(b, "16").CanCu == "NFPA 204-2021 mục 9.2.3.7", Dong(b, "16").GhiChu + Dong(b, "16").CanCu);
         k.Dung("TG số mẫu đếm ở kết luận", Kl(a).GhiChu == "còn 6 ô số mẫu chưa sửa" && Kl(b).GhiChu == "còn 10 ô số mẫu chưa sửa", Kl(a).GhiChu + " / " + Kl(b).GhiChu);
         k.Chua("TG số mẫu ghi ở ô", DongO(a, "TGA_CUA1").GhiChu, "số mẫu, sửa theo công trình");
         k.Dung("TG ô có căn cứ không phải số mẫu", DongO(a, "TGA_T0").GhiChu.IndexOf("số mẫu") < 0 && DongO(a, "TGA_K").GhiChu.IndexOf("số mẫu") < 0 && DongO(b, "TGB_CDV").GhiChu.IndexOf("số mẫu") < 0);
@@ -426,20 +440,26 @@ public class Thu15_ThongGio
     {
         KqTg q = Moi(B, "TGB_CUA1", "3x4x4");                           // zs = 3: chỉ tính 3·4·3
         k.Dung("TG cửa bù khí chỉ tính phần dưới đáy lớp khói", q.B.Ai == 36 && q.B.Cao1 == 4 && Dong(q, "19").GhiChu.Contains("cao 3 m"), Dong(q, "19").GhiChu);
-        q = Moi(B, "TGB_CUA2", "2x10x20");                              // 200 > 2·8² = 128
-        k.Dung("TG mỗi cửa mái tối đa 2d²", q.B.AvCo == 256 && Dong(q, "24").GhiChu.Contains("2d² = 128 m²"), Dong(q, "24").GhiChu);
+        q = Moi(B, "TGB_CUA2", "2x10x20");                              // 200 > 2·7,4²
+        k.Dung("TG cửa mái quá 2d²: không đạt, có lời chỉ dẫn, Av có vẫn là diện tích thật", q.B.AvCo == 400 && DongO(q, "TGB_CUA2").Cau == "KHÔNG ĐẠT: một cửa = 200 > 2d² = 109,52 m²" && DongO(q, "TGB_CUA2").GhiChu.EndsWith("chia nhỏ cửa, tăng số cửa"), DongO(q, "TGB_CUA2").Cau + DongO(q, "TGB_CUA2").GhiChu);
+        q = Moi(B, "TGB_CUA2", "2x5,476x20", "TGB_CDI", "0,55");        // 5,476·20 = 109,52
+        k.Dung("TG cửa mái bằng đúng 2d² là đạt, cả tờ đạt", DongO(q, "TGB_CUA2").Muc == MucDat.Dat && q.KetLuan == MucDat.Dat, DongO(q, "TGB_CUA2").Cau + Kl(q).Cau);
+        q = Moi(B, "TGB_T0", "41,2");                                   // 41,2 + 0,5·18,776/(0,0056·3) = 600,02
+        k.Dung("TG khói trên 600 °C: NFPA 204 không áp dụng", Dong(q, "17").GiaTri + "|" + Dong(q, "17").Cau == "600,02|KHÔNG ĐẠT: T = 600,02 > 600 °C" && Dong(q, "17").GhiChu.StartsWith("NFPA 204 không áp dụng"), Dong(q, "17").GiaTri + "|" + Dong(q, "17").Cau + Dong(q, "17").GhiChu);
+        q = Moi(B, "TGB_ZS", "2,6");                                    // 12000·2,6^2,5 = 130802
+        k.Dung("TG đám cháy quá sức thoát khói: NFPA 204 không áp dụng", Dong(q, "5").Cau == "KHÔNG ĐẠT: Q = 135.000 > Qmax = 130.802 kW" && Dong(q, "5").GhiChu.StartsWith("NFPA 204 không áp dụng"), Dong(q, "5").Cau + Dong(q, "5").GhiChu);
         q = Moi(B, "TGB_CUA2", "1x3x3", "TGB_KC", "999", "TGB_R", "30");
         k.Dung("TG một cửa mái: không kiểm khoảng cách", Muc(q, "Khoảng cách hai cửa thoát khói") == "(không có)" && DongO(q, "TGB_KC").Cau == "");
         k.Chu("TG r quá 2,8Hv", DongO(q, "TGB_R").Cau, "KHÔNG ĐẠT: r = 30 > 2,8Hv = 29,12 m");
         k.Dung("TG thiếu cửa mái", Dong(q, "24").Cau == "KHÔNG ĐẠT: Av có = 9 < Av cần = 26,8 m²", Dong(q, "24").Cau);
         q = Moi(B, "TGB_CUA1", "1x4x3");                                // Ai = 12
         k.Dung("TG cửa bù khí quá nhỏ: M, Av cần in –", Dong(q, "22").GiaTri == "–" && Dong(q, "23").GiaTri == "–" && Dong(q, "22").Cau == "KHÔNG ĐẠT: cửa bù khí quá nhỏ" && Dong(q, "22").GhiChu == "tăng cửa thoát khói cũng không đủ" && Dong(q, "24").Cau == "" && Dong(q, "20").Muc == MucDat.KhongDat && q.KetLuan == MucDat.KhongDat, Dong(q, "22").Cau);
-        q = Moi(B, "TGB_AF", "5", "TGB_QM", "500");
-        k.Dung("TG ΔT dưới 110 K chỉ cảnh báo", Dong(q, "18").Muc == MucDat.CanhBao && q.KetLuan == MucDat.CanhBao && Dong(q, "16").GhiChu.StartsWith("L < zs"), Dong(q, "18").Cau);
+        q = Moi(B, "TGB_AF", "5", "TGB_QM", "500", "TGB_CUA2", "4x3x21");
+        k.Dung("TG ΔT dưới 110 K chỉ cảnh báo", Dong(q, "18").Muc == MucDat.CanhBao && q.KetLuan == MucDat.CanhBao && Dong(q, "16").GhiChu.StartsWith("L < zs") && Dong(q, "16").CanCu == "NFPA 204-2021 mục 9.2.3.6", Dong(q, "18").Cau + Dong(q, "16").CanCu);
         // cửa thoát thấp hơn nóc 1 m: lực đẩy chỉ trên 6 − 1 − 3 = 2 m
         q = Moi(B, "TGB_H", "6", "TGB_ZS", "3", "TGB_HV", "1", "TGB_AF", "9", "TGB_QM", "1.000", "TGB_CUA1", "3x3x2,5", "TGB_CUA2", "2x2x2,5", "TGB_KC", "10", "TGB_R", "10");
-        k.Chu("TG lực đẩy tính tới tâm cửa thoát, d vẫn tới nóc", Dong(q, "24").Cau + "|" + Dong(q, "9").GiaTri + "|" + Dong(q, "26").GiaTri, "KHÔNG ĐẠT: Av có = 10 < Av cần = 11,24 m²|3,00|5,00");
-        k.Dung("TG H của kết quả là tới nóc, công thức in d − hv", q.B.H == 6 && q.B.Dk == 3 && Dong(q, "21").CongThuc.Contains("(d − hv)") && Dong(q, "21").ThaySo.Contains("9,81·2·"), Dong(q, "21").ThaySo);
+        k.Chu("TG lực đẩy, d tính tới tâm cửa thoát", Dong(q, "24").Cau + "|" + Dong(q, "9").GiaTri + "|" + Dong(q, "26").GiaTri, "KHÔNG ĐẠT: Av có = 10 < Av cần = 11,24 m²|2,00|5,00");
+        k.Dung("TG H của kết quả là tới nóc, d tới tâm cửa", q.B.H == 6 && q.B.Dk == 2 && Dong(q, "9").ThaySo == "6 − 1 − 3" && Dong(q, "21").ThaySo.Contains("9,81·2·"), Dong(q, "9").ThaySo + "; " + Dong(q, "21").ThaySo);
         q = Moi(B, "TGB_CDI", "0,6", "TGB_CDV", "0,5");
         k.So("TG hệ số cửa thoát, cửa bù khí không lẫn nhau", q.B.AvCan, TinhThongGio.Nfpa204(45, 3000, 10.4, 3, 313.6, 0.5, 0.6, 30).AvCan, TOL);
         q = Moi(B, "TGB_CUA1", "2x3x2");
@@ -484,6 +504,7 @@ public class Thu15_ThongGio
             k.Dung("TG JSON một dòng, có số", PhienThongGio.KqJson(q).IndexOf('\n') < 0 && Math.Abs(DocJson.So(j["Q2"]) - q.A.Q2) < 1e-6 && DocJson.Chu(j["ket_luan"]) == q.KetLuan.ToString());
             q = Moi(B);
             h = File.ReadAllText(PhienThongGio.GhiThuyetMinh(q));
+            k.Dung("TG thuyết minh B: ghi chú việc phải kiểm riêng, căn cứ trỏ trang", h.Contains("rèm chặn khói") && h.Contains("trang PDF 31") && !h.Contains("CHƯA CÓ NGUYÊN VĂN"));
             k.Dung("TG thuyết minh B in câu NFPA ở đầu", h.IndexOf(PhienThongGio.LUU_Y_NFPA) > 0 && h.IndexOf(PhienThongGio.LUU_Y_NFPA) < h.IndexOf("id=\"so-lieu-vao\""));
         }
         finally { PhienThongGio.ThuMucKq = null; if (Directory.Exists(tam)) Directory.Delete(tam, true); }
@@ -495,7 +516,11 @@ public class Thu15_ThongGio
         string f = TimDuLieu.FileTriThuc(PhienThongGio.TRI_THUC);
         if (!k.Dung("TG-MD có " + PhienThongGio.TRI_THUC, f != null)) return;
         string md = File.ReadAllText(f, System.Text.Encoding.UTF8), html = MdHtml.DoiThan(md);
-        k.Chua("TG-MD in câu NFPA chưa đối chiếu", md, PhienThongGio.LUU_Y_NFPA);
+        k.Chua("TG-MD in câu phạm vi NFPA 204", md, PhienThongGio.LUU_Y_NFPA);
+        List<string> thieu = new List<string>();
+        foreach (KeyValuePair<string, object> p in DocJson.Obj(DocJson.Obj(DocJson.Doc(TimDuLieu.FileDuLieu(PhienThongGio.DU_LIEU)))["hang_so"]))
+            if (p.Key.StartsWith("nf_") && (!DocJson.Chu(DocJson.Obj(p.Value)["nguon"]).Contains("trang PDF ") || DocJson.Chu(DocJson.Obj(p.Value)["nguyen_van"]).Contains("CHƯA CÓ"))) thieu.Add(p.Key);
+        k.Dung("TG trị số NFPA 204 đều có số trang, nguyên văn", thieu.Count == 0, string.Join(", ", thieu.ToArray()));
         List<string> loi = new List<string>();
         for (int c = A; c <= B; c++)
             foreach (ThamSo t in PhienThongGio.Ts(c))
