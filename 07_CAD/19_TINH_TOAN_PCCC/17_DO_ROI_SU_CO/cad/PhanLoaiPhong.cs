@@ -25,6 +25,7 @@ namespace TKPCCC.TinhToan.DoRoi
             new Luat(LoaiPhong.KhoangTrong, DOC, "(ram|duong|loi) doc", "ramp", "doc (xe|ham|xuong|len)", "(?<=^ )doc(?= $)"),
             new Luat(LoaiPhong.KhoangTrong, "5.1.1 a", "(?<!(gieng|ho) )thang(?! (may|cuon|hang|nang|tai) )", "t bo", "ct ?[0-9]+"),
             new Luat(LoaiPhong.KhongCan, "", "wc", "ve sinh", "toilet", "gieng", "ky thuat dien nuoc", "hop ky thuat", "hop gen", "thong tang", "ban cong", "lo gia", "thang may") };
+        public const string CHUA_RO = "Chưa rõ"; // chữ ở cột Loại khi phòng còn chờ người dùng chọn
         const string DOC = "5.1.1 c"; // đường dốc: không biết có nằm trên đường thoát nạn không, nên chỉ cảnh báo
 
         static Luat Khop(string s)

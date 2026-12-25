@@ -17,6 +17,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public List<double[]> Bien = new List<double[]>();              // {x, y}, không lặp đỉnh đầu
         public List<List<double[]>> Lo = new List<List<double[]>>();
         public bool HanhLang;                                           // theo tên hoặc theo hình
+        public bool TenMay;                                             // tên "Buồng thang" do máy đặt theo hình, bản vẽ không ghi chữ nào
         public double RanhHo;                                           // m ranh không tựa vào tường, cửa, ô mở nào đọc được: tia đi qua chỗ đó như chỗ trống
 
         public double A() { return Math.Abs(DienTich(Bien)) - Lo.Sum(l => Math.Abs(DienTich(l))); }

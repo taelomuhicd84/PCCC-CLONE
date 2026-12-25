@@ -17,10 +17,10 @@ Trích dẫn ngắn: `[13456:n]` = `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022
    Block trên layer tắt hoặc đóng băng không đếm. Chỗ nào chưa tính được hoặc đọc chưa chắc thì báo ở "Lưu ý", và kết luận không thể là ĐẠT chừng nào còn chỗ đó. Câu chỉ để biết (bàn ghế không chắn sáng, đèn vẽ chồng) thì không kéo kết luận xuống.
 2. Lưới **đèn**: nhập thông số theo catalogue, ở **chế độ sự cố** (không phải lúc có điện). Cột "Mẫu đèn" có sẵn một số mẫu tra từ trang của hãng (nguồn, ngày xem hiện khi rê chuột): chọn mẫu thì điền Φ, β và thời gian sáng, ô hãng không công bố để trống; đèn khác mẫu thì gõ tay. Máy nhớ mẫu đã chọn cho lần quét sau. Thông số chọn MỘT trong ba cách:
    bảng cường độ theo góc (đúng nhất) · cường độ I0 và góc chùm β · quang thông Φ và góc chùm β. Có nhiều cách thì lấy theo thứ tự đó.
-3. Lưới **phòng**: soát cột Loại (máy chọn theo tên, hình dạng, khoảng cách tới lối ra) và bề rộng hành lang; sửa được từng phòng.
-4. **Đề xuất đèn**: plugin thêm đèn vào chỗ thiếu tới khi đạt, bỏ đèn thừa rồi dời đèn cho sáng đều. Phòng có lý do bỏ gộp hai loại chỗ ("thang máy, buồng thang", "ô hẹp, buồng đệm") thì máy không đặt đèn, vì có thể là giếng: chọn Loại phòng rồi đề xuất lại. Đèn đề xuất chưa nằm trên bản vẽ tới khi bấm vẽ; soát vị trí trước (dầm, miệng gió, cửa).
+3. Lưới **phòng**: soát cột Loại (máy chọn theo tên, hình dạng, khoảng cách tới lối ra) và bề rộng hành lang; sửa được từng phòng. Cột Loại ghi "Chưa rõ" thì phải chọn: máy chưa biết chỗ đó là giếng hay chỗ người đi.
+4. **Đề xuất đèn**: plugin thêm đèn vào chỗ thiếu tới khi đạt, bỏ đèn thừa rồi dời đèn cho sáng đều. Phòng chưa đủ đèn mà lý do bỏ gộp hai loại chỗ ("thang máy, buồng thang", "ô hẹp, buồng đệm") thì máy không đặt đèn, vì có thể là giếng: chọn Loại phòng (loại nào cũng được, kể cả "Khoảng trống") rồi đề xuất lại. Đèn đề xuất chưa nằm trên bản vẽ tới khi bấm vẽ; soát vị trí trước (dầm, miệng gió, cửa).
 5. **Vẽ** (`PCCC_TT_DOROI_VE`) · **Thuyết minh** (HTML, in ra PDF). Vẽ lại thì thay bản đồ, bảng cũ của đúng các mặt bằng đang quét; Enter giữ chỗ cũ, bấm điểm thì dời chú giải và bảng tới đó.
-   Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì phải quét lại trước khi vẽ: plugin từ chối vẽ để không xoá đèn đã sửa. Lệnh nào dừng giữa chừng thì lý do hiện màu đỏ ở đầu trang.
+   Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì phải quét lại trước khi vẽ: plugin từ chối vẽ để không xoá đèn đã sửa. Thuyết minh cũng vậy, kể cả khi đèn đã vẽ bị xoá bớt. Lệnh nào dừng giữa chừng thì lý do hiện màu đỏ ở đầu trang, tới khi sửa số hoặc bấm đề xuất.
 Quét lại cùng bản vẽ: thông số đèn, tham số, loại phòng và bề rộng sửa tay giữ nguyên; đèn đề xuất cũ bị bỏ vì đèn đã vẽ nay đếm theo bản vẽ. Bản vẽ khác thì bắt đầu lại, có báo ở "Lưu ý".
 
 ## 3. Số liệu vào
@@ -52,7 +52,8 @@ Mô hình vật lý, không phải trị số tiêu chuẩn. Đèn coi như chi�
 
 ### Bước 2 — Độ rọi tại một điểm trên sàn
 `E = Σ I(θ)·cos θ·MF / D²`, `D² = H² + d²`, `cos θ = H / D` (lux; d là khoảng cách ngang từ chân đèn tới điểm, m).
-Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ (cửa coi như đóng); bậc thang, tam cấp là sàn, ánh sáng đi qua, còn vách giữa hai vế thang vẫn chắn. Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
+Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ (cửa coi như đóng); bậc thang, tam cấp là sàn, ánh sáng đi qua, còn vách giữa hai vế thang vẫn chắn.
+Tường không tô hatch đứng sát bậc thang vẫn là tường: khối ở ngay ngoài đầu vế, khối kề bậc chỉ được coi là bậc khi dày bằng bậc (lệch không quá 2 cm) và không ngăn hai phòng; có khối như vậy thì "Lưu ý" ghi số khối và toạ độ, khối nào là tường thì tô hatch rồi quét lại. Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
 
 ### Bước 3 — Các điểm phải xét
 - **Đường thoát nạn** `[C3]`: dựng tim đường từ hình phòng, chấm điểm dọc tim; dải giữa rộng W/2, chấm cả hai mép dải. Hai đầu đường có thêm điểm sát tường để bắt chỗ tối nhất; các điểm thêm này không vào số trung bình.
@@ -60,6 +61,7 @@ Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ 
 - **Đường thoát nạn rộng hơn 2 m** `[C14]`: chọn ở ô `DR_RONG_HON`, kết quả in rõ đã dùng cách nào.
   Chia dải (mặc định, chặt hơn): chia bề rộng thành các dải bằng nhau không quá 2 m, mỗi dải là một đường riêng có tim và dải giữa của nó; số in ra là của dải thấp nhất, không gộp trung bình các dải.
   Như khoảng trống: xét theo dòng dưới, chỉ đòi 0,5 lux. Đường có nhánh rộng không quá 2 m thì luôn chia dải, vì nhánh đó bắt buộc theo 5.1.2.
+  Bề rộng gõ tay khác số đo: số dải theo số gõ, các dải nằm trong phần đo được; ghi chú in cả hai số.
 - **Khoảng trống** `[C4]`: mọi điểm lưới cách ranh phòng từ 0,5 m, cộng các điểm trên đường viền lõi (cách ranh đúng 0,5 m, kể cả góc) để bắt chỗ tối nhất; trung bình chỉ lấy điểm lưới.
   Không điểm nào nằm trong thân cột, tường.
 - **Chỗ đặt phương tiện PCCC** `[C7]`: điểm sàn ngay dưới từng phương tiện, khi phòng không phải đường thoát nạn hay khoảng trống.
@@ -69,6 +71,7 @@ Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ 
 
 ### Bước 5 — Đề xuất đèn
 Mỗi lần thêm một đèn vào chỗ được phép bù được nhiều phần thiếu nhất, tới khi đạt cả ba yêu cầu (trung bình, nhỏ nhất, tỉ số); sau đó bớt dần từng đèn, dời các đèn còn lại, chừng nào vẫn đạt. Sau đó giữ số đèn, dời từng đèn tới chỗ làm các điểm tối sáng hơn, để đèn không dồn vào góc hay sát đèn khác; dời đều rồi thì thử bớt đèn lần nữa.
+Phòng rất lớn (gara vài nghìn m²) thì phần bớt, dời đèn dừng khi hết 1.000.000 lượt thử chỗ đặt (quy ước), giữ bộ đèn đã đạt và ghi ở "Lưu ý": số đèn có thể bớt thêm được.
 Phòng phải thêm đèn thì đèn đề xuất nhắm dư 10 % trên mức tối thiểu của từng điểm (quy ước), vì chỗ khuất hẹp giữa các điểm tính có thể tối hơn số in ra một chút.
 Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc quá 200 đèn một phòng, và nói rõ còn thiếu gì. Mỗi phòng chỉ dựa vào đèn đã có trên bản vẽ nên thứ tự phòng không ảnh hưởng.
 
@@ -127,6 +130,8 @@ Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc 
 - Đèn, biển vẽ chồng nhau (cách dưới 5 cm, cùng loại) chỉ đếm một, có báo.
 - Công trình đang thi công (QCVN 10 mục 2.2.3) có mức riêng, không nằm trong phép tính này.
 - Hành lang cong không dựng được tim: tính như khoảng trống, có báo. Buồng thang tính như sàn phẳng.
+- Vùng tự vẽ có vế thang mà không ghi tên: máy chỉ đặt tên "Buồng thang" khi có từ 8 bậc, không có hình hành lang, và bậc choán từ nửa vùng hoặc vùng gọn không quá 25 m² (quy ước). Còn lại giữ tên cũ và nhắc: ghi chữ BUỒNG THANG hay HÀNH LANG vào trong vùng rồi quét lại.
+- Vách mỏng, khúc tường ngắn dưới khoảng 0,8 m vẽ đè lên nét bậc có khi không đọc được thành tường: tô hatch thì chắc chắn chắn sáng.
 - Đèn lắp nghiêng, đèn chiếu lệch, đèn pha hai mắt: mô hình không đúng, dùng phần mềm của hãng. Mẫu hai đầu có trong danh sách thì tự cảnh báo; gõ tay thông số cho đèn như vậy thì máy không biết.
 - Biển tầm thấp, độ chói biển, sơ đồ thoát nạn không nằm trong phép tính này. Ánh sáng của biển exit không được cộng, trừ khi thêm nó thành một dòng đèn có thông số.
 - Hệ số duy trì 0,8, bước điểm 0,25 m, cao lắp 2,5 m là quy ước của plugin.

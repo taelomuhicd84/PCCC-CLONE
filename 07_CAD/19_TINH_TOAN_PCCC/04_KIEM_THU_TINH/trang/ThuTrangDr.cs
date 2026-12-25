@@ -20,6 +20,8 @@ namespace TKPCCC
             if (LuuTenKhac) { PhienDoRoi.BanVe = d.Name; return true; }
             return !PhienDoRoi.KhacBanVe(d.Name);
         }
+        public static int DrDoi;                                        // bản thật: đếm trên bản vẽ (VeDr.cs)
+        public static int TT_DrDenDoi(Autodesk.AutoCAD.ApplicationServices.Document d, bool caXoa) { return caXoa ? DrDoi : 0; }
     }
 }
 public static partial class ThuTrangTl
@@ -146,6 +148,19 @@ public static partial class ThuTrangTl
         NutAq(dr, "Vẽ kết quả").PerformClick(); Bom(); Hop(); doc.Xong(false); Bom(); Kt("  lan sau ve xong: het cau do", !tt.Text.Contains("Lệnh vừa rồi"), tt.Text);
         GoDr(gD, 0, 1, KENTOM); QuetDr("nha_khac.dwg"); Kt("DR ban ve khac: nho ca ten mau den, pin theo mau", O(gD, 0, 1).StartsWith("'" + KENTOM) && Ts17("DR_PIN").Length > 0, O(gD, 0, 1) + Ts17("DR_PIN"));
         GoDr(gD, 0, 1, new LoaiDen().Ten); QuetDr("nha_nua.dwg"); Kt("  ve lai den tu nhap so: khong nho mau cu", !O(gD, 0, 1).StartsWith("'" + KENTOM) && Ts17("DR_PIN") == "", O(gD, 0, 1) + Ts17("DR_PIN")); GoDr(gD, 0, 1, PHILIPS); QuetDr("dr.dwg");
+
+        // ----- 12. phòng máy chưa rõ là giếng hay thang; câu đỏ của lệnh dừng; đèn đã vẽ bị sửa -----
+        PhongDr gh = PhongThu(new MatBangMp { Ten = "T1" }, "Thang máy, buồng thang", false, 0, 0, 2.2, 2, null); gh.LyDoBo = "thang máy, buồng thang"; PhienDoRoi.DatQuet("dr.dwg", new List<PhongDr> { gh }, null); dr.MoLai(); Bom();
+        Kt("DR phong ly do ghep: cot Loai hien Chua ro", O(gP, 0, 1).StartsWith("'Chưa rõ'"), O(gP, 0, 1));
+        NutAq(dr, "Đề xuất thêm đèn").PerformClick(); Bom(); Hop(); Kt("  chua chon loai: khong de xuat den", gh.DeXuat.Count == 0, gh.DeXuat.Count.ToString());
+        GoDr(gP, 0, 1, "Khoảng trống"); NutAq(dr, "Đề xuất thêm đèn").PerformClick(); Bom(); Hop(); Kt("  chon Khoang trong roi De xuat: co den", gh.LoaiTay == LoaiPhong.KhoangTrong && gh.DeXuat.Count > 0, gh.LoaiTay + " " + gh.DeXuat.Count);
+        Action dung = delegate { Lenh.TT_DrTin = "Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: thử."; dr.MoLai(); Bom(); };
+        dung(); GoDr(gD, 0, 2, "175"); Kt("DR lenh dung giua chung roi sua o: het cau do", !tt.Text.Contains("Lệnh vừa rồi"), tt.Text);
+        dung(); GoDr(gP, 0, 1, "Đường thoát nạn"); Kt("  roi sua loai phong: het cau do", !tt.Text.Contains("Lệnh vừa rồi"), tt.Text);
+        dung(); NutAq(dr, "Đề xuất thêm đèn").PerformClick(); Bom(); Hop(); Kt("  roi bam De xuat: het cau do", !tt.Text.Contains("Lệnh vừa rồi"), tt.Text); Lenh.TT_DrTin = "";
+        string cu = PhienDoRoi.ThuMucKq; PhienDoRoi.ThuMucKq = "|"; Lenh.DrDoi = 1; // tên thư mục sai: chặn hỏng thì ra lỗi, không ghi, không mở trình duyệt
+        NutAq(dr, "Thuyết minh").PerformClick(); Bom(); h = Hop(); Kt("DR thuyet minh khi den da ve bi doi, xoa: chan, bao quet lai", h.Contains("bấm Quét bản vẽ"), h); Lenh.DrDoi = 0; PhienDoRoi.ThuMucKq = cu; GoDr(gD, 0, 2, "180"); QuetDr("dr.dwg");
+
         doc.Name = "khac.dwg"; dr.MoLai(); Bom(); n = gui.Count; Kt("DR sang ban ve khac: bao o dau", tt.Text.StartsWith("SỐ LIỆU CỦA BẢN VẼ KHÁC"), tt.Text);
         foreach (string s in new string[] { "Vẽ kết quả", "Thuyết minh", "Đề xuất thêm đèn" }) { NutAq(dr, s).PerformClick(); Bom(); h = Hop(); Kt("  " + s + " bi chan", h.Contains("bản vẽ khác") && gui.Count == n, h); }
         doc.Name = "dr.dwg"; cs.Close(); Bom();

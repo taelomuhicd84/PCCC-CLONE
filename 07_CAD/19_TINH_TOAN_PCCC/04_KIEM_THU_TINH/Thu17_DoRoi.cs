@@ -516,8 +516,17 @@ public class Thu17_DoRoi
             k.Dung("DR-S lý do \"" + c[1] + "\": không đề xuất đèn, bảo chọn loại phòng", gop.DeXuat.Count == 0 && Muc(PhienDoRoi.Tinh(), "đề xuất đèn") == "CanhBao" && LuuY().Contains("Chọn Loại phòng"), gop.DeXuat.Count + " " + LuuY());
             gop.LoaiTay = LoaiPhong.KhoangTrong; PhienDoRoi.DeXuat(); k.Dung("  người dùng chọn loại rồi: đề xuất như thường", gop.DeXuat.Count > 0 && !LuuY().Contains("Chọn Loại phòng"), gop.DeXuat.Count + " " + LuuY());
         }
+        // Phòng lý do ghép đã đủ đèn trên bản vẽ: bấm đề xuất không đổi kết luận
+        PhongDr gd = P("Thang máy, buồng thang", Hcn(0, 0, 2.2, 2)); gd.LyDoBo = "thang máy, buồng thang"; gd.Den.Add(T(1.1, 1)); Moi(gd); MucDat truoc = PhienDoRoi.Tinh().Phong[0].Muc; PhienDoRoi.DeXuat(); q = PhienDoRoi.Tinh();
+        k.Dung("DR-S lý do ghép mà đã đủ đèn: đề xuất xong vẫn ĐẠT", truoc == MucDat.Dat && q.Phong[0].Muc == MucDat.Dat && LuuY().Contains("Đèn đang có đã đủ"), truoc + " " + q.Phong[0].Muc + " " + LuuY());
+        // Gara 100 × 60 m: bớt, dời đèn có trần số lượt; đếm tia chứ không đo giờ
+        PhongDr ga = P("GARA", Hcn(0, 0, 100, 60), 30); long tia = 0; TKPCCC.TinhToan.MoPhong.LuoiDiem lg = new TKPCCC.TinhToan.MoPhong.LuoiDiem(new TKPCCC.TinhToan.MoPhong.PhongMp { Bien = ga.Bien }, 0.25);
+        ga.Luoi.Clear(); for (int i = 0; i < lg.Trong.Length; i++) if (lg.Trong[i]) ga.Luoi.Add(new double[] { lg.X(i), lg.Y(i), lg.Cach[i] }); // lưới như lệnh quét
+        ga.Thay = (ax, ay, bx, by) => { if (++tia > 12000000) throw new Exception("quá 12 triệu tia"); return (ax - bx) * (ax - bx) + (ay - by) * (ay - by) < 225; };
+        Moi(ga); PhienDoRoi.Den[0].Phi = "310"; PhienDoRoi.Den[0].Beta = "90"; PhienDoRoi.Den[0].Cao = "3"; string vo = ""; try { PhienDoRoi.DeXuat(); } catch (Exception ex) { vo = ex.Message; }
+        k.Dung("DR-S gara 6.000 m²: đề xuất dừng trong trần số lượt, đủ đèn, có nhắc dừng sớm", vo == "" && ga.DeXuat.Count > 0 && ga.DeXuatLoi == "" && LuuY().Contains("máy dừng sớm, số đèn có thể bớt thêm được: GARA"), vo + " " + tia + " tia, " + ga.DeXuat.Count + " đèn, " + ga.DeXuatLoi + " " + LuuY());
         PhongDr rg = P("HÀNH LANG", Hcn(0, 0, 20, 3)); Moi(rg); rg.RongTay = "6"; q = PhienDoRoi.Tinh();
-        k.Dung("DR-S gõ rộng hơn số đo: in bề rộng dải thật đem tính", q.So.Kiem.Exists(p => p.Ten.Contains("dải giữa rộng 0,5 m của mỗi dải")) && q.So.Kiem.Exists(p => p.GhiChu.Contains("3 dải rộng 1 m")), string.Join(" | ", q.So.Kiem.Select(p => p.Ten + " " + p.GhiChu).ToArray()));
+        k.Dung("DR-S gõ rộng hơn số đo: in bề rộng dải thật đem tính", q.So.Kiem.Exists(p => p.Ten.Contains("dải giữa rộng 0,5 m của mỗi dải")) && q.So.Kiem.Exists(p => p.GhiChu.Contains("Bề rộng gõ tay 6 m, số đo trên bản vẽ 3 m") && p.GhiChu.Contains("3 dải rộng 1 m")), string.Join(" | ", q.So.Kiem.Select(p => p.Ten + " " + p.GhiChu).ToArray()));
     }
     /// Tia không cắt ranh.
     static bool ThayDr(List<double[]> v, double ax, double ay, double bx, double by)

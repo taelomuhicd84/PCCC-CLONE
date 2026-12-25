@@ -39,6 +39,8 @@ namespace TKPCCC.TinhToan.DoRoi
         public List<int> Chon = new List<int>(); // chỉ số trong danh sách vị trí được phép, tăng dần
         public bool Dat;
         public string LyDo = "";                 // khác rỗng khi không đạt được
+        public int Luot;                         // số lượt đã thử một chỗ đặt đèn khi bớt, dời đèn
+        public bool DungSom;                     // hết LUOT_MAX trước khi bớt, dời xong: giữ bộ đèn đã đạt
     }
 
     /// Bài toán của một phòng.
@@ -79,7 +81,7 @@ namespace TKPCCC.TinhToan.DoRoi
 
     public static class DeXuatDen
     {
-        const int DIEM_MAX = 500, VI_TRI_MAX = 200; // cỡ bảng tính trước khi chọn; xét đạt hay không luôn trên mọi điểm
+        const int DIEM_MAX = 500, VI_TRI_MAX = 200, LUOT_MAX = 1000000; // cỡ bảng tính trước khi chọn; xét đạt hay không luôn trên mọi điểm
 
         /// e0: độ rọi do đèn đang có, theo thứ tự b.Diem. viTri: chỗ được phép đặt đèn {x, y}. eCua(i, x, y): độ rọi đèn đặt ở viTri[i] gây ra tại (x, y), bị chắn thì 0. soMax: số đèn thêm tối đa.
         public static KqDeXuat Tim(BaiDen b, double[] e0, List<double[]> viTri, Func<int, double, double, double> eCua, int soMax)
@@ -87,8 +89,9 @@ namespace TKPCCC.TinhToan.DoRoi
             KqDeXuat kq = new KqDeXuat(); double[] e = (double[])e0.Clone(); int n = e.Length;
             List<int> vt = Thua(viTri, VI_TRI_MAX), xet = Thua(b.Diem.Select(d => new double[] { d.X, d.Y }).ToList(), DIEM_MAX);
             Dictionary<int, double[]> bang = new Dictionary<int, double[]>(); // vị trí -> độ rọi tại các điểm trong xet
-            Dictionary<int, double[]> du = new Dictionary<int, double[]>();   // vị trí đã chọn -> độ rọi tại mọi điểm
+            Dictionary<int, double[]> du = new Dictionary<int, double[]>();   // vị trí đã thử đặt -> độ rọi tại mọi điểm
             foreach (int v in vt) bang[v] = xet.Select(i => eCua(v, b.Diem[i].X, b.Diem[i].Y)).ToArray();
+            Func<int, double[]> ca = v => { double[] t; if (!du.TryGetValue(v, out t)) du[v] = t = b.Diem.Select(d => eCua(v, d.X, d.Y)).ToArray(); return t; }; // mỗi chỗ chỉ dò tia một lần
             KqXet k = b.Xet(e); int lan = 0;
             while (!k.Dat || b.PhaiCoDen && kq.Chon.Count == 0)
             {
@@ -107,7 +110,7 @@ namespace TKPCCC.TinhToan.DoRoi
                     if (++lan > 4 || !ThemDiem(b, k, e, eCua, vt, xet, bang)) { kq.LyDo = "còn " + ConThieu(b, k, e) + " mà không chỗ đặt đèn nào được phép chiếu thêm tới"; break; }
                     continue;
                 }
-                double[] g = du[chon] = b.Diem.Select(d => eCua(chon, d.X, d.Y)).ToArray();
+                double[] g = ca(chon);
                 for (int i = 0; i < n; i++) e[i] += g[i];
                 kq.Chon.Add(chon); k = b.Xet(e);
             }
@@ -120,7 +123,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 if (b.PhaiCoDen && kq.Chon.Count == 1) break;
                 foreach (int v in kq.Chon.OrderBy(v => Math.Round(du[v].Sum(), 6)).ThenBy(v => viTri[v][0]).ThenBy(v => viTri[v][1]).ToList())
                 {
-                    double[] t = Cong(e0, kq.Chon.Where(x => x != v), du);
+                    double[] t = Cong(e0, kq.Chon.Where(x => x != v), ca);
                     if (!b.Xet(t).Dat) continue;
                     kq.Chon.Remove(v); bo = true; break;
                 }
@@ -130,22 +133,22 @@ namespace TKPCCC.TinhToan.DoRoi
             for (bool deu = false; kq.Dat; )
             {
                 List<int> it = null; // thử bỏ từng đèn trong mấy đèn góp ít nhất: mỗi cách bỏ cho một bộ xuất phát khác
-                for (int bo1 = 0; bo1 < BO_MAX && bo1 < kq.Chon.Count && kq.Chon.Count > 1 && it == null; bo1++) it = Bot(b, e0, kq.Chon, bo1, viTri, eCua, vt, xet, bang);
-                if (it == null && deu) break;
-                kq.Chon = it ?? Trai(b, e0, kq.Chon, eCua, vt, xet, bang); deu = it == null;
+                for (int bo1 = 0; bo1 < BO_MAX && bo1 < kq.Chon.Count && kq.Chon.Count > 1 && it == null; bo1++) it = Bot(b, e0, kq, bo1, viTri, eCua, ca, vt, xet, bang);
+                if (it == null && (deu || kq.DungSom)) break;
+                kq.Chon = it ?? Trai(b, e0, kq, ca, vt, xet, bang); deu = it == null;
             }
             kq.Chon.Sort();
             return kq;
         }
 
         /// Giữ số đèn, dời từng đèn tới chỗ làm các điểm tối sáng hơn. Không có bước này thì trong mọi chỗ cùng đạt, đèn rơi vào chỗ đứng đầu theo toạ độ: góc phòng, sát đèn đã có.
-        static List<int> Trai(BaiDen b, double[] e0, List<int> cu, Func<int, double, double, double> eCua, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
+        static List<int> Trai(BaiDen b, double[] e0, KqDeXuat kq, Func<int, double[]> ca, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
         {
-            List<int> ds = cu.ToList(); bool doi = true;
+            List<int> ds = kq.Chon.ToList(); bool doi = true;
             for (int vong = 0; vong < VONG_MAX && doi; vong++)
             {
                 doi = false;
-                for (int i = 0; i < ds.Count; i++)
+                for (int i = 0; i < ds.Count && !Het(kq, vt.Count); i++)
                 {
                     double[] nen = Nen(e0, xet, bang, ds, i); double nay = Kem(b, xet, nen, bang[ds[i]]);
                     foreach (int v in vt)
@@ -156,10 +159,11 @@ namespace TKPCCC.TinhToan.DoRoi
                     }
                 }
             }
-            double[] e = (double[])e0.Clone();
-            foreach (int v in ds) for (int i = 0; i < e.Length; i++) e[i] += eCua(v, b.Diem[i].X, b.Diem[i].Y);
-            return b.Xet(e).Dat ? ds : cu;       // xet chỉ là các điểm lấy thưa
+            return b.Xet(Cong(e0, ds, ca)).Dat ? ds : kq.Chon; // xet chỉ là các điểm lấy thưa
         }
+
+        /// Ghi thêm n lượt thử; true = hết trần, phải dừng.
+        static bool Het(KqDeXuat kq, int n) { if (kq.Luot + n > LUOT_MAX) kq.DungSom = true; else kq.Luot += n; return kq.DungSom; }
 
         /// Độ rọi ở các điểm xet do đèn có sẵn và mọi đèn của ds, trừ đèn thứ tru.
         static double[] Nen(double[] e0, List<int> xet, Dictionary<int, double[]> bang, List<int> ds, int tru)
@@ -193,9 +197,9 @@ namespace TKPCCC.TinhToan.DoRoi
         const int VONG_MAX = 15, BO_MAX = 5;     // số lượt dời tối đa cho mỗi lần bớt một đèn; số cách chọn đèn để bỏ
 
         /// Bộ ít hơn một đèn (bỏ đèn góp ít thứ boThu, đếm từ 0) mà vẫn đạt; không tìm được ⇒ null.
-        static List<int> Bot(BaiDen b, double[] e0, List<int> cu, int boThu, List<double[]> viTri, Func<int, double, double, double> eCua, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
+        static List<int> Bot(BaiDen b, double[] e0, KqDeXuat kq, int boThu, List<double[]> viTri, Func<int, double, double, double> eCua, Func<int, double[]> ca, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
         {
-            List<int> ds = cu.OrderBy(v => Math.Round(bang[v].Sum(), 6)).ThenBy(v => viTri[v][0]).ThenBy(v => viTri[v][1]).ToList();
+            List<int> ds = kq.Chon.OrderBy(v => Math.Round(bang[v].Sum(), 6)).ThenBy(v => viTri[v][0]).ThenBy(v => viTri[v][1]).ToList();
             ds.RemoveAt(boThu);
             double con = double.MaxValue;
             for (int vong = 0; vong < VONG_MAX; vong++)
@@ -203,6 +207,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 double truoc = con;
                 for (int i = 0; i < ds.Count; i++)
                 {
+                    if (Het(kq, vt.Count)) return null;
                     double[] nen = Nen(e0, xet, bang, ds, i);
                     con = Thieu(b, xet, nen, bang[ds[i]], double.MaxValue);
                     foreach (int v in vt)
@@ -214,8 +219,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 }
                 if (con <= 1e-9)
                 {
-                    double[] e = (double[])e0.Clone();
-                    foreach (int v in ds) for (int i = 0; i < e.Length; i++) e[i] += eCua(v, b.Diem[i].X, b.Diem[i].Y);
+                    double[] e = Cong(e0, ds, ca);
                     KqXet k = b.Xet(e);
                     if (k.Dat) return ds;
                     if (!ThemDiem(b, k, e, eCua, vt, xet, bang)) return null;
@@ -241,10 +245,10 @@ namespace TKPCCC.TinhToan.DoRoi
             return thieu;
         }
 
-        static double[] Cong(double[] e0, IEnumerable<int> ds, Dictionary<int, double[]> du)
+        static double[] Cong(double[] e0, IEnumerable<int> ds, Func<int, double[]> ca)
         {
             double[] t = (double[])e0.Clone();
-            foreach (int v in ds) for (int i = 0; i < t.Length; i++) t[i] += du[v][i];
+            foreach (int v in ds) { double[] g = ca(v); for (int i = 0; i < t.Length; i++) t[i] += g[i]; }
             return t;
         }
 

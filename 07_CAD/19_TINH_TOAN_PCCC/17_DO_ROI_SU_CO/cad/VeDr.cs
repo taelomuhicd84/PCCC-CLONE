@@ -18,6 +18,8 @@ namespace TKPCCC
     {
         const string TT_DR_BANG = "doroi", TT_DR_DEN = "doroiden", TT_DR_XY = "doroixy"; // khoá XData: bảng theo tên tầng, kèm doroi0, doroi1... = dấu các bản đồ bảng nói tới; đèn theo lần quét, nên đèn đã vẽ mà quét lại thì thành đèn của bản vẽ, không bị xoá
 
+        static string ttDrLanVe = ""; static int ttDrSoVe; // lần quét và số đèn đề xuất của lần vẽ gần nhất
+
         [CommandMethod("PCCC_TT_DOROI_VE")]
         public void TT_LenhDoRoiVe() { Chay(TT_Boc(TT_DrVe, s => TT_DrTin = s)); }
 
@@ -29,7 +31,7 @@ namespace TKPCCC
             if (!TT_DrCungBanVe(doc)) throw new System.Exception("số liệu độ rọi quét từ bản vẽ khác (" + PhienDoRoi.BanVe + "): quét lại bằng PCCC_TT_DOROI.");
             KqDoRoi kq = PhienDoRoi.Tinh();
             if (kq.So == null) { TT_DrInThieu(ed, kq); return; }
-            int doi = TT_DrDenDoi(db);
+            int doi = TT_DrDenDoi(doc, false);
             if (doi > 0) throw new System.Exception(doi + " đèn đề xuất đã vẽ nay được dời hoặc chép thêm: quét lại bằng PCCC_TT_DOROI để tính theo vị trí thật rồi hãy vẽ. Chưa vẽ gì.");
             List<BanDoMp> bd = BanDoDr.Tao(kq);
             KiemDonVi(doc);
@@ -66,16 +68,17 @@ namespace TKPCCC
                 soBang = TT_VeCacBang(db, tr, kq.So.Bang, goc, CHU / m, "PCCC_TT_BANG", dau);
                 tr.Commit();
             }
+            ttDrLanVe = PhienDoRoi.DauBanVe; ttDrSoVe = den.Count;
             if (den.Count > 0) ed.WriteMessage("\n[TKPCCC] Đã đặt " + den.Count + " đèn đề xuất: soát, dời cho hợp lý rồi quét lại bằng PCCC_TT_DOROI để tính theo vị trí thật.");
             if (mat) ed.WriteMessage("\n[TKPCCC] Bảng cũ có cả mặt bằng ngoài lần quét này, đã thay bằng bảng mới: cần bảng chung thì quét một lượt đủ các mặt bằng rồi vẽ lại.");
             if (xoaDen > 0) ed.WriteMessage("\n[TKPCCC] Đã thay " + xoaDen + " đèn đề xuất của lần vẽ trước.");
             TT_In(ed, "DOROI_VE", "ban_do=" + bd.Count + " doi_tuong=" + soVe + " den=" + den.Count + " xoa_den=" + xoaDen + " bang=" + soBang);
         }
 
-        /// Số đèn đề xuất của lần quét này không còn ở chỗ đã đặt: người dùng đã dời hoặc chép (bản chép mang theo dấu). Vẽ lại sẽ xoá mất chúng.
-        static int TT_DrDenDoi(Database db)
+        /// Số đèn đề xuất của lần quét này không còn ở chỗ đã đặt: người dùng đã dời hoặc chép (bản chép mang theo dấu). Vẽ lại sẽ xoá mất chúng. caXoa: kể cả đèn đã xoá hay chép chồng, thuyết minh không được ghi như còn đủ.
+        public static int TT_DrDenDoi(Document doc, bool caXoa)
         {
-            int n = 0; double sai = 0.002 / HeSoMet(db);
+            Database db = doc.Database; int n = 0, co = 0; double sai = 0.002 / HeSoMet(db);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
@@ -83,12 +86,13 @@ namespace TKPCCC
                     BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br == null) continue;
                     Dictionary<string, string> x = TT_DocXData(br); string k, xy;
                     if (!x.TryGetValue(TT_DR_DEN, out k) || k != PhienDoRoi.DauBanVe || !x.TryGetValue(TT_DR_XY, out xy)) continue;
+                    co++;
                     double[] c = xy.Split(';').Select(s => double.Parse(s, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                     if (Math.Abs(br.Position.X - c[0]) > sai || Math.Abs(br.Position.Y - c[1]) > sai) n++;
                 }
                 tr.Commit();
             }
-            return n;
+            return n > 0 || !caXoa || ttDrLanVe != PhienDoRoi.DauBanVe ? n : Math.Abs(co - ttDrSoVe);
         }
 
         /// Xoá mọi bảng độ rọi nói tới một trong các bản đồ khoa (bảng vẽ từ bản trước chưa ghi dấu bản đồ thì theo tên tầng). Trả về chỗ của bảng trên cùng; mat: bảng bị xoá có cả bản đồ ngoài khoa.

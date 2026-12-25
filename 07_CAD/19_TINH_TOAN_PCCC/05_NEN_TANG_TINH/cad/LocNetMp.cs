@@ -449,28 +449,52 @@ namespace TKPCCC
         }
 
         /// Bậc thang mà bộ dựng khối cứng đọc thành khối tường: dãy ô chữ nhật bằng nhau (OBac), khối nhỏ nằm trên vế thang.
-        static HashSet<KhoiRan> TT_MpBac(NenKhoi nk)
+        /// Khối ở ngay ngoài hai đầu vế, khối kề bậc đã nhận có khi là tường thật: chỉ nhận khi dày đúng bằng bậc (lệch không quá 2 cm), và ghi vào ngo.
+        static HashSet<KhoiRan> TT_MpBac(NenKhoi nk, List<KhoiRan> ngo = null)
         {
-            HashSet<KhoiRan> kq = OBac(nk); double e = 0.4 / nk.M;
+            HashSet<KhoiRan> kq = OBac(nk); double e = 0.4 / nk.M, gan = 0.02 / nk.M; List<double> buoc = nk.Ve.ConvertAll(v => TT_MpBuocBac(nk, v));
+            Action<KhoiRan> doan = k => { kq.Add(k); if (ngo != null) ngo.Add(k); };
             foreach (KhoiRan k in nk.Khoi)
             {
                 double x = (k.X0 + k.X1) / 2, y = (k.Y0 + k.Y1) / 2;
-                if (Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * nk.M > 3 || k.Loai == 2) continue;
-                if (nk.Ve.Exists(v => { double a = x * v[0] + y * v[1], t = y * v[0] - x * v[1]; return a >= v[2] && a <= v[3] && t >= v[4] - e && t <= v[5] + e; })) kq.Add(k);
+                if (Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * nk.M > 3 || k.Loai == 2 || kq.Contains(k)) continue;
+                Func<double[], double, bool> trong = (v, noi) => { double a = x * v[0] + y * v[1], t = y * v[0] - x * v[1]; return a >= v[2] && a <= v[3] && t >= v[4] - noi && t <= v[5] + noi; };
+                if (nk.Ve.Exists(v => trong(v, 0))) kq.Add(k);
+                else if (Enumerable.Range(0, nk.Ve.Count).Any(i => trong(nk.Ve[i], e) && Math.Abs(TT_MpKeo(k, -nk.Ve[i][1], nk.Ve[i][0]) - buoc[i]) <= gan)) doan(k);
             }
-            double gan = 0.02 / nk.M;                                       // bậc cuối vẽ cụt: ô rộng như bậc, kề ngay bậc đã nhận
+            // bậc cuối vẽ cụt: ô dày như bậc, nằm gọn trong bề ngang bậc, kề ngay bậc đã nhận
             for (bool doi = kq.Count > 0; doi;)
             {
                 doi = false;
                 foreach (KhoiRan k in nk.Khoi)
                 {
                     double r = Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * nk.M, d = Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * nk.M;
-                    if (kq.Contains(k) || r < 0.199 || r > 0.351 || d < 0.3 || d > 3 || !kq.Any(b => k.Vong[0].Count(q => CachVong(b.Vong[0], q) <= gan) >= 2)) continue;
-                    kq.Add(k); doi = true; break;
+                    if (kq.Contains(k) || r < 0.199 || r > 0.351 || d < 0.3 || d > 3 || !kq.Any(b => TT_MpNhuBac(k, b, gan) && k.Vong[0].Count(q => CachVong(b.Vong[0], q) <= gan) >= 2)) continue;
+                    doan(k); doi = true; break;
                 }
             }
             return kq;
         }
+
+        /// Khối k cùng phương, cùng bề dày với bậc b và không thò ra ngoài hai đầu bậc b.
+        static bool TT_MpNhuBac(KhoiRan k, KhoiRan b, double gan)
+        {
+            bool dung = b.X1 - b.X0 < b.Y1 - b.Y0;
+            return Math.Abs(dung ? k.X1 - k.X0 - b.X1 + b.X0 : k.Y1 - k.Y0 - b.Y1 + b.Y0) <= gan && (dung ? k.Y0 >= b.Y0 - gan && k.Y1 <= b.Y1 + gan : k.X0 >= b.X0 - gan && k.X1 <= b.X1 + gan);
+        }
+
+        /// Bước bậc của vế v: khoảng giữa hai nét bậc kề nhau (số giữa của dãy); NaN = không đọc được.
+        static double TT_MpBuocBac(NenKhoi nk, double[] v)
+        {
+            double e = 0.02 / nk.M;
+            List<double> t = nk.Bac.Where(s => Math.Abs((s[1].Y - s[0].Y) * v[0] - (s[1].X - s[0].X) * v[1]) <= e).Select(s => s[0] + (s[1] - s[0]) * 0.5)
+                .Where(q => { double a = q.X * v[0] + q.Y * v[1], c = q.Y * v[0] - q.X * v[1]; return a >= v[2] - e && a <= v[3] + e && c >= v[4] - e && c <= v[5] + e; }).Select(q => q.Y * v[0] - q.X * v[1]).OrderBy(c => c).ToList();
+            List<double> g = Enumerable.Range(1, Math.Max(0, t.Count - 1)).Select(i => t[i] - t[i - 1]).Where(c => c * nk.M > 0.1).OrderBy(c => c).ToList();
+            return g.Count == 0 ? double.NaN : g[g.Count / 2];
+        }
+
+        /// Bề dài khối k đo theo phương đơn vị (ux, uy).
+        static double TT_MpKeo(KhoiRan k, double ux, double uy) { return k.Vong[0].Max(q => q.X * ux + q.Y * uy) - k.Vong[0].Min(q => q.X * ux + q.Y * uy); }
 
         /// Mặt có vế thang mà không phải buồng thang (vế thang thông thẳng ra hành lang): cắt theo bậc ngoài cùng nếu phía bên kia bậc là buồng thang.
         static List<TT_VgMp> TT_MpCatThang(NenKhoi nk, TT_VgMp f, List<Point2d[]> bac, double m, double tol)
@@ -503,6 +527,14 @@ namespace TKPCCC
             if (b.Count < 8) return false;
             if (nk.Chu.Where(c => TrongDaGiac(f.D, c.Key)).Select(c => TT_MpTen(c.Value)).Any(s => s != null && !Regex.IsMatch(ChuVn.BoDau(TT_MpGiai(s)).ToUpperInvariant(), @"\b(THANG|WC)\b"))) return false;
             return LaBuongThang(f.D, bac, m, false) || b.Count >= 16 && (b.Max(q => q.X) - b.Min(q => q.X)) * (b.Max(q => q.Y) - b.Min(q => q.Y)) * m * m >= 0.2 * f.A;
+        }
+
+        /// Vùng f (phòng p) không ghi tên mà chắc là buồng thang: từ 8 bậc (ô kín là một bậc), không có hình hành lang, và bậc choán từ nửa mặt hoặc vùng gọn không quá 25 m².
+        static bool TT_MpChacThang(NenKhoi nk, TT_VgMp f, HashSet<KhoiRan> bac, List<Point2d[]> netBac, PhongMp p, double m)
+        {
+            int net = nk.Bac.Count(s => TrongDaGiac(f.D, s[0] + (s[1] - s[0]) * 0.5)), o = bac.Count(k => TrongDaGiac(f.D, new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)));
+            double hop = (f.D.Max(q => q.X) - f.D.Min(q => q.X)) * (f.D.Max(q => q.Y) - f.D.Min(q => q.Y)) * m * m;
+            return Math.Max(net, o) >= 8 && !TT_MpDangHanhLang(p) && (LaBuongThang(f.D, netBac, m, true) || f.A <= 25 && f.A >= 0.85 * hop); // có bản vẽ vẽ cả nét lẫn ô kín cho cùng một bậc: không cộng
         }
 
         /// Hành lang theo hình, kể cả chữ L, U: chỗ rộng nhất không quá 3 m, dài từ ba lần bề rộng. LaHanhLangKhoi (KhoiCung.cs) đo hộp bao nên chỉ nhận hành lang thẳng.

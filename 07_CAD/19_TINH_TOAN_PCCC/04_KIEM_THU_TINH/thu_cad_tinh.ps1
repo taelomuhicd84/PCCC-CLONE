@@ -887,7 +887,7 @@ if ($ta.Count -eq 3 -and $ti.Count -eq 1) {
 # ===== mpl: kien truc la mot block, tuyen thoat nan va chu ghi day ve roi (LocNetMp.cs) =====
 if (Can 'mpl') {
 $d40 = Chay 'mpl' @('OSMODE', '0', 'THU_TT_DUNG', 'MPL', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'MPL2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL2')
-# bay nha cua MPL2: dong cua tung nha nam giua hai dong MPNHA
+# chin nha cua MPL2: dong cua tung nha nam giua hai dong MPNHA
 $nha = @{}; $i = 0; $dau = @(); foreach ($x in $d40) { if ($x -match '\[THU\] MPNHA (\d)') { $i = [int]$Matches[1]; $nha[$i] = @() } elseif ($i) { $nha[$i] += $x } else { $dau += $x } }
 $ta = DongThu $dau 'MPTANG'; $ph = DongThu $dau 'MPPHONG'; $ly = DongThu $dau 'MPLUUY'
 if ($ta.Count -eq 2) {
@@ -897,7 +897,7 @@ if ($ta.Count -eq 2) {
   Kiem (@($ly | Where-Object { $_ -match 'n.m trong block "MAT BANG KT" n.n \d+ n.t.*layer TUYEN THOAT NAN \d' }).Count -ge 1) "MPL nhac ten block, so net da bo, layer bi bo" ($ly -join ' | ')
   Kiem (($p1 -join '|') -eq ($p2 -join '|')) "MPL quet lai y nhu cu" "$($p2 -join ' | ')"
 } else { Kiem $false "MPL" "MPTANG $($ta.Count) (mong 2)" }
-if ($nha.Count -eq 7) {
+if ($nha.Count -eq 9) {
   $p = @{}; $l = @{}; foreach ($i in 1..5) { $p[$i] = DongThu $nha[$i] 'MPPHONG'; $l[$i] = (DongThu $nha[$i] 'MPLUUY') -join ' | ' }
   Kiem (@($p[1] | Where-Object { $_ -match ' a=37\.62 .*(ten=PH.NG B.M|X..NG MAY|L2 - PH.NG H.P|ten=PHONG NGU 1)$' }).Count -eq 4) "MPL2 ten phong kem zone, cong suat, font VNI ve roi: con du bon ten" ($p[1] -join ' | ')
   Kiem ($p[1].Count -eq 5 -and @($p[1] | Where-Object { $_ -match ' a=40\.00 hl=1 .*ten=H.nh lang \d+$' }).Count -eq 1) "MPL2 ong tren layer ONG VACH TUONG khong thanh tuong, ZONE 3 khong thanh ten" ($p[1] -join ' | ')
@@ -907,9 +907,12 @@ if ($nha.Count -eq 7) {
   Kiem ($p[4].Count -eq 5 -and $l[4] -match 'v. thang.*42\d\d\d\d,3\d\d\d') "MPL2 ve thang ngoai moi vung: nhac kem toa do" "$($p[4].Count) $($l[4])"
   Kiem (@($p[5] | Where-Object { $_ -match ' a=18\.81 ' }).Count -eq 1 -and @($p[5] | Where-Object { $_ -match ' a=4\.95 ' }).Count -eq 1) "MPL2 vach truot mot net tren layer cua: phong 18,81 m2 va buong 4,95 m2 rieng (tru be day vach)" ($p[5] -join ' | ')
   $p7 = DongThu $nha[7] 'MPPHONG'
-  Kiem ($p7.Count -eq 2 -and @($p7 | Where-Object { $_ -match ' a=37\.62 .* ten=Bu.ng thang$' }).Count -eq 1) "MPL2 vung nguoi dung ve quanh thang, khong ghi ten: mang ten buong thang" ($p7 -join ' | ')
+  Kiem ($p7.Count -eq 2 -and @($p7 | Where-Object { $_ -match ' a=22\.80 .* may=1 .* ten=Bu.ng thang$' }).Count -eq 1) "MPL2 vung nguoi dung ve quanh thang, khong ghi ten: mang ten buong thang" ($p7 -join ' | ')
   $tia = DongThu $nha[6] 'MPTIA6'; Kiem (($tia -join ' ') -match 'tam_cap=False ve=False vach=True') "MPL2 bac thang la san: tia di qua tam cap, doc ve thang; vach giua hai ve van chan" "$($tia -join ' ') $((DongThu $nha[6] 'MPCUA') -join ' | ')"
-} else { Kiem $false "MPL2" "MPNHA $($nha.Count) (mong 7)" }
+  $tia = (DongThu $nha[8] 'MPTIA8') -join ' '; Kiem ($tia -match 'dau_ve=True vuong=True khuc=True bac=False') "MPL2 tuong khong to sat bac thang van chan tia: ngang dau ve, vuong goc mep ve, khuc vach 0,79 m giua ve; bac o kin canh do van cho qua" "$tia $((DongThu $nha[8] 'MPLUUY') -join ' | ')"
+  $p9 = DongThu $nha[9] 'MPPHONG'; $l9 = (DongThu $nha[9] 'MPLUUY') -join ' | '
+  Kiem ($p9.Count -eq 1 -and $p9[0] -match ' a=28\.00 ' -and $p9[0] -notmatch 'Bu.ng thang' -and $l9 -match 'BU.NG THANG hay H.NH LANG') "MPL2 vung gom hanh lang va thang ho: khong goi la buong thang, co nhac ghi ten" "$($p9 -join ' | ') $l9"
+} else { Kiem $false "MPL2" "MPNHA $($nha.Count) (mong 9)" }
 }
 # ===== ta: phep tinh 14 tang ap - bu khi: quet hai mat bang (tang 1, tang 2-10), quet lai sau khi sua tay, ve hai lan, bam bo khoang dem =====
 if (Can 'ta') {
@@ -978,11 +981,14 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $dx.Count -eq 1 -and $ve.Count -eq 2
 $env:TKPCCC_CAI_DAT = "$T\cai_dat_dr2.json"
 $v = @('PCCC_TT_DOROI_VE', '', 'THU_TT_DUNG', 'KIEMDR')
 $d40 = Chay 'dr2' (@('OSMODE', '0', 'THU_TT_DUNG', 'DR2', '_.ZOOM', '_E', 'PCCC_TT_DOROI', '-2000,-5000', '62000,12000') + $v +
+  @('THU_TT_DUNG', 'DRXOA', 'THU_TT_DUNG', 'KIEMDR', '_.UNDO', '2') + # xoa thu mot den roi tra lai
   @('THU_TT_DUNG', 'DRSUA') + $v + @('THU_TT_DUNG', 'DRBANG', 'PCCC_TT_DOROI', '') + $v + @('PCCC_TT_DOROI', '-2000,-5000', '30000,12000') + $v +
   @('PCCC_TT_DOROI', '98000,-5000', '122000,12000') + $v + @('PCCC_TT_DOROI', '-2000,-5000', '122000,12000') + $v) 'ch.a v. g.'
 $env:TKPCCC_CAI_DAT = $null
-$kd = DongThu $d40 'KIEMDR'; $dv = DongThu $d40 'DRVE'
-if ($dv.Count -eq 6 -and $kd.Count -eq 6) {
+$kd = DongThu $d40 'KIEMDR'; $dv = DongThu $d40 'DRVE'; $lc = DongThu $d40 'DRLECH'
+if ($dv.Count -eq 7 -and $kd.Count -eq 7 -and $lc.Count -eq 7) {
+  Kiem ($lc[0] -match 've=0 thuyet_minh=0$' -and $lc[1] -match 've=0 thuyet_minh=1$' -and $lc[2] -match 've=2 thuyet_minh=2$' -and $lc[6] -match 've=0 thuyet_minh=0$') "DR2 den da ve bi doi, chep, xoa ma chua quet lai: thuyet minh biet" ($lc -join ' | ')
+  $kd = @($kd[0]) + $kd[2..6]; $dv = @($dv[0]) + $dv[2..6] # bo lan soi luc dang xoa thu
   $so = { param($s) [int](Truong $s 'den') }
   Kiem ((& $so $kd[1]) -eq (& $so $kd[0]) + 1 -and $dv[1] -eq $dv[0]) "DR2 den de xuat da doi, da chep: khong ve gi, giu den cua nguoi dung" "$($kd[0]) / $($kd[1])"
   $b0 = @((Truong $dv[0] 'bang') -split ',' | ForEach-Object { $c = $_ -split ';'; "$($c[0]);$([int]$c[1] + 30000)" })
@@ -991,7 +997,7 @@ if ($dv.Count -eq 6 -and $kd.Count -eq 6) {
   Kiem ((Truong $dv[4] 'so_bang') -eq '3' -and (Truong $dv[4] 'nen') -match '^0,' -and (Truong $dv[4] 'nen') -match ',100(,|$)') "DR2 nha B cung ten T1: ban do va bang nha A con" "$($dv[3]) / $($dv[4])"
   Kiem ((Truong $dv[5] 'so_bang') -eq '2' -and (Truong $dv[5] 'so_nen') -eq '3') "DR2 hai T1 trong mot cua so: moi nha mot ban do, bang gop thay bang le" "$($dv[4]) / $($dv[5])"
   Kiem (@(DongThu $d40 'DRLUUY' | Where-Object { $_ -match 'DEN KHAN CAP", layer "0", n.m trong block "CUM B".*INSERT' }).Count -ge 1) "DR2 den nam trong block khac: noi block nao, cach gan ma"
-} else { Kiem $false "DR2" "DRVE $($dv.Count), KIEMDR $($kd.Count) (mong 6, 6)" }
+} else { Kiem $false "DR2" "DRVE $($dv.Count), KIEMDR $($kd.Count) (mong 7, 7)" }
 }
 # ===== at: phep tinh 18, quet - de xuat - ve - ve lai - quet lai (ThuCadTinh.cs CaAt): phong hop A 10 x 6 m co chuong, kho B 8 x 6 m co loa am tran, cua dong giua hai phong =====
 if (Can 'at') {

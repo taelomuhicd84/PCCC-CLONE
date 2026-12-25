@@ -72,7 +72,7 @@ namespace TKPCCC.TinhToan.DoRoi
             DataGridView gTs = (DataGridView)luoi.Controls[0];
             gTs.Columns[0].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             gTs.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
-            luoi.DaSua += delegate { deXuatCu = true; Hien(); };
+            luoi.DaSua += delegate { deXuatCu = true; Lenh.TT_DrTin = ""; Hien(); };
 
             Label huong = new Label();
             huong.Text = "Loại đèn: chọn mẫu hoặc gõ số ở chế độ sự cố. Cần Φ + β, hoặc I0 + β, hoặc bảng I(θ).";
@@ -195,7 +195,9 @@ namespace TKPCCC.TinhToan.DoRoi
                 foreach (PhongDr p in PhienDoRoi.Phong)
                 {
                     DataGridViewRow r = gPhong.Rows[gPhong.Rows.Add()]; r.Tag = p;
-                    ((DataGridViewComboBoxCell)r.Cells[P_LOAI]).Items.AddRange(PhanLoaiPhong.TEN);
+                    DataGridViewComboBoxCell o = (DataGridViewComboBoxCell)r.Cells[P_LOAI];
+                    if (p.LyDoGhep) o.Items.Add(PhanLoaiPhong.CHUA_RO);
+                    o.Items.AddRange(PhanLoaiPhong.TEN);
                 }
             }
             finally { dangNap = false; }
@@ -230,9 +232,10 @@ namespace TKPCCC.TinhToan.DoRoi
             PhongDr p = (PhongDr)gPhong.Rows[r].Tag; string v = O(gPhong, r, c);
             if (c == P_LOAI)
             {
-                LoaiPhong l = (LoaiPhong)Array.IndexOf(PhanLoaiPhong.TEN, v);
-                if (l == p.Loai) return;
-                p.LoaiTay = l == p.LoaiMay ? (LoaiPhong?)null : l;
+                int i = Array.IndexOf(PhanLoaiPhong.TEN, v);            // -1 = "Chưa rõ"
+                LoaiPhong? l = i < 0 || !p.LyDoGhep && i == (int)p.LoaiMay ? (LoaiPhong?)null : (LoaiPhong)i;
+                if (l == p.LoaiTay) return;
+                p.LoaiTay = l;
             }
             else if (c == P_RONG && v != ChuRong(p)) p.RongTay = v;
             else return;
@@ -242,7 +245,7 @@ namespace TKPCCC.TinhToan.DoRoi
         /// Hiện lại SAU khi lưới xong sự kiện sửa: đang đổi ô mà gán ô khác thì lưới gọi lồng nhau.
         void SauSua()
         {
-            deXuatCu = true;
+            deXuatCu = true; Lenh.TT_DrTin = "";
             BeginInvoke((MethodInvoker)delegate { if (!IsDisposed) GiaoDien.An(Hien); });
         }
 
@@ -277,7 +280,7 @@ namespace TKPCCC.TinhToan.DoRoi
         {
             double x; string loi = PhienDoRoi.DocRong(p.RongTay, out x), rong = ChuRong(p);
             Dat(r.Cells[P_TEN], p.TenDu, Color.Empty, p.TenDu);
-            Dat(r.Cells[P_LOAI], PhanLoaiPhong.TEN[(int)p.Loai], p.LoaiTay == null ? NEN_MAY : Color.Empty, p.LoaiTay == null ? "Máy chọn: " + p.LyDo : "Sửa tay. Máy chọn: " + PhanLoaiPhong.TEN[(int)p.LoaiMay] + ", " + p.LyDo);
+            Dat(r.Cells[P_LOAI], p.TenLoai, p.ChuaChon ? NEN_CB : p.LoaiTay == null ? NEN_MAY : Color.Empty, p.ChuaChon ? "Chọn loại phòng. " + p.LyDo : p.LoaiTay == null ? "Máy chọn: " + p.LyDo : "Sửa tay. Máy chọn: " + PhanLoaiPhong.TEN[(int)p.LoaiMay] + ", " + p.LyDo);
             Dat(r.Cells[P_RONG], rong, loi.Length > 0 ? NEN_LOI : rong.Length > 0 && p.RongTay.Trim().Length == 0 ? NEN_MAY : Color.Empty, loi.Length > 0 ? loi : double.IsNaN(p.RongMay) ? "" : "Đo từ bản vẽ: " + SoVn.VietGon(p.RongMay, 2) + " m");
             Dat(r.Cells[P_DEN], p.Den.Count(d => d.TrongPhong) + (p.DeXuat.Count > 0 ? " + " + p.DeXuat.Count : ""), Color.Empty, p.DeXuatLoi);
             Color nen = k == null ? Color.Empty : k.Muc == MucDat.Dat ? NEN_DAT : k.Muc == MucDat.CanhBao ? NEN_CB : k.Muc == MucDat.KhongDat ? NEN_KD : Color.Empty;
@@ -391,6 +394,7 @@ namespace TKPCCC.TinhToan.DoRoi
         {
             Hien();
             if (banVeKhac) { DuSo(); return; }
+            Lenh.TT_DrTin = "";
             Cursor = Cursors.WaitCursor; List<string> loi;
             try { loi = PhienDoRoi.DeXuat(); if (loi.Count == 0) { deXuatCu = false; Hien(); } }
             finally { Cursor = Cursors.Default; }
@@ -409,6 +413,7 @@ namespace TKPCCC.TinhToan.DoRoi
         void ThuyetMinh()
         {
             if (!DuSo()) return;
+            if (Lenh.TT_DrDenDoi(AcApp.DocumentManager.MdiActiveDocument, true) > 0) { Bao("Đèn đề xuất đã vẽ nay bị dời, xoá hoặc chép thêm: bấm " + N_QUET + " để tính theo bản vẽ rồi hãy lập thuyết minh. Chưa ghi gì."); return; }
             string f; Cursor = Cursors.WaitCursor;
             try { BanDoDr.GanAnh(kq); f = PhienDoRoi.GhiThuyetMinh(kq, PhienDoRoi.ThuMucKq); }
             finally { Cursor = Cursors.Default; }

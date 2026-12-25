@@ -313,10 +313,10 @@ Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có trị số 
 | Phép tính | Công thức | Căn cứ | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
 |---|---|---|---|---|---|
 | Cường độ theo góc | I(θ) = I0·cosᵐθ, m từ góc chùm; hoặc bảng của hãng | quang học; catalogue | — | `TinhDoRoi.SoMu`, `TuCuongDo`, `TuQuangThong`, `TuBang` | — |
-| Độ rọi tại điểm trên sàn | E = MF·Σ I(θ)·cos³θ/h², chỉ ánh sáng thẳng, tường chắn | định luật nghịch đảo bình phương; MF là quy ước | E:242 | `TinhDoRoi.E`, `E`, `HamDoRoi` | — |
+| Độ rọi tại điểm trên sàn | E = MF·Σ I(θ)·cos³θ/h², chỉ ánh sáng thẳng, tường chắn; khối kề bậc thang chưa chắc là bậc thì là tường | định luật nghịch đảo bình phương; MF là quy ước | E:242 | `TinhDoRoi.E`, `E`, `HamDoRoi` | — |
 | Phòng nào phải có đèn, loại nào | tên phòng, lý do của bộ nhận vùng, khoảng cách từ điểm xa nhất tới lối ra | 5.1.1 a tới h, f: quá 13 m | E:30, 35, 229 | `PhanLoaiPhong.Xet`, `XaLoiRa` | `xa_loi_ra` |
 | Tim đường, dải giữa, vùng lõi | cắt lát vuông góc với hướng tường; bỏ viền 0,5 m | 5.1.2, 5.1.3 | E:45, 53 | `TimDuong.Tim`, `VienLoi` | `rong_max`, `ty_le_dai`, `vien_bo` |
-| Đề xuất thêm đèn | thêm dần chỗ bù được nhiều nhất, nhắm dư 10 %, bỏ đèn thừa, rồi dời đèn cho sáng đều; không đặt đèn ở phòng có lý do bỏ gộp hai loại chỗ | không phải điều khoản: cách của plugin | — | `DeXuatDen.Tim` | — |
+| Đề xuất thêm đèn | thêm dần chỗ bù được nhiều nhất, nhắm dư 10 %, bỏ đèn thừa, rồi dời đèn cho sáng đều (bớt, dời dừng sau 1.000.000 lượt thử, có nhắc); phòng chưa đủ đèn mà lý do bỏ gộp hai loại chỗ thì chờ chọn loại | không phải điều khoản: cách của plugin | — | `DeXuatDen.Tim` | — |
 
 ---
 

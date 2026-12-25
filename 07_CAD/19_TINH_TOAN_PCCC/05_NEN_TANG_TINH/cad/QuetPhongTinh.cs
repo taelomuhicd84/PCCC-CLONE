@@ -104,18 +104,22 @@ namespace TKPCCC
                     }
                 if (chong > 0) mb.LuuY.Add(o + chong + " cặp vùng chồng một phần lên nhau: thiết bị ở chỗ chồng chỉ tính cho một phòng, sửa ranh trên layer " + LAYER_VUNG + ".");
                 string[] ten = TT_HkTenPhong(db, tr, ds, m);            // sau khi có lỗ: chữ trong lõi không thành tên phòng bao ngoài
-                List<Point2d[]> netBac = TT_MpNetBac(nk, TT_MpBac(nk)); // vùng người dùng vẽ quanh thang mà không ghi tên: không gọi là buồng thang thì ba phép tính bỏ qua, không báo
-                for (int i = 0; i < chinh; i++) if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && ds[i].A <= TT_MP_THANG_MAX && TT_MpThang(nk, TT_MpVg(ds[i].D, m, null), netBac, m)) ten[i] = "Buồng thang";
+                HashSet<KhoiRan> oBac = TT_MpBac(nk); List<string> ngoThang = new List<string>();
+                List<Point2d[]> netBac = TT_MpNetBac(nk, oBac);         // vùng người dùng vẽ quanh thang mà không ghi tên: không gọi là buồng thang thì ba phép tính bỏ qua, không báo
                 for (int i = 0; i < ds.Count; i++)
                 {
                     PhongMp p = new PhongMp { Ten = ten[i], LyDoBo = i < chinh ? "" : lyDo[i - chinh], Bien = TT_HkCucBo(ds[i].D, g, m) };
                     if (p.LyDoBo != "" && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = char.ToUpper(p.LyDoBo[0]) + p.LyDoBo.Substring(1);
                     foreach (TT_VungHk l in ds[i].Lo) p.Lo.Add(TT_HkCucBo(l.D, g, m));
+                    TT_VgMp vg = TT_MpVg(ds[i].D, m, null);
+                    if (i < chinh && TT_HK_KHONG_TEN.IsMatch(ten[i]) && ds[i].A <= TT_MP_THANG_MAX && TT_MpThang(nk, vg, netBac, m))
+                        if (TT_MpChacThang(nk, vg, oBac, netBac, p, m)) { ten[i] = p.Ten = "Buồng thang"; p.TenMay = true; } else ngoThang.Add(SoVn.VietGon(p.A(), 1) + " m² ở " + ToaDoGon(DiemTrongMat(ds[i].D)));
                     NhomHk n = PhanLoaiHk.Nhom(p.Ten);
                     p.HanhLang = p.LyDoBo == "" && (n == NhomHk.HanhLang || ds[i].Manh.Count > 0 || n == NhomHk.ChuaRo && (LaHanhLangKhoi(nk, ds[i].D) || TT_MpDangHanhLang(p)));
                     if (p.HanhLang && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = "Hành lang " + p.Ten.Substring(5);
                     mb.Phong.Add(p);
                 }
+                if (ngoThang.Count > 0) mb.LuuY.Add(o + "vùng có bậc thang mà không ghi tên, máy chưa chắc là buồng thang: " + string.Join("; ", ngoThang.Take(6)) + (ngoThang.Count > 6 ? "..." : "") + ". Ghi chữ BUỒNG THANG hay HÀNH LANG vào trong vùng rồi quét lại.");
                 TT_MpVach(nk, cat, mb, g, o);
                 for (int i = 0; i < chinh; i++)                         // TT_HkGopHanhLang ghép mảnh theo hình: phòng chữ L rộng hơn 3 m, chỉ một lối vào là phòng cụt, không phải hành lang
                 {
@@ -170,7 +174,9 @@ namespace TKPCCC
             double m = nk.M; List<Vach> ds = new List<Vach>(), mo = new List<Vach>();
             Func<LoaiVach, KhoiRan, Vach> khoiVach = (l, k) => new Vach { Loai = l, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) }; Func<KhoiRan, Vach> vach = k => khoiVach(LoaiVach.Tuong, k);
             // Hình nhỏ không tô (polyline kín cỡ cột, cặp hai nét ngắn), đứng rời giữa phòng: trên bản vẽ thật là bàn ghế. Cột có tô thì khối hatch trùng chỗ vẫn chắn tia
-            HashSet<KhoiRan> bac = TT_MpBac(nk); bac.RemoveWhere(k => k.Nguon == "hatch" || TT_MpDocVe(nk, k)); // bậc thang là sàn; vách giữa hai vế vẫn là tường
+            List<KhoiRan> ngo = new List<KhoiRan>(); HashSet<KhoiRan> bac = TT_MpBac(nk, ngo); bac.RemoveWhere(k => k.Nguon == "hatch" || TT_MpDocVe(nk, k) || TT_MpNganPhong(nk, k, mb, g, ngo.Contains(k))); // bậc thang là sàn; vách giữa hai vế, khối ngăn hai phòng vẫn là tường
+            ngo = ngo.FindAll(bac.Contains);
+            if (ngo.Count > 0) mb.LuuY.Add(o + ngo.Count + " khối kề bậc thang, dày bằng bậc, máy đang coi là bậc nên ánh sáng và âm đi qua, ở " + string.Join("; ", ngo.Take(6).Select(k => ToaDoGon(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)))) + (ngo.Count > 6 ? "..." : "") + ". Khối nào là tường thì tô hatch rồi quét lại.");
             mo.AddRange(bac.Select(k => khoiVach(LoaiVach.LoMo, k))); // ranh phòng nằm trên mép bậc: lối đi mở, không phải ranh hở
             List<KhoiRan> khoi = nk.Khoi.FindAll(k => !bac.Contains(k)), roi = khoi.FindAll(k => k.Loai == 2 && k.Nguon == "pl" || k.Nguon == "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
             ds.AddRange(khoi.Except(roi).Select(vach));
@@ -233,15 +239,23 @@ namespace TKPCCC
             if (hoTen.Count > 0) mb.LuuY.Add(o + "ranh phòng không tựa vào tường nào đọc được, ánh sáng và âm đi xuyên qua chỗ đó: " + string.Join("; ", hoTen.Take(6).Select(p => p.Ten + " " + SoVn.VietGon(p.RanhHo, 1) + " m")) + (hoTen.Count > 6 ? "..." : "") + ".");
         }
 
-        /// Khối dài từ 0,8 m chạy dọc theo vế thang, dày như tường: vách giữa hai vế, không phải bậc hay tay vịn.
+        /// Khối nằm trên ranh hai phòng: tâm không ở trong phòng nào, hoặc hai phía cạnh dài là hai phòng khác nhau. Khối chắc là bậc (ngo = false) thì ranh phải đi xuyên qua thân khối: ranh hành lang hay nằm ngay mép bậc ngoài cùng.
+        static bool TT_MpNganPhong(NenKhoi nk, KhoiRan k, MatBangMp mb, double[] g, bool ngo)
+        {
+            double m = nk.M; List<Point2d> v = k.Vong[0]; Vector2d u = Enumerable.Range(0, v.Count).Select(i => v[(i + 1) % v.Count] - v[i]).OrderByDescending(d => d.Length).First().GetNormal(), w = new Vector2d(-u.Y, u.X);
+            Func<double, int> phong = s => mb.PhongTai(((k.X0 + k.X1) / 2 + w.X * s) * m - g[0], ((k.Y0 + k.Y1) / 2 + w.Y * s) * m - g[1]);
+            double nua = TT_MpKeo(k, w.X, w.Y) / 2; int a = phong(nua + 0.1 / m), b = phong(-nua - 0.1 / m), c = phong(0);
+            return c < 0 || a >= 0 && b >= 0 && a != b && (ngo || mb.Phong[c].ToiRanh((k.X0 + k.X1) / 2 * m - g[0], (k.Y0 + k.Y1) / 2 * m - g[1]) < nua * m - 0.02);
+        }
+
+        /// Khối trong thân vế, dài theo phương vế hơn phương bậc: vách giữa hai vế, không phải bậc. Tay vịn vẽ hai nét cũng vào đây: chưa chắc thì cho chắn.
         static bool TT_MpDocVe(NenKhoi nk, KhoiRan k)
         {
             double x = (k.X0 + k.X1) / 2, y = (k.Y0 + k.Y1) / 2;
-            return !k.Mong && nk.Ve.Exists(v =>
+            return nk.Ve.Exists(v =>
             {
                 double a = x * v[0] + y * v[1], t = y * v[0] - x * v[1];
-                double ngang = k.Vong[0].Max(q => q.X * v[0] + q.Y * v[1]) - k.Vong[0].Min(q => q.X * v[0] + q.Y * v[1]), doc = k.Vong[0].Max(q => q.Y * v[0] - q.X * v[1]) - k.Vong[0].Min(q => q.Y * v[0] - q.X * v[1]);
-                return a >= v[2] && a <= v[3] && t >= v[4] && t <= v[5] && doc > ngang && doc * nk.M >= 0.8;
+                return a >= v[2] && a <= v[3] && t >= v[4] && t <= v[5] && TT_MpKeo(k, -v[1], v[0]) > TT_MpKeo(k, v[0], v[1]);
             });
         }
 
