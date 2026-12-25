@@ -373,7 +373,7 @@ if ($v.Count -eq 11 -and $k.Count -eq 11 -and $bg.Count -eq 10 -and $h.Count -eq
   Kiem ([regex]::Matches($chu, 'thay b.ng v. h.nh c. c.a khu v.c "V.ng 1"').Count -eq 1 -and [regex]::Matches($chu, 'thay b.ng v. h.nh c. c.a khu v.c').Count -eq 2) "TG thay bang cu thi bao" 'so cau bao sai'
   Kiem ($v[9] -match 'ten=V\Sng 1$' -and $v[10] -match 'a=12\.00 .* ten=Kho t\Sm$' -and [regex]::Matches($chu, 'kh.ng c. ch. t.n trong b.n v.: t.m ..t t.n "V.ng 1"').Count -eq 3 -and $chu -match 'gi. t.n b.n .. g. "Kho t.m"') "TG ten go tay khong bi 'Vung 1' thay, co nhac dat ten" "$($v[9]); $($v[10])"
 } else { Kiem $false "TG" "THONGGIO $($v.Count), KQ $($k.Count), BANG $($bg.Count), HTML $($h.Count), KIEMTG $($kb.Count), TONG $($tg.Count) (mong 11, 11, 10, 10, 16, 9)" }
-
+}
 # ===== Lan dn: phep tinh 19 (01_TRI_THUC_TINH/19_SUT_AP_DONG_CAT.md): so do mau ca\19_so_do_mau.txt dung thanh ban ve that; doc, do chieu dai, ve bang. So mong doi: bang mau (B2, THANG) =====
 if (Can 'dn') {
 $do = @('PCCC_TT_DIEN_L', 'ttbc', 'W', '-100,-10500', '30500,-4500', '')
