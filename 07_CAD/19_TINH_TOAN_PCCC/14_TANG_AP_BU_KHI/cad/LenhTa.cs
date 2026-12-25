@@ -27,15 +27,7 @@ namespace TKPCCC
         public void TT_LenhTangApVe() { Chay(TT_TaBoc(TT_TangApVe)); }
 
         public static string TT_TaTin = "";                             // lý do lệnh vừa chạy không ra số mới, trang in ở đầu: người bấm nút trên trang không nhìn dòng lệnh
-        static Action TT_TaBoc(Action viec)
-        {
-            return delegate
-            {
-                TT_TaTin = ""; PhienTangAp.DsHe13 = TT_HkDsHe;
-                try { viec(); }
-                catch (System.Exception ex) { TT_TaTin = "Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: " + ex.Message.TrimEnd('.') + "."; throw; }
-            };
-        }
+        static Action TT_TaBoc(Action viec) { return TT_Boc(delegate { PhienTangAp.DsHe13 = TT_HkDsHe; viec(); }, s => TT_TaTin = s); }
 
         /// Số liệu tăng áp đang giữ dùng được cho doc (y nghĩa TT_AcQuyCungBanVe).
         public static bool TT_TaCungBanVe(Document doc)
