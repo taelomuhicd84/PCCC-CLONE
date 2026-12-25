@@ -201,7 +201,7 @@ namespace TKPCCC.TinhToan.Dien
             b.Muc = MucTb(l);
 
             so.ThemBuoc(nh, "Hệ số hiệu chỉnh dòng cho phép", ngam ? "K = K1·K2·K3·K4" : "K = K5·K6",
-                ngam ? "K1: nhiệt độ đất; K2: độ chôn sâu; K3: nhiệt trở đất; K4: nhóm mạch trong đất" : "K5: nhóm mạch đi chung, cáp xếp " + ChuXep(k.Nhom) + "; K6: nhiệt độ không khí",
+                ngam ? "K1: nhiệt độ đất; K2: độ chôn sâu; K3: nhiệt trở đất; K4: nhóm " + V(k.SoMach) + " mạch trong đất" : "K5: nhóm " + V(k.SoMach) + " mạch đi chung, cáp xếp " + ChuXep(k.Nhom) + "; K6: nhiệt độ không khí",
                 ngam ? V(k.Ki[1]) + "·" + V(k.Ki[2]) + "·" + V(k.Ki[3]) + "·" + V(k.Ki[4]) : V(k.Ki[5]) + "·" + V(k.Ki[6]), V4(k.K), "", ABB + (ngam ? "bảng 10 (K1), bảng 14 (K3), bảng 11 (K4)" : "bảng 5 (K5), bảng 4 (K6)"));
             b = so.ThemBuoc(nh, "Dòng cho phép của cáp " + CapGon(l), (n > 1 ? "Icp·n·K" : "Icp·K") + " ≥ AT", "Icp: dòng cho phép của một cáp ở cách lắp " + CachLap(l) + ", A" + (n > 1 ? "; n: số cáp song song" : "") + "; AT = " + V(at) + " A",
                 V(k.Icp) + (n > 1 ? "·" + V(n) : "") + "·" + N(k.K), V2(k.IcpK), "A", QC + "2.6.3.1; Icp: " + cd);

@@ -57,6 +57,11 @@ namespace TKPCCC
             if (LuuTenKhac) { TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.BanVe = d.Name; return true; }
             return !TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.KhacBanVe(d.Name);
         }
+        public static bool TT_DienCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
+        {
+            if (LuuTenKhac && TKPCCC.TinhToan.Dien.PhienDien.BanVe.Length > 0) { TKPCCC.TinhToan.Dien.PhienDien.BanVe = d.Name; return true; }
+            return !TKPCCC.TinhToan.Dien.PhienDien.KhacBanVe(d.Name);
+        }
         // bản thật ở TuDongHk.cs; ở đây vùng, hệ do ca thử đặt, ảnh block vẽ tạm một nét chéo
         public static List<TKPCCC.TinhToan.HutKhoi.VungTd> TT_HkVungTd = new List<TKPCCC.TinhToan.HutKhoi.VungTd>();
         static List<TKPCCC.TinhToan.ThamSo> ct = TKPCCC.TinhToan.HutKhoi.ThamSoHk.TaoCongTrinh();

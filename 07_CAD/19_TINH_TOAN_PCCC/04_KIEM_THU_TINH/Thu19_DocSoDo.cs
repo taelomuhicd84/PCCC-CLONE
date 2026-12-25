@@ -246,6 +246,8 @@ public class Thu19_DocSoDo
         q = SoDo("TĐ-1", "TBA 400kVA", "MCCB 3P 160A 36kA", "4x50+E25", BA, false).Cong(SoDo("TĐ-2", "TBA", "MCB 2P 32A 10kA", "2x10+E10", hai, false).Doi(0, 1, 150, 0)).Doc();
         k.Chu("DN-BC hai tủ trên một bản vẽ, TTBC trùng tên", Het(q), VAO + "TBA>TĐ-2 - MCB 2P -/32 10 2C -x10 10 10 CUOI\n" + BA_MONG + "\nTĐ-2>TTBC 2 0,1 MCB 2P -/10 6 2C -x1,5 1,5 0 -\nTĐ-2>EXIT 0,2 MCB 2P -/10 6 2C -x1,5 1,5 0 -");
         k.Dung("DN-BC trùng tên có lưu ý", q.LuuY.Any(s => s.Contains("TTBC 2")));
+        q = SoDo("TĐ-1", "TBA 400kVA", "MCCB 3P 160A 36kA", "4x50+E25", new string[] { "MCB 2P 10A 6kA|2x1,5|DB-1.1|0,1 kW", "MCB 2P 10A 6kA|2x1,5|DB-11|0,2 kW" }, false).Doc();
+        k.Chu("DN-BC DB-1.1 và DB-11 là hai tên khác nhau", string.Join(" ", q.Lo.Select(l => l["DEN"]).ToArray()) + " " + q.LuuY.Any(s => s.Contains("trùng")), "TĐ-1 DB-1.1 DB-11 False");
 
         // tủ TĐ-2 là một lộ của TĐ-1 và có sơ đồ riêng: chỉ một lộ TĐ-1 ⇒ TĐ-2, giữ thiết bị ở tủ cấp
         string[] lo = { BA[0], "MCCB 3P 50A 25kA|4x16+E16|TĐ-2;TỦ ĐIỆN PHÒNG BƠM|" };

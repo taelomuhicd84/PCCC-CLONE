@@ -65,7 +65,6 @@ namespace TKPCCC.TinhToan.Dien
         /// Số viết vào ô của lộ: phẩy thập phân, không nhóm nghìn.
         static string Viet(double x) { return x.ToString("0.######", CultureInfo.InvariantCulture).Replace('.', ','); }
         static int SoTu(string s) { return Regex.Matches(s, @"\p{L}{2,}").Count; }
-        static string Khoa(string s) { return Regex.Replace(ChuVn.BoDau(s).ToUpperInvariant(), "[^A-Z0-9]", ""); }
         static string Tim1(Regex r, ref string s) { Match m = r.Match(s); if (!m.Success) return null; s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); return m.Groups[1].Value; }
         static bool CoChuan(string s) { return Array.IndexOf(CO_DAY, So(s).ToString("0.##", CultureInfo.InvariantCulture)) >= 0; }
         /// Cỡ dây; cỡ lạ (8 mm²) chỉ nhận khi dòng chữ có ghi mm².
@@ -466,7 +465,7 @@ namespace TKPCCC.TinhToan.Dien
             foreach (Ngang b in cai.Where(b => b.Ten != null).OrderByDescending(b => b.Y).ThenBy(b => b.X1))
             {
                 string goc = TenCai(b), t = goc; int i = 2;
-                while (!tenCai.Add(Khoa(t))) t = goc + " " + i++;
+                while (!tenCai.Add(BangDien.KhoaTen(t))) t = goc + " " + i++;
                 if (t != goc) { b.TenTam = t; kq.LuuY.Add("Có nhiều tủ tên \"" + goc + "\": đổi một tủ thành \"" + t + "\"."); }
             }
             int stt = 0;
@@ -504,7 +503,7 @@ namespace TKPCCC.TinhToan.Dien
                 bool cuoi = tb != null && !(dau - tb.Ym < (tb.Ym - b.Y) * (tu != null ? 1 : 0.5)); // gần tủ cấp, gần đầu dây hơn ⇒ đặt ở đầu dây
                 string[] tn = b.Ten == null ? new string[] { b.TenTam, "" } : TachTen(b.Ten); tn[0] = TenCai(b);
                 TaoLo(kq, tren, tn, m, null, cuoi);
-                tuDaCo.Add(Khoa(tn[0]));
+                tuDaCo.Add(BangDien.KhoaTen(tn[0]));
             }
             foreach (Day d in lo.OrderByDescending(d => d.Dau == null ? double.MinValue : d.Dau.Y).ThenBy(d => d.X))
             {
@@ -518,7 +517,7 @@ namespace TKPCCC.TinhToan.Dien
                     kq.LuuY.AddRange(nut.Ghi); if (suatTu.ContainsKey(nut)) kq.LuuY.AddRange(suatTu[nut].Ghi);
                     if (nut == d.Cuoi && tn[1].Length == 0) tn[1] = TenTrongBang(d, ds, ten, daDung, h);
                     List<Vat> m = d.Mon.Where(x => x.Ym < tren && x.Ym >= duoi).OrderByDescending(x => x.Ym).ToList();
-                    LoDien cu = tuDaCo.Contains(Khoa(tn[0])) ? kq.Lo.FirstOrDefault(l => Khoa(l["DEN"]) == Khoa(tn[0])) : null;
+                    LoDien cu = tuDaCo.Contains(BangDien.KhoaTen(tn[0])) ? kq.Lo.FirstOrDefault(l => BangDien.KhoaTen(l["DEN"]) == BangDien.KhoaTen(tn[0])) : null;
                     if (cu != null) NhapLoVao(kq, cu, tu, tn, m, p); else TaoLo(kq, tu, tn, m, p, false);
                     tu = tn[0]; tren = duoi;
                 }
@@ -528,7 +527,7 @@ namespace TKPCCC.TinhToan.Dien
             foreach (LoDien l in kq.Lo)
             {
                 string goc = l["DEN"]; int i = 2;
-                while (!co.Add(Khoa(l["DEN"]))) l["DEN"] = goc + " " + i++;
+                while (!co.Add(BangDien.KhoaTen(l["DEN"]))) l["DEN"] = goc + " " + i++;
                 if (l["DEN"] != goc) doi.Add(l["DEN"]);
             }
             if (doi.Count > 0) kq.LuuY.Add("Có lộ trùng tên, đã thêm số: " + Ke(doi) + ".");

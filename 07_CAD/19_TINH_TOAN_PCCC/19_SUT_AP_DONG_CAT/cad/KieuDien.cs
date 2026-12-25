@@ -84,6 +84,7 @@ namespace TKPCCC.TinhToan.Dien
         public double Icp = double.NaN, K = double.NaN, IcpK = double.NaN;      // A; Icp của MỘT cáp; K = tích Ki; IcpK = số cáp·Icp·K
         public readonly double[] Ki = { double.NaN, 1, 1, 1, 1, 1, 1 };         // Ki[1..6] = K1..K6
         public string Nhom = "";                                                // cách xếp cáp đã dùng để tra K5: THANG, MANG, TUONG, BO, RIENG; rỗng với cách lắp D
+        public double SoMach = double.NaN;                                      // số mạch đi chung đã dùng để tra K5 (cách lắp D: K4)
         public double R = double.NaN, X = double.NaN;                           // Ω/km ở nhiệt độ ruột dẫn làm việc, của cả lộ: đã chia số cáp song song
         public double DuV = double.NaN, DuPt = double.NaN, CongDon = double.NaN;// V, %, % từ nguồn tới cuối lộ
         public bool DuPhong, KhongCong;                                         // động cơ dự phòng; lộ không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9)

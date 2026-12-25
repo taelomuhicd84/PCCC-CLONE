@@ -140,7 +140,7 @@ namespace TKPCCC.TinhToan.Dien
         /// Tên cáp ruột nhôm: AL đứng riêng, AXV, AVV, ABC, chữ "nhôm" (khác "nhóm A" của cáp chống cháy).
         public static bool CapNhom(string cap)
         {
-            return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "(?<![A-Z])AL(?![A-Z])|AXV|AVV|ABC") || Regex.IsMatch((cap ?? "").Normalize(), "nhôm|nhom", RegexOptions.IgnoreCase);
+            return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "(?<![A-Z])A[LV](?![A-Z])|AXV|AVV|ABC") || Regex.IsMatch((cap ?? "").Normalize(), "nhôm|nhom", RegexOptions.IgnoreCase);
         }
 
         /// Tủ TU là nguồn của cả bảng: tên ở ô DN_NGUON, máy biến áp, tủ điện tổng.

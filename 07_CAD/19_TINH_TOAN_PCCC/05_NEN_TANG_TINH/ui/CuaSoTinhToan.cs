@@ -143,7 +143,7 @@ namespace TKPCCC.TinhToan
                 if (g != null && g.CurrentCell != null && g.EditMode == DataGridViewEditMode.EditOnEnter) g.BeginEdit(true);
             };
             GiaoDien.DangMo.Add(this);
-            FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
+            FormClosed += delegate { GiaoDien.DangMo.Remove(this); foreach (Control c in daTao.Values) GiaoDien.DangMo.Remove(c); };
         }
 
         bool dangChon;
@@ -173,6 +173,7 @@ namespace TKPCCC.TinhToan
             {
                 c = TaoTrang(h);
                 daTao[h[0]] = c;
+                GiaoDien.DangMo.Add(c); // trang không đang hiện nằm ngoài cây control của cửa sổ: đổi kiểu màu phải tới được nó
             }
             trang.SuspendLayout();
             trang.Controls.Clear(); // trang cũ giữ trong daTao (không Dispose) để quay lại không mất số đang nhập

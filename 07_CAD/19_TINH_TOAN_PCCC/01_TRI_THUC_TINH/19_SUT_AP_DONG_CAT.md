@@ -85,7 +85,7 @@ Quét lại sơ đồ: ô bạn đã sửa và lộ bạn thêm tay giữ nguyê
 | `DN_X` | Điện kháng của cáp | x | Ω/km | catalogue cáp | trống = 0,1 tới 16 mm²; 0,08 từ 25 mm² | `[C15]` |
 | `DN_L_CONG` | Mét cộng thêm cho mỗi lần đo (đoạn đứng, đấu nối) | — | m | nhập | 0 | — |
 | `DN_NHOM` | Cách xếp các cáp cạnh nhau: TU DONG (máy ghép theo cách lắp), THANG (một lớp trên thang cáp), MANG (một lớp trên máng đục lỗ), TUONG (một lớp sát tường, sàn, máng kín), BO (bó chung, chung ống), RIENG (đi riêng) | — | — | chọn | TU DONG | `[C13]` |
-| `DN_SO_MACH` | Số mạch đi chung | — | — | nhập | trống = tổng số cáp trong bảng, kể cả cáp song song máy chọn | `[C13]` |
+| `DN_SO_MACH` | Số mạch đi chung | — | — | nhập | trống = tổng số cáp trong bảng, kể cả cáp song song máy chọn; cáp chôn đếm riêng với cáp trong không khí | `[C13]` |
 | `DN_NHIET` | Nhiệt độ không khí chỗ đặt cáp, để tra K6 | — | °C | nhập | 40 | `[C13]`; mặc định theo hồ sơ mẫu |
 | `DN_NHIET_DAT` | Nhiệt độ đất, để tra K1 (chỉ cáp chôn, cách D) | — | °C | nhập | 25 | `[C13]`; mặc định theo hồ sơ mẫu |
 | `DN_K1` | Hệ số nhiệt độ đất (chỉ cách D) | K1 | — | nhập | trống = tra theo `DN_NHIET_DAT` và cách điện | `[C13]` |
@@ -295,10 +295,10 @@ Cáp 2,5 mm²: `7,41·1,28·0,8 + 0,06 = 7,64784`. Cáp 1,5 mm²: `12,1·1,28·0
 - **Chỉ cáp đồng.** Gõ tên cáp nhôm thì máy báo lỗi.
 - **Trục đứng**: đường trục cấp điện cho một hoặc nhiều tầng phải từ 6 mm² `[C2]`. Máy không biết lộ nào là trục đứng, chỉ giữ mức 4 mm² cho lộ cấp tủ: gõ S cho đúng.
 - **Tủ điều khiển được cấp 220 V** xếp vào mạch động lực (2,5 mm²), không phải mạch tín hiệu và điều khiển (0,5 mm²). Đây là cách hiểu của plugin.
-- **Số mạch tự đếm** gồm mọi cáp trong bảng, cả cáp chôn và cáp đi tuyến khác, nên thiên về an toàn. Biết số cáp thật đi cạnh nhau thì gõ `DN_SO_MACH`.
+- **Số mạch tự đếm** chỉ tách cáp chôn và cáp trong không khí; mọi cáp trong không khí coi như đi chung một tuyến, mọi cáp chôn coi như chung một rãnh, nên thiên về an toàn. Biết số cáp thật đi cạnh nhau thì gõ `DN_SO_MACH`.
 - **Tủ sau tủ**: máy giữ sụt áp tới mọi tủ trong `DN_DU_TU` (3 %). Tủ trước đã gần 3 % thì dây của tủ sau ra rất lớn, hoặc máy báo không có cỡ dây: tăng dây lộ trước, hoặc nâng `DN_DU_TU`.
 - **Lộ 3 pha cấp cho từ hai tải 1 pha**: tính như tải chia đều ba pha. Dồn lệch pha thì dòng và sụt áp thật lớn hơn.
-- **Cáp chôn K4**: số mạch lấy chung `DN_SO_MACH` với cáp trong không khí. Bảng có trên 6 cáp mà chỉ một vài lộ chôn thì máy báo thiếu: gõ `DN_K4` theo số cáp chôn thật.
+- **Cáp chôn K4**: gõ `DN_SO_MACH` thì số đó dùng cho cả cáp chôn và cáp trong không khí. Trên 6 cáp chôn là ngoài bảng, máy báo thiếu: gõ `DN_K4`.
 - **Đổi tên tủ** ở ô Đến: ô Từ của các lộ con đổi theo. Có hai lộ trùng tên đó thì máy không biết lộ con thuộc tủ nào, để nguyên: sửa ô Từ bằng tay.
 - **Đoán loại tải** dựa vào tên: xem lại cột Loại tải khi tên viết tắt lạ.
 - **RCD** chỉ được nhắc, không tính. Sơ đồ nối đất TT, TN-S bắt buộc có RCD `[C8]`.

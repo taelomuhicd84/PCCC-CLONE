@@ -579,13 +579,19 @@ public class Thu19_Dien
         k.Dung("DN-4 gõ 1 mạch mà lộ chôn có 3 cáp ⇒ cảnh báo", Muc(q, PhienDien.KT_XEP) == "CanhBao" && m.Kq.CanhBao.Contains("số cáp song song nhiều hơn số mạch đi chung đã gõ"), Muc(q, PhienDien.KT_XEP));
         m = LoBom("SOI", "3"); Mot(m);
         k.So("DN-4 cáp trong không khí không dùng K4", m.Kq.Ki[4], 1, 0);
-        // Bơm 200 kW chôn (AT 500) và hai bơm 132 kW trong ống (AT 315). 3 mạch: bơm chôn 3×150 (271·3·0,96·0,65 = 507), hai bơm kia 2×120 (268·2·0,7·0,91 = 341) ⇒ 7 cáp.
-        // 7 mạch: K4 ngoài bảng, bơm chôn trống dây nhưng vẫn là 3 cáp; hai bơm kia 3×95 (233·3·0,54·0,91 = 343) ⇒ 9 cáp. 9 mạch: 233·3·0,5·0,91 = 318,05
+        // Cáp chôn và cáp trong không khí đếm riêng. Bơm 200 kW chôn một mình (AT 500): 1 mạch 2×150 (271·2·0,96 = 520) ⇒ 2 mạch, 2×240 = 351·2·0,96·0,75 = 505,44.
+        // Hai bơm 132 kW trong ống (AT 315): 2 mạch 2×95 (233·2·0,8·0,91 = 339) ⇒ 4 mạch, 2×120 = 268·2·0,65·0,91 = 317,04
         b = new LoDien[3];
         for (int i = 0; i < 3; i++) b[i] = L("B" + i, "PHA", "3", "P", i == 0 ? "200" : "132", "COS", "0,86", "ETA", "0,94", "L", "45", "CACH", i == 0 ? "D" : "B2");
         q = Tinh(Ds(b));
-        k.Chu("DN-4 lộ chôn ngoài bảng vẫn kể số cáp đã chọn khi đếm mạch", Chon(b[1], "AT SOI S") + " " + SoVn.Viet(b[1].Kq.Ki[5], 2) + " " + SoVn.Viet(b[1].Kq.IcpK, 2), "315 3 95 0,50 318,05");
-        k.Chua("DN-4 lộ chôn đó: báo 9 mạch, gõ DN_K4", Thieu(q), "9 mạch, gõ DN_K4");
+        k.Chu("DN-4 lộ chôn chỉ đếm cáp chôn", Chon(b[0], "AT SOI S") + " " + SoVn.Viet(b[0].Kq.Ki[4], 2) + " " + SoVn.Viet(b[0].Kq.IcpK, 2) + " " + b[0].Kq.SoMach, "500 2 240 0,75 505,44 2");
+        k.Chu("DN-4 lộ trong ống chỉ đếm cáp trong không khí", Chon(b[1], "AT SOI S") + " " + SoVn.Viet(b[1].Kq.Ki[5], 2) + " " + SoVn.Viet(b[1].Kq.IcpK, 2) + " " + b[1].Kq.SoMach, "315 2 120 0,65 317,04 4");
+        Tinh(Ds(b), "DN_SO_MACH", "5");
+        k.Chu("DN-4 gõ số mạch thì dùng cho cả hai", b[0].Kq.SoMach + " " + b[1].Kq.SoMach + " " + SoVn.Viet(b[0].Kq.Ki[4], 2) + " " + SoVn.Viet(b[1].Kq.Ki[5], 2), "5 5 0,55 0,60");
+        // Ba bơm 200 kW chôn: 3 mạch 3×150 (271·3·0,96·0,65 = 507) ⇒ 9 mạch, K4 ngoài bảng: trống dây nhưng vẫn là 3 cáp mỗi lộ
+        b = new LoDien[3];
+        for (int i = 0; i < 3; i++) b[i] = L("B" + i, "PHA", "3", "P", "200", "COS", "0,86", "ETA", "0,94", "L", "45", "CACH", "D");
+        k.Chua("DN-4 lộ chôn ngoài bảng vẫn kể số cáp đã chọn khi đếm mạch", Thieu(Tinh(Ds(b))), "9 mạch, gõ DN_K4");
     }
 
     /// TCVN 9206:2012 5.10: động cơ chữa cháy lấy hệ số yêu cầu bằng 1.
@@ -682,7 +688,7 @@ public class Thu19_Dien
         l = L("TTBC", "P", "1", "L", "10", "S", "2,5", "CAP", "Cáp chống cháy 2C"); q = Mot(l);
         k.Dung("DN-R tên cáp không cho biết cách điện: tính theo DN_CACH_DIEN, cảnh báo", SoVn.Viet(l.Kq.IcpK, 2) == "32,76" && Muc(q, PhienDien.KT_CAP) == "CanhBao" && O(q, 0, 35) == "CẢNH BÁO" && Bg(q).Contains("tên cáp không cho biết cách điện"), Muc(q, PhienDien.KT_CAP) + O(q, 0, 35));
 
-        foreach (string t in new string[] { "AVV-FR", "Cáp nhôm AXV/FR", "0,6/1kV Al/XLPE", "LV-ABC 4x50", "cap nhom" }) LoiCo(k, "cáp nhôm " + t, Mot(L("A", "P", "1", "L", "1", "CAP", t)), "ô Loại cáp: bảng dòng cho phép chỉ có ruột đồng");
+        foreach (string t in new string[] { "AVV-FR", "Cáp nhôm AXV/FR", "0,6/1kV Al/XLPE", "LV-ABC 4x50", "AV 1x50", "cap nhom" }) LoiCo(k, "cáp nhôm " + t, Mot(L("A", "P", "1", "L", "1", "CAP", t)), "ô Loại cáp: bảng dòng cho phép chỉ có ruột đồng");
         LoiCo(k, "cáp nhôm ở DN_CAP", Mot(L("A", "P", "1", "L", "1"), "DN_CAP", "Al/XLPE/PVC-FR"), "(DN_CAP)");
         k.Chu("DN-R nhóm A chống cháy không phải nhôm", Loi(Mot(L("A", "P", "1", "L", "1", "CAP", "Cu/XLPE/PVC-FR nhóm A"))) + Loi(Mot(L("A", "P", "1", "L", "1", "CAP", "CXV HALOGEN"))), "");
 

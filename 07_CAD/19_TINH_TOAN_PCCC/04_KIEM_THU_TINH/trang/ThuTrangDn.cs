@@ -77,6 +77,7 @@ public static partial class ThuTrangTl
         Kt("  Icp·K 21,29 A, Ik chua biet, EM chua noi nguon: canh bao co ly do", Hien(ODn("TTBC", "KQ_ICPK")) == "21,29" && Hien(ODn("TTBC", "KQ_IK")) == "—" && Hien(ODn("EM", "KQ_KL")) == "CẢNH BÁO" && ODn("EM", "KQ_KL").ToolTipText.Contains("chưa kể đoạn phía trên"), Hien(ODn("TTBC", "KQ_ICPK")) + ODn("EM", "KQ_KL").ToolTipText);
         int tay = LoDn("TTBC").Tay.Count; foreach (string c in new string[] { "TU", "TB", "AT", "CAP", "S", "L", "KQ_CD" }) { LuoiDn.CurrentCell = ODn("TTBC", c); Bom(); }
         Kt("  luot qua o trong, o hop chon: khong ghi gi", LoDn("TTBC").Tay.Count == tay && LoDn("TTBC")["AT"] == "" && LoDn("TTBC")["TB"] == "", string.Join(",", new List<string>(LoDn("TTBC").Tay).ToArray()));
+        Kt("  chua biet may bien ap: o Ket luan CANH BAO, noi chua kiem kha nang cat", Hien(ODn("TTBC", "KQ_KL")) == "CẢNH BÁO" && ODn("TTBC", "KQ_KL").ToolTipText.Contains("chưa kiểm khả năng cắt"), Hien(ODn("TTBC", "KQ_KL")) + ODn("TTBC", "KQ_KL").ToolTipText);
         LuoiDn.CurrentCell = ODn("TTBC", "AT"); LuoiDn.BeginEdit(false); Bom(); Kt("  o trong dang go: trong o khong co san so may chon", LuoiDn.EditingControl != null && LuoiDn.EditingControl.Text == "", LuoiDn.EditingControl == null ? "khong mo" : LuoiDn.EditingControl.Text);
 
         // ----- 4. gõ ô, ô không đạt, xoá trắng, hộp chọn -----
@@ -140,7 +141,11 @@ public static partial class ThuTrangTl
         }
         ((Form)typeof(CuaSoTroGiup).GetField("khung", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Close(); Bom(); Hop();
         doc.Name = "mat bang.dwg"; dn.MoLai(); Bom(); Kt("DN dang o ban ve khac (do tuyen): noi so do cua ban ve nao, van tinh", TtDn.Contains("bản vẽ dn.dwg, đang mở mat bang.dwg") && Hien(ODn("EX", "KQ_CD")).Length > 0, TtDn); doc.Name = "dn.dwg";
+        Lenh.LuuTenKhac = true; doc.Name = "luu.dwg"; dn.MoLai(); Bom(); Kt("DN luu ten khac: khong bao ban ve khac, phien theo ten moi", !TtDn.Contains("đang mở") && PhienDien.BanVe == "luu.dwg", TtDn + PhienDien.BanVe); doc.Name = "dn.dwg"; dn.MoLai(); Bom(); Lenh.LuuTenKhac = false;
+        string mauCu = GiaoDien.ChuDe; GiaoDien.DatChuDe("toi"); CuaSoTinhToan.Mo("19"); CuaSoTinhToan.Mo("16"); GiaoDien.DatChuDe("sang"); CuaSoTinhToan.Mo("19"); Bom(); TextBox tomDn = Fd<TextBox>("tomTat");
+        Kt("DN doi kieu mau khi dang o trang khac: ve lai van doc duoc", TuongPhan(tomDn.ForeColor, tomDn.BackColor) >= 3 && LuoiDn.BackgroundColor == GiaoDien.Bang().BackgroundColor, tomDn.ForeColor + " " + tomDn.BackColor); GiaoDien.DatChuDe(mauCu);
         cuaSoDn.Close(); Bom();
+        Kt("  dong cua so: khong giu trang nao", GiaoDien.DangMo.Count == 0, GiaoDien.DangMo.Count.ToString());
         foreach (string s in new string[] { "Quét sơ đồ", "Đo chiều dài" })
         {
             MoDn(); LuoiDn.CurrentCell = ODn("TTBC", "L"); Bom(); BamDn(s); cuaSoDn.Close(); Bom(); doc.Xong(true); Bom(); h = Hop();

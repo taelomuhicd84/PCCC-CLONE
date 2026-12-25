@@ -337,6 +337,8 @@ namespace TKPCCC.TinhToan.Dien
 
         void Hien()
         {
+            Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            bool khacBanVe = doc != null && !Lenh.TT_DienCungBanVe(doc); // trước khi tính: bản vẽ đã lưu tên khác thì phiên đổi tên, thư mục theo
             bool banQuyen = BanQuyen.ChoChay();
             kq = banQuyen ? PhienDien.Tinh() : new KqDien();
             dangNap = true;
@@ -364,8 +366,7 @@ namespace TKPCCC.TinhToan.Dien
                         if (p.Muc == m) sb.Append("\r\n  • ").Append(p.Ten).Append(": ").Append(p.GiaTri).Append(" (cần ").Append(p.DieuKien).Append("). ").Append(p.GhiChu);
             }
             foreach (string s in PhienDien.LuuY) sb.Append("\r\nLưu ý: ").Append(s);
-            Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
-            if (doc != null && PhienDien.KhacBanVe(doc.Name)) sb.Append("\r\nSơ đồ đã quét ở bản vẽ ").Append(Path.GetFileName(PhienDien.BanVe)).Append(", đang mở ").Append(Path.GetFileName(doc.Name)).Append(".");
+            if (khacBanVe) sb.Append("\r\nSơ đồ đã quét ở bản vẽ ").Append(Path.GetFileName(PhienDien.BanVe)).Append(", đang mở ").Append(Path.GetFileName(doc.Name)).Append(".");
             tomTat.ForeColor = xau ? GiaoDien.Do : GiaoDien.ChuDam;
             tomTat.Text = sb.ToString();
             if (kq.So == null || kq.Lo.Count == 0) luoiKq.Nap(null, null); else luoiKq.Nap(kq.So.Bang, kq.So.Kiem);

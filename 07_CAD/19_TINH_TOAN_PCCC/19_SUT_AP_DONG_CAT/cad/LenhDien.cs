@@ -140,7 +140,7 @@ namespace TKPCCC
             if (!(dai > 0)) { ed.WriteMessage("\n[TKPCCC] Tuyến đã chọn dài 0 m: chiều dài lộ " + den + " giữ nguyên."); return; }
             string moTa = SoVn.VietGon(met, 2) + " m" + (them > 0 ? " (đã cộng " + SoVn.VietGon(them, 2) + " m đoạn đứng, đấu nối)" : "");
             bool cong = cu.Length > 0 && TT_HoiTu(ed, "Vừa đo " + moTa + ", lộ " + den + " đang ghi " + cu + " m", new[] { "Thay", "Cong" }, "Thay") == "Cong";
-            if (!PhienDien.DatChieuDai(den, met, cong)) { ed.WriteMessage("\n[TKPCCC] Lỗi: không ghi được chiều dài, bảng không còn lộ " + den + "."); return; }
+            if (!PhienDien.DatChieuDai(den, met, cong)) { ed.WriteMessage("\n[TKPCCC] Lỗi: chưa ghi chiều dài, " + (TT_TimLo(den) == null ? "bảng không còn lộ " + den : "ô L của lộ " + den + " đang ghi \"" + cu + "\", không đọc ra số: sửa ô đó hoặc đo lại rồi chọn Thay") + "."); return; }
             ed.WriteMessage("\n[TKPCCC] Lộ " + den + ": chiều dài " + (cu.Length > 0 ? cu + " m" : "(trống)") + " → " + lo["L"] + " m; vừa đo " + sr.Value.Count + " đường, " + moTa + (cong ? ", cộng thêm." : "."));
             TT_In(ed, "DIEN_L", "lo=" + den + " m=" + lo["L"]);
             TT_MoUi("19");

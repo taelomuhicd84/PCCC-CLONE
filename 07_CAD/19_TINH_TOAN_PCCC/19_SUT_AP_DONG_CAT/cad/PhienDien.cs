@@ -213,7 +213,7 @@ namespace TKPCCC.TinhToan.Dien
             O(d, "DN_X", CA, "Điện kháng cáp", "x", "Ω/km", "", 0, 1, "tham khảo", "Trống = " + V(BangDien.H("x_nho")) + " tới " + V(BangDien.H("x_moc")) + " mm², " + V(BangDien.H("x_lon")) + " từ cỡ lớn hơn");
             O(d, "DN_L_CONG", CA, "Cộng thêm mỗi tuyến khi đo", "", "m", "0", 0, 500, "", "Đoạn đứng, đấu nối không có trên mặt bằng");
             O(d, "DN_NHOM", HS, "Cách xếp cáp", "", "", TU_DONG, KO, KO, ABB + "bảng 5", "TU DONG: theo cách lắp của từng lộ (E, F: THANG; C: TUONG; B1, B2: BO). THANG: một lớp trên thang cáp; MANG: máng đục lỗ; TUONG: sát tường, sàn, máng kín; BO: bó chung, trong ống; RIENG: đi riêng", TU_DONG, "THANG", "MANG", "TUONG", "BO", "RIENG");
-            O(d, "DN_SO_MACH", HS, "Số mạch đi chung", "", "", "", 1, 100, ABB + "bảng 5, bảng 11", "Trống = tổng số cáp trong bảng, kể cả cáp song song máy chọn");
+            O(d, "DN_SO_MACH", HS, "Số mạch đi chung", "", "", "", 1, 100, ABB + "bảng 5, bảng 11", "Trống = tổng số cáp trong bảng, kể cả cáp song song máy chọn; cáp chôn đếm riêng");
             O(d, "DN_NHIET", HS, "Nhiệt độ không khí", "", "°C", "40", 10, 80, ABB + "bảng 4", "Tra K6");
             O(d, "DN_NHIET_DAT", HS, "Nhiệt độ đất", "", "°C", "25", 10, 80, ABB + "bảng 10", "Tra K1, chỉ dùng cho cách lắp D");
             O(d, "DN_K1", HS, "Hệ số nhiệt độ đất", "K1", "", "", 0.1, 2, ABB + "bảng 10", "Trống = tra theo nhiệt độ đất. Chỉ dùng cho cách lắp D");
@@ -298,22 +298,23 @@ namespace TKPCCC.TinhToan.Dien
                 kq.Uk = double.IsNaN(G(ts, "DN_UK")) ? BangDien.Uk(kq.SBa) : G(ts, "DN_UK");
                 kq.IkNguon = TinhDien.IkMax(U20(ts), 0, TinhDien.XBienAp(kq.SBa, kq.Uk, U20(ts)));
             }
-            double soMach = G(ts, "DN_SO_MACH");
-            bool tuDem = double.IsNaN(soMach);
-            if (tuDem) { soMach = 0; foreach (Nut n in ds) soMach += double.IsNaN(n.O("SOI")) ? 1 : n.O("SOI"); }
+            double go = G(ts, "DN_SO_MACH");
+            bool tuDem = double.IsNaN(go);
+            double[] soMach = { go, go }; // [0] cáp trong không khí, [1] cáp chôn: hai bên không nung nhau nên đếm riêng
+            if (tuDem) { soMach[0] = soMach[1] = 0; foreach (Nut n in ds) soMach[Chon(n, ts)] += double.IsNaN(n.O("SOI")) ? 1 : n.O("SOI"); }
             while (true)
             {
                 for (int i = ds.Count - 1; i >= 0; i--) TaiVaThietBi(ds[i], ts);
-                foreach (Nut n in ds) CapVaSutAp(n, ts, soMach, kq);
-                double dem = 0;
+                foreach (Nut n in ds) CapVaSutAp(n, ts, soMach[Chon(n, ts)], kq);
+                double[] dem = new double[2];
                 foreach (Nut n in ds)
                 {
                     if (n.HetCo) n.Dem = SOI_MAX; // hết cỡ dây: cần từ 6 cáp trở lên, không phải 1
                     else if (!double.IsNaN(n.S) || n.Soi > n.Dem) n.Dem = n.Soi; // chưa có dây (số mạch vừa vượt bảng hệ số): giữ số cáp của lượt trước
-                    dem += n.Dem;
+                    dem[Chon(n, ts)] += n.Dem;
                 }
-                if (!tuDem || dem <= soMach) break;
-                soMach = dem; // máy vừa thêm cáp song song: đi chung nhiều cáp hơn thì hệ số nhóm nhỏ hơn, tính lại. Số mạch chỉ tăng, mỗi lộ tối đa 6 cáp nên chắc chắn dừng
+                if (!tuDem || dem[0] <= soMach[0] && dem[1] <= soMach[1]) break;
+                for (int i = 0; i < 2; i++) soMach[i] = Math.Max(soMach[i], dem[i]); // máy vừa thêm cáp song song: đi chung nhiều cáp hơn thì hệ số nhóm nhỏ hơn, tính lại. Số mạch chỉ tăng, mỗi lộ tối đa 6 cáp nên chắc chắn dừng
             }
             foreach (Nut n in ds)
             {
@@ -326,7 +327,7 @@ namespace TKPCCC.TinhToan.Dien
             so.TieuDe = "Thuyết minh tính sụt áp, chọn cáp và thiết bị đóng cắt điện";
             so.HangMuc = TEN; so.BanVe = kq.BanVe; so.CheDo = kq.BanVe.Length == 0 ? "Nhập tay" : "Theo bản vẽ";
             so.DsThamSo = ts;
-            KiemTra(so, ds, ts, kq, soMach);
+            KiemTra(so, ds, ts, kq);
             if (ds.Exists(delegate(Nut n) { return n.Loai == "DONG_CO"; }))
                 so.GhiChu.Add("Động cơ chữa cháy, hút khói: nơi cắt quá tải làm mất điện gây nguy hiểm lớn hơn thì thiết bị bảo vệ quá tải không được tự động cắt, mà phải có biện pháp theo dõi quá tải (" + QC + "2.3.8.3).");
             List<string> motPha = new List<string>();
@@ -541,9 +542,13 @@ namespace TKPCCC.TinhToan.Dien
         static bool CanTrungTinh(Nut n) { return !n.BaPha || n.Con.Exists(CanTrungTinh); }
 
         /// Từ trên xuống: cáp, dòng cho phép, sụt áp cộng dồn, ngắn mạch.
+        /// 1: cáp của lộ chôn trong đất (cách lắp D), 0: đi trong không khí.
+        static int Chon(Nut n, List<ThamSo> ts) { return (n.Lo["CACH"].Length > 0 ? n.Lo["CACH"] : C(ts, "DN_CACH")) == "D" ? 1 : 0; }
+
         static void CapVaSutAp(Nut n, List<ThamSo> ts, double soMach, KqDien kq)
         {
             KqLo k = n.Kq; Nut cha = n.Cha;
+            k.SoMach = soMach;
             k.DuPhiaTren = cha == null ? n.Nguon : cha.Kq.DuPhiaTren;
             // chưa có dây thì tổng trở là chưa biết, không phải 0: lộ con nối sau nó cũng chưa tính được ngắn mạch
             n.Icu = n.RPha = n.XPha = n.RTt = n.XTt = n.LsPha = n.LsTt = double.NaN;
@@ -687,7 +692,7 @@ namespace TKPCCC.TinhToan.Dien
         static MucDat M(bool dat, bool chiCanhBao) { return dat ? MucDat.Dat : chiCanhBao ? MucDat.CanhBao : MucDat.KhongDat; }
         static string V2(double x) { return SoVn.Viet(x, 2); }
 
-        static void KiemTra(SoTinh so, List<Nut> ds, List<ThamSo> ts, KqDien kq, double soMach)
+        static void KiemTra(SoTinh so, List<Nut> ds, List<ThamSo> ts, KqDien kq)
         {
             double duMax = G(ts, "DN_DU_MAX"), duKd = G(ts, "DN_DU_KD");
             Kt dong = new Kt(KT_DONG, "Idm ≤ AT (nên Itt = " + C(ts, "DN_KAT") + "·Idm ≤ AT)", QC + "2.6.3.1"), cap = new Kt(KT_CAP, "AT ≤ Icp·K", QC + "2.6.3.1"),
@@ -727,11 +732,11 @@ namespace TKPCCC.TinhToan.Dien
                 if (k.Nhom.Length > 0)
                 {
                     string cach = n.Lo.Dung("CACH");
-                    bool hop = k.Nhom == "BO" || k.Nhom == "RIENG" || (k.Nhom == "TUONG" ? cach == "C" : cach == "E" || cach == "F"), duMach = k.Nhom == "RIENG" || n.Soi <= soMach;
-                    xep.Xet(n, M(hop && duMach, true), 0, "cách lắp " + cach + ", xếp " + k.Nhom + ", " + V(soMach) + " mạch", hop ? "số cáp song song nhiều hơn số mạch đi chung đã gõ" : "cách xếp " + k.Nhom + " không đi với cách lắp " + cach);
+                    bool hop = k.Nhom == "BO" || k.Nhom == "RIENG" || (k.Nhom == "TUONG" ? cach == "C" : cach == "E" || cach == "F"), duMach = k.Nhom == "RIENG" || n.Soi <= k.SoMach;
+                    xep.Xet(n, M(hop && duMach, true), 0, "cách lắp " + cach + ", xếp " + k.Nhom + ", " + V(k.SoMach) + " mạch", hop ? "số cáp song song nhiều hơn số mạch đi chung đã gõ" : "cách xếp " + k.Nhom + " không đi với cách lắp " + cach);
                 }
-                else if (double.IsNaN(G(ts, "DN_K4")) && n.Soi > soMach) // cáp chôn: K4 tra theo số mạch gõ, thiếu cáp song song thì K4 lớn quá
-                    xep.Xet(n, MucDat.CanhBao, 0, "cáp chôn, " + V(n.Soi) + " cáp song song, " + V(soMach) + " mạch", "số cáp song song nhiều hơn số mạch đi chung đã gõ");
+                else if (double.IsNaN(G(ts, "DN_K4")) && n.Soi > k.SoMach) // cáp chôn: K4 tra theo số mạch gõ, thiếu cáp song song thì K4 lớn quá
+                    xep.Xet(n, MucDat.CanhBao, 0, "cáp chôn, " + V(n.Soi) + " cáp song song, " + V(k.SoMach) + " mạch", "số cáp song song nhiều hơn số mạch đi chung đã gõ");
                 string cachLap = n.Lo.Dung("CACH");
                 if (loiCap.Length > 0 && loiCap != "1C" && (cachLap == "B1" || cachLap == "F"))
                     xep.Xet(n, MucDat.CanhBao, 1, "cáp " + loiCap + ", cách lắp " + cachLap, "cáp nhiều lõi không đi với cách lắp " + cachLap + " (dây, cáp một lõi), chưa chắc dòng cho phép: chọn " + (cachLap == "B1" ? "B2" : "E"));
