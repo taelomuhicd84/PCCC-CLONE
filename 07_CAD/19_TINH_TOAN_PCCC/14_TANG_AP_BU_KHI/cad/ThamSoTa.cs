@@ -110,7 +110,7 @@ namespace TKPCCC.TinhToan.TangAp
                 O(d, "TA_KHE_DOI", N3, "Hai cánh", "Ae0", "m²", V(H("khe_doi")), 0.0005, 1, EN + ", Bảng A.3", "Cửa 2 x 1,6 m; cỡ khác nhân theo chu vi và khe giữa");
                 O(d, "TA_KHE_TM", N3, "Cửa thang máy", "Ae0", "m²", V(H("khe_tm")), 0.0005, 1, EN + ", Bảng A.3", "Không đổi theo cỡ cửa; có catalogue thì gõ lại");
 
-                O(d, "TA_AVAN", N4, "Diện tích thông thoáng van xả áp chọn", "Av", "m²", "", 0.001, 50, CAT, "Trống = chỉ in diện tích cần");
+                O(d, "TA_AVAN", N4, "Diện tích thông thoáng van xả áp chọn", "Av", "m²", "", 0.001, 50, CAT, "Một cỡ cho mọi tầng. Trống = máy đề xuất cỡ cho từng tầng");
                 O(d, "TA_FDC", N4, "Lực tay co thuỷ lực", "Fdc", "N", "", 0, 500, CAT, "Trống = chỉ in lực do áp dư");
                 O(d, "TA_DTAY", N4, "Tay nắm cách mép cánh", "d", "m", "0,06", 0, 0.25, QU, "");
             }

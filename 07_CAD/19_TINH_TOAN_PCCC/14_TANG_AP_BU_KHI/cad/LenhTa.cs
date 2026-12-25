@@ -31,7 +31,7 @@ namespace TKPCCC
         {
             return delegate
             {
-                TT_TaTin = "";
+                TT_TaTin = ""; PhienTangAp.DsHe13 = TT_HkDsHe;
                 try { viec(); }
                 catch (System.Exception ex) { TT_TaTin = "Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: " + ex.Message.TrimEnd('.') + "."; throw; }
             };
@@ -104,11 +104,11 @@ namespace TKPCCC
             PhienTangAp.DatQuet(doc.Name, quet);
             HeTa bu = PhienTangAp.BuKhiDangMo();
             string lyDo = bu == null ? "chưa tính hút khói ở phép tính 13" : PhienTangAp.LayTuHutKhoi(bu);
-            if (bu != null && Hk.Chu(bu.Ts, "TA_LH") == "") { PhienTangAp.He.Remove(bu); bu = null; }
-            if (bu == null) ke.Add("Chưa lập hệ bù khí: " + lyDo.TrimEnd('.') + ". Có hút khói thì bấm Thêm hệ, gõ lưu lượng khói hút.");
+            if (bu != null && bu.He13 == "" && Hk.Chu(bu.Ts, "TA_LH") == "") { PhienTangAp.He.Remove(bu); bu = null; }
+            if (bu == null) ke.Add(PhienTangAp.CHUA_LAP + ": " + lyDo.TrimEnd('.') + ". Có hút khói thì bấm Thêm hệ, gõ lưu lượng khói hút.");
             else ke.Add(bu.Ten() + ": lưu lượng khói hút " + Hk.Chu(bu.Ts, "TA_LH") + " m³/h " + (lyDo == "" ? "lấy từ phép tính 13." : "giữ số cũ, " + lyDo + "."));
-            List<string> chua = cung13 ? PhienTangAp.ChuaBuKhi() : new List<string>(); if (bu != null) chua.Remove(PhienHutKhoi.TenHe());
-            if (chua.Count > 0) ke.Add("Hệ hút khói ở phép tính 13 chưa có hệ bù khí: " + string.Join(", ", chua) + ". Mở từng hệ ở phép tính 13 rồi quét lại ở đây.");
+            string chua = cung13 ? PhienTangAp.NhacChuaBu(bu != null ? PhienHutKhoi.TenHe() : "") : "";
+            if (chua != "") ke.Add(chua);
             ttTaCua = h;
             PhienTangAp.ThuMucKq = TT_ThuMucKetQua(db);
             PhienTangAp.DauBanVe = Guid.NewGuid().ToString("N");

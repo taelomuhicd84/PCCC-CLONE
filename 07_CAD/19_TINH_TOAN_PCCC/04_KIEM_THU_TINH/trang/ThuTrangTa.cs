@@ -141,6 +141,14 @@ public static partial class ThuTrangTl
         // ----- 10. bản vẽ khác; không có bản vẽ -----
         doc.Name = "khac.dwg"; ta.MoLai(); Bom(); n = gui.Count; h = BamTa("Vẽ kết quả"); Kt("TA ban ve khac: bao, chan ve", ChuTa().Contains("SỐ LIỆU CỦA BẢN VẼ KHÁC (ta.dwg)") && h.Contains("bản vẽ khác") && gui.Count == n, ChuTa() + h); doc.Name = "ta.dwg";
         var dsDoc = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; dsDoc.MdiActiveDocument = null; h = BamTa("Quét bản vẽ"); dsDoc.MdiActiveDocument = doc; Kt("  khong co ban ve: bao, cua so con", h.Contains("Chưa mở bản vẽ") && cs.Visible, h);
+        // ----- 11. phép tính 13 đổi sau khi đã lấy số (14C-8) -----
+        PhienTangAp.He.Clear(); PhienTangAp.LuuY.Clear(); PhienTangAp.BanVe = ""; PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); PhienHutKhoi.DatVung("ta.dwg", new List<VungHk> { VungHkMoi("KHO", 0, 20, 10) }, new double[] { 0, 0 });
+        HeTa he8 = PhienTangAp.ThemHe(LoaiHe.BuKhi); PhienTangAp.LayTuHutKhoi(he8); ta.MoLai(); Bom(); TheTa("Số liệu"); string lh1 = Hk.Chu(he8.Ts, "TA_LH");
+        PhienHutKhoi.DatVung("ta.dwg", new List<VungHk> { VungHkMoi("KHO", 0, 40, 10) }, new double[] { 0, 0 }); ta.MoLai(); Bom(); string lh2 = Hk.Chu(he8.Ts, "TA_LH");
+        Kt("TA phep tinh 13 doi, mo lai trang: o Luu luong khoi hut theo so moi", lh1 != lh2 && Convert.ToString(HangTs(LuoiTsTa(), "TA_LH").Cells[2].Value) == lh2, lh1 + " / " + lh2 + " / " + HangTs(LuoiTsTa(), "TA_LH").Cells[2].Value);
+        DataGridView l8 = LuoiTsTa(); cs.Activate(); l8.Focus(); Bom();
+        foreach (string ma in new string[] { "TA_LH", "TA_TK", "TA_YK", "TA_TKK" }) { l8.CurrentCell = HangTs(l8, ma).Cells[2]; if (!l8.IsCurrentCellInEditMode) l8.BeginEdit(false); Bom(); }
+        Kt("  bam luot qua o, khong go gi: so va nguon con nguyen", Hk.Chu(he8.Ts, "TA_LH") == lh2 && Hk.Tim(he8.Ts, "TA_LH").Nguon == NguonSo.Tinh && Hk.Tim(he8.Ts, "TA_TK").Nguon == NguonSo.Tinh, Hk.Chu(he8.Ts, "TA_LH") + " " + Hk.Tim(he8.Ts, "TA_LH").Nguon);
         cs.Close(); Bom(); PhienTangAp.He.Clear(); PhienTangAp.LuuY.Clear(); PhienTangAp.BanVe = ""; PhienHutKhoi.Vung.Clear(); PhienHutKhoi.Ts = new List<ThamSo>(); PhienHutKhoi.BanVe = "";
     }
 }

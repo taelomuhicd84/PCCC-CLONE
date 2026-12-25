@@ -93,10 +93,10 @@ namespace TKPCCC
             QXoa(); he = QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "KHOANG ĐỆM"), QTang("T2", "MẶT BẰNG TẦNG 2-10", 9, 40, "KHOANG ĐỆM"));
             k.Dung("TA-Q mọi tầng có khoang đệm: giếng không lập hệ (D.10 a)", !he.Exists(h => h.Loai == LoaiHe.GiengThang) && QCo(he, LoaiHe.KhoangDem, "b", "1-10"), QMoTa(he));
 
-            // hai khối nhà trong một cửa sổ
+            // một tầng vẽ hai lần trong một cửa sổ
             QXoa(); string bao = "";
-            try { QChay(QTang("T1", "MẶT BẰNG TẦNG 1 - KHỐI A", 1, 0, "SẢNH"), QTang("T1", "MẶT BẰNG TẦNG 1 - KHỐI B", 1, 40, "SẢNH")); } catch (Exception ex) { bao = ex.Message; }
-            k.Dung("TA-Q hai mặt bằng cùng tầng: dừng, nêu tên cả hai", bao.Contains("cùng tầng 1") && bao.Contains("KHỐI A") && bao.Contains("KHỐI B"), bao);
+            try { QChay(QTang("T1", "MẶT BẰNG TẦNG 1, BẢN A", 1, 0, "SẢNH"), QTang("T1", "MẶT BẰNG TẦNG 1, BẢN B", 1, 40, "SẢNH")); } catch (Exception ex) { bao = ex.Message; }
+            k.Dung("TA-Q hai mặt bằng cùng tầng: dừng, nêu tên cả hai", bao.Contains("cùng tầng 1") && bao.Contains("BẢN A") && bao.Contains("BẢN B"), bao);
 
             // tên mặt bằng ⇒ cột Tầng
             string[,] ten = { { "MẶT BẰNG TẦNG 2-10", "2-10" }, { "MẶT BẰNG TẦNG 2 ĐẾN TẦNG 10", "2-10" }, { "MẶT BẰNG TẦNG 2 ĐẾN 10", "2-10" }, { "MẶT BẰNG TẦNG 2 - TẦNG 10", "2-10" }, { "MẶT BẰNG TẦNG 2÷10", "2-10" }, { "MẶT BẰNG TẦNG 3, 5, 7-10", "3, 5, 7-10" }, { "MẶT BẰNG TẦNG 3 VÀ 4", "3-4" },
