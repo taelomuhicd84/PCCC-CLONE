@@ -90,6 +90,11 @@ namespace TKPCCC.TinhToan.MoPhong
                     foreach (List<double[]> d in new List<List<double[]>>(k.Luoi.P.Lo) { k.Luoi.P.Bien }) g.DrawPolygon(but, d.ConvertAll(p => P(p[0], p[1])).ToArray());
 
             List<RectangleF> da = new List<RectangleF>();
+            Func<Font, string, Color, PointF, bool> ghi = (c, s, mau, q) => // chữ lòi khỏi hình thì bị xén: coi như không có chỗ
+            {
+                SizeF k = g.MeasureString(s, c);
+                return g.ClipBounds.Contains(new RectangleF(q.X - k.Width / 2 + 2, q.Y - k.Height / 2 + 2, k.Width - 4, k.Height - 4)) && VeGdi.VeChu(g, c, s, mau, q.X, q.Y, true, false, da, Color.White);
+            };
             foreach (TbMp t in bd.Tb)
             {
                 PointF p = P(t.X, t.Y); float r = f.Size * 0.42f;
@@ -101,7 +106,7 @@ namespace TKPCCC.TinhToan.MoPhong
                 if (t.Nhan == "") continue;
                 PointF p = P(t.X, t.Y); float d = f.Size * 1.05f, rong = g.MeasureString(t.Nhan, f).Width / 2 + d / 2;
                 foreach (PointF q in new PointF[] { new PointF(p.X, p.Y - d), new PointF(p.X, p.Y + d), new PointF(p.X + rong, p.Y), new PointF(p.X - rong, p.Y) })
-                    if (VeGdi.VeChu(g, f, t.Nhan, Toi(t.Mau), q.X, q.Y, true, false, da, Color.White)) break;
+                    if (ghi(f, t.Nhan, Toi(t.Mau), q)) break;
             }
             List<string> so = new List<string>();
             foreach (KqPhongMp k in bd.Kq)
@@ -120,7 +125,7 @@ namespace TKPCCC.TinhToan.MoPhong
                     {
                         double x = k.Luoi.X(i), y = k.Luoi.Y(i); PointF q = P(x, y);
                         if (lan < 3 && !(p.Trong(x - a, y - b) && p.Trong(x + a, y - b) && p.Trong(x - a, y + b) && p.Trong(x + a, y + b))) continue;
-                        if (xong = VeGdi.VeChu(g, c, chu, Color.Black, q.X, q.Y, true, false, da, Color.White)) break;
+                        if (xong = ghi(c, chu, Color.Black, q)) break;
                     }
                     if (!xong) continue;
                     if (lan >= 2) so.Add(chu + " = " + ten.Replace("\n", ", "));
@@ -131,7 +136,7 @@ namespace TKPCCC.TinhToan.MoPhong
                 for (int n = 0; n < 16 * 12 && !xong; n++)              // vòng 16 hướng, xa dần
                 {
                     double goc = n % 16 * Math.PI / 8, xa = f.Size * (1.5 + n / 16 * 0.75); PointF q = new PointF(tam.X + (float)(xa * Math.Cos(goc)), tam.Y - (float)(xa * Math.Sin(goc)));
-                    if (!g.ClipBounds.Contains(new RectangleF(q.X - cm.Width / 2, q.Y - cm.Height / 2, cm.Width, cm.Height)) || !VeGdi.VeChu(g, fNho, ma, Color.Black, q.X, q.Y, true, false, da, Color.White)) continue;
+                    if (!ghi(fNho, ma, Color.Black, q)) continue;
                     xong = true; float cat = (float)Math.Min(1, Math.Min(cm.Width / 2 / Math.Max(1e-6, Math.Abs(q.X - tam.X)), cm.Height / 2 / Math.Max(1e-6, Math.Abs(q.Y - tam.Y))));
                     using (Pen dan = new Pen(Color.Black, net)) g.DrawLine(dan, tam.X, tam.Y, q.X + (tam.X - q.X) * cat, q.Y + (tam.Y - q.Y) * cat);
                 }
@@ -148,7 +153,7 @@ namespace TKPCCC.TinhToan.MoPhong
                             float dai = 0; for (int i = 1; i < ds.Length; i++) dai += Math.Abs(ds[i].X - ds[i - 1].X) + Math.Abs(ds[i].Y - ds[i - 1].Y);
                             if (dai < 6 * f.Size) continue;
                             foreach (int i in new int[] { ds.Length / 2, ds.Length / 4, 3 * ds.Length / 4 })
-                                if (VeGdi.VeChu(g, fNho, SoVn.VietGon(m, 3), Color.FromArgb(30, 30, 30), ds[i].X, ds[i].Y, true, false, da, Color.White)) break;
+                                if (ghi(fNho, SoVn.VietGon(m, 3), Color.FromArgb(30, 30, 30), ds[i])) break;
                         }
             return string.Join("; ", so);
         }

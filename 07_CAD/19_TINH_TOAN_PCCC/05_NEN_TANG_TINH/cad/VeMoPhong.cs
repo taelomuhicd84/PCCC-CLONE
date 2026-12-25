@@ -46,7 +46,7 @@ namespace TKPCCC
             {
                 DBText t = new DBText { TextStyleId = kieu, Height = c, TextString = s, Position = new Point3d(p.X, p.Y, 0), Justify = giua ? AttachmentPoint.MiddleCenter : AttachmentPoint.MiddleLeft, AlignmentPoint = new Point3d(p.X, p.Y, 0) };
                 t.SetDatabaseDefaults(db); t.TextStyleId = kieu; t.Height = c;
-                them(vao, t, lopNet, mau); t.AdjustAlignment(db);
+                them(vao, t, lopNet, mau); if (mau.IsEmpty) t.ColorIndex = 7; t.AdjustAlignment(db); // màu 7: trắng trên nền đen, đen trên nền trắng; không theo màu hiện hành
             };
             Action<BlockTableRecord, IList<Point2d>, double, Gdi.Color> duong = delegate(BlockTableRecord vao, IList<Point2d> d, double rong, Gdi.Color mau)
             {
@@ -69,14 +69,16 @@ namespace TKPCCC
             them(ms, brNen, lopMau, Gdi.Color.Empty);
             using (ObjectIdCollection day = new ObjectIdCollection(new ObjectId[] { brNen.ObjectId })) ((DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForWrite)).MoveToBottom(day);
 
-            Gdi.Color xam = Gdi.Color.FromArgb(50, 50, 50);
+            Gdi.Color xam = Gdi.Color.FromArgb(50, 50, 50); List<Point2d> daSo = new List<Point2d>();
             foreach (KqPhongMp k in bd.Kq)
                 foreach (double muc in bd.Thang.Nguong)
                     foreach (List<double[]> d in k.Luoi.DongMuc(k.Gia, muc))
                     {
                         duong(ms, d.ConvertAll(q => P(q[0], q[1])), net, xam);
                         double dai = 0; for (int i = 1; i < d.Count; i++) dai += Math.Abs(d[i][0] - d[i - 1][0]) + Math.Abs(d[i][1] - d[i - 1][1]);
-                        if (dai >= 8 * caoChu) chu(ms, SoVn.VietGon(muc, 3), P(d[d.Count / 2][0], d[d.Count / 2][1]), 0.8 * cao, true, xam);
+                        Point2d giua = P(d[d.Count / 2][0], d[d.Count / 2][1]);
+                        if (dai < 8 * caoChu || daSo.Exists(p => p.GetDistanceTo(giua) < 2 * cao)) continue; // các đường mức sát nhau: số sau đè số trước
+                        daSo.Add(giua); chu(ms, SoVn.VietGon(muc, 3), giua, 0.8 * cao, true, xam);
                     }
             foreach (TbMp t in bd.Tb)
             {
