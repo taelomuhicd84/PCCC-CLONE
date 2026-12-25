@@ -113,6 +113,11 @@ namespace TKPCCC.TinhToan
             string g = string.Join("\n", b.GhiChu.ToArray());
             k.Chua("XD ghi chú gom lộ cùng một câu", g, "KHÔNG ĐẠT: AT lớn hơn dòng cho phép của cáp (lộ TTBC, TTDKXF 2).");
             k.Chua("XD ghi chú lộ cảnh báo", g, "CẢNH BÁO: cộng dồn chưa kể đoạn phía trên (lộ EM).");
+            k.Chua("XD chưa biết máy biến áp: nói dưới bảng", g, "Chưa kiểm khả năng cắt ngắn mạch: chưa biết công suất máy biến áp");
+            KqDien co = Mau(); co.SBa = 400; k.Dung("XD biết máy biến áp thì không có câu đó", !XuatDien.Bang(co).GhiChu.Exists(delegate(string s) { return s.Contains("chưa biết công suất máy biến áp"); }));
+            kq.Lo[2].Kq.IkDau = 60290; kq.Lo[2]["ICU"] = "65"; // MCB chỉ tới 25 kA: Icu 65 đủ số mà không có thiết bị như vậy
+            k.Dung("XD MCB ở chỗ 60,29 kA, Icu 65: ô Icu cảnh báo", O(XuatDien.Bang(kq), 6, 17).Muc == MucDat.CanhBao);
+            kq.Lo[2]["TB"] = "MCCB"; k.Dung("XD MCCB 65 kA thì thường", O(XuatDien.Bang(kq), 6, 17).Muc == MucDat.ThongTin);
             t.Kq.IkCuoi = 100; t["VT"] = "CUOI";
             k.Dung("XD thiết bị ở cuối dây so với Ik cuối", O(XuatDien.Bang(kq), 5, 17).Muc == MucDat.ThongTin);
         }
@@ -249,7 +254,7 @@ namespace TKPCCC.TinhToan
             double p = 37 / 0.9 + 5;
             LoDien t = Lo("TU=MSB;DEN=TĐ-B;L=30;S=70;N=35;PE=35", M3 + "LOAI=TU;LOI=4C;P=" + SoVn.VietGon(p, 3), 380, p, 0.861959, 1, 0.268, 0.08, 246, 0, true);
             LoDien c = Bom(), d = Bom(), e = Lo("TU=TĐ-B;DEN=QUẠT;P=5;COS=0,95;L=20", M3 + "LOAI=DONG_CO;LOI=3C;S=2,5;N=0;PE=2,5", 380, 5, 0.95, 1, 7.41, 0.1, 32, t.Kq.CongDon, true);
-            c["TU"] = d["TU"] = "TĐ-B"; d["DEN"] = "BƠM DỰ PHÒNG"; d.Kq.DuPhong = true;
+            c["TU"] = d["TU"] = "TĐ-B"; d["DEN"] = "BƠM DỰ PHÒNG"; d.Kq.DuPhong = d.Kq.KhongCong = true;
             d.Kq.DuKd = d.Kq.CongDon = double.NaN;
             // khởi động: bơm chịu 6·Idm, tủ chịu thêm 5·Idm ngoài sụt áp thường
             c.Kq.CongDon = t.Kq.CongDon + c.Kq.DuPt;

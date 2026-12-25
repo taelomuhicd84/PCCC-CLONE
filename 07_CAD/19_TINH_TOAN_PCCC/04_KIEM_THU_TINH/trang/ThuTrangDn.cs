@@ -21,6 +21,9 @@ public static partial class ThuTrangTl
     static void GoDn(string den, string cot, string v) { DataGridViewCell o = ODn(den, cot); Go(LuoiDn, o.RowIndex, o.ColumnIndex, v); LuoiDn.CurrentCell = LuoiDn.Rows[o.RowIndex].Cells["KQ_KL"]; Bom(); }
     static string BamDn(string nut) { NutAq(dn, nut).PerformClick(); Bom(); return Hop(); }
     static string LenhCuoi() { List<string> g = Autodesk.AutoCAD.ApplicationServices.Document.Gui; return g[g.Count - 1]; }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+    /// Bấm vào ô hộp chọn (danh sách chưa xổ) rồi lăn chuột xuống ba nấc (luồng MTA mở ô ra chưa chọn dòng nào, hai nấc lại rơi đúng B2).
+    static void LanO(DataGridView g, DataGridViewCell o) { g.CurrentCell = o; g.BeginEdit(false); Bom(); for (int i = 0; i < 3; i++) SendMessage(g.EditingControl.Handle, 0x020A, (IntPtr)(-120 << 16), IntPtr.Zero); Bom(); }
 
     static void MoDn()
     {
@@ -83,6 +86,8 @@ public static partial class ThuTrangTl
         DataGridViewCell tb = ODn("TTBC", "TB"); LuoiDn.CurrentCell = tb; LuoiDn.BeginEdit(false); ((ComboBox)LuoiDn.EditingControl).SelectedItem = "MCCB"; Bom();
         Kt("DN hop chon MCCB: vao du lieu ngay, chua can roi o", LoDn("TTBC")["TB"] == "MCCB" && LoDn("TTBC").Tay.Contains("TB"), LoDn("TTBC")["TB"]);
         ((ComboBox)LuoiDn.EditingControl).SelectedItem = ""; LuoiDn.CurrentCell = ODn("TTBC", "KQ_KL"); Bom(); Kt("  chon dong trong: ve may chon MCB", LoDn("TTBC")["TB"] == "" && Hien(tb) == "MCB", LoDn("TTBC")["TB"] + Hien(tb));
+        LanO(LuoiDn, ODn("EM", "PHA")); Kt("DN lan chuot tren hop chon dang mo cua luoi lo: khong doi tri", LoDn("EM")["PHA"] == "" && !LoDn("EM").Tay.Contains("PHA"), "'" + LoDn("EM")["PHA"] + "'"); LuoiDn.CurrentCell = ODn("EM", "KQ_KL"); Bom();
+        DataGridView gCach = (DataGridView)Fd<LuoiThamSo>("luoi").Controls[0]; LanO(gCach, HangTs(gCach, "DN_CACH").Cells[2]); Kt("  luoi tham so cung vay: Cach lap van B2", PhienDien.Tim(PhienDien.Ts, "DN_CACH").GiaTri == "B2", PhienDien.Tim(PhienDien.Ts, "DN_CACH").GiaTri); Roi(gCach, 0); Bom();
 
         // ----- 5. ô sai: đỏ, giữ chữ, nói vì sao, không ra số cũ -----
         foreach (string[] c in new string[][] { new string[] { "L", "50 cm", "không đọc được" }, new string[] { "L", "2x25", "không đọc được" }, new string[] { "COS", "8", "ngoài miền" }, new string[] { "SOI", "1,5", "số nguyên" }, new string[] { "TU", "TTBC", "trùng với ô Đến" } })
@@ -94,12 +99,16 @@ public static partial class ThuTrangTl
         }
         Kt("  go lai dung: ve 2,69", Hien(ODn("TTBC", "KQ_CD")) == "2,69" && !Do(ODn("TTBC", "TU")), TtDn);
 
+        GoDn("TĐ-UT", "DEN", "TĐ-1"); Kt("DN doi ten tu o o Den: o Tu cua lo con doi theo, cong don con nguyen", Hien(ODn("TTBC", "TU")) == "TĐ-1" && Hien(ODn("EX", "TU")) == "TĐ-1" && Hien(ODn("EM", "TU")) == "TĐ-KUT" && Hien(ODn("TTBC", "KQ_CD")) == "2,69" && !TtDn.StartsWith("Chưa tính được"), Hien(ODn("TTBC", "TU")) + " " + Hien(ODn("TTBC", "KQ_CD")) + TtDn);
+        GoDn("TĐ-1", "DEN", "TĐ-UT");
+
         // ----- 6. đang gõ mà bấm nút, sang AutoCAD, đo chiều dài -----
         LuoiDn.Focus(); Go(LuoiDn, ODn("TTBC", "L").RowIndex, ODn("TTBC", "L").ColumnIndex, "60"); n = GiaoDienLenh(); h = BamDn("Vẽ bảng");
         Kt("DN dang go L 60 ma bam Ve bang: so da vao, gui lenh", LoDn("TTBC")["L"] == "60" && h == "khong hop thoai" && GiaoDienLenh() == n + 1 && LenhCuoi() == "PCCC_TT_DIEN_BANG", LoDn("TTBC")["L"] + h + LenhCuoi());
         cuaSoDn.Activate(); LuoiDn.Focus(); Bom(); Go(LuoiDn, ODn("TTBC", "L").RowIndex, ODn("TTBC", "L").ColumnIndex, "70"); acad.Activate(); Bom(); Kt("  dang go 70 ma sang AutoCAD: so da vao phien", LoDn("TTBC")["L"] == "70", LoDn("TTBC")["L"]);
         cuaSoDn.Activate(); LuoiDn.Focus(); LuoiDn.CurrentCell = ODn("TTBC", "L"); Bom(); h = BamDn("Đo chiều dài"); Kt("DN Do chieu dai: ghi lo dang do, gui lenh", PhienDien.LoDangDo == "TTBC" && LenhCuoi() == "PCCC_TT_DIEN_L" && h == "khong hop thoai", PhienDien.LoDangDo + LenhCuoi() + h);
         LuoiDn.BeginEdit(false); PhienDien.DatChieuDai("TTBC", 50, false); doc.Xong(false); Bom(); Kt("  do xong khi o con mo: luoi hien 50, o cu khong de len, van o dong TTBC", LoDn("TTBC")["L"] == "50" && Hien(ODn("TTBC", "L")) == "50" && LuoiDn.CurrentRow.Index == 1 && LuoiDn.CurrentCell.OwningColumn.Name == "L", LoDn("TTBC")["L"] + " " + LuoiDn.CurrentCellAddress);
+        Kt("  do xong: quen lo vua do, lenh go tay lan sau hoi ten lo", PhienDien.LoDangDo == "", PhienDien.LoDangDo);
 
         // ----- 7. thêm, xoá lộ -----
         BamDn("Thêm lộ"); Kt("DN Them lo: dong moi, con tro o cot Den, chua bao thieu", PhienDien.Lo.Count == 10 && LuoiDn.Rows.Count == 10 && LuoiDn.CurrentRow.Index == 9 && LuoiDn.CurrentCell.OwningColumn.Name == "DEN" && PhienDien.Lo[9].ThemTay && !TtDn.Contains("thiếu"), LuoiDn.Rows.Count + TtDn);
@@ -132,6 +141,11 @@ public static partial class ThuTrangTl
         ((Form)typeof(CuaSoTroGiup).GetField("khung", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null)).Close(); Bom(); Hop();
         doc.Name = "mat bang.dwg"; dn.MoLai(); Bom(); Kt("DN dang o ban ve khac (do tuyen): noi so do cua ban ve nao, van tinh", TtDn.Contains("bản vẽ dn.dwg, đang mở mat bang.dwg") && Hien(ODn("EX", "KQ_CD")).Length > 0, TtDn); doc.Name = "dn.dwg";
         cuaSoDn.Close(); Bom();
+        foreach (string s in new string[] { "Quét sơ đồ", "Đo chiều dài" })
+        {
+            MoDn(); LuoiDn.CurrentCell = ODn("TTBC", "L"); Bom(); BamDn(s); cuaSoDn.Close(); Bom(); doc.Xong(true); Bom(); h = Hop();
+            Kt("DN dong cua so khi " + s + " con cho, roi lenh xong: khong hop loi, khong con lo dang do", h == "khong hop thoai" && PhienDien.LoDangDo == "", h + PhienDien.LoDangDo);
+        }
 
         // ----- 11. nhìn: mọi kiểu màu, cửa sổ mặc định và nhỏ nhất; ảnh khi đặt THU_ANH -----
         foreach (string mau in new string[] { "toi", "sang", "claude" })

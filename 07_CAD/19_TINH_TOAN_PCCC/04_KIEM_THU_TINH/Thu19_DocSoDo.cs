@@ -22,6 +22,12 @@ public class Thu19_DocSoDo
         ChuThua(k);
         BienThe(k);
         KhongPhaiSoDo(k);
+        TenTu(k);
+        CongSuatKva(k);
+        LoKhongDoc(k);
+        NhanLech(k);
+        ViTriTen(k);
+        DungGiuaChung(k);
     }
 
     // ------------------------------------------------ mã chữ
@@ -68,9 +74,16 @@ public class Thu19_DocSoDo
             ".VnArialH|c¸p chèng ch¸y|CÁP CHỐNG CHÁY", "VnArialH|Tñ §IÖN KH¤NG|TỦ ĐIỆN KHÔNG", ".VnArial|Tñ ®iÖn|Tủ điện", "vharial.ttf|0,093 kw|0,093 KW",
             ".VnArialH|TỦ TRUNG TÂM|TỦ TRUNG TÂM", ".VnArialH|BÁO CHÁY|BÁO CHÁY", ".VnArialH|TỦ TRUNG TÂM §IÒU KHIÓN X¶ FOAM 1|TỦ TRUNG TÂM ĐIỀU KHIỂN XẢ FOAM 1",
             "VNI-Helve-Condense|CHUÛ ÑAÀU TÖ|CHỦ ĐẦU TƯ", "VNI-Helve-Condense|TEÂN BAÛN VEÕ|TÊN BẢN VẼ", "VNI-Times|TỦ TRUNG TÂM ÑIEÄN|TỦ TRUNG TÂM ĐIỆN", "vni-helve.shx|T.K SÔ BOÄ|T.K SƠ BỘ",
-            "Arial|Tủ điện 2,5mm² ±5%|Tủ điện 2,5mm² ±5%", "|TĐ-UT|TĐ-UT", "uv-abc.shx|SƠ ĐỒ|SƠ ĐỒ" };
+            "Arial|Tủ điện 2,5mm² ±5%|Tủ điện 2,5mm² ±5%",
+            // chữ vốn là Unicode đặt font mã cũ: đổi ra chữ thường giữa từ viết hoa, vần không có trong tiếng Việt thì giữ nguyên; × và Ø cạnh chữ số không phải chữ có dấu
+            ".VnArial|PHÒNG KHO|PHÒNG KHO", ".VnArial|KHÔNG|KHÔNG", ".VnArialH|PHÒNG KHO|PHÒNG KHO", "VNI-Times|VÒI|VÒI", "VNI-Times|KHÔNG|KHÔNG", ".VnArial|CXV 2×2,5mm²+E2,5mm²|CXV 2×2,5mm²+E2,5mm²", ".VnArialH|èng Ø60|ỐNG Ø60",
+            ".VnArial|b×nh ch÷a ch¸y|bình chữa cháy", ".VnArialH|hót khãi|HÚT KHÓI", ".VnArial|cÊp nguån|cấp nguồn", "VNI-Times|ÑÒA CHÆ|ĐỊA CHỈ", "VNI-Times|NHAØ 2|NHÀ 2", "|TĐ-UT|TĐ-UT", "uv-abc.shx|SƠ ĐỒ|SƠ ĐỒ" };
         foreach (string s in ca) { string[] c = s.Split('|'); k.Chu("DN-MA " + c[0] + " " + c[2], ChuVn.VeUnicode(c[1], c[0]), c[2]); }
         k.Chu("DN-MA null", ChuVn.VeUnicode(null, null), "");
+        // đọc được theo cả hai bảng mã mà cả dòng không có ký tự nào làm chứng: đổi theo font và báo
+        List<string> ngo = new List<string>();
+        foreach (string s in new string[] { ".VnArial|không", ".VnArial|kh«ng", ".VnArial|QuËt hót", ".VnArial|cÊp", ".VnArial|KHO 2", ".VnArial|PHÒNG", "VNI-Times|LÒ", "Arial|không" }) ChuVn.VeUnicode(s.Split('|')[1], s.Split('|')[0], ngo);
+        k.Chu("DN-MA chữ không chắc bảng mã", string.Join("|", ngo.ToArray()), "không|LÒ");
     }
 
     // ------------------------------------------------ dựng dữ liệu
@@ -164,7 +177,10 @@ public class Thu19_DocSoDo
     static void ThietBi(ThuKiem k)
     {
         string[] ca = { "MCB 2P-10A-16kA|MCB 2 - 10 16", "MCCB 3P 100AF/75AT 36kA|MCCB 3 100 75 36", "MCCB;3P;100AF/75AT;36kA|MCCB 3 100 75 36", "MCCB 3P 75AT/100AF|MCCB 3 100 75 -", "MCCB 4P-100/75A-25kA|MCCB 4 100 75 25",
-            "RCBO 1P+N C16 30mA 6kA|MCB 2 - 16 6", "MCB-1P-6A-4,5KA|MCB 1 - 6 4,5", "MCB 3P 0.5A 6 kA|MCB 3 - 0,5 6", "2P;MCB;20A|MCB 2 - 20 -", "ACB 3P 1600A;Icu = 85kA|ACB 3 - 1600 85", "CB 2P 16A|- 2 - 16 -" };
+            "RCBO 1P+N C16 30mA 6kA|MCB 2 - 16 6", "MCB-1P-6A-4,5KA|MCB 1 - 6 4,5", "MCB 3P 0.5A 6 kA|MCB 3 - 0,5 6", "2P;MCB;20A|MCB 2 - 20 -", "ACB 3P 1600A;Icu = 85kA|ACB 3 - 1600 85", "CB 2P 16A|- 2 - 16 -",
+            "MCB 2P,C16,6kA|MCB 2 - 16 6", "MCB 2P,16A,6kA|MCB 2 - 16 6", "MCCB 3P AF250 AT200 36kA|MCCB 3 250 200 36", "MCCB 3P AF250/AT200 36kA|MCCB 3 250 200 36", "MCCB 3P 100AF 75AT 36kA|MCCB 3 100 75 36", "MCCB 3P 100 AF 75 AT|MCCB 3 100 75 -",
+            "ACB 3P 1.600A 65kA|ACB 3 - 1600 65", "ACB 3P 2.500AF/2.000AT 65kA|ACB 3 2500 2000 65", "ATM 3P 200A 36kA|- 3 - 200 36", "MCB 2P 10A 4,5kA|MCB 2 - 10 4,5",
+            "MCCB 3P 100A 36kA CÓ CUỘN CẮT TỪ XA|MCCB 3 - 100 36", "ACB 3P 1600A 85kA CÓ CUỘN CẮT TỪ XA|ACB 3 - 1600 85", "MCCB 3P 100A 36kA SCHNEIDER HOẶC TƯƠNG ĐƯƠNG|MCCB 3 - 100 36" };
         foreach (string s in ca)
         {
             string[] c = s.Split('|'); LoDien l = MotLo(c[0], "4x4", "1 kW");
@@ -177,7 +193,9 @@ public class Thu19_DocSoDo
         // cáp | SOI LOI S N PE
         string[] ca = { "(2CX2,5MM2)+e-2,5mm2|- 2C 2,5 2,5 2,5", "4x16+E16|- 4C 16 16 16", "3x(1Cx50)+N25+E25|- 1C 50 25 25", "3(1Cx50)+N25+E25|- 1C 50 25 25", "2x(2.5mm2)|- 2C 2,5 2,5 0", "2x(2,5mm2)|- 2C 2,5 2,5 0",
             "2x(4x95mm2)|2 4C 95 95 0", "Cu/XLPE/PVC 2x(4Cx95)+E95|2 4C 95 95 95", "2x4Cx95+PE50|2 4C 95 95 50", "Cu/XLPE/PVC 3x25+1x16+E16|- 3C 25 16 16", "4x35+1x16|- 4C 35 35 16", "4x(1Cx240)+E120|- 1C 240 240 120",
-            "2x[3x(1Cx240)]+N120+E120|2 1C 240 120 120", "Cu/PVC 2x1Cx2.5+E1x2.5|- 1C 2,5 2,5 2,5", "3Cx25mm2 + 1Cx16mm2 (E)|- 3C 25 0 16", "5x6|- 4C 6 6 6", "3G2,5|- 2C 2,5 2,5 2,5", "Cu/XLPE/PVC-FR 4C-16mm² + E-16mm²|- 4C 16 16 16", "4*10+E10|- 4C 10 10 10" };
+            "2x[3x(1Cx240)]+N120+E120|2 1C 240 120 120", "Cu/PVC 2x1Cx2.5+E1x2.5|- 1C 2,5 2,5 2,5", "3Cx25mm2 + 1Cx16mm2 (E)|- 3C 25 0 16", "5x6|- 4C 6 6 6", "3G2,5|- 2C 2,5 2,5 2,5", "Cu/XLPE/PVC-FR 4C-16mm² + E-16mm²|- 4C 16 16 16", "4*10+E10|- 4C 10 10 10",
+            "Cu/XLPE/PVC-2Cx2,5mm2 + Cu/PVC-1Cx1,5mm2(E)|- 2C 2,5 2,5 1,5", "Cu/XLPE/PVC-2Cx2,5mm2 + Cu/PVC-1Cx2,5mm2(E)|- 2C 2,5 2,5 2,5", "CXV 2x4mm2 + CV-1x2,5mm2 (PE)|- 2C 4 4 2,5", "4C-16 E-16|- 4C 16 16 16", "4x1Cx95mm2+1x1Cx50mm2(E)|- 1C 95 95 50",
+            "CXV 3x120+70+E70|- 3C 120 70 70", "Cu/XLPE/PVC 4Cx95mm2 + Cu/PVC 1Cx50mm2|- 4C 95 95 50", "2 sợi CXV 4x95+E50|2 4C 95 95 50", "2x4x(1Cx95)+E95|2 1C 95 95 95", "Cáp 2x2.5|- 2C 2,5 2,5 0" };
         foreach (string s in ca)
         {
             string[] c = s.Split('|'); LoDien l = MotLo("MCCB 3P 100A", c[0], "1 kW");
@@ -187,14 +205,21 @@ public class Thu19_DocSoDo
         k.Chu("DN-CAP loại cáp giữ nguyên chữ, chiều dài", x["CAP"] + "|" + x["S"] + "|" + x["L"], "Cu/Mica/XLPE/FR-PVC|1,5|35,5");
         x = MotLo("MCB 2P 10A", "3Cx2,5mm2", "1 kW");
         k.Chu("DN-CAP thiết bị 2 cực, cáp 3 lõi ⇒ 2 lõi + PE", x["LOI"] + " " + x["N"] + " " + x["PE"], "2C 2,5 2,5");
+        x = MotLo("MCB 2P 10A", "3x(1Cx2,5)", "1 kW");
+        k.Chu("DN-CAP thiết bị 2 cực, ba cáp một lõi ⇒ pha, trung tính, PE", x["LOI"] + " " + x["N"] + " " + x["PE"], "1C 2,5 2,5");
+        k.Dung("DN-CAP 8 cáp song song có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCCB 3P 1000A|8x(4x95mm2)|TTBC|1 kW" }, false).Doc().LuuY.Any(s => s.Contains("8x(4x95mm2)")));
+        foreach (string s in new string[] { "AXV 4x95mm2+E50mm2|AXV", "LV-ABC 4x95mm2|LV-ABC", "AV 4x95mm2|AV", "CÁP NHÔM 4x95mm2|NHÔM", "Al/XLPE/PVC 4x95|Al/XLPE/PVC" })
+            k.Chu("DN-CAP ruột nhôm " + s.Split('|')[0], MotLo("MCCB 3P 200A", s.Split('|')[0], "1 kW")["CAP"], s.Split('|')[1]);
         Bv b = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|Cu/XLPE/PVC 2x2,5+E2,5|TTBC|1 kW" }, false); b.Chu("CÁP CHỐNG CHÁY", -2, -45, 90, 2.5);
         k.Chu("DN-CAP dòng 'cáp chống cháy' rời ⇒ vào loại cáp", b.Doc().Lo[0]["CAP"], "Cu/XLPE/PVC chống cháy");
     }
 
     static void CongSuat(ThuKiem k)
     {
-        string[] ca = { "0,093 kW|0,093", "0.093kw|0,093", "Pđ = 37 kW|37", "(15kW)|15", "51W|0,051", "2x18W|0,036", "7.5 KW|7,5", "1.125 kW|1,125", "P: 110kW|110" };
+        string[] ca = { "0,093 kW|0,093", "0.093kw|0,093", "Pđ = 37 kW|37", "(15kW)|15", "51W|0,051", "2x18W|0,036", "7.5 KW|7,5", "1.125 kW|1,125", "P: 110kW|110",
+            "120x3W|0,36", "100x18W|1,8", "2×22kW|44", "2*22kW|44", "22kW x 2|44", "(2x22)kW|44", "2X22 kW|44", "1 500W|1,5", "P = 1 500 W|1,5", "22kW x 380V|22" };
         foreach (string s in ca) { string[] c = s.Split('|'); k.Chu("DN-P " + c[0], MotLo("MCB 2P 10A", "2x2,5", c[0])["P"], c[1]); }
+        foreach (string s in new string[] { "3x(2x18W)", "22+15kW" }) k.Dung("DN-P " + s + " còn số chưa dùng: có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC|" + s }, false).Doc().LuuY.Any(x => x.Contains(s)));
         k.Dung("DN-P 1.125 kW có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|TTBC|1.125 kW" }, false).Doc().LuuY.Any(s => s.Contains("1.125")));
         LoDien l = SoDo("TĐ-1", "", "", "", new string[] { "MCB 2P 10A|2x2,5|BƠM BÙ ÁP 1,5kW|" }, false).Doc().Lo[0];
         k.Chu("DN-P tên và công suất chung một dòng", l["DEN"] + "|" + l["P"], "BƠM BÙ ÁP|1,5");
@@ -393,5 +418,96 @@ public class Thu19_DocSoDo
         string[] td = { "ĐẾN", "CÔNG SUẤT (kW)", "MCB (A)", "CÁP" }; for (int i = 0; i < 4; i++) b.Chu(td[i], 15 + 30 * i, -4, 0, 2.5);
         for (int i = 1; i < 5; i++) { b.Chu("TĐ-" + i, 15, -4 - 8 * i, 0, 2.5); b.Chu("1," + i, 45, -4 - 8 * i, 0, 2.5); b.Chu("MCB 2P 10A", 75, -4 - 8 * i, 0, 2.5); b.Chu("2x2,5+E2,5", 105, -4 - 8 * i, 0, 2.5); }
         khong("bảng tính, không phải sơ đồ", b);
+    }
+
+    // ------------------------------------------------ soát lại 25/12: chỗ đọc sai mà không báo
+    /// MSB-1 (TBA 400 kVA) cấp một lộ thường và một tủ có thanh cái riêng ở dưới; thiết bị của lộ vào nằm sát MSB-1.
+    static Bv TuCon(string ten)
+    {
+        Bv b = new Bv(); b.Net(-5, 0, 80, 0); b.Chu("MSB-1", -5, 5, 0, 2.5); b.Net(37, 0, 37, 60); b.Chu("TBA 400kVA", 37, 64, 0, 2.5);
+        b.Net(0, 0, 0, -7); b.Net(0, -14, 0, -70); Xep(b, "MCB;2P;10A;16kA", 8, -6); b.Chu("2x2,5+E2,5", -2, -45, 90, 2.5); b.Chu("TTBC", 0, -76, 0, 2.5); b.Chu("0,1 kW", 0, -98, 0, 2.5);
+        b.Net(75, 0, 75, -7); b.Net(75, -14, 75, -120); Xep(b, "MCCB;3P;100A;36kA", 83, -6); b.Chu("CXV 4x25+E16", 73, -45, 90, 2.5); b.Net(60, -120, 135, -120); if (ten.Length > 0) b.Chu(ten, 60 - ten.Length * 0.9, -115, 0, 2.5);
+        string[] con = { "BƠM CHỮA CHÁY|22 kW", "BƠM BÙ ÁP|2,2 kW", "QUẠT TĂNG ÁP|7,5 kW" };
+        for (int i = 0; i < 3; i++) { double x = 65 + 32 * i; b.Net(x, -120, x, -127); b.Net(x, -134, x, -190); Xep(b, "MCCB;3P;50A;36kA", x + 8, -126); b.Chu("4x16+E16", x - 2, -165, 90, 2.5); b.Chu(con[i].Split('|')[0], x, -196, 0, 2.5); b.Chu(con[i].Split('|')[1], x, -200, 0, 2.5); }
+        return b;
+    }
+
+    static void TenTu(ThuKiem k)
+    {
+        foreach (string s in new string[] { "TỦ PCCC|TỦ PCCC", "TỦ TĐ-1|TĐ-1", "TỦ MSB|MSB", "TỦ HẠ THẾ|TỦ HẠ THẾ", "TỦ TẦNG 1|TỦ TẦNG 1", "TỦ ATS|TỦ ATS", "EDB-1|EDB-1", "PDB-1|PDB-1", "TPP-1|TPP-1", "TĐ-1|TĐ-1", "|TỦ ĐIỆN 1" })
+        {
+            string[] c = s.Split('|'); KqDocSoDo q = TuCon(c[0]).Doc();
+            k.Dung("DN-TU tủ con \"" + c[0] + "\": giữ lộ vào, ba lộ của nó", q.Lo.Any(l => Gon(l).StartsWith("MSB-1>" + c[1] + " - MCCB 3P -/100 36 4C -x25 25 16")) && q.Lo.Count(l => l["TU"] == c[1]) == 3 && q.Lo.Count == 6 && (c[0].Length > 0 || q.LuuY.Any(x => x.Contains("đặt tạm"))), Het(q));
+        }
+    }
+
+    static void CongSuatKva(ThuKiem k)
+    {
+        KqDocSoDo q = SoDo("TỦ ĐIỆN TỔNG", "", "", "", new string[] { "MCCB 3P 400A 10kA|4x240+E120|TỦ BƠM;Stt=250kVA|", BA[1] }, false).Doc();
+        k.Dung("DN-KVA công suất tính toán của tủ không phải máy biến áp", double.IsNaN(q.SBa) && q.Lo.Count == 2 && q.Lo[0]["DEN"] == "TỦ BƠM" && q.LuuY.Any(s => s.Contains("Stt=250kVA")), q.SBa + " " + Het(q) + " / " + string.Join(" / ", q.LuuY.ToArray()));
+        k.Dung("DN-KVA trạm bơm không phải trạm biến áp", double.IsNaN(SoDo("TỦ ĐIỆN TỔNG", "", "", "", new string[] { "MCCB 3P 400A 10kA|4x240+E120|TRẠM BƠM;250kVA|", BA[1] }, false).Doc().SBa));
+        foreach (string t in new string[] { "THANG MÁY PCCC;15kVA", "THANG MÁY PCCC 15kVA", "BỘ LƯU ĐIỆN UPS 10kVA" })
+        {
+            q = SoDo("TĐ-1", "TBA 400kVA", "MCCB 3P 160A 36kA", "4x50+E25", new string[] { "MCB 3P 32A 10kA|4x6+E6|" + t + "|", BA[1] }, false).Doc();
+            k.Dung("DN-KVA tải ghi kVA giữ tên lộ: " + t, q.SBa == 400 && q.Lo.Count == 3 && q.Lo.Any(l => l["DEN"].StartsWith(t.Substring(0, 8)) && l["AT"] == "32") && q.LuuY.Any(s => s.Contains("kVA")), q.SBa + " " + Het(q));
+        }
+        q = SoDo("TĐ-1", "22/0,4kV-1000kVA", "MCCB 3P 160A 36kA", "4x50+E25", BA, false).Doc();
+        k.Dung("DN-KVA số kVA ở đầu dây nguồn, không có chữ TBA", q.SBa == 1000 && q.Lo.Count == 4 && q.Lo[0]["TU"] == "TBA", q.SBa + " " + Het(q));
+    }
+
+    static void LoKhongDoc(ThuKiem k)
+    {
+        foreach (string s in new string[] { "ATM 3P 200A 36kA|2x4x(1Cx95)+E95|(2x22)kW", "MCB 2P||", "3xMCB 1P 10A 6kA||", "MCB 2P,16A,6kA||", "|Cáp 2x2.5|", "||", "MC 3P 25A 6kA||" })
+        {
+            string[] c = s.Split('|'); KqDocSoDo q = SoDo("TĐ-1", "", "", "", new string[] { BA[0], c[0] + "|" + c[1] + "|QUẠT TĂNG ÁP|" + c[2], BA[2] }, false).Doc();
+            k.Dung("DN-MAT lộ khó đọc không mất im lặng: " + s, q.Lo.Any(l => l["DEN"] == "QUẠT TĂNG ÁP") || q.LuuY.Any(x => x.Contains("QUẠT TĂNG ÁP")), Het(q));
+        }
+        k.Dung("DN-MAT chữ giống thiết bị cạnh dây có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { BA[0], "MC 3P 25A 6kA|2x4|QUẠT TĂNG ÁP|1 kW" }, false).Doc().LuuY.Any(s => s.Contains("MC 3P 25A 6kA")));
+        k.Dung("DN-MAT chỉ ghi \"16A\" cạnh dây có lưu ý", SoDo("TĐ-1", "", "", "", new string[] { BA[0], "16A|2x4|QUẠT TĂNG ÁP|1 kW" }, false).Doc().LuuY.Any(s => s.Contains("\"16A\"")));
+    }
+
+    static void NhanLech(ThuKiem k)
+    {
+        // nhãn bên phải dây, mép phải gần dây kế hơn mép trái gần dây của mình, lộ ngoài cùng không nhãn
+        Bv b = new Bv(); b.Net(-5, 0, 90, 0); b.Chu("TĐ-1", -5, 5, 0, 2.5); string[] lo = { "CCH|MCB 3P-6A-15kA", "BMN|MCB 3P-10A-18kA", "QHK2|" };
+        for (int i = 0; i < 3; i++) { double x = 41.7 * i; string[] p = lo[i].Split('|'); b.Net(x, 0, x, -7); b.Net(x, -14, x, -60); if (p[1].Length > 0) Trai(b, p[1], x + 10, -10); b.Chu(p[0], x, -64, 0, 2.5); b.Chu((i + 1) + " kW", x, -68, 0, 2.5); }
+        k.Chu("DN-NHAN lệch về dây kế, lộ cuối không nhãn", Het(b.Doc()), "TĐ-1>CCH 1 MCB 3P -/6 15 - -x- - - -\nTĐ-1>BMN 2 MCB 3P -/10 18 - -x- - - -\nTĐ-1>QHK2 3 - -P -/- - - -x- - - -");
+        // hai nhãn dài bằng nhau, nằm giữa hai dây: không có gì để phân biệt thì phải báo
+        foreach (ChuBv c in b.C) if (c.Chu.StartsWith("MCB")) { c.X = (c.X < 40 ? 0 : 41.7) + 21.5; c.Dai = 24; }
+        k.Dung("DN-NHAN nằm giữa hai dây, không phân biệt được: có lưu ý", b.Doc().LuuY.Any(s => s.Contains("MCB 3P-6A-15kA")), string.Join(" / ", b.Doc().LuuY.ToArray()));
+
+        // dây vào hạ xuống đúng cột nhãn thiết bị của một lộ
+        b = new Bv(); b.Net(-5, 0, 125, 0); b.Chu("TĐ-1", -5, 5, 0, 2.5); b.Net(60, 0, 60, 20); b.Net(60, 27, 60, 60); b.Chu("TBA 400kVA", 60, 64, 0, 2.5); Trai(b, "MCCB 3P-250A-36kA", 63, 24);
+        for (int i = 0; i < 4; i++) { double x = 40 * i; b.Net(x, 0, x, -4); b.Net(x, -11, x, -60); Trai(b, "MCCB 3P-" + (100 + 25 * i) + "A-6kA", x + 6.5, -5); b.Chu("QTA" + (i + 1), x, -64, 0, 2.5); b.Chu("5 kW", x, -68, 0, 2.5); }
+        KqDocSoDo q = b.Doc();
+        k.Chu("DN-NHAN dưới dây vào vẫn là của lộ", string.Join(" ", q.Lo.Select(l => l["DEN"] + "=" + l["AT"]).ToArray()), "TĐ-1=250 QTA1=100 QTA2=125 QTA3=150 QTA4=175");
+    }
+
+    static void ViTriTen(ThuKiem k)
+    {
+        // tên tủ dưới đầu trái thanh cái: ngang chỗ dây đầu bị ngắt ở thiết bị, không phải tủ nằm giữa dây
+        List<string> sai = new List<string>();
+        for (double x = -14; x <= -6; x += 1) for (double y = -10; y <= -3; y += 1)
+            foreach (bool ngang in new bool[] { false, true })
+            {
+                Bv b = SoDo("", "", "", "", BA, ngang); if (ngang) b.Chu("TĐ-1", -y + 3, -x, 0, 2.5); else b.Chu("TĐ-1", x, y, 0, 2.5);
+                KqDocSoDo q = b.Doc(); if (Xep(q) != string.Join("\n", BA_MONG.Split('\n').OrderBy(s => s, StringComparer.Ordinal).ToArray())) sai.Add(x + ";" + y + (ngang ? " ngang" : ""));
+            }
+        k.Dung("DN-TEN tên tủ dưới đầu thanh cái, 144 vị trí", sai.Count == 0, sai.Count + ": " + string.Join(", ", sai.ToArray()));
+
+        // sơ đồ ngang, mã trên dây, tên dưới dây
+        Bv n = new Bv(); n.Net(0, 5, 0, -30); n.Chu("TĐ-1", 0, 9, 0, 2.5); string[] lo = { "BMN|BƠM MÀNG NGĂN CHÁY", "QHK1|QUẠT HÚT KHÓI", "TTBC|TỦ TRUNG TÂM BÁO CHÁY" };
+        for (int i = 0; i < 3; i++) { double y = -12.6 * i; string[] p = lo[i].Split('|'); n.Net(0, y, 12, y); n.Net(19, y, 90, y); Trai(n, "MCB 3P-" + (10 + i) + "A-6kA", 8, y + 3); Trai(n, p[0], 92, y + 2); Trai(n, p[1], 92, y - 2); Trai(n, (i + 1) + " kW", 150, y); }
+        k.Chu("DN-TEN mã và tên kẹp hai bên một dây", string.Join("\n", n.Doc().Lo.OrderBy(l => l["AT"]).Select(l => l["DEN"] + "|" + l["TEN"] + "|" + l["AT"]).ToArray()), "BMN|BƠM MÀNG NGĂN CHÁY|10\nQHK1|QUẠT HÚT KHÓI|11\nTTBC|TỦ TRUNG TÂM BÁO CHÁY|12");
+    }
+
+    static void DungGiuaChung(ThuKiem k)
+    {
+        // Esc: các vòng ghép nét phải gọi lại nơi kiểm Esc, và để lỗi của nó đi ra
+        Bv b = SoDo("TĐ-1", "", "", "", BA, false); Random r = new Random(5);
+        for (int i = 0; i < 1500; i++) { double x = r.NextDouble() * 4000 + 200, y = r.NextDouble() * 4000, d = 5 + r.NextDouble() * 60; if (i % 2 == 0) b.Net(x, y, x + d, y); else b.Net(x, y, x, y - d); }
+        int dem = 0; DocSoDoDien.Doc(b.C, b.N, delegate { dem++; });
+        k.Dung("DN-ESC có chỗ dừng trong lúc ghép nét", dem >= 1500, dem.ToString());
+        k.Nem("DN-ESC dừng được giữa chừng", delegate { int n = 0; DocSoDoDien.Doc(b.C, b.N, delegate { if (++n > 700) throw new InvalidOperationException("Esc"); }); });
     }
 }

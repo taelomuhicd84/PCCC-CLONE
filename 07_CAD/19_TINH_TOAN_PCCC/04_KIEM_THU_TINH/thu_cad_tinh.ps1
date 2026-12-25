@@ -76,7 +76,7 @@ $KT50 = [double](@($js.b2 | Where-Object { $_.loai -eq 'khi_nuoc' -and $_.dn -eq
 
 function Chay([string]$ten, [string[]]$dong, [string]$mongLoi = '') {
   $scr = @('INSUNITS', '4', 'NETLOAD', "`"$Dll\TKPCCC.Cad.dll`"", 'NETLOAD', "`"$Dll\ThuCadTinh.dll`"",
-    '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $(if ($ten -like 'hk*') { @('THU_TT_DUNG', 'GCEP') }) + $dong + @('_.QSAVE')
+    '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $(if ($ten -like 'hk*' -or $ten -eq 'dn') { @('THU_TT_DUNG', 'GCEP') }) + $dong + @('_.QSAVE')
   ($scr -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
   $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru `
     -RedirectStandardOutput "$T\$ten.out.txt"
@@ -337,13 +337,16 @@ $do = @('PCCC_TT_DIEN_L', 'ttbc', 'W', '-100,-10500', '30500,-4500', '')
 $d39 = Chay 'dn' (@('OSMODE', '0', 'THU_TT_DUNG', 'DN', 'THU_TT_DUNG', 'DNSO', 'PCCC_TT_DIEN_L', 'PCCC_TT_DIEN', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN_BANG', 'THU_TT_DUNG', 'DNTUYEN', '_.ZOOM', '_E') + $do +   # chua co lo: tu choi; thieu L: tu choi ve
   @('THU_TT_DUNG', 'DNDOAN', 'PCCC_TT_DIEN_L', 'TTBC', 'L', '', 'Cong') + $do + @('Thay', 'PCCC_TT_DIEN_L', 'KHONG CO', 'THU_TT_DUNG', 'DNKHAC', 'THU_TT_DUNG', 'DNCHON', 'PCCC_TT_DIEN_L', 'L', '', 'PCCC_TT_DIEN_BANG', 'THU_TT_DUNG', 'DNTRA',
   'THU_TT_DUNG', 'DNDU', '_.ZOOM', '_E', 'PCCC_TT_DIEN', 'W', '-100,-10500', '30500,-4500', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN', '',
-  'PCCC_TT_DIEN_BANG', '0,-30000', '', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN_BANG', '1000,-30000', '2,5', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN', '')) 'b.n v. kh.c'
+  'PCCC_TT_DIEN_BANG', '0,-30000', '', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN_BANG', '1000,-30000', '2,5', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN', '') +
+  @('THU_TT_DUNG', 'DNDOAN', 'THU_TT_DUNG', 'DNCHON', 'PCCC_TT_DIEN_L', 'L', '', 'Thay', 'PCCC_TT_DIEN_L', 'TTBC', 'L', '', 'Thay') +                                    # do xong lo dang chon: go lai lenh phai hoi ten lo
+  @('THU_TT_DUNG', 'DNKHAC', 'PCCC_TT_DIEN', '', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN', '', 'Bo', 'THU_TT_DUNG', 'KIEMDN') +                                     # quet o ban ve khac: hoi truoc khi bo so go tay
+  @('THU_TT_DUNG', 'DN2', '_.MLINE', '0,-40000', '5000,-40000', '', 'PCCC_TT_DIEN', '', 'THU_TT_DUNG', 'KIEMDN')) 'b.n v. kh.c'
 $q = Dong $d39 'DIEN'; $j = @(((Dong $d39 'DIEN_KQ' | ForEach-Object { $_.Substring('[TKPCCC_TT] DIEN_KQ '.Length) }) -join '') -split '(?=\{"lo":)' | Where-Object { $_ }); $l = Dong $d39 'DIEN_L'; $bg = Dong $d39 'DIEN_BANG'; $kd = DongThu $d39 'KIEMDN'; $kb = DongThu $d39 'KIEMDNB'; $lo = DongThu $d39 'DNLO'; $h = Dong $d39 'HTML'
-if ($q.Count -eq 3 -and $j.Count -eq 3 -and $l.Count -eq 4 -and $bg.Count -eq 2 -and $kd.Count -eq 2 -and $kb.Count -eq 2) {
+if ($q.Count -eq 5 -and $j.Count -eq 5 -and $l.Count -eq 6 -and $bg.Count -eq 2 -and $kd.Count -eq 5 -and $kb.Count -eq 2) {
   Kiem ($q[0] -match 'lo=10 kva=2500 thieu=\d+ loi=0 ') "DN quet: 10 lo, may bien ap 2500 kVA" $q[0]
   Kiem ($kd[0] -match 'lo=10 mong=10 khop=10 sba=2500 ') "DN ten, kW, thiet bi, cap cua 10 lo dung nhu file mau (TCVN3, MText doi font, thuoc tinh, block long xoay va phong to, bo chu khong hien)" "$($kd[0]) $((DongThu $d39 'DNTHIEU') -join '; ') $($lo -join '; ')"
-  Kiem (@($lo | Where-Object { $_ -match '\|TTBC\|T. TRUNG T.M B.O CH.Y\|0,093\|MCB\|2\|10\|16\|CU/CXV-FR\|2C\|2,5\|2,5\|2,5\|' }).Count -eq 2) "DN lo TTBC: ten 2 dong trong mot MText, 0,093 kW, MCB 2P 10A 16kA, 2C 2,5 + E 2,5" ($lo -join '; ')
-  Kiem (($l | ForEach-Object { $_ -replace '^.*lo=' }) -join ';' -eq 'TTBC m=50;TTBC m=70;TTBC m=50;EX m=20') "DN do chieu dai: 30 + 20 = 50, cong 20 = 70, thay = 50; phien cua ban ve khac van do duoc" ($l -join '; ')
+  Kiem (@($lo | Where-Object { $_ -match '\|TTBC\|T. TRUNG T.M B.O CH.Y\|0,093\|MCB\|2\|10\|16\|CU/CXV-FR\|2C\|2,5\|2,5\|2,5\|' }).Count -eq 5) "DN lo TTBC: ten 2 dong trong mot MText, 0,093 kW, MCB 2P 10A 16kA, 2C 2,5 + E 2,5" ($lo -join '; ')
+  Kiem (($l | ForEach-Object { $_ -replace '^.*lo=' }) -join ';' -eq 'TTBC m=50;TTBC m=70;TTBC m=50;EX m=20;EX m=20;TTBC m=20') "DN do chieu dai: 30 + 20 = 50, cong 20 = 70, thay = 50; phien cua ban ve khac van do duoc; do xong lo dang chon thi lan sau hoi ten" ($l -join '; ')
   $o39 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\dn.out.txt"))
   Kiem ($o39 -match 'Ch.a c. l. .i.n n.o' -and $o39 -match 'C.n thi.u s. li.u: ' -and $o39 -match 'Kh.ng c. l. "KHONG CO"' -and $o39 -match '50 m . 70 m') "DN chua co lo, thieu so lieu, sai ten lo: noi ro, khong lam gi" ''
   Kiem ($kd[1] -match 'lo=10 ' -and $o39 -match 'Kh.ng ..c ra l. .i.n n.o, s. li.u gi. nguy.n') "DN vung chon khong co so do: giu so lieu cu" $kd[1]
@@ -354,8 +357,11 @@ if ($q.Count -eq 3 -and $j.Count -eq 3 -and $l.Count -eq 4 -and $bg.Count -eq 2 
   Kiem ($bg[0] -match 'bang=1 xoa=0 lo=10 cot=41$' -and $bg[1] -match 'bang=1 xoa=1 lo=10 cot=41$') "DN ve lai: thay bang cu" ($bg -join '; ')
   Kiem ($kb[0] -match 'lop=PCCC_TT_BANG hang=16 cot=41 x=0 tren=-30000 cao=250 ' -and $kb[1] -match 'hang=16 cot=41 x=1000 tren=-30000 cao=2.5 ') "DN bang dat dung cho: 1 dong ten, 4 dong tieu de, 10 lo, 1 dong ghi chu" ($kb -join '; ')
   Kiem ($kb[0] -match ' xuong=0 ghi_chu=True sai=0\s*$' -and [int](Truong $kb[0] 'may') -gt 50 -and [int](Truong $kb[0] 'vang') -gt 0) "DN o gop, chu tung o dung nhu XuatDien.Bang; o may chon, o canh bao khac nen; chu khong tran o" $kb[0]
+  $lt = @($lo | Where-Object { $_ -match '\|TTBC\|' })
+  Kiem ($o39 -match 'Gi. nguy.n b.ng l. c.' -and $lt[2] -match '\|L=20\s*$' -and $kd[2] -match 'ban_ve=khac\.dwg' -and $lt[3] -match '\|L=\s*$' -and $kd[3] -match 'ban_ve=dn\.dwg') "DN quet o ban ve khac: hoi truoc, Enter = giu so go tay, Bo = lay ban ve moi" "$($lt[2]) / $($lt[3]) / $($kd[2]) / $($kd[3])"
+  Kiem ($kd[4] -match 'lo=10 mong=10 khop=10 ' -and $o39 -match '1 ..i t..ng MLINE') "DN polyline kieu cu, co cap ghi bang MLEADER: doc du nhu LINE, TEXT; MLINE thi bao" "$($kd[4]) $((DongThu $d39 'DNTHIEU') -join '; ')"
   Kiem ($q[2] -match 'lo=10 kva=2500 thieu=0 ') "DN quet lai khi da co bang: khong doc chu trong bang" $q[2]
-} else { Kiem $false "DN" "DIEN $($q.Count), KQ $($j.Count), L $($l.Count), BANG $($bg.Count), KIEMDN $($kd.Count), KIEMDNB $($kb.Count) (mong 3, 3, 4, 2, 2, 2)" }
+} else { Kiem $false "DN" "DIEN $($q.Count), KQ $($j.Count), L $($l.Count), BANG $($bg.Count), KIEMDN $($kd.Count), KIEMDNB $($kb.Count) (mong 5, 5, 6, 2, 5, 2)" }
 }
 # ===== Lan 11: ND nhan dang ban ve kieu nguoi dung (block vo nghia lech tam, lat, xoay; ong chinh layer 0; bang chu thich trong block); 'Nhan la' = bo roi quet lai =====
 if (Can 'nd') {

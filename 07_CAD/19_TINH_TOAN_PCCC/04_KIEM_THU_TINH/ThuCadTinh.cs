@@ -18,7 +18,7 @@
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // DN (phép tính 19: sơ đồ một sợi ca\19_so_do_mau.txt, chữ .VnArialH, MText đổi font giữa dòng, thuộc tính, lộ EX trong block lồng xoay và phóng to, chữ rác trên layer đóng băng, layer tắt, đối tượng ẩn),
-// DNSO (cách lắp, cách xếp của bảng mẫu), DNTUYEN, DNDOAN (tuyến 30 + 20 m; thêm đoạn 20 m), DNCHON (lộ EX đang chọn trên trang), DNKHAC, DNTRA (phiên thành của bản vẽ khác; trả lại), DNDU (gõ đủ chiều dài),
+// DN2 (như DN: dây là polyline kiểu cũ, cỡ cáp ghi bằng MLEADER), DNSO (cách lắp, cách xếp của bảng mẫu), DNTUYEN, DNDOAN (tuyến 30 + 20 m; thêm đoạn 20 m), DNCHON (lộ EX đang chọn trên trang), DNKHAC, DNTRA (phiên thành của bản vẽ khác; trả lại), DNDU (gõ đủ chiều dài),
 // KIEMDN (so lộ của phiên với DocSoDoDien đọc thẳng file mẫu), KIEMDNB (bảng trên bản vẽ so với XuatDien.Bang).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -179,7 +179,7 @@ namespace TKPCCC.ThuTinh
                         case "NDB": CaNdb(); break;
                         case "AQ": CaAcQuy(); break;
                         case "AQM": CaAcQuyMet(); break;
-                        case "DN": CaDien(); break;
+                        case "DN": case "DN2": CaDien(ca == "DN2"); break;
                         case "HK": CaHk(); break;
                         case "HKVONG": VongHk(); break;
                         case "HKTD": TuDongHk(); break;
@@ -238,17 +238,18 @@ namespace TKPCCC.ThuTinh
             return b;
         }
 
-        void CaDien()
+        void CaDien(bool cu)
         {
+            string duoi = cu ? "_2" : "";
             TextStyleTable tst = (TextStyleTable)tr.GetObject(db.TextStyleTableId, OpenMode.ForWrite);
             TextStyleTableRecord st = new TextStyleTableRecord();
-            st.Name = "DN_VNH"; st.Font = new Autodesk.AutoCAD.GraphicsInterface.FontDescriptor(".VnArialH", false, false, 0, 0);
+            st.Name = "DN_VNH" + duoi; st.Font = new Autodesk.AutoCAD.GraphicsInterface.FontDescriptor(".VnArialH", false, false, 0, 0);
             ObjectId kieu = tst.Add(st); tr.AddNewlyCreatedDBObject(st, true);
 
             // lộ EX nằm trong DN_TRONG (xoay 30°, nhỏ 1/2) trong DN_NGOAI (xoay 60°, to gấp 4): hình trong block là ảnh ngược của phép biến đổi chung
             Matrix3d trong = Matrix3d.Displacement(new Vector3d(70, -20, 0)) * Matrix3d.Rotation(Math.PI / 6, Vector3d.ZAxis, Point3d.Origin) * Matrix3d.Scaling(0.5, Point3d.Origin);
             Matrix3d ngoai = Matrix3d.Displacement(new Vector3d(300, 90, 0)) * Matrix3d.Rotation(Math.PI / 3, Vector3d.ZAxis, Point3d.Origin) * Matrix3d.Scaling(4, Point3d.Origin), nguoc = (ngoai * trong).Inverse();
-            BlockTableRecord k1 = KhoiTrong("DN_TRONG"), k2 = KhoiTrong("DN_NGOAI"), tba = KhoiTrong("DN_TBA");
+            BlockTableRecord k1 = KhoiTrong("DN_TRONG" + duoi), k2 = KhoiTrong("DN_NGOAI" + duoi), tba = KhoiTrong("DN_TBA" + duoi);
             foreach (string[] d in SoDoMau())
             {
                 Entity e; bool ex;
@@ -256,7 +257,9 @@ namespace TKPCCC.ThuTinh
                 {
                     double x1 = D(d[1]), y1 = D(d[2]), x2 = D(d[3]), y2 = D(d[4]);
                     ex = Math.Min(x1, x2) > 820 && Math.Max(x1, x2) < 860 && Math.Max(y1, y2) < 547;
-                    e = new Line(new Point3d(x1, y1, 0), new Point3d(x2, y2, 0)); e.Layer = "0";
+                    if (cu) using (Point3dCollection ds = new Point3dCollection(new Point3d[] { new Point3d(x1, y1, 0), new Point3d(x2, y2, 0) })) e = new Polyline2d(Poly2dType.SimplePoly, ds, 0, false, 0, 0, null);
+                    else e = new Line(new Point3d(x1, y1, 0), new Point3d(x2, y2, 0));
+                    e.Layer = "0";
                 }
                 else
                 {
@@ -270,6 +273,16 @@ namespace TKPCCC.ThuTinh
                         m.SetDatabaseDefaults(db); m.TextStyleId = kieu; m.TextHeight = D(d[3]); m.Attachment = AttachmentPoint.MiddleCenter; m.Location = new Point3d(x, 166.7, 0);
                         m.Contents = "T{\\fArial|b0|i0|c163|p34;Ủ} {\\fArial|b0|i0|c163|p34;TRUNG} T¢M\\PB¸O CH¸Y"; m.Layer = "0";
                         e = m;
+                    }
+                    else if (cu && !ex && chu.ToUpperInvariant().Contains("MM2"))
+                    {
+                        MLeader ml = new MLeader(); ml.SetDatabaseDefaults(db); ml.ContentType = ContentType.MTextContent; ml.Layer = "0";
+                        using (MText m = new MText())
+                        {
+                            m.SetDatabaseDefaults(db); m.TextStyleId = kieu; m.TextHeight = D(d[3]); m.Attachment = AttachmentPoint.MiddleCenter; m.Location = new Point3d(x, y, 0); m.Rotation = D(d[4]) * Math.PI / 180; m.Contents = chu;
+                            ml.MText = m;
+                        }
+                        e = ml;
                     }
                     else e = ChuVe(chu, x, y, D(d[3]), D(d[4]), kieu);
                 }

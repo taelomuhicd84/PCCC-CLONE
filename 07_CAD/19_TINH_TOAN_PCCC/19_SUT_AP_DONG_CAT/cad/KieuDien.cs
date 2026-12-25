@@ -29,24 +29,24 @@ namespace TKPCCC.TinhToan.Dien
             Chu("DEN", "Đến", 110, "Tủ hoặc thiết bị nhận điện. Bắt buộc, mỗi lộ một tên."),
             Chu("TEN", "Tên phụ tải", 170, "Tên đầy đủ, in ra bảng và thuyết minh."),
             Chu("LOAI", "Loại tải", 90, "Trống: máy đoán theo tên. TU = cấp cho tủ phân phối.", "", "DEN", "DIEU_KHIEN", "DONG_CO", "TU"),
-            Chu("PHA", "Pha", 45, "Trống: 1 pha.", "", "1", "3"),
-            So("P", "P", "kW", 60, 0.001, 5000, "Công suất đặt. Trống: cộng các lộ nhận điện từ tủ này, trừ động cơ dự phòng."),
+            Chu("PHA", "Pha", 45, "Trống: theo số cực, số lõi, lộ nhận điện; không có thì 1 pha.", "", "1", "3"),
+            So("P", "P", "kW", 60, 0.001, 5000, "Công suất đặt. Trống: cộng các lộ nhận điện từ tủ này, trừ động cơ dự phòng; động cơ dự phòng lớn hơn tổng đó thì lấy nó."),
             So("KC", "Kc", "%", 50, 1, 100, "Hệ số nhu cầu. Trống: 100 %."),
             So("COS", "cosφ", "", 50, 0.1, 1, "Trống: theo ô cosφ mặc định; lộ cấp cho tủ: gộp từ các lộ nhận điện."),
             So("ETA", "η", "", 45, 0.1, 1, "Hiệu suất động cơ. Trống: 1."),
-            So("IST", "Ikđ/Idm", "", 60, 1, 15, "Bội số dòng khởi động của động cơ. Trống: không kiểm lúc khởi động."),
+            So("IST", "Ikđ/Idm", "", 60, 1, 15, "Bội số dòng khởi động của động cơ. Trống: chưa kiểm lúc khởi động, có cảnh báo."),
             Chu("TB", "Thiết bị", 65, "Trống: máy chọn.", "", "MCB", "MCCB", "ACB"),
             So("CUC", "Pole", "P", 45, 1, 4, "Số cực. Trống: máy chọn."),
-            So("AF", "AF", "A", 50, 1, 6300, "Cỡ khung. Trống: máy chọn."),
+            So("AF", "AF", "A", 50, 1, 6300, "Cỡ khung. Trống: máy chọn, MCCB từ 100 A."),
             So("AT", "AT", "A", 50, 1, 6300, "Dòng định mức của thiết bị (In). Trống: máy chọn."),
             So("ICU", "Icu", "kA", 50, 0.5, 200, "Khả năng cắt. Trống: máy chọn khi biết máy biến áp."),
             Chu("VT", "Đặt ở", 60, "DAU = đầu đường dây, trong tủ cấp điện (trống cũng là DAU). CUOI = cuối đường dây, trong tủ nhận điện.", "", "DAU", "CUOI"),
-            Chu("CAP", "Loại cáp", 130, "Trống: theo ô loại cáp mặc định."),
-            So("SOI", "Số cáp", "", 50, 1, 6, "Số cáp đi song song cho một lộ. Trống: 1, máy tăng khi một cáp không đủ tải."),
-            Chu("LOI", "Lõi", 45, "Trống: 1 pha 2C; 3 pha động cơ 3C; 3 pha khác 4C.", "", "1C", "2C", "3C", "4C"),
+            Chu("CAP", "Loại cáp", 130, "Trống: theo ô loại cáp mặc định. Tên cáp quyết định cách điện: XLPE, CXV là XLPE; PVC, CV, CVV, VV là PVC."),
+            So("SOI", "Số cáp", "", 50, 1, 6, "Số cáp đi song song cho một lộ. Cáp một lõi: số sợi của MỖI pha. Trống: 1, máy tăng khi một cáp không đủ tải."),
+            Chu("LOI", "Lõi", 45, "Trống: cách lắp B1, F 1C; cách khác: 1 pha 2C; 3 pha động cơ hoặc không có trung tính 3C; 3 pha khác 4C.", "", "1C", "2C", "3C", "4C"),
             So("S", "Dây pha", "mm²", 60, 0.5, 630, "Trống: máy chọn."),
-            So("N", "Trung tính", "mm²", 65, 0, 630, "0 = không có dây trung tính. Trống: máy chọn bằng dây pha (động cơ 3 pha: 0)."),
-            So("PE", "PE", "mm²", 50, 0, 630, "0 = bản vẽ không ghi dây PE. Trống: máy chọn, nhỏ nhất 2,5 mm²."),
+            So("N", "Trung tính", "mm²", 65, 0, 630, "Tính cho mỗi cáp. 0 = không có dây trung tính. Trống: máy chọn bằng dây pha (động cơ 3 pha: 0)."),
+            So("PE", "PE", "mm²", 50, 0, 630, "Tính cho mỗi cáp. 0 = bản vẽ không ghi dây PE. Trống: máy chọn, nhỏ nhất 2,5 mm², cáp đi hở (cách lắp C, E, F) 4 mm²."),
             Chu("CACH", "Cách lắp", 60, "Trống: theo ô cách lắp mặc định.", "", "B1", "B2", "C", "E", "F", "D"),
             So("L", "L", "m", 60, 0.1, 5000, "Chiều dài cáp một chiều. Đo trên mặt bằng bằng nút Đo chiều dài hoặc gõ tay."),
         };
@@ -64,7 +64,9 @@ namespace TKPCCC.TinhToan.Dien
         }
         public HashSet<string> Tay = new HashSet<string>(); // ô người dùng đã sửa: quét lại không đè
         public bool ThemTay;                                // lộ người dùng thêm: quét lại không xoá
-        public string KhoaQuet = "";                        // khoá TU|DEN lúc quét: đổi tên tủ bằng tay rồi quét lại vẫn khớp
+        public string KhoaQuet = "", DenQuet = "";          // tủ|tên gốc|thứ tự trong tủ, ô Đến như bản vẽ ghi: đổi tên bằng tay rồi quét lại vẫn khớp. Rỗng: không phải lộ quét về
+        public string DenCu = "";                           // tên ngay trước khi ô Đến bị xoá trắng: gõ tên mới thì lộ con còn theo
+        public bool KhongConBv;                             // lần quét gần nhất không thấy, giữ lại vì có ô sửa tay
         public KqLo Kq;                                     // kết quả lần tính gần nhất, null = chưa tính
         /// Trị số dùng để tính: ô người dùng, trống thì số plugin chọn.
         public string Dung(string ma)
@@ -84,7 +86,8 @@ namespace TKPCCC.TinhToan.Dien
         public string Nhom = "";                                                // cách xếp cáp đã dùng để tra K5: THANG, MANG, TUONG, BO, RIENG; rỗng với cách lắp D
         public double R = double.NaN, X = double.NaN;                           // Ω/km ở nhiệt độ ruột dẫn làm việc, của cả lộ: đã chia số cáp song song
         public double DuV = double.NaN, DuPt = double.NaN, CongDon = double.NaN;// V, %, % từ nguồn tới cuối lộ
-        public bool DuPhong;                                                    // động cơ dự phòng: không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9)
+        public bool DuPhong, KhongCong;                                         // động cơ dự phòng; lộ không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9)
+        public bool MotPha;                                                     // tủ 3 pha chỉ cấp một tải 1 pha: dòng, sụt áp tính theo 1 pha
         public bool DuPhiaTren;                                                 // true: CongDon đã kể hết từ tủ nguồn
         public double IkDau = double.NaN, IkCuoi = double.NaN;                  // A, ngắn mạch LỚN nhất ở đầu lộ (tủ TU) và cuối lộ (DEN); NaN khi chưa biết máy biến áp
         public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ; dòng chắc chắn cắt tức thời
@@ -99,6 +102,7 @@ namespace TKPCCC.TinhToan.Dien
         public readonly List<string> Thieu = new List<string>(); // "TTBC: thiếu L"; khác rỗng ⇒ chưa cho vẽ bảng, ghi thuyết minh
         public List<LoDien> Lo = new List<LoDien>();             // đã xếp: tủ nguồn trước, lộ cấp tủ rồi tới các lộ của tủ đó
         public SoTinh So;
+        public readonly List<string> GhiChuBang = new List<string>(); // câu của So.GhiChu phải in cả dưới bảng trên bản vẽ
         public string BanVe = "";
         public double SBa = double.NaN, Uk = double.NaN, IkNguon = double.NaN; // kVA, %, A
     }

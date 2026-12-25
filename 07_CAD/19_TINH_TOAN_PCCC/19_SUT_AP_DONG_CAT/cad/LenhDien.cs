@@ -30,7 +30,7 @@ namespace TKPCCC
             PromptSelectionResult sr = ed.GetSelection(so);
             if (sr.Status == PromptStatus.Cancel) return;
             if (sr.Status != PromptStatus.OK) ed.WriteMessage("\n[TKPCCC] Không chọn đối tượng nào: đọc cả model space.");
-            TT_DocDien d = new TT_DocDien();
+            TT_DocDien d = new TT_DocDien(); d.Kiem = KiemEsc;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 IEnumerable<ObjectId> ids = sr.Status == PromptStatus.OK ? (IEnumerable<ObjectId>)sr.Value.GetObjectIds()
@@ -39,7 +39,10 @@ namespace TKPCCC
                 tr.Commit();
             }
             if (d.QuaSau > 0) ed.WriteMessage("\n[TKPCCC] Chú ý: " + d.QuaSau + " block lồng sâu hơn " + TT_DocDien.SAU + " tầng chưa được đọc.");
-            KqDocSoDo q = DocSoDoDien.Doc(d.Chu, d.Net);
+            if (d.BoQua > 0) ed.WriteMessage("\n[TKPCCC] Chú ý: " + d.BoQua + " đối tượng MLINE không đọc được: EXPLODE rồi quét lại nếu là dây dẫn.");
+            int dem = 0;
+            KqDocSoDo q = DocSoDoDien.Doc(d.Chu, d.Net, delegate { if (++dem % 100 == 0) KiemEsc(); });
+            if (d.MoHo.Count > 0) q.LuuY.Add("Chữ đặt font mã cũ nhưng không chắc gõ bằng mã nào, xem lại: " + string.Join(", ", d.MoHo.Distinct().Take(12).ToArray()) + (d.MoHo.Distinct().Count() > 12 ? "..." : "") + ".");
             if (q.Lo.Count == 0)
             {
                 foreach (string s in q.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
@@ -47,7 +50,10 @@ namespace TKPCCC
                     : "vùng chọn có " + d.Chu.Count + " chữ, " + d.Net.Count + " nét nhưng không thấy lộ nào có công suất (kW), aptomat hoặc cáp. Chọn đúng vùng sơ đồ một sợi, hoặc gõ tay từng lộ trong cửa sổ."));
                 return;
             }
-            TT_DienCungBanVe(doc); // bản vẽ đã lưu tên khác: đổi tên phiên trước, không thì DatQuet coi là bản vẽ khác và bỏ hết số gõ tay
+            // bản vẽ đã lưu tên khác: đổi tên phiên trước, không thì DatQuet coi là bản vẽ khác và bỏ hết số gõ tay
+            if (!TT_DienCungBanVe(doc) && (PhienDien.Lo.Exists(delegate(LoDien l) { return l.ThemTay || l.Tay.Count > 0; }) || PhienDien.Ts.Exists(delegate(ThamSo t) { return t.Nguon == NguonSo.Nhap; }))
+                && TT_HoiTu(ed, "Bảng lộ đang giữ số gõ tay, chiều dài đã đo của " + System.IO.Path.GetFileName(PhienDien.BanVe) + ". Bỏ hết để lấy " + q.Lo.Count + " lộ của bản vẽ này", new[] { "Giu", "Bo" }, "Giu") != "Bo")
+            { ed.WriteMessage("\n[TKPCCC] Giữ nguyên bảng lộ cũ, không lấy số liệu của bản vẽ này. Đo chiều dài thì dùng PCCC_TT_DIEN_L."); return; }
             PhienDien.DatQuet(doc.Name, q);
             PhienDien.ThuMucKq = TT_ThuMucKetQua(db);
             PhienDien.DauBanVe = Guid.NewGuid().ToString("N");
@@ -93,9 +99,10 @@ namespace TKPCCC
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             Editor ed = doc.Editor; Database db = doc.Database;
+            string dang = PhienDien.LoDangDo; PhienDien.LoDangDo = ""; // chỉ dùng cho lần đo này: gõ lại lệnh thì phải hỏi tên lộ
             TT_CanModel(ed);
             if (PhienDien.Lo.Count == 0) { ed.WriteMessage("\n[TKPCCC] Chưa có lộ điện nào: quét sơ đồ bằng PCCC_TT_DIEN hoặc gõ trong cửa sổ PCCC_TINHTOAN."); return; }
-            LoDien lo = TT_TimLo(PhienDien.LoDangDo);
+            LoDien lo = TT_TimLo(dang);
             if (lo == null)
             {
                 PromptStringOptions o = new PromptStringOptions("\nTên lộ cần đo (cột Đến): ");
@@ -183,7 +190,9 @@ namespace TKPCCC
         public const int SAU = 5; // số tầng block lồng được đọc
         public readonly List<ChuBv> Chu = new List<ChuBv>();
         public readonly List<NetBv> Net = new List<NetBv>();
-        public int QuaSau;
+        public int QuaSau, BoQua;
+        public readonly List<string> MoHo = new List<string>(); // chữ không chắc bảng mã (ChuVn.VeUnicode)
+        public Action Kiem; int dem; // Kiem: ném lỗi khi người dùng nhấn Esc
         Transaction tr; ObjectId lop0;
         readonly Dictionary<ObjectId, string> font = new Dictionary<ObjectId, string>();
         readonly Dictionary<ObjectId, LayerTableRecord> lop = new Dictionary<ObjectId, LayerTableRecord>();
@@ -198,6 +207,7 @@ namespace TKPCCC
         {
             foreach (ObjectId id in ids)
             {
+                if (++dem % 500 == 0) Kiem();
                 Entity e = tr.GetObject(id, OpenMode.ForRead, false) as Entity;
                 if (e == null || !e.Visible) continue;
                 ObjectId idLop = e.LayerId == lop0 && !lopCha.IsNull ? lopCha : e.LayerId; // layer 0 trong block theo layer của block
@@ -214,13 +224,11 @@ namespace TKPCCC
                     continue;
                 }
                 if (l.IsOff) continue;
-                Line n = e as Line; Polyline p = e as Polyline; MText mt = e as MText; DBText dt = e as DBText;
+                Line n = e as Line; MText mt = e as MText; DBText dt = e as DBText; MLeader ml = e as MLeader;
                 if (n != null) ThemNet(n.StartPoint, n.EndPoint, m);
-                else if (p != null)
-                {
-                    for (int i = 0; i < p.NumberOfVertices; i++)
-                        if (p.GetSegmentType(i) == SegmentType.Line) { LineSegment3d s = p.GetLineSegmentAt(i); ThemNet(s.StartPoint, s.EndPoint, m); }
-                }
+                else if (e is Polyline || e is Polyline2d || e is Polyline3d) DocDa((Curve)e, m);
+                else if (e is Mline) BoQua++;
+                else if (ml != null) { if (ml.ContentType == ContentType.MTextContent) using (MText x = ml.MText) DocMText(x, m); }
                 else if (mt != null) DocMText(mt, m);
                 else if (dt != null)
                 {
@@ -230,6 +238,20 @@ namespace TKPCCC
                     else DocDong(dt, m);
                 }
             }
+        }
+
+        /// Các cạnh thẳng của polyline mới, cũ: đỉnh ứng với tham số nguyên, điểm giữa cạnh cong không nằm trên dây cung.
+        void DocDa(Curve c, Matrix3d m)
+        {
+            try
+            {
+                for (double t = c.StartParam; t + 1 <= c.EndParam + 1e-9; t++)
+                {
+                    Point3d a = c.GetPointAtParameter(t), b = c.GetPointAtParameter(Math.Min(t + 1, c.EndParam)), g = c.GetPointAtParameter(t + 0.5);
+                    if (g.DistanceTo(a + (b - a) / 2) <= 1e-3 * a.DistanceTo(b)) ThemNet(a, b, m);
+                }
+            }
+            catch (Autodesk.AutoCAD.Runtime.Exception) { } // đường suy biến
         }
 
         void ThemNet(Point3d a, Point3d b, Matrix3d m)
@@ -270,7 +292,7 @@ namespace TKPCCC
                 { Extents3d h = ngang.GeometricExtents; x0 = h.MinPoint.X; x1 = h.MaxPoint.X; }
             }
             catch (Autodesk.AutoCAD.Runtime.Exception) { return; } // chữ rỗng không có khung
-            ThemChu(ChuVn.VeUnicode(t.TextString, f), t.Position + u * x0, u * (x1 - x0), v * t.Height, m);
+            ThemChu(ChuVn.VeUnicode(t.TextString, f, MoHo), t.Position + u * x0, u * (x1 - x0), v * t.Height, m);
         }
 
         /// Mỗi dòng của MText thành một chữ: các mảnh (đổi font giữa dòng) đổi mã theo font của mảnh rồi mới ghép.
@@ -284,7 +306,7 @@ namespace TKPCCC
             {
                 Vector3d d = f.Location - t.Location;
                 double x = d.DotProduct(u), y = d.DotProduct(v), cao = f.CapsHeight, dai = f.Extents.X;
-                string chu = ChuVn.VeUnicode(f.Text, string.IsNullOrEmpty(f.TrueTypeFont) ? f.ShxFont : f.TrueTypeFont);
+                string chu = ChuVn.VeUnicode(f.Text, string.IsNullOrEmpty(f.TrueTypeFont) ? f.ShxFont : f.TrueTypeFont, MoHo);
                 bool cungDong = s.Length > 0 && y < y1 && y + cao > y0 && x > x1 - cao && x < x1 + 3 * cao; // số mũ lệch cao vẫn cùng dòng; cách xa hơn là cột khác
                 if (cungDong)
                 {

@@ -13,11 +13,18 @@ namespace TKPCCC
     {
         static ObjectId TT_VeBangDien(Database db, Transaction tr, BangDn b, Point3d gocTrenTrai, double cao, Dictionary<string, string> dau)
         {
+            Table t = new Table();
+            // Color bọc đối tượng của AutoCAD: để .NET tự dọn ở luồng khác thì AutoCAD sập lúc có lúc không
+            using (Color den = Color.FromRgb(0, 0, 0), xanh = Color.FromRgb(0, 70, 170), nenDau = Color.FromRgb(217, 217, 217), nenMay = Color.FromRgb(221, 235, 247),
+                vang = Color.FromRgb(255, 235, 156), doNhat = Color.FromRgb(255, 199, 206))
+                try { return TT_DungBangDien(t, db, tr, b, gocTrenTrai, cao, dau, den, xanh, nenDau, nenMay, vang, doNhat); }
+                catch (System.Exception) { if (t.ObjectId.IsNull) t.Dispose(); throw; } // chưa vào bản vẽ thì không ai trả hộ
+        }
+
+        static ObjectId TT_DungBangDien(Table t, Database db, Transaction tr, BangDn b, Point3d gocTrenTrai, double cao, Dictionary<string, string> dau, Color den, Color xanh, Color nenDau, Color nenMay, Color vang, Color doNhat)
+        {
             int nCot = b.Rong.Length, nHang = b.SoHang + 2; // thêm dòng tên ở trên, dòng ghi chú ở dưới
             ObjectId kieu = DamBaoKieuChu(db, tr);
-            Color den = Color.FromRgb(0, 0, 0), xanh = Color.FromRgb(0, 70, 170), nenDau = Color.FromRgb(217, 217, 217), nenMay = Color.FromRgb(221, 235, 247),
-                vang = Color.FromRgb(255, 235, 156), doNhat = Color.FromRgb(255, 199, 206);
-            Table t = new Table();
             t.TableStyle = db.Tablestyle;
             t.Position = gocTrenTrai;
             t.LayerId = TT_DamBaoLayerSoDo(db, tr, "PCCC_TT_BANG", 7, LineWeight.ByLineWeightDefault, "Continuous");

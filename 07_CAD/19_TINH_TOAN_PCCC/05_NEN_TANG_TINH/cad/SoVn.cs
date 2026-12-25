@@ -148,28 +148,42 @@ namespace TKPCCC.TinhToan
             return d;
         }
 
+        // vần không có trong tiếng Việt: đổi mã mà ra vần này thì chữ vốn đã là Unicode ("PHÒNG" ⇒ "PHỀNG", "không" ⇒ "khơng", "VÒI" ⇒ "VỊI")
+        static readonly Regex R_SAI_VAN = new Regex("[êềểễếệ](?:[iyoa]|ng(?!h)|c(?!h))|[èẻẽéẹ](?:[iyua]|nh|ch)|[âầẩẫấậ](?:[iao]|nh|ch)|[ìỉĩíị](?:[ioơy]|ng(?!h)|c(?!h))|(?<!ư)[ơờởỡớợ](?:[aoyu]|ng|nh|c)", RegexOptions.IgnoreCase);
+
         /// Chữ gõ bằng font mã cũ ⇒ Unicode dựng sẵn. tenFont: tên font hoặc tên file font. ".Vn*" = TCVN3 (đuôi H: font chỉ có chữ hoa ⇒ trả chữ hoa), "VNI*" = VNI, font khác giữ nguyên.
-        /// Xét từng từ vì một dòng có thể trộn chữ Unicode với mã cũ. Từ chỉ có ký tự chung của hai bảng mã thì theo font.
-        public static string VeUnicode(string chu, string tenFont)
+        /// Xét từng từ vì một dòng có thể trộn chữ Unicode với mã cũ. Từ chỉ có ký tự chung của hai bảng mã thì theo font; cả dòng không có ký tự nào làm chứng thì thêm từ đó vào moHo.
+        public static string VeUnicode(string chu, string tenFont, System.Collections.Generic.List<string> moHo = null)
         {
             string s = (chu ?? "").Normalize(NormalizationForm.FormC), f = Regex.Replace((tenFont ?? "").Trim(), @"\.(ttf|ttc|otf|shx)$", "", RegexOptions.IgnoreCase);
-            bool vni = Regex.IsMatch(f, @"^\.?vni", RegexOptions.IgnoreCase), tcvn = !vni && Regex.IsMatch(f, @"^\.?vn|^vh(arial|time|avan)", RegexOptions.IgnoreCase);
+            bool vni = Regex.IsMatch(f, @"^\.?vni", RegexOptions.IgnoreCase), tcvn = !vni && Regex.IsMatch(f, @"^\.?vn|^vh(arial|time|avan)", RegexOptions.IgnoreCase), hoa = tcvn && Regex.IsMatch(f, "^vh|h$", RegexOptions.IgnoreCase);
             if (!vni && !tcvn) return s;
-            string[] tu = Regex.Split(s, @"(\s+)");
-            bool[] uni = new bool[tu.Length];
-            bool coUni = false, coCu = false;
+            // dấu nhân, dấu đường kính cạnh chữ số không phải chữ có dấu: cất đi, đổi xong trả lại
+            s = Regex.Replace(s, @"(?<=\d\s?)×|×(?=\d)|(?<!\p{L})Ø(?=\s?\d)", delegate(Match m) { return m.Value == "×" ? "\uE000" : "\uE001"; });
+            string[] tu = Regex.Split(s, @"(\s+)"), moi = new string[tu.Length];
+            bool[] uni = new bool[tu.Length], cu = new bool[tu.Length];
             for (int i = 0; i < tu.Length; i++)
             {
                 uni[i] = vni ? LaUniTrongVni(tu[i]) : Regex.IsMatch(tu[i], "[\u0100-\u1EFFÀÁÂÃÍÙÚà]");
-                coUni |= uni[i];
                 // ký tự không bao giờ có trong chữ Việt Unicode ⇒ chắc chắn là mã cũ
-                coCu |= !uni[i] && Regex.IsMatch(tu[i], vni ? "[\u00C4-\u00C6\u00CB\u00CE\u00CF\u00D1\u00D6\u00D8\u00DB\u00DC\u00E4-\u00E6\u00EB\u00EE\u00EF\u00F1\u00F6\u00F8\u00FB\u00FC]|[AE][ÂÁÀÃ]|[AEUOY][ÙÕ]|[ae][âáàã]|[aeuoy][ùõ]"
+                cu[i] = !uni[i] && Regex.IsMatch(tu[i], vni ? "[\u00C4-\u00C6\u00CB\u00CE\u00CF\u00D1\u00D6\u00D8\u00DB\u00DC\u00E4-\u00E6\u00EB\u00EE\u00EF\u00F1\u00F6\u00F8\u00FB\u00FC]|[AE][ÂÁÀÃ]|[AEUOY][ÙÕ]|[ae][âáàã]|[aeuoy][ùõ]"
                     : "[\u00A1-\u00AF\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00CB\u00CE\u00CF\u00D1\u00D6-\u00D8\u00DC\u00DE\u00DF\u00E4-\u00E7\u00EB\u00EE\u00EF\u00F1\u00F6-\u00F8\u00FB\u00FC\u00FE]");
+                moi[i] = uni[i] ? tu[i] : vni ? DoiVni(tu[i]) : DoiTcvn3(tu[i]);
             }
-            if (!coUni || coCu)
-                for (int i = 0; i < tu.Length; i++) if (!uni[i]) tu[i] = vni ? DoiVni(tu[i]) : DoiTcvn3(tu[i]);
-            s = string.Concat(tu);
-            return tcvn && Regex.IsMatch(f, "^vh|h$", RegexOptions.IgnoreCase) ? s.ToUpperInvariant() : s;
+            bool coCu = Array.IndexOf(cu, true) >= 0;
+            if (!coCu)
+                for (int i = 0; i < tu.Length; i++) // từ viết HOA đổi ra lẫn chữ thường (font không có đuôi H), hoặc ra vần sai
+                    uni[i] |= moi[i] != tu[i] && (tcvn && !hoa && tu[i].Length > 1 && tu[i] == tu[i].ToUpperInvariant() && moi[i] != moi[i].ToUpperInvariant() || R_SAI_VAN.IsMatch(moi[i]));
+            if (coCu || Array.IndexOf(uni, true) < 0)
+                for (int i = 0; i < tu.Length; i++)
+                {
+                    if (uni[i] || moi[i] == tu[i]) continue;
+                    // "cÊp": hoa lẫn thường thì chỉ có thể là mã cũ
+                    if (!coCu && moHo != null && (tu[i] == tu[i].ToUpperInvariant() || tu[i].Substring(1) == tu[i].Substring(1).ToLowerInvariant())) moHo.Add(tu[i]);
+                    tu[i] = moi[i];
+                }
+            s = string.Concat(tu).Replace('\uE000', '×').Replace('\uE001', 'Ø');
+            return hoa ? s.ToUpperInvariant() : s;
         }
 
         static string DoiTcvn3(string s)

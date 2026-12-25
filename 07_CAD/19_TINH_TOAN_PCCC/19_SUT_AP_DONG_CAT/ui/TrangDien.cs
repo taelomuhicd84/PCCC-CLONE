@@ -46,7 +46,7 @@ namespace TKPCCC.TinhToan.Dien
             chuGiai.AutoSize = true;
             chuGiai.Margin = new Padding(6, 9, 3, 3);
             FlowLayoutPanel nut = CuaSoTinhToan.Dai(
-                Nut("Quét sơ đồ", delegate { GiaoDien.GuiLenh("PCCC_TT_DIEN ", "PCCC_TT_DIEN", MoLai); }),
+                Nut("Quét sơ đồ", delegate { GiaoDien.GuiLenh("PCCC_TT_DIEN ", "PCCC_TT_DIEN", delegate { if (!IsDisposed) MoLai(); }); }),
                 Nut("Đo chiều dài", DoChieuDai),
                 Nut("Thêm lộ", ThemLo),
                 Nut("Xoá lộ", XoaLo),
@@ -84,6 +84,8 @@ namespace TKPCCC.TinhToan.Dien
             luoi.DaSua += delegate { Hien(); };
             DataGridView gTs = (DataGridView)luoi.Controls[0];
             gTs.Columns[3].Width = 60; gTs.Columns[4].Width = 75;
+            g.EditingControlShowing += ChanLan;
+            gTs.EditingControlShowing += ChanLan;
 
             tomTat.Multiline = tomTat.ReadOnly = true;
             tomTat.ScrollBars = ScrollBars.Vertical;
@@ -163,6 +165,17 @@ namespace TKPCCC.TinhToan.Dien
             return l == null || l[CotLo.Ds[cot].Ma].Length > 0 ? "" : l.Dung(CotLo.Ds[cot].Ma);
         }
 
+        /// Hộp chọn mở ngay khi bấm vào ô: lăn chuột để cuộn trang không được đổi trị.
+        static void ChanLan(object s, DataGridViewEditingControlShowingEventArgs e)
+        {
+            ComboBox cb = e.Control as ComboBox;
+            if (cb == null) return;
+            cb.MouseWheel -= NuotLan; // lưới dùng lại một ComboBox cho mọi ô
+            cb.MouseWheel += NuotLan;
+        }
+
+        static void NuotLan(object s, MouseEventArgs e) { if (!((ComboBox)s).DroppedDown) ((HandledMouseEventArgs)e).Handled = true; }
+
         /// Ô trống đang gõ: trị máy chọn thành chữ mờ gợi ý (EM_SETCUEBANNER), không nằm trong ô.
         void GoiY()
         {
@@ -219,8 +232,14 @@ namespace TKPCCC.TinhToan.Dien
             LoDien l = (LoDien)g.Rows[dong].Tag;
             string ma = CotLo.Ds[cot].Ma, v = O(g.Rows[dong], ma);
             if (l[ma] == v) return;
-            l[ma] = v;
-            l.Tay.Add(ma);
+            if (ma == "DEN")
+            {
+                PhienDien.DoiDen(l, v);
+                dangNap = true;
+                try { foreach (DataGridViewRow r in g.Rows) r.Cells["TU"].Value = ((LoDien)r.Tag)["TU"]; } // đổi tên tủ: ô Từ của các lộ con vừa đổi theo
+                finally { dangNap = false; }
+            }
+            else { l[ma] = v; l.Tay.Add(ma); }
             Hien();
         }
 
@@ -252,7 +271,11 @@ namespace TKPCCC.TinhToan.Dien
             string den = g.CurrentRow == null ? "" : O(g.CurrentRow, "DEN");
             if (den.Length == 0) { MessageBox.Show("Chọn một lộ đã có tên ở cột Đến rồi bấm Đo chiều dài.", TIEU_DE); return; }
             PhienDien.LoDangDo = den;
-            GiaoDien.GuiLenh("PCCC_TT_DIEN_L ", "PCCC_TT_DIEN_L", MoLai);
+            GiaoDien.GuiLenh("PCCC_TT_DIEN_L ", "PCCC_TT_DIEN_L", delegate
+            {
+                PhienDien.LoDangDo = ""; // lệnh gõ tay hoặc lặp bằng Enter sau đó phải hỏi tên lộ
+                if (!IsDisposed) MoLai();
+            });
         }
 
         // ---------- hiện kết quả ----------

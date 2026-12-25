@@ -13,8 +13,8 @@
   "pe_giua": {"gia_tri": 16, "don_vi": "mm²", "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md:245", "nguyen_van": "| 16 < S ≤ 35 | 16 | 3×16 |"},
   "pe_toi": {"gia_tri": 35, "don_vi": "mm²", "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md:245", "nguyen_van": "| 16 < S ≤ 35 | 16 | 3×16 |"},
   "pe_ty_le": {"gia_tri": 0.5, "don_vi": "", "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md:246", "nguyen_van": "| S > 35 | S/2 | 3×S/2 |"},
-  "pe_roi": {"gia_tri": 2.5, "don_vi": "mm²", "nguon": "QCVN 12:2014/BXD, 2.2.5.3 a", "nguyen_van": "Dây PE không phải là một bộ phận của cáp hoặc không nằm trong vỏ bảo vệ chung với dây pha thì tiết diện không được nhỏ hơn: a) 2,5 mm2 cho dây dẫn có bảo vệ cơ;"},
-  "pe_roi_ho": {"gia_tri": 4, "don_vi": "mm²", "nguon": "QCVN 12:2014/BXD, 2.2.5.3 b", "nguyen_van": "b) 4 mm2 cho dây dẫn không có bảo vệ cơ."},
+  "pe_roi": {"gia_tri": 2.5, "don_vi": "mm²", "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md:284", "nguyen_van": "a) 2,5 mm2 cho dây dẫn có bảo vệ cơ;"},
+  "pe_roi_ho": {"gia_tri": 4, "don_vi": "mm²", "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md:286", "nguyen_van": "b) 4 mm2 cho dây dẫn không có bảo vệ cơ."},
   "du_kd": {"gia_tri": 15, "don_vi": "%", "nguon": "TCVN 9206:2012, 4.5", "nguyen_van": "+ Khi khởi động động cơ: 15%"},
   "alpha": {"gia_tri": 0.004, "don_vi": "1/°C", "nguon": "Schneider Electric Cahier technique no. 158, p. 25", "nguyen_van": "The factor 0.004 / °C is valid for copper, aluminium and aluminium alloys."},
   "x_nho": {"gia_tri": 0.1, "don_vi": "Ω/km", "nguon": "bảng cáp trong hồ sơ mẫu người dùng gửi; cùng cỡ với cáp IEC 60502-1 2 x 1,5 (0,10 Ω/km)", "nguyen_van": "0,1 Ω/km tới 16 mm²"},
@@ -28,6 +28,7 @@
   "tu_mccb": {"gia_tri": 10, "don_vi": "× In", "nguon": "ABB Electrical installation handbook, Vol. 1, 4th ed. 2006, 3.2 Trip curves", "nguyen_van": "I3 = 10 x In"},
   "tu_mccb_nho": {"gia_tri": 500, "don_vi": "A", "nguon": "ABB Electrical installation handbook, Vol. 1, 4th ed. 2006, 3.2 Trip curves, p. 52: T1 160 TMD, In = 16 ÷ 63 A", "nguyen_van": "In = 16 A ⇒ I3 = 500 A"},
   "icn_mcb": {"gia_tri": 25, "don_vi": "kA", "nguon": "BEAMA Guide to low voltage circuit-breaker standards, March 2022, 3.4.5 (BS EN 60898)", "nguyen_van": "The preferred short-circuit capacities up to 25 kA are recognised with the following values of Icn"},
+  "af_mccb": {"gia_tri": 100, "don_vi": "A", "nguon": "quy ước", "nguyen_van": "MCCB máy chọn có cỡ khung từ 100 A"},
   "tu_b_duoi": {"gia_tri": 3, "don_vi": "× In", "nguon": "BEAMA Guide to low voltage circuit-breaker standards, March 2022, 3.3.1 (BS EN 60898-1)", "nguyen_van": "3 to 5 In"},
   "tu_b_tren": {"gia_tri": 5, "don_vi": "× In", "nguon": "BEAMA Guide to low voltage circuit-breaker standards, March 2022, 3.3.1 (BS EN 60898-1)", "nguyen_van": "3 to 5 In"},
   "tu_c_duoi": {"gia_tri": 5, "don_vi": "× In", "nguon": "BEAMA Guide to low voltage circuit-breaker standards, March 2022, 3.3.1 (BS EN 60898-1)", "nguyen_van": "5 to 10 In"},
@@ -41,6 +42,7 @@
   "nhiet": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 4, p. 31 (°C)", "nguyen_van": "10 15 20 25 35 40 45 50 55 60 65 70 75 80"},
   "nhiet_dat": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 10, p. 44 (°C)", "nguyen_van": "10 15 25 30 35 40 45 50 55 60 65 70 75 80"},
   "mach": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 5, p. 34 (Number of circuits or multi-core cables)", "nguyen_van": "1 2 3 4 5 6 7 8 9 12 16 20"},
+  "mach_dat": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 11, p. 45 (Number of circuits)", "nguyen_van": "2 3 4 5 6"},
   "ksec_s": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, p. 73 (S[mm2])", "nguyen_van": "120 150 185 240 300"},
   "ksec": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, p. 73", "nguyen_van": "0.9 0.85 0.80 0.75 0.72"},
   "uk_kva": {"nguon": "IEC 60076-5 bảng 1, đọc qua IS 2026 (Part 5):2011, Table 1 (cận trên, kVA)", "nguyen_van": "630 1250 2500 6300 25000"},
@@ -56,6 +58,9 @@
  "nhiet_dat": {
   "XLPE": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 10, p. 44", "nguyen_van": "1.07 1.04 0.96 0.93 0.89 0.85 0.80 0.76 0.71 0.65 0.60 0.53 0.46 0.38"},
   "PVC": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 10, p. 44", "nguyen_van": "1.10 1.05 0.95 0.89 0.84 0.77 0.71 0.63 0.55 0.45"}
+ },
+ "nhom_dat": {
+  "SAT": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 11, p. 45: cables laid directly in the ground, Cable to cable clearance: Nil (cables touching)", "nguyen_van": "0.75 0.65 0.60 0.55 0.50"}
  },
  "nhom": {
   "BO": {"nguon": "ABB Electrical installation handbook, Vol. 2, 4th ed. 2006, Table 5, p. 34, Item 1: Bunched in air, on a surface, embedded or enclosed", "nguyen_van": "1.00 0.80 0.70 0.65 0.60 0.57 0.54 0.52 0.50 0.45 0.41 0.38"},

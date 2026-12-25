@@ -86,6 +86,15 @@ namespace TKPCCC.TinhToan.Dien
             return nhom == "BO" ? double.NaN : k[k.Length - 1];
         }
 
+        /// Hệ số nhóm của cáp chôn thẳng trong đất, đặt sát nhau; NaN khi trên 6 mạch (ngoài bảng).
+        public static double KNhomDat(double soMach)
+        {
+            if (soMach <= 1) return 1;
+            double[] cot = Day("day", "mach_dat"), k = Day("nhom_dat", "SAT");
+            for (int i = 0; i < k.Length; i++) if (soMach <= cot[i]) return k[i];
+            return double.NaN;
+        }
+
         /// Điện áp ngắn mạch nhỏ nhất thường gặp của máy biến áp, %.
         public static double Uk(double kva)
         {
@@ -115,8 +124,24 @@ namespace TKPCCC.TinhToan.Dien
             return s <= H("pe_bang_pha") ? s : s <= H("pe_toi") ? H("pe_giua") : H("pe_ty_le") * s;
         }
 
-        /// Tên để so khớp: "TĐ-UT", "TD UT", "tđ.ut" ⇒ "TDUT".
-        public static string KhoaTen(string s) { return Regex.Replace(ChuVn.BoDau(s).ToUpperInvariant(), "[^A-Z0-9]", ""); }
+        /// Tên để so khớp: "TĐ-UT", "TD UT", "tđ.ut" ⇒ "TDUT". Dấu nằm giữa hai chữ số thì giữ thành một dấu chấm: DB-1.1 khác DB-11.
+        public static string KhoaTen(string s)
+        {
+            return Regex.Replace(Regex.Replace(ChuVn.BoDau(s).ToUpperInvariant(), "(?<=[0-9])[^A-Z0-9]+(?=[0-9])", "."), @"[^A-Z0-9.]|(?<![0-9])\.|\.(?![0-9])", "");
+        }
+
+        /// Cách điện mà tên cáp nói ra: XLPE, PVC; "" khi tên không cho biết.
+        public static string CachDienTen(string cap)
+        {
+            string t = ChuVn.BoDau(cap).ToUpperInvariant();
+            return Regex.IsMatch(t, "XLPE|CXV|EPR") ? "XLPE" : Regex.IsMatch(t, "PVC|CV|VV") ? "PVC" : "";
+        }
+
+        /// Tên cáp ruột nhôm: AL đứng riêng, AXV, AVV, ABC, chữ "nhôm" (khác "nhóm A" của cáp chống cháy).
+        public static bool CapNhom(string cap)
+        {
+            return Regex.IsMatch(ChuVn.BoDau(cap).ToUpperInvariant(), "(?<![A-Z])AL(?![A-Z])|AXV|AVV|ABC") || Regex.IsMatch((cap ?? "").Normalize(), "nhôm|nhom", RegexOptions.IgnoreCase);
+        }
 
         /// Tủ TU là nguồn của cả bảng: tên ở ô DN_NGUON, máy biến áp, tủ điện tổng.
         public static bool LaNguon(string khoaTu, string tenNguon)
