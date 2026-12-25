@@ -213,9 +213,8 @@ namespace TKPCCC.TinhToan.DoRoi
             double x; string loi;
             if (c == D_TEN)
             {
-                ThuVienDen.Chon(d, v);
-                double pin = ThuVienDen.PinNganNhat(PhienDoRoi.Den); ThamSo t = PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), "DR_PIN");
-                if (t.Nguon != NguonSo.Nhap) { t.GiaTri = double.IsNaN(pin) ? "" : SoVn.VietGon(pin, 0); t.Nguon = double.IsNaN(pin) ? NguonSo.MacDinh : NguonSo.Tinh; luoi.LamMoi(); } // số pin gõ tay thì giữ
+                ThuVienDen.Chon(d, v); PhienDoRoi.PinTheoMau(); luoi.LamMoi();
+                CaiDat.Luu(khoa + "_ten", ThuVienDen.Tim(d) == null ? "" : d.Ten);
                 if (ThuVienDen.Tim(d) != null) { CaiDat.Luu(khoa + "_phi", d.Phi); CaiDat.Luu(khoa + "_beta", d.Beta); CaiDat.Luu(khoa + "_i0", d.I0); CaiDat.Luu(khoa + "_bang", d.Bang); }
             }
             else if (c == D_PHI) { d.Phi = v; if (PhienDoRoi.DocPhi(v, out x) == "") CaiDat.Luu(khoa + "_phi", v); }
@@ -308,6 +307,7 @@ namespace TKPCCC.TinhToan.DoRoi
             }
             finally { dangNap = false; }
 
+            if (Lenh.TT_DrTin.Length > 0) d.Add(Lenh.TT_DrTin);
             if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienDoRoi.BanVe + "): bấm " + N_QUET + ".");
             MucDat kl = MucDat.ThongTin;
             if (PhienDoRoi.Phong.Count == 0) d.Add("Chưa có số liệu. Bấm " + N_QUET + " rồi khoanh mặt bằng: máy tự lấy phòng, đèn, biển exit, lối ra.");
@@ -334,7 +334,7 @@ namespace TKPCCC.TinhToan.DoRoi
                     if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao) d.Add("  • " + SoTinh.ChuMuc(p.Muc) + " · " + p.Ten + ": " + p.GiaTri + " (cần " + p.DieuKien + "). " + p.GhiChu);
             if (!khongDen) d.AddRange(luuY);
             tomTat.Text = string.Join("\r\n", d.ToArray());
-            tomTat.ForeColor = kq.So == null && PhienDoRoi.Phong.Count > 0 || kl == MucDat.KhongDat || banVeKhac ? GiaoDien.Do : GiaoDien.ChuDam;
+            tomTat.ForeColor = kq.So == null && PhienDoRoi.Phong.Count > 0 || kl == MucDat.KhongDat || banVeKhac || Lenh.TT_DrTin.Length > 0 ? GiaoDien.Do : GiaoDien.ChuDam;
             if (kq.So == null) luoiKq.Nap(null, null); else luoiKq.Nap(kq.So.Bang, kq.So.Kiem);
             CanAnh();
         }
@@ -379,6 +379,7 @@ namespace TKPCCC.TinhToan.DoRoi
             if (AcApp.DocumentManager.MdiActiveDocument == null) { Bao("Chưa mở bản vẽ nào trong AutoCAD: mở bản vẽ rồi bấm lại."); return; }
             Form f = FindForm();
             if (f != null) f.Hide();
+            Lenh.TT_DrTin = "";
             GiaoDien.GuiLenh(lenh + " ", lenh, delegate
             {
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }

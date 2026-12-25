@@ -272,7 +272,7 @@ Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có trị số 
 | Độ rọi tại điểm trên sàn | E = MF·Σ I(θ)·cos³θ/h², chỉ ánh sáng thẳng, tường chắn | định luật nghịch đảo bình phương; MF là quy ước | E:242 | `TinhDoRoi.E`, `E`, `HamDoRoi` | — |
 | Phòng nào phải có đèn, loại nào | tên phòng, lý do của bộ nhận vùng, khoảng cách từ điểm xa nhất tới lối ra | 5.1.1 a tới h, f: quá 13 m | E:30, 35, 229 | `PhanLoaiPhong.Xet`, `XaLoiRa` | `xa_loi_ra` |
 | Tim đường, dải giữa, vùng lõi | cắt lát vuông góc với hướng tường; bỏ viền 0,5 m | 5.1.2, 5.1.3 | E:45, 53 | `TimDuong.Tim`, `VienLoi` | `rong_max`, `ty_le_dai`, `vien_bo` |
-| Đề xuất thêm đèn | thêm dần chỗ bù được nhiều nhất, nhắm dư 10 %, rồi bỏ đèn thừa | không phải điều khoản: cách của plugin | — | `DeXuatDen.Tim` | — |
+| Đề xuất thêm đèn | thêm dần chỗ bù được nhiều nhất, nhắm dư 10 %, bỏ đèn thừa, rồi dời đèn cho sáng đều; không đặt đèn ở phòng có lý do bỏ gộp hai loại chỗ | không phải điều khoản: cách của plugin | — | `DeXuatDen.Tim` | — |
 
 ---
 

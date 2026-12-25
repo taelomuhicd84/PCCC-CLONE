@@ -19,8 +19,10 @@ namespace TKPCCC
         const string TT_DAU_DOROI = "TKPCCC_TT_DOROI"; // khoá trong Document.UserData
         static double[] ttDrCua;                         // cửa sổ quét lần trước của phiên, WCS, đơn vị bản vẽ
 
+        public static string TT_DrTin = "";              // lý do lệnh vừa chạy dừng giữa chừng, trang in ở đầu
+
         [CommandMethod("PCCC_TT_DOROI")]
-        public void TT_LenhDoRoi() { Chay(TT_DoRoi); }
+        public void TT_LenhDoRoi() { Chay(TT_Boc(TT_DoRoi, s => TT_DrTin = s)); }
 
         static void TT_DoRoi()
         {
@@ -42,7 +44,7 @@ namespace TKPCCC
             List<LoaiDen> loai = tb.Where(t => TT_DrLaDen(t.Ma)).Select(t => t.Ma).DefaultIfEmpty("DEN_SUCO").Distinct(StringComparer.OrdinalIgnoreCase).Select(delegate(string ma)
             {
                 VatTu v = TimMa(dm, ma); string k = PhienDoRoi.KHOA + ma;
-                return new LoaiDen { Ma = ma, Ten = v == null ? ma : v.ten, Phi = CaiDat.Doc(k + "_phi", ""), Beta = CaiDat.Doc(k + "_beta", ""), I0 = CaiDat.Doc(k + "_i0", ""), Bang = CaiDat.Doc(k + "_bang", "") };
+                return new LoaiDen { Ma = ma, Ten = ThuVienDen.TenNho(CaiDat.Doc(k + "_ten", ""), v == null ? ma : v.ten), Phi = CaiDat.Doc(k + "_phi", ""), Beta = CaiDat.Doc(k + "_beta", ""), I0 = CaiDat.Doc(k + "_i0", ""), Bang = CaiDat.Doc(k + "_bang", "") };
             }).ToList();
             List<string> nghi = TT_DrNghi(db, h);
             List<PhongDr> phong = TT_DrPhong(ds, buoc); // sau cùng: từ đây tới DatQuet không còn chỗ nào dừng giữa chừng

@@ -675,6 +675,8 @@ namespace TKPCCC.ThuTinh
                 foreach (Entity e in con) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
                 foreach (string v in k.Skip(2)) { string[] o = v.Split(','); Them(new BlockReference(new Point3d(double.Parse(o[0]), double.Parse(o[1]), 0), id) { Layer = "0" }); }
             }
+            Layer("DIEN CHIEU SANG"); Them(new BlockReference(new Point3d(7000, 1000, 0), bt["DEN KHAN CAP"]) { Layer = "DIEN CHIEU SANG" }); // layer đóng băng: người dùng không thấy, máy không nhắc
+            ((LayerTableRecord)tr.GetObject(((LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead))["DIEN CHIEU SANG"], OpenMode.ForWrite)).IsFrozen = true;
         }
 
         static void KiemDr(Document doc)

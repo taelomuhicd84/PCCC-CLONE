@@ -14,13 +14,13 @@ Trích dẫn ngắn: `[13456:n]` = `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022
 ## 2. Cách dùng trong AutoCAD
 1. Gõ `PCCC_TT_DOROI` (hoặc `PCCC_TINHTOAN` → **17 · Độ rọi đèn sự cố, exit** → **Quét**), quét vùng mặt bằng.
    Đọc phòng, cửa, tường, block `DEN_SUCO`, `DEN_EXIT`, phương tiện PCCC, kể cả block lạ đã gán mã bằng `PCCC_GAN`. Đèn nằm trong block khác thì chèn riêng một bản của block đèn ra ngoài, gán mã rồi xoá: mã theo tên block.
-   Chỗ nào chưa tính được hoặc đọc chưa chắc thì báo ở "Lưu ý", và kết luận không thể là ĐẠT chừng nào còn chỗ đó.
-2. Lưới **đèn**: nhập thông số theo catalogue, ở **chế độ sự cố** (không phải lúc có điện). Cột "Mẫu đèn" có sẵn một số mẫu tra từ trang của hãng (nguồn, ngày xem hiện khi rê chuột): chọn mẫu thì điền Φ, β và thời gian sáng, ô hãng không công bố để trống; đèn khác mẫu thì gõ tay. Thông số chọn MỘT trong ba cách:
+   Block trên layer tắt hoặc đóng băng không đếm. Chỗ nào chưa tính được hoặc đọc chưa chắc thì báo ở "Lưu ý", và kết luận không thể là ĐẠT chừng nào còn chỗ đó. Câu chỉ để biết (bàn ghế không chắn sáng, đèn vẽ chồng) thì không kéo kết luận xuống.
+2. Lưới **đèn**: nhập thông số theo catalogue, ở **chế độ sự cố** (không phải lúc có điện). Cột "Mẫu đèn" có sẵn một số mẫu tra từ trang của hãng (nguồn, ngày xem hiện khi rê chuột): chọn mẫu thì điền Φ, β và thời gian sáng, ô hãng không công bố để trống; đèn khác mẫu thì gõ tay. Máy nhớ mẫu đã chọn cho lần quét sau. Thông số chọn MỘT trong ba cách:
    bảng cường độ theo góc (đúng nhất) · cường độ I0 và góc chùm β · quang thông Φ và góc chùm β. Có nhiều cách thì lấy theo thứ tự đó.
 3. Lưới **phòng**: soát cột Loại (máy chọn theo tên, hình dạng, khoảng cách tới lối ra) và bề rộng hành lang; sửa được từng phòng.
-4. **Đề xuất đèn**: plugin thêm đèn vào chỗ thiếu tới khi đạt rồi bỏ đèn thừa. Đèn đề xuất chưa nằm trên bản vẽ tới khi bấm vẽ; soát vị trí trước (dầm, miệng gió, cửa).
+4. **Đề xuất đèn**: plugin thêm đèn vào chỗ thiếu tới khi đạt, bỏ đèn thừa rồi dời đèn cho sáng đều. Phòng có lý do bỏ gộp hai loại chỗ ("thang máy, buồng thang", "ô hẹp, buồng đệm") thì máy không đặt đèn, vì có thể là giếng: chọn Loại phòng rồi đề xuất lại. Đèn đề xuất chưa nằm trên bản vẽ tới khi bấm vẽ; soát vị trí trước (dầm, miệng gió, cửa).
 5. **Vẽ** (`PCCC_TT_DOROI_VE`) · **Thuyết minh** (HTML, in ra PDF). Vẽ lại thì thay bản đồ, bảng cũ của đúng các mặt bằng đang quét; Enter giữ chỗ cũ, bấm điểm thì dời chú giải và bảng tới đó.
-   Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì phải quét lại trước khi vẽ: plugin từ chối vẽ để không xoá đèn đã sửa.
+   Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì phải quét lại trước khi vẽ: plugin từ chối vẽ để không xoá đèn đã sửa. Lệnh nào dừng giữa chừng thì lý do hiện màu đỏ ở đầu trang.
 Quét lại cùng bản vẽ: thông số đèn, tham số, loại phòng và bề rộng sửa tay giữ nguyên; đèn đề xuất cũ bị bỏ vì đèn đã vẽ nay đếm theo bản vẽ. Bản vẽ khác thì bắt đầu lại, có báo ở "Lưu ý".
 
 ## 3. Số liệu vào
@@ -38,7 +38,7 @@ Quét lại cùng bản vẽ: thông số đèn, tham số, loại phòng và b�
 | `DR_MF` | Hệ số duy trì (quy ước, chưa tra được trị số trong TCVN 13456) | MF | — | nhập | 0,8 | — |
 | `DR_BUOC` | Bước điểm tính (quy ước) | — | m | nhập | 0,25 | — |
 | `DR_RONG_HON` | Cách xét đường thoát nạn rộng hơn 2 m: chia dải, hoặc như khoảng trống | — | — | chọn | chia dải rộng không quá 2 m | `[C14]` |
-| `DR_PIN` | Thời gian sáng khi mất điện, số nhỏ hơn giữa đèn và biển | t | min | catalogue; chọn mẫu đèn thì điền pin của đèn | trống | `[C8]` |
+| `DR_PIN` | Thời gian sáng khi mất điện, số nhỏ hơn giữa đèn và biển | t | min | catalogue; chưa gõ thì lấy số ngắn nhất của các mẫu đèn đang có trên bản vẽ | trống | `[C8]` |
 | `DR_BIEN_Z` | Hằng số Z của biển | Z | — | chọn | 200 (chiếu sáng từ bên trong) | `[C9]` |
 | `DR_BIEN_H` | Bề cao biển đã chọn | h_biển | mm | catalogue | trống | `[C9]` |
 | `DR_BIEN_CAO` | Cao độ lắp biển | — | m | nhập | trống | `[C10]` |
@@ -52,11 +52,11 @@ Mô hình vật lý, không phải trị số tiêu chuẩn. Đèn coi như chi�
 
 ### Bước 2 — Độ rọi tại một điểm trên sàn
 `E = Σ I(θ)·cos θ·MF / D²`, `D² = H² + d²`, `cos θ = H / D` (lux; d là khoảng cách ngang từ chân đèn tới điểm, m).
-Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ (cửa coi như đóng). Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
+Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ (cửa coi như đóng); bậc thang, tam cấp là sàn, ánh sáng đi qua, còn vách giữa hai vế thang vẫn chắn. Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
 
 ### Bước 3 — Các điểm phải xét
 - **Đường thoát nạn** `[C3]`: dựng tim đường từ hình phòng, chấm điểm dọc tim; dải giữa rộng W/2, chấm cả hai mép dải. Hai đầu đường có thêm điểm sát tường để bắt chỗ tối nhất; các điểm thêm này không vào số trung bình.
-  Phần sàn phình ra ngoài mọi nhánh của tim (sảnh bên, đoạn rẽ ngắn hơn bề rộng của nó): xét như khoảng trống `[C4]`, mọi điểm cách ranh từ 0,5 m phải đạt 0,5 lux.
+  Phần sàn phình ra ngoài mọi nhánh của tim (sảnh bên, đoạn rẽ ngắn hơn bề rộng của nó): xét như khoảng trống `[C4]`, mọi điểm cách ranh từ 0,5 m phải đạt 0,5 lux, và tỉ số 40:1 xét riêng cho phần đó. Góc ngoài của đường chữ L rộng cũng thuộc phần này.
 - **Đường thoát nạn rộng hơn 2 m** `[C14]`: chọn ở ô `DR_RONG_HON`, kết quả in rõ đã dùng cách nào.
   Chia dải (mặc định, chặt hơn): chia bề rộng thành các dải bằng nhau không quá 2 m, mỗi dải là một đường riêng có tim và dải giữa của nó; số in ra là của dải thấp nhất, không gộp trung bình các dải.
   Như khoảng trống: xét theo dòng dưới, chỉ đòi 0,5 lux. Đường có nhánh rộng không quá 2 m thì luôn chia dải, vì nhánh đó bắt buộc theo 5.1.2.
@@ -68,7 +68,7 @@ Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ 
 `h = L / Z` (m) `[C9]`. L là khoảng cách từ điểm xa nhất của phòng tới biển gần nhất nhìn thấy được. Nơi khói có thể tụ lại: biển nên thấp hơn trần từ 0,5 m, `[C15]`, không dùng biển chiếu sáng từ bên ngoài `[C14]` (chỉ nhắc). Khoảng cách hai biển đo theo lối đi ngắn nhất trong phòng giữa hai biển kề nhau `[C11]`: tiêu chuẩn không nói cách đo, lấy cách cho số lớn hơn. L là đường nhìn nên đo thẳng.
 
 ### Bước 5 — Đề xuất đèn
-Mỗi lần thêm một đèn vào chỗ được phép bù được nhiều phần thiếu nhất, tới khi đạt cả ba yêu cầu (trung bình, nhỏ nhất, tỉ số); sau đó bớt dần từng đèn, dời các đèn còn lại, chừng nào vẫn đạt.
+Mỗi lần thêm một đèn vào chỗ được phép bù được nhiều phần thiếu nhất, tới khi đạt cả ba yêu cầu (trung bình, nhỏ nhất, tỉ số); sau đó bớt dần từng đèn, dời các đèn còn lại, chừng nào vẫn đạt. Cuối cùng giữ số đèn, dời từng đèn tới chỗ làm điểm tối nhất sáng hơn, để đèn không dồn vào góc hay sát đèn đã có.
 Phòng phải thêm đèn thì đèn đề xuất nhắm dư 10 % trên mức tối thiểu của từng điểm (quy ước), vì chỗ khuất hẹp giữa các điểm tính có thể tối hơn số in ra một chút.
 Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc quá 200 đèn một phòng, và nói rõ còn thiếu gì. Mỗi phòng chỉ dựa vào đèn đã có trên bản vẽ nên thứ tự phòng không ảnh hưởng.
 
@@ -83,7 +83,7 @@ Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc 
 | Sàn chỗ đặt phương tiện PCCC | ≥ 5 lux | KHÔNG ĐẠT | `[C7]` |
 | Lóa, chỗ sàn ngang | cường độ lớn nhất trong góc 60° – 90° (từ phương thẳng đứng hướng xuống) ≤ Bảng 1 theo H | KHÔNG ĐẠT; bảng cường độ dừng trước 90° ⇒ CẢNH BÁO | `[C6]` `[C14]` |
 | Lóa, cầu thang bộ và đường dốc | cường độ lớn nhất ở mọi góc ≤ Bảng 1 theo H | KHÔNG ĐẠT | `[C6]` `[C14]` |
-| Thời gian sáng | ≥ 120 min | KHÔNG ĐẠT; chưa nhập, hoặc mới có pin của mẫu đèn mà bản vẽ có biển ⇒ CẢNH BÁO | `[C8]` |
+| Thời gian sáng | ≥ 120 min | KHÔNG ĐẠT; chưa nhập, có đèn không theo mẫu nào, hoặc mới có pin của mẫu đèn mà bản vẽ có biển ⇒ CẢNH BÁO | `[C8]` |
 | Biển trên đường thoát nạn | có ít nhất một biển | KHÔNG ĐẠT | `[C12]` |
 | Biển ở phòng có từ 2 lối ra | số biển trong phòng không ít hơn số lối ra | CẢNH BÁO (có trường hợp miễn) | `[C12]` |
 | Biển ở lối vào thang bộ | có biển trong thang hoặc trong 2 m quanh cửa thang (quy ước) | CẢNH BÁO | `[C12]` |
@@ -117,7 +117,7 @@ Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc 
 - **CHƯA ĐỐI CHIẾU BẢN CHÍNH THỨC** của TCVN 13456:2022, đang theo bản chép trên mạng `[C14]`: cách xét đường rộng hơn 2 m; hình A.2, A.3; góc áp dụng Bảng 1; ý không dùng biển chiếu sáng từ bên ngoài ở chỗ khói tụ. Có bản chính thức thì soát lại các điểm này trước.
 - 5.1.3 nhắc cả "trung bình" lẫn "mọi điểm", chữ "lỗi" / "lõi" chưa chốt được: plugin so trị nhỏ nhất, là cách an toàn hơn.
 - 5.1.2 nói trung bình, hình A.2 (tham khảo) ghi dọc tim không nhỏ hơn 1 lux: plugin kết luận theo trung bình và in kèm trị nhỏ nhất.
-- Đường dốc nhận theo tên phòng ("đường dốc", "ram dốc", "dốc xe"), thang bộ theo tên phòng. Đường dốc không biết có nằm trên đường thoát nạn không nên chỉ CẢNH BÁO: soát rồi chọn loại phòng. Tên khác thì phép kiểm lóa chỉ xét góc 60° – 90°, có dặn khi đèn vượt ở góc nhỏ hơn.
+- Đường dốc nhận theo tên phòng ("đường dốc", "ram dốc", "dốc xe", "ramp"), thang bộ theo tên phòng. Đường dốc không biết có nằm trên đường thoát nạn không nên chỉ CẢNH BÁO: soát rồi chọn loại phòng. Tên khác thì phép kiểm lóa chỉ xét góc 60° – 90°, có dặn khi đèn vượt ở góc nhỏ hơn.
 - Trường hợp miễn của nhà 1 tầng không quá 200 m² có lỗ hở lớn không tự xét: người dùng chọn loại "Không cần".
 - 5.1.1 f cho phép chỉ lắp đèn trên đường thoát nạn bên trong gian phòng; plugin xét cả phòng như khoảng trống, dư an toàn.
 - 5.1.1 f chỉ nói gian phòng có người làm việc: máy không biết phòng nào không có người nên coi như có; phòng không có người thì chọn "Không cần".

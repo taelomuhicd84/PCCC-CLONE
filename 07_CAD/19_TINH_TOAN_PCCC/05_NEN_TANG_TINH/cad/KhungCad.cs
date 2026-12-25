@@ -397,6 +397,17 @@ namespace TKPCCC
             return tam;
         }
 
+        /// Việc của một lệnh mở từ trang: dừng giữa chừng thì đưa lý do cho trang (tin), vì người bấm nút trên trang không nhìn dòng lệnh.
+        static Action TT_Boc(Action viec, Action<string> tin)
+        {
+            return delegate
+            {
+                tin("");
+                try { viec(); }
+                catch (System.Exception ex) { tin("Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: " + ex.Message.TrimEnd('.') + "."); throw; }
+            };
+        }
+
         static void TT_In(Editor ed, string viec, string noiDung)
         {
             if (ed == null) return;

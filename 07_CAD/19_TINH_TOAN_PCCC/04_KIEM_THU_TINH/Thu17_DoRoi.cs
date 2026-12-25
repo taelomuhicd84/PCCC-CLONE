@@ -327,6 +327,12 @@ public class Thu17_DoRoi
         PhongDr sang = P("HÀNH LANG", Hcn(0, 0, 2, 1.5)); sang.Den.Add(new TbDr { X = 1, Y = 0.75, TrongPhong = false }); Moi(sang); PhienDoRoi.DeXuat();
         k.Dung("DR-X đủ sáng nhờ đèn phòng bên nhưng phòng bắt buộc có đèn: thêm đúng một", sang.DeXuat.Count == 1, Vt(sang));
 
+        // Nhiều chỗ cùng đạt: lấy chỗ làm điểm tối nhất sáng nhất, không phải chỗ đứng đầu theo toạ độ
+        p = P("KHO", Hcn(0, 0, 4, 4)); p.LoaiTay = LoaiPhong.KhoangTrong; Moi(p); p.LoaiTay = LoaiPhong.KhoangTrong; PhienDoRoi.DeXuat();
+        k.Dung("DR-X phòng 4 × 4 m cần một đèn: đặt giữa phòng, không dồn vào góc", p.DeXuat.Count == 1 && Math.Abs(p.DeXuat[0][0] - 2) <= 0.3 && Math.Abs(p.DeXuat[0][1] - 2) <= 0.3, Vt(p));
+        p = P("KHO", Hcn(0, 0, 5, 5)); p.Den.Add(T(0.7, 0.7)); Moi(p); p.LoaiTay = LoaiPhong.KhoangTrong; PhienDoRoi.DeXuat();
+        k.Dung("DR-X góc phòng đã có đèn: đèn thêm nằm cách đèn đó từ 2 m", p.DeXuat.Count == 1 && TinhDoRoi.Cach(p.DeXuat[0], D(0.7, 0.7)) >= 2, Vt(p));
+
         BaiDen b = new BaiDen(); for (int i = 0; i < 10; i++) b.Diem.Add(new DiemXet { X = i, Can = 1 });
         KqDeXuat kq = DeXuatDen.Tim(b, new double[10], b.Diem.Select(d => D(d.X, 0)).ToList(), (i, x, y) => x == i ? 1 : 0, 4);
         k.Dung("DR-X quá số đèn cho phép thì dừng ở 4, báo chưa đạt", kq.Chon.Count == 4 && !kq.Dat && kq.LyDo.Contains("4 đèn"), kq.LyDo);
@@ -488,6 +494,22 @@ public class Thu17_DoRoi
         ThuVienDen.Chon(PhienDoRoi.Den[0], ThuVienDen.Ds().Find(m => m.Ten.Contains("EML2")).Ten); PhienDoRoi.Den[0].Phi = "250"; q = PhienDoRoi.Tinh();
         k.Dung("DR-S mẫu đèn hai đầu: CẢNH BÁO mô hình một chùm, kể cả khi gõ lại Φ", q.So.KetLuan() != MucDat.Dat && q.So.Kiem.Exists(p => p.Muc == MucDat.CanhBao && p.GhiChu.Contains("hai đầu")));
         k.Dung("DR-S pin ghi rõ lấy theo mẫu nào", pin.CanCu.Contains("EML2") && pin.CanCu.Contains("4.5"), pin.CanCu); Dat("DR_PIN", "180"); PhienDoRoi.Tinh(); k.Dung("DR-S gõ tay pin: hết ghi theo mẫu", !pin.CanCu.Contains("EML2") && Muc(PhienDoRoi.Tinh(), "Thời gian sáng") == "Dat", pin.CanCu);
+        // Pin không gõ tay thì luôn theo các mẫu đèn đang có trên bản vẽ
+        PhongDr m1 = P("PHÒNG MÁY BƠM", Hcn(0, 0, 4, 3)), m2 = P("PHÒNG MÁY BƠM", Hcn(0, 0, 4, 3)); m1.Den.Add(T(2, 1.5)); m2.Den.Add(new TbDr { Ma = "DEN_SUCO_2", X = 1, Y = 1 });
+        MauDen mau = ThuVienDen.Ds().Find(m => m.Pin >= 120); LoaiDen lm = new LoaiDen(); ThuVienDen.Chon(lm, mau.Ten); PhienDoRoi.DatQuet("pin.dwg", new List<PhongDr> { m1 }, new List<LoaiDen> { lm });
+        k.Chu("DR-S quét ra đèn theo mẫu đã nhớ: có luôn pin của mẫu", PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), "DR_PIN").GiaTri, SoVn.VietGon(mau.Pin, 0));
+        PhienDoRoi.DatQuet("pin.dwg", new List<PhongDr> { m2 }, null);
+        k.Chu("DR-S đèn theo mẫu không còn trên bản vẽ: bỏ pin của mẫu đó", PhienDoRoi.Tim(PhienDoRoi.DamBaoThamSo(), "DR_PIN").GiaTri, "");
+
+        // Lý do bỏ gộp hai loại chỗ: có thể là giếng thang máy, máy không đặt đèn hộ
+        foreach (string[] c in new string[][] { new string[] { "Thang máy, buồng thang", "thang máy, buồng thang" }, new string[] { "Ô hẹp, buồng đệm", "ô hẹp, buồng đệm" } })
+        {
+            PhongDr gop = P(c[0], Hcn(0, 0, 2.2, 2)); gop.LyDoBo = c[1]; du(new PhongDr[] { hl(), gop }); PhienDoRoi.DeXuat();
+            k.Dung("DR-S lý do \"" + c[1] + "\": không đề xuất đèn, bảo chọn loại phòng", gop.DeXuat.Count == 0 && Muc(PhienDoRoi.Tinh(), "đề xuất đèn") == "CanhBao" && LuuY().Contains("Chọn Loại phòng"), gop.DeXuat.Count + " " + LuuY());
+            gop.LoaiTay = LoaiPhong.KhoangTrong; PhienDoRoi.DeXuat(); k.Dung("  người dùng chọn loại rồi: đề xuất như thường", gop.DeXuat.Count > 0 && !LuuY().Contains("Chọn Loại phòng"), gop.DeXuat.Count + " " + LuuY());
+        }
+        PhongDr rg = P("HÀNH LANG", Hcn(0, 0, 20, 3)); Moi(rg); rg.RongTay = "6"; q = PhienDoRoi.Tinh();
+        k.Dung("DR-S gõ rộng hơn số đo: in bề rộng dải thật đem tính", q.So.Kiem.Exists(p => p.Ten.Contains("dải giữa rộng 0,5 m của mỗi dải")) && q.So.Kiem.Exists(p => p.GhiChu.Contains("3 dải rộng 1 m")), string.Join(" | ", q.So.Kiem.Select(p => p.Ten + " " + p.GhiChu).ToArray()));
     }
     /// Tia không cắt ranh.
     static bool ThayDr(List<double[]> v, double ax, double ay, double bx, double by)

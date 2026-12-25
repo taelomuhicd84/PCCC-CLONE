@@ -92,11 +92,13 @@ namespace TKPCCC
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 BoiCanh bc = new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias(), Khu = new List<Khu>(), HeSo = m, Kq = new KetQua() };
-                Action<BlockReference, Matrix3d, int, string> xet = null;
-                xet = delegate(BlockReference br, Matrix3d tf, int sau, string cha)
+                Action<BlockReference, Matrix3d, int, string, LayerTableRecord> xet = null;
+                xet = delegate(BlockReference br, Matrix3d tf, int sau, string cha, LayerTableRecord lopCha)
                 {
                     KiemEsc();
                     if (!br.Visible || br is Table || br.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) return;
+                    LayerTableRecord lop = lopCha != null && br.Layer == "0" ? lopCha : (LayerTableRecord)tr.GetObject(br.LayerId, OpenMode.ForRead);
+                    if (lop.IsFrozen) return;                           // không hiện trên bản vẽ thì không nhắc; đóng băng, tắt khác nhau thế nào: TT_MpGomTb
                     BlockTableRecord btr = (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
                     if (btr.IsFromExternalReference || btr.IsDependent || MaThietBi(br, bc) != null) return;
                     double[] hop; try { hop = HopWcs(br.GeometricExtents, tf); } catch (System.Exception) { return; } // block rỗng
@@ -104,11 +106,11 @@ namespace TKPCCC
                     if (Math.Max(hop[2] - hop[0], hop[3] - hop[1]) * m <= TT_DR_CO)
                     {
                         string ma = TT_DrDoan(TenBlock(br, tr) + " " + br.Layer + " " + TT_DrChu(tr, br.BlockTableRecord, chu, 0));
-                        if (ma != null) { string k = "\"" + TenBlock(br, tr) + "\", layer \"" + br.Layer + "\"" + (cha == null ? "" : TT_DR_TRONG + cha + "\""); int n; dem.TryGetValue(k, out n); dem[k] = n + 1; loai[k] = ma; return; }
+                        if (ma != null) { if (lop.IsOff) return; string k = "\"" + TenBlock(br, tr) + "\", layer \"" + br.Layer + "\"" + (cha == null ? "" : TT_DR_TRONG + cha + "\""); int n; dem.TryGetValue(k, out n); dem[k] = n + 1; loai[k] = ma; return; }
                     }
-                    if (sau < SAU_TOI_DA) foreach (ObjectId id in btr) { BlockReference con = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) xet(con, tf * br.BlockTransform, sau + 1, cha ?? TenBlock(br, tr)); }
+                    if (sau < SAU_TOI_DA) foreach (ObjectId id in btr) { BlockReference con = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) xet(con, tf * br.BlockTransform, sau + 1, cha ?? TenBlock(br, tr), lop); }
                 };
-                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead)) { BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br != null) xet(br, Matrix3d.Identity, 0, null); }
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead)) { BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br != null) xet(br, Matrix3d.Identity, 0, null, null); }
                 tr.Commit();
             }
             return dem.OrderByDescending(d => d.Value).Select(d => d.Value + " block " + d.Key + ": có thể là " + loai[d.Key]).ToList();
