@@ -13,15 +13,13 @@ Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONG
   - `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc: phòng ra tên "Vùng 1", trang có nhắc đặt lại.
   - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.
 
-## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 21:30, MÃ XONG, ĐANG CHẠY CẢ BỘ THỬ, CHƯA VÀO `main`)
-Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (8.14 thắng 8.13, 8.13 thắng 8.12, 8.12 thắng 8.11). Báo cáo agent: `review_19/dot_1.md` đến `dot_5.md`.
-- XONG: lõi tính, bảng 41 cột, thuyết minh, bộ đọc sơ đồ, ba lệnh `PCCC_TT_DIEN`, `PCCC_TT_DIEN_L`, `PCCC_TT_DIEN_BANG`, trang 19, tri thức; ba đợt soát mã (109 phát hiện), hết CHẶN. Nhánh `tinh-19` = `be4ea8b3`, đã đẩy, đã merge `main` `377df3f`; worktree `C:\TKPCCC_THU\Temp\wt_19`.
-- ĐÃ THỬ trên mã này: `thu_tinh_toan.ps1 -PhepTinh 19` 1360 ca đạt; `thu_trang.ps1` đạt; C# khớp bản Python độc lập 529 959 phép so. Trên `fc710ebe`: nhóm CAD `dn` 16/16, bản vẽ mẫu 10 lộ, bản vẽ thứ ba 79 lộ.
-- ĐANG CHẠY từ 21:30: `bash C:\TKPCCC_THU\el19\chay_tong.sh` (ba bản vẽ thật, rồi `chay_thu` + `thu_mcp` trong `wt_19`; log `el19\tong.log`, `el19\tong\`). Trong lúc chạy không sửa file trong `wt_19`, `wt_19l`.
-**VIỆC KẾ:**
-1. Đọc `tong.log`: không thêm lỗi so với lỗi cũ chấp nhận (`chay_thu` 2 LOI: khung 7, khung 6 SPRINKLER). `thu_gui.ps1` khi không có AutoCAD nào mở; thử tay ba lệnh trong AutoCAD thật trên bản chép ở `el19\ct`.
-2. Cây chính: `git merge --ff-only tinh-19`, `npm test`, `pytest` (5 hỏng cũ), `kiem_lien_ket.py` (4 lỗi cũ), `07_CAD\build.bat`; `python -I C:\TKPCCC_THU\el19\ghi_readme.py README.md`; `LICH_SU.md`; push; gỡ worktree `wt_19l`, `wt_19t`.
-3. Báo người dùng: Icp ra 49/36/26 thay cho 40/30/22 của bảng mẫu và vì sao (muốn ra số như mẫu: Cách lắp mặc định B2, Cách xếp cáp THANG, riêng lộ 1600 A để E); PE 2,5 mm² đi hở bị CẢNH BÁO; không làm phần 1 của tờ EL-01 (công suất máy biến áp), ATS, máy phát, xuất Excel; bản thử `07_CAD/20_Tinh_PCCC` cùng tồn tại; file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs" nhưng commit, push vẫn chạy; phải tắt hẳn AutoCAD rồi mở lại.
+## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 22:00, XONG, ĐÃ VÀO `main` `cadbc4cc`, ĐÃ DỰNG GÓI)
+Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin. Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (mục 8.14 thắng các mục trước). Báo cáo soát: `review_19/dot_1.md` đến `dot_5.md`. Cách dùng: nút ? của trang 19, `HUONG_DAN_SU_DUNG.md` 4.8.
+- Lệnh: `PCCC_TT_DIEN` (quét sơ đồ một sợi), `PCCC_TT_DIEN_L` (đo chiều dài lộ), `PCCC_TT_DIEN_BANG` (vẽ bảng 41 cột theo mẫu EL-01).
+- Kiểm trên `be4ea8b3` (sau đó chỉ thêm sổ): `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; `thu_gui` 32 DAT; lõi 1360 ca; C# khớp bản Python độc lập 529 959 phép so; ba bản vẽ thật ra 10, 0, 79 lộ. Ở cây chính: npm 68 đạt, `pytest` 5 hỏng cũ, `kiem_lien_ket.py` 3 lỗi cũ.
+- AutoCAD 2021 thật trên bản chép bản vẽ mẫu: quét, đo 30 m, Esc giữa chừng, Tính, Vẽ bảng, nút ? đều chạy (kịch bản `C:\TKPCCC_THU\el19\gui\gui19.ps1`, chạy bằng `gui\chay.sh 19`).
+- Không làm: phần 1 của tờ EL-01 (công suất máy biến áp), ATS, máy phát, thanh cái, I²t của nhà chế tạo, xuất Excel. Bản thử `07_CAD/20_Tinh_PCCC` (lệnh `PCCC_TT20_DIENPCCC`) của phiên khác còn đó, chưa commit.
+- Máy: file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs", commit và push vẫn chạy.
 **NỢ (hiếm hoặc không sai nhà thật):** hai tủ trùng tên mà bớt một tủ thì L của lộ con có thể sang nhầm (R4); đổi chéo tên hai tủ bằng tay (P7); cáp ghi "2x4xCu/XLPE/PVC 1x240" (R5), "MCB C4, 6kA" (R6) đọc sai, có hoặc thiên an toàn; vài ô in làm tròn trùng ngưỡng (R7, R8); tên lộ do máy đổi bị ghi như sửa tay (R9); sơ đồ ngẫu nhiên 3/1500 gắn nhầm thiết bị không báo (C8); nhóm `dn` chưa có ca block lật gương, layout, bản vẽ mét (A9), chưa có ca lệnh đo khi số cộng thêm ngoài 0–500 m (A7).
 **Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs` vẫn đổi ô chọn khi lăn chuột ở trang 13, 16 (T1), hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
 
