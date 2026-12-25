@@ -3,6 +3,7 @@
 # Chạy: python -I hinh_tu_pdf.py <file.pdf> <số trang, đếm từ 1> <ra.json>
 # Hộp từng ký hiệu (toạ độ trang, pt) đo trên trang 11 của hồ sơ mẫu (07_CAD/01_TRI_THUC_VE/mau/mau-so-do-that.md); PDF khác thì đo lại hộp.
 import json
+import os
 import sys
 
 import fitz
@@ -115,6 +116,11 @@ def main():
                 cao = (w[3] - w[1]) * 0.62  # chiều cao chữ hoa ~ 0,62 hộp chữ
                 hinh.append({"t": w[4], "p": f(((w[0] + w[2]) / 2, (w[1] + w[3]) / 2)), "h": round(cao * TL, 1)})
         kq["hinh"][ma] = hinh
+    if os.path.exists(sys.argv[3]):  # hinh_bc.json còn giữ hình của các hệ khác: chỉ thay khoá đọc từ PDF này
+        with open(sys.argv[3], encoding="utf-8") as fi:
+            cu = json.load(fi)
+        cu["hinh"].update(kq["hinh"])
+        kq = cu
     with open(sys.argv[3], "w", encoding="utf-8") as fo:
         json.dump(kq, fo, ensure_ascii=False, separators=(",", ":"))
     for ma, h in kq["hinh"].items():
