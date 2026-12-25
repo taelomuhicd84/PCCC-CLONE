@@ -17,6 +17,7 @@
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
 // MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
+// TA (phép tính 14: tầng 1 và tầng 2-10, buồng thang, khoang đệm, thang máy, hành lang), TASUA (sửa tay một ô cửa, như gõ ở trang), KIEMTA (in các hệ, dòng cửa, số đối tượng của sơ đồ),
 // MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
@@ -36,6 +37,7 @@ using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.AcQuy;
 using TKPCCC.TinhToan.HutKhoi;
 using TKPCCC.TinhToan.MoPhong;
+using TKPCCC.TinhToan.TangAp;
 using TKPCCC.TinhToan.ThuyLuc;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -105,6 +107,8 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
                 if (ca == "MPTHAT") { MpThat(doc); return; }
+                if (ca == "KIEMTA") { KiemTa(ed); return; }
+                if (ca == "TASUA") { PhienTangAp.He[0].Cua[0].Cao = "2,2"; return; }
                 if (ca == "KIEMHE") { KiemHe(ed); return; }
                 if (ca == "HKCOPY" || ca == "HKBOTEN" || ca == "HKTHEM") { SuaMatBang(ca); return; }
                 if (ca == "HKDUNG" || ca == "HKTHOI") { typeof(TKPCCC.Lenh).GetField("ttHkThuDung", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, ca == "HKDUNG" ? "HK-T2-HL" : ""); return; }
@@ -165,6 +169,7 @@ namespace TKPCCC.ThuTinh
                         case "HKNGANG": NgangHk(false); break;
                         case "HKCUA": CuaHk(); break;
                         case "MP": CuaHk(); TbMpThu(); break;
+                        case "TA": CaTa(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -366,6 +371,64 @@ namespace TKPCCC.ThuTinh
             File.WriteAllBytes(f, AnhMoPhong.Png(bd));
             ed.WriteMessage("\n[THU] MPPNG " + f);
             QuetMp(doc, new double[] { -2000, -5000, 92000, 12000 }, s => s == "DEN_SUCO"); // bản đồ vừa vẽ không được đọc thành tường, tên phòng
+        }
+
+        // ---------------- phép tính 14 tăng áp – bù khí ----------------
+
+        /// Hai mặt bằng lệch nhau (40; 3) m, tường 200 vẽ hai mép: BUỒNG THANG BỘ 3 × 5,2 m có 10 bậc; KHOANG ĐỆM 3 × 3 m; THANG MÁY 2 × 3 m, ô 1,1 m không cánh ra khoang đệm; HÀNH LANG 10,8 × 2 m; PHÒNG HỌP 5,4 × 3 m.
+        /// Cửa 1 m thang – đệm mở vào thang, đệm – hành lang mở vào đệm (tầng 2-10: 0,9 m); tầng 1 có thêm cửa hai cánh 1,2 m từ thang ra ngoài trời, mở ra.
+        void CaTa()
+        {
+            Layer("TUONG");
+            ObjectId id = KhoiCuaThu();
+            foreach (bool t1 in new bool[] { true, false })
+            {
+                double x0 = t1 ? 0 : 40000, y0 = t1 ? 0 : 3000, r = t1 ? 1 : 0.9;
+                double[][] phong = { new double[] { 0, 0, 3000, 5200 }, new double[] { 3200, 0, 6200, 3000 }, new double[] { 6400, 0, 8400, 3000 }, new double[] { 3200, 3200, 14000, 5200 }, new double[] { 8600, 0, 14000, 3000 }, new double[] { -200, -200, 14200, 5400 } };
+                List<double[]> o = new List<double[]> { new double[] { 3000, 1000, 3200, 2000 }, new double[] { 4000, 3000, 4000 + 1000 * r, 3200 }, new double[] { 6200, 1000, 6400, 2100 }, new double[] { 10000, 3000, 11000, 3200 } }; // ô cửa trong tường
+                if (t1) o.Add(new double[] { -200, 3500, 0, 4700 });
+                Action<double, double, double, double> net = delegate(double a, double b, double c, double d) { Them(new Line(new Point3d(x0 + a, y0 + b, 0), new Point3d(x0 + c, y0 + d, 0)) { Layer = "TUONG" }); };
+                foreach (double[] p in phong)
+                    foreach (double[] c in new double[][] { new double[] { p[0], p[1], p[2], p[1] }, new double[] { p[0], p[3], p[2], p[3] }, new double[] { p[0], p[1], p[0], p[3] }, new double[] { p[2], p[1], p[2], p[3] } })
+                    {
+                        bool ngang = c[1] == c[3]; int u = ngang ? 0 : 1; double z = c[1 - u], dau = c[u];
+                        foreach (double[] q in o.Where(k => k[3 - u] - k[1 - u] == 200 && z >= k[1 - u] && z <= k[3 - u] && k[u] >= c[u] && k[u + 2] <= c[u + 2]).OrderBy(k => k[u]))
+                        {
+                            if (ngang) net(dau, z, q[0], z); else net(z, dau, z, q[1]);
+                            dau = q[u + 2];
+                        }
+                        if (ngang) net(dau, z, c[2], z); else net(z, dau, z, c[3]);
+                    }
+                foreach (double[] q in o)
+                    if (q[2] - q[0] == 200) { net(q[0], q[1], q[2], q[1]); net(q[0], q[3], q[2], q[3]); } else { net(q[0], q[1], q[0], q[3]); net(q[2], q[1], q[2], q[3]); }
+                Action<double, double, double, double, double> cua = delegate(double x, double y, double goc, double sx, double sy) { Them(new BlockReference(new Point3d(x0 + x, y0 + y, 0), id) { Layer = "0", Rotation = goc, ScaleFactors = new Scale3d(sx, sy, 1) }); };
+                cua(3000, 1000, Math.PI / 2, 1, 1); cua(4000, 3000, 0, r, -r); cua(10000, 3000, 0, 1, -1);
+                if (t1) { cua(-200, 3500, Math.PI / 2, 0.6, 0.6); cua(-200, 4700, Math.PI / 2, -0.6, 0.6); }
+                for (int i = 0; i < 10; i++) Them(new Line(new Point3d(x0 + 100, y0 + 2300 + 270 * i, 0), new Point3d(x0 + 1300, y0 + 2300 + 270 * i, 0)) { Layer = "0" });
+                ChuHk(x0 + 300, y0 + 600, "BUỒNG THANG BỘ", 150); ChuHk(x0 + 3500, y0 + 1300, "KHOANG ĐỆM", 200); ChuHk(x0 + 6500, y0 + 1500, "THANG MÁY", 200); ChuHk(x0 + 7000, y0 + 4000, "HÀNH LANG", 200); ChuHk(x0 + 10000, y0 + 1200, "PHÒNG HỌP", 200);
+                ChuHk(x0 + 3000, -4000, t1 ? "MẶT BẰNG TẦNG 1" : "MẶT BẰNG TẦNG 2-10", 500);
+            }
+        }
+
+        static void KiemTa(Editor ed)
+        {
+            foreach (HeTa h in PhienTangAp.He)
+            {
+                ed.WriteMessage("\n[THU] TAHE " + h.Loai + " khoa=" + h.Khoa + " ten=" + h.Ten() + (h.Loai == LoaiHe.KhoangDem ? " kieu=" + Hk.Chu(h.Ts, "TA_KIEU") : ""));
+                foreach (CuaTa c in h.Cua) ed.WriteMessage("\n[THU] TACUA " + h.Loai + " tang=" + c.Tang.Replace(" ", "") + " loai=" + Array.IndexOf(CuaTa.LOAI, c.Loai) + " rong=" + c.Rong + " cao=" + c.Cao + " canh=" + c.Canh + " mo=" + Array.IndexOf(CuaTa.MO, c.Mo) + " khoa=" + c.Khoa + " ten=" + c.Ten);
+            }
+            int n = 0, bang = 0;
+            using (Transaction t = ed.Document.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId i in (BlockTableRecord)t.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(ed.Document.Database), OpenMode.ForRead))
+                {
+                    Entity e = (Entity)t.GetObject(i, OpenMode.ForRead);
+                    using (ResultBuffer rb = e.GetXDataForApplication("TKPCCC_TT"))
+                        if (rb != null && rb.AsArray().Any(v => "tangap=1".Equals(v.Value))) { n++; if (e is Table) bang++; }
+                }
+                t.Commit();
+            }
+            ed.WriteMessage("\n[THU] TAVE n=" + n + " bang=" + bang);
         }
 
         static void MpThat(Document doc)

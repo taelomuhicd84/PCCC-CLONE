@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,mp', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,mp,ta', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -792,6 +792,33 @@ if ($ta.Count -eq 6 -and $t3.Count -eq 1 -and $ti.Count -eq 1 -and $ve.Count -eq
   $f = $an[0].Substring($an[0].IndexOf('MPPNG ') + 6).Trim()
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "MP anh PNG" $f
 } else { Kiem $false "MP" "MPTANG $($ta.Count), MPTIA $($ti.Count), MPVE $($ve.Count), MPPNG $($an.Count) (mong 6, 1, 2, 1)" }
+}
+# ===== ta: phep tinh 14 tang ap - bu khi: quet hai mat bang (tang 1, tang 2-10), quet lai sau khi sua tay, ve hai lan, bam bo khoang dem =====
+if (Can 'ta') {
+$d40 = Chay 'ta' @('OSMODE', '0', 'THU_TT_DUNG', 'TA', '_.ZOOM', '_E',
+  'PCCC_TT_TANGAP', '-3000,-5000', '56000,11000', '', 'THU_TT_DUNG', 'KIEMTA',                                  # 1
+  'THU_TT_DUNG', 'TASUA', 'PCCC_TT_TANGAP_VE', '80000,60000', '', 'PCCC_TT_TANGAP', '', '', 'THU_TT_DUNG', 'KIEMTA',  # 2: sua tay, ve, quet lai
+  'PCCC_TT_TANGAP_VE', '80000,60000', '', 'PCCC_TT_TANGAP', '', '5000,1500', '', 'THU_TT_DUNG', 'KIEMTA',      # 3: ve lai, bam vao khoang dem de bo
+  'PCCC_TT_HK_TUDONG', '-3000,-5000', '56000,11000', 'PCCC_TT_TANGAP', '', '', 'THU_TT_DUNG', 'KIEMTA')            # 4: co hut khoi o phep tinh 13 thi them he bu khi
+$kt = DongThu $d40 'TAVE'; $h = DongThu $d40 'TAHE'; $c = DongThu $d40 'TACUA'; $kq = Dong $d40 'TANGAP_KQ'; $htm = Dong $d40 'HTML'
+if ($kt.Count -eq 4 -and $kq.Count -eq 4 -and $htm.Count -eq 4 -and $h.Count -eq 9 -and $c.Count -eq 18) {
+  $c1 = @($c[0..5]); $c2 = @($c[6..11])
+  Kiem ($h[0] -match 'TAHE BuongThang .*ten=BU.NG THANG B.$' -and $h[1] -match 'TAHE KhoangDem .*ten=KHOANG ..M kieu=.*\(D\.10 b\)$') "TA hai he: buong thang va khoang dem thang may (D.10 b), gieng khong lap rieng (D.10 a)" ($h[0..1] -join ' | ')
+  Kiem (@($c1 | Where-Object { $_ -match 'BuongThang tang=1-10 loai=0 rong=1 cao=2,1 canh=1 mo=0 ' }).Count -eq 1) "TA cua thang - dem noi qua hai mat bang lech nhau: mot dong tang 1-10, mo vao" ($c1 -join ' | ')
+  Kiem (@($c1 | Where-Object { $_ -match 'BuongThang tang=1 loai=1 rong=1,2 cao=2,1 canh=2 mo=1 ' }).Count -eq 1) "TA cua hai canh 1,2 m tang 1 ra ngoai troi, mo ra" ($c1 -join ' | ')
+  Kiem (@($c1 | Where-Object { $_ -match 'KhoangDem tang=1-10 loai=0 rong=1 .*canh=1 mo=1 ' }).Count -eq 1 -and @($c1 | Where-Object { $_ -match 'KhoangDem tang=1 loai=0 rong=1 .*canh=1 mo=0 ' }).Count -eq 1 -and @($c1 | Where-Object { $_ -match 'KhoangDem tang=2-10 loai=0 rong=0,9 .*canh=1 mo=0 ' }).Count -eq 1 -and @($c1 | Where-Object { $_ -match 'KhoangDem tang=1-10 loai=2 rong=1,1 ' }).Count -eq 1) "TA khoang dem: cua sang thang, cua hanh lang 1 m tang 1 va 0,9 m tang 2-10, cua thang may 1,1 m" ($c1 -join ' | ')
+  # Tay: Q1 = 1,3*(1*2,1 + 1,2*2,1) = 6,006; khe cua 1 m = 0,01*(2*(1+2,1))/5,6 = 0,011; Q2 = 1,5*0,83*(9*0,011)*can(30) = 0,6751 => 6,6811 m3/s
+  $a = Kq $kq[0]
+  Kiem ((Gan $a.he[0].qa_m3s 6.6811 1e-4) -and $a.he[0].so_tang -eq 10 -and @($a.loi).Count -eq 0) "TA luu luong buong thang cach A = 6,6811 m3/s, 10 tang" $kq[0]
+  $k1 = @($c1 | ForEach-Object { Truong $_ 'khoa' }); $k2 = @($c2 | ForEach-Object { Truong $_ 'khoa' })
+  Kiem (($k1 -join ';') -eq ($k2 -join ';') -and @($k1 | Select-Object -Unique).Count -ge 5 -and (Truong $h[0] 'khoa') -eq (Truong $h[2] 'khoa') -and @($c2 | Where-Object { $_ -match ' cao=2,2 ' }).Count -eq 1) "TA quet lai: khoa giu nguyen, o sua tay con, so do vua ve khong bi doc" "$($c1 -join ' | ') / $($c2 -join ' | ')"
+  Kiem ((Truong $kt[0] 'n') -eq '0' -and [int](Truong $kt[1] 'n') -gt 100 -and [int](Truong $kt[1] 'bang') -ge 7 -and (Truong $kt[1] 'n') -eq (Truong $kt[2] 'n')) "TA ve lai: thay ban cu" ($kt -join ' | ')
+  Kiem ($h[4] -match 'TAHE BuongThang ' -and $h[5] -match 'TAHE GiengThang ') "TA bam vao khoang dem: bo he do, gieng thang may thanh he rieng" ($h[4..5] -join ' | ')
+  $b = @((Kq $kq[3]).he | Where-Object { $_.loai -eq 'BuKhi' })
+  Kiem ($h[8] -match 'TAHE BuKhi khoa=BuKhi.13 ' -and $b.Count -eq 1 -and $b[0].q_quat_m3h -gt 0) "TA he bu khi lay luu luong cua phep tinh 13" "$($h[8]) | $($kq[3])"
+  $f = $htm[0].Substring($htm[0].IndexOf('HTML ') + 5).Trim()
+  Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "TA thuyet minh HTML" $f
+} else { Kiem $false "TA" "KIEMTA $($kt.Count), KQ $($kq.Count), HTML $($htm.Count), he $($h.Count), cua $($c.Count) (mong 4, 4, 4, 9, 18): $($h -join ' | ') $($c -join ' | ')" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }

@@ -51,6 +51,9 @@ namespace TKPCCC.TinhToan.TangAp
                 b.Chu(LOP_CHU, -nhan + 1, i * CAO_TANG + 4, 3.5, -1, 0, i == tang.Count ? "MÁI" : TangTa.Ten(tang[i]));
             }
             for (int i = 0; i < he.Count; i++) Mot(b, he[i], tang, i * RONG_HE, dinh);
+            // chữ tắt trên sơ đồ, một dòng dưới tên các hệ
+            if (he.Exists(delegate(KqTa k) { return k.CoQuat; }))
+                b.Chu(LOP_CHU, 1 - nhan, he.Exists(delegate(KqTa k) { return k.CoQuat && Hk.Chon(k.He.Ts, "TA_QUAT") == 1; }) ? -59 : -20, NHO, -1, 0, "SAG: miệng cấp gió. OBD: van chỉnh lưu lượng. M: van ngăn cháy có động cơ.");
             return b.H;
         }
 
@@ -87,7 +90,7 @@ namespace TKPCCC.TinhToan.TangAp
             {
                 double y = YNhanh(tang, k.TangMieng[i]), yTruoc = i == 0 ? yq + chieu * 5 : YNhanh(tang, k.TangMieng[i - 1]), ym = (y + yTruoc) / 2;
                 b.Ten(LOP_MIENG, xt, ym + chieu * 2.5, 0, chieu, 5);
-                b.Chu(LOP_CHU, xt - 3, ym, CHU, 0, Math.PI / 2, Hk.VietCo(k.Rong, k.Cao));
+                b.Chu(LOP_CHU, xt - 4, ym, CHU, 0, Math.PI / 2, Hk.VietCo(k.Rong, k.Cao));
                 Nhanh(b, k, xt, xv, y);
             }
             if (bu || !(k.AVan > 0)) return;
@@ -106,7 +109,7 @@ namespace TKPCCC.TinhToan.TangAp
         {
             bool dem = k.He.Loai == LoaiHe.KhoangDem || k.He.Loai == LoaiHe.BuKhi;
             b.Net(LOP_ONG, false, false, xt, y, xv, y);
-            b.Chu(LOP_CHU, xt + 1, y - 2.4, NHO, -1, 0, Hk.VietCo(k.RongNhanh, k.CaoNhanh)); b.Chu(LOP_CHU, xt + 1, y - 5.4, NHO, -1, 0, TinhTa.EiOng(k));
+            b.Chu(LOP_CHU, xt + 1, y - 3, NHO, -1, 0, Hk.VietCo(k.RongNhanh, k.CaoNhanh)); b.Chu(LOP_CHU, xt + 1, y - 6, NHO, -1, 0, TinhTa.EiOng(k));
             if (dem) { b.Hop(LOP_VAN, xt + 5, y - 1.2, xt + 9, y + 1.2); b.Net(LOP_VAN, false, false, xt + 5, y - 1.2, xt + 9, y + 1.2); b.Net(LOP_VAN, false, false, xt + 7, y + 1.2, xt + 7, y + 3); b.Hop(LOP_VAN, xt + 5, y + 3, xt + 9, y + 6.6); b.Chu(LOP_VAN, xt + 7, y + 4.8, NHO, 0, 0, "M"); }
             // miệng: hộp + ba mũi tên thổi vào vùng
             b.Hop(LOP_MIENG, xv, y - 4, xv + 2.5, y + 4); b.Net(LOP_MIENG, false, false, xv + 3.2, y - 4.6, xv + 3.2, y + 4.6);
