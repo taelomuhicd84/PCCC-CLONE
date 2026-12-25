@@ -202,8 +202,14 @@ namespace TKPCCC
             new[] { "PCCC_TT_HK_VE", "Vẽ nhãn cỡ ống, số nút, bảng cột áp quạt hút khói lên bản vẽ", "Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ" },
             new[] { "PCCC_TT_HK_TUDONG", "Hút khói tự động: nhận vùng, chọn vùng phải hút theo QCVN 06, tách hệ, đặt quạt, đi ống, tính, vẽ (chỉ để tham khảo)", "Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước), không hỏi gì nữa" },
             new[] { "PCCC_TT_HK_THAYBLOCK", "Thay block phụ kiện ống gió hút khói bằng block của bạn, hoặc trả về block mẫu", "Nên bấm nút Thay block ở cửa sổ Hút khói. Gõ vai trò (HK_CO, HK_TE...), rồi chọn block trên bản vẽ" },
+            new[] { "PCCC_TT_TANGAP", "Quét mặt bằng các tầng để tính tăng áp buồng thang, giếng thang máy, khoang đệm và bù khí (QCVN 06 phụ lục D)", "Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước); thiếu hệ thì bấm vào phòng rồi chọn Thang / Gieng / Dem, bấm vào hệ đã nhận để bỏ, Enter là xong" },
+            new[] { "PCCC_TT_TANGAP_VE", "Vẽ sơ đồ nguyên lý tăng áp, bù khí và các bảng kết quả lên bản vẽ", "Bấm góc trên trái, Enter nhận cỡ chữ mặc định; vẽ lại thì thay bản cũ" },
             new[] { "PCCC_TT_ACQUY", "Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C)", "Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, nhập dòng điện theo catalogue" },
             new[] { "PCCC_TT_ACQUY_BANG", "Vẽ bảng tính ắc quy báo cháy lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ" },
+            new[] { "PCCC_TT_DOROI", "Tính độ rọi đèn sự cố, kiểm biển exit, đề xuất chỗ thêm đèn (TCVN 13456:2022)", "Gán mã đèn bằng PCCC_GAN trước. Bấm hai góc quanh các mặt bằng (Enter = cửa sổ lần trước); cửa sổ PCCC_TINHTOAN tự mở, chọn mẫu đèn hoặc nhập quang thông, góc chiếu theo catalogue" },
+            new[] { "PCCC_TT_DOROI_VE", "Vẽ bản đồ độ rọi, đèn đề xuất và bảng kết quả lên bản vẽ", "Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng); vẽ lại thì thay bản cũ" },
+            new[] { "PCCC_TT_AMTHANH", "Tính mức âm của chuông, còi, loa báo cháy trong từng phòng, đề xuất chỗ thêm thiết bị", "Gán mã chuông, còi, loa bằng PCCC_GAN trước. Bấm hai góc quanh các mặt bằng (Enter = cửa sổ lần trước); cửa sổ PCCC_TINHTOAN tự mở" },
+            new[] { "PCCC_TT_AMTHANH_VE", "Vẽ bản đồ mức âm, thiết bị đề xuất và bảng kết quả lên bản vẽ", "Bấm góc trên trái chỗ đặt bảng; vẽ lại thì thay bản cũ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };
 
         /// TKPCCC.UI.dll gán khi nạp trong AutoCAD có giao diện: PCCC_HELP mở bảng lệnh thay cho in chữ.
