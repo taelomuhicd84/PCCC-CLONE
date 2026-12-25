@@ -280,6 +280,12 @@ namespace TKPCCC.TinhToan.AmThanh
             }
             List<PhongAm> sot = Mb.SelectMany(m => m.Phong).Where(p => p.Kiem.Length == 0 && p.LyDoBo.Length > 0 && (VI_HINH.IsMatch(p.LyDoBo) ? CoTen(p.Ten, p.LyDoBo) : !KHONG_NGUOI.IsMatch(p.LyDoBo))).ToList();
             if (sot.Count > 0) so.ThemKiem("Phòng chưa kiểm", "nghe được ở tất cả các vị trí", sot.Count + " phòng bộ nhận vùng xếp ngoài", false, true, kq.Phong.Exists(k => k.He == HeAm.Coi) ? TC : QC).GhiChu = Ke(sot.Select(p => LyDoKhong(p))) + ". Đánh dấu Kiểm ở thẻ Phòng để tính. Phòng nào đã tự soát thì đánh dấu rồi bỏ dấu ô Kiểm: hết nhắc.";
+            List<string> chua = MoPhong.MatBangMp.ChuaTinh(LuuY);
+            if (chua.Count > 0)
+            {
+                so.ThemKiem("Phần chưa tính của lần quét", "đọc chắc và tính hết mọi phòng", chua.Count + " điều phải soát", false, true, "").GhiChu = string.Join(" ", chua.ToArray());
+                dau.Add("Lần quét còn " + chua.Count + " điều chưa tính hoặc đọc chưa chắc, ghi ở phép kiểm \"Phần chưa tính của lần quét\": kết quả chưa phủ hết mặt bằng.");
+            }
             List<PhongAm> khac = Mb.SelectMany(m => m.Phong).Where(p => p.DuocKiem && (p.Loai + p.Ngu).Length == 0 && LoaiCua(p).Ma == "KHAC").ToList();
             if (khac.Count > 0) dau.Add("Tên không cho biết loại phòng, đang KHÔNG coi là khu vực ngủ; chưa gõ ồn nền thì lấy " + Tim(Ts, "AT_ON_KHAC").GiaTri + " dBA: " + string.Join("; ", khac.Select(p => p.Nhan).ToArray()) + ". Phòng nào có người ngủ thì đổi Loại phòng ở thẻ Phòng, mức cần sẽ cao hơn.");
             if (Tim(Ts, "AT_TRAN").Nguon == NguonSo.MacDinh)

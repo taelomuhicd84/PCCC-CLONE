@@ -53,6 +53,10 @@ public partial class Thu18_AmThanh
             KqAmThanh r = q("PHÒNG BẢO VỆ", ly); k.Chua("18T-5 phòng có tên bị bỏ vì \"" + ly + "\" ⇒ CẢNH BÁO, nêu tên", Ghi(r, "Phòng chưa kiểm"), "CanhBao: PHÒNG BẢO VỆ (" + ly + ")");
             k.Chu("18T-5 vùng không tên bị bỏ vì \"" + ly + "\" ⇒ không nhắc", Kl(q(char.ToUpper(ly[0]) + ly.Substring(1), ly)), "Dat");
         }
+        // phòng máy chưa tính được: không được kết luận ĐẠT, thuyết minh phải nêu tên phòng
+        q("KHO", "WC"); PhienAmThanh.Mb[0].Phong[1].Kiem = "Không"; k.Chu("18E quét hết mọi phòng", Kl(PhienAmThanh.Tinh()), "Dat");
+        PhienAmThanh.LuuY.Add("T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE."); KqAmThanh cu = PhienAmThanh.Tinh(); k.Chua("18E còn phòng chưa tính ⇒ CẢNH BÁO, nêu tên", Kl(cu) + " " + Ghi(cu, "Phần chưa tính của lần quét"), "CanhBao CanhBao: T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE");
+        k.Chua("18E đầu thuyết minh nói chưa phủ hết", cu.So.LuuYDau, "chưa phủ hết mặt bằng");
         k.Chu("18T-5 giếng có tên thật: không nhắc", Kl(q("THANG MÁY", PhienAmThanh.LyDoBoCua("THANG MÁY", "ô dấu X"))), "Dat");
         // 18C-3: "Không" = người dùng đã tự soát, sống qua lần quét lại
         Func<MatBangAm> m = () => { MatBangAm t = Tang("T1", 0, P("Văn phòng", 0, 0, 6, 5, 0.5), Kh("BC_CHUONG", "1", 3, 0.1)); PhongAm w = P("WC", 10, 0, 2, 2, 0.5); w.LyDoBo = "WC"; t.Phong.Add(w); return t; }; string bv = "soat" + (++so) + ".dwg";

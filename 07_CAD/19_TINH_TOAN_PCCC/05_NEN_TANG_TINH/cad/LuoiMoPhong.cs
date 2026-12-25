@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.MoPhong
 {
@@ -260,6 +261,9 @@ namespace TKPCCC.TinhToan.MoPhong
         public CoVach Vach = new CoVach(new List<Vach>());
         public List<TbMp> Tb = new List<TbMp>();
         public List<string> LuuY = new List<string>();
+        /// Câu lúc quét (nền chung và lệnh của từng phép tính viết) nói có chỗ chưa tính hoặc đọc chưa chắc: còn câu nào thì không được kết luận ĐẠT. Chỉ kể câu người dùng sửa được: kiến trúc nằm trong block, cửa chưa chắc (đang coi là đóng, thiên an toàn) thì chỉ ghi ở lưu ý.
+        static readonly Regex CHUA_TINH = new Regex(@"(chưa|không) tính\b(?! là tường)|chưa thuộc vùng nào|dựng thêm|nằm ngoài mọi phòng|không tựa vào tường|đã trừ \d+ buồng|chưa chắc là buồng thang|khối kề bậc thang", RegexOptions.IgnoreCase);
+        public static List<string> ChuaTinh(IEnumerable<string> luuY) { return luuY.Where(s => CHUA_TINH.IsMatch(s)).ToList(); }
         public int PhongTai(double x, double y) { return Phong.FindIndex(p => p.Trong(x, y)); }
 
         /// Gán Phong, Ngo, Xt, Yt. Thiết bị ngoài mọi phòng quá xa (m) thì để Phong = -1. Điểm tính không ra khỏi được ruột tường, cột thì để nguyên: Vach.TrongTuong(Xt, Yt, TatCa) còn đúng, phải báo.

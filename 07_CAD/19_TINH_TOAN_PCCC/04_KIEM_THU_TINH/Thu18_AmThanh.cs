@@ -289,7 +289,7 @@ public partial class Thu18_AmThanh
     {
         Func<MatBangAm> quet = () => new MatBangAm { GocX = 100, GocY = 50, Phong = new List<PhongAm> { P("Văn phòng", 0, 0, 6, 6, 1), P("Văn phòng", 6, 0, 6, 6, 1), P("ABC", 12, 0, 6, 6, 1) }, Nguon = new List<NguonAm> { N("BC_CHUONG", 3, 3, 0), N("SPR_DAU_UP", 1, 1, 0), N("BC_CHUONG", 40, 3, -1) } };
         Moi(); string bv = "quetlai.dwg"; PhienAmThanh.DatQuet(bv, new List<MatBangAm> { quet() }); string ly = string.Join("\n", PhienAmThanh.LuuY.ToArray());
-        k.Chua("AT-QL báo mẫu lấy sẵn", ly, "BC_CHUONG: lấy sẵn mẫu Horing Lih NQ618, 90 dB ở 1 m"); k.Chua("AT-QL báo mã lạ", ly, "SPR_DAU_UP"); k.Chua("AT-QL báo thiết bị ngoài phòng", ly, "1 thiết bị nằm ngoài mọi phòng"); k.Chua("AT-QL báo phòng chưa rõ loại", Tinh(k, "AT-QL").So.LuuYDau, "lấy 55 dBA: ABC");
+        k.Chua("AT-QL báo mẫu lấy sẵn", ly, "BC_CHUONG: lấy sẵn mẫu Horing Lih NQ618, 90 dB ở 1 m"); k.Chua("AT-QL báo mã lạ", ly, "SPR_DAU_UP"); k.Chua("AT-QL báo thiết bị ngoài phòng", ly, "1 thiết bị ngoài các phòng nhận được"); k.Chua("AT-QL báo phòng chưa rõ loại", Tinh(k, "AT-QL").So.LuuYDau, "lấy 55 dBA: ABC");
         k.Dung("AT-QL tên phòng không trùng", PhienAmThanh.Mb[0].Phong.Select(p => p.Nhan).Distinct().Count() == 3 && PhienAmThanh.Mb[0].Phong[1].Nhan == "Văn phòng (2)");
         PhienAmThanh.Mb[0].Phong[1].OnNen = "62"; PhienAmThanh.Mb[0].Nguon[0].Cao = "2,2"; PhienAmThanh.DamBaoLoai("BC_CHUONG").Db = "93"; Ts("AT_TRAN", "3,5");
         MatBangAm m = quet(); m.Phong.Reverse(); foreach (NguonAm g in m.Nguon) if (g.Phong >= 0) g.Phong = 2 - g.Phong; m.GocX = 90; foreach (PhongAm p in m.Phong) { p.X += 10; foreach (double[] t in p.Diem) t[0] += 10; } foreach (NguonAm g in m.Nguon) g.X += 10; // gốc cục bộ đổi

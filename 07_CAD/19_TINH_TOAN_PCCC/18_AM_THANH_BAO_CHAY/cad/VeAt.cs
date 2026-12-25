@@ -21,6 +21,7 @@ namespace TKPCCC
         /// Số thiết bị đề xuất đã vẽ mà người dùng đã dời, xoay khỏi chỗ đang tính.
         public static int TT_AtDoiCho(Document doc)
         {
+            if (doc == null) return 0;                                      // nút Thuyết minh, đã đóng hết bản vẽ
             Database db = doc.Database; double m = HeSoMet(db); int so = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {

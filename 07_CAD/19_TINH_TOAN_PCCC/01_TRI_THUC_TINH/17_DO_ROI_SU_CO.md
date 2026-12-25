@@ -53,7 +53,7 @@ Mô hình vật lý, không phải trị số tiêu chuẩn. Đèn coi như chi�
 ### Bước 2 — Độ rọi tại một điểm trên sàn
 `E = Σ I(θ)·cos θ·MF / D²`, `D² = H² + d²`, `cos θ = H / D` (lux; d là khoảng cách ngang từ chân đèn tới điểm, m).
 Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ (cửa coi như đóng); bậc thang, tam cấp là sàn, ánh sáng đi qua, còn vách giữa hai vế thang vẫn chắn.
-Tường không tô hatch đứng sát bậc thang vẫn là tường: khối ở ngay ngoài đầu vế, khối kề bậc chỉ được coi là bậc khi dày bằng bậc (lệch không quá 2 cm) và không ngăn hai phòng; có khối như vậy thì "Lưu ý" ghi số khối và toạ độ, khối nào là tường thì tô hatch rồi quét lại. Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
+Tường không tô hatch đứng sát bậc thang vẫn là tường: khối ở ngay ngoài đầu vế, khối kề bậc chỉ được coi là bậc khi dày bằng bậc (lệch không quá 2 cm) và không ngăn hai vùng phòng; có khối như vậy thì "Lưu ý" ghi số khối và toạ độ, kết luận là CẢNH BÁO: khối nào là tường thì tô hatch rồi quét lại (vùng máy tự nhận có thể đã gộp hai phòng qua khối đó). Không kể ánh sáng phản xạ, nên kết quả thiên an toàn.
 
 ### Bước 3 — Các điểm phải xét
 - **Đường thoát nạn** `[C3]`: dựng tim đường từ hình phòng, chấm điểm dọc tim; dải giữa rộng W/2, chấm cả hai mép dải. Hai đầu đường có thêm điểm sát tường để bắt chỗ tối nhất; các điểm thêm này không vào số trung bình.

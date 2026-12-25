@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 
 namespace TKPCCC.TinhToan.DoRoi
 {
@@ -89,8 +88,6 @@ namespace TKPCCC.TinhToan.DoRoi
         const int THEM_MAX = 200;                // đèn đề xuất nhiều nhất cho một phòng
         const double DU = 1.1;                   // quy ước: đèn đề xuất phải dư 10 % trên ngưỡng, vì chỗ khuất hẹp giữa các điểm tính có thể thấp hơn số in ra
         const double BIEN_CUA = 2;               // m, quy ước: biển cách cửa thang trong thế là biển của cửa đó, dù gắn phía hành lang
-        /// Câu lúc quét nói có chỗ chưa tính hoặc đọc chưa chắc (nền chung và LenhDr.cs viết): còn câu nào thì không được kết luận ĐẠT. Chỉ kể câu người dùng sửa được: kiến trúc nằm trong block, cửa chưa chắc (đang coi là đóng, thiên an toàn) thì chỉ ghi ở lưu ý.
-        static readonly Regex CHUA_TINH = new Regex(@"(chưa|không) tính\b(?! là tường)|chưa thuộc vùng nào|dựng thêm|nằm ngoài mọi phòng|không tựa vào tường|đã trừ \d+ buồng", RegexOptions.IgnoreCase);
 
         // ----- phiên (một bản vẽ một lúc) -----
         public static readonly List<PhongDr> Phong = new List<PhongDr>();
@@ -340,7 +337,7 @@ namespace TKPCCC.TinhToan.DoRoi
             {
                 b.TySoMax = H("ty_so_max"); ThamSo c = Tim(DamBaoThamSo(), "DR_RONG_HON"); int soDai = SoDai(rong); // 5.1.2 cho đường rộng hơn 2 m hai cách, mặc định cách chặt hơn
                 bool chonTrong = soDai > 1 && c.GiaTri == c.LuaChon[1], nhuTrong = chonTrong && p.Tim.TrueForAll(t => SoDai(t.Rong) > 1); // nhánh không quá 2 m thì bắt buộc theo 5.1.2
-                if (!double.IsNaN(go) && Math.Abs(go - p.RongMay) > 0.005) ghiChu = "Bề rộng gõ tay " + V(go) + " m, số đo trên bản vẽ " + V(p.RongMay) + " m: số dải (" + soDai + ") theo số gõ, các dải nằm trong phần đo được.";
+                if (p.Loai == LoaiPhong.DuongThoatNan && !nhuTrong && !double.IsNaN(go) && Math.Abs(go - p.RongMay) > 0.005) ghiChu = "Bề rộng gõ tay " + V(go) + " m, số đo trên bản vẽ " + V(p.RongMay) + " m: số dải (" + soDai + ") theo số gõ, các dải nằm trong phần đo được.";
                 if (soDai > 1)
                     ghiChu += (ghiChu.Length > 0 ? " " : "") + "Đường rộng " + V(rong) + " m, lớn hơn " + V(H("rong_max")) + " m: đã xét như " + (nhuTrong ? "khoảng trống, không đòi trung bình dọc tim" : soDai + " dải rộng " + V(Math.Round(RongDai(p, rong), 2)) + " m, mỗi dải là một đường, số in ra là của dải thấp nhất")
                         + (chonTrong && !nhuTrong ? "; không xét như khoảng trống được vì có nhánh rộng không quá " + V(H("rong_max")) + " m" : "") + ". Chú thích của 5.1.2 cho chọn cách xét" + BAN_CHEP + ".";
@@ -415,7 +412,7 @@ namespace TKPCCC.TinhToan.DoRoi
             PhepKiem k = so.ThemKiem("Thời gian sáng khi mất điện", "t ≥ " + V(H("pin_min")) + " min", double.IsNaN(pin) ? "chưa nhập" : V(pin) + " min", pin >= H("pin_min") - 1e-9 && chuaPin.Count == 0, !(pin < H("pin_min") - 1e-9), TC + "4.5");
             if (chuaPin.Count > 0) k.GhiChu = "Mới có pin của mẫu đèn, chưa có pin của " + string.Join(", ", chuaPin.ToArray()) + ": hỏi hãng rồi gõ số nhỏ nhất vào ô \"Thời gian sáng khi mất điện\" (bằng nhau thì gõ thêm \",0\", vd \"180,0\").";
             if (double.IsNaN(pin)) k.GhiChu = "Chọn đèn và biển có pin từ " + V(H("pin_min")) + " min rồi nhập vào ô \"Thời gian sáng khi mất điện\".";
-            List<string> quet = LuuY.Except(LuuYDx).ToList(), sot = quet.FindAll(CHUA_TINH.IsMatch);
+            List<string> quet = LuuY.Except(LuuYDx).ToList(), sot = MoPhong.MatBangMp.ChuaTinh(quet);
             if (sot.Count > 0)
             {
                 so.ThemKiem("Phần chưa tính của lần quét", "đọc chắc và tính hết mọi phòng, mọi đèn", sot.Count + " điều phải soát", false, true, "").GhiChu = string.Join(" ", sot.ToArray());

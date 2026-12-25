@@ -121,7 +121,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
                 if (ca == "KIEMMP2") { KiemMp2(doc); return; }
                 if (ca == "KIEMMP3") { QuetMp(doc, new double[] { -2000, -2000, 29000, 13000 }, s => s == "DEN_SUCO"); return; }
-                if (ca == "KIEMMPL2") { for (int i = 1; i < 10; i++) { ed.WriteMessage("\n[THU] MPNHA " + i); MatBangMp mb = QuetMp(doc, new double[] { 100000 * i - 5000, -6000, 100000 * i + 26000, 16000 }, x => false)[0]; if (i == 6) TiaBac(ed, mb); if (i == 8) TiaTuong(ed, mb); } return; }
+                if (ca == "KIEMMPL2") { for (int i = 1; i < 10; i++) { ed.WriteMessage("\n[THU] MPNHA " + i); MatBangMp mb = QuetMp(doc, new double[] { 100000 * i - 5000, -6000, 100000 * i + 26000, 16000 }, x => false)[0]; if (i == 6) TiaBac(ed, mb); if (i > 6 && i < 9) TiaTuong(ed, mb, i); } return; }
                 if (ca == "KIEMMPL") { QuetMp(doc, new double[] { -2000, -5000, 25000, 12000 }, s => s == "DEN_SUCO"); return; }
                 if (ca == "MPTHAT") { MpThat(doc); return; }
                 if (ca == "KIEMTA") { KiemTa(ed); return; }
@@ -427,11 +427,11 @@ namespace TKPCCC.ThuTinh
             ed.WriteMessage("\n[THU] MPTIA6 tam_cap=" + chan(2, 5, 6, 5) + " ve=" + chan(16.5, 0.9, 19.8, 0.9) + " vach=" + chan(18.2, 0.9, 18.2, 2.9));
         }
 
-        /// Tia ngang qua ba khúc tường không tô của nhà 8, và qua dãy bậc ô kín cạnh đó.
-        static void TiaTuong(Editor ed, MatBangMp mb)
+        /// Tia ngang qua các khúc tường không tô của nhà 8, qua dãy bậc ô kín cạnh đó, qua khối dày bằng bậc ngăn đôi phòng (ngan) và trong một phòng (ke). Nhà 7: chỉ có ngan.
+        static void TiaTuong(Editor ed, MatBangMp mb, int nha)
         {
-            Func<double, double, double, double, bool> chan = (x0, y0, x1, y1) => mb.Vach.BiChan(800 + x0 - mb.GocX, y0 - mb.GocY, 800 + x1 - mb.GocX, y1 - mb.GocY);
-            ed.WriteMessage("\n[THU] MPTIA8 dau_ve=" + chan(18.2, 0.6, 19.8, 0.6) + " vuong=" + chan(12.3, 2, 13.2, 2) + " khuc=" + chan(15, 7.2, 15, 8.2) + " bac=" + chan(11.8, 0.6, 13.6, 0.6));
+            Func<double, double, double, double, bool> chan = (x0, y0, x1, y1) => mb.Vach.BiChan(100 * nha + x0 - mb.GocX, y0 - mb.GocY, 100 * nha + x1 - mb.GocX, y1 - mb.GocY);
+            ed.WriteMessage("\n[THU] MPTIA" + nha + " dau_ve=" + chan(18.2, 0.6, 19.8, 0.6) + " vuong=" + chan(12.3, 2, 13.2, 2) + " khuc=" + chan(15, 7.2, 15, 8.2) + " bac=" + chan(11.8, 0.6, 13.6, 0.6) + " ngan=" + chan(4.9, 1.5, 6.5, 1.5) + " ke=" + chan(4.9, 6.8, 6.5, 6.8));
         }
 
         static void KiemMp2(Document doc)
@@ -461,6 +461,13 @@ namespace TKPCCC.ThuTinh
         /// Nhà 20 x 10 m ở x = ox: bốn phòng 9,9 x 3,8 = 37,62 m², hành lang 20 x 2 = 40 m². kt: tên block chứa cả nhà, null = vẽ rời. chu: {chữ, x, y} cùng chỗ với nhà; them: vẽ thêm vào cùng chỗ.
         /// Thang hai vế ở phòng dưới phải của NhaMp, mỗi vế mười nét bậc cách 270.
         static void HaiVe(Action<Entity, string> v, double ox) { for (int i = 0; i < 10; i++) foreach (double y in new double[] { 0, 2000 }) NetMp(e => v(e, "0"), ox, 17000 + 270 * i, y, 17000 + 270 * i, y + 1800); }
+
+        /// Phòng dưới trái của NhaMp: vế mười nét bậc cách 270, ngay đầu vế là tường không tô dày đúng 270, cùng khúc 220 ngăn phòng làm hai.
+        static void VeTuong270(Action<Entity, string> v, Action<Action<Entity, string>, double, string, double, double, double, double> kin, double ox)
+        {
+            for (int i = 0; i < 10; i++) NetMp(e => v(e, "0"), ox, 3000 + 270 * i, 0, 3000 + 270 * i, 2900);
+            kin(v, ox, "TUONG", 5430, 0, 270, 2900); kin(v, ox, "TUONG", 5430, 2900, 220, 900);
+        }
 
         void NhaMp(double ox, string kt, string lop, params object[][] chu) { NhaMp(ox, kt, lop, null, chu); }
         void NhaMp(double ox, string kt, string lop, Action<Action<Entity, string>> them, params object[][] chu)
@@ -520,15 +527,17 @@ namespace TKPCCC.ThuTinh
                 for (int i = 0; i < 4; i++) kin(v, 600000, "0", 3000 + 250 * i, 4000, 250, 2000);
                 HaiVe(v, 600000); kin(v, 600000, "TUONG", 17000, 1800, 2430, 200);
             });
-            // 7: người dùng tự vẽ vùng quanh buồng thang 6 x 3,8 = 22,8 m² và hành lang, không ghi tên
-            NhaMp(700000, "KT 7", "TUONG", v => HaiVe(v, 700000)); Layer("PCCC_VUNG");
+            // 7: người dùng tự vẽ vùng quanh buồng thang 6 x 3,8 = 22,8 m² và hành lang, không ghi tên; phòng dưới trái như nhà 8, vẽ hai vùng hai bên tường 270
+            NhaMp(700000, "KT 7", "TUONG", v => { HaiVe(v, 700000); VeTuong270(v, kin, 700000); }); Layer("PCCC_VUNG");
             Action<Entity, string> vung = (e, l) => { e.Layer = l; Them(e); };
+            kin(vung, 700000, "PCCC_VUNG", 0, 0, 5430, 3800); kin(vung, 700000, "PCCC_VUNG", 5700, 0, 4200, 3800);
             kin(vung, 700000, "PCCC_VUNG", 14000, 0, 6000, 3800); kin(vung, 700000, "PCCC_VUNG", 0, 4000, 20000, 2000);
             // 8: tường polyline kín không tô sát bậc. Phòng dưới phải: vế 10 nét x = 17..19,43 có tường 200 chắn ngang đầu vế; vế 5 ô kín x = 12..13,35 có tường 200 dài 2 m, đầu tường tựa mép vế.
-            // Phòng trên phải: vế nét liền 2,5 m có khúc vách 220 dài 0,79 m
+            // Phòng trên phải: vế nét liền 2,5 m có khúc vách 220 dài 0,79 m. Phòng dưới trái: tường 270 ngăn đôi, máy tự nhận vùng gộp hai bên làm một. Phòng trên trái: ô 270 kề bậc trong cùng một phòng
             NhaMp(800000, "KT 8", "TUONG", v =>
             {
-                for (int i = 0; i < 10; i++) { double x = 270 * i; NetMp(e => v(e, "0"), 800000, 17000 + x, 0, 17000 + x, 1200); NetMp(e => v(e, "0"), 800000, 14000 + x, 6400, 14000 + x, 8900); }
+                for (int i = 0; i < 10; i++) { double x = 270 * i; NetMp(e => v(e, "0"), 800000, 17000 + x, 0, 17000 + x, 1200); NetMp(e => v(e, "0"), 800000, 14000 + x, 6400, 14000 + x, 8900); NetMp(e => v(e, "0"), 800000, 3000 + x, 6200, 3000 + x, 7400); }
+                VeTuong270(v, kin, 800000); kin(v, 800000, "0", 5430, 6200, 270, 1200);
                 for (int i = 0; i < 5; i++) kin(v, 800000, "0", 12000 + 270 * i, 0, 270, 1200);
                 kin(v, 800000, "TUONG", 19430, 0, 200, 1200); kin(v, 800000, "TUONG", 12545, 1200, 200, 2000);
                 kin(v, 800000, "TUONG", 14600, 7600, 790, 220);

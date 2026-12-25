@@ -265,7 +265,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 LuuY.Add(t.Ma + ": lấy sẵn mẫu " + k.Ten + ", " + MoTaMuc(t, t.CongSuat) + " (số của hãng). Dùng hãng khác thì chọn lại mẫu hoặc gõ số của hãng.");
             }
             if (maLa.Count > 0) LuuY.Add("Mã không phải thiết bị âm thanh, đã bỏ: " + string.Join(", ", maLa.ToArray()) + ".");
-            if (ngoai > 0) LuuY.Add(ngoai + " thiết bị nằm ngoài mọi phòng nhận được: vẫn tính âm của chúng, nhưng không phòng nào đếm chúng.");
+            if (ngoai > 0) LuuY.Add(ngoai + " thiết bị ngoài các phòng nhận được: vẫn tính âm của chúng, nhưng không phòng nào đếm chúng.");
             KePhong(ph.FindAll(p => !p.DuocKiem && p.Kiem.Length == 0), "Không kiểm (bộ nhận vùng xếp ngoài)");
             if (boDx > 0) LuuY.Add("Đã bỏ " + boDx + " thiết bị đề xuất chưa vẽ lên bản vẽ.");
             if (phongNho.Count > 0) LuuY.Add("Số gõ tay của " + phongNho.Count + " phòng không có trong vùng quét này vẫn được nhớ, quét lại tới phòng đó thì dùng: " + Ke(phongNho.Select(n => n.P.Nhan)) + ".");

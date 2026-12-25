@@ -78,6 +78,7 @@ namespace TKPCCC
         /// Số đèn đề xuất của lần quét này không còn ở chỗ đã đặt: người dùng đã dời hoặc chép (bản chép mang theo dấu). Vẽ lại sẽ xoá mất chúng. caXoa: kể cả đèn đã xoá hay chép chồng, thuyết minh không được ghi như còn đủ.
         public static int TT_DrDenDoi(Document doc, bool caXoa)
         {
+            if (doc == null) return 0;                                      // nút Thuyết minh, đã đóng hết bản vẽ
             Database db = doc.Database; int n = 0, co = 0; double sai = 0.002 / HeSoMet(db);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {

@@ -301,7 +301,7 @@ Dòng E:229 trở đi là TÓM Ý từ bản chép trên mạng, chưa đối ch
 | S15 | Bề cao biển | h ≥ L/Z, Z = 100 chiếu sáng ngoài, 200 chiếu sáng trong | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN | 5.2.7 | E:160, 239 | `z_ngoai`, `z_trong` | `VietBien`, `TinhDoRoi.CaoBien` |
 | S16 | Cao độ lắp biển | 2 m tới 2,7 m | thấp hơn: KHÔNG ĐẠT; cao hơn: CẢNH BÁO (được khi lắp trên cửa cao hơn 2,7 m); chưa nhập ⇒ THÔNG TIN | 5.2.8 | E:167 | `bien_cao_min`, `bien_cao_max` | `VietBien` |
 | S17 | Tầm nhìn tới biển | mọi chỗ thấy ít nhất một biển | CẢNH BÁO | 5.2.2 | E:121 | — | `VietBien` |
-| S18 | Phần chưa tính của lần quét; mẫu đèn hai đầu | không còn chỗ chưa tính, đọc chưa chắc; mô hình một chùm đúng | CẢNH BÁO | — (chặn ĐẠT giả) | — | — | `Tinh`, `VietDen` |
+| S18 | Phần chưa tính của lần quét; mẫu đèn hai đầu | không còn chỗ chưa tính, đọc chưa chắc; mô hình một chùm đúng | CẢNH BÁO | — (chặn ĐẠT giả) | — | — | `Tinh`, `MatBangMp.ChuaTinh`, `VietDen` |
 
 Chỉ nhắc: nơi khói có thể tích tụ thì biển thấp hơn trần từ 0,5 m (E:171, khoá `bien_duoi_tran`), không dùng biển chiếu sáng từ bên ngoài (E:240, theo bản chép).
 
@@ -343,6 +343,7 @@ Hai hệ kiểm RIÊNG, không cộng âm của nhau: còi, chuông theo TCVN 75
 | L14 | Hai mặt bằng cùng tên tầng, mỗi bản vẽ một hệ | mỗi hệ chỉ kiểm ở mặt bằng có vẽ hệ đó | CẢNH BÁO: quét riêng từng mặt bằng | — (chặn trộn hai bản vẽ) | — | — | `CanKiem`, `LapSo` |
 | L15 | Còi, chuông khi vùng quét chỉ có loa | — | THÔNG TIN "chưa kiểm" và câu ở đầu thuyết minh | TCVN 7568-14:2025 5.11.2.1 | B:525 | — | `LapSo` |
 | L16 | Loa: nấc công suất | trùng một nấc của hãng | CẢNH BÁO | catalogue | — | — | `LapSo` |
+| L17 | Phần chưa tính của lần quét | không còn chỗ chưa tính, đọc chưa chắc | CẢNH BÁO | như L1, L4: ở mọi vị trí | B:525; Q:26 | — | `LapSo`, `MatBangMp.ChuaTinh` |
 
 Chỉ nhắc, không kết luận: dải tần 200 Hz tới 5 000 Hz của loa (Q:30); buồng bệnh (B:529); đèn chớp ở hành lang, lối ra, nơi có người khiếm thính, khu hạn chế âm thanh (B:537, 539, 543).
 

@@ -435,6 +435,13 @@ public class Thu17_DoRoi
         q = PhienDoRoi.Tinh(); string html = ThuyetMinhHtml.Tao(q.So, null);
         k.Dung("DR-S còn chỗ chưa tính: CẢNH BÁO chứ không ĐẠT, thuyết minh và bảng vẽ ghi đủ", q.So.KetLuan() == MucDat.CanhBao && html.Contains("6 đèn sự cố nằm ở chỗ không nhận ra phòng") && html.Contains("Sảnh chung") && q.So.LuuYDau.Contains("2 ") && q.So.Bang[0].Hang.Exists(h => h[h.Length - 1].Contains("Sảnh chung")), q.So.KetLuan() + " " + q.So.LuuYDau);
 
+        // 17E-1: nền chung nói đọc chưa chắc chỗ có bậc thang thì cũng không được ĐẠT
+        foreach (string c in new string[] { "T1: vùng có bậc thang mà không ghi tên, máy chưa chắc là buồng thang: 30 m² ở 1,2. Ghi chữ BUỒNG THANG hay HÀNH LANG vào trong vùng rồi quét lại.", "1 khối kề bậc thang, dày bằng bậc, máy đang coi là bậc nên ánh sáng và âm đi qua, ở 1,2. Khối nào là tường thì tô hatch rồi quét lại." })
+        {
+            du(new PhongDr[] { hl() }); k.Chu("DR-S hành lang đủ đèn, không có câu nhắc", PhienDoRoi.Tinh().So.KetLuan().ToString(), "Dat");
+            PhienDoRoi.LuuY.Add(c); k.Chu("DR-S 17E-1 " + c.Substring(0, 24) + "...: CẢNH BÁO", PhienDoRoi.Tinh().So.KetLuan().ToString(), "CanhBao");
+        }
+
         // Sảnh bên 4,2 × 2,5 m liền hành lang 20 × 1,8 m, đèn chỉ ở hành lang và bị góc tường che: phần phình ra phải được chấm
         List<double[]> phinh = new List<double[]> { D(0, 0), D(20, 0), D(20, 1.8), D(12.2, 1.8), D(12.2, 4.3), D(8, 4.3), D(8, 1.8), D(0, 1.8) };
         PhongDr s1 = P("HÀNH LANG", phinh); s1.Thay = (ax, ay, bx, by) => ThayDr(phinh, ax, ay, bx, by); foreach (double x in new double[] { 3, 7, 13.5, 17.5 }) s1.Den.Add(T(x, 0.9)); s1.BienBao.Add(T(0.5, 0.9)); q = du(new PhongDr[] { s1 }); KqPhongDr ks = q.Phong[0];
@@ -527,6 +534,9 @@ public class Thu17_DoRoi
         k.Dung("DR-S gara 6.000 m²: đề xuất dừng trong trần số lượt, đủ đèn, có nhắc dừng sớm", vo == "" && ga.DeXuat.Count > 0 && ga.DeXuatLoi == "" && LuuY().Contains("máy dừng sớm, số đèn có thể bớt thêm được: GARA"), vo + " " + tia + " tia, " + ga.DeXuat.Count + " đèn, " + ga.DeXuatLoi + " " + LuuY());
         PhongDr rg = P("HÀNH LANG", Hcn(0, 0, 20, 3)); Moi(rg); rg.RongTay = "6"; q = PhienDoRoi.Tinh();
         k.Dung("DR-S gõ rộng hơn số đo: in bề rộng dải thật đem tính", q.So.Kiem.Exists(p => p.Ten.Contains("dải giữa rộng 0,5 m của mỗi dải")) && q.So.Kiem.Exists(p => p.GhiChu.Contains("Bề rộng gõ tay 6 m, số đo trên bản vẽ 3 m") && p.GhiChu.Contains("3 dải rộng 1 m")), string.Join(" | ", q.So.Kiem.Select(p => p.Ten + " " + p.GhiChu).ToArray()));
+        // không chia dải thì không nói số dải
+        Action<string> khongDai = delegate(string ca) { q = PhienDoRoi.Tinh(); k.Dung("DR-S gõ bề rộng, " + ca + ": không nói số dải theo số gõ", !q.So.Kiem.Exists(p => p.GhiChu.Contains("theo số gõ")), string.Join(" | ", q.So.Kiem.Select(p => p.GhiChu).ToArray())); };
+        rg.LoaiTay = LoaiPhong.KhoangTrong; khongDai("phòng là khoảng trống"); rg.LoaiTay = null; Cach(1); khongDai("đường rộng xét như khoảng trống"); Cach(0);
     }
     /// Tia không cắt ranh.
     static bool ThayDr(List<double[]> v, double ax, double ay, double bx, double by)

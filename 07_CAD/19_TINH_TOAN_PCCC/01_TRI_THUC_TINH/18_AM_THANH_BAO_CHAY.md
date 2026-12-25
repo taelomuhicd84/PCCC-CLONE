@@ -149,6 +149,7 @@ Mức nhỏ nhất làm tròn XUỐNG, mức lớn nhất làm tròn LÊN tới 
 | Trang bị loa theo Bảng G.1 | có loa, hoặc công trình không thuộc bảng | CẢNH BÁO; thiếu số liệu công trình ⇒ THÔNG TIN | `[C8]` |
 | Phòng chưa có điểm đo | — | CẢNH BÁO: giảm bước lưới | — |
 | Phòng bộ nhận vùng xếp ngoài mà có thể có người: WC, buồng thang, ban công...; phòng có tên bị bỏ vì gạch chéo, ô dấu X, ngoài đường trục, cụm nhỏ | được kiểm, hoặc người dùng ghi đã tự soát (bỏ dấu ô Kiểm) | CẢNH BÁO, nêu tên phòng | `[C1]` "ở tất cả các vị trí" |
+| Lần quét còn chỗ chưa tính hoặc đọc chưa chắc: phòng có tên nằm ngoài mọi vùng, thiết bị ngoài mọi phòng, ranh phòng hở, khối kề bậc thang máy đang coi là bậc... | không còn câu nào như vậy | CẢNH BÁO, chép nguyên câu của lần quét | `[C1]` "ở tất cả các vị trí" |
 | Loa dùng công suất không có trong các nấc của hãng | đúng một nấc | CẢNH BÁO | catalogue |
 | Hai mặt bằng cùng tên tầng, một cái chỉ có còi, chuông, một cái chỉ có loa, quét chung | quét riêng | CẢNH BÁO, nêu mặt bằng không kiểm; mỗi mặt bằng chỉ kiểm hệ vẽ trên nó. Chỉ xét thiết bị có thật, và mặt bằng kia phải còn phòng được kiểm; không thì kiểm đủ hai hệ | — |
 | Mặt bằng có còi, chuông hoặc có loa mà không phòng nào được kiểm | có phòng được kiểm | CẢNH BÁO, nêu mặt bằng, phòng bị xếp ngoài | — |
