@@ -1,0 +1,739 @@
+{
+ "_mo_ta": "Số liệu của phép tính 18 (mức âm còi, chuông báo cháy và loa). hang_so: trị số quy chuẩn, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. loai_phong: ồn nền QUY ƯỚC, không phải quy chuẩn Việt Nam. thu_vien: số của hãng, có địa chỉ nguồn. ma_thiet_bi: mã block được quét và mẫu thư viện lấy sẵn.",
+ "hang_so": {
+  "coi_min": {
+   "gia_tri": 65,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:527",
+   "nguyen_van": "10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA."
+  },
+  "coi_vuot": {
+   "gia_tri": 10,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:527",
+   "nguyen_van": "10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA."
+  },
+  "coi_max": {
+   "gia_tri": 105,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:527",
+   "nguyen_van": "10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA."
+  },
+  "coi_ngu_min": {
+   "gia_tri": 75,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:527",
+   "nguyen_van": "10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA."
+  },
+  "coi_ngu_vuot": {
+   "gia_tri": 15,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:527",
+   "nguyen_van": "10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA."
+  },
+  "coi_on_den": {
+   "gia_tri": 95,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:541",
+   "nguyen_van": "- Nơi có tiếng ồn xung quanh vượt quá 95 dBA;"
+  },
+  "loa_tong": {
+   "gia_tri": 75,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:25",
+   "nguyen_van": "- Tín hiệu âm thanh của hệ thống loa thông báo và hướng dẫn thoát nạn phải đảm bảo mức âm thanh tổng thể (mức âm thanh của tiếng ồn thường xuyên cùng với âm thanh từ các tín hiệu cảnh báo tạo ra) **không thấp hơn 75 dBA** ở khoảng cách 3 m từ tín hiệu cảnh báo, nhưng **không quá 120 dBA** ở bất kỳ vị trí nào."
+  },
+  "loa_r": {
+   "gia_tri": 3,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:25",
+   "nguyen_van": "- Tín hiệu âm thanh của hệ thống loa thông báo và hướng dẫn thoát nạn phải đảm bảo mức âm thanh tổng thể (mức âm thanh của tiếng ồn thường xuyên cùng với âm thanh từ các tín hiệu cảnh báo tạo ra) **không thấp hơn 75 dBA** ở khoảng cách 3 m từ tín hiệu cảnh báo, nhưng **không quá 120 dBA** ở bất kỳ vị trí nào."
+  },
+  "loa_max": {
+   "gia_tri": 120,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:25",
+   "nguyen_van": "- Tín hiệu âm thanh của hệ thống loa thông báo và hướng dẫn thoát nạn phải đảm bảo mức âm thanh tổng thể (mức âm thanh của tiếng ồn thường xuyên cùng với âm thanh từ các tín hiệu cảnh báo tạo ra) **không thấp hơn 75 dBA** ở khoảng cách 3 m từ tín hiệu cảnh báo, nhưng **không quá 120 dBA** ở bất kỳ vị trí nào."
+  },
+  "loa_vuot": {
+   "gia_tri": 15,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:26",
+   "nguyen_van": "- Tín hiệu âm thanh phải tạo ra mức âm thanh **cao hơn ít nhất 15 dBA** so với mức âm thanh của tiếng ồn thường xuyên tại gian phòng. Việc đo mức âm thanh được thực hiện ở độ cao **1,5 m** tính từ sàn nhà."
+  },
+  "h_do": {
+   "gia_tri": 1.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:26",
+   "nguyen_van": "- Tín hiệu âm thanh phải tạo ra mức âm thanh **cao hơn ít nhất 15 dBA** so với mức âm thanh của tiếng ồn thường xuyên tại gian phòng. Việc đo mức âm thanh được thực hiện ở độ cao **1,5 m** tính từ sàn nhà."
+  },
+  "loa_ngu_vuot": {
+   "gia_tri": 15,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:27",
+   "nguyen_van": "- Trong phòng ngủ, tín hiệu âm thanh phải có mức âm thanh cao hơn ít nhất 15 dBA so với mức âm thanh của tiếng ồn thường xuyên trong phòng, nhưng mức âm thanh tổng thể **không nhỏ hơn 70 dBA** và không quá 120 dBA. Việc đo mức âm thanh được thực hiện ở vị trí ngang với đầu của người đang ngủ."
+  },
+  "loa_ngu_min": {
+   "gia_tri": 70,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:27",
+   "nguyen_van": "- Trong phòng ngủ, tín hiệu âm thanh phải có mức âm thanh cao hơn ít nhất 15 dBA so với mức âm thanh của tiếng ồn thường xuyên trong phòng, nhưng mức âm thanh tổng thể **không nhỏ hơn 70 dBA** và không quá 120 dBA. Việc đo mức âm thanh được thực hiện ở vị trí ngang với đầu của người đang ngủ."
+  },
+  "loa_cao": {
+   "gia_tri": 2.3,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:28",
+   "nguyen_van": "- Thiết bị loa cảnh báo cháy và điều khiển thoát nạn gắn trên tường phải được bố trí sao cho phần trên của chúng cách mặt sàn ít nhất **2,3 m** và cách trần tối thiểu phải là **0,15 m**."
+  },
+  "loa_cach_tran": {
+   "gia_tri": 0.15,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:28",
+   "nguyen_van": "- Thiết bị loa cảnh báo cháy và điều khiển thoát nạn gắn trên tường phải được bố trí sao cho phần trên của chúng cách mặt sàn ít nhất **2,3 m** và cách trần tối thiểu phải là **0,15 m**."
+  },
+  "loa_on_den": {
+   "gia_tri": 95,
+   "don_vi": "dBA",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:29",
+   "nguyen_van": "- Trong các phòng được bảo vệ, nơi có người ở trong các thiết bị chống ồn, cũng như trong các phòng có mức ồn trên 95 dBA, hệ thống loa thông báo và hướng dẫn thoát nạn phải kết hợp với cảnh báo bằng ánh sáng. Việc sử dụng thiết bị cảnh báo nhấp nháy bằng ánh sáng được cho phép."
+  },
+  "g1_tang": {
+   "gia_tri": 10,
+   "don_vi": "tầng",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:15",
+   "nguyen_van": "| 1 | Chung cư, nhà và công trình công cộng thuộc diện quản lý về phòng cháy, chữa cháy | Cao trên 10 tầng hoặc có từ 2 tầng hầm trở lên |"
+  },
+  "g1_ham": {
+   "gia_tri": 2,
+   "don_vi": "tầng hầm",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:15",
+   "nguyen_van": "| 1 | Chung cư, nhà và công trình công cộng thuộc diện quản lý về phòng cháy, chữa cháy | Cao trên 10 tầng hoặc có từ 2 tầng hầm trở lên |"
+  },
+  "g1_nguoi": {
+   "gia_tri": 50,
+   "don_vi": "người/tầng",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:16",
+   "nguyen_van": "| 2 | **Nhà sử dụng với mục đích kinh doanh dịch vụ karaoke, vũ trường thuộc cơ sở kinh doanh dịch vụ karaoke, vũ trường và nhà có công năng sử dụng tương tự; nhà hát; rạp chiếu phim; bệnh viện; nhà dưỡng lão** | **Từ 50 người trên 1 tầng trở lên** |"
+  },
+  "g1_xe": {
+   "gia_tri": 18000,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:17",
+   "nguyen_van": "| 3 | Nhà để xe ô tô, xe máy dạng kín (bao gồm cả nhà để xe độc lập và trong nhà có chức năng khác) | Tổng diện tích sàn từ 18 000 m² trở lên |"
+  },
+  "g1_sx_dt": {
+   "gia_tri": 18000,
+   "don_vi": "m²",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:18",
+   "nguyen_van": "| 4 | Nhà sản xuất | Tổng diện tích sàn từ 18 000 m² trở lên và có từ 300 người trên 1 tầng trở lên |"
+  },
+  "g1_sx_nguoi": {
+   "gia_tri": 300,
+   "don_vi": "người/tầng",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:18",
+   "nguyen_van": "| 4 | Nhà sản xuất | Tổng diện tích sàn từ 18 000 m² trở lên và có từ 300 người trên 1 tầng trở lên |"
+  },
+  "g1_ham_dai": {
+   "gia_tri": 500,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:19",
+   "nguyen_van": "| 5 | Hầm giao thông đường bộ (hầm đường ô tô) | Chiều dài từ 500 m trở lên |"
+  }
+ },
+ "on_nen_nguon": "NFPA 72:2002, Bảng A.7.4.2 (phụ lục tham khảo), theo bản in lại trong sổ tay Tyco: https://audio.manualsonline.com/manuals/mfg/tyco/579769.html?p=44 (xem 25/12/2026)",
+ "loai_phong": [
+  {
+   "ma": "NHAC",
+   "ten": "Karaoke, vũ trường, bar",
+   "on": null,
+   "ngu": false,
+   "tu_khoa": "KARAOKE|PHONG HAT|VU TRUONG|BAR|PUB|CLUB|LOUNGE|VIP",
+   "goc": "CHƯA CÓ NGUỒN, phải nhập"
+  },
+  {
+   "ma": "BENH",
+   "ten": "Buồng bệnh, nội trú",
+   "on": 50,
+   "ngu": true,
+   "tu_khoa": "PHONG BENH|BUONG BENH|GIUONG BENH|NOI TRU|HOI SUC|DUONG LAO",
+   "goc": "Institutional"
+  },
+  {
+   "ma": "NGU",
+   "ten": "Phòng ngủ, căn hộ, phòng lưu trú",
+   "on": 35,
+   "ngu": true,
+   "tu_khoa": "NGU|PN ?\\d*|P\\.? ?NGU|CAN HO|KHACH SAN|PHONG NGHI|KY TUC XA|HOMESTAY",
+   "goc": "Residential"
+  },
+  {
+   "ma": "MAY",
+   "ten": "Phòng máy, phòng bơm",
+   "on": 85,
+   "ngu": false,
+   "tu_khoa": "PHONG MAY(?! (VI )?TINH| CHU| LANH)|MAY PHAT|PHONG BOM|TRAM BOM|PHONG QUAT|MAY NEN|CHILLER|NOI HOI",
+   "goc": "Mechanical rooms"
+  },
+  {
+   "ma": "SX",
+   "ten": "Nhà sản xuất, xưởng",
+   "on": 80,
+   "ngu": false,
+   "tu_khoa": "SAN XUAT|XUONG|GIA CONG|LAP RAP|DONG GOI|CHE BIEN",
+   "goc": "Industrial"
+  },
+  {
+   "ma": "YTE",
+   "ten": "Khám chữa bệnh, y tế",
+   "on": 50,
+   "ngu": false,
+   "tu_khoa": "KHAM|BENH VIEN|Y TE|DIEU TRI|XET NGHIEM|PHONG MO|DIEU DUONG|SIEU AM|X ?QUANG",
+   "goc": "Institutional"
+  },
+  {
+   "ma": "HOC",
+   "ten": "Phòng học, thư viện",
+   "on": 45,
+   "ngu": false,
+   "tu_khoa": "LOP HOC|PHONG HOC|GIANG DUONG|NHA TRE|MAU GIAO|THU VIEN|PHONG DOC",
+   "goc": "Educational"
+  },
+  {
+   "ma": "XE",
+   "ten": "Nhà để xe, tầng hầm",
+   "on": 40,
+   "ngu": false,
+   "tu_khoa": "GA[ -]?RA(GE)?|(DE|DO|DAU|GIU) (XE|O[ -]?TO)|PARKING|TANG HAM",
+   "goc": "Underground structures and windowless buildings"
+  },
+  {
+   "ma": "BAN",
+   "ten": "Cửa hàng, siêu thị",
+   "on": 40,
+   "ngu": false,
+   "tu_khoa": "CUA HANG|SHOP|SIEU THI|BAN HANG|SHOWROOM|TRUNG BAY|THUONG MAI|KIOT",
+   "goc": "Mercantile"
+  },
+  {
+   "ma": "KHO",
+   "ten": "Kho",
+   "on": 30,
+   "ngu": false,
+   "tu_khoa": "KHO|LUU TRU|HO SO",
+   "goc": "Storage"
+  },
+  {
+   "ma": "DONG",
+   "ten": "Hội trường, phòng họp, nhà hàng, sảnh",
+   "on": 55,
+   "ngu": false,
+   "tu_khoa": "HOI TRUONG|KHAN PHONG|PHONG HOP|HOP|HOI NGHI|NHA HANG|NHA AN|PHONG AN(?! NINH)|CANG TIN|CAFE|SANH|LE TAN|TIEC|TRIEN LAM|BAO TANG|RAP|GYM",
+   "goc": "Places of assembly"
+  },
+  {
+   "ma": "NHAO",
+   "ten": "Phòng khách, bếp nhà ở",
+   "on": 35,
+   "ngu": false,
+   "tu_khoa": "PHONG KHACH|BEP|SINH HOAT CHUNG|PHONG THO",
+   "goc": "Residential"
+  },
+  {
+   "ma": "VP",
+   "ten": "Văn phòng, hành lang, phụ trợ",
+   "on": 55,
+   "ngu": false,
+   "tu_khoa": "VAN PHONG|LAM VIEC|GIAM DOC|KE TOAN|HANH LANG|HANH CHINH|TRUC BAN|BAO VE|AN NINH|WC|VE SINH|THAY DO",
+   "goc": "Business (hành lang, phụ trợ: gán theo quy ước)"
+  },
+  {
+   "ma": "KHAC",
+   "ten": "Phòng khác, chưa rõ",
+   "on": 55,
+   "ngu": false,
+   "tu_khoa": "",
+   "goc": "lấy bằng văn phòng, quy ước"
+  }
+ ],
+ "ma_thiet_bi": [
+  {
+   "ma": "BC_CHUONG",
+   "ten": "Chuông báo cháy",
+   "mau": "NQ618"
+  },
+  {
+   "ma": "BC_CHUONG_DC",
+   "ten": "Chuông báo cháy địa chỉ",
+   "mau": "NQ618"
+  },
+  {
+   "ma": "BC_TOHOP",
+   "ten": "Tổ hợp nút ấn + chuông + đèn",
+   "mau": "NQ618"
+  },
+  {
+   "ma": "BC_COI_DEN",
+   "ten": "Còi đèn kết hợp báo cháy",
+   "mau": "CHQ-WSB2/RL"
+  },
+  {
+   "ma": "BC_LOA_TRAN",
+   "ten": "Loa âm trần thông báo, hướng dẫn thoát nạn",
+   "mau": "PC-658R"
+  },
+  {
+   "ma": "BC_LOA_HOP",
+   "ten": "Loa hộp gắn tường thông báo, hướng dẫn thoát nạn",
+   "mau": "BS-678"
+  },
+  {
+   "ma": "BC_LOA_NEN",
+   "ten": "Loa nén thông báo, hướng dẫn thoát nạn",
+   "mau": "SC-610M"
+  }
+ ],
+ "thu_vien": [
+  {
+   "ma": "NQ618",
+   "hang": "Horing Lih",
+   "loai": "chuông 6 inch 24 VDC",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.horinglih.com/en/product/detail/10001945",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "NQ418",
+   "hang": "Horing Lih",
+   "loai": "chuông 4 inch 24 VDC",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.horinglih.com/en/product/detail/10001953",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "AH-0218",
+   "hang": "Horing Lih",
+   "loai": "chuông 6 inch 24 VDC",
+   "he": "COI",
+   "db": 93,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.horinglih.com/en/product/detail/10001960",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "NQ1318",
+   "hang": "Horing Lih",
+   "loai": "chuông 6 inch vỏ nhôm 24 VDC",
+   "he": "COI",
+   "db": 75,
+   "don_vi": "dB",
+   "r": 3,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.horinglih.com/en/product/detail/10006230",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Hãng ghi cả 90 dB ở 1 m và 75 dB ở 3 m; lấy số ở 3 m vì thấp hơn số suy từ 1 m."
+  },
+  {
+   "ma": "AH-03127-BS",
+   "hang": "Horing Lih",
+   "loai": "còi đèn 24 VDC, 32 âm",
+   "he": "COI",
+   "db": 101,
+   "don_vi": "dB(A)",
+   "r": 1,
+   "gan": "Tường",
+   "den": true,
+   "nguon": "https://www.horinglih.com/en/product/detail/10001876",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang hãng ghi tối đa 101 dB(A) ở 1 m. Bản datasheet cũ do đại lý đăng (emimikos.gr) và nhãn RS PRO ghi 114 dB ở 1 m. Lấy 101 theo trang hãng hiện hành. Là trị số TỐI ĐA; mức theo từng âm báo không nêu."
+  },
+  {
+   "ma": "AH-03127-S",
+   "hang": "Horing Lih",
+   "loai": "còi 24 VDC, 32 âm",
+   "he": "COI",
+   "db": 101,
+   "don_vi": "dB(A)",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.horinglih.com/en/product/detail/10001842",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang hãng ghi tối đa 101 dB(A) ở 1 m. Bản datasheet cũ do đại lý đăng (emimikos.gr) và nhãn RS PRO ghi 114 dB ở 1 m. Lấy 101 theo trang hãng hiện hành. Là trị số TỐI ĐA; mức theo từng âm báo không nêu."
+  },
+  {
+   "ma": "FBB-150I",
+   "hang": "Hochiki",
+   "loai": "chuông 6 inch trong nhà 24 VDC",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.hochikiasiapacific.com/fbb-150i",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Hãng ghi trên 90 dB, đo chính diện."
+  },
+  {
+   "ma": "FBB-150JW",
+   "hang": "Hochiki",
+   "loai": "chuông 6 inch ngoài trời 24 VDC",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://www.hochikiasiapacific.com/fbb-150jw",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Hãng ghi trên 90 dB, đo chính diện."
+  },
+  {
+   "ma": "CHQ-WSB2/RL",
+   "hang": "Hochiki",
+   "loai": "còi đèn địa chỉ gắn tường",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB(A)",
+   "r": 1,
+   "gan": "Tường",
+   "den": true,
+   "nguon": "https://www.hunters-wholesalers.co.uk/image/descriptions/CHQ-WSB2-WL.pdf",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Hãng ghi 90 đến 102; lấy đầu thấp. Datasheet của hãng do đại lý đăng, có liệt kê mã CHQ-WSB2/RL. Mức âm chỉnh được, sai số ±2 dB(A), ở 24 VDC trở lên. Còi 2 mA ở 90 dB(A), 8 mA ở 102 dB(A); đèn hoạt động thì cộng 7 mA."
+  },
+  {
+   "ma": "FBM023",
+   "hang": "Nohmi",
+   "loai": "chuông 24 VDC",
+   "he": "COI",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "gan": "Tường",
+   "den": false,
+   "nguon": "https://tpgfirealarm.com/wp-content/uploads/2024/10/FBM023Z-D.pdf",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Datasheet của hãng (F-8507) do bên khác đăng. Hãng ghi trên 90 dB; bảng dùng chung cho FBM023, FBM023-D, FBM023Z-D và FBW013-EA (chống mưa). Trang đại lý https://www.sieuthivienthong.com/chuong-bao-chay-24vdc-nohmi-fbm023-44516.html ghi cùng mức âm và dòng điện."
+  },
+  {
+   "ma": "EV-AV2",
+   "hang": "Nittan",
+   "loai": "còi đèn địa chỉ, 12 âm",
+   "he": "COI",
+   "db": 73,
+   "don_vi": "dB(A)",
+   "r": 1,
+   "gan": "Tường",
+   "den": true,
+   "nguon": "https://wmestore.co.uk/cdn/shop/files/EV-AV2-06_Datasheet.pdf",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Hãng ghi 73 đến 88; lấy đầu thấp. Datasheet của hãng do đại lý đăng. Đo ở góc 90 độ; tùy âm báo. Dòng 9,5 mA (đèn mức thấp) hoặc 14 mA (đèn mức cao)."
+  },
+  {
+   "ma": "I-9403 / I-9404",
+   "hang": "GST",
+   "loai": "còi đèn / còi địa chỉ",
+   "he": "COI",
+   "db": 85,
+   "don_vi": "dB",
+   "r": 3,
+   "gan": "Tường",
+   "den": true,
+   "nguon": "https://nhatnam.com.vn/images/vn/I-94036.pdf",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Datasheet của hãng do đại lý Việt Nam đăng. 85 dB là chế độ sơ tán, 75 dB là chế độ cảnh báo, đều đo ở 3 m (không phải 1 m). Dòng nguồn ngoài khi báo động: I-9403 65 mA, I-9404 35 mA."
+  },
+  {
+   "ma": "PC-658R",
+   "hang": "TOA",
+   "loai": "âm trần",
+   "he": "LOA",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    1,
+    3,
+    6
+   ],
+   "dai_tan": [
+    65,
+    18000
+   ],
+   "gan": "Trần",
+   "nguon": "https://www.toa.eu/products/pc-658r",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "PC-648R",
+   "hang": "TOA",
+   "loai": "âm trần",
+   "he": "LOA",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    1,
+    3,
+    6
+   ],
+   "dai_tan": [
+    100,
+    18000
+   ],
+   "gan": "Trần",
+   "nguon": "https://www.toa.eu/products/pc-648r",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "PC-1860",
+   "hang": "TOA",
+   "loai": "âm trần",
+   "he": "LOA",
+   "db": 94,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    0.8,
+    1.5,
+    3,
+    6
+   ],
+   "dai_tan": [
+    80,
+    20000
+   ],
+   "gan": "Trần",
+   "nguon": "https://www.toaelectronics.com/en-us/products/detail/pc1860",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang TOA Mỹ. Đo bằng nhiễu hồng 500 Hz đến 5 kHz. Bản PC-1860BS (EN 54-24) là mã khác. Dải tần lấy ở mức -20 dB so với đỉnh."
+  },
+  {
+   "ma": "BS-678",
+   "hang": "TOA",
+   "loai": "hộp gắn tường",
+   "he": "LOA",
+   "db": 94,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    0.8,
+    1.5,
+    3,
+    6
+   ],
+   "dai_tan": [
+    150,
+    20000
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.toa.eu/products/bs-678/",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Dải tần lấy ở mức -20 dB."
+  },
+  {
+   "ma": "BS-1030B",
+   "hang": "TOA",
+   "loai": "hộp gắn tường 2 đường tiếng",
+   "he": "LOA",
+   "db": 90,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    5,
+    10,
+    15,
+    20,
+    30
+   ],
+   "dai_tan": [
+    80,
+    20000
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.toa.eu/products/bs-1030b-eu/",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": ""
+  },
+  {
+   "ma": "SC-610M",
+   "hang": "TOA",
+   "loai": "nén",
+   "he": "LOA",
+   "db": 110,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    1,
+    3,
+    5,
+    10
+   ],
+   "dai_tan": [
+    315,
+    12500
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.toa.eu/products/sc-610m-eu",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang hãng liệt kê nấc chung cho cả dòng SC-610M/615M/630M; đã chọn nấc theo mã, nên đối chiếu tem loa."
+  },
+  {
+   "ma": "SC-615M",
+   "hang": "TOA",
+   "loai": "nén",
+   "he": "LOA",
+   "db": 112,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    3,
+    5,
+    10,
+    15
+   ],
+   "dai_tan": [
+    280,
+    12500
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.toa.eu/products/sc-615m-eu/",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang hãng liệt kê nấc chung cho cả dòng SC-610M/615M/630M; đã chọn nấc theo mã, nên đối chiếu tem loa."
+  },
+  {
+   "ma": "SC-630M",
+   "hang": "TOA",
+   "loai": "nén",
+   "he": "LOA",
+   "db": 113,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    2.5,
+    5,
+    7.5,
+    15,
+    30
+   ],
+   "dai_tan": [
+    250,
+    10000
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.toa.eu/products/sc-630m-eu/",
+   "cap_nguon": "hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Trang hãng liệt kê nấc chung cho cả dòng SC-610M/615M/630M; đã chọn nấc theo mã, nên đối chiếu tem loa."
+  },
+  {
+   "ma": "LHM 0606/10",
+   "hang": "Bosch",
+   "loai": "âm trần",
+   "he": "LOA",
+   "db": 84,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    1.5,
+    3,
+    6
+   ],
+   "dai_tan": [
+    80,
+    18000
+   ],
+   "gan": "Trần",
+   "nguon": "https://www.slideshare.net/slideshow/mkt-bosch-lhm060603datasheetissue-01/14993532",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Datasheet của Bosch đăng lại trên SlideShare; máy chủ tài liệu của Bosch không truy cập được. Đo ở 1 kHz, 1 m. Ở 6 W là 92 dB."
+  },
+  {
+   "ma": "LB1-UM06E-1",
+   "hang": "Bosch",
+   "loai": "hộp kim loại gắn tường",
+   "he": "LOA",
+   "db": 86,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    0.75,
+    1.5,
+    3,
+    6
+   ],
+   "dai_tan": [
+    160,
+    20000
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.slideshare.net/slideshow/data-sheet-enus1900219147/14380707",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Datasheet của Bosch đăng lại trên SlideShare; máy chủ tài liệu của Bosch không truy cập được. Đo ở 1 kHz, 1 m. Ở 6 W là 94 dB."
+  },
+  {
+   "ma": "LBC 3482/00",
+   "hang": "Bosch",
+   "loai": "nén tròn 25 W",
+   "he": "LOA",
+   "db": 107,
+   "don_vi": "dB",
+   "r": 1,
+   "nac": [
+    6.25,
+    12.5,
+    25
+   ],
+   "dai_tan": [
+    550,
+    5000
+   ],
+   "gan": "Tường",
+   "nguon": "https://www.slideshare.net/slideshow/data-sheet-enus1933714827/14598958",
+   "cap_nguon": "ban_sao_tai_lieu_hang",
+   "ngay_xem": "25/12/2026",
+   "ghi_chu": "Datasheet của Bosch đăng lại trên SlideShare; máy chủ tài liệu của Bosch không truy cập được. Đo ở 1 kHz, 1 m. Ở 25 W là 121 dB. Đã đối chiếu thêm bản PDF: https://img.musicworld.bg/pdf/i/8/7/6/25678/LBC348200_DataSheet_en.pdf"
+  }
+ ]
+}
