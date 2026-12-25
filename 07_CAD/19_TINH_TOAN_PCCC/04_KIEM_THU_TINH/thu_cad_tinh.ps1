@@ -1,4 +1,4 @@
-# Thu lenh CAD thuy luc + ac quy + hut khoi (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16; HK = phep tinh 13; TG = phep tinh 15.
+# Thu lenh CAD thuy luc + ac quy + hut khoi (PCCC_TT_*) trong accoreconsole - KE_HOACH_THUY_LUC muc 7.4, ca A-H; AQ = phep tinh 16; HK = phep tinh 13; TG = phep tinh 15; DN = phep tinh 19.
 # Buoc: bien_dich_thu.ps1 (DLL thu, %TEMP%) -> csc ThuCadTinh.cs -> cac lan chay accoreconsole (.scr ASCII sinh o C:\TKPCCC_THU) -> doc dong [TKPCCC_TT] + KQ.json.
 # Khong cham bundle, khong mo / dong AutoCAD dang chay. In "DAT <ca>" / "LOI <ca> (...)", cuoi "TAT CA DAT" hoac "CO n LOI" (exit 1).
 # Chay: powershell -ExecutionPolicy Bypass -File thu_cad_tinh.ps1 [-Chi aq,n]      (file nay chi dung chu ASCII)
@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,tg,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,tg,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,dn,hk,dr' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -76,7 +76,7 @@ $KT50 = [double](@($js.b2 | Where-Object { $_.loai -eq 'khi_nuoc' -and $_.dn -eq
 
 function Chay([string]$ten, [string[]]$dong, [string]$mongLoi = '') {
   $scr = @('INSUNITS', '4', 'NETLOAD', "`"$Dll\TKPCCC.Cad.dll`"", 'NETLOAD', "`"$Dll\ThuCadTinh.dll`"",
-    '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $(if ($ten -like 'hk*') { @('THU_TT_DUNG', 'GCEP') }) + $dong + @('_.QSAVE')
+    '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $(if ($ten -like 'hk*' -or $ten -eq 'dn') { @('THU_TT_DUNG', 'GCEP') }) + $dong + @('_.QSAVE')
   ($scr -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
   $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru `
     -RedirectStandardOutput "$T\$ten.out.txt"
@@ -373,6 +373,38 @@ if ($v.Count -eq 11 -and $k.Count -eq 11 -and $bg.Count -eq 10 -and $h.Count -eq
   Kiem ([regex]::Matches($chu, 'thay b.ng v. h.nh c. c.a khu v.c "V.ng 1"').Count -eq 1 -and [regex]::Matches($chu, 'thay b.ng v. h.nh c. c.a khu v.c').Count -eq 2) "TG thay bang cu thi bao" 'so cau bao sai'
   Kiem ($v[9] -match 'ten=V\Sng 1$' -and $v[10] -match 'a=12\.00 .* ten=Kho t\Sm$' -and [regex]::Matches($chu, 'kh.ng c. ch. t.n trong b.n v.: t.m ..t t.n "V.ng 1"').Count -eq 3 -and $chu -match 'gi. t.n b.n .. g. "Kho t.m"') "TG ten go tay khong bi 'Vung 1' thay, co nhac dat ten" "$($v[9]); $($v[10])"
 } else { Kiem $false "TG" "THONGGIO $($v.Count), KQ $($k.Count), BANG $($bg.Count), HTML $($h.Count), KIEMTG $($kb.Count), TONG $($tg.Count) (mong 11, 11, 10, 10, 16, 9)" }
+}
+# ===== Lan dn: phep tinh 19 (01_TRI_THUC_TINH/19_SUT_AP_DONG_CAT.md): so do mau ca\19_so_do_mau.txt dung thanh ban ve that; doc, do chieu dai, ve bang. So mong doi: bang mau (B2, THANG) =====
+if (Can 'dn') {
+$do = @('PCCC_TT_DIEN_L', 'ttbc', 'W', '-100,-10500', '30500,-4500', '')
+$d39 = Chay 'dn' (@('OSMODE', '0', 'THU_TT_DUNG', 'DN', 'THU_TT_DUNG', 'DNSO', 'PCCC_TT_DIEN_L', 'PCCC_TT_DIEN', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN_BANG', 'THU_TT_DUNG', 'DNTUYEN', '_.ZOOM', '_E') + $do +   # chua co lo: tu choi; thieu L: tu choi ve
+  @('THU_TT_DUNG', 'DNDOAN', 'PCCC_TT_DIEN_L', 'TTBC', 'L', '', 'Cong') + $do + @('Thay', 'PCCC_TT_DIEN_L', 'KHONG CO', 'THU_TT_DUNG', 'DNKHAC', 'THU_TT_DUNG', 'DNCHON', 'PCCC_TT_DIEN_L', 'L', '', 'PCCC_TT_DIEN_BANG', 'THU_TT_DUNG', 'DNTRA',
+  'THU_TT_DUNG', 'DNDU', '_.ZOOM', '_E', 'PCCC_TT_DIEN', 'W', '-100,-10500', '30500,-4500', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN', '',
+  'PCCC_TT_DIEN_BANG', '0,-30000', '', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN_BANG', '1000,-30000', '2,5', 'THU_TT_DUNG', 'KIEMDNB', 'PCCC_TT_DIEN', '') +
+  @('THU_TT_DUNG', 'DNDOAN', 'THU_TT_DUNG', 'DNCHON', 'PCCC_TT_DIEN_L', 'L', '', 'Thay', 'PCCC_TT_DIEN_L', 'TTBC', 'L', '', 'Thay') +                                    # do xong lo dang chon: go lai lenh phai hoi ten lo
+  @('THU_TT_DUNG', 'DNKHAC', 'PCCC_TT_DIEN', '', '', 'THU_TT_DUNG', 'KIEMDN', 'PCCC_TT_DIEN', '', 'Bo', 'THU_TT_DUNG', 'KIEMDN') +                                     # quet o ban ve khac: hoi truoc khi bo so go tay
+  @('THU_TT_DUNG', 'DN2', '_.MLINE', '0,-40000', '5000,-40000', '', 'PCCC_TT_DIEN', '', 'THU_TT_DUNG', 'KIEMDN')) 'b.n v. kh.c'
+$q = Dong $d39 'DIEN'; $j = @(((Dong $d39 'DIEN_KQ' | ForEach-Object { $_.Substring('[TKPCCC_TT] DIEN_KQ '.Length) }) -join '') -split '(?=\{"lo":)' | Where-Object { $_ }); $l = Dong $d39 'DIEN_L'; $bg = Dong $d39 'DIEN_BANG'; $kd = DongThu $d39 'KIEMDN'; $kb = DongThu $d39 'KIEMDNB'; $lo = DongThu $d39 'DNLO'; $h = Dong $d39 'HTML'
+if ($q.Count -eq 5 -and $j.Count -eq 5 -and $l.Count -eq 6 -and $bg.Count -eq 2 -and $kd.Count -eq 5 -and $kb.Count -eq 2) {
+  Kiem ($q[0] -match 'lo=10 kva=2500 thieu=\d+ loi=0 ') "DN quet: 10 lo, may bien ap 2500 kVA" $q[0]
+  Kiem ($kd[0] -match 'lo=10 mong=10 khop=10 sba=2500 ') "DN ten, kW, thiet bi, cap cua 10 lo dung nhu file mau (TCVN3, MText doi font, thuoc tinh, block long xoay va phong to, bo chu khong hien)" "$($kd[0]) $((DongThu $d39 'DNTHIEU') -join '; ') $($lo -join '; ')"
+  Kiem (@($lo | Where-Object { $_ -match '\|TTBC\|T. TRUNG T.M B.O CH.Y\|0,093\|MCB\|2\|10\|16\|CU/CXV-FR\|2C\|2,5\|2,5\|2,5\|' }).Count -eq 5) "DN lo TTBC: ten 2 dong trong mot MText, 0,093 kW, MCB 2P 10A 16kA, 2C 2,5 + E 2,5" ($lo -join '; ')
+  Kiem (($l | ForEach-Object { $_ -replace '^.*lo=' }) -join ';' -eq 'TTBC m=50;TTBC m=70;TTBC m=50;EX m=20;EX m=20;TTBC m=20') "DN do chieu dai: 30 + 20 = 50, cong 20 = 70, thay = 50; phien cua ban ve khac van do duoc; do xong lo dang chon thi lan sau hoi ten" ($l -join '; ')
+  $o39 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\dn.out.txt"))
+  Kiem ($o39 -match 'Ch.a c. l. .i.n n.o' -and $o39 -match 'C.n thi.u s. li.u: ' -and $o39 -match 'Kh.ng c. l. "KHONG CO"' -and $o39 -match '50 m . 70 m') "DN chua co lo, thieu so lieu, sai ten lo: noi ro, khong lam gi" ''
+  Kiem ($kd[1] -match 'lo=10 ' -and $o39 -match 'Kh.ng ..c ra l. .i.n n.o, s. li.u gi. nguy.n') "DN vung chon khong co so do: giu so lieu cu" $kd[1]
+  $a = Kq $j[1]; $x = @{}; foreach ($i in $a.lo) { $x[$i.den] = $i }
+  Kiem ($q[1] -match 'thieu=0 loi=0 ' -and @($a.lo).Count -eq 10) "DN quet lai: chieu dai da nhap con nguyen" $q[1]
+  Kiem ((Gan $x['TD-UT'].p 0.507 1e-9) -and (Gan $x['TD-UT'].idm 2.88 0.005) -and (Gan $x['TD-UT'].du_v 5.51 0.002) -and (Gan $x['TTBC'].cong_don 2.69 0.002) -and (Gan $x['EX'].cong_don 3.32 0.002) -and (Gan $x['TTBC'].icp_k 21 0.02)) "DN so tinh = bang mau" $j[1]
+  Kiem ($h.Count -eq 2 -and (Test-Path ($h[0] -replace '^\[TKPCCC_TT\] HTML '))) "DN thuyet minh HTML: chi ghi khi du so lieu" ($h -join '; ')
+  Kiem ($bg[0] -match 'bang=1 xoa=0 lo=10 cot=41$' -and $bg[1] -match 'bang=1 xoa=1 lo=10 cot=41$') "DN ve lai: thay bang cu" ($bg -join '; ')
+  Kiem ($kb[0] -match 'lop=PCCC_TT_BANG hang=16 cot=41 x=0 tren=-30000 cao=250 ' -and $kb[1] -match 'hang=16 cot=41 x=1000 tren=-30000 cao=2.5 ') "DN bang dat dung cho: 1 dong ten, 4 dong tieu de, 10 lo, 1 dong ghi chu" ($kb -join '; ')
+  Kiem ($kb[0] -match ' xuong=0 ghi_chu=True sai=0\s*$' -and [int](Truong $kb[0] 'may') -gt 50 -and [int](Truong $kb[0] 'vang') -gt 0) "DN o gop, chu tung o dung nhu XuatDien.Bang; o may chon, o canh bao khac nen; chu khong tran o" $kb[0]
+  $lt = @($lo | Where-Object { $_ -match '\|TTBC\|' })
+  Kiem ($o39 -match 'Gi. nguy.n b.ng l. c.' -and $lt[2] -match '\|L=20\s*$' -and $kd[2] -match 'ban_ve=khac\.dwg' -and $lt[3] -match '\|L=\s*$' -and $kd[3] -match 'ban_ve=dn\.dwg') "DN quet o ban ve khac: hoi truoc, Enter = giu so go tay, Bo = lay ban ve moi" "$($lt[2]) / $($lt[3]) / $($kd[2]) / $($kd[3])"
+  Kiem ($kd[4] -match 'lo=10 mong=10 khop=10 ' -and $o39 -match '1 ..i t..ng MLINE') "DN polyline kieu cu, co cap ghi bang MLEADER: doc du nhu LINE, TEXT; MLINE thi bao" "$($kd[4]) $((DongThu $d39 'DNTHIEU') -join '; ')"
+  Kiem ($q[2] -match 'lo=10 kva=2500 thieu=0 ') "DN quet lai khi da co bang: khong doc chu trong bang" $q[2]
+} else { Kiem $false "DN" "DIEN $($q.Count), KQ $($j.Count), L $($l.Count), BANG $($bg.Count), KIEMDN $($kd.Count), KIEMDNB $($kb.Count) (mong 5, 5, 6, 2, 5, 2)" }
 }
 # ===== Lan 11: ND nhan dang ban ve kieu nguoi dung (block vo nghia lech tam, lat, xoay; ong chinh layer 0; bang chu thich trong block); 'Nhan la' = bo roi quet lai =====
 if (Can 'nd') {

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using TKPCCC.TinhToan.HutKhoi;
 
 namespace TKPCCC.TinhToan.TangAp
@@ -253,6 +254,9 @@ namespace TKPCCC.TinhToan.TangAp
             {
                 KqTa k = TinhTa.Tinh(h, nha);
                 p.He.Add(k);
+                if (h.Loai != LoaiHe.BuKhi)
+                    foreach (string l in LuuYCon())
+                        if (l.EndsWith("Tầng này chưa tính.", StringComparison.Ordinal)) k.So.ThemKiem("Số tầng", "mọi mặt bằng trong vùng quét đọc được phòng", l, false, true, "QCVN 06:2022/BXD, D.11").GhiChu = "Buồng của hệ đi qua tầng này thì lưu lượng đang thiếu: vẽ polyline kín quanh buồng rồi quét lại, hoặc thêm tầng đó vào cột Tầng của bảng cửa.";
                 foreach (string l in k.Loi) p.Loi.Add(h.Ten() + ": " + l);
             }
             for (int i = 0; i < He.Count; i++)
@@ -262,6 +266,10 @@ namespace TKPCCC.TinhToan.TangAp
             p.So = Gop(p.He);
             return p;
         }
+
+        /// Câu của lần quét nói có buồng thang, giếng thang, khoang đệm máy chưa xét: các hệ đã tính vẫn đúng, nhưng thuyết minh chung không được ĐẠT.
+        public const string KT_SOT = "Buồng máy chưa xét";
+        static readonly Regex BUONG_SOT = new Regex(@"chưa tính thang đó|nên chưa tính: giếng thang|chưa chắc là buồng thang|máy chưa tính: (?:(?!\. Cần).)*(?:thang|đệm)", RegexOptions.IgnoreCase);
 
         static SoTinh Gop(List<KqTa> ds)
         {
@@ -287,6 +295,8 @@ namespace TKPCCC.TinhToan.TangAp
                 foreach (string g in k.So.GhiChu) s.GhiChu.Add(ten + ": " + g);
                 s.Bang.AddRange(k.So.Bang);
             }
+            List<string> sot = LuuYCon().FindAll(delegate(string l) { return BUONG_SOT.IsMatch(l); });
+            if (sot.Count > 0) s.ThemKiem(KT_SOT, "buồng thang, giếng thang máy, khoang đệm nào cũng được xét", sot.Count + " điều phải soát", false, true, "").GhiChu = string.Join(" ", sot.ToArray());
             if (ds.Exists(delegate(KqTa k) { return k.He.Loai == LoaiHe.BuKhi; })) s.GhiChu.Add("Hệ bù khí chỉ được dùng cùng hệ hút xả khói tương ứng (D.1.6).");
             s.GhiChu.Add("Công thức rò khe, khe hở cửa, rò ống, lực mở cửa lấy theo EN 12101-6:2005, chỉ để tham khảo; QCVN 06 phụ lục D chỉ cho mức áp dư, vận tốc và trường hợp tính.");
             s.GhiChu.Add("Dòng tô vàng ở bảng cột áp là số tạm tính: thay bằng số của tuyến ống thật và catalogue.");

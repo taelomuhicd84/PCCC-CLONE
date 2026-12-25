@@ -35,7 +35,7 @@ namespace TKPCCC
 
         // Phân hệ "Tính PCCC" = dự án con 19_TINH_TOAN_PCCC (người dùng chốt 18/12, KE_HOACH_THUY_LUC 9.3 #13: 20_Tinh_PCCC bỏ khỏi build).
         public static readonly string[][] TINH_PCCC = {
-            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, khói, tăng áp, thông gió, đèn, âm thanh, ắc quy; nút ? căn cứ", "PCCC_TINHTOAN\n" },
+            new[] { "1", "TT", "Cửa sổ tính toán PCCC", "Thủy lực, khói, tăng áp, thông gió, đèn, âm thanh, ắc quy, điện; nút ? căn cứ", "PCCC_TINHTOAN\n" },
             new[] { "1", "TL", "Quét thủy lực", "Hỏi lại bảng tầng; xong cửa sổ tự mở, bấm Tính", "PCCC_TT_THUYLUC\n" },
             new[] { "1", "SD", "Sơ đồ không gian", "Bấm Tính trước; vẽ trục đo 2D + 4 bảng hồ sơ lên bản vẽ", "PCCC_TT_SODOKG\n" },
             new[] { "1", "SD", "Sơ đồ chữa cháy (một lần)", "Quét, đặt mái kèo / giật cấp, tính, vẽ sơ đồ không gian + sơ đồ bơm", "PCCC_TT_SDNL\n" },
@@ -49,6 +49,7 @@ namespace TKPCCC
             new[] { "1", "DR", "Độ rọi exit – đèn sự cố", "Quét mặt bằng: bản đồ độ rọi, biển exit, đề xuất thêm đèn", "PCCC_TT_DOROI\n" },
             new[] { "1", "AT", "Âm thanh chuông, còi, loa", "Quét mặt bằng: bản đồ mức âm từng phòng, đề xuất thêm loa", "PCCC_TT_AMTHANH\n" },
             new[] { "1", "AQ", "Ắc quy báo cháy", "Quét thiết bị của một tủ: dung lượng, dòng nạp, thuyết minh", "PCCC_TT_ACQUY\n" },
+            new[] { "1", "DN", "Sụt áp, đóng cắt điện", "Quét sơ đồ một sợi: aptomat, cáp, sụt áp từng lộ; đo dài, vẽ bảng", "PCCC_TT_DIEN\n" },
             new[] { "2", "TANG", "Thêm tầng", "Khung + gốc, vào bảng tầng của cửa sổ", "PCCC_TT_TANG\n" },
             new[] { "2", "GAN", "Gán dữ liệu thủy lực", "Cao độ, DN, K, ống đứng, bỏ đoạn", "PCCC_TT_GAN\n" },
             new[] { "2", "K", "Ghi K vào bản vẽ", "Ghi K đã sửa ở thẻ Đầu phun (K)", "PCCC_TT_GHIK\n" },

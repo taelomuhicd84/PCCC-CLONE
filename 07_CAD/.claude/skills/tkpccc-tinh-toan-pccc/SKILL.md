@@ -1,6 +1,6 @@
 ---
 name: tkpccc-tinh-toan-pccc
-description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D, phép tính 16 ắc quy báo cháy (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán" / "làm tiếp tính toán thủy lực", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
+description: Dự án con plugin AutoCAD TÍNH TOÁN PCCC (07_CAD/19_TINH_TOAN_PCCC) — khung chung 05_NEN_TANG_TINH, phép tính 10 thủy lực TCVN 7336 + sơ đồ không gian 3D, phép tính 16 ắc quy báo cháy, phép tính 19 sụt áp và thiết bị đóng cắt điện (lệnh PCCC_TINHTOAN, PCCC_TT_*), runbook test tổng, merge nhánh worktree tinh-toan-pccc vào main, thêm phép tính mới 06–18. Dùng khi người dùng gõ "chạy tiếp tính toán" / "tiếp tính toán" / "làm tiếp tính toán thủy lực", khi sửa file trong 19_TINH_TOAN_PCCC, khi thêm phép tính (tải trọng cháy, hút khói, tăng áp, độ rọi, âm thanh...), khi chạy test tính toán hoặc merge nhánh tinh-toan-pccc.
 ---
 
 # Tính toán PCCC
@@ -80,6 +80,7 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - Ca vàng `Thu10_LoiTs` lấy từ lõi TS: `node_modules/.bin/tsx`, import đường dẫn tuyệt đối `04_BACKEND/shared/src/thuy_luc.ts`; số mét = số TS × 100/101,972 (plugin 1 MPa = 100 m).
 - PowerShell không phân biệt hoa thường tên biến (`$nhom = @()` xoá luôn `$NHOM`); script gom ca phải canh "đủ N lần chạy". Python `subprocess` + accoreconsole: cháu giữ ống dẫn thì treo ⇒ ghi ra file, `taskkill /T /F`.
 - Ảnh trang giao diện: đặt `THU_ANH=<thư mục>` rồi chạy `thu_trang.ps1` (chụp ở 1280×800 và cỡ nhỏ nhất).
+- Gộp nhánh xong: kiểm cú pháp mọi `.ps1` vừa trộn (`Parser::ParseFile`) và đếm số ca đạt; script hỏng cú pháp vẫn có thể trả mã 0.
 - Log PowerShell `*>` là UTF-16: `iconv -f utf-16 -t utf-8`. `git … failed to delete .git/worktrees/wt*: Permission denied` vô hại.
 - Commit phần mình trong file chung đang có phần dở của phiên khác: dựng blob (`git show HEAD:<f>` + hunk của mình), `git hash-object -w --path=<f>`, `git update-index --cacheinfo`.
 

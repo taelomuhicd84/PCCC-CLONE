@@ -183,8 +183,8 @@ namespace TKPCCC
             new[] { "PCCC_THOATNAN", "Hatch gạch chéo ĐƯỜNG THOÁT NẠN", "Chọn polyline kín các lối thoát nạn (layer PCCC_THOAT_NAN)" },
             new[] { "PCCC_THUYETMINH", "Chèn thuyết minh theo các hệ có trên bản vẽ (văn mẫu)", "Bấm góc trên trái, cao chữ; mỗi hệ một cột, đọc lại số liệu" },
             new[] { "PCCC_VUNGBV", "Vẽ vùng bảo vệ bán kính R quanh thiết bị", "Nhập mã, bán kính R; báo thiết bị đứng lẻ" },
-            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 6 lệnh hút khói + 2 lệnh ắc quy + 2 lệnh thông gió tự nhiên.
-            new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, hút khói, thông gió tự nhiên, ắc quy báo cháy, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
+            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 6 lệnh hút khói + 2 lệnh ắc quy + 2 lệnh thông gió tự nhiên + 3 lệnh điện.
+            new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, hút khói, thông gió tự nhiên, ắc quy báo cháy, sụt áp điện, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
             new[] { "PCCC_TT_THUYLUC", "Quét mạng ống sprinkler / họng nước để tính thủy lực TCVN 7336", "Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn cấp, vùng tính (hỏi lại cả bảng tầng đã nhập ở cửa sổ); quét xong cửa sổ PCCC_TINHTOAN tự mở, bấm Tính" },
             new[] { "PCCC_TT_TANG", "Thêm một tầng (khung + điểm gốc) vào bảng tầng của cửa sổ tính toán", "Bấm 2 góc khung (Enter = cả bản vẽ), rồi điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng" },
             new[] { "PCCC_TT_GAN", "Gán dữ liệu thủy lực cho ống, đầu phun còn thiếu (cao độ, DN, K, ống đứng, bỏ đoạn)", "Chọn đối tượng, chọn Caodo/Dn/K/Ongdung/Bo/Xoa, nhập giá trị; K chỉ ghi cho đầu phun, bỏ qua tủ họng, ống đứng, thiết bị khác" },
@@ -212,6 +212,9 @@ namespace TKPCCC
             new[] { "PCCC_TT_DOROI_VE", "Vẽ bản đồ độ rọi, đèn đề xuất và bảng kết quả lên bản vẽ", "Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng); vẽ lại thì thay bản cũ" },
             new[] { "PCCC_TT_AMTHANH", "Tính mức âm của chuông, còi, loa báo cháy trong từng phòng, đề xuất chỗ thêm thiết bị", "Gán mã chuông, còi, loa bằng PCCC_GAN trước. Bấm hai góc quanh các mặt bằng (Enter = cửa sổ lần trước); cửa sổ PCCC_TINHTOAN tự mở" },
             new[] { "PCCC_TT_AMTHANH_VE", "Vẽ bản đồ mức âm, thiết bị đề xuất và bảng kết quả lên bản vẽ", "Bấm góc trên trái chỗ đặt bảng; vẽ lại thì thay bản cũ" },
+            new[] { "PCCC_TT_DIEN", "Tính sụt áp, chọn aptomat và cáp cho điện PCCC (QCVN 12:2014/BXD): đọc sơ đồ một sợi ra bảng lộ", "Quét vùng sơ đồ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, ô trống thì máy chọn" },
+            new[] { "PCCC_TT_DIEN_L", "Đo chiều dài cáp của một lộ điện trên mặt bằng", "Mở bản vẽ mặt bằng, chọn lộ rồi bấm Đo chiều dài trong cửa sổ (hoặc gõ lệnh rồi gõ tên lộ), chọn line, polyline, arc, spline" },
+            new[] { "PCCC_TT_DIEN_BANG", "Vẽ bảng tính cáp, sụt áp, thiết bị bảo vệ lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại thì thay bảng cũ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };
 
         /// TKPCCC.UI.dll gán khi nạp trong AutoCAD có giao diện: PCCC_HELP mở bảng lệnh thay cho in chữ.

@@ -361,3 +361,50 @@ Chưa có phòng để kiểm; loại thiết bị thiếu mức âm, khoảng c
 | Làm tròn | mức nhỏ nhất xuống, mức lớn nhất lên, 0,1 dBA; số in ra là số đem so | — | — | `TinhAmThanh.Xuong`, `Len` | — |
 | Cao lắp mặc định của tổ hợp nút ấn, chuông, đèn | 1,4 m từ mặt sàn | TCVN 7568-14:2025 5.10.4 | B:511 | `PhienAmThanh` | `nut_an_cao` |
 | Đề xuất thêm thiết bị | nâng nấc loa, rồi thêm ở chỗ kéo được nhiều điểm thiếu nhất | không phải điều khoản: cách của plugin | — | `DeXuatAmThanh.DeXuat` | — |
+
+## 19 — Sụt áp và thiết bị đóng cắt điện (`19_SUT_AP_DONG_CAT/`, tri thức `01_TRI_THUC_TINH/19_SUT_AP_DONG_CAT.md`, dữ liệu `03_DU_LIEU_TINH/dien_ha_ap.json`)
+Viết tắt file: **Q** = `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-dien-dich-vu-an-toan.md`. Phép kiểm ở `19_SUT_AP_DONG_CAT/cad/PhienDien.cs` (hằng tên ghi ở cột Mã kiểm), công thức ở `cad/TinhDien.cs`, tra bảng ở `cad/BangDien.cs`. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Trị số lấy từ tài liệu nước ngoài (ABB, Schneider, BEAMA, Siemens, IS) chỉ là THAM KHẢO, tên tài liệu và trang ở mục 9 file tri thức; giao diện, thuyết minh không gọi đó là quy chuẩn Việt Nam.
+
+### 19.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON |
+|---|---|---|---|---|---|---|
+| KT_DU_SO | Đủ số liệu | mọi lộ đủ số để tính | CẢNH BÁO; chưa cho vẽ bảng, ghi thuyết minh | — | — | — |
+| KT_DONG | Dòng điện và thiết bị bảo vệ | Idm ≤ AT; nên Itt ≤ AT | Idm > AT ⇒ KHÔNG ĐẠT; Itt > AT ≥ Idm ⇒ CẢNH BÁO | QCVN 12:2014 2.6.3.1 (3) | Q:160 | — |
+| KT_NHU_CAU | Hệ số nhu cầu của bơm | động cơ có tên BƠM, lộ cấp tủ có bơm ở bất kỳ cấp nào phía sau: Kc = 100 % | CẢNH BÁO, vẫn tính theo số gõ | TCVN 9206:2012 5.10 | chưa chép vào repo; câu trích ở mục 9 file tri thức | — |
+| KT_KHUNG | Cỡ khung thiết bị | AT ≤ AF | KHÔNG ĐẠT | định nghĩa cỡ khung | — | — |
+| KT_CAP | Dòng cho phép của cáp | AT ≤ Icp·K (kéo theo I2 ≤ 1,45·Iz) | KHÔNG ĐẠT; tên cáp không cho biết cách điện, hoặc cáp 1C gõ Số cáp từ 3 ⇒ CẢNH BÁO "chưa chắc dòng cho phép" | QCVN 12:2014 2.6.3.1 (3), (4) | Q:160, 162 | — |
+| KT_XEP | Cách xếp cáp và cách lắp | THANG, MANG với E, F; TUONG với C; BO, RIENG với mọi cách; số cáp song song ≤ số mạch đã gõ (cách D: chỉ xét điều này, khi DN_K4 trống); cáp 2C, 3C, 4C không đi với B1, F | CẢNH BÁO | tham khảo ABB Vol. 2 Table 5 tr. 34, Table 11 tr. 45 | — | — |
+| KT_SUT_AP | Sụt áp cộng dồn | ≤ DN_DU_MAX (5 %) | KHÔNG ĐẠT; gõ DN_DU_MAX quá 5 %: lộ trên 5 % mà chưa quá số gõ ⇒ CẢNH BÁO, căn cứ ghi "ngưỡng gõ tay" | QCVN 12:2014 2.1.7 | Q:222 | `du_max` |
+| KT_PHIA_TREN | Đủ đường cấp điện từ nguồn | có lộ cấp điện tới tủ đầu; lộ quét về mà ô Từ trống coi là chưa nối nguồn | CẢNH BÁO "cộng dồn chưa kể đoạn phía trên" | QCVN 12:2014 2.1.7 | Q:222 | — |
+| KT_CAT | Khả năng cắt ngắn mạch | Icu ≥ Ik tại chỗ đặt | KHÔNG ĐẠT; chưa có DN_SBA, chưa nối tới nguồn, hoặc gõ MCB ở chỗ cần trên 25 kA ⇒ CẢNH BÁO | QCVN 12:2014 2.3.4.2; 2.6.5.4 a | Q:44, 270, 272 | `icn_mcb` |
+| KT_VI_TRI | Chỗ đặt thiết bị bảo vệ | ở đầu đường dây (VT khác CUOI) | CẢNH BÁO | QCVN 12:2014 2.6.3.2 a; 2.6.5.2 a | Q:176, 262 | — |
+| KT_CUOI_DAY | Cắt tức thời khi ngắn mạch cuối dây | IkMin ≥ ngưỡng cắt tức thời | CẢNH BÁO "tăng tiết diện hoặc chọn đặc tính B"; chạm vỏ: phải có RCD | QCVN 12:2014 2.6.5.4 b; 2.4.2.2; công thức tham khảo ABB Vol. 2 tr. 73 | Q:276, 252 | `tu_b_tren`, `tu_c_tren`, `tu_d_tren`, `tu_mccb`, `tu_mccb_nho`, `dung_sai_tu` |
+| KT_CHON_LOC | Chọn lọc giữa hai cấp | AT lộ cấp > AT lộ con | CẢNH BÁO | QCVN 12:2014 2.3.8.5 | Q:104 | — |
+| KT_TIET_DIEN | Tiết diện dây pha nhỏ nhất | đèn 1,5; tủ điều khiển, động cơ 2,5; tủ phân phối 4 mm² (dưới 6: nhắc không được đi trục đứng) | KHÔNG ĐẠT | QCVN 12:2014 2.1.5.1 | Q:190, 192, 196, 198 | `s_den`, `s_dong_luc`, `s_tu`, `s_truc_dung` |
+| KT_TRUNG_TINH | Tiết diện dây trung tính | 1 pha, 3 pha tới 16 mm²: N ≥ S; trên 16: N ≥ S/2 và ≥ 16 mm² | KHÔNG ĐẠT; đủ mức nhỏ nhất mà N < S ⇒ CẢNH BÁO, nêu ba điều kiện của điểm c; nhiều cáp 1C, 3C mà gõ N ⇒ CẢNH BÁO "tính cho mỗi cáp" | QCVN 12:2014 2.1.5.2 a, c | Q:204, 206, 214, 216, 218 | `n_bang_pha`, `n_ty_le`, `n_min` |
+| KT_PE | Tiết diện dây PE | S ≤ 16: S; tới 35: 16; trên 35: S/2 | KHÔNG ĐẠT; đủ Bảng 2 mà dưới 2,5 mm² (cách C, E, F: dưới 4 mm²) ⇒ CẢNH BÁO "chỉ được khi chung vỏ cáp, chung ống"; PE = 0 ⇒ CẢNH BÁO "bản vẽ không ghi dây PE"; nhiều cáp mà gõ PE ⇒ CẢNH BÁO "tính cho mỗi cáp" | QCVN 12:2014 2.2.5.1 e, Bảng 2; 2.2.5.3 | Q:238, 244, 245, 246, 282, 284, 286 | `pe_bang_pha`, `pe_giua`, `pe_toi`, `pe_ty_le`, `pe_roi`, `pe_roi_ho` |
+| KT_CAP_CHAY | Cáp chống cháy | tên cáp có FR, FRT, FIRE, MICA, "chống cháy" | CẢNH BÁO | TCVN 9207:2012 5.3 — CHƯA CÓ NGUYÊN VĂN trong repo | tóm tắt ở `00_QUAN_LY_DU_AN/khao_sat/C4_dien_bao_chay.md` mục 19.1 | — |
+| KT_TONG_P | Công suất lộ tổng | P lộ tổng ≥ số lớn hơn giữa Σ Ptt/η tải thường và Ptt/η của động cơ dự phòng lớn nhất | CẢNH BÁO | — (số liệu phải khớp) | — | — |
+| KT_KHOI_DONG | Khởi động động cơ | ΔU khởi động ≤ DN_DU_KD (15 %); ngưỡng cắt từ dưới ≥ IST·Idm | ΔU ⇒ KHÔNG ĐẠT; ngưỡng ⇒ CẢNH BÁO; động cơ thiếu IST ⇒ CẢNH BÁO "chưa kiểm lúc khởi động" | TCVN 9206:2012 4.5 | chưa chép vào repo; câu trích ở mục 9 file tri thức | `du_kd`, `tu_b_duoi`, `tu_c_duoi`, `tu_d_duoi` |
+
+Lưu ý in kèm thuyết minh, không phải phép kiểm: động cơ, quá tải không tự cắt (2.3.8.3, Q:100); từ 3 cáp song song (2.6.5.3 b, Q:302); từ 4 cáp (2.1.4.5, Q:280); chưa kiểm năng lượng nhiệt cho qua (2.6.5.4 b, c, Q:276, 306); động cơ dự phòng không cộng vào tủ (TCVN 9206:2012 5.9).
+Câu in cả dưới bảng trên bản vẽ (`KqDien.GhiChuBang`): tủ lấy theo động cơ dự phòng lớn nhất; tủ một tải 1 pha; tải 1 pha coi như chia đều ba pha; cáp 3C tính 1 pha; DN_CACH_DIEN khác tên cáp mặc định; lộ không có trong vùng vừa quét.
+
+### 19.2 Lỗi chặn (`KqDien.Loi`, `KqDien.Thieu`: không vẽ bảng, không ghi thuyết minh)
+`Loi` (không ra số): ô không phải MỘT số, ngoài miền hoặc ngoài danh sách chọn; tham số bắt buộc để trống; DEN trống, trùng tên; TU = DEN; vòng kín; cáp nhôm (ô CAP hoặc DN_CAP); lộ 3 pha có Pole dưới 3 hoặc cáp 2C; lộ 3 pha nhận điện từ lộ 1 pha.
+`Thieu` (vẫn tính phần còn lại để xem): thiếu L; thiếu P mà không có lộ con; không có cỡ thiết bị, cỡ khung, cỡ dây nào đủ; cỡ dây không có trong bảng; bó quá 20 mạch; cáp chôn quá 6 mạch mà DN_K4 trống; nhiệt độ không khí, nhiệt độ đất ngoài bảng.
+
+### 19.3 Phép tính ↔ căn cứ
+| Phép tính | Công thức | Căn cứ | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Công suất, cosφ của tủ (ô trống) | Pi = Ptt/η; P = Σ Pi; cosφ = Σ Pi/√((Σ Pi)² + (Σ Pi·tanφi)²); bỏ động cơ dự phòng, trừ khi động cơ dự phòng lớn nhất > Σ tải thường: lấy riêng nó | công thức mạch điện; động cơ dự phòng: TCVN 9206:2012 5.9 | — | `PhienDien.ChonCong`, `PhienDien.TongCon`, `PhienDien.CosGop` | — |
+| Dòng định mức, tính toán | Idm = Ptt·1000/(U·cosφ·η), 3 pha chia √3; Itt = 1,2·Idm; tủ 3 pha chỉ cấp một tải 1 pha: theo 1 pha, cả ΔU | công thức mạch điện; 1,2 là quy ước; động cơ chữa cháy kc = 1 (TCVN 9206:2012 5.10) | — | `TinhDien.Idm` | — |
+| Dòng cho phép của cáp | Icp·n·K1·K2·K3·K4·K5·K6; cách D dùng K1–K4 (K1 tra theo nhiệt độ đất, K4 theo số mạch, chôn sát nhau), cách khác dùng K5, K6 | tham khảo ABB Vol. 2, Table 8, 15, 4, 5, 10, 11 | — | `BangDien.Icp`, `KNhom`, `KNhomDat`, `KNhiet`, `KNhietDat` | `icp.*`, `nhom.*`, `nhom_dat.*`, `nhiet.*`, `nhiet_dat.*` |
+| Cỡ khung máy chọn | cỡ đầu ≥ AT; MCCB ≥ 100 A | quy ước | — | `PhienDien.ChonAf` | `day.af`, `af_mccb` |
+| Dây trung tính, dây PE máy chọn | N = S (động cơ 3 pha: 0); PE = max(Bảng 2; 2,5 mm² với B1, B2, D; 4 mm² với C, E, F), lấy cỡ chuẩn kế trên | QCVN 12:2014 2.1.5.2; 2.2.5.1 e, Bảng 2; 2.2.5.3 a, b | Q:200, 238, 284, 286 | `BangDien.NMin`, `BangDien.PeMin`, `PhienDien.PeRoi` | như KT_TRUNG_TINH, KT_PE |
+| Điện trở dây nóng | r = r20·[1 + 0,004·(θ − 20)], θ 90 °C (XLPE), 70 °C (PVC) | tham khảo IEC 60228, Cahier 158 tr. 25 | — | `TinhDien.RNong` | `day.r20`, `alpha` |
+| Sụt áp | ΔU = (2 hoặc √3)·Idm·L/1000·(r·cosφ + x·sinφ); cộng dồn từ tủ nguồn | giới hạn: QCVN 12:2014 2.1.7 | Q:222 | `TinhDien.SutAp` | `x_nho`, `x_lon`, `x_moc` |
+| Ngắn mạch lớn nhất | U20 = 1,05·U; Xba = uk/100·U20²/(S·1000); Ik = U20/(√3·Z) hoặc (U20/√3)/Z(pha + trung tính) | yêu cầu tính: QCVN 12:2014 2.6.5.1; hệ số tham khảo IS 2026-5, Cahier 158 tr. 12, IS 13234 | Q:258 | `TinhDien.XBienAp`, `TinhDien.IkMax` | `he_so_u20`, `day.uk` |
+| Ngắn mạch nhỏ nhất | 0,8·U/(1,5·0,018·Σ(L/S + L/N)); 3 pha không trung tính: 2·Σ(L/S); n cáp song song: đoạn của lộ chia kpar = 4(n − 1)/n, đoạn phía trên chia n; đã biết máy biến áp thì lấy không quá Ik lớn nhất ở cuối lộ, lộ không có trung tính không quá √3/2 lần số đó (chập hai pha), vì công thức bỏ trở kháng máy biến áp | tham khảo ABB Vol. 2 tr. 73; mức chặn: công thức mạch điện | — | `TinhDien.IkMin`, `TinhDien.KPar` | `ikmin_u`, `ikmin_r`, `rho`, `day.ksec` |
+| Ngưỡng cắt tức thời | MCB B 5, C 10, D 20·AT; MCCB 1,2·max(10·AT; 500 A); ACB 1,2·10·AT | tham khảo BEAMA 3.3.1; ABB Vol. 1 mục 3.2, tr. 52 | — | `TinhDien.NguongTu` | như KT_CUOI_DAY |

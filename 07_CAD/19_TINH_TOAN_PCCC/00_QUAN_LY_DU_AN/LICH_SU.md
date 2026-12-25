@@ -445,3 +445,11 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
   (2) lăn chuột khi ô chọn đang mở thì "Có người thoát nạn" thành "Không". Thêm dòng 23 cho lỗi (1), 22 dòng đầu giữ như Excel.
 - Bài học: 200 ca đối chứng và 4.000 ca của người soát đều khớp mà vẫn sót lỗi (1), vì bản Python viết theo cùng công thức. Đối chứng chỉ bắt lỗi gõ; hai số đem so với nhau thì phải tự hỏi có cùng một giả thiết không.
 - Kiểm: `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; npm 68 đạt; pytest 5 hỏng cũ; kiểm liên kết ở cây chính 3 lỗi cũ (trong worktree thêm 4 vì thư mục `goc/` không commit). AutoCAD thật trên bản chép: bấm trong sảnh ra 93,16 m², trang 15 tự mở, vẽ bảng và hình, nút ?, lăn chuột không đổi ô chọn: đạt. Gói plugin ở cây chính: 294 ca trên DLL của gói đạt.
+
+## 2026-12-25 (13:00–22:00, máy ADMIN) — phép tính 19 sụt áp và thiết bị đóng cắt: viết mã, năm đợt agent, vào `main`
+- Lõi, bộ đọc sơ đồ, bảng, lệnh, trang do nhiều agent viết song song theo hợp đồng chốt trước; một bản Python viết riêng để đối chứng (529 959 phép so, lệch 0).
+- Ba đợt soát mã ra 109 phát hiện, 16 lỗi chặn. Lỗi chặn gần như đều là ĐẠT sai do ĐỌC CHỮ: "2x2.5mm2/PVC D20" mất cỡ dây nên máy tự chọn dây to hơn; "Stt=50kVA" thành máy biến áp; "2xCu/PVC 1x2.5" thành hai cáp song song.
+- Bài học: ô trống mà máy tự chọn thì lỗi đọc chữ biến thành ĐẠT. Chữ có số mà máy chưa hiểu hết thì luôn phải có Lưu ý.
+- Bài học: hai trong ba lỗi chặn của hai đợt soát sau do chính lần sửa trước đẻ ra. Sửa biểu thức đọc chữ thì thử lại trên hàng nghìn chuỗi ghép tổ hợp và so với bản cũ, không chỉ thêm ca của lỗi vừa sửa.
+- Bài học: gộp nhánh làm mất một dấu `}` trong `thu_cad_tinh.ps1`, bộ thử không chạy mà lệnh gọi vẫn trả mã 0. Sau khi gộp file `.ps1` thì kiểm cú pháp, và đếm số ca đạt, không chỉ tìm dòng LOI.
+- Bảng mẫu của người dùng ghi dòng cho phép 40/30/22 A (cách lắp B2); máy mặc định đi trên thang cáp (E) nên ra 49/36/26 A. Cách lấy số như mẫu ghi ở mục 10 của tri thức 19.

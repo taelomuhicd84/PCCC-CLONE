@@ -484,7 +484,7 @@ namespace TKPCCC
                 ke.Add(ten + TT_TaTang(ds, h) + ": " + (vi == "" ? "" : vi + "; ") + (n.Cua.Count == 0 ? "không đọc được cửa nào, thêm ở bảng cửa" : n.Cua.Count + " dòng cửa: " + string.Join(", ", n.Cua.Select(c => c.Ten + " " + c.Rong + " m, tầng " + c.Tang))) + "." + kieu);
                 foreach (var g in h.SelectMany(p => p.Nhac.Select(s => new { s, p.T })).GroupBy(x => x.s)) ke.Add(ten + ", tầng " + TangTa.Gon(g.SelectMany(x => TT_TaKhoaTang(ds[x.T]))) + ": " + g.Key + ".");
                 List<string> co = h.SelectMany(p => TT_TaKhoaTang(ds[p.T])).ToList(), thieu = ds.SelectMany(t => TT_TaKhoaTang(t)).Where(t => !co.Contains(t) && TangTa.ThuTu(t) > co.Min(x => TangTa.ThuTu(x)) && TangTa.ThuTu(t) < co.Max(x => TangTa.ThuTu(x))).ToList();
-                if (thieu.Count > 0) ke.Add(ten + ": không thấy ở " + TangTa.Goi(TangTa.Gon(thieu)) + " dù có ở tầng trên và dưới.");
+                if (thieu.Count > 0) { ke.Add(ten + ": không thấy ở " + TangTa.Goi(TangTa.Gon(thieu)) + " dù có ở tầng trên và dưới."); n.BuongKhongCua.Add(new KeyValuePair<string, List<string>>("", thieu)); }
                 kq.Add(n);
             }
             ttTaNho = nho;

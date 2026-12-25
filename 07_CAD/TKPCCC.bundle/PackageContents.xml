@@ -82,6 +82,9 @@
         <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
         <Command Local="PCCC_TT_THONGGIO" Global="PCCC_TT_THONGGIO" />
         <Command Local="PCCC_TT_THONGGIO_BANG" Global="PCCC_TT_THONGGIO_BANG" />
+        <Command Local="PCCC_TT_DIEN" Global="PCCC_TT_DIEN" />
+        <Command Local="PCCC_TT_DIEN_L" Global="PCCC_TT_DIEN_L" />
+        <Command Local="PCCC_TT_DIEN_BANG" Global="PCCC_TT_DIEN_BANG" />
       </Commands>
     </ComponentEntry>
   </Components>

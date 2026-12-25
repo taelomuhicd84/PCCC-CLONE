@@ -45,7 +45,7 @@ namespace TKPCCC.TinhToan.TangAp
         public List<CuaTa> Cua = new List<CuaTa>();                     // không dùng cho BuKhi
         internal string He13 = "", Lech13 = "";                         // hệ bù khí: hệ hút khói đã lấy số ở phép tính 13; vì sao không còn đối chiếu được với hệ đó
         internal string BanVe13 = "", Dau13 = "";                       // bản vẽ, dấu bản vẽ của phép tính 13 lúc lấy số
-        internal List<KeyValuePair<string, List<string>>> BuongKhongCua = new List<KeyValuePair<string, List<string>>>(); // mặt bằng có buồng của hệ mà quét không ra cửa nào: tên đọc sót ("" = đọc hết), các tầng
+        internal List<KeyValuePair<string, List<string>>> BuongKhongCua = new List<KeyValuePair<string, List<string>>>(); // mặt bằng có buồng của hệ mà quét không ra cửa nào, tầng ở giữa mà không thấy buồng: tên đọc sót ("" = đọc hết), các tầng
         internal List<string> KhoaCua = new List<string>();             // khoá các dòng cửa của lần quét gần nhất
         public string Ten() { return Hk.Chu(Ts, "TA_TEN"); }
     }

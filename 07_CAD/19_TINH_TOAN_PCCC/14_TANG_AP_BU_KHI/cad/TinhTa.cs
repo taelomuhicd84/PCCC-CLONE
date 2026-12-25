@@ -139,7 +139,7 @@ namespace TKPCCC.TinhToan.TangAp
                 if (b.Key.Length == 0) khongCua.AddRange(b.Value.FindAll(delegate(string t) { return !co(t); }));
                 else if (!b.Value.Exists(co)) kq.So.ThemKiem("Số tầng", "tên mặt bằng đọc được hết", b.Key, false, true, D + "D.11").GhiChu = "Mặt bằng này có buồng của hệ, tên còn phần máy chưa hiểu, và máy không đọc được cửa nào ở đó. Thêm đủ các tầng vào cột Tầng của bảng cửa.";
             if (khongCua.Count > 0)
-                kq.So.ThemKiem("Số tầng", "tầng có buồng thì có cửa trong bảng cửa", TangTa.Goi(TangTa.Gon(khongCua)) + " chưa có dòng cửa nào", false, true, D + "D.11").GhiChu = "Mặt bằng có buồng của hệ ở các tầng này nhưng máy không đọc được cửa: khí rò ở đó chưa tính, lưu lượng đang thiếu. Thêm các tầng này vào cột Tầng của bảng cửa.";
+                kq.So.ThemKiem("Số tầng", "tầng có buồng thì có cửa trong bảng cửa", TangTa.Goi(TangTa.Gon(khongCua)) + " chưa có dòng cửa nào", false, true, D + "D.11").GhiChu = "Buồng của hệ có ở các tầng này, hoặc có ở tầng trên và tầng dưới, nhưng máy không đọc được cửa: khí rò ở đó chưa tính, lưu lượng đang thiếu. Thêm các tầng này vào cột Tầng của bảng cửa.";
             if (coCua > n)
                 kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", V(go) + " tầng, bảng cửa có " + coCua, false, true, "").GhiChu = "Trục đứng tính theo số tầng của bảng cửa.";
             if ((kq.He.Loai == LoaiHe.BuongThang || kq.He.Loai == LoaiHe.GiengThang) && n > Math.Max(1, coCua))

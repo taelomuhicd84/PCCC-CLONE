@@ -729,6 +729,20 @@ namespace TKPCCC
             }
             QXoa(); MatBangMp giua = QMb("T2", "MẶT BẰNG TẦNG 2", 1, 40); QPh(giua, "PHÒNG HỌP", 8.6, 0, 14, 3, ""); QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"), giua, QTang("T3", "MẶT BẰNG TẦNG 3", 1, 80, "SẢNH"));
             k.Dung("  thiếu thật ở tầng 2 thì vẫn kêu", qKe.Exists(x => x.Contains("không thấy ở tầng 2 ")), string.Join(" / ", qKe));
+            // buồng có ở tầng 1, 3 mà không thấy ở tầng 2: khí rò tầng 2 chưa tính ⇒ hệ CẢNH BÁO; gõ thêm tầng 2 thì hết
+            QXoa(); giua = QMb("T2", "MẶT BẰNG TẦNG 2", 1, 40); QPh(giua, "PHÒNG HỌP", 8.6, 0, 14, 3, ""); PhienTangAp.DatQuet("n.dwg", QChay(QTang("T1", "MẶT BẰNG TẦNG 1", 1, 0, "SẢNH"), giua, QTang("T3", "MẶT BẰNG TẦNG 3", 1, 80, "SẢNH")));
+            foreach (HeTa h in PhienTangAp.He) PhienTangAp.Dat(h, "TA_CACH", ThamSoTa.CACH[1], NguonSo.Nhap);
+            KqTa tg = PhienTangAp.Tinh().He.Find(x => x.He.Loai == LoaiHe.GiengThang); s = QSoTang(tg); k.Dung("TA7 giếng không thấy ở tầng giữa: CẢNH BÁO, nêu tầng 2", s != null && s.GiaTri.Contains("tầng 2"), s == null ? "không có" : s.GiaTri + " | " + s.GhiChu);
+            tg.He.Cua[0].Tang = "1-3"; k.Dung("  gõ thêm tầng 2 thì hết", QSoTang(PhienTangAp.TinhHe(tg.He)) == null);
+            // tầng máy không đọc được phòng: mọi hệ thiếu tầng đó
+            QNha("TẦNG 1", "TẦNG 2-5"); PhienTangAp.LuuY.Add("T6: không nhận được phòng nào. Tầng này chưa tính."); KqPhienTa pc = PhienTangAp.Tinh(); s = QSoTang(pc.He.Find(x => x.He.Loai == LoaiHe.GiengThang));
+            k.Dung("TA7 có tầng không đọc được phòng: hệ CẢNH BÁO, nêu tầng", s != null && s.GiaTri.Contains("T6"), s == null ? "không có" : s.GiaTri);
+            // buồng thang máy chưa xét: hệ đã tính vẫn đúng, thuyết minh chung CẢNH BÁO; câu khác thì không
+            foreach (string c in new string[] { "có vế thang nằm ngoài mọi vùng, máy chưa tính thang đó: 9 bậc ở 1,2. Vẽ polyline.", "ô 5,3 m² ở 1,2 có tường, cửa cả bốn phía, máy chưa rõ là gì nên chưa tính: giếng thang máy thì ghi chữ THANG MÁY vào ô.", "vùng có bậc thang mà không ghi tên, máy chưa chắc là buồng thang: 1,2.", "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: THANG MÁY PCCC. Cần tính thì vẽ polyline kín.", "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE. Cần tính thì vẽ polyline kín quanh buồng thang." })
+            {
+                QNha("TẦNG 1", "TẦNG 2-5"); PhienTangAp.LuuY.Add("T1: " + c); pc = PhienTangAp.Tinh(); bool co = pc.So.Kiem.Exists(x => x.Ten == PhienTangAp.KT_SOT && x.Muc == MucDat.CanhBao);
+                k.Dung("TA7 thuyết minh, câu \"" + c.Substring(0, 40) + "...\": " + (c.Contains("HẦM XE") ? "không nhắc" : "CẢNH BÁO"), co != c.Contains("HẦM XE") && QSoTang(pc.He[0]) == null);
+            }
 
             // 14E-5: mặt bằng ghi nhiều khối là mặt bằng chung
             string[][] chay = { S5("TẦNG HẦM KHỐI A, B", "TẦNG 1 KHỐI A", "TẦNG 2-5 KHỐI A"), S5("TẦNG 1-3 THÁP A VÀ B", "TẦNG 4-9 THÁP A"), S5("TẦNG 1 KHỐI A", "TẦNG 2-5 KHỐI A", "MÁI KHỐI A, B"), S5("TẦNG 1 KHỐI A - A01", "TẦNG 2-5 KHỐI A - A02"), S5("TẦNG HẦM KHỐI 1, 2", "TẦNG 1-5 KHỐI 1"), S5("TẦNG HẦM KHỐI 1 VÀ 2", "TẦNG 1-5 KHỐI 1", "TẦNG 1-5 KHỐI 2") };

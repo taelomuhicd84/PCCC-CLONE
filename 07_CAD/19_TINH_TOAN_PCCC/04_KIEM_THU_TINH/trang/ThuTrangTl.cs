@@ -63,7 +63,7 @@ public static partial class ThuTrangTl
     static void Kt(string ten, bool dat, string thay) { if (!dat) loiSo++; Console.WriteLine((dat ? "DAT  " : "LOI  ") + ten + (dat ? "" : "  << " + thay)); }
     static string Tt() { return F<Label>("trangThai").Text; }
     static int Hang(DataGridView g, int cot, string chu) { for (int i = 0; i < g.Rows.Count; i++) if (Convert.ToString(g.Rows[i].Cells[cot].Value) == chu) return i; return -1; }
-    /// Tham số "tl" / "hk" / "aq" / "ta" / "tg" / "dr" / "at" / "xem": chỉ trang 10 / trang 13 / trang 16 và cửa sổ / trang 14 / trang 15 / trang 17 / trang 18 / nhìn được mọi trang (ThuTrangXem.cs); bỏ trống = tất cả.
+    /// Tham số "tl" / "hk" / "aq" / "ta" / "tg" / "dr" / "at" / "dn" / "xem": chỉ trang 10 / trang 13 / trang 16 và cửa sổ / trang 14 / trang 15 / trang 17 / trang 18 / trang 19 / nhìn được mọi trang (ThuTrangXem.cs); bỏ trống = tất cả.
     static partial void ChayTa(); static partial void ChayDr(); static partial void ChayAt();   // trang 14, 17, 18: ThuTrangTa.cs, ThuTrangDr.cs, ThuTrangAt.cs
     public static int Main(string[] a)
     {
@@ -77,7 +77,7 @@ public static partial class ThuTrangTl
     {
         Console.OutputEncoding = new UTF8Encoding(false); Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException); Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start(); Bang7336.Nap(null);
-        if (chi == "" || chi == "tl") ChayTl(); if (chi == "" || chi == "hk") ChayHk(); if (chi == "" || chi == "aq") ChayAq(); if (chi == "" || chi == "ta") ChayTa(); if (chi == "" || chi == "tg") ChayTg(); if (chi == "" || chi == "dr") ChayDr(); if (chi == "" || chi == "at") ChayAt(); if (chi == "" || chi == "xem") { ChayXem(); ChayMau(); }
+        if (chi == "" || chi == "tl") ChayTl(); if (chi == "" || chi == "hk") ChayHk(); if (chi == "" || chi == "aq") ChayAq(); if (chi == "" || chi == "ta") ChayTa(); if (chi == "" || chi == "tg") ChayTg(); if (chi == "" || chi == "dr") ChayDr(); if (chi == "" || chi == "at") ChayAt(); if (chi == "" || chi == "dn") ChayDn(); if (chi == "" || chi == "xem") { ChayXem(); ChayMau(); }
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
     static void ChayTl()
