@@ -66,16 +66,17 @@ namespace TKPCCC.KhoiLuong
 
         // TCVN3 (font .VnTime): chữ cái của mã A1..FE, "." = mã không dùng
         const string TCVN3 = "AAEOOUDAAEOOUD......AAAAA.AAAA.......AAAAAAE.EEEEEEEEEII...IIIO.OOOOOOOOOOOOOOU.UUUUUUUUUYYYYY";
-        // ký tự chỉ TCVN3 mới dùng cạnh chữ cái, hoặc "èng" (ỐNG)
-        static readonly Regex RE_TCVN3 = new Regex("(?i:[a-z])[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE]|[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE](?i:[a-z])|\\b\u00E8ng\\b");
-        // số lưu lượng, vận tốc, cao độ, chiều dài ghi kèm cỡ ống: "12000 m3/h", "8 m/s", "H+2800", "L=1200"; số có "x" theo sau là cỡ thép hình
-        internal static readonly Regex RE_THONG_SO = new Regex(@"[\d.,]*\s*(?:M[3³]\s*/\s*(?:H|S|GIO)|[LM]\s*/\s*S)\b|\b[HLQV]\s*(?:[=:]\s*[+\-]?|[+\-])\s*(?![\d.,]*\s*[X×*])[\d.,]+"), RE_MAY = new Regex(@"KW\b|\b(QUAT|FAN)\b");
+        // ký tự chỉ TCVN3 mới dùng cạnh chữ cái, hoặc hai ký tự như vậy liền nhau ("đư" của ĐƯỜNG), hoặc "èng" (ỐNG)
+        static readonly Regex RE_TCVN3 = new Regex("[\u00A1-\u00AE]{2}|(?i:[a-z])[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE]|[\u00A1-\u00AE\u00B5-\u00B9\u00BB-\u00BE\u00C6\u00C7\u00F7\u00FE](?i:[a-z])|\\b\u00E8ng\\b");
+        // số lưu lượng, vận tốc, tổn thất, cao độ, chiều dài ghi kèm cỡ ống: "12000 m3/h", "8 m/s", "i=1Pa/m", "CỐT ĐÁY +2.800", "H+2800", "L=1200"; số có "x" theo sau là cỡ thép hình
+        internal static readonly Regex RE_THONG_SO = new Regex(@"\b(?:COT|COTE|COS|CD|CAO DO|TAM|TIM)(?: (?:DAY|TIM|TAM|DINH))?(?: ONG)?\s*[:=]?\s*[+\-]\s*[\d.,]+|[\d.,]*\s*(?:M[3³]\s*/\s*(?:H|S|GIO)|[LM]\s*/\s*S)\b|(?:\bI\s*=\s*)?[\d.,]+\s*PA(?:\s*/\s*M)?\b|\b[HLQV]\s*(?:[=:]\s*[+\-]?|[+\-])\s*(?![\d.,]*\s*[X×*])[\d.,]+"), RE_MAY = new Regex(@"KW\b|\b(QUAT|FAN)\b");
 
         /// Các cách đọc, chữ hoa không dấu: Unicode, rồi mã VNI, rồi TCVN3 (chỉ khi tên có ký tự riêng của nó). Giống NhanDang.HoaVni nhưng tách rời để "^" và "$" trong luật đúng cho từng cách.
-        /// KHỐI (khối nhà, khối lượng) bỏ dấu ra trùng KHÓI nên đổi trước.
+        /// KHỐI (khối nhà, khối lượng) bỏ dấu ra trùng KHÓI, TĂNG ÁP MÁI ra trùng TẦNG ÁP MÁI nên đổi trước.
+        static readonly Regex RE_TA_MAI = new Regex(@"TĂNG ÁP(?=[ .\-]*MÁI)");
         internal static string[] DocHai(string s)
         {
-            string goc = (s ?? "").Normalize(NormalizationForm.FormC), t = RE_TRANG.Replace(goc.ToUpperInvariant(), " ").Trim().Replace("KHỐI", "KHOOI").Replace("KHOÁI", "KHOOI");
+            string goc = (s ?? "").Normalize(NormalizationForm.FormC), t = RE_TRANG.Replace(goc.ToUpperInvariant(), " ").Trim().Replace("KHỐI", "KHOOI").Replace("KHOÁI", "KHOOI"); t = RE_TA_MAI.Replace(t, "TĂNG ÁP TRÊN");
             string a = ChuVn.BoDau(t), b = ChuVn.BoDau(TKPCCC.TinhToan.ThuyLuc.NhanDang.RE_VNI.Replace(t, "").Replace('Ñ', 'D').Replace('Ö', 'U'));
             if (RE_TCVN3.IsMatch(goc) && goc.All(c => c <= '\u00FF'))
             {

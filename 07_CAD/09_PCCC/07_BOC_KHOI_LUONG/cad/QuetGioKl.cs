@@ -148,7 +148,7 @@ namespace TKPCCC
                     if (s.IndexOfAny(new[] { 'x', 'X', '×', '*' }) < 0) continue;
                     try
                     {
-                        Extents3d k = e.GeometricExtents; Point3d a = k.MinPoint.TransformBy(tf), b = k.MaxPoint.TransformBy(tf);
+                        Extents3d k = GomKl.KL_HopChu(e); Point3d a = k.MinPoint.TransformBy(tf), b = k.MaxPoint.TransformBy(tf);
                         kq.Add(new ChuKl { Chu = s.Trim(), X = (a.X + b.X) / 2 * M, Y = (a.Y + b.Y) / 2 * M, W = Math.Abs(b.X - a.X) * M, H = Math.Abs(b.Y - a.Y) * M });
                     }
                     catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng khung

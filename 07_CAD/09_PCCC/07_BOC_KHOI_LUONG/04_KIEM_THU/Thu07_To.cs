@@ -57,6 +57,8 @@ namespace TKPCCC.TinhToan
             // mặt bằng dán thành block có tên riêng, không khung, nằm đè một phần lên tờ chi tiết: ký hiệu của nó vẫn đếm. Tờ hay ô chi tiết nằm ngay trong block đó thì vẫn bỏ
             chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT ĐÈN", 30, 3), Chu("MẶT BẰNG TẦNG TRỆT", 60, 12, 0.8, "5F") };
             k.Chu("mặt bằng dán đè lên tờ chi tiết", Loc(new List<double[]> { A3(0) }, chu, Tb("5F#1", 25, 20), Tb("5F#2", 60, 20), Tb("a", 10, 20)), "a:CHI TIẾT LẮP ĐẶT ĐÈN");
+            // đoạn mặt bằng trích đặt gọn trong tờ chi tiết (tên mặt bằng của block nằm ngoài tờ): là hình của tờ đó, không đếm
+            k.Chu("đoạn mặt bằng trích trong tờ chi tiết", Loc(new List<double[]> { A3(0) }, new List<ChuKl> { Chu("CHI TIẾT PHÒNG BƠM", 30, 3), Chu("MẶT BẰNG TẦNG 1", 200, 12, 0.8, "6F") }, Tb("6F#1", 25, 20), Tb("6F#2", 30, 20), Tb("b", 100, 20)), "6F#1:CHI TIẾT PHÒNG BƠM 6F#2:CHI TIẾT PHÒNG BƠM");
             chu.Add(Chu("CHI TIẾT A", 74, 17, 0.8, "5F"));
             k.Chu("ô chi tiết trong block mặt bằng", Loc(new List<double[]> { new double[] { 70, 18, 78, 24 } }, chu, Tb("5F#2", 60, 20), Tb("5F#3", 74, 20)), "5F#3:CHI TIẾT A");
             chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT ĐÈN", 30, 3, 0.8, "6F"), Chu("MẶT BẰNG TẦNG TRỆT", 75, 3, 0.8, "6F") };

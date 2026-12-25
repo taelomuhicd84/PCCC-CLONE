@@ -170,7 +170,7 @@ namespace TKPCCC.KhoiLuong
                 if (Mau(o, ngat)) { if (!kq.Dung.Contains(o.Handle[0])) kq.KyHieu += o.L0; kq.Dung.UnionWith(o.Handle); continue; }
                 if (trung(o)) continue;
                 if (o.Diem % 10 >= 2 || (lopTin == null || lopTin.Contains(o.Lop) || coChu.Contains(o.Lop)) && Tron(o) && o.L0 >= 0.5 && o.L0 >= 1.5 * o.RongVe
-                    && (o.Tru == 0 || daCo.Any(d => Math.Abs(d[4] - o.RongVe) <= VO_BOC)) && !bangQuat.Any(n => Gan(n, o, 0.3) && (De(n, o) || Canh(n, o)))) nhan.Add(o); else roi.Add(o); // khe hở sát ống chưa đếm không được thành ống
+                    && (o.Tru == 0 || daCo.Any(d => Math.Abs(d[4] - o.RongVe) <= VO_BOC)) && !bangQuat.Any(n => Math.Abs(Cheo(n, o)) < 0.02 && Gan(n, o, 0.3) && (De(n, o) || Canh(n, o)))) nhan.Add(o); else roi.Add(o); // khe hở sát ống chưa đếm không được thành ống; hai vạch bích liền nhau (vuông góc) thì không chặn
             }
             double w; double[] st;
             for (bool doi = true; doi; ) // đoạn ngắn không có chữ: nhận khi nối với ống đã nhận cùng bề rộng

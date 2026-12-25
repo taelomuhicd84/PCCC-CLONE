@@ -363,6 +363,11 @@ $mongCot = 'ONG_DN25=30;ONG_DN65=26;PK_BIT DN25=3;PK_CO90 DN65=1;PK_CON_THU DN65
 BocMon 'cotrgb' 'TDM COT' ($ong3 + $noi) @('_.CHPROP', 'C', '-6000,-4500', '16000,27000', '', '_C', '_T', '255,0,0', ''); KiemMon $mongCot 'ong mau RGB: du co, phu kien nhu mau ByLayer'
 $dan = @(@(3000, 0), @(3000, 3000), @(6000, 3000), @(3000, 6000) | ForEach-Object { "{`"op`":`"net`",`"l`":`"LOP`",`"p`":[[$($_[0]),$($_[1])],[$($_[0] + 800),$($_[1] + 1200)]]}" })
 BocMon 'cotdan' 'TDM COT' ($ong3 + $noi + $dan) @('_.CHPROP', 'W', '2900,2900', '3900,4300', '', '_C', '3', ''); KiemMon $mongCot 'bon duong dan xien cua chu DN cham ong (mot cai mau khac): khong thanh te'
+# ong chinh 10 m cung layer cot, hai nhanh DN25 dai 2 m o layer khac dau vao; chu DN80 la MTEXT khung rong 15 m (tam khung nam ngoai ong)
+# 5 dau cut DN25, mot dau la nguon cap nen con 4 nut bit
+$rieng = '{"op":"net","l":"LOP","p":[[0,40000],[10000,40000]]}', '{"op":"net","l":"$.2.9DN25","p":[[3000,40000],[3000,42000]]}', '{"op":"net","l":"$.2.9DN25","p":[[6000,40000],[6000,42000]]}'
+BocMon 'cotmtext' 'TDM COT' ($ong3 + $rieng) @('_.-MTEXT', '4500,39800', '_H', '250', '_W', '15000', 'DN80', '')
+KiemMon 'ONG_DN25=34;ONG_DN65=6;ONG_DN80=10;PK_BIT DN25=4;PK_BIT DN80=2;PK_CO90 DN65=2;PK_CON_THU DN65x25=2;PK_TE_THU DN25=12;PK_TE_THU DN65x25=1;PK_TE_THU DN80x25=2;SPR_DAU_DOWN=12' 'ong chinh nhan theo chu co dat doc than, chu MTEXT khung rong'
 # ong chinh layer la 3 x 30 m, 9 nhanh DN40 dai 2 m; 6 dau phun chi co chu (khung rong) dat lech tim 10 mm
 $chinh = @(0, 10000, 20000 | ForEach-Object { $y = $_; "{`"op`":`"net`",`"l`":`"MAINX`",`"p`":[[0,$y],[30000,$y]]}"; 5000, 15000, 25000 | ForEach-Object { "{`"op`":`"net`",`"l`":`"`$.2.7DN40`",`"p`":[[$_,$y],[$_,$($y + 2000)]]}" } })
 $chen = @('-LAYER', 'S', '0', '', '-TEXT', '60000,0', '200', '0', 'DP', '-BLOCK', 'DAU_PHUN_HUONG_XUONG', '60000,0', 'L', '') + @(10, 10010, 20010 | ForEach-Object { '-INSERT', 'DAU_PHUN_HUONG_XUONG', "10000,$_", '1', '', '0', '-INSERT', 'DAU_PHUN_HUONG_XUONG', "20000,$_", '1', '', '0' })

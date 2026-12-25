@@ -271,7 +271,7 @@ namespace TKPCCC
                 if (string.IsNullOrWhiteSpace(s)) return;
                 ChuKl c = new ChuKl { Chu = s.Trim(), X = p.X * M, Y = p.Y * M };
                 if (!(e is MLeader)) // khung của MLeader gồm cả mũi chỉ
-                    try { Extents3d x = e.GeometricExtents; c.X = (x.MinPoint.X + x.MaxPoint.X) / 2 * M; c.Y = (x.MinPoint.Y + x.MaxPoint.Y) / 2 * M; c.W = (x.MaxPoint.X - x.MinPoint.X) * M; c.H = (x.MaxPoint.Y - x.MinPoint.Y) * M; }
+                    try { Extents3d x = KL_HopChu(e); c.X = (x.MinPoint.X + x.MaxPoint.X) / 2 * M; c.Y = (x.MinPoint.Y + x.MaxPoint.Y) / 2 * M; c.W = (x.MaxPoint.X - x.MinPoint.X) * M; c.H = (x.MaxPoint.Y - x.MinPoint.Y) * M; }
                     catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng khung: còn điểm chèn
                 CoGom g = new CoGom { X = c.X, Y = c.Y };
                 if (!Nd.CoGio(c.Chu, out g.R, out g.C, out g.Ei)) { Chu.Add(c); return; }
@@ -286,6 +286,13 @@ namespace TKPCCC
             public readonly List<double[]> KhungTo = new List<double[]>();
             public readonly List<ChuKl> ChuKhoi = new List<ChuKl>(); // chữ, thuộc tính nằm trong block; Khoi = block ngoài cùng
             readonly Dictionary<ObjectId, List<KeyValuePair<string, double[]>>> hinhTrong = new Dictionary<ObjectId, List<KeyValuePair<string, double[]>>>();
+            /// Khung chữ nhìn thấy. GeometricExtents của MText là khung kéo lúc vẽ: chữ "DN80" cao 0,3 m có khi mang khung 15 × 7 m, tâm lệch xa ống của nó.
+            public static Extents3d KL_HopChu(Entity e)
+            {
+                if (!(e is MText)) return e.GeometricExtents;
+                Extents3d k = new Extents3d(); foreach (Point2d p in HopChu(e)) k.AddPoint(new Point3d(p.X, p.Y, 0));
+                return k;
+            }
             static double[] HopCua(Extents3d x) { return new[] { x.MinPoint.X, x.MinPoint.Y, x.MaxPoint.X, x.MaxPoint.Y }; }
             // shortcut: khung vẽ bằng bốn nét rời hay Polyline2d thì không thấy, tờ đó vẫn đếm; gặp bản vẽ như vậy thì ghép nét
             static bool LaKhung(Polyline p)
@@ -311,7 +318,7 @@ namespace TKPCCC
                     {
                         if (e is Polyline) { if (LaKhung((Polyline)e)) kq.Add(new KeyValuePair<string, double[]>(null, HopCua(e.GeometricExtents))); }
                         else if (e is BlockReference) kq.AddRange(HinhCua((BlockReference)e, sau + 1));
-                        else { string s = (e is DBText ? ((DBText)e).TextString : ((MText)e).Text).Trim(); if (s != "") kq.Add(new KeyValuePair<string, double[]>(s, HopCua(e.GeometricExtents))); }
+                        else { string s = (e is DBText ? ((DBText)e).TextString : ((MText)e).Text).Trim(); if (s != "") kq.Add(new KeyValuePair<string, double[]>(s, HopCua(KL_HopChu(e)))); }
                     }
                     catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng khung
                 }
@@ -497,6 +504,8 @@ namespace TKPCCC
             Dictionary<NetKl, NetGom> cua = g.NetLa.Concat(g.Nen.Select(c => c.Value)).ToDictionary(n => n.N);
             Dictionary<string, TheoDauKl> phan = new Dictionary<string, TheoDauKl>();
             Dictionary<string, List<NetKl>> nhan = KlLoaiTru.OngTheoDau(cua.Values.GroupBy(n => n.L.Khoa).ToDictionary(n => n.Key, n => n.Select(a => a.N).ToList()), dau, phan);
+            bool ngoai; List<ChuKl> chuCo = g.Chu.Where(c => c.W > 0 && TKPCCC.TinhToan.ThuyLuc.NhanDang.DnTuChu(c.Chu, out ngoai) > 0).ToList();
+            List<NetKl> ongBiet = g.Net.Where(n => KL_LaOng(n, tc)).Select(n => n.N).Concat(nhan.Values.SelectMany(n => n)).ToList();
             foreach (KeyValuePair<string, TheoDauKl> x in phan)
             {
                 LopLa l = g.Lop[x.Key]; TheoDauKl t = x.Value; string ten = "Layer " + l.Lop + (l.Mau == 256 ? "" : " màu " + l.Mau) + ": ";
@@ -505,12 +514,14 @@ namespace TKPCCC
                     g.CanhBao.Add(ten + So(t.DaCoOng) + " m nét đi qua tâm " + t.SoDau + " đầu phun, nhưng các đầu phun đó đã nằm trên ống ở layer khác nên coi là trục hay nét kiến trúc, không đếm. Là ống thì gán cỡ cho layer đó ở thẻ Layer.");
                     continue;
                 }
-                double con = l.Met - t.CoDau - t.Theo - t.MotDau;
+                List<NetKl> coChu = KlLoaiTru.CoChuCo(cua.Values.Where(n => n.L.Khoa == x.Key).Select(n => n.N).Except(nhan[x.Key]).ToList(), ongBiet, chuCo); double metChu = coChu.Sum(n => n.Dai), motDau = t.MotDau.Except(coChu).Sum(n => n.Dai);
+                nhan[x.Key].AddRange(coChu);
+                double con = l.Met - t.CoDau - t.Theo - motDau - metChu;
                 l.GoiY = new GoiY { Loai = "ong", Chac = 0.7, LyDo = "nét đi qua tâm " + t.SoDau + " đầu phun" };
                 foreach (NetKl n in nhan[x.Key]) { cua[n].Nen = true; g.Net.Add(cua[n]); }
-                g.CanhBao.Add(ten + "nhận " + So(t.CoDau + t.Theo) + " m là ống, gồm " + So(t.CoDau) + " m nét đi qua tâm " + t.SoDau + " đầu phun" + (t.Theo > 0 ? " và " + So(t.Theo) + " m nét không có đầu phun nhưng nối vào các nét đó" : "")
-                    + (t.MotDau > 0 ? "; chưa đếm " + So(t.MotDau) + " m nét chỉ chạm ống ở một đầu và các nét nối tiếp nó, vì dài hơn cả phần có đầu phun nên giống tường, trục hơn" : "") + (con >= 1 ? "; còn " + So(con) + " m cùng layer không nối vào ống đó, chưa đếm" : "")
-                    + ". Không phải ống thì gán \"-\" cho layer đó ở thẻ Layer." + (t.MotDau > 0 ? " Trong phần chưa đếm có ống cấp, ống chính thì chuyển các nét đó sang layer ống rồi bóc lại." : ""));
+                g.CanhBao.Add(ten + "nhận " + So(t.CoDau + t.Theo + metChu) + " m là ống, gồm " + So(t.CoDau) + " m nét đi qua tâm " + t.SoDau + " đầu phun" + (t.Theo > 0 ? " và " + So(t.Theo) + " m nét không có đầu phun nhưng nối vào các nét đó" : "") + (metChu > 0 ? " và " + So(metChu) + " m nét có chữ cỡ ống đặt dọc thân" : "")
+                    + (motDau > 0 ? "; chưa đếm " + So(motDau) + " m nét chạm ống nhưng khép kín thành ô hoặc dài hơn cả phần có đầu phun nên giống tường, trục hơn" : "") + (con >= 1 ? "; còn " + So(con) + " m cùng layer không nối vào ống đó, chưa đếm" : "")
+                    + ". Không phải ống thì gán \"-\" cho layer đó ở thẻ Layer." + (motDau > 0 ? " Trong phần chưa đếm có ống cấp, ống chính thì chuyển các nét đó sang layer ống rồi bóc lại." : ""));
             }
             HashSet<string> lop = new HashSet<string>(nhan.Keys.Select(k => g.Lop[k].Lop), StringComparer.OrdinalIgnoreCase);
             g.NgoaiMang.UnionWith(cua.Values.Where(n => !n.Nen && lop.Contains(n.L.Lop)).Select(n => n.M.Handle));
@@ -736,7 +747,8 @@ namespace TKPCCC
                         nhan[khoa] = "ong";
                     }
                     DuLieuQuet dq = TT_QuetMangOng(db, tr, new List<TangQuet> { new TangQuet { Ten = "Bản vẽ" } }, g.M, nhan);
-                    dq.Doan.RemoveAll(o => g.NgoaiMang.Contains(o.Khoa.Split('#')[0]));
+                    Predicate<DoanTho> ngoaiMang = o => g.NgoaiMang.Contains(o.Khoa.Split('#')[0]);
+                    dq.DoanNgoai.AddRange(dq.Doan.FindAll(ngoaiMang)); dq.Doan.RemoveAll(ngoaiMang); // vẫn giữ để chữ DN cạnh các nét này không nhảy sang ống bên cạnh
                     Dictionary<string, NetGom> net = g.Net.Where(n => n.Ngoai && n.M.Ma.StartsWith("ONG_DN", StringComparison.Ordinal)).ToDictionary(n => n.M.Handle);
                     foreach (DoanTho o in dq.Doan)
                     {
