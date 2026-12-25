@@ -3,11 +3,12 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
-## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 15:05, ĐÃ THIẾT KẾ, CHƯA VIẾT MÃ)
+## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 15:20, ĐANG VIẾT MÃ)
 Người dùng giao 25/12: thêm tính thông gió tự nhiên bằng NFPA 204 và bằng áp suất theo file "hút khói tự nhiên 2025 vip pro.xlsx", xem và điều chỉnh hợp lí, form gọn gàng giống file đó, làm plugin.
-Nguồn sự thật: `KE_HOACH_THONG_GIO.md` (mục 2 chỗ Excel sai; 3 công thức và số đối chứng; 4 form; 5 file; 6 căn cứ; 7 việc kế). Đồ nghề, bản bóc Excel, PDF: `C:\TKPCCC_THU\tg15` máy ADMIN.
-- XONG: bóc hai file Excel, tìm lỗi, chốt công thức, bản đối chứng Python `doi_chung.py`. CHƯA có worktree, chưa có mã.
-- **VIỆC KẾ:** làm theo mục 7 của kế hoạch, bắt đầu từ worktree `C:\TKPCCC_THU\Temp\wt_15`, nhánh `tinh-15`.
+Nguồn sự thật: `KE_HOACH_THONG_GIO.md` (mục 2 chỗ Excel sai; 3 công thức và số đối chứng; 4 form; 5 file; 6 căn cứ; 7 việc kế). Đồ nghề, bản bóc Excel, PDF, ảnh tờ mẫu: `C:\TKPCCC_THU\tg15` máy ADMIN.
+- XONG: thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_15`, nhánh `tinh-15`; khung API; 200 ca đối chứng sinh từ Python (`04_KIEM_THU_TINH/ca/doi_chung_15.json`).
+- ĐANG CHẠY: ba agent `cad-lap-trinh` viết cùng lúc theo hợp đồng `C:\TKPCCC_THU\Temp\hop_dong_15.md` (LÕI; GIAO DIỆN + hình; LỆNH CAD), chưa commit. Dừng giữa chừng thì `git status` trong worktree, giao lại đúng phần thiếu.
+- **VIỆC KẾ:** xem ảnh form cạnh `C:\TKPCCC_THU\tg15\anh\vip.png`; commit; `cad-review` một lượt; cả bộ thử một lần; merge vào `main`, dựng gói, thử AutoCAD thật trên bản chép; ghi sổ, push.
 - Chờ người dùng (không chặn việc viết mã): bản NFPA 204 tiếng Việt chỉ có ở OneDrive máy HP; có file đó thì đối chiếu các trị số NFPA ở mục 6.
 
 ## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 14:45, ĐANG VIẾT MÃ)
