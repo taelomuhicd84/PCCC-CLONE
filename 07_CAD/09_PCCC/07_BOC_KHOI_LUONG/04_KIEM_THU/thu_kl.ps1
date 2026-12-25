@@ -163,6 +163,13 @@ $o7 = Chay 'kb7' (@('INSUNITS', '4') + $nap + @('OSMODE', '0', '_.SAVEAS', '2018
   (& $vung '-100,49900' '100,50100') + @('THU_KL_PHIEN', 'xem', 'PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', 'PCCC_KHOILUONG', '', 'THU_KL_PHIEN', 'cao', 'THU_KL_PHIEN', 'go', '_.QSAVE', '_.LINE', '0,-5000', '100,-5000', '', 'THU_KL_PHIEN', 'gan', '_.U', '_.U', '_.U', '_.U', 'THU_KL_PHIEN', 'xem', '_.QSAVE',
   '_.SAVEAS', '2018', "`"$T\phien_b.dwg`"", 'THU_KL_PHIEN', 'xem', '_.UCS', 'Z', '45', 'PCCC_KHOILUONG', 'Chon', '6000,-6000', '12000,-500', '', 'THU_KL_PHIEN', 'xem', '_.UCS', 'W', 'PCCC_KHOILUONG', '', 'PCCC_GAN', '150300,0', 'BC_NHIET', '', 'PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y'))
 $o8 = Chay 'kb8' ($nap + @('PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y')) "/i `"$T\phien.dwg`""
+# cot.dwg: ong ve lan tren layer cot mau 1: ba nhanh 10 m (moi nhanh 4 dau phun), ong chinh 6 + 20 m; cung nhom net con cot vuong 0,6 m va tuong 20 m; mau 3 la tuong 30 m
+'{"ops":[{"op":"net","l":"TDM COT","p":[[0,0],[10000,0]]},{"op":"net","l":"TDM COT","p":[[0,3000],[10000,3000]]},{"op":"net","l":"TDM COT","p":[[0,6000],[10000,6000]]},{"op":"net","l":"TDM COT","p":[[0,0],[0,6000]]},{"op":"net","l":"TDM COT","p":[[0,6000],[0,26000]]},
+{"op":"net","l":"TDM COT","p":[[12000,1000],[12600,1000],[12600,1600],[12000,1600]],"kin":true},{"op":"net","l":"TDM COT","p":[[-5000,-4000],[15000,-4000]]},{"op":"net","l":"TDM COT","p":[[-5000,-5000],[25000,-5000]]},
+{"op":"dat","ma":"SPR_DAU_DOWN","p":[[1500,0],[4500,0],[7500,0],[9500,0],[1500,3000],[4500,3000],[7500,3000],[9500,3000],[1500,6000],[4500,6000],[7500,6000],[9500,6000]]},
+{"op":"chu","p":[5500,250],"t":"DN25","cao":200},{"op":"chu","p":[5500,3250],"t":"DN25","cao":200},{"op":"chu","p":[5500,6250],"t":"DN25","cao":200},{"op":"chu","p":[-250,2500],"t":"DN65","cao":200,"goc":90},{"op":"chu","p":[-250,16000],"t":"DN65","cao":200,"goc":90}]}' | Set-Content -Encoding ascii "$T\cot.json"
+'{"ops":[{"op":"boc"}]}' | Set-Content -Encoding ascii "$T\cot_boc.json"
+$o9 = Chay 'kb9' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\cot.dwg`"", 'PCCC_SPEC', "$T\cot.json", 'ZOOM', 'E', '_.CHPROP', 'C', '-6000,-4500', '16000,27000', '', '_C', '1', '', '_.CHPROP', 'C', '-6000,-5500', '26000,-4800', '', '_C', '3', '', 'PCCC_SPEC', "$T\cot_boc.json", '_.QUIT', '_Y'))
 function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
 $q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
 $k1 = (DocKq 'b1').doc[0]; $k2 = (DocKq 'b2').doc[0]; $k3 = (DocKq 'b3').doc[0]; $k4 = DocKq 'b4'
@@ -308,5 +315,12 @@ XemP $o7 5 '7;9;False;True;phien_b;11.25;1;0' 'QSAVE tu cat lai so 9; Save As th
 XemP $o7 6 '1;1;True;False;phien_b;0;0;0' 'UCS xoay 45 do: (9000,5000) trong o, (5000,5000) chi nam trong hop bao'
 XemP $o7 7 '7;7;False;False;phien_b;11.25;0;1' 'PCCC_GAN DAU_LA = BC_NHIET doi luon gan BC_LUA cua cua so'
 XemP $o8 1 '7;9;False;True;phien;11.25;0;1' 'mo lai phien.dwg: con so 9 da go, con cao tuyen ca cong trinh 3,2'
+
+'--- ong ve lan tren layer cot, nhan theo dau phun ---'
+$k9 = (DocKq 'cot_boc').doc[0]
+So $k9 'SPR_DAU_DOWN' 12 0 '3 x 4'
+So $k9 'ONG_DN25' 30 0.01 '3 x 10'
+So $k9 'ONG_DN65' 26 0.01 '6 + 20'
+Kiem (@($k9.canh_bao | Where-Object { $_ -like 'Layer TDM COT* 1: * 56 m * 12 *22,4 m*' }).Count -eq 1) "noi ro da nhan 56 m theo 12 dau phun, con 0,6 x 4 + 20 = 22,4 m chua dem"
 "Thu muc thu: $T"
 if ($loi) { "CO $loi LOI"; exit 1 } else { 'TAT CA DAT'; exit 0 }
