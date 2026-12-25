@@ -5,7 +5,7 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 16:55, XONG, đã vào `main`, đã dựng gói)
 Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONGGIO` (bấm trong phòng). Công thức, chỗ Excel sai, số đối chứng: `KE_HOACH_THONG_GIO.md`. File nào làm gì: `README.md`. Đồ nghề, ảnh, log: `C:\TKPCCC_THU\tg15` máy ADMIN; thử AutoCAD thật: `gui15.ps1` ở đó.
-- Chờ người dùng (không chặn): bản NFPA 204 tiếng Việt chỉ có ở OneDrive máy HP; có file đó thì đối chiếu các trị số NFPA ở mục 6 của kế hoạch.
+- **Việc kế**, tự làm sau khi cửa sổ 5 giờ reset (00:50 26/12): người dùng đã gửi bản NFPA 204 tiếng Việt (máy ADMIN, `C:\Users\ADMIN\Downloads\NFPA 204 (Tiếng Việt).pdf`, không commit); đối chiếu các trị số NFPA ở mục 6 của kế hoạch.
 - Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
 - Ghi nợ, chưa sửa, đều ở phần dùng chung:
   - `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16): lăn chuột khi ô chọn đang mở thì đổi lựa chọn, kết luận đổi theo. Chép `LanChuot` của `TrangThongGio.cs` sang.
