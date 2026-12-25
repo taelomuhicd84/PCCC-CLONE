@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,mp,ta', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,mp,ta', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -819,6 +819,38 @@ if ($kt.Count -eq 4 -and $kq.Count -eq 4 -and $htm.Count -eq 4 -and $h.Count -eq
   $f = $htm[0].Substring($htm[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "TA thuyet minh HTML" $f
 } else { Kiem $false "TA" "KIEMTA $($kt.Count), KQ $($kq.Count), HTML $($htm.Count), he $($h.Count), cua $($c.Count) (mong 4, 4, 4, 9, 18): $($h -join ' | ') $($c -join ' | ')" }
+}
+# ===== dr: phep tinh 17 (QuetDr.cs, VeDr.cs, LenhDr.cs, BanDoDr.cs): quet, tinh, de xuat den, ve hai lan, quet lai =====
+if (Can 'dr') {
+$env:TKPCCC_CAI_DAT = "$T\cai_dat_dr.json"
+'{ "dr_den_DEN_SUCO_phi": "100", "dr_den_DEN_SUCO_beta": "120" }' | Set-Content -Encoding ascii $env:TKPCCC_CAI_DAT
+$d40 = Chay 'dr' @('OSMODE', '0', 'THU_TT_DUNG', 'DR', '_.ZOOM', '_E', 'PCCC_TT_DOROI', '-2000,-5000', '62000,12000', 'THU_TT_DUNG', 'KIEMDR', 'PCCC_TT_DOROI_VE', '', 'THU_TT_DUNG', 'KIEMDR',
+  'PCCC_TT_DOROI_VE', '', 'THU_TT_DUNG', 'KIEMDR', 'PCCC_TT_DOROI', '', 'THU_TT_DUNG', 'KIEMDR')
+$env:TKPCCC_CAI_DAT = $null
+$q = Dong $d40 'DOROI'; $k = Dong $d40 'DOROI_KQ'; $dx = Dong $d40 'DOROI_DX'; $ve = Dong $d40 'DOROI_VE'; $ph = DongThu $d40 'DRPHONG'; $kd = DongThu $d40 'KIEMDR'; $y = DongThu $d40 'DRLUUY'; $ht = Dong $d40 'HTML'
+if ($q.Count -eq 2 -and $k.Count -eq 2 -and $dx.Count -eq 1 -and $ve.Count -eq 2 -and $kd.Count -eq 4 -and $ht.Count -eq 2) {
+  $p1 = @($ph | Select-Object -First 6); $a = Kq $k[0]; $b = Kq $dx[0]; $c = Kq $k[1]
+  Kiem ($q[0] -match 'mat_bang=2 phong=6 den=2 bien=1 phuong_tien=1 nghi=2$') "DR quet 2 mat bang, 6 phong, 2 den, 1 bien, 1 binh, 2 ten block nghi la den" $q[0]
+  # 2 den khan cap theo ten, 1 block co chu EXIT; so do thoat nan khong phai den
+  $out = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\dr.out.txt")) -replace '\s+', ' '
+  Kiem ($out -match '2 block "DEN KHAN CAP"[^;]*: c. th. l. DEN_SUCO; 1 block "AAA"[^.]*: c. th. l. DEN_EXIT\. ' -and $out -notmatch 'block "SDTN_1"') "DR nhac block giong den chua co ma, bo qua so do thoat nan" ($y -join ' | ')
+  Kiem (@($p1 | Where-Object { $_ -match 'T1 loai=DuongThoatNan .* den=1 ngoai=0 bien=1 pt=0 ra=1 .* rong=2\.00 .*H.NH LANG$' }).Count -eq 1) "DR hanh lang: mot den, mot bien, rong 2 m, chi cua ra ngoai la loi ra" ($p1 -join ' | ')
+  # Phong hop: goc (20; 0) toi cua (2,5; 3,9) = 17,9 m > 13 m => phai co den. Van phong: goc (10; 10) toi cua (1,5; 6,1) = 9,4 m; cua WC khong la loi ra
+  Kiem (@($p1 | Where-Object { $_ -match 'loai=KhoangTrong dieu=5\.1\.1_f den=0 .* ra=1 dx=\d+ xa=1[78]\.\d .*PH.NG H.P$' }).Count -eq 1) "DR phong hop xa loi ra 17,9 m: phai xet" ($p1 -join ' | ')
+  Kiem (@($p1 | Where-Object { $_ -match 'loai=PhuongTien .* pt=1 ra=1 .* xa=9\.\d .*V.N PH.NG$' }).Count -eq 1 -and @($p1 | Where-Object { $_ -match 'loai=KhongCan .*WC$' }).Count -eq 1) "DR van phong: cua WC khong la loi ra, co binh chua chay nen xet 5 lux; ten doc tu trong block kien truc; WC khong xet" ($p1 -join ' | ')
+  Kiem (@($p1 | Where-Object { $_ -match 'T2 loai=DuongThoatNan .* den=0 ngoai=1 ' }).Count -eq 1) "DR hanh lang tang 2 nhan sang tu sanh qua o trong" ($p1 -join ' | ')
+  # Tay: I0 = 100/pi = 31,831 cd, MF 0,8, H 2,5: trung binh doc tim 20 m = 0,1.I0.MF.H2.[10/(2.H2.106,25) + atan(4)/(2.H3)] = 0,1.25,4648.6,25.(0,0075294 + 0,0424262) = 0,7951; dau tim (9,99 m; dai 0,5 m)
+  # nho nhat = 25,4648.6,25/(6,25 + 9,99^2 + 0,5^2)^2 = 159,155/106,300^2 = 0,0141 => 0,01
+  $hl = @($a.phong | Where-Object { $_.ten -match '^T1.*H.NH LANG' })[0]
+  Kiem ((Gan $hl.e_tb 0.79 1e-9) -and (Gan $hl.e_min 0.01 1e-9) -and $hl.muc -eq 'KhongDat' -and $a.ket_luan -eq 'KhongDat') "DR hanh lang mot den: trung binh 0,79 lux, nho nhat 0,01 lux, KHONG DAT" $k[0]
+  Kiem (@($b.phong | Where-Object { $_.them -gt 0 }).Count -ge 3 -and @($b.phong | Where-Object { $_.ten -match 'H.NH LANG' -and $_.e_tb -ge 1 -and $_.e_min -ge 0.5 }).Count -eq 2) "DR de xuat den: hai hanh lang du sang" $dx[0]
+  $n = [int](Truong $ve[0] 'den')
+  Kiem ($n -eq (@($b.phong | ForEach-Object { $_.them }) | Measure-Object -Sum).Sum -and $ve[0] -match 'ban_do=2 .* xoa_den=0 bang=2$' -and $kd[1] -match "den=$(2 + $n) dau=$n bang=2 .* cg=64000,") "DR ve: 2 ban do, 2 bang, moi den de xuat mot block, chu giai nam ngoai mat bang" "$($ve[0]) / $($kd[1])"
+  Kiem ($ve[1] -match "den=$n xoa_den=$n bang=2$" -and $kd[2] -eq $kd[1]) "DR ve lai: thay ban cu, khong chong den" "$($ve[1]) / $($kd[2]) / $($kd[1])"
+  Kiem ($q[1] -match "phong=6 den=$(2 + $n) " -and $kd[3] -match "den=$(2 + $n) " -and -not (Compare-Object @($b.phong | ForEach-Object { "$($_.ten) $($_.e_min) $($_.muc)" }) @($c.phong | ForEach-Object { "$($_.ten) $($_.e_min) $($_.muc)" }))) "DR quet lai (Enter = cua so cu): den da ve thanh den cua ban ve, do roi y nguyen" "$($q[1]) / $($dx[0]) / $($k[1])"
+  $f = $ht[0].Substring($ht[0].IndexOf('HTML ') + 5).Trim(); $w = $(if (Test-Path $f) { Get-Content -Raw -Encoding UTF8 $f } else { '' })
+  Kiem ($w -match 'data:image/png;base64,' -and $w -match 'id="so-do"') "DR thuyet minh co ban do mau" $f
+} else { Kiem $false "DR" "DOROI $($q.Count), KQ $($k.Count), DX $($dx.Count), VE $($ve.Count), KIEMDR $($kd.Count), HTML $($ht.Count) (mong 2, 2, 1, 2, 4, 2)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
