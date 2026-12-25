@@ -183,8 +183,8 @@ namespace TKPCCC
             new[] { "PCCC_THOATNAN", "Hatch gạch chéo ĐƯỜNG THOÁT NẠN", "Chọn polyline kín các lối thoát nạn (layer PCCC_THOAT_NAN)" },
             new[] { "PCCC_THUYETMINH", "Chèn thuyết minh theo các hệ có trên bản vẽ (văn mẫu)", "Bấm góc trên trái, cao chữ; mỗi hệ một cột, đọc lại số liệu" },
             new[] { "PCCC_VUNGBV", "Vẽ vùng bảo vệ bán kính R quanh thiết bị", "Nhập mã, bán kính R; báo thiết bị đứng lẻ" },
-            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 6 lệnh hút khói + 2 lệnh ắc quy.
-            new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, hút khói, ắc quy báo cháy, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
+            // 19_TINH_TOAN_PCCC (KE_HOACH_THUY_LUC 9.2): cửa sổ tính toán + 8 lệnh thủy lực / sơ đồ + 6 lệnh hút khói + 2 lệnh ắc quy + 2 lệnh thông gió tự nhiên.
+            new[] { "PCCC_TINHTOAN", "Mở cửa sổ TÍNH TOÁN PCCC (thủy lực TCVN 7336, sơ đồ không gian 3D, hút khói, thông gió tự nhiên, ắc quy báo cháy, nút ? công thức + căn cứ)", "Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh" },
             new[] { "PCCC_TT_THUYLUC", "Quét mạng ống sprinkler / họng nước để tính thủy lực TCVN 7336", "Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn cấp, vùng tính (hỏi lại cả bảng tầng đã nhập ở cửa sổ); quét xong cửa sổ PCCC_TINHTOAN tự mở, bấm Tính" },
             new[] { "PCCC_TT_TANG", "Thêm một tầng (khung + điểm gốc) vào bảng tầng của cửa sổ tính toán", "Bấm 2 góc khung (Enter = cả bản vẽ), rồi điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng" },
             new[] { "PCCC_TT_GAN", "Gán dữ liệu thủy lực cho ống, đầu phun còn thiếu (cao độ, DN, K, ống đứng, bỏ đoạn)", "Chọn đối tượng, chọn Caodo/Dn/K/Ongdung/Bo/Xoa, nhập giá trị; K chỉ ghi cho đầu phun, bỏ qua tủ họng, ống đứng, thiết bị khác" },
@@ -206,6 +206,8 @@ namespace TKPCCC
             new[] { "PCCC_TT_TANGAP_VE", "Vẽ sơ đồ nguyên lý tăng áp, bù khí và các bảng kết quả lên bản vẽ", "Bấm góc trên trái, Enter nhận cỡ chữ mặc định; vẽ lại thì thay bản cũ" },
             new[] { "PCCC_TT_ACQUY", "Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C)", "Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, nhập dòng điện theo catalogue" },
             new[] { "PCCC_TT_ACQUY_BANG", "Vẽ bảng tính ắc quy báo cháy lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ" },
+            new[] { "PCCC_TT_THONGGIO", "Chọn khu vực để tính thông gió (thoát khói) tự nhiên bằng áp suất hoặc theo NFPA 204", "Bấm vào từng phòng (gõ Chon để chọn polyline kín), Enter; tên và diện tích vào thẻ đang mở của cửa sổ PCCC_TINHTOAN, cửa sổ tự mở" },
+            new[] { "PCCC_TT_THONGGIO_BANG", "Vẽ bảng tính thông gió tự nhiên và hình mặt cắt lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng cách tính, cùng vùng, cùng tên khu vực thì thay hình cũ" },
             new[] { "PCCC_TT_DOROI", "Tính độ rọi đèn sự cố, kiểm biển exit, đề xuất chỗ thêm đèn (TCVN 13456:2022)", "Gán mã đèn bằng PCCC_GAN trước. Bấm hai góc quanh các mặt bằng (Enter = cửa sổ lần trước); cửa sổ PCCC_TINHTOAN tự mở, chọn mẫu đèn hoặc nhập quang thông, góc chiếu theo catalogue" },
             new[] { "PCCC_TT_DOROI_VE", "Vẽ bản đồ độ rọi, đèn đề xuất và bảng kết quả lên bản vẽ", "Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng); vẽ lại thì thay bản cũ" },
             new[] { "PCCC_TT_AMTHANH", "Tính mức âm của chuông, còi, loa báo cháy trong từng phòng, đề xuất chỗ thêm thiết bị", "Gán mã chuông, còi, loa bằng PCCC_GAN trước. Bấm hai góc quanh các mặt bằng (Enter = cửa sổ lần trước); cửa sổ PCCC_TINHTOAN tự mở" },

@@ -1,0 +1,198 @@
+{
+  "_mo_ta": "Trị số của phép tính 15 (thông gió tự nhiên). Mỗi khoá: gia_tri, don_vi, nguon, nguyen_van; nguon dạng <đường dẫn từ gốc repo>:<dòng> thì nguyen_van là đúng từng ký tự dòng đó. Khoá nf_*: theo bảng tính người dùng giao, chưa đối chiếu nguyên văn NFPA 204. Kích thước cửa, cao độ, diện tích, lưu lượng mặc định là SỐ MẪU, để trong mã, không ở đây.",
+  "hang_so": {
+    "g": {
+      "gia_tri": 9.81,
+      "don_vi": "m/s²",
+      "nguon": "bảng tính Excel \"hút khói tự nhiên 2025 vip pro\" người dùng giao 25/12/2026, ô E4",
+      "nguyen_van": "Gia tốc trọng trường (g) 9.81 m/s²"
+    },
+    "r": {
+      "gia_tri": 287.05,
+      "don_vi": "J/(kg·K)",
+      "nguon": "bảng tính Excel \"hút khói tự nhiên 2025 vip pro\" người dùng giao 25/12/2026, ô E7",
+      "nguyen_van": "Hằng số không khí (R) 287.05 J/kg.K"
+    },
+    "p": {
+      "gia_tri": 101325,
+      "don_vi": "Pa",
+      "nguon": "bảng tính Excel \"hút khói tự nhiên 2025 vip pro\" người dùng giao 25/12/2026, ô G8",
+      "nguyen_van": "Với P: = 101325 Pa"
+    },
+    "do_k": {
+      "gia_tri": 273,
+      "don_vi": "K",
+      "nguon": "bảng tính Excel \"hút khói tự nhiên 2025 vip pro\" người dùng giao 25/12/2026, ô E5, công thức",
+      "nguyen_van": "300+273"
+    },
+    "t1_soi": {
+      "gia_tri": 300,
+      "don_vi": "°C",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:104",
+      "nguyen_van": "> γ = 6 N/m3, t = 300 °C – khi vật cháy ở dạng sợi và khói được thải từ hành lang hay từ"
+    },
+    "t1_ran": {
+      "gia_tri": 450,
+      "don_vi": "°C",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:103",
+      "nguyen_van": "> γ = 5 N/m3, t = 450 °C – khi chất cháy ở dạng vật thể rắn;"
+    },
+    "t1_long_khi": {
+      "gia_tri": 600,
+      "don_vi": "°C",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:102",
+      "nguyen_van": "> γv = 4 N/m3, t = 600 °C – khi chất cháy là dạng khí hay lỏng;"
+    },
+    "t0": {
+      "gia_tri": 40.6,
+      "don_vi": "°C",
+      "nguon": "QCVN 02:2022/BXD Bảng A.5 Nhiệt độ không khí cao nhất tuyệt đối tháng và năm (oC), trạm 136, trang PDF 131",
+      "nguyen_van": "136.Đồng Phú (Đồng Xoài) 37,7 38,2 40,6 40,1 40,0 36,5 35,5 35,1 35,5 35,7 35,0 36,2 40,6"
+    },
+    "k_hh": {
+      "gia_tri": 0.85,
+      "don_vi": "",
+      "nguon": "bảng tính Excel \"hút khói tự nhiên 2025 vip pro\" người dùng giao 25/12/2026, ô G10; quy ước, chưa có tiêu chuẩn",
+      "nguyen_van": "Chọn diện tích lỗ bù khí 1m² .Diện tích hữu hiệu A1= A x 85% = 1 x 85% = 0.85 m²"
+    },
+    "cd": {
+      "gia_tri": 0.65,
+      "don_vi": "",
+      "nguon": "ASHRAE Handbook Fundamentals 2021 SI, chương 16, công thức (38), trang PDF 434",
+      "nguyen_van": "A discharge coefficient of CD = 0.65 should then be used."
+    },
+    "z_min": {
+      "gia_tri": 2,
+      "don_vi": "m",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:21",
+      "nguyen_van": "Có thể áp dụng một hoặc đồng thời nhiều giải pháp nêu trên, và phải bảo đảm điều kiện biên dưới của lớp khói không thấp hơn 2 m (hoặc lấy theo giá trị quy định trong tài liệu chuẩn áp dụng)146 so với mặt sàn cao nhất có thể đi bộ trong gian phòng hoặc trong hành lang được bảo vệ chống khói. 145 Đoạn “Nếu không có các quy định cụ thể về thời gian tiếp cận công trình của lực lượng chữa cháy và thời gian mà lực lượng chữa cháy sẽ hoạt động trong công trình để chữa cháy, và không có yêu cầu về bảo vệ tài sản khi xảy ra cháy, thì việc thiết kế bảo vệ chống khói của nhà cần bảo đảm mục tiêu tối thiểu là an toàn cho người thoát nạn ra ngoài.” được bổ sung theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. 146 Cụm từ “(hoặc lấy theo giá trị quy định trong tài liệu chuẩn áp dụng)” được bổ sung theo quy định tại"
+    },
+    "cua_thoat_thap": {
+      "gia_tri": 2.2,
+      "don_vi": "m",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:83",
+      "nguyen_van": "CHÚ THÍCH 4155: Để thông gió tự nhiên khi có cháy cho các gian phòng hoặc hành lang, cũng có thể bố trí (phân bố tương đối đều) các ô cửa mở trên kết cấu bao che ngoài của gian phòng, hành lang ở độ cao không nhỏ hơn 2,2 m từ mặt sàn đến mép dưới của ô cửa và với tổng diện tích hữu hiệu không nhỏ hơn 2,5 % diện tích sàn của gian phòng, hành lang."
+    },
+    "a2_ty_le": {
+      "gia_tri": 0.025,
+      "don_vi": "",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:83",
+      "nguyen_van": "CHÚ THÍCH 4155: Để thông gió tự nhiên khi có cháy cho các gian phòng hoặc hành lang, cũng có thể bố trí (phân bố tương đối đều) các ô cửa mở trên kết cấu bao che ngoài của gian phòng, hành lang ở độ cao không nhỏ hơn 2,2 m từ mặt sàn đến mép dưới của ô cửa và với tổng diện tích hữu hiệu không nhỏ hơn 2,5 % diện tích sàn của gian phòng, hành lang."
+    },
+    "v_max": {
+      "gia_tri": 6,
+      "don_vi": "m/s",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md:269",
+      "nguyen_van": "a) Cấp không khí theo cơ chế tự nhiên: sử dụng các ô cửa, cửa sổ, hoặc khe hở khác có thể thông với không khí bên ngoài (mở khi có cháy). Các ô cửa, cửa sổ, khe hở phải được bố trí ở phần dưới của khu vực được bảo vệ. Tổng diện tích thông khí của các lỗ mở (phần ô cửa, cửa sổ, khe hở nằm dưới biên dưới của tầng khói) phải được xác định phù hợp với D.4 và đáp ứng yêu cầu vận tốc dòng không khí đi qua các lỗ cửa không vượt quá 6 m/s (không yêu cầu vận tốc này đối với các lỗ mở để bù không 161 Đoạn “Để bù lại khối tích khói đã bị hút ra khỏi gian phòng bởi hệ thống hút xả khói, phải thiết kế hệ thống cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” được thay thế bởi đoạn: “Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức:” theo quy định tại Phụ lục D của Sửa đổi 1:2023 QCVN 06:2022/BXD ban hành kèm theo Thông tư số 09/2023/TT-BXD, có hiệu lực kể từ ngày 01 tháng 12 năm 2023. khí mà con người không thoát nạn qua đó);162"
+    },
+    "bu_ty_le": {
+      "gia_tri": 0.85,
+      "don_vi": "",
+      "nguon": "07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md:127",
+      "nguyen_van": "  - TCVN 5687 G.7.1: \"Khuyến nghị rằng không khí cấp bù được thiết kế ở mức 85 % đến 95 % lượng khói thải, không bao gồm rò rỉ qua các đường dẫn nhỏ\" — trích từ tài liệu [18] cho **không gian có thể tích lớn** ([T5687] tr. in 71).",
+      "pham_vi": "không gian có thể tích lớn"
+    },
+    "ks_tu_nhien": {
+      "gia_tri": 1.2,
+      "don_vi": "",
+      "nguon": "01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md:181",
+      "nguyen_van": "- Ks là hệ số, lấy bằng 1,0; đối với hệ thống thải khói bằng hút tự nhiên kết hợp với chữa cháy bằng hệ phun nước sprinkler lấy bằng 1,2"
+    },
+    "nf_xc": {
+      "gia_tri": 0.7,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (Qc = 70 % Q)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_l_d": {
+      "gia_tri": 1.02,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.1 (L = -1,02D + 0,235Q^0,4)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_l_q": {
+      "gia_tri": 0.235,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.1 (L = -1,02D + 0,235Q^0,4)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_zv_d": {
+      "gia_tri": 1.02,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.2 (zo = 0,083Q^0,4 - 1,02D)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_zv_q": {
+      "gia_tri": 0.083,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.2 (zo = 0,083Q^0,4 - 1,02D)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_mp_lua": {
+      "gia_tri": 0.0056,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L từ zs trở lên)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_mp_1": {
+      "gia_tri": 0.071,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L nhỏ hơn zs)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_mp_2": {
+      "gia_tri": 0.027,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L nhỏ hơn zs)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_k": {
+      "gia_tri": 0.5,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.4.4",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_cp": {
+      "gia_tri": 1.0,
+      "don_vi": "kJ/(kg·K)",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.4.3 (Cp của khói)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_cdv": {
+      "gia_tri": 0.55,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục D.7, Bảng 9.2.4.2",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_cdi": {
+      "gia_tri": 0.55,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục D.7; Excel không có hệ số này, lấy bằng hệ số cửa thoát khói",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_av_max": {
+      "gia_tri": 2,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.1.1 (mỗi cửa tối đa 2d²)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_s": {
+      "gia_tri": 4,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.2 (S tối đa 4Hv)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_r": {
+      "gia_tri": 2.8,
+      "don_vi": "",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.3 (r tối đa 2,8Hv)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    },
+    "nf_dt": {
+      "gia_tri": 110,
+      "don_vi": "K",
+      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục A.10.1.1, A.4.4.3 (110 °C)",
+      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+    }
+  }
+}

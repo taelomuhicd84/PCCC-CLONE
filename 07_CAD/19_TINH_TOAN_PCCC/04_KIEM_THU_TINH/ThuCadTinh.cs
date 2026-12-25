@@ -22,6 +22,7 @@
 // MPL (kiến trúc nằm trong một block, tuyến thoát nạn, chữ ghi dây vẽ rời chạy dọc hành lang), KIEMMPL (quét, in phòng), MPL2, KIEMMPL2 (bảy nhà cách nhau 100 m: tên phòng kèm zone, kích thước, font VNI; ống trên layer có chữ TUONG; kiến trúc vẽ rời có khung tên; thang ngoài mọi vùng; vách trượt một nét; tam cấp, thang hai vế có vách giữa; vùng người dùng vẽ quanh thang),
 // MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
 // DR (phép tính 17: tầng 1 hành lang, hai phòng, WC trong phòng; tầng 2 sảnh thông hành lang qua ô trống), KIEMDR (phòng của phiên, đếm đèn, bản đồ, bảng trên bản vẽ), DRANH (ghi PNG từng bản đồ vào TKPCCC_MP_PNG),
+// TG, TGM (phép tính 15: mặt bằng HK + hai polyline kín 10 x 8 m, 5 x 4 m có chữ tên + hai polyline 4 x 3 m không tên; TGM theo mét), TGNFPA (mở thẻ NFPA 204), TGSAI, TGDUNG (gõ sai, gõ lại ô khoảng cách hai cửa của thẻ bằng áp suất, về thẻ đó), TGKHAC (phiên thành của bản vẽ khác), TGTEN (gõ tay tên khu vực), KIEMTG (đếm bảng, hình theo dấu thonggio).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -43,6 +44,7 @@ using TKPCCC.TinhToan.AmThanh;
 using TKPCCC.TinhToan.HutKhoi;
 using TKPCCC.TinhToan.MoPhong;
 using TKPCCC.TinhToan.TangAp;
+using TKPCCC.TinhToan.ThongGio;
 using TKPCCC.TinhToan.ThuyLuc;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -142,6 +144,11 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKMOTD") { TKPCCC.Lenh.TT_HkMoHe("HK-T1-P"); ed.WriteMessage("\n[THU] MOHE " + string.Join(" ", PhienHutKhoi.Tinh().Loi.ToArray())); return; }
                 if (ca.StartsWith("HKTEN")) { NhapHk("HK_TEN", "HK-0" + ca[5]); if (ca == "HKTEN2") NhapHk("HK_H", "850"); return; }
                 if (ca == "HKKHAC") { NhapHk("HK_H", "650"); PhienHutKhoi.BanVe = "khac.dwg"; PhienHutKhoi.DauBanVe = "khac"; return; }
+                if (ca == "KIEMTG") { KiemTg(ed); return; }
+                if (ca == "TGNFPA") { PhienThongGio.Cach = PhienThongGio.NFPA; return; }
+                if (ca == "TGSAI" || ca == "TGDUNG") { PhienThongGio.Cach = PhienThongGio.AP_SUAT; PhienThongGio.Sua(PhienThongGio.Tim(PhienThongGio.AP_SUAT, "TGA_H"), ca == "TGSAI" ? "abc" : "4,4"); return; }
+                if (ca == "TGTEN") { PhienThongGio.Sua(PhienThongGio.Tim(PhienThongGio.AP_SUAT, "TGA_TEN"), "Kho tạm"); return; }
+                if (ca == "TGKHAC") { PhienThongGio.BanVe = "khac.dwg"; PhienThongGio.DauBanVe = "khac"; return; }
                 if (ca == "AQTAY")
                 {
                     PhienAcQuy.Tb.Find(delegate(TbAcQuy t) { return t.Ma == "BC_NHIET"; }).Sl = "65";
@@ -185,6 +192,7 @@ namespace TKPCCC.ThuTinh
                         case "AQ": CaAcQuy(); break;
                         case "AQM": CaAcQuyMet(); break;
                         case "HK": CaHk(); break;
+                        case "TG": case "TGM": CaTg(ca == "TGM"); break;
                         case "HKVONG": VongHk(); break;
                         case "HKTD": TuDongHk(); break;
                         case "HKTD2": TuDongHk2(); break;
@@ -207,7 +215,7 @@ namespace TKPCCC.ThuTinh
                     }
                     tr.Commit();
                 }
-                if (ca == "AQM") db.UpdateExt(true); // khổ bản vẽ là căn cứ đoán đơn vị (Lenh.KiemDonVi)
+                if (ca == "AQM" || ca == "TGM") db.UpdateExt(true); // khổ bản vẽ là căn cứ đoán đơn vị (Lenh.KiemDonVi)
                 ed.WriteMessage("\n[THU] DUNG " + ca + " thamso=" + fileCa + ".json");
             }
             catch (System.Exception ex) { ed.WriteMessage("\n[THU] LOI " + ca + ": " + ex.Message); }
@@ -224,6 +232,62 @@ namespace TKPCCC.ThuTinh
             PhienDoRoi.Phong.Clear(); PhienDoRoi.Den.Clear(); PhienDoRoi.Ts.Clear(); PhienDoRoi.BanVe = "";
             PhienAmThanh.Mb.Clear(); PhienAmThanh.Loai.Clear(); PhienAmThanh.Ts.Clear(); PhienAmThanh.BanVe = "";
             XoaPhienHk();
+            PhienThongGio.Cach = PhienThongGio.AP_SUAT; PhienThongGio.BanVe = ""; PhienThongGio.DauBanVe = ""; PhienThongGio.LuuY.Clear(); Lenh.TT_TgTam[0] = Lenh.TT_TgTam[1] = "";
+            foreach (int c in new int[] { PhienThongGio.AP_SUAT, PhienThongGio.NFPA }) foreach (ThamSo o in new List<ThamSo>(PhienThongGio.Ts(c))) PhienThongGio.Sua(o, "");
+        }
+
+        // ---------------- phép tính 15 thông gió tự nhiên ----------------
+
+        void CaTg(bool met)
+        {
+            CaHk();
+            Them(KhungHk(5000, -8000, 10000, 8000)); ChuHk(2000, -8000, "SẢNH THÔNG TẦNG", 300);
+            Them(KhungHk(14500, -10000, 5000, 4000)); ChuHk(13000, -10000, "HÀNH LANG", 300);
+            Them(KhungHk(32000, -10500, 4000, 3000)); Them(KhungHk(38000, -10500, 4000, 3000));
+            if (!met) return;
+            foreach (ObjectId id in ms) { Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite); if (!e.IsErased) e.TransformBy(Matrix3d.Scaling(0.001, Point3d.Origin)); }
+            db.Insunits = UnitsValue.Meters;
+        }
+
+        /// Một dòng cho mỗi dấu thonggio: bảng và hình, để so chỗ đặt, cỡ chữ; dòng cuối là số đối tượng của cả model space.
+        void KiemTg(Editor ed)
+        {
+            using (tr = db.TransactionManager.StartTransaction())
+            {
+                SortedDictionary<string, List<Entity>> nhom = new SortedDictionary<string, List<Entity>>(StringComparer.Ordinal); int tong = 0;
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); tong++;
+                    using (ResultBuffer rb = e.GetXDataForApplication(APP))
+                    {
+                        if (rb == null) continue;
+                        foreach (TypedValue v in rb)
+                        {
+                            string s = v.Value as string; if (s == null || !s.StartsWith("thonggio=")) continue;
+                            if (!nhom.ContainsKey(s)) nhom[s] = new List<Entity>();
+                            nhom[s].Add(e);
+                        }
+                    }
+                }
+                foreach (KeyValuePair<string, List<Entity>> n in nhom)
+                {
+                    Table t = null; int hinh = 0, bang = 0; double chu = double.MaxValue, trai = double.MaxValue, tren = double.MinValue; bool lopDung = true;
+                    foreach (Entity e in n.Value)
+                    {
+                        if (e is Table) { t = (Table)e; bang++; continue; }
+                        hinh++; lopDung &= e.Layer.StartsWith("PCCC_TT_TG_");
+                        DBText c = e as DBText; if (c != null) chu = Math.Min(chu, c.Height);
+                        trai = Math.Min(trai, e.GeometricExtents.MinPoint.X); tren = Math.Max(tren, e.GeometricExtents.MaxPoint.Y);
+                    }
+                    if (t == null) { ed.WriteMessage("\n[THU] LOI KIEMTG: co hinh, khong co bang " + n.Key); continue; }
+                    Extents3d x = t.GeometricExtents; int hong = 0;
+                    for (int r = 0; r < t.Rows.Count; r++) for (int c = 0; c < t.Columns.Count; c++) if (t.Cells[r, c].TextString.Contains("##")) hong++;
+                    ed.WriteMessage(string.Format(CultureInfo.InvariantCulture, "\n[THU] KIEMTG bang={0} dong={1} x={2:0.##} tren={3:0.##} cao={4:0.###} lop={5} hinh={6} cach_cao={7:0.#} lech_cao={8:0.#} chu={9:0.###} lop_hinh={10} hong={11} {12}",
+                        bang, t.Rows.Count, x.MinPoint.X, x.MaxPoint.Y, t.Cells[2, 0].TextHeight, t.Layer, hinh, (trai - x.MaxPoint.X) / t.Cells[2, 0].TextHeight, (tren - x.MaxPoint.Y) / t.Cells[2, 0].TextHeight, chu, lopDung ? 1 : 0, hong, n.Key));
+                }
+                ed.WriteMessage("\n[THU] KIEMTGTONG " + tong);
+                tr.Commit();
+            }
         }
 
         // ---------------- phép tính 13 hút khói ----------------

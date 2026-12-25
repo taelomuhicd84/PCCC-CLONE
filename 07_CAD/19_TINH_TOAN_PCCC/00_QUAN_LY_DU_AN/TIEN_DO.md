@@ -3,18 +3,15 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
-## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 16:05, ĐÃ SỬA THEO SOÁT, CHỜ CẢ BỘ THỬ)
-Người dùng giao 25/12: thêm tính thông gió tự nhiên bằng NFPA 204 và bằng áp suất theo file "hút khói tự nhiên 2025 vip pro.xlsx", xem và điều chỉnh hợp lí, form gọn gàng giống file đó, làm plugin.
-Nguồn sự thật: `KE_HOACH_THONG_GIO.md`; nội dung nút ? trong nhánh: `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`. Đồ nghề, PDF, ảnh, log thử: `C:\TKPCCC_THU\tg15` máy ADMIN (`log\`, `anh\`).
-- XONG: mã + sửa theo soát đã commit, push trên nhánh `tinh-15` (worktree `C:\TKPCCC_THU\Temp\wt_15`, `c4407031`, rồi trộn `main` tới `3571284d`). Trên mã đó, từng bộ riêng đều đạt: `thu_tinh_toan -PhepTinh 15` 397 ca, `thu_trang` 347, `thu_cad_tinh -Chi tg` 16/16, `bien_dich_thu`.
-- Soát hai góc: 2 CHẶN, 9 NÊN SỬA, đã sửa hết (`C:\TKPCCC_THU\Temp\review_15_loi.md`, `review_15_giao_dien.md`). Đổi so với kế hoạch: thêm dòng 23 "Q2 khi đáy lớp khói ở Y (Q2k)", lực đẩy chỉ trên z2 − Y (trước báo ĐẠT sai); NFPA tính tới tâm cửa thoát (d − hv);
-  6 m/s so bằng vận tốc trung bình Cd·V1; hệ số gõ tay không dẫn tiêu chuẩn; z1 chưa gõ thì theo cửa bù khí sát sàn; T1 cao hơn H.3 thì cảnh báo; khoá vẽ lại bảng thêm tâm vùng; lăn chuột không đổi ô chọn.
-- Số mẫu, Excel → plugin: A: H1 3,72 → 3,30 m; z0 4,22 → 3,80 m; V2 2,46 → 4,23 m/s; Q1tt 4,89 → 2,99; Q2tt 4,89 → 5,46 m³/s; mới có Q2k 4,04. B: Av cần 183 → 26,8 m². Lý do từng dòng: mục 10 của `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`.
-- **VIỆC KẾ:** (1) xem ảnh `anh\form_ap_suat_cuoi.png`, `form_nfpa.png`; (2) trong worktree `git merge main`, rồi `C:\TKPCCC_THU\log_tl\test_tong_admin.ps1 -W C:\TKPCCC_THU\Temp\wt_15 -Main <gốc cây chính>` lần lượt `-Chi build`, `-Chi cad`, `-Chi nhe`;
-  (3) `git merge --ff-only tinh-15` ở cây chính, dựng gói (`nap_admin.sh`, `thu_goi_admin.ps1`); (4) AutoCAD thật trên bản chép, chỉ khi không có `acad.exe` nào mở: `C:\TKPCCC_THU\tg15\gui15.ps1 -W <cây đã dựng> -Muc 15 -Diem "1011882,1669947"` qua `Cong.exe` (điểm này đã thử, ra sảnh 93,16 m²), xem ảnh;
-  (5) sửa `KE_HOACH_THONG_GIO.md` theo mục SOÁT ở trên, ghi `README.md`, `LICH_SU.md`, push `main` + `tinh-15`; (6) tin kết cho người dùng: cách mở, bảng ngắn số Excel và số plugin kèm lý do, điều chưa kiểm được, nhắc gửi NFPA 204 tiếng Việt.
-- Ghi nợ, không sửa trong đợt này: lưới dùng chung `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16) bị lăn chuột đổi ô chọn, chép `LanChuot` của `TrangThongGio.cs` sang; `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`) để ô mở đầu bằng "=" thì AutoCAD hiểu là công thức, in `####` (lệnh của 15 đã tự bỏ dấu "="); `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc; `TT_TgHoiVung` chép vòng hỏi phòng của `TT_HutKhoi`, sửa cách nhận phòng thì sửa cả hai.
+## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 16:55, XONG, đã vào `main`, đã dựng gói)
+Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONGGIO` (bấm trong phòng). Công thức, chỗ Excel sai, số đối chứng: `KE_HOACH_THONG_GIO.md`. File nào làm gì: `README.md`. Đồ nghề, ảnh, log: `C:\TKPCCC_THU\tg15` máy ADMIN; thử AutoCAD thật: `gui15.ps1` ở đó.
 - Chờ người dùng (không chặn): bản NFPA 204 tiếng Việt chỉ có ở OneDrive máy HP; có file đó thì đối chiếu các trị số NFPA ở mục 6 của kế hoạch.
+- Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
+- Ghi nợ, chưa sửa, đều ở phần dùng chung:
+  - `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16): lăn chuột khi ô chọn đang mở thì đổi lựa chọn, kết luận đổi theo. Chép `LanChuot` của `TrangThongGio.cs` sang.
+  - `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`): ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####` (lệnh của 15 tự bỏ dấu "="); bảng lấy màu hiện hành của bản vẽ, bản vẽ đang để màu đỏ thì cả bảng đỏ.
+  - `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc: phòng ra tên "Vùng 1", trang có nhắc đặt lại.
+  - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.
 
 ## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 15:45, MÃ ĐÃ GHÉP, CÒN SOÁT)
 Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (8.11, 8.12 thắng các mục trước). Báo cáo agent: `review_19/dot_1.md`, `review_19/dot_2.md`.
@@ -49,9 +46,11 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
 - **SOÁT HAI LƯỢT XONG, ĐÃ SỬA HẾT, ĐÃ GỘP (25/12 16:30).** `tinh-tong` (`6cd8a52`, đã đẩy, worktree `C:\TKPCCC_THU\Temp\wt_tong`) = nền + 14 + 17 + 18 + `main` lúc 16:08. Không còn agent nào chạy. Phát hiện của hai lượt: `C:\TKPCCC_THU\Temp\rv3\`, `rv4\`; báo cáo sửa của 14, 18: file kết quả workflow `w84qb1i7q`, `w1nfaw08m`.
   Thử trên bản gộp: 05 256 ca, 17 698, 18 1564, trang dr, at, nhóm CAD mp, mp2, mpl, dr, at, at2 đều đạt; năm bản vẽ thật của 17, 18 chạy lại đạt (ảnh `C:\TKPCCC_THU\Temp\that6\<tên>\ban_ve.png`).
 - **VIỆC KẾ, theo thứ tự:**
-  (1) Đọc kết quả lượt chạy nền `bash C:\TKPCCC_THU\Temp\vong_14.sh` (14 trên bản gộp: `v14_*.log`; rồi sáu bản vẽ thật): không có thì chạy lại. Xem ảnh `that6\ta\{so_do,bang}.png` (van xả áp nay theo từng tầng) và `that6\denks\ban_ve.png` (đèn góc hành lang hết kẹt cặp).
-  (2) AutoCAD thật: dựng `wt_tong` (`C:\TKPCCC_THU\log_tl\test_tong_admin.ps1 -Chi build`), rồi `gui3\gui4.ps1 -W C:\TKPCCC_THU\Temp\wt_tong -Muc 14|17|18` (14 chưa thử bước vẽ), chép ảnh vào `12_KET_QUA/BA_PHEP_TINH/autocad_that/`, gửi người dùng.
-  (3) `git merge main` vào `tinh-tong` nếu `main` đã đi tiếp (phiên 15, 19 cũng thêm phép tính: xung đột kiểu cộng dồn ở `Lenh.cs`, `PhanHe.cs`, `LUAT.md`, `CuaSoTinhToan.cs`, script thử), rồi cả bộ thử một lần: `test_tong_admin.ps1 -W ... -Main <gốc cây chính>` lần lượt `-Chi cad`, `-Chi nhe`.
+  (1) XONG 16:35: 14 trên bản gộp đạt (898 ca, trang, CAD). AutoCAD thật chạy cả 14, 17, 18, quét và vẽ được; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/` đã gửi người dùng. Sáu bản vẽ thật chạy lại không lỗi, đã xem ảnh (`denks` 9 đèn còn 8, hết cặp đèn kẹt ở góc).
+  (2) Cả bộ thử trên `tinh-tong` `e520f8c`, xong 16:56 (`C:\TKPCCC_THU\Temp\ca_bo_1656.kq`): `chay_thu` 843 DAT, 2 LOI (`hoc_bao_chay` khung 7 và khung 6, số đếm bằng lần trước), trong đó tính toán 7802 ca, CAD, trang đều đạt; `thu_mcp` 17 DAT.
+  CÒN PHẢI XEM: `npm test` CHƯA CHẠY (worktree không có `vitest`); `pytest` 7 hỏng, mốc cũ 5: tìm hai ca mới (nghi `test_xuat_word` vì thiếu gói node, và `test_khong_co_loi_lien_ket`); `kiem_lien_ket` 7 lỗi, chưa đọc từng lỗi.
+  (2b) Sửa một dòng, CHƯA LÀM: bảng kết quả lấy màu hiện hành của bản vẽ (bản vẽ đang để đỏ thì cả bảng đỏ, thấy ở `mb_den`, `mb_loa`; in ra vẫn đen). Chỗ sửa: `05_NEN_TANG_TINH/cad/KhungCad.cs`, `TT_DungBang`, ngay sau dòng đặt `LayerId` thêm `t.ColorIndex = 256;` (layer của bảng đã là màu 7). Ca đỏ trước: khối `MPSO` của `ThuCadTinh.cs` đang đặt sẵn màu hiện hành đỏ, vẽ thêm một bảng ở đó rồi in màu; `Kiem` cạnh "MP chu giai mau 7". Chạy `thu_cad_tinh.ps1` nhóm `mp`, `dr`. Đây là file nền, 10, 13, 16 cũng dùng.
+  (3) `main` ĐÃ đi tiếp: phép tính 15 vào `main` lúc `c9b6c78`. `git merge main` vào `tinh-tong`: xung đột kiểu cộng dồn ở `Lenh.cs`, `PhanHe.cs`, `LUAT.md`, `CuaSoTinhToan.cs`, script thử; gộp xong chạy lại cả bộ thử một lần rồi mới đưa vào `main`.
   (4) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (là phần đầu của bản trong nhánh, so lại trước), `git merge --ff-only tinh-tong`, dựng gói (`nap_admin.sh`, `thu_goi_admin.ps1`), `thu_gui` khi không có AutoCAD nào mở.
   (5) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
 

@@ -30,7 +30,7 @@ namespace TKPCCC.TinhToan
             new string[] { "12", "12 · Bơm", "", "" },
             new string[] { "13", "13 · Hút khói", "TKPCCC.TinhToan.HutKhoi.TrangHutKhoi", "13_HUT_KHOI.md" },
             new string[] { "14", "14 · Tăng áp, bù khí", "TKPCCC.TinhToan.TangAp.TrangTangAp", "14_TANG_AP_BU_KHI.md" },
-            new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
+            new string[] { "15", "15 · Thông gió tự nhiên", "TKPCCC.TinhToan.ThongGio.TrangThongGio", "15_THONG_GIO_TU_NHIEN.md" },
             new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },
             new string[] { "17", "17 · Độ rọi đèn sự cố, exit", "TKPCCC.TinhToan.DoRoi.TrangDoRoi", "17_DO_ROI_SU_CO.md" },
             new string[] { "18", "18 · Âm thanh còi, chuông, loa", "TKPCCC.TinhToan.AmThanh.TrangAmThanh", "18_AM_THANH_BAO_CHAY.md" } };

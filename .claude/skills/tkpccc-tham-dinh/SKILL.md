@@ -73,6 +73,10 @@ Bảng đối chiếu không bắt được ba loại lỗi này; thấy thì th
    hệ thống đó, khoản miễn nào áp dụng, còn lại mới là thiếu. Phòng có đầu báo mà không có đầu phun (hoặc ngược lại), hoặc sàn lửng chỉ có mặt bằng của một hệ thống, thì phải giải thích được.
    Thiết bị vẽ trên mặt bằng phải có dây hoặc ống nối tới. Phòng không ghi công năng (phòng nhân viên, sàn lửng) mà công năng quyết định loại đầu báo thì yêu cầu ghi rõ, không tự cho là không có chỗ ngủ.
 3. **Danh mục cơ quan thẩm định hay nêu**: `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cong-van-pc07-huong-dan.md` mục 4.
+- Hai tờ trái nhau: mở cả hai tờ, xác định tờ nào vẽ sai rồi mới viết cách sửa (25/12: agent báo "sai chiều van một chiều", mở lại thì một tờ ghi nhầm chú thích hai họng nước).
+- Khu thông tầng: xem mặt bằng tầng trên trước khi nêu thiếu đầu báo, đầu phun. Hình không có chú thích: tìm tên ở mặt cắt, sơ đồ trước khi nêu.
+- Tín hiệu giám sát bơm, van, mực nước thường nằm ở sơ đồ báo cháy, không ở sơ đồ trạm bơm: mở cả hai.
+- Một lỗi ở nhiều vị trí trên một tờ: tối đa khoảng 4 vị trí một kiến nghị; nhiều hơn thì tách theo điểm của điều, vì mũi tên từ một ô sẽ chồng chéo.
 
 ## Nguyên tắc
 1. Thông tin trước, kết luận sau: điền `cong_trinh` một lần, mỗi số liệu kèm `nguon` ("trang 5 mặt cắt A-A", "người dùng", "ước lượng");
