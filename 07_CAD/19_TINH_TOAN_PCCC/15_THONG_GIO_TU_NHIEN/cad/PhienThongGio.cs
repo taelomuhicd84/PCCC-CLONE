@@ -68,7 +68,7 @@ namespace TKPCCC.TinhToan.ThongGio
         static List<ThamSo> TaoApSuat()
         {
             List<ThamSo> d = new List<ThamSo>(), hk = ThamSoHk.TaoVung("", 0);
-            O(d, "TGA_TEN", N_KV, "Tên khu vực", "", "", "Sảnh thông tầng", double.NaN, double.NaN, "", "In ở dòng \"Cụ thể\"; mỗi tên một bảng trên bản vẽ");
+            O(d, "TGA_TEN", N_KV, "Tên khu vực", "", "", "Sảnh thông tầng", double.NaN, double.NaN, "", "In ở dòng \"Cụ thể\"; mỗi vùng, mỗi tên một bảng trên bản vẽ");
             O(d, "TGA_T1", N_T, "Nhiệt độ khói trong công trình (T1)", "T1", "°C", V(So(KHOA_T1[0])), 50, 1500, TC + "phụ lục H, H.3", "Điền theo vật cháy, gõ đè được");
             Hop(d, "TGA_LOAI", N_T, "Vật cháy", TC + "phụ lục H, H.3", "Chọn thì T1 điền theo bảng", "Sợi; hành lang, sảnh", "Vật thể rắn", "Chất lỏng, khí");
             O(d, "TGA_T0", N_T, "Nhiệt độ không khí ngoài công trình (T0)", "T0", "°C", V(So("t0")), -10, 60, CC_T0, GC_T0);
@@ -92,7 +92,7 @@ namespace TKPCCC.TinhToan.ThongGio
         {
             List<ThamSo> d = new List<ThamSo>();
             const string N_CHAY = "Nhà và đám cháy";
-            O(d, "TGB_TEN", N_KV, "Tên khu vực", "", "", "Nhà xưởng", double.NaN, double.NaN, "", "In ở dòng \"Cụ thể\"; mỗi tên một bảng trên bản vẽ");
+            O(d, "TGB_TEN", N_KV, "Tên khu vực", "", "", "Nhà xưởng", double.NaN, double.NaN, "", "In ở dòng \"Cụ thể\"; mỗi vùng, mỗi tên một bảng trên bản vẽ");
             O(d, "TGB_H", N_CHAY, "Chiều cao từ sàn tới nóc gió (H)", "H", "m", "11", 2.5, 100, "", "");
             O(d, "TGB_S", N_CHAY, "Diện tích sàn khu vực (F)", "F", "m²", "3.600", 1, 1e6, "", "Bấm Chọn vùng để lấy trên bản vẽ");
             O(d, "TGB_AF", N_CHAY, "Diện tích đám cháy (Af)", "Af", "m²", "45", 0.1, 1e4, "", "");
@@ -536,7 +536,7 @@ namespace TKPCCC.TinhToan.ThongGio
         public static string GhiThuyetMinh(KqTg kq)
         {
             if (kq.Loi.Count > 0) throw new InvalidOperationException(string.Join(" ", kq.Loi.ToArray()));
-            if (kq.Hinh != null && kq.Hinh.Net.Count > 0) kq.So.AnhPng = VeGdi.Png(HinhTg.Tao(kq, 24), 1000, 620);
+            if (kq.Hinh != null && kq.Hinh.Net.Count > 0) kq.So.AnhPng = VeGdi.Png(kq.Hinh, 1000, 420);
             string md = TimDuLieu.DocChu(TimDuLieu.FileTriThuc(TRI_THUC));
             return ThuyetMinhHtml.Ghi(kq.So, md == null ? null : MdHtml.LayMuc(md, 9), ThuMucKq, kq.Cach == NFPA ? "THONG_GIO_NFPA_204" : "THONG_GIO_AP_SUAT");
         }

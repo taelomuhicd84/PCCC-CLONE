@@ -205,7 +205,7 @@ namespace TKPCCC
             new[] { "PCCC_TT_ACQUY", "Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C)", "Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ PCCC_TINHTOAN tự mở, nhập dòng điện theo catalogue" },
             new[] { "PCCC_TT_ACQUY_BANG", "Vẽ bảng tính ắc quy báo cháy lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ" },
             new[] { "PCCC_TT_THONGGIO", "Chọn khu vực để tính thông gió (thoát khói) tự nhiên bằng áp suất hoặc theo NFPA 204", "Bấm vào từng phòng (gõ Chon để chọn polyline kín), Enter; tên và diện tích vào thẻ đang mở của cửa sổ PCCC_TINHTOAN, cửa sổ tự mở" },
-            new[] { "PCCC_TT_THONGGIO_BANG", "Vẽ bảng tính thông gió tự nhiên và hình mặt cắt lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng cách tính, cùng tên khu vực thì thay hình cũ" },
+            new[] { "PCCC_TT_THONGGIO_BANG", "Vẽ bảng tính thông gió tự nhiên và hình mặt cắt lên bản vẽ", "Bấm góc trên trái, cao chữ; vẽ lại cùng cách tính, cùng vùng, cùng tên khu vực thì thay hình cũ" },
             new[] { "PCCC_SPEC", "Chạy một file spec JSON (các thao tác như cad_chay)", "Nhập đường dẫn file .json; kết quả ghi <tên>.kq.json cạnh file" } };
 
         /// TKPCCC.UI.dll gán khi nạp trong AutoCAD có giao diện: PCCC_HELP mở bảng lệnh thay cho in chữ.
