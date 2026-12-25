@@ -145,6 +145,49 @@ miệng chưa thông về quạt, miệng không thuộc vùng nào (cách ranh 
 
 ---
 
+## 15 — Thông gió tự nhiên (`15_THONG_GIO_TU_NHIEN/`, tri thức `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`, dữ liệu `03_DU_LIEU_TINH/thong_gio.json`)
+Viết tắt file: **H** = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` · **D** = `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` · **C2** = `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md`.
+Hàm mã ở `15_THONG_GIO_TU_NHIEN/cad/PhienThongGio.cs`: cách A `TinhApSuat`, cách B `TinhNfpa`; công thức ở `TinhThongGio.cs`. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Khoá `nf_*` (NFPA 204-2021) lấy theo bảng tính Excel người dùng giao, **CHƯA CÓ NGUYÊN VĂN**: đầu thuyết minh cách B và nút ? in câu này. Quy ước, chưa có nguồn: `k_hh`, `nf_cdi`.
+
+### 15.1 Phép kiểm
+| Mã kiểm | Dòng | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON |
+|---|---|---|---|---|---|---|---|
+| T1 | A 8 | Diện tích cửa thoát khói | A2 ≥ 2,5 % F | KHÔNG ĐẠT | QCVN 06 D.2 CHÚ THÍCH 4 | D:83 | `a2_ty_le` |
+| T2 | A 8 | Mép dưới cửa thoát khói | z2 − cao/2 ≥ 2,2 m | KHÔNG ĐẠT | QCVN 06 D.2 CHÚ THÍCH 4 | D:83 | `cua_thoat_thap` |
+| T3 | A 13 | Cao độ mặt phẳng cân bằng | z0 ≥ 2 m | KHÔNG ĐẠT | QCVN 06 D.1.2, D.8 | D:21, 129 | `z_min` |
+| T4 | A 12, 14 | Dòng một chiều qua hai cửa | mép trên cửa bù khí ≤ z0 ≤ mép dưới cửa thoát khói | CẢNH BÁO | ASHRAE 2021 chương 16, công thức (38) | JSON `cd` | — |
+| T5 | A 18 | Phép kiểm của lõi phép tính 13 | mục 13.1, K1, K2, K4, K6 | như 13.1 | TCVN 5687:2024 H.1, H.2; QCVN 06 D.1.2, D.4 b | mục 13.1 | `hut_khoi.json` |
+| T6 | A 18 | Nhiệt độ khói hành lang, sảnh | T1 ≤ 300 °C | CẢNH BÁO | TCVN 5687:2024 H.3 | H:104 | `t1_soi` |
+| T7 | A 19, B 20 | Vận tốc qua cửa bù khí | ≤ 6 m/s; không có người thoát nạn qua cửa thì không xét | KHÔNG ĐẠT | QCVN 06 D.14.5 a | D:269 | `v_max` |
+| T8 | A 21 | Lưu lượng bù khí | Q1tt ≥ Q1yc = 0,85·Q2yc·ρ1/ρ0 | KHÔNG ĐẠT | TCVN 5687:2024 G.7.1 (không gian thể tích lớn) | C2:127 | `bu_ty_le` |
+| T9 | A 22 | Lưu lượng thoát khói | Q2tt ≥ Q2yc | KHÔNG ĐẠT, nêu A2 cần hoặc "phải tăng cửa bù khí hoặc khoảng cách H" | TCVN 5687:2024 phụ lục H | H:178, 179 | — |
+| T10 | B 8 | Đáy lớp khói | zs ≥ 2 m | KHÔNG ĐẠT | QCVN 06 D.1.2, D.8 | D:21, 129 | `z_min` |
+| T11 | B 18 | Chênh nhiệt độ | ΔT ≥ 110 K | CẢNH BÁO | NFPA 204 A.10.1.1, A.4.4.3 | CHƯA CÓ | `nf_dt` |
+| T12 | B 22 | Cửa bù khí đủ lớn | x < 1 | KHÔNG ĐẠT "tăng cửa thoát khói cũng không đủ" | NFPA 204 D.7 | CHƯA CÓ | — |
+| T13 | B 24 | Diện tích cửa thoát khói | Σ min(rộng·dài, 2d²) ≥ Av cần | KHÔNG ĐẠT | NFPA 204 D.7, 5.4.1.1 | CHƯA CÓ | `nf_av_max` |
+| T14 | B 27 | Khoảng cách hai cửa thoát khói | S ≤ 4Hv; chỉ một cửa thì không xét | KHÔNG ĐẠT | NFPA 204 5.4.2 | CHƯA CÓ | `nf_s` |
+| T15 | B 28 | Từ tường xa nhất tới cửa thoát khói | r ≤ 2,8Hv | KHÔNG ĐẠT | NFPA 204 5.4.3 | CHƯA CÓ | `nf_r` |
+
+So bằng số chưa làm tròn. Không đạt mà hai số in ra trùng nhau thì in thêm số lẻ.
+
+### 15.2 Lỗi chặn (`KqTg.Loi`: tờ tính vẫn đủ dòng, ô tính in "–", không vẽ bảng, không ghi thuyết minh)
+Ô không phải MỘT số (`SoVn.DocO`), ngoài miền, thiếu Rộng cánh cửa lớn nhất khi tính hành lang; chuỗi cửa không đọc được (`DocCua`); T1 ≤ T0; mép dưới cửa bù khí dưới sàn; Af > F; zs ≥ H; hv ≥ d.
+Ô mặc định là số mẫu của Excel (danh sách `MAU`) KHÔNG chặn: ghi "số mẫu, sửa theo công trình", đếm ở dòng KẾT LUẬN, kể tên ở đầu thuyết minh.
+
+### 15.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Khối lượng riêng | ρ = P/(R·T), T = °C + 273 | vật lý, số của bảng Excel | — | `TinhThongGio.Rho` | `p`, `r`, `do_k` |
+| Mặt phẳng cân bằng, áp suất, vận tốc | H1 = H/(1 + (ρ0/ρ1)·(A1/A2)²); P = Δρ·g·h; V = √(2P/ρ) | ASHRAE 2021 chương 16, công thức (24) | trang PDF 427 | `TinhThongGio.ApSuat` | `g` |
+| Lưu lượng qua cửa | Q = Cd·A·V | ASHRAE 2021 chương 16, công thức (38) | trang PDF 434 | `TinhThongGio.ApSuat` | `cd`, `k_hh` |
+| A2 cần | A2 = m·A1·√(ρ0/(Cd²·A1²·2ρ0ρ1(ρ0 − ρ1)gH − m²ρ1)) | suy từ hai dòng trên | — | `TinhThongGio.A2Can` | — |
+| T0, T1 mặc định | trạm Đồng Phú tháng 3; theo vật cháy | QCVN 02:2022/BXD Bảng A.5; TCVN 5687:2024 H.3 | trang PDF 131; H:102, 103, 104 | `TaoApSuat`, `Sua` | `t0`, `t1_soi`, `t1_ran`, `t1_long_khi` |
+| Lưu lượng khói yêu cầu | lõi 13 (Ks = 1); phòng có sprinkler nhân Ks = 1,2 vì hút tự nhiên | TCVN 5687:2024 H.1, H.2 | H:178, 179, 181 | `KhoiYeuCau` → `LuuLuongHk.Tinh` | `ks_tu_nhien` |
+| Cột khói, lớp khói, cửa mái | mục 4B của file tri thức | NFPA 204-2021 9.2.3, 9.2.4, D.7 | CHƯA CÓ | `TinhThongGio.Nfpa204` | `nf_*` |
+
+---
+
 ## 16 — Ắc quy báo cháy (`16_AC_QUY_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/ac_quy_7568_14.json`)
 Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`. Hàm mã ở `16_AC_QUY_BAO_CHAY/cad/PhienAcQuy.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
 Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết minh nói rõ hai mức này.
