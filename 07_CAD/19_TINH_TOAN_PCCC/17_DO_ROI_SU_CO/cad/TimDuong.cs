@@ -160,15 +160,15 @@ namespace TKPCCC.TinhToan.DoRoi
             return kq.Where(p => Trong(vong, p) && ToiRanh(vong, p, out gan) >= v - 1e-6).ToList();
         }
 
-        /// Điểm p thuộc dải của một nhánh; ô vuông ở góc chữ L nằm ngoài cả hai nhánh nhưng trong phần kéo dài của cả hai, cũng là thuộc.
-        public static bool TrongNhanh(List<NhanhTim> tim, double[] p)
+        /// Điểm p thuộc dải của một nhánh. Ô vuông ở góc chữ L nằm ngoài cả hai nhánh nhưng trong phần kéo dài của cả hai cũng là thuộc; riêng đường rộng phải chia dải (chiaDai) thì không, vì ô đó quá rộng mà không dải nào có điểm tính.
+        public static bool TrongNhanh(List<NhanhTim> tim, double[] p, Func<NhanhTim, bool> chiaDai)
         {
             int keo = 0;
             foreach (NhanhTim t in tim)
             {
                 double ux = (t.X1 - t.X0) / t.Dai, uy = (t.Y1 - t.Y0) / t.Dai, l = (p[0] - t.X0) * ux + (p[1] - t.Y0) * uy, ra = Math.Max(-l, l - t.Dai), nua = t.Rong / 2 + 0.01;
                 if (Math.Abs((p[1] - t.Y0) * ux - (p[0] - t.X0) * uy) > nua || ra > nua) continue;
-                if (ra <= 0.01 || ++keo > 1) return true;
+                if (ra <= 0.01 || !chiaDai(t) && ++keo > 1) return true;
             }
             return false;
         }

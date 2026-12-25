@@ -86,8 +86,8 @@ namespace TKPCCC.TinhToan.DoRoi
         const int THEM_MAX = 200;                // đèn đề xuất nhiều nhất cho một phòng
         const double DU = 1.1;                   // quy ước: đèn đề xuất phải dư 10 % trên ngưỡng, vì chỗ khuất hẹp giữa các điểm tính có thể thấp hơn số in ra
         const double BIEN_CUA = 2;               // m, quy ước: biển cách cửa thang trong thế là biển của cửa đó, dù gắn phía hành lang
-        /// Câu lúc quét nói có chỗ chưa tính hoặc đọc chưa chắc (nền chung và LenhDr.cs viết): còn câu nào thì không được kết luận ĐẠT.
-        static readonly Regex CHUA_TINH = new Regex(@"(chưa|không) tính\b|không chắc|chưa thuộc vùng nào|dựng thêm|nằm ngoài mọi phòng|không tựa vào tường|đã trừ \d+ buồng", RegexOptions.IgnoreCase);
+        /// Câu lúc quét nói có chỗ chưa tính hoặc đọc chưa chắc (nền chung và LenhDr.cs viết): còn câu nào thì không được kết luận ĐẠT. Chỉ kể câu người dùng sửa được: kiến trúc nằm trong block, cửa chưa chắc (đang coi là đóng, thiên an toàn) thì chỉ ghi ở lưu ý.
+        static readonly Regex CHUA_TINH = new Regex(@"(chưa|không) tính\b(?! là tường)|chưa thuộc vùng nào|dựng thêm|nằm ngoài mọi phòng|không tựa vào tường|đã trừ \d+ buồng", RegexOptions.IgnoreCase);
 
         // ----- phiên (một bản vẽ một lúc) -----
         public static readonly List<PhongDr> Phong = new List<PhongDr>();
@@ -357,7 +357,7 @@ namespace TKPCCC.TinhToan.DoRoi
                     }
                     double vien = H("vien_bo"); // sàn ngoài mọi nhánh (sảnh bên, đoạn rẽ ngắn): không có tim để chấm, xét như khoảng trống
                     foreach (double[] d in p.Luoi.FindAll(d => d[2] >= vien - 1e-9).Concat(TimDuong.VienLoi(p.Bien, p.Lo, vien, buoc)))
-                        if (!TimDuong.TrongNhanh(p.Tim, d) && DiDuoc(p, d[0], d[1])) b.Diem.Add(new DiemXet { X = d[0], Y = d[1], Can = H("e_trong"), Phinh = true });
+                        if (!TimDuong.TrongNhanh(p.Tim, d, t => SoDai(double.IsNaN(go) ? t.Rong : go) > 1) && DiDuoc(p, d[0], d[1])) b.Diem.Add(new DiemXet { X = d[0], Y = d[1], Can = H("e_trong"), Deu = true, Phinh = true });
                 }
                 else
                 {
@@ -392,10 +392,13 @@ namespace TKPCCC.TinhToan.DoRoi
             VietBien(kq, so, bBien, z, hBien, caoBien);
             // Số không do người dùng gõ là pin của mẫu ĐÈN đã chọn, chưa nói gì về biển
             ThamSo tPin = Tim(DamBaoThamSo(), "DR_PIN"); bool theoMau = !double.IsNaN(pin) && tPin.Nguon != NguonSo.Nhap, thieuBien = theoMau && Phong.Exists(p => p.BienBao.Count > 0);
+            List<string> chuaPin = theoMau ? Den.Where(d => { MauDen m = ThuVienDen.Tim(d); return m == null || double.IsNaN(m.Pin); }).Select(d => "đèn " + d.Ten).ToList() : new List<string>(); // đèn gõ tay: pin của mẫu khác không nói thay
+            if (chuaPin.Count == Den.Count) chuaPin.Clear(); // không đèn nào theo mẫu
+            if (thieuBien) chuaPin.Add("biển");
             string mauPin = string.Join(", ", Den.Select(ThuVienDen.Tim).Where(m => m != null && !double.IsNaN(m.Pin)).Select(m => m.Ten).Distinct().ToArray());
             tPin.CanCu = (theoMau && mauPin.Length > 0 ? "số của hãng, mẫu " + mauPin + "; mức phải đạt: " : "") + TC + "4.5";
-            PhepKiem k = so.ThemKiem("Thời gian sáng khi mất điện", "t ≥ " + V(H("pin_min")) + " min", double.IsNaN(pin) ? "chưa nhập" : V(pin) + " min", pin >= H("pin_min") - 1e-9 && !thieuBien, !(pin < H("pin_min") - 1e-9), TC + "4.5");
-            if (thieuBien) k.GhiChu = "Mới có pin của mẫu đèn, chưa có pin của biển: hỏi hãng rồi gõ số nhỏ hơn trong hai loại vào ô \"Thời gian sáng khi mất điện\" (bằng nhau thì gõ thêm \",0\", vd \"180,0\").";
+            PhepKiem k = so.ThemKiem("Thời gian sáng khi mất điện", "t ≥ " + V(H("pin_min")) + " min", double.IsNaN(pin) ? "chưa nhập" : V(pin) + " min", pin >= H("pin_min") - 1e-9 && chuaPin.Count == 0, !(pin < H("pin_min") - 1e-9), TC + "4.5");
+            if (chuaPin.Count > 0) k.GhiChu = "Mới có pin của mẫu đèn, chưa có pin của " + string.Join(", ", chuaPin.ToArray()) + ": hỏi hãng rồi gõ số nhỏ nhất vào ô \"Thời gian sáng khi mất điện\" (bằng nhau thì gõ thêm \",0\", vd \"180,0\").";
             if (double.IsNaN(pin)) k.GhiChu = "Chọn đèn và biển có pin từ " + V(H("pin_min")) + " min rồi nhập vào ô \"Thời gian sáng khi mất điện\".";
             List<string> quet = LuuY.Except(LuuYDx).ToList(), sot = quet.FindAll(CHUA_TINH.IsMatch);
             if (sot.Count > 0)
@@ -441,7 +444,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 if (q.ThieuGoc) so.ThemKiem("Bảng cường độ: " + d.Ten, "có số tới 90°", "tới " + V(q.GocCuoi) + "°", false, true, "catalogue hãng").GhiChu = "Ngoài " + V(q.GocCuoi) + "° đang coi như không có sáng, độ rọi ở xa và phép kiểm lóa chưa đủ số: bổ sung bảng của hãng.";
                 // Sàn ngang chỉ xét góc 60° – 90°, thang bộ và đường dốc xét mọi góc: mỗi bên một phép kiểm, theo đèn thấp nhất của bên đó
                 double im = TinhDoRoi.Len(q.IMax(0, 90), 1), i69 = TinhDoRoi.Len(q.IMax(H("loa_goc_tu"), 90), 1); string goc = V(H("loa_goc_tu")) + "° đến 90°";
-                Func<bool, List<double>> cacCao = c => Phong.Where(p => PhanLoaiPhong.Doc(p) == c).SelectMany(p => p.Den.Where(t => CungMa(t.Ma, d.Ma)).Select(t => double.IsNaN(t.Cao) ? cao : t.Cao).Concat(p.DeXuat.Where(v => d == Den[0]).Select(v => cao))).ToList();
+                Func<bool, List<double>> cacCao = c => Phong.Where(p => PhanLoaiPhong.Doc(p) == c).SelectMany(p => p.Den.Where(t => t.TrongPhong && CungMa(t.Ma, d.Ma)).Select(t => double.IsNaN(t.Cao) ? cao : t.Cao).Concat(p.DeXuat.Where(v => d == Den[0]).Select(v => cao))).ToList();
                 List<double> ngang = cacCao(false), doc = cacCao(true);
                 if (ngang.Count + doc.Count == 0) ngang.Add(cao); // chưa có đèn nào: soát trước mẫu đèn
                 foreach (List<double> caos in new List<double>[] { ngang, doc })
@@ -495,7 +498,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 if (!double.IsNaN(x.TySo))
                 {
                     string ts = double.IsInfinity(x.TySo) ? "không xác định, có chỗ 0 lux" : V(x.TySo);
-                    so.ThemBuoc(nhom, ten + ": độ đồng đều", "E_max / E_min", x.SoTim > 0 ? "dọc tim đường, lux" : "trong vùng lõi, lux", V(x.EMax) + " / " + V(x.EMin), ts, "", TC + "5.1.4");
+                    so.ThemBuoc(nhom, ten + ": độ đồng đều", "E_max / E_min", x.TyPhinh ? "phần đường phình ra, xét riêng như khoảng trống, lux" : x.SoTim > 0 ? "dọc tim đường, lux" : "trong vùng lõi, lux", V(x.EMax) + " / " + V(x.EMin), ts, "", TC + "5.1.4");
                     so.ThemKiem(ten + ": lớn nhất / nhỏ nhất", "≤ " + V(H("ty_so_max")), ts, x.DatTySo, cb || ngo, TC + "5.1.4");
                 }
             }
