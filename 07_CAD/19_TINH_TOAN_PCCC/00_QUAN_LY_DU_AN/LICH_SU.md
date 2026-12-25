@@ -413,3 +413,8 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Nhận vùng: polyline tuyến thoát nạn, dây, ống vẽ rời trên nền kiến trúc nằm trong một block bị coi là tường, làm mất hành lang. Sửa bằng `LocNetMp.cs`. `mb_den` 17 thành 36 vùng, thiết bị ngoài phòng 15 còn 0.
 - Phép tính 14 từng lấy cửa WC (rộng nhất) làm cửa đang mở của khoang đệm: thêm loại "Cửa phòng phụ". Đọc lại nguyên văn D.11: 1,3 m/s chỉ đòi ở lối vào thang N2, N3, thang loại 2, sảnh thang máy hầm; khoang đệm thang máy chữa cháy chỉ cần 20 – 50 Pa khi cửa đóng, nên lõi đúng chữ dù lệch xa bảng mẫu.
 - Bài học: gộp nhiều nhánh cùng sửa file thử thì lấy bản chứa đủ mọi dòng (so tập dòng hai bên) thay vì ghép tay. `git status` file `PCCC_Blocks.dwg` trước mỗi lần commit vì lệnh vẽ tự thêm block vào thư viện.
+
+## 2026-12-25 (14:00–14:25, máy ADMIN) — nhận việc phép tính 19: sụt áp và thiết bị đóng cắt điện
+- Người dùng giao: đọc bản vẽ "5. EL" của hồ sơ mẫu, làm phép tính sụt áp và thiết bị đóng cắt điện, thêm vào plugin; dặn dùng nhiều agent nhất có thể nhưng không để máy treo, màn hình xanh, tràn RAM.
+- Đọc từng ô bảng tính của tờ EL-01, dựng ngược công thức sụt áp (tính theo dòng định mức, chưa nhân hệ số an toàn), kiểm bằng tay khớp cả 9 dòng. Ghi năm chỗ bảng mẫu thiếu hoặc sai để plugin không lặp lại.
+- Bài học: gọi accoreconsole từ Git Bash mà không tắt đổi đường dẫn (`MSYS_NO_PATHCONV=1`) thì `/i`, `/s` bị đổi thành ổ đĩa, máy mở không có kịch bản và giữ khoá CAD chung tới hết hạn.

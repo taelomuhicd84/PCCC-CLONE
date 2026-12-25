@@ -3,6 +3,10 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
+## ▶▶ NGƯỜI DÙNG GIAO 25/12 (14:00): PHÉP TÍNH 19, SỤT ÁP + THIẾT BỊ ĐÓNG CẮT ĐIỆN
+**Bảng mẫu, công thức đã dựng lại, chỗ mẫu thiếu, phạm vi, việc kế: `KE_HOACH_SUT_AP_DONG_CAT.md` (đọc trước khi làm).** Viết mã ở worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19`, cắt từ `main`; không sửa nhánh `tinh-tong`.
+- 14:20: đọc xong hai tờ điện của hồ sơ mẫu người dùng gửi, công thức khớp cả 9 dòng bảng mẫu tới 2 số lẻ. Đang làm: đọc DWG, tra căn cứ, chốt thiết kế.
+
 ## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
 **Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
 - XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
