@@ -45,11 +45,12 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
 - **ĐÃ GỘP, ĐÃ THỬ CẢ BỘ (25/12 20:29), CHƯA VÀO `main`.** `tinh-tong` (`56ffb23`, đã đẩy, worktree `C:\TKPCCC_THU\Temp\wt_tong`) = nền + 14 + 17 + 18 + phép tính 15, bảng kết quả đã theo màu layer (hết đỏ, chung cho 10, 13, 15, 16).
   Kết quả trên `56ffb23` (`C:\TKPCCC_THU\Temp\ca_bo_2029.kq`): `chay_thu` 843 DAT, 2 LOI cũ (`hoc_bao_chay` khung 7, khung 6); tính toán 8004 ca, CAD, trang đạt; `thu_mcp` 17 DAT; `npm` 68 đạt; `pytest` 5 hỏng như mốc cũ (thiếu openpyxl, liên kết); `kiem_lien_ket` 7 lỗi, không lỗi nào của ba phép tính.
   AutoCAD thật chạy cả 14, 17, 18, quét và vẽ được; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/` đã gửi người dùng.
-- **LƯỢT SOÁT BA (20:05), phát hiện ở `C:\TKPCCC_THU\Temp\rv5\{14,17,18}\phat_hien.md`:** bốn CHẶN, đều là số sai mà in ĐẠT ở trường hợp hẹp.
-  18 ĐÃ SỬA, đã commit `tinh-18` `ef6c88f` (1592 ca, trang, CAD `at`, `at2` đạt): tên phòng ghép có chỗ ngủ, phòng máy của nhà có người ngủ, nút Thuyết minh khi thiết bị đề xuất bị dời.
-  14 và 17 + nền: workflow `wf_15a57725-23b` đang sửa trong `wt_14`, `wt_17` (chưa commit), sửa xong có người soát lại, ghi `rv6\`. Dừng giữa chừng: đọc `git diff` ở hai worktree đó rồi giao lại phần thiếu.
+- **SAU LƯỢT SOÁT BA, BỐN (21:15):** phép tính 17, 18 và nền đã sửa hết, đã gộp vào `tinh-tong` `a52be9d` (lõi 17 707 ca, lõi 18 1597 ca, nền 257 ca, CAD `mpl`, `dr`, `at`, `at2`, trang `dr`, `at` đạt).
+  Đổi hành vi: còn phòng máy chưa tính được hoặc đọc chưa chắc thì 17 và 18 cùng ra CẢNH BÁO (`MatBangMp.ChuaTinh`), trước đây 18 vẫn in ĐẠT.
+  14: lượt soát bốn còn 1 CHẶN (tên "TẦNG 2-20 M&E" chỉ đọc ra tầng 2) và 9 điều nhỏ (`C:\TKPCCC_THU\Temp\rv6\14\phat_hien.md`). Workflow `wf_84322751-50c` đang viết lại bộ đọc tên tầng (`TenTang.cs`) trong `wt_14`, trên commit `c0e23c6`, có bảng 413 tên đáp án độc lập (`rv7\14\bang_ten.tsv`) và tối đa hai vòng soát.
+  Dừng giữa chừng: `git diff` trong `wt_14`, chạy `bash C:/TKPCCC_THU/Temp/tt.sh wt_14 loi 14`, giao lại phần thiếu.
 - **VIỆC KẾ, theo thứ tự:**
-  (1) Nhận kết quả workflow, đọc diff, commit `tinh-14`, `tinh-17`; merge ba nhánh vào `tinh-tong`; `git merge main` nếu `main` có mã mới (phiên phép tính 19 sắp vào: xung đột kiểu cộng dồn, giữ dòng cả hai bên).
+  (1) Nhận kết quả workflow, đọc diff, commit `tinh-14`; merge `tinh-14` vào `tinh-tong` (trường `TenMay` ở `LuoiMoPhong.cs` có ở cả hai nhánh, chỉ giữ một dòng); `git merge main` nếu `main` có mã mới (phiên phép tính 19 sắp vào: xung đột kiểu cộng dồn, giữ dòng cả hai bên).
   (2) Cả bộ thử một lần: `bash /c/TKPCCC_THU/Temp/ca_bo.sh`, xong thì `git checkout` `PCCC_Blocks.dwg` của worktree. Sáu bản vẽ thật: `bash /c/TKPCCC_THU/Temp/chay5.sh 'den,denks,am,loa,amks,ta'`, xem ảnh.
   (3) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (đã so: là phần đầu của bản trong nhánh), `git merge --ff-only tinh-tong`, dựng gói (`wt_test` ở đúng commit `main`, `-Chi build`, `nap_admin.sh`, `thu_goi_admin.ps1`), rồi `gui4.ps1` khi không có AutoCAD nào mở.
   (4) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
