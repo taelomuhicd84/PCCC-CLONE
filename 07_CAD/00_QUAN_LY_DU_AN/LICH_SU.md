@@ -1762,3 +1762,8 @@ Bài học: bộ thử tự vẽ đạt hết mà vẫn sót ống mạch vòng 
 - Soát độc lập 18 điểm, 16 đúng, 2 bị bác. Năm điểm làm mất phòng thật, đều chỉ lộ trên hình tự vẽ: 46 khung thật và cổng vùng vẫn đạt. Bài học: số đo trên bản vẽ thật đạt đủ không thay được người soát tự vẽ hình phá.
 - Sửa 14 điểm ở bản chép ngoài cây, lượt 2 đạt nhóm ca của mốc; còn ca năm tầng một khung thiếu giờ chạy lại. Chưa ghép, chưa commit mã, chưa cài.
 - Người dùng 25/12: cho phép tự mở AutoCAD thật để thử, tự bấm OK / Yes hộp thoại. Kịch bản quét thử đã viết, chưa chạy được vì phiên khác đang mở AutoCAD.
+
+## 26/12 — Bóc khối lượng: thử trên 30 bản vẽ thật, ba lượt soát, trộn `main`
+- Từ 25/12 21:00 tới 26/12 03:30: tám đợt sửa, ba lượt soát độc lập ra 28 + 36 + 20 lỗi, mỗi lỗi sửa kèm một ca thử hỏng trước. Bộ thử riêng từ 400 lên 1.241 ca lõi, thêm 164 ca cửa sổ, 238 ca trong accoreconsole. Sáu bản có bảng khối lượng tay (kho, karaoke, phòng khám, cửa hàng) giữ đúng số sau mọi đợt.
+- Bài học: (1) từ điển block đoán theo chữ cạnh ký hiệu sai 26 trên 639 mục, chỉ lộ khi soi bảng hình của từng block. (2) `GeometricExtents` của MTEXT là khung soạn thảo, không phải bề rộng chữ: mọi phép so "chữ cạnh ống", "tên rộng bao nhiêu" phải đo chữ thật. (3) Bỏ nét khỏi mạng ống làm chữ DN của nó nhảy sang ống bên cạnh: phải giữ nét đó ở danh sách ngoài mạng.
+  (4) Xuất đầu vào của bộ nhận dạng ra file một lần rồi thử ngoài AutoCAD: 30 bản mất 3 giây thay vì 10 phút, nhờ vậy thử được từng ngưỡng. (5) Thứ không chắc là sơ đồ hay mặt bằng thì đếm và nói rõ: đếm dư nhìn thấy được, mất thiết bị thì không.
