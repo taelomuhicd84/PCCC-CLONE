@@ -1,5 +1,5 @@
 {
-  "_ghi_chu": "Dữ liệu bóc khối lượng (07_CAD/09_PCCC/07_BOC_KHOI_LUONG). Danh mục vật tư ở vat_tu.json; file này chỉ thêm mục in, cách đo, nhóm, quy ước, quy tắc suy ra, layer mẫu, luật nhận dạng. co_nguon = false là quy ước, không phải quy chuẩn.",
+  "_ghi_chu": "Dữ liệu bóc khối lượng (07_CAD/09_PCCC/07_BOC_KHOI_LUONG). Danh mục vật tư ở vat_tu.json; file này chỉ thêm mục in, cách đo, nhóm, quy ước, quy tắc suy ra, layer mẫu, luật nhận dạng. co_nguon = false là quy ước, không phải quy chuẩn. Định mức TT 38/2026: nguyên văn ở 01_TRI_THUC/11_KHAO_SAT_BAO_GIA/tt38-2026-dinh-muc-lap-dat.md.",
   "muc": [
     {"ma": "BAO_CHAY", "ten": "Báo cháy tự động", "hsnt": "BÁO CHÁY"},
     {"ma": "DEN", "ten": "Đèn sự cố, chỉ dẫn thoát nạn", "hsnt": "EXIT-EM"},
@@ -275,7 +275,7 @@
     {"ma": "HH_ONG", "ten": "Hao hụt ống thép khi đặt hàng", "tri": 0.5, "dvt": "%", "nguon": "TT 38/2026 PL III, BB.31000, BB.33000: 100,5 m mỗi 100 m", "co_nguon": true},
     {"ma": "HH_LUON_NHUA", "ten": "Hao hụt ống luồn nhựa", "tri": 2.0, "dvt": "%", "nguon": "TT 38/2026 PL III, BA.14300, BA.14400: 1,02", "co_nguon": true},
     {"ma": "HH_LUON_KL", "ten": "Hao hụt ống luồn kim loại", "tri": 0.5, "dvt": "%", "nguon": "TT 38/2026 PL III, BA.14100, BA.14200: 1,005", "co_nguon": true},
-    {"ma": "HH_TON", "ten": "Hao hụt tôn ống gió", "tri": 0.0, "dvt": "%", "nguon": "chưa có nguồn: để 0, người dùng tự đặt", "co_nguon": false},
+    {"ma": "HH_TON", "ten": "Hao hụt tôn ống gió", "tri": 0.0, "dvt": "%", "nguon": "TT 38/2026 PL III, BB.61000, BB.62000: 1,0 m mỗi mét ống lắp đặt (chưa kể cắt tôn lúc gia công)", "co_nguon": true},
     {"ma": "BOC_EI_HS", "ten": "Diện tích bọc chống cháy / diện tích ống", "tri": 1.0, "dvt": "lần", "nguon": "chưa có nguồn: để 1, người dùng tự đặt", "co_nguon": false},
     {"ma": "SON_HS", "ten": "Diện tích sơn / diện tích mặt ngoài ống", "tri": 1.0, "dvt": "lần", "nguon": "PL VI TT 13/2021 mục 5.13 g (thông lệ): không cộng bích, van, giá treo", "co_nguon": false},
     {"ma": "LEN_XUONG_TB", "ten": "Số lần cộng chiều cao từ tuyến dây xuống thiết bị", "tri": 2.0, "dvt": "lần", "nguon": "quy ước: dây đi xuống rồi đi lên", "co_nguon": false},
