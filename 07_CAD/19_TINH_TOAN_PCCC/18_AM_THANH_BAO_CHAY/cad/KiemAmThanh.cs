@@ -324,7 +324,8 @@ namespace TKPCCC.TinhToan.AmThanh
             if (!CoHe(HeAm.Loa) && kq.G1 == ThuocG1.ThieuSo) g1.Muc = MucDat.ThongTin;
 
             foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa }) BuocTinhHe(so, kq, he, c);
-            LapBang(so, kq);
+            List<string> phaiSoat = new List<string>(chua); if (sot.Count > 0) phaiSoat.Insert(0, "Phòng chưa kiểm: " + Ke(sot.Select(p => LyDoKhong(p))) + ".");
+            LapBang(so, kq, phaiSoat);
 
             so.GhiChu.Add("Hai hệ kiểm riêng, không cộng âm của nhau: còi, chuông theo " + TC + " (so mức âm của thiết bị); loa theo " + QC + " (75, 70 và 120 dBA là mức tổng kể cả ồn nền).");
             so.GhiChu.Add("Chỉ kiểm các vùng phòng nhận được trên bản vẽ: chỗ có người mà bản đồ màu không tô thì chưa kiểm. Điểm đo cách nhau 0,25 m; giữa phòng trên 250 m² thưa hơn, dọc tường vẫn 0,25 m.");
@@ -385,7 +386,7 @@ namespace TKPCCC.TinhToan.AmThanh
 
         static string SoDung(string rieng, string chung, string dv) { string s = rieng.Trim().Length > 0 ? rieng : chung, loi; return s.Trim().Length == 0 ? "" : V(SoVn.DocO(s, dv, out loi)); }
 
-        static void LapBang(SoTinh so, KqAmThanh kq)
+        static void LapBang(SoTinh so, KqAmThanh kq, List<string> phaiSoat)
         {
             BangKq tb = new BangKq { Ten = "THIẾT BỊ", Cot = new string[] { "Mã", "Thiết bị", "Mức âm", "Cao lắp (m)", "Số lượng", "Nguồn số" } };
             foreach (LoaiTbAm t in Loai)                                    // mỗi bộ số THỰC DÙNG một dòng: cái có công suất, cao lắp riêng không nằm chung với cái theo mã
@@ -409,6 +410,7 @@ namespace TKPCCC.TinhToan.AmThanh
                     o.Add(V1(k.Max)); o.Add(SoTinh.ChuMuc(k.Muc) + (k.LyDo.Length > 0 ? ": " + k.LyDo : ""));
                     b.Them(k.Muc, o.ToArray());
                 }
+                if (phaiSoat.Count > 0) b.Them(MucDat.CanhBao, "Phải soát", string.Join("\n", phaiSoat.ToArray())); // bản vẽ in ra không kèm thuyết minh: bảng không được trông như đã kiểm hết
                 so.Bang.Add(b);
             }
             if (kq.Loa.Count == 0) return;

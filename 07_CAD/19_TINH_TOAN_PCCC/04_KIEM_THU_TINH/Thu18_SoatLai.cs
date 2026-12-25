@@ -50,13 +50,17 @@ public partial class Thu18_AmThanh
         k.Chu("18C-1 buồng thang không có chữ tên ⇒ CẢNH BÁO", Kl(q("Thang máy, buồng thang", PhienAmThanh.LyDoBoCua("Thang máy, buồng thang", "thang máy, buồng thang"))), "CanhBao");
         foreach (string ly in new string[] { "gạch chéo", "ô dấu X", "ngoài đường trục", "cụm nhỏ tách xa nhà" })
         {
-            KqAmThanh r = q("PHÒNG BẢO VỆ", ly); k.Chua("18T-5 phòng có tên bị bỏ vì \"" + ly + "\" ⇒ CẢNH BÁO, nêu tên", Ghi(r, "Phòng chưa kiểm"), "CanhBao: PHÒNG BẢO VỆ (" + ly + ")");
+            KqAmThanh r = q("PHÒNG BẢO VỆ", ly); k.Chua("18T-5 phòng có tên bị bỏ vì \"" + ly + "\" ⇒ CẢNH BÁO, nêu tên", Ghi(r, "Phòng chưa kiểm"), "CanhBao: PHÒNG BẢO VỆ (" + ly + ")"); k.Chu("  bảng trên bản vẽ cũng nêu", Soat(r), "Phòng chưa kiểm: PHÒNG BẢO VỆ (" + ly + ").");
             k.Chu("18T-5 vùng không tên bị bỏ vì \"" + ly + "\" ⇒ không nhắc", Kl(q(char.ToUpper(ly[0]) + ly.Substring(1), ly)), "Dat");
         }
         // phòng máy chưa tính được: không được kết luận ĐẠT, thuyết minh phải nêu tên phòng
         q("KHO", "WC"); PhienAmThanh.Mb[0].Phong[1].Kiem = "Không"; k.Chu("18E quét hết mọi phòng", Kl(PhienAmThanh.Tinh()), "Dat");
         PhienAmThanh.LuuY.Add("T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE."); KqAmThanh cu = PhienAmThanh.Tinh(); k.Chua("18E còn phòng chưa tính ⇒ CẢNH BÁO, nêu tên", Kl(cu) + " " + Ghi(cu, "Phần chưa tính của lần quét"), "CanhBao CanhBao: T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE");
         k.Chua("18E đầu thuyết minh nói chưa phủ hết", cu.So.LuuYDau, "chưa phủ hết mặt bằng");
+        // tờ in ra không kèm thuyết minh: bảng theo phòng của cả hai hệ phải có dòng Phải soát, quét hết thì không có
+        k.Chu("18E bảng trên bản vẽ có dòng Phải soát", Soat(cu), "T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE."); PhienAmThanh.LuuY.Clear(); k.Chu("18E quét hết thì bảng không có dòng đó", Soat(PhienAmThanh.Tinh()), "không");
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 5, 5, 0.5), Bo("KHO", "WC") }, N("BC_CHUONG", 2.5, 2.5, 0), N("BC_LOA_TRAN", 2.5, 2, 0))); PhienAmThanh.LuuY.Add("T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE.");
+        k.Chu("18E có cả còi và loa: cả hai bảng đều nêu đủ", Soat(Tinh(k, "18E hai hệ")), "Phòng chưa kiểm: KHO (WC).+T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE. / Phòng chưa kiểm: KHO (WC).+T1: phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: HẦM XE."); PhienAmThanh.LuuY.Clear();
         k.Chu("18T-5 giếng có tên thật: không nhắc", Kl(q("THANG MÁY", PhienAmThanh.LyDoBoCua("THANG MÁY", "ô dấu X"))), "Dat");
         // 18C-3: "Không" = người dùng đã tự soát, sống qua lần quét lại
         Func<MatBangAm> m = () => { MatBangAm t = Tang("T1", 0, P("Văn phòng", 0, 0, 6, 5, 0.5), Kh("BC_CHUONG", "1", 3, 0.1)); PhongAm w = P("WC", 10, 0, 2, 2, 0.5); w.LyDoBo = "WC"; t.Phong.Add(w); return t; }; string bv = "soat" + (++so) + ".dwg";
@@ -109,6 +113,7 @@ public partial class Thu18_AmThanh
     static MatBangAm Tang(string ten, double gx, PhongAm p, params NguonAm[] n) { MatBangAm m = M(new List<PhongAm> { p }, n); m.Ten = ten; m.GocX = gx; return m; }
     static NguonAm Kh(string ma, string khoa, double x, double y) { return new NguonAm { Ma = ma, Khoa = khoa, X = x, Y = y, Phong = 0 }; }
     static string Ly() { return string.Join("\n", PhienAmThanh.LuuY.ToArray()); }
+    static string Soat(KqAmThanh q) { return string.Join(" / ", q.So.Bang.Where(b => b.Ten.Contains("THEO PHÒNG")).Select(b => { string[] h = b.Hang.Find(x => x[0] == "Phải soát"); return h == null ? "không" : h[1].Replace("\n", "+"); }).ToArray()); }
     static string Hang(KqAmThanh q, int bang) { return string.Join(" / ", q.So.Bang[bang].Hang.Select(h => string.Join("|", h.Take(5).ToArray())).ToArray()); }
 
     static void LoaiPhong(ThuKiem k)
