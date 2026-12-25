@@ -8,7 +8,7 @@ File này là nguồn sự thật của phép tính 19. Repo công khai: không 
 - ĐANG: viết mã theo mục 8.
 - Vật liệu ở máy ADMIN: `C:\TKPCCC_THU\el19\` (bản chép DWG `EL.dwg`, ảnh `p48.png` = EL-01, `p49.png` = EL-02, `t1`–`t7.png` = bảng EL-01 phóng to, `tm.txt` = chữ của thuyết minh). Không commit.
 - Xuất DXF để đọc bằng `ezdxf`: kịch bản `C:\TKPCCC_THU\el19\x.scr`. Gọi accoreconsole từ Git Bash phải đặt `MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'`, không thì `/i`, `/s` bị đổi thành đường dẫn, máy mở không có kịch bản và giữ khoá CAD chung tới hết hạn.
-- Bảng EL-01 trong DWG có thể là đối tượng OLE Excel (PDF ra ảnh 4048 × 1541): bóc được workbook thì lấy luôn công thức gốc để so với mục 3.
+- Bảng EL-01 trong DWG là workbook Excel nhúng, đã bóc ra `goi2.xlsx` (đọc bằng `python -I doc_sheet.py "TÍNH TOÁN MCCB" 5 29 f 60`; trang "XLPE_Cable" là bảng cáp). Công thức gốc TRÙNG mục 3 và cho biết thêm: R ở 90 °C = 1,28·r20 cho mọi cỡ; X = 0,1 Ω/km tới 16 mm², 0,08 Ω/km từ 25 mm²; có cột số cáp song song n (Icp·n·K, ΔU chia n); Icp cột "Air" của cáp nhiều ruột = cách C, 3 ruột tải (22 30 40 52 71 96 119 147 179 229 278), trùng B2 hai ruột ở 1,5 / 2,5 / 4 mm².
 
 ## 2. Bảng mẫu EL-01 (khuôn bảng plugin phải vẽ ra)
 Tiêu đề "2. TÍNH TOÁN CÁP CHÍNH, SỤT ÁP VÀ THIẾT BỊ BẢO VỆ". Cột theo thứ tự:
@@ -36,7 +36,7 @@ Sụt áp tới tải ≤ 5 %, thường chia ≤ 3 % tới tủ, ≤ 2 % tới 
 - `Ptt = P·kc`; `Idm = Ptt·1000/(U·cosφ)` (1 pha), `/(√3·U·cosφ)` (3 pha); `Itt = 1,2·Idm`.
 - `Kết quả = Icp·K − AT`, đạt khi ≥ 0 và `Itt ≤ AT`.
 - `ΔU = 2·Idm·L/1000·(r·cosφ + x·sinφ)` với `r = r20·[1 + 0,004·(90 − 20)] = 1,28·r20`, `x = 0,1 Ω/km`; r20: 1,5 mm² 12,1; 2,5 mm² 7,41; 4 mm² 4,61 Ω/km. Sụt áp tính theo Idm, KHÔNG theo Itt. `ΔU% = ΔU/U`; cộng dồn = của lộ + của lộ cấp phía trên.
-- Kiểm: dòng 1 ra 5,5086 V; dòng 9 ra 8,4889 V. 0,004, 0,1 và 1,2 là số suy ngược từ bảng, chưa có nguồn tiêu chuẩn.
+- Kiểm: dòng 1 ra 5,5086 V; dòng 9 ra 8,4889 V. Công thức gốc trong workbook xác nhận 1,28 và 0,1; nguồn của từng số ở mục 7.
 
 ## 4. Chỗ bảng mẫu thiếu hoặc sai, plugin phải làm đúng
 1. Lộ TĐ-KUT → EM cộng dồn từ 0: bỏ mất sụt áp từ nguồn tới TĐ-KUT. Thiếu số liệu phía trên thì plugin phải báo, không im lặng coi là 0.
@@ -77,7 +77,7 @@ Chữ các file nguồn đã bóc ở máy ADMIN: `C:\TKPCCC_THU\el19\web\*.txt`
 | Hệ số nhóm | bảng 5: BO, TUONG, MANG, THANG | ABB Vol. 2 tr. 34 |
 | r20 | IEC 60228 lớp 2: 12,1 · 7,41 · 4,61 · 3,08 · 1,83 · 1,15 · 0,727 · 0,524 · 0,387 · 0,268 · 0,193 · 0,153 · 0,124 · 0,0991 · 0,0754 · 0,0601 | `2awym0.txt` (cáp IEC 60502-1, lớp 2) |
 | 0,004 /°C | hệ số nhiệt của đồng, nhôm | Schneider Cahier technique 158 tr. 25 (`w27zda.txt:3714`, dẫn IEC 60909) |
-| x | mẫu 0,1 Ω/km; hãng 0,07–0,12; Cahier 158: 0,08 | ô sửa được, mặc định 0,1 |
+| x | 0,1 Ω/km tới 16 mm², 0,08 từ 25 mm² | bảng cáp của workbook mẫu; Cahier 158 (`w27zda.txt:1508`): 0,08; ABB 0,075–0,118; ô DN_X gõ số thì dùng số gõ |
 | uk | ≤ 630 kVA 4 %; ≤ 1250: 5; ≤ 2500: 6; ≤ 6300: 7 | IEC 60076-5 bảng 1, đọc qua IS 2026-5:2011 (`o65ax7.txt:217`) |
 | c = 1,05 | hệ số điện áp khi tính ngắn mạch lớn nhất | Cahier 158 (`w27zda.txt:3524-3526`) |
 | Ngắn mạch nhỏ nhất | 0,8·U/(1,5·ρ·Σ(…L/S)), ρ = 0,018 Ω·mm²/m | ABB Vol. 2 tr. 73 (`jpavig.txt:7641`) |
@@ -102,6 +102,7 @@ Không gian tên `TKPCCC.TinhToan.Dien`. Kiểu dữ liệu chung ĐÃ VIẾT: `
 ### 8.2 Công thức (`TinhDien`, tĩnh, thuần, đơn vị trong tên tham số)
 - `Idm(pttKw, u, cos, eta, baPha)` = Ptt·1000/(U·cosφ·η), 3 pha chia thêm √3. `Itt = DN_KAT·Idm`.
 - `RNong(r20, theta)` = r20·[1 + 0,004·(θ − 20)]; θ = 90 °C (XLPE), 70 °C (PVC).
+- `XCap(s)` = 0,1 tới 16 mm², 0,08 từ 25 mm²; DN_X có gõ thì dùng DN_X. Lộ có n cáp song song (cột SOI): Icp·n·K, r/n, x/n; trong Σ L/S của IkMin thay S bằng n·S.
 - `SutAp(i, lM, r, x, cos, baPha)` = (2 hoặc √3)·I·L/1000·(r·cosφ + x·sinφ), V. Phần trăm chia U của lộ (220 hoặc 380).
 - `XBienAp(sKva, ukPt, u20)` = uk/100·U20²/(S·1000), Ω, U20 = 1,05·DN_U3. Điện trở máy biến áp bỏ qua.
 - `IkMax`: đi từ nguồn, cộng r20·L, x·L của dây pha và của trung tính. Tủ còn 3 pha từ nguồn: U20/(√3·√(ΣRpha² + (Xba + ΣXpha)²)). Tủ đã qua lộ 1 pha: (U20/√3)/√((ΣRpha + ΣRn)² + (Xba + ΣXpha + ΣXn)²).
@@ -116,7 +117,7 @@ Không gian tên `TKPCCC.TinhToan.Dien`. Kiểu dữ liệu chung ĐÃ VIẾT: `
 3. Từ dưới lên: đoán LOAI (DEN: đèn, exit, EX, EM, chiếu sáng, thoát nạn, sự cố; DONG_CO: bơm, quạt, thang máy, motor; TU: có lộ con; còn lại DIEU_KHIEN), PHA (theo ô, CUC, LOI, lộ cấp; trống ⇒ 1), P trống ⇒ tổng Ptt lộ con, Idm, Itt, rồi TB, CUC, AF, AT.
    AT đề xuất = trị nhỏ nhất của dãy (6 10 16 20 25 32 40 50 63 80 100 125 160 200 250 315 400 500 630 800 1000 1250 1600 2000 2500 3200) thoả ≥ Itt, ≥ DN_AT_MIN, > AT lớn nhất của lộ con. AF = cỡ đầu ≥ AT trong 32 63 100 125 160 250 400 630 800 1000 1600 2000 2500 3200. TB: AT ≤ 63 MCB, ≤ 800 MCCB, lớn hơn ACB. CUC: 1 pha 2, 3 pha 3.
 4. Từ trên xuống: LOI, CAP, CACH, S, N, PE, Icp, K, ΔU, cộng dồn, Ik.
-   S đề xuất = cỡ nhỏ nhất thoả: ≥ nhỏ nhất theo loại (DEN 1,5; DIEU_KHIEN, DONG_CO 2,5; TU 4); Icp·K ≥ AT; ΔU cộng dồn ≤ DN_DU_MAX (lộ TU: ≤ DN_DU_TU) khi đã có L. Hết cỡ mà chưa thoả ⇒ `Thieu` "không có cỡ dây nào đủ". N: 1 pha = S; 3 pha động cơ 0; 3 pha khác theo 2.1.5.2. PE theo Bảng 2, lấy cỡ chuẩn kế trên.
+   S đề xuất = cỡ nhỏ nhất thoả: ≥ nhỏ nhất theo loại (DEN 1,5; DIEU_KHIEN, DONG_CO 2,5; TU 4); Icp·K ≥ AT; ΔU cộng dồn ≤ DN_DU_MAX (lộ TU: ≤ DN_DU_TU) khi đã có L. Ô SOI trống: thử n = 1, hết cỡ của bảng mà chưa thoả thì n = 2 … 6 (DeXuat["SOI"]); vẫn không được ⇒ `Thieu` "không có cỡ dây nào đủ". Số mạch tự đếm (DN_SO_MACH trống) = tổng số cáp của các lộ, SOI trống kể 1. N: 1 pha = S; 3 pha động cơ 0; 3 pha khác theo 2.1.5.2. PE theo Bảng 2, lấy cỡ chuẩn kế trên.
    ICU đề xuất (khi biết máy biến áp) = trị nhỏ nhất của 6 10 16 25 36 50 65 85 100 150 kA ≥ Ik tại chỗ đặt.
 5. Thiếu P (không có lộ con) hoặc thiếu L ⇒ `Thieu`, các số phụ thuộc = NaN, phần còn lại vẫn tính để trang hiện. `KqDien.Thieu` khác rỗng ⇒ không cho vẽ bảng, ghi thuyết minh.
 
@@ -140,11 +141,11 @@ Không gian tên `TKPCCC.TinhToan.Dien`. Kiểu dữ liệu chung ĐÃ VIẾT: `
 Loại DONG_CO: thêm câu lưu ý QCVN 12 2.3.8.3 vào `So.GhiChu`.
 
 ### 8.5 Tham số `DN_*` (mã, mặc định, miền)
-DN_NGUON "Tủ điện tổng" · DN_U1 220 [100; 300] V · DN_U3 380 [200; 700] V · DN_COS 0,8 [0,1; 1] · DN_KAT 1,2 [1; 3] · DN_DU_MAX 5 [0,5; 15] % · DN_DU_TU 3 [0,5; 15] % · DN_DU0 0 [0; 10] % (sụt áp có sẵn từ máy biến áp tới tủ nguồn) · DN_DU_KD 15 [1; 40] % · DN_COS_KD 0,35 [0,1; 1] · DN_CAP "Cu/XLPE/PVC-FR" · DN_CACH_DIEN XLPE chọn XLPE, PVC · DN_CACH B2 chọn B1 B2 C E F D · DN_X 0,1 [0; 1] Ω/km · DN_NHOM THANG chọn THANG MANG TUONG BO RIENG · DN_SO_MACH trống = số lộ trong bảng [1; 100] · DN_NHIET 40 [10; 80] °C · DN_K1…DN_K4 1 [0,1; 2] · DN_AT_MIN 10 [1; 100] A · DN_DT C chọn B C D · DN_SBA trống [10; 10000] kVA (đọc từ sơ đồ) · DN_UK trống = tra bảng [1; 20] % · DN_L_CONG 0 [0; 500] m (cộng thêm mỗi tuyến khi đo: đoạn đứng, đấu nối).
+DN_NGUON "Tủ điện tổng" · DN_U1 220 [100; 300] V · DN_U3 380 [200; 700] V · DN_COS 0,8 [0,1; 1] · DN_KAT 1,2 [1; 3] · DN_DU_MAX 5 [0,5; 15] % · DN_DU_TU 3 [0,5; 15] % · DN_DU0 0 [0; 10] % (sụt áp có sẵn từ máy biến áp tới tủ nguồn) · DN_DU_KD 15 [1; 40] % · DN_COS_KD 0,35 [0,1; 1] · DN_CAP "Cu/XLPE/PVC-FR" · DN_CACH_DIEN XLPE chọn XLPE, PVC · DN_CACH B2 chọn B1 B2 C E F D · DN_X trống = theo tiết diện (0,1 tới 16 mm², 0,08 từ 25 mm²) [0; 1] Ω/km · DN_NHOM THANG chọn THANG MANG TUONG BO RIENG · DN_SO_MACH trống = số lộ trong bảng [1; 100] · DN_NHIET 40 [10; 80] °C · DN_K1…DN_K4 1 [0,1; 2] · DN_AT_MIN 10 [1; 100] A · DN_DT C chọn B C D · DN_SBA trống [10; 10000] kVA (đọc từ sơ đồ) · DN_UK trống = tra bảng [1; 20] % · DN_L_CONG 0 [0; 500] m (cộng thêm mỗi tuyến khi đo: đoạn đứng, đấu nối).
 API phiên y `PhienAcQuy`: `DU_LIEU`, `TRI_THUC`, `TEN` = "19 · Sụt áp, đóng cắt điện", `Lo`, `Ts`, `LuuY`, `BanVe`, `DauBanVe`, `ThuMucKq`, `LoDangDo` (tên DEN trang đang chọn để đo), `DamBaoThamSo`, `TaoMacDinh`, `Tim`, `DatQuet(banVe, KqDocSoDo)`, `KhacBanVe`, `Tinh()`, `Tinh(lo, ts, banVe)`, `KqJson`, `GhiThuyetMinh(kq, thuMuc)`, `DatChieuDai(string den, double met, bool cong)` (ghi L, đánh dấu Tay). Quét lại: khớp theo KhoaTen(TU)|KhoaTen(DEN); ô trong `Tay` giữ nguyên; lộ `ThemTay` giữ; lộ cũ có ô Tay mà bản vẽ không còn ⇒ giữ, ghi `LuuY`. DN_SBA chưa sửa tay thì lấy từ sơ đồ.
 
 ### 8.6 Bảng trên bản vẽ (`XuatDien.Bang(KqDien) → BangDn`), khuôn EL-01
-4 hàng tiêu đề, 38 cột: NO. | Từ | Đến | Dây pha | Điện áp (V) | Công suất (kW) | Hệ số nhu cầu (%) | Công suất tính toán (kW) | cosφ | sinφ | Dòng điện định mức Idm (A) | Hệ số an toàn K | Dòng điện tính toán Itt (A) (mỗi ô gộp 4 hàng) · THIẾT BỊ ĐÓNG CẮT > {Loại, Pole, AF, AT, Icu (kA)} · THÔNG SỐ CÁP > {Loại, Lõi, SIZE (mm²) > {Pha, Trung tính, PE}, Icp (A)} · KIỂM TRA (DÒNG ĐỊNH MỨC) > {Cách lắp, K1, K2, K3, K4, K5, K6, K, Icp·K (A), Icp·K − AT (A), Kết luận} · KIỂM TRA SỤT ÁP (ΔU ≤ 5 %) > {L (m), ΔU (V), ΔU (%), Cộng dồn (%), Kết luận}. Số cột cuối cùng đếm theo mã, ca thử khoá lại.
+4 hàng tiêu đề, 41 cột: NO. | Từ | Đến | Dây pha | Điện áp (V) | Công suất (kW) | Hệ số nhu cầu (%) | Công suất tính toán (kW) | cosφ | sinφ | Dòng điện định mức Idm (A) | Hệ số an toàn K | Dòng điện tính toán Itt (A) (mỗi ô gộp 4 hàng) · THIẾT BỊ ĐÓNG CẮT > {Loại, Pole, AF, AT, Icu (kA)} · THÔNG SỐ CÁP > {Loại, Số cáp, Lõi, SIZE (mm²) > {Pha, Trung tính, PE}, Icp (A)} · KIỂM TRA (DÒNG ĐỊNH MỨC) > {Cách lắp, K1, K2, K3, K4, K5, K6, K, Icp·K (A), Icp·K − AT (A), Kết luận} · KIỂM TRA SỤT ÁP (ΔU ≤ 5 %) > {L (m), ΔU (V), ΔU (%), Cộng dồn (%), Kết luận}. Số cột cuối cùng đếm theo mã, ca thử khoá lại.
 Số in: P 3 số lẻ, dòng 2, ΔU 2, K 2 (K tổng 3), Icp·K 0. Kết luận "ĐẠT" / "KHÔNG ĐẠT" / "CẢNH BÁO". Ghi chú dưới bảng: ý nghĩa K1–K6, công thức ΔU, các lộ cảnh báo.
 Thuyết minh HTML: bảng 1 dòng điện + thiết bị + cáp, bảng 2 sụt áp + ngắn mạch (mỗi bảng ≤ 14 cột); bước tính đủ công thức, thay số, căn cứ cho lộ có cộng dồn lớn nhất và các lộ phía trên nó; các lộ khác xem bảng.
 
@@ -157,6 +158,7 @@ Thuyết minh HTML: bảng 1 dòng điện + thiết bị + cáp, bảng 2 sụt
 - Đáp án của EL-02 (`C:\TKPCCC_THU\el19\chu49.json`, y hướng xuống, đổi dấu y): TBA→TD-UT (MCB 2P 16A 16kA, 2C 4, PE 4, CUOI); TD-UT→TTBC 0,093; TTDKXF1 0,062; TTDKXF2 0,066; TTDKXF3 0,063; TTDKXF4 0,062; TGDKV 0,110 (đều MCB 2P 10A 16kA, 2C 2,5, PE 2,5); EX 0,051 (2C 1,5, PE 0); TBA→tủ điện không ưu tiên (ACB 3P 1600A 85kA)→đèn chiếu sáng sự cố 0,24; SBa 2500; TĐ-BCH chỉ lưu ý.
 
 ### 8.8 Lệnh, bảng CAD (theo `LenhAcQuy.cs`)
+- Chữ thật của bản vẽ mẫu: TEXT kiểu chữ `.VnArialH` (mã TCVN3, hiện chữ hoa), MTEXT đổi font giữa dòng (`T{\\fArial;Ủ} {\\f.VnArialH;…}`): phải đọc từng mảnh chữ (`MText.ExplodeFragments`: chữ, tên font, vị trí), đổi mã từng mảnh theo font của nó rồi mới ghép dòng.
 - `PCCC_TT_DIEN`: quét chọn vùng sơ đồ (Enter = cả model), đọc chữ (DBText, MText từng dòng, thuộc tính, trong block lồng tới 5 cấp) + nét ⇒ `DatQuet` ⇒ `TT_In(ed, "DIEN", "lo=9 kva=2500 thieu=… luuy=…")`, mở trang 19.
 - `PCCC_TT_DIEN_L`: lộ = `PhienDien.LoDangDo`, trống thì hỏi tên; chọn line, polyline, arc, spline ở BẤT KỲ bản vẽ nào đang mở; mét = tổng dài × `HeSoMet` + DN_L_CONG; lộ đã có L thì hỏi Cộng thêm / Thay. `TT_In "DIEN_L", "lo=TTBC m=50"`.
 - `PCCC_TT_DIEN_BANG`: hỏi điểm, vẽ `BangDn` bằng Table gộp ô (`VeBangDien.cs`, màu và lề theo `KhungCad.TT_VeBang`), layer `PCCC_TT_BANG`, xoá bảng cũ cùng dấu. Thiếu số liệu ⇒ từ chối, nói thiếu gì.
@@ -165,7 +167,8 @@ Lưới lộ dựng từ `CotLo.Ds` + các cột kết quả chỉ đọc (Idm, 
 ### 8.10 Đáp số tay cho ca thử
 1. Chín dòng mục 2 gõ đủ ⇒ đúng Idm, Itt, Icp, Icp·K, ΔU V, ΔU %, cộng dồn tới 2 số lẻ. 2. Chín dòng chỉ gõ TU, DEN, P (lộ TĐ-UT để trống), L ⇒ máy tự ra AT 16/10, AF 32, 2P, S 4/2,5/1,5, PE = S, P tổng 0,507, mọi số như trên.
 3. DN_SBA 2500 ⇒ uk 6, Ik nguồn 60 291 A, Ik tại TĐ-UT 124,9 A; MCB 16 kA đặt đầu lộ TĐ-UT ⇒ KHÔNG ĐẠT; VT = CUOI ⇒ khả năng cắt ĐẠT + cảnh báo vị trí. 4. IkMin: TĐ-UT 65,19; TTBC 46,56; EX 15,04; EM 19,56 A; ngưỡng C10 = 100 A.
-5. Bơm 3 pha 37 kW, cosφ 0,85, η 0,9, L 60 m, 3C 25 mm² ⇒ Idm 73,48; Itt 88,18; AT 100; ΔU 6,443 V = 1,695 %; IST 6 ⇒ 5,057 %. S để trống ⇒ 50 mm² (B2 XLPE 3 ruột 154·0,7098 = 109,3 ≥ 100; 35 mm²: 128·0,7098 = 90,9 < 100), ΔU 0,952 %, PE 25.
+5. Bơm 3 pha 37 kW, cosφ 0,85, η 0,9, L 60 m, 3C 25 mm² ⇒ Idm 73,48; Itt 88,18; AT 100; ΔU 6,362 V = 1,674 %; IST 6 ⇒ 4,831 %. S để trống ⇒ 50 mm² (B2 XLPE 3 ruột 154·0,7098 = 109,3 ≥ 100; 35 mm²: 128·0,7098 = 90,9 < 100), ΔU 0,931 %, PE 25.
+5b. Bơm 160 kW, cosφ 0,85, η 0,93, để trống S và SOI ⇒ Itt 369,0 A, AT 400, B2 XLPE 3 ruột: 1 cáp (tối đa 268 A) và 2 cáp (cần 281,8 A mỗi cáp) không đủ ⇒ 3 cáp 70 mm² (194·3·0,7098 = 413,1 ≥ 400).
 6. K5: 8 mạch THANG 0,78, MANG 0,72, TUONG 0,71, BO 0,52; K6 ở 40 °C: XLPE 0,91, PVC 0,87. 7. Vòng kín, trùng tên, thiếu lộ cấp, thiếu L. 8. N, PE: 16 → 16/16; 25 → 16/16; 50 → 25/25.
 
 ## 9. VIỆC KẾ
