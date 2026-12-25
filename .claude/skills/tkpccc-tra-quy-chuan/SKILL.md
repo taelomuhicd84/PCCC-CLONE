@@ -1,6 +1,6 @@
 ---
 name: tkpccc-tra-quy-chuan
-description: Tra cứu quy chuẩn PCCC đã số hoá trong TKPCCC (01_TRI_THUC/ và 02_DIEU_KHOAN/: QCVN 06:2022 sửa đổi 2023, QCVN 10:2025/BCA, TCVN 7568-14:2025, NĐ 105/2025 + NĐ 347/2026, công văn C07) để trả lời câu hỏi thiết kế/thẩm định, viết khảo sát, viết hướng dẫn B0–B7 hay prompt cho Claude trong runner. Dùng mỗi khi cần một điều khoản, trị số, bảng tra, diện thẩm định, loại đầu báo, số lối thoát nạn, trang bị hệ thống nào — kể cả khi câu hỏi không nhắc tên quy chuẩn.
+description: Tra cứu quy chuẩn PCCC đã số hoá trong TKPCCC (01_TRI_THUC/ và 02_DIEU_KHOAN/: QCVN 06:2022 sửa đổi 2023, QCVN 10:2025/BCA, TCVN 7568-14:2025, NĐ 105/2025 + NĐ 347/2026, công văn hướng dẫn và giải đáp vướng mắc của C07) để trả lời câu hỏi thiết kế/thẩm định, viết khảo sát, viết hướng dẫn B0–B7 hay prompt cho Claude trong runner. Dùng mỗi khi cần một điều khoản, trị số, bảng tra, diện thẩm định, loại đầu báo, số lối thoát nạn, trang bị hệ thống nào — kể cả khi câu hỏi không nhắc tên quy chuẩn.
 ---
 
 # Tra quy chuẩn PCCC trong TKPCCC
@@ -11,6 +11,15 @@ Nguyên tắc (vì sao): người dùng là kỹ sư PCCC, kết quả đi vào 
   diện thẩm định theo NĐ 105/2025 sửa bởi NĐ 347/2026 + công văn C07. Bản vẽ cũ trích TCVN 3890, NĐ 136/2020… chỉ là "cách thể hiện cũ".
 - Thiếu số liệu quyết định (chiều cao PCCC, diện tích, nhóm F…) ⇒ kết luận "CẦN XÁC NHẬN", nói thiếu gì; số ước lượng ghi nhãn "ước lượng".
 - Đọc đúng file cần (file dài 30–75 KB): dùng Grep theo số điều/từ khoá trước, rồi Read đoạn đó, đừng nạp cả loạt.
+
+## Dò trường hợp đã có hướng dẫn nghiệp vụ (người dùng dặn 2026-12-25: hỏi, khảo sát hay thẩm định đều phải làm)
+Bảng tra: `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md` (5 văn bản: 1183/C07, 2360/CAHN, 4090/C07, 2283/C07, giải đáp vướng mắc địa phương). Công trình hoặc câu hỏi trúng dòng nào thì:
+1. Mở bản để trích ở đúng trang, câu ghi trong dòng đó; chép NGUYÊN VĂN đoạn liên quan (cột "Kết luận" của bảng chỉ để dò, không trích), ghi số văn bản, ngày, trang.
+2. Nói rõ công trình khớp ở dữ kiện nào và khác ở đâu; thiếu dữ kiện thì nêu cần gì.
+3. Gửi file gốc của văn bản đó bằng SendUserFile (`display: "render"`; mỗi file một lần trong phiên), không gửi văn bản không trúng.
+- Hướng dẫn nghiệp vụ không thay điều khoản: `can_cu` của kiến nghị vẫn là nghị định, quy chuẩn, tiêu chuẩn. Trái với văn bản ban hành sau (vd NĐ 347/2026 từ 15/9/2026) thì theo văn bản sau và nói ra.
+- Không trúng dòng nào: không cần nhắc. Thư mục `goc/` là tài liệu nội bộ, git bỏ qua (repo công khai): không commit, không chép nguyên văn sang file được commit; máy không có thì báo người dùng.
+- Có văn bản hướng dẫn mới: để file gốc + bản chép `.md` vào `01_TRI_THUC/<NN_HANG_MUC>/goc/`, thêm dòng vào bảng tra.
 
 ## Chọn file theo câu hỏi
 | Câu hỏi | File |

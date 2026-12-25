@@ -61,3 +61,6 @@ khoa_rieng*
 13_HSNT/01_MAU_BIEN_BAN/7.*/*.docx
 07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ONG_GIO_CUA_TOI.dwg
 07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ong_gio.json
+
+# Tai lieu nghiep vu noi bo (ban goc PDF/Word, ban chep nguyen van, bang tra truong hop): chi o may, khong dua len repo cong khai
+01_TRI_THUC/**/goc/

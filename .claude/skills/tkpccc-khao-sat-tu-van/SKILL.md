@@ -50,6 +50,8 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
 0. `12_KET_QUA/<dự án>/` (không commit): chép PDF thành `ban_ve.pdf`. Render từng trang có lưới: `python -X utf8 $G luoi … --trang N --zoom 1.6 -o …/anh/luoi_N.png`,
    xem ảnh, ghi trang nào là mặt bằng tầng nào, mặt đứng, mặt cắt.
 1. `python -X utf8 $B lamviec KS -o 12_KET_QUA/<dự án>/doi_chieu.json`, điền `cong_trinh` (mỗi số liệu kèm `nguon`; thiếu ghi vào `thieu`).
+   Có thông tin công trình thì dò `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md` theo mục "Dò trường hợp" của skill `tkpccc-tra-quy-chuan`; trúng thì ghi số văn bản, trang vào `ly_do` của dòng liên quan,
+   báo cáo trong chat trích nguyên văn và gửi kèm file gốc. Người dùng gửi báo cáo khảo sát có sẵn để hỏi thì cũng dò như vậy.
 2. Điền từng dòng KS: `thiet_ke` (có số, ghi trang), `quy_dinh` + `khoan_dieu` (nguyên văn từ file ở cột Tra ở), `ket_luan`, `ly_do`,
    `phuong_an`, `khung` = [TT]. Thang: mỗi thang một dòng (11a, 11b…).
 3. Ghi chú lên PDF: thêm mục vào `ghi_chu` của cùng file theo quy tắc của skill `tkpccc-ghi-chu-ban-ve` (khung số = TT; thiếu số liệu màu cam;
