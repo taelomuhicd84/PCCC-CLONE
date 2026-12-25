@@ -333,6 +333,14 @@ public class Thu17_DoRoi
         p = P("KHO", Hcn(0, 0, 5, 5)); p.Den.Add(T(0.7, 0.7)); Moi(p); p.LoaiTay = LoaiPhong.KhoangTrong; PhienDoRoi.DeXuat();
         k.Dung("DR-X góc phòng đã có đèn: đèn thêm nằm cách đèn đó từ 2 m", p.DeXuat.Count == 1 && TinhDoRoi.Cach(p.DeXuat[0], D(0.7, 0.7)) >= 2, Vt(p));
 
+        // Hành lang chữ L {dài, sâu, rộng, số đèn đủ}: đèn không kẹt cặp cạnh nhau, đã đều rồi thì bỏ tiếp được đèn thừa
+        foreach (double[] o in new double[][] { new double[] { 10, 8, 1.6, 3 }, new double[] { 18, 14, 1.6, 4 } })
+        {
+            double a = o[0], c = o[1], w = o[2], gan = 99; p = P("HÀNH LANG", new List<double[]> { D(0, 0), D(a, 0), D(a, c), D(a - w, c), D(a - w, w), D(0, w) }); Moi(p); PhienDoRoi.DeXuat();
+            foreach (double[] x in p.DeXuat) foreach (double[] y in p.DeXuat) if (x != y) gan = Math.Min(gan, TinhDoRoi.Cach(x, y));
+            k.Dung("DR-X hành lang chữ L " + a + " × " + c + " m: " + o[3] + " đèn, cách nhau từ 3 m", p.DeXuat.Count == o[3] && gan >= 3, p.DeXuat.Count + " đèn, gần nhất " + Math.Round(gan, 2) + " m");
+        }
+
         BaiDen b = new BaiDen(); for (int i = 0; i < 10; i++) b.Diem.Add(new DiemXet { X = i, Can = 1 });
         KqDeXuat kq = DeXuatDen.Tim(b, new double[10], b.Diem.Select(d => D(d.X, 0)).ToList(), (i, x, y) => x == i ? 1 : 0, 4);
         k.Dung("DR-X quá số đèn cho phép thì dừng ở 4, báo chưa đạt", kq.Chon.Count == 4 && !kq.Dat && kq.LyDo.Contains("4 đèn"), kq.LyDo);

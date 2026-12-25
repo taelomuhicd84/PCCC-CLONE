@@ -68,7 +68,7 @@ Chỉ cộng đèn nhìn thấy điểm đó: tia qua tường, cửa thì bỏ 
 `h = L / Z` (m) `[C9]`. L là khoảng cách từ điểm xa nhất của phòng tới biển gần nhất nhìn thấy được. Nơi khói có thể tụ lại: biển nên thấp hơn trần từ 0,5 m, `[C15]`, không dùng biển chiếu sáng từ bên ngoài `[C14]` (chỉ nhắc). Khoảng cách hai biển đo theo lối đi ngắn nhất trong phòng giữa hai biển kề nhau `[C11]`: tiêu chuẩn không nói cách đo, lấy cách cho số lớn hơn. L là đường nhìn nên đo thẳng.
 
 ### Bước 5 — Đề xuất đèn
-Mỗi lần thêm một đèn vào chỗ được phép bù được nhiều phần thiếu nhất, tới khi đạt cả ba yêu cầu (trung bình, nhỏ nhất, tỉ số); sau đó bớt dần từng đèn, dời các đèn còn lại, chừng nào vẫn đạt. Cuối cùng giữ số đèn, dời từng đèn tới chỗ làm điểm tối nhất sáng hơn, để đèn không dồn vào góc hay sát đèn đã có.
+Mỗi lần thêm một đèn vào chỗ được phép bù được nhiều phần thiếu nhất, tới khi đạt cả ba yêu cầu (trung bình, nhỏ nhất, tỉ số); sau đó bớt dần từng đèn, dời các đèn còn lại, chừng nào vẫn đạt. Sau đó giữ số đèn, dời từng đèn tới chỗ làm các điểm tối sáng hơn, để đèn không dồn vào góc hay sát đèn khác; dời đều rồi thì thử bớt đèn lần nữa.
 Phòng phải thêm đèn thì đèn đề xuất nhắm dư 10 % trên mức tối thiểu của từng điểm (quy ước), vì chỗ khuất hẹp giữa các điểm tính có thể tối hơn số in ra một chút.
 Dừng khi không chỗ nào chiếu thêm được vào phần thiếu, hoặc quá 200 đèn một phòng, và nói rõ còn thiếu gì. Mỗi phòng chỉ dựa vào đèn đã có trên bản vẽ nên thứ tự phòng không ảnh hưởng.
 

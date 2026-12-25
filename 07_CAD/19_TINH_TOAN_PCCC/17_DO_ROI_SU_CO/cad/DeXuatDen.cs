@@ -125,20 +125,20 @@ namespace TKPCCC.TinhToan.DoRoi
                     kq.Chon.Remove(v); bo = true; break;
                 }
             }
-            // Bớt thêm: bỏ một đèn rồi dời từng đèn còn lại tới chỗ bù được nhiều nhất; đủ thì giữ, không đủ thì trả lại bộ cũ
-            while (kq.Dat && kq.Chon.Count > 1)
+            // Bớt thêm: bỏ một đèn rồi dời từng đèn còn lại tới chỗ bù được nhiều nhất; đủ thì giữ, không đủ thì trả lại bộ cũ.
+            // Hết bớt được thì dời cho sáng đều rồi thử bớt lại: xuất phát từ bộ đã đều có khi bỏ thêm được đèn
+            for (bool deu = false; kq.Dat; )
             {
                 List<int> it = null; // thử bỏ từng đèn trong mấy đèn góp ít nhất: mỗi cách bỏ cho một bộ xuất phát khác
-                for (int bo1 = 0; bo1 < BO_MAX && bo1 < kq.Chon.Count && it == null; bo1++) it = Bot(b, e0, kq.Chon, bo1, viTri, eCua, vt, xet, bang);
-                if (it == null) break;
-                kq.Chon = it;
+                for (int bo1 = 0; bo1 < BO_MAX && bo1 < kq.Chon.Count && kq.Chon.Count > 1 && it == null; bo1++) it = Bot(b, e0, kq.Chon, bo1, viTri, eCua, vt, xet, bang);
+                if (it == null && deu) break;
+                kq.Chon = it ?? Trai(b, e0, kq.Chon, eCua, vt, xet, bang); deu = it == null;
             }
-            if (kq.Dat) kq.Chon = Trai(b, e0, kq.Chon, eCua, vt, xet, bang);
             kq.Chon.Sort();
             return kq;
         }
 
-        /// Giữ số đèn, dời từng đèn tới chỗ làm điểm tối nhất sáng hơn. Không có bước này thì trong mọi chỗ cùng đạt, đèn rơi vào chỗ đứng đầu theo toạ độ: góc phòng, sát đèn đã có.
+        /// Giữ số đèn, dời từng đèn tới chỗ làm các điểm tối sáng hơn. Không có bước này thì trong mọi chỗ cùng đạt, đèn rơi vào chỗ đứng đầu theo toạ độ: góc phòng, sát đèn đã có.
         static List<int> Trai(BaiDen b, double[] e0, List<int> cu, Func<int, double, double, double> eCua, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
         {
             List<int> ds = cu.ToList(); bool doi = true;
@@ -169,13 +169,13 @@ namespace TKPCCC.TinhToan.DoRoi
             return nen;
         }
 
-        /// Độ rọi so với mức phải đạt ở điểm tối nhất khi có nền e và thêm đèn g; 0 = còn ngưỡng nào đó chưa đủ.
+        /// Điểm chấm một chỗ đặt đèn g trên nền e, lớn là tốt; 0 = còn ngưỡng nào đó chưa đủ. Cộng mọi điểm, điểm càng tối càng nặng: chỉ chấm theo điểm tối nhất thì đèn không với tới điểm đó đứng yên, hai đèn kẹt cạnh nhau.
         static double Kem(BaiDen b, List<int> xet, double[] e, double[] g)
         {
             if (Thieu(b, xet, e, g, 1e-9) > 1e-9) return 0;
-            double min = double.MaxValue;
-            for (int j = 0; j < xet.Count; j++) { double can = b.Diem[xet[j]].Can; if (can > 0) min = Math.Min(min, (e[j] + g[j]) / can); }
-            return min;
+            double toi = 0;
+            for (int j = 0; j < xet.Count; j++) { double can = b.Diem[xet[j]].Can; if (can > 0) toi += Math.Pow(can / (e[j] + g[j]), 4); }
+            return 1 / toi;
         }
 
         /// Thêm vào xet các điểm đang thiếu mà chưa có; không còn điểm nào ⇒ false.
