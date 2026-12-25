@@ -26,9 +26,7 @@ namespace TKPCCC
             List<string> nghi; Dictionary<string, string> khoa;
             using (Transaction tr = db.TransactionManager.StartTransaction())   // bấm Esc giữa chừng: vùng vừa vẽ cũng bỏ, bản vẽ không đổi
             {
-                Action traChu = TT_AtSuaChu(db, tr, h);
                 ds = TT_MpQuet(doc, h, luuY);
-                traChu();
                 TT_MpThietBi(doc, ds, la, luuY);
                 khoa = TT_AtKhoa(db, tr, la);
                 nghi = TT_AtNghi(db, tr, h);
@@ -45,29 +43,7 @@ namespace TKPCCC
             return so;
         }
 
-        /// TT_HkTenPhong (13) chỉ đọc chữ nằm thẳng trên model space và nhận cả "ZONE 2", "1x2Cx2.5mm2" làm tên phòng. Mặt bằng kiến trúc là một block thì phòng mất tên, phòng nhỏ không tên lại bị gộp vào hành lang.
-        /// Trong lúc quét: chép tên phòng đọc được trong block ra model space, tắt chữ ghi dây, zone. Gọi hàm trả về là bản vẽ như cũ.
-        static Action TT_AtSuaChu(Database db, Transaction tr, double[] h)
-        {
-            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite);
-            List<DBText> tam = new List<DBText>(); List<Entity> tat = new List<Entity>(); double m = HeSoMet(db);
-            foreach (ObjectId id in ms)
-            {
-                Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity; DBText t = e as DBText; MText mt = e as MText;
-                if (t == null && mt == null || !e.Visible || !TT_AT_CHU_DAY.IsMatch(t != null ? t.TextString : mt.Text)) continue;
-                tr.GetObject(id, OpenMode.ForWrite, false, true); e.Visible = false; tat.Add(e);
-            }
-            foreach (KeyValuePair<Point2d, string> c in DungNenKhoi(db, tr, false, h).Chu)
-            {
-                string s = c.Value.Split('\r', '\n')[0].Trim();
-                if (PhanLoaiHk.Nhom(s) == NhomHk.ChuaRo && PhienAmThanh.LoaiTheoTen(s).Ma == "KHAC" || TT_HK_CHU_THICH.IsMatch(ChuVn.BoDau(s).ToUpperInvariant()) || TT_AT_CHU_DAY.IsMatch(s)) continue;
-                DBText t = new DBText { TextString = s, Height = 0.5 / m, Justify = AttachmentPoint.MiddleCenter, AlignmentPoint = new Point3d(c.Key.X, c.Key.Y, 0) };
-                t.SetDatabaseDefaults(db); t.Layer = "0"; ms.AppendEntity(t); tr.AddNewlyCreatedDBObject(t, true); t.AdjustAlignment(db); tam.Add(t);
-            }
-            return delegate { foreach (DBText t in tam) t.Erase(); foreach (Entity e in tat) e.Visible = true; };
-        }
         static readonly Regex TT_AT_GIENG = new Regex(@"^(GIENG )?THANG MAY\b|^GIENG\b|^HOP (KY THUAT|KT)\b|^HOP GEN\b|^TRUC KY THUAT\b");
-        static readonly Regex TT_AT_CHU_DAY = new Regex(@"\b(ZONE|LOOP)\b|\b(ZONE|LOOP) ?\d|\dC? ?[xX] ?\d|MM2|mm2|mm²|^\s*L ?\d");
 
         /// Vật nhỏ không phải một khúc của tường: cột đứng riêng, ký hiệu thiết bị bị đọc thành khối đặc. Âm vòng qua, không chắn.
         /// Đi một vòng sát quanh vật: gặp tường, cửa không quá một đoạn liền thì bỏ vật đi không hở tường; gặp hai đoạn trở lên thì vật đang bịt tường (cột trong tường, mẩu tường giữa hai cửa).

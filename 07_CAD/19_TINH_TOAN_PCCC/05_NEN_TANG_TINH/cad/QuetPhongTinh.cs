@@ -32,7 +32,7 @@ namespace TKPCCC
                 try
                 {
                     if (han == 0) hanChot = (Environment.TickCount + HAN_SPEC_S * 1000) | 1;
-                    kq.Add(TT_MpMatBang(doc, t, m, luuY));
+                    kq.Add(TT_MpTang(doc, t, m, luuY));
                 }
                 catch (System.Exception ex)
                 {
@@ -57,6 +57,7 @@ namespace TKPCCC
             if (co.Count == 0)
             {
                 string ho = TT_HkNhanVung(doc.Editor, db, t.H, m);
+                TT_MpTheoMat(db, t.H, m, o, mb.LuuY);                       // LocNetMp.cs
                 co = docVung();
                 if (co.Count == 0) throw new System.Exception("bộ nhận vùng không ra gian phòng nào: vẽ polyline kín quanh từng phòng trên layer " + LAYER_VUNG + " rồi chạy lại");
                 mb.LuuY.Add(o + "máy tự nhận " + co.Count + " vùng, vẽ trên layer " + LAYER_VUNG + ": soát ranh vùng trước khi dùng kết quả.");
@@ -102,7 +103,7 @@ namespace TKPCCC
                     if (p.LyDoBo != "" && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = char.ToUpper(p.LyDoBo[0]) + p.LyDoBo.Substring(1);
                     foreach (TT_VungHk l in ds[i].Lo) p.Lo.Add(TT_HkCucBo(l.D, g, m));
                     NhomHk n = PhanLoaiHk.Nhom(p.Ten);
-                    p.HanhLang = p.LyDoBo == "" && (n == NhomHk.HanhLang || ds[i].Manh.Count > 0 || n == NhomHk.ChuaRo && LaHanhLangKhoi(nk, ds[i].D));
+                    p.HanhLang = p.LyDoBo == "" && (n == NhomHk.HanhLang || ds[i].Manh.Count > 0 || n == NhomHk.ChuaRo && (LaHanhLangKhoi(nk, ds[i].D) || TT_MpDangHanhLang(p)));
                     if (p.HanhLang && TT_HK_KHONG_TEN.IsMatch(p.Ten)) p.Ten = "Hành lang " + p.Ten.Substring(5);
                     mb.Phong.Add(p);
                 }

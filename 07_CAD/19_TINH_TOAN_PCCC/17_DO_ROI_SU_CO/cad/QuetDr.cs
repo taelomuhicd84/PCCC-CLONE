@@ -25,31 +25,6 @@ namespace TKPCCC
             return s == "BC_TT" || s.StartsWith("BC_NUTAN") || s == "BC_TOHOP" || s == "HVT_TU" || s.StartsWith("BINH_");
         }
 
-        /// Phòng chưa có tên ("Vùng 5", "Hành lang 11", "Sảnh thang máy"): lấy chữ tên phòng nằm trong block kiến trúc, vì TT_HkTenPhong chỉ đọc chữ rời.
-        /// shortcut: dựng nền khối lần hai chỉ để lấy chữ; TT_MpQuet đọc được chữ trong block thì bỏ hàm này.
-        static void TT_DrTen(Database db, List<MatBangMp> ds)
-        {
-            foreach (MatBangMp mb in ds)
-            {
-                List<PhongMp> chua = mb.Phong.FindAll(p => Regex.IsMatch(p.Ten, @"^(Vùng|Hành lang) \d+$") || p.LyDoBo != "" && p.Ten.Equals(p.LyDoBo, StringComparison.OrdinalIgnoreCase));
-                if (chua.Count == 0) continue;
-                using (Transaction tr = db.TransactionManager.StartTransaction())
-                {
-                    foreach (KeyValuePair<Point2d, string> c in DungNenKhoi(db, tr, false, mb.H).Chu)
-                    {
-                        string s = c.Value.Split('\r', '\n')[0].Trim(), kd = ChuVn.BoDau(s).ToUpperInvariant();
-                        if (!Regex.IsMatch(kd, @"^P\s?\.\s?[A-Z]") && !TT_HK_TEN_UU_TIEN.IsMatch(kd) || TT_HK_CHU_THICH.IsMatch(kd)) continue;
-                        double x = c.Key.X * mb.M - mb.GocX, y = c.Key.Y * mb.M - mb.GocY;
-                        PhongMp q = chua.Find(p => p.Trong(x, y));
-                        if (q == null) continue;
-                        NhomHk n = PhanLoaiHk.Nhom(s);
-                        q.Ten = s; q.LyDoBo = ""; q.HanhLang = n == NhomHk.HanhLang || q.HanhLang && n == NhomHk.Sanh; chua.Remove(q);
-                    }
-                    tr.Commit();
-                }
-            }
-        }
-
         static List<PhongDr> TT_DrPhong(List<MatBangMp> ds, double buoc)
         {
             List<PhongDr> kq = new List<PhongDr>();
