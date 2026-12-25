@@ -522,7 +522,10 @@ namespace TKPCCC
             List<ChuKl> chu = g.Chu.Concat(g.ChuKhoi).ToList();
             List<DiemKl> kh = g.Khoi.Where(k => k.M != null).Select(k => k.D).ToList();
             Func<NetGom, DiemKl> giua = n => { double[] x = n.N.P.Where((v, i) => i % 2 == 0).ToArray(), y = n.N.P.Where((v, i) => i % 2 == 1).ToArray(); return new DiemKl { Handle = n.N.Handle, X = (x.Min() + x.Max()) / 2, Y = (y.Min() + y.Max()) / 2 }; };
-            Dictionary<string, ToKl> bo = KlTo.Loc(g.KhungTo, chu, g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).Concat(g.Net.Concat(g.NetLa).Where(n => n.N.P.Length > 1).Select(giua)).ToList());
+            List<ToKl> nghi = new List<ToKl>(); Func<ToKl, string> cho = t => t.Ten + " (" + So(t.X0 / g.M) + "; " + So(t.Y0 / g.M) + ")";
+            Dictionary<string, ToKl> bo = KlTo.Loc(g.KhungTo, chu, g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).Concat(g.Net.Concat(g.NetLa).Where(n => n.N.P.Length > 1).Select(giua)).ToList(), nghi);
+            nghi.RemoveAll(t => !kh.Any(k => k.X >= t.X0 && k.X <= t.X1 && k.Y >= t.Y0 && k.Y <= t.Y1));
+            if (nghi.Count > 0) g.CanhBao.Add("Vẫn đếm trên " + nghi.Count + " tờ mang tên sơ đồ, chi tiết hay mặt cắt nhưng chưa chắc: " + KL_Ke(nghi.Select(cho)) + ". Không phải mặt bằng thì bấm Chọn vùng, bóc riêng các mặt bằng.");
             HashSet<string> daBo = new HashSet<string>(bo.Keys);
             List<KhoiGom> boKh = g.Khoi.Where(k => bo.ContainsKey(k.D.Handle)).ToList(); List<NetGom> boNet = g.Net.Where(n => bo.ContainsKey(n.N.Handle)).ToList(); List<GioGom> boGio = g.Gio.Where(x => bo.ContainsKey(x.D.Handle)).ToList();
             if (bo.Count > 0 && boKh.Count(k => k.M != null) == kh.Count && boNet.Count == g.Net.Count && boGio.Count == g.Gio.Count)
@@ -538,7 +541,7 @@ namespace TKPCCC
             double met = boNet.Where(n => !n.Dan).Sum(n => n.M.Sl) + ongGio.Sum(x => x.K.Dai);
             if (dem.Count + boGio.Count > 0 || met > 0)
             {
-                List<string> ten = dem.Select(k => bo[k.D.Handle]).Concat(boGio.Select(x => bo[x.D.Handle])).Concat(boNet.Select(n => bo[n.N.Handle])).Distinct().Select(t => t.Ten).ToList();
+                List<string> ten = dem.Select(k => bo[k.D.Handle]).Concat(boGio.Select(x => bo[x.D.Handle])).Concat(boNet.Select(n => bo[n.N.Handle])).Distinct().Select(cho).ToList();
                 g.CanhBao.Add("Không đếm trên " + ten.Count + " tờ, hình không phải mặt bằng (" + KL_Ke(ten) + "): " + (dem.Sum(k => k.M.Sl) + boGio.Count - ongGio.Count) + " ký hiệu"
                     + (dem.Count == 0 ? "" : " (" + string.Join(", ", dem.GroupBy(k => k.M.Ma).OrderByDescending(x => x.Sum(k => k.M.Sl)).Take(8).Select(x => x.Key + " " + x.Sum(k => k.M.Sl)).ToArray()) + ")") + ", " + So(met) + " m ống, dây. Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
                 // van, chuông nước hay chỉ vẽ ở sơ đồ trục đứng: có thật mà mặt bằng không có
