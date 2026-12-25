@@ -453,3 +453,10 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Bài học: hai trong ba lỗi chặn của hai đợt soát sau do chính lần sửa trước đẻ ra. Sửa biểu thức đọc chữ thì thử lại trên hàng nghìn chuỗi ghép tổ hợp và so với bản cũ, không chỉ thêm ca của lỗi vừa sửa.
 - Bài học: gộp nhánh làm mất một dấu `}` trong `thu_cad_tinh.ps1`, bộ thử không chạy mà lệnh gọi vẫn trả mã 0. Sau khi gộp file `.ps1` thì kiểm cú pháp, và đếm số ca đạt, không chỉ tìm dòng LOI.
 - Bảng mẫu của người dùng ghi dòng cho phép 40/30/22 A (cách lắp B2); máy mặc định đi trên thang cáp (E) nên ra 49/36/26 A. Cách lấy số như mẫu ghi ở mục 10 của tri thức 19.
+
+## 2026-12-25 (19:30–22:10, máy ADMIN) — ba phép tính 14, 17, 18: lượt soát ba, bốn, năm; gộp với phép tính 19
+- Lỗi chặn của các lượt này đều là ĐẠT sai do lần quét bỏ sót mà không nói. Nay lần quét còn phòng, thang, tầng máy chưa đọc được thì cả ba phép tính ra CẢNH BÁO, nêu chỗ kèm toạ độ.
+- 14: bộ đọc tên tầng viết lại thành bộ tách chữ có luật (`TenTang.cs`), thay cho chuỗi biểu thức chồng nhau. Kiểm bằng 539 tên có đáp án và 20.000 tên máy sinh. "MẶT BẰNG KIẾN TRÚC TẦNG 1" từng bị đọc thành trục, một giếng tách đôi, mỗi nửa thiếu tầng mà vẫn ĐẠT.
+- Bài học: câu nhắc in ra dòng lệnh thì kỹ sư không đọc. Điều gì làm số thiếu thì phải là một dòng trong bảng kết luận.
+- Bài học: đọc tên bằng nhiều biểu thức rời thì lần sửa nào cũng làm hỏng một kiểu tên khác. Có bảng đáp án lớn và máy sinh tên thì mới dám sửa tiếp.
+- Bài học: gộp với phép tính 19 ra 10 file xung đột vì hai bên cùng thêm vào một dòng danh sách. Giữ cả hai bên bằng kịch bản có đếm số chỗ thay, rồi chạy cả bộ thử, không chọn một bên.

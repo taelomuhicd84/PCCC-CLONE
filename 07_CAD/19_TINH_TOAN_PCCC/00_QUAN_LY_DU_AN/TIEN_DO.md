@@ -43,15 +43,13 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 - **ĐÃ GỘP, ĐÃ THỬ CẢ BỘ (25/12 20:29), CHƯA VÀO `main`.** `tinh-tong` (`56ffb23`, đã đẩy, worktree `C:\TKPCCC_THU\Temp\wt_tong`) = nền + 14 + 17 + 18 + phép tính 15, bảng kết quả đã theo màu layer (hết đỏ, chung cho 10, 13, 15, 16).
   Kết quả trên `56ffb23` (`C:\TKPCCC_THU\Temp\ca_bo_2029.kq`): `chay_thu` 843 DAT, 2 LOI cũ (`hoc_bao_chay` khung 7, khung 6); tính toán 8004 ca, CAD, trang đạt; `thu_mcp` 17 DAT; `npm` 68 đạt; `pytest` 5 hỏng như mốc cũ (thiếu openpyxl, liên kết); `kiem_lien_ket` 7 lỗi, không lỗi nào của ba phép tính.
   AutoCAD thật chạy cả 14, 17, 18, quét và vẽ được; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/` đã gửi người dùng.
-- **SAU LƯỢT SOÁT BA, BỐN (21:15):** phép tính 17, 18 và nền đã sửa hết, đã gộp vào `tinh-tong` `a52be9d` (lõi 17 707 ca, lõi 18 1597 ca, nền 257 ca, CAD `mpl`, `dr`, `at`, `at2`, trang `dr`, `at` đạt).
-  Đổi hành vi: còn phòng máy chưa tính được hoặc đọc chưa chắc thì 17 và 18 cùng ra CẢNH BÁO (`MatBangMp.ChuaTinh`), trước đây 18 vẫn in ĐẠT.
-  14: lượt soát bốn còn 1 CHẶN (tên "TẦNG 2-20 M&E" chỉ đọc ra tầng 2) và 9 điều nhỏ (`C:\TKPCCC_THU\Temp\rv6\14\phat_hien.md`). Workflow `wf_84322751-50c` đang viết lại bộ đọc tên tầng (`TenTang.cs`) trong `wt_14`, trên commit `c0e23c6`, có bảng 413 tên đáp án độc lập (`rv7\14\bang_ten.tsv`) và tối đa hai vòng soát.
-  Dừng giữa chừng: `git diff` trong `wt_14`, chạy `bash C:/TKPCCC_THU/Temp/tt.sh wt_14 loi 14`, giao lại phần thiếu.
+- **ĐÃ SỬA HẾT PHÁT HIỆN CỦA CẢ NĂM LƯỢT SOÁT, ĐÃ GỘP VỚI PHÉP TÍNH 19 (25/12 22:10), CHƯA VÀO `main`.** `tinh-tong` `a7bb5fa` ở `C:\TKPCCC_THU\Temp\wt_tong` = nền + 14 + 17 + 18 + `main` `dbe11f6`. Cả bộ thử đang chạy, kết quả ghi `C:\TKPCCC_THU\Temp\ca_bo.kq`.
+  14: bộ đọc tên tầng viết lại (`TenTang.cs`, bảng đáp án 539 tên `ten_mat_bang_14.tsv`, máy sinh 20.000 tên); "KIẾN TRÚC", "GIAI ĐOẠN", "HÚT KHÓI" không còn bị đọc thành trục, đoạn, khối (trước đó một giếng tách đôi mà vẫn ĐẠT); lõi 14 1654 ca đạt.
+  Đổi hành vi chung cho 14, 17, 18: lần quét còn phòng, thang, tầng máy chưa đọc được thì ra CẢNH BÁO, không ĐẠT.
 - **VIỆC KẾ, theo thứ tự:**
-  (1) Nhận kết quả workflow, đọc diff, commit `tinh-14`; merge `tinh-14` vào `tinh-tong` (trường `TenMay` ở `LuoiMoPhong.cs` có ở cả hai nhánh, chỉ giữ một dòng); `git merge main` nếu `main` có mã mới (phiên phép tính 19 sắp vào: xung đột kiểu cộng dồn, giữ dòng cả hai bên).
-  (2) Cả bộ thử một lần: `bash /c/TKPCCC_THU/Temp/ca_bo.sh`, xong thì `git checkout` `PCCC_Blocks.dwg` của worktree. Sáu bản vẽ thật: `bash /c/TKPCCC_THU/Temp/chay5.sh 'den,denks,am,loa,amks,ta'`, xem ảnh.
-  (3) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (đã so: là phần đầu của bản trong nhánh), `git merge --ff-only tinh-tong`, dựng gói (`wt_test` ở đúng commit `main`, `-Chi build`, `nap_admin.sh`, `thu_goi_admin.ps1`), rồi `gui4.ps1` khi không có AutoCAD nào mở.
-  (4) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
+  (1) Đọc `ca_bo.kq`; xong thì `git checkout` `PCCC_Blocks.dwg` của `wt_tong`. Bản vẽ thật của 14: `bash /c/TKPCCC_THU/Temp/chay5.sh 'ta'`, xem ảnh ở `that6\ta`. Năm bản của 17, 18 đã chạy lại 21:15, không lỗi.
+  (2) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (đã so: là phần đầu của bản trong nhánh), `git merge --ff-only tinh-tong`, dựng gói (`wt_test` ở đúng commit `main`, `-Chi build`, `nap_admin.sh`, `thu_goi_admin.ps1`), rồi `gui4.ps1` khi không có AutoCAD nào mở.
+  (3) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
 - Ghi nợ của lượt soát ba, chưa sửa: ô ghi "THANG MÁY" mà bộ nhận vùng gộp lý do "thang máy, buồng thang" vẫn CẢNH BÁO chưa kiểm (cố ý, thang bộ có thể ôm thang máy); tên khách sạn, căn hộ đi kèm HÀNH LANG, SẢNH, BẾP bị xét như phòng ngủ (nghiêng về an toàn, đổi được Loại phòng);
   phòng tên lạ (DELUXE, GIA ĐÌNH, ICU...) rơi vào "Phòng khác", có kê ở đầu thuyết minh.
 
