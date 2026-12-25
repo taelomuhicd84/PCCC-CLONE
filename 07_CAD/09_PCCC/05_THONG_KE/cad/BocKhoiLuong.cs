@@ -50,8 +50,7 @@ namespace TKPCCC
         {
             if (!br.IsDynamicBlock) return null;
             string kq = null;
-            using (DynamicBlockReferencePropertyCollection ds = br.DynamicBlockReferencePropertyCollection) // để .NET tự dọn ở luồng khác thì AutoCAD sập, lúc có lúc không
-            foreach (DynamicBlockReferenceProperty p in ds)
+            using (DynamicBlockReferencePropertyCollection ds = br.DynamicBlockReferencePropertyCollection) foreach (DynamicBlockReferenceProperty p in ds)
             {
                 string v = p.Value as string;
                 if (string.IsNullOrWhiteSpace(v) || p.GetAllowedValues().Length == 0) continue;

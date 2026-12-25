@@ -375,11 +375,11 @@ namespace TKPCCC
 
             DamBaoThuVien(dm); // tạo PCCC_Blocks.dwg nếu chưa có
             using (Database tv = new Database(false, true))
+            using (IdMapping map = new IdMapping())
+            using (ObjectIdCollection ids = new ObjectIdCollection())
             {
                 tv.ReadDwgFile(FileThuVien, FileOpenMode.OpenForReadAndAllShare, true, "");
                 tv.CloseInput(true); // đọc hết vào bộ nhớ, nhả file để ghi đè được
-                IdMapping map = new IdMapping();
-                ObjectIdCollection ids = new ObjectIdCollection();
                 ids.Add(nguon);
                 db.WblockCloneObjects(ids, tv.BlockTableId, map, DuplicateRecordCloning.Ignore, false);
                 IdPair cap = map[nguon];

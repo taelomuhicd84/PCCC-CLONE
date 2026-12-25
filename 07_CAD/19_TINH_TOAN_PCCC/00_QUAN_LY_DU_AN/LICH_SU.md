@@ -413,3 +413,19 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Nhận vùng: polyline tuyến thoát nạn, dây, ống vẽ rời trên nền kiến trúc nằm trong một block bị coi là tường, làm mất hành lang. Sửa bằng `LocNetMp.cs`. `mb_den` 17 thành 36 vùng, thiết bị ngoài phòng 15 còn 0.
 - Phép tính 14 từng lấy cửa WC (rộng nhất) làm cửa đang mở của khoang đệm: thêm loại "Cửa phòng phụ". Đọc lại nguyên văn D.11: 1,3 m/s chỉ đòi ở lối vào thang N2, N3, thang loại 2, sảnh thang máy hầm; khoang đệm thang máy chữa cháy chỉ cần 20 – 50 Pa khi cửa đóng, nên lõi đúng chữ dù lệch xa bảng mẫu.
 - Bài học: gộp nhiều nhánh cùng sửa file thử thì lấy bản chứa đủ mọi dòng (so tập dòng hai bên) thay vì ghép tay. `git status` file `PCCC_Blocks.dwg` trước mỗi lần commit vì lệnh vẽ tự thêm block vào thư viện.
+
+## 2026-12-25 (14:00–14:25, máy ADMIN) — nhận việc phép tính 19: sụt áp và thiết bị đóng cắt điện
+- Người dùng giao: đọc bản vẽ "5. EL" của hồ sơ mẫu, làm phép tính sụt áp và thiết bị đóng cắt điện, thêm vào plugin; dặn dùng nhiều agent nhất có thể nhưng không để máy treo, màn hình xanh, tràn RAM.
+- Đọc từng ô bảng tính của tờ EL-01, dựng ngược công thức sụt áp (tính theo dòng định mức, chưa nhân hệ số an toàn), kiểm bằng tay khớp cả 9 dòng. Ghi năm chỗ bảng mẫu thiếu hoặc sai để plugin không lặp lại.
+- Bài học: gọi accoreconsole từ Git Bash mà không tắt đổi đường dẫn (`MSYS_NO_PATHCONV=1`) thì `/i`, `/s` bị đổi thành ổ đĩa, máy mở không có kịch bản và giữ khoá CAD chung tới hết hạn.
+
+## 2026-12-25 (13:40–14:57, máy ADMIN) — thử ba phép tính 14, 17, 18 trong AutoCAD thật, soát mã bằng Opus max
+- Gộp `main` vào `tinh-tong`, đẩy GitHub. Mở AutoCAD 2021 thật trên bản chép: 17 đề xuất 12 đèn (0 lên 5 trong 10 phòng đạt), 18 đề xuất 23 chuông (20 trong 20 phòng đạt), cả hai vẽ được lên bản vẽ.
+- Buồng thang của hồ sơ mẫu không tính được vì bản sửa buổi sáng xếp nhầm "phòng không tên" thành phòng kỹ thuật. Sửa: chỉ WC, kho và phòng kỹ thuật dưới 30 m² là cửa phòng phụ. Bài học: biểu thức tìm tên do MÁY đặt không phải biểu thức tìm phòng kỹ thuật; dùng lại hằng của phần khác phải đọc chú thích của nó.
+- Đưa vào lõi 17 các ý của TCVN 13456 lấy từ bản chép trên mạng (đường rộng hơn 2 m, góc của Bảng 1, nơi khói tích tụ), ghi rõ chưa đối chiếu bản chính thức.
+- Bảy lượt soát tìm ra khoảng 75 điểm; loại hại nhất là kết luận ĐẠT sai. Ca thử có đáp số tay không lộ các lỗi này vì chỉ thử dạng chữ và hình mà người viết nghĩ tới; người soát thử chữ thật của bản vẽ ("trệt-14", "PHÒNG NGỦ VIP", font VNI).
+- Viết `LUAT.md` mục 14, 18, `README.md`. Lượt AutoCAD qua cổng `Cong.exe` phải chờ tới 20 phút khi năm phiên cùng dùng: gom ca vào một lần chạy.
+
+## 2026-12-25 15:05 — phép tính 15 thông gió tự nhiên: soát Excel, chốt thiết kế
+Người dùng giao thêm hai cách tính (bằng áp suất, NFPA 204) theo hai file Excel của mình. Soát ra: cách áp suất cân bằng thể tích thay vì khối lượng, vận tốc khói ra dùng mật độ không khí ngoài, không có hệ số lưu lượng;
+cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phương và cố định cửa bù 1,5 m², so ΔT với 383 thay vì 110. Thiết kế và số đối chứng: `KE_HOACH_THONG_GIO.md`. Ngữ cảnh phiên chạm 80 % nên chuyển phiên mới viết mã.

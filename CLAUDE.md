@@ -69,6 +69,8 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - Thẩm định giao ĐÚNG HAI FILE (người dùng chốt 2026-12-25): PDF tóm tắt + chỉ các trang có lỗi, và Word kiến nghị + hướng dẫn chỉnh sửa; bảng đối chiếu vẫn lập nhưng để trong
   `12_KET_QUA`, chỉ gửi khi hỏi. Trước tiên phải nhận đúng loại hồ sơ (thẩm định, thẩm duyệt điều chỉnh, thẩm định cải tạo) và diện thẩm định; bản vẽ nhắc hồ sơ đã duyệt thì
   kiến nghị số 1 là nộp hồ sơ cũ. Mỗi kiến nghị có hiện trạng, điều khoản đã đọc nguyên văn, cách sửa: skill `tkpccc-tham-dinh`.
+- Hỏi đáp PCCC, khảo sát, thẩm định: LUÔN dò `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md`; trúng trường hợp nào thì trích nguyên văn và gửi kèm file gốc
+  (người dùng dặn 2026-12-25; cách làm ở skill `tkpccc-tra-quy-chuan`). Thư mục `goc/` là tài liệu nội bộ, không commit.
 - Tư vấn, thẩm định: Claude chỉ BÁO CÁO (tư vấn: nhận diện, đánh giá, phương án, khả thi, căn cứ; thẩm định: kiến nghị, căn cứ, hướng dẫn sửa), không hỏi người dùng chọn; luôn ghi chú lên PDF.
   Chi tiết và các bài học đã train nằm trong skill `tkpccc-khao-sat-tu-van`, `tkpccc-tham-dinh`.
 - Không trùng lắp, không làm việc thừa (người dùng dặn 2026-11-03): một số liệu một chỗ rồi link tới; chỉ làm, chỉ tra phần công việc

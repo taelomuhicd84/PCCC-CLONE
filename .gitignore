@@ -65,3 +65,6 @@ khoa_rieng*
 07_CAD/15_THU_VIEN_BLOCK/01_PCCC/PCCC_CUA_TOI.dwg
 07_CAD/15_THU_VIEN_BLOCK/01_PCCC/mau_cua_toi.json
 07_CAD/15_THU_VIEN_BLOCK/01_PCCC/tu_dien_block.json
+
+# Tai lieu nghiep vu noi bo (ban goc PDF/Word, ban chep nguyen van, bang tra truong hop): chi o may, khong dua len repo cong khai
+01_TRI_THUC/**/goc/

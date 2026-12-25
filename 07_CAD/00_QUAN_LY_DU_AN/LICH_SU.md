@@ -1747,3 +1747,9 @@ Bẫy: hatch có lỗ AutoCAD tô ngược ⇒ hatch từng cấu kiện. Quy tr
 ## 2026-12-25 — Bóc khối lượng: khảo sát và thiết kế
 12 agent đọc song song mã có sẵn, 30 bản vẽ thật, 52 file Excel thật. Phát hiện chính: `PCCC_BOC` không ra số trên hồ sơ thật vì ống, dây chỉ đếm ở layer `PCCC_<mã>` và thiết bị chỉ đếm khi có `MA_VT` hoặc tên block là mã;
 17/30 bản khai Inches mà vẽ mm. Chốt thiết kế ở `09_PCCC/07_BOC_KHOI_LUONG/THIET_KE.md`, hợp đồng kiểu `cad/KlKieu.cs`, skill `tkpccc-boc-khoi-luong`. Chưa viết phần chạy.
+
+## 25/12 — Trả ngay đối tượng AutoCAD tạo tạm, bớt đường sập ngẫu nhiên
+- Phép tính 13 từng sập 2 / 6 lượt khi ép dọn bộ nhớ: đối tượng tạo tạm không trả, .NET huỷ ở luồng khác lúc AutoCAD đang làm việc (`050fd5c`). Cùng kiểu viết còn ở 11 tệp khác. Người dùng cho vá luôn `NhanVung.cs`, không chờ nợ (22).
+- Chỉ đổi lúc trả đối tượng, không đổi cách tính. Phép canh bắt được 25 chỗ trước khi vá, nay 0. Cả bộ 843 đạt, 2 LOI cũ, số vùng y mốc. Soát một lượt: 0 CHẶN, 2 NÊN SỬA (đều ở phép canh, một sửa, một ghi nợ (27)).
+- Ép dọn bộ nhớ khi nhận vùng: bản cũ 0 / 6, bản vá 0 / 6, đối chứng cố ý bỏ trả Region 0 / 3.
+- Bài học: (1) số 0 của bản vá chỉ có nghĩa khi bản cũ hoặc bản cố ý làm sai đo ra khác 0; ở đây không khác, nên không được viết là đã chứng minh. (2) Phép canh bằng mẫu chữ phải thử chiều ngược: bỏ `using` ở một chỗ xem có đỏ không; người soát thử vậy mới lộ mẫu cũ không thấy `GetXDataForApplication`. (3) Cả bộ thử tách được: lõi tính và trang giao diện không cần AutoCAD nên chạy cùng lúc, phần cần AutoCAD xếp hàng ở `Cong.exe` (`C:\TKPCCC_THU\using\bo\chay_phan.sh`); so từng dòng với log mốc bằng `so_dong.py` cùng thư mục.

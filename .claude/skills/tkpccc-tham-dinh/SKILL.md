@@ -38,6 +38,8 @@ dùng làm bước sàng lọc). Agent: `pccc-xay-dung` (bảng KT), `pccc-he-th
    đọc được), bộ bản vẽ cũ đã đóng dấu, văn bản nghiệm thu nếu có; căn cứ "điểm c khoản 1 Điều 4 Nghị định 105/2025/NĐ-CP". Kèm 3 phép kiểm: số và ngày văn bản cũ giống nhau
    trên mọi tờ và khớp giấy cũ; mỗi mây REV ở kiến trúc có chỗ sửa tương ứng ở tờ hệ thống; phần không xin đổi phải giữ nguyên như hồ sơ đã duyệt.
 5. Khung tên phải là thiết kế kỹ thuật hoặc thiết kế bản vẽ thi công (điểm a khoản 4 Điều 9, sửa bởi Điều 14 NĐ 347/2026), không phải thiết kế cơ sở.
+6. **Dò trường hợp đã có hướng dẫn** ở `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md` theo mục "Dò trường hợp" của skill `tkpccc-tra-quy-chuan`: nhóm A, B ngay tại bước này
+   (trúng thì ghi số văn bản, trang vào `dien`), nhóm C, D, E cho hệ thống có trên bản vẽ trước khi giao job (ghi vào `cong_trinh.da_biet`).
 
 ## Luật viết một kiến nghị (người dùng dặn 2026-12-25: chuẩn luật, không lan man)
 Chỉ có 3 dạng kiến nghị (`loai` = `KN`):
@@ -111,7 +113,7 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
    node .claude/skills/tkpccc-tham-dinh/scripts/xuat_word.mjs 12_KET_QUA/<da>/doi_chieu.json
    ```
    XEM ảnh từng trang: ô không che chữ, mũi tên đúng đối tượng. `xlsx` + `md > bang_doi_chieu.md` vẫn lập (đủ mọi dòng) nhưng để trong `12_KET_QUA`, chỉ gửi khi người dùng hỏi (chốt 2026-12-25).
-8. Gửi hai file bằng SendUserFile. Chat chỉ: loại hồ sơ + diện, số kiến nghị và khuyến cáo theo hệ thống, giấy tờ cần bổ sung, điểm cần người dùng xem xét. KHÔNG dán bảng vào chat.
+8. Gửi hai file bằng SendUserFile, kèm file gốc của văn bản hướng dẫn đã trúng ở Bước 0 mục 6 (không tính vào hai file giao); chat trích nguyên văn đoạn trúng. Chat chỉ: loại hồ sơ + diện, số kiến nghị và khuyến cáo theo hệ thống, giấy tờ cần bổ sung, điểm cần người dùng xem xét. KHÔNG dán bảng vào chat.
 
 ## File phần (agent ghi, lệnh `gop` đọc)
 ```json

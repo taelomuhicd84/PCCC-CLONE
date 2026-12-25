@@ -49,10 +49,9 @@ namespace TKPCCC
         {
             Dictionary<string, string> kv = new Dictionary<string, string>(StringComparer.Ordinal);
             if (e == null) return kv;
-            ResultBuffer rb = e.GetXDataForApplication(TT_APP);
-            if (rb == null) return kv;
-            using (rb)
+            using (ResultBuffer rb = e.GetXDataForApplication(TT_APP))
             {
+                if (rb == null) return kv;
                 foreach (TypedValue t in rb.AsArray())
                 {
                     if (t.TypeCode != (short)DxfCode.ExtendedDataAsciiString) continue;
@@ -159,6 +158,14 @@ namespace TKPCCC
                                   ObjectId lop, Dictionary<string, string> dau)
         {
             if (b == null) return ObjectId.Null;
+            Table t = new Table();
+            try { return TT_DungBang(t, db, tr, ms, b, gocTrenTrai, caoChu, lop, dau); }
+            catch (System.Exception) { if (t.ObjectId.IsNull) t.Dispose(); throw; } // chưa vào bản vẽ thì không ai trả hộ
+        }
+
+        static ObjectId TT_DungBang(Table t, Database db, Transaction tr, BlockTableRecord ms, BangKq b, Point3d gocTrenTrai, double caoChu,
+                                    ObjectId lop, Dictionary<string, string> dau)
+        {
             if (!(caoChu > 0)) caoChu = 2.5 / Math.Max(1e-9, HeSoMet(db) * 1000); // 2,5 mm in khi người gọi quên cỡ chữ
             int nCot = b.Cot != null ? b.Cot.Length : 0;
             foreach (string[] h in b.Hang) if (h != null && h.Length > nCot) nCot = h.Length;
@@ -167,7 +174,6 @@ namespace TKPCCC
             int nDong = 1 + coDau + b.Hang.Count;
             ObjectId kieu = DamBaoKieuChu(db, tr);
 
-            Table t = new Table();
             t.TableStyle = db.Tablestyle;
             t.Position = gocTrenTrai;
             if (!lop.IsNull) t.LayerId = lop;

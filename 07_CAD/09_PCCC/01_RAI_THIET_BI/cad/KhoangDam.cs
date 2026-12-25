@@ -63,13 +63,15 @@ namespace TKPCCC
             if (br != null)
             {
                 if (br is Table || sau > 6) return;
-                DBObjectCollection con = new DBObjectCollection();
-                try { br.Explode(con); } catch (System.Exception) { }
-                foreach (DBObject x in con)
+                using (DBObjectCollection con = new DBObjectCollection())
                 {
-                    Entity c = x as Entity;
-                    if (c != null) ChuDam(c, sau + 1, kq);
-                    x.Dispose();
+                    try { br.Explode(con); } catch (System.Exception) { }
+                    foreach (DBObject x in con)
+                    {
+                        Entity c = x as Entity;
+                        if (c != null) ChuDam(c, sau + 1, kq);
+                        x.Dispose();
+                    }
                 }
                 return;
             }
