@@ -98,6 +98,7 @@ TKPCCC/
                            thuy_luc/ (mat_bang.json, so_lieu.json, thuy_luc.xlsx),
                            khảo sát – tư vấn / thẩm định theo bảng đối chiếu: ban_ve.pdf, doi_chieu.json (bảng + ghi_chu),
                            doi_chieu.xlsx, ban_ve_ghi_chu.pdf, BCKS_<tên>.xlsx + anh_bcks/, anh/, jobs/ + phan/;
+                           thẩm định giao: <tên bản vẽ>_CHI_LOI.pdf + Kien_nghi_va_huong_dan_chinh_sua.docx (soat_nguoc.md: bản soát ngược);
                            drive/ (cấu hình + ảnh chụp + lịch sử Drive của máy này)
 ```
 

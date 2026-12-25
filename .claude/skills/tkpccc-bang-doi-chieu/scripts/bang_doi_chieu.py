@@ -9,6 +9,7 @@
   python -X utf8 bang_doi_chieu.py job 12_KET_QUA/<dự án>/doi_chieu.json KT7.1 [--tu 0 --den 70]   (-> jobs/, phan/)
   python -X utf8 bang_doi_chieu.py gop 12_KET_QUA/<dự án>/doi_chieu.json phan1.json [phan2.json …] [--giu-so]
   python -X utf8 bang_doi_chieu.py kiem 12_KET_QUA/<dự án>/doi_chieu.json
+  python -X utf8 bang_doi_chieu.py luat 12_KET_QUA/<dự án>/doi_chieu.json [-o soat_nguoc.md]   (kiến nghị cạnh nguyên văn điều)
   python -X utf8 bang_doi_chieu.py xlsx 12_KET_QUA/<dự án>/doi_chieu.json [-o ra.xlsx]
   python -X utf8 bang_doi_chieu.py md 12_KET_QUA/<dự án>/doi_chieu.json [--ma KS] [--chi-loi] [--cat 300]
   python -X utf8 bang_doi_chieu.py bcks 12_KET_QUA/<dự án>/doi_chieu.json [-o BCKS_<tên>.xlsx] [--mau mẫu_khác.xlsx]
@@ -53,6 +54,13 @@ LUAT_KT = [(r"karaoke|vũ trường|F2\.1", "KT15"), (r"hỗn hợp", ([28, 50],
            (r"kho|F5\.2", "KT18")]
 HE_THONG_BANG = {"tram_bom": "B3", "ngoai_nha": "B4", "hong_nuoc": "B5", "sprinkler": "B6", "bot_co_dinh": "B7",
                  "khi_hoa_long": "B8", "khi_nen": "B9", "khi": "B10", "sol_khi": "B11"}
+# Khoá `kien_nghi` (thẩm định): tên hệ thống dùng đúng danh sách này, đúng thứ tự này trong hai file giao
+HE_THONG = ("Hồ sơ pháp lý, thuyết minh", "Kiến trúc", "Báo cháy tự động", "Chữa cháy bằng nước", "Chữa cháy bằng khí, bột",
+            "Đèn sự cố, chỉ dẫn thoát nạn, loa", "Bình chữa cháy, dụng cụ", "Điện PCCC", "Chống khói")
+LOAI_KN = {"KN": "Kiến nghị", "KC": "Khuyến cáo", "TB": "Trình bày", "NP": "Ngoài phạm vi"}
+LOAI_HO_SO = ("THẨM ĐỊNH", "THẨM DUYỆT ĐIỀU CHỈNH", "THẨM ĐỊNH CẢI TẠO", "THẨM ĐỊNH ĐIỀU CHỈNH", "CẦN XÁC NHẬN")
+CAM = re.compile(r"có vẻ|dường như|có lẽ|hình như|hay không|kiểm tra tại hiện trường|\bPA\s*\d|\?", re.I)
+KY_HIEU_TO = re.compile(r"\b[A-ZĐ]{2,5}-\d{1,3}[A-Z]?\b")
 BANG_LUON_XET = ["B12", "B13", "B14"]   # bình + dụng cụ, đèn sự cố + loa, điện PCCC: mọi công trình
 
 
@@ -255,7 +263,8 @@ def gop(ra: Path, phan: list[Path], giu_so: bool) -> dict:
     if sai:
         raise SystemExit("Thông số công trình trong file phần không hợp lệ (lược đồ thong_so_cong_trinh.schema.json của skill):\n"
                          + "\n".join(sai))
-    so = [k for b in dc["bang"] for r in b["dong"] for k in r["khung"]] + [k for g in dc["ghi_chu"] for k in _ds(g.get("khung"))]
+    so = [k for b in dc["bang"] for r in b["dong"] for k in r["khung"]] + [k for g in dc["ghi_chu"] for k in _ds(g.get("khung"))] \
+        + [k for m in dc.get("kien_nghi", []) for k in m.get("khung", [])]
     tiep = max([k for k in so if isinstance(k, int)] + [0]) + 1
     dem = 0
     for f in phan:
@@ -264,7 +273,8 @@ def gop(ra: Path, phan: list[Path], giu_so: bool) -> dict:
             raise SystemExit(f"{f}: bảng {p.get('ma')!r} chưa có trong {ra.name} (chạy lamviec trước)")
         doi = {}
         if not giu_so:
-            for k in sorted({k for r in p.get("dong", []) for k in r.get("khung", [])} | {k for g in p.get("ghi_chu", []) for k in _ds(g.get("khung"))}, key=str):
+            for k in sorted({k for r in p.get("dong", []) for k in r.get("khung", [])} | {k for g in p.get("ghi_chu", []) for k in _ds(g.get("khung"))}
+                            | {k for m in p.get("kien_nghi", []) for k in m.get("khung", [])}, key=str):
                 doi[k], tiep = tiep, tiep + 1
         theo_idx = {r["idx"]: r for r in bang[p["ma"]]["dong"]}
         for r in p.get("dong", []):
@@ -277,6 +287,8 @@ def gop(ra: Path, phan: list[Path], giu_so: bool) -> dict:
         for g in p.get("ghi_chu", []):
             k = g.get("khung")
             dc["ghi_chu"].append({**g, "khung": [doi.get(x, x) for x in k] if isinstance(k, list) else doi.get(k, k)})
+        for m in p.get("kien_nghi", []):
+            dc.setdefault("kien_nghi", []).append({**m, "khung": [doi.get(x, x) for x in m.get("khung", [])]})
         ct = dc["cong_trinh"]
         for x in de_xuat[f]:                     # agent đề xuất thông số: điền trường trống, khác giá trị đã có -> xung đột
             k, v = x["truong"], x["gia_tri"]
@@ -286,8 +298,11 @@ def gop(ra: Path, phan: list[Path], giu_so: bool) -> dict:
             elif ct.get(k) != v:
                 ct.setdefault("xung_dot", []).append({"truong": k, "gia_tri": [ct.get(k), v], "nguon": [ct.get("nguon", {}).get(k), x["nguon"]],
                                                       "file": f.name})
+    # xếp theo loại, hệ thống, trang; tên lạ để cuối cho `kiem` báo
+    vi_tri = lambda ds, x: ds.index(x) if x in ds else len(ds)  # noqa: E731
+    dc.get("kien_nghi", []).sort(key=lambda m: (vi_tri(list(LOAI_KN), m.get("loai")), vi_tri(HE_THONG, m.get("he_thong")), min(m.get("trang") or [0])))
     ghi_json(ra, dc)
-    return {"ok": True, "dong_da_gop": dem, "ghi_chu": len(dc["ghi_chu"])}
+    return {"ok": True, "dong_da_gop": dem, "ghi_chu": len(dc["ghi_chu"]), "kien_nghi": len(dc.get("kien_nghi", []))}
 
 
 GOC = Path(__file__).resolve().parents[4]          # thư mục dự án TKPCCC
@@ -295,6 +310,12 @@ GOC = Path(__file__).resolve().parents[4]          # thư mục dự án TKPCCC
 VAN_BAN = {"QCVN 06": (r"QCVN\s*0?6\b", ["02_DIEU_KHOAN/**/*.md", "01_TRI_THUC/**/qcvn06-*.md", "01_TRI_THUC/**/dinh-nghia.md"]),
            "QCVN 10": (r"QCVN\s*10\b", ["01_TRI_THUC/**/qcvn10-2025-*.md"]),
            "TCVN 7568-14": (r"7568", ["01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md"]),
+           "TCVN 7336": (r"7336", ["01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-*.md"]),
+           "TCVN 13456": (r"13456", ["01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md"]),
+           "TCVN 7435-1": (r"7435", ["01_TRI_THUC/10_BINH_DUNG_CU/tcvn7435-1-2004.md"]),
+           "TCVN 4513": (r"4513", ["01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-4513-1988-*.md"]),
+           "QCVN 12:2014": (r"QCVN\s*12\b", ["01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn12-2014-*.md"]),
+           "TT 103/2025": (r"103/2025", ["01_TRI_THUC/01_CHUNG_THUAT_NGU/qcvn10-2025-chung.md"]),
            "NĐ 105/2025": (r"105/2025|347/2026", ["01_TRI_THUC/02_PHAP_LY_THAM_DINH/nghi-dinh-tham-dinh-dieu-chinh.md"])}
 SO = r"((?:[A-Z]\.\d{1,2}|\d{1,2}\.\d{1,2})(?:\.\d{1,2})*[a-z]?)(?![\w.])"    # 3.2.6.1, G.1.2, G.2a; không bắt 1.500, 10.2023
 SO_DIEU = re.compile(r"(?<![0-9A-Za-z_.])" + SO)          # nhận cả "Đ3.2.6.2" (số dính liền chữ Đ)
@@ -304,7 +325,7 @@ VB_KHAC = re.compile(r"\b(QCVN|TCVN|TCXDVN|NFPA|ISO|EN|BS)\s*(\d+(?:-\d+)*)|\b(N
 DAU = r"^\s*(?:#+\s*|[-*]\s*)?(?:\*\*)?"
 DAU_DIEU = re.compile(DAU + r"(?:Điều\s+|Mục\s+)?" + SO)   # "Bảng …" không cắt điều
 # Mục của các SKILL.md mà agent cần (trích nguyên vào quy_tac_agent.md, agent khỏi đọc cả 3 file)
-QUY_TAC = [("tkpccc-tham-dinh", ["Nguyên tắc", "Ba loại đầu vào", "Không trùng lắp", "File phần"]),
+QUY_TAC = [("tkpccc-tham-dinh", ["Luật viết một kiến nghị", "Nguyên tắc", "Ba loại đầu vào", "Không trùng lắp", "File phần"]),
            ("tkpccc-bang-doi-chieu", ['Cột "Tra ở"']), ("tkpccc-ghi-chu-ban-ve", ["Đặc tả mục ghi chú", "Quy tắc ghi"])]
 _dong_file: dict = {}
 
@@ -364,7 +385,7 @@ def _trich_dieu(so: str, files: list, toi_da: int = 2500) -> tuple[str, str] | N
     """Đoạn nguyên văn của điều `so`: từ dòng mở đầu điều tới điều kế không phải điều con (hoặc tiêu đề cùng cấp).
     Tìm dòng mở đầu là tiêu đề, chữ đậm hoặc đầu dòng trước; dòng gạch đầu dòng (thường là tóm tắt) chỉ dùng khi không có."""
     duoi = r"(?:Bảng\s+|Điều\s+|Mục\s+)?" + re.escape(so) + r"(?![\w.])"
-    tim = [(p, i) for mo in (re.compile(r"^\s*(?:#+\s*)?(?:\*\*)?" + duoi), re.compile(DAU + duoi)) for p in files
+    tim = [(p, i) for mo in (re.compile(r"^\s*(?:#+\s*(?:\d+\.\s+)?)?(?:\*\*)?" + duoi), re.compile(DAU + duoi)) for p in files
            for i, d in enumerate(_doc_dong(p)) if mo.match(d)]
     for p, i in tim[:1]:
         ds = _doc_dong(p)
@@ -441,8 +462,117 @@ def job(f: Path, ma: str, tu: int, den: int, ra: Path, phan: Path) -> dict:
             "dieu_khong_thay": len(khong)}
 
 
+def _dong_luat(loai: str, so: str, phan: str, files: list) -> tuple | None:
+    """Dòng nguyên văn của "Bảng 1" (TCVN), "Điều 9" (nghị định), "chú thích 3 Phụ lục A": ưu tiên dòng có đúng khoản, điểm và dòng tiêu đề."""
+    mau = re.compile(rf"Điều\s+{so}\b" if loai == "Điều" else rf"^\W*{loai}\s+{so}\b", re.I)
+    con = [re.compile(re.sub(r"\s+", r"\\s+", t) + r"\b", re.I) for t in re.findall(r"(?:khoản|điểm|chú thích)\s+\w+", phan, re.I)]
+    ds = [(p, i, d) for p in files for i, d in enumerate(_doc_dong(p)) if mau.search(d)]
+    ds.sort(key=lambda t: not re.match(r"\s*(\*\*|#)", t[2]))      # dòng tiêu đề trước
+    if loai == "Phụ lục":                       # chỉ dẫn tới chú thích của phụ lục, không nhận căn cứ là cả phụ lục
+        ds = [(p, j, d) for p, i, _ in ds for j, d in enumerate(_doc_dong(p)) if j > i and any(m.match(d) for m in con)][:1]
+    if not ds:
+        return None
+    p, i, _ = min(ds, key=lambda t: -sum(bool(m.search(t[2])) for m in con))
+    return f"{p.relative_to(GOC).as_posix()}:{i + 1}", "\n".join(_doc_dong(p)[i:i + (15 if loai == "Bảng" else 3)])
+
+
+def _can_cu(chu: str) -> list:
+    """[(tên điều, (file:dòng, nguyên văn) hoặc None)] của ô căn cứ một kiến nghị; hai văn bản cách nhau bằng dấu ";"."""
+    ra = []
+    for phan in str(chu).split(";"):
+        vb = _van_ban(phan)
+        files = _file_tim("", vb)
+        thay = [(f"{s} {vb}", _trich_dieu(s, files)) for s, _ in _dieu_trong(phan)]
+        thay += [(f"{loai} {s} {vb}", _dong_luat(loai, s, phan, files))
+                 for loai, s in re.findall(r"(Bảng|Điều|Phụ lục)\s+(\d+|[A-Z])(?![\w.])", phan)]
+        ra += thay or [(phan.strip() or "(trống)", None)]
+    return ra
+
+
+def _danh_so(ds: list) -> list:
+    """[(mã, mục)]: KN đánh 1, 2, 3…; KC1, TB1, NP1… (ghi_chu_pdf.py và xuat_word.mjs đánh cùng cách)."""
+    dem: dict = {}
+    ra = []
+    for m in ds:
+        dem[m.get("loai")] = dem.get(m.get("loai"), 0) + 1
+        ra.append((f"{'' if m.get('loai') == 'KN' else m.get('loai')}{dem[m.get('loai')]}", m))
+    return ra
+
+
+def kiem_kien_nghi(dc: dict) -> tuple[list, list]:
+    """Luật viết kiến nghị (SKILL tkpccc-tham-dinh, mục "Luật viết một kiến nghị"), phần máy kiểm được."""
+    loi, canh_bao, hs, ds = [], [], dc.get("loai_ho_so") or {}, dc["kien_nghi"]
+    if hs.get("ten") not in LOAI_HO_SO or not hs.get("dien") or not hs.get("thanh_phan"):
+        loi.append(f"loai_ho_so: cần `ten` ({', '.join(LOAI_HO_SO)}), `dien`, `thanh_phan`")
+    ve = {(str(k), g.get("trang")) for g in dc.get("ghi_chu", []) for k in _ds(g.get("khung"))}
+    da_gap, nhom, truoc = {}, set(), None
+    for ma, m in _danh_so(ds):
+        ten, loai, chu = f"kien_nghi {ma}", m.get("loai"), f"{m.get('noi_dung', '')} {m.get('sua', '')}"
+        thieu = [k for k in ("he_thong", "to", "trang", "noi_dung") + (("sua",) if loai != "NP" else ()) if not m.get(k)]
+        if loai not in LOAI_KN or thieu:
+            loi.append(f"{ten}: loai {loai!r} không hợp lệ" if loai not in LOAI_KN else f"{ten}: thiếu {', '.join(thieu)}")
+            continue
+        if m["he_thong"] not in HE_THONG:
+            loi.append(f"{ten}: he_thong {m['he_thong']!r} không có; dùng một trong: {'; '.join(HE_THONG)}")
+        if (loai, m["he_thong"]) != truoc and (loai, m["he_thong"]) in nhom:
+            loi.append(f"{ten}: hệ thống {m['he_thong']} bị tách nhiều nhóm, xếp liền nhau")
+        truoc = (loai, m["he_thong"])
+        nhom.add(truoc)
+        if c := CAM.search(chu):
+            loi.append(f"{ten}: cụm {c.group()!r} không dùng trong kiến nghị (nêu hiện trạng, trị số, việc phải sửa)")
+        if loai not in ("KN", "KC"):
+            continue
+        if m["he_thong"] == "Kiến trúc" and "kien_truc" not in hs.get("thanh_phan", []):
+            loi.append(f"{ten}: hồ sơ chỉ có hệ thống, lỗi kiến trúc để loại NP (một dòng ở cuối file Word)")
+        if "Đề nghị" not in m["noi_dung"]:
+            loi.append(f"{ten}: noi_dung phải theo mẫu \"<hiện trạng, tờ, trị số>. Đề nghị <việc> (<tờ>).\"")
+        if not any(t in m["sua"] for t in m["to"]):
+            canh_bao.append(f"{ten}: `sua` chưa nêu sửa tờ nào trong {', '.join(m['to'])}")
+        can_cu = str(m.get("can_cu", ""))
+        if can_cu.lower().startswith("không thống nhất"):
+            if len(set(m["to"]) | set(KY_HIEU_TO.findall(m["noi_dung"]))) < 2 and len(re.findall(r"[“\"']([^”\"']+)[”\"']", m["noi_dung"])) < 2:
+                loi.append(f"{ten}: không thống nhất thì nêu đủ hai chỗ (hai tờ, hoặc trích hai chỗ trong một tờ)")
+        else:
+            loi += [f"{ten}: căn cứ {t!r} không có nguyên văn trong 01_TRI_THUC, 02_DIEU_KHOAN (văn bản hết hiệu lực, chưa nạp, "
+                    "hoặc chưa ghi tới điều, điểm)" for t, thay in _can_cu(can_cu) if not thay]
+            khoa = (can_cu, tuple(sorted(m["to"])), tuple(sorted(map(str, m.get("khung") or []))))
+            if khoa in da_gap:
+                loi.append(f"{ten}: trùng căn cứ và vị trí với kien_nghi {da_gap[khoa]}, gộp lại")
+            da_gap.setdefault(khoa, ma)
+        if not any((str(k), t) in ve for k in m.get("khung") or [] for t in m["trang"]):
+            canh_bao.append(f"{ten}: chưa có khung trên trang {m['trang']}, PDF sẽ ghi \"chưa xác định vị trí\"")
+    if hs.get("ten") in LOAI_HO_SO[1:] and not (ds and ds[0].get("loai") == "KN" and ds[0].get("he_thong") == HE_THONG[0]):
+        loi.append(f"{hs['ten']}: kiến nghị số 1 phải là nộp hồ sơ đã duyệt cũ (he_thong {HE_THONG[0]!r})")
+    co = {str(k) for m in ds for k in m.get("khung") or []}
+    loi += [f"{b['ma']} #{r['idx']}: CHƯA ĐẠT chưa có kiến nghị nào cùng số khung" for b in dc["bang"] for r in b["dong"]
+            if r.get("ket_luan") == "CHUA_DAT" and not co & {str(k) for k in r.get("khung") or []}]
+    return loi, canh_bao
+
+
+def luat(dc: dict) -> str:
+    """Bản soát ngược: từng KN, KC cạnh nguyên văn điều dẫn (mỗi điều trích một lần)."""
+    ra, da = ["# Soát ngược kiến nghị", ""], {}
+    for ma, m in _danh_so(dc.get("kien_nghi", [])):
+        if m.get("loai") not in ("KN", "KC"):
+            continue
+        ra += [f"## {ma} · {', '.join(m['to'])} · trang {', '.join(map(str, m['trang']))} · khung {', '.join(map(str, m.get('khung') or ['-']))}",
+               f"- Nội dung: {m['noi_dung']}", f"- Hướng dẫn: {m['sua']}", f"- Căn cứ: {m.get('can_cu', '')}"]
+        if not str(m.get("can_cu", "")).lower().startswith("không thống nhất"):
+            for t, thay in _can_cu(m.get("can_cu", "")):
+                if t in da:
+                    ra.append(f"- {t}: nguyên văn ở mục {da[t]}")
+                else:
+                    da[t] = ma
+                    ra += [f"- {t}: {thay[0]}", *("> " + d for d in thay[1].splitlines())] if thay else [f"- {t}: KHÔNG CÓ NGUYÊN VĂN"]
+        ra.append("")
+    return "\n".join(ra)
+
+
 def kiem(dc: dict) -> dict:
     loi, canh_bao = kiem_cong_trinh(dc.get("cong_trinh") or {})
+    if "kien_nghi" in dc:
+        a, b = kiem_kien_nghi(dc)
+        loi, canh_bao = loi + a, canh_bao + b
     dem = {}
     khung_ve = {k for g in dc.get("ghi_chu", []) for k in _ds(g.get("khung"))}
     khung_dong = set()
@@ -465,11 +595,12 @@ def kiem(dc: dict) -> dict:
                 loi.append(f"{ten}: {KET_LUAN[kl]} nhưng thiếu lý do")
             if kl in LOI_KL and not r.get("khung"):
                 canh_bao.append(f"{ten}: {KET_LUAN[kl]} chưa có khung trên bản vẽ")
-            if kl == "CHUA_DAT" and not r.get("phuong_an"):
+            if kl == "CHUA_DAT" and not r.get("phuong_an") and "kien_nghi" not in dc:
                 canh_bao.append(f"{ten}: CHƯA ĐẠT chưa có phương án điều chỉnh")
     for k in sorted(khung_dong - khung_ve, key=str):
         canh_bao.append(f"khung {k}: dòng có ghi nhưng chưa vẽ trên PDF (ghi_chu)")
-    for k in sorted(khung_ve - khung_dong, key=str):
+    khung_kn = {k for m in dc.get("kien_nghi", []) for k in m.get("khung") or []}
+    for k in sorted(khung_ve - khung_dong - khung_kn, key=str):
         canh_bao.append(f"khung {k}: có trên PDF nhưng không dòng nào ghi")
     return {"ok": not loi, "dem": dem, "loi": loi, "canh_bao": canh_bao}
 
@@ -721,6 +852,9 @@ def main(argv=None):
     j.add_argument("--den", type=int, default=10**6)
     k = sub.add_parser("kiem")
     k.add_argument("file")
+    lu = sub.add_parser("luat")
+    lu.add_argument("file")
+    lu.add_argument("-o", "--ra")
     x = sub.add_parser("xlsx")
     x.add_argument("file")
     x.add_argument("-o", "--ra")
@@ -770,6 +904,10 @@ def main(argv=None):
         print(json.dumps(kq, ensure_ascii=False, indent=1))
         if not kq["ok"]:
             sys.exit(1)
+    elif a.lenh == "luat":
+        if a.ra:
+            Path(a.ra).write_text(luat(doc_json(f)), encoding="utf-8")
+        print(json.dumps({"ok": True, "file": a.ra}) if a.ra else luat(doc_json(f)))
     elif a.lenh == "xlsx":
         print(json.dumps(xlsx(doc_json(f), Path(a.ra) if a.ra else f.with_suffix(".xlsx")), ensure_ascii=False))
     elif a.lenh == "bcks":

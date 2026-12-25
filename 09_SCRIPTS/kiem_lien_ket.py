@@ -39,7 +39,7 @@ SINH = {'doi_chieu.json', 'doi_chieu.xlsx', 'quy_tac_agent.md', 'cong_trinh.md',
         'khoi_luong.json', 'tom_tat.json', 'claude_xet.json', 'so_lieu.json', 'mat_bang.json', 'du_an.json', 'block_alias.json', 'phim_tat.txt',
         'report.md', 'cong_trinh.pdf', 'mcp.json', 'hardcopy.log', 'plot.log', 'thoat_nan.py', 'SKILL_quy_trinh_tham_dinh.md',
         'b1_truc.json', 'b2_tuong.json', 'b3_chi_tiet.json', 'b4_thiet_bi.json', 'b5_tuyen.json', 'b6_so_do.json', 'LICH_SU_DRIVE.md',
-        'bao_cao.md', 'nhat_ky.md', 'SO_PHIEN.md', 'dieu_phoi.md'}   # file phiên con / phiên điều phối ghi vào 12_KET_QUA (skill tkpccc-chia-phien)
+        'bao_cao.md', 'nhat_ky.md', 'SO_PHIEN.md', 'dieu_phoi.md', 'soat_nguoc.md', 'Kien_nghi_va_huong_dan_chinh_sua.docx'}   # file phiên con / phiên điều phối ghi vào 12_KET_QUA (skill tkpccc-chia-phien)
 NGOAI_REPO = {'03_DU_LIEU/bang', '03_DU_LIEU/ban_ve_mau', 'skills/SKILL_quy_trinh_tham_dinh.md'}   # co o repo SKILL-PCCC-NEW, khong chep sang
 
 

@@ -2,15 +2,15 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## ĐANG LÀM 25/12: FORM VÀ LUẬT VIẾT KẾT QUẢ THẨM ĐỊNH (thay mẫu thẻ 17/12)
+- Người dùng chốt: giao đúng 2 file (PDF tóm tắt + chỉ trang có lỗi, Word kiến nghị + hướng dẫn sửa); nhận đúng loại hồ sơ trước tiên; hồ sơ chỉ có hệ thống thì lỗi kiến trúc chỉ ghi một dòng ở cuối Word.
+- Xong: `loai_ho_so.py`, `kiem` + `luat` cho kiến nghị, `ve --loi`, `xuat_word.mjs`, tri thức trích nguyên văn, SKILL của 4 skill, 2 agent. Test phần sửa đạt (48 + 6 + 12). CHƯA chạy cả bộ.
+- Hồ sơ thử (nhà trưng bày, 39 trang): 31 kiến nghị, 4 khuyến cáo, 4 trình bày, 8 ngoài phạm vi; soát ngược 40 mục: 21 giữ, 16 sửa, 1 hạ khuyến cáo, 2 bỏ.
+- **VIỆC KẾ** (dừng vì cửa sổ 5 giờ 95 %): làm theo `12_KET_QUA/VIEC_KE_THAM_DINH.md` (chỉ ở máy): xem nốt ảnh và Word, bài kiểm mù hồ sơ karaoke 40 trang, chạy cả bộ, khép đầu mục.
+- Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
+
 ## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng
 Tiến độ chi tiết + bước kế: `13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md` (đọc file đó để làm tiếp).
-
-## XONG 17/12: NOTE THẨM ĐỊNH THEO MẪU "GHI CHÚ ĐỐI CHIẾU PCCC"
-Người dùng giao 17/12: kết quả note thẩm định phải giống mẫu PDF ở `03_DU_LIEU/mau_note_thamdinh/` (hồ sơ khách, đã `.gitignore`).
-- `ghi_chu_pdf.py ve --the`: trang có ghi chú kéo dài xuống, panel thẻ KN (đỏ) / ĐC (xanh đậm) 3 cột, nhãn mã vàng trên bản vẽ, link hai chiều;
-  khoá `bia` (thẻ tóm tắt trang 1), `ma_to`; trường mục `ten`, `vi_tri`, `can_cu`, `ma`, `nhom`. Skill `tkpccc-tham-dinh` bước 6 dùng `--the`.
-- Thử trên `12_KET_QUA/q4_tham_dinh`: 33 thẻ, 2,3 MB (đã cắt font, sửa ToUnicode để tìm "KT-03" được). Kiểm: npm 68, pytest 55, kiem_lien_ket 0 lỗi.
-- VIỆC KẾ: lần thẩm định thật tới, phiên chính viết `bia` 3–9 thẻ theo chủ đề + `ma_to`, xem ảnh panel; người dùng duyệt nội dung thẻ.
 
 ## XONG 26/11: TRI THỨC + ĐIỀU KHOẢN XẾP THEO HẠNG MỤC ĐÁNH SỐ (CHƯA push)
 Người dùng giao 26/11: thư mục con đánh số `01_xxx` (xxx = tên hạng mục), xếp skill, tri thức, điều khoản theo hạng mục (vd Thoát nạn: đường, thang thoát nạn).
