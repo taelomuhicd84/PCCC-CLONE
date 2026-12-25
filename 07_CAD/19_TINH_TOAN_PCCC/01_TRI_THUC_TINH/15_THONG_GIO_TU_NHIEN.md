@@ -3,7 +3,7 @@
 File này là nội dung nút **?** của hạng mục 15 trong bảng "Tính toán PCCC", nguồn công thức + căn cứ của mã `15_THONG_GIO_TU_NHIEN/cad/*.cs` và nguồn ca thử
 `04_KIEM_THU_TINH/Thu15_ThongGio.cs` (mục 7). Trị số: `03_DU_LIEU_TINH/thong_gio.json` (mỗi khoá có `nguon`, `nguyen_van`). `[Cx]` = căn cứ mục 9.
 
-**NFPA 204-2021 chương 9 chỉ áp dụng cho nhà một tầng không có sprinkler (mục 1.1.1). Tờ tính lấy một đám cháy tròn, chân ở mặt sàn; đám cháy dài, hẹp mà zs nhỏ hơn 4 lần cạnh dài thì phải nhân thêm khói theo mục 9.2.3.5.**
+**NFPA 204-2021 chương 9 dùng cho nhà một tầng không có sprinkler (mục 1.1.1), hoặc tầng trên cùng của nhà nhiều tầng (A.1.1.1). Tờ tính lấy một đám cháy tròn, chân ở mặt sàn; đám cháy dài, hẹp mà zs nhỏ hơn 4 lần cạnh dài thì phải nhân thêm khói theo mục 9.2.3.5.**
 
 Trị số, công thức cách B đã đối chiếu bản tiếng Việt NFPA 204-2021 `[C9]`; tính lại 9 ca của Bảng D.8 trong tiêu chuẩn thì khớp (mục 7).
 
@@ -12,7 +12,7 @@ Trị số, công thức cách B đã đối chiếu bản tiếng Việt NFPA 2
 ## 1. Dùng khi nào
 - Nhà một tầng, tầng trên cùng của nhà nhiều tầng (hoặc nhà nhiều tầng khi tính toán cho phép) muốn dùng thoát khói tự nhiên thay cho quạt: QCVN 06 D.8 đòi **có tính toán thoát khói** với điều kiện bất lợi nhất `[C1]`.
 - **Bằng áp suất:** phòng, hành lang, sảnh có cửa bù khí ở thấp và cửa thoát khói ở cao trên tường. Tìm mặt phẳng cân bằng áp suất, vận tốc, lưu lượng qua hai cửa.
-- **NFPA 204:** nhà xưởng, kho một tầng, không có sprinkler, có cửa thoát khói trên mái, đám cháy thiết kế biết trước nhiệt lượng. Tìm diện tích cửa mái cần.
+- **NFPA 204:** nhà xưởng, kho một tầng (hoặc tầng trên cùng của nhà nhiều tầng), không có sprinkler, có cửa thoát khói trên mái, đám cháy thiết kế biết trước nhiệt lượng. Tìm diện tích cửa mái cần.
 - Hai cách độc lập, mỗi cách một tờ tính, không dùng chung ô.
 
 ## 2. Cách dùng trong AutoCAD
@@ -64,10 +64,10 @@ Gõ `TGA_T1`, `TGA_K`, `TGA_CD`, `TGB_CDV`, `TGB_CDI` khác số mặc định t
 | `TGB_CDI` | Hệ số lưu lượng cửa bù khí | Cdi | — | nhập, hãng cửa | 0,55 | `[C9]` Bảng 9.2.4.2 |
 | `TGB_THOAT` | Người thoát nạn qua cửa bù khí | — | — | chọn | Có | `[C6]` |
 | `TGB_CDV` | Hệ số lưu lượng cửa thoát khói | Cdv | — | nhập, hãng cửa | 0,55 | `[C9]` Bảng 9.2.4.2 |
-| `TGB_CUA2` | Cửa thoát khói trên mái: số lượng × rộng × dài | — | m | nhập | 2 × 3 × 42 | số mẫu |
+| `TGB_CUA2` | Cửa thoát khói trên mái, chỉ đếm cửa trong khu vực đang tính: số lượng × rộng × dài | — | m | nhập | 2 × 3 × 42 | số mẫu |
 | `TGB_HV` | Từ tâm cửa thoát khói lên nóc | hv | m | nhập | 0,6 | số mẫu |
 | `TGB_KC` | Khoảng cách tâm hai cửa thoát khói | S | m | nhập | 32 | số mẫu |
-| `TGB_R` | Từ tường xa nhất tới tâm cửa thoát khói | r | m | nhập | 15 | số mẫu |
+| `TGB_R` | Từ điểm tường xa nhất tới tâm cửa thoát gần nhất: điểm bất kỳ trên tường hoặc rèm, thường là góc nhà | r | m | nhập | 15 | số mẫu |
 
 ## 4. Công thức từng bước
 T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số của bảng Excel).
@@ -91,7 +91,7 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
 4. `T = T0 + K·Qc/(cp·mp)`, K = 0,5, cp = 1 kJ/(kg·K); `ΔT = T − T0`.
 5. `Ava = mp / √(2·ρ0²·g·d·T0·ΔT/T²)`: diện tích khí động cần, khi cửa bù khí rất lớn.
 6. `x = (Ava/(Cdi·Ai))²·T0/T`, `M = 1/√(1 − x)`, `Av cần = M·Ava/Cdv`: nghiệm của công thức 9.2.4.1 khi khói ra bằng khói vào (mục 9.2.5.3). Ai chỉ tính phần cửa nằm dưới đáy lớp khói `[C6]`. x ≥ 1: cửa bù khí quá nhỏ.
-7. `v = mp/(ρ0·Ai)`: không khí vào bằng khối lượng khói ra. `Av có = n·rộng·dài`. `Hv = H − hv`: là H trong NFPA 204.
+7. `v = mp/(ρ0·Ai)`: không khí vào bằng khối lượng khói ra. `Av có = n·rộng·dài`, n là số cửa trong khu vực đang tính (mục 9.2.5.1). `Hv = H − hv`: là H trong NFPA 204.
 
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
 | Cách | Kiểm | Điều kiện đạt | Khi không đạt | Căn cứ |
@@ -114,7 +114,7 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
 | B | Cửa bù khí đủ lớn | x < 1 | KHÔNG ĐẠT: tăng cửa thoát khói cũng không đủ | `[C9]` |
 | B | Diện tích cửa thoát khói | Av có ≥ Av cần | KHÔNG ĐẠT | `[C9]` |
 | B | Diện tích một cửa thoát khói | rộng × dài ≤ 2d² | KHÔNG ĐẠT | `[C9]` |
-| B | Bố trí | S ≤ 4Hv (từ hai cửa); r ≤ 2,8Hv | KHÔNG ĐẠT | `[C9]` |
+| B | Bố trí | S ≤ 4Hv (từ hai cửa); r ≤ 2,8Hv, r đo từ điểm tường xa nhất tới tâm cửa thoát gần nhất | KHÔNG ĐẠT | `[C9]` |
 
 Ô sai (không tính): ô không phải một số, ngoài miền; T1 ≤ T0; mép dưới cửa bù khí nằm dưới sàn; Af > F; zs ≥ H; hv ≥ H − zs.
 
@@ -167,12 +167,16 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
   Gọi c là tỉ số khoảng từ đáy khói tới tâm cửa trên nửa chiều cao cửa, tỉ số hai lưu lượng là `2√c / (⅔·(c + 1)^1,5)`, lớn nhất ở c = 0,5.
 - Lưới, bảng dòng 1 tới 22 giữ giả thiết của Excel: khói đầy từ z1 lên z2. Chỉ dòng 23 tính theo đáy lớp khói Y.
 - k = 0,85 là quy ước, chưa có tiêu chuẩn. Có số của hãng cửa thì thay.
-- Cdi, Cdv: lấy số của hãng cửa; không có thì theo Bảng 9.2.4.2 `[C9]`: 0,55 cho lá sách cánh 90° so với luồng khí, cửa lật mở từ 55°, cửa rơi thoáng hẳn; 0,35 cho cửa lật mở từ 30°; 0,25 cho lá sách cố định 45°.
+- Cdi, Cdv: lấy số của hãng cửa; không có thì theo Bảng 9.2.4.2 `[C9]`: 0,55 cho lá sách cánh 90° so với luồng khí; 0,35 cho cửa lật mở từ 30°; 0,25 cho lá sách cố định 45°. Cửa lật mở từ 55° và cửa rơi thoáng hẳn: bản tiếng Việt để trống số, hiểu là chung ô 0,55 với dòng lá sách 90° ở trên; mục A.9.2.4.2 (trang PDF 56) nói 0,6 là hợp lý cho cửa mở từ 45°.
 - Q1yc theo 85 %, mức thấp của khoảng 85 % đến 95 %, vốn viết cho không gian có thể tích lớn `[C10]`.
 - Đám cháy thiết kế (Af, q″) do người dùng chọn; plugin không có bảng tra.
-- NFPA 204, plugin chưa kiểm: rèm chặn khói sâu ít nhất 20 % Hv, khu vực giữa các rèm dài và rộng không quá 8Hv (mục 7.3.1, 7.4.1); không khí vào tới cột khói không quá 1 m/s (mục 6.6.3); lúc phát hiện cháy và mở cửa (mục 9.2.5.4).
+- **NFPA 204, plugin chưa kiểm, phải kiểm riêng** (thuyết minh cũng in):
+  - Rèm chặn khói hoặc tường bao phải hạ tới đáy lớp khói zs hoặc thấp hơn (mục 9.2.2.2), sâu ít nhất 20 % Hv (mục 7.3.1). Khu vực giữa các rèm dài và rộng không quá 8Hv (mục 7.4.1). Rèm sâu dưới 30 % Hv thì các rèm cách nhau ít nhất 1Hv (mục 7.4.2).
+  - Mỗi khu vực giữa các rèm, tường bao một tờ tính, chỉ đếm cửa thoát trong khu vực đó (mục 9.1.4, 9.2.5.1).
+  - Lối đi quanh khối hàng cháy rộng ít nhất 0,042·√Q (m, Q: kW; số mẫu 15,43 m) thì lửa mới không lan sang khối bên (mục 8.2.3). Hẹp hơn thì Af phải gồm cả khối bên cạnh.
+  - Không khí vào tới cột khói không quá 1 m/s (mục 6.6.3). Đường dẫn khí từ cửa bù khí tới khu vực đó có diện tích ít nhất 3 lần cửa (mục 6.7). Phải xét lúc phát hiện cháy và mở cửa (mục 9.2.5.4).
 - NFPA 204, đám cháy dài, hẹp (dãy giá kệ) mà zs < 4Ws, Ws là cạnh dài nhất: mục 9.2.3.5 nhân mp với (4Ws/zs)^(2/3). Plugin tính đám cháy tròn, chưa nhân, nên mp và Av cần bị thiếu.
-- Chân đám cháy lấy ở mặt sàn. Hàng kê cao hơn sàn thì khói ít hơn nhưng nóng hơn số tính.
+- Chân đám cháy lấy ở mặt sàn. Hàng kê cao h0 thì khói ít hơn nhưng nóng hơn, Qmax cũng nhỏ hơn: tính thêm một lần với H − h0, zs − h0, chỉ đọc dòng 5 (Qmax) và dòng 17 (T). Các dòng khác lấy theo lần tính từ sàn.
 - Qmax: phần bắt buộc (mục 1.3.5) ghi 12.000, ví dụ ở phụ lục D.7 dùng 23.200; plugin lấy 12.000.
 - Mục 5.4.1.2 (cửa dài hơn 2 lần rộng: rộng ≤ d) tự thoả khi một cửa ≤ 2d², nên chỉ kiểm một điều kiện.
 
@@ -189,26 +193,30 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
 - `[C8]` TCVN 5687:2024, H.2 — "Ks là hệ số, lấy bằng 1,0; đối với hệ thống thải khói bằng hút tự nhiên kết hợp với chữa cháy bằng hệ phun nước sprinkler lấy bằng 1,2" — nguồn: `[H:181]`.
 - `[C9]` NFPA 204-2021, bản tiếng Việt người dùng giao (file PDF không để trong repo; công thức viết lại một dòng). Phạm vi và cửa: mục 1.1.1 — "tòa nhà một tầng, không có hệ thống phun nước" — trang PDF 10; mục 1.3.4 — "sẽ không áp dụng trong khoảng thời gian mà nhiệt độ lớp khói vượt quá 600°C", mục 1.3.5 — "Qfeasible = 12,000(zs)^(5/2)" — trang PDF 11; mục 5.4.1.1 — "Diện tích của một lỗ thông không được vượt quá 2d²", mục 5.4.2 — "không được vượt quá 4H", mục 5.4.3 — "không vượt quá 2.8H" — trang PDF 21; mục 3.3.6, Hình 5.4.2(b): đo H và độ dày lớp khói — trang PDF 17, 22.
 - `[C9]` Đám cháy, cột khói: mục 8.2.4 (D), 8.2.5 (Q) — trang PDF 26; Bảng E.5.2(b) (q″) — trang PDF 146; mục 9.2.3.1 — "L = −1.02D + 0.235Q^(2/5)", mục 9.2.3.2 — "zo = 0.083Q^(2/5) − 1.02D", mục 9.2.3.6 — "mp = [0.071Qc^(1/3)(zs − zo)^(5/3)][1 + 0.027Qc^(2/3)(zs − zo)^(−5/3)]" và "Qc = tốc độ tỏa nhiệt đối lưu = 0.7Q (kW)" — trang PDF 30; mục 9.2.3.7 — "mp = (0.0056Qc)·zs/L" — trang PDF 31.
+- `[C9]` Phạm vi, rèm, lối đi, đường khí: mục A.1.1.1 — "có thể được áp dụng cho tầng trên cùng của tòa nhà nhiều tầng" — trang PDF 44; mục 6.6.3 — "Vận tốc không khí tại cột khói không được vượt quá 1 m/sec", mục 6.7 — "phải có kích cỡ ít nhất là gấp ba lần khe hở lỗ khí vào" — trang PDF 24; mục 7.3.1 — "tối thiểu bằng 20% chiều cao trần", mục 7.4.1 — "không được vượt quá tám lần chiều cao trần", mục 7.4.2 — "thấp hơn 30% chiều cao trần, khoảng cách giữa các rèm kéo phải không được thấp hơn một lần chiều cao trần" — trang PDF 25; mục 8.2.3 — "Wmin = 0.042Qmax^(1/2)" — trang PDF 26; mục 9.1.4 — "thiết kế riêng cho nguy cơ của từng khu vực có rèm che", mục 9.2.2.2 — "Biên lớp khói phải ngang hoặc phía trên đáy của rèm che" — trang PDF 29; mục 9.2.5.1 — "tổng diện tích tối thiểu của tất cả lỗ thông trong một khu vực có rèm che" — trang PDF 32.
 - `[C9]` Dòng qua cửa: mục 9.2.4.1 — "mv = Cd,v·Av/√(1 + (Cd,v²Av²/(Cd,i²Ai²))·(To/T)) · √(2ρo²gd) · √(To(T − To)/T²)" — trang PDF 31; Bảng 9.2.4.2 (Cdv, Cdi), mục 9.2.4.3 — "T = To + KQc/(cp·mp)", mục 9.2.4.4 — "Giá trị của K dùng trong Phương trình 9.2.4.3 phải bằng 0.5" — trang PDF 32; cp = 1,00 kJ/(kg·K) ở mục D.6 — trang PDF 122; mục 9.2.5.3 (khói ra bằng khói vào) — trang PDF 33; mục A.10.1.1 — "độ chênh nhiệt độ thấp hơn 110°C (230°F), dòng qua lỗ thông có thể bị giảm đi đáng kể" — trang PDF 58, cùng ý ở mục A.4.4.3 — trang PDF 47.
 - `[C10]` TCVN 5687:2024, G.7.1 (cho không gian có thể tích lớn) — "Khuyến nghị rằng không khí cấp bù được thiết kế ở mức 85 % đến 95 % lượng khói thải, không bao gồm rò rỉ qua các đường dẫn nhỏ" — nguồn: `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md`, dòng 127 (tiêu chuẩn, trang in 71).
 - `[C11]` QCVN 06, D.2 CHÚ THÍCH 4 — "Để thông gió tự nhiên khi có cháy cho các gian phòng hoặc hành lang, cũng có thể bố trí (phân bố tương đối đều) các ô cửa mở trên kết cấu bao che ngoài của gian phòng, hành lang ở độ cao không nhỏ hơn 2,2 m từ mặt sàn đến mép dưới của ô cửa và với tổng diện tích hữu hiệu không nhỏ hơn 2,5 % diện tích sàn của gian phòng, hành lang." — nguồn: `[D:83]`.
 
 ## 10. Đối chiếu Excel tham khảo
 Hai file: "hút khói tự nhiên 2025 vip pro" (A) và "Bảng Tính Thoát Khói Tự Nhiên NFPA 204" (B). Cùng số vào mà khác kết quả là vì các chỗ dưới.
+
+Excel mẫu của cách B là nhà có sprinkler (Ks = 1,2), nên ngoài phạm vi chương 9 (mục 1.1.1). Nhà như vậy dùng cách A với Q2yc theo H.2 và Ks `[C8]`, hoặc phân tích riêng theo chương 11 của NFPA 204. Số cách B dưới đây chỉ để đối chiếu công thức.
+
 | Cách | Excel | Plugin | Vì sao | Số mẫu, Excel → plugin |
 |---|---|---|---|---|
 | A | H1 = H/(1 + (A1/A2)²) | nhân thêm ρ0/ρ1 | khối lượng vào bằng khối lượng ra; thể tích thì không bằng, vì khói nhẹ hơn | H1 3,72 → 3,30 m; z0 4,22 → 3,80 m |
 | A | V2 chia cho ρ0 | chia cho ρ1 | khí qua cửa thoát là khói | V2 2,46 → 4,23 m/s |
 | A | Q = A·V | Q = Cd·A·V | dòng qua cửa bị thắt; gõ Cd = 1 thì bỏ hệ số | Q1tt 4,89 → 2,99; Q2tt 4,89 → 5,46 m³/s |
 | A | Q1yc = 85 % THỂ TÍCH khói nóng | 85 % LƯỢNG khói, đổi ra không khí ngoài | G.7.1 nói lượng khói thải | Q1yc 0,71 → 0,39 m³/s |
-| A | chỉ tính lúc khói đầy từ z1 lên z2 | thêm dòng 23: lúc đáy khói ở Y | D.8 đòi giữ đáy lớp khói, khi đó khói chỉ đẩy trên đoạn z2 − Y | Q2 5,46 → 4,04 m³/s |
-| A | so V1 với 6 m/s | so Cd·V1 = Q1tt/A1 | D.14.5 a nói vận tốc đi qua lỗ cửa: vận tốc trung bình, như cách B | 5,41 → 3,52 m/s |
+| A | chỉ tính lúc khói đầy từ z1 lên z2 | thêm dòng 23: lúc đáy khói ở Y | D.8 đòi giữ đáy lớp khói, khi đó khói chỉ đẩy trên đoạn z2 − Y | Q2 4,89 → 4,04 m³/s |
+| A | so V1 với 6 m/s | so Cd·V1 = Q1tt/A1 | D.14.5 a nói vận tốc đi qua lỗ cửa: vận tốc trung bình, như cách B | 5,75 → 3,52 m/s |
 | A | "Đảm bảo 4.22m > 2m" gõ sẵn chữ | so bằng số đang tính | đổi số vào thì câu cũ sai | — |
 | B | Ava lấy lưu lượng THỂ TÍCH 201,6 m³/s | lấy khối lượng 84,6 kg/s | công thức có ρ0², cần kg/s | Ava 28,4 → 11,5 m² (T0 = 283 K) |
 | B | M không bình phương tỉ số diện tích, cửa bù lấy cố định 1,5 | M = 1/√(1 − x) với Ai thật | giải đúng phương trình dòng qua hai cửa nối tiếp | Av cần 183 → 22,7 m² (T0 = 283 K) |
 | B | ΔT > 383 | ΔT ≥ 110 K, chỉ cảnh báo | 383 K là 110 °C cộng 273, nhưng ΔT là hiệu | — |
-| B | T0 = 10 °C, ρ0 = 1,2 | T0 cao nhất ở địa phương, ρ0 theo T0 | D.8: điều kiện bất lợi nhất; trời nóng thì khói thoát yếu | Av cần 22,7 → 25,5 m² |
-| B | d đo tới nóc | đo tới tâm cửa thoát khói | Hình 5.4.2(b) đo tới tâm cửa; cửa thấp hơn nóc thì lực đẩy ít hơn | d 8 → 7,4 m; Av cần 25,5 → 26,8 m² |
+| B | T0 = 10 °C, ρ0 = 1,2 | T0 cao nhất ở địa phương, ρ0 theo T0 | D.8: điều kiện bất lợi nhất; trời nóng thì khói thoát yếu | đã sửa Ava, M: Av cần 23,8 → 25,5 m² |
+| B | d đo tới nóc | đo tới tâm cửa thoát khói | Hình 5.4.2(b) đo tới tâm cửa; cửa thấp hơn nóc thì lực đẩy ít hơn | d 8 → 7,4 m; đã sửa Ava, M, T0: Av cần 25,5 → 26,8 m² |
 | B | diện tích có = 2d² mỗi cửa | rộng × dài; kiểm riêng một cửa ≤ 2d² | 2d² là mức tối đa của một cửa (mục 5.4.1.1), không phải diện tích cửa | một cửa 126 m² > 109,5 m²: KHÔNG ĐẠT |
 | B | không xét giới hạn áp dụng | kiểm T ≤ 600 °C, Q ≤ Qmax | mục 1.3.4, 1.3.5 | 599 °C; 135.000 ≤ 187.061 kW: đạt |
 | B | nhãn 2,8Hv in ra 4Hv; π = 3,14 | in đúng 2,8Hv; dùng π | — | — |

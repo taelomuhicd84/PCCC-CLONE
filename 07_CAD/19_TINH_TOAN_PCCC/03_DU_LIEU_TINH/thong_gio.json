@@ -168,7 +168,7 @@
       "gia_tri": 0.55,
       "don_vi": "",
       "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), Bảng 9.2.4.2 (chung cho lỗ thông và lỗ vào), trang PDF 32",
-      "nguyen_van": "Bảng 9.2.4.2 Hệ số xả mặc định cho lỗ thông và lỗ vào"
+      "nguyen_van": "Mái hắt với cánh chếch góc 90 độ so với luồng khí 0.55"
     },
     "nf_av_max": {
       "gia_tri": 2,
@@ -205,6 +205,12 @@
       "don_vi": "",
       "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 1.3.5, trang PDF 11 (Qfeasible: kW, zs: m)",
       "nguyen_van": "Qfeasible = 12,000(zs)^(5/2) [1.3.5]"
+    },
+    "nf_lan": {
+      "gia_tri": 0.042,
+      "don_vi": "",
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 8.2.3, trang PDF 26 (Wmin: m, Qmax: kW)",
+      "nguyen_van": "Wmin = 0.042Qmax^(1/2) [8.2.3]"
     }
   }
 }

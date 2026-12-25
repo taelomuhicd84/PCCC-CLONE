@@ -143,7 +143,7 @@ public class Thu15_ThongGio
         k.Dung("TG-A hai cửa cùng khối lượng", Dong(a, "21").GhiChu.EndsWith("(3,37 kg/s)") && Dong(a, "22").GhiChu.EndsWith("(3,37 kg/s)"));
         k.Chu("TG-A đổi °C ra K như Excel", Dong(a, "2").GhiChu.Substring(0, 8) + Dong(a, "3").GhiChu.Substring(0, 9), "= 573 K;= 313,6 K");
         k.Chu("TG-B dòng 24", Dong(b, "24").Cau, "Đảm bảo Av có = 252 ≥ Av cần = 26,8 m²");
-        k.Chu("TG-B một cửa mái không quá 2d², d đo tới tâm cửa", Dong(b, "9").GiaTri + "|" + DongO(b, "TGB_CUA2").Cau, "7,40|KHÔNG ĐẠT: một cửa = 126 > 2d² = 109,52 m²"); // d = 11 − 0,6 − 3
+        k.Chu("TG-B một cửa mái không quá 2d², d đo tới tâm cửa", Dong(b, "9").GiaTri + "|" + DongO(b, "TGB_CUA2").Cau, "7,40|KHÔNG ĐẠT: 1 cửa = 126 > 2d² = 109,52 m²"); // d = 11 − 0,6 − 3
         k.Chu("TG-B giới hạn áp dụng của NFPA 204", Dong(b, "5").Cau + "|" + Dong(b, "17").Cau, "Đảm bảo Q = 135.000 ≤ Qmax = 187.061 kW|Đảm bảo T = 599 ≤ 600 °C"); // 12000·3^2,5
         k.Dung("TG-B dòng 16 ghi nhánh công thức", Dong(b, "16").GhiChu.Contains("L ≥ zs") && Dong(b, "16").CanCu == "NFPA 204-2021 mục 9.2.3.7", Dong(b, "16").GhiChu + Dong(b, "16").CanCu);
         k.Dung("TG số mẫu đếm ở kết luận", Kl(a).GhiChu == "còn 6 ô số mẫu chưa sửa" && Kl(b).GhiChu == "còn 10 ô số mẫu chưa sửa", Kl(a).GhiChu + " / " + Kl(b).GhiChu);
@@ -152,7 +152,7 @@ public class Thu15_ThongGio
         List<string> dai = new List<string>();                          // cột Ghi chú trên trang chừng 42 ký tự một dòng
         foreach (int muc in new int[] { 0, 1, 2 }) foreach (string h in new string[] { "", "2", "13" }) foreach (string x in new string[] { "", "1x4x3" })
         {
-            VeMacDinh(); Chon("TGA_QCACH", muc); Chon("TGA_LOAI", muc); Chon("TGA_SPK", 1); Chon("TGA_NHA", 1); Sua("TGA_B", "1,2", "TGA_H", h, "TGA_CUA1", x, "TGA_CD", h.Length > 0 ? "0,6" : "", "TGB_CUA1", x, "TGB_AF", h);
+            VeMacDinh(); Chon("TGA_QCACH", muc); Chon("TGA_LOAI", muc); Chon("TGA_SPK", 1); Chon("TGA_NHA", 1); Sua("TGA_B", "1,2", "TGA_H", h, "TGA_CUA1", x, "TGA_CD", h.Length > 0 ? "0,6" : "", "TGB_CUA1", x, "TGB_AF", h, "TGB_CUA2", x.Length > 0 ? "2x3,5x40,5" : "");
             foreach (KqTg q in new KqTg[] { PhienThongGio.Tinh(A), PhienThongGio.Tinh(B) })
                 foreach (DongTg d in q.Dong) if (!d.KetLuan) foreach (string s in new string[] { d.GhiChu, d.Cau }) if (s.Length > 44 && !dai.Contains(s)) dai.Add(s);
         }
@@ -229,7 +229,7 @@ public class Thu15_ThongGio
         VeMacDinh(); Chon("TGA_QCACH", 2);
         KqTg h = PhienThongGio.Tinh(A);
         k.Dung("TG hành lang chưa gõ rộng cửa", h.Loi.Count == 1 && DongO(h, "TGA_B").Loi == "chưa nhập" && h.Loi[0] == "Rộng cánh cửa lớn nhất: chưa nhập.", string.Join("; ", h.Loi.ToArray()));
-        string[] cheo = { "TGA_T1", "50", "TGA_T0", "55", "TGA_T1", "",   "TGA_CUA1", "1x1x2,2", "TGA_Z1", "0,5", "TGA_Z1", "z1 = 1,1 m",   "TGB_AF", "50", "TGB_S", "40", "TGB_AF", "",   "TGB_ZS", "11", "", "", "TGB_ZS", "",   "TGB_HV", "8", "", "", "TGB_HV", "" };
+        string[] cheo = { "TGA_T1", "50", "TGA_T0", "55", "TGA_T1", "",   "TGA_CUA1", "1x1x2,2", "TGA_Z1", "0,5", "TGA_Z1", "z1 = 1,1 m",   "TGB_AF", "50", "TGB_S", "40", "TGB_AF", "",   "TGB_ZS", "11", "", "", "TGB_ZS", "",   "TGB_HV", "8", "", "", "TGB_HV", "",   "TGB_ZS", "10,7", "TGB_HV", "0,3", "TGB_HV", "" }; // 11 − 10,7 của máy lớn hơn 0,3 một chút
         for (int i = 0; i < cheo.Length; i += 6)                        // ô, giá trị, ô thứ hai, giá trị, ô phải báo, chữ phải có
         {
             VeMacDinh(); Sua(cheo[i], cheo[i + 1]); if (cheo[i + 2].Length > 0) Sua(cheo[i + 2], cheo[i + 3]);
@@ -441,7 +441,8 @@ public class Thu15_ThongGio
         KqTg q = Moi(B, "TGB_CUA1", "3x4x4");                           // zs = 3: chỉ tính 3·4·3
         k.Dung("TG cửa bù khí chỉ tính phần dưới đáy lớp khói", q.B.Ai == 36 && q.B.Cao1 == 4 && Dong(q, "19").GhiChu.Contains("cao 3 m"), Dong(q, "19").GhiChu);
         q = Moi(B, "TGB_CUA2", "2x10x20");                              // 200 > 2·7,4²
-        k.Dung("TG cửa mái quá 2d²: không đạt, có lời chỉ dẫn, Av có vẫn là diện tích thật", q.B.AvCo == 400 && DongO(q, "TGB_CUA2").Cau == "KHÔNG ĐẠT: một cửa = 200 > 2d² = 109,52 m²" && DongO(q, "TGB_CUA2").GhiChu.EndsWith("chia nhỏ cửa, tăng số cửa"), DongO(q, "TGB_CUA2").Cau + DongO(q, "TGB_CUA2").GhiChu);
+        k.Dung("TG cửa mái quá 2d²: không đạt, có lời chỉ dẫn, Av có vẫn là diện tích thật", q.B.AvCo == 400 && DongO(q, "TGB_CUA2").Cau == "KHÔNG ĐẠT: 1 cửa = 200 > 2d² = 109,52 m²" && DongO(q, "TGB_CUA2").GhiChu.EndsWith("chia nhỏ cửa, tăng số cửa"), DongO(q, "TGB_CUA2").Cau + DongO(q, "TGB_CUA2").GhiChu);
+        k.Dung("TG phép kiểm một cửa dẫn mục 5.4.1.1, 5.4.1.2", q.So.Kiem.Exists(delegate(PhepKiem x) { return x.Ten == "Diện tích một cửa thoát khói" && x.CanCu == "NFPA 204-2021 mục 5.4.1.1, 5.4.1.2"; }));
         q = Moi(B, "TGB_CUA2", "2x5,476x20", "TGB_CDI", "0,55");        // 5,476·20 = 109,52
         k.Dung("TG cửa mái bằng đúng 2d² là đạt, cả tờ đạt", DongO(q, "TGB_CUA2").Muc == MucDat.Dat && q.KetLuan == MucDat.Dat, DongO(q, "TGB_CUA2").Cau + Kl(q).Cau);
         q = Moi(B, "TGB_T0", "41,2");                                   // 41,2 + 0,5·18,776/(0,0056·3) = 600,02
@@ -455,7 +456,7 @@ public class Thu15_ThongGio
         q = Moi(B, "TGB_CUA1", "1x4x3");                                // Ai = 12
         k.Dung("TG cửa bù khí quá nhỏ: M, Av cần in –", Dong(q, "22").GiaTri == "–" && Dong(q, "23").GiaTri == "–" && Dong(q, "22").Cau == "KHÔNG ĐẠT: cửa bù khí quá nhỏ" && Dong(q, "22").GhiChu == "tăng cửa thoát khói cũng không đủ" && Dong(q, "24").Cau == "" && Dong(q, "20").Muc == MucDat.KhongDat && q.KetLuan == MucDat.KhongDat, Dong(q, "22").Cau);
         q = Moi(B, "TGB_AF", "5", "TGB_QM", "500", "TGB_CUA2", "4x3x21");
-        k.Dung("TG ΔT dưới 110 K chỉ cảnh báo", Dong(q, "18").Muc == MucDat.CanhBao && q.KetLuan == MucDat.CanhBao && Dong(q, "16").GhiChu.StartsWith("L < zs") && Dong(q, "16").CanCu == "NFPA 204-2021 mục 9.2.3.6", Dong(q, "18").Cau + Dong(q, "16").CanCu);
+        k.Dung("TG ΔT dưới 110 K chỉ cảnh báo", Dong(q, "18").Cau == "CẢNH BÁO: ΔT = 81 < 110 K" && q.KetLuan == MucDat.CanhBao && Dong(q, "16").GhiChu.StartsWith("L < zs") && Dong(q, "16").CanCu == "NFPA 204-2021 mục 9.2.3.6", Dong(q, "18").Cau + Dong(q, "16").CanCu);
         // cửa thoát thấp hơn nóc 1 m: lực đẩy chỉ trên 6 − 1 − 3 = 2 m
         q = Moi(B, "TGB_H", "6", "TGB_ZS", "3", "TGB_HV", "1", "TGB_AF", "9", "TGB_QM", "1.000", "TGB_CUA1", "3x3x2,5", "TGB_CUA2", "2x2x2,5", "TGB_KC", "10", "TGB_R", "10");
         k.Chu("TG lực đẩy, d tính tới tâm cửa thoát", Dong(q, "24").Cau + "|" + Dong(q, "9").GiaTri + "|" + Dong(q, "26").GiaTri, "KHÔNG ĐẠT: Av có = 10 < Av cần = 11,24 m²|2,00|5,00");
@@ -467,6 +468,36 @@ public class Thu15_ThongGio
         Chon("TGB_THOAT", 1); k.Dung("TG NFPA không có người thoát nạn: không áp 6 m/s", Dong(PhienThongGio.Tinh(B), "20").Cau == "");
         q = Moi(B, "TGB_ZS", "1,5");
         k.Chu("TG đáy lớp khói dưới 2 m", DongO(q, "TGB_ZS").Muc.ToString(), "KhongDat");
+        foreach (double hv in new double[] { 0.6, 0, 5 }) HinhNfpa(k, hv);
+        // 0,042·√135.000 = 15,432
+        q = Moi(B);
+        string[] y = { "rèm chặn khói hoặc tường bao|đáy lớp khói|9.2.2.2|20 % Hv|7.3.1|8Hv|7.4.1|30 % Hv|1Hv|7.4.2", "một tờ tính|chỉ đếm cửa thoát trong khu vực đó|9.1.4, 9.2.5.1", "0,042·√Q = 15,43 m|8.2.3|khối bên cạnh", "1 m/s|6.6.3|3 lần|6.7|9.2.5.4" };
+        for (int i = 0; i < y.Length; i++)
+        {
+            string g = i < q.So.GhiChu.Count ? q.So.GhiChu[i] : ""; List<string> thieu = new List<string>();
+            foreach (string s in y[i].Split('|')) if (!g.Contains(s)) thieu.Add(s);
+            k.Dung("TG thuyết minh NFPA, ghi chú " + (i + 1), q.So.GhiChu.Count == 5 && thieu.Count == 0, "thiếu " + string.Join(", ", thieu.ToArray()) + ": " + g);
+        }
+        k.Chu("TG bảng nói phạm vi, tên phép kiểm r", q.Dong[0].Ten + "|" + DongO(q, "TGB_R").Ten + "|" + Muc(q, "Từ điểm tường xa nhất tới tâm cửa thoát gần nhất"), "Nhà một tầng, không sprinkler; đám cháy thiết kế|Từ điểm tường xa nhất tới tâm cửa thoát gần nhất (r)|Dat");
+    }
+
+    /// Số mẫu H 11, zs 3: d, hv vẽ đúng tỉ lệ, tới tâm cửa thật H − hv; hv = 0 thì không có kích thước hv.
+    static void HinhNfpa(ThuKiem k, double hv)
+    {
+        HinhPhang h = Moi(B, "TGB_HV", SoVn.VietGon(hv, 2)).Hinh;
+        double tam = 11 - hv; string dHv = "hv = " + SoVn.Viet(hv, 2) + " m", loi = "";
+        if (!h.Chu.Exists(delegate(ChuPhang t) { return t.Chu == "d = " + SoVn.Viet(tam - 3, 2) + " m"; })) loi += " thiếu chữ d;";
+        if (h.Chu.Exists(delegate(ChuPhang t) { return t.Chu.StartsWith("hv"); }) != (hv > 0) || hv > 0 && !h.Chu.Exists(delegate(ChuPhang t) { return t.Chu == dHv; })) loi += " chữ hv;";
+        if (!NetKt(h, 3, tam)) loi += " nét d;";
+        if (NetKt(h, tam, 11) != (hv > 0)) loi += " nét hv;";
+        if (!h.Net.Exists(delegate(NetPhang n) { return n.Lop == "PCCC_TT_TG_TRUC" && Math.Abs(n.Dinh[0][1] - tam) < 1e-9; })) loi += " trục tâm cửa;";
+        k.Dung("TG hình NFPA hv = " + SoVn.VietGon(hv, 2) + ": d, hv đúng tỉ lệ", loi == "", loi);
+    }
+    /// Có nét kích thước đứng từ v1 tới v2 (thừa 0,4 cao chữ mỗi đầu).
+    static bool NetKt(HinhPhang h, double v1, double v2)
+    {
+        double e = 0.4 * h.Chu[0].Cao;
+        return h.Net.Exists(delegate(NetPhang n) { return n.Lop == "PCCC_TT_TG_KT" && n.Dinh[0][0] == n.Dinh[1][0] && Math.Abs(n.Dinh[0][1] - v1 + e) < 1e-9 && Math.Abs(n.Dinh[1][1] - v2 - e) < 1e-9; });
     }
 
     static void ChonVung(ThuKiem k)
