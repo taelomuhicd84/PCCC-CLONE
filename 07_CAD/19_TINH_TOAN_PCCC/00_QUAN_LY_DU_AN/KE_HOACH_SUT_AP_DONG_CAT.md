@@ -167,9 +167,27 @@ Lưới lộ dựng từ `CotLo.Ds` + các cột kết quả chỉ đọc (Idm, 
 ### 8.10 Đáp số tay cho ca thử
 1. Chín dòng mục 2 gõ đủ ⇒ đúng Idm, Itt, Icp, Icp·K, ΔU V, ΔU %, cộng dồn tới 2 số lẻ. 2. Chín dòng chỉ gõ TU, DEN, P (lộ TĐ-UT để trống), L ⇒ máy tự ra AT 16/10, AF 32, 2P, S 4/2,5/1,5, PE = S, P tổng 0,507, mọi số như trên.
 3. DN_SBA 2500 ⇒ uk 6, Ik nguồn 60 291 A, Ik tại TĐ-UT 124,9 A; MCB 16 kA đặt đầu lộ TĐ-UT ⇒ KHÔNG ĐẠT; VT = CUOI ⇒ khả năng cắt ĐẠT + cảnh báo vị trí. 4. IkMin: TĐ-UT 65,19; TTBC 46,56; EX 15,04; EM 19,56 A; ngưỡng C10 = 100 A.
-5. Bơm 3 pha 37 kW, cosφ 0,85, η 0,9, L 60 m, 3C 25 mm² ⇒ Idm 73,48; Itt 88,18; AT 100; ΔU 6,362 V = 1,674 %; IST 6 ⇒ 4,831 %. S để trống ⇒ 50 mm² (B2 XLPE 3 ruột 154·0,7098 = 109,3 ≥ 100; 35 mm²: 128·0,7098 = 90,9 < 100), ΔU 0,931 %, PE 25.
-5b. Bơm 160 kW, cosφ 0,85, η 0,93, để trống S và SOI ⇒ Itt 369,0 A, AT 400, B2 XLPE 3 ruột: 1 cáp (tối đa 268 A) và 2 cáp (cần 281,8 A mỗi cáp) không đủ ⇒ 3 cáp 70 mm² (194·3·0,7098 = 413,1 ≥ 400).
+5. Bơm 3 pha 37 kW, cosφ 0,85, η 0,9, L 60 m, một lộ, còn lại để trống ⇒ Idm 73,48; Itt 88,18; AT 100; cách E XLPE 3 ruột, K 0,91: 25 mm² (127·0,91 = 115,57 ≥ 100), ΔU 6,362 V = 1,674 %, IST 6 ⇒ 4,831 %, N 0, PE 16. Gõ DN_SO_MACH 8 ⇒ K 0,7098, 35 mm² (158·0,7098 = 112,15), ΔU 4,676 V = 1,230 %. Gõ DN_CACH B2 (tự ra BO, 1 mạch) ⇒ 35 mm² (128·0,91 = 116,48).
+5b. Bơm 160 kW, cosφ 0,85, η 0,93, L 60 m, một lộ ⇒ Itt 369,02 A, AT 400, 1 cáp 185 mm² (456·0,91 = 414,96). Gõ DN_CACH B2, DN_NHOM THANG, DN_SO_MACH 8 ⇒ 3 cáp 70 mm² (194·3·0,7098 = 413,10). Gõ DN_CACH B2, DN_SO_MACH 8 (BO 0,52) ⇒ 4 cáp 95 mm² (233·4·0,4732 = 441,02).
 6. K5: 8 mạch THANG 0,78, MANG 0,72, TUONG 0,71, BO 0,52; K6 ở 40 °C: XLPE 0,91, PVC 0,87. 7. Vòng kín, trùng tên, thiếu lộ cấp, thiếu L. 8. N, PE: 16 → 16/16; 25 → 16/16; 50 → 25/25.
+
+### 8.11 Chỉnh sau lượt đối chứng (25/12 15:15): khác các mục trên thì theo mục này
+1. **Cách lắp và cách xếp phải đi với nhau** (ABB Vol. 2 bảng 5 tr. 34). DN_CACH mặc định **E** (cáp nhiều ruột trên thang, máng: đúng cách lắp mà bảng mẫu ghi). DN_NHOM mặc định **TU DONG** = theo cách lắp của từng lộ: E, F ⇒ THANG; C ⇒ TUONG; B1, B2 ⇒ BO; D dùng K1–K4. Người dùng gõ cặp lệch (THANG, MANG với B1, B2, C; TUONG với B1, B2, E, F) ⇒ vẫn tính theo ô gõ, thêm phép kiểm `KT_XEP` CẢNH BÁO. BO, RIENG đi với mọi cách.
+   Ca vàng của bảng mẫu (Icp 40/30/22, K 0,7098) gõ DN_CACH = B2, DN_NHOM = THANG, có cảnh báo KT_XEP. Với mặc định mới, bảng mẫu ra Icp 49/36/26, K vẫn 0,7098, kết luận chín dòng không đổi.
+2. Thêm DN_NHIET_DAT "Nhiệt độ đất" 25 [10; 80] °C; DN_K1 mặc định TRỐNG = tra bảng 10 theo DN_NHIET_DAT và cách điện (25 °C XLPE 0,96, đúng số bảng mẫu).
+3. cosφ của lộ TU để trống = gộp từ lộ con: ΣPi / √((ΣPi)² + (Σ Pi·tanφi)²), Pi = Ptt/η. Không có lộ con thì DN_COS. Đáp số: lộ con 37 kW (0,85; η 0,9) và 5 kW (0,95) ⇒ P 46,11 kW, cosφ 0,8620.
+4. P tủ trống = Σ Ptt/η lộ con, không cộng động cơ dự phòng (LOAI = DONG_CO, DEN hoặc TEN chứa "DU PHONG"): TCVN 9206:2012 5.9 (`e69nwm.txt:814-819`). KT_TONG_P so với cùng tổng. Có lộ bị bỏ thì ghi lưu ý nêu tên.
+5. N máy chọn cho lộ 3 pha không phải động cơ = S. Người dùng gõ N nhỏ hơn S mà vẫn đủ 50 % và 16 mm² ⇒ KT_TRUNG_TINH CẢNH BÁO, nêu ba điều kiện của 2.1.5.2 c.
+6. PE máy chọn = max(Bảng 2; 2,5 mm²). Người dùng gõ PE đủ Bảng 2 nhưng dưới 2,5 ⇒ KT_PE CẢNH BÁO "chỉ được khi dây PE nằm chung vỏ cáp, chung ống với dây pha" (2.2.5.3).
+7. TB trống mà Ik tại chỗ đặt > 25 kA ⇒ chọn MCCB (dãy Icn của MCB dừng ở 25 kA). Người dùng gõ MCB mà cần hơn 25 kA ⇒ thêm vào ghi chú KT_CAT.
+8. `NguongTu` của MCCB = max(12·AT; 600 A): cỡ nhỏ có từ cố định 500 A ± 20 % (ABB Vol. 1, T1 160 TMD; đọc `xihwj1.txt` xác nhận rồi ghi nguồn). ACB 12·AT.
+9. Phép kiểm mới `KT_KHUNG`: AT ≤ AF, KHÔNG ĐẠT.
+10. KT_CUOI_DAY: câu khuyên = "tăng tiết diện hoặc chọn đặc tính B"; ngắn mạch pha – trung tính thì RCD không thấy, nên câu về RCD nói riêng: "chạm vỏ: phải có RCD (2.4.2.2)".
+11. Số mạch tự đếm gồm cả cáp song song máy chọn: tính lại tới khi số cáp không đổi (tối đa 6 vòng).
+12. IkMin: đoạn của chính lộ dùng kpar = 4(n − 1)/n (ABB Vol. 2 tr. 73), đoạn phía trên chia n·S.
+13. Câu lưu ý thêm: SOI ≥ 3 ⇒ 2.6.5.3 b; SOI ≥ 4 ⇒ xét thanh dẫn (2.1.4.5); KT_CAT nêu ngoại lệ của 2.6.5.4 a; KT_TIET_DIEN: lộ TU dưới 6 mm² đạt khi không đi trục đứng; `So.GhiChu` một dòng "chưa kiểm năng lượng nhiệt cho qua (2.6.5.4 b, c), cần số I²t của nhà chế tạo".
+14. Bước tính trong thuyết minh: (a) lộ cộng dồn lớn nhất trong các lộ nối được tới nguồn, kèm các lộ phía trên; (b) lộ chưa nối tới nguồn nếu cộng dồn lớn hơn (a); (c) động cơ có sụt áp khởi động lớn nhất nếu chưa nằm trong (a), (b). Mỗi lộ thêm dòng chọn N và PE.
+15. `KqLo` thêm `Nhom` (cách xếp đã dùng cho lộ: THANG, MANG, TUONG, BO, RIENG) để bảng, bước tính, trang in ra.
 
 ## 9. VIỆC KẾ
 1. Worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19` (đã có `KieuDien.cs`).
