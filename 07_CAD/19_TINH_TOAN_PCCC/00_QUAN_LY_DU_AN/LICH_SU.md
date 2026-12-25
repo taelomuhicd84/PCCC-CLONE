@@ -425,3 +425,7 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Đưa vào lõi 17 các ý của TCVN 13456 lấy từ bản chép trên mạng (đường rộng hơn 2 m, góc của Bảng 1, nơi khói tích tụ), ghi rõ chưa đối chiếu bản chính thức.
 - Bảy lượt soát tìm ra khoảng 75 điểm; loại hại nhất là kết luận ĐẠT sai. Ca thử có đáp số tay không lộ các lỗi này vì chỉ thử dạng chữ và hình mà người viết nghĩ tới; người soát thử chữ thật của bản vẽ ("trệt-14", "PHÒNG NGỦ VIP", font VNI).
 - Viết `LUAT.md` mục 14, 18, `README.md`. Lượt AutoCAD qua cổng `Cong.exe` phải chờ tới 20 phút khi năm phiên cùng dùng: gom ca vào một lần chạy.
+
+## 2026-12-25 15:05 — phép tính 15 thông gió tự nhiên: soát Excel, chốt thiết kế
+Người dùng giao thêm hai cách tính (bằng áp suất, NFPA 204) theo hai file Excel của mình. Soát ra: cách áp suất cân bằng thể tích thay vì khối lượng, vận tốc khói ra dùng mật độ không khí ngoài, không có hệ số lưu lượng;
+cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phương và cố định cửa bù 1,5 m², so ΔT với 383 thay vì 110. Thiết kế và số đối chứng: `KE_HOACH_THONG_GIO.md`. Ngữ cảnh phiên chạm 80 % nên chuyển phiên mới viết mã.

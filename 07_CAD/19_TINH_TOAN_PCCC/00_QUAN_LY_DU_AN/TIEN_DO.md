@@ -3,6 +3,13 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
+## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 15:05, ĐÃ THIẾT KẾ, CHƯA VIẾT MÃ)
+Người dùng giao 25/12: thêm tính thông gió tự nhiên bằng NFPA 204 và bằng áp suất theo file "hút khói tự nhiên 2025 vip pro.xlsx", xem và điều chỉnh hợp lí, form gọn gàng giống file đó, làm plugin.
+Nguồn sự thật: `KE_HOACH_THONG_GIO.md` (mục 2 chỗ Excel sai; 3 công thức và số đối chứng; 4 form; 5 file; 6 căn cứ; 7 việc kế). Đồ nghề, bản bóc Excel, PDF: `C:\TKPCCC_THU\tg15` máy ADMIN.
+- XONG: bóc hai file Excel, tìm lỗi, chốt công thức, bản đối chứng Python `doi_chung.py`. CHƯA có worktree, chưa có mã.
+- **VIỆC KẾ:** làm theo mục 7 của kế hoạch, bắt đầu từ worktree `C:\TKPCCC_THU\Temp\wt_15`, nhánh `tinh-15`.
+- Chờ người dùng (không chặn việc viết mã): bản NFPA 204 tiếng Việt chỉ có ở OneDrive máy HP; có file đó thì đối chiếu các trị số NFPA ở mục 6.
+
 ## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 14:45, ĐANG VIẾT MÃ)
 Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (mục 2, 3 bảng mẫu và công thức; 7 căn cứ; 8 hợp đồng; 9 việc kế).
 - XONG: đọc EL-01, EL-02; công thức khớp workbook Excel nhúng trong bản vẽ; căn cứ; thiết kế; nhánh `tinh-19` ở `C:\TKPCCC_THU\Temp\wt_19` (chưa đẩy), có `KieuDien.cs`.
