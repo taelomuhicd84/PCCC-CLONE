@@ -16,6 +16,8 @@
 // HKTD (hai mặt bằng có tên cạnh nhau cho PCCC_TT_HK_TUDONG: tầng 1 một hội trường, tầng 2 hành lang vòng quanh hai phòng nhỏ; nhà 3 tầng).
 // HKTD2 (ba mặt bằng TẦNG 1, TẦNG ĐIỂN HÌNH, TẦNG 3-15; đầu phun chỉ ở một phòng; phòng có hai chữ tên; chỗ để xe; chữ TCVN3).
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
+// MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
+// MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -23,6 +25,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -32,6 +35,7 @@ using Autodesk.AutoCAD.Runtime;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.AcQuy;
 using TKPCCC.TinhToan.HutKhoi;
+using TKPCCC.TinhToan.MoPhong;
 using TKPCCC.TinhToan.ThuyLuc;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
@@ -99,6 +103,8 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKGOP") { GopHk(ed); return; }
                 if (ca == "HKKHOI") { KhoiHk13(ed); return; }
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
+                if (ca == "KIEMMP") { KiemMp(doc); return; }
+                if (ca == "MPTHAT") { MpThat(doc); return; }
                 if (ca == "KIEMHE") { KiemHe(ed); return; }
                 if (ca == "HKCOPY" || ca == "HKBOTEN" || ca == "HKTHEM") { SuaMatBang(ca); return; }
                 if (ca == "HKDUNG" || ca == "HKTHOI") { typeof(TKPCCC.Lenh).GetField("ttHkThuDung", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, ca == "HKDUNG" ? "HK-T2-HL" : ""); return; }
@@ -158,6 +164,7 @@ namespace TKPCCC.ThuTinh
                         case "HKTD2": TuDongHk2(); break;
                         case "HKNGANG": NgangHk(false); break;
                         case "HKCUA": CuaHk(); break;
+                        case "MP": CuaHk(); TbMpThu(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -247,6 +254,136 @@ namespace TKPCCC.ThuTinh
             foreach (int y in new int[] { 2100, 6900 })
                 foreach (int x in new int[] { 9000, 11000 })
                 { BlockReference br = new BlockReference(new Point3d(x, y, 0), id); br.ScaleFactors = new Scale3d(x == 9000 ? 1 : -1, y == 2100 ? 1 : -1, 1); br.Layer = "0"; Them(br); }
+        }
+
+        // ---------------- nền mô phỏng (phép tính 14, 17, 18) ----------------
+
+        /// Hành lang tầng 1 (0..20 × 4..6 m) có đèn ở (10; 5,9) copy đè hai lần; phòng ngủ 1 có hình block "ĐẦU BÁO CHÁY" (đã gán BC_KHOI trong block_alias.json) ở (5; 1,5) mà điểm chèn ở y = -3,5 m;
+        /// phòng ngủ 2 có đèn lồng trong block ở (15; 8); một đèn ngay tim tường 200 giữa phòng ngủ 1 và hành lang.
+        void TbMpThu()
+        {
+            ObjectId den = Khoi("DEN_SUCO");
+            foreach (double[] p in new double[][] { new double[] { 10000, 5900 }, new double[] { 10000, 5900 }, new double[] { 2000, 3900 } }) Them(new BlockReference(new Point3d(p[0], p[1], 0), den) { Layer = "0" });
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            Action<string, Entity, double, double> khoi = delegate(string ten, Entity con, double x, double y)
+            {
+                BlockTableRecord b = new BlockTableRecord { Name = ten }; ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                con.Layer = "0"; b.AppendEntity(con); tr.AddNewlyCreatedDBObject(con, true);
+                Them(new BlockReference(new Point3d(x, y, 0), id) { Layer = "0" });
+            };
+            khoi("ĐẦU BÁO CHÁY", new Circle(new Point3d(0, 5000, 0), Vector3d.ZAxis, 100), 5000, -3500);
+            khoi("CUM_DEN", new BlockReference(new Point3d(1000, 1000, 0), den), 14000, 7000);
+            // Tầng 3: hai phòng 5 × 6 và 4,8 × 6 m, tường ngăn 200 ở x = 85 m có ô cửa 1 m (y = 2..3 m), cánh mở vào phòng họp; đèn ở (82; 2,5)
+            Tuong(79800, -200, 90200, 6200);
+            foreach (double[] n in new double[][] { new double[] { 85000, 2000, 85000, 0, 80000, 0, 80000, 6000, 85000, 6000, 85000, 3000, 85200, 3000, 85200, 6000, 90000, 6000, 90000, 0, 85200, 0, 85200, 2000, 85000, 2000 } })
+                for (int i = 0; i + 3 < n.Length; i += 2) Them(new Line(new Point3d(n[i], n[i + 1], 0), new Point3d(n[i + 2], n[i + 3], 0)) { Layer = "TUONG" });
+            Them(new BlockReference(new Point3d(85000, 2000, 0), bt["CUA_THU"]) { Layer = "0", Rotation = Math.PI / 2 });
+            ChuHk(81000, 4500, "PHÒNG HỌP", 250); ChuHk(86500, 4500, "KHO", 250); ChuHk(82000, -3000, "MẶT BẰNG TẦNG 3", 500);
+            Them(new BlockReference(new Point3d(82000, 2500, 0), den) { Layer = "0" });
+        }
+
+        /// Quét, in phòng, cửa; ký hiệu {0} bất biến văn hoá.
+        static List<MatBangMp> QuetMp(Document doc, double[] h, Func<string, bool> ma)
+        {
+            Editor ed = doc.Editor; List<string> luuY = new List<string>();
+            List<MatBangMp> ds = (List<MatBangMp>)GoiLenh("TT_MpQuet", doc, h, luuY);
+            GoiLenh("TT_MpThietBi", doc, ds, ma, luuY);
+            Func<double, int, string> S = (x, n) => SoVn.Inv(x, n);
+            foreach (MatBangMp mb in ds)
+            {
+                ed.WriteMessage("\n[THU] MPTANG ten=" + mb.Ten + " phong=" + mb.Phong.Count + " vach=" + mb.Vach.Ds.Count + " cua=" + mb.Cua.Count + " tb=" + mb.Tb.Count);
+                foreach (PhongMp p in mb.Phong) ed.WriteMessage("\n[THU] MPPHONG " + mb.Ten + " a=" + S(p.A(), 2) + " hl=" + (p.HanhLang ? 1 : 0) + " ho=" + S(p.RanhHo, 1) + " bo=" + p.LyDoBo.Replace(' ', '_') + " ten=" + p.Ten);
+                foreach (CuaMp c in mb.Cua) ed.WriteMessage("\n[THU] MPCUA " + mb.Ten + " loai=" + c.Loai + " rong=" + S(c.Rong, 2) + " canh=" + S(c.Canh, 2) + " mo=" + c.MoVe + " a=" + c.A + " b=" + c.B + " chac=" + (c.Chac ? 1 : 0) + " x=" + S(c.X + mb.GocX, 2) + " y=" + S(c.Y + mb.GocY, 2));
+                if (mb.Tb.Count <= 20) foreach (TbMp t in mb.Tb) ed.WriteMessage("\n[THU] MPTB " + mb.Ten + " ma=" + t.Ma + " x=" + S(t.X + mb.GocX, 2) + " y=" + S(t.Y + mb.GocY, 2) + " yt=" + S(t.Yt + mb.GocY, 2) + " phong=" + t.Phong + " ngo=" + (t.Ngo ? 1 : 0));
+            }
+            foreach (string s in luuY) ed.WriteMessage("\n[THU] MPLUUY " + s);
+            return ds;
+        }
+
+        /// Nguồn giả lập 100 cd cao 2,5 m: E = 100·2,5/(2,5² + r²)^1,5, tường, cửa đóng, kính chặn hẳn. Chỉ để thử hình, không phải phép tính 17.
+        static BanDoMp BanDoThu(MatBangMp mb, List<TbMp> tb, double buoc)
+        {
+            BanDoMp bd = new BanDoMp { Ten = "THỬ NỀN MÔ PHỎNG (NGUỒN GIẢ LẬP) " + mb.Ten, Mb = mb, Thang = new ThangMau(new double[] { 0.5, 1, 2, 5 }, 1, "lux") };
+            Func<int, double, double, bool> thay = mb.Thay(tb);
+            foreach (PhongMp p in mb.Phong.Where(x => x.LyDoBo == ""))
+            {
+                KqPhongMp k = new KqPhongMp { Luoi = new LuoiDiem(p, buoc, mb.Vach) };
+                k.Gia = k.Luoi.Tinh((x, y) => Enumerable.Range(0, tb.Count).Sum(i => { double r2 = (x - tb[i].Xt) * (x - tb[i].Xt) + (y - tb[i].Yt) * (y - tb[i].Yt); return r2 < 900 && thay(i, x, y) ? 250 / Math.Pow(6.25 + r2, 1.5) : 0; }));
+                bd.Kq.Add(k);
+            }
+            bd.Tb.AddRange(tb);
+            KqPhongMp hl = bd.Kq.Find(k => k.Luoi.P.HanhLang) ?? bd.Kq[0]; ThongKe t = new ThongKe(hl.Luoi, hl.Gia);
+            if (t.SoDiem > 0) bd.Tb.Add(new TbMp { Ten = "Điểm xấu nhất của hành lang", Nhan = SoVn.Viet(t.Min, 2), X = t.XMin, Y = t.YMin, Kieu = 3, Mau = System.Drawing.Color.DarkRed });
+            bd.GhiChu.Add("Nguồn giả lập 100 cd, cao 2,5 m, chỉ tia trực tiếp: hình thử nền, không phải kết quả tính độ rọi.");
+            return bd;
+        }
+
+        static int VeMpThu(Document doc, BanDoMp bd, string khoa)
+        {
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction()) { int n = (int)GoiLenh("TT_MpVe", doc.Database, tr, bd, khoa, 0.25, null); tr.Commit(); return n; }
+        }
+
+        /// Đếm trên model space: nét, chữ, block của bản đồ; ruột block màu; chỗ block chú giải. doi > 0: dời chú giải.
+        static string DemMp(Database db, double doi)
+        {
+            int n = 0, solid = 0, dau = -1, stt = 0; string cg = "";
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
+                foreach (ObjectId id in ((DrawOrderTable)tr.GetObject(ms.DrawOrderTableId, OpenMode.ForRead)).GetFullDrawOrder(0))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); Dictionary<string, string> xd = DauHk(e); BlockReference br = e as BlockReference;
+                    if (xd.ContainsKey("mophong"))
+                    {
+                        n++;
+                        if (xd.ContainsKey("mophongcg")) { if (doi > 0) { br.UpgradeOpen(); br.Position += new Vector3d(doi, 0, 0); } cg = SoVn.Inv(br.Position.X, 0) + "," + SoVn.Inv(br.Position.Y, 0); }
+                        else if (br != null) { dau = stt; foreach (ObjectId c in (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead)) if (tr.GetObject(c, OpenMode.ForRead) is Solid) solid++; }
+                    }
+                    stt++;
+                }
+                tr.Commit();
+            }
+            return "n=" + n + " solid=" + solid + " thu_tu=" + dau + " cg=" + cg;
+        }
+
+        static void KiemMp(Document doc)
+        {
+            Editor ed = doc.Editor;
+            List<MatBangMp> ds = QuetMp(doc, new double[] { -2000, -5000, 92000, 12000 }, s => s == "DEN_SUCO" || s == "BC_KHOI");
+            MatBangMp mb = ds.Find(x => x.Ten == "T1") ?? ds[0];
+            List<TbMp> den = mb.Tb.FindAll(t => t.Ma == "DEN_SUCO" && t.Y + mb.GocY > 5 && t.Y + mb.GocY < 7);
+            Func<int, double, double, bool> thay = mb.Thay(den); Func<int, double, double, double> giam = mb.Giam(den, c => c.Loai == LoaiVach.Tuong ? 40 : c.Loai == LoaiVach.Cua ? 20 : 30);
+            double gx = mb.GocX, gy = mb.GocY;
+            // Từ đèn (10; 5,9): đầu kia hành lang thấy; phòng ngủ 1, 2 qua một tường 200; ngoài nhà qua cửa mà nét tường vẽ suốt: tính như tường
+            ed.WriteMessage("\n[THU] MPTIA den=" + den.Count + " hl=" + thay(0, 1 - gx, 5 - gy) + " p1=" + thay(0, 10 - gx, 2 - gy) + " p2=" + thay(0, 10 - gx, 8 - gy) + " giam=" + giam(0, 1 - gx, 5 - gy) + ";" + giam(0, 10 - gx, 2 - gy) + ";" + giam(0, 10 - gx, 8 - gy) + ";" + giam(0, -1 - gx, 5 - gy));
+            MatBangMp t3 = ds.Find(x => x.Ten == "T3"); // (82; 2,5) sang (88; 2,5) qua cửa đóng, sang (88; 5) cắt tường ngăn ở y = 3,8
+            ed.WriteMessage("\n[THU] MPTIA3 giam=" + t3.Giam(t3.Tb, c => c.Loai == LoaiVach.Tuong ? 40 : c.Loai == LoaiVach.Cua ? 20 : 30)(0, 88 - t3.GocX, 2.5 - t3.GocY) + ";" + t3.Giam(t3.Tb, c => c.Loai == LoaiVach.Tuong ? 40 : c.Loai == LoaiVach.Cua ? 20 : 30)(0, 88 - t3.GocX, 5 - t3.GocY));
+            BanDoMp bd = BanDoThu(mb, den, 0.25);
+            ed.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "17-T1") + " " + DemMp(doc.Database, 0));
+            DemMp(doc.Database, 7000);
+            ed.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "17-T1") + " " + DemMp(doc.Database, 0));
+            string f = Path.Combine(Path.GetDirectoryName(doc.Database.Filename), "mp_t1.png");
+            File.WriteAllBytes(f, AnhMoPhong.Png(bd));
+            ed.WriteMessage("\n[THU] MPPNG " + f);
+            QuetMp(doc, new double[] { -2000, -5000, 92000, 12000 }, s => s == "DEN_SUCO"); // bản đồ vừa vẽ không được đọc thành tường, tên phòng
+        }
+
+        static void MpThat(Document doc)
+        {
+            double[] h = Environment.GetEnvironmentVariable("TKPCCC_MP_HOP").Split(',').Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+            string dir = Environment.GetEnvironmentVariable("TKPCCC_MP_PNG"); int i = 0;
+            foreach (MatBangMp mb in QuetMp(doc, h, s => s.StartsWith("BC_") || s.StartsWith("DEN_")))
+            {
+                List<TbMp> tb = new List<TbMp>();
+                foreach (PhongMp p in mb.Phong.Where(x => x.LyDoBo == ""))
+                {
+                    LuoiDiem l = new LuoiDiem(p, 0.25, mb.Vach); int k = Enumerable.Range(0, l.Trong.Length).OrderByDescending(j => l.Trong[j] ? l.Cach[j] : -1).First();
+                    if (l.Trong[k]) tb.Add(new TbMp { Ten = "Nguồn giả lập", X = l.X(k), Y = l.Y(k), Xt = l.X(k), Yt = l.Y(k), Mau = System.Drawing.Color.FromArgb(20, 40, 160) });
+                }
+                BanDoMp bd = BanDoThu(mb, tb, 0.25); bd.Ten = "NỀN MÔ PHỎNG, NGUỒN GIẢ LẬP" + (mb.Ten == "" ? "" : ", TẦNG " + mb.Ten);
+                doc.Editor.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "THU-" + ++i) + " " + DemMp(doc.Database, 0));
+                File.WriteAllBytes(Path.Combine(dir, "mat_bang_that_" + i + ".png"), AnhMoPhong.Png(bd, 2400));
+            }
         }
 
         /// Block cửa một cánh 1 m: bản lề ở gốc, đóng dọc +X, mở về +Y.
