@@ -120,6 +120,9 @@ namespace TKPCCC.TinhToan
             List<string> loi = new List<string>();
             foreach (object[] c in ds("layer")) { GoiY g = n.Lop((string)c[0], 256, ""); if (g.Chac == GoiY.NGUONG && co((string)c[2]) == "") g.Ma = ""; /* mã tạm lấy */ if (g.Loai != (string)c[1] || (g.Loai == "ong_gio" ? g.Ma != "" && (string)c[2] == "" : g.Ma != co((string)c[2]))) loi.Add(c[0] + " ra " + Viet(g)); }
             xong("tên layer", loi, ds("layer").Count()); loi = new List<string>();
+            // tên xuất từ Revit kèm tên hệ thống ở đuôi: mặt bích của hệ trụ nước không phải trụ nước; van điều biến (viết sai MODUNLATING) không phải module báo cháy
+            foreach (string[] c in new[] { new[] { "M_Flange-Slip-on - Standard-V115-Hệ Thống Chữa Cháy Ngoài Nhà _Fire Hydrant System_", "" }, new[] { "FIRE HYDRANT DN100", "NUOC_TRU" }, new[] { "KVS Valve_Modunlating Valve - DN65", "" }, new[] { "MODUN ĐỊA CHỈ", "BC_MODULE" } })
+                k.Chu("tên " + c[0], n.LuatTen(c[0]), c[1]);
             foreach (object[] c in ds("chu_thiet_bi")) { string ma = (string)c[1]; if (n.LuatTen((string)c[0]) != ma) loi.Add(c[0] + " ra " + n.LuatTen((string)c[0])); GoiY g = n.TenThietBi((string)c[0]); if (co(ma) != "" && g.Ma != ma) loi.Add(c[0] + " ra " + Viet(g)); }
             xong("tên thiết bị", loi, ds("chu_thiet_bi").Count()); loi = new List<string>();
             foreach (object[] c in ds("chu_dn")) if (n.Dn((string)c[0]) != Convert.ToInt32(c[1] ?? 0)) loi.Add(c[0] + " ra " + n.Dn((string)c[0]));
