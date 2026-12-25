@@ -175,8 +175,8 @@ namespace TKPCCC
                 }
                 Net.RemoveAll(n => kq.Dung.Contains(n.N.Handle));
                 if (kq.KyHieu > 0) CanhBao.Add("Đã bỏ " + So(kq.KyHieu) + " m ống gió mẫu nằm giữa hai dấu ngắt ống (bảng ký hiệu).");
-                if (kq.KhongRo.Count > 0) CanhBao.Add("Chưa đếm " + So(kq.KhongRo.Sum(o => o.Dai)) + " m hai nét song song trên layer ống gió vì bề rộng không khớp chữ cỡ nào và không tròn 50 mm (hoặc đây là hình chi tiết, sơ đồ): "
-                    + string.Join("; ", kq.KhongRo.GroupBy(o => o.Lop).Select(x => x.Key + " " + So(x.Sum(o => o.Dai)) + " m, rộng " + string.Join(", ", x.Select(o => Math.Round(o.RongVe * 1000).ToString(CultureInfo.InvariantCulture)).Distinct().Take(6).ToArray())).ToArray()) + ". Là ống thật thì ghi chữ cỡ cạnh ống rồi bóc lại.");
+                if (kq.KhongRo.Count > 0) CanhBao.Add("Chưa đếm " + So(kq.KhongRo.Sum(o => o.Dai)) + " m hai nét song song trên layer ống gió, vì cạnh nó không có chữ cỡ ống hoặc bề rộng không khớp chữ cỡ (cũng có thể là tường, hình chi tiết, sơ đồ): "
+                    + string.Join("; ", kq.KhongRo.GroupBy(o => o.Lop).Select(x => x.Key + " " + So(x.Sum(o => o.Dai)) + " m, rộng " + string.Join(", ", x.Select(o => Math.Round(o.RongVe * 1000).ToString(CultureInfo.InvariantCulture)).Distinct().Take(6).ToArray())).ToArray()) + ". Là ống thật thì ghi chữ cỡ cạnh ống, hoặc gán layer đó ở thẻ Layer, rồi bóc lại.");
                 if (kq.MotMep.Count > 0) CanhBao.Add("Ống gió chỉ thấy một mép, chưa đếm: " + string.Join("; ", kq.MotMep.Select(x => x.Key + " " + So(x.Value) + " m").ToArray()) + ".");
             }
 

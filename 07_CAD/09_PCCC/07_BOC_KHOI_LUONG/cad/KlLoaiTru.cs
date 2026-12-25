@@ -1,6 +1,7 @@
 // Nhận theo hình học, không theo tên: bảng ký hiệu, dải nét mẫu layer, nét ống vẽ lặp (không đếm); ký hiệu nằm trên ống (đầu phun). File thuần .NET, toạ độ mét.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using TKPCCC.TinhToan;
@@ -110,10 +111,10 @@ namespace TKPCCC.KhoiLuong
                     LapKl l = null;
                     for (int j = i + 1; j < cum.Count; j++)
                     {
-                        List<DiemKl> b; int so;
-                        if (cum[i].Bo && cum[j].Bo || !cum[j].Ds.TryGetValue(ma, out b) || cum[i].Tang != "" && cum[j].Tang != "" && cum[i].Tang != cum[j].Tang || (so = Trung(cum[i].Ds[ma], b)) == 0) continue;
+                        List<DiemKl> b; int so; double tl;
+                        if (cum[i].Bo && cum[j].Bo || !cum[j].Ds.TryGetValue(ma, out b) || cum[i].Tang != "" && cum[j].Tang != "" && cum[i].Tang != cum[j].Tang || (so = Trung(cum[i].Ds[ma], b, out tl)) == 0) continue;
                         if (l == null) { kq.Add(l = new LapKl { Ma = ma, So = so }); l.Cho.Add(Cho(cum[i].Ten, cum[i].H, cum[i].Bo)); }
-                        l.So = Math.Min(l.So, so); l.Cho.Add(Cho(cum[j].Ten, cum[j].H, cum[j].Bo)); da.Add(j + ma);
+                        l.So = Math.Min(l.So, so); l.Cho.Add(Cho(cum[j].Ten + (tl == 1 ? "" : (cum[j].Ten == "" ? "" : ", ") + "cỡ vẽ gấp " + tl.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN")) + " lần chỗ đầu"), cum[j].H, cum[j].Bo)); da.Add(j + ma);
                     }
                 }
             return kq;
@@ -121,13 +122,19 @@ namespace TKPCCC.KhoiLuong
         static KeyValuePair<string, double[]> Cho(string ten, double[] h, bool bo) { return new KeyValuePair<string, double[]>(bo ? "sơ đồ, chi tiết đã bỏ" : ten, new[] { (h[0] + h[2]) / 2, (h[1] + h[3]) / 2 }); }
 
         /// Số cái của a trùng chỗ với b sau phép dời hợp nhất; 0 = không phải bản chép (dưới 5 cái hoặc dưới 70 % của cụm đông hơn).
-        static int Trung(List<DiemKl> a, List<DiemKl> b)
+        /// tl: b vẽ to gấp mấy lần a. Bản dán ở tỉ lệ khác thì ký hiệu cũng to nhỏ theo, nên tỉ lệ lấy ở cỡ ký hiệu.
+        static int Trung(List<DiemKl> a, List<DiemKl> b, out double tl)
         {
-            int nhieu = Math.Max(a.Count, b.Count);
-            if (Math.Min(a.Count, b.Count) < 0.7 * nhieu) return 0;
-            int n = TrungCho(a.Select(k => new[] { k.X, k.Y }).ToList(), b.Select(k => new[] { k.X, k.Y }).ToList()).Count;
-            return n >= 5 && n >= 0.7 * nhieu ? n : 0;
+            int nhieu = Math.Max(a.Count, b.Count); double ca = CoGiua(a), cb = CoGiua(b);
+            List<double> thu = new List<double> { 1 }; if (ca > 0 && cb > 0 && Math.Abs(cb / ca - 1) > 0.02) thu.Add(cb / ca);
+            if (Math.Min(a.Count, b.Count) >= 0.7 * nhieu) foreach (double t in thu)
+            {
+                int n = TrungCho(a.Select(k => new[] { k.X * t, k.Y * t }).ToList(), b.Select(k => new[] { k.X, k.Y }).ToList()).Count;
+                if (n >= 5 && n >= 0.7 * nhieu) { tl = t; return n; }
+            }
+            tl = 1; return 0;
         }
+        static double CoGiua(List<DiemKl> ds) { return ds.Select(k => k.W + k.H).OrderBy(x => x).ElementAt(ds.Count / 2); }
         /// Số thứ tự các điểm của a trùng chỗ với điểm của b (sai 0,1 m) sau phép dời hợp nhất. Chừng 40 điểm rải đều của a ghép với mọi điểm của b để bầu phép dời, chỉ xét kỹ 10 phép dời nhiều phiếu nhất:
         /// thử mọi cặp thì cụm nghìn đầu phun chạy nhiều phút.
         static List<int> TrungCho(List<double[]> a, List<double[]> b)

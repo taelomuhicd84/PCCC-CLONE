@@ -52,6 +52,14 @@ namespace TKPCCC.TinhToan
             chu = new List<ChuKl> { Chu("CHI TIẾT LẮP TỦ", 5, 0, 0.8, "3F"), Chu("CHI TIẾT LẮP TỦ", 105, 0, 0.8, "4F") };
             k.Chu("block hình chi tiết bị bỏ, block cả tầng vẫn đếm", Loc(new List<double[]>(), chu, Tb("3F#1", 0, 3), Tb("3F#2", 10, 5), Tb("4F#3", 100, 3), Tb("4F#4", 140, 20)), "3F#1:CHI TIẾT LẮP TỦ 3F#2:CHI TIẾT LẮP TỦ");
 
+            // mặt bằng dán thành block có tên riêng, không khung, nằm đè một phần lên tờ chi tiết: ký hiệu của nó vẫn đếm. Tờ hay ô chi tiết nằm ngay trong block đó thì vẫn bỏ
+            chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT ĐÈN", 30, 3), Chu("MẶT BẰNG TẦNG TRỆT", 60, 12, 0.8, "5F") };
+            k.Chu("mặt bằng dán đè lên tờ chi tiết", Loc(new List<double[]> { A3(0) }, chu, Tb("5F#1", 25, 20), Tb("5F#2", 60, 20), Tb("a", 10, 20)), "a:CHI TIẾT LẮP ĐẶT ĐÈN");
+            chu.Add(Chu("CHI TIẾT A", 74, 17, 0.8, "5F"));
+            k.Chu("ô chi tiết trong block mặt bằng", Loc(new List<double[]> { new double[] { 70, 18, 78, 24 } }, chu, Tb("5F#2", 60, 20), Tb("5F#3", 74, 20)), "5F#3:CHI TIẾT A");
+            chu = new List<ChuKl> { Chu("CHI TIẾT LẮP ĐẶT ĐÈN", 30, 3, 0.8, "6F"), Chu("MẶT BẰNG TẦNG TRỆT", 75, 3, 0.8, "6F") };
+            k.Chu("block chứa cả tờ chi tiết", Loc(new List<double[]> { A3(0), A3(45) }, chu, Tb("6F#1", 25, 20), Tb("6F#2", 70, 20)), "6F#1:CHI TIẾT LẮP ĐẶT ĐÈN");
+
             // một tờ: mặt bằng bên trái, mặt cắt vẽ rời bên phải; ba ký hiệu ngay trên tên MẶT CẮT TRẠM BƠM (rộng 0,6 × 0,8 × 16 = 7,7 m)
             khung = new List<double[]> { A3(0) }; chu = new List<ChuKl> { Chu("MẶT BẰNG TRẠM BƠM", 10, 5), Chu("MẶT CẮT TRẠM BƠM", 33, 5) };
             k.Chu("hình vẽ rời trong tờ mặt bằng", Loc(khung, chu, Tb("a", 8, 9), Tb("b", 10, 9), Tb("c", 12, 9), Tb("d", 31, 8), Tb("e", 33, 9), Tb("f", 35, 8)), "d:MẶT CẮT TRẠM BƠM e:MẶT CẮT TRẠM BƠM f:MẶT CẮT TRẠM BƠM");

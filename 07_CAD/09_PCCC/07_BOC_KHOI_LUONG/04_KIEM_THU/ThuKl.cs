@@ -218,6 +218,46 @@ namespace TKPCCC.Thu
                 + ";" + (day == null ? 0 : Math.Round(day.Them, 2)).ToString(CultureInfo.InvariantCulture) + ";" + Dung("BC_LUA") + ";" + Dung("BC_NHIET"));
         }
 
+        /// Bản vẽ trống: block, layer đặt tên thường gặp mà chưa gán. DOAN1 = máy đoán; DOAN2 = gán layer ABC là ống gió hút khói; DOAN3 = tắt máy đoán. Mỗi dòng: mã quy cách = số.
+        [CommandMethod("THU_KL_DOAN")]
+        public void Doan()
+        {
+            Database db = AcApp.DocumentManager.MdiActiveDocument.Database;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForWrite);
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
+                foreach (string l in new[] { "ABC", "$.2.3DN100" }) { LayerTableRecord r = new LayerTableRecord { Name = l }; lt.Add(r); tr.AddNewlyCreatedDBObject(r, true); }
+                Func<double, double, Point3d> P = (x, y) => new Point3d(x, y, 0);
+                Action<BlockTableRecord, Entity, string> them = (b, e, l) => { e.Layer = l; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); };
+                Action<string, double, double> chu = (s, x, y) => them(ms, new DBText { TextString = s, Position = P(x, y), Height = 200 }, "0");
+                Func<string, BlockTableRecord> moi = ten => { BlockTableRecord b = new BlockTableRecord { Name = ten }; bt.Add(b); tr.AddNewlyCreatedDBObject(b, true); return b; };
+                Action<string, double, double> dat = (ten, x, y) =>
+                {
+                    if (!bt.Has(ten)) { BlockTableRecord b = moi(ten); them(b, new Line(P(-200, -200), P(200, 200)), "0"); them(b, new Line(P(-200, 200), P(200, -200)), "0"); }
+                    them(ms, new BlockReference(P(x, y), bt[ten]), "0");
+                };
+                // hai mép ống gió 10 m rộng 400; ống DN100 20 m có van giám sát chưa ghi cỡ; bơm, quạt ghi loại ở chữ bên cạnh
+                them(ms, new Line(P(0, 0), P(10000, 0)), "ABC"); them(ms, new Line(P(0, 400), P(10000, 400)), "ABC"); chu("400x200", 4000, 600);
+                them(ms, new Line(P(0, 5000), P(20000, 5000)), "$.2.3DN100"); dat("VAN GIAM SAT", 8000, 5000);
+                dat("PUMP 1", 12000, 8000); chu("DP-01", 12400, 8000); dat("QUAT 1", 16000, 8000); chu("SEF-01", 16400, 8000); dat("MIENG GIO THAI 400x200", 3000, 9000);
+                dat("DAU BAO KHOI", 5000, 11000); dat("DAU BAO KHOI", 9000, 11000); dat("DAU BAO NHIET", 13000, 11000); dat("NUT AN", 17000, 11000);
+                // bảng ký hiệu dán thành một block: ba ký hiệu trong đó không đếm
+                BlockTableRecord kh = moi("KH_ABC"); string[] mau = { "DAU BAO KHOI", "DAU BAO NHIET", "NUT AN" }, nghia = { "ĐẦU BÁO CHÁY KHÓI", "ĐẦU BÁO NHIỆT", "NÚT ẤN BÁO CHÁY" };
+                for (int i = 0; i < 3; i++) { them(kh, new BlockReference(P(0, -1000 * i), bt[mau[i]]), "0"); them(kh, new DBText { TextString = nghia[i], Position = P(800, -1000 * i - 100), Height = 200 }, "0"); }
+                dat("KH_ABC", 25000, 11000); tr.Commit();
+            }
+            LopLa abc = new LopLa { Lop = "ABC", Mau = 256, KieuNet = "ByLayer" };
+            for (int lan = 1; lan <= 3; lan++)
+            {
+                if (lan == 2) Lenh.KL_GanLop(abc, "ONG_GIO_HK");
+                if (lan == 3) Lenh.KL_Phien().TuyChon.MayDoan = false;
+                Lenh.KL_BocLai();
+                In("DOAN" + lan, string.Join(";", Lenh.KL_Phien().Mon.GroupBy(m => (m.Ma + " " + m.QuyCach).Trim()).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + "=" + Math.Round(g.Sum(m => m.Sl), 2).ToString(CultureInfo.InvariantCulture)).ToArray()));
+            }
+            Lenh.KL_GanLop(abc, "");
+        }
+
         [CommandMethod("THU_KL_HONG")]
         public void Hong()
         {

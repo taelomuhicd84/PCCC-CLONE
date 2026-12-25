@@ -170,6 +170,7 @@ $o8 = Chay 'kb8' ($nap + @('PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y
 {"op":"chu","p":[5500,250],"t":"DN25","cao":200},{"op":"chu","p":[5500,3250],"t":"DN25","cao":200},{"op":"chu","p":[5500,6250],"t":"DN25","cao":200},{"op":"chu","p":[-250,2500],"t":"DN65","cao":200,"goc":90},{"op":"chu","p":[-250,16000],"t":"DN65","cao":200,"goc":90}]}' | Set-Content -Encoding ascii "$T\cot.json"
 '{"ops":[{"op":"boc"}]}' | Set-Content -Encoding ascii "$T\cot_boc.json"
 $o9 = Chay 'kb9' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\cot.dwg`"", 'PCCC_SPEC', "$T\cot.json", 'ZOOM', 'E', '_.CHPROP', 'C', '-6000,-4500', '16000,27000', '', '_C', '1', '', '_.CHPROP', 'C', '-6000,-5500', '26000,-4800', '', '_C', '3', '', 'PCCC_SPEC', "$T\cot_boc.json", '_.QUIT', '_Y'))
+$o10 = Chay 'kb10' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\doan.dwg`"", 'THU_KL_DOAN', '_.QUIT', '_Y'))
 function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
 $q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
 $k1 = (DocKq 'b1').doc[0]; $k2 = (DocKq 'b2').doc[0]; $k3 = (DocKq 'b3').doc[0]; $k4 = DocKq 'b4'
@@ -315,6 +316,12 @@ XemP $o7 5 '7;9;False;True;phien_b;11.25;1;0' 'QSAVE tu cat lai so 9; Save As th
 XemP $o7 6 '1;1;True;False;phien_b;0;0;0' 'UCS xoay 45 do: (9000,5000) trong o, (5000,5000) chi nam trong hop bao'
 XemP $o7 7 '7;7;False;False;phien_b;11.25;0;1' 'PCCC_GAN DAU_LA = BC_NHIET doi luon gan BC_LUA cua cua so'
 XemP $o8 1 '7;9;False;True;phien;11.25;0;1' 'mo lai phien.dwg: con so 9 da go, con cao tuyen ca cong trinh 3,2'
+
+'--- may doan theo ten block, ten layer; gan layer ong gio; tat may doan ---'
+$dt = 'BC_KHOI=2;BC_NHIET=1;BC_NUTAN=1;MIENG_HUT 400x200=1;NUOC_BOM_DIESEL=1;ONG_DN100=20;{0}PK_BIT DN100=2;QUAT_HUT_KHOI=1;SPR_VAN_OSY_DN100=1'
+foreach ($d in @(@(1, ($dt -f ''), 'van lay co ong duoi no, bom va quat lay loai o chu ben canh, bang ky hieu dan thanh block khong dem'), @(2, ($dt -f 'ONG_GIO_HK 400x200=10;'), 'gan layer ABC: hai net 10 m la mot ong 400x200'), @(3, 'ONG_GIO_HK 400x200=10', 'tat may doan: chi con cai da gan'))) {
+  $m = [regex]::Match($o10, "KL_DOAN$($d[0])=([^`$]*)\`$").Groups[1].Value; Kiem ($m -eq $d[1]) "$($d[2]): $($d[1]), may ra $m"
+}
 
 '--- ong ve lan tren layer cot, nhan theo dau phun ---'
 $k9 = (DocKq 'cot_boc').doc[0]

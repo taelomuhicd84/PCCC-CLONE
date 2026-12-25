@@ -150,6 +150,12 @@ namespace TKPCCC.TinhToan
             k.Chu("hai tầng giống nhau thật: không nhắc", viet(KlLoaiTru.BanChep(haiCho, t2, chuaBo)), "");
             k.Chu("không tiêu đề, ba chỗ: một câu", viet(KlLoaiTru.BanChep(haiCho.Concat(chep(100, 0)).ToList(), new List<ChuKl>(), chuaBo)), "DEN_SUCO 5 ||");
             k.Chu("bố cục khác nhau: không nhắc", viet(KlLoaiTru.BanChep(den.Concat(Enumerable.Range(0, 6).Select(i => tb("f" + i, "DEN_SUCO", 50 + py[i] * 2, px[i]))).ToList(), t1, chuaBo)), "");
+            // mặt bằng dán thêm một bản phóng 2 lần: ký hiệu cũng to gấp đôi. Công trình khác có bước gấp đôi mà ký hiệu cùng cỡ thì không phải bản chép
+            Func<double, List<DiemKl>> phong = co => den.Concat(den.Select(d => new DiemKl { Handle = "s" + d.Handle, Ten = d.Ten, Ma = d.Ma, X = 200 + (co < 1 ? co : 2) * d.X, Y = (co < 1 ? co : 2) * d.Y, W = co * d.W, H = co * d.H })).ToList();
+            Func<string, double, ChuKl> tenMb = (s, x) => new ChuKl { Chu = s, X = x, Y = -2, W = 5, H = 0.5 };
+            k.Chu("dán lại ở tỉ lệ khác: nhắc", viet(KlLoaiTru.BanChep(phong(2), new List<ChuKl>(), chuaBo)), "DEN_SUCO 6 |cỡ vẽ gấp 2 lần chỗ đầu");
+            k.Chu("dán lại nhỏ còn một nửa, có tên", viet(KlLoaiTru.BanChep(phong(0.5), new List<ChuKl> { tenMb("MẶT BẰNG TẦNG 1", 0), tenMb("MẶT BẰNG TẦNG 1", 200) }, chuaBo)), "DEN_SUCO 6 MẶT BẰNG TẦNG 1|MẶT BẰNG TẦNG 1, cỡ vẽ gấp 0,5 lần chỗ đầu");
+            k.Chu("bước gấp đôi, ký hiệu cùng cỡ: không nhắc", viet(KlLoaiTru.BanChep(phong(1), new List<ChuKl>(), chuaBo)), "");
             k.Chu("bản sao của hình trên sơ đồ đã bỏ", viet(KlLoaiTru.BanChep(haiCho, new List<ChuKl>(), new HashSet<string>(den.Select(d => d.Handle)))), "DEN_SUCO 5 sơ đồ, chi tiết đã bỏ|");
 
             // ----- bản vẽ lớn không được treo (cách thử mọi cặp mất nhiều phút): 20.000 nhánh hở cùng hình; 30 ống chính, mỗi ống 100 nhánh, chép riêng nhánh sang phải 1 km; hai nhà kho, mỗi nhà 1.000 đầu phun -----

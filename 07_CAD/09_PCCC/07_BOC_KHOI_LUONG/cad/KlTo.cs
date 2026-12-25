@@ -94,7 +94,14 @@ namespace TKPCCC.KhoiLuong
             if (td.All(t => t.K == MAT_BANG)) return kq;
             List<ToKl> to = Tim(khung, chu, td), hinh = to.Where(t => t.Loai == LoaiTo.KhongDem).Concat(Hop(khung, to, td, chu)).ToList();
             if (nghi != null) nghi.AddRange(to.Where(t => t.Loai == LoaiTo.KhongRo && t.Ten != "" && Kieu(t.Ten) != PHU));
-            foreach (DiemKl m in mon) { ToKl t = hinh.FirstOrDefault(h => Trong(Khung(h), m.X, m.Y)); if (t != null) kq[m.Handle] = t; }
+            // mặt bằng dán thành block, có tên riêng và không nằm trong tờ nào: đè lên tờ chi tiết của người khác thì vẫn là mặt bằng, chỉ bỏ theo tờ, hình nằm ngay trong block đó
+            HashSet<string> roi = new HashSet<string>(td.Where(t => t.K == MAT_BANG && t.C.Khoi != "" && !to.Any(k => Trong(Khung(k), t.C))).Select(t => t.C.Khoi)), cua = new HashSet<string>(td.Where(t => roi.Contains(t.C.Khoi)).Select(t => t.C.Khoi + "|" + Gon(t.C.Chu)));
+            foreach (DiemKl m in mon)
+            {
+                string b = m.Handle.Split('#')[0];
+                ToKl t = hinh.FirstOrDefault(h => Trong(Khung(h), m.X, m.Y) && (!roi.Contains(b) || cua.Contains(b + "|" + h.Ten)));
+                if (t != null) kq[m.Handle] = t;
+            }
 
             // hình dán thành một block: tên hình nằm trong block, rộng từ 35 % cả hình và ở dưới (sơ đồ thì ở đâu cũng được). Cả tầng dán thành block thì tên chi tiết chỉ rộng một góc
             foreach (IGrouping<string, DiemKl> g in mon.Where(m => m.Handle.IndexOf('#') > 0 && !kq.ContainsKey(m.Handle)).GroupBy(m => m.Handle.Split('#')[0]).ToList())

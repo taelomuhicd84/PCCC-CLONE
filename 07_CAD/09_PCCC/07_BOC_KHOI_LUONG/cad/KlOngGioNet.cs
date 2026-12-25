@@ -28,7 +28,7 @@ namespace TKPCCC.KhoiLuong
     public class KqOngNet
     {
         public List<OngNet> Ong = new List<OngNet>();
-        public List<OngNet> KhongRo = new List<OngNet>();                                  // đủ hai mép nhưng bề rộng không khớp chữ, không tròn 50 mm
+        public List<OngNet> KhongRo = new List<OngNet>();                                  // đủ hai mép nhưng không khớp chữ cỡ nào, không tròn 50 mm, hoặc cả layer không có chữ cỡ
         public Dictionary<string, double> MotMep = new Dictionary<string, double>();       // layer → mét chỉ thấy một mép
         public HashSet<string> Dung = new HashSet<string>();                               // Handle nét đã nằm trong ống: mép, bích, cút, côn, vỏ bọc
         public double KyHieu;                                                              // m, ống mẫu giữa hai dấu ngắt: bảng ký hiệu
