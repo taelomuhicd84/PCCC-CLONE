@@ -20,7 +20,7 @@ namespace TKPCCC.TinhToan.TangAp
             NEN_LOI = Color.FromArgb(255, 170, 170), NEN_THIEU = Color.FromArgb(255, 204, 153);
         // chữ lõi gọi từng cột trong câu lỗi, theo COT_CUA; cột 0 (tên) không sai được
         static readonly string[] TEN_LOI = { null, "loại cửa", "tầng", "rộng", "cao", "số cánh", "rộng cánh lớn", "chiều mở", "số cửa mỗi tầng", "số cửa mở", "khe nối tiếp" };
-        static readonly string[] MACH = { "", "", "Dạng 5, 2-14, B1; trống = một tầng không tên", "", "", "1 hoặc 2", "Cửa hai cánh; trống = nửa bề rộng", "Cánh mở vào hay ra khỏi vùng tăng áp; trống = lấy khe lớn hơn",
+        static readonly string[] MACH = { "", "", "Dạng 5, 2-14, B1, trệt, mái; trống = một tầng không tên", "", "", "1 hoặc 2", "Cửa hai cánh; trống = nửa bề rộng", "Cánh mở vào hay ra khỏi vùng tăng áp; trống = lấy khe lớn hơn",
             "0 = không tính dòng này", "Trống = máy chọn; thang, giếng thang: gõ 0 là đóng; khoang đệm: gõ một dòng thì dòng trống là đóng", "Khe phía sau cửa, vd cửa khoang đệm; trống = không có" };
 
         readonly DataGridView gHe = GiaoDien.Bang(), g = GiaoDien.Bang();   // g: lưới cửa, Tag của dòng = CuaTa
@@ -43,6 +43,7 @@ namespace TKPCCC.TinhToan.TangAp
         public TrangTangAp()
         {
             Dock = DockStyle.Fill;
+            PhienTangAp.DsHe13 = Lenh.TT_HkDsHe;
             for (int i = 0; i < ThamSoTa.TEN_LOAI.Length; i++)
             {
                 LoaiHe loai = (LoaiHe)i;
@@ -380,6 +381,7 @@ namespace TKPCCC.TinhToan.TangAp
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             banVeKhac = doc != null && !Lenh.TT_TaCungBanVe(doc);           // trước Tinh(): bản vẽ vừa lưu tên khác thì tên của phiên đổi theo
             kq = PhienTangAp.Tinh();
+            luoi.LamMoi();                                                  // Tinh() vừa lấy lại số của phép tính 13: ô còn chữ cũ thì bấm lướt qua là thành số gõ tay
             int dang = he == null ? -1 : PhienTangAp.He.IndexOf(he);
             for (int i = 0; i < kq.He.Count && i < gHe.Rows.Count; i++) DongHe(gHe.Rows[i], kq.He[i]);
             KqTa k = dang < 0 ? null : kq.He[dang];
@@ -399,7 +401,7 @@ namespace TKPCCC.TinhToan.TangAp
                 TomTat(k, d);
             }
             if (nhac.Length > 0 && !tin) d.Add(nhac);
-            foreach (string s in PhienTangAp.LuuY) d.Add("Lưu ý: " + s);
+            foreach (string s in PhienTangAp.LuuYCon()) d.Add("Lưu ý: " + s);
             tomTat.Text = d.Count == 0 ? "" : "• " + string.Join("\r\n• ", d.ToArray());
 
             if (k == null || k.Loi.Count > 0) luoiKq.Nap(null, null);
@@ -440,7 +442,7 @@ namespace TKPCCC.TinhToan.TangAp
             if (k.CoQuat)
             {
                 d.Add("Quạt: Q = " + SoVn.Viet(k.QQuat, 0) + " m³/h; H = " + So(k.HChon, 1) + " Pa (cần " + So(CongThucTa.LenTren(k.HCan, 1), 1) + "); động cơ ≥ " + So(CongThucTa.LenTren(k.Kw, 2), 2) + " kW");
-                d.Add("Trục " + Hk.VietCo(k.Rong, k.Cao) + "; miệng " + Hk.VietCo(k.RongMieng, k.CaoMieng) + " mm" + (double.IsNaN(k.AVan) ? "" : "; van xả áp cần " + So(k.AVan, 3) + " m²"));
+                d.Add("Trục " + Hk.VietCo(k.Rong, k.Cao) + "; miệng " + Hk.VietCo(k.RongMieng, k.CaoMieng) + " mm" + (double.IsNaN(k.AVan) ? "" : "; van xả áp: " + (k.AVan > 0 ? "cần " + k.GhiVan() + " m²" : "không cần")));
             }
             foreach (PhepKiem p in k.So.Kiem)
                 if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao)

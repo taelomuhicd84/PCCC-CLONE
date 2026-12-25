@@ -100,14 +100,17 @@ namespace TKPCCC.TinhToan.TangAp
                 b.Chu(LOP_CHU, xt - 4, ym, CHU, 0, Math.PI / 2, Hk.VietCo(k.Rong, k.Cao));
                 Nhanh(b, k, xt, xv, y);
             }
-            if (bu || !(k.AVan > 0)) return;
+            double go = Hk.So(k.He.Ts, "TA_AVAN");
+            if (bu || double.IsNaN(k.AVan)) return;
             // van xả áp ở vách phía phải: thang một chỗ ở tầng trên cùng, khoang đệm mỗi tầng một van
             foreach (string t in trucThang ? new List<string> { k.Tang[k.Tang.Count - 1] } : k.TangMieng)
             {
-                double y = Y(tang, t) + 7;
+                TangDem d = k.Dem.Find(delegate(TangDem x) { return x.Khoa == t; });
+                double y = Y(tang, t) + 7, van = !double.IsNaN(go) ? go : d == null ? k.AVan : d.AVan;
+                if (!(van > 0)) continue;                               // tầng rò đủ, không lắp van
                 b.Hop(LOP_VAN, xv2 - 1.5, y - 3, xv2 + 1.5, y + 3); b.Net(LOP_VAN, false, false, xv2 - 1.5, y - 3, xv2 + 1.5, y + 3);
                 b.Net(LOP_VAN, false, false, xv2 + 1.5, y, xv2 + 5, y); b.Ten(LOP_VAN, xv2 + 9, y, 1, 0, 4);
-                b.Chu(LOP_CHU, xv2 - 2.5, y - 1.7, NHO, 1, 0, "VAN XẢ ÁP"); b.Chu(LOP_CHU, xv2 - 2.5, y - 4.9, NHO, 1, 0, SoVn.VietGon(k.AVan, 3) + " m²");
+                b.Chu(LOP_CHU, xv2 - 2.5, y - 1.7, NHO, 1, 0, "VAN XẢ ÁP"); b.Chu(LOP_CHU, xv2 - 2.5, y - 4.9, NHO, 1, 0, SoVn.VietGon(van, 3) + " m²");
             }
         }
         static double YNhanh(List<string> tang, string t) { return Y(tang, t) + 16; }
