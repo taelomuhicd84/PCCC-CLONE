@@ -9,7 +9,7 @@ Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONG
 - Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
 - Ghi nợ, chưa sửa, đều ở phần dùng chung:
   - `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16): lăn chuột khi ô chọn đang mở thì đổi lựa chọn, kết luận đổi theo. Chép `LanChuot` của `TrangThongGio.cs` sang.
-  - `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`): ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####` (lệnh của 15 tự bỏ dấu "="). Bảng đỏ theo màu hiện hành: đã sửa ở `tinh-tong` `56ffb23`, vào `main` cùng ba phép tính 14, 17, 18.
+  - `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`): ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####` (lệnh của 15 tự bỏ dấu "="). Bảng đỏ theo màu hiện hành: đã sửa, đã vào `main`.
   - `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc: phòng ra tên "Vùng 1", trang có nhắc đặt lại.
   - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.
 
@@ -23,35 +23,15 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 **NỢ (hiếm hoặc không sai nhà thật):** hai tủ trùng tên mà bớt một tủ thì L của lộ con có thể sang nhầm (R4); đổi chéo tên hai tủ bằng tay (P7); cáp ghi "2x4xCu/XLPE/PVC 1x240" (R5), "MCB C4, 6kA" (R6) đọc sai, có hoặc thiên an toàn; vài ô in làm tròn trùng ngưỡng (R7, R8); tên lộ do máy đổi bị ghi như sửa tay (R9); sơ đồ ngẫu nhiên 3/1500 gắn nhầm thiết bị không báo (C8); nhóm `dn` chưa có ca block lật gương, layout, bản vẽ mét (A9), chưa có ca lệnh đo khi số cộng thêm ngoài 0–500 m (A7).
 **Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs` vẫn đổi ô chọn khi lăn chuột ở trang 13, 16 (T1), hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
 
-## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
-**Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
-- XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
-- Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
-- Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
-- **XONG 09:20 (đợt A), đã commit trên nhánh, chưa vào `main`:** lõi 14 (`tinh-14`), 17 (`tinh-17`), 18 (`tinh-18`), mỗi lõi đã so với một bộ đối chứng viết độc lập (14: 650 ca đạt; 17: 476; 18: 1314). Mã loa + block loa (`tinh-loa`), nền mô phỏng (`tinh-3-phep`) đã trộn vào cả ba nhánh.
-  Hàm của từng lõi (hợp đồng cho phần quét, giao diện): `C:\TKPCCC_THU\Temp\hop_dong_14.md`, `_17.md`, `_18.md`. Bản vẽ thử 17, 18 và đáp án: `C:\TKPCCC_THU\ba_pt\`, `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`. Bóc hồ sơ mẫu: `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (DWG trong `ta_mau` không commit: còn dữ liệu cá nhân ẩn).
-- **XONG 09:45 (đợt B), đã commit trên nhánh, chưa vào `main`:** quét bản vẽ, vẽ kết quả, lệnh, trang nhập của 14 (`cd51a75`), 17 (`bd33889`), 18 (`803266a`). Ca riêng từng phần đạt; CHƯA chạy cả bộ, CHƯA mở trong AutoCAD thật, chưa `cad-review`.
-  Báo cáo đủ của từng agent (dòng cần ghép, nợ, ảnh): `C:\TKPCCC_THU\Temp\dot_b_14.md`, `_17.md`, `_18.md`. Ảnh: `12_KET_QUA/BA_PHEP_TINH/{14,17,18}/`. Nợ gộp lại: `KE_HOACH_3_PHEP_TINH.md` mục 9.
-- **NHÁNH GỘP: `tinh-tong` ở `C:\TKPCCC_THU\Temp\wt_tong`** (14 + 17 + 18 + loa + nền + `main` lúc 13:40), CHƯA vào `main`. Thử trên `4ac6cba9`: `thu_tinh_toan` 7266 ca đạt; `thu_trang` 452 đạt; `thu_cad_tinh` nhóm hk, mp, mp2, mpl, ta, dr, at đạt.
-  Sau đó thêm: cửa thang mở từ phòng không tên là cửa vào (nhóm `ta` đạt 14:40), `LUAT.md` mục 14, 18, `README.md`, mục "Bổ sung 25/12" trong `tcvn-13456-2022.md` (tóm ý bản chép, chưa đối chiếu bản chính thức).
-  Chạy thử xong thì `git checkout` file `PCCC_Blocks.dwg` của worktree: lệnh vẽ tự thêm ba block loa vào thư viện, không commit bản đó.
-- **Đã mở AutoCAD thật trên bản chép (14:02):** 17 và 18 quét, đề xuất, vẽ được, không sập; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/`. 14 chạy tới trang, chưa thử vẽ (lúc đó buồng thang không tính được, nay đã sửa). Bộ thử: `C:\TKPCCC_THU\Temp\gui3\gui4.ps1 -W <worktree đã build> -Muc 14|17|18`, chạy qua `Cong.exe han=400 ram=3`.
-- **Nhận vùng (xong 10:11, `05_NEN_TANG_TINH/cad/LocNetMp.cs`):** kiến trúc nằm trong một block thì bỏ nét rời của tuyến thoát nạn, dây, ống (giữ tường có nét song song, cửa, tên phòng), dựng mặt sàn từ tường + cửa để tách vùng gộp, tách buồng thang, thêm phần sàn sót. Thiết bị ngoài phòng ở `mb_den` 15 còn 0 / 39, bốn bản kia 0.
-  Ảnh trước / sau: `12_KET_QUA/BA_PHEP_TINH/vung/`. Chỗ còn sai: `KE_HOACH_3_PHEP_TINH.md` mục 9, dòng 1.
-- Kết quả soát nền, hợp đồng hàm mới: `C:\TKPCCC_THU\Temp\dot_b_nen.md`. Nợ của nền: cột vẽ polyline kín không tô hatch, đứng rời, nay không chắn tia (có lưu ý kèm toạ độ); hộp kỹ thuật lòng 1,0 × 0,8 m tường 100 bộ nhận vùng chung không thấy (`KhoiCung.cs`, phiên khác giữ).
-- Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
-- **ĐÃ GỘP, ĐÃ THỬ CẢ BỘ (25/12 20:29), CHƯA VÀO `main`.** `tinh-tong` (`56ffb23`, đã đẩy, worktree `C:\TKPCCC_THU\Temp\wt_tong`) = nền + 14 + 17 + 18 + phép tính 15, bảng kết quả đã theo màu layer (hết đỏ, chung cho 10, 13, 15, 16).
-  Kết quả trên `56ffb23` (`C:\TKPCCC_THU\Temp\ca_bo_2029.kq`): `chay_thu` 843 DAT, 2 LOI cũ (`hoc_bao_chay` khung 7, khung 6); tính toán 8004 ca, CAD, trang đạt; `thu_mcp` 17 DAT; `npm` 68 đạt; `pytest` 5 hỏng như mốc cũ (thiếu openpyxl, liên kết); `kiem_lien_ket` 7 lỗi, không lỗi nào của ba phép tính.
-  AutoCAD thật chạy cả 14, 17, 18, quét và vẽ được; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/` đã gửi người dùng.
-- **ĐÃ SỬA HẾT PHÁT HIỆN CỦA CẢ NĂM LƯỢT SOÁT, ĐÃ GỘP VỚI PHÉP TÍNH 19 (25/12 22:10), CHƯA VÀO `main`.** `tinh-tong` `a7bb5fa` ở `C:\TKPCCC_THU\Temp\wt_tong` = nền + 14 + 17 + 18 + `main` `dbe11f6`. Cả bộ thử đang chạy, kết quả ghi `C:\TKPCCC_THU\Temp\ca_bo.kq`.
-  14: bộ đọc tên tầng viết lại (`TenTang.cs`, bảng đáp án 539 tên `ten_mat_bang_14.tsv`, máy sinh 20.000 tên); "KIẾN TRÚC", "GIAI ĐOẠN", "HÚT KHÓI" không còn bị đọc thành trục, đoạn, khối (trước đó một giếng tách đôi mà vẫn ĐẠT); lõi 14 1654 ca đạt.
-  Đổi hành vi chung cho 14, 17, 18: lần quét còn phòng, thang, tầng máy chưa đọc được thì ra CẢNH BÁO, không ĐẠT.
-- **VIỆC KẾ, theo thứ tự:**
-  (1) Đọc `ca_bo.kq`; xong thì `git checkout` `PCCC_Blocks.dwg` của `wt_tong`. Bản vẽ thật của 14: `bash /c/TKPCCC_THU/Temp/chay5.sh 'ta'`, xem ảnh ở `that6\ta`. Năm bản của 17, 18 đã chạy lại 21:15, không lỗi.
-  (2) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (đã so: là phần đầu của bản trong nhánh), `git merge --ff-only tinh-tong`, dựng gói (`wt_test` ở đúng commit `main`, `-Chi build`, `nap_admin.sh`, `thu_goi_admin.ps1`), rồi `gui4.ps1` khi không có AutoCAD nào mở.
-  (3) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
-- Ghi nợ của lượt soát ba, chưa sửa: ô ghi "THANG MÁY" mà bộ nhận vùng gộp lý do "thang máy, buồng thang" vẫn CẢNH BÁO chưa kiểm (cố ý, thang bộ có thể ôm thang máy); tên khách sạn, căn hộ đi kèm HÀNH LANG, SẢNH, BẾP bị xét như phòng ngủ (nghiêng về an toàn, đổi được Loại phòng);
-  phòng tên lạ (DELUXE, GIA ĐÌNH, ICU...) rơi vào "Phòng khác", có kê ở đầu thuyết minh.
+## ▶▶ Ba phép tính 14 tăng áp – bù khí, 17 độ rọi đèn sự cố, 18 âm thanh (25/12 22:50, XONG, ĐÃ VÀO `main` `3e84c08`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
+Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự quyết, chờ người dùng chốt; mục 9: nợ). Cách dùng: nút ? của từng trang, `HUONG_DAN_SU_DUNG.md` 4.8. File nào làm gì: `README.md`.
+- Lệnh: `PCCC_TT_TANGAP`, `PCCC_TT_DOROI`, `PCCC_TT_AMTHANH` (quét, trang tự mở); thêm `_VE` để vẽ kết quả lên bản vẽ.
+- Luật chung của cả ba: lần quét còn phòng, thang, tầng máy chưa đọc được thì ra CẢNH BÁO, không ĐẠT.
+- Kiểm trên `a7bb5fa` (sau đó chỉ thêm sổ): `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); lõi 9964 ca; `thu_mcp` 17 DAT; npm 68 đạt; `pytest` 5 hỏng cũ; `kiem_lien_ket.py` 7 lỗi trong worktree, đều ở skill khác. Gói: `thu_goi` GOI DAT, 416 ca. Sáu bản vẽ thật không lỗi.
+- AutoCAD 2021 thật trên bản chép, bằng DLL của gói (22:44): quét, đề xuất, vẽ đủ cả ba, không sập, không hộp thoại; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/`. Chạy lại: `C:\TKPCCC_THU\Temp\gui3\gui4.ps1 -W <worktree đã build> -Muc 14|17|18`, qua `Cong.exe han=400 ram=3`. CHƯA chạy `thu_gui.ps1`.
+- Đồ thử: bản vẽ `C:\TKPCCC_THU\ba_pt\`, đáp án `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`; hồ sơ mẫu tăng áp `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`, `C:\TKPCCC_THU\ta_mau\` (không commit: DWG còn dữ liệu cá nhân ẩn). Chạy nhiều bản vẽ thật một lượt: `bash /c/TKPCCC_THU/Temp/chay5.sh '<den,denks,am,loa,amks,ta>'`.
+- Worktree `wt_tong`, `wt_14`, `wt_17`, `wt_18`, `wt_loa`, `wt_3pt` đã vào `main` hết, gỡ được. `wt_tong` có liên kết `node_modules` sang cây chính: gỡ riêng liên kết trước, không xoá đệ quy.
+**VIỆC KẾ:** (1) Người dùng thử, báo lỗi thì sửa trước. (2) Người dùng chốt mục 8 của kế hoạch thì đổi mặc định theo. (3) Nợ mục 9, dòng 11 trước.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **TỰ ĐỘNG TỪ VÙNG + BLOCK THAY ĐƯỢC: đã vào `main` (`8aae18d`) và gói plugin máy ADMIN 25/12 09:22. CHỜ NGƯỜI DÙNG thử.** Thiết kế: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Cách tạo lại block: skill `tkpccc-block-dong`.
@@ -101,7 +81,7 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 - Gói plugin dựng lại từ `7cd354e`: `thu_goi.ps1` GOI DAT (127 ca trên chính DLL của gói), đủ 54 lệnh, không còn lệnh `PCCC_TT20*`. Chưa chạy `thu_gui`, chưa thử bản vẽ thật.
 - 10 file `07_CAD` sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC`, `GhimPalette`) đã trả về HEAD theo lời chốt 21/12; bản lưu `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` (chưa track), `git apply` dựng lại được y nguyên.
 - Dựng gói trên máy ADMIN: `build.bat` hỏng vì đường dẫn cây chính có dấu cách, nên dựng ở worktree rồi thay sản phẩm vào cây chính. `git worktree add --detach C:\TKPCCC_THU\Temp\wt_test main`, rồi ba script ở `C:\TKPCCC_THU\log_tl` (không commit):
-  `test_tong_admin.ps1 -W … -Main … -Chi build`, `nap_admin.sh <gốc cây chính>`, `thu_goi_admin.ps1 -Goc <gốc cây chính>`. Worktree và nhánh của đợt này đã gỡ hết: việc mới thì mở worktree mới từ `main`.
+  `test_tong_admin.ps1 -W … -Main … -Chi build`, `nap_admin.sh <gốc cây chính>`, `thu_goi_admin.ps1 -Goc <gốc cây chính>`. Đừng chạy `build.bat` thẳng ở cây chính: `echo` ghi `nguon_vat_tu.txt` mất dấu tiếng Việt ("1.PHONG THI?T K?"), plugin không thấy repo, mã gán bằng `PCCC_GAN` rơi vào bản chép cạnh DLL; `nap_admin.sh` nay tự ghi lại file này bằng UTF-8. Worktree và nhánh của đợt này đã gỡ hết: việc mới thì mở worktree mới từ `main`.
 
 **VIỆC KẾ của đợt này**
 1. Người dùng thử, báo lỗi ⇒ sửa trước (mục VIỆC KẾ số 1 bên dưới).

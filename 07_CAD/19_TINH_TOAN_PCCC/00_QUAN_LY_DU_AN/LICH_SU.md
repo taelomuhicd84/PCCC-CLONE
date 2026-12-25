@@ -460,3 +460,8 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Bài học: câu nhắc in ra dòng lệnh thì kỹ sư không đọc. Điều gì làm số thiếu thì phải là một dòng trong bảng kết luận.
 - Bài học: đọc tên bằng nhiều biểu thức rời thì lần sửa nào cũng làm hỏng một kiểu tên khác. Có bảng đáp án lớn và máy sinh tên thì mới dám sửa tiếp.
 - Bài học: gộp với phép tính 19 ra 10 file xung đột vì hai bên cùng thêm vào một dòng danh sách. Giữ cả hai bên bằng kịch bản có đếm số chỗ thay, rồi chạy cả bộ thử, không chọn một bên.
+
+## 2026-12-25 (22:10–22:50, máy ADMIN) — ba phép tính 14, 17, 18 vào `main`, dựng gói, thử AutoCAD thật
+- Cả bộ thử không thêm lỗi; sáu bản vẽ thật không lỗi; vào `main` `3e84c08`.
+- Lần thử gói đầu ra 16 LOI ở phép tính 13, trong khi cùng mã ở worktree thì đạt. Nguyên nhân: `build.bat` chạy thẳng ở cây chính lúc 21:49 ghi `nguon_vat_tu.txt` mất dấu, bộ thử không tìm thấy `ONG_GIO.dwg` của repo. Ghi lại đường dẫn thì GOI DAT, 416 ca.
+- Bài học: gói hỏng mà mã đúng thì so file cạnh DLL trước, đừng tìm trong mã. Thử gói bằng chính DLL và file của gói mới lộ, vì thử ở worktree dùng file của worktree.
