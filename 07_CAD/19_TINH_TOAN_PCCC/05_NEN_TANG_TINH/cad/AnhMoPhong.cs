@@ -40,15 +40,26 @@ namespace TKPCCC.TinhToan.MoPhong
                     Func<double, double, PointF> P = (x, y) => new PointF((float)(ox + x * tl), (float)(oy - y * tl));
                     RectangleF khung = new RectangleF((float)((rong - w * tl) / 2), dau, (float)(w * tl), (float)(c * tl));
                     g.SetClip(khung);
-                    VeHinh(g, bd, P, h, LE_M, rong / 1600f, f, fNho);
+                    string so = VeHinh(g, bd, P, h, LE_M, rong / 1600f, f, fNho);
                     g.ResetClip();
                     ChuGiai(g, bd, f, fNho, le, day, rong, tl, true);
-                    using (MemoryStream ms = new MemoryStream()) { bmp.Save(ms, ImageFormat.Png); return ms.ToArray(); }
+                    if (so == "") return Luu(bmp);
+                    float cao = g.MeasureString(so, fNho, rong - (int)(2 * le)).Height + 2;
+                    using (Bitmap b2 = new Bitmap(rong, bmp.Height + (int)Math.Ceiling(cao), PixelFormat.Format32bppArgb)) using (Graphics g2 = Graphics.FromImage(b2))
+                    {
+                        g2.Clear(Color.White); g2.TextRenderingHint = TextRenderingHint.AntiAlias;
+                        g2.DrawImage(bmp, new Rectangle(0, 0, bmp.Width, bmp.Height));
+                        g2.DrawString(so, fNho, Brushes.Black, new RectangleF(le, bmp.Height - le, rong - 2 * le, cao));
+                        return Luu(b2);
+                    }
                 }
             }
         }
 
-        static void VeHinh(Graphics g, BanDoMp bd, Func<double, double, PointF> P, double[] h, double le, float net, Font f, Font fNho)
+        static byte[] Luu(Bitmap b) { using (MemoryStream ms = new MemoryStream()) { b.Save(ms, ImageFormat.Png); return ms.ToArray(); } }
+
+        /// Tên phòng không lọt trong phòng thì trên hình ghi P1, P2... (phòng bị ký hiệu chiếm hết chỗ: số nằm ngoài, có nét dẫn); trả dòng kê "P1 = tên; P2 = ...", rỗng khi mọi tên đều lọt.
+        static string VeHinh(Graphics g, BanDoMp bd, Func<double, double, PointF> P, double[] h, double le, float net, Font f, Font fNho)
         {
             g.SmoothingMode = SmoothingMode.None;                       // khử răng cưa thì giữa hai ô kề nhau hở vệt trắng
             foreach (KqPhongMp k in bd.Kq)
@@ -92,6 +103,7 @@ namespace TKPCCC.TinhToan.MoPhong
                 foreach (PointF q in new PointF[] { new PointF(p.X, p.Y - d), new PointF(p.X, p.Y + d), new PointF(p.X + rong, p.Y), new PointF(p.X - rong, p.Y) })
                     if (VeGdi.VeChu(g, f, t.Nhan, Toi(t.Mau), q.X, q.Y, true, false, da, Color.White)) break;
             }
+            List<string> so = new List<string>();
             foreach (KqPhongMp k in bd.Kq)
             {
                 string ten = k.Nhan ?? k.Luoi.P.Ten; PhongMp p = k.Luoi.P;
@@ -100,18 +112,31 @@ namespace TKPCCC.TinhToan.MoPhong
                 List<int> cho = Enumerable.Range(0, k.Luoi.Trong.Length).Where(i => k.Luoi.Trong[i]).OrderByDescending(i => Math.Round(k.Luoi.Cach[i], 1)).ThenBy(i => i).ToList();
                 cho = cho.Where((i, n) => n % (cho.Count / 200 + 1) == 0).ToList();
                 bool xong = false;
-                foreach (int lan in new int[] { 0, 1, 2 })              // chữ thường gọn trong phòng, chữ nhỏ gọn trong phòng, rồi mới cho lòi ra ngoài
+                foreach (int lan in new int[] { 0, 1, 2, 3 })           // chữ thường, chữ nhỏ lọt trong phòng; không lọt thì ghi số, phòng quá nhỏ thì số được lòi ra
                 {
-                    Font c = lan == 0 ? f : fNho; string chu = XuongDong(g, c, ten, rong); SizeF s = g.MeasureString(chu, c);
+                    Font c = lan == 0 ? f : fNho; string chu = lan < 2 ? XuongDong(g, c, ten, rong) : "P" + (so.Count + 1); SizeF s = g.MeasureString(chu, c);
                     double a = s.Width / 2 / tl, b = s.Height / 2 / tl;
                     foreach (int i in cho)
                     {
                         double x = k.Luoi.X(i), y = k.Luoi.Y(i); PointF q = P(x, y);
-                        if (lan < 2 && !(p.Trong(x - a, y - b) && p.Trong(x + a, y - b) && p.Trong(x - a, y + b) && p.Trong(x + a, y + b))) continue;
+                        if (lan < 3 && !(p.Trong(x - a, y - b) && p.Trong(x + a, y - b) && p.Trong(x - a, y + b) && p.Trong(x + a, y + b))) continue;
                         if (xong = VeGdi.VeChu(g, c, chu, Color.Black, q.X, q.Y, true, false, da, Color.White)) break;
                     }
-                    if (xong) break;
+                    if (!xong) continue;
+                    if (lan >= 2) so.Add(chu + " = " + ten.Replace("\n", ", "));
+                    break;
                 }
+                if (xong) continue;
+                PointF tam = cho.Count > 0 ? P(k.Luoi.X(cho[0]), k.Luoi.Y(cho[0])) : P(p.Bien.Average(q => q[0]), p.Bien.Average(q => q[1])); string ma = "P" + (so.Count + 1); SizeF cm = g.MeasureString(ma, fNho);
+                for (int n = 0; n < 16 * 12 && !xong; n++)              // vòng 16 hướng, xa dần
+                {
+                    double goc = n % 16 * Math.PI / 8, xa = f.Size * (1.5 + n / 16 * 0.75); PointF q = new PointF(tam.X + (float)(xa * Math.Cos(goc)), tam.Y - (float)(xa * Math.Sin(goc)));
+                    if (!g.ClipBounds.Contains(new RectangleF(q.X - cm.Width / 2, q.Y - cm.Height / 2, cm.Width, cm.Height)) || !VeGdi.VeChu(g, fNho, ma, Color.Black, q.X, q.Y, true, false, da, Color.White)) continue;
+                    xong = true; float cat = (float)Math.Min(1, Math.Min(cm.Width / 2 / Math.Max(1e-6, Math.Abs(q.X - tam.X)), cm.Height / 2 / Math.Max(1e-6, Math.Abs(q.Y - tam.Y))));
+                    using (Pen dan = new Pen(Color.Black, net)) g.DrawLine(dan, tam.X, tam.Y, q.X + (tam.X - q.X) * cat, q.Y + (tam.Y - q.Y) * cat);
+                }
+                if (!xong) VeGdi.VeChu(g, fNho, ma, Color.Black, tam.X, tam.Y, true, false, new List<RectangleF>(), Color.White); // hết chỗ: thà đè ký hiệu còn hơn mất tên phòng
+                so.Add(ma + " = " + ten.Replace("\n", ", "));
             }
             using (Pen but = new Pen(Color.FromArgb(50, 50, 50), 1.6f * net))
                 foreach (KqPhongMp k in bd.Kq)
@@ -125,6 +150,7 @@ namespace TKPCCC.TinhToan.MoPhong
                             foreach (int i in new int[] { ds.Length / 2, ds.Length / 4, 3 * ds.Length / 4 })
                                 if (VeGdi.VeChu(g, fNho, SoVn.VietGon(m, 3), Color.FromArgb(30, 30, 30), ds[i].X, ds[i].Y, true, false, da, Color.White)) break;
                         }
+            return string.Join("; ", so);
         }
 
         static string XuongDong(Graphics g, Font f, string s, float rong)

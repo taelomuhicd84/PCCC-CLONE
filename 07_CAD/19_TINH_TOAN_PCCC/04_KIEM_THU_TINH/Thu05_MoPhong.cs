@@ -10,7 +10,7 @@ namespace TKPCCC.TinhToan
 {
     public static class Thu05_MoPhong
     {
-        public static void Chay(ThuKiem k) { ChuL(k); CoLo(k); HaiNguon(k); MotNguon(k); Vach(k); QuetTho(k); Phong(k); Thang(k); Anh(k); }
+        public static void Chay(ThuKiem k) { ChuL(k); CoLo(k); HaiNguon(k); MotNguon(k); Vach(k); QuetTho(k); Phong(k); TrongKhoi(k); LuoiManh(k); Thang(k); Anh(k); }
 
         static double[] D(double x, double y) { return new double[] { x, y }; }
         static double[][] Hcn(double x0, double y0, double x1, double y1) { return new double[][] { D(x0, y0), D(x1, y0), D(x1, y1), D(x0, y1) }; }
@@ -147,6 +147,54 @@ namespace TKPCCC.TinhToan
             k.Dung("MP-P góc phòng: kéo vào trong", g.Phong == 0 && m.Phong[0].Trong(g.Xt, g.Yt) && m.Phong[0].ToiRanh(g.Xt, g.Yt) > 0);
         }
 
+        /// Điểm chèn lọt vào ruột cột, ruột tường, ô cửa đóng: điểm tính phải ra khỏi khối, về phía trong phòng, cách mặt khối 5 cm.
+        static void TrongKhoi(ThuKiem k)
+        {
+            Func<MatBangMp, double, double, TbMp> t = delegate(MatBangMp m, double x, double y) { TbMp b = new TbMp { X = x, Y = y }; m.GanPhong(b); return b; };
+            Func<MatBangMp, TbMp, double> thay = delegate(MatBangMp m, TbMp b)
+            {
+                LuoiDiem l = new LuoiDiem(m.Phong[b.Phong], 0.25, m.Vach);
+                return Enumerable.Range(0, l.Trong.Length).Count(i => l.Trong[i] && !m.Vach.BiChan(b.Xt, b.Yt, l.X(i), l.Y(i))) / (double)l.Trong.Count(x => x);
+            };
+            // Hầm 20 × 12, cột 600 ở (5; 6): đèn (5; 5,72) lọt vào cột 20 mm ⇒ ra (5; 5,65); đèn đúng tim cột ⇒ ra cách mặt cột 5 cm, tức cách tim 0,35 m
+            MatBangMp cot = new MatBangMp(); cot.Phong.Add(P("HẦM XE", Hcn(0, 0, 20, 12))); cot.Vach = new CoVach(new List<Vach> { new Vach(LoaiVach.Tuong, true, Hcn(4.7, 5.7, 5.3, 6.3)) });
+            TbMp a = t(cot, 5, 5.72), b2 = t(cot, 5, 6);
+            k.Dung("MP-K đèn lọt vào cột 20 mm: tính ở (5; 5,65), thấy trên nửa hầm", Math.Abs(a.Xt - 5) < 0.011 && Math.Abs(a.Yt - 5.65) < 0.011 && thay(cot, a) > 0.5, a.Xt + "; " + a.Yt + "; " + thay(cot, a));
+            k.Dung("MP-K đèn ở tim cột: ra khỏi cột", !cot.Vach.TrongTuong(b2.Xt, b2.Yt) && Math.Abs(Math.Max(Math.Abs(b2.Xt - 5), Math.Abs(b2.Yt - 6)) - 0.35) < 0.011, b2.Xt + "; " + b2.Yt);
+            // Phòng lòng 10 × 8, tường 200, vùng vẽ theo tim tường; ô cửa đóng y = 6..7 ở tường trái
+            MatBangMp tim = new MatBangMp(); tim.Phong.Add(P("PHÒNG HỌP", Hcn(-0.1, -0.1, 10.1, 8.1))); Vach w = new Vach(LoaiVach.Tuong, true, Hcn(-0.2, -0.2, 10.2, 8.2)); w.Vong.Add(Hcn(0, 0, 10, 8).ToList());
+            tim.Vach = new CoVach(new List<Vach> { w });
+            TbMp c = t(tim, -0.1, 4);
+            k.Dung("MP-K vùng theo tim tường, đèn ở tim tường: tính ở (0,05; 4), thấy cả phòng", Math.Abs(c.Xt - 0.05) < 0.011 && Math.Abs(c.Yt - 4) < 0.011 && thay(tim, c) == 1, c.Xt + "; " + c.Yt + "; " + thay(tim, c));
+            tim.Vach = new CoVach(new List<Vach> { new Vach(LoaiVach.Tuong, true, Hcn(-0.2, -0.2, 0, 6)), new Vach(LoaiVach.Cua, true, Hcn(-0.2, 6, 0, 7)), new Vach(LoaiVach.Tuong, true, Hcn(-0.2, 7, 0, 8.2)) });
+            c = t(tim, -0.1, 6.5);
+            k.Dung("MP-K đèn exit vẽ giữa ô cửa đóng: tính ở mặt trong của cửa", Math.Abs(c.Xt - 0.05) < 0.011 && thay(tim, c) == 1, c.Xt + "; " + c.Yt);
+            // Hai phòng vẽ chung một đường tim tường x = 6,1: đèn đúng đường đó thì không chắc phòng nào, lệch 50 mm thì chắc
+            MatBangMp hai = new MatBangMp(); hai.Phong.Add(P("A", Hcn(0, 0, 6.1, 4))); hai.Phong.Add(P("B", Hcn(6.1, 0, 12, 4))); hai.Vach = new CoVach(new List<Vach> { new Vach(LoaiVach.Tuong, true, Hcn(6, 0, 6.2, 4)) });
+            k.Dung("MP-K đèn ở tim tường chung của hai vùng: báo không chắc phòng nào", t(hai, 6.1, 2).Ngo && !t(hai, 6.05, 2).Ngo && !t(hai, 5.5, 2).Ngo && t(hai, 6.05, 2).Xt < 6);
+            // Phòng nằm trọn trong khối đặc: không dời được, TrongTuong còn đúng để người gọi báo
+            MatBangMp dac = new MatBangMp(); dac.Phong.Add(P("HỘP", Hcn(0, 0, 1, 1))); dac.Vach = new CoVach(new List<Vach> { new Vach(LoaiVach.Tuong, true, Hcn(-1, -1, 2, 2)) });
+            TbMp d = t(dac, 0.5, 0.5);
+            k.Dung("MP-K không có chỗ dời: để nguyên", d.Xt == 0.5 && d.Yt == 0.5 && dac.Vach.TrongTuong(d.Xt, d.Yt));
+        }
+
+        /// Hành lang chữ H rộng 1,4 m, nhà 120 × 80 m: hộp bao 9600 m² nhưng phòng chỉ 2·1,4·80 + 117,2·1,4 = 388,08 m² ⇒ 6209 ô 0,25 m, không được nới bước.
+        /// Nhánh giữa có trị 0, viền 0,5 m: dải còn lại 0,4 m rộng hơn bước nên mọi vị trí nhánh đều phải thấy số 0.
+        static void LuoiManh(ThuKiem k)
+        {
+            int sot = 0; double buoc = 0;
+            for (int i = 0; i < 25; i++)
+            {
+                double y = 30 + i * 0.04;
+                PhongMp p = P("HÀNH LANG", D(0, 0), D(1.4, 0), D(1.4, y), D(118.6, y), D(118.6, 0), D(120, 0), D(120, 80), D(118.6, 80), D(118.6, y + 1.4), D(1.4, y + 1.4), D(1.4, 80), D(0, 80));
+                LuoiDiem l = new LuoiDiem(p, 0.25); buoc = l.Buoc;
+                if (i == 0) k.So("MP-H diện tích chữ H", p.A(), 388.08, 1e-9);
+                if (new ThongKe(l, l.Tinh((x, yy) => x > 5 && x < 115 ? 0 : 10), 0.5).Min != 0) sot++;
+            }
+            k.Dung("MP-H hành lang chữ H: giữ bước 0,25, không sót nhánh giữa", buoc == 0.25 && sot == 0, "bước " + buoc + ", sót " + sot + "/25");
+            k.Dung("MP-H hành lang vòng 1000 × 1000 m: hộp bao không quá 400.000 ô", new LuoiDiem(P("VÒNG", D(0, 0), D(1000, 0), D(1000, 2), D(2, 2), D(2, 1000), D(0, 1000)), 0.25).Trong.Length <= 402000);
+        }
+
         static void Thang(ThuKiem k)
         {
             ThangMau t = new ThangMau(new double[] { 5, 0.5, 1 }, 1, "lux");
@@ -167,6 +215,21 @@ namespace TKPCCC.TinhToan
             byte[] png = AnhMoPhong.Png(b);
             string dir = Environment.GetEnvironmentVariable("THU_ANH");
             if (!string.IsNullOrEmpty(dir)) File.WriteAllBytes(Path.Combine(dir, "mp_chu_l.png"), png);
+            // Cùng hình, tên dài quá phòng ⇒ ghi P1 và thêm dòng kê dưới ảnh: ảnh cao hơn, rộng như cũ
+            q.Nhan = string.Join("_", Enumerable.Repeat("TENDAIKHONGLOTPHONG", 6)); byte[] pDai = AnhMoPhong.Png(b); q.Nhan = null;
+            using (MemoryStream m1 = new MemoryStream(png)) using (Bitmap a1 = new Bitmap(m1)) using (MemoryStream m2 = new MemoryStream(pDai)) using (Bitmap a2 = new Bitmap(m2))
+                k.Dung("MP-A tên không lọt phòng: ghi số, kê tên dưới ảnh", a2.Width == a1.Width && a2.Height > a1.Height, a1.Height + " -> " + a2.Height);
+            // Nhà rộng 110 m, năm kho 2,3 × 2,3 m mỗi kho một đèn giữa phòng: không chỗ nào đặt được số mà không đè đèn ⇒ số ra ngoài phòng, tên đủ năm kho trong dòng kê
+            BanDoMp n = new BanDoMp { Ten = "PHÒNG NHỎ", Mb = new MatBangMp(), Thang = b.Thang };
+            for (int i = 0; i < 6; i++)
+            {
+                PhongMp p = P(i == 0 ? "PHÒNG LỚN" : "KHO " + i, i == 0 ? Hcn(0, 3, 110, 60) : Hcn(i * 3 - 3, 0, i * 3 - 0.7, 2.3)); n.Mb.Phong.Add(p);
+                LuoiDiem l = new LuoiDiem(p, 0.25); n.Kq.Add(new KqPhongMp { Luoi = l, Gia = l.Tinh((x, y) => i) }); if (i > 0) n.Tb.Add(new TbMp { Ma = "DEN", X = i * 3 - 1.85, Y = 1.15 });
+            }
+            byte[] nho = AnhMoPhong.Png(n); if (!string.IsNullOrEmpty(dir)) File.WriteAllBytes(Path.Combine(dir, "mp_phong_nho.png"), nho);
+            for (int i = 1; i < 6; i++) n.Kq[i].Nhan = "";               // không ghi tên năm kho: ảnh không có dòng kê
+            using (MemoryStream m1 = new MemoryStream(nho)) using (Bitmap a1 = new Bitmap(m1)) using (MemoryStream m2 = new MemoryStream(AnhMoPhong.Png(n))) using (Bitmap a2 = new Bitmap(m2))
+                k.Dung("MP-A phòng nhỏ có đèn giữa phòng: vẫn có số và dòng kê", a1.Height > a2.Height + 20, a2.Height + " -> " + a1.Height);
             using (MemoryStream ms = new MemoryStream(png)) using (Bitmap a = new Bitmap(ms))
             {
                 HashSet<int> mau = new HashSet<int>();

@@ -213,11 +213,11 @@ namespace TKPCCC.TinhToan.MoPhong
 
         static bool Chua(Vach v, double x, double y) { bool k = false; foreach (List<double[]> d in v.Vong) if (PhongMp.TrongDaGiac(d, x, y)) k = !k; return k; }
 
-        /// Điểm nằm trong ruột tường, cột.
-        public bool TrongTuong(double x, double y)
+        /// Điểm nằm trong ruột tường, cột; loai: tính cả ô cửa, ô kính.
+        public bool TrongTuong(double x, double y, LoaiVach loai = LoaiVach.Tuong)
         {
             for (int k = 0; k < Ds.Count; k++)
-                if (Ds[k].Kin && Ds[k].Loai == LoaiVach.Tuong && x >= hop[k][0] && x <= hop[k][2] && y >= hop[k][1] && y <= hop[k][3] && Chua(Ds[k], x, y)) return true;
+                if (Ds[k].Kin && (Ds[k].Loai & loai) != 0 && x >= hop[k][0] && x <= hop[k][2] && y >= hop[k][1] && y <= hop[k][3] && Chua(Ds[k], x, y)) return true;
             return false;
         }
 
@@ -261,7 +261,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public List<string> LuuY = new List<string>();
         public int PhongTai(double x, double y) { return Phong.FindIndex(p => p.Trong(x, y)); }
 
-        /// Gán Phong, Ngo, Xt, Yt. Thiết bị ngoài mọi phòng quá xa (m) thì để Phong = -1.
+        /// Gán Phong, Ngo, Xt, Yt. Thiết bị ngoài mọi phòng quá xa (m) thì để Phong = -1. Điểm tính không ra khỏi được ruột tường, cột thì để nguyên: Vach.TrongTuong(Xt, Yt, TatCa) còn đúng, phải báo.
         public void GanPhong(TbMp t, double cach = 0.05, double xa = 0.5)
         {
             t.Xt = t.X; t.Yt = t.Y; t.Ngo = false; t.Phong = PhongTai(t.X, t.Y);
@@ -276,7 +276,17 @@ namespace TKPCCC.TinhToan.MoPhong
                 if (t.Phong < 0) return;
                 t.Ngo = d2 - d1 <= 0.05;
             }
+            else t.Ngo = Vach.TrongTuong(t.X, t.Y, LoaiVach.TatCa) && Phong.Where((q, i) => i != t.Phong).Any(q => q.ToiRanh(t.X, t.Y) <= 0.025); // vùng vẽ theo tim tường, thiết bị ngay đường tim
             double[] p = Phong[t.Phong].KeoVao(t.X, t.Y, cach); t.Xt = p[0]; t.Yt = p[1];
+            if (!Vach.TrongTuong(t.Xt, t.Yt, LoaiVach.TatCa)) return;
+            // Ký hiệu lấn vào cột, vùng vẽ theo tim tường: ra chỗ trống gần nhất của phòng, cách mặt khối cach. 1 m: hơn nửa cạnh cột lớn nhất bộ nhận vùng nhận
+            for (int r = 1; r <= 100; r++)
+                for (int k = 0; k < 48; k++)
+                {
+                    double x = p[0] + r * 0.01 * Math.Cos(k * Math.PI / 24), y = p[1] + r * 0.01 * Math.Sin(k * Math.PI / 24);
+                    if (!Phong[t.Phong].Trong(x, y) || Vach.Gan(x, y, cach - 1e-6) || Vach.TrongTuong(x, y, LoaiVach.TatCa)) continue;
+                    t.Xt = x; t.Yt = y; return;
+                }
         }
 
         /// Hàm "thiết bị i thấy điểm (x, y)" cho lõi tính: tia từ (Xt, Yt) không bị vách loại chan nào cắt.
@@ -298,18 +308,18 @@ namespace TKPCCC.TinhToan.MoPhong
     /// Lưới ô vuông của một phòng; điểm tính ở tâm ô, lưới cân giữa hộp bao phòng.
     public class LuoiDiem
     {
-        const int DIEM_MAX = 40000;
+        const int DIEM_MAX = 40000, O_MAX = 400000;                     // điểm trong phòng; ô của hộp bao (chỉ để khỏi tốn RAM: hành lang chữ H, hành lang vòng phần lớn là ô trống)
         public PhongMp P; public double X0, Y0, Buoc; public int Nx, Ny;
         public bool[] Trong;                                            // ô j·Nx + i có tâm nằm trong phòng, ngoài ruột tường, cột
         public double[] Cach;                                           // m từ tâm ô tới ranh phòng (kể cả ranh lỗ)
 
-        /// Phòng quá lớn thì tự nới bước cho không quá 40.000 ô: đọc lại Buoc.
+        /// Phòng quá lớn thì tự nới bước cho không quá khoảng 40.000 điểm trong phòng, 400.000 ô hộp bao: đọc lại Buoc.
         public LuoiDiem(PhongMp p, double buoc, CoVach vach = null)
         {
             if (!(buoc > 0) || p.Bien.Count < 3) throw new ArgumentException("lưới điểm: bước phải lớn hơn 0, phòng phải có từ 3 đỉnh");
             P = p;
             double x0 = p.Bien.Min(q => q[0]), x1 = p.Bien.Max(q => q[0]), y0 = p.Bien.Min(q => q[1]), y1 = p.Bien.Max(q => q[1]);
-            Buoc = Math.Max(buoc, Math.Sqrt((x1 - x0) * (y1 - y0) / DIEM_MAX));
+            Buoc = Math.Max(buoc, Math.Sqrt(Math.Max(p.A() / DIEM_MAX, (x1 - x0) * (y1 - y0) / O_MAX)));
             Nx = Math.Max(1, (int)Math.Ceiling((x1 - x0) / Buoc - 1e-6)); Ny = Math.Max(1, (int)Math.Ceiling((y1 - y0) / Buoc - 1e-6));
             X0 = (x0 + x1 - Nx * Buoc) / 2; Y0 = (y0 + y1 - Ny * Buoc) / 2;
             Trong = new bool[Nx * Ny]; Cach = new double[Nx * Ny];
@@ -387,8 +397,8 @@ namespace TKPCCC.TinhToan.MoPhong
             for (int k = 0; k < bac.Length; k++)
             {
                 int i = k % Nx, j = k / Nx;
-                deu[k] = bac[k] >= 0 && i > 0 && j > 0 && i < Nx - 1 && j < Ny - 1;
-                for (int dj = -1; dj <= 1 && deu[k]; dj++) for (int di = -1; di <= 1; di++) if (bac[k + dj * Nx + di] != bac[k]) deu[k] = false;
+                deu[k] = true;                                          // cả vùng quanh ô ngoài phòng (-1) cũng là đều: khỏi dò từng mảnh ô trống
+                for (int dj = -1; dj <= 1 && deu[k]; dj++) for (int di = -1; di <= 1; di++) if ((i + di < 0 || j + dj < 0 || i + di >= Nx || j + dj >= Ny ? -1 : bac[k + dj * Nx + di]) != bac[k]) deu[k] = false;
             }
             List<OMau> kq = new List<OMau>(); double b = Buoc / chia; int n = Nx * chia;
             Dictionary<long, OMau> tren = new Dictionary<long, OMau>();
@@ -436,6 +446,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public int SoDiem; public double Min = double.NaN, Tb = double.NaN, Max = double.NaN, XMin, YMin, XMax, YMax;
 
         /// Chỉ các điểm cách ranh phòng từ vien trở lên, và loc(x, y) đúng (nếu có). SoDiem = 0 (phòng hẹp hơn hai lần vien) ⇒ các số NaN: người gọi phải báo, không được coi là đạt.
+        /// Dải còn lại sau khi bỏ viền mà hẹp hơn l.Buoc (hành lang rộng dưới 2·vien + Buoc) thì có thể không có tâm ô nào rơi vào: sót cả nhánh mà SoDiem vẫn lớn hơn 0. Người gọi phải thu bước hoặc tự thêm điểm trên trục.
         public ThongKe(LuoiDiem l, double[] gia, double vien = 0, Func<double, double, bool> loc = null)
         {
             double tong = 0;
