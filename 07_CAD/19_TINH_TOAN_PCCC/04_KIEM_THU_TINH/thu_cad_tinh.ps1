@@ -855,6 +855,7 @@ if ($ta.Count -eq 6 -and $t3.Count -eq 1 -and $ti.Count -eq 1 -and $ve.Count -eq
   $so = DongThu $d39 'MPSO'
   Kiem ($so.Count -eq 1 -and [int](Truong $so[0] 'so') -ge 1 -and [double](Truong $so[0] 'gan') -ge 500) "MP so tren duong muc sat nhau cach nhau tu hai lan cao chu" ($so -join '')
   Kiem ($so.Count -eq 1 -and (Truong $so[0] 'mau') -eq '7;') "MP chu giai mau 7, khong theo mau hien hanh" ($so -join '')
+  Kiem ($so.Count -eq 1 -and (Truong $so[0] 'bang') -eq '256') "MP bang ket qua theo mau layer, khong theo mau hien hanh" ($so -join '')
   $x1 = [double]((Truong $ve[0] 'cg') -split ',')[0]; $x2 = [double]((Truong $ve[1] 'cg') -split ',')[0]
   Kiem ((Truong $ve[1] 'n') -eq (Truong $ve[0] 'n') -and (Truong $ve[1] 'solid') -eq (Truong $ve[0] 'solid') -and ($x2 - $x1) -eq 7000) "MP ve lai: thay ban cu, chu giai o cho nguoi dung da doi" "$($ve[0]) / $($ve[1])"
   $ly = DongThu $d39 'MPLUUY'

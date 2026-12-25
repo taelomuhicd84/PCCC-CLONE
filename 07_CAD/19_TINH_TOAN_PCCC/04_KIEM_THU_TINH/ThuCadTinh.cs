@@ -604,16 +604,16 @@ namespace TKPCCC.ThuTinh
             using (Transaction tr = doc.Database.TransactionManager.StartTransaction()) // mức sát nhau: hai số không đè nhau; màu hiện hành là đỏ mà chú giải vẫn màu 7
             {
                 Autodesk.AutoCAD.Colors.Color cu = doc.Database.Cecolor; doc.Database.Cecolor = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 1);
-                BanDoMp day = BanDoThu(mb, den, 0.25); day.Thang = new ThangMau(new double[] { 1, 1.05, 1.1, 1.15 }, 1, "lux"); GoiLenh("TT_MpVe", doc.Database, tr, day, "DAY", 0.25, null);
-                List<Point3d> so = new List<Point3d>(); string mau = "";
+                BanDoMp day = BanDoThu(mb, den, 0.25); day.Thang = new ThangMau(new double[] { 1, 1.05, 1.1, 1.15 }, 1, "lux"); GoiLenh("TT_MpVe", doc.Database, tr, day, "DAY", 0.25, null); BangKq bk = new BangKq { Ten = "MÀU BẢNG", Cot = new[] { "A", "B" } }; bk.Them(MucDat.Dat, "1", "2"); GoiLenh("TT_VeCacBang", doc.Database, tr, new List<BangKq> { bk }, new Point3d(0, 0, 0), 250.0, "PCCC_TT_BANG", new Dictionary<string, string> { { "mophong", "DAY" } });
+                List<Point3d> so = new List<Point3d>(); string mau = ""; int mauBang = -1;
                 foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForRead))
                 {
-                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); string v; if (!DauHk(e).TryGetValue("mophong", out v) || v != "DAY") continue;
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); string v; if (!DauHk(e).TryGetValue("mophong", out v) || v != "DAY") continue; if (e is Table) mauBang = e.ColorIndex;
                     if (e is DBText && ((DBText)e).TextString.StartsWith("1")) so.Add(((DBText)e).AlignmentPoint);
                     if (DauHk(e).ContainsKey("mophongcg")) foreach (ObjectId c in (BlockTableRecord)tr.GetObject(((BlockReference)e).BlockTableRecord, OpenMode.ForRead)) { DBText t = tr.GetObject(c, OpenMode.ForRead) as DBText; if (t != null && !mau.Contains(t.ColorIndex + ";")) mau += t.ColorIndex + ";"; }
                 }
                 double gan = 1e9; for (int i = 0; i < so.Count; i++) for (int j = i + 1; j < so.Count; j++) gan = Math.Min(gan, so[i].DistanceTo(so[j]));
-                ed.WriteMessage("\n[THU] MPSO so=" + so.Count + " gan=" + SoVn.Inv(gan, 0) + " mau=" + mau);
+                ed.WriteMessage("\n[THU] MPSO so=" + so.Count + " gan=" + SoVn.Inv(gan, 0) + " mau=" + mau + " bang=" + mauBang);
                 doc.Database.Cecolor = cu; tr.Abort();
             }
             DemMp(doc.Database, 7000);
