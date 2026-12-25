@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,mp', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,mp,at', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -792,6 +792,39 @@ if ($ta.Count -eq 6 -and $t3.Count -eq 1 -and $ti.Count -eq 1 -and $ve.Count -eq
   $f = $an[0].Substring($an[0].IndexOf('MPPNG ') + 6).Trim()
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "MP anh PNG" $f
 } else { Kiem $false "MP" "MPTANG $($ta.Count), MPTIA $($ti.Count), MPVE $($ve.Count), MPPNG $($an.Count) (mong 6, 1, 2, 1)" }
+}
+# ===== at: phep tinh 18, quet - de xuat - ve - ve lai - quet lai (ThuCadTinh.cs CaAt): phong hop A 10 x 6 m co chuong, kho B 8 x 6 m co loa am tran, cua dong giua hai phong =====
+if (Can 'at') {
+$d40 = Chay 'at' @('OSMODE', '0', 'THU_TT_DUNG', 'AT', 'PCCC_TT_AMTHANH', '-2000,-5000', '20000,8000', 'THU_TT_DUNG', 'KIEMAT', 'THU_TT_DUNG', 'KIEMATCUA', 'THU_TT_DUNG', 'KIEMATDX',
+  'PCCC_TT_AMTHANH_VE', '30000,6000', '', 'THU_TT_DUNG', 'KIEMAT', 'PCCC_TT_AMTHANH_VE', '30000,6000', '', 'THU_TT_DUNG', 'KIEMAT',
+  'PCCC_TT_AMTHANH', '', 'THU_TT_DUNG', 'KIEMAT', 'PCCC_TT_AMTHANH_VE', '30000,6000', '', 'THU_TT_DUNG', 'KIEMAT')
+$q = Dong $d40 'AMTHANH'; $k = Dong $d40 'AMTHANH_KQ'; $h = Dong $d40 'HTML'; $ph = DongThu $d40 'ATPHONG'; $ng = DongThu $d40 'ATNGUON'; $dx = DongThu $d40 'ATDX'; $cu = DongThu $d40 'ATCUA'; $ve = DongThu $d40 'ATVE'; $lv = Dong $d40 'AMTHANH_VE'
+if ($q.Count -eq 2 -and $k.Count -eq 2 -and $h.Count -eq 2 -and $dx.Count -eq 2 -and $cu.Count -eq 1 -and $ve.Count -eq 5 -and $lv.Count -eq 3) {
+  Kiem ($q[0] -match 'mat_bang=1 phong=2 thiet_bi=2$') "AT quet: 1 mat bang, 2 phong, 1 chuong (ban copy de bo) + 1 loa, den bao chay khong tinh la nguon am" $q[0]
+  # luoi 0,25 m: A 40 x 24 = 960 tru 4 diem trong ky hieu to dac 0,5 x 0,5 (khong duoc chan am), B 32 x 24 = 768. Ten KHO B nam trong block kien truc, ZONE 1 khong phai ten phong
+  Kiem ($ph[0] -match 'den=1 .*A$' -or $ph[1] -match 'den=1 .*A$') "AT phong A co den bao chay" ($ph[0..1] -join ' | ')
+  Kiem (@($ph[0..1] | Where-Object { $_ -match 'diem=956 .* loai=DONG ' }).Count -eq 1 -and @($ph[0..1] | Where-Object { $_ -match 'diem=768 .* loai=KHO ' }).Count -eq 1) "AT diem do: A 956, B 768, ten KHO B doc trong block" ($ph[0..1] -join ' | ')
+  Kiem (@($ng[0..1] | Where-Object { $_ -match 'ma=BC_CHUONG x=0\.05 y=3\.00 khoa=1 ' }).Count -eq 1) "AT chuong tren mat tuong keo vao phong 0,05 m, co handle" ($ng[0..1] -join ' | ')
+  # Chuong 90 dB o 1 m, cao 2,5; do cao 1,5. Diem xa nhat (9,875; 0,125): r2 = 9,825^2 + 2,875^2 + 1 = 105,796 => 90 - 10 lg 105,796 = 69,755 => 69,7. Lon nhat ngay duoi chuong r = 1 => 90
+  $a = Kq $k[0]; $pa = @($a.phong | Where-Object { $_.he -eq 'Coi' -and $_.so_tb -eq 1 }); $pb = @($a.phong | Where-Object { $_.he -eq 'Coi' -and $_.so_tb -eq 0 })
+  Kiem ($pa.Count -eq 1 -and (Gan $pa[0].min 69.7 1e-6) -and (Gan $pa[0].max 90 1e-6) -and $pa[0].muc -eq 'Dat') "AT phong A: nho nhat 69,7, lon nhat 90 dBA, dat" $k[0]
+  Kiem ($pb.Count -eq 1 -and $null -eq $pb[0].min -and $pb[0].muc -eq 'KhongDat') "AT kho B: cua dong, tuong chan het chuong, khong dat" $k[0]
+  # Loa 90 dB 1 W 1 m, tran 3 m. Goc kho (10,325; 0,125) toi loa (14,2; 3): r2 = 3,875^2 + 2,875^2 + 1,5^2 = 25,531 => 90 - 14,071 = 75,929 => 75,9
+  $lb = @($a.phong | Where-Object { $_.he -eq 'Loa' -and $_.so_tb -eq 1 })
+  Kiem ($lb.Count -eq 1 -and (Gan $lb[0].min 75.9 1e-6)) "AT loa trong kho B: nho nhat 75,9 dBA" $k[0]
+  # Cua 20 dB: chuong (0,05; 3) toi (14; 3) r2 = 13,95^2 + 1 = 195,6 => 90 - 22,914 - 20 = 47,09; toi (14; 5,5) tia cat tuong o y = 4,78 => khong nghe
+  Kiem ($cu[0] -match 'thang=47\.09 lech=-vc$') "AT go suy giam cua 20 dB: qua cua 47,09 dBA, qua tuong khong nghe" $cu[0]
+  Kiem ($dx[0] -match 'he=Coi them=1 .*khong=0 loi=0' -and $dx[1] -match 'he=Loa them=1 .*khong=0 loi=0') "AT de xuat: them 1 chuong cho kho, 1 loa cho phong hop" ($dx -join ' | ')
+  Kiem ($ve[1] -match 'chuong=3 loa=2 dau=2 nen_COI=1 nen_LOA=1 bang=4 ' -and $ve[1] -match '18-COI-T1@PCCC_TT_AT_COIFalse' -and $ve[1] -match '18-LOA-T1@PCCC_TT_AT_LOATrue') "AT ve: 2 thiet bi de xuat, 2 ban do, 4 bang, layer ban do loa dong bang" $ve[1]
+  Kiem ($ve[2] -eq $ve[1] -and $lv[1] -match 'xoa_de_xuat=2 ') "AT ve lai: thay, khong nhan doi" "$($ve[2]) / $($lv[1])"
+  $b = Kq $k[1]
+  Kiem ($q[1] -match 'phong=2 thiet_bi=4$' -and @($b.phong | Where-Object { $_.muc -ne 'Dat' }).Count -eq 0) "AT quet lai (Enter = cua so cu): block de xuat thanh thiet bi that, moi phong dat" "$($q[1]) $($k[1])"
+  Kiem ($ve[4] -match 'chuong=3 loa=2 dau=2 nen_COI=1 nen_LOA=1 bang=4 ' -and $lv[2] -match 'de_xuat=0 xoa_de_xuat=0 ') "AT ve sau khi quet lai: khong xoa thiet bi da nhan" "$($ve[4]) / $($lv[2])"
+  $o = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\at.out.txt")) -replace "`0", ''
+  Kiem ([regex]::Matches($o, 'nghi l.*A\$C1 \(1\); A\$C2 \(1\)\. .*PCCC_GAN').Count -eq 2) "AT nhac block nghi la chuong, loa: theo layer va theo chu 6W; ban do vua ve khong bi nghi" 'khong du hai dong nhac'
+  $f = $h[0].Substring($h[0].IndexOf('HTML ') + 5).Trim()
+  Kiem ((Test-Path $f) -and (Get-Content -Raw -Encoding UTF8 $f) -match 'data:image/png;base64,') "AT HTML co anh ban do" $f
+} else { Kiem $false "AT" "AMTHANH $($q.Count), KQ $($k.Count), HTML $($h.Count), ATDX $($dx.Count), ATCUA $($cu.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 2, 2, 2, 2, 1, 5, 3)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
