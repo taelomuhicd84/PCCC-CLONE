@@ -281,3 +281,7 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 
 ## 2026-12-25: Hướng dẫn nghiệp vụ C07, tra theo trường hợp
 - Người dùng gửi 5 tài liệu nội bộ, dặn: hỏi, khảo sát hay thẩm định mà trúng trường hợp nào thì trích dẫn và gửi kèm file gốc. Bản gốc + bản chép để trong `01_TRI_THUC/<hạng mục>/goc/`, git bỏ qua vì repo công khai; bảng tra ở hạng mục 02.
+
+## 2026-12-25 (tối): Soi lại hồ sơ thử theo danh mục mới, giao lại 2 file
+- 10 agent soi theo phòng và theo hệ thống ra 31 mục, 2 agent soát ngược giữ 7, sửa 16, bỏ 8, thêm 1; phiên chính mở lại bản vẽ, bỏ thêm 1 và viết lại 1 mục agent hiểu sai
+  (báo "sai chiều van", thật ra là ghi nhầm chú thích hai họng nước). Kết quả 40 kiến nghị, 6 khuyến cáo. Bài học đưa vào mục "Soát ngoài bảng" của SKILL `tkpccc-tham-dinh`.

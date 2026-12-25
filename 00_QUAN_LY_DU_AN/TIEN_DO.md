@@ -9,13 +9,13 @@ File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phi�
 ## XONG 25/12: FORM VÀ LUẬT VIẾT KẾT QUẢ THẨM ĐỊNH (thay mẫu thẻ 17/12)
 - Người dùng chốt: giao đúng 2 file (PDF tóm tắt + chỉ trang có lỗi, Word kiến nghị + hướng dẫn sửa); nhận đúng loại hồ sơ trước tiên; hồ sơ chỉ có hệ thống thì lỗi kiến trúc chỉ ghi một dòng ở cuối Word.
 - Đã có: `loai_ho_so.py`, `kiem` + `luat` cho kiến nghị, `ve --loi`, `xuat_word.mjs`, tri thức trích nguyên văn, SKILL của 4 skill, 2 agent.
-- Hồ sơ thử (nhà trưng bày, 39 trang): 31 kiến nghị, 4 khuyến cáo, 4 trình bày, 8 ngoài phạm vi; đã dò hướng dẫn C07, đã giao.
+- Hồ sơ thử (nhà trưng bày, 39 trang): bản tối 25/12 có 40 kiến nghị, 6 khuyến cáo, 5 trình bày, 8 ngoài phạm vi (bản chiều 31, 4, 4, 8); đã dò hướng dẫn C07, đã giao lại 2 file.
 - Bài kiểm mù (karaoke, 40 trang; so với 20 yêu cầu trong công văn thật, người chấm độc lập): bản cuối 9 trúng, 4 một phần, 7 sót; trước soát ngược 5 trúng, 5 một phần, 10 sót.
   Công văn không nêu 22 kiến nghị của máy: 11 vững, 7 nhỏ (nên dồn vào góp ý trình bày), 3 tùy cách hiểu, 1 sai. Bài học đã vào SKILL `tkpccc-tham-dinh` và mục 4 `cong-van-pc07-huong-dan.md`; CHƯA thử lại trên hồ sơ mù khác.
 - Cả bộ 25/12 ở `37dc652`: `npm test` 68 đạt; pytest 96 đạt, 1 đỏ vì 3 đường dẫn mẫu có sẵn (SKILL `tkpccc-hsnt` dòng 17, 18; `tkpccc-pdf-scan-cad` dòng 26);
   `chay_thu` 841 đạt, 3 đỏ không thuộc việc này (khung 6, khung 7 đã ghi từ trước; một ca trang hút khói, ghi ở sổ `07_CAD/19_TINH_TOAN_PCCC`).
-- **VIỆC KẾ (chưa làm):** soi lại hồ sơ nhà trưng bày theo danh mục mục 4 mới (các dòng thêm 25/12), thêm kiến nghị còn thiếu, xuất và gửi lại 2 file.
-  Danh sách 10 điểm cần soi: file VIEC_KE_SOI_LAI trong thư mục kết quả của hồ sơ đó (chỉ ở máy).
+- Soi lại hồ sơ này theo danh mục mục 4 mới (10 agent soi, 2 agent soát ngược, phiên chính mở lại bản vẽ từng mục): thêm 9 kiến nghị, 2 khuyến cáo, 1 góp ý trình bày; viết rộng 10 mục cũ; bỏ 9 mục sai hoặc trùng.
+  Lời văn do phiên chính viết lại sau soát ngược chưa có người thứ hai đọc. **VIỆC KẾ:** thử quy trình trên một hồ sơ mù khác có công văn thật.
 - Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
 
 ## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng
