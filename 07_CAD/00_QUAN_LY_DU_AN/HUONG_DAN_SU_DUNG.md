@@ -224,12 +224,12 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TT_HK_DEXUAT` | Vẽ tuyến ống hút khói máy đề xuất, chỉ để tham khảo | Quét mặt bằng và xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay. Nét bạn vẽ không bị xoá |
 | `PCCC_TT_HK_TUYEN` | Quét lại tuyến sau khi kéo sửa, hoặc nhận tuyến tự vẽ | Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín, block). Sửa cỡ ống: sửa chữ ở nhãn, vd `600x300` |
 | `PCCC_TT_HK_VE` | Vẽ nhãn cỡ ống, số nút, hai bảng CỘT ÁP QUẠT, ĐOẠN ỐNG THAM KHẢO. Thuyết minh và Excel ghi bằng nút trong cửa sổ | Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ |
-| `PCCC_TT_TANGAP` | Quét mặt bằng các tầng để tính tăng áp buồng thang, giếng thang máy, khoang đệm và bù khí (QCVN 06 phụ lục D) | Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước). Thiếu hệ thì bấm vào phòng rồi chọn `Thang` / `Gieng` / `Dem`; bấm vào hệ đã nhận để bỏ; Enter là xong. Loại cửa, chiều mở sửa được trong cửa sổ |
+| `PCCC_TT_TANGAP` | Quét mặt bằng các tầng để tính tăng áp buồng thang, giếng thang máy, khoang đệm và bù khí (QCVN 06 phụ lục D) | Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước). Thiếu hệ thì bấm vào phòng rồi chọn `Thang` / `Gieng` / `Dem`; bấm vào hệ đã nhận để bỏ; Enter là xong. Loại cửa, chiều mở sửa được trong cửa sổ. Cửa sổ có hai mặt bằng của cùng một tầng thì lệnh dừng, nêu tên hai cái: chọn lại cho mỗi tầng một mặt bằng |
 | `PCCC_TT_TANGAP_VE` | Vẽ sơ đồ nguyên lý và các bảng kết quả tăng áp | Bấm góc trên trái, Enter nhận cỡ chữ mặc định; vẽ lại thì thay bản cũ |
 | `PCCC_TT_DOROI` | Tính độ rọi đèn sự cố, kiểm biển exit, đề xuất chỗ thêm đèn (TCVN 13456:2022) | Gán mã đèn sự cố, biển exit bằng `PCCC_GAN` trước (không gán sơ đồ thoát nạn, mũi hướng). Bấm hai góc cửa sổ; cửa sổ tự mở, chọn mẫu đèn hoặc nhập quang thông, góc chiếu |
-| `PCCC_TT_DOROI_VE` | Vẽ bản đồ độ rọi, đèn đề xuất, bảng kết quả | Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng); vẽ lại thì thay bản cũ |
+| `PCCC_TT_DOROI_VE` | Vẽ bản đồ độ rọi, đèn đề xuất, bảng kết quả | Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng, từ lần sau là chỗ cũ); vẽ lại thì thay bản cũ. Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì quét lại trước khi vẽ |
 | `PCCC_TT_AMTHANH` | Tính mức âm của chuông, còi, loa trong từng phòng, đề xuất chỗ thêm thiết bị | Xem dòng nhắc block chưa có mã, gán bằng `PCCC_GAN` rồi quét lại. Bấm hai góc cửa sổ (Enter = cửa sổ lần trước) |
-| `PCCC_TT_AMTHANH_VE` | Vẽ bản đồ mức âm, thiết bị đề xuất, bảng kết quả | Bấm điểm đặt bảng ở chỗ trống, chú giải nằm dưới bảng; vẽ lại thì thay bản cũ |
+| `PCCC_TT_AMTHANH_VE` | Vẽ bản đồ mức âm, thiết bị đề xuất, bảng kết quả | Bấm điểm đặt bảng ở chỗ trống, chú giải nằm dưới bảng; vẽ lại thì thay bản cũ. Thiết bị đề xuất đã vẽ mà dời, xoá, chép thêm thì quét lại trước khi vẽ |
 
 ## 5. Mã vật tư thường dùng
 

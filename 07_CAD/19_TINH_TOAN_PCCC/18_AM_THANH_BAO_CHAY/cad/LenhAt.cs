@@ -19,18 +19,9 @@ namespace TKPCCC
         static double[] ttAtCua;                                            // cửa sổ {x0, y0, x1, y1} của lần quét đang giữ, WCS
 
         [CommandMethod("PCCC_TT_AMTHANH")]
-        public void TT_LenhAmThanh() { Chay(TT_AtBoc(TT_AmThanh)); }
+        public void TT_LenhAmThanh() { Chay(TT_Boc(TT_AmThanh, s => TT_AtTin = s)); }
 
         public static string TT_AtTin = "";                             // lý do lệnh vừa chạy bị dừng, trang in ở đầu: người bấm nút trên trang không nhìn dòng lệnh
-        static Action TT_AtBoc(Action viec)
-        {
-            return delegate
-            {
-                TT_AtTin = "";
-                try { viec(); }
-                catch (System.Exception ex) { TT_AtTin = "Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: " + ex.Message.TrimEnd('.') + "."; throw; }
-            };
-        }
 
         static void TT_AmThanh()
         {
@@ -70,7 +61,7 @@ namespace TKPCCC
         static void TT_AtInThieu(Editor ed, KqAmThanh kq) { foreach (string l in kq.Loi) ed.WriteMessage("\n[TKPCCC] Chưa tính được: " + l); }
 
         [CommandMethod("PCCC_TT_AMTHANH_VE")]
-        public void TT_LenhAmThanhVe() { Chay(TT_AtBoc(TT_AmThanhVe)); }
+        public void TT_LenhAmThanhVe() { Chay(TT_Boc(TT_AmThanhVe, s => TT_AtTin = s)); }
 
         static void TT_AmThanhVe()
         {
