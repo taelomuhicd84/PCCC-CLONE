@@ -157,11 +157,20 @@
    "goc": "CHƯA CÓ NGUỒN, phải nhập"
   },
   {
+   "ma": "MAY",
+   "ten": "Phòng máy, phòng bơm",
+   "on": 85,
+   "ngu": false,
+   "tu_khoa": "PHONG MAY(?! (VI )?TINH| CHU| LANH)|MAY PHAT|PHONG BOM|TRAM BOM|PHONG QUAT|MAY NEN|CHILLER|NOI HOI",
+   "tru": "(?<!NGOAI )NGU",
+   "goc": "Mechanical rooms"
+  },
+  {
    "ma": "BENH",
    "ten": "Buồng bệnh, nội trú",
    "on": 50,
    "ngu": true,
-   "tu_khoa": "PHONG BENH|BUONG BENH|P\\.? ?BENH(?! (LY|AN|VIEN))|GIUONG BENH|NOI TRU|LUU BENH|HOI SUC|DUONG LAO",
+   "tu_khoa": "PHONG BENH|BUONG BENH|P\\.? ?BENH(?! (LY|AN|VIEN))|GIUONG BENH|NOI TRU|LUU BENH|HOI SUC|TICH CUC|DUONG LAO",
    "goc": "Institutional"
   },
   {
@@ -169,17 +178,9 @@
    "ten": "Phòng ngủ, căn hộ, phòng lưu trú",
    "on": 35,
    "ngu": true,
-   "tu_khoa": "NGU|PN ?\\d*|\\d+ ?PN|P\\.? ?NGU|PHONG O(?![ -]?(TO|XY)\\b)|(\\d+|MOT|HAI|BA|BON|NAM|SAU|BAY|TAM|CHIN|MUOI) ?GIUONG|GIUONG (DON|DOI|TANG)|BED ?ROOM|MASTER|SUITE|TAN HON|CAN HO|KHACH SAN|NHA TRO|PHONG NGHI|P\\.? ?NGHI|NHA NGHI|NGHI TRUA|KY TUC XA|KTX|TWIN|HOMESTAY",
-   "tru": "LAP RAP|SHOWROOM|SAN XUAT|TRUNG BAY|CONTROL|O[ -]?ZON|NGOAI NGU|^(PHONG |P\\.? ?|NHA |KHU |TONG )?KHO",
+   "tu_khoa": "NGU|PN ?\\d*|\\d+ ?PN|P\\.? ?NGU|PHONG O(?![ -]?(TO|XY)\\b)|(\\d+|MOT|HAI|BA|BON|NAM|SAU|BAY|TAM|CHIN|MUOI) ?GIUONG|GIUONG (DON|DOI|TANG)|BED ?ROOM|MASTER|SUITE|TAN HON|CAN HO|KHACH SAN|NHA TRO|PHONG NGHI|P\\.? ?NGHI|NHA NGHI|NGHI TRUA|KY TUC XA|KTX|TWIN|HOMESTAY|TRUC( BAN){0,2} DEM",
+   "tru": "NGOAI NGU|^(?!.*(\\bNGU\\b|[+&/]| - ))((PHONG |P\\.? ?|NHA |KHU |TONG )?KHO|(?!.*((PHONG|NHA|P\\.?) ?NGHI|KTX|KY TUC XA)).*\\b(LAP RAP|SHOWROOM|SAN XUAT|TRUNG BAY|CONTROL|O[ -]?ZON))",
    "goc": "Residential"
-  },
-  {
-   "ma": "MAY",
-   "ten": "Phòng máy, phòng bơm",
-   "on": 85,
-   "ngu": false,
-   "tu_khoa": "PHONG MAY(?! (VI )?TINH| CHU| LANH)|MAY PHAT|PHONG BOM|TRAM BOM|PHONG QUAT|MAY NEN|CHILLER|NOI HOI",
-   "goc": "Mechanical rooms"
   },
   {
    "ma": "SX",

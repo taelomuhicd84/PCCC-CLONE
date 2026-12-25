@@ -193,7 +193,7 @@ namespace TKPCCC.TinhToan.AmThanh
             return (m.Ten.Length > 0 ? m.Ten : "Mặt bằng " + (Mb.IndexOf(m) + 1)) + " (mặt bằng " + (ChiCo(m, HeAm.Coi) ? "chỉ có còi, chuông" : ChiCo(m, HeAm.Loa) ? "chỉ có loa" : "có còi, chuông, loa") + ")";
         }
         /// Các mặt bằng không kiểm hệ he vì hệ đó vẽ ở mặt bằng khác cùng tên tầng.
-        static List<string> BoKiem(HeAm he) { return Mb.Where(m => m.Phong.Exists(p => p.DuocKiem) && !CanKiem(m, he)).Select(m => TenMb(m)).Distinct().ToList(); }
+        static List<string> BoKiem(HeAm he) { return Mb.Where(m => m.Phong.Exists(p => p.DuocKiem) && !CanKiem(m, he)).Select(m => TenMb(m)).GroupBy(s => s).Select(g => g.Count() == 1 ? g.Key : g.Key.Replace("(mặt bằng", "(" + g.Count() + " mặt bằng")).ToList(); }
 
         static string LyDoKhong(PhongAm p) { return p.Nhan + " (" + (p.Kiem != "Không" ? p.LyDoBo : p.LyDoBo.Length > 0 ? "người dùng đã tự soát" : "người dùng bỏ") + ")"; }
         static string CauKhongPhong()
@@ -262,7 +262,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 List<string> rieng = BoKiem(he); string tenHe = TenHe(he).ToLowerInvariant();
                 if (rieng.Count > 0) so.ThemKiem(TenHe(he) + ": vẽ ở mặt bằng khác cùng tên tầng", "mặt bằng nào cũng được kiểm", "chỉ kiểm ở mặt bằng có vẽ " + tenHe, false, true, "").GhiChu = "Không kiểm " + tenHe + " ở: " + Ke(rieng) + ". Hai mặt bằng cùng tên tầng là hai khu khác nhau thì khu này CHƯA được kiểm " + tenHe + ": quét riêng từng khu.";
                 List<MatBangAm> khong = Mb.FindAll(m => CoThat(m, he) && !m.Phong.Exists(p => p.DuocKiem) && (m.Phong.Count == 0 || m.Phong.Exists(p => p.Kiem.Length == 0)));   // người dùng tự bỏ mọi phòng thì không nhắc
-                if (khong.Count > 0) so.ThemKiem(TenHe(he) + ": mặt bằng không có phòng nào được kiểm", "có " + tenHe + " thì có phòng được kiểm", khong.Count + " mặt bằng", false, true, "").GhiChu = string.Join("; ", khong.Select(m => TenMb(m) + ": " + (m.Phong.Count == 0 ? "không nhận được phòng nào" : Ke(m.Phong.Select(p => LyDoKhong(p))))).ToArray()) + ". Đánh dấu Kiểm ở thẻ Phòng, hoặc vẽ vùng phòng rồi quét lại.";
+                if (khong.Count > 0) so.ThemKiem(TenHe(he) + ": mặt bằng không có phòng nào được kiểm", "có " + tenHe + " thì có phòng được kiểm", khong.Count + " mặt bằng", false, true, "").GhiChu = string.Join("; ", khong.Select(m => TenMb(m) + ": " + (m.Phong.Count == 0 ? "không nhận được phòng nào" : Ke(m.Phong.Select(p => LyDoKhong(p))))).ToArray()) + ". Đánh dấu Kiểm ở thẻ Phòng, hoặc vẽ vùng phòng rồi quét lại. Đã tự soát, không có người phải nghe (mái, sân) thì đánh dấu rồi bỏ dấu.";
                 if (ds.Count == 0) continue;
                 LuatAm l = TinhAmThanh.Luat(he, false), ln = TinhAmThanh.Luat(he, true); string t = TenHe(he) + ": "; Func<KqPhongAm, LuatAm> lu = k => k.Ngu ? ln : l;
                 List<KqPhongAm> do_ = ds.FindAll(k => !double.IsNaN(k.Min)), dbk = do_.FindAll(k => k.Muc == MucDat.CanhBao), xet = do_.FindAll(k => k.Muc != MucDat.CanhBao);

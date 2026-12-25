@@ -572,6 +572,8 @@ namespace TKPCCC.TinhToan.AmThanh
         void ThuyetMinh()
         {
             if (!Du()) return;
+            int doi = Lenh.TT_AtDoiCho(AcApp.DocumentManager.MdiActiveDocument);
+            if (doi > 0) { Bao(doi + " thiết bị đề xuất đã được dời sau lần vẽ trước mà kết quả còn tính ở chỗ cũ: bấm " + N_QUET + " (Enter = cửa sổ lần trước) rồi xuất thuyết minh."); return; }
             BanDoAt.GanAnh(kq);
             string f = PhienAmThanh.GhiThuyetMinh(kq, PhienAmThanh.ThuMucKq);
             try { Process.Start(f); }
