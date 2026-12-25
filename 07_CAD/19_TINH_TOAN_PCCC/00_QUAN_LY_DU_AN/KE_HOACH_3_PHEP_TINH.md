@@ -79,3 +79,20 @@ Căn cứ: còi, chuông theo TCVN 7568-14:2025 5.11.2.1; loa theo QCVN 10:2025 
 ## 7. Xong khi
 - Mỗi phép tính: quét được trên một mặt bằng thật, ra số, ra bảng, ra thuyết minh; 17, 18 có bản đồ màu và PNG đã tự xem bằng mắt; 14 có bảng so với hồ sơ mẫu.
 - Test không thêm lỗi so với danh sách chấp nhận ở `TIEN_DO.md`; gói plugin dựng lại; TIEN_DO, LICH_SU, README, skill cập nhật; đã push.
+
+## 8. Chỗ plugin tự quyết, chờ người dùng chốt (đợt A, 25/12)
+Tới khi người dùng nói khác, plugin làm như cột giữa.
+| Phép tính | Plugin đang làm | Câu hỏi |
+|---|---|---|
+| 14 | Cách A (bảng mẫu, giữ 1,3 m/s qua cửa mở) là mặc định; không đủ 20 Pa khi cửa mở thì CẢNH BÁO, in kèm lưu lượng cách B. Ví dụ thang 14 tầng: A 7,956 m³/s còn 10,6 Pa; B 10,943 m³/s | Giữ A hay đổi mặc định sang B (đúng chữ D.11)? Không đủ 20 Pa là CẢNH BÁO hay KHÔNG ĐẠT? |
+| 14 | Khe cửa một cánh theo EN 12101-6: mở vào vùng tăng áp 0,01 m², mở ra 0,02 m² | Bảng mẫu gán ngược (phòng đệm 8,606 so với 7,972 m³/s): theo EN? |
+| 14 | Cộng 15 % rò ống, dù cửa đóng đã nhân 1,5 (6,948 thành 7,990 m³/s) | Giữ 15 % hay để 0? |
+| 14 | Áp 1,3 m/s cho mọi sảnh thang máy tầng hầm; D.11 chỉ nêu gara ngầm | Giữ? |
+| 14 | D.12 d (50 Pa khi hút khói chạy cùng lúc) chỉ nhắc kỹ sư tự kiểm | Có cần ô độ âm của hành lang? |
+| 17 | 13 m tới lối ra (5.1.1 f), 25 m giữa hai biển (5.2.6) đo theo lối đi ngắn nhất | Nguyên văn không nói cách đo |
+| 17 | 5.1.3: trung bình vùng lõi dưới 0,5 lux là KHÔNG ĐẠT, chỉ một điểm dưới 0,5 là CẢNH BÁO | Nguyên văn nói cả "trung bình" lẫn "mọi điểm" |
+| 17 | 5.1.6: phương tiện nằm trên đường thoát nạn hoặc trong khoảng trống thì không đòi 5 lux | Hiểu chữ "hoặc" như vậy đúng chưa? |
+| 18 | Vượt ồn, mốc 65 / 75, trần 105 so bằng mức riêng của còi, không cộng ồn nền; trần 105 áp cả phòng ngủ | Nguyên văn không nói rõ |
+| 18 | Loa: 75 dBA ở cách 3 m xét từng loa, có cộng ồn nền | H.4 không nói có cộng loa khác |
+| 18 | Tường, cửa, kính chặn hẳn âm nên phòng không có thiết bị là KHÔNG ĐẠT, trừ khi gõ ΔL cửa | Có muốn đặt sẵn ΔL cửa (thông lệ khoảng 20 dB)? |
+| 18 | Còi kêu ngắt quãng: chỉ nhắc trong thuyết minh | Có cần ô tỉ lệ thời gian kêu? |

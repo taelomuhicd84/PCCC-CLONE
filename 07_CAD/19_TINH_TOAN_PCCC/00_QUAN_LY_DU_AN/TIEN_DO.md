@@ -8,17 +8,13 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 - XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
 - Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
 - Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
-- 05:00 – 08:40 đứt mạng, agent dừng giữa chừng. **ĐANG CHẠY LẠI (từ 08:45), mười một agent, mỗi nhánh một workflow riêng để hỏng nhánh nào chỉ mất nhánh đó:**
-  | Nhánh | Việc | Chỗ làm | Mã chạy |
-  |---|---|---|---|
-  | nền | lưới, tia, bản đồ màu, quét phòng, vẽ bản đồ; soát; sửa; bác bỏ lại nguồn điều khoản | `wt_3pt` (`tinh-3-phep`) | `wf_5f4b58ed-ca9` |
-  | 14, 17, 18 | lõi thuần + bộ đối chứng Python độc lập (`C:\TKPCCC_THU\Temp\doi_chung\NN`), rồi so hai bên | `wt_14`, `wt_17`, `wt_18` (`tinh-NN`) | `wf_1804c0a8-d33`, `wf_ad1b2426-012`, `wf_d7f90b2d-ff3` |
-  | hồ sơ mẫu | XONG 09:00: số liệu, lỗi, cách vẽ, layer, block, toạ độ mặt bằng thử | `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`; `C:\TKPCCC_THU\ta_mau\tang_dh.dwg`, `so_do_ta.dwg` (không commit: còn dữ liệu cá nhân ẩn) | — |
-  | loa, bản vẽ thử | mã + block loa, hai mặt bằng thử cho 17, 18 | `wt_loa` (`tinh-loa`), `C:\TKPCCC_THU\ba_pt` | agent |
-  | catalogue | XONG 08:55: 23 mã âm thanh, 39 mã đèn đã kiểm nguồn; đợt B chép vào `03_DU_LIEU_TINH/` | `C:\TKPCCC_THU\Temp\thu_vien\thu_vien_am.json`, `thu_vien_den.json`, `chuyen.py` | — |
+- **XONG 09:20 (đợt A), đã commit trên nhánh, chưa vào `main`:** lõi 14 (`tinh-14`), 17 (`tinh-17`), 18 (`tinh-18`), mỗi lõi đã so với một bộ đối chứng viết độc lập (14: 650 ca đạt; 17: 476; 18: 1314). Mã loa + block loa (`tinh-loa`), nền mô phỏng (`tinh-3-phep`) đã trộn vào cả ba nhánh.
+  Hàm của từng lõi (hợp đồng cho phần quét, giao diện): `C:\TKPCCC_THU\Temp\hop_dong_14.md`, `_17.md`, `_18.md`. Bản vẽ thử 17, 18 và đáp án: `C:\TKPCCC_THU\ba_pt\`, `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`. Bóc hồ sơ mẫu: `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (DWG trong `ta_mau` không commit: còn dữ liệu cá nhân ẩn).
+- **ĐANG CHẠY (đợt B, từ 09:27):** mỗi phép tính hai agent trong cùng worktree `C:\TKPCCC_THU\Temp\wt_NN`: phần quét – vẽ – lệnh (`cad/Quet*`, `Ve*`, `Lenh*`, `BanDo*`, nhóm mới của `thu_cad_tinh.ps1`) và trang giao diện (`ui/Trang*`, `trang/ThuTrang*`).
+  Mã chạy: 17 `wf_ba3251cc-b96`, 18 `wf_75e15979-b23`, 14 `wf_d26fc0db-3e6`; soát rồi sửa nền: `wf_5f4b58ed-ca9` (`wt_3pt`).
 - Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
-- Bảng tính tăng áp nhúng (OLE Excel) trong hồ sơ mẫu đã đọc: thành cách tính mặc định của phép tính 14 (mục 3 kế hoạch), bốn đáp số làm ca hồi quy.
-- **VIỆC KẾ:** các nhánh trên xong ⇒ commit nền trên `tinh-3-phep`, chép vào ba nhánh; đợt B: mỗi phép tính một agent phần quét – vẽ – lệnh + một agent trang giao diện; rồi bước 4, 5 mục 6 kế hoạch. Nhánh nào hỏng: file dở còn trong worktree, mở lại đúng nhánh đó.
+- **VIỆC KẾ:** (1) nền soát xong ⇒ commit `tinh-3-phep`, merge vào ba nhánh; (2) đợt B xong nhánh nào ⇒ xem ảnh, commit nhánh đó, gửi ảnh cho người dùng; (3) đưa câu nguyên văn mới tìm được ở `12_KET_QUA/BA_PHEP_TINH/NGUON_dieu_khoan.md` vào lõi 17 (đường rộng hơn 2 m, góc Bảng 1, câu miễn trừ);
+  (4) `cad-review` max mỗi phép tính một lượt + sửa; (5) ghép: `DS_LENH`, `PackageContents.xml`, `PhanHe.TINH_PCCC`, bảng 4.8 hướng dẫn, `LUAT.md`, README, skill; phép tính 16 loại `BC_LOA_*`; (6) test tổng một lần, dựng gói, `thu_gui`, báo người dùng thử kèm danh sách chờ chốt ở mục 8 kế hoạch.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:

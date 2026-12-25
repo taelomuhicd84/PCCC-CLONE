@@ -370,6 +370,11 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Bài học: ảnh dựng từ DXF không cho thấy bảng và bề nét thật, phải in bằng máy in của AutoCAD rồi so cạnh tờ mẫu. File `MAU_SO_DO.dwg` sinh từ bản cũ che mất hình mới sửa ⇒ bản thử dùng thư mục mẫu riêng (`TKPCCC_MAU_SD`), plugin thì tự đổi theo hình gốc mới cho ký hiệu chưa ai sửa.
   AutoCAD còn giữ file mẫu thì giờ ghi của file không đổi ⇒ so nội dung, không so giờ ghi.
 
+## 2026-12-25 (08:45–09:30, máy ADMIN) — đợt A của ba phép tính 14, 17, 18: lõi + đối chứng độc lập
+- Mỗi lõi do một agent viết, một agent khác viết bộ đối chứng Python từ nguyên văn mà không xem lõi, agent thứ ba so và phân xử. Bộ đối chứng bắt được lỗi thật ở lõi: làm tròn rồi mới so (1,29995 m/s thành 1,30 ĐẠT; 6,0003 thành 6,00), điểm tính không chạm hai đầu hành lang nên nhỏ nhất cao hơn 7 – 9 %,
+  khoang đệm cấp nhiều tầng tính thiếu, bảng cường độ cụt góc không báo, hai phòng trùng tên. Danh sách chờ người dùng chốt: `KE_HOACH_3_PHEP_TINH.md` mục 8.
+- Đổi mã loa của lõi 18 theo danh mục (`BC_LOA_TRAN`, `BC_LOA_HOP`, `BC_LOA_NEN`); bỏ hai loa đã ngừng sản xuất. `thu_trang.ps1` nhận `-Phan <trang>`, tự gom mọi file `ui`.
+
 ## 2026-12-25 (04:35–04:50, máy ADMIN) — giao ba phép tính mới 14, 17, 18: khảo sát, chốt thiết kế
 - Người dùng giao: bù khí – tăng áp (buồng thang, buồng đệm thang máy), độ rọi exit / đèn sự cố, cường độ âm thanh thiết bị báo cháy và loa PCCC. Gửi thêm một hồ sơ CAD tham khảo tính tăng áp.
 - Người dùng cho phép mở AutoCAD thật, tự bấm OK / Yes khi hiện hộp thoại.
