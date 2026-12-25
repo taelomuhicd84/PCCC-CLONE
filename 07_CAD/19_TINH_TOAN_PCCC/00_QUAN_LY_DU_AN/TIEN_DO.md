@@ -46,16 +46,13 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
   Ảnh trước / sau: `12_KET_QUA/BA_PHEP_TINH/vung/`. Chỗ còn sai: `KE_HOACH_3_PHEP_TINH.md` mục 9, dòng 1.
 - Kết quả soát nền, hợp đồng hàm mới: `C:\TKPCCC_THU\Temp\dot_b_nen.md`. Nợ của nền: cột vẽ polyline kín không tô hatch, đứng rời, nay không chắn tia (có lưu ý kèm toạ độ); hộp kỹ thuật lòng 1,0 × 0,8 m tường 100 bộ nhận vùng chung không thấy (`KhoiCung.cs`, phiên khác giữ).
 - Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
-- **SOÁT XONG 14:55 (`cad-review` Opus max, 7 lượt), ĐANG SỬA.** Phát hiện: `C:\TKPCCC_THU\Temp\rv3\{14T,14V,17T,17V,18T,18V,nenT}\phat_hien.md` (khoảng 75 điểm, phần lớn đã tái hiện bằng chương trình thử), cộng `rv3\phien_chinh.md`. Loại nặng nhất là ra ĐẠT sai:
-  14: ô Tầng "trệt-14", "2-12A" đọc thành một tầng; van gõ quá lớn vẫn đạt dù dưới 20 Pa; hai khối nhà trong một cửa sổ gộp làm một; bù khí giữ số cũ khi phép tính 13 đổi. 17: sảnh nối liền hành lang không được xét; "THANG N1" bị coi là không cần đèn; câu "đèn chưa tính" mất sau khi bấm Đề xuất, không vào thuyết minh; đèn trên layer đóng băng vẫn đếm.
-  18: "PHÒNG NGỦ VIP" thành karaoke; số gõ riêng từng thiết bị mất khi quét mặt bằng khác. Nền: tên phòng có kích thước, ZONE hoặc font VNI bị ẩn thành "Vùng n"; khung tên bị chọn làm nền kiến trúc.
-  Bốn agent sửa (mỗi agent một worktree, ca đỏ trước, KHÔNG commit): `wt_14`, `wt_17`, `wt_18`, `wt_3pt` (nền). Workflow `w3hnqzaly` (`wf_c7df1a35-af9`: 17) và `w4qb0qh0y` (`wf_e86c7757-4b2`: 14, 18, nền).
+- **SOÁT HAI LƯỢT XONG, ĐÃ SỬA (25/12 16:10).** Phát hiện lượt đầu: `C:\TKPCCC_THU\Temp\rv3\*\phat_hien.md`; lượt cuối: `C:\TKPCCC_THU\Temp\rv4\{14,17,18}\`. Đã sửa và gộp vào `tinh-tong`: nền (bậc thang là sàn, vùng tự vẽ quanh thang), 17, 18. 14 đang sửa ở `wt_14` (workflow `w84qb1i7q`, `wf_8570f084-944`), chưa commit.
 - **VIỆC KẾ, theo thứ tự:**
-  (1) Agent sửa xong (hoặc bị dừng vì hạn mức): `git status`, `git diff` trong từng worktree, đối chiếu với `phat_hien.md`; phần chưa sửa thì giao lại đúng phần thiếu. Chạy `thu_tinh_toan -PhepTinh NN`, `thu_trang`, `thu_cad_tinh -Chi <nhóm>`; commit từng nhánh, gộp vào `tinh-tong`; sửa mục `can_nen` và PC-1, 2, 3, 6 trong `phien_chinh.md` nếu còn.
-  (2) `do_roi.json`: hai khoá `bien_duoi_tran`, `loa_goc_tu` trỏ về dòng tương ứng ở mục "Bổ sung 25/12" của `tcvn-13456-2022.md`. Viết `LUAT.md` mục 17, soát lại mục 14, 18 theo mã đã sửa.
-  (3) `cad-review` một lượt cuối trên phần sửa.
-  (4) Build `wt_tong`, chạy lại 14, 17, 18 trên sáu bản vẽ thử và trong AutoCAD thật, xem ảnh, gửi ảnh mới.
-  (5) Test tổng một lần, merge `tinh-tong` vào `main` (bản `tcvn-13456-2022.md` chưa commit ở cây chính là phần đầu của bản trong nhánh: so lại, cất đi rồi mới merge), dựng gói bằng script ADMIN, `thu_gui` khi không có AutoCAD nào mở. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa. Báo người dùng thử kèm mục 8 kế hoạch.
+  (1) 14 sửa xong (hoặc bị dừng vì hạn mức): `git diff` trong `wt_14`, đối chiếu `rv4\14\phat_hien.md`, commit `tinh-14`, gộp vào `tinh-tong`, cho `LenhTa.cs` dùng `TT_Boc` (`05_NEN_TANG_TINH/cad/KhungCad.cs`) thay `TT_TaBoc`.
+  (2) Thử phần vừa gộp: `bash C:\TKPCCC_THU\Temp\vong_tong.sh` (05, 17, 18, trang dr, at, nhóm CAD) và 14: `-PhepTinh 14`, `-Phan ta`, `-Chi ta`.
+  (3) Dựng bản thử, chạy lại sáu bản vẽ thật: `that6\dich.ps1` rồi `that6\chay.ps1 -W C:\TKPCCC_THU\Temp\wt_tong`, xem ảnh. AutoCAD thật: `gui3\gui4.ps1 -W <worktree đã build> -Muc 14|17|18` (14 chưa thử bước vẽ), gửi ảnh mới.
+  (4) Cả bộ thử một lần (`C:\TKPCCC_THU\log_tl\test_tong_admin.ps1`), merge `tinh-tong` vào `main` (bản `tcvn-13456-2022.md` chưa commit ở cây chính là phần đầu của bản trong nhánh: so lại, cất đi rồi mới merge; phiên 15 và 19 cũng sắp merge, xem lại `Lenh.cs`, `PhanHe.cs`, `README.md`, script thử).
+  (5) Dựng gói bằng script ADMIN, `thu_gui` khi không có AutoCAD nào mở, ghi sổ, push, báo người dùng cách thử kèm mục 8 kế hoạch. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **TỰ ĐỘNG TỪ VÙNG + BLOCK THAY ĐƯỢC: đã vào `main` (`8aae18d`) và gói plugin máy ADMIN 25/12 09:22. CHỜ NGƯỜI DÙNG thử.** Thiết kế: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Cách tạo lại block: skill `tkpccc-block-dong`.
