@@ -59,6 +59,11 @@ namespace TKPCCC.TinhToan
             k.Chu("cụm ba thiết bị giữa mặt bằng, tên chi tiết ghi ngay dưới: vẫn đếm", Loc(khung, chu, Tb("a", 8, 9), Tb("b", 10, 20), Tb("c", 40, 9), Tb("d", 31, 11), Tb("e", 33, 12), Tb("f", 35, 11)), "");
             List<ChuKl> hep = new List<ChuKl> { chu[0], Chu("CHI TIẾT LẮP ĐẶT TỔ HỢP CHUÔNG ĐÈN", 28, 5) }; // tên rộng 0,6 × 0,8 × 34 = 16 m, cụm rộng 4 m
             k.Chu("cụm hẹp hơn hẳn tên hình: vẫn đếm", Loc(khung, hep, Tb("a", 8, 9), Tb("d", 26, 8), Tb("e", 28, 9), Tb("f", 30, 8)), "");
+            DiemKl[] hai = { Tb("d", 21, 8), Tb("e", 22, 9), Tb("f", 23, 8), Tb("g", 33, 8), Tb("h", 34, 9), Tb("i", 35, 8) }; // hai cụm rộng 2 m, cách nhau 10 m, gộp lại rộng 14 m
+            string tenHep = ":" + hep[1].Chu;
+            k.Chu("hai cụm hẹp dưới cùng một tên hình: xét chung", Loc(khung, hep, hai.Concat(new[] { Tb("a", 8, 9) }).ToArray()), string.Join(" ", hai.Select(m => m.Handle + tenHep).ToArray()));
+            k.Chu("thiết bị lẻ nằm giữa hai cụm thuộc luôn hình đó", Loc(khung, hep, hai.Concat(new[] { Tb("j", 28, 8.5), Tb("a", 8, 9) }).ToArray()), string.Join(" ", hai.Select(m => m.Handle + tenHep).ToArray()) + " j" + tenHep);
+            k.Chu("hai cụm nằm giữa mặt bằng: vẫn đếm", Loc(khung, hep, hai.Concat(new[] { Tb("a", 8, 7), Tb("b", 41, 20) }).ToArray()), "");
             List<double[]> phong = new List<double[]> { A3(0), new[] { 20.0, 22, 26, 26 } };
             k.Chu("phòng có câu ghi chú ở trên không phải bảng ghi chú", Loc(phong, new List<ChuKl> { chu[0], Chu("GHI CHÚ: TRẦN GIẢ", 23, 26.3, 0.2) }, Tb("a", 23, 24)), "");
             k.Chu("ô trống chữ dưới tiêu đề GHI CHÚ: vẫn đếm", Loc(phong, new List<ChuKl> { chu[0], Chu("GHI CHÚ", 23, 26.3, 0.4) }, Tb("a", 23, 24)), "");

@@ -108,28 +108,32 @@ namespace TKPCCC.KhoiLuong
                 foreach (DiemKl m in g) kq[m.Handle] = h;
             }
 
-            // tờ có cả mặt bằng lẫn hình khác vẽ rời: cụm từ ba ký hiệu nằm trọn ngay trên một tên hình, rộng từ 0,4 lần tên đó, không có tên mặt bằng xen giữa, đứng ngoài phạm vi các ký hiệu còn lại của tờ
+            // tờ có cả mặt bằng lẫn hình khác vẽ rời: các cụm từ ba ký hiệu nằm trọn ngay trên một tên hình, không có tên mặt bằng xen giữa; gộp lại rộng từ 0,4 lần tên đó và đứng ngoài phạm vi các ký hiệu còn lại của tờ
             foreach (ToKl a in to.Where(t => t.Loai == LoaiTo.MatBang))
             {
                 double[] k = Khung(a); List<TieuDe> trong = td.Where(t => t.C.Khoi == "" && Trong(k, t.C) && t.K < PHU).ToList();
                 if (trong.All(t => t.K == MAT_BANG)) continue;
-                List<DiemKl> tb = mon.Where(m => m.W > 0 && !kq.ContainsKey(m.Handle) && Trong(k, m.X, m.Y)).ToList(); List<KeyValuePair<List<DiemKl>, ToKl>> roi = new List<KeyValuePair<List<DiemKl>, ToKl>>();
+                List<DiemKl> tb = mon.Where(m => m.W > 0 && !kq.ContainsKey(m.Handle) && Trong(k, m.X, m.Y)).ToList(); Dictionary<TieuDe, List<DiemKl>> theoTen = new Dictionary<TieuDe, List<DiemKl>>();
                 foreach (List<DiemKl> cum in KlLoaiTru.Cum(tb, 5).Where(c => c.Count >= 3))
                 {
                     double y0 = cum.Min(m => m.Y), y1 = cum.Max(m => m.Y);
-                    TieuDe t = trong.Where(x => x.K != MAT_BANG && x.C.Y < y0 && cum.All(m => Math.Abs(m.X - x.C.X) <= 0.75 * x.C.W) && cum.Max(m => m.X) - cum.Min(m => m.X) >= 0.4 * x.C.W).OrderByDescending(x => x.C.Y).FirstOrDefault();
+                    TieuDe t = trong.Where(x => x.K != MAT_BANG && x.C.Y < y0 && cum.All(m => Math.Abs(m.X - x.C.X) <= 0.75 * x.C.W)).OrderByDescending(x => x.C.Y).FirstOrDefault();
                     if (t == null || y1 - t.C.Y > t.C.W || trong.Any(x => x.K == MAT_BANG && x.C.Y > t.C.Y + t.Cao && x.C.Y < y0)) continue;
-                    roi.Add(new KeyValuePair<List<DiemKl>, ToKl>(cum, To(new[] { cum.Min(m => m.X), y0, cum.Max(m => m.X), y1 }, LoaiTo.KhongDem, t.C)));
+                    if (!theoTen.ContainsKey(t)) theoTen[t] = new List<DiemKl>(); theoTen[t].AddRange(cum);
                 }
-                HashSet<DiemKl> trongCum = new HashSet<DiemKl>(roi.SelectMany(c => c.Key)); List<DiemKl> con = tb.Where(m => !trongCum.Contains(m)).ToList();
-                foreach (KeyValuePair<List<DiemKl>, ToKl> c in roi)
+                HashSet<DiemKl> daCo = new HashSet<DiemKl>(theoTen.Where(h => Rong(h) >= 0.4 * h.Key.C.W).SelectMany(h => h.Value));
+                foreach (KeyValuePair<TieuDe, List<DiemKl>> h in theoTen.Where(h => daCo.Contains(h.Value[0])))
                 {
-                    if (con.Count > 0 && con.Min(m => m.X) <= c.Value.X1 && con.Max(m => m.X) >= c.Value.X0 && con.Min(m => m.Y) <= c.Value.Y1 && con.Max(m => m.Y) >= c.Value.Y0) continue;
-                    foreach (DiemKl m in c.Key) kq[m.Handle] = c.Value;
+                    ToKl o = To(new[] { h.Value.Min(m => m.X), h.Value.Min(m => m.Y), h.Value.Max(m => m.X), h.Value.Max(m => m.Y) }, LoaiTo.KhongDem, h.Key.C);
+                    List<DiemKl> le = tb.Where(m => !daCo.Contains(m) && Trong(Khung(o), m.X, m.Y)).ToList(), con = tb.Where(m => !daCo.Contains(m) && !le.Contains(m)).ToList(); // le: van, đồng hồ lẻ nằm giữa các cụm
+                    if (con.Count > 0 && con.Min(m => m.X) <= o.X1 && con.Max(m => m.X) >= o.X0 && con.Min(m => m.Y) <= o.Y1 && con.Max(m => m.Y) >= o.Y0) continue;
+                    foreach (DiemKl m in h.Value.Concat(le)) kq[m.Handle] = o;
                 }
             }
             return kq;
         }
+
+        static double Rong(KeyValuePair<TieuDe, List<DiemKl>> h) { return h.Value.Max(m => m.X) - h.Value.Min(m => m.X); }
 
         /// Ô chữ nhật vẽ quanh một hình, tên hình ngay dưới ô hoặc trong ô; bảng ký hiệu, ghi chú thì tên ở trên và trong ô phải có từ hai chữ (căn phòng có câu ghi chú ở trên thì không phải). Tên phải rộng từ 25 % ô: khung bao cả nhà có chữ "MẶT CẮT A-A" thì không phải.
         static IEnumerable<ToKl> Hop(List<double[]> khung, List<ToKl> to, List<TieuDe> td, List<ChuKl> chu)

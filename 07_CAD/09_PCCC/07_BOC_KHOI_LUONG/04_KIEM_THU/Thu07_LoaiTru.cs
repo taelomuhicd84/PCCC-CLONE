@@ -12,6 +12,7 @@ namespace TKPCCC.TinhToan
         // chữ cao 0,25 m, mép trái ở x
         static ChuKl Chu(string s, double x, double y) { double w = 0.2 * s.Length; return new ChuKl { Chu = s, X = x + w / 2, Y = y, W = w, H = 0.25 }; }
         static NetKl Net(string h, string lop, double x0, double y0, double x1, double y1) { return new NetKl { Handle = h, Lop = lop, P = new[] { x0, y0, x1, y1 }, Dai = Math.Sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)) }; }
+        static NetKl Chu4(string h, double x0, double y0, double x1, double y1) { return new NetKl { Handle = h, Lop = "FF", P = new[] { x0, y0, x1, y0, x1, y1, x0, y1, x0, y0 }, Dai = 2 * (x1 - x0 + y1 - y0) }; }
         static NetKl On(string h, string ma, double x0, double y0, double x1, double y1) { NetKl n = Net(h, "$." + ma, x0, y0, x1, y1); n.Ma = "ONG_" + ma; return n; }
         static string Gop(IEnumerable<string> s) { return string.Join(" ", s.OrderBy(x => x, StringComparer.Ordinal).ToArray()); }
 
@@ -65,6 +66,24 @@ namespace TKPCCC.TinhToan
             k.Chu("ba chữ cho bốn cột: chưa chắc là bảng", Gop(KlLoaiTru.KhungBang(bang, koKh, o4.Take(3).ToList(), nd)), "");
             k.Chu("mạng ô lưới ghi cỡ ống: giữ", Gop(KlLoaiTru.KhungBang(bang, koKh, Enumerable.Range(0, 8).Select(i => Chu("DN25", 1 + 2 * i, 1.5)).ToList(), nd)), "");
             k.Chu("có đầu phun nằm trên nét: là ống", Gop(KlLoaiTru.KhungBang(bang, new List<DiemKl> { Kh("p", 7, 1) }, o4, nd)), "");
+
+            // mạch vòng ngoài nhà 90 × 60 m ô 30 × 30 m, tên nhà cao 1 m ở giữa ô: ống thật, dù layer ghi cỡ hay không
+            List<ChuKl> sauNha = Enumerable.Range(0, 6).Select(i => new ChuKl { Chu = "NHÀ KHO " + (i + 1), X = 15 + 30 * (i % 3), Y = 15 + 30 * (i / 3), W = 6, H = 1 }).ToList();
+            foreach (string maLop in new[] { "", "ONG_DN150" })
+            {
+                List<NetKl> vong = Enumerable.Range(0, 3).Select(i => Net("n" + i, "ONG", 0, 30 * i, 90, 30 * i)).Concat(Enumerable.Range(0, 4).Select(i => Net("d" + i, "ONG", 30 * i, 0, 30 * i, 60))).ToList();
+                foreach (NetKl n in vong) n.Ma = maLop;
+                k.Chu("mạch vòng ô lưới quanh sáu nhà kho: giữ " + maLop, Gop(KlLoaiTru.KhungBang(vong, koKh, sauNha, nd)), "");
+                foreach (NetKl n in bang) n.Ma = maLop;
+                k.Chu("khung bảng trên layer có ghi cỡ ống: giữ " + maLop, Gop(KlLoaiTru.KhungBang(bang, koKh, o4, nd)), maLop == "" ? "c0 c1 h0 h1 h2 h3 v10 v15 v5" : "");
+            }
+            // bảng ký hiệu mỗi hàng một hình chữ nhật kín 20 × 1,5 m xếp chồng (lệch nhau 2 mm), một vách đứng, một nét mẫu ống trong ô; ống thật ở ngoài
+            List<NetKl> chong = Enumerable.Range(0, 4).Select(i => Chu4("o" + i, 100, 1.5 * i + 0.002 * (i % 2), 120, 1.5 * i + 1.5)).ToList();
+            chong.Add(Net("vach", "FF", 105, 0, 105, 6)); chong.Add(Net("mau", "FF", 101, 0.7, 104, 0.7)); chong.Add(Net("ngoai", "FF", 118, 3, 130, 3));
+            List<ChuKl> hangChu = Enumerable.Range(0, 4).Select(i => Chu("Van chặn mặt bích", 107, 0.7 + 1.5 * i)).ToList();
+            k.Chu("bảng ký hiệu bằng chữ nhật xếp chồng", Gop(KlLoaiTru.KhungBang(chong, koKh, hangChu, nd)), "mau o0 o1 o2 o3 vach");
+            k.Chu("hai chữ nhật chồng nhau thì chưa phải bảng", Gop(KlLoaiTru.KhungBang(chong.Where(n => n.Handle != "o2" && n.Handle != "o3").ToList(), koKh, hangChu, nd)), "");
+            k.Chu("chữ nhật có đầu phun trên cạnh: là ống", Gop(KlLoaiTru.KhungBang(chong, new List<DiemKl> { Kh("p", 110, 1.5) }, hangChu, nd)), "");
 
             // ----- ống chính trên layer lạ: vòng 10 × 40 m, tám nhánh DN32 dài 2 m đấu vào; tường cũng bị tám nhánh chạm nhưng chỉ ở một nét 40 m trong 240 m -----
             List<NetKl> nhanh = Enumerable.Range(0, 8).Select(i => On("nh" + i, "DN32", 10, 2 + 4 * i, 12, 2 + 4 * i)).ToList();

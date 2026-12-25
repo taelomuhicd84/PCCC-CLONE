@@ -159,12 +159,14 @@ namespace TKPCCC.KhoiLuong
             return ten.Count >= 3 && ten.Select(s => nd.LuatTen(s)).Distinct().Count() >= 2;
         }
 
-        /// Khung bảng kẻ (bảng tính, bảng thống kê) vẽ nhờ layer ống: hai cạnh đứng cùng tầm, từ ba nét ngang dài hết bảng, từ hai vách giữa nối hai nét ngang, trong ô có chữ không phải cỡ ống.
-        /// Mạng ống ô lưới cũng có dạng đó nhưng chữ quanh nó là cỡ ống, hoặc có ký hiệu nằm trên nét: không đụng tới.
+        /// Khung bảng kẻ (bảng tính, bảng thống kê) vẽ nhờ layer ống: hai cạnh đứng cùng tầm, từ ba nét ngang dài hết bảng, từ hai vách giữa nối hai nét ngang, trong ô có chữ không phải cỡ ống; hoặc mỗi hàng một hình chữ nhật (ChongHang).
+        /// Mạng ống ô lưới cũng có dạng đó nhưng layer ghi cỡ ống, ô rộng hơn hẳn chữ trong ô, chữ quanh nó là cỡ ống, hoặc có ký hiệu nằm trên nét: không đụng tới.
         public static HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd)
         {
             const double S = 0.01; // m
             HashSet<string> kq = new HashSet<string>();
+            net = net.Where(n => !n.Ma.StartsWith("ONG_DN", StringComparison.Ordinal)).ToList();
+            ChongHang(net, kyHieu, chu, nd, kq);
             foreach (IGrouping<string, NetKl> lop in net.Where(n => n.P.Length == 4).GroupBy(n => n.Lop))
             {
                 List<NetKl> dung = lop.Where(n => Math.Abs(n.P[0] - n.P[2]) <= S && Math.Abs(n.P[1] - n.P[3]) > S).ToList();
@@ -181,12 +183,41 @@ namespace TKPCCC.KhoiLuong
                         List<ChuKl> trong = chu.Where(c => c.X > x0 && c.X < x1 && c.Y > y0 && c.Y < y1).ToList();
                         int co = trong.Count(c => nd.Dn(c.Chu) > 0);
                         List<NetKl> khung = hang.Concat(phai).Concat(giua).Concat(new[] { t }).ToList();
-                        if (trong.Count - co < giua.Count + 1 || co > trong.Count - co || TrenOng(kyHieu, khung).Count > 0) continue;
+                        if (trong.Count - co < giua.Count + 1 || co > trong.Count - co || !HangSat(hang.Select(n => n.P[1]), trong) || TrenOng(kyHieu, khung).Count > 0) continue;
                         foreach (NetKl n in khung) kq.Add(n.Handle);
                     }
                 }
             }
             return kq;
+        }
+
+        /// Hàng của bảng cao không quá 8 lần chữ trong ô (bảng thật 3–5 lần); mạch vòng quanh các nhà thì 30 lần.
+        static bool HangSat(IEnumerable<double> y, List<ChuKl> trong)
+        {
+            List<double> t = y.OrderBy(v => v).ToList();
+            return Enumerable.Range(1, t.Count - 1).Select(i => t[i] - t[i - 1]).Where(d => d > 0.01).DefaultIfEmpty(0).Min() <= 8 * trong.Max(c => Cao(c));
+        }
+
+        /// Bảng mà mỗi hàng là một hình chữ nhật kín: từ ba hình cùng hai mép trái phải xếp chồng khít, hàng nào cũng có chữ. Bỏ cả vách đứng, nét mẫu nằm lọt trong bảng.
+        static void ChongHang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd, HashSet<string> kq)
+        {
+            const double S = 0.02; // m
+            var hcn = net.Where(n => n.P.Length == 10 && Enumerable.Range(0, 4).All(i => Math.Min(Math.Abs(n.P[2 * i] - n.P[2 * i + 2]), Math.Abs(n.P[2 * i + 1] - n.P[2 * i + 3])) <= S) && Math.Abs(n.P[0] - n.P[8]) + Math.Abs(n.P[1] - n.P[9]) <= S)
+                .Select(n => new { N = n, X0 = Math.Min(n.P[0], n.P[4]), X1 = Math.Max(n.P[0], n.P[4]), Y0 = Math.Min(n.P[1], n.P[5]), Y1 = Math.Max(n.P[1], n.P[5]) }).OrderBy(h => h.Y0).ToList();
+            foreach (var g in hcn.GroupBy(h => Math.Round(h.X0, 1) + "|" + Math.Round(h.X1, 1)).Where(g => g.Count() >= 3))
+            {
+                var ds = g.ToList();
+                for (int i = 0; i < ds.Count; )
+                {
+                    var hang = new[] { ds[i] }.ToList(); double tren = ds[i].Y1;
+                    for (i++; i < ds.Count && ds[i].Y0 <= tren + S; i++) { hang.Add(ds[i]); tren = Math.Max(tren, ds[i].Y1); }
+                    double x0 = hang[0].X0 - S, x1 = hang[0].X1 + S, y0 = hang[0].Y0 - S, y1 = tren + S;
+                    List<ChuKl> trong = chu.Where(c => c.X > x0 && c.X < x1 && c.Y > y0 && c.Y < y1 && nd.Dn(c.Chu) == 0).ToList();
+                    int coChu = hang.Count(h => h.Y1 - h.Y0 > S && trong.Any(c => c.Y > h.Y0 && c.Y < h.Y1));
+                    if (coChu < 3 || !HangSat(hang.SelectMany(h => new[] { h.Y0, h.Y1 }), trong) || TrenOng(kyHieu, hang.Select(h => h.N).ToList()).Count > 0) continue;
+                    foreach (NetKl n in net.Where(n => Enumerable.Range(0, n.P.Length / 2).All(j => n.P[2 * j] >= x0 && n.P[2 * j] <= x1 && n.P[2 * j + 1] >= y0 && n.P[2 * j + 1] <= y1))) kq.Add(n.Handle);
+                }
+            }
         }
 
         /// Handle các ký hiệu có tâm nằm trên nét ống (không quá nửa cỡ ký hiệu, tối đa 0,3 m).
