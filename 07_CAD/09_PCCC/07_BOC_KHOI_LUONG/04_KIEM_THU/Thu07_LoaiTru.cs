@@ -99,6 +99,36 @@ namespace TKPCCC.TinhToan
             k.So("10 van trên trục, cách nhau 30 m: không", KlLoaiTru.DauTrenOng(day("v", 10, 30, 50, 0), ong, khong).Count, 0, 0);
             k.So("vòng số thứ tự có chữ ở giữa: không", KlLoaiTru.DauTrenOng(day("s", 10, 3, 0, 0), ong, Enumerable.Range(0, 10).Select(i => new ChuKl { Chu = "" + i, X = 1 + 3 * i, Y = 0, W = 0.1, H = 0.2 }).ToList()).Count, 0, 0);
             k.So("hai vòng tròn đồng tâm mỗi đầu: 8 đầu chứ không 16", KlLoaiTru.DauTrenOng(day("R200", 8, 3, 0, 0).Concat(day("R100", 8, 3, 0, 0)).ToList(), ong, khong).Count, 8, 0);
+
+            // ----- dãy ký hiệu mẫu không tiêu đề: năm mã, mỗi mã một cái, cách nhau 1 m, lệch hàng 0,2 m; đầu phun ở cách 30 m -----
+            string[] ma = { "BC_NHIET", "BC_CHI_THI", "BC_COI_DEN", "BC_NUTAN", "DEN_EXIT" };
+            Func<string, string, double, double, DiemKl> tb = (h, m, x, yy) => new DiemKl { Handle = h, Ma = m, X = x, Y = yy, W = 0.6, H = 0.6 };
+            List<DiemKl> nam = ma.Select((m, i) => tb("q" + i, m, i, i % 2 * 0.2)).Concat(Enumerable.Range(0, 6).Select(i => tb("p" + i, "SPR_DAU_DOWN", 34 + 4 * i, 0))).ToList();
+            k.Chu("dãy năm ký hiệu mẫu, quanh nó trống", Gop(KlLoaiTru.HangMau(nam, (h, m) => false)), "q0 q1 q2 q3 q4");
+            k.Chu("phòng trực thật: cùng dãy đó mà quanh nó có tường, vẫn đếm", Gop(KlLoaiTru.HangMau(nam, (h, m) => true)), "");
+            k.Chu("nút ấn còn một cái ở nơi khác: dãy vẫn đủ bốn mã một cái", Gop(KlLoaiTru.HangMau(nam.Concat(new[] { tb("z", "BC_NHIET", 60, 0) }).ToList(), (h, m) => false)), "");
+            k.Chu("ba ký hiệu thì chưa", Gop(KlLoaiTru.HangMau(nam.Where(d => d.Handle != "q0" && d.Handle != "q4").ToList(), (h, m) => false)), "");
+
+            // ----- mặt bằng chép: 6 đèn không đều ở nhà A, chép sang phải 50 m, một cái dời đi 3 m: trùng 5/6 = 83 % -----
+            double[] px = { 0, 3, 7, 12, 12, 18 }, py = { 0, 4, 1, 6, 0, 5 };
+            List<DiemKl> den = Enumerable.Range(0, 6).Select(i => tb("e" + i, "DEN_SUCO", px[i], py[i])).ToList();
+            Func<double, double, List<DiemKl>> chep = (dx, lech) => den.Select((d, i) => tb(d.Handle + "c" + dx, d.Ma, d.X + dx + (i == 5 ? lech : 0), d.Y)).ToList();
+            Func<List<LapKl>, string> viet = l => string.Join(" / ", l.Select(x => x.Ma + " " + x.So + " " + string.Join("|", x.Cho.Select(c => c.Key).ToArray())).ToArray());
+            List<ChuKl> t1 = new List<ChuKl> { Chu("MẶT BẰNG BÁO CHÁY TẦNG 1", 5, -4), Chu("MẶT BẰNG ĐÈN TẦNG 1", 55, -4) }, t2 = new List<ChuKl> { t1[0], Chu("MẶT BẰNG BÁO CHÁY TẦNG 2", 55, -4) };
+            List<DiemKl> haiCho = den.Concat(chep(50, 3)).ToList(); HashSet<string> chuaBo = new HashSet<string>();
+            k.Chu("chép cùng tầng: nhắc", viet(KlLoaiTru.BanChep(haiCho, t1, chuaBo)), "DEN_SUCO 5 MẶT BẰNG BÁO CHÁY TẦNG 1|MẶT BẰNG ĐÈN TẦNG 1");
+            k.Chu("hai tầng giống nhau thật: không nhắc", viet(KlLoaiTru.BanChep(haiCho, t2, chuaBo)), "");
+            k.Chu("không tiêu đề, ba chỗ: một câu", viet(KlLoaiTru.BanChep(haiCho.Concat(chep(100, 0)).ToList(), new List<ChuKl>(), chuaBo)), "DEN_SUCO 5 ||");
+            k.Chu("bố cục khác nhau: không nhắc", viet(KlLoaiTru.BanChep(den.Concat(Enumerable.Range(0, 6).Select(i => tb("f" + i, "DEN_SUCO", 50 + py[i] * 2, px[i]))).ToList(), t1, chuaBo)), "");
+            k.Chu("bản sao của hình trên sơ đồ đã bỏ", viet(KlLoaiTru.BanChep(haiCho, new List<ChuKl>(), new HashSet<string>(den.Select(d => d.Handle)))), "DEN_SUCO 5 sơ đồ, chi tiết đã bỏ|");
+
+            // ----- van chưa rõ cỡ, bơm, quạt chưa rõ loại -----
+            k.Chu("van nằm trên ống DN100, cách ống DN25 1 m", KlLoaiTru.OngDuoi(tb("v", "", 5, 0.1), new List<NetKl> { On("o1", "DN25", 0, 1.1, 10, 1.1), On("o2", "DN100", 0, 0, 10, 0) }), "ONG_DN100");
+            k.Chu("van đứng rời", KlLoaiTru.OngDuoi(tb("v", "", 5, 2), new List<NetKl> { On("o2", "DN100", 0, 0, 10, 0) }), "");
+            Func<string, string, string> loai = (tho, s) => nd.LoaiTheoChu(tho, tb("b", "", 0, 0), new List<ChuKl> { Chu(s, 0.8, 0), Chu("JP-01 PAF-01", 9, 0) });
+            k.Chu("loại bơm, quạt theo chữ cạnh", string.Join(" ", new[] { loai("NUOC_BOM_?", "EP-01"), loai("NUOC_BOM_?", "BƠM DIESEL"), loai("NUOC_BOM_?", "BƠM BÙ ÁP"), loai("QUAT_?", "SEF-02"), loai("QUAT_?", "QUẠT TĂNG ÁP"), loai("QUAT_?", "FAF-1") }),
+                "NUOC_BOM_DIEN NUOC_BOM_DIESEL NUOC_BOM_BU QUAT_HUT_KHOI QUAT_TANG_AP QUAT_BU_KHI");
+            k.Chu("chữ không nói loại", loai("NUOC_BOM_?", "CÁP ĐIỆN 3x2.5"), "");
         }
     }
 }

@@ -30,7 +30,7 @@ namespace TKPCCC.KhoiLuong
         readonly TheKl[] trang;
         readonly bool[] cu; // thẻ còn hiện số của phiên trước: nạp lại lúc mở tới
         readonly Label cau = new Label();
-        bool canBocLai;
+        bool dangBoc;
 
         /// Phiên đang hiện trên cửa sổ; null = bản vẽ đang mở chưa bóc.
         internal PhienKl Phien { get; private set; }
@@ -40,7 +40,6 @@ namespace TKPCCC.KhoiLuong
         {
             bool moi = the == null || the.IsDisposed;
             if (moi) the = new CuaSoKhoiLuong();
-            the.canBocLai = false; // lệnh vừa quét xong
             int i = Array.IndexOf(KHOA_THE, (tenThe ?? "").ToLowerInvariant());
             if (i >= 0) the.tab.SelectedIndex = i;
             the.NapHet();
@@ -61,7 +60,7 @@ namespace TKPCCC.KhoiLuong
             tab.Dock = DockStyle.Fill;
             for (int i = 0; i < trang.Length; i++) { TabPage p = CuaSoTinhToan.The(ten[i]); p.Controls.Add(trang[i]); tab.TabPages.Add(p); }
             tab.SelectedIndex = 0; // chưa có cửa sổ thật thì đang là -1
-            tab.SelectedIndexChanged += delegate { GiaoDien.An(DoiThe); };
+            tab.SelectedIndexChanged += delegate { GiaoDien.An(NapThe); };
 
             Panel chan = new Panel(); chan.Dock = DockStyle.Bottom; chan.Height = 40; chan.Padding = new Padding(6, 4, 6, 4);
             cau.Dock = DockStyle.Fill; cau.TextAlign = ContentAlignment.MiddleLeft; cau.AutoEllipsis = true; cau.Padding = new Padding(8, 0, 0, 0);
@@ -86,7 +85,7 @@ namespace TKPCCC.KhoiLuong
             return l;
         }
 
-        void TheoBanVe() { if (PhienBanVe() != Phien) { canBocLai = false; NapHet(); } }
+        void TheoBanVe() { if (PhienBanVe() != Phien || tab.SelectedIndex == 0 && PhienCu()) NapHet(); }
 
         // Gọi trong sự kiện Activated: lỗi mà hiện hộp thoại thì đóng hộp lại Activated, lặp mãi.
         static PhienKl PhienBanVe()
@@ -95,9 +94,17 @@ namespace TKPCCC.KhoiLuong
             catch (Exception) { return null; }
         }
 
+        /// Phiên tự nhớ nó quét theo bảng gán nào, nên đổi gán ở bản vẽ khác hay bằng lệnh gõ tay cũng biết. Không đọc được dữ liệu thì để hàm bóc báo lỗi.
+        static bool PhienCu()
+        {
+            try { return Lenh.KL_PhienCu(); }
+            catch (Exception) { return false; }
+        }
+
         /// Đọc lại phiên của bản vẽ đang mở, nạp thẻ đang hiện; thẻ khác nạp khi mở tới.
         internal void NapHet()
         {
+            try { Lenh.KL_TinhMoi(); } catch (Exception) { } // thiếu file dữ liệu: thẻ tự báo khi nạp
             Phien = PhienBanVe();
             Text = "Bóc khối lượng" + (Phien == null || Phien.BanVe == "" ? "" : " — " + Phien.BanVe);
             for (int i = 0; i < cu.Length; i++) cu[i] = true;
@@ -108,20 +115,16 @@ namespace TKPCCC.KhoiLuong
         void NapThe()
         {
             int i = tab.SelectedIndex;
+            if (i == 0 && !dangBoc && PhienCu()) { BocLai(); return; }
             if (!cu[i]) return;
             cu[i] = false;
             trang[i].Nap(Phien);
         }
 
-        void DoiThe()
-        {
-            if (tab.SelectedIndex == 0 && canBocLai) BocLai(); else NapThe();
-        }
-
         /// Vừa sửa gán, block, layer: thẻ Khối lượng phải quét lại bản vẽ mới đúng.
         internal void DaSua(string daLam)
         {
-            if (Phien != null) canBocLai = true;
+            Lenh.KL_DanhDauCu();
             Bao(daLam + (Phien != null ? " Mở thẻ Khối lượng là máy tự bóc lại." : ""), false);
         }
 
@@ -130,18 +133,28 @@ namespace TKPCCC.KhoiLuong
         {
             if (Phien != null) { Lenh.KL_TinhLai(); cu[0] = true; }
             Bao(daLam + (Phien != null ? " Khối lượng đã tính lại." : ""), false);
+            Luu();
         }
 
-        internal void BocLai()
+        /// Cất phần người dùng gõ vào bản vẽ, gọi sau mỗi lần sửa.
+        internal void Luu()
+        {
+            string loi = Lenh.KL_LuuSua();
+            if (loi != "") Bao("Chưa cất được phần bạn gõ vào bản vẽ (đóng bản vẽ là mất): " + loi, true);
+        }
+
+        /// Phiên cũ thì bóc lại; false = không bóc lại được, đừng dùng số đang có.
+        internal bool SoMoi() { return !PhienCu() || BocLai(); }
+
+        internal bool BocLai()
         {
             string loi;
-            Cursor = Cursors.WaitCursor;
-            try { loi = Lenh.KL_BocLai(); }
-            finally { Cursor = Cursors.Default; }
-            if (loi == "") canBocLai = false;
-            NapHet();
+            Cursor = Cursors.WaitCursor; dangBoc = true;
+            try { loi = Lenh.KL_BocLai(); NapHet(); }
+            finally { Cursor = Cursors.Default; dangBoc = false; }
             if (loi != "") Bao("Chưa bóc lại được: " + loi, true);
             else if (Phien != null) Bao("Đã bóc lại, " + Phien.Dong.Count(d => !d.An) + " dòng.", false);
+            return loi == "";
         }
 
         internal void Bao(string chu, bool loi)

@@ -50,14 +50,28 @@ namespace TKPCCC
 {
     public class VatTu { public string ma { get; set; } public string ten { get; set; } public string dvt { get; set; } public string he { get; set; } public string loai { get; set; } }
 
-    public class Lenh
+    public partial class Lenh
     {
         public static bool NenSang;
         public static string ThuMucAnh = AppDomain.CurrentDomain.BaseDirectory;
         public static string BoDau(string s) { return TKPCCC.TinhToan.ChuVn.BoDau(s).ToLowerInvariant(); }
 
         // ---------- phiên giả ----------
-        public static PhienKl Phien; public static int SoLanBoc, SoLanTinh; public static List<string> DaXem = new List<string>(); public static List<string> DaGan = new List<string>(); public static string LoiGan = "";
+        static PhienKl phien; static readonly Dictionary<PhienKl, string> dau = new Dictionary<PhienKl, string>();
+        /// Phiên mới đặt vào coi như vừa quét xong: nhớ dấu của bảng gán lúc đó, như Lenh thật.
+        public static PhienKl Phien { get { return phien; } set { phien = value; if (value != null && !dau.ContainsKey(value)) dau[value] = Dau(value); } }
+        public static int LanGan; static string Dau(PhienKl p) { return LanGan + "|" + p.TuyChon.MayDoan + p.TuyChon.BoBangKyHieu + p.TuyChon.KeLayerTat; }
+        public static bool KL_PhienCu() { return phien != null && dau[phien] != Dau(phien); }
+        public static void KL_DanhDauCu() { if (phien != null) dau[phien] = ""; }
+        public static void KL_TinhMoi() { }
+        public static int SoLanLuu; public static string LoiLuu = "", FileCat = "";
+        public static string KL_LuuSua() { SoLanLuu++; return LoiLuu; }
+        public static Dong KL_DongTay(string ma)
+        {
+            Dong r = KlTinh.Gop(new List<Mon> { new Mon { Ma = ma, Sl = 1 } }, new List<ThemKl>(), new List<KhuKl>(), KL_DuLieu(), new TuyChonKl { SuyRa = false }, new List<string>()).First(x => x.Ma == ma);
+            return new Dong { Muc = r.Muc, Ma = ma, Ten = r.Ten, Dvt = r.Dvt, HaoHut = r.HaoHut, HaoHutMay = r.HaoHutMay, Cach = CachKl.Tay, Chot = 0 };
+        }
+        public static int SoLanBoc, SoLanTinh; public static List<string> DaXem = new List<string>(); public static List<string> DaGan = new List<string>(); public static string LoiGan = "";
         public static string FileRieng; static BoDuLieu dl; static List<LopMauKl> lop; static Dictionary<string, string> tenBlock = new Dictionary<string, string>();
 
         public static BoDuLieu KL_DuLieu()
@@ -83,12 +97,12 @@ namespace TKPCCC
             Dong tu = Phien.Dong.First(d => d.Ma == "HVT_TU"), voi = Phien.Dong.First(d => d.Ma == "HVT_VOI");
             voi.May = tu.Dung * KL_DuLieu().Tri("SO_HONG_TU"); voi.An = voi.May == 0;
         }
-        public static string KL_XuatExcel(out string file) { file = "Z:\\khong_co\\thu_KL.xlsx"; return ""; }
+        public static string KL_XuatExcel(out string file) { file = "Z:\\khong_co\\thu_KL.xlsx"; Phien.FileCat = FileCat; return ""; }
         public static string LoiWeb = "Web nội bộ chưa bật.", NhacWeb = "";
         public static string KL_GuiWeb(out string nhac) { nhac = NhacWeb; return LoiWeb; }
         public static int KL_ChonVaPhong(List<string> h) { DaXem = h; return h.Count; }
-        public static string KL_GanBlock(BlockLa b, string ma) { if (LoiGan != "") return LoiGan; DaGan.Add(b.Ten + "=" + ma); b.Ma = ma == "-" ? "" : ma; b.DaGan = ma != ""; return ""; }
-        public static string KL_GanLop(LopLa l, string ma) { DaGan.Add(l.Lop + "=" + ma); l.Ma = ma == "-" ? "" : ma; l.DaGan = ma != ""; return ""; }
+        public static string KL_GanBlock(BlockLa b, string ma) { if (LoiGan != "") return LoiGan; LanGan++; DaGan.Add(b.Ten + "=" + ma); b.Ma = ma == "-" ? "" : ma; b.DaGan = ma != ""; return ""; }
+        public static string KL_GanLop(LopLa l, string ma) { LanGan++; DaGan.Add(l.Lop + "=" + ma); l.Ma = ma == "-" ? "" : ma; l.DaGan = ma != ""; return ""; }
         public static int SoLanAnh;
         public static string KL_AnhBlock(BlockLa b) { SoLanAnh++; return Ve("la_" + b.So, b.Chu.Count > 0 ? b.Chu[0] : ""); }
 
@@ -104,7 +118,7 @@ namespace TKPCCC
         }
         public static string KL_DoiTenBlock(string ma, string ten) { tenBlock[ma] = ten; return ""; }
         public static string KL_TraMau(string ma) { tenBlock.Remove(ma); return ""; }
-        public static string KL_ThayBanVe(string ma) { DaGan.Add("thay " + ma); return ""; }
+        public static string KL_ThayBanVe(string ma, out string bao) { DaGan.Add("thay " + ma); bao = "Đã thay ký hiệu " + ma + "."; return ""; }
         public static List<LopMauKl> KL_DsLopMau()
         {
             if (lop == null) lop = KL_DuLieu().LopMau;

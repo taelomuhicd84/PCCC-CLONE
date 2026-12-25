@@ -185,6 +185,25 @@ Co 'web: noi ten dong bi bo' 'web nhac=\[khong gui 1 dong [^\]]*: gia treo\.\]'
 Co 'web: moi ma dung bang cot Dung' 'web lech_bang=\[\] so_ma='
 Co 'lenh in bo hao hut dang dung' 'Hao h.t: Theo b.ng c.a b.n \('
 Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) 'web: khong loi' "$T\web.out.txt"
+
+# ===== Lan 7: gan, doi ten tu cua so. So mong doi nam trong ThuKlMau.cs (CaLop, CaBlock, CaHinh1..3) =====
+function Ca([string]$ten, [string]$rieng, [int]$so, [string[]]$dong) {
+  New-Item -ItemType Directory -Force "$T\$rieng" | Out-Null
+  $env:TKPCCC_MAU_RIENG = "$T\$rieng"; $env:TKPCCC_CAI_DAT = "$T\$rieng\cai_dat.json"; if (-not (Test-Path $env:TKPCCC_CAI_DAT)) { '{}' | Set-Content -Encoding ascii $env:TKPCCC_CAI_DAT }
+  $script:out = Chay $ten $dong
+  foreach ($m in [regex]::Matches($script:out, '\[THU\] ca SAI ([^\r\n]*)')) { Kiem $false $m.Groups[1].Value "$T\$ten.out.txt" }
+  $n = [regex]::Matches($script:out, '\[THU\] ca DUNG ').Count
+  Kiem ($n -eq $so) "${ten}: $so phep dung" "$n / $so, $T\$ten.out.txt"
+  Kiem (-not ($script:out -match '\[THU\] LOI|FATAL|\[TKPCCC\] L.i: ')) "${ten}: khong ngoai le" "$T\$ten.out.txt"
+}
+Ca 'ganlop' 'r_lop' 13 ((Thu 'ca~Lop') + @('PCCC_KL_LAYER', 'Nhanhet'))
+Co 'Nhan het bo qua ma khong co trong danh muc' 'PCCC_KL_LAYER nhan=0'
+Ca 'ganblock' 'r_block' 19 ((Thu 'ca~Block') + @('ZOOM', 'E', 'PCCC_KL_BLOCK', 'Gan', 'L', '', 'BC_LUA') + (Thu 'ca~Gan'))
+Ca 'hinh1' 'r_hinh' 1 (Thu 'ca~Hinh1')
+Ca 'hinh2' 'r_hinh' 5 (Thu 'ca~Hinh2')
+Co 'G-T8 co cau nhac khac hinh' 'Ch. .: Block "KH1"'
+Ca 'hinh3' 'r_hinh' 1 (Thu 'ca~Hinh3')
+Ca 'hinh4' 'r_hinh' 3 (Thu 'ca~Hinh4')
 "Log: $T"
 if ($script:loi) { "CO $($script:loi) LOI"; exit 1 }
 'TAT CA DAT'

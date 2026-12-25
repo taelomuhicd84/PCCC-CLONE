@@ -273,6 +273,8 @@
     { "ma": "HOP_NGUON_MFD", "ten": "Hộp nguồn cho van gió có động cơ", "dvt": "cái", "he": "KHOI", "loai": "khac" },
     { "ma": "CUA_PHU_KIEN", "ten": "Bản lề, khoá, tay nắm cửa chống cháy", "dvt": "bộ", "he": "NGAN", "loai": "khac" },
     { "ma": "SET_DO", "ten": "Đo, kiểm tra điện trở nối đất", "dvt": "gói", "he": "SET", "loai": "khac" },
-    { "ma": "DV_KIEM_DINH", "ten": "Kiểm định phương tiện PCCC (bơm, quạt, ống gió, cửa)", "dvt": "lô", "he": "KHAC", "loai": "khac" }
+    { "ma": "DV_KIEM_DINH", "ten": "Kiểm định phương tiện PCCC (bơm, quạt, ống gió, cửa)", "dvt": "lô", "he": "KHAC", "loai": "khac" },
+    { "ma": "FOAM_DAU", "ten": "Đầu phun foam (bọt chữa cháy)", "dvt": "cái", "he": "SPR", "loai": "block", "ky_hieu": "FO" },
+    { "ma": "DEN_FIRE", "ten": "Đèn báo vị trí họng nước, trụ nước chữa cháy", "dvt": "bộ", "he": "DEN", "loai": "block", "ky_hieu": "FIRE" }
   ]
 }

@@ -70,6 +70,7 @@ public static class ThuKlTrang
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start();
         Lenh.FileRieng = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mau_cua_toi.json");
         ChuaBoc(); KhoiLuong(); DoiBanVe(); Gan(); Mau(); Layer(); QuyUoc(); SuyRaThat(); AnhBlock(); Nhin();
+        loiSo += ThuKlGan.Chay();
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
 
@@ -172,7 +173,10 @@ public static class ThuKlTrang
         g.CurrentCell = HangMa(g, "TAY_1").Cells["ten"]; Bam(The(0), "Xoá dòng"); Kt("  xoá dòng gõ tay", HangMa(g, "TAY_1") == null && HangMa(g, "TAY_2") != null, "còn");
         g.CurrentCell = HangMa(g, "BC_KHOI").Cells["ten"]; Bam(The(0), "Xoá dòng"); Kt("  dòng máy đo không xoá, chỉ cách gõ 0", HangMa(g, "BC_KHOI") != null && Cau().Contains("gõ 0"), Cau());
 
-        Bam(The(0), "Xuất Excel"); Kt("xuất Excel: báo đường dẫn", Cau().Contains("thu_KL.xlsx"), Cau()); Bam(The(0), "Gửi web"); Kt("web chưa bật: báo lỗi", Cau().Contains("chưa bật"), Cau());
+        int luu = Lenh.SoLanLuu; Go(HangMa(g, "BC_KHOI"), "ghi", "gồm 2 cái dự phòng"); Go(HangMa(g, "BC_KHOI"), "dung", "42"); Go(HangMa(g, "BC_KHOI"), "dung", null); Kt("sửa ghi chú, số: cất vào bản vẽ mỗi lần một lượt, mở ô rồi thôi thì không", Lenh.SoLanLuu == luu + 2, (Lenh.SoLanLuu - luu).ToString());
+        Lenh.LoiLuu = "bản vẽ đang khoá"; Go(HangMa(g, "BC_KHOI"), "dung", ""); Lenh.LoiLuu = ""; Kt("  không cất được: báo ở chân cửa sổ", Cau().Contains("Chưa cất được") && Cau().Contains("đang khoá"), Cau());
+        Bam(The(0), "Xuất Excel"); Kt("xuất Excel: báo đường dẫn", Cau().Contains("thu_KL.xlsx") && !Cau().Contains("cất thành"), Cau());
+        Lenh.FileCat = "Z:\\khong_co\\thu_KL_cu_20261225_200000.xlsx"; Bam(The(0), "Xuất Excel"); Lenh.FileCat = ""; Kt("  file cũ đã sửa: nói cất thành tên gì", Cau().Contains("cất thành thu_KL_cu_20261225_200000.xlsx"), Cau()); Bam(The(0), "Gửi web"); Kt("web chưa bật: báo lỗi", Cau().Contains("chưa bật"), Cau());
         string loiWeb = Lenh.LoiWeb; Lenh.LoiWeb = ""; Lenh.NhacWeb = "Không gửi 1 dòng vì không có mã trong danh mục: Giá treo tủ."; Bam(The(0), "Gửi web"); Kt("gửi web xong: nói dòng nào không gửi", Cau().Contains("Đã gửi") && Cau().Contains("Giá treo tủ"), Cau()); Lenh.LoiWeb = loiWeb; Lenh.NhacWeb = "";
         AcDoc doc = AcApp.DocumentManager.MdiActiveDocument; Bam(The(0), "Chèn bảng"); Kt("chèn bảng: gửi lệnh, cất cửa sổ", AcDoc.Gui.Last() == "PCCC_KL_BANG" && !cs.Visible, AcDoc.Gui.Last()); doc.Xong(true); Bom(); Kt("  Esc thì hiện lại", cs.Visible, "mất");
         Bam(The(0), "Bóc lại"); Kt("bóc lại: giữ dòng gõ tay", HangMa(g, "TAY_2") != null && Cau().Contains("Đã bóc lại"), Cau());
@@ -187,6 +191,17 @@ public static class ThuKlTrang
         Kt("đổi bản vẽ: cửa sổ hiện ngay số của bản đó", cs.Text.Contains("ban_2.dwg") && Kl().Rows.Count == 2 && r != null && O(r, "dung") == "7", cs.Text + " " + Kl().Rows.Count);
         Lenh.Phien = null; AcApp.DocumentManager.DoiBanVe(); Bom();
         Kt("  sang bản chưa bóc: lưới trống, có câu chỉ việc", Kl().Rows.Count == 0 && Cau().Contains("chưa bóc") && !cs.Text.Contains(".dwg"), cs.Text + " " + Kl().Rows.Count + " " + Cau());
+
+        // hai bản vẽ cùng đã bóc, gán ở bản A: bản nào mở lại cũng phải bóc lại, dù cửa sổ đã sang bản khác ở giữa
+        b = PhienMau(); b.BanVe = "ban_2.dwg"; Lenh.Phien = b; PhienKl a = PhienMau(); Mo(a); MoThe(1); int boc = Lenh.SoLanBoc;
+        LuoiGan lu = F<LuoiGan>(The(1), "luoi"); DataGridView g = F<DataGridView>(lu, "g"); g.ClearSelection(); Hang(g, "ten", "KHUNG_TEN_A1").Selected = true; Bam(lu, "Không đếm");
+        Lenh.Phien = b; AcApp.DocumentManager.DoiBanVe(); Bom(); Lenh.Phien = a; AcApp.DocumentManager.DoiBanVe(); Bom(); Kt("gán ở bản A, sang B rồi về A: đang ở thẻ khác thì chưa bóc", Lenh.SoLanBoc == boc, (Lenh.SoLanBoc - boc).ToString());
+        MoThe(0); Kt("  mở thẻ Khối lượng của A: bóc lại đúng một lần", Lenh.SoLanBoc == boc + 1 && Cau().Contains("Đã bóc lại"), (Lenh.SoLanBoc - boc) + Cau());
+        Lenh.Phien = b; AcApp.DocumentManager.DoiBanVe(); Bom(); Kt("  sang B khi đang ở thẻ Khối lượng: B cũng bóc lại một lần", Lenh.SoLanBoc == boc + 2, (Lenh.SoLanBoc - boc).ToString());
+        AcApp.DocumentManager.DoiBanVe(); Bom(); Kt("  không đổi gì thì thôi", Lenh.SoLanBoc == boc + 2, (Lenh.SoLanBoc - boc).ToString());
+        Lenh.LanGan++; Bam(The(0), "Xuất Excel"); Kt("gán bằng lệnh gõ tay rồi bấm Xuất Excel: bóc lại trước khi ghi", Lenh.SoLanBoc == boc + 3 && Cau().Contains("Đã ghi"), (Lenh.SoLanBoc - boc) + Cau());
+        Lenh.LanGan++; Bam(The(0), "Gửi web"); Kt("  Gửi web cũng vậy", Lenh.SoLanBoc == boc + 4, (Lenh.SoLanBoc - boc).ToString());
+        Lenh.LanGan++; Bam(The(0), "Chèn bảng"); Kt("  Chèn bảng cũng vậy", Lenh.SoLanBoc == boc + 5 && AcDoc.Gui.Last() == "PCCC_KL_BANG", (Lenh.SoLanBoc - boc).ToString()); AcApp.DocumentManager.MdiActiveDocument.Xong(true); Bom();
     }
 
     static void BamO(DataGridView g, DataGridViewRow r, string cot)
@@ -263,6 +278,12 @@ public static class ThuKlTrang
         Go(HangMa(g, "HVT_TU"), "dung", "6"); // 6 tủ × 1 cuộn, 1 lăng mỗi tủ
         Kt("  gõ 6 tủ: vòi 6, lăng 6 ngay trên lưới, không quét lại", O(HangMa(g, "HVT_VOI"), "dung") == "6" && O(HangMa(g, "HVT_LANG"), "dung") == "6" && Lenh.SoLanBoc == boc, O(HangMa(g, "HVT_VOI"), "dung"));
         Go(HangMa(g, "HVT_TU"), "dung", ""); Kt("  xoá trống: vòi, lăng về 4", O(HangMa(g, "HVT_VOI"), "dung") == "4" && O(HangMa(g, "HVT_LANG"), "dung") == "4", O(HangMa(g, "HVT_VOI"), "dung"));
+
+        // dòng thêm tay có mã: hao hụt, mục in như dòng máy đo. Ống thép 20 %: 30 × 1,2 = 36; dây báo cháy in ở mục Báo cháy chứ không phải mục Dây
+        Action<string> chonMa = ma => { AcApp.TrongHop = f => { F<TextBox>(f, "loc").Text = ma; Bom(); DataGridView ds = F<DataGridView>(f, "ds"); ds.CurrentCell = ds.Rows.Cast<DataGridViewRow>().First(x => ((VatTu)x.Tag).ma == ma).Cells[1]; f.GetType().GetMethod("Xong", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(f, null); }; Bam(The(0), "Thêm dòng…"); };
+        chonMa("ONG_DN50"); Go(HangMa(g, "ONG_DN50"), "dung", "30"); Kt("thêm tay ONG_DN50 30 m: hao hụt 20, đặt hàng 36,00", O(HangMa(g, "ONG_DN50"), "hh") == "20" && O(HangMa(g, "ONG_DN50"), "dat") == "36,00", O(HangMa(g, "ONG_DN50"), "hh") + "|" + O(HangMa(g, "ONG_DN50"), "dat"));
+        chonMa("DAY_BC_10"); Kt("  thêm tay DAY_BC_10: vào mục BAO_CHAY, hao hụt 10", ((Dong)HangMa(g, "DAY_BC_10").Tag).Muc == "BAO_CHAY" && O(HangMa(g, "DAY_BC_10"), "hh") == "10", ((Dong)HangMa(g, "DAY_BC_10").Tag).Muc);
+        foreach (string ma in new[] { "ONG_DN50", "DAY_BC_10" }) { g.CurrentCell = HangMa(g, ma).Cells["ten"]; Bam(The(0), "Xoá dòng"); }
 
         MoThe(4); TheKl t = The(4); Button bang = CayCon(t).OfType<Button>().First(b => b.Text == "Theo bảng của bạn"), dm = CayCon(t).OfType<Button>().First(b => b.Text.StartsWith("Theo định mức")); Label sua = F<Label>(t, "nhanBo"); DataGridView so = F<DataGridView>(t, "gSo");
         Func<string> sang = () => (bang.BackColor == GiaoDien.Cam ? "bang " : "") + (dm.BackColor == GiaoDien.Cam ? "dm " : "") + (sua.Visible ? "sua" : "");

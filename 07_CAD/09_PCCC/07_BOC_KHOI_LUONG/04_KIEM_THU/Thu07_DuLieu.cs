@@ -14,6 +14,11 @@ namespace TKPCCC.TinhToan
             return BoDuLieu.Doc(Path.Combine(g, "vat_tu.json"), Path.Combine(g, "khoi_luong.json"), rieng);
         }
 
+        static int SoQuyTac(string f)
+        {
+            return ((System.Collections.IDictionary)((System.Collections.Generic.Dictionary<string, object>)new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(File.ReadAllText(f)))["quy_tac"]).Count;
+        }
+
         public static void Chay(ThuKiem k)
         {
             BoDuLieu d = Mau("");
@@ -49,6 +54,18 @@ namespace TKPCCC.TinhToan
                 k.Dung("chuyển bộ định mức, ghi, đọc lại: 0,5 / 1 / 2 / 0,5 / 1 / 0", b.BoHaoHut == BoDuLieu.BO_DINH_MUC && new[] { "HH_ONG", "HH_DAY", "HH_LUON_NHUA", "HH_LUON_KL", "HH_CAP", "HH_TON" }.Select(b.Tri).SequenceEqual(new double[] { 0.5, 1, 2, 0.5, 1, 0 }));
                 b.DatBoHaoHut(BoDuLieu.BO_BANG);
                 k.Dung("chuyển về bộ của người dùng, quy ước khác không đổi", b.BoHaoHut == BoDuLieu.BO_BANG && b.Tri("HH_ONG") == 20 && b.QuyUoc.All(q => q.Tri == q.Goc));
+                k.Dung("chỉ ghi quy tắc bạn đổi (1 trong nhiều), không ghi trạng thái của quy tắc khác", SoQuyTac(f) == (d.QuyTac.First(q => q.Ma == "SPR_NAP_CHUP").Bat ? 0 : 1));
+
+                // file riêng sửa tay, đúng cú pháp: null thì bỏ qua khoá đó, số trong chuỗi đọc kiểu Việt Nam (3,5 = 3.5; "10%" = 10), sai kiểu thì báo chứ không ném lỗi, không áp nửa chừng
+                Func<string, BoDuLieu> doc = delegate(string js) { File.WriteAllText(f, js); try { return Mau(f); } catch (Exception ex) { return new BoDuLieu { LoiRieng = "NÉM " + ex.GetType().Name }; } };
+                BoDuLieu e = doc("{\"gan_lop\":{\"X|7|Continuous\":null,\"Y\":\"ONG_DN50\"},\"gan_block\":{\"X\":null},\"block_thay\":{\"BC_KHOI\":\"KH1\"},\"quy_uoc\":{\"HH_DAY\":null},\"quy_tac\":{\"HVT_VOI\":null}}");
+                k.Dung("giá trị null: bỏ khoá đó, phần còn lại vẫn áp; file cũ chưa có vân tay vẫn đọc: " + e.LoiRieng, e.LoiRieng == "" && e.GanLop.Count == 1 && e.GanLop["Y"] == "ONG_DN50" && e.GanBlock.Count == 0 && e.BlockThay["BC_KHOI"] == "KH1" && e.VanTayThay.Count == 0 && e.Tri("HH_DAY") == 10 && e.QuyTac.Select(q => q.Bat).SequenceEqual(d.QuyTac.Select(q => q.Bat)));
+                e = doc("{\"quy_uoc\":{\"HH_DAY\":\"3,5\",\"HH_ONG\":\"10%\"}}"); k.Dung("số trong chuỗi: 3,5 và 10% " + e.LoiRieng, e.LoiRieng == "" && e.Tri("HH_DAY") == 3.5 && e.Tri("HH_ONG") == 10);
+                foreach (string js in new[] { "{\"gan_lop\":{\"Y\":\"ONG_DN50\"},\"quy_uoc\":{\"HH_DAY\":\"mười\"}}", "{\"gan_lop\":{\"Y\":\"ONG_DN50\"},\"gan_block\":[1]}", "{\"gan_lop\":{\"Y\":\"ONG_DN50\"},\"quy_tac\":{\"HVT_VOI\":\"tắt\"}}", "{\"gan_lop\":{\"Y\":\"ONG_DN50\"},\"quy_uoc\":{\"HH_DAY\":[1]}}" })
+                {
+                    e = doc(js); bool giu = false; try { e.LuuRieng(); } catch (IOException) { giu = true; }
+                    k.Dung("sai kiểu: báo tên file, không áp nửa chừng, không ghi đè: " + e.LoiRieng, e.LoiRieng.Contains("mau_cua_toi.json") && e.GanLop.Count == 0 && giu && File.ReadAllText(f) == js);
+                }
                 File.WriteAllText(f, "{ hỏng");
                 BoDuLieu c = Mau(f); bool chan = false;
                 try { c.LuuRieng(); } catch (IOException) { chan = true; }

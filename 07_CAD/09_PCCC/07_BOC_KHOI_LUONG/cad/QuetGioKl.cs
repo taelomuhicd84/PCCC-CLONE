@@ -99,6 +99,8 @@ namespace TKPCCC
                             break;
                     }
                 }
+                int rt, ct; string eiTen;
+                if ((k.Kieu == KieuGio.Mieng || k.Kieu == KieuGio.Van) && k.H1 == 0 && Nd.CoGio(ten, out rt, out ct, out eiTen)) { k.W1 = rt; k.H1 = ct; k.Ei = eiTen; } // "GV400x200"
                 k.Dai = double.IsNaN(dai) ? 0 : dai / 1000;
                 if (br.ObjectId != Bc.Goc) { double cu; string cha = TenBlock((BlockReference)Bc.Tr.GetObject(Bc.Goc, OpenMode.ForRead), Bc.Tr); chua.Add(Bc.Goc); gioTrong.TryGetValue(cha, out cu); gioTrong[cha] = cu + (k.Kieu == KieuGio.Ong ? nhan * k.Dai : 0); }
                 gom.Truc = Truc(br, tf, k.Dai);
@@ -155,8 +157,8 @@ namespace TKPCCC
             /// Ống gió vẽ hai nét trên layer ống gió: ghép mép ở KlOngGioNet, nét đã ghép không còn báo là nét chưa rõ mã.
             void OngHaiNet(List<ChuCoGio> chu)
             {
-                List<NetGom> net = Net.Where(n => n.Cha == "" && n.M.Ma == "" && (n.L.GoiY.Loai == "ong_gio" || n.L.Ma.StartsWith("ONG_GIO_", StringComparison.Ordinal)) && !RE_MIENG.IsMatch(Hoa(n.L.Lop)))
-                    .Concat(NetLa.Where(n => RE_LOP_GIO.IsMatch(Hoa(n.L.Lop)))).ToList();
+                List<NetGom> net = Net.Where(n => (n.L.DaGan || n.Cha == "" && Bc.Doan != null) && n.M.Ma == "" && (n.L.GoiY.Loai == "ong_gio" || n.L.Ma.StartsWith("ONG_GIO_", StringComparison.Ordinal)) && (n.L.DaGan || !RE_MIENG.IsMatch(Hoa(n.L.Lop))))
+                    .Concat(NetLa.Where(n => Bc.Doan != null && RE_LOP_GIO.IsMatch(Hoa(n.L.Lop)))).ToList();
                 if (net.Count == 0) return;
                 List<double[]> daCo = Gio.Where(g => g.K.Kieu == KieuGio.Ong).Select(g => new[] { g.Truc[0], g.Truc[1], g.Truc[2], g.Truc[3], g.K.W1 / 1000.0 }).ToList();
                 KqOngNet kq = KlOngGioNet.Ghep(net.Select(n => n.N).ToList(), chu, CHU_CACH, ngat, Chu.Where(c => RE_QUAT.IsMatch(Hoa(c.Chu))).Select(c => new[] { c.X, c.Y }).ToList(), daCo);
@@ -224,7 +226,7 @@ namespace TKPCCC
                     if (!Nd.CoGio(t.Chu, out x.R, out x.C, out x.Ei)) continue;
                     x.He = Nd.HeGio(t.Chu, out loai); if (loai == "ong") chu.Add(x);
                 }
-                if (Bc.Doan != null) OngHaiNet(chu);
+                OngHaiNet(chu); // tắt máy đoán thì chỉ ghép nét trên layer người dùng đã gán ống gió
                 PhanHe(chu);
                 List<GioGom> khoi = Gio.Distinct().Where(g => g.Nut == "" && g.K.Kieu == KieuGio.Ong && !haiNet.Contains(g)).ToList(); double chong = 0;
                 for (int i = 0; i < khoi.Count; i++)

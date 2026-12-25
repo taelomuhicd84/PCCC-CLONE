@@ -49,7 +49,8 @@ namespace TKPCCC
         /// caMau: đổi cả bộ, trả về gốc: layer trong bản vẽ lấy màu, nét của bảng dù bảng không đổi màu (PCCC_ONG tạo layer màu khác bảng); không thì giữ màu bản vẽ.
         static string KL_ApLop(List<LopMauKl> ds, bool caMau)
         {
-            return KL_Lam(delegate(Document doc, Transaction tr)
+            List<string[]> daDoi = new List<string[]>(); // {tên cũ, tên mới} của layer có trong bản vẽ
+            string loi = KL_Lam(delegate(Document doc, Transaction tr)
             {
                 Database db = doc.Database;
                 BoDuLieu d = KL_DuLieuGhi();
@@ -58,7 +59,11 @@ namespace TKPCCC
                 List<int> doi = Enumerable.Range(0, cu.Count).Where(i => moi[i].Ten != cu[i].Ten || moi[i].Mau != cu[i].Mau || !KL_Cung(moi[i].KieuNet, cu[i].KieuNet)).ToList();
                 if (doi.Count == 0) return "Layer mẫu không có gì đổi.";
                 List<string[]> bang = CaiDat.LopDay();
-                foreach (int i in doi) KL_KiemLop(moi[i], cu[i], cu, moi, bang);
+                foreach (int i in doi)
+                {
+                    KL_KiemLop(moi[i], cu[i], cu, moi, bang);
+                    if (!KL_Cung(moi[i].Ten, cu[i].Ten)) KL_KiemGan(d.GanLop, cu[i].Ten, moi[i].Ten, moi[i].Ma, KL_LopCu(d, moi[i]), "layer");
+                }
 
                 List<string> thieuNet = new List<string>(); int doiTen = 0, gop = 0; bool sua = false;
                 foreach (int i in doi)
@@ -68,6 +73,7 @@ namespace TKPCCC
                     bool daCo = !KL_Cung(m.Ten, c.Ten) && lt.Has(m.Ten);
                     if (lt.Has(c.Ten))
                     {
+                        if (m.Ten != c.Ten) daDoi.Add(new[] { c.Ten, m.Ten });
                         if (daCo) { KL_ChuyenLop(db, tr, lt[c.Ten], lt[m.Ten]); gop++; }
                         else
                         {
@@ -85,10 +91,11 @@ namespace TKPCCC
                     bang.RemoveAll(x => KL_Cung(x[0], m.Ten) && (x != r || veGoc));
                     if (KL_Cung(m.Ten, c.Ten)) continue;
                     foreach (string[] v in CaiDat.VAI_TRO) if (KL_Cung(CaiDat.Doc("day_" + v[0], ""), c.Ten)) CaiDat.Luu("day_" + v[0], m.Ten); // dây theo vai trò (trang Báo cháy) lưu tên layer
-                    if (m.Ma.StartsWith("he:", StringComparison.Ordinal)) continue; // thiết bị đếm theo block, không theo layer
+                    KL_MangKhoa(d.GanLop, c.Ten, m.Ten, m.Ma, KL_LopCu(d, m)); sua = true; // gán riêng theo màu, kiểu nét và Không đếm đi theo tên mới
                     string gan;
-                    if (d.GanLop.TryGetValue(m.Ten, out gan) && gan != m.Ma) { d.GanLop.Remove(m.Ten); sua = true; }
-                    if (!KL_Cung(c.Ten, TIEN_TO_LAYER + m.Ma)) { d.GanLop[c.Ten] = m.Ma; sua = true; }
+                    if (d.GanLop.TryGetValue(m.Ten, out gan) && gan == m.Ma) d.GanLop.Remove(m.Ten); // tên đang dùng thì bảng layer mẫu đã biết mã
+                    if (m.Ma.StartsWith("he:", StringComparison.Ordinal)) continue; // thiết bị đếm theo block, không theo layer
+                    if (!KL_Cung(c.Ten, TIEN_TO_LAYER + m.Ma) && !d.GanLop.ContainsKey(c.Ten)) d.GanLop[c.Ten] = m.Ma;
                 }
                 if (sua) d.LuuRieng();
                 CaiDat.LuuLopDay(bang);
@@ -97,6 +104,33 @@ namespace TKPCCC
                 return "PCCC_KL_LAYER sua=" + doi.Count + " doi_ten=" + doiTen + " gop=" + gop + KL_CauThieuNet(thieuNet)
                     + (gop > 0 ? ". Bản vẽ có sẵn layer trùng tên mới: đã chuyển nét sang, layer tên cũ để trống" : "");
             });
+            PhienKl p = loi == "" ? KL_Phien() : null;
+            if (p == null) return loi;
+            // Phiên đang mở theo tên mới: cửa sổ gán tiếp ở lưới dưới thì ghi đúng khoá.
+            foreach (LopLa l in p.Lop) { string[] x = daDoi.FirstOrDefault(y => KL_Cung(y[0], l.Lop)); if (x != null) l.Lop = x[1]; }
+            foreach (IGrouping<string, LopLa> g in p.Lop.GroupBy(l => l.Khoa, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).ToList())
+                foreach (LopLa l in g.Skip(1).ToList()) { LopLa dau = g.First(); dau.SoNet += l.SoNet; dau.Met += l.Met; dau.Handle.AddRange(l.Handle); p.Lop.Remove(l); }
+            return loi;
+        }
+
+        /// m.Ten là tên trước đây của chính mã này (tên gốc, hoặc tên đã nhớ khi đổi).
+        static bool KL_LopCu(BoDuLieu d, LopMauKl m)
+        {
+            string gan;
+            return KL_Cung(m.Ten, TIEN_TO_LAYER + CaiDat.BoHe(m.Ma)) || d.LopMau.Any(x => x.Ma == m.Ma && KL_Cung(x.Ten, m.Ten)) || d.GanLop.TryGetValue(m.Ten, out gan) && gan == m.Ma;
+        }
+
+        /// "" = bản vẽ đang mở có layer này; không thì câu lỗi.
+        static string KL_ThieuLop(string lop)
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            if (doc == null) return "Chưa mở bản vẽ nào.";
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                bool co = ((LayerTable)tr.GetObject(doc.Database.LayerTableId, OpenMode.ForRead)).Has(lop);
+                tr.Commit();
+                return co ? "" : "Layer \"" + lop + "\" không còn trong bản vẽ (đã đổi tên hoặc xoá): bấm Bóc lại rồi gán lại.";
+            }
         }
 
         static void KL_KiemLop(LopMauKl m, LopMauKl c, List<LopMauKl> cu, List<LopMauKl> moi, List<string[]> bang)
@@ -214,7 +248,7 @@ namespace TKPCCC
             else if (viec == "Nhanhet")
             {
                 int n = 0;
-                foreach (LopLa l in KL_PhienCo().Lop.Where(x => !x.DaGan && x.GoiY.Ma != "" && x.GoiY.Chac >= GoiY.NGUONG).ToList()) { KL_Nem(KL_GanLop(l, l.GoiY.Ma)); n++; }
+                foreach (LopLa l in KL_PhienCo().Lop.Where(x => !x.DaGan && x.GoiY.Chac >= GoiY.NGUONG && KL_DuLieu().Tim(x.GoiY.Ma) != null).ToList()) { KL_Nem(KL_GanLop(l, l.GoiY.Ma)); n++; }
                 ed.WriteMessage("\n[TKPCCC] PCCC_KL_LAYER nhan=" + n);
             }
             else if (viec == "Gan") KL_GanLopChon(doc);

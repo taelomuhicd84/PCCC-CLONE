@@ -3,8 +3,11 @@
 // Cỡ: block của người dùng vẽ đơn vị nào cũng được, chèn ra to bằng block mẫu (cạnh lớn của khung nét đang thấy).
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -46,7 +49,7 @@ namespace TKPCCC
             string ten = KL_TenKhoi(ma);
             ObjectId mau = TT_HkNap(db, tr, FileThuVien, ma);
             if (ten == ma) return mau;
-            ObjectId id = TT_HkNap(db, tr, KL_FileCuaToi, ten);
+            ObjectId id = KL_NapThay(db, tr, ten, KL_VanTay(ma));
             if (id.IsNull) { KL_NhacMotLan("không thấy block \"" + ten + "\" thay cho " + ma + " trong " + KL_FileCuaToi + ", đang dùng block mẫu."); return mau; }
             BlockTableRecord b = (BlockTableRecord)tr.GetObject(id, OpenMode.ForRead);
             AttributeDefinition a = b.Cast<ObjectId>().Select(x => tr.GetObject(x, OpenMode.ForRead) as AttributeDefinition).FirstOrDefault(x => x != null && x.Tag.ToUpperInvariant() == TAG_MA);
@@ -60,6 +63,78 @@ namespace TKPCCC
             double cMau = mau.IsNull ? 0 : KL_Co(tr, mau), c = KL_Co(tr, id);
             if (cMau > 0 && c > 0) tl = cMau / c;
             return id;
+        }
+
+        /// Vân tay hình lúc lấy của block thay mẫu; "" = đang dùng mẫu gốc, hoặc file riêng cũ chưa ghi.
+        static string KL_VanTay(string ma) { string v; return KL_DuLieu().VanTayThay.TryGetValue(ma, out v) ? v : ""; }
+
+        /// Tên block của người dùng trong bản vẽ đã có block khác hình cùng tên.
+        static string KL_TenKhacHinh(string ten, string vanTay) { return ten + "_" + vanTay; }
+
+        /// Block thay mẫu đang có trong bản vẽ, đúng hình. Null = chưa có, hoặc chỉ có block trùng tên khác hình.
+        static ObjectId KL_KhoiThay(BlockTable bt, Transaction tr, string ten, string vanTay)
+        {
+            if (bt.Has(ten) && (vanTay == "" || KL_VanTayHinh(tr, bt[ten]) == vanTay)) return bt[ten];
+            return vanTay != "" && bt.Has(KL_TenKhacHinh(ten, vanTay)) ? bt[KL_TenKhacHinh(ten, vanTay)] : ObjectId.Null;
+        }
+
+        /// Ký hiệu của mã đang có trong bản vẽ, không nạp thêm: block thay mẫu, không có thì block mẫu. Null = chưa có.
+        static ObjectId KL_KhoiCo(BlockTable bt, Transaction tr, string ma)
+        {
+            string ten = KL_TenKhoi(ma);
+            ObjectId id = ten == ma ? ObjectId.Null : KL_KhoiThay(bt, tr, ten, KL_VanTay(ma));
+            return !id.IsNull ? id : bt.Has(ma) ? bt[ma] : ObjectId.Null;
+        }
+
+        /// Như KL_KhoiThay, chưa có thì nạp từ PCCC_CUA_TOI.dwg; tên đã bị block khác hình của bản vẽ chiếm thì nạp dưới tên khác.
+        static ObjectId KL_NapThay(Database db, Transaction tr, string ten, string vanTay)
+        {
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
+            ObjectId id = KL_KhoiThay(bt, tr, ten, vanTay);
+            if (!id.IsNull) return id;
+            if (!bt.Has(ten)) return TT_HkNap(db, tr, KL_FileCuaToi, ten);
+            if (!File.Exists(KL_FileCuaToi)) return ObjectId.Null;
+            string moi = KL_TenKhacHinh(ten, vanTay);
+            using (Database tv = new Database(false, true))
+            {
+                tv.ReadDwgFile(KL_FileCuaToi, FileOpenMode.OpenForReadAndAllShare, true, "");
+                using (Transaction tt = tv.TransactionManager.StartTransaction()) { BlockTable bs = (BlockTable)tt.GetObject(tv.BlockTableId, OpenMode.ForRead); if (bs.Has(ten)) id = bs[ten]; tt.Commit(); }
+                if (id.IsNull) return id;
+                KL_ChepRieng(tv, id, ten, db, moi, false, DuplicateRecordCloning.Ignore); // layer, kiểu chữ trùng tên: giữ của bản vẽ
+            }
+            return bt[moi];
+        }
+
+        /// Vân tay hình của định nghĩa block: số đối tượng từng loại, chữ, block con, tỉ lệ khung và tổng dài nét. Không theo cỡ vẽ, điểm chèn, tên block con;
+        /// khung chỉ lấy đường nét, không lấy chữ (phông thay đổi thì khung chữ đổi): chép sang bản vẽ khác vẫn y nguyên.
+        static string KL_VanTayHinh(Transaction tr, ObjectId btr)
+        {
+            SortedDictionary<string, int> loai = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            List<string> ds = new List<string>(); double dai = 0; Extents3d k = new Extents3d(); bool coKhung = false;
+            foreach (ObjectId id in (BlockTableRecord)tr.GetObject(btr, OpenMode.ForRead))
+            {
+                DBObject o = tr.GetObject(id, OpenMode.ForRead);
+                AttributeDefinition ad = o as AttributeDefinition; BlockReference br = o as BlockReference; Curve c = o as Curve;
+                if (ad != null && ad.Tag.ToUpperInvariant() == TAG_MA) continue; // KL_Khoi thêm vào
+                string l = id.ObjectClass.DxfName ?? ""; int n;
+                loai.TryGetValue(l, out n); loai[l] = n + 1;
+                if (br != null) ds.Add(KL_VanTayHinh(tr, br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord));
+                else if (o is MText) ds.Add(((MText)o).Text.Trim());
+                else if (ad == null && o is DBText) ds.Add(((DBText)o).TextString.Trim());
+                if (c == null) continue;
+                try
+                {
+                    double d = c.GetDistanceAtParameter(c.EndParam); Extents3d x = c.GeometricExtents;
+                    dai += d;
+                    if (coKhung) k.AddExtents(x); else { k = x; coKhung = true; }
+                }
+                catch (Autodesk.AutoCAD.Runtime.Exception) { } // tia, đường suy biến: chỉ tính số lượng
+            }
+            ds.Sort(StringComparer.Ordinal);
+            double w = coKhung ? k.MaxPoint.X - k.MinPoint.X : 0, h = coKhung ? k.MaxPoint.Y - k.MinPoint.Y : 0, co = Math.Max(w, h);
+            Func<double, string> tl = v => co > 0 ? (v / co * 1.0000001).ToString("G3", CultureInfo.InvariantCulture) : "0"; // nhân lệch chút: tỉ lệ tròn như 0,125 không rơi đúng ranh làm tròn
+            string s = string.Join(",", loai.Select(p => p.Key + p.Value).Concat(new[] { tl(w), tl(h), tl(dai) }).Concat(ds).ToArray());
+            using (SHA1 b = SHA1.Create()) return BitConverter.ToString(b.ComputeHash(Encoding.UTF8.GetBytes(s)), 0, 4).Replace("-", "");
         }
 
         /// Cạnh lớn của khung nét đang thấy, đơn vị trong định nghĩa; block chỉ có chữ thì 0.
@@ -84,7 +159,7 @@ namespace TKPCCC
 
         /// Chép định nghĩa nguon của db vào thư viện tv dưới tên ten; giua = đặt điểm chèn về giữa hình. Block con đổi tên thành "<ten>$con$<tên con>":
         /// hai block cùng chứa block con trùng tên khác hình thì không đè nhau, trong thư viện lẫn trong bản vẽ nạp chúng.
-        static void KL_ChepRieng(Database db, ObjectId nguon, string tenNguon, Database tv, string ten, bool giua)
+        static void KL_ChepRieng(Database db, ObjectId nguon, string tenNguon, Database tv, string ten, bool giua, DuplicateRecordCloning trung)
         {
             using (Database tam = new Database(true, true))
             {
@@ -109,7 +184,7 @@ namespace TKPCCC
                 }
                 using (ObjectIdCollection ids = new ObjectIdCollection(new ObjectId[] { goc }))
                 using (IdMapping bang = new IdMapping())
-                    tam.WblockCloneObjects(ids, tv.BlockTableId, bang, DuplicateRecordCloning.Replace, false);
+                    tam.WblockCloneObjects(ids, tv.BlockTableId, bang, trung, false);
             }
         }
 
@@ -124,8 +199,8 @@ namespace TKPCCC
             }
         }
 
-        /// Mở thư viện của người dùng (chưa có thì tạo), làm việc; luu thì ghi ra file tạm rồi mới thế chỗ: hỏng giữa chừng thì file cũ còn nguyên.
-        static void KL_CuaToi(bool luu, Action<Database, Transaction> viec)
+        /// Mở thư viện của người dùng (chưa có thì tạo), làm việc; luu thì ghi ra file tạm, gọi ghiBang (ghi mau_cua_toi.json) rồi mới thế chỗ: hỏng ở bước nào thì cả thư viện lẫn bảng còn như cũ.
+        static void KL_CuaToi(bool luu, Action<Database, Transaction> viec, Action ghiBang)
         {
             string f = KL_FileCuaToi, tam = Path.ChangeExtension(f, ".tam.dwg");
             bool co = File.Exists(f);
@@ -145,7 +220,18 @@ namespace TKPCCC
                 if (!luu) return;
                 tv.SaveAs(tam, DwgVersion.Current);
             }
-            if (co) File.Replace(tam, f, null); else File.Move(tam, f);
+            string fBang = KL_FileRieng, bang = File.Exists(fBang) ? File.ReadAllText(fBang) : null; bool daGhi = false;
+            try
+            {
+                ghiBang(); daGhi = true;
+                if (co) File.Replace(tam, f, null); else File.Move(tam, f);
+            }
+            catch (System.Exception)
+            {
+                try { File.Delete(tam); if (daGhi) { if (bang != null) HangDoi.GhiAnToan(fBang, bang); else File.Delete(fBang); } }
+                catch (System.Exception) { } // báo lỗi đầu tiên
+                throw;
+            }
         }
 
         /// Dữ liệu để sửa: file riêng đang hỏng thì dừng trước khi đổi bất cứ gì.
@@ -194,8 +280,31 @@ namespace TKPCCC
             if (khac != null) throw new System.Exception("block \"" + ten + "\" đang thay cho " + khac + ": mỗi block chỉ thay cho một mã");
         }
 
-        /// Block tên cũ không còn là mẫu: gán riêng vào mã ("tên|" = mọi trạng thái) để bản vẽ cũ vẫn đếm. Trạng thái đã gán mã khác thì giữ.
-        static void KL_NhoTenCu(BoDuLieu d, string ten, string ma) { if (!d.GanBlock.ContainsKey(ten + "|")) d.GanBlock[ten + "|"] = ma; }
+        /// Block tên cũ không còn là mẫu: gán vào mã ("tên|*|vân tay hình" = mọi trạng thái của đúng hình đó) để bản vẽ cũ vẫn đếm. Trạng thái đã gán mã khác thì giữ.
+        static void KL_NhoTenCu(BoDuLieu d, string ten, string vanTay, string ma) { string k = vanTay == "" ? ten + "|" : ten + "|*|" + vanTay; if (!d.GanBlock.ContainsKey(k)) d.GanBlock[k] = ma; }
+
+        // ---------- khoá gán đi theo tên khi đổi tên layer, block ----------
+
+        static List<string> KL_KhoaCua(Dictionary<string, string> gan, string ten) { return gan.Keys.Where(k => KL_Cung(k, ten) || k.StartsWith(ten + "|", StringComparison.OrdinalIgnoreCase)).ToList(); }
+
+        /// Tên mới đang gán cho thứ khác thì ném câu lỗi. tenCu: ten là tên trước đây của chính mã này, không xét.
+        static void KL_KiemGan(Dictionary<string, string> gan, string cu, string ten, string ma, bool tenCu, string loai)
+        {
+            if (tenCu) return;
+            foreach (string k in KL_KhoaCua(gan, ten))
+            {
+                string v;
+                if (KL_CungMa(gan[k], ma) || gan.TryGetValue(cu + k.Substring(ten.Length), out v) && v == gan[k]) continue;
+                throw new System.Exception("tên \"" + ten + "\" là " + loai + " bạn đang " + (gan[k] == BoDuLieu.BO_QUA ? "đặt Không đếm" : "gán cho " + gan[k]) + ": đặt tên khác, hoặc bỏ gán " + loai + " đó trước");
+            }
+        }
+
+        /// Chép khoá gán của tên cu sang ten; khoá cu giữ lại cho bản vẽ khác.
+        static void KL_MangKhoa(Dictionary<string, string> gan, string cu, string ten, string ma, bool tenCu)
+        {
+            if (tenCu) foreach (string k in KL_KhoaCua(gan, ten).Where(k => gan[k] != ma)) gan.Remove(k);
+            foreach (string k in KL_KhoaCua(gan, cu)) gan[ten + k.Substring(cu.Length)] = gan[k];
+        }
 
         // ---------- thay, đổi tên, trả về ----------
 
@@ -220,7 +329,7 @@ namespace TKPCCC
             BoDuLieu d = KL_DuLieuGhi(); double[] k;
             BlockTableRecord b = KL_KhoiChon(tr, br, out k);
             BlockReference r = (BlockReference)tr.GetObject(br, OpenMode.ForRead);
-            string goc = b.Name, ten = goc, cu, bao = "";
+            string goc = b.Name, ten = goc, bao = "", vt = "";
             KL_KiemTenBlock(d, ten, ma);
             if (giua) bao = " Điểm chèn của bản chép đã đặt về giữa hình; block gốc trên bản vẽ giữ nguyên.";
             else if (KL_GocLech(b, k) > 0) bao = " Điểm chèn của block lệch khỏi tâm hình: ký hiệu sẽ nằm lệch điểm đặt. Muốn đặt về giữa thì lấy lại block và trả lời Co.";
@@ -229,26 +338,31 @@ namespace TKPCCC
             {
                 BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead), bs = (BlockTable)tt.GetObject(tv.BlockTableId, OpenMode.ForRead);
                 if (giua) for (int i = 1; i == 1 || bt.Has(ten) || bs.Has(ten); i++) ten = goc + KL_GIUA + (i == 1 ? "" : i.ToString()); // lấy lại lần nữa thì tên mới, bản vẽ đang có bản cũ
-                KL_ChepRieng(db, b.ObjectId, goc, tv, ten, giua);
-            });
-            if (d.BlockThay.TryGetValue(ma, out cu) && !cu.Equals(ten, StringComparison.OrdinalIgnoreCase)) KL_NhoTenCu(d, cu, ma);
-            // Trạng thái vừa chọn (và gán chung mọi trạng thái) từng thuộc mã khác: lựa chọn mới thắng.
-            string khoa = goc + "|" + (ChungLoai(r) ?? "");
-            foreach (string x in d.GanBlock.Where(p => p.Value != ma && (p.Key.Equals(khoa, StringComparison.OrdinalIgnoreCase) || p.Key.Equals(goc + "|", StringComparison.OrdinalIgnoreCase) || p.Key.StartsWith(khoa + "|", StringComparison.OrdinalIgnoreCase))).Select(p => p.Key).ToList())
+                KL_ChepRieng(db, b.ObjectId, goc, tv, ten, giua, DuplicateRecordCloning.Replace);
+                vt = KL_VanTayHinh(tt, bs[ten]);
+            }, delegate
             {
-                bao += " Bỏ gán cũ \"" + x + "\" = " + d.GanBlock[x] + ".";
-                d.GanBlock.Remove(x);
-            }
-            if (giua) KL_NhoTenCu(d, goc, ma); // block gốc trên bản vẽ vẫn đếm là mã này
-            d.BlockThay[ma] = ten;
-            d.LuuRieng();
+                string cu, vtCu = KL_VanTay(ma);
+                if (d.BlockThay.TryGetValue(ma, out cu) && (!KL_Cung(cu, ten) || vtCu != "" && vtCu != vt)) KL_NhoTenCu(d, cu, vtCu, ma);
+                // Trạng thái vừa chọn (và gán chung mọi trạng thái) từng thuộc mã khác: lựa chọn mới thắng.
+                string khoa = goc + "|" + (ChungLoai(r) ?? "");
+                foreach (string x in d.GanBlock.Where(p => p.Value != ma && (KL_Cung(p.Key, khoa) || KL_Cung(p.Key, goc + "|") || KL_Cung(p.Key, goc + "|*|" + vt) || p.Key.StartsWith(khoa + "|", StringComparison.OrdinalIgnoreCase))).Select(p => p.Key).ToList())
+                {
+                    bao += " Bỏ gán cũ \"" + x + "\" = " + d.GanBlock[x] + ".";
+                    d.GanBlock.Remove(x);
+                }
+                if (giua) KL_NhoTenCu(d, goc, vt, ma); // block gốc trên bản vẽ vẫn đếm là mã này
+                d.BlockThay[ma] = ten; d.VanTayThay[ma] = vt;
+                d.LuuRieng();
+            });
             return "Đã lấy block \"" + ten + "\" thay mẫu " + ma + "." + bao;
         }
 
         /// Đổi tên block mẫu của mã: trong PCCC_CUA_TOI.dwg, trong bản vẽ đang mở và trong bảng; tên cũ vẫn được đếm. Mã đang dùng mẫu gốc thì chép mẫu sang file riêng với tên mới.
         public static string KL_DoiTenBlock(string ma, string ten)
         {
-            return KL_Lam(delegate(Document doc, Transaction tr)
+            string tenBv = null; // tên block vừa đổi trong bản vẽ
+            string loi = KL_Lam(delegate(Document doc, Transaction tr)
             {
                 ma = KL_MaBlock(ma).ma; ten = (ten ?? "").Trim();
                 BoDuLieu d = KL_DuLieuGhi();
@@ -257,12 +371,16 @@ namespace TKPCCC
                 if (mau) cu = ma;
                 if (cu == ten) return "Block mẫu " + ma + " đã tên \"" + ten + "\".";
                 bool cungTen = cu.Equals(ten, StringComparison.OrdinalIgnoreCase); // chỉ đổi chữ hoa, thường
-
+                bool tenCu = d.GanBlock.Any(p => p.Value == ma && (KL_Cung(p.Key, ten + "|") || p.Key.StartsWith(ten + "|*|", StringComparison.OrdinalIgnoreCase)));
+                if (!cungTen) KL_KiemGan(d.GanBlock, cu, ten, ma, tenCu, "block");
+                string vtCu = KL_VanTay(ma), vt = "";
                 BlockTable bt = (BlockTable)tr.GetObject(doc.Database.BlockTableId, OpenMode.ForRead);
-                if (bt.Has(cu))
+                ObjectId co = KL_KhoiThay(bt, tr, cu, vtCu); // block trùng tên khác hình của bản vẽ thì không đụng tới
+                if (!co.IsNull)
                 {
-                    if (bt.Has(ten) && bt[ten] != bt[cu]) throw new System.Exception("bản vẽ đã có block \"" + ten + "\" khác: chọn tên khác, hoặc lấy block đó thay mẫu");
-                    KL_DoiTenKhoi(doc.Database, tr, cu, ten);
+                    if (bt.Has(ten) && bt[ten] != co) throw new System.Exception("bản vẽ đã có block \"" + ten + "\" khác: chọn tên khác, hoặc lấy block đó thay mẫu");
+                    tenBv = ((BlockTableRecord)tr.GetObject(co, OpenMode.ForRead)).Name;
+                    KL_DoiTenKhoi(doc.Database, tr, tenBv, ten);
                 }
                 KL_CuaToi(true, delegate(Database tv, Transaction tt)
                 {
@@ -272,17 +390,22 @@ namespace TKPCCC
                     if (bs.Has(ten) && bs[ten] != id) // block bỏ không dùng nữa còn nằm trong file: nhường tên
                         KL_DoiTenKhoi(tv, tt, ten, ten + "_cu_" + DateTime.Now.ToString("yyyyMMddHHmmss"));
                     KL_DoiTenKhoi(tv, tt, cu, ten);
-                });
-                if (!cungTen)
+                    vt = KL_VanTayHinh(tt, id);
+                }, delegate
                 {
-                    foreach (string x in d.GanBlock.Keys.Where(x => x.StartsWith(ten + "|", StringComparison.OrdinalIgnoreCase)).ToList()) d.GanBlock.Remove(x);
-                    foreach (string x in d.GanBlock.Keys.Where(x => x.StartsWith(cu + "|", StringComparison.OrdinalIgnoreCase)).ToList()) d.GanBlock[ten + x.Substring(cu.Length)] = d.GanBlock[x]; // trạng thái gán mã khác đi theo tên mới
-                    if (!mau) KL_NhoTenCu(d, cu, ma);
-                }
-                d.BlockThay[ma] = ten;
-                d.LuuRieng();
+                    if (!cungTen)
+                    {
+                        KL_MangKhoa(d.GanBlock, cu, ten, ma, tenCu); // trạng thái gán mã khác đi theo tên mới
+                        if (!mau) KL_NhoTenCu(d, cu, vtCu, ma);
+                    }
+                    d.BlockThay[ma] = ten; d.VanTayThay[ma] = vt;
+                    d.LuuRieng();
+                });
                 return "Đã đổi tên block mẫu " + ma + ": \"" + cu + "\" thành \"" + ten + "\".";
             });
+            PhienKl phien = loi == "" && tenBv != null ? KL_Phien() : null;
+            if (phien != null) foreach (BlockLa b in phien.Block.Where(b => KL_Cung(b.Ten, tenBv))) b.Ten = ten; // cửa sổ gán tiếp trên phiên đang mở
+            return loi;
         }
 
         /// Bỏ block của người dùng, mã dùng lại mẫu gốc. Block đã chèn giữ nguyên hình và vẫn được đếm; muốn đổi hình thì KL_ThayBanVe.
@@ -293,8 +416,8 @@ namespace TKPCCC
                 ma = KL_MaBlock(ma).ma;
                 BoDuLieu d = KL_DuLieuGhi(); string cu;
                 if (!d.BlockThay.TryGetValue(ma, out cu)) return ma + " đang dùng block mẫu.";
-                KL_NhoTenCu(d, cu, ma);
-                d.BlockThay.Remove(ma);
+                KL_NhoTenCu(d, cu, KL_VanTay(ma), ma);
+                d.BlockThay.Remove(ma); d.VanTayThay.Remove(ma);
                 d.LuuRieng();
                 return "Mã " + ma + " dùng lại block mẫu; \"" + cu + "\" đã vẽ trên bản vẽ vẫn được đếm là " + ma + ".";
             });
@@ -302,9 +425,11 @@ namespace TKPCCC
 
         /// Đổi mọi bản chèn của mã (kể cả nằm trong block khác) sang block mẫu đang dùng: giữ điểm chèn, góc, lật, layer, thuộc tính; cỡ bằng cỡ đang thấy.
         /// Block cũ hoặc mới có điểm chèn nằm ngoài hình thì giữ chỗ của HÌNH thay cho điểm chèn: ký hiệu không nhảy đi chỗ khác.
-        public static string KL_ThayBanVe(string ma)
+        /// Đổi cả block máy đoán của phiên đang mở. bao: câu báo cho cửa sổ, số đã đổi và số bỏ qua.
+        public static string KL_ThayBanVe(string ma, out string bao)
         {
-            return KL_Lam(delegate(Document doc, Transaction tr)
+            string cau = "";
+            string loi = KL_Lam(delegate(Document doc, Transaction tr)
             {
                 Database db = doc.Database; double tl;
                 VatTu v = KL_MaBlock(ma); ma = v.ma;
@@ -314,7 +439,18 @@ namespace TKPCCC
                 double cMoi = KL_Co(tr, moi);
                 double[] kMoi = TT_HkKhung(tr, moi); bool lechMoi = kMoi != null && KL_GocLech(bMoi, kMoi) == 2;
                 BoiCanh bc = new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias(), Khu = new List<Khu>(), HeSo = HeSoMet(db), Kq = new KetQua() };
-                List<ObjectId> doi = new List<ObjectId>(); int boQua = 0;
+                PhienKl p = KL_Phien();
+                Dictionary<string, BlockLa> dong = (p == null ? new List<BlockLa>() : p.Block).Where(b => b.Ma == ma).GroupBy(b => b.Khoa + "|" + b.VanTay, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                Func<BlockReference, BlockLa> cua = r => { BlockLa b; return dong.TryGetValue(TenBlock(r, tr) + "|" + (ChungLoai(r) ?? "") + "|" + KL_Ruot(r, bc).VanTay, out b) ? b : null; };
+                // Đầu phun: máy xét từng cái có nằm trên ống không, cái phiên không đếm thì đừng đổi kẻo thành được đếm.
+                HashSet<string> dauPhun = ma.StartsWith("SPR_DAU_", StringComparison.Ordinal) && p != null ? new HashSet<string>(p.Mon.Where(x => x.Ma == ma).Select(x => x.Handle)) : null;
+                bc.Doan = delegate(Entity e)
+                {
+                    BlockReference r = e as BlockReference; BlockLa b = r == null ? null : cua(r);
+                    if (b == null || b.DaGan) return null;
+                    return dauPhun == null || dauPhun.Contains(r.Handle.ToString()) || !((BlockTableRecord)tr.GetObject(r.OwnerId, OpenMode.ForRead)).IsLayout ? b.Ma : null;
+                };
+                List<ObjectId> doi = new List<ObjectId>(); int boQua = 0, kep = 0;
                 foreach (ObjectId bid in (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead))
                 {
                     BlockTableRecord b = (BlockTableRecord)tr.GetObject(bid, OpenMode.ForRead);
@@ -324,7 +460,11 @@ namespace TKPCCC
                     {
                         BlockReference r = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
                         if (r == null || r is Table || (r.IsDynamicBlock ? r.DynamicBlockTableRecord : r.BlockTableRecord) == moi) continue;
-                        if (((BlockTableRecord)tr.GetObject(r.BlockTableRecord, OpenMode.ForRead)).IsFromExternalReference || MaThietBi(r, bc) != ma) continue;
+                        if (((BlockTableRecord)tr.GetObject(r.BlockTableRecord, OpenMode.ForRead)).IsFromExternalReference) continue;
+                        NguonMa nguon;
+                        if (MaKhoi(r, bc, out nguon) != ma) continue;
+                        BlockLa bl = nguon == NguonMa.MaVt ? null : cua(r);
+                        if (bl != null && bl.GoiY.Kem != "" && bl.GoiY.Ma == ma) { kep++; continue; } // ký hiệu đôi: đổi sang block của một mã thì mất mã kia
                         co.Add(id);
                     }
                     if (co.Count > 0 && (bid == moi || TT_ChuaKhoi(tr, bMoi, bid))) boQua += co.Count; // block thay chứa chính bản chèn này: đổi thì block tự chứa nó
@@ -344,9 +484,14 @@ namespace TKPCCC
                     if (theoHinh) r.Position += tam - KL_Tam(kMoi).TransformBy(r.BlockTransform);
                     KL_ThuocTinh(tr, r, bMoi, ma);
                 }
-                if (doi.Count == 0 && boQua == 0) return "Không có bản chèn nào của " + ma + " phải đổi.";
-                return "PCCC_KL_BLOCK n=" + doi.Count + " " + ma + " -> \"" + bMoi.Name + "\"" + (boQua > 0 ? ", bỏ qua " + boQua + " cái nằm trong chính block đó" : "");
+                string them = (boQua > 0 ? ", bỏ qua " + boQua + " cái nằm trong chính block đó" : "") + (kep > 0 ? ", bỏ qua " + kep + " ký hiệu đôi (một ký hiệu tính hai thiết bị)" : "")
+                    + (p == null ? ". Bản vẽ chưa bóc nên block máy đoán chưa được xét" : "");
+                cau = (doi.Count == 0 ? "Không có ký hiệu " + v.ten + " nào phải đổi" : "Đã đổi " + doi.Count + " ký hiệu " + v.ten + " sang block \"" + bMoi.Name + "\"") + them + ".";
+                if (doi.Count == 0 && boQua + kep == 0) return "Không có bản chèn nào của " + ma + " phải đổi" + them + ".";
+                return "PCCC_KL_BLOCK n=" + doi.Count + " " + ma + " -> \"" + bMoi.Name + "\"" + them;
             });
+            bao = cau;
+            return loi;
         }
 
         /// Thuộc tính của bản chèn theo định nghĩa mới: cùng tag thì về đúng chỗ, giữ chữ; thiếu thì thêm; tag cũ không có trong block mới vẫn giữ (có thể là số hiệu người dùng gõ).
@@ -386,7 +531,7 @@ namespace TKPCCC
                     BlockTable bt = (BlockTable)tt.GetObject(tv.BlockTableId, OpenMode.ForRead);
                     foreach (VatTu v in ve.Where(x => bt.Has(thay[x.ma])))
                         VeAnhBlock(tt, (BlockTableRecord)tt.GetObject(bt[thay[v.ma]], OpenMode.ForRead), f(v.ma), MauChen(v.he ?? "", lop), lop);
-                });
+                }, null);
             }
             return ds.Select(v => thay.ContainsKey(v.ma) ? new[] { v.ma, v.ten, v.he, thay[v.ma], "cua_toi", f(v.ma) } : new[] { v.ma, v.ten, v.he, v.ma, "mau", Path.Combine(anh, v.ma + ".png") }).ToList();
         }
@@ -452,7 +597,7 @@ namespace TKPCCC
                 KL_Nem(KL_Lam((dc, tr) => KL_ThayBlock(dc.Database, tr, chon[0], v.ma, giua == "Co")));
             }
             else if (viec == "Trave") KL_Nem(KL_TraMau(v.ma));
-            else if (viec == "Thaybanve") KL_Nem(KL_ThayBanVe(v.ma));
+            else if (viec == "Thaybanve") { string bao; KL_Nem(KL_ThayBanVe(v.ma, out bao)); }
             else
             {
                 string ten = HoiChu(ed, "Tên block mới cho " + v.ma + " (đang là \"" + KL_TenKhoi(v.ma) + "\")", true);
@@ -467,11 +612,12 @@ namespace TKPCCC
             Dictionary<string, BlockLa> ds = new Dictionary<string, BlockLa>(StringComparer.OrdinalIgnoreCase);
             using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
             {
+                BoiCanh bc = new BoiCanh { Tr = tr };
                 foreach (ObjectId id in chon)
                 {
                     BlockReference r = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
                     if (r == null || r is Table) continue;
-                    BlockLa b = new BlockLa { Ten = TenBlock(r, tr), TrangThai = ChungLoai(r) ?? "" };
+                    BlockLa b = new BlockLa { Ten = TenBlock(r, tr), TrangThai = ChungLoai(r) ?? "", VanTay = KL_Ruot(r, bc).VanTay }; // cùng khoá với cửa sổ
                     if (!ds.ContainsKey(b.Khoa)) ds[b.Khoa] = b;
                     ds[b.Khoa].So++;
                 }

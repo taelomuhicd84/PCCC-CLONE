@@ -35,7 +35,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 │  ├─ 04_SO_DO_NGUYEN_LY/ cad/ SoDo.cs (so_do spr / bc)
 │  ├─ 05_THONG_KE/        cad/ BocKhoiLuong.cs (PCCC_GAN, PCCC_BOC, PCCC_BANG) · BangMb.cs (PCCC_KYHIEU, PCCC_QUYDINH, PCCC_THUYETMINH, thao tác bang)
 │  ├─ 06_DAM/             cad/ Dam.cs (PCCC_DAM vẽ dầm b x h, PCCC_GANDAM gán cỡ, XData TKPCCC_DAM, thao tác spec dam; PCCC_RAI đọc qua DamThongSo)
-│  └─ 07_BOC_KHOI_LUONG/  bóc khối lượng đủ hệ (THIET_KE.md): cad/ Kl*.cs lõi thuần (nhận dạng, gộp, dây, ống gió, phụ kiện, Excel) · QuetKl.cs (quét bản vẽ qua Duyet) · LenhKl.cs (PCCC_KHOILUONG, KL_EXCEL, KL_BANG, thao tác boc) · MauKl.cs (PCCC_KL_BLOCK) · LopKl.cs (PCCC_KL_LAYER)
+│  └─ 07_BOC_KHOI_LUONG/  bóc khối lượng đủ hệ (THIET_KE.md): cad/ Kl*.cs lõi thuần (nhận dạng, gộp, dây, ống gió, ống gió hai nét `KlOngGioNet`, tờ sơ đồ không đếm `KlTo`, phụ kiện, Excel) · QuetKl.cs (quét bản vẽ qua Duyet) · LenhKl.cs (PCCC_KHOILUONG, KL_EXCEL, KL_BANG, thao tác boc) · MauKl.cs (PCCC_KL_BLOCK) · LopKl.cs (PCCC_KL_LAYER)
 │                         ui/ CuaSoKhoiLuong.cs + 5 thẻ The*.cs · 04_KIEM_THU/ thu_kl_thuan, thu_kl, thu_kl_mau, thu_kl_trang (chay_thu.ps1 gọi cả bốn)
 ├─ 10_TIEN_ICH/          cad/ TienIch.cs (PCCC_KT, TRUNG, LOPCHUAN, DANHSO, XOAY, TYLE, DOIBLOCK, CANDIM, DOIDN, TACHVUNG, KHUVUC, DIENTICH, THOATNAN) · ui/ BangTienIch.cs (PCCC_TIENICH)
 ├─ 11_BAN_QUYEN/         HUONG_DAN.md · cad/ BanQuyen.cs · ui/ BanQuyenUi.cs (PCCC_BANQUYEN) · keygen/ KeyGen.cs -> 17_KEYGEN/TKPCCC.KeyGen.exe, keygen.py, apps_script/Code.gs

@@ -1,10 +1,11 @@
 // Chỉ cho thu_kl.ps1 (không thuộc plugin, không build vào bundle): accoreconsole không đặt được tham số block động, không ghi được XData, không bấm được cửa sổ.
 // THU_KL_CHEN: đọc file ở biến TKPCCC_THU_CHEN, mỗi dòng: dwg|block mẫu|tên mới|x|y|layer|tham số=trị;...|khoá XData=trị;... (dwg trống = MTEXT, tên mới là nội dung; dwg "NET0" = nét dài 0; block đã có trong bản vẽ thì không đọc dwg).
-// THU_KL_CUASO: gọi các hàm KL_* đúng như cửa sổ gọi.
+// THU_KL_CUASO: gọi các hàm KL_* đúng như cửa sổ gọi. THU_KL_GO, _XEM, _CU, _HONG: phần người dùng gõ, vùng bóc, dấu bảng gán.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using Autodesk.AutoCAD.ApplicationServices;
@@ -138,6 +139,75 @@ namespace TKPCCC.Thu
             In("EXCEL", loi == "" && File.Exists(f));
             using (new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) loi = Lenh.KL_XuatExcel(out f);
             In("EXCEL_DANG_MO", loi.Contains("Excel") && Lenh.KL_Phien() != null && Lenh.KL_Phien().Dong.Count > 0);
+            // xuất đè bản còn nguyên của plugin: không cất. Excel lưu lại (thêm docProps/app.xml) rồi xuất ba lần: cất đúng một bản, còn đủ phần sửa. File không phải zip: cất bản thứ hai
+            Func<string[]> cat = () => Directory.GetFiles(Path.GetDirectoryName(f), "*_KHOI_LUONG_cu_*.xlsx");
+            Lenh.KL_XuatExcel(out f); string kq = cat().Length + Lenh.KL_Phien().FileCat + ";";
+            using (ZipArchive z = ZipFile.Open(f, ZipArchiveMode.Update)) using (StreamWriter w = new StreamWriter(z.CreateEntry("docProps/app.xml").Open())) w.Write("don gia 120000");
+            for (int i = 0; i < 3; i++) { Lenh.KL_XuatExcel(out f); kq += (Lenh.KL_Phien().FileCat != "") + ";"; }
+            using (ZipArchive z = ZipFile.OpenRead(cat()[0])) using (StreamReader r = new StreamReader(z.GetEntry("docProps/app.xml").Open())) kq += cat().Length + r.ReadToEnd() + ";";
+            File.WriteAllText(f, "khong phai zip"); Lenh.KL_XuatExcel(out f); In("EXCEL_CAT", kq + cat().Length);
+        }
+
+        const string GHI = "gồm 2 cái dự phòng";
+        static int lan;
+
+        /// Như người dùng gõ trên bảng: đè số đầu báo khói, ghi chú, hao hụt riêng đầu báo nhiệt, thêm tay 30 m ống DN80.
+        [CommandMethod("THU_KL_GO")]
+        public void Go()
+        {
+            Tim("BC_KHOI").Chot = 9; Tim("BC_KHOI").GhiChu = GHI; Tim("BC_NHIET").HaoHut = 5;
+            if (Tim("ONG_DN80") == null) { Dong t = Lenh.KL_DongTay("ONG_DN80"); t.Chot = 30; Lenh.KL_Phien().Dong.Add(t); }
+            In("GO", Lenh.KL_LuuSua() == "");
+        }
+
+        /// máy đếm BC_KHOI; số dùng; còn ghi chú; hao hụt BC_NHIET (-1 = không có dòng); đặt hàng ONG_DN80; bản vẽ có phần cất; vùng; có câu báo bỏ số 9 cái
+        [CommandMethod("THU_KL_XEM")]
+        public void Xem()
+        {
+            PhienKl p = Lenh.KL_Phien(); Dong k = Tim("BC_KHOI"), n = Tim("BC_NHIET");
+            string vung = p.Luc.Contains(" khung") ? "khung" : p.Luc.Contains("đang bóc 3 đối tượng đã chọn") ? "chon3" : p.Luc.Contains(",") ? p.Luc : "ca";
+            In("XEM" + ++lan, k.May + ";" + k.Dung + ";" + (k.GhiChu == GHI) + ";" + (n == null ? -1 : n.HaoHut) + ";" + Math.Round(p.Dong.Where(d => d.Ma == "ONG_DN80").Sum(d => d.DatHang), 3).ToString(CultureInfo.InvariantCulture) + ";" + (Nod(null) != "") + ";" + vung
+                + ";" + p.CanhBao.Any(c => c.Contains("bỏ các số bạn đã gõ") && c.Contains(k.Ten + " = 9 cái")));
+        }
+
+        /// ghi != null: ghi đè phần cất trong bản vẽ. Trả chữ đang cất, "" = chưa có.
+        static string Nod(string ghi)
+        {
+            Document doc = AcApp.DocumentManager.MdiActiveDocument;
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                DBDictionary nod = (DBDictionary)tr.GetObject(doc.Database.NamedObjectsDictionaryId, OpenMode.ForRead);
+                if (!nod.Contains("TKPCCC_KHOI_LUONG")) return "";
+                Xrecord x = (Xrecord)tr.GetObject(nod.GetAt("TKPCCC_KHOI_LUONG"), OpenMode.ForWrite);
+                if (ghi != null) using (ResultBuffer rb = new ResultBuffer(new TypedValue(1, ghi))) x.Data = rb;
+                string s; using (ResultBuffer rb = x.Data) s = string.Concat(rb.Cast<TypedValue>().Select(v => (string)v.Value).ToArray());
+                tr.Commit(); return s;
+            }
+        }
+
+        [CommandMethod("THU_KL_CU")]
+        public void Cu()
+        {
+            Lenh.KL_BocLai(); string kq = Lenh.KL_PhienCu() + ";";
+            Lenh.KL_GanLop(new LopLa { Lop = "TRUC", Mau = 256, KieuNet = "ByLayer" }, "-"); kq += Lenh.KL_PhienCu() + ";"; // gán ở thẻ Layer: phiên thành cũ
+            Lenh.KL_BocLai(); kq += Lenh.KL_PhienCu() + ";";
+            Lenh.KL_Phien().TuyChon.KeLayerTat = true; kq += Lenh.KL_PhienCu() + ";"; Lenh.KL_Phien().TuyChon.KeLayerTat = false;
+            QuyUocKl q = Lenh.KL_DuLieu().QuyUoc.First(x => x.Ma == "HH_ONG"); double cu = q.Tri; q.Tri = 10; kq += Lenh.KL_PhienCu() + ";"; // quy ước: chỉ tính lại
+            Lenh.KL_TinhMoi(); kq += Math.Round(Tim("ONG_DN80").DatHang, 3); q.Tri = cu; Lenh.KL_TinhMoi();
+            In("CU", kq);
+            // file gán bị khoá đúng lúc đọc: hết khoá là đọc lại được, dù giờ file không đổi
+            string f = Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MAU_RIENG"), "mau_cua_toi.json");
+            File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddSeconds(5)); System.Threading.Thread.Sleep(400);
+            bool hut; using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) hut = Lenh.KL_DuLieu().LoiRieng != "";
+            System.Threading.Thread.Sleep(400);
+            In("KHOA", hut && Lenh.KL_DuLieu().LoiRieng == "" && Lenh.KL_DuLieu().GanLop.Count > 0);
+        }
+
+        [CommandMethod("THU_KL_HONG")]
+        public void Hong()
+        {
+            Nod("{hong"); AcApp.DocumentManager.MdiActiveDocument.UserData["TKPCCC_KL"] = null;
+            In("HONG", (Lenh.KL_BocLai() == "" && Lenh.KL_Phien().CanhBao[0].Contains("bị hỏng")) + ";" + Dung("BC_KHOI"));
         }
     }
 }

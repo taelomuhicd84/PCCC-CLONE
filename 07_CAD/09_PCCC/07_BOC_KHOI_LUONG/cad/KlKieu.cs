@@ -90,6 +90,7 @@ namespace TKPCCC.KhoiLuong
         public double Them;                         // phần máy cộng thêm: đoạn đứng, chừa đầu dây, về tủ
         public double M2;
         public double Chot = double.NaN;            // người dùng gõ đè; NaN = dùng số máy
+        public double ChotCu = double.NaN; public string ChotCuDvt = "";   // số gõ khi dòng còn ở đơn vị khác (ống gió m ↔ m2): đơn vị trở lại thì áp lại
         public double HaoHut, HaoHutMay;            // %; HaoHutMay = số máy đặt, khác HaoHut là người dùng đã sửa
         public CachKl Cach;
         public List<string> DienGiai = new List<string>();   // mỗi câu một phần của con số: "mặt bằng 60,00 m", "xuống 10 thiết bị × 2 × 1,80 m = 36,00 m"
@@ -145,6 +146,7 @@ namespace TKPCCC.KhoiLuong
         public List<LopLa> Lop = new List<LopLa>();
         public List<BlockLa> Block = new List<BlockLa>();
         public List<string> CanhBao = new List<string>();
+        public string FileCat = "";                 // lần xuất Excel vừa rồi: file cũ người dùng đã sửa được cất sang đây; "" = không phải cất
         /// Tên các cột khu theo thứ tự người dùng chọn; không chia khu thì một cột "CÔNG TRÌNH" (form 13_HSNT cần ít nhất một cột).
         public List<string> CotKhu()
         {
@@ -160,7 +162,7 @@ namespace TKPCCC.KhoiLuong
     {
         public string Ma = "", Ten = "", Dvt = "", He = "", Loai = "", KyHieu = "";
         public string Muc = "KHAC", DoBang = "dem_block", DvtPhu = "";
-        public string Nhom = "";                    // "day_tin_hieu" "day_nguon" "cap" "ong_luon" "ong_thep" "ong_nhua" "ong_gio" "" — chọn hao hụt và quy tắc
+        public string Nhom = "";                    // "day_tin_hieu" "day_nguon" "cap" "ong_luon" "ong_thep" "ong_nhua" "ong_gio" "ong_khi" "mang_cap" "day_tiep_dia" "" — chọn hao hụt và quy tắc
         public string MucIn = "";                   // "theo_tuyen" = in vào mục của tuyến nó nằm trên; "" = Muc; còn lại là mã một mục cố định ("BAO_CHAY", "LOA", "DEN", "TRAM_BOM", "KHOI")
         public bool? ChongChay;                     // dây: true chống cháy, false thường, null không áp dụng
     }
@@ -182,7 +184,7 @@ namespace TKPCCC.KhoiLuong
         public string TuMuc = "";                   // chỉ lấy nguồn của mục này; "" = mọi mục, "=" = từng mục riêng (ống luồn theo hệ)
         public string MucRa = "";                   // mục của dòng ra; "" = mục của mã ra, "=" = cùng mục với nguồn
         public double CoThi; public string Nhan = "", Chia = "";
-        public string Thay = "";                    // đã đếm được mã này (hoặc "nhom:…") trong cùng mục thì thôi; "" = Ra
+        public string Thay = "";                    // đã có mã này (hoặc "nhom:…") trên bản vẽ, ở mục nào cũng tính: hàng đếm cái thì thôi, hàng mét thì trừ phần đã đo; "" = Ra
         public string CanCo = "";                   // bản vẽ phải có mã này (hoặc "nhom:…") thì mới áp
         public bool Soat;                           // không ra dòng, chỉ so số đếm với số suy ra rồi cảnh báo khi lệch
         public bool Bat = true;
@@ -204,7 +206,12 @@ namespace TKPCCC.KhoiLuong
     public class NetKl { public string Ma = "", Handle = "", Khu = "", Lop = ""; public double[] P = new double[0]; /* x0,y0,x1,y1… */ public double Dai; }
     public class DiemKl { public string Ma = "", Handle = "", Khu = "", Ten = ""; public double X, Y, W, H; /* tâm, bề rộng, bề cao khung */ }
     /// X, Y là TÂM khung chữ, W, H là khung (KlLoaiTru dò hàng, cột của bảng ký hiệu theo đó).
-    public class ChuKl { public string Chu = ""; public double X, Y, W, H; }
+    public class ChuKl { public string Chu = ""; public double X, Y, W, H; public string Khoi = ""; /* handle block ngoài cùng chứa chữ, "" = chữ nằm thẳng trong Model */ }
+    /// Một tờ (khung tên) hay một hình riêng trên bản vẽ. KhongRo = không đọc được tiêu đề: vẫn đếm như mặt bằng.
+    public enum LoaiTo { KhongRo, MatBang, KhongDem }
+    public class ToKl { public double X0, Y0, X1, Y1; public string Ten = ""; public LoaiTo Loai; }
+    /// Cụm thiết bị cùng mã lặp lại nguyên bố cục ở nhiều chỗ. Cho: tên chỗ ("" = không có tiêu đề) → {x, y} giữa cụm.
+    public class LapKl { public string Ma = ""; public int So; public List<KeyValuePair<string, double[]>> Cho = new List<KeyValuePair<string, double[]>>(); }
     /// Phần cộng thêm cho một mã dây / ống của một khu.
     public class ThemKl { public string Ma = "", Muc = "", Khu = "", DienGiai = ""; public double Met; }
 
@@ -233,14 +240,17 @@ namespace TKPCCC.KhoiLuong
     // KlOngGio.cs   public static class KlOngGio { double ChuVi(int w, int h); double M2(KhoiGio k); List<Mon> RaMon(IEnumerable<KhoiGio> ds, BoDuLieu d, List<string> canhBao); }
     // KlPhuKien.cs  public static class KlPhuKien { List<Mon> Dem(TKPCCC.TinhToan.MangOng m, List<string> canhBao); }
     // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net);
-    //                 HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); void NetLap(…); HashSet<string> DauTrenOng(…); }
+    //                 HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); void NetLap(…); HashSet<string> DauTrenOng(…);
+    //                 HashSet<string> HangMau(kh, coVat) /* dãy ký hiệu mẫu không tiêu đề */; List<LapKl> BanChep(kh, chu, daBo); string OngDuoi(DiemKl k, List<NetKl> ong); }
+    // KlTo.cs       public static class KlTo { List<ToKl> Tim(List<double[]> khung, List<ChuKl> chu); Dictionary<string, ToKl> Loc(List<double[]> khung, List<ChuKl> chu, List<DiemKl> mon) /* Handle → tờ, hình không đếm */; }
     // KlXlsx.cs     public static class KlXlsx { byte[] Tao(PhienKl p, BoDuLieu d); string TenHang(Dong x, BoDuLieu d); /* tên in: quy cách, (CHỐNG CHÁY) / (KHÔNG chống cháy) */ }
     // QuetKl.cs     partial class Lenh: static PhienKl KL_Quet(Document doc, IEnumerable<ObjectId> ids, List<Khu> khu, TuyChonKl tc);
     // LenhKl.cs     partial class Lenh, public static cho cửa sổ (ngữ cảnh ứng dụng, tự khoá bản vẽ, trả "" hoặc câu lỗi):
     //                 PhienKl KL_Phien(); string KL_BocLai(); void KL_TinhLai(); string KL_XuatExcel(out string file); int KL_ChonVaPhong(List<string> handle); BoDuLieu KL_DuLieu();
+    //                 bool KL_PhienCu() /* bảng gán, layer đã đổi từ lúc quét */; void KL_DanhDauCu(); void KL_TinhMoi(); string KL_LuuSua() /* cất phần gõ tay vào NOD của bản vẽ */; Dong KL_DongTay(string ma);
     //                 string KL_GanBlock(BlockLa b, string ma); string KL_GanLop(LopLa l, string ma); string KL_GuiWeb(out string nhac); string KL_GoiWeb(out string nhac) /* gói JSON; nhac = các dòng không gửi được vì không có mã, "" = gửi đủ */; string KL_AnhBlock(BlockLa b) /* đường dẫn PNG, "" = không vẽ được */;
     //                 Block, layer người dùng bảo đừng đếm: DaGan = true và Ma = "".
     // MauKl.cs      List<string[]> KL_DsMauBlock() /* {mã, tên, hệ, tên block đang dùng, "mau" | "cua_toi", file ảnh} */; string KL_DoiTenBlock(string ma, string ten); string KL_TraMau(string ma);
-    //                 string KL_ThayBanVe(string ma); static string KL_ThayBlock(Database, Transaction, ObjectId br, string ma, bool giua) /* giua: dời gốc về giữa hình */; static string KL_TenKhoi(string ma);
+    //                 string KL_ThayBanVe(string ma, out string bao) /* bao: đã đổi mấy cái, bỏ qua mấy cái */; static string KL_ThayBlock(Database, Transaction, ObjectId br, string ma, bool giua) /* giua: dời gốc về giữa hình */; static string KL_TenKhoi(string ma);
     // LopKl.cs      List<LopMauKl> KL_DsLopMau(); string KL_LuuLopMau(List<LopMauKl> ds); string KL_DoiTenLop(string ma, string ten); string KL_TaoLop(); string KL_BoTen(string bo);
 }

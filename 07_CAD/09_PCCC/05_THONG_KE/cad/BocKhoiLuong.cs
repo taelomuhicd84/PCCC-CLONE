@@ -245,22 +245,35 @@ namespace TKPCCC
             /// Định nghĩa block -> chữ và số đối tượng trong block (KL_Ruot).
             public readonly Dictionary<ObjectId, RuotBlock> Ruot = new Dictionary<ObjectId, RuotBlock>();
             HashSet<string> tenGan; Dictionary<string, string> tenThay;
-            /// Mã người dùng gán cho block: "tên|trạng thái|vân tay" > "tên|trạng thái" > "tên|" (mọi trạng thái) > block của tôi thay mẫu. null = chưa gán.
-            public string GanTay(BlockReference br, string ten)
+            readonly Dictionary<ObjectId, string> hinh = new Dictionary<ObjectId, string>(); // định nghĩa block -> KL_VanTayHinh
+            /// Câu nhắc: block trùng tên block thay mẫu mà khác hình nên không áp.
+            public readonly HashSet<string> KhacHinh = new HashSet<string>();
+            /// Mã gán đích danh ở cửa sổ, lệnh Gan: "tên|trạng thái|vân tay" > "tên|trạng thái". Thắng cả MA_VT. null = chưa gán.
+            public string GanRieng(BlockReference br, string ten)
             {
-                if (tenGan == null)
+                if (tenGan == null) tenGan = new HashSet<string>(Dl.GanBlock.Keys.Select(k => k.Split('|')[0]), StringComparer.OrdinalIgnoreCase);
+                if (!tenGan.Contains(ten)) return null;
+                string ma, khoa = ten + "|" + (ChungLoai(br) ?? "");
+                return Dl.GanBlock.TryGetValue(khoa + "|" + KL_Ruot(br, this).VanTay, out ma) || Dl.GanBlock.TryGetValue(khoa, out ma) ? ma : null;
+            }
+            /// Mã theo block từng thay mẫu ("tên|*|vân tay hình"; file cũ "tên|") > block đang thay mẫu, trùng tên mà khác hình thì không áp. Gọi sau GanRieng. null = không phải.
+            public string GanMau(BlockReference br, string ten)
+            {
+                if (tenThay == null)
                 {
-                    tenGan = new HashSet<string>(Dl.GanBlock.Keys.Select(k => k.Split('|')[0]), StringComparer.OrdinalIgnoreCase);
-                    tenThay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                    foreach (KeyValuePair<string, string> p in Dl.BlockThay) tenThay[p.Value] = p.Key;
+                    tenThay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); string v;
+                    foreach (KeyValuePair<string, string> p in Dl.BlockThay) { tenThay[p.Value] = p.Key; if (Dl.VanTayThay.TryGetValue(p.Key, out v)) tenThay[KL_TenKhacHinh(p.Value, v)] = p.Key; }
                 }
-                string ma;
-                if (tenGan.Contains(ten))
-                {
-                    string khoa = ten + "|" + (ChungLoai(br) ?? "");
-                    if (Dl.GanBlock.TryGetValue(khoa + "|" + KL_Ruot(br, this).VanTay, out ma) || Dl.GanBlock.TryGetValue(khoa, out ma) || Dl.GanBlock.TryGetValue(ten + "|", out ma)) return ma;
-                }
-                return tenThay.TryGetValue(ten, out ma) ? ma : null;
+                string ma, vt, maThay;
+                if (!tenThay.TryGetValue(ten, out maThay)) maThay = null;
+                if (maThay == null && !tenGan.Contains(ten)) return null;
+                ObjectId dn = br.IsDynamicBlock ? br.DynamicBlockTableRecord : br.BlockTableRecord;
+                if (!hinh.TryGetValue(dn, out vt)) hinh[dn] = vt = KL_VanTayHinh(Tr, dn);
+                if (Dl.GanBlock.TryGetValue(ten + "|*|" + vt, out ma) || Dl.GanBlock.TryGetValue(ten + "|", out ma)) return ma;
+                if (maThay == null || !Dl.VanTayThay.TryGetValue(maThay, out ma) || ma == vt) return maThay;
+                string nhac = "Block \"" + ten + "\" trùng tên block bạn đã lấy thay mẫu " + maThay + " nhưng khác hình nên không tính là " + maThay + ": xem ở thẻ Gán block.";
+                if (KhacHinh.Add(nhac)) KL_NhacMotLan(nhac);
+                return null;
             }
 
             public Transaction Tr;
@@ -331,17 +344,20 @@ namespace TKPCCC
         /// Mã thiết bị của block, null = không phải thiết bị (hoặc người dùng bảo đừng đếm).
         static string MaThietBi(BlockReference br, BoiCanh bc) { NguonMa ng; string ma = MaKhoi(br, bc, out ng); return ma == BoDuLieu.BO_QUA ? null : ma; }
 
-        /// Attribute MA_VT > người dùng gán, thay mẫu (bóc khối lượng) > gán riêng trạng thái block động ("tên|chủng loại", PCCC_GAN Rieng) > tên block là mã
+        /// Người dùng gán đích danh ở cửa sổ > attribute MA_VT > block thay mẫu (bóc khối lượng) > gán riêng trạng thái block động ("tên|chủng loại", PCCC_GAN Rieng) > tên block là mã
         /// trong danh mục > tên block đã gán (PCCC_GAN) > máy đoán. Trả BO_QUA khi người dùng bảo đừng đếm.
         static string MaKhoi(BlockReference br, BoiCanh bc, out NguonMa nguon)
         {
+            nguon = NguonMa.GanTay;
+            string ten = TenBlock(br, bc.Tr), ma = bc.GanRieng(br, ten);
+            if (ma != null) return ma == BoDuLieu.BO_QUA ? ma : MaChuan(bc, ma);
             nguon = NguonMa.MaVt;
             foreach (ObjectId id in br.AttributeCollection)
             {
                 AttributeReference ar = bc.Tr.GetObject(id, OpenMode.ForRead) as AttributeReference;
                 if (ar != null && ar.Tag.ToUpperInvariant() == TAG_MA && ar.TextString.Trim() != "") return MaChuan(bc, ar.TextString.Trim());
             }
-            string ten = TenBlock(br, bc.Tr), ma = bc.GanTay(br, ten);
+            ma = bc.GanMau(br, ten);
             nguon = NguonMa.GanTay;
             if (ma != null) return ma == BoDuLieu.BO_QUA ? ma : MaChuan(bc, ma);
             nguon = NguonMa.Alias;
@@ -636,11 +652,10 @@ namespace TKPCCC
                     string m = MaCuaDong(dong[i]);
                     VatTu v = TimMa(dm, m);
                     t.Cells[r, 0].TextString = (i + 1).ToString();
-                    string kh = KL_TenKhoi(m); // block của người dùng thay mẫu
-                    if (!bt.Has(kh)) kh = m;
-                    if (bt.Has(kh))
+                    ObjectId kh = KL_KhoiCo(bt, tr, m); // block của người dùng thay mẫu
+                    if (!kh.IsNull)
                     {
-                        t.Cells[r, 1].BlockTableRecordId = bt[kh];
+                        t.Cells[r, 1].BlockTableRecordId = kh;
                         t.Cells[r, 1].Contents[0].IsAutoScale = true; // ký hiệu co theo ô
                     }
                     else t.Cells[r, 1].TextString = v != null && v.loai == "tuyen" ? "—" : m;

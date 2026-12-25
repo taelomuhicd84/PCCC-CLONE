@@ -45,7 +45,9 @@ namespace TKPCCC.TinhToan
             lop("1P - day BC", "CAP FR", "day", "DAY_BC_10_FR", 0.8); lop("1P - DAY DC", "CAP FR", "day", "DAY_DEN_15_FR", 0.8); lop("DAY DC", "Continuous", "day", "DAY_DEN_15", 0.8); lop("1P - DAY DC", "DASHED2", "day", "DAY_DEN_15", 0.8);
             lop("CAP TIN HIEU CAMERA", "", "day", "", 0.5); lop("Fire alarm FR Cable", "", "day", "", 0.5); lop("1P - THIET BI BC", "", "thiet_bi", "", 0.9);
             lop("THIET BI BAO CHAY", "", "thiet_bi", "", 0.9);
-            lop("Fire Pipe", "", "ong", "", 0.5);
+            lop("Fire Pipe", "", "ong", "", 0.5); lop("FIRE", "", "ong", "", 0.5); lop("X|Fire", "", "ong", "", 0.5); lop("FIRE EXIT", "", "", "", 0);
+            foreach (string s in new[] { "ONG GIO", "ONG-GIO", "Ong gio", "ONG_GIO", "ỐNG GIÓ" }) lop(s, "", "ong_gio", "", 0.6);
+            lop("Thonggio", "", "", "", 0); // thông gió viết liền không phải ống gió
 
             Action<string, string, string, int, string, double> blk = delegate(string ten, string tt, string chu, int so, string ma, double chac)
             { GoiY g = n.Block(ten, tt, chu == "" ? new string[0] : chu.Split('/'), so); k.Dung("block " + ten + " [" + tt + "|" + chu + "|" + so + "]", g.Ma == ma && g.Chac == chac, Viet(g)); };
@@ -75,13 +77,17 @@ namespace TKPCCC.TinhToan
                 new[] { "Flexible connector L", "KHOP_MEM" }, new[] { "LOUVER 400x200", "LOUVER" }, new[] { "SEF-1", "QUAT_HUT_KHOI" }, new[] { "JET FAN", "QUAT_HUT_KHOI" }, new[] { "PAF", "QUAT_TANG_AP" }, new[] { "SPF-01", "QUAT_TANG_AP" }, new[] { "TU DK QUAT HUT KHOI", "TU_QUAT" }, new[] { "TU DIEU KHIEN QUẠT", "TU_QUAT" },
                 new[] { "FIRE PUMP", "NUOC_BOM_DIEN" }, new[] { "JOCKEY PUMP", "NUOC_BOM_BU" }, new[] { "TU DK BOM", "NUOC_TU_DK" }, new[] { "TỦ BƠM", "NUOC_TU_DK" }, new[] { "PUMP CONTROL PANEL", "NUOC_TU_DK" } })
                 blk(c[0], "", "", 9, c[1], 0.85);
-            foreach (string s in new[] { "PUMP", "PUMP 1", "Bơm NM 50-200", "AXIAL FAN" }) blk(s, "", "", 9, "", 0.5);
+            // quạt hút, quạt thải không ghi KHÓI: không tự cộng; quạt vệ sinh, bếp: không phải thiết bị PCCC. Van gọi đúng tên của nó
+            foreach (string s in new[] { "PUMP", "PUMP 1", "Bơm NM 50-200", "AXIAL FAN", "QUAT HUT", "QUẠT THẢI", "EAF-1" }) blk(s, "", "", 9, "", 0.5);
+            foreach (string s in new[] { "QUẠT HÚT WC", "QUAT HUT MUI", "QUẠT THẢI BẾP" }) blk(s, "", "", 9, "", 0.9);
+            foreach (string[] c in new[] { new[] { "QUẠT HÚT KHÓI", "QUAT_HUT_KHOI" }, new[] { "CEF 2", "QUAT_HUT_KHOI" }, new[] { "QUẠT HÚT KHỐI ĐẾ", "" }, new[] { "VAN GÓC", "HVT_VAN_GOC" }, new[] { "VAN CONG", "VAN_CONG" }, new[] { "VAN BI", "VAN_BI" }, new[] { "VAN CHẶN", "HVT_VAN_CHAN" } })
+                blk(c[0], "", "", 9, c[1], c[1] == "" ? 0.5 : 0.85);
             blk("FD-DN50", "", "", 9, "", 0); blk("bom chim nuoc thai", "", "", 9, "", 0);
             k.Chu("loại của ngắt ống, mũi tên, PUMP", n.Block("DUCT BREAK", "", new string[0], 1).Loai + "|" + n.Block("FLOW ARROW", "", new string[0], 2).Loai + "|" + n.Block("PUMP", "", new string[0], 3).Loai, "bo|bo|thiet_bi");
 
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
             tenTb("ÑAÀU PHUN SPRINKLER HÖÔÙNG LEÂN", "SPR_DAU_UP", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI DN100", "SPR_VAN_OSY_DN100", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI", "", true);
-            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
+            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "FOAM_DAU", true); tenTb("ĐÈN BÁO VỊ TRÍ HỌNG NƯỚC", "DEN_FIRE", true); tenTb("ĐÈN CHỈ VỊ TRÍ TRỤ NƯỚC CHỮA CHÁY", "DEN_FIRE", true); tenTb("TRỤ NƯỚC CHỮA CHÁY", "NUOC_TRU", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
 
             // đường kính ngoài: 42,4 ⇒ DN32; 114,3 ⇒ DN100; 76,1 ⇒ DN65. Ø16, D20, C10 là thép
             foreach (string[] c in new[] { new[] { "SP-DN80", "80" }, new[] { "STKD42", "32" }, new[] { "Þ114", "100" }, new[] { "%%C76", "65" }, new[] { "ỐNG D100", "100" }, new[] { "DN70", "65" }, new[] { "Þ16", "0" }, new[] { "D20", "0" }, new[] { "%%C10", "0" }, new[] { "DN1000", "0" }, new[] { "", "0" } })

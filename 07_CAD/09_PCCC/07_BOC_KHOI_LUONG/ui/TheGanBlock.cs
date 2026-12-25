@@ -15,9 +15,10 @@ namespace TKPCCC.KhoiLuong
         public string[] Phu = new string[0]; // ô của các cột riêng
         public string Ma = ""; public bool DaGan; // đã gán mà không có mã = người dùng bảo đừng đếm
         public GoiY Goi; public List<string> Handle;
+        public string Nhac = "";             // in trước gợi ý
         public Func<string, string> Gan;     // nhận mã, trả "" hoặc câu lỗi
         public string TinhTrang { get { return DaGan ? (Ma == "" ? "Không đếm" : "Đã gán") : Ma != "" ? "Máy đoán" : "Chưa gán"; } }
-        public bool GoiChac { get { return !DaGan && Goi.Ma != "" && Goi.Chac >= GoiY.NGUONG; } }
+        public bool GoiChac { get { return !DaGan && Goi.Chac >= GoiY.NGUONG && Lenh.KL_DuLieu().Tim(Goi.Ma) != null; } }
     }
 
     class LuoiGan : UserControl
@@ -58,7 +59,7 @@ namespace TKPCCC.KhoiLuong
             {
                 CuaSoKhoiLuong.CotAnh(g);
                 veAnh.Interval = 15; veAnh.Tick += delegate { VeMotAnh(); };
-                g.Scroll += delegate { veAnh.Start(); }; g.SizeChanged += delegate { veAnh.Start(); }; g.VisibleChanged += delegate { if (g.Visible) veAnh.Start(); };
+                g.Scroll += delegate { veAnh.Start(); }; g.SizeChanged += delegate { veAnh.Start(); }; g.VisibleChanged += delegate { if (g.Visible) GiaoDien.An(Hien); }; // thẻ Block mẫu có thể vừa đổi tên block
                 Disposed += delegate { veAnh.Dispose(); };
             }
             CuaSoKhoiLuong.Cot(g, "ten", goi == "block" ? "Block" : "Layer", 190, false, false);
@@ -100,7 +101,7 @@ namespace TKPCCC.KhoiLuong
             foreach (MonGan m in nguon())
             {
                 string ma = CuaSoKhoiLuong.TenMa(d, m.Ma);
-                string goiY = m.Goi.Ma == "" ? m.Goi.LyDo : CuaSoKhoiLuong.TenMa(d, m.Goi.Ma) + ", chắc " + SoVn.VietGon(m.Goi.Chac * 100, 0) + " %" + (m.Goi.LyDo == "" ? "" : ": " + m.Goi.LyDo);
+                string goiY = m.Nhac + (m.Goi.Ma == "" ? m.Goi.LyDo : CuaSoKhoiLuong.TenMa(d, m.Goi.Ma) + ", chắc " + SoVn.VietGon(m.Goi.Chac * 100, 0) + " %" + (m.Goi.LyDo == "" ? "" : ": " + m.Goi.LyDo));
                 if ((loc != null && m.TinhTrang != loc) || (chuaGan.Checked && m.DaGan) || !CuaSoKhoiLuong.Khop(tim.Text, m.Ten, ma, goiY, string.Join(" ", m.Phu))) continue;
                 DataGridViewRow r = g.Rows[g.Rows.Add()];
                 r.Tag = m;
@@ -180,8 +181,10 @@ namespace TKPCCC.KhoiLuong
 
         static MonGan Mon(BlockLa b)
         {
+            string trung = b.DaGan ? null : Lenh.KL_DuLieu().BlockThay.Where(p => p.Value.Equals(b.Ten, StringComparison.OrdinalIgnoreCase)).Select(p => p.Key).FirstOrDefault();
             return new MonGan
             {
+                Nhac = trung == null ? "" : "Trùng tên block thay mẫu " + trung + " nhưng khác hình nên chưa tính. ",
                 Ten = b.Ten, Khoa = Khoa(b), Phu = new[] { b.TrangThai, SoVn.VietGon(b.So, 0), string.Join(", ", b.Chu.ToArray()) }, Ma = b.Ma, DaGan = b.DaGan, Goi = b.GoiY, Handle = b.Handle,
                 Gan = ma => Lenh.KL_GanBlock(b, ma)
             };

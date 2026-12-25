@@ -63,7 +63,7 @@ namespace TKPCCC.KhoiLuong
 
         /// Hai cách đọc, chữ hoa không dấu: Unicode, rồi mã VNI. Giống NhanDang.HoaVni nhưng tách rời để "^" và "$" trong luật đúng cho từng cách.
         /// KHỐI (khối nhà, khối lượng) bỏ dấu ra trùng KHÓI nên đổi trước.
-        static string[] DocHai(string s)
+        internal static string[] DocHai(string s)
         {
             string t = RE_TRANG.Replace((s ?? "").Normalize(NormalizationForm.FormC).ToUpperInvariant(), " ").Trim().Replace("KHỐI", "KHOOI").Replace("KHOÁI", "KHOOI");
             string a = ChuVn.BoDau(t), b = ChuVn.BoDau(TKPCCC.TinhToan.ThuyLuc.NhanDang.RE_VNI.Replace(t, "").Replace('Ñ', 'D').Replace('Ö', 'U'));
@@ -226,6 +226,33 @@ namespace TKPCCC.KhoiLuong
             nho[chu] = ma = KhopTen(tenTb, DocHai(chu));
             return ma;
         }
+        /// Mã thô còn thiếu cỡ, loại của block ("SPR_VAN_OSY_DN?", "NUOC_BOM_?", "QUAT_?"); "" = không phải.
+        internal string ThoCuaBlock(string tenBlock, int soDoiTuong)
+        {
+            string ten = BoTienTo(tenBlock), ma; TuBlock td;
+            if (!tuDien.TryGetValue(ten + "|" + soDoiTuong, out td)) tuDien.TryGetValue(ten, out td);
+            ma = td != null && td.Ma.Length == 1 ? td.Ma[0] : LuatTen(ten);
+            if (ma == "") ma = KhopTen(tenNgan, DocHai(ten));
+            return ma != DAU_PHUN && ma.EndsWith("?", StringComparison.Ordinal) ? ma : "";
+        }
+
+        static readonly string[][] LOAI_CANH = {
+            new[] { "NUOC_BOM_?", "NUOC_BOM_BU", @"\bJP\b|JOCKEY|\bBU AP\b|\bBOM BU\b" }, new[] { "NUOC_BOM_?", "NUOC_BOM_DIESEL", @"\bDP\b|DIE[SZ]EL|\b(BOM|DONG CO)\b.*\bDAU\b" }, new[] { "NUOC_BOM_?", "NUOC_BOM_DIEN", @"\bEP\b|\b(BOM|DONG CO)\b.*\bDIEN\b|ELECTRIC" },
+            new[] { "QUAT_?", "QUAT_TANG_AP", @"\b(PAF|SPF)\b|TANG AP|TAO AP" }, new[] { "QUAT_?", "QUAT_HUT_KHOI", @"\b(SEF|CEF)\b|HUT KHOI|SMOKE" }, new[] { "QUAT_?", "QUAT_BU_KHI", @"\b(FAF|OAF)\b|(CAP|BU) (KHI|GIO)" } };
+        const double CHU_CANH = 2; // m, quy ước máy: chữ cách mép ký hiệu tới đây là ghi cho ký hiệu đó
+        /// Loại bơm, quạt theo chữ gần ký hiệu nhất: "EP-01" ⇒ NUOC_BOM_DIEN, "SEF" ⇒ QUAT_HUT_KHOI. "" = không thấy chữ nào nói loại, hoặc chữ gần nhất nói hai loại.
+        public string LoaiTheoChu(string tho, DiemKl k, List<ChuKl> chu)
+        {
+            List<string[]> luat = LOAI_CANH.Where(l => l[0] == tho).ToList(); string kq = ""; double gan = CHU_CANH;
+            foreach (ChuKl c in chu.Where(c => c.Chu.Length <= 60))
+            {
+                double x = Math.Max(0, Math.Abs(c.X - k.X) - (c.W + k.W) / 2), y = Math.Max(0, Math.Abs(c.Y - k.Y) - (c.H + k.H) / 2), l = Math.Sqrt(x * x + y * y);
+                if (l >= gan) continue;
+                List<string> ma = luat.Where(a => DocHai(c.Chu).Any(s => Regex.IsMatch(s, a[2]))).Select(a => a[1]).ToList();
+                if (ma.Count > 0) { gan = l; kq = ma.Count == 1 ? ma[0] : ""; }
+            }
+            return kq;
+        }
         static string KhopTen(List<KeyValuePair<string, Regex>> luat, string[] doc) { return luat.Where(p => doc.Any(p.Value.IsMatch)).Select(p => p.Key).FirstOrDefault() ?? ""; }
 
         /// Tên thiết bị viết bằng chữ (bảng ký hiệu, tên block, nhãn) ⇒ mã. Loai = "thiet_bi" mà Ma rỗng: nhận ra thiết bị nhưng thiếu cỡ, loại, hoặc danh mục chưa có mã.
@@ -235,7 +262,7 @@ namespace TKPCCC.KhoiLuong
         {
             string ma = tho;
             if (tho == "") return Goi("", 0, "", "");
-            if (tho == BoDuLieu.BO_QUA) return Goi("", 0.9, "bo", "tên \"" + chu + "\": ký hiệu ngắt ống, mũi tên luồng gió, không phải thiết bị");
+            if (tho == BoDuLieu.BO_QUA) return Goi("", 0.9, "bo", "tên \"" + chu + "\": ký hiệu ngắt ống, mũi tên luồng gió hoặc thiết bị ngoài PCCC (quạt WC, bếp)");
             if (tho == "BINH_BOT+BINH_CO2") return BinhDoi("tên \"" + chu + "\"", 0.7);
             if (tho == DAU_PHUN) return Goi(tho, 0.7, "thiet_bi", "chữ \"" + chu + "\": " + TenMa(tho));
             if (tho.EndsWith("_DN?", StringComparison.Ordinal)) ma = tho.Replace("?", Dn(chu).ToString(CultureInfo.InvariantCulture));

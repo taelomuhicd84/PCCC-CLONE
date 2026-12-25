@@ -24,7 +24,7 @@ else {
     /r:System.Windows.Forms.dll /r:System.Drawing.dll $cs "$CAD\05_NEN_TANG\chung\HangDoi.cs"
   if ($LASTEXITCODE) { 'CO LOI BIEN DICH'; exit 1 }
 }
-& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\ThuKl.dll" /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:System.Core.dll /r:"$T\TKPCCC.Cad.dll" "$PSScriptRoot\ThuKl.cs"
+& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\ThuKl.dll" /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:"$T\TKPCCC.Cad.dll" "$PSScriptRoot\ThuKl.cs"
 if ($LASTEXITCODE) { 'CO LOI BIEN DICH ThuKl.cs'; exit 1 }
 
 # ---- 2. du lieu canh DLL, tach khoi may nguoi dung: thu vien, bang gan, cai dat deu nam trong $T ----
@@ -118,6 +118,8 @@ $khu = '[{"ten":"TANG 1","hop":[0,0,40000,30000],"cao_san":0,"cao_tuyen":3.2},{"
 '{"ops":[{"op":"boc","hop":[-100,-100,40100,30100]}]}' | Set-Content -Encoding ascii "$T\b3.json"
 '{"ops":[{"op":"boc","khu":[{"ten":"A"}]}]}' | Set-Content -Encoding ascii "$T\b4.json"
 Copy-Item "$T\b3.json" "$T\b5.json"
+'{"ops":[{"op":"boc","hop":[24000,18000,29000,22000]}]}' | Set-Content -Encoding ascii "$T\b6.json"
+'{"ops":[{"op":"dat","ma":"BC_KHOI","p":[[12000,27000]]}]}' | Set-Content -Encoding ascii "$T\them.json"
 
 function Chay($ten, $kb, $them) {
   ($kb -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
@@ -138,11 +140,17 @@ $o2 = Chay 'kb2' ($nap + @('PCCC_KHOILUONG', '', 'PCCC_SPEC', "$T\b1.json", 'THU
   'PCCC_KHOILUONG', 'Khu', 'C', '-100,-100', '100,100', 'C', '-100,49900', '100,50100', '', '1; 0; 3,2', '3; 3,6; 3,2',
   'PCCC_KL_EXCEL', 'PCCC_KL_BANG', '60000,80000', '', 'PCCC_KL_BANG', '60000,80000', '250',
   'PCCC_SPEC', "$T\b2.json", 'PCCC_SPEC', "$T\b3.json", 'PCCC_SPEC', "$T\b4.json", 'TILEMODE', '0', 'PCCC_SPEC', "$T\b5.json", 'PCCC_KHOILUONG', '', 'TILEMODE', '1', '_.QSAVE', '_.QUIT', '_Y')) "/i `"$T\boc.dwg`""
+# Phien 3: boc theo vung, go so, ve them, doi vung. Phien 4: mo lai ban ve da luu, so go con nguyen.
+$va = @('PCCC_KHOILUONG', 'Chon', '-100,-100', '40100,30100', ''); $xem = @('THU_KL_XEM')
+$o3 = Chay 'kb3' ($nap + @('OSMODE', '0', 'ZOOM', 'E') + $va + $xem + @('THU_KL_GO', 'PCCC_SPEC', "$T\them.json", 'PCCC_KL_EXCEL') + $xem +
+  @('PCCC_KHOILUONG', 'Chon', '-150,-120', '40150,30150', '') + $xem + @('PCCC_KHOILUONG', 'Chon', '-100,49900', '40100,80100', '') + $xem + @('PCCC_KHOILUONG', 'Chon', '') + $xem +
+  @('PCCC_KHOILUONG', 'Doituong', 'W', '9000,14000', '17000,16000', '') + $xem + $va + $xem + @('THU_KL_GO') + $xem + @('PCCC_SPEC', "$T\b6.json", '_.QSAVE', '_.QUIT', '_Y')) "/i `"$T\boc.dwg`""
+$o4 = Chay 'kb4' ($nap + @('PCCC_KL_EXCEL') + $xem + @('THU_KL_CU', 'THU_KL_HONG', '_.QUIT', '_Y')) "/i `"$T\boc.dwg`""
 
 # ---- 5. kiem ----
-$napDll = @([regex]::Matches($o1 + $o2, 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
+$napDll = @([regex]::Matches($o1 + $o2 + $o3 + $o4, 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
 Kiem ($napDll.Count -ge 2 -and @($napDll | Where-Object { $_ -ine "$T\TKPCCC.Cad.dll" }).Count -eq 0) 'DLL dang chay la ban vua dich'
-$sai = @(($o1 + $o2) -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L|Unknown command|Invalid|Exception' })
+$sai = @(($o1 + $o2 + $o3 + $o4) -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L|Unknown command|Invalid|Exception' })
 Kiem ($sai.Count -eq 0) "khong lenh nao bao loi, kich ban khong lech dau nhac $($sai -join ' | ')"
 Kiem ($o1 -notmatch '\n0 found') 'ban ve thu: chon du net de tao block DAU_LA, SO_TT, MUI_TEN'
 Kiem ($o1 -match 'THU_KL_CHEN=36\$') 'ban ve thu: chen du 9 doi tuong ong gio, 1 net dai 0, 10 DAU_LA, 8 SO_TT, 8 MUI_TEN'
@@ -250,7 +258,7 @@ So $k2 'ONG_DN100' 1.95 0.01 '1 tu hong o TANG 1: 3,2 - 1,25' 'them'
 So $k2 'ONG_DN50' 18 0.01 '6 + 4 x 3'
 So $k2 'ONG_DN50' 21.6 0.01 '18 x 1,2' 'dat'
 Kiem ($k2.excel -and (Test-Path $k2.excel) -and (Get-Item $k2.excel).Length -gt 1000 -and (Split-Path $k2.excel) -ieq $T) "Excel canh ban ve: $($k2.excel)"
-Kiem (Test-Path "$T\boc_KHOI_LUONG_cu.xlsx") 'xuat lai thi ban truoc con o _cu.xlsx'
+Kiem ($o2.Contains('KL_EXCEL_CAT=0;True;False;False;1don gia 120000;2$')) 'xuat de: ban nguyen cua plugin khong cat; ban sua tay cat mot lan, xuat them hai lan van con; file la cung cat'
 Kiem ($o2 -match '\[TKPCCC\] XLSX \S+boc_KHOI_LUONG\.xlsx') 'PCCC_KL_EXCEL in duong dan'
 Kiem ($o2 -match 'KL_BANG dong=\d+ xoa=0' -and $o2 -match 'KL_BANG dong=\d+ xoa=1' -and (DocKq 'b2').xoa -eq 1) 've lai bang thi bang cu bi xoa, khong chong hai bang'
 Kiem ($o2 -match 'Khu "TANG 2-4": 3 ') 'PCCC_KHOILUONG Khu: nhan 3 tang'
@@ -262,6 +270,23 @@ $k5 = (DocKq 'b5').doc[0]
 Kiem ((Tong $k5 'BC_KHOI') -eq 2 -and (Tong $k5 'ONG_DN50') -eq 6 -and @($k5.canh_bao | Where-Object { $_ -match 'layout' }).Count -eq 1) 'dang o the layout: thao tac boc van doc Model, co mot cau bao'
 Kiem (([regex]::Matches($o2, '\[TKPCCC\] B\S+ v\S+ \S+ \S+ th\S+ layout')).Count -eq 1 -and ([regex]::Matches($o2, 'KHOI_LUONG don_vi=mm')).Count -ge 3) 'dang o the layout: PCCC_KHOILUONG van boc, in mot cau'
 Kiem (-not $k4.ok -and @($k4.loi).Count -eq 1) 'khu thieu hop thi bao loi, khong boc bua'
+
+So (DocKq 'b6').doc[0] 'ONG_DN100' 0 0 'hop cham ong nhung diem giua (30000, 20000) nam ngoai hop'
+So (DocKq 'b6').doc[0] 'SPR_VAN_OSY_DN100' 1 0 'van o (27000, 20000) nam trong hop'
+
+'--- vung boc, so go tay, cat trong ban ve (may dem BC_KHOI; dung; ghi chu; hao hut BC_NHIET; dat hang DN80 = 30 x 1,2; co cat; vung; bao bo so) ---'
+function Xem($o, $n, $mong, $ten) { $m = [regex]::Match($o, "KL_XEM$n=([^`$]*)\`$").Groups[1].Value; Kiem ($m -eq $mong) "$ten`: $mong, may ra $m" }
+Xem $o3 1 '2;2;False;0;0;False;khung;False' 'boc TANG 1 theo hai goc, chua go gi thi ban ve khong co phan cat'
+Xem $o3 2 '3;9;True;5;36;True;khung;False' 've them 1 dau bao trong khung, PCCC_KL_EXCEL tu boc lai: may 2 + 1, so go con nguyen'
+Xem $o3 3 '3;9;True;5;36;True;khung;False' 'bam lai hai goc lech 50 mm: van la vung cu, giu so go'
+Xem $o3 4 '4;4;True;-1;36;True;khung;True' 'sang TANG 2-4: bo so 9, bao ten hang + so + don vi, giu ghi chu va dong them tay'
+Xem $o3 5 '4;4;True;-1;36;True;khung;False' 'Enter ngay: dung vung lan truoc'
+Xem $o3 6 '2;2;True;-1;36;True;chon3;False' 'chon tung doi tuong: ghi ro dang boc 3 doi tuong (2 cai chong nhau dem 1)'
+Xem $o3 8 '3;9;True;5;36;True;khung;False' 'go lai o TANG 1 roi luu ban ve'
+Xem $o4 1 '3;9;True;5;36;True;khung;False' 'mo lai ban ve, boc: dung vung, so go, ghi chu, hao hut, dong them tay con nguyen'
+Kiem ($o4.Contains('KL_CU=False;True;False;True;False;33$')) 'dau bang gan: gan layer, bat o quet lai thi phien cu; doi quy uoc chi tinh lai, DN80 = 30 x 1,1 = 33'
+Kiem ($o4.Contains('KL_KHOA=True$')) 'mau_cua_toi.json bi khoa luc doc: het khoa thi doc lai duoc'
+Kiem ($o4.Contains('KL_HONG=True;7$')) 'phan cat bi hong: bo qua, co cau nhac, boc ca ban ve 6 + 1'
 
 "Thu muc thu: $T"
 if ($loi) { "CO $loi LOI"; exit 1 } else { 'TAT CA DAT'; exit 0 }

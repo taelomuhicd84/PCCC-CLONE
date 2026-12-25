@@ -46,7 +46,7 @@ namespace TKPCCC
             return r;
         }
 
-        class NetGom { public NetKl N; public Mon M; public LopLa L; public NguonMa Nguon; public bool Ngoai, Kin; public string Cha = ""; public bool Dan { get { return Cha != "" && (M.Ma == "" || Nguon == NguonMa.MayDoan); } } } // Cha: block ngoài cùng chứa nét. Dan: nét của hình dán, không cộng (KL_BoTrongBlock). Ngoai: nét nằm thẳng trong Model, bộ quét thủy lực đọc được
+        class NetGom { public NetKl N; public Mon M; public LopLa L; public NguonMa Nguon; public bool Ngoai, Kin; public string Cha = ""; public bool Dan { get { return Cha != "" && !(L.DaGan && L.Ma != "") && (M.Ma == "" || Nguon == NguonMa.MayDoan); } } } // Cha: block ngoài cùng chứa nét. Dan: nét của hình dán, không cộng (KL_BoTrongBlock). Ngoai: nét nằm thẳng trong Model, bộ quét thủy lực đọc được
         class KhoiGom { public DiemKl D; public Mon M, Kem, Cho; public BlockLa B; public double[] Chen; }       // M null = chưa biết mã; Kem: món thứ hai của ký hiệu đôi; Cho: món chờ KL_DauPhun xét; Chen: điểm chèn, m
         class GioGom { public DiemKl D; public KhoiGio K; public string Nut = ""; public double[] Truc; }        // Nut: hệ|đoạn của phép 13; Truc: hai đầu tim ống, m
         class CoGom { public int R, C; public string Ei = ""; public double X, Y; }
@@ -64,7 +64,6 @@ namespace TKPCCC
             public readonly List<string> CanhBao = new List<string>();
             public readonly Dictionary<string, LopLa> Lop = new Dictionary<string, LopLa>(StringComparer.OrdinalIgnoreCase);
             public readonly Dictionary<string, BlockLa> Block = new Dictionary<string, BlockLa>(StringComparer.OrdinalIgnoreCase);
-            readonly List<CoGom> co = new List<CoGom>();
             readonly Dictionary<string, CoGom> coNut = new Dictionary<string, CoGom>();
             readonly Dictionary<string, GoiY> goiKhoi = new Dictionary<string, GoiY>(StringComparer.OrdinalIgnoreCase);
             readonly Dictionary<ObjectId, double[]> khung = new Dictionary<ObjectId, double[]>();
@@ -131,8 +130,9 @@ namespace TKPCCC
                 string ma = mo.Ma;
                 if (ma == "" && nguon == NguonMa.GanTay && !D.GanLop.TryGetValue(l.Khoa, out ma)) ma = D.GanLop[l.Lop]; // gán vào mã không phải tuyến (ống gió)
                 if (ma != "") l.Ma = ma == BoDuLieu.BO_QUA ? "" : ma;
-                bool la = mo.Ma == "" && l.GoiY.Loai != "ong" && l.GoiY.Loai != "day" && l.GoiY.Loai != "ong_gio";
-                if (mo.Ma == "" && l.DaGan || la && (l.GoiY.Loai != "" || e.ObjectId != Bc.Goc)) return;
+                bool gio = l.DaGan && l.Ma.StartsWith("ONG_GIO_", StringComparison.Ordinal); // gán ống gió: nét để KlOngGioNet ghép hai mép
+                bool la = !gio && mo.Ma == "" && l.GoiY.Loai != "ong" && l.GoiY.Loai != "day" && l.GoiY.Loai != "ong_gio";
+                if (mo.Ma == "" && l.DaGan && !gio || la && (l.GoiY.Loai != "" || e.ObjectId != Bc.Goc)) return;
                 (la ? NetLa : Net).Add(new NetGom { Kin = ((Curve)e).Closed, M = mo, L = l, Nguon = nguon, Ngoai = e.ObjectId == Bc.Goc, Cha = e.ObjectId == Bc.Goc ? "" : TenBlock((BlockReference)Bc.Tr.GetObject(Bc.Goc, OpenMode.ForRead), Bc.Tr),
                     N = new NetKl { Ma = mo.Ma, Handle = Khoa(e), Khu = mo.Khu, Lop = l.Lop, Dai = mo.Sl, P = Dinh((Curve)e, tf) } });
             }
@@ -178,8 +178,12 @@ namespace TKPCCC
                 if (mo.Ma == "" && b.GoiY.Loai != "thiet_bi") return;
                 Mon kem = null;
                 if (b.GoiY.Kem != "" && mo.Ma == b.GoiY.Ma && nguon != NguonMa.MaVt) kem = new Mon { Ma = b.GoiY.Kem, Sl = mo.Sl, X = mo.X, Y = mo.Y, Khu = mo.Khu, Handle = mo.Handle, Cach = mo.Cach, Ngo = mo.Ngo, Nguon = mo.Nguon + ", ký hiệu đôi" };
-                Khoi.Add(new KhoiGom { M = mo.Ma == "" ? null : mo, Kem = kem, B = b, D = Diem(br, tf, mo.Ma, ten) });
+                int rg, cg; string ei;
+                if (mo.QuyCach == "" && RE_MA_GIO.IsMatch(mo.Ma) && Nd.CoGio(ten, out rg, out cg, out ei)) mo.QuyCach = (rg + "x" + cg + " " + ei).Trim();
+                Khoi.Add(new KhoiGom { M = mo.Ma == "" ? null : mo, Cho = mo.Ma == "" ? mo : null, Kem = kem, B = b, D = Diem(br, tf, mo.Ma, ten) });
             }
+
+            static readonly Regex RE_MA_GIO = new Regex("^(MIENG_|LOUVER$|VAN_(MFD|FD|OBD|VCD|GIO_1C|XA_AP)$)");
 
             /// Khung nhìn thấy của block theo WCS, mét: {tâm x, y, rộng, cao}.
             DiemKl Diem(BlockReference br, Matrix3d tf, string ma, string ten)
@@ -269,8 +273,74 @@ namespace TKPCCC
                 Dictionary<string, string> xd = TT_DocXData(e);
                 if (xd.ContainsKey("hkphu")) { coNut[TT_HkXd(xd, "hkphu") + "|" + TT_HkXd(xd, "nut")] = g; return; }
                 Chu.Add(c);
-                string loai; Nd.HeGio(c.Chu, out loai);
-                if (loai == "ong") co.Add(g); // nhãn miệng gió, van cũng có cỡ nhưng không phải cỡ ống
+            }
+
+            // ----- khung tờ, chữ nằm trong block (KlTo) -----
+
+            /// Hình chữ nhật kín {x0,y0,x1,y1}, m: nằm thẳng trong Model và trong block.
+            public readonly List<double[]> KhungTo = new List<double[]>();
+            public readonly List<ChuKl> ChuKhoi = new List<ChuKl>(); // chữ, thuộc tính nằm trong block; Khoi = block ngoài cùng
+            readonly Dictionary<ObjectId, List<KeyValuePair<string, double[]>>> hinhTrong = new Dictionary<ObjectId, List<KeyValuePair<string, double[]>>>();
+            static double[] HopCua(Extents3d x) { return new[] { x.MinPoint.X, x.MinPoint.Y, x.MaxPoint.X, x.MaxPoint.Y }; }
+            // shortcut: khung vẽ bằng bốn nét rời hay Polyline2d thì không thấy, tờ đó vẫn đếm; gặp bản vẽ như vậy thì ghép nét
+            static bool LaKhung(Polyline p)
+            {
+                if (p.NumberOfVertices < 4 || p.NumberOfVertices > 5 || !p.Closed && p.GetPoint2dAt(0).GetDistanceTo(p.GetPoint2dAt(p.NumberOfVertices - 1)) > 1e-6 * p.Length) return false;
+                double[] k = HopCua(p.GeometricExtents);
+                return p.Area > 0.99 * (k[2] - k[0]) * (k[3] - k[1]);
+            }
+            /// Khung (Key null) và chữ của một định nghĩa block, kể cả block con, theo toạ độ định nghĩa.
+            List<KeyValuePair<string, double[]>> HinhTrong(ObjectId btr, int sau)
+            {
+                List<KeyValuePair<string, double[]>> kq;
+                if (hinhTrong.TryGetValue(btr, out kq)) return kq;
+                hinhTrong[btr] = kq = new List<KeyValuePair<string, double[]>>();
+                foreach (ObjectId id in (BlockTableRecord)Bc.Tr.GetObject(btr, OpenMode.ForRead))
+                {
+                    string loai = id.ObjectClass.DxfName;
+                    if (kq.Count > SO_TRON_MAX) break;
+                    if (loai != "LWPOLYLINE" && loai != "TEXT" && loai != "MTEXT" && (loai != "INSERT" || sau >= SAU_TOI_DA)) continue;
+                    Entity e = (Entity)Bc.Tr.GetObject(id, OpenMode.ForRead);
+                    if (!e.Visible || Bc.Bo != null && Bc.Bo.Contains(e.LayerId)) continue;
+                    try
+                    {
+                        if (e is Polyline) { if (LaKhung((Polyline)e)) kq.Add(new KeyValuePair<string, double[]>(null, HopCua(e.GeometricExtents))); }
+                        else if (e is BlockReference) kq.AddRange(HinhCua((BlockReference)e, sau + 1));
+                        else { string s = (e is DBText ? ((DBText)e).TextString : ((MText)e).Text).Trim(); if (s != "") kq.Add(new KeyValuePair<string, double[]>(s, HopCua(e.GeometricExtents))); }
+                    }
+                    catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng khung
+                }
+                return kq;
+            }
+            IEnumerable<KeyValuePair<string, double[]>> HinhCua(BlockReference br, int sau)
+            {
+                List<KeyValuePair<string, double[]>> kq = new List<KeyValuePair<string, double[]>>();
+                if (br is Table) return kq;
+                Matrix3d t = br.BlockTransform; Vector3d vx = Vector3d.XAxis.TransformBy(t); bool thang = Math.Min(Math.Abs(vx.X), Math.Abs(vx.Y)) <= 1e-3 * vx.Length; // xoay lẻ thì khung không còn thẳng trục
+                foreach (KeyValuePair<string, double[]> h in HinhTrong(br.BlockTableRecord, sau))
+                {
+                    if (h.Key == null && !thang) continue;
+                    double[] k = h.Value; Extents3d x = new Extents3d(new Point3d(k[0], k[1], 0), new Point3d(k[2], k[3], 0)); x.TransformBy(t);
+                    kq.Add(new KeyValuePair<string, double[]>(h.Key, HopCua(x)));
+                }
+                foreach (ObjectId id in br.AttributeCollection)
+                {
+                    AttributeReference a = (AttributeReference)Bc.Tr.GetObject(id, OpenMode.ForRead);
+                    if (a.Invisible || a.TextString.Trim() == "") continue;
+                    try { kq.Add(new KeyValuePair<string, double[]>(a.TextString.Trim(), HopCua(a.GeometricExtents))); } catch (Autodesk.AutoCAD.Runtime.Exception) { }
+                }
+                return kq;
+            }
+            public void ThemHinh(Entity e)
+            {
+                Polyline p = e as Polyline; BlockReference br = e as BlockReference;
+                if (p == null && br == null || !e.Visible || Bc.Bo != null && Bc.Bo.Contains(e.LayerId)) return;
+                if (p != null) { if (LaKhung(p)) KhungTo.Add(HopCua(p.GeometricExtents).Select(v => v * M).ToArray()); return; }
+                foreach (KeyValuePair<string, double[]> h in HinhCua(br, 1))
+                {
+                    double[] k = h.Value.Select(v => v * M).ToArray();
+                    if (h.Key == null) KhungTo.Add(k); else ChuKhoi.Add(new ChuKl { Chu = h.Key, X = (k[0] + k[2]) / 2, Y = (k[1] + k[3]) / 2, W = k[2] - k[0], H = k[3] - k[1], Khoi = e.Handle.ToString() });
+                }
             }
         }
 
@@ -297,13 +367,13 @@ namespace TKPCCC
                     if (++dem % 200 == 0) KiemEsc();
                     Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                     if (e == null) continue;
-                    try { Duyet(e, Matrix3d.Identity, 0, 1, bc); g.ThemChu(e); if (tc.MayDoan) g.ThemTron(e); }
+                    try { Duyet(e, Matrix3d.Identity, 0, 1, bc); g.ThemChu(e); if (tc.BoBangKyHieu) g.ThemHinh(e); if (tc.MayDoan) g.ThemTron(e); }
                     catch (Autodesk.AutoCAD.Runtime.Exception ex) { hong.Add(id.Handle + " " + ex.Message); } // một đối tượng hỏng không được làm hỏng cả lượt bóc
                 }
-                List<string> cb = g.CanhBao;
+                List<string> cb = g.CanhBao; cb.AddRange(bc.KhacHinh);
                 if (hong.Count > 0) cb.Add("AutoCAD không đọc được " + hong.Count + " đối tượng, phần khối lượng của chúng chưa đủ (" + KL_Ke(hong) + "): chạy AUDIT rồi bóc lại.");
                 if (tc.MayDoan) { KL_OngChinh(g); KL_DauPhun(g, tc); }
-                if (tc.BoBangKyHieu) { KL_BoKyHieu(g); KL_BoLeLoi(g, db); }
+                if (tc.BoBangKyHieu) { KL_BoKyHieu(g); KL_BoTo(g); KL_BoHangMau(g, db); KL_BoLeLoi(g, db); }
                 g.DienCo();
 
                 foreach (KhoiGom k in g.Khoi) { if (k.M != null) p.Mon.Add(k.M); if (k.Kem != null) p.Mon.Add(k.Kem); }
@@ -312,6 +382,7 @@ namespace TKPCCC
                 if (tc.BoBangKyHieu) KL_BoLap(g, tc);
                 KL_BoNetNgan(g);
                 KL_TheoDn(db, tr, g, p.Mon, tc);
+                if (tc.MayDoan) KL_RoLoai(g, p.Mon);
                 KL_BaoBo(g, tc);
 
                 p.Lop = g.Lop.Values.Where(l => l.SoNet > 0 && (l.DaGan || l.GoiY.Loai != "bo")).OrderByDescending(l => l.DaGan || l.Ma != "").ThenByDescending(l => l.GoiY.Loai == "ong" || l.GoiY.Loai == "day" || l.GoiY.Loai == "ong_gio").ThenByDescending(l => l.Met).ToList();
@@ -420,7 +491,9 @@ namespace TKPCCC
         /// Bỏ ký hiệu trong bảng ký hiệu, dải nét mẫu layer; số đã bỏ vào cảnh báo.
         static void KL_BoKyHieu(GomKl g)
         {
-            HashSet<string> bo = KlLoaiTru.BangKyHieu(g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).ToList(), g.Chu, g.Nd);
+            // bảng ký hiệu dán thành block: chữ của nó nằm trong block
+            HashSet<string> khoi = new HashSet<string>(g.Khoi.Select(k => k.D.Handle).Concat(g.Gio.Select(x => x.D.Handle)).Where(h => h.IndexOf('#') > 0).Select(h => h.Split('#')[0]));
+            HashSet<string> bo = KlLoaiTru.BangKyHieu(g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).ToList(), g.Chu.Concat(g.ChuKhoi.Where(c => khoi.Contains(c.Khoi))).ToList(), g.Nd);
             List<KhoiGom> kh = g.Khoi.Where(k => bo.Contains(k.D.Handle)).ToList();
             int gio = g.Gio.RemoveAll(x => bo.Contains(x.D.Handle));
             foreach (KhoiGom k in kh) k.B.So -= k.M == null ? 1 : (int)k.M.Sl;
@@ -441,6 +514,81 @@ namespace TKPCCC
             foreach (NetGom n in nk) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
             g.Net.RemoveAll(nk.Contains);
             if (nk.Count > 0) g.CanhBao.Add("Đã bỏ " + nk.Count + " nét khung bảng kẻ dài " + So(nk.Sum(n => n.M.Sl)) + " m vẽ trên layer ống, dây (" + KL_Ke(nk.Select(n => n.L.Lop)) + "). Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
+        }
+
+        /// Bỏ ký hiệu, nét nằm trên tờ, hình không phải mặt bằng (KlTo); rồi nhắc mặt bằng chép ra nhiều chỗ (KlLoaiTru.BanChep).
+        static void KL_BoTo(GomKl g)
+        {
+            List<ChuKl> chu = g.Chu.Concat(g.ChuKhoi).ToList();
+            List<DiemKl> kh = g.Khoi.Where(k => k.M != null).Select(k => k.D).ToList();
+            Func<NetGom, DiemKl> giua = n => { double[] x = n.N.P.Where((v, i) => i % 2 == 0).ToArray(), y = n.N.P.Where((v, i) => i % 2 == 1).ToArray(); return new DiemKl { Handle = n.N.Handle, X = (x.Min() + x.Max()) / 2, Y = (y.Min() + y.Max()) / 2 }; };
+            Dictionary<string, ToKl> bo = KlTo.Loc(g.KhungTo, chu, g.Khoi.Select(k => k.D).Concat(g.Gio.Select(x => x.D).Distinct()).Concat(g.Net.Concat(g.NetLa).Where(n => n.N.P.Length > 1).Select(giua)).ToList());
+            HashSet<string> daBo = new HashSet<string>(bo.Keys);
+            List<KhoiGom> boKh = g.Khoi.Where(k => bo.ContainsKey(k.D.Handle)).ToList(); List<NetGom> boNet = g.Net.Where(n => bo.ContainsKey(n.N.Handle)).ToList(); List<GioGom> boGio = g.Gio.Where(x => bo.ContainsKey(x.D.Handle)).ToList();
+            if (bo.Count > 0 && boKh.Count(k => k.M != null) == kh.Count && boNet.Count == g.Net.Count && boGio.Count == g.Gio.Count)
+            {
+                g.CanhBao.Add("Mọi ký hiệu, ống đều nằm trên tờ sơ đồ, chi tiết (" + KL_Ke(bo.Values.Select(t => t.Ten)) + "), không có mặt bằng nào: vẫn đếm.");
+                return;
+            }
+            foreach (KhoiGom k in boKh) k.B.So -= k.M == null ? 1 : (int)k.M.Sl;
+            foreach (NetGom n in boNet) { n.L.SoNet--; n.L.Met -= n.M.Sl; }
+            g.Khoi.RemoveAll(k => bo.ContainsKey(k.D.Handle)); g.Gio.RemoveAll(x => bo.ContainsKey(x.D.Handle));
+            g.Net.RemoveAll(n => bo.ContainsKey(n.N.Handle)); g.NetLa.RemoveAll(n => bo.ContainsKey(n.N.Handle));
+            List<KhoiGom> dem = boKh.Where(k => k.M != null).ToList(); List<GioGom> ongGio = boGio.Where(x => x.K.Kieu == KieuGio.Ong).ToList();
+            double met = boNet.Where(n => !n.Dan).Sum(n => n.M.Sl) + ongGio.Sum(x => x.K.Dai);
+            if (dem.Count + boGio.Count > 0 || met > 0)
+            {
+                List<string> ten = dem.Select(k => bo[k.D.Handle]).Concat(boGio.Select(x => bo[x.D.Handle])).Concat(boNet.Select(n => bo[n.N.Handle])).Distinct().Select(t => t.Ten).ToList();
+                g.CanhBao.Add("Không đếm trên " + ten.Count + " tờ, hình không phải mặt bằng (" + KL_Ke(ten) + "): " + (dem.Sum(k => k.M.Sl) + boGio.Count - ongGio.Count) + " ký hiệu"
+                    + (dem.Count == 0 ? "" : " (" + string.Join(", ", dem.GroupBy(k => k.M.Ma).OrderByDescending(x => x.Sum(k => k.M.Sl)).Take(8).Select(x => x.Key + " " + x.Sum(k => k.M.Sl)).ToArray()) + ")") + ", " + So(met) + " m ống, dây. Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
+                // van, chuông nước hay chỉ vẽ ở sơ đồ trục đứng: có thật mà mặt bằng không có
+                HashSet<string> con = new HashSet<string>(g.Khoi.Where(k => k.M != null).Select(k => k.M.Ma));
+                foreach (GopTachKl t in KL_DuLieu().GopTach) if (con.Contains(t.MaGop)) con.UnionWith(t.MaTach); else if (t.MaTach.Any(con.Contains)) con.Add(t.MaGop); // tổ hợp chuông, nút, đèn đã gồm nút ấn
+                List<string> mat = dem.GroupBy(k => k.M.Ma).Where(x => !con.Contains(x.Key)).Select(x => x.Key + " " + x.Sum(k => k.M.Sl)).ToList();
+                if (mat.Count > 0) g.CanhBao.Add("Chỉ có ký hiệu trên sơ đồ, chi tiết, không thấy ký hiệu trên mặt bằng: " + string.Join(", ", mat.ToArray()) + ". Các ký hiệu này chưa đếm; bảng có dòng đó là do quy tắc suy ra. Có lắp thật thì bấm Chọn vùng, bóc riêng sơ đồ đó.");
+            }
+
+            List<LapKl> lap = KlLoaiTru.BanChep(kh, chu, daBo);
+            if (lap.Count > 0) g.CanhBao.Add("Có thể đang đếm lặp, vì bố cục giống hệt nhau ở nhiều chỗ: " + string.Join("; ", lap.OrderByDescending(l => l.So * (l.Cho.Count - 1)).Take(6).Select(l => l.Ma + " " + l.So + " cái ở " + string.Join(" và ", l.Cho.Take(4).Select(c =>
+                (c.Key == "" ? "" : c.Key + " ") + "(" + So(c.Value[0] / g.M) + "; " + So(c.Value[1] / g.M) + ")").ToArray()) + (l.Cho.Count > 4 ? " và " + (l.Cho.Count - 4) + " chỗ khác" : "")).ToArray()) + (lap.Count > 6 ? "; và " + (lap.Count - 6) + " loại khác" : "")
+                + ". Là một mặt bằng chép ra (bản báo cháy và bản đèn, phương án cũ và mới) thì bấm Chọn vùng, bóc riêng một chỗ.");
+        }
+
+        /// Dãy ký hiệu mẫu không tiêu đề nằm ngoài mặt bằng (KlLoaiTru.HangMau).
+        static void KL_BoHangMau(GomKl g, Database db)
+        {
+            HashSet<string> bo = KlLoaiTru.HangMau(g.Khoi.Where(k => k.M != null).Select(k => k.D).ToList(), (h, day) =>
+            {
+                HashSet<string> chinh = new HashSet<string>(day.Select(x => x.Split('#')[0]));
+                foreach (ObjectId id in (BlockTableRecord)g.Bc.Tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
+                {
+                    Entity e = g.Bc.Tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (e == null || e is DBText || e is MText || chinh.Contains(e.Handle.ToString())) continue;
+                    try { Extents3d x = e.GeometricExtents; if (e is BlockReference && Math.Max(x.MaxPoint.X - x.MinPoint.X, x.MaxPoint.Y - x.MinPoint.Y) * g.M <= 2) continue; /* ký hiệu khác máy không biết, đứng chung dãy */ if (x.MinPoint.X * g.M <= h[2] && x.MaxPoint.X * g.M >= h[0] && x.MinPoint.Y * g.M <= h[3] && x.MaxPoint.Y * g.M >= h[1]) return true; }
+                    catch (Autodesk.AutoCAD.Runtime.Exception) { } // chữ rỗng, đường vô hạn: không có khung
+                }
+                return false;
+            });
+            List<KhoiGom> ds = g.Khoi.Where(k => bo.Contains(k.D.Handle)).ToList();
+            if (ds.Count == 0) return;
+            foreach (KhoiGom k in ds) k.B.So -= (int)k.M.Sl;
+            g.Khoi.RemoveAll(ds.Contains);
+            g.CanhBao.Add("Đã bỏ " + ds.Count + " ký hiệu mẫu xếp thành dãy, mỗi loại một cái, nằm ngoài mặt bằng (" + string.Join(", ", ds.Select(k => k.M.Ma).ToArray()) + ", tại " + So(ds[0].M.X) + "; " + So(ds[0].M.Y) + "). Đếm cả chúng: tắt ô Bỏ bảng ký hiệu rồi bóc lại.");
+        }
+
+        /// Van chưa rõ cỡ lấy DN của ống nó nằm trên; bơm, quạt chưa rõ loại lấy theo chữ cạnh ký hiệu.
+        static void KL_RoLoai(GomKl g, List<Mon> mon)
+        {
+            foreach (KhoiGom k in g.Khoi.Where(k => k.M == null && k.Cho != null && !k.B.DaGan))
+            {
+                string tho = g.Nd.ThoCuaBlock(k.B.Ten, g.Bc.Ruot.Values.Where(r => r.VanTay == k.B.VanTay).Select(r => r.So).FirstOrDefault()); if (tho == "") continue;
+                bool van = tho.EndsWith("_DN?", StringComparison.Ordinal); string ong = van ? KlLoaiTru.OngDuoi(k.D, g.Ong) : "";
+                string ma = !van ? g.Nd.LoaiTheoChu(tho, k.D, g.Chu) : ong.StartsWith("ONG_DN", StringComparison.Ordinal) ? tho.Replace("DN?", ong.Substring(4)) : "";
+                if (g.D.Tim(ma) == null) continue;
+                k.M = k.Cho; k.M.Ma = k.D.Ma = ma; k.M.Ngo = true; k.M.Nguon = "block " + k.B.Ten + (van ? ", cỡ theo ống nó nằm trên" : ", loại theo chữ cạnh ký hiệu");
+                if (k.B.Ma == "") k.B.Ma = ma;
+                mon.Add(k.M);
+            }
         }
 
         const double QUANH_KH = 50; // m, quy ước nhận dạng: thiết bị thật luôn nằm trong một mặt bằng
@@ -559,7 +707,7 @@ namespace TKPCCC
 
             HashSet<string> ong = new HashSet<string>();
             Dictionary<string, double> lech = new Dictionary<string, double>(), chuaGan = new Dictionary<string, double>(), theoChu = new Dictionary<string, double>();
-            Action<NetGom, double> chuaRo = (n, met) => { Mon x = KL_MonChuaRo(n, met, tc); if (x == null) Cong(chuaGan, n.L.Lop, met); else mon.Add(x); };
+            Action<NetGom, double> chuaRo = (n, met) => { if (n.L.DaGan && n.L.Ma != "") return; /* gán ống gió: OngHaiNet đã báo phần không ghép được */ Mon x = KL_MonChuaRo(n, met, tc); if (x == null) Cong(chuaGan, n.L.Lop, met); else mon.Add(x); };
             foreach (NetGom n in g.Net)
             {
                 Dictionary<int, double> co;

@@ -109,7 +109,7 @@ namespace TKPCCC.KhoiLuong
         // Nạp lại lưới ngay trong CellEndEdit gây gọi lồng: hoãn ra ngoài sự kiện. Lỗi giữa chừng cũng nạp lại để thấy phần đã đổi.
         void Xong(string loi, string cau)
         {
-            BeginInvoke((Action)delegate { GiaoDien.An(NapMau); });
+            BeginInvoke((Action)delegate { GiaoDien.An(delegate { Nap(Cs.Phien); }); }); // cả lưới dưới: layer của bản vẽ vừa đổi tên theo
             if (Cs.Duoc(loi)) Cs.DaSua(cau);
         }
     }

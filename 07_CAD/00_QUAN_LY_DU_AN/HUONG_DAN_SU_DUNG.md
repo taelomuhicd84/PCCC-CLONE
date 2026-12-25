@@ -125,6 +125,11 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 - `PCCC_KYHIEU`: bảng ký hiệu chỉ gồm thiết bị, ống, dây có trên tờ. Chọn mặt bằng (Enter = cả bản vẽ), bấm góc trên trái, cao chữ.
 - `PCCC_QUYDINH`: bảng quy định lắp đặt đầu báo theo TCVN 7568-14:2025.
 - `PCCC_KHOILUONG`: bóc khối lượng đủ hệ (thiết bị, dây, ống, phụ kiện, van, quạt, ống gió) rồi mở bảng 5 thẻ. Bản vẽ không vẽ bằng plugin vẫn đọc được: block, layer chưa có mã thì máy đoán và ghi rõ, bạn nhận hoặc gán lại một lần, các bản vẽ sau tự nhớ. Số nào cũng gõ đè được; đọc hết thẻ cảnh báo trước khi dùng số. Xuất Excel 4 trang bằng nút trong bảng hoặc `PCCC_KL_EXCEL`.
+  - Bóc ở đâu: `Tatca` cả bản vẽ; `Chon` bấm hai góc của vùng (nhiều vùng cũng được, Enter là xong, Enter ngay từ đầu là lấy vùng lần trước), bóc lại thì thấy cả đối tượng vẽ thêm trong vùng; `Khu` theo đường bao từng tầng; `Doituong` chọn từng đối tượng, vẽ thêm thì phải chọn lại. Ống, dây thuộc vùng chứa điểm giữa của nó. Dòng "Bóc lúc" trên bảng và trong Excel ghi rõ khi chỉ bóc một phần bản vẽ.
+  - Đổi vùng bóc thì số gõ đè ở cột Dùng bị bỏ, thẻ Cảnh báo kê lại tên hàng, số, đơn vị; dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.
+  - Số gõ đè, hao hụt sửa riêng, ghi chú, dòng thêm tay, vùng và khu được cất ngay trong bản vẽ: lưu DWG, mở lại rồi bóc là còn nguyên. Không lưu bản vẽ thì mất. Các ô bật tắt ở thẻ Quy ước (tách, gộp, kể layer tắt) chưa được cất theo bản vẽ.
+  - Gán block, đổi layer mẫu xong thì mọi bản vẽ đã bóc tự bóc lại khi bạn mở thẻ Khối lượng, xuất Excel, chèn bảng hay gửi web. `PCCC_KL_EXCEL`, `PCCC_KL_BANG` luôn bóc lại trước khi xuất.
+  - Xuất Excel đè lên file cũ cùng tên. File cũ bạn đã sửa và lưu trong Excel thì được cất thành `<tên>_KHOI_LUONG_cu_<ngày>_<giờ>.xlsx`, không bao giờ bị ghi đè.
   - Sửa số tủ, mét dây ở cột Dùng thì cuộn vòi, lăng, ống luồn suy ra đổi theo ngay. Xoá trống ô Dùng hoặc ô Hao hụt là về số máy.
   - Hao hụt chỉ nhân vào cột Đặt hàng, có hai bộ, đổi bằng một nút ở thẻ Quy ước: "Theo bảng của bạn" (ống 20 %, dây 10 %, cáp 5 %) và "Theo định mức TT 38/2026" (ống 0,5 %, dây 1 %, ống luồn nhựa 2 %). Sửa tay một số thì thẻ hiện "Số bạn sửa".
   - Gửi web: gửi đúng số ở cột Dùng, theo khu có cả phần cộng thêm; dòng tự gõ tên không có mã thì không gửi và được nêu tên. Số gõ đè của dòng có nhiều khu nằm ở cột "CÔNG TRÌNH" vì máy không biết số đó của khu nào.
@@ -196,7 +201,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 |---|---|---|
 | `PCCC_KYHIEU` | Bảng ký hiệu thiết bị có trên tờ | Chọn mặt bằng, bấm góc trên trái, cao chữ |
 | `PCCC_QUYDINH` | Bảng quy định lắp đặt đầu báo | Bấm góc trên trái, cao chữ |
-| `PCCC_KHOILUONG` | Bóc khối lượng đủ hệ, mở bảng sửa được | Cả bản vẽ, vùng chọn hoặc theo khu |
+| `PCCC_KHOILUONG` | Bóc khối lượng đủ hệ, mở bảng sửa được | Cả bản vẽ, vùng hai góc, theo khu hoặc từng đối tượng |
 | `PCCC_KL_EXCEL` | Xuất bảng khối lượng ra Excel 4 trang | Ghi cạnh bản vẽ; chưa bóc thì tự bóc cả bản vẽ |
 | `PCCC_KL_BANG` | Chèn bảng khối lượng vào bản vẽ | Bấm góc trên trái, cao chữ; chạy lại thì thay bảng cũ |
 | `PCCC_BOC` | Bóc nhanh, gửi web báo giá | Chọn vùng (Enter = cả bản vẽ) |

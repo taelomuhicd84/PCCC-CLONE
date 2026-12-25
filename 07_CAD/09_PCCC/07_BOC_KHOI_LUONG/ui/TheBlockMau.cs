@@ -98,7 +98,9 @@ namespace TKPCCC.KhoiLuong
         void ThayHet(string[] m)
         {
             if (MessageBox.Show("Thay mọi ký hiệu \"" + m[1] + "\" trên bản vẽ đang mở bằng block " + m[3] + "?\nVị trí, góc xoay, layer giữ nguyên. Bấm U trong AutoCAD để lùi lại.", CuaSoKhoiLuong.TIEU_DE,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) Xong(Lenh.KL_ThayBanVe(m[0]), "Đã thay ký hiệu " + m[1] + " trên bản vẽ.");
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            string bao, loi = Lenh.KL_ThayBanVe(m[0], out bao);
+            Xong(loi, bao);
         }
     }
 }

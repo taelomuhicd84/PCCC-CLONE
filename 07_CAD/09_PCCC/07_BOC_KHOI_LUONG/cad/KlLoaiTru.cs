@@ -13,7 +13,7 @@ namespace TKPCCC.KhoiLuong
 
         static double Trai(ChuKl c) { return c.X - c.W / 2; }
         // cao MỘT dòng: khung của chữ nhiều dòng cao gấp mấy lần, suy lại từ diện tích khung (mỗi chữ cái rộng khoảng 0,6 lần cao)
-        static double Cao(ChuKl c) { return c.H <= 0 ? 0.25 : c.W <= 0 ? c.H : Math.Min(c.H, Math.Sqrt(c.W * c.H / (0.6 * c.Chu.Length))); }
+        internal static double Cao(ChuKl c) { return c.H <= 0 ? 0.25 : c.W <= 0 ? c.H : Math.Min(c.H, Math.Sqrt(c.W * c.H / (0.6 * c.Chu.Length))); }
 
         /// Bảng ký hiệu: từ ba ký hiệu thẳng cột, bên phải cùng hàng là tên thiết bị, các tên cũng thẳng mép trái. Trả Handle mọi ký hiệu trong khung bảng.
         /// Nhãn thiết bị trên mặt bằng không bị nhầm vì phải đủ ba câu khác nhau, hai loại thiết bị trở lên, và chữ có cỡ ống gió ("SEAG 400x400") không tính là tên trong bảng.
@@ -61,6 +61,79 @@ namespace TKPCCC.KhoiLuong
             }
             foreach (Hang a in hang) if (!kq.Contains(a.K.Handle) && DuoiTieuDe(a, theoY, nd)) kq.Add(a.K.Handle);
             return kq;
+        }
+
+        /// Dãy ký hiệu mẫu không tiêu đề, không tên: từ bốn ký hiệu, mỗi mã đúng một cái trên cả bản vẽ, đứng sát nhau (2 m) thành hàng hoặc cột, quanh dãy không có ký hiệu nào khác trong 5 m.
+        /// Phòng trực thật cũng có tủ, nút ấn, chuông, đèn cạnh nhau nhưng có tường, dây quanh nó: coVat({x0,y0,x1,y1}, handle của dãy) cho biết quanh dãy có nét nào khác không; có thì vẫn đếm.
+        public static HashSet<string> HangMau(List<DiemKl> kh, Func<double[], HashSet<string>, bool> coVat)
+        {
+            List<DiemKl> le = kh.Where(k => k.Ma != "").GroupBy(k => k.Ma).Where(g => g.Count() == 1).Select(g => g.First()).ToList();
+            foreach (List<DiemKl> cum in Cum(le, 2).Where(c => c.Count >= 4))
+            {
+                double[] h = Hop(cum); double w = cum.Max(k => k.X) - cum.Min(k => k.X), c0 = cum.Max(k => k.Y) - cum.Min(k => k.Y);
+                if (Math.Min(w, c0) > 0.35 * Math.Max(w, c0) || kh.Any(k => !cum.Contains(k) && k.X >= h[0] - 5 && k.X <= h[2] + 5 && k.Y >= h[1] - 5 && k.Y <= h[3] + 5)) continue;
+                HashSet<string> ma = new HashSet<string>(cum.Select(k => k.Handle));
+                if (!coVat(new[] { h[0] - 3, h[1] - 3, h[2] + 3, h[3] + 3 }, ma)) return ma;
+            }
+            return new HashSet<string>();
+        }
+
+        static double[] Hop(List<DiemKl> ds) { return new[] { ds.Min(k => k.X - k.W / 2), ds.Min(k => k.Y - k.H / 2), ds.Max(k => k.X + k.W / 2), ds.Max(k => k.Y + k.H / 2) }; }
+        /// Gom cụm: cái này cách cái kia (tâm tới tâm) không quá cach mét thì cùng cụm.
+        internal static List<List<DiemKl>> Cum(List<DiemKl> kh, double cach)
+        {
+            List<DiemKl> ds = kh.OrderBy(k => k.X).ToList(); int[] cha = Enumerable.Range(0, ds.Count).ToArray();
+            Func<int, int> goc = null; goc = i => cha[i] == i ? i : cha[i] = goc(cha[i]);
+            for (int i = 0; i < ds.Count; i++)
+                for (int j = i + 1; j < ds.Count && ds[j].X - ds[i].X <= cach; j++)
+                    if (Math.Abs(ds[j].Y - ds[i].Y) <= cach && Math.Sqrt(Math.Pow(ds[j].X - ds[i].X, 2) + Math.Pow(ds[j].Y - ds[i].Y, 2)) <= cach) cha[goc(j)] = goc(i);
+            return Enumerable.Range(0, ds.Count).GroupBy(goc).Select(g => g.Select(i => ds[i]).ToList()).ToList();
+        }
+
+        const double CUM_CACH = 15, TIEU_DE_XA = 15; // m, quy ước máy: thiết bị trong một mặt bằng cách nhau tới 15 m, tên mặt bằng nằm cách thiết bị tới 15 m
+        /// Mặt bằng chép ra chỗ khác: hai cụm rời nhau, cùng mã, từ 5 cái, từ 70 % trùng nhau (sai 0,1 m) sau một phép dời. Hai cụm có tên khác tầng, khác nhà là tầng giống nhau thật.
+        /// Chỉ để nhắc. daBo: ký hiệu đã bỏ vì nằm trên sơ đồ, chi tiết; hai cụm cùng đã bỏ thì thôi.
+        public static List<LapKl> BanChep(List<DiemKl> kh, List<ChuKl> chu, HashSet<string> daBo)
+        {
+            List<ChuKl> ten = chu.Where(c => KlTo.LaMatBang(c.Chu)).ToList();
+            var cum = Cum(kh.Where(k => k.Ma != "").ToList(), CUM_CACH).Where(c => c.Count >= 5).Select(c =>
+            {
+                double[] h = Hop(c); double x = (h[0] + h[2]) / 2;
+                ChuKl t = ten.Where(a => a.X >= h[0] - TIEU_DE_XA && a.X <= h[2] + TIEU_DE_XA && a.Y >= h[1] - TIEU_DE_XA && a.Y <= h[3] + TIEU_DE_XA).OrderBy(a => Math.Abs(a.X - x) + Math.Abs(a.Y - h[1])).FirstOrDefault();
+                return new { Ds = c.GroupBy(k => k.Ma).Where(g => g.Count() >= 5).ToDictionary(g => g.Key, g => g.ToList()), H = h, Ten = t == null ? "" : KlTo.Gon(t.Chu), Tang = t == null ? "" : KlTo.Tang(t.Chu), Bo = 2 * c.Count(k => daBo.Contains(k.Handle)) > c.Count };
+            }).ToList();
+            List<LapKl> kq = new List<LapKl>(); HashSet<string> da = new HashSet<string>();
+            for (int i = 0; i < cum.Count; i++)
+                foreach (string ma in cum[i].Ds.Keys)
+                {
+                    if (da.Contains(i + ma)) continue;
+                    LapKl l = null;
+                    for (int j = i + 1; j < cum.Count; j++)
+                    {
+                        List<DiemKl> b; int so;
+                        if (cum[i].Bo && cum[j].Bo || !cum[j].Ds.TryGetValue(ma, out b) || cum[i].Tang != "" && cum[j].Tang != "" && cum[i].Tang != cum[j].Tang || (so = Trung(cum[i].Ds[ma], b)) == 0) continue;
+                        if (l == null) { kq.Add(l = new LapKl { Ma = ma, So = so }); l.Cho.Add(Cho(cum[i].Ten, cum[i].H, cum[i].Bo)); }
+                        l.So = Math.Min(l.So, so); l.Cho.Add(Cho(cum[j].Ten, cum[j].H, cum[j].Bo)); da.Add(j + ma);
+                    }
+                }
+            return kq;
+        }
+        static KeyValuePair<string, double[]> Cho(string ten, double[] h, bool bo) { return new KeyValuePair<string, double[]>(bo ? "sơ đồ, chi tiết đã bỏ" : ten, new[] { (h[0] + h[2]) / 2, (h[1] + h[3]) / 2 }); }
+
+        /// Số cái của a trùng chỗ với b sau phép dời hợp nhất; 0 = không phải bản chép (dưới 5 cái hoặc dưới 70 % của cụm đông hơn).
+        static int Trung(List<DiemKl> a, List<DiemKl> b)
+        {
+            int nhieu = Math.Max(a.Count, b.Count);
+            if (Math.Min(a.Count, b.Count) < 0.7 * nhieu) return 0;
+            // cặp ứng viên lấy từ 30 % + 1 cái đầu của a: trùng từ 70 % thì chắc chắn có cái trong số đó
+            foreach (DiemKl p in a.Take((int)(0.3 * nhieu) + 1))
+                foreach (DiemKl q in b)
+                {
+                    double x = q.X - p.X, y = q.Y - p.Y; int n = 0, hut = 0;
+                    foreach (DiemKl k in a) { if (b.Any(m => Math.Abs(m.X - k.X - x) <= 0.1 && Math.Abs(m.Y - k.Y - y) <= 0.1)) n++; else if (a.Count - ++hut < 0.7 * nhieu) break; }
+                    if (n >= 5 && n >= 0.7 * nhieu) return n;
+                }
+            return 0;
         }
 
         static readonly Regex RE_TIEU_DE = new Regex(@"^\W*(BANG\s+)?(K[YI]\s*HIEU|CHU\s*THICH|CHU\s*GIAI|GHI\s*CHU|LEGENDS?|SYMBOLS?)\b");
@@ -119,6 +192,13 @@ namespace TKPCCC.KhoiLuong
             return new HashSet<string>(kh.Where(k => TrenDoan(k, doan)).Select(k => k.Handle));
         }
         static bool TrenDoan(DiemKl k, List<double[]> doan) { double r = Math.Min(0.3, Math.Max(k.W, k.H) / 2); return doan.Any(d => Cach(k.X, k.Y, d) <= r); }
+
+        /// Mã của ống có ký hiệu nằm trên (gần tâm nhất); "" = không nằm trên ống nào.
+        public static string OngDuoi(DiemKl k, List<NetKl> ong)
+        {
+            NetKl n = ong.Where(a => TrenDoan(k, Doan(a).ToList())).OrderBy(a => Doan(a).Min(d => Cach(k.X, k.Y, d))).FirstOrDefault();
+            return n == null ? "" : n.Ma;
+        }
 
         /// Layer tên không nói gì mà nét của nó gánh các ống nhánh: từ tám đầu ống (ong: nét đã biết là ống) chạm vào nét của layer, và nét được chạm chiếm từ 70 % chiều dài layer. Tường, trục thì ống chỉ chạm vài nét lẻ trong cả layer.
         /// Trả tên layer → số đầu ống. net: nét của các layer chưa biết.

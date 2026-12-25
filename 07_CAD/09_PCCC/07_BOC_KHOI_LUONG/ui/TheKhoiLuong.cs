@@ -25,7 +25,7 @@ namespace TKPCCC.KhoiLuong
         public TheKhoiLuong(CuaSoKhoiLuong cs) : base(cs)
         {
             FlowLayoutPanel nut = CuaSoTinhToan.Dai();
-            CuaSoKhoiLuong.Nut(nut, "Bóc lại", cs.BocLai);
+            CuaSoKhoiLuong.Nut(nut, "Bóc lại", delegate { cs.BocLai(); });
             CuaSoKhoiLuong.Nut(nut, "Chọn vùng…", delegate { cs.Gui("PCCC_KHOILUONG ", "PCCC_KHOILUONG", ""); });
             CuaSoKhoiLuong.Nut(nut, "Thêm dòng…", ThemDong);
             CuaSoKhoiLuong.Nut(nut, "Xoá dòng", XoaDong);
@@ -243,10 +243,10 @@ namespace TKPCCC.KhoiLuong
             double x;
             switch (cot)
             {
-                case "ghi": d.GhiChu = v; return;
-                case "ten": if (v == "") VeDong(r); else d.Ten = v; return;
-                case "qc": d.QuyCach = v; return;
-                case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); VeDong(r); return;
+                case "ghi": d.GhiChu = v; Cs.Luu(); return;
+                case "ten": if (v == "") VeDong(r); else { d.Ten = v; Cs.Luu(); } return;
+                case "qc": d.QuyCach = v; Cs.Luu(); return;
+                case "dvt": d.Dvt = v.Replace('²', '2').Replace('³', '3'); VeDong(r); Cs.Luu(); return;
                 case "hh":
                     if (!Cs.DocSo(v, "%", out x)) { VeDong(r); return; }
                     d.HaoHut = double.IsNaN(x) ? d.HaoHutMay : x; break;
@@ -262,6 +262,7 @@ namespace TKPCCC.KhoiLuong
         void TinhLai()
         {
             Lenh.KL_TinhLai();
+            Cs.Luu();
             List<KeyValuePair<string, Dong>> ds = DongHien(Cs.Phien, Lenh.KL_DuLieu());
             List<DataGridViewRow> hang = g.Rows.Cast<DataGridViewRow>().Where(r => r.Tag is Dong).ToList();
             if (ds.Count != hang.Count || ds.Where((x, i) => x.Value.Khoa != ((Dong)hang[i].Tag).Khoa).Any()) { BeginInvoke((Action)delegate { GiaoDien.An(delegate { Nap(Cs.Phien); }); }); return; }
@@ -271,7 +272,7 @@ namespace TKPCCC.KhoiLuong
 
         bool CoSo()
         {
-            if (Cs.Phien != null && Cs.Phien.Dong.Count > 0) return true;
+            if (Cs.Phien != null && Cs.Phien.Dong.Count > 0) return Cs.SoMoi();
             MessageBox.Show("Chưa có khối lượng: bấm Bóc lại hoặc Chọn vùng trước.", CuaSoKhoiLuong.TIEU_DE);
             return false;
         }
@@ -284,14 +285,14 @@ namespace TKPCCC.KhoiLuong
             List<Dong> ds = Cs.Phien.Dong;
             Dong dang = g.CurrentRow == null ? null : g.CurrentRow.Tag as Dong, d;
             VatTuKl vt = Lenh.KL_DuLieu().Tim(ma);
-            if (vt != null) d = ds.FirstOrDefault(x => x.Ma == vt.Ma && x.QuyCach == "" && !x.An) ?? new Dong { Muc = vt.Muc, Ma = vt.Ma, Ten = vt.Ten, Dvt = vt.Dvt, Cach = CachKl.Tay, Chot = 0 };
+            if (vt != null) d = ds.FirstOrDefault(x => x.Ma == vt.Ma && x.QuyCach == "" && !x.An) ?? Lenh.KL_DongTay(vt.Ma);
             else
             {
                 int n = 1; while (ds.Any(x => x.Ma == MA_TAY + n)) n++;
                 d = new Dong { Muc = dang == null ? "KHAC" : dang.Muc, Ma = MA_TAY + n, Ten = "Dòng mới", Dvt = "cái", Cach = CachKl.Tay, Chot = 0 };
             }
             bool daCo = ds.Contains(d);
-            if (!daCo) ds.Add(d);
+            if (!daCo) { ds.Add(d); Cs.Luu(); }
             chonMuc.SelectedIndex = 0; tim.Text = "";
             Nap(Cs.Phien);
             DataGridViewRow r = g.Rows.Cast<DataGridViewRow>().First(x => x.Tag == d);
@@ -306,6 +307,7 @@ namespace TKPCCC.KhoiLuong
             if (d.Cach != CachKl.Tay) { Cs.Bao("Dòng máy đo không xoá được: không tính thì gõ 0 vào cột Dùng.", false); return; }
             Cs.Phien.Dong.Remove(d);
             Nap(Cs.Phien);
+            Cs.Luu();
         }
 
         void XuatExcel()
@@ -313,7 +315,8 @@ namespace TKPCCC.KhoiLuong
             if (!CoSo()) return;
             string f;
             if (!Cs.Duoc(Lenh.KL_XuatExcel(out f))) return;
-            Cs.Bao("Đã ghi " + f, false);
+            string cat = Cs.Phien.FileCat;
+            Cs.Bao("Đã ghi " + f + (cat == "" ? "" : ". File cũ bạn đã sửa được cất thành " + Path.GetFileName(cat)), false);
             if (File.Exists(f)) Process.Start("explorer.exe", "/select,\"" + f + "\"");
         }
     }

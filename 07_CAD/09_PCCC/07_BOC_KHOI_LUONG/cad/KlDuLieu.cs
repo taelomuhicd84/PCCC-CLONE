@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Web.Script.Serialization;
+using TKPCCC.TinhToan;
 
 namespace TKPCCC.KhoiLuong
 {
@@ -24,10 +25,12 @@ namespace TKPCCC.KhoiLuong
         public List<BlockGioKl> BlockGio = new List<BlockGioKl>();
         /// Khoá: LopLa.Khoa ("tên|màu|kiểu nét") hoặc riêng tên layer → mã.
         public Dictionary<string, string> GanLop = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        /// Khoá: BlockLa.Khoa + "|" + VanTay, hoặc riêng BlockLa.Khoa ("tên|trạng thái") → mã.
+        /// Khoá: BlockLa.Khoa + "|" + VanTay, hoặc riêng BlockLa.Khoa ("tên|trạng thái") → mã; "tên|*|vân tay hình" = block từng thay mẫu, mọi trạng thái, đúng hình đó.
         public Dictionary<string, string> GanBlock = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// Mã → tên block của người dùng trong PCCC_CUA_TOI.dwg, thay cho block mẫu.
         public Dictionary<string, string> BlockThay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        /// Mã → vân tay hình (Lenh.KL_VanTayHinh) của block trong BlockThay lúc lấy. File cũ không có: chỉ so tên.
+        public Dictionary<string, string> VanTayThay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// Khoá "nhan_dang" của khoi_luong.json (NhanDangKl đọc) và từ điển tên block riêng của máy này (tu_dien_block.json, không commit; có thể rỗng).
         public Dictionary<string, object> NhanDang = new Dictionary<string, object>();
         public Dictionary<string, object> TuDienBlock = new Dictionary<string, object>();
@@ -35,6 +38,7 @@ namespace TKPCCC.KhoiLuong
         public string LoiRieng = "";
         string fRieng = "";
         readonly HashSet<string> gioRieng = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, bool> batGoc = new Dictionary<string, bool>(); // mã quy tắc → bật, tắt của file gốc
 
         public static BoDuLieu Doc(string fVatTu, string fKhoiLuong, string fileRieng)
         {
@@ -76,6 +80,7 @@ namespace TKPCCC.KhoiLuong
             }
             foreach (Dictionary<string, object> o in Ds(k, "block_gio")) d.BlockGio.Add(DocGio(o));
             d.NhanDang = Tu(k, "nhan_dang");
+            d.batGoc = d.QuyTac.GroupBy(q => q.Ma).ToDictionary(g => g.Key, g => g.First().Bat);
             d.DocRieng(fileRieng);
             return d;
         }
@@ -91,20 +96,27 @@ namespace TKPCCC.KhoiLuong
             }
             catch (Exception) { } // từ điển chỉ để gợi ý: hỏng thì thôi
             if (!File.Exists(fRieng)) return;
-            Dictionary<string, object> r;
-            try { r = DocJson(fRieng); }
-            catch (Exception ex) { LoiRieng = "Không đọc được " + fRieng + " (" + ex.Message + "): đang dùng dữ liệu mẫu, phần gán của bạn chưa được áp và sẽ không bị ghi đè."; return; }
-            foreach (KeyValuePair<string, object> p in Tu(r, "gan_lop")) GanLop[p.Key] = p.Value.ToString();
-            foreach (KeyValuePair<string, object> p in Tu(r, "gan_block")) GanBlock[p.Key] = p.Value.ToString();
-            foreach (KeyValuePair<string, object> p in Tu(r, "block_thay")) BlockThay[p.Key] = p.Value.ToString();
-            foreach (KeyValuePair<string, object> p in Tu(r, "quy_uoc")) { QuyUocKl q = QuyUoc.FirstOrDefault(x => x.Ma == p.Key); if (q != null) q.Tri = Convert.ToDouble(p.Value, CultureInfo.InvariantCulture); }
-            foreach (KeyValuePair<string, object> p in Tu(r, "quy_tac")) foreach (QuyTacKl q in QuyTac.Where(x => x.Ma == p.Key)) q.Bat = p.Value is bool && (bool)p.Value;
-            foreach (Dictionary<string, object> o in Ds(r, "block_gio"))
+            Dictionary<string, object> r; Dictionary<string, double> tri = new Dictionary<string, double>(); List<BlockGioKl> gio;
+            try // đọc đủ, đúng kiểu rồi mới áp
             {
-                BlockGioKl g = DocGio(o);
-                BlockGio.RemoveAll(x => string.Equals(x.Ten, g.Ten, StringComparison.OrdinalIgnoreCase));
-                BlockGio.Add(g); gioRieng.Add(g.Ten);
+                r = DocJson(fRieng); object x;
+                foreach (string k in new[] { "gan_lop", "gan_block", "block_thay", "van_tay_thay", "quy_uoc", "quy_tac" })
+                    if (r.TryGetValue(k, out x) && x != null && !(x is Dictionary<string, object>)) throw new InvalidDataException("mục " + k + " sai kiểu");
+                foreach (KeyValuePair<string, object> p in Tu(r, "quy_tac")) if (p.Value != null && !(p.Value is bool)) throw new InvalidDataException("quy_tac " + p.Key + " phải là true hoặc false");
+                foreach (KeyValuePair<string, object> p in Tu(r, "quy_uoc"))
+                {
+                    QuyUocKl q = QuyUoc.FirstOrDefault(y => y.Ma == p.Key);
+                    double so = q == null || p.Value == null ? double.NaN : So(p.Value, q.Dvt);
+                    if (!double.IsNaN(so)) tri[p.Key] = so;
+                }
+                gio = Ds(r, "block_gio").Select(DocGio).ToList();
             }
+            catch (Exception ex) { LoiRieng = "Không đọc được " + fRieng + " (" + ex.Message + "): đang dùng dữ liệu mẫu, phần gán của bạn chưa được áp và sẽ không bị ghi đè."; return; }
+            Action<string, Dictionary<string, string>> chep = (k, vao) => { foreach (KeyValuePair<string, object> p in Tu(r, k)) if (p.Value != null) vao[p.Key] = p.Value.ToString(); };
+            chep("gan_lop", GanLop); chep("gan_block", GanBlock); chep("block_thay", BlockThay); chep("van_tay_thay", VanTayThay);
+            foreach (KeyValuePair<string, double> p in tri) QuyUoc.First(q => q.Ma == p.Key).Tri = p.Value;
+            foreach (KeyValuePair<string, object> p in Tu(r, "quy_tac")) if (p.Value != null) foreach (QuyTacKl q in QuyTac.Where(x => x.Ma == p.Key)) q.Bat = (bool)p.Value;
+            foreach (BlockGioKl g in gio) ThemBlockGio(g);
         }
 
         /// Khai block ống gió của người dùng (tham số dài, rộng, chỗ đọc cao). LuuRieng ghi lại.
@@ -120,9 +132,9 @@ namespace TKPCCC.KhoiLuong
             if (LoiRieng != "") throw new IOException(LoiRieng);
             if (fRieng == "") throw new IOException("Chưa có đường dẫn mau_cua_toi.json.");
             Dictionary<string, object> r = File.Exists(fRieng) ? DocJson(fRieng) : new Dictionary<string, object>(); // giữ khoá lạ của bản mới hơn
-            r["gan_lop"] = GanLop; r["gan_block"] = GanBlock; r["block_thay"] = BlockThay;
+            r["gan_lop"] = GanLop; r["gan_block"] = GanBlock; r["block_thay"] = BlockThay; r["van_tay_thay"] = VanTayThay;
             r["quy_uoc"] = QuyUoc.Where(q => q.Tri != q.Goc).ToDictionary(q => q.Ma, q => (object)q.Tri);
-            r["quy_tac"] = QuyTac.GroupBy(q => q.Ma).ToDictionary(g => g.Key, g => (object)g.First().Bat);
+            r["quy_tac"] = QuyTac.GroupBy(q => q.Ma).Where(g => g.First().Bat != batGoc[g.Key]).ToDictionary(g => g.Key, g => (object)g.First().Bat); // chỉ quy tắc bạn đổi: bản sau đổi mặc định thì vẫn tới
             r["block_gio"] = BlockGio.Where(g => gioRieng.Contains(g.Ten)).Select(g => new Dictionary<string, object> {
                 { "ten", g.Ten }, { "ma", g.Ma }, { "kieu", g.Kieu }, { "dai", g.Dai }, { "rong", g.Rong }, { "cao", g.Cao }, { "dai_co_dinh", g.DaiCoDinh } }).ToList();
             TKPCCC.HangDoi.GhiAnToan(fRieng, new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(r));
@@ -182,7 +194,16 @@ namespace TKPCCC.KhoiLuong
         static IEnumerable<Dictionary<string, object>> Ds(Dictionary<string, object> o, string k) { object x; return o.TryGetValue(k, out x) && x is IEnumerable ? ((IEnumerable)x).OfType<Dictionary<string, object>>() : Enumerable.Empty<Dictionary<string, object>>(); }
         static string S(Dictionary<string, object> o, string k) { return S(o, k, ""); }
         static string S(Dictionary<string, object> o, string k, string md) { object x; return o.TryGetValue(k, out x) && x != null ? Convert.ToString(x, CultureInfo.InvariantCulture) : md; }
-        static double N(Dictionary<string, object> o, string k, double md) { object x; return o.TryGetValue(k, out x) && x != null ? Convert.ToDouble(x, CultureInfo.InvariantCulture) : md; }
+        static double N(Dictionary<string, object> o, string k, double md) { object x; return o.TryGetValue(k, out x) && x != null ? So(x, "") : md; }
+        /// Số trong JSON; viết thành chuỗi thì đọc kiểu Việt Nam. Chuỗi rỗng ⇒ NaN, không phải số thì ném lỗi.
+        static double So(object x, string dvt)
+        {
+            string s = x as string, loi;
+            if (s == null) return Convert.ToDouble(x, CultureInfo.InvariantCulture);
+            double v = SoVn.DocO(s, dvt, out loi);
+            if (loi != "") throw new InvalidDataException(loi);
+            return v;
+        }
         static bool B(Dictionary<string, object> o, string k, bool md) { object x; return o.TryGetValue(k, out x) && x is bool ? (bool)x : md; }
     }
 }

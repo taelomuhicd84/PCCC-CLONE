@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -15,6 +16,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+using TKPCCC.KhoiLuong;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application;
 
 namespace TKPCCC
@@ -39,9 +41,132 @@ namespace TKPCCC
                 else if (v[0] == "dong") Dong(db, v[1], v[2], v[3]);
                 else if (v[0] == "caidat") BangLop();
                 else if (v[0] == "web") GuiWeb();
+                else if (v[0] == "ca") typeof(ThuKlMau).GetMethod("Ca" + v[1], BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
                 else if (v[0] == "ds") { List<string[]> ds = Lenh.KL_DsMauBlock(); In("ds n=" + ds.Count + " cua_toi=" + string.Join(",", ds.Where(x => x[4] == "cua_toi").Select(x => x[0] + ":" + x[3] + ":" + File.Exists(x[5]))) + " mau_du_anh=" + ds.Where(x => x[4] == "mau").All(x => File.Exists(x[5]))); }
             }
             catch (System.Exception ex) { In("LOI " + ex); }
+        }
+
+        // ---------- gán, đổi tên từ cửa sổ (thu_kl_mau.ps1 lần 7): mỗi phép in "ca DUNG" hoặc "ca SAI" ----------
+
+        static Database Db { get { return AcApp.DocumentManager.MdiActiveDocument.Database; } }
+        static void Kt(string ten, string thay, string mong) { In("ca " + (thay == mong ? "DUNG " + ten : "SAI " + ten + " << " + thay + " >> mong " + mong)); }
+        static void Co(string ten, string thay, string chua) { thay = Lenh.BoDau(thay); In("ca " + (thay.Contains(chua) ? "DUNG " + ten : "SAI " + ten + " << " + thay + " >> phai co " + chua)); }
+        static string Dem() { return string.Join(" ", Lenh.DemBanVe(Db).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + So(p.Value))); }
+        static string BocDem() { string l = Lenh.KL_BocLai(); return l != "" ? l : Dem(); }
+        static object Goi(string ham, params object[] a) { try { return typeof(Lenh).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static).First(x => x.Name == ham && x.GetParameters().Length == a.Length).Invoke(null, a); } catch (TargetInvocationException ex) { throw ex.InnerException; } }
+        static T Lam<T>(Func<Transaction, T> v) { using (Transaction tr = Db.TransactionManager.StartTransaction()) { T k = v(tr); tr.Commit(); return k; } }
+        static void Them(Transaction tr, Entity e) { ((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(Db), OpenMode.ForWrite)).AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+        /// Nét dài m mét (bản vẽ mm); mau 0 = theo layer.
+        static void Net(string lop, double y, double m, short mau)
+        {
+            Lam(tr =>
+            {
+                LayerTable lt = (LayerTable)tr.GetObject(Db.LayerTableId, OpenMode.ForWrite);
+                if (!lt.Has(lop)) { LayerTableRecord l = new LayerTableRecord { Name = lop }; lt.Add(l); tr.AddNewlyCreatedDBObject(l, true); }
+                Line a = new Line(new Point3d(0, y, 0), new Point3d(m * 1000, y, 0)); a.LayerId = lt[lop]; if (mau > 0) a.ColorIndex = mau;
+                Them(tr, a); return 0;
+            });
+        }
+        /// n bản chèn của block chữ nhật w x h (ten "=MA": block của plugin cho mã đó, chèn bằng ChenThietBi).
+        static void Dat(string ten, int n, double y, double w, double h)
+        {
+            Lam(tr =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    Point3d p = new Point3d(3000 * i, y, 0);
+                    if (ten[0] == '=') { Goi("ChenThietBi", Db, tr, Goi("KL_MaBlock", ten.Substring(1)), p, 1.0, 0.0); continue; }
+                    BlockTable bt = (BlockTable)tr.GetObject(Db.BlockTableId, OpenMode.ForWrite);
+                    if (!bt.Has(ten))
+                    {
+                        BlockTableRecord b = new BlockTableRecord { Name = ten }; bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                        Polyline c = new Polyline(); double[][] d = { new[] { -w, -h }, new[] { w, -h }, new[] { w, h }, new[] { -w, h } };
+                        for (int k = 0; k < 4; k++) c.AddVertexAt(k, new Point2d(d[k][0] / 2, d[k][1] / 2), 0, 0, 0);
+                        c.Closed = true; b.AppendEntity(c); tr.AddNewlyCreatedDBObject(c, true);
+                    }
+                    Them(tr, new BlockReference(p, bt[ten]));
+                }
+                return 0;
+            });
+        }
+        static List<BlockReference> Chen(Transaction tr) { return ((BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(Db), OpenMode.ForRead)).Cast<ObjectId>().Select(i => tr.GetObject(i, OpenMode.ForRead) as BlockReference).Where(r => r != null).ToList(); }
+        static string Khoi() { return Lam(tr => string.Join(" ", Chen(tr).GroupBy(r => r.Name).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + ":" + g.Count()))); }
+        static void LayMau(string ten, string ma) { Lam(tr => Goi("KL_ThayBlock", Db, tr, Chen(tr).First(r => r.Name == ten).ObjectId, ma, false)); }
+        static LopLa L(string ten, int mau) { return Lenh.KL_Phien().Lop.First(l => l.Lop == ten && l.Mau == mau); }
+        static BlockLa B(string ten) { return Lenh.KL_Phien().Block.First(b => b.Ten == ten); }
+
+        static void CaLop()
+        {
+            Net("PCCC_ONG_DN25", 0, 10, 0); Net("PCCC_ONG_DN25", 1000, 4, 1); Net("PCCC_DAY_BC_10", 2000, 7, 0); BocDem();
+            Lenh.KL_GanLop(L("PCCC_ONG_DN25", 1), "ONG_DN32"); Lenh.KL_GanLop(L("PCCC_DAY_BC_10", 256), "-");
+            const string DU = "ONG_DN25=10 ONG_DN32=4"; // 10 m theo layer, 4 m màu đỏ gán DN32, 7 m dây không đếm
+            Kt("G-T2 truoc khi doi ten", BocDem(), DU);
+            Lenh.KL_DoiTenLop("ONG_DN25", "ONG NHANH"); Lenh.KL_DoiTenLop("DAY_BC_10", "DAY TIN HIEU"); Kt("G-T2 doi ten layer: so nhu cu", BocDem(), DU);
+            Lenh.KL_BoTen("$."); Kt("G-T2 doi ca bo ten: so nhu cu", BocDem(), DU);
+            Lenh.KL_GanLop(Lenh.KL_Phien().Lop.First(l => l.Mau == 1), "-"); Kt("G-T2 bo not net do", BocDem(), "ONG_DN25=10");
+            Kt("G-T2 tra ve ten goc: nhan", Lenh.KL_BoTen("PCCC_"), ""); Kt("G-T2 tra ve ten goc: theo lan gan sau cung", BocDem(), "ONG_DN25=10");
+            // G-T3
+            Net("PCCC_ONG_DN40", 3000, 10, 0); BocDem(); LopLa cu = L("PCCC_ONG_DN40", 256), sai = new LopLa { Lop = cu.Lop, Mau = cu.Mau, KieuNet = cu.KieuNet };
+            Lenh.KL_DoiTenLop("ONG_DN40", "ONG 40 CUA TOI"); Kt("G-T3 phien dang mo doi ten theo", cu.Lop, "ONG 40 CUA TOI");
+            Co("G-T3 layer khong con trong ban ve: tu choi", Lenh.KL_GanLop(sai, "-"), "khong con trong ban ve"); Kt("G-T3 khong ghi khoa sai", Lenh.KL_DuLieu().GanLop.Keys.Count(k => k.StartsWith("PCCC_ONG_DN40|")).ToString(), "0");
+            Kt("G-T3 khong dem o dong vua doi ten", Lenh.KL_GanLop(cu, "-") + BocDem(), "ONG_DN25=10");
+            // G-T11
+            Net("TUYEN 7", 4000, 9, 0); BocDem(); Lenh.KL_GanLop(L("TUYEN 7", 256), "ONG_DN50"); string truoc = BocDem(); Kt("G-T11 truoc", truoc, "ONG_DN25=10 ONG_DN50=9");
+            Co("G-T11 ten layer dang gan ma khac: tu choi", Lenh.KL_DoiTenLop("ONG_DN25", "TUYEN 7"), "gan cho ong_dn50"); Kt("G-T11 so khong doi", BocDem(), truoc);
+            // mã gợi ý không có trong danh mục: lệnh Nhanhet ngay sau đây phải bỏ qua
+            Net("LOP LA", 5000, 3, 0); BocDem(); L("LOP LA", 256).GoiY = new GoiY { Ma = "KHONG_CO", Chac = 1 };
+        }
+
+        static void CaBlock()
+        {
+            Dat("=BC_CHUONG", 2, 0, 0, 0); Kt("G-T7 truoc", BocDem(), "BC_CHUONG=2");
+            Lenh.KL_GanBlock(B("BC_CHUONG"), "-"); Kt("G-T7 Khong dem thang MA_VT", BocDem(), "");
+            Lenh.KL_GanBlock(B("BC_CHUONG"), "BC_COI_DEN"); Kt("G-T7 chon ma khac thang MA_VT", BocDem(), "BC_COI_DEN=2");
+            Lenh.KL_GanBlock(B("BC_CHUONG"), ""); Kt("G-T7 bo gan: ve MA_VT", BocDem(), "BC_CHUONG=2");
+            Co("G-T7 khong con gi de bo: noi ro", Lenh.KL_GanBlock(B("BC_CHUONG"), ""), "ma_vt");
+            Dat("KH LA", 2, 5000, 90, 90); BocDem(); Lenh.KL_GanBlock(B("KH LA"), "BC_NHIET");
+            Co("G-T11 ten block dang gan ma khac: tu choi", Lenh.KL_DoiTenBlock("BC_NUTAN", "KH LA"), "gan cho bc_nhiet"); Kt("G-T11 so khong doi", BocDem(), "BC_CHUONG=2 BC_NHIET=2");
+            // G-T12: 5 cái máy đoán theo tên + 1 cái vừa lấy làm mẫu
+            Dat("DAU BAO KHOI", 5, 10000, 300, 300); Dat("KY HIEU MOI", 1, 15000, 400, 200); LayMau("KY HIEU MOI", "BC_KHOI"); BocDem();
+            object[] a = { "BC_KHOI", "" }; Kt("G-T12 thay het: khong loi", (string)Goi("KL_ThayBanVe", a), ""); Co("G-T12 bao so da doi", (string)a[1], "da doi 5 ky hieu");
+            Kt("G-T12 block may doan doi hinh", Khoi(), "BC_CHUONG:2 KH LA:2 KY HIEU MOI:6"); Kt("G-T12 dem du 6", BocDem(), "BC_CHUONG=2 BC_KHOI=6 BC_NHIET=2");
+            a = new object[] { "BC_KHOI", "" }; Goi("KL_ThayBanVe", a); Co("G-T12 lan nua: noi khong co gi doi", (string)a[1], "khong co ky hieu");
+            // G-T14: bảng gán đang bị giữ lúc đổi tên
+            string j = Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MAU_RIENG"), "mau_cua_toi.json");
+            using (new FileStream(j, FileMode.Open, FileAccess.Read, FileShare.Read)) Kt("G-T14 khong ghi duoc bang: bao loi", (Lenh.KL_DoiTenBlock("BC_KHOI", "KH MOI") != "").ToString(), "True");
+            Kt("G-T14 ban ve, thu vien con ten cu", Khoi() + " " + ThuVien("KY HIEU MOI") + ThuVien("KH MOI"), "BC_CHUONG:2 KH LA:2 KY HIEU MOI:6 TrueFalse");
+            BocDem(); BlockLa k = B("KY HIEU MOI"); Kt("G-T14 lam lai duoc", Lenh.KL_DoiTenBlock("BC_KHOI", "KH MOI"), ""); Kt("G-T14 thu vien ten moi", ThuVien("KY HIEU MOI") + "" + ThuVien("KH MOI"), "FalseTrue");
+            Kt("G-T3 block cua phien doi ten theo", k.Ten, "KH MOI"); Kt("G-T14 so nhu cu", BocDem(), "BC_CHUONG=2 BC_KHOI=6 BC_NHIET=2");
+            // G-T10: bấm Không đếm rồi lệnh Gan ngay sau đây
+            Dat("KHX", 1, 20000, 120, 120); BocDem(); Lenh.KL_GanBlock(B("KHX"), "-");
+        }
+        static void CaGan() { Kt("G-T10 lenh Gan thang Khong dem cua cua so", BocDem(), "BC_CHUONG=2 BC_KHOI=6 BC_LUA=1 BC_NHIET=2"); }
+        static bool ThuVien(string ten)
+        {
+            using (Database d = new Database(false, true))
+            {
+                d.ReadDwgFile(Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MAU_RIENG"), "PCCC_CUA_TOI.dwg"), FileOpenMode.OpenForReadAndAllShare, true, "");
+                using (Transaction tr = d.TransactionManager.StartTransaction()) { bool co = ((BlockTable)tr.GetObject(d.BlockTableId, OpenMode.ForRead)).Has(ten); tr.Commit(); return co; }
+            }
+        }
+
+        // G-T8, ba bản vẽ chung thư viện riêng: KH1 vuông 300x300 lấy làm BC_COI_DEN; bản hai có KH1 khác là 300x100 (cùng một nét kín, chỉ khác hình)
+        static void CaHinh1() { Dat("KH1", 1, 0, 300, 300); LayMau("KH1", "BC_COI_DEN"); Kt("G-T8 ban goc", BocDem(), "BC_COI_DEN=1"); }
+        static void CaHinh2()
+        {
+            Dat("KH1", 6, 0, 300, 100); Kt("G-T8 trung ten khac hinh: chua gan", BocDem() + B("KH1").DaGan, "False");
+            Dat("=BC_COI_DEN", 2, 5000, 0, 0); Kt("G-T8 chen hai cai: chi dem hai cai do", BocDem(), "BC_COI_DEN=2");
+            Kt("G-T8 KH1 cua ho con nguyen, block chen ten khac", Lam(tr => Chen(tr).Count(r => r.Name == "KH1") + " " + Chen(tr).Count(r => r.Name.StartsWith("KH1_")) + " " + ((BlockTableRecord)tr.GetObject(((BlockTable)tr.GetObject(Db.BlockTableId, OpenMode.ForRead))["KH1"], OpenMode.ForRead)).Cast<ObjectId>().Count()), "6 2 1");
+            Kt("G-T8 hinh chen ra la hinh cua thu vien (vuong)", Lam(tr => { Extents3d k = Chen(tr).First(r => r.Name.StartsWith("KH1_")).GeometricExtents; return So((k.MaxPoint.X - k.MinPoint.X) / (k.MaxPoint.Y - k.MinPoint.Y)); }), "1");
+            Lenh.KL_TraMau("BC_COI_DEN"); Kt("G-T8 tra ve mau: KH1 cua ho van khong dem", BocDem(), "BC_COI_DEN=2");
+        }
+        static void CaHinh3() { Dat("KH1", 3, 0, 300, 300); Kt("G-T8 ban ve cu dung hinh: van dem sau khi tra ve mau", BocDem(), "BC_COI_DEN=3"); LayMau("KH1", "BC_COI_DEN"); }
+        // bản vẽ khác lấy KH1 khác hình cho chính mã đó: thư viện đổi sang hình mới
+        static void CaHinh4()
+        {
+            Dat("KH1", 2, 0, 300, 100); Kt("G-T8 lay lai: truoc khi lay chua dem", BocDem(), ""); LayMau("KH1", "BC_COI_DEN"); Kt("G-T8 lay lai: dem hinh moi", BocDem(), "BC_COI_DEN=2");
+            Dat("=BC_COI_DEN", 1, 5000, 0, 0); Kt("G-T8 lay lai: chen dung block do", Khoi(), "KH1:3");
         }
 
         static void Block(Database db, string nhan)
