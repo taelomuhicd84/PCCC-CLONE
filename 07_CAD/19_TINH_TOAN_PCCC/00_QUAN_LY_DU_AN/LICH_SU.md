@@ -438,3 +438,10 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - AutoCAD 2021 thật (16:29): cả ba quét, tính, vẽ được trên bản chép, không sập; ảnh ở `12_KET_QUA/BA_PHEP_TINH/autocad_that/`.
 - Sáu bản vẽ thật chạy lại trên bản gộp: không lỗi. Dừng 16:37 vì hạn mức 5 giờ 93 %, cả bộ thử để máy chạy nốt.
 - Bài học: phép dò ra kết quả rỗng thì kiểm nó có biên dịch được không trước khi kết luận (một lần dò sai tên biến suýt làm giữ lại đoạn mã thừa).
+
+## 2026-12-25 (15:05–16:55, máy ADMIN) — phép tính 15 thông gió tự nhiên: viết mã, soát, vào `main`
+- Ba agent viết cùng lúc trong một worktree theo hợp đồng kiểu dữ liệu chốt trước (lõi; trang + hình; lệnh vẽ), mỗi agent chỉ chạm file của mình: ghép lại không xung đột. Lõi khớp 200 ca ngẫu nhiên với bản Python viết riêng.
+- Soát hai góc: 2 lỗi chặn, 9 lỗi nên sửa, đã sửa hết, mỗi lỗi kèm ca thử. Hai lỗi chặn đều cho ra ĐẠT sai: (1) lưu lượng yêu cầu tính ở đáy lớp khói Y, lưu lượng thoát lại tính như khói lấp đầy phòng;
+  (2) lăn chuột khi ô chọn đang mở thì "Có người thoát nạn" thành "Không". Thêm dòng 23 cho lỗi (1), 22 dòng đầu giữ như Excel.
+- Bài học: 200 ca đối chứng và 4.000 ca của người soát đều khớp mà vẫn sót lỗi (1), vì bản Python viết theo cùng công thức. Đối chứng chỉ bắt lỗi gõ; hai số đem so với nhau thì phải tự hỏi có cùng một giả thiết không.
+- Kiểm: `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; npm 68 đạt; pytest 5 hỏng cũ; kiểm liên kết ở cây chính 3 lỗi cũ (trong worktree thêm 4 vì thư mục `goc/` không commit). AutoCAD thật trên bản chép: bấm trong sảnh ra 93,16 m², trang 15 tự mở, vẽ bảng và hình, nút ?, lăn chuột không đổi ô chọn: đạt. Gói plugin ở cây chính: 294 ca trên DLL của gói đạt.
