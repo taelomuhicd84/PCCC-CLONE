@@ -104,7 +104,6 @@ namespace TKPCCC.TinhToan.Dien
             b.GhiChu.Add("Chữ khác màu ở các cột chọn: trị số máy chọn vì ô nhập để trống.");
             b.GhiChu.AddRange(kq.So.GhiChu.FindAll(delegate(string g) { return g.IndexOf("năng lượng nhiệt", StringComparison.OrdinalIgnoreCase) >= 0; })); // câu do PhienDien viết
             b.GhiChu.AddRange(kq.GhiChuBang);
-            if (double.IsNaN(kq.SBa)) b.GhiChu.Add("Chưa kiểm khả năng cắt ngắn mạch: chưa biết công suất máy biến áp.");
             GomCau(b.GhiChu, kq, "KHÔNG ĐẠT: ", delegate(KqLo k) { return k.KhongDat; });
             GomCau(b.GhiChu, kq, "CẢNH BÁO: ", delegate(KqLo k) { return k.CanhBao; });
         }
@@ -119,7 +118,7 @@ namespace TKPCCC.TinhToan.Dien
                     if (!lo.ContainsKey(c)) { lo[c] = new List<string>(); cau.Add(c); }
                     lo[c].Add(l["DEN"]);
                 }
-            foreach (string c in cau) ra.Add(dau + c + " (lộ " + string.Join(", ", lo[c].ToArray()) + ").");
+            foreach (string c in cau) ra.Add(dau + c + (lo[c].Count > 1 && lo[c].Count == kq.Lo.Count ? " (mọi lộ)." : " (lộ " + string.Join(", ", lo[c].ToArray()) + ")."));
         }
 
         // ----- thuyết minh -----

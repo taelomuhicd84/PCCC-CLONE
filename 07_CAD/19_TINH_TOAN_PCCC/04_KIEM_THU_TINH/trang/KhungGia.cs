@@ -52,6 +52,11 @@ namespace TKPCCC
             if (LuuTenKhac) { TKPCCC.TinhToan.AcQuy.PhienAcQuy.BanVe = d.Name; TKPCCC.TinhToan.AcQuy.PhienAcQuy.ThuMucKq = "thu muc moi"; return true; }
             return !TKPCCC.TinhToan.AcQuy.PhienAcQuy.KhacBanVe(d.Name);
         }
+        public static bool TT_TgCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
+        {
+            if (LuuTenKhac) { TKPCCC.TinhToan.ThongGio.PhienThongGio.BanVe = d.Name; return true; }
+            return !TKPCCC.TinhToan.ThongGio.PhienThongGio.KhacBanVe(d.Name);
+        }
         public static bool TT_HkCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
             if (LuuTenKhac) { TKPCCC.TinhToan.HutKhoi.PhienHutKhoi.BanVe = d.Name; return true; }

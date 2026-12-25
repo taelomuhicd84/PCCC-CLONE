@@ -21,7 +21,6 @@ public static partial class ThuTrangTl
     static void GoDn(string den, string cot, string v) { DataGridViewCell o = ODn(den, cot); Go(LuoiDn, o.RowIndex, o.ColumnIndex, v); LuoiDn.CurrentCell = LuoiDn.Rows[o.RowIndex].Cells["KQ_KL"]; Bom(); }
     static string BamDn(string nut) { NutAq(dn, nut).PerformClick(); Bom(); return Hop(); }
     static string LenhCuoi() { List<string> g = Autodesk.AutoCAD.ApplicationServices.Document.Gui; return g[g.Count - 1]; }
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
     /// Bấm vào ô hộp chọn (danh sách chưa xổ) rồi lăn chuột xuống ba nấc (luồng MTA mở ô ra chưa chọn dòng nào, hai nấc lại rơi đúng B2).
     static void LanO(DataGridView g, DataGridViewCell o) { g.CurrentCell = o; g.BeginEdit(false); Bom(); for (int i = 0; i < 3; i++) SendMessage(g.EditingControl.Handle, 0x020A, (IntPtr)(-120 << 16), IntPtr.Zero); Bom(); }
 

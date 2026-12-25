@@ -275,6 +275,15 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 - Bỏ mẫu thẻ `ve --the` và khoá `bia`, `ma_to`; thay bằng `ve --loi` + Word. Ghi chú Phụ lục III sửa theo NĐ 347/2026.
 - Soát ngược bằng 2 agent độc lập bắt được lỗi thật: ghi "không có bình, đèn" khi bản vẽ có; dẫn sai dòng Bảng A.1 (nhà hỗn hợp); khoanh nhầm chữ. Vì vậy bước soát ngược là bắt buộc.
 - Ô chữ trên PDF né cả bảng tính dán dạng ảnh (trước chỉ né chữ vector).
+- Bài kiểm mù trên hồ sơ karaoke 40 trang: 4 agent làm, 2 agent soát ngược, 2 agent chấm so với công văn thật. Trúng 9/20 yêu cầu, một phần 4, sót 7; soát ngược thêm được 4 yêu cầu trúng.
+  Lý do sót chính: ghi ĐẠT do suy đoán khi bản vẽ không thể hiện; không đi sàn lửng, phòng bơm, buồng thang từng tầng. Vì vậy thêm luật "ĐẠT phải có bằng chứng", khoá `di_phong`, 17 dòng danh mục soát.
+- Vá máy kiểm: căn cứ viết cạnh chữ "Không thống nhất hồ sơ" trước đây không được kiểm nguyên văn và `luat` không in ra; 7 mục của hồ sơ thử dính lỗ hổng này, đọc lại đều đúng.
 
 ## 2026-12-25: Hướng dẫn nghiệp vụ C07, tra theo trường hợp
 - Người dùng gửi 5 tài liệu nội bộ, dặn: hỏi, khảo sát hay thẩm định mà trúng trường hợp nào thì trích dẫn và gửi kèm file gốc. Bản gốc + bản chép để trong `01_TRI_THUC/<hạng mục>/goc/`, git bỏ qua vì repo công khai; bảng tra ở hạng mục 02.
+
+## 2026-12-25 (tối): Soi lại hồ sơ thử theo danh mục mới, giao lại 2 file
+- 10 agent soi theo phòng và theo hệ thống ra 31 mục, 2 agent soát ngược giữ 7, sửa 16, bỏ 8, thêm 1; phiên chính mở lại bản vẽ, bỏ thêm 1 và viết lại 1 mục agent hiểu sai
+  (báo "sai chiều van", thật ra là ghi nhầm chú thích hai họng nước). Kết quả 40 kiến nghị, 6 khuyến cáo. Bài học đưa vào mục "Soát ngoài bảng" của SKILL `tkpccc-tham-dinh`.
+- Vá `kiem`: trước đây kiến nghị có khung ở một trang thì các trang còn lại không được kiểm, nên bảng tóm tắt PDF trỏ tới trang không có trong file
+  (hồ sơ thử lệch 9 chỗ, đã thêm khung và giao lại). Nay báo từng trang thiếu khung; test `test_moi_trang_cua_kien_nghi_phai_co_khung`.

@@ -113,8 +113,14 @@ namespace TKPCCC.TinhToan
             string g = string.Join("\n", b.GhiChu.ToArray());
             k.Chua("XD ghi chú gom lộ cùng một câu", g, "KHÔNG ĐẠT: AT lớn hơn dòng cho phép của cáp (lộ TTBC, TTDKXF 2).");
             k.Chua("XD ghi chú lộ cảnh báo", g, "CẢNH BÁO: cộng dồn chưa kể đoạn phía trên (lộ EM).");
-            k.Chua("XD chưa biết máy biến áp: nói dưới bảng", g, "Chưa kiểm khả năng cắt ngắn mạch: chưa biết công suất máy biến áp");
-            KqDien co = Mau(); co.SBa = 400; k.Dung("XD biết máy biến áp thì không có câu đó", !XuatDien.Bang(co).GhiChu.Exists(delegate(string s) { return s.Contains("chưa biết công suất máy biến áp"); }));
+            foreach (string sba in new string[] { "", "400" })
+            {
+                List<LoDien> hai = new List<LoDien>(); List<ThamSo> ts = PhienDien.TaoMacDinh(); PhienDien.Tim(ts, "DN_SBA").GiaTri = sba;
+                foreach (string den in new string[] { "A", "B" }) { LoDien l = new LoDien(); l["DEN"] = den; l["P"] = "1"; l["L"] = "10"; hai.Add(l); }
+                KqDien qh = PhienDien.Tinh(hai, ts, "");
+                k.Dung("XD máy biến áp " + (sba == "" ? "chưa biết: từng lộ CẢNH BÁO, dưới bảng một dòng" : "đã biết: không có câu đó"), hai.TrueForAll(delegate(LoDien l) { return l.Kq.CanhBao.Exists(delegate(string s) { return s.Contains("chưa biết công suất máy biến áp"); }) == (sba == ""); })
+                    && XuatDien.Bang(qh).GhiChu.Contains("CẢNH BÁO: chưa kiểm khả năng cắt: chưa biết công suất máy biến áp (mọi lộ).") == (sba == ""), string.Join("\n", XuatDien.Bang(qh).GhiChu.ToArray()));
+            }
             kq.Lo[2].Kq.IkDau = 60290; kq.Lo[2]["ICU"] = "65"; // MCB chỉ tới 25 kA: Icu 65 đủ số mà không có thiết bị như vậy
             k.Dung("XD MCB ở chỗ 60,29 kA, Icu 65: ô Icu cảnh báo", O(XuatDien.Bang(kq), 6, 17).Muc == MucDat.CanhBao);
             kq.Lo[2]["TB"] = "MCCB"; k.Dung("XD MCCB 65 kA thì thường", O(XuatDien.Bang(kq), 6, 17).Muc == MucDat.ThongTin);

@@ -762,7 +762,8 @@ namespace TKPCCC.TinhToan.Dien
                         catMcb |= mcb; catThieu |= !du;
                     }
                 }
-                if (!double.IsNaN(kq.SBa) && !k.DuPhiaTren) cat.Xet(n, MucDat.CanhBao, 0, "chưa biết Ik ở tủ " + tuDau, "chưa kiểm khả năng cắt: chưa nối tới nguồn");
+                if (double.IsNaN(kq.SBa)) k.CanhBao.Add("chưa kiểm khả năng cắt: chưa biết công suất máy biến áp"); // phép kiểm ghi một dòng chung ở dưới
+                else if (!k.DuPhiaTren) cat.Xet(n, MucDat.CanhBao, 0, "chưa biết Ik ở tủ " + tuDau, "chưa kiểm khả năng cắt: chưa nối tới nguồn");
                 else if (!double.IsNaN(IkCho(n)) && double.IsNaN(n.Icu)) cat.Xet(n, MucDat.KhongDat, 1e8, "Ik " + SoVn.Viet(IkCho(n) / 1000, 2) + " kA", "dòng ngắn mạch vượt mọi cỡ khả năng cắt trong dãy");
                 bool sau = n.Lo["VT"] == "CUOI";
                 viTri.Xet(n, M(!sau, true), 0, sau ? "đặt ở cuối dây, tại " + n.Ten : "đặt ở đầu dây", "đầu đường dây chưa có thiết bị bảo vệ");

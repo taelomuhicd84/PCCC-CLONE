@@ -253,6 +253,9 @@ CU = _kn(he_thong="Hồ sơ pháp lý, thuyết minh", to=["KT-01"], trang=[1], 
     (_dc(_kn(noi_dung="CC-04 ghi DN125, CC-10 ghi DN100. Đề nghị thống nhất (CC-04, CC-10).", **LECH)), None),
     (_dc(_kn(noi_dung="Ghi “1 tia” nhưng lấy “2x2,5 l/s”. Đề nghị thống nhất (CC-04).", **LECH)), None),
     (_dc(_kn(noi_dung="Ghi 1 tia. Đề nghị thống nhất (CC-04).", **LECH)), "nêu đủ hai chỗ"),
+    (_dc(_kn(noi_dung="CC-04 ghi 12, CC-05 ghi 6. Đề nghị thống nhất (CC-04).", can_cu="Điều 5.1.12 TCVN 7336:2021; Không thống nhất hồ sơ")), None),
+    (_dc(_kn(noi_dung="CC-04 ghi 12, CC-05 ghi 6. Đề nghị thống nhất (CC-04).", can_cu="Không thống nhất hồ sơ; Điều 5.99.9 TCVN 7336:2021")), "không có nguyên văn"),
+    (_dc(_kn(can_cu="Điều B.1.9 Phụ lục B TCVN 7336:2021")), None),
     (_dc(CU, ten="THẨM ĐỊNH CẢI TẠO"), None),
     (_dc(_kn(), ten="THẨM ĐỊNH CẢI TẠO"), "kiến nghị số 1 phải là nộp hồ sơ"),
     (_dc(_kn(), ten="THẨM DUYỆT"), "loai_ho_so"),
@@ -272,6 +275,12 @@ CU = _kn(he_thong="Hồ sơ pháp lý, thuyết minh", to=["KT-01"], trang=[1], 
 def test_kiem_kien_nghi(dc, loi):
     kq = bdc.kiem(dc)["loi"]
     assert (kq == []) if loi is None else any(loi in x for x in kq), kq
+
+
+def test_moi_trang_cua_kien_nghi_phai_co_khung():
+    canh_bao = lambda *trang: [x for x in bdc.kiem(_dc(_kn(trang=list(trang))))["canh_bao"] if "chưa có khung" in x]
+    assert canh_bao(3) == []
+    assert "trang [4]" in canh_bao(3, 4)[0]
 
 
 def test_luat_in_nguyen_van_canh_kien_nghi(tmp_path):
