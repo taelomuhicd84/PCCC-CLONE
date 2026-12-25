@@ -55,6 +55,9 @@ public class Thu14_TangAp
         // I.2: 0,827·√30·(14·0,02 + 27·0,06) = 8,606
         q = Tinh(k, "TA-MAU I.2", He(LoaiHe.KhoangDem, S("TA_KHE_VAO", "0,02", "TA_KHE_RA", "0,01"), C("Cửa vào", CuaTa.VAO, "", "0,8", "2", "Vào", "14", ""), C("Thang máy", CuaTa.THANG_MAY, "", "1", "2", "", "27", "")));
         k.Chu("TA-MAU I.2 phòng đệm = 8,606 m³/s", SoVn.Viet(q.QA, 3), "8,606");
+        // Cửa WC rộng hơn không được thay cửa lối vào thang (D.11): 1,3·0,85·2,1 = 2,3205; rò cửa WC 0,02·6,2/5,6 = 0,0221 ⇒ 0,022: 0,83·√20·0,022 = 0,08166
+        q = Tinh(k, "TA cửa phòng phụ", He(LoaiHe.KhoangDem, S("TA_KIEU", ThamSoTa.KIEU[1].Ten), C("Cửa từ hành lang", CuaTa.VAO, "", "0,85", "2,1", "Vào", "1", ""), C("Cửa sang WC", CuaTa.PHU, "", "1", "2,1", "Ra", "1", "")));
+        k.So("TA khoang đệm N2: vận tốc tính ở cửa hành lang, cửa WC chỉ rò", q.Q13, 2.3205 + 0.0816625, 1e-6);
         // I.3: 0,827·√30·(2·0,02 + 2·0,01) = 0,272
         q = Tinh(k, "TA-MAU I.3", He(LoaiHe.KhoangDem, S("TA_KHE_VAO", "0,02", "TA_KHE_RA", "0,01"), C("Cửa vào", CuaTa.VAO, "", "0,8", "2", "Vào", "2", ""), C("Cửa ra", CuaTa.VAO, "", "0,8", "2", "Ra", "2", "")));
         k.Chu("TA-MAU I.3 phòng đệm hầm = 0,272 m³/s", SoVn.Viet(q.QA, 3), "0,272");

@@ -180,7 +180,7 @@ namespace TKPCCC.TinhToan.TangAp
             string go = Hk.Chu(kq.He.Ts, "TA_TCHAY"), chay = null, loi;
             double sMax = 0, aeMo = 0;
             List<string> ds = new List<string>();
-            foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.NGOAI) foreach (string t in s.Tang) if (!ds.Contains(t)) ds.Add(t);
+            foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.NGOAI && s.Cua.Loai != CuaTa.PHU) foreach (string t in s.Tang) if (!ds.Contains(t)) ds.Add(t);
             TangTa.Xep(ds);
             if (ds.Count == 0) { kq.Loi.Add("Buồng thang chưa có cửa vào từ các tầng: thêm dòng loại \"" + CuaTa.VAO + "\"."); return; }
             if (go.Length > 0)
@@ -192,14 +192,14 @@ namespace TKPCCC.TinhToan.TangAp
             foreach (string t in ds)
             {
                 double s1 = 0, a1 = 0;
-                foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.NGOAI && s.Tang.Contains(t)) { s1 += s.Sl * s.SMo; a1 += s.Sl * s.Ae; }
+                foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai != CuaTa.NGOAI && s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(t)) { s1 += s.Sl * s.SMo; a1 += s.Sl * s.Ae; }
                 if (chay == null || s1 > sMax + 1e-9) { chay = t; sMax = s1; aeMo = a1; }
             }
             double sNgoai = 0, aeNgoai = 0;
             foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai == CuaTa.NGOAI) { sNgoai += s.Tong * s.SMo; aeNgoai += s.Tong * s.Ae; }
 
             bool may = !CoGoMo(kq);
-            DatMo(kq, delegate(CuaSoTa s) { return s.Cua.Loai == CuaTa.NGOAI ? s.Tong : s.Tang.Contains(chay) ? s.Sl : 0; });
+            DatMo(kq, delegate(CuaSoTa s) { return s.Cua.Loai == CuaTa.NGOAI ? s.Tong : s.Cua.Loai != CuaTa.PHU && s.Tang.Contains(chay) ? s.Sl : 0; });
             if (may) kq.So.GhiChu.Add("Cách A, cửa mở do máy chọn: mọi cửa vào ở " + TangTa.Ten(chay).ToLower() + (sNgoai > 0 ? " và cửa ra ngoài trời" : "") + ". Muốn khác thì gõ cột Số cửa mở.");
             CachA(kq, "I.4");
             double q1 = CachB(kq, "trường hợp 1, cửa " + TangTa.Ten(chay).ToLower() + " mở", sMax, aeMo, D + "D.11 b, ý 1"), q2 = 0;
@@ -251,7 +251,7 @@ namespace TKPCCC.TinhToan.TangAp
                     if (!s.Tang.Contains(t)) continue;
                     d.Ae += s.Sl * s.Ae;
                     if (go && s.Mo > 0) { sMo += s.Mo * s.SMo; aeMo += s.Mo * s.Ae; }
-                    if (s.Cua.Loai != CuaTa.THANG_MAY && (nhat == null || s.SMo > nhat.SMo + 1e-9 || (s.SMo > nhat.SMo - 1e-9 && s.Ae < nhat.Ae))) nhat = s;
+                    if (s.Cua.ThoatNan && (nhat == null || s.SMo > nhat.SMo + 1e-9 || (s.SMo > nhat.SMo - 1e-9 && s.Ae < nhat.Ae))) nhat = s;
                 }
                 if (!go && nhat != null) { sMo = nhat.SMo; aeMo = nhat.Ae; }
                 d.SMo = sMo; d.AeConLai = d.Ae - aeMo;

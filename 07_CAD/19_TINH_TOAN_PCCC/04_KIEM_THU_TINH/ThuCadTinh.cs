@@ -520,6 +520,8 @@ namespace TKPCCC.ThuTinh
         {
             int i = 0; KqDoRoi kq = PhienDoRoi.Tinh();
             foreach (BanDoMp bd in BanDoDr.Tao(kq)) File.WriteAllBytes(Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MP_PNG"), "ban_do_" + ++i + ".png"), AnhMoPhong.Png(bd, 2400));
+        }
+
         // ---------------- phép tính 18 âm thanh ----------------
 
         /// Phòng họp A 10 × 6 m và kho B 8 × 6 m, tường ngăn 200 ở x = 10 m có cửa đóng 1 m (y = 2,5..3,5 m). Chuông ở mặt tường trái phòng A (0; 3), copy đè hai lần; đèn báo cháy trong A; loa âm trần giữa kho (14,2; 3).

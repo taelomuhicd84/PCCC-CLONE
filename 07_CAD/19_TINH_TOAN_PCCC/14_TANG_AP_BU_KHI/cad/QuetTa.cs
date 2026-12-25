@@ -257,6 +257,7 @@ namespace TKPCCC
                 if (!tm) o.Mo = c.MoVe == -2 ? "" : CuaTa.MO[p.Gop.Contains(c.MoVe) ? 0 : 1];
                 if (p.Loai == LoaiHe.BuongThang && tret && b == null && TT_TaNgoaiTroi(mb, c)) { o.Loai = CuaTa.NGOAI; ten = "ngoài trời"; }
                 o.Ten = tm ? p.Loai == LoaiHe.GiengThang ? "Cửa tầng" : "Cửa thang máy" : (ten == "buồng thang" || ten == "WC" || b == null ? "Cửa sang " : "Cửa từ ") + ten;
+                if (!tm && (ten == "WC" || b != null && TT_TA_KT.IsMatch(b.P.Ten))) o.Loai = CuaTa.PHU; // D.11: vận tốc xét ở lối vào thang, không phải cửa WC, phòng kỹ thuật
                 p.Cua.Add(new TT_CuaTa { O = o, X = c.X, Y = c.Y, Ben = ben });
             }
         }

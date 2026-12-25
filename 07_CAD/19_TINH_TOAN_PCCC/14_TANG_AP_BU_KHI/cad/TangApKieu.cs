@@ -13,8 +13,9 @@ namespace TKPCCC.TinhToan.TangAp
     /// Một dòng bảng cửa của một hệ; giữ CHỮ như người dùng gõ, đọc số lúc tính.
     public class CuaTa
     {
-        public const string VAO = "Cửa vào", NGOAI = "Cửa ra ngoài trời", THANG_MAY = "Cửa thang máy";
-        public static readonly string[] LOAI = { VAO, NGOAI, THANG_MAY };
+        public const string VAO = "Cửa vào", NGOAI = "Cửa ra ngoài trời", THANG_MAY = "Cửa thang máy", PHU = "Cửa phòng phụ"; // PHU: WC, kho, phòng kỹ thuật: không nằm trên đường thoát nạn nên luôn coi là đóng
+        public static readonly string[] LOAI = { VAO, NGOAI, THANG_MAY, PHU };
+        public bool ThoatNan { get { return Loai != THANG_MAY && Loai != PHU; } }
         public static readonly string[] MO = { "Vào", "Ra" };           // cánh mở vào hay ra khỏi vùng tăng áp
         public string Ten = "", Loai = VAO, Tang = "";                  // Tang: "5", "2-14", "B1, 1", trống = một tầng không tên
         public string Rong = "", Cao = "", Canh = "1", RongCanh = "";   // m; RongCanh: cánh lớn của cửa hai cánh, trống = nửa

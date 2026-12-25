@@ -25,7 +25,7 @@ Bảng cửa:
 | Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
 |---|---|---|---|---|---|---|
 | `TA_CUA_TEN` | Tên cửa | — | — | bản vẽ, gõ | — | — |
-| `TA_CUA_LOAI` | Cửa vào; Cửa ra ngoài trời; Cửa thang máy | — | — | bản vẽ, gõ | Cửa vào | `[C3]` |
+| `TA_CUA_LOAI` | Cửa vào; Cửa ra ngoài trời; Cửa thang máy; Cửa phòng phụ (WC, kho, kỹ thuật: luôn coi là đóng, chỉ tính rò) | — | — | bản vẽ, gõ | Cửa vào | `[C3]` |
 | `TA_CUA_TANG` | Tầng có cửa này; trống = một tầng không tên | — | — | bản vẽ, gõ | — | — |
 | `TA_CUA_RONG` | Rộng lỗ cửa | W | m | bản vẽ | — | — |
 | `TA_CUA_CAO` | Cao lỗ cửa | — | m | bản vẽ, gõ | — | — |
