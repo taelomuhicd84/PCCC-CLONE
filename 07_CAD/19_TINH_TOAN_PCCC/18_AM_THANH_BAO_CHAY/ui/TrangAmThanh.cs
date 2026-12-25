@@ -249,7 +249,7 @@ namespace TKPCCC.TinhToan.AmThanh
             LoaiTbAm t = (LoaiTbAm)r.Tag; bool loa = Loa(t); string[] o = OTb(t); MauAm m = MauCua(t); List<string> loi = new List<string>();
             for (int c = 0; c < o.Length; c++) if (!Equals(r.Cells[c].Value, o[c])) r.Cells[c].Value = o[c];
             r.Cells[TB_TEN].ToolTipText = t.Ten + " (" + t.Ma + ")" + (DeDeXuat(t) ? ": dùng khi đề xuất thêm thiết bị (đổi ở thẻ Tham số)" : "");
-            int dx = Cai(t).Count(g => g.DeXuat);
+            int dx = Cai(t).Count(ChuaVe);
             r.Cells[TB_SL].ToolTipText = dx > 0 ? "trong đó " + dx + " cái đề xuất, chưa vẽ" : "";
             r.Cells[TB_MAU].ToolTipText = m == null ? "Số bạn tự nhập" : m.Loai + ", số của hãng: " + m.Nguon + (m.GhiChu.Length > 0 ? "\n" + m.GhiChu : "");
             ToSo(r.Cells[TB_DB], t.Db, "dB", 40, 140, true, false, loa ? "Độ nhạy: 1 W, đo cách 1 m" : "Mức âm của hãng, đo ở khoảng cách cột bên");
@@ -277,7 +277,7 @@ namespace TKPCCC.TinhToan.AmThanh
             else if (cot == TB_NAC) t.Nac = v;
             else if (cot == TB_P) t.CongSuat = v;
             else if (cot == TB_CAO) t.Cao = v;
-            else if (cot == TB_GAN) t.Gan = v;
+            else if (cot == TB_GAN) PhienAmThanh.DatGan(t, v);
             PhienAmThanh.LuuY.RemoveAll(s => s.StartsWith(t.Ma + ":", StringComparison.Ordinal));   // câu "lấy sẵn mẫu..." của mã này hết đúng
             deXuat.Clear();
         }
@@ -340,8 +340,9 @@ namespace TKPCCC.TinhToan.AmThanh
         static string[] OCai(NguonAm g)
         {
             LoaiTbAm t = PhienAmThanh.DamBaoLoai(g.Ma); string[] o = OTb(t);
-            return new string[] { g.Nhan, t.Ten, g.Phong < 0 ? "(ngoài mọi phòng)" : PhienAmThanh.Mb[g.Mb].Phong[g.Phong].Nhan, g.Cao.Trim().Length > 0 ? g.Cao : o[TB_CAO], g.CongSuat.Trim().Length > 0 ? g.CongSuat : o[TB_P], g.DeXuat ? "đề xuất" : "có" };
+            return new string[] { g.Nhan, t.Ten, g.Phong < 0 ? "(ngoài mọi phòng)" : PhienAmThanh.Mb[g.Mb].Phong[g.Phong].Nhan, g.Cao.Trim().Length > 0 ? g.Cao : o[TB_CAO], g.CongSuat.Trim().Length > 0 ? g.CongSuat : o[TB_P], ChuaVe(g) ? "đề xuất" : "có" };
         }
+        static bool ChuaVe(NguonAm g) { return g.DeXuat && !PhienAmThanh.DaVe.ContainsValue(g); }
 
         void NapCai()
         {
@@ -352,7 +353,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 for (int c = 0; c < o.Length; c++) if (!Equals(r.Cells[c].Value, o[c])) r.Cells[c].Value = o[c];
                 ToSo(r.Cells[C_CAO], g.Cao, "m", 0.3, 50, false, g.Cao.Trim().Length == 0, g.Cao.Trim().Length == 0 ? "Theo thẻ Thiết bị" : "Số riêng của cái này; xoá trống = theo thẻ Thiết bị");
                 if (g.He == HeAm.Loa) ToSo(r.Cells[C_P], g.CongSuat, "W", 0.1, 1000, false, g.CongSuat.Trim().Length == 0, g.CongSuat.Trim().Length == 0 ? "Theo thẻ Thiết bị" : "Số riêng của loa này (bạn nhập hoặc đề xuất); xoá trống = theo thẻ Thiết bị");
-                To(r.Cells[C_TT], g.DeXuat ? NEN_CB : Color.Empty, g.DeXuat ? "Plugin đề xuất, bấm " + N_VE + " để chèn vào bản vẽ" : "");
+                To(r.Cells[C_TT], ChuaVe(g) ? NEN_CB : Color.Empty, ChuaVe(g) ? "Plugin đề xuất, bấm " + N_VE + " để chèn vào bản vẽ" : "");
             });
         }
 
@@ -375,6 +376,7 @@ namespace TKPCCC.TinhToan.AmThanh
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             banVeKhac = doc != null && !Lenh.TT_AtCungBanVe(doc);       // trước Tinh(): bản vẽ vừa lưu tên khác thì tên của phiên đổi theo
             if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienAmThanh.BanVe + "): bấm " + N_QUET + " cho bản vẽ đang mở.");
+            if (PhienAmThanh.Mb.Count > 0) d.AddRange(PhienAmThanh.CanGan);
             kq = PhienAmThanh.Tinh();
             NapTb(); NapPhong(); NapCai();
 
@@ -389,6 +391,7 @@ namespace TKPCCC.TinhToan.AmThanh
             {
                 MucDat m = kq.So.KetLuan();
                 Muc(banVeKhac ? "BẢN VẼ KHÁC" : SoTinh.ChuMuc(m), banVeKhac || m == MucDat.KhongDat ? NEN_KD : m == MucDat.CanhBao ? NEN_CB : NEN_DAT);
+                if (kq.So.LuuYDau.Length > 0) d.AddRange(kq.So.LuuYDau.Split('\n'));
                 d.AddRange(deXuat);
                 foreach (PhepKiem p in kq.So.Kiem)
                     if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao) d.Add(SoTinh.ChuMuc(p.Muc) + " · " + p.Ten + ": " + p.GiaTri + " (cần " + p.DieuKien + "). " + p.GhiChu);

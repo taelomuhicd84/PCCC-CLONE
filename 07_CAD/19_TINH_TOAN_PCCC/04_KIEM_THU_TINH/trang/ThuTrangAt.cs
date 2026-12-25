@@ -42,7 +42,7 @@ public static partial class ThuTrangTl
         m.Nguon.Add(new NguonAm { Ma = "BC_CHUONG", Khoa = "A1", X = 5, Y = 7.9, Phong = 0 });
         m.Nguon.Add(new NguonAm { Ma = "BC_CHUONG", Khoa = "A2", X = 13, Y = 7.9, Phong = 2 });
         m.Nguon.Add(new NguonAm { Ma = "BC_LOA_TRAN", Khoa = "A3", X = 5, Y = 4, Phong = 0 });
-        PhienAmThanh.DatQuet(banVe, new List<MatBangAm> { m }); BanDoAt.Nap(new List<MatBangMp> { mb });
+        PhienAmThanh.DatQuet(banVe, new List<MatBangAm> { m }); PhienAmThanh.CanGan.Add("Block nghi THU"); BanDoAt.Nap(new List<MatBangMp> { mb });
     }
     static int HangP(DataGridView g, string ten) { return Hang(g, 0, "T1 · " + ten) >= 0 ? Hang(g, 0, "T1 · " + ten) : Hang(g, 0, ten); }
 
@@ -66,6 +66,7 @@ public static partial class ThuTrangTl
         Kt("AT quet xong: cua so hien lai, du 4 phong", cs.Visible && gP.Rows.Count == 4 && vp >= 0 && ngu >= 0 && hat >= 0 && kt >= 0, cs.Visible + " " + gP.Rows.Count);
         Kt("  luu y ke mau lay san cua ca hai ma", tt.Text.Contains("BC_CHUONG: lấy sẵn mẫu") && tt.Text.Contains("BC_LOA_TRAN: lấy sẵn mẫu"), tt.Text);
         Kt("  phong hat thieu on nen: cam, ke ten phong thieu, khong lo ma o", Cam(gP.Rows[hat].Cells[4]) && muc.Text == "CHƯA TÍNH ĐƯỢC" && !tt.Text.Contains("AT_"), O(gP, hat, 4) + tt.Text);
+        Kt("  block nghi dung dau o tom tat; thieu on nen thi noi thieu gi, go o the nao", tt.Text.StartsWith("• Block nghi THU") && tt.Text.Contains("Thiếu ồn nền (dBA) của loại phòng") && tt.Text.Contains("thẻ Tham số") && tt.Text.Contains("thẻ Phòng"), tt.Text);
         Go(gP, hat, 4, "60"); Roi(gP, hat); Bom();
         // chuông 90 dB ở 1 m, cao 2,5; điểm xa nhất (0,125; 0,125) cao 1,5: r = √(4,875² + 7,775² + 1²) = 9,2313; 90 − 20·lg 9,2313 = 70,69 ⇒ 70,6
         // loa 90 dB 1 W, trần 3 m: r = √(4,875² + 3,875² + 1,5²) = 6,4056; 90 − 16,13 = 73,87 ⇒ 73,8
@@ -122,6 +123,7 @@ public static partial class ThuTrangTl
         NutAq(at, "Đề xuất thêm thiết bị").PerformClick(); Bom(); h = Hop(); ngu = HangP(gP, "Phòng ngủ 1");
         Kt("AT De xuat: hai he deu co tren ban ve nen lam ca hai, tu mo ban do, phong ngu dat", h == "khong hop thoai" && tt.Text.Contains("ĐỀ XUẤT CÒI, CHUÔNG: thêm") && tt.Text.Contains("ĐỀ XUẤT LOA: thêm") && phai.SelectedTab.Text == "Bản đồ màu" && O(gP, ngu, 1).StartsWith("'Đạt") && O(gP, ngu, 2).StartsWith("'Đạt"), h + tt.Text + O(gP, ngu, 1) + O(gP, ngu, 2));
         trai.SelectedIndex = 1; Bom(); Anh(cs, "de_xuat"); trai.SelectedIndex = 0; Bom();
+        Kt("  noi ket qua da ke thiet bi de xuat chua co tren ban ve", tt.Text.Contains("thiết bị ĐỀ XUẤT chưa có trên bản vẽ"), tt.Text);
         Kt("  the Tung cai ghi 'de xuat'", Hang(gC, 5, "đề xuất") >= 0, gC.Rows.Count.ToString()); Bitmap a2 = (Bitmap)anh.GetValue(Fat<object>("khung")); Kt("  ban do dung lai", a2 != null && a2 != a1, "");
         MethodInfo ph = Fat<object>("khung").GetType().GetMethod("Phong", new Type[] { typeof(float) }); FieldInfo tl = Fat<object>("khung").GetType().GetField("tl", BindingFlags.Instance | BindingFlags.NonPublic); float t0 = (float)tl.GetValue(Fat<object>("khung"));
         NutAq(at, "+").PerformClick(); float t1 = (float)tl.GetValue(Fat<object>("khung")); NutAq(at, "Vừa khung").PerformClick(); Kt("  nut + phong to, Vua khung tra ve", ph != null && t1 > t0 * 1.3f && (float)tl.GetValue(Fat<object>("khung")) == t0, t0 + " " + t1);

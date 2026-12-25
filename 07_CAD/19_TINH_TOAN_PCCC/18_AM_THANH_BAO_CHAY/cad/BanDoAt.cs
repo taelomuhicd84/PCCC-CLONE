@@ -16,8 +16,34 @@ namespace TKPCCC.TinhToan.AmThanh
         /// Lệnh quét gọi ngay sau PhienAmThanh.DatQuet.
         public static void Nap(List<MatBangMp> ds) { mbs.Clear(); mbs.AddRange(ds); }
 
-        /// Lưới điểm đo của một phòng, dùng chung cho phép kiểm và bản đồ: ô 0,25 m; phòng trên 250 m² thì nới ra cho còn khoảng 4 000 điểm.
-        public static LuoiDiem Luoi(PhongMp p, CoVach vach) { return new LuoiDiem(p, Math.Max(0.25, Math.Sqrt(p.A() / 4000)), vach); }
+        /// Lưới điểm đo của một phòng, dùng chung cho phép kiểm (DiemDo) và bản đồ: ô 0,25 m; phòng trên 250 m² thì nới ra cho còn khoảng 4 000 điểm.
+        /// Vùng vẽ theo tim tường thì có điểm nằm trong bề dày cửa sổ, vách kính: không phải chỗ người đứng, bỏ.
+        public static LuoiDiem Luoi(PhongMp p, CoVach vach)
+        {
+            LuoiDiem l = new LuoiDiem(p, Math.Max(BUOC, Math.Sqrt(p.A() / 4000)), vach);
+            for (int k = 0; k < l.Trong.Length; k++) if (l.Trong[k] && vach != null && vach.TrongTuong(l.X(k), l.Y(k), LoaiVach.Kinh)) { l.Trong[k] = false; l.Cach[k] = 0; }
+            return l;
+        }
+        const double BUOC = 0.25;                                           // m
+
+        /// Điểm đo đem kiểm: tâm ô lưới; lưới đã nới thì thêm một hàng dọc ranh như lưới 0,25 m, vì góc và mép tường là chỗ âm yếu nhất.
+        public static List<double[]> DiemDo(PhongMp p, CoVach vach)
+        {
+            LuoiDiem l = Luoi(p, vach); List<double[]> d = Enumerable.Range(0, l.Trong.Length).Where(k => l.Trong[k]).Select(k => new double[] { l.X(k), l.Y(k) }).ToList();
+            if (l.Buoc <= BUOC + 1e-9) return d;
+            foreach (List<double[]> v in new List<List<double[]>>(p.Lo) { p.Bien })
+                for (int i = 0, j = v.Count - 1; i < v.Count; j = i++)
+                {
+                    double dx = v[i][0] - v[j][0], dy = v[i][1] - v[j][1], dai = Math.Sqrt(dx * dx + dy * dy); int n = (int)Math.Ceiling(dai / BUOC);
+                    for (int k = 0; k < n; k++)
+                        foreach (int s in new int[] { 1, -1 })
+                        {
+                            double x = v[j][0] + dx * (k + 0.5) / n - s * dy / dai * BUOC / 2, y = v[j][1] + dy * (k + 0.5) / n + s * dx / dai * BUOC / 2;
+                            if (p.Trong(x, y) && (vach == null || !vach.TrongTuong(x, y, LoaiVach.Tuong | LoaiVach.Kinh))) { d.Add(new double[] { x, y }); break; }
+                        }
+                }
+            return d;
+        }
 
         /// Mỗi mặt bằng có phòng được kiểm của hệ he một bản đồ. Số liệu còn thiếu ⇒ danh sách rỗng.
         public static List<BanDoMp> Tao(KqAmThanh kq, HeAm he)

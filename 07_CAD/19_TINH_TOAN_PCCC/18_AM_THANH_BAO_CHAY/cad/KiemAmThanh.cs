@@ -167,7 +167,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 for (int i = 0; i < m.Phong.Count; i++) if (m.Phong[i].DuocKiem) sp[i] = DocPhong(m, i, c);
                 foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa })
                 {
-                    if (!(he == HeAm.Coi ? coCoi : coLoa)) continue;
+                    if (!(he == HeAm.Coi ? coCoi : coLoa) || !CanKiem(m, he)) continue;
                     List<NgTinh> ng = DocHe(m, he, c);
                     if (c.Loi.Count > 0) continue;
                     foreach (int i in sp.Keys.OrderBy(j => m.Phong[j].Nhan, StringComparer.Ordinal)) kq.Phong.Add(Kiem1(m, mb, i, he, sp[i], ng, c));
@@ -178,6 +178,11 @@ namespace TKPCCC.TinhToan.AmThanh
             if (kq.Loi.Count > 0) { kq.Phong.Clear(); kq.Loa.Clear(); return kq; }
             LapSo(kq, c);
             return kq;
+        }
+        /// Cùng tầng có mặt bằng báo cháy và mặt bằng loa vẽ riêng, quét chung một cửa sổ: mỗi mặt bằng chỉ kiểm hệ vẽ trên nó.
+        static bool CanKiem(MatBangAm m, HeAm he)
+        {
+            return m.Ten.Length == 0 || m.Nguon.Count == 0 || m.Nguon.Exists(g => g.He == he) || !Mb.Exists(x => x != m && x.Ten == m.Ten && x.Nguon.Exists(g => g.He == he));
         }
         public static bool CoHe(HeAm he) { return Mb.Exists(m => m.Nguon.Exists(g => g.He == he)); }
 
@@ -205,7 +210,7 @@ namespace TKPCCC.TinhToan.AmThanh
             return thieu.Count > 0 ? ThuocG1.ThieuSo : ThuocG1.Khong;
         }
 
-        static string MoTaMuc(LoaiTbAm t) { return t.He == HeAm.Loa ? t.Db + " dB (1 W, 1 m), nấc " + t.CongSuat + " W" : t.Db + " dB ở " + t.R + " m"; }
+        static string MoTaMuc(LoaiTbAm t, string congSuat) { return t.He == HeAm.Loa ? t.Db + " dB (1 W, 1 m), nấc " + congSuat + " W" : t.Db + " dB ở " + t.R + " m"; }
         static string NguonSoLieu(LoaiTbAm t)
         {
             MauAm m = ThuVien(t.He).Find(x => x.Ma == t.Mau);
@@ -223,14 +228,21 @@ namespace TKPCCC.TinhToan.AmThanh
             if (hong.Count > 0) q.GhiChu = "Không đạt: " + Ke(hong.Select(k => k.Ten)) + ".";
         }
 
+        // Lý do bỏ của bộ nhận vùng là giếng, ngoài nhà: không có người phải nghe
+        static readonly System.Text.RegularExpressions.Regex KHONG_NGUOI = new System.Text.RegularExpressions.Regex("không có người|^hộp kỹ thuật|^giếng|^ngoài |ngoài nhà|dấu X|gạch chéo|cụm nhỏ", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
         static void LapSo(KqAmThanh kq, Nen c)
         {
-            SoTinh so = kq.So = new SoTinh();
+            SoTinh so = kq.So = new SoTinh(); List<string> dau = new List<string>();                        // dau: in đầu thuyết minh, đầu ô tóm tắt
             so.TieuDe = "Thuyết minh mức âm thiết bị báo cháy, loa — " + Tim(Ts, "AT_TEN").GiaTri; so.HangMuc = TEN; so.BanVe = BanVe; so.CheDo = BanVe.Length == 0 ? "Nhập tay" : "Theo bản vẽ"; so.DsThamSo = Ts;
             string bon = V(H("coi_on_den"));
+            int dx = ChuaVe(Mb);
+            if (dx > 0) dau.Add("Kết quả đã kể " + dx + " thiết bị ĐỀ XUẤT chưa có trên bản vẽ. Chỉ đúng khi các thiết bị này được lắp.");
             foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa })
             {
                 List<KqPhongAm> ds = kq.Phong.FindAll(k => k.He == he);
+                List<string> rieng = Mb.Where(m => ds.Count > 0 && !CanKiem(m, he)).Select(m => m.Ten).Distinct().ToList();
+                if (rieng.Count > 0) so.ThemKiem(TenHe(he) + ": vẽ ở mặt bằng khác cùng tên tầng", "mặt bằng nào cũng được kiểm", "chỉ kiểm ở mặt bằng có vẽ " + TenHe(he).ToLowerInvariant(), false, true, "").GhiChu = "Tầng có hai mặt bằng trở lên: " + Ke(rieng) + ". Quét riêng từng mặt bằng; hai mặt bằng là hai khu khác nhau thì khu không vẽ " + TenHe(he).ToLowerInvariant() + " CHƯA được kiểm.";
                 if (ds.Count == 0) continue;
                 LuatAm l = TinhAmThanh.Luat(he, false), ln = TinhAmThanh.Luat(he, true); string t = TenHe(he) + ": "; Func<KqPhongAm, LuatAm> lu = k => k.Ngu ? ln : l;
                 List<KqPhongAm> do_ = ds.FindAll(k => !double.IsNaN(k.Min)), dbk = do_.FindAll(k => k.Muc == MucDat.CanhBao), xet = do_.FindAll(k => k.Muc != MucDat.CanhBao);
@@ -241,21 +253,41 @@ namespace TKPCCC.TinhToan.AmThanh
                 if (dbk.Count > 0) so.ThemKiem(t + "ồn nền quá lớn", "có mức âm vừa đủ vừa không quá trần", dbk.Count + " phòng không có", false, true, l.CanCu).GhiChu = Ke(dbk.Select(k => k.Ten)) + ": báo cháy ở đây dựa vào đèn chớp.";
                 if (do_.Count < ds.Count) so.ThemKiem(t + "phòng chưa có điểm đo", "mọi phòng đều có điểm đo", (ds.Count - do_.Count) + " phòng", false, true, "").GhiChu = Ke(ds.Except(do_).Select(k => k.Ten)) + ": giảm bước lưới rồi quét lại.";
             }
+            if (!kq.Phong.Exists(k => k.He == HeAm.Coi))
+            {
+                so.ThemKiem("Còi, chuông", "mức âm ở mọi vị trí", "không thấy trong vùng quét, chưa kiểm", true, false, TC).Muc = MucDat.ThongTin;
+                dau.Add("Vùng quét chỉ có loa: còi, chuông báo cháy CHƯA được kiểm.");
+            }
+            List<PhongAm> sot = Mb.SelectMany(m => m.Phong).Where(p => p.Kiem.Length == 0 && p.LyDoBo.Length > 0 && !KHONG_NGUOI.IsMatch(p.LyDoBo)).ToList();
+            if (sot.Count > 0) so.ThemKiem("Phòng chưa kiểm", "nghe được ở tất cả các vị trí", sot.Count + " phòng bộ nhận vùng xếp ngoài", false, true, kq.Phong.Exists(k => k.He == HeAm.Coi) ? TC : QC).GhiChu = Ke(sot.Select(p => p.Nhan + " (" + p.LyDoBo + ")")) + ". Đánh dấu Kiểm ở thẻ Phòng để tính, hoặc tự soát.";
+            if (Tim(Ts, "AT_TRAN").Nguon == NguonSo.MacDinh)
+            {
+                List<string> tran = Mb.SelectMany(m => m.Phong.Where((p, i) => p.DuocKiem && p.CaoTran.Trim().Length == 0 && m.Nguon.Exists(g => g.Phong == i && g.Cao.Trim().Length == 0 && DamBaoLoai(g.Ma).GanTran && DamBaoLoai(g.Ma).Cao.Trim().Length == 0))).Select(p => p.Nhan).ToList();
+                if (tran.Count > 0) dau.Add("Thiết bị gắn trần đang tính ở cao trần mặc định " + V(c.Tran) + " m (quy ước), trần thật cao hơn thì âm yếu hơn số tính: " + Ke(tran) + ". Gõ cao trần thật ở thẻ Phòng, hoặc Cao trần chung ở thẻ Tham số.");
+            }
+            so.LuuYDau = string.Join("\n", dau.ToArray());
             if (kq.Loa.Count > 0)
             {
+                List<KqLoaAm> la = kq.Loa.FindAll(k => { List<double> nac = c.Loai[k.G.Ma].Nac; return nac.Count > 0 && !nac.Exists(x => Math.Abs(x - k.Pw) <= 1e-6); });
+                if (la.Count > 0) so.ThemKiem("Loa: nấc công suất", "đúng một nấc của hãng", la.Count + "/" + kq.Loa.Count + " loa dùng số không có trong các nấc", false, true, "catalogue").GhiChu = Ke(la.Select(k => k.G.Nhan + " " + V(k.Pw) + " W")) + ".";
                 KiemLoaChung(so, kq.Loa, "Loa: mức tổng ở cách loa " + V(H("loa_r")) + " m", "≥ " + V(H("loa_tong")) + " dBA, kể cả ồn nền", k => Du3m(k), k => V1(k.Tong) + " dBA", k => k.Tong);
                 List<KqLoaAm> tuong = kq.Loa.FindAll(k => !double.IsNaN(k.CachTran));
                 KiemLoaChung(so, tuong, "Loa gắn tường: cao đỉnh loa", "≥ " + V(H("loa_cao")) + " m từ sàn", k => DuCao(k), k => V(k.Cao) + " m", k => k.Cao);
                 KiemLoaChung(so, tuong, "Loa gắn tường: cách trần", "≥ " + V(H("loa_cach_tran")) + " m", k => DuCachTran(k), k => V(k.CachTran) + " m", k => k.CachTran);
             }
             // đèn chớp: 5.11.3.1.1 và H.4 cùng ngưỡng 95 dBA
-            List<string> onTo = new List<string>(), thieuDen = new List<string>();
+            List<string> onTo = new List<string>(), thieuDen = new List<string>(), chiDen = new List<string>();
             foreach (KqPhongAm k in kq.Phong.GroupBy(k => k.Ten).Select(g => g.First()))
-                if (k.On > (k.He == HeAm.Loa ? H("loa_on_den") : H("coi_on_den"))) { onTo.Add(k.Ten); if (!DocPhong(Mb[k.Mb], k.P, c).Den) thieuDen.Add(k.Ten); }
+                if (k.On > (k.He == HeAm.Loa ? H("loa_on_den") : H("coi_on_den")))
+                {
+                    onTo.Add(k.Ten);
+                    if (!DocPhong(Mb[k.Mb], k.P, c).Den) thieuDen.Add(k.Ten); else if (!Mb[k.Mb].Nguon.Exists(g => g.Phong == k.P && DamBaoLoai(g.Ma).Den)) chiDen.Add(k.Ten);
+                }
             if (onTo.Count > 0)
             {
                 PhepKiem q = so.ThemKiem("Đèn chớp ở phòng ồn trên " + bon + " dBA", "có thiết bị báo cháy bằng ánh sáng, loại chớp nháy", (onTo.Count - thieuDen.Count) + "/" + onTo.Count + " phòng có", thieuDen.Count == 0, false, "TCVN 7568-14:2025 5.11.3.1.1, 5.11.3.1.2; " + QC);
-                if (thieuDen.Count > 0) q.GhiChu = "Chưa có: " + Ke(thieuDen) + ".";
+                if (thieuDen.Count > 0) q.GhiChu = "Chưa có: " + Ke(thieuDen) + ". ";
+                if (chiDen.Count > 0) q.GhiChu += "Chỉ có đèn báo cháy (BC_DEN), đối chiếu catalogue, phải là loại chớp nháy: " + Ke(chiDen) + ".";
             }
             PhepKiem g1 = so.ThemKiem("Trang bị hệ thống loa (Bảng G.1)", "công trình thuộc Bảng G.1 phải có loa", CoHe(HeAm.Loa) ? "có loa trong vùng quét" : "không thấy loa", CoHe(HeAm.Loa) || kq.G1 == ThuocG1.Khong, true, "QCVN 10:2025/BCA 2.2.4, Phụ lục G");
             if (!CoHe(HeAm.Loa) || kq.G1 == ThuocG1.Co) g1.GhiChu = kq.CauG1 + ".";
@@ -265,6 +297,7 @@ namespace TKPCCC.TinhToan.AmThanh
             LapBang(so, kq);
 
             so.GhiChu.Add("Hai hệ kiểm riêng, không cộng âm của nhau: còi, chuông theo " + TC + " (so mức âm của thiết bị); loa theo " + QC + " (75, 70 và 120 dBA là mức tổng kể cả ồn nền).");
+            so.GhiChu.Add("Chỉ kiểm các vùng phòng nhận được trên bản vẽ: chỗ có người mà bản đồ màu không tô thì chưa kiểm. Điểm đo cách nhau 0,25 m; giữa phòng trên 250 m² thưa hơn, dọc tường vẫn 0,25 m.");
             so.GhiChu.Add("Ồn nền theo loại phòng là quy ước, không phải trị số quy chuẩn; chỗ ồn khác thường thì đo rồi gõ lại.");
             so.GhiChu.Add("Chỉ tính âm truyền thẳng, bỏ qua phản xạ (an toàn cho mức nhỏ nhất, không an toàn cho mức lớn nhất) và bỏ qua hướng của thiết bị (loa có góc phát hẹp thì mức ở rìa thấp hơn số tính).");
             so.GhiChu.Add("Mức lớn nhất tính cho người đứng ngay dưới thiết bị, tai ở cao đo; ghé sát thiết bị hơn thì mức cao hơn số tính.");
@@ -277,8 +310,6 @@ namespace TKPCCC.TinhToan.AmThanh
             List<PhongAm> bo = Mb.SelectMany(m => m.Phong).Where(p => !p.DuocKiem).ToList(), go = Mb.SelectMany(m => m.Phong).Where(p => p.DuocKiem && p.DaSua).ToList();
             if (bo.Count > 0) so.GhiChu.Add("Phòng không kiểm: " + string.Join("; ", bo.Select(p => p.Nhan + " (" + (p.Kiem == "Không" ? "người dùng bỏ" : p.LyDoBo) + ")").ToArray()) + ".");
             if (go.Count > 0) so.GhiChu.Add("Phòng có số người dùng sửa: " + string.Join("; ", go.Select(p => p.Nhan).ToArray()) + ".");
-            int dx = Mb.Sum(m => m.Nguon.Count(g => g.DeXuat));
-            if (dx > 0) so.GhiChu.Add("Trong đó có " + dx + " thiết bị plugin đề xuất, chưa có trên bản vẽ.");
         }
 
         static void KiemLoaChung(SoTinh so, List<KqLoaAm> ds, string ten, string dk, Func<KqLoaAm, bool> dat, Func<KqLoaAm, string> chu, Func<KqLoaAm, double> tri)
@@ -322,13 +353,15 @@ namespace TKPCCC.TinhToan.AmThanh
             }
         }
 
+        static string SoDung(string rieng, string chung, string dv) { string s = rieng.Trim().Length > 0 ? rieng : chung, loi; return s.Trim().Length == 0 ? "" : V(SoVn.DocO(s, dv, out loi)); }
+
         static void LapBang(SoTinh so, KqAmThanh kq)
         {
             BangKq tb = new BangKq { Ten = "THIẾT BỊ", Cot = new string[] { "Mã", "Thiết bị", "Mức âm", "Cao lắp (m)", "Số lượng", "Nguồn số" } };
-            foreach (LoaiTbAm t in Loai)
+            foreach (LoaiTbAm t in Loai)                                    // mỗi bộ số THỰC DÙNG một dòng: cái có công suất, cao lắp riêng không nằm chung với cái theo mã
             {
-                int n = Mb.Sum(m => m.Nguon.Count(g => g.Ma == t.Ma));
-                if (n > 0) tb.Them(MucDat.ThongTin, t.Ma, t.Ten, MoTaMuc(t), t.GanTran && t.Cao.Trim().Length == 0 ? "ở trần" : t.Cao, n.ToString(), NguonSoLieu(t));
+                List<IGrouping<string, NguonAm>> nh = Mb.SelectMany(m => m.Nguon).Where(g => g.Ma == t.Ma).GroupBy(g => (t.He == HeAm.Loa ? SoDung(g.CongSuat, t.CongSuat, "W") : "") + "|" + SoDung(g.Cao, t.Cao, "m")).OrderBy(g => g.Key, StringComparer.Ordinal).ToList();
+                foreach (IGrouping<string, NguonAm> g in nh) tb.Them(MucDat.ThongTin, t.Ma, t.Ten, MoTaMuc(t, g.Key.Split('|')[0]), g.Key.EndsWith("|") ? "ở trần" : g.Key.Split('|')[1], g.Count() + (nh.Count > 1 ? ": " + Ke(g.Select(x => x.Nhan)) : ""), NguonSoLieu(t));
             }
             so.Bang.Add(tb);
             foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa })

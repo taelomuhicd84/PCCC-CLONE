@@ -16,16 +16,35 @@ namespace TKPCCC
     {
         const string TT_AT_DAU_DX = "amthanhdx";                            // XData của block do lệnh vẽ chèn cho thiết bị đề xuất
 
-        /// Chèn thiết bị đề xuất đang có trong phiên; trả {số chèn, số bản cũ đã xoá}. Block đã được quét lại thành thiết bị thật thì giữ.
-        static int[] TT_AtVeDeXuat(Database db, Transaction tr, FileDanhMuc dm)
+        static ObjectId TT_AtBlock(Database db, string khoa) { ObjectId id; return db.TryGetObjectId(new Handle(Convert.ToInt64(khoa, 16)), out id) && !id.IsErased ? id : ObjectId.Null; }
+
+        /// Số thiết bị đề xuất đã vẽ mà người dùng đã dời, xoay khỏi chỗ đang tính.
+        static int TT_AtDoiCho(Database db)
         {
-            double m = HeSoMet(db); HashSet<string> that = new HashSet<string>(PhienAmThanh.Mb.SelectMany(x => x.Nguon).Where(g => !g.DeXuat).Select(g => g.Khoa));
+            double m = HeSoMet(db); int so = 0;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (KeyValuePair<string, NguonAm> d in PhienAmThanh.DaVe)
+                {
+                    ObjectId id = TT_AtBlock(db, d.Key); BlockReference br = id.IsNull ? null : tr.GetObject(id, OpenMode.ForRead) as BlockReference; MatBangAm mb = PhienAmThanh.Mb[d.Value.Mb];
+                    if (br != null && (Math.Abs(br.Position.X * m - mb.GocX - d.Value.X) > 0.001 || Math.Abs(br.Position.Y * m - mb.GocY - d.Value.Y) > 0.001 || Math.Abs(Math.Sin(br.Rotation / 2)) > 1e-4)) so++;
+                }
+                tr.Commit();
+            }
+            return so;
+        }
+
+        /// Chèn thiết bị đề xuất đang có trong phiên vào daVe (handle ⇒ thiết bị); trả {số chèn, số bản cũ đã xoá, số block có dấu đề xuất không phải của phiên: người dùng chép thêm, giữ nguyên}. Block đã được quét lại thành thiết bị thật thì giữ.
+        static int[] TT_AtVeDeXuat(Database db, Transaction tr, FileDanhMuc dm, Dictionary<string, NguonAm> daVe)
+        {
+            double m = HeSoMet(db); int giu = 0; HashSet<string> that = new HashSet<string>(PhienAmThanh.Mb.SelectMany(x => x.Nguon).Where(g => !g.DeXuat).Select(g => g.Khoa));
             List<ObjectId> cu = new List<ObjectId>();
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
                 BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
                 if (br == null || that.Contains(br.Handle.ToString()) || !TT_DocXData(br).ContainsKey(TT_AT_DAU_DX)) continue;
-                if (ttAtCua != null && TT_HkTrong(ttAtCua, new Point2d(br.Position.X, br.Position.Y))) cu.Add(id); // ngoài cửa sổ quét: thiết bị của mặt bằng khác, không đụng
+                if (PhienAmThanh.DaVe.ContainsKey(br.Handle.ToString())) cu.Add(id);
+                else if (ttAtCua != null && TT_HkTrong(ttAtCua, new Point2d(br.Position.X, br.Position.Y))) giu++;
             }
             TT_XoaMoKhoa(tr, cu);
             int so = 0;
@@ -34,9 +53,9 @@ namespace TKPCCC
                 {
                     ObjectId id = ChenThietBi(db, tr, TimMa(dm, g.Ma), new Point3d((mb.GocX + g.X) / m, (mb.GocY + g.Y) / m, 0), 0.001 / m, 0);
                     TT_GhiXData(db, tr, (Entity)tr.GetObject(id, OpenMode.ForWrite), new Dictionary<string, string> { { TT_AT_DAU_DX, g.Nhan } });
-                    so++;
+                    daVe[id.Handle.ToString()] = g; so++;
                 }
-            return new int[] { so, cu.Count };
+            return new int[] { so, cu.Count, giu };
         }
 
         /// Mỗi mặt bằng, mỗi hệ một bản đồ. Hai bản đồ của cùng mặt bằng nằm chồng nhau nên mỗi hệ một layer, layer của loa đóng băng sẵn. cg: góc trên trái chú giải đầu tiên, các chú giải sau xếp xuống dưới. Trả {số bản đồ, 1 nếu bản đồ loa đang ẩn}.
@@ -48,13 +67,13 @@ namespace TKPCCC
             {
                 List<BanDoMp> ds = he == HeAm.Coi ? coi : loa; string ten = he == HeAm.Coi ? "PCCC_TT_AT_COI" : "PCCC_TT_AT_LOA"; 
                 bool dong = hai && (lt.Has(ten) ? ((LayerTableRecord)tr.GetObject(lt[ten], OpenMode.ForRead)).IsFrozen : he == HeAm.Loa);   // đã có layer: theo người dùng đang bật, tắt; đọc trước TT_TaoLayer vì hàm đó mở băng
-                foreach (BanDoMp b in (he == HeAm.Coi ? loa : coi).Where(x => !ds.Exists(y => y.Mb == x.Mb))) TT_MpXoa(db, tr, TT_AtKhoaBd(b.Mb, he)); // hệ này không còn trên mặt bằng đó
+                foreach (BanDoMp b in (he == HeAm.Coi ? loa : coi).Where(x => !ds.Exists(y => y.Mb == x.Mb))) TT_MpXoa(db, tr, TT_AtKhoaBd(db, tr, b.Mb, he)); // hệ này không còn trên mặt bằng đó
                 if (ds.Count == 0) continue;
                 HashSet<string> khoa = new HashSet<string>();
                 foreach (BanDoMp b in ds)
                 {
                     KiemEsc();
-                    string k = TT_AtKhoaBd(b.Mb, he);
+                    string k = TT_AtKhoaBd(db, tr, b.Mb, he);
                     TT_MpVe(db, tr, b, k, 0.25, cg);
                     cg = new Point2d(cg.X, cg.Y - 0.45 * (b.Thang.Mau.Length + b.GhiChu.Count + 3) / b.Mb.M); // 0,25 m cao chữ, 1,8 lần một dòng, như TT_MpVe
                     khoa.Add(k); so++;
@@ -72,16 +91,22 @@ namespace TKPCCC
             return new int[] { so, an ? 1 : 0 };
         }
 
-        /// Dấu của bản đồ: theo tên tầng; mặt bằng không tên thì theo tâm khu phòng (tròn 5 m), để quét lại bằng cửa sổ khác vẫn thay đúng bản cũ.
-        static string TT_AtKhoaBd(MatBangMp mb, HeAm he)
+        /// Dấu của bản đồ: theo tên tầng. Bản đồ cũ nằm trên chính mặt bằng này thì dùng lại dấu của nó (vẽ thay); mặt bằng khác trùng tên tầng (báo cháy và loa vẽ riêng) thì thêm số, không thay bản đồ của nhau.
+        static string TT_AtKhoaBd(Database db, Transaction tr, MatBangMp mb, HeAm he)
         {
-            string t = mb.Ten;
-            if (t == "")
+            string goc = "18-" + (he == HeAm.Coi ? "COI-" : "LOA-") + (mb.Ten == "" ? "MB" : mb.Ten), k = goc; HashSet<string> da = new HashSet<string>();
+            foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
-                List<double[]> d = mb.Phong.SelectMany(p => p.Bien).ToList();
-                t = "MB" + Math.Round((mb.GocX + (d.Min(p => p[0]) + d.Max(p => p[0])) / 2) / 5) + "_" + Math.Round((mb.GocY + (d.Min(p => p[1]) + d.Max(p => p[1])) / 2) / 5);
+                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; Dictionary<string, string> dau = br == null ? null : TT_DocXData(br); string v;
+                if (br == null || !dau.TryGetValue(TT_MP_DAU, out v) || dau.ContainsKey(TT_MP_DAU + "cg") || v != goc && !v.StartsWith(goc + "#", StringComparison.Ordinal)) continue;
+                Extents3d? h = br.Bounds;                                   // null: người dùng xoá hết ruột bản đồ
+                if (!h.HasValue) continue;
+                double[] b = HopWcs(h.Value, Matrix3d.Identity);
+                if (b[0] < mb.H[2] && b[2] > mb.H[0] && b[1] < mb.H[3] && b[3] > mb.H[1]) return v;
+                da.Add(v);
             }
-            return "18-" + (he == HeAm.Coi ? "COI-" : "LOA-") + t;
+            for (int n = 2; da.Contains(k); n++) k = goc + "#" + n;
+            return k;
         }
     }
 }

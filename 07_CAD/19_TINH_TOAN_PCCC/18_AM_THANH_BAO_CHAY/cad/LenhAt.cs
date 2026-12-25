@@ -35,7 +35,7 @@ namespace TKPCCC
             PhienAmThanh.ThuMucKq = TT_ThuMucKetQua(doc.Database);
             PhienAmThanh.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_AT] = PhienAmThanh.DauBanVe;
-            foreach (string s in PhienAmThanh.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
+            foreach (string s in PhienAmThanh.CanGan.Concat(PhienAmThanh.LuuY)) ed.WriteMessage("\n[TKPCCC] " + s);
             TT_In(ed, "AMTHANH", "mat_bang=" + PhienAmThanh.Mb.Count + " phong=" + PhienAmThanh.Mb.Sum(m => m.Phong.Count(p => p.DuocKiem)) + " thiet_bi=" + so);
             if (TT_MoUi("18")) return;
             KqAmThanh kq = PhienAmThanh.Tinh();                             // không có UI (accoreconsole)
@@ -51,6 +51,7 @@ namespace TKPCCC
         {
             if (PhienAmThanh.BanVe.Length == 0) return true;
             if (!TT_CungBanVe(doc, TT_DAU_AT, PhienAmThanh.DauBanVe, PhienAmThanh.BanVe)) return false;
+            foreach (string k in PhienAmThanh.DaVe.Keys.Where(x => TT_AtBlock(doc.Database, x).IsNull).ToList()) PhienAmThanh.DaVe.Remove(k);   // đã xoá, đã Undo: lại là chưa vẽ
             if (PhienAmThanh.KhacBanVe(doc.Name)) { PhienAmThanh.BanVe = doc.Name; PhienAmThanh.ThuMucKq = TT_ThuMucKetQua(doc.Database); }
             return true;
         }
@@ -66,6 +67,8 @@ namespace TKPCCC
             Editor ed = doc.Editor; Database db = doc.Database;
             if (PhienAmThanh.BanVe.Length == 0) throw new System.Exception("chưa có mặt bằng nào: quét bằng PCCC_TT_AMTHANH trước");
             if (!TT_AtCungBanVe(doc)) throw new System.Exception("số liệu âm thanh quét từ bản vẽ khác (" + PhienAmThanh.BanVe + "): quét lại bằng PCCC_TT_AMTHANH");
+            int doi = TT_AtDoiCho(db);
+            if (doi > 0) throw new System.Exception(doi + " thiết bị đề xuất đã được dời sau lần vẽ trước mà kết quả đang giữ còn tính ở chỗ cũ. Quét lại bằng PCCC_TT_AMTHANH (Enter = cửa sổ lần trước) rồi vẽ: thiết bị giữ nguyên chỗ bạn dời");
             KqAmThanh kq = PhienAmThanh.Tinh();
             if (kq.So == null) { TT_AtInThieu(ed, kq); return; }
             bool enter;
@@ -77,10 +80,10 @@ namespace TKPCCC
             foreach (BangKq b in kq.So.Bang) b.Ten = "MỨC ÂM BÁO CHÁY, LOA — " + ten + ": " + b.Ten;
             FileDanhMuc dm = DocDanhMuc();
             if (PhienAmThanh.Mb.Exists(m => m.Nguon.Exists(g => g.DeXuat))) { DamBaoThuVien(dm); NapBlock(db, dm, false); }
-            int[] dx, bd; int bang, xoa;
+            int[] dx, bd; int bang, xoa; Dictionary<string, NguonAm> daVe = new Dictionary<string, NguonAm>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                dx = TT_AtVeDeXuat(db, tr, dm);
+                dx = TT_AtVeDeXuat(db, tr, dm, daVe);
                 xoa = TT_XoaTheoDau(db, tr, "amthanh", ten);
                 bang = TT_VeCacBang(db, tr, kq.So.Bang, goc, cao, "PCCC_TT_BANG", new Dictionary<string, string> { { "amthanh", ten } });
                 double day = goc.Y;                                         // chú giải bản đồ nằm dưới các bảng: chỗ trống người dùng đã chọn, không đè trục, tên bản vẽ
@@ -92,8 +95,11 @@ namespace TKPCCC
                 bd = TT_AtVeBanDo(db, tr, kq, new Point2d(goc.X, day - 1 / HeSoMet(db)));
                 tr.Commit();
             }
+            PhienAmThanh.DaVe.Clear(); foreach (KeyValuePair<string, NguonAm> d in daVe) PhienAmThanh.DaVe[d.Key] = d.Value;
             TT_In(ed, "AMTHANH_VE", "ban_do=" + bd[0] + " de_xuat=" + dx[0] + " xoa_de_xuat=" + dx[1] + " bang=" + bang + " xoa_bang=" + xoa);
             if (bd[1] == 1) ed.WriteMessage("\n[TKPCCC] Bản đồ của loa nằm chồng lên bản đồ của chuông nên layer PCCC_TT_AT_LOA đang đóng băng: muốn xem loa thì đóng băng PCCC_TT_AT_COI, mở PCCC_TT_AT_LOA.");
+            if (xoa > 0) ed.WriteMessage("\n[TKPCCC] Đã thay các bảng cũ cùng tên \"" + ten + "\". Muốn giữ bảng của mặt bằng khác thì đổi ô Tên bảng ở thẻ Tham số trước khi vẽ.");
+            if (dx[2] > 0) ed.WriteMessage("\n[TKPCCC] " + dx[2] + " thiết bị chép thêm từ thiết bị đề xuất chưa được tính, giữ nguyên trên bản vẽ: quét lại bằng PCCC_TT_AMTHANH để tính cả chúng.");
             if (dx[0] > 0) ed.WriteMessage("\n[TKPCCC] Đã đặt " + dx[0] + " thiết bị đề xuất. Dời, xoá cái nào thì quét lại bằng PCCC_TT_AMTHANH (Enter = cửa sổ lần trước).");
         }
     }

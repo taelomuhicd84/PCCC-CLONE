@@ -195,6 +195,7 @@ namespace TKPCCC.ThuTinh
                         case "TAK": CaTa(false); break;
                         case "DR": CaDr(); break;
                         case "AT": CaAt(); break;
+                        case "AT2": CaAt(); HaiMatBangAt(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -632,6 +633,12 @@ namespace TKPCCC.ThuTinh
             BlockTableRecord b = new BlockTableRecord { Name = "A$C2" }; ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
             MText t = new MText { Contents = "6W", TextHeight = 200, Layer = "0" }; b.AppendEntity(t); tr.AddNewlyCreatedDBObject(t, true);
             Them(new BlockReference(new Point3d(16000, 1000, 0), id) { Layer = "0" });
+            // Ký hiệu ghép ba lớp, tên ngoài vô nghĩa: phải nêu tên block ngoài cùng vì PCCC_GAN gán cho nó
+            BlockTableRecord trong = new BlockTableRecord { Name = "NUT NHAN KHAN" }, giua = new BlockTableRecord { Name = "FGFD" }, ngoaiB = new BlockTableRecord { Name = "FDS" };
+            foreach (BlockTableRecord x in new BlockTableRecord[] { trong, giua, ngoaiB }) { bt.Add(x); tr.AddNewlyCreatedDBObject(x, true); }
+            Circle vong = new Circle(Point3d.Origin, Vector3d.ZAxis, 100) { Layer = "0" }; trong.AppendEntity(vong); tr.AddNewlyCreatedDBObject(vong, true);
+            foreach (BlockTableRecord[] x in new BlockTableRecord[][] { new BlockTableRecord[] { giua, trong }, new BlockTableRecord[] { ngoaiB, giua } }) { BlockReference l = new BlockReference(Point3d.Origin, x[1].ObjectId) { Layer = "0" }; x[0].AppendEntity(l); tr.AddNewlyCreatedDBObject(l, true); }
+            Them(new BlockReference(new Point3d(2000, 1000, 0), ngoaiB.ObjectId) { Layer = "0" }); Them(new BlockReference(new Point3d(3000, 1000, 0), ngoaiB.ObjectId) { Layer = "0" });
             // Tường ngăn và tên phòng nằm trong block kiến trúc, chữ ZONE nằm ngoài: tên phải là KHO B
             BlockTableRecord kt = new BlockTableRecord { Name = "KT_THU" }; ObjectId idKt = bt.Add(kt); tr.AddNewlyCreatedDBObject(kt, true);
             DBText tk = new DBText { TextString = "KHO B", Height = 250, Position = new Point3d(12500, 4500, 0), Layer = "0" }; kt.AppendEntity(tk); tr.AddNewlyCreatedDBObject(tk, true);
@@ -643,7 +650,31 @@ namespace TKPCCC.ThuTinh
             hk.EvaluateHatch(true);
         }
 
-        /// KIEMAT: phiên + số thứ đã vẽ. KIEMATDX: nhận đề xuất cả hai hệ. KIEMATCUA: cửa đóng giảm 20 dB, mức chuông trong kho thẳng qua cửa và lệch cửa.
+        /// Cùng tầng 1 hai mặt bằng: báo cháy (bản gốc, bỏ loa) và loa (bản chép sang phải 40 m, bỏ chuông).
+        void HaiMatBangAt()
+        {
+            using (ObjectIdCollection ids = new ObjectIdCollection(ms.Cast<ObjectId>().Where(x => !x.IsErased).ToArray())) using (IdMapping map = new IdMapping())
+            {
+                db.DeepCloneObjects(ids, ms.ObjectId, map, false);
+                foreach (ObjectId x in ids) XoaKhoiAt(x, "BC_LOA_TRAN");
+                foreach (IdPair p in map) if (p.IsCloned && p.IsPrimary) { ((Entity)tr.GetObject(p.Value, OpenMode.ForWrite)).TransformBy(Matrix3d.Displacement(new Vector3d(40000, 0, 0))); XoaKhoiAt(p.Value, "BC_CHUONG"); }
+            }
+        }
+        void XoaKhoiAt(ObjectId id, string ten) { BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br != null && br.Name == ten) { br.UpgradeOpen(); br.Erase(); } }
+
+        /// Người dùng dời (chep = false) hoặc chép thêm thiết bị lệnh vẽ đặt gần nhất.
+        static void DoiAt(Document doc, bool chep, Vector3d d)
+        {
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForWrite);
+                BlockReference br = ms.Cast<ObjectId>().Select(x => tr.GetObject(x, OpenMode.ForRead) as BlockReference).Last(x => x != null && DauHk(x).ContainsKey("amthanhdx")); br.UpgradeOpen();
+                if (chep) { BlockReference c = (BlockReference)br.Clone(); c.TransformBy(Matrix3d.Displacement(d)); ms.AppendEntity(c); tr.AddNewlyCreatedDBObject(c, true); } else br.TransformBy(Matrix3d.Displacement(d));
+                tr.Commit();
+            }
+        }
+
+        /// KIEMATDOI, KIEMATCHEP: dời, chép thiết bị đề xuất đã vẽ. KIEMAT: phiên + số thứ đã vẽ. KIEMATDX: nhận đề xuất cả hai hệ. KIEMATCUA: cửa đóng giảm 20 dB, mức chuông trong kho thẳng qua cửa và lệch cửa.
         /// KIEMATTEN: đổi tên block theo biến TKPCCC_AT_MA "tên cũ=mã;..." (bản vẽ thật); KIEMATON: gõ ồn nền karaoke; KIEMATPNG: ảnh bản đồ vào TKPCCC_MP_PNG.
         static void KiemAt(Document doc, string viec)
         {
@@ -663,6 +694,8 @@ namespace TKPCCC.ThuTinh
                 ed.WriteMessage("\n[THU] ATCUA thang=" + S(f(14 - m.GocX, 3 - m.GocY), 2) + " lech=" + S(f(14 - m.GocX, 5.5 - m.GocY), 2));
                 t.GiaTri = ""; t.Nguon = NguonSo.MacDinh;
             }
+            else if (viec == "DOI") DoiAt(doc, false, new Vector3d(0, -700, 0));
+            else if (viec == "CHEP") DoiAt(doc, true, new Vector3d(-1500, -1000, 0));
             else if (viec == "ON") { ThamSo t = PhienAmThanh.Tim(PhienAmThanh.DamBaoThamSo(), "AT_ON_NHAC"); t.GiaTri = "60"; t.Nguon = NguonSo.Nhap; }
             else if (viec == "TEN")
                 using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
