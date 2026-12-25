@@ -104,6 +104,8 @@ namespace TKPCCC
                     }
                 if (chong > 0) mb.LuuY.Add(o + chong + " cặp vùng chồng một phần lên nhau: thiết bị ở chỗ chồng chỉ tính cho một phòng, sửa ranh trên layer " + LAYER_VUNG + ".");
                 string[] ten = TT_HkTenPhong(db, tr, ds, m);            // sau khi có lỗ: chữ trong lõi không thành tên phòng bao ngoài
+                List<Point2d[]> netBac = TT_MpNetBac(nk, TT_MpBac(nk)); // vùng người dùng vẽ quanh thang mà không ghi tên: không gọi là buồng thang thì ba phép tính bỏ qua, không báo
+                for (int i = 0; i < chinh; i++) if (TT_HK_KHONG_TEN.IsMatch(ten[i]) && ds[i].A <= TT_MP_THANG_MAX && TT_MpThang(nk, TT_MpVg(ds[i].D, m, null), netBac, m)) ten[i] = "Buồng thang";
                 for (int i = 0; i < ds.Count; i++)
                 {
                     PhongMp p = new PhongMp { Ten = ten[i], LyDoBo = i < chinh ? "" : lyDo[i - chinh], Bien = TT_HkCucBo(ds[i].D, g, m) };
@@ -166,10 +168,12 @@ namespace TKPCCC
         static void TT_MpVach(NenKhoi nk, List<Point2d[]> cat, MatBangMp mb, double[] g, string o)
         {
             double m = nk.M; List<Vach> ds = new List<Vach>(), mo = new List<Vach>();
-            Func<KhoiRan, Vach> vach = k => new Vach { Loai = LoaiVach.Tuong, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) };
+            Func<LoaiVach, KhoiRan, Vach> khoiVach = (l, k) => new Vach { Loai = l, Kin = true, Vong = k.Vong.ConvertAll(v => TT_HkCucBo(v, g, m)) }; Func<KhoiRan, Vach> vach = k => khoiVach(LoaiVach.Tuong, k);
             // Hình nhỏ không tô (polyline kín cỡ cột, cặp hai nét ngắn), đứng rời giữa phòng: trên bản vẽ thật là bàn ghế. Cột có tô thì khối hatch trùng chỗ vẫn chắn tia
-            List<KhoiRan> roi = nk.Khoi.FindAll(k => k.Loai == 2 && k.Nguon == "pl" || k.Nguon == "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
-            ds.AddRange(nk.Khoi.Except(roi).Select(vach));
+            HashSet<KhoiRan> bac = TT_MpBac(nk); bac.RemoveWhere(k => k.Nguon == "hatch" || TT_MpDocVe(nk, k)); // bậc thang là sàn; vách giữa hai vế vẫn là tường
+            mo.AddRange(bac.Select(k => khoiVach(LoaiVach.LoMo, k))); // ranh phòng nằm trên mép bậc: lối đi mở, không phải ranh hở
+            List<KhoiRan> khoi = nk.Khoi.FindAll(k => !bac.Contains(k)), roi = khoi.FindAll(k => k.Loai == 2 && k.Nguon == "pl" || k.Nguon == "2net" && Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m <= KC_COT_MAX_M);
+            ds.AddRange(khoi.Except(roi).Select(vach));
             while (true)                                                // khối chạm vào thứ đã là tường thì cũng là tường, lan dần tới khi hết
             {
                 CoVach chac = new CoVach(ds.ToList());
@@ -191,7 +195,7 @@ namespace TKPCCC
             if (roi.Count > 0)
                 mb.LuuY.Add(o + roi.Count + " hình nhỏ không tô đứng rời giữa phòng (" + string.Join("; ", roi.GroupBy(k => SoVn.VietGon(Math.Min(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " × " + SoVn.VietGon(Math.Max(k.X1 - k.X0, k.Y1 - k.Y0) * m, 2) + " m").OrderByDescending(x => x.Count()).Take(6).Select(x => x.Count() + " hình " + x.Key + " ở " + string.Join("; ", x.Take(3).Select(k => ToaDoGon(new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2)))) + (x.Count() > 3 ? "..." : "")))
                     + "): máy coi là bàn ghế, không chắn ánh sáng và âm. Hình nào là cột thì tô hatch rồi chạy lại.");
-            foreach (List<Point2d> q in nk.Cau)
+            foreach (List<Point2d> q in TT_MpCauThat(nk, bac))
             {
                 KiemEsc();
                 if (q.Count != 4) continue;
@@ -227,6 +231,18 @@ namespace TKPCCC
             }
             List<PhongMp> hoTen = mb.Phong.FindAll(p => p.RanhHo > TT_MP_HO_NHAC);
             if (hoTen.Count > 0) mb.LuuY.Add(o + "ranh phòng không tựa vào tường nào đọc được, ánh sáng và âm đi xuyên qua chỗ đó: " + string.Join("; ", hoTen.Take(6).Select(p => p.Ten + " " + SoVn.VietGon(p.RanhHo, 1) + " m")) + (hoTen.Count > 6 ? "..." : "") + ".");
+        }
+
+        /// Khối dài từ 0,8 m chạy dọc theo vế thang, dày như tường: vách giữa hai vế, không phải bậc hay tay vịn.
+        static bool TT_MpDocVe(NenKhoi nk, KhoiRan k)
+        {
+            double x = (k.X0 + k.X1) / 2, y = (k.Y0 + k.Y1) / 2;
+            return !k.Mong && nk.Ve.Exists(v =>
+            {
+                double a = x * v[0] + y * v[1], t = y * v[0] - x * v[1];
+                double ngang = k.Vong[0].Max(q => q.X * v[0] + q.Y * v[1]) - k.Vong[0].Min(q => q.X * v[0] + q.Y * v[1]), doc = k.Vong[0].Max(q => q.Y * v[0] - q.X * v[1]) - k.Vong[0].Min(q => q.Y * v[0] - q.X * v[1]);
+                return a >= v[2] && a <= v[3] && t >= v[4] && t <= v[5] && doc > ngang && doc * nk.M >= 0.8;
+            });
         }
 
         /// Buồng nằm lọt trong một phòng mà không có vùng riêng: bốn bề là tường thì trừ ra (tia không vào được, để lại thì điểm nhỏ nhất luôn bằng 0); có cửa, hoặc mang chính tên phòng bao ngoài thì chỉ nhắc.

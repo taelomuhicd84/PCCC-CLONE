@@ -19,7 +19,7 @@
 // MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
 // MP2 (hầm có lõi thang, hộp kín, cột, bàn, đèn lọt vào cột, MINSERT; dãy phòng chỉ một phòng có vùng, ranh có cung), KIEMMP2 (quét hai cửa sổ của MP2), KIEMMP3 (quét bản vẽ của ca HK, chưa có vùng),
 // TA (phép tính 14: tầng 1 và tầng 2-10, buồng thang, khoang đệm, thang máy, hành lang), TASUA (sửa tay một ô cửa, như gõ ở trang), KIEMTA (in các hệ, dòng cửa, số đối tượng của sơ đồ),
-// MPL (kiến trúc nằm trong một block, tuyến thoát nạn, chữ ghi dây vẽ rời chạy dọc hành lang), KIEMMPL (quét, in phòng), MPL2, KIEMMPL2 (năm nhà cách nhau 100 m: tên phòng kèm zone, kích thước, font VNI; ống trên layer có chữ TUONG; kiến trúc vẽ rời có khung tên; thang ngoài mọi vùng; vách trượt một nét),
+// MPL (kiến trúc nằm trong một block, tuyến thoát nạn, chữ ghi dây vẽ rời chạy dọc hành lang), KIEMMPL (quét, in phòng), MPL2, KIEMMPL2 (bảy nhà cách nhau 100 m: tên phòng kèm zone, kích thước, font VNI; ống trên layer có chữ TUONG; kiến trúc vẽ rời có khung tên; thang ngoài mọi vùng; vách trượt một nét; tam cấp, thang hai vế có vách giữa; vùng người dùng vẽ quanh thang),
 // MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
 // DR (phép tính 17: tầng 1 hành lang, hai phòng, WC trong phòng; tầng 2 sảnh thông hành lang qua ô trống), KIEMDR (phòng của phiên, đếm đèn, bản đồ, bảng trên bản vẽ), DRANH (ghi PNG từng bản đồ vào TKPCCC_MP_PNG),
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
@@ -119,7 +119,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
                 if (ca == "KIEMMP2") { KiemMp2(doc); return; }
                 if (ca == "KIEMMP3") { QuetMp(doc, new double[] { -2000, -2000, 29000, 13000 }, s => s == "DEN_SUCO"); return; }
-                if (ca == "KIEMMPL2") { for (int i = 1; i < 6; i++) { ed.WriteMessage("\n[THU] MPNHA " + i); QuetMp(doc, new double[] { 100000 * i - 5000, -6000, 100000 * i + 26000, 16000 }, x => false); } return; }
+                if (ca == "KIEMMPL2") { for (int i = 1; i < 8; i++) { ed.WriteMessage("\n[THU] MPNHA " + i); MatBangMp mb = QuetMp(doc, new double[] { 100000 * i - 5000, -6000, 100000 * i + 26000, 16000 }, x => false)[0]; if (i == 6) TiaBac(ed, mb); } return; }
                 if (ca == "KIEMMPL") { QuetMp(doc, new double[] { -2000, -5000, 25000, 12000 }, s => s == "DEN_SUCO"); return; }
                 if (ca == "MPTHAT") { MpThat(doc); return; }
                 if (ca == "KIEMTA") { KiemTa(ed); return; }
@@ -355,6 +355,13 @@ namespace TKPCCC.ThuTinh
             hcn("PCCC_VUNG", 30000, 0, 35000, 6000).SetBulgeAt(2, 1);
         }
 
+        /// Tia dọc hành lang qua tam cấp, dọc một vế thang, ngang qua vách giữa hai vế của nhà 6.
+        static void TiaBac(Editor ed, MatBangMp mb)
+        {
+            Func<double, double, double, double, bool> chan = (x0, y0, x1, y1) => mb.Vach.BiChan(600 + x0 - mb.GocX, y0 - mb.GocY, 600 + x1 - mb.GocX, y1 - mb.GocY);
+            ed.WriteMessage("\n[THU] MPTIA6 tam_cap=" + chan(2, 5, 6, 5) + " ve=" + chan(16.5, 0.9, 19.8, 0.9) + " vach=" + chan(18.2, 0.9, 18.2, 2.9));
+        }
+
         static void KiemMp2(Document doc)
         {
             MatBangMp mb = QuetMp(doc, new double[] { -2000, -2000, 22000, 14000 }, s => s == "DEN_SUCO")[0]; double gx = mb.GocX, gy = mb.GocY;
@@ -380,6 +387,9 @@ namespace TKPCCC.ThuTinh
         }
 
         /// Nhà 20 x 10 m ở x = ox: bốn phòng 9,9 x 3,8 = 37,62 m², hành lang 20 x 2 = 40 m². kt: tên block chứa cả nhà, null = vẽ rời. chu: {chữ, x, y} cùng chỗ với nhà; them: vẽ thêm vào cùng chỗ.
+        /// Thang hai vế ở phòng dưới phải của NhaMp, mỗi vế mười nét bậc cách 270.
+        static void HaiVe(Action<Entity, string> v, double ox) { for (int i = 0; i < 10; i++) foreach (double y in new double[] { 0, 2000 }) NetMp(e => v(e, "0"), ox, 17000 + 270 * i, y, 17000 + 270 * i, y + 1800); }
+
         void NhaMp(double ox, string kt, string lop, params object[][] chu) { NhaMp(ox, kt, lop, null, chu); }
         void NhaMp(double ox, string kt, string lop, Action<Action<Entity, string>> them, params object[][] chu)
         {
@@ -426,6 +436,26 @@ namespace TKPCCC.ThuTinh
             NhaMp(400000, "KT 4", "TUONG", v => { for (int i = 0; i < 10; i++) NetMp(e => v(e, "0"), 400000, 21500, 2000 + 270 * i, 22700, 2000 + 270 * i); });
             // 5: phòng dưới trái có vách 100 ngang ở y = 1,9..2,0 từ x = 2,75 sang phải, vách dọc 100 lên tường trên; từ x = 0,05 tới 2,75 chỉ có vách trượt một nét layer CUA (hụt 50 như lớp trát): buồng 2,75 x 1,8 và phòng 9,9 x 1,9
             NhaMp(500000, "KT 5", "TUONG", v => { NetMp(e => v(e, "TUONG"), 500000, 2750, 3800, 2750, 1900, 9900, 1900); NetMp(e => v(e, "TUONG"), 500000, 2850, 3800, 2850, 2000, 9900, 2000); NetMp(e => v(e, "CUA"), 500000, 50, 1900, 2750, 1900); });
+            // 6: tam cấp bốn ô kín 250 x 2000 chắn hết bề rộng hành lang ở x = 3..4; phòng dưới phải có thang hai vế, mỗi vế mười nét bậc cách 270 (x = 17..19,43), vách 200 giữa hai vế
+            NhaMp(600000, "KT 6", "TUONG", v =>
+            {
+                Action<string, double, double, double, double> kin = (l, x, y, r, c) =>
+                {
+                    Polyline o = new Polyline(); double[] d = { 0, 0, r, 0, r, c, 0, c };
+                    for (int j = 0; j < 4; j++) o.AddVertexAt(j, new Point2d(600000 + x + d[2 * j], y + d[2 * j + 1]), 0, 0, 0);
+                    o.Closed = true; v(o, l);
+                };
+                for (int i = 0; i < 4; i++) kin("0", 3000 + 250 * i, 4000, 250, 2000);
+                HaiVe(v, 600000); kin("TUONG", 17000, 1800, 2430, 200);
+            });
+            // 7: người dùng tự vẽ vùng quanh buồng thang và hành lang, không ghi tên
+            NhaMp(700000, "KT 7", "TUONG", v => HaiVe(v, 700000));
+            foreach (double[] n in new double[][] { new double[] { 10100, 0, 20000, 3800 }, new double[] { 0, 4000, 20000, 6000 } })
+            {
+                Polyline o = new Polyline(); double[] d = { n[0], n[1], n[2], n[1], n[2], n[3], n[0], n[3] };
+                for (int j = 0; j < 4; j++) o.AddVertexAt(j, new Point2d(700000 + d[2 * j], d[2 * j + 1]), 0, 0, 0);
+                Layer("PCCC_VUNG"); o.Closed = true; o.Layer = "PCCC_VUNG"; Them(o);
+            }
         }
 
         /// Quét, in phòng, cửa; ký hiệu {0} bất biến văn hoá.

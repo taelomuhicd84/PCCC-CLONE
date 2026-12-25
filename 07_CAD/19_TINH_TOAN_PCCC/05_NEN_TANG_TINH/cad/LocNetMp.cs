@@ -242,9 +242,8 @@ namespace TKPCCC
                 double tol = 0.002 / m, gan = 0.02 / m;
                 List<TT_VgMp> vung = TT_MpDocVung(db, tr, h, m);
                 HashSet<KhoiRan> bac = TT_MpBac(nk);
-                List<Point2d[]> netBac = new List<Point2d[]>(nk.Bac);
-                foreach (KhoiRan k in bac) ThemCanh(netBac, k.Vong[0]);
-                List<List<Point2d>> cau = nk.Cau.FindAll(c => !bac.Any(k => CachVong(k.Vong[0], c[0]) <= gan && CachVong(k.Vong[0], c[1]) <= gan || CachVong(k.Vong[0], c[2]) <= gan && CachVong(k.Vong[0], c[3]) <= gan)); // má cửa là bậc thang: cầu giả
+                List<Point2d[]> netBac = TT_MpNetBac(nk, bac);
+                List<List<Point2d>> cau = TT_MpCauThat(nk, bac);
                 List<Point2d[]> doan = new List<Point2d[]>();
                 foreach (KhoiRan k in nk.Khoi) if (!bac.Contains(k)) foreach (List<Point2d> v in k.Vong) ThemCanh(doan, v);
                 foreach (List<Point2d> c in cau) ThemCanh(doan, c);
@@ -432,6 +431,21 @@ namespace TKPCCC
                 if (cum.Count >= 8) cho.Add(cum.Count + " bậc ở " + ToaDoGon(new Point2d(cum.Average(p => p.X), cum.Average(p => p.Y))));
             }
             if (cho.Count > 0) luuY.Add(o + "có vế thang nằm ngoài mọi vùng, máy chưa tính thang đó: " + string.Join("; ", cho.Take(6)) + (cho.Count > 6 ? "..." : "") + ". Là buồng thang trong nhà thì vẽ polyline kín quanh buồng trên layer " + LAYER_VUNG + ", ghi chữ BUỒNG THANG vào trong, rồi chạy lại.");
+        }
+
+        /// Nét bậc thang: nét rời và cạnh của bậc vẽ bằng ô kín.
+        static List<Point2d[]> TT_MpNetBac(NenKhoi nk, HashSet<KhoiRan> bac)
+        {
+            List<Point2d[]> ds = new List<Point2d[]>(nk.Bac);
+            foreach (KhoiRan k in bac) ThemCanh(ds, k.Vong[0]);
+            return ds;
+        }
+
+        /// Ô giữa hai đầu tường, bỏ ô giả có má là bậc thang hay tay vịn.
+        static List<List<Point2d>> TT_MpCauThat(NenKhoi nk, HashSet<KhoiRan> bac)
+        {
+            double gan = 0.02 / nk.M;
+            return nk.Cau.FindAll(c => !bac.Any(k => CachVong(k.Vong[0], c[0]) <= gan && CachVong(k.Vong[0], c[1]) <= gan || CachVong(k.Vong[0], c[2]) <= gan && CachVong(k.Vong[0], c[3]) <= gan));
         }
 
         /// Bậc thang mà bộ dựng khối cứng đọc thành khối tường: dãy ô chữ nhật bằng nhau (OBac), khối nhỏ nằm trên vế thang.

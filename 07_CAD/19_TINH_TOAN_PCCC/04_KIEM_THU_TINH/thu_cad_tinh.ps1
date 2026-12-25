@@ -842,7 +842,7 @@ if ($ta.Count -eq 3 -and $ti.Count -eq 1) {
 # ===== mpl: kien truc la mot block, tuyen thoat nan va chu ghi day ve roi (LocNetMp.cs) =====
 if (Can 'mpl') {
 $d40 = Chay 'mpl' @('OSMODE', '0', 'THU_TT_DUNG', 'MPL', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'MPL2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL2')
-# nam nha cua MPL2: dong cua tung nha nam giua hai dong MPNHA
+# bay nha cua MPL2: dong cua tung nha nam giua hai dong MPNHA
 $nha = @{}; $i = 0; $dau = @(); foreach ($x in $d40) { if ($x -match '\[THU\] MPNHA (\d)') { $i = [int]$Matches[1]; $nha[$i] = @() } elseif ($i) { $nha[$i] += $x } else { $dau += $x } }
 $ta = DongThu $dau 'MPTANG'; $ph = DongThu $dau 'MPPHONG'; $ly = DongThu $dau 'MPLUUY'
 if ($ta.Count -eq 2) {
@@ -852,7 +852,7 @@ if ($ta.Count -eq 2) {
   Kiem (@($ly | Where-Object { $_ -match 'n.m trong block "MAT BANG KT" n.n \d+ n.t.*layer TUYEN THOAT NAN \d' }).Count -ge 1) "MPL nhac ten block, so net da bo, layer bi bo" ($ly -join ' | ')
   Kiem (($p1 -join '|') -eq ($p2 -join '|')) "MPL quet lai y nhu cu" "$($p2 -join ' | ')"
 } else { Kiem $false "MPL" "MPTANG $($ta.Count) (mong 2)" }
-if ($nha.Count -eq 5) {
+if ($nha.Count -eq 7) {
   $p = @{}; $l = @{}; foreach ($i in 1..5) { $p[$i] = DongThu $nha[$i] 'MPPHONG'; $l[$i] = (DongThu $nha[$i] 'MPLUUY') -join ' | ' }
   Kiem (@($p[1] | Where-Object { $_ -match ' a=37\.62 .*(ten=PH.NG B.M|X..NG MAY|L2 - PH.NG H.P|ten=PHONG NGU 1)$' }).Count -eq 4) "MPL2 ten phong kem zone, cong suat, font VNI ve roi: con du bon ten" ($p[1] -join ' | ')
   Kiem ($p[1].Count -eq 5 -and @($p[1] | Where-Object { $_ -match ' a=40\.00 hl=1 .*ten=H.nh lang \d+$' }).Count -eq 1) "MPL2 ong tren layer ONG VACH TUONG khong thanh tuong, ZONE 3 khong thanh ten" ($p[1] -join ' | ')
@@ -861,7 +861,10 @@ if ($nha.Count -eq 5) {
   Kiem ($p[3].Count -eq 5 -and @($p[3] | Where-Object { $_ -match ' a=(37\.62|40\.00) ' }).Count -eq 5 -and $l[3] -notmatch 'trong block') "MPL2 kien truc ve roi, khung ten 500 net: khong an net nao" "$($p[3] -join ' | ') $($l[3])"
   Kiem ($p[4].Count -eq 5 -and $l[4] -match 'v. thang.*42\d\d\d\d,3\d\d\d') "MPL2 ve thang ngoai moi vung: nhac kem toa do" "$($p[4].Count) $($l[4])"
   Kiem (@($p[5] | Where-Object { $_ -match ' a=18\.81 ' }).Count -eq 1 -and @($p[5] | Where-Object { $_ -match ' a=4\.95 ' }).Count -eq 1) "MPL2 vach truot mot net tren layer cua: phong 18,81 m2 va buong 4,95 m2 rieng (tru be day vach)" ($p[5] -join ' | ')
-} else { Kiem $false "MPL2" "MPNHA $($nha.Count) (mong 5)" }
+  $p7 = DongThu $nha[7] 'MPPHONG'
+  Kiem ($p7.Count -eq 2 -and @($p7 | Where-Object { $_ -match ' a=37\.62 .* ten=Bu.ng thang$' }).Count -eq 1) "MPL2 vung nguoi dung ve quanh thang, khong ghi ten: mang ten buong thang" ($p7 -join ' | ')
+  $tia = DongThu $nha[6] 'MPTIA6'; Kiem (($tia -join ' ') -match 'tam_cap=False ve=False vach=True') "MPL2 bac thang la san: tia di qua tam cap, doc ve thang; vach giua hai ve van chan" "$($tia -join ' ') $((DongThu $nha[6] 'MPCUA') -join ' | ')"
+} else { Kiem $false "MPL2" "MPNHA $($nha.Count) (mong 7)" }
 }
 # ===== ta: phep tinh 14 tang ap - bu khi: quet hai mat bang (tang 1, tang 2-10), quet lai sau khi sua tay, ve hai lan, bam bo khoang dem =====
 if (Can 'ta') {
