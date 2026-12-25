@@ -116,6 +116,6 @@ Tới khi người dùng nói khác, plugin làm như cột giữa.
    Tường không tô nằm giữa hai vế lưng tựa lưng mà máy gộp thành một vế: tia đi qua, không nhắc. Tường không tô dày đúng bằng bậc, dài tới 3 m, sát đầu vế: vùng máy tự nhận gộp hai phòng qua nó, có nhắc kèm toạ độ và kết luận là CẢNH BÁO. Cách tránh cho cả ba: tô hatch tường.
 9. **17:** gara khoảng 6.000 m² bấm Đề xuất mất chừng 18 giây, trong lúc đó chưa bấm Esc được.
 10. **18:** các câu nhắc còn lại của lần quét chỉ hiện ở cửa sổ và dòng lệnh, chưa chép hết vào thuyết minh; câu nào làm đổi kết luận thì đã chép.
-11. **18:** bảng trên bản vẽ không có dòng "Phải soát" như bảng của 17: lần quét còn chỗ chưa tính thì trang và thuyết minh ghi CẢNH BÁO, còn bảng trên bản vẽ chỉ có các phòng ĐẠT. Làm theo `VeDr.cs`.
+11. **18:** ĐÃ SỬA 26/12 (`e0f210f`): bảng trên bản vẽ có dòng "Phải soát" như bảng của 17.
 12. **14:** dòng "Buồng máy chưa xét" chỉ nằm trong thuyết minh; trên trang, chỗ đó nằm ở phần Lưu ý, kết luận từng hệ không đổi (hệ đã tính vẫn đúng).
 13. **Dựng gói:** `07_CAD/build.bat` dòng 60, 117 ghi `nguon_vat_tu.txt` bằng bảng mã của máy, đường dẫn có chữ Việt thì hỏng dấu. Cách sửa dự kiến: `chcp 65001` trước hai dòng `echo`, thử lại cả build trên hai máy.
