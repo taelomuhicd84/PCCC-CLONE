@@ -124,18 +124,25 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 
 - `PCCC_KYHIEU`: bảng ký hiệu chỉ gồm thiết bị, ống, dây có trên tờ. Chọn mặt bằng (Enter = cả bản vẽ), bấm góc trên trái, cao chữ.
 - `PCCC_QUYDINH`: bảng quy định lắp đặt đầu báo theo TCVN 7568-14:2025.
-- `PCCC_KHOILUONG`: bóc khối lượng đủ hệ (thiết bị, dây, ống, phụ kiện, van, quạt, ống gió) rồi mở bảng 5 thẻ. Bản vẽ không vẽ bằng plugin vẫn đọc được: block, layer chưa có mã thì máy đoán và ghi rõ, bạn nhận hoặc gán lại một lần, các bản vẽ sau tự nhớ. Số nào cũng gõ đè được; đọc hết thẻ cảnh báo trước khi dùng số. Xuất Excel 4 trang bằng nút trong bảng hoặc `PCCC_KL_EXCEL`.
+- `PCCC_KHOILUONG`: bóc khối lượng đủ hệ (thiết bị, dây, ống, phụ kiện, van, quạt, ống gió) rồi mở bảng 5 thẻ. Bản vẽ không vẽ bằng plugin vẫn đọc được: block, layer chưa có mã thì máy đoán và ghi rõ, bạn nhận hoặc gán lại một lần, các bản vẽ sau tự nhớ. Số nào cũng gõ đè được; đọc hết ô Cảnh báo dưới bảng trước khi dùng số. Xuất Excel 4 trang bằng nút trong bảng hoặc `PCCC_KL_EXCEL`; trang CANH_BAO ghi lại các câu đó.
   - Bóc ở đâu: `Tatca` cả bản vẽ; `Chon` bấm hai góc của vùng (nhiều vùng cũng được, Enter là xong, Enter ngay từ đầu là lấy vùng lần trước), bóc lại thì thấy cả đối tượng vẽ thêm trong vùng; `Khu` theo đường bao từng tầng; `Doituong` chọn từng đối tượng, vẽ thêm thì phải chọn lại. Ống, dây thuộc vùng chứa điểm giữa của nó. Dòng "Bóc lúc" trên bảng và trong Excel ghi rõ khi chỉ bóc một phần bản vẽ.
-  - Đổi vùng bóc thì số gõ đè ở cột Dùng bị bỏ, thẻ Cảnh báo kê lại tên hàng, số, đơn vị; dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.
-  - Số gõ đè, hao hụt sửa riêng, ghi chú, dòng thêm tay, vùng và khu được cất ngay trong bản vẽ: lưu DWG, mở lại rồi bóc là còn nguyên. Không lưu bản vẽ thì mất. Các ô bật tắt ở thẻ Quy ước (tách, gộp, kể layer tắt) chưa được cất theo bản vẽ.
+  - Đổi vùng bóc thì số gõ đè ở cột Dùng bị bỏ, ô Cảnh báo kê lại tên hàng, số, đơn vị; dòng thêm tay, ghi chú, hao hụt sửa riêng vẫn giữ.
+  - Lưu ngay trong bản vẽ: số gõ đè, hao hụt sửa riêng, ghi chú, dòng thêm tay, khu, các ô bật tắt, gộp tách dòng và cao tuyến cả công trình ở thẻ Quy ước, vùng bóc. Lưu DWG, mở lại rồi bóc là còn nguyên; không lưu bản vẽ thì mất. Chưa gõ, chưa chia khu, chưa đổi ô nào thì vùng bóc cũng không được lưu, lần mở sau phải chọn lại.
+  - Dùng chung cho mọi bản vẽ trên máy: mã đã gán cho block, layer, block và layer mẫu của bạn, các số ở bảng Số quy ước, bật tắt từng quy tắc suy ra.
+  - Thêm dòng: dòng bạn thêm luôn đứng riêng và được cộng vào số máy đo, kể cả khi trùng mã (ống trục đứng, phần không vẽ trên mặt bằng). Trùng mã thì có câu nhắc; bản vẽ đã vẽ phần đó rồi thì xoá dòng thêm tay. Nút Xoá dòng chỉ xoá dòng thêm tay; muốn bỏ một dòng máy đo thì gõ 0 ở cột Dùng.
   - Gán block, đổi layer mẫu xong thì mọi bản vẽ đã bóc tự bóc lại khi bạn mở thẻ Khối lượng, xuất Excel, chèn bảng hay gửi web. `PCCC_KL_EXCEL`, `PCCC_KL_BANG` luôn bóc lại trước khi xuất.
-  - Xuất Excel đè lên file cũ cùng tên. File cũ bạn đã sửa và lưu trong Excel thì được cất thành `<tên>_KHOI_LUONG_cu_<ngày>_<giờ>.xlsx`, không bao giờ bị ghi đè.
+  - Mỗi bản vẽ một file Excel và một bảng: bóc vùng khác rồi xuất thì ghi đè đúng file đó, chèn thì thay đúng bảng đó. Cần giữ cả hai vùng thì đổi tên file trước khi xuất lần sau, hoặc bóc theo `Khu` để có đủ cột. File bạn đã sửa và lưu trong Excel thì được cất thành `<tên>_KHOI_LUONG_cu_<ngày>_<giờ>.xlsx`, không bao giờ bị ghi đè.
   - Sửa số tủ, mét dây ở cột Dùng thì cuộn vòi, lăng, ống luồn suy ra đổi theo ngay. Xoá trống ô Dùng hoặc ô Hao hụt là về số máy.
   - Hao hụt chỉ nhân vào cột Đặt hàng, có hai bộ, đổi bằng một nút ở thẻ Quy ước: "Theo bảng của bạn" (ống 20 %, dây 10 %, cáp 5 %) và "Theo định mức TT 38/2026" (ống 0,5 %, dây 1 %, ống luồn nhựa 2 %). Sửa tay một số thì thẻ hiện "Số bạn sửa".
   - Gửi web: gửi đúng số ở cột Dùng, theo khu có cả phần cộng thêm; dòng tự gõ tên không có mã thì không gửi và được nêu tên. Số gõ đè của dòng có nhiều khu nằm ở cột "CÔNG TRÌNH" vì máy không biết số đó của khu nào.
   - Lấy block của bạn thay mẫu (`PCCC_KL_BLOCK`, Thay): điểm chèn nằm ngoài hình (hay gặp ở block `A$C...`) thì lệnh hỏi "Đặt gốc về giữa hình", Enter = Có. Plugin làm trên bản chép tên `<tên>_GIUA`, block gốc trên bản vẽ giữ nguyên và vẫn được đếm.
 - Mặt bằng nhiều tầng đặt cạnh nhau: chọn Khu khi bóc để tách cột theo tầng và để đoạn dây về tủ không đo ngang qua hai mặt bằng.
+- Một mặt bằng chép ra nhiều chỗ (bản báo cháy và bản đèn, phương án cũ và mới, bản dán lại ở tỉ lệ khác): máy vẫn đếm đủ các chỗ, chỉ nhắc "Có thể đang đếm lặp" kèm toạ độ. Bấm Chọn vùng, bóc riêng một chỗ.
+- Tờ sơ đồ nguyên lý, không gian, chi tiết, mặt cắt, ghi chú: không đếm, ô Cảnh báo kê tên tờ, số ký hiệu, số mét. Máy chưa chắc thì vẫn đếm và nói rõ. Muốn đếm cả các tờ đó thì tắt ô "Bỏ bảng ký hiệu, tờ sơ đồ, chi tiết, nét vẽ lặp" ở thẻ Quy ước rồi bóc lại (bảng ký hiệu, nét lặp cũng được đếm theo); chỉ cần một tờ thì bấm Chọn vùng, bóc riêng tờ đó.
 - Ống, dây nằm trong block (sơ đồ, hình dán) mặc định không cộng, có câu báo số mét; là tuyến thật thì gán layer ở thẻ Layer. Nét kín trên layer ống, dây được cộng (mạch vòng), cũng có câu báo.
+- Ống vẽ lẫn trên layer cột, layer 0: máy nhận là ống khi có nhiều nét đi qua tâm các đầu phun, rồi lấy tiếp các nét nối vào. Câu báo ghi số mét đã nhận và số mét cùng layer chưa đếm. Không phải ống thì chọn layer đó ở thẻ Layer, bấm Không đếm.
+- Câu "đầu phun không nằm trên ống nào": ống ở đó có thể nằm trên layer khác, trong xref hoặc chưa vẽ. Có vẽ thì gán layer ở thẻ Layer rồi bóc lại.
+- Ống gió vẽ hai nét: máy ghép hai mép và đọc cỡ ở chữ cạnh ống. Chưa có chữ cỡ hoặc chữ không khớp bề rộng thì chưa đếm, chỉ báo số mét và bề rộng; ghi chữ cỡ cạnh ống, hoặc gán layer đó là ống gió ở thẻ Layer, rồi bóc lại. Ống gió thải, gió tươi, điều hoà không cộng, có câu báo số mét.
 - `PCCC_BOC`: bóc nhanh để gửi web (chọn vùng, Enter = cả bản vẽ; tách theo tầng, khu nếu muốn), gửi web báo giá. Rồi `PCCC_BANG`: chèn bảng thống kê (bấm điểm, cao chữ). Block động có Visibility tách dòng theo chủng loại.
 - `PCCC_THUYETMINH`: chèn thuyết minh văn mẫu theo các hệ có trên bản vẽ.
 
@@ -202,8 +209,8 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_KYHIEU` | Bảng ký hiệu thiết bị có trên tờ | Chọn mặt bằng, bấm góc trên trái, cao chữ |
 | `PCCC_QUYDINH` | Bảng quy định lắp đặt đầu báo | Bấm góc trên trái, cao chữ |
 | `PCCC_KHOILUONG` | Bóc khối lượng đủ hệ, mở bảng sửa được | Cả bản vẽ, vùng hai góc, theo khu hoặc từng đối tượng |
-| `PCCC_KL_EXCEL` | Xuất bảng khối lượng ra Excel 4 trang | Ghi cạnh bản vẽ; chưa bóc thì tự bóc cả bản vẽ |
-| `PCCC_KL_BANG` | Chèn bảng khối lượng vào bản vẽ | Bấm góc trên trái, cao chữ; chạy lại thì thay bảng cũ |
+| `PCCC_KL_EXCEL` | Xuất bảng khối lượng ra Excel 4 trang | Luôn bóc lại rồi ghi đè file cạnh bản vẽ; chưa bóc lần nào thì lấy vùng đã lưu trong bản vẽ, không có thì cả bản vẽ |
+| `PCCC_KL_BANG` | Chèn bảng khối lượng vào bản vẽ | Bấm góc trên trái, cao chữ; luôn bóc lại, thay bảng cũ |
 | `PCCC_BOC` | Bóc nhanh, gửi web báo giá | Chọn vùng (Enter = cả bản vẽ) |
 | `PCCC_BANG` | Chèn bảng thống kê (theo lần `PCCC_BOC` gần nhất) | Bấm điểm chèn, cao chữ |
 | `PCCC_THUYETMINH` | Thuyết minh văn mẫu theo hệ | Bấm góc trên trái, cao chữ |
@@ -215,7 +222,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_LIB` | Nạp, cập nhật block từ `PCCC_Blocks.dwg` | Gõ lệnh; Taomoi = tạo lại thư viện mặc định |
 | `PCCC_THEMBLOCK` | Thêm block của bạn (kể cả block động) vào thư viện | Chọn block, nhập mã, tên, hệ, đơn vị |
 | `PCCC_GAN` | Gán block có sẵn trong bản vẽ vào mã vật tư | Chọn block, nhập mã (Rieng / Chung cho từng trạng thái Visibility) |
-| `PCCC_KL_BLOCK` | Block mẫu: thay bằng block của bạn, gán mã | Gan, Nhanhet, Thay, Doiten, Trave, Thaybanve; hỏi mã rồi chọn block |
+| `PCCC_KL_BLOCK` | Block mẫu: thay bằng block của bạn, gán mã | Gan, Nhanhet, Thay, Doiten, Trave, Thaybanve; Gan: chọn block rồi nhập mã, Thay: nhập mã rồi chọn block |
 | `PCCC_KL_LAYER` | Layer mẫu: đổi tên, tạo, gán layer của bạn | Gan, Nhanhet, Doiten, Tao, Boten (cả bộ tên `$.`), Trave |
 | `PCCC_SPEC` | Chạy file spec JSON (như Claude gọi `cad_chay`) | Nhập đường dẫn .json; kết quả `<tên>.kq.json` |
 | `PCCC_BANQUYEN` | Bản quyền | Email, Đăng ký hoặc dán key, Kích hoạt |

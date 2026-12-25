@@ -228,12 +228,13 @@ namespace TKPCCC.KhoiLuong
     }
 
     // ===== Hợp đồng giữa các file (chữ ký phải giữ đúng) =====
-    // KlDuLieu.cs   BoDuLieu.Doc(fVatTu, fKhoiLuong, fRieng), LuuRieng(), Tim(ma), Tri(maQuyUoc), TenMuc(ma), ThuocNhom(ma, "nhom:…" | mã): đã viết, đọc thẳng file đó.
+    // KlDuLieu.cs   BoDuLieu.Doc(fVatTu, fKhoiLuong, fRieng), LuuRieng(), Tim(ma), Tri(maQuyUoc), TenMuc(ma), ThuocNhom(ma, "nhom:…" | mã), ThemBlockGio(g) /* chưa ghi file, người gọi gọi LuuRieng() */.
     //                 Hao hụt hai bộ: BO_BANG, BO_DINH_MUC, BO_SUA; string BoHaoHut { get; } = bộ đang dùng; void DatBoHaoHut(bo) chỉ đổi Tri, người gọi gọi LuuRieng(); static string TenBoHaoHut(bo).
     //                 LopMau lúc Doc là bản gốc trong khoi_luong.json; LopKl.cs chồng bảng lop_day của CaiDat lên.
     // KlNhanDang.cs public class NhanDangKl { NhanDangKl(BoDuLieu d); GoiY Lop(string lop, int mau, string kieuNet); GoiY Block(string ten, string trangThai, IList<string> chu, int soDoiTuong);
     //                 GoiY TenThietBi(string chu); int Dn(string chu); bool CoGio(string chu, out int rong, out int cao, out string ei);
     //                 string HeGio(string chu, out string loai); }  CoGio đúng cả với nhãn miệng gió, van: lấy cỡ cho ống thì lọc loai == "ong"
+    //                 string LoaiTheoChu(string tho, DiemKl k, List<ChuKl> chu) /* bơm, quạt chưa rõ loại: mã theo chữ cạnh ký hiệu */
     // KlTinh.cs     public static class KlTinh { List<Dong> Gop(List<Mon> mon, List<ThemKl> them, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao, List<Dong> cu = null); void GiuSuaTay(List<Dong> moi, List<Dong> cu); }
     //                 cu = các dòng của lần tính trước: số gõ tay được ghép TRƯỚC khi suy ra nên vòi, lăng, ống luồn… theo số mới; Gop đã tự gọi GiuSuaTay, gọi thêm lần nữa không đổi gì.
     // KlDay.cs      public static class KlDay { List<ThemKl> Them(List<NetKl> net, List<DiemKl> tb, List<KhuKl> khu, BoDuLieu d, TuyChonKl tc, List<string> canhBao);
@@ -241,10 +242,17 @@ namespace TKPCCC.KhoiLuong
     //                 ThemOng: đoạn đứng xuống tủ họng, đoạn rơi xuống đầu phun; tự lọc ống thép và thiết bị nên đưa cùng hai danh sách với Them. Nối hai kết quả rồi mới gọi Gop.
     // KlOngGio.cs   public static class KlOngGio { double ChuVi(int w, int h); double M2(KhoiGio k); List<Mon> RaMon(IEnumerable<KhoiGio> ds, BoDuLieu d, List<string> canhBao); }
     // KlPhuKien.cs  public static class KlPhuKien { List<Mon> Dem(TKPCCC.TinhToan.MangOng m, List<string> canhBao); }
-    // KlLoaiTru.cs  public static class KlLoaiTru { HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net);
-    //                 HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); void NetLap(…); HashSet<string> DauTrenOng(…);
-    //                 HashSet<string> HangMau(kh, coVat) /* dãy ký hiệu mẫu không tiêu đề */; List<LapKl> BanChep(kh, chu, daBo); string OngDuoi(DiemKl k, List<NetKl> ong); }
-    // KlTo.cs       public static class KlTo { List<ToKl> Tim(List<double[]> khung, List<ChuKl> chu); Dictionary<string, ToKl> Loc(List<double[]> khung, List<ChuKl> chu, List<DiemKl> mon) /* Handle → tờ, hình không đếm */; }
+    // KlLoaiTru.cs  public static class KlLoaiTru, trả Handle các thứ cần bỏ: HashSet<string> BangKyHieu(List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> NetMauLayer(List<NetKl> net);
+    //                 HashSet<string> KhungBang(List<NetKl> net, List<DiemKl> kyHieu, List<ChuKl> chu, NhanDangKl nd); HashSet<string> HangMau(List<DiemKl> kh, Func<double[], HashSet<string>, bool> coVat) /* dãy ký hiệu mẫu không tiêu đề */;
+    //                 void NetLap(List<NetKl> ong, HashSet<string> trung, HashSet<string> roi) /* điền vào hai tập: trùng khít; mảnh chép rời */; List<LapKl> BanChep(List<DiemKl> kh, List<ChuKl> chu, HashSet<string> daBo) /* chỉ để nhắc */;
+    //                 nhận theo chỗ nằm: HashSet<string> TrenOng(List<DiemKl> kh, List<NetKl> ong); HashSet<string> DauTrenOng(List<DiemKl> kh, List<NetKl> ong, List<ChuKl> chu) /* ký hiệu tròn là đầu phun */; string OngDuoi(DiemKl k, List<NetKl> ong) /* mã ống dưới van */;
+    //                 Dictionary<string, int> OngChinh(List<NetKl> net, List<NetKl> ong) /* layer → số đầu ống nhánh đấu vào */; List<DiemKl> NgoaiOng(List<DiemKl> dau, List<NetKl> ong); Dictionary<NetKl, HashSet<DiemKl>> DauTrenNet(IEnumerable<NetKl> net, List<DiemKl> dau);
+    //                 Dictionary<string, List<NetKl>> OngTheoDau(Dictionary<string, List<NetKl>> nhom, List<DiemKl> dau) /* nhóm "layer|màu|kiểu nét" → các nét là ống */
+    // KlTo.cs       public static class KlTo { List<ToKl> Tim(List<double[]> khung, List<ChuKl> chu); Dictionary<string, ToKl> Loc(List<double[]> khung, List<ChuKl> chu, List<DiemKl> mon, List<ToKl> nghi = null) /* Handle → tờ, hình không đếm; nghi: tờ còn nghi, vẫn đếm */;
+    //                 bool LaMatBang(string chu); string Tang(string ten) /* tầng, nhà ghi trong tên mặt bằng, "" = không ghi */; }
+    // KlOngGioNet.cs public static class KlOngGioNet { KqOngNet Ghep(List<NetKl> net, List<ChuCoGio> chu, double chuCach, List<double[]> ngat, List<double[]> boChu, List<double[]> daCo, ICollection<string> lopTin = null) /* lopTin: layer người dùng đã gán ống gió */;
+    //                 HoSoGio HoSo(IEnumerable<string> chu, IEnumerable<string> lop, IEnumerable<ChuCoGio> co); string He(string lop, ChuCoGio c, HoSoGio h); bool LaPccc(string he); double ChongDau(double[] a, double[] b) /* mét hai ống cùng tim chồng nhau */;
+    //                 bool Khop(int mm, double w); ChuCoGio TimChu(List<ChuCoGio> chu, double[] tim, double w, double cach); }
     // KlXlsx.cs     public static class KlXlsx { byte[] Tao(PhienKl p, BoDuLieu d); string TenHang(Dong x, BoDuLieu d); /* tên in: quy cách, (CHỐNG CHÁY) / (KHÔNG chống cháy) */ }
     // QuetKl.cs     partial class Lenh: static PhienKl KL_Quet(Document doc, IEnumerable<ObjectId> ids, List<Khu> khu, TuyChonKl tc);
     // LenhKl.cs     partial class Lenh, public static cho cửa sổ (ngữ cảnh ứng dụng, tự khoá bản vẽ, trả "" hoặc câu lỗi):
