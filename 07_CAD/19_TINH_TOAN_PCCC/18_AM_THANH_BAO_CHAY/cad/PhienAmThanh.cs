@@ -28,6 +28,7 @@ namespace TKPCCC.TinhToan.AmThanh
         public double X, Y;                     // m, gốc cục bộ của mặt bằng, chỗ đem tính (đã kéo khỏi mặt tường vào trong phòng)
         public int Phong = -1;                  // chỉ số trong MatBangAm.Phong; -1 = ngoài mọi phòng
         public string Cao = "", CongSuat = "";  // gõ riêng cho cái này; "" = theo loại
+        public string CsDx = "";                // công suất do đề xuất đặt; CongSuat khác nó = người dùng gõ
         public string Nhan = "";                // C1, L1...: phiên đánh số
         public int Mb; public HeAm He;          // phiên điền
         public bool DeXuat;                     // plugin đề xuất, chưa có trên bản vẽ
@@ -57,7 +58,7 @@ namespace TKPCCC.TinhToan.AmThanh
         public Func<List<NguonAm>, Func<int, double, double, double>> Vach;
     }
 
-    public class LoaiPhongAm { public string Ma, Ten, Goc; public double On; public bool Ngu; public Regex Re; }
+    public class LoaiPhongAm { public string Ma, Ten, Goc; public double On; public bool Ngu; public Regex Re, Tru; }      // Tru: tên khớp thì không thuộc loại này dù khớp Re
 
     public class MauAm { public string Ma, Hang, Loai, DonVi, Gan, Nguon, GhiChu; public HeAm He; public double Db, R; public double[] Nac; public string Ten { get { return Hang + " " + Ma; } } }
 
@@ -118,9 +119,9 @@ namespace TKPCCC.TinhToan.AmThanh
             List<LoaiPhongAm> lp = new List<LoaiPhongAm>(); List<MauAm> tv = new List<MauAm>();
             foreach (object x in DocJson.Mang(DocJson.Lay(o, "loai_phong")))
             {
-                Dictionary<string, object> d = DocJson.Obj(x); string tk = DocJson.Chu(DocJson.Lay(d, "tu_khoa"));
+                Dictionary<string, object> d = DocJson.Obj(x); string tk = DocJson.Chu(DocJson.Lay(d, "tu_khoa")), tru = DocJson.Chu(DocJson.Lay(d, "tru"));
                 lp.Add(new LoaiPhongAm { Ma = DocJson.Chu(DocJson.Lay(d, "ma")), Ten = DocJson.Chu(DocJson.Lay(d, "ten")), Goc = DocJson.Chu(DocJson.Lay(d, "goc")), On = DocJson.So(DocJson.Lay(d, "on")),
-                    Ngu = object.Equals(DocJson.Lay(d, "ngu"), true), Re = tk.Length == 0 ? null : new Regex(@"\b(" + tk + @")\b") });
+                    Ngu = object.Equals(DocJson.Lay(d, "ngu"), true), Re = tk.Length == 0 ? null : new Regex(@"\b(" + tk + @")\b"), Tru = string.IsNullOrEmpty(tru) ? null : new Regex(@"\b(" + tru + @")\b") });
             }
             foreach (object x in DocJson.Mang(DocJson.Lay(o, "thu_vien")))
             {
@@ -140,11 +141,17 @@ namespace TKPCCC.TinhToan.AmThanh
         /// Loại phòng theo tên: dòng đầu trong bảng khớp từ khoá; không khớp ⇒ KHAC.
         public static LoaiPhongAm LoaiTheoTen(string ten)
         {
-            // "trực", "lưu trú", "ngũ" đổi chữ trước khi bỏ dấu để không lẫn với trục, lưu trữ, ngủ
-            string t = ChuVn.BoDau((ten ?? "").Normalize(System.Text.NormalizationForm.FormC).ToUpperInvariant().Replace("TRỰC", "TRUC BAN").Replace("LƯU TRÚ", "PHONG NGU").Replace("PHÒNG TRỌ", "PHONG NGU").Replace("NGŨ", "NAM"));
+            // "trực", "lưu trú", "trọ", "ngũ", "ngữ", "ngừ" đổi chữ trước khi bỏ dấu để không lẫn với trục, lưu trữ, trợ, ngủ
+            string t = (ten ?? "").Normalize(System.Text.NormalizationForm.FormC).ToUpperInvariant().Replace("TRỰC", "TRUC BAN").Replace("LƯU TRÚ", "PHONG NGU").Replace("NGŨ", "NAM");
+            t = ChuVn.BoDau(Regex.Replace(Regex.Replace(t, @"\bTRỌ\b", "PHONG NGU"), @"\bNG[ƯỪỨỬỮỰ]\b", "NGUW"));
             List<LoaiPhongAm> ds = DsLoaiPhong();
-            return ds.Find(l => l.Re != null && l.Re.IsMatch(t)) ?? ds.Find(l => l.Re == null);
+            return ds.Find(l => l.Re != null && l.Re.IsMatch(t) && !(l.Tru != null && l.Tru.IsMatch(t))) ?? ds.Find(l => l.Re == null);
         }
+        static readonly Regex GIENG = new Regex(@"^(GIENG )?THANG MAY\b|^GIENG\b|^HOP (KY THUAT|KT)\b|^HOP GEN\b|^TRUC KY THUAT\b");
+        /// Tên là chữ thật trên bản vẽ. Vùng không có chữ thì nền chung (QuetPhongTinh.cs) lấy chính lý do bỏ làm tên.
+        static bool CoTen(string ten, string lyDo) { return ten.Trim().Length > 0 && !string.Equals(ten.Trim(), lyDo, StringComparison.OrdinalIgnoreCase); }
+        /// Lý do bỏ của một vùng: tên thật là giếng thang, hộp kỹ thuật thì không có người phải nghe. Lý do có buồng thang thì giữ: buồng thang có người đi.
+        public static string LyDoBoCua(string ten, string lyDo) { return !lyDo.Contains("buồng thang") && CoTen(ten, lyDo) && GIENG.IsMatch(ChuVn.BoDau(ten).ToUpperInvariant()) ? "Giếng thang, hộp kỹ thuật: không có người" : lyDo; }
         public static LoaiPhongAm LoaiCua(PhongAm p) { return DsLoaiPhong().Find(l => l.Ma == p.Loai) ?? LoaiTheoTen(p.Ten); }
         public static bool LaNgu(PhongAm p) { return p.Ngu.Length > 0 ? p.Ngu == "Có" : LoaiCua(p).Ngu; }
 
@@ -200,13 +207,15 @@ namespace TKPCCC.TinhToan.AmThanh
             return so(t) != so(TaoLoai(t.Ma));
         }
         static bool CoSoRieng(NguonAm g) { return (g.Cao + g.CongSuat).Trim().Length > 0; }
+        static string KeSoRieng(NguonAm g) { return (g.Cao.Trim().Length > 0 ? ", cao lắp " + g.Cao.Trim() + " m" : "") + (g.CongSuat.Trim().Length > 0 && g.CongSuat != g.CsDx ? ", công suất " + g.CongSuat.Trim() + " W" : ""); }
         /// Số thiết bị đề xuất chưa có trên bản vẽ.
         static int ChuaVe(IEnumerable<MatBangAm> ds) { return ds.Sum(m => m.Nguon.Count(g => g.DeXuat && !DaVe.ContainsValue(g))); }
 
         // ----- quét -----
         /// Kết quả một lần quét (toạ độ m, gốc cục bộ của từng mặt bằng). Giữ số người dùng sửa tay của cùng bản vẽ: bảng thiết bị, tham số, ô riêng của thiết bị (theo Khoa, nhớ cả khi quét mặt bằng khác) và của phòng (theo tâm, diện tích).
         /// Bản vẽ khác lần trước ⇒ bỏ hết số cũ. Thiết bị đề xuất chưa vẽ thì bỏ; đã vẽ thì nhận lại theo handle, theo chỗ. Việc plugin tự làm: LuuY.
-        public static void DatQuet(string banVe, List<MatBangAm> quet)
+        /// con: block có Khoa đó còn trên bản vẽ không; null = coi như còn.
+        public static void DatQuet(string banVe, List<MatBangAm> quet, Func<string, bool> con = null)
         {
             LuuY.Clear(); CanGan.Clear();
             if (KhacBanVe(banVe))
@@ -257,10 +266,12 @@ namespace TKPCCC.TinhToan.AmThanh
             }
             if (maLa.Count > 0) LuuY.Add("Mã không phải thiết bị âm thanh, đã bỏ: " + string.Join(", ", maLa.ToArray()) + ".");
             if (ngoai > 0) LuuY.Add(ngoai + " thiết bị nằm ngoài mọi phòng nhận được: vẫn tính âm của chúng, nhưng không phòng nào đếm chúng.");
-            KePhong(ph.FindAll(p => !p.DuocKiem && p.LyDoBo.Length > 0), "Không kiểm (bộ nhận vùng xếp ngoài)");
-            KePhong(ph.FindAll(p => p.DuocKiem && LoaiCua(p).Ma == "KHAC" && p.OnNen.Length == 0), "Tên không cho biết loại phòng, KHÔNG coi là khu vực ngủ (có người ngủ thì đánh dấu Phòng ngủ ở thẻ Phòng, mức cần cao hơn), lấy ồn nền của phòng khác " + Tim(Ts, "AT_ON_KHAC").GiaTri + " dBA");
+            KePhong(ph.FindAll(p => !p.DuocKiem && p.Kiem.Length == 0), "Không kiểm (bộ nhận vùng xếp ngoài)");
             if (boDx > 0) LuuY.Add("Đã bỏ " + boDx + " thiết bị đề xuất chưa vẽ lên bản vẽ.");
             if (phongNho.Count > 0) LuuY.Add("Số gõ tay của " + phongNho.Count + " phòng không có trong vùng quét này vẫn được nhớ, quét lại tới phòng đó thì dùng: " + Ke(phongNho.Select(n => n.P.Nhan)) + ".");
+            List<KeyValuePair<string, NguonAm>> mat = tbNho.Where(t => con != null && !con(t.Key.Substring(t.Key.IndexOf('|') + 1))).ToList();
+            foreach (KeyValuePair<string, NguonAm> t in mat) tbNho.Remove(t.Key);
+            if (mat.Count > 0) LuuY.Add(mat.Count + " thiết bị có số riêng đã bị xoá khỏi bản vẽ, plugin bỏ luôn số đó: " + Ke(mat.Select(t => t.Value.Nhan + KeSoRieng(t.Value))) + ".");
             if (tbNho.Count > 0) LuuY.Add("Cao lắp, công suất riêng của " + tbNho.Count + " thiết bị không có trong vùng quét này vẫn được nhớ, quét lại tới thiết bị đó thì dùng.");
         }
         static double Xa(PhongNho n, MatBangAm m, PhongAm p) { return TinhAmThanh.KhoangCach(n.X - m.GocX - p.X, n.Y - m.GocY - p.Y, 0); }

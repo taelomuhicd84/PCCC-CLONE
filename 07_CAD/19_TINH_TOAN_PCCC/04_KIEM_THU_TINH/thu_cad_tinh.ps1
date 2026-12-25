@@ -977,6 +977,18 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $h.Count -eq 2 -and $dx.Count -eq 2 
   $f = $h[0].Substring($h[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Content -Raw -Encoding UTF8 $f) -match 'data:image/png;base64,') "AT HTML co anh ban do" $f
 } else { Kiem $false "AT" "AMTHANH $($q.Count), KQ $($k.Count), HTML $($h.Count), ATDX $($dx.Count), ATCUA $($cu.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 2, 2, 2, 2, 1, 5, 3)" }
+# ATU: nhu AT, them chuong va block nghi tren layer tat, dong bang; ve, ve, Undo, ve; go so rieng, xoa thiet bi, quet lai hai lan
+$d42 = Chay 'atu' @('OSMODE', '0', 'THU_TT_DUNG', 'ATU', 'PCCC_TT_AMTHANH', '-2000,-5000', '20000,8000', 'THU_TT_DUNG', 'KIEMATDX',
+  'PCCC_TT_AMTHANH_VE', '30000,6000', '', 'PCCC_TT_AMTHANH_VE', '30000,6000', '', '_.U', 'PCCC_TT_AMTHANH_VE', '30000,6000', '', 'THU_TT_DUNG', 'KIEMAT',
+  'THU_TT_DUNG', 'KIEMATGO', 'THU_TT_DUNG', 'KIEMATXOA', 'PCCC_TT_AMTHANH', '', 'PCCC_TT_AMTHANH', '')
+$q = Dong $d42 'AMTHANH'; $ve = DongThu $d42 'ATVE'; $lv = Dong $d42 'AMTHANH_VE'
+$o = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\atu.out.txt")) -replace "`0", ''
+if ($q.Count -eq 3 -and $ve.Count -eq 1 -and $lv.Count -eq 3) {
+  Kiem ($q[0] -match 'phong=2 thiet_bi=2$' -and $o -match '2 thi.t b. n.m tr.n layer .ang t.t ho.c ..ng b.ng \(CHUONG CU BANG, CHUONG CU TAT\)') "ATU chuong tren layer tat, dong bang: khong dem, co bao" $q[0]
+  Kiem ($o -match 'PCCC_GAN' -and $o -notmatch 'CHUONG CU \(\d+\)') "ATU block nghi tren layer tat, dong bang: khong nhac gan ma" (($o -split "`r?`n" | Where-Object { $_ -match 'PCCC_GAN' }) -join ' | ')
+  Kiem ($lv[2] -match 'de_xuat=2 xoa_de_xuat=2 ' -and $ve[0] -match 'loa=2 dau=2 ') "ATU ve, ve, Undo, ve: moi cho mot block" "$($lv[2]) / $($ve[0])"
+  Kiem ([regex]::Matches($o, 'thi.t b. c. s. ri.ng .. b. xo. kh.i b.n v.').Count -eq 1 -and $o -notmatch 'v.n ...c nh.') "ATU xoa thiet bi da go so rieng: nhac mot lan" (($o -split "`r?`n" | Where-Object { $_ -match ' ri.ng ' }) -join ' | ')
+} else { Kiem $false "ATU" "AMTHANH $($q.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 3, 1, 3)" }
 }
 # ===== at2: hai mat bang cung ten tang (bao chay o x = 0, loa o x = 40 m); nguoi dung chep, doi thiet bi de xuat roi ve lai =====
 if (Can 'at2') {

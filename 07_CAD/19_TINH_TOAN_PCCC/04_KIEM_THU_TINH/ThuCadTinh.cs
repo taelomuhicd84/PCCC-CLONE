@@ -199,6 +199,7 @@ namespace TKPCCC.ThuTinh
                         case "DR": CaDr(); break;
                         case "DR2": CaDr(); NhaBDr(); break;
                         case "AT": CaAt(); break;
+                        case "ATU": CaAt(); AnAt(); break;
                         case "AT2": CaAt(); HaiMatBangAt(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
@@ -752,6 +753,17 @@ namespace TKPCCC.ThuTinh
             hk.EvaluateHatch(true);
         }
 
+        /// Phương án cũ còn nằm trên layer không hiện: chuông ở kho, block nghi là chuông. Không được đếm, không nhắc gán mã.
+        void AnAt()
+        {
+            LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForWrite);
+            foreach (string l in new string[] { "CHUONG CU TAT", "CHUONG CU BANG" })
+            {
+                LayerTableRecord r = new LayerTableRecord { Name = l, IsOff = l == "CHUONG CU TAT", IsFrozen = l != "CHUONG CU TAT" }; lt.Add(r); tr.AddNewlyCreatedDBObject(r, true);
+                double x = l == "CHUONG CU TAT" ? 12000 : 16000; ChenKhoi("BC_CHUONG", x, 5900).Layer = l; ChenKhoi("CHUONG CU", x, 1000).Layer = l;
+            }
+        }
+
         /// Cùng tầng 1 hai mặt bằng: báo cháy (bản gốc, bỏ loa) và loa (bản chép sang phải 40 m, bỏ chuông).
         void HaiMatBangAt()
         {
@@ -776,7 +788,7 @@ namespace TKPCCC.ThuTinh
             }
         }
 
-        /// KIEMATDOI, KIEMATCHEP: dời, chép thiết bị đề xuất đã vẽ. KIEMAT: phiên + số thứ đã vẽ. KIEMATDX: nhận đề xuất cả hai hệ. KIEMATCUA: cửa đóng giảm 20 dB, mức chuông trong kho thẳng qua cửa và lệch cửa.
+        /// KIEMATDOI, KIEMATCHEP: dời, chép thiết bị đề xuất đã vẽ. KIEMATGO, KIEMATXOA: gõ cao riêng 2,4 m cho chuông đầu tiên, xoá chuông đó khỏi bản vẽ. KIEMAT: phiên + số thứ đã vẽ. KIEMATDX: nhận đề xuất cả hai hệ. KIEMATCUA: cửa đóng giảm 20 dB, mức chuông trong kho thẳng qua cửa và lệch cửa.
         /// KIEMATTEN: đổi tên block theo biến TKPCCC_AT_MA "tên cũ=mã;..." (bản vẽ thật); KIEMATON: gõ ồn nền karaoke; KIEMATPNG: ảnh bản đồ vào TKPCCC_MP_PNG.
         static void KiemAt(Document doc, string viec)
         {
@@ -797,6 +809,15 @@ namespace TKPCCC.ThuTinh
                 t.GiaTri = ""; t.Nguon = NguonSo.MacDinh;
             }
             else if (viec == "DOI") DoiAt(doc, false, new Vector3d(0, -700, 0));
+            else if (viec == "GO") PhienAmThanh.Mb[0].Nguon.Find(g => g.Ma == "BC_CHUONG").Cao = "2,4";
+            else if (viec == "XOA")
+                using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+                {
+                    ObjectId id; doc.Database.TryGetObjectId(new Handle(Convert.ToInt64(PhienAmThanh.Mb[0].Nguon.Find(g => g.Ma == "BC_CHUONG").Khoa, 16)), out id);
+                    BlockReference br = (BlockReference)tr.GetObject(id, OpenMode.ForWrite);
+                    foreach (ObjectId x in ((BlockTableRecord)tr.GetObject(br.BlockId, OpenMode.ForRead)).Cast<ObjectId>().ToList()) { BlockReference b = tr.GetObject(x, OpenMode.ForRead) as BlockReference; if (b != null && x != id && b.Name == br.Name && b.Position.DistanceTo(br.Position) < 1) { b.UpgradeOpen(); b.Erase(); } }     // cả bản copy đè
+                    br.Erase(); tr.Commit();
+                }
             else if (viec == "CHEP") DoiAt(doc, true, new Vector3d(-1500, -1000, 0));
             else if (viec == "ON") { ThamSo t = PhienAmThanh.Tim(PhienAmThanh.DamBaoThamSo(), "AT_ON_NHAC"); t.GiaTri = "60"; t.Nguon = NguonSo.Nhap; }
             else if (viec == "TEN")

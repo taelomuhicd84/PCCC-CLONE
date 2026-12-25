@@ -159,7 +159,7 @@ namespace TKPCCC.TinhToan.AmThanh
         {
             KqAmThanh kq = new KqAmThanh(); Nen c = DocNen(); DamBaoThamSo();
             kq.G1 = XetG1(kq.Loi, out kq.CauG1);
-            if (!Mb.Exists(m => m.Phong.Exists(p => p.DuocKiem))) c.Loi.Add("Chưa có phòng nào để kiểm: quét mặt bằng.");
+            if (!Mb.Exists(m => m.Phong.Exists(p => p.DuocKiem))) c.Loi.Add(CauKhongPhong());
             bool coLoa = CoHe(HeAm.Loa), coCoi = CoHe(HeAm.Coi) || !coLoa;                                 // chỉ quét bản vẽ loa: không kiểm hệ còi
             for (int mb = 0; mb < Mb.Count; mb++)
             {
@@ -180,9 +180,26 @@ namespace TKPCCC.TinhToan.AmThanh
             return kq;
         }
         /// Cùng tầng có mặt bằng báo cháy và mặt bằng loa vẽ riêng, quét chung một cửa sổ: mỗi mặt bằng chỉ kiểm hệ vẽ trên nó.
+        /// Chỉ bỏ kiểm khi hai mặt bằng bù nhau (mỗi bên đúng một hệ, xét thiết bị có thật trên bản vẽ) và bên kia còn phòng được kiểm; không thì khu quên vẽ loa ra ĐẠT.
         static bool CanKiem(MatBangAm m, HeAm he)
         {
-            return m.Ten.Length == 0 || m.Nguon.Count == 0 || m.Nguon.Exists(g => g.He == he) || !Mb.Exists(x => x != m && x.Ten == m.Ten && x.Nguon.Exists(g => g.He == he));
+            return m.Ten.Length == 0 || !ChiCo(m, he == HeAm.Coi ? HeAm.Loa : HeAm.Coi) || !Mb.Exists(x => x != m && x.Ten == m.Ten && ChiCo(x, he) && x.Phong.Exists(p => p.DuocKiem));
+        }
+        static bool CoThat(MatBangAm m, HeAm he) { return m.Nguon.Exists(g => g.He == he && !g.DeXuat); }
+        static bool ChiCo(MatBangAm m, HeAm he) { return CoThat(m, he) && !m.Nguon.Exists(g => g.He != he && !g.DeXuat); }
+        /// Tên kèm hệ đang vẽ: hai mặt bằng trùng tên tầng vẫn phân biệt được.
+        static string TenMb(MatBangAm m)
+        {
+            return (m.Ten.Length > 0 ? m.Ten : "Mặt bằng " + (Mb.IndexOf(m) + 1)) + " (mặt bằng " + (ChiCo(m, HeAm.Coi) ? "chỉ có còi, chuông" : ChiCo(m, HeAm.Loa) ? "chỉ có loa" : "có còi, chuông, loa") + ")";
+        }
+        /// Các mặt bằng không kiểm hệ he vì hệ đó vẽ ở mặt bằng khác cùng tên tầng.
+        static List<string> BoKiem(HeAm he) { return Mb.Where(m => m.Phong.Exists(p => p.DuocKiem) && !CanKiem(m, he)).Select(m => TenMb(m)).Distinct().ToList(); }
+
+        static string LyDoKhong(PhongAm p) { return p.Nhan + " (" + (p.Kiem != "Không" ? p.LyDoBo : p.LyDoBo.Length > 0 ? "người dùng đã tự soát" : "người dùng bỏ") + ")"; }
+        static string CauKhongPhong()
+        {
+            List<PhongAm> bo = Mb.SelectMany(m => m.Phong).ToList();
+            return bo.Count == 0 ? "Chưa có phòng nào để kiểm: quét mặt bằng." : "Không phòng nào được kiểm: " + Ke(bo.Select(p => LyDoKhong(p))) + ". Đánh dấu Kiểm ở thẻ Phòng cho phòng cần tính.";
         }
         public static bool CoHe(HeAm he) { return Mb.Exists(m => m.Nguon.Exists(g => g.He == he)); }
 
@@ -228,8 +245,9 @@ namespace TKPCCC.TinhToan.AmThanh
             if (hong.Count > 0) q.GhiChu = "Không đạt: " + Ke(hong.Select(k => k.Ten)) + ".";
         }
 
-        // Lý do bỏ của bộ nhận vùng là giếng, ngoài nhà: không có người phải nghe
-        static readonly System.Text.RegularExpressions.Regex KHONG_NGUOI = new System.Text.RegularExpressions.Regex("không có người|^hộp kỹ thuật|^giếng|^ngoài |ngoài nhà|dấu X|gạch chéo|cụm nhỏ", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        // Lý do bỏ của bộ nhận vùng là giếng, ngoài nhà: không có người phải nghe. Bỏ vì hình vẽ thì tuỳ: vùng có tên phòng là phòng thật, không tên là ô trống, hình chi tiết
+        static readonly System.Text.RegularExpressions.Regex KHONG_NGUOI = new System.Text.RegularExpressions.Regex("không có người|^hộp kỹ thuật|^giếng|ngoài nhà", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+            VI_HINH = new System.Text.RegularExpressions.Regex("dấu X|gạch chéo|ngoài đường trục|cụm nhỏ", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         static void LapSo(KqAmThanh kq, Nen c)
         {
@@ -241,8 +259,10 @@ namespace TKPCCC.TinhToan.AmThanh
             foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa })
             {
                 List<KqPhongAm> ds = kq.Phong.FindAll(k => k.He == he);
-                List<string> rieng = Mb.Where(m => ds.Count > 0 && !CanKiem(m, he)).Select(m => m.Ten).Distinct().ToList();
-                if (rieng.Count > 0) so.ThemKiem(TenHe(he) + ": vẽ ở mặt bằng khác cùng tên tầng", "mặt bằng nào cũng được kiểm", "chỉ kiểm ở mặt bằng có vẽ " + TenHe(he).ToLowerInvariant(), false, true, "").GhiChu = "Tầng có hai mặt bằng trở lên: " + Ke(rieng) + ". Quét riêng từng mặt bằng; hai mặt bằng là hai khu khác nhau thì khu không vẽ " + TenHe(he).ToLowerInvariant() + " CHƯA được kiểm.";
+                List<string> rieng = BoKiem(he); string tenHe = TenHe(he).ToLowerInvariant();
+                if (rieng.Count > 0) so.ThemKiem(TenHe(he) + ": vẽ ở mặt bằng khác cùng tên tầng", "mặt bằng nào cũng được kiểm", "chỉ kiểm ở mặt bằng có vẽ " + tenHe, false, true, "").GhiChu = "Không kiểm " + tenHe + " ở: " + Ke(rieng) + ". Hai mặt bằng cùng tên tầng là hai khu khác nhau thì khu này CHƯA được kiểm " + tenHe + ": quét riêng từng khu.";
+                List<MatBangAm> khong = Mb.FindAll(m => CoThat(m, he) && !m.Phong.Exists(p => p.DuocKiem) && (m.Phong.Count == 0 || m.Phong.Exists(p => p.Kiem.Length == 0)));   // người dùng tự bỏ mọi phòng thì không nhắc
+                if (khong.Count > 0) so.ThemKiem(TenHe(he) + ": mặt bằng không có phòng nào được kiểm", "có " + tenHe + " thì có phòng được kiểm", khong.Count + " mặt bằng", false, true, "").GhiChu = string.Join("; ", khong.Select(m => TenMb(m) + ": " + (m.Phong.Count == 0 ? "không nhận được phòng nào" : Ke(m.Phong.Select(p => LyDoKhong(p))))).ToArray()) + ". Đánh dấu Kiểm ở thẻ Phòng, hoặc vẽ vùng phòng rồi quét lại.";
                 if (ds.Count == 0) continue;
                 LuatAm l = TinhAmThanh.Luat(he, false), ln = TinhAmThanh.Luat(he, true); string t = TenHe(he) + ": "; Func<KqPhongAm, LuatAm> lu = k => k.Ngu ? ln : l;
                 List<KqPhongAm> do_ = ds.FindAll(k => !double.IsNaN(k.Min)), dbk = do_.FindAll(k => k.Muc == MucDat.CanhBao), xet = do_.FindAll(k => k.Muc != MucDat.CanhBao);
@@ -258,12 +278,16 @@ namespace TKPCCC.TinhToan.AmThanh
                 so.ThemKiem("Còi, chuông", "mức âm ở mọi vị trí", "không thấy trong vùng quét, chưa kiểm", true, false, TC).Muc = MucDat.ThongTin;
                 dau.Add("Vùng quét chỉ có loa: còi, chuông báo cháy CHƯA được kiểm.");
             }
-            List<PhongAm> sot = Mb.SelectMany(m => m.Phong).Where(p => p.Kiem.Length == 0 && p.LyDoBo.Length > 0 && !KHONG_NGUOI.IsMatch(p.LyDoBo)).ToList();
-            if (sot.Count > 0) so.ThemKiem("Phòng chưa kiểm", "nghe được ở tất cả các vị trí", sot.Count + " phòng bộ nhận vùng xếp ngoài", false, true, kq.Phong.Exists(k => k.He == HeAm.Coi) ? TC : QC).GhiChu = Ke(sot.Select(p => p.Nhan + " (" + p.LyDoBo + ")")) + ". Đánh dấu Kiểm ở thẻ Phòng để tính, hoặc tự soát.";
+            List<PhongAm> sot = Mb.SelectMany(m => m.Phong).Where(p => p.Kiem.Length == 0 && p.LyDoBo.Length > 0 && (VI_HINH.IsMatch(p.LyDoBo) ? CoTen(p.Ten, p.LyDoBo) : !KHONG_NGUOI.IsMatch(p.LyDoBo))).ToList();
+            if (sot.Count > 0) so.ThemKiem("Phòng chưa kiểm", "nghe được ở tất cả các vị trí", sot.Count + " phòng bộ nhận vùng xếp ngoài", false, true, kq.Phong.Exists(k => k.He == HeAm.Coi) ? TC : QC).GhiChu = Ke(sot.Select(p => LyDoKhong(p))) + ". Đánh dấu Kiểm ở thẻ Phòng để tính. Phòng nào đã tự soát thì đánh dấu rồi bỏ dấu ô Kiểm: hết nhắc.";
+            List<PhongAm> khac = Mb.SelectMany(m => m.Phong).Where(p => p.DuocKiem && (p.Loai + p.Ngu).Length == 0 && LoaiCua(p).Ma == "KHAC").ToList();
+            if (khac.Count > 0) dau.Add("Tên không cho biết loại phòng, đang KHÔNG coi là khu vực ngủ; chưa gõ ồn nền thì lấy " + Tim(Ts, "AT_ON_KHAC").GiaTri + " dBA: " + string.Join("; ", khac.Select(p => p.Nhan).ToArray()) + ". Phòng nào có người ngủ thì đổi Loại phòng ở thẻ Phòng, mức cần sẽ cao hơn.");
             if (Tim(Ts, "AT_TRAN").Nguon == NguonSo.MacDinh)
             {
                 List<string> tran = Mb.SelectMany(m => m.Phong.Where((p, i) => p.DuocKiem && p.CaoTran.Trim().Length == 0 && m.Nguon.Exists(g => g.Phong == i && g.Cao.Trim().Length == 0 && DamBaoLoai(g.Ma).GanTran && DamBaoLoai(g.Ma).Cao.Trim().Length == 0))).Select(p => p.Nhan).ToList();
                 if (tran.Count > 0) dau.Add("Thiết bị gắn trần đang tính ở cao trần mặc định " + V(c.Tran) + " m (quy ước), trần thật cao hơn thì âm yếu hơn số tính: " + Ke(tran) + ". Gõ cao trần thật ở thẻ Phòng, hoặc Cao trần chung ở thẻ Tham số.");
+                List<string> loaTuong = kq.Loa.Where(k => !double.IsNaN(k.CachTran) && (k.G.Phong < 0 || Mb[k.G.Mb].Phong[k.G.Phong].CaoTran.Trim().Length == 0)).Select(k => k.G.Nhan + (k.G.Phong < 0 ? "" : " (" + Mb[k.G.Mb].Phong[k.G.Phong].Nhan + ")")).ToList();
+                if (loaTuong.Count > 0) dau.Add("Loa gắn tường đang kiểm cách trần theo cao trần mặc định " + V(c.Tran) + " m (quy ước), trần thật thấp hơn thì có thể không đủ " + V(H("loa_cach_tran")) + " m: " + Ke(loaTuong) + ". Gõ cao trần thật ở thẻ Phòng, hoặc Cao trần chung ở thẻ Tham số.");
             }
             so.LuuYDau = string.Join("\n", dau.ToArray());
             if (kq.Loa.Count > 0)
@@ -308,7 +332,7 @@ namespace TKPCCC.TinhToan.AmThanh
             if (CoHe(HeAm.Loa)) so.GhiChu.Add("H.4 còn yêu cầu loa phát âm trong dải 200 Hz đến 5 000 Hz và có cảnh báo bằng ánh sáng ở nơi có người đeo thiết bị chống ồn: đối chiếu catalogue, công năng phòng.");
             if (Mb.Exists(m => m.Phong.Exists(p => p.DuocKiem && LoaiCua(p).Ma == "BENH"))) so.GhiChu.Add("Có buồng bệnh: TCVN 7568-14:2025 5.11.2.2 yêu cầu bố trí mức âm để báo cho nhân viên và giảm tối thiểu sự hoảng loạn của người bệnh; plugin không tự kết luận điều này.");
             List<PhongAm> bo = Mb.SelectMany(m => m.Phong).Where(p => !p.DuocKiem).ToList(), go = Mb.SelectMany(m => m.Phong).Where(p => p.DuocKiem && p.DaSua).ToList();
-            if (bo.Count > 0) so.GhiChu.Add("Phòng không kiểm: " + string.Join("; ", bo.Select(p => p.Nhan + " (" + (p.Kiem == "Không" ? "người dùng bỏ" : p.LyDoBo) + ")").ToArray()) + ".");
+            if (bo.Count > 0) so.GhiChu.Add("Phòng không kiểm: " + string.Join("; ", bo.Select(p => LyDoKhong(p)).ToArray()) + ".");
             if (go.Count > 0) so.GhiChu.Add("Phòng có số người dùng sửa: " + string.Join("; ", go.Select(p => p.Nhan).ToArray()) + ".");
         }
 

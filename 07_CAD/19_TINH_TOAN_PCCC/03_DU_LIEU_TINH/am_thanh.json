@@ -161,7 +161,7 @@
    "ten": "Buồng bệnh, nội trú",
    "on": 50,
    "ngu": true,
-   "tu_khoa": "PHONG BENH|BUONG BENH|GIUONG BENH|NOI TRU|LUU BENH|HOI SUC|DUONG LAO",
+   "tu_khoa": "PHONG BENH|BUONG BENH|P\\.? ?BENH(?! (LY|AN|VIEN))|GIUONG BENH|NOI TRU|LUU BENH|HOI SUC|DUONG LAO",
    "goc": "Institutional"
   },
   {
@@ -169,7 +169,8 @@
    "ten": "Phòng ngủ, căn hộ, phòng lưu trú",
    "on": 35,
    "ngu": true,
-   "tu_khoa": "NGU|PN ?\\d*|\\d+ ?PN|P\\.? ?NGU|PHONG O(?![ -]?(TO|XY)\\b)|\\d+ ?GIUONG|GIUONG (DON|DOI|TANG)|BED ?ROOM|MASTER|SUITE|TAN HON|CAN HO|KHACH SAN|NHA TRO|PHONG NGHI|KY TUC XA|HOMESTAY",
+   "tu_khoa": "NGU|PN ?\\d*|\\d+ ?PN|P\\.? ?NGU|PHONG O(?![ -]?(TO|XY)\\b)|(\\d+|MOT|HAI|BA|BON|NAM|SAU|BAY|TAM|CHIN|MUOI) ?GIUONG|GIUONG (DON|DOI|TANG)|BED ?ROOM|MASTER|SUITE|TAN HON|CAN HO|KHACH SAN|NHA TRO|PHONG NGHI|P\\.? ?NGHI|NHA NGHI|NGHI TRUA|KY TUC XA|KTX|TWIN|HOMESTAY",
+   "tru": "LAP RAP|SHOWROOM|SAN XUAT|TRUNG BAY|CONTROL|O[ -]?ZON|NGOAI NGU|^(PHONG |P\\.? ?|NHA |KHU |TONG )?KHO",
    "goc": "Residential"
   },
   {

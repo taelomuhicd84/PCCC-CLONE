@@ -35,15 +35,16 @@ namespace TKPCCC
         }
 
         /// Chèn thiết bị đề xuất đang có trong phiên vào daVe (handle ⇒ thiết bị); trả {số chèn, số bản cũ đã xoá, số block có dấu đề xuất không phải của phiên: người dùng chép thêm, giữ nguyên}. Block đã được quét lại thành thiết bị thật thì giữ.
+        /// Block có dấu cùng hệ nằm đúng chỗ sắp chèn là bản vẽ lần trước sống lại sau Undo: thay.
         static int[] TT_AtVeDeXuat(Database db, Transaction tr, FileDanhMuc dm, Dictionary<string, NguonAm> daVe)
         {
             double m = HeSoMet(db); int giu = 0; HashSet<string> that = new HashSet<string>(PhienAmThanh.Mb.SelectMany(x => x.Nguon).Where(g => !g.DeXuat).Select(g => g.Khoa));
             List<ObjectId> cu = new List<ObjectId>();
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
             {
-                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-                if (br == null || that.Contains(br.Handle.ToString()) || !TT_DocXData(br).ContainsKey(TT_AT_DAU_DX)) continue;
-                if (PhienAmThanh.DaVe.ContainsKey(br.Handle.ToString())) cu.Add(id);
+                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; string dau;    // dau: số hiệu lúc vẽ, chữ đầu là hệ (C, L)
+                if (br == null || that.Contains(br.Handle.ToString()) || !TT_DocXData(br).TryGetValue(TT_AT_DAU_DX, out dau)) continue;
+                if (PhienAmThanh.DaVe.ContainsKey(br.Handle.ToString()) || PhienAmThanh.Mb.Exists(b => b.Nguon.Exists(g => g.DeXuat && dau.StartsWith(g.Nhan.Substring(0, 1), StringComparison.Ordinal) && Math.Abs(br.Position.X * m - b.GocX - g.X) <= 0.01 && Math.Abs(br.Position.Y * m - b.GocY - g.Y) <= 0.01))) cu.Add(id);
                 else if (ttAtCua != null && TT_HkTrong(ttAtCua, new Point2d(br.Position.X, br.Position.Y))) giu++;
             }
             TT_XoaMoKhoa(tr, cu);

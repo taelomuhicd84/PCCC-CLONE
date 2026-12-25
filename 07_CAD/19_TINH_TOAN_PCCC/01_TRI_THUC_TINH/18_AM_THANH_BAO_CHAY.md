@@ -21,12 +21,12 @@ Trích dẫn ngắn: `[7568:n]` = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` 
 | Ồn trên 95 dBA | thêm đèn chớp `[C2]` | thêm đèn chớp `[C7]` |
 
 ## 2. Cách dùng trong AutoCAD
-1. Mở `PCCC_TINHTOAN` → **18 · Âm thanh còi, chuông, loa** → **Quét bản vẽ**: chọn mặt bằng. Mặt bằng báo cháy và mặt bằng loa của cùng tầng vẽ riêng thì quét riêng từng cái. Plugin nhận phòng, tên phòng, tường, cửa và block còi, chuông, tổ hợp, còi đèn, loa.
-2. Đọc ô tóm tắt từ trên xuống: block nghi là chuông, loa mà chưa có mã, số còn thiếu, rồi phần "Lưu ý": mẫu thiết bị lấy sẵn, phòng chưa rõ loại, phòng không kiểm, thiết bị ngoài phòng.
+1. Mở `PCCC_TINHTOAN` → **18 · Âm thanh còi, chuông, loa** → **Quét bản vẽ**: chọn mặt bằng. Mặt bằng báo cháy và mặt bằng loa của cùng tầng vẽ riêng thì quét riêng từng cái. Plugin nhận phòng, tên phòng, tường, cửa và block còi, chuông, tổ hợp, còi đèn, loa. Thiết bị trên layer tắt, đóng băng không được tính, có câu báo.
+2. Đọc ô tóm tắt từ trên xuống: block nghi là chuông, loa mà chưa có mã, số còn thiếu, phòng chưa rõ loại, cao trần mặc định, rồi phần "Lưu ý": mẫu thiết bị lấy sẵn, phòng không kiểm, thiết bị ngoài phòng. Lệnh vừa bấm mà bị dừng thì lý do nằm ở dòng đầu.
 3. Bảng **thiết bị**: chọn đúng mẫu của hãng, hoặc gõ mức âm và khoảng cách đo theo catalogue. Ô chỉ nhận một số.
-4. Bảng **phòng**: loại phòng nhận theo tên; sửa loại, ồn nền, cao trần, khu vực ngủ, bỏ hoặc bật kiểm khi cần. Phòng karaoke, bar chưa có số ồn nền có nguồn: phải nhập.
-5. Kết quả từng phòng ĐẠT / KHÔNG ĐẠT kèm lý do. Bấm **Đề xuất thêm thiết bị** cho hệ đang thiếu: thiết bị đề xuất được tính ngay vào kết quả, xem ở thẻ Bản đồ màu rồi bấm **Vẽ kết quả** để chèn vào bản vẽ. Chưa vẽ mà quét lại thì đề xuất bị bỏ. Vẽ rồi mà dời, xoá, chép thêm thì quét lại trước khi vẽ lần nữa: plugin giữ chỗ bạn dời.
-6. Quét lại cùng bản vẽ: số gõ ở mọi bảng giữ nguyên (thiết bị nhận theo block, phòng nhận theo chỗ và diện tích), kể cả khi vừa quét mặt bằng khác của bản vẽ đó. Bản vẽ khác thì bắt đầu lại.
+4. Bảng **phòng**: loại phòng nhận theo tên; sửa loại, ồn nền, cao trần, khu vực ngủ, bỏ hoặc bật kiểm khi cần. Tên không cho biết loại thì xếp vào "Phòng khác" và không coi là khu vực ngủ; đầu thuyết minh kê tên các phòng này: phòng nào có người ngủ thì đổi Loại phòng. Phòng bị xếp ngoài mà bạn đã tự soát: đánh dấu rồi bỏ dấu ô Kiểm, plugin hết nhắc và ghi vào thuyết minh. Phòng karaoke, bar chưa có số ồn nền có nguồn: phải nhập.
+5. Kết quả từng phòng ĐẠT / KHÔNG ĐẠT kèm lý do. Bấm **Đề xuất thêm thiết bị** cho hệ đang thiếu: thiết bị đề xuất được tính ngay vào kết quả, xem ở thẻ Bản đồ màu rồi bấm **Vẽ kết quả** để chèn vào bản vẽ. Chưa vẽ mà quét lại thì đề xuất bị bỏ. Vẽ rồi mà dời, xoá, chép thêm thì quét lại trước khi vẽ lần nữa: plugin giữ chỗ bạn dời. Bấm Đề xuất lần nữa: số cao lắp, công suất bạn đã gõ được chép sang thiết bị cùng mã, cùng chỗ (lệch tới 0,3 m); cái nào không chép được thì nêu ở Lưu ý.
+6. Quét lại cùng bản vẽ: số gõ ở mọi bảng giữ nguyên (thiết bị nhận theo block, phòng nhận theo chỗ và diện tích), kể cả khi vừa quét mặt bằng khác của bản vẽ đó. Thiết bị đã xoá khỏi bản vẽ thì số riêng của nó bị bỏ, báo một lần. Bản vẽ khác thì bắt đầu lại.
 
 ## 3. Số liệu vào
 | Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
@@ -148,9 +148,10 @@ Mức nhỏ nhất làm tròn XUỐNG, mức lớn nhất làm tròn LÊN tới 
 | Ồn nền lớn tới mức không mức âm nào vừa đủ vừa không quá trần | — | CẢNH BÁO nếu đã có đèn chớp; chưa có thì KHÔNG ĐẠT | `[C1]` `[C2]` |
 | Trang bị loa theo Bảng G.1 | có loa, hoặc công trình không thuộc bảng | CẢNH BÁO; thiếu số liệu công trình ⇒ THÔNG TIN | `[C8]` |
 | Phòng chưa có điểm đo | — | CẢNH BÁO: giảm bước lưới | — |
-| Phòng bộ nhận vùng xếp ngoài mà có thể có người (WC, buồng thang, ban công...) | được kiểm, hoặc người dùng tự soát | CẢNH BÁO, nêu tên phòng | `[C1]` "ở tất cả các vị trí" |
+| Phòng bộ nhận vùng xếp ngoài mà có thể có người: WC, buồng thang, ban công...; phòng có tên bị bỏ vì gạch chéo, ô dấu X, ngoài đường trục, cụm nhỏ | được kiểm, hoặc người dùng ghi đã tự soát (bỏ dấu ô Kiểm) | CẢNH BÁO, nêu tên phòng | `[C1]` "ở tất cả các vị trí" |
 | Loa dùng công suất không có trong các nấc của hãng | đúng một nấc | CẢNH BÁO | catalogue |
-| Hai mặt bằng cùng tên tầng, mỗi mặt bằng một hệ, quét chung | quét riêng | CẢNH BÁO; mỗi mặt bằng chỉ kiểm hệ vẽ trên nó | — |
+| Hai mặt bằng cùng tên tầng, một cái chỉ có còi, chuông, một cái chỉ có loa, quét chung | quét riêng | CẢNH BÁO, nêu mặt bằng không kiểm; mỗi mặt bằng chỉ kiểm hệ vẽ trên nó. Chỉ xét thiết bị có thật, và mặt bằng kia phải còn phòng được kiểm; không thì kiểm đủ hai hệ | — |
+| Mặt bằng có còi, chuông hoặc có loa mà không phòng nào được kiểm | có phòng được kiểm | CẢNH BÁO, nêu mặt bằng, phòng bị xếp ngoài | — |
 
 ## 6. Cách đọc kết quả
 - Bảng **theo phòng**: số nhỏ nhất quyết định đủ nghe, số lớn nhất quyết định quá to. "không nghe" = không thiết bị nào truyền tới được điểm đó.
@@ -180,7 +181,8 @@ Loa 82 dB, 1 W, phòng ồn 72 dBA: ở 3 m `82 − 9,542 = 72,458`; mức tổn
 - Không kiểm: dải tần 200 – 5 000 Hz, độ rõ lời nói, đồng bộ tín hiệu, bệnh viện theo 5.11.2.2 `[7568:529]`; thuyết minh có nhắc.
 - Bảng G.1 xét theo số người dùng nhập; "thuộc diện quản lý về phòng cháy, chữa cháy" ở mục 1 coi như đúng.
 - Mỗi phòng đề xuất riêng, chưa tận dụng âm lọt từ thiết bị đề xuất của phòng bên: có thể dư khi đã gõ ΔL.
-- Đèn báo cháy (BC_DEN) coi như đèn chớp; thuyết minh nhắc đối chiếu loại đèn. Cao trần chưa gõ thì lấy 3 m; có thiết bị gắn trần thì thuyết minh nêu tên phòng.
+- Đèn báo cháy (BC_DEN) coi như đèn chớp; thuyết minh nhắc đối chiếu loại đèn. Cao trần chưa gõ thì lấy 3 m; thuyết minh nêu tên phòng có thiết bị gắn trần, số hiệu loa gắn tường (phép kiểm cách trần).
+- Khu vực ngủ nhận theo tên: ngủ, PN, căn hộ, khách sạn, lưu trú, trọ, nhà nghỉ, phòng nghỉ (kể cả nghỉ trưa), KTX, ký túc xá, twin, phòng n giường, phòng bệnh. Tên có lắp ráp, showroom, sản xuất, trưng bày, control, ô zôn, ngoại ngữ, hoặc bắt đầu bằng kho, phòng kho thì không coi là khu vực ngủ.
 - Lưới đo 0,25 m; phòng trên 250 m² lưới giữa phòng thưa hơn (khoảng 4.000 điểm), hàng điểm dọc ranh vẫn 0,25 m.
 
 ## 9. Căn cứ (trích nguyên văn)
