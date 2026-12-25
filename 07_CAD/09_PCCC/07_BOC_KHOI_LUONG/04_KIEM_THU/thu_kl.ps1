@@ -154,6 +154,15 @@ $sai = @(($o1 + $o2 + $o3 + $o4) -split "`r?`n" | Where-Object { $_ -match '\[TK
 Kiem ($sai.Count -eq 0) "khong lenh nao bao loi, kich ban khong lech dau nhac $($sai -join ' | ')"
 Kiem ($o1 -notmatch '\n0 found') 'ban ve thu: chon du net de tao block DAU_LA, SO_TT, MUI_TEN'
 Kiem ($o1 -match 'THU_KL_CHEN=36\$') 'ban ve thu: chen du 9 doi tuong ong gio, 1 net dai 0, 10 DAU_LA, 8 SO_TT, 8 MUI_TEN'
+# phien.dwg: P1 [0,0]-[20000,10000] co 2 BC_KHOI, P2 [0,50000]-[40000,60000] co 5, hai duong bao khong co chu nen cung ten "Khu 1"; 3 nut an tren day 10 m; 1 block DAU_LA
+'{"ops":[{"op":"net","l":"0","p":[[0,0],[20000,0],[20000,10000],[0,10000]],"kin":true},{"op":"net","l":"0","p":[[0,50000],[40000,50000],[40000,60000],[0,60000]],"kin":true},
+{"op":"dat","ma":"BC_KHOI","p":[[5000,5000],[9000,5000],[5000,55000],[10000,55000],[15000,55000],[20000,55000],[25000,55000]]},{"op":"ong","ma":"DAY_BC_10","p":[[100000,0],[110000,0]]},{"op":"dat","ma":"BC_NUTAN","p":[[100000,0],[105000,0],[110000,0]]}]}' | Set-Content -Encoding ascii "$T\phien.json"
+$vung = { param($a, $b) @('PCCC_KHOILUONG', 'Khu', 'C', $a, $b, '', '1; 0; 3,2') }
+$o7 = Chay 'kb7' (@('INSUNITS', '4') + $nap + @('OSMODE', '0', '_.SAVEAS', '2018', "`"$T\phien.dwg`"", 'PCCC_SPEC', "$T\phien.json", '_.CIRCLE', '150000,0', '300', '_.-BLOCK', 'DAU_LA', '150000,0', 'L', '', '_.-INSERT', 'DAU_LA', '150000,0', '1', '1', '0', 'ZOOM', 'E') +
+  (& $vung '-100,-100' '100,100') + @('THU_KL_PHIEN', 'go', 'THU_KL_PHIEN', 'xem') +
+  (& $vung '-100,49900' '100,50100') + @('THU_KL_PHIEN', 'xem', 'PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', 'PCCC_KHOILUONG', '', 'THU_KL_PHIEN', 'cao', 'THU_KL_PHIEN', 'go', '_.QSAVE', '_.LINE', '0,-5000', '100,-5000', '', 'THU_KL_PHIEN', 'gan', '_.U', '_.U', '_.U', '_.U', 'THU_KL_PHIEN', 'xem', '_.QSAVE',
+  '_.SAVEAS', '2018', "`"$T\phien_b.dwg`"", 'THU_KL_PHIEN', 'xem', '_.UCS', 'Z', '45', 'PCCC_KHOILUONG', 'Chon', '6000,-6000', '12000,-500', '', 'THU_KL_PHIEN', 'xem', '_.UCS', 'W', 'PCCC_KHOILUONG', '', 'PCCC_GAN', '150300,0', 'BC_NHIET', '', 'PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y'))
+$o8 = Chay 'kb8' ($nap + @('PCCC_KL_EXCEL', 'THU_KL_PHIEN', 'xem', '_.QUIT', '_Y')) "/i `"$T\phien.dwg`""
 function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
 $q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
 $k1 = (DocKq 'b1').doc[0]; $k2 = (DocKq 'b2').doc[0]; $k3 = (DocKq 'b3').doc[0]; $k4 = DocKq 'b4'
@@ -282,11 +291,22 @@ Xem $o3 3 '3;9;True;5;36;True;khung;False' 'bam lai hai goc lech 50 mm: van la v
 Xem $o3 4 '4;4;True;-1;36;True;khung;True' 'sang TANG 2-4: bo so 9, bao ten hang + so + don vi, giu ghi chu va dong them tay'
 Xem $o3 5 '4;4;True;-1;36;True;khung;False' 'Enter ngay: dung vung lan truoc'
 Xem $o3 6 '2;2;True;-1;36;True;chon3;False' 'chon tung doi tuong: ghi ro dang boc 3 doi tuong (2 cai chong nhau dem 1)'
+Xem $o3 7 '3;3;True;5;36;True;khung;False' 'tro lai TANG 1: hao hut rieng cua BC_NHIET (vang o vung truoc) con nguyen'
 Xem $o3 8 '3;9;True;5;36;True;khung;False' 'go lai o TANG 1 roi luu ban ve'
 Xem $o4 1 '3;9;True;5;36;True;khung;False' 'mo lai ban ve, boc: dung vung, so go, ghi chu, hao hut, dong them tay con nguyen'
 Kiem ($o4.Contains('KL_CU=False;True;False;True;False;33$')) 'dau bang gan: gan layer, bat o quet lai thi phien cu; doi quy uoc chi tinh lai, DN80 = 30 x 1,1 = 33'
 Kiem ($o4.Contains('KL_KHOA=True$')) 'mau_cua_toi.json bi khoa luc doc: het khoa thi doc lai duoc'
 Kiem ($o4.Contains('KL_HONG=True;7$')) 'phan cat bi hong: bo qua, co cau nhac, boc ca ban ve 6 + 1'
 
+function XemP($o, $n, $mong, $ten) { $m = [regex]::Match($o, "KL_PHIEN$n=([^`$]*)\`$").Groups[1].Value; Kiem ($m -eq $mong) "$ten`: $mong, may ra $m" }
+'--- khu trung ten, lenh U, Save As, UCS xoay, cao tuyen, PCCC_GAN (may; dung; cau bo so; cat so 9; du an; day them; BC_LUA; BC_NHIET) ---'
+XemP $o7 1 '7;9;False;True;phien;0.45;0;0' 'khu P1: 2 trong khu + 5 ngoai khu, go 9'
+XemP $o7 2 '7;7;True;False;phien;0.45;0;0' 'khu P2 cung ten "Khu 1": bo so 9 va noi ro'
+XemP $o7 3 '7;7;True;False;phien;0.45;0;0' 'xuat Excel ngay sau do: cau ke so bi bo con nguyen'
+XemP $o7 4 '7;9;False;False;phien;11.25;1;0' 'bon lenh U go phan cat; day: 3 nut x (3,2-1,4) x 2 + 0,45; gan DAU_LA = BC_LUA'
+XemP $o7 5 '7;9;False;True;phien_b;11.25;1;0' 'QSAVE tu cat lai so 9; Save As thi du an theo ten moi'
+XemP $o7 6 '1;1;True;False;phien_b;0;0;0' 'UCS xoay 45 do: (9000,5000) trong o, (5000,5000) chi nam trong hop bao'
+XemP $o7 7 '7;7;False;False;phien_b;11.25;0;1' 'PCCC_GAN DAU_LA = BC_NHIET doi luon gan BC_LUA cua cua so'
+XemP $o8 1 '7;9;False;True;phien;11.25;0;1' 'mo lai phien.dwg: con so 9 da go, con cao tuyen ca cong trinh 3,2'
 "Thu muc thu: $T"
 if ($loi) { "CO $loi LOI"; exit 1 } else { 'TAT CA DAT'; exit 0 }

@@ -8,6 +8,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
@@ -164,7 +165,7 @@ namespace TKPCCC.Thu
         [CommandMethod("THU_KL_XEM")]
         public void Xem()
         {
-            PhienKl p = Lenh.KL_Phien(); Dong k = Tim("BC_KHOI"), n = Tim("BC_NHIET");
+            PhienKl p = Lenh.KL_Phien(); Dong k = Tim("BC_KHOI"), n = p.Dong.FirstOrDefault(d => d.Ma == "BC_NHIET" && !d.An);
             string vung = p.Luc.Contains(" khung") ? "khung" : p.Luc.Contains("đang bóc 3 đối tượng đã chọn") ? "chon3" : p.Luc.Contains(",") ? p.Luc : "ca";
             In("XEM" + ++lan, k.May + ";" + k.Dung + ";" + (k.GhiChu == GHI) + ";" + (n == null ? -1 : n.HaoHut) + ";" + Math.Round(p.Dong.Where(d => d.Ma == "ONG_DN80").Sum(d => d.DatHang), 3).ToString(CultureInfo.InvariantCulture) + ";" + (Nod(null) != "") + ";" + vung
                 + ";" + p.CanhBao.Any(c => c.Contains("bỏ các số bạn đã gõ") && c.Contains(k.Ten + " = 9 cái")));
@@ -201,6 +202,20 @@ namespace TKPCCC.Thu
             bool hut; using (new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)) hut = Lenh.KL_DuLieu().LoiRieng != "";
             System.Threading.Thread.Sleep(400);
             In("KHOA", hut && Lenh.KL_DuLieu().LoiRieng == "" && Lenh.KL_DuLieu().GanLop.Count > 0);
+        }
+
+        static int lanP;
+        /// Bước của bản vẽ phien.dwg, gõ tên bước: go = gõ BC_KHOI 9; cao = cao tuyến cả công trình 3,2; gan = gán DAU_LA là BC_LUA; xem = in số máy, số dùng của BC_KHOI; có câu bỏ số gõ; phần cất có số 9; dự án; phần đứng của dây; số BC_LUA, BC_NHIET.
+        [CommandMethod("THU_KL_PHIEN")]
+        public void PhienNho()
+        {
+            string buoc = AcApp.DocumentManager.MdiActiveDocument.Editor.GetString("\nBuoc: ").StringResult; PhienKl p = Lenh.KL_Phien();
+            if (buoc == "go") { Tim("BC_KHOI").Chot = 9; Lenh.KL_TinhLai(); Lenh.KL_LuuSua(); return; }
+            if (buoc == "cao") { p.TuyChon.CaoTuyen = 3.2; Lenh.KL_TinhLai(); Lenh.KL_LuuSua(); return; }
+            if (buoc == "gan") { Lenh.KL_GanBlock(p.Block.First(b => b.Ten == "DAU_LA"), "BC_LUA"); Lenh.KL_BocLai(); return; }
+            string nhac, web = Lenh.KL_GoiWeb(out nhac); Dong k = Tim("BC_KHOI"), day = Tim("DAY_BC_10");
+            In("PHIEN" + ++lanP, k.May + ";" + k.Dung + ";" + p.CanhBao.Any(c => c.Contains("bỏ các số bạn đã gõ")) + ";" + Nod(null).Contains("\"chot\":9") + ";" + Regex.Match(web, "\"du_an\":\"([^\"]*)").Groups[1].Value
+                + ";" + (day == null ? 0 : Math.Round(day.Them, 2)).ToString(CultureInfo.InvariantCulture) + ";" + Dung("BC_LUA") + ";" + Dung("BC_NHIET"));
         }
 
         [CommandMethod("THU_KL_HONG")]
