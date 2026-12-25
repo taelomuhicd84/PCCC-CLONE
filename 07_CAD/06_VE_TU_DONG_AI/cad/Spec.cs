@@ -501,6 +501,7 @@ namespace TKPCCC
                 case "kt_chuoi": OpKtChuoi(g, o); break;    // 07_CAD/07_KIEN_TRUC/cad/KienTruc.cs (lõi Dim.cs)
                 case "bang": OpBang(g, o); break;           // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (bảng ký hiệu, bảng quy định lắp đặt)
                 case "hut_khoi": OpHutKhoi(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/13_HUT_KHOI_BU_KHI/cad/TuDongHk.cs
+                case "boc": OpBoc(g, o); break;             // 07_CAD/09_PCCC/07_BOC_KHOI_LUONG/cad/LenhKl.cs (bóc khối lượng đủ hệ)
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");
@@ -598,17 +599,17 @@ namespace TKPCCC
             return t.Has(ten) ? t[ten] : g.Db.ContinuousLinetype;
         }
 
-        /// Chèn 1 thiết bị (block thư viện + thuộc tính MA_VT) tại điểm WCS. Dùng chung cho PCCC_DAT và thao tác "dat".
+        /// Chèn 1 thiết bị (block của người dùng thay mẫu, không có thì block thư viện; + thuộc tính MA_VT) tại điểm WCS. Dùng chung cho PCCC_DAT và thao tác "dat".
         static ObjectId ChenThietBi(Database db, Transaction tr, VatTu v, Point3d p, double k, double goc)
         {
-            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
-            if (!bt.Has(v.ma)) throw new System.Exception("Thư viện không có block " + v.ma);
-            ObjectId bid = bt[v.ma];
+            double tl;
+            ObjectId bid = KL_Khoi(db, tr, v.ma, out tl); // 09_PCCC/07_BOC_KHOI_LUONG/cad/MauKl.cs
+            if (bid.IsNull) throw new System.Exception("Thư viện không có block " + v.ma);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
             BlockReference br = new BlockReference(p, bid);
-            br.ScaleFactors = new Scale3d(k);
+            br.ScaleFactors = new Scale3d(k * tl);
             br.Rotation = goc;
-            br.LayerId = DamBaoLayer(db, tr, TIEN_TO_LAYER + v.he, MauHe(v.he));
+            br.LayerId = DamBaoLopDay(db, tr, CaiDat.TenLop(v.he));
             ObjectId rid = ms.AppendEntity(br);
             tr.AddNewlyCreatedDBObject(br, true);
             BlockTableRecord def = (BlockTableRecord)tr.GetObject(bid, OpenMode.ForRead);
@@ -648,7 +649,7 @@ namespace TKPCCC
             if (v == null || v.loai != "tuyen") throw new System.Exception("mã ống/dây không có trong danh mục: " + ma);
             string z = Lay(o, "z") == null ? null : SoVn.Inv(TT_CaoOp(o, "z"), 4);
             if (z != null && !LaOngNuoc(v)) throw new System.Exception("\"z\" chỉ dùng cho ống nước ONG_DN..");
-            Polyline pl = TaoPline(DsP(g, Lay(o, "p"), "p"), false, DamBaoLayer(g.Db, g.Tr, TIEN_TO_LAYER + v.ma, MauHe(v.he)));
+            Polyline pl = TaoPline(DsP(g, Lay(o, "p"), "p"), false, DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop(v.ma)));
             Them(g, pl);
             if (z != null) TT_GhiXData(g.Db, g.Tr, pl, new Dictionary<string, string> { { "z", z } }); // như PCCC_TT_GAN, Caodo
         }

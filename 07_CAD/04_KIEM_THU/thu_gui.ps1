@@ -32,7 +32,7 @@ if (Test-Path $PLG) {
 }
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_gui_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory "$T\b" | Out-Null
-Copy-Item "$B\TKPCCC.Cad.dll", "$B\TKPCCC.UI.dll", "$B\vat_tu.json", "$B\ky_hieu.json", "$B\khoang_cach_rai.json", "$B\chon-loai-dau-bao.md" "$T\b"
+Copy-Item "$B\TKPCCC.Cad.dll", "$B\TKPCCC.UI.dll", "$B\vat_tu.json", "$B\khoi_luong.json", "$B\ky_hieu.json", "$B\khoang_cach_rai.json", "$B\chon-loai-dau-bao.md" "$T\b"
 # 17/11: YouTube, Bot chat la 2 plugin rieng (bundle rieng): nap tu ban chep, mo bang lenh rieng.
 $BYT = "$GOC\07_CAD\TKPCCC_YouTube.bundle\Contents"; $BBOT = "$GOC\07_CAD\TKPCCC_BotChat.bundle\Contents"
 New-Item -ItemType Directory "$T\yt", "$T\bot" | Out-Null

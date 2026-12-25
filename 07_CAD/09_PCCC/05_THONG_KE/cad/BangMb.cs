@@ -94,9 +94,11 @@ namespace TKPCCC
                 {
                     int r = i % n + 1, c = 2 * (i / n);
                     VatTu v = TimMa(dm, ma[i]);
-                    if (bt.Has(ma[i]) && (v == null || v.loai != "tuyen"))
+                    string kh = KL_TenKhoi(ma[i]); // block của người dùng thay mẫu
+                    if (!bt.Has(kh)) kh = ma[i];
+                    if (bt.Has(kh) && (v == null || v.loai != "tuyen"))
                     {
-                        t.Cells[r, c].BlockTableRecordId = bt[ma[i]];
+                        t.Cells[r, c].BlockTableRecordId = bt[kh];
                         t.Cells[r, c].Contents[0].IsAutoScale = true;
                     }
                     else t.Cells[r, c].TextString = "———";

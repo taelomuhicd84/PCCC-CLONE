@@ -57,15 +57,15 @@ namespace TKPCCC
             catch (System.Exception) { } // không ghi được: giá trị vẫn dùng trong phiên này nếu nơi gọi giữ lại
         }
 
-        // ---------- Bảng layer dây, ống: khoá "lop_day" = các dòng "ten|mau|net|nhom|ghi_chu" nối bằng ";" ----------
-        // Layer tên PCCC_<mã vật tư loại tuyen> (vd PCCC_DAY_BC) thì PCCC_BOC cộng chiều dài vào mã đó.
+        // ---------- Bảng layer dây, ống: khoá "lop_day" = các dòng "ten|mau|net|nhom|ghi_chu|ma" nối bằng ";" ----------
+        // ma: mã vật tư loại tuyen, hoặc "he:<hệ>" cho layer ký hiệu thiết bị; bảng cũ 5 cột thì lấy phần sau PCCC_. Nhiều dòng cùng mã: vẽ theo dòng đầu, đếm mọi dòng.
         public static readonly string[][] LOP_MAC_DINH = {
-            new[] { "PCCC_DAY_BC_10", "1", "Continuous", "BC", "Tín hiệu đầu báo, nút ấn thường" },
-            new[] { "PCCC_DAY_BC", "6", "Continuous", "BC", "Mạch vòng địa chỉ (module, đầu báo, nút ấn địa chỉ)" },
-            new[] { "PCCC_DAY_NGUON_15_FR", "5", "Continuous", "BC", "Nguồn chuông, còi đèn" },
-            new[] { "PCCC_ONG_DN100", "1", "Continuous", "CC", "Ống chính chữa cháy" },
-            new[] { "PCCC_ONG_DN50", "1", "Continuous", "CC", "Ống nhánh họng vách tường" },
-            new[] { "PCCC_ONG_DN25", "3", "Continuous", "CC", "Ống nhánh sprinkler" },
+            new[] { "PCCC_DAY_BC_10", "1", "Continuous", "BC", "Tín hiệu đầu báo, nút ấn thường", "DAY_BC_10" },
+            new[] { "PCCC_DAY_BC", "6", "Continuous", "BC", "Mạch vòng địa chỉ (module, đầu báo, nút ấn địa chỉ)", "DAY_BC" },
+            new[] { "PCCC_DAY_NGUON_15_FR", "5", "Continuous", "BC", "Nguồn chuông, còi đèn", "DAY_NGUON_15_FR" },
+            new[] { "PCCC_ONG_DN100", "1", "Continuous", "CC", "Ống chính chữa cháy", "ONG_DN100" },
+            new[] { "PCCC_ONG_DN50", "1", "Continuous", "CC", "Ống nhánh họng vách tường", "ONG_DN50" },
+            new[] { "PCCC_ONG_DN25", "3", "Continuous", "CC", "Ống nhánh sprinkler", "ONG_DN25" },
         };
 
         public static List<string[]> LopDay()
@@ -77,11 +77,12 @@ namespace TKPCCC
             {
                 string[] f = dong.Split('|');
                 if (f.Length < 1 || f[0].Trim() == "") continue;
-                string[] r = new string[5];
-                for (int i = 0; i < 5; i++) r[i] = i < f.Length ? f[i].Trim() : "";
+                string[] r = new string[6];
+                for (int i = 0; i < 6; i++) r[i] = i < f.Length ? f[i].Trim() : "";
                 if (r[1] == "") r[1] = "7";
                 if (r[2] == "") r[2] = "Continuous";
                 if (r[3] == "") r[3] = "BC";
+                if (r[5] == "" && r[0].StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase)) r[5] = r[0].Substring(5);
                 kq.Add(r);
             }
             return kq;
@@ -90,7 +91,42 @@ namespace TKPCCC
         public static void LuuLopDay(IEnumerable<string[]> ds)
         {
             Luu("lop_day", string.Join(";", ds.Where(r => r.Length > 0 && (r[0] ?? "").Trim() != "")
-                .Select(r => string.Join("|", Enumerable.Range(0, 5).Select(i => i < r.Length ? (r[i] ?? "").Replace(";", ",").Replace("|", "/").Trim() : "")))));
+                .Select(r => string.Join("|", Enumerable.Range(0, 6).Select(i => i < r.Length ? (r[i] ?? "").Replace(";", ",").Replace("|", "/").Trim() : "")))));
+        }
+
+        static Dictionary<string, string> lopTheoMa, maTheoLop; static string lopDau; // bảng layer đã đọc, tra cho từng nét; dấu = đường dẫn + giờ ghi file
+
+        static void DocBangLop()
+        {
+            string f = FileCaiDat, dau = f + "|" + File.GetLastWriteTimeUtc(f).Ticks;
+            if (dau == lopDau) return;
+            Dictionary<string, string> a = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), b = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string[] r in LopDay())
+            {
+                if (r[5] == "") continue;
+                string ma = BoHe(r[5]);
+                if (!a.ContainsKey(ma)) a[ma] = r[0];
+                if (!b.ContainsKey(r[0])) b[r[0]] = r[5];
+            }
+            lopTheoMa = a; maTheoLop = b; lopDau = dau;
+        }
+        /// Mã trong bảng layer bỏ chữ "he:" của layer ký hiệu thiết bị.
+        public static string BoHe(string ma) { return ma.StartsWith("he:", StringComparison.OrdinalIgnoreCase) ? ma.Substring(3) : ma; }
+
+        /// Layer để vẽ mã tuyến hoặc hệ thiết bị ("BC" hay "he:BC"): dòng đầu của mã trong bảng layer, chưa khai thì PCCC_<mã>.
+        public static string TenLop(string ma)
+        {
+            string t;
+            DocBangLop();
+            return lopTheoMa.TryGetValue(BoHe(ma), out t) ? t : "PCCC_" + BoHe(ma);
+        }
+
+        /// Mã của layer theo bảng layer ("he:BC" = layer ký hiệu thiết bị); layer không có trong bảng thì null, kể cả layer tên PCCC_<mã>.
+        public static string MaLop(string lop)
+        {
+            string m;
+            DocBangLop();
+            return maTheoLop.TryGetValue(lop, out m) ? m : null;
         }
 
         // ---------- Dây theo vai trò thiết bị (trang Báo cháy): khoá "day_<vai trò>" = tên layer trong bảng ----------
@@ -110,7 +146,8 @@ namespace TKPCCC
         public static string DayVaiTro(string vaiTro)
         {
             string[] r = VAI_TRO.FirstOrDefault(x => x[0] == vaiTro);
-            return Doc("day_" + vaiTro, r != null ? r[2] : "PCCC_DAY_BC");
+            string l = Doc("day_" + vaiTro, r != null ? r[2] : "PCCC_DAY_BC");
+            return MaLop(l) == null && l.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase) ? TenLop(l.Substring(5)) : l; // layer mẫu đã đổi tên: theo tên mới
         }
 
         // ---------- Dim sau khi rải: kiểu dim (DimStyle, "" = hiện hành), cách dim, layer ----------

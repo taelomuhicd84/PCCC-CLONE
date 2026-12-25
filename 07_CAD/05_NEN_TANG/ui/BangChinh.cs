@@ -401,15 +401,15 @@ namespace TKPCCC
             g.Location = new Point(0, 0);
             g.Size = new Size(300, 190);
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
-            string[] tieuDe = { "Layer", "Màu", "Kiểu nét", "Nhóm", "Ghi chú" };
-            int[] rong = { 130, 40, 80, 50, 160 };
+            string[] tieuDe = { "Layer", "Màu", "Kiểu nét", "Nhóm", "Ghi chú", "Mã" };
+            int[] rong = { 130, 40, 80, 50, 160, 120 };
             for (int i = 0; i < tieuDe.Length; i++)
             {
                 DataGridViewColumn c;
                 if (i == 3)
                 {
                     DataGridViewComboBoxColumn cb = new DataGridViewComboBoxColumn();
-                    cb.Items.AddRange("BC", "CC");
+                    cb.Items.AddRange("BC", "CC", "GIO", "TB");
                     cb.FlatStyle = FlatStyle.Flat;
                     c = cb;
                 }
@@ -419,7 +419,8 @@ namespace TKPCCC
                 c.SortMode = DataGridViewColumnSortMode.NotSortable;
                 g.Columns.Add(c);
             }
-            Action<IEnumerable<string[]>> nap = delegate(IEnumerable<string[]> ds) { g.Rows.Clear(); foreach (string[] r in ds) g.Rows.Add(r[0], r[1], r[2], r[3] == "CC" ? "CC" : "BC", r[4]); };
+            g.Columns[5].DisplayIndex = 1; // mã đứng cạnh tên layer, thứ tự cột trong bảng lưu giữ nguyên
+            Action<IEnumerable<string[]>> nap = delegate(IEnumerable<string[]> ds) { g.Rows.Clear(); foreach (string[] r in ds) g.Rows.Add(r[0], r[1], r[2], new[] { "CC", "GIO", "TB" }.Contains(r[3]) ? r[3] : "BC", r[4], r[5]); };
             nap(CaiDat.LopDay());
             p.Controls.Add(g);
 
@@ -428,7 +429,7 @@ namespace TKPCCC
             tb.ForeColor = GiaoDien.ChuMo;
             tb.Location = new Point(0, 296);
             tb.Size = new Size(300, 34);
-            tb.Text = "Layer tên PCCC_<mã dây/ống> (vd PCCC_DAY_BC) thì PCCC_BOC cộng chiều dài vào mã đó. Xoá dòng trùng rồi bấm Lưu.";
+            tb.Text = "Cột Mã: mã dây, ống mà layer đó được cộng vào khi bóc khối lượng (vd DAY_BC). Layer tên PCCC_<mã> thì để trống cũng được.";
             p.Controls.Add(tb);
             Func<string, int, int, int, EventHandler, NutBo> nut = delegate(string t, int x, int y, int w, EventHandler bam)
             {
@@ -439,7 +440,7 @@ namespace TKPCCC
                 p.Controls.Add(n);
                 return n;
             };
-            nut("Thêm dòng", 0, 196, 72, delegate { g.Rows.Add("PCCC_", "7", "Continuous", "BC", ""); g.CurrentCell = g.Rows[g.Rows.Count - 1].Cells[0]; g.BeginEdit(true); });
+            nut("Thêm dòng", 0, 196, 72, delegate { g.Rows.Add("PCCC_", "7", "Continuous", "BC", "", ""); g.CurrentCell = g.Rows[g.Rows.Count - 1].Cells[0]; g.BeginEdit(true); });
             nut("Xoá dòng", 76, 196, 72, delegate
             {
                 List<int> xoa = g.SelectedCells.Cast<DataGridViewCell>().Select(c => c.RowIndex).Distinct().OrderByDescending(i => i).ToList();
@@ -451,16 +452,19 @@ namespace TKPCCC
                 GiaoDien.An(delegate
                 {
                     List<string[]> ds = new List<string[]>();
+                    HashSet<string> maLop = new HashSet<string>(Lenh.KL_DsLopMau().Select(l => l.Ma), StringComparer.OrdinalIgnoreCase);
                     foreach (DataGridViewRow r in g.Rows)
                     {
-                        string[] d = Enumerable.Range(0, 5).Select(i => Convert.ToString(r.Cells[i].Value ?? "").Trim()).ToArray();
+                        string[] d = Enumerable.Range(0, 6).Select(i => Convert.ToString(r.Cells[i].Value ?? "").Trim()).ToArray();
                         if (d[0] == "") continue;
                         int mau;
                         if (!int.TryParse(d[1], out mau) || mau < 1 || mau > 255) throw new System.Exception("Layer " + d[0] + ": màu phải là số ACI 1–255 (đang là \"" + d[1] + "\").");
                         if (ds.Any(x => string.Equals(x[0], d[0], StringComparison.OrdinalIgnoreCase))) throw new System.Exception("Layer " + d[0] + " lặp hai dòng: xoá một dòng.");
+                        if (d[5] != "" && !d[0].Equals("PCCC_" + d[5], StringComparison.OrdinalIgnoreCase) && !maLop.Contains(d[5]) && !maLop.Contains("he:" + d[5])) throw new System.Exception("Layer " + d[0] + ": không có mã dây, ống \"" + d[5] + "\" trong danh mục.");
                         ds.Add(d);
                     }
                     CaiDat.LuuLopDay(ds);
+                    nap(CaiDat.LopDay());
                     tb.Text = "Đã lưu " + ds.Count + " layer. Trang Báo cháy đọc lại khi mở.";
                 });
             });
@@ -483,7 +487,7 @@ namespace TKPCCC
                 string[] l = lopBv.FirstOrDefault(x => x[0] == (banVe.SelectedItem as string));
                 if (l == null) return;
                 foreach (DataGridViewRow r in g.Rows) if (string.Equals(Convert.ToString(r.Cells[0].Value), l[0], StringComparison.OrdinalIgnoreCase)) return;
-                g.Rows.Add(l[0], l[1], l[2], "BC", "Layer có sẵn trong bản vẽ");
+                g.Rows.Add(l[0], l[1], l[2], "BC", "Layer có sẵn trong bản vẽ", "");
             });
             Label gy = new Label();
             gy.Font = GiaoDien.Nho;

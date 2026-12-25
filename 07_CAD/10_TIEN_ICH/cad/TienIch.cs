@@ -401,8 +401,10 @@ namespace TKPCCC
                 foreach (KeyValuePair<ObjectId, string> x in ds)
                 {
                     VatTu v = TimMa(dm, x.Value);
-                    if (v != null && !string.Equals(((BlockReference)tr.GetObject(x.Key, OpenMode.ForRead)).Layer, TIEN_TO_LAYER + v.he, StringComparison.OrdinalIgnoreCase))
-                        loi.Add(new KeyValuePair<ObjectId, string>(x.Key, TIEN_TO_LAYER + v.he));
+                    if (v == null) continue;
+                    string lop = ((BlockReference)tr.GetObject(x.Key, OpenMode.ForRead)).Layer, dung = CaiDat.TenLop(v.he);
+                    if (!string.Equals(lop, dung, StringComparison.OrdinalIgnoreCase) && !string.Equals(lop, TIEN_TO_LAYER + v.he, StringComparison.OrdinalIgnoreCase)) // bản vẽ có từ trước khi đổi tên layer vẫn đúng
+                        loi.Add(new KeyValuePair<ObjectId, string>(x.Key, dung));
                 }
                 sai = loi.Count;
                 if (sai > 0)
@@ -418,7 +420,7 @@ namespace TKPCCC
                         BlockReference br = (BlockReference)tr.GetObject(x.Key, OpenMode.ForRead);
                         if (doi)
                         {
-                            ObjectId lop = DamBaoLayer(db, tr, x.Value, MauHe(TimMa(dm, MaThietBi(br, bc)).he));
+                            ObjectId lop = DamBaoLopDay(db, tr, x.Value);
                             br.UpgradeOpen();
                             br.LayerId = lop;
                             sua++;
@@ -537,12 +539,16 @@ namespace TKPCCC
             int n = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                ObjectId moi = ((BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead))[v.ma];
+                double tl;
+                ObjectId moi = KL_Khoi(db, tr, v.ma, out tl);
+                if (moi.IsNull) throw new System.Exception("Thư viện không có block " + v.ma);
                 foreach (ObjectId id in r.Value.GetObjectIds())
                 {
                     BlockReference br = tr.GetObject(id, OpenMode.ForWrite) as BlockReference;
                     if (br == null || br is Table || br.BlockTableRecord == moi) continue;
                     br.BlockTableRecord = moi;
+                    Scale3d s = br.ScaleFactors;
+                    if (tl != 1) br.ScaleFactors = new Scale3d(s.X * tl, s.Y * tl, s.Z * tl); // block của người dùng: to bằng block mẫu
                     foreach (ObjectId aid in br.AttributeCollection)
                     {
                         AttributeReference ar = tr.GetObject(aid, OpenMode.ForWrite) as AttributeReference;
@@ -586,7 +592,7 @@ namespace TKPCCC
             ed.WriteMessage("\n[TKPCCC] PCCC_CANDIM n=" + n);
         }
 
-        /// DN: chuyển đoạn ống (line, polyline) đã chọn sang layer PCCC_<mã ống mới>, như PCCC_ONG vẽ.
+        /// DN: chuyển đoạn ống (line, polyline) đã chọn sang layer của mã ống mới (PCCC_<mã> hoặc tên người dùng đổi), như PCCC_ONG vẽ.
         /// shortcut: chưa sửa chữ nhãn DN cạnh ống (nhãn của tuyen "nhan"); khi cần thì tìm chữ trên PCCC_NHAN gần đoạn ống.
         static void DoiDn()
         {
@@ -602,7 +608,7 @@ namespace TKPCCC
             int n = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                ObjectId lop = DamBaoLayer(db, tr, TIEN_TO_LAYER + v.ma, MauHe(v.he));
+                ObjectId lop = DamBaoLopDay(db, tr, CaiDat.TenLop(v.ma));
                 foreach (ObjectId id in r.Value.GetObjectIds())
                 {
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite);

@@ -1,0 +1,227 @@
+# Thu BOC KHOI LUONG tren ban ve that trong accoreconsole: phien 1 ve ban thu, phien 2 mo lai (INSUNITS = inch nhung ve mm) roi boc. File nay chi dung chu ASCII.
+# Chay (Git Bash, timeout 600000):
+#   /c/TKPCCC_THU/canh/Cong.exe acad han=400 -- powershell -NoProfile -ExecutionPolicy Bypass -File <...>/09_PCCC/07_BOC_KHOI_LUONG/04_KIEM_THU/thu_kl.ps1
+# -Goc: goc repo (trong = suy tu cho dat file); -Dll: thu muc da co TKPCCC.Cad.dll (chay_thu.ps1 goi -Dll $T de khoi dich lai).
+# Moi so mong doi deu TINH TAY tu toa do ve o muc 3 (phep tinh ghi ngay canh), khong chep so may ra.
+param([string]$Goc = '', [string]$Dll = '')
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
+$FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+if (-not $Goc) { $Goc = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path }
+$CAD = "$Goc\07_CAD"
+$T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_kl_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory "$T\goc", "$T\rieng" | Out-Null
+$loi = 0
+function Kiem($dk, $ten) { if ($dk) { "DAT   $ten" } else { "LOI   $ten"; $script:loi++ } }
+
+# ---- 1. dich (hoac chep DLL co san) + DLL phu cua bo thu ----
+if ($Dll) { Copy-Item "$Dll\TKPCCC.Cad.dll" $T }
+else {
+  $cs = @(Get-ChildItem "$CAD\??_*\cad\*.cs", "$CAD\??_*\??_*\cad\*.cs" | Where-Object { $_.FullName -notlike '*\20_Tinh_PCCC\*' } | ForEach-Object FullName)
+  & "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\TKPCCC.Cad.dll" `
+    /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.IO.Compression.dll /r:System.Management.dll `
+    /r:System.Windows.Forms.dll /r:System.Drawing.dll $cs "$CAD\05_NEN_TANG\chung\HangDoi.cs"
+  if ($LASTEXITCODE) { 'CO LOI BIEN DICH'; exit 1 }
+}
+& "$FW\csc.exe" /nologo /target:library /platform:x64 /codepage:65001 /out:"$T\ThuKl.dll" /r:"$ACAD\acdbmgd.dll" /r:"$ACAD\accoremgd.dll" /r:System.Core.dll /r:"$T\TKPCCC.Cad.dll" "$PSScriptRoot\ThuKl.cs"
+if ($LASTEXITCODE) { 'CO LOI BIEN DICH ThuKl.cs'; exit 1 }
+
+# ---- 2. du lieu canh DLL, tach khoi may nguoi dung: thu vien, bang gan, cai dat deu nam trong $T ----
+Copy-Item "$Goc\03_DU_LIEU\vat_tu.json", "$Goc\03_DU_LIEU\khoi_luong.json", "$Goc\03_DU_LIEU\khoang_cach_rai.json", "$Goc\03_DU_LIEU\ong_nhanh_dn.json", "$CAD\03_DU_LIEU_VE\ky_hieu\ky_hieu.json", "$CAD\15_THU_VIEN_BLOCK\01_PCCC\hinh_bc.json" $T
+Copy-Item "$Goc\03_DU_LIEU\vat_tu.json" "$T\goc"
+"$T\goc\vat_tu.json" | Set-Content -Encoding ascii "$T\nguon_vat_tu.txt"
+'{}' | Set-Content -Encoding ascii "$T\cai_dat.json"
+# duct1110 that cua nguoi dung co Distance1, Distance2; o day muon hinh dong HK_ONG doi ten thanh duct1110 nen khai lai ten tham so (thu luon phan khai block rieng)
+'{"block_gio":[{"ten":"duct1110","ma":"ONG_GIO_HK","kieu":"ONG","dai":"Dai","rong":"Rong","cao":"chu"}]}' | Set-Content -Encoding ascii "$T\rieng\mau_cua_toi.json"
+$env:TKPCCC_CAI_DAT = "$T\cai_dat.json"; $env:TKPCCC_MAU_SD = "$T\mau_goc"; $env:TKPCCC_CAD_HANG_DOI = "$T\hd"; $env:TKPCCC_MAU_RIENG = "$T\rieng"
+$env:TKPCCC_TT_DIR = "$CAD\19_TINH_TOAN_PCCC"; $env:TKPCCC_URL = 'http://127.0.0.1:9'
+
+# ---- 3. ban ve thu (mm) ----
+# Khu A "TANG 1" = [0,0]-[40000,30000]; khu B "TANG 2-4" = [0,50000]-[40000,80000] (ba tang giong nhau); ngoai khu: bang ky hieu + net mau o x = 90000.
+$ve = @'
+{"ops":[
+{"op":"net","l":"0","p":[[0,0],[40000,0],[40000,30000],[0,30000]],"kin":true},
+{"op":"net","l":"0","p":[[0,50000],[40000,50000],[40000,80000],[0,80000]],"kin":true},
+{"op":"chu","p":[1000,28500],"t":"TANG 1","cao":1000},
+{"op":"chu","p":[1000,78500],"t":"TANG 2-4","cao":1000},
+{"op":"dat","ma":"BC_TT","p":[[2000,15000]]},
+{"op":"dat","ma":"BC_KHOI","p":[[10000,15000],[16000,15000],[10000,15000],[8000,65000],[13000,65000],[18000,65000],[23000,65000]]},
+{"op":"dat","ma":"BC_NUTAN","p":[[22000,3000]]},
+{"op":"dat","ma":"BC_NHIET","p":[[15000,25000]]},
+{"op":"dat","ma":"BC_CHUONG","p":[[10000,9000]]},
+{"op":"net","l":"$.1.FA-FR-SMOKE","p":[[5000,15000],[22000,15000],[22000,3000]]},
+{"op":"net","l":"$.1.FA-FR-SMOKE","p":[[5000,65000],[25000,65000]]},
+{"op":"net","l":"$.1.FA-SMOKE","p":[[5000,25000],[15000,25000]]},
+{"op":"net","l":"$.1.FA-FR-BELL","p":[[2000,15000],[2000,9000],[10000,9000]]},
+{"op":"net","l":"$.1.FA-BELL","p":[[12000,9000],[18000,9000]]},
+{"op":"net","l":"$.2.3DN100","p":[[25000,20000],[35000,20000]]},
+{"op":"net","l":"$.2.6DN50","p":[[30000,20000],[30000,26000]]},
+{"op":"net","l":"$.2.6DN50","p":[[30000,60000],[34000,60000]]},
+{"op":"net","l":"$.2.2DN125","p":[[5000,20000],[9000,20000],[9000,23000],[5000,23000]],"kin":true},
+{"op":"net","l":"PCCC_ONG_DN25","p":[[30000,26000],[33000,26000]]},
+{"op":"net","l":"PCCC_ONG_DN32","p":[[25000,5000],[32000,5000]]},
+{"op":"dat","ma":"SPR_DAU_UP","p":[[31500,26000],[33000,26000]]},
+{"op":"dat","ma":"SPR_VAN_OSY_DN100","p":[[27000,20000]]},
+{"op":"dat","ma":"HVT_TU","p":[[35000,20000]]},
+{"op":"dat","ma":"BINH_BOT","p":[[36000,5000],[38000,5000]]},
+{"op":"dat","ma":"DEN_EXIT","p":[[18000,28000],[20000,28000]]},
+{"op":"dat","ma":"DEN_SUCO","p":[[24000,28000]]},
+{"op":"dat","ma":"QUAT_TANG_AP","p":[[38000,15000]]},
+{"op":"chu","p":[90000,17000],"t":"BANG KY HIEU","cao":400},
+{"op":"dat","ma":"BC_KHOI","p":[[90000,15000]]},{"op":"chu","p":[91500,14900],"t":"DAU BAO KHOI","cao":250},
+{"op":"dat","ma":"BC_NHIET","p":[[90000,13500]]},{"op":"chu","p":[91500,13400],"t":"DAU BAO NHIET","cao":250},
+{"op":"dat","ma":"BC_NUTAN","p":[[90000,12000]]},{"op":"chu","p":[91500,11900],"t":"NUT AN BAO CHAY","cao":250},
+{"op":"dat","ma":"BC_CHUONG","p":[[90000,10500]]},{"op":"chu","p":[91500,10400],"t":"CHUONG BAO CHAY","cao":250},
+{"op":"net","l":"$.1.FA-SMOKE","p":[[90000,3000],[95000,3000]]},
+{"op":"net","l":"$.1.FA-FR-SMOKE","p":[[90000,2500],[95000,2500]]},
+{"op":"net","l":"$.1.FA-BELL","p":[[90000,2000],[95000,2000]]},
+{"op":"net","l":"$.1.FA-FR-BELL","p":[[90000,1500],[95000,1500]]},
+{"op":"net","l":"$.2.6DN50","p":[[90000,1000],[95000,1000]]},
+{"op":"net","l":"$.2.3DN100","p":[[90000,500],[95000,500]]}
+]}
+'@
+$ve | Set-Content -Encoding ascii "$T\ve.json"
+$g = "$CAD\15_THU_VIEN_BLOCK\02_ONG_GIO\ONG_GIO.dwg"
+$hk = 'sodo=hutkhoi;hkphu=HK-1'
+@("$g|HK_ONG|HK_ONG|26000|11000|PCCC_TT_HK_ONG|Rong=400;Dai=5000|$hk;khoi=HK_ONG;nut=1;co=400x200;tim=2.5",
+  "||400x200|28000|11600|PCCC_TT_HK_NHAN||$hk;nut=1;co=400x200",
+  "$g|HK_CO|HK_CO|33000|11000|PCCC_TT_HK_ONG|Rong=400;Kieu=Cong 90|$hk;khoi=HK_CO;nut=1",
+  "$g|HK_VAN|HK_VAN|29000|11000|PCCC_TT_HK_VAN|Rong=400;Loai=MFD|$hk;khoi=HK_VAN;nut=1",
+  "$g|HK_MIENG|HK_MIENG|35000|11000|PCCC_TT_HK_MIENG|Rong=500;Cao=500|sodo=hutkhoi;hk=mieng;hkten=HK-1;khoi=HK_MIENG;co=500x500",
+  "$g|HK_QUAT|HK_QUAT|38000|11000|PCCC_TT_HK_MIENG|Rong=400;Cao=200|sodo=hutkhoi;hk=quat;hkten=HK-1;khoi=HK_QUAT;co=400x200",
+  "$g|HK_ONG|duct1110|5000|2000|MVAC-EXH DUCT|Rong=600;Dai=2505|",
+  "$g|HK_ONG|duct1110|7505|2000|MVAC-EXH DUCT|Rong=600;Dai=1000|",
+  "||600x300 EI30|6500|2500|MVAC-TEXT||") | Set-Content -Encoding ascii "$T\chen.txt"
+$env:TKPCCC_THU_CHEN = "$T\chen.txt"
+
+# ---- 4. goi boc ----
+$khu = '[{"ten":"TANG 1","hop":[0,0,40000,30000],"cao_san":0,"cao_tuyen":3.2},{"ten":"TANG 2-4","hop":[0,50000,40000,80000],"cao_san":3.6,"cao_tuyen":3.2}]'
+'{"ops":[{"op":"boc"}]}' | Set-Content -Encoding ascii "$T\b1.json"
+('{"ops":[{"op":"boc","khu":' + $khu + ',"excel":true,"p":[0,-3000],"cao":250}]}') | Set-Content -Encoding ascii "$T\b2.json"
+'{"ops":[{"op":"boc","hop":[-100,-100,40100,30100]}]}' | Set-Content -Encoding ascii "$T\b3.json"
+'{"ops":[{"op":"boc","khu":[{"ten":"A"}]}]}' | Set-Content -Encoding ascii "$T\b4.json"
+
+function Chay($ten, $kb, $them) {
+  ($kb -join "`r`n") + "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
+  $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "$them /s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\$ten.out.txt"
+  if (-not $p.WaitForExit(150000)) { Stop-Process -Id $p.Id -Force; "LOI   accoreconsole qua 150 giay (kich ban sai dau nhac?): $T\$ten.out.txt" | Out-Host; exit 1 }
+  [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$ten.out.txt")) -replace "`0", ''
+}
+$nap = @('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'NETLOAD', "`"$T\ThuKl.dll`"")
+$o1 = Chay 'kb1' (@('INSUNITS', '4') + $nap + @('_.SAVEAS', '2018', "`"$T\boc.dwg`"", 'PCCC_SPEC', "$T\ve.json",
+  '-LAYER', 'S', '0', '', 'CIRCLE', '12000,3000', '150', '-BLOCK', 'DAU_KHACH', '12000,3000', 'L', '',
+  '-INSERT', 'DAU_KHACH', '12000,3000', '1', '', '0', '-INSERT', 'DAU_KHACH', '14000,3000', '1', '', '0',
+  '-LAYER', 'S', '$.2.2DN125', '', 'LINE', '50000,0', '56000,0', '', '-BLOCK', 'SO_DO_DAN', '50000,0', 'L', '', '-INSERT', 'SO_DO_DAN', '50000,0', '1', '', '0', '-LAYER', 'S', '0', '',
+  'THU_KL_CHEN', '-LAYER', 'F', 'PCCC_ONG_DN32', '', 'ZOOM', 'E', 'INSUNITS', '1', '_.QSAVE', '_.QUIT', '_Y')) ''
+$o2 = Chay 'kb2' ($nap + @('PCCC_KHOILUONG', '', 'PCCC_SPEC', "$T\b1.json", 'THU_KL_CUASO', 'ZOOM', 'E',
+  'PCCC_KHOILUONG', 'Khu', 'C', '-100,-100', '100,100', 'C', '-100,49900', '100,50100', '', '1; 0; 3,2', '3; 3,6; 3,2',
+  'PCCC_KL_EXCEL', 'PCCC_KL_BANG', '60000,80000', '', 'PCCC_KL_BANG', '60000,80000', '250',
+  'PCCC_SPEC', "$T\b2.json", 'PCCC_SPEC', "$T\b3.json", 'PCCC_SPEC', "$T\b4.json", '_.QSAVE', '_.QUIT', '_Y')) "/i `"$T\boc.dwg`""
+
+# ---- 5. kiem ----
+$napDll = @([regex]::Matches($o1 + $o2, 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
+Kiem ($napDll.Count -ge 2 -and @($napDll | Where-Object { $_ -ine "$T\TKPCCC.Cad.dll" }).Count -eq 0) 'DLL dang chay la ban vua dich'
+$sai = @(($o1 + $o2) -split "`r?`n" | Where-Object { $_ -match '\[TKPCCC\] L|Unknown command|Invalid|Exception' })
+Kiem ($sai.Count -eq 0) "khong lenh nao bao loi, kich ban khong lech dau nhac $($sai -join ' | ')"
+Kiem ($o1 -match 'THU_KL_CHEN=9\$') 'ban ve thu: chen du 9 doi tuong ong gio'
+function DocKq($f) { if (Test-Path "$T\$f.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$f.kq.json" | ConvertFrom-Json } }
+$q1 = DocKq 've'; Kiem ($q1.ok) "ban ve thu: goi ve khong loi $($q1.loi | ConvertTo-Json -Compress)"
+$k1 = (DocKq 'b1').doc[0]; $k2 = (DocKq 'b2').doc[0]; $k3 = (DocKq 'b3').doc[0]; $k4 = DocKq 'b4'
+function Tong($k, $ma, $cot = 'dung', $qc = '') {
+  $t = 0.0; foreach ($d in @($k.dong | Where-Object { $_.ma -eq $ma -and "$($_.quy_cach)" -like "$qc*" })) { if ($null -ne $d.$cot) { $t += [double]$d.$cot } elseif ($cot -eq 'may') { $t += [double]$d.dung } }
+  [Math]::Round($t, 3) }
+function So($k, $ma, $mong, $sai, $phep, $cot = 'dung', $qc = '') { $c = Tong $k $ma $cot $qc; Kiem ([Math]::Abs($c - $mong) -le $sai) "$ma $qc $cot = $mong ($phep), may ra $c" }
+
+'--- ca ban ve, khong chia khu (INSUNITS inch, ve mm) ---'
+Kiem ($k1.don_vi -eq 'mm' -and [double]$k1.he_so -eq 0.001) "nhan ra ban ve mm du INSUNITS = 1, may ra $($k1.don_vi) $($k1.he_so)"
+So $k1 'BC_KHOI' 6 0 'A 2 + B 4; bo 1 ban copy de, 1 o bang ky hieu'
+So $k1 'BC_NHIET' 1 0 'bo 1 o bang ky hieu'
+So $k1 'BC_NUTAN' 1 0 'bo 1 o bang ky hieu'
+So $k1 'BC_CHUONG' 1 0 'bo 1 o bang ky hieu'
+So $k1 'BC_TT' 1 0 'dem'
+So $k1 'DAY_BC_10_FR' 49 0.01 '(22-5) + (15-3) = 29, + (25-5) = 20; bo net mau 5 m' 'may'
+So $k1 'DAY_BC_10' 10 0.01 '15-5; bo net mau 5 m' 'may'
+So $k1 'DAY_NGUON_15_FR' 14 0.01 '(15-9) + (10-2); bo net mau 5 m' 'may'
+So $k1 'DAY_NGUON_15' 6 0.01 '18-12; bo net mau 5 m' 'may'
+So $k1 'ONG_DN100' 10 0.01 '35-25; bo net mau 5 m'
+So $k1 'ONG_DN50' 10 0.01 '(26-20) + (34-30); bo net mau 5 m'
+So $k1 'ONG_DN125' 14 0.01 'mach vong kin 2 x (4 + 3); 6 m trong block SO_DO_DAN khong cong'
+Kiem (@($k1.canh_bao | Where-Object { $_ -match 'SO_DO_DAN 6' }).Count -eq 1) 'co cau bao 6 m ong trong block SO_DO_DAN chua cong'
+Kiem (@($k1.dong | Where-Object { $_.ma -eq 'ONG_DN125' -and $_.may_doan }).Count -eq 0) 'layer bo ten $. khong ghi la may doan'
+So $k1 'ONG_DN25' 3 0.01 '33-30'
+So $k1 'ONG_DN32' 0 0 'layer dong bang: khong dem'
+So $k1 'SPR_DAU_UP' 2 0 'dem'
+So $k1 'SPR_VAN_OSY_DN100' 1 0 'van tin hieu'
+So $k1 'HVT_TU' 1 0 'dem'
+So $k1 'HVT_VOI' 1 0 'suy ra 1 tu x 1 hong'
+So $k1 'HVT_LANG' 1 0 'suy ra 1 tu x 1 hong'
+So $k1 'BINH_BOT' 2 0 'dem'
+So $k1 'BINH_KE' 1 0 'suy ra 2 x 0,5'
+So $k1 'DEN_EXIT' 2 0 'dem'
+So $k1 'DEN_SUCO' 1 0 'dem'
+So $k1 'DEN_O_CAM' 3 0 'suy ra 2 + 1'
+So $k1 'QUAT_TANG_AP' 1 0 'dem'
+So $k1 'QUAT_HUT_KHOI' 1 0 'HK_QUAT'
+So $k1 'NOI_MEM_GIO' 4 0 'suy ra 2 quat x 2'
+So $k1 'MIENG_HUT' 1 0 'HK_MIENG'
+So $k1 'VAN_MFD' 1 0 'HK_VAN trang thai MFD'
+So $k1 'ONG_GIO_HK' 5 0.01 'HK_ONG Dai 5000' 'dung' '400x200'
+So $k1 'ONG_GIO_HK' 6 0.01 '2 x (0,4 + 0,2) x 5' 'm2' '400x200'
+So $k1 'GIO_CO' 1 0 'HK_CO'
+So $k1 'GIO_CO' 0.754 0.005 'pi x 0,4 x (0,4 + 0,2)' 'm2'
+So $k1 'ONG_GIO_HK' 3.505 0.01 'duct1110: 2,505 + 1' 'dung' '600x300'
+So $k1 'ONG_GIO_HK' 6.309 0.02 '2 x (0,6 + 0,3) x 3,505' 'm2' '600x300'
+Kiem (@($k1.block_la | Where-Object { $_ -like 'DAU_KHACH*: 2' }).Count -eq 1) 'block DAU_KHACH chua gan ma duoc neu ten kem so luong 2'
+Kiem ((Tong $k1 'BC_LUA') -eq 0) 'DAU_KHACH chua gan thi khong dem'
+Kiem (@($k1.canh_bao).Count -gt 0) 'co cau canh bao (da loai bang ky hieu, net mau, layer dong bang; chua co cao tuyen)'
+
+'--- ham cua so goi ---'
+function Co($chu) { Kiem ($o2.Contains("KL_$chu`$")) $args[0] }
+Co 'BLOCK_LA=2' 'KL_Phien: DAU_KHACH nam trong danh sach block chua gan, 2 cai'
+Co 'GAN_SAI=True' 'KL_GanBlock tu choi ma la, ma ong'
+Co 'GAN=True' 'KL_GanBlock ghi duoc bang gan rieng'
+Co 'GIU_DOI_TUONG=True' 'KL_DuLieu giu doi tuong khi chinh plugin ghi file'
+Co 'BOC_LAI=True' 'KL_BocLai quet lai'
+Co 'BC_LUA=2' 'gan tay xong boc lai: DAU_KHACH thanh BC_LUA 2 cai'
+Co 'CHOT=12' 'so go de 12 m con nguyen sau boc lai'
+Co 'DAT_DN50=11' 'KL_TinhLai doi hao hut ong 10%: 10 x 1,1 = 11 m'
+Co 'CANH_BAO_KHONG_LAP=True' 'tinh lai nhieu lan khong nhan doi canh bao'
+Co 'CHON=1' 'KL_ChonVaPhong chon 1 ong DN100, bo handle la'
+Co 'NHIN=30000,20000' 'khung nhin ve giua ong DN100: ((25+35)/2, 20)'
+Co 'ANH=True' 'KL_AnhBlock ve duoc anh DAU_KHACH'
+Co 'GUI_WEB=True' 'web tat: KL_GuiWeb bao ro, khong nem loi'
+Co 'EXCEL=True' 'KL_XuatExcel ghi file canh ban ve'
+Co 'EXCEL_DANG_MO=True' 'file dang mo: bao ro, phien con nguyen'
+$gan = Get-Content -Raw -Encoding UTF8 "$T\rieng\mau_cua_toi.json" | ConvertFrom-Json
+Kiem (@($gan.gan_block.PSObject.Properties | Where-Object { $_.Name -like 'DAU_KHACH|*' -and $_.Value -eq 'BC_LUA' }).Count -eq 1 -and @($gan.block_gio).Count -eq 1) 'mau_cua_toi.json co dong gan, block_gio khai truoc khong mat'
+
+'--- chia khu, TANG 2-4 = 3 tang giong nhau (doc tu ten khu, goi khong ghi so_tang) ---'
+So $k2 'BC_KHOI' 14 0 '2 + 4 x 3'
+So $k2 'BC_LUA' 2 0 'gan tay'
+$bk = @($k2.dong | Where-Object { $_.ma -eq 'BC_KHOI' })[0].khu
+Kiem ($bk.'TANG 1' -eq 2 -and $bk.'TANG 2-4' -eq 12) 'cot khu: TANG 1 = 2, TANG 2-4 = 12'
+So $k2 'DAY_BC_10_FR' 89 0.01 '29 + 20 x 3' 'may'
+# TANG 1: nut an 2 x (3,2-1,4) = 3,6; chua dau 3 x 0,15 = 0,45; ve tu (5-2) + 0 = 3; xuong tu 3,2-1,5 = 1,7; chua o tu 0,15 => 8,90
+# TANG 2-4 mot tang: chua dau 4 x 0,15 = 0,6; chenh san 3,6-0 = 3,6; xuong tu 1,7; chua o tu 0,15 => 6,05; ba tang 18,15. Sai so 0,3: tam khung ky hieu co the lech diem chen
+So $k2 'DAY_BC_10_FR' 27.05 0.3 '8,90 + 18,15' 'them'
+So $k2 'DAY_BC_10' 15 0.3 've tu 3 + 10 = 13; xuong tu 1,7; chua 0,15 x 2' 'them'
+So $k2 'DAY_NGUON_15_FR' 3.4 0.05 'chuong 2 x (3,2-2,5) = 1,4; chua 0,15; day cham tu: xuong 1,7 + chua 0,15' 'them'
+So $k2 'DAY_NGUON_15' 0 0 'khong toi tu, khong thiet bi' 'them'
+So $k2 'DAY_BC_10_FR' 117.211 0.35 '(89 + 27,05) x 1,01' 'dat'
+So $k2 'ONG_LUON' 164.45 1 'suy ra bang tong day: 116,05 + 25 + 17,4 + 6'
+So $k2 'ONG_DN50' 18 0.01 '6 + 4 x 3'
+So $k2 'ONG_DN50' 18.09 0.01 '18 x 1,005' 'dat'
+Kiem ($k2.excel -and (Test-Path $k2.excel) -and (Get-Item $k2.excel).Length -gt 1000 -and (Split-Path $k2.excel) -ieq $T) "Excel canh ban ve: $($k2.excel)"
+Kiem (Test-Path "$T\boc_KHOI_LUONG_cu.xlsx") 'xuat lai thi ban truoc con o _cu.xlsx'
+Kiem ($o2 -match '\[TKPCCC\] XLSX \S+boc_KHOI_LUONG\.xlsx') 'PCCC_KL_EXCEL in duong dan'
+Kiem ($o2 -match 'KL_BANG dong=\d+ xoa=0' -and $o2 -match 'KL_BANG dong=\d+ xoa=1' -and (DocKq 'b2').xoa -eq 1) 've lai bang thi bang cu bi xoa, khong chong hai bang'
+Kiem ($o2 -match 'Khu "TANG 2-4": 3 ') 'PCCC_KHOILUONG Khu: nhan 3 tang'
+
+'--- hop, loi ---'
+So $k3 'BC_KHOI' 2 0 'chi TANG 1; bang khoi luong da ve khong bi dem'
+So $k3 'ONG_DN50' 6 0.01 'chi TANG 1'
+Kiem (-not $k4.ok -and @($k4.loi).Count -eq 1) 'khu thieu hop thi bao loi, khong boc bua'
+
+"Thu muc thu: $T"
+if ($loi) { "CO $loi LOI"; exit 1 } else { 'TAT CA DAT'; exit 0 }

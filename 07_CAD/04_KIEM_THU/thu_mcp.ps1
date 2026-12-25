@@ -23,7 +23,7 @@ if ($LASTEXITCODE) { throw 'Bien dich plugin loi' }
 & "$FW\csc.exe" /nologo /platform:x64 /out:"$T\accoreconsole.exe" "$PSScriptRoot\VoAcad.cs"
 if ($LASTEXITCODE) { throw 'Bien dich VoAcad loi' }
 $env:ACAD_GOC = $ACAD; $ACAD = $T
-Copy-Item "$GOC\03_DU_LIEU\vat_tu.json", "$GOC\07_CAD\01_TRI_THUC_VE\TU_VUNG.md" $T
+Copy-Item "$GOC\03_DU_LIEU\vat_tu.json", "$GOC\03_DU_LIEU\khoi_luong.json", "$GOC\07_CAD\01_TRI_THUC_VE\TU_VUNG.md" $T
 
 # Hang doi rieng cho lan thu: ca Mcp.exe lan accoreconsole deu doc bien moi truong nay.
 $env:TKPCCC_CAD_HANG_DOI = "$T\hd"

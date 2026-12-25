@@ -118,7 +118,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
         }
 
         // ===== câu chữ có mũi chỉ =====
-        static readonly Regex RE_VNI = new Regex("(?<=[AEIOUYÔÖ])[ÙØÛÕÏÁÀÅÃÄÉÈÚÜËÂÊ]");
+        internal static readonly Regex RE_VNI = new Regex("(?<=[AEIOUYÔÖ])[ÙØÛÕÏÁÀÅÃÄÉÈÚÜËÂÊ]");
         /// Hoa + bản đọc theo mã VNI ("TRAÏM BÔM" ⇒ "TRAM BOM"), mỗi bản một dòng.
         // "<" ngăn hai bản: RE_TRUC được đi qua dấu xuống dòng, không ngăn thì chạy từ "trục đứng" cuối bản đầu sang cỡ ở đầu bản sau
         static string HoaVni(string s) { return Hoa(s) + "\n<" + Hoa(RE_VNI.Replace((s ?? "").ToUpperInvariant(), "").Replace('Ñ', 'D').Replace('Ö', 'U')); }

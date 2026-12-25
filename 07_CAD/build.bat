@@ -46,6 +46,8 @@ if exist "%OUT%\TKPCCC.Cad.dll" move /y "%OUT%\TKPCCC.Cad.dll" "%OUT%\TKPCCC.Cad
   %CS_CAD% "%CHUNG%\HangDoi.cs" || exit /b 1
 
 copy /y "%~dp0..\03_DU_LIEU\vat_tu.json" "%OUT%\vat_tu.json" >nul
+rem Muc, quy uoc, quy tac suy ra, layer mau, nhan dang cua boc khoi luong (PCCC_KHOILUONG): nguon duy nhat 03_DU_LIEU\khoi_luong.json goc repo.
+copy /y "%~dp0..\03_DU_LIEU\khoi_luong.json" "%OUT%\khoi_luong.json" >nul
 rem Tri so rai thiet bi theo tieu chuan (rai / PCCC_RAI khong co "s"): nguon o 03_DU_LIEU\khoang_cach_rai.json goc repo.
 copy /y "%~dp0..\03_DU_LIEU\khoang_cach_rai.json" "%OUT%\khoang_cach_rai.json" >nul
 rem Bang DN ong nhanh theo so dau phun (PCCC_TUYEN TuDong): nguon duy nhat 03_DU_LIEU\ong_nhanh_dn.json goc repo.

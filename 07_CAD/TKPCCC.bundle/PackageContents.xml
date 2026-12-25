@@ -34,6 +34,11 @@
         <Command Local="PCCC_KHUVUC" Global="PCCC_KHUVUC" />
         <Command Local="PCCC_KT" Global="PCCC_KT" />
         <Command Local="PCCC_KYHIEU" Global="PCCC_KYHIEU" />
+        <Command Local="PCCC_KHOILUONG" Global="PCCC_KHOILUONG" />
+        <Command Local="PCCC_KL_BANG" Global="PCCC_KL_BANG" />
+        <Command Local="PCCC_KL_BLOCK" Global="PCCC_KL_BLOCK" />
+        <Command Local="PCCC_KL_EXCEL" Global="PCCC_KL_EXCEL" />
+        <Command Local="PCCC_KL_LAYER" Global="PCCC_KL_LAYER" />
         <Command Local="PCCC_LIB" Global="PCCC_LIB" />
         <Command Local="PCCC_LOPCHUAN" Global="PCCC_LOPCHUAN" />
         <Command Local="PCCC_ONG" Global="PCCC_ONG" />

@@ -28,7 +28,7 @@ if ($LASTEXITCODE) { Write-Host "LOI: bien dich TKPCCC.Cad.dll"; exit 1 }
   "/r:$FW\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll "/r:$T\TKPCCC.Cad.dll" $CS_UI
 if ($LASTEXITCODE) { Write-Host "LOI: bien dich TKPCCC.UI.dll"; exit 1 }
 
-foreach ($f in @("$GOC\03_DU_LIEU\vat_tu.json", "$GOC\03_DU_LIEU\ong_nhanh_dn.json", "$CAD\03_DU_LIEU_VE\ky_hieu\ky_hieu.json")) {
+foreach ($f in @("$GOC\03_DU_LIEU\vat_tu.json", "$GOC\03_DU_LIEU\khoi_luong.json", "$GOC\03_DU_LIEU\ong_nhanh_dn.json", "$CAD\03_DU_LIEU_VE\ky_hieu\ky_hieu.json")) {
   if (Test-Path $f) { Copy-Item -Force $f $T } else { Write-Host "CANH BAO: khong co $f" }
 }
 [IO.File]::WriteAllText("$T\nguon_vat_tu.txt", "$GOC\03_DU_LIEU\vat_tu.json`r`n", (New-Object Text.UTF8Encoding($false)))

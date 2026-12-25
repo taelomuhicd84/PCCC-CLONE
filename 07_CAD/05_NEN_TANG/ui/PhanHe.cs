@@ -22,7 +22,8 @@ namespace TKPCCC
         public static readonly string[] NUT_CC = { "Tất cả", "1. Bố trí", "2. Đường ống", "3. Sơ đồ, kiểm tra" };
 
         public static readonly string[][] THONG_KE = {
-            new[] { "1", "BOC", "Bóc khối lượng", "Theo tầng, khu; gửi web báo giá", "PCCC_BOC\n" },
+            new[] { "1", "KL", "Bóc khối lượng", "Đủ hệ PCCC: thiết bị, dây, ống, van, quạt, ống gió; ra Excel", "PCCC_KHOILUONG\n" },
+            new[] { "1", "BOC", "Bóc nhanh, gửi web", "Theo tầng, khu; gửi web báo giá", "PCCC_BOC\n" },
             new[] { "1", "BANG", "Chèn bảng thống kê", "Bảng từ lần bóc gần nhất", "PCCC_BANG\n" },
             new[] { "1", "GAN", "Gán block có sẵn", "Block bản vẽ khác → mã vật tư", "PCCC_GAN\n" },
             new[] { "1", "THEM", "Thêm block vào thư viện", "Block của bạn thành mã vật tư mới", "PCCC_THEMBLOCK\n" },

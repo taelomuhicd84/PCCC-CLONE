@@ -66,7 +66,7 @@ namespace TKPCCC.KhoiLuong
                 d.QuyTac.Add(q);
             }
             foreach (Dictionary<string, object> o in Ds(k, "gop_tach"))
-                d.GopTach.Add(new GopTachKl { MaGop = S(o, "ma_gop"), LyDo = S(o, "ly_do"), MacDinhTach = B(o, "mac_dinh_tach", false), MaTach = ((IEnumerable)o["ma_tach"]).Cast<object>().Select(x => x.ToString()).ToList() });
+                d.GopTach.Add(new GopTachKl { MaGop = S(o, "ma_gop"), LyDo = S(o, "ly_do"), MacDinhTach = B(o, "mac_dinh_tach", false), BoGop = B(o, "bo_gop", false), MaTach = ((IEnumerable)o["ma_tach"]).Cast<object>().Select(x => x.ToString()).ToList() });
             foreach (Dictionary<string, object> o in Ds(k, "lop_mau"))
             {
                 LopMauKl l = new LopMauKl { Ma = S(o, "ma"), Ten = S(o, "ten"), Mau = S(o, "mau", "7"), KieuNet = S(o, "kieu_net", "Continuous"), Nhom = S(o, "nhom"), GhiChu = S(o, "ghi_chu") };

@@ -250,12 +250,12 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Layer dây theo bảng ở trang Cài đặt (màu, kiểu nét); tên chưa có trong bảng thì màu 7.
+        /// Layer dây, ống, thiết bị theo bảng ở trang Cài đặt (màu, kiểu nét), rồi layer mẫu của bóc khối lượng; tên không có ở đâu thì màu 7. Layer đã có trong bản vẽ thì giữ nguyên.
         static ObjectId DamBaoLopDay(Database db, Transaction tr, string ten)
         {
             LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
             if (lt.Has(ten)) return lt[ten];
-            string[] r = CaiDat.LopDay().FirstOrDefault(x => string.Equals(x[0], ten, StringComparison.OrdinalIgnoreCase));
+            string[] r = CaiDat.LopDay().FirstOrDefault(x => string.Equals(x[0], ten, StringComparison.OrdinalIgnoreCase)) ?? KL_DongLopMau(ten);
             short mau;
             if (r == null || !short.TryParse(r[1], out mau) || mau < 1 || mau > 255) mau = 7;
             ObjectId id = DamBaoLayer(db, tr, ten, mau);

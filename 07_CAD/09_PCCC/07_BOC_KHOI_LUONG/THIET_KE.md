@@ -14,7 +14,7 @@ block ống gió `HK_*`, mạng ống của `10_THUY_LUC` (`TT_QuetMangOng`, `Du
 | Ống, dây chỉ đếm ở layer tên đúng `PCCC_<mã>` | 0/30 bản dùng tên đó; 21/30 dùng bộ `$.1.FA-SMOKE`, `$.2.9DN25`… | bảng layer mẫu có cột mã + gán layer của bản vẽ + máy tự đoán |
 | Thiết bị chỉ đếm khi có `MA_VT` hoặc tên block là mã | 0/30 bản | gợi ý mã theo từ điển, chữ trong block, bảng ký hiệu; người dùng nhận một lần |
 | INSUNITS ghi Inches mà vẽ mm | 17/30 bản, dài gấp 25,4 lần | gọi `KiemDonVi` trước, in đơn vị, cho chọn lại |
-| Nét mẫu layer dán trong model, bảng ký hiệu bị đếm | 23 nét mẫu dài 110–953 m; tới 27 % ký hiệu ở một bản | tự loại, in số đã loại, có nút lấy lại |
+| Nét mẫu layer dán trong model, bảng ký hiệu bị đếm | 23 nét mẫu dài 84–953 m, không bằng nhau, không cách đều; tới 27 % ký hiệu ở một bản | tự loại, in số đã loại, có nút lấy lại |
 | Không có ống gió, quạt, van gió, dây đèn, phụ kiện bơm | thiếu 234 mã | thêm mã vào `vat_tu.json` |
 
 ## 2. Người dùng thấy gì
@@ -32,8 +32,8 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
 
 ## 3. Quyết định
 
-- **Đ1. Một bộ đếm.** Mọi lệnh vẫn qua `Duyet`. `BoiCanh` thêm trường tuỳ chọn (mặc định null = y như cũ): `NhanMon` (nhận từng món kèm đối tượng gốc), `OngGio` (móc nhận block ống gió), `Bo` (đối tượng loại trừ),
-  `DoanLop` (máy đoán layer chưa gán). `PCCC_BOC`, `PCCC_BANG`, `PCCC_GAN` giữ nguyên câu hỏi, dòng in, gói JSON gửi web.
+- **Đ1. Một bộ đếm.** Mọi lệnh vẫn qua `Duyet`. `BoiCanh` thêm trường tuỳ chọn (mặc định null = y như cũ): `NhanMon` (`Action<Mon, Entity, Matrix3d, NguonMa>`: từng món kèm đối tượng gốc, ma trận ra Model, nguồn của mã), `OngGio` (móc nhận block ống gió), `Bo` (đối tượng loại trừ),
+  `Doan` (`Func<Entity, string>`: máy đoán mã, dùng chung cho nét và block). `PCCC_BOC`, `PCCC_BANG`, `PCCC_GAN` giữ nguyên câu hỏi, dòng in, gói JSON gửi web.
 - **Đ2. Mã vật tư là khoá bất biến**, tên block và tên layer đổi thoải mái. Không đổi tên, không xoá, không đổi `he` của mã cũ.
 - **Đ3. Layer → mã**, theo thứ tự: gán riêng `layer|màu|kiểu nét` > gán riêng theo tên layer > bảng layer mẫu (`lop_day`, thêm cột thứ 6 `ma`) > `PCCC_<mã>` > máy đoán (chỉ `PCCC_KHOILUONG`, ghi "máy đoán").
 - **Đ4. Block → mã**: `MA_VT` > gán riêng (kèm dấu vân tay: chữ trong block + số đối tượng) > block của tôi thay mẫu > `block_alias.json` `tên|trạng thái` > tên là mã > alias tên > máy đoán chắc (chỉ `PCCC_KHOILUONG`).
@@ -41,6 +41,8 @@ Không có AI trong luồng này: bấm một nút ra kết quả, số máy t�
   File mẫu gốc không bao giờ bị ghi đè, nên Trả về mẫu lúc nào cũng được.
 - **Đ6. Mét ống một nguồn**: chiều dài nét. DN của từng nét lấy từ bộ quét thủy lực khi có (sửa tay > XData > chữ DN cạnh ống > layer), không thì theo layer; lệch nhau thì cảnh báo.
   Phụ kiện (co, tê, côn, nút bịt) đếm từ bậc nút của đồ thị; mặc định in một dòng lô, bật thì tách từng cái.
+  **Nét kín** nằm thẳng trong Model trên layer ống, dây thì cộng (mạch vòng thật: hai bản mẫu bỏ nó thì thiếu 150–290 m) kèm câu báo số mét; nét kín trong block là hình vẽ, bỏ.
+  **Nét trong block** mà mã do máy đoán thì không cộng, in số mét theo block (một bản mẫu có trang in dán vào, cộng thì thừa 10 km); người dùng gán layer hoặc layer có trong bảng thì cộng kèm câu báo.
 - **Đ7. Phần không vẽ** (đoạn đứng xuống thiết bị, chừa đầu dây, kéo từ đầu zone về tủ theo X/Y, đoạn trục giữa tầng) nằm ở cột **Cộng thêm**, tách khỏi số đo, có diễn giải. Chưa đủ số (chưa có cao trần, không thấy tủ) thì KHÔNG đoán, in câu nhắc.
 - **Đ8. Hao hụt** mặc định theo định mức có nguồn (dây 1 %, ống thép 0,5 %, ống luồn nhựa 2 %), sửa được. "Dùng" là khối lượng đo, "Đặt hàng" = Dùng × (1 + hao hụt), hàng đếm cái làm tròn lên.
 - **Đ9. Ống gió** giữ đủ mét, chu vi, m², EI; in mét theo cỡ + phụ kiện đếm cái, đổi được sang m². Nguồn: block `HK_*` (XData), block người dùng khai tham số dài / rộng (nạp sẵn `duct1110`, `duct1120`), đọc cao ở chữ cỡ cạnh ống.

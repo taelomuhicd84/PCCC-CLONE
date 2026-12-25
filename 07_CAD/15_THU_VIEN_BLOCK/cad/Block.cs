@@ -74,11 +74,11 @@ namespace TKPCCC
             return d;
         }
 
-        /// Màu layer PCCC_<hệ> mà ChenThietBi (Spec.cs) đặt block vào: theo bản vẽ nếu đã có layer, không thì màu MauHe sẽ tạo.
+        /// Màu layer thiết bị của hệ (PCCC_<hệ>, hoặc tên người dùng đổi) mà ChenThietBi (Spec.cs) đặt block vào: theo bản vẽ nếu đã có layer, không thì màu MauHe sẽ tạo.
         static Gdi.Color MauChen(string he, Dictionary<string, Gdi.Color> lopBanVe)
         {
             Gdi.Color c;
-            if (lopBanVe.TryGetValue(TIEN_TO_LAYER + he, out c)) return c;
+            if (lopBanVe.TryGetValue(CaiDat.TenLop(he), out c)) return c;
             return MauRgb(Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, MauHe(he)));
         }
 

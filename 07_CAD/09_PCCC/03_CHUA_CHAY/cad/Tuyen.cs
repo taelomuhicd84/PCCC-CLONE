@@ -242,7 +242,7 @@ namespace TKPCCC
             }
             else throw new System.Exception("tuyen: \"kieu\" phải là noi_tiep, tia, xuong_ca, cot hoặc nhanh");
 
-            ObjectId layer = DamBaoLayer(g.Db, g.Tr, TIEN_TO_LAYER + v.ma, MauHe(v.he));
+            ObjectId layer = DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop(v.ma));
             bool nhan = LayCo(o, "nhan", false);
             ObjectId lNhan = nhan ? DamBaoLayer(g.Db, g.Tr, LAYER_NHAN, 7) : ObjectId.Null;
             string chu = v.ma.StartsWith("ONG_", StringComparison.OrdinalIgnoreCase) ? v.ma.Substring(4) : v.ma;
@@ -353,7 +353,7 @@ namespace TKPCCC
                 {
                     List<Point3d> d = ds[i];
                     VatTu vd = tuDong ? MaDn(dm, bang, dem[i], thay) : v;
-                    Polyline ong = TaoPline(d, false, DamBaoLayer(db, tr, TIEN_TO_LAYER + vd.ma, MauHe(vd.he)));
+                    Polyline ong = TaoPline(d, false, DamBaoLopDay(db, tr, CaiDat.TenLop(vd.ma)));
                     ms.AppendEntity(ong);
                     tr.AddNewlyCreatedDBObject(ong, true);
                     dai += ong.Length;

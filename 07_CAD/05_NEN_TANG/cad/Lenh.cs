@@ -176,6 +176,11 @@ namespace TKPCCC
             new[] { "PCCC_DAYBC", "Đi dây báo cháy tự động: hệ thường hoặc hệ địa chỉ", "Chọn Thuong / DiaChi, quét chọn thiết bị một zone (kể cả module ZM, CM, R2ML), bấm tủ TTBC; dây vuông góc, layer theo trang Báo cháy" },
             new[] { "PCCC_THEMBLOCK", "Thêm block của bạn (kể cả block động) vào thư viện", "Chọn block, nhập mã vật tư mới, tên, hệ, đơn vị tính" },
             new[] { "PCCC_GAN", "Gán block có sẵn trong bản vẽ vào mã vật tư", "Chọn block rồi nhập mã: bóc được bản vẽ không vẽ bằng plugin" },
+            new[] { "PCCC_KHOILUONG", "Bóc khối lượng đủ hệ, mở bảng sửa được", "Cả bản vẽ, vùng chọn hoặc theo khu; đọc cả block, layer của bạn; ra Excel" },
+            new[] { "PCCC_KL_EXCEL", "Xuất bảng khối lượng ra Excel", "Ghi cạnh bản vẽ, 4 trang; chưa bóc thì tự bóc cả bản vẽ" },
+            new[] { "PCCC_KL_BANG", "Chèn bảng khối lượng vào bản vẽ", "Bấm góc trên trái, cao chữ; chạy lại thì thay bảng cũ" },
+            new[] { "PCCC_KL_BLOCK", "Block mẫu: thay bằng block của bạn, gán mã", "Gan, Nhanhet, Thay, Doiten, Trave, Thaybanve; hỏi mã rồi chọn block" },
+            new[] { "PCCC_KL_LAYER", "Layer mẫu: đổi tên, tạo, gán layer của bạn", "Gan, Nhanhet, Doiten, Tao, Boten (cả bộ tên $.), Trave" },
             new[] { "PCCC_BOC", "Bóc khối lượng, gửi lên web báo giá", "Chọn vùng (Enter = cả bản vẽ), tách theo tầng, khu nếu muốn" },
             new[] { "PCCC_BANG", "Chèn bảng thống kê vào bản vẽ", "Chạy PCCC_BOC trước (bảng lấy kết quả gần nhất), bấm điểm chèn" },
             new[] { "PCCC_KYHIEU", "Chèn bảng KÝ HIỆU cho mặt bằng (chỉ thiết bị có trên tờ)", "Chọn mặt bằng (Enter = cả bản vẽ), bấm góc trên trái, cao chữ" },
@@ -253,6 +258,10 @@ namespace TKPCCC
                 case "NUOC": return 4;  // cyan
                 case "BINH": return 6;  // tím
                 case "DEN": return 2;   // vàng
+                case "KHOI": return 140; // các hệ dưới: như lop_mau của khoi_luong.json
+                case "KHI": return 200;
+                case "DIEN": return 40;
+                case "LOA": return 11;
                 default: return 30;     // cam: ống, dây
             }
         }

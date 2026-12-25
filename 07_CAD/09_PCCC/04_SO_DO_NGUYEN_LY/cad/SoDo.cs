@@ -269,11 +269,19 @@ namespace TKPCCC
             return id;
         }
 
+        /// Hộp bao nét của block khi ChenThietBi đặt tại gốc với tỉ lệ k.
+        static Extents3d HopBlock(GoiSpec g, VatTu v, double k)
+        {
+            double tl;
+            KL_Khoi(g.Db, g.Tr, v.ma, out tl);
+            return HopBlock(g, v, Matrix3d.Scaling(k * tl, Point3d.Origin));
+        }
+
         /// Hộp bao nét của block (bỏ attribute ẩn) sau phép biến đổi tf.
         static Extents3d HopBlock(GoiSpec g, VatTu v, Matrix3d tf)
         {
-            BlockTable bt = (BlockTable)g.Tr.GetObject(g.Db.BlockTableId, OpenMode.ForRead);
-            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(bt[v.ma], OpenMode.ForRead);
+            double tl;
+            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KL_Khoi(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
             Point3d o = Point3d.Origin.TransformBy(tf);
             Extents3d x = new Extents3d(o, o);
             foreach (ObjectId id in def)
@@ -463,7 +471,7 @@ namespace TKPCCC
                     foreach (KeyValuePair<VatTu, double> kv in z.Dem.Where(q => !LaCoi(q.Key)).OrderBy(q => Hang(q.Key))) // OS&Y trước FS, van báo động
                     {
                         double f = TlKyHieu(kv.Key.ma);
-                        Extents3d e0 = HopBlock(g, kv.Key, Matrix3d.Scaling(k * f, Point3d.Origin));
+                        Extents3d e0 = HopBlock(g, kv.Key, k * f);
                         double x = xc - e0.MinPoint.X / S;
                         Extents3d e = Dat(kv.Key, M(x, y), f);
                         che.Add(e); SoDuoi(e, kv.Value);
@@ -632,7 +640,7 @@ namespace TKPCCC
                 VatTu v = muc[i];
                 if (v.loai == "block")
                 {
-                    Extents3d e0 = HopBlock(g, v, Matrix3d.Scaling(k, Point3d.Origin));
+                    Extents3d e0 = HopBlock(g, v, k);
                     Point3d q = M(xk[c], yc);
                     Dat(v, new Point3d(q.X - (e0.MinPoint.X + e0.MaxPoint.X) / 2, q.Y - (e0.MinPoint.Y + e0.MaxPoint.Y) / 2, 0), 1);
                 }

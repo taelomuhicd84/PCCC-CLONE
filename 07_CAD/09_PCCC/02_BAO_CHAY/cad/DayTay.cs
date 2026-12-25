@@ -72,7 +72,7 @@ namespace TKPCCC
                 }
                 if (ps.Count == 0) throw new System.Exception("vùng chọn không có thiết bị nào (block có mã vật tư)");
                 n = ps.Count;
-                ObjectId layer = DamBaoLayer(db, tr, TIEN_TO_LAYER + v.ma, MauHe(v.he));
+                ObjectId layer = DamBaoLopDay(db, tr, CaiDat.TenLop(v.ma));
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
                 List<List<Point3d>> tuyen = TuyenNoiTiep(new List<List<Point3d>> { ps }, tu, den, 0.1 / m);
                 foreach (List<Point3d> d in tuyen)

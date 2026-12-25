@@ -15,6 +15,7 @@ using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
+using TKPCCC.KhoiLuong;
 using AcApp = Autodesk.AutoCAD.ApplicationServices.Core.Application; // Core: chạy được cả trong accoreconsole (không giao diện)
 
 namespace TKPCCC
@@ -49,7 +50,8 @@ namespace TKPCCC
         {
             if (!br.IsDynamicBlock) return null;
             string kq = null;
-            foreach (DynamicBlockReferenceProperty p in br.DynamicBlockReferencePropertyCollection)
+            using (DynamicBlockReferencePropertyCollection ds = br.DynamicBlockReferencePropertyCollection) // để .NET tự dọn ở luồng khác thì AutoCAD sập, lúc có lúc không
+            foreach (DynamicBlockReferenceProperty p in ds)
             {
                 string v = p.Value as string;
                 if (string.IsNullOrWhiteSpace(v) || p.GetAllowedValues().Length == 0) continue;
@@ -108,7 +110,7 @@ namespace TKPCCC
 
         class Khu
         {
-            public string Ten;
+            public string Ten, Handle = "";
             public List<Point2d> Dinh; // polyline kín
             public Point2d Tam;         // hoặc hình tròn
             public double R;
@@ -146,7 +148,7 @@ namespace TKPCCC
                     Polyline pl = e as Polyline;
                     Circle c = e as Circle;
                     if (e.Layer.Equals(LAYER_SOAT, StringComparison.OrdinalIgnoreCase) || e.Layer.Equals(LAYER_VUNG_BO, StringComparison.OrdinalIgnoreCase)) continue; // vòng dấu soát, ranh phòng bỏ không phải đường bao khu
-                    Khu k = new Khu();
+                    Khu k = new Khu { Handle = e.Handle.ToString() };
                     if (pl != null)
                     {
                         if (pl.NumberOfVertices < 3) continue;
@@ -190,6 +192,10 @@ namespace TKPCCC
             public List<string> TenKhu = new List<string>();
             public HashSet<string> ViTri = new HashSet<string>();
             public int Trung, NgoaiDanhMuc, QuaSau;
+            public int BoHinh; // vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã: không phải tuyến
+            public Dictionary<string, double> Kin = new Dictionary<string, double>(); // layer của người dùng -> mét nét kín nằm thẳng trong Model, đã cộng: mạch vòng, có thể lẫn khung, ký hiệu
+            public HashSet<string> Xref = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // xref không đọc vào trong
+            public Dictionary<string, double> LopBo = new Dictionary<string, double>(); // layer trong BoiCanh.Bo -> số đối tượng đã bỏ
             /// Dòng tách chủng loại block động: khoá DongKhoa(mã, chủng loại). Tong, TheoKhu giữ theo mã cho web, sơ đồ, bảng PCCC_BLOCK.
             public Dictionary<string, double> Dong = new Dictionary<string, double>();
             public Dictionary<string, Dictionary<string, double>> DongKhu = new Dictionary<string, Dictionary<string, double>>();
@@ -200,8 +206,63 @@ namespace TKPCCC
         static string MaCuaDong(string dong) { return dong.Substring(0, dong.IndexOf(TACH_LOAI)); }
         static string LoaiCuaDong(string dong) { return dong.Substring(dong.IndexOf(TACH_LOAI) + 1); }
 
+        /// Mã lấy ở đâu ra, thứ tự ưu tiên giảm dần (THIET_KE.md của 07_BOC_KHOI_LUONG, Đ3, Đ4).
+        enum NguonMa { MaVt, GanTay, Mau, Ten, Alias, MayDoan, Khong }
+
         class BoiCanh
         {
+            // ----- Móc của KL_Quet (07_BOC_KHOI_LUONG/cad/QuetKl.cs); null = đếm như cũ -----
+            /// Nhận từng món kèm đối tượng, phép biến hình của block cha, nguồn mã. Ma "" = nét hoặc block chưa biết mã (nét: Sl vẫn là mét).
+            public Action<Mon, Entity, Matrix3d, NguonMa> NhanMon;
+            /// Block ống gió: true = đã nhận, khỏi đếm như thiết bị. Số lần lặp 0 = chỉ hỏi có phải ống gió không.
+            public Func<BlockReference, Matrix3d, int, bool> OngGio;
+            /// Máy đoán mã cho nét hoặc block chưa ai gán.
+            public Func<Entity, string> Doan;
+            /// Đối tượng hoặc layer không đếm.
+            public HashSet<ObjectId> Bo;
+            public ObjectId Goc; // đối tượng ngoài cùng đang duyệt
+
+            // ----- Phần người dùng gán, áp cho mọi lệnh -----
+            BoDuLieu dl;
+            static bool daBaoDl;
+            public BoDuLieu Dl
+            {
+                get
+                {
+                    if (dl != null) return dl;
+                    try { dl = KL_DuLieu(); }
+                    catch (System.Exception ex)
+                    {
+                        dl = new BoDuLieu();
+                        if (!daBaoDl) AcApp.DocumentManager.MdiActiveDocument.Editor.WriteMessage("\n[TKPCCC] Không đọc được dữ liệu bóc khối lượng (" + ex.Message + "): phần gán layer, block của bạn chưa được áp.");
+                        daBaoDl = true;
+                    }
+                    return dl;
+                }
+            }
+            /// Layer -> mã tuyến theo bảng layer mẫu rồi PCCC_<mã>; "" = layer có gán nhưng không phải tuyến, null = không biết.
+            public readonly Dictionary<string, string> LopMa = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            /// Định nghĩa block -> chữ và số đối tượng trong block (KL_Ruot).
+            public readonly Dictionary<ObjectId, RuotBlock> Ruot = new Dictionary<ObjectId, RuotBlock>();
+            HashSet<string> tenGan; Dictionary<string, string> tenThay;
+            /// Mã người dùng gán cho block: "tên|trạng thái|vân tay" > "tên|trạng thái" > "tên|" (mọi trạng thái) > block của tôi thay mẫu. null = chưa gán.
+            public string GanTay(BlockReference br, string ten)
+            {
+                if (tenGan == null)
+                {
+                    tenGan = new HashSet<string>(Dl.GanBlock.Keys.Select(k => k.Split('|')[0]), StringComparer.OrdinalIgnoreCase);
+                    tenThay = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (KeyValuePair<string, string> p in Dl.BlockThay) tenThay[p.Value] = p.Key;
+                }
+                string ma;
+                if (tenGan.Contains(ten))
+                {
+                    string khoa = ten + "|" + (ChungLoai(br) ?? "");
+                    if (Dl.GanBlock.TryGetValue(khoa + "|" + KL_Ruot(br, this).VanTay, out ma) || Dl.GanBlock.TryGetValue(khoa, out ma) || Dl.GanBlock.TryGetValue(ten + "|", out ma)) return ma;
+                }
+                return tenThay.TryGetValue(ten, out ma) ? ma : null;
+            }
+
             public Transaction Tr;
             public FileDanhMuc Dm;
             public Dictionary<string, string> Alias;
@@ -231,8 +292,14 @@ namespace TKPCCC
             {
                 Entity e = bc.Tr.GetObject(id, OpenMode.ForRead) as Entity;
                 BlockReference br = e as BlockReference;
-                if (br != null) { if (!(br is Table) && (MaThietBi(br, bc) != null || CoThietBi(br.BlockTableRecord, bc))) { co = true; break; } }
-                else if (e is Curve && e.Layer.StartsWith(TIEN_TO_LAYER, StringComparison.OrdinalIgnoreCase)) { co = true; break; }
+                NguonMa ng;
+                if (br != null)
+                {
+                    if (br is Table) continue;
+                    string ma = MaKhoi(br, bc, out ng);
+                    if (ma != null ? ma != BoDuLieu.BO_QUA : CoThietBi(br.BlockTableRecord, bc) || bc.OngGio != null && bc.OngGio(br, Matrix3d.Identity, 0)) { co = true; break; }
+                }
+                else if (e is Curve && (e.Layer.StartsWith(TIEN_TO_LAYER, StringComparison.OrdinalIgnoreCase) || MaTuyen(e, bc, out ng) != null)) { co = true; break; }
             }
             bc.CoTb[bid] = co;
             return co;
@@ -245,13 +312,14 @@ namespace TKPCCC
             kl[ma] = cu + sl;
         }
 
+        static string TenKhu(BoiCanh bc, Point3d p) { Khu k = bc.Khu.FirstOrDefault(x => x.Chua(p)); return k != null ? k.Ten : bc.Khu.Count == 0 ? "" : KHU_NGOAI; }
+
         static void Ghi(BoiCanh bc, string ma, double sl, Point3d p, string loai)
         {
             Cong(bc.Kq.Tong, ma, sl);
             Cong(bc.Kq.Dong, DongKhoa(ma, loai), sl);
             if (bc.Khu.Count == 0) return;
-            Khu k = bc.Khu.FirstOrDefault(x => x.Chua(p));
-            string ten = k != null ? k.Ten : KHU_NGOAI;
+            string ten = TenKhu(bc, p);
             if (!bc.Kq.TheoKhu.ContainsKey(ten)) { bc.Kq.TheoKhu[ten] = new Dictionary<string, double>(); bc.Kq.DongKhu[ten] = new Dictionary<string, double>(); }
             Cong(bc.Kq.TheoKhu[ten], ma, sl);
             Cong(bc.Kq.DongKhu[ten], DongKhoa(ma, loai), sl);
@@ -260,42 +328,95 @@ namespace TKPCCC
         /// Mã viết theo danh mục: "bc_khoi" gõ tay ở attribute là BC_KHOI, không thành loại thứ hai. Mã lạ giữ nguyên.
         static string MaChuan(BoiCanh bc, string ma) { VatTu v = TimMa(bc.Dm, ma); return v != null ? v.ma : ma; }
 
-        /// Mã thiết bị của block: attribute MA_VT > gán riêng trạng thái block động ("tên|chủng loại", PCCC_GAN Rieng) > tên block là mã
-        /// trong danh mục > tên block đã gán (PCCC_GAN). null = không phải thiết bị.
-        static string MaThietBi(BlockReference br, BoiCanh bc)
+        /// Mã thiết bị của block, null = không phải thiết bị (hoặc người dùng bảo đừng đếm).
+        static string MaThietBi(BlockReference br, BoiCanh bc) { NguonMa ng; string ma = MaKhoi(br, bc, out ng); return ma == BoDuLieu.BO_QUA ? null : ma; }
+
+        /// Attribute MA_VT > người dùng gán, thay mẫu (bóc khối lượng) > gán riêng trạng thái block động ("tên|chủng loại", PCCC_GAN Rieng) > tên block là mã
+        /// trong danh mục > tên block đã gán (PCCC_GAN) > máy đoán. Trả BO_QUA khi người dùng bảo đừng đếm.
+        static string MaKhoi(BlockReference br, BoiCanh bc, out NguonMa nguon)
         {
+            nguon = NguonMa.MaVt;
             foreach (ObjectId id in br.AttributeCollection)
             {
                 AttributeReference ar = bc.Tr.GetObject(id, OpenMode.ForRead) as AttributeReference;
                 if (ar != null && ar.Tag.ToUpperInvariant() == TAG_MA && ar.TextString.Trim() != "") return MaChuan(bc, ar.TextString.Trim());
             }
-            string ten = TenBlock(br, bc.Tr), ma;
+            string ten = TenBlock(br, bc.Tr), ma = bc.GanTay(br, ten);
+            nguon = NguonMa.GanTay;
+            if (ma != null) return ma == BoDuLieu.BO_QUA ? ma : MaChuan(bc, ma);
+            nguon = NguonMa.Alias;
             if (br.IsDynamicBlock && bc.CoAliasLoai(ten))
             {
                 string loai = ChungLoai(br);
                 if (loai != null && bc.Alias.TryGetValue(ten + "|" + loai, out ma)) return MaChuan(bc, ma);
             }
             VatTu v = TimMa(bc.Dm, ten);
-            if (v != null && v.loai == "block") return v.ma;
-            return bc.Alias.TryGetValue(ten, out ma) ? MaChuan(bc, ma) : null;
+            if (v != null && v.loai == "block") { nguon = NguonMa.Ten; return v.ma; }
+            if (bc.Alias.TryGetValue(ten, out ma)) return MaChuan(bc, ma);
+            ma = bc.Doan == null ? null : bc.Doan(br);
+            nguon = ma != null ? NguonMa.MayDoan : NguonMa.Khong;
+            return ma;
+        }
+
+        /// Khoá "tên|màu|kiểu nét" của một nét, như LopLa.Khoa.
+        static string KhoaNet(Entity e) { return e.Layer + "|" + e.ColorIndex + "|" + e.Linetype; }
+
+        /// Mã tuyến (ống, dây) của nét theo layer: người dùng gán "layer|màu|kiểu nét" > gán theo tên layer > bảng layer mẫu > PCCC_<mã> > máy đoán. null = không phải tuyến.
+        static string MaTuyen(Entity e, BoiCanh bc, out NguonMa nguon)
+        {
+            string lop = e.Layer, ma = null;
+            nguon = NguonMa.GanTay;
+            Dictionary<string, string> gan = bc.Dl.GanLop;
+            if (gan.Count > 0 && (gan.TryGetValue(KhoaNet(e), out ma) || gan.TryGetValue(lop, out ma))) return MaLaTuyen(bc, ma);
+            bool plugin = lop.StartsWith(TIEN_TO_LAYER, StringComparison.OrdinalIgnoreCase);
+            nguon = plugin ? NguonMa.Ten : NguonMa.Mau;
+            if (!bc.LopMa.TryGetValue(lop, out ma))
+            {
+                ma = CaiDat.MaLop(lop) ?? (plugin ? lop.Substring(TIEN_TO_LAYER.Length) : null);
+                bc.LopMa[lop] = ma = ma == null ? null : MaLaTuyen(bc, ma) ?? "";
+            }
+            if (!string.IsNullOrEmpty(ma)) return ma;
+            if (ma == null || plugin) // layer PCCC_ONG... không có trong danh mục vẫn cho máy đoán
+            {
+                ma = bc.Doan == null ? null : bc.Doan(e);
+                nguon = ma != null ? NguonMa.MayDoan : NguonMa.Khong;
+                return ma;
+            }
+            return null;
+        }
+        static string MaLaTuyen(BoiCanh bc, string ma) { VatTu v = TimMa(bc.Dm, ma); return v != null && v.loai == "tuyen" ? v.ma : null; }
+
+        static readonly string[] NGUON_CHU = { " (MA_VT)", " (gán tay)", " (mẫu)", "", " (block_alias)", " (máy đoán)", "" }; // theo thứ tự NguonMa
+        static void BaoMon(BoiCanh bc, Entity e, Matrix3d tf, string ma, double sl, Point3d p, string quyCach, NguonMa nguon)
+        {
+            if (bc.NhanMon == null) return;
+            BlockReference br = e as BlockReference;
+            bc.NhanMon(new Mon { Ma = ma ?? "", Sl = sl, X = p.X, Y = p.Y, QuyCach = quyCach ?? "", Khu = TenKhu(bc, p), Handle = bc.Goc.Handle.ToString(), Cach = br != null ? CachKl.Dem : CachKl.Do,
+                Ngo = nguon == NguonMa.MayDoan, Nguon = (br != null ? "block " + TenBlock(br, bc.Tr) : "layer " + e.Layer) + NGUON_CHU[(int)nguon] }, e, tf, nguon);
         }
 
         /// nhan = số lần lặp của các MINSERT cha (block nằm trong MINSERT 3x4 được đếm 12 lần).
         static void Duyet(Entity e, Matrix3d tf, int sau, int nhan, BoiCanh bc)
         {
+            if (sau == 0) bc.Goc = e.ObjectId;
             if (!e.Visible) return; // ẩn theo visibility của dynamic block cha
+            if (bc.Bo != null && (bc.Bo.Contains(e.ObjectId) || bc.Bo.Contains(e.LayerId))) { Cong(bc.Kq.LopBo, e.Layer, 1); return; }
             if (e is Table) return; // Table kế thừa BlockReference: ký hiệu trong bảng thống kê không phải thiết bị
             if (e.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) return; // ký hiệu sơ đồ nguyên lý (SoDo.cs): thiết bị thật đếm ở mặt bằng
             BlockReference br = e as BlockReference;
             if (br != null)
             {
                 BlockTableRecord btr = (BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
-                if (btr.IsFromExternalReference || btr.IsDependent) return; // bỏ XREF (cửa, nội thất của kiến trúc)
+                if (btr.IsFromExternalReference || btr.IsDependent) { bc.Kq.Xref.Add(btr.Name); return; } // bỏ XREF (cửa, nội thất của kiến trúc)
                 if (btr.Name.StartsWith(TKPCCC.TinhToan.KyHieuSd.TIEN_TO_BLOCK, StringComparison.OrdinalIgnoreCase)) return; // ký hiệu sơ đồ chữa cháy: thiết bị thật đếm ở mặt bằng
                 MInsertBlock mi = br as MInsertBlock;
                 int lap = nhan * (mi != null ? mi.Rows * mi.Columns : 1);
-                string ma = MaThietBi(br, bc);
+                if (bc.OngGio != null && bc.OngGio(br, tf, lap)) return;
+                NguonMa nk;
+                string ma = MaKhoi(br, bc, out nk);
                 Point3d p = br.Position.TransformBy(tf);
+                if (ma == null || ma == BoDuLieu.BO_QUA) BaoMon(bc, br, tf, ma, lap, p, bc.NhanMon == null ? null : ChungLoai(br), nk);
+                if (ma == BoDuLieu.BO_QUA) return;
                 if (ma != null)
                 {
                     if (lap == 1)
@@ -306,7 +427,9 @@ namespace TKPCCC
                         if (!bc.Kq.ViTri.Add(key)) { bc.Kq.Trung++; return; }
                     }
                     if (TimMa(bc.Dm, ma) == null) bc.Kq.NgoaiDanhMuc += lap;
-                    Ghi(bc, ma, lap, p, ChungLoai(br));
+                    string loai = ChungLoai(br);
+                    Ghi(bc, ma, lap, p, loai);
+                    BaoMon(bc, br, tf, ma, lap, p, loai, nk);
                     return;
                 }
                 if (sau >= SAU_TOI_DA) { bc.Kq.QuaSau++; return; }
@@ -320,14 +443,26 @@ namespace TKPCCC
                 return;
             }
             Curve c = e as Curve;
-            if (c == null || !e.Layer.StartsWith(TIEN_TO_LAYER, StringComparison.OrdinalIgnoreCase)) return;
-            VatTu v = TimMa(bc.Dm, e.Layer.Substring(TIEN_TO_LAYER.Length));
-            if (v == null || v.loai != "tuyen" || TT_DocXData(e).ContainsKey("sodo")) return; // nét sơ đồ chữa cháy có thể nằm trên layer ống của người dùng
+            if (c == null) return;
+            NguonMa nl;
+            string mt = MaTuyen(e, bc, out nl);
+            if (mt == null && bc.NhanMon == null || TT_DocXData(e).ContainsKey("sodo")) return; // nét sơ đồ chữa cháy có thể nằm trên layer ống của người dùng
+            // Layer PCCC_<mã> do plugin vẽ: lệnh cũ cộng mọi đường như trước. Layer của người dùng có cả vòng tròn, cột chữ I, mũi chỉ: cộng nét hở, và polyline kín nằm thẳng trong Model (ống mạch vòng: hai bản vẽ thật bỏ nó thì thiếu 150-290 m).
+            bool plugin = nl == NguonMa.Ten;
+            if (!(plugin && bc.NhanMon == null) && !(c is Line || c is Arc || (c is Polyline || c is Polyline2d || c is Polyline3d) && (plugin || !c.Closed || sau == 0)))
+            {
+                if (mt != null) bc.Kq.BoHinh++;
+                return;
+            }
             double dai;
             try { dai = c.GetDistanceAtParameter(c.EndParam) - c.GetDistanceAtParameter(c.StartParam); }
             catch (Autodesk.AutoCAD.Runtime.Exception) { return; } // đường suy biến (độ dài 0), xline/ray
             // Đoạn tính vào khu chứa trung điểm.
-            Ghi(bc, v.ma, nhan * dai * bc.HeSo * Math.Abs(tf.GetScale()), c.GetPointAtDist(dai / 2).TransformBy(tf), null);
+            Point3d giua = c.GetPointAtDist(dai / 2).TransformBy(tf);
+            dai = nhan * dai * bc.HeSo * Math.Abs(tf.GetScale());
+            if (mt != null) Ghi(bc, mt, dai, giua, null);
+            if (mt != null && !plugin && c.Closed) Cong(bc.Kq.Kin, e.Layer, dai);
+            BaoMon(bc, e, tf, mt, dai, giua, null, nl);
         }
 
         static void BocKhoiLuong()
@@ -393,6 +528,8 @@ namespace TKPCCC
             if (kq.Trung > 0) ed.WriteMessage("\nĐã bỏ " + kq.Trung + " block trùng vị trí (copy đè).");
             if (kq.NgoaiDanhMuc > 0) ed.WriteMessage("\nChú ý: " + kq.NgoaiDanhMuc + " block có MA_VT ngoài danh mục vat_tu.json.");
             if (kq.QuaSau > 0) ed.WriteMessage("\nChú ý: " + kq.QuaSau + " block lồng sâu hơn " + SAU_TOI_DA + " tầng chưa được quét.");
+            foreach (KeyValuePair<string, double> k in kq.Kin) ed.WriteMessage("\nĐã cộng " + So(k.Value) + " m nét kín trên layer " + k.Key + " (coi là mạch vòng): là khung, ký hiệu thì chuyển layer rồi bóc lại.");
+            if (kq.BoHinh > 0) ed.WriteMessage("\nĐã bỏ " + kq.BoHinh + " vòng tròn, spline, mũi chỉ, nét kín trong block trên layer đã gán mã (không phải tuyến).");
             doc.UserData["TKPCCC_KQ"] = kq; // cho PCCC_BANG
 
             string banVe = Path.GetFileNameWithoutExtension(doc.Name);
@@ -494,9 +631,11 @@ namespace TKPCCC
                     string m = MaCuaDong(dong[i]);
                     VatTu v = TimMa(dm, m);
                     t.Cells[r, 0].TextString = (i + 1).ToString();
-                    if (bt.Has(m))
+                    string kh = KL_TenKhoi(m); // block của người dùng thay mẫu
+                    if (!bt.Has(kh)) kh = m;
+                    if (bt.Has(kh))
                     {
-                        t.Cells[r, 1].BlockTableRecordId = bt[m];
+                        t.Cells[r, 1].BlockTableRecordId = bt[kh];
                         t.Cells[r, 1].Contents[0].IsAutoScale = true; // ký hiệu co theo ô
                     }
                     else t.Cells[r, 1].TextString = v != null && v.loai == "tuyen" ? "—" : m;

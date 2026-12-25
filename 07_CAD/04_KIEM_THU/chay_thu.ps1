@@ -55,6 +55,8 @@ $env:ACAD_GOC = $ACAD; $ACAD = $T
 $env:TKPCCC_THU_DONG = "$T\thu_dong.txt"
 '{"Pilot Light - Metric":"DEN_EXIT","Pilot Light - Metric|Amber":"DEN_SUCO","Hex Socket Bolt (Side) - Metric":"BINH_BOT"}' | Set-Content -Encoding ascii "$T\block_alias.json"
 Copy-Item "$GOC\03_DU_LIEU\vat_tu.json" $T
+Copy-Item "$GOC\03_DU_LIEU\khoi_luong.json" $T  # layer mau, nhan dang, quy tac cua boc khoi luong
+New-Item -ItemType Directory "$T\rieng" | Out-Null; $env:TKPCCC_MAU_RIENG = "$T\rieng"  # bang gan, block rieng cua nguoi dung: khong doc, khong ghi ban that
 Copy-Item "$GOC\03_DU_LIEU\khoang_cach_rai.json" $T  # tri so rai theo tieu chuan (rai / PCCC_RAI khong co s)
 Copy-Item "$GOC\03_DU_LIEU\ong_nhanh_dn.json" $T  # bang DN theo so dau phun (PCCC_TUYEN TuDong)
 Copy-Item "$GOC\07_CAD\01_TRI_THUC_VE\ve\mau-thuyet-minh-pccc.md" $T  # van thuyet minh mau (PCCC_THUYETMINH)
@@ -4233,6 +4235,15 @@ foreach ($s in 'thu_tinh_toan.ps1', 'thu_cad_tinh.ps1', 'thu_trang.ps1') {
   $ma = $LASTEXITCODE
   $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
   Kiem ($ma -eq 0) "19_TINH_TOAN_PCCC ${s}: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
+}
+# 07_BOC_KHOI_LUONG: loi thuan, ca lenh trong accoreconsole (dung DLL vua dich), cua so tren desktop an.
+$KL = "$GOC\07_CAD\09_PCCC\07_BOC_KHOI_LUONG\04_KIEM_THU"
+foreach ($s in 'thu_kl_thuan.ps1', 'thu_kl.ps1', 'thu_kl_mau.ps1', 'thu_kl_trang.ps1') {
+  $them = if ($s -in 'thu_kl.ps1', 'thu_kl_mau.ps1') { '-Dll', $T } else { @() }
+  $o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$KL\$s" @them)
+  $ma = $LASTEXITCODE
+  $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
+  Kiem ($ma -eq 0) "07_BOC_KHOI_LUONG ${s}: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
 }
 "Thu muc thu: $T"
 Stop-Process -Id $canh.Id -Force -ErrorAction SilentlyContinue

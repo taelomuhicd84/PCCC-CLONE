@@ -65,14 +65,14 @@ namespace TKPCCC
             Editor ed = doc.Editor;
             VatTu v = HoiMa(ed, dm, "tuyen", "Mã ống/dây (vd ONG_DN50, DAY_BC)");
             if (v == null) return;
-            ObjectId lop;
+            ObjectId lop; string tenLop = CaiDat.TenLop(v.ma);
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                lop = DamBaoLayer(db, tr, TIEN_TO_LAYER + v.ma, MauHe(v.he));
+                lop = DamBaoLopDay(db, tr, tenLop);
                 db.Clayer = lop;
                 tr.Commit();
             }
-            ed.WriteMessage("\nLayer hiện hành: " + TIEN_TO_LAYER + v.ma + ". Vẽ tuyến " + v.ten + ".");
+            ed.WriteMessage("\nLayer hiện hành: " + tenLop + ". Vẽ tuyến " + v.ten + ".");
             // Tự hỏi điểm (16/11: SendStringToExecute("_.PLINE") chạy sau khi lệnh xong nên trong file .scr toạ độ bị đọc thành lệnh).
             List<Point3d> ps = new List<Point3d>();
             ObjectId id = ObjectId.Null;
