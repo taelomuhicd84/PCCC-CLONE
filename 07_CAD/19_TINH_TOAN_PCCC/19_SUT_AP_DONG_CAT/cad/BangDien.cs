@@ -63,10 +63,16 @@ namespace TKPCCC.TinhToan.Dien
         }
 
         /// Hệ số nhiệt độ không khí (bảng gốc ở 30 °C). Giữa hai cột lấy cột nóng hơn; NaN khi nóng hơn cả bảng (PVC trên 60 °C, XLPE trên 80 °C).
-        public static double KNhiet(string cachDien, double doC)
+        public static double KNhiet(string cachDien, double doC) { return TraNhiet("nhiet", 30, cachDien, doC); }
+
+        /// Hệ số nhiệt độ đất (bảng gốc ở 20 °C), tra cùng cách; NaN khi PVC trên 60 °C, XLPE trên 80 °C.
+        public static double KNhietDat(string cachDien, double doC) { return TraNhiet("nhiet_dat", 20, cachDien, doC); }
+
+        // bảng không có cột của nhiệt độ gốc (hệ số 1); cột liền trước nó thấp hơn 5 °C
+        static double TraNhiet(string bang, double goc, string cachDien, double doC)
         {
-            double[] cot = Day("day", "nhiet"), k = Day("nhiet", cachDien);
-            if (doC > 25 && doC <= 30) return 1;
+            double[] cot = Day("day", bang), k = Day(bang, cachDien);
+            if (doC > goc - 5 && doC <= goc) return 1;
             for (int i = 0; i < k.Length; i++) if (doC <= cot[i]) return k[i];
             return double.NaN;
         }

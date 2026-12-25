@@ -1,6 +1,8 @@
 // DocSoDoDien.cs — phép tính 19: hiểu một sơ đồ điện một sợi từ chữ và nét của bản vẽ ⇒ danh sách lộ (tủ cấp, tủ nhận, thiết bị, cáp, công suất). File thuần.
 // Cách đọc: (1) mỗi chữ phân loại: thiết bị, cáp, công suất, chiều dài, máy biến áp, còn lại là tên; các dòng xếp chồng gom thành một vật theo hướng của chính chữ đó.
 // (2) thử bốn hướng nhánh: nét dọc là dây, nét ngang dây chạm vào là thanh cái, tên ở đuôi dây là tải; vật gắn vào dây gần nhất. (3) lần ngược từ thanh cái lên tủ, lên máy biến áp.
+// Cáp ghi trên đường gióng ngang có gạch chéo: của các dây bị gạch. Bảng phụ tải dưới sơ đồ: ô thẳng cột với dây. Dây chỉ có công suất hoặc chỉ có cáp mà không dính tới
+// thiết bị, máy biến áp nào thì không phải lộ điện (bảng ký hiệu đèn, trục báo cháy, ống nước).
 // Mọi khoảng cách tính theo h = cao chữ trung vị của chữ kỹ thuật. Chỗ không chắc ghi LuuY.
 using System;
 using System.Collections.Generic;
@@ -12,7 +14,7 @@ namespace TKPCCC.TinhToan.Dien
 {
     public static class DocSoDoDien
     {
-        enum Loai { Ten, ThietBi, Cap, KW, Dai, Nguon }
+        enum Loai { Ten, ThietBi, Cap, KW, Dai, Nguon, HangTen }
 
         /// Một vật trên sơ đồ: một hay nhiều dòng chữ đã gom.
         class Vat
@@ -21,12 +23,14 @@ namespace TKPCCC.TinhToan.Dien
             public readonly List<ChuBv> Chu = new List<ChuBv>();
             public readonly Dictionary<string, string> O = new Dictionary<string, string>(); // khoá cột CotLo ⇒ trị số; riêng "KVA"
             public bool TuKhoa;                                 // thiết bị: có chữ MCB, MCCB...
+            public readonly List<string> Ghi = new List<string>(); // lưu ý, chỉ báo khi vật này được dùng
+            public readonly List<Vat> Con = new List<Vat>();    // các dòng trước khi gom, để tách lại khi mỗi dòng là tên của một dây
             public double X1, Y1, X2, Y2;                       // khung chữ trong khung nhìn đã quay
             public double Xm { get { return (X1 + X2) / 2; } }
             public double Ym { get { return (Y1 + Y2) / 2; } }
             public string Dong(string noi) { return string.Join(noi, Chu.Select(c => c.Chu).ToArray()); }
         }
-        class Ngang { public double Y, X1, X2; public Vat Ten; public string TenTam; }
+        class Ngang { public double Y, X1, X2; public Vat Ten; public string TenTam; public Ngang Tren; }
         class Day { public double X, Tren, Duoi; public readonly List<double[]> Ho = new List<double[]>(); public Vat Cuoi; public Ngang Dau; public List<Vat> Giua = new List<Vat>(), Mon = new List<Vat>(); }
 
         // ---------------------------------------------------------------- đọc từng chữ
@@ -42,9 +46,13 @@ namespace TKPCCC.TinhToan.Dien
         static readonly Regex R_LOI2 = new Regex(@"(?<![\d.,])([1-6])\s*X\s*([1-5])\s*(C?)\s*[X\-]\s*()" + SO);                                    // 2X1CX2.5, 2X4X95
         static readonly Regex R_LOI1 = new Regex(@"(?<![\d.,])([1-5])\s*(?:([CG])\s*[X\-]?|X)\s*\(?\s*" + SO);                                       // 2CX4, 4X16, 5G6, 2X(2.5
         static readonly Regex R_TU = new Regex(@"^\W*(TU (DIEN|PHAN PHOI|PP|BOM|CAP NGUON|UU TIEN|KHONG UU TIEN|TONG|NGUON|DONG LUC)|(TD|DB|MDB|SMDB|MSB|LVMDB|MCC|LP|PP)(?![A-Z]{5}))");
-        static readonly Regex R_MA_TU = new Regex(@"(?<![\p{L}\d])(?:T[ĐD]|DB|MDB|SMDB|MSB|LVMDB|MCC|LP|PP)(?:[-._/][A-ZĐ0-9]+)+(?![\p{L}\d])|(?<![\p{L}\d])(?:MDB|SMDB|MSB|LVMDB)\d*(?![\p{L}\d])");
+        static readonly Regex R_MA_TU = new Regex(@"(?<![\p{L}\d])(?:T[ĐD]|DB|MDB|SMDB|MSB|LVMDB|MCC|LP|PP)(?:[-._/][A-ZĐ0-9]+| ?- ?\d+| ?/ ?[A-Z0-9]{1,4})+(?![\p{L}\d]|[.,]\d)|(?<![\p{L}\d])(?:MDB|SMDB|MSB|LVMDB)\d*(?![\p{L}\d])");
         const string MA = @"[A-ZĐ][A-ZĐ0-9]*(?:[-./_][A-ZĐ0-9]+)*(?: ?\d+)?";
         static readonly Regex R_MA = new Regex("^\\(?(" + MA + ")\\)?$"), R_MA_TEN = new Regex("^\\(?(" + MA + ")\\)?(?:\\s*:\\s*| [-–] )(\\S+ .+)$");
+
+        const string TIEU_DE_TEN = "(TEN )?(PHU )?TAI|TEN THIET BI|LOAD|MO TA|DIEN GIAI";
+        static readonly Regex R_HANG_TEN = new Regex(@"^\W*(" + TIEU_DE_TEN + @")\W*$"), R_HANG_KW = new Regex(@"^\W*(CONG SUAT|POWER|P)(?![A-Z]{3})\D*[(\[/, ]\s*(KW|W|HP)\s*[)\]]?\W*$"), R_SO = new Regex(@"^\d+([.,]\d+)?$");
+        static readonly Regex R_DU_PHONG = new Regex(@"^\W*((?=\S*\d)[A-Z0-9./-]+\W+)?((LO|MACH|NHANH) )?(DU PHONG|SPARE|DU TRU)(\W+[A-Z]?\d+)?\W*$"); // cả tên chỉ là "dự phòng"; "BƠM DỰ PHÒNG" là lộ thật
 
         static double So(string s) { return double.Parse(s.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture); }
         /// Số viết vào ô của lộ: phẩy thập phân, không nhóm nghìn.
@@ -52,7 +60,9 @@ namespace TKPCCC.TinhToan.Dien
         static int SoTu(string s) { return Regex.Matches(s, @"\p{L}{2,}").Count; }
         static string Khoa(string s) { return Regex.Replace(ChuVn.BoDau(s).ToUpperInvariant(), "[^A-Z0-9]", ""); }
         static string Tim1(Regex r, ref string s) { Match m = r.Match(s); if (!m.Success) return null; s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); return m.Groups[1].Value; }
-        static string CoS(string s) { string v = So(s).ToString("0.##", CultureInfo.InvariantCulture); return Array.IndexOf(CO_DAY, v) < 0 ? null : Viet(So(s)); }
+        static bool CoChuan(string s) { return Array.IndexOf(CO_DAY, So(s).ToString("0.##", CultureInfo.InvariantCulture)) >= 0; }
+        /// Cỡ dây; cỡ lạ (8 mm²) chỉ nhận khi dòng chữ có ghi mm².
+        static string CoS(string s, bool coMm) { return CoChuan(s) || (coMm && So(s) > 0 && So(s) <= 1000) ? Viet(So(s)) : null; }
 
         /// Phần số liệu của thiết bị trong một dòng ("MCB 2P-10A-16KA", "10A", "100AF/75AT", "C16"). null = dòng không phải của thiết bị.
         static Vat DocThietBi(string k)
@@ -71,7 +81,7 @@ namespace TKPCCC.TinhToan.Dien
             if (m.Success && !v.O.ContainsKey("AT"))
             {
                 double a = So(m.Groups[1].Value), b = So(m.Groups[2].Value);
-                v.O["AF"] = Viet(Math.Max(a, b)); v.O["AT"] = Viet(Math.Min(a, b)); s = s.Remove(m.Index, m.Length);
+                v.O["AF"] = Viet(Math.Max(a, b)); v.O["AT"] = Viet(Math.Min(a, b)); v.O["CHEO"] = "1"; s = s.Remove(m.Index, m.Length);
             }
             if (!v.O.ContainsKey("AT") && ((t = Tim1(new Regex(@"(?<![\d.,])(\d+(?:[.,]\d+)?)\s*A(?![A-Z])"), ref s)) != null || (t = Tim1(new Regex(@"(?<![A-Z0-9])[BCD]\s?(\d{1,3})(?![\d.,])"), ref s)) != null)) v.O["AT"] = Viet(So(t));
             if (v.TuKhoa ? SoTu(s) > 3 : v.O.Count == 0 || Regex.IsMatch(s, @"[\p{L}\d]")) return null;
@@ -88,24 +98,25 @@ namespace TKPCCC.TinhToan.Dien
             if (loai.Success) { v.O["CAP"] = loai.Value.Trim('-', '/', '.'); s = R_CAP_LOAI.Replace(s, " ", 1); }
             string pe = null, n = null, soi = null, loi = null, day = null; int ruot = 0;
             Match m = R_PE.Match(s);
-            if (m.Success) { pe = CoS(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value); if (pe != null) s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); }
+            if (m.Success) { pe = CoS(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, coMm); if (pe != null) s = s.Remove(m.Index, m.Length).Insert(m.Index, " "); }
             Match mn = R_N.Match(s); bool chuN = false;
             if (mn.Success)
             {
                 string g = mn.Groups[1].Success ? mn.Groups[1].Value : mn.Groups[2].Success ? mn.Groups[2].Value : mn.Groups[3].Value;
-                n = CoS(g); chuN = !mn.Groups[3].Success; if (n != null) s = s.Remove(mn.Index, mn.Length).Insert(mn.Index, " ");
+                n = CoS(g, coMm); chuN = !mn.Groups[3].Success; if (n != null) s = s.Remove(mn.Index, mn.Length).Insert(mn.Index, " ");
             }
             m = R_LOI3.Match(s); if (!m.Success) m = R_LOI2.Match(s);
-            if (m.Success && CoS(m.Groups[5].Value) != null)
+            if (m.Success)
             {
-                day = CoS(m.Groups[5].Value); int a = int.Parse(m.Groups[1].Value), b = int.Parse(m.Groups[2].Value);
+                if (CoS(m.Groups[5].Value, coMm) == null) return null;
+                day = CoS(m.Groups[5].Value, coMm); int a = int.Parse(m.Groups[1].Value), b = int.Parse(m.Groups[2].Value);
                 if (m.Groups[4].Length > 0) { soi = a.ToString(); ruot = b; loi = "1C"; }   // 2x(3x(1Cx240)): hai nhóm cáp một lõi
                 else if (b == 1) { ruot = a; loi = "1C"; }                                    // 3x(1Cx50): một nhóm cáp một lõi
                 else { if (a > 1) soi = a.ToString(); ruot = b; }
             }
-            else if ((m = R_LOI1.Match(s)).Success && CoS(m.Groups[3].Value) != null)
+            else if ((m = R_LOI1.Match(s)).Success && CoS(m.Groups[3].Value, coMm) != null)
             {
-                day = CoS(m.Groups[3].Value); ruot = int.Parse(m.Groups[1].Value);
+                day = CoS(m.Groups[3].Value, coMm); ruot = int.Parse(m.Groups[1].Value);
                 if (m.Groups[2].Value == "G" && ruot > 2) { ruot--; pe = pe ?? day; }         // 3G2,5: đã kể dây PE
             }
             if (day == null) { if (pe == null && !(v.O.ContainsKey("CAP") && R_CAP_CHAC.IsMatch(v.O["CAP"]))) return null; }
@@ -149,29 +160,56 @@ namespace TKPCCC.TinhToan.Dien
                 m = Regex.Match(k, @"(\d)\s*X\s*\d[\d.,]*\s*KVA"); if (m.Success) luuY.Add("\"" + raw + "\": có " + m.Groups[1].Value + " máy biến áp, máy chỉ lấy công suất một máy");
             }
             if (v == null && Regex.IsMatch(k, @"^(TBA|MBA|TRAM BIEN AP|MAY BIEN AP|TRANSFORMER)(?![A-Z])") && SoTu(k) <= 6) { v = new Vat(); v.L = Loai.Nguon; }
-            if (v == null && (m = Regex.Match(k, @"(?:(?<![A-Z])P\s?[A-Z]{0,3}\s*[=:]\s*|CONG SUAT\s*[=:]?\s*)?(?:(?<![\d.,])(\d{1,2})\s*X\s*)?(?<![\d.,])(\d[\d.,]*)\s*(KW|W)(?![A-Z])")).Success)
+            if (v == null && (m = Regex.Match(k, @"(?:(?<![A-Z])P\s?[A-Z]{0,3}\s*[=:]\s*|CONG SUAT\s*[=:]?\s*)?(?:(?<![\d.,])(\d{1,2})\s*X\s*)?(?<![\d.,])(\d[\d.,]*)\s*(KW|W|HP)(?![A-Z])")).Success)
             {
-                string so = m.Groups[2].Value.TrimEnd('.', ',');
+                string so = m.Groups[2].Value.TrimEnd('.', ','); List<string> ghi = new List<string>();
                 // trên sơ đồ "1.125 kW" là 1,125 kW: một dấu chấm luôn là thập phân
                 double p = Regex.IsMatch(so, @"^\d+\.\d+$") ? So(so) : SoVn.DocSoNhap(so);
                 if (m.Groups[1].Success) p *= So(m.Groups[1].Value);
                 if (m.Groups[3].Value == "W") p /= 1000;
-                if (Regex.IsMatch(so, @"^[1-9]\d{0,2}\.\d{3}$")) luuY.Add("\"" + raw + "\": đọc là " + Viet(p) + " kW, xem lại nếu dấu chấm là phân cách nghìn");
-                v = new Vat(); v.L = Loai.KW; if (p > 0) v.O["P"] = Viet(p);
-                string con = (raw.Remove(m.Index, m.Length).Insert(m.Index, " ")).Trim(' ', '-', '(', ')', ':', ',', ';', '–');
+                if (m.Groups[3].Value == "HP") { p = Math.Round(p * 0.746, 3); ghi.Add("\"" + raw + "\": đổi ra " + Viet(p) + " kW (1 HP = 0,746 kW)"); }
+                if (Regex.IsMatch(so, @"^[1-9]\d{0,2}\.\d{3}$")) ghi.Add("\"" + raw + "\": đọc là " + Viet(p) + " kW, xem lại nếu dấu chấm là phân cách nghìn");
+                v = new Vat(); v.Ghi.AddRange(ghi); v.L = Loai.KW; if (p > 0) v.O["P"] = Viet(p);
+                string con = Regex.Replace(raw.Remove(m.Index, m.Length).Insert(m.Index, " "), @"\d[\d.,]*\s*(kW|HP|VAC|V|Hz|PHA|PH|φ|Φ)(?![\p{L}\d])", " ", RegexOptions.IgnoreCase).Trim(' ', '/', '~', '-', '(', ')', ':', ',', ';', '–');
                 if (Regex.IsMatch(con, @"\p{L}{2}|\p{L}\d"))
                 {
                     v.L = Loai.Ten; raw = Regex.Replace(con, @"\s+", " ");
                 }
             }
-            if (v == null) { if (!Regex.IsMatch(k, "[A-Z]") || raw.Length > 80 || Regex.IsMatch(k, @"^\W*(GHI CHU|NOTE|CHU THICH)")) return; v = new Vat(); }
+            if (v == null)
+            {
+                // chữ pha, thiết bị phụ trên thanh cái, tiêu đề hàng của bảng phụ tải không phải tên phụ tải
+                if (!Regex.IsMatch(k, "[A-Z]") || raw.Length > 80 || Regex.IsMatch(k, @"^\W*(GHI CHU|NOTE|CHU THICH|SO DO |(ATS|SPD|CHONG SET|DEN BAO PHA|DONG HO|TU BU)(?![A-Z])|([A-Z]|RYB|RST|STT|KY HIEU|DIEN AP|(LOAI )?CAP( DIEN)?|THIET BI( BAO VE)?|CONG SUAT.*|" + TIEU_DE_TEN + @"|(TEN|MA|SO) (LO|MACH))\W*$)")
+                    && !R_HANG_TEN.IsMatch(k)) return;
+                v = new Vat(); if (R_HANG_TEN.IsMatch(k)) v.L = Loai.HangTen;
+            }
             ChuBv c = new ChuBv(); c.Chu = raw; c.X = goc.X; c.Y = goc.Y; c.Cao = goc.Cao; c.Goc = goc.Goc; c.Dai = goc.Dai > 0 ? goc.Dai : raw.Length * goc.Cao * 0.7;
             v.Chu.Add(c); ds.Add(v);
+        }
+
+        /// Bảng phụ tải kèm sơ đồ: hàng (hoặc cột) "CÔNG SUẤT (kW)" chỉ ghi số ⇒ thêm đơn vị vào từng số để đọc như chữ công suất rời.
+        static List<ChuBv> HangCongSuat(List<ChuBv> chu)
+        {
+            List<ChuBv> so = chu.Where(c => R_SO.IsMatch((c.Chu ?? "").Trim())).ToList(); Dictionary<ChuBv, string> dv = new Dictionary<ChuBv, string>();
+            List<KeyValuePair<ChuBv, string>> td = new List<KeyValuePair<ChuBv, string>>();
+            foreach (ChuBv c in chu) { string k = ChuVn.BoDau(c.Chu ?? "").ToUpperInvariant(); Match m = R_HANG_KW.Match(k); if (m.Success) td.Add(new KeyValuePair<ChuBv, string>(c, (Regex.IsMatch(k, "TINH TOAN|TT") ? "1" : "0") + m.Groups[2].Value)); }
+            foreach (KeyValuePair<ChuBv, string> t in td.OrderBy(x => x.Value[0]))
+            {
+                // có hàng công suất đặt thì không lấy hàng công suất tính toán
+                if (t.Value[0] == '1' && dv.Count > 0) break;
+                ChuBv d = t.Key; double a = d.Goc * Math.PI / 180, cs = Math.Cos(a), sn = Math.Sin(a);
+                Func<ChuBv, double> u = c => (c.X - d.X) * cs + (c.Y - d.Y) * sn, w = c => -(c.X - d.X) * sn + (c.Y - d.Y) * cs;
+                List<ChuBv> gan = so.Where(c => !dv.ContainsKey(c) && Math.Max(c.Cao, d.Cao) <= 1.6 * Math.Min(c.Cao, d.Cao)).ToList();
+                List<ChuBv> hang = gan.Where(c => u(c) > d.Dai / 2 && Math.Abs(w(c)) <= 0.8 * d.Cao).ToList(), cot = gan.Where(c => w(c) < 0 && Math.Abs(u(c)) <= d.Dai / 2).ToList();
+                foreach (ChuBv c in hang.Count >= cot.Count ? hang : cot) dv[c] = t.Value.Substring(1);
+            }
+            return chu.Select(c => { if (!dv.ContainsKey(c)) return c; ChuBv m = new ChuBv(); m.Chu = c.Chu + " " + dv[c]; m.X = c.X; m.Y = c.Y; m.Cao = c.Cao; m.Goc = c.Goc; m.Dai = c.Dai; return m; }).ToList();
         }
 
         /// Gom các dòng xếp chồng thành một vật, theo hướng của chính chữ (không phụ thuộc hướng sơ đồ): cặp gần nhất gom trước nên không phụ thuộc thứ tự chữ.
         static List<Vat> Gom(List<Vat> ds)
         {
+            foreach (Vat v in ds) { Vat c = new Vat(); c.L = v.L; c.Chu.AddRange(v.Chu); foreach (KeyValuePair<string, string> kv in v.O) c.O[kv.Key] = kv.Value; v.Con.Add(c); }
             int n = ds.Count; double[] u = new double[n], w = new double[n], g = new double[n];
             for (int i = 0; i < n; i++)
             {
@@ -187,7 +225,9 @@ namespace TKPCCC.TinhToan.Dien
                     int i = tt[p], j = tt[q]; ChuBv a = ds[i].Chu[0], b = ds[j].Chu[0]; double cao = Math.Min(a.Cao, b.Cao);
                     if (Math.Max(a.Cao, b.Cao) > 1.6 * cao) continue;
                     double hoDoc = w[j] - w[i] - (a.Cao + b.Cao) / 2, hoNgang = Math.Abs(u[i] - u[j]) - (a.Dai + b.Dai) / 2;
-                    bool chong = hoDoc > -0.5 * cao && hoDoc <= 1.6 * cao && hoNgang <= -0.4 * Math.Min(a.Dai, b.Dai);
+                    bool chong = hoDoc > -0.5 * cao && hoDoc <= 1.6 * cao && hoNgang <= -0.4 * Math.Min(a.Dai, b.Dai)
+                        // cùng tâm, hoặc thẳng mép: tên của hai dây kế nhau đặt so le thì không phải một vật
+                        && (Math.Abs(u[i] - u[j]) <= Math.Max(3 * cao, 0.3 * Math.Min(a.Dai, b.Dai)) || Math.Abs((u[i] - a.Dai / 2) - (u[j] - b.Dai / 2)) <= 1.5 * cao || Math.Abs((u[i] + a.Dai / 2) - (u[j] + b.Dai / 2)) <= 1.5 * cao);
                     bool canhNhau = ds[i].L == Loai.ThietBi && Math.Abs(w[i] - w[j]) < 0.5 * cao && hoNgang <= 1.2 * cao;
                     if (chong || canhNhau) cap.Add(new double[] { chong ? Math.Max(0, hoDoc) : Math.Max(0, hoNgang), i, j });
                 }
@@ -199,16 +239,17 @@ namespace TKPCCC.TinhToan.Dien
                 if (ds[a].L == Loai.ThietBi && ((ds[a].TuKhoa && ds[b].TuKhoa) || ds[a].O.Keys.Any(k => ds[b].O.ContainsKey(k)))) continue;
                 if (ds[a].O.ContainsKey("P") && ds[b].O.ContainsKey("P")) continue;
                 foreach (KeyValuePair<string, string> kv in ds[b].O) ds[a].O[kv.Key] = kv.Value;
-                ds[a].TuKhoa |= ds[b].TuKhoa; ds[a].Chu.AddRange(ds[b].Chu);
+                ds[a].TuKhoa |= ds[b].TuKhoa; ds[a].Chu.AddRange(ds[b].Chu); ds[a].Con.AddRange(ds[b].Con); ds[a].Ghi.AddRange(ds[b].Ghi);
                 for (int i = 0; i < n; i++) if (nhom[i] == b) nhom[i] = a;
             }
             List<Vat> kq = new List<Vat>();
             for (int i = 0; i < n; i++)
             {
                 if (nhom[i] != i) continue;
-                Vat v = ds[i]; double a = v.Chu[0].Goc * Math.PI / 180;
+                Vat v = ds[i]; // "200/100A" một mình: côn thu ống nước theo cỡ A của Nhật, không phải AF/AT
+                double a = v.Chu[0].Goc * Math.PI / 180;
                 v.Chu.Sort((x, y) => (-y.X * Math.Sin(a) + y.Y * Math.Cos(a)).CompareTo(-x.X * Math.Sin(a) + x.Y * Math.Cos(a))); // dòng trên trước
-                if (v.L != Loai.ThietBi || v.TuKhoa || (v.O.ContainsKey("AT") && (v.O.ContainsKey("CUC") || v.O.ContainsKey("AF") || v.O.ContainsKey("ICU")))) kq.Add(v);
+                if (v.L != Loai.ThietBi || v.TuKhoa || (v.O.ContainsKey("AT") && (v.O.ContainsKey("CUC") || v.O.ContainsKey("ICU") || v.O.ContainsKey("AF") && !v.O.ContainsKey("CHEO")))) kq.Add(v);
             }
             return kq;
         }
@@ -217,7 +258,7 @@ namespace TKPCCC.TinhToan.Dien
         public static KqDocSoDo Doc(List<ChuBv> chu, List<NetBv> net)
         {
             List<Vat> tho = new List<Vat>(); List<string> luuY = new List<string>();
-            foreach (ChuBv c in chu) PhanLoai(c, tho, luuY);
+            foreach (ChuBv c in HangCongSuat(chu)) PhanLoai(c, tho, luuY);
             List<double> cao = tho.Where(v => v.L == Loai.ThietBi || v.L == Loai.Cap || v.L == Loai.KW).Select(v => v.Chu[0].Cao).OrderBy(x => x).ToList();
             KqDocSoDo tot = new KqDocSoDo();
             if (cao.Count == 0) { tot.LuuY.Add("Không thấy chữ thiết bị, cáp hay công suất (MCB, 2Cx2,5mm2, 0,1 kW) trong vùng quét."); return tot; }
@@ -232,18 +273,16 @@ namespace TKPCCC.TinhToan.Dien
             List<NetBv> dai = net.Where(s => Math.Max(Math.Abs(s.X2 - s.X1), Math.Abs(s.Y2 - s.Y1)) > 0.1 * h).ToList();
             // nhánh chạy xuống, sang phải, sang trái, lên: hướng nào đọc được nhiều ô nhất thì lấy
             int diem = 0;
-            foreach (bool coNet in new bool[] { true, false })
+            foreach (int quay in new int[] { 0, -90, 90, 180 })
             {
-                foreach (int quay in new int[] { 0, -90, 90, 180 })
-                {
-                    KqDocSoDo q = MotHuong(ds, coNet ? dai : new List<NetBv>(), h, quay, coNet);
-                    int d = q.Lo.Sum(l => 1 + new string[] { "P", "TB", "AT", "S" }.Count(m => l[m].Length > 0));
-                    if (d > diem) { diem = d; tot = q; }
-                }
-                if (diem > 0) break;
+                // vùng quét không có nét nào mới ghép theo cột chữ; có nét mà không ra lộ thì là bảng tính, mặt bằng
+                KqDocSoDo q = MotHuong(ds, dai, h, quay, dai.Count > 0);
+                int d = q.Lo.Sum(l => 1 + new string[] { "P", "TB", "AT", "S" }.Count(m => l[m].Length > 0));
+                if (d > diem) { diem = d; tot = q; }
             }
             if (tot.Lo.Count == 0) tot.LuuY.Add("Không nhận ra lộ nào: mỗi lộ cần một nét dây có tên phụ tải ở đuôi và ít nhất một trong ba thứ công suất, thiết bị, cáp.");
-            tot.LuuY.InsertRange(0, luuY);
+            if (tot.Lo.Count > 0) tot.LuuY.InsertRange(0, luuY);
+            List<string> gon = tot.LuuY.Distinct().ToList(); tot.LuuY.Clear(); tot.LuuY.AddRange(gon);
             List<double> kva = ds.Where(v => v.O.ContainsKey("KVA")).Select(v => double.Parse(v.O["KVA"], CultureInfo.InvariantCulture)).Where(x => x >= 10).Distinct().ToList();
             if (kva.Count > 0) tot.SBa = kva.Max();
             if (kva.Count > 1) tot.LuuY.Add("Có " + kva.Count + " công suất máy biến áp trên bản vẽ (" + string.Join(", ", kva.Select(x => Viet(x)).ToArray()) + " kVA), lấy số lớn nhất.");
@@ -252,24 +291,32 @@ namespace TKPCCC.TinhToan.Dien
 
         static double Ho(double a1, double a2, double x) { return Math.Max(0, Math.Max(a1 - x, x - a2)); }
 
+        /// Khung chữ sau khi quay bản vẽ.
+        static void Khung(Vat v, double cs, double sn, int quay)
+        {
+            v.X1 = v.Y1 = double.MaxValue; v.X2 = v.Y2 = double.MinValue;
+            foreach (ChuBv c in v.Chu)
+            {
+                double x = c.X * cs - c.Y * sn, y = c.X * sn + c.Y * cs, a = (c.Goc + quay) * Math.PI / 180;
+                double rx = (Math.Abs(c.Dai * Math.Cos(a)) + Math.Abs(c.Cao * Math.Sin(a))) / 2, ry = (Math.Abs(c.Dai * Math.Sin(a)) + Math.Abs(c.Cao * Math.Cos(a))) / 2;
+                v.X1 = Math.Min(v.X1, x - rx); v.X2 = Math.Max(v.X2, x + rx); v.Y1 = Math.Min(v.Y1, y - ry); v.Y2 = Math.Max(v.Y2, y + ry);
+            }
+        }
+
         /// Đọc sơ đồ với giả thiết nhánh chạy xuống sau khi quay cả bản vẽ góc quay (độ).
         static KqDocSoDo MotHuong(List<Vat> ds, List<NetBv> net, double h, int quay, bool coNet)
         {
             KqDocSoDo kq = new KqDocSoDo();
             double cs = Math.Round(Math.Cos(quay * Math.PI / 180)), sn = Math.Round(Math.Sin(quay * Math.PI / 180));
-            foreach (Vat v in ds)
-            {
-                v.X1 = v.Y1 = double.MaxValue; v.X2 = v.Y2 = double.MinValue;
-                foreach (ChuBv c in v.Chu)
-                {
-                    double x = c.X * cs - c.Y * sn, y = c.X * sn + c.Y * cs, a = (c.Goc + quay) * Math.PI / 180;
-                    double rx = (Math.Abs(c.Dai * Math.Cos(a)) + Math.Abs(c.Cao * Math.Sin(a))) / 2, ry = (Math.Abs(c.Dai * Math.Sin(a)) + Math.Abs(c.Cao * Math.Cos(a))) / 2;
-                    v.X1 = Math.Min(v.X1, x - rx); v.X2 = Math.Max(v.X2, x + rx); v.Y1 = Math.Min(v.Y1, y - ry); v.Y2 = Math.Max(v.Y2, y + ry);
-                }
-            }
+            foreach (Vat v in ds) { Khung(v, cs, sn, quay); foreach (Vat c in v.Con) Khung(c, cs, sn, quay); }
             List<Vat> ten = ds.Where(v => v.L == Loai.Ten).ToList(), kw = ds.Where(v => v.L == Loai.KW).ToList();
-            List<Ngang> ngang; List<Day> day;
-            if (coNet) { TachNet(net, h, cs, sn, out ngang, out day); GhepDuoi(day, ten, h); }
+            List<Ngang> ngang; List<Day> day; List<double[]> gach; Dictionary<Vat, List<Day>> giong = new Dictionary<Vat, List<Day>>();
+            if (coNet)
+            {
+                TachNet(net, h, cs, sn, out ngang, out day, out gach);
+                CapGiong(ds.Where(v => v.L == Loai.Cap).ToList(), ngang, day, gach, h, giong, kq.LuuY);
+                ten = TachDongTen(ten, day, h); GhepDuoi(day, ten, h);
+            }
             else
             {
                 ngang = new List<Ngang>(); day = new List<Day>();
@@ -288,7 +335,7 @@ namespace TKPCCC.TinhToan.Dien
                 }
 
             // công suất rời ⇒ tên gần nhất cùng cột; mỗi tên một công suất
-            HashSet<Vat> kwXong = new HashSet<Vat>(); Dictionary<Vat, string> suat = new Dictionary<Vat, string>();
+            HashSet<Vat> kwXong = new HashSet<Vat>(); Dictionary<Vat, string> suat = new Dictionary<Vat, string>(); Dictionary<Vat, Vat> suatTu = new Dictionary<Vat, Vat>();
             foreach (Vat t in daDung) if (t.O.ContainsKey("P")) suat[t] = t.O["P"];
             List<KeyValuePair<double, Vat[]>> cap = new List<KeyValuePair<double, Vat[]>>();
             foreach (Vat p in kw)
@@ -298,13 +345,13 @@ namespace TKPCCC.TinhToan.Dien
                     if (gx <= 3 * h && gy <= 15 * h) cap.Add(new KeyValuePair<double, Vat[]>(10 * gx + gy + 0.1 * Math.Abs(p.Xm - t.Xm), new Vat[] { p, t }));
                 }
             foreach (KeyValuePair<double, Vat[]> c in cap.OrderBy(x => x.Key))
-                if (!kwXong.Contains(c.Value[0]) && !suat.ContainsKey(c.Value[1]) && c.Value[0].O.ContainsKey("P")) { kwXong.Add(c.Value[0]); suat[c.Value[1]] = c.Value[0].O["P"]; }
+                if (!kwXong.Contains(c.Value[0]) && !suat.ContainsKey(c.Value[1]) && c.Value[0].O.ContainsKey("P")) { kwXong.Add(c.Value[0]); suat[c.Value[1]] = c.Value[0].O["P"]; suatTu[c.Value[1]] = c.Value[0]; }
 
             if (!coNet) tai = tai.Where(d => suat.ContainsKey(d.Cuoi)).ToList();
 
             // dây có nghĩa: dây tải xuất phát từ thanh cái, từ máy biến áp hoặc có công suất; và dây vào của các thanh cái đó
             List<Vat> nguon = ds.Where(v => v.L == Loai.Nguon).ToList();
-            List<Day> chinh = tai.Where(d => d.Dau != null || suat.ContainsKey(d.Cuoi) || GanNguon(d, nguon, h)).ToList();
+            List<Day> chinh = tai.Where(d => d.Dau != null || suat.ContainsKey(d.Cuoi) || GanNguon(d, nguon, h) || giong.Values.Any(g => g.Contains(d))).ToList();
             Dictionary<Ngang, Day> vao = new Dictionary<Ngang, Day>();
             Stack<Ngang> cho = new Stack<Ngang>(chinh.Where(d => d.Dau != null).Select(d => d.Dau).Distinct());
             while (cho.Count > 0)
@@ -321,22 +368,34 @@ namespace TKPCCC.TinhToan.Dien
             List<Day> dayVao = vao.Values.Where(d => d != null).Distinct().ToList();
 
             // gắn thiết bị, cáp, chiều dài vào dây
-            List<Vat> mon = ds.Where(v => v.L == Loai.ThietBi || v.L == Loai.Cap || v.L == Loai.Dai || (v.L == Loai.KW && !kwXong.Contains(v))).ToList(), thua = new List<Vat>();
-            foreach (Loai l in new Loai[] { Loai.ThietBi, Loai.Cap, Loai.Dai, Loai.KW }) Gan(mon.Where(v => v.L == l).ToList(), chinh.Union(dayVao).ToList(), h, coNet, thua);
+            List<Vat> mon = ds.Where(v => v.L == Loai.ThietBi || (v.L == Loai.Cap && !giong.ContainsKey(v)) || v.L == Loai.Dai || (v.L == Loai.KW && !kwXong.Contains(v))).ToList(), thua = new List<Vat>();
+            // dây không tên nối vào cùng thanh cái: chữ cạnh nó là của nó, không gán cho lộ kế bên
+            List<Day> khac = day.Where(x => x.Cuoi == null && !dayVao.Contains(x) && vao.Keys.Any(b => x.X >= b.X1 - 0.5 * h && x.X <= b.X2 + 0.5 * h && (Math.Abs(x.Duoi - b.Y) <= 0.6 * h || Math.Abs(x.Tren - b.Y) <= 0.6 * h))).ToList();
+            foreach (Loai l in new Loai[] { Loai.ThietBi, Loai.Cap, Loai.Dai, Loai.KW }) Gan(mon.Where(v => v.L == l).ToList(), chinh.Union(dayVao).Union(khac).ToList(), h, coNet, thua);
+            foreach (Day d in khac) thua.AddRange(d.Mon);
+            foreach (KeyValuePair<Vat, List<Day>> g in giong) foreach (Day d in g.Value) d.Mon.Add(g.Key);
 
-            // bỏ dây chỉ có tên
-            List<Day> lo = new List<Day>();
+            // lộ điện: dây có thiết bị đủ dòng định mức, có cả cáp lẫn công suất, cáp từ máy biến áp, hoặc chung thanh cái với dây như vậy.
+            // Chỉ có công suất (đèn trong bảng ký hiệu) hay chỉ có cáp (trục báo cháy) thì không phải.
+            Func<Day, bool> coTb = d => d.Mon.Any(m => m.L == Loai.ThietBi && m.O.ContainsKey("AT")), coCap = d => d.Mon.Any(m => m.L == Loai.Cap && m.O.ContainsKey("S")), coP = d => d.Cuoi != null && (suat.ContainsKey(d.Cuoi) || d.Giua.Any(g => suat.ContainsKey(g)));
+            Func<Day, bool> manh = d => coTb(d) || coCap(d) && (coP(d) || GanNguon(d, nguon, h));
+            HashSet<Ngang> caiDien = new HashSet<Ngang>(chinh.Where(d => d.Dau != null && manh(d)).Select(d => d.Dau).Concat(vao.Where(x => x.Value != null && manh(x.Value)).Select(x => x.Key)));
+            List<Day> lo = new List<Day>(); List<string> duPhong = new List<string>(), trong = new List<string>();
             foreach (Day d in chinh)
             {
-                if (suat.ContainsKey(d.Cuoi) && (coNet || d.Mon.Count > 0) || d.Mon.Any(m => m.L == Loai.ThietBi || m.L == Loai.Cap && m.O.ContainsKey("S"))
-                    && !Regex.IsMatch(ChuVn.BoDau(d.Cuoi.Dong(" ")).ToUpperInvariant(), @"DU PHONG|SPARE|DU TRU")) lo.Add(d);
-                else if (d.Mon.Count > 0) kq.LuuY.Add("Bỏ qua lộ dự phòng \"" + d.Cuoi.Dong(" ") + "\".");
-                else if (LaTu(d.Cuoi)) kq.LuuY.Add("\"" + d.Cuoi.Dong(" ") + "\": không có công suất, thiết bị, cáp trên sơ đồ, bỏ qua.");
+                string t = d.Cuoi.Dong(" ");
+                bool nhan = manh(d) || d.Dau != null && caiDien.Contains(d.Dau) && (coCap(d) || coP(d));
+                if (R_DU_PHONG.IsMatch(ChuVn.BoDau(t).ToUpperInvariant())) { if (nhan) duPhong.Add(t); }
+                else if (nhan) lo.Add(d);
+                else if (LaTu(d.Cuoi)) trong.Add(t);
             }
+            if (duPhong.Count > 0) kq.LuuY.Add("Bỏ qua " + duPhong.Count + " lộ dự phòng: " + Ke(duPhong) + ".");
+            if (trong.Count > 0) kq.LuuY.Add(Ke(trong) + ": không có công suất, thiết bị, cáp trên sơ đồ, bỏ qua.");
             if (lo.Count == 0) return kq;
 
             // tên thanh cái: tên tủ gần nhất; ưu tiên tên ở ngang hoặc phía trên thanh cái
-            List<Ngang> cai = lo.Where(d => d.Dau != null).Select(d => d.Dau).Concat(vao.Keys).Distinct().ToList();
+            List<Ngang> cai = lo.Where(d => d.Dau != null).Select(d => d.Dau).Distinct().ToList();
+            for (int i = 0; i < cai.Count; i++) { Day d; if (vao.TryGetValue(cai[i], out d) && d != null && d.Dau != null && !cai.Contains(d.Dau)) cai.Add(d.Dau); }
             List<KeyValuePair<double, object[]>> ung = new List<KeyValuePair<double, object[]>>();
             foreach (Ngang b in cai)
                 foreach (Vat t in ten.Where(t => !daDung.Contains(t) && LaTu(t)))
@@ -348,6 +407,14 @@ namespace TKPCCC.TinhToan.Dien
             {
                 Ngang b = (Ngang)c.Value[0]; Vat t = (Vat)c.Value[1];
                 if (b.Ten == null && !daDung.Contains(t)) { b.Ten = t; daDung.Add(t); }
+            }
+            // hai sơ đồ cùng ghi một tên tủ: thêm số để lộ con không lẫn sang tủ kia
+            HashSet<string> tenCai = new HashSet<string>();
+            foreach (Ngang b in cai.Where(b => b.Ten != null).OrderByDescending(b => b.Y).ThenBy(b => b.X1))
+            {
+                string goc = TenCai(b), t = goc; int i = 2;
+                while (!tenCai.Add(Khoa(t))) t = goc + " " + i++;
+                if (t != goc) { b.TenTam = t; kq.LuuY.Add("Có nhiều tủ tên \"" + goc + "\": đổi một tủ thành \"" + t + "\"."); }
             }
             int stt = 0;
             foreach (Ngang b in cai.Where(b => b.Ten == null))
@@ -373,24 +440,27 @@ namespace TKPCCC.TinhToan.Dien
             {
                 Day d = vao.ContainsKey(b) ? vao[b] : null;
                 if (d == null) continue;
-                string tren; Ngang tu = CaiTren(d, vao, nguon, ten, daDung, h, out tren);
-                List<Vat> m = d.Mon.Where(x => x.Ym > b.Y - h && (tu == null || x.Ym < tu.Y + h)).OrderByDescending(x => x.Ym).ToList();
+                string tren; List<Day> qua = new List<Day>(); Ngang tu = CaiTren(d, vao, nguon, ten, daDung, h, out tren, qua, kq.LuuY);
+                List<Vat> m = qua.SelectMany(x => x.Mon).Distinct().Where(x => x.Ym > b.Y - h && (tu == null || x.Ym < tu.Y + h)).OrderByDescending(x => x.Ym).ToList();
                 if (tren.Length == 0 && m.Count == 0) continue;
                 Vat tb = m.FirstOrDefault(x => x.L == Loai.ThietBi);
-                bool cuoi = tb != null && !(tu != null && TenCai(tu) != null && tu.Y - tb.Ym < tb.Ym - b.Y); // gần thanh cái của tủ cấp hơn ⇒ đặt ở đầu dây
-                string[] tn = b.Ten == null ? new string[] { b.TenTam, "" } : TachTen(b.Ten);
+                double dau = tu != null ? tu.Y : qua[qua.Count - 1].Tren;
+                bool cuoi = tb != null && !(dau - tb.Ym < (tb.Ym - b.Y) * (tu != null ? 1 : 0.5)); // gần tủ cấp, gần đầu dây hơn ⇒ đặt ở đầu dây
+                string[] tn = b.Ten == null ? new string[] { b.TenTam, "" } : TachTen(b.Ten); tn[0] = TenCai(b);
                 TaoLo(kq, tren, tn, m, null, cuoi);
                 tuDaCo.Add(Khoa(tn[0]));
             }
             foreach (Day d in lo.OrderByDescending(d => d.Dau == null ? double.MinValue : d.Dau.Y).ThenBy(d => d.X))
             {
                 string tu = tuChung;
-                if (coNet) { CaiTren(d, vao, nguon, ten, daDung, h, out tu); if (tu.Length == 0) kq.LuuY.Add(TachTen(d.Cuoi)[0] + ": không thấy tủ cấp điện, ô Từ để trống."); }
+                if (coNet) { CaiTren(d, vao, nguon, ten, daDung, h, out tu, new List<Day>(), kq.LuuY); if (tu.Length == 0) kq.LuuY.Add(TachTen(d.Cuoi)[0] + ": không thấy tủ cấp điện, ô Từ để trống."); }
                 double tren = double.MaxValue;
                 foreach (Vat nut in d.Giua.OrderByDescending(g => g.Ym).Concat(new Vat[] { d.Cuoi }))
                 {
                     double duoi = nut == d.Cuoi ? double.MinValue : nut.Ym; string p;
                     string[] tn = TachTen(nut); suat.TryGetValue(nut, out p);
+                    kq.LuuY.AddRange(nut.Ghi); if (suatTu.ContainsKey(nut)) kq.LuuY.AddRange(suatTu[nut].Ghi);
+                    if (nut == d.Cuoi && tn[1].Length == 0) tn[1] = TenTrongBang(d, ds, ten, daDung, h);
                     List<Vat> m = d.Mon.Where(x => x.Ym < tren && x.Ym >= duoi).OrderByDescending(x => x.Ym).ToList();
                     LoDien cu = tuDaCo.Contains(Khoa(tn[0])) ? kq.Lo.FirstOrDefault(l => Khoa(l["DEN"]) == Khoa(tn[0])) : null;
                     if (cu != null) NhapLoVao(kq, cu, tu, tn, m, p); else TaoLo(kq, tu, tn, m, p, false);
@@ -398,26 +468,106 @@ namespace TKPCCC.TinhToan.Dien
                 }
             }
             // hai lộ trùng tên: thêm số
-            HashSet<string> co = new HashSet<string>();
+            HashSet<string> co = new HashSet<string>(); List<string> doi = new List<string>();
             foreach (LoDien l in kq.Lo)
             {
                 string goc = l["DEN"]; int i = 2;
                 while (!co.Add(Khoa(l["DEN"]))) l["DEN"] = goc + " " + i++;
-                if (l["DEN"] != goc) kq.LuuY.Add("Có nhiều lộ tên \"" + goc + "\": đổi một lộ thành \"" + l["DEN"] + "\".");
+                if (l["DEN"] != goc) doi.Add(l["DEN"]);
             }
-            foreach (Vat v in thua.Where(v => v.L == Loai.ThietBi || v.L == Loai.KW || v.O.ContainsKey("S")).Take(12)) kq.LuuY.Add("\"" + v.Dong(" ") + "\": không gắn được vào lộ nào.");
+            if (doi.Count > 0) kq.LuuY.Add("Có lộ trùng tên, đã thêm số: " + Ke(doi) + ".");
+            List<string> roi = thua.Where(v => v.L == Loai.ThietBi || v.L == Loai.KW || v.O.ContainsKey("S")).Select(v => v.Dong(" ")).ToList();
+            if (roi.Count > 0) kq.LuuY.Add(Ke(roi) + ": không gắn được vào lộ nào.");
+            return kq;
+        }
+
+        /// "a", "b", "c" và 5 chữ khác.
+        static string Ke(List<string> ds)
+        {
+            string[] d = ds.Distinct().ToArray();
+            return string.Join(", ", d.Take(12).Select(x => "\"" + x + "\"").ToArray()) + (d.Length > 12 ? " và " + (d.Length - 12) + " chữ khác" : "");
+        }
+
+        /// Cáp ghi trên một đường gióng ngang cắt qua nhiều dây, gạch chéo ở dây nào là cáp của dây đó. Đường gióng bị lấy ra khỏi danh sách thanh cái.
+        static void CapGiong(List<Vat> cap, List<Ngang> ngang, List<Day> day, List<double[]> gach, double h, Dictionary<Vat, List<Day>> giong, List<string> luuY)
+        {
+            Dictionary<Ngang, List<Day>> cat = new Dictionary<Ngang, List<Day>>(), coGach = new Dictionary<Ngang, List<Day>>(); HashSet<Ngang> boDi = new HashSet<Ngang>(); List<string> moHo = new List<string>();
+            foreach (Vat v in cap)
+            {
+                if (v.X2 - v.X1 <= v.Y2 - v.Y1) continue; // chữ chạy dọc theo dây: của chính dây đó
+                Ngang chon = null; double nho = double.MaxValue; bool chonGach = false;
+                foreach (Ngang b in ngang)
+                {
+                    bool tren = v.Xm >= b.X1 && v.Xm <= b.X2, canh = Ho(v.X1, v.X2, b.X1) + Ho(v.Y1, v.Y2, b.Y) < 1.5 * h && b.X2 > v.X2 || Ho(v.X1, v.X2, b.X2) + Ho(v.Y1, v.Y2, b.Y) < 1.5 * h && b.X1 < v.X1;
+                    double g = Ho(v.Y1, v.Y2, b.Y);
+                    if (!(tren || canh) || g > 2 * h) continue;
+                    if (!cat.ContainsKey(b))
+                    {
+                        cat[b] = day.Where(d => d.X >= b.X1 - 0.6 * h && d.X <= b.X2 + 0.6 * h && b.Y < d.Tren + 0.6 * h && b.Y > d.Duoi + 0.5 * h).ToList();
+                        coGach[b] = cat[b].Where(d => gach.Any(t => Math.Abs(t[0] - d.X) <= 0.6 * h && Math.Abs(t[1] - b.Y) <= 0.6 * h)).ToList();
+                    }
+                    bool ng = coGach[b].Count > 0;
+                    // không gạch chéo: phải là nét kẻ riêng cho dòng chữ (bắt đầu từ chữ), không phải khung tủ hay thanh cái đi ngang qua
+                    if (!ng && (cat[b].Count == 0 || g > 1.2 * h || !(Math.Abs(b.X1 - v.X1) <= 3 * h || Math.Abs(b.X2 - v.X2) <= 3 * h || canh) || cat[b].Any(d => Math.Abs(d.Tren - b.Y) <= 0.6 * h))) continue;
+                    if (chon != null && (chonGach && !ng || chonGach == ng && g >= nho)) continue;
+                    chon = b; nho = g; chonGach = ng;
+                }
+                if (chon == null) continue;
+                boDi.Add(chon); giong[v] = chonGach ? coGach[chon] : cat[chon].Count == 1 ? cat[chon] : new List<Day>();
+                if (giong[v].Count == 0) moHo.Add(v.Dong(" "));
+            }
+            ngang.RemoveAll(b => boDi.Contains(b));
+            if (moHo.Count > 0) luuY.Add(Ke(moHo) + ": đường gióng cáp cắt nhiều dây mà không có gạch chéo, không biết của lộ nào, bỏ qua.");
+        }
+
+        /// Hàng tên trong bảng phụ tải: chữ cùng cột với dây ở hàng "TÊN PHỤ TẢI".
+        static string TenTrongBang(Day d, List<Vat> ds, List<Vat> ten, HashSet<Vat> daDung, double h)
+        {
+            foreach (Vat hang in ds.Where(v => v.L == Loai.HangTen && v.Ym < d.Duoi && v.Ym > d.Duoi - 40 * h && v.X2 < d.X))
+            {
+                Vat t = ten.FirstOrDefault(v => !daDung.Contains(v) && v.X1 <= d.X && v.X2 >= d.X && Ho(v.Y1, v.Y2, hang.Ym) <= h);
+                if (t != null) return t.Dong(" ");
+            }
+            return "";
+        }
+
+        /// Các dòng tên sát nhau của những dây khác nhau (sơ đồ ngang, hàng dày) đã bị gom làm một: trả mỗi dây một tên.
+        static List<Vat> TachDongTen(List<Vat> ten, List<Day> day, double h)
+        {
+            List<Vat> kq = new List<Vat>();
+            foreach (Vat v in ten)
+            {
+                double rong = v.X2 - v.X1, cao = v.Chu[0].Cao;
+                List<Vat> dau = new List<Vat>();
+                if (v.Con.Count > 1 && Math.Abs(rong - cao) > 0.1 * cao)
+                {
+                    // vị trí dòng theo chiều ngang của khung nhìn: chỉ khác nhau khi chữ chạy dọc theo dây
+                    if (v.Con.All(c => Math.Abs(c.X2 - c.X1 - c.Chu[0].Cao) < 0.1 * c.Chu[0].Cao))
+                        dau = v.Con.Where(c => day.Any(d => Math.Abs(d.X - c.Xm) <= 0.8 * c.Chu[0].Cao && d.Duoi - c.Y2 <= 6 * h && c.Ym < d.Duoi + h)).ToList();
+                }
+                if (dau.Count < 2) { kq.Add(v); continue; }
+                foreach (Vat c in dau) { Vat m = new Vat(); m.X1 = c.X1; m.X2 = c.X2; m.Y1 = c.Y1; m.Y2 = c.Y2; m.Chu.AddRange(c.Chu); foreach (KeyValuePair<string, string> kv in c.O) m.O[kv.Key] = kv.Value; kq.Add(m); }
+                foreach (Vat c in v.Con.Where(c => !dau.Contains(c)))
+                {
+                    Vat m = kq.Skip(kq.Count - dau.Count).OrderBy(x => Math.Abs(x.Xm - c.Xm)).First();
+                    m.Chu.AddRange(c.Chu); m.X1 = Math.Min(m.X1, c.X1); m.X2 = Math.Max(m.X2, c.X2); m.Y1 = Math.Min(m.Y1, c.Y1); m.Y2 = Math.Max(m.Y2, c.Y2);
+                    foreach (KeyValuePair<string, string> kv in c.O) if (!m.O.ContainsKey(kv.Key)) m.O[kv.Key] = kv.Value;
+                }
+            }
             return kq;
         }
 
         /// Tách nét ngang, nét dọc (sau khi quay), nối các khúc dây bị ký hiệu thiết bị ngắt, bỏ khung chữ nhật.
-        static void TachNet(List<NetBv> net, double h, double cs, double sn, out List<Ngang> ngang, out List<Day> day)
+        static void TachNet(List<NetBv> net, double h, double cs, double sn, out List<Ngang> ngang, out List<Day> day, out List<double[]> gach)
         {
             List<double[]> hz = new List<double[]>(), vt = new List<double[]>(); // {toạ độ chung, từ, đến}
+            gach = new List<double[]>(); // tâm các gạch chéo ngắn
             foreach (NetBv s in net)
             {
                 double x1 = s.X1 * cs - s.Y1 * sn, y1 = s.X1 * sn + s.Y1 * cs, x2 = s.X2 * cs - s.Y2 * sn, y2 = s.X2 * sn + s.Y2 * cs, dx = Math.Abs(x1 - x2), dy = Math.Abs(y1 - y2);
                 if (dy <= 0.02 * dx) hz.Add(new double[] { (y1 + y2) / 2, Math.Min(x1, x2), Math.Max(x1, x2) });
                 else if (dx <= 0.02 * dy) vt.Add(new double[] { (x1 + x2) / 2, Math.Min(y1, y2), Math.Max(y1, y2) });
+                else if (Math.Max(dx, dy) <= 4 * h && Math.Min(dx, dy) >= 0.25 * Math.Max(dx, dy)) gach.Add(new double[] { (x1 + x2) / 2, (y1 + y2) / 2 });
             }
             ngang = new List<Ngang>();
             foreach (List<double[]> n in Nhom(hz, 0.2 * h))
@@ -429,7 +579,9 @@ namespace TKPCCC.TinhToan.Dien
                     b = new Ngang(); b.Y = s[0]; b.X1 = s[1]; b.X2 = s[2]; ngang.Add(b);
                 }
             }
-            ngang = ngang.Where(b => b.X2 - b.X1 >= 3 * h).ToList();
+            ngang = ngang.Where(b => b.X2 - b.X1 >= 3 * h).OrderBy(b => b.Y).ToList();
+            // hộp ATS, thanh cái vẽ hai nét: hai cạnh ngang cùng bề rộng là một, dây vào nằm ở cạnh trên
+            foreach (Ngang b in ngang) b.Tren = ngang.FirstOrDefault(c => c.Y > b.Y && c.Y - b.Y <= 8 * h && Math.Abs(c.X1 - b.X1) <= 0.3 * h && Math.Abs(c.X2 - b.X2) <= 0.3 * h);
             List<Ngang> ng = ngang;
             day = new List<Day>();
             foreach (List<double[]> n in Nhom(vt, 0.3 * h))
@@ -453,6 +605,10 @@ namespace TKPCCC.TinhToan.Dien
             // cạnh khung chữ nhật: hai đầu đều ở đầu mút một nét ngang
             Func<Day, double, bool> goc = (d, y) => ng.Any(b => Math.Abs(b.Y - y) <= 0.5 * h && (Math.Abs(b.X1 - d.X) <= 0.5 * h || Math.Abs(b.X2 - d.X) <= 0.5 * h));
             day = day.Where(d => d.Tren - d.Duoi >= 4 * h && !(d.Ho.Count == 0 && goc(d, d.Tren) && goc(d, d.Duoi))).ToList();
+            // bảng kẻ ô: từ ba nét ngang cùng bề rộng, nét dọc có hai đầu nằm trên các nét đó là vạch cột, không phải dây
+            Func<Ngang, Ngang, bool> cung = (a, b) => Math.Abs(a.X1 - b.X1) <= 0.5 * h && Math.Abs(a.X2 - b.X2) <= 0.5 * h;
+            List<Ngang> hang = ng.Where(b => ng.Count(c => cung(b, c)) >= 3).ToList();
+            day = day.Where(d => !(d.Ho.Count == 0 && hang.Any(b => Math.Abs(b.Y - d.Tren) <= 0.3 * h && b.X1 <= d.X + 0.5 * h && b.X2 >= d.X - 0.5 * h && hang.Any(c => c != b && cung(b, c) && Math.Abs(c.Y - d.Duoi) <= 0.3 * h)))).ToList();
         }
 
         static List<List<double[]>> Nhom(List<double[]> ds, double tol)
@@ -467,38 +623,48 @@ namespace TKPCCC.TinhToan.Dien
         }
 
         /// Tên phụ tải ở đuôi dây: ngay dưới đầu dây hoặc cạnh ký hiệu ở đầu dây. Cặp gần nhất trước, một dây một tên.
+        /// Tên dài phủ qua dây kế bên nên phải so theo điểm neo; người vẽ neo tên cùng một kiểu (giữa, mép trái, mép phải): thử cả ba, lấy kiểu khớp nhất.
         static void GhepDuoi(List<Day> day, List<Vat> ten, double h)
         {
-            List<KeyValuePair<double, object[]>> c = new List<KeyValuePair<double, object[]>>();
-            foreach (Day d in day)
-                foreach (Vat t in ten)
-                {
-                    double gx = Ho(t.X1, t.X2, d.X), gy = d.Duoi - t.Y2;
-                    if (gx <= 3 * h && gy <= 6 * h && t.Ym < d.Duoi + h && t.Y1 > d.Duoi - 40 * h) c.Add(new KeyValuePair<double, object[]>(Math.Max(0, gy) + 3 * gx + 0.1 * Math.Abs(t.Xm - d.X), new object[] { d, t }));
-                }
-            HashSet<Vat> xong = new HashSet<Vat>();
-            foreach (KeyValuePair<double, object[]> x in c.OrderBy(x => x.Key))
+            Dictionary<Day, Vat> tot = null; double diem = double.MaxValue;
+            foreach (Func<Vat, double> neo in new Func<Vat, double>[] { t => t.Xm, t => t.X1, t => t.X2 })
             {
-                Day d = (Day)x.Value[0]; Vat t = (Vat)x.Value[1];
-                if (d.Cuoi == null && xong.Add(t)) d.Cuoi = t;
+                List<KeyValuePair<double, object[]>> c = new List<KeyValuePair<double, object[]>>();
+                foreach (Day d in day)
+                    foreach (Vat t in ten)
+                    {
+                        double gx = Ho(t.X1, t.X2, d.X), gy = d.Duoi - t.Y2;
+                        if (gx <= 3 * h && gy <= 6 * h && t.Ym < d.Duoi + h && t.Y1 > d.Duoi - 40 * h) c.Add(new KeyValuePair<double, object[]>(Math.Max(0, gy) + 3 * gx + Math.Abs(neo(t) - d.X), new object[] { d, t }));
+                    }
+                Dictionary<Day, Vat> g = new Dictionary<Day, Vat>(); HashSet<Vat> xong = new HashSet<Vat>(); double tong = 0;
+                foreach (KeyValuePair<double, object[]> x in c.OrderBy(x => x.Key))
+                {
+                    Day d = (Day)x.Value[0]; Vat t = (Vat)x.Value[1];
+                    if (!g.ContainsKey(d) && xong.Add(t)) { g[d] = t; tong += x.Key; }
+                }
+                tong -= g.Count * 40 * h;
+                if (tong < diem) { diem = tong; tot = g; }
             }
+            foreach (KeyValuePair<Day, Vat> x in tot) x.Key.Cuoi = x.Value;
         }
 
         /// Thanh cái mà đầu trên của dây chạm vào, hoặc nằm ngay trên ký hiệu thiết bị ở đầu dây.
         static Ngang DauDay(Day d, List<Ngang> ngang, double h)
         {
-            return ngang.Where(b => b.X1 <= d.X + 0.5 * h && b.X2 >= d.X - 0.5 * h && b.Y >= d.Tren - 0.5 * h && b.Y <= d.Tren + 6 * h).OrderBy(b => Math.Abs(b.Y - d.Tren)).FirstOrDefault();
+            Ngang n = ngang.Where(b => b.X1 <= d.X + 0.5 * h && b.X2 >= d.X - 0.5 * h && b.Y >= d.Tren - 0.5 * h && b.Y <= d.Tren + 6 * h).OrderBy(b => Math.Abs(b.Y - d.Tren)).FirstOrDefault();
+            return n != null && n.Tren != null ? n.Tren : n;
         }
 
         static bool GanNguon(Day d, List<Vat> nguon, double h) { return nguon.Any(v => v.Ym > d.Duoi + (d.Tren - d.Duoi) / 2 && Ho(v.X1, v.X2, d.X) <= 8 * h && Ho(v.Y1, v.Y2, d.Tren) <= 12 * h); }
-        static string TenCai(Ngang b) { return b.Ten != null ? TachTen(b.Ten)[0] : b.TenTam; }
+        static string TenCai(Ngang b) { return b.TenTam ?? (b.Ten != null ? TachTen(b.Ten)[0] : null); }
 
         /// Lần từ đầu trên của dây lên tới tủ có tên hoặc máy biến áp. Trả thanh cái gần nhất phía trên có tên (null: không có), ten = tên tủ / "TBA" / "".
-        static Ngang CaiTren(Day d, Dictionary<Ngang, Day> vao, List<Vat> nguon, List<Vat> chuTen, HashSet<Vat> daDung, double h, out string ten)
+        static Ngang CaiTren(Day d, Dictionary<Ngang, Day> vao, List<Vat> nguon, List<Vat> chuTen, HashSet<Vat> daDung, double h, out string ten, List<Day> qua, List<string> luuY)
         {
             ten = "";
             for (int i = 0; i < 20 && d != null; i++)
             {
+                qua.Add(d);
                 if (d.Dau != null && TenCai(d.Dau) != null) { ten = TenCai(d.Dau); return d.Dau; }
                 if (GanNguon(d, nguon, h)) { ten = "TBA"; return null; }
                 Day cho = d;
@@ -507,7 +673,8 @@ namespace TKPCCC.TinhToan.Dien
                     // chữ ở đầu dây: "TỪ TỦ ĐIỆN TỔNG", "TỦ ĐIỆN TỔNG"
                     Vat t = chuTen.Where(v => !daDung.Contains(v) && Ho(v.X1, v.X2, cho.X) <= 3 * h && Ho(v.Y1, v.Y2, cho.Tren) <= 4 * h && v.Ym > cho.Tren - 2 * h)
                         .OrderBy(v => Ho(v.X1, v.X2, cho.X) + Ho(v.Y1, v.Y2, cho.Tren)).FirstOrDefault(v => LaTu(v) || R_TUTU.IsMatch(v.Dong(" ")));
-                    if (t != null) { string s = R_TUTU.Replace(t.Dong(" "), ""); Match m = R_MA_TU.Match(s); ten = m.Success ? m.Value : s; }
+                    if (t != null) { string s = R_TUTU.Replace(t.Dong(" "), ""); Match m = R_MA_TU.Match(s); ten = m.Success ? m.Value.Replace(" ", "") : s;
+                        if (!m.Success && Regex.IsMatch(s, @"\.{2,}|…|_{2,}")) { ten = ""; luuY.Add("\"" + t.Dong(" ") + "\": bản vẽ để trống tên tủ cấp điện."); } }
                     return null;
                 }
                 Day len; d = vao.TryGetValue(d.Dau, out len) && len != d ? len : null;
@@ -525,6 +692,9 @@ namespace TKPCCC.TinhToan.Dien
         static string[] TachTen(Vat v)
         {
             List<string> dong = v.Chu.Select(c => c.Chu.Trim()).ToList(); string du = string.Join(" ", dong.ToArray());
+            // cả một dòng là mã tủ, mã lộ của tủ ("DB-FA", "MSB-2 /EX") thì chắc hơn chữ hoa bất kỳ
+            int ma = dong.FindIndex(x => { Match q = R_MA_TU.Match(x); return q.Success && q.Length == x.Trim('(', ')', ' ', ':').Length; });
+            if (ma >= 0) { string m = R_MA_TU.Match(dong[ma]).Value.Replace(" ", ""); dong.RemoveAt(ma); return new string[] { m, string.Join(" ", dong.ToArray()) }; }
             for (int i = 0; i < dong.Count; i++)
             {
                 Match m = R_MA.Match(dong[i]);
@@ -533,14 +703,14 @@ namespace TKPCCC.TinhToan.Dien
             }
             Match n = R_MA_TEN.Match(du);
             if (n.Success && n.Groups[1].Length > 1) return new string[] { n.Groups[1].Value, n.Groups[2].Value };
-            if (LaTu(v) && (n = R_MA_TU.Match(du)).Success) return new string[] { n.Value, du };
+            if (LaTu(v) && (n = R_MA_TU.Match(du)).Success) return new string[] { n.Value.Replace(" ", ""), du };
             return new string[] { du, du };
         }
 
         /// Gắn mỗi vật vào dây gần nhất. Người vẽ đặt chữ cùng một phía của dây: khi "gần nhất" dồn hai vật vào một dây thì thử chỉ bên trái, chỉ bên phải.
         static void Gan(List<Vat> mon, List<Day> day, double h, bool coNet, List<Vat> thua)
         {
-            int itNhat = int.MaxValue; Day[] tot = null;
+            int itNhat = int.MaxValue; Day[] tot = null, gan = null;
             for (int kieu = 0; kieu < 3; kieu++)
             {
                 Day[] g = new Day[mon.Count]; int phat = 0;
@@ -549,19 +719,25 @@ namespace TKPCCC.TinhToan.Dien
                     Vat v = mon[i]; double xa = (v.L == Loai.Cap ? 12 : 8) * h, duoi = v.L == Loai.Dai || v.L == Loai.KW ? 15 * h : h, nho = double.MaxValue;
                     foreach (Day d in day)
                     {
-                        if (kieu == 1 && v.Xm < d.X || kieu == 2 && v.Xm > d.X) continue;
+                        if (kieu == 1 && v.Xm < d.X - 0.5 * h || kieu == 2 && v.Xm > d.X + 0.5 * h) continue;
                         double gx = Ho(v.X1, v.X2, d.X); if (gx <= 0) gx = 0.01 * Math.Abs(v.Xm - d.X);
                         // không có nét: dây tưởng tượng chạy lên vô hạn, vật thấp nhất trước
                         double gy = coNet ? Math.Max(0, v.Ym - d.Tren) : v.Ym > d.Duoi ? 0.05 * (v.Ym - d.Duoi) : 0;
-                        if (gx > xa || v.Ym < d.Duoi - duoi || (coNet && gy > h)) continue;
+                        // bảng phụ tải dưới sơ đồ: ô thiết bị, cáp thẳng cột với dây
+                        bool trongBang = coNet && v.Ym < d.Duoi - duoi && v.Ym > d.Duoi - 25 * h && v.X1 <= d.X && v.X2 >= d.X;
+                        if (trongBang) gy = 0.5 * (d.Duoi - v.Ym);
+                        else if (gx > xa || v.Ym < d.Duoi - duoi || (coNet && gy > h)) continue;
                         if (gx + gy < nho) { nho = gx + gy; g[i] = d; }
                     }
                     if (g[i] == null) phat++;
                 }
                 if (mon.Count > 0 && mon[0].L == Loai.ThietBi) phat += g.Where(d => d != null).GroupBy(d => d).Sum(x => x.Count() - 1);
                 else if (mon.Count > 0 && mon[0].L == Loai.Cap) phat += Enumerable.Range(0, g.Length).Where(i => g[i] != null && mon[i].O.ContainsKey("S")).GroupBy(i => g[i]).Sum(x => x.Count() - 1);
+                if (kieu == 0) gan = g;
                 if (phat < itNhat) { itNhat = phat; tot = g; }
             }
+            // chữ nằm khác phía với số đông (thường là thiết bị đầu vào): lấy dây gần nhất nếu dây đó còn trống
+            for (int i = 0; i < mon.Count; i++) if (tot[i] == null && gan[i] != null && !tot.Contains(gan[i])) tot[i] = gan[i];
             for (int i = 0; i < mon.Count; i++) if (tot[i] == null) thua.Add(mon[i]); else tot[i].Mon.Add(mon[i]);
         }
 
@@ -609,6 +785,7 @@ namespace TKPCCC.TinhToan.Dien
                 l["LOI"] = "2C"; l["N"] = l["S"]; l["PE"] = l["S"];
                 kq.LuuY.Add(l["DEN"] + ": thiết bị " + l["CUC"] + " cực, cáp 3 lõi: hiểu là 2 lõi dẫn điện + 1 lõi PE.");
             }
+            if (l["S"].Length > 0 && !CoChuan(l["S"])) kq.LuuY.Add(l["DEN"] + ": cỡ dây " + l["S"] + " mm² không có trong dãy cỡ tiêu chuẩn, xem lại.");
             if (chay && !Regex.IsMatch(l["CAP"], "FR|MICA|chống cháy", RegexOptions.IgnoreCase)) l["CAP"] = (l["CAP"] + " chống cháy").Trim();
         }
     }

@@ -274,3 +274,33 @@ a) Dòng cắt của mỗi thiết bị bảo vệ chống ngắn mạch không 
 - Đối với thiết bị ở phía phụ tải, ngoài năng lượng cho qua, phải tính đến chi tiết các đặc tính khác theo quy định của nhà chế tạo;
 
 b) Đối với cáp và dây dẫn có cách điện thì tất cả dòng điện do ngắn mạch gây ra ở một điểm bất kỳ của mạch điện phải được cắt trước khi cách điện của dây dẫn nóng tới giới hạn nhiệt độ cho phép;
+
+### Dây dẫn song song, dây PE đi riêng, năng lượng cho qua (trích 2.1.4.5, 2.2.5.3, 2.6.5.3, 2.6.5.4 điểm c, ngày 25/12/2026, cùng bản PDF ký số)
+
+**2.1.4.5** Trường hợp không thể phân bổ dòng điện hoặc phải mắc song song từ 4 dây dẫn trở lên thì phải xem xét đến phương án dùng thanh dẫn. (tr. 11)
+
+**2.2.5.3** Dây PE không phải là một bộ phận của cáp hoặc không nằm trong vỏ bảo vệ chung với dây pha thì tiết diện không được nhỏ hơn: (tr. 17)
+
+a) 2,5 mm2 cho dây dẫn có bảo vệ cơ;
+
+b) 4 mm2 cho dây dẫn không có bảo vệ cơ.
+
+**2.6.5.3** Bảo vệ chống ngắn mạch các dây dẫn song song (tr. 28)
+
+a) Trường hợp sử dụng một thiết bị bảo vệ chống ngắn mạch cho nhiều dây dẫn đấu song song, thì đặc tính tác động của thiết bị bảo vệ đó phải:
+
+- Đảm bảo tác động hiệu quả khi có sự cố xảy ra ở điểm nguy hiểm nhất của một trong các dây dẫn song song;
+
+- Tính đến sự phân bố dòng điện ngắn mạch giữa các dây dẫn đấu song song và dòng điện có thể đi từ cả hai đầu của dây dẫn song song đến điểm sự cố.
+
+b) Nếu tác động của một thiết bị bảo vệ duy nhất không hiệu quả, thì phải sử dụng một hay nhiều biện pháp sau đây:
+
+- Đường dẫn điện phải lắp đặt để giảm đến mức thấp nhất rủi ro ngắn mạch ở bất kỳ dây dẫn nào và nguy cơ cháy;
+
+- Đối với mạch có hai dây dẫn đấu song song thì phải sử dụng thiết bị bảo vệ chống ngắn mạch ở đầu phía nguồn cấp điện của từng dây dẫn;
+
+- Đối với mạch điện có số dây dẫn đấu song song nhiều hơn 2 dây, các thiết bị bảo vệ chống ngắn mạch phải lắp đặt ở cả hai đầu phía nguồn cấp và phía phụ tải của từng dây dẫn.
+
+**2.6.5.4** điểm c (tr. 28; phần sau của điểm này, có công thức (5) cho ngắn mạch kéo dài đến 5 s, chưa chép)
+
+c) Khi thời gian tác động của thiết bị bảo vệ nhỏ hơn 0,1 s, mức không đối xứng của dòng điện cao và có thiết bị hạn chế dòng điện thì giá trị (kxS)2 phải lớn hơn năng lượng cho qua (I2xt). Giá trị (kxS)2 do nhà chế tạo quy định.

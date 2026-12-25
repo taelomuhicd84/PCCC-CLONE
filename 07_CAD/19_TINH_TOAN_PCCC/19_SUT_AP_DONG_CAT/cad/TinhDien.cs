@@ -40,7 +40,9 @@ namespace TKPCCC.TinhToan.Dien
         /// Dòng từ đó thiết bị chắc chắn cắt tức thời, A.
         public static double NguongTu(string tb, string dacTinh, double at)
         {
-            return at * (tb == "MCB" ? BangDien.H("tu_" + dacTinh.ToLowerInvariant() + "_tren") : BangDien.H("dung_sai_tu") * BangDien.H("tu_mccb"));
+            if (tb == "MCB") return at * BangDien.H("tu_" + dacTinh.ToLowerInvariant() + "_tren");
+            double ngoai = BangDien.H("dung_sai_tu"), tu = BangDien.H("tu_mccb") * at;
+            return ngoai * (tb == "MCCB" ? Math.Max(tu, BangDien.H("tu_mccb_nho")) : tu); // MCCB cỡ nhỏ đặt từ cố định, không theo In
         }
 
         /// Dòng lớn nhất thiết bị chắc chắn CHƯA cắt tức thời, A (MCCB, ACB: trừ dung sai 20 %).

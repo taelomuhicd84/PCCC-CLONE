@@ -30,9 +30,9 @@ namespace TKPCCC.TinhToan.Dien
             Chu("TEN", "Tên phụ tải", 170, "Tên đầy đủ, in ra bảng và thuyết minh."),
             Chu("LOAI", "Loại tải", 90, "Trống: máy đoán theo tên. TU = cấp cho tủ phân phối.", "", "DEN", "DIEU_KHIEN", "DONG_CO", "TU"),
             Chu("PHA", "Pha", 45, "Trống: 1 pha.", "", "1", "3"),
-            So("P", "P", "kW", 60, 0.001, 5000, "Công suất đặt. Trống: cộng các lộ nhận điện từ tủ này."),
+            So("P", "P", "kW", 60, 0.001, 5000, "Công suất đặt. Trống: cộng các lộ nhận điện từ tủ này, trừ động cơ dự phòng."),
             So("KC", "Kc", "%", 50, 1, 100, "Hệ số nhu cầu. Trống: 100 %."),
-            So("COS", "cosφ", "", 50, 0.1, 1, "Trống: theo ô cosφ mặc định."),
+            So("COS", "cosφ", "", 50, 0.1, 1, "Trống: theo ô cosφ mặc định; lộ cấp cho tủ: gộp từ các lộ nhận điện."),
             So("ETA", "η", "", 45, 0.1, 1, "Hiệu suất động cơ. Trống: 1."),
             So("IST", "Ikđ/Idm", "", 60, 1, 15, "Bội số dòng khởi động của động cơ. Trống: không kiểm lúc khởi động."),
             Chu("TB", "Thiết bị", 65, "Trống: máy chọn.", "", "MCB", "MCCB", "ACB"),
@@ -45,8 +45,8 @@ namespace TKPCCC.TinhToan.Dien
             So("SOI", "Số cáp", "", 50, 1, 6, "Số cáp đi song song cho một lộ. Trống: 1, máy tăng khi một cáp không đủ tải."),
             Chu("LOI", "Lõi", 45, "Trống: 1 pha 2C; 3 pha động cơ 3C; 3 pha khác 4C.", "", "1C", "2C", "3C", "4C"),
             So("S", "Dây pha", "mm²", 60, 0.5, 630, "Trống: máy chọn."),
-            So("N", "Trung tính", "mm²", 65, 0, 630, "0 = không có dây trung tính. Trống: máy chọn."),
-            So("PE", "PE", "mm²", 50, 0, 630, "0 = bản vẽ không ghi dây PE. Trống: máy chọn."),
+            So("N", "Trung tính", "mm²", 65, 0, 630, "0 = không có dây trung tính. Trống: máy chọn bằng dây pha (động cơ 3 pha: 0)."),
+            So("PE", "PE", "mm²", 50, 0, 630, "0 = bản vẽ không ghi dây PE. Trống: máy chọn, nhỏ nhất 2,5 mm²."),
             Chu("CACH", "Cách lắp", 60, "Trống: theo ô cách lắp mặc định.", "", "B1", "B2", "C", "E", "F", "D"),
             So("L", "L", "m", 60, 0.1, 5000, "Chiều dài cáp một chiều. Đo trên mặt bằng bằng nút Đo chiều dài hoặc gõ tay."),
         };
@@ -84,6 +84,7 @@ namespace TKPCCC.TinhToan.Dien
         public string Nhom = "";                                                // cách xếp cáp đã dùng để tra K5: THANG, MANG, TUONG, BO, RIENG; rỗng với cách lắp D
         public double R = double.NaN, X = double.NaN;                           // Ω/km ở nhiệt độ ruột dẫn làm việc, của cả lộ: đã chia số cáp song song
         public double DuV = double.NaN, DuPt = double.NaN, CongDon = double.NaN;// V, %, % từ nguồn tới cuối lộ
+        public bool DuPhong;                                                    // động cơ dự phòng: không cộng vào công suất tủ cấp điện (TCVN 9206:2012 5.9)
         public bool DuPhiaTren;                                                 // true: CongDon đã kể hết từ tủ nguồn
         public double IkDau = double.NaN, IkCuoi = double.NaN;                  // A, ngắn mạch LỚN nhất ở đầu lộ (tủ TU) và cuối lộ (DEN); NaN khi chưa biết máy biến áp
         public double IkMin = double.NaN, NguongTu = double.NaN;                // A, ngắn mạch NHỎ nhất cuối lộ; dòng chắc chắn cắt tức thời
