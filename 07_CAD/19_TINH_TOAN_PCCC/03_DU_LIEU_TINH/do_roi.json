@@ -1,0 +1,139 @@
+{
+ "_mo_ta": "Trị số của phép tính 17 (độ rọi đèn sự cố, biển exit), TCVN 13456:2022. Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có ở đây: lấy theo catalogue, người dùng nhập. Hệ số duy trì, bước lưới, cao lắp mặc định là quy ước của plugin, ghi trong mã và file tri thức.",
+ "hang_so": {
+  "pin_min": {
+   "gia_tri": 120,
+   "don_vi": "min",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:16",
+   "nguyen_van": "> \"Đèn chiếu sáng sự cố và biển báo an toàn có nguồn điện dự phòng phải đảm bảo thời gian hoạt động ổn định liên tục tối thiểu là 120 min khi có sự cố cháy, nổ.\""
+  },
+  "xa_loi_ra": {
+   "gia_tri": 13,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:35",
+   "nguyen_van": "> \"f) Trong gian phòng có người làm việc và khoảng cách từ điểm xa nhất của gian phòng đến lối ra thoát nạn gần nhất lớn hơn 13 m. Trường hợp các gian phòng này có bố trí đường thoát nạn thì có thể chỉ lắp đặt đèn chiếu sáng sự cố tại đường thoát nạn đó;\""
+  },
+  "rong_max": {
+   "gia_tri": 2,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:45",
+   "nguyen_van": "> \"Đối với những đường thoát nạn có chiều rộng đến 2 m, thì độ rọi trung bình theo phương nằm ngang trên mặt sàn dọc theo tâm của đường thoát nạn phải lớn hơn hoặc bằng 1 lux và dải ở giữa với chiều rộng lớn hơn hoặc bằng một nửa chiều rộng của đường thoát nạn phải có được chiếu sáng tối thiểu 50 % giá trị đó\"",
+   "ghi_chu": "đường rộng hơn: CHƯA CÓ NGUYÊN VĂN"
+  },
+  "e_tim": {
+   "gia_tri": 1,
+   "don_vi": "lux",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:45",
+   "nguyen_van": "> \"Đối với những đường thoát nạn có chiều rộng đến 2 m, thì độ rọi trung bình theo phương nằm ngang trên mặt sàn dọc theo tâm của đường thoát nạn phải lớn hơn hoặc bằng 1 lux và dải ở giữa với chiều rộng lớn hơn hoặc bằng một nửa chiều rộng của đường thoát nạn phải có được chiếu sáng tối thiểu 50 % giá trị đó\"",
+   "ghi_chu": "trung bình dọc tâm"
+  },
+  "ty_le_dai": {
+   "gia_tri": 0.5,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:45",
+   "nguyen_van": "> \"Đối với những đường thoát nạn có chiều rộng đến 2 m, thì độ rọi trung bình theo phương nằm ngang trên mặt sàn dọc theo tâm của đường thoát nạn phải lớn hơn hoặc bằng 1 lux và dải ở giữa với chiều rộng lớn hơn hoặc bằng một nửa chiều rộng của đường thoát nạn phải có được chiếu sáng tối thiểu 50 % giá trị đó\"",
+   "ghi_chu": "\"một nửa chiều rộng\""
+  },
+  "ty_le_e_dai": {
+   "gia_tri": 0.5,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:45",
+   "nguyen_van": "> \"Đối với những đường thoát nạn có chiều rộng đến 2 m, thì độ rọi trung bình theo phương nằm ngang trên mặt sàn dọc theo tâm của đường thoát nạn phải lớn hơn hoặc bằng 1 lux và dải ở giữa với chiều rộng lớn hơn hoặc bằng một nửa chiều rộng của đường thoát nạn phải có được chiếu sáng tối thiểu 50 % giá trị đó\"",
+   "ghi_chu": "\"tối thiểu 50 % giá trị đó\""
+  },
+  "e_trong": {
+   "gia_tri": 0.5,
+   "don_vi": "lux",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:53",
+   "nguyen_van": "> \"Độ rọi trung bình theo phương nằm ngang không được nhỏ hơn 0,5 lux tại mặt sàn tại mọi điểm lỗi của khoảng trống, không bao gồm đường viền 0,5 m theo chu vi khu vực\"",
+   "ghi_chu": "chữ \"lỗi\" chép theo nguồn, có lẽ là \"lõi\": CHƯA CÓ NGUYÊN VĂN để chốt"
+  },
+  "vien_bo": {
+   "gia_tri": 0.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:53",
+   "nguyen_van": "> \"Độ rọi trung bình theo phương nằm ngang không được nhỏ hơn 0,5 lux tại mặt sàn tại mọi điểm lỗi của khoảng trống, không bao gồm đường viền 0,5 m theo chu vi khu vực\""
+  },
+  "ty_so_max": {
+   "gia_tri": 40,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:61",
+   "nguyen_van": "> \"Tỉ lệ giữa độ rọi lớn nhất và độ rọi nhỏ nhất dọc theo đường tâm của đường thoát nạn và chiếu sáng khoảng trống (chống hoảng loạn) không được lớn hơn 40:1.\""
+  },
+  "e_phuong_tien": {
+   "gia_tri": 5,
+   "don_vi": "lux",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:91",
+   "nguyen_van": "> \"Các tủ trung tâm báo cháy, nút ấn báo cháy và các phương tiện chữa cháy phải luôn được chiếu sáng đầy đủ ... và nếu không nằm trên đường thoát nạn hoặc không nằm trong một phạm vi khoảng trống thì phải được chiếu sáng tối thiểu 5 lux tại mặt sàn\""
+  },
+  "bien_cach_max": {
+   "gia_tri": 25,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:152",
+   "nguyen_van": "> \"Vị trí lắp đặt giữa các biển báo an toàn (không bao gồm biển báo an toàn tầm thấp) phải đảm bảo khoảng cách không lớn hơn 25 m.\""
+  },
+  "z_ngoai": {
+   "gia_tri": 100,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:160",
+   "nguyen_van": "> \"h – chiều cao nhỏ nhất của biển báo an toàn (m); L – khoảng cách quan sát (m); Z – hằng số, trong đó z bằng 100 cho các biển báo an toàn được chiếu sáng từ bên ngoài và bằng 200 cho các biển báo an toàn chiếu sáng từ bên trong.\""
+  },
+  "z_trong": {
+   "gia_tri": 200,
+   "don_vi": "",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:160",
+   "nguyen_van": "> \"h – chiều cao nhỏ nhất của biển báo an toàn (m); L – khoảng cách quan sát (m); Z – hằng số, trong đó z bằng 100 cho các biển báo an toàn được chiếu sáng từ bên ngoài và bằng 200 cho các biển báo an toàn chiếu sáng từ bên trong.\""
+  },
+  "bien_cao_min": {
+   "gia_tri": 2,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:167",
+   "nguyen_van": "> \"Biển báo an toàn (không bao gồm biển báo an toàn tầm thấp) phải lắp đặt ở độ cao từ 2 m đến 2,7 m so với mặt sàn, hoặc ngay trên cửa nếu cửa có chiều cao lớn hơn 2,7 m.\""
+  },
+  "bien_cao_max": {
+   "gia_tri": 2.7,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:167",
+   "nguyen_van": "> \"Biển báo an toàn (không bao gồm biển báo an toàn tầm thấp) phải lắp đặt ở độ cao từ 2 m đến 2,7 m so với mặt sàn, hoặc ngay trên cửa nếu cửa có chiều cao lớn hơn 2,7 m.\""
+  }
+ },
+ "bang_1": {
+  "_ghi_chu": "mỗi hàng: [H nhỏ hơn (m), giới hạn (cd)]; null = từ mốc trước trở lên. Góc áp dụng: CHƯA CÓ NGUYÊN VĂN.",
+  "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:67",
+  "nguyen_van": "> \"Bảng 1 – Giới hạn gây lóa tạm thời: H < 2,5 → 500; 2,5 ≤ H < 3,0 → 900; 3,0 ≤ H < 3,5 → 1 600; 3,5 ≤ H < 4,0 → 2 500; 4,0 ≤ H < 4,5 → 3 500; 4,5 ≤ H → 5 000 (cd)\"",
+  "hang": [
+   [
+    2.5,
+    500
+   ],
+   [
+    3.0,
+    900
+   ],
+   [
+    3.5,
+    1600
+   ],
+   [
+    4.0,
+    2500
+   ],
+   [
+    4.5,
+    3500
+   ],
+   [
+    null,
+    5000
+   ]
+  ]
+ },
+ "vi_tri_phai_co": {
+  "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:30",
+  "nguyen_van": "> \"Đèn chiếu sáng sự cố phải được lắp đặt ... a) Cầu thang bộ thoát nạn; b) Đường thoát nạn và vị trí chuyển hướng thoát nạn, nút giao của hành lang; c) Vị trí trên đường thoát nạn có thay đổi về cao độ; d) Cửa, lối ra thoát nạn; e) Gara để xe; f) ...; g) Trong phòng đặt trạm biến áp, phòng máy phát điện, phòng kỹ thuật thang máy, gian lánh nạn; h) Trong phòng trực điều khiển chống cháy, phòng bơm chữa cháy và tại các vị trí trang bị phương tiện phòng cháy và chữa cháy khác.\""
+ },
+ "vi_tri_bien": {
+  "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:102",
+  "nguyen_van": "> \"Lắp đặt biển báo chỉ dẫn lối ra thoát nạn ở tất cả các lối ra vào của cầu thang bộ thoát nạn, các đường thoát nạn trên tầng nhà và tất cả các lối ra của gian phòng có từ 02 lối ra thoát nạn trở lên;\""
+ }
+}
