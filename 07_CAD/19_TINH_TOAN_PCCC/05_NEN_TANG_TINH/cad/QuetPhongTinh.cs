@@ -69,10 +69,11 @@ namespace TKPCCC
 
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                NenKhoi nk = DungNenKhoi(db, tr, false, t.H);
+                NenKhoi nk = DungNenKhoi(db, tr, false, t.H); TT_MpVachMotNet(nk, t.H);
                 List<KeyValuePair<List<Point2d>, string>> bo = TT_HkVungBo(db, tr, t.H, m); // buồng thang, thang máy, WC, hộp kỹ thuật
                 List<List<Point2d>> moiVung = co.Concat(bo.Select(b => b.Key)).ToList(); List<string> ngoaiVung = TT_MpTenNgoai(nk, t.H, moiVung);
                 ngoaiVung.AddRange(ho.Split(new string[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(x => !ngoaiVung.Exists(y => y.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) && !nk.Chu.Exists(c => c.Value.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0 && moiVung.Exists(v => TrongDaGiac(v, c.Key)))).ToList()); // bộ nhận vùng rút gọn tên
+                TT_MpThangNgoai(nk, moiVung, o, mb.LuuY);
                 if (ngoaiVung.Count > 0) mb.LuuY.Add(o + "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: " + string.Join(", ", ngoaiVung) + ". Cần tính thì vẽ polyline kín trên layer " + LAYER_VUNG + (san ? ", hoặc xoá hết vùng của tầng để máy nhận lại," : "") + " rồi chạy lại.");
                 List<Point2d[]> cat = new List<Point2d[]>(nk.DsCat);    // TT_HkGopHanhLang ghi thêm vào DsCat
                 List<TT_VungHk> ds = new List<TT_VungHk>();
@@ -114,6 +115,12 @@ namespace TKPCCC
                     mb.Phong.Add(p);
                 }
                 TT_MpVach(nk, cat, mb, g, o);
+                for (int i = 0; i < chinh; i++)                         // TT_HkGopHanhLang ghép mảnh theo hình: phòng chữ L rộng hơn 3 m, chỉ một lối vào là phòng cụt, không phải hành lang
+                {
+                    PhongMp p = mb.Phong[i];
+                    if (!p.HanhLang || PhanLoaiHk.Nhom(ten[i]) != NhomHk.ChuaRo || mb.Cua.Count(c => c.Loai != LoaiVach.Kinh && (c.A == i || c.B == i)) > 1 || p.RanhHo > TT_MP_CUA_MIN || TT_MpRong(p) <= 3) continue;
+                    p.HanhLang = false; if (p.Ten.StartsWith("Hành lang ") && TT_HK_KHONG_TEN.IsMatch(ten[i])) p.Ten = ten[i];
+                }
                 tr.Commit();
             }
             if (t.SoTang > 1) mb.LuuY.Add(o + "mặt bằng \"" + t.Chu + "\" dùng cho " + t.SoTang + " tầng: kết quả là của MỘT tầng.");
@@ -147,7 +154,7 @@ namespace TKPCCC
             List<string> kq = new List<string>();
             foreach (KeyValuePair<Point2d, string> c in nk.Chu)
             {
-                string s = c.Value.Split('\r', '\n')[0].Trim(), du = Regex.Replace(s, @"^P\s*\.\s*(?=\p{L}{2})", "PHÒNG ", RegexOptions.IgnoreCase), kd = ChuVn.BoDau(du).ToUpperInvariant();
+                string s = TT_MpGiai((TT_MpTen(c.Value) ?? c.Value).Split('\r', '\n')[0].Trim()), du = Regex.Replace(s, @"^P\s*\.\s*(?=\p{L}{2})", "PHÒNG ", RegexOptions.IgnoreCase), kd = ChuVn.BoDau(du).ToUpperInvariant();
                 if (!TT_HkTrong(h, c.Key) || s.Length > 40 || kq.Contains(s) || kd.StartsWith("TANG", StringComparison.Ordinal) || TT_HK_CHU_THICH.IsMatch(kd) || vung.Exists(v => TrongDaGiac(v, c.Key))) continue;
                 NhomHk n = PhanLoaiHk.Nhom(du);
                 if (n == NhomHk.Khong ? TT_MP_THANG.IsMatch(kd) : n != NhomHk.ChuaRo && n != NhomHk.NgoaiD2 || TT_HK_TEN_UU_TIEN.IsMatch(kd) || TT_MP_TEN.IsMatch(kd)) kq.Add(s);

@@ -19,7 +19,7 @@
 // MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
 // MP2 (hầm có lõi thang, hộp kín, cột, bàn, đèn lọt vào cột, MINSERT; dãy phòng chỉ một phòng có vùng, ranh có cung), KIEMMP2 (quét hai cửa sổ của MP2), KIEMMP3 (quét bản vẽ của ca HK, chưa có vùng),
 // TA (phép tính 14: tầng 1 và tầng 2-10, buồng thang, khoang đệm, thang máy, hành lang), TASUA (sửa tay một ô cửa, như gõ ở trang), KIEMTA (in các hệ, dòng cửa, số đối tượng của sơ đồ),
-// MPL (kiến trúc nằm trong một block, tuyến thoát nạn, chữ ghi dây vẽ rời chạy dọc hành lang), KIEMMPL (quét, in phòng),
+// MPL (kiến trúc nằm trong một block, tuyến thoát nạn, chữ ghi dây vẽ rời chạy dọc hành lang), KIEMMPL (quét, in phòng), MPL2, KIEMMPL2 (năm nhà cách nhau 100 m: tên phòng kèm zone, kích thước, font VNI; ống trên layer có chữ TUONG; kiến trúc vẽ rời có khung tên; thang ngoài mọi vùng; vách trượt một nét),
 // MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
 // DR (phép tính 17: tầng 1 hành lang, hai phòng, WC trong phòng; tầng 2 sảnh thông hành lang qua ô trống), KIEMDR (phòng của phiên, đếm đèn, bản đồ, bảng trên bản vẽ), DRANH (ghi PNG từng bản đồ vào TKPCCC_MP_PNG),
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
@@ -119,6 +119,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
                 if (ca == "KIEMMP2") { KiemMp2(doc); return; }
                 if (ca == "KIEMMP3") { QuetMp(doc, new double[] { -2000, -2000, 29000, 13000 }, s => s == "DEN_SUCO"); return; }
+                if (ca == "KIEMMPL2") { for (int i = 1; i < 6; i++) { ed.WriteMessage("\n[THU] MPNHA " + i); QuetMp(doc, new double[] { 100000 * i - 5000, -6000, 100000 * i + 26000, 16000 }, x => false); } return; }
                 if (ca == "KIEMMPL") { QuetMp(doc, new double[] { -2000, -5000, 25000, 12000 }, s => s == "DEN_SUCO"); return; }
                 if (ca == "MPTHAT") { MpThat(doc); return; }
                 if (ca == "KIEMTA") { KiemTa(ed); return; }
@@ -191,6 +192,7 @@ namespace TKPCCC.ThuTinh
                         case "MP": CuaHk(); TbMpThu(); break;
                         case "MP2": MpThu2(); break;
                         case "MPL": MpLoc(); break;
+                        case "MPL2": MpLoc2(); break;
                         case "TA": CaTa(true); break;
                         case "TAK": CaTa(false); break;
                         case "DR": CaDr(); break;
@@ -355,33 +357,66 @@ namespace TKPCCC.ThuTinh
         /// Vẽ rời: tuyến thoát nạn hai nét cách 100 chạy dọc rồi rẽ ngang hết bề rộng hành lang (đúng kiểu nét tường), trên layer có chữ "TUONG"; chữ "ZONE 2" và "1x2Cx2.5mm2" trong hành lang và phòng không tên; đèn.
         void MpLoc()
         {
-            Layer("TUONG"); Layer("TUYEN THOAT NAN");
-            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); ObjectId cua = KhoiCuaThu();
-            BlockTableRecord kt = new BlockTableRecord { Name = "MAT BANG KT" }; ObjectId id = bt.Add(kt); tr.AddNewlyCreatedDBObject(kt, true);
-            Action<Entity, string> vao = delegate(Entity e, string lop) { e.Layer = lop; kt.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); };
-            Action<string, bool, double[]> net = delegate(string lop, bool roi, double[] n)
-            {
-                for (int i = 0; i + 3 < n.Length; i += 2) { Line l = new Line(new Point3d(n[i], n[i + 1], 0), new Point3d(n[i + 2], n[i + 3], 0)); if (roi) { l.Layer = lop; Them(l); } else vao(l, lop); }
-            };
-            net("TUONG", false, new double[] { -200, -200, 20200, -200, 20200, 10200, -200, 10200, -200, -200 });
+            Layer("TUYEN THOAT NAN");
+            NhaMp(0, "MAT BANG KT", "TUONG", new object[] { "PHÒNG HỌP", 2000, 1500 }, new object[] { "KHO", 2000, 8000 }, new object[] { "VĂN PHÒNG", 12500, 8000 });
+            Action<string, bool, double[]> net = (lop, roi, n) => NetMp(e => { e.Layer = lop; Them(e); }, 0, n);
+            foreach (double d in new double[] { 0, 100 }) { net("TUYEN THOAT NAN", true, new double[] { 300, 4950 + d, 19700, 4950 + d }); net("TUYEN THOAT NAN", true, new double[] { 9000 + d, 4000, 9000 + d, 6000 }); }
+            ChuHk(3000, 5300, "ZONE 2", 200); ChuHk(12500, 1500, "1x2Cx2.5mm2", 200); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
+            Them(new BlockReference(new Point3d(10000, 5500, 0), Khoi("DEN_SUCO")) { Layer = "0" });
+        }
+
+        static void NetMp(Action<Entity> vao, double ox, params double[] n)
+        {
+            for (int i = 0; i + 3 < n.Length; i += 2) vao(new Line(new Point3d(ox + n[i], n[i + 1], 0), new Point3d(ox + n[i + 2], n[i + 3], 0)));
+        }
+
+        /// Nhà 20 x 10 m ở x = ox: bốn phòng 9,9 x 3,8 = 37,62 m², hành lang 20 x 2 = 40 m². kt: tên block chứa cả nhà, null = vẽ rời. chu: {chữ, x, y} cùng chỗ với nhà; them: vẽ thêm vào cùng chỗ.
+        void NhaMp(double ox, string kt, string lop, params object[][] chu) { NhaMp(ox, kt, lop, null, chu); }
+        void NhaMp(double ox, string kt, string lop, Action<Action<Entity, string>> them, params object[][] chu)
+        {
+            Layer("TUONG"); Layer(lop); ObjectId cua = KhoiCuaThu();
+            BlockTableRecord b = null;
+            if (kt != null) { BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); b = new BlockTableRecord { Name = kt }; bt.Add(b); tr.AddNewlyCreatedDBObject(b, true); }
+            Action<Entity, string> vao = delegate(Entity e, string l) { Layer(l); e.Layer = l; if (b == null) Them(e); else { b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); } };
+            Action<string, double[]> net = (l, n) => NetMp(e => vao(e, l), ox, n);
+            net(lop, new double[] { -200, -200, 20200, -200, 20200, 10200, -200, 10200, -200, -200 });
             foreach (int tren in new int[] { 0, 1 })
             {
                 Func<double, double> y = v => tren == 0 ? v : 10000 - v;
                 foreach (double x in new double[] { 0, 10100 })
                 {
-                    net("TUONG", false, new double[] { x + 6000, y(3800), x + 9900, y(3800), x + 9900, y(0), x, y(0), x, y(3800), x + 5000, y(3800) });
-                    foreach (double ma in new double[] { x + 5000, x + 6000 }) net("TUONG", false, new double[] { ma, y(3800), ma, y(4000) });
-                    vao(new BlockReference(new Point3d(x + 5000, y(3800), 0), cua) { ScaleFactors = new Scale3d(1, tren == 0 ? -1 : 1, 1) }, "0");
+                    net(lop, new double[] { x + 6000, y(3800), x + 9900, y(3800), x + 9900, y(0), x, y(0), x, y(3800), x + 5000, y(3800) });
+                    foreach (double ma in new double[] { x + 5000, x + 6000 }) net(lop, new double[] { ma, y(3800), ma, y(4000) });
+                    vao(new BlockReference(new Point3d(ox + x + 5000, y(3800), 0), cua) { ScaleFactors = new Scale3d(1, tren == 0 ? -1 : 1, 1) }, "0");
                 }
-                net("TUONG", false, new double[] { 0, y(4000), 5000, y(4000) }); net("TUONG", false, new double[] { 6000, y(4000), 15100, y(4000) }); net("TUONG", false, new double[] { 16100, y(4000), 20000, y(4000) });
+                net(lop, new double[] { 0, y(4000), 5000, y(4000) }); net(lop, new double[] { 6000, y(4000), 15100, y(4000) }); net(lop, new double[] { 16100, y(4000), 20000, y(4000) });
             }
-            net("TUONG", false, new double[] { 0, 4000, 0, 6000 }); net("TUONG", false, new double[] { 20000, 4000, 20000, 6000 });
-            foreach (object[] t in new object[][] { new object[] { "PHÒNG HỌP", 2000.0, 1500.0 }, new object[] { "KHO", 2000.0, 8000.0 }, new object[] { "VĂN PHÒNG", 12500.0, 8000.0 } })
-                vao(new DBText { TextString = (string)t[0], Height = 250, Position = new Point3d((double)t[1], (double)t[2], 0) }, "0");
-            Them(new BlockReference(Point3d.Origin, id) { Layer = "0" });
-            foreach (double d in new double[] { 0, 100 }) { net("TUYEN THOAT NAN", true, new double[] { 300, 4950 + d, 19700, 4950 + d }); net("TUYEN THOAT NAN", true, new double[] { 9000 + d, 4000, 9000 + d, 6000 }); }
-            ChuHk(3000, 5300, "ZONE 2", 200); ChuHk(12500, 1500, "1x2Cx2.5mm2", 200); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
-            Them(new BlockReference(new Point3d(10000, 5500, 0), Khoi("DEN_SUCO")) { Layer = "0" });
+            net(lop, new double[] { 0, 4000, 0, 6000 }); net(lop, new double[] { 20000, 4000, 20000, 6000 });
+            foreach (object[] t in chu) vao(new MText { Contents = (string)t[0], TextHeight = 250, Location = new Point3d(ox + (int)t[1], (int)t[2], 0) }, "0");
+            if (them != null) them(vao);
+            if (b != null) Them(new BlockReference(Point3d.Origin, b.ObjectId) { Layer = "0" });
+        }
+
+        void MpLoc2()
+        {
+            // 1: tên phòng vẽ rời, dòng đầu hoặc cả chữ kèm zone, công suất; một tên gõ font VNI; hai nét ống cách 200 trên layer có chữ TUONG chạy dọc hành lang
+            NhaMp(100000, "KT 1", "TUONG"); Layer("CHU"); Layer("ONG VACH TUONG");
+            foreach (object[] t in new object[][] { new object[] { "PHÒNG BƠM\\P2x55kW", 1000, 2000 }, new object[] { "ZONE 2: XƯỞNG MAY", 1500, 8000 }, new object[] { "L2 - PHÒNG HỌP", 12500, 8000 }, new object[] { "PHOØNG NGUÛ 1", 12500, 2000 }, new object[] { "ZONE 3", 8000, 5600 } })
+                Them(new MText { Contents = (string)t[0], TextHeight = 250, Location = new Point3d(100000 + (int)t[1], (int)t[2], 0), Layer = "CHU" });
+            foreach (double y in new double[] { 4900, 5100 }) NetMp(e => { e.Layer = "ONG VACH TUONG"; Them(e); }, 100000, 300, y, 19700, y);
+            // 2: tên trong block; chữ ghi dây có nhắc tên phòng khác không được thành tên; font TCVN3 phải nhắc
+            NhaMp(200000, "KT 2", "TUONG", new object[] { "ZONE 2\\PXƯỞNG MAY", 1500, 8000 }, new object[] { "KHO THÀNH PHẨM - ZONE A", 11500, 8000 }, new object[] { "PHOØNG HOÏP", 12500, 2000 }, new object[] { "2C x 1.5mm2 VỀ PHÒNG TRỰC", 1000, 2000 }, new object[] { "Phßng kü thuËt", 8000, 5300 });
+            // 3: kiến trúc vẽ rời trên layer không mang tên tường, khung tên 500 nét trùm ngoài: không được ẩn nét nào
+            NhaMp(300000, null, "NET CAT", new object[] { "PHÒNG HỌP", 1000, 2000 }, new object[] { "KHO", 2000, 8000 }); Layer("KHUNG");
+            BlockTableRecord k = new BlockTableRecord { Name = "KHUNG TEN" }; ObjectId ik = ((BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite)).Add(k); tr.AddNewlyCreatedDBObject(k, true);
+            Action<Entity> vk = e => { e.Layer = "KHUNG"; k.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); };
+            foreach (double q in new double[] { 0, 1000 }) NetMp(vk, 296000, q, q - 5000, 29700 - q, q - 5000, 29700 - q, 15000 - q, q, 15000 - q, q, q - 5000);
+            for (int i = 0; i < 500; i++) NetMp(vk, 296000, 27000 + i % 25 * 100, 12000 - i / 25 * 400, 27000 + i % 25 * 100, 12350 - i / 25 * 400);
+            Them(new BlockReference(Point3d.Origin, ik) { Layer = "KHUNG" });
+            // 4: vế thang 10 bậc cạnh nhà, không tường bao
+            NhaMp(400000, "KT 4", "TUONG", v => { for (int i = 0; i < 10; i++) NetMp(e => v(e, "0"), 400000, 21500, 2000 + 270 * i, 22700, 2000 + 270 * i); });
+            // 5: phòng dưới trái có vách 100 ngang ở y = 1,9..2,0 từ x = 2,75 sang phải, vách dọc 100 lên tường trên; từ x = 0,05 tới 2,75 chỉ có vách trượt một nét layer CUA (hụt 50 như lớp trát): buồng 2,75 x 1,8 và phòng 9,9 x 1,9
+            NhaMp(500000, "KT 5", "TUONG", v => { NetMp(e => v(e, "TUONG"), 500000, 2750, 3800, 2750, 1900, 9900, 1900); NetMp(e => v(e, "TUONG"), 500000, 2850, 3800, 2850, 2000, 9900, 2000); NetMp(e => v(e, "CUA"), 500000, 50, 1900, 2750, 1900); });
         }
 
         /// Quét, in phòng, cửa; ký hiệu {0} bất biến văn hoá.
@@ -462,6 +497,21 @@ namespace TKPCCC.ThuTinh
             ed.WriteMessage("\n[THU] MPTIA3 giam=" + t3.Giam(t3.Tb, c => c.Loai == LoaiVach.Tuong ? 40 : c.Loai == LoaiVach.Cua ? 20 : 30)(0, 88 - t3.GocX, 2.5 - t3.GocY) + ";" + t3.Giam(t3.Tb, c => c.Loai == LoaiVach.Tuong ? 40 : c.Loai == LoaiVach.Cua ? 20 : 30)(0, 88 - t3.GocX, 5 - t3.GocY));
             BanDoMp bd = BanDoThu(mb, den, 0.25);
             ed.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "17-T1") + " " + DemMp(doc.Database, 0));
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction()) // mức sát nhau: hai số không đè nhau; màu hiện hành là đỏ mà chú giải vẫn màu 7
+            {
+                Autodesk.AutoCAD.Colors.Color cu = doc.Database.Cecolor; doc.Database.Cecolor = Autodesk.AutoCAD.Colors.Color.FromColorIndex(Autodesk.AutoCAD.Colors.ColorMethod.ByAci, 1);
+                BanDoMp day = BanDoThu(mb, den, 0.25); day.Thang = new ThangMau(new double[] { 1, 1.05, 1.1, 1.15 }, 1, "lux"); GoiLenh("TT_MpVe", doc.Database, tr, day, "DAY", 0.25, null);
+                List<Point3d> so = new List<Point3d>(); string mau = "";
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForRead))
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForRead); string v; if (!DauHk(e).TryGetValue("mophong", out v) || v != "DAY") continue;
+                    if (e is DBText && ((DBText)e).TextString.StartsWith("1")) so.Add(((DBText)e).AlignmentPoint);
+                    if (DauHk(e).ContainsKey("mophongcg")) foreach (ObjectId c in (BlockTableRecord)tr.GetObject(((BlockReference)e).BlockTableRecord, OpenMode.ForRead)) { DBText t = tr.GetObject(c, OpenMode.ForRead) as DBText; if (t != null && !mau.Contains(t.ColorIndex + ";")) mau += t.ColorIndex + ";"; }
+                }
+                double gan = 1e9; for (int i = 0; i < so.Count; i++) for (int j = i + 1; j < so.Count; j++) gan = Math.Min(gan, so[i].DistanceTo(so[j]));
+                ed.WriteMessage("\n[THU] MPSO so=" + so.Count + " gan=" + SoVn.Inv(gan, 0) + " mau=" + mau);
+                doc.Database.Cecolor = cu; tr.Abort();
+            }
             DemMp(doc.Database, 7000);
             ed.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "17-T1") + " " + DemMp(doc.Database, 0));
             string f = Path.Combine(Path.GetDirectoryName(doc.Database.Filename), "mp_t1.png");
@@ -725,6 +775,7 @@ namespace TKPCCC.ThuTinh
         ObjectId KhoiCuaThu()
         {
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            if (bt.Has("CUA_THU")) return bt["CUA_THU"];
             BlockTableRecord b = new BlockTableRecord(); b.Name = "CUA_THU";
             ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
             foreach (Entity e in new Entity[] { new Arc(Point3d.Origin, 1000, 0, Math.PI / 2), new Line(Point3d.Origin, new Point3d(0, 1000, 0)) }) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }

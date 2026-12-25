@@ -230,6 +230,15 @@ namespace TKPCCC.TinhToan
             for (int i = 1; i < 6; i++) n.Kq[i].Nhan = "";               // không ghi tên năm kho: ảnh không có dòng kê
             using (MemoryStream m1 = new MemoryStream(nho)) using (Bitmap a1 = new Bitmap(m1)) using (MemoryStream m2 = new MemoryStream(AnhMoPhong.Png(n))) using (Bitmap a2 = new Bitmap(m2))
                 k.Dung("MP-A phòng nhỏ có đèn giữa phòng: vẫn có số và dòng kê", a1.Height > a2.Height + 20, a2.Height + " -> " + a1.Height);
+            // Nhà dài 160 m, phòng 1 x 1 m ở đầu phải: tl = 1560 / 161,2 = 9,7 px/m, tâm phòng cách mép hình 1,1 m = 10,6 px, chữ "P1" rộng khoảng 34 px ⇒ đặt giữa phòng là bị xén. Mép hình ở x = 1580
+            BanDoMp e = new BanDoMp { Ten = "SÁT MÉP", Mb = new MatBangMp(), Thang = b.Thang };
+            foreach (PhongMp p in new PhongMp[] { P("PHÒNG LỚN", Hcn(0, 0, 159, 30)), P("KHO SÁT MÉP", Hcn(159, 14, 160, 15)) }) { e.Mb.Phong.Add(p); LuoiDiem l = new LuoiDiem(p, 0.25); e.Kq.Add(new KqPhongMp { Luoi = l, Gia = l.Tinh((x, y) => 3) }); }
+            byte[] mep = AnhMoPhong.Png(e); if (!string.IsNullOrEmpty(dir)) File.WriteAllBytes(Path.Combine(dir, "mp_sat_mep.png"), mep);
+            using (MemoryStream ms = new MemoryStream(mep)) using (Bitmap a = new Bitmap(ms))
+            {
+                int den = 0; for (int y = 60; y < a.Height; y++) for (int x = 1576; x < 1580; x++) if (a.GetPixel(x, y).GetBrightness() < 0.4) den++;
+                k.Dung("MP-A nhãn phòng sát mép ảnh không bị xén", den == 0, den + " điểm đen ở mép");
+            }
             using (MemoryStream ms = new MemoryStream(png)) using (Bitmap a = new Bitmap(ms))
             {
                 HashSet<int> mau = new HashSet<int>();
