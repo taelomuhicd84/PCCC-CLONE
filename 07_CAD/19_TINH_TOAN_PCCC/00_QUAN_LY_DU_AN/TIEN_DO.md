@@ -46,16 +46,14 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
   Ảnh trước / sau: `12_KET_QUA/BA_PHEP_TINH/vung/`. Chỗ còn sai: `KE_HOACH_3_PHEP_TINH.md` mục 9, dòng 1.
 - Kết quả soát nền, hợp đồng hàm mới: `C:\TKPCCC_THU\Temp\dot_b_nen.md`. Nợ của nền: cột vẽ polyline kín không tô hatch, đứng rời, nay không chắn tia (có lưu ý kèm toạ độ); hộp kỹ thuật lòng 1,0 × 0,8 m tường 100 bộ nhận vùng chung không thấy (`KhoiCung.cs`, phiên khác giữ).
 - Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
-- **SOÁT XONG 14:55 (`cad-review` Opus max, 7 lượt), ĐANG SỬA.** Phát hiện: `C:\TKPCCC_THU\Temp\rv3\{14T,14V,17T,17V,18T,18V,nenT}\phat_hien.md` (khoảng 75 điểm, phần lớn đã tái hiện bằng chương trình thử), cộng `rv3\phien_chinh.md`. Loại nặng nhất là ra ĐẠT sai:
-  14: ô Tầng "trệt-14", "2-12A" đọc thành một tầng; van gõ quá lớn vẫn đạt dù dưới 20 Pa; hai khối nhà trong một cửa sổ gộp làm một; bù khí giữ số cũ khi phép tính 13 đổi. 17: sảnh nối liền hành lang không được xét; "THANG N1" bị coi là không cần đèn; câu "đèn chưa tính" mất sau khi bấm Đề xuất, không vào thuyết minh; đèn trên layer đóng băng vẫn đếm.
-  18: "PHÒNG NGỦ VIP" thành karaoke; số gõ riêng từng thiết bị mất khi quét mặt bằng khác. Nền: tên phòng có kích thước, ZONE hoặc font VNI bị ẩn thành "Vùng n"; khung tên bị chọn làm nền kiến trúc.
-  Bốn agent sửa (mỗi agent một worktree, ca đỏ trước, KHÔNG commit): `wt_14`, `wt_17`, `wt_18`, `wt_3pt` (nền). Workflow `w3hnqzaly` (`wf_c7df1a35-af9`: 17) và `w4qb0qh0y` (`wf_e86c7757-4b2`: 14, 18, nền).
+- **SOÁT HAI LƯỢT XONG, ĐÃ SỬA HẾT, ĐÃ GỘP (25/12 16:30).** `tinh-tong` (`6cd8a52`, đã đẩy, worktree `C:\TKPCCC_THU\Temp\wt_tong`) = nền + 14 + 17 + 18 + `main` lúc 16:08. Không còn agent nào chạy. Phát hiện của hai lượt: `C:\TKPCCC_THU\Temp\rv3\`, `rv4\`; báo cáo sửa của 14, 18: file kết quả workflow `w84qb1i7q`, `w1nfaw08m`.
+  Thử trên bản gộp: 05 256 ca, 17 698, 18 1564, trang dr, at, nhóm CAD mp, mp2, mpl, dr, at, at2 đều đạt; năm bản vẽ thật của 17, 18 chạy lại đạt (ảnh `C:\TKPCCC_THU\Temp\that6\<tên>\ban_ve.png`).
 - **VIỆC KẾ, theo thứ tự:**
-  (1) Agent sửa xong (hoặc bị dừng vì hạn mức): `git status`, `git diff` trong từng worktree, đối chiếu với `phat_hien.md`; phần chưa sửa thì giao lại đúng phần thiếu. Chạy `thu_tinh_toan -PhepTinh NN`, `thu_trang`, `thu_cad_tinh -Chi <nhóm>`; commit từng nhánh, gộp vào `tinh-tong`; sửa mục `can_nen` và PC-1, 2, 3, 6 trong `phien_chinh.md` nếu còn.
-  (2) `do_roi.json`: hai khoá `bien_duoi_tran`, `loa_goc_tu` trỏ về dòng tương ứng ở mục "Bổ sung 25/12" của `tcvn-13456-2022.md`. Viết `LUAT.md` mục 17, soát lại mục 14, 18 theo mã đã sửa.
-  (3) `cad-review` một lượt cuối trên phần sửa.
-  (4) Build `wt_tong`, chạy lại 14, 17, 18 trên sáu bản vẽ thử và trong AutoCAD thật, xem ảnh, gửi ảnh mới.
-  (5) Test tổng một lần, merge `tinh-tong` vào `main` (bản `tcvn-13456-2022.md` chưa commit ở cây chính là phần đầu của bản trong nhánh: so lại, cất đi rồi mới merge), dựng gói bằng script ADMIN, `thu_gui` khi không có AutoCAD nào mở. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa. Báo người dùng thử kèm mục 8 kế hoạch.
+  (1) Đọc kết quả lượt chạy nền `bash C:\TKPCCC_THU\Temp\vong_14.sh` (14 trên bản gộp: `v14_*.log`; rồi sáu bản vẽ thật): không có thì chạy lại. Xem ảnh `that6\ta\{so_do,bang}.png` (van xả áp nay theo từng tầng) và `that6\denks\ban_ve.png` (đèn góc hành lang hết kẹt cặp).
+  (2) AutoCAD thật: dựng `wt_tong` (`C:\TKPCCC_THU\log_tl\test_tong_admin.ps1 -Chi build`), rồi `gui3\gui4.ps1 -W C:\TKPCCC_THU\Temp\wt_tong -Muc 14|17|18` (14 chưa thử bước vẽ), chép ảnh vào `12_KET_QUA/BA_PHEP_TINH/autocad_that/`, gửi người dùng.
+  (3) `git merge main` vào `tinh-tong` nếu `main` đã đi tiếp (phiên 15, 19 cũng thêm phép tính: xung đột kiểu cộng dồn ở `Lenh.cs`, `PhanHe.cs`, `LUAT.md`, `CuaSoTinhToan.cs`, script thử), rồi cả bộ thử một lần: `test_tong_admin.ps1 -W ... -Main <gốc cây chính>` lần lượt `-Chi cad`, `-Chi nhe`.
+  (4) Cây chính: cất bản `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` chưa commit (là phần đầu của bản trong nhánh, so lại trước), `git merge --ff-only tinh-tong`, dựng gói (`nap_admin.sh`, `thu_goi_admin.ps1`), `thu_gui` khi không có AutoCAD nào mở.
+  (5) Sổ, `README.md` (số ca), push; báo người dùng cách thử, chỗ plugin tự quyết (mục 8 kế hoạch), việc của phiên khác. Skill `tkpccc-tinh-toan-pccc`: đề xuất với người dùng vì phiên bị chặn sửa.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **TỰ ĐỘNG TỪ VÙNG + BLOCK THAY ĐƯỢC: đã vào `main` (`8aae18d`) và gói plugin máy ADMIN 25/12 09:22. CHỜ NGƯỜI DÙNG thử.** Thiết kế: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Cách tạo lại block: skill `tkpccc-block-dong`.
@@ -99,6 +97,8 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
 - Phát hiện, bằng chứng, cách sửa: `review_dot_e/` (`review_dot_e.json` 49 điểm, `soat_cuoi.json` 43 điểm, `soat_sua_43.json` 12 điểm của lượt soát phần sửa: 8 đã sửa, 4 ghi nợ).
 - Test tổng 24/12 14:49 ở `08843cb` (mã y như `c393fb8`): build đạt; `chay_thu` 682 đạt, 4 LOI nhận vùng có sẵn (trong đó `thu_tinh_toan` 4238 ca, `thu_cad_tinh` 127 ca, `thu_trang` đều đạt); `thu_mcp` TAT CA DAT; `npm test` 68 đạt;
   `pytest` 50 đạt, 5 hỏng (4 vì máy ADMIN không có `openpyxl`, 1 là bộ soát liên kết: 4 đường dẫn chết ở skill khác). Hai bộ `thu_cad_tinh`, `thu_mcp` chạy lại sau khi sửa thư mục thử và phần đầu `TU_VUNG.md`; phần còn lại của `chay_thu` chạy ở `4480d2d`.
+- 25/12 16:15 ở `37dc652`, máy HP: `thu_trang` 269 đạt, 1 LOI "HK bang cot ap cuon toi cot cuoi: con thay ten dong" (`04_KIEM_THU_TINH/trang/ThuTrangHk.cs` dòng 158); chạy riêng khi máy rảnh vẫn LOI.
+  Lần đạt gần nhất ghi trong sổ là 24/12 trên máy ADMIN. CHƯA tìm nguyên nhân, chưa sửa.
 - Người dùng chốt 24/12: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (K22, K23); còn vùng chưa thử vì hết giới hạn thì chỉ CẢNH BÁO, có vùng tính lỗi mới KHÔNG ĐẠT (K21). Sau khi đổi: `chay_thu` 682 đạt, đúng 4 LOI có sẵn; `thu_mcp` TAT CA DAT.
 - Gói plugin dựng lại từ `7cd354e`: `thu_goi.ps1` GOI DAT (127 ca trên chính DLL của gói), đủ 54 lệnh, không còn lệnh `PCCC_TT20*`. Chưa chạy `thu_gui`, chưa thử bản vẽ thật.
 - 10 file `07_CAD` sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC`, `GhimPalette`) đã trả về HEAD theo lời chốt 21/12; bản lưu `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` (chưa track), `git apply` dựng lại được y nguyên.
