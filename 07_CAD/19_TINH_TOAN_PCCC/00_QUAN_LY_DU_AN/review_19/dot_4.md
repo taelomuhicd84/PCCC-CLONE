@@ -1,6 +1,6 @@
 # Phép tính 19, đợt 4 (25/12, 20:15–20:55): soát lại phần sửa của đợt 3
 
-Năm góc chỉ đọc, hai người dựng lại từng phát hiện, ba người sửa. 37 phát hiện, đều dựng lại được: 2 CHẶN, 13 NÊN SỬA, 22 GHI CHÚ. Đã sửa 2 CHẶN và 12 NÊN SỬA (commit `fdb48958`); T1 không sửa vì là lỗi có sẵn ở lưới dùng chung. GHI CHÚ ảnh hưởng kết quả hoặc chữ in ra: giao đợt 5.
+Năm góc chỉ đọc, hai người dựng lại từng phát hiện, ba người sửa. 37 phát hiện, đều dựng lại được: 2 CHẶN, 11 NÊN SỬA, 24 GHI CHÚ. Đã sửa 2 CHẶN và 10 NÊN SỬA (commit `fdb48958`); T1 không sửa vì là lỗi có sẵn ở lưới dùng chung. GHI CHÚ ảnh hưởng kết quả hoặc chữ in ra: giao đợt 5.
 
 Mã góc: C bộ đọc sơ đồ, P phiên và tính toán, T lệnh CAD và trang, H làm theo hướng dẫn, M thuyết minh và bảng in. Dòng theo mã `b51af859`.
 
