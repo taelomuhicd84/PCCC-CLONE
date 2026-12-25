@@ -33,7 +33,8 @@ namespace TKPCCC.TinhToan
             new string[] { "15", "15 · Thông gió tự nhiên", "", "" },
             new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },
             new string[] { "17", "17 · Độ rọi sự cố", "", "" },
-            new string[] { "18", "18 · Âm thanh báo cháy", "", "" } };
+            new string[] { "18", "18 · Âm thanh báo cháy", "", "" },
+            new string[] { "19", "19 · Sụt áp, đóng cắt điện", "TKPCCC.TinhToan.Dien.TrangDien", "19_SUT_AP_DONG_CAT.md" } };
 
         static CuaSoTinhToan the;
 
