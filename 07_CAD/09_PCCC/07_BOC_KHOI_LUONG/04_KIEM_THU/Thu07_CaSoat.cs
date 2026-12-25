@@ -104,6 +104,23 @@ namespace TKPCCC.TinhToan
                 chu = new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu("SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG BÁO CHÁY", 80, 1.5, 0.4) }; chu.AddRange(Enumerable.Range(1, 4).Select(i => Chu(san + i, 50, 6 * i, 0.5)));
                 k.Chu("G sơ đồ trục đứng, nhãn " + san + "n", Loc(hai, chu, a, b), "a:SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG BÁO CHÁY");
             }
+            // G2. sơ đồ trục đứng, cột phải có nhãn máy ghi một tên tầng, tên công ty chữ to gấp đôi tên tờ: vẫn là sơ đồ
+            foreach (string s in new[] { "QUẠT HÚT KHÓI ( TẦNG HẦM)", "BƠM CHỮA CHÁY ĐẶT TẠI TẦNG HẦM", "ỐNG TỪ TẦNG 1 LÊN", "TỦ TRUNG TÂM BÁO CHÁY", "CÔNG TY TNHH PHÒNG CHÁY CHỮA CHÁY A", "PHÒNG CHÁY CHỮA CHÁY A" })
+            {
+                chu = new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu("SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG CHỮA CHÁY", 80, 1.5, 0.4), Chu(s, 80, 15, 0.9) }; chu.AddRange(Enumerable.Range(1, 4).Select(i => Chu("TẦNG " + i, 50, 6 * i, 0.3)));
+                k.Chu("G2 sơ đồ có nhãn " + s, Loc(hai, chu, a, b), "a:SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG CHỮA CHÁY");
+            }
+            chu = new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu("CHI TIẾT BẢNG SƠ ĐỒ THOÁT NẠN", 80, 14, 0.4), Chu("CHIẾU SÁNG PHƯƠNG TIỆN PCCC", 65, 3) };
+            k.Chu("G3 tờ chi tiết có hình chiếu sáng phương tiện PCCC: bỏ", Loc(hai, chu, a, b), "a:CHI TIẾT BẢNG SƠ ĐỒ THOÁT NẠN");
+            // G4. ba chi tiết máy bơm xếp hàng, chép thành một block rộng 60 m, tên mỗi hình rộng 7,6 m nằm ngay dưới; đặt ngoài mọi tờ
+            Func<double, ChuKl> ten4 = x => { ChuKl c = Chu("CHI TIẾT LẮP ĐẶT MÁY BƠM CHỮA CHÁY " + (char)('A' + (int)(x / 20)), 100 + x, 4, 1.4, "9A"); c.W = 7.6; return c; };
+            DiemKl[] bom = { Tb("9A#1", 96, 11, "KHOP_MEM"), Tb("9A#2", 108, 13, "KHOP_MEM"), Tb("9A#3", 120, 10, "KHOP_MEM"), Tb("9A#4", 142, 10, "KHOP_MEM"), Tb("9A#5", 148, 14, "HVT_VAN_1C"), b };
+            k.Chu("G4 block ba chi tiết máy bơm: bỏ cả năm ký hiệu", KlTo.Loc(new List<double[]> { A3(0) }, new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), ten4(5), ten4(25), ten4(45) }, bom.ToList()).Count.ToString(), "5");
+            // cả tầng chép thành block, ba chú dẫn CHI TIẾT ở một góc: vẫn đếm
+            k.Chu("G4 block mặt bằng 60 m có ba chi tiết ở một góc: vẫn đếm", Loc(new List<double[]> { A3(0) }, new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), ten4(1), ten4(9.5), ten4(18) }, bom.Concat(new[] { Tb("9A#6", 155, 30) }).ToArray()), "");
+            // H2. ô 18 × 4 m tên CHÚ THÍCH: … trong có hai hình chi tiết, không phải căn phòng
+            chu = new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu("CHÚ THÍCH: CÁC GIÁ TRỊ SO VỚI DỮ LIỆU ĐÈN", 60, 14.3, 0.3), Chu("CHI TIẾT ĐÈN EXIT", 54, 10.5, 0.15), Chu("CHI TIẾT ĐÈN EXIT TẦM THẤP", 63, 10.5, 0.15) };
+            k.Chu("H2 ô chú thích có hai hình chi tiết: bỏ", Loc(new List<double[]> { A3(0), new[] { 50.0, 10, 68, 14 } }, chu, Tb("x", 55, 12, "DEN_EXIT"), b), "x:CHÚ THÍCH: CÁC GIÁ TRỊ SO VỚI DỮ LIỆU ĐÈN");
             // I. tên vẽ trên mặt bằng
             foreach (string s in new[] { "SƠ ĐỒ BÁO CHÁY SÀN 2", "SƠ ĐỒ BÁO CHÁY BLOCK A", "SƠ ĐỒ CHỮA CHÁY TÒA A1", "SƠ ĐỒ CHỮA CHÁY TỔNG THỂ", "SƠ ĐỒ BÁO CHÁY KHU A", "SƠ ĐỒ KHỐI VĂN PHÒNG TẦNG 2", "SƠ ĐỒ KHỐI LỚP HỌC", "SƠ ĐỒ BỐ TRÍ ĐẦU BÁO" })
                 k.Chu("I tờ " + s, Loc(hai, new List<ChuKl> { Chu("MẶT BẰNG TẦNG 1", 30, 3), Chu(s, 70, 3) }, a, b), "");

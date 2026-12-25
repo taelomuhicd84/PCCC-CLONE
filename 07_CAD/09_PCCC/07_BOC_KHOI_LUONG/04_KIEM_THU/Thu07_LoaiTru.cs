@@ -34,11 +34,16 @@ namespace TKPCCC.TinhToan
             string dai1 = string.Join(" ", Enumerable.Repeat("ĐẦU BÁO NHIỆT LẮP", 20).ToArray()); chu.Add(new ChuKl { Chu = dai1, X = 40, Y = 5, W = 7, H = 6 });
             k.Chu("có thêm đoạn ghi chú nhiều dòng", Gop(KlLoaiTru.BangKyHieu(kh, chu, nd)), "a0 a1 a2 a3 b0 b1 b2 b3");
             k.Chu("hai hàng chưa thành bảng", Gop(KlLoaiTru.BangKyHieu(kh.Take(4).ToList(), chu.Take(2).ToList(), nd)), "");
+            // hàng thứ hai có ký hiệu nhỏ vẽ lệch 0,5 m sang trái: vẫn là hàng của bảng; cái cách bảng 2 m thì không
+            List<DiemKl> khLech = new[] { 0, 2, 3 }.Select(i => Kh("e" + i, 100, -1.5 * i)).Concat(new[] { new DiemKl { Handle = "nho", X = 99.5, Y = -1.5, W = 0.2, H = 0.2 }, Kh("xa", 97.5, -1.5) }).ToList();
+            k.Chu("ký hiệu nhỏ vẽ lệch trong bảng: bỏ, ký hiệu đứng ngoài bảng: giữ", Gop(KlLoaiTru.BangKyHieu(khLech, new[] { 0, 1, 2, 3 }.Select(i => Chu(new[] { "ĐẦU BÁO CHÁY KHÓI", "ĐẦU BÁO NHIỆT", "NÚT ẤN BÁO CHÁY", "ĐẦU PHUN HƯỚNG LÊN" }[i], 101.5, -1.5 * i)).ToList(), nd)), "e0 e2 e3 nho");
             // bảng phần lớn hàng vẽ bằng nét rời: chỉ hộp họng là block; năm chữ thẳng mép x = 82,5 cách 1,5 m, tiêu đề GHI CHÚ ngay trên
             List<DiemKl> kh1 = new List<DiemKl> { Kh("g", 81, -1.5) };
             List<ChuKl> cot = new[] { "MÁY BƠM PCCC", "HỘP CHỮA CHÁY VÁCH TƯỜNG", "ĐẦU BÁO NHIỆT", "NÚT ẤN BÁO CHÁY" }.Select((s, i) => Chu(s, 82.5, -1.5 * i)).ToList();
             k.Chu("một ký hiệu cạnh cột tên thiết bị, không có tiêu đề: có thể là nhãn thật, giữ", Gop(KlLoaiTru.BangKyHieu(kh1, cot, nd)), "");
             k.Chu("có tiêu đề GHI CHÚ ngay trên cột: là bảng ký hiệu", Gop(KlLoaiTru.BangKyHieu(kh1, cot.Concat(new[] { Chu("GHI CHÚ", 82.5, 1.5) }).ToList(), nd)), "g");
+            // một ô vẽ hai ký hiệu: bảng nội quy bên trái, bình có chữ CO2 trong lòng bên phải nên chữ gần bảng nội quy nhất không phải tên của hàng
+            k.Chu("hai ký hiệu cạnh nhau trong một ô của bảng: bỏ cả hai, cái đứng cách bảng thì giữ", Gop(KlLoaiTru.BangKyHieu(new List<DiemKl> { kh1[0], Kh("nq", 79.6, -1.6), Kh("ke", 78.2, -1.5), Kh("that", 73, -1.5) }, cot.Concat(new[] { Chu("GHI CHÚ", 82.5, 1.5), Chu("CO2", 80.75, -1.5) }).ToList(), nd)), "g nq");
             k.Chu("tiêu đề ở xa phía trên 20 m: giữ", Gop(KlLoaiTru.BangKyHieu(kh1, cot.Concat(new[] { Chu("GHI CHÚ", 82.5, 20) }).ToList(), nd)), "");
             k.Chu("dưới tiêu đề chỉ có một tên thiết bị và câu thường: giữ", Gop(KlLoaiTru.BangKyHieu(kh1, new List<ChuKl> { Chu("GHI CHÚ", 82.5, 0), cot[1], Chu("LẮP CAO 1,25 M", 82.5, -3), Chu("XEM BẢN VẼ KHÁC", 82.5, -4.5) }, nd)), "");
             k.Chu("bản vẽ không có chữ", Gop(KlLoaiTru.BangKyHieu(kh, new List<ChuKl>(), nd)), "");
@@ -130,6 +135,9 @@ namespace TKPCCC.TinhToan
             k.Chu("nét có chữ cỡ ống đặt dọc thân là ống", Gop(KlLoaiTru.CoChuCo(new List<NetKl> { Net("chinh", "TG", 0, 20, 30, 20), Net("tuong", "TG", 0, 19.3, 30, 19.3), Net("gach", "TG", 40, 10, 40.9, 10), Chu4("khung", 50, 0, 60, 5), Net("canh", "TG", 0, 2.4, 10, 2.4), Net("cat", "TG", 5, 25, 5, 35), Net("dung", "TG", -8, 0, -8, 12), Net("bang", "TG", 60, 20, 87, 20) },
                 baNhanh.Concat(new[] { Net("a1", "N", 3, 20, 3, 24), Net("a2", "N", 6, 24, 6, 20), Net("b1", "N", -8, 3, -6, 3), Net("b2", "N", -8, 9, -6, 9), Net("c1", "N", 40.2, 10, 40.2, 12), Net("c2", "N", 40.7, 10, 40.7, 12), Net("d1", "N", 53, 5, 53, 8), Net("d2", "N", 57, 5, 57, 8) }).ToList(),
                 new List<ChuKl> { hopChu("DN80", 5, 19.7, 0.8, 0.25), hopChu("DN50", 40.4, 10.2, 0.8, 0.25), hopChu("DN50", 55, 5.2, 0.8, 0.25), hopChu("DN32", 5, 2.75, 0.8, 0.25), hopChu("DN25", 5.2, 30, 0.8, 0.25), hopChu("DN65", -8.3, 6, 0.25, 0.8), hopChu("DN65", 5, 21, 0.8, 0.25), hopChu("DN65", 62, 20.6, 4.9, 1.4) }).Select(n => n.Handle)), "chinh dung");
+            // vòng ống chính kín 47 × 22 m ở layer cột, mỗi cạnh dài hai nhánh đấu vào, chữ DN125 ghi dọc cạnh; hộp ống góp kín 3,5 × 0,4 m cũng có bốn ống đấu vào thì không phải
+            k.Chu("vòng ống chính khép kín có chữ cỡ và bốn nhánh", Gop(KlLoaiTru.CoChuCo(new List<NetKl> { Chu4("vong", 0, 0, 47, 22), Chu4("gop", 100, 0, 103.5, 0.4) }, new[] { 0.0, 100 }.SelectMany(x0 => new[] { 0.5, 3 }.SelectMany(dx => new[] { Net("d" + x0 + dx, "N", x0 + dx, 0, x0 + dx, -2), Net("t" + x0 + dx, "N", x0 + dx, x0 == 0 ? 22 : 0.4, x0 + dx, 30) })).ToList(),
+                new List<ChuKl> { hopChu("DN125", 20, 0.2, 0.9, 0.25), hopChu("DN80", 101.7, -0.2, 0.8, 0.25) }).Select(n => n.Handle)), "vong");
             // mỗi chỗ hai đầu phun (hướng lên, hướng xuống) trùng tâm, ba đường dẫn chú giải xuất phát từ ba chỗ: mỗi nét chỉ đi qua một chỗ
             k.So("đường dẫn từ chỗ có hai đầu phun trùng tâm: không phải ống", KlLoaiTru.OngTheoDau(new Dictionary<string, List<NetKl>> { { "TEXT", Enumerable.Range(0, 3).Select(i => Net("dc" + i, "TEXT", 3 + 3 * i, 6, 5 + 3 * i, 9)).ToList() } }, Enumerable.Range(0, 24).Select(i => Kh("d" + i, 3 + 3 * (i / 2 % 4), 3 * (i / 8))).ToList()).Count, 0, 0);
             k.So("đầu phun chỉ có chữ, khung rỗng, đặt đúng tim ống xiên: nằm trên ống", KlLoaiTru.NgoaiOng(Enumerable.Range(1, 6).Select(i => new DiemKl { Handle = "z" + i, X = 10.1 * i / 7, Y = 3.3 * i / 7 }).ToList(), new List<NetKl> { Net("xien", "fire", 0, 0, 10.1, 3.3) }).Count, 0, 0);

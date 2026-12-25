@@ -355,8 +355,8 @@ $noi = '{"op":"net","l":"LOP","p":[[0,6000],[0,26000]]}', '{"op":"chu","p":[-250
 $tuong = @(0..10 | ForEach-Object { "{`"op`":`"net`",`"l`":`"LOP`",`"p`":[[-5000,$(6000 * $_)],[-10000,$(6000 * $_)]]}" }) + '{"op":"net","l":"LOP","p":[[-5000,0],[-5000,60000]]}' + '{"op":"net","l":"LOP","p":[[-10000,0],[-10000,60000]]}' + '{"op":"net","l":"LOP","p":[[0,4000],[-5000,4000]]}'
 $truc = @(1500, 4500, 7500, 9500 | ForEach-Object { "{`"op`":`"net`",`"l`":`"TRUC NHA`",`"p`":[[$_,-2000],[$_,8000]]}" })
 BocMon 'tuong' 'TUONG' ($ong3 + $tuong + $truc)
-Kiem ($mon -match '^ONG_DN25=30;ONG_DN65=6;' -and $mon -notmatch 'CHUA_RO') "ong lan voi tuong: DN25 3 x 10, DN65 6, khong co tuong, truc; may ra $mon"
-Kiem (@($cb | Where-Object { $_ -match '^Layer TUONG: \S+ 36 m .* 30 m .* 12 .* 6 m .* 180 m ' }).Count -eq 1) 'bao tach: 36 m = 30 m co dau phun + 6 m nhan theo; 5 + 175 = 180 m cham mot dau chua dem'
+Kiem ($mon -match '^ONG_DN25=35;ONG_DN65=6;' -and $mon -notmatch 'CHUA_RO') "ong lan voi tuong: DN25 3 x 10 + ong cap 5 m khong ghi co, DN65 6, khong co tuong, truc; may ra $mon"
+Kiem (@($cb | Where-Object { $_ -match '^Layer TUONG: \S+ 41 m .* 30 m .* 12 .* 11 m .* 175 m ' }).Count -eq 1) 'bao tach: 41 m = 30 m co dau phun + 6 m ong chinh + 5 m ong cap; 175 m tuong khep o chua dem'
 Kiem (@($cb | Where-Object { $_ -match '^Layer TRUC NHA: 40 m .* 12 ' }).Count -eq 1) 'bao 4 truc x 10 m di qua 12 dau phun da nam tren ong: khong dem'
 # phu kien tinh tay: 12 te dau phun; 3 dau cut nhanh; goc (0,0) = co DN65 + con thu; te thu o (0,3), (0,6)
 $mongCot = 'ONG_DN25=30;ONG_DN65=26;PK_BIT DN25=3;PK_CO90 DN65=1;PK_CON_THU DN65x25=1;PK_TE_THU DN25=12;PK_TE_THU DN65x25=2;SPR_DAU_DOWN=12'

@@ -27,15 +27,21 @@ namespace TKPCCC.KhoiLuong
             List<ChuKl> theoY = chu.Where(c => c.Chu.Trim() != "").OrderBy(c => c.Y).ToList();
             double[] y = theoY.Select(c => c.Y).ToArray();
             double caoLon = theoY.Count > 0 ? theoY.Max(c => Cao(c)) : 0;
+            Func<double, int> tu = v => { int i = Array.BinarySearch(y, v); if (i < 0) return ~i; while (i > 0 && y[i - 1] == y[i]) i--; return i; };
+            // chữ trong lòng một ký hiệu ("CO2" trên bình, "PCCC" trên cánh tủ) là nhãn của ký hiệu đó, không phải tên hàng. Giữ ký hiệu nhỏ nhất chứa chữ
+            Dictionary<ChuKl, DiemKl> nhanCua = new Dictionary<ChuKl, DiemKl>();
+            foreach (DiemKl k in kyHieu.OrderByDescending(k => k.W * k.H)) for (int i = tu(k.Y - k.H / 2); i < y.Length && y[i] <= k.Y + k.H / 2; i++) if (Math.Abs(theoY[i].X - k.X) <= k.W / 2) nhanCua[theoY[i]] = k;
             List<Hang> hang = new List<Hang>();
             foreach (DiemKl k in kyHieu)
             {
-                double r = Math.Max(1.5 * caoLon, k.H / 2); Hang tot = null;
-                int i = Array.BinarySearch(y, k.Y - r); if (i < 0) i = ~i; else while (i > 0 && y[i - 1] == y[i]) i--;
+                double r = Math.Max(1.5 * caoLon, k.H / 2); Hang tot = null; DiemKl ben;
+                int i = tu(k.Y - r);
                 for (; i < y.Length && y[i] <= k.Y + r; i++)
                 {
                     ChuKl c = theoY[i]; double h = Cao(c), xa = Trai(c) - (k.X + k.W / 2);
                     if (xa < -h || xa > 25 * h || Math.Abs(c.Y - k.Y) > Math.Max(1.5 * h, k.H / 2)) continue;
+                    // ký hiệu bên cạnh: đứng sát (≤ 1,5 lần cỡ ký hiệu này), không phải khung to trùm cả bảng
+                    if (nhanCua.TryGetValue(c, out ben) && ben != k && Math.Max(ben.W, ben.H) <= 3 * Math.Max(k.W, k.H) && ben.X - ben.W / 2 - k.X - k.W / 2 <= 1.5 * Math.Max(k.W, k.H)) continue;
                     // tên dài xuống dòng thành hai chữ thẳng mép: lấy dòng gần tâm ký hiệu hơn
                     if (tot != null && (Trai(c) > tot.Trai + h || (Trai(c) > tot.Trai - h && Math.Abs(c.Y - k.Y) >= Math.Abs(tot.C.Y - k.Y)))) continue;
                     tot = new Hang { K = k, C = c, Trai = Trai(c) };
@@ -61,7 +67,7 @@ namespace TKPCCC.KhoiLuong
                 List<ChuKl> thang = theoY.Where(c => Math.Abs(Trai(c) - goc.Trai) <= h).ToList();
                 foreach (ChuKl c in thang) if (c.Y > y1 && c.Y - y1 <= 10 * h) y1 = c.Y;
                 for (int i = thang.Count - 1; i >= 0; i--) if (thang[i].Y < y0 && y0 - thang[i].Y <= 10 * h) y0 = thang[i].Y;
-                foreach (DiemKl k in kyHieu) if (k.X >= x0 && k.X <= x1 && k.Y >= y0 - 1.5 * h && k.Y <= y1 + 1.5 * h) kq.Add(k.Handle);
+                foreach (DiemKl k in kyHieu) if (k.X + k.W / 2 >= x0 - h && k.X <= x1 && k.Y >= y0 - 1.5 * h && k.Y <= y1 + 1.5 * h) kq.Add(k.Handle);
             }
             foreach (Hang a in hang) if (!kq.Contains(a.K.Handle) && DuoiTieuDe(a, theoY, nd)) kq.Add(a.K.Handle);
             return kq;
@@ -419,22 +425,22 @@ namespace TKPCCC.KhoiLuong
         }
 
         /// Trong phần của nhóm mà OngTheoDau chưa nhận (con): nét có chữ cỡ ống (chuCo) đặt dọc thân và từ hai đầu ống đã biết (ong) đấu vào là ống chính, các nhánh vẽ ở layer khác. Mỗi chữ là của nét song song gần nó nhất, kể cả ống đã biết, cách tâm chữ tối đa hai lần cao chữ.
-        /// Đường dẫn, gạch chân của chữ ngắn dưới ba lần bề dài chữ; đường kẻ của bảng chú giải cỡ ống thì không có đầu ống nào đấu vào; khung kín không phải ống.
+        /// Đường dẫn, gạch chân của chữ ngắn dưới ba lần bề dài chữ; đường kẻ của bảng chú giải cỡ ống thì không có đầu ống nào đấu vào. Nét khép kín rộng từ 1 m thì phải có từ bốn đầu ống: vòng ống chính quanh dãy kệ có mười mấy nhánh, tường phòng chỉ vài ống dừng ở đó.
         public static List<NetKl> CoChuCo(List<NetKl> con, List<NetKl> ong, List<ChuKl> chuCo)
         {
             HashSet<NetKl> kq = new HashSet<NetKl>(), la = new HashSet<NetKl>(con);
             if (con.Count == 0 || chuCo.Count == 0) return kq.ToList();
             Dictionary<double[], NetKl> cua = new Dictionary<double[], NetKl>(); foreach (NetKl n in con.Concat(ong)) foreach (double[] d in Doan(n)) cua[d] = n;
             ILookup<long, double[]> dau = ong.SelectMany(n => Mut(n)).ToLookup(m => O1(m[0], m[1]));
-            Func<NetKl, bool> haiDau = n => { List<double[]> c = Doan(n).SelectMany(d => Quanh(dau, d).Where(m => Cach(m[0], m[1], d) <= 0.02 && Thuoc(d, m))).ToList(); return c.Any(m => !MotCho(m[0], m[1], c[0][0], c[0][1])); };
+            Func<NetKl, int> soDau = n => { List<double[]> c = new List<double[]>(); foreach (double[] d in Doan(n)) foreach (double[] m in Quanh(dau, d)) if (Cach(m[0], m[1], d) <= 0.02 && Thuoc(d, m) && !c.Any(k => MotCho(m[0], m[1], k[0], k[1]))) c.Add(m); return c.Count; };
+            Func<NetKl, bool> vong = n => { double[] x = n.P.Where((v, i) => i % 2 == 0).ToArray(), y = n.P.Where((v, i) => i % 2 == 1).ToArray(); return Math.Min(x.Max() - x.Min(), y.Max() - y.Min()) >= 1 && soDau(n) >= 4; };
             double xa = 2 * chuCo.Max(c => Cao(c)); LuoiKl luoi = new LuoiKl(cua.Keys.ToList(), d => xa);
             foreach (ChuKl c in chuCo)
             {
                 int t = c.W >= c.H ? 0 : 1; double tam = t == 0 ? c.X : c.Y; // chữ nằm ngang xét nét ngang, chữ dựng đứng xét nét đứng
                 double[] gan = luoi.Tai(c.X, c.Y).Where(d => Math.Abs(d[3 - t] - d[1 - t]) <= 0.05 * Math.Abs(d[2 + t] - d[t]) && tam >= Math.Min(d[t], d[2 + t]) && tam <= Math.Max(d[t], d[2 + t]) && Cach(c.X, c.Y, d) <= 2 * Cao(c)).OrderBy(d => Cach(c.X, c.Y, d)).FirstOrDefault();
                 if (gan == null || !la.Contains(cua[gan]) || Math.Abs(gan[2 + t] - gan[t]) < 3 * Math.Max(c.W, c.H)) continue;
-                double[] p = cua[gan].P;
-                if (Math.Abs(p[0] - p[p.Length - 2]) + Math.Abs(p[1] - p[p.Length - 1]) > 0.02 && haiDau(cua[gan])) kq.Add(cua[gan]);
+                if (Mut(cua[gan]).Count > 0 ? soDau(cua[gan]) >= 2 : vong(cua[gan])) kq.Add(cua[gan]);
             }
             return kq.ToList();
         }
