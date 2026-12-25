@@ -8,8 +8,17 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 - XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
 - Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
 - Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
-- **ĐANG CHẠY (04:50):** bước 2, workflow `ba-phep-tinh-nen-va-nguon` (run `wf_a4b7a00f-c1c`): viết + soát nền chung trong worktree; tra điều khoản, catalogue ra `12_KET_QUA/BA_PHEP_TINH/` (`NGUON_dieu_khoan.md`, `NGUON_catalogue.json`).
-- **VIỆC KẾ:** nền chung xong thì xem ảnh thử, commit gốc trên nhánh `tinh-3-phep`; sau 07:00 mở ba agent `cad-lap-trinh` (14, 17, 18), mỗi agent một worktree cắt từ gốc đó, đưa kèm hợp đồng hàm của nền; rồi bước 4, 5 mục 6 kế hoạch.
+- 05:00 – 08:40 đứt mạng, agent dừng giữa chừng. **ĐANG CHẠY LẠI (từ 08:45), mười một agent, mỗi nhánh một workflow riêng để hỏng nhánh nào chỉ mất nhánh đó:**
+  | Nhánh | Việc | Chỗ làm | Mã chạy |
+  |---|---|---|---|
+  | nền | lưới, tia, bản đồ màu, quét phòng, vẽ bản đồ; soát; sửa; bác bỏ lại nguồn điều khoản | `wt_3pt` (`tinh-3-phep`) | `wf_5f4b58ed-ca9` |
+  | 14, 17, 18 | lõi thuần + bộ đối chứng Python độc lập (`C:\TKPCCC_THU\Temp\doi_chung\NN`), rồi so hai bên | `wt_14`, `wt_17`, `wt_18` (`tinh-NN`) | `wf_1804c0a8-d33`, `wf_ad1b2426-012`, `wf_d7f90b2d-ff3` |
+  | hồ sơ mẫu | bóc cách vẽ, cửa, layer, block tăng áp | `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` | agent |
+  | loa, bản vẽ thử | mã + block loa, hai mặt bằng thử cho 17, 18 | `wt_loa` (`tinh-loa`), `C:\TKPCCC_THU\ba_pt` | agent |
+  | catalogue | còi, loa, đèn của hãng, có nguồn | `12_KET_QUA/BA_PHEP_TINH/NGUON_catalogue.json` | `wf_a4b7a00f-c1c` |
+- Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
+- Bảng tính tăng áp nhúng (OLE Excel) trong hồ sơ mẫu đã đọc: thành cách tính mặc định của phép tính 14 (mục 3 kế hoạch), bốn đáp số làm ca hồi quy.
+- **VIỆC KẾ:** các nhánh trên xong ⇒ commit nền trên `tinh-3-phep`, chép vào ba nhánh; đợt B: mỗi phép tính một agent phần quét – vẽ – lệnh + một agent trang giao diện; rồi bước 4, 5 mục 6 kế hoạch. Nhánh nào hỏng: file dở còn trong worktree, mở lại đúng nhánh đó.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:

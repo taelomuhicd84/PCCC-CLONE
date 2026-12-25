@@ -33,7 +33,14 @@ Căn cứ: QCVN 06 Phụ lục D, D.10 – D.14.5 (`01_TRI_THUC/06_CHONG_KHOI/qc
 | Bù khí hành lang, gian phòng có hút khói | D.1.6, D.10 i, D.13 f, D.14.5 | theo lưu lượng hút, đổi qua khối lượng |
 
 - Rò khe: `Q = 0,83·Ae·ΔP^(1/2)` (m³/s); song song `Ae = ΣAi`; nối tiếp `Ae = (Σ1/Ai²)^(−1/2)`. Khe cửa mặc định theo bảng A.3 EN (0,01; 0,02; 0,03; cửa thang máy 0,06 m²), sửa được.
-- Cửa mở của N2: QCVN không cho vận tốc. Ô chọn "giữ 20 Pa khi cửa mở" (mặc định, theo chữ D.11 b) hoặc "vận tốc qua cửa ≥ v"; thuyết minh in cả hai số để so. Cửa hai cánh theo D.12 b.
+- **Hai cách tính, chọn được cho từng hệ; bảng kết quả luôn in cả hai số để so.** Mặc định là cách A.
+  - **Cách A, theo bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12** (BS 5588-4 / EN 12101-6: cửa mở theo vận tốc, cửa đóng theo khe hở):
+    - Buồng thang bộ (I.4 của bảng mẫu): `Q = n1·v·S + n2·1,5·Ae·0,83·√ΔP`; `Ae = Ae0·(chu vi khe cửa / 5,6)`. Số mẫu: n1 = 2 cửa mở, cửa 0,9 × 2,2 m (S = 1,98 m²), v = 1,3 m/s, n2 = 12 cửa đóng, Ae0 = 0,02 m², ΔP = 30 Pa ⇒ 5,148 + 1,800 = 6,948 m³/s.
+    - Giếng thang máy (I.1): `Q = n_mở·v·S + n_đóng·1,5·Ae·0,83·√ΔP`. Số mẫu: 1 cửa mở, v = 2 m/s, S = 2 m², 26 cửa đóng, Ae = 0,06 m², ΔP = 30 Pa ⇒ 4 + 10,64 = 14,64 m³/s.
+    - Phòng đệm, sảnh thang máy, khoang đệm N3 (I.2, I.3): `Q = Σ nᵢ·0,827·Sᵢ·√ΔP` (cửa mở vào, cửa mở ra, cửa thang máy). Số mẫu: 14 cửa 0,02 m² + 27 cửa thang máy 0,06 m² ở 30 Pa ⇒ 8,606 m³/s; 2 cửa 0,02 + 2 cửa 0,01 ⇒ 0,272 m³/s.
+    - Bốn đáp số trên là ca thử hồi quy. Điểm phải báo cho người dùng: bảng mẫu gán 0,02 cho cửa mở VÀO vùng tăng áp và 0,01 cho cửa mở RA, ngược với bảng A.3 EN 12101-6 trong khảo sát C2; phòng đệm của bảng mẫu không tính cửa mở 1,3 m/s mà D.11 đòi.
+  - **Cách B, theo chữ QCVN 06 D.11**: giữ 20 Pa khi cửa mở, `Q = 0,83·A_mở·√20 + rò cửa đóng`, hai trường hợp D.11 b lấy số lớn hơn.
+  - Hệ nào D.11 đòi 1,3 m/s qua cửa mở thì cả hai cách đều phải kiểm; cửa hai cánh theo D.12 b.
 - Van xả áp: lượng thừa khi mọi cửa đóng, `A = Q_thừa / (0,83·√50)`, vì D.12 a, d khống chế 50 Pa. Lực mở cửa theo EN A.26, giới hạn 100 N (tham khảo). Dự phòng rò ống 15 % (EN 15.2.12, ô sửa được).
 - Áp theo tầng: chênh do nhiệt độ `Δρ·g·h`, chỉ xét khi người dùng gõ nhiệt độ trong / ngoài; để trống thì ghi rõ là không xét.
 - Cột áp quạt: gọi lại phần tính tuyến ống của 13 (`CotApHk`) cho trục đứng + miệng tầng bất lợi nhất; thêm 50 Pa áp dư. Không gọi được mà không sửa 13 thì ghi nợ và cho gõ.
@@ -63,11 +70,11 @@ Căn cứ: còi, chuông theo TCVN 7568-14:2025 5.11.2.1; loa theo QCVN 10:2025 
 ## 6. Thứ tự và chia việc
 1. Worktree `C:\TKPCCC_THU\Temp\wt_3pt`, nhánh `tinh-3-phep`, cắt từ `main` mới nhất.
 2. Song song: một agent làm nền chung (mục 2); một agent tra nguồn (điều khoản còn thiếu ở mục 4, 5; catalogue còi, loa, đèn của hãng, ghi địa chỉ nguồn).
-3. Commit gốc ⇒ ba agent `cad-lap-trinh`, mỗi agent một phép tính, một worktree cắt từ gốc. Mỗi agent làm luôn tri thức, JSON, mã, ca thử có đáp số tay, trang giao diện; chỉ chạy script của phần mình. File dùng chung (`Lenh.cs` `DS_LENH`, `PackageContents.xml`, `PhanHe.TINH_PCCC`, hướng dẫn, `LUAT.md`, danh sách ca thử) để phiên chính ghép.
+3. Đợt A, không chờ nền: mỗi phép tính một worktree (`wt_14`, `wt_17`, `wt_18`, nhánh `tinh-14`, `tinh-17`, `tinh-18`), một agent viết lõi thuần và một agent viết bộ đối chứng Python độc lập, rồi so hai bên. Đợt B, sau khi có nền: phần quét – vẽ – lệnh và phần giao diện của từng phép tính. Mỗi agent làm luôn tri thức, JSON, mã, ca thử có đáp số tay, trang giao diện; chỉ chạy script của phần mình. File dùng chung (`Lenh.cs` `DS_LENH`, `PackageContents.xml`, `PhanHe.TINH_PCCC`, hướng dẫn, `LUAT.md`, danh sách ca thử) để phiên chính ghép.
 4. Soát một lượt, hạn 20 phút mỗi agent: một người tính lại bằng Python độc lập, một người đọc mã, một người thử quét trên bản vẽ thật. Lỗi không sai nhà thật thì ghi nợ.
 5. Ghép, cả bộ test một lần, `thu_gui` (được phép mở AutoCAD), dựng gói, gửi ảnh cho người dùng.
 - accoreconsole mỗi lúc một tiến trình, giữ mutex `Global\TKPCCC_ACAD`, gọi qua vỏ `C:\TKPCCC_THU\canh\acad`.
-- Hạn mức: 25/12 04:41 cửa sổ 5 giờ đã dùng 48 %, reset 07:00. Trước 07:00 chỉ chạy bước 1, 2; ba agent viết mã chạy sau reset.
+- Người dùng dặn 25/12: chạy nhiều agent nhất có thể nhưng không để máy treo, lag, tràn RAM, tràn CPU. Luật máy cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng đi qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (hàng đợi 2 việc thường + 1 accoreconsole, trần RAM mỗi việc, ưu tiên thấp, 8 / 12 luồng).
 
 ## 7. Xong khi
 - Mỗi phép tính: quét được trên một mặt bằng thật, ra số, ra bảng, ra thuyết minh; 17, 18 có bản đồ màu và PNG đã tự xem bằng mắt; 14 có bảng so với hồ sơ mẫu.

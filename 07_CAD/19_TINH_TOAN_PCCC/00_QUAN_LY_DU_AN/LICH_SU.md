@@ -375,3 +375,6 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Người dùng cho phép mở AutoCAD thật, tự bấm OK / Yes khi hiện hộp thoại.
 - Soạn `KE_HOACH_3_PHEP_TINH.md`. Bù khí đặt ở phép tính 14, không ở 13 (13 chưa tính bù khí và đang có phiên khác sửa). Mã âm thanh, exit trong `07_CAD/20_Tinh_PCCC` chỉ tham khảo công thức; tìm thấy hai chỗ nó lệch nguyên văn (ghi ở mục 1 kế hoạch).
 - Đang chạy: agent bóc hồ sơ CAD mẫu ra `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`.
+- 04:50 người dùng dặn: chạy nhiều agent nhất có thể, không để máy treo, màn hình xanh, tràn RAM, tràn CPU. Dựng cổng `C:\TKPCCC_THU\canh\Cong.exe` (hàng đợi, trần RAM mỗi việc, ưu tiên thấp, 8 / 12 luồng, tự tắt khi RAM cạn).
+- 05:00 – 08:40 đứt mạng. 08:45 chạy lại mười một agent theo nhánh độc lập (bảng ở `TIEN_DO.md`).
+- Trong hồ sơ mẫu có bảng tính tăng áp nhúng: lấy làm cách tính mặc định của phép tính 14, giữ cách theo chữ QCVN 06 D.11 để so. Hai điểm bảng mẫu lệch nguồn đã ghi ở mục 3 kế hoạch.
