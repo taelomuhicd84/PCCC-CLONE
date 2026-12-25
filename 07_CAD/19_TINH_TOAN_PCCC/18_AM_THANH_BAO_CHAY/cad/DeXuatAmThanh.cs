@@ -31,7 +31,7 @@ namespace TKPCCC.TinhToan.AmThanh
             foreach (MatBangAm m in Mb) { bo.AddRange(m.Nguon.FindAll(g => g.DeXuat && g.He == he)); m.Nguon.RemoveAll(g => g.DeXuat && g.He == he); }
             try
             {
-                foreach (MatBangAm m in Mb)
+                foreach (MatBangAm m in Mb.Where(x => CanKiem(x, he)))
                 {
                     DocHe(m, he, c);
                     for (int i = 0; i < m.Phong.Count; i++) if (m.Phong[i].DuocKiem) { SoPhong s = DocPhong(m, i, c); DocNguon(new NguonAm { Ma = moi.T.Ma, Mb = Mb.IndexOf(m), Phong = i }, moi, s.Tran, c); }
@@ -42,6 +42,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 if (kq.Loi.Count > 0) return kq;
                 for (int mb = 0; mb < Mb.Count; mb++)
                 {
+                    if (!CanKiem(Mb[mb], he)) continue;
                     MatBangAm m = Mb[mb]; List<NgTinh> ng = DocHe(m, he, c).OrderBy(n => n.X).ThenBy(n => n.Y).ThenBy(n => n.G.Khoa, StringComparer.Ordinal).ToList();
                     foreach (int i in Enumerable.Range(0, m.Phong.Count).Where(j => m.Phong[j].DuocKiem).OrderBy(j => m.Phong[j].Nhan, StringComparer.Ordinal)) MotPhong(kq, m, mb, i, he, ng, moi, c);
                 }
@@ -57,7 +58,7 @@ namespace TKPCCC.TinhToan.AmThanh
             foreach (MatBangAm m in Mb) m.Nguon.RemoveAll(g => g.DeXuat && g.He == kq.He);
             foreach (NguonAm g in kq.Them) Mb[g.Mb].Nguon.Add(g);
             foreach (DoiNacAm d in kq.DoiNac) d.G.CongSuat = V(d.Moi);
-            DatNhan();
+            DatNhan(); LuuY.RemoveAll(s => s.Contains("thiết bị đề xuất chưa vẽ"));    // câu của lần quét, nói về đề xuất trước
             return kq.Them.Count;
         }
 
@@ -72,6 +73,7 @@ namespace TKPCCC.TinhToan.AmThanh
                 Nen c = DocNen();
                 for (int mb = 0; mb < Mb.Count; mb++)
                 {
+                    if (!CanKiem(Mb[mb], he)) continue;
                     MatBangAm m = Mb[mb]; List<NgTinh> ng = DocHe(m, he, c);
                     for (int i = 0; i < m.Phong.Count; i++)
                     {
@@ -167,7 +169,7 @@ namespace TKPCCC.TinhToan.AmThanh
             if (tot == null) { hong(lyDo); return; }
             GhiNac(kq, b, pw);
             foreach (double[] d in tot) kq.Them.Add(new NguonAm { Ma = moi.T.Ma, He = he, Mb = mb, Phong = i, X = d[0], Y = d[1], DeXuat = true, CongSuat = double.IsNaN(pTot) ? "" : V(pTot) });
-            kq.TomTat.Add(p.Nhan + ": thêm " + tot.Count + " " + moi.T.Ma + (double.IsNaN(pTot) ? "" : ", nấc " + V(pTot) + " W"));
+            kq.TomTat.Add(p.Nhan + ": thêm " + tot.Count + " " + moi.T.Ma + (double.IsNaN(pTot) ? "" : ", nấc " + V(pTot) + " W") + (!moi.T.GanTran && p.Tuong.Count == 0 ? "; không đọc được tường của phòng này nên chỗ đặt giữa phòng chỉ để tính, vẽ xong dời vào tường rồi quét lại" : ""));
         }
 
         static void GhiNac(KqDeXuatAm kq, BaiPhong b, double[] pw)

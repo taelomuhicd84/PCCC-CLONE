@@ -37,8 +37,8 @@ namespace TKPCCC
             TT_AtCungBanVe(doc);                                            // bản vẽ đã lưu tên khác: đổi tên phiên trước, không thì DatQuet bỏ hết số gõ tay
             PhienAmThanh.DatQuet(doc.Name, am);
             BanDoAt.Nap(ds);
-            if (nghi.Count > 0) luuY.Insert(0, "Block nghi là chuông, còi, loa, tổ hợp nút ấn mà chưa có mã, đang KHÔNG tính: " + string.Join("; ", nghi) + ". Đúng là thiết bị thì gán mã bằng PCCC_GAN rồi quét lại.");
-            if (so == 0) luuY.Insert(0, "Không thấy chuông, còi, loa nào có mã trong cửa sổ quét. Gán mã cho block có sẵn bằng PCCC_GAN rồi quét lại; bản vẽ chưa có thiết bị thì dùng phần đề xuất.");
+            if (so == 0) PhienAmThanh.CanGan.Add("Không thấy chuông, còi, loa nào có mã trong cửa sổ quét. Gán mã cho block có sẵn bằng PCCC_GAN rồi quét lại; bản vẽ chưa có thiết bị thì dùng phần đề xuất.");
+            if (nghi.Count > 0) PhienAmThanh.CanGan.Add("Block nghi là chuông, còi, loa, tổ hợp nút ấn mà chưa có mã, đang KHÔNG tính: " + string.Join("; ", nghi) + ". Đúng là thiết bị thì gán mã bằng PCCC_GAN rồi quét lại.");
             PhienAmThanh.LuuY.InsertRange(0, luuY);
             return so;
         }
@@ -87,10 +87,9 @@ namespace TKPCCC
             for (int i = 0; i < mb.Phong.Count; i++)
             {
                 KiemEsc();
-                PhongMp p = mb.Phong[i]; LuoiDiem l = BanDoAt.Luoi(p, mb.Vach);
-                PhongAm a = new PhongAm { Ten = p.Ten, LyDoBo = p.LyDoBo == "" && TT_AT_GIENG.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()) ? "Giếng thang, hộp kỹ thuật: không có người" : p.LyDoBo, Dt = p.A(), X = (p.Bien.Min(q => q[0]) + p.Bien.Max(q => q[0])) / 2, Y = (p.Bien.Min(q => q[1]) + p.Bien.Max(q => q[1])) / 2,
+                PhongMp p = mb.Phong[i];
+                PhongAm a = new PhongAm { Ten = p.Ten, LyDoBo = TT_AT_GIENG.IsMatch(ChuVn.BoDau(p.Ten).ToUpperInvariant()) ? "Giếng thang, hộp kỹ thuật: không có người" : p.LyDoBo, Dt = p.A(), X = (p.Bien.Min(q => q[0]) + p.Bien.Max(q => q[0])) / 2, Y = (p.Bien.Min(q => q[1]) + p.Bien.Max(q => q[1])) / 2, Diem = BanDoAt.DiemDo(p, mb.Vach),
                     CoDen = mb.Tb.Exists(t => t.Phong == i && string.Equals(t.Ma, TT_AT_DEN, StringComparison.OrdinalIgnoreCase)) };
-                for (int k = 0; k < l.Trong.Length; k++) if (l.Trong[k]) a.Diem.Add(new double[] { l.X(k), l.Y(k) });
                 a.Tuong = TT_AtChoGan(p, tuong, o);
                 m.Phong.Add(a);
             }
@@ -163,7 +162,10 @@ namespace TKPCCC
 
         static readonly Regex TT_AT_NGHI = new Regex(@"(?<![A-Z])(CHUONG|COI|LOA|NUT (NHAN|AN)|BELL|HORN|SPEAKER|SIREN|SOUNDER|STROBE)(?![A-Z])"), TT_AT_WATT = new Regex(@"^\s*\d+([.,]\d+)?\s*W\s*$");
 
+        const string TT_AT_TRONG = " trong block "; const double TT_AT_KY_HIEU = 3;             // m, quy ước: block ngoài không lớn hơn thế là một ký hiệu thiết bị, không phải cả mặt bằng
+
         /// "TÊN BLOCK (số lượng)" của các block chưa có mã mà tên, layer, hoặc chữ công suất bên trong ("6W") gợi ý là chuông, còi, loa.
+        /// PCCC_GAN gán cho block chọn được trên bản vẽ (block ngoài cùng) nên phải nêu tên block đó, block lồng bên trong chỉ để giải thích.
         static List<string> TT_AtNghi(Database db, Transaction tr, double[] h)
         {
             BoiCanh bc = new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias(), Khu = new List<Khu>(), HeSo = 1, Kq = new KetQua() };
@@ -172,10 +174,14 @@ namespace TKPCCC
             {
                 BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
                 if (br == null) continue;
-                bool trong;
-                try { double[] b = HopWcs(br.GeometricExtents, Matrix3d.Identity); trong = b[0] <= h[2] && b[2] >= h[0] && b[1] <= h[3] && b[3] >= h[1]; }
+                bool trong; double co = double.MaxValue;
+                try { double[] b = HopWcs(br.GeometricExtents, Matrix3d.Identity); trong = b[0] <= h[2] && b[2] >= h[0] && b[1] <= h[3] && b[3] >= h[1]; co = Math.Max(b[2] - b[0], b[3] - b[1]) * HeSoMet(db); }
                 catch (System.Exception) { trong = TT_HkTrong(h, new Point2d(br.Position.X, br.Position.Y)); }
-                if (trong) TT_AtNghi1(br, bc, nho, kq, 0);
+                if (!trong) continue;
+                Dictionary<string, int> rieng = new Dictionary<string, int>(); TT_AtNghi1(br, bc, nho, rieng, 0);
+                if (co <= TT_AT_KY_HIEU && rieng.Count > 0 && rieng.Keys.All(k => k.Contains(TT_AT_TRONG)))
+                    rieng = new Dictionary<string, int> { { TenBlock(br, tr) + " [bên trong có " + string.Join(", ", rieng.Keys.Select(k => k.Remove(k.IndexOf(TT_AT_TRONG, StringComparison.Ordinal))).OrderBy(k => k, StringComparer.Ordinal)) + "]", 1 } };
+                foreach (KeyValuePair<string, int> p in rieng) { int n; kq.TryGetValue(p.Key, out n); kq[p.Key] = n + p.Value; }
             }
             return kq.OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal).Take(12).Select(p => p.Key + " (" + p.Value + ")").ToList();
         }
@@ -202,7 +208,7 @@ namespace TKPCCC
             if (con.ContainsKey("") || TT_AT_NGHI.IsMatch(ChuVn.BoDau(ten + " | " + br.Layer).ToUpperInvariant())) { int n; kq.TryGetValue(ten, out n); kq[ten] = n + 1; return; }
             foreach (KeyValuePair<string, int> p in con)
             {
-                string t = p.Key.Contains(" trong block ") ? p.Key : p.Key + " trong block " + ten; int n;
+                int c = p.Key.IndexOf(TT_AT_TRONG, StringComparison.Ordinal), n; string t = (c < 0 ? p.Key : p.Key.Remove(c)) + TT_AT_TRONG + ten;
                 kq.TryGetValue(t, out n); kq[t] = n + p.Value;
             }
         }

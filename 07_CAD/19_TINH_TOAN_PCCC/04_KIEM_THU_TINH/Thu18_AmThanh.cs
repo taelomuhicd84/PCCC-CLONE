@@ -7,14 +7,14 @@ using System.Linq;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.AmThanh;
 
-public class Thu18_AmThanh
+public partial class Thu18_AmThanh
 {
     public static void Chay(ThuKiem k)
     {
         k.NguyenVan("AT-JSON", DocJson.Doc(TimDuLieu.FileDuLieu(PhienAmThanh.DU_LIEU)), 20);
         Moi(); k.CoMien("AT-O", PhienAmThanh.TaoMacDinh());
         CongThuc(k); ThuVien(k); PhongTay(k); NguongCoi(k); NguongLoa(k); HaiHe(k); QuaVach(k); PhongNgu(k); DenChop(k); BangG1(k);
-        DeXuat(k); DeXuatThuTu(k); DeXuatNgauNhien(k); DeXuatNac(k); QuetLai(k); ONhap(k); InRa(k); SoatLai(k); TriThuc(k);
+        DeXuat(k); DeXuatThuTu(k); DeXuatNgauNhien(k); DeXuatNac(k); QuetLai(k); ONhap(k); InRa(k); SoatLai(k); Soat2(k); TriThuc(k);
         Moi();
     }
 
@@ -205,7 +205,7 @@ public class Thu18_AmThanh
         // còi 90 dB, cần 65: bán kính 10^(25/20) = 17,8 m; nửa đường chéo phòng 18 m gắn tường ⇒ một cái không đủ, hai cái đủ
         k.So("AT-DX kho 30 × 20: 2 chuông gắn tường", d.Them.Count, 2, 0); k.Dung("AT-DX chỗ đặt nằm trong danh sách chỗ gắn tường", d.Them.TrueForAll(g => PhienAmThanh.Mb[0].Phong[0].Tuong.Exists(t => t[0] == g.X && t[1] == g.Y)));
         k.Dung("AT-DX chưa nhận thì phiên không đổi", PhienAmThanh.Mb[0].Nguon.Count == 0);
-        PhienAmThanh.NhanDeXuat(d); KqAmThanh q = Tinh(k, "AT-DX nhận"); k.Chu("AT-DX nhận xong ĐẠT", q.Phong[0].Muc.ToString(), "Dat"); k.Dung("AT-DX ghi chú còn chưa vẽ", q.So.GhiChu.Exists(g => g.Contains("chưa có trên bản vẽ")));
+        PhienAmThanh.NhanDeXuat(d); KqAmThanh q = Tinh(k, "AT-DX nhận"); k.Chu("AT-DX nhận xong ĐẠT", q.Phong[0].Muc.ToString(), "Dat"); k.Dung("AT-DX lưu ý đầu còn chưa vẽ", q.So.LuuYDau.Contains("2 thiết bị ĐỀ XUẤT chưa có trên bản vẽ"));
         KqDeXuatAm d2 = PhienAmThanh.DeXuat(HeAm.Coi); k.Dung("AT-DX tính lại thay đề xuất cũ, không cộng dồn", d2.Them.Count == 2 && PhienAmThanh.Mb[0].Nguon.Count == 2); PhienAmThanh.NhanDeXuat(d2); k.Dung("AT-DX nhận lần hai vẫn 2", PhienAmThanh.Mb[0].Nguon.Count == 2);
         // không cái nào thừa
         foreach (NguonAm g in PhienAmThanh.Mb[0].Nguon.ToList()) { PhienAmThanh.Mb[0].Nguon.Remove(g); k.Dung("AT-DX bỏ " + g.Nhan + " thì thiếu", PhienAmThanh.Tinh().Phong[0].Muc == MucDat.KhongDat); PhienAmThanh.Mb[0].Nguon.Add(g); }

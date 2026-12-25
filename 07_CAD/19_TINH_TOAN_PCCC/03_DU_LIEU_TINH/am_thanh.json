@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Số liệu của phép tính 18 (mức âm còi, chuông báo cháy và loa). hang_so: trị số quy chuẩn, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. loai_phong: ồn nền QUY ƯỚC, không phải quy chuẩn Việt Nam. thu_vien: số của hãng, có địa chỉ nguồn. ma_thiet_bi: mã block được quét và mẫu thư viện lấy sẵn.",
+ "_mo_ta": "Số liệu của phép tính 18 (mức âm còi, chuông báo cháy và loa). hang_so: trị số quy chuẩn, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. loai_phong: ồn nền QUY ƯỚC, không phải quy chuẩn Việt Nam. thu_vien: số của hãng, có địa chỉ nguồn. ma_thiet_bi: mã block được quét và mẫu thư viện lấy sẵn; cao_lap: khoá hang_so của cao lắp mặc định, không có thì theo quy ước chung.",
  "hang_so": {
   "coi_min": {
    "gia_tri": 65,
@@ -97,6 +97,12 @@
    "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md:29",
    "nguyen_van": "- Trong các phòng được bảo vệ, nơi có người ở trong các thiết bị chống ồn, cũng như trong các phòng có mức ồn trên 95 dBA, hệ thống loa thông báo và hướng dẫn thoát nạn phải kết hợp với cảnh báo bằng ánh sáng. Việc sử dụng thiết bị cảnh báo nhấp nháy bằng ánh sáng được cho phép."
   },
+  "nut_an_cao": {
+   "gia_tri": 1.4,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md:511",
+   "nguyen_van": "5.10.4 Hộp nút ấn báo cháy phải được lắp đặt ở chiều cao (1,4 ± 0,2) m tính từ mặt đường đi lại và có một không gian trống dạng nửa hình cầu bán kính 0,6 m xung quanh mặt trước của hộp nút ấn báo cháy."
+  },
   "g1_tang": {
    "gia_tri": 10,
    "don_vi": "tầng",
@@ -147,7 +153,7 @@
    "ten": "Karaoke, vũ trường, bar",
    "on": null,
    "ngu": false,
-   "tu_khoa": "KARAOKE|PHONG HAT|VU TRUONG|BAR|PUB|CLUB|LOUNGE|VIP",
+   "tu_khoa": "KARAOKE|PHONG HAT|VU TRUONG|(?<!\\b(NGU|BENH|GIUONG|SUITE|BED ?ROOM)\\b.*)(BAR|PUB|CLUB|LOUNGE)(?!.*\\b(NGU|BENH|GIUONG|SUITE|BED ?ROOM)\\b)|(?<!\\b(NGU|BENH|GIUONG|SUITE|BED ?ROOM|KHACH SAN|NOI TRU|CAN HO|PHONG NGHI|NHA TRO|PHONG O|\\d*PN\\d*)\\b.*)VIP(?!.*\\b(NGU|BENH|GIUONG|SUITE|BED ?ROOM|KHACH SAN|NOI TRU|CAN HO|PHONG NGHI|NHA TRO|PHONG O|\\d*PN\\d*)\\b)",
    "goc": "CHƯA CÓ NGUỒN, phải nhập"
   },
   {
@@ -155,7 +161,7 @@
    "ten": "Buồng bệnh, nội trú",
    "on": 50,
    "ngu": true,
-   "tu_khoa": "PHONG BENH|BUONG BENH|GIUONG BENH|NOI TRU|HOI SUC|DUONG LAO",
+   "tu_khoa": "PHONG BENH|BUONG BENH|GIUONG BENH|NOI TRU|LUU BENH|HOI SUC|DUONG LAO",
    "goc": "Institutional"
   },
   {
@@ -163,7 +169,7 @@
    "ten": "Phòng ngủ, căn hộ, phòng lưu trú",
    "on": 35,
    "ngu": true,
-   "tu_khoa": "NGU|PN ?\\d*|P\\.? ?NGU|CAN HO|KHACH SAN|PHONG NGHI|KY TUC XA|HOMESTAY",
+   "tu_khoa": "NGU|PN ?\\d*|\\d+ ?PN|P\\.? ?NGU|PHONG O(?![ -]?(TO|XY)\\b)|\\d+ ?GIUONG|GIUONG (DON|DOI|TANG)|BED ?ROOM|MASTER|SUITE|TAN HON|CAN HO|KHACH SAN|NHA TRO|PHONG NGHI|KY TUC XA|HOMESTAY",
    "goc": "Residential"
   },
   {
@@ -269,7 +275,8 @@
   {
    "ma": "BC_TOHOP",
    "ten": "Tổ hợp nút ấn + chuông + đèn",
-   "mau": "NQ618"
+   "mau": "NQ618",
+   "cao_lap": "nut_an_cao"
   },
   {
    "ma": "BC_COI_DEN",

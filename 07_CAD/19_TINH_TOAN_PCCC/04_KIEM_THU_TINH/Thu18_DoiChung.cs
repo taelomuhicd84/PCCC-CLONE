@@ -152,7 +152,7 @@ public class Thu18_DoiChung
     static void MucTong()
     {
         double l = S("L_tin_hieu_dBA"), on = S("L_on_dBA");
-        if (ra.ContainsKey("loi")) { PhienChan(Mot("BC_CHUONG", l, on, false, 2.5, 3, false), double.IsNaN(on) ? "Thiếu: Phòng khác" : "ồn nền"); return; }
+        if (ra.ContainsKey("loi")) { PhienChan(Mot("BC_CHUONG", l, on, false, 2.5, 3, false), double.IsNaN(on) ? "Thiếu ồn nền (dBA) của loại phòng \"Phòng khác" : "ồn nền"); return; }
         R("L_tong_dBA", TinhAmThanh.Cong(l, on));
     }
 

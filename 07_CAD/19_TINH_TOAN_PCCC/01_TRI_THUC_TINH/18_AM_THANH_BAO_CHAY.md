@@ -21,12 +21,12 @@ Trích dẫn ngắn: `[7568:n]` = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` 
 | Ồn trên 95 dBA | thêm đèn chớp `[C2]` | thêm đèn chớp `[C7]` |
 
 ## 2. Cách dùng trong AutoCAD
-1. Mở `PCCC_TINHTOAN` → **18 · Âm thanh báo cháy, loa** → **Quét**: chọn mặt bằng. Plugin nhận phòng, tên phòng, tường, cửa và block còi, chuông, tổ hợp, còi đèn, loa.
-2. Đọc phần "Lưu ý": mẫu thiết bị lấy sẵn, phòng chưa rõ loại, phòng không kiểm, thiết bị ngoài phòng.
+1. Mở `PCCC_TINHTOAN` → **18 · Âm thanh còi, chuông, loa** → **Quét bản vẽ**: chọn mặt bằng. Mặt bằng báo cháy và mặt bằng loa của cùng tầng vẽ riêng thì quét riêng từng cái. Plugin nhận phòng, tên phòng, tường, cửa và block còi, chuông, tổ hợp, còi đèn, loa.
+2. Đọc ô tóm tắt từ trên xuống: block nghi là chuông, loa mà chưa có mã, số còn thiếu, rồi phần "Lưu ý": mẫu thiết bị lấy sẵn, phòng chưa rõ loại, phòng không kiểm, thiết bị ngoài phòng.
 3. Bảng **thiết bị**: chọn đúng mẫu của hãng, hoặc gõ mức âm và khoảng cách đo theo catalogue. Ô chỉ nhận một số.
 4. Bảng **phòng**: loại phòng nhận theo tên; sửa loại, ồn nền, cao trần, khu vực ngủ, bỏ hoặc bật kiểm khi cần. Phòng karaoke, bar chưa có số ồn nền có nguồn: phải nhập.
-5. Kết quả từng phòng ĐẠT / KHÔNG ĐẠT kèm lý do. Bấm **Đề xuất** cho hệ đang thiếu; xem, nhận rồi vẽ. Thiết bị đề xuất chưa vẽ mà quét lại thì bị bỏ.
-6. Quét lại cùng bản vẽ: số gõ ở mọi bảng giữ nguyên (thiết bị nhận theo block, phòng nhận theo chỗ và diện tích). Bản vẽ khác thì bắt đầu lại.
+5. Kết quả từng phòng ĐẠT / KHÔNG ĐẠT kèm lý do. Bấm **Đề xuất thêm thiết bị** cho hệ đang thiếu: thiết bị đề xuất được tính ngay vào kết quả, xem ở thẻ Bản đồ màu rồi bấm **Vẽ kết quả** để chèn vào bản vẽ. Chưa vẽ mà quét lại thì đề xuất bị bỏ. Vẽ rồi mà dời, xoá, chép thêm thì quét lại trước khi vẽ lần nữa: plugin giữ chỗ bạn dời.
+6. Quét lại cùng bản vẽ: số gõ ở mọi bảng giữ nguyên (thiết bị nhận theo block, phòng nhận theo chỗ và diện tích), kể cả khi vừa quét mặt bằng khác của bản vẽ đó. Bản vẽ khác thì bắt đầu lại.
 
 ## 3. Số liệu vào
 | Mã | Tên | Ký hiệu | Đơn vị | Lấy từ | Mặc định | Căn cứ |
@@ -36,7 +36,7 @@ Trích dẫn ngắn: `[7568:n]` = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` 
 | `AT_TB_R` | Khoảng cách hãng đo mức âm | rref | m | catalogue | theo mẫu | số của hãng |
 | `AT_TB_NAC` | Các nấc công suất của loa, cách nhau dấu ; | — | W | catalogue | theo mẫu | số của hãng |
 | `AT_TB_P` | Nấc công suất đang dùng (sửa riêng từng loa được) | P | W | nhập, đề xuất | nấc nhỏ nhất | — |
-| `AT_TB_CAO` | Cao đỉnh thiết bị gắn tường; gắn trần để trống = cao trần | h_lắp | m | nhập | 2,5 (quy ước) | loa: `[C6]` |
+| `AT_TB_CAO` | Cao đỉnh thiết bị gắn tường; gắn trần để trống = cao trần | h_lắp | m | nhập | 2,5 (quy ước); tổ hợp có nút ấn: 1,4 | loa: `[C6]`; nút ấn: `[C11]` |
 | `AT_TB_GAN` | Gắn tường hay trần | — | — | theo mẫu | — | — |
 | `AT_PHONG` | Bảng phòng | — | — | quét bản vẽ | — | — |
 | `AT_PHONG_LOAI` | Loại phòng | — | — | theo tên phòng | — | quy ước |
@@ -148,12 +148,15 @@ Mức nhỏ nhất làm tròn XUỐNG, mức lớn nhất làm tròn LÊN tới 
 | Ồn nền lớn tới mức không mức âm nào vừa đủ vừa không quá trần | — | CẢNH BÁO nếu đã có đèn chớp; chưa có thì KHÔNG ĐẠT | `[C1]` `[C2]` |
 | Trang bị loa theo Bảng G.1 | có loa, hoặc công trình không thuộc bảng | CẢNH BÁO; thiếu số liệu công trình ⇒ THÔNG TIN | `[C8]` |
 | Phòng chưa có điểm đo | — | CẢNH BÁO: giảm bước lưới | — |
+| Phòng bộ nhận vùng xếp ngoài mà có thể có người (WC, buồng thang, ban công...) | được kiểm, hoặc người dùng tự soát | CẢNH BÁO, nêu tên phòng | `[C1]` "ở tất cả các vị trí" |
+| Loa dùng công suất không có trong các nấc của hãng | đúng một nấc | CẢNH BÁO | catalogue |
+| Hai mặt bằng cùng tên tầng, mỗi mặt bằng một hệ, quét chung | quét riêng | CẢNH BÁO; mỗi mặt bằng chỉ kiểm hệ vẽ trên nó | — |
 
 ## 6. Cách đọc kết quả
 - Bảng **theo phòng**: số nhỏ nhất quyết định đủ nghe, số lớn nhất quyết định quá to. "không nghe" = không thiết bị nào truyền tới được điểm đó.
-- Mặc định tường và cửa chặn hẳn, nên phòng không có thiết bị trong phòng là KHÔNG ĐẠT. Muốn tính âm từ hành lang vào phòng thì gõ ΔL cửa.
-- KHÔNG ĐẠT vì thiếu: nâng nấc loa, thêm thiết bị (nút Đề xuất), chọn mẫu mạnh hơn. KHÔNG ĐẠT vì quá trần: giảm nấc, dời khỏi chỗ người đứng gần, chọn mẫu nhỏ hơn và chia nhiều cái.
-- Bản quét chỉ có loa thì không kiểm hệ còi; bản quét không có thiết bị nào thì kiểm hệ còi (mọi phòng thiếu).
+- Mặc định tường và cửa chặn hẳn, nên phòng không có thiết bị trong phòng là KHÔNG ĐẠT. Chỉ gõ ΔL cửa thì chỉ chỗ nhìn thẳng qua ô cửa nghe được, phần còn lại vẫn bị tường chặn nên phòng vẫn KHÔNG ĐẠT; muốn tính âm từ hành lang cho cả phòng phải gõ cả ΔL cửa và ΔL tường.
+- KHÔNG ĐẠT vì thiếu: nâng nấc loa, thêm thiết bị (nút Đề xuất thêm thiết bị), chọn mẫu mạnh hơn. KHÔNG ĐẠT vì quá trần: giảm nấc, dời khỏi chỗ người đứng gần, chọn mẫu nhỏ hơn và chia nhiều cái.
+- Bản quét chỉ có loa thì không kiểm hệ còi, thuyết minh và ô tóm tắt có ghi; bản quét không có thiết bị nào thì kiểm hệ còi (mọi phòng thiếu).
 
 ## 7. Ví dụ tính tay (dùng làm ca thử)
 Văn phòng 10 × 8 m, ồn nền 55 dBA, một chuông 90 dB ở 1 m, gắn cao 2,5 m, giữa phòng; đo cao 1,5 m, điểm gần góc nhất cách hai tường 0,25 m.
@@ -176,7 +179,9 @@ Loa 82 dB, 1 W, phòng ồn 72 dBA: ở 3 m `82 − 9,542 = 72,458`; mức tổn
 - Đèn chớp chỉ xét theo ồn nền trên 95 dBA. 5.11.3.1.1 còn yêu cầu ở hành lang, lối ra thoát nạn, nơi người khiếm thính thường ở, khu vực hạn chế âm thanh `[7568:537]` đến `[7568:543]`: soát trên bản vẽ.
 - Không kiểm: dải tần 200 – 5 000 Hz, độ rõ lời nói, đồng bộ tín hiệu, bệnh viện theo 5.11.2.2 `[7568:529]`; thuyết minh có nhắc.
 - Bảng G.1 xét theo số người dùng nhập; "thuộc diện quản lý về phòng cháy, chữa cháy" ở mục 1 coi như đúng.
-- Mỗi phòng đề xuất riêng, chưa tận dụng âm lọt từ thiết bị đề xuất của phòng bên: có thể dư khi đã gõ ΔL cửa.
+- Mỗi phòng đề xuất riêng, chưa tận dụng âm lọt từ thiết bị đề xuất của phòng bên: có thể dư khi đã gõ ΔL.
+- Đèn báo cháy (BC_DEN) coi như đèn chớp; thuyết minh nhắc đối chiếu loại đèn. Cao trần chưa gõ thì lấy 3 m; có thiết bị gắn trần thì thuyết minh nêu tên phòng.
+- Lưới đo 0,25 m; phòng trên 250 m² lưới giữa phòng thưa hơn (khoảng 4.000 điểm), hàng điểm dọc ranh vẫn 0,25 m.
 
 ## 9. Căn cứ (trích nguyên văn)
 - `[C1]` TCVN 7568-14:2025, 5.11.2.1 — "Mức cường độ âm thanh được tính toán trung bình trong khoảng thời gian 60 s, mức cường độ âm ở tất cả các vị trí đảm bảo lớn hơn độ ồn của môi trường xung quanh ít nhất là 10 dBA, mức cường độ âm thanh không nhỏ hơn 65 dBA và không lớn hơn 105 dBA. Tín hiệu báo động bằng âm thanh đối với các khu vực ngủ phải lớn hơn độ ồn của môi trường xung quanh ít nhất 15 dBA (với điều kiện các cửa ra vào đều đóng) và không nhỏ hơn 75 dBA." — nguồn: `[7568:525]`, `[7568:527]`.
@@ -199,6 +204,7 @@ Loa 82 dB, 1 W, phòng ồn 72 dBA: ở 3 m `82 − 9,542 = 72,458`; mức tổn
 
 - `[C9]` Mức âm giảm theo 20·lg khoảng cách, cộng năng lượng nhiều nguồn: vật lý âm học (nguồn điểm, trường tự do), không phải điều khoản tiêu chuẩn.
 - `[C10]` Ồn nền — NFPA 72:2002, Bảng A.7.4.2 (phụ lục tham khảo), theo bản in lại trong sổ tay Tyco: https://audio.manualsonline.com/manuals/mfg/tyco/579769.html?p=44 (xem 25/12/2026). THAM KHẢO, không phải quy chuẩn Việt Nam; bản NFPA 72 mới có đổi trị số.
+- `[C11]` TCVN 7568-14:2025, 5.10.4 — "5.10.4 Hộp nút ấn báo cháy phải được lắp đặt ở chiều cao (1,4 ± 0,2) m tính từ mặt đường đi lại và có một không gian trống dạng nửa hình cầu bán kính 0,6 m xung quanh mặt trước của hộp nút ấn báo cháy." — nguồn: `[7568:511]`.
 
 ## 10. Đối chiếu Excel tham khảo
 Không file nào trong 16 file tham khảo tính mức âm (`00_QUAN_LY_DU_AN/khao_sat/C4_dien_bao_chay.md` mục 6). Hai chỗ hay làm sai: lấy 65 dBA của còi áp cho loa; coi 75 dBA của loa là mức phải có ở mọi điểm, trong khi H.4 nói ở cách loa 3 m.

@@ -14,7 +14,7 @@ $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU'
 New-Item -ItemType Directory -Force $T | Out-Null
 $script:loi = 0
 $LUONG_MAX = 1500
-$LUOT = 'a,c0,luu,aq,n,mp,mp2,mpl,ta,at', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
+$LUOT = 'a,c0,luu,aq,n,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,hk,dr' # cac lan chay, moi phan tu mot tien trinh
 $la = @($Chi -split ',' | Where-Object { $_ -and ($LUOT -join ',').Split(',') -notcontains $_ })
 if ($la) { Write-Host "LOI   -Chi khong co lan chay: $($la -join ', ')"; exit 1 }
 
@@ -957,10 +957,26 @@ if ($q.Count -eq 2 -and $k.Count -eq 2 -and $h.Count -eq 2 -and $dx.Count -eq 2 
   Kiem ($q[1] -match 'phong=2 thiet_bi=4$' -and @($b.phong | Where-Object { $_.muc -ne 'Dat' }).Count -eq 0) "AT quet lai (Enter = cua so cu): block de xuat thanh thiet bi that, moi phong dat" "$($q[1]) $($k[1])"
   Kiem ($ve[4] -match 'chuong=3 loa=2 dau=2 nen_COI=1 nen_LOA=1 bang=4 ' -and $lv[2] -match 'de_xuat=0 xoa_de_xuat=0 ') "AT ve sau khi quet lai: khong xoa thiet bi da nhan" "$($ve[4]) / $($lv[2])"
   $o = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\at.out.txt")) -replace "`0", ''
-  Kiem ([regex]::Matches($o, 'nghi l.*A\$C1 \(1\); A\$C2 \(1\)\. .*PCCC_GAN').Count -eq 2) "AT nhac block nghi la chuong, loa: theo layer va theo chu 6W; ban do vua ve khong bi nghi" 'khong du hai dong nhac'
+  Kiem ([regex]::Matches($o, 'nghi l.*: FDS \[[^\]]*NUT NHAN KHAN\] \(2\); A\$C1 \(1\); A\$C2 \(1\)\. .*PCCC_GAN').Count -eq 2) "AT nhac block nghi la chuong, loa: theo layer, theo chu 6W, ky hieu ghep neu ten block ngoai cung; ban do vua ve khong bi nghi" (($o -split "`r?`n" | Where-Object { $_ -match 'PCCC_GAN' }) -join ' | ')
   $f = $h[0].Substring($h[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Content -Raw -Encoding UTF8 $f) -match 'data:image/png;base64,') "AT HTML co anh ban do" $f
 } else { Kiem $false "AT" "AMTHANH $($q.Count), KQ $($k.Count), HTML $($h.Count), ATDX $($dx.Count), ATCUA $($cu.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 2, 2, 2, 2, 1, 5, 3)" }
+}
+# ===== at2: hai mat bang cung ten tang (bao chay o x = 0, loa o x = 40 m); nguoi dung chep, doi thiet bi de xuat roi ve lai =====
+if (Can 'at2') {
+$d41 = Chay 'at2' @('OSMODE', '0', 'THU_TT_DUNG', 'AT2', 'PCCC_TT_AMTHANH', '-2000,-5000', '20000,8000', 'THU_TT_DUNG', 'KIEMATDX', 'PCCC_TT_AMTHANH_VE', '90000,6000', '', 'THU_TT_DUNG', 'KIEMAT',
+  'THU_TT_DUNG', 'KIEMATCHEP', 'PCCC_TT_AMTHANH_VE', '90000,6000', '', 'THU_TT_DUNG', 'KIEMAT', 'THU_TT_DUNG', 'KIEMATDOI', 'PCCC_TT_AMTHANH_VE',
+  'PCCC_TT_AMTHANH', '', 'THU_TT_DUNG', 'KIEMAT', 'PCCC_TT_AMTHANH_VE', '90000,6000', '', 'THU_TT_DUNG', 'KIEMAT',
+  'PCCC_TT_AMTHANH', '38000,-5000', '60000,8000', 'PCCC_TT_AMTHANH_VE', '90000,-20000', '', 'THU_TT_DUNG', 'KIEMAT') 'sau l.n v. tr..c'
+$q = Dong $d41 'AMTHANH'; $k = Dong $d41 'AMTHANH_KQ'; $ve = DongThu $d41 'ATVE'; $lv = Dong $d41 'AMTHANH_VE'
+if ($q.Count -eq 3 -and $k.Count -eq 3 -and $ve.Count -eq 5 -and $lv.Count -eq 4) {
+  Kiem ($q[0] -match 'phong=2 thiet_bi=1$' -and $ve[0] -match 'chuong=3 .*dau=1 nen_COI=1 nen_LOA=0 ') "AT2 mat bang bao chay: 1 chuong (ATVE dem ca ban copy de), them 1, 1 ban do" "$($q[0]) / $($ve[0])"
+  Kiem ($lv[1] -match 'de_xuat=1 xoa_de_xuat=1 ' -and $ve[1] -match 'chuong=4 .*dau=2 ') "AT2 chep them roi ve lai: thay cai cua plugin, giu ban nguoi dung chep" "$($lv[1]) / $($ve[1])"
+  # doi roi ve ngay: lenh dung (loi mong doi o tren), khong xoa gi. Quet lai: 1 chuong goc + 1 da doi + 1 chep, khong con de xuat
+  Kiem ($q[1] -match 'thiet_bi=3$' -and $ve[2] -match 'chuong=4 .*dau=2 ') "AT2 doi roi ve ma chua quet: khong dat ve cho cu; quet lai nhan ca ba" "$($q[1]) / $($ve[2])"
+  Kiem ($lv[2] -match 'de_xuat=0 xoa_de_xuat=0 ' -and $ve[3] -match 'chuong=4 ') "AT2 ve sau khi quet lai: khong dung toi thiet bi" "$($lv[2]) / $($ve[3])"
+  Kiem ($q[2] -match 'phong=2 thiet_bi=1$' -and $ve[4] -match 'nen_COI=1 nen_LOA=1 ' -and $ve[4] -match '18-COI-T1@' -and $ve[4] -match '18-LOA-T1@') "AT2 ve mat bang loa cung ten tang: ban do chuong cua mat bang kia con nguyen" "$($q[2]) / $($ve[4])"
+} else { Kiem $false "AT2" "AMTHANH $($q.Count), KQ $($k.Count), ATVE $($ve.Count), VE $($lv.Count) (mong 3, 3, 5, 4)" }
 }
 Write-Host "Thu muc: $T"
 if ($script:loi) { Write-Host "CO $($script:loi) LOI"; exit 1 }
