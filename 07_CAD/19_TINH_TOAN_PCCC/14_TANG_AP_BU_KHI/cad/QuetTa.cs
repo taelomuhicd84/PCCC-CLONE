@@ -23,7 +23,8 @@ namespace TKPCCC
         static readonly Regex TT_TA_PA = new Regex(@"\d+\s*(PA)?\s*[~÷–-]\s*\d+\s*PA\b"),
             TT_TA_DEM = new Regex(@"\b((KHOANG|BUONG|PHONG|GIAN) DEM|DEM (THANG|TANG AP|NGAN CHAY))\b"), TT_TA_SANH = new Regex(@"\bSANH (CHO )?(THANG|TM)\b"),
             TT_TA_GIENG = new Regex(@"\b(THANG MAY|LIFT|ELEVATOR|GIENG THANG)\b"), TT_TA_THANG = new Regex(@"\b((BUONG|CAU) THANG|THANG (BO|THOAT|N[123]|L[12])|BTB\d*)\b"),
-            TT_TA_KT = new Regex(@"^(Vùng|Hành lang) (\S+-)?\d+$"), // tên máy đặt cho phòng không có chữ
+            TT_TA_KT = new Regex(@"^(Vùng|Hành lang) (\S+-)?\d+$"), // tên máy đặt cho phòng KHÔNG TÊN
+            TT_TA_PHU = new Regex(@"\b(KHO|KY THUAT|KT|(PHONG|P)\.? ?DIEN|RAC|BOM|MAY PHAT)\b"), // phòng kỹ thuật, kho
             TT_TA_CUA = new Regex(@"(^|[^A-Z])(CUA(?![ _-]*(SO|CUON|GIO|KINH))|DOOR)([^A-Z]|$)"),
             TT_TA_CCC = new Regex(@"\b(PCCC|CHUA CHAY)\b"), TT_TA_TANG_SO = new Regex(@"\b(?:TANG|LAU)(?: DIEN HINH)?[\s(:]*(\d[\d\s,;&+~–-]*)");
 
@@ -257,7 +258,7 @@ namespace TKPCCC
                 if (!tm) o.Mo = c.MoVe == -2 ? "" : CuaTa.MO[p.Gop.Contains(c.MoVe) ? 0 : 1];
                 if (p.Loai == LoaiHe.BuongThang && tret && b == null && TT_TaNgoaiTroi(mb, c)) { o.Loai = CuaTa.NGOAI; ten = "ngoài trời"; }
                 o.Ten = tm ? p.Loai == LoaiHe.GiengThang ? "Cửa tầng" : "Cửa thang máy" : (ten == "buồng thang" || ten == "WC" || b == null ? "Cửa sang " : "Cửa từ ") + ten;
-                if (!tm && (ten == "WC" || b != null && TT_TA_KT.IsMatch(b.P.Ten))) o.Loai = CuaTa.PHU; // D.11: vận tốc xét ở lối vào thang, không phải cửa WC, phòng kỹ thuật
+                if (!tm && (ten == "WC" || b != null && b.Loai == null && b.A < 30 && TT_TA_PHU.IsMatch(PhanLoaiHk.Chuan(b.P.Ten)))) o.Loai = CuaTa.PHU; // D.11 xét lối vào thang, không phải cửa WC, phòng kỹ thuật; kho từ 30 m² (quy ước) và phòng không tên vẫn là cửa vào
                 p.Cua.Add(new TT_CuaTa { O = o, X = c.X, Y = c.Y, Ben = ben });
             }
         }

@@ -873,6 +873,9 @@ if ($kt.Count -eq 4 -and $kq.Count -eq 4 -and $htm.Count -eq 4 -and $h.Count -eq
   $f = $htm[0].Substring($htm[0].IndexOf('HTML ') + 5).Trim()
   Kiem ((Test-Path $f) -and (Get-Item $f).Length -gt 20000) "TA thuyet minh HTML" $f
 } else { Kiem $false "TA" "KIEMTA $($kt.Count), KQ $($kq.Count), HTML $($htm.Count), he $($h.Count), cua $($c.Count) (mong 4, 4, 4, 9, 18): $($h -join ' | ') $($c -join ' | ')" }
+$d41 = Chay 'tak' @('OSMODE', '0', 'THU_TT_DUNG', 'TAK', '_.ZOOM', '_E', 'PCCC_TT_TANGAP', '-3000,-5000', '56000,11000', '', 'THU_TT_DUNG', 'KIEMTA')
+$c = DongThu $d41 'TACUA'; $c = @($c | Where-Object { $_ -match 'BuongThang ' })
+Kiem (@($c | Where-Object { $_ -match ' tang=1 loai=0 rong=1 ' }).Count -eq 1 -and @($c | Where-Object { $_ -match ' tang=2-10 loai=3 rong=1 ' }).Count -eq 1) "TA cua thang tu phong khong ten la cua vao, tu phong ky thuat la cua phong phu" ($c -join ' | ')
 }
 # ===== dr: phep tinh 17 (QuetDr.cs, VeDr.cs, LenhDr.cs, BanDoDr.cs): quet, tinh, de xuat den, ve hai lan, quet lai =====
 if (Can 'dr') {

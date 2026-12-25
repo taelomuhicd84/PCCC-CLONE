@@ -191,7 +191,8 @@ namespace TKPCCC.ThuTinh
                         case "MP": CuaHk(); TbMpThu(); break;
                         case "MP2": MpThu2(); break;
                         case "MPL": MpLoc(); break;
-                        case "TA": CaTa(); break;
+                        case "TA": CaTa(true); break;
+                        case "TAK": CaTa(false); break;
                         case "DR": CaDr(); break;
                         case "AT": CaAt(); break;
                         case "HKNGANGC": NgangHk(true); break;
@@ -479,7 +480,8 @@ namespace TKPCCC.ThuTinh
 
         /// Hai mặt bằng lệch nhau (40; 3) m, tường 200 vẽ hai mép: BUỒNG THANG BỘ 3 × 5,2 m có 10 bậc; KHOANG ĐỆM 3 × 3 m; THANG MÁY 2 × 3 m, ô 1,1 m không cánh ra khoang đệm; HÀNH LANG 10,8 × 2 m; PHÒNG HỌP 5,4 × 3 m.
         /// Cửa 1 m thang – đệm mở vào thang, đệm – hành lang mở vào đệm (tầng 2-10: 0,9 m); tầng 1 có thêm cửa hai cánh 1,2 m từ thang ra ngoài trời, mở ra.
-        void CaTa()
+        /// dem = false: phòng cạnh thang ở tầng 1 không có chữ, ở tầng 2-10 là phòng kỹ thuật.
+        void CaTa(bool dem)
         {
             Layer("TUONG");
             ObjectId id = KhoiCuaThu();
@@ -507,7 +509,7 @@ namespace TKPCCC.ThuTinh
                 cua(3000, 1000, Math.PI / 2, 1, 1); cua(4000, 3000, 0, r, -r); cua(10000, 3000, 0, 1, -1);
                 if (t1) { cua(-200, 3500, Math.PI / 2, 0.6, 0.6); cua(-200, 4700, Math.PI / 2, -0.6, 0.6); }
                 for (int i = 0; i < 10; i++) Them(new Line(new Point3d(x0 + 100, y0 + 2300 + 270 * i, 0), new Point3d(x0 + 1300, y0 + 2300 + 270 * i, 0)) { Layer = "0" });
-                ChuHk(x0 + 300, y0 + 600, "BUỒNG THANG BỘ", 150); ChuHk(x0 + 3500, y0 + 1300, "KHOANG ĐỆM", 200); ChuHk(x0 + 6500, y0 + 1500, "THANG MÁY", 200); ChuHk(x0 + 7000, y0 + 4000, "HÀNH LANG", 200); ChuHk(x0 + 10000, y0 + 1200, "PHÒNG HỌP", 200);
+                ChuHk(x0 + 300, y0 + 600, "BUỒNG THANG BỘ", 150); if (dem || !t1) ChuHk(x0 + 3500, y0 + 1300, dem ? "KHOANG ĐỆM" : "P. KỸ THUẬT", 200); ChuHk(x0 + 6500, y0 + 1500, "THANG MÁY", 200); ChuHk(x0 + 7000, y0 + 4000, "HÀNH LANG", 200); ChuHk(x0 + 10000, y0 + 1200, "PHÒNG HỌP", 200);
                 ChuHk(x0 + 3000, -4000, t1 ? "MẶT BẰNG TẦNG 1" : "MẶT BẰNG TẦNG 2-10", 500);
             }
         }
