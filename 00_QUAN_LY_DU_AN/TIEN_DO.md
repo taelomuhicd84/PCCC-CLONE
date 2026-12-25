@@ -2,6 +2,10 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## XONG 25/12: HƯỚNG DẪN NGHIỆP VỤ C07, TRA THEO TRƯỜNG HỢP
+- 5 tài liệu người dùng gửi nằm ở `01_TRI_THUC/{01,02,08}*/goc/` (chỉ trên máy); bảng tra `goc/tra-theo-truong-hop.md` ở hạng mục 02; nối vào skill tra quy chuẩn, thẩm định, khảo sát và `CLAUDE.md`.
+- 👤 Cần người dùng xem xét: hồ sơ đã có Giấy chứng nhận thẩm duyệt nay chỉ giảm số tầng có phải thẩm duyệt điều chỉnh không (bản giải đáp 09.8 nói có, NĐ 347/2026 không liệt kê giảm tầng).
+
 ## ĐANG LÀM 25/12: FORM VÀ LUẬT VIẾT KẾT QUẢ THẨM ĐỊNH (thay mẫu thẻ 17/12)
 - Người dùng chốt: giao đúng 2 file (PDF tóm tắt + chỉ trang có lỗi, Word kiến nghị + hướng dẫn sửa); nhận đúng loại hồ sơ trước tiên; hồ sơ chỉ có hệ thống thì lỗi kiến trúc chỉ ghi một dòng ở cuối Word.
 - Xong: `loai_ho_so.py`, `kiem` + `luat` cho kiến nghị, `ve --loi`, `xuat_word.mjs`, tri thức trích nguyên văn, SKILL của 4 skill, 2 agent. Test phần sửa đạt (48 + 6 + 12). CHƯA chạy cả bộ.

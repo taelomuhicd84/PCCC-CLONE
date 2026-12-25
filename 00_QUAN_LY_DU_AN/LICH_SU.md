@@ -275,3 +275,6 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 - Bỏ mẫu thẻ `ve --the` và khoá `bia`, `ma_to`; thay bằng `ve --loi` + Word. Ghi chú Phụ lục III sửa theo NĐ 347/2026.
 - Soát ngược bằng 2 agent độc lập bắt được lỗi thật: ghi "không có bình, đèn" khi bản vẽ có; dẫn sai dòng Bảng A.1 (nhà hỗn hợp); khoanh nhầm chữ. Vì vậy bước soát ngược là bắt buộc.
 - Ô chữ trên PDF né cả bảng tính dán dạng ảnh (trước chỉ né chữ vector).
+
+## 2026-12-25: Hướng dẫn nghiệp vụ C07, tra theo trường hợp
+- Người dùng gửi 5 tài liệu nội bộ, dặn: hỏi, khảo sát hay thẩm định mà trúng trường hợp nào thì trích dẫn và gửi kèm file gốc. Bản gốc + bản chép để trong `01_TRI_THUC/<hạng mục>/goc/`, git bỏ qua vì repo công khai; bảng tra ở hạng mục 02.

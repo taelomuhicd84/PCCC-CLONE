@@ -33,6 +33,7 @@ TKPCCC/
 ├─ 01_TRI_THUC/            TRI THỨC: quy chuẩn chép nguyên văn + quy tắc nghiệp vụ, xếp theo HẠNG MỤC (số dùng chung với 02_DIEU_KHOAN)
 │  ├─ 01_CHUNG_THUAT_NGU/      dinh-nghia.md (QCVN 06 Điều 1.4), thuat-ngu-chuan.md, qcvn10-2025-chung.md
 │  ├─ 02_PHAP_LY_THAM_DINH/    nghi-dinh-tham-dinh-dieu-chinh.md (NĐ 105/2025 + 347/2026), cv-2360-*.md (diện thẩm định), qcvn06-dieu-7.md
+│  │                           goc/ (có ở cả 01, 02, 08): công văn, giải đáp nội bộ bản gốc + bản chép, bảng tra theo trường hợp; chỉ trên máy, không commit
 │  ├─ 03_GIAO_THONG_CUU_NAN/   qcvn06-dieu-6.md, so-bo-thiet-ke-pccc.md (đường, bãi đỗ xe chữa cháy), giap-ranh-khoang-cach-pccc.md
 │  ├─ 04_NGAN_CHAY_CHIU_LUA/   qcvn06-dieu-4.md, qcvn06-phu-luc-h.md (bậc chịu lửa, khoang cháy)
 │  ├─ 05_THOAT_NAN/            nhan-dien-thang-thoat-nan.md + hinh/ (lối ra hầm, tách thang hầm, sảnh hai cửa)
