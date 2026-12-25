@@ -470,3 +470,10 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Bảng mức âm trên bản vẽ có thêm dòng "Phải soát": tờ in ra không kèm thuyết minh nên không được trông như đã kiểm hết mọi phòng.
 - Sai của phiên này: tối 25/12 chỉ người dùng `NETLOAD` file trong thư mục Google Drive; .NET từ chối DLL có dấu tải từ Internet. Lần thử AutoCAD thật dùng bản chép ở ổ C nên không lộ. Bài học: hướng dẫn người dùng cách nào thì thử đúng cách đó, đúng đường dẫn đó.
 - Bài học: sửa đường dẫn hỏng làm bộ thử gói ghi được vào kho khối thật (`PCCC_Blocks.dwg` đổi lúc 22:40); đã trả lại bản gốc và chặn trong script.
+
+## 2026-12-26 (00:54–02:22, máy ADMIN) — phép tính 15: đối chiếu NFPA 204 bản gốc
+- Người dùng giao file NFPA 204-2021 bản tiếng Việt, dặn nạp sau khi cửa sổ 5 giờ reset. Soi từng trị số, công thức, số mục của tờ NFPA 204 với bản gốc: công thức đúng, sai ở cách đo d, số mục, và thiếu các giới hạn áp dụng.
+- Soát ba góc, mỗi góc một agent bác bỏ: 1 lỗi chặn (thiếu lời dặn rèm phải hạ tới đáy lớp khói, mục 9.2.2.2), 11 lỗi nên sửa, 10 ghi chú, có lỗi trùng giữa các góc; sửa hết, soát lại không còn lỗi.
+- Bài học: bảng Excel tham khảo đúng công thức vẫn có thể sai phạm vi áp dụng. Đối chiếu tiêu chuẩn thì đọc cả chương phạm vi và các câu "không áp dụng khi", không chỉ công thức đang dùng.
+- Bài học: hình vẽ có kích thước thì ca thử phải so cả độ dài nét với số ghi, không chỉ kiểm hình có tồn tại. Kích thước d từng ghi 3,00 m mà vẽ dài 5,80 m.
+- Kiểm: cả bộ thử không thêm lỗi so với mốc trước; gói đạt; AutoCAD thật đạt trên bản chép, bằng plugin tự nạp. Số đếm ở `TIEN_DO.md`, mục Phép tính 15.
