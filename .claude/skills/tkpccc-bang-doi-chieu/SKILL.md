@@ -9,7 +9,7 @@ Phát triển module này: chỉ sửa trong thư mục này.
 |---|---|
 | `data/A*.json`, `data/B*.json`, `data/KT*.json`, `data/index.json` | bảng gốc chép từ SKILL-PCCC-NEW 24743f9 (`03_DU_LIEU/bang`): A, B theo mẫu chính thức Đồng Nai; KT dựng từ bộ bảng cũ theo công năng + chiều cao |
 | `data/KS.json` | khung khảo sát – tư vấn của TKPCCC (người dùng chốt 2026-11-02) |
-| `scripts/bang_doi_chieu.py` | CLI: danhmuc, chon, khung, dong, tim, lamviec, job, gop, kiem, xlsx, md, bcks |
+| `scripts/bang_doi_chieu.py` | CLI: danhmuc, chon, khung, dong, tim, lamviec, job, gop, kiem, luat, xlsx, md, bcks |
 | `03_DU_LIEU/mau_bao_cao/BCKS_mau.xlsx` (gốc repo) | mẫu báo cáo khảo sát MẶC ĐỊNH (từ BCKS kho hoá chất, chốt 2026-11-06): 8 hạng mục, xem LOGIC BCKS; mẫu cũ `BCKS_mau_4muc.xlsx`, `BCKS_mau_7muc.xlsx` |
 | `test/test_bang_doi_chieu.py` | `python -m pytest .claude/skills/tkpccc-bang-doi-chieu/test -q` |
 
@@ -32,6 +32,7 @@ python -X utf8 $B lamviec KT7.1,A5,B1,B12 -o 12_KET_QUA/<da>/doi_chieu.json     
 python -X utf8 $B job 12_KET_QUA/<da>/doi_chieu.json KT7.1 --tu 0 --den 70      # -> jobs/KT7.1_0-70.md (toàn văn dòng + điều khoản nguyên văn trích từ 01_TRI_THUC/, 02_DIEU_KHOAN/) + cong_trinh.md, quy_tac_agent.md chung
 python -X utf8 $B gop 12_KET_QUA/<da>/doi_chieu.json 12_KET_QUA/<da>/phan/*.json   # số khung đánh lại nối tiếp; KS dùng --giu-so
 python -X utf8 $B kiem 12_KET_QUA/<da>/doi_chieu.json      # lỗi (thoát 1) + cảnh báo + đếm theo kết luận
+python -X utf8 $B luat 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/soat_nguoc.md   # thẩm định: từng kiến nghị cạnh nguyên văn điều, để soát ngược
 python -X utf8 $B xlsx 12_KET_QUA/<da>/doi_chieu.json      # -> doi_chieu.xlsx: sheet Tóm tắt + mỗi bảng một sheet
 python -X utf8 $B md 12_KET_QUA/<da>/doi_chieu.json --ma KS [--chi-loi] [--cat 300]   # bảng markdown ra file, gửi file (không dán vào chat)
 python -X utf8 $B bcks 12_KET_QUA/<da>/doi_chieu.json -o 12_KET_QUA/<da>/BCKS_<tên>.xlsx [--mau <mẫu khác>.xlsx]   # báo cáo khảo sát theo mẫu
@@ -113,17 +114,21 @@ Không mở cả file JSON bảng gốc (tới 160 KB): đọc bằng `khung`, `
    {"idx": 13, "tt": "11", "noi_dung": "…", "quy_dinh": "…", "khoan_dieu": "…", "tra_o": "…", "nhom": false, "xet": true,
     "thiet_ke": "Rẽ quạt, chưa đóng kín (trang 3)", "ket_luan": "CHUA_DAT", "ly_do": "nhà cao 18,4 m > 15 m (3.4.4)",
     "phuong_an": ["xem ghi chú khung 11"], "khung": [11], "nguon": "trang 3"}]}],
- "ghi_chu": [ … mục của skill tkpccc-ghi-chu-ban-ve … ]}
+ "ghi_chu": [ … mục của skill tkpccc-ghi-chu-ban-ve … ],
+ "ban_ve_goc": "<tên file khách gửi>", "loai_ho_so": { … }, "kien_nghi": [ … ]}
 ```
+- `loai_ho_so`, `kien_nghi` chỉ có khi thẩm định, là nguồn DUY NHẤT của hai file giao (PDF `ve --loi`, Word `xuat_word.mjs`): `loai_ho_so` = {ten, can_cu, dien, thanh_phan, ho_so_cu, thay_doi:
+  [{noi_dung, cu, moi, to, tham_dinh_lai}]} (skill `tkpccc-tham-dinh`, Bước 0); mỗi `kien_nghi` = {loai KN|KC|TB|NP, he_thong, to, trang, khung, noi_dung, can_cu, sua, mau} (mục "Luật viết một
+  kiến nghị" của skill đó). Có khoá `kien_nghi` thì `kiem` bắt thêm các lỗi viết kiến nghị; `gop` nhận `kien_nghi` trong file phần, đánh lại số khung, xếp theo hệ thống.
 - `cong_trinh` theo lược đồ `thong_so_cong_trinh.schema.json` (gốc thư mục skill): trường bắt buộc (`bat_buoc`) có giá trị hoặc ghi tên trường vào `thieu`; trường có giá trị phải có `nguon` {trang, trich nguyên văn, loai, do_tin_cay, xac_nhan} (nguồn chuỗi cũ chỉ cảnh báo); còn `xung_dot` thì lỗi. `kiem` báo lỗi theo luật này; file phần của agent đề xuất qua `de_xuat_thong_so`, `gop` kiểm trước khi ghi.
 - `job` chỉ trích nguyên văn từ file của ĐÚNG văn bản ghi ở cột Khoản Điều (`VAN_BAN` trong script); cột Tra ở trỏ file văn bản khác thì bỏ; văn bản chưa có file nguyên văn (QCVN 01, 13, TCVN 6396…) thì ghi "Không tìm thấy nguyên văn: <số> (<văn bản>)", không trích điều cùng số của văn bản khác.
-- `ket_luan`: `DAT` · `CHUA_DAT` · `CAN_XAC_NHAN` · `KHONG_AP_DUNG` (rỗng = chưa xét). Khác ĐẠT phải có `ly_do` có số; CHƯA ĐẠT phải có `phuong_an`;
+- `ket_luan`: `DAT` · `CHUA_DAT` · `CAN_XAC_NHAN` · `KHONG_AP_DUNG` (rỗng = chưa xét). Khác ĐẠT phải có `ly_do` có số; CHƯA ĐẠT phải có `phuong_an` (khảo sát) hoặc `kien_nghi` cùng số khung (thẩm định);
   CHƯA ĐẠT, CẦN XÁC NHẬN phải có `khung` và mục `ghi_chu` cùng số (lệnh `kiem` kiểm cả hai chiều).
 - NGẮN GỌN (người dùng dặn 2026-11-06): bảng đối chiếu chỉ đối chiếu những mục CẦN, mỗi ô Kết luận một câu ngắn đủ hiểu, kiểu "không đảm bảo
   <mục abc>" hoặc "thang rẽ quạt, chưa đóng kín"; `ly_do` ≤ 1 câu, không chép điều khoản, không số đo dài. TOÀN BỘ nội dung chi tiết (số đo, lý do đầy đủ,
   phương án PA1/PA2, khả thi, căn cứ, kiến thức tư vấn như thang hở loại 2) ghi thành NOTE TRÊN BẢN VẼ (mục `ghi_chu`, khung số = TT), không nhồi vào ô Kết luận.
   Bảng KS (điền thẳng vào `doi_chieu.json`, khung = TT): `phuong_an` của dòng CHƯA ĐẠT ghi "xem ghi chú khung N", nội dung phương án nằm ở mục `ghi_chu`.
-  File phần của thẩm định: `phuong_an` ghi tên phương án ngắn theo mẫu "File phần" của `tkpccc-tham-dinh`, không ghi số khung, vì `gop` đánh lại số khung mà không sửa chữ trong `phuong_an`.
+  File phần của thẩm định: không ghi `phuong_an`, hướng dẫn sửa nằm ở `kien_nghi[].sua`; không viết số khung vào chữ, vì `gop` đánh lại số khung mà không sửa chữ.
   Cả hai loại: dòng CHƯA ĐẠT/CẦN XÁC NHẬN vẫn phải có `khung` và mục `ghi_chu` cùng số (`kiem` kiểm hai chiều).
   Ô Kết luận khi xuất = nhãn + lý do ngắn. Phương án, kiến thức tư vấn không thành dòng riêng.
 - Dòng thông tin (`thong_tin`: số tầng, chiều cao PCCC, công năng, khối tích, diện thẩm định của KS): ghi giá trị vào `ly_do`, để trống

@@ -51,7 +51,10 @@ Hiểu là nhà được cấp phép, xây dựng trên đất ở, chủ hộ t
 - Lưu ý: NĐ 347/2026 đã sửa khoản 3 Điều 46 và bãi bỏ Điều 10 NĐ 105 (xem `nghi-dinh-tham-dinh-dieu-chinh.md` mục 6–7); đối chiếu bản hiện hành trước khi trích.
 
 ## 3. Dự án nhiều công trình, hạng mục (mục ghi chú Phụ lục III)
-Ghi chú Phụ lục III: "Dự án đầu tư xây dựng công trình có công trình thuộc diện thẩm định thiết kế về PCCC thì các công trình, hạng mục công trình khác có yêu cầu về PCCC quy định tại khoản 1 Điều 16 Luật PCCC&CNCH thuộc dự án phải thẩm định thiết kế về PCCC."
+**Từ 15/9/2026 Ghi chú này đã bị thay** (khoản 1 Điều 31 NĐ 347/2026; nguyên văn bản mới ở `nghi-dinh-tham-dinh-dieu-chinh.md` mục 2): hạng mục không thuộc Phụ lục III chỉ phải thẩm định khi thiết kế **đồng thời** với công trình thuộc diện **và dùng chung** hệ thống báo cháy tự động hoặc hệ thống chữa cháy, và chỉ xét nội dung báo cháy, chữa cháy (điểm a, b khoản 2 Điều 9). Áp vào bảng dưới (suy luận từ câu chữ mới, C07 chưa có hướng dẫn riêng): nhà C cùng giai đoạn mà hệ thống độc lập thì **không** thuộc diện, dùng chung hệ thống thì thuộc diện; nhà D, nhà E giữ kết luận cũ.
+
+Phần còn lại của mục 3 là cách hiểu theo Ghi chú cũ, chỉ dùng cho hồ sơ nộp trước 15/9/2026.
+Ghi chú cũ: "Dự án đầu tư xây dựng công trình có công trình thuộc diện thẩm định thiết kế về PCCC thì các công trình, hạng mục công trình khác có yêu cầu về PCCC quy định tại khoản 1 Điều 16 Luật PCCC&CNCH thuộc dự án phải thẩm định thiết kế về PCCC."
 Hiểu là: xét **thời điểm xây dựng, phân kỳ đầu tư** của từng công trình, hạng mục trong khuôn viên.
 - 3.1 Cùng xây ở một thời điểm, trong khuôn viên có một công trình thuộc diện → các công trình, hạng mục khác có yêu cầu PCCC của dự án **phải thẩm định**.
 - 3.2 Đầu tư ở giai đoạn khác nhau → xét thời điểm đầu tư. Ví dụ trường học có nhà lớp học B (thuộc Phụ lục III) đã thẩm duyệt, đưa vào hoạt động, chưa chấp thuận nghiệm thu:

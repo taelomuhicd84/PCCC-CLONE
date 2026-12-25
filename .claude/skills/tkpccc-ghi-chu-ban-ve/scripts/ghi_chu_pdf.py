@@ -1,12 +1,13 @@
 """Ghi comment + vẽ phương án lên PDF bản vẽ bằng annotation thật (sửa, xoá được trong Foxit/Acrobat).
 
-  python -X utf8 ghi_chu_pdf.py ve   <ban_ve.pdf> <spec.json> [-o ra.pdf] [--anh <thư mục png>] [--the]
+  python -X utf8 ghi_chu_pdf.py ve   <ban_ve.pdf> <spec.json> [-o ra.pdf] [--anh <thư mục png>] [--loi]
   python -X utf8 ghi_chu_pdf.py luoi <ban_ve.pdf> --trang 3 [--zoom 1.6] [--buoc 100] [-o luoi.png]
   python -X utf8 ghi_chu_pdf.py tim  <ban_ve.pdf> "CT1" [--trang 3] [--zoom 1.6]
 
 spec.json: danh sách mục ghi chú, hoặc đối tượng có khoá "ghi_chu" (vd doi_chieu.json) và "zoom" (tuỳ chọn).
 Tọa độ là tọa độ NHÌN THẤY trên ảnh render (đã xoay theo /Rotate), đơn vị px của ảnh render ở `zoom`
-(mặc định zoom 1 = point PDF). Cách dùng, các kiểu, màu: xem SKILL.md cùng thư mục cha.
+(mặc định zoom 1 = point PDF). `--loi` (thẩm định): đọc khoá "kien_nghi" của doi_chieu.json, xuất trang tóm tắt + chỉ các trang có lỗi.
+Cách dùng, các kiểu, màu: xem SKILL.md cùng thư mục cha.
 """
 from __future__ import annotations
 
@@ -26,9 +27,6 @@ MAU = {"do": (0.85, 0.1, 0.1), "cam": (0.95, 0.5, 0.0), "xanh": (0.1, 0.3, 0.85)
 KIEU = ("khung", "callout", "leader", "net", "tuong", "cua", "cung", "chu")
 MUI_TEN = pymupdf.PDF_ANNOT_LE_OPEN_ARROW
 
-# Mẫu "Ghi chú đối chiếu PCCC" (03_DU_LIEU/mau_note_thamdinh, người dùng giao 2026-12-17), lệnh `ve --the`
-DO_T, XANH_T = (0.741, 0.110, 0.078), (0.110, 0.251, 0.412)       # #bd1c14 thẻ KN, #1c4069 thẻ ĐC
-NEN_PANEL, NEN_THE = (1, 0.996, 0.898), (1, 0.988, 0.780)         # #fffee5, #fffcc7
 _FONT = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 if (_FONT / "arial.ttf").exists() and (_FONT / "arialbd.ttf").exists():
     ARCHIVE = pymupdf.Archive(str(_FONT))
@@ -36,9 +34,7 @@ if (_FONT / "arial.ttf").exists() and (_FONT / "arialbd.ttf").exists():
            "@font-face {font-family: vn; src: url(arialbd.ttf); font-weight: bold;} ")
 else:   # shortcut: máy không có Arial thì dùng font sẵn của MuPDF, dấu tiếng Việt có thể lệch; cần thì đóng font vào skill
     ARCHIVE, CSS = None, ""
-CSS += ("* {font-family: vn, sans-serif;} p {font-size: 8.9pt; line-height: 1.36; margin: 3.5pt 0 0 0;} "   # p mặc định cách 1em
-        "p.t {font-size: 9.4pt; line-height: 1.2; font-weight: bold; margin: 0;}")
-KET_LUAN_THE = {"CHUA_DAT": "CHƯA ĐẠT", "CAN_XAC_NHAN": "BỔ SUNG"}      # thứ tự = ưu tiên khi một khung có nhiều dòng
+CSS += "* {font-family: vn, sans-serif;} p {margin: 0; line-height: 1.22;}"
 
 
 class Loi(Exception):
@@ -237,82 +233,10 @@ def ve_muc(page: pymupdf.Page, muc: dict, k: float) -> list:
     return tao
 
 
-def _ngan(s, n: int = 70) -> str:
-    s = " ".join(str(s or "").split())
-    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
-
-
-def _dieu(s) -> str:
-    """Cột Khoản Điều của bảng: các ô xuống dòng thành " / " → nối bằng dấu phẩy (giữ "105/2025/NĐ-CP")."""
-    return ", ".join(p for p in (x.strip(" ,;") for x in re.split(r"\s+/\s*|\s*/\s+|\s*/$|\n", str(s or ""))) if p)
-
-
-def gom_the(muc_list: list, dong: dict | None = None) -> dict:
-    """Thẻ dưới bản vẽ (`ve --the`): mỗi số khung trên một trang một thẻ; trả {trang: [thẻ]}.
-    Kết luận lấy từ dòng bảng đối chiếu cùng số khung (`dong`: số khung → các dòng), không có dòng thì theo màu mục
-    (do = CHƯA ĐẠT, cam = BỔ SUNG: thẻ KN; còn lại: thẻ ĐC). Trường `ma`, `nhom`, `ten`, `vi_tri`, `can_cu` của mục ghi đè."""
-    dong = dong or {}
-    nhom: dict = {}
-    for muc in muc_list:
-        try:
-            if isinstance(muc, dict) and _so_khung(muc) is not None:
-                nhom.setdefault((int(muc.get("trang", 0)), _so_khung(muc)), []).append(muc)
-        except (TypeError, ValueError):
-            pass                                    # trang sai: vòng vẽ báo lỗi theo từng mục
-    ra: dict = {}
-    for (trang, so), ds in nhom.items():
-        rows = [r for s in so.split(",") for r in dong.get(s, [])]
-        chinh = [m for m in ds if not m.get("phuong_an")]
-
-        def lay(khoa):
-            return next((str(m[khoa]) for m in ds if m.get(khoa)), "")
-        if rows:
-            kl = {r.get("ket_luan") for r in rows}
-            nhom_kl = next((v for k, v in KET_LUAN_THE.items() if k in kl), None)
-        else:
-            mau = {m.get("mau", "do") for m in chinh}
-            nhom_kl = "CHƯA ĐẠT" if "do" in mau else "BỔ SUNG" if "cam" in mau else None
-        ma = lay("ma") or f"{'KN' if nhom_kl else 'ĐC'} {so}"
-        ten = lay("ten") or _ngan(rows[0].get("noi_dung") if rows else "")
-        ra_soat = (" ".join(dict.fromkeys(str(m["noi_dung"]).strip() for m in chinh if m.get("noi_dung")))
-                   or (str(rows[0].get("ly_do") or "") if rows else ""))
-        can_cu = lay("can_cu") or "; ".join(dict.fromkeys(_dieu(r.get("khoan_dieu")) for r in rows if r.get("khoan_dieu")))
-        doan = [("Vị trí " + lay("vi_tri")) if lay("vi_tri") else "",
-                ("Rà soát " + ra_soat) if ra_soat else "",
-                *dict.fromkeys(f"{m['phuong_an']}: {m['noi_dung']}" for m in ds if m.get("phuong_an") and m.get("noi_dung")),
-                ("Căn cứ " + can_cu) if can_cu else ""]
-        ra.setdefault(trang, []).append({
-            "trang": trang, "so": so, "ma": ma, "kn": ma.startswith("KN"),
-            "tieu_de": " • ".join(x for x in (ma, lay("nhom") or nhom_kl or "ĐỐI CHIẾU", ten) if x),
-            "doan": [d for d in doan if d.strip()]})
-    return ra
-
-
-def _html(t: dict) -> str:
-    mau, than = ("#bd1c14", "#bd1c14") if t["kn"] else ("#1c4069", "#1a1813")
-    return (f'<p class="t" style="color:{mau}">{html.escape(t["tieu_de"])}</p>'
-            + "".join(f'<p style="color:{than}">{html.escape(d)}</p>' for d in t["doan"]))
-
-
 def _cao(noi_dung: str, rong: float) -> float:
     """Chiều cao chữ đúng như insert_htmlbox sẽ vẽ (Story.place đo cao hơn ≈ 18 %)."""
     p = pymupdf.open().new_page(width=rong + 10, height=10000)
     return 10000 - p.insert_htmlbox(pymupdf.Rect(0, 0, rong, 10000), noi_dung, css=CSS, archive=ARCHIVE)[0]
-
-
-def _bo_cuc(the: list, rong: float, y0: float) -> tuple[list, float]:
-    """Xếp thẻ thành lưới dưới mép bản vẽ y0 (khổ A3 ngang 3 cột như mẫu); trả [(thẻ, ô)] và mép dưới panel."""
-    cot = max(1, min(3, int(rong // 380)))
-    w = (rong - 26 - 10 * (cot - 1)) / cot
-    o, y, cao_hang = [], y0 + 36, 0.0
-    for i, t in enumerate(the):
-        if i and i % cot == 0:
-            y, cao_hang = y + cao_hang + 10, 0.0
-        h = _cao(_html(t), w - 16) + 8
-        x = 13 + (i % cot) * (w + 10)
-        o.append((t, pymupdf.Rect(x, y, x + w, y + h)))
-        cao_hang = max(cao_hang, h)
-    return o, y + cao_hang + 9
 
 
 def _keo_dai(page: pymupdf.Page, h: float) -> pymupdf.Page:
@@ -325,29 +249,15 @@ def _keo_dai(page: pymupdf.Page, h: float) -> pymupdf.Page:
     doc.xref_set_key(page.xref, "MediaBox", f"[{x0:g} {y0:g} {x1:g} {y1:g}]")
     doc.xref_set_key(page.xref, "CropBox", "null")
     page = doc.reload_page(page)
-    page.remove_rotation()                          # panel và nhãn vẽ thẳng theo tọa độ nhìn thấy
+    page.remove_rotation()                          # từ đây vẽ thẳng theo tọa độ nhìn thấy
     page = doc.reload_page(page)
     doc.xref_set_key(page.xref, "CropBox", doc.xref_get_key(page.xref, "MediaBox")[1])   # chặn CropBox kế thừa từ /Pages
     return doc.reload_page(page)
 
 
-def _ve_panel(page: pymupdf.Page, o: list, y0: float, day: float, tieu_de: str):
-    """Panel "GHI CHÚ ĐỐI CHIẾU PCCC" vẽ vào nội dung trang: annotation FreeText không hiện đủ dấu tiếng Việt (thử 17/12)."""
-    w = page.rect.width
-    page.draw_rect(pymupdf.Rect(4, y0 + 5, w - 4, day), color=DO_T, fill=NEN_PANEL, width=1)
-    page.insert_htmlbox(pymupdf.Rect(13, y0 + 12, w * 0.7, y0 + 30), css=CSS, archive=ARCHIVE,
-                        text=f'<p class="t" style="font-size:10.2pt;color:#bd1c14">{html.escape(tieu_de)}</p>')
-    page.insert_htmlbox(pymupdf.Rect(w * 0.5, y0 + 14, w - 13, y0 + 30), css=CSS, archive=ARCHIVE,
-                        text='<p class="t" style="font-size:8.1pt;color:#1c4069;text-align:right">'
-                             'KN&nbsp; KIẾN NGHỊ / BỔ SUNG&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ĐC&nbsp; ĐỐI CHIẾU / CÓ ĐIỀU KIỆN</p>')
-    for t, r in o:
-        page.draw_rect(r, color=DO_T if t["kn"] else XANH_T, fill=NEN_THE, width=0.8)
-        page.insert_htmlbox(r + (8, 7, -8, 0), _html(t), css=CSS, archive=ARCHIVE)
-
-
 def _sua_unicode(doc: pymupdf.Document, trang) -> None:
-    """MuPDF dựng ToUnicode bằng cmap ngược: Arial dùng chung glyph cho '-' / gạch mềm, ' ' / nbsp nên chữ panel trích ra
-    U+00AD, U+00A0 (tìm "KT-02" không thấy, dán sang Word mất gạch). Font nào không có glyph nào trỏ về '-' (' ') thì đổi lại;
+    """MuPDF dựng ToUnicode bằng cmap ngược: Arial dùng chung glyph cho '-' / gạch mềm, ' ' / nbsp, ';' / dấu hỏi Hy Lạp nên chữ trang tóm tắt trích ra
+    U+00AD, U+00A0, U+037E (tìm "KT-02" không thấy, dán sang Word mất gạch). Font nào không có glyph nào trỏ về '-' (' ') thì đổi lại;
     chỉ sửa vế đích của dòng bfchar "<gid> <mã>"."""
     xong = set()
     for t in trang:
@@ -358,138 +268,326 @@ def _sua_unicode(doc: pymupdf.Document, trang) -> None:
             xong.add(k[1])
             x, s = int(k[1].split()[0]), doc.xref_stream(int(k[1].split()[0]))
             s2 = s
-            for sai, dung in ((b"00ad", b"002d"), (b"00a0", b"0020")):
+            for sai, dung in ((b"00ad", b"002d"), (b"00a0", b"0020"), (b"037e", b"003b")):
                 if not re.search(rb"(?mi)^<[0-9a-f]+> <" + dung + rb">$", s2):
                     s2 = re.sub(rb"(?mi)^(<[0-9a-f]+> )<" + sai + rb">$", rb"\1<" + dung + rb">", s2)
             if s2 != s:
                 doc.update_stream(x, s2)
 
 
-def ve_muc_the(page: pymupdf.Page, muc: dict, k: float, t: dict) -> tuple[list, object, object]:
-    """Mục có số khung theo mẫu: khung nét liền + nhãn mã (KN 5) nền vàng; callout, leader thành mũi tên + nhãn mã;
-    `chu` chỉ vào thẻ. Kiểu vẽ phương án (tuong, cua, net, cung, khung có phuong_an) vẽ như thường. Trả (annot, chỗ khoanh, ô nhãn)."""
-    kieu = muc.get("kieu")
-    if kieu not in ("khung", "callout", "leader", "chu") or (kieu == "khung" and muc.get("phuong_an")):
-        return ve_muc(page, muc, k), None, None
-    if kieu == "chu":
-        return [], None, None
-    mau, but, tao = (DO_T if t["kn"] else XANH_T), But(page), []
-    rong = pymupdf.get_text_length(t["ma"].replace("Đ", "D"), fontname="helv", fontsize=8) + 9
-    if kieu == "khung":
-        if not (muc.get("neo") or "hop" in muc):
-            raise Loi("khung cần 'hop' hoặc 'neo'")
-        moc = _neo(page, muc["neo"]) if muc.get("neo") else _hop(muc["hop"], k)
-        tao.append(but.khung(moc, mau, muc.get("net_dut", False), muc.get("may", False), day=1.15))
-        y = moc.y0 - 14 if moc.y0 >= 16 else moc.y1 + 1
-        nhan = pymupdf.Rect(moc.x0, y, moc.x0 + rong, y + 13)
-    else:
-        if kieu == "callout" and ("hop" not in muc or "den" not in muc):
-            raise Loi("callout cần 'hop' (chỗ đặt nhãn) và 'den' (điểm được chỉ tới)")
-        if kieu == "leader" and ("tu" not in muc or "den" not in muc):
-            raise Loi("leader cần 'tu' (đuôi, chỗ ghi chữ) và 'den' (mũi tên)")
-        goc = _hop(muc["hop"], k).tl if kieu == "callout" else _diem(muc["tu"], k)
-        den = _diem(muc["den"], k)
-        nhan = pymupdf.Rect(goc.x, goc.y, goc.x + rong, goc.y + 13)
-        canh = pymupdf.Point(nhan.x1 if den.x > nhan.x1 else nhan.x0 if den.x < nhan.x0 else (nhan.x0 + nhan.x1) / 2,
-                             nhan.y1 if den.y > nhan.y1 else nhan.y0 if den.y < nhan.y0 else (nhan.y0 + nhan.y1) / 2)
-        tao.append(but.net([canh, den], mau, day=1.0, mui_ten=True))
-        moc = pymupdf.Rect(den, den) + (-10, -10, 10, 10)
-    tao.append(but.chu(nhan, t["ma"], mau, co=8, nen=NEN_THE))
-    for a in tao:
-        but._info(a, muc, kieu)
-        a.update()
-    return tao, moc, nhan
-
-
-def doc_spec(path: Path) -> tuple[list, float, dict]:
-    """Trả (mục ghi chú, zoom, khoá phụ cho `--the`: dong = số khung → dòng bảng đối chiếu, bia, ma_to)."""
+def doc_spec(path: Path) -> tuple[list, float]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if isinstance(data, list):
-        return data, 1.0, {}
-    dong: dict = {}
-    for b in data.get("bang", []):
-        for r in b.get("dong", []):
-            for s in r.get("khung") or []:
-                dong.setdefault(str(s), []).append(r)
-    return data.get("ghi_chu", []), float(data.get("zoom", 1.0)), {"dong": dong, "bia": data.get("bia"), "ma_to": data.get("ma_to")}
+    return (data, 1.0) if isinstance(data, list) else (data.get("ghi_chu", []), float(data.get("zoom", 1.0)))
 
 
-def ve(pdf_vao: Path, muc_list: list, pdf_ra: Path, zoom: float = 1.0, anh: Path | None = None, the: bool = False,
-       dong: dict | None = None, bia: list | None = None, ma_to: dict | None = None) -> dict:
-    """`the`: theo mẫu Ghi chú đối chiếu PCCC: trang có ghi chú kéo dài xuống, thêm panel thẻ KN/ĐC dưới bản vẽ, nhãn mã trên
-    bản vẽ bấm sang thẻ và ngược lại; `bia` (danh sách {ten, noi_dung, trang}) = thẻ tóm tắt ở trang 1; `ma_to` {trang: mã tờ}."""
+def _ghi(doc: pymupdf.Document, ra: Path) -> None:
+    ra.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        doc.save(ra, garbage=3, deflate=True)
+    except Exception as e:              # hay gặp: file đích đang mở trong trình xem PDF
+        raise SystemExit(f"không ghi được {ra}: {e}. File đang mở thì đóng lại hoặc dùng -o tên khác")
+
+
+def _anh(pdf: Path, trang, zoom: float, thu_muc: Path, dau: str) -> None:
+    thu_muc.mkdir(parents=True, exist_ok=True)
+    doc = pymupdf.open(pdf)
+    for t in trang:
+        doc[t - 1].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), annots=True).save(thu_muc / f"{dau}_{t}.png")
+
+
+def ve(pdf_vao: Path, muc_list: list, pdf_ra: Path, zoom: float = 1.0, anh: Path | None = None) -> dict:
     doc = pymupdf.open(pdf_vao)
-    n = doc.page_count
     loi, dem, trang = [], 0, set()
-    panel: dict = {}
-    if the:
-        the_trang = {t: ds for t, ds in gom_the(muc_list, dong).items() if 1 <= t <= n}
-        if bia:
-            for i, b in enumerate(bia):
-                if b.get("trang") is not None and not 1 <= int(b["trang"]) <= n:
-                    loi.append(f"bia[{i}]: trang {b['trang']} ngoài 1..{n}")
-            the_trang[1] = [{"trang": 1, "so": None, "ma": "", "kn": True, "den_trang": b.get("trang"),
-                             "tieu_de": str(b.get("ten", "")), "doan": [str(b.get("noi_dung", ""))]} for b in bia] + the_trang.get(1, [])
-        for t, ds in the_trang.items():
-            p = doc[t - 1]
-            w, h = (p.rect.width, p.rect.height)
-            o, day = _bo_cuc(ds, w, h)
-            _keo_dai(p, day + 4 - h)
-            ten_to = "BÌA HỒ SƠ" if t == 1 and bia else (ma_to or {}).get(str(t))
-            panel[t] = (o, h, day, "  •  ".join(x for x in ("GHI CHÚ ĐỐI CHIẾU PCCC", ten_to, f"TRANG {t:02d}/{n:02d}") if x))
-            trang.add(t)
-    moc, nhan = {}, {}
     for i, muc in enumerate(muc_list):
         try:
             if not isinstance(muc, dict):
                 raise Loi("mỗi mục phải là đối tượng JSON")
             t = int(muc.get("trang", 0))
-            if not 1 <= t <= n:
-                raise Loi(f"trang {t} ngoài 1..{n}")
-            k = 1 / float(muc.get("zoom", zoom))
-            so = _so_khung(muc)
-            if the and so is not None:
-                the_muc = next(x for x, _ in panel[t][0] if x["so"] == so)
-                tao, m, r = ve_muc_the(doc[t - 1], muc, k, the_muc)
-                if m is not None:
-                    moc.setdefault((t, so), m)
-                    nhan.setdefault((t, so), []).append(r)
-            else:
-                tao = ve_muc(doc[t - 1], muc, k)
-            dem += len(tao)
+            if not 1 <= t <= doc.page_count:
+                raise Loi(f"trang {t} ngoài 1..{doc.page_count}")
+            dem += len(ve_muc(doc[t - 1], muc, 1 / float(muc.get("zoom", zoom))))
             trang.add(t)
         except (Loi, KeyError, TypeError, ValueError) as e:
             loi.append(f"ghi_chu[{i}]: {e}")
     if loi:
         raise SystemExit("\n".join(loi))
-    for t, (o, h, day, tieu_de) in panel.items():
-        p = doc[t - 1]
-        _ve_panel(p, o, h, day, tieu_de)
-        for x, r in o:
-            if x.get("den_trang"):                                  # thẻ bìa → trang có ghi chú
-                p.insert_link({"kind": pymupdf.LINK_GOTO, "from": r, "page": int(x["den_trang"]) - 1, "to": pymupdf.Point(0, 0)})
-            if (t, x["so"]) in moc:                                 # thẻ → chỗ khoanh; nhãn mã → thẻ
-                p.insert_link({"kind": pymupdf.LINK_GOTO, "from": r, "page": t - 1,
-                               "to": pymupdf.Point(0, max(0, moc[(t, x["so"])].y0 - 35))})
-                for q in nhan[(t, x["so"])]:
-                    p.insert_link({"kind": pymupdf.LINK_GOTO, "from": q, "page": t - 1, "to": pymupdf.Point(0, max(0, r.y0 - 20))})
-    if panel:
-        doc.subset_fonts()          # mỗi ô chữ nhúng lại cả Arial: không cắt thì hồ sơ 2 MB thành 40 MB
-        _sua_unicode(doc, panel)
-    pdf_ra.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        doc.save(pdf_ra, garbage=3, deflate=True)
-    except Exception as e:              # hay gặp: file đích đang mở trong trình xem PDF
-        raise SystemExit(f"không ghi được {pdf_ra}: {e}. File đang mở thì đóng lại hoặc dùng -o tên khác")
+    _ghi(doc, pdf_ra)
     if anh:
-        anh.mkdir(parents=True, exist_ok=True)
-        ra = pymupdf.open(pdf_ra)
-        for t in sorted(trang):
-            ra[t - 1].get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), annots=True).save(anh / f"trang_{t}.png")
-    kq = {"ok": True, "pdf": str(pdf_ra), "annotation": dem, "trang": sorted(trang)}
-    if the:
-        kq["the"] = sum(len(o) for o, *_ in panel.values())
-    return kq
+        _anh(pdf_ra, sorted(trang), zoom, anh, "trang")
+    return {"ok": True, "pdf": str(pdf_ra), "annotation": dem, "trang": sorted(trang)}
+
+
+# ---- `ve --loi`: kết quả thẩm định theo mẫu CHI LOI (người dùng giao 2026-12-25): trang tóm tắt + CHỈ các trang có lỗi ----
+CO_CHU = ((0.0105, 0), (0.009, 0.1), (0.0078, 0.25))      # cỡ chữ theo bề rộng trang, giá phạt khi phải thu nhỏ
+RONG_O = (0.24, 0.17, 0.32)                               # bề rộng ô theo bề rộng trang
+
+
+def danh_so(kien_nghi: list) -> list:
+    """[(mã, mục)]: KN đánh 1, 2, 3…; KC1, TB1, NP1… theo thứ tự danh sách (xuat_word.mjs đánh cùng cách)."""
+    dem, ra = {}, []
+    for m in kien_nghi:
+        dem[m["loai"]] = dem.get(m["loai"], 0) + 1
+        ra.append((("" if m["loai"] == "KN" else m["loai"]) + str(dem[m["loai"]]), m))
+    return ra
+
+
+def _p(chu: str, co: float, mau: str = "#d91a1a", dam: bool = True, them: str = "") -> str:
+    return f'<p style="font-size:{co:.2f}pt;color:{mau};font-weight:{"bold" if dam else "normal"};{them}">{html.escape(chu)}</p>'
+
+
+def _cho_khoanh(page: pymupdf.Page, muc: dict, k: float) -> pymupdf.Rect | None:
+    """Chỗ khoanh lấy từ một mục ghi_chu: khung là chính nó; callout, leader là quanh đầu mũi tên; hình phương án thì không."""
+    if muc.get("phuong_an"):
+        return None
+    if muc.get("kieu") == "khung":
+        return _neo(page, muc["neo"]) if muc.get("neo") else _hop(muc["hop"], k)
+    if muc.get("kieu") in ("callout", "leader"):
+        d, r = _diem(muc["den"], k), page.rect.width * 0.008
+        return pymupdf.Rect(d.x - r, d.y - r, d.x + r, d.y + r)
+    return None
+
+
+class ChoTrong:
+    """Tìm chỗ đặt ô chữ trên một trang (tọa độ nhìn thấy): không đè chữ, ảnh dán, khung tên, mây, ô khác; ít đè nét vẽ; gần đối tượng.
+    Dò trên lưới rộng 300 ô bằng bảng tổng cộng dồn."""
+
+    def __init__(self, page: pymupdf.Page, cam: list):
+        self.z = 300 / page.rect.width
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(4 * self.z, 4 * self.z), colorspace=pymupdf.csGRAY, alpha=False)
+        self.w, self.h, anh, st = pix.width // 4, pix.height // 4, pix.samples, pix.stride
+        # mỗi ô lấy điểm đậm nhất trong 4 × 4 điểm ảnh: nét mảnh, chữ vẽ bằng nét không bị nhạt mất như khi thu nhỏ ảnh
+        dam = [[min(o) for o in zip(*(anh[y * st + j:y * st + 4 * self.w:4] for y in range(4 * i, 4 * i + 4) for j in range(4)))]
+               for i in range(self.h)]
+        chu = [bytearray(self.w) for _ in range(self.h)]
+        for a in page.get_image_info():                   # bảng tính, chi tiết dán dạng ảnh: nét trong ảnh coi như chữ
+            r = pymupdf.Rect(a["bbox"]) * page.rotation_matrix * self.z
+            for y in range(max(0, int(r.y0)), min(self.h, int(r.y1) + 1)):
+                for x in range(max(0, int(r.x0)), min(self.w, int(r.x1) + 1)):
+                    chu[y][x] = dam[y][x] < 200
+        for w in page.get_text("words"):
+            r = pymupdf.Rect(w[:4]) * page.rotation_matrix * self.z
+            for y in range(max(0, int(r.y0)), min(self.h, int(r.y1) + 1)):
+                for x in range(max(0, int(r.x0)), min(self.w, int(r.x1) + 1)):
+                    chu[y][x] = 1
+        self.chu = self._tong(lambda x, y: chu[y][x])
+        self.net = self._tong(lambda x, y: dam[y][x] < 200)
+        self.cam, self.mui_ten = [], []
+        for r in cam:
+            self.them(r)
+
+    def _tong(self, gia) -> list:
+        s = [[0] * (self.w + 1)]
+        for y in range(self.h):
+            a, dong, tren = 0, [0], s[-1]
+            for x in range(self.w):
+                a += gia(x, y)
+                dong.append(tren[x + 1] + a)
+            s.append(dong)
+        return s
+
+    def them(self, r: pymupdf.Rect) -> None:
+        self.cam.append((r.x0 * self.z - 1, r.y0 * self.z - 1, r.x1 * self.z + 1, r.y1 * self.z + 1))
+
+    def tim(self, rong: float, cao: float, moc: pymupdf.Point, tot: float = math.inf) -> tuple[float, pymupdf.Rect] | None:
+        """(giá, ô) rẻ hơn `tot`; giá = khoảng cách tới `moc` (theo bề rộng trang) + phần đè nét + đè mũi tên; None nếu không có chỗ."""
+        z, w, h, mx, my = self.z, math.ceil(rong * self.z), math.ceil(cao * self.z), moc.x * self.z, moc.y * self.z
+        q = lambda s, x, y: s[y + h][x + w] - s[y][x + w] - s[y + h][x] + s[y][x]  # noqa: E731
+        ra = None
+        for y in range(2, self.h - h - 1, 2):
+            dy = max(my - y - h, y - my, 0)
+            for x in range(2, self.w - w - 1, 2):
+                gia = math.hypot(max(mx - x - w, x - mx, 0), dy) / self.w
+                if gia >= tot or q(self.chu, x, y):
+                    continue
+                net = q(self.net, x, y) / (w * h)
+                gia += 3 * net
+                if net > 0.35 or gia >= tot or any(x < c[2] and x + w > c[0] and y < c[3] and y + h > c[1] for c in self.cam):
+                    continue
+                gia += 0.02 * sum(x <= a <= x + w and y <= b <= y + h for a, b in self.mui_ten)
+                if gia < tot:
+                    tot, ra = gia, (gia, pymupdf.Rect(x / z, y / z, x / z + rong, y / z + cao))
+        return ra
+
+
+def _kep(p: pymupdf.Point, r: pymupdf.Rect) -> pymupdf.Point:
+    """Điểm của hình chữ nhật gần p nhất."""
+    return pymupdf.Point(min(max(p.x, r.x0), r.x1), min(max(p.y, r.y0), r.y1))
+
+
+def _tom_tat(dc: dict, ds: list, ten: str, n: int, so_trang: int) -> tuple[pymupdf.Document, list]:
+    """Trang A4 ngang "TÓM TẮT LỖI TRÊN BẢN VẼ"; trả (tài liệu, [(trang tóm tắt, ô dòng, mã)])."""
+    cot = (("TT", 40), ("Trang gốc", 62), ("Ký hiệu", 78), ("Hệ thống", 122), ("Nội dung cần sửa", 480))
+    doc, o_dong, y, page = pymupdf.open(), [], 0.0, None
+    lhs = dc.get("loai_ho_so") or {}
+    dau = [_p("TÓM TẮT LỖI TRÊN BẢN VẼ", 15, "#000"),
+           _p(f"{ten} — {so_trang} trang có lỗi / {n} trang; {len(ds)} mục. Căn cứ và hướng dẫn chi tiết: xem file Word kèm theo.", 9, "#666", False)]
+    if lhs.get("ten"):
+        dau.append(_p(f"Loại hồ sơ: {lhs['ten']}. {lhs.get('dien', '')}", 9.5, "#000"))
+
+    def dong(o: list, nen=None) -> pymupdf.Rect:
+        nonlocal y
+        cao = max(_cao(h, w - 8) for h, (_, w) in zip(o, cot)) + 7
+        x = 30.0
+        for h, (_, w) in zip(o, cot):
+            r = pymupdf.Rect(x, y, x + w, y + cao)
+            page.draw_rect(r, color=(0, 0, 0), fill=nen, width=0.6)
+            page.insert_htmlbox(r + (4, 3, -4, 0), h, css=CSS, archive=ARCHIVE)
+            x += w
+        y += cao
+        return pymupdf.Rect(30, y - cao, x, y)
+
+    def trang_moi():
+        nonlocal page, y
+        page = doc.new_page(width=842, height=595)
+        y = 30.0
+        for h in (dau if doc.page_count == 1 else []):
+            cao = _cao(h, 782) + 4
+            page.insert_htmlbox(pymupdf.Rect(30, y, 812, y + cao), h, css=CSS, archive=ARCHIVE)
+            y += cao
+        dong([_p(t, 9.5, "#000") for t, _ in cot], (0.9, 0.9, 0.9))
+
+    trang_moi()
+    for ma, m in sorted(ds, key=lambda x: min(x[1]["trang"])):
+        o = [_p(t, 9.5, "#000", False) for t in (ma, ", ".join(map(str, m["trang"])), ", ".join(m["to"]), m["he_thong"], m["sua"])]
+        if m.get("mau"):
+            o[4] += _p(f"Mẫu: “{m['mau']}”", 9.5, "#000", False, "font-style:italic;")
+        if y + max(_cao(h, w - 8) for h, (_, w) in zip(o, cot)) + 7 > 565:
+            trang_moi()
+        o_dong.append((page.number, dong(o), ma))
+    if doc.page_count:
+        doc.subset_fonts()          # mỗi ô chữ nhúng lại cả Arial: không cắt thì file phình hàng chục MB
+    return doc, o_dong
+
+
+def ve_loi(pdf_vao: Path, dc: dict, pdf_ra: Path, anh: Path | None = None) -> dict:
+    """PDF giao khi thẩm định: trang tóm tắt, rồi CHỈ các trang có lỗi (mục KN, KC của `kien_nghi`): mây đỏ ở chỗ khoanh lấy từ `ghi_chu`
+    cùng số khung, ô "số. hướng dẫn sửa", mũi tên, nhãn trang gốc. `khung_ten` [x0,y0,x1,y1] px ở zoom: vùng khung tên (mặc định 14 % bên phải)."""
+    doc = pymupdf.open(pdf_vao)
+    n, k, loi = doc.page_count, 1 / float(dc.get("zoom", 1.0)), []
+    ds = [(ma, m) for ma, m in danh_so(dc.get("kien_nghi") or []) if m["loai"] in ("KN", "KC")]
+    cho: dict = {}                                        # (số khung, trang) → mục ghi_chu
+    for g in dc.get("ghi_chu", []):
+        so = g.get("khung")
+        for s in so if isinstance(so, list) else [so]:
+            cho.setdefault((str(s), g.get("trang")), []).append(g)
+    theo_trang: dict = {}                                 # trang → [(mã, mục, chỗ khoanh)]
+    for ma, m in ds:
+        try:
+            if not m.get("trang") or not all(1 <= int(t) <= n for t in m["trang"]):
+                raise Loi(f"trang {m.get('trang')} ngoài 1..{n}")
+            co = False
+            for t in m["trang"]:
+                o = [r for s in m.get("khung") or [] for g in cho.get((str(s), t), [])
+                     if (r := _cho_khoanh(doc[t - 1], g, 1 / float(g["zoom"]) if "zoom" in g else k)) is not None]
+                if o:
+                    theo_trang.setdefault(t, []).append((ma, m, o))
+                    co = True
+            if not co:
+                theo_trang.setdefault(m["trang"][0], []).append((ma, m, []))
+        except (Loi, KeyError, TypeError, ValueError) as e:
+            loi.append(f"kien_nghi {ma}: {e}")
+    if loi:
+        raise SystemExit("\n".join(loi))
+    if not ds:
+        raise SystemExit("kien_nghi không có mục KN, KC nào: không có trang lỗi để xuất")
+    ten = str(dc.get("ban_ve_goc") or Path(pdf_vao).name)
+    to = {t: m["to"][m["trang"].index(t)] if len(m["to"]) == len(m["trang"]) else m["to"][0]
+          for t, muc in theo_trang.items() for _, m, _ in muc[:1]}
+    o_chu, noi_dai = [], []                               # (trang, ô, html, chữ, nền, mã)
+    ve_trang: dict = {}                                   # trang → (mây, mũi tên)
+    for t in sorted(theo_trang):
+        page = doc[t - 1]
+        w, h = page.rect.width, page.rect.height
+        kt = _hop(dc["khung_ten"], k) if dc.get("khung_ten") else pymupdf.Rect(w * 0.86, 0, w, h)
+        le = w * 0.009                                    # viền mây phồng ra ngoài khung vài point
+        ct = ChoTrong(page, [kt] + [r + (-le, -le, le, le) for _, _, o in theo_trang[t] for r in o])
+        may, mt, du, them = [], [], [], 0.0
+        nhan = f"Trang gốc {t}/{n} – {to[t]} – {ten}"
+        co = w * 0.0085
+        rong = min(len(nhan) * co * 0.62 + 14, w * 0.5)
+        cao = _cao(_p(nhan, co), rong - 14) + 10
+        x = ct.tim(rong, cao, pymupdf.Point(0, h))
+        o = x[1] if x else pymupdf.Rect(4, h - cao - 4, 4 + rong, h - 4)
+        ct.them(o)
+        o_chu.append((t, o, _p(nhan, co, "#000"), nhan, (1, 0.98, 0.8), None))
+        for ma, m, khoanh in theo_trang[t]:
+            chu = f"{ma}. {m['sua']}" + ("" if khoanh else " (chưa xác định vị trí — xem toàn trang)")
+            tam = [pymupdf.Point((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2) for r in khoanh]
+            moc = tam[0] if tam else pymupdf.Point(w * 0.43, h * 0.5)
+            tot = None
+            for ty, phat in CO_CHU:
+                for tr in RONG_O:
+                    cao = _cao(_p(chu, w * ty), w * tr - 14) + 10
+                    x = ct.tim(w * tr, cao, moc, tot[0] - phat if tot else math.inf)
+                    if x:
+                        tot = (x[0] + phat, x[1], w * ty)
+            if tot:
+                r, co = tot[1], tot[2]
+                ct.them(r)
+            else:                                         # trang kín: xếp vào dải trắng nới dưới bản vẽ, 3 ô một hàng
+                co, i = w * CO_CHU[0][0], len(du)
+                cao = _cao(_p(chu, co), w * 0.31 - 14) + 10
+                if i % 3 == 0:
+                    y0, them = h + them + 6, them + 6
+                r = pymupdf.Rect(w * (0.01 + 0.33 * (i % 3)), y0, w * (0.32 + 0.33 * (i % 3)), y0 + cao)
+                them = max(them, r.y1 - h)
+                du.append(r)
+            o_chu.append((t, r, _p(chu, co), chu, (1, 1, 1), ma))
+            may += [(ma, x, m) for x in khoanh]
+            for x in khoanh:
+                a = _kep(pymupdf.Point((x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2), r)
+                b = _kep(a, x)
+                mt.append((ma, a, b))
+                ct.mui_ten += [((a.x + (b.x - a.x) * i / 20) * ct.z, (a.y + (b.y - a.y) * i / 20) * ct.z) for i in range(21)]
+        if du:
+            them += 8
+            noi_dai.append(t)
+        ve_trang[t] = (may, mt, them)
+    # hình chữ của mọi ô nằm chung một tài liệu tạm: font chỉ nhúng và cắt gọn một lần
+    chu_tam = pymupdf.open()
+    for _, r, noi, _, nen, ma in o_chu:
+        p = chu_tam.new_page(width=r.width, height=r.height)
+        p.draw_rect(p.rect + (0.75, 0.75, -0.75, -0.75), color=(0.85, 0.1, 0.1) if ma else (0.5, 0.45, 0.2), fill=nen, width=1.5 if ma else 0.6)
+        p.insert_htmlbox(p.rect + (7, 5, -7, 0), noi, css=CSS, archive=ARCHIVE)
+    chu_tam.subset_fonts()
+    for t, (may, mt, them) in ve_trang.items():
+        page = doc[t - 1]
+        if them or page.rotation:
+            page = _keo_dai(page, them)                   # bỏ /Rotate: từ đây tọa độ trang = tọa độ nhìn thấy
+        but = But(page)
+        for ma, r, m in may:
+            a = but.khung(r, MAU["do"], may=True, day=1.6)
+            a.set_info(title=f"PCCC [{ma}]", subject="khung", content=f"{m['noi_dung']} Căn cứ: {m.get('can_cu') or '-'}.")
+            a.update()
+        for ma, a0, b0 in mt:
+            if abs(b0 - a0) > 1:
+                a = but.net([a0, b0], MAU["do"], day=1.4, mui_ten=True)
+                a.set_info(title=f"PCCC [{ma}]", subject="leader")
+                a.update()
+        for i, (tr, r, _, chu, nen, ma) in enumerate(o_chu):
+            if tr != t:
+                continue
+            a = page.add_freetext_annot(r, chu, fontsize=10, text_color=MAU["do"] if ma else (0, 0, 0), fill_color=nen, border_width=1)
+            a.set_info(title=f"PCCC [{ma}]" if ma else "PCCC", subject="chu")
+            a.update()
+            # FreeText của PDF chỉ có font Latin: gắn hình chữ Arial (đủ dấu tiếng Việt) làm hình hiển thị, annotation vẫn sửa, xoá được
+            tam = doc.new_page(width=r.width, height=r.height)
+            tam.show_pdf_page(tam.rect, chu_tam, i)
+            doc.xref_set_key(a.xref, "AP", f"<</N {tam.get_xobjects()[0][0]} 0 R>>")
+            doc.delete_page(tam.number)
+            page = doc[t - 1]
+    trang = sorted(theo_trang)
+    doc.select([t - 1 for t in trang])
+    tt, o_dong = _tom_tat(dc, ds, ten, n, len(trang))
+    doc.insert_pdf(tt, start_at=0)
+    dau_tien = {ma: next(t for t in trang if any(x[0] == ma for x in theo_trang[t])) for ma, _ in ds}
+    for so, r, ma in o_dong:                              # bấm dòng tóm tắt sang trang có lỗi
+        doc[so].insert_link({"kind": pymupdf.LINK_GOTO, "from": r, "page": tt.page_count + trang.index(dau_tien[ma]), "to": pymupdf.Point(0, 0)})
+    _sua_unicode(doc, range(1, tt.page_count + 1))
+    _ghi(doc, pdf_ra)
+    if anh:
+        _anh(pdf_ra, range(1, doc.page_count + 1), 1.0, anh, "loi")
+    return {"ok": True, "pdf": str(pdf_ra), "muc": len(ds), "trang_tom_tat": tt.page_count, "trang_loi": trang, "noi_dai": noi_dai}
 
 
 def luoi(pdf: Path, trang: int, zoom: float, buoc: int, ra: Path, vung: list | None = None, phong: float = 1.0) -> dict:
@@ -535,7 +633,7 @@ def main(argv=None):
     a.add_argument("spec")
     a.add_argument("-o", "--ra")
     a.add_argument("--anh")
-    a.add_argument("--the", action="store_true", help="mẫu Ghi chú đối chiếu PCCC: panel thẻ KN/ĐC dưới bản vẽ (thẩm định)")
+    a.add_argument("--loi", action="store_true", help="kết quả thẩm định: trang tóm tắt + chỉ các trang có lỗi, theo khoá kien_nghi")
     b = sub.add_parser("luoi")
     b.add_argument("pdf")
     b.add_argument("--trang", type=int, required=True)
@@ -559,9 +657,9 @@ def main(argv=None):
     pdf = Path(x.pdf)
     if x.lenh == "ve":
         spec = Path(x.spec)
-        muc, zoom, them = doc_spec(spec)
-        ra = Path(x.ra) if x.ra else spec.parent / f"{pdf.stem}_ghi_chu.pdf"
-        kq = ve(pdf, muc, ra, zoom, Path(x.anh) if x.anh else None, x.the, **them)
+        ra = Path(x.ra) if x.ra else spec.parent / f"{pdf.stem}_{'CHI_LOI' if x.loi else 'ghi_chu'}.pdf"
+        anh = Path(x.anh) if x.anh else None
+        kq = ve_loi(pdf, json.loads(spec.read_text(encoding="utf-8")), ra, anh) if x.loi else ve(pdf, doc_spec(spec)[0], ra, doc_spec(spec)[1], anh)
     elif x.lenh == "luoi":
         kq = luoi(pdf, x.trang, x.zoom, x.buoc, Path(x.ra) if x.ra else pdf.parent / f"luoi_trang_{x.trang}.png")
     elif x.lenh == "cat":

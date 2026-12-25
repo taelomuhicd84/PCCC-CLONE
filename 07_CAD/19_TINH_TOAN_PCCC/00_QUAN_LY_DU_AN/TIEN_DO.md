@@ -5,17 +5,52 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
 **Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
-- XONG 25/12: khảo sát, chốt thiết kế. Chưa có mã C#, chưa có worktree.
+- XONG 25/12 04:50: khảo sát, chốt thiết kế; worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`, cắt từ `a3bfdb4`).
 - Hồ sơ CAD tham khảo tăng áp của người dùng đang được bóc, kết quả ghi ở `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (không commit); bản sao DWG và bản vẽ thử ở `C:\TKPCCC_THU\ta_mau\`.
 - Người dùng cho phép (25/12) mở AutoCAD thật và tự bấm OK / Yes khi hiện hộp thoại; chỉ mở bản sao, không đụng bản vẽ người dùng đang mở.
-- **VIỆC KẾ:** mục 6 của kế hoạch, từ bước 1: tạo worktree `C:\TKPCCC_THU\Temp\wt_3pt` (nhánh `tinh-3-phep`), chạy agent nền chung + agent tra nguồn; ba agent viết mã chạy sau 07:00 (cửa sổ 5 giờ reset).
+- **XONG 09:20 (đợt A), đã commit trên nhánh, chưa vào `main`:** lõi 14 (`tinh-14`), 17 (`tinh-17`), 18 (`tinh-18`), mỗi lõi đã so với một bộ đối chứng viết độc lập (14: 650 ca đạt; 17: 476; 18: 1314). Mã loa + block loa (`tinh-loa`), nền mô phỏng (`tinh-3-phep`) đã trộn vào cả ba nhánh.
+  Hàm của từng lõi (hợp đồng cho phần quét, giao diện): `C:\TKPCCC_THU\Temp\hop_dong_14.md`, `_17.md`, `_18.md`. Bản vẽ thử 17, 18 và đáp án: `C:\TKPCCC_THU\ba_pt\`, `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`. Bóc hồ sơ mẫu: `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` (DWG trong `ta_mau` không commit: còn dữ liệu cá nhân ẩn).
+- **XONG 09:45 (đợt B), đã commit trên nhánh, chưa vào `main`:** quét bản vẽ, vẽ kết quả, lệnh, trang nhập của 14 (`cd51a75`), 17 (`bd33889`), 18 (`803266a`). Ca riêng từng phần đạt; CHƯA chạy cả bộ, CHƯA mở trong AutoCAD thật, chưa `cad-review`.
+  Báo cáo đủ của từng agent (dòng cần ghép, nợ, ảnh): `C:\TKPCCC_THU\Temp\dot_b_14.md`, `_17.md`, `_18.md`. Ảnh: `12_KET_QUA/BA_PHEP_TINH/{14,17,18}/`. Nợ gộp lại: `KE_HOACH_3_PHEP_TINH.md` mục 9.
+- **NHÁNH GỘP: `tinh-tong` = `9f48a8a` ở `C:\TKPCCC_THU\Temp\wt_tong`, đã đẩy GitHub 10:15, CHƯA vào `main`** (14 + 17 + 18 + loa + nền đã soát + sửa nhận vùng + khai sáu lệnh). Mọi sửa đổi làm ở đây, không sửa các nhánh cũ nữa.
+  Thử trên đúng mã này: `thu_tinh_toan` cả bộ 7230 ca đạt; `thu_cad_tinh -Chi mp,mp2,mpl,ta,dr,at` 67 đạt, 0 lỗi; `thu_trang` ta 56, dr 57, at 69 đạt; `bien_dich_thu` đạt sau khi khai lệnh. CHƯA: cả bộ, AutoCAD thật, `cad-review`.
+  Đã sửa thêm sau đợt B: phép tính 14 có loại "Cửa phòng phụ" (WC, kho, kỹ thuật luôn coi là đóng; D.11); `SoiMa` soi cả mã `TA_`, `AT_`, `DR_`. Chạy thử xong thì `git checkout` file `PCCC_Blocks.dwg` của worktree: lệnh vẽ tự thêm ba block loa vào thư viện, không commit bản đó.
+- **Nhận vùng (xong 10:11, `05_NEN_TANG_TINH/cad/LocNetMp.cs`):** kiến trúc nằm trong một block thì bỏ nét rời của tuyến thoát nạn, dây, ống (giữ tường có nét song song, cửa, tên phòng), dựng mặt sàn từ tường + cửa để tách vùng gộp, tách buồng thang, thêm phần sàn sót. Thiết bị ngoài phòng ở `mb_den` 15 còn 0 / 39, bốn bản kia 0.
+  Ảnh trước / sau: `12_KET_QUA/BA_PHEP_TINH/vung/`. Chỗ còn sai: `KE_HOACH_3_PHEP_TINH.md` mục 9, dòng 1.
+- Kết quả soát nền, hợp đồng hàm mới: `C:\TKPCCC_THU\Temp\dot_b_nen.md`. Nợ của nền: cột vẽ polyline kín không tô hatch, đứng rời, nay không chắn tia (có lưu ý kèm toạ độ); hộp kỹ thuật lòng 1,0 × 0,8 m tường 100 bộ nhận vùng chung không thấy (`KhoiCung.cs`, phiên khác giữ).
+- Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
+- **DỪNG 10:15 vì cửa sổ 5 giờ chạm 93 %, reset 13:40; phiên đang mở tự chạy lại lúc 13:44.** Không còn agent, workflow nào chạy.
+- **VIỆC KẾ (ở `wt_tong`), theo thứ tự:**
+  (1) Đưa nguyên văn đã đối chiếu ở `12_KET_QUA/BA_PHEP_TINH/NGUON_dieu_khoan.md` vào lõi 17, mỗi ý một ca đỏ trước: đường rộng tới 2 m thì trung bình tim đường ≥ 1 lux và dải giữa ≥ 0,5 lux; rộng hơn 2 m thì chia dải 2 m hoặc tính như khoảng trống, in rõ cách đã dùng; khoảng trống lấy giá trị NHỎ NHẤT sau khi bỏ viền 0,5 m, tỉ số lớn nhất / nhỏ nhất ≤ 40; Bảng 1 xét góc 60 – 90° cho đường, phòng, điểm PCCC ở mặt bằng, mọi góc cho đường khác.
+  (2) `cad-review` (Opus max) mỗi phép tính một lượt 15 – 20 phút, thêm một lượt cho nền + nhận vùng, một người tính lại độc lập bằng bản vẽ thử; sửa theo phát hiện.
+  (3) Chạy lại 14, 17, 18 trên sáu bản vẽ thử, xem ảnh, gửi ảnh mới.
+  (4) Ghi `LUAT.md`, `../README.md`; skill `tkpccc-tinh-toan-pccc` thì đề xuất với người dùng vì phiên bị chặn sửa.
+  (5) Test tổng một lần, merge `tinh-tong` vào `main` (file `tcvn-13456-2022.md` chưa commit ở cây chính trùng bản trong nhánh: so hai bản rồi mới merge), dựng gói bằng script ADMIN, `thu_gui` khi không có AutoCAD nào mở, báo người dùng thử kèm mục 8 kế hoạch.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
-**ĐANG LÀM (từ 24/12 21:03, phiên nhánh `hk-tu-dong`, worktree `C:\TKPCCC_THU\Temp\wt_hk2`, nhánh `hut-khoi-2`): hút khói TỰ ĐỘNG từ vùng + block động thay được.** Người dùng muốn chỉ quét mặt bằng là ra trọn bộ đề xuất:
-tự lấy vùng, chọn vùng phải hút (QCVN 06 D.2, D.3), rải miệng, tính Q, chọn chỗ quạt, tuyến, cỡ ống, cột áp; ống, co, tê, chạc ba là block động mẫu, có nút thay block; AI chỉ gọi lệnh.
-Đề bài đủ nằm ngoài repo, máy ADMIN: `DE_BAI_HUT_KHOI_TU_DONG.md` trong thư mục ghi chú chung của phiên.
-- XONG 24/12 21:30 (nhánh `hut-khoi-2` = `026c55f`): 9 block động ống gió `07_CAD/15_THU_VIEN_BLOCK/02_ONG_GIO/ONG_GIO.dwg`, kịch bản sinh lại, skill `tkpccc-block-dong`; .NET trong accoreconsole đọc và đặt đủ tham số.
-- VIỆC KẾ: `KE_HOACH_HUT_KHOI_TU_DONG.md` (chữ ký hàm, thuật toán phụ kiện, ca thử, chia nhóm N1 lõi, N2 block và vẽ, N3 lệnh + trang + spec). Làm lần lượt: chốt chỗ [KS] ⇒ commit gốc kiểu dữ liệu ⇒ ba nhóm viết mã ⇒ demo hai tầng ⇒ soát ⇒ ghép `main`. Chưa có mã C# nào.
+**TỰ ĐỘNG TỪ VÙNG + BLOCK THAY ĐƯỢC: đã vào `main` (`8aae18d`) và gói plugin máy ADMIN 25/12 09:22. CHỜ NGƯỜI DÙNG thử.** Thiết kế: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Cách tạo lại block: skill `tkpccc-block-dong`.
+- Người dùng gọi: `PCCC_TT_HK_TUDONG` (bấm hai góc quanh các mặt bằng, một lần quét nhiều tầng) hoặc nút "Tự động từ vùng"; thẻ "Vùng tự động" bật tắt từng vùng, đổi ô công trình. Kéo sửa ống, miệng, quạt rồi chạy lại: máy giữ chỗ đã sửa, chỉ tính lại.
+  `PCCC_TT_HK_THAYBLOCK` hoặc nút "Thay block": lấy block trên bản vẽ thay, hoặc trả về mẫu. AI gọi: thao tác `hut_khoi` (`TU_VUNG.md`).
+- **Chỗ đặt quạt, đã sửa sau khi gửi demo lần đầu:** bản `f87af98` (gói 24/12 23:46) chọn điểm giữa khúc ranh giáp mặt ngoài nên quạt đè lên cửa thoát nạn cuối hành lang và cửa sổ. Nay lấy mẫu 5 cm dọc ranh, chỉ nhận mảng tường đặc:
+  không có ký hiệu cửa, nét kính, cột, vách mỏng, bậc thang ngoài nhà; mảng từ 1 m trước, rồi từ 0,5 m; ống rộng hơn mảng tường thì máy vẽ quạt quay đứng, cạnh thấp dọc tường, có côn chuyển; không có mảng nào thì đặt tạm và nhắc dời quạt.
+  Kéo quạt đi chỗ khác rồi chạy lại: máy giữ chỗ, đo lại mảng tường ở đó (lệch khỏi mặt tường tới 0,5 m vẫn đo được), không thấy mảng tường thì nhắc tự soát. Bản vẽ chạy bằng gói cũ còn quạt đè cửa thì máy GIỮ quạt đó: phải xoá quạt rồi chạy lại.
+  Trên mặt bằng thật, tầng 1 ra đúng mảng tường mà bản đã duyệt đặt quạt. Nợ: chiếu nghỉ thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét khi bản vẽ không tô hatch tường; mẩu tường tô hatch đứng lẻ dài tới 1,2 m bị coi là cột.
+- Kiểm: lõi phép tính 13: 1.026 ca; `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER), trong đó nhóm `hk` 117 ca (mọi ca chạy kèm luồng ép dọn bộ nhớ); `thu_mcp` 17 DAT; `thu_gui` (AutoCAD thật có giao diện) và trang giao diện đạt hết; web 68 đạt; Python 50 đạt, 5 hỏng cũ (hai bộ này chạy ở `10aab82`, từ đó chỉ đổi C# của phép tính 10, 13); liên kết 4 lỗi cũ. Đã xem ảnh in, thuyết minh, mở Excel bằng Excel thật (0 ô lỗi).
+- Chạy thật trên một mặt bằng hai tầng có hồ sơ đã duyệt: một lượt ra hai hệ hành lang, bảng, HTML, Excel. AutoCAD 2021 thật, bấm nút trên trang và gõ toạ độ: tự động hai tầng, kéo bề rộng ống rồi Quét lại tuyến, thay block miệng rồi trả về mẫu, dời quạt, Đề xuất tuyến, Thuyết minh, Excel đều đạt.
+  Chưa thử: quét hai góc bằng chuột thật, Esc giữa lượt bằng phím thật (phím gửi ngầm AutoCAD không thấy), hết 75 giây.
+- Số quy ước thêm của phần tự động, chưa có nguyên văn: cao tầng 3,6 m, ống xả lên mái = chiều cao phía trên + 2 m và 2 co, cánh cửa 0,9 m khi không đọc được. Các số còn lại như bản bấm tay ở dưới.
+- **Chờ người dùng quyết:** (1) sảnh thông tầng phải hút (D.2 e) nhưng máy chưa dựng được hệ hút đồng thời nhiều tầng, đang để tắt kèm cảnh báo; (2) hành lang dài trên 60 m đang tính MỘT đoạn kèm cảnh báo;
+  (3) nhiều phòng chung một quạt đang cộng lưu lượng, có thể đổi sang lớn nhất + khí rò; (4) "hơn 1 người trên 1 m² sàn": karaoke, hội trường từ 50 m² (bảng G.9 cho đúng bằng 1) đang tính là phải hút;
+  (5) bình bột treo tự kích hoạt có được miễn theo D.3 b không: chưa có nguyên văn; (6) γ và vùng khói của gara: chưa có nguyên văn.
+- Nợ, nhận vùng và xếp loại: "TẦNG HẦM 1-2" chưa đọc thành hai tầng; ngược lại "TẦNG 2, 3 PHÒNG HÁT" và "TẦNG 2 – 03" bị đọc thành hai tầng (có câu báo); mặt bằng không tên cạnh tầng có số thì chỉ cảnh báo; hai mảnh hành lang chung cạnh đúng tại cửa không có má tường vẫn bị gộp; lệnh bấm tay `PCCC_TT_HUTKHOI` vẫn ra hai vùng ở ngã ba qua ô mở;
+  cột chọn làm lỗ bị coi là vòng khép kín; ca theo số người, hút gián tiếp qua hành lang, nhắc bù khí chưa có.
+- Nợ, vẽ và sửa tay: hệ vẽ trước bản này, hoặc bản copy có xoay, thì copy rồi quét bị coi là sửa tay; số gõ theo vùng không theo sang bản copy; đổi `Kieu` quạt trên block mà không dời thì lượt sau mất; SCALE ống là block TĨNH của người dùng không đổi cỡ;
+  block của người dùng có thuộc tính (ATTDEF) không hiện chữ; nhánh đúng 45° có thể đổi loại theo làm tròn; vài chỗ quạt H cao hơn 35 tới 60 Pa vì tuyến tránh hai chỗ rẽ sát nhau; HTML, Excel của hệ xong trước lúc Esc vẫn nằm trên đĩa;
+  nhãn cỡ ống có chỗ đè chữ MFD, số nút lệch tim ống khoảng 1 m; miệng rộng hơn ống nhánh cần hộp nối, máy chưa vẽ; van có thể đè mép miệng ở tuyến tự vẽ; bấm lại 1 Quét mặt bằng khi tuyến còn trên bản vẽ thì ảnh trong hồ sơ mất chữ "ống đứng" tới lần vẽ sau;
+  bấm Esc ở câu hỏi điểm quạt của nút 3 khi vừa sang bản vẽ khác thì số gõ của bản vẽ kia đã bỏ (có báo);
+  hai vùng trùng tên thì câu "máy đo cánh cửa" của vùng này mất theo ô đã gõ của vùng kia.
+- Kiểu viết từng làm AutoCAD sập (đối tượng AutoCAD tạo tạm mà không trả ngay) còn ở mã nhận vùng, dầm, bóc khối lượng, thư viện block, tiện ích, thủy lực: phiên "Vá các chỗ còn có thể làm AutoCAD sập ngẫu nhiên" (mở 25/12) đang làm, phiên khác đừng sửa chồng.
+- Đường dẫn bản vẽ thử, ảnh, kịch bản: máy ADMIN `C:\TKPCCC_THU\hk2` (không commit; repo công khai nên không ghi tên công trình).
 
 **Bản bấm tay: đã vào `main` (`53af2d6`) và gói plugin ở máy ADMIN tối 24/12. CHỜ NGƯỜI DÙNG thử trên AutoCAD thật.** Lệnh `PCCC_TT_HUTKHOI`, `PCCC_TT_HK_DEXUAT`, `PCCC_TT_HK_TUYEN`, `PCCC_TT_HK_VE`. Công thức, số đối chứng, thiết kế: `KE_HOACH_HUT_KHOI.md`.
 - Kiểm trên bản đã trộn phần nhận vùng mới của báo cháy: `chay_thu` 747 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER), trong đó lõi 4.737 ca; nhóm `hk` 39 DAT; `thu_mcp` 15 DAT; `npm test` 68; `pytest` 50 đạt, 5 hỏng cũ; gói plugin `GOI DAT` (166 ca).

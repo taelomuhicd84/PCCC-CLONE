@@ -19,13 +19,26 @@ namespace TKPCCC
         const int TT_HK_LUOT = 200;                   // trần số lần hỏi điểm: kịch bản sai không quay vòng mãi
 
         [CommandMethod("PCCC_TT_HUTKHOI")]
-        public void TT_LenhHutKhoi() { Chay(TT_HutKhoi); }
+        public void TT_LenhHutKhoi() { Chay(TT_HkBoc(TT_HutKhoi)); }
         [CommandMethod("PCCC_TT_HK_DEXUAT")]
-        public void TT_LenhHkDeXuat() { Chay(TT_HkDeXuat); }
+        public void TT_LenhHkDeXuat() { Chay(TT_HkBoc(TT_HkDeXuat)); }
         [CommandMethod("PCCC_TT_HK_TUYEN")]
-        public void TT_LenhHkTuyen() { Chay(TT_HkTuyen); }
+        public void TT_LenhHkTuyen() { Chay(TT_HkBoc(TT_HkTuyen)); }
         [CommandMethod("PCCC_TT_HK_VE")]
-        public void TT_LenhHkVe() { Chay(TT_HkVe); }
+        public void TT_LenhHkVe() { Chay(TT_HkBoc(TT_HkVe)); }
+
+        public static string TT_HkTin = "";                             // tin của lệnh vừa chạy, trang in ở đầu: người bấm nút trên trang không nhìn dòng lệnh
+
+        /// Bọc mọi lệnh hút khói: lỗi vẫn in ở dòng lệnh, thêm lên đầu trang.
+        static Action TT_HkBoc(Action viec)
+        {
+            return delegate
+            {
+                TT_HkTin = "";
+                try { viec(); }
+                catch (System.Exception ex) { TT_HkTin = ("Lệnh vừa rồi chưa chạy xong: " + ex.Message.TrimEnd('.') + ". " + TT_HkTin).TrimEnd(); throw; } // câu đã bỏ số của bản vẽ kia vẫn phải còn
+            };
+        }
 
         /// Số liệu hút khói đang giữ dùng được cho doc (y nghĩa TT_AcQuyCungBanVe).
         public static bool TT_HkCungBanVe(Document doc)
@@ -44,7 +57,9 @@ namespace TKPCCC
             if (!cung)
             {
                 PhienHutKhoi.DatVung(doc.Name, new List<VungHk>(), null);
-                foreach (string s in PhienHutKhoi.LuuY) doc.Editor.WriteMessage("\n[TKPCCC] " + s);
+                TT_HkTin = string.Join(" ", PhienHutKhoi.LuuY.ToArray()); // bỏ số của bản vẽ khác: chỉ báo ở trang và dòng lệnh, hồ sơ của bản vẽ này không nêu tên bản vẽ kia
+                if (TT_HkTin != "") doc.Editor.WriteMessage("\n[TKPCCC] " + TT_HkTin);
+                PhienHutKhoi.LuuY.Clear();
             }
             PhienHutKhoi.Goc = null; PhienHutKhoi.Tho = null;
             PhienHutKhoi.BanVe = doc.Name;
@@ -101,9 +116,7 @@ namespace TKPCCC
                 Point3d q = TT_HoiDiem(ed, "Điểm đặt quạt / trục hút <Enter = quạt đã có>: ", true, out enter);
                 PhienHutKhoi.LuuY.Clear();
                 TT_HkNhanBanVe(doc);
-                List<string> boSo = new List<string>(PhienHutKhoi.LuuY); // TT_HkGhiVung xoá lưu ý
                 TT_HkGhiVung(ed, db, ds, enter ? (Point3d?)null : q, m);
-                PhienHutKhoi.LuuY.InsertRange(0, boSo);
             }
             TT_HkXong(doc, null, false);
         }
@@ -156,6 +169,7 @@ namespace TKPCCC
                     ed.WriteMessage("\n[TKPCCC] Vùng " + (i + 1) + ": " + ten[i] + ", " + SoVn.Viet(v.A, 2) + " m²");
                 }
                 PhienHutKhoi.DatVung(PhienHutKhoi.BanVe, moi, g);
+                ttHkGiu.Remove(TT_HkKhoaBang(PhienHutKhoi.TenHe())); ttHkCauTuyen.Remove(TT_HkKhoaBang(PhienHutKhoi.TenHe())); // vùng mới: câu của lượt tự động, của lần đi ống hết đúng
                 foreach (string s in ten) if (TT_HK_TCVN3.IsMatch(s)) PhienHutKhoi.LuuY.Add("Tên vùng \"" + s + "\" gõ bằng font cũ (TCVN3), máy không đọc được: xem lại ô Tên vùng, Loại vùng và Giới hạn chịu lửa.");
                 foreach (VungHk v in moi)
                 {
@@ -186,7 +200,7 @@ namespace TKPCCC
             double m = HeSoMet(db);
             string ten = PhienHutKhoi.TenHe();
             bool daCo;
-            ThoHk cu = PhienHutKhoi.Tho;
+            Action ve = PhienHutKhoi.Chup();                            // giữ tuyến cũ, Esc, lỗi: phiên về như trước lệnh, đủ lưu ý
             PhienHutKhoi.LuuY.Clear();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -202,10 +216,16 @@ namespace TKPCCC
             KqHk kq = null;
             if (loi.Count == 0)
             {
-                if (daCo && TT_HoiTu(ed, "Xoá tuyến cũ, vẽ tuyến mới?", new string[] { "Co", "Khong" }, "Khong") != "Co")
-                { ed.WriteMessage("\n[TKPCCC] Giữ tuyến cũ."); TT_HkXong(doc, null, false); return; }
-                try { kq = TT_HkThayTuyen(ed, db, loi, null, m); }
-                catch (System.Exception) { PhienHutKhoi.Tho = cu; throw; }
+                try
+                {
+                    if (daCo && TT_HoiTu(ed, "Xoá tuyến cũ, vẽ tuyến mới?", new string[] { "Co", "Khong" }, "Khong") != "Co")
+                    {
+                        using (Transaction tr = db.TransactionManager.StartTransaction()) { kq = TT_HkVeLai(ed, db, tr, null, 0, false); tr.Commit(); } // như Quét lại tuyến, Enter: người dùng có thể vừa kéo tuyến, quạt
+                        ed.WriteMessage("\n[TKPCCC] Giữ tuyến cũ."); TT_HkXong(doc, kq, false); return;
+                    }
+                    kq = TT_HkThayTuyen(ed, db, loi, null, m);
+                }
+                catch (System.Exception) { ve(); throw; }
             }
             foreach (string s in loi) PhienHutKhoi.LuuY.Add("Chưa đề xuất được tuyến: " + s);
             TT_HkXong(doc, kq, false);
@@ -218,6 +238,7 @@ namespace TKPCCC
         {
             ThoHk moi = PhienHutKhoi.DeXuat(loi);
             if (moi == null || loi.Count > 0) return null;
+            List<string> cau = new List<string>(PhienHutKhoi.LuuY);     // câu của lần đi ống này
             string ten = PhienHutKhoi.TenHe();
             KqHk kq;
             using (Transaction tr = db.TransactionManager.StartTransaction())
@@ -240,6 +261,7 @@ namespace TKPCCC
                 }
                 tr.Commit();
             }
+            ttHkCauTuyen[TT_HkKhoaBang(ten)] = new KeyValuePair<string, List<string>>(TT_HkDauTuyen(PhienHutKhoi.Tho), cau);
             return kq;
         }
 
@@ -253,9 +275,12 @@ namespace TKPCCC
             KiemDonVi(doc);
             double m = HeSoMet(db);
             PromptSelectionOptions so = new PromptSelectionOptions();
-            so.MessageForAdding = "\nChọn tim ống và miệng hút <Enter = tuyến đã có của " + PhienHutKhoi.TenHe() + ">: ";
+            so.MessageForAdding = "\nChọn tim ống và miệng hút, thêm nhánh thì chọn cả tuyến cũ <Enter = tuyến đã có của " + PhienHutKhoi.TenHe() + ">: ";
             PromptSelectionResult sr = ed.GetSelection(so);
             if (sr.Status == PromptStatus.Cancel) return;
+            // Enter tìm tuyến theo tên hệ đang mở: bản vẽ khác có hệ trùng tên thì đi tiếp là xoá số của bản vẽ kia
+            if (sr.Status != PromptStatus.OK) TT_HkCanCungBanVe(doc, "hệ máy vẽ tự động ở bản vẽ này thì bấm Tự động từ vùng để mở lại; hệ quét tay thì bấm Quét mặt bằng, quét đúng phòng của HK-01, hệ tên khác thì sau đó mới gõ Tên hệ rồi quét phòng của hệ đó; tuyến mới tự vẽ thì chọn tim ống và miệng hút");
+            List<string> cu = new List<string>(PhienHutKhoi.LuuY);
             PhienHutKhoi.LuuY.Clear();
             string ten = PhienHutKhoi.TenHe();
             Dictionary<ObjectId, string> chon = new Dictionary<ObjectId, string>();
@@ -281,7 +306,9 @@ namespace TKPCCC
             if (kieuCu > 0) PhienHutKhoi.LuuY.Add("Bỏ " + kieuCu + " polyline kiểu cũ, polyline 3D hoặc spline: vẽ lại bằng Polyline thường.");
             if (net == 0)
             {
-                PhienHutKhoi.LuuY.Add(sr.Status == PromptStatus.OK ? "Chỗ vừa chọn không có tim ống nào: tuyến cũ giữ nguyên." : "Bản vẽ chưa có tuyến của " + ten + ": chọn tim ống và miệng hút, hoặc bấm Đề xuất tuyến.");
+                PhienHutKhoi.LuuY.Add(sr.Status == PromptStatus.OK ? "Chỗ vừa chọn không có tim ống nào: tuyến cũ giữ nguyên." : "Bản vẽ chưa có tuyến của " + ten + ": chọn tim ống và miệng hút, hoặc bấm Đề xuất tuyến. Hệ máy vẽ tự động từ lần mở trước thì bấm Tự động từ vùng.");
+                if (sr.Status == PromptStatus.OK) foreach (string s in cu) TT_HkNhac(s);
+                else using (Transaction tr = db.TransactionManager.StartTransaction()) { PhienHutKhoi.Tho = TT_HkDoc(db, tr); tr.Commit(); } // vừa Undo hết tuyến: phiên cũng về theo bản vẽ
                 TT_HkXong(doc, null, false);
                 return;
             }
@@ -299,8 +326,10 @@ namespace TKPCCC
             {
                 if (chon.Count > 0)
                 {
+                    int roi = 0;
                     foreach (ObjectId id in TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "tuyen" || TT_HkXd(xd, "hk") == "mieng"; }))
-                        if (!chon.ContainsKey(id)) TT_HkGoDau(db, tr, id);
+                        if (!chon.ContainsKey(id)) { TT_HkGoDau(db, tr, id); roi++; }
+                    if (roi > 0) PhienHutKhoi.LuuY.Add("Đã bỏ " + roi + " nét, miệng cũ khỏi " + ten + " vì không nằm trong phần vừa chọn: thêm nhánh thì chọn cả tuyến cũ lẫn nhánh mới. Chọn nhầm thì Undo rồi bấm Quét lại tuyến, Enter.");
                     foreach (KeyValuePair<ObjectId, string> p in chon)
                     {
                         Entity e = (Entity)tr.GetObject(p.Key, OpenMode.ForWrite, false, true); // true: cả khi layer bị khoá
@@ -312,7 +341,7 @@ namespace TKPCCC
                     }
                 }
                 if (!coQuat) TT_HkVeQuat(db, tr, q, m);
-                foreach (KeyValuePair<string, int> p in chuyen) PhienHutKhoi.LuuY.Add("Đã chuyển " + p.Value + " đối tượng từ hệ " + p.Key + " sang " + ten + ": chọn nhầm thì Undo.");
+                foreach (KeyValuePair<string, int> p in chuyen) PhienHutKhoi.LuuY.Add("Đã chuyển " + p.Value + PhienHutKhoi.CauChuyen(p.Key) + ten + ": chọn nhầm thì Undo rồi bấm Quét lại tuyến, Enter.");
                 if (khoi.Count > 1) PhienHutKhoi.LuuY.Add("Nhận miệng hút từ " + khoi.Count + " loại block (" + string.Join(", ", new List<string>(khoi.Keys).ToArray()) + "): loại nào không phải miệng hút thì quét lại, bỏ loại đó ra.");
                 kq = TT_HkVeLai(ed, db, tr, null, bo, false);
                 tr.Commit();
@@ -366,6 +395,7 @@ namespace TKPCCC
         static void TT_HkXong(Document doc, KqHk kq, bool ghiFile)
         {
             Editor ed = doc.Editor;
+            TT_HkTraLuuY();
             if (kq != null && TT_HkCoTrongTong(doc.Database, PhienHutKhoi.TenHe())) PhienHutKhoi.LuuY.Add("Bảng TỔNG HỢP HÚT KHÓI trên bản vẽ còn số cũ của " + PhienHutKhoi.TenHe() + ": bấm Tự động từ vùng rồi Enter để máy vẽ lại.");
             foreach (string s in PhienHutKhoi.LuuY) ed.WriteMessage("\n[TKPCCC] " + s);
             if (TT_MoUi(Hk.MA)) return;

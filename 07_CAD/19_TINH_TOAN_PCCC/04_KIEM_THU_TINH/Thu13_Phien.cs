@@ -15,7 +15,7 @@ public class Thu13_Phien
         k.CoMien("HK-O", ThamSoHk.TaoMacDinh());
         k.CoMien("HK-O vùng", ThamSoHk.TaoVung("HÀNH LANG", 60));
         string tam = PhienHutKhoi.ThuMucKq = Path.Combine(Path.GetTempPath(), "tkpccc_hk_" + Guid.NewGuid().ToString("N").Substring(0, 8));
-        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); LonNhat(k); QuetLai(k); DoiTenHe(k); }
+        try { ChuaCoGi(k); TangHam(k); TronDuong(k); HanhLang(k); HaiVung(k); LonNhat(k); QuetLai(k); DoiTenHe(k); TuyenHeKhac(k); }
         finally { Moi(); PhienHutKhoi.ThuMucKq = null; if (Directory.Exists(tam)) Directory.Delete(tam, true); }
     }
 
@@ -85,10 +85,30 @@ public class Thu13_Phien
         k.Dung("  6 miệng 450x400", t.Mieng.Count == 6 && t.Mieng.TrueForAll(delegate(MiengHk m) { return m.Rong == 450 && m.Cao == 400; }), t.Mieng.Count + " x " + Hk.VietCo(t.Mieng[0].Rong, t.Mieng[0].Cao));
         kq = PhienHutKhoi.Tinh();
         k.Dung("  tính ra H, đủ bảng", kq.Loi.Count == 0 && kq.Tuyen.Loi.Count == 0 && kq.HCan > 0 && kq.HChon >= kq.HCan && kq.So.Bang.Count == 4, Loi(kq) + kq.HCan);
+        PhienHutKhoi.LuuY.Add("câu thử của máy"); PhienHutKhoi.GhiThuyetMinh(kq);
         string html = PhienHutKhoi.GhiThuyetMinh(kq), xlsx = PhienHutKhoi.GhiExcel(kq);
         k.Dung("  ghi thuyết minh, Excel vào thư mục bản vẽ", File.Exists(html) && File.Exists(xlsx) && Path.GetDirectoryName(html) == PhienHutKhoi.ThuMucKq && Path.GetDirectoryName(xlsx) == PhienHutKhoi.ThuMucKq, html + " " + xlsx);
         string chu = File.ReadAllText(html);
         k.Dung("  thuyết minh có ảnh, câu tham khảo", chu.Contains("data:image/png") && chu.Contains(Hk.THAM_KHAO));
+        string to2;
+        using (ZipArchive z = new ZipArchive(File.OpenRead(xlsx), ZipArchiveMode.Read)) to2 = string.Join("", z.Entries.Where(e => e.FullName.StartsWith("xl/worksheets/sheet")).Select(e => { using (StreamReader r = new StreamReader(e.Open())) return r.ReadToEnd(); }).ToArray());
+        k.Dung("  lưu ý của máy có trong thuyết minh (ghi hai lần vẫn một câu) và trong Excel", Regex.Matches(chu, "Lưu ý: Câu thử của máy").Count == 1 && to2.Contains("Câu thử của máy.") && to2.Contains("5. Lưu ý của máy"), Regex.Matches(chu, "Câu thử của máy").Count + "");
+        PhienHutKhoi.Tho.OngDung = true; PhienHutKhoi.LuuHe(); PhienHutKhoi.MoHe(PhienHutKhoi.TenHe());
+        k.Dung("  ống quay đứng: tính lại, đổi hệ rồi về vẫn nhớ, ảnh trong thuyết minh có nhãn", TrinhBayHk.Hinh(PhienHutKhoi.Tinh(), 0.25).Chu.Exists(c => c.Chu.StartsWith("ống đứng ")));
+        PhienHutKhoi.Tho.CoVe = "100x100"; kq = PhienHutKhoi.Tinh();
+        string coVe = kq.OngDung + " " + kq.Tuyen.LuuY.Exists(c => c.StartsWith("cỡ ống ở quạt đã đổi từ 100x100 thành "));
+        PhienHutKhoi.Tho.CoVe = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); kq = PhienHutKhoi.Tinh();
+        k.Chu("  cỡ ống đổi sau lần vẽ: nhắc vẽ lại, bỏ dấu ống quay đứng cũ; còn cỡ lúc vẽ thì thôi", coVe + ", " + kq.OngDung + " " + kq.Tuyen.LuuY.Exists(c => c.StartsWith("cỡ ống ở quạt đã đổi")), "False True, True False");
+        PhienHutKhoi.Tho.OngDung = false;
+        PhienHutKhoi.LuuY.AddRange(new string[] { ThamSoHk.UocNgoai(ThamSoHk.TaoMacDinh(), ThamSoHk.TaoCongTrinh(), 1, 2), PhienHutKhoi.Vung[0].Ten() + ": máy đo cánh cửa lớn " + PhienHutKhoi.CUA_RA + " rộng 0,89 m." });
+        Func<string> cauCu = delegate { PhienHutKhoi.Tinh(); return PhienHutKhoi.LuuY.Exists(s => s.StartsWith("Ống ngoài mặt bằng máy ước", StringComparison.Ordinal)) + " " + PhienHutKhoi.LuuY.Exists(s => s.Contains("0,89 m")); };
+        ThamSo lx = Hk.Tim(PhienHutKhoi.Ts, "HK_LX"), vb = Hk.Tim(PhienHutKhoi.Vung[0].Ts, "HK_VB"); string giuLx = lx.GiaTri, giuVb = vb.GiaTri; NguonSo ngLx = lx.Nguon, ngVb = vb.Nguon;
+        lx.Nguon = vb.Nguon = NguonSo.MacDinh; string cauMay = cauCu();
+        lx.GiaTri = "12"; lx.Nguon = NguonSo.Nhap; cauMay += ", " + cauCu();
+        ThamSo ten = Hk.Tim(PhienHutKhoi.Vung[0].Ts, "HK_VTEN"); string giuTen = ten.GiaTri; ten.GiaTri = "TÊN VỪA SỬA";
+        vb.GiaTri = "1,2"; vb.Nguon = NguonSo.Nhap; cauMay += ", " + cauCu(); ten.GiaTri = giuTen;
+        k.Chu("  gõ đè số máy ước, máy đo: câu lưu ý cũ của ô đó mất dù đã sửa Tên vùng, câu của ô khác còn", cauMay, "True True, False True, False False");
+        lx.GiaTri = giuLx; lx.Nguon = ngLx; vb.GiaTri = giuVb; vb.Nguon = ngVb;
         double h = kq.HCan;
         Go("HK_DPM", "50");
         k.SoTuyetDoi("  miệng 30 thành 50 Pa: H tăng 20 · 1,1", PhienHutKhoi.Tinh().HCan - h, 22, 1e-6);
@@ -176,6 +196,33 @@ public class Thu13_Phien
         k.Dung("  quét cho hệ mới: hết cảnh báo, nhắc số gõ của hệ trước", PhienHutKhoi.HeKhac() == "" && PhienHutKhoi.LuuY.Exists(delegate(string s) { return s.Contains("HK-01 vẫn dùng cho HK-02") && s.Contains("Cột áp quạt chọn"); }), string.Join(" | ", PhienHutKhoi.LuuY.ToArray()));
         Quet("a.dwg", Vung("KHO 2", 50, 0, 20, 10));
         k.Dung("  quét lại cùng hệ: không nhắc nữa", PhienHutKhoi.LuuY.Count == 0, string.Join(" | ", PhienHutKhoi.LuuY.ToArray()));
+    }
+
+    // Gõ Tên hệ khác rồi bấm nút 2, 3, 4 là phiên giữ tuyến hệ kia; quay lại hệ cũ thì không được tính tuyến đó với vùng của hệ cũ
+    static void TuyenHeKhac(ThuKiem k)
+    {
+        Moi(); Go("HK_TEN", "HK-01"); Quet("a.dwg", Vung("KHO", 0, 0, 20, 10)); Quat(22, 5); PhienHutKhoi.DeXuat(new List<string>()); PhienHutKhoi.Tho.He = "HK-01";
+        double h = PhienHutKhoi.Tinh().HCan; ThoHk cu = PhienHutKhoi.Tho;
+        Go("HK_TEN", "HK-02"); KqHk kq = PhienHutKhoi.Tinh();
+        k.Dung("HK-HE chỉ gõ tên, chưa bấm nút nào: vẫn tuyến, vùng một hệ, chỉ CẢNH BÁO", h > 0 && kq.HCan == h && kq.Loi.Count == 0, Loi(kq));
+        Quat(22, 5); PhienHutKhoi.DeXuat(new List<string>()); PhienHutKhoi.Tho.He = "HK-02"; PhienHutKhoi.LuuY.Add("Đã chuyển 5" + PhienHutKhoi.CauChuyen("HK-01") + "HK-02: chọn nhầm thì Undo."); kq = PhienHutKhoi.Tinh();
+        k.Dung("  bấm 3: vùng HK-01, tuyến HK-02 thì không ra cột áp, câu của lệnh vừa chạy còn", double.IsNaN(kq.HCan) && Loi(kq).Contains("là của hệ HK-01, bấm Quét mặt bằng") && PhienHutKhoi.LuuY.Exists(s => s.StartsWith("Đã chuyển 5")), Loi(kq));
+        Go("HK_TEN", "HK-01"); PhienHutKhoi.LuuHe(); PhienHutKhoi.LuuY.Add("Câu của HK-02."); kq = PhienHutKhoi.Tinh();
+        const string CHI = "Tuyến đang giữ là của hệ HK-02, bấm Quét lại tuyến rồi Enter để đọc tuyến của HK-01.";
+        k.Dung("  gõ lại tên cũ: vẫn chặn, chỉ nút phải bấm, hết câu của hệ kia, còn câu báo hệ này vừa mất nét; JSON không kết luận", double.IsNaN(kq.HCan) && !double.IsNaN(kq.QQuat) && Loi(kq) == CHI && PhienHutKhoi.LuuY.Count == 1 && PhienHutKhoi.LuuY[0].StartsWith("Đã chuyển 5") && PhienHutKhoi.KqJson(kq).Contains("\"ket_luan\":null") && PhienHutKhoi.TomTat(kq).KetLuan == "CHƯA TÍNH ĐƯỢC CỘT ÁP", Loi(kq));
+        k.Dung("  cất rồi mở lại ở hộp chọn hệ: vẫn chặn", PhienHutKhoi.MoHe("HK-01") && Loi(PhienHutKhoi.Tinh()) == CHI, Loi(PhienHutKhoi.Tinh()));
+        PhienHutKhoi.Tho = cu; k.Dung("  đọc lại đúng tuyến: ra số như cũ", PhienHutKhoi.Tinh().HCan == h);
+        PhienHutKhoi.Tho = new ThoHk { He = "HK-02" }; k.Dung("  hệ kia chưa có tuyến: không báo đang giữ tuyến của nó, chỉ nút đọc lại tuyến hệ này", Loi(PhienHutKhoi.Tinh()) == "Chưa đọc lại tuyến của HK-01, bấm Quét lại tuyến rồi Enter; chưa vẽ tuyến thì bấm Đề xuất tuyến.", Loi(PhienHutKhoi.Tinh()));
+
+        // 60 m hành lang cần từ 2 miệng trở lên, gõ 1
+        Moi(); VungHk hl = Vung("HÀNH LANG", 0, 0, 60, 2); Go(hl.Ts, "HK_VB", "0,9"); Go(hl.Ts, "HK_VN", "1"); Quet("a.dwg", hl); Quat(62, 1); PhienHutKhoi.DeXuat(new List<string>());
+        Func<bool> con = delegate { PhienHutKhoi.Tinh(); return PhienHutKhoi.LuuY.Exists(delegate(string s) { return s.Contains("nhiều hơn 1 miệng đã gõ"); }); };
+        bool truoc = con(); Go(PhienHutKhoi.Vung[0].Ts, "HK_VN", "2");
+        k.Dung("HK-HE sửa ô Số miệng: hết câu nhiều hơn số miệng đã gõ", truoc && !con(), truoc + "");
+
+        // số gõ chỉ còn ở hệ đã cất
+        Moi(); Quet("a.dwg", Vung("KHO", 0, 0, 20, 10)); Go("HK_LX", "30"); PhienHutKhoi.LuuHe(); PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); Quet("b.dwg");
+        k.Dung("HK-HE sang bản vẽ khác: số gõ ở hệ đã cất cũng báo là bỏ", PhienHutKhoi.LuuY.Count == 1 && PhienHutKhoi.LuuY[0].Contains("a.dwg"), string.Join(" | ", PhienHutKhoi.LuuY.ToArray()));
     }
 
     static void QuetLai(ThuKiem k)

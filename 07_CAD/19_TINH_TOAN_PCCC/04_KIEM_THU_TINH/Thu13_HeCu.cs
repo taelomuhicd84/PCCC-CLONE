@@ -90,6 +90,8 @@ public class Thu13_HeCu
         ThamSo ten = Hk.Tim(PhienHutKhoi.Ts, "HK_TEN"); ten.GiaTri = "HK-T1-P"; ten.Nguon = NguonSo.Nhap;
         PhienHutKhoi.DatVung("a.dwg", new List<VungHk> { Vung(0, 0, 10, 10).V }, new double[] { 7, 8 }); PhienHutKhoi.DauBanVe = "A"; PhienHutKhoi.LuuHe();
         k.Dung("  tên hệ máy đặt không phải số người dùng gõ", !PhienHutKhoi.CoSoGo());
+        Action ve = PhienHutKhoi.Chup(); PhienHutKhoi.DatVung("b.dwg", new List<VungHk>(), null);
+        k.Chu("  chưa gõ số nào mà sang bản vẽ khác: không báo bỏ số gõ tay", string.Join(" ", PhienHutKhoi.LuuY.ToArray()), ""); ve();
         ThamSo lx = Hk.Tim(PhienHutKhoi.Ts, "HK_LX"); lx.GiaTri = "33"; lx.Nguon = NguonSo.Nhap; PhienHutKhoi.LuuHe(); PhienHutKhoi.LuuY.Add("cũ");
         List<ThamSo> ts = PhienHutKhoi.Ts; VungHk v = PhienHutKhoi.Vung[0];
         Action traLai = PhienHutKhoi.Chup();

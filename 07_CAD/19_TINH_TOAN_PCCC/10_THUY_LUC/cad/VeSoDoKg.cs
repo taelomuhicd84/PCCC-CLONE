@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using Autodesk.AutoCAD.ApplicationServices;
-using Autodesk.AutoCAD.Colors;
 using Autodesk.AutoCAD.DatabaseServices;
 using Autodesk.AutoCAD.EditorInput;
 using Autodesk.AutoCAD.Geometry;
@@ -206,7 +205,7 @@ namespace TKPCCC
         static void TT_ByLayer(Entity e, string lop)
         {
             e.Layer = string.IsNullOrEmpty(lop) ? "0" : MauSd.TenLop(lop);
-            e.Color = Color.FromColorIndex(ColorMethod.ByLayer, 256);
+            e.ColorIndex = 256;                                         // theo layer; gán số thì không có đối tượng Color bị .NET huỷ giữa lời gọi
             e.Linetype = "ByLayer";
             e.LineWeight = LineWeight.ByLayer;
         }

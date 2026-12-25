@@ -215,7 +215,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (thay) { NapLuoi(); NapTuDong(); }
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             banVeKhac = doc != null && !Lenh.TT_HkCungBanVe(doc);       // trước Tinh(): bản vẽ vừa lưu tên khác thì tên của phiên đổi theo
-            if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienHutKhoi.BanVe + "): bấm " + N_QUET + " cho bản vẽ đang mở.");
+            if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienHutKhoi.BanVe + "): quét ở bản vẽ đang mở thì số đã gõ của bản vẽ kia mất. Đã có hệ máy vẽ tự động thì bấm " + N_TU_DONG + ", chưa có thì bấm " + N_QUET + ".");
             kq = PhienHutKhoi.Tinh();
             d.AddRange(CauLoi());
 
@@ -244,6 +244,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kichBan.Length > 0) d.Add(kichBan + ".");
             if (kq.Tuyen != null) foreach (string s in kq.Tuyen.LuuY) d.Add("Tuyến: " + s + ".");
             foreach (string s in PhienHutKhoi.LuuY) d.Add("Lưu ý: " + s);
+            if (Lenh.TT_HkTin != "") d.Insert(0, Lenh.TT_HkTin);
             if (thay) d.Insert(0, "Một lượt chạy khác vừa thay số liệu: trang đã nạp lại. Số vừa gõ không còn trong bảng thì gõ lại.");
             cau.Text = d.Count == 0 ? "" : "• " + string.Join("\r\n• ", d.ToArray());
 
@@ -285,7 +286,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             Hien();                                                     // bản vẽ có thể vừa lưu tên khác, hoặc vừa sang bản vẽ khác
             string s = kq == null ? cau.Text
-                : banVeKhac ? "Số liệu quét từ bản vẽ khác (" + PhienHutKhoi.BanVe + "): bấm " + N_QUET + " trước."
+                : banVeKhac ? "Số liệu quét từ bản vẽ khác (" + PhienHutKhoi.BanVe + "). Bản vẽ này đã có hệ máy vẽ tự động thì bấm " + N_TU_DONG + ", chưa có thì bấm " + N_QUET + "."
                 : double.IsNaN(kq.QQuat) || (tuyenDung && CauLoi().Count > 0) ? string.Join("\n", CauLoi().ToArray())
                 : canVung && PhienHutKhoi.Vung.Count == 0 ? "Chưa có vùng hút khói: bấm " + N_QUET + ", chọn vùng rồi mới đề xuất tuyến." : "";
             if (s.Length > 0) Bao(s);

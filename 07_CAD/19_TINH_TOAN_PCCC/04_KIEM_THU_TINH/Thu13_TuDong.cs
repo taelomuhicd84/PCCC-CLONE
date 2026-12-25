@@ -306,14 +306,21 @@ public class Thu13_TuDong
         v2.ChoNgoai.Add(new double[] { 5, 10, 4 }); v2.ChoNgoai.Add(new double[] { 25, 10, 8 });
         k.Chu("  biết khúc ranh nào giáp ngoài: chỉ thử các khúc đó", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)), "25.00;10.00");
         Func<double[], double> re27 = delegate(double[] p) { return 100 + Math.Abs(p[0] - 27); };
-        Func<double, string> co = delegate(double x) { return Diem(ChonQuatHk.Chon(he, khong, re27, out cach, delegate { return new double[] { x, 10 }; })); };
+        double ong = 500;
+        Func<double, string> co = delegate(double x) { return Diem(ChonQuatHk.Chon(he, khong, re27, out cach, delegate { return new double[] { x, 10, ong }; })); };
         k.Chu("  ống ngoặt ngay trước quạt: dời quạt tới chỗ ngoặt khi rẻ hơn và còn trong khúc ranh đó", co(27) + " " + co(22) + " " + co(35), "27.00;10.00 25.00;10.00 25.00;10.00");
-        // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m
-        v2.TuongNgoai.Add(new double[] { 28, 10, -0.4 });
-        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, câu nhắc xoay ống đứng", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Mảng tường này hẹp dưới 1 m: xoay ống đứng"), cach);
-        v2.TuongNgoai.Add(new double[] { 5, 10, 0 }); v2.TuongNgoai.Add(new double[] { 21, 10, 2 });
+        // Mảng tường đặc đã trừ ô cửa, cửa sổ, thang ngoài: chỉ đặt ở đó; số thứ ba là khoảng dời được (0 thì đứng yên giữa mảng tường), âm là mảng hẹp dưới 1 m; bốn số sau là hai đầu mảng
+        v2.TuongNgoai.Add(new double[] { 28, 10, -0.4, 27.7, 10, 28.3, 10 });
+        k.Dung("  chỉ có mảng tường hẹp: vẫn hơn giữa khúc ranh, không dời theo chỗ ngoặt, nhắc soát phía trên", co(27.9) == "28.00;10.00" && cach.Contains("Pa. Ống xả đi ngoài tường này: tự soát cửa sổ"), cach);
+        k.Chu("  bề rộng tường đều hai bên quạt: giữa mảng 0,6 m, lệch 0,2 m, ngoài mảng, tường đối diện", string.Join(" ", new double[][] { new double[] { 28, 10 }, new double[] { 28.2, 10 }, new double[] { 28.4, 10 }, new double[] { 28, 12 } }.Select(p => ChonQuatHk.Mang(he, p) == null ? "0" : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, p), p).ToString("0"))), "600 200 0 0");
+        k.Chu("  kéo quạt lệch khỏi mặt tường: 0,1 và 0,3 m vẫn tính như ở tường, 0,6 m thì thôi", string.Join(" ", new double[] { 9.9, 10.3, 10.6 }.Select(oy => (ChonQuatHk.Mang(he, new double[] { 28.1, oy }) == null ? 0 : ChonQuatHk.RongTuong(ChonQuatHk.Mang(he, new double[] { 28.1, oy }), new double[] { 28.1, oy })).ToString("0"))), "400 400 0");
+        HeTd haiTuong = new HeTd(); VungTd v3 = Vung("HÀNH LANG", 0, 0, 30, 2, 1); haiTuong.Vung.Add(v3);
+        v3.TuongNgoai.Add(new double[] { 1, 2, 0, -1, 2, 3, 2 }); v3.TuongNgoai.Add(new double[] { 0, 1.4, 0, 0, 1, 0, 1.8 });
+        k.Chu("  gần hai mảng tường: lấy mảng sát quạt, không lấy mảng dài", ChonQuatHk.RongTuong(ChonQuatHk.Mang(haiTuong, new double[] { 0.1, 1.65 }), new double[] { 0.1, 1.65 }).ToString("0"), "300");
+        v2.TuongNgoai.Add(new double[] { 5, 10, 0, 4.5, 10, 5.5, 10 }); v2.TuongNgoai.Add(new double[] { 21, 10, 2, 19.5, 10, 22.5, 10 });
         k.Chu("  có mảng tường đặc: chỗ rẻ nhất trong các mảng tường, không lấy giữa khúc ranh (ô cửa)", Diem(ChonQuatHk.Chon(he, khong, toi, out cach)) + (cach.Contains("né ô cửa") && !cach.Contains("hẹp") ? "" : cach), "21.00;10.00");
         k.Chu("  dời theo chỗ ống ngoặt: chỉ trong mảng tường", co(22) + " " + co(23), "22.00;10.00 21.00;10.00");
+        ong = 1200; k.Chu("  chỗ ngoặt cách mép tường 0,5 m, ống 1200 không lọt: đứng yên giữa mảng", co(22), "21.00;10.00"); ong = 500;
         Func<double[], double> hongTuong = delegate(double[] p) { return p[0] == 25 ? 100 : double.NaN; };
         k.Dung("  mảng tường không đi ống được: lấy khúc ranh, câu nhắc dời khỏi ô cửa", Diem(ChonQuatHk.Chon(he, khong, hongTuong, out cach)) == "25.00;10.00" && cach.Contains("ô cửa") && cach.Contains("dời quạt"), cach);
         v2.TuongNgoai.Clear();
@@ -417,7 +424,11 @@ public class Thu13_TuDong
         PhienHutKhoi.Tho = null;
         TomTatHe chua = PhienHutKhoi.TomTat(PhienHutKhoi.Tinh());
         k.Dung("  chưa có tuyến: có Q, không có H, nói rõ", chua.Q > 0 && double.IsNaN(chua.H) && chua.Co == "" && chua.KetLuan.Contains("CHƯA TÍNH"), chua.KetLuan);
-        BangKq b = TongHopHk.Bang(new List<TomTatHe> { t, chua });
+        BangKq b = TongHopHk.Bang(new List<TomTatHe> { t, chua }, new List<string> { "Câu một.", "Câu hai." });
+        k.Dung("  lưu ý chung của lượt: một dòng cuối, trải hết bề ngang bảng", b.Hang.Count == 3 && string.Join("|", b.Hang[2]) == "Chung|Câu một. Câu hai." && b.MucHang[2] == MucDat.ThongTin);
+        double hCu = t.H; t.H = 617.2116;
+        k.Chu("  H cần làm tròn lên như trang: gõ đúng số in ra là đạt", TongHopHk.Bang(new List<TomTatHe> { t }, new List<string>()).Hang[0][3], "617,3"); t.H = hCu;
+        b = TongHopHk.Bang(new List<TomTatHe> { t, chua }, new List<string>());
         k.Dung("HK-TH bảng: mỗi hệ một dòng đủ cột, hệ chưa có cột áp là KHÔNG ĐẠT", b.Hang.Count == 2 && b.Hang.TrueForAll(delegate(string[] h) { return h.Length == b.Cot.Length; }) && b.Hang[0][2] == SoVn.Viet(t.Q, 0) && b.MucHang[0] == MucDat.CanhBao && b.MucHang[1] == MucDat.KhongDat, string.Join(" | ", b.Hang[0]));
         Dictionary<string, object> js = DocJson.Obj(DocJson.DocChuoi(TongHopHk.Json(new List<TomTatHe> { t, chua }, vung)));
         object[] he = DocJson.Mang(js["he"]), v = DocJson.Mang(js["vung"]), kh = DocJson.Mang(js["khong_hut"]);

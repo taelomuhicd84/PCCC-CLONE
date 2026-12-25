@@ -6,15 +6,20 @@ namespace TKPCCC.TinhToan.HutKhoi
 {
     public static class TongHopHk
     {
-        public static BangKq Bang(List<TomTatHe> he)
+        /// chung: lưu ý của cả lượt, một dòng cuối, trải hết bề ngang bảng.
+        public static BangKq Bang(List<TomTatHe> he, List<string> chung)
         {
             BangKq b = new BangKq();
             b.Ten = "TỔNG HỢP HÚT KHÓI";
             b.Cot = new string[] { "Hệ", "Số vùng", "Q (m³/h)", "H cần (Pa)", "Cỡ ống chính (mm)", "Công suất (kW)", "Số miệng", "Kết luận", "Cảnh báo" };
             foreach (TomTatHe t in he)
-                b.Them(Muc(t), t.Ten, t.SoVung.ToString(), SoVn.Viet(t.Q, 0), SoVn.Viet(t.H, 1), t.Co.Length > 0 ? t.Co : "—", SoVn.Viet(t.Kw, 2), t.SoMieng > 0 ? t.SoMieng.ToString() : "—", t.KetLuan, string.Join(" ", t.CanhBao.ToArray()));
+                b.Them(Muc(t), t.Ten, t.SoVung.ToString(), SoVn.Viet(t.Q, 0), SoVn.Viet(Tren(t.H), 1), t.Co.Length > 0 ? t.Co : "—", SoVn.Viet(t.Kw, 2), t.SoMieng > 0 ? t.SoMieng.ToString() : "—", t.KetLuan, string.Join(" ", t.CanhBao.ToArray()));
+            if (chung.Count > 0) b.Them(MucDat.ThongTin, "Chung", string.Join(" ", chung.ToArray()));
             return b;
         }
+
+        /// H cần làm tròn lên 0,1 Pa như trang và phần kiểm tra: gõ đúng số in ra là đạt.
+        static double Tren(double h) { return Math.Ceiling(h * 10 - 1e-6) / 10; }
 
         static MucDat Muc(TomTatHe t)
         {
@@ -29,7 +34,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             foreach (TomTatHe t in he)
             {
                 Dictionary<string, object> o = new Dictionary<string, object>();
-                o["ten"] = t.Ten; o["q"] = So(t.Q, 0); o["h"] = So(t.H, 1); o["kw"] = So(t.Kw, 2); o["so_vung"] = t.SoVung; o["so_mieng"] = t.SoMieng;
+                o["ten"] = t.Ten; o["q"] = So(t.Q, 0); o["h"] = So(Tren(t.H), 1); o["kw"] = So(t.Kw, 2); o["so_vung"] = t.SoVung; o["so_mieng"] = t.SoMieng;
                 o["co"] = t.Co; o["ket_luan"] = t.KetLuan; o["html"] = t.Html; o["xlsx"] = t.Xlsx; o["canh_bao"] = t.CanhBao;
                 h.Add(o);
             }

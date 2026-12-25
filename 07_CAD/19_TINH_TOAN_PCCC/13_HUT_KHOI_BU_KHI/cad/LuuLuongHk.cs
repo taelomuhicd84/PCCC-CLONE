@@ -18,7 +18,7 @@ namespace TKPCCC.TinhToan.HutKhoi
         {
             double qGo = Hk.So(kq.Ts, "HK_Q");
             bool goDe = !double.IsNaN(qGo);
-            if (kq.Vung.Count == 0 && !goDe) { kq.Loi.Add("Chưa có vùng hút khói: bấm Quét mặt bằng, hoặc gõ lưu lượng quạt."); return; }
+            if (kq.Vung.Count == 0 && !goDe) { kq.Loi.Add("Chưa có vùng hút khói: bấm Tự động từ vùng (bản vẽ đã có hệ máy vẽ tự động, tên dạng HK-T1-HL, cũng bấm nút này để mở lại), hoặc gõ đúng Tên hệ rồi bấm Quét mặt bằng, hoặc gõ lưu lượng quạt."); return; }
 
             double tong = 0, lonNhat = 0;
             int hanhLang = 0;

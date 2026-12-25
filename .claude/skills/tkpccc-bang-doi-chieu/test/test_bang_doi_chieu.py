@@ -118,6 +118,7 @@ def test_gop_bao_loi_idx(tmp_path):
 def test_trich_dieu_nguyen_van():
     assert bdc._dieu_trong("Mục G.1 QCVN 06:2022 / Mục G.2a / QCVN 06:2022") == [("G.1", "QCVN 06"), ("G.2a", "QCVN 06")]
     assert bdc._dieu_trong("Bảng B.1 mục 1.2 / QCVN 10:2025") == [("B.1", "QCVN 10")]   # "mục 1.2" là dòng của bảng, không phải điều
+    assert "MOD_loi_ra_va_cua.md" in bdc._trich_dieu("3.2.10", bdc._file_tim("", "QCVN 06"))[0]      # tiêu đề "## 10. Điều 3.2.10 – …"
     noi, doan = bdc._trich_dieu("6.2.1.1", bdc._file_tim("", "QCVN 06"))
     assert noi.startswith("01_TRI_THUC/03_GIAO_THONG_CUU_NAN/qcvn06-dieu-6.md") and doan.startswith("6.2.1.1 ") and "6.2.1.2" not in doan
 
@@ -230,3 +231,77 @@ def test_gop_kiem_thong_so_cong_trinh(tmp_path):
     assert not l and any("nguồn dạng chuỗi" in x for x in cb)
     dc["cong_trinh"]["nguon"].pop("cong_nang")
     assert any("cong_trinh.cong_nang" in x for x in bdc.kiem_cong_trinh(dc["cong_trinh"])[0])
+
+
+def _kn(**k):
+    return {"loai": "KN", "he_thong": "Chữa cháy bằng nước", "to": ["CC-04"], "trang": [3], "khung": [1],
+            "noi_dung": "Đầu phun thử nghiệm ghi 12, nhỏ hơn 2 lần số đầu trên diện tích tính toán. Đề nghị tăng lên ≥ 24 (CC-04).",
+            "can_cu": "Điều 5.1.12 TCVN 7336:2021", "sua": "CC-04: sửa bảng thống kê đầu phun thử nghiệm thành ≥ 24", **k}
+
+
+def _dc(*kn, ten="THẨM ĐỊNH", thanh_phan=("he_thong",), bang=()):
+    return {"cong_trinh": {"thieu": ["cong_nang", "nhom_f", "chieu_cao_pccc_m", "so_tang_noi"]}, "zoom": 1, "bang": list(bang), "ghi_chu": [{"khung": 1, "trang": 3, "kieu": "khung", "hop": [0, 0, 9, 9]}],
+            "loai_ho_so": {"ten": ten, "dien": "Thuộc diện (mục 5 Phụ lục III).", "thanh_phan": list(thanh_phan)}, "kien_nghi": list(kn)}
+
+
+LECH = {"can_cu": "Không thống nhất hồ sơ"}
+CU = _kn(he_thong="Hồ sơ pháp lý, thuyết minh", to=["KT-01"], trang=[1], khung=[], sua="Nộp kèm văn bản thẩm duyệt cũ (KT-01)", can_cu="khoản 2 Điều 2 Thông tư 103/2025/TT-BCA")
+
+
+@pytest.mark.parametrize("dc, loi", [
+    (_dc(_kn()), None),
+    (_dc(_kn(noi_dung="CC-04 ghi DN125, CC-10 ghi DN100. Đề nghị thống nhất (CC-04, CC-10).", **LECH)), None),
+    (_dc(_kn(noi_dung="Ghi “1 tia” nhưng lấy “2x2,5 l/s”. Đề nghị thống nhất (CC-04).", **LECH)), None),
+    (_dc(_kn(noi_dung="Ghi 1 tia. Đề nghị thống nhất (CC-04).", **LECH)), "nêu đủ hai chỗ"),
+    (_dc(CU, ten="THẨM ĐỊNH CẢI TẠO"), None),
+    (_dc(_kn(), ten="THẨM ĐỊNH CẢI TẠO"), "kiến nghị số 1 phải là nộp hồ sơ"),
+    (_dc(_kn(), ten="THẨM DUYỆT"), "loai_ho_so"),
+    (_dc(_kn(can_cu="")), "không có nguyên văn"),
+    (_dc(_kn(can_cu="Phụ lục H QCVN 10:2025/BCA")), "chưa ghi tới điều"),
+    (_dc(_kn(can_cu="Điều 5.1.3 TCVN 3890:2023")), "không có nguyên văn"),
+    (_dc(_kn(can_cu="Điều 5.99.9 TCVN 7336:2021")), "không có nguyên văn"),
+    (_dc(_kn(he_thong="Kiến trúc", can_cu="Điều 3.2.10 QCVN 06:2022/BXD")), "loại NP"),
+    (_dc(_kn(he_thong="Kiến trúc", can_cu="Điều 3.2.10 QCVN 06:2022/BXD"), thanh_phan=("kien_truc", "he_thong")), None),
+    (_dc(_kn(), _kn(sua="CC-04: sửa lại")), "trùng căn cứ và vị trí với kien_nghi 1"),
+    (_dc(_kn(noi_dung="Có vẻ thiếu van. Đề nghị bổ sung (CC-04).")), "không dùng trong kiến nghị"),
+    (_dc(_kn(noi_dung="Đầu phun thử nghiệm ghi 12.")), "phải theo mẫu"),
+    (_dc(_kn(he_thong="Sprinkler")), "he_thong 'Sprinkler' không có"),
+    (_dc(_kn(), _kn(he_thong="Điện PCCC", khung=[2]), _kn(khung=[3])), "bị tách nhiều nhóm"),
+    (_dc(_kn(khung=[2]), bang=[{"ma": "B6", "dong": [{"idx": 7, "tt": "1", "ket_luan": "CHUA_DAT", "ly_do": "x", "khung": [1]}]}]), "B6 #7: CHƯA ĐẠT chưa có kiến nghị"),
+])
+def test_kiem_kien_nghi(dc, loi):
+    kq = bdc.kiem(dc)["loi"]
+    assert (kq == []) if loi is None else any(loi in x for x in kq), kq
+
+
+def test_luat_in_nguyen_van_canh_kien_nghi(tmp_path):
+    dc = _dc(_kn(can_cu="Điều 5.1.12 TCVN 7336:2021; Điều H.3.1 QCVN 10:2025/BCA; khoản 3 Điều 46 Nghị định 105/2025/NĐ-CP"), _kn(khung=[2]))
+    f = tmp_path / "dc.json"
+    f.write_text(json.dumps(dc, ensure_ascii=False), encoding="utf-8")
+    bdc.main(["luat", str(f), "-o", str(tmp_path / "soat.md")])
+    t = (tmp_path / "soat.md").read_text(encoding="utf-8")
+    assert "tcvn-7336-2021" in t and "qcvn10-2025-phu-luc-h.md" in t and "nghi-dinh-tham-dinh-dieu-chinh.md" in t
+    assert "KHÔNG CÓ NGUYÊN VĂN" not in t and "5.1.12 TCVN 7336: nguyên văn ở mục 1" in t
+
+
+@pytest.mark.parametrize("can_cu,co", [
+    ("điểm a khoản 4 Điều 9 Nghị định 105/2025/NĐ-CP", "Mẫu số PC11"),
+    ("khoản 3 Điều 9 Nghị định 105/2025/NĐ-CP", "5.2 Danh sách đóng"),
+    ("Bảng 1 TCVN 7435-1:2004", "Khoảng cách di chuyển"),
+    ("chú thích 3 Phụ lục A TCVN 7336:2021", "phòng kho"),
+    ("Phụ lục A TCVN 7336:2021", None)])          # căn cứ là cả phụ lục thì không nhận
+def test_can_cu_dung_khoan_dung_bang(can_cu, co):
+    (_, kq), = bdc._can_cu(can_cu)
+    assert kq is None if co is None else co in kq[1]
+
+
+def test_gop_kien_nghi_danh_lai_khung(tmp_path):
+    f = tmp_path / "dc.json"
+    bdc.lamviec(["B6", "B14"], f, "tham_dinh")
+    for ten, ma, kn in (("a", "B14", _kn(he_thong="Điện PCCC")), ("b", "B6", _kn())):
+        (tmp_path / f"{ten}.json").write_text(json.dumps({"ma": ma, "dong": [], "ghi_chu": [{"khung": 1, "trang": 3, "kieu": "khung", "hop": [0, 0, 9, 9]}],
+                                                          "kien_nghi": [kn]}, ensure_ascii=False), encoding="utf-8")
+    bdc.gop(f, [tmp_path / "a.json", tmp_path / "b.json"], False)
+    dc = json.loads(f.read_text(encoding="utf-8"))
+    assert [(m["he_thong"], m["khung"]) for m in dc["kien_nghi"]] == [("Chữa cháy bằng nước", [2]), ("Điện PCCC", [1])]
+    assert [g["khung"] for g in dc["ghi_chu"]] == [1, 2]

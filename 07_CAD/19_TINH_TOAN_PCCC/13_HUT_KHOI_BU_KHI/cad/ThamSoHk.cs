@@ -77,6 +77,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             return d;
         }
 
+        internal const string CAU_UOC = "Ống ngoài mặt bằng máy ước ";  // PhienHutKhoi.Tinh bỏ câu này khi người dùng đã gõ HK_LX
         /// Ước phần ống ngoài mặt bằng của hệ ở một tầng: từ sàn tầng đó lên mái + 2 m, 2 co cong. Ô đã gõ thì giữ. Trả câu để in, "" khi người dùng đã gõ chiều dài.
         public static string UocNgoai(List<ThamSo> ts, List<ThamSo> congTrinh, int tang, int soTang)
         {
@@ -91,7 +92,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 t.GiaTriMacDinh = o[1]; t.CanCu = QU; t.GhiChu = MAY + CHO;
                 if (t.Nguon != NguonSo.Nhap) t.GiaTri = o[1];
             }
-            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : "Ống ngoài mặt bằng máy ước " + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m), " + Hk.Chu(ts, "HK_NCX") + " co: gõ đè theo mặt cắt. " + PhienHutKhoi.CAU_EI_XA;
+            return Hk.Tim(ts, "HK_LX").Nguon == NguonSo.Nhap ? "" : CAU_UOC + dai + " m (" + so + " tầng x " + V(cao) + " m + " + V(RA_MAI) + " m): gõ đè theo mặt cắt, soát cả ô Số co 90° ở phần đó. " + PhienHutKhoi.CAU_EI_XA;
         }
 
         static void BanKinh(ThamSo r)

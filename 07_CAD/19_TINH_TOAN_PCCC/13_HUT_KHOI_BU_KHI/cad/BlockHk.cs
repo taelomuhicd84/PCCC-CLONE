@@ -88,9 +88,10 @@ namespace TKPCCC
             try
             {
                 using (Database src = new Database(false, true))
+                using (ObjectIdCollection ids = new ObjectIdCollection())
+                using (IdMapping bang = new IdMapping())
                 {
                     src.ReadDwgFile(file, FileOpenMode.OpenForReadAndAllShare, true, "");
-                    ObjectIdCollection ids = new ObjectIdCollection();
                     using (Transaction ts = src.TransactionManager.StartTransaction())
                     {
                         BlockTable bs = (BlockTable)ts.GetObject(src.BlockTableId, OpenMode.ForRead);
@@ -98,7 +99,7 @@ namespace TKPCCC
                         if (bs.Has(ten) && !ids.Contains(bs[ten])) ids.Add(bs[ten]);
                         ts.Commit();
                     }
-                    if (ids.Count > 0) src.WblockCloneObjects(ids, db.BlockTableId, new IdMapping(), DuplicateRecordCloning.Ignore, false);
+                    if (ids.Count > 0) src.WblockCloneObjects(ids, db.BlockTableId, bang, DuplicateRecordCloning.Ignore, false);
                 }
             }
             catch (System.Exception ex) { TT_HkNhac("Không nạp được " + file + ": " + ex.Message + "."); }
@@ -107,18 +108,19 @@ namespace TKPCCC
 
         // ---------- tham số ----------
 
-        static DynamicBlockReferenceProperty TT_HkThamSo(BlockReference br, string ten)
+        /// Kết quả của viec trên tham số ten; block không có tham số đó ⇒ khong. Bộ tham số là bộ nhớ của AutoCAD, dùng xong phải trả ngay: để .NET tự dọn ở luồng khác thì AutoCAD sập, lúc có lúc không.
+        static T TT_HkThamSo<T>(BlockReference br, string ten, T khong, Func<DynamicBlockReferenceProperty, T> viec)
         {
             if (br.IsDynamicBlock)
-                foreach (DynamicBlockReferenceProperty p in br.DynamicBlockReferencePropertyCollection) if (p.PropertyName == ten) return p;
-            return null;
+                using (DynamicBlockReferencePropertyCollection ds = br.DynamicBlockReferencePropertyCollection)
+                    foreach (DynamicBlockReferenceProperty p in ds) if (p.PropertyName == ten) return viec(p);
+            return khong;
         }
 
         /// Tham số chiều dài đúng như đang thấy trên bản vẽ, mm: người dùng SCALE block thì cỡ đổi theo. m = HeSoMet. Không có ⇒ NaN.
         static double TT_HkDocSo(BlockReference br, string ten, double m)
         {
-            DynamicBlockReferenceProperty p = TT_HkThamSo(br, ten);
-            return p != null && p.Value is double ? (double)p.Value * m * 1000 : double.NaN;
+            return TT_HkThamSo(br, ten, double.NaN, p => p.Value is double ? (double)p.Value * m * 1000 : double.NaN);
         }
 
         /// br đã nằm trong bản vẽ, mở ForWrite. false = có tham số số không có hoặc không nhận trị; trạng thái nhìn thấy không có thì bỏ qua.
@@ -126,21 +128,25 @@ namespace TKPCCC
         {
             double f = Math.Abs(br.ScaleFactors.X);
             foreach (KeyValuePair<string, string> c in chon)
-            {
-                DynamicBlockReferenceProperty p = TT_HkThamSo(br, c.Key);
-                if (p != null && !p.ReadOnly && Array.Exists(p.GetAllowedValues(), delegate(object o) { return o as string == c.Value; })) p.Value = c.Value;
-            }
+                TT_HkThamSo(br, c.Key, false, delegate(DynamicBlockReferenceProperty p)
+                {
+                    if (!p.ReadOnly && Array.Exists(p.GetAllowedValues(), delegate(object o) { return o as string == c.Value; })) p.Value = c.Value;
+                    return true;
+                });
             for (int luot = 0; ; luot++)                                // cỡ của tê, côn kéo theo nhau: đọc lại, lệch thì đặt lần nữa
             {
                 bool lech = false;
                 foreach (KeyValuePair<string, double> s in so)
                 {
-                    DynamicBlockReferenceProperty p = TT_HkThamSo(br, s.Key);
-                    if (p == null || p.ReadOnly || !(p.Value is double)) return false;
-                    if (Math.Abs((double)p.Value / f - s.Value) <= 0.01) continue;
-                    if (luot == 2) return false;
-                    lech = true;
-                    try { p.Value = s.Value * f; } catch (System.Exception) { return false; } // tham số của người dùng có danh sách trị, bước nhảy: coi như không có
+                    bool dat = TT_HkThamSo(br, s.Key, false, delegate(DynamicBlockReferenceProperty p)
+                    {
+                        if (p.ReadOnly || !(p.Value is double)) return false;
+                        if (Math.Abs((double)p.Value / f - s.Value) <= 0.01) return true;
+                        if (luot == 2) return false;
+                        lech = true;
+                        try { p.Value = s.Value * f; return true; } catch (System.Exception) { return false; } // tham số của người dùng có danh sách trị, bước nhảy: coi như không có
+                    });
+                    if (!dat) return false;
                 }
                 if (!lech) return true;
             }
@@ -238,9 +244,11 @@ namespace TKPCCC
                 try { using (new FileStream(f, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
                 catch (IOException) { throw new System.Exception("file " + f + " đang mở ở nơi khác: đóng lại rồi thay"); }
             using (Database tv = new Database(!co, true))
+            using (ObjectIdCollection ids = new ObjectIdCollection(new ObjectId[] { nguon }))
+            using (IdMapping bang = new IdMapping())
             {
                 if (co) { tv.ReadDwgFile(f, FileOpenMode.OpenForReadAndAllShare, true, ""); tv.CloseInput(true); }
-                db.WblockCloneObjects(new ObjectIdCollection(new ObjectId[] { nguon }), tv.BlockTableId, new IdMapping(), DuplicateRecordCloning.Replace, false);
+                db.WblockCloneObjects(ids, tv.BlockTableId, bang, DuplicateRecordCloning.Replace, false);
                 tv.SaveAs(tam, DwgVersion.Current);                     // lưu ra file tạm rồi mới thế chỗ: hỏng giữa chừng thì thư viện cũ còn nguyên
             }
             if (co) File.Replace(tam, f, null); else File.Move(tam, f);
@@ -253,8 +261,9 @@ namespace TKPCCC
             {
                 BlockReference t = new BlockReference(Point3d.Origin, mau);
                 TT_HkThem(db, tr, t, "0", new Dictionary<string, string>());
-                foreach (DynamicBlockReferenceProperty p in t.DynamicBlockReferencePropertyCollection)
-                    if (p.PropertyName != "Origin" && TT_HkThamSo(r, p.PropertyName) == null) thieu.Add(p.PropertyName);
+                using (DynamicBlockReferencePropertyCollection ds = t.DynamicBlockReferencePropertyCollection)
+                    foreach (DynamicBlockReferenceProperty p in ds)
+                        if (p.PropertyName != "Origin" && !TT_HkThamSo(r, p.PropertyName, false, x => true)) thieu.Add(p.PropertyName);
                 t.Erase();
             }
             return "Đã lấy block \"" + b.Name + "\" thay " + vaiTro + "." + (thieu.Count == 0 ? "" : " Block thiếu tham số " + string.Join(", ", thieu.ToArray()) + ": thiếu cỡ thì máy co giãn cho khít khung block mẫu.");

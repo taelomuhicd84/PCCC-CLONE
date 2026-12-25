@@ -19,20 +19,20 @@ namespace TKPCCC
             string ten = PhienHutKhoi.TenHe();
             List<ObjectId> dsQuat = TT_HkTim(db, tr, ten, delegate(Entity e, Dictionary<string, string> xd) { return TT_HkXd(xd, "hk") == "quat"; });
             BlockReference brQuat = dsQuat.Count == 0 ? null : tr.GetObject(dsQuat[0], OpenMode.ForRead) as BlockReference;
-            DynamicBlockReferenceProperty kieu = brQuat == null ? null : TT_HkThamSo(brQuat, "Kieu");
+            string kieu = brQuat == null ? null : TT_HkThamSo(brQuat, "Kieu", null, p => Convert.ToString(p.Value)); // giữ trạng thái đang chọn ở quạt trên bản vẽ
             Dictionary<string, double[]> daDo = new Dictionary<string, double[]>();
             KhoiHk quat = null;
             DoKhoiHk doKhoi = delegate(string vaiTro, Dictionary<string, double> so, Dictionary<string, string> chon)
             {
-                if (vaiTro == "HK_QUAT" && kieu != null) chon["Kieu"] = Convert.ToString(kieu.Value); // giữ trạng thái đang chọn ở quạt trên bản vẽ
+                if (vaiTro == "HK_QUAT" && kieu != null) chon["Kieu"] = kieu;
                 string khoa = vaiTro + "|" + string.Join("|", new List<double>(so.Values).ConvertAll(delegate(double x) { return SoVn.Inv(x, 1); }).ToArray()) + "|" + string.Join("|", new List<string>(chon.Values).ToArray());
                 double[] k;
                 if (!daDo.TryGetValue(khoa, out k)) daDo[khoa] = k = TT_HkDoKhoi(db, tr, vaiTro, so, chon);
                 return k;
             };
-            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY))
+            foreach (KhoiHk k in PhuKienHk.Dung(kq.Tuyen, kq.Ts, doKhoi, PhienHutKhoi.LuuY, dsQuat.Count == 0 ? 0 : TT_HkDocTuong(tr, dsQuat[0], m)))
             {
-                if (k.VaiTro == "HK_QUAT") { quat = k; continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
+                if (k.VaiTro == "HK_QUAT") { quat = k; kq.OngDung = PhienHutKhoi.Tho.OngDung = k.So["Rong"] < kq.Tuyen.Nut[0].Rong; PhienHutKhoi.Tho.CoVe = Hk.VietCo(kq.Tuyen.Nut[0].Rong, kq.Tuyen.Nut[0].Cao); continue; }      // quạt đã có trên bản vẽ, chỉ chỉnh lại
                 Dictionary<string, string> dau = TT_HkDau("hkphu", ten);
                 dau["nut"] = k.Nut.ToString(CultureInfo.InvariantCulture);
                 foreach (List<double[]> n in k.Net)

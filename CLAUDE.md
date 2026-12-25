@@ -62,10 +62,13 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 - Quy trình nào lặp lại và hay thì gom thành skill (người dùng dặn 2026-10-31).
 
 ## Quy tắc chung
-- Đối chiếu (khảo sát, thẩm định) LUÔN ra BẢNG ĐỐI CHIẾU (người dùng dặn 2026-11-03): file `bang_doi_chieu.md` + Excel ĐỦ dòng, gửi bằng
+- Khảo sát LUÔN ra BẢNG ĐỐI CHIẾU (người dùng dặn 2026-11-03): file `bang_doi_chieu.md` + Excel ĐỦ dòng, gửi bằng
   SendUserFile; KHÔNG dán bảng vào chat (tốn token output, người dùng dặn 2026-11-03, thay luật 2026-11-02). Chat chỉ: đường dẫn file,
   đếm theo kết luận, điểm cần người dùng xem xét, số liệu cần bổ sung.
-- Tư vấn, thẩm định: Claude chỉ BÁO CÁO (nhận diện, đánh giá, phương án, khả thi, căn cứ), không hỏi người dùng chọn; luôn ghi chú lên PDF.
+- Thẩm định giao ĐÚNG HAI FILE (người dùng chốt 2026-12-25): PDF tóm tắt + chỉ các trang có lỗi, và Word kiến nghị + hướng dẫn chỉnh sửa; bảng đối chiếu vẫn lập nhưng để trong
+  `12_KET_QUA`, chỉ gửi khi hỏi. Trước tiên phải nhận đúng loại hồ sơ (thẩm định, thẩm duyệt điều chỉnh, thẩm định cải tạo) và diện thẩm định; bản vẽ nhắc hồ sơ đã duyệt thì
+  kiến nghị số 1 là nộp hồ sơ cũ. Mỗi kiến nghị có hiện trạng, điều khoản đã đọc nguyên văn, cách sửa: skill `tkpccc-tham-dinh`.
+- Tư vấn, thẩm định: Claude chỉ BÁO CÁO (tư vấn: nhận diện, đánh giá, phương án, khả thi, căn cứ; thẩm định: kiến nghị, căn cứ, hướng dẫn sửa), không hỏi người dùng chọn; luôn ghi chú lên PDF.
   Chi tiết và các bài học đã train nằm trong skill `tkpccc-khao-sat-tu-van`, `tkpccc-tham-dinh`.
 - Không trùng lắp, không làm việc thừa (người dùng dặn 2026-11-03): một số liệu một chỗ rồi link tới; chỉ làm, chỉ tra phần công việc
   yêu cầu và đối tượng có thật (không có hệ thống thì không tra chi tiết hệ thống đó); kết luận biết trước thì điền hàng loạt, không giao agent.

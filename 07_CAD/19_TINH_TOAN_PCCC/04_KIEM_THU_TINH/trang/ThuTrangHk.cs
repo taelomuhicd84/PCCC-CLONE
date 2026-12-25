@@ -80,8 +80,11 @@ public static partial class ThuTrangTl
         SoiHai(cs, "4_tuyen_loi");
         h = BamHk("Excel"); Kt("  Excel bi chan, noi loi", h.Contains("Lỗi 1") && h.Contains("khoanh đỏ"), h);
 
+        PhienHutKhoi.Tho.He = "HK-09"; hk.MoLai(); Bom(); h = BamHk("Thuyết minh"); PhienHutKhoi.Tho.He = "";
+        Kt("HK tuyen cua he khac: bao loi, chi nut, khong ghi ho so", ChuHk().StartsWith("TUYẾN CÓ LỖI") && !ChuHk().Contains("H cần") && h.Contains("Tuyến đang giữ là của hệ HK-09, bấm Quét lại tuyến"), ChuHk() + h);
+
         // ----- 6. bản vẽ khác; không có bản vẽ -----
-        doc.Name = "khac.dwg"; hk.MoLai(); Bom(); Kt("HK ban ve khac: bao", ChuHk().StartsWith("BẢN VẼ KHÁC") && ChuHk().Contains("hk.dwg"), ChuHk());
+        doc.Name = "khac.dwg"; hk.MoLai(); Bom(); Kt("HK ban ve khac: bao", ChuHk().StartsWith("BẢN VẼ KHÁC") && ChuHk().Contains("hk.dwg") && ChuHk().Contains("số đã gõ của bản vẽ kia mất"), ChuHk());
         n = gui.Count; h = BamHk("4 Vẽ kết quả"); Kt("  Ve bi chan", h.Contains("bản vẽ khác") && gui.Count == n, h); doc.Name = "hk.dwg";
         var ds = Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager; ds.MdiActiveDocument = null; h = BamHk("1 Quét mặt bằng"); ds.MdiActiveDocument = doc;
         Kt("HK khong co ban ve: bao, cua so khong bien mat", h.Contains("Chưa mở bản vẽ") && cs.Visible, h);
@@ -112,6 +115,8 @@ public static partial class ThuTrangTl
         Kt("HK doi he: sang vung cua he kia, co luu y cua he do", Convert.ToString(OHk("HK_VTEN", 0).Value).EndsWith("HK-T1-P") && Convert.ToString(OHk("HK_Q", 0).Value) == "" && ChuHk().Contains("Lưu ý của hệ HK-T1-P"), ChuHk());
         heChon.SelectedItem = "HK-T2-P"; Bom(); Kt("  quay lai: so vua go con", Convert.ToString(OHk("HK_Q", 0).Value) == "7000", Convert.ToString(OHk("HK_Q", 0).Value));
 
+        Lenh.TT_HkTin = "Lệnh vừa rồi chưa chạy xong: đang ở layout."; hk.MoLai(); Bom(); Kt("HK lenh loi: cau loi len dau trang", ChuHk().Contains("• Lệnh vừa rồi chưa chạy xong: đang ở layout."), ChuHk());
+        Lenh.TT_HkTin = ""; hk.MoLai(); Bom(); Kt("  lenh sau chay duoc: het cau loi", !ChuHk().Contains("Lệnh vừa rồi"), ChuHk());
         PhienHutKhoi.Ts = ThamSoHk.TaoMacDinh(); Hk.Tim(PhienHutKhoi.Ts, "HK_TEN").GiaTri = "HK-T2-P"; GoHk("HK_Q", 0, "8000"); // như spec chạy lúc trang đang mở
         Kt("HK phien thay o luc trang dang mo: nap lai luoi, co bao", ChuHk().Contains("trang đã nạp lại") && PhienHutKhoi.Ts.Contains((ThamSo)OHk("HK_Q", 0).OwningRow.Tag) && Convert.ToString(OHk("HK_Q", 0).Value) == "", ChuHk());
         GoHk("HK_Q", 0, "8000"); Kt("  go lai: vao phep tinh, het bao", ChuHk().Contains("Q 8.000") && !ChuHk().Contains("trang đã nạp lại"), ChuHk());

@@ -21,14 +21,14 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 3. Xem ô của từng vùng trước hết: **Loại vùng, vật cháy**, **Cao từ sàn tới mép dưới lớp khói**, **Có sprinkler**. Ba ô này đổi Q nhiều nhất.
 4. Bấm **2 Đề xuất tuyến** (`PCCC_TT_HK_DEXUAT`): máy vẽ tim ống, miệng hút, nhãn cỡ.
 5. Kéo sửa tuyến bằng lệnh AutoCAD thường: dời miệng, kéo đỉnh, thêm nhánh. Sửa cỡ ống thì sửa chữ ở nhãn, vd `600x300`; lần sau máy giữ đúng cỡ đó.
-6. Bấm **3 Quét lại tuyến** (`PCCC_TT_HK_TUYEN`), Enter. Tuyến tự vẽ từ đầu thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín hoặc block).
+6. Bấm **3 Quét lại tuyến** (`PCCC_TT_HK_TUYEN`), Enter. Tuyến tự vẽ từ đầu thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín hoặc block). Vừa thêm nhánh thì chọn cả tuyến cũ, miệng cũ lẫn nhánh mới: Enter chỉ lấy nét máy đã nhận từ trước.
 7. Thay số tạm tính ở các ô Ống xả, trục đứng; Miệng, van; Đường kính cổ quạt.
 8. Bấm **4 Vẽ kết quả** (`PCCC_TT_HK_VE`): nhãn, số nút, hai bảng lên bản vẽ. Enter = giữ chỗ bảng cũ.
 9. **Thuyết minh** (HTML, in ra PDF) · **Excel** (bảng cột áp đúng mẫu, công thức sống). Hai nút này chỉ chạy khi đã có tuyến ống không lỗi.
 
 - Tuyến lỗi (hở, vòng kín, miệng xa ống) thì có vòng đỏ và chữ ngay tại chỗ sai trên bản vẽ. Sửa xong bấm 3 thì vòng đỏ mất.
-- Ô đã gõ mất khi đóng AutoCAD; tuyến, nhãn, bảng còn trong bản vẽ. Mở lại thì quét mặt bằng lại, chưa quét thì máy không vẽ đè lên bảng cũ.
-- Đổi Tên hệ là sang hệ khác: phải bấm **1 Quét mặt bằng** lại. Đổi tên mà chưa quét thì có cảnh báo, máy không vẽ đè.
+- Ô đã gõ mất khi đóng AutoCAD hoặc khi quét ở bản vẽ khác; tuyến, nhãn, bảng còn trong bản vẽ. Mở lại thì quét mặt bằng lại (hệ máy vẽ tự động thì bấm **Tự động từ vùng**, mục 11.4), chưa quét thì máy không vẽ đè lên bảng cũ.
+- Đổi Tên hệ là sang hệ khác: phải bấm **1 Quét mặt bằng** lại. Đổi tên mà chưa quét thì có cảnh báo, máy không vẽ đè. Xem hệ khác của lượt tự động thì chọn ở ô đầu trang, đừng gõ Tên hệ. Lỡ gõ rồi bấm nút 2, 3 hoặc 4 thì máy dừng, không ghép tuyến hệ này với vùng hệ kia: chọn lại hệ ở đầu trang (hệ quét tay thì gõ lại tên cũ), bấm **3 Quét lại tuyến**, Enter.
 - Quét chọn miệng hút: máy bỏ thiết bị PCCC của plugin (đầu báo, đầu phun...), nhận từ hai loại block trở lên thì nhắc tên.
 
 ## 3. Số liệu vào
@@ -225,7 +225,7 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 1. Mở thẻ **Vùng tự động**, sửa ô công trình đã biết: Loại nhà, Số tầng, Chiều cao PCCC. Để trống cũng chạy, máy lấy mặc định và ghi lưu ý.
 2. Bấm **Tự động từ vùng**, bấm hai góc cửa sổ quanh mọi mặt bằng cần xét. Chừa chỗ trống bên dưới cửa sổ: bảng kết quả vẽ ở đó.
 3. Chờ máy chạy, mỗi tầng tới hơn một phút. Phím Esc dừng.
-4. Đọc các dòng Lưu ý ở đầu trang. Hệ nào máy chưa làm được thì có lý do ở đó.
+4. Đọc các dòng Lưu ý ở đầu trang. Hệ nào máy chưa làm được thì có lý do ở đó. Lưu ý chung của cả lượt còn in ở dòng Chung cuối bảng tổng hợp, trong thuyết minh và Excel của từng hệ.
 5. Soát lưới vùng: cột Hút, Lý do, Xem lại. Sai thì bật tắt cột Hút.
 6. Chọn từng hệ ở hộp cạnh nút Tự động từ vùng, soát thẻ Số liệu, thẻ Kết quả.
 7. Sửa ô hoặc bật tắt vùng xong thì bấm lại **Tự động từ vùng**, Enter = cửa sổ lần trước. Bản vẽ cũ của máy được thay.
@@ -236,24 +236,25 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 - Hành lang bị cắt thành nhiều mảnh chung cạnh, hoặc thông nhau qua ô mở không có cửa, thì gộp thành một vùng; Lưu ý ghi toạ độ từng ô mở để bạn soát. Ở giữa có cửa hay màn ngăn khói thì kéo ranh một vùng lùi khỏi chỗ giáp, khỏi ô mở trên 10 mm rồi chạy lại.
 - Ô mở có cánh cửa, hoặc có một nét chắn ngang như cửa cuốn, thì để hai vùng riêng. Chỗ nào không chắc máy ghi toạ độ ở Lưu ý.
 - Dò QCVN 06, D.2, D.3 theo tên phòng, hình vùng, ô công trình. Hành lang và phòng tách hệ riêng, mỗi tầng một hệ.
-- Đặt quạt ở trục kỹ thuật có chữ, gần vùng nhất; không có thì hộp không chữ gần đó; không có nữa thì mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà, lấy chỗ có cột áp nhỏ nhất. Không có mảng rộng thì lấy mảng từ 0,5 m kèm lời nhắc xoay ống đứng khi xuyên tường; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Tự soát hai thứ máy không nhận ra: chiếu nghỉ của thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét trên bản vẽ không tô hatch tường.
+- Đặt quạt ở trục kỹ thuật có chữ, gần vùng nhất; không có thì hộp không chữ gần đó; không có nữa thì mảng tường ngoài đặc rộng từ 1 m, né ô cửa, cửa sổ, cột, thang ngoài nhà, lấy chỗ có cột áp nhỏ nhất. Không có mảng rộng thì lấy mảng từ 0,5 m; không có mảng nào thì máy đặt tạm và nhắc dời quạt. Ống rộng hơn mảng tường thì máy vẽ ống quay đứng, cạnh thấp nằm dọc tường, thêm côn chuyển trước tường, nhãn quạt có dòng "ống đứng"; bảng chưa cộng tổn thất thêm của côn này và của co khi ống quay đứng. Khung vẽ ở quạt là cỡ ống xuyên tường, không phải cỡ thân quạt. Ống xả đi ngoài tường thì tự soát cửa sổ, ban công phía trên, máy chỉ xét mặt bằng đặt quạt. Tự soát thêm hai thứ máy không nhận ra: chiếu nghỉ của thang ngoài nhà; cửa cuốn, lối mở chỉ vẽ hai nét trên bản vẽ không tô hatch tường.
 - Sảnh thông tầng: máy báo phải hút nhưng để tắt, chưa dựng được hệ nối nhiều tầng.
 
 ### 11.3 Số máy tự ước, phải soát
 | Số | Máy lấy | Sửa ở |
 |---|---|---|
-| Rộng cánh cửa của hành lang | cánh cửa lớn đọc được ra thang hoặc ra ngoài; không đọc được thì 0,9 m (quy ước) | ô Rộng cánh cửa lớn nhất |
+| Rộng cánh cửa của hành lang | cánh cửa lớn đọc được ra thang hoặc ra ngoài, chưa xét cửa của sảnh mở thông với hành lang; không đọc được thì 0,9 m (quy ước) | ô Rộng cánh cửa lớn nhất |
 | Ống không có trên mặt bằng | từ sàn tầng lên mái cộng 2 m, 2 co cong (quy ước) | ô Chiều dài, Số co ở phần đó |
 | Số tầng nhà | 2, hoặc số mặt bằng quét được | ô Số tầng |
 | Chiều cao PCCC | ước theo số tầng | ô Chiều cao PCCC |
 | Tầng hầm | theo tên mặt bằng; không đọc được tên thì coi là tầng nổi | ô Mặt bằng là hầm |
-| Chỗ đặt quạt | như 11.2 | kéo quạt trên bản vẽ |
+| Chỗ đặt quạt | như 11.2 | kéo quạt rồi chạy lại Tự động từ vùng |
 | Vùng giáp mặt ngoài | nhìn ra 3 m không gặp phòng nào | bật tắt cột Hút |
 
 ### 11.4 Kéo sửa
-- Dời quạt: kéo block quạt rồi chạy lại Tự động từ vùng, máy đi ống theo chỗ mới.
-- Tự vẽ, thêm nhánh: làm như mục 2, bấm **3 Quét lại tuyến**. Lần tự động sau máy giữ nguyên tuyến của hệ đó, chỉ tính lại.
-- Muốn máy đi ống lại từ đầu thì xoá nét tự vẽ, hoặc bấm **2 Đề xuất tuyến**.
+- Dời quạt: kéo block quạt rồi chạy lại Tự động từ vùng, máy đi ống theo chỗ mới và đo lại mảng tường ở đó, quạt lệch khỏi mặt tường tới 0,5 m vẫn đo được. Quạt đã có trên bản vẽ thì máy giữ nguyên chỗ; muốn máy chọn lại thì xoá quạt rồi chạy lại, khi đó tuyến đã kéo, cỡ ống đã sửa cũng vẽ lại từ đầu; có nét ống tự vẽ thì xoá cả nét đó. Ký hiệu quạt / trục đứng giữ như cũ, cần đổi thì chọn ở nút trạng thái `Kieu` của block quạt. Kéo quạt khỏi mảng tường máy đã đo mà chỉ bấm **3 Quét lại tuyến** thì máy nhắc: chỗ mới chưa kiểm cột, ô cửa, cửa sổ, bề rộng tường.
+- Mở lại bản vẽ đã có hệ máy vẽ tự động: bấm **Tự động từ vùng**, quét lại hai góc. Quạt, tuyến đã sửa được giữ; số đã gõ phải gõ lại.
+- Tự vẽ, thêm nhánh: làm như mục 2, bấm **3 Quét lại tuyến** rồi chọn cả tuyến cũ, miệng cũ lẫn nhánh mới; chọn nhầm thì Undo rồi bấm 3, Enter. Lần tự động sau máy giữ nguyên tuyến của hệ đó, chỉ tính lại.
+- Muốn máy đi ống lại từ đầu thì xoá nét tự vẽ rồi chạy lại, hoặc bấm **2 Đề xuất tuyến** và chọn Co (Enter là giữ tuyến cũ); nét tự vẽ vẫn còn trên bản vẽ, không cần thì tự xoá.
 - Đổi cỡ một đoạn: kéo bề rộng ngay trên block ống, hoặc sửa chữ ở nhãn, rồi bấm **3 Quét lại tuyến**.
 - Đổi tên phòng rồi chạy lại: hệ cũ của phòng đó giữ tên, chỗ quạt và số đã gõ. Ranh vùng đổi trên 5 % diện tích thì số gõ cho vùng không còn dùng, Lưu ý kể ra để gõ lại.
 - COPY mặt bằng đã có hệ rồi quét bản copy: máy đổi tên hệ của bản copy, bản gốc giữ nguyên.
@@ -262,5 +263,5 @@ Lệnh `PCCC_TT_HK_TUDONG`, nút **Tự động từ vùng**. Kết quả chỉ 
 ### 11.5 Thay block
 1. Vẽ sẵn block của bạn trên bản vẽ. Tên phải khác tên block mẫu (tên bắt đầu bằng `HK_`); trùng thì đổi bằng RENAME.
 2. Bấm **Thay block**, chọn vai trò, bấm **Lấy block trên bản vẽ thay**, rồi bấm vào block đó.
-3. Máy vẽ lại mọi hệ đang giữ. Các bản vẽ sau cũng dùng block này. **Trả về mẫu** là bỏ block đã thay.
-Block động có đúng tên tham số như block mẫu thì đổi cỡ theo ống. Block khác thì máy co giãn cho khít khung block mẫu.
+3. Máy vẽ lại mọi hệ đang giữ. Vừa mở lại bản vẽ, chưa mở hệ nào thì hình chưa đổi: hệ máy vẽ tự động thì bấm **Tự động từ vùng**, hệ quét tay thì bấm **1 Quét mặt bằng** rồi **4 Vẽ kết quả**. Các bản vẽ sau cũng dùng block này. **Trả về mẫu** là bỏ block đã thay.
+Block động có đúng tên tham số như block mẫu thì đổi cỡ theo ống: ống `Rong`, `Dai`; co `Rong`, `Kieu`; côn `Rong1`, `Rong2`, `Dai`; tê, chữ thập `Rong1`, `Rong2`, `RongN`; chạc ba `Rong`, `RongN`; miệng `Rong`, `Cao`; van `Rong`, `Loai`; quạt `Rong`, `Cao`, `Kieu`. Block khác thì máy co giãn cho khít khung block mẫu.

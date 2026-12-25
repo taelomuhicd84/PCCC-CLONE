@@ -168,14 +168,15 @@ namespace TKPCCC.TinhToan.HutKhoi
             if (kq.Dong != null) foreach (DongCotAp d in kq.Dong) if (d.Tam) tam.Add(d.Ten);
             so.LuuYDau = Hk.THAM_KHAO + (tam.Count > 0 ? "\nCòn " + tam.Count + " số tạm tính (*): " + string.Join("; ", tam.ToArray()) + "." : "")
                 + (Hk.Chu(kq.Ts, "HK_Q").Length > 0 || kq.QRo > 0 ? "\n" + CauLuuLuong(kq) + "." : "") + (kq.Dong != null ? "\n" + PhienHutKhoi.CAU_EI_XA : "");
-            so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn to: quạt. Ống xả, trục đứng không có trên mặt bằng.";
+            so.ChuThichAnh = "Mặt bằng tuyến ống. Nét đỏ: tuyến bất lợi nhất; số trong vòng tròn: số nút; vòng tròn không số: quạt. Ống xả, trục đứng không có trên mặt bằng.";
             so.Bang = Bang(kq, false);
             so.GhiChu.AddRange(new string[] {
                 "Phụ lục H của TCVN 5687:2024 là phụ lục tham khảo. Cột áp tính theo khí tiêu chuẩn như bảng mẫu. H cần là cột áp toàn phần: catalogue ghi áp tĩnh thì cộng áp động ở cửa ra quạt rồi mới so.",
                 "Hệ số co cong, co vát (ASHRAE CR3-1, CR3-6) không kèm hiệu chỉnh Reynolds.",
                 "Chưa kể lọt khí " + (kq.QRo > 0 ? "" : "qua van đóng và ") + "qua thành ống, tổn thất hộp góp ở quạt.",
                 "Trường hợp được miễn hút khói: xem QCVN 06, D.3. Gara kín tự lái xe vào chỗ đỗ không được miễn theo đoạn a, b.",
-                "Giới hạn chịu lửa của ống, van: QCVN 06, D.9 b, c. Ống được miễn chỉ khi đủ cả ba điều kiện ở CHÚ THÍCH 4 (chiều dày thép, sprinkler trên và dưới ống, giá treo đỡ); van thì không được miễn.",
+                "Giới hạn chịu lửa của ống, van: QCVN 06, D.9 b, c. Ống được miễn khi nằm trong kênh, giếng kỹ thuật có bao che ngăn cháy với giới hạn chịu lửa tương đương (CHÚ THÍCH 1), hoặc khi đủ cả ba điều kiện ở CHÚ THÍCH 4 (chiều dày thép, sprinkler trên và dưới ống, giá treo đỡ); van thì không được miễn.",
+                "Chỗ đặt quạt: QCVN 06, D.9. Trong gian phòng riêng có kết cấu bao che chịu lửa không thấp hơn yêu cầu của ống dẫn khói đi xuyên qua nó, hoặc ngay trong gian phòng mà quạt bảo vệ; trên mái, ngoài nhà thì phải có bao che không cho người lạ tiếp cận; trên tường ngoài thì phải đáp ứng D.9 d.",
                 "Bù khí: phải thiết kế cấp không khí vào theo QCVN 06, D.14.5; bảng này chưa tính.",
                 "Vị trí xả khói: QCVN 06, D.9 d (khoảng cách tới cửa hút không khí, ô cửa, mặt đất)." });
         }
@@ -285,6 +286,14 @@ namespace TKPCCC.TinhToan.HutKhoi
                 double w = HinhPhang.RongChu(t.Chu, cao);
                 Dat(h, chu, net, t, w, 1.4 * cao, DocDoan(nut[i], nut[nut[i].Cha], goc[i], w, cao, 1, 4, 0.3), false);
             }
+            // Nhãn quạt xếp dòng cho hẹp, bớt đè nét nền. "Quạt" đứng đầu: VeHk nhận chữ tên vùng bằng đầu câu
+            List<string> cq = new List<string> { "Quạt " + TenHe(kq), SoVn.Viet(kq.QQuat, 0) + " m³/h, " + SoVn.Viet(kq.HChon, 0) + " Pa" };
+            if (kq.OngDung) cq.Add("ống đứng " + Hk.VietCo(nut[0].Cao, nut[0].Rong));
+            double rq = cq.Max(s => HinhPhang.RongChu(s, cao)), hang = 1.6 * cao, nua = (cq.Count - 1) * hang / 2;
+            ChuPhang tq = ChuMoi(cq[0], cao, 0, Hk.LOP_NHAN);
+            Dat(h, chu, net, tq, rq, 2 * nua + 1.4 * cao, QuanhQuat(nut[0], rq, nua, cao), false);
+            tq.V += nua;
+            for (int i = 1; i < cq.Count; i++) { ChuPhang t = ChuMoi(cq[i], cao, 0, Hk.LOP_NHAN); t.U = tq.U; t.V = tq.V - i * hang; h.Chu.Add(t); }
             for (int i = 0; i < nut.Count; i++)
             {
                 ChuPhang t = ChuMoi(nut[i].So.ToString(), cao, 0, Hk.LOP_NHAN);
@@ -318,6 +327,19 @@ namespace TKPCCC.TinhToan.HutKhoi
                         d.Add(new double[] { (a.X + b.X) / 2 + doc * c - ngang * s, (a.Y + b.Y) / 2 + doc * s + ngang * c, 1.2 * k + 0.4 * p + Math.Abs(doc) / w });
                     }
             return d.OrderBy(delegate(double[] x) { return x[2]; }).ToList();
+        }
+
+        /// Chỗ đặt nhãn quạt: trên, dưới, phải, trái quạt, xa dần. w: bề rộng khối chữ; nua: nửa bề cao khối chữ, chưa kể một dòng.
+        static IEnumerable<double[]> QuanhQuat(NutHk n, double w, double nua, double cao)
+        {
+            double r = Math.Max(0.3, Math.Max(n.Rong, n.Cao) / 2000.0) + cao;
+            for (int k = 0; k < 8; k++, r += 1.5 * cao)
+            {
+                yield return new double[] { n.X, n.Y + r + nua };
+                yield return new double[] { n.X, n.Y - r - nua };
+                yield return new double[] { n.X + r + w / 2, n.Y };
+                yield return new double[] { n.X - r - w / 2, n.Y };
+            }
         }
 
         /// Chỗ đặt vòng số: bốn hướng lệch 45° khỏi tim, xa dần.

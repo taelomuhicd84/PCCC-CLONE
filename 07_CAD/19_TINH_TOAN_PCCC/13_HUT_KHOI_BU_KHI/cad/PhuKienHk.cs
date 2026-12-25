@@ -9,16 +9,17 @@ namespace TKPCCC.TinhToan.HutKhoi
     {
         const double THANG = 5, LECH = 2;                               // độ: dưới 5° là đi thẳng (y CotApHk); co, tê mẫu nhận lệch 2°
         const double QUA_MIENG = 100, CON_NGAN = 300, CON_DOC = 1.5, CON_BOI = 50, CON_PHAN = 0.6, VAN_CACH = 300, VAN_NUA = 100, SAI = 1; // mm, quy ước
+        const double MAU_TUONG = 50;                                    // mm: máy dò tường theo mẫu cách nhau 50, bề rộng thật có thể kém chừng đó
 
-        /// Cần cỡ mọi đoạn (CotApHk.Tinh đã chạy). doKhoi null hoặc trả null ⇒ chân của block mẫu. Lưu ý thêm vào luuY.
-        public static List<KhoiHk> Dung(TuyenHk t, List<ThamSo> ts, DoKhoiHk doKhoi, List<string> luuY)
+        /// Cần cỡ mọi đoạn (CotApHk.Tinh đã chạy). doKhoi null hoặc trả null ⇒ chân của block mẫu. Lưu ý thêm vào luuY. tuong: bề rộng mảng tường tính đều hai bên quạt, mm; 0 = không rõ.
+        public static List<KhoiHk> Dung(TuyenHk t, List<ThamSo> ts, DoKhoiHk doKhoi, List<string> luuY, double tuong = 0)
         {
             List<KhoiHk> kq = new List<KhoiHk>();
             List<NutHk> nut = t.Nut;
             int n = nut.Count;
             if (n < 2) return kq;
             // theo đoạn i (từ nút i về nút cha), mm: chân ở đầu, ở cuối; côn ở đầu, ở cuối; phần cuối đoạn mang cỡ đoạn sau; phần đoạn này lùi quá nút đầu
-            double[] dai = new double[n], goc = new double[n], dau = new double[n], cuoi = new double[n], conDau = new double[n], conCuoi = new double[n], ho = new double[n], lui = new double[n];
+            double[] dai = new double[n], goc = new double[n], dau = new double[n], cuoi = new double[n], conDau = new double[n], conCuoi = new double[n], ho = new double[n], lui = new double[n], nuaMieng = new double[n];
             for (int i = 1; i < n; i++)
             {
                 NutHk b = nut[nut[i].Cha];
@@ -30,6 +31,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             foreach (int c in t.Con(0)) if (chinh < 0 || nut[c].Q > nut[chinh].Q + 1e-6) chinh = c;
             KhoiHk quat = Khoi("HK_QUAT", nut[0], goc[chinh], 0);
             quat.So["Rong"] = nut[0].Rong; quat.So["Cao"] = nut[0].Cao; quat.Chon["Kieu"] = "Truc dung";
+            bool quay = QuayQuat(quat.So, tuong, luuY);
             kq.Add(quat);
             double[] khungQuat = Khung(quat, doKhoi);
             foreach (int c in t.Con(0))
@@ -58,19 +60,21 @@ namespace TKPCCC.TinhToan.HutKhoi
                 if (pk[k] != null && pk[k].VaiTro != "") doChan(k);
             }
             // Đoạn ngắn hơn hai chân: phụ kiện có chân dài hơn mà là co cong 90 thì đổi sang co vuông (chân ngắn một nửa), không thì bỏ. Mỗi lượt xét hết rồi mới sửa để kết quả không theo thứ tự nút.
-            int vuong = 0;
+            double conQuat = quay && quat.So["Rong"] < nut[chinh].Rong ? DaiCon(nut[chinh].Rong, quat.So["Rong"]) : 0;
+            List<int> vuong = new List<int>();
             while (true)
             {
                 HashSet<int> bo = new HashSet<int>();
                 for (int i = 1; i < n; i++)
                 {
                     int j = nut[i].Cha;
-                    if (dau[i] + cuoi[i] <= dai[i] + SAI) continue;
+                    double con = i == chinh && dau[i] > 0 && pk[i].VaiTro == "HK_CO" && pk[i].Chon["Kieu"] == "Cong 90" ? conQuat : 0; // co cong nhường chỗ cho côn trước quạt
+                    if (dau[i] + cuoi[i] + con <= dai[i] + SAI) continue;
                     if (j > 0 && cuoi[i] >= dau[i] - 1e-6) bo.Add(j); else if (dau[i] > 0) bo.Add(i);
                 }
                 if (bo.Count == 0) break;
                 foreach (int k in bo)
-                    if (pk[k].VaiTro == "HK_CO" && pk[k].Chon["Kieu"] == "Cong 90") { pk[k].Chon["Kieu"] = "Vat 90"; doChan(k); vuong++; }
+                    if (pk[k].VaiTro == "HK_CO" && pk[k].Chon["Kieu"] == "Cong 90") { pk[k].Chon["Kieu"] = "Vat 90"; doChan(k); vuong.Add(nut[k].So); }
                     else { pk[k] = Khoi("", nut[k], 0, k); dau[k] = 0; foreach (int c in t.Con(k)) cuoi[c] = 0; }
             }
 
@@ -79,6 +83,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 List<int> con = t.Con(k);
                 double mieng = 0;
                 foreach (int z in nut[k].Mieng) mieng = Math.Max(mieng, t.Mieng[z].Rong / 2.0 + QUA_MIENG);
+                nuaMieng[k] = Math.Max(0, mieng - QUA_MIENG);
                 if (con.Count == 0) { lui[k] = mieng; continue; }
                 bool doi = nut[con[0]].Rong != nut[k].Rong || nut[con[0]].Cao != nut[k].Cao;
                 if (pk[k] == null) { if (doi) { conCuoi[con[0]] = DaiCon(nut[con[0]].Rong, nut[k].Rong); ho[con[0]] = mieng; } }
@@ -87,7 +92,8 @@ namespace TKPCCC.TinhToan.HutKhoi
                     foreach (int c in con)
                         if (Math.Abs(Math.Sin(goc[c] - goc[k])) > 0.5 && nut[c].Rong < pk[k].So["RongN"]) conCuoi[c] = DaiCon(nut[c].Rong, pk[k].So["RongN"]);
             }
-            int ngan = 0, matCon = 0;
+            if (conQuat > 0) conCuoi[chinh] = conQuat;
+            int ngan = 0, matCon = 0, conNgan = 0;
             for (int i = 1; i < n; i++)
             {
                 double con = dai[i] - dau[i] - cuoi[i];
@@ -99,6 +105,7 @@ namespace TKPCCC.TinhToan.HutKhoi
                 conDau[i] = Vua(conDau[i], toiDa); conCuoi[i] = Vua(conCuoi[i], toiDa);
                 if (canDau && conDau[i] == 0) matCon++;
                 if (canCuoi && conCuoi[i] == 0) matCon++;
+                foreach (double x in new double[] { conDau[i], conCuoi[i] }) if (x > 0 && x < CON_NGAN) conNgan++;
                 if (ho[i] > 0) lui[nut[i].Cha] = ho[i];
             }
 
@@ -114,6 +121,12 @@ namespace TKPCCC.TinhToan.HutKhoi
                 d /= 2000;                                              // vòng tròn che chỗ các ống gặp nhau
                 pk[k].Net.Add(new List<double[]> { new double[] { nut[k].X - d, nut[k].Y, 1 }, new double[] { nut[k].X + d, nut[k].Y, 1 }, new double[] { nut[k].X - d, nut[k].Y, 0 } });
             }
+            // Van ở đoạn vào quạt, sau phụ kiện, côn, miệng ở đầu đoạn; đoạn đó không đủ chỗ thì lùi về đoạn trước, miễn chưa qua miệng hay chỗ gộp nhánh
+            Func<int, double> dauVan = i => Math.Max(dau[i] + conDau[i], nuaMieng[i]), trong = i => dai[i] - cuoi[i] - ho[i] - conCuoi[i] - dauVan(i);
+            int van = chinh;
+            while (trong(van) < 2 * VAN_NUA && nut[van].Mieng.Count == 0 && t.Con(van).Count == 1) van = t.Con(van)[0];
+            bool chat = trong(van) < 2 * VAN_NUA;
+            if (chat) van = chinh;
             for (int i = 1; i < n; i++)
             {
                 double tu = dau[i] + conDau[i] - lui[i], den = dai[i] - cuoi[i] - ho[i] - conCuoi[i];
@@ -124,25 +137,43 @@ namespace TKPCCC.TinhToan.HutKhoi
                     kq.Add(o);
                 }
                 int k = nut[i].Cha;
-                if (conCuoi[i] > 0) kq.Add(Con(Tai(Khoi("HK_CON", nut[i], goc[i], k), den), nut[i].Rong, pk[k] == null ? nut[k].Rong : pk[k].So["RongN"], conCuoi[i]));
+                if (conCuoi[i] > 0) kq.Add(Con(Tai(Khoi("HK_CON", nut[i], goc[i], k), den), nut[i].Rong, k == 0 ? quat.So["Rong"] : pk[k] == null ? nut[k].Rong : pk[k].So["RongN"], conCuoi[i]));
                 if (conDau[i] > 0) kq.Add(Con(Tai(Khoi("HK_CON", nut[i], goc[i], i), dau[i]), nut[t.Con(i)[0]].Rong, nut[i].Rong, conDau[i]));
-                if (i != chinh || !(Hk.So(ts, "HK_NVAN") > 0)) continue;
-                if (den - tu <= SAI) { luuY.Add("Đoạn ống vào quạt quá ngắn, chưa vẽ được van chặn lửa."); continue; }
+                if (i != van || !(Hk.So(ts, "HK_NVAN") > 0)) continue;
+                if (chat) luuY.Add("Đoạn ống vào quạt quá ngắn cho van chặn lửa: " + (den - tu <= SAI ? "chưa vẽ van." : "van vẽ đè miệng hoặc phụ kiện, tự dời lại."));
+                if (den - tu <= SAI) continue;
                 double cho = den - VAN_CACH - VAN_NUA;
-                KhoiHk v = Tai(Khoi("HK_VAN", nut[i], goc[i], i), cho - VAN_NUA < tu ? (tu + den) / 2 : cho);
+                KhoiHk v = Tai(Khoi("HK_VAN", nut[i], goc[i], i), cho - VAN_NUA < dauVan(i) ? (Math.Min(dauVan(i), den) + den) / 2 : cho);
                 if (v.Goc > Math.PI / 2 + 1e-9) v.Goc -= Math.PI; else if (v.Goc <= -Math.PI / 2 + 1e-9) v.Goc += Math.PI; // chữ trong block đọc xuôi; hình van đối xứng
                 v.So["Rong"] = nut[i].Rong; v.Chon["Loai"] = "MFD";
                 kq.Add(v);
             }
 
-            if (vuong > 0) luuY.Add(vuong + " chỗ hẹp không đủ chỗ cho co cong: vẽ co vuông, khi lắp phải có cánh hướng dòng. Số tính vẫn theo r/W = " + SoVn.VietGon(r, 2) + "; muốn tính theo co vuông thì đặt ô bán kính co = 0.");
+            if (vuong.Count > 0) luuY.Add(vuong.Count + " chỗ hẹp (nút " + string.Join(", ", vuong.ConvertAll(x => x.ToString()).ToArray()) + ") không đủ chỗ cho co cong: vẽ co vuông, khi lắp phải có cánh hướng dòng. Số tính vẫn theo r/W = " + SoVn.VietGon(r, 2) + "; muốn tính theo co vuông thì đặt ô bán kính co = 0.");
             if (hong > 0) luuY.Add(hong + " chỗ nối ống góc lẻ hoặc quá sát nhau, không có phụ kiện mẫu khớp: vẽ vòng tròn ở chỗ nối, kỹ sư tự sửa hình.");
             if (matCon > 0) luuY.Add(matCon + " chỗ đổi cỡ không còn đoạn thẳng để vẽ côn: hai cỡ ống nối sát nhau trên hình.");
+            if (conNgan > 0) luuY.Add(conNgan + " côn chuyển phải vẽ ngắn hơn " + CON_NGAN + " mm vì đoạn ống không đủ dài: dời quạt hoặc nút ống ra xa hơn.");
             if (ngan > 0) luuY.Add(ngan + " đoạn ống nằm lọt trong khung quạt: dời quạt hoặc nút ống ra xa hơn.");
             if (r > 0 && r != 1 && Array.Exists(pk, delegate(KhoiHk x) { return x != null && x.VaiTro == "HK_CO"; }))
                 luuY.Add("Co cong vẽ theo bán kính tim = 1 lần bề rộng; số tính vẫn theo r/W = " + SoVn.VietGon(r, 2) + ".");
             if (Hk.So(ts, "HK_NVAN") > 1) luuY.Add("Bản vẽ chỉ đặt một van chặn lửa ở gần quạt: các van còn lại kỹ sư tự đặt.");
             return kq;
+        }
+
+        /// Ống rộng hơn mảng tường đặc thì quay cho cạnh thấp nằm dọc tường. Trả true = đã quay.
+        static bool QuayQuat(Dictionary<string, double> so, double tuong, List<string> luuY)
+        {
+            double r = so["Rong"], c = so["Cao"];
+            if (!(tuong > 0) || r <= tuong - MAU_TUONG) return false;
+            string cau = "Từ tâm quạt tới cột, ô cửa hoặc bậc thang gần nhất chỉ khoảng " + SoVn.Viet(tuong / 2000, 2) + " m, ống " + Hk.VietCo((int)r, (int)c) + " nằm ngang không lọt: ";
+            if (c < r)
+            {
+                so["Rong"] = c; so["Cao"] = r;
+                cau += "vẽ quay ống đứng, cạnh " + SoVn.Viet(c, 0) + " mm nằm dọc tường, cao " + SoVn.Viet(r, 0) + " mm. Khung vẽ là cỡ ống xuyên tường, không phải cỡ thân quạt; bảng chưa cộng tổn thất thêm của côn chuyển và của co khi ống quay đứng. " + (c <= tuong - MAU_TUONG ? "Không quay được thì dời quạt." : "Vẫn chưa lọt, phải dời quạt.");
+            }
+            else cau += "phải dời quạt.";
+            luuY.Add(cau);
+            return c < r;
         }
 
         /// Phụ kiện tại nút k; VaiTro rỗng = không có block mẫu khớp; null = ống đi thẳng, không có phụ kiện.

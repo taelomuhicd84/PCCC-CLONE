@@ -174,7 +174,10 @@ public class Thu13_Xuat
         List<string> loi = new List<string>();
         foreach (double cao in new double[] { 0.25, 0.15 })
         {
+            kq.OngDung = cao < 0.2;
             HinhPhang h = TrinhBayHk.Hinh(kq, cao);
+            int dq = h.Chu.FindIndex(c => c.Chu == "Quạt " + TrinhBayHk.TenHe(kq));
+            if (dq < 0 || !h.Chu[dq + 1].Chu.EndsWith(" Pa") || h.Chu[dq + 1].V >= h.Chu[dq].V || (h.Chu[dq + 2].Chu == "ống đứng " + Hk.VietCo(kq.Tuyen.Nut[0].Cao, kq.Tuyen.Nut[0].Rong)) != kq.OngDung) loi.Add("nhãn quạt sai dòng");
             for (int i = 1; i < kq.Tuyen.Nut.Count; i++)
             {
                 int r, c;
@@ -189,6 +192,7 @@ public class Thu13_Xuat
                 for (int b = 0; b < h.Chu.Count; b++) if (a != b && De(h.Chu[a], h.Chu[b])) loi.Add("cao " + cao + ": " + h.Chu[a].Chu + " đè " + h.Chu[b].Chu);
             foreach (ChuPhang c in h.Chu) if (!h.Lop.ContainsKey(c.Lop)) loi.Add("thiếu layer " + c.Lop);
         }
+        kq.OngDung = false;
         k.Dung("HK-HINH " + ten + ": nhãn đúng cỡ đoạn, chữ không đè nhau", loi.Count == 0, loi.Count + " lỗi: " + string.Join("; ", loi.ToArray()));
         byte[] png = TrinhBayHk.Anh(kq);
         if (ANH != null) File.WriteAllBytes(Path.Combine(ANH, "hk_" + ten + ".png"), png);

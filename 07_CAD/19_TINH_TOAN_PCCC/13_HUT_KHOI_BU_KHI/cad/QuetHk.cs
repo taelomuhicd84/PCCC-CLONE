@@ -430,7 +430,7 @@ namespace TKPCCC
             double m = HeSoMet(db);
             string ten = PhienHutKhoi.TenHe();
             int rM, cM; Hk.DocCo(Hk.Chu(PhienHutKhoi.DamBaoThamSo(), "HK_MIENG"), out rM, out cM);
-            ThoHk tho = new ThoHk();
+            ThoHk tho = new ThoHk { He = ten };
             int dem = 0, soQuat = 0, khac = 0;
             Dictionary<string, NhanHk> nhanGiu = new Dictionary<string, NhanHk>(), ongTay = new Dictionary<string, NhanHk>(); // theo đoạn: nhãn tay=1 chữ không đổi; HK_ONG vừa kéo
             foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))

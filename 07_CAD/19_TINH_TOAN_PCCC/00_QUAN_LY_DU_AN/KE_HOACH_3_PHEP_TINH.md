@@ -33,7 +33,14 @@ Căn cứ: QCVN 06 Phụ lục D, D.10 – D.14.5 (`01_TRI_THUC/06_CHONG_KHOI/qc
 | Bù khí hành lang, gian phòng có hút khói | D.1.6, D.10 i, D.13 f, D.14.5 | theo lưu lượng hút, đổi qua khối lượng |
 
 - Rò khe: `Q = 0,83·Ae·ΔP^(1/2)` (m³/s); song song `Ae = ΣAi`; nối tiếp `Ae = (Σ1/Ai²)^(−1/2)`. Khe cửa mặc định theo bảng A.3 EN (0,01; 0,02; 0,03; cửa thang máy 0,06 m²), sửa được.
-- Cửa mở của N2: QCVN không cho vận tốc. Ô chọn "giữ 20 Pa khi cửa mở" (mặc định, theo chữ D.11 b) hoặc "vận tốc qua cửa ≥ v"; thuyết minh in cả hai số để so. Cửa hai cánh theo D.12 b.
+- **Hai cách tính, chọn được cho từng hệ; bảng kết quả luôn in cả hai số để so.** Mặc định là cách A.
+  - **Cách A, theo bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12** (BS 5588-4 / EN 12101-6: cửa mở theo vận tốc, cửa đóng theo khe hở):
+    - Buồng thang bộ (I.4 của bảng mẫu): `Q = n1·v·S + n2·1,5·Ae·0,83·√ΔP`; `Ae = Ae0·(chu vi khe cửa / 5,6)`. Số mẫu: n1 = 2 cửa mở, cửa 0,9 × 2,2 m (S = 1,98 m²), v = 1,3 m/s, n2 = 12 cửa đóng, Ae0 = 0,02 m², ΔP = 30 Pa ⇒ 5,148 + 1,800 = 6,948 m³/s.
+    - Giếng thang máy (I.1): `Q = n_mở·v·S + n_đóng·1,5·Ae·0,83·√ΔP`. Số mẫu: 1 cửa mở, v = 2 m/s, S = 2 m², 26 cửa đóng, Ae = 0,06 m², ΔP = 30 Pa ⇒ 4 + 10,64 = 14,64 m³/s.
+    - Phòng đệm, sảnh thang máy, khoang đệm N3 (I.2, I.3): `Q = Σ nᵢ·0,827·Sᵢ·√ΔP` (cửa mở vào, cửa mở ra, cửa thang máy). Số mẫu: 14 cửa 0,02 m² + 27 cửa thang máy 0,06 m² ở 30 Pa ⇒ 8,606 m³/s; 2 cửa 0,02 + 2 cửa 0,01 ⇒ 0,272 m³/s.
+    - Bốn đáp số trên là ca thử hồi quy. Điểm phải báo cho người dùng: bảng mẫu gán 0,02 cho cửa mở VÀO vùng tăng áp và 0,01 cho cửa mở RA, ngược với bảng A.3 EN 12101-6 trong khảo sát C2; phòng đệm của bảng mẫu không tính cửa mở 1,3 m/s mà D.11 đòi.
+  - **Cách B, theo chữ QCVN 06 D.11**: giữ 20 Pa khi cửa mở, `Q = 0,83·A_mở·√20 + rò cửa đóng`, hai trường hợp D.11 b lấy số lớn hơn.
+  - Hệ nào D.11 đòi 1,3 m/s qua cửa mở thì cả hai cách đều phải kiểm; cửa hai cánh theo D.12 b.
 - Van xả áp: lượng thừa khi mọi cửa đóng, `A = Q_thừa / (0,83·√50)`, vì D.12 a, d khống chế 50 Pa. Lực mở cửa theo EN A.26, giới hạn 100 N (tham khảo). Dự phòng rò ống 15 % (EN 15.2.12, ô sửa được).
 - Áp theo tầng: chênh do nhiệt độ `Δρ·g·h`, chỉ xét khi người dùng gõ nhiệt độ trong / ngoài; để trống thì ghi rõ là không xét.
 - Cột áp quạt: gọi lại phần tính tuyến ống của 13 (`CotApHk`) cho trục đứng + miệng tầng bất lợi nhất; thêm 50 Pa áp dư. Không gọi được mà không sửa 13 thì ghi nợ và cho gõ.
@@ -63,12 +70,41 @@ Căn cứ: còi, chuông theo TCVN 7568-14:2025 5.11.2.1; loa theo QCVN 10:2025 
 ## 6. Thứ tự và chia việc
 1. Worktree `C:\TKPCCC_THU\Temp\wt_3pt`, nhánh `tinh-3-phep`, cắt từ `main` mới nhất.
 2. Song song: một agent làm nền chung (mục 2); một agent tra nguồn (điều khoản còn thiếu ở mục 4, 5; catalogue còi, loa, đèn của hãng, ghi địa chỉ nguồn).
-3. Commit gốc ⇒ ba agent `cad-lap-trinh`, mỗi agent một phép tính, một worktree cắt từ gốc. Mỗi agent làm luôn tri thức, JSON, mã, ca thử có đáp số tay, trang giao diện; chỉ chạy script của phần mình. File dùng chung (`Lenh.cs` `DS_LENH`, `PackageContents.xml`, `PhanHe.TINH_PCCC`, hướng dẫn, `LUAT.md`, danh sách ca thử) để phiên chính ghép.
+3. Đợt A, không chờ nền: mỗi phép tính một worktree (`wt_14`, `wt_17`, `wt_18`, nhánh `tinh-14`, `tinh-17`, `tinh-18`), một agent viết lõi thuần và một agent viết bộ đối chứng Python độc lập, rồi so hai bên. Đợt B, sau khi có nền: phần quét – vẽ – lệnh và phần giao diện của từng phép tính. Mỗi agent làm luôn tri thức, JSON, mã, ca thử có đáp số tay, trang giao diện; chỉ chạy script của phần mình. File dùng chung (`Lenh.cs` `DS_LENH`, `PackageContents.xml`, `PhanHe.TINH_PCCC`, hướng dẫn, `LUAT.md`, danh sách ca thử) để phiên chính ghép.
 4. Soát một lượt, hạn 20 phút mỗi agent: một người tính lại bằng Python độc lập, một người đọc mã, một người thử quét trên bản vẽ thật. Lỗi không sai nhà thật thì ghi nợ.
 5. Ghép, cả bộ test một lần, `thu_gui` (được phép mở AutoCAD), dựng gói, gửi ảnh cho người dùng.
 - accoreconsole mỗi lúc một tiến trình, giữ mutex `Global\TKPCCC_ACAD`, gọi qua vỏ `C:\TKPCCC_THU\canh\acad`.
-- Hạn mức: 25/12 04:41 cửa sổ 5 giờ đã dùng 48 %, reset 07:00. Trước 07:00 chỉ chạy bước 1, 2; ba agent viết mã chạy sau reset.
+- Người dùng dặn 25/12: chạy nhiều agent nhất có thể nhưng không để máy treo, lag, tràn RAM, tràn CPU. Luật máy cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng đi qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (hàng đợi 2 việc thường + 1 accoreconsole, trần RAM mỗi việc, ưu tiên thấp, 8 / 12 luồng).
 
 ## 7. Xong khi
 - Mỗi phép tính: quét được trên một mặt bằng thật, ra số, ra bảng, ra thuyết minh; 17, 18 có bản đồ màu và PNG đã tự xem bằng mắt; 14 có bảng so với hồ sơ mẫu.
 - Test không thêm lỗi so với danh sách chấp nhận ở `TIEN_DO.md`; gói plugin dựng lại; TIEN_DO, LICH_SU, README, skill cập nhật; đã push.
+
+## 8. Chỗ plugin tự quyết, chờ người dùng chốt (đợt A, 25/12)
+Tới khi người dùng nói khác, plugin làm như cột giữa.
+| Phép tính | Plugin đang làm | Câu hỏi |
+|---|---|---|
+| 14 | Cách A (bảng mẫu, giữ 1,3 m/s qua cửa mở) là mặc định; không đủ 20 Pa khi cửa mở thì CẢNH BÁO, in kèm lưu lượng cách B. Ví dụ thang 14 tầng: A 7,956 m³/s còn 10,6 Pa; B 10,943 m³/s | Giữ A hay đổi mặc định sang B (đúng chữ D.11)? Không đủ 20 Pa là CẢNH BÁO hay KHÔNG ĐẠT? |
+| 14 | Khe cửa một cánh theo EN 12101-6: mở vào vùng tăng áp 0,01 m², mở ra 0,02 m² | Bảng mẫu gán ngược (phòng đệm 8,606 so với 7,972 m³/s): theo EN? |
+| 14 | Cộng 15 % rò ống, dù cửa đóng đã nhân 1,5 (6,948 thành 7,990 m³/s) | Giữ 15 % hay để 0? |
+| 14 | Áp 1,3 m/s cho mọi sảnh thang máy tầng hầm; D.11 chỉ nêu gara ngầm | Giữ? |
+| 14 | Khoang đệm thang máy chữa cháy (D.10 b) chỉ tính tầng cháy, cửa đóng: bản vẽ mẫu ra 1.726 m³/h | Bảng mẫu cộng rò mọi tầng cùng lúc (14 cửa + 27 cửa thang) ra 31.000 m³/h; D.11 chỉ đòi 1,3 m/s ở lối vào thang N2, N3, thang loại 2, sảnh thang máy hầm: theo chữ D.11 hay theo bảng mẫu? |
+| 14 | D.12 d (50 Pa khi hút khói chạy cùng lúc) chỉ nhắc kỹ sư tự kiểm | Có cần ô độ âm của hành lang? |
+| 17 | 13 m tới lối ra (5.1.1 f), 25 m giữa hai biển (5.2.6) đo theo lối đi ngắn nhất | Nguyên văn không nói cách đo |
+| 17 | 5.1.3: trung bình vùng lõi dưới 0,5 lux là KHÔNG ĐẠT, chỉ một điểm dưới 0,5 là CẢNH BÁO | Nguyên văn nói cả "trung bình" lẫn "mọi điểm" |
+| 17 | 5.1.6: phương tiện nằm trên đường thoát nạn hoặc trong khoảng trống thì không đòi 5 lux | Hiểu chữ "hoặc" như vậy đúng chưa? |
+| 18 | Vượt ồn, mốc 65 / 75, trần 105 so bằng mức riêng của còi, không cộng ồn nền; trần 105 áp cả phòng ngủ | Nguyên văn không nói rõ |
+| 18 | Loa: 75 dBA ở cách 3 m xét từng loa, có cộng ồn nền | H.4 không nói có cộng loa khác |
+| 18 | Tường, cửa, kính chặn hẳn âm nên phòng không có thiết bị là KHÔNG ĐẠT, trừ khi gõ ΔL cửa | Có muốn đặt sẵn ΔL cửa (thông lệ khoảng 20 dB)? |
+| 18 | Còi kêu ngắt quãng: chỉ nhắc trong thuyết minh | Có cần ô tỉ lệ thời gian kêu? |
+
+## 9. Nợ sau đợt B (25/12 09:45), xếp theo mức hại
+1. **Nhận vùng (đã sửa phần lớn 10:11), còn sai:** `mb_den`: thang trên chia ba mảnh, mảnh 5,5 m² mang tên "Vùng 1"; Bếp chia đôi; P. Điện gộp khoảng trước cửa; hành lang dưới cắt đôi ở cửa thang; bậc tam cấp ở sảnh ghi "buồng thang". `mb_am`, `mb_loa`: 4 m hành lang trước thang dưới nằm trong buồng thang, đoạn 2,8 m² bên trái thành vùng riêng.
+   Hai bản `_ks`, `tang_dh`: phòng chữ L 20 m² thành "Hành lang" vì `TT_HkGopHanhLang` (13) ghép hai mảnh. Rủi ro: tường mới vẽ một nét ngoài block kiến trúc sẽ bị bỏ (máy có nhắc). Chưa thử bản kiến trúc vẽ rời ngoài đời thật. Chưa có đáp án vùng để chấm, mới soát bằng mắt.
+2. ~~Tên phòng nằm trong block kiến trúc~~: đã đọc ở nền chung, bỏ `TT_DrTen`, `TT_AtSuaChu`.
+3. **14:** ~~cửa WC làm cửa mở~~ đã sửa; khoang đệm D.10 b lệch hồ sơ mẫu: chờ người dùng chốt ở mục 8. Cửa vẽ cung bằng polyline chỉ nhận khi tên block hoặc layer có CUA / DOOR.
+4. **13 (phiên khác giữ):** `PCCC_TT_HK_TUDONG` làm accoreconsole dừng hẳn trên `tang_dh.dwg`, 2/2 lần, không có dòng lỗi; vì vậy hệ bù khí của 14 chưa thử trên bản vẽ thật.
+5. **Bản đồ:** nhãn phòng sát mép ảnh bị cắt (`AnhMoPhong.VeHinh`), số trên các đường mức sát nhau đè nhau (`VeMoPhong`), chữ chú giải lấy màu hiện hành của bản vẽ.
+6. **17:** 21 trong 25 mẫu đèn hãng không ghi góc chùm, chọn xong vẫn phải gõ β; tên mẫu không nhớ sang bản vẽ khác nên mất câu nhắc "có thể là chế độ thường"; đèn đề xuất có thể sát tường đầu hành lang.
+7. **18:** cả thiết bị và phòng nhận bằng bản sao đã đổi tên block, chưa đi qua `PCCC_GAN`; danh sách block nghi ghi tên block lồng bên trong thay vì block ngoài; không có nút bỏ đề xuất.
+8. **Khung thử:** khung xem ảnh phóng, kéo viết ba lần (`KhungAnhDr`, trang 14, trang 18): gộp vào `05_NEN_TANG_TINH/ui`. `PCCC_Blocks.dwg` bị một lượt thử ghi đè 09:32 (đã trả lại): do lệnh vẽ tự thêm ba block loa mới (`TK_ThemBlockThieu`), không phải lỗi; bản thử nên trỏ sang thư viện riêng như `TKPCCC_ONG_GIO_DIR`.

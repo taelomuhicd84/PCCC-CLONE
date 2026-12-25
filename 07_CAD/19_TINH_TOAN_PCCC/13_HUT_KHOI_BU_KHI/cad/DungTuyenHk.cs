@@ -101,6 +101,7 @@ namespace TKPCCC.TinhToan.HutKhoi
             GanVung(kq, vung);
             double dq; double[] fq; int eq = m.GanNhat(tho.Quat[0], tho.Quat[1], -1, out dq, out fq);
             if (dq > XA) { kq.Loi.Add(new LoiHk(tho.Quat[0], tho.Quat[1], "quạt chưa nối ống, hở " + SoVn.Viet(dq, 2) + " m")); return kq; }
+            if (dq > HO) kq.LuuY.Add("quạt cách ống " + SoVn.Viet(dq, 2) + " m, máy coi là đã nối: hở thật thì kéo ống tới quạt rồi bấm Quét lại tuyến"); // kéo quạt mà giữ tuyến đã sửa tay
             int goc = m.NutTaiChan(eq, fq);
 
             CatTaiNut(m);
