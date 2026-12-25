@@ -277,17 +277,17 @@
    "mau": "CHQ-WSB2/RL"
   },
   {
-   "ma": "LOA_TRAN",
+   "ma": "BC_LOA_TRAN",
    "ten": "Loa âm trần thông báo, hướng dẫn thoát nạn",
    "mau": "PC-658R"
   },
   {
-   "ma": "LOA_TUONG",
+   "ma": "BC_LOA_HOP",
    "ten": "Loa hộp gắn tường thông báo, hướng dẫn thoát nạn",
    "mau": "BS-678"
   },
   {
-   "ma": "LOA_NEN",
+   "ma": "BC_LOA_NEN",
    "ten": "Loa nén thông báo, hướng dẫn thoát nạn",
    "mau": "SC-610M"
   }
@@ -520,30 +520,6 @@
    "ghi_chu": ""
   },
   {
-   "ma": "PC-1869",
-   "hang": "TOA",
-   "loai": "âm trần",
-   "he": "LOA",
-   "db": 90,
-   "don_vi": "dB",
-   "r": 1,
-   "nac": [
-    0.8,
-    1.5,
-    3,
-    6
-   ],
-   "dai_tan": [
-    55,
-    18000
-   ],
-   "gan": "Trần",
-   "nguon": "https://www.toa.eu/products/pc-1869",
-   "cap_nguon": "hang",
-   "ngay_xem": "25/12/2026",
-   "ghi_chu": "Theo đoạn trích tìm kiếm, bản hướng dẫn cũ ghi 94 dB; lấy 90 theo trang hãng. Trang hãng ghi đã ngừng sản xuất."
-  },
-  {
    "ma": "PC-1860",
    "hang": "TOA",
    "loai": "âm trần",
@@ -566,30 +542,6 @@
    "cap_nguon": "hang",
    "ngay_xem": "25/12/2026",
    "ghi_chu": "Trang TOA Mỹ. Đo bằng nhiễu hồng 500 Hz đến 5 kHz. Bản PC-1860BS (EN 54-24) là mã khác. Dải tần lấy ở mức -20 dB so với đỉnh."
-  },
-  {
-   "ma": "PC-2369",
-   "hang": "TOA",
-   "loai": "âm trần",
-   "he": "LOA",
-   "db": 93,
-   "don_vi": "dB",
-   "r": 1,
-   "nac": [
-    0.8,
-    1.5,
-    3,
-    6
-   ],
-   "dai_tan": [
-    45,
-    20000
-   ],
-   "gan": "Trần",
-   "nguon": "https://www.toa.eu/products/pc-2369",
-   "cap_nguon": "hang",
-   "ngay_xem": "25/12/2026",
-   "ghi_chu": "Trang hãng ghi đã ngừng sản xuất."
   },
   {
    "ma": "BS-678",

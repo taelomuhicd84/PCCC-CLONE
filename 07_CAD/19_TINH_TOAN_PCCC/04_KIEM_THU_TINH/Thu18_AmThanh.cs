@@ -120,32 +120,32 @@ public class Thu18_AmThanh
     static void NguongLoa(ThuKiem k)
     {
         // phòng thường: 60 dBA ở ồn 45 là đủ vượt 15, còn 75 dBA xét ở cách loa 3 m
-        Nguong(k, "LOA_TUONG", "60", "45", false, "Dat", ""); Nguong(k, "LOA_TUONG", "59,99", "45", false, "KhongDat", "vượt ồn 14,9 < 15");
+        Nguong(k, "BC_LOA_HOP", "60", "45", false, "Dat", ""); Nguong(k, "BC_LOA_HOP", "59,99", "45", false, "KhongDat", "vượt ồn 14,9 < 15");
         // trần 120 là mức tổng: 119,95 cộng ồn 104 = 10·lg(10^11,995 + 10^10,4) = 120,058 ⇒ 120,1
-        Nguong(k, "LOA_TUONG", "119,95", "104", false, "KhongDat", "lớn nhất 120,1 > 120"); Nguong(k, "LOA_TUONG", "119,95", "60", false, "Dat", "");
+        Nguong(k, "BC_LOA_HOP", "119,95", "104", false, "KhongDat", "lớn nhất 120,1 > 120"); Nguong(k, "BC_LOA_HOP", "119,95", "60", false, "Dat", "");
         // ngủ: 69,99 cộng ồn 50 = 70,033 ⇒ tổng 70 đạt; với ồn 20 tổng 69,99 ⇒ 69,9 không đạt
-        Nguong(k, "LOA_TUONG", "69,99", "50", true, "Dat", ""); Nguong(k, "LOA_TUONG", "69,99", "20", true, "KhongDat", "mức tổng 69,9 < 70");
+        Nguong(k, "BC_LOA_HOP", "69,99", "50", true, "Dat", ""); Nguong(k, "BC_LOA_HOP", "69,99", "20", true, "KhongDat", "mức tổng 69,9 < 70");
         // cách 3 m giảm 9,5424: 84,5424 ⇒ 75; 82 dB ở phòng ồn 72: loa còn 72,4576, tổng 10·lg(10^7,24576 + 10^7,2) = 75,245
         string t3 = "Loa: mức tổng ở cách loa 3 m";
-        KqAmThanh q = MotDiem(k, "LOA_TUONG", "84,5425", "0", false); k.So("AT loa 3 m vừa đủ 75", q.Loa[0].Tong, 75, 1e-9); k.Chu("AT loa 3 m vừa đủ ⇒ ĐẠT", Kiem(q, t3), "Dat");
-        q = MotDiem(k, "LOA_TUONG", "84,5", "0", false); k.Chu("AT loa 3 m thiếu ⇒ KHÔNG ĐẠT", Kiem(q, t3), "KhongDat");
-        q = MotDiem(k, "LOA_TUONG", "82", "72", false); k.So("AT loa 3 m kể cả ồn nền", q.Loa[0].Tong, 75.2, 1e-9); k.Chu("AT loa 3 m kể cả ồn nền ⇒ ĐẠT", Kiem(q, t3), "Dat");
+        KqAmThanh q = MotDiem(k, "BC_LOA_HOP", "84,5425", "0", false); k.So("AT loa 3 m vừa đủ 75", q.Loa[0].Tong, 75, 1e-9); k.Chu("AT loa 3 m vừa đủ ⇒ ĐẠT", Kiem(q, t3), "Dat");
+        q = MotDiem(k, "BC_LOA_HOP", "84,5", "0", false); k.Chu("AT loa 3 m thiếu ⇒ KHÔNG ĐẠT", Kiem(q, t3), "KhongDat");
+        q = MotDiem(k, "BC_LOA_HOP", "82", "72", false); k.So("AT loa 3 m kể cả ồn nền", q.Loa[0].Tong, 75.2, 1e-9); k.Chu("AT loa 3 m kể cả ồn nền ⇒ ĐẠT", Kiem(q, t3), "Dat");
         foreach (string[] c in new string[][] { new string[] { "2,3", "2,45", "Dat", "Dat" }, new string[] { "2,29", "3", "KhongDat", "Dat" }, new string[] { "2,31", "2,45", "Dat", "KhongDat" } })
         {
-            MotDiem(k, "LOA_TUONG", "90", "40", false); PhienAmThanh.DamBaoLoai("LOA_TUONG").Cao = c[0]; Ts("AT_TRAN", c[1]); q = Tinh(k, "AT loa tường cao " + c[0] + " trần " + c[1]);
+            MotDiem(k, "BC_LOA_HOP", "90", "40", false); PhienAmThanh.DamBaoLoai("BC_LOA_HOP").Cao = c[0]; Ts("AT_TRAN", c[1]); q = Tinh(k, "AT loa tường cao " + c[0] + " trần " + c[1]);
             k.Chu("AT loa tường cao " + c[0] + ": cao đỉnh", Kiem(q, "Loa gắn tường: cao đỉnh loa"), c[2]); k.Chu("AT loa tường cao " + c[0] + " trần " + c[1] + ": cách trần", Kiem(q, "Loa gắn tường: cách trần"), c[3]);
         }
-        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 6, 6, 0.5) }, N("LOA_TRAN", 3, 3, 0))); q = Tinh(k, "AT loa trần");
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 6, 6, 0.5) }, N("BC_LOA_TRAN", 3, 3, 0))); q = Tinh(k, "AT loa trần");
         k.Chu("AT loa trần không xét cách trần", Kiem(q, "Loa gắn tường: cách trần"), "(không có)"); k.So("AT loa trần cao bằng trần", q.Loa[0].Cao, 3, 1e-12);
     }
 
     static void HaiHe(ThuKiem k)
     {
-        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5) }, N("BC_CHUONG", 5, 4, 0), N("LOA_TRAN", 2, 2, 0)));
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5) }, N("BC_CHUONG", 5, 4, 0), N("BC_LOA_TRAN", 2, 2, 0)));
         KqAmThanh q = Tinh(k, "AT hai hệ");
         k.Dung("AT hai hệ: mỗi phòng hai dòng", q.Phong.Count == 2 && q.Phong[0].He == HeAm.Coi && q.Phong[1].He == HeAm.Loa);
         k.So("AT hai hệ: còi không cộng loa", q.Phong[0].Min, 74.2, 1e-9); k.Dung("AT hai hệ: đếm riêng", q.Phong[0].SoTb == 1 && q.Phong[1].SoTb == 1);
-        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5) }, N("LOA_TRAN", 5, 4, 0))); q = Tinh(k, "AT chỉ có loa");
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5) }, N("BC_LOA_TRAN", 5, 4, 0))); q = Tinh(k, "AT chỉ có loa");
         k.Dung("AT chỉ có loa: không kiểm hệ còi", q.Phong.TrueForAll(p => p.He == HeAm.Loa));
         Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5) })); q = Tinh(k, "AT không thiết bị");
         k.Chu("AT không thiết bị ⇒ KHÔNG ĐẠT, có chỗ không nghe thấy", q.Phong[0].Muc + "|" + q.Phong[0].LyDo, "KhongDat|có chỗ không nghe thấy");
@@ -193,7 +193,7 @@ public class Thu18_AmThanh
         xet("karaoke 11 tầng, 10 người: theo mục 1", 2, "NGUOI=10 TANG=11", ThuocG1.Co); xet("để xe 18 000 m²", 3, "XE=18000", ThuocG1.Co); xet("để xe 17 999 m²", 3, "XE=17999", ThuocG1.Khong);
         xet("chung cư có hầm xe 18 000 m²", 1, "TANG=5 HAM=1 XE=18000", ThuocG1.Co); xet("sản xuất 18 000 m², 300 người", 4, "DT=18000 NGUOI=300", ThuocG1.Co); xet("sản xuất 18 000 m², 299 người", 4, "DT=18000 NGUOI=299", ThuocG1.Khong);
         xet("sản xuất 5 000 m², thiếu số người", 4, "DT=5000", ThuocG1.Khong); xet("sản xuất 20 000 m², thiếu số người", 4, "DT=20000", ThuocG1.ThieuSo); xet("hầm 500 m", 5, "DAI=500", ThuocG1.Co); xet("nhà ga", 6, "", ThuocG1.Co); xet("chưa chọn", 0, "", ThuocG1.ThieuSo);
-        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 4, 4, 1) }, N("LOA_TRAN", 2, 2, 0))); Ts("AT_CT_LOAI", ct[6]); k.Chu("AT-G1 có loa ⇒ ĐẠT", Kiem(Tinh(k, "AT-G1 có loa"), "Trang bị hệ thống loa (Bảng G.1)"), "Dat");
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 4, 4, 1) }, N("BC_LOA_TRAN", 2, 2, 0))); Ts("AT_CT_LOAI", ct[6]); k.Chu("AT-G1 có loa ⇒ ĐẠT", Kiem(Tinh(k, "AT-G1 có loa"), "Trang bị hệ thống loa (Bảng G.1)"), "Dat");
         Quet(M(new List<PhongAm> { P("Phòng hát 1", 0, 0, 4, 4, 1) })); k.Chu("AT-G1 tự chọn theo phòng hát", PhienAmThanh.Tim(PhienAmThanh.Ts, "AT_CT_LOAI").GiaTri, ct[2]);
     }
 
@@ -256,10 +256,10 @@ public class Thu18_AmThanh
         for (int lan = 0; lan < 60; lan++)
         {
             HeAm he = lan % 2 == 0 ? HeAm.Coi : HeAm.Loa; double w1 = 4 + r.Next(18), w2 = 3 + r.Next(10), cao = 4 + r.Next(14);
-            List<NguonAm> n = new List<NguonAm>(); if (r.Next(2) == 0) n.Add(N(he == HeAm.Coi ? "BC_COI_DEN" : "LOA_TRAN", 1 + r.Next((int)w1 - 1), 1 + r.Next((int)cao - 1), 0));
+            List<NguonAm> n = new List<NguonAm>(); if (r.Next(2) == 0) n.Add(N(he == HeAm.Coi ? "BC_COI_DEN" : "BC_LOA_TRAN", 1 + r.Next((int)w1 - 1), 1 + r.Next((int)cao - 1), 0));
             MatBangAm m = M(new List<PhongAm> { P("Phòng A", 0, 0, w1, cao, 1), P("Phòng B", w1, 0, w2, cao, 1) }, n.ToArray()); m.Vach = ds => (i, x, y) => ds[i].Phong == (x < w1 ? 0 : 1) ? 0 : 25; Quet(m);
             m.Phong[0].OnNen = (40 + r.Next(54)).ToString(); m.Phong[1].OnNen = (40 + r.Next(50)).ToString(); if (r.Next(3) == 0) m.Phong[1].Ngu = "Có";
-            foreach (string ma in new string[] { "BC_CHUONG", "BC_COI_DEN" }) PhienAmThanh.DamBaoLoai(ma).Db = (92 + r.Next(13)).ToString(); PhienAmThanh.DamBaoLoai("LOA_TRAN").Db = (84 + r.Next(12)).ToString();
+            foreach (string ma in new string[] { "BC_CHUONG", "BC_COI_DEN" }) PhienAmThanh.DamBaoLoai(ma).Db = (92 + r.Next(13)).ToString(); PhienAmThanh.DamBaoLoai("BC_LOA_TRAN").Db = (84 + r.Next(12)).ToString();
             KqDeXuatAm d = PhienAmThanh.DeXuat(he); PhienAmThanh.NhanDeXuat(d); KqAmThanh q = PhienAmThanh.Tinh(); them += d.Them.Count; bao += d.KhongDat.Count;
             foreach (KqPhongAm p in q.Phong.FindAll(x => x.He == he)) if ((p.Muc == MucDat.Dat) == d.KhongDat.Exists(t => t.StartsWith(p.Ten + ":"))) hong.Add("lần " + lan + " " + p.Ten + " " + p.Muc + " " + p.LyDo);
             if (d.KhongDat.Count > 0) continue;
@@ -271,18 +271,18 @@ public class Thu18_AmThanh
     static void DeXuatNac(ThuKiem k)
     {
         // hội trường 12 × 12 ồn 55 ⇒ cần 70; loa trần 90 dB cao 3 m giữa phòng, góc r² = 5,75²·2 + 1,5² = 68,375 ⇒ −18,349; 1 W: 71,65 đạt. Nâng ồn lên 60 ⇒ cần 75: 3 W = 76,42 đạt
-        Quet(M(new List<PhongAm> { P("Hội trường", 0, 0, 12, 12, 0.5) }, N("LOA_TRAN", 6, 6, 0))); PhienAmThanh.Mb[0].Phong[0].OnNen = "60"; KqDeXuatAm d = PhienAmThanh.DeXuat(HeAm.Loa);
+        Quet(M(new List<PhongAm> { P("Hội trường", 0, 0, 12, 12, 0.5) }, N("BC_LOA_TRAN", 6, 6, 0))); PhienAmThanh.Mb[0].Phong[0].OnNen = "60"; KqDeXuatAm d = PhienAmThanh.DeXuat(HeAm.Loa);
         k.Dung("AT-NAC nâng 1 W lên 3 W, không thêm loa", d.Them.Count == 0 && d.DoiNac.Count == 1 && d.DoiNac[0].Cu == 1 && d.DoiNac[0].Moi == 3, d.DoiNac.Count + " " + string.Join("|", d.TomTat.Concat(d.KhongDat).Concat(d.Loi).ToArray()));
         k.Dung("AT-NAC chưa nhận: loa còn nấc cũ", PhienAmThanh.Mb[0].Nguon[0].CongSuat == ""); PhienAmThanh.NhanDeXuat(d); k.Chu("AT-NAC nhận xong ĐẠT", Tinh(k, "AT-NAC").Phong[0].Muc.ToString(), "Dat");
         // ồn 66 ⇒ cần 81: 6 W = 79,43 không đủ ⇒ phải thêm loa
         PhienAmThanh.Mb[0].Phong[0].OnNen = "66"; d = PhienAmThanh.DeXuat(HeAm.Loa); k.Dung("AT-NAC hết nấc thì thêm loa có nấc", d.Them.Count > 0 && d.Them.TrueForAll(g => g.CongSuat.Length > 0) && d.KhongDat.Count == 0, string.Join("|", d.KhongDat.ToArray()));
         PhienAmThanh.NhanDeXuat(d); KqAmThanh q = Tinh(k, "AT-NAC thêm loa"); k.Dung("AT-NAC thêm loa xong ĐẠT cả hai kiểm", q.Phong[0].Muc == MucDat.Dat && q.Loa.TrueForAll(l => l.Muc == MucDat.Dat), q.Phong[0].LyDo);
         // loa có sẵn 82 dB, nấc 1 và 6 W, phòng yên tĩnh: 1 W ở 3 m chỉ 72,46 ⇒ nâng lên 6 W (80,24)
-        Quet(M(new List<PhongAm> { P("Phòng khách", 0, 0, 4, 4, 0.5) }, N("LOA_TRAN", 2, 2, 0))); LoaiTbAm t = PhienAmThanh.DamBaoLoai("LOA_TRAN"); t.Db = "82"; t.Nac = "1; 6"; d = PhienAmThanh.DeXuat(HeAm.Loa);
+        Quet(M(new List<PhongAm> { P("Phòng khách", 0, 0, 4, 4, 0.5) }, N("BC_LOA_TRAN", 2, 2, 0))); LoaiTbAm t = PhienAmThanh.DamBaoLoai("BC_LOA_TRAN"); t.Db = "82"; t.Nac = "1; 6"; d = PhienAmThanh.DeXuat(HeAm.Loa);
         k.Dung("AT-NAC nâng nấc cho đủ 75 dBA ở 3 m", d.DoiNac.Count == 1 && d.DoiNac[0].Moi == 6 && d.Them.Count == 0);
         // loa tường cao 2,9 dưới trần 3 m: cách trần 0,1 ⇒ không đề xuất chỗ sai H.4
-        Quet(M(new List<PhongAm> { P("Phòng khách", 0, 0, 4, 4, 0.5) })); Ts("AT_DX_LOA", "LOA_TUONG"); PhienAmThanh.DamBaoLoai("LOA_TUONG").Cao = "2,9"; d = PhienAmThanh.DeXuat(HeAm.Loa); k.Dung("AT-NAC loa tường sát trần: báo, không đề xuất", d.Them.Count == 0 && d.KhongDat.Count == 1 && d.KhongDat[0].Contains("cách trần"));
-        PhienAmThanh.DamBaoLoai("LOA_TUONG").Cao = "2,5"; d = PhienAmThanh.DeXuat(HeAm.Loa); k.Dung("AT-NAC phòng nhỏ: một loa, nấc nhỏ nhất", d.Them.Count == 1 && d.Them[0].CongSuat == "0,8", Ta(d));
+        Quet(M(new List<PhongAm> { P("Phòng khách", 0, 0, 4, 4, 0.5) })); Ts("AT_DX_LOA", "BC_LOA_HOP"); PhienAmThanh.DamBaoLoai("BC_LOA_HOP").Cao = "2,9"; d = PhienAmThanh.DeXuat(HeAm.Loa); k.Dung("AT-NAC loa tường sát trần: báo, không đề xuất", d.Them.Count == 0 && d.KhongDat.Count == 1 && d.KhongDat[0].Contains("cách trần"));
+        PhienAmThanh.DamBaoLoai("BC_LOA_HOP").Cao = "2,5"; d = PhienAmThanh.DeXuat(HeAm.Loa); k.Dung("AT-NAC phòng nhỏ: một loa, nấc nhỏ nhất", d.Them.Count == 1 && d.Them[0].CongSuat == "0,8", Ta(d));
     }
 
     static void QuetLai(ThuKiem k)
@@ -301,8 +301,8 @@ public class Thu18_AmThanh
         m = quet(); PhienAmThanh.DatQuet(bv, new List<MatBangAm> { m }); k.Chu("AT-QL quét lại cả tầng: nhớ ồn nền", m.Phong[1].OnNen, "62");
         m.Phong[1].OnNen = ""; m = quet(); PhienAmThanh.DatQuet(bv, new List<MatBangAm> { m }); k.Chu("AT-QL người dùng xoá số gõ tay thì không sống lại", m.Phong[1].OnNen, "");
         // đề xuất đã vẽ thì nhận lại nấc theo chỗ, chưa vẽ thì bỏ và báo
-        Ts("AT_DX_LOA", "LOA_TRAN"); KqDeXuatAm d = PhienAmThanh.DeXuat(HeAm.Loa); PhienAmThanh.NhanDeXuat(d); k.Dung("AT-QL có đề xuất loa cho 3 phòng", d.Them.Count >= 3, Ta(d)); NguonAm v = d.Them[0]; v.CongSuat = "3";
-        m = quet(); m.Nguon.Add(new NguonAm { Ma = "LOA_TRAN", Khoa = "MOI", X = v.X + 0.05, Y = v.Y, Phong = v.Phong }); PhienAmThanh.DatQuet(bv, new List<MatBangAm> { m });
+        Ts("AT_DX_LOA", "BC_LOA_TRAN"); KqDeXuatAm d = PhienAmThanh.DeXuat(HeAm.Loa); PhienAmThanh.NhanDeXuat(d); k.Dung("AT-QL có đề xuất loa cho 3 phòng", d.Them.Count >= 3, Ta(d)); NguonAm v = d.Them[0]; v.CongSuat = "3";
+        m = quet(); m.Nguon.Add(new NguonAm { Ma = "BC_LOA_TRAN", Khoa = "MOI", X = v.X + 0.05, Y = v.Y, Phong = v.Phong }); PhienAmThanh.DatQuet(bv, new List<MatBangAm> { m });
         k.Dung("AT-QL loa đề xuất đã vẽ giữ nấc", m.Nguon.Find(g => g.Khoa == "MOI").CongSuat == "3" && !m.Nguon.Find(g => g.Khoa == "MOI").DeXuat); k.Chua("AT-QL đề xuất chưa vẽ bị bỏ, có báo", string.Join("\n", PhienAmThanh.LuuY.ToArray()), "Đã bỏ " + (d.Them.Count - 1) + " thiết bị đề xuất chưa vẽ");
         m = quet(); PhienAmThanh.DatQuet("khac.dwg", new List<MatBangAm> { m }); k.Dung("AT-QL bản vẽ khác: bỏ số cũ", m.Phong[1].OnNen == "" && PhienAmThanh.DamBaoLoai("BC_CHUONG").Db == "90" && PhienAmThanh.Tim(PhienAmThanh.Ts, "AT_TRAN").GiaTri == "3"); k.Chua("AT-QL bản vẽ khác: có báo", string.Join("\n", PhienAmThanh.LuuY.ToArray()), "Đã bỏ số liệu gõ tay của quetlai.dwg");
         m = quet(); m.Phong[2].LyDoBo = "giếng thang"; PhienAmThanh.DatQuet("khac.dwg", new List<MatBangAm> { m }); KqAmThanh q = Tinh(k, "AT-QL phòng bỏ"); k.Dung("AT-QL phòng xếp ngoài không kiểm, có kể tên", q.Phong.Count == 2 && q.So.GhiChu.Exists(g => g.Contains("ABC (giếng thang)")));
@@ -322,7 +322,7 @@ public class Thu18_AmThanh
 
     static void InRa(ThuKiem k)
     {
-        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5), P("Phòng ngủ", 10, 0, 4, 4, 0.5) }, N("BC_CHUONG", 5, 4, 0), N("BC_CHUONG", 12, 2, 1), N("LOA_TRAN", 5, 4, 0), N("LOA_TRAN", 12, 2, 1)));
+        Quet(M(new List<PhongAm> { P("Văn phòng", 0, 0, 10, 8, 0.5), P("Phòng ngủ", 10, 0, 4, 4, 0.5) }, N("BC_CHUONG", 5, 4, 0), N("BC_CHUONG", 12, 2, 1), N("BC_LOA_TRAN", 5, 4, 0), N("BC_LOA_TRAN", 12, 2, 1)));
         KqAmThanh q = Tinh(k, "AT-IN");
         k.Chu("AT-IN bốn bảng", string.Join("|", q.So.Bang.Select(b => b.Ten).ToArray()), "THIẾT BỊ|MỨC ÂM CÒI, CHUÔNG THEO PHÒNG|MỨC ÂM LOA THEO PHÒNG|KIỂM TỪNG LOA (gộp loa giống nhau)");
         k.Dung("AT-IN hàng nào cũng đủ ô", q.So.Bang.TrueForAll(b => b.Hang.TrueForAll(h => h.Length == b.Cot.Length)));

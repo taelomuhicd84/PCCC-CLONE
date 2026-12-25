@@ -26,7 +26,7 @@ public class Thu18_DoiChung
             {
                 // lõi không có hàm: nơi có người đeo thiết bị chống ồn (H08) và thời gian kêu trong 60 s (K09) không đọc được từ bản vẽ, không có ô nhập; thuyết minh phải nhắc người dùng
                 bo++; Console.WriteLine("BO    " + ca + ": lõi không có hàm, chỉ nhắc trong thuyết minh");
-                KqAmThanh q = Mot(ma == "H08" ? "LOA_TUONG" : "BC_CHUONG", 100, 80, false, 2.5, 3, false);
+                KqAmThanh q = Mot(ma == "H08" ? "BC_LOA_HOP" : "BC_CHUONG", 100, 80, false, 2.5, 3, false);
                 k.Dung(ca + " thuyết minh có nhắc", q.So.GhiChu.Exists(g => g.Contains(ma == "H08" ? "thiết bị chống ồn" : "trung bình trong 60 s")));
                 continue;
             }
@@ -118,7 +118,7 @@ public class Thu18_DoiChung
     {
         double s = S("L_1W_1m_dBA"), p = S("P_W");
         if (!ra.ContainsKey("loi")) { double l1 = TinhAmThanh.MucLoa(s, p); R("L_1m_dBA", l1); R("L_dBA", TinhAmThanh.MucTai(l1, 1, S("r_m"), 0)); return; }
-        Mot("LOA_TUONG", s, 40, false, 2.5, 3, false); PhienAmThanh.DamBaoLoai("LOA_TUONG").CongSuat = V(p); PhienChan(PhienAmThanh.Tinh(), double.IsNaN(p) || double.IsNaN(s) ? "thiếu độ nhạy" : "công suất đang dùng");
+        Mot("BC_LOA_HOP", s, 40, false, 2.5, 3, false); PhienAmThanh.DamBaoLoai("BC_LOA_HOP").CongSuat = V(p); PhienChan(PhienAmThanh.Tinh(), double.IsNaN(p) || double.IsNaN(s) ? "thiếu độ nhạy" : "công suất đang dùng");
         if (!double.IsNaN(s)) Nem(() => TinhAmThanh.MucLoa(s, p));
     }
     static void CongNguon() { double l = TinhAmThanh.Cong(Day("Li_dBA")); if (ra.ContainsKey("co_tin_hieu")) Co("co_tin_hieu", !double.IsNegativeInfinity(l)); R("L_dBA", l); }
@@ -168,18 +168,18 @@ public class Thu18_DoiChung
     }
     static void Nguong()
     {
-        HeAm he = He(); KqAmThanh q = Mot(he == HeAm.Loa ? "LOA_TUONG" : "BC_CHUONG", S("L_tin_hieu_dBA"), S("L_on_dBA"), B("ngu"), 2.5, 3, false);
+        HeAm he = He(); KqAmThanh q = Mot(he == HeAm.Loa ? "BC_LOA_HOP" : "BC_CHUONG", S("L_tin_hieu_dBA"), S("L_on_dBA"), B("ngu"), 2.5, 3, false);
         SoMuc(q, Truong(he, 0, 0), S("L_on_dBA")); Co("dat", q.Phong[0].Muc == MucDat.Dat);
     }
     static void CoiVaLoa()
     {
-        Mot("BC_CHUONG", S("L_coi_dBA"), S("L_on_dBA"), B("ngu"), 2.5, 3, false); MatBangAm m = PhienAmThanh.Mb[0]; m.Nguon.Add(new NguonAm { Ma = "LOA_TUONG", Khoa = "2", Phong = 0 }); m.Phong[0].OnNen = V(S("L_on_dBA")); Quet(m);
-        DatLoai("BC_CHUONG", S("L_coi_dBA"), 1, 2.5, false); DatLoai("LOA_TUONG", S("L_loa_dBA"), 1, 2.5, false); KqAmThanh q = PhienAmThanh.Tinh();
+        Mot("BC_CHUONG", S("L_coi_dBA"), S("L_on_dBA"), B("ngu"), 2.5, 3, false); MatBangAm m = PhienAmThanh.Mb[0]; m.Nguon.Add(new NguonAm { Ma = "BC_LOA_HOP", Khoa = "2", Phong = 0 }); m.Phong[0].OnNen = V(S("L_on_dBA")); Quet(m);
+        DatLoai("BC_CHUONG", S("L_coi_dBA"), 1, 2.5, false); DatLoai("BC_LOA_HOP", S("L_loa_dBA"), 1, 2.5, false); KqAmThanh q = PhienAmThanh.Tinh();
         Co("coi_dat", q.Phong.Find(p => p.He == HeAm.Coi).Muc == MucDat.Dat); Co("loa_dat", q.Phong.Find(p => p.He == HeAm.Loa).Muc == MucDat.Dat);
     }
     static void BaMet()
     {
-        KqAmThanh q = Mot("LOA_TUONG", S("L_1m_dBA"), S("L_on_dBA"), false, 2.5, 3, false); KqLoaAm l = q.Loa[0];
+        KqAmThanh q = Mot("BC_LOA_HOP", S("L_1m_dBA"), S("L_on_dBA"), false, 2.5, 3, false); KqLoaAm l = q.Loa[0];
         R("L_3m_dBA", l.L3); R("L_tong_3m_dBA", TinhAmThanh.Cong(l.L3, l.On)); k.So(ca + " mức tổng in ra = làm tròn xuống", l.Tong, TinhAmThanh.Xuong(DocJson.So(ra["L_tong_3m_dBA"])), 1e-9); Co("dat_3m", DatKiem(q, "Loa: mức tổng ở cách loa 3 m"));
     }
 
@@ -187,7 +187,7 @@ public class Thu18_DoiChung
     static bool KhaThi(HeAm he, bool ngu, double on) { LuatAm l = TinhAmThanh.Luat(he, ngu); return TinhAmThanh.Can(l, on) <= TinhAmThanh.TranTinHieu(l, on) + 1e-9; }
     static void DenChop()
     {
-        HeAm he = He(); double on = S("L_on_dBA"); KqAmThanh q = Mot(he == HeAm.Loa ? "LOA_TUONG" : "BC_CHUONG", 100, on, B("ngu"), 2.5, 3, false);
+        HeAm he = He(); double on = S("L_on_dBA"); KqAmThanh q = Mot(he == HeAm.Loa ? "BC_LOA_HOP" : "BC_CHUONG", 100, on, B("ngu"), 2.5, 3, false);
         Co("can_den_chop", Kiem(q, "Đèn chớp ở phòng ồn trên 95 dBA") != "(không có)"); Co("co_muc_thoa", KhaThi(he, B("ngu"), on));
         k.Dung(ca + " phiên nói đúng còn mức thoả hay không", q.Phong[0].LyDo.Contains("không mức âm nào vừa đủ") != KhaThi(he, B("ngu"), on), q.Phong[0].LyDo);
     }
@@ -201,7 +201,7 @@ public class Thu18_DoiChung
     // ----- I: chỗ gắn loa -----
     static void CaoLap()
     {
-        bool tuong = B("gan_tuong"); KqAmThanh q = Mot("LOA_TUONG", 100, 40, false, S("h_dinh_m"), S("h_tran_m"), !tuong);
+        bool tuong = B("gan_tuong"); KqAmThanh q = Mot("BC_LOA_HOP", 100, 40, false, S("h_dinh_m"), S("h_tran_m"), !tuong);
         if (ra.ContainsKey("loi")) { PhienChan(q, double.IsNaN(S("h_tran_m")) ? "Thiếu: Cao trần chung" : S("h_dinh_m") > 0 ? "lớn hơn cao trần" : "cao lắp"); return; }
         KqLoaAm l = q.Loa[0]; Co("ap_dung", !double.IsNaN(l.CachTran));
         if (!tuong) { k.Chu(ca + " không có phép kiểm chỗ gắn", Kiem(q, "Loa gắn tường: cao đỉnh loa") + Kiem(q, "Loa gắn tường: cách trần"), "(không có)(không có)"); return; }
@@ -211,7 +211,7 @@ public class Thu18_DoiChung
     // ----- K: cả phòng -----
     static void Phong()
     {
-        HeAm he = He(); double on = S("L_on_dBA"); string ma = he == HeAm.Loa ? "LOA_TUONG" : "BC_CHUONG"; bool ngu = B("ngu");
+        HeAm he = He(); double on = S("L_on_dBA"); string ma = he == HeAm.Loa ? "BC_LOA_HOP" : "BC_CHUONG"; bool ngu = B("ngu");
         double[][] ng = Diem(vao["nguon_x_y_L1m"]), d = Diem(vao["diem_x_y"]); k.Dung(ca + " các nguồn cùng mức", ng.All(n => n[2] == ng[0][2]));
         // nguồn khai Phong = −1 và không vách: lõi chỉ xét đúng các điểm của ca; khai Phong = 0 thì lõi xét thêm chỗ ngay dưới từng thiết bị
         KqAmThanh trong = null, q = null;

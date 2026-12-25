@@ -164,7 +164,7 @@ namespace TKPCCC.TinhToan.AmThanh
             {
                 Dictionary<string, object> d = DocJson.Obj(x); string m = DocJson.Chu(DocJson.Lay(d, "ma"));
                 if (!string.Equals(m, ma, StringComparison.OrdinalIgnoreCase)) continue;
-                t = new LoaiTbAm { Ma = m, Ten = DocJson.Chu(DocJson.Lay(d, "ten")), He = m.StartsWith("LOA", StringComparison.Ordinal) ? HeAm.Loa : HeAm.Coi, Den = m == "BC_COI_DEN" };
+                t = new LoaiTbAm { Ma = m, Ten = DocJson.Chu(DocJson.Lay(d, "ten")), He = m.StartsWith("BC_LOA_", StringComparison.Ordinal) ? HeAm.Loa : HeAm.Coi, Den = m == "BC_COI_DEN" };
                 DatMau(t, DocJson.Chu(DocJson.Lay(d, "mau")));
                 if (!t.GanTran) t.Cao = V(CAO_TUONG);
                 Loai.Add(t);
@@ -293,7 +293,7 @@ namespace TKPCCC.TinhToan.AmThanh
             O(d, "AT_DL_TUONG", DL, "Tường, vách đặc", "ΔL_tường", "dB", "", 0, 120, "chưa có nguyên văn trị số", "Nên để trống: đường truyền chính là cửa");
             O(d, "AT_DL_KINH", DL, "Vách kính, cửa sổ", "ΔL_kính", "dB", "", 0, 120, "chưa có nguyên văn trị số", "Trống = chặn hẳn");
             O(d, "AT_DX_COI", DX, "Hệ còi, chuông", "", "", "BC_CHUONG", double.NaN, double.NaN, "", "Mã thiết bị thêm vào chỗ thiếu").LuaChon = new string[] { "BC_CHUONG", "BC_COI_DEN", "BC_CHUONG_DC", "BC_TOHOP" };
-            O(d, "AT_DX_LOA", DX, "Hệ loa", "", "", "LOA_TRAN", double.NaN, double.NaN, "", "Mã thiết bị thêm vào chỗ thiếu").LuaChon = new string[] { "LOA_TRAN", "LOA_TUONG", "LOA_NEN" };
+            O(d, "AT_DX_LOA", DX, "Hệ loa", "", "", "BC_LOA_TRAN", double.NaN, double.NaN, "", "Mã thiết bị thêm vào chỗ thiếu").LuaChon = new string[] { "BC_LOA_TRAN", "BC_LOA_HOP", "BC_LOA_NEN" };
             const string G1 = "QCVN 10:2025/BCA Phụ lục G, Bảng G.1";
             O(d, "AT_CT_LOAI", CT, "Loại công trình", "", "", CONG_TRINH[0], double.NaN, double.NaN, G1, "Có phòng karaoke, buồng bệnh thì plugin tự chọn").LuaChon = CONG_TRINH;
             O(d, "AT_CT_TANG", CT, "Số tầng nổi", "", "tầng", "", 0, 200, G1, "");

@@ -52,7 +52,7 @@ Trích dẫn ngắn: `[7568:n]` = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` 
 | `AT_DL_TUONG` | Suy giảm qua tường, vách đặc | ΔL_tường | dB | nhập | trống = chặn hẳn | CHƯA CÓ NGUYÊN VĂN |
 | `AT_DL_KINH` | Suy giảm qua vách kính, cửa sổ | ΔL_kính | dB | nhập | trống = chặn hẳn | CHƯA CÓ NGUYÊN VĂN |
 | `AT_DX_COI` | Thiết bị dùng để đề xuất, hệ còi | — | — | chọn | BC_CHUONG | — |
-| `AT_DX_LOA` | Thiết bị dùng để đề xuất, hệ loa | — | — | chọn | LOA_TRAN | — |
+| `AT_DX_LOA` | Thiết bị dùng để đề xuất, hệ loa | — | — | chọn | BC_LOA_TRAN | — |
 | `AT_CT_LOAI` | Loại công trình theo Bảng G.1 | — | — | chọn; có phòng karaoke, buồng bệnh thì tự chọn | chưa chọn | `[C8]` |
 | `AT_CT_TANG` | Số tầng nổi | — | tầng | nhập | — | `[C8]` |
 | `AT_CT_HAM` | Số tầng hầm | — | tầng | nhập | — | `[C8]` |
@@ -94,9 +94,7 @@ Trích dẫn ngắn: `[7568:n]` = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` 
 | GST I-9403 / I-9404 | còi đèn / còi địa chỉ | 85 dB ở 3 m | — | tài liệu hãng do bên khác đăng | https://nhatnam.com.vn/images/vn/I-94036.pdf |
 | TOA PC-658R | âm trần | 90 dB ở 1 m | 1; 3; 6 | trang hãng | https://www.toa.eu/products/pc-658r |
 | TOA PC-648R | âm trần | 90 dB ở 1 m | 1; 3; 6 | trang hãng | https://www.toa.eu/products/pc-648r |
-| TOA PC-1869 | âm trần | 90 dB ở 1 m | 0,8; 1,5; 3; 6 | trang hãng | https://www.toa.eu/products/pc-1869 |
 | TOA PC-1860 | âm trần | 94 dB ở 1 m | 0,8; 1,5; 3; 6 | trang hãng | https://www.toaelectronics.com/en-us/products/detail/pc1860 |
-| TOA PC-2369 | âm trần | 93 dB ở 1 m | 0,8; 1,5; 3; 6 | trang hãng | https://www.toa.eu/products/pc-2369 |
 | TOA BS-678 | hộp gắn tường | 94 dB ở 1 m | 0,8; 1,5; 3; 6 | trang hãng | https://www.toa.eu/products/bs-678/ |
 | TOA BS-1030B | hộp gắn tường 2 đường tiếng | 90 dB ở 1 m | 5; 10; 15; 20; 30 | trang hãng | https://www.toa.eu/products/bs-1030b-eu/ |
 | TOA SC-610M | nén | 110 dB ở 1 m | 1; 3; 5; 10 | trang hãng | https://www.toa.eu/products/sc-610m-eu |
