@@ -189,6 +189,16 @@ Lưới lộ dựng từ `CotLo.Ds` + các cột kết quả chỉ đọc (Idm, 
 14. Bước tính trong thuyết minh: (a) lộ cộng dồn lớn nhất trong các lộ nối được tới nguồn, kèm các lộ phía trên; (b) lộ chưa nối tới nguồn nếu cộng dồn lớn hơn (a); (c) động cơ có sụt áp khởi động lớn nhất nếu chưa nằm trong (a), (b). Mỗi lộ thêm dòng chọn N và PE.
 15. `KqLo` thêm `Nhom` (cách xếp đã dùng cho lộ: THANG, MANG, TUONG, BO, RIENG) để bảng, bước tính, trang in ra.
 
+### 8.12 Còn phải làm sau lượt so số (25/12 15:45, đã quyết, CHƯA viết mã)
+1. Cách lắp D: DN_K4 mặc định TRỐNG = tra ABB Vol. 2 bảng 11 (cáp chôn đặt sát nhau) theo số mạch; gõ thì dùng số gõ. Lý do: hai bơm 200 kW đang ra 520 A, bảng 11 chỉ cho 312 A.
+2. Phép kiểm mới KT_NHU_CAU: động cơ tên có BƠM mà gõ Kc dưới 100 % ⇒ CẢNH BÁO (TCVN 9206:2012 5.10).
+3. PE máy chọn: cách lắp C, E, F (đi hở) ⇒ max(Bảng 2; 4 mm²); B1, B2, D ⇒ max(Bảng 2; 2,5 mm²) (QCVN 12 2.2.5.3). Người dùng gõ đủ Bảng 2 nhưng dưới mức đó ⇒ CẢNH BÁO như cũ.
+4. TB = MCCB ⇒ AF máy chọn ≥ 100 A (quy ước).
+5. Cách lắp B1, F ⇒ lõi máy chọn 1C.
+6. Đổi tên một tủ ở ô Đến ⇒ ô Từ của các lộ con đổi theo (hàm trong `PhienDien`, trang gọi).
+7. Giữ nguyên: ngưỡng MCCB nhỏ 600 A; dây sau thiết bị AT 1600 A phải chịu 1600 A dù tải nhỏ; một ô sai thì ẩn kết quả tới khi sửa.
+Bản Python `C:\TKPCCC_THU\el19\doi_chung\tinh_lai.py` sửa theo điểm 1 đến 5 rồi chạy lại `chay_so.ps1` (lần cuối: 1066 ca, 5507 lộ, 386 654 phép so, lệch 0).
+
 ## 9. VIỆC KẾ
 1. Worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19` (đã có `KieuDien.cs`).
 2. Workflow 2: đợt 1 LÕI, XUẤT, ĐỌC, TRI THỨC; đợt 2 LỆNH, TRANG. Luật agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`, khác một điểm: file dùng chung ghi ở 8.1 thì agent giữ được sửa.

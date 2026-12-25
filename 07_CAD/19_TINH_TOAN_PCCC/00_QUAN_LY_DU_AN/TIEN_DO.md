@@ -11,15 +11,17 @@ Nguồn sự thật: `KE_HOACH_THONG_GIO.md` (mục 2 chỗ Excel sai; 3 công t
 - **VIỆC KẾ:** xem ảnh form cạnh `C:\TKPCCC_THU\tg15\anh\vip.png`; commit; `cad-review` một lượt; cả bộ thử một lần; merge vào `main`, dựng gói, thử AutoCAD thật trên bản chép; ghi sổ, push.
 - Chờ người dùng (không chặn việc viết mã): bản NFPA 204 tiếng Việt chỉ có ở OneDrive máy HP; có file đó thì đối chiếu các trị số NFPA ở mục 6.
 
-## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 15:20, ĐANG VIẾT MÃ)
-Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (mục 2, 3 bảng mẫu và công thức; 7 căn cứ; 8 hợp đồng, **8.11 thắng các mục trước**; 9 việc kế).
-- XONG đợt 1 (báo cáo: `review_19/dot_1.md`): lõi tính, bảng kết quả, bộ đọc sơ đồ, tri thức; 653 ca thuần đạt. Commit `7dd5146d` trên nhánh `tinh-19` (worktree `C:\TKPCCC_THU\Temp\wt_19`, chưa đẩy).
-- ĐANG CHẠY đợt 2 (Workflow, run `wf_69961709-436`): trong `wt_19` chỉnh lõi theo 8.11, thuyết minh, bộ đọc, rồi so C# với bản Python `C:\TKPCCC_THU\el19\doi_chung`, cập nhật tri thức; LỆNH ở `wt_19l` (nhánh `tinh-19-lenh`); TRANG ở `wt_19t` (nhánh `tinh-19-trang`). Agent không commit: dừng giữa chừng thì xem `git status` của từng worktree rồi giao lại phần thiếu.
+## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 15:45, MÃ ĐÃ GHÉP, CÒN SOÁT)
+Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (8.11, 8.12 thắng các mục trước). Báo cáo agent: `review_19/dot_1.md`, `review_19/dot_2.md`.
+- XONG: lõi tính, bảng, thuyết minh, bộ đọc sơ đồ, ba lệnh `PCCC_TT_DIEN`, `PCCC_TT_DIEN_L`, `PCCC_TT_DIEN_BANG`, trang 19, tri thức. Đã ghép vào nhánh `tinh-19` (`444149c9`, đã đẩy; worktree `C:\TKPCCC_THU\Temp\wt_19`).
+- ĐÃ THỬ trên bản ghép: `thu_tinh_toan.ps1 -PhepTinh 19` 855 ca đạt; `thu_trang.ps1` đạt. Trước khi ghép: nhóm CAD `dn` 14 ca đạt, bản vẽ mẫu đọc đủ 10 lộ và vẽ được bảng; C# khớp bản Python độc lập 5507 lộ.
+- CHƯA THỬ: nhóm `dn` trên bản ghép, các nhóm CAD khác, AutoCAD thật có giao diện, cả bộ thử.
 **VIỆC KẾ:**
-1. Commit từng worktree, gộp hai nhánh `tinh-19-lenh`, `tinh-19-trang` vào `tinh-19`; chạy một lần nhóm thử 19, trang, CAD nhóm `dn`.
-2. Soát mã một lần (`cad-review`), sửa. Mở bảng vẽ ra (`C:\TKPCCC_THU\el19\anh\bang.png`) và ảnh trang để xem.
-3. Merge `main` vào `tinh-19`, cả bộ thử một lần (skill `tkpccc-tinh-toan-pccc`, mục Test), merge vào `main`, dựng gói, ghi sổ, push.
-Báo người dùng khi xong: không làm phần 1 của tờ EL-01 (công suất máy biến áp); bản thử `07_CAD/20_Tinh_PCCC` cùng tồn tại; file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs" nhưng commit, push vẫn chạy.
+1. Làm mục 8.12 (một agent sửa C# và ca thử, một agent sửa bản Python, rồi so lại), cập nhật tri thức.
+2. Merge `main` vào `tinh-19`. Soát mã một lần (`cad-review`), nhiều góc: công thức so với nguồn, lệnh CAD, trang, bộ đọc; sửa. Xem ảnh `C:\TKPCCC_THU\el19\anh\bang.png` và `trang_*.png`.
+3. Cả bộ thử một lần (skill `tkpccc-tinh-toan-pccc`, mục Test); `thu_gui.ps1` khi không có AutoCAD nào mở.
+4. Merge vào `main`, `07_CAD\build.bat`, ghi `README.md`, sổ này, `LICH_SU.md`, push; gỡ hai worktree `wt_19l`, `wt_19t`.
+Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng mẫu và vì sao; không làm phần 1 của tờ EL-01 (công suất máy biến áp); bản thử `07_CAD/20_Tinh_PCCC` cùng tồn tại; file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs" nhưng commit, push vẫn chạy.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
 **Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
