@@ -325,7 +325,7 @@ VB_KHAC = re.compile(r"\b(QCVN|TCVN|TCXDVN|NFPA|ISO|EN|BS)\s*(\d+(?:-\d+)*)|\b(N
 DAU = r"^\s*(?:#+\s*|[-*]\s*)?(?:\*\*)?"
 DAU_DIEU = re.compile(DAU + r"(?:Điều\s+|Mục\s+)?" + SO)   # "Bảng …" không cắt điều
 # Mục của các SKILL.md mà agent cần (trích nguyên vào quy_tac_agent.md, agent khỏi đọc cả 3 file)
-QUY_TAC = [("tkpccc-tham-dinh", ["Luật viết một kiến nghị", "Nguyên tắc", "Ba loại đầu vào", "Không trùng lắp", "File phần"]),
+QUY_TAC = [("tkpccc-tham-dinh", ["Luật viết một kiến nghị", "Soát ngoài bảng", "Nguyên tắc", "Ba loại đầu vào", "Không trùng lắp", "File phần"]),
            ("tkpccc-bang-doi-chieu", ['Cột "Tra ở"']), ("tkpccc-ghi-chu-ban-ve", ["Đặc tả mục ghi chú", "Quy tắc ghi"])]
 _dong_file: dict = {}
 
@@ -476,13 +476,21 @@ def _dong_luat(loai: str, so: str, phan: str, files: list) -> tuple | None:
     return f"{p.relative_to(GOC).as_posix()}:{i + 1}", "\n".join(_doc_dong(p)[i:i + (15 if loai == "Bảng" else 3)])
 
 
+LECH_HO_SO = re.compile(r"không thống nhất", re.I)
+
+
 def _can_cu(chu: str) -> list:
-    """[(tên điều, (file:dòng, nguyên văn) hoặc None)] của ô căn cứ một kiến nghị; hai văn bản cách nhau bằng dấu ";"."""
+    """[(tên điều, (file:dòng, nguyên văn) hoặc None)] của ô căn cứ một kiến nghị; hai văn bản cách nhau bằng dấu ";".
+    Phần "Không thống nhất hồ sơ" không phải điều luật nên bỏ qua; "Phụ lục X" đi kèm số điều chỉ là chỗ đứng của điều đó."""
     ra = []
     for phan in str(chu).split(";"):
+        if LECH_HO_SO.search(phan):
+            continue
         vb = _van_ban(phan)
         files = _file_tim("", vb)
         thay = [(f"{s} {vb}", _trich_dieu(s, files)) for s, _ in _dieu_trong(phan)]
+        if thay:
+            phan = re.sub(r"Phụ lục\s+[A-Z](?![\w.])", "", phan)
         thay += [(f"{loai} {s} {vb}", _dong_luat(loai, s, phan, files))
                  for loai, s in re.findall(r"(Bảng|Điều|Phụ lục)\s+(\d+|[A-Z])(?![\w.])", phan)]
         ra += thay or [(phan.strip() or "(trống)", None)]
@@ -529,12 +537,12 @@ def kiem_kien_nghi(dc: dict) -> tuple[list, list]:
         if not any(t in m["sua"] for t in m["to"]):
             canh_bao.append(f"{ten}: `sua` chưa nêu sửa tờ nào trong {', '.join(m['to'])}")
         can_cu = str(m.get("can_cu", ""))
-        if can_cu.lower().startswith("không thống nhất"):
+        if LECH_HO_SO.search(can_cu):
             if len(set(m["to"]) | set(KY_HIEU_TO.findall(m["noi_dung"]))) < 2 and len(re.findall(r"[“\"']([^”\"']+)[”\"']", m["noi_dung"])) < 2:
                 loi.append(f"{ten}: không thống nhất thì nêu đủ hai chỗ (hai tờ, hoặc trích hai chỗ trong một tờ)")
-        else:
+        if dieu := _can_cu(can_cu):
             loi += [f"{ten}: căn cứ {t!r} không có nguyên văn trong 01_TRI_THUC, 02_DIEU_KHOAN (văn bản hết hiệu lực, chưa nạp, "
-                    "hoặc chưa ghi tới điều, điểm)" for t, thay in _can_cu(can_cu) if not thay]
+                    "hoặc chưa ghi tới điều, điểm)" for t, thay in dieu if not thay]
             khoa = (can_cu, tuple(sorted(m["to"])), tuple(sorted(map(str, m.get("khung") or []))))
             if khoa in da_gap:
                 loi.append(f"{ten}: trùng căn cứ và vị trí với kien_nghi {da_gap[khoa]}, gộp lại")
@@ -557,13 +565,12 @@ def luat(dc: dict) -> str:
             continue
         ra += [f"## {ma} · {', '.join(m['to'])} · trang {', '.join(map(str, m['trang']))} · khung {', '.join(map(str, m.get('khung') or ['-']))}",
                f"- Nội dung: {m['noi_dung']}", f"- Hướng dẫn: {m['sua']}", f"- Căn cứ: {m.get('can_cu', '')}"]
-        if not str(m.get("can_cu", "")).lower().startswith("không thống nhất"):
-            for t, thay in _can_cu(m.get("can_cu", "")):
-                if t in da:
-                    ra.append(f"- {t}: nguyên văn ở mục {da[t]}")
-                else:
-                    da[t] = ma
-                    ra += [f"- {t}: {thay[0]}", *("> " + d for d in thay[1].splitlines())] if thay else [f"- {t}: KHÔNG CÓ NGUYÊN VĂN"]
+        for t, thay in _can_cu(m.get("can_cu", "")):
+            if t in da:
+                ra.append(f"- {t}: nguyên văn ở mục {da[t]}")
+            else:
+                da[t] = ma
+                ra += [f"- {t}: {thay[0]}", *("> " + d for d in thay[1].splitlines())] if thay else [f"- {t}: KHÔNG CÓ NGUYÊN VĂN"]
         ra.append("")
     return "\n".join(ra)
 

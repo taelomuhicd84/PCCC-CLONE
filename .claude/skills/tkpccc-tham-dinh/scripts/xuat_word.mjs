@@ -34,7 +34,7 @@ const nhom = (loai) => ds.filter((m) => m.loai === loai).map((m, i) => [`${loai 
 const COT = ["TT", "Trang gốc – Ký hiệu tờ", "Hệ thống", "Nội dung kiến nghị", "Căn cứ", "Hướng dẫn chỉnh sửa", "Ghi chú / thuyết minh mẫu"];
 const phan = (ten, loai) => {
   const d = nhom(loai);
-  return d.length ? [tieuDe(ten), bang([567, 1474, 1474, 4600, 2000, 3223, 1800], COT, d.map(([so, m]) => [so, viTri(m), m.he_thong, m.noi_dung, m.can_cu, m.sua, m.mau]))] : [];
+  return d.length ? [tieuDe(ten), bang([640, 1650, 1474, 4451, 2000, 3123, 1800], COT, d.map(([so, m]) => [so, viTri(m), m.he_thong, m.noi_dung, m.can_cu, m.sua, m.mau]))] : [];
 };
 
 const kt = hs.thanh_phan.includes("kien_truc"), ht = hs.thanh_phan.includes("he_thong");
