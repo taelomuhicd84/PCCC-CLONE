@@ -1,0 +1,2806 @@
+[
+ {
+  "ma": "A01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Ca đề bài: 95 dBA ở 1 m, lắp 2,5 m, đo 1,5 m, cách ngang 6 m => 79,32",
+  "cong_thuc": "r = căn((h_lap - h_do)^2 + ngang^2); L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "ngang_m": 6
+  },
+  "ra": {
+   "r_m": 6.082762530298219,
+   "L_dBA": 79.31798275933005
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: r^2 = 37, 20*lg(căn 37) = 10*lg 37 = 15,68202; 95 - 15,68202 = 79,31798. Máy: tích phân dI/dr = -2I/r"
+ },
+ {
+  "ma": "A02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Gấp đôi khoảng cách 1 => 2 m, giảm 6,0206 dB",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 90,
+   "rref_m": 1,
+   "r_m": 2
+  },
+  "ra": {
+   "L_dBA": 83.97940008672037
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "90 dBA ở 1 m, cách 4 m => 77,96",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 90,
+   "rref_m": 1,
+   "r_m": 4
+  },
+  "ra": {
+   "L_dBA": 77.95880017344075
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 20*lg 4 = 12,0412; số này cũng có ở khảo sát C4 dòng 362"
+ },
+ {
+  "ma": "A04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đúng mốc đo r = rref: không đổi",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "r_m": 1
+  },
+  "ra": {
+   "L_dBA": 95.0
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A05",
+  "muc_do": "de_nghi",
+  "mo_ta": "Gần hơn mốc đo (r = 0,5 m, rref = 1 m): công thức cho tăng 6,02 dB",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "r_m": 0.5
+  },
+  "ra": {
+   "L_dBA": 101.02059991327963
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "cach_hieu": "Trong trường gần công thức nguồn điểm không còn đúng; ca này giữ đúng công thức, không kẹp r về rref"
+ },
+ {
+  "ma": "A06",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Mốc đo 3 m, điểm ở 12 m",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 85,
+   "rref_m": 3,
+   "r_m": 12
+  },
+  "ra": {
+   "L_dBA": 72.95880017344075
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Ngay dưới còi, ngang = 0, chênh cao 1 m",
+  "cong_thuc": "r = căn((h_lap - h_do)^2 + ngang^2); L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "ngang_m": 0
+  },
+  "ra": {
+   "r_m": 1.0,
+   "L_dBA": 95.0
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A08",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi lắp thấp hơn mặt đo (1,2 m so với 1,5 m): chênh cao âm vẫn tính",
+  "cong_thuc": "r = căn((h_lap - h_do)^2 + ngang^2); L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "h_lap_m": 1.2,
+   "h_do_m": 1.5,
+   "ngang_m": 4
+  },
+  "ra": {
+   "r_m": 4.011234224026316,
+   "L_dBA": 82.9344395590097
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A09",
+  "muc_do": "de_nghi",
+  "mo_ta": "r = 0",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "r_m": 0
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: r"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A10",
+  "muc_do": "de_nghi",
+  "mo_ta": "r âm",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "r_m": -3
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: r"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A11",
+  "muc_do": "de_nghi",
+  "mo_ta": "rref = 0",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 0,
+   "r_m": 5
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: rref"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A12",
+  "muc_do": "de_nghi",
+  "mo_ta": "rref âm",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": -1,
+   "r_m": 5
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: rref"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A13",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Thiếu Lref: không được lấy số mặc định cho thiết bị",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": null,
+   "rref_m": 1,
+   "r_m": 5
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: Lref"
+  },
+  "can_cu": "Kế hoạch mục 1: thông số thiết bị không có thì để trống bắt nhập",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A14",
+  "muc_do": "de_nghi",
+  "mo_ta": "Điểm đo trùng đúng vị trí còi (r = 0)",
+  "cong_thuc": "r = căn((h_lap - h_do)^2 + ngang^2); L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "h_lap_m": 1.5,
+   "h_do_m": 1.5,
+   "ngang_m": 0
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: r"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "A15",
+  "muc_do": "de_nghi",
+  "mo_ta": "Thiếu cao lắp",
+  "cong_thuc": "r = căn((h_lap - h_do)^2 + ngang^2); L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "h_lap_m": null,
+   "h_do_m": 1.5,
+   "ngang_m": 6
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: h_lap"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "B01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đổi mức đo ở 3 m về mốc 1 m",
+  "cong_thuc": "L(1 m) = L(rref) + 20*lg(rref/1)",
+  "vao": {
+   "L_dBA": 90,
+   "rref_m": 3
+  },
+  "ra": {
+   "L_1m_dBA": 99.54242509439325
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 20*lg 3 = 9,54243 => 99,54243. Máy: suy ngược 1 m => 3 m phải ra lại 90"
+ },
+ {
+  "ma": "B02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đổi mức đo ở 3 m về mốc 1 m",
+  "cong_thuc": "L(1 m) = L(rref) + 20*lg(rref/1)",
+  "vao": {
+   "L_dBA": 65,
+   "rref_m": 3
+  },
+  "ra": {
+   "L_1m_dBA": 74.54242509439325
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "B03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đổi mức đo ở 1 m về mốc 1 m",
+  "cong_thuc": "L(1 m) = L(rref) + 20*lg(rref/1)",
+  "vao": {
+   "L_dBA": 100,
+   "rref_m": 1
+  },
+  "ra": {
+   "L_1m_dBA": 100.0
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "B04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đổi mức đo ở 0,3 m về mốc 1 m",
+  "cong_thuc": "L(1 m) = L(rref) + 20*lg(rref/1)",
+  "vao": {
+   "L_dBA": 85,
+   "rref_m": 0.3
+  },
+  "ra": {
+   "L_1m_dBA": 74.54242509439325
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "B05",
+  "muc_do": "de_nghi",
+  "mo_ta": "Mốc đo để trống: không được ngầm hiểu là 1 m (nhãn 90 dBA ở 3 m hiểu thành 1 m là thiếu 9,54 dB)",
+  "cong_thuc": "L(1 m) = L(rref) + 20*lg(rref/1)",
+  "vao": {
+   "L_dBA": 90,
+   "rref_m": null
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: rref"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06,
+  "cach_hieu": "Chấp nhận mặc định 1 m nếu ô hiện rõ số 1 và sửa được"
+ },
+ {
+  "ma": "C01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "1 W: không cộng gì",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 92,
+   "P_W": 1,
+   "r_m": 1.0
+  },
+  "ra": {
+   "L_1m_dBA": 92.0,
+   "L_dBA": 92.0
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "10 W ở 1 m: cộng đúng 10 dB",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 92,
+   "P_W": 10,
+   "r_m": 1.0
+  },
+  "ra": {
+   "L_1m_dBA": 102.0,
+   "L_dBA": 102.0
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa 6 W, cách 8 m",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 90,
+   "P_W": 6,
+   "r_m": 8
+  },
+  "ra": {
+   "L_1m_dBA": 97.78151250383644,
+   "L_dBA": 79.71971276399756
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 10*lg 6 = 7,78151; 20*lg 8 = 18,06180 => 79,71971. Máy: công suất âm W = 4*pi*I, I(r) = W/(4*pi*r^2)"
+ },
+ {
+  "ma": "C04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Nấc 1,5 W, cách 3 m",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 88,
+   "P_W": 1.5,
+   "r_m": 3
+  },
+  "ra": {
+   "L_1m_dBA": 89.76091259055681,
+   "L_dBA": 80.21848749616356
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C05",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Dưới 1 W (0,75 W): lg P âm, mức giảm",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 90,
+   "P_W": 0.75,
+   "r_m": 3
+  },
+  "ra": {
+   "L_1m_dBA": 88.750612633917,
+   "L_dBA": 79.20818753952375
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C06",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa nén 30 W, cách 25 m",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 105,
+   "P_W": 30,
+   "r_m": 25
+  },
+  "ra": {
+   "L_1m_dBA": 119.77121254719663,
+   "L_dBA": 91.81241237375588
+  },
+  "can_cu": "Kế hoạch mục 5: Lref = L(1W/1m) + 10*lg P (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C07",
+  "muc_do": "de_nghi",
+  "mo_ta": "P = 0",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 90,
+   "P_W": 0,
+   "r_m": 3
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: P"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C08",
+  "muc_do": "de_nghi",
+  "mo_ta": "P âm",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 90,
+   "P_W": -6,
+   "r_m": 3
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: P"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C09",
+  "muc_do": "de_nghi",
+  "mo_ta": "Thiếu công suất",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": 90,
+   "P_W": null,
+   "r_m": 3
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: P"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "C10",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Thiếu độ nhạy 1W/1m",
+  "cong_thuc": "Lref = L(1W/1m) + 10*lg P; L = Lref - 20*lg(r/rref) - tổng dL",
+  "vao": {
+   "L_1W_1m_dBA": null,
+   "P_W": 6,
+   "r_m": 3
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: L_1W_1m"
+  },
+  "can_cu": "Kế hoạch mục 1: thông số thiết bị không có thì để trống bắt nhập",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "1 nguồn bằng nhau 70 dBA: 70 + 10*lg 1",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 70.0
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "2 nguồn bằng nhau 70 dBA: 70 + 10*lg 2",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 73.01029995663981
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 2 nguồn => +3,01030"
+ },
+ {
+  "ma": "D03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "3 nguồn bằng nhau 70 dBA: 70 + 10*lg 3",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 74.77121254719663
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "4 nguồn bằng nhau 70 dBA: 70 + 10*lg 4",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 76.02059991327963
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D05",
+  "muc_do": "bat_buoc",
+  "mo_ta": "5 nguồn bằng nhau 70 dBA: 70 + 10*lg 5",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 76.98970004336019
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D06",
+  "muc_do": "bat_buoc",
+  "mo_ta": "6 nguồn bằng nhau 70 dBA: 70 + 10*lg 6",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 77.78151250383644
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "7 nguồn bằng nhau 70 dBA: 70 + 10*lg 7",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 78.45098040014257
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D08",
+  "muc_do": "bat_buoc",
+  "mo_ta": "8 nguồn bằng nhau 70 dBA: 70 + 10*lg 8",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 79.03089986991944
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D09",
+  "muc_do": "bat_buoc",
+  "mo_ta": "9 nguồn bằng nhau 70 dBA: 70 + 10*lg 9",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 79.54242509439325
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D10",
+  "muc_do": "bat_buoc",
+  "mo_ta": "10 nguồn bằng nhau 70 dBA: 70 + 10*lg 10",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 80.0
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 10 nguồn => đúng +10. Máy: cộng bình phương áp suất p = 20 uPa*10^(L/20)"
+ },
+ {
+  "ma": "D11",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Chênh 10 dB: 80 + 70",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    80,
+    70
+   ]
+  },
+  "ra": {
+   "L_dBA": 80.41392685158226
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 80 + 10*lg 1,1 = 80,41393"
+ },
+ {
+  "ma": "D12",
+  "muc_do": "bat_buoc",
+  "mo_ta": "10 nguồn khác nhau 61 tới 79",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    61,
+    63,
+    65,
+    67,
+    69,
+    71,
+    73,
+    75,
+    77,
+    79
+   ]
+  },
+  "ra": {
+   "L_dBA": 83.28558627933799
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "Máy: cộng áp suất hiệu dụng và gộp dần từng cặp theo hai thứ tự"
+ },
+ {
+  "ma": "D13",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đổi thứ tự nguồn không đổi kết quả",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": [
+    79,
+    77,
+    75,
+    73,
+    71,
+    69,
+    67,
+    65,
+    63,
+    61
+   ]
+  },
+  "ra": {
+   "L_dBA": 83.28558627933799
+  },
+  "can_cu": "Kế hoạch mục 5: cộng nguồn 10*lg tổng 10^(Li/10) (vật lý; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "D14",
+  "muc_do": "de_nghi",
+  "mo_ta": "Không nguồn nào: không có tín hiệu, không được ra 0 dBA rồi đem so",
+  "cong_thuc": "L = 10*lg(tổng 10^(Li/10))",
+  "vao": {
+   "Li_dBA": []
+  },
+  "ra": {
+   "co_tin_hieu": false,
+   "L_dBA": null
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Qua 1 vách gõ 20 dB",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 5,
+   "dL_dB": [
+    20
+   ]
+  },
+  "ra": {
+   "co_tin_hieu": true,
+   "L_dBA": 66.02059991327963
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 100 - 13,97940 - 20 = 66,02060"
+ },
+ {
+  "ma": "E02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Qua 2 vách 20 và 35 dB: cộng dồn",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 110,
+   "rref_m": 1,
+   "r_m": 8,
+   "dL_dB": [
+    20,
+    35
+   ]
+  },
+  "ra": {
+   "co_tin_hieu": true,
+   "L_dBA": 36.938200260161125
+  },
+  "can_cu": "Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Qua 1 vách không gõ dL: chặn hẳn",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 5,
+   "dL_dB": [
+    null
+   ]
+  },
+  "ra": {
+   "co_tin_hieu": false,
+   "L_dBA": null
+  },
+  "can_cu": "Kế hoạch mục 5: tường, cửa đóng mặc định chặn hẳn, cho gõ dL (CHƯA CÓ NGUYÊN VĂN trị số dL)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Qua 2 vách, một vách không gõ dL: vẫn chặn hẳn",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 5,
+   "dL_dB": [
+    20,
+    null
+   ]
+  },
+  "ra": {
+   "co_tin_hieu": false,
+   "L_dBA": null
+  },
+  "can_cu": "Kế hoạch mục 5: tường, cửa đóng mặc định chặn hẳn, cho gõ dL (CHƯA CÓ NGUYÊN VĂN trị số dL)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E05",
+  "muc_do": "bat_buoc",
+  "mo_ta": "dL = 0 là số thật (vách hở), khác với để trống",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 5,
+   "dL_dB": [
+    0
+   ]
+  },
+  "ra": {
+   "co_tin_hieu": true,
+   "L_dBA": 86.02059991327963
+  },
+  "can_cu": "Kế hoạch mục 5: tường, cửa đóng mặc định chặn hẳn, cho gõ dL (CHƯA CÓ NGUYÊN VĂN trị số dL)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E06",
+  "muc_do": "de_nghi",
+  "mo_ta": "dL âm: vách không khuếch đại âm",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; dL trống (null) = vách chặn hẳn",
+  "vao": {
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 5,
+   "dL_dB": [
+    -20
+   ]
+  },
+  "ra": {
+   "loi": "không được âm: dL"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "3 còi 95 dBA: cùng phòng 5 m; sau vách chặn hẳn 3 m; sau cửa dL 15 dB 4 m. Còi bị chặn không góp",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn",
+  "vao": {
+   "nguon": [
+    {
+     "Lref_dBA": 95,
+     "r_m": 5,
+     "dL_dB": []
+    },
+    {
+     "Lref_dBA": 95,
+     "r_m": 3,
+     "dL_dB": [
+      null
+     ]
+    },
+    {
+     "Lref_dBA": 95,
+     "r_m": 4,
+     "dL_dB": [
+      15
+     ]
+    }
+   ],
+   "rref_m": 1
+  },
+  "ra": {
+   "L1_dBA": 81.02059991327963,
+   "L3_dBA": 67.95880017344075,
+   "L_dBA": 81.23005433197068
+  },
+  "can_cu": "Kế hoạch mục 5: tường, cửa đóng mặc định chặn hẳn, cho gõ dL (CHƯA CÓ NGUYÊN VĂN trị số dL)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E08",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng ngủ chỉ có còi ngoài hành lang, cửa đóng không gõ dL: không có tín hiệu => KHÔNG ĐẠT",
+  "cong_thuc": "như trên rồi kiểm 5.11.2.1",
+  "vao": {
+   "ngu": true,
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "r_m": 3,
+   "dL_dB": [
+    null
+   ],
+   "L_on_dBA": 35
+  },
+  "ra": {
+   "co_tin_hieu": false,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: tường, cửa đóng mặc định chặn hẳn, cho gõ dL (CHƯA CÓ NGUYÊN VĂN trị số dL)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "E09",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng ngủ, còi hành lang 100 dBA, cách 3 m, cửa đóng gõ dL 20: tới giường 70,46 < 75 => KHÔNG ĐẠT",
+  "cong_thuc": "như trên rồi kiểm 5.11.2.1",
+  "vao": {
+   "ngu": true,
+   "Lref_dBA": 100,
+   "rref_m": 1,
+   "r_m": 3,
+   "dL_dB": [
+    20
+   ],
+   "L_on_dBA": 35
+  },
+  "ra": {
+   "L_dBA": 70.45757490560675,
+   "vuot_on_dB": 35.45757490560675,
+   "L_tong_dBA": 70.4588107535151,
+   "dat_toi_thieu": false,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "F01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Tín hiệu bằng ồn: +3,01",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 70,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "L_tong_dBA": 73.01029995663981
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4 (mức tổng = ồn thường xuyên + tín hiệu)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "F02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Tín hiệu hơn ồn 15 dB: tổng chỉ hơn tín hiệu 0,135 dB",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 75,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "L_tong_dBA": 75.13520922108039
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4 (mức tổng = ồn thường xuyên + tín hiệu)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 10*lg(1 + 10^-1,5) = 0,13520"
+ },
+ {
+  "ma": "F03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Ồn lớn hơn tín hiệu: tổng gần bằng ồn",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 60,
+   "L_on_dBA": 80
+  },
+  "ra": {
+   "L_tong_dBA": 80.04321373782643
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4 (mức tổng = ồn thường xuyên + tín hiệu)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "F04",
+  "muc_do": "de_nghi",
+  "mo_ta": "Ồn 0 dBA là số thật (rất yên), khác với để trống",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 65,
+   "L_on_dBA": 0
+  },
+  "ra": {
+   "L_tong_dBA": 65.00000137335952
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "F05",
+  "muc_do": "de_nghi",
+  "mo_ta": "Thiếu ồn nền: không được coi là 0 rồi kết luận ĐẠT",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 80,
+   "L_on_dBA": null
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: L_on"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "F06",
+  "muc_do": "de_nghi",
+  "mo_ta": "Ồn âm",
+  "cong_thuc": "L_tong = 10*lg(10^(L/10) + 10^(L_on/10))",
+  "vao": {
+   "L_tin_hieu_dBA": 80,
+   "L_on_dBA": -5
+  },
+  "ra": {
+   "loi": "không được âm: L_on"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, mức tối thiểu 65, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 64.9,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 24.900000000000006,
+   "L_tong_dBA": 64.9140308047848,
+   "dat_toi_thieu": false,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT4",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, vượt ồn 10, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 79.9,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 9.900000000000006,
+   "L_tong_dBA": 80.32311350844607,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": false,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 10.323 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCT7",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, trần 105, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 104.9,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 44.900000000000006,
+   "L_tong_dBA": 104.90014053266583,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLT1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, vượt ồn 15, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 74.9,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 14.900000000000006,
+   "L_tong_dBA": 75.03830902107185,
+   "dat_vuot_on": false,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.038 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLT4",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, trần mức TỔNG 120, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 119.8955536196377,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 29.895553619637695,
+   "L_tong_dBA": 119.9,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, mức tối thiểu 65, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 65.0,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 25.0,
+   "L_tong_dBA": 65.01371192832684,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT5",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, vượt ồn 10, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 80.0,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 10.0,
+   "L_tong_dBA": 80.41392685158226,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 10.414 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCT8",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, trần 105, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 105.0,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 45.0,
+   "L_tong_dBA": 105.00013733380237,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLT2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, vượt ồn 15, đúng mốc",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 75.0,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 15.0,
+   "L_tong_dBA": 75.13520922108039,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.135 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLT5",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, trần mức TỔNG 120, đúng mốc",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 119.99565488225983,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 29.995654882259828,
+   "L_tong_dBA": 120.0,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, mức tối thiểu 65, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 65.1,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 25.099999999999994,
+   "L_tong_dBA": 65.11340028776175,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCT6",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, vượt ồn 10, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 80.1,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 10.099999999999994,
+   "L_tong_dBA": 80.50493049524563,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 10.505 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCT9",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, trần 105, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_tin_hieu_dBA": 105.1,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 45.099999999999994,
+   "L_tong_dBA": 105.10013420775168,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": false,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLT3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, vượt ồn 15, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 75.1,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 15.099999999999994,
+   "L_tong_dBA": 75.23217784211953,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.232 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLT6",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, trần mức TỔNG 120, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 120.09575383758221,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 30.09575383758221,
+   "L_tong_dBA": 120.1,
+   "dat_vuot_on": true,
+   "dat_toi_da": false,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, mức tối thiểu 75, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 74.9,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 34.900000000000006,
+   "L_tong_dBA": 74.90140512206379,
+   "dat_toi_thieu": false,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN4",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, vượt ồn 15, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 84.9,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 14.900000000000006,
+   "L_tong_dBA": 85.03830902107184,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": false,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.038 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCN7",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, trần 105, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 104.9,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 44.900000000000006,
+   "L_tong_dBA": 104.90014053266583,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Câu về khu vực ngủ không nhắc lại trần 105; bộ này áp trần cho mọi vị trí vì câu trước nói 'ở tất cả các vị trí'"
+ },
+ {
+  "ma": "GLN1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, vượt ồn 15, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 74.9,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 14.900000000000006,
+   "L_tong_dBA": 75.03830902107185,
+   "dat_vuot_on": false,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.038 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLN4",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, trần mức TỔNG 120, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 119.8955536196377,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 29.895553619637695,
+   "L_tong_dBA": 119.9,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, mức tối thiểu 75, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 75.0,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 35.0,
+   "L_tong_dBA": 75.00137314263658,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN5",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, vượt ồn 15, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 85.0,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 15.0,
+   "L_tong_dBA": 85.13520922108037,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.135 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCN8",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, trần 105, đúng mốc",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 105.0,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 45.0,
+   "L_tong_dBA": 105.00013733380237,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Câu về khu vực ngủ không nhắc lại trần 105; bộ này áp trần cho mọi vị trí vì câu trước nói 'ở tất cả các vị trí'"
+ },
+ {
+  "ma": "GLN2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, vượt ồn 15, đúng mốc",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 75.0,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 15.0,
+   "L_tong_dBA": 75.13520922108039,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.135 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLN5",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, trần mức TỔNG 120, đúng mốc",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 119.99565488225983,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 29.995654882259828,
+   "L_tong_dBA": 120.0,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, mức tối thiểu 75, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 75.1,
+   "L_on_dBA": 40
+  },
+  "ra": {
+   "vuot_on_dB": 35.099999999999994,
+   "L_tong_dBA": 75.1013418909225,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GCN6",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, vượt ồn 15, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 85.1,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "vuot_on_dB": 15.099999999999994,
+   "L_tong_dBA": 85.23217784211951,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.232 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GCN9",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng ngủ, trần 105, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 105.1,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 45.099999999999994,
+   "L_tong_dBA": 105.10013420775168,
+   "dat_toi_thieu": true,
+   "dat_vuot_on": true,
+   "dat_toi_da": false,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06,
+  "cach_hieu": "Câu về khu vực ngủ không nhắc lại trần 105; bộ này áp trần cho mọi vị trí vì câu trước nói 'ở tất cả các vị trí'"
+ },
+ {
+  "ma": "GLN3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, vượt ồn 15, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 75.1,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "vuot_on_dB": 15.099999999999994,
+   "L_tong_dBA": 75.23217784211953,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "Vượt ồn tính bằng tín hiệu RIÊNG trừ ồn (thiên an toàn, theo khảo sát C4). Nếu hiểu là mức TỔNG đo được trừ ồn thì ca này: tổng - ồn = 15.232 dB, tiêu chí vượt ồn ĐẠT"
+ },
+ {
+  "ma": "GLN6",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, trần mức TỔNG 120, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 120.09575383758221,
+   "L_on_dBA": 90
+  },
+  "ra": {
+   "vuot_on_dB": 30.09575383758221,
+   "L_tong_dBA": 120.1,
+   "dat_vuot_on": true,
+   "dat_toi_da": false,
+   "dat_toi_thieu": true,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLN7",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, mức TỔNG 70, thiếu 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 69.85533000574686,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 19.855330005746865,
+   "L_tong_dBA": 69.9,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": false,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "G3M1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, mức TỔNG 75 ở cách 3 m, thiếu 0,1 dB",
+  "cong_thuc": "L3 = L(1 m) - 20*lg 3; tổng = L3 cộng ồn; so 75",
+  "vao": {
+   "L_1m_dBA": 84.29956606918321,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "L_3m_dBA": 74.75714097478996,
+   "L_tong_3m_dBA": 74.9,
+   "dat_3m": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLN8",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, mức TỔNG 70, đúng mốc",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 69.9563519459755,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 19.9563519459755,
+   "L_tong_dBA": 70.0,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "G3M2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, mức TỔNG 75 ở cách 3 m, đúng mốc",
+  "cong_thuc": "L3 = L(1 m) - 20*lg 3; tổng = L3 cộng ồn; so 75",
+  "vao": {
+   "L_1m_dBA": 84.40287075557269,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "L_3m_dBA": 74.86044566117944,
+   "L_tong_3m_dBA": 75.0,
+   "dat_3m": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GLN9",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng ngủ, mức TỔNG 70, thừa 0,1 dB",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 70.0573503917336,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 20.057350391733607,
+   "L_tong_dBA": 70.10000000000001,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "G3M3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, mức TỔNG 75 ở cách 3 m, thừa 0,1 dB",
+  "cong_thuc": "L3 = L(1 m) - 20*lg 3; tổng = L3 cộng ồn; so 75",
+  "vao": {
+   "L_1m_dBA": 84.50609779050193,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "L_3m_dBA": 74.96367269610867,
+   "L_tong_3m_dBA": 75.1,
+   "dat_3m": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GX1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng ngủ 72 dBA, ồn 50, xét theo bộ CÒI: thiếu mốc 75",
+  "cong_thuc": "so các mốc của 5.11.2.1",
+  "vao": {
+   "he": "coi",
+   "ngu": true,
+   "L_tin_hieu_dBA": 72,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 22.0,
+   "L_tong_dBA": 72.0273160433494,
+   "dat_toi_thieu": false,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GX2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng ngủ 72 dBA, ồn 50, xét theo bộ LOA: đủ mốc 70",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "L_tin_hieu_dBA": 72,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 22.0,
+   "L_tong_dBA": 72.0273160433494,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat_toi_thieu": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "GX3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng thường 70 dBA, ồn 50, xét theo bộ LOA: mốc 75 chỉ áp ở 3 m, điểm xa không bị đánh rớt",
+  "cong_thuc": "so các mốc của H.4",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_tin_hieu_dBA": 70,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "vuot_on_dB": 20.0,
+   "L_tong_dBA": 70.04321373782642,
+   "dat_vuot_on": true,
+   "dat_toi_da": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "cach_hieu": "H.4 ghi 75 dBA 'ở khoảng cách 3 m từ tín hiệu cảnh báo', không phải ở mọi điểm của phòng"
+ },
+ {
+  "ma": "GX4",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng có cả còi (64 dBA) và loa (80 dBA): không cộng chung, còi vẫn KHÔNG ĐẠT",
+  "cong_thuc": "mỗi hệ kiểm riêng",
+  "vao": {
+   "L_coi_dBA": 64,
+   "L_loa_dBA": 80,
+   "L_on_dBA": 40,
+   "ngu": false
+  },
+  "ra": {
+   "coi_dat": false,
+   "loa_dat": true
+  },
+  "can_cu": "Kế hoạch mục 5: mỗi hệ kiểm riêng theo bộ của nó, không trộn",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "HC1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, ồn 94,9 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_on_dBA": 94.9
+  },
+  "ra": {
+   "can_den_chop": false,
+   "co_muc_thoa": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.3.1.1",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "HC2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, ồn 95,0 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_on_dBA": 95.0
+  },
+  "ra": {
+   "can_den_chop": false,
+   "co_muc_thoa": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.3.1.1",
+  "sai_so": 1e-06,
+  "kiem_cheo": "vét cạn mức tín hiệu 0..130 bước 0,01: ồn 95 chỉ đúng 105 thoả, ồn 95,1 không mức nào thoả"
+ },
+ {
+  "ma": "HC3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi, phòng thường, ồn 95,1 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "L_on_dBA": 95.1
+  },
+  "ra": {
+   "can_den_chop": true,
+   "co_muc_thoa": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.3.1.1",
+  "sai_so": 1e-06,
+  "kiem_cheo": "vét cạn mức tín hiệu 0..130 bước 0,01: ồn 95 chỉ đúng 105 thoả, ồn 95,1 không mức nào thoả"
+ },
+ {
+  "ma": "HL1",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, ồn 94,9 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_on_dBA": 94.9
+  },
+  "ra": {
+   "can_den_chop": false,
+   "co_muc_thoa": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "HL2",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, ồn 95,0 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_on_dBA": 95.0
+  },
+  "ra": {
+   "can_den_chop": false,
+   "co_muc_thoa": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "HL3",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa, phòng thường, ồn 95,1 dBA: có phải kèm đèn chớp",
+  "cong_thuc": "ồn > 95 thì phải có tín hiệu ánh sáng; khả thi: ồn + mốc vượt ồn không quá trần",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "L_on_dBA": 95.1
+  },
+  "ra": {
+   "can_den_chop": true,
+   "co_muc_thoa": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "H07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Ồn lớn nhất còn thoả được cả mốc vượt ồn lẫn trần",
+  "cong_thuc": "còi: trần - mốc; loa: 120 - 10*lg(1 + 10^1,5)",
+  "vao": {},
+  "ra": {
+   "coi_thuong_dBA": 95.0,
+   "coi_ngu_dBA": 90.0,
+   "loa_dBA": 104.86479077891963
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06,
+  "kiem_cheo": "chia đôi trên hàm kha_thi"
+ },
+ {
+  "ma": "H08",
+  "muc_do": "tham_khao",
+  "mo_ta": "Phòng có người đeo thiết bị chống ồn, ồn chỉ 80: loa vẫn phải kèm ánh sáng",
+  "cong_thuc": "H.4 gạch đầu dòng về thiết bị chống ồn",
+  "vao": {
+   "he": "loa",
+   "L_on_dBA": 80,
+   "nguoi_deo_chong_on": true
+  },
+  "ra": {
+   "can_den_chop": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đỉnh 2,29 m: thiếu 1 cm",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.29,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.71,
+   "dat_cao": false,
+   "dat_cach_tran": true,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đỉnh đúng 2,30 m",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.3,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.7000000000000002,
+   "dat_cao": true,
+   "dat_cach_tran": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Đỉnh 2,31 m",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.31,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.69,
+   "dat_cao": true,
+   "dat_cach_tran": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Cách trần 0,14 m",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.86,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.14000000000000012,
+   "dat_cao": true,
+   "dat_cach_tran": false,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I05",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Cách trần đúng 0,15 m; 2,65 - 2,5 trong số thực là 0,1499999999999999, vẫn phải ĐẠT",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.5,
+   "h_tran_m": 2.65
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.1499999999999999,
+   "dat_cao": true,
+   "dat_cach_tran": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I06",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Cách trần 0,16 m",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.84,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.16000000000000014,
+   "dat_cao": true,
+   "dat_cach_tran": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Trần 2,45 m: vừa khít cả hai mốc",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.3,
+   "h_tran_m": 2.45
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.15000000000000036,
+   "dat_cao": true,
+   "dat_cach_tran": true,
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I08",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Trần 2,44 m, đỉnh 2,30: hụt cách trần 1 cm; trần dưới 2,45 thì không có chỗ gắn tường nào đạt",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.3,
+   "h_tran_m": 2.44
+  },
+  "ra": {
+   "ap_dung": true,
+   "cach_tran_m": 0.14000000000000012,
+   "dat_cao": true,
+   "dat_cach_tran": false,
+   "dat": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I09",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Loa âm trần / treo trần: hai mốc này không áp dụng",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": false,
+   "h_dinh_m": 3.0,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "ap_dung": false
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I10",
+  "muc_do": "de_nghi",
+  "mo_ta": "Đỉnh loa cao hơn trần",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 3.2,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "loi": "đỉnh loa cao hơn trần"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I11",
+  "muc_do": "de_nghi",
+  "mo_ta": "Thiếu cao trần",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 2.5,
+   "h_tran_m": null
+  },
+  "ra": {
+   "loi": "thiếu hoặc hỏng: h_tran"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "I12",
+  "muc_do": "de_nghi",
+  "mo_ta": "Đỉnh loa = 0 (bản vẽ 2D không có cao độ)",
+  "cong_thuc": "h_dinh >= 2,3; h_tran - h_dinh >= 0,15 (chỉ loa gắn tường, h_dinh là mép TRÊN của loa)",
+  "vao": {
+   "gan_tuong": true,
+   "h_dinh_m": 0,
+   "h_tran_m": 3.0
+  },
+  "ra": {
+   "loi": "phải lớn hơn 0: h_dinh"
+  },
+  "can_cu": "Đề nghị của bộ đối chứng: dữ liệu hỏng thì chặn tính và nêu tên ô (LUAT_AGENT_3PT mục 3)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K01",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng 12 x 9 m, 1 còi 95 giữa phòng, ồn 55: góc nhỏ nhất, ĐẠT",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "nguon_x_y_L1m": [
+    [
+     6,
+     4.5,
+     95
+    ]
+   ],
+   "diem_x_y": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     6,
+     4.5
+    ]
+   ],
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "L_on_dBA": 55
+  },
+  "ra": {
+   "L_dBA": [
+    77.42224508988075,
+    77.42224508988075,
+    77.42224508988075,
+    77.42224508988075,
+    95.0
+   ],
+   "nho_nhat_dBA": 77.42224508988075,
+   "diem_nho_nhat": [
+    0,
+    0
+   ],
+   "lon_nhat_dBA": 95.0,
+   "diem_lon_nhat": [
+    6,
+    4.5
+   ],
+   "dat_tung_diem": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: góc r^2 = 36 + 20,25 + 1 = 57,25; 95 - 10*lg 57,25 = 77,42224. Máy: vét cạn lưới 0,05 m không điểm nào thấp hơn"
+ },
+ {
+  "ma": "K02",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Cùng phòng, ồn 70: góc chỉ vượt 7,4 dB => KHÔNG ĐẠT dù > 65",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "nguon_x_y_L1m": [
+    [
+     6,
+     4.5,
+     95
+    ]
+   ],
+   "diem_x_y": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     6,
+     4.5
+    ]
+   ],
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "L_on_dBA": 70
+  },
+  "ra": {
+   "L_dBA": [
+    77.42224508988075,
+    77.42224508988075,
+    77.42224508988075,
+    77.42224508988075,
+    95.0
+   ],
+   "nho_nhat_dBA": 77.42224508988075,
+   "diem_nho_nhat": [
+    0,
+    0
+   ],
+   "lon_nhat_dBA": 95.0,
+   "diem_lon_nhat": [
+    6,
+    4.5
+   ],
+   "dat_tung_diem": [
+    false,
+    false,
+    false,
+    false,
+    true
+   ],
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K03",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi 110 dBA ở 1 m, đứng ngay dưới: 110 > 105 => KHÔNG ĐẠT vì trần",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "nguon_x_y_L1m": [
+    [
+     6,
+     4.5,
+     110
+    ]
+   ],
+   "diem_x_y": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     6,
+     4.5
+    ]
+   ],
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "L_on_dBA": 55
+  },
+  "ra": {
+   "L_dBA": [
+    92.42224508988075,
+    92.42224508988075,
+    92.42224508988075,
+    92.42224508988075,
+    110.0
+   ],
+   "nho_nhat_dBA": 92.42224508988075,
+   "diem_nho_nhat": [
+    0,
+    0
+   ],
+   "lon_nhat_dBA": 110.0,
+   "diem_lon_nhat": [
+    6,
+    4.5
+   ],
+   "dat_tung_diem": [
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "dat": false
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K04",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Hai còi 90 ở hai đầu phòng",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "coi",
+   "ngu": false,
+   "nguon_x_y_L1m": [
+    [
+     0,
+     4.5,
+     90
+    ],
+    [
+     12,
+     4.5,
+     90
+    ]
+   ],
+   "diem_x_y": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     6,
+     4.5
+    ]
+   ],
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5,
+   "L_on_dBA": 50
+  },
+  "ra": {
+   "L_dBA": [
+    77.25178433600698,
+    77.25178433600698,
+    77.25178433600698,
+    77.25178433600698,
+    77.32828271596986
+   ],
+   "nho_nhat_dBA": 77.25178433600698,
+   "diem_nho_nhat": [
+    0,
+    0
+   ],
+   "lon_nhat_dBA": 77.32828271596986,
+   "diem_lon_nhat": [
+    6,
+    4.5
+   ],
+   "dat_tung_diem": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "dat": true
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K05",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Bốn loa trần 88 dB(1W/1m), nấc 3 W, trần 3 m, đo 1,5 m, ồn 60",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "loa",
+   "ngu": false,
+   "nguon_x_y_L1m": [
+    [
+     3,
+     2.25,
+     92.77121254719663
+    ],
+    [
+     3,
+     6.75,
+     92.77121254719663
+    ],
+    [
+     9,
+     2.25,
+     92.77121254719663
+    ],
+    [
+     9,
+     6.75,
+     92.77121254719663
+    ]
+   ],
+   "diem_x_y": [
+    [
+     0,
+     0
+    ],
+    [
+     12,
+     0
+    ],
+    [
+     12,
+     9
+    ],
+    [
+     0,
+     9
+    ],
+    [
+     6,
+     4.5
+    ]
+   ],
+   "h_lap_m": 3.0,
+   "h_do_m": 1.5,
+   "L_on_dBA": 60
+  },
+  "ra": {
+   "L_dBA": [
+    82.68307839910356,
+    82.68307839910356,
+    82.68307839910356,
+    82.68307839910356,
+    86.6666072136527
+   ],
+   "nho_nhat_dBA": 82.68307839910356,
+   "diem_nho_nhat": [
+    0,
+    0
+   ],
+   "lon_nhat_dBA": 86.6666072136527,
+   "diem_lon_nhat": [
+    6,
+    4.5
+   ],
+   "dat_tung_diem": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K06",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Phòng ngủ 4 x 3, loa 85 ở 1 m lắp 2,4, đo ngang đầu người ngủ 0,5 m (không phải 1,5 m)",
+  "cong_thuc": "L = Lref - 20*lg(r/rref) - tổng dL; cộng nguồn; kiểm từng điểm",
+  "vao": {
+   "he": "loa",
+   "ngu": true,
+   "nguon_x_y_L1m": [
+    [
+     2,
+     0,
+     85
+    ]
+   ],
+   "diem_x_y": [
+    [
+     1,
+     2.5
+    ],
+    [
+     3,
+     2.5
+    ]
+   ],
+   "h_lap_m": 2.4,
+   "h_do_m": 0.5,
+   "L_on_dBA": 35
+  },
+  "ra": {
+   "L_dBA": [
+    74.64170174747171,
+    74.64170174747171
+   ],
+   "nho_nhat_dBA": 74.64170174747171,
+   "diem_nho_nhat": [
+    1,
+    2.5
+   ],
+   "lon_nhat_dBA": 74.64170174747171,
+   "diem_lon_nhat": [
+    1,
+    2.5
+   ],
+   "dat_tung_diem": [
+    true,
+    true
+   ],
+   "dat": true
+  },
+  "can_cu": "QCVN 10:2025/BCA Phụ lục H.4; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "cach_hieu": "H.4 không cho số cao độ đầu người ngủ; 0,5 m là số ví dụ của ca này"
+ },
+ {
+  "ma": "K07",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi 95 ở 1 m, ồn 45: tầm xa còn đủ 65 dBA",
+  "cong_thuc": "r = rref*10^((Lref - Lcần)/20); Lcần = max(65, ồn + 10)",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "L_on_dBA": 45,
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5
+  },
+  "ra": {
+   "r_max_m": 31.622776601683793,
+   "ngang_max_m": 31.606961258558215
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tay: 10^1,5 = 31,6228; căn(1000 - 1) = 31,6070. Máy: vét cạn bước 0,1 mm"
+ },
+ {
+  "ma": "K08",
+  "muc_do": "bat_buoc",
+  "mo_ta": "Còi 95 ở 1 m, ồn 70: mốc vượt ồn quyết định, tầm xa còn đủ 80 dBA",
+  "cong_thuc": "như K07",
+  "vao": {
+   "Lref_dBA": 95,
+   "rref_m": 1,
+   "L_on_dBA": 70,
+   "h_lap_m": 2.5,
+   "h_do_m": 1.5
+  },
+  "ra": {
+   "r_max_m": 5.623413251903491,
+   "ngang_max_m": 5.533785015853416
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1; Kế hoạch mục 5: L = Lref - 20*lg(r/rref) - tổng dL (vật lý, nguồn điểm trường tự do; CHƯA CÓ NGUYÊN VĂN)",
+  "sai_so": 1e-06
+ },
+ {
+  "ma": "K09",
+  "muc_do": "tham_khao",
+  "mo_ta": "Còi kêu ngắt quãng 100 dBA, kêu nửa thời gian: mức trung bình 60 s thấp hơn 3,01 dB",
+  "cong_thuc": "L_tb = L + 10*lg(t_kêu/60)",
+  "vao": {
+   "L_khi_keu_dBA": 100,
+   "t_keu_trong_60s_s": 30
+  },
+  "ra": {
+   "L_tb_60s_dBA": 96.98970004336019
+  },
+  "can_cu": "TCVN 7568-14:2025 5.11.2.1 ('tính toán trung bình trong khoảng thời gian 60 s')",
+  "sai_so": 1e-06,
+  "kiem_cheo": "tích phân 60 lát 1 s của 10^(L/10)"
+ }
+]

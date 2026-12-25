@@ -55,7 +55,7 @@ namespace TKPCCC.TinhToan.ThongGio
         {
             double T = k.H, c = b.C = T / soChu;
             const double NHA = 18.8, CHAY = 14.8, NOC1 = 6.4, NOC2 = 12.4;
-            double nocCao = Math.Min(Math.Max(2 * k.HvNho, 3.2 * c), 0.4 * T), day = T - nocCao, diem = day - 2.5 * c, tam = T - nocCao / 2; // diem: đỉnh tường; nóc quá thấp / quá cao thì vẽ quy ước
+            double nocCao = Math.Min(Math.Max(2 * k.HvNho, 3.2 * c), 0.4 * T), day = T - nocCao, diem = day - 2.5 * c, tam = T - nocCao / 2, tc = T - k.HvNho; // diem: đỉnh tường; nóc quá thấp / quá cao thì vẽ quy ước, ô cửa ở tam; tc: tâm cửa thật, cho kích thước
 
             double cua = Math.Min(k.Cao1, diem);
             b.Tuong(-0.8, 0, cua, diem); b.Tuong(NHA, NHA + 0.8, 0, diem);
@@ -78,7 +78,9 @@ namespace TKPCCC.TinhToan.ThongGio
             if (T - k.Zs > 2.4 * c) b.Chu(NHA / 2, lop, "LỚP KHÓI", 0);
 
             b.KichThuoc(-4.4, 0, k.Zs, "zs", k.Zs, T); b.KichThuoc(-6.4, 0, T, "H", k.H, T);
-            b.KichThuoc(NHA + 3, tam, T, "hv", k.HvNho, T); b.KichThuoc(NHA + 5, k.Zs, T, "d", k.Dk, T);
+            bool coHv = k.HvNho > 0;
+            if (coHv) b.KichThuoc(NHA + 3, tc, T, "hv", k.HvNho, T);
+            b.KichThuoc(NHA + 5, k.Zs, tc, "d", k.Dk, T);
 
             // lớp khói: nét ngang xám dày, không tô đặc vì monochrome.ctb in mọi màu thành đen
             for (double v = k.Zs + 0.6 * c; v < T - 0.2 * c; v += 0.6 * c)
@@ -88,8 +90,8 @@ namespace TKPCCC.TinhToan.ThongGio
             }
             b.Ngang("NET", 0, -6.9, NHA + 0.8, false);
             b.Ngang("TRUC", k.Zs, -4.9, NHA + 5.5, true);
-            b.Ngang("TRUC", T, -6.9, NOC1 - 1, true); b.Ngang("TRUC", T, NOC2 + 1, NHA + 5.5, true);
-            b.Ngang("TRUC", tam, NOC2 + 4, NHA + 3.5, true);
+            b.Ngang("TRUC", T, -6.9, NOC1 - 1, true); b.Ngang("TRUC", T, NOC2 + 1, NHA + (coHv ? 3.5 : 5.5), true);
+            if (coHv) b.Ngang("TRUC", tc, tc < day ? NHA + 1.3 : NOC2 + 4, NHA + 5.5, true); // thấp hơn nóc gió thì bắt đầu ngoài tường
             b.MuiTen("KHI", -3.6, khi, 2.5, khi); b.MuiTen("KHOI", NOC1 - 0.3, tam, NOC1 - 3.3, tam); b.MuiTen("KHOI", NOC2 + 0.3, tam, NOC2 + 3.3, tam);
         }
 

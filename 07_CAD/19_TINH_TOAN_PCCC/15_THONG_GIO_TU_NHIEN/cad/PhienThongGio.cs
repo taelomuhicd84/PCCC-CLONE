@@ -13,7 +13,7 @@ namespace TKPCCC.TinhToan.ThongGio
         public const string DU_LIEU = "thong_gio.json", TRI_THUC = "15_THONG_GIO_TU_NHIEN.md", TEN = "15 · Thông gió tự nhiên";
         public const int AP_SUAT = 0, NFPA = 1;
         public static readonly string[] CACH = { "Bằng áp suất", "NFPA 204" };
-        public const string LUU_Y_NFPA = "Các trị số NFPA 204 lấy theo bảng tính người dùng giao, chưa đối chiếu nguyên văn tiêu chuẩn.";
+        public const string LUU_Y_NFPA = "NFPA 204-2021 chương 9 dùng cho nhà một tầng không có sprinkler (mục 1.1.1), hoặc tầng trên cùng của nhà nhiều tầng (A.1.1.1). Tờ tính lấy một đám cháy tròn, chân ở mặt sàn; đám cháy dài, hẹp mà zs nhỏ hơn 4 lần cạnh dài thì phải nhân thêm khói theo mục 9.2.3.5.";
         const string QC = "QCVN 06:2022/BXD phụ lục D, ", TC = "TCVN 5687:2024 ", NF = "NFPA 204-2021 mục ", ASH = "ASHRAE Fundamentals 2021 chương 16", KT = "–", NHAP = "người dùng nhập";
         const string SO_MAU = "số mẫu, sửa theo công trình";
         /// Ô mà mặc định là số mẫu của file Excel, không phải trị số có căn cứ.
@@ -100,13 +100,13 @@ namespace TKPCCC.TinhToan.ThongGio
             O(d, "TGB_ZS", N_CHAY, "Chiều cao từ sàn tới đáy lớp khói (zs)", "zs", "m", "3", 0.5, 100, QC + "D.8", "");
             O(d, "TGB_T0", N_T, "Nhiệt độ không khí ngoài công trình (T0)", "T0", "°C", V(So("t0")), -10, 60, CC_T0, GC_T0);
             Cua(d, "TGB_CUA1", N_BU, "Cửa bù khí: số × rộng × cao từ sàn", "3 × 4 × 2,5", QC + "D.14.5 a");
-            O(d, "TGB_CDI", N_BU, "Hệ số lưu lượng cửa bù khí (Cdi)", "Cdi", "", V(So("nf_cdi")), 0.1, 1, "lấy bằng hệ số cửa thoát khói", "");
+            O(d, "TGB_CDI", N_BU, "Hệ số lưu lượng cửa bù khí (Cdi)", "Cdi", "", V(So("nf_cdi")), 0.1, 1, NF + "9.2.4.2, Bảng 9.2.4.2", "Có số của hãng cửa thì thay");
             Hop(d, "TGB_THOAT", N_BU, "Người thoát nạn qua cửa bù khí", QC + "D.14.5 a", "Không có người thoát nạn qua cửa thì không áp giới hạn vận tốc", "Có", "Không");
-            O(d, "TGB_CDV", N_THOAT, "Hệ số lưu lượng cửa thoát khói (Cdv)", "Cdv", "", V(So("nf_cdv")), 0.1, 1, NF + "D.7, Bảng 9.2.4.2", "Có số của hãng cửa thì thay");
-            Cua(d, "TGB_CUA2", N_THOAT, "Cửa thoát trên mái: số × rộng × dài", "2 × 3 × 42", NF + "5.4.1.1");
+            O(d, "TGB_CDV", N_THOAT, "Hệ số lưu lượng cửa thoát khói (Cdv)", "Cdv", "", V(So("nf_cdv")), 0.1, 1, NF + "9.2.4.2, Bảng 9.2.4.2", "Có số của hãng cửa thì thay");
+            Cua(d, "TGB_CUA2", N_THOAT, "Cửa thoát trên mái: số × rộng × dài", "2 × 3 × 42", NF + "5.4.1");
             O(d, "TGB_HV", N_THOAT, "Từ tâm cửa thoát khói lên nóc (hv)", "hv", "m", "0,6", 0, 50, "", "");
             O(d, "TGB_KC", N_THOAT, "Khoảng cách tâm hai cửa thoát khói (S)", "S", "m", "32", 0.1, 1000, NF + "5.4.2", "Hai cửa cạnh nhau");
-            O(d, "TGB_R", N_THOAT, "Từ tường xa nhất tới tâm cửa thoát khói (r)", "r", "m", "15", 0, 1000, NF + "5.4.3", "");
+            O(d, "TGB_R", N_THOAT, "Từ điểm tường xa nhất tới tâm cửa thoát gần nhất (r)", "r", "m", "15", 0, 1000, NF + "5.4.3", "Điểm bất kỳ trên tường hoặc rèm, thường là góc nhà");
             return d;
         }
 
@@ -449,33 +449,35 @@ namespace TKPCCC.TinhToan.ThongGio
             double[] c1 = t.Cua("TGB_CUA1"), c2 = t.Cua("TGB_CUA2");
             if (af > f) t.Sai("TGB_AF", "lớn hơn diện tích sàn " + V(f) + " m²");
             if (zs >= h) t.Sai("TGB_ZS", "phải thấp hơn nóc gió " + V(h) + " m");
-            else if (hv >= h - zs) t.Sai("TGB_HV", "phải nhỏ hơn độ dày lớp khói " + V(h - zs) + " m");
+            else if (hv >= h - zs - 1e-9) t.Sai("TGB_HV", "phải nhỏ hơn H − zs = " + V(h - zs) + " m");
             double cao1 = Math.Min(c1[2], zs), ai = c1[0] * c1[1] * cao1;
-            NfpaKq b = TinhThongGio.Nfpa204(af, qm, h - hv, zs, t0, cdv, cdi, ai); // lực đẩy tính tới TÂM cửa thoát
-            b.H = h; b.Dk = h - zs;
-            double toiDa = So("nf_av_max") * b.Dk * b.Dk, mot = c2[1] * c2[2];
-            b.AvCo = c2[0] * Math.Min(mot, toiDa);
+            NfpaKq b = TinhThongGio.Nfpa204(af, qm, h - hv, zs, t0, cdv, cdi, ai); // Hình 5.4.2(b): H, d của tiêu chuẩn đo tới TÂM cửa thoát
+            b.H = h;
+            double toiDa = So("nf_av_max") * b.Dk * b.Dk, mot = c2[1] * c2[2], qMax = So("nf_q_max") * Math.Pow(zs, 2.5);
+            b.AvCo = c2[0] * mot;
             b.HvNho = hv; b.Hv = h - hv; b.S = s; b.R = r;
             if (t.Dung) { b.N1 = (int)c1[0]; b.Rong1 = c1[1]; b.Cao1 = c1[2]; b.N2 = (int)c2[0]; b.Rong2 = c2[1]; b.Dai2 = c2[2]; }
             t.Kq.B = b;
 
             bool lua = b.L >= zs;
-            string g = V(So("g")), xc = V(So("nf_xc"));
-            t.Nhom("I", "Nhà và đám cháy thiết kế");
+            string g = V(So("g")), xc = V(So("nf_xc")), KHONG_AP = "NFPA 204 không áp dụng: ";
+            t.Nhom("I", "Nhà một tầng, không sprinkler; đám cháy thiết kế");
             t.O("1", "TGB_H", "");
             t.O("2", "TGB_S", Tim(NFPA, "TGB_S").Nguon == NguonSo.BanVe ? "đo trên bản vẽ" : "");
             t.O("3", "TGB_AF", "");
             t.O("4", "TGB_QM", "NFPA 204 Bảng E.5.2(b)");
-            t.Tinh("5", "Tổng nhiệt lượng đám cháy (Q)", b.Q, 0, "kW", "Q = Af·q″", "Q = Af·q″", "", V(af) + "·" + V(qm), NF + "8.3.7");
+            string cQ = "Qmax = " + V(So("nf_q_max")) + "·zs^2,5";
+            DongTg d = t.Tinh("5", "Tổng nhiệt lượng đám cháy (Q)", b.Q, 0, "kW", "Q = Af·q″; " + cQ, "Q = Af·q″", "", V(af) + "·" + V(qm), NF + "8.2.5");
+            t.Kiem(d, "Nhiệt lượng đám cháy", "Q", b.Q, true, "Qmax", qMax, 0, "kW", false, false, NF + "1.3.5: " + cQ, KHONG_AP + "nâng zs, bớt cháy");
             t.Tinh("6", "Đường kính đám cháy (D)", b.D, 2, "m", "D = √(4·Af/π)", "D = √(4·Af/π)", "", "√(4·" + V(af) + "/π)", NF + "8.2.4");
             t.Tinh("7", "Nhiệt lượng đối lưu (Qc)", b.Qc, 0, "kW", "Qc = " + xc + "·Q", "Qc = " + xc + "·Q", "", xc + "·" + V(b.Q), NF + "9.2.3.6");
-            DongTg d = t.O("8", "TGB_ZS", "");
+            d = t.O("8", "TGB_ZS", "");
             t.Kiem(d, "Đáy lớp khói", "zs", zs, false, "", So("z_min"), 2, "m", false, false, QC + "D.1.2, D.8", "");
-            t.Tinh("9", "Độ dày lớp khói dưới mái (d)", b.Dk, 2, "m", "d = H − zs", "d = H − zs", "", V(h) + " − " + V(zs), "");
+            t.Tinh("9", "Độ dày lớp khói tới tâm cửa thoát (d)", b.Dk, 2, "m", "d = H − hv − zs", "d = H − hv − zs", "", V(h) + " − " + V(hv) + " − " + V(zs), NF + "3.3.6, Hình 5.4.2(b)");
             t.Nhom("II", "Nhiệt độ và lưu lượng khói");
             t.O("10", "TGB_T0", GcT0(t, "TGB_T0"));
             t.Tinh("11", "Khối lượng riêng không khí bên ngoài (ρ0)", b.Rho0, 3, "kg/m³", "ρ0 = P/(R·T0), P = " + V(So("p")) + " Pa", "ρ0 = P / (R·T0)", "P: áp suất khí quyển, Pa; T0: K", V(So("p")) + " / (" + V(So("r")) + "·" + V(t0) + ")", "phương trình trạng thái khí lý tưởng");
-            t.HangSo("12", "Nhiệt dung riêng của khói (cp)", "nf_cp", "kJ/(kg·K)", NF + "9.2.4.3").GhiChu = "NFPA 204 mục 9.2.4.3";
+            t.HangSo("12", "Nhiệt dung riêng của khói (cp)", "nf_cp", "kJ/(kg·K)", NF + "9.2.4.3, D.6").GhiChu = "NFPA 204 mục 9.2.4.3, D.6";
             t.HangSo("13", "Tỉ lệ nhiệt đối lưu giữ trong lớp khói (K)", "nf_k", "", NF + "9.2.4.4").GhiChu = "NFPA 204 mục 9.2.4.4";
             string cL = "L = " + V(So("nf_l_q")) + "·Q^0,4 − " + V(So("nf_l_d")) + "·D", cZ = "zv = " + V(So("nf_zv_q")) + "·Q^0,4 − " + V(So("nf_zv_d")) + "·D";
             t.Tinh("14", "Chiều cao ngọn lửa (L)", b.L, 2, "m", cL, cL, "Q: kW; D: m", V(So("nf_l_q")) + "·" + V(b.Q) + "^0,4 − " + V(So("nf_l_d")) + "·" + V(b.D), NF + "9.2.3.1");
@@ -483,39 +485,46 @@ namespace TKPCCC.TinhToan.ThongGio
             string m0 = V(So("nf_mp_lua")), m1 = V(So("nf_mp_1")), m2 = V(So("nf_mp_2"));
             t.Tinh("16", "Khối lượng khói vào lớp khói (mp)", b.Mp, 2, "kg/s", !t.Dung ? "" : lua ? "L ≥ zs: mp = " + m0 + "·Qc·zs/L" : "L < zs: cột khói phía trên ngọn lửa",
                 lua ? "L ≥ zs: mp = " + m0 + "·Qc·zs/L" : "L < zs: mp = " + m1 + "·Qc^(1/3)·(zs − zv)^(5/3)·[1 + " + m2 + "·Qc^(2/3)·(zs − zv)^(−5/3)]", "Qc: kW; zs, zv, L: m",
-                lua ? m0 + "·" + V(b.Qc) + "·" + V(zs) + "/" + V(b.L) : m1 + "·" + V(b.Qc) + "^(1/3)·" + V(zs - b.Zv) + "^(5/3)·[1 + " + m2 + "·" + V(b.Qc) + "^(2/3)·" + V(zs - b.Zv) + "^(−5/3)]", NF + "9.2.3.6");
-            t.Tinh("17", "Nhiệt độ lớp khói (T)", b.T - k0, 0, "°C", (t.Dung ? "= " + SoVn.Viet(b.T, 0) + " K; " : "") + "T = T0 + K·Qc/(cp·mp)", "T = T0 + K·Qc/(cp·mp)", "T, T0: K", V(t0) + " + " + V(So("nf_k")) + "·" + V(b.Qc) + "/(" + V(So("nf_cp")) + "·" + V(b.Mp) + ") = " + V(b.T) + " K", NF + "9.2.4.3");
+                lua ? m0 + "·" + V(b.Qc) + "·" + V(zs) + "/" + V(b.L) : m1 + "·" + V(b.Qc) + "^(1/3)·" + V(zs - b.Zv) + "^(5/3)·[1 + " + m2 + "·" + V(b.Qc) + "^(2/3)·" + V(zs - b.Zv) + "^(−5/3)]", NF + (lua ? "9.2.3.7" : "9.2.3.6"));
+            d = t.Tinh("17", "Nhiệt độ lớp khói (T)", b.T - k0, 0, "°C", (t.Dung ? "= " + SoVn.Viet(b.T, 0) + " K; " : "") + "T = T0 + K·Qc/(cp·mp)", "T = T0 + K·Qc/(cp·mp)", "T, T0: K", V(t0) + " + " + V(So("nf_k")) + "·" + V(b.Qc) + "/(" + V(So("nf_cp")) + "·" + V(b.Mp) + ") = " + V(b.T) + " K", NF + "9.2.4.3");
+            t.Kiem(d, "Nhiệt độ lớp khói", "T", b.T - k0, true, "", So("nf_t_max"), 0, "°C", false, false, NF + "1.3.4, A.1.3.4", KHONG_AP + "nâng zs, bớt cháy");
             d = t.Tinh("18", "Chênh nhiệt độ khói và không khí ngoài (ΔT)", b.DeltaT, 0, "K", "ΔT = T − T0", "ΔT = T − T0", "", V(b.T) + " − " + V(t0), NF + "A.4.4.3");
             t.Kiem(d, "Chênh nhiệt độ", "ΔT", b.DeltaT, false, "", So("nf_dt"), 0, "K", true, false, NF + "A.10.1.1, A.4.4.3", "khói nguội, khó tự thoát");
             t.Nhom("III", "Cửa bù khí và cửa thoát khói trên mái");
             t.Tinh("19", "Diện tích cửa bù khí (Ai)", b.Ai, 2, "m²", t.Dung && cao1 < c1[2] ? "chỉ tính cao " + V(cao1) + " m, tới đáy lớp khói" : "Ai = số cửa × rộng × cao", "Ai = n·rộng·min(cao, zs)", "phần cửa nằm dưới đáy lớp khói", V(c1[0]) + "·" + V(c1[1]) + "·" + V(cao1), QC + "D.14.5 a");
             t.O("", "TGB_CUA1", "");
-            t.O("", "TGB_CDI", "quy ước: lấy bằng hệ số cửa thoát khói");
+            t.O("", "TGB_CDI", "NFPA 204 Bảng 9.2.4.2");
             bool coNguoi = Hk.Chon(Ts(NFPA), "TGB_THOAT") == 0;
             t.O("", "TGB_THOAT", GcThoat(coNguoi));
             d = t.Tinh("20", "Vận tốc không khí qua cửa bù khí (v)", b.V, 2, "m/s", "v = mp/(ρ0·Ai)", "v = mp / (ρ0·Ai)", "không khí vào bằng khối lượng khói ra", V(b.Mp) + " / (" + V(b.Rho0) + "·" + V(b.Ai) + ")", QC + "D.14.5 a");
             if (coNguoi) t.Kiem(d, "Vận tốc qua cửa bù khí", "v", b.V, true, "", So("v_max"), 2, "m/s", false, false, QC + "D.14.5 a", "");
-            t.Tinh("21", "Diện tích khí động cần của cửa thoát khói (Ava)", b.Ava, 2, "m²", "Ava = mp/√(2·ρ0²·g·(d − hv)·T0·ΔT/T²)", "Ava = mp / √(2·ρ0²·g·(d − hv)·T0·ΔT/T²)", "mp: kg/s; T, T0: K; d − hv: từ đáy lớp khói tới tâm cửa thoát khói",
-                V(b.Mp) + " / √(2·" + V(b.Rho0) + "²·" + g + "·" + V(b.Dk - hv) + "·" + V(t0) + "·" + V(b.DeltaT) + "/" + V(b.T) + "²)", NF + "D.7, công thức D.7a");
-            d = t.Tinh("22", "Hệ số hiệu chỉnh do cửa bù khí (M)", b.M, 3, "", "M = 1/√(1 − x)" + (t.Dung ? ", x = " + SoVn.Viet(b.X, 3) : ""), "M = 1/√(1 − x), x = (Ava/(Cdi·Ai))²·T0/T", "suy từ phương trình dòng chảy qua hai cửa nối tiếp",
-                "x = (" + V(b.Ava) + "/(" + V(cdi) + "·" + V(b.Ai) + "))²·" + V(t0) + "/" + V(b.T) + " = " + V(b.X), NF + "D.7");
+            t.Tinh("21", "Diện tích khí động cần của cửa thoát khói (Ava)", b.Ava, 2, "m²", "Ava = mp/√(2·ρ0²·g·d·T0·ΔT/T²)", "Ava = mp / √(2·ρ0²·g·d·T0·ΔT/T²)", "mp: kg/s; T, T0: K; d: m",
+                V(b.Mp) + " / √(2·" + V(b.Rho0) + "²·" + g + "·" + V(b.Dk) + "·" + V(t0) + "·" + V(b.DeltaT) + "/" + V(b.T) + "²)", NF + "9.2.4.1, D.7");
+            d = t.Tinh("22", "Hệ số hiệu chỉnh do cửa bù khí (M)", b.M, 3, "", "M = 1/√(1 − x)" + (t.Dung ? ", x = " + SoVn.Viet(b.X, 3) : ""), "M = 1/√(1 − x), x = (Ava/(Cdi·Ai))²·T0/T", "suy từ công thức 9.2.4.1 khi khói ra bằng khói vào: mv = mp",
+                "x = (" + V(b.Ava) + "/(" + V(cdi) + "·" + V(b.Ai) + "))²·" + V(t0) + "/" + V(b.T) + " = " + V(b.X), NF + "9.2.4.1, 9.2.5.3");
             if (t.Dung && double.IsNaN(b.M))
             {
                 d.GhiChu = "tăng cửa thoát khói cũng không đủ";
-                t.Kq.So.ThemKiem("Diện tích cửa bù khí", "x < 1", V(b.X), false, false, NF + "D.7").GhiChu = "Cửa bù khí quá nhỏ, tăng cửa thoát khói cũng không đủ.";
+                t.Kq.So.ThemKiem("Diện tích cửa bù khí", "x < 1", V(b.X), false, false, NF + "9.2.4.1, 9.2.5.3").GhiChu = "Cửa bù khí quá nhỏ, tăng cửa thoát khói cũng không đủ.";
                 t.Ghi(d, MucDat.KhongDat, "KHÔNG ĐẠT: cửa bù khí quá nhỏ");
             }
-            t.Tinh("23", "Diện tích cửa thoát khói cần (Av cần)", b.AvCan, 2, "m²", "Av cần = M·Ava/Cdv", "Av cần = M·Ava / Cdv", "", double.IsNaN(b.M) ? "không có M" : V(b.M) + "·" + V(b.Ava) + " / " + V(cdv), NF + "D.7");
+            t.Tinh("23", "Diện tích cửa thoát khói cần (Av cần)", b.AvCan, 2, "m²", "Av cần = M·Ava/Cdv", "Av cần = M·Ava / Cdv", "", double.IsNaN(b.M) ? "không có M" : V(b.M) + "·" + V(b.Ava) + " / " + V(cdv), NF + "9.2.4.1, 9.2.5.3");
             t.O("", "TGB_CDV", "NFPA 204 Bảng 9.2.4.2");
-            d = t.Tinh("24", "Diện tích cửa thoát khói có (Av có)", b.AvCo, 2, "m²", t.Dung && mot > toiDa ? "mỗi cửa chỉ được tính 2d² = " + V(toiDa) + " m²" : "mỗi cửa tính min(rộng × dài, 2d²)", "Av có = n·min(rộng·dài, 2d²)", "n: số cửa", V(c2[0]) + "·min(" + V(mot) + "; " + V(toiDa) + ")", NF + "5.4.1.1");
-            if (!double.IsNaN(b.AvCan)) t.Kiem(d, "Diện tích cửa thoát khói", "Av có", b.AvCo, false, "Av cần", b.AvCan, 2, "m²", false, false, NF + "D.7", "");
-            t.O("", "TGB_CUA2", "");
+            d = t.Tinh("24", "Diện tích cửa thoát khói có (Av có)", b.AvCo, 2, "m²", "Av có = số cửa × rộng × dài", "Av có = n·rộng·dài", "n: số cửa trong khu vực đang tính", V(c2[0]) + "·" + V(c2[1]) + "·" + V(c2[2]), NF + "9.2.5.1");
+            if (!double.IsNaN(b.AvCan)) t.Kiem(d, "Diện tích cửa thoát khói", "Av có", b.AvCo, false, "Av cần", b.AvCan, 2, "m²", false, false, NF + "9.2.5.1, 9.2.5.3", "");
+            d = t.O("", "TGB_CUA2", "");
+            t.Kiem(d, "Diện tích một cửa thoát khói", "1 cửa", mot, true, V(So("nf_av_max")) + "d²", toiDa, 2, "m²", false, false, NF + "5.4.1.1, 5.4.1.2", "chia nhỏ cửa, tăng số cửa"); // diện tích ≤ 2d² mà dài > 2 lần rộng thì rộng < d: 5.4.1.2 tự thoả
             t.O("25", "TGB_HV", "");
-            t.Tinh("26", "Từ sàn tới tâm cửa thoát khói (Hv)", b.Hv, 2, "m", "Hv = H − hv", "Hv = H − hv", "", V(h) + " − " + V(hv), "");
+            t.Tinh("26", "Từ sàn tới tâm cửa thoát khói (Hv)", b.Hv, 2, "m", "Hv = H − hv", "Hv = H − hv", "NFPA 204 ký hiệu là H", V(h) + " − " + V(hv), NF + "5.4.2, Hình 5.4.2(b)");
             d = t.O("27", "TGB_KC", c2[0] == 1 ? "chỉ một cửa: không kiểm" : "");
             if (c2[0] > 1) t.Kiem(d, "Khoảng cách hai cửa thoát khói", "S", s, true, V(So("nf_s")) + "Hv", So("nf_s") * b.Hv, 2, "m", false, false, NF + "5.4.2", "");
             d = t.O("28", "TGB_R", "");
-            t.Kiem(d, "Khoảng cách tường tới cửa thoát khói", "r", r, true, V(So("nf_r")) + "Hv", So("nf_r") * b.Hv, 2, "m", false, false, NF + "5.4.3", "");
+            t.Kiem(d, "Từ điểm tường xa nhất tới tâm cửa thoát gần nhất", "r", r, true, V(So("nf_r")) + "Hv", So("nf_r") * b.Hv, 2, "m", false, false, NF + "5.4.3", "");
+            List<string> gc = t.Kq.So.GhiChu;
+            gc.Add("Phải kiểm riêng theo NFPA 204-2021: rèm chặn khói hoặc tường bao phải hạ tới đáy lớp khói hoặc thấp hơn (mục 9.2.2.2), sâu ít nhất 20 % Hv (mục 7.3.1). Khu vực giữa các rèm dài và rộng không quá 8Hv (mục 7.4.1). Rèm sâu dưới 30 % Hv thì các rèm cách nhau ít nhất 1Hv (mục 7.4.2).");
+            gc.Add("Mỗi khu vực giữa các rèm, tường bao một tờ tính, chỉ đếm cửa thoát trong khu vực đó (mục 9.1.4, 9.2.5.1).");
+            gc.Add("Lối đi quanh khối hàng cháy rộng ít nhất " + V(So("nf_lan")) + "·√Q = " + SoVn.Viet(So("nf_lan") * Math.Sqrt(b.Q), 2) + " m thì lửa mới không lan sang khối bên (mục 8.2.3). Hẹp hơn thì Af phải gồm cả khối bên cạnh.");
+            gc.Add("Không khí vào tới cột khói không quá 1 m/s (mục 6.6.3). Đường dẫn khí từ cửa bù khí tới khu vực đó có diện tích ít nhất 3 lần cửa (mục 6.7). Phải xét lúc phát hiện cháy và mở cửa (mục 9.2.5.4).");
             return t.Xong(LUU_Y_NFPA);
         }
 

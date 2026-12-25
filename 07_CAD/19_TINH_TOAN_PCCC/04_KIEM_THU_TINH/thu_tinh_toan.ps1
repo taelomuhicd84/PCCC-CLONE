@@ -19,6 +19,7 @@ $tenThu = Tach $Thu
 $thuMucCad = @("$G19\05_NEN_TANG_TINH\cad")
 if ($PhepTinh -and $PhepTinh -ne '05') {
   $thuMucCad += @(Get-ChildItem -Directory "$G19\$($PhepTinh)_*" -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'cad' })
+  if ($PhepTinh -eq '14') { $thuMucCad += "$G19\13_HUT_KHOI_BU_KHI\cad" }   # 14 goi CotApHk, BangCoHk, PhienHutKhoi cua 13
   if ($PhepTinh -eq '15') { $thuMucCad += @(Get-ChildItem -Directory "$G19\13_*" | ForEach-Object { Join-Path $_.FullName 'cad' }) } # 15 goi LuuLuongHk cua 13
 } elseif (-not $PhepTinh) {
   $thuMucCad += @(Get-ChildItem -Directory "$G19\??_*" | Where-Object { $_.Name -match '^\d\d_' -and $_.Name -notmatch '^0[0-5]_' } | ForEach-Object { Join-Path $_.FullName 'cad' })
@@ -55,6 +56,7 @@ if ($tenThu.Count) {
   elseif (-not $PhepTinh) { $thu += @(Get-ChildItem "$KT\Thu[1-9]?_*.cs" -ErrorAction SilentlyContinue | ForEach-Object FullName) }
 }
 $thu = @($thu | Select-Object -Unique)
+if ($thu -contains "$KT\Thu14_Quet.cs") { $nguon += "$G19\14_TANG_AP_BU_KHI\cad\QuetTa.cs" }   # Thu14_Quet.cs co kieu Autodesk gia, chay duoc phan quet ngoai AutoCAD
 Write-Host ("Nguon: " + (($nguon | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))
 Write-Host ("Thu: " + (($thu | ForEach-Object { Split-Path -Leaf $_ }) -join ', '))
 

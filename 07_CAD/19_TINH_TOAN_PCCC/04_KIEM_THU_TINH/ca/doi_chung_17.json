@@ -1,0 +1,3519 @@
+{
+ "phep_tinh": 17,
+ "quy_uoc": {
+  "don_vi": "đơn vị nằm ở đuôi tên: _m, _do, _lm, _cd, _lux, _phut; toạ độ mét, mặt đo là mặt sàn z = 0, đèn chĩa thẳng xuống",
+  "ket_luan": [
+   "DAT",
+   "KHONG_DAT",
+   "CANH_BAO",
+   "KHONG_XAC_DINH",
+   "KHONG_AP_DUNG",
+   "CHAN"
+  ],
+  "ket_luan_CHAN": "dữ liệu vào hỏng: báo tên ô, không tính",
+  "CANH_BAO": "kế hoạch mục 4: chỗ chưa có nguyên văn thì không kết luận KHÔNG ĐẠT",
+  "so_nguong": "đúng ngưỡng là đạt, dung sai tương đối 1e-9",
+  "sai_so": "tuong_doi hoặc tuyet_doi áp cho mọi số trong ra; kết luận phải trùng hẳn",
+  "phan_xu": "chỗ lõi và đối chứng lệch nhau đã mở lại nguyên văn: ket_luan trong phan_xu thay cho ket_luan trong ra; ra giữ nguyên như bộ đối chứng đưa",
+  "doi_luat": "ca đổi đáp án vì điều khoản mới đối chiếu được: ra đã sửa thẳng, lý do ghi trong ca"
+ },
+ "ca": [
+  {
+   "ma": "A_M_60",
+   "loai": "thuong",
+   "mo_ta": "Số mũ m từ góc chùm beta (góc đầy, cường độ còn một nửa ở beta/2)",
+   "cong_thuc": "m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "goc_chum_beta_do": 60.0
+   },
+   "ra": {
+    "m": 4.81884167930642,
+    "I_tai_nua_goc_chia_I0": 0.5
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "cos^m(beta/2) = 0,5; beta = 120 cho m = 1 (tay: ln2/ln2), beta = 90 cho m = 2 (tay: ln2/(0,5 ln2))"
+  },
+  {
+   "ma": "A_PHI_60",
+   "loai": "thuong",
+   "mo_ta": "Cách 2: từ quang thông ra I0",
+   "cong_thuc": "I0 = (m+1)*Phi/(2*pi)",
+   "vao": {
+    "quang_thong_lm": 200.0,
+    "goc_chum_beta_do": 60.0
+   },
+   "ra": {
+    "I0_cd": 185.2194832661524
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tích phân số 2*pi*int I(theta) sin(theta) dtheta trên nửa cầu dưới trả lại 200 lm"
+  },
+  {
+   "ma": "A_M_90",
+   "loai": "thuong",
+   "mo_ta": "Số mũ m từ góc chùm beta (góc đầy, cường độ còn một nửa ở beta/2)",
+   "cong_thuc": "m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "goc_chum_beta_do": 90.0
+   },
+   "ra": {
+    "m": 2.0000000000000004,
+    "I_tai_nua_goc_chia_I0": 0.5
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "cos^m(beta/2) = 0,5; beta = 120 cho m = 1 (tay: ln2/ln2), beta = 90 cho m = 2 (tay: ln2/(0,5 ln2))"
+  },
+  {
+   "ma": "A_PHI_90",
+   "loai": "thuong",
+   "mo_ta": "Cách 2: từ quang thông ra I0",
+   "cong_thuc": "I0 = (m+1)*Phi/(2*pi)",
+   "vao": {
+    "quang_thong_lm": 200.0,
+    "goc_chum_beta_do": 90.0
+   },
+   "ra": {
+    "I0_cd": 95.49296585513723
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tích phân số 2*pi*int I(theta) sin(theta) dtheta trên nửa cầu dưới trả lại 200 lm"
+  },
+  {
+   "ma": "A_M_120",
+   "loai": "thuong",
+   "mo_ta": "Số mũ m từ góc chùm beta (góc đầy, cường độ còn một nửa ở beta/2)",
+   "cong_thuc": "m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "goc_chum_beta_do": 120.0
+   },
+   "ra": {
+    "m": 1.0000000000000002,
+    "I_tai_nua_goc_chia_I0": 0.5
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "cos^m(beta/2) = 0,5; beta = 120 cho m = 1 (tay: ln2/ln2), beta = 90 cho m = 2 (tay: ln2/(0,5 ln2))"
+  },
+  {
+   "ma": "A_PHI_120",
+   "loai": "thuong",
+   "mo_ta": "Cách 2: từ quang thông ra I0",
+   "cong_thuc": "I0 = (m+1)*Phi/(2*pi)",
+   "vao": {
+    "quang_thong_lm": 200.0,
+    "goc_chum_beta_do": 120.0
+   },
+   "ra": {
+    "I0_cd": 63.66197723675813
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tích phân số 2*pi*int I(theta) sin(theta) dtheta trên nửa cầu dưới trả lại 200 lm"
+  },
+  {
+   "ma": "A_I0",
+   "loai": "thuong",
+   "mo_ta": "Cách 1: I0 của hãng dùng thẳng, điểm ở theta = 45 độ",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 100.0,
+      "goc_chum_beta_do": 90.0
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     2.5,
+     0.0
+    ]
+   },
+   "ra": {
+    "I_theta_cd": 50.0,
+    "E_lux": 2.828427124746189
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 100*cos^2(45) = 50 cd; 50*0,70711/12,5 = 2,82843 lux"
+  },
+  {
+   "ma": "A_BANG_NUT",
+   "loai": "thuong",
+   "mo_ta": "Cách 3: bảng cường độ của hãng, điểm rơi đúng nút 45 độ",
+   "cong_thuc": "E = I_bang(45)*cos45*MF/D^2",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": [
+       [
+        0,
+        100.0
+       ],
+       [
+        15,
+        95.0
+       ],
+       [
+        30,
+        80.0
+       ],
+       [
+        45,
+        60.0
+       ],
+       [
+        60,
+        30.0
+       ],
+       [
+        75,
+        10.0
+       ],
+       [
+        90,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     2.5,
+     0.0
+    ]
+   },
+   "ra": {
+    "I_theta_cd": 60.0,
+    "E_lux": 3.3941125496954276
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 60*0,70711/12,5 = 3,39411 lux"
+  },
+  {
+   "ma": "A_BANG_GIUA",
+   "loai": "thuong",
+   "mo_ta": "Bảng cường độ, điểm ở 37,5 độ, giữa hai nút 30 và 45: nội suy tuyến tính theo góc",
+   "cong_thuc": "I = 80 + (60-80)*0,5 = 70",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": [
+       [
+        0,
+        100.0
+       ],
+       [
+        15,
+        95.0
+       ],
+       [
+        30,
+        80.0
+       ],
+       [
+        45,
+        60.0
+       ],
+       [
+        60,
+        30.0
+       ],
+       [
+        75,
+        10.0
+       ],
+       [
+        90,
+        0.0
+       ]
+      ]
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     1.918317469947401,
+     0.0
+    ]
+   },
+   "ra": {
+    "I_theta_cd": 70.0,
+    "E_lux": 5.592654447824123
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "quy_uoc": "kế hoạch không nói kiểu nội suy; tuyến tính theo góc là lựa chọn của bộ đối chứng"
+  },
+  {
+   "ma": "A_BANG_NGOAI",
+   "loai": "bien",
+   "mo_ta": "Bảng chỉ tới 60 độ mà điểm ở 70 độ: không ngoại suy, coi 0 và cảnh báo bảng thiếu góc",
+   "cong_thuc": "I(70) = 0",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": [
+       [
+        0,
+        100.0
+       ],
+       [
+        15,
+        95.0
+       ],
+       [
+        30,
+        80.0
+       ],
+       [
+        45,
+        60.0
+       ],
+       [
+        60,
+        30.0
+       ]
+      ]
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     6.868693548636554,
+     0.0
+    ]
+   },
+   "ra": {
+    "E_lux": 0.0,
+    "ket_luan": "CANH_BAO"
+   },
+   "can_cu": "Kế hoạch mục 4 (I(theta), m, I0 theo Phi)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "quy_uoc": "kế hoạch không nói; coi 0 là phía an toàn"
+  },
+  {
+   "ma": "A_H_PHI0",
+   "loai": "hong",
+   "mo_ta": "Quang thông bằng 0",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "quang_thong_lm": 0.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "quang_thong_lm"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_PHI_AM",
+   "loai": "hong",
+   "mo_ta": "Quang thông âm",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "quang_thong_lm": -200.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "quang_thong_lm"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_THIEU",
+   "loai": "hong",
+   "mo_ta": "Không có I0, không có Phi, không có bảng",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "goc_chum_beta_do": 120.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "quang_thong_lm"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_I0_AM",
+   "loai": "hong",
+   "mo_ta": "I0 âm",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": -5.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "I0_cd"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BETA0",
+   "loai": "hong",
+   "mo_ta": "Góc chùm 0: ln cos 0 = 0, chia cho 0",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 0.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "goc_chum_beta_do"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BETA180",
+   "loai": "hong",
+   "mo_ta": "Góc chùm 180: cos 90 trong máy là 6e-17, không chặn thì ra m = 0,0186 sai mà không báo",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 180.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "goc_chum_beta_do"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BETA_THIEU",
+   "loai": "hong",
+   "mo_ta": "Có I0 mà thiếu góc chùm: không tự đặt ngầm",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "goc_chum_beta_do"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BANG_NGUOC",
+   "loai": "hong",
+   "mo_ta": "Bảng cường độ có góc không tăng dần",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": [
+       [
+        0,
+        100.0
+       ],
+       [
+        45,
+        60.0
+       ],
+       [
+        30,
+        80.0
+       ]
+      ]
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "bang_cd"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BANG_AM",
+   "loai": "hong",
+   "mo_ta": "Bảng cường độ có trị âm",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": [
+       [
+        0,
+        100.0
+       ],
+       [
+        45,
+        -1.0
+       ]
+      ]
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "bang_cd"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "A_H_BANG_RONG",
+   "loai": "hong",
+   "mo_ta": "Bảng cường độ rỗng",
+   "cong_thuc": "",
+   "vao": {
+    "he_so_MF": 1.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "bang_cd": []
+     }
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "bang_cd"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_THANG_DUOI",
+   "loai": "thuong",
+   "mo_ta": "Một đèn, điểm ngay dưới, đo tại mặt sàn",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0,
+     0
+    ]
+   },
+   "ra": {
+    "E_lux": 6.4
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 50*0,8/6,25 = 6,4 lux"
+  },
+  {
+   "ma": "B_LECH",
+   "loai": "thuong",
+   "mo_ta": "Một đèn Lambert (beta 120), điểm lệch 3 m; 4 m theo hai phương",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     3,
+     4
+    ]
+   },
+   "ra": {
+    "E_lux": 0.256
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay với m = 1: I0*MF*h^2/D^4 = 40*6,25/31,25^2 = 0,256 lux"
+  },
+  {
+   "ma": "B_HAI_DEN",
+   "loai": "thuong",
+   "mo_ta": "Hai đèn khác loại, điểm lệch về một đèn",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "cao_den_m": 3.0,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 6,
+      "y_m": 0,
+      "cao_den_m": 3.0,
+      "quang_thong_lm": 300.0,
+      "goc_chum_beta_do": 90.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     2,
+     0
+    ]
+   },
+   "ra": {
+    "E_lux": 3.1202485847789623
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: đèn 1 = 40*9/13^2 = 2,130178; đèn 2 có m = 2, I0 = 143,2394, E = 143,2394*0,8*27/25^2,5 = 0,990071"
+  },
+  {
+   "ma": "B_HAI_DEN_DX",
+   "loai": "thuong",
+   "mo_ta": "Hai đèn giống nhau, điểm chính giữa: gấp đôi một đèn",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 6,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     3,
+     0
+    ]
+   },
+   "ra": {
+    "E_lux": 2.1499596882558456
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 2*40*6,25/15,25^2 = 2,150 lux"
+  },
+  {
+   "ma": "B_CHAN",
+   "loai": "thuong",
+   "mo_ta": "Một đèn, tường x = 1 dài từ y = -1 tới 1 chắn hẳn tia",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     3,
+     0
+    ],
+    "tuong_m": [
+     [
+      [
+       1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 0.0
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "dò từng bước dọc tia thấy đi qua tường"
+  },
+  {
+   "ma": "B_KHONG_CHAN",
+   "loai": "thuong",
+   "mo_ta": "Cùng tường, tia đi ngoài đầu tường (tại x = 1 thì y = 1,333)",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     3,
+     4
+    ],
+    "tuong_m": [
+     [
+      [
+       1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 0.256
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "dò từng bước dọc tia; bằng ca B_LECH"
+  },
+  {
+   "ma": "B_CHAN_MOT",
+   "loai": "thuong",
+   "mo_ta": "Hai đèn, tường chỉ chắn đèn thứ nhất",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0,
+      "y_m": 0,
+      "cao_den_m": 3.0,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 6,
+      "y_m": 0,
+      "cao_den_m": 3.0,
+      "quang_thong_lm": 300.0,
+      "goc_chum_beta_do": 90.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     2,
+     0
+    ],
+    "tuong_m": [
+     [
+      [
+       1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 0.9900710699860624
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "chỉ còn đèn 2: 0,990071 lux"
+  },
+  {
+   "ma": "B_CUA_LOT",
+   "loai": "thuong",
+   "mo_ta": "Tường có lỗ cửa y từ 1,5 tới 2,4: tia lọt cửa",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 1,
+      "y_m": 2,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     4,
+     2.2
+    ],
+    "tuong_m": [
+     [
+      [
+       2.0,
+       0.0
+      ],
+      [
+       2.0,
+       1.5
+      ]
+     ],
+     [
+      [
+       2.0,
+       2.4
+      ],
+      [
+       2.0,
+       4.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 1.3367033942855817
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "tại x = 2 thì y = 2,067, nằm trong lỗ cửa"
+  },
+  {
+   "ma": "B_CUA_CHAN",
+   "loai": "thuong",
+   "mo_ta": "Cùng tường: tia đập vào mảng tường cạnh cửa",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 1,
+      "y_m": 2,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 1.0,
+    "diem_m": [
+     4,
+     3.5
+    ],
+    "tuong_m": [
+     [
+      [
+       2.0,
+       0.0
+      ],
+      [
+       2.0,
+       1.5
+      ]
+     ],
+     [
+      [
+       2.0,
+       2.4
+      ],
+      [
+       2.0,
+       4.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 0.0
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "tại x = 2 thì y = 2,5, nằm trong tường"
+  },
+  {
+   "ma": "B_SAU_LUNG",
+   "loai": "thuong",
+   "mo_ta": "Tường nằm sau điểm đo, trên đường kéo dài của tia: không chắn",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.5,
+     0
+    ],
+    "tuong_m": [
+     [
+      [
+       1.0,
+       -1.0
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ]
+    ]
+   },
+   "ra": {
+    "E_lux": 5.91715976331361
+   },
+   "can_cu": "Kế hoạch mục 4 (E = tong I cos MF / D^2, chỉ tia trực tiếp, tường chặn tia)",
+   "sai_so": {
+    "tuyet_doi": 1e-09
+   },
+   "tu_kiem": "đoạn thẳng, không phải nửa đường thẳng: tay 40*6,25/6,5^2 = 5,917160"
+  },
+  {
+   "ma": "B_5LUX_DAT",
+   "loai": "bien",
+   "mo_ta": "Đúng 5 lux ở chỗ đặt phương tiện PCCC, ngoài đường thoát nạn và ngoài khoảng trống",
+   "cong_thuc": "E = I0*MF/h^2 >= 5",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.0,
+      "I0_cd": 25.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "tren_duong_thoat_nan": false,
+    "trong_khoang_trong": false
+   },
+   "ra": {
+    "E_lux": 5.0,
+    "ket_luan": {
+     "5.1.6": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.6 (>= 5 lux tại mặt sàn)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 25.0*0,8/4"
+  },
+  {
+   "ma": "B_5LUX_THIEU",
+   "loai": "bien",
+   "mo_ta": "4,98 lux: thiếu, ngoài đường thoát nạn và ngoài khoảng trống",
+   "cong_thuc": "E = I0*MF/h^2 >= 5",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.0,
+      "I0_cd": 24.9,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ],
+    "tren_duong_thoat_nan": false,
+    "trong_khoang_trong": false
+   },
+   "ra": {
+    "E_lux": 4.98,
+    "ket_luan": {
+     "5.1.6": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.6 (>= 5 lux tại mặt sàn)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 24.9*0,8/4"
+  },
+  {
+   "ma": "B_5LUX_MIEN",
+   "loai": "bien",
+   "mo_ta": "Cùng 4,98 lux nhưng phương tiện nằm trên đường thoát nạn: ngưỡng 5 lux không áp",
+   "cong_thuc": "",
+   "vao": {
+    "E_lux": 4.98,
+    "tren_duong_thoat_nan": true,
+    "trong_khoang_trong": false
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.6": "KHONG_AP_DUNG"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.6 (>= 5 lux tại mặt sàn)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "B_H_CAO0",
+   "loai": "hong",
+   "mo_ta": "Cao đèn 0: chia cho 0",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 0.0,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_H_CAO_AM",
+   "loai": "hong",
+   "mo_ta": "Cao đèn âm",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": -2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_H_CAO_THIEU",
+   "loai": "hong",
+   "mo_ta": "Thiếu cao đèn",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": null,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_H_MF0",
+   "loai": "hong",
+   "mo_ta": "MF = 0",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.0,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "he_so_MF"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_H_MF_LON",
+   "loai": "hong",
+   "mo_ta": "MF = 1,2 (> 1, làm tăng độ rọi giả)",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 1.2,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "he_so_MF"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "B_H_MF_AM",
+   "loai": "hong",
+   "mo_ta": "MF âm",
+   "cong_thuc": "",
+   "vao": {
+    "den": [
+     {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": -0.8,
+    "diem_m": [
+     0.0,
+     0.0
+    ]
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "he_so_MF"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "C_2DEN",
+   "loai": "thuong",
+   "mo_ta": "1,6 x 20 m, 2 đèn ở 5 và 15 m: trung bình đạt mà dải giữa thiếu ở hai đầu",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 5.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 30.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 15.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 30.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 1.3603571437286335,
+    "E_nho_tim_lux": 0.17104662658716446,
+    "E_lon_tim_lux": 3.3073891368293356,
+    "E_nho_dai_giua_lux": 0.16939147273690935,
+    "ti_so_lon_nho": 19.33618454114269,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "trung bình: công thức kín arctan (m = 1); dải giữa: vét cạn lưới 2D; bẫy: lấy nhầm nhỏ nhất làm trung bình thì hỏng"
+  },
+  {
+   "ma": "C_3DEN",
+   "loai": "thuong",
+   "mo_ta": "1,6 x 20 m, 3 đèn cách đều: đạt cả ba điều",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 3.3333333333333335,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 16.666666666666668,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 2.1361190293963235,
+    "E_nho_tim_lux": 0.5696711544551117,
+    "E_lon_tim_lux": 3.6511160345302867,
+    "E_nho_dai_giua_lux": 0.560159060135676,
+    "ti_so_lon_nho": 6.409164315196133,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "như C_2DEN"
+  },
+  {
+   "ma": "C_2DEN_PHI",
+   "loai": "thuong",
+   "mo_ta": "2 đèn cho bằng quang thông, chùm 90 độ",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 5.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "quang_thong_lm": 150.0,
+      "goc_chum_beta_do": 90.0
+     },
+     {
+      "x_m": 15.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "quang_thong_lm": 150.0,
+      "goc_chum_beta_do": 90.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 2.7995123924573506,
+    "E_nho_tim_lux": 0.19171734151522535,
+    "E_lon_tim_lux": 7.868963435710279,
+    "E_nho_dai_giua_lux": 0.1893773225097007,
+    "ti_so_lon_nho": 41.044609598268195,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_TB_TREN",
+   "loai": "bien",
+   "mo_ta": "2 đèn, I0 chỉnh để trung bình dọc tâm ở trên ngưỡng 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 5.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 22.714623246146598,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 15.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 22.714623246146598,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 1.03,
+    "E_nho_tim_lux": 0.1295086560150588,
+    "E_lon_tim_lux": 2.5042032723825445,
+    "E_nho_dai_giua_lux": 0.12825544947762701,
+    "ti_so_lon_nho": 19.33618454114268,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_TB_DUOI",
+   "loai": "bien",
+   "mo_ta": "2 đèn, I0 chỉnh để trung bình dọc tâm ở dưới ngưỡng 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 5.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 21.391441309477866,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 15.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 21.391441309477866,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 0.9700000000000001,
+    "E_nho_tim_lux": 0.12196446246078352,
+    "E_lon_tim_lux": 2.358327353602979,
+    "E_nho_dai_giua_lux": 0.12078425824592058,
+    "ti_so_lon_nho": 19.33618454114268,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "KHONG_DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_DAI_TREN",
+   "loai": "bien",
+   "mo_ta": "3 đèn, I0 chỉnh để nhỏ nhất dải giữa ở trên ngưỡng 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 3.3333333333333335,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 29.420215029653157,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 29.420215029653157,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 16.666666666666668,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 29.420215029653157,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 1.9639087866804321,
+    "E_nho_tim_lux": 0.5237452456331294,
+    "E_lon_tim_lux": 3.356769338565486,
+    "E_nho_dai_giua_lux": 0.515,
+    "ti_so_lon_nho": 6.409164315196133,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_DAI_DUOI",
+   "loai": "bien",
+   "mo_ta": "3 đèn, I0 chỉnh để nhỏ nhất dải giữa ở dưới ngưỡng 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 3.3333333333333335,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 27.70641609588695,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 27.70641609588695,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 16.666666666666668,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 27.70641609588695,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 1.849506333087397,
+    "E_nho_tim_lux": 0.49323581384867515,
+    "E_lon_tim_lux": 3.161229377095652,
+    "E_nho_dai_giua_lux": 0.48499999999999993,
+    "ti_so_lon_nho": 6.409164315196135,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_RONG_2",
+   "loai": "bien",
+   "mo_ta": "Rộng đúng 2,0 m: vẫn áp 5.1.2 (\"đến 2 m\"), dải giữa rộng 1,0 m",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "vao": {
+    "rong_m": 2.0,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 3.3333333333333335,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 16.666666666666668,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 2.1361190293963235,
+    "E_nho_tim_lux": 0.5696711544551117,
+    "E_lon_tim_lux": 3.6511160345302867,
+    "E_nho_dai_giua_lux": 0.554915281456172,
+    "ti_so_lon_nho": 6.409164315196133,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   }
+  },
+  {
+   "ma": "C_RONG_2_5",
+   "loai": "bien",
+   "mo_ta": "Rộng 2,5 m: xét như 2 dải rộng 1,25 m, tim dải ở y = +-0,625, dải giữa của mỗi dải |y -+ 0,625| <= 0,3125",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0.625)dx; dải giữa |y - 0,625| <= 1,25/4",
+   "vao": {
+    "rong_m": 2.5,
+    "dai_m": 20.0,
+    "tim": "y = 0, x từ 0 tới dai_m",
+    "den": [
+     {
+      "x_m": 3.3333333333333335,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 10.0,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 16.666666666666668,
+      "y_m": 0.0,
+      "cao_den_m": 2.7,
+      "I0_cd": 32.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 1.970232085249221,
+    "E_nho_tim_lux": 0.5468715344926347,
+    "E_lon_tim_lux": 3.3009214686796975,
+    "E_nho_dai_giua_lux": 0.5202890676101253,
+    "ti_so_lon_nho": 6.036008935338276,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "trung bình: công thức kín arctan với a^2 = 2,7^2 + 0,625^2 và tích phân mịn 200000 điểm cùng ra 1,970232; nhỏ nhất dải giữa ở (0; 0,9375), vét cạn lưới 2D",
+   "doi_luat": "25/12/2026: chú thích 5.1.2 (theo bản chép, chưa đối chiếu bản chính thức) cho xem đường rộng hơn 2 m là một số dải rộng 2 m. Trước đây chưa có câu này nên chỉ CẢNH BÁO và tính một dải duy nhất. Số tính lại bằng Python riêng, không lấy từ plugin"
+  },
+  {
+   "ma": "C_NGUONG_DUNG",
+   "loai": "bien",
+   "mo_ta": "So ngưỡng thẳng từ số đã có",
+   "cong_thuc": "tb >= 1; nhỏ nhất dải >= 0,5",
+   "vao": {
+    "rong_m": 1.6,
+    "E_tb_tim_lux": 1.0,
+    "E_nho_dai_giua_lux": 0.5
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "C_NGUONG_THIEU_TB",
+   "loai": "bien",
+   "mo_ta": "So ngưỡng thẳng từ số đã có",
+   "cong_thuc": "tb >= 1; nhỏ nhất dải >= 0,5",
+   "vao": {
+    "rong_m": 1.6,
+    "E_tb_tim_lux": 0.999,
+    "E_nho_dai_giua_lux": 0.5
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "KHONG_DAT",
+     "5.1.2_dai_giua": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "C_NGUONG_THIEU_DAI",
+   "loai": "bien",
+   "mo_ta": "So ngưỡng thẳng từ số đã có",
+   "cong_thuc": "tb >= 1; nhỏ nhất dải >= 0,5",
+   "vao": {
+    "rong_m": 1.6,
+    "E_tb_tim_lux": 1.0,
+    "E_nho_dai_giua_lux": 0.499
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "C_NGUONG_GIA_TRI_DO",
+   "loai": "bien",
+   "mo_ta": "Trung bình 3 lux, dải giữa nhỏ nhất 1,0 lux: \"50 % giá trị đó\" hiểu là 50 % của 1 lux",
+   "cong_thuc": "1,0 >= 0,5",
+   "vao": {
+    "rong_m": 1.6,
+    "E_tb_tim_lux": 3.0,
+    "E_nho_dai_giua_lux": 1.0
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "quy_uoc": "theo kế hoạch; hiểu là 50 % trị trung bình tính được (1,5 lux) thì không đạt"
+  },
+  {
+   "ma": "C_H_0DEN",
+   "loai": "hong",
+   "mo_ta": "Hành lang không có đèn nào: 0 lux, không chia 0",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 20.0,
+    "den": [],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 0.0,
+    "E_nho_tim_lux": 0.0,
+    "E_lon_tim_lux": 0.0,
+    "E_nho_dai_giua_lux": 0.0,
+    "ti_so_lon_nho": null,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "KHONG_DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.2 (rộng đến 2 m: trung bình dọc tâm >= 1 lux; dải giữa >= nửa bề rộng: tối thiểu 50 %), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuyet_doi": 1e-12
+   }
+  },
+  {
+   "ma": "C_H_RONG0",
+   "loai": "hong",
+   "mo_ta": "Kích thước hành lang hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "rong_m": 0.0,
+    "dai_m": 20.0
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "rong_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "C_H_DAI_AM",
+   "loai": "hong",
+   "mo_ta": "Kích thước hành lang hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": -20.0
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "dai_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "C_H_RONG_THIEU",
+   "loai": "hong",
+   "mo_ta": "Kích thước hành lang hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "rong_m": null,
+    "dai_m": 20.0
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "rong_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   },
+   "phan_xu": {
+    "ket_luan": "CANH_BAO",
+    "ai_sai": "đối chứng",
+    "ly_do": "Bề rộng trống không phải số hỏng: lõi tự đo từ bản vẽ. Không đo được (không có ranh phòng) thì không ra số, cảnh báo soát ranh phòng."
+   }
+  },
+  {
+   "ma": "D_VIEN_TREN",
+   "loai": "bien",
+   "mo_ta": "Phòng 6 x 8 m, một đèn giữa phòng, góc lõi ở trên 0,5 lux 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); lõi = phần cách tường >= 0,5 m",
+   "vao": {
+    "phong_m": [
+     6.0,
+     8.0
+    ],
+    "vien_m": 0.5,
+    "den": [
+     {
+      "x_m": 3,
+      "y_m": 4,
+      "cao_den_m": 3.0,
+      "I0_cd": 54.092881944444464,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "dien_tich_loi_m2": 35.0,
+    "E_nho_loi_lux": 0.515,
+    "E_tb_loi_lux": 2.089803113574576,
+    "E_lon_loi_lux": 4.808256172839508,
+    "ti_so_lon_nho": 9.336419753086423,
+    "ket_luan": {
+     "5.1.3": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "một đèn giữa phòng: nhỏ nhất ở góc lõi, tính tay I0*MF*h^2/D^4 với D^2 = 9 + 2,5^2 + 3,5^2 = 27,5",
+   "bay": "quên bỏ viền 0,5 m thì nhỏ nhất ra 0.336911 lux và báo thiếu"
+  },
+  {
+   "ma": "D_VIEN_DUOI",
+   "loai": "bien",
+   "mo_ta": "Phòng 6 x 8 m, một đèn giữa phòng, góc lõi ở dưới 0,5 lux 3 %",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); lõi = phần cách tường >= 0,5 m",
+   "vao": {
+    "phong_m": [
+     6.0,
+     8.0
+    ],
+    "vien_m": 0.5,
+    "den": [
+     {
+      "x_m": 3,
+      "y_m": 4,
+      "cao_den_m": 3.0,
+      "I0_cd": 50.94184027777779,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "dien_tich_loi_m2": 35.0,
+    "E_nho_loi_lux": 0.485,
+    "E_tb_loi_lux": 1.9680670098712023,
+    "E_lon_loi_lux": 4.528163580246915,
+    "ti_so_lon_nho": 9.336419753086423,
+    "ket_luan": {
+     "5.1.3": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1)",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "một đèn giữa phòng: nhỏ nhất ở góc lõi, tính tay I0*MF*h^2/D^4 với D^2 = 9 + 2,5^2 + 3,5^2 = 27,5",
+   "doi_luat": "25/12/2026: 5.1.3 so trị NHỎ NHẤT vùng lõi với 0,5 lux (hình A.3 theo bản chép, chưa đối chiếu bản chính thức; cũng là cách an toàn hơn). Trước đây một điểm thiếu chỉ CẢNH BÁO"
+  },
+  {
+   "ma": "D_HAI_DEN",
+   "loai": "thuong",
+   "mo_ta": "Phòng 6 x 10 m, hai đèn",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); lõi = phần cách tường >= 0,5 m",
+   "vao": {
+    "phong_m": [
+     6.0,
+     10.0
+    ],
+    "vien_m": 0.5,
+    "den": [
+     {
+      "x_m": 3,
+      "y_m": 2.5,
+      "cao_den_m": 3.0,
+      "I0_cd": 60.0,
+      "goc_chum_beta_do": 120.0
+     },
+     {
+      "x_m": 3,
+      "y_m": 7.5,
+      "cao_den_m": 3.0,
+      "I0_cd": 60.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "dien_tich_loi_m2": 45.0,
+    "E_nho_loi_lux": 1.2704448220606726,
+    "E_tb_loi_lux": 3.436103187807791,
+    "E_lon_loi_lux": 5.71795510872242,
+    "ti_so_lon_nho": 4.500750453252938,
+    "ket_luan": {
+     "5.1.3": "DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "trung bình: Simpson 2D so với tổng ô vuông tâm ô"
+  },
+  {
+   "ma": "D_PHONG_HEP",
+   "loai": "bien",
+   "mo_ta": "Phòng 1,0 x 4,0 m: bỏ viền thì không còn lõi, báo không xét được, không chia 0, không ĐẠT ngầm",
+   "cong_thuc": "diện tích lõi = 0",
+   "vao": {
+    "phong_m": [
+     1.0,
+     4.0
+    ],
+    "vien_m": 0.5,
+    "den": [
+     {
+      "x_m": 0.5,
+      "y_m": 2,
+      "cao_den_m": 2.5,
+      "I0_cd": 50.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "dien_tich_loi_m2": 0.0,
+    "ket_luan": {
+     "5.1.3": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_LOI_CHU_L",
+   "loai": "thuong",
+   "mo_ta": "Phòng chữ L: 6 x 6 m khuyết góc 3 x 3 m; diện tích lõi cách mọi tường >= 0,5 m",
+   "cong_thuc": "5*5 - 3*3 + (0,25 - pi/16)",
+   "vao": {
+    "da_giac_m": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      6.0,
+      0.0
+     ],
+     [
+      6.0,
+      3.0
+     ],
+     [
+      3.0,
+      3.0
+     ],
+     [
+      3.0,
+      6.0
+     ],
+     [
+      0.0,
+      6.0
+     ]
+    ],
+    "vien_m": 0.5
+   },
+   "ra": {
+    "dien_tich_loi_m2": 16.05365045915064
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuong_doi": 0.02,
+    "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
+   },
+   "tu_kiem": "đếm ô 0,02 m có khoảng cách tới biên >= 0,5 m; co biên kiểu góc nhọn cho 16,0, cũng nằm trong 2 %"
+  },
+  {
+   "ma": "D_CHU_L_KHUAT",
+   "loai": "thuong",
+   "mo_ta": "Phòng chữ L, đèn ở (1,5; 1,5): góc lõm (3; 3) không che nhánh nào ở hai điểm này",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "da_giac_m": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      6.0,
+      0.0
+     ],
+     [
+      6.0,
+      3.0
+     ],
+     [
+      3.0,
+      3.0
+     ],
+     [
+      3.0,
+      6.0
+     ],
+     [
+      0.0,
+      6.0
+     ]
+    ],
+    "den": [
+     {
+      "x_m": 1.5,
+      "y_m": 1.5,
+      "cao_den_m": 3.0,
+      "I0_cd": 100.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "cac_diem_m": [
+     [
+      5.5,
+      1.5
+     ],
+     [
+      1.5,
+      5.5
+     ]
+    ]
+   },
+   "ra": {
+    "cac_E_lux": [
+     1.152,
+     1.152
+    ]
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "đối xứng qua đường chéo: hai số bằng nhau; tay 80*9/25^2 = 1,152"
+  },
+  {
+   "ma": "D_CHU_L_CHAN",
+   "loai": "thuong",
+   "mo_ta": "Phòng chữ L, đèn cuối nhánh (5; 1): (1; 5) đúng qua góc lõm nên không xét, (2; 5) khuất, (0,5; 4) thấy",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2)",
+   "vao": {
+    "da_giac_m": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      6.0,
+      0.0
+     ],
+     [
+      6.0,
+      3.0
+     ],
+     [
+      3.0,
+      3.0
+     ],
+     [
+      3.0,
+      6.0
+     ],
+     [
+      0.0,
+      6.0
+     ]
+    ],
+    "den": [
+     {
+      "x_m": 5.0,
+      "y_m": 1.0,
+      "cao_den_m": 3.0,
+      "I0_cd": 100.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8,
+    "cac_diem_m": [
+     [
+      2.0,
+      5.0
+     ],
+     [
+      0.5,
+      4.0
+     ]
+    ]
+   },
+   "ra": {
+    "cac_E_lux": [
+     0.0,
+     0.49211841599384853
+    ]
+   },
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 1e-06
+   },
+   "tu_kiem": "tay: tia tới (2;5) tại y = 3 có x = 3,5 > 3 nên cắt tường; tia tới (0,5;4) tại y = 3 có x = 2 < 3 nên lọt"
+  },
+  {
+   "ma": "D_TS_40",
+   "loai": "bien",
+   "mo_ta": "Đúng 40: đạt",
+   "cong_thuc": "lon/nho <= 40",
+   "vao": {
+    "E_lon_lux": 20.0,
+    "E_nho_lux": 0.5
+   },
+   "ra": {
+    "ti_so_lon_nho": 40.0,
+    "ket_luan": {
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_TS_40B",
+   "loai": "bien",
+   "mo_ta": "Đúng 40 với 0,2 không biểu diễn chẵn: vẫn đạt",
+   "cong_thuc": "lon/nho <= 40",
+   "vao": {
+    "E_lon_lux": 8.0,
+    "E_nho_lux": 0.2
+   },
+   "ra": {
+    "ti_so_lon_nho": 40.0,
+    "ket_luan": {
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_TS_HON",
+   "loai": "bien",
+   "mo_ta": "40,2: không đạt",
+   "cong_thuc": "lon/nho <= 40",
+   "vao": {
+    "E_lon_lux": 20.1,
+    "E_nho_lux": 0.5
+   },
+   "ra": {
+    "ti_so_lon_nho": 40.2,
+    "ket_luan": {
+     "5.1.4": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_TS_0",
+   "loai": "hong",
+   "mo_ta": "Nhỏ nhất bằng 0 (chỗ khuất): không đạt, không in Infinity",
+   "cong_thuc": "lon/nho <= 40",
+   "vao": {
+    "E_lon_lux": 6.4,
+    "E_nho_lux": 0.0
+   },
+   "ra": {
+    "ti_so_lon_nho": null,
+    "ket_luan": {
+     "5.1.4": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_TS_00",
+   "loai": "hong",
+   "mo_ta": "Không có sáng: tỉ số không xác định, không in NaN",
+   "cong_thuc": "lon/nho <= 40",
+   "vao": {
+    "E_lon_lux": 0.0,
+    "E_nho_lux": 0.0
+   },
+   "ra": {
+    "ti_so_lon_nho": null,
+    "ket_luan": {
+     "5.1.4": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "D_TS_HINH_DUOI",
+   "loai": "bien",
+   "mo_ta": "Hành lang một đèn giữa, chiều dài ngay dưới mốc tỉ số 40",
+   "cong_thuc": "tỉ số = (1 + (L/2h)^2)^2 với m = 1; mốc L = 12.460499 m",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 12.211288933959246,
+    "den": [
+     {
+      "x_m": 6.105644466979623,
+      "y_m": 0,
+      "cao_den_m": 2.7,
+      "I0_cd": 100.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 3.6986260549546666,
+    "E_nho_tim_lux": 0.2935984742832732,
+    "E_lon_tim_lux": 10.973936899862824,
+    "E_nho_dai_giua_lux": 0.2915017653022787,
+    "ti_so_lon_nho": 37.3773635120284,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 0.03,
+    "ghi_chu": "lưới phải có điểm ở đúng đầu hành lang thì mới bắt được nhỏ nhất"
+   },
+   "tu_kiem": "chia đôi khoảng tìm lại mốc L"
+  },
+  {
+   "ma": "D_TS_HINH_TREN",
+   "loai": "bien",
+   "mo_ta": "Hành lang một đèn giữa, chiều dài ngay trên mốc tỉ số 40",
+   "cong_thuc": "tỉ số = (1 + (L/2h)^2)^2 với m = 1; mốc L = 12.460499 m",
+   "vao": {
+    "rong_m": 1.6,
+    "dai_m": 12.709708890447377,
+    "den": [
+     {
+      "x_m": 6.354854445223689,
+      "y_m": 0,
+      "cao_den_m": 2.7,
+      "I0_cd": 100.0,
+      "goc_chum_beta_do": 120.0
+     }
+    ],
+    "he_so_MF": 0.8
+   },
+   "ra": {
+    "E_tb_tim_lux": 3.5643504477567474,
+    "E_nho_tim_lux": 0.25659674461789805,
+    "E_lon_tim_lux": 10.973936899862824,
+    "E_nho_dai_giua_lux": 0.25488304030026426,
+    "ti_so_lon_nho": 42.767249117693495,
+    "ket_luan": {
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "KHONG_DAT",
+     "5.1.4": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.4 (\"không được lớn hơn 40:1\")",
+   "sai_so": {
+    "tuong_doi": 0.03,
+    "ghi_chu": "lưới phải có điểm ở đúng đầu hành lang thì mới bắt được nhỏ nhất"
+   },
+   "tu_kiem": "chia đôi khoảng tìm lại mốc L"
+  },
+  {
+   "ma": "E_BAC_200",
+   "loai": "thuong",
+   "mo_ta": "Giới hạn cường độ ở H = 2.0 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 2.0
+   },
+   "ra": {
+    "gioi_han_cd": 500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_249",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 2.49 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 2.49
+   },
+   "ra": {
+    "gioi_han_cd": 500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_250",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 2.5 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 2.5
+   },
+   "ra": {
+    "gioi_han_cd": 900
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_299",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 2.99 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 2.99
+   },
+   "ra": {
+    "gioi_han_cd": 900
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_300",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 3.0 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 3.0
+   },
+   "ra": {
+    "gioi_han_cd": 1600
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_349",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 3.49 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 3.49
+   },
+   "ra": {
+    "gioi_han_cd": 1600
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_350",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 3.5 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 3.5
+   },
+   "ra": {
+    "gioi_han_cd": 2500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_399",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 3.99 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 3.99
+   },
+   "ra": {
+    "gioi_han_cd": 2500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_400",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 4.0 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 4.0
+   },
+   "ra": {
+    "gioi_han_cd": 3500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_449",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 4.49 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 4.49
+   },
+   "ra": {
+    "gioi_han_cd": 3500
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_450",
+   "loai": "bien",
+   "mo_ta": "Giới hạn cường độ ở H = 4.5 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 4.5
+   },
+   "ra": {
+    "gioi_han_cd": 5000
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_BAC_800",
+   "loai": "thuong",
+   "mo_ta": "Giới hạn cường độ ở H = 8.0 m",
+   "cong_thuc": "tra Bảng 1, mốc thuộc bậc trên",
+   "vao": {
+    "cao_den_m": 8.0
+   },
+   "ra": {
+    "gioi_han_cd": 5000
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "sai_so": {
+    "tuyet_doi": 0
+   },
+   "tu_kiem": "đối lại bằng chuỗi if độc lập"
+  },
+  {
+   "ma": "E_CHOI_DUNG",
+   "loai": "bien",
+   "mo_ta": "H = 2,4 m, chùm 120 độ: lớn nhất trong 60-90 độ (tính từ phương thẳng đứng) nằm ở 60 độ",
+   "cong_thuc": "I(60) = I0*cos60",
+   "vao": {
+    "cao_den_m": 2.4,
+    "I0_cd": 1000.0,
+    "goc_chum_beta_do": 120.0
+   },
+   "ra": {
+    "I_lon_60_90_cd": 500.0,
+    "I_lon_moi_goc_cd": 1000.0,
+    "gioi_han_cd": 500,
+    "ket_luan": {
+     "5.1.5": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ: theo bản chép, chưa đối chiếu bản chính thức",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Thang bộ, đường dốc xét mọi góc thì cả hai ca đều vượt 500 cd.",
+   "doi_luat": "25/12/2026: câu dẫn 5.1.5 (theo bản chép, chưa đối chiếu bản chính thức) chỉ xét góc 60 - 90 độ từ phương thẳng đứng cho gian phòng, đường nằm ngang. Đã gỡ phân xử CẢNH BÁO cũ, đáp án gốc DAT của bộ đối chứng đúng"
+  },
+  {
+   "ma": "E_CHOI_VUOT",
+   "loai": "bien",
+   "mo_ta": "H = 2,4 m, chùm 120 độ: lớn nhất trong 60-90 độ (tính từ phương thẳng đứng) nằm ở 60 độ",
+   "cong_thuc": "I(60) = I0*cos60",
+   "vao": {
+    "cao_den_m": 2.4,
+    "I0_cd": 1010.0,
+    "goc_chum_beta_do": 120.0
+   },
+   "ra": {
+    "I_lon_60_90_cd": 505.0,
+    "I_lon_moi_goc_cd": 1010.0,
+    "gioi_han_cd": 500,
+    "ket_luan": {
+     "5.1.5": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ: theo bản chép, chưa đối chiếu bản chính thức",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Thang bộ, đường dốc xét mọi góc thì cả hai ca đều vượt 500 cd.",
+   "doi_luat": "25/12/2026: vượt ngay trong 60 - 90 độ thì vượt theo mọi cách hiểu, nên KHÔNG ĐẠT; trước đây chưa rõ góc áp dụng nên chỉ CẢNH BÁO"
+  },
+  {
+   "ma": "E_H_CAO0",
+   "loai": "hong",
+   "mo_ta": "Cao lắp đèn hỏng: không được rơi vào bậc H < 2,5",
+   "cong_thuc": "",
+   "vao": {
+    "cao_den_m": 0.0
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "E_H_CAO_AM",
+   "loai": "hong",
+   "mo_ta": "Cao lắp đèn hỏng: không được rơi vào bậc H < 2,5",
+   "cong_thuc": "",
+   "vao": {
+    "cao_den_m": -2.5
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "E_H_THIEU",
+   "loai": "hong",
+   "mo_ta": "Cao lắp đèn hỏng: không được rơi vào bậc H < 2,5",
+   "cong_thuc": "",
+   "vao": {
+    "cao_den_m": null
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_den_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "F_L_TRONG",
+   "loai": "thuong",
+   "mo_ta": "Khoảng quan sát lớn nhất theo chiều cao biển",
+   "cong_thuc": "L = h*Z",
+   "vao": {
+    "cao_bien_m": 0.15,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "L_max_m": 30.0,
+    "Z": 200
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "phân số đúng: 3/20*200 = 30; 3/20*100 = 15; 1/5*200 = 40"
+  },
+  {
+   "ma": "F_L_NGOAI",
+   "loai": "thuong",
+   "mo_ta": "Khoảng quan sát lớn nhất theo chiều cao biển",
+   "cong_thuc": "L = h*Z",
+   "vao": {
+    "cao_bien_m": 0.15,
+    "kieu_chieu": "chieu_ngoai"
+   },
+   "ra": {
+    "L_max_m": 15.0,
+    "Z": 100
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "phân số đúng: 3/20*200 = 30; 3/20*100 = 15; 1/5*200 = 40"
+  },
+  {
+   "ma": "F_L_TRONG_20",
+   "loai": "thuong",
+   "mo_ta": "Khoảng quan sát lớn nhất theo chiều cao biển",
+   "cong_thuc": "L = h*Z",
+   "vao": {
+    "cao_bien_m": 0.2,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "L_max_m": 40.0,
+    "Z": 200
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "phân số đúng: 3/20*200 = 30; 3/20*100 = 15; 1/5*200 = 40"
+  },
+  {
+   "ma": "F_HMIN_TRONG",
+   "loai": "thuong",
+   "mo_ta": "Chiều cao nhỏ nhất của biển khi nhìn từ 25 m",
+   "cong_thuc": "h = L/Z",
+   "vao": {
+    "khoang_quan_sat_m": 25.0,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "h_min_m": 0.125
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 25/200 = 0,125; 25/100 = 0,25"
+  },
+  {
+   "ma": "F_HMIN_NGOAI",
+   "loai": "thuong",
+   "mo_ta": "Chiều cao nhỏ nhất của biển khi nhìn từ 25 m",
+   "cong_thuc": "h = L/Z",
+   "vao": {
+    "khoang_quan_sat_m": 25.0,
+    "kieu_chieu": "chieu_ngoai"
+   },
+   "ra": {
+    "h_min_m": 0.25
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "tay: 25/200 = 0,125; 25/100 = 0,25"
+  },
+  {
+   "ma": "F_NHIN_DUNG",
+   "loai": "bien",
+   "mo_ta": "Nhìn từ đúng 30 m, biển 150 mm chiếu trong",
+   "cong_thuc": "L <= h*Z",
+   "vao": {
+    "cao_bien_m": 0.15,
+    "kieu_chieu": "chieu_trong",
+    "khoang_quan_sat_m": 30.0
+   },
+   "ra": {
+    "L_max_m": 30.0,
+    "ket_luan": {
+     "5.2.7": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_NHIN_HON",
+   "loai": "bien",
+   "mo_ta": "Nhìn từ 30,1 m",
+   "cong_thuc": "L <= h*Z",
+   "vao": {
+    "cao_bien_m": 0.15,
+    "kieu_chieu": "chieu_trong",
+    "khoang_quan_sat_m": 30.1
+   },
+   "ra": {
+    "L_max_m": 30.0,
+    "ket_luan": {
+     "5.2.7": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.7 (h = L/Z; Z = 100 chiếu ngoài, 200 chiếu trong)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_H_BIEN0",
+   "loai": "hong",
+   "mo_ta": "Dữ liệu biển hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "cao_bien_m": 0.0,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_bien_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "F_H_BIEN_AM",
+   "loai": "hong",
+   "mo_ta": "Dữ liệu biển hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "cao_bien_m": -0.15,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_bien_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "F_H_BIEN_THIEU",
+   "loai": "hong",
+   "mo_ta": "Dữ liệu biển hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "cao_bien_m": null,
+    "kieu_chieu": "chieu_trong"
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "cao_bien_m"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   },
+   "phan_xu": {
+    "ket_luan": "KHONG_XAC_DINH",
+    "ai_sai": "đối chứng",
+    "ly_do": "Bề cao biển là ô được để trống: 5.2.7 tính ra bề cao phải có từ khoảng nhìn. Lõi in \"cần >= ...\" và không kết luận đạt."
+   }
+  },
+  {
+   "ma": "F_H_KIEU_THIEU",
+   "loai": "hong",
+   "mo_ta": "Dữ liệu biển hỏng",
+   "cong_thuc": "",
+   "vao": {
+    "cao_bien_m": 0.15,
+    "kieu_chieu": null
+   },
+   "ra": {
+    "ket_luan": "CHAN",
+    "o_bao_loi": "kieu_chieu"
+   },
+   "can_cu": "Kế hoạch mục 1, 4; luật agent mục 3 (ô không đọc được thì báo tên ô và chặn tính)",
+   "sai_so": {
+    "ghi_chu": "không ra số, không NaN / Infinity"
+   }
+  },
+  {
+   "ma": "F_25_DUNG",
+   "loai": "bien",
+   "mo_ta": "Hai biển cách đúng 25 m",
+   "cong_thuc": "max khoảng cách hai biển kề <= 25",
+   "vao": {
+    "vi_tri_bien_doc_tuyen_m": [
+     0.0,
+     25.0
+    ]
+   },
+   "ra": {
+    "khoang_lon_nhat_m": 25.0,
+    "ket_luan": {
+     "5.2.6": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_25_HON",
+   "loai": "bien",
+   "mo_ta": "Hai biển cách 25,1 m",
+   "cong_thuc": "max khoảng cách hai biển kề <= 25",
+   "vao": {
+    "vi_tri_bien_doc_tuyen_m": [
+     0.0,
+     25.1
+    ]
+   },
+   "ra": {
+    "khoang_lon_nhat_m": 25.1,
+    "ket_luan": {
+     "5.2.6": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_25_BA",
+   "loai": "thuong",
+   "mo_ta": "Ba biển trên một tuyến: xét hai biển kề nhau, không xét biển đầu với biển cuối (40 m)",
+   "cong_thuc": "max khoảng cách hai biển kề <= 25",
+   "vao": {
+    "vi_tri_bien_doc_tuyen_m": [
+     0.0,
+     20.0,
+     40.0
+    ]
+   },
+   "ra": {
+    "khoang_lon_nhat_m": 20.0,
+    "ket_luan": {
+     "5.2.6": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_25_GOC",
+   "loai": "bien",
+   "mo_ta": "Hai biển ở hai nhánh hành lang chữ L 18 m và 10 m",
+   "cong_thuc": "dọc tuyến 18 + 10 = 28; chim bay sqrt(18^2 + 10^2) = 20,591",
+   "vao": {
+    "tuyen_m": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      18.0,
+      0.0
+     ],
+     [
+      18.0,
+      10.0
+     ]
+    ],
+    "bien_o_hai_dau_tuyen": true
+   },
+   "ra": {
+    "doc_tuyen_m": 28.0,
+    "chim_bay_m": 20.591260281974,
+    "ket_luan": {
+     "5.2.6": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "quy_uoc": "nguyên văn không nói đo kiểu nào; dọc tuyến là phía an toàn, chim bay thì đạt"
+  },
+  {
+   "ma": "F_25_MOT",
+   "loai": "hong",
+   "mo_ta": "Chỉ có một biển: không có cặp để đo, không báo ĐẠT ngầm với khoảng 0",
+   "cong_thuc": "",
+   "vao": {
+    "vi_tri_bien_doc_tuyen_m": [
+     3.0
+    ]
+   },
+   "ra": {
+    "khoang_lon_nhat_m": null,
+    "ket_luan": {
+     "5.2.6": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_25_TRUNG",
+   "loai": "hong",
+   "mo_ta": "Hai biển trùng vị trí (0 m, block chồng nhau): ngưỡng 25 m vẫn đạt nhưng cảnh báo trùng",
+   "cong_thuc": "",
+   "vao": {
+    "vi_tri_bien_doc_tuyen_m": [
+     3.0,
+     3.0
+    ]
+   },
+   "ra": {
+    "khoang_lon_nhat_m": 0.0,
+    "ket_luan": {
+     "5.2.6": "DAT",
+     "trung_vi_tri": "CANH_BAO"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.6 (không lớn hơn 25 m, không gồm biển tầm thấp)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "phan_xu": {
+    "ket_luan": {
+     "5.2.6": "KHONG_XAC_DINH",
+     "trung_vi_tri": "CANH_BAO"
+    },
+    "ai_sai": "đối chứng",
+    "ly_do": "Hai block chồng nhau là một biển: bỏ cái trùng thì còn một biển, theo chính ca F_25_MOT là không có cặp để đo."
+   }
+  },
+  {
+   "ma": "F_CAO_2",
+   "loai": "bien",
+   "mo_ta": "Độ cao lắp biển 2.0 m, cửa cao 2.2 m",
+   "cong_thuc": "2 <= cao <= 2,7, trừ khi cửa cao > 2,7 và biển ngay trên cửa",
+   "vao": {
+    "cao_lap_bien_m": 2.0,
+    "cao_cua_m": 2.2,
+    "ngay_tren_cua": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.2.8": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.8 (từ 2 m đến 2,7 m, hoặc ngay trên cửa nếu cửa cao hơn 2,7 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_CAO_27",
+   "loai": "bien",
+   "mo_ta": "Độ cao lắp biển 2.7 m, cửa cao 2.2 m",
+   "cong_thuc": "2 <= cao <= 2,7, trừ khi cửa cao > 2,7 và biển ngay trên cửa",
+   "vao": {
+    "cao_lap_bien_m": 2.7,
+    "cao_cua_m": 2.2,
+    "ngay_tren_cua": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.2.8": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.8 (từ 2 m đến 2,7 m, hoặc ngay trên cửa nếu cửa cao hơn 2,7 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_CAO_THAP",
+   "loai": "bien",
+   "mo_ta": "Độ cao lắp biển 1.95 m, cửa cao 2.2 m",
+   "cong_thuc": "2 <= cao <= 2,7, trừ khi cửa cao > 2,7 và biển ngay trên cửa",
+   "vao": {
+    "cao_lap_bien_m": 1.95,
+    "cao_cua_m": 2.2,
+    "ngay_tren_cua": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.2.8": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.8 (từ 2 m đến 2,7 m, hoặc ngay trên cửa nếu cửa cao hơn 2,7 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_CAO_CAO",
+   "loai": "bien",
+   "mo_ta": "Độ cao lắp biển 2.75 m, cửa cao 2.2 m",
+   "cong_thuc": "2 <= cao <= 2,7, trừ khi cửa cao > 2,7 và biển ngay trên cửa",
+   "vao": {
+    "cao_lap_bien_m": 2.75,
+    "cao_cua_m": 2.2,
+    "ngay_tren_cua": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.2.8": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.8 (từ 2 m đến 2,7 m, hoặc ngay trên cửa nếu cửa cao hơn 2,7 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "phan_xu": {
+    "ket_luan": {
+     "5.2.8": "CANH_BAO"
+    },
+    "ai_sai": "không bên nào",
+    "ly_do": "Lõi không có ô cao cửa nên không biết vế \"ngay trên cửa nếu cửa có chiều cao lớn hơn 2,7 m\" có áp không: cảnh báo kèm đúng điều kiện đó."
+   }
+  },
+  {
+   "ma": "F_CAO_CUA_LON",
+   "loai": "bien",
+   "mo_ta": "Độ cao lắp biển 3.1 m, cửa cao 3.0 m",
+   "cong_thuc": "2 <= cao <= 2,7, trừ khi cửa cao > 2,7 và biển ngay trên cửa",
+   "vao": {
+    "cao_lap_bien_m": 3.1,
+    "cao_cua_m": 3.0,
+    "ngay_tren_cua": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.2.8": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.2.8 (từ 2 m đến 2,7 m, hoặc ngay trên cửa nếu cửa cao hơn 2,7 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "phan_xu": {
+    "ket_luan": {
+     "5.2.8": "CANH_BAO"
+    },
+    "ai_sai": "không bên nào",
+    "ly_do": "Như F_CAO_CAO: lõi không có ô cao cửa, cảnh báo kèm điều kiện để người dùng soát."
+   }
+  },
+  {
+   "ma": "F_13_DUNG",
+   "loai": "bien",
+   "mo_ta": "Đúng 13 m: chưa \"lớn hơn\" nên điểm f) không bắt buộc",
+   "cong_thuc": "xa > 13",
+   "vao": {
+    "xa_nhat_toi_loi_ra_m": 13.0,
+    "co_nguoi_lam_viec": true,
+    "co_duong_thoat_nan_trong_phong": false
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.1f": "KHONG_BAT_BUOC"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_13_HON",
+   "loai": "bien",
+   "mo_ta": "13,01 m",
+   "cong_thuc": "xa > 13",
+   "vao": {
+    "xa_nhat_toi_loi_ra_m": 13.01,
+    "co_nguoi_lam_viec": true,
+    "co_duong_thoat_nan_trong_phong": false
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.1f": "PHAI_CO_DEN"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_13_KHONG_NGUOI",
+   "loai": "thuong",
+   "mo_ta": "20 m nhưng không có người làm việc: điểm f) không áp (a - e, g, h xét riêng)",
+   "cong_thuc": "xa > 13",
+   "vao": {
+    "xa_nhat_toi_loi_ra_m": 20.0,
+    "co_nguoi_lam_viec": false,
+    "co_duong_thoat_nan_trong_phong": false
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.1f": "KHONG_BAT_BUOC"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_13_CO_DUONG",
+   "loai": "thuong",
+   "mo_ta": "Phòng có bố trí đường thoát nạn: có thể chỉ lắp ở đường đó",
+   "cong_thuc": "xa > 13",
+   "vao": {
+    "xa_nhat_toi_loi_ra_m": 20.0,
+    "co_nguoi_lam_viec": true,
+    "co_duong_thoat_nan_trong_phong": true
+   },
+   "ra": {
+    "ket_luan": {
+     "5.1.1f": "CO_THE_CHI_O_DUONG_THOAT_NAN"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_13_HINH",
+   "loai": "thuong",
+   "mo_ta": "Phòng chữ nhật 12 x 10 m, một cửa ở (0; 5)",
+   "cong_thuc": "xa nhất ở góc đối: sqrt(12^2 + 5^2) = 13 đúng",
+   "vao": {
+    "phong_m": [
+     12.0,
+     10.0
+    ],
+    "loi_ra_m": [
+     [
+      0.0,
+      5.0
+     ]
+    ],
+    "co_nguoi_lam_viec": true
+   },
+   "ra": {
+    "xa_nhat_m": 13.0,
+    "ket_luan": {
+     "5.1.1f": "KHONG_BAT_BUOC"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   },
+   "tu_kiem": "vét cạn lưới 0,1 m"
+  },
+  {
+   "ma": "F_13_HAI_CUA",
+   "loai": "thuong",
+   "mo_ta": "Cùng phòng, hai cửa (0; 5) và (12; 5): lấy lối ra GẦN nhất",
+   "cong_thuc": "điểm xa nhất ở (6; 0): sqrt(6^2 + 5^2)",
+   "vao": {
+    "phong_m": [
+     12.0,
+     10.0
+    ],
+    "loi_ra_m": [
+     [
+      0.0,
+      5.0
+     ],
+     [
+      12.0,
+      5.0
+     ]
+    ],
+    "co_nguoi_lam_viec": true
+   },
+   "ra": {
+    "xa_nhat_m": 7.810249675906654,
+    "ket_luan": {
+     "5.1.1f": "KHONG_BAT_BUOC"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 0.01
+   },
+   "tu_kiem": "vét cạn lưới 0,1 m; chỉ xét đỉnh đa giác thì ra 5,0 là sai"
+  },
+  {
+   "ma": "F_13_CHU_L",
+   "loai": "bien",
+   "mo_ta": "Phòng chữ L, cửa (10; 2), góc xa (0; 9,5): chim bay 12,5 m, đi vòng góc lõm (4; 4) 13,125 m",
+   "cong_thuc": "sqrt(6^2+2^2) + sqrt(4^2+5,5^2)",
+   "vao": {
+    "da_giac_m": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      10.0,
+      0.0
+     ],
+     [
+      10.0,
+      4.0
+     ],
+     [
+      4.0,
+      4.0
+     ],
+     [
+      4.0,
+      9.5
+     ],
+     [
+      0.0,
+      9.5
+     ]
+    ],
+    "loi_ra_m": [
+     [
+      10.0,
+      2.0
+     ]
+    ],
+    "co_nguoi_lam_viec": true
+   },
+   "ra": {
+    "xa_nhat_duong_di_m": 13.125290574704481,
+    "xa_nhat_chim_bay_m": 12.5,
+    "ket_luan": {
+     "5.1.1f": "PHAI_CO_DEN"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 0.01
+   },
+   "quy_uoc": "nguyên văn không nói đo đường đi hay chim bay; kết luận theo đường đi (phía an toàn)",
+   "tu_kiem": "vét cạn lưới 0,1 m với đường gấp qua góc lõm"
+  },
+  {
+   "ma": "F_13_KHONG_CUA",
+   "loai": "hong",
+   "mo_ta": "Phòng không nhận ra lối ra nào: không tính được, không coi là 0 m",
+   "cong_thuc": "",
+   "vao": {
+    "phong_m": [
+     12.0,
+     10.0
+    ],
+    "loi_ra_m": [],
+    "co_nguoi_lam_viec": true
+   },
+   "ra": {
+    "xa_nhat_m": null,
+    "ket_luan": {
+     "5.1.1f": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 5.1.1 f) (có người làm việc và điểm xa nhất tới lối ra gần nhất lớn hơn 13 m)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_PIN_120",
+   "loai": "bien",
+   "mo_ta": "Nguồn dự phòng 120 phút",
+   "cong_thuc": "t >= 120",
+   "vao": {
+    "thoi_gian_phut": 120.0
+   },
+   "ra": {
+    "ket_luan": {
+     "4.5": "DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 4.5 (tối thiểu 120 min)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_PIN_119",
+   "loai": "bien",
+   "mo_ta": "Nguồn dự phòng 119 phút",
+   "cong_thuc": "t >= 120",
+   "vao": {
+    "thoi_gian_phut": 119.0
+   },
+   "ra": {
+    "ket_luan": {
+     "4.5": "KHONG_DAT"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 4.5 (tối thiểu 120 min)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  },
+  {
+   "ma": "F_PIN_THIEU",
+   "loai": "hong",
+   "mo_ta": "Không nhập thời gian pin: chưa có số liệu, không tự coi là đạt",
+   "cong_thuc": "",
+   "vao": {
+    "thoi_gian_phut": null
+   },
+   "ra": {
+    "ket_luan": {
+     "4.5": "KHONG_XAC_DINH"
+    }
+   },
+   "can_cu": "TCVN 13456:2022 4.5 (tối thiểu 120 min)",
+   "sai_so": {
+    "tuong_doi": 1e-06
+   }
+  }
+ ]
+}

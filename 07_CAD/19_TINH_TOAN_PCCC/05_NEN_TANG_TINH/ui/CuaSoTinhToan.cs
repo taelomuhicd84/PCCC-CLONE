@@ -29,11 +29,12 @@ namespace TKPCCC.TinhToan
             new string[] { "11", "11 · Bọt chữa cháy", "", "" },
             new string[] { "12", "12 · Bơm", "", "" },
             new string[] { "13", "13 · Hút khói", "TKPCCC.TinhToan.HutKhoi.TrangHutKhoi", "13_HUT_KHOI.md" },
-            new string[] { "14", "14 · Tăng áp", "", "" },
+            new string[] { "14", "14 · Tăng áp, bù khí", "TKPCCC.TinhToan.TangAp.TrangTangAp", "14_TANG_AP_BU_KHI.md" },
             new string[] { "15", "15 · Thông gió tự nhiên", "TKPCCC.TinhToan.ThongGio.TrangThongGio", "15_THONG_GIO_TU_NHIEN.md" },
             new string[] { "16", "16 · Ắc quy báo cháy", "TKPCCC.TinhToan.AcQuy.TrangAcQuy", "16_AC_QUY_BAO_CHAY.md" },
-            new string[] { "17", "17 · Độ rọi sự cố", "", "" },
-            new string[] { "18", "18 · Âm thanh báo cháy", "", "" } };
+            new string[] { "17", "17 · Độ rọi đèn sự cố, exit", "TKPCCC.TinhToan.DoRoi.TrangDoRoi", "17_DO_ROI_SU_CO.md" },
+            new string[] { "18", "18 · Âm thanh còi, chuông, loa", "TKPCCC.TinhToan.AmThanh.TrangAmThanh", "18_AM_THANH_BAO_CHAY.md" },
+            new string[] { "19", "19 · Sụt áp, đóng cắt điện", "TKPCCC.TinhToan.Dien.TrangDien", "19_SUT_AP_DONG_CAT.md" } };
 
         static CuaSoTinhToan the;
 
@@ -174,8 +175,10 @@ namespace TKPCCC.TinhToan
                 daTao[h[0]] = c;
             }
             trang.SuspendLayout();
-            trang.Controls.Clear(); // trang cũ giữ trong daTao (không Dispose) để quay lại không mất số đang nhập
-            trang.Controls.Add(c);
+            // trang cũ chỉ ẩn, không gỡ: quay lại không mất số đang nhập, và đổi kiểu màu vẫn tới nó (gỡ ra thì màu thừa hưởng thành màu Windows)
+            foreach (Control k in trang.Controls) if (k != c) k.Visible = false;
+            if (c.Parent == null) trang.Controls.Add(c);
+            c.Visible = true;
             trang.ResumeLayout();
             ITrangTinh t = c as ITrangTinh;
             if (t != null) t.MoLai();
@@ -205,13 +208,6 @@ namespace TKPCCC.TinhToan
             l.ForeColor = GiaoDien.ChuMo;
             l.Text = loi == null ? h[1] + "\n\nchưa có" : h[1] + "\n\nkhông mở được trang: " + loi;
             return l;
-        }
-
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-                foreach (Control c in daTao.Values) if (!c.IsDisposed && c.Parent == null) c.Dispose(); // trang không đang hiện: Form không tự Dispose
-            base.Dispose(disposing);
         }
     }
 }

@@ -22,10 +22,10 @@ Nguồn sự thật của phép tính 15. Người dùng giao 25/12/2026, nguyê
 | A | bù khí yêu cầu Q1yc = 85 % THỂ TÍCH khói nóng | G.7.1 nói 85 % tới 95 % LƯỢNG khói: Q1yc = 0,85·Q2yc·ρ1/ρ0. Theo thể tích thì cửa thoát vừa đủ Q2yc vẫn bị báo thiếu bù khí | Q1yc 0,71 → 0,39 m³/s |
 | B | công thức D.7a đưa lưu lượng THỂ TÍCH (201,6 m³/s) vào chỗ của lưu lượng KHỐI LƯỢNG (84,6 kg/s) | dùng kg/s | Ava 28,4 → 11,5 m² (T0 = 283 K) |
 | B | hệ số M không bình phương tỉ số diện tích, lấy diện tích cửa bù = 1,5 cố định | giải đúng phương trình dòng qua cửa với diện tích cửa bù thật (mục 3B) | Av cần 183 → 22,7 m² (T0 = 283 K) |
-| B | lực đẩy tính tới nóc gió | tính tới TÂM cửa thoát: d − hv; d giữ nguyên cho giới hạn 2d² | ở 40,6 °C: Av cần 25,5 → 26,8 m² |
+| B | lực đẩy tính tới nóc gió | d đo tới TÂM cửa thoát (NFPA 204 Hình 5.4.2(b)): d = H − hv − zs, dùng cho cả lực đẩy lẫn giới hạn 2d² | d 8 → 7,4 m; ở 40,6 °C: Av cần 25,5 → 26,8 m² |
 | B | ΔT > 383 mới "thoả thông gió tự nhiên": 383 K là 110 °C + 273, nhưng ΔT là HIỆU nhiệt độ | ngưỡng ΔT ≥ 110 K, chỉ CẢNH BÁO | |
 | B | T0 = 10 °C; ρ0 = 1,2 cố định | T0 là nhiệt độ cao nhất ở địa phương (bất lợi, D.8); ρ0 tính theo T0 | |
-| B | diện tích thực tế = diện tích TỐI ĐA cho phép 2d² mỗi cửa | mỗi cửa tính min(rộng × dài, 2d²) | |
+| B | diện tích thực tế = diện tích TỐI ĐA cho phép 2d² mỗi cửa | Av có = số cửa × rộng × dài; kiểm riêng một cửa ≤ 2d² (mục 5.4.1.1) | số mẫu: một cửa 126 > 109,5 m², KHÔNG ĐẠT |
 | B | nhãn "2.8Hv" in 4Hv; π = 3,14 | sửa nhãn; dùng π | |
 | B | G của TCVN 5687 chia 1 600 rồi nhân diện tích xưởng; bù khí 85 % của số đó | bỏ; bù khí bằng chính khối lượng khói thoát ra, kiểm v ≤ 6 m/s | |
 
@@ -37,11 +37,11 @@ Dòng 23: Q2k = Cd·A2·√(2·(ρ0 − ρ1)·g·H2k/ρ1), H2k = (z2 − Y)·r/(
 Kiểm: Y ≥ 2 m (D.1.2, D.8); Q2k ≥ Q2yc; z0 ≥ 2 m (điều kiện của bảng Excel, không phải D.8); mép dưới cửa thoát > z0 và mép trên cửa bù < z0 (không thì dòng hai chiều, CẢNH BÁO); Cd·V1 = Q1tt/A1 ≤ 6 m/s (vận tốc trung bình qua cửa như cách B; D.14.5 a, chỉ khi có người thoát nạn qua cửa bù khí); Q2 ≥ Q2yc; Q1 ≥ Q1yc = 0,85·Q2yc·ρ1/ρ0 (G.7.1, theo khối lượng); ΣA2 hữu hiệu ≥ 2,5 % diện tích sàn và mép dưới cửa thoát ≥ 2,2 m (D.2 CHÚ THÍCH 4).
 Q2k thiếu thì câu ghi chú nêu A2 cần (với A1k và đoạn z2 − Y thay cho A1 và H): A2 = m·A1·√(ρ0 / (Cd²·A1²·K − m²·ρ1)), K = 2ρ0ρ1(ρ0 − ρ1)gH, m = Q2yc·ρ1; mẫu ≤ 0 thì nói "phải tăng cửa bù khí hoặc chiều cao H".
 
-**B. NFPA 204.** Q = Af·q"; D = √(4Af/π); Qc = 0,7Q; d = H − zs; L = −1,02D + 0,235Q^0,4; zv = 0,083Q^0,4 − 1,02D.
+**B. NFPA 204.** Q = Af·q"; D = √(4Af/π); Qc = 0,7Q; d = H − hv − zs; L = −1,02D + 0,235Q^0,4; zv = 0,083Q^0,4 − 1,02D.
 L ≥ zs: mp = 0,0056·Qc·zs/L; L < zs: mp = 0,071·Qc^(1/3)·(zs − zv)^(5/3)·(1 + 0,027·Qc^(2/3)·(zs − zv)^(−5/3)).
-T = T0 + K·Qc/(cp·mp), K = 0,5, cp = 1,0. Ava = mp / √(2ρ0²·g·(d − hv)·T0·ΔT/T²). Hàm `Nfpa204` nhận h là cao độ TÂM cửa thoát, nên bảng đối chứng dưới đây ứng với hv = 0.
+T = T0 + K·Qc/(cp·mp), K = 0,5, cp = 1,0. Ava = mp / √(2ρ0²·g·d·T0·ΔT/T²). Hàm `Nfpa204` nhận h là cao độ TÂM cửa thoát, nên bảng đối chứng dưới đây ứng với hv = 0.
 x = (Ava/(Cdi·Ai))²·T0/T; x ≥ 1 ⇒ KHÔNG ĐẠT "cửa bù khí quá nhỏ, tăng cửa thoát cũng không đủ"; còn lại M = 1/√(1 − x), Av cần = M·Ava/Cdv. (Suy từ m = Cdv·Av·√(2ρ0²gd·T0ΔT/T²) / √(1 + (Cdv·Av)²/(Cdi·Ai)²·T0/T) cho m = mp.)
-Kiểm: Σ min(rộng·dài, 2d²) ≥ Av cần; S ≤ 4Hv; r ≤ 2,8Hv (Hv = H − hv); zs ≥ 2 m; v bù = mp/(ρ0·Ai) ≤ 6 m/s; ΔT ≥ 110 K (CẢNH BÁO).
+Kiểm: n·rộng·dài ≥ Av cần, chỉ đếm cửa trong khu vực đang tính; một cửa ≤ 2d²; T ≤ 600 °C và Q ≤ 12.000·zs^2,5 (quá thì NFPA 204 không áp dụng); S ≤ 4Hv; r ≤ 2,8Hv (Hv = H − hv); zs ≥ 2 m; v bù = mp/(ρ0·Ai) ≤ 6 m/s; ΔT ≥ 110 K (CẢNH BÁO).
 
 **Số đối chứng** (`doi_chung.py`, viết riêng, không nhìn mã C#). Đầu vào A: A1 = 0,85, A2 = 1,989, H = 4,4, z1 = 0,5, T1 = 573, T0 = 313,6. Đầu vào B: Af = 45, q" = 3 000, H = 11, zs = 3, Cdv = Cdi = 0,55, Ai = 30.
 | Ca | Kết quả |
@@ -85,11 +85,11 @@ Một danh sách dòng dùng chung cho ba nơi (lưới, bảng trên bản vẽ
 | T1 theo loại chất cháy 300 / 450 / 600 °C; H.1, H.2; Ks | `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc-h.md` dòng 99–104, 181, `hut_khoi.json` | có |
 | Bù khí 85 % tới 95 % lượng khói (G.7.1, cho không gian thể tích lớn) | `khao_sat/C2_khoi_thong_gio.md` dòng 127, TCVN 5687:2024 trang in 71 | câu trích trong C2, chưa có ở `01_TRI_THUC` |
 | Biên dưới lớp khói ≥ 2 m; D.2 CHÚ THÍCH 4; D.8; D.14.5 a) | `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` dòng 21, 83, 123–129, 269 | có |
-| L, zv, mp, T, K, Cdv, 2d², 4H, 2,8H, D.7, 110 °C | NFPA 204-2021 mục 9.2.3.1, 9.2.3.2, 9.2.3.6, 9.2.4.2–9.2.4.4, 5.4.1.1, 5.4.2, 5.4.3, phụ lục D.7, A.4.4.3 theo ghi chú trong Excel | **CHƯA CÓ**; riêng mp ở 9.2.3.6 khớp thuyết minh mẫu `tk1.pdf` trang 4 |
+| L, zv, mp, T, K, cp, Cdv, Cdi, 2d², 4H, 2,8H, 110 K, 600 °C, Qmax | NFPA 204-2021 bản tiếng Việt: từng mục, trang PDF ghi ở `03_DU_LIEU_TINH/thong_gio.json` khoá `nf_*` và `[C9]` của file tri thức | có, đối chiếu 26/12/2026; 9 ca Bảng D.8 của tiêu chuẩn khớp dưới 1 % |
 
-Bản NFPA 204 tiếng Việt nằm ở OneDrive máy HP: `Clip PCCC/QC và TCVN/1.file excell/2.thong gió TN/NFPA 204 (Tiếng Việt).pdf`; máy ADMIN và Google Drive không có, hai báo cáo dự thảo trên web NFPA không chứa các mục này.
-Luật dự án cấm trị số chưa có nguyên văn, nhưng người dùng giao đích danh bảng NFPA 204: đưa vào plugin, mỗi trị số ghi nguồn là file Excel của người dùng, và in một dòng ở đầu thuyết minh rằng các trị số NFPA 204 chưa đối chiếu nguyên văn.
+Bản NFPA 204 tiếng Việt (176 trang, có lớp chữ, không commit): máy ADMIN `C:\Users\ADMIN\Downloads\NFPA 204 (Tiếng Việt).pdf`; OneDrive máy HP `Clip PCCC/QC và TCVN/1.file excell/2.thong gió TN/`.
+Phạm vi: chương 4 tới 10 chỉ cho nhà không có sprinkler (mục 1.1.1). Bảng Excel mẫu lại có sprinkler (Pf = 12 m, Ks = 1,2): nhà như vậy dùng cách A, hoặc phân tích riêng theo chương 11.
 Chưa xét: gió, cửa lấy gió ngược hướng, sprinkler làm nguội khói (in ở mục lưu ý).
 
 ## 7. Trạng thái
-Đã vào `main` 25/12/2026. Trạng thái, ghi nợ, điều chờ người dùng: `TIEN_DO.md`, mục "Phép tính 15". Cách tính in cho người dùng (nút ?): `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`.
+Đã vào `main` 25/12/2026; tờ NFPA 204 sửa theo bản gốc 26/12/2026. Trạng thái, ghi nợ, điều chờ người dùng: `TIEN_DO.md`, mục "Phép tính 15". Cách tính in cho người dùng (nút ?): `01_TRI_THUC_TINH/15_THONG_GIO_TU_NHIEN.md`.

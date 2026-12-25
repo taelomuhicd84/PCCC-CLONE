@@ -445,3 +445,35 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
   (2) lăn chuột khi ô chọn đang mở thì "Có người thoát nạn" thành "Không". Thêm dòng 23 cho lỗi (1), 22 dòng đầu giữ như Excel.
 - Bài học: 200 ca đối chứng và 4.000 ca của người soát đều khớp mà vẫn sót lỗi (1), vì bản Python viết theo cùng công thức. Đối chứng chỉ bắt lỗi gõ; hai số đem so với nhau thì phải tự hỏi có cùng một giả thiết không.
 - Kiểm: `chay_thu` 843 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; npm 68 đạt; pytest 5 hỏng cũ; kiểm liên kết ở cây chính 3 lỗi cũ (trong worktree thêm 4 vì thư mục `goc/` không commit). AutoCAD thật trên bản chép: bấm trong sảnh ra 93,16 m², trang 15 tự mở, vẽ bảng và hình, nút ?, lăn chuột không đổi ô chọn: đạt. Gói plugin ở cây chính: 294 ca trên DLL của gói đạt.
+
+## 2026-12-25 (13:00–22:00, máy ADMIN) — phép tính 19 sụt áp và thiết bị đóng cắt: viết mã, năm đợt agent, vào `main`
+- Lõi, bộ đọc sơ đồ, bảng, lệnh, trang do nhiều agent viết song song theo hợp đồng chốt trước; một bản Python viết riêng để đối chứng (529 959 phép so, lệch 0).
+- Ba đợt soát mã ra 109 phát hiện, 16 lỗi chặn. Lỗi chặn gần như đều là ĐẠT sai do ĐỌC CHỮ: "2x2.5mm2/PVC D20" mất cỡ dây nên máy tự chọn dây to hơn; "Stt=50kVA" thành máy biến áp; "2xCu/PVC 1x2.5" thành hai cáp song song.
+- Bài học: ô trống mà máy tự chọn thì lỗi đọc chữ biến thành ĐẠT. Chữ có số mà máy chưa hiểu hết thì luôn phải có Lưu ý.
+- Bài học: hai trong ba lỗi chặn của hai đợt soát sau do chính lần sửa trước đẻ ra. Sửa biểu thức đọc chữ thì thử lại trên hàng nghìn chuỗi ghép tổ hợp và so với bản cũ, không chỉ thêm ca của lỗi vừa sửa.
+- Bài học: gộp nhánh làm mất một dấu `}` trong `thu_cad_tinh.ps1`, bộ thử không chạy mà lệnh gọi vẫn trả mã 0. Sau khi gộp file `.ps1` thì kiểm cú pháp, và đếm số ca đạt, không chỉ tìm dòng LOI.
+- Bảng mẫu của người dùng ghi dòng cho phép 40/30/22 A (cách lắp B2); máy mặc định đi trên thang cáp (E) nên ra 49/36/26 A. Cách lấy số như mẫu ghi ở mục 10 của tri thức 19.
+
+## 2026-12-25 (19:30–22:10, máy ADMIN) — ba phép tính 14, 17, 18: lượt soát ba, bốn, năm; gộp với phép tính 19
+- Lỗi chặn của các lượt này đều là ĐẠT sai do lần quét bỏ sót mà không nói. Nay lần quét còn phòng, thang, tầng máy chưa đọc được thì cả ba phép tính ra CẢNH BÁO, nêu chỗ kèm toạ độ.
+- 14: bộ đọc tên tầng viết lại thành bộ tách chữ có luật (`TenTang.cs`), thay cho chuỗi biểu thức chồng nhau. Kiểm bằng 539 tên có đáp án và 20.000 tên máy sinh. "MẶT BẰNG KIẾN TRÚC TẦNG 1" từng bị đọc thành trục, một giếng tách đôi, mỗi nửa thiếu tầng mà vẫn ĐẠT.
+- Bài học: câu nhắc in ra dòng lệnh thì kỹ sư không đọc. Điều gì làm số thiếu thì phải là một dòng trong bảng kết luận.
+- Bài học: đọc tên bằng nhiều biểu thức rời thì lần sửa nào cũng làm hỏng một kiểu tên khác. Có bảng đáp án lớn và máy sinh tên thì mới dám sửa tiếp.
+- Bài học: gộp với phép tính 19 ra 10 file xung đột vì hai bên cùng thêm vào một dòng danh sách. Giữ cả hai bên bằng kịch bản có đếm số chỗ thay, rồi chạy cả bộ thử, không chọn một bên.
+
+## 2026-12-25 (22:10–22:50, máy ADMIN) — ba phép tính 14, 17, 18 vào `main`, dựng gói, thử AutoCAD thật
+- Cả bộ thử không thêm lỗi; sáu bản vẽ thật không lỗi; vào `main` `3e84c08`.
+- Lần thử gói đầu ra 16 LOI ở phép tính 13, trong khi cùng mã ở worktree thì đạt. Nguyên nhân: `build.bat` chạy thẳng ở cây chính lúc 21:49 ghi `nguon_vat_tu.txt` mất dấu, bộ thử không tìm thấy `ONG_GIO.dwg` của repo. Ghi lại đường dẫn thì GOI DAT, 416 ca.
+- Bài học: gói hỏng mà mã đúng thì so file cạnh DLL trước, đừng tìm trong mã. Thử gói bằng chính DLL và file của gói mới lộ, vì thử ở worktree dùng file của worktree.
+
+## 2026-12-26 (00:53–01:05, máy ADMIN) — bảng trên bản vẽ của phép tính 18, cách nạp plugin
+- Bảng mức âm trên bản vẽ có thêm dòng "Phải soát": tờ in ra không kèm thuyết minh nên không được trông như đã kiểm hết mọi phòng.
+- Sai của phiên này: tối 25/12 chỉ người dùng `NETLOAD` file trong thư mục Google Drive; .NET từ chối DLL có dấu tải từ Internet. Lần thử AutoCAD thật dùng bản chép ở ổ C nên không lộ. Bài học: hướng dẫn người dùng cách nào thì thử đúng cách đó, đúng đường dẫn đó.
+- Bài học: sửa đường dẫn hỏng làm bộ thử gói ghi được vào kho khối thật (`PCCC_Blocks.dwg` đổi lúc 22:40); đã trả lại bản gốc và chặn trong script.
+
+## 2026-12-26 (00:54–02:22, máy ADMIN) — phép tính 15: đối chiếu NFPA 204 bản gốc
+- Người dùng giao file NFPA 204-2021 bản tiếng Việt, dặn nạp sau khi cửa sổ 5 giờ reset. Soi từng trị số, công thức, số mục của tờ NFPA 204 với bản gốc: công thức đúng, sai ở cách đo d, số mục, và thiếu các giới hạn áp dụng.
+- Soát ba góc, mỗi góc một agent bác bỏ: 1 lỗi chặn (thiếu lời dặn rèm phải hạ tới đáy lớp khói, mục 9.2.2.2), 11 lỗi nên sửa, 10 ghi chú, có lỗi trùng giữa các góc; sửa hết, soát lại không còn lỗi.
+- Bài học: bảng Excel tham khảo đúng công thức vẫn có thể sai phạm vi áp dụng. Đối chiếu tiêu chuẩn thì đọc cả chương phạm vi và các câu "không áp dụng khi", không chỉ công thức đang dùng.
+- Bài học: hình vẽ có kích thước thì ca thử phải so cả độ dài nét với số ghi, không chỉ kiểm hình có tồn tại. Kích thước d từng ghi 3,00 m mà vẽ dài 5,80 m.
+- Kiểm: cả bộ thử không thêm lỗi so với mốc trước; gói đạt; AutoCAD thật đạt trên bản chép, bằng plugin tự nạp. Số đếm ở `TIEN_DO.md`, mục Phép tính 15.

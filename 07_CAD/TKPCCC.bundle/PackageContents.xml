@@ -77,10 +77,19 @@
         <Command Local="PCCC_TT_HK_VE" Global="PCCC_TT_HK_VE" />
         <Command Local="PCCC_TT_HK_TUDONG" Global="PCCC_TT_HK_TUDONG" />
         <Command Local="PCCC_TT_HK_THAYBLOCK" Global="PCCC_TT_HK_THAYBLOCK" />
+        <Command Local="PCCC_TT_TANGAP" Global="PCCC_TT_TANGAP" />
+        <Command Local="PCCC_TT_TANGAP_VE" Global="PCCC_TT_TANGAP_VE" />
+        <Command Local="PCCC_TT_DOROI" Global="PCCC_TT_DOROI" />
+        <Command Local="PCCC_TT_DOROI_VE" Global="PCCC_TT_DOROI_VE" />
+        <Command Local="PCCC_TT_AMTHANH" Global="PCCC_TT_AMTHANH" />
+        <Command Local="PCCC_TT_AMTHANH_VE" Global="PCCC_TT_AMTHANH_VE" />
         <Command Local="PCCC_TT_ACQUY" Global="PCCC_TT_ACQUY" />
         <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
         <Command Local="PCCC_TT_THONGGIO" Global="PCCC_TT_THONGGIO" />
         <Command Local="PCCC_TT_THONGGIO_BANG" Global="PCCC_TT_THONGGIO_BANG" />
+        <Command Local="PCCC_TT_DIEN" Global="PCCC_TT_DIEN" />
+        <Command Local="PCCC_TT_DIEN_L" Global="PCCC_TT_DIEN_L" />
+        <Command Local="PCCC_TT_DIEN_BANG" Global="PCCC_TT_DIEN_BANG" />
       </Commands>
     </ComponentEntry>
   </Components>

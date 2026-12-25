@@ -1757,3 +1757,8 @@ Bài học: bộ thử tự vẽ đạt hết mà vẫn sót ống mạch vòng 
 - Chỉ đổi lúc trả đối tượng, không đổi cách tính. Phép canh bắt được 25 chỗ trước khi vá, nay 0. Cả bộ 843 đạt, 2 LOI cũ, số vùng y mốc. Soát một lượt: 0 CHẶN, 2 NÊN SỬA (đều ở phép canh, một sửa, một ghi nợ (27)).
 - Ép dọn bộ nhớ khi nhận vùng: bản cũ 0 / 6, bản vá 0 / 6, đối chứng cố ý bỏ trả Region 0 / 3.
 - Bài học: (1) số 0 của bản vá chỉ có nghĩa khi bản cũ hoặc bản cố ý làm sai đo ra khác 0; ở đây không khác, nên không được viết là đã chứng minh. (2) Phép canh bằng mẫu chữ phải thử chiều ngược: bỏ `using` ở một chỗ xem có đỏ không; người soát thử vậy mới lộ mẫu cũ không thấy `GetXDataForApplication`. (3) Cả bộ thử tách được: lõi tính và trang giao diện không cần AutoCAD nên chạy cùng lúc, phần cần AutoCAD xếp hàng ở `Cong.exe` (`C:\TKPCCC_THU\using\bo\chay_phan.sh`); so từng dòng với log mốc bằng `so_dong.py` cùng thư mục.
+
+## 26/12 00:05 — Khung lớn trùm nhiều mặt bằng (nợ 22): soát xong, sửa gần xong, dừng vì hạn mức 5 giờ
+- Soát độc lập 18 điểm, 16 đúng, 2 bị bác. Năm điểm làm mất phòng thật, đều chỉ lộ trên hình tự vẽ: 46 khung thật và cổng vùng vẫn đạt. Bài học: số đo trên bản vẽ thật đạt đủ không thay được người soát tự vẽ hình phá.
+- Sửa 14 điểm ở bản chép ngoài cây, lượt 2 đạt nhóm ca của mốc; còn ca năm tầng một khung thiếu giờ chạy lại. Chưa ghép, chưa commit mã, chưa cài.
+- Người dùng 25/12: cho phép tự mở AutoCAD thật để thử, tự bấm OK / Yes hộp thoại. Kịch bản quét thử đã viết, chưa chạy được vì phiên khác đang mở AutoCAD.

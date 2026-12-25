@@ -233,7 +233,7 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 
 | Lệnh | Việc | Cách dùng |
 |---|---|---|
-| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, thông gió tự nhiên, ắc quy báo cháy | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
+| `PCCC_TINHTOAN` | Cửa sổ tính toán: thủy lực TCVN 7336 (sprinkler + họng nước), sơ đồ không gian 3D, hút khói, tăng áp và bù khí, thông gió tự nhiên, ắc quy báo cháy, độ rọi đèn sự cố, âm thanh còi và loa, sụt áp và thiết bị đóng cắt điện | Chọn hạng mục, quét bản vẽ, sửa tham số, xem kết quả + thuyết minh |
 | `PCCC_TT_THUYLUC` | Quét mạng ống để tính thủy lực | Khung từng tầng (Enter = cả bản vẽ), cao độ, nguồn, vùng tính; quét xong cửa sổ tự mở, bấm Tính. Lần quét đầu của bản vẽ hỏi lại từ đầu và ghi đè bảng tầng đã nhập ở cửa sổ: đã nhập ở đó thì bấm **Quét bản vẽ** trong cửa sổ |
 | `PCCC_TT_TANG` | Thêm một tầng vào bảng tầng của cửa sổ | 2 góc khung, điểm gốc = giao trục chung; cao sàn, cao tim ống nhập ở thẻ Tầng. Sửa tầng đã có: nút **Chọn trên bản vẽ…** trong cửa sổ |
 | `PCCC_TT_GAN` | Gán dữ liệu còn thiếu cho ống, đầu phun | Chọn đối tượng, Caodo / Dn / K / Ongdung / Bo / Xoa, giá trị. K chỉ ghi cho đầu phun (gõ kèm đơn vị được: `80 lpm`, `5,6 gpm`; số trần là l/(s·MPa^0,5)), bỏ qua tủ họng, ống đứng, thiết bị khác |
@@ -242,14 +242,23 @@ Công thức, căn cứ nguyên văn: nút `?` trong cửa sổ (`19_TINH_TOAN_P
 | `PCCC_TT_SODOKG` | Vẽ sơ đồ không gian (trục đo 2D + 3 bảng) | Bấm **Tính** trong cửa sổ trước (chưa tính thì chỉ vẽ mạng, không số nút, không bảng), rồi bấm điểm đặt |
 | `PCCC_TT_ACQUY` | Tính ắc quy dự phòng của tủ trung tâm báo cháy (TCVN 7568-14:2025, 5.13 và Phụ lục C) | Quét vùng thiết bị của MỘT tủ (Enter = cả model space); cửa sổ tự mở, nhập dòng tĩnh / dòng báo cháy theo catalogue (nhớ theo mã thiết bị), kết quả tính lại ngay |
 | `PCCC_TT_ACQUY_BANG` | Vẽ hai bảng THIẾT BỊ, KẾT QUẢ của phép tính ắc quy (layer `PCCC_TT_BANG`) | Bấm góc trên trái, cao chữ; vẽ lại cùng tên tủ thì thay bảng cũ |
-| `PCCC_TT_THONGGIO` | Chọn khu vực để tính thông gió (thoát khói) tự nhiên: bằng áp suất, hoặc theo NFPA 204 cho nhà xưởng có cửa thoát khói trên mái | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter; nhiều phòng thì cộng diện tích, nối tên. Tên và diện tích vào thẻ đang mở của cửa sổ, cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
+| `PCCC_TT_THONGGIO` | Chọn khu vực để tính thông gió (thoát khói) tự nhiên: bằng áp suất, hoặc theo NFPA 204 cho nhà xưởng, kho một tầng hoặc tầng trên cùng, không có sprinkler, có cửa thoát khói trên mái | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter; nhiều phòng thì cộng diện tích, nối tên. Tên và diện tích vào thẻ đang mở của cửa sổ, cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
 | `PCCC_TT_THONGGIO_BANG` | Vẽ bảng tính của thẻ đang mở và hình mặt cắt bên phải bảng | Bấm góc trên trái, cao chữ; vẽ lại cùng cách tính, cùng vùng, cùng tên khu vực thì thay hình cũ, có báo. Còn ô sai thì in lỗi, không vẽ |
+| `PCCC_TT_DIEN` | Tính sụt áp, chọn aptomat và cáp cho điện PCCC (QCVN 12:2014/BXD): đọc sơ đồ một sợi ra bảng lộ | Quét vùng sơ đồ (Enter = cả model space); cửa sổ tự mở. Soát lại bảng lộ và mục "Lưu ý" trước khi dùng số. Ô trống thì máy chọn (chữ xanh nghiêng), gõ đè là theo bạn; thiếu chiều dài L thì ô nền cam. Mặc định cáp đi trên thang, máng; đi trong ống, sát tường, chôn đất thì đổi ô Cách lắp. Muốn số ra y bảng Excel mẫu: nút `?`, mục 10 |
+| `PCCC_TT_DIEN_L` | Đo chiều dài cáp L của một lộ trên mặt bằng | Mở bản vẽ mặt bằng trước, chọn lộ trong bảng rồi bấm **Đo chiều dài** (hoặc gõ lệnh rồi gõ tên lộ), chọn line, polyline, arc, spline; lộ đã có L thì hỏi cộng thêm hay thay. Đoạn đứng, đấu nối: gõ ở ô **Cộng thêm mỗi tuyến khi đo** (0 tới 500 m) |
+| `PCCC_TT_DIEN_BANG` | Vẽ bảng TÍNH TOÁN CÁP CHÍNH, SỤT ÁP VÀ THIẾT BỊ BẢO VỆ (layer `PCCC_TT_BANG`) | Bấm góc trên trái, gõ chiều cao chữ (Enter = mặc định); vẽ lại thì thay bảng cũ. Còn thiếu số liệu (công suất, chiều dài...) thì máy từ chối và nói thiếu gì, ở lộ nào |
 | `PCCC_TT_HK_TUDONG` | Hút khói tự động từ vùng: nhận vùng, chọn vùng phải hút theo QCVN 06 phụ lục D, tách hệ, đặt quạt, đi ống, tính, vẽ, ghi thuyết minh + Excel. Chỉ để tham khảo | Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước), không hỏi gì nữa. Bật tắt vùng, đổi ô công trình ở thẻ **Vùng tự động** của cửa sổ rồi chạy lại. Kéo sửa tuyến, dời quạt, dời miệng hay kéo cỡ ống rồi chạy lại thì máy giữ chỗ đã sửa, chỉ tính lại; muốn máy đi ống lại từ đầu thì bấm **Đề xuất tuyến**. Esc để dừng |
 | `PCCC_TT_HK_THAYBLOCK` | Thay block phụ kiện ống gió (ống, co, tê, van, quạt...) bằng block của bạn, hoặc trả về mẫu | Bấm nút **Thay block** ở cửa sổ Hút khói cho dễ. Gõ tay: vai trò (`HK_CO`, `HK_TE`...), `Chon` hoặc `Mau`, rồi chọn một block |
 | `PCCC_TT_HUTKHOI` | Quét mặt bằng để tính hút khói: lưu lượng Q, cột áp H, ống tham khảo (TCVN 5687:2024 phụ lục H, QCVN 06 phụ lục D) | Bấm vào từng phòng (gõ `C` để chọn polyline kín), Enter, bấm điểm đặt quạt; cửa sổ tự mở. Enter ngay câu đầu = chỉ mở cửa sổ |
 | `PCCC_TT_HK_DEXUAT` | Vẽ tuyến ống hút khói máy đề xuất, chỉ để tham khảo | Quét mặt bằng và xem lưu lượng trước; đã có tuyến thì hỏi trước khi thay. Nét bạn vẽ không bị xoá |
 | `PCCC_TT_HK_TUYEN` | Quét lại tuyến sau khi kéo sửa, hoặc nhận tuyến tự vẽ | Enter = tuyến đã có của hệ đang mở; tự vẽ thì chọn tim ống (Line, Polyline, Arc) và miệng hút (polyline kín, block). Sửa cỡ ống: sửa chữ ở nhãn, vd `600x300` |
 | `PCCC_TT_HK_VE` | Vẽ nhãn cỡ ống, số nút, hai bảng CỘT ÁP QUẠT, ĐOẠN ỐNG THAM KHẢO. Thuyết minh và Excel ghi bằng nút trong cửa sổ | Bấm góc trên trái của bảng (Enter = chỗ cũ); vẽ lại thì thay bản cũ |
+| `PCCC_TT_TANGAP` | Quét mặt bằng các tầng để tính tăng áp buồng thang, giếng thang máy, khoang đệm và bù khí (QCVN 06 phụ lục D) | Bấm hai góc cửa sổ quanh các mặt bằng (Enter = cửa sổ lần trước). Thiếu hệ thì bấm vào phòng rồi chọn `Thang` / `Gieng` / `Dem`; bấm vào hệ đã nhận để bỏ; Enter là xong. Loại cửa, chiều mở sửa được trong cửa sổ. Cửa sổ có hai mặt bằng của cùng một tầng thì lệnh dừng, nêu tên hai cái: chọn lại cho mỗi tầng một mặt bằng |
+| `PCCC_TT_TANGAP_VE` | Vẽ sơ đồ nguyên lý và các bảng kết quả tăng áp | Bấm góc trên trái, Enter nhận cỡ chữ mặc định; vẽ lại thì thay bản cũ |
+| `PCCC_TT_DOROI` | Tính độ rọi đèn sự cố, kiểm biển exit, đề xuất chỗ thêm đèn (TCVN 13456:2022) | Gán mã đèn sự cố, biển exit bằng `PCCC_GAN` trước (không gán sơ đồ thoát nạn, mũi hướng). Bấm hai góc cửa sổ; cửa sổ tự mở, chọn mẫu đèn hoặc nhập quang thông, góc chiếu |
+| `PCCC_TT_DOROI_VE` | Vẽ bản đồ độ rọi, đèn đề xuất, bảng kết quả | Bấm góc trên trái của chú giải và bảng (Enter = bên phải mặt bằng, từ lần sau là chỗ cũ); vẽ lại thì thay bản cũ. Đèn đề xuất đã vẽ mà dời hoặc chép thêm thì quét lại trước khi vẽ |
+| `PCCC_TT_AMTHANH` | Tính mức âm của chuông, còi, loa trong từng phòng, đề xuất chỗ thêm thiết bị | Xem dòng nhắc block chưa có mã, gán bằng `PCCC_GAN` rồi quét lại. Bấm hai góc cửa sổ (Enter = cửa sổ lần trước) |
+| `PCCC_TT_AMTHANH_VE` | Vẽ bản đồ mức âm, thiết bị đề xuất, bảng kết quả | Bấm điểm đặt bảng ở chỗ trống, chú giải nằm dưới bảng; vẽ lại thì thay bản cũ. Thiết bị đề xuất đã vẽ mà dời, xoá, chép thêm thì quét lại trước khi vẽ |
 
 ## 5. Mã vật tư thường dùng
 
@@ -280,14 +289,17 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 | `PCCC_NHAN` | Chữ DN, nhãn |
 | `PCCC_TT_ONGDUNG` | Vòng tròn đánh dấu ống đứng (bạn vẽ) cho phần tính thủy lực |
 | `PCCC_TT_SD_*` | Sơ đồ không gian và bảng của `PCCC_TT_SODOKG`, vẽ lại thì thay |
-| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_HK_VE`, `PCCC_TT_HK_TUDONG`, `PCCC_TT_THONGGIO_BANG`; vẽ lại cùng tên tủ, tên hệ, tên khu vực (thông gió tự nhiên: cả cùng vùng) thì thay |
+| `PCCC_TT_BANG` | Bảng của `PCCC_TT_ACQUY_BANG`, `PCCC_TT_DIEN_BANG`, `PCCC_TT_HK_VE`, `PCCC_TT_HK_TUDONG`, `PCCC_TT_THONGGIO_BANG`, `PCCC_TT_TANGAP_VE`, `PCCC_TT_DOROI_VE`, `PCCC_TT_AMTHANH_VE`; vẽ lại cùng tên tủ, tên hệ, tên bảng, tên khu vực (thông gió tự nhiên: cả cùng vùng) thì thay |
 | `PCCC_TT_TG_*` | Hình mặt cắt của `PCCC_TT_THONGGIO_BANG`, vẽ lại thì thay |
+| `PCCC_TT_TA_*` | Sơ đồ nguyên lý tăng áp, bù khí của `PCCC_TT_TANGAP_VE`, vẽ lại thì thay |
 | `PCCC_TT_HK_TUYEN` | Tim ống hút khói: máy đề xuất hoặc bạn vẽ, kéo sửa được; lệnh `PCCC_TT_HK_TUYEN` đọc lại |
 | `PCCC_TT_HK_MIENG` | Miệng hút và quạt, đều là block; kéo cỡ miệng là đổi cỡ, dời quạt là đổi chỗ đặt quạt |
 | `PCCC_TT_HK_ONG` | Ống và phụ kiện (co, tê, côn...) bằng block, vẽ lại thì thay; kéo bề rộng ống là đổi cỡ đoạn đó |
 | `PCCC_TT_HK_VAN` | Van chặn lửa, vẽ lại thì thay |
 | `PCCC_TT_HK_NHAN` | Nhãn cỡ ống (sửa chữ được), lưu lượng, số nút, vòng đỏ báo lỗi tuyến; vẽ lại thì thay |
 | `PCCC_TT_HK_VUNG` | Ranh vùng hút khói đã quét |
+| `PCCC_TT_MP_MAU`, `PCCC_TT_MP_NET` | Bản đồ màu và đường mức của phép tính độ rọi, âm thanh; vẽ lại thì thay |
+| `PCCC_TT_AT_COI`, `PCCC_TT_AT_LOA` | Bản đồ mức âm của chuông, còi và của loa. Hai bản đồ nằm chồng nhau: xem bản đồ loa thì đóng băng `PCCC_TT_AT_COI`, mở `PCCC_TT_AT_LOA` |
 
 ## 7. Lưu ý đã gặp khi thiết kế thật
 

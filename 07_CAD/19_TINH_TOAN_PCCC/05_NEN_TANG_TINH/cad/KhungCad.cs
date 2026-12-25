@@ -178,6 +178,7 @@ namespace TKPCCC
             t.TableStyle = db.Tablestyle;
             t.Position = gocTrenTrai;
             if (!lop.IsNull) t.LayerId = lop;
+            t.ColorIndex = 256; // Table mới lấy màu hiện hành của bản vẽ: đang để đỏ thì cả bảng ra đỏ
             t.SetSize(nDong, nCot);
 #pragma warning disable 618 // API thay thế đặt theo từng cạnh của từng ô
             t.HorizontalCellMargin = 0.5 * caoChu; // lề của kiểu bảng là số tuyệt đối (1,5): bản vẽ mm chữ dính vạch ("8,94" nhìn như "3,94"), bản vẽ mét ô phình ra
@@ -406,6 +407,17 @@ namespace TKPCCC
             }
             Directory.CreateDirectory(tam);
             return tam;
+        }
+
+        /// Việc của một lệnh mở từ trang: dừng giữa chừng thì đưa lý do cho trang (tin), vì người bấm nút trên trang không nhìn dòng lệnh.
+        static Action TT_Boc(Action viec, Action<string> tin)
+        {
+            return delegate
+            {
+                tin("");
+                try { viec(); }
+                catch (System.Exception ex) { tin("Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: " + ex.Message.TrimEnd('.') + "."); throw; }
+            };
         }
 
         static void TT_In(Editor ed, string viec, string noiDung)

@@ -1,5 +1,5 @@
 {
-  "_mo_ta": "Trị số của phép tính 15 (thông gió tự nhiên). Mỗi khoá: gia_tri, don_vi, nguon, nguyen_van; nguon dạng <đường dẫn từ gốc repo>:<dòng> thì nguyen_van là đúng từng ký tự dòng đó. Khoá nf_*: theo bảng tính người dùng giao, chưa đối chiếu nguyên văn NFPA 204. Kích thước cửa, cao độ, diện tích, lưu lượng mặc định là SỐ MẪU, để trong mã, không ở đây.",
+  "_mo_ta": "Trị số của phép tính 15 (thông gió tự nhiên). Mỗi khoá: gia_tri, don_vi, nguon, nguyen_van; nguon dạng <đường dẫn từ gốc repo>:<dòng> thì nguyen_van là đúng từng ký tự dòng đó. Khoá nf_*: đối chiếu bản tiếng Việt NFPA 204-2021 (công thức viết lại một dòng); file PDF không để trong repo. Kích thước cửa, cao độ, diện tích, lưu lượng mặc định là SỐ MẪU, để trong mã, không ở đây.",
   "hang_so": {
     "g": {
       "gia_tri": 9.81,
@@ -101,98 +101,116 @@
     "nf_xc": {
       "gia_tri": 0.7,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (Qc = 70 % Q)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.6, trang PDF 30",
+      "nguyen_van": "Qc = tốc độ tỏa nhiệt đối lưu = 0.7Q (kW)"
     },
     "nf_l_d": {
       "gia_tri": 1.02,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.1 (L = -1,02D + 0,235Q^0,4)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.1, trang PDF 30",
+      "nguyen_van": "L = −1.02D + 0.235Q^(2/5) [9.2.3.1]"
     },
     "nf_l_q": {
       "gia_tri": 0.235,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.1 (L = -1,02D + 0,235Q^0,4)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.1, trang PDF 30",
+      "nguyen_van": "L = −1.02D + 0.235Q^(2/5) [9.2.3.1]"
     },
     "nf_zv_d": {
       "gia_tri": 1.02,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.2 (zo = 0,083Q^0,4 - 1,02D)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.2, trang PDF 30",
+      "nguyen_van": "zo = 0.083Q^(2/5) − 1.02D [9.2.3.2]"
     },
     "nf_zv_q": {
       "gia_tri": 0.083,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.2 (zo = 0,083Q^0,4 - 1,02D)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.2, trang PDF 30",
+      "nguyen_van": "zo = 0.083Q^(2/5) − 1.02D [9.2.3.2]"
     },
     "nf_mp_lua": {
       "gia_tri": 0.0056,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L từ zs trở lên)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.7 (L ≥ zs), trang PDF 31",
+      "nguyen_van": "mp = (0.0056Qc)·zs/L [9.2.3.7]"
     },
     "nf_mp_1": {
       "gia_tri": 0.071,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L nhỏ hơn zs)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.6 (L < zs), trang PDF 30",
+      "nguyen_van": "mp = [0.071Qc^(1/3)(zs − zo)^(5/3)][1 + 0.027Qc^(2/3)(zs − zo)^(−5/3)] [9.2.3.6]"
     },
     "nf_mp_2": {
       "gia_tri": 0.027,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.3.6 (L nhỏ hơn zs)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.6 (L < zs), trang PDF 30",
+      "nguyen_van": "mp = [0.071Qc^(1/3)(zs − zo)^(5/3)][1 + 0.027Qc^(2/3)(zs − zo)^(−5/3)] [9.2.3.6]"
     },
     "nf_k": {
       "gia_tri": 0.5,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.4.4",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.4.4, trang PDF 32",
+      "nguyen_van": "Giá trị của K dùng trong Phương trình 9.2.4.3 phải bằng 0.5"
     },
     "nf_cp": {
       "gia_tri": 1.0,
       "don_vi": "kJ/(kg·K)",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 9.2.4.3 (Cp của khói)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục D.6, trang PDF 122 (mục 9.2.4.3 chỉ nêu ký hiệu)",
+      "nguyen_van": "với Cp = 1.00 kJ/kg⋅K và giá trị K = 0.5"
     },
     "nf_cdv": {
       "gia_tri": 0.55,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục D.7, Bảng 9.2.4.2",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), Bảng 9.2.4.2, trang PDF 32",
+      "nguyen_van": "Mái hắt với cánh chếch góc 90 độ so với luồng khí 0.55"
     },
     "nf_cdi": {
       "gia_tri": 0.55,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục D.7; Excel không có hệ số này, lấy bằng hệ số cửa thoát khói",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), Bảng 9.2.4.2 (chung cho lỗ thông và lỗ vào), trang PDF 32",
+      "nguyen_van": "Mái hắt với cánh chếch góc 90 độ so với luồng khí 0.55"
     },
     "nf_av_max": {
       "gia_tri": 2,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.1.1 (mỗi cửa tối đa 2d²)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 5.4.1.1, trang PDF 21",
+      "nguyen_van": "Diện tích của một lỗ thông không được vượt quá 2d²"
     },
     "nf_s": {
       "gia_tri": 4,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.2 (S tối đa 4Hv)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 5.4.2, trang PDF 21",
+      "nguyen_van": "trong một khu vực có rèm che không được vượt quá 4H"
     },
     "nf_r": {
       "gia_tri": 2.8,
       "don_vi": "",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục 5.4.3 (r tối đa 2,8Hv)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 5.4.3, trang PDF 21",
+      "nguyen_van": "không vượt quá 2.8H như minh họa trong Hình 5.4.3"
     },
     "nf_dt": {
       "gia_tri": 110,
       "don_vi": "K",
-      "nguon": "bảng tính Excel người dùng giao 25/12/2026, ghi theo NFPA 204-2021 mục A.10.1.1, A.4.4.3 (110 °C)",
-      "nguyen_van": "CHƯA CÓ NGUYÊN VĂN"
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục A.10.1.1, trang PDF 58; mục A.4.4.3, trang PDF 47",
+      "nguyen_van": "độ chênh nhiệt độ thấp hơn 110°C (230°F), dòng qua lỗ thông có thể bị giảm đi đáng kể"
+    },
+    "nf_t_max": {
+      "gia_tri": 600,
+      "don_vi": "°C",
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 1.3.4, trang PDF 11",
+      "nguyen_van": "sẽ không áp dụng trong khoảng thời gian mà nhiệt độ lớp khói vượt quá 600°C"
+    },
+    "nf_q_max": {
+      "gia_tri": 12000,
+      "don_vi": "",
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 1.3.5, trang PDF 11 (Qfeasible: kW, zs: m)",
+      "nguyen_van": "Qfeasible = 12,000(zs)^(5/2) [1.3.5]"
+    },
+    "nf_lan": {
+      "gia_tri": 0.042,
+      "don_vi": "",
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 8.2.3, trang PDF 26 (Wmin: m, Qmax: kW)",
+      "nguyen_van": "Wmin = 0.042Qmax^(1/2) [8.2.3]"
     }
   }
 }

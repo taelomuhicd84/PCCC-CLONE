@@ -131,7 +131,7 @@ public static partial class ThuTrangTl
         Kt("TG buoc qua o so mau ma khong go: van la so mau", z1.Nguon == NguonSo.MacDinh && Ghi("TGA_Z1").Contains("số mẫu"), z1.Nguon + Ghi("TGA_Z1"));
         Gtg.CurrentCell = Htg("TGA_Z1").Cells[TG_GT]; Gtg.BeginEdit(true); Bom(); Gtg.EditingControl.Text = ""; Bom(); GoTg("TGA_Z1", "0,5"); Kt("  go lai dung 0,5: da xac nhan, het chu so mau", z1.Nguon == NguonSo.Nhap && !Ghi("TGA_Z1").Contains("số mẫu"), z1.Nguon + Ghi("TGA_Z1"));
         h = DeHinh(1.5, 3, 0.71, 1.29, 3); Kt("TG hinh: H1, H2 ngan khong dinh chu", h == "", h); h = DeHinh(0.5, 1, 3.3, 1.1, 1.8); Kt("  chu z1 khong de net san", h == "", h);
-        NfpaKq thap = new NfpaKq(); thap.H = 9; thap.Zs = 2; thap.Dk = 7; thap.HvNho = 0.5; thap.Cao1 = 5; KqTg kThap = new KqTg(); kThap.B = thap;
+        NfpaKq thap = new NfpaKq(); thap.H = 9; thap.Zs = 2; thap.Dk = 6.5; thap.HvNho = 0.5; thap.Cao1 = 5; KqTg kThap = new KqTg(); kThap.B = thap;
         NetPhang vao = HinhTg.Tao(kThap).Net.Find(delegate(NetPhang n) { return n.Lop == "PCCC_TT_TG_KHI"; }); Kt("  mui ten khi vao nam duoi lop khoi (cua cao hon zs)", vao != null && vao.Dinh[0][1] < thap.Zs, vao == null ? "" : vao.Dinh[0][1].ToString());
 
         // ----- 5. đổi thẻ rồi quay lại -----
