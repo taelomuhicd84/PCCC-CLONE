@@ -418,3 +418,10 @@ Người dùng: lấy mã thủy lực ở `D:\1_DriveHQP\My Drive\1_TKPCCC` san
 - Người dùng giao: đọc bản vẽ "5. EL" của hồ sơ mẫu, làm phép tính sụt áp và thiết bị đóng cắt điện, thêm vào plugin; dặn dùng nhiều agent nhất có thể nhưng không để máy treo, màn hình xanh, tràn RAM.
 - Đọc từng ô bảng tính của tờ EL-01, dựng ngược công thức sụt áp (tính theo dòng định mức, chưa nhân hệ số an toàn), kiểm bằng tay khớp cả 9 dòng. Ghi năm chỗ bảng mẫu thiếu hoặc sai để plugin không lặp lại.
 - Bài học: gọi accoreconsole từ Git Bash mà không tắt đổi đường dẫn (`MSYS_NO_PATHCONV=1`) thì `/i`, `/s` bị đổi thành ổ đĩa, máy mở không có kịch bản và giữ khoá CAD chung tới hết hạn.
+
+## 2026-12-25 (13:40–14:57, máy ADMIN) — thử ba phép tính 14, 17, 18 trong AutoCAD thật, soát mã bằng Opus max
+- Gộp `main` vào `tinh-tong`, đẩy GitHub. Mở AutoCAD 2021 thật trên bản chép: 17 đề xuất 12 đèn (0 lên 5 trong 10 phòng đạt), 18 đề xuất 23 chuông (20 trong 20 phòng đạt), cả hai vẽ được lên bản vẽ.
+- Buồng thang của hồ sơ mẫu không tính được vì bản sửa buổi sáng xếp nhầm "phòng không tên" thành phòng kỹ thuật. Sửa: chỉ WC, kho và phòng kỹ thuật dưới 30 m² là cửa phòng phụ. Bài học: biểu thức tìm tên do MÁY đặt không phải biểu thức tìm phòng kỹ thuật; dùng lại hằng của phần khác phải đọc chú thích của nó.
+- Đưa vào lõi 17 các ý của TCVN 13456 lấy từ bản chép trên mạng (đường rộng hơn 2 m, góc của Bảng 1, nơi khói tích tụ), ghi rõ chưa đối chiếu bản chính thức.
+- Bảy lượt soát tìm ra khoảng 75 điểm; loại hại nhất là kết luận ĐẠT sai. Ca thử có đáp số tay không lộ các lỗi này vì chỉ thử dạng chữ và hình mà người viết nghĩ tới; người soát thử chữ thật của bản vẽ ("trệt-14", "PHÒNG NGỦ VIP", font VNI).
+- Viết `LUAT.md` mục 14, 18, `README.md`. Lượt AutoCAD qua cổng `Cong.exe` phải chờ tới 20 phút khi năm phiên cùng dùng: gom ca vào một lần chạy.
