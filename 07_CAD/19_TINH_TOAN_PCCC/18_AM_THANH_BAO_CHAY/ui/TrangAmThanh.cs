@@ -39,6 +39,7 @@ namespace TKPCCC.TinhToan.AmThanh
         HeAm heBanDo; int anhDang = -1;
         List<BanDoMp> banDo = new List<BanDoMp>();
         bool dangNap, banVeKhac;
+        string nhac = "";                                       // Lenh.TT_AtTin của lệnh vừa gọi
 
         public TrangAmThanh()
         {
@@ -314,7 +315,7 @@ namespace TKPCCC.TinhToan.AmThanh
             ToSo(r.Cells[P_ON], o[P_ON], "dBA", 0, 130, p.DuocKiem, p.OnNen.Trim().Length == 0, p.OnNen.Trim().Length == 0 ? "Theo loại phòng, quy ước (sửa cả loại ở thẻ Tham số)" : "Số bạn nhập; xoá trống = về theo loại phòng");
             To(r.Cells[P_NGU], p.Ngu.Length == 0 ? NEN_TU : Color.Empty, "Phòng ngủ: cần mức cao hơn, đo ngang đầu người nằm");
             ToSo(r.Cells[P_TRAN], o[P_TRAN], "m", 1.5, 50, p.DuocKiem, p.CaoTran.Trim().Length == 0, p.CaoTran.Trim().Length == 0 ? "Theo cao trần chung ở thẻ Tham số" : "Số bạn nhập; xoá trống = về cao trần chung");
-            To(r.Cells[P_KIEM], p.Kiem.Length == 0 ? NEN_TU : Color.Empty, p.LyDoBo.Length == 0 ? "Bỏ dấu = không kiểm phòng này" : "Bộ nhận vùng không kiểm: " + p.LyDoBo + ". Đánh dấu = vẫn kiểm");
+            To(r.Cells[P_KIEM], p.Kiem.Length == 0 ? NEN_TU : Color.Empty, p.LyDoBo.Length == 0 ? "Bỏ dấu = không kiểm phòng này" : "Bộ nhận vùng không kiểm: " + p.LyDoBo + ". Đánh dấu = vẫn kiểm; bỏ dấu lại = bạn đã tự soát" + (p.Kiem == "Không" ? " (đang ghi như vậy)" : ""));
             foreach (HeAm he in new HeAm[] { HeAm.Coi, HeAm.Loa })
             {
                 DataGridViewCell c = r.Cells[he == HeAm.Coi ? P_COI : P_LOA]; KqPhongAm k = kq.Phong.Find(x => x.He == he && PhienAmThanh.Mb[x.Mb].Phong[x.P] == p);
@@ -331,7 +332,7 @@ namespace TKPCCC.TinhToan.AmThanh
             else if (cot == P_ON) p.OnNen = v;
             else if (cot == P_TRAN) p.CaoTran = v;
             else if (cot == P_NGU) p.Ngu = co == PhienAmThanh.LoaiCua(p).Ngu ? "" : co ? "Có" : "Không";  // trùng số tự động thì trả về tự động
-            else if (cot == P_KIEM) p.Kiem = co == (p.LyDoBo.Length == 0) ? "" : co ? "Có" : "Không";
+            else if (cot == P_KIEM) p.Kiem = !co ? "Không" : p.LyDoBo.Length > 0 ? "Có" : "";     // bỏ dấu phòng bị xếp ngoài = đã tự soát, khác với chưa ai xem ("")
             deXuat.Clear();
         }
 
@@ -375,6 +376,7 @@ namespace TKPCCC.TinhToan.AmThanh
             List<string> d = new List<string>();
             Autodesk.AutoCAD.ApplicationServices.Document doc = AcApp.DocumentManager.MdiActiveDocument;
             banVeKhac = doc != null && !Lenh.TT_AtCungBanVe(doc);       // trước Tinh(): bản vẽ vừa lưu tên khác thì tên của phiên đổi theo
+            if (nhac.Length > 0 && nhac == Lenh.TT_AtTin) d.Add(nhac);
             if (banVeKhac) d.Add("SỐ LIỆU CỦA BẢN VẼ KHÁC (" + PhienAmThanh.BanVe + "): bấm " + N_QUET + " cho bản vẽ đang mở.");
             if (PhienAmThanh.Mb.Count > 0) d.AddRange(PhienAmThanh.CanGan);
             kq = PhienAmThanh.Tinh();
@@ -517,8 +519,10 @@ namespace TKPCCC.TinhToan.AmThanh
             if (AcApp.DocumentManager.MdiActiveDocument == null) { Bao("Chưa mở bản vẽ nào trong AutoCAD: mở bản vẽ rồi bấm lại."); return; }
             Form f = FindForm();
             if (f != null) f.Hide();
+            Lenh.TT_AtTin = "";
             GiaoDien.GuiLenh(lenh + " ", lenh, delegate
             {
+                nhac = Lenh.TT_AtTin;
                 if (f != null && !f.IsDisposed) { f.Show(); f.Activate(); }
                 if (!IsDisposed) MoLai();
             });
@@ -551,8 +555,9 @@ namespace TKPCCC.TinhToan.AmThanh
                 KqDeXuatAm k = PhienAmThanh.DeXuat(h);
                 if (k.Loi.Count > 0) { loi.AddRange(k.Loi); continue; }
                 PhienAmThanh.NhanDeXuat(k);
-                cauDx.Add("ĐỀ XUẤT " + TenHe(h).ToUpperInvariant() + ": " + (k.Them.Count + k.DoiNac.Count == 0 ? (k.KhongDat.Count == 0 ? "mọi phòng đã đủ, không cần thêm." : "không thêm được gì.")
+                cauDx.Add("ĐỀ XUẤT " + TenHe(h).ToUpperInvariant() + ": " + (k.Them.Count + k.DoiNac.Count == 0 ? (k.KhongDat.Count > 0 ? "không thêm được gì." : k.BoKiem.Count == 0 ? "mọi phòng đã đủ, không cần thêm." : "các phòng được xét đã đủ.")
                     : "thêm " + k.Them.Count + " thiết bị" + (k.DoiNac.Count > 0 ? ", đổi nấc " + k.DoiNac.Count + " loa" : "") + ". Xem ở thẻ Bản đồ màu, bấm " + N_VE + " để đưa vào bản vẽ."));
+                if (k.BoKiem.Count > 0) cauDx.Add("CHƯA xét " + TenHe(h).ToLowerInvariant() + " ở: " + string.Join("; ", k.BoKiem.ToArray()) + ", vì mặt bằng khác cùng tên tầng đã vẽ. Là hai khu khác nhau thì quét riêng từng khu rồi đề xuất.");
                 cauDx.AddRange(k.KhongDat.Select(s => "Chưa giải được, " + s));
                 cauDx.AddRange(k.TomTat);
             }

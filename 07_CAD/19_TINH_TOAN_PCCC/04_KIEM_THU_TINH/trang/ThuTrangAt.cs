@@ -13,6 +13,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
+        public static string TT_AtTin = "";                             // bản thật: LenhAt.cs, lệnh PCCC_TT_AMTHANH, PCCC_TT_AMTHANH_VE đặt
         public static bool TT_AtCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
             if (LuuTenKhac) { PhienAmThanh.BanVe = d.Name; return true; }
@@ -43,6 +44,19 @@ public static partial class ThuTrangTl
         m.Nguon.Add(new NguonAm { Ma = "BC_CHUONG", Khoa = "A2", X = 13, Y = 7.9, Phong = 2 });
         m.Nguon.Add(new NguonAm { Ma = "BC_LOA_TRAN", Khoa = "A3", X = 5, Y = 4, Phong = 0 });
         PhienAmThanh.DatQuet(banVe, new List<MatBangAm> { m }); PhienAmThanh.CanGan.Add("Block nghi THU"); BanDoAt.Nap(new List<MatBangMp> { mb });
+    }
+    /// Hai mặt bằng cùng tên T2, mỗi cái một phòng 6 × 5: cái đầu chỉ có chuông, cái sau chỉ có loa.
+    static void QuetAtBu(string banVe)
+    {
+        List<MatBangMp> mp = new List<MatBangMp>(); List<MatBangAm> am = new List<MatBangAm>();
+        for (int i = 0; i < 2; i++)
+        {
+            List<double[]> b = new List<double[]> { new double[] { 0, 0 }, new double[] { 6, 0 }, new double[] { 6, 5 }, new double[] { 0, 5 } };
+            MatBangMp mb = new MatBangMp { Ten = "T2", GocX = 40 * i, Vach = new CoVach(new List<Vach> { new Vach(LoaiVach.Tuong, false, b.Concat(b.Take(1)).ToArray()) }) }; mb.Phong.Add(new PhongMp { Ten = "Văn phòng", Bien = b }); mp.Add(mb);
+            MatBangAm m = new MatBangAm { Ten = "T2", GocX = 40 * i }; m.Phong.Add(new PhongAm { Ten = "Văn phòng", Dt = 30, X = 3, Y = 2.5, Diem = BanDoAt.DiemDo(mb.Phong[0], mb.Vach) });
+            m.Nguon.Add(new NguonAm { Ma = i == 0 ? "BC_CHUONG" : "BC_LOA_TRAN", Khoa = "B" + i, X = 3, Y = i == 0 ? 4.8 : 2.5, Phong = 0 }); am.Add(m);
+        }
+        PhienAmThanh.DatQuet(banVe, am); BanDoAt.Nap(mp);
     }
     static int HangP(DataGridView g, string ten) { return Hang(g, 0, "T1 · " + ten) >= 0 ? Hang(g, 0, "T1 · " + ten) : Hang(g, 0, ten); }
 
@@ -99,6 +113,7 @@ public static partial class ThuTrangTl
         Kt("AT doi loai phong thanh Kho: on nen 30 ca o dang mo, roi o khong ghi lai so cu", gP.IsCurrentCellInEditMode && gP.EditingControl.Text == "30", gP.IsCurrentCellInEditMode + O(gP, vp, 4)); Roi(gP, vp); Bom(); Kt("  khong thanh so go tay", PhienAmThanh.Mb[0].Phong[0].OnNen == "" && O(gP, vp, 4).StartsWith("'30'"), PhienAmThanh.Mb[0].Phong[0].OnNen + O(gP, vp, 4));
         gP.Rows[vp].Cells[5].Value = true; Bom(); Kt("  danh dau phong ngu: can 75, do cao 0,7", PhienAmThanh.Mb[0].Phong[0].Ngu == "Có" && O(gP, vp, 1).StartsWith("'Hỏng 73,"), O(gP, vp, 1)); gP.Rows[vp].Cells[5].Value = false; Bom(); Kt("  bo dau: ve tu dong", PhienAmThanh.Mb[0].Phong[0].Ngu == "" && O(gP, vp, 1).StartsWith("'Đạt 73,6'"), O(gP, vp, 1));
         gP.Rows[hat].Cells[7].Value = false; gP.Rows[kt].Cells[7].Value = true; Bom(); Kt("  bo kiem phong hat, bat kiem hop ky thuat", O(gP, hat, 1).StartsWith("'không kiểm'") && O(gP, kt, 1).StartsWith("'Không nghe"), O(gP, hat, 1) + O(gP, kt, 1)); gP.Rows[kt].Cells[7].Value = false; Bom();
+        Kt("AT bo dau Kiem phong bi xep ngoai: ghi la da tu soat", PhienAmThanh.Mb[0].Phong[3].Kiem == "Không" && gP.Rows[kt].Cells[7].ToolTipText.Contains("tự soát") && PhienAmThanh.Tinh().So.GhiChu.Exists(x => x.Contains("KT (người dùng đã tự soát)")), PhienAmThanh.Mb[0].Phong[3].Kiem + gP.Rows[kt].Cells[7].ToolTipText);
         Go(gP, vp, 6, "3,4"); Roi(gP, vp); Bom(); Kt("  cao tran 3,4: het xam", PhienAmThanh.Mb[0].Phong[0].CaoTran == "3,4" && O(gP, vp, 6) == "'3,4' khong mau", O(gP, vp, 6));
 
         // ----- 5. quét lại cùng bản vẽ: mọi số sửa tay còn -----
@@ -130,6 +145,9 @@ public static partial class ThuTrangTl
         Fat<ComboBox>("cbHe").SelectedIndex = 1; Bom(); Kt("  chon he Loa: anh khac", anh.GetValue(Fat<object>("khung")) != a2, "");
         n = gui.Count; NutAq(at, "Vẽ kết quả").PerformClick(); Bom(); h = Hop(); Kt("AT Ve ket qua: gui PCCC_TT_AMTHANH_VE, cat cua so", gui.Count == n + 1 && gui[n] == "PCCC_TT_AMTHANH_VE" && !cs.Visible, h + gui[gui.Count - 1]); doc.Xong(true); Bom(); Kt("  huy: hien lai", cs.Visible, "");
 
+        NutAq(at, "Vẽ kết quả").PerformClick(); Bom(); Hop(); Lenh.TT_AtTin = "Lệnh vừa rồi chưa chạy xong: 1 thiết bị đã được dời."; doc.Xong(false); Bom(); Kt("AT lenh Ve bi dung: ly do dung dau o tom tat khi cua so hien lai", tt.Text.StartsWith("• Lệnh vừa rồi chưa chạy xong: 1 thiết bị đã được dời."), tt.Text);
+        NutAq(at, "Vẽ kết quả").PerformClick(); Bom(); Hop(); doc.Xong(false); Bom(); Kt("  lan sau chay xong: cau do het", !tt.Text.Contains("chưa chạy xong"), tt.Text);
+
         // ----- 9. nút ?; lần bấm đầu bỏ qua (luồng thử MTA, như trang 16) -----
         foreach (object[] m in new object[][] { new object[] { gTb, 0, null }, new object[] { gTb, 0, "r-at-tb" }, new object[] { gTb, 5, "r-at-tb-nac" }, new object[] { gP, 4, "r-at-phong-on" }, new object[] { gP, 1, "r-at-phong" }, new object[] { gC, 3, "r-at-tb-cao" } })
         {
@@ -142,6 +160,10 @@ public static partial class ThuTrangTl
         doc.Name = "khac.dwg"; at.MoLai(); Bom(); Kt("AT sang ban ve khac: bao", muc.Text == "BẢN VẼ KHÁC" && tt.Text.Contains("SỐ LIỆU CỦA BẢN VẼ KHÁC (at.dwg)"), muc.Text);
         foreach (string s in new string[] { "Vẽ kết quả", "Thuyết minh", "Đề xuất thêm thiết bị" }) { n = gui.Count; NutAq(at, s).PerformClick(); Bom(); h = Hop(); Kt("  " + s + " bi chan", h.Contains("quét từ bản vẽ khác") && gui.Count == n, h); }
         Lenh.LuuTenKhac = true; at.MoLai(); Bom(); Kt("AT luu ten khac: khong bao, theo ten moi", muc.Text != "BẢN VẼ KHÁC" && PhienAmThanh.BanVe == "khac.dwg", muc.Text); Lenh.LuuTenKhac = false;
+
+        // ----- 10b. hai mặt bằng cùng tên tầng, mỗi cái một hệ: câu đề xuất nêu mặt bằng chưa xét -----
+        QuetAtBu("khac.dwg"); at.MoLai(); Bom(); Fat<ComboBox>("cbDeXuat").SelectedIndex = 2; NutAq(at, "Đề xuất thêm thiết bị").PerformClick(); Bom(); h = Hop(); Fat<ComboBox>("cbDeXuat").SelectedIndex = 0;
+        Kt("AT de xuat loa khi co mat bang bo kiem loa: neu ten, khong noi moi phong da du", tt.Text.Contains("các phòng được xét đã đủ") && tt.Text.Contains("CHƯA xét loa ở: T2 (mặt bằng chỉ có còi, chuông)") && !tt.Text.Contains("mọi phòng đã đủ"), h + tt.Text);
 
         // ----- 11. nhìn được: ba kiểu màu, hai cỡ, mọi thẻ hai bên -----
         QuetAt("khac.dwg"); at.MoLai(); NutAq(at, "Đề xuất thêm thiết bị").PerformClick(); Bom(); Hop();

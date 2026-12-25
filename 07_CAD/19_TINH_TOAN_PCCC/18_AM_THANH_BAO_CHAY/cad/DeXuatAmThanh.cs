@@ -15,6 +15,7 @@ namespace TKPCCC.TinhToan.AmThanh
         public List<NguonAm> Them = new List<NguonAm>();                        // Mb, Phong, X, Y, Ma, CongSuat; chưa ghi vào phiên
         public List<DoiNacAm> DoiNac = new List<DoiNacAm>();                    // loa có sẵn cần đổi nấc
         public List<string> KhongDat = new List<string>();                      // "tên phòng: lý do"
+        public List<string> BoKiem = new List<string>();                        // mặt bằng không xét hệ này vì vẽ ở mặt bằng khác cùng tên tầng
         public List<string> TomTat = new List<string>();                        // mỗi phòng một dòng việc đã đề xuất
     }
 
@@ -25,7 +26,7 @@ namespace TKPCCC.TinhToan.AmThanh
         /// Tính đề xuất cho một hệ, không sửa phiên. Thiết bị đề xuất lần trước (chưa vẽ) của hệ đó coi như không có.
         public static KqDeXuatAm DeXuat(HeAm he)
         {
-            KqDeXuatAm kq = new KqDeXuatAm { He = he }; Nen c = DocNen();
+            KqDeXuatAm kq = new KqDeXuatAm { He = he, BoKiem = BoKiem(he) }; Nen c = DocNen();
             SoLoai moi = DocLoai(Tim(DamBaoThamSo(), he == HeAm.Coi ? "AT_DX_COI" : "AT_DX_LOA").GiaTri, c);
             List<NguonAm> bo = new List<NguonAm>();
             foreach (MatBangAm m in Mb) { bo.AddRange(m.Nguon.FindAll(g => g.DeXuat && g.He == he)); m.Nguon.RemoveAll(g => g.DeXuat && g.He == he); }
@@ -36,7 +37,7 @@ namespace TKPCCC.TinhToan.AmThanh
                     DocHe(m, he, c);
                     for (int i = 0; i < m.Phong.Count; i++) if (m.Phong[i].DuocKiem) { SoPhong s = DocPhong(m, i, c); DocNguon(new NguonAm { Ma = moi.T.Ma, Mb = Mb.IndexOf(m), Phong = i }, moi, s.Tran, c); }
                 }
-                if (!Mb.Exists(m => m.Phong.Exists(p => p.DuocKiem))) c.Loi.Add("Chưa có phòng nào để đề xuất: quét mặt bằng.");
+                if (!Mb.Exists(m => m.Phong.Exists(p => p.DuocKiem))) c.Loi.Add(CauKhongPhong());
                 if (he == HeAm.Loa && moi.Nac.Count == 0 && !double.IsNaN(moi.P)) moi.Nac.Add(moi.P);
                 kq.Loi = c.Loi.Distinct().ToList();
                 if (kq.Loi.Count > 0) return kq;
@@ -53,11 +54,20 @@ namespace TKPCCC.TinhToan.AmThanh
         }
 
         /// Ghi đề xuất vào phiên (thay đề xuất trước của hệ đó): Tinh() sau đó tính cả thiết bị đề xuất. Trả số thiết bị thêm.
+        /// Số người dùng đã gõ cho thiết bị đề xuất trước thì chép sang cái mới cùng mã, cùng chỗ; không có chỗ chép thì nêu ở LuuY.
         public static int NhanDeXuat(KqDeXuatAm kq)
         {
+            string dau = TenHe(kq.He) + ": số gõ riêng của thiết bị đề xuất"; List<string> mat = new List<string>();
+            foreach (NguonAm g in Mb.SelectMany(m => m.Nguon).Where(x => x.DeXuat && x.He == kq.He && (x.Cao.Trim().Length > 0 || x.CongSuat != x.CsDx)))
+            {
+                NguonAm n = kq.Them.Find(x => x.Mb == g.Mb && x.Ma == g.Ma && TinhAmThanh.KhoangCach(x.X - g.X, x.Y - g.Y, 0) <= GAN_LAI);
+                if (n == null) { mat.Add(g.Nhan + " (" + Mb[g.Mb].Phong[g.Phong].Nhan + ")" + KeSoRieng(g)); continue; }
+                n.Cao = g.Cao; if (g.CongSuat != g.CsDx) n.CongSuat = g.CongSuat;
+            }
             foreach (MatBangAm m in Mb) m.Nguon.RemoveAll(g => g.DeXuat && g.He == kq.He);
             foreach (NguonAm g in kq.Them) Mb[g.Mb].Nguon.Add(g);
             foreach (DoiNacAm d in kq.DoiNac) d.G.CongSuat = V(d.Moi);
+            LuuY.RemoveAll(s => s.StartsWith(dau, StringComparison.Ordinal)); if (mat.Count > 0) LuuY.Add(dau + " trước không giữ được: " + Ke(mat) + ". Cần thì gõ lại ở thẻ Từng cái.");
             DatNhan(); LuuY.RemoveAll(s => s.Contains("thiết bị đề xuất chưa vẽ"));    // câu của lần quét, nói về đề xuất trước
             return kq.Them.Count;
         }
@@ -168,7 +178,7 @@ namespace TKPCCC.TinhToan.AmThanh
             }
             if (tot == null) { hong(lyDo); return; }
             GhiNac(kq, b, pw);
-            foreach (double[] d in tot) kq.Them.Add(new NguonAm { Ma = moi.T.Ma, He = he, Mb = mb, Phong = i, X = d[0], Y = d[1], DeXuat = true, CongSuat = double.IsNaN(pTot) ? "" : V(pTot) });
+            foreach (double[] d in tot) kq.Them.Add(new NguonAm { Ma = moi.T.Ma, He = he, Mb = mb, Phong = i, X = d[0], Y = d[1], DeXuat = true, CongSuat = double.IsNaN(pTot) ? "" : V(pTot), CsDx = double.IsNaN(pTot) ? "" : V(pTot) });
             kq.TomTat.Add(p.Nhan + ": thêm " + tot.Count + " " + moi.T.Ma + (double.IsNaN(pTot) ? "" : ", nấc " + V(pTot) + " W") + (!moi.T.GanTran && p.Tuong.Count == 0 ? "; không đọc được tường của phòng này nên chỗ đặt giữa phòng chỉ để tính, vẽ xong dời vào tường rồi quét lại" : ""));
         }
 
