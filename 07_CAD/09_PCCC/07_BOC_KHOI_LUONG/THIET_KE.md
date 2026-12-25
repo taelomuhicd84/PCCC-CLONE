@@ -89,3 +89,14 @@ MCP: thao tác spec `boc` {hop, khu, excel, p}. `dem` giữ nguyên.
 2. accoreconsole: bản vẽ thử có đủ thiết bị, dây 4 loại, ống 3 cỡ, ống gió, quạt; số ra đúng từng dòng; đổi tên layer, thay block, đổi tên block xong bóc lại ra y số cũ.
 3. Hồ sơ thật (máy này, không đưa vào repo): bóc bản vẽ có sẵn bảng khối lượng của người dùng, so từng dòng, giải thích dòng lệch.
 4. `chay_thu.ps1`, `npm test`, `pytest`, `thu_mcp.ps1` không thêm lỗi.
+
+## 7. Cách người dùng bóc tay (đọc công thức trong ô của các bảng khối lượng thật, 25/12) — máy phải ra số theo cách này
+
+- Ống: (mét đo trên mặt bằng + số đoạn đứng × chiều cao) × 1,2 ở hai hồ sơ (8 dòng), × 1,1 ở một hồ sơ. Mét đo khớp chiều dài nét trên layer cỡ ống của bản vẽ bóc (lệch dưới 3 %).
+- Dây từng zone: (mặt bằng + đoạn đứng + về tủ) × 1,1 (17 dòng) hoặc × 1,2 (4 dòng); cáp điện × 1,05. Dây tín hiệu 1,0 mm² cho đầu báo, 1,5 mm² cho chuông, đèn, nút ấn.
+- Ống luồn = tổng mét dây sau khi nhân hệ số, không thêm hệ số riêng. Phích cắm = đèn sự cố + đèn exit. Kệ đôi = tiêu lệnh = tổng số bình / 2. Cuộn vòi = số tủ × số họng.
+- Mỗi bơm: 1 rọ hút, 1 Y lọc, 2 chống rung, 1 van một chiều; cụm bơm: 1 van an toàn, 3 công tắc áp lực, 4–5 đồng hồ áp, 1 bình tích áp khi có bơm bù. Khớp quy tắc suy ra đang có.
+- Đầu phun đếm trên bản vẽ bằng đúng số trong bảng (153 / 153).
+
+**Sửa Đ8 sau khi ghép:** hao hụt có HAI bộ, chuyển một nút ở thẻ Quy ước và in tên bộ đang dùng: "Theo bảng của bạn" (mặc định: ống thép 20 %, dây 10 %, ống luồn theo dây) và "Theo định mức TT 38/2026" (0,5 % / 1 % / 2 %).
+Cột Khối lượng luôn là số đo + cộng thêm, hệ số chỉ vào cột Đặt hàng.

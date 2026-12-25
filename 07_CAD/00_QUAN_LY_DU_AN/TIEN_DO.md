@@ -12,6 +12,10 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - Chỗ làm: worktree `C:\TKPCCC_THU\Temp\wt_bkl`, nhánh `boc-khoi-luong` (đã ghép `main` f56bb62). Chưa có mã nào vào plugin, chưa chạy bộ thử nào.
 - **VIỆC KẾ:** (1) kiểm `get_usage`; (2) việc 0 của runbook XONG 25/12 (thêm 175 mã vào `vat_tu.json`, `03_DU_LIEU/khoi_luong.json`, `cad/KlDuLieu.cs`, bộ thử thuần `04_KIEM_THU/thu_kl_thuan.ps1` 11 ca đạt); (3) mở workflow việc 1–8 song song rồi việc 9 một người ghép: kịch bản đã soạn sẵn, gọi `Workflow` với `scriptPath` = `C:\TKPCCC_THU\Temp\bkl\wf2_viet_ma.js` (chỉ mở sau reset 13:40 ngày 25/12, mỗi đợt như vậy tốn khoảng 60–80 % cửa sổ 5 giờ); (4) review + bác bỏ, sửa;
   (5) chạy cả bộ một lần, thử AutoCAD thật trên bản chép, so với bảng khối lượng thật; (6) ghép `main` mới nhất vào nhánh rồi ghép về `main`, `build.bat`, ghi sổ, push.
+- **25/12 13:49: workflow viết mã ĐANG CHẠY** (9 agent + 1 agent ghép, run `wf_b3d25f47-a6c`, kịch bản nay ở scratchpad của phiên; `Workflow` chỉ nhận `scriptPath` trong thư mục phiên đọc được nên phải chép sang đó). Chỉ resume được trong cùng phiên.
+  Xong workflow: xem báo cáo, đọc `git status` của worktree, commit từng nhóm; rồi làm "Sửa Đ8" ở `THIET_KE.md` mục 7 (hai bộ hao hụt), chạy bộ bóc trên các bản vẽ thật có bảng khối lượng kèm theo và so từng dòng.
+- Chuẩn so thật (chỉ máy ADMIN): `C:\TKPCCC_THU\Temp\bkl\thuc_te\` (`<mã>.txt` = tên, đơn vị, số lượng của bảng người dùng; `GHI_NHO.md` = công thức người dùng gõ), bản vẽ ở `bkl\banve\nhap\dwg\<mã>.dwg`, mã k2 đến k9. Mốc phải đạt: k4 ra 153 đầu phun, DN100 197,8 m, DN125 138,8 m, DN25 322,2 m.
+- Nguồn định mức hao hụt đã chép nguyên văn: `01_TRI_THUC/11_KHAO_SAT_BAO_GIA/tt38-2026-dinh-muc-lap-dat.md`.
 - Hạn mức tuần đã 73 % lúc 10:00 ngày 25/12 (reset 31/12 01:00): đợt viết mã giữ khoảng 8 agent, đọc ít, không khảo sát lại.
 - Nợ, để sau: ống gió vẽ hai nét rời, ký hiệu vẽ nét rời, web hiện quy cách, mã ưu tiên 3.
 
