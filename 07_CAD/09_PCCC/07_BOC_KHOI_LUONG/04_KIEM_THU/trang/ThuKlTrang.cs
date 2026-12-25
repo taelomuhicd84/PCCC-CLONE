@@ -69,7 +69,7 @@ public static class ThuKlTrang
         Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e) { loiSo++; Console.WriteLine("LOI  [NGOAI LE UI] " + e.Exception); };
         Thread t = new Thread(CanhHop); t.IsBackground = true; t.Start();
         Lenh.FileRieng = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "mau_cua_toi.json");
-        ChuaBoc(); KhoiLuong(); Gan(); Mau(); Layer(); QuyUoc(); SuyRaThat(); AnhBlock(); Nhin();
+        ChuaBoc(); KhoiLuong(); DoiBanVe(); Gan(); Mau(); Layer(); QuyUoc(); SuyRaThat(); AnhBlock(); Nhin();
         Console.WriteLine(loiSo == 0 ? "TAT CA DAT" : "CO " + loiSo + " LOI"); return loiSo == 0 ? 0 : 1;
     }
 
@@ -179,6 +179,16 @@ public static class ThuKlTrang
         string h = Hop(); Kt("không hộp thoại lạ", h == "", h);
     }
     static readonly Color Vang = Color.FromArgb(255, 240, 140), Cam = Color.FromArgb(255, 204, 153);
+    // Người dùng bấm sang bản vẽ khác, chưa bấm vào cửa sổ này nên không có sự kiện Activated.
+    static void DoiBanVe()
+    {
+        Mo(PhienMau()); MoThe(0); PhienKl b = new PhienKl { BanVe = "ban_2.dwg", Luc = "25/12/2026 15:00", DonVi = "mm" }; b.Dong.Add(D("BC_KHOI", "", CachKl.Dem, 7, 0, 0));
+        Lenh.Phien = b; AcApp.DocumentManager.DoiBanVe(); Bom(); DataGridViewRow r = HangMa(Kl(), "BC_KHOI");
+        Kt("đổi bản vẽ: cửa sổ hiện ngay số của bản đó", cs.Text.Contains("ban_2.dwg") && Kl().Rows.Count == 2 && r != null && O(r, "dung") == "7", cs.Text + " " + Kl().Rows.Count);
+        Lenh.Phien = null; AcApp.DocumentManager.DoiBanVe(); Bom();
+        Kt("  sang bản chưa bóc: lưới trống, có câu chỉ việc", Kl().Rows.Count == 0 && Cau().Contains("chưa bóc") && !cs.Text.Contains(".dwg"), cs.Text + " " + Kl().Rows.Count + " " + Cau());
+    }
+
     static void BamO(DataGridView g, DataGridViewRow r, string cot)
     {
         typeof(DataGridView).GetMethod("OnCellContentClick", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(g, new object[] { new DataGridViewCellEventArgs(g.Columns[cot].Index, r.Index) }); Bom();
@@ -319,7 +329,7 @@ public static class ThuKlTrang
     static void Nhin()
     {
         string[] the = { "khoi_luong", "gan_block", "block_mau", "layer", "quy_uoc" };
-        cs.Close(); Bom();
+        cs.Close(); Bom(); Kt("đóng cửa sổ: thôi nghe việc đổi bản vẽ", AcApp.DocumentManager.SoNghe == 0, AcApp.DocumentManager.SoNghe.ToString());
         foreach (string mau in new[] { "toi", "sang", "claude" })
         {
             GiaoDien.DatChuDe(mau); Mo(PhienMau());

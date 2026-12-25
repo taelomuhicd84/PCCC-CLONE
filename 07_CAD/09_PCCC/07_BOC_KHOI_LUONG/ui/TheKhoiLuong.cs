@@ -121,7 +121,7 @@ namespace TKPCCC.KhoiLuong
             CuaSoKhoiLuong.Cot(g, "hh", "Hao hụt %", 82, true, true).ToolTipText = "Gõ số để dùng riêng cho dòng này; xoá trống thì trở về số máy (bộ hao hụt chọn ở thẻ Quy ước)";
             CuaSoKhoiLuong.Cot(g, "dung", "Dùng", 84, true, true).ToolTipText = "Gõ số để dùng thay số máy; xoá trống thì trở về số máy";
             CuaSoKhoiLuong.Cot(g, "dat", "Đặt hàng", 84, true, false).ToolTipText = "Dùng × (1 + hao hụt)";
-            CuaSoKhoiLuong.Cot(g, "cach", "Cách lấy", 110, false, false);
+            CuaSoKhoiLuong.Cot(g, "cach", "Cách lấy", 150, false, false);
             CuaSoKhoiLuong.Gian(CuaSoKhoiLuong.Cot(g, "ghi", "Ghi chú", 140, false, true), 120);
         }
 

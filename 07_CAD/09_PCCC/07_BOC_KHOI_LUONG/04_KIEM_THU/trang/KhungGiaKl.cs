@@ -24,7 +24,13 @@ namespace Autodesk.AutoCAD.ApplicationServices
         }
         public void Hong() { if (CommandFailed != null) CommandFailed(this, new CommandEventArgs()); }
     }
-    public class DocumentCollection { public Document MdiActiveDocument = new Document(); }
+    public delegate void DocumentCollectionEventHandler(object sender, EventArgs e);
+    public class DocumentCollection
+    {
+        public Document MdiActiveDocument = new Document(); public event DocumentCollectionEventHandler DocumentActivated;
+        public int SoNghe { get { return DocumentActivated == null ? 0 : DocumentActivated.GetInvocationList().Length; } }
+        public void DoiBanVe() { if (DocumentActivated != null) DocumentActivated(this, EventArgs.Empty); }
+    }
     public static class Application
     {
         public static DocumentCollection DocumentManager = new DocumentCollection();

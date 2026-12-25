@@ -71,9 +71,12 @@ namespace TKPCCC.KhoiLuong
             Controls.Add(tab); Controls.Add(chan);
 
             Deactivate += delegate { Validate(); }; // sang AutoCAD khi ô còn đang gõ: ghi số đó trước
-            Activated += delegate { if (PhienBanVe() != Phien) { canBocLai = false; NapHet(); } }; // người dùng vừa đổi bản vẽ
+            Activated += delegate { TheoBanVe(); };
+            // đổi bản vẽ mà chưa bấm vào cửa sổ: hiện ngay số của bản vẽ đó, không để số bản cũ nằm cạnh bản mới
+            Autodesk.AutoCAD.ApplicationServices.DocumentCollectionEventHandler doi = delegate { if (IsHandleCreated) BeginInvoke((MethodInvoker)TheoBanVe); };
+            AcApp.DocumentManager.DocumentActivated += doi;
             GiaoDien.DangMo.Add(this);
-            FormClosed += delegate { GiaoDien.DangMo.Remove(this); };
+            FormClosed += delegate { AcApp.DocumentManager.DocumentActivated -= doi; GiaoDien.DangMo.Remove(this); };
         }
 
         static Label ChuGiai(string chu, Color nen)
@@ -82,6 +85,8 @@ namespace TKPCCC.KhoiLuong
             l.Width = TextRenderer.MeasureText(chu, GiaoDien.Chu).Width + 16;
             return l;
         }
+
+        void TheoBanVe() { if (PhienBanVe() != Phien) { canBocLai = false; NapHet(); } }
 
         // Gọi trong sự kiện Activated: lỗi mà hiện hộp thoại thì đóng hộp lại Activated, lặp mãi.
         static PhienKl PhienBanVe()
