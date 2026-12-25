@@ -145,6 +145,55 @@ miệng chưa thông về quạt, miệng không thuộc vùng nào (cách ranh 
 
 ---
 
+## 14 — Tăng áp, bù khí (`14_TANG_AP_BU_KHI/`, tri thức `01_TRI_THUC_TINH/14_TANG_AP_BU_KHI.md`, dữ liệu `03_DU_LIEU_TINH/tang_ap.json`)
+Viết tắt file: **D** = `01_TRI_THUC/06_CHONG_KHOI/qcvn06-phu-luc-d.md` · **C2** = `00_QUAN_LY_DU_AN/khao_sat/C2_khoi_thong_gio.md` của dự án con. Hàm mã ở `14_TANG_AP_BU_KHI/cad/TinhTa.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Phụ lục D cho mục tiêu (áp dư, vận tốc, khoảng cách), KHÔNG cho công thức lưu lượng. Công thức lấy theo EN 12101-6:2005 (tham khảo, đã được EN 12101-13:2022 thay thế) và bảng tính của hồ sơ mẫu người dùng gửi: thuyết minh nói rõ mức này.
+
+### 14.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON | Hàm mã |
+|---|---|---|---|---|---|---|---|
+| T1 | Lưu lượng quạt | Q đang dùng ≥ Q tính | KHÔNG ĐẠT | QCVN 06 D.11; bù khí D.14.5 | D:207, 267 | — | `Quat` |
+| T2 | Áp dư tính toán khi cửa đóng | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | QCVN 06 D.11, D.12 a | D:207, 223 | `dp_min`, `dp_max` | `VanXa` |
+| T3 | Áp dư khi cửa mở (buồng thang, giếng thang) | P ≥ 20 Pa | CẢNH BÁO: cách A giữ vận tốc, không giữ áp | QCVN 06 D.11 a, b | D:209, 213 | `dp_min` | `VanXa` |
+| T4 | Vận tốc qua cửa mở (khoang đệm thuộc diện) | v ≥ 1,3 m/s | KHÔNG ĐẠT; không có cửa đi trong bảng ⇒ CẢNH BÁO | QCVN 06 D.11, đoạn sau điểm c | D:217 | `v_dem` | `KhoangDem`, `VanXa` |
+| T5 | Áp dư khi mọi cửa đóng | P ≤ 50 Pa | KHÔNG ĐẠT; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | QCVN 06 D.12 a, d | D:223, 229 | `dp_max` | `VanXa` |
+| T6 | Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm (máy chưa tính độ âm của hành lang) | QCVN 06 D.12 d | D:229 | `dp_max` | `VanXa` |
+| T7 | Lực mở cửa vào vùng tăng áp | F ≤ 100 N | CẢNH BÁO; chưa gõ lực tay co ⇒ THÔNG TIN phần còn lại | QCVN 06 D.1.6 (định tính); 100 N theo EN 12101-6 | D:35; C2:195 | `luc_max` | `LucMo` |
+| T8 | Áp dư các tầng khi xét nhiệt độ | 20 tới 50 Pa | CẢNH BÁO | QCVN 06 D.12 a | D:223 | `dp_min`, `dp_max` | `NhietDo` |
+| T9 | Cửa ra ngoài trời của buồng thang | có trong bảng cửa | CẢNH BÁO: chưa tính trường hợp 2 | QCVN 06 D.11 b, ý 2 | D:213 | — | `BuongThang` |
+| T10 | Vận tốc qua lỗ bù tự nhiên | v ≤ 6 m/s, chỉ lỗ có người thoát qua | KHÔNG ĐẠT; chưa gõ diện tích, hoặc người không thoát qua ⇒ THÔNG TIN | QCVN 06 D.14.5 a | D:269 | `v_bu` | `BuKhi` |
+| T11 | Mép trên lỗ, miệng bù | nằm dưới lớp khói | miệng thổi: KHÔNG ĐẠT; lỗ tự nhiên: CẢNH BÁO, chỉ kể phần nằm dưới; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.10 i, D.14.5 a | D:167, 269 | — | `ViTri` |
+| T12 | Miệng bù cách miệng hút khói | ≥ 1,5 m theo phương đứng | KHÔNG ĐẠT; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.13 f | D:251 | `cach_dung` | `ViTri` |
+| T13 | Cửa lấy gió cách cửa xả khói | ≥ 5 m | KHÔNG ĐẠT; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.13 c | D:241 | `cach_xa` | `ViTri` |
+| T14 | Giới hạn chịu lửa ống, kênh cấp khí; độ kín cấp B | chỉ nêu yêu cầu | THÔNG TIN, kỹ sư kiểm | QCVN 06 D.13 b | D:237, 239 | `ei_ong_ngoai`, `ei_ong_ccc`, `ei_ong_n`, `ei_ong_trong` | `ViTri`, `EiOng` |
+| T15 | Van ngăn cháy thường đóng trên nhánh | chỉ nêu yêu cầu | THÔNG TIN, kỹ sư kiểm; hệ một khoang đệm không cần van | QCVN 06 D.13 d, e | D:243, 249 | `ei_van_ccc`, `ei_van_n`, `ei_van_khac` | `ViTri` |
+| T16 | Cột áp quạt | H chọn ≥ H cần | KHÔNG ĐẠT; ô trống ⇒ THÔNG TIN kèm gợi ý | bảng mẫu cột áp quạt (phép tính 13) | — | — | `OngTa.Ghi` |
+| T17 | Vận tốc trong trục đứng, qua miệng cấp | V ≤ ô nhập | CẢNH BÁO | quy ước, CHƯA CÓ NGUYÊN VĂN | — | — | `OngTa.Ghi` |
+| T18 | Số tầng, số tầng cấp cùng lúc | khớp bảng cửa; không lớn hơn số tầng phục vụ | CẢNH BÁO | — (bắt gõ nhầm) | — | — | `DatTang` |
+
+Loại cửa quyết định cửa nào được coi là mở: chỉ cửa vào và cửa ra ngoài trời. Cửa thang máy và cửa phòng phụ (WC; kho, phòng kỹ thuật dưới 30 m², quy ước) luôn đóng, chỉ tính rò. Phòng không có tên trên bản vẽ KHÔNG phải phòng phụ.
+
+### 14.2 Lỗi chặn (`KqTa.Loi`: hệ đó không ra số, không vẽ bảng)
+Chưa có hệ hoặc chưa có cửa; buồng thang chưa có cửa vào từ các tầng; ô bắt buộc để trống, sai đơn vị, ngoài miền; loại cửa, chiều mở không có trong danh sách; số cửa mở lớn hơn số cửa;
+rộng cánh lớn ngoài khoảng từ nửa tới cả bề rộng cửa; tay nắm cách mép không nhỏ hơn bề rộng cánh; tầng cháy, tầng dừng chính không có trong cột Tầng; hai hệ cùng tên.
+
+### 14.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Khe hở cửa đóng | Ae = Ae0·(chu vi khe / chu vi chuẩn); nối tiếp (1/A1² + 1/A2²)^(−1/2) | EN 12101-6:2005 Bảng A.3, A.1, A.3 | C2:171 | `Khe`, `CongThucTa.ChuVi`, `CongThucTa.NoiTiep` | `khe_vao`, `khe_ra`, `khe_doi`, `khe_tm` |
+| Lưu lượng cách A | thang, giếng: Σ n·v·S + Σ n·1,5·Ae·0,83·√ΔP; khoang đệm: Σ n·0,827·Ae·√ΔP | bảng tính hồ sơ mẫu | C2:168, 170 | `CachA` | `c_khe`, `he_so_dong` |
+| Lưu lượng cách B | 0,83·(S mở + ΣAe đóng)·√20, lấy lớn hơn của hai trường hợp | QCVN 06 D.11 a, b, c (cách hiểu) | D:209, 213, 215 | `CachB`, `BuongThang`, `GiengThang` | `dp_min`, `c_khe` |
+| Khoang đệm có cửa mở | 1,3·S mở + 0,83·ΣAe còn lại·√20 | QCVN 06 D.11, đoạn sau điểm c | D:217 | `KhoangDem` | `v_dem` |
+| Cửa hai cánh | cánh lớn đủ rộng thì S một cánh, không thì cả hai | QCVN 06 D.12 b | D:225 | `DocCua` | — |
+| Lưu lượng quạt | Q·(1 + dự phòng + rò ống)·3.600 | bảng tính hồ sơ mẫu | C2:170 | `Quat` | `ro_ong` |
+| Van xả áp | Av = (Q − 0,83·ΣAe·√50)/(0,83·√50) | suy từ công thức khe; áp giới hạn D.12 a | D:223 | `CongThucTa.VanXa` | `c_khe`, `dp_max` |
+| Lực mở cửa | F = Fdc + ΔP·D·W/[2·(W − d)] | suy từ EN 12101-6:2005 công thức A.26 | C2:195 | `CongThucTa.LucMo` | `luc_max` |
+| Chênh áp do nhiệt độ | Δp = (ρn − ρt)·g mỗi mét cao, ρ = 353/(273 + t) | vật lý; giới hạn D.12 a | D:223 | `NhietDo` | — |
+| Bù khí | La = tỉ lệ·Lk·ρk/ρa; lỗ tự nhiên A ≥ La/(3.600·6) | QCVN 06 D.1.6, D.14.5 a, b; tỉ lệ 100 % là quy ước | D:35, 269, 273 | `BuKhi` | `v_bu` |
+| Trục, ma sát, phụ kiện, cột áp | như phép tính 13, cộng 50 Pa áp dư (bù khí không cộng) | bảng mẫu cột áp quạt | `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/README.md` | `OngTa.Tinh`, `CotApHk.Cong`, `BangCoHk` | `hut_khoi_he_so.json` |
+
+---
+
 ## 16 — Ắc quy báo cháy (`16_AC_QUY_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/16_AC_QUY_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/ac_quy_7568_14.json`)
 Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`. Hàm mã ở `16_AC_QUY_BAO_CHAY/cad/PhienAcQuy.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
 Mục 5.13 là phần BẮT BUỘC; Phụ lục C ghi "(tham khảo)": thuyết minh nói rõ hai mức này.
@@ -180,3 +229,41 @@ Số liệu đang giữ quét từ bản vẽ khác: trang vẫn hiện số kè
 | Bảng nguồn của sơ đồ nguyên lý (`so_do`) | cùng C20 và IC (`ta_nap` 0,5 h, không theo `ta`) | như trên | B:661, 667, 671 | `09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs` gọi `TinhAcQuy` | — |
 
 Phần không báo động (n − n_b) vẫn ăn dòng tĩnh là suy từ mạch điện, KHÔNG phải câu chữ của tiêu chuẩn; chỉ có tác dụng khi người dùng nhập n_b < n (luôn kèm cảnh báo A7).
+
+---
+
+## 18 — Mức âm báo cháy, loa (`18_AM_THANH_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/18_AM_THANH_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/am_thanh.json`)
+Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` · **Q** = `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md`. Hàm mã ở `18_AM_THANH_BAO_CHAY/cad/KiemAmThanh.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Hai hệ kiểm RIÊNG, không cộng âm của nhau: còi, chuông theo TCVN 7568-14 (mức của thiết bị); loa theo QCVN 10 H.4 (75, 70, 120 dBA là mức TỔNG kể cả ồn nền). Ồn nền từng loại phòng là quy ước, gõ lại được; karaoke, vũ trường, bar không có số mặc định vì không có nguồn.
+
+### 18.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON | Hàm mã |
+|---|---|---|---|---|---|---|---|
+| L1 | Còi: mức âm ở mọi vị trí | ≥ 65 dBA; khu vực ngủ ≥ 75 dBA | KHÔNG ĐẠT | TCVN 7568-14:2025 5.11.2.1 | B:525, 527 | `coi_min`, `coi_ngu_min` | `Kiem1`, `DuMin` |
+| L2 | Còi: vượt ồn nền | ≥ 10 dBA; khu vực ngủ ≥ 15 dBA | KHÔNG ĐẠT | TCVN 7568-14:2025 5.11.2.1 | B:525, 527 | `coi_vuot`, `coi_ngu_vuot` | `Kiem1`, `DuVuot` |
+| L3 | Còi: mức lớn nhất | ≤ 105 dBA | KHÔNG ĐẠT | TCVN 7568-14:2025 5.11.2.1 | B:527 | `coi_max` | `Kiem1`, `DuoiTran` |
+| L4 | Loa: vượt ồn nền, đo ở 1,5 m | ≥ 15 dBA | KHÔNG ĐẠT | QCVN 10:2025/BCA H.4 | Q:26, 27 | `loa_vuot`, `loa_ngu_vuot`, `h_do` | `Kiem1`, `DuVuot` |
+| L5 | Loa: mức tổng trong phòng ngủ | ≥ 70 dBA | KHÔNG ĐẠT | QCVN 10:2025/BCA H.4 | Q:27 | `loa_ngu_min` | `Kiem1`, `DuMin` |
+| L6 | Loa: mức tổng lớn nhất | ≤ 120 dBA | KHÔNG ĐẠT | QCVN 10:2025/BCA H.4 | Q:25 | `loa_max` | `Kiem1`, `DuoiTran` |
+| L7 | Loa: mức tổng ở cách loa 3 m | ≥ 75 dBA, xét riêng từng loa | KHÔNG ĐẠT | QCVN 10:2025/BCA H.4 | Q:25 | `loa_tong`, `loa_r` | `KiemLoa`, `Du3m` |
+| L8 | Loa gắn tường: cao đỉnh loa, cách trần | ≥ 2,3 m; ≥ 0,15 m | KHÔNG ĐẠT | QCVN 10:2025/BCA H.4 | Q:28 | `loa_cao`, `loa_cach_tran` | `KiemLoa`, `DuCao`, `DuCachTran` |
+| L9 | Đèn chớp ở phòng ồn trên 95 dBA | có thiết bị báo cháy bằng ánh sáng | KHÔNG ĐẠT | TCVN 7568-14:2025 5.11.3.1.1, 5.11.3.1.2; QCVN 10:2025/BCA H.4 | B:541, 547; Q:29 | `coi_on_den`, `loa_on_den` | `LapSo` |
+| L10 | Ồn nền quá lớn | có mức âm vừa đủ vừa không quá trần | CẢNH BÁO nếu đã có đèn chớp; chưa có thì KHÔNG ĐẠT | như L1 tới L6 | B:527; Q:25 | — | `BatKha`, `Kiem1` |
+| L11 | Trang bị hệ thống loa | có loa, hoặc công trình không thuộc Bảng G.1 | CẢNH BÁO; thiếu số liệu công trình ⇒ THÔNG TIN | QCVN 10:2025/BCA 2.2.4, Phụ lục G | Q:9, 13 tới 19 | `g1_*` | `XetG1`, `LapSo` |
+| L12 | Phòng chưa có điểm đo | mọi phòng đều có | CẢNH BÁO: giảm bước lưới | — | — | — | `Kiem1`, `LapSo` |
+
+Chỉ nhắc, không kết luận: dải tần 200 Hz tới 5 000 Hz của loa (Q:30); buồng bệnh (B:529); đèn chớp ở hành lang, lối ra, nơi có người khiếm thính, khu hạn chế âm thanh (B:537, 539, 543).
+
+### 18.2 Lỗi chặn (`KqAmThanh.Loi`: không ra số, không vẽ bảng)
+Chưa có phòng để kiểm; loại thiết bị thiếu mức âm, khoảng cách đo, công suất hoặc cao lắp; thiếu ồn nền của loại phòng không có mặc định; cao lắp lớn hơn cao trần; ô sai đơn vị hoặc ngoài miền.
+
+### 18.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Văn bản, điều | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Mức âm loa ở 1 m | L₁ = S + 10·lg P | catalogue hãng (độ nhạy 1 W ở 1 m) | — | `TinhAmThanh.MucLoa` | — |
+| Mức âm tại điểm đo | L = Lref − 20·lg(r/rref) − ΣΔL, r không nhỏ hơn 0,5 m | nghịch đảo bình phương; ΔL của vách, cửa, r nhỏ nhất là quy ước | — | `TinhAmThanh.MucTai`, `MucTaiDiem` | — |
+| Cộng các nguồn cùng hệ | L = 10·lg Σ 10^(Lᵢ/10) | cộng năng lượng | — | `TinhAmThanh.Cong` | — |
+| Mức tổng kể cả ồn nền (loa) | 10·lg(10^(L/10) + 10^(Ln/10)) | QCVN 10:2025/BCA H.4 | Q:25 | `TinhAmThanh.Cong`, `Kiem1` | — |
+| Mức phải có, mức được phép | lấy lớn hơn của mức tối thiểu và ồn nền + mức vượt; trần trừ ồn nền | hai bộ luật ở 18.1 | B:527; Q:25, 26, 27 | `TinhAmThanh.Luat`, `Can`, `TranTinHieu` | như 18.1 |
+| Làm tròn | mức nhỏ nhất xuống, mức lớn nhất lên, 0,1 dBA; số in ra là số đem so | — | — | `TinhAmThanh.Xuong`, `Len` | — |
+| Đề xuất thêm thiết bị | nâng nấc loa, rồi thêm ở chỗ kéo được nhiều điểm thiếu nhất | không phải điều khoản: cách của plugin | — | `DeXuatAmThanh.DeXuat` | — |
