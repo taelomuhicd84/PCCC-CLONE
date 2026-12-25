@@ -80,30 +80,65 @@ namespace TKPCCC
             return kq;
         }
 
-        static readonly Regex TT_TA_MANH = new Regex(@"\b(?:(PHAN|KHU|KHOI|DOAN|BLOCK|THAP|TOA)(?:\s+(?:NHA|VUC))?\s*([A-Z]?\d{1,3}|[A-Z])|(?<1>TRUC)\s*(?<2>[A-Z\d]{1,3}(?:\s*[-–/]\s*[A-Z\d]{1,3})*))\b"),
-            TT_TA_KHOI = new Regex(@"\b(KHOI|BLOCK|THAP|TOA)(?:\s+NHA)?\s*(?<m>[A-Z]?\d{1,3}|[A-Z])(?:\s*(?:[,&+-]|\bVA\b)\s*(?<m>[A-Z]\d{0,3}))*\b");
+        // Các mã trong một danh sách cùng dạng: "KHỐI A, B", "KHỐI 1 VÀ 2", "KHỐI A VÀ KHỐI B", "THÁP T1, T2". Không phải mã khối: "KHỐI A - A01" (mã tờ), "- M&E", "- P.C.C.C", ", S=850M2", "- 1/100", "+3.600"
+        // "KIẾN TRÚC" không phải trục, "GIAI ĐOẠN" không phải đoạn, "HÚT KHÓI" không phải khối.
+        static readonly Regex TT_TA_TRUC = new Regex(@"(?<!\b(?:KIEN|CAU)\s+)\bTRUC\s*((?:[A-Z]{0,2}\d{1,3}|[A-Z]{1,2})(?:\s*[-–/]\s*(?:[A-Z]{0,2}\d{1,3}|[A-Z]{1,2}))*)\b"),
+            TT_TA_KHOI = new Regex(@"(?<!\b(?:GIAI|CONG|HUT|BAO|CHONG|THOAT|XA|NGAN|CHAN|DAU|DO)\s+)\b(PHAN|KHU|KHOI|DOAN|BLOCK|THAP|TOA)(?:\s+(?:NHA|VUC))?\s*(?:(?<m>\d{1,3})\b(?:NOI(?<m>(?:(?<=[-–])0|(?<=(?:[,;&+/]|\bVA|\bDEN)\s*)0)?[1-9]\d?)\b(?!\s*TANG\b(?!\s*\d)|\.\d|,\d{2}|\s*[/:]\s*\d{2}|\s*(?:M|CAN|PHONG|GIUONG|NGUOI|CHO|XE|LAN)\b))*|(?<m>[A-Z]\d{1,3})\b(?:NOI(?<m>[A-Z][1-9]\d?)\b)*|(?<m>[A-Z])\b(?:NOI(?!M\s*[&/]\s*E\b)(?<m>[A-Z])\b(?!\s*=|\s*:\s*\d|\.\s?[A-Z\d]))*)".Replace("NOI", @"(?<n>\s*(?:[,;&/~÷–-]|(?<!\s)\+|\+(?!\d)|\b(?:VA|DEN|TOI)\b)\s*)(?:\1\s+)?"));
+        /// Mã khối, khu, phần... ghi trong tên mặt bằng: "KHỐI A, B" ⇒ "KHOI A", "KHOI B"; "KHỐI 1-3" ⇒ cả ba.
+        static List<string> TT_TaMa(TT_TangTa t)
+        {
+            List<string> kq = new List<string>(); string chu = ChuVn.BoDau(t.Mb.Chu).ToUpperInvariant();
+            foreach (Match x in TT_TA_KHOI.Matches(chu))
+            {
+                CaptureCollection ma = x.Groups["m"].Captures, noi = x.Groups["n"].Captures;
+                for (int i = 0; i < ma.Count; i++)
+                {
+                    if (i > 0 && noi[i - 1].Value.Contains("/") && Regex.IsMatch(x.Groups[1].Value, "PHAN|KHU|DOAN") && char.IsDigit(ma[i].Value[0])) break; // "PHẦN 1/2": tờ 1 trên 2
+                    Func<string, string> dau = s => Regex.Replace(s, @"\d+$|(?<=^)[A-Z]$", ""); Func<string, int> so = s => char.IsDigit(s[s.Length - 1]) ? int.Parse(Regex.Match(s, @"\d+$").Value) : s[0];
+                    Func<int, string> ghi = v => x.Groups[1].Value + " " + dau(ma[i].Value) + (char.IsDigit(ma[i].Value[ma[i].Length - 1]) ? v.ToString() : ((char)v).ToString());
+                    int b = so(ma[i].Value), a = i > 0 && Regex.IsMatch(noi[i - 1].Value, "[~÷–-]|DEN|TOI") && dau(ma[i].Value) == dau(ma[i - 1].Value) ? so(ma[i - 1].Value) + 1 : b;
+                    for (int v = Math.Min(a, b); v <= b; v++) kq.Add(ghi(v));
+                }
+            }
+            foreach (Match x in TT_TA_TRUC.Matches(chu))                // "TRỤC 1-5" ⇒ bốn nhịp 1, 2, 3, 4: chung một trục biên ("5-9") vẫn là hai mảnh, chồng nhau ("3-9") thì không; trục số và trục chữ so riêng
+                foreach (string p in x.Groups[1].Value.Split('/'))
+                {
+                    Match a = Regex.Match(p, @"^\s*([A-Z]*?)(\d+|[A-Z])\s*(?:[-–]\s*\1(\d+|[A-Z])\s*)?$"); string d = a.Groups[2].Value, c = a.Groups[3].Success ? a.Groups[3].Value : d;
+                    if (!a.Success || char.IsDigit(d[0]) != char.IsDigit(c[0])) { kq.Add("TRUC " + p.Trim()); continue; }
+                    bool so = char.IsDigit(d[0]); int u = so ? int.Parse(d) : d[0], v = so ? int.Parse(c) : c[0];
+                    for (int i = Math.Min(u, v); i < Math.Max(u, v) || i == u && u == v; i++) kq.Add("TRUC" + a.Groups[1].Value + (so ? "1 " : "A ") + i);
+                }
+            return kq.Distinct().ToList();
+        }
         /// Hai khối nhà (khối, block, tháp, toà) có danh sách tầng khác nhau trong một cửa sổ: nối chung thì khối thấp tính theo số tầng khối cao, nên dừng.
+        /// Mặt bằng ghi nhiều khối là mặt bằng chung: tính cho từng khối nó ghi, nhưng khối chỉ có mặt bằng chung thì không đem ra so.
         static void TT_TaKhoiNha(List<TT_TangTa> ds)
         {
-            Dictionary<string, List<string>> tang = new Dictionary<string, List<string>>();
+            Dictionary<string, List<string>> tang = new Dictionary<string, List<string>>(); HashSet<string> rieng = new HashSet<string>();
             foreach (TT_TangTa t in ds)
-                foreach (Match x in TT_TA_KHOI.Matches(ChuVn.BoDau(t.Mb.Chu).ToUpperInvariant()))
-                    foreach (Capture c in x.Groups["m"].Captures)
-                    {
-                        string k = x.Groups[1].Value + " " + c.Value;
-                        if (!tang.ContainsKey(k)) tang[k] = new List<string>();
-                        tang[k].AddRange(TT_TaKhoaTang(t));
-                    }
-            foreach (var g in tang.GroupBy(x => x.Key.Split(' ')[0]))
+            {
+                List<string> khoi = TT_TaMa(t).FindAll(x => Regex.IsMatch(x, "^(KHOI|BLOCK|THAP|TOA) "));
+                if (khoi.Count == 1) rieng.Add(khoi[0]);
+                foreach (string k in khoi)
+                {
+                    if (!tang.ContainsKey(k)) tang[k] = new List<string>();
+                    tang[k].AddRange(TT_TaKhoaTang(t));
+                }
+            }
+            foreach (var g in tang.Where(x => rieng.Contains(x.Key)).GroupBy(x => x.Key.Split(' ')[0]))
                 if (g.Select(x => TangTa.Gon(x.Value)).Distinct().Count() > 1)
                     throw new System.Exception("cửa sổ có nhiều khối nhà, danh sách tầng khác nhau: " + string.Join("; ", g.Select(x => x.Key.Replace("KHOI", "KHỐI").Replace("THAP", "THÁP").Replace("TOA", "TOÀ") + " " + TangTa.Goi(TangTa.Gon(x.Value)))) + ". Quét từng khối một, xuất xong khối này mới quét khối kia; tên tầng ghi sai thì sửa tên mặt bằng");
         }
 
-        /// Tên hai mặt bằng ghi hai phần, khu, khối, đoạn, block, tháp, toà, trục khác nhau.
+        /// Tên hai mặt bằng ghi hai phần, khu, khối, đoạn, block, tháp, toà, trục khác nhau. Có mã chung ("KHỐI A, B" và "KHỐI B") thì không phải hai mảnh.
         static bool TT_TaKhacManh(TT_TangTa a, TT_TangTa b)
         {
-            return TT_TA_MANH.Matches(ChuVn.BoDau(a.Mb.Chu).ToUpperInvariant()).Cast<Match>().Any(x => TT_TA_MANH.Matches(ChuVn.BoDau(b.Mb.Chu).ToUpperInvariant()).Cast<Match>().Any(y => x.Groups[1].Value == y.Groups[1].Value && x.Groups[2].Value != y.Groups[2].Value));
+            ILookup<string, string> ma = TT_TaMa(a).ToLookup(x => x.Split(' ')[0]), mb = TT_TaMa(b).ToLookup(x => x.Split(' ')[0]);
+            return ma.Any(g => mb.Contains(g.Key) && !g.Intersect(mb[g.Key]).Any());
         }
+
+        /// Hai buồng ở hai tầng cách nhau dưới mức này (m) là một buồng.
+        static double TT_TaGanNhau(TT_PhTa p, TT_PhTa q) { return Math.Max(TT_TA_BUONG, Math.Min(Math.Min(p.W, p.H), Math.Min(q.W, q.H)) / 2); }
 
         /// Cửa sổ có cả TẦNG 1 và LẦU 1, không có trệt: lầu n là tầng n+1.
         static void TT_TaLau(List<TT_TangTa> ds, List<string> luuY)
@@ -402,14 +437,23 @@ namespace TKPCCC
             // Gom: cùng loại, trùng chỗ; không thì cùng một tên riêng
             List<List<TT_PhTa>> he = new List<List<TT_PhTa>>();
             Func<TT_PhTa, double> cx = p => p.X + ds[p.T].Dx, cy = p => p.Y + ds[p.T].Dy;
+            Func<TT_PhTa, TT_PhTa, double> xa = (p, q) => Math.Sqrt((cx(p) - cx(q)) * (cx(p) - cx(q)) + (cy(p) - cy(q)) * (cy(p) - cy(q)));
             foreach (TT_PhTa p in chon.OrderBy(x => x.T).ThenBy(x => Math.Round(x.X)).ThenBy(x => x.Y))
             {
-                Func<TT_PhTa, double> xa = q => Math.Sqrt((cx(p) - cx(q)) * (cx(p) - cx(q)) + (cy(p) - cy(q)) * (cy(p) - cy(q)));
                 List<List<TT_PhTa>> co = he.FindAll(h => h[0].Loai == p.Loai && h.TrueForAll(q => q.T != p.T && !TT_TaKhacManh(ds[q.T], ds[p.T])) && TT_TaSanhHam(ds, h[0], chon) == TT_TaSanhHam(ds, p, chon));
-                List<TT_PhTa> v = co.Where(h => h.Exists(q => xa(q) < Math.Max(TT_TA_BUONG, Math.Min(Math.Min(p.W, p.H), Math.Min(q.W, q.H)) / 2))).OrderBy(h => h.Min(xa)).FirstOrDefault()
+                List<TT_PhTa> v = co.Where(h => h.Exists(q => xa(p, q) < TT_TaGanNhau(p, q))).OrderBy(h => h.Min(q => xa(p, q))).FirstOrDefault()
                     ?? co.Find(h => p.Ten != "" && Regex.IsMatch(p.Ten, @"\d") && h[0].Ten == p.Ten);
                 if (v == null) he.Add(new List<TT_PhTa> { p }); else v.Add(p);
             }
+            // Cùng chỗ, không chung tầng nào, chỉ khác phần ghi trong tên ("TẦNG HẦM KHU A", "TẦNG 1-5 KHU B"): tách ra là thiếu tầng, nên nối và kể ra
+            for (int i = 0; i < he.Count; i++)
+                for (int j = he.Count - 1; j > i; j--)
+                {
+                    List<TT_PhTa> a = he[i], b = he[j]; Func<List<TT_PhTa>, IEnumerable<string>> tang = h => h.SelectMany(p => TT_TaKhoaTang(ds[p.T])), ten = h => h.Select(p => "\"" + ds[p.T].Mb.Chu + "\"").Distinct();
+                    if (a[0].Loai != b[0].Loai || tang(a).Intersect(tang(b)).Any() || TT_TaSanhHam(ds, a[0], chon) != TT_TaSanhHam(ds, b[0], chon) || !a.Exists(p => b.Exists(q => TT_TaKhacManh(ds[p.T], ds[q.T]) && xa(p, q) < TT_TaGanNhau(p, q)))) continue;
+                    ke.Add((a[0].Loai == LoaiHe.BuongThang ? "Buồng thang" : a[0].Loai == LoaiHe.GiengThang ? "Giếng thang máy" : "Khoang đệm") + " ở " + string.Join(", ", ten(a)) + " và ở " + string.Join(", ", ten(b)) + " cùng chỗ: tên ghi hai phần khác nhau nhưng không trùng tầng nào, máy nối làm một hệ. Là hai buồng riêng thì quét từng phần một.");
+                    he[i] = a.Concat(b).OrderBy(p => p.T).ToList(); he.RemoveAt(j);
+                }
             he.RemoveAll(h =>                                           // D.10 a: giếng có khoang đệm tăng áp ở MỌI cửa ra thì không cấp vào giếng
             {
                 if (h[0].Loai != LoaiHe.GiengThang || coPa || h.Exists(p => ttTaBam.Exists(b => b.Loai == LoaiHe.GiengThang && p.P.Trong(b.X - p.Mb.GocX, b.Y - p.Mb.GocY)))) return false;
@@ -434,6 +478,7 @@ namespace TKPCCC
                 else if (rieng != null && !kq.Exists(x => x.Ten() == rieng) && he.Count(x => x.Exists(p => p.Ten == rieng)) == 1) ten = rieng;
                 HeTa n = PhienTangAp.TaoHe(loai, ten, khoa);
                 TT_TaBangCua(ds, h, n, nho);
+                foreach (int j in h.Select(p => p.T).Distinct()) if (!h.Exists(p => p.T == j && p.Cua.Count > 0)) n.BuongKhongCua.Add(new KeyValuePair<string, List<string>>(ds[j].Sot == "" ? "" : TT_TaSot(ds[j]), TT_TaKhoaTang(ds[j])));
                 string vi = string.Join("; ", h.Select(p => p.Vi).Where(s => s != "").Distinct().Take(3)), kieu = "";
                 if (loai == LoaiHe.KhoangDem) { int k = TT_TaKieu(ds, h, chon); PhienTangAp.Dat(n, "TA_KIEU", ThamSoTa.KIEU[k].Ten, NguonSo.BanVe); kieu = " Loại máy chọn: " + ThamSoTa.KIEU[k].Ten + "."; }
                 ke.Add(ten + TT_TaTang(ds, h) + ": " + (vi == "" ? "" : vi + "; ") + (n.Cua.Count == 0 ? "không đọc được cửa nào, thêm ở bảng cửa" : n.Cua.Count + " dòng cửa: " + string.Join(", ", n.Cua.Select(c => c.Ten + " " + c.Rong + " m, tầng " + c.Tang))) + "." + kieu);
@@ -450,6 +495,7 @@ namespace TKPCCC
             return kq;
         }
 
+        static string TT_TaSot(TT_TangTa t) { return t.Sot + ": máy đọc được " + TangTa.Goi(t.Ten); }
         static List<string> TT_TaKhoaTang(TT_TangTa t) { string loi; return TangTa.Doc(t.Ten, out loi); }
         static string TT_TaTang(List<TT_TangTa> ds, List<TT_PhTa> h) { return " (tầng " + TangTa.Gon(h.SelectMany(p => TT_TaKhoaTang(ds[p.T]))) + ")"; }
 
@@ -488,7 +534,7 @@ namespace TKPCCC
                 CuaTa c = dong[i][0].O; int k = i;
                 List<double[]> cho = dong[i].Select((d, j) => new double[] { d.X + ds[tang[k][j]].Mb.GocX, d.Y + ds[tang[k][j]].Mb.GocY }).ToList();
                 c.Tang = TangTa.Gon(tang[i].SelectMany(j => TT_TaKhoaTang(ds[j])));
-                c.Sot = string.Join("; ", tang[i].Where(j => ds[j].Sot != "").Select(j => ds[j].Sot + ": máy đọc được " + TangTa.Goi(ds[j].Ten)).Distinct());
+                c.Sot = string.Join("; ", tang[i].Where(j => ds[j].Sot != "").Select(j => TT_TaSot(ds[j])).Distinct());
                 c.Khoa = TT_TaKhoa(nho, n.Khoa, "cua", cho, TT_TA_KHOP);
                 string ten = c.Ten;
                 for (int s = 2; n.Cua.Exists(x => x.Ten == c.Ten); s++) c.Ten = ten + " " + s;

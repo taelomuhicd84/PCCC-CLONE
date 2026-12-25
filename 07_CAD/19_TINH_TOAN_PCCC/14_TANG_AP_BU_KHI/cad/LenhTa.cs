@@ -104,6 +104,7 @@ namespace TKPCCC
             PhienTangAp.ThuMucKq = TT_ThuMucKetQua(db);
             PhienTangAp.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_TA] = PhienTangAp.DauBanVe;
+            PhienTangAp.DongBo13();                                     // lần lấy số ở trên có thể hỏng: câu in ra phải nói đúng nguồn của số đang giữ
             foreach (string s in PhienTangAp.LuuYCon()) ed.WriteMessage("\n[TKPCCC] " + s);
             PhienTangAp.LuuY.AddRange(ke); PhienTangAp.LuuY.AddRange(luuY);
             TT_In(ed, "TANGAP", "mat_bang=" + ds.Count + " he=" + PhienTangAp.He.Count + " cua=" + PhienTangAp.He.Sum(x => x.Cua.Count));

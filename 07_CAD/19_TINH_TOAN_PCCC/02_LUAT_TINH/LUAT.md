@@ -169,7 +169,7 @@ Phụ lục D cho mục tiêu (áp dư, vận tốc, khoảng cách), KHÔNG cho
 | T15 | Van ngăn cháy thường đóng trên nhánh | chỉ nêu yêu cầu | THÔNG TIN, kỹ sư kiểm; hệ một khoang đệm không cần van | QCVN 06 D.13 d, e | D:243, 249 | `ei_van_ccc`, `ei_van_n`, `ei_van_khac` | `ViTri` |
 | T16 | Cột áp quạt | H chọn ≥ H cần | KHÔNG ĐẠT; ô trống ⇒ THÔNG TIN kèm gợi ý | bảng mẫu cột áp quạt (phép tính 13) | — | — | `OngTa.Ghi` |
 | T17 | Vận tốc trong trục đứng, qua miệng cấp | V ≤ ô nhập; cỡ do máy tự chọn theo chính ô đó ⇒ THÔNG TIN, không tính là đạt | CẢNH BÁO | quy ước, CHƯA CÓ NGUYÊN VĂN | — | — | `OngTa.Ghi` |
-| T18 | Số tầng; số tầng cấp cùng lúc; số tầng trục đi qua | khớp bảng cửa; tên mặt bằng đọc được hết, hoặc cột Tầng đã sửa tay; không lớn hơn số tầng phục vụ; quạt trên mái thì biết đủ tầng từ hệ lên mái | CẢNH BÁO, nêu tên tầng thiếu cửa, tên mặt bằng đọc chưa hết | QCVN 06 D.11 (rò qua cửa mọi tầng) | D:213 | — | `DatTang`, `OngTa.Ghi` |
+| T18 | Số tầng; số tầng cấp cùng lúc; số tầng trục đi qua | khớp bảng cửa; tầng có buồng thì có cửa trong bảng; tên mặt bằng đọc được hết, hoặc cột Tầng đã sửa tay; không lớn hơn số tầng phục vụ; quạt trên mái thì biết đủ tầng từ hệ lên mái | CẢNH BÁO, nêu tên tầng thiếu cửa, tên mặt bằng đọc chưa hết | QCVN 06 D.11 (rò qua cửa mọi tầng) | D:213 | — | `DatTang`, `OngTa.Ghi` |
 | T19 | Bù khí: lưu lượng khói khớp phép tính 13 | đúng số đang có của hệ hút khói đã lấy | CẢNH BÁO: hệ hút khói đã đổi hoặc không còn | QCVN 06 D.14.5 | D:267 | — | `BuKhi`, `PhienTangAp.DongBo13` |
 
 Loại cửa quyết định cửa nào được coi là mở: chỉ cửa vào và cửa ra ngoài trời. Cửa thang máy và cửa phòng phụ (WC; kho, phòng kỹ thuật dưới 30 m², quy ước) luôn đóng, chỉ tính rò. Phòng không có tên trên bản vẽ KHÔNG phải phòng phụ.

@@ -133,10 +133,17 @@ namespace TKPCCC.TinhToan.TangAp
             TangTa.Xep(d);
             foreach (IGrouping<string, CuaSoTa> g in kq.Cua.Where(delegate(CuaSoTa s) { return s.Cua.ConSot().Length > 0; }).GroupBy(delegate(CuaSoTa s) { return s.Cua.ConSot(); }))
                 kq.So.ThemKiem("Số tầng", "tên mặt bằng đọc được hết", g.Key, false, true, D + "D.11").GhiChu = "Tên mặt bằng còn phần máy chưa hiểu, có thể thiếu tầng, thiếu lưu lượng. Sửa cột Tầng của " + string.Join(", ", g.Select(delegate(CuaSoTa s) { return s.Ten; }).ToArray()) + ". Đã đủ tầng thì gõ thêm chữ tầng, vd \"tầng " + g.First().Cua.Tang + "\".";
+            Predicate<string> co = delegate(string t) { return kq.Cua.Exists(delegate(CuaSoTa s) { return s.Tang.Contains(t); }); };
+            List<string> khongCua = new List<string>();
+            foreach (KeyValuePair<string, List<string>> b in kq.He.BuongKhongCua)
+                if (b.Key.Length == 0) khongCua.AddRange(b.Value.FindAll(delegate(string t) { return !co(t); }));
+                else if (!b.Value.Exists(co)) kq.So.ThemKiem("Số tầng", "tên mặt bằng đọc được hết", b.Key, false, true, D + "D.11").GhiChu = "Mặt bằng này có buồng của hệ, tên còn phần máy chưa hiểu, và máy không đọc được cửa nào ở đó. Thêm đủ các tầng vào cột Tầng của bảng cửa.";
+            if (khongCua.Count > 0)
+                kq.So.ThemKiem("Số tầng", "tầng có buồng thì có cửa trong bảng cửa", TangTa.Goi(TangTa.Gon(khongCua)) + " chưa có dòng cửa nào", false, true, D + "D.11").GhiChu = "Mặt bằng có buồng của hệ ở các tầng này nhưng máy không đọc được cửa: khí rò ở đó chưa tính, lưu lượng đang thiếu. Thêm các tầng này vào cột Tầng của bảng cửa.";
             if (coCua > n)
                 kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", V(go) + " tầng, bảng cửa có " + coCua, false, true, "").GhiChu = "Trục đứng tính theo số tầng của bảng cửa.";
             if ((kq.He.Loai == LoaiHe.BuongThang || kq.He.Loai == LoaiHe.GiengThang) && n > Math.Max(1, coCua))
-                kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", n + " tầng, bảng cửa có " + coCua, false, true, D + "D.11").GhiChu = "Khí rò qua cửa các tầng này chưa tính, lưu lượng đang thiếu: " + TangTa.Gon(d.FindAll(delegate(string t) { return !kq.Cua.Exists(delegate(CuaSoTa s) { return s.Tang.Contains(t); }); })) + ". Thêm vào cột Tầng của bảng cửa.";
+                kq.So.ThemKiem("Số tầng", "ô Số tầng khớp bảng cửa", n + " tầng, bảng cửa có " + coCua, false, true, D + "D.11").GhiChu = "Khí rò qua cửa các tầng này chưa tính, lưu lượng đang thiếu: " + TangTa.Gon(d.FindAll(delegate(string t) { return !co(t); })) + ". Thêm vào cột Tầng của bảng cửa.";
             if (kq.He.Loai == LoaiHe.BuKhi && double.IsNaN(go) && Hk.Chon(kq.He.Ts, "TA_BUKIEU") != 1 && kq.Nha != null && TangTa.ThuTu(kq.Nha[0]) < 0)
                 kq.So.GhiChu.Add("Nhà có tầng hầm. Phép tính 13 không ghi hệ hút khói ở tầng nào, nên máy coi hệ bù khí này ở tầng 1. Hệ cho tầng hầm thì gõ ô Số tầng trục phục vụ bằng số tầng trục đi qua, kể cả tầng hầm.");
             if ((kq.He.Loai == LoaiHe.KhoangDem || kq.He.Loai == LoaiHe.BuKhi) && So(kq, "TA_NTC") > d.Count)

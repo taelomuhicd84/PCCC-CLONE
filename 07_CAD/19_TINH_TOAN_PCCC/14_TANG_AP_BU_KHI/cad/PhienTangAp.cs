@@ -19,8 +19,14 @@ namespace TKPCCC.TinhToan.TangAp
         const string KHOA_BU = "BuKhi|13|", BO_SO = "Đã bỏ số liệu gõ tay của ";
         public static readonly List<string> LuuY = new List<string>();  // việc plugin tự làm ở lần quét gần nhất
         static readonly Dictionary<string, string> TenQuet = new Dictionary<string, string>(); // khoá ⇒ tên hệ lúc quét, LuuY gọi hệ bằng tên đó
-        static readonly List<HeTa> Trung = new List<HeTa>();            // hệ bù khí thêm tay (chẵn), hệ quét vừa lập (lẻ): có thể là một
-        static string CauTrung(HeTa tay, HeTa quet) { return "Đang có hệ " + tay.Ten() + " thêm tay, chưa gắn hệ hút khói nào. Lần quét vừa lập thêm hệ " + quet.Ten() + " cho hệ hút khói ở phép tính 13. Hai hệ cùng bù cho một hệ hút khói thì xoá bớt một."; }
+        /// Hai hệ bù khí có thể là một: hệ thêm tay chưa gắn hệ hút khói bên cạnh hệ quét lập, hoặc cùng lấy số một hệ hút khói. "" = không.
+        static string CauTrung(HeTa a, HeTa b)
+        {
+            if (a.Loai != LoaiHe.BuKhi || b.Loai != LoaiHe.BuKhi) return "";
+            if (a.He13.Length > 0 && a.He13 == b.He13) return "Hai hệ " + a.Ten() + " và " + b.Ten() + " cùng bù khí cho hệ hút khói " + a.He13 + " ở phép tính 13: xoá bớt một.";
+            if (LaBu(a)) { HeTa t = a; a = b; b = t; }
+            return a.Khoa.Length > 0 || a.He13.Length > 0 || !LaBu(b) ? "" : "Đang có hệ " + a.Ten() + " thêm tay, chưa gắn hệ hút khói nào, bên cạnh hệ " + b.Ten() + " máy lập cho hệ hút khói ở phép tính 13. Hai hệ cùng bù cho một hệ hút khói thì xoá bớt một.";
+        }
         /// Các hệ còn dùng ở phép tính 13. Phần CAD gán Lenh.TT_HkDsHe: bỏ cả hệ mà phép tính 13 đã bỏ.
         public static Func<List<string>> DsHe13 = PhienHutKhoi.DsHe;
         public const string CHUA_LAP = "Chưa lập hệ bù khí", CHUA_BU = "Hệ hút khói ở phép tính 13 chưa có hệ bù khí: ", LUU_THANG = "Bản vẽ không cho biết loại buồng thang", LUU_CUA = "Mặt bằng không ghi chiều cao cửa", LUU_CAO = "Mặt bằng không ghi cao tầng";
@@ -53,7 +59,7 @@ namespace TKPCCC.TinhToan.TangAp
         /// Cùng Khoa: ô, cột cửa đã gõ tay thắng số quét, có báo khi bản vẽ đổi. Hệ thêm tay, cửa thêm tay còn nguyên. Hệ, cửa hết trên bản vẽ thì bỏ. Bản vẽ khác ⇒ bỏ hết số cũ, có báo.
         public static void DatQuet(string banVe, List<HeTa> quet)
         {
-            LuuY.Clear(); TenQuet.Clear(); Trung.Clear();
+            LuuY.Clear(); TenQuet.Clear();
             if (KhacBanVe(banVe))
             {
                 if (He.Exists(SuaTay)) LuuY.Add(BO_SO + Path.GetFileName(BanVe) + ".");
@@ -73,7 +79,6 @@ namespace TKPCCC.TinhToan.TangAp
                     List<string> con = He13();
                     foreach (HeTa y in cu.FindAll(delegate(HeTa z) { return LaBu(z) && z.He13.Length > 0 && !con.Contains(z.He13); }))
                         LuuY.Add("Phép tính 13 không còn hệ " + y.He13 + ". Hệ " + y.Ten() + " vẫn giữ số cũ, hệ " + h.Ten() + " vừa lập thêm. Nếu là một hệ đã đổi tên thì gõ lại ở hệ " + h.Ten() + " các số đã sửa ở hệ " + y.Ten() + ", rồi mới xoá hệ " + y.Ten() + ".");
-                    foreach (HeTa y in cu.FindAll(delegate(HeTa z) { return z.Loai == LoaiHe.BuKhi && z.He13.Length == 0; })) Trung.AddRange(new HeTa[] { y, h });
                 }
                 else if (KhoaHe.Contains(h.Khoa)) LuuY.Add("Hệ " + h.Ten() + " đã xoá được thêm lại vì còn trên bản vẽ; không tính thì xoá lần nữa, hoặc bấm vào buồng đó lúc quét để bỏ.");
                 moi.Add(h);
@@ -165,7 +170,7 @@ namespace TKPCCC.TinhToan.TangAp
                 else if (s.StartsWith(LUU_CAO, StringComparison.Ordinal)) bo = !He.Exists(delegate(HeTa h) { return h.Loai != LoaiHe.BuKhi && Hk.Tim(h.Ts, "TA_HT").Nguon != NguonSo.Nhap; });
                 if (!bo) d.Add(s);
             }
-            for (int i = 0; i < Trung.Count; i += 2) if (He.Contains(Trung[i]) && He.Contains(Trung[i + 1]) && Trung[i].He13.Length == 0) d.Add(CauTrung(Trung[i], Trung[i + 1]));
+            for (int i = 0; i < He.Count; i++) for (int j = 0; j < i; j++) { string s = CauTrung(He[j], He[i]); if (s.Length > 0) d.Add(s); }
             foreach (HeTa h in He)                                      // số và nguồn đang tính, không phải lúc quét
             {
                 if (h.Loai != LoaiHe.BuKhi || h.He13.Length == 0) continue;
