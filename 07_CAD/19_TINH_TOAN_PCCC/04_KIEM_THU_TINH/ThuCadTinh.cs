@@ -18,6 +18,7 @@
 // HKNGANG, HKNGANGC, HKNGANGN (hành lang vòng có hành lang ngang 2 m nối thẳng góc giữa hai khối phòng, cho PCCC_TT_HK_TUDONG; C: hai đầu hành lang ngang có cửa hai cánh; N: cửa cuốn chỉ vẽ một nét).
 // MP (nền mô phỏng: HKCUA thêm đèn sự cố, block gán bằng PCCC_GAN lệch điểm chèn, đèn trong block lồng, đèn giữa tường), KIEMMP (quét, thiết bị, tia, vẽ hai lần, ảnh PNG),
 // MPTHAT (bản vẽ đang mở: quét cửa sổ TKPCCC_MP_HOP, một nguồn giả lập giữa mỗi phòng, vẽ và xuất ảnh vào TKPCCC_MP_PNG).
+// DR (phép tính 17: tầng 1 hành lang, hai phòng, WC trong phòng; tầng 2 sảnh thông hành lang qua ô trống), KIEMDR (phòng của phiên, đếm đèn, bản đồ, bảng trên bản vẽ), DRANH (ghi PNG từng bản đồ vào TKPCCC_MP_PNG),
 // AQTAY (thay lưới thiết bị của trang 16: đầu nhiệt sửa tay 59 thành 65, thêm một dòng), KIEMAQ (bảng ắc quy trên bản vẽ).
 // Biên dịch: acdbmgd + accoremgd + TKPCCC.Cad.dll (PhienThuyLuc). Không nằm trong glob build.bat (04_KIEM_THU_TINH không có thư mục cad/).
 using System;
@@ -34,6 +35,7 @@ using Autodesk.AutoCAD.Geometry;
 using Autodesk.AutoCAD.Runtime;
 using TKPCCC.TinhToan;
 using TKPCCC.TinhToan.AcQuy;
+using TKPCCC.TinhToan.DoRoi;
 using TKPCCC.TinhToan.HutKhoi;
 using TKPCCC.TinhToan.MoPhong;
 using TKPCCC.TinhToan.ThuyLuc;
@@ -105,6 +107,8 @@ namespace TKPCCC.ThuTinh
                 if (ca == "HKMOI") { XoaPhienHk(); return; }
                 if (ca == "KIEMMP") { KiemMp(doc); return; }
                 if (ca == "MPTHAT") { MpThat(doc); return; }
+                if (ca == "KIEMDR") { KiemDr(doc); return; }
+                if (ca == "DRANH") { AnhDr(); return; }
                 if (ca == "KIEMHE") { KiemHe(ed); return; }
                 if (ca == "HKCOPY" || ca == "HKBOTEN" || ca == "HKTHEM") { SuaMatBang(ca); return; }
                 if (ca == "HKDUNG" || ca == "HKTHOI") { typeof(TKPCCC.Lenh).GetField("ttHkThuDung", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, ca == "HKDUNG" ? "HK-T2-HL" : ""); return; }
@@ -165,6 +169,7 @@ namespace TKPCCC.ThuTinh
                         case "HKNGANG": NgangHk(false); break;
                         case "HKCUA": CuaHk(); break;
                         case "MP": CuaHk(); TbMpThu(); break;
+                        case "DR": CaDr(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
                         default: ed.WriteMessage("\n[THU] khong co ca " + ca); return;
@@ -185,6 +190,7 @@ namespace TKPCCC.ThuTinh
             PhienThuyLuc.KNhap.Clear(); PhienThuyLuc.DnNhap.Clear(); PhienThuyLuc.DauBanVe = "";
             PhienThuyLuc.TuHopThoai = false; PhienThuyLuc.TangDangChon = -1; PhienThuyLuc.Nhan.Clear();
             PhienAcQuy.Tb.Clear(); PhienAcQuy.Ts.Clear(); PhienAcQuy.BanVe = "";
+            PhienDoRoi.Phong.Clear(); PhienDoRoi.Den.Clear(); PhienDoRoi.Ts.Clear(); PhienDoRoi.BanVe = "";
             XoaPhienHk();
         }
 
@@ -384,6 +390,69 @@ namespace TKPCCC.ThuTinh
                 doc.Editor.WriteMessage("\n[THU] MPVE ve=" + VeMpThu(doc, bd, "THU-" + ++i) + " " + DemMp(doc.Database, 0));
                 File.WriteAllBytes(Path.Combine(dir, "mat_bang_that_" + i + ".png"), AnhMoPhong.Png(bd, 2400));
             }
+        }
+
+        // ---------------- phép tính 17 độ rọi ----------------
+
+        /// Tầng 1: hành lang 20 × 2 m, đầu trái có cửa ra ngoài, đèn giữa (10; 5), exit (0,5; 5). PHÒNG HỌP 20 × 3,8 m, cửa 1 m ở x = 2..3 ra hành lang. VĂN PHÒNG 10 × 3,8 m, cửa ở x = 1..2 ra hành lang, có bình chữa cháy;
+        /// WC chỉ có cửa vào VĂN PHÒNG: không phải lối ra. Tầng 2: SẢNH 6 × 6 m có đèn giữa (43; 3), ô trống 1,4 m không cửa sang hành lang 13,8 × 2 m không đèn.
+        /// Chưa có mã: hai "DEN KHAN CAP" (tên), một "AAA" có chữ EXIT trong ruột, một sơ đồ thoát nạn có chữ (không phải đèn).
+        void CaDr()
+        {
+            Layer("TUONG");
+            foreach (double[] n in new double[][] {
+                new double[] { 3000,3800, 20000,3800, 20000,0, 0,0, 0,3800, 2000,3800, 2000,4000, 0,4000, 0,4400, -200,4400, -200,-200, 20200,-200, 20200,10200, -200,10200, -200,5600, 0,5600, 0,6000, 1000,6000, 1000,6200, 0,6200, 0,10000,
+                    10000,10000, 10000,8500, 10200,8500, 10200,10000, 20000,10000, 20000,6200, 10200,6200, 10200,7500, 10000,7500, 10000,6200, 2000,6200, 2000,6000, 20000,6000, 20000,4000, 3000,4000, 3000,3800 },
+                new double[] { 46000,2300, 46000,0, 40000,0, 40000,6000, 46000,6000, 46000,3700, 46200,3700, 46200,4000, 60000,4000, 60000,2000, 46200,2000, 46200,2300, 46000,2300 },
+                new double[] { 39800,-200, 46200,-200, 46200,1800, 60200,1800, 60200,4200, 46200,4200, 46200,6200, 39800,6200, 39800,-200 } })
+                for (int i = 0; i + 3 < n.Length; i += 2) Them(new Line(new Point3d(n[i], n[i + 1], 0), new Point3d(n[i + 2], n[i + 3], 0)) { Layer = "TUONG" });
+            ObjectId cua = KhoiCuaThu();
+            foreach (double[] c in new double[][] { new double[] { 2000, 3800, 1, -1, 0 }, new double[] { 1000, 6200, 1, 1, 0 }, new double[] { 10000, 7500, 1, 1, 90 }, new double[] { -100, 4400, 0.6, 0.6, 90 }, new double[] { -100, 5600, -0.6, 0.6, 90 } })
+                Them(new BlockReference(new Point3d(c[0], c[1], 0), cua) { ScaleFactors = new Scale3d(c[2], c[3], 1), Rotation = c[4] * Math.PI / 180, Layer = "0" });
+            ChuHk(12000, 1500, "PHÒNG HỌP", 250); ChuHk(14000, 8000, "WC", 250); ChuHk(14000, 4800, "HÀNH LANG", 250); ChuHk(6000, -3000, "MẶT BẰNG TẦNG 1", 500);
+            ChuHk(41000, 4500, "SẢNH", 250); ChuHk(52000, 2800, "HÀNH LANG", 250); ChuHk(46000, -3000, "MẶT BẰNG TẦNG 2", 500);
+            foreach (double[] p in new double[][] { new double[] { 10000, 5000 }, new double[] { 43000, 3000 } }) Them(new BlockReference(new Point3d(p[0], p[1], 0), Khoi("DEN_SUCO")) { Layer = "0" });
+            Them(new BlockReference(new Point3d(500, 5000, 0), Khoi("DEN_EXIT")) { Layer = "0" });
+            Them(new BlockReference(new Point3d(9000, 9000, 0), Khoi("BINH_BOT")) { Layer = "0" });
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            BlockTableRecord kt = new BlockTableRecord { Name = "KIEN TRUC" }; ObjectId idKt = bt.Add(kt); tr.AddNewlyCreatedDBObject(kt, true); // tên phòng nằm trong block kiến trúc
+            foreach (DBText t in new DBText[] { new DBText { TextString = "VĂN PHÒNG", Height = 250, Position = new Point3d(4000, 8500, 0), Layer = "0" }, new DBText { TextString = "+0.750", Height = 250, Position = new Point3d(14000, 9000, 0), Layer = "0" } }) { kt.AppendEntity(t); tr.AddNewlyCreatedDBObject(t, true); }
+            Them(new BlockReference(Point3d.Origin, idKt) { Layer = "0" });
+            foreach (string[] k in new string[][] { new string[] { "DEN KHAN CAP", "", "8000,1000", "9000,1000" }, new string[] { "AAA", "EXIT", "1000,1000" }, new string[] { "SDTN_1", "SƠ ĐỒ CHỈ DẪN THOÁT NẠN - EXIT", "3000,1000" } })
+            {
+                BlockTableRecord b = new BlockTableRecord { Name = k[0] }; ObjectId id = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+                List<Entity> con = new List<Entity> { new Circle(Point3d.Origin, Vector3d.ZAxis, 100) }; if (k[1] != "") con.Add(new DBText { TextString = k[1], Height = 60 });
+                foreach (Entity e in con) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+                foreach (string v in k.Skip(2)) { string[] o = v.Split(','); Them(new BlockReference(new Point3d(double.Parse(o[0]), double.Parse(o[1]), 0), id) { Layer = "0" }); }
+            }
+        }
+
+        static void KiemDr(Document doc)
+        {
+            Editor ed = doc.Editor;
+            foreach (PhongDr p in PhienDoRoi.Phong)
+                ed.WriteMessage("\n[THU] DRPHONG " + p.Tang + " loai=" + p.Loai + " dieu=" + p.Dieu.Replace(' ', '_') + " den=" + p.Den.Count(d => d.TrongPhong) + " ngoai=" + p.Den.Count(d => !d.TrongPhong) + " bien=" + p.BienBao.Count(d => d.TrongPhong) + " pt=" + p.PhuongTien.Count
+                    + " ra=" + p.CuaRa.Count + " dx=" + p.DeXuat.Count + " xa=" + SoVn.Inv(p.XaNhat, 1) + " rong=" + SoVn.Inv(p.RongMay, 2) + " bo=" + p.LyDoBo.Replace(' ', '_') + " ten=" + p.Ten);
+            int den = 0, dau = 0, bang = 0;
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForRead))
+                {
+                    BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br == null) continue;
+                    if (br.Name == "DEN_SUCO") den++;
+                    if (DauHk(br).ContainsKey("doroiden")) dau++;
+                    if (DauHk(br).ContainsKey("doroi")) bang++;
+                }
+                tr.Commit();
+            }
+            ed.WriteMessage("\n[THU] KIEMDR den=" + den + " dau=" + dau + " bang=" + bang + " " + DemMp(doc.Database, 0));
+            foreach (string s in PhienDoRoi.LuuY) ed.WriteMessage("\n[THU] DRLUUY " + s);
+        }
+
+        static void AnhDr()
+        {
+            int i = 0; KqDoRoi kq = PhienDoRoi.Tinh();
+            foreach (BanDoMp bd in BanDoDr.Tao(kq)) File.WriteAllBytes(Path.Combine(Environment.GetEnvironmentVariable("TKPCCC_MP_PNG"), "ban_do_" + ++i + ".png"), AnhMoPhong.Png(bd, 2400));
         }
 
         /// Block cửa một cánh 1 m: bản lề ở gốc, đóng dọc +X, mở về +Y.
