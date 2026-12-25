@@ -121,6 +121,10 @@ public static partial class ThuTrangTl
         PhienDoRoi.LuuY.Add("T9: 1 chỗ sàn chưa thuộc vùng nào."); // cảnh báo của lần quét: bấm Bỏ không được làm mất
         bBo.PerformClick(); Bom(); Kt("DR bo de xuat: con canh bao luc quet, het cau de xuat", tt.Text.Contains("Lưu ý: T9: 1 chỗ sàn") && !tt.Text.Contains("Lưu ý: Đề xuất"), tt.Text); Kt("DR bo de xuat: phong hop lai khong dat", PhienDoRoi.Phong.Sum(p => p.DeXuat.Count) == 0 && O(gP, 1, 2).StartsWith("'KHÔNG ĐẠT'") && !tt.Text.Contains("Đã sửa số"), O(gP, 1, 2) + tt.Text);
 
+        PhienDoRoi.Phong[2].Den.Add(new TbDr { X = 19, Y = 4 }); dr.MoLai(); Bom(); Kt("DR den o phong khong phai xet: tom tat noi ro, khop ban do", tt.Text.Contains(" (1 ở phòng không phải xét"), tt.Text);
+        foreach (PhongDr p in PhienDoRoi.Phong) p.Den.Clear(); dr.MoLai(); Bom(); n = tt.Text.IndexOf("Lưu ý: T9");
+        Kt("DR khong co den nao: cau cua lan quet dung truoc danh sach khong dat", n > 0 && tt.Text.IndexOf("•") > n, tt.Text);
+
         // ----- 9. gõ liền: con trỏ ở lại lưới; sang AutoCAD khi ô còn mở thì số đã vào -----
         cs.Activate(); gD.Focus(); Go(gD, 0, 2, "185"); gD.CurrentCell = gD.Rows[0].Cells[3]; Bom(); Kt("DR go xong mot o: o ke mo san, khong mat con tro", PhienDoRoi.Den[0].Phi == "185" && gD.ContainsFocus && gD.IsCurrentCellInEditMode && gD.CurrentCell.ColumnIndex == 3, PhienDoRoi.Den[0].Phi + gD.ContainsFocus + gD.IsCurrentCellInEditMode);
         Go(gD, 0, 2, "190"); QuetDr("dr.dwg"); Kt("  nap lai khi o con mo: khong ghi de so vua quet", PhienDoRoi.Den[0].Phi == "185" && O(gD, 0, 2).StartsWith("'185'"), PhienDoRoi.Den[0].Phi + O(gD, 0, 2));

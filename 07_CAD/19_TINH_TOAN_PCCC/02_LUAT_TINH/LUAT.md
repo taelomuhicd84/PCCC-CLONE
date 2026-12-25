@@ -232,6 +232,49 @@ Phần không báo động (n − n_b) vẫn ăn dòng tĩnh là suy từ mạch
 
 ---
 
+## 17 — Độ rọi đèn sự cố, biển exit (`17_DO_ROI_SU_CO/`, tri thức `01_TRI_THUC_TINH/17_DO_ROI_SU_CO.md`, dữ liệu `03_DU_LIEU_TINH/do_roi.json`)
+Viết tắt file: **E** = `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md` (TCVN 13456:2022). Hàm mã ở `17_DO_ROI_SU_CO/cad/PhienDoRoi.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
+Dòng E:229 trở đi là TÓM Ý từ bản chép trên mạng, chưa đối chiếu bản chính thức: phép kiểm dựa vào đó phải in kèm câu này. Có bản chính thức thì soát góc 60° tới 90° trước, vì đó là chỗ duy nhất nhẹ hơn cách xét mọi góc.
+
+### 17.1 Phép kiểm
+| Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Điều của TCVN 13456 | File nguyên văn:dòng | Ngưỡng JSON | Hàm mã |
+|---|---|---|---|---|---|---|---|
+| S1 | Có đèn sự cố | phòng phải có đèn (5.1.1 a tới h) có ít nhất một đèn | KHÔNG ĐẠT; không đọc được lối ra của phòng ⇒ CẢNH BÁO | 5.1.1 | E:30, 35 | `xa_loi_ra` | `PhanLoaiPhong.Xet`, `TinhPhong` |
+| S2 | Đường thoát nạn: trung bình dọc tim | ≥ 1 lux; đường rộng hơn 2 m chia dải thì dải nào cũng phải đạt | KHÔNG ĐẠT | 5.1.2; chia dải: chú thích, theo bản chép | E:45, 230 | `e_tim`, `rong_max` | `TinhPhong`, `SoDai` |
+| S3 | Đường thoát nạn: dải giữa rộng bằng nửa đường | mọi điểm ≥ 0,5 lux | KHÔNG ĐẠT | 5.1.2 | E:45, 231 | `ty_le_dai`, `ty_le_e_dai` | `TinhPhong` |
+| S4 | Phần sàn nối liền đường mà ngoài mọi nhánh của tim (sảnh bên, đoạn rẽ ngắn) | cách ranh từ 0,5 m, mọi điểm ≥ 0,5 lux | KHÔNG ĐẠT, tính chung với S3 | 5.1.3 | E:53, 232 | `e_trong`, `vien_bo` | `LapBai`, `TimDuong.TrongNhanh` |
+| S5 | Khoảng trống: mọi điểm vùng lõi | nhỏ nhất ≥ 0,5 lux (trung bình chỉ in) | KHÔNG ĐẠT; phòng hẹp không còn vùng lõi, đường không dựng được tim ⇒ CẢNH BÁO | 5.1.3; hình A.3 theo bản chép | E:53, 232 | `e_trong`, `vien_bo` | `TinhPhong` |
+| S6 | Lớn nhất / nhỏ nhất | ≤ 40 | KHÔNG ĐẠT; cùng ngoại lệ như S5 | 5.1.4 | E:61 | `ty_so_max` | `TinhPhong` |
+| S7 | Sàn chỗ đặt phương tiện PCCC, tủ báo cháy, nút ấn (ngoài đường thoát nạn, khoảng trống) | ≥ 5 lux | KHÔNG ĐẠT | 5.1.6 | E:91 | `e_phuong_tien` | `TinhPhong` |
+| S8 | Lóa, sàn ngang | cường độ lớn nhất trong góc 60° tới 90° ≤ Bảng 1 theo cao lắp | KHÔNG ĐẠT; bảng cường độ dừng trước 90° ⇒ CẢNH BÁO | 5.1.5, Bảng 1; góc theo bản chép | E:67, 233, 234 | `bang_1`, `loa_goc_tu` | `GioiHanLoa`, `VietDen` |
+| S9 | Lóa, cầu thang bộ và đường dốc | cường độ lớn nhất ở mọi góc ≤ Bảng 1 | KHÔNG ĐẠT | 5.1.5, Bảng 1; góc theo bản chép | E:67, 233 | `bang_1` | `GioiHanLoa`, `VietDen` |
+| S10 | Thời gian sáng khi mất điện | ≥ 120 min | KHÔNG ĐẠT; chưa nhập, hoặc mới có pin của mẫu đèn mà bản vẽ có biển ⇒ CẢNH BÁO | 4.5 | E:16 | `pin_min` | `Tinh` |
+| S11 | Biển trên đường thoát nạn | có ít nhất một biển | KHÔNG ĐẠT | 5.2.1 | E:101 | — | `VietBien` |
+| S12 | Biển ở phòng có từ 2 lối ra; ở lối vào thang bộ | số biển không ít hơn số lối ra; có biển trong thang hoặc trong 2 m quanh cửa thang (quy ước) | CẢNH BÁO (có trường hợp miễn) | 5.2.1 | E:101, 236 | — | `VietBien`, `BienCanhCua` |
+| S13 | Khoảng cách hai biển kề nhau | ≤ 25 m | KHÔNG ĐẠT | 5.2.6 | E:152 | `bien_cach_max` | `VietBien`, `TinhDoRoi.KhoangCachBien` |
+| S14 | Chỗ xa nhất của đường thoát nạn tới biển gần nhất | ≤ 25 m theo lối đi | CẢNH BÁO: điều này chỉ nói khoảng cách giữa hai biển | 5.2.6 (cách hiểu) | E:152 | `bien_cach_max` | `VietBien` |
+| S15 | Bề cao biển | h ≥ L/Z, Z = 100 chiếu sáng ngoài, 200 chiếu sáng trong | KHÔNG ĐẠT; chưa nhập ⇒ THÔNG TIN | 5.2.7 | E:160, 239 | `z_ngoai`, `z_trong` | `VietBien`, `TinhDoRoi.CaoBien` |
+| S16 | Cao độ lắp biển | 2 m tới 2,7 m | thấp hơn: KHÔNG ĐẠT; cao hơn: CẢNH BÁO (được khi lắp trên cửa cao hơn 2,7 m); chưa nhập ⇒ THÔNG TIN | 5.2.8 | E:167 | `bien_cao_min`, `bien_cao_max` | `VietBien` |
+| S17 | Tầm nhìn tới biển | mọi chỗ thấy ít nhất một biển | CẢNH BÁO | 5.2.2 | E:121 | — | `VietBien` |
+| S18 | Phần chưa tính của lần quét; mẫu đèn hai đầu | không còn chỗ chưa tính, đọc chưa chắc; mô hình một chùm đúng | CẢNH BÁO | — (chặn ĐẠT giả) | — | — | `Tinh`, `VietDen` |
+
+Chỉ nhắc: nơi khói có thể tích tụ thì biển thấp hơn trần từ 0,5 m (E:171, khoá `bien_duoi_tran`), không dùng biển chiếu sáng từ bên ngoài (E:240, theo bản chép).
+
+### 17.2 Lỗi chặn (`KqDoRoi.Loi`: không ra số, không vẽ bản đồ, bảng)
+Loại đèn đang dùng thiếu quang thông, góc chùm hoặc cường độ (I0, bảng); thiếu cao lắp, hệ số duy trì; ô không đọc được thành một số hoặc ngoài miền.
+Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có trị số mặc định: chọn mẫu đèn của hãng hoặc gõ. Hệ số duy trì, bước lưới, cao lắp là quy ước, tiêu chuẩn không cho.
+
+### 17.3 Phép tính ↔ điều khoản
+| Phép tính | Công thức | Căn cứ | File nguyên văn:dòng | Hàm mã | Hằng số JSON |
+|---|---|---|---|---|---|
+| Cường độ theo góc | I(θ) = I0·cosᵐθ, m từ góc chùm; hoặc bảng của hãng | quang học; catalogue | — | `TinhDoRoi.SoMu`, `TuCuongDo`, `TuQuangThong`, `TuBang` | — |
+| Độ rọi tại điểm trên sàn | E = MF·Σ I(θ)·cos³θ/h², chỉ ánh sáng thẳng, tường chắn | định luật nghịch đảo bình phương; MF là quy ước | E:242 | `TinhDoRoi.E`, `E`, `HamDoRoi` | — |
+| Phòng nào phải có đèn, loại nào | tên phòng, lý do của bộ nhận vùng, khoảng cách từ điểm xa nhất tới lối ra | 5.1.1 a tới h, f: quá 13 m | E:30, 35, 229 | `PhanLoaiPhong.Xet`, `XaLoiRa` | `xa_loi_ra` |
+| Tim đường, dải giữa, vùng lõi | cắt lát vuông góc với hướng tường; bỏ viền 0,5 m | 5.1.2, 5.1.3 | E:45, 53 | `TimDuong.Tim`, `VienLoi` | `rong_max`, `ty_le_dai`, `vien_bo` |
+| Đề xuất thêm đèn | thêm dần chỗ bù được nhiều nhất, nhắm dư 10 %, rồi bỏ đèn thừa | không phải điều khoản: cách của plugin | — | `DeXuatDen.Tim` | — |
+
+---
+
 ## 18 — Mức âm báo cháy, loa (`18_AM_THANH_BAO_CHAY/`, tri thức `01_TRI_THUC_TINH/18_AM_THANH_BAO_CHAY.md`, dữ liệu `03_DU_LIEU_TINH/am_thanh.json`)
 Viết tắt file: **B** = `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md` · **Q** = `01_TRI_THUC/09_DEN_LOA_SU_CO/qcvn10-2025-den-loa.md`. Hàm mã ở `18_AM_THANH_BAO_CHAY/cad/KiemAmThanh.cs` trừ khi ghi khác. Cột "Ngưỡng JSON" = khoá `hang_so.*` mã phải đọc.
 Hai hệ kiểm RIÊNG, không cộng âm của nhau: còi, chuông theo TCVN 7568-14 (mức của thiết bị); loa theo QCVN 10 H.4 (75, 70, 120 dBA là mức TỔNG kể cả ồn nền). Ồn nền từng loại phòng là quy ước, gõ lại được; karaoke, vũ trường, bar không có số mặc định vì không có nguồn.

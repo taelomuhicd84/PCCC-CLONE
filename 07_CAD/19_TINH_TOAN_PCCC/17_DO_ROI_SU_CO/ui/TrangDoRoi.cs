@@ -319,16 +319,20 @@ namespace TKPCCC.TinhToan.DoRoi
             else
             {
                 kl = kq.So.KetLuan();
-                d.Add(SoTinh.ChuMuc(kl) + ": " + kq.Phong.Count(k => k.Muc == MucDat.Dat) + " / " + kq.Phong.Count + " phòng phải xét đạt; đèn có " + PhienDoRoi.Phong.Sum(p => p.Den.Count(x => x.TrongPhong)) + (them > 0 ? ", đề xuất thêm " + them : "") + ".");
+                int co = PhienDoRoi.Phong.Sum(p => p.Den.Count(x => x.TrongPhong)), ngoaiXet = co - kq.Phong.Sum(k => k.P.Den.Count(x => x.TrongPhong));
+                d.Add(SoTinh.ChuMuc(kl) + ": " + kq.Phong.Count(k => k.Muc == MucDat.Dat) + " / " + kq.Phong.Count + " phòng phải xét đạt; đèn có " + co + (ngoaiXet > 0 ? " (" + ngoaiXet + " ở phòng không phải xét, bản đồ không vẽ)" : "") + (them > 0 ? ", đề xuất thêm " + them : "") + ".");
                 if (kq.So.LuuYDau.Length > 0) d.Add(kq.So.LuuYDau);
                 foreach (LoaiDen x in PhienDoRoi.Den) if (ThuVienDen.CanhBao(x).Length > 0) kq.So.GhiChu.Add(ThuVienDen.CanhBao(x) + " Nguồn: " + ThuVienDen.Tim(x).Nguon + ", xem ngày " + ThuVienDen.Tim(x).NgayXem + "."); // thuyết minh phải nói cùng điều trang đang nhắc
             }
             if (deXuatCu) d.Add("Đã sửa số sau khi đề xuất: bấm " + N_DE_XUAT + " để lập lại, hoặc " + N_BO + ".");
             foreach (string s in nhac) d.Add("CẦN SOÁT · " + s);
+            List<string> luuY = PhienDoRoi.LuuY.Select(s => "Lưu ý: " + s).ToList();
+            bool khongDen = PhienDoRoi.Phong.TrueForAll(p => p.Den.Count == 0); // phòng nào cũng không đạt: câu nói vì sao không thấy đèn phải đứng trước danh sách đó
+            if (khongDen) d.AddRange(luuY);
             if (kq.So != null)
                 foreach (PhepKiem p in kq.So.Kiem)
                     if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao) d.Add("  • " + SoTinh.ChuMuc(p.Muc) + " · " + p.Ten + ": " + p.GiaTri + " (cần " + p.DieuKien + "). " + p.GhiChu);
-            foreach (string s in PhienDoRoi.LuuY) d.Add("Lưu ý: " + s);
+            if (!khongDen) d.AddRange(luuY);
             tomTat.Text = string.Join("\r\n", d.ToArray());
             tomTat.ForeColor = kq.So == null && PhienDoRoi.Phong.Count > 0 || kl == MucDat.KhongDat || banVeKhac ? GiaoDien.Do : GiaoDien.ChuDam;
             if (kq.So == null) luoiKq.Nap(null, null); else luoiKq.Nap(kq.So.Bang, kq.So.Kiem);
