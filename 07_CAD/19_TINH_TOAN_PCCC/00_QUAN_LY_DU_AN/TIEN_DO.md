@@ -13,9 +13,9 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
   |---|---|---|---|
   | nền | lưới, tia, bản đồ màu, quét phòng, vẽ bản đồ; soát; sửa; bác bỏ lại nguồn điều khoản | `wt_3pt` (`tinh-3-phep`) | `wf_5f4b58ed-ca9` |
   | 14, 17, 18 | lõi thuần + bộ đối chứng Python độc lập (`C:\TKPCCC_THU\Temp\doi_chung\NN`), rồi so hai bên | `wt_14`, `wt_17`, `wt_18` (`tinh-NN`) | `wf_1804c0a8-d33`, `wf_ad1b2426-012`, `wf_d7f90b2d-ff3` |
-  | hồ sơ mẫu | bóc cách vẽ, cửa, layer, block tăng áp | `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md` | agent |
+  | hồ sơ mẫu | XONG 09:00: số liệu, lỗi, cách vẽ, layer, block, toạ độ mặt bằng thử | `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`; `C:\TKPCCC_THU\ta_mau\tang_dh.dwg`, `so_do_ta.dwg` (không commit: còn dữ liệu cá nhân ẩn) | — |
   | loa, bản vẽ thử | mã + block loa, hai mặt bằng thử cho 17, 18 | `wt_loa` (`tinh-loa`), `C:\TKPCCC_THU\ba_pt` | agent |
-  | catalogue | còi, loa, đèn của hãng, có nguồn | `12_KET_QUA/BA_PHEP_TINH/NGUON_catalogue.json` | `wf_a4b7a00f-c1c` |
+  | catalogue | XONG 08:55: 23 mã âm thanh, 39 mã đèn đã kiểm nguồn; đợt B chép vào `03_DU_LIEU_TINH/` | `C:\TKPCCC_THU\Temp\thu_vien\thu_vien_am.json`, `thu_vien_den.json`, `chuyen.py` | — |
 - Luật cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_3PT.md`; việc nặng qua cổng `C:\TKPCCC_THU\canh\Cong.exe` (người dùng dặn: nhiều agent nhất có thể, không để máy lag, tràn RAM, CPU).
 - Bảng tính tăng áp nhúng (OLE Excel) trong hồ sơ mẫu đã đọc: thành cách tính mặc định của phép tính 14 (mục 3 kế hoạch), bốn đáp số làm ca hồi quy.
 - **VIỆC KẾ:** các nhánh trên xong ⇒ commit nền trên `tinh-3-phep`, chép vào ba nhánh; đợt B: mỗi phép tính một agent phần quét – vẽ – lệnh + một agent trang giao diện; rồi bước 4, 5 mục 6 kế hoạch. Nhánh nào hỏng: file dở còn trong worktree, mở lại đúng nhánh đó.
