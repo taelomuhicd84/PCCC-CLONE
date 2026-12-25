@@ -37,7 +37,6 @@ namespace TKPCCC
             TT_MpThietBi(doc, ds, ma => TT_DrLaDen(ma) || TT_DrLaBien(ma) || TT_DrLaPhuongTien(ma), luuY);
             // Bản vẽ khác thì DatQuet bỏ tham số cũ: lưới phải theo bước mặc định, không theo bước gõ cho bản vẽ trước
             double buoc = cung ? PhienDoRoi.BuocLuoi() : SoVn.DocSoNhap(PhienDoRoi.Tim(PhienDoRoi.TaoMacDinh(), "DR_BUOC").GiaTri);
-            List<PhongDr> phong = TT_DrPhong(ds, buoc);
             List<TbMp> tb = ds.SelectMany(mb => mb.Tb).ToList(); int soDen = tb.Count(t => TT_DrLaDen(t.Ma)), soBien = tb.Count(t => TT_DrLaBien(t.Ma));
             FileDanhMuc dm = DocDanhMuc();
             List<LoaiDen> loai = tb.Where(t => TT_DrLaDen(t.Ma)).Select(t => t.Ma).DefaultIfEmpty("DEN_SUCO").Distinct(StringComparer.OrdinalIgnoreCase).Select(delegate(string ma)
@@ -46,13 +45,14 @@ namespace TKPCCC
                 return new LoaiDen { Ma = ma, Ten = v == null ? ma : v.ten, Phi = CaiDat.Doc(k + "_phi", ""), Beta = CaiDat.Doc(k + "_beta", ""), I0 = CaiDat.Doc(k + "_i0", ""), Bang = CaiDat.Doc(k + "_bang", "") };
             }).ToList();
             List<string> nghi = TT_DrNghi(db, h);
+            List<PhongDr> phong = TT_DrPhong(ds, buoc); // sau cùng: từ đây tới DatQuet không còn chỗ nào dừng giữa chừng
 
             PhienDoRoi.DatQuet(doc.Name, phong, loai);
             ttDrCua = h;
             PhienDoRoi.ThuMucKq = TT_ThuMucKetQua(db);
             PhienDoRoi.DauBanVe = Guid.NewGuid().ToString("N");
             doc.UserData[TT_DAU_DOROI] = PhienDoRoi.DauBanVe;
-            if (nghi.Count > 0) PhienDoRoi.LuuY.Insert(0, (soDen == 0 ? "KHÔNG THẤY ĐÈN SỰ CỐ NÀO. " : "") + "Block giống đèn mà chưa có mã, đang KHÔNG tính: " + string.Join("; ", nghi) + ". Gán mã bằng PCCC_GAN rồi quét lại.");
+            if (nghi.Count > 0) PhienDoRoi.LuuY.Insert(0, (soDen == 0 ? "KHÔNG THẤY ĐÈN SỰ CỐ NÀO. " : "") + "Block giống đèn mà chưa có mã, đang KHÔNG tính: " + string.Join("; ", nghi) + ". Gán mã bằng PCCC_GAN rồi quét lại." + (nghi.Exists(s => s.Contains(TT_DR_TRONG)) ? " Đèn nằm trong block khác thì PCCC_GAN không bấm tới được: chèn riêng một bản của block đèn ra chỗ trống bằng INSERT, gán mã cho bản đó rồi xoá đi, mã theo tên block nên các đèn bên trong cũng nhận." : ""));
             else if (soDen == 0) PhienDoRoi.LuuY.Insert(0, "Không thấy đèn sự cố nào, cũng không thấy block nào giống đèn. Bản vẽ có đèn thì gán mã DEN_SUCO cho block đó bằng PCCC_GAN rồi quét lại; chưa có thì bấm đề xuất.");
             PhienDoRoi.LuuY.AddRange(luuY);
             int ngoai = tb.Count(t => TT_DrLaDen(t.Ma) && t.Phong < 0);

@@ -16,6 +16,8 @@ namespace TKPCCC
     {
         const double TT_DR_XA = 30, TT_DR_CO = 5; // m, quy ước: xa hơn XA thì đèn phòng khác góp không đáng kể; ký hiệu đèn trên bản vẽ không rộng quá CO
 
+        const string TT_DR_TRONG = ", nằm trong block \"";
+
         static bool TT_DrLaDen(string ma) { return ma.StartsWith("DEN_SUCO", StringComparison.OrdinalIgnoreCase); }
         static bool TT_DrLaBien(string ma) { return ma.StartsWith("DEN_EXIT", StringComparison.OrdinalIgnoreCase); }
         /// Phương tiện PCCC phải được chiếu sáng (5.1.6): tủ trung tâm, nút ấn, họng nước, bình chữa cháy.
@@ -27,8 +29,7 @@ namespace TKPCCC
 
         static List<PhongDr> TT_DrPhong(List<MatBangMp> ds, double buoc)
         {
-            List<PhongDr> kq = new List<PhongDr>();
-            BanDoDr.Xoa();
+            List<PhongDr> kq = new List<PhongDr>(); List<Action> nap = new List<Action>(); // nạp bản đồ sau cùng: bấm Esc giữa chừng thì phiên cũ còn nguyên bản đồ của nó
             foreach (MatBangMp mb0 in ds)
             {
                 MatBangMp mb = mb0;
@@ -46,9 +47,10 @@ namespace TKPCCC
                         (TT_DrLaDen(t.Ma) ? p.Den : p.BienBao).Add(new TbDr { Ma = t.Ma, X = t.Xt, Y = t.Yt, TrongPhong = trong });
                     }
                     foreach (CuaMp c in mb.Cua) if (TT_DrLoiRa(mb, c, i)) p.CuaRa.Add(new double[] { c.X, c.Y });
-                    kq.Add(p); BanDoDr.Nap(p, mb, q);
+                    kq.Add(p); nap.Add(() => BanDoDr.Nap(p, mb, q));
                 }
             }
+            BanDoDr.Xoa(); foreach (Action a in nap) a();
             return kq;
         }
 
@@ -82,7 +84,7 @@ namespace TKPCCC
             return false;
         }
 
-        /// Block trong cửa sổ h (WCS, đơn vị bản vẽ) có tên, layer hoặc chữ bên trong gợi đèn sự cố, biển exit mà chưa mang mã vật tư: mỗi tên block một dòng, kèm mã nên gán.
+        /// Block trong cửa sổ h (WCS, đơn vị bản vẽ) có tên, layer hoặc chữ bên trong gợi đèn sự cố, biển exit mà chưa mang mã vật tư: mỗi tên block một dòng, kèm block ngoài cùng chứa nó và mã nên gán.
         static List<string> TT_DrNghi(Database db, double[] h)
         {
             Dictionary<string, int> dem = new Dictionary<string, int>(); Dictionary<string, string> loai = new Dictionary<string, string>();
@@ -90,8 +92,8 @@ namespace TKPCCC
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 BoiCanh bc = new BoiCanh { Tr = tr, Dm = DocDanhMuc(), Alias = DocAlias(), Khu = new List<Khu>(), HeSo = m, Kq = new KetQua() };
-                Action<BlockReference, Matrix3d, int> xet = null;
-                xet = delegate(BlockReference br, Matrix3d tf, int sau)
+                Action<BlockReference, Matrix3d, int, string> xet = null;
+                xet = delegate(BlockReference br, Matrix3d tf, int sau, string cha)
                 {
                     KiemEsc();
                     if (!br.Visible || br is Table || br.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) return;
@@ -102,11 +104,11 @@ namespace TKPCCC
                     if (Math.Max(hop[2] - hop[0], hop[3] - hop[1]) * m <= TT_DR_CO)
                     {
                         string ma = TT_DrDoan(TenBlock(br, tr) + " " + br.Layer + " " + TT_DrChu(tr, br.BlockTableRecord, chu, 0));
-                        if (ma != null) { string k = "\"" + TenBlock(br, tr) + "\", layer \"" + br.Layer + "\""; int n; dem.TryGetValue(k, out n); dem[k] = n + 1; loai[k] = ma; return; }
+                        if (ma != null) { string k = "\"" + TenBlock(br, tr) + "\", layer \"" + br.Layer + "\"" + (cha == null ? "" : TT_DR_TRONG + cha + "\""); int n; dem.TryGetValue(k, out n); dem[k] = n + 1; loai[k] = ma; return; }
                     }
-                    if (sau < SAU_TOI_DA) foreach (ObjectId id in btr) { BlockReference con = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) xet(con, tf * br.BlockTransform, sau + 1); }
+                    if (sau < SAU_TOI_DA) foreach (ObjectId id in btr) { BlockReference con = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) xet(con, tf * br.BlockTransform, sau + 1, cha ?? TenBlock(br, tr)); }
                 };
-                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead)) { BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br != null) xet(br, Matrix3d.Identity, 0); }
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead)) { BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br != null) xet(br, Matrix3d.Identity, 0, null); }
                 tr.Commit();
             }
             return dem.OrderByDescending(d => d.Value).Select(d => d.Value + " block " + d.Key + ": có thể là " + loai[d.Key]).ToList();

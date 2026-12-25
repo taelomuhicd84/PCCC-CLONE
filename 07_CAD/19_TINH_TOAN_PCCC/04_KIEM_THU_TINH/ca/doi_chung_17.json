@@ -14,7 +14,8 @@
   "CANH_BAO": "kế hoạch mục 4: chỗ chưa có nguyên văn thì không kết luận KHÔNG ĐẠT",
   "so_nguong": "đúng ngưỡng là đạt, dung sai tương đối 1e-9",
   "sai_so": "tuong_doi hoặc tuyet_doi áp cho mọi số trong ra; kết luận phải trùng hẳn",
-  "phan_xu": "chỗ lõi và đối chứng lệch nhau đã mở lại nguyên văn: ket_luan trong phan_xu thay cho ket_luan trong ra; ra giữ nguyên như bộ đối chứng đưa"
+  "phan_xu": "chỗ lõi và đối chứng lệch nhau đã mở lại nguyên văn: ket_luan trong phan_xu thay cho ket_luan trong ra; ra giữ nguyên như bộ đối chứng đưa",
+  "doi_luat": "ca đổi đáp án vì điều khoản mới đối chiếu được: ra đã sửa thẳng, lý do ghi trong ca"
  },
  "ca": [
   {
@@ -1718,8 +1719,8 @@
   {
    "ma": "C_RONG_2_5",
    "loai": "bien",
-   "mo_ta": "Rộng 2,5 m: chưa có nguyên văn, ra số nhưng chỉ cảnh báo",
-   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0)dx; dải giữa |y| <= rong/4",
+   "mo_ta": "Rộng 2,5 m: xét như 2 dải rộng 1,25 m, tim dải ở y = +-0,625, dải giữa của mỗi dải |y -+ 0,625| <= 0,3125",
+   "cong_thuc": "E = tong I(theta)*cos(theta)*MF/D^2; I = I0*cos^m; m = -ln2/ln cos(beta/2); trung bình = (1/L)*int E(x,0.625)dx; dải giữa |y - 0,625| <= 1,25/4",
    "vao": {
     "rong_m": 2.5,
     "dai_m": 20.0,
@@ -1750,14 +1751,14 @@
     "he_so_MF": 0.8
    },
    "ra": {
-    "E_tb_tim_lux": 2.1361190293963235,
-    "E_nho_tim_lux": 0.5696711544551117,
-    "E_lon_tim_lux": 3.6511160345302867,
-    "E_nho_dai_giua_lux": 0.5468715344926347,
-    "ti_so_lon_nho": 6.409164315196133,
+    "E_tb_tim_lux": 1.970232085249221,
+    "E_nho_tim_lux": 0.5468715344926347,
+    "E_lon_tim_lux": 3.3009214686796975,
+    "E_nho_dai_giua_lux": 0.5202890676101253,
+    "ti_so_lon_nho": 6.036008935338276,
     "ket_luan": {
-     "5.1.2_trung_binh_tim": "CANH_BAO",
-     "5.1.2_dai_giua": "CANH_BAO",
+     "5.1.2_trung_binh_tim": "DAT",
+     "5.1.2_dai_giua": "DAT",
      "5.1.4": "DAT"
     }
    },
@@ -1765,7 +1766,9 @@
    "sai_so": {
     "tuong_doi": 0.02,
     "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
-   }
+   },
+   "tu_kiem": "trung bình: công thức kín arctan với a^2 = 2,7^2 + 0,625^2 và tích phân mịn 200000 điểm cùng ra 1,970232; nhỏ nhất dải giữa ở (0; 0,9375), vét cạn lưới 2D",
+   "doi_luat": "25/12/2026: chú thích 5.1.2 (theo bản chép, chưa đối chiếu bản chính thức) cho xem đường rộng hơn 2 m là một số dải rộng 2 m. Trước đây chưa có câu này nên chỉ CẢNH BÁO và tính một dải duy nhất. Số tính lại bằng Python riêng, không lấy từ plugin"
   },
   {
    "ma": "C_NGUONG_DUNG",
@@ -2009,16 +2012,17 @@
     "E_lon_loi_lux": 4.528163580246915,
     "ti_so_lon_nho": 9.336419753086423,
     "ket_luan": {
-     "5.1.3": "CANH_BAO",
+     "5.1.3": "KHONG_DAT",
      "5.1.4": "DAT"
     }
    },
-   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1); kế hoạch: 5.1.3 không đạt thì chỉ CẢNH BÁO",
+   "can_cu": "TCVN 13456:2022 5.1.3 (>= 0,5 lux, bỏ viền 0,5 m), 5.1.4 (<= 40:1)",
    "sai_so": {
     "tuong_doi": 0.02,
     "ghi_chu": "lưới của mã được phép lệch 2 % so với tích phân mịn; kết luận phải trùng"
    },
-   "tu_kiem": "một đèn giữa phòng: nhỏ nhất ở góc lõi, tính tay I0*MF*h^2/D^4 với D^2 = 9 + 2,5^2 + 3,5^2 = 27,5"
+   "tu_kiem": "một đèn giữa phòng: nhỏ nhất ở góc lõi, tính tay I0*MF*h^2/D^4 với D^2 = 9 + 2,5^2 + 3,5^2 = 27,5",
+   "doi_luat": "25/12/2026: 5.1.3 so trị NHỎ NHẤT vùng lõi với 0,5 lux (hình A.3 theo bản chép, chưa đối chiếu bản chính thức; cũng là cách an toàn hơn). Trước đây một điểm thiếu chỉ CẢNH BÁO"
   },
   {
    "ma": "D_HAI_DEN",
@@ -2672,18 +2676,12 @@
      "5.1.5": "DAT"
     }
    },
-   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ: theo bản chép, chưa đối chiếu bản chính thức",
    "sai_so": {
     "tuong_doi": 1e-06
    },
-   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Nếu áp mọi góc chiếu thì cả hai ca đều vượt 500 cd.",
-   "phan_xu": {
-    "ket_luan": {
-     "5.1.5": "CANH_BAO"
-    },
-    "ai_sai": "đối chứng",
-    "ly_do": "Kết luận DAT dựa vào góc 60 - 90 độ, chỉ có trong nguồn thứ cấp; tcvn-13456-2022.md mục 5.1.5 ghi câu đó chưa có nguyên văn, chưa được dùng làm căn cứ. Lõi so ở mọi góc (1000 cd > 500 cd) và chỉ cảnh báo, ghi kèm số trong 60 - 90 độ."
-   }
+   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Thang bộ, đường dốc xét mọi góc thì cả hai ca đều vượt 500 cd.",
+   "doi_luat": "25/12/2026: câu dẫn 5.1.5 (theo bản chép, chưa đối chiếu bản chính thức) chỉ xét góc 60 - 90 độ từ phương thẳng đứng cho gian phòng, đường nằm ngang. Đã gỡ phân xử CẢNH BÁO cũ, đáp án gốc DAT của bộ đối chứng đúng"
   },
   {
    "ma": "E_CHOI_VUOT",
@@ -2700,14 +2698,15 @@
     "I_lon_moi_goc_cd": 1010.0,
     "gioi_han_cd": 500,
     "ket_luan": {
-     "5.1.5": "CANH_BAO"
+     "5.1.5": "KHONG_DAT"
     }
    },
-   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ và tên cột H: CHƯA CÓ NGUYÊN VĂN, vượt thì chỉ CẢNH BÁO",
+   "can_cu": "TCVN 13456:2022 5.1.5 Bảng 1 (FP rút gọn); góc 60-90 độ: theo bản chép, chưa đối chiếu bản chính thức",
    "sai_so": {
     "tuong_doi": 1e-06
    },
-   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Nếu áp mọi góc chiếu thì cả hai ca đều vượt 500 cd."
+   "quy_uoc": "cos 60 trong máy là 0,5000000000000001: so ngưỡng phải có dung sai. Thang bộ, đường dốc xét mọi góc thì cả hai ca đều vượt 500 cd.",
+   "doi_luat": "25/12/2026: vượt ngay trong 60 - 90 độ thì vượt theo mọi cách hiểu, nên KHÔNG ĐẠT; trước đây chưa rõ góc áp dụng nên chỉ CẢNH BÁO"
   },
   {
    "ma": "E_H_CAO0",

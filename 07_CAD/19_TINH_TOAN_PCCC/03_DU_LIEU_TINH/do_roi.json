@@ -1,5 +1,5 @@
 {
- "_mo_ta": "Trị số của phép tính 17 (độ rọi đèn sự cố, biển exit), TCVN 13456:2022. Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có ở đây: lấy theo catalogue, người dùng nhập. Hệ số duy trì, bước lưới, cao lắp mặc định là quy ước của plugin, ghi trong mã và file tri thức.",
+ "_mo_ta": "Trị số của phép tính 17 (độ rọi đèn sự cố, biển exit), TCVN 13456:2022. Mỗi khoá: gia_tri, don_vi, nguon = <đường dẫn từ gốc repo>:<dòng>, nguyen_van = đúng từng ký tự dòng đó. Khoá có nguon bắt đầu bằng \"bản chép\": chỉ có ở bản chép trên mạng, nguyen_van là lời diễn đạt lại, phải đối chiếu bản chính thức. Quang thông, cường độ, góc chùm, thời gian pin KHÔNG có ở đây: lấy theo catalogue, người dùng nhập. Hệ số duy trì, bước lưới, cao lắp mặc định là quy ước của plugin, ghi trong mã và file tri thức.",
  "hang_so": {
   "pin_min": {
    "gia_tri": 120,
@@ -18,7 +18,7 @@
    "don_vi": "m",
    "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:45",
    "nguyen_van": "> \"Đối với những đường thoát nạn có chiều rộng đến 2 m, thì độ rọi trung bình theo phương nằm ngang trên mặt sàn dọc theo tâm của đường thoát nạn phải lớn hơn hoặc bằng 1 lux và dải ở giữa với chiều rộng lớn hơn hoặc bằng một nửa chiều rộng của đường thoát nạn phải có được chiếu sáng tối thiểu 50 % giá trị đó\"",
-   "ghi_chu": "đường rộng hơn: CHƯA CÓ NGUYÊN VĂN"
+   "ghi_chu": "đường rộng hơn: chú thích của 5.1.2 (theo bản chép, chưa đối chiếu bản chính thức) cho xem là một số dải rộng 2 m, hoặc xử lý như khoảng trống; ô DR_RONG_HON chọn cách, mặc định chia dải"
   },
   "e_tim": {
    "gia_tri": 1,
@@ -46,7 +46,7 @@
    "don_vi": "lux",
    "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:53",
    "nguyen_van": "> \"Độ rọi trung bình theo phương nằm ngang không được nhỏ hơn 0,5 lux tại mặt sàn tại mọi điểm lỗi của khoảng trống, không bao gồm đường viền 0,5 m theo chu vi khu vực\"",
-   "ghi_chu": "chữ \"lỗi\" chép theo nguồn, có lẽ là \"lõi\": CHƯA CÓ NGUYÊN VĂN để chốt"
+   "ghi_chu": "chữ \"lỗi\" chép theo nguồn, có lẽ là \"lõi\": CHƯA CÓ NGUYÊN VĂN để chốt. Hình A.3 (theo bản chép) vẽ vùng trong lùi 0,5 m từ biên, ghi tối thiểu 0,5 lux: so trị nhỏ nhất"
   },
   "vien_bo": {
    "gia_tri": 0.5,
@@ -95,10 +95,23 @@
    "don_vi": "m",
    "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:167",
    "nguyen_van": "> \"Biển báo an toàn (không bao gồm biển báo an toàn tầm thấp) phải lắp đặt ở độ cao từ 2 m đến 2,7 m so với mặt sàn, hoặc ngay trên cửa nếu cửa có chiều cao lớn hơn 2,7 m.\""
+  },
+  "bien_duoi_tran": {
+   "gia_tri": 0.5,
+   "don_vi": "m",
+   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:171",
+   "nguyen_van": "> \"Các khu vực không được bảo vệ chống khói khiến khói tích tụ có thể che khuất thì biển báo an toàn nên được gắn thấp hơn trần nhà tối thiểu 0,5 m\"",
+   "ghi_chu": "chỉ dùng trong câu nhắc, không kết luận. Ý không dùng biển chiếu sáng từ bên ngoài ở chỗ khói tụ: chỉ có ở bản chép trên mạng của 5.2.8, chưa đối chiếu bản chính thức"
+  },
+  "loa_goc_tu": {
+   "gia_tri": 60,
+   "don_vi": "°",
+   "nguon": "bản chép trên mạng của TCVN 13456:2022, 5.1.5 và Hình 1, xem ngày 25/12/2026, chưa đối chiếu bản chính thức",
+   "nguyen_van": "CHƯA CÓ NGUYÊN VĂN. Ý: đường thoát nạn nằm ngang, gian phòng, chỗ có phương tiện PCCC chỉ xét góc 60° đến 90° từ phương thẳng đứng hướng xuống; đường thoát nạn khác xét mọi góc"
   }
  },
  "bang_1": {
-  "_ghi_chu": "mỗi hàng: [H nhỏ hơn (m), giới hạn (cd)]; null = từ mốc trước trở lên. Góc áp dụng: CHƯA CÓ NGUYÊN VĂN.",
+  "_ghi_chu": "mỗi hàng: [H nhỏ hơn (m), giới hạn (cd)]; null = từ mốc trước trở lên. H: chiều cao lắp đèn tính từ mặt sàn. Góc áp dụng: khoá loa_goc_tu.",
   "nguon": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn-13456-2022.md:67",
   "nguyen_van": "> \"Bảng 1 – Giới hạn gây lóa tạm thời: H < 2,5 → 500; 2,5 ≤ H < 3,0 → 900; 3,0 ≤ H < 3,5 → 1 600; 3,5 ≤ H < 4,0 → 2 500; 4,0 ≤ H < 4,5 → 3 500; 4,5 ≤ H → 5 000 (cd)\"",
   "hang": [
@@ -160,6 +173,7 @@
     "hang": "Paragon",
     "ma": "PEMD23SW",
     "ten": "hai mắt 6 W",
+    "hai_dau": true,
     "loai": "su_co",
     "quang_thong_lm": 400,
     "che_do_quang_thong": "khong_ro",
@@ -177,6 +191,7 @@
     "hang": "Paragon",
     "ma": "PEMD21SW",
     "ten": "hai mắt 2 W",
+    "hai_dau": true,
     "loai": "su_co",
     "quang_thong_lm": 139,
     "che_do_quang_thong": "khong_ro",
@@ -415,6 +430,7 @@
     "hang": "MPE",
     "ma": "EML2",
     "ten": "hai đèn 3 W",
+    "hai_dau": true,
     "loai": "su_co",
     "quang_thong_lm": 300,
     "che_do_quang_thong": "khong_ro",

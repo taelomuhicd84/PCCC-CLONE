@@ -125,6 +125,7 @@ namespace TKPCCC.ThuTinh
                 if (ca == "TASUA") { PhienTangAp.He[0].Cua[0].Cao = "2,2"; return; }
                 if (ca == "KIEMDR") { KiemDr(doc); return; }
                 if (ca == "DRANH") { AnhDr(); return; }
+                if (ca == "DRSUA" || ca == "DRBANG") { SuaDr(doc.Database, ca == "DRBANG"); return; }
                 if (ca.StartsWith("KIEMAT")) { KiemAt(doc, ca.Substring(6)); return; }
                 if (ca == "KIEMHE") { KiemHe(ed); return; }
                 if (ca == "HKCOPY" || ca == "HKBOTEN" || ca == "HKTHEM") { SuaMatBang(ca); return; }
@@ -194,6 +195,7 @@ namespace TKPCCC.ThuTinh
                         case "TA": CaTa(true); break;
                         case "TAK": CaTa(false); break;
                         case "DR": CaDr(); break;
+                        case "DR2": CaDr(); NhaBDr(); break;
                         case "AT": CaAt(); break;
                         case "HKNGANGC": NgangHk(true); break;
                         case "HKNGANGN": NgangHk(false); foreach (int y in new int[] { 2100, 6900 }) { Line l = new Line(new Point3d(9000, y, 0), new Point3d(11000, y, 0)); l.Layer = "0"; Them(l); } break;
@@ -608,6 +610,50 @@ namespace TKPCCC.ThuTinh
             }
             ed.WriteMessage("\n[THU] KIEMDR den=" + den + " dau=" + dau + " bang=" + bang + " " + DemMp(doc.Database, 0));
             foreach (string s in PhienDoRoi.LuuY) ed.WriteMessage("\n[THU] DRLUUY " + s);
+            List<string> nen = new List<string>(), viTri = new List<string>(), cg = new List<string>();
+            using (Transaction tr = doc.Database.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(doc.Database), OpenMode.ForRead))
+                {
+                    BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br == null) continue;
+                    Dictionary<string, string> xd = DauHk(br); string o = SoVn.Inv(br.Position.X, 0) + ";" + SoVn.Inv(br.Position.Y, 0);
+                    if (xd.ContainsKey("mophongcg")) cg.Add(o); else if (xd.ContainsKey("mophong")) nen.Add(SoVn.Inv(br.GeometricExtents.MinPoint.X / 1000, 0)); else if (xd.ContainsKey("doroi")) viTri.Add(o);
+                }
+                tr.Commit();
+            }
+            ed.WriteMessage("\n[THU] DRVE so_nen=" + nen.Count + " nen=" + string.Join(",", nen.OrderBy(x => x)) + " so_bang=" + viTri.Count + " bang=" + string.Join(",", viTri) + " cg=" + string.Join(",", cg));
+        }
+
+        /// Nhà thứ hai ở x từ 100 m, cũng tên MẶT BẰNG TẦNG 1: sảnh và hành lang y như tầng 2 của nhà đầu.
+        void NhaBDr()
+        {
+            foreach (double[] n in new double[][] {
+                new double[] { 46000,2300, 46000,0, 40000,0, 40000,6000, 46000,6000, 46000,3700, 46200,3700, 46200,4000, 60000,4000, 60000,2000, 46200,2000, 46200,2300, 46000,2300 },
+                new double[] { 39800,-200, 46200,-200, 46200,1800, 60200,1800, 60200,4200, 46200,4200, 46200,6200, 39800,6200, 39800,-200 } })
+                for (int i = 0; i + 3 < n.Length; i += 2) Them(new Line(new Point3d(n[i] + 60000, n[i + 1], 0), new Point3d(n[i + 2] + 60000, n[i + 3], 0)) { Layer = "TUONG" });
+            ChuHk(101000, 4500, "SẢNH", 250); ChuHk(112000, 2800, "HÀNH LANG", 250); ChuHk(106000, -3000, "MẶT BẰNG TẦNG 1", 500);
+            BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite); BlockTableRecord b = new BlockTableRecord { Name = "CUM B" }; ObjectId cum = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true); // đèn chưa có mã nằm trong block khác
+            BlockReference con = new BlockReference(new Point3d(200, 0, 0), bt["DEN KHAN CAP"]) { Layer = "0" }; b.AppendEntity(con); tr.AddNewlyCreatedDBObject(con, true);
+            Them(new BlockReference(new Point3d(104000, 1000, 0), cum) { Layer = "0" });
+        }
+
+        /// bang: dời mọi bảng độ rọi lên 30 m. Không thì như người dùng sửa đèn đề xuất: MOVE một cái 0,5 m, COPY một cái (bản sao mang theo XData).
+        static void SuaDr(Database db, bool bang)
+        {
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForWrite); int n = 0;
+                foreach (ObjectId id in ms.Cast<ObjectId>().ToList())
+                {
+                    BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (br == null) continue;
+                    if (bang) { if (DauHk(br).ContainsKey("doroi")) { br.UpgradeOpen(); br.TransformBy(Matrix3d.Displacement(new Vector3d(0, 30000, 0))); } continue; }
+                    if (!DauHk(br).ContainsKey("doroiden") || ++n > 2) continue;
+                    BlockReference d = br;
+                    if (n == 1) d.UpgradeOpen(); else { d = (BlockReference)br.Clone(); ms.AppendEntity(d); tr.AddNewlyCreatedDBObject(d, true); }
+                    d.TransformBy(Matrix3d.Displacement(new Vector3d(500, 0, 0)));
+                }
+                tr.Commit();
+            }
         }
 
         static void AnhDr()

@@ -15,27 +15,33 @@ namespace TKPCCC.TinhToan.DoRoi
 
         class Luat { public LoaiPhong Loai; public string Dieu; public string[] Tu; public Luat(LoaiPhong l, string d, params string[] t) { Loai = l; Dieu = d; Tu = t; } }
 
-        // Xét từ trên xuống, trúng dòng đầu tiên thì dừng
+        // Xét từ trên xuống, trúng dòng đầu tiên thì dừng. Mẫu là biểu thức chính quy trên chữ thường không dấu, khớp trọn từ
         static readonly Luat[] LUAT = {
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 g", "bien ap", "may phat", "ky thuat thang may", "phong may thang", "lanh nan"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 h", "truc dieu khien", "dieu khien chong chay", "truc chong chay", "truc chua chay", "truc pccc", "truc chay", "bom chua chay", "bom pccc", "phong bom", "tram bom", "nha bom"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 g", "bien ap", "bien the", "may phat", "(ky thuat|kt|may) thang may", "(p|phong) may thang", "lanh nan"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 h", "((p|phong) )(truc|dieu khien) ([a-z0-9]+ )*(pccc|chong chay|chua chay|bao chay)", "(truc|dieu khien) ((?!ky |kt )[a-z0-9]+ )*(pccc|chong chay|chua chay|bao chay)", "truc dieu khien", "truc chay", "bom"),
             new Luat(LoaiPhong.DuongThoatNan, "5.1.1 b", "hanh lang", "loi thoat", "duong thoat", "loi di"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 b", "sanh"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 e", "gara", "ga ra", "de xe", "do xe", "dau xe", "bai xe", "nha xe"),
-            new Luat(LoaiPhong.KhongCan, "", "wc", "ve sinh", "toilet", "gieng", "ky thuat dien nuoc", "hop ky thuat", "hop gen", "thong tang", "ban cong", "lo gia", "thang may"),
-            new Luat(LoaiPhong.KhoangTrong, "5.1.1 a", "thang bo", "cau thang", "buong thang", "thang thoat") };
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 b", "sanh", "(khoang|buong|phong) dem"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 e", "garage", "gara", "ga ra", "(de|do|dau|bai|nha|ham|gui|giu) xe"),
+            new Luat(LoaiPhong.KhoangTrong, DOC, "(ram|duong|loi) doc", "doc xe"),
+            new Luat(LoaiPhong.KhoangTrong, "5.1.1 a", "thang (bo|thoat|ho|(so )?[0-9]+|n[0-9]+)", "(cau|buong) thang(?! may)"),
+            new Luat(LoaiPhong.KhongCan, "", "wc", "ve sinh", "toilet", "gieng", "ky thuat dien nuoc", "hop ky thuat", "hop gen", "thong tang", "ban cong", "lo gia", "thang may") };
+        const string DOC = "5.1.1 c"; // đường dốc: không biết có nằm trên đường thoát nạn không, nên chỉ cảnh báo
+
+        static Luat Khop(string s)
+        {
+            string t = " " + Regex.Replace(ChuVn.BoDau(s).ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " ";
+            return LUAT.FirstOrDefault(l => l.Tu.Any(x => Regex.IsMatch(t, " (" + x + ") ")));
+        }
 
         /// Đặt LoaiMay, Dieu, LyDo, ChuaRo, XaNhat của phòng theo số liệu quét.
         public static void Xet(PhongDr p)
         {
-            string t = " " + Regex.Replace(ChuVn.BoDau(p.Ten).ToLowerInvariant(), "[^a-z0-9]+", " ").Trim() + " ";
             p.ChuaRo = false; p.XaNhat = double.NaN;
-            foreach (Luat l in LUAT)
-            {
-                string tu = l.Tu.FirstOrDefault(x => t.Contains(" " + x + " "));
-                if (tu == null) continue;
-                Dat(p, l.Loai, l.Dieu, "theo tên phòng"); return;
-            }
+            // Phòng không tên thì nền chung lấy lý do bỏ làm tên. Lý do ghép ("thang máy, buồng thang") chưa nói chắc là chỗ nào: tên phòng nói rõ thì theo tên, không thì chỉ cảnh báo
+            bool ghep = p.LyDoBo.Contains(",");
+            Luat ten = string.Equals(p.Ten, p.LyDoBo, StringComparison.OrdinalIgnoreCase) ? null : Khop(p.Ten), bo = Khop(p.LyDoBo);
+            if (bo != null && bo.Loai != LoaiPhong.KhongCan && (ten == null || ten.Loai == LoaiPhong.KhongCan && !ghep)) { Dat(p, bo.Loai, bo.Dieu, "bộ nhận vùng ghi: " + p.LyDoBo); p.ChuaRo = ghep || ten != null || bo.Dieu == DOC; return; }
+            if (ten != null) { Dat(p, ten.Loai, ten.Dieu, "theo tên phòng"); p.ChuaRo = ten.Dieu == DOC; return; }
             if (p.HanhLang) { Dat(p, LoaiPhong.DuongThoatNan, "5.1.1 b", "hình dạng hành lang"); return; }
             if (p.LyDoBo.Length > 0) { Dat(p, LoaiPhong.KhongCan, "", p.LyDoBo); return; }
             double ng = HangSo.So(PhienDoRoi.DU_LIEU, "xa_loi_ra"); string m = SoVn.VietGon(ng, 2) + " m";
@@ -50,6 +56,9 @@ namespace TKPCCC.TinhToan.DoRoi
             if (cheo <= ng + 1e-9) { Dat(p, LoaiPhong.KhongCan, "5.1.1 f", "hai điểm xa nhất trong phòng cách nhau " + SoVn.VietGon(cheo, 2) + " m, không quá " + m); return; }
             Dat(p, LoaiPhong.KhoangTrong, "5.1.1 f", "không đọc được lối ra của phòng, đang coi là phải có đèn"); p.ChuaRo = true;
         }
+
+        /// Đường thoát nạn không nằm ngang (thang bộ, đường dốc): Bảng 1 của 5.1.5 áp cho mọi góc chiếu.
+        public static bool Doc(PhongDr p) { return p.Dieu == "5.1.1 a" || p.Dieu == DOC || Regex.IsMatch(ChuVn.BoDau(p.Ten).ToLowerInvariant(), @"\b(duong|ram|loi) doc\b|\bdoc xe\b"); }
 
         static void Dat(PhongDr p, LoaiPhong l, string dieu, string lyDo)
         {

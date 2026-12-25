@@ -12,6 +12,7 @@ namespace TKPCCC.TinhToan.DoRoi
         public string Ten = "", Nguon = "", NgayXem = "", LuuY = "";
         public double Phi, Beta, I0, Pin;       // lm, độ, cd, min
         public bool LaSuCo;                     // hãng ghi rõ quang thông ở chế độ sự cố
+        public bool HaiDau;                     // đèn hai đầu, hai mắt: mô hình một chùm không đúng
     }
 
     public static class ThuVienDen
@@ -27,7 +28,7 @@ namespace TKPCCC.TinhToan.DoRoi
             return ds = tb.Select(DocJson.Obj).Where(o => Chu(o, "loai") == "su_co").Select(o => new MauDen
             {
                 Ten = Chu(o, "hang") + " " + Chu(o, "ma") + " (" + Chu(o, "ten") + ")", Nguon = Chu(o, "nguon"), NgayXem = Chu(o, "ngay_xem"), LuuY = Chu(o, "luu_y"),
-                Phi = So(o, "quang_thong_lm"), Beta = So(o, "goc_do"), I0 = So(o, "i0_cd"), Pin = So(o, "pin_phut"), LaSuCo = Chu(o, "che_do_quang_thong") == "su_co"
+                Phi = So(o, "quang_thong_lm"), Beta = So(o, "goc_do"), I0 = So(o, "i0_cd"), Pin = So(o, "pin_phut"), LaSuCo = Chu(o, "che_do_quang_thong") == "su_co", HaiDau = Equals(DocJson.Lay(o, "hai_dau"), true)
             }).ToList();
         }
         static string Chu(Dictionary<string, object> o, string k) { return DocJson.Chu(DocJson.Lay(o, k)); }

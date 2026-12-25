@@ -77,7 +77,7 @@ public static partial class ThuTrangTl
         Kt("  nhac so lumen co the la che do thuong, thuyet minh cung ghi", tt.Text.Contains("270 lm có thể là số của chế độ thường") && Fr<KqDoRoi>("kq").So.GhiChu.Exists(s => s.Contains("270 lm có thể")), tt.Text);
         Kt("  nho cho lan sau", CaiDat.Doc("dr_den_DEN_SUCO_phi", "") == "270" && CaiDat.Doc("dr_den_DEN_SUCO_beta", "") == "120", CaiDat.Doc("dr_den_DEN_SUCO_phi", ""));
         GoDr(gD, 0, 2, "90"); Kt("  go lai Φ 90: het nhac, van tinh", !tt.Text.Contains("chế độ thường") && !tt.Text.StartsWith("Chưa tính"), tt.Text);
-        GoDr(gD, 0, 1, KENTOM); Kt("DR doi sang mau hang khong ghi goc: β trong, cam, khong giu so den cu", O(gD, 0, 2).StartsWith("'200'") && O(gD, 0, 3).StartsWith("''") && Cam(gD.Rows[0].Cells[3]) && Ts17("DR_PIN") == "180", O(gD, 0, 2) + O(gD, 0, 3) + Ts17("DR_PIN"));
+        GoDr(gD, 0, 1, KENTOM); Kt("DR pin lay theo mau den, ban ve co bien: canh bao chua co pin cua bien", PhienDoRoi.Tim(PhienDoRoi.Ts, "DR_PIN").Nguon == NguonSo.Tinh && (!PhienDoRoi.Phong.Exists(p => p.BienBao.Count > 0) || tt.Text.Contains("pin của biển")), tt.Text); Kt("DR doi sang mau hang khong ghi goc: β trong, cam, khong giu so den cu", O(gD, 0, 2).StartsWith("'200'") && O(gD, 0, 3).StartsWith("''") && Cam(gD.Rows[0].Cells[3]) && Ts17("DR_PIN") == "180", O(gD, 0, 2) + O(gD, 0, 3) + Ts17("DR_PIN"));
         GoDr(gD, 0, 1, PHILIPS); Kt("DR chon Philips EM120B: hang ghi che do su co, khong nhac", O(gD, 0, 2) == "'180' khong mau" && O(gD, 0, 3).StartsWith("'105'") && !tt.Text.Contains("chế độ thường"), O(gD, 0, 2) + tt.Text);
         double min0 = Fr<KqDoRoi>("kq").Phong[0].Xet.Min;
         Kt("  luoi phong co ket qua, to mau; phong nho khong xet", O(gP, 0, 6).StartsWith("'" + SoVn.VietGon(min0, 2) + "'") && O(gP, 1, 2).StartsWith("'KHÔNG ĐẠT'") && gP.Rows[1].Cells[2].Style.BackColor == Color.FromArgb(255, 199, 206) && O(gP, 2, 2).StartsWith("'không xét'"), O(gP, 0, 6) + O(gP, 1, 2) + O(gP, 2, 2));
@@ -118,7 +118,8 @@ public static partial class ThuTrangTl
         Kt("  phong to, sua o: anh moi, giu muc phong", t1 > t0 * 1.2f && (float)fT.GetValue(kh) == t1 && fA.GetValue(kh) != a0, t0 + " " + t1 + " " + fT.GetValue(kh));
         mb.SelectedIndex = 1; Bom(); GoDr(gD, 0, 6, "2,6"); Kt("  xem tang 2 roi sua o: van tang 2", mb.SelectedIndex == 1 && Convert.ToString(mb.SelectedItem).StartsWith("T2"), Convert.ToString(mb.SelectedItem)); GoDr(gD, 0, 6, "2,5");
         GoDr(gD, 0, 3, ""); Kt("  thieu so: khong con anh cu", fA.GetValue(kh) == null, "con anh"); GoDr(gD, 0, 3, "105"); phai.SelectedIndex = 0; Bom();
-        bBo.PerformClick(); Bom(); Kt("DR bo de xuat: phong hop lai khong dat", PhienDoRoi.Phong.Sum(p => p.DeXuat.Count) == 0 && O(gP, 1, 2).StartsWith("'KHÔNG ĐẠT'") && !tt.Text.Contains("Đã sửa số"), O(gP, 1, 2) + tt.Text);
+        PhienDoRoi.LuuY.Add("T9: 1 chỗ sàn chưa thuộc vùng nào."); // cảnh báo của lần quét: bấm Bỏ không được làm mất
+        bBo.PerformClick(); Bom(); Kt("DR bo de xuat: con canh bao luc quet, het cau de xuat", tt.Text.Contains("Lưu ý: T9: 1 chỗ sàn") && !tt.Text.Contains("Lưu ý: Đề xuất"), tt.Text); Kt("DR bo de xuat: phong hop lai khong dat", PhienDoRoi.Phong.Sum(p => p.DeXuat.Count) == 0 && O(gP, 1, 2).StartsWith("'KHÔNG ĐẠT'") && !tt.Text.Contains("Đã sửa số"), O(gP, 1, 2) + tt.Text);
 
         // ----- 9. gõ liền: con trỏ ở lại lưới; sang AutoCAD khi ô còn mở thì số đã vào -----
         cs.Activate(); gD.Focus(); Go(gD, 0, 2, "185"); gD.CurrentCell = gD.Rows[0].Cells[3]; Bom(); Kt("DR go xong mot o: o ke mo san, khong mat con tro", PhienDoRoi.Den[0].Phi == "185" && gD.ContainsFocus && gD.IsCurrentCellInEditMode && gD.CurrentCell.ColumnIndex == 3, PhienDoRoi.Den[0].Phi + gD.ContainsFocus + gD.IsCurrentCellInEditMode);
