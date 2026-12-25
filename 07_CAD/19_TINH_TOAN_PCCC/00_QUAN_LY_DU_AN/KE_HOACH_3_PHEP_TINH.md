@@ -88,6 +88,7 @@ Tới khi người dùng nói khác, plugin làm như cột giữa.
 | 14 | Khe cửa một cánh theo EN 12101-6: mở vào vùng tăng áp 0,01 m², mở ra 0,02 m² | Bảng mẫu gán ngược (phòng đệm 8,606 so với 7,972 m³/s): theo EN? |
 | 14 | Cộng 15 % rò ống, dù cửa đóng đã nhân 1,5 (6,948 thành 7,990 m³/s) | Giữ 15 % hay để 0? |
 | 14 | Áp 1,3 m/s cho mọi sảnh thang máy tầng hầm; D.11 chỉ nêu gara ngầm | Giữ? |
+| 14 | Khoang đệm thang máy chữa cháy (D.10 b) chỉ tính tầng cháy, cửa đóng: bản vẽ mẫu ra 1.726 m³/h | Bảng mẫu cộng rò mọi tầng cùng lúc (14 cửa + 27 cửa thang) ra 31.000 m³/h; D.11 chỉ đòi 1,3 m/s ở lối vào thang N2, N3, thang loại 2, sảnh thang máy hầm: theo chữ D.11 hay theo bảng mẫu? |
 | 14 | D.12 d (50 Pa khi hút khói chạy cùng lúc) chỉ nhắc kỹ sư tự kiểm | Có cần ô độ âm của hành lang? |
 | 17 | 13 m tới lối ra (5.1.1 f), 25 m giữa hai biển (5.2.6) đo theo lối đi ngắn nhất | Nguyên văn không nói cách đo |
 | 17 | 5.1.3: trung bình vùng lõi dưới 0,5 lux là KHÔNG ĐẠT, chỉ một điểm dưới 0,5 là CẢNH BÁO | Nguyên văn nói cả "trung bình" lẫn "mọi điểm" |
@@ -98,12 +99,12 @@ Tới khi người dùng nói khác, plugin làm như cột giữa.
 | 18 | Còi kêu ngắt quãng: chỉ nhắc trong thuyết minh | Có cần ô tỉ lệ thời gian kêu? |
 
 ## 9. Nợ sau đợt B (25/12 09:45), xếp theo mức hại
-1. **Nhận vùng trên bản vẽ thật (chung cả ba).** `mb_den`: không ra hai hành lang, hai thang bộ, nửa trái sảnh (6 đèn, 9 biển nằm ngoài phòng). `mb_den_ks`: Hành lang 12 gộp cabin thang máy và một phần thang bộ. `mb_am_ks`: Vùng 1 và Hành lang 13 gộp phòng ngủ với hành lang.
-   `mb_loa`: sảnh cạnh thang không thành vùng. `mb_am`: một tổ hợp gắn tường hành lang bị xếp vào phòng bên. `tang_dh`: buồng thang cạnh khoang đệm bị bỏ, khoang đệm bị cắt mảnh. Plugin có cảnh báo và cho vẽ vùng tay trên `PCCC_VUNG`, nhưng chưa ai thử lại với vùng vẽ tay.
-2. **Tên phòng nằm trong block kiến trúc:** 17 có `TT_DrTen`, 18 có `TT_AtSuaChu`, 14 chưa có. Dời vào nền chung `QuetPhongTinh.cs` rồi bỏ hai hàm riêng.
-3. **14:** khoang đệm D.10 h lấy cửa WC làm cửa mở (2,852 m³/s); khoang đệm D.10 b ra 1.726 m³/h so với 31.000 của hồ sơ mẫu: đối chiếu lại chữ D.11 rồi chốt. Cửa vẽ cung bằng polyline chỉ nhận khi tên block hoặc layer có CUA / DOOR.
+1. **Nhận vùng (đã sửa phần lớn 10:11), còn sai:** `mb_den`: thang trên chia ba mảnh, mảnh 5,5 m² mang tên "Vùng 1"; Bếp chia đôi; P. Điện gộp khoảng trước cửa; hành lang dưới cắt đôi ở cửa thang; bậc tam cấp ở sảnh ghi "buồng thang". `mb_am`, `mb_loa`: 4 m hành lang trước thang dưới nằm trong buồng thang, đoạn 2,8 m² bên trái thành vùng riêng.
+   Hai bản `_ks`, `tang_dh`: phòng chữ L 20 m² thành "Hành lang" vì `TT_HkGopHanhLang` (13) ghép hai mảnh. Rủi ro: tường mới vẽ một nét ngoài block kiến trúc sẽ bị bỏ (máy có nhắc). Chưa thử bản kiến trúc vẽ rời ngoài đời thật. Chưa có đáp án vùng để chấm, mới soát bằng mắt.
+2. ~~Tên phòng nằm trong block kiến trúc~~: đã đọc ở nền chung, bỏ `TT_DrTen`, `TT_AtSuaChu`.
+3. **14:** ~~cửa WC làm cửa mở~~ đã sửa; khoang đệm D.10 b lệch hồ sơ mẫu: chờ người dùng chốt ở mục 8. Cửa vẽ cung bằng polyline chỉ nhận khi tên block hoặc layer có CUA / DOOR.
 4. **13 (phiên khác giữ):** `PCCC_TT_HK_TUDONG` làm accoreconsole dừng hẳn trên `tang_dh.dwg`, 2/2 lần, không có dòng lỗi; vì vậy hệ bù khí của 14 chưa thử trên bản vẽ thật.
 5. **Bản đồ:** nhãn phòng sát mép ảnh bị cắt (`AnhMoPhong.VeHinh`), số trên các đường mức sát nhau đè nhau (`VeMoPhong`), chữ chú giải lấy màu hiện hành của bản vẽ.
 6. **17:** 21 trong 25 mẫu đèn hãng không ghi góc chùm, chọn xong vẫn phải gõ β; tên mẫu không nhớ sang bản vẽ khác nên mất câu nhắc "có thể là chế độ thường"; đèn đề xuất có thể sát tường đầu hành lang.
 7. **18:** cả thiết bị và phòng nhận bằng bản sao đã đổi tên block, chưa đi qua `PCCC_GAN`; danh sách block nghi ghi tên block lồng bên trong thay vì block ngoài; không có nút bỏ đề xuất.
-8. **Khung thử:** `ThuTrangXem.SoiMa` thêm mã `TA_`, `AT_`; khung xem ảnh phóng, kéo viết ba lần (`KhungAnhDr`, trang 14, trang 18): gộp vào `05_NEN_TANG_TINH/ui`. `PCCC_Blocks.dwg` bị một lượt thử ghi đè 09:32 (đã trả lại): tìm ca nào ghi vào thư viện của repo.
+8. **Khung thử:** khung xem ảnh phóng, kéo viết ba lần (`KhungAnhDr`, trang 14, trang 18): gộp vào `05_NEN_TANG_TINH/ui`. `PCCC_Blocks.dwg` bị một lượt thử ghi đè 09:32 (đã trả lại): do lệnh vẽ tự thêm ba block loa mới (`TK_ThemBlockThieu`), không phải lỗi; bản thử nên trỏ sang thư viện riêng như `TKPCCC_ONG_GIO_DIR`.
