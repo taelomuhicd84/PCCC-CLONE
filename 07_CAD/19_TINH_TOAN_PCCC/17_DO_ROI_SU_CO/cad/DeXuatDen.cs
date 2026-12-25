@@ -1,4 +1,4 @@
-// Phép tính 17 — xét các điểm của một phòng theo ngưỡng, và đề xuất thêm đèn: thêm dần chỗ bù được nhiều nhất tới khi đạt, rồi bỏ đèn thừa. File THUẦN. C# 5.
+// Phép tính 17 — xét các điểm của một phòng theo ngưỡng, và đề xuất thêm đèn: thêm dần chỗ bù được nhiều nhất tới khi đạt, bỏ đèn thừa, rồi dời đèn cho sáng đều. File THUẦN. C# 5.
 // shortcut: chọn tham lam rồi bớt từng đèn bằng cách dời các đèn còn lại, không bảo đảm số đèn ít nhất.
 using System;
 using System.Collections.Generic;
@@ -133,8 +133,49 @@ namespace TKPCCC.TinhToan.DoRoi
                 if (it == null) break;
                 kq.Chon = it;
             }
+            if (kq.Dat) kq.Chon = Trai(b, e0, kq.Chon, eCua, vt, xet, bang);
             kq.Chon.Sort();
             return kq;
+        }
+
+        /// Giữ số đèn, dời từng đèn tới chỗ làm điểm tối nhất sáng hơn. Không có bước này thì trong mọi chỗ cùng đạt, đèn rơi vào chỗ đứng đầu theo toạ độ: góc phòng, sát đèn đã có.
+        static List<int> Trai(BaiDen b, double[] e0, List<int> cu, Func<int, double, double, double> eCua, List<int> vt, List<int> xet, Dictionary<int, double[]> bang)
+        {
+            List<int> ds = cu.ToList(); bool doi = true;
+            for (int vong = 0; vong < VONG_MAX && doi; vong++)
+            {
+                doi = false;
+                for (int i = 0; i < ds.Count; i++)
+                {
+                    double[] nen = Nen(e0, xet, bang, ds, i); double nay = Kem(b, xet, nen, bang[ds[i]]);
+                    foreach (int v in vt)
+                    {
+                        if (ds.Contains(v)) continue;
+                        double t = Kem(b, xet, nen, bang[v]);
+                        if (t > nay * (1 + 1e-6)) { nay = t; ds[i] = v; doi = true; }
+                    }
+                }
+            }
+            double[] e = (double[])e0.Clone();
+            foreach (int v in ds) for (int i = 0; i < e.Length; i++) e[i] += eCua(v, b.Diem[i].X, b.Diem[i].Y);
+            return b.Xet(e).Dat ? ds : cu;       // xet chỉ là các điểm lấy thưa
+        }
+
+        /// Độ rọi ở các điểm xet do đèn có sẵn và mọi đèn của ds, trừ đèn thứ tru.
+        static double[] Nen(double[] e0, List<int> xet, Dictionary<int, double[]> bang, List<int> ds, int tru)
+        {
+            double[] nen = xet.Select(j => e0[j]).ToArray();
+            for (int m = 0; m < ds.Count; m++) if (m != tru) { double[] g = bang[ds[m]]; for (int j = 0; j < nen.Length; j++) nen[j] += g[j]; }
+            return nen;
+        }
+
+        /// Độ rọi so với mức phải đạt ở điểm tối nhất khi có nền e và thêm đèn g; 0 = còn ngưỡng nào đó chưa đủ.
+        static double Kem(BaiDen b, List<int> xet, double[] e, double[] g)
+        {
+            if (Thieu(b, xet, e, g, 1e-9) > 1e-9) return 0;
+            double min = double.MaxValue;
+            for (int j = 0; j < xet.Count; j++) { double can = b.Diem[xet[j]].Can; if (can > 0) min = Math.Min(min, (e[j] + g[j]) / can); }
+            return min;
         }
 
         /// Thêm vào xet các điểm đang thiếu mà chưa có; không còn điểm nào ⇒ false.
@@ -162,8 +203,7 @@ namespace TKPCCC.TinhToan.DoRoi
                 double truoc = con;
                 for (int i = 0; i < ds.Count; i++)
                 {
-                    double[] nen = xet.Select(j => e0[j]).ToArray();
-                    for (int m = 0; m < ds.Count; m++) if (m != i) { double[] g = bang[ds[m]]; for (int j = 0; j < nen.Length; j++) nen[j] += g[j]; }
+                    double[] nen = Nen(e0, xet, bang, ds, i);
                     con = Thieu(b, xet, nen, bang[ds[i]], double.MaxValue);
                     foreach (int v in vt)
                     {

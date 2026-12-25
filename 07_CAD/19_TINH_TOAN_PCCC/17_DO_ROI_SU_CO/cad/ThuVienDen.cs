@@ -37,6 +37,9 @@ namespace TKPCCC.TinhToan.DoRoi
         /// Mẫu đang chọn của một dòng đèn, nhận theo tên; null = không lấy từ thư viện.
         public static MauDen Tim(LoaiDen d) { return Ds().Find(m => m.Ten == d.Ten); }
 
+        /// Tên của dòng đèn khi nạp số đã nhớ: mẫu đã chọn lần trước, mẫu không còn trong thư viện thì tên danh mục. Mất tên mẫu là mất cả nhắc nhở và pin của mẫu.
+        public static string TenNho(string nho, string ten) { return Ds().Exists(m => m.Ten == nho) ? nho : ten; }
+
         /// Đổi mẫu của dòng đèn. Thay hết số quang học: số hãng mới không ghi thì để trống, không giữ số của đèn cũ. Tên ngoài thư viện: chỉ đổi tên.
         public static void Chon(LoaiDen d, string ten)
         {

@@ -19,18 +19,18 @@ namespace TKPCCC
         const string TT_DR_BANG = "doroi", TT_DR_DEN = "doroiden", TT_DR_XY = "doroixy"; // khoá XData: bảng theo tên tầng, kèm doroi0, doroi1... = dấu các bản đồ bảng nói tới; đèn theo lần quét, nên đèn đã vẽ mà quét lại thì thành đèn của bản vẽ, không bị xoá
 
         [CommandMethod("PCCC_TT_DOROI_VE")]
-        public void TT_LenhDoRoiVe() { Chay(TT_DrVe); }
+        public void TT_LenhDoRoiVe() { Chay(TT_Boc(TT_DrVe, s => TT_DrTin = s)); }
 
         static void TT_DrVe()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
             Editor ed = doc.Editor; Database db = doc.Database;
-            if (PhienDoRoi.Phong.Count == 0) { ed.WriteMessage("\n[TKPCCC] Lỗi: chưa quét mặt bằng: chạy PCCC_TT_DOROI trước."); return; }
-            if (!TT_DrCungBanVe(doc)) { ed.WriteMessage("\n[TKPCCC] Lỗi: số liệu độ rọi quét từ bản vẽ khác (" + PhienDoRoi.BanVe + "): quét lại bằng PCCC_TT_DOROI."); return; }
+            if (PhienDoRoi.Phong.Count == 0) throw new System.Exception("chưa quét mặt bằng: chạy PCCC_TT_DOROI trước.");
+            if (!TT_DrCungBanVe(doc)) throw new System.Exception("số liệu độ rọi quét từ bản vẽ khác (" + PhienDoRoi.BanVe + "): quét lại bằng PCCC_TT_DOROI.");
             KqDoRoi kq = PhienDoRoi.Tinh();
             if (kq.So == null) { TT_DrInThieu(ed, kq); return; }
             int doi = TT_DrDenDoi(db);
-            if (doi > 0) { ed.WriteMessage("\n[TKPCCC] Lỗi: " + doi + " đèn đề xuất đã vẽ nay được dời hoặc chép thêm: quét lại bằng PCCC_TT_DOROI để tính theo vị trí thật rồi hãy vẽ. Chưa vẽ gì."); return; }
+            if (doi > 0) throw new System.Exception(doi + " đèn đề xuất đã vẽ nay được dời hoặc chép thêm: quét lại bằng PCCC_TT_DOROI để tính theo vị trí thật rồi hãy vẽ. Chưa vẽ gì.");
             List<BanDoMp> bd = BanDoDr.Tao(kq);
             KiemDonVi(doc);
             const double CHU = 0.25;                                    // m, chữ trên bản vẽ

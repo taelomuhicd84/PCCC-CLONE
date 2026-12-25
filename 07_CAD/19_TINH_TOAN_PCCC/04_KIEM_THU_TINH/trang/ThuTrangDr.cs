@@ -13,6 +13,7 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
+        public static string TT_DrTin = "";                             // bản thật: LenhDr.cs, hai lệnh PCCC_TT_DOROI đặt
         // bản thật: dấu trong Document.UserData (LenhDoRoi.cs)
         public static bool TT_DrCungBanVe(Autodesk.AutoCAD.ApplicationServices.Document d)
         {
@@ -45,7 +46,7 @@ public static partial class ThuTrangTl
         BanDoDr.Xoa(); MatBangMp a = new MatBangMp { Ten = "T1" }, b = new MatBangMp { Ten = "T2" };
         List<PhongDr> ds = new List<PhongDr> { PhongThu(a, "Hành lang", true, 0, 0, 24, 1.8, new double[] { 0, 0.9 }, new double[] { 4, 0.9 }, new double[] { 12, 0.9 }),
             PhongThu(a, "Phòng họp lớn", false, 0, 2, 16, 9, new double[] { 1, 2 }), PhongThu(a, "Văn phòng", false, 16.2, 2, 6, 5, new double[] { 17, 2 }), PhongThu(b, "Hành lang", true, 0, 0, 12, 1.6, new double[] { 0, 0.8 }, new double[] { 6, 0.8 }) };
-        LoaiDen d = new LoaiDen(); string k = PhienDoRoi.KHOA + d.Ma; d.Phi = CaiDat.Doc(k + "_phi", ""); d.Beta = CaiDat.Doc(k + "_beta", ""); d.I0 = CaiDat.Doc(k + "_i0", ""); d.Bang = CaiDat.Doc(k + "_bang", "");
+        LoaiDen d = new LoaiDen(); string k = PhienDoRoi.KHOA + d.Ma, ten = CaiDat.Doc(k + "_ten", ""); if (ThuVienDen.Ds().Exists(m => m.Ten == ten)) d.Ten = ten; d.Phi = CaiDat.Doc(k + "_phi", ""); d.Beta = CaiDat.Doc(k + "_beta", ""); d.I0 = CaiDat.Doc(k + "_i0", ""); d.Bang = CaiDat.Doc(k + "_bang", "");
         PhienDoRoi.DatQuet(banVe, ds, new List<LoaiDen> { d }); dr.MoLai(); Bom();
     }
     static void GoDr(DataGridView g, int r, int c, string v) { if (g.Rows[r].Cells[c] is DataGridViewComboBoxCell) g.Rows[r].Cells[c].Value = v; else { Go(g, r, c, v); Roi(g, r); } Bom(); }
@@ -140,6 +141,11 @@ public static partial class ThuTrangTl
 
         // ----- 11. vẽ, bản vẽ khác -----
         NutAq(dr, "Vẽ kết quả").PerformClick(); Bom(); h = Hop(); Kt("DR Ve ket qua gui PCCC_TT_DOROI_VE", h == "khong hop thoai" && gui[gui.Count - 1] == "PCCC_TT_DOROI_VE", h + gui[gui.Count - 1]); doc.Xong(true); Bom(); Kt("  Esc: cua so hien lai", cs.Visible, "an");
+        NutAq(dr, "Vẽ kết quả").PerformClick(); Bom(); Hop(); Lenh.TT_DrTin = "Lệnh vừa rồi chưa chạy xong, số liệu giữ nguyên: 1 đèn đề xuất đã vẽ nay được dời."; doc.Xong(false); Bom();
+        Kt("DR lenh ve dung giua chung: ly do dung dau o tom tat, chu do", tt.Text.StartsWith("Lệnh vừa rồi chưa chạy xong") && tt.ForeColor == GiaoDien.Do, tt.Text);
+        NutAq(dr, "Vẽ kết quả").PerformClick(); Bom(); Hop(); doc.Xong(false); Bom(); Kt("  lan sau ve xong: het cau do", !tt.Text.Contains("Lệnh vừa rồi"), tt.Text);
+        GoDr(gD, 0, 1, KENTOM); QuetDr("nha_khac.dwg"); Kt("DR ban ve khac: nho ca ten mau den, pin theo mau", O(gD, 0, 1).StartsWith("'" + KENTOM) && Ts17("DR_PIN").Length > 0, O(gD, 0, 1) + Ts17("DR_PIN"));
+        GoDr(gD, 0, 1, new LoaiDen().Ten); QuetDr("nha_nua.dwg"); Kt("  ve lai den tu nhap so: khong nho mau cu", !O(gD, 0, 1).StartsWith("'" + KENTOM) && Ts17("DR_PIN") == "", O(gD, 0, 1) + Ts17("DR_PIN")); GoDr(gD, 0, 1, PHILIPS); QuetDr("dr.dwg");
         doc.Name = "khac.dwg"; dr.MoLai(); Bom(); n = gui.Count; Kt("DR sang ban ve khac: bao o dau", tt.Text.StartsWith("SỐ LIỆU CỦA BẢN VẼ KHÁC"), tt.Text);
         foreach (string s in new string[] { "Vẽ kết quả", "Thuyết minh", "Đề xuất thêm đèn" }) { NutAq(dr, s).PerformClick(); Bom(); h = Hop(); Kt("  " + s + " bi chan", h.Contains("bản vẽ khác") && gui.Count == n, h); }
         doc.Name = "dr.dwg"; cs.Close(); Bom();

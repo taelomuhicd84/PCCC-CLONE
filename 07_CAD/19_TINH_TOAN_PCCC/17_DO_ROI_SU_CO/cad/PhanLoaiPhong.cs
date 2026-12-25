@@ -38,11 +38,11 @@ namespace TKPCCC.TinhToan.DoRoi
         /// Đặt LoaiMay, Dieu, LyDo, ChuaRo, XaNhat của phòng theo số liệu quét.
         public static void Xet(PhongDr p)
         {
-            p.ChuaRo = false; p.XaNhat = double.NaN;
+            p.ChuaRo = p.LyDoGhep = false; p.XaNhat = double.NaN;
             // Phòng không tên thì nền chung lấy lý do bỏ làm tên. Lý do ghép ("thang máy, buồng thang") chưa nói chắc là chỗ nào: tên phòng nói rõ thì theo tên, không thì chỉ cảnh báo
             bool ghep = p.LyDoBo.Contains(",");
             Luat ten = string.Equals(p.Ten, p.LyDoBo, StringComparison.OrdinalIgnoreCase) ? null : Khop(p.Ten), bo = Khop(p.LyDoBo);
-            if (bo != null && bo.Loai != LoaiPhong.KhongCan && (ten == null || ten.Loai == LoaiPhong.KhongCan && !ghep)) { Dat(p, bo.Loai, bo.Dieu, "bộ nhận vùng ghi: " + p.LyDoBo); p.ChuaRo = ghep || ten != null || bo.Dieu == DOC; return; }
+            if (bo != null && bo.Loai != LoaiPhong.KhongCan && (ten == null || ten.Loai == LoaiPhong.KhongCan && !ghep)) { Dat(p, bo.Loai, bo.Dieu, "bộ nhận vùng ghi: " + p.LyDoBo); p.LyDoGhep = ghep; p.ChuaRo = ghep || ten != null || bo.Dieu == DOC; return; }
             if (ten != null) { Dat(p, ten.Loai, ten.Dieu, "theo tên phòng"); p.ChuaRo = ten.Dieu == DOC; return; }
             if (p.HanhLang) { Dat(p, LoaiPhong.DuongThoatNan, "5.1.1 b", "hình dạng hành lang"); return; }
             if (p.LyDoBo.Length > 0) { Dat(p, LoaiPhong.KhongCan, "", p.LyDoBo); return; }
