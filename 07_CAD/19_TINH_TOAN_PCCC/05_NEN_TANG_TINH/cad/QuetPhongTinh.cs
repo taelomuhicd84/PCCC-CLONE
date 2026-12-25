@@ -330,13 +330,23 @@ namespace TKPCCC
                     TbMp t = new TbMp { Ma = ma, Ten = v == null ? "" : v.ten, X = p.X * m - mb.GocX, Y = p.Y * m - mb.GocY };
                     mb.GanPhong(t); mb.Tb.Add(t);
                 };
+                Dictionary<MatBangMp, List<string>> tat = new Dictionary<MatBangMp, List<string>>(); // tên layer giấu từng thiết bị
+                Action<string, Point2d, string> an = delegate(string ma, Point2d p, string lop)
+                {
+                    MatBangMp mb = laMa(ma) ? ds.Find(x => TT_HkTrong(x.H, p)) : null;
+                    if (mb == null || !daCo.Add("AN|" + ma + "|" + Math.Round(p.X * m, 3) + "|" + Math.Round(p.Y * m, 3))) return;
+                    if (!tat.ContainsKey(mb)) tat[mb] = new List<string>();
+                    tat[mb].Add(lop);
+                };
                 int dem = 0;
                 foreach (ObjectId id in (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead))
                 {
                     if (++dem % 500 == 0) KiemEsc();
                     BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
-                    if (br != null) TT_MpGomTb(br, Matrix3d.Identity, 0, bc, them);
+                    if (br != null) TT_MpGomTb(br, Matrix3d.Identity, 0, bc, them, an);
                 }
+                foreach (MatBangMp mb in ds)
+                    if (tat.ContainsKey(mb)) luuY.Add((mb.Ten == "" ? "" : mb.Ten + ": ") + tat[mb].Count + " thiết bị nằm trên layer đang tắt hoặc đóng băng (" + string.Join(", ", tat[mb].Distinct().OrderBy(l => l)) + "): KHÔNG TÍNH. Thiết bị có thật thì bật layer rồi quét lại.");
                 tr.Commit();
             }
             foreach (MatBangMp mb in ds)
@@ -350,7 +360,8 @@ namespace TKPCCC
             }
         }
 
-        static void TT_MpGomTb(BlockReference br, Matrix3d tf, int sau, BoiCanh bc, Action<string, Point2d> them)
+        /// an: nhận mã, chỗ, tên layer của thiết bị không hiện trên bản vẽ. Layer đóng băng giấu cả ruột block; layer tắt chỉ giấu phần theo layer đó (block con trên layer 0 theo layer của block chứa nó).
+        static void TT_MpGomTb(BlockReference br, Matrix3d tf, int sau, BoiCanh bc, Action<string, Point2d> them, Action<string, Point2d, string> an = null, LayerTableRecord cha = null, string lopAn = null)
         {
             if (!br.Visible || br is Table || br.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase)) return; // như Duyet (BocKhoiLuong.cs)
             BlockTableRecord btr = (BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
@@ -358,13 +369,16 @@ namespace TKPCCC
             MInsertBlock mi = br as MInsertBlock; List<Vector3d> doi = new List<Vector3d>(); // độ dời của từng ô MINSERT, hệ toạ độ của block chứa br
             for (int r = 0; r < (mi == null ? 1 : mi.Rows); r++)
                 for (int c = 0; c < (mi == null ? 1 : mi.Columns); c++) doi.Add(mi == null ? new Vector3d() : new Vector3d(c * mi.ColumnSpacing, r * mi.RowSpacing, 0).RotateBy(br.Rotation, Vector3d.ZAxis));
+            LayerTableRecord lop = cha != null && br.Layer == "0" ? cha : (LayerTableRecord)bc.Tr.GetObject(br.LayerId, OpenMode.ForRead);
+            if (lopAn == null && lop.IsFrozen) lopAn = lop.Name;
             string ma = MaThietBi(br, bc);
             if (ma == null)
             {
                 if (sau >= SAU_TOI_DA || !CoThietBi(br.BlockTableRecord, bc)) return;
-                foreach (ObjectId id in btr) { BlockReference con = bc.Tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) foreach (Vector3d d in doi) TT_MpGomTb(con, tf * Matrix3d.Displacement(d) * br.BlockTransform, sau + 1, bc, them); }
+                foreach (ObjectId id in btr) { BlockReference con = bc.Tr.GetObject(id, OpenMode.ForRead) as BlockReference; if (con != null) foreach (Vector3d d in doi) TT_MpGomTb(con, tf * Matrix3d.Displacement(d) * br.BlockTransform, sau + 1, bc, them, an, lop, lopAn); }
                 return;
             }
+            if (lopAn == null && lop.IsOff) lopAn = lop.Name;
             Point2d p = P2K(br.Position, tf);
             try
             {
@@ -372,7 +386,11 @@ namespace TKPCCC
                 if (!TT_HkTrong(h, p)) p = new Point2d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2);
             }
             catch (System.Exception) { } // block rỗng: không có hộp bao
-            foreach (Vector3d d0 in doi) { Vector3d d = d0.TransformBy(tf); them(ma, new Point2d(p.X + d.X, p.Y + d.Y)); }
+            foreach (Vector3d d0 in doi)
+            {
+                Vector3d d = d0.TransformBy(tf); Point2d q = new Point2d(p.X + d.X, p.Y + d.Y);
+                if (lopAn == null) them(ma, q); else if (an != null) an(ma, q, lopAn);
+            }
         }
     }
 }

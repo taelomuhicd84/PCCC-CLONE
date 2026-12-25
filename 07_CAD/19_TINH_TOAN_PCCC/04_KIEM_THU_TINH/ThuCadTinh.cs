@@ -300,6 +300,12 @@ namespace TKPCCC.ThuTinh
             foreach (ObjectId id in ms) { Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite); if (e.Bounds.HasValue && e.Bounds.Value.MinPoint.X > 78000) e.Erase(); } // bỏ tầng 3 của ca HK, chỗ đó dựng tầng 3 riêng
             ObjectId den = Khoi("DEN_SUCO");
             foreach (double[] p in new double[][] { new double[] { 10000, 5900 }, new double[] { 10000, 5900 }, new double[] { 2000, 3900 } }) Them(new BlockReference(new Point3d(p[0], p[1], 0), den) { Layer = "0" });
+            LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForWrite);
+            foreach (string l in new string[] { "DEN TAT", "DEN DONG BANG" }) // đèn không hiện trên bản vẽ: không được đếm, phải nhắc
+            {
+                LayerTableRecord r = new LayerTableRecord { Name = l, IsOff = l == "DEN TAT", IsFrozen = l != "DEN TAT" }; lt.Add(r); tr.AddNewlyCreatedDBObject(r, true);
+                Them(new BlockReference(new Point3d(l == "DEN TAT" ? 13000 : 15000, 5000, 0), den) { Layer = l });
+            }
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
             Action<string, Entity, double, double> khoi = delegate(string ten, Entity con, double x, double y)
             {

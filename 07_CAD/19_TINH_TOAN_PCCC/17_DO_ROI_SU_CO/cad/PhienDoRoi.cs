@@ -466,7 +466,7 @@ namespace TKPCCC.TinhToan.DoRoi
             string nhom = "Độ rọi trên sàn", loaiTen = PhanLoaiPhong.TEN[(int)p.Loai], dieu = p.LoaiTay != null || p.Dieu.Length == 0 ? "5.1.1" : p.Dieu;
 
             PhepKiem k = so.ThemKiem(ten + ": có đèn sự cố", "có đèn trong phòng", co + " đèn" + (them > 0 ? " + " + them + " đèn đề xuất" : ""), co + them > 0, cb, TC + dieu);
-            k.GhiChu = cb ? p.LyDo + "." : p.LoaiTay != null ? "Loại phòng do người dùng chọn." : p.LyDo.Length > 0 ? p.LyDo + "." : "";
+            k.GhiChu = !cb && p.LoaiTay != null ? "Loại phòng do người dùng chọn." : p.LyDo.Length > 0 ? "Căn cứ xếp loại: " + p.LyDo + "." : "";
             if (r.Bai.Diem.Count == 0) so.ThemKiem(ten + ": điểm tính", "có điểm để tính", "không có", false, true, "").GhiChu = p.Loai == LoaiPhong.PhuongTien ? "Không đọc được phương tiện PCCC nào trong phòng này: soát cột Loại." : "Không lập được điểm tính trong phòng này: soát ranh phòng.";
             else
             {

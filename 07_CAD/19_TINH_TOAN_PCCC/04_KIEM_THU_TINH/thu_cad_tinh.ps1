@@ -811,6 +811,7 @@ if ($ta.Count -eq 6 -and $t3.Count -eq 1 -and $ti.Count -eq 1 -and $ve.Count -eq
   $x1 = [double]((Truong $ve[0] 'cg') -split ',')[0]; $x2 = [double]((Truong $ve[1] 'cg') -split ',')[0]
   Kiem ((Truong $ve[1] 'n') -eq (Truong $ve[0] 'n') -and (Truong $ve[1] 'solid') -eq (Truong $ve[0] 'solid') -and ($x2 - $x1) -eq 7000) "MP ve lai: thay ban cu, chu giai o cho nguoi dung da doi" "$($ve[0]) / $($ve[1])"
   $ly = DongThu $d39 'MPLUUY'
+  Kiem (@($ly | Where-Object { $_ -match 'MPLUUY T1: 2 thi.t b. .*layer .*DEN DONG BANG, DEN TAT.*KH.NG T.NH' }).Count -eq 2) "MP den tren layer tat, layer dong bang: khong dem, co nhac ten layer" ($ly -join ' | ')
   Kiem ($p2.Count -eq 6 -and @($ly | Where-Object { $_ -match 'T3: .*KHO\. ' }).Count -eq 1) "MP xoa vung cua KHO roi quet lai: nhac phong co ten nam ngoai moi vung" ($ly -join ' | ')
   Kiem ((@($p1 | Where-Object { $_ -notmatch ' ten=KHO$' }) -join '|') -eq ($p2 -join '|') -and $ta[3].Replace(' tb=3', ' tb=4') -eq $ta[0]) "MP quet lai sau khi ve: ban do khong thanh tuong, thanh ten phong" "$($ta[3]) / $($ta[0])"
   $f = $an[0].Substring($an[0].IndexOf('MPPNG ') + 6).Trim()
