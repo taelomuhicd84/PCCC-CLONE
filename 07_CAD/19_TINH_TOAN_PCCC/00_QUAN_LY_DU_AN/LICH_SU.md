@@ -465,3 +465,8 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Cả bộ thử không thêm lỗi; sáu bản vẽ thật không lỗi; vào `main` `3e84c08`.
 - Lần thử gói đầu ra 16 LOI ở phép tính 13, trong khi cùng mã ở worktree thì đạt. Nguyên nhân: `build.bat` chạy thẳng ở cây chính lúc 21:49 ghi `nguon_vat_tu.txt` mất dấu, bộ thử không tìm thấy `ONG_GIO.dwg` của repo. Ghi lại đường dẫn thì GOI DAT, 416 ca.
 - Bài học: gói hỏng mà mã đúng thì so file cạnh DLL trước, đừng tìm trong mã. Thử gói bằng chính DLL và file của gói mới lộ, vì thử ở worktree dùng file của worktree.
+
+## 2026-12-26 (00:53–01:05, máy ADMIN) — bảng trên bản vẽ của phép tính 18, cách nạp plugin
+- Bảng mức âm trên bản vẽ có thêm dòng "Phải soát": tờ in ra không kèm thuyết minh nên không được trông như đã kiểm hết mọi phòng.
+- Sai của phiên này: tối 25/12 chỉ người dùng `NETLOAD` file trong thư mục Google Drive; .NET từ chối DLL có dấu tải từ Internet. Lần thử AutoCAD thật dùng bản chép ở ổ C nên không lộ. Bài học: hướng dẫn người dùng cách nào thì thử đúng cách đó, đúng đường dẫn đó.
+- Bài học: sửa đường dẫn hỏng làm bộ thử gói ghi được vào kho khối thật (`PCCC_Blocks.dwg` đổi lúc 22:40); đã trả lại bản gốc và chặn trong script.

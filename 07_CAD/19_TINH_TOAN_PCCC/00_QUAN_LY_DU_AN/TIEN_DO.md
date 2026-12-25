@@ -5,7 +5,10 @@ Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã 
 
 ## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (25/12 16:55, XONG, đã vào `main`, đã dựng gói)
 Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONGGIO` (bấm trong phòng). Công thức, chỗ Excel sai, số đối chứng: `KE_HOACH_THONG_GIO.md`. File nào làm gì: `README.md`. Đồ nghề, ảnh, log: `C:\TKPCCC_THU\tg15` máy ADMIN; thử AutoCAD thật: `gui15.ps1` ở đó.
-- **Việc kế**, tự làm sau khi cửa sổ 5 giờ reset (00:50 26/12): người dùng đã gửi bản NFPA 204 tiếng Việt (máy ADMIN, `C:\Users\ADMIN\Downloads\NFPA 204 (Tiếng Việt).pdf`, không commit); đối chiếu các trị số NFPA ở mục 6 của kế hoạch.
+- **Đang làm (26/12 01:40): tờ NFPA 204 sửa theo bản gốc**, ở worktree `C:\TKPCCC_THU\Temp\wt_15`, nhánh `tinh-15` (`e98755b`, đã push), CHƯA vào `main`. Bản gốc: `C:\Users\ADMIN\Downloads\NFPA 204 (Tiếng Việt).pdf` (không commit), chữ kèm số trang ở `C:\TKPCCC_THU\tg15\nfpa\nf_gon.txt`.
+  - Công thức gốc đúng (9 ca Bảng D.8 của tiêu chuẩn khớp dưới 1 %). Đã sửa: d đo tới tâm cửa thoát (Hình 5.4.2(b)); thêm kiểm T ≤ 600 °C, Q ≤ 12.000·zs^2,5, một cửa ≤ 2d²; số mục, trang PDF trong JSON, tri thức, `LUAT.md`. Số mẫu của Excel nay KHÔNG ĐẠT vì một cửa 126 m² > 109,5 m². `-PhepTinh 15` 474 ca, trang, CAD nhóm `tg` đạt.
+  - Soát 3 góc xong, danh sách đủ ở `C:\TKPCCC_THU\tg15\soat_nfpa204.json`. **Việc kế 1**, sửa ở wt_15: rèm hoặc tường phải hạ tới đáy lớp khói (9.2.2.2), mỗi khu vực một tờ tính, chỉ đếm cửa trong khu vực (9.1.4, 9.2.5.1); r đo từ điểm xa nhất, kể cả góc nhà, tới cửa gần nhất (5.4.3); lối đi chống lan 0,042·√Q (8.2.3); được dùng cho tầng trên cùng (A.1.1.1); hàng kê cao; hình vẽ d, hv đúng tỉ lệ khi hv = 0 hoặc lớn; dung sai ở phép so hv; Bảng 9.2.4.2 có hai ô trống; vài số ở mục 10 của tri thức; ca thử cho hình, ngưỡng 110 K.
+  - **Việc kế 2**: `git merge main` ở wt_15, bộ thử tổng một lần (`C:\TKPCCC_THU\log_tl\test_tong_admin.ps1`), gộp `main`, `C:\TKPCCC_THU\tg15\nap_15.sh`, `thu_goi_admin.ps1`, chép gói bằng `C:\TKPCCC_THU\hk\goc\noi_plugin.ps1` khi AutoCAD đã tắt, thử AutoCAD thật `gui15.ps1`; sửa `KE_HOACH_THONG_GIO.md` (dòng 25, 28, 40, 42, 44, 88, 90, 91, mục 6), `README.md` dòng `thong_gio.json`, `LICH_SU.md`.
 - Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
 - Ghi nợ, chưa sửa, đều ở phần dùng chung:
   - `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16): lăn chuột khi ô chọn đang mở thì đổi lựa chọn, kết luận đổi theo. Chép `LanChuot` của `TrangThongGio.cs` sang.
@@ -23,7 +26,7 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 **NỢ (hiếm hoặc không sai nhà thật):** hai tủ trùng tên mà bớt một tủ thì L của lộ con có thể sang nhầm (R4); đổi chéo tên hai tủ bằng tay (P7); cáp ghi "2x4xCu/XLPE/PVC 1x240" (R5), "MCB C4, 6kA" (R6) đọc sai, có hoặc thiên an toàn; vài ô in làm tròn trùng ngưỡng (R7, R8); tên lộ do máy đổi bị ghi như sửa tay (R9); sơ đồ ngẫu nhiên 3/1500 gắn nhầm thiết bị không báo (C8); nhóm `dn` chưa có ca block lật gương, layout, bản vẽ mét (A9), chưa có ca lệnh đo khi số cộng thêm ngoài 0–500 m (A7).
 **Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs` vẫn đổi ô chọn khi lăn chuột ở trang 13, 16 (T1), hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
 
-## ▶▶ Ba phép tính 14 tăng áp – bù khí, 17 độ rọi đèn sự cố, 18 âm thanh (25/12 22:50, XONG, ĐÃ VÀO `main` `3e84c08`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
+## ▶▶ Ba phép tính 14 tăng áp – bù khí, 17 độ rọi đèn sự cố, 18 âm thanh (26/12 01:05, XONG, ĐÃ VÀO `main` `e0f210f`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
 Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự quyết, chờ người dùng chốt; mục 9: nợ). Cách dùng: nút ? của từng trang, `HUONG_DAN_SU_DUNG.md` 4.8. File nào làm gì: `README.md`.
 - Lệnh: `PCCC_TT_TANGAP`, `PCCC_TT_DOROI`, `PCCC_TT_AMTHANH` (quét, trang tự mở); thêm `_VE` để vẽ kết quả lên bản vẽ.
 - Luật chung của cả ba: lần quét còn phòng, thang, tầng máy chưa đọc được thì ra CẢNH BÁO, không ĐẠT.
@@ -31,7 +34,10 @@ Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự q
 - AutoCAD 2021 thật trên bản chép, bằng DLL của gói (22:44): quét, đề xuất, vẽ đủ cả ba, không sập, không hộp thoại; ảnh `12_KET_QUA/BA_PHEP_TINH/autocad_that/`. Chạy lại: `C:\TKPCCC_THU\Temp\gui3\gui4.ps1 -W <worktree đã build> -Muc 14|17|18`, qua `Cong.exe han=400 ram=3`. CHƯA chạy `thu_gui.ps1`.
 - Đồ thử: bản vẽ `C:\TKPCCC_THU\ba_pt\`, đáp án `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`; hồ sơ mẫu tăng áp `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`, `C:\TKPCCC_THU\ta_mau\` (không commit: DWG còn dữ liệu cá nhân ẩn). Chạy nhiều bản vẽ thật một lượt: `bash /c/TKPCCC_THU/Temp/chay5.sh '<den,denks,am,loa,amks,ta>'`.
 - Worktree `wt_tong`, `wt_14`, `wt_17`, `wt_18`, `wt_loa`, `wt_3pt` đã vào `main` hết, gỡ được. `wt_tong` có liên kết `node_modules` sang cây chính: gỡ riêng liên kết trước, không xoá đệ quy.
-**VIỆC KẾ:** (1) Người dùng thử, báo lỗi thì sửa trước. (2) Người dùng chốt mục 8 của kế hoạch thì đổi mặc định theo. (3) Nợ mục 9, dòng 11 trước.
+- 26/12 00:55: bảng trên bản vẽ của 18 có dòng "Phải soát" (`e0f210f`): lõi 18 1605 ca, trang, CAD, một bản vẽ thật đạt. Gói: `thu_goi` GOI DAT, 416 ca; đã chép vào chỗ AutoCAD tự nạp 01:04. Mở AutoCAD thật không `NETLOAD`, gõ `PCCC_TT_TANGAP` trên bản chép hồ sơ mẫu: trang mở, số đúng (`gui3\gui5.ps1`).
+- Người dùng nạp plugin trên máy ADMIN: AutoCAD tự nạp bản chép ở `%APPDATA%\Autodesk\ApplicationPlugins\TKPCCC.bundle`. KHÔNG `NETLOAD` file trong thư mục Google Drive: DLL ở đó có dấu `Zone.Identifier` `ZoneId=3`, .NET từ chối nạp. Dựng gói xong thì tắt AutoCAD, chạy `C:\TKPCCC_THU\hk\goc\noi_plugin.ps1` từ Terminal để chép bản mới.
+- `thu_goi_admin.ps1` chạy bộ vẽ chuông, loa trên kho khối thật của repo (lệnh vẽ tự thêm khối loa vào `PCCC_Blocks.dwg`); từ 26/12 script tự cất và trả lại file đó, trừ khi đang mở AutoCAD.
+**VIỆC KẾ:** (1) Người dùng thử, báo lỗi thì sửa trước. (2) Người dùng chốt mục 8 của kế hoạch thì đổi mặc định theo. (3) Nợ mục 9.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 24/12, LÀM TRƯỚC MỌI VIỆC DƯỚI: PHÉP TÍNH 13 HÚT KHÓI
 **TỰ ĐỘNG TỪ VÙNG + BLOCK THAY ĐƯỢC: đã vào `main` (`8aae18d`) và gói plugin máy ADMIN 25/12 09:22. CHỜ NGƯỜI DÙNG thử.** Thiết kế: `KE_HOACH_HUT_KHOI_TU_DONG.md`. Cách tạo lại block: skill `tkpccc-block-dong`.
