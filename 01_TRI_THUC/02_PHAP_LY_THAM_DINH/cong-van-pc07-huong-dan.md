@@ -27,19 +27,36 @@ Nguồn: 14 công văn trả lời hồ sơ thẩm định, thẩm duyệt đi�
 | | Cửa trượt, cửa xếp trên lối ra thoát nạn | 3.2.3 QCVN 06:2022/BXD |
 | | Chiều mở cửa trên lối ra thoát nạn | 3.2.10 QCVN 06:2022/BXD |
 | | Khu vực, hành lang phải thoát khói sau khi đổi công năng | D.2 QCVN 06:2022/BXD |
-| Báo cháy | Vị trí trung tâm báo cháy thống nhất giữa mặt bằng và sơ đồ nguyên lý | không thống nhất hồ sơ |
+| Chung | Ghi rõ công năng tầng kỹ thuật, sàn lửng để xác định số tầng và đối tượng phải trang bị | 1.4.24, 1.5.11 QCVN 10:2025/BCA |
+| Báo cháy | Vị trí trung tâm báo cháy thống nhất giữa thuyết minh, mặt bằng và sơ đồ nguyên lý (nêu 2 lần) | 5.12 TCVN 7568-14:2025 |
+| | Số lượng, loại thiết bị trên từng kênh khớp giữa sơ đồ nguyên lý và mặt bằng | không thống nhất hồ sơ |
+| | Vẽ cáp nối tới chuông kết hợp đèn, đèn chỉ thị ngoài nhà trên mặt bằng các tầng | không thống nhất hồ sơ |
+| | Loại đầu báo ở hành lang, đường, lối ra thoát nạn, phòng ngủ | 5.8.2.1.1 TCVN 7568-14:2025 |
 | | Đầu báo khói kiểu điểm trên trần có dầm | 5.9.1.1.6 TCVN 7568-14:2025 |
 | | Thiết bị chỉ thị ngoài nhà | 5.11.3.2.1, 5.11.3.2.2, 5.11.3.2.3 TCVN 7568-14:2025 |
 | Chữa cháy bằng nước | Nhóm nguy cơ phát sinh cháy làm căn cứ tính thủy lực | Phụ lục A, Phụ lục B TCVN 7336:2021 |
 | | Thêm đầu phun, đổi mạng ống, đổi thể tích bể thì tính lại lưu lượng, cột áp, thể tích | Phụ lục B TCVN 7336:2021 |
 | | Áp suất tại họng nước không quá 0,4 MPa khi kết hợp với sprinkler, lớn hơn phải giảm áp | 5.2.23 TCVN 7336:2021 |
 | | Đầu phun bố trí theo khoang dầm | 5.2.11 TCVN 7336:2021 |
+| | Đầu phun trong phòng bơm và các phòng dưới sàn lửng | 1.5.11 QCVN 10:2025/BCA |
+| | Ghi khoảng cách từ đầu phun đến điểm trên cùng của chất cháy | 5.1.11 TCVN 7336:2021 |
+| | Ghi yêu cầu đầu phun bổ sung dưới thiết bị, ống, sàn thao tác | 5.2.15 TCVN 7336:2021 |
+| | Bản tính ghi tải trọng cháy, có sơ đồ tính, thống nhất lưu lượng và cường độ phun giữa các tờ | Phụ lục B TCVN 7336:2021 |
+| | Chia đường ống cấp mạng vòng thành các phần bằng van khóa để sửa chữa | 5.5.3 TCVN 7336:2021 |
+| | Van xả khí của mạng đường ống | 5.5.8 TCVN 7336:2021 |
+| | Ký hiệu, biển chỉ dẫn vị trí bể nước chữa cháy | 5.7.14 TCVN 7336:2021 |
+| | Mặt bằng thiết bị trạm bơm có kích thước, chiều cao thông thủy phòng bơm, cao độ mực nước thấp nhất so với trục bơm | 5.8.10 TCVN 7336:2021; 7.13, 7.19, 7.20 TCVN 4513:1988 |
+| | Lưu lượng một tia họng nước thống nhất trong hồ sơ | Bảng H.5 QCVN 10:2025/BCA |
 | | Van khóa tại trạm bơm và trên đường ống | 5.1.14, 5.1.15, 5.5.9 TCVN 7336:2021 |
 | | Khoảng cách giữa các bộ điều khiển, giữa bộ điều khiển với tường trong phòng bơm | 5.8.10 TCVN 7336:2021 |
-| | Họng lấy nước nối từ trạm bơm cho xe chữa cháy | Phụ lục H QCVN 10:2025/BCA |
+| | Họng lấy nước 2 cửa DN65 nối từ trạm bơm, đặt mặt ngoài tường phía có đường giao thông (nêu 2 lần) | H.2.19 QCVN 10:2025/BCA |
 | | Thiết bị báo mực nước có tín hiệu về phòng nhân viên chữa cháy hoặc phòng máy bơm (nêu 2 lần) | 8.9 TCVN 4513:1988 |
 | | Bổ sung bản vẽ chi tiết trạm bơm | 5.8 TCVN 7336:2021 |
 | Đèn sự cố, chỉ dẫn | Chiếu sáng phương tiện PCCC (tủ trung tâm, nút ấn, phương tiện chữa cháy) | 5.1.6 TCVN 13456:2022 |
-| | Biển chỉ dẫn lối ra khớp phương án thoát nạn | 5.2.1 TCVN 13456:2022 |
+| | Đèn chiếu sáng sự cố trong buồng thang bộ ở từng tầng (cả tầng kỹ thuật), cầu thang lên sàn lửng | 5.1.1 TCVN 13456:2022 |
+| | Biển chỉ dẫn lối ra khớp phương án thoát nạn, có ở lối vào buồng thang tầng kỹ thuật (nêu 2 lần) | 5.2.1 TCVN 13456:2022 |
+| | Cao độ lắp biển báo an toàn | 5.2.8 TCVN 13456:2022 |
+| Điện PCCC | Nguồn cấp điện cho loa thông báo, hướng dẫn thoát nạn | 3.1.10 QCVN 06:2022/BXD; 2.3.6.1 QCVN 12:2014/BXD |
+| | Công suất nguồn điện chính tính đủ mọi phụ tải PCCC | Mục 5 TCVN 9206:2012 (chưa có nguyên văn trong tri thức) |
 
 Nguyên văn các điều: QCVN 06 ở `02_DIEU_KHOAN/`, `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/`; QCVN 10 ở `qcvn10-2025-*.md`; TCVN 7568-14 ở `01_TRI_THUC/07_BAO_CHAY/tcvn7568-14-2025.md`; TCVN 7336 ở `01_TRI_THUC/08_CHUA_CHAY_NUOC/tcvn-7336-2021-*.md`; TCVN 4513 ở `tcvn-4513-1988-bom-ket-nuoc.md`; TCVN 13456 ở `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md`.

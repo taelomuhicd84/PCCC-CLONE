@@ -55,6 +55,7 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - Ca chỉ so các bản xoay / lật với nhau không biết cả hai cùng sai: luôn kèm ít nhất một đáp số tay. Ca mới phải được thấy ĐỎ trên mã chưa sửa hoặc mã phá; bộ đột biến chạy bản gốc trước, bản gốc phải xanh.
 - Đổi luật chọn (tủ, đầu, khe) ⇒ đổi luôn bất biến của bộ quét, không thì báo lệch giả.
 - NaN: viết `!(Math.Abs(a - b) <= tol)`, không viết `Math.Abs(a - b) > tol`.
+- Bản đối chứng viết theo cùng công thức chỉ bắt lỗi gõ, không bắt công thức sai. Hai số đem so với nhau phải cùng một giả thiết (15: lưu lượng khói yêu cầu tính ở đáy lớp khói Y, lưu lượng thoát lại tính khi khói đầy phòng: 4.200 ca vẫn khớp mà ĐẠT sai).
 
 **Bẫy của bộ giải**
 - Bằng nhau ⇒ tính MỌI cách, lấy bất lợi hơn; liệt kê theo TẬP, đừng theo vài cách xếp cố định. Phân xử bằng số hiệu nút, toạ độ, trục X là để kết quả theo cách vẽ. So "bằng nhau" phải có dung sai.
@@ -68,7 +69,8 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - Ô số chỉ nhận đúng một số: đọc bằng `SoVn.DocO` (đọc "số đầu tiên trong chữ" từng cho "12V 7Ah" = 12 Ah, ĐẠT).
 - `DataGridView` `EditOnEnter`: bấm lướt qua ô cũng ra `CellEndEdit`; `Rows.Clear()` lúc đang gõ bắn `CellEndEdit` của lưới cũ ⇒ cờ "đang nạp" + `CancelEdit` trước khi nạp. Gỡ `TabPage` đang chọn hoặc nạp lưới kết quả thì
   con trỏ bị cướp khỏi ô đang nhập. Lệnh trên bản vẽ chạy khi còn ô đang gõ ⇒ cửa sổ `Deactivate` phải chốt ô.
-- Bảng trên bản vẽ: nền tô bằng màu thật (`Color.FromRgb`), màu ACI in qua `monochrome.ctb` thành đen đặc; lề ô của kiểu bảng là số tuyệt đối ⇒ đặt theo cao chữ. Sửa bảng thì in thử ra PNG bằng `monochrome.ctb` rồi XEM.
+- Ô chọn trong lưới: lăn chuột khi ô đang mở thì lựa chọn tự đổi, kết luận đổi theo ⇒ chặn như `LanChuot` của `TrangThongGio.cs`. Gõ lại đúng số cũ không ra `CellValueChanged` ⇒ bắt `CellParsing`. `thu_trang.ps1` chạy luồng MTA nên hộp chọn trống chữ: ca thử phải tự đặt `hop.Text` trước.
+- Bảng trên bản vẽ: nền tô bằng màu thật (`Color.FromRgb`), màu ACI in qua `monochrome.ctb` thành đen đặc; lề ô của kiểu bảng là số tuyệt đối ⇒ đặt theo cao chữ. Ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####`. Sửa bảng thì in thử ra PNG bằng `monochrome.ctb` rồi XEM.
 - `GeometricExtents` của MText là khung kéo, không phải chữ ⇒ `Explode`. Quét chọn kiểu cửa sổ trong accoreconsole cần `_.ZOOM _E` trước.
 - Câu nói cùng một điều ở nhiều chỗ ⇒ một hằng. Đổi chữ cũng cần ca thử, ở mọi chế độ. Bảng trong tài liệu nên có ca so với mã (`Thu10_LoiTs` cột Miền).
 

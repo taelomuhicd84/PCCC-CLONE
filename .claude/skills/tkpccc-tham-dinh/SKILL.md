@@ -52,13 +52,36 @@ Chỉ có 3 dạng kiến nghị (`loai` = `KN`):
 - Đọc ĐIỀU KIỆN ÁP DỤNG của điều (loại nhà, loại vách, chiều cao, diện tích) trước khi so trị số. Trị số đã đạt thì không ghi.
 - `KC` (khuyến cáo): điều khoản có áp dụng nhưng bản vẽ thiếu số để kết luận; nêu cần số gì, ngưỡng bao nhiêu. `TB`: lỗi trình bày, chỉ hiện ở Word. `NP`: ngoài phạm vi, một dòng.
 - Gom theo hệ thống (tên và thứ tự: `HE_THONG` trong `bang_doi_chieu.py`); cùng ý ở nhiều tờ thì gộp một mục, liệt kê đủ tờ và trang.
+- Kết luận ĐẠT phải chỉ ra chữ, số hoặc nét vẽ ở tờ nào. Nội dung điều khoản buộc phải thể hiện (khoảng cách, ký hiệu, van, sơ đồ tính, mặt bằng thiết bị) mà hồ sơ không ghi
+  thì là `KN` dạng 2 "Thể hiện rõ…"; không ghi ĐẠT hay KHÔNG ÁP DỤNG theo suy đoán (bài kiểm mù 25/12/2026: đây là lý do chính làm sót yêu cầu của cơ quan thẩm định).
+- Không lan man: `KN` riêng chỉ dành cho lỗi trái điều khoản, thiếu nội dung bắt buộc, hoặc lệch thông số làm đổi thiết bị, đường kính, công suất. Lệch câu chữ, lệch nhỏ mà vẫn đạt thì dồn vào
+  MỘT mục `TB` của hệ thống đó. Lỗi cùng gốc, sửa một số kéo theo các số kia (diện tích tính toán, lưu lượng, bơm, bể) thì một `KN`, liệt kê đủ tờ.
+- Điều còn hai cách hiểu thì `KC` "Đề nghị làm rõ…". Người soát ngược không nâng `KC` thành `KN` khi chưa có thêm bằng chứng trên bản vẽ.
 - KHÔNG ghi: căn cứ cả phụ lục hoặc cả tiêu chuẩn; văn bản hết hiệu lực; câu hỏi về vật không có trên bản vẽ; "có vẻ", "dường như", "có lẽ", "hay không", "kiểm tra tại hiện trường"; PA1/PA2.
 - Lỗi đã gặp, đừng lặp: gán khoảng cách đầu phun tới tường theo 5.2.16 trong khi vách K0–K3 theo 5.2.22; đòi biển chỉ dẫn tầm thấp (5.2.3 TCVN 13456) cho nhà không phải khách sạn;
   bắt lỗi bể 23 m³ trong khi chỉ cần 12,5 l/s × 30 phút = 22,5 m³; sót mâu thuẫn trong cùng một tờ ("1 tia" nhưng lấy 2 × 2,5 l/s) và giữa sơ đồ với chi tiết (van DN125 / DN100).
+- Trước khi viết "không có" hoặc "thiếu": xem hết các tờ của hệ thống đó, bảng ký hiệu, cả căn phòng trên mặt bằng, và bảng dán dạng ảnh (lệnh `cat`). Chữ trích không thấy chưa phải là thiếu.
+- Đọc điểm miễn trừ của chính điều đó và quy định về khu vực được miễn trước khi đòi bổ sung thiết bị. Thiết bị đặt ngoài trời không áp yêu cầu dành cho trong nhà.
+- Nhà từ 2 công năng: tính tỷ lệ diện tích từng công năng (mốc 70 %, Điều 1.5.8 QCVN 10:2025/BCA) trước khi chọn dòng Bảng A.1; nhà hỗn hợp thì đọc cả chú thích của bảng đó.
+- Cách tính sai nhưng kết quả ghi trên bản vẽ vẫn vượt ngưỡng thì là `KC`. Số tự đo phải ghi "đo sơ bộ"; không đưa số mà bản vẽ không có. Hai kiến nghị không được trái nhau.
+
+## Soát ngoài bảng (agent làm sau khi điền job, cho hệ thống mình phụ trách)
+Bảng đối chiếu không bắt được ba loại lỗi này; thấy thì thêm `kien_nghi` + `ghi_chu`, không cần dòng bảng:
+1. **So chéo số liệu** giữa thuyết minh, sơ đồ nguyên lý, mặt bằng, bảng thống kê, chi tiết: vị trí tủ, số thiết bị từng tầng, DN, số tia, lưu lượng, cột áp, số đầu phun, thể tích bể,
+   thời gian, số và ngày văn bản cũ.
+2. **Đi từng phòng** trên từng mặt bằng, kể cả sàn lửng, tầng kỹ thuật, phòng bơm và TỪNG buồng thang ở TỪNG tầng: ghi vào khoá `di_phong` của file phần phòng nào không có thiết bị của
+   hệ thống đó, khoản miễn nào áp dụng, còn lại mới là thiếu. Phòng có đầu báo mà không có đầu phun (hoặc ngược lại), hoặc sàn lửng chỉ có mặt bằng của một hệ thống, thì phải giải thích được.
+   Thiết bị vẽ trên mặt bằng phải có dây hoặc ống nối tới. Phòng không ghi công năng (phòng nhân viên, sàn lửng) mà công năng quyết định loại đầu báo thì yêu cầu ghi rõ, không tự cho là không có chỗ ngủ.
+3. **Danh mục cơ quan thẩm định hay nêu**: `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cong-van-pc07-huong-dan.md` mục 4.
+- Hai tờ trái nhau: mở cả hai tờ, xác định tờ nào vẽ sai rồi mới viết cách sửa (25/12: agent báo "sai chiều van một chiều", mở lại thì một tờ ghi nhầm chú thích hai họng nước).
+- Khu thông tầng: xem mặt bằng tầng trên trước khi nêu thiếu đầu báo, đầu phun. Hình không có chú thích: tìm tên ở mặt cắt, sơ đồ trước khi nêu.
+- Tín hiệu giám sát bơm, van, mực nước thường nằm ở sơ đồ báo cháy, không ở sơ đồ trạm bơm: mở cả hai.
+- Một lỗi ở nhiều vị trí trên một tờ: tối đa khoảng 4 vị trí một kiến nghị; nhiều hơn thì tách theo điểm của điều, vì mũi tên từ một ô sẽ chồng chéo.
 
 ## Nguyên tắc
 1. Thông tin trước, kết luận sau: điền `cong_trinh` một lần, mỗi số liệu kèm `nguon` ("trang 5 mặt cắt A-A", "người dùng", "ước lượng");
-   thiếu thì ghi `cong_trinh.thieu`.
+   thiếu thì ghi `cong_trinh.thieu`. Sàn lửng, tầng kỹ thuật, tum: ghi công năng, diện tích từng chỗ; bản vẽ không ghi công năng thì là `KN` (Điều 1.4.24, 1.5.11 QCVN 10:2025/BCA)
+   vì nó quyết định số tầng và phòng nào phải trang bị.
 2. Bốn kết luận trong bảng: ĐẠT · CHƯA ĐẠT · CẦN XÁC NHẬN · KHÔNG ÁP DỤNG, lý do có số. Thiếu dữ liệu thì CẦN XÁC NHẬN, nêu cần gì; không đoán.
 3. CHƯA ĐẠT phải có `KN` cùng số khung; CẦN XÁC NHẬN thành `KC` khi thiếu số liệu quyết định. Hướng dẫn sửa ưu tiên ít thay đổi thiết kế. Thẩm định KHÔNG vẽ phương án
    (tường, cửa mới, cung vế thang) lên PDF; việc đó thuộc skill khảo sát – tư vấn. Thang thoát nạn vẫn xét đủ quy trình `01_TRI_THUC/05_THOAT_NAN/nhan-dien-thang-thoat-nan.md`.
@@ -100,9 +123,7 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
    Hai bảng B ngắn thì gộp một agent. Tốn token nhất là số lượt × cỡ ngữ cảnh nên gộp lệnh;
    lệnh bash quá dài thì ghi script ra file rồi chạy. Kiểm `get_usage` trước mỗi lượt; số agent một lượt chọn sao cho không vượt mức dừng
    ở QUY TẮC SỐ 1 của `CLAUDE.md` gốc; agent chết vì hết hạn mức (429) thì `SendMessage` cho nó làm tiếp, không mở agent mới.
-4. `gop`, rồi phiên chính soát thêm hai việc mà bảng không bắt được: (a) **so chéo số liệu** giữa thuyết minh, sơ đồ nguyên lý, mặt bằng, bảng thống kê, chi tiết (số tia, lưu lượng,
-   DN, số đầu, vị trí tủ, thể tích bể, ngày và số văn bản cũ); (b) **danh mục PC07 hay nêu** (`01_TRI_THUC/02_PHAP_LY_THAM_DINH/cong-van-pc07-huong-dan.md` mục 4) cho hệ thống có
-   trên bản vẽ. Thêm mục thiếu, gộp mục trùng.
+4. `gop`; phiên chính gộp mục trùng và so chéo GIỮA các hệ thống (điện với bơm, báo cháy với bơm, thể tích bể với thời gian chữa cháy).
 5. `kiem` tới khi 0 lỗi (máy bắt: thiếu loại hồ sơ, căn cứ không có nguyên văn, CHƯA ĐẠT chưa có kiến nghị, kiến nghị kiến trúc trong hồ sơ chỉ có hệ thống, thiếu kiến nghị nộp
    hồ sơ cũ, trùng, từ cấm, tách nhóm).
 6. **Soát ngược BẮT BUỘC** trước khi xuất: `luat … -o 12_KET_QUA/<dự án>/soat_nguoc.md` in từng kiến nghị cạnh nguyên văn điều. Một agent độc lập (không phải agent đã viết mục đó; Opus)
@@ -122,6 +143,7 @@ G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
                        "loai": "ban_ve_chu", "do_tin_cay": "cao", "xac_nhan": "claude"}}],
  "dong": [{"idx": 85, "thiet_ke": "Đầu phun thử nghiệm 12 đầu (CC-04, trang 33)", "ket_luan": "CHUA_DAT",
            "ly_do": "12 < 2 × 12 đầu trên diện tích tính toán (5.1.12)", "khung": [1], "nguon": "trang 33"}],
+ "di_phong": [{"phong": "Phòng bơm", "to": "CC-08", "thieu": "đầu phun", "mien": ""}],
  "ghi_chu": [{"khung": 1, "trang": 33, "kieu": "khung", "hop": [775, 985, 870, 1110], "noi_dung": "bảng thống kê đầu phun thử nghiệm"}],
  "kien_nghi": [{"loai": "KN", "he_thong": "Chữa cháy bằng nước", "to": ["CC-04"], "trang": [33], "khung": [1],
                 "noi_dung": "Đầu phun thử nghiệm ghi 12, nhỏ hơn 2 lần số đầu trên diện tích tính toán (12 đầu). Đề nghị tăng lên ≥ 24 (CC-04).",

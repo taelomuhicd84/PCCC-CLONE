@@ -91,20 +91,23 @@ Tới khi người dùng nói khác, plugin làm như cột giữa.
 | 14 | Khoang đệm thang máy chữa cháy (D.10 b) chỉ tính tầng cháy, cửa đóng: bản vẽ mẫu ra 1.726 m³/h | Bảng mẫu cộng rò mọi tầng cùng lúc (14 cửa + 27 cửa thang) ra 31.000 m³/h; D.11 chỉ đòi 1,3 m/s ở lối vào thang N2, N3, thang loại 2, sảnh thang máy hầm: theo chữ D.11 hay theo bảng mẫu? |
 | 14 | D.12 d (50 Pa khi hút khói chạy cùng lúc) chỉ nhắc kỹ sư tự kiểm | Có cần ô độ âm của hành lang? |
 | 17 | 13 m tới lối ra (5.1.1 f), 25 m giữa hai biển (5.2.6) đo theo lối đi ngắn nhất | Nguyên văn không nói cách đo |
-| 17 | 5.1.3: trung bình vùng lõi dưới 0,5 lux là KHÔNG ĐẠT, chỉ một điểm dưới 0,5 là CẢNH BÁO | Nguyên văn nói cả "trung bình" lẫn "mọi điểm" |
+| 17 | 5.1.3: so trị nhỏ nhất vùng lõi với 0,5 lux, một điểm thiếu là KHÔNG ĐẠT; trung bình chỉ in (đổi 25/12 chiều) | Nguyên văn nói cả "trung bình" lẫn "mọi điểm"; hình A.3 (bản chép trên mạng) ủng hộ cách này |
+| 17 | Đường thoát nạn rộng hơn 2 m: chia thành các dải không quá 2 m, dải nào cũng phải đạt; đổi sang cách khoảng trống ở ô `DR_RONG_HON` | Chú thích 5.1.2 chỉ có ở bản chép, cho phép cả hai cách |
+| 17 | Lóa (Bảng 1): sàn ngang chỉ xét góc 60° tới 90°, thang bộ và đường dốc xét mọi góc | Chỉ có ở bản chép và là chỗ duy nhất nhẹ hơn trước: có bản chính thức thì soát đầu tiên |
+| 17 | Hành lang chữ L, T rộng không quá 2 m: trung bình dọc tim gộp mọi nhánh thành một số | Có tách từng nhánh? Nhánh sáng có thể che nhánh tối (trung bình 0,5 tới 1 lux) |
 | 17 | 5.1.6: phương tiện nằm trên đường thoát nạn hoặc trong khoảng trống thì không đòi 5 lux | Hiểu chữ "hoặc" như vậy đúng chưa? |
 | 18 | Vượt ồn, mốc 65 / 75, trần 105 so bằng mức riêng của còi, không cộng ồn nền; trần 105 áp cả phòng ngủ | Nguyên văn không nói rõ |
 | 18 | Loa: 75 dBA ở cách 3 m xét từng loa, có cộng ồn nền | H.4 không nói có cộng loa khác |
-| 18 | Tường, cửa, kính chặn hẳn âm nên phòng không có thiết bị là KHÔNG ĐẠT, trừ khi gõ ΔL cửa | Có muốn đặt sẵn ΔL cửa (thông lệ khoảng 20 dB)? |
+| 18 | Tường, cửa, kính chặn hẳn âm nên phòng không có thiết bị là KHÔNG ĐẠT, trừ khi gõ ΔL cửa, ΔL tường | Có muốn đặt sẵn cả ΔL cửa và ΔL tường? Chỉ gõ ΔL cửa thì chỉ chỗ nhìn thẳng qua ô cửa mới nghe được |
 | 18 | Còi kêu ngắt quãng: chỉ nhắc trong thuyết minh | Có cần ô tỉ lệ thời gian kêu? |
 
-## 9. Nợ sau đợt B (25/12 09:45), xếp theo mức hại
-1. **Nhận vùng (đã sửa phần lớn 10:11), còn sai:** `mb_den`: thang trên chia ba mảnh, mảnh 5,5 m² mang tên "Vùng 1"; Bếp chia đôi; P. Điện gộp khoảng trước cửa; hành lang dưới cắt đôi ở cửa thang; bậc tam cấp ở sảnh ghi "buồng thang". `mb_am`, `mb_loa`: 4 m hành lang trước thang dưới nằm trong buồng thang, đoạn 2,8 m² bên trái thành vùng riêng.
-   Hai bản `_ks`, `tang_dh`: phòng chữ L 20 m² thành "Hành lang" vì `TT_HkGopHanhLang` (13) ghép hai mảnh. Rủi ro: tường mới vẽ một nét ngoài block kiến trúc sẽ bị bỏ (máy có nhắc). Chưa thử bản kiến trúc vẽ rời ngoài đời thật. Chưa có đáp án vùng để chấm, mới soát bằng mắt.
-2. ~~Tên phòng nằm trong block kiến trúc~~: đã đọc ở nền chung, bỏ `TT_DrTen`, `TT_AtSuaChu`.
-3. **14:** ~~cửa WC làm cửa mở~~ đã sửa; khoang đệm D.10 b lệch hồ sơ mẫu: chờ người dùng chốt ở mục 8. Cửa vẽ cung bằng polyline chỉ nhận khi tên block hoặc layer có CUA / DOOR.
-4. **13 (phiên khác giữ):** `PCCC_TT_HK_TUDONG` làm accoreconsole dừng hẳn trên `tang_dh.dwg`, 2/2 lần, không có dòng lỗi; vì vậy hệ bù khí của 14 chưa thử trên bản vẽ thật.
-5. **Bản đồ:** nhãn phòng sát mép ảnh bị cắt (`AnhMoPhong.VeHinh`), số trên các đường mức sát nhau đè nhau (`VeMoPhong`), chữ chú giải lấy màu hiện hành của bản vẽ.
-6. **17:** 21 trong 25 mẫu đèn hãng không ghi góc chùm, chọn xong vẫn phải gõ β; tên mẫu không nhớ sang bản vẽ khác nên mất câu nhắc "có thể là chế độ thường"; đèn đề xuất có thể sát tường đầu hành lang.
-7. **18:** cả thiết bị và phòng nhận bằng bản sao đã đổi tên block, chưa đi qua `PCCC_GAN`; danh sách block nghi ghi tên block lồng bên trong thay vì block ngoài; không có nút bỏ đề xuất.
-8. **Khung thử:** khung xem ảnh phóng, kéo viết ba lần (`KhungAnhDr`, trang 14, trang 18): gộp vào `05_NEN_TANG_TINH/ui`. `PCCC_Blocks.dwg` bị một lượt thử ghi đè 09:32 (đã trả lại): do lệnh vẽ tự thêm ba block loa mới (`TK_ThemBlockThieu`), không phải lỗi; bản thử nên trỏ sang thư viện riêng như `TKPCCC_ONG_GIO_DIR`.
+## 9. Nợ còn lại (25/12 16:10), xếp theo mức hại
+1. **Nhận vùng:** `mb_den`: thang trên chia ba mảnh; hành lang dưới cắt đôi ở cửa thang (`TT_HkCuaO` của 13); P. Điện gộp khoảng trước cửa; tam cấp ở sảnh mang tên buồng thang. `mb_am`, `mb_loa`: 4 m hành lang trước thang dưới nằm trong buồng thang, đoạn 2,8 m² bên trái thành vùng riêng.
+   Hai bản `_ks`, `tang_dh`: phòng chữ L 20 m² thành "Hành lang" vì `TT_HkGopHanhLang` (13) ghép hai mảnh. `mb_den_ks`: khúc ngoặt ba bậc của thang trên bên phải vẫn đọc thành khối tường 1,05 × 0,34 m, chỉ làm số tối hơn thật. Tên phòng tiếng Anh, tên có chữ "MM2" chưa thử. Chấm tay: `mb_den` 13/21 phòng đúng ranh, `mb_am`, `mb_loa` 16/21.
+2. **14:** khoang đệm D.10 b lệch hồ sơ mẫu, chờ người dùng chốt ở mục 8. Cửa vẽ cung bằng polyline chỉ nhận khi tên block hoặc layer có CUA / DOOR.
+3. **13 (phiên khác giữ):** `PCCC_TT_HK_TUDONG` làm accoreconsole dừng hẳn trên `tang_dh.dwg`, 2/2 lần, không có dòng lỗi; vì vậy hệ bù khí của 14 chưa thử trên bản vẽ thật. `TachHeHk.cs:21` đọc "TẦNG 2-12A" thành một tầng.
+4. **17:** 21 trong 25 mẫu đèn hãng không ghi góc chùm, chọn xong vẫn phải gõ β.
+5. **18:** thiết bị và phòng nhận bằng bản sao đã đổi tên block, chưa đi qua `PCCC_GAN`; danh sách block nghi ghi tên block lồng bên trong thay vì block ngoài; không có nút bỏ đề xuất. Hai hình cùng tầng khác loại ("MẶT BẰNG BÁO CHÁY TẦNG 2", "MẶT BẰNG LOA TẦNG 2") trong một cửa sổ: phải sửa `TT_HkTachTang` của 13.
+   Tên có người ngủ mà vào loại khác, đầu thuyết minh không kê: PHÒNG NGỦ KARAOKE, PHÒNG CLUB DELUXE, PHÒNG ĐIỀU TRỊ VIP, PHÒNG TRỰC ĐÊM. Tên không ai ngủ mà bị kiểm theo mức khu vực ngủ: SẢNH KHÁCH SẠN, BẾP KHÁCH SẠN, HÀNH LANG CĂN HỘ.
+6. **Khung thử:** khung xem ảnh phóng, kéo viết ba lần (`KhungAnhDr`, trang 14, trang 18): gộp vào `05_NEN_TANG_TINH/ui`. Nhóm `at` của `thu_cad_tinh.ps1` ghi thêm ba block loa vào `PCCC_Blocks.dwg` của worktree (`TK_ThemBlockThieu`): chạy xong `git checkout` file đó.
+7. `09_PCCC/05_THONG_KE/cad/BocKhoiLuong.cs:75`: `PCCC_GAN` không chọn được block nằm trong block khác (phiên khác giữ).

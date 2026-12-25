@@ -79,6 +79,8 @@
         <Command Local="PCCC_TT_HK_THAYBLOCK" Global="PCCC_TT_HK_THAYBLOCK" />
         <Command Local="PCCC_TT_ACQUY" Global="PCCC_TT_ACQUY" />
         <Command Local="PCCC_TT_ACQUY_BANG" Global="PCCC_TT_ACQUY_BANG" />
+        <Command Local="PCCC_TT_THONGGIO" Global="PCCC_TT_THONGGIO" />
+        <Command Local="PCCC_TT_THONGGIO_BANG" Global="PCCC_TT_THONGGIO_BANG" />
       </Commands>
     </ComponentEntry>
   </Components>
