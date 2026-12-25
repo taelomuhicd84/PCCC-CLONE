@@ -96,6 +96,8 @@ Báo người dùng khi xong: Icp ra 49/36/26 thay cho 40/30/22 của bảng m�
 - Phát hiện, bằng chứng, cách sửa: `review_dot_e/` (`review_dot_e.json` 49 điểm, `soat_cuoi.json` 43 điểm, `soat_sua_43.json` 12 điểm của lượt soát phần sửa: 8 đã sửa, 4 ghi nợ).
 - Test tổng 24/12 14:49 ở `08843cb` (mã y như `c393fb8`): build đạt; `chay_thu` 682 đạt, 4 LOI nhận vùng có sẵn (trong đó `thu_tinh_toan` 4238 ca, `thu_cad_tinh` 127 ca, `thu_trang` đều đạt); `thu_mcp` TAT CA DAT; `npm test` 68 đạt;
   `pytest` 50 đạt, 5 hỏng (4 vì máy ADMIN không có `openpyxl`, 1 là bộ soát liên kết: 4 đường dẫn chết ở skill khác). Hai bộ `thu_cad_tinh`, `thu_mcp` chạy lại sau khi sửa thư mục thử và phần đầu `TU_VUNG.md`; phần còn lại của `chay_thu` chạy ở `4480d2d`.
+- 25/12 16:15 ở `37dc652`, máy HP: `thu_trang` 269 đạt, 1 LOI "HK bang cot ap cuon toi cot cuoi: con thay ten dong" (`04_KIEM_THU_TINH/trang/ThuTrangHk.cs` dòng 158); chạy riêng khi máy rảnh vẫn LOI.
+  Lần đạt gần nhất ghi trong sổ là 24/12 trên máy ADMIN. CHƯA tìm nguyên nhân, chưa sửa.
 - Người dùng chốt 24/12: bơm, bể đã chọn nhỏ hơn số tính thì KHÔNG ĐẠT (K22, K23); còn vùng chưa thử vì hết giới hạn thì chỉ CẢNH BÁO, có vùng tính lỗi mới KHÔNG ĐẠT (K21). Sau khi đổi: `chay_thu` 682 đạt, đúng 4 LOI có sẵn; `thu_mcp` TAT CA DAT.
 - Gói plugin dựng lại từ `7cd354e`: `thu_goi.ps1` GOI DAT (127 ca trên chính DLL của gói), đủ 54 lệnh, không còn lệnh `PCCC_TT20*`. Chưa chạy `thu_gui`, chưa thử bản vẽ thật.
 - 10 file `07_CAD` sửa dở từ 14/12 (tích hợp `20_Tinh_PCCC`, `GhimPalette`) đã trả về HEAD theo lời chốt 21/12; bản lưu `07_CAD/20_Tinh_PCCC/00_QUAN_LY_DU_AN/tich_hop_20_chua_commit_1412.patch` (chưa track), `git apply` dựng lại được y nguyên.

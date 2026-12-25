@@ -12,7 +12,10 @@ File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phi�
 - Hồ sơ thử (nhà trưng bày, 39 trang): 31 kiến nghị, 4 khuyến cáo, 4 trình bày, 8 ngoài phạm vi; đã dò hướng dẫn C07, đã giao.
 - Bài kiểm mù (karaoke, 40 trang; so với 20 yêu cầu trong công văn thật, người chấm độc lập): bản cuối 9 trúng, 4 một phần, 7 sót; trước soát ngược 5 trúng, 5 một phần, 10 sót.
   Công văn không nêu 22 kiến nghị của máy: 11 vững, 7 nhỏ (nên dồn vào góp ý trình bày), 3 tùy cách hiểu, 1 sai. Bài học đã vào SKILL `tkpccc-tham-dinh` và mục 4 `cong-van-pc07-huong-dan.md`; CHƯA thử lại trên hồ sơ mù khác.
-- **VIỆC KẾ:** soi lại hồ sơ nhà trưng bày theo danh mục mục 4 mới (các dòng thêm 25/12), thêm kiến nghị còn thiếu, xuất và gửi lại 2 file.
+- Cả bộ 25/12 ở `37dc652`: `npm test` 68 đạt; pytest 96 đạt, 1 đỏ vì 3 đường dẫn mẫu có sẵn (SKILL `tkpccc-hsnt` dòng 17, 18; `tkpccc-pdf-scan-cad` dòng 26);
+  `chay_thu` 841 đạt, 3 đỏ không thuộc việc này (khung 6, khung 7 đã ghi từ trước; một ca trang hút khói, ghi ở sổ `07_CAD/19_TINH_TOAN_PCCC`).
+- **VIỆC KẾ (chưa làm):** soi lại hồ sơ nhà trưng bày theo danh mục mục 4 mới (các dòng thêm 25/12), thêm kiến nghị còn thiếu, xuất và gửi lại 2 file.
+  Danh sách 10 điểm cần soi: file VIEC_KE_SOI_LAI trong thư mục kết quả của hồ sơ đó (chỉ ở máy).
 - Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
 
 ## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng
