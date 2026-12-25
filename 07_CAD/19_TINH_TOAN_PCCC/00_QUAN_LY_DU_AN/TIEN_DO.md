@@ -3,9 +3,17 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
-## ▶▶ NGƯỜI DÙNG GIAO 25/12 (14:00): PHÉP TÍNH 19, SỤT ÁP + THIẾT BỊ ĐÓNG CẮT ĐIỆN
-**Bảng mẫu, công thức đã dựng lại, chỗ mẫu thiếu, phạm vi, việc kế: `KE_HOACH_SUT_AP_DONG_CAT.md` (đọc trước khi làm).** Viết mã ở worktree `C:\TKPCCC_THU\Temp\wt_19`, nhánh `tinh-19`, cắt từ `main`; không sửa nhánh `tinh-tong`.
-- 14:20: đọc xong hai tờ điện của hồ sơ mẫu người dùng gửi, công thức khớp cả 9 dòng bảng mẫu tới 2 số lẻ. Đang làm: đọc DWG, tra căn cứ, chốt thiết kế.
+## ▶ Phép tính 19: sụt áp, thiết bị đóng cắt điện (25/12 14:45, ĐANG VIẾT MÃ)
+Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm tính sụt áp và thiết bị đóng cắt vào plugin; "dùng nhiều agent nhất có thể nhưng không được crash máy, màn hình xanh, tràn ram". Nguồn sự thật: `KE_HOACH_SUT_AP_DONG_CAT.md` (mục 2, 3 bảng mẫu và công thức; 7 căn cứ; 8 hợp đồng; 9 việc kế).
+- XONG: đọc EL-01, EL-02; công thức khớp workbook Excel nhúng trong bản vẽ; căn cứ; thiết kế; nhánh `tinh-19` ở `C:\TKPCCC_THU\Temp\wt_19` (chưa đẩy), có `KieuDien.cs`.
+- ĐANG CHẠY đợt 1 (Workflow, run `wf_6831d83d-c8e`, năm agent): LÕI, XUẤT, ĐỌC, TRI THỨC viết thẳng vào worktree, chưa commit; ĐỐI CHỨNG viết `C:\TKPCCC_THU\el19\doi_chung\{tinh_lai.py,ca.json}`. Dừng giữa chừng thì `git status` trong worktree, giao lại đúng phần thiếu theo bảng 8.1.
+**VIỆC KẾ:**
+1. Trong worktree chạy `04_KIEM_THU_TINH\thu_tinh_toan.ps1 -PhepTinh 19` (qua cổng `C:\TKPCCC_THU\canh\Cong.exe`), đạt thì commit từng phần vào `tinh-19`.
+2. Đợt 2, hai agent song song (`cad-lap-trinh`): LỆNH và TRANG theo bảng 8.1, mục 8.8, 8.9. LỆNH thử trên bản chép `C:\TKPCCC_THU\el19\EL.dwg`; đọc chữ MTEXT theo từng mảnh font.
+3. Chạy lõi C# với `ca.json`, so từng số với bản đối chứng Python; lệch thì tìm ai sai theo nguồn, không sửa cho khớp.
+4. Soát mã một lần (`cad-review`), sửa. Đọc thử thêm `d2.dwg`, `d3.dwg`. Vẽ bảng ra PNG và xem.
+5. Merge `main` vào `tinh-19`, cả bộ thử một lần (skill `tkpccc-tinh-toan-pccc`, mục Test), merge vào `main`, dựng gói, ghi sổ, push.
+Báo người dùng khi xong: không làm phần 1 của tờ EL-01 (công suất máy biến áp); bản thử `07_CAD/20_Tinh_PCCC` cùng tồn tại; file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs" nhưng commit, push vẫn chạy.
 
 ## ▶▶ NGƯỜI DÙNG GIAO 25/12: BA PHÉP TÍNH MỚI (14 tăng áp – bù khí, 17 độ rọi exit / đèn sự cố, 18 âm thanh báo cháy – loa)
 **Thiết kế, căn cứ, chia việc: `KE_HOACH_3_PHEP_TINH.md` (đọc trước khi làm).** Phép tính 13 hút khói do phiên khác làm song song, không sửa file của nó.
