@@ -2,19 +2,13 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
-## ĐANG LÀM 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ
-Đề bài, quy trình: skill `tkpccc-thiet-ke-co-so`; mẫu đề bài `14_THIET_KE_CO_SO/DE_BAI_MAU.md`. Hồ sơ mẫu chạy thật ở `12_KET_QUA/TKCS_MAU_01/` (không commit): đọc `DU_KIEN.md`, `phan/*.md`, rồi `lap.py`.
-**Xong:** dữ kiện, pháp lý, hệ thống hiện hữu; script `tinh_so_bo.py` (13 test đạt, đã chạy trên hồ sơ thật); `lap.py` dựng bản vẽ nền 11 tờ, số liệu tính, 40 dòng phát sinh, 17 kiến nghị + 12 khuyến cáo + 2 ngoài phạm vi;
-đã xuất thử PDF, Excel, chưa xuất Word, chưa soát ngược.
-**Phương án đã chốt (phiên chính tự kiểm nguyên văn):** kho dung môi nhóm 7 và xưởng pha chế sơn nhóm 4.1 đổi từ nước sang bọt kháng cồn; phòng có nóc gió tính cao trên 10 m, thời gian bọt 25 phút (kho), 15 phút (xưởng) theo 2283/C07-P4 trang 3, 5.
-Bơm và bể hiện hữu giữ được khi kho xếp hàng đến 3 m và xưởng có tải trọng cháy đến 2.200 MJ/m2.
-**26/12 14:40:** `lap.py` đã sửa theo phần QCVN 06 vừa số hóa, `kiem` 0 lỗi, có bảng 20 dòng so hệ thống hiện hữu; 7 mã hệ bọt đã vào `vat_tu.json` (29 mã vào khối lượng sơ bộ); SKILL đã có mục lệnh và bài học.
-Bộ thử CAD: `thu_kl.ps1`, `thu_kl_mau.ps1` sập khi chạy thẳng từ cây Google Drive, đạt hết (149, 89) khi chạy từ bản chép sạch trên ổ C với cả danh mục cũ lẫn mới, nên không do 7 mã mới. Nguyên nhân sập chưa tìm (việc của CAD).
-**VIỆC KẾ**
-1. Đọc kết quả soát ngược của workflow `wf_27333713-c73` (chạy lại lúc 14:21; phiên khác thì đọc `phan/soat_nguoc_ket_qua.md` nếu có, không có thì chạy soát ngược mới). Phiên chính tự kiểm từng mục bị bác bằng nguyên văn rồi mới sửa `lap.py`; `kiem` 0 lỗi.
-2. Xuất PDF, Word, Excel (`--ghi-de`), XEM ảnh từng trang, mở Excel tính lại công thức một lần.
-3. Chạy pytest cả bộ và `kiem_lien_ket.py`; cập nhật SKILL nếu soát ngược ra bài học mới; ghi sổ, commit, push; gửi ba file kèm bản gốc 2283.
-Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗi (ngày văn bản nghiệm thu ở kiến nghị 2; bảng thay đổi trong Word trống), ghi ở mục D `DU_KIEN.md`; chưa sửa.
+## XONG 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ, đã chạy trọn trên hồ sơ mẫu
+- Quy trình, lệnh, bài học: skill `tkpccc-thiet-ke-co-so`; mẫu đề bài `14_THIET_KE_CO_SO/DE_BAI_MAU.md`. Hồ sơ mẫu ở `12_KET_QUA/TKCS_MAU_01/` (không commit): sửa số trong `lap.py` rồi chạy lại các lệnh ở SKILL.
+- Đã giao ba file: PDF đúng form thẩm định (13 tờ, 16 kiến nghị, 15 khuyến cáo, 2 ngoài phạm vi), Word cùng số thứ tự, Excel bơm và bể, 23 dòng hệ thống hiện hữu, 47 dòng phát sinh.
+- Đã kiểm: soát ngược bằng hai agent độc lập, phiên chính đọc lại nguyên văn từng điểm bị bác; `kiem` 0 lỗi; Excel 134 công thức 0 lỗi; xem ảnh từng trang.
+- Cần người dùng bổ sung để chốt (đã nêu trong file giao): khối lượng lớn nhất cùng lúc và MSDS từng hóa chất, bản vẽ theo lần duyệt điều chỉnh, đường đặc tính bơm, chứng nhận đầu phun và bình, chiều cao xếp hàng.
+- Thấy thêm, chưa làm: chưa so văn bản hợp nhất 92/2026/VBHN-TT-BXD; kho tri thức thiếu Điều 1.5.6 QCVN 06; bảng KT17, KT18, KT28 dòng 9 ghi "Điều 2.5.5.3" (đúng là 2.5.3.3); ba phần QCVN 06 mới chưa gắn vào `03_DU_LIEU/huong_dan.json`.
+- Bộ thử CAD `thu_kl.ps1`, `thu_kl_mau.ps1` sập khi chạy thẳng từ cây Google Drive, đạt hết (149, 89) khi chạy từ bản chép sạch trên ổ C; nguyên nhân chưa tìm (việc của CAD).
 
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
 - Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.

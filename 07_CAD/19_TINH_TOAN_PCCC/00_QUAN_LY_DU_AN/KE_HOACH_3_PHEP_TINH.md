@@ -33,7 +33,7 @@ Căn cứ: QCVN 06 Phụ lục D, D.10 – D.14.5 (`01_TRI_THUC/06_CHONG_KHOI/qc
 | Bù khí hành lang, gian phòng có hút khói | D.1.6, D.10 i, D.13 f, D.14.5 | theo lưu lượng hút, đổi qua khối lượng |
 
 - Rò khe: `Q = 0,83·Ae·ΔP^(1/2)` (m³/s); song song `Ae = ΣAi`; nối tiếp `Ae = (Σ1/Ai²)^(−1/2)`. Khe cửa mặc định theo bảng A.3 EN (0,01; 0,02; 0,03; cửa thang máy 0,06 m²), sửa được.
-- **Hai cách tính, chọn được cho từng hệ; bảng kết quả luôn in cả hai số để so.** Mặc định là cách A.
+- **Hai cách tính, chọn được cho từng hệ; bảng kết quả luôn in cả hai số để so.** Mặc định là cách B (người dùng chốt 26/12).
   - **Cách A, theo bảng tính nhúng trong hồ sơ mẫu người dùng gửi 25/12** (BS 5588-4 / EN 12101-6: cửa mở theo vận tốc, cửa đóng theo khe hở):
     - Buồng thang bộ (I.4 của bảng mẫu): `Q = n1·v·S + n2·1,5·Ae·0,83·√ΔP`; `Ae = Ae0·(chu vi khe cửa / 5,6)`. Số mẫu: n1 = 2 cửa mở, cửa 0,9 × 2,2 m (S = 1,98 m²), v = 1,3 m/s, n2 = 12 cửa đóng, Ae0 = 0,02 m², ΔP = 30 Pa ⇒ 5,148 + 1,800 = 6,948 m³/s.
     - Giếng thang máy (I.1): `Q = n_mở·v·S + n_đóng·1,5·Ae·0,83·√ΔP`. Số mẫu: 1 cửa mở, v = 2 m/s, S = 2 m², 26 cửa đóng, Ae = 0,06 m², ΔP = 30 Pa ⇒ 4 + 10,64 = 14,64 m³/s.
@@ -84,7 +84,7 @@ Căn cứ: còi, chuông theo TCVN 7568-14:2025 5.11.2.1; loa theo QCVN 10:2025 
 Tới khi người dùng nói khác, plugin làm như cột giữa.
 | Phép tính | Plugin đang làm | Câu hỏi |
 |---|---|---|
-| 14 | Cách A (bảng mẫu, giữ 1,3 m/s qua cửa mở) là mặc định; không đủ 20 Pa khi cửa mở thì CẢNH BÁO, in kèm lưu lượng cách B. Ví dụ thang 14 tầng: A 7,956 m³/s còn 10,6 Pa; B 10,943 m³/s | Giữ A hay đổi mặc định sang B (đúng chữ D.11)? Không đủ 20 Pa là CẢNH BÁO hay KHÔNG ĐẠT? |
+| 14 | **Người dùng chốt 26/12: mặc định cách B** (theo chữ D.11), cho cả buồng thang, giếng thang máy (giữ 20 Pa khi cửa mở) và khoang đệm (giữ áp khi cửa đóng, chỗ D.11 đòi thì thêm 1,3 m/s); cách A chọn tay. Ví dụ thang 14 tầng: A 7,956 m³/s còn 10,6 Pa; B 10,943 m³/s; giếng 27 cửa: A 14,64, B 13,21 m³/s | Còn hỏi: chọn tay cách A mà không đủ 20 Pa thì CẢNH BÁO hay KHÔNG ĐẠT? |
 | 14 | Khe cửa một cánh theo EN 12101-6: mở vào vùng tăng áp 0,01 m², mở ra 0,02 m² | Bảng mẫu gán ngược (phòng đệm 8,606 so với 7,972 m³/s): theo EN? |
 | 14 | Cộng 15 % rò ống, dù cửa đóng đã nhân 1,5 (6,948 thành 7,990 m³/s) | Giữ 15 % hay để 0? |
 | 14 | Áp 1,3 m/s cho mọi sảnh thang máy tầng hầm; D.11 chỉ nêu gara ngầm | Giữ? |

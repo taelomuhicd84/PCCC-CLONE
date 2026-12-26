@@ -54,6 +54,14 @@ python -X utf8 .claude/skills/tkpccc-thiet-ke-co-so/scripts/tinh_so_bo.py $H/yeu
 2. Thời gian phun bọt: kho chất lỏng cháy nhóm 7 là 25 phút; phòng hạng A, B, C1 là 15 phút; C2, C3 là 10 phút (chú thích 1(2) Bảng 1 TCVN 7336:2021; 2283/C07-P4 trang 3). Không lấy 60 phút của nước.
 3. Nhóm nguy cơ: xét tải trọng cháy trước, công năng sau. Sơn, keo dùng dung môi là nhóm 4.1; trên 2.200 MJ/m² là 4.2. Kho dung môi là nhóm 7, chỉ có trị số cho bọt nên đổi hàng là đổi chất chữa cháy.
 4. Một gian hạng A hoặc B rộng trên 1.000 m² kéo cả nhà lên hạng đó dù có chữa cháy tự động (C.2.1, C.2.2 QCVN 06). Phương án giảm hệ quả: ngăn riêng khu dung môi, tổng không quá 1.000 m².
-5. Đủ lưu lượng chưa phải là đủ bơm: nhánh DN32 cũ thường vượt cả cột áp lẫn 10 m/s. Chưa có tổn thất bộ định lượng và đường đặc tính bơm thì kết luận cột áp là CHƯA ĐỦ SỐ LIỆU.
+5. Đủ lưu lượng chưa phải là đủ bơm, đủ ống. Nhánh sprinkler cũ DN32 phải thử với nhiều số đầu phun mở (từ diện tích tính toán chia diện tích một đầu trở lên) rồi mới kết luận thay:
+   mở ít đầu thì mỗi đầu xả nhiều, vượt 10 m/s; mở nhiều đầu thì vận tốc và cột áp giảm. Hồ sơ mẫu: kho nhóm 7 vượt với mọi số đầu, xưởng nhóm 4.1 đạt khi mở nhiều đầu.
+   Chưa có tổn thất bộ định lượng và đường đặc tính bơm thì kết luận cột áp là CHƯA ĐỦ SỐ LIỆU.
 6. Phòng tủ điện, văn phòng nối chung mạng sprinkler: rẽ nhánh trước bộ định lượng, vì bọt không thích hợp với thiết bị mang điện (Bảng 2 QCVN 10:2025/BCA).
 7. Số liệu quyết định do agent đưa ra thì phiên chính đọc lại nguyên văn trước khi dùng: hồ sơ mẫu có hai số sai theo cách này (thời gian bọt, chiều cao phòng).
+8. QCVN 06:2022/BXD không áp dụng cho kho dầu mỏ, sản phẩm dầu mỏ, nhà sản xuất hoặc kho hóa chất độc hại (Điều 1.1.5). Hỏi phân loại từng hóa chất, ghi vào số liệu cần bổ sung:
+   mọi kiến nghị dẫn QCVN 06 phụ thuộc câu trả lời này.
+9. Đổi một gian xưởng thành kho làm phát sinh ngăn cháy phòng kho trong nhà sản xuất: vách EI 45, cửa EI 30, sàn REI 45 (Điều A.1.3.9), không lấy trị số của văn phòng đặt trong xưởng.
+10. Trước khi viết "không có" tín hiệu hay liên động, xem cả tờ sơ đồ nguyên lý và thuyết minh, không chỉ mặt bằng: hồ sơ mẫu suýt báo thiếu tín hiệu van trong khi tờ chi tiết đã có.
+11. Một chiều cao phòng dùng chung cho sprinkler và họng nước: tính tới nóc gió cho sprinkler thì tia đặc của họng cũng theo số đó (Điều H.2.7, Bảng H.7 QCVN 10:2025/BCA).
+12. Nhà lên hạng A, B thì xét lại cả vùng quanh nhà và trên mái: khoảng cách tới nhà xe, nhà inverter, trạm điện (Bảng E.2) và tấm pin mặt trời nằm trên vùng tấm che dễ bung (Điều A.1.2.7).

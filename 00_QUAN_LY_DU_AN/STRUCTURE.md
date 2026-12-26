@@ -32,10 +32,10 @@ TKPCCC/
 ├─ 00_QUAN_LY_DU_AN/       QUẢN LÝ: STRUCTURE.md (file này) · TIEN_DO.md (việc đang làm, việc tiếp theo; cập nhật mỗi mốc, trước khi hết usage)
 │                          · LICH_SU.md (nhật ký theo ngày) · ROADMAP.md (các pha) · KE_HOACH_TONG.md (kế hoạch tổng rà soát 15/11)
 ├─ 01_TRI_THUC/            TRI THỨC: quy chuẩn chép nguyên văn + quy tắc nghiệp vụ, xếp theo HẠNG MỤC (số dùng chung với 02_DIEU_KHOAN)
-│  ├─ 01_CHUNG_THUAT_NGU/      dinh-nghia.md (QCVN 06 Điều 1.4), thuat-ngu-chuan.md, qcvn10-2025-chung.md
+│  ├─ 01_CHUNG_THUAT_NGU/      dinh-nghia.md (QCVN 06 Điều 1.4), qcvn06-dieu-1-1.md (phạm vi áp dụng, cải tạo), thuat-ngu-chuan.md, qcvn10-2025-chung.md
 │  ├─ 02_PHAP_LY_THAM_DINH/    nghi-dinh-tham-dinh-dieu-chinh.md (NĐ 105/2025 + 347/2026), cv-2360-*.md (diện thẩm định), qcvn06-dieu-7.md
 │  │                           goc/ (có ở cả 01, 02, 08): công văn, giải đáp nội bộ bản gốc + bản chép, bảng tra theo trường hợp; chỉ trên máy, không commit
-│  ├─ 03_GIAO_THONG_CUU_NAN/   qcvn06-dieu-6.md, so-bo-thiet-ke-pccc.md (đường, bãi đỗ xe chữa cháy), giap-ranh-khoang-cach-pccc.md
+│  ├─ 03_GIAO_THONG_CUU_NAN/   qcvn06-dieu-6.md, so-bo-thiet-ke-pccc.md (đường, bãi đỗ xe chữa cháy), giap-ranh-khoang-cach-pccc.md, qcvn06-phu-luc-e-2.md (Bảng E.2)
 │  ├─ 04_NGAN_CHAY_CHIU_LUA/   qcvn06-dieu-4.md, qcvn06-phu-luc-h.md (bậc chịu lửa, khoang cháy), qcvn06-dieu-2-5-3.md (Bảng 4),
 │  │                           qcvn06-phu-luc-c.md (hạng nguy hiểm cháy nổ), qcvn06-phu-luc-a-1-2-7.md (tấm che ngoài dễ bung)
 │  ├─ 05_THOAT_NAN/            nhan-dien-thang-thoat-nan.md + hinh/ (lối ra hầm, tách thang hầm, sảnh hai cửa)

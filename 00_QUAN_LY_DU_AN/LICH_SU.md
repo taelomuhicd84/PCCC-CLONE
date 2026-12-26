@@ -289,6 +289,7 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
   (hồ sơ thử lệch 9 chỗ, đã thêm khung và giao lại). Nay báo từng trang thiếu khung; test `test_moi_trang_cua_kien_nghi_phai_co_khung`.
 
 ## 2026-12-26
+- **Thiết kế cơ sở (hạng mục 14):** chạy trọn hồ sơ mẫu ra PDF form thẩm định, Word, Excel. Soát ngược bác 11 điểm, nặng nhất: ngăn cháy phòng kho phải EI 45 (đã ghi EI 15), nhánh DN32 của xưởng nhóm 4.1 không bắt buộc thay, QCVN 06 không áp dụng cho kho hóa chất độc hại (Điều 1.1.5). Thêm nguyên văn Điều 1.1.4, 1.1.5, 1.1.10, A.1.3.8, A.1.3.9, Bảng E.2 QCVN 06; 5 bài học mới vào SKILL.
 - Số hóa QCVN 06 Phụ lục C (hạng nguy hiểm cháy nổ), Điều A.1.2.7 (tấm che ngoài dễ bung), Điều 2.5.3 và Bảng 4; script thiết kế cơ sở thêm trang so hệ thống hiện hữu với yêu cầu mới.
 - Thiết kế cơ sở: script tính sơ bộ bơm, bể, chất tạo bọt và danh mục phát sinh (`tinh_so_bo.py`, 13 test); hạng mục có điều kiện tách khỏi khối lượng báo giá chính. Bài học: agent tính chiều cao phòng theo đỉnh mái và thời gian bọt 60 phút, phiên chính đọc 2283/C07-P4 thì phải tính tới nóc gió và 25 / 15 / 10 phút.
 - Thẩm định cải tạo hồ sơ kho, xưởng hoá chất (35 trang): lập xong kiến nghị, xuất nháp hai file, còn soát ngược độc lập và giao.
