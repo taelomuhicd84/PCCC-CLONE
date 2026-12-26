@@ -15,7 +15,7 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
    Hoặc cách cũ: chạy `07_CAD\cai_dat.bat`. File này đưa plugin vào `%APPDATA%\Autodesk\ApplicationPlugins` (tạo liên kết; dự án nằm trên Google Drive thì chép sang), các lần build sau tự cập nhật. Gỡ: `07_CAD\cai_dat.bat /go`.
 4. Tắt hẳn AutoCAD rồi mở lại. Dòng lệnh báo `[TKPCCC] Đã nạp plugin PCCC`. Không tự nạp thì gõ `NETLOAD` và chọn `TKPCCC.Cad.dll`.
 5. Bản quyền: gõ `PCCC_BANQUYEN`, nhập email, bấm Đăng ký (hoặc dán key) rồi Kích hoạt.
-6. Sau mỗi lần build lại: tắt hẳn AutoCAD rồi mở lại để nạp bản mới.
+6. Sau mỗi lần build lại: tắt hẳn AutoCAD rồi mở lại để nạp bản mới. AutoCAD hiện hộp "Security - Unsigned Executable File" cho từng DLL mới thì bấm Always Load.
 
 ## 2. Bắt đầu
 
