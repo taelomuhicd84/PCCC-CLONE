@@ -10,7 +10,7 @@ Ba file đã giao lúc 15:13 có ít nhất một chỗ sai, phiên chính tự 
 2. Dò mọi câu "chưa ghi, không ghi, chưa có, không có, chưa thể hiện" trong `doi_chieu.json` với chữ của cả hai bộ PDF gốc: chịu lửa, RTI, phản ứng nhanh, chống nổ, tĩnh điện, công suất loại B, dễ bung, bọt.
    Đọc chữ mỗi trang một lần rồi mới dò từ khoá (lệnh cũ đọc lại tám lần nên quá 2 phút, đã dừng); chữ vẽ bằng nét thì xem ảnh ghi chú của tờ.
 3. Dựng lại, `kiem` 0 lỗi, xuất PDF, Word, Excel (mở Excel ẩn tính lại rồi lưu), xem trang đã đổi, gửi lại ba file, nêu mục nào đổi.
-4. Bộ thử: `06_THAM_DINH_PDF/test` 22 đạt, `10_DRIVE/test` 4 đạt; `.claude/skills`, `npm test`, `kiem_lien_ket.py` chưa có kết quả lúc ghi sổ, chạy lại nếu chưa có.
+4. Bộ thử 26/12 (xong 15:3x): `06_THAM_DINH_PDF/test` 22 đạt, `10_DRIVE/test` 4 đạt; `.claude/skills` 1 failed, 87 passed in 356.55s (0:05:56) (test_kiem_lien_ket.py::test_khong_co_loi_lien_ket); `npm test` Test Files 8 passed (8); Tests 68 passed (68). Không cần chạy lại nếu chỉ sửa `lap.py`.
 5. SKILL `tkpccc-thiet-ke-co-so` bài học 10: thêm "đọc cả ghi chú chữ nhỏ ở góc tờ". Ghi ra, chưa làm: skill `tkpccc-xong-dau-muc` nên commit bằng `git commit -- <file>`, vì nhiều phiên chung một index (15:13 commit của hạng mục 14
    cuốn theo ba file sổ tính toán của phiên khác; nội dung trùng bản phiên đó đã đẩy nên không mất gì).
 
