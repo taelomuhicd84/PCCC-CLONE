@@ -477,3 +477,11 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Bài học: bảng Excel tham khảo đúng công thức vẫn có thể sai phạm vi áp dụng. Đối chiếu tiêu chuẩn thì đọc cả chương phạm vi và các câu "không áp dụng khi", không chỉ công thức đang dùng.
 - Bài học: hình vẽ có kích thước thì ca thử phải so cả độ dài nét với số ghi, không chỉ kiểm hình có tồn tại. Kích thước d từng ghi 3,00 m mà vẽ dài 5,80 m.
 - Kiểm: cả bộ thử không thêm lỗi so với mốc trước; gói đạt; AutoCAD thật đạt trên bản chép, bằng plugin tự nạp. Số đếm ở `TIEN_DO.md`, mục Phép tính 15.
+
+## 2026-12-26 (09:12–10:22, máy ADMIN) — phép tính 15: ô cạnh dài đám cháy dãy kệ
+- Người dùng trả lời "Thêm ô" cho câu hỏi có thêm ô cạnh dài đám cháy vào tờ NFPA 204 không. Một ô để trống được, một hệ số nhân, theo mục 9.2.3.4, 9.2.3.5.
+- Soát bốn lượt độc lập (một `cad-review`, ba góc số / bề mặt / tiêu chuẩn) rồi một agent bác bỏ. Số không lệch ca nào: khoảng 9.000 bộ ngẫu nhiên để trống Ws so với bản trước, 7.000 bộ có Ws so với hai bản Python viết riêng. Lỗi còn lại là câu chữ và một chỗ chặn nhầm (gõ đúng số √Af vừa in vẫn bị đỏ); đã sửa hết, có ca thử.
+- Bài học: lời khuyên trong nút ? cũng phải tính thử. Câu "muốn giảm khói thì nâng zs" nghe đúng vì hệ số nhân nhỏ đi, nhưng tính ra khói và cửa cần đều tăng; ba trong bốn lượt soát cùng bắt được.
+- Bài học: câu báo lỗi in số làm tròn thì phép so phải nhận đúng số đó khi người dùng gõ lại.
+- Bài học: không mở AutoCAD thật cùng lúc bộ thử gói đang chạy trên máy 16 GB. Lần này bộ nhớ còn 307 MB, `Canh.exe` tắt hai nhóm thử, ra 3 LOI giả; `C:\TKPCCC_THU\canh\canh.txt` ghi rõ tiến trình nào bị tắt, xem file đó trước khi nghi mã.
+- Bài học: ca thử ở đúng ngưỡng không bắt được lỗi ở phía bên kia ngưỡng. Mỗi điều kiện rẽ nhánh cần ca ở cả hai phía.
