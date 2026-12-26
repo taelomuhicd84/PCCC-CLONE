@@ -2,6 +2,10 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
+- Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.
+- Bảng B2, B5, B6, B12, B13, B14 chỉ điền các dòng quyết định (dùng nội bộ).
+
 ## XONG 25/12: HƯỚNG DẪN NGHIỆP VỤ C07, TRA THEO TRƯỜNG HỢP
 - 5 tài liệu người dùng gửi nằm ở `01_TRI_THUC/{01,02,08}*/goc/` (chỉ trên máy); bảng tra `goc/tra-theo-truong-hop.md` ở hạng mục 02; nối vào skill tra quy chuẩn, thẩm định, khảo sát và `CLAUDE.md`.
 - Người dùng chốt 25/12: đã có Giấy chứng nhận thẩm duyệt, nay chỉ giảm số tầng thì KHÔNG phải thẩm duyệt điều chỉnh (theo NĐ 347/2026); đã ghi vào bảng tra.
