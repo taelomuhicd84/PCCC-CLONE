@@ -8,15 +8,12 @@ File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phi�
 đã xuất thử PDF, Excel, chưa xuất Word, chưa soát ngược.
 **Phương án đã chốt (phiên chính tự kiểm nguyên văn):** kho dung môi nhóm 7 và xưởng pha chế sơn nhóm 4.1 đổi từ nước sang bọt kháng cồn; phòng có nóc gió tính cao trên 10 m, thời gian bọt 25 phút (kho), 15 phút (xưởng) theo 2283/C07-P4 trang 3, 5.
 Bơm và bể hiện hữu giữ được khi kho xếp hàng đến 3 m và xưởng có tải trọng cháy đến 2.200 MJ/m2.
-**Dừng 26/12 vì chạm hạn mức 5 giờ (reset 14:10).** Script có thêm trang "Hệ thống hiện hữu" (khoá `he_thong` trong `yeu_cau.json`), 14 test đạt. Đã số hóa Phụ lục C, Điều A.1.2.7, Điều 2.5.3 + Bảng 4 QCVN 06
-(agent tự đối chiếu ảnh, chưa ai soát lại). Soát ngược CHƯA có kết quả nào: hai agent bị dừng giữa chừng.
+**26/12 14:40:** `lap.py` đã sửa theo phần QCVN 06 vừa số hóa, `kiem` 0 lỗi, có bảng 20 dòng so hệ thống hiện hữu; 7 mã hệ bọt đã vào `vat_tu.json` (29 mã vào khối lượng sơ bộ); SKILL đã có mục lệnh và bài học.
+Bộ thử CAD: `thu_kl.ps1`, `thu_kl_mau.ps1` sập khi chạy thẳng từ cây Google Drive, đạt hết (149, 89) khi chạy từ bản chép sạch trên ổ C với cả danh mục cũ lẫn mới, nên không do 7 mã mới. Nguyên nhân sập chưa tìm (việc của CAD).
 **VIỆC KẾ**
-1. Sửa `lap.py` theo `phan/so_hoa_ket_qua.md`: căn cứ KC3 "Điều A.1.2.7 QCVN 06:2022/BXD", KC4 "Điều 2.5.3.3 QCVN 06:2022/BXD; chú thích 2 Bảng 4 QCVN 06:2022/BXD" và thêm trường hợp hạng C; kiến nghị 2 thêm Bảng C.1, Điều C.3.1;
-   xét A.1.1.2 có loại kho, xưởng này khỏi mục A.1 không. Thêm danh sách `he_thong` (số liệu ở `phan/he_thong.md` mục 4, sửa theo số đã chốt). Rút ngắn `ban_ve_goc`, thu nhỏ khung ở KT01. Chạy lại `lap.py`, `kiem`, `luat`, `ve --loi`.
-2. Chạy lại soát ngược độc lập (pháp lý + kiến trúc; hệ thống + thủy lực + danh mục phát sinh), sửa tới khi `kiem` 0 lỗi.
-3. `03_DU_LIEU/vat_tu.json` đang sửa dở, CHƯA commit: thêm 7 mã hệ bọt (`FOAM_BON`, `FOAM_TRON`, `FOAM_CHAT`, `FOAM_ONG`, `FOAM_LANG`, `FOAM_THU`, `THAO_ONG`). Với file này web 68/68 đạt, nhưng bộ thử CAD ra 864 đạt, 15 lỗi (mốc cũ 3 lỗi),
-   gồm `thu_kl.ps1`, `thu_kl_mau.ps1` và lỗi FATAL của AutoCAD. Chưa rõ do đâu: chạy lại hai bộ đó với bản cũ và bản mới của file rồi mới commit. Sau đó điền mã vào `phat_sinh.json`.
-4. Xuất PDF, Word, Excel (`--ghi-de`), xem ảnh từng trang; cập nhật SKILL; chạy pytest cả bộ; ghi sổ, commit, push; gửi file kèm bản gốc 2283.
+1. Đọc kết quả soát ngược của workflow `wf_27333713-c73` (chạy lại lúc 14:21; phiên khác thì đọc `phan/soat_nguoc_ket_qua.md` nếu có, không có thì chạy soát ngược mới). Phiên chính tự kiểm từng mục bị bác bằng nguyên văn rồi mới sửa `lap.py`; `kiem` 0 lỗi.
+2. Xuất PDF, Word, Excel (`--ghi-de`), XEM ảnh từng trang, mở Excel tính lại công thức một lần.
+3. Chạy pytest cả bộ và `kiem_lien_ket.py`; cập nhật SKILL nếu soát ngược ra bài học mới; ghi sổ, commit, push; gửi ba file kèm bản gốc 2283.
 Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗi (ngày văn bản nghiệm thu ở kiến nghị 2; bảng thay đổi trong Word trống), ghi ở mục D `DU_KIEN.md`; chưa sửa.
 
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)

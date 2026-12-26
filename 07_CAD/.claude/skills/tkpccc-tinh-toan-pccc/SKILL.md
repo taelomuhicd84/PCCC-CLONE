@@ -69,7 +69,7 @@ Viết mã: vai `cad-lap-trinh`; review một lần cuối: vai `cad-review`.
 - Ô số chỉ nhận đúng một số: đọc bằng `SoVn.DocO` (đọc "số đầu tiên trong chữ" từng cho "12V 7Ah" = 12 Ah, ĐẠT).
 - `DataGridView` `EditOnEnter`: bấm lướt qua ô cũng ra `CellEndEdit`; `Rows.Clear()` lúc đang gõ bắn `CellEndEdit` của lưới cũ ⇒ cờ "đang nạp" + `CancelEdit` trước khi nạp. Gỡ `TabPage` đang chọn hoặc nạp lưới kết quả thì
   con trỏ bị cướp khỏi ô đang nhập. Lệnh trên bản vẽ chạy khi còn ô đang gõ ⇒ cửa sổ `Deactivate` phải chốt ô.
-- Ô chọn trong lưới: lăn chuột khi ô đang mở thì lựa chọn tự đổi, kết luận đổi theo ⇒ chặn như `LanChuot` của `TrangThongGio.cs`. Gõ lại đúng số cũ không ra `CellValueChanged` ⇒ bắt `CellParsing`. `thu_trang.ps1` chạy luồng MTA nên hộp chọn trống chữ: ca thử phải tự đặt `hop.Text` trước.
+- Ô chọn trong lưới: lăn chuột khi ô đang mở thì lựa chọn tự đổi, kết luận đổi theo ⇒ gọi `LuoiThamSo.ChanLan(g)` cho mọi lưới có ô chọn, ca thử `KtLan` ở `ThuTrangTl.cs`. Gõ lại đúng số cũ không ra `CellValueChanged` ⇒ bắt `CellParsing`. `thu_trang.ps1` chạy luồng MTA nên hộp chọn trống chữ: ca thử phải tự đặt `hop.Text` trước.
 - Bảng trên bản vẽ: nền tô bằng màu thật (`Color.FromRgb`), màu ACI in qua `monochrome.ctb` thành đen đặc; lề ô của kiểu bảng là số tuyệt đối ⇒ đặt theo cao chữ. Ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####`. Sửa bảng thì in thử ra PNG bằng `monochrome.ctb` rồi XEM.
 - `GeometricExtents` của MText là khung kéo, không phải chữ ⇒ `Explode`. Quét chọn kiểu cửa sổ trong accoreconsole cần `_.ZOOM _E` trước.
 - Câu nói cùng một điều ở nhiều chỗ ⇒ một hằng. Đổi chữ cũng cần ca thử, ở mọi chế độ. Bảng trong tài liệu nên có ca so với mã (`Thu10_LoiTs` cột Miền).

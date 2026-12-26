@@ -52,7 +52,7 @@ namespace TKPCCC
                 double rx = 0.03 / m, ax = Math.Min(O.X, ds[i][1].X) - rx, ay = Math.Min(O.Y, ds[i][1].Y) - rx, bx = Math.Max(O.X, ds[i][1].X) + rx, by = Math.Max(O.Y, ds[i][1].Y) + rx;
                 List<KeyValuePair<int, double>> ss = SongSong(ds, i < nt ? l : lt, i, (HOP_RONG_M + HOP_COT_M) / m, 0.15 / m);
                 if (ss.Count == 0) continue;
-                List<KhoiRan> gan = n.Khoi.Where(k => k.X1 >= ax && k.X0 <= bx && k.Y1 >= ay && k.Y0 <= by).ToList();
+                List<KhoiRan> gan = n.KhoiO(ax, ay, bx, by).Where(k => k.X1 >= ax && k.X0 <= bx && k.Y1 >= ay && k.Y0 <= by).ToList();
                 foreach (KeyValuePair<int, double> kv in ss)
                 {
                     double w = Math.Abs(kv.Value);
@@ -113,7 +113,7 @@ namespace TKPCCC
         static List<KhoiRan> GocCot(NenKhoi n)
         {
             double m = n.M, e = 0.005 / m, dai = 0.3 / m;
-            List<KhoiRan> kq = new List<KhoiRan>(), cot = n.Khoi.Where(k => k.Loai == 2).ToList(), tuong = n.Khoi.Where(k => k.Loai == 1).ToList();
+            List<KhoiRan> kq = new List<KhoiRan>(), tuong = n.Khoi.Where(k => k.Loai == 1).ToList();
             foreach (KhoiRan a in tuong)
                 foreach (List<Point2d> v in a.Vong)
                     foreach (KeyValuePair<int[], Vector2d> t in TimNap(a, v, m))
@@ -125,10 +125,10 @@ namespace TKPCCC
                             Vector2d h = q[1] - q[0];
                             if (Math.Abs(h.DotProduct(u)) > 0.02 * h.Length) continue;
                             h = h.GetNormal();
-                            KhoiRan c = cot.FirstOrDefault(k => k.Chua(q[1] + h * e - u * e));
+                            KhoiRan c = n.KhoiO(q[1] + h * e - u * e).FirstOrDefault(k => k.Loai == 2 && k.Chua(q[1] + h * e - u * e));
                             if (c == null) continue;
                             // tường chạy từ p theo s ≥ 0,3 m, mặt trên ngay dưới mức nắp (sâu từ duoi)
-                            Func<Point2d, Vector2d, double, bool> ngang = (p, s, duoi) => !tuong.Any(k => k.Chua(p + u * (2 * e))) && new[] { 2 * e, duoi / 2, duoi }.Any(z => z >= 2 * e && tuong.Any(k => k != a && k.Chua(p - u * z) && k.Chua(p - u * z + s * dai)));
+                            Func<Point2d, Vector2d, double, bool> ngang = (p, s, duoi) => !n.KhoiO(p + u * (2 * e)).Any(k => k.Loai == 1 && k.Chua(p + u * (2 * e))) && new[] { 2 * e, duoi / 2, duoi }.Any(z => z >= 2 * e && n.KhoiO(p - u * z).Any(k => k.Loai == 1 && k != a && k.Chua(p - u * z) && k.Chua(p - u * z + s * dai)));
                             if (!ngang(q[1] + h * (c.Vong[0].Max(z => (z - q[1]).DotProduct(h)) + 2 * e), h, 2 * e) && !ngang(q[0] - h * e, -h, 0.102 / m)) continue;
                             kq.Add(new KhoiRan(new List<List<Point2d>> { new List<Point2d> { q[0], q[1], q[1] - u * (0.05 / m), q[0] - u * (0.05 / m) } }, 1, "goc"));
                             break;
@@ -159,7 +159,7 @@ namespace TKPCCC
             Func<double, double, Point2d> F = (x, y) => O + v * x + u * y;
             Point2d[] g = { F(-ria, t0 - xa), F(w + ria, t0 - xa), F(w + ria, t1 + xa), F(-ria, t1 + xa) };
             double x0 = g.Min(q => q.X), y0 = g.Min(q => q.Y), x1 = g.Max(q => q.X), y1 = g.Max(q => q.Y);
-            List<KhoiRan> kh = n.Khoi.Where(k => k.X1 >= x0 && k.X0 <= x1 && k.Y1 >= y0 && k.Y0 <= y1).ToList();
+            List<KhoiRan> kh = n.KhoiO(x0, y0, x1, y1).Where(k => k.X1 >= x0 && k.X0 <= x1 && k.Y1 >= y0 && k.Y0 <= y1).ToList();
             // nét trong hệ (v, u): doc: x không đổi, ngang: y không đổi; { vị trí, từ, tới }
             List<double[]> doc = new List<double[]>(), ngang = new List<double[]>();
             foreach (int j in l.Tim(x0, y0, x1, y1))
@@ -170,7 +170,7 @@ namespace TKPCCC
                 if (Math.Abs(ax - bx) <= 0.02 * dai) doc.Add(new[] { (ax + bx) / 2, Math.Min(ay, by), Math.Max(ay, by) });
                 else if (Math.Abs(ay - by) <= 0.02 * dai) ngang.Add(new[] { (ay + by) / 2, Math.Min(ax, bx), Math.Max(ax, bx) });
             }
-            Func<double, double, int, bool> dac = (x, y, loai) => { Point2d p = F(x, y); return kh.Any(k => k.Loai <= loai && k.Chua(p)); };
+            Func<double, double, int, bool> dac = (x, y, loai) => { Point2d p = F(x, y); foreach (KhoiRan k in kh) if (k.Loai <= loai && k.Chua(p)) return true; return false; };
             // phần của đoạn (vị trí c, từ a tới b, cạnh dọc hay ngang) có nét hoặc nằm trong khối
             Func<bool, double, double, double, bool, double> phu = (d, c, a, b, khoi) =>
             {
@@ -195,8 +195,8 @@ namespace TKPCCC
             List<double> muc = new List<double>();
             foreach (double y in ngang.Where(q => q[1] <= w && q[2] >= 0).Select(q => q[0]).Concat(doc.Where(q => Math.Abs(q[0]) <= e || Math.Abs(q[0] - w) <= e).SelectMany(q => new[] { q[1], q[2] })).OrderBy(y => y))
                 if (muc.Count == 0 || y - muc[muc.Count - 1] > e) muc.Add(y);
-            bool[] ngangKin = muc.Select(y => phu(false, y, 0, w, true) >= 0.95).ToArray();
-            if (!ngangKin.Any(z => z)) return;
+            bool?[] daNgang = new bool?[muc.Count];
+            Func<int, bool> ngangKin = i => (daNgang[i] ?? (daNgang[i] = phu(false, muc[i], 0, w, true) >= 0.95)).Value; // chỉ đo mức nào tới lượt xét
             // phủ dồn của hai thành theo bước dò (đo một lần cho mọi cặp mức)
             int N = (int)Math.Ceiling((t1 - t0 + 2 * xa) / buoc);
             Func<double, int[]> don = c =>
@@ -206,7 +206,7 @@ namespace TKPCCC
                 for (int i = 0; i < N; i++) { double t = t0 - xa + (i + 0.5) * buoc; z[i + 1] = z[i] + (net.Any(q => t >= q[1] - e && t <= q[2] + e) || dac(c, t, 2) ? 1 : 0); }
                 return z;
             };
-            int[] d0 = don(0), dw = don(w);
+            int[] d0 = null, dw = null;
             Func<int[], double, double, bool> kin = (z, a, b) =>
             {
                 int i0 = Math.Max(0, (int)Math.Ceiling((a - t0 + xa) / buoc - 0.5)), i1 = Math.Min(N, (int)Math.Floor((b - t0 + xa) / buoc + 0.5));
@@ -235,17 +235,17 @@ namespace TKPCCC
                 for (int j = i + 1; j < muc.Count; j++)
                 {
                     double a = muc[i], b = muc[j], d = b - a;
-                    if (d * m < HOP_NHO_M || Math.Min(w, d) * m > HOP_SAU_M + 0.005 || a > t0 + le || b < t1 - le || !(ngangKin[i] || ngangKin[j])) continue;
-                    if (!kin(d0, a, b) || !kin(dw, a, b)) continue;
+                    if (d * m < HOP_NHO_M || Math.Min(w, d) * m > HOP_SAU_M + 0.005 || a > t0 + le || b < t1 - le || !(ngangKin(i) || ngangKin(j))) continue;
+                    if (!kin(d0 ?? (d0 = don(0)), a, b) || !kin(dw ?? (dw = don(w)), a, b)) continue;
                     // đã đặc (cột, tường), hoặc có tường chẻ hết bề ngang: thành thật nằm gần hơn
                     Func<int, bool[]> o25 = loai => Enumerable.Range(0, 25).Select(z => dac(w * (z % 5 + 0.5) / 5, a + d * (z / 5 + 0.5) / 5, loai)).ToArray();
                     if (o25(2).Count(z => z) > 18) continue;
                     bool[] lap = o25(1);
                     if (Enumerable.Range(0, 5).Any(r => Enumerable.Range(0, 5).All(z => lap[r * 5 + z]) || Enumerable.Range(0, 5).All(z => lap[z * 5 + r]))) continue;
                     if (kh.Any(k => k.Loai == 2 && (opCot(k, v, 0, w, u, a, b) || opCot(k, u, a, b, v, 0, w)))) continue;
-                    double tl = day(true, 0, a, b, -1), tr = day(true, w, a, b, 1);
+                    double tl = day(true, 0, a, b, -1), tr = tl < 0 ? -1 : day(true, w, a, b, 1);
                     if (tl < 0 || tr < 0) continue;
-                    double da = ngangKin[i] ? day(false, a, 0, w, -1) : -1, db = ngangKin[j] ? day(false, b, 0, w, 1) : -1;
+                    double da = ngangKin(i) ? day(false, a, 0, w, -1) : -1, db = ngangKin(j) ? day(false, b, 0, w, 1) : -1;
                     if (da < 0 && db < 0) continue;
                     if (da >= 0 && db >= 0 && Math.Max(w, d) * m > HOP_RONG_M) continue;
                     if (da < 0 || db < 0)

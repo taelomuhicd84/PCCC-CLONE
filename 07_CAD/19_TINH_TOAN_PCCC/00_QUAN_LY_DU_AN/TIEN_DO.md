@@ -18,7 +18,7 @@ Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONG
 - Nếu có phiên bản NFPA 204 tiếng Anh: so lại Bảng 9.2.4.2, bản tiếng Việt để trống hai ô Cd.
 - Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
 - Ghi nợ, chưa sửa, đều ở phần dùng chung:
-  - `05_NEN_TANG_TINH/ui/LuoiThamSo.cs` (phép tính 10, 13, 16): lăn chuột khi ô chọn đang mở thì đổi lựa chọn, kết luận đổi theo. Chép `LanChuot` của `TrangThongGio.cs` sang.
+  - Lăn chuột đổi ô chọn: `LuoiThamSo` và hai lưới riêng của trang 10 đã chặn 26/12 (`b0c83c5`, hàm `LuoiThamSo.ChanLan`), đã dựng gói. Còn các lưới riêng có cột chọn ở `TrangTangAp.cs` (14, lưới cửa), `TrangDoRoi.cs` (17), `TrangAmThanh.cs` (18): đọc mã thấy cùng kiểu, chưa thử, chưa sửa; mỗi chỗ thêm một dòng `LuoiThamSo.ChanLan(g);` và một ca `KtLan`.
   - `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`): ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####` (lệnh của 15 tự bỏ dấu "="). Bảng đỏ theo màu hiện hành: đã sửa, đã vào `main`.
   - `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc: phòng ra tên "Vùng 1", trang có nhắc đặt lại.
   - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.
@@ -32,7 +32,7 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 - Không làm: phần 1 của tờ EL-01 (công suất máy biến áp), ATS, máy phát, thanh cái, I²t của nhà chế tạo, xuất Excel. Bản thử `07_CAD/20_Tinh_PCCC` (lệnh `PCCC_TT20_DIENPCCC`) của phiên khác còn đó, chưa commit.
 - Máy: file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs", commit và push vẫn chạy.
 **NỢ (hiếm hoặc không sai nhà thật):** hai tủ trùng tên mà bớt một tủ thì L của lộ con có thể sang nhầm (R4); đổi chéo tên hai tủ bằng tay (P7); cáp ghi "2x4xCu/XLPE/PVC 1x240" (R5), "MCB C4, 6kA" (R6) đọc sai, có hoặc thiên an toàn; vài ô in làm tròn trùng ngưỡng (R7, R8); tên lộ do máy đổi bị ghi như sửa tay (R9); sơ đồ ngẫu nhiên 3/1500 gắn nhầm thiết bị không báo (C8); nhóm `dn` chưa có ca block lật gương, layout, bản vẽ mét (A9), chưa có ca lệnh đo khi số cộng thêm ngoài 0–500 m (A7).
-**Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs` vẫn đổi ô chọn khi lăn chuột ở trang 13, 16 (T1), hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
+**Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs`: hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
 
 ## ▶▶ Ba phép tính 14 tăng áp – bù khí, 17 độ rọi đèn sự cố, 18 âm thanh (26/12 01:05, XONG, ĐÃ VÀO `main` `e0f210f`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
 Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự quyết, chờ người dùng chốt; mục 9: nợ). Cách dùng: nút ? của từng trang, `HUONG_DAN_SU_DUNG.md` 4.8. File nào làm gì: `README.md`.
@@ -43,7 +43,7 @@ Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự q
 - Đồ thử: bản vẽ `C:\TKPCCC_THU\ba_pt\`, đáp án `12_KET_QUA/BA_PHEP_TINH/BAN_VE_THU.md`; hồ sơ mẫu tăng áp `12_KET_QUA/TANG_AP_MAU/BOC_TACH.md`, `C:\TKPCCC_THU\ta_mau\` (không commit: DWG còn dữ liệu cá nhân ẩn). Chạy nhiều bản vẽ thật một lượt: `bash /c/TKPCCC_THU/Temp/chay5.sh '<den,denks,am,loa,amks,ta>'`.
 - Worktree `wt_tong`, `wt_14`, `wt_17`, `wt_18`, `wt_loa`, `wt_3pt` đã vào `main` hết, gỡ được. `wt_tong` có liên kết `node_modules` sang cây chính: gỡ riêng liên kết trước, không xoá đệ quy.
 - 26/12 00:55: bảng trên bản vẽ của 18 có dòng "Phải soát" (`e0f210f`): lõi 18 1605 ca, trang, CAD, một bản vẽ thật đạt. Gói: `thu_goi` GOI DAT, 416 ca; đã chép vào chỗ AutoCAD tự nạp 01:04. Mở AutoCAD thật không `NETLOAD`, gõ `PCCC_TT_TANGAP` trên bản chép hồ sơ mẫu: trang mở, số đúng (`gui3\gui5.ps1`).
-- Người dùng nạp plugin trên máy ADMIN: AutoCAD tự nạp bản chép ở `%APPDATA%\Autodesk\ApplicationPlugins\TKPCCC.bundle`. KHÔNG `NETLOAD` file trong thư mục Google Drive: DLL ở đó có dấu `Zone.Identifier` `ZoneId=3`, .NET từ chối nạp. Từ 26/12 `build.bat` ở cây chính tự chép bản mới sang (`cai_dat.bat /lai`); người dùng chỉ phải tắt hẳn AutoCAD rồi mở lại, bấm Always Load.
+- Người dùng nạp plugin trên máy ADMIN: AutoCAD tự nạp bản chép ở `%APPDATA%\Autodesk\ApplicationPlugins\TKPCCC.bundle`. KHÔNG `NETLOAD` file trong thư mục Google Drive: DLL ở đó có dấu `Zone.Identifier` `ZoneId=3`, .NET từ chối nạp. Từ 26/12 `build.bat` ở cây chính tự chép bản mới sang (`cai_dat.bat /lai`); người dùng chỉ phải tắt hẳn AutoCAD rồi mở lại.
 - `thu_goi_admin.ps1` chạy bộ vẽ chuông, loa trên kho khối thật của repo (lệnh vẽ tự thêm khối loa vào `PCCC_Blocks.dwg`); từ 26/12 script tự cất và trả lại file đó, trừ khi đang mở AutoCAD.
 **VIỆC KẾ:** (1) Người dùng thử, báo lỗi thì sửa trước. (2) Người dùng chốt mục 8 của kế hoạch thì đổi mặc định theo. (3) Nợ mục 9.
 

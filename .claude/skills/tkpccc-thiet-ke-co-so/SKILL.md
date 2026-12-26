@@ -5,8 +5,7 @@ model: opus
 effort: high
 ---
 # Thiết kế cơ sở PCCC (điều phối)
-Trạng thái 26/12/2026: quy trình mới viết, CHƯA chạy trọn trên hồ sơ nào. Việc còn lại: mục "HẠNG MỤC 14" trong `00_QUAN_LY_DU_AN/TIEN_DO.md`.
-Thư mục người dùng xem: `14_THIET_KE_CO_SO/`. Kết quả: `12_KET_QUA/<dự án>_TKCS/` (không commit).
+Thư mục người dùng xem: `14_THIET_KE_CO_SO/`. Kết quả: `12_KET_QUA/<dự án>_TKCS/` (không commit). Hồ sơ mẫu đã chạy trọn: `12_KET_QUA/TKCS_MAU_01/`.
 
 | Cần | Skill |
 |---|---|
@@ -35,3 +34,26 @@ Thư mục người dùng xem: `14_THIET_KE_CO_SO/`. Kết quả: `12_KET_QUA/<d
 6. **Kết luận từng hệ thống** theo nguyên tắc 3, rồi lập danh mục phát sinh: mã ở `03_DU_LIEU/vat_tu.json`, đơn vị, số lượng, cách ước, căn cứ.
 7. **Kiến nghị:** `doi_chieu.json` (`loai_ho_so`, `kien_nghi`, `ghi_chu`), viết theo luật của `tkpccc-tham-dinh`; `sua` nói phải thêm hoặc đổi gì ở tờ nào. `kiem` tới 0 lỗi.
 8. **Soát ngược** bằng một agent độc lập với file `luat`, rồi xuất PDF, Word, Excel và XEM ảnh từng trang.
+
+## Lệnh (chạy từ gốc repo)
+```
+H=12_KET_QUA/<dự án>_TKCS; B=.claude/skills/tkpccc-bang-doi-chieu/scripts/bang_doi_chieu.py; G=.claude/skills/tkpccc-ghi-chu-ban-ve/scripts/ghi_chu_pdf.py
+python -X utf8 $H/lap.py                                              # ban_ve.pdf, yeu_cau.json, phat_sinh.json, doi_chieu.json
+python -X utf8 $B kiem $H/doi_chieu.json                              # tới 0 lỗi
+python -X utf8 $B luat $H/doi_chieu.json -o $H/soat_nguoc.md          # cho agent soát ngược
+python -X utf8 $G ve $H/ban_ve.pdf $H/doi_chieu.json --loi -o "$H/<tên>_CHI_LOI.pdf" --anh $H/anh/loi
+node .claude/skills/tkpccc-tham-dinh/scripts/xuat_word.mjs $H/doi_chieu.json
+python -X utf8 .claude/skills/tkpccc-thiet-ke-co-so/scripts/tinh_so_bo.py $H/yeu_cau.json $H/phat_sinh.json --ghi-de
+```
+- `12_KET_QUA/<dự án>_TKCS/lap.py`: chép từ hồ sơ mẫu rồi thay số liệu, một file dựng cả bốn đầu vào nên sửa số một chỗ. PDF gốc nằm trên Google Drive thì chép ra ổ cứng trước, truyền thư mục đó làm tham số.
+- `tinh_so_bo.py` ra Excel 4 trang: hệ thống hiện hữu (khoá `he_thong` của file yêu cầu), bơm và bể, phát sinh, nguồn số liệu; và file khối lượng sơ bộ cho tab báo giá. Mỗi phương án là một đám cháy.
+- `tinh_trang` bắt đầu bằng "CÓ ĐIỀU KIỆN" thì không vào khối lượng báo giá chính. Mã hệ bọt: `FOAM_*`, tháo dỡ ống `THAO_ONG`.
+
+## Bài học đã kiểm nguyên văn (kho, xưởng có dung môi)
+1. Chiều cao phòng của nhà xưởng mái chữ A có nóc gió tính tới điểm cao nhất khói tích tụ, không phải đỉnh mái (2283/C07-P4 trang 5). Trên 10 m thì cường độ, lưu lượng tăng 10 %.
+2. Thời gian phun bọt: kho chất lỏng cháy nhóm 7 là 25 phút; phòng hạng A, B, C1 là 15 phút; C2, C3 là 10 phút (chú thích 1(2) Bảng 1 TCVN 7336:2021; 2283/C07-P4 trang 3). Không lấy 60 phút của nước.
+3. Nhóm nguy cơ: xét tải trọng cháy trước, công năng sau. Sơn, keo dùng dung môi là nhóm 4.1; trên 2.200 MJ/m² là 4.2. Kho dung môi là nhóm 7, chỉ có trị số cho bọt nên đổi hàng là đổi chất chữa cháy.
+4. Một gian hạng A hoặc B rộng trên 1.000 m² kéo cả nhà lên hạng đó dù có chữa cháy tự động (C.2.1, C.2.2 QCVN 06). Phương án giảm hệ quả: ngăn riêng khu dung môi, tổng không quá 1.000 m².
+5. Đủ lưu lượng chưa phải là đủ bơm: nhánh DN32 cũ thường vượt cả cột áp lẫn 10 m/s. Chưa có tổn thất bộ định lượng và đường đặc tính bơm thì kết luận cột áp là CHƯA ĐỦ SỐ LIỆU.
+6. Phòng tủ điện, văn phòng nối chung mạng sprinkler: rẽ nhánh trước bộ định lượng, vì bọt không thích hợp với thiết bị mang điện (Bảng 2 QCVN 10:2025/BCA).
+7. Số liệu quyết định do agent đưa ra thì phiên chính đọc lại nguyên văn trước khi dùng: hồ sơ mẫu có hai số sai theo cách này (thời gian bọt, chiều cao phòng).

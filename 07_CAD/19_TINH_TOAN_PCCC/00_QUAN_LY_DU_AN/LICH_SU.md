@@ -485,3 +485,9 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Bài học: câu báo lỗi in số làm tròn thì phép so phải nhận đúng số đó khi người dùng gõ lại.
 - Bài học: không mở AutoCAD thật cùng lúc bộ thử gói đang chạy trên máy 16 GB. Lần này bộ nhớ còn 307 MB, `Canh.exe` tắt hai nhóm thử, ra 3 LOI giả; `C:\TKPCCC_THU\canh\canh.txt` ghi rõ tiến trình nào bị tắt, xem file đó trước khi nghi mã.
 - Bài học: ca thử ở đúng ngưỡng không bắt được lỗi ở phía bên kia ngưỡng. Mỗi điều kiện rẽ nhánh cần ca ở cả hai phía.
+
+## 2026-12-26 (09:05–10:25, máy ADMIN) — chặn lăn chuột đổi ô chọn ở lưới tham số dùng chung
+- Lỗi do người soát phép tính 15 tìm ra khi đọc mã, nay đã tái hiện trên form: bấm vào ô chọn rồi lăn một nấc là trị đổi và được ghi luôn, bảng không cuộn. Bị ở trang 10 (thẻ Tham số, Ống theo DN, cột Nhận là) và trang 13. Trang 16 dùng cùng lưới nhưng chưa có ô chọn nào nên chưa từng bị.
+- Sửa: `LuoiThamSo.ChanLan(g)` chặn con lăn khi danh sách chưa xổ và cuộn bảng; `LuoiThamSo` tự gọi, `TrangThuyLuc.Luoi` gọi cho các lưới của trang 10. Lưới vùng của trang 13 chỉ có ô tích, không bị.
+- Kiểm: ca `KtLan` đỏ trên mã cũ, xanh trên mã mới. `b0c83c5`: `chay_thu` 867 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; npm 68 đạt; `pytest` 5 hỏng cũ. Sau khi trộn `main` có phép tính 15: `thu_trang` 692 DAT; gói `08ef1dc` GOI DAT, 416 ca, đã chép sang chỗ AutoCAD tự nạp. Chưa thử lăn chuột trong AutoCAD thật.
+- Bài học: ô đang ở mục cuối danh sách thì lăn xuống không đổi gì, ca thử xanh giả. Ca lăn chuột phải chọn ô còn mục phía dưới, không thấy ô nào thì báo LOI.

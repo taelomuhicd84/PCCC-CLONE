@@ -201,11 +201,13 @@ namespace TKPCCC
             Func<List<Point2d>, List<Point2d>, bool> chungX = (f, o) => TrongDaGiac(f, TamO(o)) || TrongDaGiac(o, DiemTrongMat(f));
             Func<List<Point2d>, bool> laX = f => (thongTang != null && thongTang.Any(o => chungX(f, o))) || mi.OX.Any(o => chungX(f, o));
             Func<List<Point2d>, bool> coThang = f => (thang != null && thang.Any(h => TrongDaGiac(f, tamH(h)))) || mi.Ram.Any(h => TrongDaGiac(f, tamH(h)));
+            Dictionary<List<Point2d>, double[]> khungF = new Dictionary<List<Point2d>, double[]>(); // KhungXoay từng mặt: vòng (e) hỏi lại cùng một mặt cho mọi cặp, mỗi lần đổi vùng lại hỏi từ đầu
             HashSet<List<Point2d>> hlGop = new HashSet<List<Point2d>>(); // hành lang chữ T / L đã gộp ở (e): khung xoay không còn hẹp dài nhưng vẫn là hành lang
             Func<List<Point2d>, bool> laHl = f =>
             {
                 if (hlGop.Contains(f)) return true;
-                double[] k = KhungXoay(f);
+                double[] k;
+                if (!khungF.TryGetValue(f, out k)) khungF[f] = k = KhungXoay(f);
                 double r = k[0] * m, d = k[1] * m;
                 // Không xét "≥ 2 cửa": tiền phòng 3,2 x 1,7 m của P.M01 (TESTBCHAY lửng, cửa WC + cửa sang P.M02) là phần của phòng (phong_vung.md 7b (d)).
                 return (r <= 2.5 && d >= 2.5 * r) || mi.ChuHanhLang.Any(p => TrongDaGiac(f, p));
