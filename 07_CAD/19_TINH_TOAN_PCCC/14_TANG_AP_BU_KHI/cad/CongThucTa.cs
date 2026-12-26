@@ -24,6 +24,20 @@ namespace TKPCCC.TinhToan.TangAp
         public static double Ro(double t) { return 353 / (273 + t); }
         /// Van xả áp giữ dp khi quạt cấp q mà các cửa đóng rò qua ae: A = (q − C·ae·√dp)/(C·√dp); không cần van ⇒ 0.
         public static double VanXa(double q, double ae, double dp) { return Math.Max(0, (q - Khe(C, ae, dp)) / (C * Math.Sqrt(dp))); }
+        /// Áp dư (Pa) ở tầng dưới cùng khi q thoát qua lỗ a[i] của từng tầng, mỗi tầng lên trên áp tăng thêm buoc: C·Σ a[i]·√P[i] = q; tầng áp âm thì khí chảy ngược vào.
+        public static double CanBang(double q, double[] a, double buoc)
+        {
+            double tong = 0, bien = Math.Abs(buoc) * a.Length;
+            foreach (double x in a) tong += x;
+            double duoi = -bien, tren = ApDu(q, tong) + bien;           // duoi: mọi tầng áp âm; tren: mọi tầng thừa áp
+            for (int lan = 0; lan < 100; lan++)
+            {
+                double p = (duoi + tren) / 2, ra = 0;
+                for (int i = 0; i < a.Length; i++) { double y = p + buoc * i; ra += Math.Sign(y) * Khe(C, a[i], Math.Abs(y)); }
+                if (ra < q) duoi = p; else tren = p;
+            }
+            return (duoi + tren) / 2;
+        }
         /// Lực mở cửa F = Fdc + ΔP·D·W/(2·(W − d)), N — suy từ công thức A.26 EN 12101-6. D: diện tích cánh.
         public static double LucMo(double fdc, double dp, double rong, double cao, double tay) { return fdc + dp * rong * cao * rong / (2 * (rong - tay)); }
 

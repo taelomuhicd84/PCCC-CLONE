@@ -81,7 +81,8 @@ namespace TKPCCC.TinhToan.TangAp
         public double QVung = double.NaN;                               // m³/s tới vùng tăng áp = QQuat bỏ phần rò ống
         public double AVan = double.NaN, PMo = double.NaN, PDong = double.NaN, PDongThap = double.NaN, VMo = double.NaN; // van xả áp cần (m²); áp dư khi cửa mở, khi mọi cửa đóng (Pa; Thap: ống rò đúng mức dự tính); vận tốc qua cửa mở khoang đệm (m/s); các số sau chưa làm tròn
         public double Gk = double.NaN, La = double.NaN, ALo = double.NaN;    // bù khí: kg/h khói; m³/h không khí; m² lỗ cần
-        public double PMin = double.NaN, PMax = double.NaN;             // Pa, áp dư tầng nhỏ nhất, lớn nhất khi xét nhiệt độ; chưa làm tròn
+        public double PMin = double.NaN, PMax = double.NaN;             // Pa, áp dư tầng nhỏ nhất, lớn nhất khi xét nhiệt độ, cách A lúc cửa đóng; chưa làm tròn
+        public readonly List<KeyValuePair<string, double[]>> MoCua = new List<KeyValuePair<string, double[]>>(); // thang, giếng: các trường hợp mở cửa của D.11; lỗ mở và khe từng tầng (m²), cùng thứ tự Tang
         public bool CoQuat = true;                                      // false: bù tự nhiên, không có quạt, ống
         // ống
         public int Rong, Cao, RongNhanh, CaoNhanh, RongMieng, CaoMieng, MiengTang = 1;

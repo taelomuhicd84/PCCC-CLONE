@@ -198,7 +198,7 @@ public class Thu14_DoiChung
                 So("S", Tinh(h).Cua[0].SMo); return true;
 
             // --- áp dư ---
-            case "AP-01": case "AP-02": case "AP-03": case "AP-04": KetLuan(Tinh(Thang("TA_DP", N(Vao("dP")))), "Áp dư tính toán khi cửa đóng"); return true;
+            case "AP-01": case "AP-02": case "AP-03": case "AP-04": KetLuan(Tinh(Thang("TA_DP", N(Vao("dP")), "TA_CACH", ThamSoTa.CACH[0])), "Áp dư tính toán khi cửa đóng"); return true;
             case "AP-05":
                 KhongCo("áp âm của hành lang đang hút khói; lõi chỉ nêu yêu cầu D.12 d cho kỹ sư kiểm");
                 foreach (HeTa y in new HeTa[] { Thang(), He(LoaiHe.KhoangDem) })
@@ -234,7 +234,7 @@ public class Thu14_DoiChung
             case "NHIET-01": case "NHIET-02": case "NHIET-03": case "NHIET-04":
                 a = DsSo("vao", "h"); double cao = a[a.Length - 1], buoc = a.Length > 2 ? a[1] : 20, dro = (CongThucTa.Ro(Vao("t_ngoai")) - CongThucTa.Ro(Vao("t_trong"))) * CongThucTa.G;
                 int tang = (int)Math.Round(cao / buoc) + 1; double[] p = DsSo("ra", "p");
-                h = He(LoaiHe.BuongThang, "TA_HT", N(buoc), "TA_TNGOAI", N(Vao("t_ngoai")), "TA_TTRONG", N(Vao("t_trong")), "TA_DP", N(Vao("p0") + dro * cao / 2)); CuaS(h, CuaTa.VAO, "1-" + tang, 2, "Vào", 0.01, 1);
+                h = He(LoaiHe.BuongThang, "TA_HT", N(buoc), "TA_TNGOAI", N(Vao("t_ngoai")), "TA_TTRONG", N(Vao("t_trong")), "TA_DP", N(Vao("p0") + dro * cao / 2), "TA_CACH", ThamSoTa.CACH[0]); CuaS(h, CuaTa.VAO, "1-" + tang, 2, "Vào", 0.01, 1);
                 q = Tinh(h); SoVoi("áp nhỏ nhất", q.PMin, Math.Min(p[0], p[p.Length - 1])); SoVoi("áp lớn nhất", q.PMax, Math.Max(p[0], p[p.Length - 1]));
                 BangKq b = q.So.Bang.Find(delegate(BangKq y) { return y.Ten.StartsWith("ÁP DƯ TỪNG TẦNG"); });
                 for (int i = 0; i < a.Length; i++) K.Chu("DC " + Ma + " bảng, cao " + N(a[i]) + " m", b.Hang[tang - 1 - (int)Math.Round(a[i] / buoc)][2], SoVn.VietGon(p[i], 1));
@@ -242,7 +242,7 @@ public class Thu14_DoiChung
                 return true;
             case "NHIET-05":
                 KhongCo("chiều cao thang lớn nhất; so ngược: trục cao đúng H, áp giữa trục 35 Pa phải ra đúng 20 và 50 Pa");
-                h = He(LoaiHe.BuongThang, "TA_HT", N(Ra("H") / 10), "TA_TNGOAI", N(Vao("t_ngoai")), "TA_TTRONG", N(Vao("t_trong")), "TA_DP", "35"); CuaS(h, CuaTa.VAO, "1-11", 2, "Vào", 0.01, 1);
+                h = He(LoaiHe.BuongThang, "TA_HT", N(Ra("H") / 10), "TA_TNGOAI", N(Vao("t_ngoai")), "TA_TTRONG", N(Vao("t_trong")), "TA_DP", "35", "TA_CACH", ThamSoTa.CACH[0]); CuaS(h, CuaTa.VAO, "1-11", 2, "Vào", 0.01, 1);
                 q = Tinh(h); SoVoi("chân", q.PMin, 20); SoVoi("đỉnh", q.PMax, 50); K.Chu("DC NHIET-05 vừa đạt", Muc(q, "Áp dư các tầng khi xét nhiệt độ"), "ĐẠT"); return true;
             case "NHIET-06":
                 foreach (string t in new string[] { "", "10" })
