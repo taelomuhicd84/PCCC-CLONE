@@ -21,7 +21,7 @@ namespace TKPCCC.TinhToan.TangAp
         // chữ lõi gọi từng cột trong câu lỗi, theo COT_CUA; cột 0 (tên) không sai được
         static readonly string[] TEN_LOI = { null, "loại cửa", "tầng", "rộng", "cao", "số cánh", "rộng cánh lớn", "chiều mở", "số cửa mỗi tầng", "số cửa mở", "khe nối tiếp" };
         static readonly string[] MACH = { "", "", "Dạng 5, 2-14, B1, trệt, mái; trống = một tầng không tên", "", "", "1 hoặc 2", "Cửa hai cánh; trống = nửa bề rộng", "Cánh mở vào hay ra khỏi vùng tăng áp; trống = lấy khe lớn hơn",
-            "0 = không tính dòng này", "Trống = máy chọn; thang, giếng thang: gõ 0 là đóng; khoang đệm: gõ một dòng thì dòng trống là đóng", "Khe phía sau cửa, vd cửa khoang đệm; trống = không có" };
+            "0 = không tính dòng này", "Trống = máy chọn. Thang, giếng thang: chỉ dùng cho cách A, gõ 0 là đóng; khoang đệm: gõ một dòng thì dòng trống là đóng", "Khe phía sau cửa, vd cửa khoang đệm; trống = không có" };
 
         readonly DataGridView gHe = GiaoDien.Bang(), g = GiaoDien.Bang();   // g: lưới cửa, Tag của dòng = CuaTa
         readonly LuoiThamSo luoi = new LuoiThamSo();
@@ -444,6 +444,7 @@ namespace TKPCCC.TinhToan.TangAp
                 d.Add("Quạt: Q = " + SoVn.Viet(k.QQuat, 0) + " m³/h; H = " + So(k.HChon, 1) + " Pa (cần " + So(CongThucTa.LenTren(k.HCan, 1), 1) + "); động cơ ≥ " + So(CongThucTa.LenTren(k.Kw, 2), 2) + " kW");
                 d.Add("Trục " + Hk.VietCo(k.Rong, k.Cao) + "; miệng " + Hk.VietCo(k.RongMieng, k.CaoMieng) + " mm" + (double.IsNaN(k.AVan) ? "" : "; van xả áp: " + (k.AVan > 0 ? "cần " + KqTa.VanM2(k.GhiVan()) : "không cần")));
             }
+            d.AddRange(k.So.GhiChu.FindAll(delegate(string s) { return s.StartsWith("Cột Số cửa mở", StringComparison.Ordinal); }));
             foreach (PhepKiem p in k.So.Kiem)
                 if (p.Muc == MucDat.KhongDat || p.Muc == MucDat.CanhBao)
                     d.Add(SoTinh.ChuMuc(p.Muc) + " · " + p.Ten + ": " + p.GiaTri + " (cần " + p.DieuKien + "). " + p.GhiChu);

@@ -43,6 +43,7 @@ public class Thu14_TangAp
     }
     static PhepKiem Kiem(KqTa q, string ten) { return q.So.Kiem.Find(delegate(PhepKiem p) { return p.Ten == ten; }); }
     static string Muc(KqTa q, string ten) { PhepKiem p = Kiem(q, ten); return p == null ? "(không có)" : p.Muc.ToString(); }
+    static BangKq Bang(KqTa q, string dau) { return q.So.Bang.Find(delegate(BangKq b) { return b.Ten.StartsWith(dau, StringComparison.Ordinal); }); }
     static BuocTinh Buoc(KqTa q, string dau) { return q.So.Buoc.Find(delegate(BuocTinh b) { return b.Ten.StartsWith(dau, StringComparison.Ordinal); }); }
 
     /// Bốn đáp số của bảng tính trong hồ sơ mẫu, đúng số vào của nó (khe cửa mở vào 0,02, mở ra 0,01: ngược EN).
@@ -85,7 +86,8 @@ public class Thu14_TangAp
         k.So("TA-N2 quạt = Q·1,15 làm tròn lên", q.QQuat, 32939, 1e-12);   // 7,956276·1,15·3600 = 32938,98
         // P = (7,95628/(0,83·2,948))² = 3,25160² = 10,57
         k.SoTuyetDoi("TA-N2 áp dư khi cửa mở", q.PMo, 10.5729, 1e-3);
-        k.Chu("TA-N2 cách A không giữ 20 Pa: CẢNH BÁO", Muc(q, "Áp dư khi cửa mở"), "CanhBao");
+        k.Chu("TA-N2 cách A không giữ 20 Pa: CẢNH BÁO", Muc(q, "Áp dư khi cửa mở"), "CanhBao"); k.Chua("  khuyên chọn cách B", Kiem(q, "Áp dư khi cửa mở").GhiChu, "chọn cách B: 10,943");
+        k.Chu("  cách A dùng ô áp dư khi cửa đóng nên có kiểm", Muc(q, "Áp dư tính toán khi cửa đóng"), "Dat"); k.Chua("  có ghi cửa mở do máy chọn", string.Join(" ", q.So.GhiChu.ToArray()), "Cách A, cửa mở do máy chọn");
         // van: Q quạt 9,149722; rò 0,83·0,332·√50 = 1,948504; chia 0,83·√50 = 5,868986 ⇒ 1,22700
         k.SoTuyetDoi("TA-N2 van xả áp", q.AVan, 1.227, 0.0011);
         // lực: 50·1,98·0,9/(2·0,84) = 53,04 (cửa trong danh sách mở ra ⇒ không xét); thử riêng ở hàm
@@ -94,14 +96,34 @@ public class Thu14_TangAp
         q = Tinh(k, "TA-N2 B", He(LoaiHe.BuongThang, null, Cua14()));       // người dùng chốt 26/12/2026: mặc định là cách B
         k.So("TA-N2 mặc định dùng cách B", q.QChon, 10.942601, 1e-6);
         k.So("TA-N2 B quạt = Q·1,15 làm tròn lên", q.QQuat, 45303, 1e-12);  // 10,942601·1,15·3600 = 45302,37
-        k.SoTuyetDoi("TA-N2 B van xả áp", q.AVan, 1.8122, 0.0011);          // (12,584167 − 1,948504)/5,868986
+        k.So("TA-N2 B van xả áp, làm tròn lên", q.AVan, 1.813, 1e-12);      // (12,584167 − 1,948504)/5,868986 = 1,8122
+        k.Chua("  bước tính ghi công thức lấy ở đâu", Buoc(q, "Cách B — trường hợp 2").CanCu, "EN 12101-6");
+        k.Dung("  không nhắc cửa mở của cách A", !string.Join(" ", q.So.GhiChu.ToArray()).Contains("cửa mở do máy chọn"));
+        k.Chua("  van đề xuất: nhắc van phải tự khép", Kiem(q, "Van xả áp").GhiChu, "van tự khép khi áp tụt");
+        k.Chua("  dòng Kết luận nói đang tính với van đề xuất", Bang(q, "KẾT QUẢ").Hang.Last()[3], "tính với van xả áp đề xuất");
+        k.Dung("  chọn van rồi thì thôi", !Bang(Tinh(k, "TA-N2 B van 2", He(LoaiHe.BuongThang, S("TA_AVAN", "2"), Cua14())), "KẾT QUẢ").Hang.Last()[3].Contains("đề xuất"));
         k.Chu("TA-N2 cách B giữ 20 Pa", Muc(q, "Áp dư khi cửa mở"), "Dat");
-        k.Dung("TA-N2 bảng kết quả có cả hai cách", q.So.Bang.Exists(delegate(BangKq b) { return b.Ten.StartsWith("KẾT QUẢ") && b.Hang[0][1] == "7,956" && b.Hang[1][1] == "10,943"; }));
+        k.Dung("TA-N2 bảng kết quả có cả hai cách", q.So.Bang.Exists(delegate(BangKq b) { return b.Ten.StartsWith("KẾT QUẢ") && b.Hang[0][1] == "7,956" && b.Hang[1][1] == "10,943" && b.Hang[1][3].Contains("đang chọn") && !b.Hang[0][3].Contains("đang chọn"); }));
+        // ô Áp dư khi cửa đóng: cách B của thang, giếng không dùng nên không được đổi kết luận
+        foreach (string dp in S("15", "60"))
+        {
+            KqTa qd = Tinh(k, "TA-N2 B ΔP " + dp, He(LoaiHe.BuongThang, S("TA_DP", dp), Cua14()));
+            k.Chu("TA-N2 B ΔP " + dp + ": quạt, kết luận như cũ", qd.QQuat + " " + TinhTa.KetLuan(qd) + " " + Muc(qd, "Áp dư tính toán khi cửa đóng"), "45303 Dat (không có)");
+        }
+        k.Chu("TA tên ô ΔP: thang, giếng ghi (cách A)", string.Join("; ", new LoaiHe[] { LoaiHe.BuongThang, LoaiHe.GiengThang, LoaiHe.KhoangDem }.Select(delegate(LoaiHe l) { return Hk.Tim(PhienTangAp.TaoHe(l, "X", "").Ts, "TA_DP").Ten; }).ToArray()), "Áp dư khi cửa đóng (cách A); Áp dư khi cửa đóng (cách A); Áp dư khi cửa đóng");
         // cách B: cột Số cửa mở không đổi lưu lượng đang dùng, không được kéo kết luận xuống; quạt gõ nhỏ thì không được khuyên "chọn cách B"
         CuaTa[] go = Cua14(); go[0].SlMo = "3"; go[1].SlMo = "0"; KqTa qg = Tinh(k, "TA-N2 B gõ số cửa mở", He(LoaiHe.BuongThang, null, go));
         k.So("TA-N2 B gõ số cửa mở: Q như cũ", qg.QChon, q.QChon, 1e-12); k.Chu("  không báo về cách A", Muc(qg, "Cửa mở ở cách A"), "(không có)");
         k.Chua("  có ghi chú cột đó chỉ dùng cho cách A", string.Join(" ", qg.So.GhiChu.ToArray()), "Cột Số cửa mở chỉ dùng cho cách A"); k.Dung("  không gõ thì không ghi", !string.Join(" ", q.So.GhiChu.ToArray()).Contains("chỉ dùng cho cách A"));
-        PhepKiem pq = Kiem(Tinh(k, "TA-N2 B quạt gõ nhỏ", He(LoaiHe.BuongThang, S("TA_Q", "30000"), Cua14())), "Áp dư khi cửa mở");
+        Func<LoaiHe, string[], CuaTa[], bool> ghi = delegate(LoaiHe l, string[] o, CuaTa[] ds) { return string.Join(" ", Tinh(k, "TA ghi chú cột Số cửa mở", He(l, o, ds)).So.GhiChu.ToArray()).Contains("chỉ dùng cho cách A"); };
+        CuaTa[] g1 = Cua14(), g2 = Cua14().Concat(new CuaTa[] { C("Cửa WC", CuaTa.PHU, "2", "0,8", "2", "Ra", "1", "0") }).ToArray(), g3 = Cua14(); g1[1].SlMo = "0"; g3[0].SlMo = "3";
+        k.Chu("  ghi chú đó: B gõ 0 ở cửa ngoài, B gõ 0 ở cửa WC, A gõ 3, giếng B gõ 0", ghi(LoaiHe.BuongThang, null, g1) + " " + ghi(LoaiHe.BuongThang, null, g2) + " " + ghi(LoaiHe.BuongThang, SA(), g3) + " " + ghi(LoaiHe.GiengThang, null, new CuaTa[] { C("Cửa tầng", CuaTa.THANG_MAY, "1-9", "1", "2", "", "1", "0") }), "True False False True");
+        PhepKiem pq = Kiem(Tinh(k, "TA-N2 B quạt gõ lớn", He(LoaiHe.BuongThang, S("TA_Q", "80000"), Cua14())), "Áp dư khi cửa mở, cận trên");
+        k.Chu("TA-N2 B quạt gõ lớn: không bảo soát cột cách B không dùng", pq.Muc + ": " + pq.GhiChu, "CanhBao: Quạt lớn hơn mức cần khi cửa mở: soát ô Lưu lượng quạt gõ đè, ô Dự phòng, hoặc chọn van xả áp.");
+        // cửa đôi tính một cánh 0,9 m nên lỗ bằng cửa đơn: tầng có cửa kín hơn mới bất lợi. 0,83·√20·(1,98 + 2·0,033 + 11·0,011) = 8,043628
+        CuaTa doi = C("Cửa đôi", CuaTa.VAO, "1-2", "1,8", "2,2", "Ra", "1", ""); doi.Canh = "2";
+        k.So("TA-N2 hai tầng bằng lỗ cửa: lấy tầng có cửa kín hơn", Tinh(k, "TA-N2 bằng lỗ", He(LoaiHe.BuongThang, S("TA_RONGTN", "0,9"), doi, C("Cửa đơn", CuaTa.VAO, "3-14", "0,9", "2,2", "Vào", "1", ""))).QB, 8.043628, 1e-6);
+        pq = Kiem(Tinh(k, "TA-N2 B quạt gõ nhỏ", He(LoaiHe.BuongThang, S("TA_Q", "30000"), Cua14())), "Áp dư khi cửa mở");
         k.Chu("TA-N2 B quạt gõ nhỏ: câu nhắc nói đúng nguyên nhân", pq.Muc + ": " + pq.GhiChu, "CanhBao: Lưu lượng quạt gõ tay nhỏ hơn mức giữ 20 Pa: tới vùng cần 10,943 m³/s.");
         q = Tinh(k, "TA-N2 tầng cháy gõ", He(LoaiHe.BuongThang, S("TA_TCHAY", "3"), C("Cửa đôi", CuaTa.VAO, "2", "1,6", "2,2", "Ra", "1", ""), C("Cửa đơn", CuaTa.VAO, "3-5", "0,9", "2,2", "Ra", "1", "")));
         k.Chua("TA-N2 tầng cháy theo ô gõ", Buoc(q, "Cách B — trường hợp 1").Ten, "tầng 3");
@@ -136,6 +158,8 @@ public class Thu14_TangAp
         k.So("TA-KD theo 1,3 m/s", q.Q13, 2.534949, 1e-6);
         k.So("TA-KD cách B = lớn hơn của cửa đóng, 1,3 m/s", q.QB, 2.534949, 1e-6);
         k.So("TA-KD chỉ cấp một tầng cháy", q.QChon, 2.534949, 1e-6);
+        k.Dung("TA-KD nhãn cách B dùng chung mọi hệ: không nói 20 Pa khi cửa mở, khoang đệm giữ áp khi cửa ĐÓNG", !ThamSoTa.CACH[1].Contains("20 Pa"), ThamSoTa.CACH[1]);
+        k.Chu("  cột cửa mở của bảng CỬA không gắn cách A", Bang(q, "CỬA").Cot[7], "Đang mở (số gõ)"); k.Dung("  cách B không có câu nâng Q của cách A", !string.Join(" ", q.So.GhiChu.ToArray()).Contains("Cách A chỉ ra"));
         k.Chu("TA-KD vận tốc đạt", Muc(q, "Vận tốc qua cửa mở") + " " + Kiem(q, "Vận tốc qua cửa mở").GiaTri, "Dat 1,3 m/s");
         k.Dung("TA-KD bảng từng tầng", q.So.Bang.Exists(delegate(BangKq b) { return b.Ten.StartsWith("TỪNG TẦNG") && b.Hang.Count == 9 && b.Hang[0][0] == "TẦNG 10"; }));
         q = Tinh(k, "TA-KD 2 tầng", He(LoaiHe.KhoangDem, S("TA_NTC", "2"), CuaDem("2-10")));
@@ -190,12 +214,30 @@ public class Thu14_TangAp
     static void Nhiet(ThuKiem k)
     {
         // (353/283 − 353/298)·9,81 = 0,615927 Pa/m; 14 tầng 3,6 m: ±13·3,6/2 = ±23,4 m ⇒ 30 ± 14,41
-        KqTa q = Tinh(k, "TA-T", He(LoaiHe.BuongThang, S("TA_TNGOAI", "10", "TA_TTRONG", "25"), Cua14()));
+        KqTa q = Tinh(k, "TA-T", He(LoaiHe.BuongThang, SA("TA_TNGOAI", "10", "TA_TTRONG", "25"), Cua14()));
         k.SoTuyetDoi("TA-T tầng dưới cùng", q.PMin, 15.5873, 1e-3);
         k.SoTuyetDoi("TA-T tầng trên cùng", q.PMax, 44.4127, 1e-3);
         k.Chu("TA-T dưới 20 Pa: CẢNH BÁO", Muc(q, "Áp dư các tầng khi xét nhiệt độ"), "CanhBao");
         BangKq b = q.So.Bang.Find(delegate(BangKq x) { return x.Ten.StartsWith("ÁP DƯ TỪNG TẦNG"); });
         k.Chu("TA-T trong ấm hơn ngoài: áp dư tăng theo cao độ", b.Hang[0][0] + " " + b.Hang[0][2], "TẦNG 14 44,4");
+        const string MO = "Áp dư các tầng khi cửa mở, xét nhiệt độ";
+        k.Chu("TA-T cách A cũng xét lúc cửa mở", Muc(q, MO), "CanhBao");
+        // Σ 0,83·Aᵢ·√Pᵢ = Q. Hai tầng, mỗi tầng 1 m²: √16 + √25 = 9; tầng dưới áp âm: −√4 + √9 = 1
+        k.So("TA cân bằng hai tầng", CongThucTa.CanBang(0.83 * 9, new double[] { 1, 1 }, 9), 16, 1e-9); k.So("TA cân bằng, tầng dưới hút ngược", CongThucTa.CanBang(0.83, new double[] { 1, 1 }, 13), -4, 1e-9);
+        // đáp số giải riêng bằng Python. Đặt áp ở giữa trục thì ca dự phòng 21,85 % ra 20,4 Pa: ĐẠT sai
+        foreach (string[] t in new string[][] {
+            S("35", "26", "0", "", "CanhBao thấp nhất 5,1 Pa ở tầng 14, khi cửa ra ngoài trời mở"), S("35", "26", "21,85", "", "CanhBao thấp nhất 13,4 Pa ở tầng 14, khi cửa ra ngoài trời mở"),
+            S("35", "26", "39,1", "", "Dat thấp nhất 21 Pa ở tầng 14, khi cửa ra ngoài trời mở"), S("20", "26", "0", "", "CanhBao thấp nhất 19,5 Pa ở tầng 1, khi cửa ra ngoài trời mở"),
+            S("10", "20", "0", "", "CanhBao thấp nhất 15,3 Pa ở tầng 1, khi cửa tầng 14 mở"), S("10", "20", "0", "1", "CanhBao thấp nhất 19,1 Pa ở tầng 1, khi cửa ra ngoài trời mở") })
+        {
+            q = Tinh(k, "TA-T B", He(LoaiHe.BuongThang, S("TA_TNGOAI", t[0], "TA_TTRONG", t[1], "TA_DUPHONG", t[2], "TA_TCHAY", t[3], "TA_AVAN", "2,1"), Cua14())); PhepKiem p = Kiem(q, MO);
+            k.Chu("TA-T cách B, cửa mở, " + t[0] + "/" + t[1] + " °C, dự phòng " + t[2] + " %, tầng cháy \"" + t[3] + "\"", p == null ? "(không có)" : p.Muc + " " + p.GiaTri, t[4]);
+            // dự phòng 21,85 %: mọi cửa đóng, van 2,1 m² ⇒ (14,975/(0,83·2,432))² = 55 Pa, hệ đã KHÔNG ĐẠT vì lý do khác
+            k.Chu("  kết luận cả hệ", TinhTa.KetLuan(q).ToString(), t[2] == "0" ? "CanhBao" : "KhongDat"); k.Chu("  không xét ô ΔP mà cách B không dùng", Muc(q, "Áp dư các tầng khi xét nhiệt độ"), "(không có)");
+            string loi; b = Bang(q, "ÁP DƯ TỪNG TẦNG"); k.SoTuyetDoi("  cộng lại từ bảng ra đúng lưu lượng", b.Cot.Length < 4 ? 0 : b.Hang.Sum(delegate(string[] h) { return 0.83 * SoVn.DocO(h[2], "", out loi) * Math.Sqrt(SoVn.DocO(h[3], "", out loi)); }), q.QVung, 0.05);
+        }
+        PhepKiem pg = Kiem(Tinh(k, "TA-T giếng", He(LoaiHe.GiengThang, S("TA_TNGOAI", "35", "TA_TTRONG", "26"), C("Cửa tầng", CuaTa.THANG_MAY, "B1, 1-26", "1", "2", "", "1", ""))), MO);
+        k.Chu("TA-T giếng 27 tầng: đỉnh giếng áp âm", pg == null ? "(không có)" : pg.Muc + " " + pg.GiaTri, "CanhBao thấp nhất -1,5 Pa ở tầng 26, khi cửa tầng 1 mở");
         q = Tinh(k, "TA-T trống", He(LoaiHe.BuongThang, S("TA_TNGOAI", "10"), Cua14()));
         k.Dung("TA-T thiếu một nhiệt độ: không xét, có ghi rõ", double.IsNaN(q.PMin) && string.Join("", q.So.GhiChu.ToArray()).Contains("Không xét chênh áp theo tầng do nhiệt độ"));
     }

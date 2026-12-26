@@ -15,7 +15,7 @@ File này là nội dung nút **?** của hạng mục 14 trong bảng "Tính to
 1. Mỗi hệ là một quạt: buồng thang N2, giếng thang máy, khoang đệm, bù khí. Quét mặt bằng hoặc bấm Thêm hệ; mỗi hệ có ô nhập và bảng cửa riêng, sửa hệ này không đụng hệ kia.
 2. Bảng cửa: mỗi dòng một kiểu cửa. Cột **Tầng** nhận "5", "2-14", "trệt-12A", "lầu 2 đến lầu 9", "hầm 2-4", "hầm 1, 2" (hai tầng hầm), "B1, 1-3". Tầng không số chỉ nhận: trệt, lửng, kỹ thuật, bán hầm, hầm, sân thượng, áp mái, tum, mái. Chữ khác ("14 tầng", "các tầng") thì báo lỗi ở đúng ô và chưa tính: gõ 1-14. Cột **Số cửa mỗi tầng** nhân với số tầng của dòng.
    Cột **Số cửa mở**, buồng thang và giếng thang máy: chỉ dùng cho cách A, dòng trống thì máy chọn (mục 4), gõ số nào dùng số đó, gõ 0 là đóng; cách B luôn mở cửa theo đúng các trường hợp của D.11. Khoang đệm: gõ một dòng thì dòng trống tính là đóng. Cửa phòng phụ luôn đóng, gõ khác 0 là lỗi. Tầng cháy (giếng thang: tầng dừng chính) không có cửa vào nào mở mà chọn cách A thì CẢNH BÁO.
-3. Máy tính theo cách B: giữ 20 Pa khi cửa mở, theo chữ D.11. Muốn theo bảng tính mẫu thì chọn cách A ở ô Cách tính. Bảng kết quả luôn in cả hai số.
+3. Máy tính theo cách B, theo chữ D.11: buồng thang, giếng thang máy giữ 20 Pa khi cửa mở; khoang đệm giữ ô Áp dư khi cửa đóng, chỗ D.11 đòi thì thêm 1,3 m/s qua cửa mở. Muốn theo bảng tính mẫu thì chọn cách A ở ô Cách tính. Bảng kết quả luôn in cả hai số.
 4. Quét lại cùng bản vẽ: số đã gõ, dòng thêm tay còn nguyên; bản vẽ đổi khác số đã gõ thì có báo ở "Lưu ý". Bản vẽ khác thì bắt đầu lại. Sửa hoặc xoá sau khi quét thì câu "Lưu ý" hết đúng tự mất, cả trong thuyết minh.
 5. Hệ bù khí lấy lưu lượng hút từ hệ đang mở ở phép tính 13; không có thì gõ. Phép tính 13 có nhiều hệ thì mở từng hệ rồi quét lại ở đây: mỗi hệ hút khói một hệ bù khí. Đã có hệ lấy số từ đúng hệ hút khói đó, kể cả hệ thêm tay, thì quét không lập thêm. Hệ thêm tay chưa bấm Lấy từ hút khói thì quét vẫn lập hệ mới, có nhắc tên cả hai: trùng nhau thì xoá bớt một. Câu "lưu lượng khói hút ... lấy từ phép tính 13" theo số và nguồn đang tính.
    Số đã lấy tự đổi theo phép tính 13. Phép tính 13 bỏ hoặc đổi tên hệ đó, hay sang bản vẽ khác, thì giữ số cũ và CẢNH BÁO. Quét lại không xoá hệ bù khí: không dùng nữa thì tự xoá.
@@ -54,7 +54,7 @@ Bảng cửa:
 | `TA_NTC` | Số tầng cấp cùng lúc (khoang đệm, bù khí) | — | tầng | gõ | 1 | `[C2]` d, h |
 | `TA_RONGTN` | Rộng lối thoát cần qua một cửa | — | m | gõ | — | `[C4]` b |
 | `TA_CACH` | Cách tính A hay B | — | — | chọn | B | mục 4 |
-| `TA_DP` | Áp dư khi cửa đóng | ΔP | Pa | gõ | 30 | `[C3]` `[C4]` a; 30 là số của bảng tính mẫu |
+| `TA_DP` | Áp dư khi cửa đóng | ΔP | Pa | gõ | 30 | `[C3]` `[C4]` a; 30 là số của bảng tính mẫu. Buồng thang, giếng thang máy chỉ dùng ở cách A |
 | `TA_V` | Vận tốc qua cửa mở của cách A | v | m/s | gõ | 1,3 ; giếng thang máy 2 | bảng tính mẫu |
 | `TA_DUPHONG` | Dự phòng | — | % | gõ | 0 | quy ước |
 | `TA_RO` | Rò qua thành ống | — | % | gõ | 15 | EN 15.2.12 |
@@ -129,12 +129,14 @@ Cánh lớn rộng không nhỏ hơn lối thoát cần thì S tính một cánh
 ### Bước 7 — Van xả áp, áp dư, lực mở cửa
 - Van: `Av = (Q quạt − 0,83·ΣAe·√50)/(0,83·√50)` khi mọi cửa đóng. Dùng cả Q quạt vì ống có thể không rò tới mức dự tính. Đã gõ van thì tính lại `P = [Q/(0,83·(ΣAe + Av))]²` khi van mở hết, phải nằm trong 20 tới 50 Pa. Áp cao nhất lấy cả Q quạt (ống không rò); áp thấp nhất lấy lưu lượng tới vùng, đã trừ rò ống.
 - Khoang đệm tính van cho từng tầng. Ô van để trống: máy đề xuất cỡ từng tầng, các tầng như nhau gộp một; tầng rò đủ thì không cần van. Gõ một cỡ chung: có tầng vượt 50 Pa là KHÔNG ĐẠT; có tầng dưới 20 Pa vì van lớn hơn mức cần là CẢNH BÁO, phải chọn van tự khép khi áp tụt (đối trọng, lò xo) hoặc cỡ nhỏ hơn cho tầng đó.
-- Áp dư còn lại khi cửa mở (thang): `P = [Q/(0,83·ΣA)]²` ở trường hợp xấu nhất của cách B; Q đã trừ phần rò ống.
+- Áp dư còn lại khi cửa mở (thang): `P = [Q/(0,83·ΣA)]²` ở trường hợp xấu nhất của cách B; Q đã trừ phần rò ống. Số này tính với van xả áp đã khép: phải chọn van tự khép khi áp tụt.
 - Lực mở cửa: `F = Fdc + ΔP·D·W/[2·(W − d)]` ở 50 Pa, suy từ EN A.26; chỉ xét cửa mở vào vùng tăng áp.
 
 ### Bước 8 — Chênh áp do nhiệt độ (chỉ khi gõ cả hai nhiệt độ)
-`Δp = (ρn − ρt)·g` trên một mét cao, `ρ = 353/(273 + t)`. Áp dư tính toán đặt ở giữa chiều cao trục (quy ước): trong ấm hơn ngoài thì tầng trên áp lớn hơn, tầng dưới nhỏ hơn.
-Xét thêm lúc mọi cửa đóng: áp giữa trục khi đó là số của bước 7 (van đề xuất giữ 50 Pa), nên tầng chót vượt 50 Pa dù áp tính toán 30 Pa vẫn đạt.
+`Δp = (ρn − ρt)·g` trên một mét cao, `ρ = 353/(273 + t)`. Trong ấm hơn ngoài thì tầng trên áp lớn hơn, tầng dưới nhỏ hơn.
+- Khi cửa mở: giải `0,83·Σ Aᵢ·√Pᵢ = Q`, `Pᵢ = P₁ + Δp·zᵢ`; Aᵢ là lỗ mở và khe của tầng i, P₁ là áp dư tầng dưới cùng, zᵢ là cao so với tầng đó. Buồng thang xét cửa ra ngoài trời mở và cửa từng tầng mở (gõ ô Tầng cháy thì chỉ tầng đó); giếng thang máy xét cửa tầng dừng chính mở. Bảng in trường hợp có tầng áp thấp nhất, cộng lại cột lỗ và áp phải ra Q.
+- Khi cửa đóng, cách A: áp dư tính toán đặt ở giữa chiều cao trục (quy ước).
+- Khi mọi cửa đóng: áp giữa trục khi đó là số của bước 7 (van đề xuất giữ 50 Pa), nên tầng chót vượt 50 Pa dù áp tính toán 30 Pa vẫn đạt.
 
 ### Bước 9 — Bù khí
 `Gk = Lk·ρk`, `La = tỉ lệ·Gk/ρa` (đổi qua khối lượng vì khói nóng nhẹ hơn). Bù tự nhiên: `A ≥ La/(3.600·6)` khi người thoát nạn qua lỗ `[C6]` a.
@@ -149,7 +151,7 @@ Tỉ lệ 100 % là quy ước. TCVN 5687 G.7.1 khuyến nghị 85 tới 95 % ch
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
 | Kiểm | Điều kiện đạt | Khi không đạt | Căn cứ |
 |---|---|---|---|
-| Áp dư tính toán khi cửa đóng | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | `[C3]` `[C4]` a |
+| Áp dư tính toán khi cửa đóng (khoang đệm; thang chỉ ở cách A) | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | `[C3]` `[C4]` a |
 | Áp dư khi cửa mở (thang) | P ≥ 20 Pa | CẢNH BÁO: chọn cách A (giữ vận tốc, không giữ áp), hoặc gõ lưu lượng quạt nhỏ hơn mức cần | `[C3]` a, b |
 | Áp dư khi cửa mở, cận trên (thang) | P ≤ 50 Pa | CẢNH BÁO: quạt lớn hơn mức cần | `[C4]` a |
 | Cửa mở ở cách A (thang, chỉ khi chọn cách A) | cửa vào ở tầng cháy (giếng thang: tầng dừng chính) mở, cửa ra ngoài trời không gõ 0 | CẢNH BÁO | `[C3]` a, b |
@@ -160,7 +162,8 @@ Tỉ lệ 100 % là quy ước. TCVN 5687 G.7.1 khuyến nghị 85 tới 95 % ch
 | Áp dư khi mọi cửa đóng | 20 ≤ P ≤ 50 Pa | KHÔNG ĐẠT; dưới 20 Pa chỉ vì van gõ lớn hơn mức cần ⇒ CẢNH BÁO; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | `[C3]` `[C4]` a |
 | Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm: máy chưa tính độ âm của hành lang | `[C4]` d |
 | Lực mở cửa | F ≤ 100 N | CẢNH BÁO | `[C1]` định tính; 100 N theo EN |
-| Áp dư các tầng khi xét nhiệt độ, ở áp tính toán và khi mọi cửa đóng | 20 tới 50 Pa | CẢNH BÁO | `[C4]` a |
+| Áp dư các tầng khi cửa mở, xét nhiệt độ | P ≥ 20 Pa ở tầng thấp nhất | CẢNH BÁO: tăng ô Dự phòng, hoặc chia vùng cấp | `[C3]` a, b |
+| Áp dư các tầng khi xét nhiệt độ, ở áp tính toán (cách A) và khi mọi cửa đóng | 20 tới 50 Pa | CẢNH BÁO | `[C4]` a |
 | Cửa ra ngoài trời (buồng thang) | có trong bảng cửa | CẢNH BÁO: chưa tính trường hợp 2 | `[C3]` b |
 | Vận tốc qua lỗ bù tự nhiên | v ≤ 6 m/s, chỉ lỗ có người thoát qua | KHÔNG ĐẠT; chưa chọn lỗ, người không thoát qua ⇒ THÔNG TIN | `[C6]` a |
 | Mép trên lỗ bù | dưới lớp khói | miệng thổi: KHÔNG ĐẠT; lỗ tự nhiên: CẢNH BÁO, chỉ kể phần dưới; chưa gõ ⇒ nhắc | `[C2]` i, `[C6]` a |
@@ -187,7 +190,7 @@ Bốn đáp số của bảng tính mẫu (cách A), ΔP = 30 Pa, khe cửa mở
 
 Buồng thang N2, 14 tầng, cửa 0,9 x 2,2 m mở ra (khe 0,022), một cửa ra ngoài 1,2 x 2,2 m (khe 0,024), khe theo EN:
 - Cách A: `1,3·(1,98 + 2,64) + 1,5·0,83·√30·13·0,022 = 7,956 m³/s` ⇒ quạt `7,956·1,15·3.600 = 32.939 m³/h`, van xả áp `(9,150 − 0,83·0,332·√50)/(0,83·√50) = 1,227 m²`.
-- Cách B (mặc định): trường hợp 1 `0,83·√20·(1,98 + 13·0,022 + 0,024) = 8,500`; trường hợp 2 `0,83·√20·(2,64 + 14·0,022) = 10,943 m³/s` ⇒ quạt `10,9426·1,15·3.600 = 45.303 m³/h`, van xả áp `(12,584 − 0,83·0,332·√50)/(0,83·√50) = 1,812 m²`.
+- Cách B (mặc định): trường hợp 1 `0,83·√20·(1,98 + 13·0,022 + 0,024) = 8,500`; trường hợp 2 `0,83·√20·(2,64 + 14·0,022) = 10,943 m³/s` ⇒ quạt `10,9426·1,15·3.600 = 45.303 m³/h`, van xả áp `(12,584 − 0,83·0,332·√50)/(0,83·√50) = 1,8122`, làm tròn lên 1,813 m².
 
 Bù khí: hút 20.000 m³/h ở 300 °C, ngoài 20 °C: `Gk = 20.000·353/573 = 12.321 kg/h`; `La = 12.321/1,20478 = 10.227 m³/h`; lỗ tự nhiên `10.227/21.600 ⇒ 0,474 m²`.
 

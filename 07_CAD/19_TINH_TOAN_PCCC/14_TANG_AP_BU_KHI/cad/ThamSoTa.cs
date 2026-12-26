@@ -18,7 +18,7 @@ namespace TKPCCC.TinhToan.TangAp
         const string D = "QCVN 06 phụ lục D, ", QU = "quy ước plugin", MAU = "bảng tính mẫu", EN = "tham khảo EN 12101-6", CAT = "catalogue";
         const string CHO = "Số tạm tính: thay bằng số thật";
         public static readonly string[] TEN_LOAI = { "Buồng thang N2", "Giếng thang máy", "Khoang đệm", "Bù khí" };
-        public static readonly string[] CACH = { "Cách A: vận tốc + khe hở (bảng tính mẫu)", "Cách B: giữ 20 Pa khi cửa mở (chữ D.11)" };
+        public static readonly string[] CACH = { "Cách A: vận tốc + khe hở (bảng tính mẫu)", "Cách B: theo chữ D.11" };
         public static readonly string[] BU = { "Cưỡng bức (quạt)", "Tự nhiên (lỗ mở)" };
 
         /// Theo thứ tự mục của ô TA_KIEU. D.11 nêu 1,3 m/s cho lối vào thang N2, N3, thang bộ loại 2, sảnh thông tầng từ hầm, trước sảnh thang máy gara ngầm.
@@ -95,8 +95,8 @@ namespace TKPCCC.TinhToan.TangAp
             }
             else
             {
-                Hop(d, "TA_CACH", N2, "Cách tính", CACH, 1, thang ? D + "D.11 b; bảng tính mẫu I.4" : gieng ? D + "D.11 a; bảng tính mẫu I.1" : D + "D.11; bảng tính mẫu I.2, I.3", "Bảng kết quả luôn in cả hai cách");
-                O(d, "TA_DP", N2, "Áp dư khi cửa đóng", "ΔP", "Pa", "30", 1, 500, MAU + "; miền " + D + "D.12 a", "Từ " + V(H("dp_min")) + " tới " + V(H("dp_max")) + " Pa");
+                Hop(d, "TA_CACH", N2, "Cách tính", CACH, 1, thang ? D + "D.11 b; bảng tính mẫu I.4" : gieng ? D + "D.11 a; bảng tính mẫu I.1" : D + "D.11; bảng tính mẫu I.2, I.3", (thang || gieng ? "Cách B giữ " + V(H("dp_min")) + " Pa khi cửa mở" : "Cách B giữ ô Áp dư khi cửa đóng, chỗ D.11 đòi thì thêm " + V(H("v_dem")) + " m/s qua cửa mở") + ". Bảng kết quả luôn in cả hai cách");
+                O(d, "TA_DP", N2, "Áp dư khi cửa đóng" + (thang || gieng ? " (cách A)" : ""), "ΔP", "Pa", "30", 1, 500, MAU + "; miền " + D + "D.12 a", "Từ " + V(H("dp_min")) + " tới " + V(H("dp_max")) + " Pa");
                 if (thang || gieng) O(d, "TA_V", N2, "Vận tốc qua cửa mở (cách A)", "v", "m/s", thang ? "1,3" : "2", 0.1, 10, MAU + (thang ? " I.4" : " I.1"), "");
             }
             O(d, "TA_DUPHONG", N2, "Dự phòng", "", "%", "0", 0, 100, QU, "Cộng cùng phần rò ống");

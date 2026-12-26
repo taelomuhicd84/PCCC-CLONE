@@ -153,13 +153,13 @@ Phụ lục D cho mục tiêu (áp dư, vận tốc, khoảng cách), KHÔNG cho
 | Mã kiểm | Phép kiểm | Điều kiện ĐẠT | Mức khi không đạt | Văn bản, điều | File nguyên văn:dòng | Ngưỡng JSON | Hàm mã |
 |---|---|---|---|---|---|---|---|
 | T1 | Lưu lượng quạt | Q đang dùng ≥ Q tính | KHÔNG ĐẠT | QCVN 06 D.11; bù khí D.14.5 | D:207, 267 | — | `Quat` |
-| T2 | Áp dư tính toán khi cửa đóng | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | QCVN 06 D.11, D.12 a | D:207, 223 | `dp_min`, `dp_max` | `VanXa` |
+| T2 | Áp dư tính toán khi cửa đóng: khoang đệm; buồng thang, giếng thang chỉ ở cách A | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | QCVN 06 D.11, D.12 a | D:207, 223 | `dp_min`, `dp_max` | `VanXa` |
 | T3 | Áp dư khi cửa mở (buồng thang, giếng thang) | P ≥ 20 Pa; quạt lớn hơn mức cần thì thêm dòng cận trên P ≤ 50 Pa | CẢNH BÁO: chọn cách A (giữ vận tốc, không giữ áp), hoặc gõ quạt nhỏ hơn mức cần; mặc định cách B giữ đủ | QCVN 06 D.11 a, b; cận trên D.12 a | D:209, 213, 223 | `dp_min`, `dp_max` | `VanXa` |
 | T4 | Vận tốc qua cửa mở (khoang đệm thuộc diện) | v ≥ 1,3 m/s | KHÔNG ĐẠT; không có cửa đi trong bảng ⇒ CẢNH BÁO | QCVN 06 D.11, đoạn sau điểm c | D:217 | `v_dem` | `KhoangDem`, `VanXa` |
 | T5 | Áp dư khi mọi cửa đóng, van xả đã gõ mở hết | 20 ≤ P ≤ 50 Pa, xét cả tầng rò nhiều nhất và ít nhất | KHÔNG ĐẠT; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | QCVN 06 D.11, D.12 a, d | D:207, 223, 229 | `dp_min`, `dp_max` | `VanXa` |
 | T6 | Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm (máy chưa tính độ âm của hành lang) | QCVN 06 D.12 d | D:229 | `dp_max` | `VanXa` |
 | T7 | Lực mở cửa vào vùng tăng áp | F ≤ 100 N | CẢNH BÁO; chưa gõ lực tay co ⇒ THÔNG TIN phần còn lại | QCVN 06 D.1.6 (định tính); 100 N theo EN 12101-6 | D:35; C2:195 | `luc_max` | `LucMo` |
-| T8 | Áp dư các tầng khi xét nhiệt độ: theo áp dư tính toán, và theo áp giữa trục lúc mọi cửa đóng | 20 tới 50 Pa ở mọi tầng | CẢNH BÁO | QCVN 06 D.12 a | D:223 | `dp_min`, `dp_max` | `NhietDo` |
+| T8 | Áp dư các tầng khi xét nhiệt độ: lúc cửa mở (cân bằng lưu lượng từng tầng, mọi trường hợp mở cửa của D.11); theo áp dư tính toán (cách A); theo áp giữa trục lúc mọi cửa đóng | cửa mở: ≥ 20 Pa ở tầng thấp nhất; cửa đóng: 20 tới 50 Pa ở mọi tầng | CẢNH BÁO | QCVN 06 D.11 a, b; D.12 a | D:209, 213, 223 | `dp_min`, `dp_max` | `NhietDo` |
 | T9 | Cửa ra ngoài trời của buồng thang; cửa mở, chỉ khi chọn cách A | có trong bảng cửa; có cửa mở, cửa ra ngoài trời không gõ 0 | CẢNH BÁO: chưa tính trường hợp 2, hoặc thiếu phần khí qua cửa mở | QCVN 06 D.11 b, ý 2 | D:213 | — | `BuongThang`, `DatMo` |
 | T10 | Vận tốc qua lỗ bù tự nhiên | v ≤ 6 m/s, chỉ lỗ có người thoát qua | KHÔNG ĐẠT; chưa gõ diện tích, hoặc người không thoát qua ⇒ THÔNG TIN | QCVN 06 D.14.5 a | D:269 | `v_bu` | `BuKhi` |
 | T11 | Mép trên lỗ, miệng bù | nằm dưới lớp khói | miệng thổi: KHÔNG ĐẠT; lỗ tự nhiên: CẢNH BÁO, chỉ kể phần nằm dưới; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.10 i, D.14.5 a | D:167, 269 | — | `ViTri` |
@@ -183,7 +183,8 @@ rộng cánh lớn ngoài khoảng từ nửa tới cả bề rộng cửa; tay 
 |---|---|---|---|---|---|
 | Khe hở cửa đóng | Ae = Ae0·(chu vi khe / chu vi chuẩn); nối tiếp (1/A1² + 1/A2²)^(−1/2) | EN 12101-6:2005 Bảng A.3, A.1, A.3 | C2:171 | `Khe`, `CongThucTa.ChuVi`, `CongThucTa.NoiTiep` | `khe_vao`, `khe_ra`, `khe_doi`, `khe_tm` |
 | Lưu lượng cách A | thang, giếng: Σ n·v·S + Σ n·1,5·Ae·0,83·√ΔP; khoang đệm: Σ n·0,827·Ae·√ΔP | bảng tính hồ sơ mẫu | C2:168, 170 | `CachA` | `c_khe`, `he_so_dong` |
-| Lưu lượng cách B | 0,83·(S mở + ΣAe đóng)·√20, lấy lớn hơn của hai trường hợp | QCVN 06 D.11 a, b, c (cách hiểu) | D:209, 213, 215 | `CachB`, `BuongThang`, `GiengThang` | `dp_min`, `c_khe` |
+| Lưu lượng cách B, buồng thang và giếng thang | 0,83·(S mở + ΣAe đóng)·√20, lấy lớn hơn của hai trường hợp | QCVN 06 D.11 a, b (cách hiểu) | D:209, 213 | `CachB`, `BuongThang`, `GiengThang` | `dp_min`, `c_khe` |
+| Lưu lượng cách B, khoang đệm | 0,83·ΣAe·√ΔP khi cửa đóng; chỗ D.11 đòi thì lấy số lớn hơn với dòng dưới | QCVN 06 D.11 c | D:215 | `KhoangDem` | `c_khe` |
 | Khoang đệm có cửa mở | 1,3·S mở + 0,83·ΣAe còn lại·√20 | QCVN 06 D.11, đoạn sau điểm c | D:217 | `KhoangDem` | `v_dem` |
 | Cửa hai cánh | cánh lớn đủ rộng thì S một cánh, không thì cả hai | QCVN 06 D.12 b | D:225 | `DocCua` | — |
 | Lưu lượng quạt | Q·(1 + dự phòng + rò ống)·3.600 | bảng tính hồ sơ mẫu | C2:170 | `Quat` | `ro_ong` |
