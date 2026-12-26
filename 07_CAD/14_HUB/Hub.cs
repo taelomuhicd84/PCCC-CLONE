@@ -219,6 +219,12 @@ namespace TKPCCC
 
         static bool LaLienKet(string d) { return (File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0; }
 
+        /// Nguồn của dự án này. Suy từ chỗ Hub đứng, không đọc file trong gói: build.bat dừng giữa chừng, Google Drive đồng bộ từ máy khác thì file đó sai.
+        static string NguonDay { get { return Path.Combine(Cad, "..", "03_DU_LIEU", "vat_tu.json"); } }
+
+        /// Plugin + Bot chat tìm repo theo file này (build.bat, cai_dat.bat ghi như vậy), cai_dat.ps1 so nó để biết bản chép lấy từ đâu: ghi TRƯỚC khi chép, gỡ.
+        static void GhiNguon(string goc) { File.WriteAllText(Path.Combine(goc, "Contents", "nguon_vat_tu.txt"), NguonDay + "\r\n"); }
+
         /// Gói lấy từ dự án nào: đường dẫn vat_tu.json trong nguon_vat_tu.txt; null = không ghi.
         static string Nguon(string goi)
         {
@@ -227,10 +233,10 @@ namespace TKPCCC
         }
 
         /// Bản chép là của dự án này (cùng luật với cai_dat.ps1): cùng nguồn, hoặc nguồn cũ không còn (dự án đã dời / đổi tên).
-        static bool CuaDay(string goc, string chep)
+        static bool CuaDay(string chep)
         {
             string b = Nguon(chep);
-            return b != null && (string.Equals(Nguon(goc), b, StringComparison.OrdinalIgnoreCase) || !File.Exists(b));
+            return b != null && (string.Equals(NguonDay, b, StringComparison.OrdinalIgnoreCase) || !File.Exists(b));
         }
 
         static string MoTaNguon(string chep)
@@ -242,10 +248,10 @@ namespace TKPCCC
         }
 
         /// Chỗ tự nạp đang là thư mục thật: làm gì để dùng bản ở đây mà không mất phím tắt người dùng đã đặt.
-        static string CachDoi(string goc, string chep)
+        static string CachDoi(string chep)
         {
             return TrenDrive.Value ? "bấm Cài để lấy bản ở đây"
-                : CuaDay(goc, chep) ? "bấm Gỡ (phím tắt được giữ) rồi Cài để đổi sang liên kết" : "đổi tên thư mục đó (bỏ đuôi .bundle) rồi bấm Cài";
+                : CuaDay(chep) ? "bấm Gỡ (phím tắt được giữ) rồi Cài để đổi sang liên kết" : "đổi tên thư mục đó (bỏ đuôi .bundle) rồi bấm Cài";
         }
 
         static string HoiCaiPlugin(string bundle, string ten)
@@ -278,14 +284,14 @@ namespace TKPCCC
 
         static KeyValuePair<int, string> KiemBanChep(string goc, string chep)
         {
-            if (!string.Equals(Nguon(goc), Nguon(chep), StringComparison.OrdinalIgnoreCase) || Nguon(chep) == null)
-                return KQ(0, MoTaNguon(chep) + ". Cách sửa: " + CachDoi(goc, chep));
+            if (!string.Equals(NguonDay, Nguon(chep), StringComparison.OrdinalIgnoreCase))
+                return KQ(0, MoTaNguon(chep) + ". Cách sửa: " + CachDoi(chep));
             // So nội dung, không so giờ ghi: bản chép có giờ ghi riêng. Đủ mọi DLL: chép dở có thể chỉ hỏng TKPCCC.UI.dll.
             string cu = Directory.GetFiles(Path.Combine(goc, "Contents"), "*.dll").Select(f => Path.GetFileName(f))
                 .FirstOrDefault(f => !CungNoiDung(Path.Combine(goc, "Contents", f), Path.Combine(chep, "Contents", f)));
             if (cu != null)
-                return KQ(0, "bản chép cũ hơn gói trong dự án (" + cu + "): " + (TrenDrive.Value ? "chạy 07_CAD\\build.bat hoặc 07_CAD\\cai_dat.bat /lai" : CachDoi(goc, chep)));
-            return KQ(1, TrenDrive.Value ? "có bản chép đúng bản ở đây, build xong là tự có bản mới" : "có bản chép, không tự theo bản build mới: " + CachDoi(goc, chep));
+                return KQ(0, "bản chép cũ hơn gói trong dự án (" + cu + "): " + (TrenDrive.Value ? "chạy 07_CAD\\build.bat hoặc 07_CAD\\cai_dat.bat /lai" : CachDoi(chep)));
+            return KQ(1, TrenDrive.Value ? "có bản chép, DLL đúng bản ở đây, build xong là tự có bản mới" : "có bản chép, không tự theo bản build mới: " + CachDoi(chep));
         }
 
         static bool CungNoiDung(string a, string b)
@@ -303,6 +309,7 @@ namespace TKPCCC
         /// Cách chép / cất bản chép chỉ nằm ở cai_dat.ps1 (cai_dat.bat, build.bat dùng chung). viec: "" | "/lai" | "/go". chcp: đường dẫn chữ Việt trong lời báo.
         static string ChayCaiDat(string goc, string chep, string viec)
         {
+            GhiNguon(goc);
             int ma;
             string ra = Chay("cmd.exe", "/d /s /c \"chcp 65001 >nul & powershell -NoProfile -ExecutionPolicy Bypass -File \"" + Path.Combine(Cad, "cai_dat.ps1")
                 + "\" \"" + goc + "\" \"" + chep + "\" " + viec + "\"", out ma, 600000);
@@ -314,20 +321,18 @@ namespace TKPCCC
         {
             string goc = Path.Combine(Cad, bundle), lienKet = LienKetCua(bundle), f = Path.Combine(goc, "Contents", dll);
             if (!File.Exists(f)) throw new Exception("chưa có " + f + ": chạy 07_CAD\\build.bat trước");
-            // Plugin + Bot chat tìm repo theo file này (build.bat, cai_dat.bat ghi như vậy), bản chép nhờ nó biết lấy từ đâu: ghi theo chỗ mới, TRƯỚC khi chép.
-            File.WriteAllText(Path.Combine(goc, "Contents", "nguon_vat_tu.txt"), Path.Combine(Cad, "..", "03_DU_LIEU", "vat_tu.json") + "\r\n");
             if (Directory.Exists(lienKet))
             {
                 if (LaLienKet(lienKet)) Directory.Delete(lienKet, false); // liên kết cũ (có thể trỏ thư mục dự án cũ): gỡ rồi cài lại về đây
-                else if (!TrenDrive.Value) return lienKet + " là thư mục thật, giữ nguyên. Muốn dùng bản ở đây: " + CachDoi(goc, lienKet);
+                else if (!TrenDrive.Value) return lienKet + " là thư mục thật, giữ nguyên. Muốn dùng bản ở đây: " + CachDoi(lienKet);
             }
             if (TrenDrive.Value)
             {
                 // thu_gui.ps1 bị ngắt giữa chừng để bản chép nằm lại dưới tên .tam (có phím tắt của người dùng): trả lại trước, như cai_dat.bat.
                 if (Directory.Exists(lienKet + ".tam") && !Directory.Exists(lienKet)) Directory.Move(lienKet + ".tam", lienKet);
-                ChayCaiDat(goc, lienKet, "");
-                return "đã chép " + goc + " sang " + lienKet + ". Tắt hẳn AutoCAD rồi mở lại.";
+                return "đã chép " + goc + " sang " + lienKet + ". Tắt hẳn AutoCAD rồi mở lại. " + ChayCaiDat(goc, lienKet, "");
             }
+            GhiNguon(goc);
             Directory.CreateDirectory(Path.GetDirectoryName(lienKet));
             int ma;
             string ra = Chay("cmd.exe", "/d /c mklink /J \"" + lienKet + "\" \"" + goc + "\"", out ma);
@@ -517,8 +522,9 @@ namespace TKPCCC
                 n++;
             }
             // Plugin YouTube đã cài bằng bản chép thì đưa 3 DLL sang luôn (/lai: không đụng bản của dự án khác).
-            if (n > 0 && Directory.Exists(LienKetCua(B_YT)) && !LaLienKet(LienKetCua(B_YT))) ChayCaiDat(Path.Combine(Cad, B_YT), LienKetCua(B_YT), "/lai");
-            return n == 0 ? "đã đủ, giữ nguyên" : "đã chép " + n + " file vào " + ContentsYt + ". Mở lại AutoCAD.";
+            string ra = "";
+            if (n > 0 && Directory.Exists(LienKetCua(B_YT)) && !LaLienKet(LienKetCua(B_YT))) ra = " " + ChayCaiDat(Path.Combine(Cad, B_YT), LienKetCua(B_YT), "/lai");
+            return n == 0 ? "đã đủ, giữ nguyên" : "đã chép " + n + " file vào " + ContentsYt + ". Mở lại AutoCAD." + ra;
         }
 
         // ---------- Chạy lệnh ----------
