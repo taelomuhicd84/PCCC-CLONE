@@ -181,6 +181,13 @@ namespace TKPCCC
             return null;
         }
 
+        /// Hành lang theo hình, mọi hình (chữ L, U dựng liền một mặt): bề rộng trung bình 2A/P ≤ 2,5 m và nửa chu vi ≥ 6 lần bề rộng đó.
+        static bool HinhHanhLang(List<Point2d> f, double m)
+        {
+            double p = ChuVi(f) * m, w = p > 0 ? 2 * Math.Abs(DienTichDaGiac(f)) * m * m / p : 0;
+            return w > 0 && w <= 2.5 && p / 2 >= 6 * w;
+        }
+
         /// GopMatNho bước (hốc) + (e), người dùng 30/11 ("phòng không phải vuông vức, chữ L hoặc đa giác: cần cách nhận diện"):
         /// HỐC: mặt bị bỏ (chưa thuộc vùng nào), chỉ chung cầu với MỘT phòng, cầu ≥ 0,9 bề ngang mặt, sâu 0,6–1,5 m, không thiết bị / dấu hiệu WC,
         /// không ô X / thang / ram, không ký hiệu cửa ở cầu -> gộp vào phòng đó.
@@ -263,14 +270,7 @@ namespace TKPCCC
             // Hành lang không chữ nhật (chữ L, U dựng liền một mặt; khung 7 T2 hành lang chữ L 187,35 m²): khung xoay không hẹp nên laHl không nhận.
             // Bề rộng trung bình 2A/P ≤ 2,5 m và nửa chu vi ≥ 6 lần bề rộng đó (phòng chữ L 6 x 6 khuyết 3 x 3: 2,25 m nhưng chỉ 5,3 lần). Chỉ dùng cho
             // gộp hành lang mới (gopHl, ô giao): không đổi phân loại hành lang của bước (e) cũ và hốc.
-            Func<List<Point2d>, bool> hinhHl = f =>
-            {
-                double p = 0;
-                for (int i = 0; i < f.Count; i++) p += f[i].GetDistanceTo(f[(i + 1) % f.Count]) * m;
-                double w = p > 0 ? 2 * dt(f) / p : 0;
-                return w > 0 && w <= 2.5 && p / 2 >= 6 * w;
-            };
-            Func<List<Point2d>, bool> laHl2 = f => laHl(f) || hinhHl(f);
+            Func<List<Point2d>, bool> laHl2 = f => laHl(f) || HinhHanhLang(f, m);
             // Ô kề lỗ thông tầng (chung cạnh ≥ 1 m): luật 27/11 mục 6 "khoảng trống giữa phòng và lỗ thông tầng có vùng riêng" (TESTBCHAY T2
             // ô 14,58; mâu thuẫn GIAN PHÒNG đang chờ người dùng chốt, C1 soát 01/12): không làm ô giao hành lang.
             List<List<Point2d>> oXKe = thongTang ?? new List<List<Point2d>>(); // chỉ lỗ thông tầng / sảnh X lớn: ô X hộp kỹ thuật, giếng thang máy không tính

@@ -96,6 +96,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   một tường (hai vế phủ < 90 % bề ngang) vẫn chỉ khoét vế. Vế xoay (`ThangXoay`) chưa xét. Test E81C, E81D (âm). Khung 7 trước có vùng 11,16 x 2 + 10,35.
   (b) VẾ THANG XIÊN (phòng xoay): hộp vế lấy theo 4 góc thật (phương bậc), khoét và tính diện tích trong hệ trục của vế rồi xoay về; hộp trục toạ độ
   của vế xoay 30° rộng hơn vế (khoét 6,9 m² thay 4 m²).
+  [26/12: mép tay vịn, cốn thang vẽ cách bậc đầu 50 mm ghép với bậc kề thành "tường", cắt chiếu nghỉ 4,9 khỏi buồng thành vùng (nhà ở xã hội tầng 2) ⇒ bỏ chiếu nghỉ ở mức mặt sau `bo_buong_thang_bac` (`LaChieuNghi`: không chữ, sát dãy bậc, miệng không cửa từ 0,6 m đều mở sang mặt có bậc không thành vùng, nhiều nhất một phòng mở cửa vào), in `bo_chieu_nghi=` và một dòng `can_soat`. Chiếu nghỉ có cửa của chính buồng thang vẫn bỏ. Không sửa ở mức nét: vách kho gầm thang có thể trùng vị trí bậc.]
 - Ô có dấu X (`TachOX`) = giếng thang máy: không rải (`o_x=`). Block thang máy cũng là giếng. (Lỗ thông tầng: xem dòng 23/11 dưới.)
 - NGƯỜI DÙNG 23/11 (Karaoke 123 tầng 2, ảnh `12_KET_QUA/HOC_BAO_CHAY/anh/k4t2_nguoidung_23_11.png`; THAY dòng trên cho sảnh / lỗ thông tầng, giếng
   thang máy vẫn không rải): sảnh thông tầng / lỗ thông tầng phải TÁCH THÀNH VÙNG RẢI RIÊNG — đầu báo, đầu phun của khu đó lắp trên ĐỈNH sảnh thông tầng;
