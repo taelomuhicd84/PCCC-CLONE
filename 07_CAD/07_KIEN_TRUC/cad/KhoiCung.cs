@@ -68,6 +68,7 @@ namespace TKPCCC
             public List<Point2d[]> DocVe = new List<Point2d[]>();              // nét dọc vế không ghép tường 2 nét (NetDocVe; xem: ds_doc_ve)
             public List<KeyValuePair<Point2d, double>> KhoangThang = new List<KeyValuePair<Point2d, double>>(); // tâm vế + diện tích tối đa của khoang thang không vùng (8(i))
             public List<string> BoKhoang = new List<string>();                 // "m²@x,y" mặt khoang thang đã bỏ ở MatKhoiCung (log bo_khoang_thang)
+            public List<List<Point2d>> MatKhoang = new List<List<Point2d>>(); // chính các mặt đó: cách kia phủ lên thì không tính là phủ thêm (boDung, RaiTuChon)
             public List<List<Point2d>> Kinh = new List<List<Point2d>>();      // tấm kính có đố khung ThemTuong2Net không nhận là tường (4 đỉnh, tới mép ngoài của đố); sau RanhKinh: dải đang là ranh
             public List<double[]> Dai8c = new List<double[]>();               // dải đầu khối 8c [x0, y0, x1, y1, ux, uy] (u: bề rộng dải, CatVongHanhLang)
             public List<List<Point2d>> VongGoc = new List<List<Point2d>>();   // mặt vòng (MatGoc) đã sinh đường cắt / dải 8c: MatTrongKhungCo (review 3 K6)
@@ -108,12 +109,16 @@ namespace TKPCCC
             HopDac(n);
             DungCau(n);
             RanhKinh(n);
-            KhoangThang(n);
+            int ranhThang0 = n.RanhThang.Count;
             double tol = 0.002 / n.M;
             List<Point2d[]> doan = null;
             for (bool lai = true; lai; )
             {
                 lai = false;
+                // khoang thang đo tới cạnh cầu: bỏ dải kính thì phải đo lại, không thì ranh thang kéo tới dải không còn nữa
+                n.RanhThang.RemoveRange(ranhThang0, n.RanhThang.Count - ranhThang0);
+                n.KhoangThang.Clear();
+                KhoangThang(n);
                 doan = new List<Point2d[]>();
                 foreach (KhoiRan k in n.Khoi) foreach (List<Point2d> v in k.Vong) ThemCanh(doan, v);
                 foreach (List<Point2d> c in n.Cau) ThemCanh(doan, c);
@@ -365,6 +370,7 @@ namespace TKPCCC
                 double a = DienTichDaGiac(v);
                 if (n.KhoangThang.Any(kv => a <= kv.Value && TrongDaGiac(v, kv.Key))) // luật 8(i)
                 {
+                    n.MatKhoang.Add(v);
                     n.BoKhoang.Add(Math.Round(a * n.M * n.M, 2).ToString(CultureInfo.InvariantCulture) + "@" + Math.Round(g.X).ToString(CultureInfo.InvariantCulture) + "," + Math.Round(g.Y).ToString(CultureInfo.InvariantCulture));
                     continue;
                 }
@@ -1993,6 +1999,12 @@ namespace TKPCCC
                 List<double[]> net = NetTheo(n, q[a], u, v, 0, 0.1 / n.M, w, e);
                 double[] bit = net.Where(z => z[0] > e && z[1] <= 0.1 / n.M + e && z[1] - z[0] <= e && Math.Min(z[2], z[3]) <= e && Math.Max(z[2], z[3]) >= w - e
                     && net.Any(r => r[0] <= e && r[1] >= z[0] - e && (Math.Abs(r[2]) <= e && Math.Abs(r[3]) <= e || Math.Abs(r[2] - w) <= e && Math.Abs(r[3] - w) <= e))).OrderBy(z => Math.Round(z[1] / e)).ThenBy(z => Math.Abs(z[2] - z[3])).FirstOrDefault();
+                if (bit == null) // đố dày hơn cặp ở cả hai phía (khung hai lớp kính 0, 10, 90, 100: cặp là 10–90): nét bịt là cạnh của đố vẽ kín, có đủ hai cạnh bên. Đố sâu làm dải dày từ 0,2 m thì không nới: RanhKinh loại dải dày như vậy, mất ranh của cả ô kính
+                {
+                    net = NetTheo(n, q[a], u, v, 0, 0.1 / n.M, w, KC_DAY_MAX_M / n.M);
+                    bit = net.Where(z => z[0] > e && z[1] <= 0.1 / n.M + e && z[1] - z[0] <= e && Math.Min(z[2], z[3]) <= e && Math.Max(z[2], z[3]) >= w - e && Math.Max(hi, Math.Max(z[2], z[3])) - Math.Min(lo, Math.Min(z[2], z[3])) < 0.199 / n.M
+                        && new[] { z[2], z[3] }.All(d => net.Any(r => r[0] <= e && r[1] >= z[0] - e && Math.Abs(r[2] - d) <= e && Math.Abs(r[3] - d) <= e))).OrderBy(z => z[1]).FirstOrDefault();
+                }
                 if (bit == null) continue;
                 q[a] += u * bit[1];
                 q[b] += u * bit[1];
@@ -2025,6 +2037,41 @@ namespace TKPCCC
                 Vector2d u = (q[2] - q[1]).GetNormal(), dau = keo(q[0], q[1], -u), cuoi = keo(q[2], q[3], u);
                 q[0] += dau; q[1] += dau; q[2] += cuoi; q[3] += cuoi; // n.CuaSo giữ kết quả theo chính danh sách q
                 n.Cau.Add(q); n.CauDai.Add(0); n.CauMo.Add(true); n.Kinh.Add(q);
+            }
+            // Cửa lùa giữa hai ô kính cố định thẳng hàng: không có cung cánh nên DoanCua không thấy cửa. Ranh nối qua khoảng giữa khi các cánh, mỗi cánh ngắn hơn khoảng và có hai mặt cách nhau
+            // 10–60 mm trong bề dày dải, che hết khoảng đó; nét chạy suốt khoảng là ngưỡng, mép sàn; quầy, ghế, kệ kê thẳng mặt kính chỉ có một mép trong dải, hoặc có hai mép (mặt đá nhô 12–50 mm)
+            // nhưng cạnh bên chạy ra ngoài dải quá 100 mm (quay): nét bịt đầu của cánh nằm trọn trong dải. shortcut: cửa lùa MỘT cánh vẽ đúng bằng khoảng giữa thì chưa nhận, gặp thật thì xét cả hai nét mặt cánh
+            List<List<Point2d>> o = n.Kinh.ToList();
+            double lech = 0.02 / n.M;
+            foreach (List<Point2d> a in o)
+            {
+                KiemEsc();
+                Vector2d v = a[1] - a[0];
+                double w = v.Length;
+                v = v / w;
+                List<List<Point2d>> hang = n.Kinh.Where(c => c.Min(z => (z - a[0]).DotProduct(v)) < w && c.Max(z => (z - a[0]).DotProduct(v)) > 0).ToList(); // chạm hàng ngang của a
+                foreach (List<Point2d> b in hang.ToList())
+                {
+                    Vector2d u = (a[2] - a[1]).GetNormal();
+                    Point2d g = a[3]; // mép dải a phía dải b
+                    if ((b[0] - a[0]).DotProduct(u) < 0) { u = -u; g = a[0]; }
+                    Func<List<Point2d>, double[]> hop = c => new[] { c.Min(z => (z - g).DotProduct(u)), c.Max(z => (z - g).DotProduct(u)), c.Min(z => (z - g).DotProduct(v)), c.Max(z => (z - g).DotProduct(v)) };
+                    double[] hb = hop(b);
+                    double L = hb[0];
+                    if (L <= 0 || L * n.M > KC_CAU_MAX_M || Math.Abs(hb[2]) > lech || Math.Abs(hb[3] - w) > lech) continue;
+                    Point2d giua = g + u * (L / 2) + v * (w / 2);
+                    if (hang.Any(c => { double[] h = hop(c); return h[0] < L - lech && h[1] > lech; }) || cau.Any(c => TrongDaGiac(c, giua)) || n.Khoi.Any(k => k.Chua(giua))) continue;
+                    List<double[]> tho = NetTheo(n, g, u, v, 0, L, w, lech), net = tho.Where(z => Math.Abs(z[2] - z[3]) <= lech / 4 && Math.Min(z[2], z[3]) >= -lech && Math.Max(z[2], z[3]) <= w + lech && (z[0] > lech || z[1] < L - lech)).ToList();
+                    double sat = 0.005 / n.M, ngoai = 0.1 / n.M, den = 0;
+                    Func<double[], double[], bool> quay = (x, y) => tho.Any(z => z[1] - z[0] <= sat && new[] { x[0], x[1], y[0], y[1] }.Any(d => Math.Abs(z[0] - d) <= sat)
+                        && new[] { 2, 3 }.Any(i => (Math.Abs(z[i] - x[2]) <= sat || Math.Abs(z[i] - y[2]) <= sat) && (z[5 - i] < -ngoai || z[5 - i] > w + ngoai)));
+                    foreach (double[] z in net.SelectMany(x => net.Where(y => y[2] - x[2] >= 0.0095 / n.M && y[2] - x[2] <= 0.0605 / n.M && !quay(x, y)).Select(y => new[] { Math.Max(x[0], y[0]), Math.Min(x[1], y[1]) })).Where(z => z[1] > z[0]).OrderBy(z => z[0]))
+                        if (z[0] <= den + lech) den = Math.Max(den, z[1]);
+                    if (den < L - lech) continue;
+                    List<Point2d> q = new List<Point2d> { g, g + v * w, g + v * w + u * L, g + u * L };
+                    n.Cau.Add(q); n.CauDai.Add(0); n.CauMo.Add(true); n.Kinh.Add(q); hang.Add(q);
+                    n.CuaSo[q] = true; // ranh như ô kính: NhapDaiMo không được nhập hai bên
+                }
             }
         }
 
