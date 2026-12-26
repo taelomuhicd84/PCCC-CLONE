@@ -8,6 +8,8 @@ $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $GOC = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path; $CAD = "$GOC\07_CAD"
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_klmau_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory "$T\dll", "$T\rieng" | Out-Null
+# accoreconsole sap thi dong bang "AutoCAD Error Report" tren man hinh nguoi dung.
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$GOC\07_CAD\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`" -ChiDongBang"
 $script:loi = 0
 function Kiem([bool]$ok, [string]$ca, [string]$chi) { if ($ok) { "DAT   $ca" } else { "LOI   $ca ($chi)"; $script:loi++ } }
 
