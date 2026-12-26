@@ -198,7 +198,7 @@ namespace TKPCCC
 
         // Lời ngắn cho kỹ sư theo cụm từ trong dòng can_soat (Rai.cs CanSoat, GhepCum, BoOXChung); gặp cụm đầu tiên thì dùng, không có cụm nào thì giữ nguyên câu.
         static readonly string[][] LY_DO_SOAT = {
-            new[] { "chưa đổi", "hai cách nhận vùng ra khác nhau" }, new[] { "hết vùng", "nghi thiếu vùng" }, new[] { "đã bỏ", "ô dấu X: đã bỏ vùng" }, new[] { "chưa trừ", "ô dấu X: chưa trừ khỏi vùng" },
+            new[] { "phủ bậc thang", "vùng phủ bậc thang, chưa trừ ra được" }, new[] { "không tên, không cửa", "không tên, không cửa: ngoài nhà thì xoá" }, new[] { "chưa đổi", "hai cách nhận vùng ra khác nhau" }, new[] { "hết vùng", "nghi thiếu vùng" }, new[] { "đã bỏ", "ô dấu X: đã bỏ vùng" }, new[] { "chưa trừ", "ô dấu X: chưa trừ khỏi vùng" },
             new[] { "bỏ trống một phần", "vùng có thể thiếu một mảng" }, new[] { " gộp ", "nghi gộp nhiều phòng" }, new[] { " chia ", "nghi chia thừa phòng" }, new[] { "chỉ ", "nghi thiếu phòng" },
             new[] { "coi là mái che", "coi là mái che: chỗ này chưa có vùng" }, new[] { "cùng cỡ sân trong", "coi là sân trong: chỗ này chưa có vùng" }, new[] { "coi là hành lang bên", "hành lang này chưa có vùng" } };
 

@@ -195,6 +195,8 @@ namespace TKPCCC
             return kq * m;
         }
 
+        const string SOAT_HL_BEN = " cạnh hành lang bên, lô gia: ở ngoài trời thì xoá vùng";
+
         /// Sửa vòng 1 (soát 01/12 S8, S9, S10, C5; luật 23/11 "phần nở rộng của chính hành lang đó cũng bỏ" + NGUYÊN TẮC GIAN PHÒNG 01/12): mặt còn lại
         /// không chữ tên (TenPhong, TenChu), không chứa hộp thang bộ (luật thang riêng), ≤ 250 m² (trần ứng viên hành lang bên), nối với hành lang bên đã
         /// bỏ qua CẠNH ẢO ≥ 0,9 m (không tường / vách, không hộp cửa: CanhAo; 0,9 m = bề rộng một lối đi) là CÙNG KHOẢNG với hành lang bên: bỏ theo.
@@ -204,9 +206,9 @@ namespace TKPCCC
         /// vùng dù thông hai phía (khung 6 T1 sảnh 51,35 rộng TB 3,57 mở 7,4 m hai đầu; 77,14 góc tây nam sân rộng TB 3,77, phần dưới tường 3 phía có
         /// cửa lớp: luật 26/11 (1) sảnh thông hành lang là vùng riêng + C5 chờ người dùng chốt). Hốc chỉ thông MỘT phía GIỮ. Cửa phòng mở vào không
         /// giữ mặt hẹp (hành lang bên cũng có). Lặp tới khi không thêm.
-        static List<List<Point2d>> NoHanhLangBen(List<List<Point2d>> vung, List<List<Point2d>> hlBen, NhanThem them, double m)
+        static List<List<Point2d>> NoHanhLangBen(List<List<Point2d>> vung, List<List<Point2d>> hlBen, List<List<Point2d>> phong, List<Point2d[]> lanCan, NhanThem them, double m, List<string> soat)
         {
-            List<List<Point2d>> bo = new List<List<Point2d>>(), nguon = new List<List<Point2d>>(hlBen);
+            List<List<Point2d>> bo = new List<List<Point2d>>(), nguon = new List<List<Point2d>>(hlBen), nghi = new List<List<Point2d>>();
             for (bool doi = true; doi; )
             {
                 doi = false;
@@ -236,9 +238,29 @@ namespace TKPCCC
                     });
                     int ke = soMau.Count(n => n * 0.1 >= 0.9);
                     if (ke == 0 || (ke < 2 && !dai)) continue;
+                    if (dai)
+                    {
+                        // 27/12: hành lang trong nhà cũng là dải dài và cũng thông với lô gia, ban công đã bỏ. Chỉ là phần nối của hành lang bên khi mép dọc có lan can, hoặc nhìn ra ngoài và nối ở
+                        // đầu dải (lô gia mở vào cạnh dài thì không). Hai mép dọc đều là phòng: giữ, không cần soát; còn lại không chắc: ghi can_soat.
+                        // Đo hai lần: d kể cả mặt đã bỏ (phòng nông bị coi nhầm là hành lang bên vẫn chắn ngoài trời, xét bỏ thì phải chắc), chac chỉ kể phòng còn lại (im lặng cũng phải chắc).
+                        MepDai d = KhungDai(f), chac = KhungDai(f);
+                        DoMepDai(d, f, phong, lanCan, m);
+                        DoMepDai(chac, f, phong.Except(nguon).ToList(), lanCan, m);
+                        if (!d.CoLanCan(0) && !d.CoLanCan(1))
+                        {
+                            bool dau = ke >= 2 || huong.Where((h, i) => soMau[i] * 0.1 >= 0.9).Any(h => Math.Abs(h.DotProduct(d.U)) >= 0.87);
+                            if (!dau || !d.NhinRa(0) && !d.NhinRa(1))
+                            {
+                                if ((ke >= 2 || chac.Trong.Min() < 0.6 * (d.U1 - d.U0)) && !nghi.Contains(f)) nghi.Add(f);
+                                continue;
+                            }
+                            soat.Add(ChoSoat(f, m) + " bỏ theo hành lang bên: là hành lang trong nhà thì bấm vùng");
+                        }
+                    }
                     bo.Add(f); nguon.Add(f); doi = true;
                 }
             }
+            soat.AddRange(nghi.Except(bo).Select(f => ChoSoat(f, m) + SOAT_HL_BEN));
             return bo;
         }
 
