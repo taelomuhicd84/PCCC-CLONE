@@ -3,7 +3,7 @@
 File này là nội dung nút **?** của hạng mục 15 trong bảng "Tính toán PCCC", nguồn công thức + căn cứ của mã `15_THONG_GIO_TU_NHIEN/cad/*.cs` và nguồn ca thử
 `04_KIEM_THU_TINH/Thu15_ThongGio.cs` (mục 7). Trị số: `03_DU_LIEU_TINH/thong_gio.json` (mỗi khoá có `nguon`, `nguyen_van`). `[Cx]` = căn cứ mục 9.
 
-**NFPA 204-2021 chương 9 dùng cho nhà một tầng không có sprinkler (mục 1.1.1), hoặc tầng trên cùng của nhà nhiều tầng (A.1.1.1). Tờ tính lấy một đám cháy, chân ở mặt sàn. Đám cháy dài, hẹp (dãy kệ) thì phải gõ cạnh dài Ws để nhân thêm khói theo mục 9.2.3.5; để trống Ws là tính đám cháy gọn.**
+**NFPA 204-2021 chương 9 dùng cho nhà một tầng không có sprinkler (mục 1.1.1), hoặc tầng trên cùng của nhà nhiều tầng (A.1.1.1). Tờ tính lấy một đám cháy, chân ở mặt sàn. Đám cháy dài, hẹp (dãy kệ) thì phải có cạnh dài Ws để nhân thêm khói theo mục 9.2.3.5; tờ để trống Ws là tính cho đám cháy gọn.**
 
 Trị số, công thức cách B đã đối chiếu bản tiếng Việt NFPA 204-2021 `[C9]`; tính lại 9 ca của Bảng D.8 trong tiêu chuẩn thì khớp (mục 7).
 
@@ -131,7 +131,7 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
 - Cách B, "cửa bù khí quá nhỏ": tăng số hoặc bề rộng cửa bù khí. Tăng chiều cao cửa quá zs không có tác dụng.
 - Cách B, T quá 600 °C hoặc Q quá Qmax: không dùng NFPA 204 cho ca đó được. Nâng đáy lớp khói zs, hoặc giảm đám cháy thiết kế.
 - Cách B, một cửa quá 2d²: cửa lớn hút lẫn không khí sạch dưới lớp khói. Chia thành nhiều cửa nhỏ hơn.
-- Cách B, có gõ Ws: khói tăng kdh lần nên cả cửa bù khí lẫn cửa thoát khói phải lớn hơn nhiều. Muốn giảm thì nâng zs, hoặc cắt dãy kệ ngắn lại bằng lối đi đủ rộng (mục 8.2.3, xem mục 8).
+- Cách B, có gõ Ws: khói tăng kdh lần nên cả cửa bù khí lẫn cửa thoát khói phải lớn hơn nhiều. Muốn giảm thì cắt dãy kệ ngắn lại bằng lối đi đủ rộng (mục 8.2.3, xem mục 8). Nâng zs thường không bớt: kdh nhỏ đi nhưng khói và diện tích cửa cần lại tăng.
 - CẢNH BÁO vẫn là đạt nhưng phải xem lại; KHÔNG ĐẠT ở một dòng thì cả tờ KHÔNG ĐẠT.
 
 ## 7. Ví dụ tính tay (dùng làm ca thử)
@@ -178,10 +178,10 @@ T do K = °C + 273; R = 287,05 J/(kg·K); P = 101.325 Pa; g = 9,81 m/s² (số c
 - **NFPA 204, plugin chưa kiểm, phải kiểm riêng** (thuyết minh cũng in):
   - Rèm chặn khói hoặc tường bao phải hạ tới đáy lớp khói zs hoặc thấp hơn (mục 9.2.2.2), sâu ít nhất 20 % Hv (mục 7.3.1). Khu vực giữa các rèm dài và rộng không quá 8Hv (mục 7.4.1). Rèm sâu dưới 30 % Hv thì các rèm cách nhau ít nhất 1Hv (mục 7.4.2).
   - Mỗi khu vực giữa các rèm, tường bao một tờ tính, chỉ đếm cửa thoát trong khu vực đó (mục 9.1.4, 9.2.5.1).
-  - Lối đi quanh khối hàng cháy rộng ít nhất 0,042·√Q (m, Q: kW; số mẫu 15,43 m) thì lửa mới không lan sang khối bên (mục 8.2.3). Hẹp hơn thì Af phải gồm cả khối bên cạnh.
+  - Lối đi quanh khối hàng cháy rộng ít nhất 0,042·√Q (m, Q: kW; số mẫu 15,43 m) thì lửa mới không lan sang khối bên (mục 8.2.3). Hẹp hơn thì Af phải gồm cả khối bên cạnh, Ws (nếu có gõ) đo lại theo cả cụm.
   - Không khí vào tới cột khói không quá 1 m/s (mục 6.6.3). Đường dẫn khí từ cửa bù khí tới khu vực đó có diện tích ít nhất 3 lần cửa (mục 6.7). Phải xét lúc phát hiện cháy và mở cửa (mục 9.2.5.4).
-- **NFPA 204, đám cháy dài, hẹp (dãy kệ):** chỉ nhân khói khi có gõ Ws. Cháy dãy kệ dài mà để trống Ws, trong khi zs < 4Ws, thì mp và Av cần bị thiếu. Tiêu chuẩn không cho tỉ lệ dài / rộng để phân biệt gọn với dài, hẹp: người thiết kế tự xét.
-- Chân đám cháy lấy ở mặt sàn. Hàng kê cao h0 thì khói ít hơn nhưng nóng hơn, Qmax cũng nhỏ hơn: tính thêm một lần với H − h0, zs − h0, chỉ đọc dòng 5 (Qmax) và dòng 17 (T). Các dòng khác lấy theo lần tính từ sàn.
+- **NFPA 204, đám cháy dài, hẹp (dãy kệ):** chỉ nhân khói khi có gõ Ws. Cháy dãy kệ dài mà để trống Ws, trong khi zs < 4Ws, thì mp và Av cần bị thiếu. Tiêu chuẩn không cho tỉ lệ dài / rộng để phân biệt gọn với dài, hẹp: người thiết kế tự xét. Mốc tham khảo: ví dụ D.6 của tiêu chuẩn (trang PDF 122), hai giá quay mặt vào nhau thành cụm 9,75 × 4,8 m, vẫn tính như đám cháy gọn, không nhân. Ngược lại, gõ Ws cho đám cháy gọn thì nhiệt độ khói ra thấp hơn thật, dòng 17 (T ≤ 600 °C) có thể đạt oan.
+- Chân đám cháy lấy ở mặt sàn. Hàng kê cao h0 thì khói ít hơn nhưng nóng hơn, Qmax cũng nhỏ hơn: tính thêm một lần với H − h0, zs − h0, chỉ đọc dòng 5 (Qmax) và dòng 17 (T). Các dòng khác lấy theo lần tính từ sàn; có gõ Ws thì lấy số bất lợi hơn của hai lần tính, vì khi q″ thấp (khoảng 500 kW/m² trở xuống) lần tính từ mặt hàng có thể ra nhiều khói hơn.
 - Qmax: phần bắt buộc (mục 1.3.5) ghi 12.000, ví dụ ở phụ lục D.7 dùng 23.200; plugin lấy 12.000.
 - Mục 5.4.1.2 (cửa dài hơn 2 lần rộng: rộng ≤ d) tự thoả khi một cửa ≤ 2d², nên chỉ kiểm một điều kiện.
 

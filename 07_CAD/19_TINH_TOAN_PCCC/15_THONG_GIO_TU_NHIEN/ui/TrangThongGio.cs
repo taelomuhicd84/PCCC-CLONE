@@ -95,7 +95,7 @@ namespace TKPCCC.TinhToan.ThongGio
             if (!the.Visible) return false;
             List<string> loi = to[PhienThongGio.Cach].Kq.Loi;
             if (loi.Count == 0 && !banVeKhac) return true;
-            MessageBox.Show(loi.Count == 0 ? "Số liệu lấy từ bản vẽ khác (" + PhienThongGio.BanVe + "): bấm Chọn vùng trước." : "Còn ô đỏ hoặc ô trống, sửa trước:\n" + string.Join("\n", loi.ToArray()), TIEU_DE);
+            MessageBox.Show(loi.Count == 0 ? "Số liệu lấy từ bản vẽ khác (" + PhienThongGio.BanVe + "): bấm Chọn vùng trước." : "Còn ô đỏ, sửa trước:\n" + string.Join("\n", loi.ToArray()), TIEU_DE);
             return false;
         }
 
@@ -434,7 +434,7 @@ namespace TKPCCC.TinhToan.ThongGio
         void VeAnh(Graphics gr, Rectangle o)
         {
             if (anh != null) gr.DrawImage(anh, o.X + (o.Width - anh.Width) / 2, o.Y, anh.Width, anh.Height);
-            else TextRenderer.DrawText(gr, "Sửa ô đỏ hoặc ô trống trong bảng thì có hình mặt cắt.", THUONG, new Rectangle(o.X + 8, o.Y + 8, o.Width - 16, 60), DEN, XUONG_DONG | TextFormatFlags.HorizontalCenter);
+            else TextRenderer.DrawText(gr, "Sửa ô đỏ trong bảng thì có hình mặt cắt.", THUONG, new Rectangle(o.X + 8, o.Y + 8, o.Width - 16, 60), DEN, XUONG_DONG | TextFormatFlags.HorizontalCenter);
         }
     }
 }

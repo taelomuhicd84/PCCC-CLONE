@@ -514,11 +514,15 @@ public class Thu15_ThongGio
         k.Dung("TG xoá trống Ws: về đám cháy gọn", q.B.Mp == gon && DongKdh(q) == null && q.Loi.Count == 0, ThuKiem.In(q.B.Mp));
         q = Moi(B, "TGB_AF", "3", "TGB_ZS", "8", "TGB_WS", "2");
         k.Dung("TG zs = 4Ws: có dòng kdh = 1, không nhân", DongKdh(q) != null && DongKdh(q).GiaTri == "1,00" && DongKdh(q).ThaySo == "8 ≥ 4·2" && q.B.Mp == Moi(B, "TGB_AF", "3", "TGB_ZS", "8").B.Mp, DongKdh(q) == null ? "" : DongKdh(q).ThaySo);
-        foreach (string[] c in new string[][] { new string[] { "6,7", "nhỏ hơn √Af = 6,7082 m" }, new string[] { "0", "ngoài miền" }, new string[] { "15x3", "không đọc được" } })
+        foreach (string[] c in new string[][] { new string[] { "6,7", "nhỏ hơn √Af = 6,7082 m" }, new string[] { "0", "ngoài miền" }, new string[] { "15x3", "không đọc được" }, new string[] { "15.000", "có phải 15" } })
         {
             q = Moi(B, "TGB_WS", c[0]);
-            k.Dung("TG Ws \"" + c[0] + "\": ô sai, chưa tính", q.B == null && q.Loi.Count == 1 && DongO(q, "TGB_WS").Loi.Contains(c[1]) && Dong(q, "16").GiaTri == "–", DongO(q, "TGB_WS").Loi);
+            k.Dung("TG Ws \"" + c[0] + "\": ô sai, chưa tính, không nói là trống", q.B == null && q.Loi.Count == 1 && !DongO(q, "TGB_WS").GhiChu.StartsWith("trống") && DongO(q, "TGB_WS").Loi.Contains(c[1]) && Dong(q, "16").GiaTri == "–", DongO(q, "TGB_WS").Loi);
         }
+        DongTg n = Dong(Moi(B, "TGB_AF", "5", "TGB_QM", "500", "TGB_WS", "5"), "16");
+        k.Chu("TG Ws 5, L < zs: dòng mp ghi kdh", n.GhiChu + "|" + n.CongThuc + "|" + n.ThaySo + "|" + n.CanCu, "L < zs: cột khói trên ngọn lửa, nhân kdh|L < zs: mp = kdh·0,071·Qc^(1/3)·(zs − zv)^(5/3)·[1 + 0,027·Qc^(2/3)·(zs − zv)^(−5/3)]|3,5422·0,071·1.750^(1/3)·3,6758^(5/3)·[1 + 0,027·1.750^(2/3)·3,6758^(−5/3)]|NFPA 204-2021 mục 9.2.3.6, 9.2.3.5");
+        q = Moi(B, "TGB_WS", "6,7082");
+        k.Dung("TG Ws gõ đúng số √Af vừa in: nhận", q.B != null && q.Loi.Count == 0, DongO(q, "TGB_WS").Loi);
         q = Moi(B, "TGB_AF", "1,96", "TGB_WS", "1,4");                  // 1,4² của máy hụt 1,96 ở số lẻ cuối
         k.Dung("TG Ws bằng đúng √Af là đọc được", q.Loi.Count == 0, string.Join("; ", q.Loi.ToArray()));
     }
@@ -578,7 +582,8 @@ public class Thu15_ThongGio
             q = Moi(B);
             h = File.ReadAllText(PhienThongGio.GhiThuyetMinh(q));
             k.Dung("TG thuyết minh B: ghi chú việc phải kiểm riêng, căn cứ trỏ trang", h.Contains("rèm chặn khói") && h.Contains("trang PDF 31") && !h.Contains("CHƯA CÓ NGUYÊN VĂN"));
-            k.Chua("TG thuyết minh đám cháy dài có số thay vào", File.ReadAllText(PhienThongGio.GhiThuyetMinh(Moi(B, "TGB_WS", "15"))), "(4·15/3)^(2/3)");
+            string h5 = File.ReadAllText(PhienThongGio.GhiThuyetMinh(Moi(B, "TGB_WS", "15")));
+            k.Dung("TG thuyết minh đám cháy dài có số thay vào; Ws trống thì không nằm trong số liệu vào", h5.Contains("(4·15/3)^(2/3)") && h5.Contains("TGB_WS") && !h.Contains("TGB_WS"));
             k.Dung("TG thuyết minh B in câu NFPA ở đầu", h.IndexOf(PhienThongGio.LUU_Y_NFPA) > 0 && h.IndexOf(PhienThongGio.LUU_Y_NFPA) < h.IndexOf("id=\"so-lieu-vao\""));
         }
         finally { PhienThongGio.ThuMucKq = null; if (Directory.Exists(tam)) Directory.Delete(tam, true); }
