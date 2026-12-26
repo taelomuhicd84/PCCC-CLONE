@@ -291,3 +291,6 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 ## 2026-12-26
 - Thẩm định cải tạo hồ sơ kho, xưởng hoá chất (35 trang): lập xong kiến nghị, xuất nháp hai file, còn soát ngược độc lập và giao.
 - Soát ngược xong và giao hai file. Bài học: Điều 5.6.7 TCVN 7336 (trễ 3–5 s) chỉ cho công tắc dòng chảy, không dùng bắt lỗi trễ sơ tán của van xả tràn (xem chú thích 3.18); đếm van báo động phải tách hiện hữu và lắp mới; hệ drencher mạng vòng phải soát van khóa chia đoạn (5.5.3).
+- Mở hạng mục 14 Thiết kế cơ sở (người dùng giao): thư mục `14_THIET_KE_CO_SO/`, SKILL `tkpccc-thiet-ke-co-so`; đọc hồ sơ mẫu, lưu dữ kiện trên máy. Quyết định: PDF dùng lại nguyên lệnh `ve --loi`
+  để form giống hệt thẩm định; chưa có script tính toán, chưa chạy thử quy trình, việc kế ở TIEN_DO.
+- Hồ sơ gốc cho thấy văn bản nghiệm thu đóng dấu ngày 12: kiến nghị 2 của hồ sơ kho, xưởng hoá chất giao cùng ngày chỉ sai tờ phải sửa (tờ ghi ngày 12 mới đúng), chưa sửa lại file đã giao.

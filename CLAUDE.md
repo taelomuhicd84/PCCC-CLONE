@@ -54,6 +54,7 @@ Làm module nào: đọc `.claude/skills/<skill>/SKILL.md` của module đó và
 | Phối hợp Gemini + Claude: Gemini CLI bóc PDF dài/scan, Claude đọc JSON nhỏ | `tkpccc-phoi-hop-model` | |
 | Quản lý Google Drive / OneDrive: file đã up, lịch sử, chia sẻ, cây hồ sơ, xếp file (`10_DRIVE/`) | `tkpccc-quan-ly-drive` | |
 | Hồ sơ nghiệm thu PCCC từ 2 Excel (khối lượng, đơn vị) ra bộ biên bản y mẫu (`13_HSNT/`) | `tkpccc-hsnt` | |
+| Thiết kế cơ sở: hồ sơ cũ + đổi công năng ra diện thẩm định, đánh giá hệ thống hiện hữu, bơm và bể, danh mục phát sinh (`14_THIET_KE_CO_SO/`) | `tkpccc-thiet-ke-co-so` | |
 - Model + effort (người dùng dặn 2026-11-03: việc phức tạp cần tỉ mỉ, chính xác cực cao → Opus effort high; việc nhẹ → Sonnet effort thấp)
   ghi trong frontmatter `model:`, `effort:` của SKILL.md và agent; nguồn duy nhất là frontmatter. Skill gọi giữa luồng,
   vừa dùng vừa sửa mã, hoặc để điều phối (người dùng chọn model theo việc, duyệt 2026-12-02) thì KHÔNG đặt model, effort, vì model của skill áp cho cả

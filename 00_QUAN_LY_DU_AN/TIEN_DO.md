@@ -2,6 +2,18 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## ĐANG LÀM 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ (người dùng giao 26/12)
+Yêu cầu: đưa bản vẽ kiến trúc hoặc hồ sơ thẩm duyệt cũ + yêu cầu đổi công năng ⇒ diện thẩm định PCCC và thẩm định xây dựng (NĐ 105, NĐ 347), tư vấn hệ thống, tính bơm và bể, hệ thống cũ còn đảm bảo không,
+phần phát sinh để báo giá sau. PDF kiến nghị phải giống y form PDF thẩm định.
+- Đã có: `14_THIET_KE_CO_SO/`, SKILL `tkpccc-thiet-ke-co-so` (quy trình, chưa chạy thử), dữ kiện hồ sơ mẫu ở `12_KET_QUA/TKCS_MAU_01/DU_KIEN.md` (chỉ trên máy). CHƯA có script, CHƯA có kết quả giao.
+- **VIỆC KẾ, theo thứ tự:**
+  1. Đọc `DU_KIEN.md`; đọc nốt phần ghi "chưa xem"; ghép `ban_ve.pdf` từ các tờ của khu vực thay đổi.
+  2. Tra nguyên văn: phân hạng nguy hiểm cháy nổ, giới hạn của nhà bậc IV có hạng A, B, trang bị theo QCVN 10:2025/BCA, cường độ và thời gian phun nước, bọt của TCVN 7336:2021. Thiếu nguyên văn thì ghi là thiếu.
+  3. Viết `.claude/skills/tkpccc-thiet-ke-co-so/scripts/` (một script): nhu cầu lưu lượng, cột áp, bể, chất tạo bọt so với hiện hữu; xuất Excel tính toán + danh mục phát sinh; ghi `khoi_luong_so_bo.json`
+     đúng dạng web đọc (`khoiLuongSoBo` ở `04_BACKEND/shared/src/khao_sat.ts`). Dùng lại lõi thủy lực có sẵn. Kèm test. Mã vật tư bọt, xả tràn chưa có trong `vat_tu.json`: thêm loại `khac` để không đụng block CAD.
+  4. Lập `doi_chieu.json` của hồ sơ mẫu, `kiem` 0 lỗi, soát ngược độc lập, `ve --loi`, `xuat_word.mjs`, xem ảnh từng trang.
+  5. Sửa SKILL theo điều học được, chạy cả bộ test một lần, ghi sổ, commit, push, gửi file cho người dùng.
+
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
 - Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.
 - Bảng B2, B5, B6, B12, B13, B14 chỉ điền các dòng quyết định (dùng nội bộ).
