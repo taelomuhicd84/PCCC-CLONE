@@ -46,10 +46,10 @@ Hai bộ sau tự dịch plugin; có sẵn DLL thì truyền `-Dll <thư mục>`
 `/c/TKPCCC_THU/canh/Cong.exe acad han=400 -- powershell -NoProfile -ExecutionPolicy Bypass -File <đường dẫn>.ps1`; hai bộ đầu bỏ `acad han=400`. `07_CAD/04_KIEM_THU/chay_thu.ps1` chạy cả bốn. Số mong đợi trong ca thử phải tính tay từ toạ độ vẽ, không chép số máy ra. Tài liệu người dùng ở `07_CAD/00_QUAN_LY_DU_AN/HUONG_DAN_SU_DUNG.md` mục 3.6.
 
 ## Bóc một bộ hồ sơ thật (thử 26/12, máy ADMIN)
-Công cụ và ví dụ đủ bước: `C:\TKPCCC_THU\Temp\ht3\` (đọc `VIEC.md`, `HUONG_DAN_AGENT.md` ở đó; không đưa vào repo vì là hồ sơ khách).
+Công cụ và ví dụ đủ bước: `C:\TKPCCC_THU\Temp\ht3\` (đọc file VIEC và HUONG_DAN_AGENT ở đó; không đưa vào repo vì là hồ sơ khách).
 1. Chép bản vẽ sang thư mục tạm, plugin bóc hàng loạt qua cổng `Cong.exe acad` và xuất DXF; mọi agent chỉ đọc JSON rút từ DXF và PDF bản in, không ai mở AutoCAD.
 2. Đặt toạ độ CAD lên bản in bằng khung nhìn (viewport), không tin tỉ lệ ghi ở khung tên. Chỉ tính block có in ra giấy.
-3. Đọc bảng ký hiệu của chính hồ sơ trước, gán vào `mau_cua_toi.json` của bản chép plugin, bóc lần hai rồi so.
+3. Đọc bảng ký hiệu của chính hồ sơ trước, gán vào file mẫu riêng (mau_cua_toi) của bản chép plugin, bóc lần hai rồi so.
 4. Agent bóc theo từng hệ, từng nhóm tầng; lượt sau soát bằng cách khác; một agent gộp mỗi hệ; cuối cùng đối chiếu câu chữ với số.
 5. Bảng khối lượng có sẵn của thiết kế để niêm phong tới khi số của mình chốt, rồi mới so và phân xử từng chỗ lệch trên bản vẽ. Thiết kế thiếu bao nhiêu thì thử cộng theo tầng: thường là sót hẳn vài tầng.
 6. Phần bản vẽ không vẽ mà phải tính (đoạn đứng, dây về tủ, phụ kiện, giá treo): ghi "suy ra" kèm công thức, và nêu ảnh hưởng nếu giả định sai.
