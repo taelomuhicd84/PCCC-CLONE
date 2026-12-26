@@ -275,6 +275,13 @@
     { "ma": "SET_DO", "ten": "Đo, kiểm tra điện trở nối đất", "dvt": "gói", "he": "SET", "loai": "khac" },
     { "ma": "DV_KIEM_DINH", "ten": "Kiểm định phương tiện PCCC (bơm, quạt, ống gió, cửa)", "dvt": "lô", "he": "KHAC", "loai": "khac" },
     { "ma": "FOAM_DAU", "ten": "Đầu phun foam (bọt chữa cháy)", "dvt": "cái", "he": "SPR", "loai": "block", "ky_hieu": "FO" },
-    { "ma": "DEN_FIRE", "ten": "Đèn báo vị trí họng nước, trụ nước chữa cháy", "dvt": "bộ", "he": "DEN", "loai": "block", "ky_hieu": "FIRE" }
+    { "ma": "DEN_FIRE", "ten": "Đèn báo vị trí họng nước, trụ nước chữa cháy", "dvt": "bộ", "he": "DEN", "loai": "block", "ky_hieu": "FIRE" },
+    { "ma": "FOAM_BON", "ten": "Bồn chứa chất tạo bọt", "dvt": "bộ", "he": "SPR", "loai": "khac" },
+    { "ma": "FOAM_TRON", "ten": "Bộ định lượng (trộn) chất tạo bọt", "dvt": "bộ", "he": "SPR", "loai": "khac" },
+    { "ma": "FOAM_CHAT", "ten": "Chất tạo bọt chữa cháy", "dvt": "lít", "he": "SPR", "loai": "khac" },
+    { "ma": "FOAM_ONG", "ten": "Ống inox dẫn chất tạo bọt, kèm van", "dvt": "m", "he": "ONG", "loai": "khac" },
+    { "ma": "FOAM_LANG", "ten": "Lăng phun bọt cho họng DN65", "dvt": "cái", "he": "HVT", "loai": "khac" },
+    { "ma": "FOAM_THU", "ten": "Gờ chặn, rãnh, bồn thu dung dịch bọt tràn", "dvt": "hệ", "he": "KHAC", "loai": "khac" },
+    { "ma": "THAO_ONG", "ten": "Tháo dỡ đường ống chữa cháy hiện hữu", "dvt": "m", "he": "KHAC", "loai": "khac" }
   ]
 }
