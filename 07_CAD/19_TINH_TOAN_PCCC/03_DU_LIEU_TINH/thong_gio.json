@@ -128,6 +128,12 @@
       "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.2, trang PDF 30",
       "nguyen_van": "zo = 0.083Q^(2/5) − 1.02D [9.2.3.2]"
     },
+    "nf_ws": {
+      "gia_tri": 4,
+      "don_vi": "",
+      "nguon": "NFPA 204-2021 (bản tiếng Việt người dùng giao 25/12/2026), mục 9.2.3.4, 9.2.3.5 (đám cháy dài, hẹp), trang PDF 30",
+      "nguyen_van": "Nếu zs nhỏ hơn 4Ws, tốc độ sản sinh khói (...) phải được tăng thêm bội số [4Ws/(zs)]^(2/3)"
+    },
     "nf_mp_lua": {
       "gia_tri": 0.0056,
       "don_vi": "",

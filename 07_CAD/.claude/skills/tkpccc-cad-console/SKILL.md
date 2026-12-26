@@ -21,7 +21,8 @@ Nhờ vậy kiểm thử được plugin mà không đụng AutoCAD người dù
 - Kiểm thử hồi quy có sẵn (build ra thư mục tạm + kịch bản mẫu + kiểm số đếm):
   `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1` → không thêm lỗi so với lần chạy mới nhất ghi trong `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`.
 - Build vào bundle thật: `07_CAD\build.bat` (chạy được khi AutoCAD đang mở: đổi tên DLL cũ thành `*.dll.cu*` vì Windows cho đổi tên
-  DLL đang nạp nhưng không cho ghi đè; người dùng tắt hẳn AutoCAD rồi mở lại để nạp bản mới).
+  DLL đang nạp nhưng không cho ghi đè; người dùng tắt hẳn AutoCAD rồi mở lại để nạp bản mới). Build xong tự cập nhật bản AutoCAD đang tự nạp (`cai_dat.bat /lai`).
+  Sửa `cai_dat.bat`, `cai_dat.ps1` thì chạy `07_CAD\04_KIEM_THU\thu_cai_dat.ps1` (≈ 20 giây, không đụng plugin đang dùng).
 - Thử trên AutoCAD có giao diện (bảng `PCCC_BLOCK`, cầu nối + máy chủ MCP thật, `-PLOT`, `-PDFIMPORT`): `powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\thu_gui.ps1`
   sau `07_CAD\build.bat`. Script tự mở một AutoCAD, tự tắt, dùng thư mục tạm; từ chối chạy khi đang có AutoCAD mở.
 - Sửa tính năng nào vào thư mục nào: bảng ở `07_CAD/README.md`. Bảng `PCCC_BLOCK`: phần xử lý bản vẽ ở `07_CAD/15_THU_VIEN_BLOCK/cad/Block.cs`.

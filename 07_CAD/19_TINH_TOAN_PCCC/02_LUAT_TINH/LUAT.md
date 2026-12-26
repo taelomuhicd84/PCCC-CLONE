@@ -225,7 +225,7 @@ Khoá `nf_*` đã đối chiếu bản tiếng Việt NFPA 204-2021 người dù
 So bằng số chưa làm tròn. Không đạt mà hai số in ra trùng nhau thì in thêm số lẻ.
 
 ### 15.2 Lỗi chặn (`KqTg.Loi`: tờ tính vẫn đủ dòng, ô tính in "–", không vẽ bảng, không ghi thuyết minh)
-Ô không phải MỘT số (`SoVn.DocO`), ngoài miền, thiếu Rộng cánh cửa lớn nhất khi tính hành lang; chuỗi cửa không đọc được (`DocCua`); T1 ≤ T0; mép dưới cửa bù khí dưới sàn; Af > F; zs ≥ H; hv ≥ H − zs.
+Ô không phải MỘT số (`SoVn.DocO`), ngoài miền, thiếu Rộng cánh cửa lớn nhất khi tính hành lang; chuỗi cửa không đọc được (`DocCua`); T1 ≤ T0; mép dưới cửa bù khí dưới sàn; Af > F; Ws < √Af; zs ≥ H; hv ≥ H − zs.
 Ô mặc định là số mẫu của Excel (danh sách `MAU`) KHÔNG chặn: ghi "số mẫu, sửa theo công trình", đếm ở dòng KẾT LUẬN, kể tên ở đầu thuyết minh.
 
 ### 15.3 Phép tính ↔ điều khoản
@@ -239,6 +239,7 @@ So bằng số chưa làm tròn. Không đạt mà hai số in ra trùng nhau th
 | T0, T1 mặc định | trạm Đồng Phú tháng 3; theo vật cháy | QCVN 02:2022/BXD Bảng A.5; TCVN 5687:2024 H.3 | trang PDF 131; H:102, 103, 104 | `TaoApSuat`, `Sua` | `t0`, `t1_soi`, `t1_ran`, `t1_long_khi` |
 | Lưu lượng khói yêu cầu | lõi 13 (Ks = 1); phòng có sprinkler nhân Ks = 1,2 vì hút tự nhiên | TCVN 5687:2024 H.1, H.2 | H:178, 179, 181 | `KhoiYeuCau` → `LuuLuongHk.Tinh` | `ks_tu_nhien` |
 | Cột khói, lớp khói, cửa mái | mục 4B của file tri thức; d đo tới tâm cửa thoát | NFPA 204-2021 5.4.2, 9.2.3, 9.2.4, 9.2.5.3 | N:22, 30 tới 33 | `TinhThongGio.Nfpa204` | `nf_*` |
+| Khói của đám cháy dài, hẹp (có gõ Ws) | mp nhân kdh = (4·Ws/zs)^(2/3) khi zs < 4·Ws; còn lại kdh = 1 | NFPA 204-2021 9.2.3.4, 9.2.3.5 | N:30 | `TinhThongGio.Nfpa204` | `nf_ws` |
 | Lối đi để lửa không lan (chỉ ghi chú trong thuyết minh) | Wmin = 0,042·√Q | NFPA 204-2021 8.2.3 | N:26 | `TinhNfpa` | `nf_lan` |
 
 ---

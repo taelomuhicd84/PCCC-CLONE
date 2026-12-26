@@ -35,16 +35,18 @@ namespace TKPCCC.TinhToan.ThongGio
         }
 
         /// NFPA 204: af m², q kW/m², h sàn tới tâm cửa thoát khói (Hình 5.4.2(b); bảng Excel lấy tới nóc), zs sàn tới đáy lớp khói, ai diện tích cửa bù khí. X từ 1 trở lên ⇒ M, AvCan = NaN.
-        public static NfpaKq Nfpa204(double af, double q, double h, double zs, double t0, double cdv, double cdi, double ai)
+        /// ws: cạnh dài nhất của đám cháy dài, hẹp; NaN = đám cháy gọn, không nhân khói (mục 9.2.3.4, 9.2.3.5).
+        public static NfpaKq Nfpa204(double af, double q, double h, double zs, double t0, double cdv, double cdi, double ai, double ws = double.NaN)
         {
             NfpaKq k = new NfpaKq();
             k.H = h; k.Zs = zs; k.T0 = t0; k.Ai = ai; k.Rho0 = Rho(t0);
             k.Q = af * q; k.D = Math.Sqrt(4 * af / Math.PI); k.Qc = So("nf_xc") * k.Q; k.Dk = h - zs;
             double q25 = Math.Pow(k.Q, 0.4);
             k.L = So("nf_l_q") * q25 - So("nf_l_d") * k.D; k.Zv = So("nf_zv_q") * q25 - So("nf_zv_d") * k.D;
-            double z = zs - k.Zv;
-            k.Mp = k.L >= zs ? So("nf_mp_lua") * k.Qc * zs / k.L
-                : So("nf_mp_1") * Math.Pow(k.Qc, 1.0 / 3) * Math.Pow(z, 5.0 / 3) * (1 + So("nf_mp_2") * Math.Pow(k.Qc, 2.0 / 3) * Math.Pow(z, -5.0 / 3));
+            double z = zs - k.Zv, w4 = So("nf_ws") * ws;
+            k.Ws = ws; k.Kdh = w4 > zs ? Math.Pow(w4 / zs, 2.0 / 3) : 1;
+            k.Mp = k.Kdh * (k.L >= zs ? So("nf_mp_lua") * k.Qc * zs / k.L
+                : So("nf_mp_1") * Math.Pow(k.Qc, 1.0 / 3) * Math.Pow(z, 5.0 / 3) * (1 + So("nf_mp_2") * Math.Pow(k.Qc, 2.0 / 3) * Math.Pow(z, -5.0 / 3)));
             k.DeltaT = So("nf_k") * k.Qc / (So("nf_cp") * k.Mp); k.T = t0 + k.DeltaT;
             k.Ava = k.Mp / Math.Sqrt(2 * k.Rho0 * k.Rho0 * So("g") * k.Dk * t0 * k.DeltaT / (k.T * k.T));
             k.X = Math.Pow(k.Ava / (cdi * ai), 2) * t0 / k.T;

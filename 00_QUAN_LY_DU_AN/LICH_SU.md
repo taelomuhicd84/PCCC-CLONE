@@ -287,3 +287,7 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
   (báo "sai chiều van", thật ra là ghi nhầm chú thích hai họng nước). Kết quả 40 kiến nghị, 6 khuyến cáo. Bài học đưa vào mục "Soát ngoài bảng" của SKILL `tkpccc-tham-dinh`.
 - Vá `kiem`: trước đây kiến nghị có khung ở một trang thì các trang còn lại không được kiểm, nên bảng tóm tắt PDF trỏ tới trang không có trong file
   (hồ sơ thử lệch 9 chỗ, đã thêm khung và giao lại). Nay báo từng trang thiếu khung; test `test_moi_trang_cua_kien_nghi_phai_co_khung`.
+
+## 2026-12-26
+- Thẩm định cải tạo hồ sơ kho, xưởng hoá chất (35 trang): lập xong kiến nghị, xuất nháp hai file, còn soát ngược độc lập và giao.
+- Soát ngược xong và giao hai file. Bài học: Điều 5.6.7 TCVN 7336 (trễ 3–5 s) chỉ cho công tắc dòng chảy, không dùng bắt lỗi trễ sơ tán của van xả tràn (xem chú thích 3.18); đếm van báo động phải tách hiện hữu và lắp mới; hệ drencher mạng vòng phải soát van khóa chia đoạn (5.5.3).

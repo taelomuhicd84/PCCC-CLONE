@@ -24,8 +24,8 @@ Bước hoàn thiện Excel thủy lực (ẩn dòng trống, chèn dòng hàng 
 ## Sử dụng
 1. Bấm đúp `chay.bat` (bật runner + mở web), hoặc `npm start` → mở http://127.0.0.1:8787
    (cho máy khác trong LAN: `npm start -- --host 0.0.0.0`). Kết quả từng công trình lưu ở `12_KET_QUA/<dự án>/`.
-2. AutoCAD: `NETLOAD` → `07_CAD\TKPCCC.bundle\Contents\TKPCCC.Cad.dll`
-   (tự nạp mỗi lần mở: chép thư mục `07_CAD\TKPCCC.bundle` vào `%APPDATA%\Autodesk\ApplicationPlugins`).
+2. AutoCAD: chạy `07_CAD\cai_dat.bat` một lần để plugin tự nạp mỗi lần mở (gỡ: `07_CAD\cai_dat.bat /go`).
+   Nạp tay một lần: `NETLOAD` → `07_CAD\TKPCCC.bundle\Contents\TKPCCC.Cad.dll`, trừ khi dự án nằm trên Google Drive (AutoCAD từ chối DLL ở đó).
    Build lại khi AutoCAD đang mở vẫn được; tắt hẳn AutoCAD rồi mở lại để nạp bản mới.
 3. Lệnh AutoCAD (`PCCC_HELP` để xem):
 
