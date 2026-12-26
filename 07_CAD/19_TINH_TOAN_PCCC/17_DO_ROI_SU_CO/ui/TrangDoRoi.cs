@@ -160,6 +160,7 @@ namespace TKPCCC.TinhToan.DoRoi
             g.Columns.Add(LuoiThamSo.CotHoi());
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
             g.EditMode = DataGridViewEditMode.EditOnEnter;
+            LuoiThamSo.ChanLan(g);
             g.ShowCellToolTips = true;
             g.ColumnHeadersHeight = 2 * GiaoDien.Dam.Height + 10; // đơn vị xuống dòng hai
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };

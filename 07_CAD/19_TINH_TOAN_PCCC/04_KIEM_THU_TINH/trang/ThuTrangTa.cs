@@ -74,6 +74,7 @@ public static partial class ThuTrangTl
         GoCua(0, 9, "3"); Kt("  cach B go So cua mo: trang noi cot do khong dung", ChuTa().Contains("chỉ dùng cho cách A"), ChuTa()); GoCua(0, 9, ""); Kt("  xoa thi het cau do", !ChuTa().Contains("chỉ dùng cho cách A"), ChuTa()); GoTa("TA_CACH", ThamSoTa.CACH[0]);
         g.CurrentCell = g.Rows[0].Cells[7]; g.CurrentCell.Value = "Vào"; Bom(); GoCua(0, 9, "2"); GoTa("TA_KHE_VAO", "0,02");
         Kt("  dap so bang mau I.4: 6,948 m3/s", he.Cua[0].Mo == "Vào" && ChuTa().Contains("= 6,948 m³/s  ◄ đang chọn") && ChuTa().Contains("Cách B"), ChuTa());
+        TheTa("Cửa"); KtLan("TA lan chuot cot Loai cua", g, 1, false); KtLan("TA lan chuot cot Mo", g, 7, false);
         KqPhienTa cu = Ft<KqPhienTa>("kq"); TheTa("Cửa"); for (int c = 0; c < 11; c++) { g.CurrentCell = g.Rows[0].Cells[c]; Bom(); }
         Kt("  luot qua ca dong: khong tinh lai, khong doi so", Ft<KqPhienTa>("kq") == cu, "tinh lai");
         GoCua(0, 9, "2 cửa"); GoCua(0, 9, "20"); Kt("  mo 20 cua trong 14: do o So cua mo", Do(g.Rows[0].Cells[9]) && !Do(g.Rows[0].Cells[8]), O(g, 0, 9)); GoCua(0, 9, "2");

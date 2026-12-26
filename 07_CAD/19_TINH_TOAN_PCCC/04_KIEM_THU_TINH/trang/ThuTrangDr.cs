@@ -101,6 +101,8 @@ public static partial class ThuTrangTl
         foreach (DataGridView g in new DataGridView[] { gD, gP }) foreach (DataGridViewColumn c in g.Columns) { g.CurrentCell = g.Rows[0].Cells[c.Index]; Bom(); }
         Kt("DR bam luot qua moi o: khong thanh sua tay", PhienDoRoi.Phong[0].LoaiTay == null && PhienDoRoi.Phong[0].RongTay == "" && PhienDoRoi.Den[0].Phi == "180", PhienDoRoi.Phong[0].RongTay);
 
+        trai.SelectedIndex = 0; Bom(); KtLan("DR lan chuot cot mau den", gD, 1, false); KtLan("DR lan chuot cot Loai phong", gP, 1, false);
+        
         // ----- 6. số sửa tay sống qua quét lại -----
         GoDr(gP, 0, 3, "1,5"); GoDr(gP, 2, 1, "Khoảng trống"); Kt("DR sua loai phong nho: vao dien xet", !O(gP, 2, 2).StartsWith("'không xét'") && PhienDoRoi.Phong[2].LoaiTay == LoaiPhong.KhoangTrong, O(gP, 2, 2));
         GoTs(gT, "DR_PIN", "150"); QuetDr("dr.dwg");

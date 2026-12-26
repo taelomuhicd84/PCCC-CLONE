@@ -130,6 +130,7 @@ namespace TKPCCC.TinhToan.TangAp
             g.AllowUserToAddRows = true;
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
             g.EditMode = DataGridViewEditMode.EditOnEnter;
+            LuoiThamSo.ChanLan(g);
             g.ShowCellToolTips = true;
             g.ColumnHeadersHeight = 2 * GiaoDien.Dam.Height + 10;
             int[] rong = { 90, 130, 55, 55, 50, 50, 70, 60, 75, 60, 80 };

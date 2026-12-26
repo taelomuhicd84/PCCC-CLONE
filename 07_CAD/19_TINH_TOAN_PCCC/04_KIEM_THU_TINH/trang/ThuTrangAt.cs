@@ -110,6 +110,9 @@ public static partial class ThuTrangTl
         gTb.Rows[ch].Cells[2].Value = "Horing Lih AH-0218"; Bom(); Kt("AT chon mau AH-0218: 93 dB, tinh lai 73,6", O(gTb, ch, 3) == "'93' khong mau" && O(gP, vp, 1).StartsWith("'Đạt 73,6'"), O(gTb, ch, 3) + O(gP, vp, 1));
         Kt("  loa khoa o khoang cach, chuong khoa o nac", gTb.Rows[lo].Cells[4].ReadOnly && gTb.Rows[ch].Cells[5].ReadOnly && !gTb.Rows[lo].Cells[5].ReadOnly, "");
 
+        trai.SelectedIndex = 0; Bom(); KtLan("AT lan chuot cot Mau", gTb, 2, false); KtLan("AT lan chuot cot Gan", gTb, 8, false);
+        trai.SelectedIndex = 1; Bom(); KtLan("AT lan chuot cot Loai phong", gP, 3, false);
+        
         // ----- 4. bảng phòng: loại, ngủ, kiểm; ô kế đang mở thấy số mới -----
         trai.SelectedIndex = 1; Bom(); gP.Focus(); gP.CurrentCell = gP.Rows[vp].Cells[4]; Bom(); gP.Rows[vp].Cells[3].Value = "Kho"; Bom();
         Kt("AT doi loai phong thanh Kho: on nen 30 ca o dang mo, roi o khong ghi lai so cu", gP.IsCurrentCellInEditMode && gP.EditingControl.Text == "30", gP.IsCurrentCellInEditMode + O(gP, vp, 4)); Roi(gP, vp); Bom(); Kt("  khong thanh so go tay", PhienAmThanh.Mb[0].Phong[0].OnNen == "" && O(gP, vp, 4).StartsWith("'30'"), PhienAmThanh.Mb[0].Phong[0].OnNen + O(gP, vp, 4));

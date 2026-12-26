@@ -128,6 +128,7 @@ namespace TKPCCC.TinhToan.AmThanh
             DataGridView g = GiaoDien.Bang();
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
             g.EditMode = DataGridViewEditMode.EditOnEnter;
+            LuoiThamSo.ChanLan(g);
             g.ShowCellToolTips = true;
             g.ColumnHeadersHeight = 3 * GiaoDien.Dam.Height + 4;
             g.ColumnHeadersDefaultCellStyle.Padding = Padding.Empty;
