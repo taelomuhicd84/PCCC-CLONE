@@ -299,3 +299,4 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 - PDF `ve --loi` bấm được như file mẫu người dùng đưa: liên kết GoTo đặt trên từng ký hiệu tờ trong ô ghi chú và trong bảng tóm tắt, chèn sau FreeText để nằm trên. Agent soát mã tìm ra, đã sửa kèm test:
   ký hiệu rỗng làm lệnh sập; bấm tờ không có trong file thì liên kết cả dòng đưa nhầm sang tờ khác (nay chừa cột Trang gốc, Ký hiệu); ký hiệu trùng ở hai trang; "CC-05.1"; ký hiệu toàn số; ký hiệu bị ngắt hai dòng.
   Kiểm bằng Chrome ẩn điều khiển qua DevTools: trình xem PDF trong ngăn trình duyệt của app không nhận cú bấm tự động, không dùng để kết luận được.
+- Bài kiểm mù thẩm định thứ hai (nhà xưởng cho thuê 48 trang, công văn thật chưa mở): xong bước đối chiếu và soát ngược phần nước; dừng 15:10 vì hạn mức 5 giờ. Tìm qua mục lục Drive được khoảng 50 công văn PC07 chưa đọc, ba bộ có đủ bản vẽ để làm bài mù sau.
