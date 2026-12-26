@@ -36,7 +36,7 @@ Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗ
 - Soi lại hồ sơ này theo danh mục mục 4 mới (10 agent soi, 2 agent soát ngược, phiên chính mở lại bản vẽ từng mục): thêm 9 kiến nghị, 2 khuyến cáo, 1 góp ý trình bày; viết rộng 10 mục cũ; bỏ 9 mục sai hoặc trùng.
   Lời văn do phiên chính viết lại sau soát ngược chưa có người thứ hai đọc.
 - **ĐANG LÀM 26/12: bài kiểm mù thứ hai** (nhà xưởng cho thuê, 48 trang) ở `12_KET_QUA/xuong_0408_mu/`. Đã khai công trình, lập phiếu 8 bảng (A14, B1, B3, B5, B6, B12, B13, B14).
-  Bước tiếp: 4 agent `pccc-he-thong`, `gop`, `kiem`, soát ngược, chốt `doi_chieu_chot_truoc_khi_mo_cong_van.json`, rồi MỚI mở công văn để chấm. Đường dẫn công văn, các hồ sơ mù còn lại: `12_KET_QUA/bai_thu_mu.md` (chỉ ở máy).
+  4 agent đã xong (bản thô ở `phan_goc_agent/`), đã `gop`: 41 mục (31 kiến nghị, 5 khuyến cáo, 5 trình bày). Bước tiếp: soát ngược hai nhóm (nước; điện, báo cháy, đèn, bình) ghi ở `soat/`, gộp mục trùng, `kiem` 0 lỗi, chốt `doi_chieu_chot_truoc_khi_mo_cong_van.json`, rồi MỚI mở công văn để chấm. Đường dẫn công văn, các hồ sơ mù còn lại: `12_KET_QUA/bai_thu_mu.md` (chỉ ở máy).
 - Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
 - 26/12, người dùng giao thêm: PDF `ve --loi` bấm ký hiệu tờ ("CC-05") trong ô ghi chú, hoặc số trang, ký hiệu trong bảng tóm tắt, thì sang đúng trang tờ đó. Đã xuất lại hai hồ sơ (50 và 127 ký hiệu trong ô, trang đích đúng hết;
   hình và ghi chú không đổi). Đã bấm thật trong Chrome, đúng. 👤 CHƯA bấm thử trong Foxit: người dùng không cho Claude điều khiển màn hình (26/12), người dùng tự bấm. Nếu Foxit chọn ô chữ thay vì nhảy trang thì đặt cờ ReadOnly cho
