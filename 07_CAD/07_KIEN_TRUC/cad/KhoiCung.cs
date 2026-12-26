@@ -667,23 +667,12 @@ namespace TKPCCC
                 int ic = chu == null || dt(chu) < a ? -1 : kq.FindIndex(g => TrongDaGiac(g, DiemTrongMat(chu)));
                 if (ic >= 0 && !coLo.Contains(kq[ic]) && !LaBuongThang(kq[ic], n.Bac, m, false))
                 {
-                    List<Point2d> d = kq[ic];
-                    foreach (List<Point2d> q in n.Cau)
+                    List<Point2d> hop = NoiQuaCau(n, f, kq[ic]);
+                    if (hop != null)
                     {
-                        Point2d g1 = q[1] + (q[2] - q[1]) * 0.5, g2 = q[3] + (q[0] - q[3]) * 0.5;
-                        Vector2d lan = g2 - g1;
-                        if (lan.Length <= 0 || !(CachVong(f, g1) <= e && CachVong(kq[ic], g2) <= e || CachVong(f, g2) <= e && CachVong(kq[ic], g1) <= e)
-                            || CoCuaO(n, q) || LaCuaSo(n, q.ToList(), true)) continue; // bản chép: cửa lùa mà một má là mặt tường (CauMo tắt) vẫn là cửa, không đổi kết quả đã nhớ của q
-                        lan = lan.GetNormal() * (0.001 / m); // lấn 1 mm vào hai bên như NhapDaiMo
-                        List<List<Point2d>> h = BoolVung(d, new List<Point2d> { q[0] + lan, q[1] - lan, q[2] - lan, q[3] + lan }, BooleanOperationType.BoolUnite, 0.002 / m, null);
-                        if (h != null && h.Count == 1) d = h[0];
-                    }
-                    List<List<Point2d>> hop = d == kq[ic] ? null : BoolVung(d, f, BooleanOperationType.BoolUnite, 0.002 / m, null);
-                    if (hop != null && hop.Count == 1)
-                    {
-                        gop.Add(so(dt(kq[ic])) + "+" + so(a) + "->" + so(dt(hop[0])) + "@" + ToaDoGon(c));
+                        gop.Add(so(dt(kq[ic])) + "+" + so(a) + "->" + so(dt(hop)) + "@" + ToaDoGon(c));
                         List<Point2d> cu = kq[ic];
-                        kq[ic] = BoThangHang(hop[0], 0.002 / m);
+                        kq[ic] = hop;
                         if (sanhThang.Remove(cu)) sanhThang.Add(kq[ic]); // so theo tham chiếu: sảnh trước thang bộ nhận dải vẫn là sảnh
                         continue;
                     }
@@ -707,6 +696,33 @@ namespace TKPCCC
                 hep.Add(f);
             }
             return kq;
+        }
+
+        /// Các ô mở không cửa, không kính nối thẳng mặt f với mặt g.
+        static List<List<Point2d>> OMoGiua(NenKhoi n, List<Point2d> f, List<Point2d> g)
+        {
+            double e = 0.005 / n.M;
+            return n.Cau.Where(q =>
+            {
+                Point2d g1 = q[1] + (q[2] - q[1]) * 0.5, g2 = q[3] + (q[0] - q[3]) * 0.5;
+                return (g2 - g1).Length > 0 && (CachVong(f, g1) <= e && CachVong(g, g2) <= e || CachVong(f, g2) <= e && CachVong(g, g1) <= e)
+                    && !CoCuaO(n, q) && !LaCuaSo(n, q.ToList(), true); // bản chép: cửa lùa mà một má là mặt tường (CauMo tắt) vẫn là cửa, không đổi kết quả đã nhớ của q
+            }).ToList();
+        }
+
+        /// Mặt g nhập thêm mặt f cùng các dải ô mở giữa hai mặt. Null: giữa hai mặt chỉ có cửa, vách kính, tường, hoặc ghép không ra một vòng.
+        static List<Point2d> NoiQuaCau(NenKhoi n, List<Point2d> f, List<Point2d> g)
+        {
+            double m = n.M;
+            List<Point2d> d = g;
+            foreach (List<Point2d> q in OMoGiua(n, f, g))
+            {
+                Vector2d lan = (q[3] + (q[0] - q[3]) * 0.5 - (q[1] + (q[2] - q[1]) * 0.5)).GetNormal() * (0.001 / m); // lấn 1 mm vào hai bên như NhapDaiMo
+                List<List<Point2d>> h = BoolVung(d, new List<Point2d> { q[0] + lan, q[1] - lan, q[2] - lan, q[3] + lan }, BooleanOperationType.BoolUnite, 0.002 / m, null);
+                if (h != null && h.Count == 1) d = h[0];
+            }
+            List<List<Point2d>> hop = d == g ? null : BoolVung(d, f, BooleanOperationType.BoolUnite, 0.002 / m, null);
+            return hop != null && hop.Count == 1 ? BoThangHang(hop[0], 0.002 / m) : null;
         }
 
         /// Nét xiên chạy qua mặt f một đoạn dài hơn bề rộng r: đường chéo dấu X trùm lên mặt (ô X lửng 17 m² phủ cả dải giữa hai vách), không phải sàn.

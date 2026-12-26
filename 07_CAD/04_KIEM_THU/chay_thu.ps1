@@ -3834,6 +3834,12 @@ for ($i = 0; $i -lt $dsMh.Count; $i++) { $c = $dsMh[$i]
 #   SX nhu SM, sanh chi ghi THANG MAY, hai gieng 2,4 x 2 co dau X phia sau: mat ke o X ma khong chua X la sanh, khong phai gieng (laGieng), 62,6. NN nam phong 3,6 x 5,4, hanh lang 22 x 1,8, khu thang 3 x 5,4 mo ra hanh lang, mot ve 1,4 x 2,24, chu THANG BO + HANH LANG: 39,6 + 16,2 + 0,6 - 3,14 = 53,26 (truoc 26/12 mat ca mat 56,4 vi tu 60 m2 tro xuong co chu thang).
 #   BM buong thang 3 x 5,4 mot cua, mot ve net roi, giua hai phong 3,6 x 5,4 co cua cach goc 100: chi dem cua cua chinh mat do nen bo ca buong; hanh lang 14,4 x 1,8 = 25,92 + ba phong 19,44 (dem ca cua phong ben: them 13,06).
 #   T1 buong thang tang 1 nhu BM, cua hanh lang + cua ra ngoai nha + mot cua so (block CUA_SO, khong net trung mat tuong): dem phong ben kia cua chi co mot (hanh lang) nen bo ca buong (dem ky hieu cua: them 13,06).
+#   MS nhu SM, mieng sanh thu con 2 m, khong cua: 41,6 + 5 x 4 + 2 x 0,2 = 62,0. MK nhu SM, tuong sau sanh la mat kinh layer KINH: 62,6 (nhapSanh, NoiQuaCau).
+#   BH nhu BM, them hai kho 2,4 x 2,2 o goc hai phong ben, cua mo vao buong thang: ben kia cua co ba phong nhung mot la HANH LANG nen van bo ca buong, co dong can_soat (truoc: them 13,06).
+#   NO nha ong 4,2 m, sanh 3,4 m co thang ho mot ve 1 x 2,24 giua hai phong ngu, WC 1,4 x 2 (duoi nguong PhongThat) van dem la phong: 14,28 - 3,15 - 2,24 = 8,89.
+#   KP hanh lang 7 x 3 co thang ho 1 x 2,24, mat ngoai layer KINH, sanh thang may 2,4 x 2,2 mieng 1,5: nhap sanh xong van con ca hanh lang, 21 - 2,24 + 5,28 + 0,3 = 24,34 (truoc: mat ca hanh lang lan sanh).
+#   SR ba phong + WC trong P.101, thang ho cuoi hanh lang, tuong rao kin quanh nha: mat san chua ca nha khong phai WC, 14,4 x 1,8 + 3 x 5,4 + 0,6 - 1,4 x 2,24 = 39,58; P.101 19,44 - 1,3 x 1,9 = 16,97 (truoc: mat 39,58, khong dong can_soat).
+#   NS sau phong, cua chan ngang hanh lang: nua trai ghi HANH LANG 11,2 x 1,8 + dai cua chan 0,9 x 0,2 (ve hanh lang, luat 8a) = 20,34, nua phai ghi SANH co ba phong + thang ho: van rai, 39,58 (truoc: bo ca nua phai).
 function VkQ([int]$x, [int]$y) { if ($vkD) { $x, $y = $y, $x }; $x += $vkS; switch ($vkJ) { 0 { @(($vkX + $x), $y) } 1 { @(($vkX - $y), $x) } 2 { @(($vkX - $x), $y) } } }
 function VkNet($p, $kin, $l) { "{`"op`":`"net`",`"l`":`"$l`",$(if ($kin) { '"kin":true,' })`"p`":[$(($p | ForEach-Object { $q = VkQ $_[0] $_[1]; "[$($q[0]),$($q[1])]" }) -join ',')]}" }
 function VkO($l, [int]$a, [int]$b, [int]$c, [int]$d) { VkNet @(@($a, $b), @($c, $b), @($c, $d), @($a, $d)) $true $l }
@@ -3905,12 +3911,12 @@ $vkX += 40000; $opVk += @((VkO 'COT' -220 -220 80 80); (VkO 'COT' 3520 -220 3820
 $opVk += @((VkMon 0 850 7000 50 @(0, 19, 31, 50) 50); (VkMon 2750 3600 7000 50 @(0, 19, 31, 50) 50)) -replace '"l":"0"', '"l":"VACHKINH"'; $cuaVk += (VkCua 900 -160 0), (VkCua 2700 -60 180), (VkCua 900 7000 0), (VkCua 2700 7050 180)
 $hopC36 = "[$($vkX - 3000),-4000,$($vkX + 7000),14000]"
 $hopTen = @(foreach ($chu in '2. \u0102N', 'L\u00caN', '21 C\u1ed4 B\u1eacC') { $vkX += 40000; $opVk += VkThang 0; $opVk += VkChu 1800 8500 $chu; $cuaVk += VkCua 1000 -200 0; "[$($vkX - 3000),-4000,$($vkX + 8000),14000]" }) # AN, LEN, CB
-$hopSm = @(foreach ($kl in 0, 1, 2) { $vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 21000 0); (VkO 'TUONG' -200 0 0 8400); (VkO 'TUONG' 20800 0 21000 8400); (VkO 'TUONG' 0 6000 1000 6200))
+$hopSm = @(foreach ($kl in 0..5) { $vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 21000 0); (VkO 'TUONG' -200 0 0 8400); (VkO 'TUONG' 20800 0 21000 8400); (VkO 'TUONG' 0 6000 1000 6200))
 foreach ($i in 0..4) { $x = 4200 * $i; $opVk += VkO 'TUONG' ($x + 1900) 6000 $(if ($i -lt 4) { $x + 5200 } else { 20800 }) 6200; if ($i) { $opVk += VkO 'TUONG' ($x - 200) 0 $x 6000 }; $cuaVk += VkCua ($x + 1000) 6000 0 }
-$opVk += @((VkO 'TUONG' 0 8200 4200 8400); (VkO 'TUONG' 9200 8200 20800 8400); (VkO 'TUONG' 4000 8400 4200 12600); (VkO 'TUONG' 9200 8400 9400 12600); (VkO 'TUONG' 4200 12400 9200 12600); (VkChu 1800 7200 'HANH LANG'); (VkChu 6700 10400 $(if ($kl -eq 2) { 'THANG MAY' } else { 'SANH THANG MAY' })))
+$opVk += @((VkO 'TUONG' 0 8200 $(if ($kl -in 3, 5) { 5700 } else { 4200 }) 8400); (VkO 'TUONG' $(if ($kl -in 3, 5) { 7700 } else { 9200 }) 8200 20800 8400); (VkO 'TUONG' 4000 8400 4200 12600); (VkO 'TUONG' 9200 8400 9400 12600); $(if ($kl -eq 4) { (VkMon 4200 9200 12400 100 @(0, 50, 100) 60) -replace '"l":"0"', '"l":"KINH"' } else { VkO 'TUONG' 4200 12400 9200 12600 }); (VkChu 1800 7200 'HANH LANG'); (VkChu 6700 10400 $(if ($kl -eq 2) { 'THANG MAY' } elseif ($kl -eq 5) { 'SANH THANG MAY HIEN HUU' } else { 'SANH THANG MAY' })))
   if ($kl -eq 2) { $opVk += @((VkO 'TUONG' 4000 12600 4200 14800); (VkO 'TUONG' 6600 12600 6800 14600); (VkO 'TUONG' 9200 12600 9400 14800); (VkO 'TUONG' 4200 14600 9200 14800); (@(@(4200, 6600), @(6800, 9200)) | ForEach-Object { VkNet @(@($_[0], 12600), @($_[1], 14600)) $false 'THANGMAY'; VkNet @(@($_[0], 14600), @($_[1], 12600)) $false 'THANGMAY' })) }
   if ($kl -eq 1) { $opVk += @((VkMon 4200 5750 8300 100 @(0, 50, 100) 60); (VkMon 7650 9200 8300 100 @(0, 50, 100) 60); (VkO '0' 5750 8300 6750 8350); (VkO '0' 6650 8350 7650 8400)) -replace '"l":"0"', '"l":"KINH"' }
-  "[$($vkX - 3000),-4000,$($vkX + 24000),16000]" }) # SM, KL, SX
+  "[$($vkX - 3000),-4000,$($vkX + 24000),16000]" }) # SM, KL, SX, MS, MK, HU
 $vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 0 7200); (VkO 'TUONG' 10000 -200 10200 7200); (VkO 'TUONG' 0 7000 10000 7200); (VkO 'TUONG' 0 -200 2500 0); (VkO 'TUONG' 3400 -200 10000 0); (VkO 'TUONG' 5950 0 6050 3000); (0..14 | ForEach-Object { VkO 'KE' 6200 (500 + 300 * $_) 9800 (800 + 300 * $_) }); (VkChu 2500 4500 'P.HOP'); (VkChu 8000 6200 'THANG BO')); $cuaVk += VkCua 2500 -200 0 # KIN
 $hopKin = "[$($vkX - 3000),-4000,$($vkX + 13000),14000]"
 $vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 22200 0); (VkO 'TUONG' -200 0 0 7600); (VkO 'TUONG' 22000 0 22200 7600); (VkO 'TUONG' 0 7400 22000 7600); (VkO 'TUONG' 0 5400 2300 5600)) # NN
@@ -3926,7 +3932,37 @@ $vkX += 40000; $opVk += @((VkO 'TUONG' -200 0 0 7600); (VkO 'TUONG' 14400 0 1460
 $opVk += @(@(@(0, 1300), @(2300, 5500), @(6500, 8300), @(9300, 12100), @(13100, 14400)) | ForEach-Object { VkO 'TUONG' $_[0] 5400 $_[1] 5600 }) + @(3600, 6800, 10600 | ForEach-Object { VkO 'TUONG' $_ 0 ($_ + 200) 5400 })
 $cuaVk += @(1350, 5550, 8350, 12150 | ForEach-Object { VkCua $_ 5400 0 }) + @((VkCua 5550 -200 0), "(entmake (list '(0 . `"INSERT`") '(8 . `"0`") '(2 . `"CUA_SO_VK`") (list 10 $($vkX + 4000).0 -200.0 0.0)))")
 $opVk += @((0..8 | ForEach-Object { VkNet @(@(3800, (1400 + 280 * $_)), @(5200, (1400 + 280 * $_))) $false 'THANG' }); (VkChu 5700 4350 'THANG BO'); (VkChu 1900 6500 'HANH LANG'))
-$hopT1 = "[$($vkX - 3000),-4000,$($vkX + 17000),12000]"; foreach ($h in @($hopTb) + $hopCx + @($hopOp, $hopBep, $hopC36) + $hopTen + $hopSm + @($hopKin, $hopNn, $hopBm, $hopT1)) { $opVk += "{`"op`":`"rai_phong`",`"cach`":`"tu`",`"ma`":`"BC_KHOI`",`"hop`":$h,`"chi_vung`":true}", "{`"op`":`"doc`",`"gi`":`"vung`",`"l`":`"PCCC_VUNG`",`"hop`":$h}" }
+$hopT1 = "[$($vkX - 3000),-4000,$($vkX + 17000),12000]"
+$vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 14600 0); (VkO 'TUONG' -200 0 0 7600); (VkO 'TUONG' 14400 0 14600 7600); (VkO 'TUONG' 0 7400 14400 7600)) # BH
+$opVk += @(@(@(0, 1300), @(2300, 5500), @(6500, 8300), @(9300, 12100), @(13100, 14400)) | ForEach-Object { VkO 'TUONG' $_[0] 5400 $_[1] 5600 }) + @(3600, 6800 | ForEach-Object { (VkO 'TUONG' $_ 0 ($_ + 200) 400); (VkO 'TUONG' $_ 1400 ($_ + 200) 5400) })
+$opVk += @((VkO 'TUONG' 10600 0 10800 5400); (VkO 'TUONG' 1100 0 1200 2300); (VkO 'TUONG' 1200 2200 3600 2300); (VkO 'TUONG' 9400 0 9500 2300); (VkO 'TUONG' 7000 2200 9400 2300); (VkChu 2300 1100 'KHO A'); (VkChu 8300 1100 'KHO B'))
+$cuaVk += @(1350, 5550, 8350, 12150 | ForEach-Object { VkCua $_ 5400 0 }) + @((VkCua 3800 450 90), (VkCua 7000 450 90))
+$opVk += @((0..8 | ForEach-Object { VkNet @(@(3800, (1400 + 280 * $_)), @(5200, (1400 + 280 * $_))) $false 'THANG' }); (VkChu 5700 4350 'THANG BO'); (VkChu 1900 6500 'HANH LANG'))
+$hopBh = "[$($vkX - 3000),-4000,$($vkX + 17000),12000]"
+$vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 4400 0); (VkO 'TUONG' -200 0 0 12200); (VkO 'TUONG' 4200 0 4400 12200); (VkO 'TUONG' 0 12000 4200 12200)) + @(4200, 7800 | ForEach-Object { (VkO 'TUONG' 0 $_ 1500 ($_ + 200)); (VkO 'TUONG' 2500 $_ 4200 ($_ + 200)) }) # NO
+$opVk += @((VkO 'TUONG' 2700 5700 2800 6200); (VkO 'TUONG' 2700 7200 2800 7800); (VkO 'TUONG' 2800 5700 4200 5800); (0..8 | ForEach-Object { VkNet @(@(0, (5000 + 280 * $_)), @(1000, (5000 + 280 * $_))) $false 'THANG' }); (VkChu 3500 7400 'WC'); (VkChu 1900 4800 'THANG BO'); (VkChu 2100 2000 'P.NGU 1'); (VkChu 2100 10000 'P.NGU 2'))
+$cuaVk += (VkCua 1550 4200 0), (VkCua 2450 8000 180), (VkCua 2800 6250 90)
+$hopNo = "[$($vkX - 3000),-4000,$($vkX + 8000),15000]"
+$vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 7200 0); (VkO 'TUONG' -200 0 0 7900); (VkO 'TUONG' 7000 0 7200 7900); (VkO 'TUONG' 2200 0 2400 4500); (VkO 'TUONG' 4600 0 4800 4500); (VkO 'TUONG' 0 7700 1050 7900); (VkO 'TUONG' 2550 7700 3200 7900)) # KP
+$opVk += @(@(@(0, 700), @(1700, 3000), @(4000, 5400), @(6400, 7000)) | ForEach-Object { VkO 'TUONG' $_[0] 4500 $_[1] 4700 }) + @((VkMon 3200 7000 7700 100 @(0, 50, 100) 60) -replace '"l":"0"', '"l":"KINH"')
+$opVk += @((VkO 'TUONG' 400 7900 600 12200); (VkO 'TUONG' 3000 7900 3200 12200); (VkO 'TUONG' 600 10100 1350 10300); (VkO 'TUONG' 2250 10100 3000 10300); (VkO 'TUONG' 600 12000 3000 12200))
+$opVk += @((0..8 | ForEach-Object { VkNet @(@((4400 + 280 * $_), 6700), @((4400 + 280 * $_), 7700)) $false 'THANG' }); (VkChu 1800 9000 'SANH THANG MAY'); (VkChu 1500 6200 'HANH LANG')); $cuaVk += @(750, 3050, 5450 | ForEach-Object { VkCua $_ 4500 0 })
+$cuaVk += @("(entmake (list '(0 . `"BLOCK`") '(2 . `"THANGMAY`") '(70 . 0) '(10 0.0 0.0 0.0)))") + @(@(0, 0, 2000, 0), @(2000, 0, 2000, 1500), @(2000, 1500, 0, 1500), @(0, 1500, 0, 0), @(0, 0, 2000, 1500), @(2000, 0, 0, 1500) | ForEach-Object { "(entmake (list '(0 . `"LINE`") '(8 . `"0`") '(10 $($_[0]).0 $($_[1]).0 0.0) '(11 $($_[2]).0 $($_[3]).0 0.0)))" }) # cabin co dau X
+$cuaVk += "(entmake (list '(0 . `"ENDBLK`")))", "(entmake (list '(0 . `"INSERT`") '(8 . `"THANGMAY`") '(2 . `"THANGMAY`") (list 10 $($vkX + 800).0 10400.0 0.0)))"
+$hopKp = "[$($vkX - 3000),-4000,$($vkX + 10000),15000]"
+$vkX += 40000; $opVk += VkNet @(@(6100, -200), @(14600, -200), @(14600, 7600), @(-200, 7600), @(-200, -200), @(5100, -200), @(5100, 0), @(0, 0), @(0, 7400), @(14400, 7400), @(14400, 0), @(6100, 0)) $true 'TUONG' # SR
+$opVk += VkNet @(@(900, -12200), @(17600, -12200), @(17600, 9300), @(-3200, 9300), @(-3200, -12200), @(-1000, -12200), @(-1000, -12000), @(-3000, -12000), @(-3000, 9100), @(17400, 9100), @(17400, -12000), @(900, -12000)) $true 'TUONG'
+$opVk += @((3600, 7400, 11200 | ForEach-Object { VkO 'TUONG' $_ 0 ($_ + 200) 5400 }); (@(@(0, 2300), @(3300, 6100), @(7100, 9900), @(10900, 11400)) | ForEach-Object { VkO 'TUONG' $_[0] 5400 $_[1] 5600 }); (VkO 'TUONG' 0 1800 1300 1900); (VkO 'TUONG' 1200 0 1300 750); (VkO 'TUONG' 1200 1750 1300 1800))
+$opVk += @((0..8 | ForEach-Object { VkNet @(@(11400, (1400 + 280 * $_)), @(12800, (1400 + 280 * $_))) $false 'THANG' }); (VkChu 12900 4500 'THANG BO'); (VkChu 600 1200 'WC')); $cuaVk += @(2350, 6150, 9950 | ForEach-Object { VkCua $_ 5400 0 }) + @((VkCua 5150 -200 0), (VkCua 1300 800 90), (VkCua -950 -12200 0), (VkCua 850 -12100 180))
+$hopSr = "[$($vkX - 4000),-13000,$($vkX + 18500),10200]"
+$vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 26000 0); (VkO 'TUONG' -200 0 0 7600); (VkO 'TUONG' 25800 0 26000 7600); (VkO 'TUONG' 0 7400 25800 7600); (VkO 'TUONG' 11300 5600 11400 6200); (VkO 'TUONG' 11300 7200 11400 7400); (VkO 'TUONG' 0 5400 2300 5600)) # NS
+foreach ($i in 0..5) { $x = 3800 * $i; $opVk += (VkO 'TUONG' ($x + 3300) 5400 $(if ($i -lt 5) { $x + 6100 } else { 22800 }) 5600), (VkO 'TUONG' ($x + 3600) 0 ($x + 3800) 5400); $cuaVk += VkCua ($x + 2350) 5400 0 }
+$opVk += @((0..8 | ForEach-Object { VkNet @(@(22800, (1400 + 280 * $_)), @(24200, (1400 + 280 * $_))) $false 'THANG' }); (VkChu 24300 4500 'THANG BO'); (VkChu 5700 6500 'HANH LANG'); (VkChu 17000 6500 'SANH')); $cuaVk += VkCua 11400 6250 90
+$hopNs = "[$($vkX - 3000),-4000,$($vkX + 29000),12000]"
+$vkX += 40000; $opVk += @((VkO 'TUONG' -200 -200 4400 0); (VkO 'TUONG' -200 0 0 12200); (VkO 'TUONG' 4200 0 4400 12200); (VkO 'TUONG' 0 12000 4200 12200)) + @(4200, 7800 | ForEach-Object { (VkO 'TUONG' 0 $_ 1500 ($_ + 200)); (VkO 'TUONG' 2500 $_ 4200 ($_ + 200)) }) # PS
+$opVk += @((0..8 | ForEach-Object { VkNet @(@(0, (5000 + 280 * $_)), @(1000, (5000 + 280 * $_))) $false 'THANG' }); (VkChu 3300 6500 'SANH'); (VkChu 1900 4800 'THANG BO'); (VkChu 2100 2000 'P.NGU 1'); (VkChu 2100 10000 'P.NGU 2')); $cuaVk += (VkCua 1550 4200 0), (VkCua 2450 8000 180)
+$hopPs = "[$($vkX - 3000),-4000,$($vkX + 8000),15000]"; foreach ($h in @($hopTb) + $hopCx + @($hopOp, $hopBep, $hopC36) + $hopTen + $hopSm[0..2] + @($hopKin, $hopNn, $hopBm, $hopT1, $hopBh, $hopNo) + $hopSm[3..4] + @($hopKp, $hopSr, $hopNs, $hopSm[5], $hopPs)) { $opVk += "{`"op`":`"rai_phong`",`"cach`":`"tu`",`"ma`":`"BC_KHOI`",`"hop`":$h,`"chi_vung`":true}", "{`"op`":`"doc`",`"gi`":`"vung`",`"l`":`"PCCC_VUNG`",`"hop`":$h}" }
+$opVk += "{`"op`":`"xoa`",`"l`":`"PCCC_VUNG`",`"hop`":$hopNn}", "{`"op`":`"rai_phong`",`"cach`":`"tu`",`"ma`":`"BC_KHOI`",`"hop`":$hopNn,`"hop_tren`":$($hopSm[3]),`"chi_vung`":true}" # NN, tang tren la nha MS
 "{`"ops`":[$($opVk -join ',')]}" | Set-Content -Encoding ascii "$T\vk.json"
 (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '-LAYER', 'M', 'NETKHUAT', 'L', 'HIDDEN', '', 'S', '0', '') + $cuaVk + @('PCCC_SPEC', "$T\vk.json", '_.QUIT', '_Y')) -join "`r`n" | Set-Content -Encoding ascii "$T\kbvk.scr"
 $pvk = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbvk.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbvk.out.txt"
@@ -3945,10 +3981,17 @@ foreach ($c in @(1, @(40.17), 'TB buong thang bo theo chu THANG BO, cach cu phu 
   @(10, @(62.6, 24, 24, 24, 24, 24), 'SM sanh thang may mo thang ra hanh lang: mot vung voi hanh lang'), @(11, @(41.6, 24, 24, 24, 24, 24), 'KL sanh thang may sau vach kinh cua lua: khong vung'), @(12, @(62.6, 24, 24, 24, 24, 24), 'SX sanh chi ghi THANG MAY, gieng co dau X: van la sanh, mot vung voi hanh lang'), @(13, @(41.65), 'KIN khu thang ghi THANG BO, bac ve o kin: khong vung'),
   @(14, @(53.26, 19.44, 19.44, 19.44, 19.44, 19.44), 'NN hanh lang nho co khu thang ho: giu hanh lang, chi tru phan bac'),
   @(15, @(25.92, 19.44, 19.44, 19.44), 'BM buong thang mot cua, cua hai phong ben sat goc: bo ca buong'),
-  @(16, @(25.92, 19.44, 19.44, 19.44), 'T1 buong thang tang 1, cua hanh lang + cua ra ngoai + cua so: bo ca buong')) {
+  @(16, @(25.92, 19.44, 19.44, 19.44), 'T1 buong thang tang 1, cua hanh lang + cua ra ngoai + cua so: bo ca buong'),
+  @(17, @(25.92, 19.44, 13.69, 13.69, 5.28, 5.28), 'BH buong thang co cua sang hanh lang va hai kho: bo ca buong'), @(18, @(17.64, 16.8, 8.89), 'NO sanh thang nha ong giua hai phong ngu va mot WC nho: giu sanh, chi tru phan bac'),
+  @(19, @(62, 24, 24, 24, 24, 24), 'MS mieng sanh thang may thu con 2 m, khong cua: mot vung voi hanh lang'), @(20, @(62.6, 24, 24, 24, 24, 24), 'MK sanh thang may co mat kinh ngoai nha layer KINH: mot vung voi hanh lang'),
+  @(21, @(24.34, 9.9, 9.9, 9.9), 'KP hanh lang co thang ho nhap sanh thang may: con ca hanh lang lan sanh'), @(22, @(39.58, 19.44, 19.44, 16.97), 'SR hanh lang co thang ho, nha co WC trong tuong rao kin: giu hanh lang'),
+  @(23, @(39.58, 20.34, 19.44, 19.44, 19.44, 19.44, 19.44, 19.44), 'NS sanh co thang ho va ba phong, cua sang hanh lang: giu sanh'),
+  @(24, @(41.6, 24, 24, 24, 24, 24), 'HU sanh thang may ghi HIEN HUU: khong nhap vao hanh lang'), @(25, @(17.64, 16.8, 12.04), 'PS sanh nha pho co thang ho, chi hai phong ke: giu sanh, chi tru phan bac')) {
   $co = @(if ($kvk) { @($kvk.doc)[2 * $dsVk.Count + $c[0]].ds | Where-Object { $_ } | ForEach-Object { [double]$_.m2 } | Sort-Object -Descending }); Kiem ($co.Count -eq $c[1].Count -and -not (& $lechVk ($co -join '+') $c[1])) "Vach kinh $($c[2]) ($($c[1] -join ' | '); co: $($co -join ' | '))" }
-$soThang = @(foreach ($i in 14..16) { @(@($kvk.rai)[2 * $dsVk.Count + $i].can_soat | Where-Object { $_ -match 'khu thang' }).Count }) -join ' '
-Kiem ($soThang -eq '1 0 0') "Vach kinh: NN giu hanh lang co khu thang thi co dong can_soat, BM, T1 da bo buong thang thi khong (co: $soThang)"
+$soThang = @(foreach ($i in 14..25) { @(@($kvk.rai)[2 * $dsVk.Count + $i].can_soat | Where-Object { $_ -match 'khu thang|v\u00E0o h|: ch\u01B0a c' }).Count }) -join ' '
+Kiem ($soThang -eq '1 0 0 1 1 1 1 1 1 1 1 1') "Vach kinh: NN, NO, SR, NS, PS giu hanh lang co khu thang, BH bo buong thang canh hanh lang, MS, MK, KP nhap sanh vao hanh lang, HU khong nhap thi co dong can_soat; BM, T1 thi khong (co: $soThang)"
+$raiTr = @($kvk.rai)[-1]; $hNn = $hopNn.Trim('[]').Split(','); $soTr = @($raiTr.can_soat | ForEach-Object { [double][regex]::Match($_, '@(-?[\d.]+),').Groups[1].Value })
+Kiem ($soTr.Count -eq 1 -and $soTr[0] -gt [double]$hNn[0] -and $soTr[0] -lt [double]$hNn[2]) "Vach kinh NN voi hop_tren la nha MS: dau soat cua tang tren khong ghi sang (co: $($raiTr.can_soat -join ' | '))"
 
 # 24/12 W6 TEN PHONG + THANG HAI VE, CHU BAN CONG / LO GIA. Ba cach khoi | cu | tu, dap an tinh tay.
 # (1) phong 3 x 7,5 (22,5) co ten, hai ve 1,45 x 2 m phu tron be ngang: W6Tn 0 = thang sat tuong cuoi: con 3 x 5,5 = 16,5; 1 = chieu nghi 1,2 m sau thang: con 3 x 4,3 = 12,9; $ng = 1: phong nam ngang.
