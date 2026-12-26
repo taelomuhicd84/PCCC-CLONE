@@ -6,6 +6,17 @@ Hạn mức, ngữ cảnh: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
 Các runbook cũ chỉ còn để tra: `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mốc 05/12), `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (02/12, tạm dừng 05/12 theo lời người dùng "không cần xem và sửa những chỗ cũ"), `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (12/12).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## 26/12: THỬ BÓC KHỐI LƯỢNG trên một hồ sơ cơ điện thật (1 hầm + 7 tầng) — ĐANG LÀM
+- Người dùng giao: xem hồ sơ và bóc khối lượng cả hệ PCCC, coi như bài thử tính năng; nhiều agent nhất có thể, không làm nặng máy. Hồ sơ của khách, chỉ có trên máy ADMIN: đọc `C:\TKPCCC_THU\Temp\ht3\VIEC.md` (nguồn, trạng thái, bước kế); bảng giao để ở `12_KET_QUA/`, không commit.
+- Đã xong: plugin bóc 16 bản vẽ (3–17 giây mỗi bản), 30 agent bóc lượt đầu từ dữ liệu DXF + bản in PDF. Đang chạy: 24 agent soát phản biện, gộp, kiểm. VIỆC KẾ: dựng Excel bằng `ht3\xuat.mjs`, sau đó mới mở bảng khối lượng của thiết kế để so, rồi báo người dùng.
+- **Plugin sai ở đâu (chưa sửa, chờ người dùng quyết):**
+  1. Chia cột theo tầng xét ĐIỂM CHÈN của block. Hồ sơ này hàng trăm block có điểm chèn cách hình trên 3 m nên rơi sai tầng (70 / 215 đầu báo khói ra ngoài khu). Phải xét tâm hình.
+  2. Gán một layer ống vào mã `ONG_DN…` thì mã đó đè cả đoạn đã có nhãn DN riêng. Chỉ nên áp cho đoạn không có nhãn.
+  3. Tên block có chữ Upright / Pendant mà vẫn đoán hướng theo hình (353 đầu quay lên bị đọc thành quay xuống); nút nối tên `Point` bị từ điển riêng đếm thành đầu phun.
+  4. Khung vẽ (một hình chữ nhật kín lặp y hệt ở nhiều tầng) bị báo là "ống chưa rõ cỡ" 2.582 m.
+  5. Bảng ký hiệu của chính bản vẽ có hình + chữ nhưng máy chưa đọc để gán block; người dùng phải gán tay.
+  Gán ký hiệu xong thì đếm đúng hết: đầu phun, cụm van, quả cầu bột, nút, chuông, EOL, exit, loa.
+
 ## 25/12: BÓC KHỐI LƯỢNG (`09_PCCC/07_BOC_KHOI_LUONG`) — XONG, đã vào `main` và bản AutoCAD tự nạp (26/12 04:10)
 - Người dùng giao 25/12: bóc đủ hệ PCCC trong plugin (thiết bị, dây chống cháy và thường, ống, van, quạt, ống gió), kèm thư viện block mẫu + layer mẫu đổi tên được, thay bằng block của họ; phát triển từ block mẫu đã có; "chạy nhiều agent nhất có thể" nhưng không làm lag, tràn RAM.
 - Chỗ làm: cây chính (nhánh `boc-khoi-luong` đã ghép). Thiết kế: `THIET_KE.md`; runbook: skill `tkpccc-boc-khoi-luong`; luật chung cho agent: `C:\TKPCCC_THU\Temp\LUAT_AGENT_BKL.md`. Bản vẽ, bảng khối lượng thật và công cụ so (chỉ máy ADMIN): `C:\TKPCCC_THU\Temp\bkl\` (`that.ps1`, `gon.py`, `thuc_te\`, `banve\`).
