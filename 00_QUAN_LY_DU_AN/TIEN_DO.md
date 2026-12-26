@@ -2,10 +2,9 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
-## ĐANG LÀM 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
-- Thư mục làm việc: thư mục có `lap.py` trong `12_KET_QUA/` (hồ sơ khách, không commit). `lap.py` lập `doi_chieu.json`: 19 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi; đã xuất nháp PDF chỉ trang lỗi và Word.
-- VIỆC KẾ: (1) soát ngược độc lập `soat_nguoc.md` với bản vẽ, sửa trong `lap.py` rồi chạy lại `lap.py`, `kiem`, `luat`, `ve --loi`, `xuat_word.mjs`; (2) xem ảnh `anh/loi/`; (3) gửi hai file kèm văn bản hướng dẫn đã trúng (2283, 4090, vướng mắc HCM-2).
-- Bảng B2, B5, B6, B12, B13, B14 mới điền các dòng quyết định, chưa đủ mọi dòng (bảng chỉ dùng nội bộ).
+## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
+- Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.
+- Bảng B2, B5, B6, B12, B13, B14 chỉ điền các dòng quyết định (dùng nội bộ).
 
 ## XONG 25/12: HƯỚNG DẪN NGHIỆP VỤ C07, TRA THEO TRƯỜNG HỢP
 - 5 tài liệu người dùng gửi nằm ở `01_TRI_THUC/{01,02,08}*/goc/` (chỉ trên máy); bảng tra `goc/tra-theo-truong-hop.md` ở hạng mục 02; nối vào skill tra quy chuẩn, thẩm định, khảo sát và `CLAUDE.md`.

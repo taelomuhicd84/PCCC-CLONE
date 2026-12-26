@@ -290,3 +290,4 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 
 ## 2026-12-26
 - Thẩm định cải tạo hồ sơ kho, xưởng hoá chất (35 trang): lập xong kiến nghị, xuất nháp hai file, còn soát ngược độc lập và giao.
+- Soát ngược xong và giao hai file. Bài học: Điều 5.6.7 TCVN 7336 (trễ 3–5 s) chỉ cho công tắc dòng chảy, không dùng bắt lỗi trễ sơ tán của van xả tràn (xem chú thích 3.18); đếm van báo động phải tách hiện hữu và lắp mới; hệ drencher mạng vòng phải soát van khóa chia đoạn (5.5.3).
