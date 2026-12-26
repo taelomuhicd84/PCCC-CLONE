@@ -30,6 +30,7 @@ function Dung($cad, $chu, [bool]$gd) {
   Copy-Item "$BAT\cai_dat.*" (New-Item -ItemType Directory -Force $cad)
   Remove-Item -LiteralPath "$cad\cai_dat.bat" -Stream user.drive.id -ErrorAction SilentlyContinue
   if ($gd) { Set-Content -LiteralPath "$cad\cai_dat.bat" -Stream user.drive.id -Value 'local-1' }
+  Ghi "$(Split-Path $cad)\03_DU_LIEU\vat_tu.json" '{}'
   foreach ($b in $BA) {
     Ghi "$cad\$b\PackageContents.xml" '<goi/>'
     $f = "$cad\$b\Contents\$($b -replace '\.bundle$' -replace '^TKPCCC$', 'TKPCCC.Cad' -replace '_', '.').dll"
@@ -110,8 +111,14 @@ Kiem (-not (Test-Path "$PLG\TKPCCC.bundle")) 'ban chep dang cat tam, AutoCAD cua
 $r = Cai $DA '/lai'
 Kiem (-not (Test-Path "$PLG\TKPCCC.bundle.tam") -and (Doc "$PLG\$B3") -eq 'bang ban 3' -and (Doc "$PLG\$C\phim_tat.txt") -eq 'RR=PCCC_RAI') 'lan thu bi ngat, AutoCAD da tat: tra lai ban chep, len ban moi, con phim tat'
 
+Rename-Item (Split-Path $DA) 'du an 2'; $DA = "$T\du an 2\07_CAD"
+Dung $DA 'ban 4' $true; $r = Cai $DA '/lai'
+Kiem ((Doc "$PLG\$DLL") -eq 'TKPCCC.bundle ban 4' -and (Doc "$PLG\$C\phim_tat.txt") -eq 'RR=PCCC_RAI') 'doi ten thu muc du an roi build: ban chep len ban moi (nhu lien ket)'
+
 [IO.File]::Delete("$T\gia\goi.txt")
-$r = Cai $DA2
+Rename-Item "$PLG\TKPCCC.bundle" 'TKPCCC.bundle.tam'
+$env:TKPCCC_GIA_IN = 'acad.exe'; $r = Cai $DA2; $env:TKPCCC_GIA_IN = ''
+Kiem (-not (Test-Path "$PLG\TKPCCC.bundle.tam")) 'chay thang cai_dat.bat khi AutoCAD dang mo: ban chep dang cat tam cung duoc tra lai'
 Kiem ($r.ma -eq 0 -and @($BA | Where-Object { LaBanChep $_ }).Count -eq 3 -and (Doc "$PLG\$DLL") -eq 'TKPCCC.bundle cay thu' -and (Doc "$PLG\$C\phim_tat.txt") -eq 'RR=PCCC_RAI') 'chay thang cai_dat.bat: chep ca ba goi, lay ban o day'
 Kiem ((Doc "$T\gia\goi.txt").Trim() -eq "TKPCCC_DLL|$PLG\$DLL") 'TKPCCC_DLL tro ban chep, khong tro DLL tren Google Drive'
 

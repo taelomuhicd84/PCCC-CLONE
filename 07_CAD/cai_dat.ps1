@@ -1,11 +1,11 @@
 # cai_dat.bat goi file nay khi du an nam tren Google Drive: chep mot goi plugin sang cho AutoCAD tu nap, thay cho lien ket. File chi dung chu ASCII.
-# Ghi lai NOI DUNG tung file nen ban chep khong mang dau "tai tu Internet" (Zone.Identifier) Google Drive gan len .dll.
+# Ghi lai NOI DUNG tung file nen ban chep khong mang dau "tai tu Internet" (Zone.Identifier) cua .dll tren Google Drive.
 #   cai_dat.ps1 <goi trong du an> <cho AutoCAD tu nap> [/lai | /go]     /lai: chi chep lai ban lay tu chinh du an nay; /go: cat ban do di
 param([string]$Goc, [string]$Dich, [string]$Viec)
 $ErrorActionPreference = 'Stop'
 $nguon = foreach ($g in $Goc, $Dich) { if (Test-Path -LiteralPath "$g\Contents\nguon_vat_tu.txt") { [IO.File]::ReadAllText("$g\Contents\nguon_vat_tu.txt").Trim() } else { "khong ro ($g)" } }
-# Build trong cay thu khac khong duoc de len ban nguoi dung dang dung.
-if ($Viec -and (Test-Path -LiteralPath $Dich) -and $nguon[0] -ne $nguon[1]) { "[TKPCCC] `"$Dich`" la thu muc that, khong phai ban chep lay tu day: giu nguyen."; exit 0 }
+# Build trong cay thu khac khong duoc de len ban nguoi dung dang dung. Noi cu khong con (doi ten, doi cho du an) thi ban chep theo ve day, nhu lien ket.
+if ($Viec -and (Test-Path -LiteralPath $Dich) -and $nguon[0] -ne $nguon[1] -and ($nguon[1] -like 'khong ro*' -or (Test-Path -LiteralPath $nguon[1]))) { "[TKPCCC] `"$Dich`" la thu muc that, khong phai ban chep lay tu day: giu nguyen."; exit 0 }
 $luc = Get-Date -Format yyMMdd_HHmmss
 
 if ($Viec -eq '/go') {
