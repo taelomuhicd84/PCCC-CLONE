@@ -1,7 +1,7 @@
 @echo off
 rem Bien dich plugin bang csc.exe co san cua .NET Framework (khong can cai SDK). File nay chi dung chu ASCII (cmd).
-rem Ket qua: 07_CAD\TKPCCC.bundle\Contents\TKPCCC.Cad.dll -> AutoCAD: NETLOAD file nay,
-rem hoac chep ca thu muc TKPCCC.bundle vao %%APPDATA%%\Autodesk\ApplicationPlugins de tu nap khi mo AutoCAD.
+rem Ket qua: 07_CAD\TKPCCC.bundle\Contents\TKPCCC.Cad.dll. Chay 07_CAD\cai_dat.bat mot lan de AutoCAD tu nap moi lan mo,
+rem hoac NETLOAD file nay (du an nam tren Google Drive thi NETLOAD khong duoc: DLL o do mang dau "tai tu Internet").
 rem Chi tham chieu acdbmgd + accoremgd (khong acmgd) nen chay duoc ca trong accoreconsole.
 setlocal
 set ACAD=%ACAD_DIR%
@@ -147,7 +147,7 @@ if not exist "%BIN%" mkdir "%BIN%"
   /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Management.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
   "%~dp011_BAN_QUYEN\keygen\KeyGen.cs" "%~dp011_BAN_QUYEN\cad\BanQuyen.cs" || exit /b 1
 echo OK: %BIN%\TKPCCC.KeyGen.exe
-rem Nguoi dung 26/11: doi cho / doi ten thu muc du an thi lien ket AutoCAD tu nap van tro ban cu. Build xong tro lai cac lien ket da co ve day,
+rem Nguoi dung 26/11: doi cho / doi ten thu muc du an thi lien ket AutoCAD tu nap van tro ban cu. Build xong tro lai cac lien ket da co ve day (tren Google Drive: chep lai ban chep),
 rem tru ban build trong worktree / thu muc tam (agent build thu khong duoc chiem lien ket cua AutoCAD that).
 rem 19/12: findstr coi \ la ky tu thoat (ca trong /C:) nen phai viet \\ ; ban "\.claude\worktrees\" cu khong bao gio khop, build worktree da chiem lien ket.
 echo %~dp0| findstr /I /C:"\\.claude\\worktrees\\" /C:"\\Temp\\" >nul || call "%~dp0cai_dat.bat" /lai
