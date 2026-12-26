@@ -13,6 +13,9 @@ New-Item -ItemType Directory "$T\gia", "$T\nha" | Out-Null
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$T\gia\setx.exe" "$T\gia\g.cs"
 if ($LASTEXITCODE) { throw 'Bien dich exe gia loi' }
 foreach ($g in 'reg', 'tasklist') { Copy-Item "$T\gia\setx.exe" "$T\gia\$g.exe" }
+# Nhu phan mem diet virus: mo file ngay khi no vua hien ra, khong cho doi ten.
+'using System.IO; class K { static void Main(string[] a) { while (true) try { using (File.Open(a[0], FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) System.Threading.Thread.Sleep(20000); return; } catch (IOException) { } } }' | Set-Content "$T\gia\k.cs"
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo "/out:$T\gia\giu.exe" "$T\gia\k.cs"
 $env:PATH = "$T\gia;$env:PATH"; $env:APPDATA = "$T\nha"
 
 $loi = 0
@@ -92,12 +95,13 @@ $giu = [IO.File]::Open("$DA\$B3", 'Open', 'Read', 'None')
 $r = Cai $DA '/lai'
 $giu.Close()
 Kiem ($r.ma -eq 1 -and $r.ra -match 'bang\.json' -and $r.ra -match 'CHUA XONG' -and (Doc "$PLG\$B3") -eq 'bang ban 2') 'mot file khong doc duoc: noi ro ten, ma 1, ban cu cua file do con nguyen'
-# Doi ten ban cu xong ma khong dua duoc ban moi vao (phan mem diet virus giu file): cam xoa / doi ten rieng file .moi.
-$muc = Split-Path "$PLG\$B3"; Ghi "$PLG\$B3.moi" ''
-icacls "$PLG\$B3.moi" /deny '*S-1-1-0:(D)' | Out-Null; icacls $muc /deny '*S-1-1-0:(DC)' | Out-Null
+# File moi to de chuong trinh kia kip mo giua luc dang ghi: ban cu da doi ten xong thi file moi khong dua vao duoc.
+[IO.File]::WriteAllBytes("$DA\$B3", (New-Object byte[] 60000000))
+$k = Start-Process "$T\gia\giu.exe" "`"$PLG\$B3.moi`"" -WindowStyle Hidden -PassThru
 $r = Cai $DA '/lai'
-Kiem ($r.ma -eq 1 -and $r.ra -match 'bang\.json' -and (Doc "$PLG\$B3") -eq 'bang ban 2') 'doi ten xong ban cu ma khong dua duoc ban moi vao: tra lai ban cu'
-icacls $muc /reset /T | Out-Null
+$k.Kill(); $k.WaitForExit()
+Kiem ($r.ma -eq 1 -and $r.ra -match 'bang\.json' -and (Test-Path "$PLG\$B3.moi") -and (Doc "$PLG\$B3") -eq 'bang ban 2') 'file moi bi chuong trinh khac giu, khong dua vao duoc: tra lai ban cu'
+Dung $DA 'ban 3' $true
 
 # thu_gui.ps1 bi ngat giua chung: ban chep nam lai duoi ten .tam.
 Rename-Item "$PLG\TKPCCC.bundle" 'TKPCCC.bundle.tam'
