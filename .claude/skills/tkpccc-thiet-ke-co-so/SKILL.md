@@ -26,7 +26,7 @@ Thư mục người dùng xem: `14_THIET_KE_CO_SO/`. Kết quả: `12_KET_QUA/<d
 5. Không có số liệu thì ghi cần số gì, ngưỡng bao nhiêu. Khối lượng ước lượng phải ghi cách ước.
 
 ## Quy trình
-1. **Đọc hồ sơ:** văn bản pháp lý trước, bản vẽ sau. Bản scan phải xem ảnh. Ghi `DU_KIEN.md`: từng số liệu kèm file, trang.
+1. **Đọc hồ sơ:** văn bản pháp lý trước, bản vẽ sau. Bản scan phải xem ảnh. Ghi `12_KET_QUA/<dự án>_TKCS/DU_KIEN.md`: từng số liệu kèm file, trang.
 2. **Bản vẽ nền** `ban_ve.pdf`: chỉ ghép tờ có khu vực thay đổi (kiến trúc, từng hệ thống, trạm bơm, mặt bằng máy móc), không ghép cả bộ.
 3. **Diện thẩm định:** chạy `loai_ho_so.py`, rồi so TỪNG thay đổi với khoản 4 Điều 6 (cơ quan xây dựng) và khoản 3 Điều 9 (cơ quan Công an), so quy mô với Phụ lục III.
    Dò `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md`. Ghi hai kết luận riêng: thẩm định PCCC, thẩm định xây dựng về PCCC.

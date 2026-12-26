@@ -2,17 +2,18 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
-## ĐANG LÀM 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ (người dùng giao 26/12)
-Yêu cầu: đưa bản vẽ kiến trúc hoặc hồ sơ thẩm duyệt cũ + yêu cầu đổi công năng ⇒ diện thẩm định PCCC và thẩm định xây dựng (NĐ 105, NĐ 347), tư vấn hệ thống, tính bơm và bể, hệ thống cũ còn đảm bảo không,
-phần phát sinh để báo giá sau. PDF kiến nghị phải giống y form PDF thẩm định.
-- Đã có: `14_THIET_KE_CO_SO/`, SKILL `tkpccc-thiet-ke-co-so` (quy trình, chưa chạy thử), dữ kiện hồ sơ mẫu ở `12_KET_QUA/TKCS_MAU_01/DU_KIEN.md` (chỉ trên máy). CHƯA có script, CHƯA có kết quả giao.
-- **VIỆC KẾ, theo thứ tự:**
-  1. Đọc `DU_KIEN.md`; đọc nốt phần ghi "chưa xem"; ghép `ban_ve.pdf` từ các tờ của khu vực thay đổi.
-  2. Tra nguyên văn: phân hạng nguy hiểm cháy nổ, giới hạn của nhà bậc IV có hạng A, B, trang bị theo QCVN 10:2025/BCA, cường độ và thời gian phun nước, bọt của TCVN 7336:2021. Thiếu nguyên văn thì ghi là thiếu.
-  3. Viết `.claude/skills/tkpccc-thiet-ke-co-so/scripts/` (một script): nhu cầu lưu lượng, cột áp, bể, chất tạo bọt so với hiện hữu; xuất Excel tính toán + danh mục phát sinh; ghi `khoi_luong_so_bo.json`
-     đúng dạng web đọc (`khoiLuongSoBo` ở `04_BACKEND/shared/src/khao_sat.ts`). Dùng lại lõi thủy lực có sẵn. Kèm test. Mã vật tư bọt, xả tràn chưa có trong `vat_tu.json`: thêm loại `khac` để không đụng block CAD.
-  4. Lập `doi_chieu.json` của hồ sơ mẫu, `kiem` 0 lỗi, soát ngược độc lập, `ve --loi`, `xuat_word.mjs`, xem ảnh từng trang.
-  5. Sửa SKILL theo điều học được, chạy cả bộ test một lần, ghi sổ, commit, push, gửi file cho người dùng.
+## ĐANG LÀM 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ
+Đề bài, quy trình: skill `tkpccc-thiet-ke-co-so`; mẫu đề bài `14_THIET_KE_CO_SO/DE_BAI_MAU.md`. Hồ sơ mẫu chạy thật ở `12_KET_QUA/TKCS_MAU_01/` (không commit): đọc `DU_KIEN.md`, `phan/*.md`, rồi `lap.py`.
+**Xong:** dữ kiện, pháp lý, hệ thống hiện hữu; script `tinh_so_bo.py` (13 test đạt, đã chạy trên hồ sơ thật); `lap.py` dựng bản vẽ nền 11 tờ, số liệu tính, 40 dòng phát sinh, 17 kiến nghị + 12 khuyến cáo + 2 ngoài phạm vi;
+đã xuất thử PDF, Excel, chưa xuất Word, chưa soát ngược.
+**Phương án đã chốt (phiên chính tự kiểm nguyên văn):** kho dung môi nhóm 7 và xưởng pha chế sơn nhóm 4.1 đổi từ nước sang bọt kháng cồn; phòng có nóc gió tính cao trên 10 m, thời gian bọt 25 phút (kho), 15 phút (xưởng) theo 2283/C07-P4 trang 3, 5.
+Bơm và bể hiện hữu giữ được khi kho xếp hàng đến 3 m và xưởng có tải trọng cháy đến 2.200 MJ/m2.
+**VIỆC KẾ**
+1. Số hóa nguyên văn Phụ lục C, Điều A.1.2.7, giới hạn chịu lửa xà gồ và tấm lợp nhà hạng A, B của QCVN 06 vào `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/`; sửa căn cứ KC3, KC4 trong `lap.py` (lệnh `kiem` còn đúng 2 lỗi này).
+2. Soát ngược độc lập từng kiến nghị (`soat_nguoc.md` + ảnh `anh/loi`), tính lại thủy lực, kiểm danh mục phát sinh; sửa `lap.py`, chạy lại tới khi `kiem` 0 lỗi.
+3. Xuất lại PDF (`ve --loi`), Word (`xuat_word.mjs`), Excel (`tinh_so_bo.py --ghi-de`); xem ảnh từng trang.
+4. Cập nhật SKILL (lệnh script, bài học, bỏ câu "CHƯA chạy trọn"), chạy cả bộ kiểm một lần, ghi sổ, commit, push, gửi PDF + Word + Excel kèm file gốc 2283.
+Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗi (ngày văn bản nghiệm thu ở kiến nghị 2; bảng thay đổi trong Word trống), ghi ở mục D `DU_KIEN.md`; chưa sửa.
 
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
 - Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.

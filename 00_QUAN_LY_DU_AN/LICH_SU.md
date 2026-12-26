@@ -289,6 +289,7 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
   (hồ sơ thử lệch 9 chỗ, đã thêm khung và giao lại). Nay báo từng trang thiếu khung; test `test_moi_trang_cua_kien_nghi_phai_co_khung`.
 
 ## 2026-12-26
+- Thiết kế cơ sở: script tính sơ bộ bơm, bể, chất tạo bọt và danh mục phát sinh (`tinh_so_bo.py`, 13 test); hạng mục có điều kiện tách khỏi khối lượng báo giá chính. Bài học: agent tính chiều cao phòng theo đỉnh mái và thời gian bọt 60 phút, phiên chính đọc 2283/C07-P4 thì phải tính tới nóc gió và 25 / 15 / 10 phút.
 - Thẩm định cải tạo hồ sơ kho, xưởng hoá chất (35 trang): lập xong kiến nghị, xuất nháp hai file, còn soát ngược độc lập và giao.
 - Soát ngược xong và giao hai file. Bài học: Điều 5.6.7 TCVN 7336 (trễ 3–5 s) chỉ cho công tắc dòng chảy, không dùng bắt lỗi trễ sơ tán của van xả tràn (xem chú thích 3.18); đếm van báo động phải tách hiện hữu và lắp mới; hệ drencher mạng vòng phải soát van khóa chia đoạn (5.5.3).
 - Mở hạng mục 14 Thiết kế cơ sở (người dùng giao): thư mục `14_THIET_KE_CO_SO/`, SKILL `tkpccc-thiet-ke-co-so`; đọc hồ sơ mẫu, lưu dữ kiện trên máy. Quyết định: PDF dùng lại nguyên lệnh `ve --loi`
