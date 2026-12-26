@@ -203,6 +203,9 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
 
 ## Khu không đặt đầu báo
 - Lõi thang máy, sảnh thang máy, buồng thang bộ, WC (người dùng 16/11): phòng ≤ 60 m² chứa dấu hiệu (tên block, layer, chữ phòng; block `BON_CAU`...) bị bỏ (`bo_khu_khong_bao=`).
+  26/12: mặt chỉ có dấu hiệu thang (không có dấu hiệu WC) mà là hành lang thì giữ, chỉ khoét phần bậc như mặt trên 60 m²: có chữ HÀNH LANG, hoặc trên 30 m² hay thấy nét bậc thang bộ mà có cửa mở vào từ 3 phòng khác nhau.
+  Đếm phòng ở bên kia cửa của chính mặt đó (WC chỉ đếm khi đủ cỡ phòng theo `PhongThat` hoặc tên có chữ PHÒNG), không đếm ký hiệu: cửa sổ nhìn ra ngoài nhà, ký hiệu tên cửa, cửa ra ngoài nhà, cửa hộp kỹ thuật (trừ hộp nông, lưng sát phòng khác), cửa giếng thang máy không thêm phòng nào. Mặt được giữ luôn có dấu soát "hành lang có khu thang". Từ 30 m² trở xuống chỉ có dấu hiệu THANG MÁY, không chữ HÀNH LANG: là sảnh thang máy, bỏ dù nhiều cửa.
+  Vẫn bỏ khi là buồng thang thật (`LaBuongThang`), là giếng, hoặc không có chữ HÀNH LANG, ghi THANG BỘ mà không thấy nét bậc để khoét.
 - Chữ khu (L5, 19/11): "MÁI CHE", "KHÔNG CÓ CÔNG NĂNG", "SÂN", "HIỆN HỮU" (cả khi không gạch chéo), "PHÒNG BƠM" (KHÔNG khớp "PHÒNG BỘ MÔN": bỏ dấu, bỏ cách cũng ra PHONGBOM…, trường học 21/11, test E21): phòng ≤ 100 m², hoặc ≤ 500 m² hình dải
   (rộng TB 2A/P ≤ 6 m, review 21/11) chứa tâm chữ bị bỏ (`bo_khu_ten=`); phòng khác chỉ báo (`chu_khu_trong_phong_lon`): người dùng vẽ `PCCC_VUNG` tách ra.
   MaiKeo: khoang chứa chữ chỉ bỏ khi là khoang đầu / cuối theo phương chia và < 0,9 x diện tích khoang trung vị (`mai_keo bo_khoang_khu_ten=`);
