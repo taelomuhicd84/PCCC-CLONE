@@ -11,14 +11,15 @@ if (Get-Process acad -ErrorAction SilentlyContinue) { throw 'Dang co AutoCAD mo:
 foreach ($f in "$B\TKPCCC.Cad.dll", "$B\TKPCCC.UI.dll", "$B\vat_tu.json", "$GOC\07_CAD\18_MCP\TKPCCC.Mcp.exe") { if (-not (Test-Path $f)) { throw "Thieu $f - chay 07_CAD\build.bat truoc" } }
 # 26/11: may co lien ket bundle trong ApplicationPlugins (cai_dat.bat, build.bat) thi AutoCAD cua lan thu tu nap ban bundle TRUOC khi kich ban NETLOAD ban chep:
 # DLL chay tu thu muc bundle cua nguoi dung (phim_tat.txt khong co PHX, anh_block ghi vao bundle). Go tam lien ket (chi lien ket, khong dung file), tra lai
-# trong finally; lan truoc bi ngat giua chung thi tra lai ngay dau lan nay (file ghi $GHI_LK).
+# trong finally; lan truoc bi ngat giua chung thi tra lai ngay dau lan nay (file ghi $GHI_LK). 26/12: ban chep that (cai_dat.ps1) thi doi ten tam thanh
+# *.bundle.tam (AutoCAD chi nap *.bundle), dong ghi khong co dich.
 $PLG = "$env:APPDATA\Autodesk\ApplicationPlugins"
 $GHI_LK = "$env:TEMP\tkpccc_gui_lien_ket.txt"
 function TraLienKet {
   if (-not (Test-Path $GHI_LK)) { return }
   foreach ($d in Get-Content $GHI_LK) {
     $ten, $dich = $d -split '\|', 2
-    if ($ten -and -not (Test-Path "$PLG\$ten")) { cmd /c mklink /J "$PLG\$ten" "$dich" | Out-Null }
+    if ($ten -and -not (Test-Path "$PLG\$ten")) { if ($dich) { cmd /c mklink /J "$PLG\$ten" "$dich" | Out-Null } elseif (Test-Path "$PLG\$ten.tam") { Rename-Item "$PLG\$ten.tam" $ten } }
   }
   Remove-Item $GHI_LK
 }
@@ -27,7 +28,7 @@ $lk = @()
 if (Test-Path $PLG) {
   foreach ($d in (cmd /c dir /AL "$PLG")) { if ($d -match '<JUNCTION>\s+(TKPCCC\S*\.bundle)\s+\[(.+)\]') { $lk += "$($Matches[1])|$($Matches[2])" } }
   foreach ($ten in 'TKPCCC.bundle', 'TKPCCC_BotChat.bundle', 'TKPCCC_YouTube.bundle') {
-    if ((Test-Path "$PLG\$ten") -and -not ($lk | Where-Object { $_ -like "$ten|*" })) { throw "$PLG\$ten la thu muc that (khong phai lien ket): AutoCAD cua lan thu se nap ban do. Doi cho tam roi chay lai." }
+    if ((Test-Path "$PLG\$ten") -and -not ($lk | Where-Object { $_ -like "$ten|*" })) { $lk += "$ten|" }
   }
 }
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_gui_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -64,7 +65,7 @@ $mcp = $null   # $acad (tien trinh) gan duoi: PowerShell khong phan biet hoa thu
 try {
   if ($lk.Count) {
     $lk | Set-Content -Encoding UTF8 $GHI_LK
-    foreach ($d in $lk) { cmd /c rmdir "$PLG\$(($d -split '\|', 2)[0])" }
+    foreach ($d in $lk) { $ten, $dich = $d -split '\|', 2; if ($dich) { cmd /c rmdir "$PLG\$ten" } else { Rename-Item "$PLG\$ten" "$ten.tam" } }
   }
   $acad = Start-Process "$ACAD\acad.exe" -ArgumentList "/nologo /b `"$T\gui.scr`"" -PassThru
   # Cau noi ghi song.json khi plugin da nap va AutoCAD da co ban ve.
