@@ -70,6 +70,7 @@ public static partial class ThuTrangTl
         GoCua(0, 2, "1-14"); GoCua(0, 4, "2,2");
         foreach (string s in new string[] { "chín", "90", "0,9 x 2" }) { GoCua(0, 3, s); Kt("  go Rong '" + s + "': do, giu chu, co ly do, khong ra so", O(g, 0, 3) == "'" + s + "' DO" && g.Rows[0].Cells[3].ToolTipText.Contains("rộng") && ChuTa().Contains("CHƯA TÍNH ĐƯỢC") && !ChuTa().Contains("Cách A"), O(g, 0, 3) + ChuTa()); }
         GoCua(0, 3, "0,9"); Kt("  go lai 0,9: het do, ra so", O(g, 0, 3) == "'0,9' khong mau" && ChuTa().Contains("Cách A"), O(g, 0, 3) + ChuTa());
+        string dongB = Array.Find(ChuTa().Split('\n'), delegate(string s) { return s.Contains(ThamSoTa.CACH[1]); }) ?? ""; Kt("  he moi: mac dinh cach B", dongB.Contains("◄ đang chọn"), ChuTa()); GoTa("TA_CACH", ThamSoTa.CACH[0]);
         g.CurrentCell = g.Rows[0].Cells[7]; g.CurrentCell.Value = "Vào"; Bom(); GoCua(0, 9, "2"); GoTa("TA_KHE_VAO", "0,02");
         Kt("  dap so bang mau I.4: 6,948 m3/s", he.Cua[0].Mo == "Vào" && ChuTa().Contains("= 6,948 m³/s  ◄ đang chọn") && ChuTa().Contains("Cách B"), ChuTa());
         KqPhienTa cu = Ft<KqPhienTa>("kq"); TheTa("Cửa"); for (int c = 0; c < 11; c++) { g.CurrentCell = g.Rows[0].Cells[c]; Bom(); }

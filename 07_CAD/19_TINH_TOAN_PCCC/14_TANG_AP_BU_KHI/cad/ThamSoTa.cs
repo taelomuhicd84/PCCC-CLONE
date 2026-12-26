@@ -95,7 +95,7 @@ namespace TKPCCC.TinhToan.TangAp
             }
             else
             {
-                Hop(d, "TA_CACH", N2, "Cách tính", CACH, 0, thang ? D + "D.11 b; bảng tính mẫu I.4" : gieng ? D + "D.11 a; bảng tính mẫu I.1" : D + "D.11; bảng tính mẫu I.2, I.3", "Bảng kết quả luôn in cả hai cách");
+                Hop(d, "TA_CACH", N2, "Cách tính", CACH, 1, thang ? D + "D.11 b; bảng tính mẫu I.4" : gieng ? D + "D.11 a; bảng tính mẫu I.1" : D + "D.11; bảng tính mẫu I.2, I.3", "Bảng kết quả luôn in cả hai cách");
                 O(d, "TA_DP", N2, "Áp dư khi cửa đóng", "ΔP", "Pa", "30", 1, 500, MAU + "; miền " + D + "D.12 a", "Từ " + V(H("dp_min")) + " tới " + V(H("dp_max")) + " Pa");
                 if (thang || gieng) O(d, "TA_V", N2, "Vận tốc qua cửa mở (cách A)", "v", "m/s", thang ? "1,3" : "2", 0.1, 10, MAU + (thang ? " I.4" : " I.1"), "");
             }

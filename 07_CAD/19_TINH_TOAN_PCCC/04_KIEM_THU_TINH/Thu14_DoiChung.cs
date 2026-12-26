@@ -171,7 +171,7 @@ public class Thu14_DoiChung
                 K.Chu("DC N2-A1 Q_mo", Buoc(q, "Cách A — khí qua cửa mở").KetQua, SoVn.VietGon(Ra("Q_mo"), 3)); K.Chu("DC N2-A1 Q_dong", Buoc(q, "Cách A — khí rò").KetQua, SoVn.VietGon(Ra("Q_dong"), 3)); return true;
             case "N2-A2":
                 So("dP", CongThucTa.ApDu(Vao("v") * 1.98, 1.98)); So("v_o_20Pa", CongThucTa.Khe(c, 1, Hang("dp_min")));
-                CanhBao(Tinh(Thang()), "Áp dư khi cửa mở", "cách A là mặc định người dùng chọn theo hồ sơ mẫu, QCVN không cho công thức; chờ người dùng chốt mức"); return true;
+                CanhBao(Tinh(Thang("TA_CACH", ThamSoTa.CACH[0])), "Áp dư khi cửa mở", "chỉ khi chọn tay cách A của hồ sơ mẫu, QCVN không cho công thức; mặc định là cách B, giữ đủ 20 Pa"); return true;
             case "N2-H1": h = Thang(); h.Cua[0].Rong = N(DsSo("vao", "A_mo_tang_chay")[0]); Chan(h, "Cửa 1: rộng"); return true;
             case "N2-H2": h = Thang(); h.Cua[0].SlMo = N(Vao("n1")); Chan(h, "Cửa 1: số cửa mở"); return true;
             case "TM-B1":

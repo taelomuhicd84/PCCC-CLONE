@@ -154,13 +154,13 @@ Phụ lục D cho mục tiêu (áp dư, vận tốc, khoảng cách), KHÔNG cho
 |---|---|---|---|---|---|---|---|
 | T1 | Lưu lượng quạt | Q đang dùng ≥ Q tính | KHÔNG ĐẠT | QCVN 06 D.11; bù khí D.14.5 | D:207, 267 | — | `Quat` |
 | T2 | Áp dư tính toán khi cửa đóng | 20 ≤ ΔP ≤ 50 Pa | KHÔNG ĐẠT | QCVN 06 D.11, D.12 a | D:207, 223 | `dp_min`, `dp_max` | `VanXa` |
-| T3 | Áp dư khi cửa mở (buồng thang, giếng thang) | P ≥ 20 Pa; quạt lớn hơn mức cần thì thêm dòng cận trên P ≤ 50 Pa | CẢNH BÁO: cách A giữ vận tốc, không giữ áp | QCVN 06 D.11 a, b; cận trên D.12 a | D:209, 213, 223 | `dp_min`, `dp_max` | `VanXa` |
+| T3 | Áp dư khi cửa mở (buồng thang, giếng thang) | P ≥ 20 Pa; quạt lớn hơn mức cần thì thêm dòng cận trên P ≤ 50 Pa | CẢNH BÁO: chọn cách A (giữ vận tốc, không giữ áp), hoặc gõ quạt nhỏ hơn mức cần; mặc định cách B giữ đủ | QCVN 06 D.11 a, b; cận trên D.12 a | D:209, 213, 223 | `dp_min`, `dp_max` | `VanXa` |
 | T4 | Vận tốc qua cửa mở (khoang đệm thuộc diện) | v ≥ 1,3 m/s | KHÔNG ĐẠT; không có cửa đi trong bảng ⇒ CẢNH BÁO | QCVN 06 D.11, đoạn sau điểm c | D:217 | `v_dem` | `KhoangDem`, `VanXa` |
 | T5 | Áp dư khi mọi cửa đóng, van xả đã gõ mở hết | 20 ≤ P ≤ 50 Pa, xét cả tầng rò nhiều nhất và ít nhất | KHÔNG ĐẠT; chưa chọn van ⇒ THÔNG TIN "Av ≥ …" | QCVN 06 D.11, D.12 a, d | D:207, 223, 229 | `dp_min`, `dp_max` | `VanXa` |
 | T6 | Áp dư trên cửa thoát nạn khi hút khói chạy đồng thời | ≤ 50 Pa | THÔNG TIN, kỹ sư kiểm (máy chưa tính độ âm của hành lang) | QCVN 06 D.12 d | D:229 | `dp_max` | `VanXa` |
 | T7 | Lực mở cửa vào vùng tăng áp | F ≤ 100 N | CẢNH BÁO; chưa gõ lực tay co ⇒ THÔNG TIN phần còn lại | QCVN 06 D.1.6 (định tính); 100 N theo EN 12101-6 | D:35; C2:195 | `luc_max` | `LucMo` |
 | T8 | Áp dư các tầng khi xét nhiệt độ: theo áp dư tính toán, và theo áp giữa trục lúc mọi cửa đóng | 20 tới 50 Pa ở mọi tầng | CẢNH BÁO | QCVN 06 D.12 a | D:223 | `dp_min`, `dp_max` | `NhietDo` |
-| T9 | Cửa ra ngoài trời của buồng thang; cửa mở ở cách A | có trong bảng cửa; có cửa mở, cửa ra ngoài trời không gõ 0 | CẢNH BÁO: chưa tính trường hợp 2, hoặc thiếu phần khí qua cửa mở | QCVN 06 D.11 b, ý 2 | D:213 | — | `BuongThang`, `DatMo` |
+| T9 | Cửa ra ngoài trời của buồng thang; cửa mở, chỉ khi chọn cách A | có trong bảng cửa; có cửa mở, cửa ra ngoài trời không gõ 0 | CẢNH BÁO: chưa tính trường hợp 2, hoặc thiếu phần khí qua cửa mở | QCVN 06 D.11 b, ý 2 | D:213 | — | `BuongThang`, `DatMo` |
 | T10 | Vận tốc qua lỗ bù tự nhiên | v ≤ 6 m/s, chỉ lỗ có người thoát qua | KHÔNG ĐẠT; chưa gõ diện tích, hoặc người không thoát qua ⇒ THÔNG TIN | QCVN 06 D.14.5 a | D:269 | `v_bu` | `BuKhi` |
 | T11 | Mép trên lỗ, miệng bù | nằm dưới lớp khói | miệng thổi: KHÔNG ĐẠT; lỗ tự nhiên: CẢNH BÁO, chỉ kể phần nằm dưới; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.10 i, D.14.5 a | D:167, 269 | — | `ViTri` |
 | T12 | Miệng bù cách miệng hút khói | ≥ 1,5 m theo phương đứng | KHÔNG ĐẠT; chưa gõ ⇒ THÔNG TIN | QCVN 06 D.13 f | D:251 | `cach_dung` | `ViTri` |

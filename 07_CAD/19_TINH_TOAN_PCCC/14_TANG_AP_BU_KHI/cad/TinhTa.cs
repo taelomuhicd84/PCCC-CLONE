@@ -160,13 +160,16 @@ namespace TKPCCC.TinhToan.TangAp
         /// tang: tầng phải có cửa vào đang mở; null = tầng nào cũng được.
         static void DatMo(KqTa kq, string canCu, string tang, Func<CuaSoTa, int> may)
         {
+            bool cachB = Hk.Chon(kq.He.Ts, "TA_CACH") == 1;
+            if (cachB && kq.Cua.Exists(delegate(CuaSoTa s) { return s.Mo >= 0 && s.Cua.Loai != CuaTa.PHU; }))
+                kq.So.GhiChu.Add("Cột Số cửa mở chỉ dùng cho cách A. Cách B luôn mở cửa theo đúng các trường hợp của D.11, số đã gõ không đổi lưu lượng đang dùng.");
             foreach (CuaSoTa s in kq.Cua) if (s.Mo < 0) s.Mo = may(s);
             List<string> dong = new List<string>();
             foreach (CuaSoTa s in kq.Cua) if (s.Cua.Loai == CuaTa.NGOAI && s.Mo == 0) dong.Add(s.Ten);
             bool khong = !kq.Cua.Exists(delegate(CuaSoTa s) { return s.Mo > 0; });
             bool vao = kq.Cua.Exists(delegate(CuaSoTa s) { return s.Mo > 0 && s.Cua.Loai != CuaTa.NGOAI && s.Cua.Loai != CuaTa.PHU && (tang == null || s.Tang.Contains(tang)); });
             if (!vao) dong.Insert(0, "cửa vào ở " + (tang == null ? "mọi tầng" : TangTa.Ten(tang).ToLower()));
-            if (khong || dong.Count > 0)
+            if (!cachB && (khong || dong.Count > 0))
                 kq.So.ThemKiem("Cửa mở ở cách A", "cửa vào ở tầng cháy (giếng thang: tầng dừng chính) và cửa ra ngoài trời đều mở", khong ? "không cửa nào mở" : "đang đóng: " + string.Join(", ", dong.ToArray()), false, true, canCu).GhiChu = "Lưu lượng cách A thiếu phần khí qua cửa mở: xoá trống cột Số cửa mở để máy chọn.";
         }
 
@@ -382,7 +385,7 @@ namespace TKPCCC.TinhToan.TangAp
                 PhepKiem m = kq.So.ThemKiem("Áp dư khi cửa mở", "P ≥ " + V(pMin) + " Pa", pIn + " Pa", kq.PMo >= pMin - 1e-9, true, D + (kq.He.Loai == LoaiHe.BuongThang ? "D.11 b" : "D.11 a"));
                 double pTren = CongThucTa.ApDu(kq.QVung, a + (double.IsNaN(av) ? 0 : av));   // van chọn cũng mở khi áp lên cao
                 if (pTren > pMax + 1e-9) kq.So.ThemKiem("Áp dư khi cửa mở, cận trên", "P ≤ " + V(pMax) + " Pa", V(CongThucTa.Hien(pTren, pMax, false, 1)) + " Pa", false, true, D + "D.12 a").GhiChu = "Quạt lớn hơn mức cần khi cửa mở: soát cột Số cửa mở, ô Lưu lượng quạt, hoặc chọn van xả áp.";
-                if (m.Muc != MucDat.Dat) m.GhiChu = "Cách A giữ vận tốc qua cửa, không giữ áp. Theo sát chữ D.11 thì chọn cách B: " + V(kq.QB) + " m³/s.";
+                if (m.Muc != MucDat.Dat) m.GhiChu = Hk.Chon(kq.He.Ts, "TA_CACH") == 1 ? "Lưu lượng quạt gõ tay nhỏ hơn mức giữ " + V(pMin) + " Pa: tới vùng cần " + V(kq.QB) + " m³/s." : "Cách A giữ vận tốc qua cửa, không giữ áp. Theo sát chữ D.11 thì chọn cách B: " + V(kq.QB) + " m³/s.";
             }
             else if (Kieu(kq).V13 && !double.IsNaN(kq.Q13))
             {
