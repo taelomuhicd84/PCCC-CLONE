@@ -149,6 +149,7 @@ namespace TKPCCC
             public HashSet<Point2d> ChuLaKhu = new HashSet<Point2d>();                   // điểm TenChu / TenPhong sinh từ chính chữ khu (WC, VỆ SINH...): không là tên khác (30/11)
             public List<KeyValuePair<List<Point2d>, string>> TenHop = new List<KeyValuePair<List<Point2d>, string>>(); // hộp chữ nhìn thấy (HopChu) + chữ nguyên văn của tên phòng, KHO, trừ tên khu WC / thang (22/12)
             public List<KeyValuePair<Point2d, string>> ChuTho = new List<KeyValuePair<Point2d, string>>(); // mọi chữ ≥ 3 chữ cái, nguyên văn (chỉ để in kèm bo_o_x_lon, 23/12)
+            public List<Point2d> TenKhoang = new List<Point2d>();                         // điểm chữ là tên phòng khi nằm trong khoang thang (LaTenKhoang)
             public List<Point2d> TenCan = new List<Point2d>();                           // tâm chữ tên căn "CĂN TM-20", "CĂN HỘ 12" (30/11)
             public List<Point2d> ChuHanhLang = new List<Point2d>();                      // chữ HÀNH LANG: mặt đó giữ tách ở GopMatNho (e) (30/11)
             public List<Point2d[]> ThangBo = new List<Point2d[]>();                      // L7: hộp bao [min, max] ký hiệu thang bộ (GomKhu)
@@ -184,6 +185,7 @@ namespace TKPCCC
             public List<Point2d> TenPhong = new List<Point2d>();
             public List<KeyValuePair<List<Point2d>, string>> TenHop = new List<KeyValuePair<List<Point2d>, string>>(); // xem NenVung (22/12)
             public List<KeyValuePair<Point2d, string>> ChuTho = new List<KeyValuePair<Point2d, string>>(); // xem NenVung (23/12)
+            public List<Point2d> TenKhoang = new List<Point2d>();   // xem NenVung
             public List<Point2d> TenChu = new List<Point2d>();      // L5b (review 21/11): phòng có chữ tên bất kỳ không bỏ theo mái che
             public HashSet<Point2d> NhanCua = new HashSet<Point2d>(); // xem NenVung
             public HashSet<Point2d> ChuLaKhu = new HashSet<Point2d>(); public List<Point2d> TenCan = new List<Point2d>(); // xem NenVung (30/11)
@@ -287,6 +289,20 @@ namespace TKPCCC
 
         /// Tên của ô không vùng, không đầu báo, đầu phun: Rai.cs bỏ sau mọi bước gộp (bo_phong_giat, bo_ban_cong).
         static bool LaTenKhongVung(string s) { return LaPhongGiat(s) || LaTenBanCong(s); }
+
+        /// Ghi chú không phải tên phòng (trên chữ BoDau): cao độ, vật liệu, diện tích, mã cửa.
+        const string CHU_GHI_CHU = @"^\W*(\d|(cos|cote?|lat|op|gach|tran|chong\s*tham|dt|dien\s*tich|ffl)(?!\p{L})|cao(?=\W*(do|tran|\d))|san(?=\W*([-+\d]|lat|gach|be\s*tong|hoan\s*thien))|cua(?!\p{L})(?!\s*hang)|(lan\s*can|vach)(?!\p{L})|[a-oq-z]{1,3}\d)";
+
+        /// Chữ trong khoang thang dưới thông tầng (luật 8(i)) có phải tên phòng không (boDung ở Rai.cs): bỏ số thứ tự đầu có dấu ngăn hoặc xuống dòng ("2. BẾP", "02 - BẾP"; "21 CỔ BẬC", "2 BẾP" là ghi chú) rồi xét; dưới 3 chữ cái chỉ nhận tên tắt phòng ở
+        /// (ĂN, PA, PB, PK, PN, PN1). Không phải tên: ghi chú, chữ chỉ hướng thang (LÊN, XUỐNG, UP, DN), số bậc, chữ THANG, THÔNG TẦNG, HÀNH LANG, DỐC 1%.
+        static bool LaTenKhoang(string s)
+        {
+            s = RX.Regex.Replace((s ?? "").Normalize(NormalizationForm.FormC), "x(ư|ö)", "sx", RX.RegexOptions.IgnoreCase); // XƯỞNG bỏ dấu trùng XUỐNG
+            string t = RX.Regex.Replace(BoDau(BoVni(s)), @"^(\W*%%[uo])*\W*(\d{1,3}(\s*[.,:)/–-]\W*|[ \t]*[\r\n]\W*)(?=\p{L}))?", "");
+            if (t.Count(char.IsLetter) < 3) return RX.Regex.IsMatch(t, @"^(an|p\W*[abkn])\W*(0?\d)?\W*$");
+            return !LaTenKhongVung(t) && !RX.Regex.IsMatch(t, CHU_GHI_CHU) && !RX.Regex.IsMatch(ChuanTen(t), "GIAT|MAYSAY|HANHLANG")
+                && !RX.Regex.IsMatch(t, @"^(((loi|huong)\s*)?(len|xuong|up|down|dn)|((cau|buong|o|long|ve)\s*)?thang|((o|lo|khoang)\s*)?thong\s*tang)(?!\p{L})|(^|\d\W*)(bac|cap)(?!\p{L})|^doc(?=\W*(\d|i\s*=|$))");
+        }
 
         static string ChuanTen(string s)
         {
@@ -764,10 +780,13 @@ namespace TKPCCC
                     // ngưỡng ("DỐC i=15%", "DỐC LÊN i=12%" là ram); "i=" không kèm số là thoát nước; "i=0,02" (không %, ≤ 1) là tỉ số = 2 %.
                     string tho = dt != null ? dt.TextString : mt.Text;
                     if (LaChuThang(t)) n.ChuThang.Add(new KeyValuePair<Point2d, string>(TamO(HopChu(e)), t));
-                    if (t.Count(char.IsLetter) >= 3)
+                    bool tenKhoang = LaTenKhoang(tho);
+                    if (tenKhoang || t.Count(char.IsLetter) >= 3)
                     {
                         Point3d q = dt == null ? mt.Location : dt.Justify == AttachmentPoint.BaseLeft ? dt.Position : dt.AlignmentPoint;
-                        n.ChuTho.Add(new KeyValuePair<Point2d, string>(dt == null ? TamMText(mt) : new Point2d(q.X, q.Y), tho));
+                        Point2d g = dt == null ? TamMText(mt) : new Point2d(q.X, q.Y);
+                        if (t.Count(char.IsLetter) >= 3) n.ChuTho.Add(new KeyValuePair<Point2d, string>(g, tho));
+                        if (tenKhoang) n.TenKhoang.Add(g);
                     }
                     RX.Match mi = RX.Regex.Match(tho, "[iI]\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*(%?)"), pc = RX.Regex.Match(tho, "(\\d+(?:[.,]\\d+)?)\\s*%");
                     double so, phanTram = double.NaN;
@@ -4036,7 +4055,7 @@ namespace TKPCCC
                     if (co.Count > 0 || mat.Count > 0 || (chiTuong && !coTuong)) continue;
                     n.ChiTuong = chiTuong;
                     n.Cua.Clear(); n.GachCheo.Clear(); n.KhuKhong.Clear(); n.KhuChu.Clear(); n.KhuWc.Clear(); n.VatDung.Clear(); n.Sanh.Clear(); n.GiengThang.Clear(); n.MocTruc.Clear(); n.Tron.Clear(); n.ChuNgan.Clear(); n.NhanTruc.Clear();
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.NhanCua.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.BacKin.Clear(); n.ThangXoay.Clear(); n.ChuThang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenKhoang.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.NhanCua.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.ThangBo.Clear(); n.BacKin.Clear(); n.ThangXoay.Clear(); n.ChuThang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     List<Point2d[]> doan = new List<Point2d[]>();
                     n.BoMau = coDam ? damMau : null;
                     n.GomCot = true;
@@ -4249,7 +4268,7 @@ namespace TKPCCC
                 if (co.Count > 0)
                 {
                     n.Mau = null; n.BoMau = null; n.ChiTuong = false; n.DocDam = false; n.LopKhoiDam = null;
-                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.NhanCua.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
+                    n.CotUng.Clear(); n.KhuTen.Clear(); n.TenPhong.Clear(); n.TenHop.Clear(); n.ChuTho.Clear(); n.TenKhoang.Clear(); n.TenChu.Clear(); n.ChuChen.Clear(); n.TenTam.Clear(); n.ChuLaKhu.Clear(); n.NhanCua.Clear(); n.TenCan.Clear(); n.ChuHanhLang.Clear(); n.TenTang.Clear(); n.RamChu.Clear(); n.ChuBep.Clear();
                     n.GomCot = true;
                     List<Point2d[]> bo = new List<Point2d[]>();
                     foreach (Entity e in ds) ThuNet(n, e, ObjectId.Null, ObjectId.Null, null, 0, bo);
@@ -4258,7 +4277,7 @@ namespace TKPCCC
                     TachCot(n, them.Cot);
                 }
                 them.KhuTen = new List<KeyValuePair<Point2d, string>>(n.KhuTen);
-                them.TenPhong = new List<Point2d>(n.TenPhong); them.TenHop = new List<KeyValuePair<List<Point2d>, string>>(n.TenHop); them.ChuTho = new List<KeyValuePair<Point2d, string>>(n.ChuTho);
+                them.TenPhong = new List<Point2d>(n.TenPhong); them.TenHop = new List<KeyValuePair<List<Point2d>, string>>(n.TenHop); them.ChuTho = new List<KeyValuePair<Point2d, string>>(n.ChuTho); them.TenKhoang = new List<Point2d>(n.TenKhoang);
                 them.TenChu = new List<Point2d>(n.TenChu); them.TenTam = new List<Point2d>(n.TenTam); them.ChuLaKhu = new HashSet<Point2d>(n.ChuLaKhu); them.NhanCua = new HashSet<Point2d>(n.NhanCua); them.TenCan = new List<Point2d>(n.TenCan);
                 them.ChuHanhLang = new List<Point2d>(n.ChuHanhLang);
                 them.TenTang = new List<KeyValuePair<Point2d, double>>(n.TenTang);
