@@ -1794,6 +1794,8 @@ Người dùng: "Nối đi" (nối plugin vào AutoCAD máy ADMIN), rồi "Sửa
 ## 2026-12-26 — Thử bóc khối lượng trên hồ sơ cơ điện thật
 Người dùng giao một hồ sơ kỹ thuật (1 hầm + 7 tầng) để thử tính năng bóc khối lượng, dặn dùng nhiều agent nhất có thể nhưng không làm nặng máy. Cách làm: plugin bóc hàng loạt qua accoreconsole (một tiến trình), trích DXF ra JSON nhỏ, agent đếm trên JSON + bản in PDF nên không ai phải mở AutoCAD; lượt hai soát phản biện bằng cách khác.
 Phép đặt toạ độ CAD lên bản in lấy từ khung nhìn (viewport) rồi chỉnh bằng bỏ phiếu đầu mút nét, sai dưới 1 mm trên giấy: khoanh được từng thiết bị lên PDF để soát bằng mắt. Lỗi plugin tìm ra ghi ở `TIEN_DO.md` mục 26/12.
+Xong cùng ngày: bảng chốt 398 dòng. Bảng khối lượng của thiết kế chỉ mở sau khi số của mình đã chốt, nhờ vậy lộ lỗi cả hai bên: thiết kế sót đầu phun của bốn khu (tổng của họ đúng bằng tổng các tầng còn lại), ghi lẫn cỡ ống; bên mình sót măng sông, cáp tín hiệu, cáp mạng, vài aptomat, đã bổ sung.
+Bài học: lời giao việc cho agent ghi sai tỉ lệ bản in (1:100, thật là 1:200 và 1:167), may không sai số vì agent đo trên toạ độ CAD; tỉ lệ phải lấy từ khung nhìn, không tin khung tên.
 
 ## 26/12 12:15 — Vách kính đợt hai (nợ 36)
 - Cửa lùa giữa hai ô kính là ranh: phòng ngủ, phòng khách, hội trường hết tràn ra ban công. Nhiều cửa hàng sau một mặt tiền kính giữ được từng phòng. Phần cách cũ phủ lên khoang thang không còn được tính là phủ thêm.
