@@ -1810,7 +1810,7 @@ Nối tiếp mục "Dựng gói xong AutoCAD tự có bản mới": Hub (`14_HUB
 - Script gỡ thoát mã 0 cả khi giữ nguyên bản của dự án khác, nên Hub xem thư mục còn không rồi mới báo đã gỡ.
 - Nguồn của dự án suy từ chỗ Hub đứng, không đọc file trong gói: `cad-review` chỉ ra file đó sai khi `build.bat` dừng giữa chừng hoặc Google Drive đồng bộ từ máy khác, lúc đó Hub coi bản của mình là của dự án khác.
 - Kiểm: ca thử viết trước, đỏ trên mã cũ; `thu_hub` 41 đạt, `thu_cai_dat` 27 đạt; `cad-review` 0 CHẶN, 3 NÊN SỬA đã sửa; `thu_mcp` đạt; `npm test` 68 đạt; `pytest` 93 đạt, phần hỏng do máy thiếu `openpyxl` và worktree thiếu `node_modules`, `goc/`. `chay_thu`: 853 đạt, 10 ca bản vẽ thật bỏ qua vì chạy trong worktree (mã plugin không đổi trong mốc này); `thu_kl_mau` lần đầu bị bộ canh máy tắt vì cạn bộ nhớ, chạy lại riêng thì 89 đạt.
-- Chưa bấm thử trên cửa sổ Hub, chỉ thử bằng dòng lệnh trên nhà giả.
+- Đã bấm thử cửa sổ Hub mới trên nhà giả (14:41): tích "Plugin PCCC", Cài thì ra bản chép đủ 57 file, DLL đúng gói; Gỡ thì đổi tên thành `.da_go_*`. Chưa bấm Cài, Gỡ trên thư mục thật.
 
 ## 26/12 14:36 — Mặt bằng rất lớn hết quá giờ; tên ngắn trong khoang thang, sảnh thang máy (nợ 37, 40, 41)
 - Trường học khung 286 × 128 m: khối cứng nhanh hơn khoảng một phần ba, sảnh 387 m² có lại. Một cách vẫn quá giờ thì bản vẽ có dấu soát, trước đó chỉ nhật ký nói.
