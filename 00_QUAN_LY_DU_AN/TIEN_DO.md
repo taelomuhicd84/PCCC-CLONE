@@ -8,11 +8,15 @@ File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phi�
 đã xuất thử PDF, Excel, chưa xuất Word, chưa soát ngược.
 **Phương án đã chốt (phiên chính tự kiểm nguyên văn):** kho dung môi nhóm 7 và xưởng pha chế sơn nhóm 4.1 đổi từ nước sang bọt kháng cồn; phòng có nóc gió tính cao trên 10 m, thời gian bọt 25 phút (kho), 15 phút (xưởng) theo 2283/C07-P4 trang 3, 5.
 Bơm và bể hiện hữu giữ được khi kho xếp hàng đến 3 m và xưởng có tải trọng cháy đến 2.200 MJ/m2.
+**Dừng 26/12 vì chạm hạn mức 5 giờ (reset 14:10).** Script có thêm trang "Hệ thống hiện hữu" (khoá `he_thong` trong `yeu_cau.json`), 14 test đạt. Đã số hóa Phụ lục C, Điều A.1.2.7, Điều 2.5.3 + Bảng 4 QCVN 06
+(agent tự đối chiếu ảnh, chưa ai soát lại). Soát ngược CHƯA có kết quả nào: hai agent bị dừng giữa chừng.
 **VIỆC KẾ**
-1. Số hóa nguyên văn Phụ lục C, Điều A.1.2.7, giới hạn chịu lửa xà gồ và tấm lợp nhà hạng A, B của QCVN 06 vào `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/`; sửa căn cứ KC3, KC4 trong `lap.py` (lệnh `kiem` còn đúng 2 lỗi này).
-2. Soát ngược độc lập từng kiến nghị (`soat_nguoc.md` + ảnh `anh/loi`), tính lại thủy lực, kiểm danh mục phát sinh; sửa `lap.py`, chạy lại tới khi `kiem` 0 lỗi.
-3. Xuất lại PDF (`ve --loi`), Word (`xuat_word.mjs`), Excel (`tinh_so_bo.py --ghi-de`); xem ảnh từng trang.
-4. Cập nhật SKILL (lệnh script, bài học, bỏ câu "CHƯA chạy trọn"), chạy cả bộ kiểm một lần, ghi sổ, commit, push, gửi PDF + Word + Excel kèm file gốc 2283.
+1. Sửa `lap.py` theo `phan/so_hoa_ket_qua.md`: căn cứ KC3 "Điều A.1.2.7 QCVN 06:2022/BXD", KC4 "Điều 2.5.3.3 QCVN 06:2022/BXD; chú thích 2 Bảng 4 QCVN 06:2022/BXD" và thêm trường hợp hạng C; kiến nghị 2 thêm Bảng C.1, Điều C.3.1;
+   xét A.1.1.2 có loại kho, xưởng này khỏi mục A.1 không. Thêm danh sách `he_thong` (số liệu ở `phan/he_thong.md` mục 4, sửa theo số đã chốt). Rút ngắn `ban_ve_goc`, thu nhỏ khung ở KT01. Chạy lại `lap.py`, `kiem`, `luat`, `ve --loi`.
+2. Chạy lại soát ngược độc lập (pháp lý + kiến trúc; hệ thống + thủy lực + danh mục phát sinh), sửa tới khi `kiem` 0 lỗi.
+3. `03_DU_LIEU/vat_tu.json` đang sửa dở, CHƯA commit: thêm 7 mã hệ bọt (`FOAM_BON`, `FOAM_TRON`, `FOAM_CHAT`, `FOAM_ONG`, `FOAM_LANG`, `FOAM_THU`, `THAO_ONG`). Với file này web 68/68 đạt, nhưng bộ thử CAD ra 864 đạt, 15 lỗi (mốc cũ 3 lỗi),
+   gồm `thu_kl.ps1`, `thu_kl_mau.ps1` và lỗi FATAL của AutoCAD. Chưa rõ do đâu: chạy lại hai bộ đó với bản cũ và bản mới của file rồi mới commit. Sau đó điền mã vào `phat_sinh.json`.
+4. Xuất PDF, Word, Excel (`--ghi-de`), xem ảnh từng trang; cập nhật SKILL; chạy pytest cả bộ; ghi sổ, commit, push; gửi file kèm bản gốc 2283.
 Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗi (ngày văn bản nghiệm thu ở kiến nghị 2; bảng thay đổi trong Word trống), ghi ở mục D `DU_KIEN.md`; chưa sửa.
 
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)

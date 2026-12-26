@@ -36,7 +36,8 @@ TKPCCC/
 │  ├─ 02_PHAP_LY_THAM_DINH/    nghi-dinh-tham-dinh-dieu-chinh.md (NĐ 105/2025 + 347/2026), cv-2360-*.md (diện thẩm định), qcvn06-dieu-7.md
 │  │                           goc/ (có ở cả 01, 02, 08): công văn, giải đáp nội bộ bản gốc + bản chép, bảng tra theo trường hợp; chỉ trên máy, không commit
 │  ├─ 03_GIAO_THONG_CUU_NAN/   qcvn06-dieu-6.md, so-bo-thiet-ke-pccc.md (đường, bãi đỗ xe chữa cháy), giap-ranh-khoang-cach-pccc.md
-│  ├─ 04_NGAN_CHAY_CHIU_LUA/   qcvn06-dieu-4.md, qcvn06-phu-luc-h.md (bậc chịu lửa, khoang cháy)
+│  ├─ 04_NGAN_CHAY_CHIU_LUA/   qcvn06-dieu-4.md, qcvn06-phu-luc-h.md (bậc chịu lửa, khoang cháy), qcvn06-dieu-2-5-3.md (Bảng 4),
+│  │                           qcvn06-phu-luc-c.md (hạng nguy hiểm cháy nổ), qcvn06-phu-luc-a-1-2-7.md (tấm che ngoài dễ bung)
 │  ├─ 05_THOAT_NAN/            nhan-dien-thang-thoat-nan.md + hinh/ (lối ra hầm, tách thang hầm, sảnh hai cửa)
 │  ├─ 06_CHONG_KHOI/           hut-khoi-thong-tang.md + hinh/ (màn ngăn khói, buồng đệm tăng áp)
 │  ├─ 07_BAO_CHAY/             tcvn7568-14-2025.md, chon-loai-dau-bao.md, qcvn10-2025-bao-chay-chua-chay-tu-dong.md

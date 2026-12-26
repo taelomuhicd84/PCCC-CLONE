@@ -108,3 +108,12 @@ def test_xuat_file_va_khong_ghi_de(tmp_path, capsys):
     assert kl.read_text(encoding="utf-8") == "cũ" and "--ghi-de" in capsys.readouterr().out
     tsb.main([str(f), str(g), "-o", str(ra), "--ghi-de"])
     assert kl.read_text(encoding="utf-8") != "cũ"
+
+
+def test_trang_he_thong_hien_huu(tmp_path):
+    ht = {"ten": "Bơm", "hien_co": "75 l/s", "can": "71,6 l/s", "ket_luan": "GIỮ NGUYÊN", "ghi_chu": "có đường đặc tính"}
+    tsb.xlsx(tsb.tinh({**YC, "he_thong": [ht]}), PS, [], tmp_path / "a.xlsx")
+    ws = load_workbook(tmp_path / "a.xlsx").worksheets[0]
+    assert ws.title == "Hệ thống hiện hữu" and [c.value for c in ws[3]] == [1, "Bơm", "75 l/s", "71,6 l/s", "GIỮ NGUYÊN", "có đường đặc tính"]
+    with pytest.raises(SystemExit, match=r"he_thong\[1\].*ket_luan"):
+        tsb.tinh({**YC, "he_thong": [{**ht, "ket_luan": "CÒN DÙNG"}]})

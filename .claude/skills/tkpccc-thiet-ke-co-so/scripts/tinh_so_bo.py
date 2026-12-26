@@ -4,7 +4,8 @@
 
 yeu_cau.json   {"phuong_an": [{"ten", "vung": [{"ten", "loai": "tu_dong|hong|ngoai_nha", "chat": "nuoc|bot", "q_ls", "t_phut",
                 "nong_do_pct" (chỉ vùng bọt), "nguon"}], "h_can_m", "nguon_h"}],
-                "hien_huu": {"bom_q_ls", "bom_h_m", "be_m3", "nguon"}}
+                "hien_huu": {"bom_q_ls", "bom_h_m", "be_m3", "nguon"},
+                "he_thong" (tuỳ chọn): [{"ten", "hien_co", "can", "ket_luan": "GIỮ NGUYÊN|SỬA|THAY|THÊM MỚI|CHƯA ĐỦ SỐ LIỆU", "ghi_chu"}]}
                Mỗi phương án chỉ liệt kê các vùng chữa cháy ĐỒNG THỜI (máy cộng hết). Chưa có số thì ghi null, không bỏ khoá.
 phat_sinh.json [{"ma" ("" khi chưa có trong danh mục), "ten", "dvt", "sl", "tinh_trang", "cach_uoc", "can_cu"}]
 Ra (mặc định cạnh yeu_cau.json): tinh_so_bo.json, tinh_so_bo.xlsx, khoi_luong_so_bo.json (tên dự án = tên thư mục ra, web tìm theo tên đó).
@@ -23,6 +24,7 @@ VAT_TU = Path(__file__).resolve().parents[4] / "03_DU_LIEU" / "vat_tu.json"
 LOAI = {"tu_dong": "Chữa cháy tự động", "hong": "Họng nước trong nhà", "ngoai_nha": "Chữa cháy ngoài nhà"}
 CHAT = {"nuoc": "Nước", "bot": "Bọt"}
 THIEU_SO = "CHƯA ĐỦ SỐ LIỆU"
+KET_LUAN = {"GIỮ NGUYÊN": "xanh", "SỬA": "vang", "THAY": "do", "THÊM MỚI": "do", THIEU_SO: "vang"}      # kết luận -> màu ô
 GHI_CHU = ("Mỗi phương án cộng mọi vùng liệt kê: chỉ liệt kê vùng chữa cháy đồng thời.",
            "Lưu lượng vùng bọt lấy theo dung dịch (nước + chất tạo bọt); chỉ phần nước tính vào bể.",
            "Cột áp hiện có là trị số danh định của bơm; lưu lượng cần khác danh định thì phải tra đường đặc tính bơm.",
@@ -109,8 +111,13 @@ def tinh(yc: dict) -> dict:
                        "ket_luan": THIEU_SO if thieu else "ĐỦ" if chenh >= 0 else "THIẾU", "thieu_so": thieu})
         ra.append({"ten": pa.get("ten") or f"Phương án {i}", "vung": vung, "tong_q_ls": q, "tong_nuoc_m3": be,
                    "tong_chat_tao_bot_l": _tong([v["chat_tao_bot_l"] for v in vung]), "h_can_m": h, "nguon_h": pa.get("nguon_h") or "", "so_sanh": ss})
+    ht = yc.get("he_thong") or []
+    for i, h in enumerate(ht, 1):
+        thieu = [k for k in ("ten", "hien_co", "can") if not h.get(k)] if isinstance(h, dict) else ["ten"]
+        if thieu or h.get("ket_luan") not in KET_LUAN:
+            loi.append(f"he_thong[{i}]: " + (f"thiếu {', '.join(thieu)}" if thieu else f"ket_luan = {h.get('ket_luan')!r}, chỉ nhận {', '.join(KET_LUAN)}"))
     _bao_loi("yeu_cau.json", loi)
-    return {"hien_huu": hh, "phuong_an": ra, "ghi_chu": list(GHI_CHU)}
+    return {"hien_huu": hh, "phuong_an": ra, "he_thong": ht, "ghi_chu": list(GHI_CHU)}
 
 
 def khoi_luong(ps: list, du_an: str) -> tuple[dict, list]:
@@ -229,7 +236,16 @@ def xlsx(kq: dict, ps: list, ngoai: list, ra: Path) -> None:
         r = dong(s2, [i] + [d.get(k) for k in ("ma", "ten", "dvt", "sl", "tinh_trang", "cach_uoc", "can_cu")] + [ly_do.get(id(d), "có")])
         if id(d) in ly_do:
             s2.cell(r, 9).fill = to["vang"]
-    for ws, rong in ((s1, (30, 22, 12, 12, 24, 12, 16, 16, 18)), (s2, (5, 18, 40, 8, 10, 18, 45, 45, 40)), (s3, (60, 12, 10, 70))):
+    cot = [(s1, (30, 22, 12, 12, 24, 12, 16, 16, 18)), (s2, (5, 18, 40, 8, 10, 18, 45, 45, 40)), (s3, (60, 12, 10, 70))]
+    if kq["he_thong"]:
+        s0 = wb.create_sheet("Hệ thống hiện hữu", 0)
+        tieu_de(s0, "HỆ THỐNG HIỆN HỮU SO VỚI YÊU CẦU CỦA CÔNG NĂNG MỚI", 1)
+        dong(s0, ["TT", "Hệ thống", "Hiện có", "Cần", "Kết luận", "Điều kiện, việc phải làm"], dau=True)
+        for i, h in enumerate(kq["he_thong"], 1):
+            s0.cell(dong(s0, [i] + [h.get(k) for k in ("ten", "hien_co", "can", "ket_luan", "ghi_chu")]), 5).fill = to[KET_LUAN[h["ket_luan"]]]
+        cot.append((s0, (5, 30, 42, 42, 20, 60)))
+        wb.active = 0
+    for ws, rong in cot:
         for i, w in enumerate(rong):
             ws.column_dimensions["ABCDEFGHI"[i]].width = w
         ws.page_setup.paperSize, ws.page_setup.orientation, ws.page_setup.fitToHeight = 9, "landscape", 0

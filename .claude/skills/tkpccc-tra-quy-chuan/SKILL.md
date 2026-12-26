@@ -28,6 +28,9 @@ Bảng tra: `01_TRI_THUC/02_PHAP_LY_THAM_DINH/goc/tra-theo-truong-hop.md` (5 vă
 | Có thuộc diện thẩm định thiết kế không; thẩm định hay thẩm duyệt điều chỉnh | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/nghi-dinh-tham-dinh-dieu-chinh.md` (Phụ lục III, mục 5–8), `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cv-2360-cahn-1183-c07-dien-tham-dinh.md` |
 | PC07 trả lời hồ sơ thế nào, hay yêu cầu sửa gì | `01_TRI_THUC/02_PHAP_LY_THAM_DINH/cong-van-pc07-huong-dan.md` (danh mục soát, không phải căn cứ) |
 | Bậc chịu lửa, cấp nguy hiểm cháy kết cấu | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-phu-luc-h.md` |
+| Giới hạn chịu lửa của cấu kiện theo bậc chịu lửa (Bảng 4); khi nào xà gồ, tấm lợp mái được miễn | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-dieu-2-5-3.md` |
+| Hạng nguy hiểm cháy và cháy nổ A–E của gian phòng, của nhà | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-phu-luc-c.md` (ghi căn cứ tới "Bảng C.1", "Điều C.2.1.1"…, không ghi cả "Phụ lục C") |
+| Tấm che ngoài dễ bung (thoát nổ) của gian phòng hạng A, B | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-phu-luc-a-1-2-7.md` |
 | Ngăn cháy, khoảng cách PCCC, giáp ranh | `01_TRI_THUC/04_NGAN_CHAY_CHIU_LUA/qcvn06-dieu-4.md`, `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/giap-ranh-khoang-cach-pccc.md`, `02_DIEU_KHOAN/04_NGAN_CHAY_CHIU_LUA/SKILL_ngan_chay_cong_nang.md` |
 | Đường, bãi đỗ xe chữa cháy, thang máy chữa cháy, CNCH | `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/qcvn06-dieu-6.md`, `01_TRI_THUC/03_GIAO_THONG_CUU_NAN/so-bo-thiet-ke-pccc.md` |
 | Thoát nạn: số lối ra, cửa, hành lang, cầu thang, khoảng cách | `02_DIEU_KHOAN/05_THOAT_NAN/SKILL_thoat_nan.md` (đọc trước) → `02_DIEU_KHOAN/**/MOD_*.md`, `02_DIEU_KHOAN/05_THOAT_NAN/PHU_LUC_G_QCVN06.md` |
