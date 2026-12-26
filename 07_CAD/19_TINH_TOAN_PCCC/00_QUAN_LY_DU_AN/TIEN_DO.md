@@ -18,7 +18,6 @@ Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONG
 - Nếu có phiên bản NFPA 204 tiếng Anh: so lại Bảng 9.2.4.2, bản tiếng Việt để trống hai ô Cd.
 - Nhánh trộn `main` sau này (14, 17, 18, 19) chạm cùng chỗ với 15 ở `Lenh.cs` (`DS_LENH`), `PhanHe.cs`, `PackageContents.xml`, `HUONG_DAN_SU_DUNG.md`, `LUAT.md`, `CuaSoTinhToan.cs`, `trang/KhungGia.cs`, `ThuCadTinh.cs`, `thu_*.ps1`: giữ dòng của cả hai bên.
 - Ghi nợ, chưa sửa, đều ở phần dùng chung:
-  - Lăn chuột đổi ô chọn: `LuoiThamSo` và hai lưới riêng của trang 10 đã chặn 26/12 (`b0c83c5`, hàm `LuoiThamSo.ChanLan`), đã dựng gói. Còn các lưới riêng có cột chọn ở `TrangTangAp.cs` (14, lưới cửa), `TrangDoRoi.cs` (17), `TrangAmThanh.cs` (18): đọc mã thấy cùng kiểu, chưa thử, chưa sửa; mỗi chỗ thêm một dòng `LuoiThamSo.ChanLan(g);` và một ca `KtLan`.
   - `TT_VeBang` (`05_NEN_TANG_TINH/cad/KhungCad.cs`): ô mở đầu bằng "=" bị AutoCAD hiểu là công thức, in `####` (lệnh của 15 tự bỏ dấu "="). Bảng đỏ theo màu hiện hành: đã sửa, đã vào `main`.
   - `TT_HkTenPhong` (13) không đọc tên phòng nằm trong block của nền kiến trúc: phòng ra tên "Vùng 1", trang có nhắc đặt lại.
   - `TT_TgHoiVung` (15) chép vòng hỏi phòng của `TT_HutKhoi` (13): sửa cách nhận phòng thì sửa cả hai.

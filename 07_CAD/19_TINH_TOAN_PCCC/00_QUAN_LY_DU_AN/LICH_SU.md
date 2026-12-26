@@ -499,3 +499,10 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Soát độc lập bốn góc rồi bác bỏ (32 phát hiện, 3 bị bác, nhiều cái trùng). Nặng nhất: gõ nhiệt độ thì máy vẫn lấy 30 Pa ở giữa trục, thang 14 tầng 35/26 °C ra ĐẠT dù tầng 14 còn 5,1 Pa.
 - Cách sửa mà lượt soát gợi ý (đổi 30 Pa thành áp lúc cửa mở, vẫn đặt ở giữa trục) cũng sai: cộng 19 % dự phòng thì báo 20,4 Pa trong khi cân bằng lưu lượng còn 13,4 Pa. Đặt áp tại cửa đang mở cũng không đủ: quét 4.000 hệ ngẫu nhiên thấy giếng cao, khe lớn lệch tới 24 Pa. Nên giải thẳng cân bằng từng tầng, bảng in lỗ và áp để cộng lại ra Q.
 - Bản vẽ mẫu người dùng gửi chạy lại với cách B: buồng thang 25.802 m³/h (cách A 2,293 m³/s, cách B 6,232 m³/s), khoang đệm 1.732 và 11.794 m³/h.
+
+## 2026-12-26 (16:45–17:50, máy ADMIN) — chặn lăn chuột ở lưới riêng của trang 14, 17, 18
+- Người dùng: "Chặn luôn". Ca `KtLan` thêm trước, chạy trên mã cũ: cả 7 cột chọn đều bị đổi trị. Trang 14: Loại, Mở của lưới cửa. Trang 17: Mẫu đèn, Loại phòng. Trang 18: Mẫu của hãng, Gắn, Loại phòng. Lưới "Từng cái" của trang 18 không có cột chọn.
+- Sửa: mỗi trang một dòng `LuoiThamSo.ChanLan(g)` ở hàm dựng lưới (`TaoLuoiCua`, `Noi`, `Luoi`). Trang 15 và 19 giữ cách chặn riêng. Hết nợ lăn chuột.
+- Kiểm trên `cf71f43`: `chay_thu` 890 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); lõi 10102 ca; `thu_mcp` 17 DAT; npm 68 đạt; `pytest` trong worktree 7 hỏng như lần trước (2 ca xuất Word đạt ở cây chính), `test_tinh_so_bo.py` không nạp được vì máy thiếu `openpyxl`. Chưa thử lăn chuột trong AutoCAD thật.
+- Gói đang dùng dựng từ `ecebb0f` (gồm cả thay đổi nhận vùng của phiên khác), đã chép sang chỗ AutoCAD tự nạp, DLL hai bên khớp. `thu_goi`: GOI DAT, 416 ca.
+- Bài học: hai phiên cùng dựng gói ở cây chính thì gói có thể bị thay giữa lúc `thu_goi` đang chạy. Lấy mã băm hai DLL trước và sau lượt thử; khác nhau thì kết quả không tính.
