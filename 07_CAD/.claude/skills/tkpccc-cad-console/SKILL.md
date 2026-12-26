@@ -41,6 +41,7 @@ Mỗi dòng = một câu trả lời cho một dấu nhắc; dòng trống = Ent
 mãi ⇒ **luôn chạy với giới hạn thời gian** (`$p.WaitForExit(180000)`, quá giờ thì `Stop-Process`), bật `07_CAD/04_KIEM_THU/canh_may.ps1` ngay sau khi tạo thư mục thử (câu lệnh ở đầu file),
 vì kịch bản kẹt ở chỗ hỏi điểm làm hết RAM trước khi hết giờ (sập máy 23/12), và đọc log để tìm dấu nhắc lệch. Mỗi lúc một accoreconsole trên cả máy.
 accoreconsole sập thì AutoCAD bung bảng "AutoCAD Error Report" lên màn hình người dùng: `canh_may.ps1` tự đóng, không gửi báo cáo (người dùng dặn 26/12). Script đã có cách chặn kẹt riêng thì gọi với `-ChiDongBang`.
+Để khỏi sập: đừng chạy bộ thử bóc khối lượng (`thu_kl.ps1`, `thu_kl_mau.ps1`) thẳng trên cây Google Drive. Đo 26/12 ở hai phiên: chạy tại chỗ lần nào cũng sập ở kịch bản `block`, chạy từ bản `git archive HEAD 07_CAD 03_DU_LIEU` giải ra ổ C thì đạt hết. Chưa tìm nguyên nhân.
 - `MINSERT`: tên, điểm, tỉ lệ X, **tỉ lệ Y (dòng trống = theo X)**, góc, số hàng, số cột, khoảng hàng, khoảng cột.
 - `TEXT` trong console kết thúc ngay sau 1 dòng chữ: KHÔNG thêm dòng trống (dòng trống sẽ lặp lại lệnh TEXT).
 - Chọn đối tượng: console không chọn được bằng toạ độ điểm (`Nothing Selected`); dùng `L` (đối tượng vừa tạo), `W x1,y1 x2,y2`, hoặc Enter
