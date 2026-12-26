@@ -97,7 +97,7 @@ Máy làm đúng vậy từ 24/12, in `khoang_thong_tang=` ("trừ thang" = tầ
 |---|---|---|
 | Phòng có tên mà không có vùng | bị bộ lọc bỏ: đọc `dong` (`bo_khu_khong_bao`, `bo_phong_giat`, `bo_ban_cong`, `bo_wc_hinh`, `bo_mat_con_wc`, `bo_cum`, `bo_hanh_lang_ben`, `bo_ngoai_nha`, `bo_mat_hep`) | đối chiếu luật; bỏ sai thì `vung_tu_dong` bấm điểm trong phòng |
 | m² lệch nhãn S= trên bản vẽ quá 1 m² | cầu khép sai chỗ, thiếu tường, nuốt WC | chồng ảnh, tìm cạnh không nằm trên mặt tường, dựng lại phòng đó |
-| Hành lang bị chẻ, không có cửa ở chỗ chẻ | hành lang lệch trục, rộng nối hẹp, vòng quanh khối phòng (máy chưa gộp được) | gộp: xoá các mảnh, vẽ một `net` `PCCC_VUNG` theo mặt tường. Hành lang nối nhau là MỘT vùng kể cả L, T, Z |
+| Hành lang bị chẻ, không có cửa ở chỗ chẻ | máy lấy khối cứng thì tự hợp (`dong`: `gop_hanh_lang=`); còn chẻ khi máy lấy cách cũ, bấm điểm từng phòng, nhánh dưới ba cửa không có chữ HÀNH LANG, có nét vẽ ngang miệng, hai nhánh khép vòng quanh một cột, hoặc bản vẽ còn vùng của lượt quét cũ (xoá vùng hành lang cũ rồi quét lại) | gộp: xoá các mảnh, vẽ một `net` `PCCC_VUNG` theo mặt tường. Hành lang nối nhau là MỘT vùng kể cả L, T, Z |
 | Hộp kỹ thuật, hộp gen, hộp PCCC nằm trong vùng ("lòi") | máy lấy cách cũ (`cach`:"cu", cách này không biết hộp); hộp to hơn 0,65 × 0,87 m; hộp đứng rời giữa phòng | thử `vung_tu_dong` `"cach":"khoi"` cho riêng phòng đó; vẫn lòi thì vẽ lại, khoét theo mặt ngoài hộp |
 | Cạnh vùng xiên hoặc cắt chéo góc phòng | hatch nổ thành nét, hoặc `doc` cắt còn 12 đỉnh | gọi lại `doc` có `"du_dinh":true` trước, rồi mới kết luận |
 | Một vùng ôm hai phòng có cửa giữa | cửa không nhận ra, tường vẽ một nét | tách bằng hai `net`; người dùng có thể dùng `PCCC_TACHVUNG` |

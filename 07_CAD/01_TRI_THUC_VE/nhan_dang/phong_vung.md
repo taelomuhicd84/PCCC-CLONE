@@ -191,7 +191,7 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
           (người dùng vẽ một vùng; trước đó tường đáy WC bắc cầu 6 m qua phòng trống, chia 14,26 | 6,60), Hoàng Gia T2 19,52 thành 18,77. Hai nét ngang ô cửa trùng đường cửa đóng là ngưỡng, không ghép thành tường.
        CÒN NỢ: Hai hộp cùng một bên hành lang: hốc giữa hai hộp bị khép thành vùng
        riêng. Hộp nằm ĐÚNG đầu miệng hành lang (cách miệng 0): dải cạnh hộp thành vùng riêng 0,5–0,9 m², hoặc hành lang nhập vào sảnh (hộp sâu 400 trong hành lang 1,5 m, sâu
-       600 trong 1,8–2,1 m). Hành lang lệch trục, hành lang rộng nối hẹp, hành lang VÒNG khép kín quanh khối phòng còn bị tách (chữ L, T, chữ thập
+       600 trong 1,8–2,1 m). Hành lang VÒNG quanh khối phòng nay là một vùng chữ C, miệng cuối còn hở dải 0,2 m (27/12); vòng quanh một cột còn hai vùng; nhánh dưới 3 cửa không có chữ còn bị tách (chữ L, T, chữ thập
        đã là một vùng từ 23/12). Cột to hơn tường ở miệng hành lang mở ra sảnh: hành lang nhập vào sảnh (15,8 + 48 thành 64); đã thử khép rồi gỡ, vì nó cắt ngang hành lang thẳng
        1,8 m ở cột (khung 7 `hoc_bao_chay`). Sảnh mở hết bề ngang ra hành lang (ca BB) tách rồi lại bị `nhap_dai` nhập. Ngoại lệ mép sàn ở 2 (a) làm sai hộp gen, góc phòng cạnh cột phẳng có nét mép sàn (18 nhà thử nhóm A2), giữ vì trường học. Mẩu tường chữ L dưới 4 m đứng giữa hai
        cửa không chạm khối nào thì không thành khối (`ThemTuong2Net`), góc nhìn xuyên qua nó (nhà 958, 1241). Hành lang 1,2 m có hốc sâu dài 0,9–1,0 m đọc thành phòng (4 nhà);
@@ -216,6 +216,13 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
           nào cũng có ca hỏng;
        7. HÀNH LANG NỐI HÀNH LANG (chữ L, chữ T, chữ thập) mà miệng trống hẳn là MỘT vùng, dù nhánh dài (người dùng 22/12); có nét cửa trong miệng thì tách. Lúc RẢI mới cắt thành dải
           thẳng, mỗi dải một hàng giữa bề rộng (`07_CAD/01_TRI_THUC_VE/ve/bao_chay/rai_dau_bao.md`);
+          miệng lệch mép, miệng rộng hơn 3 m, hành lang không chữ hình L (27/12 `MiengHanhLang` nhớ miệng, `HopHanhLang` hợp vùng ở bước cuối, sau khi chọn cách): hai bên ĐỀU là hành lang trong nhà (`LaHanhLangNhieuCua`: chữ HÀNH LANG, hoặc hình hành lang không tên phòng có
+          cửa có cánh sang từ 3 mặt) thì cũng một vùng; nét đứt, nét trục kiểu chấm gạch trong miệng không tính, một nét liền là giữ hai vùng (nét trục vẽ nét liền còn bị coi là vật). Bên kia là sảnh (chữ SẢNH,
+          sảnh trước thang bộ), phòng, gian mở mang tên phòng khác dù có cả chữ HÀNH LANG, hành lang bên, ban công, lô gia không chữ (phía dài nhìn ra ngoài nhà toàn lan can): như cũ (bẫy 29). Buồng thang hở, ban công có chữ,
+          phòng giặt, ram dốc: bước sau đã bỏ nên không còn vùng để hợp. Hốc, nhánh cụt không cửa đã nhập vào từng khúc trước khi hợp nên vẫn thuộc hành lang. Vùng vẽ sẵn, phòng đang chia khoang dầm, vùng lấy từ cách cũ không hợp.
+          CÒN HỞ (vẫn tách): nhánh dưới 3 cửa không có chữ; hành lang không chữ HÀNH LANG mà có ghi chú HỘP CỨU HỎA, TỦ ĐIỆN, LỐI THOÁT NẠN, EXIT, HỘP KT (máy đọc là tên phòng); hai hành lang nối nhau khép vòng: quanh khối phòng (ba
+          miệng đầu hợp thành chữ C, miệng cuối để hở), quanh cột góc cạnh sảnh thang máy, cột đứng giữa miệng; hành lang đang chia khoang dầm; khi máy lấy cách cũ; bấm điểm lấy diện tích.
+          Mẫu: nhà ở xã hội tầng 2, 47,74 + 118,34 + 30,36 thành 196,43 (miệng 1,6 m lệch 0,4 m; miệng 4,5 m);
        8. KHẤC CỦA PHÒNG (`KhacRong`): ranh chỉ được kẻ thẳng qua khấc khi trong khấc TOÀN cột hoặc tường đặc (không còn ô trống 0,1 × 0,1 m nào). Có lòng hộp, phòng bên, lối cửa thụt hay
           khoảng trống thì ranh đi theo mặt tường, chừa khấc ra. Đồ cong hai nét ở góc phòng (bồn tắm góc, buồng tắm kính) đặt trên sàn: không khoét khỏi phòng. Mẫu: karaoke SV T2 "20,1",
           T3 "16,31", "16,22"; nhà phố T2 "9,83".

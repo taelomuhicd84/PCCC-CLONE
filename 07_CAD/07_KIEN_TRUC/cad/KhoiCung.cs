@@ -90,6 +90,7 @@ namespace TKPCCC
             public List<KeyValuePair<Point2d, string>> Chu = new List<KeyValuePair<Point2d, string>>(); // chữ ngoài block chú thích (tên phòng)
             public List<Point2d> ChuChen = new List<Point2d>();                // điểm chèn của từng chữ trong Chu (ChuVeO)
             public List<Point2d> KhongRai = new List<Point2d>();               // điểm trong phòng đã bỏ (WC, buồng thang, ô X...) và chỗ có thiết bị WC: Hoc8b không nhập hốc chứa nó vào hành lang (Rai.cs)
+            public List<List<Point2d>> MiengHL = new List<List<Point2d>>();    // miệng hành lang nối hành lang (MiengHanhLang), 4 đỉnh như Cau: cạnh q1-q2 giáp một mặt, q3-q0 giáp mặt kia; HopHanhLang hợp vùng ở bước cuối
             public List<Point2d[]> NetLanCan = new List<Point2d[]>();          // nét lan can cách cũ nhận ra (Rai.cs); GiapLanCan cộng thêm cặp nét < 80 mm
             public List<string> Go;                                            // xem: hatch bị loại (gỡ lỗi)
             public Dictionary<ObjectId, int> LoaiBlock = new Dictionary<ObjectId, int>();
@@ -805,6 +806,72 @@ namespace TKPCCC
             }).ToList();
         }
 
+        /// Có nét vẽ (không phải nét đứt, nét trục: n.NetDut) nằm trong ô q.
+        static bool CoNetTrongO(NenKhoi n, List<Point2d> q)
+        {
+            double e = 0.005 / n.M;
+            return n.Net.Any(s => Enumerable.Range(1, 9).Any(i => { Point2d z = s[0] + (s[1] - s[0]) * (i / 10.0); return TrongDaGiac(q, z) && CachVong(q, z) > e; }));
+        }
+
+        /// Phần ô mở q mà cả hai mặt f, g cùng giáp: cầu của góc chữ L vẽ hở còn phủ ô góc nằm trong bề dày tường (như Hoc8b).
+        static List<Point2d> MiengChung(NenKhoi n, List<Point2d> q, List<Point2d> f, List<Point2d> g)
+        {
+            Point2d[] a = { q[1], q[2] }, b = { q[0], q[3] };
+            double[] tf = DoanChung(a, b, 0.005 / n.M, new[] { f }), tg = DoanChung(a, b, 0.005 / n.M, new[] { g });
+            if (tf == null || tg == null || Math.Min(tf[1], tg[1]) <= Math.Max(tf[0], tg[0])) return q;
+            double t0 = Math.Max(tf[0], tg[0]), t1 = Math.Min(tf[1], tg[1]);
+            return new List<Point2d> { b[0] + (b[1] - b[0]) * t0, a[0] + (a[1] - a[0]) * t0, a[0] + (a[1] - a[0]) * t1, b[0] + (b[1] - b[0]) * t1 };
+        }
+
+        /// Người dùng 22/12: hành lang nối hành lang không qua cửa, không qua tường là MỘT vùng. Ở đây chỉ NHỚ miệng vào n.MiengHL, không đổi vùng: ghép sớm thì các bước lọc sau xét sai hình (buồng thang, hốc, sảnh thang máy).
+        /// Miệng = ô mở không cửa, không kính, trong ô không có nét vẽ, giữa hai mặt của vung đều là hành lang trong nhà (LaHanhLangNhieuCua, không chữ SẢNH; mặt không có hình hành lang mà mang tên phòng khác là gian mở, không phải hành lang), rộng hay hẹp, hai mép thẳng hay lệch.
+        /// giu: mặt không ghép (hành lang vòng, hành lang bên, sảnh trước thang bộ). Mặt có cạnh dài nhất nhìn ra ngoài nhà toàn lan can là ban công, lô gia không chữ: không ghép (hai đầu có thể là tường nên chỉ xét phía đó).
+        static void MiengHanhLang(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> giu)
+        {
+            Func<List<Point2d>, List<Point2d>> noi = q => { Vector2d w = (q[3] + (q[0] - q[3]) * 0.5 - (q[1] + (q[2] - q[1]) * 0.5)).GetNormal() * (0.01 / n.M); return new List<Point2d> { q[0] + w, q[1] - w, q[2] - w, q[3] + w }; }; // nét ngang miệng vẽ trùng mép tường cũng là vật trong ô
+            List<List<Point2d>> hl = vung.Where(f => (LaHanhLangKhoi(n, f) || HinhHanhLang(f, n.M)) && !giu(f) && !n.Chu.Any(c => (LaChuSanh(c.Value) || ChuanTen(c.Value).Contains("LOBBY")
+                || !HinhHanhLang(f, n.M) && !LaChuHanhLang(c.Value) && LaTenKhoang(c.Value)) && TrongDaGiac(f, c.Key))).ToList();
+            Func<List<Point2d>, List<Point2d>, bool> trongNha = (f, g) =>
+            {
+                if (!LaHanhLangNhieuCua(n, f, g, n.Mat)) return false;
+                Vector2d v = f.Select((p, i) => f[(i + 1) % f.Count] - p).OrderByDescending(w => w.Length).First().GetPerpendicularVector().GetNormal();
+                return !GiapLanCan(n, f, n.MatGoc, v) && !GiapLanCan(n, f, n.MatGoc, -v);
+            };
+            for (int i = 0; i < hl.Count; i++)
+                for (int j = i + 1; j < hl.Count; j++)
+                {
+                    KiemEsc();
+                    List<Point2d> a = hl[i], b = hl[j];
+                    List<List<Point2d>> mo = OMoGiua(n, a, b).Select(q => MiengChung(n, q, a, b)).ToList();
+                    if (mo.Count > 0 && !mo.Any(q => CoNetTrongO(n, noi(q))) && trongNha(a, b) && trongNha(b, a)) n.MiengHL.AddRange(mo);
+                }
+        }
+
+        /// Hợp hai vùng ở hai bên từng miệng hành lang đã nhớ, sau mọi bước lọc và sau khi chọn cách. Bên nào không còn vùng, đã cùng một vùng, bị giu, hoặc hợp ra vòng kín (quanh khối phòng, quanh cột) thì để nguyên. Không có gì để hợp: trả đúng danh sách vung.
+        static List<List<Point2d>> HopHanhLang(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> giu, GhiDong ed)
+        {
+            if (n == null || n.MiengHL.Count == 0) return vung;
+            List<List<Point2d>> kq = vung.ToList(), moi = new List<List<Point2d>>();
+            foreach (List<Point2d> q in n.MiengHL)
+            {
+                List<Point2d>[] ben = HaiBenKinh(q, n.M).Select(p => kq.FirstOrDefault(f => TrongDaGiac(f, p))).ToArray();
+                if (ben[0] == null || ben[1] == null || ben[0] == ben[1] || ben.Any(f => !moi.Contains(f) && giu(f))) continue;
+                Vector2d lan = (q[3] + (q[0] - q[3]) * 0.5 - (q[1] + (q[2] - q[1]) * 0.5)).GetNormal() * (0.001 / n.M); // lấn 1 mm vào hai bên như NoiQuaCau; sai số nối 1e-6 m: toạ độ lệch 0,01-0,5 mm sinh cạnh vụn, nối 2 mm thì hụt vòng, hợp không ra
+                List<List<Point2d>> h = BoolVung(ben[0], new List<Point2d> { q[0] + lan, q[1] - lan, q[2] - lan, q[3] + lan }, BooleanOperationType.BoolUnite, 1e-6 / n.M, null);
+                if (h != null && h.Count == 1) h = BoolVung(h[0], ben[1], BooleanOperationType.BoolUnite, 1e-6 / n.M, null);
+                if (h == null || h.Count != 1) continue;
+                List<Point2d> hop = BoThangHang(h[0], 0.002 / n.M);
+                kq[kq.IndexOf(ben[0])] = hop;
+                kq.Remove(ben[1]);
+                moi.RemoveAll(ben.Contains);
+                moi.Add(hop);
+            }
+            if (moi.Count == 0) return vung;
+            ed.WriteMessage("\n[TKPCCC] gop_hanh_lang=" + moi.Count + " m2=" + string.Join(",", moi.Select(f => Math.Round(Math.Abs(DienTichDaGiac(f)) * n.M * n.M, 1).ToString(CultureInfo.InvariantCulture)))
+                + TaiMat(moi) + " (hành lang nối hành lang qua chỗ không cửa, không tường: một vùng, lúc rải mới cắt thành dải).");
+            return kq;
+        }
+
         /// Mặt g nhập thêm mặt f cùng các dải ô mở giữa hai mặt. Null: giữa hai mặt chỉ có cửa, vách kính, tường, hoặc ghép không ra một vòng.
         static List<Point2d> NoiQuaCau(NenKhoi n, List<Point2d> f, List<Point2d> g)
         {
@@ -1040,7 +1107,7 @@ namespace TKPCCC
                 Func<Vector2d, bool> laBac = v => v.Length * m >= 0.7 || Math.Abs(v.DotProduct(dMieng)) >= 0.9 * v.Length * dMieng.Length; // thang có vế chạy dọc hành lang: bậc vuông góc miệng
                 List<Point2d> hoc = VungKhoiTaiDiem(n, g2 + ra.GetNormal() * e, out ld);
                 if (hoc == null || TrongDaGiac(d0, DiemTrongVong(hoc, 0.001 / m)) || Math.Abs(DienTichDaGiac(hoc)) >= Math.Abs(DienTichDaGiac(d0))
-                    || (LaHanhLangKhoi(n, hoc) && (!LaHanhLangKhoi(n, d0) || n.Net.Any(s => Enumerable.Range(1, 9).Any(i => { Point2d z = s[0] + (s[1] - s[0]) * (i / 10.0); return TrongDaGiac(q, z) && CachVong(q, z) > e; })))) // hành lang nối hành lang, miệng trống hẳn: một vùng (người dùng 22/12); d0 nhận theo HinhHanhLang (chữ L) thì chưa nối, chỉ nhận hốc
+                    || (LaHanhLangKhoi(n, hoc) && (!LaHanhLangKhoi(n, d0) || CoNetTrongO(n, q))) // hành lang nối hành lang, miệng trống hẳn: một vùng (người dùng 22/12); d0 nhận theo HinhHanhLang (chữ L), miệng > 3 m: MiengHanhLang
                     || n.Chu.Any(c => TrongDaGiac(hoc, c.Key)) || n.KhongRai.Any(p => TrongDaGiac(hoc, p)) || n.Bac.Any(s => s[0].GetDistanceTo(s[1]) * m >= 0.6 && laBac(s[1] - s[0]) && TrongDaGiac(hoc, s[0] + (s[1] - s[0]) * 0.5))) return 0;
                 // hốc mở TRỌN một phía: bề ngang hốc dọc miệng ≤ miệng (+10 %, 5 cm); khoảng rộng hơn miệng (sảnh vào ngoài nhà karaoke HA1 5,2 m, miệng 0,65 m) là khoảng khác
                 Vector2d dm = dai[k][1] - dai[k][0];

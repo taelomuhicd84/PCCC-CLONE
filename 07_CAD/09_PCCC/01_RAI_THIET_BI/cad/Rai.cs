@@ -2137,6 +2137,7 @@ namespace TKPCCC
                 thang.CachVi = "cách cũ " + so(tC, demU(uC)) + "; khối cứng " + so(tK, demU(uK)) + "; vì " + viSao;
                 List<string> ghi = new List<string>(), chan = new List<string>(), cs = new List<string>();
                 List<List<Point2d>> tT = kh ? tK : tC, ngoai = (kh ? vK : vC).Where(f => !tT.Contains(f)).ToList();
+                bool coHop = false; // có hành lang vừa hợp (HopHanhLang)
                 // Một nhóm vùng đã chọn cách (khi): ghép cụm rồi ghi chỗ soát; thuoc = điểm thuộc nhóm. Trả vùng của cách thắng sau khi ghép.
                 Func<bool, List<List<Point2d>>, List<List<Point2d>>, bool, Func<Point2d, bool>, List<List<Point2d>>> gop = (khi, aC, aK, vun, thuoc) =>
                 {
@@ -2152,6 +2153,12 @@ namespace TKPCCC
                         || a.VungBo.Where(x => !coNhan || x.Value != "hành lang bên" && x.Value != "ô hẹp, buồng đệm").Select(x => x.Key).Concat(coNhan ? new List<List<Point2d>>() : a.HLBo).Concat(a.SanBo).Concat(a.OXBo).Any(z => DtChung(f, z) * t.M * t.M > 0.1);
                     if (!vun && !catHet) vA = GhepCum(vA, vB, ngoai, a.ChuS, a.ChuSTen, a.TenXet.Where(x => !vA.Concat(ngoai).Any(x.Value)).ToList(), f => a.TenXet.Any(x => x.Value(f)),
                         f => a.ChaKhoang.Contains(f) || b.ChaKhoang.Contains(f), k.Nen, !khi, khuBo, t.M, ghi, chan, daBao, k.CanhTruot);
+                    if (khi) // vùng GhepCum lấy từ cách cũ, phòng đang chia khoang dầm: không hợp
+                    {
+                        List<List<Point2d>> hop = HopHanhLang(k.Nen, vA, f => !aK.Contains(f) || a.ChaKhoang.Contains(f), k.Ed);
+                        coHop |= hop != vA;
+                        vA = hop;
+                    }
                     double[] phuA, phuB;
                     int[] chuaA, chuaB;
                     SoHaiCach(vA, vB, out phuA, out chuaA, out phuB, out chuaB);
@@ -2188,7 +2195,7 @@ namespace TKPCCC
                         + "; khối cứng " + so(cuaTang(tK, i), demTang(uK, i)) + "; vì " + chon[i].Item2 + ")").ToList();
                 }
                 if (ghi.Count > 0) thang.CumGhep = ghi;
-                if (rieng || ghi.Count > 0 || (kh ? vK.Count < coK : vC.Count < coC)) thang.VungGhep = tT.Concat(ngoai).ToList();
+                if (rieng || coHop || ghi.Count > 0 || (kh ? vK.Count < coK : vC.Count < coC)) thang.VungGhep = tT.Concat(ngoai).ToList();
                 thang.SoCanSoat = chan.Count + cs.Count;
                 cs.InsertRange(0, chan);
                 thang.CanSoat = cs; // RaiLoi in sau khi so với chữ S
@@ -3363,6 +3370,8 @@ namespace TKPCCC
                             // bằng mặt của chính nó; hành lang đã bỏ (hành lang bên) thì không nhận sảnh. Chỉ khối cứng: cách cũ không giữ ô mở để biết miệng có cửa, có kính không. Sảnh có thang bộ hở thì để như cũ.
                             List<List<Point2d>> hlBo = truocLoc.Except(vung).ToList(), sanhNhap = new List<List<Point2d>>();
                             HashSet<List<Point2d>> daNhap = new HashSet<List<Point2d>>(); // mặt đã ghép vẫn là hành lang dù hộp bao đã rộng ra
+                            // hành lang nối hành lang (22/12): nhớ miệng trước khi nhập sảnh thang máy (nhập rồi thì trong hành lang có chữ SẢNH); hợp vùng ở bước cuối (HopHanhLang)
+                            if (nenKhoiRai != null) MiengHanhLang(nenKhoiRai, vung, f0 => coLo.Contains(f0) || conTach.Contains(f0) || sanhThang.Contains(f0));
                             foreach (List<Point2d> f0 in nenKhoiRai == null ? new List<List<Point2d>>() : sanhBo.Where(f0 => !thayBac(f0)).ToList())
                             {
                                 List<KeyValuePair<List<Point2d>, List<List<Point2d>>>> hlMo = vung.Concat(hlBo).Where(g => daNhap.Contains(g) || LaHanhLangKhoi(nenKhoiRai, g))
@@ -3819,7 +3828,19 @@ namespace TKPCCC
                 List<List<Point2d>> coSan = VungCoSan(db);
                 if (coSan.Count > 0)
                 {
+                    // Hành lang lượt trước đã hợp, hoặc người dùng gộp, tách, kéo đỉnh: TheoVungCoSan so từng khúc nên khúc còn lại, có khi cả hành lang, bị vẽ chồng. Khúc đã có vùng vẽ sẵn phủ quá nửa thì lấy vùng đó;
+                    // khúc chưa có thì vẫn vẽ (thà chồng một phần còn hơn mất vùng). Khung bao cả tầng (rộng quá 1,3 lần mọi khúc hành lang) không tính.
+                    Func<List<Point2d>, bool> laKhuc = f0 => tuy.Nen != null && tuy.Nen.MiengHL.Any(q => TuaKinh(f0, q, m));
+                    double dtKhuc = vung.Where(laKhuc).Sum(f0 => Math.Abs(DienTichDaGiac(f0)));
                     vung = TheoVungCoSan(vung, coSan, daCo);
+                    foreach (List<Point2d> khuc in vung.Where(f0 => !daCo.Contains(f0) && laKhuc(f0)).ToList())
+                    {
+                        List<List<Point2d>> phu = coSan.Where(z => Math.Abs(DienTichDaGiac(z)) <= 1.3 * dtKhuc && Math.Abs(DtChung(khuc, z)) * m * m > 0.1).ToList();
+                        if (phu.Sum(z => Math.Abs(DtChung(khuc, z))) <= 0.5 * Math.Abs(DienTichDaGiac(khuc))) continue;
+                        vung.Remove(khuc);
+                        vung.AddRange(phu.Where(daCo.Add));
+                    }
+                    if (tuy.Nen != null) tuy.Nen.MiengHL.RemoveAll(q => HaiBenKinh(q, m).Any(p => daCo.Any(z => TrongDaGiac(z, p)))); // vùng vẽ sẵn: không hợp với hành lang
                     if (daCo.Count > 0 && tuy.Them) ed.WriteMessage("\n[TKPCCC] them_da_co=" + daCo.Count + TaiMat(daCo) + " (phòng vừa bấm đã có vùng ở một phần: không thêm; kéo đỉnh vùng có sẵn hoặc vẽ tay polyline kín " + LAYER_VUNG + ").");
                     else if (daCo.Count > 0) ed.WriteMessage("\n[TKPCCC] theo_vung_co_san=" + daCo.Count + " (vùng " + LAYER_VUNG + " vẽ sẵn trong phòng: rải theo vùng đó, không vẽ chồng).");
                     if (tuy.Them)
@@ -3917,6 +3938,7 @@ namespace TKPCCC
                     + (nhanThem.Cot.Count < 2 ? " (không nhận được cột: chọn cả cột khi quét, hoặc vẽ polyline kín " + LAYER_VUNG + " từng khoang)" : " (nét khoang vẽ trên layer " + LAYER_KHOANG + ")"));
             }
 
+            if (tuy.KhoiCung && tuy.Chot == null) vung = HopHanhLang(tuy.Nen, vung, khoangChia.ContainsKey, ed); // ép "cach":"khoi"
             // Bước 1: tên phòng / KHO không nằm trong vùng nào, để soát phòng bị thiếu (WC, thang đã trừ ở GomKhu; ô X trừ ở đây)
             if (tatCa && (tuy.ChiVung || tuy.Chot != null))
             {
@@ -3948,6 +3970,7 @@ namespace TKPCCC
                 if (tuy.Chot != null && !tuy.Chot(vung.Select(phongCua).Distinct().ToList(), tenNgoai())) return;
                 if (tuy.VungGhep != null) foreach (List<Point2d> d in khoangChia.Keys.Where(d => !tuy.VungGhep.Contains(phongCua(d))).ToList()) { vung = vung.Where(f0 => f0 != d).ToList(); khoangChia.Remove(d); }
                 if (tuy.VungGhep != null) vung = vung.Where(d => tuy.VungGhep.Contains(phongCua(d))).Concat(tuy.VungGhep.Where(f0 => !vung.Any(d => phongCua(d) == f0)).SelectMany(f0 => khoangChia.Keys.Where(d => khoangChia[d] == f0).DefaultIfEmpty(f0))).ToList();
+                if (tuy.KhoiCung && tuy.ChuaSo) vung = HopHanhLang(tuy.Nen, vung, khoangChia.ContainsKey, ed); // cách cũ quá giờ: chưa qua bước gop của RaiTuChon
                 if (tuy.ChiVung) tuy.TenKhongVung = tenNgoai();
                 if (tuy.ChiVung && tuy.TenKhongVung.Count > 0) ed.WriteMessage("\n[TKPCCC] ten_khong_vung=" + tuy.TenKhongVung.Count + ": " + string.Join("; ", tuy.TenKhongVung));
                 // Người dùng 18/12: tự động ~90 %, người chỉ soát một ít. Chữ S của khu bỏ đúng luật (WC, thang, mái che...): trong ô X, hoặc tên gần nó nhất là tên khu, cách ≤ 1,5 m hay cùng ô.
