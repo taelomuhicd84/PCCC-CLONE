@@ -2,6 +2,18 @@
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
 
+## ĐANG LÀM 26/12: SỬA LẠI FILE GIAO HẠNG MỤC 14 (dừng 15:20 vì cửa sổ 5 giờ 95 %, hẹn làm tiếp sau 19:10)
+Ba file đã giao lúc 15:13 có ít nhất một chỗ sai, phiên chính tự thấy khi xem lại ảnh; đã báo người dùng.
+**VIỆC KẾ** (trong `12_KET_QUA/TKCS_MAU_01/`)
+1. KC15 (`lap.py`, khoá `quat`) viết quạt hút khói "không ghi giới hạn chịu lửa", trong khi ghi chú 2 của tờ PC1-16 ghi động cơ quạt chịu 300 độ C trong 2 giờ. Đối chiếu trị số này với đoạn a Điều D.9 QCVN 06 rồi viết lại
+   `nd`, `sua` và dòng "Hút khói" của bảng `he_thong`: chỉ còn thiếu cấp phòng nổ và lưu lượng ghi theo bản cũ.
+2. Dò mọi câu "chưa ghi, không ghi, chưa có, không có, chưa thể hiện" trong `doi_chieu.json` với chữ của cả hai bộ PDF gốc: chịu lửa, RTI, phản ứng nhanh, chống nổ, tĩnh điện, công suất loại B, dễ bung, bọt.
+   Đọc chữ mỗi trang một lần rồi mới dò từ khoá (lệnh cũ đọc lại tám lần nên quá 2 phút, đã dừng); chữ vẽ bằng nét thì xem ảnh ghi chú của tờ.
+3. Dựng lại, `kiem` 0 lỗi, xuất PDF, Word, Excel (mở Excel ẩn tính lại rồi lưu), xem trang đã đổi, gửi lại ba file, nêu mục nào đổi.
+4. Bộ thử: `06_THAM_DINH_PDF/test` 22 đạt, `10_DRIVE/test` 4 đạt; `.claude/skills`, `npm test`, `kiem_lien_ket.py` chưa có kết quả lúc ghi sổ, chạy lại nếu chưa có.
+5. SKILL `tkpccc-thiet-ke-co-so` bài học 10: thêm "đọc cả ghi chú chữ nhỏ ở góc tờ". Ghi ra, chưa làm: skill `tkpccc-xong-dau-muc` nên commit bằng `git commit -- <file>`, vì nhiều phiên chung một index (15:13 commit của hạng mục 14
+   cuốn theo ba file sổ tính toán của phiên khác; nội dung trùng bản phiên đó đã đẩy nên không mất gì).
+
 ## XONG 26/12: HẠNG MỤC 14 THIẾT KẾ CƠ SỞ, đã chạy trọn trên hồ sơ mẫu
 - Quy trình, lệnh, bài học: skill `tkpccc-thiet-ke-co-so`; mẫu đề bài `14_THIET_KE_CO_SO/DE_BAI_MAU.md`. Hồ sơ mẫu ở `12_KET_QUA/TKCS_MAU_01/` (không commit): sửa số trong `lap.py` rồi chạy lại các lệnh ở SKILL.
 - Đã giao ba file: PDF đúng form thẩm định (13 tờ, 16 kiến nghị, 15 khuyến cáo, 2 ngoài phạm vi), Word cùng số thứ tự, Excel bơm và bể, 23 dòng hệ thống hiện hữu, 47 dòng phát sinh.
