@@ -33,6 +33,9 @@ phần phát sinh để báo giá sau. PDF kiến nghị phải giống y form P
 - Soi lại hồ sơ này theo danh mục mục 4 mới (10 agent soi, 2 agent soát ngược, phiên chính mở lại bản vẽ từng mục): thêm 9 kiến nghị, 2 khuyến cáo, 1 góp ý trình bày; viết rộng 10 mục cũ; bỏ 9 mục sai hoặc trùng.
   Lời văn do phiên chính viết lại sau soát ngược chưa có người thứ hai đọc. **VIỆC KẾ:** thử quy trình trên một hồ sơ mù khác có công văn thật.
 - Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
+- 26/12, người dùng giao thêm: PDF `ve --loi` bấm ký hiệu tờ ("CC-05") trong ô ghi chú, hoặc số trang, ký hiệu trong bảng tóm tắt, thì sang đúng trang tờ đó. Đã xuất lại hai hồ sơ (50 và 127 ký hiệu trong ô, trang đích đúng hết;
+  hình và ghi chú không đổi). Đã bấm thật trong Chrome, đúng. 👤 CHƯA bấm thử trong Foxit (trình xem của người dùng, cần cấp quyền điều khiển): nếu Foxit chọn ô chữ thay vì nhảy trang thì đặt cờ ReadOnly cho
+  FreeText (mất kéo, sửa ô trong Foxit) hoặc đưa chữ của ô vào nội dung trang. Cả bộ: `npm test` 68 đạt; pytest 112 đạt, 1 đỏ vì đúng 3 đường dẫn mẫu nói trên; không chạy `chay_thu` vì không sửa `07_CAD/`.
 
 ## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng
 Tiến độ chi tiết + bước kế: `13_HSNT/00_QUAN_LY_DU_AN/TIEN_DO.md` (đọc file đó để làm tiếp).

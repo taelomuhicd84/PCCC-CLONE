@@ -107,7 +107,7 @@ def test_loi_chi_trang_co_loi(tmp_path):
     tt = " ".join(ra[0].get_text().replace("\xa0", " ").split())
     assert "TÓM TẮT LỖI TRÊN BẢN VẼ" in tt and "HỒ SƠ.pdf — 3 trang có lỗi / 5 trang; 5 mục" in tt and "Loại hồ sơ: THẨM ĐỊNH. Thuộc diện." in tt
     assert "Mẫu: “Ghi chú mẫu”" in tt and "KC1" in tt and "Tường EI 60" not in tt and "Đổi cỡ chữ" not in tt
-    assert [x["page"] for x in ra[0].get_links()] == [1, 1, 1, 2, 3]
+    assert [x["page"] for x in ra[0].get_links() if x["from"].width > 600] == [1, 1, 1, 2, 3]      # liên kết cả dòng
     for so, ma in ((1, ["1", "2", "KC1"]), (2, ["3"]), (3, ["4"])):
         p = ra[so]
         o = {a.info["title"]: a.rect for a in p.annots() if a.type[1] == "FreeText"}
@@ -128,6 +128,48 @@ def test_loi_chi_trang_co_loi(tmp_path):
     dc["kien_nghi"][0]["trang"] = [9]
     with pytest.raises(SystemExit, match="kien_nghi 1: trang"):
         gc.ve_loi(vao, dc, tmp_path / "x.pdf")
+
+
+def _loi_nho(tmp_path, khung: list, kien_nghi: list):
+    """Bản vẽ 5 trang trống; `khung` [(số khung, trang)], `kien_nghi` [(to, trang, số khung, sua)]. Trả PDF giao, trang 0 là tóm tắt."""
+    doc = pymupdf.open()
+    for _ in range(5):
+        doc.new_page(width=600, height=400)
+    doc.save(tmp_path / "ban_ve.pdf")
+    gc.ve_loi(tmp_path / "ban_ve.pdf", {
+        "ghi_chu": [{"khung": s, "trang": t, "kieu": "khung", "hop": [300, 200, 360, 260]} for s, t in khung],
+        "kien_nghi": [{"loai": "KN", "he_thong": "Chữa cháy", "to": a, "trang": t, "khung": [s], "noi_dung": "x", "sua": c} for a, t, s, c in kien_nghi]}, tmp_path / "ra.pdf")
+    return pymupdf.open(tmp_path / "ra.pdf")
+
+
+def _dich(p) -> dict:
+    """{mã mục: [trang mà các ký hiệu tờ trong ô ghi chú dẫn tới]}"""
+    return {a.info["title"]: [x["page"] for x in p.get_links() if a.rect.contains(x["from"])] for a in p.annots() if a.type[1] == "FreeText" and a.info["title"] != "PCCC"}
+
+
+def test_loi_bam_ky_hieu_to_sang_trang(tmp_path):
+    """Bấm "CC-03" trong ô ghi chú hay bảng tóm tắt thì sang trang tờ đó; tờ không có trong file (CC-05), ký hiệu dài hơn (CC-030, CC-03.1) thì không có liên kết."""
+    ra = _loi_nho(tmp_path, [(1, 2), (1, 3), (2, 3)], [(["CC-02", "CC-03"], [2, 3], 1, "CC-02: sửa theo CC-03, CC-030, CC-03.1, CC-05"), (["CC-03"], [3], 2, "CC-03: sửa")])
+    chu = [(ra[0].get_textbox(x["from"] + (1, 1, -1, -1)).strip(), x["page"]) for x in ra[0].get_links() if x["from"].width < 39]
+    assert chu == [("2", 1), ("3", 2), ("CC-02", 1), ("CC-03", 2), ("CC-02", 1), ("CC-03", 2), ("3", 2), ("CC-03", 2), ("CC-03", 2)]
+    assert [_dich(ra[1]), _dich(ra[2])] == [{"PCCC [1]": [1, 2]}, {"PCCC [1]": [1, 2], "PCCC [2]": [2]}]
+    for so in (1, 2):
+        p = ra[so]
+        assert all((x["to"].x, x["to"].y) == ((265, 165) if x["page"] == so else (0, 0)) for x in p.get_links())      # đang ở chính tờ đó: tới chỗ khoanh
+        loai = [ra.xref_get_key(x, "Subtype")[1] for x, *_ in p.annot_xrefs()]
+        assert "/FreeText" not in loai[loai.index("/Link"):]         # liên kết nằm trên ô chữ thì mới bấm được
+
+
+def test_loi_ky_hieu_to_ca_hiem(tmp_path):
+    """Ký hiệu rỗng, toàn số, trùng ở hai trang, một tờ nhiều trang; tờ không có trong file thì bấm không nhảy nhầm; ký hiệu không bị ngắt đôi."""
+    ra = _loi_nho(tmp_path, [(1, 2), (1, 3), (2, 4), (3, 2)], [(["", "KT-01"], [2, 3], 1, "KT-01: sửa"), (["KT-01"], [5, 4], 2, "KT-01: đổi"), (["02", "CC-09"], [2, 5], 3, "Lắp 02 bình")])
+    assert [_dich(ra[i]) for i in (1, 2, 3)] == [{"PCCC [1]": [2], "PCCC [3]": []}, {"PCCC [1]": [2]}, {"PCCC [2]": [3]}]
+    o = ra[0].search_for("CC-09")
+    assert len(o) == 1 and not any(x["from"].intersects(o[0]) for x in ra[0].get_links())
+    for n in range(24):
+        p = pymupdf.open().new_page(width=150, height=300)
+        p.insert_htmlbox(p.rect, gc._p("sửa " * n + "TM-KT-01 và BC 05 đổi", 10), css=gc.CSS, archive=gc.ARCHIVE)
+        assert [t for _, t in gc._o_ky_hieu(p, {"TM-KT-01": 1, "BC 05": 2})] == [1, 2], n
 
 
 def test_o_chu_ne_bang_dan_dang_anh(monkeypatch):

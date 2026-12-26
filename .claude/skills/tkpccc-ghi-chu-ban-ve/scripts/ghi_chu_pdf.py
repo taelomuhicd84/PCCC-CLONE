@@ -332,7 +332,8 @@ def danh_so(kien_nghi: list) -> list:
 
 
 def _p(chu: str, co: float, mau: str = "#d91a1a", dam: bool = True, them: str = "") -> str:
-    return f'<p style="font-size:{co:.2f}pt;color:{mau};font-weight:{"bold" if dam else "normal"};{them}">{html.escape(chu)}</p>'
+    noi = re.sub(r"[A-ZĐ]+(?:-[A-ZĐ]+)*[-. ]\d+", r'<span style="white-space:nowrap">\g<0></span>', html.escape(chu))   # ngắt đôi ký hiệu tờ thì _o_ky_hieu không thấy
+    return f'<p style="font-size:{co:.2f}pt;color:{mau};font-weight:{"bold" if dam else "normal"};{them}">{noi}</p>'
 
 
 def _cho_khoanh(page: pymupdf.Page, muc: dict, k: float) -> pymupdf.Rect | None:
@@ -414,8 +415,22 @@ def _kep(p: pymupdf.Point, r: pymupdf.Rect) -> pymupdf.Point:
     return pymupdf.Point(min(max(p.x, r.x0), r.x1), min(max(p.y, r.y0), r.y1))
 
 
+def _o_ky_hieu(page: pymupdf.Page, trang_cua: dict, vung: pymupdf.Rect | None = None) -> list:
+    """[(ô, trang gốc)] của từng ký hiệu tờ ("CC-05") in trên trang, theo `trang_cua` {ký hiệu: trang gốc}. Đo từng chữ nên ô không dính dấu câu."""
+    mau, ra = re.compile(r"(?<!\w)(?:" + "|".join(map(re.escape, sorted(trang_cua, key=len, reverse=True))) + r")(?!\w|[-.]\d)"), []
+    for b in page.get_text("rawdict", clip=vung)["blocks"] if trang_cua else []:
+        for d in b.get("lines", []):
+            chu = [c for s in d["spans"] for c in s["chars"]]
+            for m in mau.finditer("".join(c["c"] for c in chu).translate({0xAD: "-", 0xA0: " "})):     # xem _sua_unicode
+                o = pymupdf.Rect(chu[m.start()]["bbox"])
+                for c in chu[m.start() + 1:m.end()]:
+                    o |= c["bbox"]
+                ra.append((o, trang_cua[m.group()]))
+    return ra
+
+
 def _tom_tat(dc: dict, ds: list, ten: str, n: int, so_trang: int) -> tuple[pymupdf.Document, list]:
-    """Trang A4 ngang "TÓM TẮT LỖI TRÊN BẢN VẼ"; trả (tài liệu, [(trang tóm tắt, ô dòng, mã)])."""
+    """Trang A4 ngang "TÓM TẮT LỖI TRÊN BẢN VẼ"; trả (tài liệu, [(trang tóm tắt, các ô của dòng, mã)])."""
     cot = (("TT", 40), ("Trang gốc", 62), ("Ký hiệu", 78), ("Hệ thống", 122), ("Nội dung cần sửa", 480))
     doc, o_dong, y, page = pymupdf.open(), [], 0.0, None
     lhs = dc.get("loai_ho_so") or {}
@@ -424,17 +439,18 @@ def _tom_tat(dc: dict, ds: list, ten: str, n: int, so_trang: int) -> tuple[pymup
     if lhs.get("ten"):
         dau.append(_p(f"Loại hồ sơ: {lhs['ten']}. {lhs.get('dien', '')}", 9.5, "#000"))
 
-    def dong(o: list, nen=None) -> pymupdf.Rect:
+    def dong(o: list, nen=None) -> list:
         nonlocal y
         cao = max(_cao(h, w - 8) for h, (_, w) in zip(o, cot)) + 7
-        x = 30.0
+        x, ra = 30.0, []
         for h, (_, w) in zip(o, cot):
             r = pymupdf.Rect(x, y, x + w, y + cao)
+            ra.append(r)
             page.draw_rect(r, color=(0, 0, 0), fill=nen, width=0.6)
             page.insert_htmlbox(r + (4, 3, -4, 0), h, css=CSS, archive=ARCHIVE)
             x += w
         y += cao
-        return pymupdf.Rect(30, y - cao, x, y)
+        return ra
 
     def trang_moi():
         nonlocal page, y
@@ -581,8 +597,33 @@ def ve_loi(pdf_vao: Path, dc: dict, pdf_ra: Path, anh: Path | None = None) -> di
     tt, o_dong = _tom_tat(dc, ds, ten, n, len(trang))
     doc.insert_pdf(tt, start_at=0)
     dau_tien = {ma: next(t for t in trang if any(x[0] == ma for x in theo_trang[t])) for ma, _ in ds}
-    for so, r, ma in o_dong:                              # bấm dòng tóm tắt sang trang có lỗi
-        doc[so].insert_link({"kind": pymupdf.LINK_GOTO, "from": r, "page": tt.page_count + trang.index(dau_tien[ma]), "to": pymupdf.Point(0, 0)})
+    def cap(m: dict) -> dict:
+        """{ký hiệu tờ: trang gốc} của một mục, chỉ tờ có trong file giao. Ký hiệu toàn số thì bỏ: trùng với số lượng trong câu."""
+        doi, ra = m["to"] * len(m["trang"]) if len(m["to"]) == 1 else m["to"], {}
+        for a, t in zip(doi, m["trang"]) if len(doi) == len(m["trang"]) else []:
+            if a.strip() and not a.strip().isdigit() and t in theo_trang:
+                ra.setdefault(a.strip(), t)
+        return ra
+
+    chung: dict = {}
+    for _, m in reversed(ds):
+        chung.update(cap(m))
+    trang_cua = {ma: {**chung, **cap(m)} for ma, m in ds}  # hai tờ trùng ký hiệu: ưu tiên tờ của chính mục đó
+
+    def noi(so: int, o: pymupdf.Rect, t: int, diem=(0, 0)) -> None:
+        doc[so].insert_link({"kind": pymupdf.LINK_GOTO, "from": o, "page": tt.page_count + trang.index(t), "to": pymupdf.Point(diem)})
+
+    for so, o, ma in o_dong:                              # bấm dòng tóm tắt sang trang có lỗi đầu tiên; bấm số trang, ký hiệu tờ thì sang đúng tờ đó
+        for x in (o[0], o[3] | o[4]):                     # chừa cột Trang gốc, Ký hiệu: tờ không có trong file thì đừng nhảy nhầm sang tờ khác
+            noi(so, x, dau_tien[ma])
+        for x, t in _o_ky_hieu(doc[so], {str(t): t for t in trang}, o[1]) + _o_ky_hieu(doc[so], trang_cua[ma], o[2] | o[4]):
+            noi(so, x, t)
+    for i, (t, r, _, _, _, ma) in enumerate(o_chu):       # bấm "CC-05" trong ô ghi chú sang tờ đó; chèn sau cùng để liên kết nằm trên FreeText
+        khoanh = next((o for x, _, o in theo_trang[t] if x == ma and o), None)
+        for o, t2 in _o_ky_hieu(chu_tam[i], trang_cua[ma]) if ma else []:
+            tai_cho = khoanh and t2 == t                  # đang ở chính tờ đó: cuộn tới chỗ khoanh
+            noi(tt.page_count + trang.index(t), o + (r.x0, r.y0, r.x0, r.y0), t2,
+                (max(0, khoanh[0].x0 - 35), max(0, khoanh[0].y0 - 35)) if tai_cho else (0, 0))
     _sua_unicode(doc, range(1, tt.page_count + 1))
     _ghi(doc, pdf_ra)
     if anh:

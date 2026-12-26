@@ -294,3 +294,6 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 - Mở hạng mục 14 Thiết kế cơ sở (người dùng giao): thư mục `14_THIET_KE_CO_SO/`, SKILL `tkpccc-thiet-ke-co-so`; đọc hồ sơ mẫu, lưu dữ kiện trên máy. Quyết định: PDF dùng lại nguyên lệnh `ve --loi`
   để form giống hệt thẩm định; chưa có script tính toán, chưa chạy thử quy trình, việc kế ở TIEN_DO.
 - Hồ sơ gốc cho thấy văn bản nghiệm thu đóng dấu ngày 12: kiến nghị 2 của hồ sơ kho, xưởng hoá chất giao cùng ngày chỉ sai tờ phải sửa (tờ ghi ngày 12 mới đúng), chưa sửa lại file đã giao.
+- PDF `ve --loi` bấm được như file mẫu người dùng đưa: liên kết GoTo đặt trên từng ký hiệu tờ trong ô ghi chú và trong bảng tóm tắt, chèn sau FreeText để nằm trên. Agent soát mã tìm ra, đã sửa kèm test:
+  ký hiệu rỗng làm lệnh sập; bấm tờ không có trong file thì liên kết cả dòng đưa nhầm sang tờ khác (nay chừa cột Trang gốc, Ký hiệu); ký hiệu trùng ở hai trang; "CC-05.1"; ký hiệu toàn số; ký hiệu bị ngắt hai dòng.
+  Kiểm bằng Chrome ẩn điều khiển qua DevTools: trình xem PDF trong ngăn trình duyệt của app không nhận cú bấm tự động, không dùng để kết luận được.

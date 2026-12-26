@@ -29,6 +29,8 @@ python -X utf8 $S ve   12_KET_QUA/<da>/ban_ve.pdf 12_KET_QUA/<da>/doi_chieu.json
   Không ghi căn cứ trên PDF (xem file Word). `TB`, `NP` không vẽ.
 - Chỗ khoanh lấy từ mục `ghi_chu` cùng số `khung` trên trang đó: `khung` là chính nó; `leader`, `callout` là quanh điểm `den`; mục có `phuong_an` bỏ qua. Không có chỗ khoanh thì ô ghi
   "(chưa xác định vị trí — xem toàn trang)": tìm cho ra vị trí rồi chạy lại.
+- Bấm được (người dùng dặn 2026-12-26): ký hiệu tờ ("CC-05") trong ô ghi chú, ký hiệu và số trang trong bảng tóm tắt sang đúng trang tờ đó. Trang lấy từ cặp `to` + `trang` cùng thứ tự;
+  tờ không có trong file, ký hiệu toàn số thì không có liên kết; ký hiệu của chính tờ đang xem thì cuộn tới chỗ khoanh. Dời ô trong Foxit thì liên kết không dời theo: sửa JSON rồi chạy lại.
 - Ô tự tìm chỗ trống gần đối tượng: không đè chữ của bản vẽ, khung tên (mặc định 14 % bên phải; khung tên chỗ khác thì đặt khoá gốc `khung_ten` [x0,y0,x1,y1] px ở zoom), mây, ô khác.
   Trang quá kín thì nới dải trắng dưới bản vẽ; lệnh trả về `noi_dai` = các trang bị nới.
 - Mây, mũi tên, ô chữ là annotation thật, sửa và xoá được; sửa chữ thì sửa `sua` trong JSON rồi chạy lại để Word khớp PDF. `ban_ve_goc` = tên file khách gửi, in ở tiêu đề và nhãn.
