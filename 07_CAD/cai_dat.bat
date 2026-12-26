@@ -6,12 +6,15 @@ rem   cai_dat.bat /lai  chi tro lai cac lien ket DA CO (build.bat goi): khong ca
 rem   cai_dat.bat /go   go lien ket va bien moi truong (khong xoa gi trong repo).
 rem Nguoi dung 26/11: doi ten / doi cho thu muc du an thi lien ket cu tro ve ban cu (AutoCAD nap plugin cu). Chay lai file nay o cho moi
 rem (hoac build.bat) la xong: lien ket cu (ke ca dang tro sang thu muc khac) bi go va tao lai ve day.
-rem Nguoi dung 26/12: du an nam tren Google Drive thi moi .dll mang dau "tai tu Internet" (Zone.Identifier ZoneId=3), .NET khong cho AutoCAD nap
+rem Nguoi dung 26/12: du an nam tren Google Drive thi Drive gan dau "tai tu Internet" (Zone.Identifier ZoneId=3) len .dll, .NET khong cho AutoCAD nap
 rem qua lien ket -> CHEP goi sang (cai_dat.ps1) thay cho lien ket; /lai chep lai ban chep lay tu chinh thu muc nay, nen build xong la co ban moi.
 setlocal
 set LOI=
 set "GOC=%~dp0"
 set "PLG=%APPDATA%\Autodesk\ApplicationPlugins"
+rem Nhan Google Drive bang luong user.drive.id: file nao tren do cung co, ke ca vua tao. Dau Internet thi den muon (DLL build xong 12 giay van chua co).
+set CHEP=
+2>nul (findstr "." <"%~f0:user.drive.id" >nul && set CHEP=1)
 if /i "%~1"=="/go" goto go
 
 if not exist "%GOC%TKPCCC.bundle\Contents\TKPCCC.Cad.dll" (
@@ -25,8 +28,6 @@ for /f "tokens=2 delims=:." %%c in ('chcp') do set "BANG_MA=%%c"
 chcp 65001 >nul
 for %%b in (TKPCCC.bundle TKPCCC_BotChat.bundle TKPCCC_YouTube.bundle) do if exist "%GOC%%%b\Contents" echo %GOC%..\03_DU_LIEU\vat_tu.json>"%GOC%%%b\Contents\nguon_vat_tu.txt"
 chcp %BANG_MA% >nul
-set CHEP=
-2>nul (findstr /B "ZoneId=3 ZoneId=4" <"%GOC%TKPCCC.bundle\Contents\TKPCCC.Cad.dll:Zone.Identifier" >nul && set CHEP=1)
 for %%b in (TKPCCC.bundle TKPCCC_BotChat.bundle TKPCCC_YouTube.bundle) do call :lien_ket %%b "%~1"
 set "DLL=%GOC%TKPCCC.bundle\Contents\TKPCCC.Cad.dll"
 if defined CHEP set "DLL=%PLG%\TKPCCC.bundle\Contents\TKPCCC.Cad.dll"
@@ -39,6 +40,8 @@ exit /b 0
 set "SRC=%GOC%%~1"
 set "DST=%PLG%\%~1"
 if not exist "%SRC%\Contents" goto :eof
+rem thu_gui.ps1 cat tam ban chep thanh *.bundle.tam: lan thu bi ngat giua chung thi tra ten lai o day, tru khi AutoCAD con mo.
+if exist "%DST%.tam" if not exist "%DST%" (tasklist | findstr /I "acad.exe" >nul || ren "%DST%.tam" "%~1")
 dir /AL /B "%PLG%" 2>nul | findstr /X /I /C:"%~1" >nul
 if not errorlevel 1 (
   rmdir "%DST%" || (echo [TKPCCC] Khong go duoc lien ket cu "%DST%". & set LOI=1 & goto :eof)
@@ -66,8 +69,8 @@ echo [TKPCCC] Da go. Mo lai AutoCAD de het tu nap.
 exit /b 0
 
 :go_mot
-rem rmdir khong /s: chi go lien ket. Thu muc that: cai_dat.ps1 chi xoa ban chep lay tu day, con lai giu nguyen.
 dir /AL /B "%PLG%" 2>nul | findstr /X /I /C:"%~1" >nul
-if errorlevel 1 goto chep
+if errorlevel 1 if defined CHEP goto chep
+rem rmdir khong /s: chi go lien ket; neu la thu muc that co file thi bao loi va giu nguyen.
 rmdir "%PLG%\%~1" && echo [TKPCCC] Da go lien ket "%PLG%\%~1".
 goto :eof

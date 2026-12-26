@@ -12,7 +12,7 @@ Plugin thiết kế PCCC cho AutoCAD 2021 trở lên: rải đầu báo cháy, �
    - Plugin Bot chat (cài riêng, lệnh `TKBOTCHAT`): lệnh `claude` (Claude Code CLI), lệnh `agy` (Antigravity, Gemini).
    - Plugin YouTube (cài riêng, lệnh `TKYOUTUBE`): Microsoft Edge WebView2 Runtime, 3 DLL WebView2 cạnh plugin; Brave (tuỳ chọn, chỉ khi muốn xem YouTube bằng Brave).
    Bấm "Chọn mục còn thiếu" rồi "Cài mục đã chọn". Phần mềm của hãng khác: Hub chỉ mở trang tải chính thức, anh tự cài rồi bấm "Quét lại máy". Mỗi lần cài đều hỏi lại; file cấu hình được sao lưu trước khi sửa; nhật ký ở `%APPDATA%\TKPCCC\hub.log`.
-   Hoặc cách cũ: chạy `07_CAD\cai_dat.bat`. File này tạo liên kết `TKPCCC.bundle` trong `%APPDATA%\Autodesk\ApplicationPlugins`. Gỡ: `07_CAD\cai_dat.bat /go`.
+   Hoặc cách cũ: chạy `07_CAD\cai_dat.bat`. File này đưa plugin vào `%APPDATA%\Autodesk\ApplicationPlugins` (tạo liên kết; dự án nằm trên Google Drive thì chép sang), các lần build sau tự cập nhật. Gỡ: `07_CAD\cai_dat.bat /go`.
 4. Tắt hẳn AutoCAD rồi mở lại. Dòng lệnh báo `[TKPCCC] Đã nạp plugin PCCC`. Không tự nạp thì gõ `NETLOAD` và chọn `TKPCCC.Cad.dll`.
 5. Bản quyền: gõ `PCCC_BANQUYEN`, nhập email, bấm Đăng ký (hoặc dán key) rồi Kích hoạt.
 6. Sau mỗi lần build lại: tắt hẳn AutoCAD rồi mở lại để nạp bản mới.
