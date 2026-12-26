@@ -139,7 +139,15 @@ public static partial class ThuTrangTl
         Kt("TG the NFPA 204: dat Cach, to rieng", PhienThongGio.Cach == PhienThongGio.NFPA && Htg("TGB_H") != null && Htg("28") != null && Ftg<Image>("anh") != null, PhienThongGio.Cach + " " + Vtg("TGB_H"));
         Kt("  so mau: Av can 26,8", Vtg("23").StartsWith("26,8"), Vtg("23")); GoTg("TGB_ZS", "4"); the.SelectedIndex = 0; Bom();
         Kt("  quay lai: 5 m va o dang go do 80 m2 con nguyen", Vtg("TGA_H") == "5" && Vtg("TGA_S") == "80", Vtg("TGA_H") + " " + Vtg("TGA_S"));
-        the.SelectedIndex = 1; Bom(); Kt("  the kia cung con 4 m", Vtg("TGB_ZS") == "4", Vtg("TGB_ZS")); GoTg("TGB_ZS", "3"); the.SelectedIndex = 0; Bom(); GoTg("TGA_H", "4,4"); GoTg("TGA_S", "76,3");
+        the.SelectedIndex = 1; Bom(); Kt("  the kia cung con 4 m", Vtg("TGB_ZS") == "4", Vtg("TGB_ZS")); GoTg("TGB_ZS", "3");
+        // ô Ws trống được: nền vàng, không đỏ; gõ thì thêm dòng kdh, xoá trống thì bớt
+        int hang = Gtg.Rows.Count; string avGon = Vtg("23"); DataGridViewRow ws = Htg("TGB_WS");
+        Kt("TG o Ws de trong: nen vang, van tinh", ws != null && Vtg("TGB_WS") == "" && ws.Cells[TG_GT].Style.BackColor == vang && avGon.StartsWith("26,8") && Ghi("TGB_WS").StartsWith("trống"), Vtg("TGB_WS") + avGon + Ghi("TGB_WS"));
+        GoTg("TGB_WS", "15"); Kt("  go 15: them dong kdh, khoi 622,99", Gtg.Rows.Count == hang + 1 && Vtg("16") == "622,99" && Vtg("TGB_WS") == "15", Gtg.Rows.Count + " / " + hang + " " + Vtg("16"));
+        foreach (bool nho in new bool[] { false, true }) { Size s0 = cs.Size; cs.Size = nho ? cs.MinimumSize : new Size(1280, 800); Bom(); Kt("  khong chu nao cut" + (nho ? ", cua so nho" : ""), CutTg() == "", CutTg()); Anh(cs, "tg_ws" + (nho ? "_nho" : "")); cs.Size = s0; Bom(); }
+        GoTg("TGB_WS", "5"); Kt("  go 5: do, co ly do", Htg("TGB_WS").Cells[TG_GT].Style.BackColor == doO && Ghi("TGB_WS").Contains("√Af"), Ghi("TGB_WS"));
+        GoTg("TGB_WS", ""); Kt("  xoa trong: het do, bot dong, so cu", Htg("TGB_WS").Cells[TG_GT].Style.BackColor == vang && Gtg.Rows.Count == hang && Vtg("23") == avGon, Gtg.Rows.Count + " / " + hang + " " + Vtg("23"));
+        the.SelectedIndex = 0; Bom(); GoTg("TGA_H", "4,4"); GoTg("TGA_S", "76,3");
 
         // ----- 6. tên khu vực, chọn vùng, bản vẽ khác -----
         TextBox ten = Ftg<TextBox>("ten"); ten.Focus(); ten.Text = "Sảnh A"; Gtg.Focus(); Bom(); Kt("TG sua ten khu vuc", PhienThongGio.Tinh(0).Ten == "Sảnh A" && ten.Text == "Sảnh A", PhienThongGio.Tinh(0).Ten);
