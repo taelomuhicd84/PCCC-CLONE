@@ -13,6 +13,8 @@ New-Item -ItemType Directory $BIN, $BINM, "$T\cad\TKPCCC.bundle\Contents", "$T\c
 'gia' | Set-Content "$T\cad\TKPCCC_BotChat.bundle\Contents\TKPCCC.BotChat.dll"
 $WV2 = 'Microsoft.Web.WebView2.Core.dll', 'Microsoft.Web.WebView2.WinForms.dll', 'WebView2Loader.dll'
 foreach ($f in $WV2) { 'gia' | Set-Content "$T\cad\13_YOUTUBE\webview2\$f" }
+Copy-Item "$GOC\07_CAD\cai_dat.*" "$T\cad"
+Remove-Item -LiteralPath "$T\cad\cai_dat.bat" -Stream user.drive.id -ErrorAction SilentlyContinue   # o thuong, ke ca khi repo nam tren Google Drive
 
 & "$FW\csc.exe" /nologo /target:winexe /codepage:65001 /out:"$BIN\TKPCCC.Hub.exe" /r:"$FW\System.Web.Extensions.dll" /r:System.Core.dll `
   /r:System.Windows.Forms.dll /r:System.Drawing.dll "$GOC\07_CAD\14_HUB\Hub.cs" "$GOC\07_CAD\05_NEN_TANG\chung\HangDoi.cs"
@@ -79,6 +81,80 @@ try {
   $r = Hub @('/go', 'plugin') "$T\r4.txt"
   Kiem ($r.ma -ne 0 -and (Test-Path "$LK\Contents\giu.txt")) 'go plugin: thu muc that khong bi xoa'
   Kiem (Test-Path "$NHA\AppData\Roaming\TKPCCC\hub.log") 'ghi nhat ky hub.log'
+
+  # ---- Ban chep (du an tren Google Drive, gia bang luong user.drive.id nhu thu_cai_dat.ps1); duong dan co dau cach + chu Viet ----
+  function Ghi($f, $chu) { New-Item -ItemType Directory -Force (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, $chu) }
+  function Doc($f) { if (Test-Path -LiteralPath $f) { [IO.File]::ReadAllText($f) } else { '' } }
+  function LaLienKet($f) { (Test-Path -LiteralPath $f) -and [bool]((Get-Item -LiteralPath $f -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) }
+  function LaBanChep($f) { (Test-Path -LiteralPath "$f\Contents") -and -not (LaLienKet $f) }
+  function KiemMuc($ma) { $x = Hub @('/kiem') "$T\k.txt"; ($x.ra -split "`r?`n" | Where-Object { $_ -match "KIEM $ma " }) -replace "^.*KIEM $ma " }
+  $DA = "$T\D" + [char]0x1EF1 + ' ' + [char]0xE1 + 'n 1\07_CAD'
+  New-Item -ItemType Directory (Split-Path $DA) | Out-Null
+  Copy-Item "$T\cad" $DA -Recurse
+  $BIN = "$DA\16_HUB_CAI_DAT"
+  $NHA = "$T\nha 2"; $PLG = "$NHA\AppData\Roaming\Autodesk\ApplicationPlugins"
+  $LK = "$PLG\TKPCCC.bundle"; $LKYT = "$PLG\TKPCCC_YouTube.bundle"
+  $G = "$DA\TKPCCC.bundle"; $D1 = 'Contents\TKPCCC.Cad.dll'; $D2 = 'Contents\TKPCCC.UI.dll'; $NG = 'Contents\nguon_vat_tu.txt'; $PT = 'Contents\phim_tat.txt'
+  Ghi "$(Split-Path $DA)\03_DU_LIEU\vat_tu.json" '{}'
+  Ghi "$T\khac\03_DU_LIEU\vat_tu.json" '{}'; $KHAC = "$T\khac\07_CAD\..\03_DU_LIEU\vat_tu.json"
+  Ghi "$G\$D1" 'cad 1'; Ghi "$G\$D2" 'ui 1'; Ghi "$G\Contents\tinh_toan\03\bang.json" 'bang 1'; Ghi "$G\$PT" 'BC1=PCCC_BOTRI'
+  [IO.File]::SetLastWriteTimeUtc("$G\$D1", '2020-01-01')
+
+  "--- o thuong, cho tu nap dang la ban chep"
+  Ghi "$G\$NG" "$DA\..\03_DU_LIEU\vat_tu.json"; New-Item -ItemType Directory $PLG | Out-Null; Copy-Item $G $LK -Recurse; Ghi "$LK\$PT" 'RR=PCCC_RAI'
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ((LaBanChep $LK) -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI' -and $r.ra -notmatch 'xo. tay') 'o thuong, cai gap ban chep: giu nguyen, khong khuyen xoa tay'
+  $r = Hub @('/go', 'plugin') "$T\r.txt"; $r2 = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and $r2.ma -eq 0 -and (LaLienKet $LK) -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI' -and @(Get-ChildItem "$LK.da_go_*").Count -eq 1) 'o thuong, go ban chep roi cai: thanh lien ket, con phim tat'
+  Get-ChildItem "$LK.da_go_*" | Remove-Item -Recurse -Force
+  Ghi "$G\$PT" 'BC1=PCCC_BOTRI'
+
+  "--- du an tren Google Drive"
+  Set-Content -LiteralPath "$DA\cai_dat.bat" -Stream user.drive.id -Value 'local-1'
+  Kiem ((KiemMuc 'plugin') -match '^0 .*Google Drive') 'kiem: con lien ket thang vao Google Drive thi chua dat'
+  Remove-Item "$G\$NG"
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and (LaBanChep $LK) -and (Doc "$LK\$D1") -eq 'cad 1' -and (Doc "$LK\Contents\tinh_toan\03\bang.json") -eq 'bang 1' -and (Doc "$LK\$PT") -eq 'BC1=PCCC_BOTRI' -and (Doc "$G\$D1") -eq 'cad 1') 'cai: lien ket cu thanh thu muc that du noi dung, goi trong du an con nguyen'
+  Kiem ((Doc "$LK\$NG").Trim() -eq "$DA\..\03_DU_LIEU\vat_tu.json") 'cai: nguon_vat_tu.txt ghi truoc khi chep, dung chu Viet'
+  Kiem (@(Get-ChildItem $PLG).Count -eq 1) 'cai: chi goi duoc chon'
+  Kiem ((KiemMuc 'plugin') -match '^1 .*build xong') 'kiem: ban chep giong goi (gio ghi khac) la dat, noi build xong tu co ban moi'
+  $gio = (Get-Item "$LK\$D2").LastWriteTimeUtc; Ghi "$G\$D2" 'ui 2'; [IO.File]::SetLastWriteTimeUtc("$G\$D2", $gio)
+  Kiem ((KiemMuc 'plugin') -match '^0 .*build\.bat.*cai_dat\.bat /lai') 'kiem: DLL trong goi doi noi dung (cung co, cung gio) thi bao ban chep cu, chi cach lam'
+  Ghi "$LK\$PT" 'RR=PCCC_RAI'
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and (Doc "$LK\$D2") -eq 'ui 2' -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI' -and (KiemMuc 'plugin') -match '^1 ') 'cai de: len ban moi, khong mat phim tat'
+  Ghi "$G\$D1" 'cad 3'; $giu = [IO.File]::Open("$G\$D1", 'Open', 'Read', 'None')
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"; $giu.Close()
+  Kiem ($r.ma -ne 0 -and $r.ra -match 'TKPCCC\.Cad\.dll' -and (Doc "$LK\$D1") -eq 'cad 1') 'cai: mot file khong chep duoc thi bao loi, noi ro ten file'
+  Rename-Item $LK 'TKPCCC.bundle.tam'
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and (Doc "$LK\$D1") -eq 'cad 3' -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI' -and -not (Test-Path "$LK.tam")) 'cai khi ban chep dang cat tam (thu_gui.ps1 bi ngat): tra lai, con phim tat'
+
+  Ghi "$LK\$NG" $KHAC
+  $k = KiemMuc 'plugin'
+  Kiem ($k -match '^0 ' -and $k.Contains("$T\khac")) 'kiem: ban chep cua du an khac con ton tai la chua dat, noi ro thu muc'
+  $r = Hub @('/go', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -ne 0 -and $r.ra.Contains("$T\khac") -and (Doc "$LK\$D1") -eq 'cad 3' -and @(Get-ChildItem $PLG).Count -eq 1) 'go: ban chep cua du an khac giu nguyen, khong bao da go'
+  Remove-Item "$LK\$NG"
+  Kiem ((KiemMuc 'plugin') -match '^0 ') 'kiem: thu muc that khong ro nguon la chua dat'
+  Ghi "$LK\$NG" "$T\da_doi_ten\07_CAD\..\03_DU_LIEU\vat_tu.json"
+  Kiem ((KiemMuc 'plugin') -match '^0 .*da_doi_ten') 'kiem: ban chep tro du an da doi ten la chua dat'
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and (KiemMuc 'plugin') -match '^1 ' -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI') 'cai de len ban chep do: lay ban o day, con phim tat'
+
+  Ghi "$LK\Contents\mau_cua_toi.json" 'mau'
+  $giu = [IO.File]::Open("$LK\$D1", 'Open', 'Read', 'Read')
+  $r = Hub @('/go', 'plugin') "$T\r.txt"; $giu.Close()
+  Kiem ($r.ma -ne 0 -and (Doc "$LK\$D1") -eq 'cad 3') 'go khi AutoCAD dang giu DLL: bao loi, ban chep con nguyen'
+  $r = Hub @('/go', 'plugin') "$T\r.txt"
+  $cat = @(Get-ChildItem "$LK.da_go_*")
+  Kiem ($r.ma -eq 0 -and -not (Test-Path $LK) -and $cat.Count -eq 1 -and (Doc "$($cat[0].FullName)\Contents\mau_cua_toi.json") -eq 'mau' -and (Doc "$($cat[0].FullName)\$D1") -eq 'cad 3' -and (Doc "$G\$D1") -eq 'cad 3') 'go: doi ten thanh .da_go_<ngay gio>, khong mat file nao'
+  $r = Hub @('/cai', 'plugin') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and (Doc "$LK\$PT") -eq 'RR=PCCC_RAI') 'go roi cai lai: con phim tat'
+
+  Remove-Item "$DA\TKPCCC_YouTube.bundle\Contents\*WebView2*"
+  $r = Hub @('/cai', 'plugin_yt,wv2_dll') "$T\r.txt"
+  Kiem ($r.ma -eq 0 -and @($WV2 | Where-Object { Test-Path "$LKYT\Contents\$_" }).Count -eq 3 -and (KiemMuc 'plugin_yt') -match '^1 ') 'YouTube: 3 DLL WebView2 cai sau plugin cung sang ban chep'
 }
 finally { }
 
