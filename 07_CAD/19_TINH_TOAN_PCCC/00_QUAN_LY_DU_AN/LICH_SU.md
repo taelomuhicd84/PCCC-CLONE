@@ -491,3 +491,11 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Sửa: `LuoiThamSo.ChanLan(g)` chặn con lăn khi danh sách chưa xổ và cuộn bảng; `LuoiThamSo` tự gọi, `TrangThuyLuc.Luoi` gọi cho các lưới của trang 10. Lưới vùng của trang 13 chỉ có ô tích, không bị.
 - Kiểm: ca `KtLan` đỏ trên mã cũ, xanh trên mã mới. `b0c83c5`: `chay_thu` 867 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_mcp` 17 DAT; npm 68 đạt; `pytest` 5 hỏng cũ. Sau khi trộn `main` có phép tính 15: `thu_trang` 692 DAT; gói `08ef1dc` GOI DAT, 416 ca, đã chép sang chỗ AutoCAD tự nạp. Chưa thử lăn chuột trong AutoCAD thật.
 - Bài học: ô đang ở mục cuối danh sách thì lăn xuống không đổi gì, ca thử xanh giả. Ca lăn chuột phải chọn ô còn mục phía dưới, không thấy ô nào thì báo LOI.
+
+## 2026-12-26 (chiều, máy ADMIN) — phép tính 14: mặc định cách B
+- Người dùng trả lời "B" cho câu hỏi mặc định theo cách A (bảng tính mẫu) hay cách B (chữ D.11). Đổi một chỗ; mọi loại hệ có cửa đều theo.
+- Đổi mặc định kéo theo hai chỗ phải sửa: câu nhắc "chọn cách B" hiện cả khi đang ở cách B mà quạt gõ tay nhỏ; cảnh báo về cửa mở của cách A kéo kết luận xuống dù cách B không dùng số đó.
+- Các ca có đáp số tay viết theo cách A nay ghi rõ "chọn tay cách A", đáp số giữ nguyên; thêm đáp số tay cho cách B (quạt 45.303 m³/h, van xả áp 1,813 m² ở thang 14 tầng).
+- Soát độc lập bốn góc rồi bác bỏ (32 phát hiện, 3 bị bác, nhiều cái trùng). Nặng nhất: gõ nhiệt độ thì máy vẫn lấy 30 Pa ở giữa trục, thang 14 tầng 35/26 °C ra ĐẠT dù tầng 14 còn 5,1 Pa.
+- Cách sửa mà lượt soát gợi ý (đổi 30 Pa thành áp lúc cửa mở, vẫn đặt ở giữa trục) cũng sai: cộng 19 % dự phòng thì báo 20,4 Pa trong khi cân bằng lưu lượng còn 13,4 Pa. Đặt áp tại cửa đang mở cũng không đủ: quét 4.000 hệ ngẫu nhiên thấy giếng cao, khe lớn lệch tới 24 Pa. Nên giải thẳng cân bằng từng tầng, bảng in lỗ và áp để cộng lại ra Q.
+- Bản vẽ mẫu người dùng gửi chạy lại với cách B: buồng thang 25.802 m³/h (cách A 2,293 m³/s, cách B 6,232 m³/s), khoang đệm 1.732 và 11.794 m³/h.
