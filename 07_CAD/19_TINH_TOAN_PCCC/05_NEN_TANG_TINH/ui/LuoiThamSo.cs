@@ -38,6 +38,7 @@ namespace TKPCCC.TinhToan
             g.Columns.Add(CotHoi());
             g.Columns[C_TEN].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             g.Columns[C_TEN].MinimumWidth = 120; // cửa sổ hẹp: thanh cuộn ngang, không để cột Tên co về 0
+            ChanLan(g);
             g.CellEndEdit += SauSua;
             g.CurrentCellDirtyStateChanged += delegate
             {
@@ -181,6 +182,25 @@ namespace TKPCCC.TinhToan
                 ThamSo t = ds == null ? null : ds.Find(x => x != null && x.Ma == m.Value);
                 return t == null ? m.Value : "ô \"" + t.Ten + "\"";
             });
+        }
+
+        /// Hộp chọn mở ngay khi bấm vào ô: chưa xổ thì lăn chuột là cuộn bảng, không đổi lựa chọn. Dùng cho MỌI lưới có ô chọn.
+        public static void ChanLan(DataGridView g)
+        {
+            g.EditingControlShowing += delegate(object s, DataGridViewEditingControlShowingEventArgs e)
+            {
+                e.Control.MouseWheel -= LanChuot; // lưới dùng lại một hộp cho mọi ô
+                if (e.Control is ComboBox) e.Control.MouseWheel += LanChuot;
+            };
+        }
+
+        static void LanChuot(object s, MouseEventArgs e)
+        {
+            if (((ComboBox)s).DroppedDown) return;
+            ((HandledMouseEventArgs)e).Handled = true;
+            DataGridView g = ((IDataGridViewEditingControl)s).EditingControlDataGridView;
+            int dau = g.FirstDisplayedScrollingRowIndex;
+            if (dau >= 0) g.FirstDisplayedScrollingRowIndex = Math.Max(0, Math.Min(g.Rows.Count - 1, dau - Math.Sign(e.Delta) * SystemInformation.MouseWheelScrollLines));
         }
 
         /// Cột nút "?" dùng chung cho MỌI lưới (đoạn, tầng, về bơm, ống theo DN, số quét, lưới tính nhanh): người dùng lưới bắt CellContentClick

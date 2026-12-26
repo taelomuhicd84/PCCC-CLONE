@@ -288,6 +288,7 @@ namespace TKPCCC.TinhToan.ThuyLuc
             DataGridView g = GiaoDien.Bang();
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize; // tiêu đề hai dòng
             g.Tag = maLuoi;
+            LuoiThamSo.ChanLan(g);
             g.SelectionMode = DataGridViewSelectionMode.CellSelect;
             g.EditMode = DataGridViewEditMode.EditOnEnter;
             g.ShowCellToolTips = true;

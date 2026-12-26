@@ -136,10 +136,33 @@ public static partial class ThuTrangTl
             Go(gT, r, 2, c[0]); Roi(gT, r); Bom(); string o = O(gT, r, 2); bTinh.PerformClick(); Bom(); h = Hop(); double k = PhienThuyLuc.DauVao == null ? double.NaN : PhienThuyLuc.DauVao.KMacDinh;
             Kt("TL_K go '" + c[0] + "'", c[1] == "" ? h.Contains("TL_K") || h.Contains("K đầu phun") : h == "khong hop thoai" && k.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) == c[1], o + " | " + Kq() + " K " + k + " | " + h);
         }
+        // ----- 7b. lăn chuột ở ô chọn: thẻ Tham số, Ống theo DN, Nhận là -----
+        Moi(); UngVien uv = new UngVien(); uv.Khoa = "L:ONG"; uv.Ten = "ONG"; uv.So = 3; uv.Nhan = "ong"; uv.DaDung = true; PhienThuyLuc.DuLieu.UngVien.Add(uv);
+        ThamSo loaiOng = ThamSoTl.Tim(PhienThuyLuc.DsThamSo, "TL_LOAI_ONG"); loaiOng.GiaTri = Array.Find(loaiOng.LuaChon, delegate(string l) { return l.IndexOf("hàn điện", StringComparison.OrdinalIgnoreCase) >= 0; }); PhienThuyLuc.VeBom.Add(new DoanVeBom { Dn = 100, L = 1 }); tr.MoLai(); // chỉ ống hàn điện DN100, 125, 150 có nhiều hàng để chọn
+        the.SelectedTab = F<TabPage>("tTs"); Bom(); KtLan("TL lan chuot the Tham so", gT, 2, true);
+        the.SelectedTab = F<TabPage>("tOng"); Bom(); foreach (DataGridViewRow r in F<DataGridView>("gOng").Rows) { DataGridViewComboBoxCell c = (DataGridViewComboBoxCell)r.Cells[1]; if (c.Items.Count > 1) c.Value = c.Items[0]; } Bom(); // chọn hàng đầu: còn hàng phía dưới để đổi
+        KtLan("TL lan chuot the Ong theo DN", F<DataGridView>("gOng"), 1, false);
+        the.SelectedTab = F<TabPage>("tQuet"); Bom(); KtLan("TL lan chuot cot Nhan la", F<DataGridView>("gUv"), 2, false); PhienThuyLuc.Nhan.Clear(); PhienThuyLuc.VeBom.Clear(); PhienThuyLuc.HangOng.Clear();
         // ----- 8. lưu tên khác: phiên còn; bản vẽ khác: chặn -----
         Moi(); Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument.Name = "b.dwg"; tr.MoLai(); Bom(); Kt("Ban ve khac: bao, chan Tinh", Tt().Contains("BẢN VẼ KHÁC"), Tt()); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chan", h.Contains("bản vẽ khác") && PhienThuyLuc.KetQua == null, h);
         Lenh.LuuTenKhac = true; tr.MoLai(); Bom(); Kt("Luu ten khac: khong bao ban ve khac, phien theo ten moi", !Tt().Contains("BẢN VẼ KHÁC") && PhienThuyLuc.BanVe == "b.dwg", Tt() + PhienThuyLuc.BanVe); bTinh.PerformClick(); Bom(); h = Hop(); Kt("  Tinh chay", h == "khong hop thoai" && Kq().StartsWith("PB"), h + Kq());
         f.Close();
+    }
+    /// Bấm vào ô chọn đầu tiên ở cột cot (chưa xổ, còn mục phía dưới để đổi) rồi lăn chuột xuống một nấc, hai lượt (lưới dùng lại một hộp, gắn chồng thì cuộn gấp bội): lựa chọn giữ nguyên, bảng dài cuộn một nấc, bảng ngắn đứng yên.
+    static void KtLan(string ten, DataGridView g, int cot, bool dai)
+    {
+        DataGridViewComboBoxCell o = null;
+        foreach (DataGridViewRow r in g.Rows) { DataGridViewComboBoxCell c = r.Cells[cot] as DataGridViewComboBoxCell; if (o == null && c != null && !c.ReadOnly && c.Items.IndexOf(c.Value) >= 0 && c.Items.IndexOf(c.Value) < c.Items.Count - 1) o = c; }
+        if (o == null) { Kt(ten + ": co o chon de thu", false, "khong thay"); return; }
+        string cu = Convert.ToString(o.Value); int hang = o.RowIndex;
+        for (int lan = 1; lan <= 2; lan++)
+        {
+            g.CurrentCell = g.Rows[hang].Cells[0]; g.FirstDisplayedScrollingRowIndex = 0; g.CurrentCell = g.Rows[hang].Cells[cot]; g.BeginEdit(true); Bom(); ComboBox hop = g.EditingControl as ComboBox; int dau = g.FirstDisplayedScrollingRowIndex, muon = dai ? SystemInformation.MouseWheelScrollLines : 0;
+            if (hop != null) { hop.Text = cu; SendMessage(hop.Handle, 0x020A, new IntPtr(-120 << 16), IntPtr.Zero); } Bom(); int cuon = g.FirstDisplayedScrollingRowIndex - dau; string moi = Convert.ToString(g.Rows[hang].Cells[cot].Value);
+            Kt(ten + " lan " + lan + ": lua chon khong doi, bang " + (dai ? "cuon mot nac" : "ngan dung yen"), hop != null && moi == cu && hop.Text == cu && cuon == muon, cu + " -> " + moi + ", hop " + (hop == null ? "null" : hop.Text) + ", cuon " + cuon + "/" + muon);
+            g.Rows[hang].Cells[cot].Value = cu; Bom();
+        }
+        g.CurrentCell = g.Rows[hang].Cells[0]; Bom();
     }
     static int GiaoDienLenh() { return Autodesk.AutoCAD.ApplicationServices.Document.Gui.Count; }
 }

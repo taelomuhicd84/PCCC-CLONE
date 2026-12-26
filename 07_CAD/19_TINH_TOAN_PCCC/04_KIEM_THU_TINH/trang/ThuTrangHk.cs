@@ -55,6 +55,7 @@ public static partial class ThuTrangTl
         doc.Xong(false); Bom(); Kt("  lenh xong: hien lai, co hai vung, bao thieu rong canh cua bang ten o", cs.Visible && OHk("HK_VTEN", 1) != null && ChuHk().Contains("HÀNH LANG TẦNG HẦM: thiếu Rộng cánh cửa lớn nhất"), ChuHk());
         h = BamHk("2 Đề xuất tuyến"); Kt("  De xuat khi con thieu o: noi ten o", h.Contains("Rộng cánh cửa lớn nhất") && !h.Contains("HK_"), h);
         GoHk("HK_VB", 0, "0,9"); Kt("  go 0,9: ra Q, nhac viec ke", ChuHk().Contains("CHƯA CÓ TUYẾN") && ChuHk().Contains("m³/h") && ChuHk().Contains("2 Đề xuất tuyến"), ChuHk());
+        KtLan("HK lan chuot the So lieu", (DataGridView)Fh<LuoiThamSo>("luoi").Controls[0], 2, true);
         SoiHai(cs, "2_co_vung");
         foreach (string s in new string[] { "Thuyết minh", "Excel" }) { h = BamHk(s); Kt("  " + s + " khi chua co tuyen: noi vi sao", h.Contains("Chưa có tuyến ống"), h); }
 
