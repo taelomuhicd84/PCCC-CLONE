@@ -1812,6 +1812,10 @@ Nối tiếp mục "Dựng gói xong AutoCAD tự có bản mới": Hub (`14_HUB
 - Kiểm: ca thử viết trước, đỏ trên mã cũ; `thu_hub` 41 đạt, `thu_cai_dat` 27 đạt; `cad-review` 0 CHẶN, 3 NÊN SỬA đã sửa; `thu_mcp` đạt; `npm test` 68 đạt; `pytest` 93 đạt, phần hỏng do máy thiếu `openpyxl` và worktree thiếu `node_modules`, `goc/`. `chay_thu`: 853 đạt, 10 ca bản vẽ thật bỏ qua vì chạy trong worktree (mã plugin không đổi trong mốc này); `thu_kl_mau` lần đầu bị bộ canh máy tắt vì cạn bộ nhớ, chạy lại riêng thì 89 đạt.
 - Đã bấm thử cửa sổ Hub mới trên nhà giả (14:41): tích "Plugin PCCC", Cài thì ra bản chép đủ 57 file, DLL đúng gói; Gỡ thì đổi tên thành `.da_go_*`. Chưa bấm Cài, Gỡ trên thư mục thật.
 
+## 26/12 14:30 — Tự đóng bảng báo lỗi AutoCAD
+- Người dùng dặn: bộ thử chạy ngầm làm AutoCAD sập thì tự đóng bảng "AutoCAD Error Report", không để chắn màn hình. `canh_may.ps1` nay tự đóng bảng đó (không gửi báo cáo cho Autodesk), kể cả bảng hiện sau khi script cha đã thoát.
+- Thêm cờ `-ChiDongBang` (chỉ đóng bảng, không tắt gì) và bật nó trong `thu_kl.ps1`, `thu_kl_mau.ps1`, `thu_cad_tinh.ps1`, ba bộ thử trước đây không có trình canh. Kiểm bằng cửa sổ giả cùng tên, ẩn, cả hai chế độ. Chạy thật `thu_kl_mau.ps1`, `thu_kl.ps1` từ bản chép sạch trên ổ C: đạt hết; chạy thẳng trên cây Google Drive thì `thu_kl_mau.ps1` đỏ 7 ca (sập ở kịch bản `block`), như phiên khác đã ghi. Chưa gặp lại bảng lỗi thật của AutoCAD để thử.
+
 ## 26/12 14:36 — Mặt bằng rất lớn hết quá giờ; tên ngắn trong khoang thang, sảnh thang máy (nợ 37, 40, 41)
 - Trường học khung 286 × 128 m: khối cứng nhanh hơn khoảng một phần ba, sảnh 387 m² có lại. Một cách vẫn quá giờ thì bản vẽ có dấu soát, trước đó chỉ nhật ký nói.
 - Khoang cạnh thang ghi "ĂN", "PK", "2. BẾP" được giữ; sảnh thang máy mở thẳng ra hành lang thuộc hành lang.

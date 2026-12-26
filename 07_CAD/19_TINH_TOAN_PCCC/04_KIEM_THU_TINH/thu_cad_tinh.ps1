@@ -12,6 +12,8 @@ $G19 = Split-Path -Parent $PSScriptRoot
 # Thu muc tin cay cho NETLOAD, nhu chay_thu.ps1 (may ADMIN khong nap duoc DLL tu %TEMP%).
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_tt_cad_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $T | Out-Null
+# accoreconsole sap thi dong bang "AutoCAD Error Report" tren man hinh nguoi dung.
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\..\..\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`" -ChiDongBang"
 $script:loi = 0
 $LUONG_MAX = 1500
 $LUOT = 'a,c0,luu,aq,n,tg,mp,mp2,mpl,ta,at,at2', 'b,c,d,nd,ndb,p,mau,sd', 'k,khac,aqm,dn,hk,dr' # cac lan chay, moi phan tu mot tien trinh

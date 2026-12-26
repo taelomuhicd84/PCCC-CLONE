@@ -19,6 +19,7 @@ Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗ
 ## XONG 26/12: THẨM ĐỊNH CẢI TẠO HỒ SƠ KHO, XƯỞNG HOÁ CHẤT (35 trang, chỉ có hệ thống)
 - Đã giao hai file: 20 kiến nghị, 3 khuyến cáo, 3 trình bày, 1 ngoài phạm vi; `kiem` 0 lỗi, đã soát ngược độc lập. Sửa tiếp thì sửa `lap.py` trong thư mục hồ sơ ở `12_KET_QUA/` rồi chạy lại `lap.py`, `kiem`, `ve --loi`, `xuat_word.mjs`.
 - Bảng B2, B5, B6, B12, B13, B14 chỉ điền các dòng quyết định (dùng nội bộ).
+- Kiến nghị 2 ghi ngược tờ: ngày văn bản nghiệm thu ở CC-11 đúng, phải sửa TM-01, BC-04, CC-03, CC-07. Người dùng nói ĐỂ SAU (26/12): không tự sửa, không hỏi lại.
 
 ## XONG 25/12: HƯỚNG DẪN NGHIỆP VỤ C07, TRA THEO TRƯỜNG HỢP
 - 5 tài liệu người dùng gửi nằm ở `01_TRI_THUC/{01,02,08}*/goc/` (chỉ trên máy); bảng tra `goc/tra-theo-truong-hop.md` ở hạng mục 02; nối vào skill tra quy chuẩn, thẩm định, khảo sát và `CLAUDE.md`.
@@ -33,10 +34,12 @@ Báo người dùng: file giao sáng 26/12 của hồ sơ hóa chất có 2 lỗ
 - Cả bộ 25/12 ở `37dc652`: `npm test` 68 đạt; pytest 96 đạt, 1 đỏ vì 3 đường dẫn mẫu có sẵn (SKILL `tkpccc-hsnt` dòng 17, 18; `tkpccc-pdf-scan-cad` dòng 26);
   `chay_thu` 841 đạt, 3 đỏ không thuộc việc này (khung 6, khung 7 đã ghi từ trước; một ca trang hút khói, ghi ở sổ `07_CAD/19_TINH_TOAN_PCCC`).
 - Soi lại hồ sơ này theo danh mục mục 4 mới (10 agent soi, 2 agent soát ngược, phiên chính mở lại bản vẽ từng mục): thêm 9 kiến nghị, 2 khuyến cáo, 1 góp ý trình bày; viết rộng 10 mục cũ; bỏ 9 mục sai hoặc trùng.
-  Lời văn do phiên chính viết lại sau soát ngược chưa có người thứ hai đọc. **VIỆC KẾ:** thử quy trình trên một hồ sơ mù khác có công văn thật.
+  Lời văn do phiên chính viết lại sau soát ngược chưa có người thứ hai đọc.
+- **ĐANG LÀM 26/12: bài kiểm mù thứ hai** (nhà xưởng cho thuê, 48 trang) ở `12_KET_QUA/xuong_0408_mu/`. Đã khai công trình, lập phiếu 8 bảng (A14, B1, B3, B5, B6, B12, B13, B14).
+  Bước tiếp: 4 agent `pccc-he-thong`, `gop`, `kiem`, soát ngược, chốt `doi_chieu_chot_truoc_khi_mo_cong_van.json`, rồi MỚI mở công văn để chấm. Đường dẫn công văn, các hồ sơ mù còn lại: `12_KET_QUA/bai_thu_mu.md` (chỉ ở máy).
 - Cần người dùng gửi: PDF QCVN 10:2012/BCT (LPG), TCVN 9206:2012.
 - 26/12, người dùng giao thêm: PDF `ve --loi` bấm ký hiệu tờ ("CC-05") trong ô ghi chú, hoặc số trang, ký hiệu trong bảng tóm tắt, thì sang đúng trang tờ đó. Đã xuất lại hai hồ sơ (50 và 127 ký hiệu trong ô, trang đích đúng hết;
-  hình và ghi chú không đổi). Đã bấm thật trong Chrome, đúng. 👤 CHƯA bấm thử trong Foxit (trình xem của người dùng, cần cấp quyền điều khiển): nếu Foxit chọn ô chữ thay vì nhảy trang thì đặt cờ ReadOnly cho
+  hình và ghi chú không đổi). Đã bấm thật trong Chrome, đúng. 👤 CHƯA bấm thử trong Foxit: người dùng không cho Claude điều khiển màn hình (26/12), người dùng tự bấm. Nếu Foxit chọn ô chữ thay vì nhảy trang thì đặt cờ ReadOnly cho
   FreeText (mất kéo, sửa ô trong Foxit) hoặc đưa chữ của ô vào nội dung trang. Cả bộ: `npm test` 68 đạt; pytest 112 đạt, 1 đỏ vì đúng 3 đường dẫn mẫu nói trên; không chạy `chay_thu` vì không sửa `07_CAD/`.
 
 ## XONG 17/12: HẠNG MỤC 13_HSNT (máy lập hồ sơ nghiệm thu PCCC), chờ Excel thật của người dùng

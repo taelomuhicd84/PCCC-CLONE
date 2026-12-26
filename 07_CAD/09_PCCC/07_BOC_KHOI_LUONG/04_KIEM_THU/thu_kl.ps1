@@ -12,6 +12,8 @@ if (-not $Goc) { $Goc = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path }
 $CAD = "$Goc\07_CAD"
 $T = Join-Path $(if ($env:TKPCCC_THU) { $env:TKPCCC_THU } else { 'C:\TKPCCC_THU' }) ('tkpccc_kl_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory "$T\goc", "$T\rieng" | Out-Null
+# accoreconsole sap thi dong bang "AutoCAD Error Report" tren man hinh nguoi dung.
+Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$Goc\07_CAD\04_KIEM_THU\canh_may.ps1`" -Cha $PID -ThuMuc `"$T`" -ChiDongBang"
 $loi = 0
 function Kiem($dk, $ten) { if ($dk) { "DAT   $ten" } else { "LOI   $ten"; $script:loi++ } }
 
