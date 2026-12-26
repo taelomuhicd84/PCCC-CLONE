@@ -205,6 +205,8 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
       vào `TRUSTEDPATHS` (`SECURELOAD` vẫn 1). DLL hay LISP nào nằm trong đúng thư mục đó cũng được nạp không hỏi, nên không để file lạ vào. Máy khác còn hỏi thì bấm Always Load cả hai.
       Bản dựng ở cây khác không đè lên bản đang dùng; đổi tên thư mục dự án thì lần dựng sau tự theo. Thử: `04_KIEM_THU\thu_cai_dat.ps1` (thư mục giả, 25 giây). Thử trên AutoCAD thật bằng kịch bản tự NETLOAD bản khác thì đổi tên tạm thư mục đó (bỏ đuôi `.bundle`), xong đổi lại;
       `thu_gui.ps1` tự làm việc này (chạy qua `Cong.exe` thì đặt lại `ACAD_DIR` về thư mục AutoCAD thật).
+      Hub (`16_HUB_CAI_DAT\TKPCCC.Hub.exe`) theo cùng cách này từ 26/12: dự án trên Google Drive thì Cài / Gỡ gọi `cai_dat.ps1` cho đúng gói được chọn, giữ phím tắt; Kiểm báo riêng bản chép đúng, cũ, của dự án khác. Ổ thường vẫn liên kết. Thử: `04_KIEM_THU\thu_hub.ps1` (41 ca).
+      Còn lại, chưa sửa: `cai_dat.bat /go` không ghi lại `nguon_vat_tu.txt` trước khi gỡ, nên file đó sai (dựng dừng giữa chừng) thì có thể in "Da go" mà bản chép còn nguyên; Hub không mắc lỗi này.
       Thử cây ghép: phải có đủ `01_TRI_THUC`, và đặt `TEMP` vào `C:\TKPCCC_THU` (accoreconsole không nạp DLL từ thư mục tạm của Windows trên máy này), không thì phần tính toán PCCC báo 21 LOI giả;
 - Hỏi người dùng kèm ảnh, chưa hỏi: hành lang vòng quanh khối phòng (Hoàng Yến, karaoke HA1) một hay nhiều vùng; hai đoạn hành lang có bậc hoặc chữ tên ở giữa; lệnh đo diện tích có theo khối cứng không.
 - VIỆC KẾ: xem mục 24/12 ở trên. Còn lại của mục này:
