@@ -365,6 +365,104 @@ namespace TKPCCC
             return false;
         }
 
+        const double O_X_LON_M2 = 60; // ô dấu X từ cỡ này là gian phòng: xét có mái, bỏ thì ghi dấu soát; nhỏ hơn thường là giếng trời, hộp gen, ô thang
+
+        /// Người dùng 27/12 "Có rải": gian xưởng 425 m² có dấu X, phía trên là mái (hồ sơ duyệt đặt 16 đầu báo; căn góc chung cư 104 m²: 3 đầu). Dấu X của sân, giếng trời vẽ y như vậy nên phân theo thứ bao quanh ô,
+        /// đo dọc viền f: ô có mái là gian trong nhà, bốn phía kín, có tường ngoài nhà. "" = có mái; khác "" = lý do chưa chắc có mái.
+        /// - Viền kín: phần trống, một nét, lan can ≤ 15 %, cộng vách mỏng dưới 80 mm ≤ 25 % (sảnh nhìn xuống qua lan can thì chưa chắc phía trên là mái hay còn tầng).
+        /// - Tường ngoài nhà (bên kia 3 m không phòng, không tường; hè, rãnh, lam vẽ nét mảnh thì kệ) từ 1/5 chu vi: sân trong, lỗ sàn giữa nhà bốn bề là phòng. Phòng xét mọi mặt đã dựng, kể cả ngoài khung quét.
+        ///   Phía có tường chạy ra xa hơn 3 m mà không có mặt kín (dãy phòng hở mặt xa): chưa rõ, không tính là ngoài nhà.
+        /// - Phòng quanh ô không lấy sáng từ ô: cửa sổ nhìn vào ô chiếm 1/4 phần giáp phòng, hoặc có ở hai phía nhà, là sân, giếng trời. Cửa sổ ba nét đều, vẽ đè lên tường: GiapMo.
+        /// - Tường ngoài phải là tường nhà chứ không phải tường rào, tường chắn mái: có cửa sổ ra ngoài (cửa cuốn, cổng không phải; tường đặc còn nhiều hơn cửa sổ), hoặc ô kẹp giữa phòng ở hai phía đối nhau, không cửa sổ nào nhìn vào ô (hành lang quanh sân, dài từ 5 lần rộng, không phải phòng; văn phòng trong xưởng trên 300 m² có cửa sổ trên vách ngăn 100 mm thì được).
+        /// shortcut: gian một phía giáp nhà mà ba tường ngoài không cửa sổ vẽ y hệt sân sau có tường rào: không vùng, có dấu soát để người xem bấm.
+        static string ChuaRoMai(List<Point2d> f, List<List<Point2d>> mat, NhanThem them, NenKhoi n, double m)
+        {
+            string chu = them.ChuTho.Where(c => TrongDaGiac(f, c.Key) && LaChuHoTroi(c.Value)).Select(c => c.Value).FirstOrDefault();
+            if (chu != null) return "có chữ " + RX.Regex.Replace(chu, @"\s+", " ").Trim();
+            // lọc quanh ô một lần rồi mới đo từng điểm mẫu
+            double x0 = f.Min(p => p.X), y0 = f.Min(p => p.Y), x1 = f.Max(p => p.X), y1 = f.Max(p => p.Y);
+            Func<List<Point2d>, bool> gan = g => g.Max(p => p.X) >= x0 - 1 / m && g.Min(p => p.X) <= x1 + 1 / m && g.Max(p => p.Y) >= y0 - 1 / m && g.Min(p => p.Y) <= y1 + 1 / m;
+            List<Point2d[]> net = DoanQuanh(f, them.Doan.Concat(them.NetPhu).ToList(), 5 / m), het = net.Concat(DoanQuanh(f, them.NetLopBo, 5 / m)).ToList(), lan = DoanQuanh(f, them.LanCan.Concat(them.LanCanHinh).ToList(), 1 / m);
+            List<Point2d[]> canh = new List<Point2d[]>(), netMo = n == null ? het : DoanQuanh(f, n.Net, 5 / m);
+            if (n != null) foreach (KhoiRan k in n.KhoiO(x0 - 5 / m, y0 - 5 / m, x1 + 5 / m, y1 + 5 / m).Where(k => !k.Mong)) foreach (List<Point2d> vk in k.Vong) ThemCanh(canh, vk);
+            int soNet = netMo.Count;
+            netMo = netMo.Concat(canh).ToList();
+            LuoiDoan luoiMo = new LuoiDoan(netMo, 1 / m);
+            List<Point2d[]> cua = them.Cua.Where(h => CuaCham(f, h, 0.3 / m)).ToList();
+            Point2d tf = DiemTrongMat(f);
+            double dtF = Math.Abs(DienTichDaGiac(f)) * m * m;
+            if (n != null && n.Mat.Any(g => NuaTrong(g, f) && Math.Abs(DienTichDaGiac(g)) * m * m >= 0.3 * dtF && Math.Abs(DienTichDaGiac(g)) * m * m < 0.7 * dtF)) return "dấu X phủ nhiều phòng"; // vách chia ô thành hai gian
+            List<List<Point2d>> khac = (n == null ? mat : n.Mat).Where(g => gan(g) && PhongThat(new List<List<Point2d>> { g }, m).Count > 0 && !TrongDaGiac(g, tf) && !TrongDaGiac(f, DiemTrongMat(g))).ToList();
+            List<List<Point2d>> dai5 = khac.Where(g => { double p = Enumerable.Range(0, g.Count).Sum(i => g[i].GetDistanceTo(g[(i + 1) % g.Count])); return Math.Abs(DienTichDaGiac(g)) < p * p * 5 / 144; }).ToList(); // chữ nhật cùng diện tích, chu vi dài từ 5 lần rộng
+            List<List<Point2d>> kinh = n == null ? khac : n.Cau.Where(c => gan(c) && c.Any(p => TrongDaGiac(f, p) || CachVien(f, p) <= 1 / m) && (n.Kinh.Contains(c) || LaCuaSo(n, c))).ToList();
+            List<Vector2d> huong = new List<Vector2d>();
+            List<double[]> mau = new List<double[]>(); // {dài, hở, vách mỏng, tường ngoài, cửa sổ ngoài, giáp phòng, cửa sổ nhìn vào ô, tường chạy ra xa, giáp phòng không phải hành lang, cửa sổ nhìn vào ô trừ cửa sổ trên vách ngăn 100 mm của gian xưởng trên 300 m²}
+            MauVien(f, 0.25, m, (q, ra, l) =>
+            {
+                l *= m;
+                Func<List<Point2d[]>, double, double, List<double>> cat = (ds, a, b) => ds.Where(s => CatNhau(q + ra * (a / m), q + ra * (b / m), s)).Select(s => (s[0] - q).DotProduct(ra) * m).OrderBy(d => d).ToList();
+                // dải tường: các nét cách nhau dưới 0,4 m, dò từ trong ra vì viền mặt có khi nằm ở nét xa của khung cửa sổ
+                List<double> d0 = cat(het, -0.3, 0.6);
+                d0 = d0.Where((d, i) => i == 0 || d - d0[i - 1] > 0.02).ToList();
+                int het0 = Enumerable.Range(1, Math.Max(0, d0.Count - 1)).FirstOrDefault(i => d0[i] - d0[i - 1] > 0.4);
+                if (het0 > 0) d0 = d0.Take(het0).ToList();
+                double xa = d0.Count == 0 ? 0 : d0[d0.Count - 1], day = d0.Count == 0 ? 0 : xa - d0[0];
+                List<Point2d> buoc = Enumerable.Range(-10, 31).Select(i => q + ra * (0.03 * i / m)).ToList();
+                bool khoi = false, mong = false, so = d0.Count >= 3 && d0.Where((d, i) => i > 0 && d - d0[i - 1] < 0.08).Any();
+                if (n != null)
+                {
+                    foreach (Point2d p in buoc) foreach (KhoiRan k in n.KhoiO(p).Where(k => k.Chua(p))) { if (k.Mong) mong = true; else khoi = true; }
+                    so = so && !khoi || buoc.Any(p => kinh.Any(c => TrongDaGiac(c, p))); // nét lớp trát, cột trong tường đặc cũng ra ba nét sát nhau
+                }
+                List<Point2d> ben = Enumerable.Range(1, 5).Select(i => khac.FirstOrDefault(g => TrongDaGiac(g, q + ra * ((xa + 0.15 * i) / m)))).FirstOrDefault(g => g != null);
+                bool phong = ben != null;
+                double rong = day; // bề dày theo nét, chưa nới tới mặt phòng bên kia
+                // như sân trong: cửa sổ ba nét đều (0/100/200), cửa sổ vẽ đè lên tường liền thì khối cứng thấy là tường đặc
+                bool cuaSo = d0.Count >= 3 && new[] { ben, new List<Point2d>() }.Any(g => g != null && GiapMo(g, new List<KeyValuePair<Point2d, Vector2d>> { new KeyValuePair<Point2d, Vector2d>(q + ra * (Math.Max(-0.3, Math.Min(0, d0[0])) / m), ra / m) }, netMo, soNet, luoiMo, m) == 0); // mặt phòng bên kia có khi lấn vào khung cửa sổ tới nét kính: đo lại không trừ nó
+                so = so || cuaSo;
+                if (d0.Count > 0 && phong) day = Math.Max(day, Enumerable.Range(1, 40).Select(i => d0[0] + 0.02 * i).FirstOrDefault(z => khac.Any(g => TrongDaGiac(g, q + ra * (z / m)))) - d0[0]); // cách cũ dựng tường chung bằng một nét: bề dày là khoảng cách tới mặt phòng bên kia
+                bool cuaRa = cuaSo || so && day >= 0.15; // khung dày bằng tường nhà; cửa cuốn, cổng vẽ nép một bên tường thì mỏng hơn
+                // lan can hai nét cách tới 100 mm khối cứng thấy là tường: theo nét lan can đã nhận, hoặc vách hai nét không ô mở ngăn với dải hành lang
+                bool laLan = (!khoi || rong <= 0.101) && cat(lan, -0.1, 0.3).Count > 0 || !so && d0.Count == 2 && rong <= 0.101 && dai5.Contains(ben), coCua = cua.Any(h => buoc.Any(p => p.X >= h[0].X && p.X <= h[1].X && p.Y >= h[0].Y && p.Y <= h[1].Y));
+                bool dac = !laLan && (khoi || so || day >= 0.08 || coCua), vach = !dac && !laLan && (mong || day > 0);
+                bool ngoai = !phong && cat(n == null ? net : canh, xa + 0.25, 3).Count == 0, raXa = !phong && n != null && n.KhoiO(q + ra * ((xa + 3) / m)).Any(k => !k.Mong && k.Chua(q + ra * ((xa + 3) / m)));
+                huong.Add(ra);
+                mau.Add(new[] { l, dac || vach ? 0 : l, vach ? l : 0, ngoai && dac && !cuaRa ? l : 0, ngoai && dac && cuaRa ? l : 0, phong ? l : 0, phong && so ? l : 0, raXa ? l : 0, phong && !dai5.Contains(ben) ? l : 0, phong && so && (rong > 0.101 || dtF <= 300) ? l : 0 });
+            });
+            // một phía = các mẫu lệch hướng ≤ 30°, nhà vẽ xoay cũng vậy
+            Func<int, int, double> phia = (i, k) => Enumerable.Range(0, mau.Count).Where(j => huong[j].DotProduct(huong[i]) >= 0.87).Sum(j => mau[j][k]);
+            foreach (int i in Enumerable.Range(0, mau.Count).Where(i => phia(i, 7) > 0).ToList()) mau[i][3] = mau[i][4] = 0;
+            Func<int, double> tong = k => mau.Sum(x => x[k]);
+            double P = tong(0);
+            List<int> giap = Enumerable.Range(0, mau.Count).Where(i => phia(i, 5) >= 0.5 * phia(i, 0)).ToList(), kep = giap.Where(i => phia(i, 8) >= 0.5 * phia(i, 0)).ToList(), nhin = giap.Where(i => phia(i, 6) >= 0.15 * phia(i, 0)).ToList();
+            Func<double, string> pt = x => Math.Round(100 * x / P).ToString(CultureInfo.InvariantCulture) + "%";
+            string so0 = " (hở " + pt(tong(1)) + " vách mỏng " + pt(tong(2)) + " tường ngoài " + pt(tong(3)) + " cửa sổ ngoài " + pt(tong(4)) + " giáp phòng " + pt(tong(5)) + " cửa sổ vào ô " + pt(tong(6)) + ")";
+            if (tong(1) > 0.15 * P || tong(1) + tong(2) > 0.25 * P) return "viền chưa kín" + so0;
+            if (tong(3) + tong(4) < 0.2 * P) return "ít tường ngoài nhà" + so0;
+            if (tong(6) >= 0.25 * tong(5) && tong(6) >= 0.6 || nhin.Any(i => nhin.Any(j => huong[i].DotProduct(huong[j]) < 0.87))) return "phòng quanh ô có cửa sổ nhìn vào" + so0;
+            if (!(tong(4) >= 1 && tong(3) >= tong(4)) && !(tong(9) == 0 && kep.Any(i => kep.Any(j => huong[i].DotProduct(huong[j]) <= -0.87)))) return "tường ngoài không cửa sổ, chưa phân biệt được với tường rào" + so0;
+            return "";
+        }
+
+        /// Chữ trong ô dấu X nói ô hở trời. THÔNG TẦNG thì không: gian cao dưới mái cũng ghi như vậy. LỘ THIÊN, NGOÀI TRỜI, VƯỜN trọn từ. SÂN KHẤU là trong nhà; SÀN bỏ dấu cũng ra SAN nên xét chữ còn dấu.
+        static bool LaChuHoTroi(string s)
+        {
+            string t = ChuanTen(s);
+            return LoaiKhuTen(t) == "sân" || RX.Regex.IsMatch(t, "GIENGTROI|HOTROI|LAYSANG|LANCAN|^O?HO$|^MAI") || RX.Regex.IsMatch(BoDau(BoVni(s)), @"(?<!\p{L})(lo\s+thien|ngoai\s+troi|vuon)(?!\p{L})", RX.RegexOptions.IgnoreCase) || RX.Regex.IsMatch(BoVni(s).Normalize(System.Text.NormalizationForm.FormC).ToLowerInvariant(), @"(?<!\p{L})sân(?!\p{L}|\s+khấu)");
+        }
+
+        /// Ô dấu X lớn -> viền theo tường: mặt kín nhỏ nhất chứa tâm ô khi mặt và các ô X trong nó (gian có cột giữa vẽ hai dấu X) cỡ như nhau (0,7–1,3), dấu X vẽ lệch vẫn ra đúng gian; không có thì chính ô.
+        /// Phần mặt ngoài các ô X còn lọt ô vuông 1,2 m là hành lang, sàn lửng sau lan can: hành lang là vùng riêng, xét trên chính ô.
+        static List<Point2d> VienOX(List<Point2d> o, List<List<Point2d>> xs, List<List<Point2d>> mat, double m)
+        {
+            Func<List<Point2d>, double> dt = g => Math.Abs(DienTichDaGiac(g));
+            List<Point2d> f = mat.Where(g => TrongDaGiac(g, TamO(o)) && dt(g) >= 0.5 * dt(o)).OrderBy(dt).FirstOrDefault();
+            if (f == null) return o;
+            xs = xs.Where(x => TrongDaGiac(f, TamO(x))).ToList();
+            double a = xs.GroupBy(x => ToaDoGon(TamO(x))).Sum(g => g.Max(x => DtChung(f, x)));
+            return a >= 0.7 * dt(f) && a >= 0.7 * dt(o) && !LotOVuong(f, xs, 1.2 / m) ? f : o;
+        }
+
         /// Số lớp nét song song viền trong bề dày tường, đi từ điểm q trên viền ra ngoài 0,45 m: 1 = mép sàn, 2 = tường, từ 3 = khung cửa trượt / cửa cuốn / cửa sổ.
         static int LopNet(List<Point2d[]> net, Point2d q, Vector2d ra, double m)
         {
@@ -640,7 +738,7 @@ namespace TKPCCC
                 double d0 = vt[0], d1 = vt[vt.Count - 1];
                 if (!Enumerable.Range(1, vt.Count - 1).Any(i => vt[i] - vt[i - 1] < KC_DAY_MIN_M - 0.001)) return false;
                 if (nenKhoiRai == null) return dau.Any(x => Math.Abs(x[0] - d0) <= 0.01 && Math.Abs(x[1] - d1) <= 0.01);
-                List<KhoiRan> gan = nenKhoiRai.Khoi.Where(k => k.X0 <= Math.Max(a0.X, a1.X) && k.X1 >= Math.Min(a0.X, a1.X) && k.Y0 <= Math.Max(a0.Y, a1.Y) && k.Y1 >= Math.Min(a0.Y, a1.Y)).ToList();
+                List<KhoiRan> gan = nenKhoiRai.KhoiO(Math.Min(a0.X, a1.X), Math.Min(a0.Y, a1.Y), Math.Max(a0.X, a1.X), Math.Max(a0.Y, a1.Y)).Where(k => k.X0 <= Math.Max(a0.X, a1.X) && k.X1 >= Math.Min(a0.X, a1.X) && k.Y0 <= Math.Max(a0.Y, a1.Y) && k.Y1 >= Math.Min(a0.Y, a1.Y)).ToList();
                 Func<double, double, Point2d> o = (d, t) => q + ra * d + doc * t;
                 // trên chính mẫu mà đặc (polyline / hatch tường, trừ cặp nét cánh cửa "2net") = lan can xây có vẽ thêm nét, không phải cửa sổ
                 if (Enumerable.Range(1, vt.Count - 1).Any(i => gan.Any(k => k.Nguon != "2net" && k.Chua(o((vt[i - 1] + vt[i]) / 2, 0))))) return false;
@@ -657,7 +755,7 @@ namespace TKPCCC
         /// phía nam 2,9 m + sảnh thang góc tây nam chung một mặt 3333 m² với sân): dựng lại mặt bằng tường + nét lan can (nét thường ≥ 2 m có nét song song
         /// cách 20–300 mm phủ ≥ 80 %, không cần chạm tường); mặt lớn nhất là sân để xét, các mảnh còn lại là vùng như mọi mặt (hành lang bên xét sau).
         /// Không dùng mọi nét thường: bảng "DIỆN TÍCH", đường dẫn ghi chú trong sân cắt vụn sân.
-        static List<List<Point2d>> SanTrong(List<List<Point2d>> vung, List<List<Point2d>> phong, NhanThem them, double m, List<string> ghi, List<Point2d[]> lanCanSan, bool go, List<List<Point2d>> sauLanCan, List<string> soat, Func<Point2d, bool> trongChon)
+        static List<List<Point2d>> SanTrong(List<List<Point2d>> vung, List<List<Point2d>> phong, NhanThem them, double m, List<string> ghi, List<Point2d[]> lanCanSan, bool go, List<List<Point2d>> sauLanCan, List<string> soat, Func<Point2d, bool> trongChon, HashSet<List<Point2d>> coMai)
         {
             List<List<Point2d>> san = new List<List<Point2d>>(), sanNhan = new List<List<Point2d>>(); // sanNhan: mặt sân chính, không kể mảnh lộ thiên kề
             Func<List<Point2d>, double> dt = f => Math.Abs(DienTichDaGiac(f)) * m * m;
@@ -667,7 +765,7 @@ namespace TKPCCC
             List<Point2d> ten = them.TenPhong.Concat(them.TenCan).Concat(them.Sanh).ToList();
             foreach (List<Point2d> f in vung.ToList())
             {
-                if (dt(f) < 200) continue;
+                if (dt(f) < 200 || coMai.Any(o => NuaTrong(f, o))) continue; // ô dấu X coi là có mái: không phải sân, hành lang quanh nó trong nhà
                 if (ten.Any(p => TrongDaGiac(f, p)))
                 {
                     if (go) ghi.Add("GO_SAN m2=" + Math.Round(dt(f), 1) + " ten=" + ten.Count(p => TrongDaGiac(f, p)));
@@ -758,7 +856,7 @@ namespace TKPCCC
             Func<double, double, bool> cungCo = (a, c) => Math.Abs(a - c) <= 0.05 * Math.Max(a, c);
             foreach (List<Point2d> f in vung.ToList())
             {
-                List<Point2d> goc = dt(f) < 200 ? null : sanNhan.FirstOrDefault(s => cungCo(be(f, p => p.X), be(s, p => p.X)) && cungCo(be(f, p => p.Y), be(s, p => p.Y)));
+                List<Point2d> goc = dt(f) < 200 || coMai.Any(o => NuaTrong(f, o)) ? null : sanNhan.FirstOrDefault(s => cungCo(be(f, p => p.X), be(s, p => p.X)) && cungCo(be(f, p => p.Y), be(s, p => p.Y)));
                 if (goc == null) continue;
                 List<List<Point2d>> khac = phong.Where(g => g != f).ToList();
                 List<List<Point2d>> giapF = MauVien(f, m).Select(q => keNgoai(q, khac)).ToList();

@@ -110,7 +110,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   mẫu không có thiết bị = sân / khoảng trống); còn lại là sảnh / lỗ thông tầng: rải như vùng thường. Dấu X từ nguồn mới (layer bỏ, layer thường lượt
   chỉ-tường) CHỈ nhận khi là thông tầng (trường học có 40 block "ống thoát nước" vẽ dấu X ~1 m: nhận làm giếng thì bỏ nhầm 5 phòng sát nó). Ô thông tầng không thành mặt kín (Karaoke: cạnh trên là thang hở, góc cửa kính hở) thì dựng mặt từ khung X + nét trong ô (mép thang, lan can),
   lấy mặt lớn nhất (`MatThongTang`): Karaoke T2 61,78 m² khấc theo vế thang (24/12: 73,71, trọn khoang `KhoangOX`). Test E24, W7. shortcut: lỗ thông tầng nhỏ cỡ giếng hay dài hẹp vẫn bỏ (bấm điểm).
-- NGƯỜI DÙNG 27/12 "Có rải" (nguyên văn ở `phong_vung.md` 8a (6)): ô X lớn mà phía trên là mái (gian xưởng 425 m²) có vùng, đầu báo lắp dưới mái; các gạch dưới đây chỉ còn cho sân, giếng trời, lỗ hở trời, ô chưa biết phía trên là gì.
+- NGƯỜI DÙNG 27/12 "Có rải" (nguyên văn ở `phong_vung.md` 8a (6)): ô X lớn mà phía trên là mái (gian xưởng 425 m²) có vùng, đầu báo lắp dưới mái (mã `ChuaRoMai`, in `o_x_co_mai=`); các gạch dưới đây chỉ còn cho sân, giếng trời, lỗ hở trời, ô chưa biết phía trên là gì.
 - NGƯỜI DÙNG 23/12 "Không rải" (nguyên văn câu hỏi ở `phong_vung.md` 8a (6)): THAY gạch 23/11 ngay trên khi chỉ quét MỘT tầng và ô dấu X KHÔNG có thang: không vùng, không
   đầu báo. Ô có thang vẫn một vùng (24/12: thang nằm TRONG ô thì vùng là trọn ô, không khấc theo mép thang; tối 24/12: thang sát ngoài mép ô thì vùng là trọn khoang, mục SẢNH THÔNG TẦNG CÓ THANG): tâm hộp thang nằm trong ô, hoặc từ 4 nét bậc có đầu nằm trong ô hay cách mép ô ≤ 80 mm (Karaoke 123 T2: thang sát ngoài mép ô, cách 60 mm). Quét nhiều tầng: các gạch 25/11, 28/11, 30/11 dưới đây.
 - NGƯỜI DÙNG 25/11 (Karaoke 123, quét tầng 1 + tầng 2 một lần; "tại trục (A-B)/4 tầng 1 chưa bao đúng vùng rải"): các tầng trên có dấu X lỗ thông tầng
@@ -142,6 +142,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (b) X lên tới tầng trên cùng của nhà (MÁI / TUM) → thông toàn bộ: không vùng, không đầu báo ở mọi tầng của cột lỗ.
   Các tầng có X thấp hơn k: không vùng. Tầng sàn lỗ (ngay dưới cột lỗ, không có X): chỉ lắp ở tầng k, nên phần nằm dưới ô X được tách khỏi phòng, không vùng
   (NGƯỜI DÙNG CHỐT 30/11: "phòng ngay dưới ô X (tầng trên có X, tầng này không) thì không khoanh vùng"; trước đó là cách hiểu của Claude 28/11).
+  Ô X nhỏ (cỡ giếng) mà trong ô ghi "THÔNG TẦNG" cũng là LỖ THÔNG TẦNG, xét như ô lớn khi đã ghép được tầng trên (27/12, chung cư: ô 3,0 x 3,6 m, hồ sơ duyệt đặt một đầu báo;
+  "GEN KT THÔNG TẦNG", "GIẾNG TRỜI" không tính; quét một tầng mà không tìm được tầng trên thì vẫn không vùng).
   Ô X nhỏ (cỡ giếng) mà tầng ngay dưới cùng vị trí là phòng có cửa, không có X là LỖ THÔNG TẦNG, không phải giếng / hộp kỹ thuật (TESTVUNGBCHAY lửng
   trục 3–4/A–B: ô X 2,3 x 1,1 m dưới khối WC; tầng 1 ở đó là phòng nhỏ có cửa). Giếng thang máy, hộp kỹ thuật (X ở mọi tầng, block / cabin thang máy) vẫn không rải.
   Ô X không bao giờ gộp với phòng kề (lửng: ô thông tầng có thang trục 6–7/B–C dính vào P.101 qua vách 1 nét).
@@ -171,7 +173,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   có X: tầng dưới k không vùng; k = MÁI / TUM hoặc cột lên tới ram: không vùng (NGƯỜI DÙNG 28/11 chốt "không rải": ô X tầng 1 trục 7–8/A–B
   TESTVUNGBCHAY ngay dưới ram dốc lửng không vùng, không đầu báo; phần phòng ngoài ô X vẫn là vùng riêng); ô lớn ở k: vùng; ô cỡ giếng ở k: X ở mọi tầng = giếng, tầng ngay dưới
   đáy cột là phòng có cửa (mặt kín ≥ 1 m² chứa tâm, có hộp cửa trong / cách ≤ 0,5 m) = lỗ thông tầng nhỏ → vùng (mặt kín quanh tâm ô). Tầng sàn lỗ:
-  `ChieuThongTang` tách phần dưới ô và BỎ (thay 25/11), in `chieu_thong_tang=... m2=cũ->còn lại bo_duoi_lo= [bo_vun=]` (bo_vun: mảnh vụn còn lại bị
+  `ChieuThongTang` tách phần dưới ô và BỎ (thay 25/11), in `chieu_thong_tang=... m2=cũ->còn lại bo_duoi_lo= [bo_vun=]` (bo_vun: mảnh vụn còn lại, không lọt ô vuông 1,5 m, bị
   `PhongThat` bỏ). Review lần 2: tầng của vùng tính theo cụm gồm cả ô X (bỏ ô X không làm mảnh sát ô mất tên tầng), dời giữa tầng lấy của `PhanTangX`
   (tính trên phòng chưa khoét: báo cháy và sprinkler cùng dời). Dải ≤ 0,2 m giữa mép ô và mép phòng dưới
   (tường hai tầng lệch 0,1 m) chỉ trừ thêm khi mảnh còn lại bị `PhongThat` bỏ (`DaiKhe`). `DoiTang`: dời lấy TRUNG VỊ (một cặp lệch 50 mm kéo cả tầng
@@ -184,7 +186,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   30/11 (nhà phố = TESTVUNGBCHAY dời toạ độ mà ghép hỏng): (a) khép khe `dauXuyen` chỉ xét nét CHẠM đường khe (trước lấy cả nét cùng ô lưới 0,5 m:
   kết quả phụ thuộc toạ độ, P.M02 lửng 21,70 / 21,34 tuỳ chỗ đặt nhà). (b) GHÉP TẦNG THEO KHUNG NHÀ `DoiTangKhung` = DỰ PHÒNG khi `DoiTang` (cặp phòng)
   không ghép được, và kiểm chéo: mỗi phương lấy theo bóng trục CÙNG TÊN ở hai tầng (≥ 2 trục, ≥ 80 % lệch trung vị ≤ 50 mm; bóng gán cho tầng có hộp gần
-  nhất ≤ 5 m; bóng cùng hàng = trục đứng, cùng cột = trục ngang; `truc.md`) → dãy nhịp trục (≥ 2 nhịp liền khớp ≤ 20 mm, tên khác nhau) → tâm cột (≥ 4 cột,
+  nhất ≤ 15 m (27/12, trước là 5 m: chung cư có bóng trục đứng ngoài ranh đất), bóng gần tầng khác cùng lượt quét hơn thì bỏ, vòng có chữ trong hộp phòng hay cách hộp chưa tới 1 m (số phòng, thẻ cửa) chỉ dùng khi bóng ở xa hơn không đủ 2 tên; bóng cùng hàng = trục đứng, cùng cột = trục ngang; `truc.md`) → dãy nhịp trục (≥ 2 nhịp liền khớp ≤ 20 mm, tên khác nhau) → tâm cột (≥ 4 cột,
   ≥ 60 % cột tầng ít hơn trùng ≤ 50 mm) → đoạn tường ≥ 2 m (cặp cùng dài ±5 %, đỉnh phiếu ≥ 30 % tổng chiều dài); sau dời hộp tầng phủ ≥ 80 % hộp tầng
   kia mỗi chiều. Dòng in: `ghep_tang=1/1.5:phong+truc(8x3)` (theo phòng, khung khớp), `1/2:truc(3x2) doi=-30000,0` (chỉ khung), `1/2? khong_truc_cot`;
   hai cách lệch > 100 mm: `ghep_tang_lech=` (vẫn lấy theo phòng). Nhà phố gốc: 22 vùng trùng TESTVUNGBCHAY đã duyệt; tắt `DoiTang` thử thì khung (trục,
@@ -223,6 +225,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   (lửng: ram 13,36 m² bỏ, phòng trục 6–7/A–B 22 → 19,68 vì chevron lấn qua trục 7). Chữ: nhãn ≤ 12 ký tự bắt đầu RAM, hoặc DỐC trừ nhãn thoát nước như trên (vùng ≤ 150 m²). Test E43.
   Ram cũng chỉ làm cột lỗ "lên tới ram" ở `PhanTangX` khi rải báo cháy (review 28/11: sprinkler 2 tầng TESTVUNGBCHAY sảnh dưới ram vẫn có vùng).
   27/12 (`RamHatch`, `NetVKhuat`): nhận hai hatch một họ nét soi gương qua cạnh chung (hai mép ngoài trùng tường, lan can hoặc biên hatch tường từ 80 %; mẫu có nhiều định nghĩa cùng góc cùng bước như JIS_LC_20 cũng tính), và chữ V vẽ polyline nét khuất 3–5 đỉnh (đo bước riêng với nét liền, vì ram vẽ hai lần thì trộn vào mất bước đều). Ram theo hatch luôn kèm dấu soát.
+  Mỗi dải chữ V là một ram: hai mặt bằng xếp cùng hàng thì ram của hai tầng thẳng hàng nhau, trước 27/12 chỉ nhận dải dài hơn, ram tầng kia thành vùng.
   shortcut: một hatch mẫu chevron không nổ, hai hatch cách nhau một khe chưa nhận; ram dốc chỉ áp cho báo cháy (như các khu không đặt đầu báo khác).
 - Phòng bơm PCCC đứng riêng, không thuộc hạng mục nào: KHÔNG lắp báo cháy. Nằm trong hạng mục có báo cháy thì xét theo hạng mục đó.
   Plugin (review 21/11): phòng có chữ PHÒNG BƠM / TRẠM BƠM / NHÀ BƠM thuộc cụm mặt bằng chính (trong nhà, tầng hầm): vẫn rải, chỉ báo (`phong_bom_trong_nha`); nhà bơm tách rời (cụm nhỏ, kể cả sát bể nước) vẫn bỏ.

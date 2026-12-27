@@ -190,7 +190,7 @@ namespace TKPCCC
                     {
                         Point2d tam = new Point2d(x, y);
                         Point2d[] o = { new Point2d(x - h, y - h), new Point2d(x + h, y + h) };
-                        if (TrongDaGiac(zg, tam) && !tg.Any(f => TrongDaGiac(f, tam)) && !cg.Any(s => CatHop(s[0], s[1], o, -0.001 * a))) return true;
+                        if (!tg.Any(f => TrongDaGiac(f, tam)) && TrongDaGiac(zg, tam) && !cg.Any(s => CatHop(s[0], s[1], o, -0.001 * a))) return true;
                     }
             }
             return false;

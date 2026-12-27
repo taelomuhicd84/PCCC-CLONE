@@ -9,7 +9,8 @@ Mã: `GomTruc`, `KhungTruc` trong `07_CAD/07_KIEN_TRUC/cad/NhanVung.cs`. Vẽ tr
 - Khung trục = hộp các mốc trục ngoài cùng (`khung_truc x=.. y=..` ở dòng lệnh).
 - Tên trục (30/11, nhà phố: bóng trục là block tên bất kỳ `MODUL-X` layer `A_NOTE`, tỉ lệ −0,5, vòng tròn r 257 / 300 mm + ATTRIBUTE `X` = "1".."8",
   "A".."C"; nổ block chỉ ra định nghĩa attribute rỗng): bóng có tên = vòng 0,2–1 m chứa đúng một chữ / ATTRIBUTE (giá trị thật trên block chèn) ≤ 3 ký tự;
-  vòng đồng tâm lấy một. Dùng để GHÉP TẦNG (`DoiTangKhung`, `cua_thang_khu.md` mục quét nhiều tầng); chưa đổi khung trục / `bo_ngoai_truc`.
+  vòng đồng tâm lấy một. Cả lưới trục là MỘT block, bóng trục là block con (chung cư, 27/12): nổ block ngoài làm mất ATTRIBUTE của block con,
+  nên đọc trong định nghĩa block ngoài rồi đặt theo phép biến của nó (`NhanTrucLong`; chỉ lồng tới đâu máy nổ tới đó). Dùng để GHÉP TẦNG (`DoiTangKhung`, `cua_thang_khu.md` mục quét nhiều tầng); chưa đổi khung trục / `bo_ngoai_truc`.
 
 ## Luật người dùng (17/11, file KOCHAM: trục vẽ polyline nét liền layer 0 trong block)
 - Đường trục KHÔNG BAO GIỜ là biên vùng.

@@ -86,6 +86,7 @@ namespace TKPCCC
             public Dictionary<KhoiRan, bool> KhungKinh = new Dictionary<KhoiRan, bool>(); // cặp nét < 80 mm -> khung cửa sổ (LaKhungCuaSo)
             public LuoiDoan LuoiNet;                                           // lưới nét lẻ (LaCuaSo, NetDen, OGocNet, DaiTrong)
             public Dictionary<int, Vector2d> HuongCua = new Dictionary<int, Vector2d>(); // chỉ số HopCua -> phương đường cửa đóng (CoCuaO)
+            public Dictionary<int, List<Point2d[]>> CuaDong = new Dictionary<int, List<Point2d[]>>(); // chỉ số HopCua -> các đường cửa đóng của block đó (CoCuaO)
             public HashSet<KhoiRan> LanCan = new HashSet<KhoiRan>();          // cặp 2 nét mỏng ở biên khu ô X (GopKhuX8d): lan can, dải 8a; vách mỏng khác là tường
             public List<KeyValuePair<Point2d, string>> Chu = new List<KeyValuePair<Point2d, string>>(); // chữ ngoài block chú thích (tên phòng)
             public List<KeyValuePair<Point2d, string>> ChuThuoc = new List<KeyValuePair<Point2d, string>>(); // tên phòng ghi bằng thuộc tính block (GomChuThuoc); chỉ MiengHanhLang xét, đưa vào Chu thì mọi luật theo chữ đổi theo
@@ -763,10 +764,12 @@ namespace TKPCCC
             double m = n.M, ngoai = 0, lan = 0;
             List<Point2d[]> lanCan = n.NetLanCan.Concat(n.Khoi.Where(k => k.Mong && !(huong.HasValue && LaKhungCuaSo(n, k))).SelectMany(k => k.Vong[0].Select((p, i) => new[] { p, k.Vong[0][(i + 1) % k.Vong[0].Count] }))).ToList();
             if (lanCan.Count == 0) return false;
+            double x0 = f.Min(p => p.X) - 0.7 / m, y0 = f.Min(p => p.Y) - 0.7 / m, x1 = f.Max(p => p.X) + 0.7 / m, y1 = f.Max(p => p.Y) + 0.7 / m;
+            List<List<Point2d>> gan = mat.Where(g => g != f && g.Max(p => p.X) >= x0 && g.Min(p => p.X) <= x1 && g.Max(p => p.Y) >= y0 && g.Min(p => p.Y) <= y1).ToList(); // chỉ mặt ở tầm dò 0,6 m
             MauVien(f, 0.1, m, (q, ra, l) =>
             {
                 if (huong.HasValue && ra.DotProduct(huong.Value) < 0.9) return;
-                if (mat.Any(g => g != f && (TrongDaGiac(g, q + ra * (0.35 / m)) || TrongDaGiac(g, q + ra * (0.6 / m))))) return;
+                if (gan.Any(g => (TrongDaGiac(g, q + ra * (0.35 / m)) || TrongDaGiac(g, q + ra * (0.6 / m))))) return;
                 ngoai += l * m;
                 if (lanCan.Any(s => CachDoan(s, q) <= 0.15 / m)) lan += l * m;
             });
@@ -895,16 +898,23 @@ namespace TKPCCC
         /// Hành lang nhỏ trước thang, thang máy mà PhongThat bỏ vì hẹp (27/12; người dùng 21/11: chỉ bỏ buồng đệm, hành lang nhiều cửa phòng thì rải). Làm sau khi chọn cách, trên vùng đã chọn, nên đúng cho cả hai cách.
         /// Cụm mặt hẹp thông nhau qua ô mở từ 0,6 m thành vùng khi (a) có cửa sang từ hai PHÒNG khác nhau (không kể thang, thang máy, WC, hộp kỹ thuật, hành lang; đếm phòng chứ không đếm ký hiệu cửa, nên cửa phòng kề ở góc không tính),
         /// chỗ rộng nhất từ 0,9 m, từ 2 m², không mở thẳng sang phòng, hai bên dài đều có gian trong nhà hoặc hai đầu là hai phòng có cửa đó (một bên dài trống, cửa cùng một phía là ban công, sân sau, lối đi bên hông) và không mang chữ hộp kỹ thuật, gen, nếu không thì chỉ thêm dấu soát; hoặc (b) là khúc giữa hai vùng, ít nhất một là hành lang, mọi miệng sang vùng từ 0,9 m: nhập vào hành lang. Thông với mặt có bậc: khu thang, không nhận.
-        static List<List<Point2d>> ThemHanhLangNho(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> boQua, Func<List<Point2d>, bool> giu, List<List<Point2d>> moi, List<string> soat)
+        static List<List<Point2d>> ThemHanhLangNho(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> boQua, Func<List<Point2d>, bool> giu, List<List<Point2d>> moi, List<string> soat, Func<List<Point2d>, bool> khuWc = null, List<List<Point2d>> hep = null)
         {
+            // khuWc: mặt giáp tường WC bị bỏ như khu rửa tay dù không hẹp. Lượt hai: chỉ dùng để nối hai khúc hành lang mà nó mở thẳng ra (chung cư 27/12), không thành vùng riêng.
+            // hep: mặt hẹp lượt một đã lọc, lượt hai dùng lại (trường học: lọc hai lần làm gói spec quá 75 giây).
+            if (khuWc != null) vung = ThemHanhLangNho(n, vung, boQua, giu, moi, soat, null, hep = new List<List<Point2d>>());
             double m = n.M;
             HashSet<KhoiRan> oBac = OBac(n, true);
             Func<List<Point2d>, bool> coBac = f => n.Bac.Select(s => s[0] + (s[1] - s[0]) * 0.5).Concat(oBac.SelectMany(k => k.Vong[0])).Any(p => TrongDaGiac(f, p)),
                 laHl = f => LaHanhLangKhoi(n, f) || HinhHanhLang(f, m) && n.HopCua.Select(h => new Point2d((h[0] + h[2]) / 2, (h[1] + h[3]) / 2)).Where(p => TrongDaGiac(f, p) || CachVong(f, p) * m <= 0.6).Select(p => Tuple.Create(Math.Round(p.X * m), Math.Round(p.Y * m))).Distinct().Count() >= 4 // phòng chữ L có lối vào cũng ra hình hành lang: phải nhiều cửa
                     || n.Chu.Any(c => LaChuSanh(c.Value) && TrongDaGiac(f, c.Key));
-            List<List<Point2d>> nho = n.Mat.Where(f => Math.Abs(DienTichDaGiac(f)) * m * m >= 0.1 && RongHepNhat(f) * m >= 0.1 && PhongThat(new List<List<Point2d>> { f }, m).Count == 0
-                && !vung.Any(v => TrongDaGiac(v, DiemTrongMat(f))) && !coBac(f) && !boQua(f) && !NetCheo(n, f, Math.Max(RongHepNhat(f), 0.9 / m)) && !GiapLanCan(n, f, n.Mat)).ToList();
+            Func<List<Point2d>, bool> coVung = f => { Point2d d = DiemTrongMat(f); return vung.Any(v => TrongDaGiac(v, d)); };
+            List<List<Point2d>> nho = n.Mat.Where(f => Math.Abs(DienTichDaGiac(f)) * m * m >= 0.1 && RongHepNhat(f) * m >= 0.1 && (khuWc == null ? PhongThat(new List<List<Point2d>> { f }, m).Count == 0 : !hep.Contains(f) && khuWc(f))
+                && !coVung(f) && !coBac(f) && !boQua(f) && !NetCheo(n, f, Math.Max(RongHepNhat(f), 0.9 / m)) && !GiapLanCan(n, f, n.Mat)).ToList();
+            int soWc = khuWc == null ? int.MaxValue : nho.Count;
             if (nho.Count == 0) return vung;
+            if (khuWc != null) nho.AddRange(hep.Where(f => !coVung(f)));
+            else if (hep != null) hep.AddRange(nho);
             int[] cum = Enumerable.Range(0, nho.Count).ToArray();
             List<Tuple<int, List<Point2d>, double>> mo = new List<Tuple<int, List<Point2d>, double>>(); // mặt hẹp, mặt hay vùng bên kia ô mở, bề rộng ô (m)
             List<Tuple<int, Point2d>> cua = new List<Tuple<int, Point2d>>(); // mặt hẹp, điểm bên kia cửa
@@ -930,13 +940,14 @@ namespace TKPCCC
             foreach (IGrouping<int, int> c in Enumerable.Range(0, nho.Count).GroupBy(i => cum[i]))
             {
                 KiemEsc();
+                if (!c.Any(i => i < soWc)) continue; // lượt hai chỉ xét cụm có mặt khu WC
                 List<Tuple<int, List<Point2d>, double>> ra = mo.Where(x => c.Contains(x.Item1)).ToList();
                 if (ra.Any(x => x.Item2 == null)) continue;
                 List<List<Point2d>> ke = ra.Select(x => x.Item2).Distinct().ToList();
-                bool noi = ke.Count >= 2 && ke.Any(laHl) && ra.All(x => x.Item3 >= 0.9);
+                bool noi = ke.Count >= 2 && (khuWc == null ? ke.Any(laHl) : ke.Count(laHl) >= 2) && ra.All(x => x.Item3 >= 0.9); // khu WC: hai đầu đều phải là hành lang, không kéo hành lang vào khu rửa tay của phòng
                 if (!noi)
                 {
-                    if (ke.Count > 0 || c.Max(i => RongHepNhat(nho[i])) * m < 0.9 || c.Sum(i => Math.Abs(DienTichDaGiac(nho[i]))) * m * m < 2) continue;
+                    if (khuWc != null || ke.Count > 0 || c.Max(i => RongHepNhat(nho[i])) * m < 0.9 || c.Sum(i => Math.Abs(DienTichDaGiac(nho[i]))) * m * m < 2) continue;
                     // bên kia cửa là ô vào nhỏ của phòng (chưa thành vùng): lấy phòng mà ô đó mở sang
                     List<List<Point2d>> phong = cua.Where(x => c.Contains(x.Item1)).Select(x =>
                     {
@@ -979,11 +990,14 @@ namespace TKPCCC
                         if (h != null) { hop = h; con.Remove(i); lai = true; }
                     }
                 }
+                List<List<Point2d>> nhap = new List<List<Point2d>>(); // hành lang đã nối vào hop
                 if (noi) foreach (List<Point2d> g in ke.Select(z => kq.Contains(z) ? z : null).Where(z => z != null && laHl(z) && !giu(z)).OrderByDescending(z => Math.Abs(DienTichDaGiac(z))).ToList())
                 {
                     List<Point2d> h = NoiQuaCau(n, hop, g);
-                    if (h != null) { hop = h; kq.Remove(g); }
+                    if (h != null) { hop = h; nhap.Add(g); }
                 }
+                if (khuWc != null && nhap.Count < 2) continue; // khu WC chỉ để nối, không thành vùng riêng
+                kq.RemoveAll(nhap.Contains); moi.RemoveAll(nhap.Contains);
                 // cách cũ thắng thì ranh vùng của nó lệch mặt khối cứng: phần đã có vùng không tính hai lần
                 foreach (List<Point2d> v in kq.Where(v => DtChung(hop, v) * m * m > 0.01).ToList())
                     hop = (TruVung(hop, v, 0.002 / m, new HashSet<List<Point2d>>()) ?? new List<List<Point2d>>()).OrderByDescending(f => Math.Abs(DienTichDaGiac(f))).FirstOrDefault() ?? hop;
@@ -1069,8 +1083,10 @@ namespace TKPCCC
         static bool NetCheo(NenKhoi n, List<Point2d> f, double r)
         {
             Vector2d u = Enumerable.Range(0, f.Count).Select(i => f[(i + 1) % f.Count] - f[i]).OrderByDescending(z => z.Length).First().GetNormal();
+            double x0 = f.Min(p => p.X), y0 = f.Min(p => p.Y), x1 = f.Max(p => p.X), y1 = f.Max(p => p.Y);
             return n.Net.Concat(n.NetDut).Any(s =>
             {
+                if (Math.Max(s[0].X, s[1].X) < x0 || Math.Min(s[0].X, s[1].X) > x1 || Math.Max(s[0].Y, s[1].Y) < y0 || Math.Min(s[0].Y, s[1].Y) > y1) return false;
                 Vector2d d = s[1] - s[0];
                 double L = d.Length;
                 if (L <= r || Math.Abs(d.X * u.Y - d.Y * u.X) < 0.17 * L || Math.Abs(d.DotProduct(u)) < 0.17 * L) return false; // song song hay vuông góc cạnh dài (≤ 10°)
@@ -1380,6 +1396,13 @@ namespace TKPCCC
                 Vector2d hc;
                 // cửa ở tường vuông góc sát ô (đường cửa đóng lệch phương ô > 20°): không phải cửa của ô (bẫy 2; Hoàng Yến cửa D1 cạnh hốc trước WC)
                 if (n.HuongCua.TryGetValue(j, out hc) && Math.Abs(hc.X * u.Y - hc.Y * u.X) > 0.34) continue;
+                // hộp bao block cửa có khi to gấp đôi cửa thật (2,4 x 2,6 m, chung cư 27/12) nên chạm cả ô ở tường khác: mọi cánh đóng đều nằm ngoài hẳn khoảng ô, hoặc cách ô hơn một bề dài cánh + 0,3 m, thì không phải cửa của ô (đừng so với nửa bề dài cánh: khe 0,1–0,3 m sát khung cửa sẽ thành ô không cửa, vùng lấn vào khung)
+                List<Point2d[]> dong;
+                if (n.CuaDong.TryGetValue(j, out dong) && dong.All(d =>
+                {
+                    double a = (d[0] - q[1]).DotProduct(u), b = (d[1] - q[1]).DotProduct(u), c = (d[0] - q[1]).DotProduct(w);
+                    return Math.Max(a, b) <= 0 || Math.Min(a, b) >= L || Math.Max(v0 - c, c - v1) > Math.Abs(b - a) + e;
+                })) continue;
                 Point2d[] g = { new Point2d(h[0], h[1]), new Point2d(h[2], h[1]), new Point2d(h[2], h[3]), new Point2d(h[0], h[3]) };
                 double t0 = g.Min(z => (z - q[1]).DotProduct(u)), t1 = g.Max(z => (z - q[1]).DotProduct(u));
                 double s0 = g.Min(z => (z - q[1]).DotProduct(w)), s1 = g.Max(z => (z - q[1]).DotProduct(w));
@@ -1779,6 +1802,8 @@ namespace TKPCCC
                 double w = (dong - H).DotProduct(u);
                 n.DuongCua.Add(new[] { H, H + u * w });
                 n.HuongCua[iHop] = u;
+                if (!n.CuaDong.ContainsKey(iHop)) n.CuaDong[iHop] = new List<Point2d[]>();
+                n.CuaDong[iHop].Add(new[] { H, H + u * w });
                 // luật 9(d) 16/12: khung / ngưỡng không thuộc vùng nào: phía không mở dừng ở mặt khung xa nhất (phần block lùi sau đường bản lề
                 // 20–250 mm trong bề rộng cánh; Hoàng Yến cửa WC Dw ngưỡng 90 mm: hốc dừng ở 263982 như khung Train, không lấn ngưỡng)
                 double lui = 0;
