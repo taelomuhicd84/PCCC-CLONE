@@ -1148,6 +1148,7 @@ namespace TKPCCC
             Func<List<List<Point2d>>, bool> dung = l => l != null && Math.Abs(l.Sum(g => Math.Abs(DienTichDaGiac(g))) - con) <= cho;
             List<List<Point2d>> kq = BoolVung(f, o, BooleanOperationType.BoolSubtract, tol, lo);
             if (!dung(kq)) kq = BoolVung(f, BamMep(o, f, tol), BooleanOperationType.BoolSubtract, tol, lo);
+            if (!dung(kq)) kq = BoolVung(BamMep(f, o, tol), o, BooleanOperationType.BoolSubtract, tol, lo); // đỉnh của f nằm lệch trên cạnh o: kéo o không ăn
             return dung(kq) ? kq : con <= cho ? new List<List<Point2d>>() : null;
         }
 
@@ -2276,7 +2277,7 @@ namespace TKPCCC
                         if (xMoi.Any(q => TrongDaGiac(q, cp))) continue; // tầng dưới cũng có dấu X (giữa sảnh nhiều tầng) hoặc giếng
                         foreach (List<Point2d> r in kq.Where(f => cuaB.Contains(f)).ToList())
                         {
-                            List<List<Point2d>> con = BoolVung(r, p, BooleanOperationType.BoolSubtract, tol, lo);
+                            List<List<Point2d>> con = TruVung(r, p, tol, lo); // 28/12: Region trừ hai mép gần trùng trả rỗng, mất cả sảnh thang máy tầng trệt chung cư
                             if (con == null) continue;
                             // Người dùng 28/11 (TESTVUNGBCHAY: tường tầng 1 lệch tường lửng 0,1 m): mảnh còn lại kéo theo dải 0,1 x 3,5 m dưới mép ô, PhongThat bỏ cả
                             // mảnh. Khi đó (mảnh ≥ 1 m² bị bỏ) trừ thêm dải ≤ 0,2 m giữa mép vùng ô tầng trên và mép phòng tầng dưới song song phía ngoài (DaiKhe).
@@ -2313,9 +2314,7 @@ namespace TKPCCC
                                 {
                                     List<Point2d> uk = vung[i].Select(q => q + t).ToList();
                                     if (uk.Max(q => q.X) < x0 || uk.Min(q => q.X) > x1 || uk.Max(q => q.Y) < y0 || uk.Min(q => q.Y) > y1) continue;
-                                    List<List<Point2d>> g = BoolVung(f, uk, BooleanOperationType.BoolIntersect, tol, new HashSet<List<Point2d>>());
-                                    if (g == null) return false; // không tính được: giữ
-                                    phu += g.Sum(q => Math.Abs(DienTichDaGiac(q)));
+                                    phu += DtChung(f, uk);
                                 }
                                 return phu < 0.5 * af;
                             };

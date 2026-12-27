@@ -2267,6 +2267,19 @@ namespace TKPCCC
                         || daBo.Where(x => (!coNhan || x.Value != "hành lang bên" && x.Value != "ô hẹp, buồng đệm") && !(x.Value == "khu WC" && k.Nen.LoiVao.Any(z => PhanTrong(x.Key, z) >= 0.6))).Select(x => x.Key).Concat(coNhan ? new List<List<Point2d>>() : a.HLBo).Concat(a.SanBo).Concat(a.OXBo).Any(z => DtChung(f, z) * t.M * t.M > 0.1);
                     if (!vun && !catHet) vA = GhepCum(vA, vB, ngoai, a.ChuS, a.ChuSTen, a.TenXet.Where(x => !vA.Concat(ngoai).Any(x.Value)).ToList(), f => a.TenXet.Any(x => x.Value(f)),
                         f => a.ChaKhoang.Contains(f) || b.ChaKhoang.Contains(f), k.Nen, !khi, khuBo, t.M, ghi, chan, daBao, k.CanhTruot);
+                    // Cách cũ bỏ vì cạnh WC mà khối cứng, đã xét đường cửa (phongRieng), vẫn có vùng ở đó: lấy vùng khối cứng, kèm dấu soát (chung cư 28/12: phòng ngủ cách cũ chia hai mặt cạnh WC, mất cả hai).
+                    if (!khi && !vun && !catHet)
+                    {
+                        List<List<Point2d>> canhWc = a.VungBo.Where(x => x.Value == "khu WC").Select(x => x.Key).ToList(),
+                            phongWc = vB.Where(f => canhWc.Sum(z => DtChung(f, z)) >= 0.6 * Math.Abs(DienTichDaGiac(f)) && !vA.Concat(ngoai).Any(z => DtChung(f, z) * t.M * t.M > 0.1) && !k.DauWc.Any(p => TrongDaGiac(f, p) || TbTrenKhoi(k.Nen, f, p)) && !ThongRong(k.Nen, f)).ToList();
+                        if (phongWc.Count > 0)
+                        {
+                            coHop = true;
+                            vA = vA.Concat(phongWc).ToList();
+                            cs.AddRange(phongWc.Select(f => ChoSoat(f, t.M) + SOAT_CANH_WC));
+                            a.VungBo.RemoveAll(x => x.Value == "khu WC" && phongWc.Any(f => TrongDaGiac(f, DiemTrongMat(x.Key))));
+                        }
+                    }
                     if (khi) // vùng GhepCum lấy từ cách cũ, phòng đang chia khoang dầm: không hợp
                     {
                         List<List<Point2d>> hop = HopHanhLang(k.Nen, vA, f => !aK.Contains(f) || a.ChaKhoang.Contains(f), k.Ed);
@@ -2726,6 +2739,8 @@ namespace TKPCCC
             }).ToList();
         }
 
+        const string SOAT_CANH_WC = " phòng cạnh WC: là khu rửa tay, sân, lô gia thì xoá vùng";
+
         /// Ghép theo cụm (23/12): cách thắng của cả khung vẫn có chỗ sai mà cách thua đúng. Cụm = các vùng của hai cách chồng nhau ≥ 10 % vùng nhỏ hơn, nối chuyền. Cụm lấy theo
         /// cách thua khi chữ "S = .. m²" trong phòng khớp cách thua nhiều hơn, hoặc khi vùng cách thua có tên phòng mà cách thắng để ngoài và không chữ S nào khớp cách thắng,
         /// hoặc khi vùng cách thắng chỉ là một phần của cùng căn phòng (PhanCungPhong, chỉ khi cuThang: khối cứng thắng thì chỗ nó bỏ, như khoảng thang, cách cũ hay phủ nhầm lên). n: nền khối cứng; khuBo(mảng, coNhan): mảng là khu không vùng.
@@ -3124,7 +3139,7 @@ namespace TKPCCC
             List<List<Point2d>> matHep = new List<List<Point2d>>(); // khối cứng: mặt hẹp PhongThat bỏ mà DaiHep không nhận, in cuối lượt
             NenKhoi nkSoat = nenKhoiRai; // giữ để xét lan can kính (nenKhoiRai bị bỏ sau bước nhập dải)
             tuy.Nen = nkSoat;
-            const string SOAT_CANH_WC = " phòng cạnh WC: là khu rửa tay, sân, lô gia thì xoá vùng", SOAT_SO_WC = " có chữ WC và số phòng: là WC thì xoá vùng", SOAT_LAN_CAN = " nghi là ban công, hành lang bên sau lan can kính: đúng thì xoá vùng", SOAT_PHU_BAC = " vùng phủ bậc thang, chưa trừ ra được: sửa tay ranh vùng", SOAT_CHIEU_NGHI = " chiếu nghỉ sát vế thang, không vùng: là phòng thì bấm vùng", SOAT_THANG_KHUAT = " thang vẽ nét khuất, không vùng: là phòng thì bấm vùng";
+            const string SOAT_SO_WC = " có chữ WC và số phòng: là WC thì xoá vùng", SOAT_LAN_CAN = " nghi là ban công, hành lang bên sau lan can kính: đúng thì xoá vùng", SOAT_PHU_BAC = " vùng phủ bậc thang, chưa trừ ra được: sửa tay ranh vùng", SOAT_CHIEU_NGHI = " chiếu nghỉ sát vế thang, không vùng: là phòng thì bấm vùng", SOAT_THANG_KHUAT = " thang vẽ nét khuất, không vùng: là phòng thì bấm vùng";
             List<string> soatBo = new List<string>(); // dòng can_soat của vùng bị bỏ theo hình (mái che, sân tầng khác)
             List<List<Point2d>> boKhuTen = new List<List<Point2d>>(); // vùng bỏ theo chữ khu (L5): sân, mái che, hiện hữu, nhà bơm
             // chữ là tên phòng, tên chỗ: trừ tên không vùng, chữ bể, chữ sân, ghi chú, chữ khu WC, thang
