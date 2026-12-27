@@ -22,6 +22,7 @@ namespace TKPCCC
             public bool LoNho;              // vòng / cung tròn nhỏ (lỗ thoát, dấu vòi): tròn Ø 0,015–0,12 m, cung bán kính 0,008–0,06 m quét ≥ 150°
             public Point2d Tam;             // tâm vòng / cung nhỏ
             public Point2d? TamCung;        // tâm cung tròn hở (ARC, polyline một khúc cung)
+            public List<Point2d[]> Cheo;    // đoạn thẳng ≥ 0,2 m lệch trục X / Y 3–15° (cạnh bệ bồn cầu thuôn); null: không có
         }
 
         // Layer không bao giờ chứa thiết bị vệ sinh: cửa, cột, trục, kích thước (xét phần tên sau "$n$" / "|" của xref).
@@ -42,7 +43,7 @@ namespace TKPCCC
                     LayerTableRecord l = n.Tr.GetObject(lop, OpenMode.ForRead) as LayerTableRecord;
                     string ten = l == null ? "" : l.Name;
                     int cat = Math.Max(ten.LastIndexOf('|'), ten.LastIndexOf('$'));
-                    string t = ChuanTen(cat >= 0 ? ten.Substring(cat + 1) : ten);
+                    string t = BoKienTruc(ChuanTen(cat >= 0 ? ten.Substring(cat + 1) : ten));
                     bo = LOP_KHONG_TB.Any(z => t.Contains(z));
                     n.LopKhongTb[lop] = bo;
                 }
@@ -60,8 +61,16 @@ namespace TKPCCC
                 double r07 = 0.07 / k;
                 Arc a = e as Arc;
                 Polyline pl = e as Polyline;
+                Action<Point2d, Point2d> themCheo = (p, r) =>
+                {
+                    double dx = Math.Abs(p.X - r.X), dy = Math.Abs(p.Y - r.Y), lech = Math.Min(dx, dy) / Math.Max(dx, dy);
+                    if (p.GetDistanceTo(r) * k < 0.2 || lech < 0.052 || lech > 0.268) return; // tan 3°, tan 15°
+                    if (q.Cheo == null) q.Cheo = new List<Point2d[]>();
+                    q.Cheo.Add(new[] { p, r });
+                };
                 if (e is Line)
                 {
+                    themCheo(q.A, q.B);
                     Vector2d v = q.B - q.A;
                     q.Xien = Math.Abs(v.X) > 0.2 * v.Length && Math.Abs(v.Y) > 0.2 * v.Length;
                 }
@@ -84,6 +93,11 @@ namespace TKPCCC
                     int so = pl.Closed ? pl.NumberOfVertices : pl.NumberOfVertices - 1;
                     for (int i = 0; i < so; i++)
                     {
+                        if (pl.GetSegmentType(i) == SegmentType.Line)
+                        {
+                            Point3d p0 = pl.GetPoint3dAt(i), p1 = pl.GetPoint3dAt((i + 1) % pl.NumberOfVertices);
+                            themCheo(new Point2d(p0.X, p0.Y), new Point2d(p1.X, p1.Y));
+                        }
                         if (pl.GetSegmentType(i) != SegmentType.Arc) continue;
                         CircularArc2d c = pl.GetArcSegment2dAt(i);
                         double L = c.Radius * Math.Abs(c.EndAngle - c.StartAngle);
@@ -111,9 +125,35 @@ namespace TKPCCC
             public int SoXien, SoNet;
             public bool Kin;
             public Point2d? TamCung;  // mọi nét là cung tròn CÙNG TÂM; khác thì null
+            public List<Point2d[]> Cheo = new List<Point2d[]>();
             public double Dl { get { return Math.Max(W, H); } }
             public double Dn { get { return Math.Min(W, H); } }
             public Point2d Tam { get { return new Point2d((X0 + X1) / 2, (Y0 + Y1) / 2); } }
+        }
+
+        /// Vòng thuôn: hai đoạn chéo của một chuỗi xiên đối xứng nhau (lệch ≤ 4°), chồng nhau ≥ 70 % chiều dài, đầu rộng 0,3–0,55 m, đầu hẹp ≥ 0,15 m.
+        /// Trả { 1 trục dọc Y / 0 trục X, 1 đầu rộng ở phía toạ độ lớn / 0 phía nhỏ, toạ độ đầu rộng trên trục, bề rộng đầu rộng (mét) } của cặp rộng nhất; không có: null.
+        static double[] VongThuon(ChuoiNet c, double k)
+        {
+            double[] kq = null;
+            for (int i = 0; i < c.Cheo.Count; i++)
+                for (int j = i + 1; j < c.Cheo.Count; j++)
+                {
+                    bool doc = Math.Abs(c.Cheo[i][0].Y - c.Cheo[i][1].Y) > Math.Abs(c.Cheo[i][0].X - c.Cheo[i][1].X);
+                    if (doc != Math.Abs(c.Cheo[j][0].Y - c.Cheo[j][1].Y) > Math.Abs(c.Cheo[j][0].X - c.Cheo[j][1].X)) continue;
+                    // mỗi đoạn: (dọc trục, ngang trục), đầu có toạ độ dọc trục nhỏ đứng trước
+                    Point2d[] s = c.Cheo[i].Select(p => doc ? new Point2d(p.Y, p.X) : p).OrderBy(p => p.X).ToArray(), t = c.Cheo[j].Select(p => doc ? new Point2d(p.Y, p.X) : p).OrderBy(p => p.X).ToArray();
+                    double a0 = Math.Max(s[0].X, t[0].X), a1 = Math.Min(s[1].X, t[1].X);
+                    if (a1 - a0 < 0.7 * Math.Max(s[1].X - s[0].X, t[1].X - t[0].X)) continue;
+                    double ds = (s[1].Y - s[0].Y) / (s[1].X - s[0].X), dt = (t[1].Y - t[0].Y) / (t[1].X - t[0].X);
+                    if (ds * dt >= 0 || Math.Abs(ds + dt) > 0.07) continue;
+                    double r0 = (s[0].Y + ds * (a0 - s[0].X) - t[0].Y - dt * (a0 - t[0].X)) * k, r1 = (s[0].Y + ds * (a1 - s[0].X) - t[0].Y - dt * (a1 - t[0].X)) * k;
+                    double rong = Math.Max(Math.Abs(r0), Math.Abs(r1));
+                    if (r0 * r1 <= 0 || rong < 0.3 || rong > 0.55 || Math.Min(Math.Abs(r0), Math.Abs(r1)) < 0.15 || (kq != null && rong <= kq[3])) continue;
+                    bool lon = Math.Abs(r1) > Math.Abs(r0);
+                    kq = new[] { doc ? 1 : 0, lon ? 1 : 0, lon ? a1 : a0, rong };
+                }
+            return kq;
         }
 
         /// Thiết bị vệ sinh nhận theo hình (người dùng 30/11). Trả (tâm, loại: "lavabo" | "bon_cau" | "tieu_nam").
@@ -127,6 +167,10 @@ namespace TKPCCC
         ///   không phải chậu: phải có lỗ thoát hoặc két.
         ///   Loại (chỉ để báo): có két, hoặc thuôn ≥ 1,35 và dài ≥ 0,55 = bồn cầu; còn lại lavabo (tiểu treo có phễu cong cũng ra lavabo).
         /// - TIỂU NAM: khung (chuỗi gần thẳng, phần cong ≤ 30 %) hai cạnh 0,28–0,6, dài / rộng ≤ 1,8, chứa lỗ thoát tròn nhỏ VÀ (≥ 2 nét xiên hoặc một chuỗi cong ≥ 0,15).
+        /// - BỒN CẦU BỆ THUÔN góc bo nhỏ (27/12, chuỗi không "cong"): hai vòng thuôn (VongThuon) lồng nhau cùng chiều, két liền ở ĐẦU RỘNG: chính chuỗi bệ kéo dài thêm 0,12–0,32,
+        ///   ngang lệch đầu rộng ≤ 15 %. Vòng trong phải lùi vào ở đầu rộng (chỗ bản lề) từ 0,015 và gấp đôi đầu hẹp: đường may đệm ghế (ô tô, hội trường, bàn ăn; lưng tựa ở đầu nào cũng vậy) lùi đều bốn phía.
+        ///   Bo góc ở đầu rộng của bệ làm số lùi đo được nhỏ đi: chỉ có thể bỏ lỡ, không nhận thêm. Kể cả két phải dài từ 1,35 lần bề rộng đầu rộng (bồn thật 1,47; ghế đúc liền lưng ngắn hơn). Loa chỉ một vòng.
+        ///   shortcut: két vẽ thành hình rời, vòng trong lùi chưa gấp đôi (bồn KSNB) thì chưa nhận: màn hình kèm bàn phím, ghế ô tô tựa rời cũng ra đúng hình đó. Thêm khi gặp bản vẽ thật có bồn vẽ như vậy.
         /// - Thiết bị cách nhau ≤ 0,25 m gộp một.
         static List<KeyValuePair<Point2d, string>> ThietBiWc(List<NetNho> ds, double k, double tol)
         {
@@ -174,6 +218,7 @@ namespace TKPCCC
                 c.X0 = Math.Min(c.X0, q.X0); c.Y0 = Math.Min(c.Y0, q.Y0); c.X1 = Math.Max(c.X1, q.X1); c.Y1 = Math.Max(c.Y1, q.Y1);
                 c.Dai += q.Dai; c.DaiCong += q.DaiCong; c.DaiCongTo += q.DaiCongTo; c.SoNet++;
                 if (q.Xien) c.SoXien++;
+                if (q.Cheo != null) c.Cheo.AddRange(q.Cheo);
                 if (q.Kin) continue;
                 Dictionary<long, int> dm;
                 if (!dauMut.TryGetValue(g, out dm)) dauMut[g] = dm = new Dictionary<long, int>();
@@ -258,6 +303,24 @@ namespace TKPCCC
                 List<ChuoiNet> trong = gan(f.X0, f.Y0, f.X1, f.Y1).Where(c => c != f && c.X0 >= f.X0 - m3 && c.X1 <= f.X1 + m3 && c.Y0 >= f.Y0 - m3 && c.Y1 <= f.Y1 + m3).ToList();
                 if (!coLo(f.X0, f.Y0, f.X1, f.Y1)) continue;
                 if (trong.Sum(c => c.SoXien) + f.SoXien >= 2 || trong.Any(c => !lo(c) && cong(c) && c.Dl >= 0.15)) them(f.Tam, "tieu_nam");
+            }
+            // 4. Bồn cầu bệ thuôn góc bo nhỏ
+            Dictionary<ChuoiNet, double[]> thuonCua = ch.Where(c => c.Cheo.Count >= 2 && !cong(c)).ToDictionary(c => c, c => VongThuon(c, k));
+            foreach (ChuoiNet b in thuonCua.Keys)
+            {
+                double[] v = thuonCua[b];
+                if (v == null) continue;
+                bool doc = v[0] == 1, lon = v[1] == 1;
+                Func<ChuoiNet, bool, double> mepDoc = (c, tren) => tren ? (doc ? c.Y1 : c.X1) : (doc ? c.Y0 : c.X0);
+                Func<ChuoiNet, bool> chuaBanLe = c =>
+                {
+                    double lui = (lon ? 1 : -1) * (v[2] - mepDoc(c, lon));
+                    return lui * k >= 0.015 && lui >= 2 * Math.Abs(mepDoc(c, !lon) - mepDoc(b, !lon));
+                };
+                double[] w;
+                if (!gan(b.X0, b.Y0, b.X1, b.Y1).Any(c => c != b && thuonCua.TryGetValue(c, out w) && w != null && w[0] == v[0] && w[1] == v[1] && c.X0 >= b.X0 && c.X1 <= b.X1 && c.Y0 >= b.Y0 && c.Y1 <= b.Y1 && chuaBanLe(c))) continue;
+                double mep = mepDoc(b, lon), ket = Math.Abs(mep - v[2]) * k; // két = phần chuỗi bệ kéo dài quá đầu rộng
+                if (ket >= 0.12 && ket <= 0.32 && Math.Abs((doc ? b.W : b.H) - v[3]) <= 0.15 * v[3] && Math.Abs(mep - mepDoc(b, !lon)) * k >= 1.35 * v[3]) them(b.Tam, "bon_cau");
             }
             return kq;
         }

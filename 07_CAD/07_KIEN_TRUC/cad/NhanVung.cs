@@ -353,6 +353,10 @@ namespace TKPCCC
             return b.ToString();
         }
 
+        /// Tên layer (đã qua ChuanTen) bỏ chữ KIẾN TRÚC trước khi dò chữ TRỤC: layer "KIEN TRUC" chứa tường, không phải lưới trục. CẤU TRÚC thì không bỏ: "DẦM CẦU TRỤC", "KẾT CẤU - TRỤC" cũng ra CAUTRUC.
+        static string BoKienTruc(string t) { return t.Replace("KIENTRUC", ""); }
+        static bool LopBo(string t) { t = BoKienTruc(t); return LOP_BO.Any(x => t.Contains(x)); }
+
         static int LoaiLop(NenVung n, ObjectId id)
         {
             int k;
@@ -365,7 +369,7 @@ namespace TKPCCC
             else if (string.Equals(l.Name, LAYER_VUNG_BO, StringComparison.OrdinalIgnoreCase)) k = -1; // chữ lý do ("WC", "buồng thang") không phải chữ phòng
             else if (l.Name.StartsWith("PCCC_VUNG_", StringComparison.OrdinalIgnoreCase)) k = -2; // chữ tên vùng do người dùng ghi (PCCC_VUNG_CHU, PCCC_KHUVUC): chỉ đọc chữ
             else if (CaiDat.LopPlugin(l.Name)) k = -1;       // thiết bị, ống, kích thước của plugin (không xem cả ký hiệu cửa)
-            else if (LOP_BO.Any(x => t.Contains(x))) k = 0;
+            else if (LopBo(t)) k = 0;
             else if (LOP_TUONG.Any(x => t.Contains(x))) k = 2;
             else if (!l.IsPlottable) k = 0; // layer không in (như Defpoints): nét phụ, vd đường chéo khung in Hoàng Gia cắt góc sảnh
             else k = 1;
@@ -377,7 +381,7 @@ namespace TKPCCC
         static bool LopTatIn(NenVung n, ObjectId id)
         {
             LayerTableRecord l = n.Tr.GetObject(id, OpenMode.ForRead) as LayerTableRecord;
-            return l != null && !l.IsPlottable && !l.IsFrozen && !l.IsOff && !LOP_BO.Any(x => ChuanTen(l.Name).Contains(x));
+            return l != null && !l.IsPlottable && !l.IsFrozen && !l.IsOff && !LopBo(ChuanTen(l.Name));
         }
 
         static bool NetLien(NenVung n, ObjectId id)
@@ -1378,7 +1382,7 @@ namespace TKPCCC
                         }
                         catch (System.Exception) { } // attribute lỗi / không hộp bao: bỏ, vẫn xét tên block như cũ
                     LayerTableRecord l = n.Tr.GetObject(lop, OpenMode.ForRead) as LayerTableRecord;
-                    string t = ChuanTen(br.Name + " " + (l == null ? "" : l.Name));
+                    string t = ChuanTen(br.Name + " " + (l == null ? "" : l.Name)); // không BoKienTruc: bóng trục hay nằm trên layer "KIEN TRUC", mất mốc thì phòng ngoài trục áp chót bị bỏ
                     if (!t.Contains("TRUC") && !t.Contains("AXIS") && !t.Contains("GRID")) return;
                     Extents3d x = br.GeometricExtents;
                     double co = Math.Max(x.MaxPoint.X - x.MinPoint.X, x.MaxPoint.Y - x.MinPoint.Y) * 0.002 / n.Tol;
@@ -4314,7 +4318,7 @@ namespace TKPCCC
                             new Point2d(o.Max(q => q.X), o.Max(q => q.Y)), new Point2d(o.Min(q => q.X), o.Max(q => q.Y)) };
                         if (OXKhongRai(hb, HeSoMet(db))) them.OXNho.Add(o); else them.ThongTang.Add(o);
                     }
-                    // Căn hộ 27/12 (ô X 7–26 m² thành vùng): TachOX đòi đầu X chạm nét tường, hai nét cắt giữa nhau. Tường nằm trong block layer "KIẾN TRÚC" (LoaiLop coi là layer trục) thì
+                    // Căn hộ 27/12 (ô X 7–26 m² thành vùng): TachOX đòi đầu X chạm nét tường, hai nét cắt giữa nhau. Tường nằm trên layer bị bỏ (LOP_BO) thì
                     // doan không có nét tường, ô méo thì X vẽ lệch: xét lại theo mặt khối cứng. Có bậc thang bên trong thì không đụng tới; có cửa có cánh thì là phòng: giữ vùng, ghi dấu soát.
                     // Mặt trừ dấu X còn mảnh rộng TB từ 0,6 m (hành lang sau lan can một nét) thì ô là tứ giác X, KhoetOX giữ mảnh đó; không còn thì ô là cả mặt. Từ 3 nét chéo song song: gạch lát, hatch nổ.
                     if (matKhoiCung)
@@ -4333,7 +4337,7 @@ namespace TKPCCC
                                 List<double> xa = tamX.Where(q => q[0].GetDistanceTo(q[1]) * mX >= 0.5 && Math.Abs((q[1] - q[0]).GetNormal().DotProduct(d)) > 0.999 && TrongDaGiac(o, q[0] + (q[1] - q[0]) * 0.5)).Select(q => d.X * (q[0].Y - x4[k].Y) - d.Y * (q[0].X - x4[k].X)).OrderBy(z => z).ToList();
                                 return xa.Where((z, j) => j == 0 || z - xa[j - 1] > 0.1 / mX).Count() >= 3; // nét vẽ trùng trên hai xref chỉ tính một
                             })) continue;
-                            if (nenKhoiRai.Cau.Any(q => CauCoCua(nenKhoiRai, q) && !LaCuaSo(nenKhoiRai, q) && Math.Min(CachVien(o, q[1] + (q[2] - q[1]) * 0.5), CachVien(o, q[3] + (q[0] - q[3]) * 0.5)) <= 0.05 / mX)) { nenKhoiRai.SoatX.Add(o); continue; }
+                            if (CuaCanhTren(nenKhoiRai, o)) { nenKhoiRai.SoatX.Add(o); continue; }
                             // dấu X hay vẽ thụt vài cm: kéo góc về đầu nét, góc mặt gần nhất (≤ 0,3 m như OXMat) để mép hành lang nằm đúng lan can
                             Vector2d c0 = (x4[2] - x4[0]).GetNormal(), c1 = (x4[3] - x4[1]).GetNormal();
                             List<Point2d> dau = nenKhoiRai.Net.Where(q => q[0].GetDistanceTo(q[1]) > 0 && new[] { c0, c1 }.All(d => Math.Abs((q[1] - q[0]).GetNormal().DotProduct(d)) <= 0.999)).SelectMany(q => q).Concat(o).ToList();

@@ -75,7 +75,7 @@ namespace TKPCCC
         static bool LaLopTuong(string layer)
         {
             string t = ChuanTen(layer);
-            return !LOP_BO.Any(x => t.Contains(x)) && LOP_TUONG.Any(x => t.Contains(x));
+            return !LopBo(t) && LOP_TUONG.Any(x => t.Contains(x));
         }
 
         class MatTuong { public ObjectId Id; public double O, S1, S2; }

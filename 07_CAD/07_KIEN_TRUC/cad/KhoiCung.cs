@@ -994,7 +994,7 @@ namespace TKPCCC
         }
 
         /// Phòng hở một chỗ (ô cửa giữa hai cột, mặt đứng kính) nên không dựng được mặt, trước nay mất vùng không một lời (27/12, căn hộ chung cư): chỉ thêm dấu soát. Dấu hiệu: chữ tên phòng
-        /// nằm chỗ không mặt nào, tường và cột quây từ 3/4 số hướng trong 15 m (ngoài nhà trước mặt đứng thì khoảng một nửa). Bỏ chữ SẢNH (sảnh đón ngoài trời), ghi chú dài, SỐ NGƯỜI, mã có gạch hay số.
+        /// nằm chỗ không mặt nào, tường và cột quây từ 3/4 số hướng trong 15 m (ngoài nhà trước mặt đứng thì khoảng một nửa). Bỏ chữ SẢNH (sảnh đón ngoài trời), SÂN, MÁI CHE, HIỆN HỮU, ghi chú dài, SỐ NGƯỜI, mã có gạch hay số. PHÒNG BƠM vẫn báo: nằm trong nhà chính thì phải rải (L5).
         /// shortcut: phòng hở mà không có chữ tên thì vẫn im; dò thêm từ cửa có cánh thì 16 trong 19 dấu là sân, giếng, ngoài nhà.
         static List<string> SoatPhongHo(NenKhoi n, List<List<Point2d>> vung, Func<Point2d, bool> xet)
         {
@@ -1002,7 +1002,7 @@ namespace TKPCCC
             Func<Point2d, bool> dac = p => n.KhoiO(p).Any(k => k.Chua(p)), trong = p => xet(p) && !dac(p) && !vung.Concat(n.Mat).Any(f => TrongDaGiac(f, p));
             Func<Point2d, Point2d, bool> thay = (a, b) => { int k = (int)Math.Ceiling(a.GetDistanceTo(b) * m / 0.1); return !Enumerable.Range(1, k).Any(i => dac(a + (b - a) * ((double)i / k))); };
             Func<Point2d, bool> quay = p => Enumerable.Range(0, 24).Count(i => !thay(p, p + new Vector2d(Math.Cos(i * Math.PI / 12), Math.Sin(i * Math.PI / 12)) * (15 / m))) >= 18;
-            IEnumerable<KeyValuePair<Point2d, string>> diem = n.Chu.Where(c => LaTenKhoang(c.Value) && !LaChuSanh(c.Value) && c.Value.Trim().Length <= 25 && !RX.Regex.IsMatch(ChuanTen(c.Value), "^(TUONG|SONGUOI)") && !RX.Regex.IsMatch(c.Value.Trim(), @"^\S*[-\d]\S*$"));
+            IEnumerable<KeyValuePair<Point2d, string>> diem = n.Chu.Where(c => LaTenKhoang(c.Value) && !LaChuSanh(c.Value) && (LoaiKhuTen(ChuanTen(c.Value)) ?? "bơm").EndsWith("bơm", StringComparison.Ordinal) && c.Value.Trim().Length <= 25 && !RX.Regex.IsMatch(ChuanTen(c.Value), "^(TUONG|SONGUOI)") && !RX.Regex.IsMatch(c.Value.Trim(), @"^\S*[-\d]\S*$"));
             List<KeyValuePair<Point2d, string>> kq = new List<KeyValuePair<Point2d, string>>();
             foreach (KeyValuePair<Point2d, string> p in diem)
             {
@@ -1353,6 +1353,12 @@ namespace TKPCCC
             bool co;
             if (!n.CuaO.TryGetValue(q, out co)) n.CuaO[q] = co = CoCuaO(n, q);
             return co;
+        }
+
+        /// Trên viền mặt o có cửa có cánh (không phải cửa sổ).
+        static bool CuaCanhTren(NenKhoi n, List<Point2d> o)
+        {
+            return n.Cau.Any(q => CauCoCua(n, q) && !LaCuaSo(n, q) && Math.Min(CachVien(o, q[1] + (q[2] - q[1]) * 0.5), CachVien(o, q[3] + (q[0] - q[3]) * 0.5)) <= 0.05 / n.M);
         }
 
         /// Ô mở (cầu q) có ký hiệu cửa: hộp cửa cách cầu ≤ 0,3 m và hình chiếu lên phương ô phủ ≥ 60 % chiều dài ô (cánh cửa đi hết bề rộng ô). Cánh cửa WC
