@@ -18,7 +18,7 @@ namespace TKPCCC
             public HashSet<Point2d> NhanCua = new HashSet<Point2d>();     // chữ trong Ten lấy từ block cửa: nhãn cửa (L6)
             public List<Point2d> ChuHanhLang = new List<Point2d>();       // chữ HÀNH LANG
             public List<List<Point2d>> OX = new List<List<Point2d>>();    // ô X cỡ giếng (không rải)
-            public List<Point2d[]> Ram = new List<Point2d[]>();           // hộp ram dốc
+            public List<List<Point2d>> Ram = new List<List<Point2d>>();   // hình ram dốc
             public List<BacTam> Bac = new List<BacTam>();                 // đường đi bậc chấm + mũi tên (SanTamCap.cs): dải tam cấp không gộp làm hốc
             public List<double> TamCap = new List<double>();              // m² dải hốc không gộp vì là tam cấp ngoài nhà (in bo_tam_cap=)
             public List<List<Point2d>> BoSanhBo = new List<List<Point2d>>(); // L6: sảnh trước thang bộ sau cửa có cánh từ hành lang: không vùng (GopMatNho (a))
@@ -207,7 +207,7 @@ namespace TKPCCC
             Func<List<Point2d>, bool> coVat = f => vatDung.Any(p => TrongDaGiac(f, p)); // vatDung đã gồm hinhWc
             Func<List<Point2d>, List<Point2d>, bool> chungX = (f, o) => TrongDaGiac(f, TamO(o)) || TrongDaGiac(o, DiemTrongMat(f));
             Func<List<Point2d>, bool> laX = f => (thongTang != null && thongTang.Any(o => chungX(f, o))) || mi.OX.Any(o => chungX(f, o));
-            Func<List<Point2d>, bool> coThang = f => (thang != null && thang.Any(h => TrongDaGiac(f, tamH(h)))) || mi.Ram.Any(h => TrongDaGiac(f, tamH(h)));
+            Func<List<Point2d>, bool> coThang = f => (thang != null && thang.Any(h => TrongDaGiac(f, tamH(h)))) || mi.Ram.Any(h => TrongDaGiac(f, TamO(h)));
             Dictionary<List<Point2d>, double[]> khungF = new Dictionary<List<Point2d>, double[]>(); // KhungXoay từng mặt: vòng (e) hỏi lại cùng một mặt cho mọi cặp, mỗi lần đổi vùng lại hỏi từ đầu
             HashSet<List<Point2d>> hlGop = new HashSet<List<Point2d>>(); // hành lang chữ T / L đã gộp ở (e): khung xoay không còn hẹp dài nhưng vẫn là hành lang
             Func<List<Point2d>, bool> laHl = f =>

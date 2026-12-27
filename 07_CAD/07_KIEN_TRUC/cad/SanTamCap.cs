@@ -282,17 +282,18 @@ namespace TKPCCC
             };
             foreach (List<Point2d> f in vung)
             {
-                if (Math.Abs(DienTichDaGiac(f)) * m * m > 30 || them.TenPhong.Any(p => TrongDaGiac(f, p)) || them.TenHop.Any(h => them.TenThuoc(h.Key, f))) continue;
+                bool lon = Math.Abs(DienTichDaGiac(f)) * m * m > 30; // sân thượng, mái lớn: chỉ nhắc, không bỏ
+                if (them.TenPhong.Any(p => TrongDaGiac(f, p)) || them.TenHop.Any(h => them.TenThuoc(h.Key, f))) continue;
                 KiemEsc();
                 List<List<Point2d>> khac = quanh(f, DiemTrongMat(f), (g, c) => true);
                 List<Point2d[]> net = DoanQuanh(f, luoi, nen, 5 / m);
-                if (LaHienTamCap(f, vung, khac, net, them, m)) hien.Add(f);
-                else if (LaMaiChe(f, khac, net, them, m, out dac)) mai.Add(f);
+                if (!lon && LaHienTamCap(f, vung, khac, net, them, m)) hien.Add(f);
+                else if (!lon && LaMaiChe(f, khac, net, them, m, out dac)) mai.Add(f);
                 else
                 {
                     int lg = LaLoGia(f, khac, net, them, oTrong, m);
-                    if (lg == 2) lo.Add(f);
-                    else if (lg == 1) soat.Add(Math.Round(Math.Abs(DienTichDaGiac(f)) * m * m, 1).ToString(CultureInfo.InvariantCulture) + "@" + ToaDoGon(DiemTrongMat(f)) + " nghi là ban công, lô gia ngoài nhà: vẫn giữ vùng");
+                    if (lg == 2 && !lon) lo.Add(f);
+                    else if (lg > 0) soat.Add(Math.Round(Math.Abs(DienTichDaGiac(f)) * m * m, 1).ToString(CultureInfo.InvariantCulture) + "@" + ToaDoGon(DiemTrongMat(f)) + " nghi là ban công, lô gia ngoài nhà: vẫn giữ vùng");
                 }
             }
             // nhà mà mái che áp vào không được là một mặt cũng đang bị xét bỏ (hai phòng cạnh nhau coi lẫn nhau là "nhà"), cũng không phải khoảng trống giữa hai khối nhà
@@ -428,6 +429,8 @@ namespace TKPCCC
             Func<int, int, double> tong = (i, k) => Enumerable.Range(0, mau.Count).Where(j => huong[j].DotProduct(huong[i]) >= 0.87).Sum(j => mau[j][k]);
             int b = Enumerable.Range(0, mau.Count).OrderByDescending(i => tong(i, 1)).First();
             double dai = tong(b, 1), raX = tong(b, 2);
+            // mọi phía ngoài đều là tường thấp, mép ô X: sân thượng, sàn mái; ngoài lan can còn nét của nhà dưới nên không xét 5 m, chỉ nhắc (27/12)
+            if (mau.Sum(x => x[1]) >= Math.Max(1, 0.9 * mau.Sum(x => x[0])) && (dai < 0.9 * tong(b, 0) || tong(b, 3) > 0.1 * dai)) return 1;
             if (dai < 1 || dai < 0.9 * tong(b, 0) || tong(b, 3) > 0.1 * dai) return 0;
             return kinhNha >= 0.6 && (raX <= 0.3 || cua.Count == 0) ? 2 : 1;
         }

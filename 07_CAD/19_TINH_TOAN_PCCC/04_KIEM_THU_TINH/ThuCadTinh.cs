@@ -221,6 +221,7 @@ namespace TKPCCC.ThuTinh
                         case "MP2": MpThu2(); break;
                         case "MPL": MpLoc(); break;
                         case "MPL2": MpLoc2(); break;
+                        case "MPX": NhaXline(); break;
                         case "TA": CaTa(true); break;
                         case "TAK": CaTa(false); break;
                         case "DR": CaDr(); break;
@@ -744,6 +745,17 @@ namespace TKPCCC.ThuTinh
             Polyline hl = new Polyline(); double[] dv = { 12000, 4000, 17000, 4000, 17000, 0, 20000, 0, 20000, 6000, 12000, 6000 };
             for (int j = 0; j < 6; j++) hl.AddVertexAt(j, new Point2d(900000 + dv[2 * j], dv[2 * j + 1]), 0, 0, 0);
             hl.Closed = true; vung(hl, "PCCC_VUNG");
+        }
+
+        /// Nhà ba phòng 5 x 6 m ở x = 1000 m; cửa giữa hai phòng đầu là block có con XLINE (đường dóng), AutoCAD không cho hộp bao của cả block.
+        void NhaXline()
+        {
+            Tuong(999800, -200, 1015600, 6200);
+            for (int i = 0; i < 3; i++) Tuong(1000000 + i * 5200, 0, 1005000 + i * 5200, 6000);
+            ObjectId cua = KhoiCuaThu(); BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForWrite);
+            BlockTableRecord b = new BlockTableRecord { Name = "CUA XLINE" }; ObjectId ib = bt.Add(b); tr.AddNewlyCreatedDBObject(b, true);
+            foreach (Entity e in new Entity[] { new BlockReference(Point3d.Origin, cua), new Xline { BasePoint = Point3d.Origin, UnitDir = Vector3d.XAxis } }) { e.Layer = "0"; b.AppendEntity(e); tr.AddNewlyCreatedDBObject(e, true); }
+            Them(new BlockReference(new Point3d(1005000, 1000, 0), ib) { Layer = "0", Rotation = Math.PI / 2 });
         }
 
         /// Quét, in phòng, cửa; ký hiệu {0} bất biến văn hoá.

@@ -52,8 +52,9 @@ namespace TKPCCC
                     // dòng (hoặc thuộc tính) tự nó đọc được số tầng: bỏ số bản vẽ, tỉ lệ ghi cùng khung tên
                     string dong = chu.SelectMany(c => c.Split('\r', '\n')).FirstOrDefault(c => !double.IsNaN(SoTang(c)));
                     if (dong != null) { ca = dong; so = SoTang(dong); }
-                    Extents3d x;
-                    try { x = e.GeometricExtents; } catch (System.Exception) { continue; } // không có hộp bao: bỏ như GomTenTang
+                    Extents3d? hb = HopBao(e);
+                    if (!hb.HasValue) continue; // không có hộp bao: bỏ như GomTenTang
+                    Extents3d x = hb.Value;
                     kq.Add(new TenMatBang { P = new Point2d((x.MinPoint.X + x.MaxPoint.X) / 2, (x.MinPoint.Y + x.MaxPoint.Y) / 2), So = so,
                         Chu = RX.Regex.Replace(ca, @"\s+", " ").Trim(), Loai = LoaiMatBang(ca), Kieu = id.ObjectClass.DxfName });
                 }

@@ -67,7 +67,8 @@ namespace TKPCCC
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                 if (e == null || !e.Visible || e is Dimension || e is Leader || e is Table || e.Layer.StartsWith("PCCC_", StringComparison.OrdinalIgnoreCase) || !GiaoHop(e, h)) continue;
-                hop[e] = HopWcs(e.GeometricExtents, Matrix3d.Identity); roi.Add(e);
+                Extents3d? hb = HopBao(e); if (!hb.HasValue) continue;
+                hop[e] = HopWcs(hb.Value, Matrix3d.Identity); roi.Add(e);
             }
             Func<Entity, string> chu = e => { DBText t = e as DBText; MText mt = e as MText; return t != null ? t.TextString : mt != null ? mt.Text : null; };
             Func<double[], double> dt = x => (x[2] - x[0]) * (x[3] - x[1]) * m * m;

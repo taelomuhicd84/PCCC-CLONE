@@ -709,8 +709,9 @@ namespace TKPCCC
         static bool TrongHop(Entity e, double[] h)
         {
             if (h == null) return true;
-            Extents3d x;
-            try { x = e.GeometricExtents; } catch (System.Exception) { return false; }
+            Extents3d? hb = HopBao(e);
+            if (!hb.HasValue) return false;
+            Extents3d x = hb.Value;
             return x.MinPoint.X >= h[0] && x.MinPoint.Y >= h[1] && x.MaxPoint.X <= h[2] && x.MaxPoint.Y <= h[3];
         }
 
@@ -719,8 +720,9 @@ namespace TKPCCC
         static bool GiaoHop(Entity e, double[] h)
         {
             if (h == null) return true;
-            Extents3d x;
-            try { x = e.GeometricExtents; } catch (System.Exception) { return false; }
+            Extents3d? hb = HopBao(e);
+            if (!hb.HasValue) return KhongHop(e);
+            Extents3d x = hb.Value;
             return x.MaxPoint.X >= h[0] && x.MaxPoint.Y >= h[1] && x.MinPoint.X <= h[2] && x.MinPoint.Y <= h[3];
         }
 
@@ -786,8 +788,8 @@ namespace TKPCCC
                 Extents3d? x = null;
                 foreach (Entity e in ds)
                 {
-                    try { Extents3d k = e.GeometricExtents; if (x.HasValue) { Extents3d c = x.Value; c.AddExtents(k); x = c; } else x = k; }
-                    catch (System.Exception) { }
+                    Extents3d? k = HopBao(e);
+                    if (k.HasValue && x.HasValue) { Extents3d c = x.Value; c.AddExtents(k.Value); x = c; } else x = x ?? k;
                 }
                 tam = x.HasValue ? x.Value.MinPoint + (x.Value.MaxPoint - x.Value.MinPoint) / 2 : Point3d.Origin;
             }
@@ -821,8 +823,8 @@ namespace TKPCCC
             if (e.ColorIndex != 256) d["mau"] = e.ColorIndex;
             string bxh = BxhCuaDt(e);
             if (bxh != null) d["dam"] = bxh; // dầm có thông số (Dam.cs)
-            try { Extents3d x = e.GeometricExtents; d["hop"] = new double[] { Lt(x.MinPoint.X), Lt(x.MinPoint.Y), Lt(x.MaxPoint.X), Lt(x.MaxPoint.Y) }; }
-            catch (System.Exception) { }
+            Extents3d? hb = HopBao(e);
+            if (hb.HasValue) d["hop"] = new double[] { Lt(hb.Value.MinPoint.X), Lt(hb.Value.MinPoint.Y), Lt(hb.Value.MaxPoint.X), Lt(hb.Value.MaxPoint.Y) };
             Line ln = e as Line;
             Polyline pl = e as Polyline;
             Circle c = e as Circle;
@@ -856,6 +858,7 @@ namespace TKPCCC
             bool cat = LayCo(o, "cat", false);
             List<object> ds = new List<object>();
             int n = 0;
+            blockKhongHop = null;
             // phòng bỏ (PCCC_VUNG_BO) là dấu máy vẽ, không phải bản vẽ: chỉ đọc khi "l" ghi đúng tên layer đó (không tính đuôi *) hoặc có "h"
             Func<List<Entity>> loc = () => Loc(g, l, hop, h, cat).Where(e => h != null || !e.Layer.Equals(LAYER_VUNG_BO, StringComparison.OrdinalIgnoreCase) || e.Layer.Equals(l, StringComparison.OrdinalIgnoreCase)).ToList();
             if (gi == "dt")
@@ -907,6 +910,7 @@ namespace TKPCCC
             else throw new System.Exception("doc: \"gi\" phải là layer, vung, chu hoặc dt");
             Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", gi }, { "n", n }, { "ds", ds } };
             if (n > ds.Count) kq["con"] = n - ds.Count;
+            if (blockKhongHop != null) kq["khong_hop_bao"] = blockKhongHop.ToArray(); // block không đọc được hộp bao: coi như giao "hop"
             g.KqDoc.Add(kq);
         }
 

@@ -221,7 +221,8 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   CÙNG cỡ) cùng hướng mũi, đỉnh thẳng hàng theo hướng mũi, cách đều 0,1–0,6 m → hộp ram; vùng chung ≥ 1/2 với hộp ram: bỏ cả vùng, ít hơn: khoét hộp ram
   (lửng: ram 13,36 m² bỏ, phòng trục 6–7/A–B 22 → 19,68 vì chevron lấn qua trục 7). Chữ: nhãn ≤ 12 ký tự bắt đầu RAM, hoặc DỐC trừ nhãn thoát nước như trên (vùng ≤ 150 m²). Test E43.
   Ram cũng chỉ làm cột lỗ "lên tới ram" ở `PhanTangX` khi rải báo cháy (review 28/11: sprinkler 2 tầng TESTVUNGBCHAY sảnh dưới ram vẫn có vùng).
-  shortcut: hatch mẫu chevron không nổ chưa nhận; ram dốc chỉ áp cho báo cháy (như các khu không đặt đầu báo khác).
+  27/12 (`RamHatch`, `NetVKhuat`): nhận hai hatch một họ nét soi gương qua cạnh chung (hai mép ngoài trùng tường, lan can hoặc biên hatch tường từ 80 %; mẫu có nhiều định nghĩa cùng góc cùng bước như JIS_LC_20 cũng tính), và chữ V vẽ polyline nét khuất 3–5 đỉnh (đo bước riêng với nét liền, vì ram vẽ hai lần thì trộn vào mất bước đều). Ram theo hatch luôn kèm dấu soát.
+  shortcut: một hatch mẫu chevron không nổ, hai hatch cách nhau một khe chưa nhận; ram dốc chỉ áp cho báo cháy (như các khu không đặt đầu báo khác).
 - Phòng bơm PCCC đứng riêng, không thuộc hạng mục nào: KHÔNG lắp báo cháy. Nằm trong hạng mục có báo cháy thì xét theo hạng mục đó.
   Plugin (review 21/11): phòng có chữ PHÒNG BƠM / TRẠM BƠM / NHÀ BƠM thuộc cụm mặt bằng chính (trong nhà, tầng hầm): vẫn rải, chỉ báo (`phong_bom_trong_nha`); nhà bơm tách rời (cụm nhỏ, kể cả sát bể nước) vẫn bỏ.
 - Hiên (L6, chỉ `LoaiTran MaiKeo`): dải hẹp rộng TB ≤ 3 m, ≤ 200 m² có ≥ 2 cột không thuộc phòng khác, VÀ mép trong (cạnh sát phòng thật)

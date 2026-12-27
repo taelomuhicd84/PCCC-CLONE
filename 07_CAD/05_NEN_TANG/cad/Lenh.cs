@@ -304,6 +304,51 @@ namespace TKPCCC
             return id;
         }
 
+        /// Hộp bao để lọc theo khung quét. Block chỉ cần MỘT đối tượng con không có hộp (kích thước ẩn trong block cửa động, căn hộ 27/12) là GeometricExtents ném lỗi cho cả block: khi đó hợp hộp các con đọc được.
+        /// null: không có hộp; block thì hỏi thêm KhongHop trước khi bỏ qua.
+        static Extents3d? HopBao(Entity e)
+        {
+            try { return e.GeometricExtents; } catch (System.Exception) { }
+            BlockReference br = e as BlockReference;
+            if (br == null || br.Database == null) return null;
+            using (Transaction tr = br.Database.TransactionManager.StartOpenCloseTransaction()) return HopCon(tr, br, 0);
+        }
+
+        static Extents3d? HopCon(Transaction tr, BlockReference br, int sau)
+        {
+            Extents3d? kq = null;
+            foreach (ObjectId id in (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead))
+            {
+                Entity c = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if (c == null) continue;
+                Extents3d? x = null;
+                try { x = c.GeometricExtents; }
+                catch (System.Exception) { if (c is BlockReference && sau < 8) x = HopCon(tr, (BlockReference)c, sau + 1); }
+                if (!x.HasValue) continue;
+                Extents3d w = x.Value;
+                w.TransformBy(br.BlockTransform);
+                if (kq.HasValue) w.AddExtents(kq.Value);
+                kq = w;
+            }
+            return kq;
+        }
+
+        /// Block không lấy được hộp bao (HopBao = null) mà bên trong có đối tượng: đọc như nằm trong khung, ghi tên vào blockKhongHop để in ra. Block rỗng thì bỏ qua như trước.
+        static bool KhongHop(Entity e)
+        {
+            BlockReference br = e as BlockReference;
+            if (br == null || br.Database == null) return false;
+            using (Transaction tr = br.Database.TransactionManager.StartOpenCloseTransaction())
+            {
+                BlockTableRecord b = (BlockTableRecord)tr.GetObject(br.BlockTableRecord, OpenMode.ForRead);
+                if (!b.Cast<ObjectId>().Any()) return false;
+                if (blockKhongHop == null) blockKhongHop = new SortedSet<string>();
+                blockKhongHop.Add(b.Name);
+                return true;
+            }
+        }
+        [ThreadStatic] static SortedSet<string> blockKhongHop;
+
         /// Hệ số đổi đơn vị bản vẽ ra mét theo INSUNITS.
         /// INSUNITS không phải đơn vị dài đã biết (Unitless...): đoán theo khổ bản vẽ (review 15/11: bản vẽ theo mét để Unitless từng bị coi là mm,
         /// mỗi phòng 1 đầu báo mà báo "phủ kín"). Khổ (cạnh lớn của EXTMIN–EXTMAX) dưới 2 000 đơn vị thì là m, còn lại mm.

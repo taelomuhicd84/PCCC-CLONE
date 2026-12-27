@@ -920,7 +920,10 @@ if ($ta.Count -eq 3 -and $ti.Count -eq 1) {
 }
 # ===== mpl: kien truc la mot block, tuyen thoat nan va chu ghi day ve roi (LocNetMp.cs) =====
 if (Can 'mpl') {
-$d40 = Chay 'mpl' @('OSMODE', '0', 'THU_TT_DUNG', 'MPL', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'MPL2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL2')
+$d40 = Chay 'mpl' @('OSMODE', '0', 'THU_TT_DUNG', 'MPL', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'KIEMMPL', 'THU_TT_DUNG', 'MPL2', '_.ZOOM', '_E', 'THU_TT_DUNG', 'KIEMMPL2',
+  'THU_TT_DUNG', 'MPX', 'PCCC_TT_DOROI', '998000,-2000', '1018000,8000')
+$x = Dong $d40 'DOROI'
+Kiem ($x.Count -eq 1 -and $x[0] -match 'mat_bang=1 phong=3 ') "MPX cua la block co XLINE (khong co hop bao): van quet du ba phong" ($x -join ' | ')
 # chin nha cua MPL2: dong cua tung nha nam giua hai dong MPNHA
 $nha = @{}; $i = 0; $dau = @(); foreach ($x in $d40) { if ($x -match '\[THU\] MPNHA (\d)') { $i = [int]$Matches[1]; $nha[$i] = @() } elseif ($i) { $nha[$i] += $x } else { $dau += $x } }
 $ta = DongThu $dau 'MPTANG'; $ph = DongThu $dau 'MPPHONG'; $ly = DongThu $dau 'MPLUUY'
