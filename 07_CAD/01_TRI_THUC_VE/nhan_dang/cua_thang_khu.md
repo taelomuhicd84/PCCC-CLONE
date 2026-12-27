@@ -267,7 +267,7 @@ Mã: `CacMat` (khép khe cửa), `GomCua`, `GomKhu`, `HinhBac`, `TachOX`, `GomCh
   8–17 m²) kề mặt có chữ VỆ SINH, không có cửa phòng khác: bỏ theo.
   PLUGIN ĐÃ LÀM 23/11: chữ WC / VỆ SINH / TOILET / nhãn ngắn bắt đầu "VS" ("VS-TĐ HS NỮ", "VS GV NAM") bỏ phòng tới 150 m² (test E29);
   mặt ≤ 20 m², dài ≤ 3 lần rộng, không chữ tên, kề phòng WC đã bỏ -> `bo_mat_con_wc=` (xét sau hành lang bên). Thang vẽ NÉT RỜI (≥ 6 bậc
-  0,6–2,5 m cách đều 0,2–0,4 m, `ThangRoi`) nay là thang bộ như block (test E30). Buồng thang hở gộp hành lang + phòng gầm thang (bản vẽ chỉ vẽ
+  0,6–2,5 m cách đều 0,2–0,4 m, `ThangRoi`) nay là thang bộ như block (test E30); từ 27/12 cả bậc vẽ nét khuất có đường đi hoặc nét cắt. Buồng thang hở gộp hành lang + phòng gầm thang (bản vẽ chỉ vẽ
   vế dưới): PLUGIN ĐÃ LÀM 30/11 (đợt E1, 01/12), xem gạch trên (`ThangHo`).
   THANG XOAY (24/12, `ThangXoay.cs`; luật 05/12 điều 3): từ 8 nét bậc dài 0,6–2,5 m hướng về một tâm, quay liên tục ≥ 120° quanh lòng ≤ 1 m, bước đều, mặt bậc ở giữa 0,15–0,45 m, VÀ có ≥ 3 số bậc nằm trên bậc
   hoặc chữ LÊN / XUỐNG / UP / DN cách thang ≤ 1 m. Chỉ BỎ vùng khi rải báo cháy và đó là buồng thang: ≥ 80 % dải bậc nằm trong vùng (thang không có số bậc thì chữ LÊN / XUỐNG phải nằm ngay trong vùng), ngoài bậc và lòng thang không còn ô vuông 1,5 x 1,5 m nào lọt và mọi đỉnh của vùng cách thang ≤ 2,5 m (hành lang hẹp nối vào thang thì giữ); không khoét thang xoay ra khỏi sảnh, phòng lớn. In `bo_buong_thang_xoay=`.

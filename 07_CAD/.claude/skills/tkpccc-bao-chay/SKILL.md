@@ -103,6 +103,8 @@ Máy làm đúng vậy từ 24/12, in `khoang_thong_tang=` ("trừ thang" = tầ
 | Một vùng ôm hai phòng có cửa giữa | cửa không nhận ra, tường vẽ một nét | tách bằng hai `net`; người dùng có thể dùng `PCCC_TACHVUNG` |
 | Hành lang, sảnh thiếu một khúc hoặc bị cắt chéo dọc một dải răng cưa | mây khoanh sửa đổi. Máy tự bỏ mây REVCLOUD (`dong`: `net_hinh … may=N`); mây vẽ tay hoặc nằm trong block co giãn lệch thì chưa nhận | xoá mây trên bản chép rồi chạy lại bước 1, hoặc vẽ tay khúc thiếu |
 | Hai vùng trong một phòng trống | cầu giả từ góc chữ L | "không có gì" ở giữa thì là một vùng |
+| Sảnh và hành lang thành hai vùng ở chỗ thang (`dong` có `khoet_thang=`) | thang chắn hết bề ngang: máy coi hai đầu là hai chỗ riêng (27/12) | đúng với bản vẽ thì để vậy; lối đi cạnh thang rộng thật mà bản vẽ vẽ lệch: gộp bằng một `net` |
+| Vùng phủ cả bậc thang mà không có dấu soát | vế thang vẽ nét rời rộng trên 2,5 m (trường học): máy chưa nhận là thang | sửa tay ranh vùng, trừ phần bậc và chiếu nghỉ |
 | Vùng ở WC, buồng thang, giếng thang, ô X, tam cấp, ram dốc | thiết bị WC vẽ nét rời, chữ lệch, thang không nhận ra | xoá theo handle |
 | Vùng phủ lên bậc thang trong phòng, có dấu "vùng phủ bậc thang" | vách lửng cạnh thang kéo tới tường sau, thang giữa phòng, vế hai của thang chữ L: máy chưa tách được | xoá vùng, vẽ lại một `net` `PCCC_VUNG` trừ phần bậc |
 | Vùng có dấu "không tên, không cửa" | khoảng lõm ngoài nhà giữa hai phòng, ô sân: khối cứng thấy bốn mặt tường, cách cũ không có vùng | ngoài nhà thì xoá, trong nhà thì giữ |
