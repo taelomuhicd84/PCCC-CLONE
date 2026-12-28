@@ -3896,6 +3896,34 @@ namespace TKPCCC
 
         static Point2d ChieuLen(Point2d p, Point2d goc, Vector2d d) { return goc + d * (p - goc).DotProduct(d); }
 
+        /// Kẻ thẳng gờ nông trên đường bao v khi LamGon không dùng được (lấn phòng kề): mép rời đường thẳng không quá sau rồi về đúng đường đó, cùng chiều, trong đoạn không quá
+        /// dai (ô cửa sổ, khuôn cửa, trụ nông). Hốc, bậc sâu hơn giữ nguyên (người dùng 28/12: vùng phải ôm hết hốc của phòng).
+        static List<Point2d> BoGo(List<Point2d> v, double sau, double dai, double tol)
+        {
+            for (bool doi = true; doi; )
+            {
+                doi = false;
+                int n = v.Count;
+                for (int i = 0; i < n && !doi; i++)
+                {
+                    Point2d b = v[(i + 1) % n];
+                    Vector2d u = (b - v[i]).GetNormal();
+                    for (int k = 2; k <= 9 && k < n - 3; k++)
+                    {
+                        Point2d c = v[(i + k) % n];
+                        double t = (c - b).DotProduct(u), h = Math.Abs(u.X * (c.Y - b.Y) - u.Y * (c.X - b.X));
+                        if (h > sau || t < -tol || t > dai) break;
+                        if (h > tol || (v[(i + k + 1) % n] - c).GetNormal().DotProduct(u) < 0.999) continue;
+                        HashSet<int> bo = new HashSet<int>(Enumerable.Range(i + 1, k).Select(j => j % n));
+                        v = v.Where((p, j) => !bo.Contains(j)).ToList();
+                        doi = true;
+                        break;
+                    }
+                }
+            }
+            return v;
+        }
+
         /// Làm gọn đa giác vùng (người dùng 16/11): cạnh dài ≥ t là cạnh chính, chuỗi cạnh ngắn giữa hai cạnh chính (khấc cột, cung cửa, gờ)
         /// thay bằng giao điểm hai cạnh đó; hai cạnh chính song song cùng chiều lệch nhau < t (khấc nông) gộp về đường NGOÀI.
         /// Không làm gọn được (ít hơn 3 cạnh chính, ra đa giác tự cắt, diện tích lệch quá 25 %) thì trả đa giác cũ.
@@ -3905,10 +3933,25 @@ namespace TKPCCC
             List<Point2d> g = LamGonGoc(v0, t, tol, cam);
             // Người dùng 28/11: cột lồi cỡ tới 1,2 m cũng không khấc (BoCotLoi). Làm SAU khi làm gọn: đa giác chưa gọn có ngón hẹp tự chạm (Karaoke 123
             // tầng 1, khe cửa 100 mm kho gầm thang), bỏ khấc trên đó ra đa giác chồng mép, Region không dựng. Kết quả tự cắt / nở quá 25 %: giữ bản cũ.
-            if (g.Count < 5) return g;
+            if (g.Count < 5) return cam == null ? TraHoc(v0, g, t, tol) : g;
             List<Point2d> h = BoCotLoi(DienTichDaGiac(g) < 0 ? Enumerable.Reverse(g).ToList() : g, COT_MAX_M * t / LAM_GON_M, tol, cam); // t = LAM_GON_M theo đơn vị bản vẽ
             double a0 = Math.Abs(DienTichDaGiac(g)), a1 = DienTichDaGiac(h);
-            return h.Count >= 3 && a1 >= a0 - tol * tol && a1 <= 1.25 * a0 && !TuCat(h, tol) ? h : g;
+            if (h.Count >= 3 && a1 >= a0 - tol * tol && a1 <= 1.25 * a0 && !TuCat(h, tol)) g = h;
+            return cam == null ? TraHoc(v0, g, t, tol) : g; // khối cứng (cam) tự trả lại sàn ở LamGonKhoi
+        }
+
+        /// Làm gọn không được bỏ mảng sàn của phòng: hốc cạnh dưới 1 m (người dùng 28/12, hốc 0,95 x 0,7 m trước cửa WC phòng ngủ: "khúc vùng màu trắng trước WC ... chưa bao hết
+        /// vùng"). Mảng của d ngoài g từ 0,3 m², rộng trung bình (2A/P) từ 0,25 m thì trả lại; khấc nhỏ hơn (ngưỡng cửa, bệ cửa sổ, góc vát) vẫn kẻ thẳng. t = 1 m.
+        static List<Point2d> TraHoc(List<Point2d> d, List<Point2d> g, double t, double tol)
+        {
+            foreach (List<Point2d> q in BoolVung(d, g, BooleanOperationType.BoolSubtract, tol, null) ?? new List<List<Point2d>>())
+            {
+                double a = Math.Abs(DienTichDaGiac(q));
+                if (a < 0.3 * t * t || 2 * a / ChuVi(q) < 0.25 * t) continue;
+                List<List<Point2d>> h = BoolVung(g, q, BooleanOperationType.BoolUnite, tol, null);
+                if (h != null && h.Count == 1) g = BoThangHang(h[0], tol);
+            }
+            return g;
         }
 
         static List<Point2d> LamGonGoc(List<Point2d> v0, double t, double tol, Func<Point2d, bool> cam = null)

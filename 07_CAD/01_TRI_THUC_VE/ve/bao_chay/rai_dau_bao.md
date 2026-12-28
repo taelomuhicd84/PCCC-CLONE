@@ -21,6 +21,8 @@ Mã: `LuoiVung`, `DoiVao`, `PhuKin`, `CatNgang` (`07_CAD/09_PCCC/01_RAI_THIET_BI
   cánh 1350 | 1350, 2700 | 2700); vùng `PCCC_VUNG` vẫn là một. Plugin ĐÃ LÀM (`TachChuNhat`, `LuoiTach`, `VungDim` trong `Rai.cs`, cả `PCCC_RAI`
   lẫn thao tác `rai`; in `manh=N`): vùng đặc < 70 % hộp bao thì cắt thẳng theo trục qua đỉnh lõm (cạnh kề ≥ 0,5 m), chọn đường cắt làm mảnh đặc nhất,
   hoà thì giữ dải dài nhất liền (hành lang chính không bị cắt); mảnh ≥ 90 % hộp hoặc < 8 m² thì thôi. Phòng khấc WC (đặc 80–90 %) vẫn một lưới.
+  Phòng tới 100 m², giữa hộp bao nằm trong phòng, một đầu thấy mọi góc và phủ kín thì MỘT đầu, không cắt (người dùng 28/12 "Một vùng thôi, rồi tự rải": phòng ngủ ôm WC
+  19,4 m² có ba hốc, đặc 69 %, từng ra ba đầu; bản đã duyệt một đầu). Phòng chữ L hai cánh (giữa hộp bao nằm ngoài) vẫn mỗi cánh một lưới.
   Test E32. Cùng ngày: dim của thao tác `rai` `kt`:true gán kiểu như `PCCC_RAI` (mặc định bản vẽ rồi gán kiểu): trước hiện "3150.0000".
 - CẮT DẢI KHI RẢI (người dùng 22/12: "Các vùng hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha"; mã 23/12 `CatNgang`, thay cách chọn đường cắt theo độ đặc của 25/11). Hành lang chữ L, T, Z,
   chữ thập là MỘT vùng `PCCC_VUNG`; chỉ lúc rải mới cắt thành dải thẳng, mỗi dải một hàng giữa bề rộng:

@@ -55,6 +55,7 @@ namespace TKPCCC
             public List<List<Point2d>> Cau = new List<List<Point2d>>();       // cầu khép (4 đỉnh)
             public List<double> CauDai = new List<double>();                  // chiều dài cầu theo phương dải (đơn vị bản vẽ)
             public List<bool> CauMo = new List<bool>();                       // cầu nối 2 đầu tường thẳng hàng (ô mở); sai: bóng đầu tường nhìn sang mặt tường
+            public List<KeyValuePair<List<Point2d>, bool>> HoRong = new List<KeyValuePair<List<Point2d>, bool>>(); // chỗ hở quá 1,5 m DungCau để ngỏ (4 đỉnh cầu, CauMo): DungNenKhoi khép lại chỗ thông ra ngoài nhà
             public List<List<Point2d>> Mat;                                    // mặt dựng từ khối + cầu
             public List<List<Point2d>> MatGoc;                                 // Mat trước cắt vòng hành lang / bỏ cầu 8c (bước không cục bộ): MatTrongKhungCo
             public int BoCua, BoChuThich, CatVong;
@@ -140,6 +141,7 @@ namespace TKPCCC
             int ranhThang0 = n.RanhThang.Count;
             double tol = 0.002 / n.M;
             List<Point2d[]> doan = null;
+            int buocHo = 0;
             for (bool lai = true; lai; )
             {
                 lai = false;
@@ -168,6 +170,28 @@ namespace TKPCCC
                     n.Cau.RemoveAt(i); n.CauDai.RemoveAt(i); n.CauMo.RemoveAt(i); n.Kinh.Remove(q);
                     lai = true;
                 }
+                // chỗ hở quá 1,5 m (NapTuong.Rong) thông ra ngoài nhà: khép như cũ (12/12 "khép hết đi", mọi độ rộng), không thì phòng mất vùng. Bước 2: khép rồi mà hai bên đều là mặt
+                // kín thì chỗ này nằm trong nhà (chỗ thông ra ngoài là chỗ khác, đã khép): mở lại, hai phần vẫn một vùng
+                for (; !lai && buocHo < 2; buocHo++)
+                    foreach (KeyValuePair<List<Point2d>, bool> h in n.HoRong)
+                    {
+                        List<Point2d> q = h.Key;
+                        Point2d g = q[0] + (q[2] - q[0]) * 0.5;
+                        int i = n.Cau.IndexOf(q);
+                        if (buocHo == 0)
+                        {
+                            if (n.Mat.Any(f => TrongDaGiac(f, g)) || n.Cau.Any(c => TrongDaGiac(c, g))) continue;
+                            n.Cau.Add(q); n.CauDai.Add(Math.Max(q[0].GetDistanceTo(q[3]), q[1].GetDistanceTo(q[2]))); n.CauMo.Add(h.Value);
+                        }
+                        else
+                        {
+                            Vector2d ra = (q[1] - q[0]) * 0.5;
+                            ra += ra.GetNormal() * (0.05 / n.M);
+                            if (i < 0 || MatNhoNhat(n.Mat, g + ra) == null || MatNhoNhat(n.Mat, g - ra) == null) continue;
+                            n.Cau.RemoveAt(i); n.CauDai.RemoveAt(i); n.CauMo.RemoveAt(i);
+                        }
+                        lai = true;
+                    }
             }
             n.MatGoc = n.Mat; // chỉ giữ thêm; bước cắt dưới gán n.Mat danh sách mới
             for (int i = 0; i < n.Chu.Count; i++) n.Chu[i] = new KeyValuePair<Point2d, string>(ChuVeO(n.Mat, n.Chu[i].Key, n.ChuChen[i], n.M, n), n.Chu[i].Value);
@@ -3355,6 +3379,9 @@ namespace TKPCCC
             public double[] D;      // tầm tới mép xa ở A, ở B; null: không bắc cầu
             public Point2d[] G;     // góc chữ L { S, T, S + U w } (OGocL); null: đầu tường cụt
             public bool Thang;      // góc chữ L có đầu tường thẳng hàng ở bên kia, chỉ bị ô sát góc bên kia che
+            public bool Rong;       // góc chữ L, chỗ hở quá 1,5 m, bên kia không phải đầu tường cụt: góc tường đối nhau vẫn là một phòng (người dùng 28/12)
+            public bool HoCu;       // luật cũ (22/12) cũng để ngỏ: bên kia là mặt tường chạy qua
+            public double OKia;     // bề sâu ô góc hở của góc chữ L đối diện: chỗ hở và dải trống chỉ tính tới mặt góc đó
             public bool Dac { get { return Math.Max((A - G[0]).DotProduct(U), (B - G[0]).DotProduct(U)) > 0.5 * W; } } // góc đặc (OGocDac): nắp ở mặt ngoài nhánh kia
             public KhoiRan K;       // khối có nắp này
             public NapTuong Ma;     // hộp ở cuối tường (NhoNgan): má ô cửa bên hông hộp mà TimNap không thấy (hộp vẽ liền tường, má cao quá bề dày tường); null: không cần
@@ -3475,6 +3502,26 @@ namespace TKPCCC
                 }).ToList();
                 x.G = OGocDac(n, x.A, x.B, x.U, khoiO.Concat(goc).ToList());
             }
+            // khoảng bên cạnh SẢNH, HÀNH LANG, hai bức tường dài thẳng hàng hai bên chỗ hở: khép ở đường tường, rộng mấy cũng vậy (Hoàng Yến tầng 1, bản người dùng đã duyệt, hở 4,5 m).
+            // Tường chạy tiếp (sau nắp, sau mặt bên kia) ngắn hơn 1 m chỉ là gờ của phòng
+            Func<NapTuong, double, int, bool> tuongDai = (x, d, h) => Enumerable.Range(1, 10).All(i => { Point2d p = x.Giua(d + h * 0.1 * i / m); return n.KhoiO(p).Any(k => k.Chua(p)) || khoiO.Any(k => k.Chua(p)); });
+            // chỗ hở bên hông HÀNH LANG (thang hở, lô gia, ban công, hốc, sảnh): lời 28/12 "Một vùng thôi" là cho phòng, hành lang giữ luật cũ: khép dọc tường hành lang rồi mới xét
+            // hốc (14/12, 26/12). Hành lang: dải phía ngoài góc rộng ≤ 3 m, dài từ 3 lần bề rộng (như LaHanhLangKhoi), không mang tên phòng
+            Func<NapTuong, bool> hongHanhLang = x =>
+            {
+                Vector2d v = (x.G[1] - x.G[0]).GetNormal();
+                Point2d g = x.Ngoai + v * (0.01 / m);
+                double ho = x.Muc.Min() - x.W, max = 3.01 / m, rong = Enumerable.Range(1, 5).Min(i => Tia(canh, l, null, g + x.U * (ho * i / 6), v, max, eps) ?? max);
+                if (rong >= max) return false;
+                Point2d q = g + x.U * (ho / 2) + v * (rong / 2);
+                double den = 3 * rong + ho, t1 = Tia(canh, l, null, q, x.U, den, eps) ?? den, t2 = Tia(canh, l, null, q, -x.U, den, eps) ?? den;
+                return t1 + t2 >= 3 * rong && !n.Chu.Any(c => LaTenKhoang(c.Value) && !LaChuHanhLang(c.Value) && Math.Abs((c.Key - q).DotProduct(v)) <= rong / 2 && (c.Key - q).DotProduct(x.U) <= t1 && (c.Key - q).DotProduct(x.U) >= -t2);
+            };
+            Func<NapTuong, List<Point2d[]>, bool> thaySanh = (x, o) =>
+            {
+                Point2d g = x.Giua(x.Dai / 2);
+                return n.Chu.Any(c => LaChuHanhLang(c.Value) && c.Key.GetDistanceTo(g) > eps && !Tia(canh, l, o, g, (c.Key - g).GetNormal(), c.Key.GetDistanceTo(g), eps).HasValue);
+            };
             foreach (NapTuong x in xet.Where(x => x.G != null))
             {
                 if ((++demKiem & 63) == 0) KiemEsc();
@@ -3483,7 +3530,7 @@ namespace TKPCCC
                 x.D = TiaCau(canh, l, o, x, xa, eps);
                 // đầu tường đối hướng chồng mặt với nắp này (≥ 5 mm), nằm sau mép ô che không quá một bề dày tường: hai má (H1). Xa hơn là tường của phòng bên kia
                 Vector2d v = (x.G[1] - x.G[0]).GetNormal(), ab = x.B - x.A;
-                x.Thang = xet.Any(y =>
+                List<NapTuong> ma = xet.Where(y =>
                 {
                     if (y.Vui > 0 || y.U.DotProduct(x.U) > -0.98) return false;
                     double[] k = new[] { y.A, y.B }.Select(q => Math.Max(0, Math.Min(1, (q - x.A).DotProduct(ab) / ab.LengthSqrd))).ToArray();
@@ -3491,11 +3538,17 @@ namespace TKPCCC
                     Point2d P = x.A + ab * ((k[0] + k[1]) / 2) + x.U * x.F;
                     double? t = Tia(canh, l, null, P, x.U, xa, eps);
                     return t.HasValue && x.F + t.Value <= x.Dai + KC_DAY_MAX_M / m && CachDoan(new[] { y.A, y.B }, P + x.U * t.Value) <= 0.02 / m;
-                });
-                // góc phòng ngược phía đứng chéo bên kia một lối ≤ 3,5 m, so le không quá một bề dày tường nên hai nắp có thể không thấy nhau: vẫn là hai má (ảnh n2, người
-                // dùng 22/12 "hai vùng"); so le nhiều hơn thì một vùng, lối rộng hẹp gì cũng vậy (22/12 "1 vùng hết đi")
+                }).ToList();
+                x.Thang = ma.Count > 0;
+                // người dùng 28/12 (phòng khách thông bếp, hai góc tường cách nhau 2,39 m, giữa trống) "Một vùng thôi"; từ 1,5 m trở xuống vẫn hai vùng (30/11; ảnh n2 hở 1,2 m);
+                // đầu tường cụt ở bên kia tự bắc cầu của nó, rộng mấy cũng khép (12/12 "khép hết")
+                x.OKia = ma.Where(y => y.G != null && !y.Dac).Select(y => y.W).DefaultIfEmpty(0).Max();
+                x.Rong = (Math.Min(x.D[0], x.D[1]) - (x.Dac ? 0 : x.W) - x.OKia) * m > KHE_VACH_M + 0.005
+                    && !hongHanhLang(x) && !(tuongDai(x, x.Dac ? -x.W : 0, -1) && tuongDai(x, Math.Max(x.D[0], x.D[1]), 1) && thaySanh(x, o));
+                // góc phòng ngược phía đứng chéo bên kia một lối ≤ 1,5 m, so le không quá một bề dày tường nên hai nắp có thể không thấy nhau: vẫn là hai má (ảnh n2 hở 1,2 m,
+                // người dùng 22/12 "hai vùng"); so le nhiều hơn (22/12 "1 vùng hết đi") hoặc lối rộng hơn (28/12 "Một vùng thôi") thì một vùng
                 Func<NapTuong, double> loi = y => (y.Ngoai - x.Ngoai).DotProduct(x.U), lech = y => (y.Ngoai - x.Ngoai).DotProduct(v);
-                x.Doi = !GocPhong(n, x) ? null : xet.Where(y => y.G != null && y.U.DotProduct(x.U) < -0.98 && v.DotProduct(y.G[1] - y.G[0]) < 0 && loi(y) > eps && loi(y) * m <= 3.505 && lech(y) > -eps && lech(y) <= KC_DAY_MAX_M / m && GocPhong(n, y)).OrderBy(loi).FirstOrDefault();
+                x.Doi = !GocPhong(n, x) ? null : xet.Where(y => y.G != null && y.U.DotProduct(x.U) < -0.98 && v.DotProduct(y.G[1] - y.G[0]) < 0 && loi(y) > eps && loi(y) * m <= KHE_VACH_M + 0.005 && lech(y) > -eps && lech(y) <= KC_DAY_MAX_M / m && GocPhong(n, y)).OrderBy(loi).FirstOrDefault();
             }
             HashSet<NapTuong> nhuong = new HashSet<NapTuong>(); // cầu dọc vách hành lang (tới cột, tường cuối sảnh) chiếm ô góc của miệng hành lang: bỏ
             List<Point2d[]> canhCau = new List<Point2d[]>();
@@ -3598,9 +3651,16 @@ namespace TKPCCC
                     // mép xa theo khối cứng, không theo cầu dựng trước: vách khác bắc ngang ô mở không đổi được má
                     Point2d F0 = c.A + c.U * c.D[0], F1 = c.B + c.U * c.D[1];
                     bool mep = c.Vui > 0 && !DaiTrong(n, cuaKhac, c.G, c.U, c.Muc.Max(), false); // nắp lõm, trong dải có nét: nếu DaiTrong vẫn coi là trống thì đó là nét mép sàn
-                    if (luot == 0 && !oMo(F0, F1, c.U) && MatChayQua(n, oCua, F0, F1, c.U, mep) && DaiTrong(n, cuaKhac, c.G, c.U, c.Muc.Max(), c.Vui > 0)) { sau.Add(c); continue; }
-                    if (luot == 1 && !c.Thang && !HanhLang(n, canh, l, canhCau, null, c.G, c.U, hep, m, eps))
+                    if (luot == 0 && (c.Rong ? c.Thang || MatChayQua(n, oCua, F0, F1, c.U, mep, true) : !oMo(F0, F1, c.U) && MatChayQua(n, oCua, F0, F1, c.U, mep))
+                        && DaiTrong(n, cuaKhac, c.G, c.U, c.Rong ? c.Muc.Min() - c.OKia : c.Muc.Max(), c.Vui > 0))
                     {
+                        c.HoCu = !c.Rong || !c.Thang && !oMo(F0, F1, c.U) && MatChayQua(n, oCua, F0, F1, c.U, mep) && DaiTrong(n, cuaKhac, c.G, c.U, c.Muc.Max(), c.Vui > 0);
+                        sau.Add(c);
+                        continue;
+                    }
+                    if (luot == 1 && (!c.Thang || c.Rong && (Math.Max(d[0], d[1]) - (c.Dac ? 0 : c.W)) * m > KHE_VACH_M + 0.005) && !HanhLang(n, canh, l, canhCau, null, c.G, c.U, hep - (c.Rong ? c.OKia : 0), m, eps))
+                    {
+                        if (!c.HoCu) n.HoRong.Add(new KeyValuePair<List<Point2d>, bool>(c.O(d), oMo(c.A + c.U * d[0], c.B + c.U * d[1], c.U) && Math.Max(d[0], d[1]) * m <= 3));
                         if (c.Doi != null && !Tia(canh, l, canhCau, c.Ngoai, (c.Doi.Ngoai - c.Ngoai).GetNormal(), c.Ngoai.GetDistanceTo(c.Doi.Ngoai) - eps, eps).HasValue) q4 = new List<Point2d> { c.A, c.B, c.Doi.A, c.Doi.B };
                         else if (c.Vui > 0 || c.Dac) continue; // góc đặc: không có ô góc để lấp
                         else { d[0] = Math.Min(d[0], c.W); d[1] = Math.Min(d[1], c.W); } // chỉ lấp ô góc
@@ -3614,7 +3674,7 @@ namespace TKPCCC
             }
             if (luot == 0 || nhuong.Count == daNhuong) continue;
             daNhuong = nhuong.Count; luot = -1; // bắc lại từ đầu, không chỉ gỡ cầu: cầu khác có thể đã dừng ở nó
-            n.Cau.Clear(); n.CauDai.Clear(); n.CauMo.Clear(); chu.Clear(); canhCau.Clear(); sau.Clear();
+            n.Cau.Clear(); n.CauDai.Clear(); n.CauMo.Clear(); n.HoRong.Clear(); chu.Clear(); canhCau.Clear(); sau.Clear();
             }
         }
 
@@ -3783,17 +3843,24 @@ namespace TKPCCC
         /// chạy tiếp; chỉ gặp cột nhô thì dò tiếp (trừ khi dải là mép sàn, mep, và đã qua một cột phẳng mặt: trường học y 105722). Hụt ở một bên
         /// => má ô mở (đầu tường, cột, trụ giữa hai cửa, mẩu tường, tường bo). Mép xa trên cột: đi tiếp từ mép cột, tường hai bên được lùi trong bề sâu cột.
         /// shortcut: trụ / mẩu tường má dài hơn dải cầu quá 0,6 m về CẢ hai bên thì đọc thành mặt tường; nới khi có bản vẽ thật như vậy.
-        static bool MatChayQua(NenKhoi n, Dictionary<List<Point2d>, bool> oCua, Point2d F0, Point2d F1, Vector2d u, bool mep)
+        /// motGoc (chỗ hở quá 1,5 m, người dùng 28/12): mặt tường được dừng ở MỘT bên, vì đó là góc phòng đối diện, không phải đầu tường, cột, trụ (hụt cả hai bên).
+        /// Mép xa có BẬC ngay trong bề ngang dải (chung cư 28/12, bậc 0,29 m): mỗi bên đi theo mặt của chính nó, không đi theo đường xiên F0F1.
+        static bool MatChayQua(NenKhoi n, Dictionary<List<Point2d>, bool> oCua, Point2d F0, Point2d F1, Vector2d u, bool mep, bool motGoc = false)
         {
             double b = 0.047 / n.M, e = 0.01 / n.M; // 13 bước = 0,611 m; bước lẻ: điểm dò không rơi đúng mép vật vẽ số chẵn (làm tròn theo hướng vẽ)
             Vector2d x = (F1 - F0).GetNormal(), y = new Vector2d(-x.Y, x.X);
             if (y.DotProduct(u) < 0) y = -y;
             Point2d giua = F0 + (F1 - F0) * 0.5 + y * e;
+            if (motGoc && Math.Abs(x.DotProduct(u)) > 0.02 && n.Khoi.Any(k => k.Chua(giua)) == n.Khoi.Any(k => k.Chua(giua - y * (2 * e)))) // F0F1 không phải mặt tường xiên: có bậc
+            {
+                x = (x - u * x.DotProduct(u)).GetNormal(); y = u;
+                giua = F0 + (F1 - F0) * 0.5 + y * (Math.Abs((F1 - F0).DotProduct(u)) / 2 + e);
+            }
             KhoiRan cot = n.Khoi.FirstOrDefault(k => k.Loai == 2 && k.Chua(giua));
             List<Point2d> vat = cot != null ? cot.Vong[0] : oCua.Keys.FirstOrDefault(q => TrongDaGiac(q, giua)); // cột, ô ngay trước mặt: tường hai bên được lùi trong bề sâu của nó
             Func<Point2d, int, bool> dac = (p, loai) => n.Khoi.Any(k => k.Loai <= loai && k.Chua(p)) || oCua.Keys.Any(q => TrongDaGiac(q, p)); // loai 1: chỉ tường, 2: cả cột
             Func<Point2d, bool> ho = p => !n.Khoi.Any(k => k.Chua(p)) && oCua.Any(q => q.Value && TrongDaGiac(q.Key, p)); // trong ô để trống hay có cửa
-            int soHo = ho(giua) ? -1 : 0; // dải nhìn vào chính một ô: tường có cửa, không phải trụ
+            int soHo = ho(giua) ? -1 : 0, hut = 0; // dải nhìn vào chính một ô: tường có cửa, không phải trụ
             foreach (Vector2d h in new[] { -x, x })
             {
                 Point2d P = h == x ? F1 : F0;
@@ -3806,10 +3873,11 @@ namespace TKPCCC
                     Point2d q = P + h * (b * i), tr = q - y * e;
                     KhoiRan nho = n.Khoi.FirstOrDefault(k => k.Loai == 2 && k.Chua(tr));
                     if (dac(tr, 1) || (nho != null && (phang || dac(tr - y * (nho.Vong[0].Max(z => (tr - z).DotProduct(y)) + e), 1)))) break;
-                    if (!sau.Any(t => dac(q + y * t, 2))) return false;
+                    if (!sau.Any(t => dac(q + y * t, 2))) { hut++; break; }
                     phang |= mep && nho == null && !dac(q + y * e, 1);
                     toiO |= sau.Any(t => ho(q + y * t));
                 }
+                if (hut > (motGoc ? 1 : 0)) return false;
                 if (toiO) soHo++;
             }
             return soHo < 2; // hai bên đều gặp ô: trụ, cột giữa hai ô là má (H1)

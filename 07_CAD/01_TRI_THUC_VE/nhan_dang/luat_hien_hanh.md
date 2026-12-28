@@ -54,13 +54,18 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 - Đầu tường CỤT nhìn sang mặt tường vuông góc: luôn khép, hai vùng · 12/12 "luôn khép, tách ra làm 2 vùng trong và ngoài, cứ có tường là vậy" · K `DungCau` · PV 19
 - Chỗ không tường, không vách, không cửa thì hai phía là MỘT vùng · 01/12 "không có gì cả. Gộp lại vùng cho tôi"; 15/12 "Không tách, gộp một vùng" · K, C `GopGianPhong` · PV 88, 301
 - Vách lửng hở ≤ 1,5 m, không cánh: vùng báo cháy tách HAI, tính diện tích là MỘT · 30/11 · C · PV 588
-- Miệng phòng chữ L / T / U của cùng một phòng: gộp · 30/11 · C `MiengPhong.cs` · PV 553
+- Hai phần của một phòng thông nhau quá 1,5 m, giữa trống (không tường, cửa, vách kính, nét), không phải miệng hành lang: MỘT vùng; hở ≤ 1,5 m vẫn hai vùng · 28/12 "Một vùng thôi, rồi tự rải" · K `NapTuong.Rong` (`DungCau`), C `GopMieng` · PV 28/12
+- Khoảng bên cạnh SẢNH / HÀNH LANG, hai bên chỗ hở là hai bức tường dài từ 1 m thẳng hàng: vẫn HAI vùng dù hở rộng · bản Hoàng Yến tầng 1 người dùng duyệt 12/12 · K `tuongDai`, `thaySanh` · PV 28/12
+- Chỗ hở bên hông HÀNH LANG (thang hở, lô gia, ban công, hốc, sảnh) không theo câu "Một vùng thôi" (câu đó cho phòng): khép dọc tường hành lang rồi mới xét hốc · 14/12, 26/12 · K `hongHanhLang` · PV 28/12
+- Chỗ hở quá 1,5 m thông ra NGOÀI NHÀ: vẫn khép ở đường tường, phòng giữ vùng · 12/12 · K `HoRong` (`DungNenKhoi`) · PV 28/12
+- Miệng phòng chữ L / T / U của cùng một phòng: gộp · 30/11; 28/12 cầu quá 1,5 m thì một góc lõm là đủ · C `MiengPhong.cs` · PV 553
+- Vùng ôm HẾT phòng: hốc trước cửa WC, vách kính lồi cạnh ban công, hốc tường đều thuộc phòng khi chỉ mở sang phòng đó · 28/12 "chưa bao hết vùng" · C `GopMieng` (`gopHoc`, `CoKinh`), `TraHoc`, `BoGo` · PV 28/12, mục (3)
 - Bậc trong nhà (đúng 3 nét cách đều, chạm hai tường) là ranh vùng rải · 02/12 (L8a) "từ bậc thang là tách rồi" · K · PV 94, 381
 
 ## 5. Góc chữ L ở ô mở (PV 9 (g), dòng 121 trở đi)
-- Mặc định KHÉP; chỉ gộp khi bên kia là mặt tường chạy suốt và giữa trống hẳn · 22/12 "đúng" (bếp Hưng Hòa 49,84 m², Hoàng Gia T5 31,92 m²) · K `OGocL`, `MatChayQua`, `DaiTrong` · PV 121
+- Chỗ hở ≤ 1,5 m: mặc định KHÉP; hở quá 1,5 m, hoặc bên kia là mặt tường chạy suốt, mà giữa trống hẳn thì gộp · 28/12 "Một vùng thôi"; 22/12 "đúng" (bếp Hưng Hòa 49,84 m², Hoàng Gia T5 31,92 m²) · K `OGocL`, `MatChayQua`, `DaiTrong` · PV 121
 - Hai góc chữ L SO LE quá 0,35 m: MỘT vùng, lối rộng hay hẹp · 22/12 ~22:00 "1 vùng hết đi" · K `DungCau` · PV 135
-- Hai góc gần thẳng hàng (hình `n2`, lệch 0,3 m): HAI vùng, tách ở chỗ hở · 22/12 tối "hai vùng" · K `DungCau` · PV 129
+- Hai góc gần thẳng hàng (hình `n2`, lệch 0,3 m, hở 1,2 m): HAI vùng, tách ở chỗ hở; chỉ khi hở ≤ 1,5 m (28/12) · 22/12 tối "hai vùng" · K `DungCau` · PV 129
 - Góc tường vẽ hai mảnh chồng (góc WC đặc) xét như góc chữ L, không phải đầu tường cụt · rút từ hai luật trên · K `OGocDac` · PV 19, 121
 - Nhánh kia của góc là cửa sổ hoặc cửa đi sát góc: vẫn là góc chữ L, không phải đầu tường cụt, không bắc cầu qua phòng trống · 24/12, rút từ nhà phố P.M02 21,46 m² người dùng vẽ một vùng · K `DungCau`, `OGocDac` · PV 9 (g) điểm 8
 
@@ -194,6 +199,7 @@ Lời mới nhất thắng. Luật mới: sửa đúng dòng ở đây, ghi nguy
 | Hành lang tách vùng theo đoạn thẳng, góc gấp ngay ở bước vẽ vùng | 27/11, 02/12 (L8b), 14/12 | 22/12 ~22:00: một vùng, chỉ cắt lúc rải |
 | Hộp PCCC bọc cột được coi là góc chữ L có ngoại lệ (`HopBocCot`) | 22/12 chiều | 22/12 ~21:25: hộp PCCC là tường |
 | Hai góc chữ L lệch nhau quá một bề dày tường là hai vùng (câu 3) | 22/12 tối | 22/12 ~22:00: lệch quá 0,35 m là một vùng; chỉ `n2` còn hai vùng |
+| Góc chữ L đối góc chữ L, đối cột ở góc phòng luôn là hai má, khép dù hở 2–3,9 m | 22/12 (máy suy ra) | 28/12 "Một vùng thôi": hở quá 1,5 m mà giữa trống là một vùng |
 | Ô mở chỉ khép khi có bằng chứng cửa, khe ≤ 3 m | 14/11, 07/12 | 12/12: khép hết |
 | Ô X tầng cao nhất luôn là vùng riêng | 23/11, 25/11, 28/11 | 02/12 (L5), 07/12 |
 | Quét một tầng thì coi như tầng cao nhất có X, vẫn vẽ vùng | 05/12 | 07/12 (6): không vùng |

@@ -182,6 +182,13 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
        4. HAI GÓC PHÒNG SO LE qua một lối để trống (người dùng 22/12 ~22:00, thay câu trả lời trước đó trong ngày): hai góc ngược phía, cả hai nhánh mỗi góc dài từ 1 m
           (`GocPhong`; hộp nhô ra không phải góc phòng), lối ≤ 3,5 m đo từ góc lồi tới góc lồi. Lệch tới 0,35 m (một bề dày tường, ảnh `n2` lệch 0,3 m) là HAI MÁ, hai vùng; cầu
           là dải XIÊN nối thẳng hai nắp. Lệch quá 0,35 m là MỘT vùng, lối rộng hẹp gì cũng vậy ("1 vùng hết đi").
+          28/12 "Một vùng thôi": lối quá 1,5 m thì lệch hay thẳng hàng đều MỘT vùng (`NapTuong.Rong`); "hai má, hai vùng" chỉ còn khi lối ≤ 1,5 m. Áp cho mọi góc chữ L (góc đối góc, góc đối
+          tường, góc đối cột ở góc phòng): bề hở đo giữa hai MẶT tường, trừ bề dày nhánh ở cả hai bên; giữa phải trống hẳn (`DaiTrong`: vách kính, lan can, bậc, cửa, trụ vẫn chắn) và không
+          phải miệng hành lang (điều 3). Đầu tường CỤT (tự bắc cầu của nó), hộp bọc cột ở đầu vách, trụ đứng giữa hai cửa: vẫn khép như cũ. Bề hở đo tới cầu đã bắc trước, không đo xuyên ô
+          cửa đã khép tới tường xa (sảnh thang máy 1,3 m cạnh ô cửa 3,3 m). NGOẠI LỆ giữ theo bản người dùng đã duyệt 12/12 (Hoàng Yến tầng 1, hở 4,5 m): hai bên chỗ hở là hai bức tường
+          dài từ 1 m thẳng hàng và từ chỗ hở nhìn thấy chữ SẢNH / HÀNH LANG thì đó là khoảng bên cạnh sảnh, vẫn khép ở đường tường. Chỉ áp cho PHÒNG: chỗ hở bên hông HÀNH LANG
+          (`hongHanhLang`: dải ngoài góc rộng ≤ 3 m, dài từ 3 lần, không tên phòng) giữ luật cũ, khép dọc tường hành lang rồi mới xét hốc, thang hở, lô gia (14/12, 26/12).
+          Chỗ hở rộng mà một bên là NGOÀI NHÀ (không có mặt kín nào chứa nó) thì khép lại như cũ (`HoRong`, 12/12 "khép hết đi"), không thì phòng hở mặt trước mất cả vùng.
        5. THỨ TỰ, hai lượt. Lượt đầu mọi cầu khác, ngắn trước; nắp LÕM ở góc chữ L (nhánh thẳng hàng mỏng hơn) sau nắp tự do, MỘT nét dọc nối thẳng mặt ngoài của chính nhánh
           nó là mép sàn, không phải vật; hai nhánh dày bằng nhau thì là nắp tự do. Lượt sau là các nắp ở 2: cặp góc so le và góc có đầu tường thẳng hàng trước, rồi ngắn trước;
           đúng hình thì bắc, không thì lấp ô góc, nắp lõm thì bỏ. MIỆNG HÀNH LANG THẮNG nắp kia cùng góc: cầu của nắp kia nhìn dọc vách hành lang sang một cột giữa sảnh hay qua
@@ -660,10 +667,17 @@ Nhà thử 44 hình (chữ L / T / U, đa giác, vát góc, tường cong, hốc
    gộp vào làm hành lang đổi hình, không còn nhận hành lang bên). KHÔNG GỘP TAM CẤP (người dùng chốt 30/11 22:05, mục (5)): mặt có ĐƯỜNG ĐI BẬC
    (chấm tròn đặc + nét thẳng + mũi tên, ≥ 2 vạch bậc vuông góc cách 0,2–0,5 m, không trùng hộp thang bộ) mà chấm (đầu thấp) nằm ngoài mọi phòng
    là bậc tam cấp ngoài nhà: không gộp, không vùng, in `bo_tam_cap=N m2=..` (test E69). Luật tam cấp đủ: `cua_thang_khu.md` mục "Tam cấp".
+   28/12 (người dùng, phòng ngủ ôm WC: "chưa bao hết vùng ... 1 phần trống có vùng bo cong ngay ban công, phía dưới phòng có 1 mảng chưa bao hết"): bước HỐC chạy HAI lần, trước và sau bước
+   MIỆNG PHÒNG, vì phần phòng dài gấp 2,5 lần rộng bị coi là hành lang nên lần đầu không ôm hốc. Lần sau thêm: hốc nằm sau một dải mỏng cỡ bề dày tường (≤ 0,5 m², hẹp ≤ 0,35 m) thì gộp cả dải;
+   nhưng miệng có cánh cửa thì đó là ô sau cửa (buồng đệm trước thang của xưởng), không phải hốc; hốc nông 0,35–0,6 m chỉ gộp khi một cạnh là kính (`CoKinh`: hai lớp nét song song trong 0,35 m, phủ quá nửa cạnh): vách kính lồi, cửa sổ lồi. Hốc nông không kính vẫn để ngoài. Bước làm
+   gọn không được cắt lại hốc đã gộp (`TraHoc`: mảng sàn từ 0,3 m², rộng trung bình từ 0,25 m thì trả lại; hốc 0,95 x 0,7 m trước cửa WC trước đó bị cắt vì cạnh dưới 1 m).
 (4) MIỆNG PHÒNG (bước (e) của `GopMatNho`, in `mieng_phong=N gop=a giu=b hoc=c m2=..`): hai phòng chỉ chung cầu dài ≥ 0,6 m (không nét thật, không
    ký hiệu cửa) mà HAI đầu cầu là GÓC LÕM của mặt gộp (tường vuông góc chạy tiếp ≥ 0,6 m về MỘT phía; chữ T xuyên, nắp đầu tường không tính) là
    MỘT phòng chữ L / T / U: gộp (phòng chữ T miệng 2,8 m bị `CacMat` khép như ô cửa: 37,84 + 8,4 → 46,24 m²). Dải mỏng ≤ 0,35 m giữa hai cầu song đôi
    (tường vẽ khúc rời) gộp kèm (P.M01 lửng, mục 7b (d): 5,45 + 21,16 → 26,77 m², TESTVUNGBCHAY / nhà phố 22 → 21 vùng).
+   28/12 ("Một vùng thôi, rồi tự rải"): cầu dài quá 1,5 m thì MỘT đầu góc lõm là đủ, đầu kia là mặt tường chạy thẳng (phòng ngủ chữ L ôm góc WC, hở 3,6 m: 7,4 + 10 → một vùng 19,4 m²);
+   cầu ≤ 1,5 m vẫn đòi hai góc lõm. Dải hẹp không chữ HÀNH LANG mà mở sang phòng quá nửa chiều dài của nó là một phần phòng, không phải hành lang (`daiMo`).
+   Chạy hai lượt: lượt đầu chỉ hai góc lõm rồi ghép ô giao hành lang, lượt sau mới tới cầu một góc lõm; làm một lượt thì ô giao dính vào sảnh trước, các nhánh hành lang còn lại bị tách.
    GIỮ TÁCH khi: ĐÚNG MỘT mặt là hành lang (khung xoay rộng ≤ 2,5 m và dài ≥ 2,5 lần rộng, hoặc có chữ HÀNH LANG; HAI mặt đều là hành lang thì gộp: (6)), sảnh
    thang bộ, WC (dấu hiệu / thiết bị), ô X / lỗ thông tầng, thang bộ / ram, hoặc CẢ HAI mặt có chữ tên phòng; cầu có ký hiệu cửa: hộp cung cánh chạm
    cầu, các cánh CỘNG LẠI phủ ≥ 80 % cầu (cửa 2 cánh 1,3 + 1,3 m trên khe 2,6 m là cửa, E50: 7,8 + 15 m², không 22,8).
