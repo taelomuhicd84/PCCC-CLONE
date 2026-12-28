@@ -138,6 +138,14 @@ dải tường thông vào phòng, trong khi vòng hatch tường ở đó kín.
          hành lang thì bị tách vùng riêng. Hãy fix sao cho oke nha." ⇒ (1) vùng đi sát mặt tường, KHOÉT hộp kỹ thuật (ô dấu X) và hộp PCCC lấn vào góc phòng: hộp kỹ thuật, hộp gen cũng là
          TƯỜNG như hộp PCCC; (2) hành lang nối hành lang không qua cửa, không qua tường là MỘT vùng `PCCC_VUNG`, kể cả chữ L, T, Z (thay phần "tách đoạn thẳng" của mục 8 (b) ở bước VẼ VÙNG);
          đoạn thẳng chỉ cắt lúc RẢI, mỗi đoạn một hàng giữa bề rộng (`LuoiTach`). Hành lang mở ra sảnh rộng hơn, cửa ngang hành lang: vẫn tách như trước (mã 23/12: (i), (k)).
+       - 28/12 ~16:20 (hình hỏi `duyet_mot_hai_vung_2812.png`, mỗi phòng vẽ hai cách A một vùng, B hai vùng: phòng ngủ ôm WC, chỗ hở 3,6 m, một bên là góc WC, bên kia mặt tường chạy
+         thẳng; phòng khách thông bếp, hai góc tường cách nhau 2,39 m; câu hỏi có ghi "duyệt A thì thành luật chung: hai phần thông nhau rộng trên 1,5 m, không tường, không cửa là một vùng; từ
+         1,5 m trở xuống vẫn tách như 30/11"). Người dùng trả lời kèm ảnh cắt ô A của phòng ngủ: "Một vùng thôi, rồi tự rải. Với theo hình ảnh này chưa bao hết vùng, khúc vùng màu trắng
+         trước WC, với 1 phần trống có vùng bo cong ngay ban công, phía dưới phòng có 1 mảng chưa bao hết, hãy xem lại giúp tôi tư duy nha (ảnh 1)"
+         ⇒ (1) hai phần của một phòng thông nhau quá 1,5 m, giữa trống (không tường, không cửa, không vách kính, không nét) là MỘT vùng dù hai góc tường thẳng hàng hay lệch: thay điều "hai góc
+         chữ L đối nhau là hai má, luôn khép" bên dưới; hình `n2` hở 1,2 m nên vẫn hai vùng; đầu tường CỤT đối nhau vẫn khép mọi độ rộng (12/12). (2) vùng phải ôm HẾT phòng: hốc trước cửa
+         WC (0,95 x 0,7 m), phần vách kính lồi bo cong cạnh ban công (sâu 0,4 m), hốc tường (2,6 x 0,6 m) đều thuộc phòng; hốc chỉ mở sang một phòng thì thuộc phòng đó. (3) vùng dựng xong thì
+         máy tự rải theo TCVN (phòng ngủ 19,4 m² và phòng khách 21,9 m²: mỗi phòng một đầu).
        CÁCH MÁY HIỂU (ghép các lời trên; người dùng xác nhận 22/12 tối, câu 1 vòng 4): câu 12/12 áp cho đầu tường CỤT; ở góc chữ L, bên kia là mặt tường chạy suốt mà giữa
        trống thì theo 01/12 và 15/12 (gộp). Người dùng nói khác thì đổi điều 2 dưới đây.
        MÁY NHẬN HÌNH (mọi trị số dưới đây do MÁY đặt, đổi được khi có bản mẫu; mã `DungCau`, lớp `NapTuong`). Mặc định là KHÉP: đầu tường cụt luôn bắc cầu. Chỉ nắp ở góc
