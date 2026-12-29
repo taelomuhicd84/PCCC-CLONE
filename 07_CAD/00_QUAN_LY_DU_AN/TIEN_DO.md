@@ -39,12 +39,13 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 5. Chấm nhanh vài tầng, mỗi tầng lớn khoảng 1 phút, đứng ở `gop24`: `python cham24.py chay C:/TKPCCC_THU/moc_T3/gop30/dll1 C:/TKPCCC_THU/moc_T3/gop30/ra_x1 tu th1_t2 th1_t3`. Đo trọn, khoảng 20 phút: `bash do30.sh r1 dll1`, kết quả `log/r1_*.txt`, tự so với gop29. Đọc TỪNG DÒNG `kiem_hop`, không chỉ đọc tổng; đủ 41, 17, 49 tệp `.kq.json`.
 6. Ghép vào cây D: `python ../ghep_d30.py` (xem), cả bộ thử trên bản ghép `bash ../bo30.sh nho` và `bash ../bo30.sh lon`, đạt thì `python ../ghep_d30.py ghi`.
 7. Commit, đẩy GitHub, cài bằng `build.bat` trong tab Terminal (nó tự chép sang bản cài), rồi quét thử AutoCAD thật bằng `gui30.ps1` như `gop29\log\gui_cai.txt`. AutoCAD đang mở không phải do mình mở thì chờ, không đụng.
+8. Chép dữ liệu mốc vào dự án: thêm mốc mới vào `NEN` trong `dulieuthu/chep.py` rồi `python dulieuthu/chep.py vao`.
 
 **Luật an toàn:** mỗi lúc một accoreconsole trên cả máy; tên lượt chạy không được trùng (hỏi đè tệp là kẹt); việc quá 2 phút chạy nền, không `sleep`; không `find /`, không quét cả `C:\TKPCCC_THU`; tệp mã trên D: phần lớn là CRLF, có BOM, `sed -i` làm mất CR nên ghi bằng python; plugin chỉ C# 5. Cây D: dùng chung: chỉ commit đúng tệp của mình (`git commit -- <tệp>`), không stash, không reset, không đổi nhánh; các tệp `??` và ` M` có sẵn (`11_TIEN_ICH/vscode-usage`, `20_Tinh_PCCC`, `08_BANG_TINH`, `ai_vung_t1*`, `chay2.sh`, `.rtk`) là của phiên khác. Repo công khai: không đưa bản vẽ, tên khách lên.
 
 **Người dùng đã dặn:** hạn mức 5 giờ mở lại thì tự chạy tiếp, không hỏi (24/12, 26/12); được mở AutoCAD trên bản chép và tự bấm Allow, Yes, OK (25/12, 26/12); đừng làm lâu, đừng tự đo hiệu năng, thấy việc khác thì ghi ra (24/12); hỏi thì kèm hình, một câu ngắn.
 
-**Chỉ làm được trên máy ADMIN:** dữ liệu đo, bản vẽ, kịch bản nằm ở `C:\TKPCCC_THU` và `12_KET_QUA`, không có trên GitHub. Phiên mở ở máy khác chỉ đọc, sửa tài liệu được, không đo được: báo người dùng một câu rồi dừng.
+**Mở ở máy khác:** bản vẽ, dữ liệu đo, kịch bản có bản chép ở `dulieuthu/` tại gốc dự án (người dùng giao 29/12, chỉ trên Google Drive, không lên GitHub). Không thấy `C:\TKPCCC_THU\moc_T3` thì làm theo `dulieuthu/README.md`: `python dulieuthu/chep.py ra`, và nhờ người dùng thêm thư mục tin cậy trong AutoCAD một lần. Máy không có AutoCAD 2021 thì chỉ sửa được tài liệu: báo một câu rồi dừng.
 
 ## 26/12: THỬ BÓC KHỐI LƯỢNG trên một hồ sơ cơ điện thật (1 hầm + 7 tầng) — XONG, đã giao bảng
 - Người dùng giao: xem hồ sơ và bóc khối lượng cả hệ PCCC, coi như bài thử tính năng; nhiều agent nhất có thể, không làm nặng máy. Hồ sơ của khách, chỉ có trên máy ADMIN: đọc `C:\TKPCCC_THU\Temp\ht3\VIEC.md` (nguồn, công cụ, nơi để bảng giao); bảng nằm trong `12_KET_QUA/`, không commit.

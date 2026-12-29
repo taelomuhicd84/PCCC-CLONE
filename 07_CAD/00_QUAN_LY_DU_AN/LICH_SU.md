@@ -1888,3 +1888,4 @@ Nối tiếp mục "Dựng gói xong AutoCAD tự có bản mới": Hub (`14_HUB
 ## 29/12/2026: bàn giao việc nhận vùng báo cháy sang tài khoản Claude khác
 - Người dùng: "hãy ghi lại những thứ cần thiết cho việc làm tiếp theo. tôi mang sang acc khác mở phiên mới và vẫn hiểu là đang làm tới gì. TÔi chỉ cần nói chạy tiếp là chạy thôi".
 - Đã ghi mục "CHẠY TIẾP" ở đầu `TIEN_DO.md` của CAD, sổ gốc trỏ tới đó. Gom các cách sửa đã thử và bỏ vào `train_vung_khoi_cung.md` mục 4. Dựng sẵn thư mục mốc `C:\TKPCCC_THU\moc_T3\gop30` (mã nền bằng `1328383`, kịch bản dựng, ca thử, hình ngược, đo trọn). Sổ trước ghi "14 gói hình ngược" mà không ghi tên gói, nay đã ghi.
+- Người dùng: "đưa bản vẽ và dữ liệu thử vào trong folder dự án và tạo tên 1 thư mục là dulieuthu". Đã chép vào `dulieuthu/` ở gốc dự án (452 tệp, 472 MB), `.gitignore` chặn, chỉ `README.md` và `chep.py` lên GitHub.

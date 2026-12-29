@@ -7,7 +7,7 @@ import glob, importlib.util, json, os, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP = {'.git', 'node_modules', 'worktrees', '12_KET_QUA', 'bin', 'obj', 'file_cad_test', '__pycache__', '.pytest_cache', 'TKPCCC.bundle',
+SKIP = {'.git', 'node_modules', 'worktrees', '12_KET_QUA', 'dulieuthu', 'bin', 'obj', 'file_cad_test', '__pycache__', '.pytest_cache', 'TKPCCC.bundle',
         '20_Tinh_PCCC'}  # 20_ khong vao plugin, khong commit (nguoi dung 18/12)
 LOI, CANH_BAO = [], []
 

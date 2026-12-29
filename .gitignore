@@ -69,3 +69,8 @@ khoa_rieng*
 
 # Tai lieu nghiep vu noi bo (ban goc PDF/Word, ban chep nguyen van, bang tra truong hop): chi o may, khong dua len repo cong khai
 01_TRI_THUC/**/goc/
+
+# Ban ve cua khach va du lieu thu nhan vung bao chay (nguoi dung giao 29/12/2026): chi nam tren Google Drive, khong dua len repo cong khai
+dulieuthu/*
+!dulieuthu/README.md
+!dulieuthu/chep.py
