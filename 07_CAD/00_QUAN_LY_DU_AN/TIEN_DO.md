@@ -13,6 +13,7 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 - Không có việc dở giữa chừng. Mốc gop29 đã khép: mã `1328383`, sổ `e23f50b`, đã đẩy GitHub, đã cài máy ADMIN, đã thử bước nhận vùng trong AutoCAD thật. Bước RẢI chưa thử trong AutoCAD có giao diện, mới thử bằng accoreconsole.
 - 29/12 phiên khác sửa lưới tham số của `19_TINH_TOAN_PCCC` rồi dựng và cài lại plugin (`e5c3024`): mã nhận vùng, rải, bộ thử không đổi, bản cài trùng bản cây chính.
 - Số để so, kết quả ở `C:\TKPCCC_THU\moc_T3\gop29\` (`ra_q2`, `duyet_q2`, `khung_q2`): 41 mặt bằng hồ sơ thật, 510 đầu báo: sót 5, thừa 93, hở 3; 17 mặt bằng đã duyệt, 714 đầu báo: sót 4, thừa 12, hở 0; cổng vùng nhóm duyệt 5 đạt, 0 lỗi; `chay_thu` 1247 đạt, 2 LOI cũ (hoc_bao_chay khung 7; khung 6 SPRINKLER); `thu_mcp` 17 đạt; `cad_tinh` 417 đạt.
+- 246 hình ngược chạy lại 29/12 bằng bản đang cài: so với gop28 chỉ một hình đổi và đổi đúng (phòng trọ ôm P. TẮM nay một vùng, trước bị chia hai). Hẹn giờ 31/12 của phiên cũ đã gỡ: chỉ phiên mới làm việc này.
 
 **Đọc gì trước, theo thứ tự (đừng đọc cả repo):** mục này ⇒ skill `tkpccc-bao-chay` phần (c) ⇒ `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md` (mọi điều người dùng đã chốt) ⇒ `train_vung_khoi_cung.md` bẫy số 108, 109 và mục "Cách sửa đã thử và bỏ". Mục (w) và dòng "VIỆC KẾ" trong phần "24/12: VÙNG MÁY THEO BẢN VẼ ĐÃ DUYỆT" bên dưới là bản đầy đủ.
 
@@ -30,12 +31,12 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 2. Năm tầng đổi vùng, hình `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/nam_tang_doi_2412.png`: nhận ⇒ chạy cổng vùng `--ghi_chup`, commit `04_KIEM_THU/cong_vung/dap_an.json`.
 3. Phòng kỹ thuật nước, hình `hoi_phong_kt_nuoc_2612.png` cùng thư mục: "Bỏ vùng" ⇒ thêm luật theo tên như phòng giặt; "Giữ vùng" ⇒ sửa phòng thứ tư quanh (856599, -151592) đang bị nhận nhầm là sảnh thang.
 
-**Cách làm một mốc (Git Bash, trong `C:\TKPCCC_THU\moc_T3\gop30`, `export PYTHONUTF8=1` trước; kịch bản đã chép và sửa sẵn cho gop30)**
+**Cách làm một mốc (Git Bash, trong `C:\TKPCCC_THU\moc_T3\gop30`, `export PYTHONUTF8=1` trước; kịch bản đã chép, sửa sẵn cho gop30 và chạy thử 29/12, trừ `do30.sh`, `bo30.sh`, `gui30.ps1` mới kiểm cú pháp hoặc chưa chạy)**
 1. Bật canh máy ở nền trước mọi lần chạy CAD: `C:/TKPCCC_THU/canh/Canh.exe 3` (3 là số giờ).
 2. Sửa mã trong `gop30\src` (KHÔNG sửa thẳng cây D:). Dựng: `python mk.py dll1 src`, mỗi lần một tên dll mới; `dll0` là bản nền.
-3. Ca thử thêm ở `src/07_CAD/04_KIEM_THU/chay_thu.ps1`; chạy một nhóm: `bash ca/q.sh ../dll1 <tên lượt mới> mp,sm,gp,vk,gl,tc,cs,w1,w6,w7,cp`. Bỏ đúng điểm vừa sửa thì ca phải ĐỎ.
-4. Hình ngược: `bash hinh30.sh v10 dll1`, rồi `python so_hinh.py v9 v10` (v9 là bản đang cài).
-5. Đo trọn, khoảng 20 phút: `bash do30.sh r1 dll1`, kết quả `log/r1_*.txt`, tự so với gop29. Đọc TỪNG DÒNG `kiem_hop`, không chỉ đọc tổng; đủ 41, 17, 49 tệp `.kq.json`.
+3. Ca thử thêm ở `src/07_CAD/04_KIEM_THU/chay_thu.ps1`; chạy một nhóm: `bash ca/q.sh ../dll1 <tên lượt mới> mp,sm,gp,vk,gl,tc,cs,w1,w6,w7,cp`. Bỏ đúng điểm vừa sửa thì ca phải ĐỎ. Mỗi lần chạy riêng nhóm `cp` mất dưới nửa phút, 43 ca.
+4. Hình ngược: `bash hinh30.sh v10 dll1`, khoảng 2 phút, rồi `python so_hinh.py v9 v10` (v9 là bản đang cài, đã chạy sẵn đủ 20 gói).
+5. Chấm nhanh vài tầng, mỗi tầng lớn khoảng 1 phút, đứng ở `gop24`: `python cham24.py chay C:/TKPCCC_THU/moc_T3/gop30/dll1 C:/TKPCCC_THU/moc_T3/gop30/ra_x1 tu th1_t2 th1_t3`. Đo trọn, khoảng 20 phút: `bash do30.sh r1 dll1`, kết quả `log/r1_*.txt`, tự so với gop29. Đọc TỪNG DÒNG `kiem_hop`, không chỉ đọc tổng; đủ 41, 17, 49 tệp `.kq.json`.
 6. Ghép vào cây D: `python ../ghep_d30.py` (xem), cả bộ thử trên bản ghép `bash ../bo30.sh nho` và `bash ../bo30.sh lon`, đạt thì `python ../ghep_d30.py ghi`.
 7. Commit, đẩy GitHub, cài bằng `build.bat` trong tab Terminal (nó tự chép sang bản cài), rồi quét thử AutoCAD thật bằng `gui30.ps1` như `gop29\log\gui_cai.txt`. AutoCAD đang mở không phải do mình mở thì chờ, không đụng.
 
