@@ -89,6 +89,9 @@ public static partial class ThuTrangTl
         LanO(LuoiDn, ODn("EM", "PHA")); Kt("DN lan chuot tren hop chon dang mo cua luoi lo: khong doi tri", LoDn("EM")["PHA"] == "" && !LoDn("EM").Tay.Contains("PHA"), "'" + LoDn("EM")["PHA"] + "'"); LuoiDn.CurrentCell = ODn("EM", "KQ_KL"); Bom();
         DataGridView gCach = (DataGridView)Fd<LuoiThamSo>("luoi").Controls[0]; LanO(gCach, HangTs(gCach, "DN_CACH").Cells[2]); Kt("  luoi tham so cung vay: Cach lap van B2", PhienDien.Tim(PhienDien.Ts, "DN_CACH").GiaTri == "B2", PhienDien.Tim(PhienDien.Ts, "DN_CACH").GiaTri); Roi(gCach, 0); Bom();
 
+        for (int i = 0; i < 20; i++) { LoDien l = new LoDien(); l["DEN"] = "X" + i; PhienDien.Lo.Add(l); } dn.MoLai(); Bom(); // bảng dài hơn khung mới cuộn được
+        KtLan("DN lan chuot luoi lo dai", LuoiDn, LuoiDn.Columns["PHA"].Index, true); PhienDien.Lo.RemoveRange(9, 20); dn.MoLai(); Bom();
+
         // ----- 5. ô sai: đỏ, giữ chữ, nói vì sao, không ra số cũ -----
         foreach (string[] c in new string[][] { new string[] { "L", "50 cm", "không đọc được" }, new string[] { "L", "2x25", "không đọc được" }, new string[] { "COS", "8", "ngoài miền" }, new string[] { "SOI", "1,5", "số nguyên" }, new string[] { "TU", "TTBC", "trùng với ô Đến" } })
         {

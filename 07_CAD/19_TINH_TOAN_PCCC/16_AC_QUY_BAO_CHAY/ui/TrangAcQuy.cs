@@ -31,7 +31,7 @@ namespace TKPCCC.TinhToan.AcQuy
             nut.Dock = DockStyle.Top;
             nut.Height = 34;
             nut.WrapContents = false;
-            Nut(nut, "Quét thiết bị", delegate { GiaoDien.GuiLenh("PCCC_TT_ACQUY ", "PCCC_TT_ACQUY", MoLai); });
+            Nut(nut, "Quét thiết bị", delegate { GiaoDien.GuiLenh("PCCC_TT_ACQUY ", "PCCC_TT_ACQUY", delegate { if (!IsDisposed) MoLai(); }); });
             Nut(nut, "Xoá dòng", XoaDong);
             Nut(nut, "Vẽ bảng", delegate { if (DuSo()) GiaoDien.GuiLenh("PCCC_TT_ACQUY_BANG ", null, null); });
             Nut(nut, "Thuyết minh", ThuyetMinh);

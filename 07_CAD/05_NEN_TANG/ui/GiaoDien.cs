@@ -187,8 +187,11 @@ namespace TKPCCC
                 DoiKieu(g.ColumnHeadersDefaultCellStyle, nen, chu);
                 foreach (DataGridViewColumn cot in g.Columns) DoiKieu(cot.DefaultCellStyle, nen, chu);
                 foreach (DataGridViewRow d in g.Rows)
+                {
+                    if (d.HasDefaultCellStyle) DoiKieu(d.DefaultCellStyle, nen, chu);
                     foreach (DataGridViewCell o in d.Cells)
                         if (o.HasStyle) DoiKieu(o.Style, nen, chu);
+                }
             }
             foreach (Control con in c.Controls) DoiMau(con, nen, chu);
             c.Invalidate();

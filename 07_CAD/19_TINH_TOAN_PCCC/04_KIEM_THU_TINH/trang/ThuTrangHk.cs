@@ -149,7 +149,7 @@ public static partial class ThuTrangTl
     {
         foreach (string mau in new string[] { "sang", "toi" })
         {
-            GiaoDien.DatChuDe(mau); hk.MoLai(); Bom();   // nạp lại: hàng tiêu đề nhóm của LuoiThamSo không tự đổi màu khi đổi kiểu lúc đang mở
+            GiaoDien.DatChuDe(mau); Bom();   // không nạp lại trang: hàng tên nhóm của lưới tham số phải tự đổi màu theo
             cs.Size = new Size(1280, 800); Bom(); SoiTrang(cs, hk, "hk_" + ten + "_" + mau);
             cs.Size = cs.MinimumSize; Bom(); SoiTrang(cs, hk, "hk_" + ten + "_" + mau + "_nho");
         }

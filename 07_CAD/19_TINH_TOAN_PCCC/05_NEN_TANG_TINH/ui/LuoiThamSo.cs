@@ -136,7 +136,7 @@ namespace TKPCCC.TinhToan
                 tip += "\nMiền hợp lệ: [" + (double.IsNaN(ts.Min) ? "-∞" : SoVn.VietGon(ts.Min, 6)) + "; " + (double.IsNaN(ts.Max) ? "+∞" : SoVn.VietGon(ts.Max, 6)) + "]";
             tip = DeDoc(ds, tip);
             r.Cells[C_GT].ToolTipText = tip.Trim();
-            r.Cells[C_TEN].ToolTipText = tip.Trim();
+            r.Cells[C_TEN].ToolTipText = (ts.Ten + "\n" + tip.Trim()).Trim(); // cột hẹp thì tên bị cắt
             r.Cells[C_NGUON].ToolTipText = string.IsNullOrEmpty(ts.CanCu) ? "" : "Căn cứ: " + ts.CanCu;
         }
 

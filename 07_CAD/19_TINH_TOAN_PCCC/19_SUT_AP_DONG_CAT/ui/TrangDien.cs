@@ -85,8 +85,7 @@ namespace TKPCCC.TinhToan.Dien
             luoi.DaSua += delegate { Hien(); };
             DataGridView gTs = (DataGridView)luoi.Controls[0];
             gTs.Columns[3].Width = 60; gTs.Columns[4].Width = 75;
-            g.EditingControlShowing += ChanLan;
-            gTs.EditingControlShowing += ChanLan;
+            LuoiThamSo.ChanLan(g);
 
             tomTat.Multiline = tomTat.ReadOnly = true;
             tomTat.ScrollBars = ScrollBars.Vertical;
@@ -165,17 +164,6 @@ namespace TKPCCC.TinhToan.Dien
             LoDien l = (LoDien)g.Rows[dong].Tag;
             return l == null || l[CotLo.Ds[cot].Ma].Length > 0 ? "" : l.Dung(CotLo.Ds[cot].Ma);
         }
-
-        /// Hộp chọn mở ngay khi bấm vào ô: lăn chuột để cuộn trang không được đổi trị.
-        static void ChanLan(object s, DataGridViewEditingControlShowingEventArgs e)
-        {
-            ComboBox cb = e.Control as ComboBox;
-            if (cb == null) return;
-            cb.MouseWheel -= NuotLan; // lưới dùng lại một ComboBox cho mọi ô
-            cb.MouseWheel += NuotLan;
-        }
-
-        static void NuotLan(object s, MouseEventArgs e) { if (!((ComboBox)s).DroppedDown) ((HandledMouseEventArgs)e).Handled = true; }
 
         /// Ô trống đang gõ: trị máy chọn thành chữ mờ gợi ý (EM_SETCUEBANNER), không nằm trong ô.
         void GoiY()

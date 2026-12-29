@@ -175,7 +175,7 @@ namespace TKPCCC.TinhToan.ThongGio
             g.CurrentCellDirtyStateChanged += delegate { if (g.IsCurrentCellDirty && g.CurrentCell is DataGridViewComboBoxCell) g.CommitEdit(DataGridViewDataErrorContexts.Commit); };
             g.CellValueChanged += SauSua;
             g.CellParsing += XacNhan;
-            g.EditingControlShowing += delegate(object s, DataGridViewEditingControlShowingEventArgs e) { e.Control.MouseWheel -= LanChuot; if (e.Control is ComboBox) e.Control.MouseWheel += LanChuot; }; // lưới dùng lại một hộp
+            LuoiThamSo.ChanLan(g);
             g.DataError += delegate(object s, DataGridViewDataErrorEventArgs e) { e.ThrowException = false; };
             g.CellPainting += VeO;
             g.RowPostPaint += VeHang;
@@ -313,15 +313,6 @@ namespace TKPCCC.TinhToan.ThongGio
             if (dangNap || d == null || d.O == null || Convert.ToString(e.Value).Trim() != d.O.GiaTri) return;
             GiaoDien.An(delegate { PhienThongGio.Sua(d.O, d.O.GiaTri); });
             Hen();
-        }
-
-        /// Hộp chọn chưa xổ thì lăn chuột là cuộn bảng, không đổi lựa chọn.
-        void LanChuot(object s, MouseEventArgs e)
-        {
-            if (((ComboBox)s).DroppedDown) return;
-            ((HandledMouseEventArgs)e).Handled = true;
-            int dau = g.FirstDisplayedScrollingRowIndex - Math.Sign(e.Delta) * SystemInformation.MouseWheelScrollLines;
-            if (g.FirstDisplayedScrollingRowIndex >= 0) g.FirstDisplayedScrollingRowIndex = Math.Max(0, Math.Min(g.Rows.Count - 1, dau));
         }
 
         /// Báo trang tính lại SAU khi lưới xong sự kiện sửa (dựng lại hàng ngay trong sự kiện thì lưới ném lỗi gọi lồng).

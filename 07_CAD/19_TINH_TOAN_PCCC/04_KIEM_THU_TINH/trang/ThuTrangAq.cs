@@ -50,6 +50,9 @@ public static partial class ThuTrangTl
         Kt("  tom tat ke dong tu va thiet bi con thieu", tt.Text.StartsWith("Chưa tính được") && tt.Text.Contains("AQ_IQ_TU") && tt.Text.Contains("Đèn báo: thiếu dòng tĩnh Iq, dòng báo cháy Ia."), tt.Text);
         int n = GiaoDienLenh(); NutAq(aq, "Vẽ bảng").PerformClick(); Bom(); h = Hop(); Kt("  Ve bang bi chan", h.Contains("Chưa đủ số liệu") && GiaoDienLenh() == n, h);
 
+        string thieuTen = ""; foreach (DataGridViewRow r in gT.Rows) { ThamSo t = r.Tag as ThamSo; if (t != null && !r.Cells[0].ToolTipText.StartsWith(t.Ten)) thieuTen += " | " + t.Ten; }
+        Kt("AQ re chuot vao ten tham so: chu giai mo dau bang ten day du (cot hep thi ten bi cat)", thieuTen == "", thieuTen);
+
         // ----- 2. nhập đủ: kết quả ra ngay sau ô cuối -----
         string[][] dong = { new string[] { "35", "40" }, new string[] { "59", "40" }, new string[] { "0", "14,5" }, new string[] { "0", "30" }, new string[] { "0", "15" } };
         for (int i = 0; i < 5; i++) { Go(g, i, 4, dong[i][0]); Roi(g, i); Go(g, i, 5, dong[i][1]); Roi(g, i); Bom(); }
@@ -145,6 +148,8 @@ public static partial class ThuTrangTl
 
         the = (TabControl)typeof(LuoiKetQua).GetField("the", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(Fa<LuoiKetQua>("luoiKq")); the.SelectedIndex = 2; Bom(); Anh(cs, "aq");
         cs.Size = cs.MinimumSize; Bom(); Anh(cs, "aq_nho"); Kt("CS cua so nho nhat: cot Thiet bi, cot Ten tham so con doc duoc", g.Columns[1].Width >= 120 && gT.Columns[0].Width >= 120, g.Columns[1].Width + " " + gT.Columns[0].Width);
-        cs.Close(); acad.Close();
+        NutAq(aq, "Quét thiết bị").PerformClick(); Bom(); cs.Close(); Bom(); Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.MdiActiveDocument.Xong(true); Bom(); string h = Hop();
+        Kt("CS dong cua so khi Quet thiet bi con cho, roi lenh xong: khong hop loi", h == "khong hop thoai", h);
+        acad.Close();
     }
 }
