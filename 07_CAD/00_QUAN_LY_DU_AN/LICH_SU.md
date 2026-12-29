@@ -1895,3 +1895,9 @@ Người dùng: "chạy tiếp. Khi 95% hạn mức usage 5h thì ghi lại ti�
 - Máy khác (HQP-MRTIEN): xả `dulieuthu`, sửa đường dẫn cứng trong 16 kịch bản ở `C:\TKPCCC_THU` để tự tìm gốc dự án. Bản nền chạy lại ra đúng số cũ: nhóm ca `cp` 43 đạt, 246 hình không đổi, hai tầng trường học y nguyên. Chưa chạy cả bộ thử ở máy này.
 - Đo khối tường và cầu quanh thang trường học: vùng tam giác và dải hẹp là do ký hiệu cắt và tay vịn quanh giếng bị ghép thành tường 2 nét. Bản thử 27/12 dựng lại thì tầng 2 sót 3 đầu báo, thừa 18 vùng, nên không dùng làm mốc.
 - Chốt cách làm "cụm thang có dấu". Chưa sửa mã. Ngữ cảnh chạm 350k nên chuyển phiên mới.
+
+## 2026-12-29 (trưa, máy HQP-MRTIEN) — gop30: viết mã cụm thang có dấu, vòng sửa một
+- Viết `CumThang.cs` và nối vào `NhanVung.cs`, `KhoiCung.cs`, `Rai.cs` trong thư mục thử (`gop30\src`), dựng `dll1` tới `dll3`. Nét cắt đòi gãy khúc ở giữa, chặt hơn đề bài, để giằng kệ hai nét không thành thang.
+- Agent `cad-lap-trinh` viết 9 hình ca thử (nhóm `tr`, đỏ cả 18 trên bản nền) và 36 hình ngược mới (`t1`, `t2`).
+- Bẫy 106, 116 lặp lại: khối cứng bỏ thang đúng nên `th1_t2` lật sang cách cũ, sót 3 đầu báo; vá bằng cách cộng lại m² cụm thang đã khoét như đã làm với WC (`CumKhoet`), về lại khối cứng, sót 0.
+- Còn bốn lỗi, ghi ở `GIAO_2.md` mục 4. Chuyển phiên vì ngữ cảnh gần 350k token. Hạn mức 5 giờ 28 %.
