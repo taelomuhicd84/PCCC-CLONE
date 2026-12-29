@@ -3,15 +3,9 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
-## ▶ Lưới tham số dùng chung: dọn nợ T1, T3, T4 và `TrangAcQuy.cs:34` (29/12, ĐANG LÀM, nhánh `claude/optimistic-lewin-4ee79f`)
-Phiên đọc mã chạm 80 % ngữ cảnh nên chuyển phiên trước khi sửa; chưa đổi dòng mã nào. Đã đọc ở `e23f50b`: chặn lăn chuột (T1) đã vào `main` 26/12 (`LuoiThamSo.ChanLan(g)`, `b0c83c5`, `cf71f43`), chỉ còn hai bản chép ở trang 15 và 19.
-**VIỆC KẾ** (chỗ nào có ca thử thì viết ca trước, thấy đỏ trên mã cũ, rồi mới sửa; đường dẫn tính từ `19_TINH_TOAN_PCCC/`):
-1. `19_SUT_AP_DONG_CAT/ui/TrangDien.cs`: hai dòng `EditingControlShowing += ChanLan` (88, 89) thay bằng một dòng `LuoiThamSo.ChanLan(g);` (lưới trong `luoi` đã tự chặn), bỏ hai hàm `ChanLan`, `NuotLan`. Bản chép này nuốt con lăn mà không cuộn bảng: ca `KtLan` với bảng lộ dài (`dai` = true) đỏ trên mã cũ.
-2. `15_THONG_GIO_TU_NHIEN/ui/TrangThongGio.cs`: dòng 178 thay bằng `LuoiThamSo.ChanLan(g);`, bỏ hàm `LanChuot` (quanh dòng 323). Cách chạy y hệt bản chung, ca 4b của `ThuTrangTg.cs` giữ xanh.
-3. T3, sửa ở gốc: `07_CAD/05_NEN_TANG/ui/GiaoDien.cs`, `DoiMau`, vòng duyệt hàng thêm `if (d.HasDefaultCellStyle) DoiKieu(d.DefaultCellStyle, nen, chu);`. Được lợi thêm: hàng nhóm của `TheKhoiLuong.cs:180`. Ca đỏ: `ThuTrangHk.cs`, `SoiHai`, bỏ `hk.MoLai()` sau `DatChuDe` (đang né đúng lỗi này) và câu chú thích của nó.
-4. T4: `LuoiThamSo.VeDong`, chú giải của ô Tên mở đầu bằng tên đầy đủ (`ts.Ten + "\n" + tip`). Ca: mọi hàng tham số của một trang có chú giải mở đầu bằng tên.
-5. `16_AC_QUY_BAO_CHAY/ui/TrangAcQuy.cs:34`: `delegate { if (!IsDisposed) MoLai(); }`. Ca theo mẫu "dong cua so khi … con cho" ở `ThuTrangDn.cs` mục 10.
-6. `thu_trang.ps1`, rồi test tổng một lần trên worktree ở ổ C, vào `main`, `build.bat`, `thu_goi`, bỏ mục này và hai chỗ ghi nợ T3, T4, `TrangAcQuy.cs:34` ở mục phép tính 19, ghi `LICH_SU.md`, đẩy GitHub.
+## ▶ Lưới tham số dùng chung: hết nợ T1, T3, T4 và `TrangAcQuy.cs:34` (29/12, XONG, đã vào `main` `688edb1`, ĐÃ DỰNG GÓI)
+Cách sửa, ca thử, lượt thử trong AutoCAD thật: `LICH_SU.md` 29/12. Mốc kiểm: `chay_thu` 1247 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); `thu_trang` 713 DAT; `thu_mcp` 17 DAT; `thu_goi` 417 ca; `thu_gui` 32 DAT.
+- Thấy thêm, CHƯA sửa: trang 16, ô tóm tắt (`TrangAcQuy.cs`, `tomTat`) không theo kiểu màu. Ở kiểu tối nó vẫn nền xám sáng, và chữ luôn đen nên màu đỏ lúc KHÔNG ĐẠT hay thiếu số không hiện. Nguyên nhân: ô chỉ đọc chưa đặt nền thì Windows bỏ qua màu chữ. Sửa: đặt `tomTat.BackColor = GiaoDien.The;` và đổi hai chỗ `Color.DarkRed` thành `GiaoDien.Do` (đỏ sẫm trên nền tối thì chìm), như `TrangTinhNhanh.cs`. Ghi chú "chữ sáng trên nền sáng" ở `ThuTrangXem.cs:94` suy từ trị thuộc tính; ảnh thật thì đọc được.
 
 ## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (26/12 10:22, XONG, đã vào `main` `f2354a9`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
 Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONGGIO` (bấm trong phòng). Công thức, chỗ Excel sai, số đối chứng: `KE_HOACH_THONG_GIO.md`. File nào làm gì: `README.md`. Đồ nghề, ảnh, log: `C:\TKPCCC_THU\tg15` máy ADMIN; thử AutoCAD thật: `gui15.ps1` ở đó.
@@ -41,7 +35,6 @@ Người dùng giao 25/12: đọc bản vẽ "5. EL" của hồ sơ mẫu, thêm
 - Không làm: phần 1 của tờ EL-01 (công suất máy biến áp), ATS, máy phát, thanh cái, I²t của nhà chế tạo, xuất Excel. Bản thử `07_CAD/20_Tinh_PCCC` (lệnh `PCCC_TT20_DIENPCCC`) của phiên khác còn đó, chưa commit.
 - Máy: file khoá cũ `.git/packed-refs.lock` (0 byte, 24/12) làm git báo lỗi "pack-refs", commit và push vẫn chạy.
 **NỢ (hiếm hoặc không sai nhà thật):** hai tủ trùng tên mà bớt một tủ thì L của lộ con có thể sang nhầm (R4); đổi chéo tên hai tủ bằng tay (P7); cáp ghi "2x4xCu/XLPE/PVC 1x240" (R5), "MCB C4, 6kA" (R6) đọc sai, có hoặc thiên an toàn; vài ô in làm tròn trùng ngưỡng (R7, R8); tên lộ do máy đổi bị ghi như sửa tay (R9); sơ đồ ngẫu nhiên 3/1500 gắn nhầm thiết bị không báo (C8); nhóm `dn` chưa có ca block lật gương, layout, bản vẽ mét (A9), chưa có ca lệnh đo khi số cộng thêm ngoài 0–500 m (A7).
-**Việc của phép tính khác, chỉ ghi lại:** lưới tham số dùng chung `LuoiThamSo.cs`: hàng tên nhóm giữ nền cũ khi đổi kiểu màu (T3), tên tham số bị cắt (T4); `TrangAcQuy.cs:34` gọi lại sau khi đóng cửa sổ.
 
 ## ▶▶ Ba phép tính 14 tăng áp – bù khí, 17 độ rọi đèn sự cố, 18 âm thanh (26/12 15:10, XONG, ĐÃ VÀO `main` `13511a9`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
 Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự quyết, chờ người dùng chốt; mục 9: nợ). Cách dùng: nút ? của từng trang, `HUONG_DAN_SU_DUNG.md` 4.8. File nào làm gì: `README.md`.
@@ -90,7 +83,7 @@ Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự q
 - Chưa thử: cửa sổ AutoCAD thật; UCS xoay, bản vẽ theo mét, polyline 2D / 3D kiểu cũ; tên phòng nằm trong block, Xref (ra "Vùng 1", sửa ở ô Tên vùng).
 - Nợ: hai nhánh đâm đầu vào nhau rồi rẽ vào ống chung đang tra bảng 5-3 (Co 0,88), số thật có thể cao hơn, cần nguyên văn hệ số chạc đối đầu; lõi thang bấm điểm chỉ trừ lòng, không trừ bề dày tường; máy không tự trừ cột;
   hành lang có lỗ nhỏ bị coi là vòng khép kín (đòi 20 m một miệng); mục KẾT LUẬN của thuyết minh không nhắc số tạm tính (bảng CỘT ÁP có nhắc).
-- Việc khác thấy, chưa sửa: `LuoiKetQua` cắt tên cột hai dòng; `GiaoDien.DoiMau` không đổi màu hàng nhóm của `LuoiThamSo`; phụ lục số liệu của thuyết minh lộ cột mã (TL_, AQ_, HK_).
+- Việc khác thấy, chưa sửa: `LuoiKetQua` cắt tên cột hai dòng; phụ lục số liệu của thuyết minh lộ cột mã (TL_, AQ_, HK_).
 
 ## ▶ CHẠY TIẾP TÍNH TOÁN (người dùng gõ "chạy tiếp tính toán" ⇒ làm theo mục này)
 

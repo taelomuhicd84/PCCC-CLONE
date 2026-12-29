@@ -506,3 +506,12 @@ cách NFPA 204 đưa m³/s vào chỗ của kg/s, hệ số M không bình phư�
 - Kiểm trên `cf71f43`: `chay_thu` 890 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER); lõi 10102 ca; `thu_mcp` 17 DAT; npm 68 đạt; `pytest` trong worktree 7 hỏng như lần trước (2 ca xuất Word đạt ở cây chính), `test_tinh_so_bo.py` không nạp được vì máy thiếu `openpyxl`. Chưa thử lăn chuột trong AutoCAD thật.
 - Gói đang dùng dựng từ `ecebb0f` (gồm cả thay đổi nhận vùng của phiên khác), đã chép sang chỗ AutoCAD tự nạp, DLL hai bên khớp. `thu_goi`: GOI DAT, 416 ca.
 - Bài học: hai phiên cùng dựng gói ở cây chính thì gói có thể bị thay giữa lúc `thu_goi` đang chạy. Lấy mã băm hai DLL trước và sau lượt thử; khác nhau thì kết quả không tính.
+
+## 2026-12-29 (08:20–09:28, máy ADMIN) — lưới tham số dùng chung: chặn lăn chuột một chỗ, màu hàng nhóm, tên bị cắt
+- Phần chặn lăn chuột đã nằm trong `LuoiThamSo.ChanLan(g)` từ 26/12; nay bỏ nốt hai bản chép ở trang 15 và 19. Bản chép của trang 19 nuốt con lăn mà không cuộn: đang đứng ở một ô chọn thì bảng lộ dài không cuộn được.
+- Màu hàng nhóm (T3), sửa ở gốc: `GiaoDien.DoiMau` đổi cả màu riêng của hàng, nên hàng nhóm của bảng khối lượng (`TheKhoiLuong.cs`) cũng theo kiểu màu. Màu trạng thái của hàng (đạt, cảnh báo, không đạt, cần xem) không trùng màu nào trong các bảng màu nên giữ nguyên.
+- Tên bị cắt (T4): chú giải của ô Tên mở đầu bằng tên đầy đủ. Ô có chú giải riêng thì lưới không tự hiện chữ bị cắt nữa, nên phải ghi tên vào chú giải.
+- `TrangAcQuy.cs`: đóng cửa sổ khi lệnh quét còn chờ, lệnh xong thì ra hộp lỗi "No row can be added…"; nay trang đã đóng thì không nạp lại, như `TrangDien.cs`.
+- Ca thử viết trước, chạy trên mã cũ ra 14 LOI: 10 ảnh trang 13 ở kiểu sáng (chữ hàng nhóm mờ), 1 chú giải, 1 đóng cửa sổ, 2 lăn chuột ở bảng lộ dài. Sửa xong: 713 DAT, TAT CA DAT.
+- Kiểm trên `688edb1`: `chay_thu` 1247 DAT, 2 LOI cũ (khung 7, khung 6 SPRINKLER), y mốc gop29; lõi 10102 ca; `thu_mcp` 17 DAT; npm 68 đạt; `pytest` 5 hỏng cũ (4 ca thiếu `openpyxl`, 1 ca liên kết), ở worktree ổ C hỏng thêm 2 ca Word vì không có `node_modules`.
+- Gói dựng 09:14, đã chép sang chỗ AutoCAD tự nạp, DLL hai bên khớp trước và sau lượt thử. `thu_goi` GOI DAT, 417 ca; `thu_gui` 32 DAT. AutoCAD 2021 thật trên bản chép: lăn 3 nấc trên ô chọn đang mở ở trang 19 (cột Pha) và trang 15 thì trị giữ nguyên, bảng cuộn; trang 16 đóng cửa sổ khi lệnh quét còn chờ, Enter cho lệnh xong thì không hộp lỗi. Chạy lại: `C:\TKPCCC_THU\lts29\gui_lan.ps1` qua `Cong.exe acad han=110 ram=5`.
