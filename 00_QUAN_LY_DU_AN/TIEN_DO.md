@@ -1,6 +1,7 @@
 # Tiến độ TKPCCC
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
+**Người dùng chỉ nói "chạy tiếp" (không kèm tên việc) ⇒ việc nhận vùng báo cháy: làm theo mục "CHẠY TIẾP" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (bàn giao 29/12/2026).** Nói kèm tên việc thì theo việc đó, vd "chạy tiếp tính toán" ⇒ skill `tkpccc-tinh-toan-pccc`. Các mục ĐANG LÀM dưới đây là của việc khác.
 
 ## ĐANG LÀM 26/12: SỬA LẠI FILE GIAO HẠNG MỤC 14 (dừng 15:20 vì cửa sổ 5 giờ 95 %, hẹn làm tiếp sau 19:10)
 Ba file đã giao lúc 15:13 có ít nhất một chỗ sai, phiên chính tự thấy khi xem lại ảnh; đã báo người dùng.
