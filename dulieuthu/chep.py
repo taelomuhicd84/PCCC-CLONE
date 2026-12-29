@@ -13,7 +13,7 @@ TEP = [('canh', 0), ('moc_T3', 0), ('moc_T3/khung', 0), ('moc_T3/khung/spec', 0)
 # <mốc>.zip: các thư mục con của mốc ('.' = các tệp nằm ngay trong mốc). Nén vì nhiều tệp nhỏ và vì mã chép có .claude/skills riêng
 NEN = {'gop14': '. src dll_a dll_b soat3/bac kl_do kl_a kl_b kl_g to log', 'gop24': 'log', 'gop26': '. lib log',
        'gop27': '. src src_dll10 dll1 dll15 soat/spec soat/py soat2/spec soat2/py soat2/dll_v7 soat2/dll_v9 soat3/spec soat3/py soat3/dll_v7 soat3/dll_v9 log', 'gop28': '. soat/spec soat/py log',
-       'gop29': '. src2 dll21 dll22 ra_q2 duyet_q2 khung_q2 log hinh', 'gop30': '. src dll0 ca hinh log t'}
+       'gop29': '. src2 dll21 dll22 ra_q2 duyet_q2 khung_q2 log hinh', 'gop30': '. src dll0 dll14 ra_r7 duyet_r7 khung_r7 ca log t soat', 'gop31': '. src ca ghe b_f log t'}
 BO = {'do', '__pycache__', 'bo_thu', 'bo_tmp', 'cay'}; BO_TEP = ('*.bak', '*.dwl*', '*.pem', 'khoa_rieng*')
 # ghi_chep.zip: đề bài, báo cáo soát, hình thử của các mốc cũ (sổ TIEN_DO trỏ tới để dựng lại nợ)
 CHU = {'.md', '.py', '.sh', '.ps1', '.lsp', '.json', '.diff'}; BO_CHU = ('src*', 'dll*', 'goc*', 'ra*', 'duyet*', 'khung*', 'ghep_d*', 'tam*', 'dbg*', 'ho_so', 'log', 'nen*', 'v?_*')
