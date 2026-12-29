@@ -111,6 +111,7 @@ namespace TKPCCC
             public List<Point2d[]> NetBo;                                                 // LINE xiên trên layer bỏ (trục...): chỉ để nhận dấu X (TachOX), không làm tường
             public List<Point2d[]> NetVKhuat;                                             // nét xiên của polyline nét đứt nhiều đỉnh: chỉ nhận chữ V của ram dốc (RamDoc)
             public List<Point2d[]> NetKhuat;                                              // nét xiên kiểu nét đứt (dấu X nét khuất, OXKhuat): không làm tường
+            public List<Point2d[]> TamGiac;                                               // cạnh polyline kín 3 đỉnh cỡ đầu mũi tên (CoMuiTen, CumThang.cs): lượt chỉ-tường bỏ polyline kín
             public List<Point2d[]> BacKhuat;                                              // nét đứt mọi phương: bậc thang trên mặt cắt vẽ nét khuất (ThangRoi), không làm tường
             public List<Point2d> RamChu = new List<Point2d>();                            // chữ RAM / DỐC: ram dốc không vùng (người dùng 28/11)
             public List<Point2d> ChuBep = new List<Point2d>();                            // chữ BẾP / PANTRY / KITCHEN: chậu trong phòng đó là chậu bếp, không phải lavabo WC (review 01/12)
@@ -209,6 +210,8 @@ namespace TKPCCC
             public List<Point2d[]> ThangBo = new List<Point2d[]>(); // L7: hộp bao ký hiệu thang bộ, khoét khỏi vùng
             public Dictionary<Point2d[], Point2d[]> ThangXoay = new Dictionary<Point2d[], Point2d[]>(); // vế thang xiên: hộp -> 4 góc thật (khoét theo góc xoay, 30/11)
             public List<Point2d[]> ThangKhuat = new List<Point2d[]>(); // hộp vế thang có bậc vẽ nét khuất (phần trên mặt cắt), để riêng ngoài ThangBo: chỉ khoét / bỏ chính chỗ nó nằm (Rai.cs), không dùng để gộp mặt, tìm sảnh thang, xét ô X (chung cư 27/12: dải vế thang hết gộp với phần trước thang, buồng thang kín thành vùng)
+            public List<CumBac> CumThang = new List<CumBac>(); // cụm vế thang có dấu, có vế rộng trên 2,5 m hoặc giếng trên 0,3 m (CumThang.cs, 29/12): khoét trọn cụm, tay vịn và nét cắt không làm vách
+            public List<VeBac> RongNghi = new List<VeBac>(); // dãy nét như vế thang rộng mà không có dấu thang: giữ vùng, ghi dấu soát
             public Dictionary<Point2d[], Vector2d> ThangHuong = new Dictionary<Point2d[], Vector2d>(); // hộp vế đọc từ nét bậc -> phương nét bậc; hộp bao của block không có (TachBoiThang)
             public List<ThangTron> ThangTron = new List<ThangTron>(); // thang xoay có số bậc hoặc chữ LÊN / XUỐNG (ThangXoay.cs, 24/12)
             public List<Point2d[]> Cua = new List<Point2d[]>();     // hộp ký hiệu cửa: sảnh thang máy ≤ 2 cửa = buồng đệm (người dùng 21/11)
@@ -556,8 +559,10 @@ namespace TKPCCC
                 if (Math.Abs(vx.X) > 0.2 * vx.Length && Math.Abs(vx.Y) > 0.2 * vx.Length) ThemDoan(n, n.NetKhuat, new Point2d(a3.X, a3.Y), new Point2d(b3.X, b3.Y));
                 ThemDoan(n, n.BacKhuat, new Point2d(a3.X, a3.Y), new Point2d(b3.X, b3.Y));
             }
+            if (loai >= 0 && n.TamGiac != null && !n.TrongCua && pn != null && !pn.HasBulges && (pn.NumberOfVertices == 3 && pn.Closed || pn.NumberOfVertices == 4 && pn.GetPoint3dAt(0).DistanceTo(pn.GetPoint3dAt(3)) <= n.Tol))
+                for (int i = 0; i < 3; i++) { Point3d a3 = pn.GetPoint3dAt(i), b3 = pn.GetPoint3dAt((i + 1) % 3); if (a3.DistanceTo(b3) <= 400 * n.Tol) ThemDoan(n, n.TamGiac, new Point2d(a3.X, a3.Y), new Point2d(b3.X, b3.Y)); }
             // Chữ V ram dốc vẽ polyline nét khuất 3 đỉnh (nhà cho thuê 27/12): gom riêng, vào NetKhuat thì thành dấu X giả.
-            else if (loai >= 0 && n.NetVKhuat != null && !n.TrongCua && pn != null && pn.NumberOfVertices >= 3 && pn.NumberOfVertices <= 5 && !pn.HasBulges
+            if (loai >= 0 && n.NetVKhuat != null && !n.TrongCua && pn != null && pn.NumberOfVertices >= 3 && pn.NumberOfVertices <= 5 && !pn.HasBulges
                 && !NetLien(n, KieuNet(n, e, lop, chaNet)) && !NetTruc(n, KieuNet(n, e, lop, chaNet)))
                 for (int i = 0; i < pn.NumberOfVertices - 1; i++) { Point3d a3 = pn.GetPoint3dAt(i), b3 = pn.GetPoint3dAt(i + 1); ThemDoan(n, n.NetVKhuat, new Point2d(a3.X, a3.Y), new Point2d(b3.X, b3.Y)); }
             // Luật 05/12 S1: WIPEOUT che nét bên dưới (không thấy khi in); nét liền layer bỏ (cửa, cửa sổ) gom riêng để nhận kính theo hình (Kinh, NetHinh.cs).
@@ -920,14 +925,14 @@ namespace TKPCCC
         /// nhưng chỉ khoét / bỏ phòng chứa tâm hộp (lam nằm ngoài phòng).
         /// huong: hộp -> phương nét bậc.
         /// khuat (27/12): các nét của s vẽ nét khuất (bậc trên mặt cắt). Có nó thì chỉ trả vế có nét khuất, tối đa 18 bậc và phải có dấu thang tìm trong net (CoDauThang; lam trần, dầm cũng vẽ khuất cách đều), nhận cả mũi bậc vẽ hai nét cách 10–40 mm.
-        static List<Point2d[]> ThangRoi(List<Point2d[]> s, double k, Dictionary<Point2d[], Point2d[]> xoay = null, int soBac = 6, List<Point2d[]> net = null, Dictionary<Point2d[], Vector2d> huong = null, HashSet<Point2d[]> khuat = null)
+        static List<Point2d[]> ThangRoi(List<Point2d[]> s, double k, Dictionary<Point2d[], Point2d[]> xoay = null, int soBac = 6, List<Point2d[]> net = null, Dictionary<Point2d[], Vector2d> huong = null, HashSet<Point2d[]> khuat = null, double lMax = VE_RONG_M, List<VeBac> chiTiet = null)
         {
             List<Point2d[]> kq = new List<Point2d[]>();
             Dictionary<string, List<Point2d[]>> nhom = new Dictionary<string, List<Point2d[]>>();
             foreach (Point2d[] q in s)
             {
                 double L = q[0].GetDistanceTo(q[1]) * k;
-                if (L < 0.6 || L > 2.5) continue;
+                if (L < 0.6 || L > lMax) continue;
                 double g = Math.Atan2(q[1].Y - q[0].Y, q[1].X - q[0].X) * 180 / Math.PI;
                 if (g < 0) g += 180;
                 if (g >= 179.5) g -= 180;
@@ -972,6 +977,12 @@ namespace TKPCCC
                             if (lai) kq.RemoveAll(h => h[0].X >= hop[0].X && h[0].Y >= hop[0].Y && h[1].X <= hop[1].X && h[1].Y <= hop[1].Y); // khúc bậc một nét của chính vế này
                             kq.Add(hop);
                             if (huong != null) huong[hop] = u;
+                            if (chiTiet != null)
+                            {
+                                VeBac vb = new VeBac { Hop = hop, U = u, N = n, U0 = d.Min(p => TrenTruc(p, u)), U1 = d.Max(p => TrenTruc(p, u)), N0 = d.Min(p => TrenTruc(p, n)), N1 = d.Max(p => TrenTruc(p, n)), Vt = vt };
+                                vb.Rong = (vb.U1 - vb.U0) * k > VE_RONG_M;
+                                chiTiet.Add(vb);
+                            }
                             // 30/11 (nhà xoay 30°): vế xiên giữ thêm 4 góc thật theo phương bậc u, n (hộp trục toạ độ rộng hơn vế: khoét 6,9 m² thay 3,96)
                             if (xoay != null && Math.Abs(u.X) > 0.01 && Math.Abs(u.Y) > 0.01)
                             {
@@ -4299,7 +4310,7 @@ namespace TKPCCC
                     n.NetPhu = chiTuong ? new List<Point2d[]>() : null;
                     n.NetKin = chiTuong ? new HashSet<Point2d[]>() : null;
                     n.NetBo = new List<Point2d[]>();
-                    n.NetKhuat = new List<Point2d[]>(); n.NetVKhuat = new List<Point2d[]>(); n.BacKhuat = new List<Point2d[]>();
+                    n.NetKhuat = new List<Point2d[]>(); n.NetVKhuat = new List<Point2d[]>(); n.BacKhuat = new List<Point2d[]>(); n.TamGiac = new List<Point2d[]>();
                     n.NetNho = new List<NetNho>(); n.NetCabin = new List<Point2d[]>();
                     n.Cham = new List<Point2d>();
                     n.NetLopBo = new List<Point2d[]>(); n.Che.Clear(); n.HatchVong.Clear(); n.DemTextbox = 0; n.DemChuThich = 0; n.DemMay = 0; n.LopTatIn.Clear(); n.DaiHatch.Clear();
@@ -4342,10 +4353,13 @@ namespace TKPCCC
                             (veKhuat.Contains(h) ? n.ThangKhuat : n.ThangBo).Add(h);
                             if (vXoay.ContainsKey(h)) n.ThangXoay[h] = vXoay[h];
                         }
+                    them.RongNghi = new List<VeBac>();
+                    them.CumThang = CumCoDau(n.NetPhu ?? doan, (n.NetPhu ?? new List<Point2d[]>()).Concat(doan).Concat(netLopBo).Concat(n.BacKhuat).Concat(n.NetVKhuat).Concat(n.TamGiac).ToList(), HeSoMet(db), them.RongNghi);
+                    n.TamGiac = null;
                     them.ThangTron = ThangXoayTron(netLopBo.Concat(n.NetPhu ?? new List<Point2d[]>()).Concat(doan), n.ChuThang, HeSoMet(db));
                     List<Point2d[]> phu = n.NetPhu ?? new List<Point2d[]>(), netBo = n.NetBo, netKhuat = n.NetKhuat, netVKhuat = n.NetVKhuat;
                     // Người dùng 30/11 22:05: chấm tròn + mũi tên = đường đi bậc; ngoài vế thang bộ là tam cấp (SanTamCap.cs DuongBac).
-                    them.Bac = n.Cham.Count == 0 ? new List<BacTam>() : DuongBac(phu.Concat(doan).ToList(), n.Cham, n.ThangBo, HeSoMet(db));
+                    them.Bac = n.Cham.Count == 0 ? new List<BacTam>() : DuongBac(phu.Concat(doan).ToList(), n.Cham, n.ThangBo.Concat(them.CumThang.SelectMany(c => c.Ve).Where(v => v.Rong).Select(v => v.Hop)).ToList(), HeSoMet(db));
                     n.Cham = null;
                     them.NetPhu = phu; them.BacKin = new List<Point2d[]>(n.BacKin);
                     n.NetPhu = null; n.NetBo = null; n.NetKhuat = null; n.NetVKhuat = null; n.BacKhuat = null;
@@ -4438,7 +4452,7 @@ namespace TKPCCC
                     them.Doan = doan;
                     gach = new List<List<Point2d>>(n.GachCheo);
                     if (doan.Count >= 3)
-                        mat = matKhoiCung ? MatKhoiCung(db, tr, hopChon, doan)
+                        mat = matKhoiCung ? MatKhoiCung(db, tr, hopChon, doan, them.CumThang)
                             : CacMat(doan, n.Tol, HO_CUA_M / HeSoMet(db), n.Cua, HO_CUA_MAX_M / HeSoMet(db), netCot, KHE_VACH_M / HeSoMet(db), n.ThangBo, phu).Select(v => BoThangHang(v, n.Tol)).ToList();
                     // Ô thông tầng không thành mặt kín (Karaoke 123: cạnh trên là thang hở, góc cửa kính hở): dựng mặt từ khung dấu X + nét bên trong
                     // (mép thang, lan can), lấy mặt lớn nhất = đường bao bám mép thang (người dùng 23/11, đường đỏ).

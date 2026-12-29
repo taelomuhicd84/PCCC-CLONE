@@ -49,6 +49,7 @@ namespace TKPCCC
         {
             public Database Db;
             public Transaction Tr;
+            public List<CumBac> Cum;                                           // cụm vế thang có dấu (CumThang.cs): tay vịn quanh giếng, nét cắt của nó không ghép thành tường. Chỉ có khi rải cả tầng: chỗ khác không khoét thang
             public double M;                                                   // m / đơn vị bản vẽ
             public List<KhoiRan> Khoi = new List<KhoiRan>();
             public List<Point2d[]> Net = new List<Point2d[]>();                // nét lẻ liền (LINE, polyline hở): nhận tường 2 nét
@@ -123,9 +124,9 @@ namespace TKPCCC
 
         /// Đọc khối cứng cả bản vẽ, dựng cầu khép và mặt (một lần cho mọi điểm của một thao tác).
         /// khung [x0, y0, x1, y1]: chỉ đọc đối tượng cấp ngoài có hộp chạm khung (bản vẽ nhiều tờ: Hoàng Anh 2 đọc cả bản vẽ quá 75 s một lượt).
-        static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem = false, double[] khung = null)
+        static NenKhoi DungNenKhoi(Database db, Transaction tr, bool xem = false, double[] khung = null, List<CumBac> cum = null)
         {
-            NenKhoi n = new NenKhoi { Db = db, Tr = tr, M = HeSoMet(db), Go = xem ? new List<string>() : null, Khung = khung };
+            NenKhoi n = new NenKhoi { Db = db, Tr = tr, M = HeSoMet(db), Go = xem ? new List<string>() : null, Khung = khung, Cum = cum };
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
             DocKhoi(n, ms, Matrix3d.Identity, null, 0);
             if (n.CatThang.Count > 0) ThangMatCat(n);
@@ -400,7 +401,7 @@ namespace TKPCCC
         /// Mọi mặt lòng phòng theo khối cứng cho PCCC_RAI / rai_phong: mặt dựng từ khối + cầu, bỏ mặt nằm trong khối / cầu, chỉ giữ mặt có điểm trong
         /// nằm trong khung chọn (không khung: trong hộp bao các đoạn đã đọc). Dải ô mở cùng gian không nhập ở đây: Rai.cs nhập sau bước làm gọn
         /// (nenKhoiRai), vì các bước gộp / làm gọn của PCCC_RAI chạy tiếp trên các mặt này.
-        static List<List<Point2d>> MatKhoiCung(Database db, Transaction tr, double[] hopChon, List<Point2d[]> doan)
+        static List<List<Point2d>> MatKhoiCung(Database db, Transaction tr, double[] hopChon, List<Point2d[]> doan, List<CumBac> cum = null)
         {
             double nk = KC_CAU_MAX_M / HeSoMet(db);
             double[] hop = hopChon;
@@ -408,7 +409,7 @@ namespace TKPCCC
                 hop = new[] { doan.Min(s => Math.Min(s[0].X, s[1].X)), doan.Min(s => Math.Min(s[0].Y, s[1].Y)), doan.Max(s => Math.Max(s[0].X, s[1].X)), doan.Max(s => Math.Max(s[0].Y, s[1].Y)) };
             System.Diagnostics.Stopwatch dh = System.Diagnostics.Stopwatch.StartNew();
             // Mốc A 18/12: chọn không quét khung (bấm, L) thì khung = hộp bao tập chọn; trước đây null = đọc CẢ model space (treo ở bản vẽ nhiều tờ).
-            NenKhoi n = DungNenKhoi(db, tr, false, hop == null ? null : new[] { hop[0] - nk, hop[1] - nk, hop[2] + nk, hop[3] + nk });
+            NenKhoi n = DungNenKhoi(db, tr, false, hop == null ? null : new[] { hop[0] - nk, hop[1] - nk, hop[2] + nk, hop[3] + nk }, cum);
             msNenKhoi += dh.ElapsedMilliseconds;
             nenKhoiRai = n;
             double e = 0.001 / n.M;
@@ -2512,6 +2513,7 @@ namespace TKPCCC
             n.Ve = VeThang(ds, bac, l, m);
             bool[] doc = ds.Select(s => NetDocVe(n.Ve, s, m)).ToArray(); // đường đi / nét giữa vế không ghép tường (8(i), bẫy 56)
             n.DocVe = ds.Where((s, i) => doc[i]).ToList();
+            bool[] cuaCum = ds.Select(s => n.Cum != null && n.Cum.Any(cu => NetCuaCum(cu, s, m))).ToArray();
             // khe 50–80 mm vừa là vách mỏng vừa là khe mặt tường - khung cánh cửa sổ (cánh trượt so le: mỗi khúc một khe): chỉ nhận khi suốt chiều dài CẢ HAI nét
             // không có nét nào khác ở phía đó sát hơn
             Func<List<KeyValuePair<int, double>>, int, bool> satNhat = (ss, j) =>
@@ -2519,7 +2521,7 @@ namespace TKPCCC
                 double d = ss.Where(kv => kv.Key == j).Select(kv => kv.Value).FirstOrDefault();
                 return d != 0 && !ss.Any(kv => kv.Value * d > 0 && Math.Abs(kv.Value) > 0.001 / m && Math.Abs(kv.Value) < Math.Abs(d) - 0.001 / m);
             };
-            Func<List<KeyValuePair<int, double>>, int, int, double, bool> laCap = (ss, i, j, khe) => khe >= KC_VACH_MIN_M && !(bac[i] && bac[j]) && !doc[j] && !bac3[j]
+            Func<List<KeyValuePair<int, double>>, int, int, double, bool> laCap = (ss, i, j, khe) => khe >= KC_VACH_MIN_M && !(bac[i] && bac[j]) && !(cuaCum[i] && cuaCum[j]) && !doc[j] && !bac3[j]
                 && (khe >= KC_DAY_MIN_M || (satNhat(ss, j) && satNhat(SongSong(ds, l, j, KC_DAY_MAX_M / m, 0.3 / m), i)));
             for (int i = 0; i < ds.Count; i++)
             {
