@@ -3,6 +3,16 @@
 Phiên mới: đọc file này trước, rồi `KE_HOACH.md` (thiết kế đã chốt + các bước), `../README.md` (cây thư mục), `LICH_SU.md`. Luật riêng: `../CLAUDE.md`.
 (Rút gọn 23/12; bản đủ có diễn biến từng ngày 01/12–22/12: `git show da979cc:07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`.)
 
+## ▶ Lưới tham số dùng chung: dọn nợ T1, T3, T4 và `TrangAcQuy.cs:34` (29/12, ĐANG LÀM, nhánh `claude/optimistic-lewin-4ee79f`)
+Phiên đọc mã chạm 80 % ngữ cảnh nên chuyển phiên trước khi sửa; chưa đổi dòng mã nào. Đã đọc ở `e23f50b`: chặn lăn chuột (T1) đã vào `main` 26/12 (`LuoiThamSo.ChanLan(g)`, `b0c83c5`, `cf71f43`), chỉ còn hai bản chép ở trang 15 và 19.
+**VIỆC KẾ** (chỗ nào có ca thử thì viết ca trước, thấy đỏ trên mã cũ, rồi mới sửa; đường dẫn tính từ `19_TINH_TOAN_PCCC/`):
+1. `19_SUT_AP_DONG_CAT/ui/TrangDien.cs`: hai dòng `EditingControlShowing += ChanLan` (88, 89) thay bằng một dòng `LuoiThamSo.ChanLan(g);` (lưới trong `luoi` đã tự chặn), bỏ hai hàm `ChanLan`, `NuotLan`. Bản chép này nuốt con lăn mà không cuộn bảng: ca `KtLan` với bảng lộ dài (`dai` = true) đỏ trên mã cũ.
+2. `15_THONG_GIO_TU_NHIEN/ui/TrangThongGio.cs`: dòng 178 thay bằng `LuoiThamSo.ChanLan(g);`, bỏ hàm `LanChuot` (quanh dòng 323). Cách chạy y hệt bản chung, ca 4b của `ThuTrangTg.cs` giữ xanh.
+3. T3, sửa ở gốc: `07_CAD/05_NEN_TANG/ui/GiaoDien.cs`, `DoiMau`, vòng duyệt hàng thêm `if (d.HasDefaultCellStyle) DoiKieu(d.DefaultCellStyle, nen, chu);`. Được lợi thêm: hàng nhóm của `TheKhoiLuong.cs:180`. Ca đỏ: `ThuTrangHk.cs`, `SoiHai`, bỏ `hk.MoLai()` sau `DatChuDe` (đang né đúng lỗi này) và câu chú thích của nó.
+4. T4: `LuoiThamSo.VeDong`, chú giải của ô Tên mở đầu bằng tên đầy đủ (`ts.Ten + "\n" + tip`). Ca: mọi hàng tham số của một trang có chú giải mở đầu bằng tên.
+5. `16_AC_QUY_BAO_CHAY/ui/TrangAcQuy.cs:34`: `delegate { if (!IsDisposed) MoLai(); }`. Ca theo mẫu "dong cua so khi … con cho" ở `ThuTrangDn.cs` mục 10.
+6. `thu_trang.ps1`, rồi test tổng một lần trên worktree ở ổ C, vào `main`, `build.bat`, `thu_goi`, bỏ mục này và hai chỗ ghi nợ T3, T4, `TrangAcQuy.cs:34` ở mục phép tính 19, ghi `LICH_SU.md`, đẩy GitHub.
+
 ## ▶ Phép tính 15: thông gió (thoát khói) tự nhiên (26/12 10:22, XONG, đã vào `main` `f2354a9`, ĐÃ DỰNG GÓI). CHỜ NGƯỜI DÙNG THỬ
 Mở: `PCCC_TINHTOAN` → "15 · Thông gió tự nhiên", hoặc `PCCC_TT_THONGGIO` (bấm trong phòng). Công thức, chỗ Excel sai, số đối chứng: `KE_HOACH_THONG_GIO.md`. File nào làm gì: `README.md`. Đồ nghề, ảnh, log: `C:\TKPCCC_THU\tg15` máy ADMIN; thử AutoCAD thật: `gui15.ps1` ở đó.
 - **Tờ NFPA 204 đã đối chiếu từng mục với NFPA 204-2021 bản tiếng Việt** người dùng giao: `C:\Users\ADMIN\Downloads\NFPA 204 (Tiếng Việt).pdf` (không commit), chữ kèm số trang ở `C:\TKPCCC_THU\tg15\nfpa\nf_gon.txt`. Trị số, mục, trang PDF: `03_DU_LIEU_TINH/thong_gio.json` khoá `nf_*`; lý do từng chỗ sửa: tri thức 15, mục 10.
