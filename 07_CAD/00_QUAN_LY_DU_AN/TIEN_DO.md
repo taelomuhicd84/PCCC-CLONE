@@ -10,7 +10,11 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 **Người dùng chỉ nói "chạy tiếp" (không kèm tên việc) ⇒ đọc hết mục này rồi làm ngay VIỆC A, không hỏi lại.** Lời người dùng 29/12: "hãy ghi lại những thứ cần thiết cho việc làm tiếp theo. tôi mang sang acc khác mở phiên mới và vẫn hiểu là đang làm tới gì. TÔi chỉ cần nói chạy tiếp là chạy thôi".
 
 **Đang ở đâu**
-- Không có việc dở giữa chừng. Mốc gop29 đã khép: mã `1328383`, sổ `e23f50b`, đã đẩy GitHub, đã cài máy ADMIN, đã thử bước nhận vùng trong AutoCAD thật. Bước RẢI chưa thử trong AutoCAD có giao diện, mới thử bằng accoreconsole.
+- **29/12 trưa (máy HQP-MRTIEN): VIỆC A đang làm, CHƯA sửa mã.** Đã xả `dulieuthu`, đối chứng bản nền trên máy này ra đúng số máy cũ (nhóm ca `cp` 43 đạt, 246 hình không đổi, hai tầng trường học y nguyên), đo hình thật và chốt cách làm. Đề bài đủ để làm ngay: `C:\TKPCCC_THU\moc_T3\gop30\DE_BAI.md`, bản chép trên Drive `12_KET_QUA/KHOI_CUNG_12_12/moc_T3/gop30_de_bai.md`.
+  Nguyên nhân tìm thêm: ký hiệu cắt thang và tay vịn quanh giếng bị ghép thành tường rồi bắn cầu ngang phòng, ở cả vế 1,8 m; bỏ chúng khỏi tường thì phải khoét luôn giếng giữa hai vế, không thì hành lang dính với phòng (bẫy 109).
+  Cách chốt: gom vế kề nhau thành cụm, cụm có ít nhất một dấu thật (mũi tên ở đầu đường đi, hoặc hai nét cắt chéo song song) mới là thang; vế rộng để danh sách riêng, không bỏ vào `ThangBo` (bẫy 110); khoét hay bỏ vùng vì vế rộng thì luôn có dấu soát.
+  **VIỆC KẾ:** viết ca thử đỏ và hình ngược (mục 6 của đề bài), rồi viết `07_KIEN_TRUC/cad/CumThang.cs`, sửa `NhanVung.cs`, `KhoiCung.cs`, `Rai.cs` trong `gop30\src`.
+- Trước đó: mốc gop29 đã khép: mã `1328383`, sổ `e23f50b`, đã đẩy GitHub, đã cài máy ADMIN, đã thử bước nhận vùng trong AutoCAD thật. Bước RẢI chưa thử trong AutoCAD có giao diện, mới thử bằng accoreconsole.
 - 29/12 phiên khác sửa lưới tham số của `19_TINH_TOAN_PCCC` rồi dựng và cài lại plugin (`e5c3024`): mã nhận vùng, rải, bộ thử không đổi, bản cài trùng bản cây chính.
 - Số để so, kết quả ở `C:\TKPCCC_THU\moc_T3\gop29\` (`ra_q2`, `duyet_q2`, `khung_q2`): 41 mặt bằng hồ sơ thật, 510 đầu báo: sót 5, thừa 93, hở 3; 17 mặt bằng đã duyệt, 714 đầu báo: sót 4, thừa 12, hở 0; cổng vùng nhóm duyệt 5 đạt, 0 lỗi; `chay_thu` 1247 đạt, 2 LOI cũ (hoc_bao_chay khung 7; khung 6 SPRINKLER); `thu_mcp` 17 đạt; `cad_tinh` 417 đạt.
 - 246 hình ngược chạy lại 29/12 bằng bản đang cài: so với gop28 chỉ một hình đổi và đổi đúng (phòng trọ ôm P. TẮM nay một vùng, trước bị chia hai). Hẹn giờ 31/12 của phiên cũ đã gỡ: chỉ phiên mới làm việc này.

@@ -1889,3 +1889,9 @@ Nối tiếp mục "Dựng gói xong AutoCAD tự có bản mới": Hub (`14_HUB
 - Người dùng: "hãy ghi lại những thứ cần thiết cho việc làm tiếp theo. tôi mang sang acc khác mở phiên mới và vẫn hiểu là đang làm tới gì. TÔi chỉ cần nói chạy tiếp là chạy thôi".
 - Đã ghi mục "CHẠY TIẾP" ở đầu `TIEN_DO.md` của CAD, sổ gốc trỏ tới đó. Gom các cách sửa đã thử và bỏ vào `train_vung_khoi_cung.md` mục 4. Dựng sẵn thư mục mốc `C:\TKPCCC_THU\moc_T3\gop30` (mã nền bằng `1328383`, kịch bản dựng, ca thử, hình ngược, đo trọn). Sổ trước ghi "14 gói hình ngược" mà không ghi tên gói, nay đã ghi.
 - Người dùng: "đưa bản vẽ và dữ liệu thử vào trong folder dự án và tạo tên 1 thư mục là dulieuthu". Đã chép vào `dulieuthu/` ở gốc dự án (452 tệp, 472 MB), `.gitignore` chặn, chỉ `README.md` và `chep.py` lên GitHub.
+
+## 2026-12-29 (trưa), nhận vùng báo cháy, mốc gop30: đo hình thật, chốt cách làm vế thang rộng
+Người dùng: "chạy tiếp. Khi 95% hạn mức usage 5h thì ghi lại tiến độ và history, khi reset 5h thì tự ý làm tiếp. Lưu ý: Khi context đạt 350k thì tự ý nhảy sang phiên mới làm với effort max + ultracode + bỏ qua quyền".
+- Máy khác (HQP-MRTIEN): xả `dulieuthu`, sửa đường dẫn cứng trong 16 kịch bản ở `C:\TKPCCC_THU` để tự tìm gốc dự án. Bản nền chạy lại ra đúng số cũ: nhóm ca `cp` 43 đạt, 246 hình không đổi, hai tầng trường học y nguyên. Chưa chạy cả bộ thử ở máy này.
+- Đo khối tường và cầu quanh thang trường học: vùng tam giác và dải hẹp là do ký hiệu cắt và tay vịn quanh giếng bị ghép thành tường 2 nét. Bản thử 27/12 dựng lại thì tầng 2 sót 3 đầu báo, thừa 18 vùng, nên không dùng làm mốc.
+- Chốt cách làm "cụm thang có dấu". Chưa sửa mã. Ngữ cảnh chạm 350k nên chuyển phiên mới.
