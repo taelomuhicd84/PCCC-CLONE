@@ -280,6 +280,12 @@ namespace TKPCCC
                 bool conLong = quanh.Any(c => c != b && cong(c) && !lo(c) && !(b.TamCung != null && !b.Kin && c.TamCung != null && !c.Kin) && c.Dl >= 0.12 && c.Dl <= b.Dl - 0.02 && !(c.Kin && c.Dl <= 1.08 * c.Dn && c.Dl < 0.5 * b.Dl)
                     && c.X0 >= b.X0 - m3 && c.X1 <= b.X1 + m3 && c.Y0 >= b.Y0 - m3 && c.Y1 <= b.Y1 + m3);
                 bool loThoat = coLo(b.X0 - m5, b.Y0 - m5, b.X1 + m5, b.Y1 + m5);
+                // Đệm ghế: gần vuông, bo góc (không tròn), vòng trong lùi đều cả bốn phía (lệch ≤ 15 mm), không lỗ thoát. Lòng bồn cầu thuôn dài, lùi xa hơn hẳn ở đầu bản lề (29/12: ghế ô tô bo góc 90 làm cả gara mất vùng).
+                if (!loThoat && b.Dl < 1.15 * b.Dn && b.DaiCong < 0.6 * b.Dai && quanh.Any(c =>
+                {
+                    double[] lui = { c.X0 - b.X0, b.X1 - c.X1, c.Y0 - b.Y0, b.Y1 - c.Y1 };
+                    return c != b && lui.Min() * k >= 0.01 && lui.Max() * k <= 0.12 && (lui.Max() - lui.Min()) * k <= 0.015;
+                })) continue;
                 bool doc = b.H >= b.W; // trục dài của lòng chậu theo phương Y
                 bool thuon = b.Dl >= 1.15 * b.Dn;
                 bool ket = thuon && quanh.Any(c =>
