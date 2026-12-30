@@ -1960,6 +1960,7 @@ namespace TKPCCC
             public List<List<Point2d>> VungGhep; // tự chọn: danh sách phòng sau khi ghép, RaiLoi của cách thắng dùng thay vùng của nó; null = không ghép
             // RaiLoi ghi ngay trước Chot: mọi tên phòng, sảnh phải có vùng (chữ@x,y, vùng này có chứa nó không) và các phòng đang chia khoang
             public List<KeyValuePair<string, Func<List<Point2d>, bool>>> TenXet;
+            public List<List<Point2d>> Mat;      // mọi mặt kín của cách này, chưa lọc: nối khúc cuối hành lang (ThemHanhLangNho)
             public NenKhoi Nen;                  // nền khối cứng: dải kính, nét lẻ (gopKinh), khoang thang đã bỏ (boDung); null = cách cũ
             public List<Point2d> ChuTen = new List<Point2d>(); // chữ là tên phòng dù không có chữ PHÒNG (CỬA HÀNG, BẾP), đã trừ ghi chú (gopKinh)
             public List<Point2d> ChuSan = new List<Point2d>(); // chữ sân: vùng chỉ có chữ này không tính vào tổng m² khi so hai cách
@@ -2288,6 +2289,8 @@ namespace TKPCCC
                         if (phongWc.Count > 0)
                         {
                             coHop = true;
+                            daBo = a.VungBo.Where(x => x.Value != "khu WC").ToList();
+                            phongWc = phongWc.Select(f => NoiPhanThieu(k.Nen, f, canhWc, p => khuBo(p, false) || vA.Concat(ngoai).Concat(vB).Any(g => DtChung(g, p) * t.M * t.M > 0.1))).ToList();
                             vA = vA.Concat(phongWc).ToList();
                             cs.AddRange(phongWc.Select(f => ChoSoat(f, t.M) + SOAT_CANH_WC));
                             a.VungBo.RemoveAll(x => x.Value == "khu WC" && phongWc.Any(f => TrongDaGiac(f, DiemTrongMat(x.Key))));
@@ -2304,7 +2307,7 @@ namespace TKPCCC
                         daBo = a.VungBo.Where(x => x.Value != "khu WC").ToList(); // hành lang nhỏ sát WC cũng bị bo_mat_con_wc ghi là khu WC; khu rửa tay thật có thiết bị, hoặc không đủ cửa của hai phòng
                         List<List<Point2d>> moi = new List<List<Point2d>>(), them = ThemHanhLangNho(k.Nen, vA.Concat(ngoai).ToList(), f => !thuoc(DiemTrongMat(f)) || hc != null && trong(new List<List<Point2d>> { f }).Count == 0 || khuBo(f, true)
                             || k.Nen.Chu.Any(z => TrongDaGiac(f, z.Key) && (RX.Regex.IsMatch(ChuanTen(z.Value), "THANGMAY|LIFT|ELEVATOR") || LoaiKhuTen(ChuanTen(z.Value)) != null || RX.Regex.IsMatch(z.Value.Normalize(), @"^\s*sân(?!\p{L})", RX.RegexOptions.IgnoreCase))) || a.HLBo.Concat(b.HLBo).Any(z => DtChung(f, z) * t.M * t.M > 0.1),
-                            f => ngoai.Contains(f) || a.ChaKhoang.Contains(f) || b.ChaKhoang.Contains(f), moi, cs, f => a.VungBo.Any(x => x.Value == "khu WC" && TrongDaGiac(x.Key, DiemTrongMat(f))), null, khi ? null : vB);
+                            f => ngoai.Contains(f) || a.ChaKhoang.Contains(f) || b.ChaKhoang.Contains(f), moi, cs, f => a.VungBo.Any(x => x.Value == "khu WC" && TrongDaGiac(x.Key, DiemTrongMat(f))), null, khi ? null : vB, khi ? null : a.Mat);
                         if (moi.Count > 0)
                         {
                             coHop = true;
@@ -3157,6 +3160,7 @@ namespace TKPCCC
             List<List<Point2d>> matHep = new List<List<Point2d>>(); // khối cứng: mặt hẹp PhongThat bỏ mà DaiHep không nhận, in cuối lượt
             NenKhoi nkSoat = nenKhoiRai; // giữ để xét lan can kính (nenKhoiRai bị bỏ sau bước nhập dải)
             tuy.Nen = nkSoat;
+            tuy.Mat = mat.ToList();
             const string SOAT_SO_WC = " có chữ WC và số phòng: là WC thì xoá vùng", SOAT_LAN_CAN = " nghi là ban công, hành lang bên sau lan can kính: đúng thì xoá vùng", SOAT_PHU_BAC = " vùng phủ bậc thang, chưa trừ ra được: sửa tay ranh vùng", SOAT_CHIEU_NGHI = " chiếu nghỉ sát vế thang, không vùng: là phòng thì bấm vùng", SOAT_THANG_KHUAT = " thang vẽ nét khuất, không vùng: là phòng thì bấm vùng",
                 SOAT_THANG_RONG = " vế thang rộng, không vùng: là phòng thì bấm vùng", SOAT_RONG_NGHI = " dãy nét như vế thang rộng, còn vùng: là thang thì sửa ranh";
             List<string> soatBo = new List<string>(); // dòng can_soat của vùng bị bỏ theo hình (mái che, sân tầng khác)

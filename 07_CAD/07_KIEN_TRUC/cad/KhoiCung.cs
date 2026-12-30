@@ -929,12 +929,12 @@ namespace TKPCCC
         /// Hành lang nhỏ trước thang, thang máy mà PhongThat bỏ vì hẹp (27/12; người dùng 21/11: chỉ bỏ buồng đệm, hành lang nhiều cửa phòng thì rải). Làm sau khi chọn cách, trên vùng đã chọn, nên đúng cho cả hai cách.
         /// Cụm mặt hẹp thông nhau qua ô mở từ 0,6 m thành vùng khi (a) có cửa sang từ hai PHÒNG khác nhau (không kể thang, thang máy, WC, hộp kỹ thuật, hành lang; đếm phòng chứ không đếm ký hiệu cửa, nên cửa phòng kề ở góc không tính),
         /// chỗ rộng nhất từ 0,9 m, từ 2 m², không mở thẳng sang phòng, hai bên dài đều có gian trong nhà hoặc hai đầu là hai phòng có cửa đó (một bên dài trống, cửa cùng một phía là ban công, sân sau, lối đi bên hông) và không mang chữ hộp kỹ thuật, gen, nếu không thì chỉ thêm dấu soát; hoặc (b) là khúc giữa hai vùng, ít nhất một là hành lang, mọi miệng sang vùng từ 0,9 m: nhập vào hành lang. Thông với mặt có bậc: khu thang, không nhận.
-        static List<List<Point2d>> ThemHanhLangNho(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> boQua, Func<List<Point2d>, bool> giu, List<List<Point2d>> moi, List<string> soat, Func<List<Point2d>, bool> khuWc = null, List<List<Point2d>> hep = null, List<List<Point2d>> vungKhoi = null)
+        static List<List<Point2d>> ThemHanhLangNho(NenKhoi n, List<List<Point2d>> vung, Func<List<Point2d>, bool> boQua, Func<List<Point2d>, bool> giu, List<List<Point2d>> moi, List<string> soat, Func<List<Point2d>, bool> khuWc = null, List<List<Point2d>> hep = null, List<List<Point2d>> vungKhoi = null, List<List<Point2d>> matCu = null)
         {
             // khuWc: mặt giáp tường WC bị bỏ như khu rửa tay dù không hẹp. Lượt hai: chỉ dùng để nối hai khúc hành lang mà nó mở thẳng ra (chung cư 27/12), không thành vùng riêng.
             // vungKhoi: vùng của khối cứng khi cách cũ thắng: mặt không hẹp mà khối cứng đã nhận cũng xét (chung cư tầng 4–6, 30/12: hành lang 7,8 m² cách cũ bỏ).
             // hep: mặt hẹp lượt một đã lọc, lượt hai dùng lại (trường học: lọc hai lần làm gói spec quá 75 giây).
-            if (khuWc != null) vung = ThemHanhLangNho(n, vung, boQua, giu, moi, soat, null, hep = new List<List<Point2d>>(), vungKhoi);
+            if (khuWc != null) vung = ThemHanhLangNho(n, vung, boQua, giu, moi, soat, null, hep = new List<List<Point2d>>(), vungKhoi, matCu);
             double m = n.M;
             HashSet<KhoiRan> oBac = OBac(n, true);
             Func<List<Point2d>, bool> coBac = f => n.Bac.Select(s => s[0] + (s[1] - s[0]) * 0.5).Concat(oBac.SelectMany(k => k.Vong[0])).Any(p => TrongDaGiac(f, p)),
@@ -1039,6 +1039,7 @@ namespace TKPCCC
                 // cách cũ thắng thì ranh vùng của nó lệch mặt khối cứng: phần đã có vùng không tính hai lần
                 foreach (List<Point2d> v in kq.Where(v => DtChung(hop, v) * m * m > 0.01).ToList())
                     hop = (TruVung(hop, v, 0.002 / m, new HashSet<List<Point2d>>()) ?? new List<List<Point2d>>()).OrderByDescending(f => Math.Abs(DienTichDaGiac(f))).FirstOrDefault() ?? hop;
+                if (matCu != null && !noi) hop = NoiPhanThieu(n, hop, matCu, p => coBac(p) || boQua(p) || kq.Any(v => DtChung(v, p) * m * m > 0.1) || n.Chu.Any(z => TrongDaGiac(p, z.Key) && RX.Regex.IsMatch(ChuanTen(z.Value), CHU_KHONG_SAN)));
                 kq.Add(hop); moi.Add(hop);
                 soat.Add(ChoSoat(hop, m) + (noi ? SOAT_HL_NOI : SOAT_HL_NHO));
             }
@@ -1115,6 +1116,30 @@ namespace TKPCCC
             }
             List<List<Point2d>> hop = d == g ? null : BoolVung(d, f, BooleanOperationType.BoolUnite, 0.002 / m, null);
             return hop != null && hop.Count == 1 ? BoThangHang(hop[0], 0.002 / m) : null;
+        }
+
+        /// Nối vào vùng v phần cùng phòng mà khối cứng gộp sang mặt bên cạnh, vì má cửa 100 mm không thành tường nên không khép ô cửa (chung cư 30/12: lối vào phòng ngủ cạnh WC 2,8 m², khúc cuối hành lang 1,4 m²).
+        /// Phần thiếu p = mặt kín của cách cũ (matCu, dừng ở cửa, v chiếm từ 30 %) trừ v, 0,3–6 m². Cách cũ không thấy tường ngoài layer tường nên ranh giữa v và p phải thông từ 0,6 m: ngay sau ranh khối cứng không có tường, cửa, kính.
+        /// Trong p không ô dấu X, nét chéo, lan can, tường (trừ khe giữa cánh cửa đang mở và mặt tường, khối cứng tưởng là tường). chan: chỗ không được có vùng.
+        static List<Point2d> NoiPhanThieu(NenKhoi n, List<Point2d> v, List<List<Point2d>> matCu, Func<List<Point2d>, bool> chan)
+        {
+            double m2 = n.M * n.M, e = 0.005 / n.M;
+            Func<KhoiRan, bool> laTuong = k => !k.Canh && k.Loai == 1 && !n.Khoi.Any(c => c.Canh && k.Vong[0].Concat(c.Vong[0]).Count(q => CachVong(k.Vong[0], q) <= e && CachVong(c.Vong[0], q) <= e) >= 2);
+            foreach (List<Point2d> z in matCu.Where(z => DtChung(v, z) >= 0.3 * Math.Abs(DienTichDaGiac(z))).ToList())
+                foreach (List<Point2d> p in TruVung(z, v, 0.002 / n.M, new HashSet<List<Point2d>>()) ?? new List<List<Point2d>>())
+                {
+                    double dt = Math.Abs(DienTichDaGiac(p)) * m2, thong = 0;
+                    if (dt < 0.3 || dt > 6 || n.GiengX.Any(x => DtChung(p, x) * m2 > 0.02) || n.Khoi.Any(k => k.Vong.Select((w, i) => DtChung(p, w) * (i == 0 ? m2 : -m2)).Sum() > 0.02 && laTuong(k))
+                        || NetCheo(n, p, Math.Max(RongHepNhat(p), 0.9 / n.M)) || GiapLanCan(n, p, n.Mat) || chan(p)) continue;
+                    MauVien(v, 0.1, n.M, (q, ra, l) =>
+                    {
+                        Point2d s = q + ra * (0.05 / n.M);
+                        if (CachVong(p, q) <= e && !n.Khoi.Any(k => !k.Canh && k.Chua(s)) && !n.Kinh.Any(k => TrongDaGiac(k, s)) && !n.Cau.Any(c => TrongDaGiac(c, s) && (CauCoCua(n, c) || LaCuaSo(n, c, true)))) thong += l * n.M;
+                    });
+                    List<List<Point2d>> h = thong < 0.6 ? null : BoolVung(v, p, BooleanOperationType.BoolUnite, 0.002 / n.M, null);
+                    if (h != null && h.Count == 1) v = BoThangHang(h[0], 0.002 / n.M);
+                }
+            return v;
         }
 
         /// Nét xiên chạy qua mặt f một đoạn dài hơn bề rộng r: đường chéo dấu X trùm lên mặt (ô X lửng 17 m² phủ cả dải giữa hai vách), không phải sàn.
