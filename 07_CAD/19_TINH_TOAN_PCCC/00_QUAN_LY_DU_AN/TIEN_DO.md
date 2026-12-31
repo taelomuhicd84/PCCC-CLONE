@@ -81,7 +81,7 @@ Thiết kế, căn cứ: `KE_HOACH_3_PHEP_TINH.md` (mục 8: chỗ plugin tự q
 - Số quy ước, chưa có nguyên văn: V ống 12 m/s, V miệng 8 m/s, 5.000 m³/h một miệng, cao ống ≤ 500 mm, rộng / cao ≤ 4, hiệu suất 0,5, miệng 30 Pa, van 30 Pa, phần ngoài mặt bằng 5 m + 1 co vát, hệ số xả 1,0, cao cửa 2,1 m.
   Khí rò qua van khói đóng: công thức chưa có nguyên văn nên chỉ có ô gõ số (`HK_QRO`). Loại "thư viện, kho lưu trữ γ = 7" bỏ vì repo chưa có nguyên văn điều 7.7, dùng γ = 5 (lưu lượng lớn hơn).
 - Chưa thử: cửa sổ AutoCAD thật; UCS xoay, bản vẽ theo mét, polyline 2D / 3D kiểu cũ; tên phòng nằm trong block, Xref (ra "Vùng 1", sửa ở ô Tên vùng).
-- Nợ: hai nhánh đâm đầu vào nhau rồi rẽ vào ống chung đang tra bảng 5-3 (Co 0,88), số thật có thể cao hơn, cần nguyên văn hệ số chạc đối đầu; lõi thang bấm điểm chỉ trừ lòng, không trừ bề dày tường; máy không tự trừ cột;
+- Nợ (chỗ hai nhánh đâm đầu đã có bảng ER5-3, ER5-4 từ 01/01/2027): lõi thang bấm điểm chỉ trừ lòng, không trừ bề dày tường; máy không tự trừ cột;
   hành lang có lỗ nhỏ bị coi là vòng khép kín (đòi 20 m một miệng); mục KẾT LUẬN của thuyết minh không nhắc số tạm tính (bảng CỘT ÁP có nhắc).
 - Việc khác thấy, chưa sửa: `LuoiKetQua` cắt tên cột hai dòng; phụ lục số liệu của thuyết minh lộ cột mã (TL_, AQ_, HK_).
 

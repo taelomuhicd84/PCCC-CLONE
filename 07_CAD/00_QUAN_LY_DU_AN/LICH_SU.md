@@ -1996,3 +1996,12 @@ Thanh dọc trên ống là mối nối bích, bước 1110 mm, khớp chiều d
 - Mối nối của co phải dời chéo mà không phóng to: kéo có Multiplier / Offset, lời nhắc chỉ hiện khi `BACTIONBARMODE` = 0.
 - Thử: 216 ca khung và 80 ca so từng nét đang hiện với hình tính độc lập (đổi bước giả 1120 thì phép so báo trượt, tức là nó bắt được lỗi); bóc bằng plugin thật, 13 món `DG_*` ra y hệt `HK_*` cùng cỡ, mét và m² ống khớp tính tay.
 - Cả bộ: `thu_mcp` TAT CA DAT; `chay_thu` 1298 đạt, 4 bộ bóc khối lượng đạt; `npm test` 68 đạt; pytest chỉ trượt `test_khong_co_loi_lien_ket` (3 đường dẫn chết cũ). Trượt ở `chay_thu` đều có từ trước: 2 ca `DN`, `HK bang cot ap cuon toi cot cuoi`, `G17c` (15,11 giây CPU, ngưỡng 15). `thu_gui.ps1` không chạy vì không sửa giao diện hay cầu nối.
+
+## 2027-01-01 — Phụ kiện ống gió theo ASHRAE cho cột áp quạt, 5 block mới (máy ADMIN)
+- So từng ô giữa chữ PDF, ảnh trang và Excel của người dùng. Excel lệch sách, lấy số sách: SR5-14 hai ô (0,23 và 0,28; sách 0,30 và 1,00), SR5-1 Cs tại As/Ac 0,75, Ab/Ac 1, Qs/Qc 0,5 (−0,22; sách −0,02), SR4-3 tại 0,17 / 20° (0,04; sách 0,05) và 4 / 180° (12,24; sách 10,24).
+- Sách nghi in sai: CR6-1 (1,2; 0,65) in 0,36, dùng 0,52; SR4-1 (1; 180°) in 1,00; ER5-3 Cs tại Qs/Qc 0,1 (2,15), dưới 0,2 thì giữ tổn thất của ô 0,2. ER4-3, CR3-17, ER7-1, SR5-5 không có trong Excel, chỉ so chữ với ảnh.
+- ER5-3 chỉ lập cho A nhánh / A sau quanh 0,5. Thử quy đổi cho nhánh to thì cột áp tăng 170 Pa vô lý; nay ngoài khoảng 0,5 ± 0,05 máy so với 5-3 và lấy số lớn hơn.
+- Trị mong của ca đối chứng hút khói sửa theo bảng mới, đã tính tay lại; số cũ và mới ở `TIEN_DO.md`.
+- Block: 261 ca khung và 125 ca so từng nét đạt (45 ca là của 5 block mới); xem ảnh; bóc bằng plugin thật ra đúng mã, đúng cỡ cả 6 món thử.
+- Mã do phiên chính viết, không giao `cad-lap-trinh`, để đỡ hạn mức; `cad-review` chưa chạy.
+- Cả bộ: `thu_mcp` TAT CA DAT; `chay_thu` 1300 đạt (lõi tính toán 10.151 ca, 4 bộ bóc khối lượng đạt hết); `npm test` 68 đạt; pytest 113 đạt, 1 trượt `test_khong_co_loi_lien_ket` (3 đường dẫn chết cũ). Trượt ở `chay_thu`: 2 ca `DN` và `HK bang cot ap cuon toi cot cuoi` có từ trước; thêm 3 ca `CS` (gõ dở rồi sang cửa sổ AutoCAD) chưa có trong danh sách trượt cũ, nhưng chạy lại trên mã gốc `bca8b78` cùng lúc cũng trượt y hệt (709 đạt, 4 trượt ở cả hai bản), nguyên nhân chưa tìm. `thu_gui.ps1` không chạy.
