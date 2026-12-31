@@ -61,7 +61,7 @@ Công cụ và ví dụ đủ bước: `C:\TKPCCC_THU\Temp\ht3\` (đọc file VI
 - `DynamicBlockReferencePropertyCollection`, `IdMapping`, `ObjectIdCollection` phải bọc `using`, không thì AutoCAD sập lúc có lúc không.
 - Mã `he` = BC và `loai` = block tự vào bảng tính ắc quy: loa, thiết bị không lấy nguồn tủ báo cháy phải loại ra. Thêm `ONG_DN200` phải thêm cả `SPR_VAN_OSY_DN200`.
 - Tên layer mẫu của người dùng `DN250` là layer linh tinh, không phải ống DN250. Kiểu nét `TÍN_HIỆU`, `NGUỒN` là dây CHỐNG CHÁY.
-- Hai lệnh ghi cai_dat.json (cạnh DLL) cùng khoá `lop_day` (trang Cài đặt, thẻ Layer): thêm cột phải sửa cả hai, không thì bấm Lưu ở Cài đặt xoá mất cột mã.
+- Hai lệnh ghi `%APPDATA%\TKPCCC\cai_dat.json` cùng khoá `lop_day` (trang Cài đặt, thẻ Layer): thêm cột phải sửa cả hai, không thì bấm Lưu ở Cài đặt xoá mất cột mã.
 - Từ điển block đoán theo chữ cạnh ký hiệu hay sai: trước khi thêm hoặc nhận phải in bảng hình các block ra xem bằng mắt.
 - Mọi biểu thức tên được thử trên hai cách đọc, Unicode và VNI: "THOÁT" đọc kiểu VNI ra "THOT". Thêm luật thì thử cả tên gõ VNI lẫn tên Unicode, kẻo khớp nhầm.
 - Biến trong lambda trùng tên biến ngoài là lỗi CS0136 (C# 5), kể cả khi biến ngoài khai sau. Đối tượng AutoCAD tạm chưa đưa vào bản vẽ (nét, `ResultBuffer`) phải bọc `using`.

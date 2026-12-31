@@ -1,14 +1,10 @@
 // Giao diện tối thiểu cho các plugin tách riêng (YouTube, Bot chat; người dùng 17/11: "tách riêng làm 3 plugin, đừng gom nhiều nó rối").
-// Mỗi plugin biên dịch kèm file này nên chạy được khi KHÔNG cài plugin PCCC. Cùng kiểu màu ("chu_de") và cùng file cài đặt với palette PCCC
-// (%APPDATA%\TKPCCC\cai_dat.json, định dạng như TKPCCC.CaiDat của TKPCCC.Cad.dll): đổi kiểu màu ở palette PCCC thì plugin này theo ở lần mở sau.
+// Mỗi plugin biên dịch kèm file này và 05_NEN_TANG\cad\CaiDat.cs nên chạy được khi KHÔNG cài plugin PCCC. Cùng kiểu màu ("chu_de") và cùng file cài đặt với palette PCCC
+// (%APPDATA%\TKPCCC\cai_dat.json, đọc ghi bằng CaiDat.cs): đổi kiểu màu ở palette PCCC thì plugin này theo ở lần mở sau.
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace TKPCCC
@@ -43,49 +39,8 @@ namespace TKPCCC
 
         static Color H(int rgb) { return Color.FromArgb((rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255); }
 
-        static string FileCaiDat
-        {
-            get
-            {
-                string e = Environment.GetEnvironmentVariable("TKPCCC_CAI_DAT");
-                if (!string.IsNullOrEmpty(e)) return e;
-                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TKPCCC", "cai_dat.json");
-            }
-        }
-
-        static Dictionary<string, string> DocTatCa()
-        {
-            Dictionary<string, string> d = new Dictionary<string, string>();
-            try
-            {
-                if (File.Exists(FileCaiDat))
-                    foreach (Match m in Regex.Matches(File.ReadAllText(FileCaiDat, Encoding.UTF8), "\"([A-Za-z_0-9]+)\"\\s*:\\s*\"([^\"\\\\]*)\""))
-                        d[m.Groups[1].Value] = m.Groups[2].Value;
-            }
-            catch (Exception) { } // file hỏng: dùng mặc định
-            return d;
-        }
-
-        public static string DocCaiDat(string khoa, string macDinh)
-        {
-            string v;
-            return DocTatCa().TryGetValue(khoa, out v) && v != "" ? v : macDinh;
-        }
-
-        /// Ghi một khoá, giữ các khoá khác (giá trị bỏ dấu " và \ để JSON luôn hợp lệ).
-        public static void LuuCaiDat(string khoa, string giaTri)
-        {
-            Dictionary<string, string> d = DocTatCa();
-            d[khoa] = (giaTri ?? "").Replace("\"", "").Replace("\\", "");
-            List<string> dong = new List<string>();
-            foreach (KeyValuePair<string, string> p in d) dong.Add("  \"" + p.Key + "\": \"" + p.Value + "\"");
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(FileCaiDat));
-                File.WriteAllText(FileCaiDat, "{\r\n" + string.Join(",\r\n", dong) + "\r\n}\r\n", new UTF8Encoding(false));
-            }
-            catch (Exception) { } // không ghi được (thư mục khoá): chỉ mất nhớ lựa chọn
-        }
+        public static string DocCaiDat(string khoa, string macDinh) { return CaiDat.Doc(khoa, macDinh); }
+        public static void LuuCaiDat(string khoa, string giaTri) { CaiDat.Luu(khoa, giaTri); }
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, string l);

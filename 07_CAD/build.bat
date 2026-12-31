@@ -88,7 +88,7 @@ if exist "%OUT%\TKPCCC.UI.dll" move /y "%OUT%\TKPCCC.UI.dll" "%OUT%\TKPCCC.UI.dl
 echo OK: %OUT%\TKPCCC.UI.dll
 
 rem Nguoi dung 17/11: tach 3 plugin (PCCC, YouTube, Bot chat), moi plugin mot bundle rieng, nap / go doc lap (Hub TKPCCC).
-rem Hai plugin rieng khong tham chieu DLL PCCC: bien dich kem 05_NEN_TANG\chung\GiaoDienNho.cs (mau, chu, cai_dat.json chung).
+rem Hai plugin rieng khong tham chieu DLL PCCC: bien dich kem 05_NEN_TANG\chung\GiaoDienNho.cs (mau, chu) va 05_NEN_TANG\cad\CaiDat.cs (cai_dat.json chung).
 set OUTYT=%~dp0TKPCCC_YouTube.bundle\Contents
 if not exist "%OUTYT%" mkdir "%OUTYT%"
 del /q "%OUTYT%\TKPCCC.YouTube.dll.cu*" >nul 2>&1
@@ -98,7 +98,7 @@ if exist "%OUTYT%\TKPCCC.YouTube.dll" move /y "%OUTYT%\TKPCCC.YouTube.dll" "%OUT
   /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll" ^
   /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Management.dll ^
   /r:"%~dp013_YOUTUBE\webview2\Microsoft.Web.WebView2.Core.dll" /r:"%~dp013_YOUTUBE\webview2\Microsoft.Web.WebView2.WinForms.dll" ^
-  "%~dp013_YOUTUBE\*.cs" "%CHUNG%\GiaoDienNho.cs" "%CHUNG%\HangDoi.cs" || exit /b 1
+  "%~dp013_YOUTUBE\*.cs" "%CHUNG%\GiaoDienNho.cs" "%~dp005_NEN_TANG\cad\CaiDat.cs" "%CHUNG%\HangDoi.cs" || exit /b 1
 rem WebView2: 3 DLL cua Microsoft canh TKPCCC.YouTube.dll. Chi chep khi thieu: AutoCAD dang mo giu khoa file.
 for %%f in (Microsoft.Web.WebView2.Core.dll Microsoft.Web.WebView2.WinForms.dll WebView2Loader.dll) do if not exist "%OUTYT%\%%f" copy /y "%~dp013_YOUTUBE\webview2\%%f" "%OUTYT%\%%f" >nul
 rem Extension Brave "toan man hinh trong khung" (nguoi dung 18/11), nap bang --load-extension khi mo Brave ho so rieng.
@@ -114,7 +114,7 @@ if exist "%OUTBOT%\TKPCCC.BotChat.dll" move /y "%OUTBOT%\TKPCCC.BotChat.dll" "%O
   /r:"%ACAD%\acdbmgd.dll" /r:"%ACAD%\accoremgd.dll" /r:"%ACAD%\acmgd.dll" /r:"%ACAD%\AdWindows.dll" ^
   /r:"%FW%\WPF\PresentationCore.dll" /r:"%FW%\WPF\WindowsBase.dll" /r:"%FW%\System.Xaml.dll" ^
   /r:"%FW%\System.Web.Extensions.dll" /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
-  /recurse:"%~dp012_BOT_CHAT\*.cs" "%CHUNG%\GiaoDienNho.cs" || exit /b 1
+  /recurse:"%~dp012_BOT_CHAT\*.cs" "%CHUNG%\GiaoDienNho.cs" "%~dp005_NEN_TANG\cad\CaiDat.cs" || exit /b 1
 rem Bot chat tim repo (07_CAD\.mcp.json) tu duong dan nay, nhu plugin PCCC.
 echo %~dp0..\03_DU_LIEU\vat_tu.json>"%OUTBOT%\nguon_vat_tu.txt"
 echo OK: %OUTBOT%\TKPCCC.BotChat.dll

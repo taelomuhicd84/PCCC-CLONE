@@ -116,7 +116,7 @@ $script:out = Chay 'lop' ((Thu 'caidat') + @('-LAYER', 'M', 'PCCC_ONG_DN25', '',
   @('-LAYER', 'M', 'ONG-DN65', '', 'PLINE', '0,11000', '6000,11000', '') + (Thu 'dem~K') + @('PCCC_KL_LAYER', 'Nhanhet') + (Thu 'dem~L') +
   # PCCC_ONG ve len layer da doi ten, mau theo layer mau: 5 m DN32
   @('PCCC_KL_LAYER', 'Doiten', 'ONG_DN32', 'ONG 32 CUA TOI', 'PCCC_ONG', 'ONG_DN32', '0,20000', '5000,20000', '') + (Thu 'dem~M') + (Thu 'lop~M'))
-Kiem (([regex]::Matches($script:out, '\[THU\] DUNG ')).Count -eq 8 -and $script:out -notmatch '\[THU\] SAI') 'bang layer: TenLop, MaLop, bang cu 5 cot, ghi hai lan cung gio (8 phep)' ([regex]::Matches($script:out, '\[THU\] SAI[^\r\n]*') -join ' | ')
+Kiem (([regex]::Matches($script:out, '\[THU\] DUNG ')).Count -eq 11 -and $script:out -notmatch '\[THU\] SAI') 'bang layer: TenLop, MaLop, bang cu 5 cot, ghi hai lan cung gio, hai noi cung luu (11 phep)' ([regex]::Matches($script:out, '\[THU\] SAI[^\r\n]*') -join ' | ')
 Co 'A ten goc: 10 m ong, 5 m day' 'A dem DAY_BC_10=5 ONG_DN25=10[\r\n]'
 Co 'B doi ca bo ten: dem khong doi' 'B dem DAY_BC_10=5 ONG_DN25=10[\r\n]'
 Co 'B layer trong ban ve theo bo moi, mau 150' 'B lop \[\$\.2\.9DN25\] mau=150 net=Continuous'

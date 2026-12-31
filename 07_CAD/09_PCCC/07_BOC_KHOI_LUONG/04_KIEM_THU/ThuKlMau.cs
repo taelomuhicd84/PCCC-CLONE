@@ -301,6 +301,18 @@ namespace TKPCCC
             DateTime gio = File.GetLastWriteTimeUtc(CaiDat.FileCaiDat); // hai lần ghi rơi cùng một nhịp đồng hồ: giờ ghi y hệt
             CaiDat.LuuLopDay(new[] { new[] { "CHUONG 2", "5", "Continuous", "BC", "", "DAY_NGUON_15_FR" } }); File.SetLastWriteTimeUtc(CaiDat.FileCaiDat, gio);
             k("ghi hai lan cung gio: theo bang moi", CaiDat.TenLop("DAY_NGUON_15_FR") == "CHUONG 2");
+            // cai_dat.json dùng chung với bot chat (lưu ở luồng nền), YouTube, AutoCAD thứ hai
+            string tep = CaiDat.FileCaiDat, goc = File.ReadAllText(tep);
+            using (new FileStream(tep, FileMode.Open, FileAccess.Read, FileShare.Write)) CaiDat.Luu("thu_x", "1"); // nơi khác chặn đọc, không chặn ghi
+            k("khong doc duoc tep thi khong ghi de", CaiDat.LopDay()[0][0] == "CHUONG 2");
+            Thread nen = new Thread(() => { for (int i = 0; i < 50; i++) CaiDat.Luu("thu_nen_" + i, "1"); }); nen.Start();
+            for (int i = 0; i < 50; i++) CaiDat.Luu("thu_chinh_" + i, "1");
+            nen.Join();
+            k("hai luong cung luu: khong mat khoa nao", CaiDat.DocTatCa().Keys.Count(x => x.StartsWith("thu_nen_") || x.StartsWith("thu_chinh_")) == 100 && CaiDat.LopDay()[0][0] == "CHUONG 2");
+            int hut = 0; nen = new Thread(() => { for (int i = 0; i < 100; i++) CaiDat.Luu("thu_doc_" + i, "1"); }); nen.Start();
+            while (nen.IsAlive) if (CaiDat.LopDay()[0][0] != "CHUONG 2") hut++;
+            k("vua luu vua doc: doc ra bang that, khong lan luu nao hong", hut == 0 && CaiDat.DocTatCa().Keys.Count(x => x.StartsWith("thu_doc_")) == 100);
+            File.WriteAllText(tep, goc);
             CaiDat.Luu("lop_day", giu);
         }
     }

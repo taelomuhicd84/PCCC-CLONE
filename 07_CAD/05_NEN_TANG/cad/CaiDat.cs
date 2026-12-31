@@ -1,4 +1,4 @@
-// Cài đặt người dùng dùng chung giữa plugin (TKPCCC.Cad.dll) và palette (TKPCCC.UI.dll, GiaoDien.cs gọi lại lớp này):
+// Cài đặt người dùng dùng chung giữa plugin (TKPCCC.Cad.dll) và palette (TKPCCC.UI.dll, GiaoDien.cs gọi lại lớp này); bot chat, YouTube biên dịch kèm file này:
 // %APPDATA%\TKPCCC\cai_dat.json, JSON phẳng khoá -> chuỗi. Biến môi trường TKPCCC_CAI_DAT trỏ file khác (bộ test).
 // Người dùng 16/11: bảng layer dây báo cháy / ống chữa cháy thêm, xoá được (trang Cài đặt); chọn dây cho từng loại thiết bị (trang Báo cháy);
 // chọn kiểu dim và cách dim tự động sau khi rải (trang Cài đặt).
@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace TKPCCC
 {
@@ -23,17 +24,35 @@ namespace TKPCCC
             }
         }
 
-        public static Dictionary<string, string> DocTatCa()
+        /// Mỗi lúc một nơi đụng vào file: palette, bot chat chạy nền, YouTube, AutoCAD thứ hai đều dùng chung nó. Chờ quá 2 giây (nơi kia treo) thì cứ làm.
+        /// Tên chốt theo đường dẫn file: bộ thử dùng file riêng thì không bắt AutoCAD đang mở phải chờ. Đổi cách đặt tên phải thay cả ba DLL một lượt.
+        static Dictionary<string, string> Giu(Func<Dictionary<string, string>> viec)
         {
-            Dictionary<string, string> d = new Dictionary<string, string>();
+            Mutex chot = null; bool giu = false;
             try
             {
-                if (File.Exists(FileCaiDat))
-                    foreach (Match m in Regex.Matches(File.ReadAllText(FileCaiDat, Encoding.UTF8), "\"([A-Za-z_0-9]+)\"\\s*:\\s*\"([^\"\\\\]*)\""))
-                        d[m.Groups[1].Value] = m.Groups[2].Value;
+                try { chot = new Mutex(false, "TKPCCC " + FileCaiDat.ToLowerInvariant().Replace('\\', '/')); giu = chot.WaitOne(2000); }
+                catch (AbandonedMutexException) { giu = true; } // nơi giữ trước bị tắt giữa chừng: chốt về tay mình
+                catch (System.Exception) { } // AutoCAD kia chạy quyền quản trị thì không mở được chốt của nó: vẫn làm
+                return viec();
             }
-            catch (System.Exception) { } // file hỏng: dùng mặc định
+            finally { if (giu) chot.ReleaseMutex(); if (chot != null) chot.Dispose(); }
+        }
+
+        /// Chưa có file: bảng rỗng. Có mà không đọc được: báo lỗi.
+        static Dictionary<string, string> DocFile()
+        {
+            Dictionary<string, string> d = new Dictionary<string, string>();
+            if (File.Exists(FileCaiDat))
+                foreach (Match m in Regex.Matches(File.ReadAllText(FileCaiDat, Encoding.UTF8), "\"([A-Za-z_0-9]+)\"\\s*:\\s*\"([^\"\\\\]*)\""))
+                    d[m.Groups[1].Value] = m.Groups[2].Value;
             return d;
+        }
+
+        public static Dictionary<string, string> DocTatCa()
+        {
+            try { return Giu(DocFile); }
+            catch (System.Exception) { return new Dictionary<string, string>(); } // file hỏng: dùng mặc định
         }
 
         public static string Doc(string khoa, string macDinh)
@@ -45,14 +64,18 @@ namespace TKPCCC
         /// Ghi một khoá, giữ các khoá khác (giá trị bỏ dấu " và \ để JSON luôn hợp lệ).
         public static void Luu(string khoa, string giaTri)
         {
-            Dictionary<string, string> d = DocTatCa();
-            d[khoa] = (giaTri ?? "").Replace("\"", "").Replace("\\", "");
-            List<string> dong = new List<string>();
-            foreach (KeyValuePair<string, string> p in d) dong.Add("  \"" + p.Key + "\": \"" + p.Value + "\"");
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(FileCaiDat));
-                File.WriteAllText(FileCaiDat, "{\r\n" + string.Join(",\r\n", dong) + "\r\n}\r\n", new UTF8Encoding(false));
+                Giu(delegate
+                {
+                    Dictionary<string, string> d = DocFile(); // không đọc được thì thôi ghi: ghi từ bảng rỗng là mất mọi khoá khác
+                    d[khoa] = (giaTri ?? "").Replace("\"", "").Replace("\\", "");
+                    List<string> dong = new List<string>();
+                    foreach (KeyValuePair<string, string> p in d) dong.Add("  \"" + p.Key + "\": \"" + p.Value + "\"");
+                    Directory.CreateDirectory(Path.GetDirectoryName(FileCaiDat));
+                    File.WriteAllText(FileCaiDat, "{\r\n" + string.Join(",\r\n", dong) + "\r\n}\r\n", new UTF8Encoding(false));
+                    return d;
+                });
                 lopDau = null; // hai lần ghi trong một nhịp đồng hồ có cùng giờ ghi: lần tra sau phải đọc lại bảng layer
             }
             catch (System.Exception) { } // không ghi được: giá trị vẫn dùng trong phiên này nếu nơi gọi giữ lại
