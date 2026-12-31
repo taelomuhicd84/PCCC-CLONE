@@ -1,7 +1,7 @@
 # Tiến độ TKPCCC
 
 File này cập nhật sau mỗi mốc việc và trước khi hết usage. Phiên mới đọc mục "ĐANG LÀM / VIỆC TIẾP THEO" trước.
-**Người dùng nói "chạy tiếp" (không kèm tên việc) hoặc "chạy tiếp báo cháy" ⇒ việc báo cháy: đọc skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`, rồi làm VIỆC KẾ trong mục "CHẠY TIẾP" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (bàn giao 31/12/2026).** Nói kèm tên việc thì theo việc đó, vd "chạy tiếp tính toán" ⇒ skill `tkpccc-tinh-toan-pccc`. Các mục ĐANG LÀM dưới đây là của việc khác.
+**Người dùng nói "chạy tiếp" (không kèm tên việc) hoặc "chạy tiếp báo cháy" ⇒ việc báo cháy: đọc skill `07_CAD/.claude/skills/tkpccc-bao-chay/SKILL.md`, rồi làm theo mục "CHẠY TIẾP" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (từ 31/12/2026 không còn VIỆC KẾ tự làm, đang chờ người dùng chọn).** Nói kèm tên việc thì theo việc đó, vd "chạy tiếp tính toán" ⇒ skill `tkpccc-tinh-toan-pccc`. Các mục ĐANG LÀM dưới đây là của việc khác.
 
 ## ĐANG LÀM 26/12: SỬA LẠI FILE GIAO HẠNG MỤC 14 (dừng 15:20 vì cửa sổ 5 giờ 95 %, hẹn làm tiếp sau 19:10)
 Ba file đã giao lúc 15:13 có ít nhất một chỗ sai, phiên chính tự thấy khi xem lại ảnh; đã báo người dùng.

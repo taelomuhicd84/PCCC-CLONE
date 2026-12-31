@@ -1960,3 +1960,14 @@ Người dùng: "Sửa tiếp". Mã `6279d31`, `05e58a1`, `8a421c2`.
 
 ## 2026-12-31 — Bàn giao việc báo cháy sang tài khoản Claude khác
 Người dùng: "Sửa luôn" (lỗi lăn chuột đổi layer dây), rồi "hãy ghi lại đi. tôi chuyển sang acc khác làm. Làm sao mà tôi ghi chạy tiếp báo cháy thì bạn sẽ tự hiểu làm tiếp". Chưa sửa dòng mã nào cho lỗi này. Việc kế ghi ở mục "CHẠY TIẾP" đầu `TIEN_DO.md`; câu "chạy tiếp báo cháy" đã thêm vào sổ gốc, sổ CAD và skill `tkpccc-bao-chay`.
+
+## 2026-12-31 — Chặn lăn chuột làm đổi layer dây báo cháy (máy ADMIN)
+Người dùng: "Sửa luôn" (việc kế bàn giao cùng ngày), mở phiên mới bằng câu "chạy tiếp báo cháy". Mã `43e1eb5`.
+- Lỗi: trang Báo cháy, tab ĐI DÂY, con trỏ nằm trên một trong 9 ô chọn dây mà lăn chuột thì ô đổi layer và lưu luôn; dây vẽ sau đó sang layer khác. Phép thử mới chạy trên mã cũ: cả 9 ô đổi.
+- Cách ghi sẵn trong sổ (một dòng `MouseWheel` như ô "Cách vùng") chỉ chặn được lăn dọc. `cad-review` chỉ ra lăn ngang (bánh nghiêng, bánh ngón cái của chuột) vẫn đổi cả 9 ô và lưu: WinForms không có sự kiện cho thông điệp 0x020E. Nên thay bằng lớp `OKhongLan` ghi đè `WndProc`, bỏ cả hai thông điệp lăn khi danh sách đóng.
+- Phép thử trong `ThuTrangCaiDat.cs` gửi thông điệp thật: lăn dọc, lăn ngang trên 9 ô; mở danh sách 40 layer rồi lăn thì danh sách phải cuộn. Năm bản cố ý làm hỏng (mã cũ, chỉ có dòng `MouseWheel`, bỏ lăn ngang, bỏ điều kiện danh sách đang mở, bỏ sót một ô) đều bị phép thử bắt.
+- Soát thêm toàn plugin: còn các ô chọn khác đổi khi lăn chuột, hai ô lưu ngay (loại trần, kiểu dim). Có từ trước, chưa sửa, ghi ở `TIEN_DO.md`.
+- `cad-review` lượt hai, trên bản cuối: không có điểm chặn, không có điểm nên sửa. Một ghi chú, để nguyên: giữ Shift hoặc Ctrl rồi lăn trên ô đang đóng thì trước cuộn trang, nay không.
+- Kiểm: `chay_thu` 1331 đạt, 2 LOI có từ trước (khung 7, khung 6 SPRINKLER), `thu_mcp` 17 đạt, `cad_tinh` 417 đạt: chạy trên bản mới chặn lăn dọc. Phần lăn ngang thêm sau chỉ đổi DLL giao diện (accoreconsole không nạp) và phép thử của nó, nên chỉ chạy lại `thu_trang_cai_dat.ps1` (45 đạt) và biên dịch hai DLL. `npm test` 68 đạt. pytest: `06_THAM_DINH_PDF/test` 22 đạt, `10_DRIVE/test` 4 đạt, `.claude/skills` 69 đạt, 5 lỗi không do bản vá (4 vì máy ADMIN thiếu `openpyxl`, 1 vì ba đường dẫn chết đã biết); `test_tinh_so_bo.py` không chạy được ở máy này, cũng vì thiếu `openpyxl`.
+- Thử trên AutoCAD thật máy ADMIN, cùng một kịch bản: bản cũ lăn dọc đổi 17 lần, lăn ngang 16 lần, lưu 9 khoá `day_*`; bản vừa cài 0 lần đổi, 0 khoá bị lưu, phím mũi tên vẫn chọn được. `thu_gui.ps1` chạy hai lượt: lượt đầu 31 đạt, 1 LOI (MCP báo nhầm AutoCAD chưa mở sau một gói dài: lỗi có từ trước, ghi ở danh sách CHƯA sửa), lượt hai 32 đạt, 0 LOI.
+- Bài học: cách sửa chép từ chỗ đã sửa trước thì mang theo cả lỗ hở của chỗ đó. Sửa một loại thao tác chuột thì thử đủ các thông điệp cùng loại, không chỉ loại người dùng gặp.

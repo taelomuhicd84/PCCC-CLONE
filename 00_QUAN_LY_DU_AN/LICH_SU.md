@@ -304,3 +304,4 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 
 ## 2026-12-31
 - QUY TẮC SỐ 1 (`CLAUDE.md`), người dùng dặn: ngữ cảnh đạt 350k token mới chuyển phiên (trước là 80 %, khoảng 320k). Ghi tiến độ, lịch sử rồi TỰ mở phiên nhánh (Opus 5.6 max, ultracode), không hỏi. Cửa sổ 5 giờ vẫn 95 %, reset xong tự làm tiếp. Đã sửa các tệp nhắc lại con số cũ: `07_CAD/CLAUDE.md`, `PHAN_VAI_MODEL.md`, sổ tính toán, skill `tkpccc-chia-phien`, `tkpccc-xong-dau-muc`.
+- Báo cháy trên CAD: chặn lăn chuột làm đổi layer dây ở tab ĐI DÂY, cài máy ADMIN. Chi tiết: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
