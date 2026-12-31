@@ -1986,3 +1986,6 @@ Người dùng: tìm block PCCC, nhất là block động ống gió, trên mạ
 - Ba lỗi phép thử bắt được, đã sửa và ghi vào mục Bẫy của skill: nét ngoài khung kéo làm sai khi thu nhỏ; trạng thái không có nét riêng làm `BVHIDE` kẹt; máy đoán nhận `DP_TU_MODULE` thành module cho cả 9 loại.
 - Có từ trước, chưa sửa: `test_kiem_lien_ket` trượt vì 3 đường dẫn chết trong skill `tkpccc-hsnt` (dòng 17, 18) và `tkpccc-pdf-scan-cad` (dòng 26).
 - Cả bộ trên máy này: `npm test` 68 đạt; pytest 113 đạt, 1 trượt (dòng trên); `chay_thu` 1298 đạt, 4 bộ bóc khối lượng đạt hết. Trượt ở `19_TINH_TOAN_PCCC`: 2 ca `DN` (đọc công suất tủ báo cháy từ bản vẽ mẫu) trượt y hệt trên mã gốc `ae1ebcc`; `HK bảng cột áp cuộn tới cột cuối` cũng trượt y hệt trên mã gốc; `G17c` (15,16 giây CPU, ngưỡng 15) trượt lúc ba bộ thử cùng chạy, chạy riêng trên mã gốc thì đạt. Mốc cũ của máy có AutoCAD ở ổ C là 1331 đạt, 2 LOI khác: chưa tìm vì sao hai máy khác nhau.
+
+## 2027-01-01 — Đo ống gió trong file mẫu của người dùng (chuyển phiên vì ngữ cảnh 356k)
+Thanh dọc trên ống là mối nối bích, bước 1110 mm, khớp chiều dài ống TDC của nhà sản xuất. Quy cách đo được và việc kế: mục "CHẠY TIẾP: block động ống gió có mối nối bích" trong `TIEN_DO.md`. Bài học: bộ `DG_*` hôm trước vẽ thân ống trơn vì chưa xem bản vẽ thật của người dùng; làm block mới thì đo bản vẽ mẫu của họ trước.
