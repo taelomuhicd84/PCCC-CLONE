@@ -270,6 +270,7 @@
     { "ma": "QUAT_KHUNG", "ten": "Giá đỡ, bệ, khung chống dột quạt", "dvt": "bộ", "he": "KHOI", "loai": "khac" },
     { "ma": "QUAT_HOP_BOC", "ten": "Hộp bọc chống cháy cho quạt", "dvt": "cái", "he": "KHOI", "loai": "khac" },
     { "ma": "GIO_BOX", "ten": "Hộp (box) sau miệng gió", "dvt": "cái", "he": "KHOI", "loai": "khac" },
+    { "ma": "GIO_LUOI", "ten": "Lưới chắn trên ống gió", "dvt": "cái", "he": "KHOI", "loai": "khac" },
     { "ma": "HOP_NGUON_MFD", "ten": "Hộp nguồn cho van gió có động cơ", "dvt": "cái", "he": "KHOI", "loai": "khac" },
     { "ma": "CUA_PHU_KIEN", "ten": "Bản lề, khoá, tay nắm cửa chống cháy", "dvt": "bộ", "he": "NGAN", "loai": "khac" },
     { "ma": "SET_DO", "ten": "Đo, kiểm tra điện trở nối đất", "dvt": "gói", "he": "SET", "loai": "khac" },
