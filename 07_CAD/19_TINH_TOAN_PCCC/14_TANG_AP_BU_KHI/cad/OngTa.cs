@@ -1,6 +1,6 @@
 // Phép tính 14 tăng áp – bù khí — trục đứng, nhánh, miệng cấp, quạt. File THUẦN. C# 5.
 // Ma sát, áp động, 10 % an toàn: CotApHk.Cong; chọn cỡ: CotApHk.ChonCo; co, côn quạt: BangCoHk (phép tính 13).
-// Không dùng CotApHk.Tinh: hàm đó đi theo cây ống HÚT trên mặt bằng, chỗ rẽ tính theo bảng dòng NHẬP. Không dùng PhuKienHk.Dung: hàm đó ra khối vẽ mặt bằng, không ra tổn thất.
+// Không dùng CotApHk.Tinh: hàm đó đi theo cây ống HÚT trên mặt bằng, chỗ rẽ tính theo bảng dòng NHẬP; ở đây dòng CHIA (BangCoHk.ChiaRe, ChiaThang). Không dùng PhuKienHk.Dung: hàm đó ra khối vẽ mặt bằng, không ra tổn thất.
 using System;
 using System.Collections.Generic;
 using TKPCCC.TinhToan.HutKhoi;
@@ -74,10 +74,12 @@ namespace TKPCCC.TinhToan.TangAp
                 d = Them(ds, LoaiDong.Van, "Van ngăn cháy", GhiTam(kq, "TA_DPV", "theo số nhập"), nVan);
                 d.Rong = kq.RongNhanh; d.Cao = kq.CaoNhanh; d.T = So(kq, "TA_DPV"); d.Tam = Hk.Tam(ts, "TA_DPV");
             }
+            int nhanh = ds.Count;
             Ong(kq, ds, "Ống nhánh", kq.RongNhanh, kq.CaoNhanh, So(kq, "TA_LNH"), qTang, GhiTam(kq, "TA_LNH", "theo số nhập")).Tam = Hk.Tam(ts, "TA_LNH");
             // trục: từ miệng xa nhất ngược về quạt, gộp các tầng cùng lưu lượng
             double cao = So(kq, "TA_HT");
             int cuoi = -1;
+            List<KeyValuePair<int, double>> chia = new List<KeyValuePair<int, double>>();   // dòng trục, Qs/Qc
             for (int i = kq.QTruc.Count - 1; i >= 0; )
             {
                 int j = i;
@@ -85,18 +87,32 @@ namespace TKPCCC.TinhToan.TangAp
                 int soTang = Xa(kq, i) - (j == 0 ? 0 : Xa(kq, j - 1));   // kể cả tầng trục chỉ đi qua, như trên sơ đồ
                 Ong(kq, ds, "Trục đứng, " + soTang + " tầng", kq.Rong, kq.Cao, soTang * cao, kq.QTruc[i], soTang + " x " + V(cao) + " m");
                 if (cuoi < 0) cuoi = ds.Count - 1;
+                if (j > 0) chia.Add(new KeyValuePair<int, double>(ds.Count - 1, kq.QTruc[i] / kq.QTruc[j - 1]));    // đi thẳng qua tầng đang cấp ở phía trên dòng khí
                 i = j - 1;
             }
             int ngoai = ds.Count;
             Ong(kq, ds, "Ống ngoài trục đứng", kq.Rong, kq.Cao, So(kq, "TA_LX"), kq.QQuat, GhiTam(kq, "TA_LX", "theo số nhập")).Tam = Hk.Tam(ts, "TA_LX");
 
-            PhuKien(ds, "Rẽ từ trục vào nhánh", So(kq, "TA_CRE"), cuoi, Hk.Tam(ts, "TA_CRE") ? QU : "theo số nhập", 1);
+            double cRe = So(kq, "TA_CRE"), ab = (double)kq.RongNhanh * kq.CaoNhanh / ((double)kq.Rong * kq.Cao), c;
+            if (!double.IsNaN(cRe)) PhuKien(ds, "Rẽ từ trục vào nhánh", cRe, cuoi, "theo số nhập, áp động trục", 1);   // gõ đè: chỉ một số cho cả chỗ rẽ, như trước
+            else
+            {
+                bool cong = Hk.Chon(ts, "TA_KRE") == 1;
+                c = BangCoHk.ChiaRe(cong, qTang / kq.QTruc[kq.QTruc.Count - 1], ab, out ghi);
+                PhuKien(ds, "Rẽ từ trục vào nhánh", c, nhanh, ghi, 1);
+                foreach (KeyValuePair<int, double> x in chia)
+                {
+                    c = BangCoHk.ChiaThang(cong, x.Value, ab, out ghi);
+                    if (c > 0) PhuKien(ds, "Trục đi thẳng qua chỗ rẽ", c, x.Key, ghi, 1);
+                }
+            }
             int nCo = (int)So(kq, "TA_NCO");
-            if (nCo > 0) { double c = BangCoHk.CoCong(RW_CO, (double)kq.Rong / kq.Cao, 90, out ghi); PhuKien(ds, "Co cong 90° ngoài trục", c, ngoai, ghi, nCo).Tam = Hk.Tam(ts, "TA_NCO"); }
+            if (nCo > 0) { c = BangCoHk.CoCong(RW_CO, (double)kq.Rong / kq.Cao, 90, out ghi); PhuKien(ds, "Co cong 90° ngoài trục", c, ngoai, ghi, nCo).Tam = Hk.Tam(ts, "TA_NCO"); }
             double cv = BangCoHk.ConVao(kq.Rong, kq.Cao, kq.QQuat, double.NaN, out ghi);
             PhuKien(ds, "Côn vào quạt", cv, ngoai, ghi, 1);
             cv = BangCoHk.ConRa(kq.Rong, kq.Cao, double.NaN, out ghi);
             PhuKien(ds, "Côn ra quạt", cv, ngoai, ghi, 1);
+            CotApHk.ThemPhuKien(ds, Hk.Chu(ts, "TA_PK"), kq.Rong, kq.Cao, kq.QQuat, ngoai);
             if (So(kq, "TA_DPL") > 0)
             {
                 d = Them(ds, LoaiDong.Van, "Louver lấy gió", GhiTam(kq, "TA_DPL", "theo số nhập"), 1);

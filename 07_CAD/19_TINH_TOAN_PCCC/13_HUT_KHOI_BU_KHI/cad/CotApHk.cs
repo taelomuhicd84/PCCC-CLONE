@@ -206,14 +206,18 @@ namespace TKPCCC.TinhToan.HutKhoi
                 bool thang = khac.Count == 0 || goc < THANG_MAX && khac.TrueForAll(delegate(int y) { return t.GocRe(y) > goc + 1e-6; });
                 if (!thang)
                 {
-                    double c = BangCoHk.HopLuuRe(u.Q[x] / u.Q[j], Math.Min(1, DienTich(nut[x]) / DienTich(nut[j])), out ghi);
-                    PhuKien(ds, "Nhánh rẽ nhập ống chính" + tai, c, dong[j], ghi + ", gần đúng");
+                    double ab = DienTich(nut[x]) / DienTich(nut[j]), qb = u.Q[x] / u.Q[j];
+                    // ER5-4 chỉ đúng cho hai nhánh như nhau, mỗi bên nửa dòng
+                    bool en = Hk.Chon(kq.Ts, "HK_CHAC") == 1 && khac.Count == 1 && nut[j].Mieng.Count == 0 && Math.Abs(t.GocRe(khac[0]) - goc) < 1 && DienTich(nut[khac[0]]) == DienTich(nut[x]) && Math.Abs(qb - 0.5) < 0.02;
+                    double c = en ? BangCoHk.NhapDuoiEn(ab, out ghi) : BangCoHk.NhapRe(qb, ab, out ghi);
+                    PhuKien(ds, (en ? "Nhánh rẽ, chạc đuôi én" : "Nhánh rẽ nhập ống chính") + tai, c, dong[x], ghi + (en ? "" : ", gần đúng"));
                     continue;
                 }
                 if (goc >= CO_MIN)
                 {
                     double rW = So(kq, "HK_R"), hW = (double)nut[x].Cao / nut[x].Rong;
-                    double c = rW > 0 ? BangCoHk.CoCong(rW, hW, goc, out ghi) : BangCoHk.CoVat(goc, hW, out ghi);
+                    int canh = Math.Abs(goc - 90) < 0.5 ? Hk.Chon(kq.Ts, "HK_CANH") : 0;   // bảng cánh hướng chỉ có góc 90°
+                    double c = rW > 0 ? BangCoHk.CoCong(rW, hW, goc, out ghi) : canh > 0 ? BangCoHk.CoVuong(canh, hW, out ghi) : BangCoHk.CoVat(goc, hW, out ghi);
                     string ten = (rW > 0 ? "Co cong " : "Co vát ") + SoVn.Viet(goc, 0) + "°";
                     string khoa = ten + "|" + nut[x].Rong + "|" + nut[x].Cao + "|" + SoVn.Inv(u.Q[x], 6) + "|" + c;
                     if (daCo.TryGetValue(khoa, out d)) { d.SoLuong++; d.Ten = d.Ten.Replace(" và ", ", ").TrimEnd(')') + " và " + nut[j].So + ")"; }
@@ -221,13 +225,14 @@ namespace TKPCCC.TinhToan.HutKhoi
                 }
                 if (nut[x].Rong != nut[j].Rong || nut[x].Cao != nut[j].Cao)
                 {
-                    double c = BangCoHk.DoiCo(DienTich(nut[x]), DienTich(nut[j]), out ghi);
+                    double c = BangCoHk.DoiCo(DienTich(nut[x]), DienTich(nut[j]), out ghi, nut[x].Rong == nut[j].Rong || nut[x].Cao == nut[j].Cao);
                     PhuKien(ds, "Đổi cỡ " + Hk.VietCo(nut[x].Rong, nut[x].Cao) + " → " + Hk.VietCo(nut[j].Rong, nut[j].Cao) + tai, c, dong[x], ghi);
                 }
                 if (qNhap > 1e-6)
                 {
-                    double c = BangCoHk.HopLuuThang(qNhap / u.Q[j], out ghi);
-                    PhuKien(ds, (khac.Exists(delegate(int y) { return u.Q[y] > 0; }) ? "Hợp lưu nhánh" : "Hợp lưu tại miệng hút") + tai, c, dong[j], ghi);
+                    bool ong = khac.Exists(delegate(int y) { return u.Q[y] > 0; });
+                    double c = ong ? BangCoHk.NhapThang(u.Q[x] / u.Q[j], out ghi) : BangCoHk.HopLuuThang(qNhap / u.Q[j], out ghi);
+                    PhuKien(ds, (ong ? "Hợp lưu nhánh" : "Hợp lưu tại miệng hút") + tai, c, dong[j], ghi);
                 }
             }
 
@@ -243,10 +248,11 @@ namespace TKPCCC.TinhToan.HutKhoi
             {
                 tam = Hk.Tam(kq.Ts, "HK_NCX");
                 double rX = So(kq, "HK_RX"), hX = (double)rong / cao;
-                h = rX > 0 ? BangCoHk.CoCong(rX, hX, 90, out ghi) : BangCoHk.CoVat(90, hX, out ghi);
+                h = rX > 0 ? BangCoHk.CoCong(rX, hX, 90, out ghi) : BangCoHk.CoVuong(Hk.Chon(kq.Ts, "HK_CANH"), hX, out ghi);
                 d = PhuKien(ds, (rX > 0 ? "Co cong" : "Co vát") + " 90° đứng trên ống xả", h, xa, ghi + (tam ? ", TẠM" : ""));
                 d.SoLuong = Nguyen(kq, "HK_NCX"); d.Tam = tam;
             }
+            ThemPhuKien(ds, Hk.Chu(kq.Ts, "HK_PK"), rong, cao, u.Q[0], xa);
             double louver = So(kq, "HK_DPL");
             tam = Hk.Tam(kq.Ts, "HK_CX");
             h = Hk.Tron2(So(kq, "HK_CX"));
@@ -257,6 +263,12 @@ namespace TKPCCC.TinhToan.HutKhoi
                 d.Rong = rong; d.Cao = cao; d.T = louver;
             }
             return ds;
+        }
+        /// Phụ kiện người dùng khai ở ô "Phụ kiện thêm", theo áp động ống dòng thứ theo. Chữ sai đã bị phép kiểm của ô chặn trước.
+        internal static void ThemPhuKien(List<DongCotAp> ds, string chu, int rong, int cao, double q, int theo)
+        {
+            string loi;
+            foreach (DongCotAp d in BangCoHk.PhuKienThem(chu, (double)cao / rong, HE_SO_RE * 2.0 * rong * cao / (rong + cao) * VanToc(q, rong, cao), out loi)) { d.Theo = theo; ds.Add(d); }
         }
         static double DienTich(NutHk x) { return (double)x.Rong * x.Cao; }
 

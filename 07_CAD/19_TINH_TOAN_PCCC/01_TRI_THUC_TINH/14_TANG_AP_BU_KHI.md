@@ -95,7 +95,9 @@ Bảng cửa:
 | `TA_DPL` | Tổn thất louver lấy gió | ΔP | Pa | catalogue | 30 | tạm tính |
 | `TA_H` | Cột áp quạt chọn | H | Pa | gõ | gợi ý | — |
 | `TA_KCLAY` | Cửa lấy gió cách cửa xả khói | — | m | gõ | — | `[C5]` c |
-| `TA_CRE` | Hệ số rẽ nhánh từ trục | Co | — | gõ | 1 | quy ước |
+| `TA_KRE` | Kiểu rẽ nhánh từ trục | — | — | chọn | Tê vát 45° | ASHRAE SR5-13, SR5-5; SR5-1 |
+| `TA_CRE` | Hệ số rẽ nhánh gõ đè | Co | — | gõ | trống = tra bảng | — |
+| `TA_PK` | Phụ kiện thêm ở ống ngoài trục | — | — | gõ, cách ghi như `HK_PK` ở `13_HUT_KHOI.md` bước 7 | trống | ASHRAE 2001, chương 34 |
 | `TA_NHAM` | Độ nhám thành ống | ε | mm | gõ | 0,09 | như phép tính 13 |
 | `TA_ETA` | Hiệu suất chung của quạt | η | — | gõ | 0,5 | quy ước |
 
@@ -146,7 +148,9 @@ Tỉ lệ 100 % là quy ước. TCVN 5687 G.7.1 khuyến nghị 85 tới 95 % ch
 - Trục một cỡ từ đầu tới cuối: `rộng ≥ Q/(3.600·V·cao)`, bước 50 mm. Buồng thang chia đều lưu lượng cho mọi tầng; khoang đệm, bù khí dồn cho tầng cháy, lấy tầng xa quạt nhất; giếng thang máy cấp một chỗ ở đầu gần quạt.
 - Chiều dài trục tính từ quạt tới tầng xa nhất của hệ, kể cả các tầng trục chỉ đi qua (tầng của mọi hệ đang có), giống sơ đồ nguyên lý. Quạt trên mái mà chưa biết phía trên có tầng nào thì CẢNH BÁO: gõ ô Số tầng.
 - `H = 1,1·Σ(ma sát + phụ kiện + miệng + van + louver) + 50 Pa` (bù khí không cộng 50 Pa). Ma sát, co, côn quạt gọi thẳng phép tính 13 (`CotApHk.Cong`, `CotApHk.ChonCo`, `BangCoHk`).
-- Rẽ từ trục vào nhánh: bảng ASHRAE đang có chỉ cho dòng **nhập** (hút), không có dòng **chia** (cấp), nên để ô `TA_CRE`, mặc định mất trọn áp động của trục.
+- Rẽ từ trục vào nhánh (dòng **chia**): SR5-13 theo Q nhánh/Q trục, A nhánh/A trục, nhân áp động **ống nhánh**; miệng cuối trục lấy mép bảng 0,9. Chọn chạc cong thì SR5-1.
+- Trục đi thẳng qua từng tầng đang cấp: SR5-5, Cs (trục không đổi cỡ, As = Ac; SR5-13 chỉ có As nhỏ hơn Ac), nhân áp động đoạn **sau** chỗ rẽ. Số âm lấy 0.
+- Gõ `TA_CRE` thì dùng một số đó nhân áp động đoạn trục cuối, bỏ các dòng đi thẳng (cách tính trước 01/01/2027, mặc định 1).
 
 ## 5. Kiểm tra ĐẠT / KHÔNG ĐẠT
 | Kiểm | Điều kiện đạt | Khi không đạt | Căn cứ |

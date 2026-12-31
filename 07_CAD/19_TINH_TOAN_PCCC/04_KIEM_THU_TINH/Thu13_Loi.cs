@@ -132,6 +132,39 @@ public class Thu13_Loi
         k.Chu("HK-CO ghi chú côn ra", g, "ASHRAE 4-5, cổ Ø290");
         k.SoTuyetDoi("HK-CO côn vào cổ 400", BangCoHk.ConVao(400, 200, 2000, 400, out g), 0.17, 1e-9);
         k.SoTuyetDoi("HK-CO côn ra cổ 400", BangCoHk.ConRa(400, 200, 400, out g), 0.05, 1e-9);
+        // ---- ASHRAE 2001, ống chữ nhật: số mong tính tay từ ô bảng ----
+        object[][] a = {
+            new object[] { "ER5-3-S", 0.0, 0.2, 11.91 }, new object[] { "ER5-3-B", 0.0, 0.7, 0.93 }, new object[] { "SR5-13-B", 0.5, 0.4, 1.12 }, new object[] { "SR5-13-S", 0.9, 0.1, 51.37 },
+            new object[] { "SR5-1-B-0.75", 0.5, 0.3, 0.89 }, new object[] { "SR5-1-S-0.75", 1.0, 0.5, -0.02 }, new object[] { "SR5-14", 0.0, 1.0, 1.0 }, new object[] { "ER4-1", 0.5, 30.0, 0.24 }, new object[] { "SR4-1", 4.0, 30.0, 6.72 },
+            new object[] { "ER4-3", 2.0, 15.0, 0.28 }, new object[] { "SR4-3", 4.0, 180.0, 10.24 }, new object[] { "CR3-17", 1.0, 2.0, 4.18 }, new object[] { "CR6-1", 1.2, 0.65, 0.52 }, new object[] { "CR9-1", 2.0, 65.0, 155.0 },
+            new object[] { "CR9-3", 1.0, 80.0, 361.0 }, new object[] { "CR9-4", 0.5, 50.0, 33.99 }, new object[] { "ER7-1", 1.0, 2.0, 0.67 } };
+        foreach (object[] r in a) { bool n; k.SoTuyetDoi("HK-BANG " + r[0] + " (" + r[1] + "; " + r[2] + ")", BangCoHk.Tra((string)r[0], (double)r[1], (double)r[2], out n), (double)r[3], 1e-9); }
+        k.SoTuyetDoi("HK-ER53 thẳng 1/2: 2,23·0,5²", BangCoHk.NhapThang(0.5, out g), 0.56, 1e-9);
+        k.SoTuyetDoi("HK-ER53 thẳng 1/3: 5,607/9", BangCoHk.NhapThang(1.0 / 3, out g), 0.62, 1e-9);
+        k.SoTuyetDoi("HK-ER53 thẳng 0,1: giữ ô 0,2, không dùng ô nghi lỗi in", BangCoHk.NhapThang(0.1, out g), 0.48, 1e-9);
+        k.SoTuyetDoi("HK-ER53 nhánh đúng tỉ lệ 0,5", BangCoHk.NhapRe(0.5, 0.5, out g), 0.76, 1e-9);
+        k.SoTuyetDoi("HK-ER53 nhánh to bằng ống: 5-3 lớn hơn, 0,42·(1/0,5)²", BangCoHk.NhapRe(0.5, 1, out g), 1.68, 1e-9);
+        k.Chua("  có ghi", g, "lấy theo 5-3 vì lớn hơn");
+        k.SoTuyetDoi("HK-ER53 nhánh góp cả dòng, to bằng ống", BangCoHk.NhapRe(1, 1, out g), 1.10, 1e-9);
+        k.SoTuyetDoi("HK-ER53 nhánh bị hút theo: âm lấy 0", BangCoHk.NhapRe(0.2, 0.5, out g), 0, 1e-9);
+        k.SoTuyetDoi("HK-ER54 đuôi én", BangCoHk.NhapDuoiEn(0.5, out g), 0.23, 1e-9);
+        k.SoTuyetDoi("HK-SR513 nhánh chia", BangCoHk.ChiaRe(false, 0.5, 0.5, out g), 0.73, 1e-9);
+        k.SoTuyetDoi("HK-SR51 nhánh chia", BangCoHk.ChiaRe(true, 0.5, 0.5, out g), 0.48, 1e-9);
+        k.SoTuyetDoi("HK-SR55 trục đi thẳng 0,7", BangCoHk.ChiaThang(false, 0.7, 0.5, out g), 0.10, 1e-9);
+        k.SoTuyetDoi("HK-SR51 trục đi thẳng 0,7: âm lấy 0", BangCoHk.ChiaThang(true, 0.7, 0.5, out g), 0, 1e-9);
+        k.SoTuyetDoi("HK-ER41 đổi một cạnh 1:2", BangCoHk.DoiCo(1, 2, out g, true), 0.24, 1e-9);
+        k.SoTuyetDoi("HK-CO co vuông cánh hướng", BangCoHk.CoVuong(2, 1, out g), 0.33, 1e-9);
+        string loi;
+        List<DongCotAp> pk = BangCoHk.PhuKienThem("cr9-6 x2; CR6-1 1 0,7;CR9-4 0,5 10 ; CR3-17 2", 1, 60000, out loi);
+        k.Dung("HK-PKT đọc bốn mục, Z nhân Kr 1,09", loi == "" && pk.Count == 4 && pk[0].Co == 0.19 && pk[0].SoLuong == 2 && pk[1].Co == 0.58 && pk[2].Co == 0.93 && pk[3].Co == 4.56, loi);
+        foreach (string s in new string[] { "CR9-7", "CR9-6 3", "CR9-4 0,5", "CR9-1 90", "CR6-1 1 abc", "CR9-6 x0" }) { pk = BangCoHk.PhuKienThem(s, 1, 1e6, out loi); k.Dung("HK-PKT chặn \"" + s + "\"", loi.Length > 0 && pk.Count == 0, loi); }
+        // hai nhánh 4.000 m³/h đối đầu, 350x300 vào 450x450: áp động nhánh 0,602·(4000/3600/0,105)² = 67,41 Pa; tê 0,76, đuôi én 0,23 + 0,05·(0,5185 − 0,5)/0,5 = 0,23
+        KqHk te = Cay(Kq(), 8000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 0), N(10, 8, 1, 1), N(10, -6, 1, 1) }), en = Cay(Kq(), 8000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 0), N(10, 8, 1, 1), N(10, -6, 1, 1) });
+        Muc(en.Ts, "HK_CHAC", 1); CotApHk.Tinh(te); CotApHk.Tinh(en);
+        k.SoTuyetDoi("HK-TE nhánh đối đầu theo áp động nhánh", Dong(te, "Nhánh rẽ").U, 0.76 * 67.41, 0.02);
+        k.SoTuyetDoi("HK-TE đuôi én giảm H", te.HCan - en.HCan, 1.1 * 0.53 * 67.41, 0.02);
+        KqHk t0 = Ham(2000), t1 = Ham(2000, "HK_PK", "CR9-6 x2"); CotApHk.Tinh(t0); CotApHk.Tinh(t1);
+        k.SoTuyetDoi("HK-PKT hai van lửa: 1,1·2·0,19·Pv ống sát quạt", t1.HCan - t0.HCan, 1.1 * 2 * 0.19 * 0.602 * Math.Pow(2000 / 3600.0 / 0.08, 2), 1e-6);
         BangCoHk.CoCong(1, 10, 90, out g);
         k.Chua("HK-CO ngoài miền có ghi", g, "ngoài miền bảng, lấy mép");
     }
@@ -250,18 +283,18 @@ public class Thu13_Loi
     static void CayMau(ThuKiem k)
     {
         KqHk kq = Te();
-        Tong(k, "HK-TE", kq, 530.939, 462.528, 616.547);
+        Tong(k, "HK-TE", kq, 534.209, 463.271, 617.289);
         CotApHk.Tinh(kq);
         k.Dung("HK-TE miệng thắng, gợi ý 650 Pa", kq.Tuyen.Nut[4].So == 1 && kq.HChon == 650, kq.HChon + "");
-        k.SoTuyetDoi("HK-TE xả dài nhất", kq.XaMax, 17.196, 0.0006);
-        k.Dung("HK-TE đổi cỡ, hợp lưu, nhánh rẽ", Co(kq, "Đổi cỡ 300x250 → 400x350 (nút 2)") == 0.20 && Co(kq, "Hợp lưu tại miệng hút (nút 2)") == 0.53 && Co(kq, "Nhánh rẽ nhập ống chính (nút 3)") == 1.07 && Dong(kq, "Co cong") == null);
+        k.SoTuyetDoi("HK-TE xả dài nhất", kq.XaMax, 16.925, 0.0006);
+        k.Dung("HK-TE đổi cỡ, hợp lưu, nhánh rẽ", Co(kq, "Đổi cỡ 300x250 → 400x350 (nút 2)") == 0.20 && Co(kq, "Hợp lưu tại miệng hút (nút 2)") == 0.53 && Co(kq, "Nhánh rẽ nhập ống chính (nút 3)") == 0.94 && Dong(kq, "Co cong") == null);
         k.Dung("HK-TE nút ngoài tuyến đánh số tiếp", kq.Tuyen.SoXa == 5 && kq.Tuyen.Nut[2].So == 6 && !kq.Tuyen.Nut[2].BatLoi);
         MucLa(k, "K13 chưa chọn quạt", kq, "Cột áp quạt", MucDat.ThongTin);
 
         kq = Cay(Kq(), 8000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 0), N(10, 8, 1, 1), N(10, -6, 1, 1) });
-        Tong(k, "HK-DOIDAU", kq, 492.426, 484.485);
+        Tong(k, "HK-DOIDAU", kq, 481.794, 473.854);
         CotApHk.Tinh(kq);
-        k.Dung("HK-DOIDAU nhánh rẽ 0,84, không co", Co(kq, "Nhánh rẽ") == 0.84 && Dong(kq, "Co cong") == null);
+        k.Dung("HK-DOIDAU nhánh rẽ 0,76, không co", Co(kq, "Nhánh rẽ") == 0.76 && Dong(kq, "Co cong") == null);
 
         kq = Cay(Kq(), 8000, new double[][] { N(0, 0, -1, 0), N(10, 0, 0, 1), N(10, 8, 1, 1) });
         Tong(k, "HK-CO2", kq, 345.602, 498.848);
@@ -274,9 +307,9 @@ public class Thu13_Loi
         kq.Vung.Add(Vung(100, 0)); kq.Vung.Add(Vung(100, 0));
         kq.Vung[0].Q = 3000; kq.Vung[1].Q = 6000; kq.QTinh = kq.QQuat = 6000;
         kq.Tuyen.Mieng[0].Vung = 0; kq.Tuyen.Mieng[1].Vung = kq.Tuyen.Mieng[2].Vung = 1;
-        Tong(k, "HK-LONNHAT", kq, 287.438, 446.825, 600.844);
+        Tong(k, "HK-LONNHAT", kq, 287.438, 447.045, 601.063);
         CotApHk.Tinh(kq);
-        k.Dung("HK-LONNHAT ống về quạt 400x400, nhánh rẽ 1,29", kq.Tuyen.Nut[1].Rong == 400 && kq.Tuyen.Nut[1].Cao == 400 && Co(kq, "Nhánh rẽ") == 1.29);
+        k.Dung("HK-LONNHAT ống về quạt 400x400, nhánh rẽ 0,99", kq.Tuyen.Nut[1].Rong == 400 && kq.Tuyen.Nut[1].Cao == 400 && Co(kq, "Nhánh rẽ") == 0.99);
         kq.Tuyen.Mieng[0].Vung = 1; kq.Loi.Clear();
         CotApHk.Tinh(kq);
         k.Dung("HK-LONNHAT vùng chưa có miệng", kq.Loi.Count == 1 && kq.Loi[0].Contains("chưa có miệng hút"));

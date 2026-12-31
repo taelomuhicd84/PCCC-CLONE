@@ -51,6 +51,9 @@ namespace TKPCCC.TinhToan.HutKhoi
             Hop(d, "HK_EI", G, "Giới hạn chịu lửa của ống", new string[] { "EI 30", "EI 45", "EI 60", "EI 120" }, 0, D + "D.9 b", "Gara kín EI 60; ống nằm ngoài khoang cháy phục vụ EI 120. Ống xả đứng máy ghi từ EI 45, nằm trong giếng ngăn cháy tương đương thì không yêu cầu. Chỉ in ra nhãn, bảng");
             O(d, "HK_D", I, "Đường kính cổ quạt", "D", "mm", "", 100, 3000, CAT, "Trống = cùng tiết diện ống, tạm tính");
             BanKinh(O(d, "HK_R", I, "Co mặt bằng: bán kính tim / bề rộng", "r/W", "", "1", double.NaN, double.NaN, "ASHRAE CR3-1; " + MAU, "0 = co vát (CR3-6)"));
+            Hop(d, "HK_CANH", I, "Cánh hướng trong co vuông 90°", new string[] { "Không", "Một lớp, kiểu 1 (Co 0,11)", "Một lớp, kiểu 4 (Co 0,33)", "Hai lớp, kiểu 2 (Co 0,25)" }, 0, "ASHRAE CR3-9, CR3-12, CR3-15", "Chỉ dùng cho co vát: ô r/W bằng 0");
+            Hop(d, "HK_CHAC", I, "Hai nhánh đối đầu nhập một ống", new string[] { "Tê vát 45°", "Chạc đuôi én, r/W = 1,5" }, 0, "ASHRAE ER5-3, ER5-4", "Đuôi én chỉ tính khi hai nhánh cùng cỡ, mỗi bên nửa lưu lượng");
+            PhuKienThem(O(d, "HK_PK", I, "Phụ kiện thêm ở ống sát quạt", "", "", "", double.NaN, double.NaN, "ASHRAE 2001, chương 34", GHI_PK));
             O(d, "HK_VM", I, "Vận tốc lớn nhất qua miệng", "V", "m/s", "8", 0.5, 40, QU, "Chưa có nguyên văn quy chuẩn");
             O(d, "HK_NHAM", I, "Độ nhám thành ống", "ε", "mm", "0,09", 0.01, 5, "ASHRAE, tôn mạ kẽm; " + MAU, "");
             O(d, "HK_ETA", I, "Hiệu suất chung của quạt", "η", "", "0,5", 0.1, 1, QU, "Đã gồm dự phòng động cơ; công suất chỉ để tham khảo");
@@ -98,6 +101,11 @@ namespace TKPCCC.TinhToan.HutKhoi
         static void BanKinh(ThamSo r)
         {
             r.Kiem = delegate { string loi; double x = SoVn.DocO(r.GiaTri, "", out loi); return loi.Length > 0 ? r.Ten + ": " + loi : x == 0 || (x >= 0.5 && x <= 2) ? "" : r.Ten + " = " + r.GiaTri + ": chỉ nhận 0 (co vát) hoặc từ 0,5 tới 2"; };
+        }
+        internal const string GHI_PK = "Chỉ gõ thứ có thật, chưa kể ở ô khác. Dạng: mã, số tra, số lượng; cách nhau dấu chấm phẩy. Vd CR9-6 x2; CR6-1 1 0,7; CR9-4 0,5 10; CR3-17 2";
+        internal static void PhuKienThem(ThamSo t)
+        {
+            t.Kiem = delegate { string loi; BangCoHk.PhuKienThem(t.GiaTri, 1, 1e6, out loi); return loi.Length > 0 ? t.Ten + ": " + loi : ""; };
         }
         static void Co(ThamSo t)
         {

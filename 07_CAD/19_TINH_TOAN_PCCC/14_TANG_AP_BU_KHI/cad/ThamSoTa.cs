@@ -147,7 +147,9 @@ namespace TKPCCC.TinhToan.TangAp
             O(d, "TA_H", N5, "Cột áp quạt chọn", "H", "Pa", "", 10, 5000, "người dùng nhập", "Trống = gợi ý làm tròn lên bội 50 Pa");
             O(d, "TA_KCLAY", N5, "Cửa lấy gió cách cửa xả khói", "", "m", "", 0, 1000, D + "D.13 c", "Ít nhất " + V(H("cach_xa")) + " m. Trống = chỉ nhắc");
 
-            O(d, "TA_CRE", N6, "Hệ số rẽ nhánh từ trục", "Co", "", "1", 0, 20, QU, "Coi như mất trọn áp động của trục. Bảng ASHRAE đang có chỉ cho dòng nhập, không cho dòng chia");
+            Hop(d, "TA_KRE", N6, "Kiểu rẽ nhánh từ trục", new string[] { "Tê vát 45°", "Chạc cong 90°, r/W = 1" }, 0, "ASHRAE SR5-13, SR5-5; SR5-1", "Máy tra theo tỉ số lưu lượng, tiết diện từng tầng");
+            O(d, "TA_CRE", N6, "Hệ số rẽ nhánh gõ đè", "Co", "", "", 0, 20, "người dùng nhập", "Trống = tra bảng ASHRAE. Gõ số thì nhân áp động đoạn trục cuối, bỏ tổn thất đi thẳng qua các tầng");
+            ThamSoHk.PhuKienThem(O(d, "TA_PK", N6, "Phụ kiện thêm ở ống ngoài trục", "", "", "", double.NaN, double.NaN, "ASHRAE 2001, chương 34", ThamSoHk.GHI_PK));
             O(d, "TA_NHAM", N6, "Độ nhám thành ống", "ε", "mm", "0,09", 0.01, 10, "tôn mạ kẽm, như phép tính 13", "Giếng xây trát thì gõ lớn hơn");
             O(d, "TA_ETA", N6, "Hiệu suất chung của quạt", "η", "", "0,5", 0.1, 1, QU, "Công suất chỉ để tham khảo");
             return d;

@@ -263,6 +263,16 @@ public class Thu14_TangAp
         k.Dung("TA-ONG vận tốc trong miền", q.VTruc <= 12 && q.VMieng <= 6, q.VTruc + " " + q.VMieng);
         q = Tinh(k, "TA-ONG quạt dưới", He(LoaiHe.BuongThang, SA("TA_QUAT", "Dưới cùng"), Cua14()));
         k.Dung("TA-ONG quạt dưới cùng: miệng gần nhất ở tầng 1", q.TangMieng[0] == "1");
+        // 14 tầng x 3.000 m³/h, trục 1000x1000, nhánh 300x250: nhánh cuối Qb/Qc = 1, Ab/Ac = 0,075 ⇒ ô mép 0,40 · áp động nhánh 74,32 Pa
+        KqTa r = Tinh(k, "TA-RE", He(LoaiHe.BuongThang, S("TA_Q", "42000", "TA_CO", "1000x1000"), Cua14())), r2 = Tinh(k, "TA-RE gõ", He(LoaiHe.BuongThang, S("TA_Q", "42000", "TA_CO", "1000x1000", "TA_CRE", "1"), Cua14()));
+        List<DongCotAp> re = r.Dong.FindAll(delegate(DongCotAp d) { return d.Ten == "Rẽ từ trục vào nhánh"; }), th = r.Dong.FindAll(delegate(DongCotAp d) { return d.Ten == "Trục đi thẳng qua chỗ rẽ"; });
+        k.Dung("TA-RE SR5-13 theo áp động nhánh", re.Count == 1 && re[0].Co == 0.40 && re[0].Rong == 300 && Math.Abs(re[0].U - 0.4 * 0.602 * Math.Pow(3000 / 3600.0 / 0.075, 2)) < 1e-6, re.Count > 0 ? re[0].Co + " " + re[0].U : "");
+        // Qs/Qc = 1/2, 2/3 ⇒ 0,40; 0,17 − 0,14·(0,0667/0,2) = 0,12; theo áp động sau chỗ rẽ
+        k.Dung("TA-RE trục đi thẳng qua 13 chỗ rẽ, SR5-5", th.Count == 13 && th[0].Co == 0.40 && Math.Abs(th[0].Q - 3000) < 1e-6 && th[1].Co == 0.12 && Math.Abs(th[1].Q - 6000) < 1e-6, th.Count + "");
+        k.Dung("TA-RE gõ đè: chỉ một dòng, áp động trục", !r2.Dong.Exists(delegate(DongCotAp d) { return d.Ten.StartsWith("Trục đi thẳng"); }) && r2.Dong.Find(delegate(DongCotAp d) { return d.Ten == "Rẽ từ trục vào nhánh"; }).Rong == 1000);
+        Console.WriteLine("  [so] TA 14 tầng: H cần tra bảng " + r.HCan + ", gõ Co = 1 như trước " + r2.HCan);
+        KqTa r3 = Tinh(k, "TA-PK", He(LoaiHe.BuongThang, S("TA_Q", "42000", "TA_CO", "1000x1000", "TA_PK", "CR9-6 x2"), Cua14()));
+        k.SoTuyetDoi("TA-PK hai van lửa ở ống ngoài", r3.Tong - r.Tong, 1.1 * 2 * 0.19 * 0.602 * Math.Pow(42000 / 3600.0, 2), 1e-6);
         q = Tinh(k, "TA-ONG H gõ", He(LoaiHe.KhoangDem, S("TA_H", "100"), CuaDem("1-9")));
         k.Chu("TA-ONG H gõ 100 Pa: KHÔNG ĐẠT", Muc(q, "Cột áp quạt"), "KhongDat");
         k.Dung("TA-ONG số tạm tính được đánh dấu", q.Dong.Exists(delegate(DongCotAp d) { return d.Tam && d.Ten == "Louver lấy gió"; }));

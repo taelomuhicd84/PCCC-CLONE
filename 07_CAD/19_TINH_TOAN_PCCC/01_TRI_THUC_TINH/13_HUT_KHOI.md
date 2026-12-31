@@ -66,6 +66,9 @@ Trích dẫn ngắn: `[H:n]` = `01_TRI_THUC/06_CHONG_KHOI/tcvn-5687-2024-phu-luc
 | `HK_EI` | Giới hạn chịu lửa của ống | EI | phút | chọn; chỉ in ra nhãn, bảng. Vùng là gara, chỗ để xe thì máy chọn EI 60. Riêng ống xả đứng máy ghi EI 45: nằm trong giếng ngăn cháy có giới hạn chịu lửa tương đương thì không yêu cầu (chú thích 1) | EI 30 | `[C9]` |
 | `HK_D` | Đường kính cổ quạt | D | mm | catalogue | trống = cùng tiết diện ống | TẠM TÍNH |
 | `HK_R` | Co mặt bằng: bán kính tim / bề rộng | r/W | — | nhập 0 (co vát) hoặc 0,5 tới 2 | 1 | ASHRAE CR3-1; bảng mẫu |
+| `HK_CANH` | Cánh hướng trong co vuông 90° | — | — | chọn; chỉ dùng khi ô r/W bằng 0 | Không | ASHRAE CR3-9, CR3-12, CR3-15 |
+| `HK_CHAC` | Hai nhánh đối đầu nhập một ống | — | — | chọn | Tê vát 45° | ASHRAE ER5-3, ER5-4 |
+| `HK_PK` | Phụ kiện thêm ở ống sát quạt | — | — | gõ mã, số tra, số lượng, cách nhau dấu chấm phẩy | trống | ASHRAE 2001, chương 34 |
 | `HK_VM` | Vận tốc lớn nhất qua miệng | V | m/s | nhập | 8 | quy ước |
 | `HK_NHAM` | Độ nhám thành ống | ε | mm | nhập | 0,09 | ASHRAE, tôn mạ kẽm; bảng mẫu |
 | `HK_ETA` | Hiệu suất chung của quạt | η | — | nhập; đã gồm dự phòng động cơ | 0,5 | quy ước |
@@ -121,15 +124,36 @@ Thứ tự ưu tiên: nhãn sửa tay trên bản vẽ, rồi ô Một cỡ cho 
 `ΔP = Co·Pv` (công thức 30). Co tra bảng, nội suy tuyến tính, ngoài bảng lấy mép, làm tròn 2 số lẻ rồi mới nhân.
 | Phụ kiện | Bảng ASHRAE | Pv lấy ở |
 |---|---|---|
-| Khí rẽ vào đầu ống tại miệng cuối; nhánh rẽ nhập ống chính | 5-3, Branch (âm thì lấy 0) | ống sau chỗ nhập |
-| Hợp lưu trên ống chính (tại miệng hút hoặc nhánh) | 5-3, Main, theo tỉ số Q nhập / Q sau | ống sau chỗ nhập |
+| Khí rẽ vào đầu ống tại miệng cuối | 5-3, Branch (âm thì lấy 0) | ống sau chỗ nhập |
+| Ống chính đi qua miệng hút | 5-3, Main, theo tỉ số Q nhập / Q sau | ống sau chỗ nhập |
+| Nhánh ống nhập ống chính, tê vát 45° | ER5-3, Cb (âm thì lấy 0); A nhánh/A sau khác 0,5 thì so với 5-3, lấy số lớn hơn | ống nhánh |
+| Ống chính đi qua chỗ nhánh nhập | ER5-3, Cs, theo tỉ số Q trước / Q sau; quy về `Cs·(Qs/Qc)²` | ống sau chỗ nhập |
+| Hai nhánh đối đầu qua chạc đuôi én (chọn ở `HK_CHAC`) | ER5-4, chỉ khi hai nhánh cùng cỡ, mỗi bên nửa dòng | ống nhánh |
 | Co cong; co vát | CR3-1 (r/W, H/W, góc); CR3-6 (góc, H/W) | ống vào co |
-| Đổi cỡ | 4-4, góc 30° | ống nhỏ, phía vào |
+| Đổi cỡ | hai cạnh cùng đổi: 4-4; một cạnh đổi: ER4-1; góc 30° | ống nhỏ, phía vào |
 | Côn vào quạt; côn ra quạt | 4-6; 4-5 góc 45° | cổ quạt, đã đổi về ống |
-| Xả ra trời | 2-1 | ống xả |
+| Xả ra trời | 2-1 (SR2-1 cùng trị, chảy rối) | ống xả |
+| Co vuông có cánh hướng (`HK_CANH`) | CR3-9: 0,11; CR3-12: 0,33; CR3-15: 0,25 | ống vào co |
+| Phụ kiện thêm (`HK_PK`, `TA_PK`) | bảng dưới | ống sát quạt |
+
+Mã gõ được ở ô Phụ kiện thêm (`MÃ số số xN`, cách nhau dấu chấm phẩy; gõ ngoài miền bảng thì báo lỗi):
+| Mã | Là gì | Số phải gõ |
+|---|---|---|
+| CR3-9, CR3-12, CR3-15 | Co vuông có cánh hướng | — |
+| CR3-17 | Co chữ Z, đã nhân hệ số Reynolds | L/W (H/W máy lấy của ống) |
+| CR6-1 | Lưới | A1/Ao, phần trống n |
+| CR9-1 | Van bướm | góc lá (H/W máy lấy của ống) |
+| CR9-3, CR9-4 | Van nhiều lá song song, đối nhau | L/R = N·W/(2(H + W)), góc lá (mở hết: 0) |
+| CR9-6 | Van chặn lửa kiểu rèm, loại B: 0,19 | — |
+| ER4-1, ER4-3, SR4-1, SR4-3 | Côn chữ nhật; vuông tròn. ER ở phía hút, SR ở phía thổi | Ao/A1, góc; o là đoạn vào (ER), đoạn ra (SR) |
+| ER7-1 | Co cong 90° sát miệng hút quạt ly tâm | r/H, L/H |
+| SR2-1 | Xả thẳng ra ngoài: 1,0 | — |
+
+Van, lưới chỉ tính khi khai. Van chặn lửa đã có Pa theo catalogue ở `HK_DPV` thì không khai thêm CR9-6. Côn ở quạt vẫn 4-6, 4-5: ER4-3, SR4-3 cho Co = 0 khi cổ quạt cùng tiết diện ống nên không thay.
+Ô nghi lỗi in của sách: ER5-3 Cs ở Qs/Qc = 0,1 (2,15; ô kế 11,91), dưới 0,2 mã giữ tổn thất của ô 0,2; CR6-1 ở A1/Ao = 1,2, n = 0,65 in 0,36, dùng 0,52. Excel phụ kiện mẫu lệch sách ở SR5-14 (cả hai ô), SR5-1 (As/Ac = 0,75), SR4-3 (hai ô): dùng số của sách.
 
 W là cạnh nằm trong mặt phẳng rẽ: co trên mặt bằng H/W = cao/rộng, co đứng H/W = rộng/cao.
-Bảng 5-3 lập cho ống tròn; các bảng 5-7 tới 5-9 của cùng tài liệu chỉ dẫn dùng 5-3 cho ống chính chữ nhật. Biến của 5-3 là Q nhập / Q sau; tiêu đề in trong sách ghi nhầm.
+Bảng 5-3 lập cho ống tròn, nay chỉ dùng cho miệng hút gắn trên ống và để so khi ngoài tỉ lệ của ER5-3; các bảng 5-7 tới 5-9 của cùng tài liệu chỉ dẫn dùng 5-3 cho ống chính chữ nhật. Biến của 5-3 là Q nhập / Q sau; tiêu đề in trong sách ghi nhầm.
 
 ### Bước 8 — Cột áp, ống xả dài nhất, động cơ
 - Tính trọn tuyến cho từng miệng, lấy miệng có tổng lớn nhất (không phải miệng xa nhất).
@@ -188,9 +212,9 @@ Tổng 185,240 Pa, an toàn 10 % 18,524 Pa: `H cần = 203,764 Pa`. H chọn 250
 ## 8. Giới hạn, giả thiết
 - Cột áp tính theo khí tiêu chuẩn 1,204 kg/m³ như bảng mẫu; Q là thể tích khói. Phụ lục H không nêu cách làm tròn ρ: plugin không làm tròn giữa chừng.
 - Chưa tính công thức (H.5) (bảo vệ cửa thoát nạn): bản in chưa đối chiếu được. Y > 4 m thì phải tính ngoài rồi gõ đè Q.
-- Miệng hút gắn thẳng trên ống coi như nhánh 90° của bảng 5-3; nhánh chữ nhật vẫn dùng 5-3, chưa dùng 5-8. Hệ số CR3-1, CR3-6 không kèm hiệu chỉnh Reynolds.
+- Miệng hút gắn thẳng trên ống coi như nhánh 90° của bảng 5-3. Hệ số CR3-1, CR3-6 không kèm hiệu chỉnh Reynolds.
 - H cần là cột áp toàn phần, đã kể áp động mất ở đầu xả. Catalogue ghi áp tĩnh thì cộng áp động ở cửa ra quạt rồi mới so.
-- Hai nhánh đâm đầu vào nhau rồi cùng rẽ vào ống chung cũng tra bảng 5-3, ghi "gần đúng": bảng lập cho ống chính chạy thẳng, số thật có thể cao hơn. Nên đổi thành chạc có cánh hướng dòng.
+- Hai nhánh đâm đầu vào nhau rồi cùng rẽ vào ống chung tra ER5-3, ghi "gần đúng": bảng lập cho ống chính chạy thẳng, số thật có thể cao hơn. Làm chạc đuôi én thì chọn ở ô `HK_CHAC`.
 - Chưa kể: lọt khí qua van đóng (trừ khi gõ ô Khí rò), qua thành ống; hộp góp ở quạt; bù khí (phải thiết kế theo `[C12]`).
 - Vận tốc ống, vận tốc miệng, hiệu suất quạt, bề dày tôn theo cỡ: CHƯA CÓ NGUYÊN VĂN quy chuẩn, là quy ước hoặc không tính.
 - Chưa có: Q riêng từng miệng hoặc gõ đè từng vùng; tự nhận ống vẽ hai mép và chữ cỡ ống có sẵn; tự tránh cột; dãy công suất động cơ;
@@ -211,7 +235,7 @@ Tổng 185,240 Pa, an toàn 10 % 18,524 Pa: `H cần = 203,764 Pa`. H chọn 250
 - `[C10]` D.3 — "a) Các gian phòng có diện tích đến 200 m2, được trang bị hệ thống chữa cháy tự động bằng bọt hoặc nước (trừ gian phòng hạng nguy hiểm cháy A, B, các gian phòng liên thông trực tiếp với các buồng thang bộ không nhiễm khói N2 và N3, và các gara ô tô kín với việc đỗ xe thủ công (lái xe phải tự đỗ xe));" "b) Các gian phòng được trang bị chữa cháy tự động bằng khí, bột, aerosol (trừ các gara giữ xe kín với việc đỗ xe thủ công);" — nguồn: `[D:87]`, `[D:89]`.
 - `[C11]` D.9 d (vị trí xả) — "Khói và sản phẩm cháy phải được xả ra bên ngoài nhà và công trình theo các phương án sau: − Xả lên trên mái nhà: phải bảo đảm khoảng cách tối thiểu 5 m từ vị trí xả khói đến cửa hút không khí của hệ thống cấp không khí chống khói." — nguồn: `[D:157]`, còn các phương án khác trong cùng đoạn.
 - `[C12]` D.14.5 — "Để bù lại khối tích khói đã bị hút ra khỏi khu vực được bảo vệ bởi hệ thống hút xả khói, phải thiết kế cấp không khí vào theo cơ chế tự nhiên hoặc cưỡng bức" — nguồn: `[D:267]`, `[D:269]`.
-- Hệ số phụ kiện: ASHRAE CR3-1, CR3-6 (ảnh trong bảng mẫu); fitting 2-1, 4-4, 4-5, 4-6, 5-3 của phụ lục Fitting Loss Coefficients, Principles of HVAC. Đây là tài liệu kỹ thuật, không phải quy chuẩn Việt Nam.
+- Hệ số phụ kiện: ASHRAE CR3-1, CR3-6 (ảnh trong bảng mẫu); fitting 2-1, 4-4, 4-5, 4-6, 5-3 của phụ lục Fitting Loss Coefficients, Principles of HVAC; các mã ER, SR, CR còn lại của ASHRAE Fundamentals 2001 SI, chương 34, trang 34.54–34.66. Đây là tài liệu kỹ thuật, không phải quy chuẩn Việt Nam.
 
 ## 10. Đối chiếu Excel tham khảo
 - Bảng mẫu `13_HUT_KHOI_BU_KHI/01_COT_AP_QUAT/BANG_TINH_COT_AP_QUAT.xlsx`: plugin dùng đúng công thức từng cột, ra đúng 499,30 / 658,43 / 1.105,51 Pa của mẫu. File Excel plugin xuất giữ 28 dòng đầu của mẫu, sinh thân bảng theo số dòng thật.
