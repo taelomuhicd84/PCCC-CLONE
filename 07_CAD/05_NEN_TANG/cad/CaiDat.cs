@@ -114,7 +114,7 @@ namespace TKPCCC
         }
 
         /// Trang Báo cháy lưu dây theo TÊN layer nên dây đã chọn phải đi theo dòng của nó. doi: mọi dòng lấy từ bảng cũ {tên cũ, tên mới}, kể cả dòng không đổi tên; null = cùng tên là cùng dòng.
-        /// Dòng mất, hoặc đổi cả tên lẫn mã: sang dòng còn đúng mã cũ (tên cũ trước, rồi dòng mới thêm). Không còn mã đó: theo dòng đổi tên, không có thì giữ tên đã chọn.
+        /// Dòng mất, hoặc đổi cả tên lẫn mã: sang dòng còn đúng mã cũ (tên cũ trước, rồi dòng mới thêm). Không còn mã đó: theo dòng đổi tên; dòng đã xoá thì về layer gốc PCCC_<mã>, giữ tên đã xoá thì dây không được đếm.
         public static void LuuLopDay(IEnumerable<string[]> ds, IEnumerable<string[]> doi = null)
         {
             Func<string, string> sach = x => (x ?? "").Replace("\"", "").Replace(";", ",").Replace("|", "/").Trim();
@@ -131,8 +131,8 @@ namespace TKPCCC
                 Func<string[], bool> cungMa = r => r[5] != "" && Cung(BoHe(r[5]), BoHe(c[5]));
                 string n = (doi ?? moi.Select(r => new[] { r[0], r[0] })).Where(x => Cung(x[0], l)).Select(x => sach(x[1])).FirstOrDefault();
                 if (n == null || !Cung(n, l) && !moi.Any(r => Cung(r[0], n) && cungMa(r)))
-                    n = moi.Where(cungMa).OrderBy(r => Cung(r[0], l) ? 0 : cu.Any(x => Cung(x[0], r[0])) ? 2 : 1).Select(r => r[0]).FirstOrDefault() ?? n;
-                if (n != null && n != l) Luu("day_" + v[0], n);
+                    n = moi.Where(cungMa).OrderBy(r => Cung(r[0], l) ? 0 : cu.Any(x => Cung(x[0], r[0])) ? 2 : 1).Select(r => r[0]).FirstOrDefault() ?? n ?? (c[5] == "" ? l : TenLop(c[5]));
+                if (n != l) Luu("day_" + v[0], n);
             }
         }
 

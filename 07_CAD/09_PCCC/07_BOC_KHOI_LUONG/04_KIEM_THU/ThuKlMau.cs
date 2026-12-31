@@ -320,7 +320,7 @@ namespace TKPCCC
             bang(new[] { "DAY A", "DAY C" }); string lan1 = CaiDat.DayVaiTro("zm"); bang(new[] { "DAY A", "DAY D" });
             k("doi ten layer hai lan: day da chon theo ten moi", lan1 == "DAY C" && CaiDat.DayVaiTro("zm") == "DAY D");
             bang(new[] { "DAY A" }); string xoa = CaiDat.DayVaiTro("zm"); CaiDat.LuuLopDay(new[] { new[] { "DAY N", "5", "Continuous", "BC", "", "DAY_NGUON_15_FR" } });
-            k("xoa dong layer: day sang dong cung ma, het dong cung ma thi giu ten", xoa == "DAY A" && CaiDat.DayVaiTro("zm") == "DAY A");
+            k("xoa dong layer: day sang dong cung ma, het dong cung ma thi ve layer goc", xoa == "DAY A" && CaiDat.DayVaiTro("zm") == "PCCC_DAY_BC");
             Action<string, string, string[][]> hai = (bc, ng, doi) => CaiDat.LuuLopDay(new[] { new[] { bc, "1", "Continuous", "BC", "", "DAY_BC" }, new[] { ng, "2", "Continuous", "BC", "", "DAY_NGUON_15_FR" } }, doi);
             hai("LOP 1", "LOP 2", null); CaiDat.Luu("day_zm", "LOP 1"); CaiDat.Luu("day_chuong", "LOP 2"); hai("LOP 2", "LOP 1", new[] { new[] { "LOP 1", "LOP 2" }, new[] { "LOP 2", "LOP 1" } });
             k("hoan doi ten hai dong: day theo dong cua no", CaiDat.DayVaiTro("zm") == "LOP 2" && CaiDat.DayVaiTro("chuong") == "LOP 1");

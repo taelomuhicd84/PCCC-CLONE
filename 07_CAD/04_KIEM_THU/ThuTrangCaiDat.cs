@@ -77,6 +77,8 @@ class ThuTrangCaiDat {
     dat(new[] { D("PCCC_DAY_BC_10", "DAY_BC"), D("FA 10", "DAY_BC_10") }); chon("zm", "PCCC_DAY_BC_10"); chon("cm", "FA 10"); nut("Mặc định").PerformClick(); luu(); K("dong mang ten layer goc cua ma khac, bam Mac dinh: day theo ma", zc() == "PCCC_DAY_BC, PCCC_DAY_BC_10 ", zc());
     dat(new[] { D("FA C", "DAY_BC"), D("FA A", "DAY_BC"), D("FA B", "DAY_NGUON_15_FR") }); chon("zm", "FA A"); chon("cm", "FA C"); de(1, "FA B", "DAY_NGUON_15_FR"); de(2, "FA A", "DAY_BC"); luu(); K("doi cho hai dong, dong khac cung ma dung truoc: day giu nguyen", zc() == "FA A, FA C ", zc());
     g.CurrentCell = g.Rows[hang("FA A")].Cells[0]; nut("Xoá dòng").PerformClick(); g.Rows.Add("FA D", "1", "Continuous", "BC", "", "DAY_BC"); luu(); K("xoa dong cua day roi them dong cung ma: day sang dong moi them", zc() == "FA D, FA C ", zc());
+    dat(new[] { D("PCCC_DAY_BC", "DAY_BC"), D("FA NGUON", "DAY_NGUON_15_FR") }); chon("zm", "PCCC_DAY_BC"); chon("cm", "FA NGUON"); ten("PCCC_DAY_BC", "FA LOOP"); luu(); g.CurrentCell = g.Rows[hang("FA LOOP")].Cells[0]; nut("Xoá dòng").PerformClick(); luu(); K("doi ten roi xoa dong duy nhat cua ma: day ve layer goc", zc() == "PCCC_DAY_BC, FA NGUON ", zc());
+    nut("Mặc định").PerformClick(); luu(); K("roi bam Mac dinh: day van o layer goc", zc() == "PCCC_DAY_BC, PCCC_DAY_NGUON_15_FR ", zc());
     w.Dispose(); File.Delete(f); Console.WriteLine(sai == 0 ? "TAT CA DAT" : "CO " + sai + " LOI"); return sai;
   }
 }
