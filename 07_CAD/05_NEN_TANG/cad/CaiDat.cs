@@ -114,25 +114,26 @@ namespace TKPCCC
         }
 
         /// Trang Báo cháy lưu dây theo TÊN layer nên dây đã chọn phải đi theo dòng của nó. doi: mọi dòng lấy từ bảng cũ {tên cũ, tên mới}, kể cả dòng không đổi tên; null = cùng tên là cùng dòng.
-        /// Dòng mất, hoặc đổi cả tên lẫn mã: sang dòng còn đúng mã cũ (tên cũ trước, rồi dòng mới thêm). Không còn mã đó: theo dòng đổi tên; dòng đã xoá thì về layer gốc PCCC_<mã>, giữ tên đã xoá thì dây không được đếm.
+        /// Dòng mất, hoặc đổi cả tên lẫn mã: sang dòng còn đúng mã cũ (tên cũ trước, rồi dòng mới thêm). Không còn mã đó: theo dòng đổi tên; dòng đã xoá thì về layer gốc PCCC_<mã> (dòng không ghi mã: layer mặc định của vai trò), giữ tên đã xoá thì dây không được đếm.
         public static void LuuLopDay(IEnumerable<string[]> ds, IEnumerable<string[]> doi = null)
         {
             Func<string, string> sach = x => (x ?? "").Replace("\"", "").Replace(";", ",").Replace("|", "/").Trim();
             List<string[]> cu = LopDay();
+            string[] day = VAI_TRO.Select(v => doi == null ? Doc("day_" + v[0], DayVaiTro(v[0])) : DayVaiTro(v[0])).ToArray(); // layer đang vẽ, kể cả vai trò chưa lưu lần nào; thẻ Layer (doi null) đã đổi khoá trước khi gọi
             string s = string.Join(";", ds.Where(r => r.Length > 0 && (r[0] ?? "").Trim() != "").Select(r => string.Join("|", Enumerable.Range(0, 6).Select(i => i < r.Length ? sach(r[i]) : ""))));
             Luu("lop_day", s);
             if (Doc("lop_day", "") != s) return; // chưa ghi được: đừng đổi dây đã chọn
             List<string[]> moi = TachLop(s);
-            foreach (string[] v in VAI_TRO)
+            for (int k = 0; k < day.Length; k++)
             {
-                string l = Doc("day_" + v[0], "");
+                string l = day[k], khoa = "day_" + VAI_TRO[k][0];
                 string[] c = cu.FirstOrDefault(r => Cung(r[0], l));
                 if (c == null) continue;
                 Func<string[], bool> cungMa = r => r[5] != "" && Cung(BoHe(r[5]), BoHe(c[5]));
                 string n = (doi ?? moi.Select(r => new[] { r[0], r[0] })).Where(x => Cung(x[0], l)).Select(x => sach(x[1])).FirstOrDefault();
                 if (n == null || !Cung(n, l) && !moi.Any(r => Cung(r[0], n) && cungMa(r)))
-                    n = moi.Where(cungMa).OrderBy(r => Cung(r[0], l) ? 0 : cu.Any(x => Cung(x[0], r[0])) ? 2 : 1).Select(r => r[0]).FirstOrDefault() ?? n ?? (c[5] == "" ? l : TenLop(c[5]));
-                if (n != l) Luu("day_" + v[0], n);
+                    n = moi.Where(cungMa).OrderBy(r => Cung(r[0], l) ? 0 : cu.Any(x => Cung(x[0], r[0])) ? 2 : 1).Select(r => r[0]).FirstOrDefault() ?? n ?? TenLop(c[5] != "" ? c[5] : VAI_TRO[k][2].Substring(5));
+                if (n != Doc(khoa, "")) Luu(khoa, n);
             }
         }
 

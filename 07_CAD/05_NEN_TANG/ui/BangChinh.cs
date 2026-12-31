@@ -451,7 +451,7 @@ namespace TKPCCC
                 List<int> xoa = g.SelectedCells.Cast<DataGridViewCell>().Select(c => c.RowIndex).Distinct().OrderByDescending(i => i).ToList();
                 foreach (int i in xoa) g.Rows.RemoveAt(i);
             });
-            nut("Mặc định", 152, 196, 70, delegate { nap(CaiDat.LOP_MAC_DINH); });
+            nut("Mặc định", 152, 196, 70, delegate { nap(CaiDat.LOP_MAC_DINH); foreach (DataGridViewRow r in g.Rows) r.Tag = ""; }); // Tag rỗng: dòng mẫu, dây theo mã chứ không theo tên trùng
             NutBo luu = nut("Lưu", 226, 196, 74, delegate
             {
                 GiaoDien.An(delegate
@@ -467,7 +467,7 @@ namespace TKPCCC
                         if (ds.Any(x => string.Equals(x[0], d[0], StringComparison.OrdinalIgnoreCase))) throw new System.Exception("Layer " + d[0] + " lặp hai dòng: xoá một dòng.");
                         if (d[5] != "" && !d[0].Equals("PCCC_" + d[5], StringComparison.OrdinalIgnoreCase) && !maLop.Contains(d[5]) && !maLop.Contains("he:" + d[5])) throw new System.Exception("Layer " + d[0] + ": không có mã dây, ống \"" + d[5] + "\" trong danh mục.");
                         ds.Add(d);
-                        if (r.Tag != null) doi.Add(new[] { (string)r.Tag, d[0] });
+                        doi.Add(new[] { (string)r.Tag ?? d[0], d[0] }); // dòng tự thêm mà trùng tên dòng vừa xoá: coi là dòng đó
                     }
                     if (CaiDat.Doc("lop_day", "") != goc) { napFile(); throw new System.Exception("Chưa lưu: bảng layer vừa đổi ở nơi khác (thẻ Layer, PCCC_KL_LAYER hoặc AutoCAD khác). Lưới đã nạp bảng mới, sửa lại rồi bấm Lưu."); }
                     CaiDat.LuuLopDay(ds, doi);

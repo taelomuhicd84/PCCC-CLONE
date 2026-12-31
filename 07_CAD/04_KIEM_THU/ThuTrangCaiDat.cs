@@ -79,6 +79,16 @@ class ThuTrangCaiDat {
     g.CurrentCell = g.Rows[hang("FA A")].Cells[0]; nut("Xoá dòng").PerformClick(); g.Rows.Add("FA D", "1", "Continuous", "BC", "", "DAY_BC"); luu(); K("xoa dong cua day roi them dong cung ma: day sang dong moi them", zc() == "FA D, FA C ", zc());
     dat(new[] { D("PCCC_DAY_BC", "DAY_BC"), D("FA NGUON", "DAY_NGUON_15_FR") }); chon("zm", "PCCC_DAY_BC"); chon("cm", "FA NGUON"); ten("PCCC_DAY_BC", "FA LOOP"); luu(); g.CurrentCell = g.Rows[hang("FA LOOP")].Cells[0]; nut("Xoá dòng").PerformClick(); luu(); K("doi ten roi xoa dong duy nhat cua ma: day ve layer goc", zc() == "PCCC_DAY_BC, FA NGUON ", zc());
     nut("Mặc định").PerformClick(); luu(); K("roi bam Mac dinh: day van o layer goc", zc() == "PCCC_DAY_BC, PCCC_DAY_NGUON_15_FR ", zc());
+    Action<string> tep = s => { File.WriteAllText(f, s); sang(); ve(); }; Action<string, string> ma = (a, b) => g.Rows[hang(a)].Cells[5].Value = b; Action<string> xoa = t => { g.CurrentCell = g.Rows[hang(t)].Cells[0]; nut("Xoá dòng").PerformClick(); };
+    tep("{}"); ten("PCCC_DAY_BC", "FA LOOP"); luu(); ma("FA LOOP", "DAY_BC_10"); luu(); K("may moi, chua co khoa day_: doi ten roi sua ma, day theo dong", zc() == "FA LOOP, FA LOOP ", zc());
+    tep("{}"); ten("PCCC_DAY_BC", "FA LOOP"); ma("FA LOOP", "DAY_BC_10"); luu(); K("may moi: sua ca ten lan ma mot lan, day theo dong", zc() == "FA LOOP, FA LOOP ", zc());
+    tep("{\"lop_day\":\"FA LOOP|1|Continuous|BC||DAY_BC\",\"day_zm\":\"PCCC_DAY_BC\"}"); ma("FA LOOP", "DAY_BC_10"); luu(); K("khoa con ten goc, bang da doi ten tu ban cu: day theo dong", zc() == "FA LOOP, FA LOOP ", zc());
+    foreach (string m in new[] { "DAY_BC_10", "" })
+    {
+        dat(new[] { D("PCCC_DAY_BC", "DAY_BC"), D("FA ZM", "DAY_BC") }); chon("zm", "FA ZM"); xoa("FA ZM"); g.Rows.Add("FA ZM", "1", "Continuous", "BC", "", m); luu(); if (m == "") { ma("FA ZM", "DAY_BC"); luu(); }
+        K("xoa dong roi them lai dung ten, " + (m == "" ? "dien ma sau" : "ma khac") + ": day giu layer", zc() == "FA ZM, PCCC_DAY_BC ", zc());
+    }
+    dat(new[] { D("FA LOOP", "DAY_BC"), D("FA ZM", "") }); chon("zm", "FA ZM"); chon("cm", "FA LOOP"); xoa("FA ZM"); luu(); K("xoa dong khong ghi ma: day ve layer mac dinh cua vai tro", zc() == "FA LOOP, FA LOOP ", zc());
     w.Dispose(); File.Delete(f); Console.WriteLine(sai == 0 ? "TAT CA DAT" : "CO " + sai + " LOI"); return sai;
   }
 }
