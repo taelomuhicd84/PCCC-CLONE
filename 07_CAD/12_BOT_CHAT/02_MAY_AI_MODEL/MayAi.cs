@@ -160,10 +160,9 @@ namespace TKPCCC
 
         internal static string Ngoac(string s) { return KhoPhien.Ngoac(s); }
 
-        /// Lời nhắn gửi AI: dau (vd bản vẽ của lời nhắn) + thư mục gắn kèm + vùng chọn CAD + ảnh + câu. kem = dòng đính kèm hiện trong bong bóng.
-        string Soan(string cau, string dau, out string kem)
+        /// Lời nhắn gửi AI: dau (vd bản vẽ của lời nhắn) + thư mục gắn kèm (co: những thư mục có thật) + vùng chọn CAD + ảnh + câu. kem = dòng đính kèm hiện trong bong bóng.
+        string Soan(string cau, string dau, List<string> co, out string kem)
         {
-            List<string> co = thuMuc.Where(Directory.Exists).ToList();
             List<string> anhCo = anh.Where(File.Exists).ToList();
             string vung = MoTaVung(ai == 0);
             kem = (vung != "" ? "\n[vùng chọn " + vungId.Length + " đối tượng]" : "") + (anhCo.Count > 0 ? "\n[" + anhCo.Count + " ảnh]" : "");
@@ -181,8 +180,10 @@ namespace TKPCCC
             string model = ModelCli(), effort = EffortDang() ?? "high";
             if (aiPhien != ai) { phien = null; linkTen = null; tach = false; noiChung = false; }
             string lam = ThuMucLam() ?? cad;
+            // AI tự sửa tệp trong thư mục làm việc: khung ghi dự án nào thì chạy đúng ở đó, không thì thôi.
+            if (!CoThat(lam)) { trangThai.Text = "Không thấy thư mục dự án " + lam + ": cắm lại ổ, nối lại mạng, hoặc bấm nút dự án chọn thư mục khác."; return false; }
             bool laCad = string.Equals(lam.TrimEnd('\\'), cad.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
-            List<string> co = thuMuc.Where(Directory.Exists).ToList();
+            List<string> mat = thuMuc.Concat(skill).Where(d => !CoThat(d)).ToList(), co = thuMuc.Except(mat).ToList();
             List<string> anhCo = anh.Where(File.Exists).ToList();
             // Dự án khác 07_CAD\: vẫn gắn 07_CAD\ (skill vẽ CAD tkpccc-ve-cad, luật) bằng --add-dir.
             // Claude luôn gắn thư mục ảnh: ảnh đính kèm lời nhắn gửi gấp giữa lượt cũng đọc được.
@@ -190,7 +191,7 @@ namespace TKPCCC
             string themDir = string.Concat(co.Select(d => " --add-dir " + Ngoac(d))) + (anhCo.Count > 0 || ai == 0 ? " --add-dir " + Ngoac(THU_MUC_ANH) : "")
                 + (laCad ? "" : " --add-dir " + Ngoac(cad));
             string coSkill = "";
-            foreach (string d in skill.Where(Directory.Exists))
+            foreach (string d in skill.Except(mat))
             {
                 string tienTo, ms;
                 coSkill += ai == 0 ? KhoPhien.CoSkill(d, out tienTo, out ms) : " --add-dir " + Ngoac(d);
@@ -201,7 +202,7 @@ namespace TKPCCC
             string banVe = dv == null || ai != 0 ? null : dv.Name;
             string bvMoi = banVe != null && (phien == null || !string.Equals(banVe, banVeTruoc, StringComparison.OrdinalIgnoreCase))
                 ? "Bản vẽ của lời nhắn này: \"" + Path.GetFileName(banVe) + "\" (" + banVe + "). Công cụ cad tự chạy trên bản vẽ này kể cả khi tôi sang tab khác, không cần ghi ban_ve.\n\n" : "";
-            string kem, gui1 = Soan(cau, bvMoi, out kem);
+            string kem, gui1 = Soan(cau, bvMoi, co, out kem);
 
             bool quaCmd;
             string exe, doiSo;
@@ -209,6 +210,8 @@ namespace TKPCCC
             {
                 exe = Tim(new[] { "claude.exe", "claude.cmd" }, new[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "bin") }, out quaCmd);
                 if (exe == null) { Ghi(null, CAI_CLAUDE, GiaoDien.Do); return false; }
+                // cmd.exe không nhận thư mục \\máy\...: tự chuyển sang C:\Windows rồi chạy.
+                if (quaCmd && lam.StartsWith("\\\\")) { trangThai.Text = "Claude cài bằng npm không chạy được ở thư mục mạng " + lam + ": gắn thành ổ đĩa (vd Z:) rồi chọn lại, hoặc cài bản claude.exe."; return false; }
                 // Như runner/src/engines/claude.ts: không API key, không nạp cài đặt cá nhân (chỉ project, local của thư mục dự án); thêm MCP cad (đường dẫn
                 // tuyệt đối: thư mục làm việc có thể khác 07_CAD\). Người dùng 19/11 ("như VS Code, bot phải ghi được file"): đọc + Edit/Write + Skill + 3 công cụ
                 // cad; --permission-mode acceptEdits tự duyệt sửa file trong thư mục dự án + thư mục --add-dir (ngoài đó Claude Code vẫn từ chối).
@@ -244,6 +247,7 @@ namespace TKPCCC
             if (ai == 0) DatTk(si, TkChon());
 
             Ghi("Bạn", cau + kem, GiaoDien.Xanh, anhCo);
+            if (mat.Count > 0) Ghi(null, "Không thấy thư mục gắn kèm: " + string.Join(", ", mat) + ". Lượt này AI không đọc được.", GiaoDien.Do);
             BoDinhKem();
             aiPhien = ai;
             daChuyen = false;
@@ -401,7 +405,24 @@ namespace TKPCCC
             nutGui.Nen = GiaoDien.XanhDam;
             goiY.SetToolTip(nutGui, "Gửi (Enter)");
             nutGui.Invalidate();
-            if (hangCho.Count > 0) { string cau = hangCho.Dequeue(); BeginInvoke((Action)delegate { GiaoDien.An(delegate { Gui(cau); }); }); }
+            if (hangCho.Count > 0) BeginInvoke((Action)delegate { GiaoDien.An(GuiHang); });
+        }
+
+        /// Gửi câu đầu hàng chờ. Không chạy được (mất thư mục dự án, CLI hỏng) thì trả cả hàng về ô nhập: để lại thì câu sau tự chạy ở dự án chọn sau đó.
+        void GuiHang()
+        {
+            if (p != null || hangCho.Count == 0) return;
+            string cau = hangCho.Dequeue();
+            try { Gui(cau); }
+            finally
+            {
+                if (p == null)
+                {
+                    nhap.Text = string.Join("\r\n", new[] { cau }.Concat(hangCho).Concat(new[] { nhap.Text })).Trim();
+                    nhap.SelectionStart = nhap.TextLength; // đang gõ dở thì gõ tiếp ở cuối
+                    hangCho.Clear();
+                }
+            }
         }
 
         // ---------- Hỏi quyền (--permission-prompt-tool stdio) ----------

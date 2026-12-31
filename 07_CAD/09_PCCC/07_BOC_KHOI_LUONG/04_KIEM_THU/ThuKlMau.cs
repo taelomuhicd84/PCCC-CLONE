@@ -312,6 +312,19 @@ namespace TKPCCC
             int hut = 0; nen = new Thread(() => { for (int i = 0; i < 100; i++) CaiDat.Luu("thu_doc_" + i, "1"); }); nen.Start();
             while (nen.IsAlive) if (CaiDat.LopDay()[0][0] != "CHUONG 2") hut++;
             k("vua luu vua doc: doc ra bang that, khong lan luu nao hong", hut == 0 && CaiDat.DocTatCa().Keys.Count(x => x.StartsWith("thu_doc_")) == 100);
+            string duong = @"D:\Du an\A|\\may\chung\"; CaiDat.Luu("thu_duong", duong); CaiDat.Luu("thu_x", "2"); // lưu khoá khác: ghi lại cả tệp
+            k("duong dan giu du dau gach nguoc", CaiDat.Doc("thu_duong", "") == duong);
+            // trang Báo cháy lưu dây theo tên layer: đổi tên trong bảng thì theo tên mới, đúng dòng khi hai dòng cùng mã
+            Action<string[]> bang = ten => CaiDat.LuuLopDay(ten.Select(x => new[] { x, "1", "Continuous", "BC", "", "DAY_BC" }));
+            bang(new[] { "DAY A", "DAY B" }); CaiDat.Luu("day_zm", "DAY B");
+            bang(new[] { "DAY A", "DAY C" }); string lan1 = CaiDat.DayVaiTro("zm"); bang(new[] { "DAY A", "DAY D" });
+            k("doi ten layer hai lan: day da chon theo ten moi", lan1 == "DAY C" && CaiDat.DayVaiTro("zm") == "DAY D");
+            bang(new[] { "DAY A" }); string xoa = CaiDat.DayVaiTro("zm"); CaiDat.LuuLopDay(new[] { new[] { "DAY N", "5", "Continuous", "BC", "", "DAY_NGUON_15_FR" } });
+            k("xoa dong layer: day sang dong cung ma, het dong cung ma thi giu ten", xoa == "DAY A" && CaiDat.DayVaiTro("zm") == "DAY A");
+            Action<string, string, string[][]> hai = (bc, ng, doi) => CaiDat.LuuLopDay(new[] { new[] { bc, "1", "Continuous", "BC", "", "DAY_BC" }, new[] { ng, "2", "Continuous", "BC", "", "DAY_NGUON_15_FR" } }, doi);
+            hai("LOP 1", "LOP 2", null); CaiDat.Luu("day_zm", "LOP 1"); CaiDat.Luu("day_chuong", "LOP 2"); hai("LOP 2", "LOP 1", new[] { new[] { "LOP 1", "LOP 2" }, new[] { "LOP 2", "LOP 1" } });
+            k("hoan doi ten hai dong: day theo dong cua no", CaiDat.DayVaiTro("zm") == "LOP 2" && CaiDat.DayVaiTro("chuong") == "LOP 1");
+            hai("LOP 1", "LOP 2", null); k("sua cot Ma, giu ten: day giu layer da chon", CaiDat.DayVaiTro("zm") == "LOP 2" && CaiDat.DayVaiTro("chuong") == "LOP 1");
             File.WriteAllText(tep, goc);
             CaiDat.Luu("lop_day", giu);
         }

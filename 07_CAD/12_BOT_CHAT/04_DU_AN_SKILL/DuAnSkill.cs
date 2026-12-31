@@ -37,18 +37,18 @@ namespace TKPCCC
 
         // ---------- Model ----------
 
-        /// Thư mục dự án đang chọn; null = mặc định (<repo>\cad).
-        string DuAn()
-        {
-            string d = GiaoDien.DocCaiDat("chat_du_an", "");
-            return d == "" ? null : d;
-        }
+        /// Thư mục dự án đang chọn; null = mặc định (<repo>\cad). Đọc tệp cài đặt một lần lúc mở khung: AutoCAD khác đổi dự án thì khung này vẫn giữ dự án của mình.
+        string duAn = GiaoDien.DocCaiDat("chat_du_an", "");
+        string DuAn() { return duAn.Contains("\\") ? duAn : null; } // không có dấu \ = giá trị hỏng của bản cũ ("D:Du anA")
 
-        /// Thư mục làm việc của CLI: dự án đang chọn (còn tồn tại), không thì <repo>\cad.
-        string ThuMucLam()
+        /// Thư mục làm việc của CLI: dự án đang chọn, không chọn thì <repo>\cad. Có thể đã mất (rút ổ, đổi tên): Gui kiểm và báo, không tự chuyển chỗ khác.
+        string ThuMucLam() { return DuAn() ?? ThuMucCad(); }
+
+        /// Thư mục có thật. Máy chủ mạng đang tắt thì Directory.Exists đứng gần 30 giây, AutoCAD treo theo: chỉ chờ 5 giây.
+        internal static bool CoThat(string d)
         {
-            string d = DuAn();
-            return d != null && Directory.Exists(d) ? d : ThuMucCad();
+            System.Threading.Tasks.Task<bool> t = System.Threading.Tasks.Task.Factory.StartNew(() => Directory.Exists(d));
+            return t.Wait(5000) && t.Result;
         }
 
         void VeDuAn()
@@ -79,7 +79,8 @@ namespace TKPCCC
                 if (duAnDs.Count > 8) duAnDs.RemoveRange(8, duAnDs.Count - 8);
                 GiaoDien.LuuCaiDat("chat_du_an_ds", string.Join("|", duAnDs));
             }
-            GiaoDien.LuuCaiDat("chat_du_an", d ?? "");
+            duAn = d ?? "";
+            GiaoDien.LuuCaiDat("chat_du_an", duAn);
             VeDuAn();
         }
 

@@ -35,7 +35,7 @@ namespace TKPCCC
                 string link = "vscode://anthropic.claude-code/open?session=" + phien;
                 bool quaCmd;
                 string code = Tim(new[] { "code.cmd", "code.exe" }, new string[0], out quaCmd);
-                if (code == null || phienCwd == null || !Directory.Exists(phienCwd)) { Process.Start(link); trangThai.Text = "Đã gửi phiên sang VS Code."; return; }
+                if (code == null || phienCwd == null || !CoThat(phienCwd)) { Process.Start(link); trangThai.Text = "Đã gửi phiên sang VS Code."; return; }
                 ProcessStartInfo si = quaCmd ? new ProcessStartInfo("cmd.exe", "/d /s /c \"\"" + code + "\" " + Ngoac(phienCwd) + "\"") : new ProcessStartInfo(code, Ngoac(phienCwd));
                 si.UseShellExecute = false;
                 si.CreateNoWindow = true;
@@ -98,7 +98,7 @@ namespace TKPCCC
                 GiaoDien.LuuCaiDat("chat_ai", ai == 0 ? "claude" : "gemini");
                 VeModel();
             }
-            if (x.Cwd != null && Directory.Exists(x.Cwd) && !string.Equals(x.Cwd.TrimEnd('\\'), (ThuMucLam() ?? "").TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
+            if (x.Cwd != null && CoThat(x.Cwd) && !string.Equals(x.Cwd.TrimEnd('\\'), (ThuMucLam() ?? "").TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))
                 DatDuAn(x.Cwd);
             XoaTin();
             phien = x.Id;

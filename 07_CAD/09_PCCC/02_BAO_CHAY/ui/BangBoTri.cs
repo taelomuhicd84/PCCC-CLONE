@@ -438,6 +438,7 @@ namespace TKPCCC
         // ---------- Mục 6: đi dây báo cháy (người dùng 16/11): hệ thường / hệ địa chỉ, chọn layer dây cho từng loại thiết bị ----------
         readonly RadioButton heThuong = new RadioButton(), heDiaChi = new RadioButton();
         readonly List<KeyValuePair<string, ComboBox>> chonDay = new List<KeyValuePair<string, ComboBox>>();
+        bool dangNap; // NapChonDay đang đặt ô chọn: không phải người dùng chọn, không lưu
 
         void TaoDiDay()
         {
@@ -477,7 +478,7 @@ namespace TKPCCC
                 c.DropDownStyle = ComboBoxStyle.DropDownList;
                 c.Width = 170;
                 c.AccessibleName = "Dây " + v[1];
-                c.SelectedIndexChanged += delegate { if (c.SelectedItem != null) GiaoDien.LuuCaiDat("day_" + khoa, c.SelectedItem.ToString()); };
+                c.SelectedIndexChanged += delegate { if (!dangNap && c.SelectedItem != null) GiaoDien.LuuCaiDat("day_" + khoa, c.SelectedItem.ToString()); };
                 bang.Controls.Add(l);
                 bang.Controls.Add(c);
                 chonDay.Add(new KeyValuePair<string, ComboBox>(khoa, c));
@@ -513,7 +514,7 @@ namespace TKPCCC
                 c.Items.Clear();
                 foreach (string l in lop) c.Items.Add(l);
                 if (!lop.Contains(dang)) c.Items.Add(dang); // layer đã xoá khỏi bảng: vẫn hiện để biết đang dùng gì
-                c.SelectedItem = dang;
+                dangNap = true; c.SelectedItem = dang; dangNap = false;
                 c.EndUpdate();
             }
         }

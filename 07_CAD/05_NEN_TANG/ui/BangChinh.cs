@@ -421,7 +421,12 @@ namespace TKPCCC
             }
             g.Columns[5].DisplayIndex = 1; // mã đứng cạnh tên layer, thứ tự cột trong bảng lưu giữ nguyên
             Action<IEnumerable<string[]>> nap = delegate(IEnumerable<string[]> ds) { g.Rows.Clear(); foreach (string[] r in ds) g.Rows.Add(r[0], r[1], r[2], new[] { "CC", "GIO", "TB" }.Contains(r[3]) ? r[3] : "BC", r[4], r[5]); };
-            nap(CaiDat.LopDay());
+            // goc: bảng trong file lúc nạp, khác đi là thẻ Layer hay AutoCAD khác đã sửa. luoi: lưới lúc nạp, khác đi là người dùng đang sửa dở.
+            string goc = null, luoi = null;
+            Func<string> chup = delegate { return string.Join(";", g.Rows.Cast<DataGridViewRow>().Select(r => string.Join("|", r.Cells.Cast<DataGridViewCell>().Select(c => Convert.ToString(c.Value))))); };
+            Action napFile = delegate { goc = CaiDat.Doc("lop_day", ""); nap(CaiDat.LopDay()); foreach (DataGridViewRow r in g.Rows) r.Tag = r.Cells[0].Value; luoi = chup(); }; // Tag: tên trong file, lúc Lưu biết dòng nào là dòng nào
+            napFile();
+            p.VisibleChanged += delegate { if (p.Visible && !g.IsCurrentCellDirty && chup() == luoi) napFile(); };
             p.Controls.Add(g);
 
             Label tb = new Label();
@@ -451,7 +456,7 @@ namespace TKPCCC
             {
                 GiaoDien.An(delegate
                 {
-                    List<string[]> ds = new List<string[]>();
+                    List<string[]> ds = new List<string[]>(), doi = new List<string[]>();
                     HashSet<string> maLop = new HashSet<string>(Lenh.KL_DsLopMau().Select(l => l.Ma), StringComparer.OrdinalIgnoreCase);
                     foreach (DataGridViewRow r in g.Rows)
                     {
@@ -462,9 +467,11 @@ namespace TKPCCC
                         if (ds.Any(x => string.Equals(x[0], d[0], StringComparison.OrdinalIgnoreCase))) throw new System.Exception("Layer " + d[0] + " lặp hai dòng: xoá một dòng.");
                         if (d[5] != "" && !d[0].Equals("PCCC_" + d[5], StringComparison.OrdinalIgnoreCase) && !maLop.Contains(d[5]) && !maLop.Contains("he:" + d[5])) throw new System.Exception("Layer " + d[0] + ": không có mã dây, ống \"" + d[5] + "\" trong danh mục.");
                         ds.Add(d);
+                        if (r.Tag != null) doi.Add(new[] { (string)r.Tag, d[0] });
                     }
-                    CaiDat.LuuLopDay(ds);
-                    nap(CaiDat.LopDay());
+                    if (CaiDat.Doc("lop_day", "") != goc) { napFile(); throw new System.Exception("Chưa lưu: bảng layer vừa đổi ở nơi khác (thẻ Layer, PCCC_KL_LAYER hoặc AutoCAD khác). Lưới đã nạp bảng mới, sửa lại rồi bấm Lưu."); }
+                    CaiDat.LuuLopDay(ds, doi);
+                    napFile();
                     tb.Text = "Đã lưu " + ds.Count + " layer. Trang Báo cháy đọc lại khi mở.";
                 });
             });

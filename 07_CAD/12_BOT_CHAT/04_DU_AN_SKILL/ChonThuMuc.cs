@@ -76,7 +76,7 @@ namespace TKPCCC
         /// Hộp chọn thư mục kiểu Explorer. Mở ở thư mục trong clipboard (nếu có), không thì batDau. null = bỏ.
         public static string Hoi(IWin32Window chu, string tieuDe, string batDau)
         {
-            string moTai = TuClipboard() ?? (batDau != null && Directory.Exists(batDau) ? batDau : null);
+            string moTai = TuClipboard() ?? (batDau != null && BotChat.CoThat(batDau) ? batDau : null);
             try
             {
                 IFileDialog d = (IFileDialog)new FileOpenDialogCom();

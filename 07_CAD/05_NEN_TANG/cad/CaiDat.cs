@@ -44,8 +44,8 @@ namespace TKPCCC
         {
             Dictionary<string, string> d = new Dictionary<string, string>();
             if (File.Exists(FileCaiDat))
-                foreach (Match m in Regex.Matches(File.ReadAllText(FileCaiDat, Encoding.UTF8), "\"([A-Za-z_0-9]+)\"\\s*:\\s*\"([^\"\\\\]*)\""))
-                    d[m.Groups[1].Value] = m.Groups[2].Value;
+                foreach (Match m in Regex.Matches(File.ReadAllText(FileCaiDat, Encoding.UTF8), "\"([A-Za-z_0-9]+)\"\\s*:\\s*\"([^\"\\\\]*(?:\\\\\\\\[^\"\\\\]*)*)\""))
+                    d[m.Groups[1].Value] = m.Groups[2].Value.Replace("\\\\", "\\");
             return d;
         }
 
@@ -61,7 +61,7 @@ namespace TKPCCC
             return DocTatCa().TryGetValue(khoa, out v) && v != "" ? v : macDinh;
         }
 
-        /// Ghi một khoá, giữ các khoá khác (giá trị bỏ dấu " và \ để JSON luôn hợp lệ).
+        /// Ghi một khoá, giữ các khoá khác (giá trị bỏ dấu ", dấu \ ghi thành \\ để JSON luôn hợp lệ).
         public static void Luu(string khoa, string giaTri)
         {
             try
@@ -69,9 +69,9 @@ namespace TKPCCC
                 Giu(delegate
                 {
                     Dictionary<string, string> d = DocFile(); // không đọc được thì thôi ghi: ghi từ bảng rỗng là mất mọi khoá khác
-                    d[khoa] = (giaTri ?? "").Replace("\"", "").Replace("\\", "");
+                    d[khoa] = (giaTri ?? "").Replace("\"", "");
                     List<string> dong = new List<string>();
-                    foreach (KeyValuePair<string, string> p in d) dong.Add("  \"" + p.Key + "\": \"" + p.Value + "\"");
+                    foreach (KeyValuePair<string, string> p in d) dong.Add("  \"" + p.Key + "\": \"" + p.Value.Replace("\\", "\\\\") + "\"");
                     Directory.CreateDirectory(Path.GetDirectoryName(FileCaiDat));
                     File.WriteAllText(FileCaiDat, "{\r\n" + string.Join(",\r\n", dong) + "\r\n}\r\n", new UTF8Encoding(false));
                     return d;
@@ -92,9 +92,10 @@ namespace TKPCCC
             new[] { "PCCC_ONG_DN25", "3", "Continuous", "CC", "Ống nhánh sprinkler", "ONG_DN25" },
         };
 
-        public static List<string[]> LopDay()
+        public static List<string[]> LopDay() { return TachLop(Doc("lop_day", "")); }
+
+        static List<string[]> TachLop(string s)
         {
-            string s = Doc("lop_day", "");
             if (s == "") return LOP_MAC_DINH.Select(x => (string[])x.Clone()).ToList();
             List<string[]> kq = new List<string[]>();
             foreach (string dong in s.Split(';'))
@@ -112,11 +113,30 @@ namespace TKPCCC
             return kq;
         }
 
-        public static void LuuLopDay(IEnumerable<string[]> ds)
+        /// Trang Báo cháy lưu dây theo TÊN layer nên dây đã chọn phải đi theo dòng của nó. doi: mọi dòng lấy từ bảng cũ {tên cũ, tên mới}, kể cả dòng không đổi tên; null = cùng tên là cùng dòng.
+        /// Dòng mất, hoặc đổi cả tên lẫn mã: sang dòng còn đúng mã cũ (tên cũ trước, rồi dòng mới thêm). Không còn mã đó: theo dòng đổi tên, không có thì giữ tên đã chọn.
+        public static void LuuLopDay(IEnumerable<string[]> ds, IEnumerable<string[]> doi = null)
         {
-            Luu("lop_day", string.Join(";", ds.Where(r => r.Length > 0 && (r[0] ?? "").Trim() != "")
-                .Select(r => string.Join("|", Enumerable.Range(0, 6).Select(i => i < r.Length ? (r[i] ?? "").Replace(";", ",").Replace("|", "/").Trim() : "")))));
+            Func<string, string> sach = x => (x ?? "").Replace("\"", "").Replace(";", ",").Replace("|", "/").Trim();
+            List<string[]> cu = LopDay();
+            string s = string.Join(";", ds.Where(r => r.Length > 0 && (r[0] ?? "").Trim() != "").Select(r => string.Join("|", Enumerable.Range(0, 6).Select(i => i < r.Length ? sach(r[i]) : ""))));
+            Luu("lop_day", s);
+            if (Doc("lop_day", "") != s) return; // chưa ghi được: đừng đổi dây đã chọn
+            List<string[]> moi = TachLop(s);
+            foreach (string[] v in VAI_TRO)
+            {
+                string l = Doc("day_" + v[0], "");
+                string[] c = cu.FirstOrDefault(r => Cung(r[0], l));
+                if (c == null) continue;
+                Func<string[], bool> cungMa = r => r[5] != "" && Cung(BoHe(r[5]), BoHe(c[5]));
+                string n = (doi ?? moi.Select(r => new[] { r[0], r[0] })).Where(x => Cung(x[0], l)).Select(x => sach(x[1])).FirstOrDefault();
+                if (n == null || !Cung(n, l) && !moi.Any(r => Cung(r[0], n) && cungMa(r)))
+                    n = moi.Where(cungMa).OrderBy(r => Cung(r[0], l) ? 0 : cu.Any(x => Cung(x[0], r[0])) ? 2 : 1).Select(r => r[0]).FirstOrDefault() ?? n;
+                if (n != null && n != l) Luu("day_" + v[0], n);
+            }
         }
+
+        static bool Cung(string a, string b) { return a.Equals(b, StringComparison.OrdinalIgnoreCase); }
 
         static Dictionary<string, string> lopTheoMa, maTheoLop; static string lopDau; // bảng layer đã đọc, tra cho từng nét; dấu = đường dẫn + giờ ghi file
 

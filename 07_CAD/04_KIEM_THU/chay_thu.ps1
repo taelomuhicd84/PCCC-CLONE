@@ -5525,6 +5525,11 @@ foreach ($s in 'thu_kl_thuan.ps1', 'thu_kl.ps1', 'thu_kl_mau.ps1', 'thu_kl_trang
   $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
   Kiem ($ma -eq 0) "07_BOC_KHOI_LUONG ${s}: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
 }
+# Trang Cai dat (luoi layer), trang Bao chay (o chon day): ma that tren desktop an.
+$o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\thu_trang_cai_dat.ps1")
+$ma = $LASTEXITCODE
+$o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
+Kiem ($ma -eq 0) "trang Cai dat, Bao chay: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
 "Thu muc thu: $T"
 Stop-Process -Id $canh.Id -Force -ErrorAction SilentlyContinue
 if (Test-Path "$T\canh_may.txt") { Get-Content "$T\canh_may.txt" | ForEach-Object { "LOI   canh_may tat ca bi ket: $_"; $loi++ } }

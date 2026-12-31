@@ -232,7 +232,7 @@ namespace TKPCCC
             DanhMucModel.LamMoiAgy(TimAgy());
         }
 
-        static List<string> DocDs(string khoa) { return GiaoDien.DocCaiDat(khoa, "").Split('|').Where(d => d != "").ToList(); }
+        static List<string> DocDs(string khoa) { return GiaoDien.DocCaiDat(khoa, "").Split('|').Where(d => d.Contains("\\")).ToList(); } // không có dấu \ = đường dẫn hỏng của bản cũ
 
         // ---------- Phím trong palette (người dùng 19/11: "như VS Code: vừa chat, vừa xuống hàng, vừa gửi ảnh") ----------
         // AutoCAD dịch phím tắt trước khi tới palette (Ctrl+V = PASTECLIP, Enter vào dòng lệnh): phím gõ ở ô nhập thì tự chuyển thẳng cho ô nhập.
@@ -283,7 +283,7 @@ namespace TKPCCC
                 return;
             }
             AcAp.Document dv = AcAp.Core.Application.DocumentManager.MdiActiveDocument;
-            string kem, gui = Soan(cau, null, out kem);
+            string kem, gui = Soan(cau, null, thuMuc.Where(CoThat).ToList(), out kem);
             if (dv != null && banVeTruoc != null && !string.Equals(dv.Name, banVeTruoc, StringComparison.OrdinalIgnoreCase))
                 gui = "(Lời nhắn gửi gấp lúc tôi đang xem \"" + Path.GetFileName(dv.Name) + "\"; công cụ cad của lượt đang chạy vẫn làm trên \""
                     + Path.GetFileName(banVeTruoc) + "\", việc cho bản vẽ kia để lượt sau.)\n\n" + gui;

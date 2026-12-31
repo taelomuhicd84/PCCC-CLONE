@@ -335,9 +335,9 @@ namespace TKPCCC
                     ds.Add(m);
                 }
             };
-            foreach (string d in new[] { ThuMucLam(), ThuMucCad() }.Concat(thuMuc).Where(d => d != null && Directory.Exists(d)).Distinct(StringComparer.OrdinalIgnoreCase))
+            foreach (string d in new[] { ThuMucLam(), ThuMucCad() }.Concat(thuMuc).Where(d => d != null && CoThat(d)).Distinct(StringComparer.OrdinalIgnoreCase))
                 them(Path.Combine(d, ".claude", "skills"), null, d);
-            foreach (string d in skill.Where(Directory.Exists))
+            foreach (string d in skill.Where(CoThat))
             {
                 string tienTo, ms;
                 try { KhoPhien.CoSkill(d, out tienTo, out ms); } catch (System.Exception) { continue; } // mklink hỏng: bỏ chỗ này
