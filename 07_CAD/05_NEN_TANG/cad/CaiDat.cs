@@ -53,6 +53,7 @@ namespace TKPCCC
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(FileCaiDat));
                 File.WriteAllText(FileCaiDat, "{\r\n" + string.Join(",\r\n", dong) + "\r\n}\r\n", new UTF8Encoding(false));
+                lopDau = null; // hai lần ghi trong một nhịp đồng hồ có cùng giờ ghi: lần tra sau phải đọc lại bảng layer
             }
             catch (System.Exception) { } // không ghi được: giá trị vẫn dùng trong phiên này nếu nơi gọi giữ lại
         }

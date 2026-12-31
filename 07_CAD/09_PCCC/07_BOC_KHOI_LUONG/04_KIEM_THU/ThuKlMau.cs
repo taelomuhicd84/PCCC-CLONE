@@ -298,6 +298,9 @@ namespace TKPCCC
             k("day vai tro theo ten moi", CaiDat.DayVaiTro("chuong") == "PCCC_DAY_NGUON_15_FR");
             CaiDat.LuuLopDay(new[] { new[] { "DAY CHUONG", "5", "Continuous", "BC", "", "DAY_NGUON_15_FR" } });
             k("doi ten layer day: vai tro di theo", CaiDat.DayVaiTro("chuong") == "DAY CHUONG");
+            DateTime gio = File.GetLastWriteTimeUtc(CaiDat.FileCaiDat); // hai lần ghi rơi cùng một nhịp đồng hồ: giờ ghi y hệt
+            CaiDat.LuuLopDay(new[] { new[] { "CHUONG 2", "5", "Continuous", "BC", "", "DAY_NGUON_15_FR" } }); File.SetLastWriteTimeUtc(CaiDat.FileCaiDat, gio);
+            k("ghi hai lan cung gio: theo bang moi", CaiDat.TenLop("DAY_NGUON_15_FR") == "CHUONG 2");
             CaiDat.Luu("lop_day", giu);
         }
     }

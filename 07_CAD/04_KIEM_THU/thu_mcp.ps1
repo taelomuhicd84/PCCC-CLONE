@@ -75,7 +75,7 @@ try {
     $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb.out.txt"
     if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force }
     # Review 15/11 (R3b viec 5): accoreconsole phai chay DLL vua build, khong phai ban bundle tu nap (Initialize in duong dan DLL)
-    $nap = @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb.out.txt")) -replace "`0", ''), 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
+    $nap = @([regex]::Matches(((Get-Content -Raw -Encoding Unicode "$T\kb.out.txt") -replace "`0", ''), 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
     Kiem ($nap.Count -ge 1 -and @($nap | Where-Object { $_ -ine "$T\TKPCCC.Cad.dll" }).Count -eq 0) "DLL dang chay la ban vua build ($($nap -join ', ')); khac thi accoreconsole dang nap bundle tu nap: chay 07_CAD\cai_dat.bat /go roi thu lai"
     $r = Nhan 60000
     $kq = $r.result.content[0].text | ConvertFrom-Json

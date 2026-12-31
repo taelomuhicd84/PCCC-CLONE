@@ -66,6 +66,15 @@ New-Item -ItemType Directory "$T\goc" | Out-Null
 Copy-Item "$GOC\03_DU_LIEU\vat_tu.json" "$T\goc"
 "$T\goc\vat_tu.json" | Set-Content -Encoding ascii "$T\nguon_vat_tu.txt"
 
+# Chu in ra cua mot lan chay accoreconsole. Tep co the con bi giu de ghi mot chut sau khi tien trinh cho da thoat (vo VoAcad bi tat truoc accoreconsole that),
+# ReadAllBytes khi do bao loi va ngat ca bo (30/12, kbnkh): doc chung.
+function DocRa($ten) {
+  if (-not (Test-Path "$T\$ten.out.txt")) { return '' }
+  $d = [IO.File]::Open("$T\$ten.out.txt", 'Open', 'Read', 'ReadWrite'); $b = New-Object IO.MemoryStream
+  try { $d.CopyTo($b) } finally { $d.Close() }
+  [Text.Encoding]::Unicode.GetString($b.ToArray()) -replace "`0", ''
+}
+
 # Be rong anh va so gia tri byte khac nhau cua anh: anh trang tron chi co 1 gia tri.
 Add-Type -AssemblyName System.Drawing
 function DocAnh($f) {
@@ -105,7 +114,7 @@ $kb = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018',
 $kb -join "`r`n" | Set-Content -Encoding ascii "$T\kb.scr"
 $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb.out.txt"
 if (-not $p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "accoreconsole qua 3 phut (kich ban sai dau nhac?): $T\kb.out.txt" }
-$out = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb.out.txt")) -replace "`0", ''
+$out = DocRa 'kb'
 
 $can = @(
   @('BC_KHOI\s+2 ', 'dem 2 dau khoi, bo 1 ban copy de'),
@@ -745,7 +754,7 @@ $kv = DocKq 'van'
 Kiem ($kv -and $kv.ok -eq $true -and $kv.ve -eq 3 -and $kv.dem.SPR_VAN_OSY_DN100 -eq 2 -and $kv.dem.SPR_VAN_XK -eq 1) `
   "dat ma van moi: 2 SPR_VAN_OSY_DN100 + 1 SPR_VAN_XK, dem theo MA_VT (thay ve $($kv.ve), dem $($kv.dem | ConvertTo-Json -Compress))"
 # PCCC_THEMBLOCK that bai o danh muc: thu vien DWG khong doi, khong file danh muc nao co ma moi
-$out2 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb2.out.txt")) -replace "`0", ''
+$out2 = DocRa 'kb2'
 $kvd = DocKq 'vung_do'
 $vd = if ($kvd) { @($kvd.vung_tu_dong) } else { @() }
 # Lam gon vung (nguoi dung 16/11): cot goc 0,2 x 0,2 m lap vao vung (khac < 1 m): moi phong 5,8 x 4,8 = 27,84 m2, 4 dinh; thong nhau 55,88 m2.
@@ -879,7 +888,7 @@ $adG[5] = @(24003, 13000)
   '_.QSAVE') -join "`r`n" | Set-Content -Encoding ascii "$T\kb3.scr"
 $p3 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb3.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb3.out.txt"
 if (-not $p3.WaitForExit(180000)) { Stop-Process -Id $p3.Id -Force; throw "accoreconsole qua 3 phut (kien truc): $T\kb3.out.txt" }
-$out3 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb3.out.txt")) -replace "`0", ''
+$out3 = DocRa 'kb3'
 $kk = DocKq 'kt'
 $vk = if ($kk) { @($kk.vung_tu_dong) } else { @() }
 $nDim = @{}; if ($kk -and $kk.doc) { foreach ($d in @($kk.doc[0].ds)) { $nDim[$d.l] = $d.n } }
@@ -928,7 +937,7 @@ Kiem ($out3 -match 'L\S+i: 10 [^\r\n]{0,40}module ZM') 'PCCC_DAYBC he dia chi kh
   '(setq ss (ssget "X" (list (cons 8 "TUONG"))))', 'PCCC_RAI', 'BC_KHOI', '', '', '!ss', '', '', '', '_.QSAVE') -join "`r`n") | Set-Content -Encoding ascii "$T\kb4.scr"
 $p4 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb4.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb4.out.txt"
 if (-not $p4.WaitForExit(180000)) { Stop-Process -Id $p4.Id -Force; throw "accoreconsole qua 3 phut (cum phong): $T\kb4.out.txt" }
-$out4 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb4.out.txt")) -replace "`0", ''
+$out4 = DocRa 'kb4'
 $n4 = 0; foreach ($mm in [regex]::Matches($out4, 'PCCC_RAI BC_KHOI n=(\d+) luoi=2x2 [^\r\n]* kt=(\d+)')) { if ($mm.Groups[2].Value -eq '6') { $n4 += [int]$mm.Groups[1].Value } }
 Kiem ($out4 -match 'bo_cum=1 phong=1 ' -and $out4 -match 'theo_vung_co_san=1 ' -and ([regex]::Matches($out4, 'V\S+ng t\S+ d\S+ng m2=300 ')).Count -eq 1 -and $n4 -eq 8) `
   "Enter moi phong: bo cum chi tiet xa, phong co PCCC_VUNG ve san rai theo vung do khong ve chong, 2 phong x 4 dau, moi phong 6 dim (n=$n4)"
@@ -1040,7 +1049,7 @@ Kiem ($out4 -match 'bo_cum=1 phong=1 ' -and $out4 -match 'theo_vung_co_san=1 ' -
   '_.QSAVE') -join "`r`n") | Set-Content -Encoding ascii "$T\kb6.scr"
 $p6 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb6.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb6.out.txt"
 if (-not $p6.WaitForExit(180000)) { Stop-Process -Id $p6.Id -Force; throw "accoreconsole qua 3 phut (sua 6 loi): $T\kb6.out.txt" }
-$out6 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb6.out.txt")) -replace "`0", ''
+$out6 = DocRa 'kb6'
 $v6 = DocKq 'vtd6'
 Kiem ($out6 -match 'V\S+ng t\S+ d\S+ng m2=275 ' -and $v6 -and $v6.vung_tu_dong[0].m2 -eq 275) `
   "Loi 1: tuong TUONG trong block layer noi that van la tuong: PCCC_RAI bam diem va vung_tu_dong cung ra 275 m2, khong gop loi thang (vtd=$($v6.vung_tu_dong[0].m2))"
@@ -1596,7 +1605,7 @@ foreach ($y in (0..8 | ForEach-Object { 6000 * $_ })) {
   Set-Content -Encoding ascii "$T\dam.json"
 $p7 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb7.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb7.out.txt"
 if (-not $p7.WaitForExit(180000)) { Stop-Process -Id $p7.Id -Force; throw "accoreconsole qua 3 phut (review 20/11): $T\kb7.out.txt" }
-$out7 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb7.out.txt")) -replace "`0", ''
+$out7 = DocRa 'kb7'
 function CaRv($ten) { $i = $out7.LastIndexOf("==$ten=="); if ($i -lt 0) { return '' }; $j = $out7.IndexOf('==E', $i + 6); if ($j -lt 0) { $j = $out7.Length }; $out7.Substring($i, $j - $i) }
 function DtVung($c) { @([regex]::Matches($c, 'V\S+ng t\S+ d\S+ng m2=([\d.]+) ') | ForEach-Object { [double]$_.Groups[1].Value }) }
 $e5 = CaRv 'E5'
@@ -1846,7 +1855,7 @@ $motBuoc = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorA
 $pD = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbd.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbd.out.txt"
 $env:TKPCCC_RAI_MOT_BUOC = $motBuoc
 if (-not $pD.WaitForExit(180000)) { Stop-Process -Id $pD.Id -Force; throw "accoreconsole qua 3 phut (hai buoc, kich ban sai dau nhac?): $T\kbd.out.txt" }
-$outD = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbd.out.txt")) -replace "`0", ''
+$outD = DocRa 'kbd'
 function CaD($ten) { $i = $outD.LastIndexOf("==$ten=="); if ($i -lt 0) { return '' }; $j = $outD.IndexOf('==D', $i + 6); if ($j -lt 0) { $j = $outD.Length }; $outD.Substring($i, $j - $i) }
 function SoRai($c) { @([regex]::Matches($c, 'PCCC_RAI BC_KHOI n=(\d+) ') | ForEach-Object { [int]$_.Groups[1].Value }) }
 $chuaRai = 'PCCC_VUNG \(\d+ ph\S+ng\), CH\S+A R\S+I'
@@ -2200,7 +2209,7 @@ if ($bvThat) {
     'PCCC_RAI', 'BC_KHOI', '', '', '!ss', '', '', '', '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kb5.scr"
   $p5 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\that.dwg`" /s `"$T\kb5.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb5.out.txt"
   if (-not $p5.WaitForExit(300000)) { Stop-Process -Id $p5.Id -Force; throw "accoreconsole qua 5 phut (ban ve that): $T\kb5.out.txt" }
-  $out5 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb5.out.txt")) -replace "`0", ''
+  $out5 = DocRa 'kb5'
   $mT = [regex]::Match($out5, 'thoi_gian dung_phong=(\d+)ms')
   Kiem ($mT.Success -and [int]$mT.Groups[1].Value -lt 15000 -and $out5 -match 'thoi_gian rai=\d+ms vung=[1-9]') `
     "Ban ve that test bao chay.dwg: dung phong $($mT.Groups[1].Value) ms (< 15 s; truoc sua 78 s), rai duoc"
@@ -2215,7 +2224,7 @@ if (Test-Path $qt) {
     'PCCC_RAI', 'BC_KHOI', 'LoaiTran', 'MaiKeo', '9', 'Khong', 'C', '1305000,-1655000', '1397000,-1575000', '', '', '', '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbqt.scr"
   $pq = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\qt.dwg`" /s `"$T\kbqt.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbqt.out.txt"
   if (-not $pq.WaitForExit(300000)) { Stop-Process -Id $pq.Id -Force; throw "accoreconsole qua 5 phut (Quyet Thang): $T\kbqt.out.txt" }
-  $oq = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbqt.out.txt")) -replace "`0", ''
+  $oq = DocRa 'kbqt'
   Kiem ($oq -match 'thoi_gian rai=\d+ms vung=25\b' -and $oq -match '\b57 \S+ b\S+o kh\S+i trong') `
     "Ban chep Quyet Thang (MaiKeo 9 m): 25 vung / 57 dau bao nhu dap an ($([regex]::Match($oq, 'vung=\d+').Value) $([regex]::Match($oq, '\d+ \S+ b\S+o kh').Value))"
 } else { 'BO    ban chep Quyet Thang 12_KET_QUA\QUYET_THANG\cad\thu_maikeo\qt_maikeo.dwg khong co' }
@@ -2229,7 +2238,7 @@ if (Test-Path $hb) {
     'PCCC_RAI', 'BC_KHOI', '', 'Khong', 'C', '334000,-62500', '379000,-41500', '', '', '', '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbhb.scr"
   $ph = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\hb.dwg`" /s `"$T\kbhb.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbhb.out.txt"
   if (-not $ph.WaitForExit(300000)) { Stop-Process -Id $ph.Id -Force; throw "accoreconsole qua 5 phut (Karaoke 123): $T\kbhb.out.txt" }
-  $oh = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbhb.out.txt")) -replace "`0", ''
+  $oh = DocRa 'kbhb'
   # Sua vong 1 (soat 01/12 S1; nguoi dung 30/11 20:50 (1/) + GIAN PHONG 01/12): hanh lang tren 60,66 + noi doc 9,72 + hanh lang duoi 35,64 (cham sanh thong
   #   tang qua lan can 60 mm, 27/11) khong tuong / cua o cho noi -> MOT vung chu U 106,02 (MiengPhong.cs gopHl): 16 -> 14 vung. O 14,58 ke lo thong tang
   #   giu rieng (luat 27/11 muc 6, C1 cho nguoi dung chot).
@@ -2249,7 +2258,7 @@ if (Test-Path $hb) {
     'PCCC_RAI', 'BC_KHOI', '', 'Khong', 'C', '274000,-118000', '378500,-87000', '', '', '', '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbhb12.scr"
   $p12 = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\hb12.dwg`" /s `"$T\kbhb12.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbhb12.out.txt"
   if (-not $p12.WaitForExit(300000)) { Stop-Process -Id $p12.Id -Force; throw "accoreconsole qua 5 phut (Karaoke 123 tang 1 + 2): $T\kbhb12.out.txt" }
-  $o12 = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbhb12.out.txt")) -replace "`0", ''
+  $o12 = DocRa 'kbhb12'
     # Nguoi dung chot 30/11 (dau bao chi o tang cao nhat co X; THAY 25/11): phan sanh tang 1 duoi o X tang 2 (61,77 m2) khong con la vung: 31 -> 30 vung.
     # 30/11 toi (B, LamGon giu cung): sanh tang 1 chua ca mui bac dau tron (R ~0,3 m) cua thang xoan: 122,22 -> 122,08, bo_duoi_lo 61,77 -> 61,63
     #   (phong_vung.md 'Phong khong vuong vuc' (1) + AI ve vung muc 3 'chua thang va thang xoan'); hanh lang 49,88 va 30 vung khong doi.
@@ -2429,7 +2438,7 @@ $pdv = @((KbDv 'dva' '1' 1 @('PCCC_SPEC', "$T\dva_rai.json", 'INSUNITS', '1', 'P
   (KbDv 'dvb' '4' 0.001 @('PCCC_SPEC', "$T\dvb_rai.json")), (KbDv 'dvc1' '0' 1 @('PCCC_SPEC', "$T\dvc1_dem.json")),
   (KbDv 'dvc2' '0' 0.001 @('PCCC_SPEC', "$T\dvc2_dem.json")), (KbDv 'dvd' '1' (1 / 25.4) @('PCCC_SPEC', "$T\dvd_dem.json")))
 foreach ($pq in $pdv) { if (-not $pq.WaitForExit(180000)) { Stop-Process -Id $pq.Id -Force } }
-function OutDv($ten) { if (Test-Path "$T\kb_$ten.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kb_$ten.out.txt")) -replace "`0", '' } else { '' } }
+function OutDv($ten) { DocRa "kb_$ten" }
 $oa = OutDv 'dva'; $ob = OutDv 'dvb'; $oc1 = OutDv 'dvc1'; $oc2 = OutDv 'dvc2'; $od = OutDv 'dvd'
 $kDa = DocKq 'dva_rai'; $kDe = DocKq 'dva_dem'; $kDb = DocKq 'dvb_rai'; $kDc1 = DocKq 'dvc1_dem'; $kDc2 = DocKq 'dvc2_dem'; $kDd = DocKq 'dvd_dem'
 Kiem ($oa -match 'don_vi_doi=1->4' -and $kDa -and $kDa.don_vi -eq 'mm' -and @($kDa.doc[0].ds).Count -eq 1 -and $kDa.doc[0].ds[0].m2 -eq 40) `
@@ -2636,7 +2645,7 @@ if (Test-Path -LiteralPath $npb) {
   (@('NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\np.json", '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnp.scr"
   $pnp = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/i `"$T\np.dwg`" /s `"$T\kbnp.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnp.out.txt"
   if (-not $pnp.WaitForExit(300000)) { Stop-Process -Id $pnp.Id -Force; throw "accoreconsole qua 5 phut (nha pho): $T\kbnp.out.txt" }
-  $onp = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnp.out.txt")) -replace "`0", ''
+  $onp = DocRa 'kbnp'
   $knp = DocKq 'np'
   $vn = if ($knp -and $knp.doc) { @($knp.doc[0].ds) } else { @() }
   $dongN = if ($knp -and $knp.rai) { ($knp.rai[0].dong -join ' ') } else { '' }
@@ -2712,7 +2721,7 @@ foreach ($c in @(3000, "B\u1ec2 N\u01af\u1edaC 16m3"), @(3100, "B\u1ec2 PCCC 24m
   @(3500, "B\u1ec2 N\u01af\u1edaC + P. B\u01a0M"), @(3600, "H\u1ed0 GA"), @(4200, "S\u00c2N TH\u01af\u1ee2NG")) { $opB += (W1Hcn $x 0 ($x + $c[0]) 4000), (W1Chu ($x + $c[0] / 2) 2500 $c[1]); $x += $c[0] + 200 }
 $opB += (W1Hcn -200 -200 $x 4200), (W1Hcn 99800 -200 108900 4200), (W1Chu 102000 2500 "S\u00c2N SAU"),
   '{"op":"net","l":"TUONG","kin":true,"p":[[100000,0],[104000,0],[104000,1000],[104200,1000],[104200,0],[108700,0],[108700,4000],[104200,4000],[104200,3000],[104000,3000],[104000,4000],[100000,4000]]}'
-function RamP($i, $x, $y) { $d = 200000 + 40000 * $i; if ($i -in 5, 9) { return @(($d + 15000 - $x), $y) }; if ($i -notin 4, 30, 31) { return @(($d + $x), $y) }; @([Math]::Round($d + 10000 + $x * [Math]::Cos([Math]::PI / 9) - $y * [Math]::Sin([Math]::PI / 9), 3), [Math]::Round($x * [Math]::Sin([Math]::PI / 9) + $y * [Math]::Cos([Math]::PI / 9), 3)) }
+function RamP($i, [double]$x, [double]$y) { $d = 200000 + 40000 * $i; if ($i -in 5, 9) { return @(($d + 15000 - $x), $y) }; if ($i -notin 4, 30, 31) { return @(($d + $x), $y) }; @([Math]::Round($d + 10000 + $x * [Math]::Cos([Math]::PI / 9) - $y * [Math]::Sin([Math]::PI / 9), 3), [Math]::Round($x * [Math]::Sin([Math]::PI / 9) + $y * [Math]::Cos([Math]::PI / 9), 3)) }
 function RamHcn($i, $x0, $y0, $x1, $y1) { "{`"op`":`"net`",`"l`":`"TUONG`",`"kin`":true,`"p`":[" + ((@(@($x0, $y0), @($x1, $y0), @($x1, $y1), @($x0, $y1)) | ForEach-Object { "[$((RamP $i $_[0] $_[1]) -join ',')]" }) -join ',') + ']}' }
 function RamHat($i, $y0, $goc) { @('-HATCH', 'P', 'U', $goc, '400', 'N', 'W', 'N') + @(@(@(0, $y0), @(12000, $y0), @(12000, ($y0 + 1500)), @(0, ($y0 + 1500))) | ForEach-Object { (RamP $i $_[0] $_[1]) -join ',' }) + @('C', '', '') }
 $hatB = @('-LAYER', 'M', 'NETKHUAT', 'L', 'HIDDEN', '', 'S', '0', '', 'OSMODE', '0', '_.ZOOM', 'W', '190000,-5000', '620000,20000')
@@ -3106,7 +3115,7 @@ $k = DocKq 'kcmdE'
 $mE = @(if ($k) { @($k.vung_tu_dong | ForEach-Object { [double]$_.m2 }) | Sort-Object })
 Kiem ($k -and $k.ok -eq $true -and $mE.Count -eq 2 -and $mE[0] -ge 26.13 -and $mE[0] -le 26.62 -and $mE[1] -ge 39.73 -and $mE[1] -le 40.22 -and [Math]::Abs($mE[0] + $mE[1] - 66.35) -le 0.05) `
   "Mac dinh khoi cung, vach lung ho 3,9 m: vung rai tach hai 26,18 | 39,78 + dai o mo 0,39 (co: $($mE -join ' | '); loi: $(@($k.loi | ForEach-Object { $_.ly_do }) -join '; '))"
-$dtE = @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbkcmd.out.txt")) -replace "`0", ''), 'PCCC_DIENTICH phong=1 m2=(\S+)') | ForEach-Object { $_.Groups[1].Value })
+$dtE = @([regex]::Matches((DocRa 'kbkcmd'), 'PCCC_DIENTICH phong=1 m2=(\S+)') | ForEach-Object { $_.Groups[1].Value })
 Kiem ($dtE.Count -eq 2 -and $dtE[0] -eq '66.35' -and $dtE[1] -eq '66.35') "Mac dinh khoi cung, PCCC_DIENTICH hai ben vach lung ho 3,9 m: mot phong 66,35 m2 (co: $($dtE -join ' | '))"
 $kM = DocKq 'kcmdM'; $kC = DocKq 'kcmdC'
 Kiem ($kM -and $kC -and @($kM.vung_tu_dong)[0].cach -eq 'khoi' -and -not @($kC.vung_tu_dong)[0].cach -and @($kM.vung_tu_dong)[0].m2 -eq 16 -and @($kC.vung_tu_dong)[0].m2 -eq 16) `
@@ -3189,7 +3198,7 @@ $motTc = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAct
 $ptc = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbtc.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbtc.out.txt"
 $env:TKPCCC_RAI_MOT_BUOC = $motTc
 if (-not $ptc.WaitForExit(120000)) { Stop-Process -Id $ptc.Id -Force; $ptc.WaitForExit() }
-$otc = if (Test-Path "$T\kbtc.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtc.out.txt")) -replace "`0", '' } else { '' }
+$otc = DocRa 'kbtc'
 $ktc = DocKq 'tc'; $ktc1 = DocKq 'tc1'
 for ($i = 0; $i -lt $dsTc.Count; $i++) { $c = $dsTc[$i]; $r = if ($ktc) { @($ktc.rai)[$i] }; $m = @(if ($ktc) { @($ktc.doc)[$i].ds | Where-Object { $_ } | ForEach-Object { [double]$_.m2 } }); $cs = @(if ($r) { $r.can_soat | Where-Object { $_ } })
   Kiem ($r -and $r.cach -eq $c[2] -and $m.Count -eq $c[3] -and [Math]::Abs(($m | Measure-Object -Sum).Sum - $c[4]) -le 0.05 -and $r.cach_vi -match $c[5] -and $cs.Count -eq $c[6] -and (-not $c[7] -or @($cs | Where-Object { $_ -match $c[7] }).Count -eq 1)) `
@@ -3286,7 +3295,7 @@ $ods = ''
 foreach ($f in 'kbds', 'kbdm', 'kbdn', 'kbdv') {
   $pds = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$f.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\$f.out.txt"
   if (-not $pds.WaitForExit(60000)) { Stop-Process -Id $pds.Id -Force; $pds.WaitForExit(); 'QUA GIO dau soat' }
-  if (Test-Path "$T\$f.out.txt") { $ods += [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$f.out.txt")) -replace "`0", '' }
+  $ods += DocRa $f
 }
 $env:TKPCCC_RAI_MOT_BUOC = $motDs
 # DsD chi dem dau mau ByLayer (kich ban dat CECOLOR do). Dong DsD co the bi be dong o 80 cot: bo xuong dong truoc khi doc. Tra tung lan DsD cua ca: "tron/chu/thiet bi" va danh sach vung "handle:dinh"
@@ -3957,7 +3966,7 @@ $dsOb = @(  # ten, x0, block, lat, xoay, m2, khuon dong in, khuon can_soat, cach
   @('hinh nguoc: dau tuong hop ky thuat cat hanh lang 1,65 m, cua phong ben ban le cach dau tuong do 60, canh mo dung ngang hanh lang: khong phai cua cua mieng, khuc giua van noi lai', 5960000, 'OXMIENG', 1, 0, '12.8,12.8,22.7,28', '', '^28@\S+ kh\S+c h\S+nh lang b[^;]*$'), @('nhu tren, lat, xoay 90 do', 6000000, 'OXMIENG', -1, 90, '12.8,12.8,22.7,28', '', '^28@\S+ kh\S+c h\S+nh lang b[^;]*$'),
   @('X cham du bon goc, moi net tren layer KIENTRUC, co cua co canh: bo, ghi can_soat (30/12: cach cu bo im lang)', 5680000, 'OXDU', 1, 0, '18.4', 'bo_o_x_lon=1 ', '^23@\S+ c\S+ hai n\S+t ch\S+o, \S+ b\S+: ', 'cu'))
 # canh 1,0 m, dong theo +y (dung) hay +x, mo ve phia con lai
-function OxCanh($x, $y, $dung) { "(entmake (quote ((0 . `"ARC`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) (40 . 1000.0) (50 . 0.0) (51 . 1.5707963))))"; "(entmake (quote ((0 . `"LINE`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) $(if ($dung) { "(11 $($x + 1000).0 $y.0 0.0)" } else { "(11 $x.0 $($y + 1000).0 0.0)" }))))" }
+function OxCanh([int]$x, [int]$y, $dung) { "(entmake (quote ((0 . `"ARC`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) (40 . 1000.0) (50 . 0.0) (51 . 1.5707963))))"; "(entmake (quote ((0 . `"LINE`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) $(if ($dung) { "(11 $($x + 1000).0 $y.0 0.0)" } else { "(11 $x.0 $($y + 1000).0 0.0)" }))))" }
 # hai can ho 4,9 x 3,6, hai WC 1,45 x 2,46 o giua, hanh lang 13 x 1,2 phia tren; hoc hop gen rong 1,8 sau 0,83 mo ra hanh lang, tuong hoc ve bang net roi, doi xung qua x = 1500. Con hut 1,5 m2 long hoc: hoc co hai hoc con canh hop gen nen Hoc8b chua nhap vao hanh lang (dung luat la 17,1)
 function OxCg([int]$x, [int]$y, [int]$r, $a0, $a1) { "(entmake (list (quote (0 . `"ARC`")) (quote (8 . `"CUA`")) (quote (10 $x.0 $y.0 0.0)) (quote (40 . $r.0)) (cons 50 (* pi $a0)) (cons 51 (* pi $a1))))" }
 $oxHoc = @((OxHc -5200 4900 8200 5100), (OxHc -5200 -200 -5000 4900), (OxHc 8000 -200 8200 4900), (OxHc -5000 -200 8000 0), (OxHc -5000 3600 -1200 3700), (OxHc 4200 3600 8000 3700), (OxHc -100 0 0 1660), (OxHc 3000 0 3100 1660), (OxHc 1450 0 1550 2460)) +
@@ -4089,7 +4098,7 @@ $motOx = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item Env:TKPCCC_RAI_MOT_BUOC -ErrorAct
 $pox = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbox.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbox.out.txt"
 $env:TKPCCC_RAI_MOT_BUOC = $motOx
 if (-not $pox.WaitForExit(120000)) { Stop-Process -Id $pox.Id -Force; $pox.WaitForExit() }
-$oox = if (Test-Path "$T\kbox.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbox.out.txt")) -replace "`0", '' } else { '' }
+$oox = DocRa 'kbox'
 $kox = DocKq 'ox'
 function M2Ox($i) { if ($kox) { (@(@($kox.doc)[$i].ds | Where-Object { $_ } | ForEach-Object { [Math]::Round([double]$_.m2, 1) } | Sort-Object) -join ',') } else { 'khong co kq' } }
 function BoOx($i) { if ($kox) { [regex]::Match((@($kox.rai)[$i].dong -join ' '), 'bo_o_x_lon=\d+ m2=(\S+)').Groups[1].Value } }
@@ -5189,7 +5198,7 @@ if (Test-Path $tgp) {
   $chuA = ($va | ForEach-Object { ($_.p | ForEach-Object { $_ -join ',' }) -join ';' } | Sort-Object) -join '|'
   $chuB = ($vb | ForEach-Object { ($_.p | ForEach-Object { $_ -join ',' }) -join ';' } | Sort-Object) -join '|'
   Kiem ($kga -and $kga.ok -eq $true -and $va.Count -eq 2 -and $chuA -eq $chuB) "Moc A (a): khoi cung thieu hop (khung = diem +- 30 m) ra y het co hop (khong hop: $($va.Count) vung, $(($va | ForEach-Object { $_.m2 }) -join ','); co hop: $(($vb | ForEach-Object { $_.m2 }) -join ','))"
-  $oga = if (Test-Path "$T\kbga.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbga.out.txt")) -replace "`0", '' } else { '' }
+  $oga = DocRa 'kbga'
   $dem = @(if (Test-Path $fHan) { Get-Content $fHan })
   Kiem ($oga -match 'qu. gi.: PCCC_RAI' -and $oga -match '\d+ \S+ \S+, khung \d+ . \d+ m, Esc' -and $dem.Count -eq 2 -and $dem[0] -eq $dem[1]) `
     "Moc A (b): PCCC_RAI go tay qua han gio => bao qua gio, ban ve khong doi (doi tuong truoc / sau: $($dem -join ' / '))"
@@ -5203,7 +5212,7 @@ $env:TKPCCC_HAN_RAI_GIAY = '9'; $motHs = $env:TKPCCC_RAI_MOT_BUOC; Remove-Item E
 $phs = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbhs.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbhs.out.txt"
 Remove-Item Env:TKPCCC_HAN_RAI_GIAY; $env:TKPCCC_RAI_MOT_BUOC = $motHs
 if (-not $phs.WaitForExit(180000)) { Stop-Process -Id $phs.Id -Force; $phs.WaitForExit() }
-$ohs = if (Test-Path "$T\kbhs.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbhs.out.txt")) -replace "`0", '' } else { '' }
+$ohs = DocRa 'kbhs'
 $dhs = [regex]::Match($ohs, 'can_soat=[^\r\n]*').Value
 Kiem ($ohs -match 'cach_vung=khoi \(t\S+ ch\S+n: c\S+ch c\S+ ch\S+y qu' -and $dhs -match '^can_soat=1: 52\.4@200,4800 ch\S+a so ' -and $ohs -match 'HSV=2 HSD=1/') `
   "No 37: mot cach qua han thi can_soat co dong 'chua so duoc hai cach' va mot dau tren ban ve (co: '$($dhs -replace '[^ -~]', '?')', $([regex]::Match($ohs, 'HSV=\d+ HSD=\d+').Value))"
@@ -5326,7 +5335,7 @@ $kcb = DocKq 'kccb'
 $vcb = @(if ($kcb) { @($kcb.vung_tu_dong) })
 $mcb = @($vcb | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" })
 $cbMong = [regex]::Unescape('thi\u1ebfu "hop": khung t\u1ef1 \u0111\u1eb7t \u00b1 30 m quanh c\u00e1c \u0111i\u1ec3m, 1 \u0111\u1ed1i t\u01b0\u1ee3ng ngo\u00e0i khung kh\u00f4ng \u0111\u01b0\u1ee3c \u0111\u1ecdc, m\u00b2 c\u00f3 th\u1ec3 l\u1ec7ch; truy\u1ec1n "hop" = khung t\u1edd / t\u1ea7ng \u0111\u1ec3 ch\u1eafc ch\u1eafn')
-$ocb = if (Test-Path "$T\kbkccb.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbkccb.out.txt")) -replace "`0", '' } else { '' }
+$ocb = DocRa 'kbkccb'
 $okCb = $kcb -and $kcb.ok -eq $true -and $mcb.Count -eq 3 -and @($mcb | Where-Object { $_ -eq '96.04@100,100,9900,9900' }).Count -eq 3
 Kiem ($okCb -and $vcb[1].canh_bao -ceq $cbMong -and ([regex]::Matches($ocb, '\[TKPCCC\] canh_bao vung_tu_dong: ')).Count -eq 1) `
   "No moc A canh bao (a): thieu hop, tuong ngoai khung +- 30 m => canh bao, m2 giu 96,04 (m2=$($mcb -join ' | '); canh_bao=$($vcb | ForEach-Object { $_.canh_bao }))"
@@ -5342,7 +5351,7 @@ if (-not $pcd.WaitForExit(180000)) { Stop-Process -Id $pcd.Id -Force; throw "acc
 $kcd = DocKq 'kccd'
 $vcd = @(if ($kcd) { @($kcd.vung_tu_dong) })
 $mcd = @($vcd | ForEach-Object { "$($_.m2)@$($_.hop -join ',')" }) -join ' | '
-$ocd = if (Test-Path "$T\kbkccd.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbkccd.out.txt")) -replace "`0", '' } else { '' }
+$ocd = DocRa 'kbkccd'
 $ncd = ([regex]::Matches($ocd, '\[TKPCCC\] canh_bao vung_tu_dong: ')).Count
 Kiem ($kcd -and $kcd.ok -eq $true -and $mcd -eq '96.04@100,100,9900,9900 | 56.84@10100,100,15900,9900' -and $vcd[0].canh_bao -ceq $cbMong -and $null -eq $vcd[1].canh_bao -and $ncd -eq 1) `
   "No moc A canh bao (d): mot op hai diem => canh bao chi o vung dau, dong lenh in 1 lan (m2=$mcd; so vung co canh_bao=$(@($vcd | Where-Object { $_.canh_bao }).Count); so dong lenh=$ncd)"
@@ -5383,7 +5392,7 @@ $env:TKPCCC_HAN_RAI_GIAY = '3'
 $pnh = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbnkh.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnkh.out.txt"
 Remove-Item Env:TKPCCC_HAN_RAI_GIAY
 if (-not $pnh.WaitForExit(300000)) { Stop-Process -Id $pnh.Id -Force; $pnh.WaitForExit() }
-$onh = if (Test-Path "$T\kbnkh.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnkh.out.txt")) -replace "`0", '' } else { '' }
+$onh = DocRa 'kbnkh'
 $dnh = @(if (Test-Path "$T\nkms.txt") { Get-Content "$T\nkms.txt" | ForEach-Object { , ($_ -split ' ') } })
 $msNh = if ($dnh.Count -eq 2) { [int]$dnh[1][0] - [int]$dnh[0][0] } else { -1 }
 Kiem ($onh -match 'qu. gi.: PCCC_RAI' -and $dnh.Count -eq 2 -and $dnh[0][1] -eq $dnh[1][1]) `
@@ -5403,7 +5412,7 @@ $pnu = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbnku.scr`
 Remove-Item Env:TKPCCC_HAN_RAI_GIAY
 $xongNu = $pnu.WaitForExit(60000); if (-not $xongNu) { Stop-Process -Id $pnu.Id -Force; $pnu.WaitForExit() }
 if ($null -eq $cdCu) { Remove-Item "$T\cai_dat.json" -ErrorAction SilentlyContinue } else { [IO.File]::WriteAllText("$T\cai_dat.json", $cdCu) }
-$onu = if (Test-Path "$T\kbnku.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnku.out.txt")) -replace "`0", '' } else { '' }
+$onu = DocRa 'kbnku'
 $dnu = @(if (Test-Path "$T\nkms.txt") { Get-Content "$T\nkms.txt" | ForEach-Object { , ($_ -split ' ') } })
 $msNu = if ($dnu.Count -eq 2) { [int]$dnu[1][0] - [int]$dnu[0][0] } else { -1 }
 Kiem ($xongNu -and $onu -match 'qu. gi.: PCCC_RAI' -and $dnu.Count -eq 2 -and $dnu[0][1] -eq $dnu[1][1]) `
@@ -5414,7 +5423,7 @@ Remove-Item "$T\nkms.txt" -ErrorAction SilentlyContinue
   $ghiMs, 'PCCC_RAI', 'BC_KHOI', '', '', 'ALL', '', $ghiMs, '_.QUIT', '_Y') -join "`r`n") | Set-Content -Encoding ascii "$T\kbnkd.scr"
 $pnd = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kbnkd.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kbnkd.out.txt"
 $xongNd = $pnd.WaitForExit(180000); if (-not $xongNd) { Stop-Process -Id $pnd.Id -Force; $pnd.WaitForExit() }
-$ond = if (Test-Path "$T\kbnkd.out.txt") { [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbnkd.out.txt")) -replace "`0", '' } else { '' }
+$ond = DocRa 'kbnkd'
 $dnd = @(if (Test-Path "$T\nkms.txt") { Get-Content "$T\nkms.txt" | ForEach-Object { ($_ -split ' ')[1] } })
 Kiem ($xongNd -and $ond -match '\[TKPCCC\] V\S+ng ch\S+n qu\S+ l\S+n \(> 25000' -and $ond -notmatch 'Esc = d' -and $dnd.Count -eq 2 -and $dnd[0] -eq '25001' -and $dnd[1] -eq '25001') `
   "No moc A (f) 4 (d'): PCCC_RAI chon 25 001 doi tuong => tu choi ngay sau khi chon, khong treo, ban ve khong doi ($($dnd -join ' / '))"
@@ -5483,7 +5492,7 @@ foreach ($c in $dsW4) {
   if (-not $c[2]) { $iD++ }
   Kiem ($kw4 -and $m -eq $c[3]) "Khoi cung W4, $($c[0]): $($c[3]) (co: $m)" }
 # E-f: thoi gian doan don vi (dem cua co canh, mot lan moi ban ve) tren ban ve that (TESTVUNGBCHAY, nha pho: INSUNITS 1 nen co dong bao kem so ms)
-if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches(([Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\kbtv.out.txt")) -replace "`0", ''), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
+if ($tvb -and (Test-Path "$T\kbtv.out.txt")) { $msDv += @([regex]::Matches((DocRa 'kbtv'), 'cua co canh mm:\d+, (\d+) ms') | ForEach-Object { [int]$_.Groups[1].Value }) }
 if ($msDv.Count -gt 0) { Kiem (($msDv | Measure-Object -Maximum).Maximum -lt 500) "E-f don vi: dem cua co canh tren ban ve that $($msDv -join ' / ') ms (< 500 ms)" }
 
 # chay_spec.ps1: -Dwg tuong doi tinh theo thu muc hien tai cua PowerShell; thu muc co dau (chu a huyen) va dau cach.

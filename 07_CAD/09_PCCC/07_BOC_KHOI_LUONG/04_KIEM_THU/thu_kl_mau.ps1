@@ -32,7 +32,7 @@ function Chay([string]$ten, [string[]]$dong) {
   $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\$ten.out.txt"
   $null = $p.Handle
   if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id -Force; Write-Host "LOI   $ten qua 4 phut: $T\$ten.out.txt"; $script:loi++ }
-  $o = [Text.Encoding]::Unicode.GetString([IO.File]::ReadAllBytes("$T\$ten.out.txt")) -replace "`0", ''
+  $o = (Get-Content -Raw -Encoding Unicode "$T\$ten.out.txt") -replace "`0", ''
   # accoreconsole nga dong dai o cot 80: noi lai cho de so
   return $o
 }
@@ -116,7 +116,7 @@ $script:out = Chay 'lop' ((Thu 'caidat') + @('-LAYER', 'M', 'PCCC_ONG_DN25', '',
   @('-LAYER', 'M', 'ONG-DN65', '', 'PLINE', '0,11000', '6000,11000', '') + (Thu 'dem~K') + @('PCCC_KL_LAYER', 'Nhanhet') + (Thu 'dem~L') +
   # PCCC_ONG ve len layer da doi ten, mau theo layer mau: 5 m DN32
   @('PCCC_KL_LAYER', 'Doiten', 'ONG_DN32', 'ONG 32 CUA TOI', 'PCCC_ONG', 'ONG_DN32', '0,20000', '5000,20000', '') + (Thu 'dem~M') + (Thu 'lop~M'))
-Kiem (([regex]::Matches($script:out, '\[THU\] DUNG ')).Count -eq 7 -and $script:out -notmatch '\[THU\] SAI') 'bang layer: TenLop, MaLop, bang cu 5 cot (7 phep)' ([regex]::Matches($script:out, '\[THU\] SAI[^\r\n]*') -join ' | ')
+Kiem (([regex]::Matches($script:out, '\[THU\] DUNG ')).Count -eq 8 -and $script:out -notmatch '\[THU\] SAI') 'bang layer: TenLop, MaLop, bang cu 5 cot, ghi hai lan cung gio (8 phep)' ([regex]::Matches($script:out, '\[THU\] SAI[^\r\n]*') -join ' | ')
 Co 'A ten goc: 10 m ong, 5 m day' 'A dem DAY_BC_10=5 ONG_DN25=10[\r\n]'
 Co 'B doi ca bo ten: dem khong doi' 'B dem DAY_BC_10=5 ONG_DN25=10[\r\n]'
 Co 'B layer trong ban ve theo bo moi, mau 150' 'B lop \[\$\.2\.9DN25\] mau=150 net=Continuous'
