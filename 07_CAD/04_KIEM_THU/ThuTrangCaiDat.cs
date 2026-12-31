@@ -14,6 +14,7 @@ namespace TKPCCC {
 class ThuTrangCaiDat {
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr CreateDesktop(string n, IntPtr a, IntPtr b, int c, uint d, IntPtr e);
   [DllImport("user32.dll")] static extern bool SetThreadDesktop(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
   static int sai; static string f;
   static void K(string t, bool d, string g = "") { if (!d) sai++; Console.WriteLine((d ? "DAT   " : "LOI   ") + t + (g == "" ? "" : "  [" + g + "]")); }
   static int Main() {
@@ -53,6 +54,10 @@ class ThuTrangCaiDat {
     File.WriteAllText(f, "{}"); TKPCCC.CaiDat.LuuLopDay(new[] { D("DAY A", "DAY_BC"), D("DAY TH", "DAY_BC_10"), D("DAY CH", "DAY_NGUON_15_FR") }); TKPCCC.GiaoDien.SoLuu = 0;
     TKPCCC.TrangDay tr = new TKPCCC.TrangDay { Dock = DockStyle.Fill }; tr2.Controls.Add(tr); sang(); K("mo trang Bao chay: khong tu luu", TKPCCC.GiaoDien.SoLuu == 0, "luu " + TKPCCC.GiaoDien.SoLuu + " lan");
     Func<string, ComboBox> cb = k => tr.Chon.First(x => x.Key == k).Value; K("o chon theo bang", (string)cb("zm").SelectedItem == "DAY A" && (string)cb("chuong").SelectedItem == "DAY CH", cb("zm").SelectedItem + ", " + cb("chuong").SelectedItem);
+    string lan = ""; foreach (KeyValuePair<string, ComboBox> kv in tr.Chon) foreach (int tin in new[] { 0x020A, 0x020E }) foreach (int nac in new[] { -120, 120 }) { object truoc = kv.Value.SelectedItem; SendMessage(kv.Value.Handle, tin, (IntPtr)(nac << 16), IntPtr.Zero); if (!Equals(kv.Value.SelectedItem, truoc)) lan += " " + kv.Key + (tin == 0x020A ? " doc: " : " ngang: ") + truoc + " > " + kv.Value.SelectedItem; }
+    K("lan chuot doc, ngang tren 9 o chon day: khong doi, khong luu", tr.Chon.Count == 9 && lan == "" && TKPCCC.GiaoDien.SoLuu == 0, "luu " + TKPCCC.GiaoDien.SoLuu + " lan" + lan);
+    ComboBox dai = (ComboBox)Activator.CreateInstance(cb("zm").GetType(), true); dai.DropDownStyle = ComboBoxStyle.DropDownList; for (int i = 0; i < 40; i++) dai.Items.Add("DAY " + i); tr.Controls.Add(dai); dai.SelectedIndex = 0; dai.DroppedDown = true;
+    SendMessage(dai.Handle, 0x020A, (IntPtr)(-120 << 16), IntPtr.Zero); int dongDau = (int)SendMessage(dai.Handle, 0x015B, IntPtr.Zero, IntPtr.Zero); K("danh sach 40 layer dang mo: lan chuot van cuon danh sach", dai.DroppedDown && dongDau > 0 && dai.SelectedIndex == 0, "dong dau " + dongDau); dai.Dispose();
     ve(); Doi("DAY_BC", "DAY B"); sang(); ve(); Doi("DAY_BC", "DAY C"); sang(); K("doi ten hai lan, giua co mo trang: di day theo ten moi", TKPCCC.CaiDat.DayVaiTro("zm") == "DAY C" && (string)cb("zm").SelectedItem == "DAY C", TKPCCC.CaiDat.DayVaiTro("zm") + ", o chon " + cb("zm").SelectedItem);
     TKPCCC.GiaoDien.SoLuu = 0; cb("zm").SelectedItem = "DAY TH"; K("nguoi dung chon: luu dung mot lan", TKPCCC.GiaoDien.SoLuu == 1 && TKPCCC.CaiDat.Doc("day_zm", "") == "DAY TH", TKPCCC.GiaoDien.SoLuu + " lan, " + TKPCCC.CaiDat.Doc("day_zm", ""));
     Doi("DAY_BC_10", "DAY TH2"); K("day nguoi dung chon, doi ten layer: theo ten moi", TKPCCC.CaiDat.DayVaiTro("zm") == "DAY TH2", TKPCCC.CaiDat.DayVaiTro("zm"));

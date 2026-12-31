@@ -21,6 +21,16 @@ namespace TKPCCC
         class ThietBi { public string Ma, Ten, CanCu, CanCuDam; public double S, Tuong, TuongMin, R, HMax, HeSoDam; public bool Tia; }
         class CuLy { public string Ma, Ten, CanCu; public double D; }
 
+        /// Ô chọn không đổi mục khi lăn chuột lúc danh sách đóng. Chặn ở WndProc vì WinForms không có sự kiện cho lăn ngang.
+        class OKhongLan : ComboBox
+        {
+            protected override void WndProc(ref Message m)
+            {
+                if ((m.Msg == 0x020A || m.Msg == 0x020E) && !DroppedDown) return; // WM_MOUSEWHEEL, WM_MOUSEHWHEEL
+                base.WndProc(ref m);
+            }
+        }
+
         FlowLayoutPanel f; // tab đang dựng: Muc, Chu, Luoi thêm vào đây
         readonly FlowLayoutPanel[] tab = new FlowLayoutPanel[4];
         readonly KhungTrangThai[] tt = new KhungTrangThai[4];
@@ -474,7 +484,7 @@ namespace TKPCCC
                 l.ForeColor = GiaoDien.ChuDam;
                 l.AutoSize = true;
                 l.Margin = new Padding(0, 6, 6, 0);
-                ComboBox c = new ComboBox();
+                ComboBox c = new OKhongLan();
                 c.DropDownStyle = ComboBoxStyle.DropDownList;
                 c.Width = 170;
                 c.AccessibleName = "Dây " + v[1];

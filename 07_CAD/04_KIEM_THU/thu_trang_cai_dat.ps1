@@ -15,6 +15,7 @@ $BC = '09_PCCC\02_BAO_CHAY\ui\BangBoTri.cs'
 $truong = Doan $BC '(?m)^        readonly List<KeyValuePair<string, ComboBox>> chonDay .*\n.* dangNap;.*$'
 $dung = Doan $BC '(?s)            TableLayoutPanel bang = new TableLayoutPanel\(\);.*?VisibleChanged \+= delegate \{ if \(Visible\) NapChonDay\(\); \};'
 $nap = Doan $BC '(?sm)^        void NapChonDay\(\).*?^        \}'
+$oChon = Doan $BC '(?sm)^        class OKhongLan : ComboBox.*?^        \}'
 [IO.File]::WriteAllText("$T\Doan.cs", @"
 using System; using System.Collections.Generic; using System.Drawing; using System.Linq; using System.Windows.Forms;
 namespace TKPCCC
@@ -25,6 +26,7 @@ $luoi
     }
     public class TrangDay : UserControl
     {
+$oChon
         public List<KeyValuePair<string, ComboBox>> Chon { get { return chonDay; } }
 $truong
         public TrangDay()
