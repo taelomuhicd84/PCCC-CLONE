@@ -51,8 +51,9 @@ accoreconsole sập thì AutoCAD bung bảng "AutoCAD Error Report" lên màn h�
 - Đặt `-WorkingDirectory` của accoreconsole vào thư mục tạm: lệnh PLOT ghi `plot.log` vào thư mục làm việc.
 
 ## Đọc kết quả
-- Output dạng UTF-16LE: `[Text.Encoding]::Unicode.GetString(bytes) -replace "`0",""`. Đọc khi tiến trình còn chạy phải mở chia sẻ:
-  `[IO.File]::Open(f,'Open','Read','ReadWrite')`.
+- Output dạng UTF-16LE: `(Get-Content -Raw -Encoding Unicode <tệp>) -replace "`0",""`; trong `chay_thu.ps1` dùng hàm `DocRa`. Không dùng `[IO.File]::ReadAllBytes`: vỏ `VoAcad` bị tắt thì accoreconsole thật
+  còn giữ tệp 36–80 ms, lệnh đó báo lỗi và ngắt cả bộ (30/12).
+- Số âm viết trần làm đối số hàm PowerShell là chuỗi (`"-2100" + 1000` ra `-21001000`): hàm vẽ hình thử phải khai `[int]`, `[double]` ở tham số.
 - Lỗi plugin hiện dạng `[TKPCCC] Lỗi: ...` (mọi lệnh bọc `Chay(...)`). Tìm theo `Command: PCCC_<tên>` chứ không theo `PCCC_<tên>` trần
   (thông báo cũng có thể chứa tên lệnh).
 - PowerShell không phân biệt hoa thường: `$a` đè `$A` — đặt tên biến khác hẳn nhau.
