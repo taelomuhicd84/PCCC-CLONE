@@ -136,7 +136,7 @@ namespace TKPCCC.KhoiLuong
             r["quy_uoc"] = QuyUoc.Where(q => q.Tri != q.Goc).ToDictionary(q => q.Ma, q => (object)q.Tri);
             r["quy_tac"] = QuyTac.GroupBy(q => q.Ma).Where(g => g.First().Bat != batGoc[g.Key]).ToDictionary(g => g.Key, g => (object)g.First().Bat); // chỉ quy tắc bạn đổi: bản sau đổi mặc định thì vẫn tới
             r["block_gio"] = BlockGio.Where(g => gioRieng.Contains(g.Ten)).Select(g => new Dictionary<string, object> {
-                { "ten", g.Ten }, { "ma", g.Ma }, { "kieu", g.Kieu }, { "dai", g.Dai }, { "rong", g.Rong }, { "cao", g.Cao }, { "dai_co_dinh", g.DaiCoDinh } }).ToList();
+                { "ten", g.Ten }, { "ma", g.Ma }, { "kieu", g.Kieu }, { "dai", g.Dai }, { "rong", g.Rong }, { "cao", g.Cao }, { "mau", g.Mau }, { "dai_co_dinh", g.DaiCoDinh } }).ToList();
             TKPCCC.HangDoi.GhiAnToan(fRieng, new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(r));
         }
 
@@ -180,7 +180,7 @@ namespace TKPCCC.KhoiLuong
 
         static BlockGioKl DocGio(Dictionary<string, object> o)
         {
-            return new BlockGioKl { Ten = S(o, "ten"), Ma = S(o, "ma"), Kieu = S(o, "kieu", "ONG"), Dai = S(o, "dai"), Rong = S(o, "rong"), Cao = S(o, "cao", "chu"), DaiCoDinh = N(o, "dai_co_dinh", 0) };
+            return new BlockGioKl { Ten = S(o, "ten"), Ma = S(o, "ma"), Kieu = S(o, "kieu", "ONG"), Dai = S(o, "dai"), Rong = S(o, "rong"), Cao = S(o, "cao", "chu"), Mau = S(o, "mau"), DaiCoDinh = N(o, "dai_co_dinh", 0) };
         }
 
         // ---------- đọc JSON ----------

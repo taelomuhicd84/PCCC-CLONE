@@ -211,7 +211,7 @@ namespace TKPCCC.KhoiLuong
         public Dictionary<string, string> BoTen = new Dictionary<string, string>();
     }
     /// Block ống gió người dùng: tham số nào là dài, rộng; cao đọc ở đâu.
-    public class BlockGioKl { public string Ten = "", Ma = "", Kieu = "ONG", Dai = "", Rong = "", Cao = "chu"; public double DaiCoDinh; /* mm, block không có tham số dài */ }
+    public class BlockGioKl { public string Ten = "", Ma = "", Kieu = "ONG", Dai = "", Rong = "", Cao = "chu", Mau = ""; /* Mau: "HK_TE"… = đọc như block mẫu đó, bỏ qua dai, rong, cao, kieu */ public double DaiCoDinh; /* mm, block không có tham số dài */ }
 
     // ===== Hình học thuần cho dây, ống gió, bảng ký hiệu. Toạ độ và cỡ đều bằng MÉT, trừ chỗ ghi khác =====
 

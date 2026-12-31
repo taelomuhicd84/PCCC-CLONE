@@ -36,6 +36,7 @@ namespace TKPCCC
                 if (!xd.TryGetValue("khoi", out vt) && !vaiTro.TryGetValue(ten, out vt)) vt = TT_HkXd(xd, "hk") == "mieng" ? "HK_MIENG" : TT_HkXd(xd, "hk") == "quat" ? "HK_QUAT" : "";
                 BlockGioKl g = vt == "" ? D.BlockGio.FirstOrDefault(x => x.Ten.Equals(ten, StringComparison.OrdinalIgnoreCase)) : null;
                 if (vt == "" && g == null) return hk; // nhãn, vòng nút của phép 13: không phải khối lượng
+                if (g != null && g.Mau != "") { vt = g.Mau; g = null; } // khai "mau": đọc như block HK_* đó
                 NguonMa nguon;
                 string ma = MaKhoi(br, Bc, out nguon);
                 if (ma != null && nguon != NguonMa.MayDoan && !ma.StartsWith("ONG_GIO_", StringComparison.Ordinal)) return false; // người dùng gán mã khác, hoặc bảo đừng đếm

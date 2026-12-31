@@ -279,7 +279,12 @@ Block của bạn: `PCCC_THEMBLOCK` (thêm mã mới) hoặc `PCCC_GAN` (gán bl
 ### 5.1. Bộ block động `15_THU_VIEN_BLOCK/01_PCCC/PCCC_DONG.dwg`
 Mở file, chọn block, Ctrl+C rồi Ctrl+V sang bản vẽ (hoặc `ADCENTER`). Bấm vào block: mũi tên xuống = đổi loại, mũi tên ngang = kéo cỡ, hoặc gõ số ở bảng Properties. Vẽ theo mm, `PCCC_BOC` và `PCCC_KHOILUONG` đếm đúng loại đang hiện.
 - `DP_*` thiết bị (đầu báo, báo động, tủ và module, loa, đầu phun, van, trạm bơm, họng nước, bình, đèn, chữa cháy khí): đổi loại ở ô `Loai`. `DP_CUA_NGAN_CHAY`: `Rong`, 1 hoặc 2 cánh. `DP_BAN_KINH`: vòng bán kính bảo vệ, trị số bạn tự đặt theo tiêu chuẩn.
-- `DG_*` ống gió: lệch tim, vuông tròn, bịt, chân rẽ, tiêu âm, nối mềm, box, trục đứng, van FD / một chiều / xả áp, miệng cấp, miệng bù, louver, quạt hút / tăng áp / bù khí. Ống thẳng, co, tê, thập, chạc, côn, van MFD / OBD / VCD: dùng `HK_*` ở `02_ONG_GIO/ONG_GIO.dwg`.
+- `DG_*` ống gió, miệng nối ống có vẽ mối nối bích dày 40 mm (đổi cỡ ống thì mối nối giữ nguyên bề dày):
+  - `DG_ONG` ống thẳng: `Dai`, `Rong`, `Noi` = `TDC` (mối nối mỗi 1110 mm) hoặc `Nep C` (mỗi 1180 mm). Kéo dài thì mối nối tự thêm, đốt cuối tự cắt ngắn.
+  - `DG_CO`: `Rong`, `Kieu` (cong 90, vát 90, cong 45, vát 45). `DG_TE`, `DG_THAP`: `Rong1` vào, `Rong2` ra, `RongN` nhánh. `DG_CHAC`: `Rong` ra, `RongN` hai nhánh. `DG_CON`: `Rong1`, `Rong2`, `Dai`, `Kieu` (thu đều, thu một bên).
+  - Nối hai block: bắt điểm vào giữa miệng (vạch giữa của mối nối), hai mối nối trùng khít nhau.
+  - Còn lại: lệch tim, vuông tròn, bịt, chân rẽ, tiêu âm, nối mềm, box, trục đứng, van FD / một chiều / xả áp, miệng cấp, miệng bù, louver, quạt hút / tăng áp / bù khí. Van MFD / OBD / VCD: dùng `HK_*` ở `02_ONG_GIO/ONG_GIO.dwg`.
+  - Hút khói, tăng áp hay bù khí: máy đọc theo tên layer của block, ví dụ `ONG GIO TANG AP`.
 - **Thay hình mẫu:** ruột của `DP_*` là block mang tên mã (`BC_KHOI`, `VAN_CONG`...). `BEDIT` block mã đó, sửa hình, lưu: mọi `DP_*` trong bản vẽ đổi theo. Giữ nguyên tên block và tên trạng thái thì khối lượng vẫn đếm đúng.
 - Ống gió chỉ có bề rộng trên mặt bằng: ghi chữ cỡ (`400x200`) cạnh block để máy đọc chiều cao, không thì m² bị thiếu và có câu nhắc.
 

@@ -1989,3 +1989,10 @@ Người dùng: tìm block PCCC, nhất là block động ống gió, trên mạ
 
 ## 2027-01-01 — Đo ống gió trong file mẫu của người dùng (chuyển phiên vì ngữ cảnh 356k)
 Thanh dọc trên ống là mối nối bích, bước 1110 mm, khớp chiều dài ống TDC của nhà sản xuất. Quy cách đo được và việc kế: mục "CHẠY TIẾP: block động ống gió có mối nối bích" trong `TIEN_DO.md`. Bài học: bộ `DG_*` hôm trước vẽ thân ống trơn vì chưa xem bản vẽ thật của người dùng; làm block mới thì đo bản vẽ mẫu của họ trước.
+
+## 2027-01-01 — Block động ống gió có mối nối bích (máy ADMIN)
+- Thêm 6 block (`DG_ONG`, `DG_CO`, `DG_TE`, `DG_THAP`, `DG_CHAC`, `DG_CON`), thêm mối nối cho 9 block `DG_*` nối ống đã có; `block_gio` có khoá `mau` (mã `QuetGioKl.cs`, `KlDuLieu.cs`, `KlKieu.cs`).
+- Array của AutoCAD đặt `floor(chiều dài tham số / bước)` bản, ít nhất 1: gắn thẳng vào `Dai` thì ống 1500 thiếu mối nối ở 1110. Gắn vào tham số phụ ẩn dài `Dai + bước - 1`, bật Chain, thì đúng mọi chiều dài và không chồng ở bội số. Chain chỉ đặt được lúc tạo bằng `BPARAMETER`; `entmod` lên nút của block động bị từ chối.
+- Mối nối của co phải dời chéo mà không phóng to: kéo có Multiplier / Offset, lời nhắc chỉ hiện khi `BACTIONBARMODE` = 0.
+- Thử: 216 ca khung và 80 ca so từng nét đang hiện với hình tính độc lập (đổi bước giả 1120 thì phép so báo trượt, tức là nó bắt được lỗi); bóc bằng plugin thật, 13 món `DG_*` ra y hệt `HK_*` cùng cỡ, mét và m² ống khớp tính tay.
+- Cả bộ: `thu_mcp` TAT CA DAT; `chay_thu` 1298 đạt, 4 bộ bóc khối lượng đạt; `npm test` 68 đạt; pytest chỉ trượt `test_khong_co_loi_lien_ket` (3 đường dẫn chết cũ). Trượt ở `chay_thu` đều có từ trước: 2 ca `DN`, `HK bang cot ap cuon toi cot cuoi`, `G17c` (15,11 giây CPU, ngưỡng 15). `thu_gui.ps1` không chạy vì không sửa giao diện hay cầu nối.

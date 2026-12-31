@@ -44,11 +44,12 @@ namespace TKPCCC.TinhToan
                 BoDuLieu a = Mau(f);
                 a.GanLop["TUYEN DAY|3|HIDDEN"] = "DAY_BC_10"; a.GanBlock["DAU BAO|"] = "BC_KHOI"; a.BlockThay["BC_KHOI"] = "Đầu khói của tôi";
                 a.QuyUoc.First(q => q.Ma == "HH_DAY").Tri = 7.5; a.QuyTac.First(q => q.Ma == "SPR_NAP_CHUP").Bat = true;
-                a.ThemBlockGio(new BlockGioKl { Ten = "ong gio cty", Ma = "ONG_GIO_BK", Dai = "L", Rong = "W" });
+                a.ThemBlockGio(new BlockGioKl { Ten = "ong gio cty", Ma = "ONG_GIO_BK", Dai = "L", Rong = "W" }); a.ThemBlockGio(new BlockGioKl { Ten = "te cty", Mau = "HK_TE" });
                 a.LuuRieng();
                 BoDuLieu b = Mau(f);
                 k.Dung("ghi rồi đọc lại đúng", b.GanLop["tuyen day|3|hidden"] == "DAY_BC_10" && b.GanBlock["DAU BAO|"] == "BC_KHOI" && b.BlockThay["BC_KHOI"] == "Đầu khói của tôi" && b.Tri("HH_DAY") == 7.5
                     && b.QuyTac.First(q => q.Ma == "SPR_NAP_CHUP").Bat && b.BlockGio.Any(g => g.Ten == "ong gio cty" && g.Dai == "L") && b.BlockGio.Any(g => g.Ten == "duct1110"));
+                k.Dung("block_gio: khoá mau ghi rồi đọc lại còn, dòng không khai mau thì rỗng", b.BlockGio.First(g => g.Ten == "te cty").Mau == "HK_TE" && b.BlockGio.First(g => g.Ten == "ong gio cty").Mau == "");
                 k.Dung("sửa một số: bộ hao hụt là số bạn sửa", b.BoHaoHut == BoDuLieu.BO_SUA && BoDuLieu.TenBoHaoHut(b.BoHaoHut) == "Số bạn sửa");
                 b.DatBoHaoHut(BoDuLieu.BO_DINH_MUC); b.LuuRieng(); b = Mau(f);
                 k.Dung("chuyển bộ định mức, ghi, đọc lại: 0,5 / 1 / 2 / 0,5 / 1 / 0", b.BoHaoHut == BoDuLieu.BO_DINH_MUC && new[] { "HH_ONG", "HH_DAY", "HH_LUON_NHUA", "HH_LUON_KL", "HH_CAP", "HH_TON" }.Select(b.Tri).SequenceEqual(new double[] { 0.5, 1, 2, 0.5, 1, 0 }));
