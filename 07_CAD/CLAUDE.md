@@ -4,7 +4,7 @@ Luật chung nằm ở `CLAUDE.md` gốc repo và vẫn áp dụng. File này ch
 Mở Claude Code tại gốc repo hay ngay tại `07_CAD/` đều làm việc được (`07_CAD/.mcp.json`, `07_CAD/.claude/`).
 
 - **Phiên mới: đọc phần đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` (tới hết mục mới nhất); mục cũ và GHI NHỚ KỸ THUẬT thì grep.** Bản đồ thư mục và "sửa gì vào đâu": `07_CAD/README.md`. Kế hoạch tổng: `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH.md`. Nhật ký: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
-- Hạn mức và ngữ cảnh: theo QUY TẮC SỐ 1 ở `CLAUDE.md` gốc (80 % ngữ cảnh, 95 % cửa sổ 5 giờ, reset thì tự làm tiếp, không hỏi). Sổ của việc CAD là `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
+- Hạn mức và ngữ cảnh: theo QUY TẮC SỐ 1 ở `CLAUDE.md` gốc (350k token ngữ cảnh, 95 % cửa sổ 5 giờ, reset thì tự làm tiếp, không hỏi). Sổ của việc CAD là `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md` + `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
 - Skill riêng của CAD ở `07_CAD/.claude/skills/`, agent riêng ở `07_CAD/.claude/agents/` (model, effort ở frontmatter). Người dùng chốt 2026-11-11 và 2026-12-22: viết mã giao `cad-lap-trinh` (Opus),
   review giao `cad-review` (Opus 5.6 max) một lần cuối mỗi mốc; chạy dự án thật thì chia việc cho từng agent, model hợp công việc, hợp token mà vẫn giữ chính xác;
   cách chia phiên ở `07_CAD/00_QUAN_LY_DU_AN/PHAN_VAI_MODEL.md`. Phiên chính chỉ điều phối:

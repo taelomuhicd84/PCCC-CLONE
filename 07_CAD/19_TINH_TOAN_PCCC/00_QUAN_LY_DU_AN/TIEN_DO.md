@@ -170,4 +170,4 @@ Việc kế khi người dùng giao plugin: hỏi 2 điều còn chờ ở cuố
 - Nguồn PDF: thư viện `D:\$.4. QC - TCVN` ở máy HP; kho FP (`knowledge_search`, `laws_search` CSDL `pccc`). Máy ADMIN không có thư viện PDF, AutoCAD ở `F:\Autodesk\AutoCAD 2021` (`ACAD_DIR`).
 - Script `workflow/buoc2_phep_tinh.js` (Bước 2, soạn 01/12) viết trước khi có khung thật: soát lại trước khi dùng, chạy từng phép tính một (chạy 12 chuỗi cùng lúc sẽ chạm 429).
 
-Luật nhịp (22/12, `CLAUDE.md` gốc QUY TẮC SỐ 1): xong mỗi việc ⇒ ghi TIEN_DO + LICH_SU, commit, push rồi làm luôn việc kế trong cùng phiên; ngữ cảnh 80 % mới sang phiên mới.
+Luật nhịp (22/12, `CLAUDE.md` gốc QUY TẮC SỐ 1): xong mỗi việc ⇒ ghi TIEN_DO + LICH_SU, commit, push rồi làm luôn việc kế trong cùng phiên; ngữ cảnh 350k token mới sang phiên mới (31/12).

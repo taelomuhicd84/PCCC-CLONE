@@ -56,7 +56,7 @@ Phiên điều phối: Opus 5.6 · max (người dùng dặn 22/12, thay Fable 5
 |---|---|---|---|---|
 | P1 code | Opus 5.6 · high | `cad-lap-trinh` (phiên duy nhất, tự chạy test) | sửa gốc + ca test dương / âm, chạy bộ test | — |
 | P2 kiểm chéo | Opus 5.6 · max | chỉ đọc | báo cáo + diff + ảnh, ≤ 2 lần chạy nhanh; ĐẠT / CHẶN n | P1 XONG không hồi quy |
-| P1 lượt 2 → P2 kiểm lại | như trên | | chỉ khi CHẶN, tối đa một lượt (nhắn lại phiên P1, hoặc phiên mới cùng vai nếu P1 tới 80 % ngữ cảnh); còn CHẶN thì người dùng quyết | P2 CHẶN n |
+| P1 lượt 2 → P2 kiểm lại | như trên | | chỉ khi CHẶN, tối đa một lượt (nhắn lại phiên P1, hoặc phiên mới cùng vai nếu P1 tới 350k token ngữ cảnh); còn CHẶN thì người dùng quyết | P2 CHẶN n |
 | P3 đóng mốc | Sonnet 5.6 · medium | `tkpccc-xong-dau-muc` | đọc log test cuối của P1 (mã không đổi thì không chạy lại), TIEN_DO / LICH_SU, commit, push | P2 ĐẠT |
 
 ## Cấp 3 — sửa lõi / luật nhận dạng

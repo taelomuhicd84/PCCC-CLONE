@@ -38,7 +38,7 @@ dùng ở dòng TRẠNG THÁI; prompt giữ nguyên, chỉ đổi model + effort
    Phiên tự kiểm model (dòng "powered by" trong system prompt); sai thì dừng.
 5. Phiên con tự làm việc của mình, không mở subagent / workflow / phiên khác (chỉ phiên điều phối mở phiên, để giữ đúng model + hạn mức),
    trừ bước runbook ghi ultracode.
-6. Phiên bị ngắt (hạn mức, ngữ cảnh tới 80 %): ghi báo cáo + sổ "DỪNG"; gửi LẠI đúng prompt đó (TỰ ĐỘNG: phiên điều phối gửi; TAY: người dùng dán
+6. Phiên bị ngắt (hạn mức, ngữ cảnh tới 350k token): ghi báo cáo + sổ "DỪNG"; gửi LẠI đúng prompt đó (TỰ ĐỘNG: phiên điều phối gửi; TAY: người dùng dán
    vào phiên mới): phiên đọc nhật ký + báo cáo + git diff làm tiếp.
 7. Hai phiên chạy cùng lúc chỉ khi không đụng file nhau (vd phiên chỉ đọc ∥ phiên chỉ chạy test); phiên sửa mã: một phiên cho mỗi cây làm việc.
 8. Chạy tự động bằng phiên điều phối (mục 6): mở phiên thật, người dùng thấy và can thiệp được từng phiên. Workflow nhiều agent:
@@ -107,7 +107,7 @@ Muốn chạy TAY thì thay câu "Chạy TỰ ĐỘNG …" bằng "Chạy TAY: l
    dưới; "DỪNG — ngữ cảnh" → phiên mới cùng prompt; DỪNG khác, thiếu dòng sổ, phiên lỗi → `SendMessage` lại đúng prompt cho CHÍNH phiên đó một
    lần (phiên đọc nhật ký làm tiếp); lần hai thì báo người dùng.
 7. Trước mỗi lần mở: `get_usage`, áp luật ngân sách của runbook (vd tuần ≥ 75 % bỏ kiểm chéo nhẹ).
-8. Giữ ngữ cảnh nhỏ: không đọc mã, log, ảnh; không làm hộ phiên con. Ngữ cảnh tới 80 % ⇒ ghi sổ, báo người dùng mở phiên điều phối mới bằng chính
+8. Giữ ngữ cảnh nhỏ: không đọc mã, log, ảnh; không làm hộ phiên con. Ngữ cảnh tới 350k token ⇒ ghi sổ, tự mở phiên điều phối mới (31/12) bằng chính
    prompt đó (phiên mới đọc sổ + `dieu_phoi.md`, làm tiếp).
 9. Hết chuỗi: báo người dùng ≤ 10 dòng (kết quả, commit, câu cần chốt gom từ các phiên); hỏi có lưu trữ (archive) các phiên con không, chỉ làm
    khi người dùng đồng ý.

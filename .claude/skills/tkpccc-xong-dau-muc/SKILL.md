@@ -1,6 +1,6 @@
 ---
 name: tkpccc-xong-dau-muc
-description: Quy trình khép một đầu mục việc trong TKPCCC — kiểm tra, cập nhật 00_QUAN_LY_DU_AN/TIEN_DO.md / 00_QUAN_LY_DU_AN/LICH_SU.md / 00_QUAN_LY_DU_AN/STRUCTURE.md, commit, push GitHub, rồi làm tiếp việc kế trong 00_QUAN_LY_DU_AN/TIEN_DO.md. Dùng khi xong một pha hoặc một việc lớn, khi người dùng nói "xong rồi", "lưu tiến độ", "đẩy github", và khi chạm mức dừng ở QUY TẮC SỐ 1 của CLAUDE.md gốc (cửa sổ 5 giờ 95 %, ngữ cảnh 80 %).
+description: Quy trình khép một đầu mục việc trong TKPCCC — kiểm tra, cập nhật 00_QUAN_LY_DU_AN/TIEN_DO.md / 00_QUAN_LY_DU_AN/LICH_SU.md / 00_QUAN_LY_DU_AN/STRUCTURE.md, commit, push GitHub, rồi làm tiếp việc kế trong 00_QUAN_LY_DU_AN/TIEN_DO.md. Dùng khi xong một pha hoặc một việc lớn, khi người dùng nói "xong rồi", "lưu tiến độ", "đẩy github", và khi chạm mức dừng ở QUY TẮC SỐ 1 của CLAUDE.md gốc (cửa sổ 5 giờ 95 %, ngữ cảnh 350k).
 ---
 
 # Khép đầu mục: kiểm → ghi tiến độ → commit → push → làm tiếp

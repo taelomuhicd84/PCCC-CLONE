@@ -38,10 +38,10 @@ Nguồn: skill `tkpccc-chia-phien` (người dùng duyệt 02/12/2026); quy trì
   đang mở; chỉ MỘT phiên vẽ vào AutoCAD một lúc; không sửa file bản vẽ gốc của người dùng.
 
 ## 4. Hạn mức
-- Cửa sổ 5 giờ ≥ 95 % hoặc ngữ cảnh tới 80 % (mức ở `CLAUDE.md` gốc, QUY TẮC SỐ 1) ⇒ dừng ở bước nhỏ gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây);
+- Cửa sổ 5 giờ ≥ 95 % hoặc ngữ cảnh tới 350k token (mức ở `CLAUDE.md` gốc, QUY TẮC SỐ 1) ⇒ dừng ở bước nhỏ gần nhất: commit CHỈ KHI không hồi quy (không thì để nguyên cây);
   báo cáo + sổ "DỪNG — hạn mức" / "DỪNG — ngữ cảnh" (dở ở đâu, bước tiếp cụ thể).
 - CÁCH CHẠY: TỰ ĐỘNG (dòng TRẠNG THÁI runbook): KHÔNG tự hẹn giờ; kết thúc lượt, phiên điều phối lo chạy tiếp.
-- CÁCH CHẠY: TAY: ngữ cảnh < 80 % ⇒ CronCreate MỘT lần vài phút sau `resetsAt` trong CHÍNH phiên để làm tiếp (QUY TẮC SỐ 1); ≥ 80 % ⇒ không hẹn,
+- CÁCH CHẠY: TAY: ngữ cảnh < 350k ⇒ CronCreate MỘT lần vài phút sau `resetsAt` trong CHÍNH phiên để làm tiếp (QUY TẮC SỐ 1); ≥ 350k ⇒ không hẹn,
   báo người dùng dán lại đúng prompt vào phiên mới.
 - Tuần: theo runbook; mặc định ≥ 75 % bỏ bước kiểm chéo nhẹ, ≥ 85 % xong bước đang chạy thì dừng chờ reset tuần.
 - QUY TẮC SỐ 1 trong chuỗi: runbook ghi đã duyệt ngoại lệ thì bước giữa chuỗi không ghi TIEN_DO / LICH_SU, không push (trạng thái ở sổ + nhật ký +
