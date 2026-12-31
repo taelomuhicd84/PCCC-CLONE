@@ -71,6 +71,11 @@ Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật
 
 **Mở ở máy khác:** bản vẽ, dữ liệu đo, kịch bản có bản chép ở `dulieuthu/` tại gốc dự án (người dùng giao 29/12, chỉ trên Google Drive, không lên GitHub). Không thấy `C:\TKPCCC_THU\moc_T3` thì làm theo `dulieuthu/README.md`: `python dulieuthu/chep.py ra`, và nhờ người dùng thêm thư mục tin cậy trong AutoCAD một lần. Máy không có AutoCAD 2021 thì chỉ sửa được tài liệu: báo một câu rồi dừng.
 
+## 31/12: BỘ BLOCK ĐỘNG PCCC (`15_THU_VIEN_BLOCK/01_PCCC/PCCC_DONG.dwg`) — XONG, không có việc kế tự làm
+- 31 block: 12 `DP_*` thiết bị (98 trạng thái, mỗi trạng thái lồng một block theo mã của `PCCC_Blocks.dwg`), cửa ngăn cháy, vòng bán kính, 17 `DG_*` phụ kiện ống gió mà `HK_*` chưa có. Sinh lại bằng `nguon/tao_pccc_dong.lsp` (skill `tkpccc-block-dong`). Cách dùng, cách thay hình: `HUONG_DAN_SU_DUNG.md` mục 5.1.
+- Đếm khối lượng: 98 khoá trạng thái + `DP_CUA_NGAN_CHAY` ở `block_alias.json`, 16 dòng `block_gio` ở `03_DU_LIEU/khoi_luong.json`. Không sửa mã plugin. Máy nào đang cài plugin thì chạy `07_CAD\build.bat` để nhận hai file này.
+- Chưa có: nút chèn thẳng `PCCC_DONG.dwg` từ bảng `PCCC_BLOCK` (nay mở file rồi chép sang, hoặc `ADCENTER`); chiều cao ống gió phải ghi chữ `400x200` cạnh block.
+
 ## 26/12: THỬ BÓC KHỐI LƯỢNG trên một hồ sơ cơ điện thật (1 hầm + 7 tầng) — XONG, đã giao bảng
 - Người dùng giao: xem hồ sơ và bóc khối lượng cả hệ PCCC, coi như bài thử tính năng; nhiều agent nhất có thể, không làm nặng máy. Hồ sơ của khách, chỉ có trên máy ADMIN: đọc `C:\TKPCCC_THU\Temp\ht3\VIEC.md` (nguồn, công cụ, nơi để bảng giao); bảng nằm trong `12_KET_QUA/`, không commit.
 - Kết quả: Excel 398 dòng, 6 trang (tổng hợp, theo tầng, điểm cần xem, cách tính, so với bảng thiết kế, plugin bóc thử). Bốn đợt agent: bóc lượt đầu 30, soát và gộp 24, so với bảng thiết kế 12, soát cuối 6. So với bảng khối lượng có sẵn của thiết kế: 65 / 254 dòng khớp; chỗ lệch lớn đã đo lại trên bản in. Cách làm: skill `tkpccc-boc-khoi-luong` mục "Bóc một bộ hồ sơ thật".

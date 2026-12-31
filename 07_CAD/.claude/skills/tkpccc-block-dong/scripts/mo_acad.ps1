@@ -9,7 +9,8 @@ $env:TKPCCC_CAD_HANG_DOI="$G\hd"; $env:TKPCCC_CAI_DAT="$G\cai_dat.json"
 $m=New-Object Threading.Mutex($false,'Global\TKPCCC_ACAD'); try{[void]$m.WaitOne()}catch [Threading.AbandonedMutexException]{}
 try{
   if(Get-Process acad -ErrorAction SilentlyContinue){'DANG CO ACAD MO, KHONG MO THEM'; exit 2}
-  $p=Start-Process 'C:\Program Files\Autodesk\AutoCAD 2021\acad.exe' -ArgumentList "/nologo /b `"$G\may_chu.scr`"" -PassThru
+  $acad=if($env:ACAD_DIR){$env:ACAD_DIR}else{'C:\Program Files\Autodesk\AutoCAD 2021'}
+  $p=Start-Process "$acad\acad.exe" -ArgumentList "/nologo /b `"$G\may_chu.scr`"" -PassThru
   $null=$p.Handle; $p.Id | Set-Content -Encoding ascii "$G\pid.txt"
   if(-not $p.WaitForExit($Phut*60000)){Stop-Process -Id $p.Id -Force; "QUA $Phut PHUT, DA TAT PID $($p.Id)"} else {"acad tu thoat, ma $($p.ExitCode)"}
 }finally{$m.ReleaseMutex()}

@@ -424,7 +424,23 @@
   "block_gio": [
     {"ten": "duct1110", "ma": "ONG_GIO_HK", "kieu": "ONG", "dai": "Distance1", "rong": "Distance2", "cao": "chu"},
     {"ten": "duct1120", "ma": "ONG_GIO_HK", "kieu": "ONG", "dai": "Distance1", "rong": "Distance2", "cao": "chu"},
-    {"ten": "Duct L1120mm", "ma": "ONG_GIO_HK", "kieu": "ONG", "dai_co_dinh": 1120, "cao": "chu"}
+    {"ten": "Duct L1120mm", "ma": "ONG_GIO_HK", "kieu": "ONG", "dai_co_dinh": 1120, "cao": "chu"},
+    {"ten": "DG_LECH", "ma": "GIO_CO", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_VUONG_TRON", "ma": "GIO_VT", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_BIT", "ma": "GIO_BIT", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_CHAN_RE", "ma": "GIO_CHAC", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_TIEU_AM", "ma": "TIEU_AM", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_NOI_MEM", "ma": "NOI_MEM_GIO", "kieu": "NOI_MEM", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_BOX", "ma": "GIO_BOX", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "Cao"},
+    {"ten": "DG_VAN_FD", "ma": "VAN_FD", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_VAN_1C", "ma": "VAN_GIO_1C", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_VAN_XA_AP", "ma": "VAN_XA_AP", "kieu": "VAN", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_MIENG_CAP", "ma": "MIENG_CAP", "kieu": "MIENG", "dai": "", "rong": "Rong", "cao": "Cao"},
+    {"ten": "DG_MIENG_BU", "ma": "MIENG_BU", "kieu": "MIENG", "dai": "", "rong": "Rong", "cao": "Cao"},
+    {"ten": "DG_LOUVER", "ma": "LOUVER", "kieu": "MIENG", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_QUAT_HUT", "ma": "QUAT_HUT_KHOI", "kieu": "QUAT", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_QUAT_TANG_AP", "ma": "QUAT_TANG_AP", "kieu": "QUAT", "dai": "", "rong": "Rong", "cao": "chu"},
+    {"ten": "DG_QUAT_BU", "ma": "QUAT_BU_KHI", "kieu": "QUAT", "dai": "", "rong": "Rong", "cao": "chu"}
   ],
   "nhan_dang": {
     "lop": [

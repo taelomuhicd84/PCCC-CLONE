@@ -47,6 +47,7 @@ Mọi file `cad/` là phần nối của `partial class Lenh` (bot chat: `partia
 ├─ 15_THU_VIEN_BLOCK/    DÙNG CHUNG, menu Kiến trúc · Xây dựng · PCCC. Phần chung: cad/ Block.cs (PCCC_THEMBLOCK, ảnh xem trước) · ui/ BangBlock.cs (PCCC_BLOCK, 3 tab)
 │  ├─ 01_PCCC/           block PCCC: cad/ ThuVien.cs (PCCC_LIB, hình mặc định) · DatThietBi.cs (PCCC_DAT, PCCC_ONG) · ui/ BangChonVatTu.cs (bảng chọn mã) · hinh_bc.json (hình block mẫu mọi hệ PCCC)
 │                        (sau này 03_KIEN_TRUC/, 04_XAY_DUNG/ cùng kiểu) · PCCC_Blocks.dwg (bản vẽ block, BEDIT ở đây) · block_alias.json (plugin đọc, ghi tại đây; build chép cạnh DLL cho bản phát hành)
+│                        PCCC_DONG.dwg (31 block động: `DP_*` thiết bị, mỗi trạng thái là một block theo mã; `DG_*` phụ kiện ống gió `HK_*` chưa có) · nguon/tao_pccc_dong.lsp (sinh lại, skill tkpccc-block-dong)
 │  └─ 02_ONG_GIO/        block động ống gió hút khói: ONG_GIO.dwg (9 block HK_*, mẫu chỉ đọc) · nguon/tao_ong_gio.lsp (sinh lại, skill tkpccc-block-dong); block của người dùng nằm cạnh, không commit
 └─ 19_TINH_TOAN_PCCC/    DỰ ÁN CON tính toán PCCC (người dùng giao 01/12): luật riêng CLAUDE.md, tiến độ + nhật ký riêng 00_QUAN_LY_DU_AN/; 05 khung chung, 06–18 mỗi số một phép tính (bảng ở 19_TINH_TOAN_PCCC/README.md)
 ```

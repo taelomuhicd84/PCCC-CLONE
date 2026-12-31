@@ -1977,3 +1977,12 @@ Người dùng: "Sửa nốt". Một agent viết mã, một agent quét mọi t
 - Quét AutoCAD thật bản đang cài (`gui_lan.ps1`): 10 điều khiển còn đổi (preset, công năng, thanh k, cách vùng khi lăn ngang, loại trần, DimStyle, lọc hệ ở Thư viện block, kiểu dim, layer trong bản vẽ, cột Nhóm của bảng layer), 3 khoá bị lưu.
 - Bài học: lưới đặt phông của ô SAU `EditingControlShowing`, hộp chọn dựng lại cửa sổ nên thứ gắn vào `Handle` trong sự kiện đó rơi mất; phải gắn lại ở `HandleCreated`. Khung thử chạy luồng MTA và comctl32 cũ không thấy lỗi này: phép thử nay tự gọi `RecreateHandle` trước khi gửi thông điệp.
 - Bài học: TrackBar và ô gõ được chỉ phản ứng với lăn ngang khi bật kiểu nút Windows (`EnableVisualStyles`); thiếu dòng đó thì phép thử đạt giả.
+
+## 2026-12-31 (đêm) — Bộ block động PCCC (máy ADMIN, DESKTOP-QI52J7V, AutoCAD ở `F:\Autodesk`)
+Người dùng: tìm block PCCC, nhất là block động ống gió, trên mạng và nguồn mở, tải về chỉnh sửa, làm một bộ thư viện thay được mẫu; xem block có sẵn dùng được gì thì dùng.
+- Nguồn ngoài: không lấy được block nào. CADforum cấm phát tán lại và cấm làm bản phái sinh (repo này công khai); DesignsCAD trả phí; `fakenyxo/Ducting-Tool` không ghi giấy phép. Hai nguồn MIT đã tải về mở xem: `LetsBIMtogether/CADbaseDrawingTemplate` chỉ có cửa, đèn, khung ghi chú; `marcdurham/loopcad` không có định nghĩa block.
+- Dùng lại: 134 block tĩnh của `PCCC_Blocks.dwg` làm ruột, hàm sinh block của `tao_ong_gio.lsp`; 9 block `HK_*` giữ nguyên.
+- Thử: 136 ca đặt trạng thái và cỡ (to, nhỏ) so khung với số tính tay; bóc bằng plugin thật, bộ động và bộ block tĩnh ra cùng 100 mã, cùng số lượng.
+- Ba lỗi phép thử bắt được, đã sửa và ghi vào mục Bẫy của skill: nét ngoài khung kéo làm sai khi thu nhỏ; trạng thái không có nét riêng làm `BVHIDE` kẹt; máy đoán nhận `DP_TU_MODULE` thành module cho cả 9 loại.
+- Có từ trước, chưa sửa: `test_kiem_lien_ket` trượt vì 3 đường dẫn chết trong skill `tkpccc-hsnt` (dòng 17, 18) và `tkpccc-pdf-scan-cad` (dòng 26).
+- Cả bộ trên máy này: `npm test` 68 đạt; pytest 113 đạt, 1 trượt (dòng trên); `chay_thu` 1298 đạt, 4 bộ bóc khối lượng đạt hết. Trượt ở `19_TINH_TOAN_PCCC`: 2 ca `DN` (đọc công suất tủ báo cháy từ bản vẽ mẫu) trượt y hệt trên mã gốc `ae1ebcc`; `HK bảng cột áp cuộn tới cột cuối` và `G17c` (15,16 giây CPU, ngưỡng 15, đo lúc ba bộ thử cùng chạy) đang chạy lại trên mã gốc lúc ghi sổ. Mốc cũ của máy có AutoCAD ở ổ C là 1331 đạt, 2 LOI khác: chưa tìm vì sao hai máy khác nhau.
