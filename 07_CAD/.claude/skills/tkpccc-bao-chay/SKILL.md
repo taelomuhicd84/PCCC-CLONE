@@ -1,12 +1,12 @@
 ---
 name: tkpccc-bao-chay
-description: Báo cháy trên CAD của TKPCCC, một chỗ duy nhất — AI dùng plugin nhận vùng gian phòng, soát vùng, rải đầu báo khói / nhiệt theo TCVN 7568-14, kiểm khoảng cách, đặt chuông, nút ấn, đèn, đi dây zone, sơ đồ nguyên lý; và cách sửa mã nhận vùng (KhoiCung.cs, NhanVung.cs, Rai.cs). Dùng khi người dùng nói "vẽ báo cháy", "rải đầu báo", "rải khói / nhiệt", "bố trí báo cháy", "rải theo tiêu chuẩn", "chia vùng", "chọn vùng gian phòng", "nhận diện gian phòng", "vùng này sai / thiếu / lòi", "hành lang bị tách", "hộp kỹ thuật", "hộp PCCC", "đi dây báo cháy", "chia zone", "chuông nút đèn", "sơ đồ nguyên lý báo cháy", "tiếp tục báo cháy", "tiếp tục sửa vùng", "train vùng", "PCCC_RAI", "BOUNDARY", "treo máy khi rải".
+description: Báo cháy trên CAD của TKPCCC, một chỗ duy nhất — AI dùng plugin nhận vùng gian phòng, soát vùng, rải đầu báo khói / nhiệt theo TCVN 7568-14, kiểm khoảng cách, đặt chuông, nút ấn, đèn, đi dây zone, sơ đồ nguyên lý; và cách sửa mã nhận vùng (KhoiCung.cs, NhanVung.cs, Rai.cs). Dùng khi người dùng nói "vẽ báo cháy", "rải đầu báo", "rải khói / nhiệt", "bố trí báo cháy", "rải theo tiêu chuẩn", "chia vùng", "chọn vùng gian phòng", "nhận diện gian phòng", "vùng này sai / thiếu / lòi", "hành lang bị tách", "hộp kỹ thuật", "hộp PCCC", "đi dây báo cháy", "chia zone", "chuông nút đèn", "sơ đồ nguyên lý báo cháy", "chạy tiếp báo cháy", "tiếp tục báo cháy", "tiếp tục sửa vùng", "train vùng", "PCCC_RAI", "BOUNDARY", "treo máy khi rải".
 ---
 
 # Báo cháy trên CAD: nhận vùng, rải, đi dây, sơ đồ
 
 Đường dẫn tính từ `07_CAD/`. File này chỉ giữ QUY TRÌNH. Luật nhận vùng: `01_TRI_THUC_VE/nhan_dang/luat_hien_hanh.md` (mỗi luật một dòng, đọc trước khi soát vùng).
-Việc đang dở, số đo mới nhất: `00_QUAN_LY_DU_AN/TIEN_DO.md`, dòng "BÁO CHÁY" ở đầu tệp trỏ tới mục đang hiệu lực.
+Việc đang dở, số đo mới nhất: `00_QUAN_LY_DU_AN/TIEN_DO.md`, dòng "BÁO CHÁY" ở đầu tệp trỏ tới mục đang hiệu lực. Người dùng gõ "chạy tiếp báo cháy" ⇒ mở mục "CHẠY TIẾP" của tệp đó, làm ngay VIỆC KẾ ghi ở đầu mục, không hỏi lại.
 
 ## (a) Rải báo cháy cho một tầng bằng plugin
 

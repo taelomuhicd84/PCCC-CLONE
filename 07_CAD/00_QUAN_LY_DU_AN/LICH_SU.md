@@ -1957,3 +1957,6 @@ Người dùng: "Sửa tiếp". Mã `6279d31`, `05e58a1`, `8a421c2`.
 - Đánh đổi còn lại: lấy đúng dòng `PCCC_<mã>` duy nhất của một mã sửa cả tên lẫn mã cho loại cáp khác thì dây đang dùng nó đi theo loại cáp mới (bản cũ giữ mã cũ). Máy không phân biệt được với việc đổi hẳn layer và cáp của chính dây đó, nên theo dòng.
 - Phép thử mới: `thu_trang_cai_dat.ps1` 43 phép trên lưới và ô chọn dây thật (`chay_thu.ps1` tự gọi), `thu_bot.ps1` thêm 9 phép có `agy` giả ghi lại thư mục nó chạy, `ThuKlMau.cs` 16 phép. Gỡ từng phần của bản vá thì phép tương ứng báo LOI.
 - Kiểm trên cây chép ở ổ C: cả bộ `chay_thu.ps1` trên đúng mã cuối `8a421c2` 1329 đạt, 5 LOI có sẵn, không thêm lỗi. `thu_mcp` 17 đạt, `thu_cad_tinh` 417 đạt, pytest 113 đạt và 1 lỗi có sẵn (ba đường dẫn chết), `npm test` 68 đạt. Đã cài máy HQP-MRTIEN, `thu_gui.ps1` trên AutoCAD thật 32 đạt, 0 LOI. Chưa thử với claude, agy thật.
+
+## 2026-12-31 — Bàn giao việc báo cháy sang tài khoản Claude khác
+Người dùng: "Sửa luôn" (lỗi lăn chuột đổi layer dây), rồi "hãy ghi lại đi. tôi chuyển sang acc khác làm. Làm sao mà tôi ghi chạy tiếp báo cháy thì bạn sẽ tự hiểu làm tiếp". Chưa sửa dòng mã nào cho lỗi này. Việc kế ghi ở mục "CHẠY TIẾP" đầu `TIEN_DO.md`; câu "chạy tiếp báo cháy" đã thêm vào sổ gốc, sổ CAD và skill `tkpccc-bao-chay`.
