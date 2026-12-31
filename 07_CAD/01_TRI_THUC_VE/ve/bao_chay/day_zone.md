@@ -5,7 +5,7 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 
 ## Luật chung
 - Dây chỉ đi vuông góc (zíc zắc theo hàng thiết bị). Không đi xéo.
-- Mỗi loại dây một layer. Bảng layer nằm ở trang Cài đặt. Dây cho từng loại thiết bị chọn ở trang Báo cháy, mục 6.
+- Mỗi loại dây một layer. Bảng layer nằm ở trang Cài đặt. Dây cho từng loại thiết bị chọn ở trang Báo cháy, tab ĐI DÂY.
 
 ## Hệ thường (nửa phải bản mẫu)
 - Dây tín hiệu là MỘT đường nối các đầu báo và nút nhấn. Đây là mạch hở: không có đường vòng về tủ trung tâm báo cháy.
