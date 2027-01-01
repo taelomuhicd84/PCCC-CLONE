@@ -16,5 +16,5 @@ KHÔNG sửa file gốc, cần thao tác thì chép ra `12_KET_QUA/<việc>/` (n
 | `tham-khao-mcp-hub.md` | ý lấy từ tài liệu MCP Hub AutoCAD |
 | `hoc-vung-mau-nha-pho.md` | vùng mẫu người dùng vẽ tay nhà phố (= TESTVUNGBCHAY) + chốt 02/12: mép theo mặt tường phía phòng, ô X không thang không vùng / có thang ôm cả ô, sảnh thang có cửa không vùng, hiên mặt tiền ngoài nhà; bậc, chữ tên, hành lang gấp khúc chia vùng rải (diện tích gộp), lô gia ngoài nhà; luật L1–L8 ở `../nhan_dang/phong_vung.md` |
 | `hoc-cach-rai-khach-san.md` | cách người dùng rải đầu báo từng vùng ở một khách sạn 5 tầng đã thẩm duyệt (256 đầu, 73 vùng), so với vùng máy (22/12) |
-| `hoc-bao-chay-dia-chi.md` | báo cháy địa chỉ trong 52 công trình đã thẩm duyệt: ký hiệu, module, mạch vòng, sơ đồ nguyên lý (02/01/2027) |
+| `hoc-bao-chay-dia-chi.md` | báo cháy địa chỉ trong 64 công trình đã thẩm duyệt: ký hiệu, module, mạch vòng, sơ đồ nguyên lý (02/01/2027) |
 | `hoc-5-loai-cong-trinh.md` | karaoke, phòng khám, nhà xưởng, lưu trú, trường học bố trí báo cháy, EXIT khác nhau thế nào; luật đề xuất đã đưa vào `chuong_nut_den`, `den_exit`, chờ người dùng chốt (02/01/2027) |
