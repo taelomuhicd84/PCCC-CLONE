@@ -38,6 +38,7 @@ namespace TKPCCC
             public bool DiaChi;
             public bool CoChuong;    // tổ hợp nút nhấn + chuông
             public string H;         // handle
+            public Extents3d? Hop;   // hộp bao ký hiệu
         }
 
         /// Chữ nhận dạng block: mã, tên block, chữ thuộc tính, tên block lồng một tầng; bỏ dấu, viết hoa.
@@ -59,16 +60,42 @@ namespace TKPCCC
             return BoDau(string.Join(" | ", s)).ToUpperInvariant();
         }
 
+        static double CanhHop(Extents3d x) { return Math.Max(x.MaxPoint.X - x.MinPoint.X, x.MaxPoint.Y - x.MinPoint.Y); }
+
+        /// Cạnh lớn nhất (đơn vị bản vẽ) của các thiết bị báo cháy có mã nằm lồng trong block không mã (phòng mẫu, cụm); 0 = không có.
+        static double CanhTbLong(BlockReference br, Matrix3d tf, BoiCanh bc)
+        {
+            double kq = 0;
+            if (!CoThietBi(br.BlockTableRecord, bc)) return 0;
+            foreach (ObjectId id in (BlockTableRecord)bc.Tr.GetObject(br.BlockTableRecord, OpenMode.ForRead))
+            {
+                BlockReference con = bc.Tr.GetObject(id, OpenMode.ForRead) as BlockReference;
+                if (con == null || con is Table) continue;
+                string ma = MaThietBi(con, bc);
+                if (ma == null) { kq = Math.Max(kq, CanhTbLong(con, tf * con.BlockTransform, bc)); continue; }
+                Extents3d? x = HopBao(con);
+                if (!ma.StartsWith("BC_", StringComparison.Ordinal) || ma == "BC_DTCD" || !x.HasValue) continue;
+                Extents3d w = x.Value;
+                w.TransformBy(tf);
+                kq = Math.Max(kq, CanhHop(w));
+            }
+            return kq;
+        }
+
         /// Loại thiết bị báo cháy từ mã vật tư, rồi từ chữ của block (bản vẽ người khác vẽ: block "ZM", "RM" có thuộc tính R2ML, "CHUÔNG BÁO CHÁY",
         /// block ẩn danh chứa "NUT NHAN KHAN"). null = không phải thiết bị cần nối dây (điện trở cuối dây, nội thất...).
         static TbBc PhanLoaiBc(BlockReference br, BoiCanh bc)
         {
             string ma = (MaThietBi(br, bc) ?? "").ToUpperInvariant();
+            Extents3d? hop = HopBao(br);
+            // Phòng mẫu có chuông bên trong không phải là một chuông; block chỉ bọc quanh ký hiệu (cỡ ngang ký hiệu) thì vẫn là thiết bị.
+            double canhLong = ma == "" ? CanhTbLong(br, br.BlockTransform, bc) : 0;
+            if (canhLong > 0 && hop.HasValue && canhLong < 0.25 * CanhHop(hop.Value)) return null;
             string ten = TenBlock(br, bc.Tr).ToUpperInvariant();
             string s = ChuNhanBc(br, bc.Tr, ma);
             Func<string, bool> co = k => Regex.IsMatch(s, "(^|[^A-Z0-9])" + k + "([^A-Z0-9]|$)");
             if (ma == "BC_DTCD" || co("DTCD") || s.Contains("DIEN TRO")) return null;
-            TbBc t = new TbBc { H = br.Handle.ToString() };
+            TbBc t = new TbBc { H = br.Handle.ToString(), Hop = hop };
             if (ma == "BC_TT" || co("TTBC") || co("FACP") || s.Contains("TRUNG TAM BAO CHAY")) t.Loai = "tu";
             else if (ma == "BC_R2ML" || co("R2ML") || ten == "RM") t.Loai = "r2ml";
             else if (ma == "BC_ZM" || co("ZM")) t.Loai = "zm";
@@ -176,8 +203,9 @@ namespace TKPCCC
         }
 
         /// Dây chuông kiểu xương cá (người dùng 16/11: "nối 1 đường mạch cụt, xương cá là được"): từ gốc, mỗi lần nối chuông gần cây nhất vào
-        /// điểm gần nhất của cây bằng nhánh vuông góc (rẽ vuông góc với đoạn cây chỗ rẽ). Trả các nhánh (mỗi nhánh một polyline).
-        static List<List<Point2d>> CayXuongCa(Point2d goc, List<Point2d> diem, double eps)
+        /// điểm gần nhất của cây bằng nhánh vuông góc (rẽ vuông góc với đoạn cây chỗ rẽ). Trả các nhánh (mỗi nhánh một polyline), đã né theo luoi:
+        /// cây giữ đường đã né, nên nhánh sau luôn rẽ từ điểm có dây thật.
+        static List<List<Point2d>> CayXuongCa(Point2d goc, List<Point2d> diem, double eps, LuoiDay luoi)
         {
             List<Point2d[]> cay = new List<Point2d[]>();
             List<List<Point2d>> kq = new List<List<Point2d>>();
@@ -192,8 +220,7 @@ namespace TKPCCC
                     if (Mh(goc, b) < dTot) { dTot = Mh(goc, b); tot = b; q = goc; tren = null; }
                     foreach (Point2d[] s in cay)
                     {
-                        Point2d c = new Point2d(Math.Min(Math.Max(b.X, Math.Min(s[0].X, s[1].X)), Math.Max(s[0].X, s[1].X)),
-                            Math.Min(Math.Max(b.Y, Math.Min(s[0].Y, s[1].Y)), Math.Max(s[0].Y, s[1].Y)));
+                        Point2d c = DiemTren(s, b);
                         if (Mh(c, b) < dTot - 1e-9) { dTot = Mh(c, b); tot = b; q = c; tren = s; }
                     }
                 }
@@ -205,10 +232,24 @@ namespace TKPCCC
                     nhanh.Add(tren == null || ngang ? new Point2d(q.X, tot.Y) : new Point2d(tot.X, q.Y));
                 }
                 nhanh.Add(tot);
+                nhanh = NeLoi(luoi, nhanh);
+                // Đường né đi lại trên dây đã có: bỏ phần trùng, rẽ từ góc cuối còn nằm trên cây.
+                int k = nhanh.Count - 2;
+                while (k > 0 && !cay.Any(s => DiemTren(s, nhanh[k]).GetDistanceTo(nhanh[k]) <= 1e-6)) k--;
+                nhanh.RemoveRange(0, k);
                 for (int i = 0; i + 1 < nhanh.Count; i++) cay.Add(new[] { nhanh[i], nhanh[i + 1] });
                 kq.Add(nhanh);
             }
             return kq;
+        }
+
+        /// Điểm trên đoạn dây s gần q theo phương của đoạn (đoạn lệch nhẹ ≤ eps: vẫn đúng trên nét).
+        static Point2d DiemTren(Point2d[] s, Point2d q)
+        {
+            Vector2d v = s[1] - s[0];
+            bool ngang = Math.Abs(v.X) >= Math.Abs(v.Y);
+            double d = ngang ? v.X : v.Y;
+            return d == 0 ? s[0] : s[0] + v * Math.Max(0, Math.Min(1, (ngang ? q.X - s[0].X : q.Y - s[0].Y) / d));
         }
 
         /// Đoạn vuông góc giữa các điểm dừng (người dùng 16/11: chỉ đi zíc zắc, không đi xéo): hai điểm lệch cả X lẫn Y thì gãy một góc;
@@ -538,6 +579,7 @@ namespace TKPCCC
             if (sr.Status != PromptStatus.OK) return;
 
             List<TbBc> ds = new List<TbBc>();
+            int trongBlock = 0;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 BoiCanh bc = new BoiCanh { Tr = tr, Dm = dm, Alias = DocAlias() };
@@ -547,6 +589,7 @@ namespace TKPCCC
                     if (br == null || br is Table) continue;
                     TbBc t = PhanLoaiBc(br, bc);
                     if (t != null) ds.Add(t);
+                    else if (MaThietBi(br, bc) == null && CanhTbLong(br, br.BlockTransform, bc) > 0) trongBlock++;
                 }
                 tr.Commit();
             }
@@ -574,11 +617,12 @@ namespace TKPCCC
             KqDayBc kq;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                kq = VeDayBc(db, tr, dtcd, ds, T, diaChi);
+                kq = VeDayBc(db, tr, dtcd, ds, T, diaChi, null);
                 tr.Commit();
             }
             List<string> bao = new List<string>();
             if (kq.Bo.Count > 0) bao.Add("bo_module=" + kq.Bo.Count + " (hệ thường không nối module)");
+            if (trongBlock > 0) bao.Add("trong_block=" + trongBlock + " (thiết bị nằm trong block, chưa nối dây: EXPLODE block rồi chạy lại)");
             MachBc vong = kq.Mach.FirstOrDefault(x => x.Loai == "vong");
             if (vong != null) bao.Add("vong=" + vong.So + " m_vong=" + Math.Round(vong.M, 2).ToString(CultureInfo.InvariantCulture));
             Func<string, double> met = loai => Math.Round(kq.Mach.Where(x => x.Loai == loai).Sum(x => x.M), 2);
@@ -588,17 +632,20 @@ namespace TKPCCC
                 + (bao.Count > 0 ? " " + string.Join(" ", bao) : "") + " xeo=" + kq.Xeo + (kq.Luoi != null ? " ne_loi=" + kq.Luoi.Ne : "") + (tu != null ? " (tủ: block BC_TT trong vùng chọn)" : ""));
         }
 
-        const string DAU_DAY_BC = "day_bc"; // khoá XData trên dây và điện trở cuối: các nét cùng một mạch mang cùng một trị
+        const string DAU_DAY_BC = "day_bc"; // khoá XData trên dây và điện trở cuối: các nét cùng một mạch mang cùng một trị "lượt vẽ.số mạch"
+
+        const string DAU_TIA = "day_tia";   // khoá XData trên nét đầu báo -> đèn báo phòng ("tuyen" kiểu "tia"): không phải dây zone
 
         /// Đỉnh dây có nối thiết bị của mạch (chỉ số ghi trong XData lúc vẽ); góc gãy tình cờ rơi vào thiết bị của mạch khác thì không tính.
-        /// Dây vẽ tay, hoặc người dùng đã thêm bớt đỉnh: mọi đỉnh.
-        static List<Point2d> DiemNoi(Polyline pl, Dictionary<string, string> xd)
+        /// Người dùng đã thêm bớt đỉnh (sua = true): mọi đỉnh.
+        static List<Point2d> DiemNoi(Polyline pl, Dictionary<string, string> xd, out bool sua)
         {
             List<Point2d> p = DinhPl(pl);
             string s;
-            if (!xd.TryGetValue(DAU_DAY_BC + "_n", out s) || s != p.Count.ToString(CultureInfo.InvariantCulture)) return p;
+            sua = !xd.TryGetValue(DAU_DAY_BC + "_n", out s) || s != p.Count.ToString(CultureInfo.InvariantCulture);
+            if (sua) return p;
             List<Point2d> kq = new List<Point2d>();
-            for (int i = 0; xd.TryGetValue(DAU_DAY_BC + "_" + i, out s); i++) kq.AddRange(s.Split(',').Select(x => p[int.Parse(x, CultureInfo.InvariantCulture)]));
+            for (int i = 0; xd.TryGetValue(DAU_DAY_BC + "_" + i, out s); i++) kq.AddRange(s.Split(',').Where(x => x != "").Select(x => p[int.Parse(x, CultureInfo.InvariantCulture)]));
             return kq;
         }
 
@@ -624,7 +671,8 @@ namespace TKPCCC
         static bool LaChuong(TbBc t) { return t.Loai == "chuong" || t.CoChuong; }
 
         /// Lõi chung của lệnh PCCC_DAYBC và thao tác "day_bc": tính và vẽ dây cho các thiết bị ds (không gồm tủ) về điểm T. Thiếu module thì ném lỗi trước khi vẽ.
-        static KqDayBc VeDayBc(Database db, Transaction tr, VatTu dtcd, List<TbBc> ds, Point2d T, bool diaChi)
+        /// tenZone: ghi vào dấu (null = không ghi).
+        static KqDayBc VeDayBc(Database db, Transaction tr, VatTu dtcd, List<TbBc> ds, Point2d T, bool diaChi, string tenZone)
         {
             double m = HeSoMet(db), eps = 0.3 / m;
             KqDayBc kq = new KqDayBc { Luoi = TaoLuoiDay(VungCoSan(db), ds.Select(t => t.P).Concat(new[] { T }).ToList(), m) };
@@ -632,22 +680,24 @@ namespace TKPCCC
             // Thiết bị tại một điểm dừng (để chọn layer đoạn); điểm trùng thì lấy thiết bị đầu.
             Func<List<TbBc>, Point2d, TbBc> tai = (nhom, q) => nhom.FirstOrDefault(t => t.P == q);
             BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
+            string luot = Guid.NewGuid().ToString("N").Substring(0, 12);
             // Ghi một mạch nối các thiết bị tb: ve trả chiều dài (đơn vị bản vẽ) và các đối tượng đã thêm.
             Action<MachBc, IEnumerable<TbBc>, Func<List<ObjectId>, double>> ghi = (x, tb, ve) =>
             {
                 List<ObjectId> moi = new List<ObjectId>();
                 x.M = ve(moi) * m;
-                string dau = Guid.NewGuid().ToString("N").Substring(0, 12);
+                string dau = luot + "." + kq.Mach.Count;
                 foreach (ObjectId id in moi)
                 {
                     Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
                     Dictionary<string, string> xd = new Dictionary<string, string> { { DAU_DAY_BC, dau } };
+                    if (tenZone != null) xd[DAU_DAY_BC + "_ten"] = tenZone;
                     if (e is Polyline)
                     {
                         List<Point2d> p = DinhPl((Polyline)e);
                         List<int> noi = Enumerable.Range(0, p.Count).Where(i => tb.Any(t => t.P.GetDistanceTo(p[i]) <= 0.001 / m)).ToList();
                         xd[DAU_DAY_BC + "_n"] = p.Count.ToString(CultureInfo.InvariantCulture);
-                        for (int i = 0; i < noi.Count; i += 50) xd[DAU_DAY_BC + "_" + i / 50] = string.Join(",", noi.Skip(i).Take(50)); // một chuỗi XData tối đa 255 ký tự
+                        for (int i = 0; i < noi.Count; i += 40) xd[DAU_DAY_BC + "_" + i / 40] = string.Join(",", noi.Skip(i).Take(40)); // một chuỗi XData tối đa 255 ký tự
                     }
                     TT_GhiXData(db, tr, e, xd);
                 }
@@ -675,8 +725,8 @@ namespace TKPCCC
                 ghi(new MachBc { Ten = ten, Loai = "chuong", So = nhom.Count, HModule = mod == null ? null : mod.H }, mod == null ? nhom : nhom.Concat(new[] { mod }), moi =>
                 {
                     double dai = mod == null ? 0 : VeChuoiDay(db, tr, ms, new List<Point2d> { T, mod.P }, i => l, null, eps, ref kq.Xeo, kq.Luoi, moi);
-                    foreach (List<Point2d> nhanh in CayXuongCa(mod != null ? mod.P : T, nhom.Select(t => t.P).ToList(), eps))
-                        dai += VeChuoiDay(db, tr, ms, nhanh, i => l, null, eps, ref kq.Xeo, kq.Luoi, moi);
+                    foreach (List<Point2d> nhanh in CayXuongCa(mod != null ? mod.P : T, nhom.Select(t => t.P).ToList(), eps, kq.Luoi))
+                        dai += VeChuoiDay(db, tr, ms, nhanh, i => l, null, eps, ref kq.Xeo, null, moi);
                     return dai;
                 });
             };
@@ -715,45 +765,103 @@ namespace TKPCCC
 
         // ---------- Thao tác spec "day_bc" ----------
 
-        /// Xoá dây cũ ở các thiết bị sắp nối lại: mạch plugin đã vẽ (lệnh hoặc thao tác, có dấu DAU_DAY_BC) thì xoá trọn mạch kể cả điện trở cuối; trả số đối tượng đã xoá,
-        /// thêm vào diem các điểm nối của dây đã xoá. Dây không có dấu (vẽ tay, ong, tuyen) thì không tự xoá: ném lỗi kèm handle để không chồng dây.
-        /// Chép mặt bằng sang tầng khác thì dấu cũng được chép: chỉ lan tới nét cùng dấu VÀ chạm nhau, không đụng tầng kia.
-        static int XoaDayBcCu(GoiSpec g, Transaction tr, List<TbBc> ds, List<Point2d> diem)
+        /// Một nét có dấu DAU_DAY_BC (dây, điện trở cuối) và các điểm nó nối thiết bị.
+        class NetCu
         {
-            double tol = 0.001 / HeSoMet(g.Db);
+            public Entity E;
+            public string Dau, Ten; // Dau = "lượt.số mạch"
+            public List<Point2d> Noi = new List<Point2d>();
+            public bool Sua;
+            public string Luot { get { return Dau.Split('.')[0]; } }
+        }
+
+        static bool TrongHopBc(Extents3d? x, Point2d p, double tol)
+        {
+            return x.HasValue && p.X >= x.Value.MinPoint.X - tol && p.X <= x.Value.MaxPoint.X + tol && p.Y >= x.Value.MinPoint.Y - tol && p.Y <= x.Value.MaxPoint.Y + tol;
+        }
+
+        /// Dây cũ phải xoá trước khi nối lại các thiết bị ds (chỉ đọc; chạy trước khi mở transaction lồng).
+        /// - Mạch có dấu (lệnh hoặc thao tác đã vẽ) còn chạm thiết bị được chọn: xoá trọn mạch kể cả điện trở cuối.
+        /// - Mạch có dấu mà mọi chỗ nối không còn thiết bị (đã dời, đã xoá), nằm ở vùng này: cùng lượt vẽ với mạch trên hoặc cùng "ten" zone thì xoá; không thì báo handle
+        ///   ở canh, như mạch chỉ còn một phần thiết bị mà vùng chọn không chạm tới.
+        /// - Dây, điện trở không có dấu (vẽ tay, ong, tuyen, PCCC_DAY): không tự xoá, ném lỗi kèm handle để không chồng dây. Nét đầu báo ra đèn báo phòng thì bỏ qua.
+        /// Chép mặt bằng sang tầng khác thì dấu cũng được chép: một mạch là các nét cùng dấu VÀ chạm nhau, không đụng tầng kia.
+        static List<NetCu> DayBcCu(GoiSpec g, BoiCanh bc, List<TbBc> ds, Lazy<List<TbBc>> tatTb, Point2d T, string ten, List<string> canh)
+        {
+            double m = HeSoMet(g.Db), tol = 0.001 / m;
             HashSet<string> lop = new HashSet<string>(CaiDat.VAI_TRO.Select(v => CaiDat.DayVaiTro(v[0]))
                 .Concat(g.Dm.vat_tu.Where(v => v.loai == "tuyen" && v.ma.StartsWith("DAY_", StringComparison.Ordinal)).Select(v => CaiDat.TenLop(v.ma))), StringComparer.OrdinalIgnoreCase);
-            List<KeyValuePair<Entity, string>> cu = new List<KeyValuePair<Entity, string>>(), xoa = new List<KeyValuePair<Entity, string>>();
+            Lazy<List<Extents3d?>> den = new Lazy<List<Extents3d?>>(() => Loc(g, null, null).OfType<BlockReference>()
+                .Where(b => !(b is Table) && (MaThietBi(b, bc) ?? "").StartsWith("BC_CHI_THI", StringComparison.Ordinal)).Select(b => HopBao(b)).ToList());
+            Func<Point2d, bool> canhTb = p => ds.Any(t => Math.Abs(t.P.GetDistanceTo(p) - 0.5 / m) <= tol); // chỗ VeChuoiDay, PCCC_DAY đặt điện trở cuối dây
+            List<NetCu> cu = new List<NetCu>();
             List<string> tay = new List<string>();
             foreach (ObjectId id in g.Ms)
             {
-                Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                Entity e = g.Tr.GetObject(id, OpenMode.ForRead) as Entity;
                 Polyline pl = e as Polyline;
-                if (pl == null && !(e is BlockReference)) continue;
-                string dau;
+                BlockReference br = e is Table ? null : e as BlockReference;
+                if (pl == null && br == null && !(e is Line)) continue;
                 Dictionary<string, string> xd = TT_DocXData(e);
-                bool coDau = xd.TryGetValue(DAU_DAY_BC, out dau), cham = pl != null && DiemNoi(pl, xd).Any(p => ds.Any(t => t.P.GetDistanceTo(p) <= tol));
-                if (coDau) (cham ? xoa : cu).Add(new KeyValuePair<Entity, string>(e, dau));
-                else if (cham && lop.Contains(pl.Layer)) tay.Add(pl.Handle.ToString());
+                NetCu n = new NetCu { E = e };
+                if (xd.TryGetValue(DAU_DAY_BC, out n.Dau))
+                {
+                    xd.TryGetValue(DAU_DAY_BC + "_ten", out n.Ten);
+                    if (pl != null) n.Noi = DiemNoi(pl, xd, out n.Sua);
+                    cu.Add(n);
+                }
+                else if (br != null) { if (canhTb(new Point2d(br.Position.X, br.Position.Y)) && MaThietBi(br, bc) == "BC_DTCD") tay.Add(e.Handle.ToString()); }
+                else if (lop.Contains(e.Layer) && !xd.ContainsKey(DAU_TIA))
+                {
+                    // Vẽ tay: đỉnh ở tâm thiết bị, hoặc đầu nét dừng ở mép ký hiệu.
+                    List<Point2d> mep = MutNet(e).Select(p => new Point2d(p.X, p.Y)).ToList(), dinh = pl != null ? DinhPl(pl) : mep;
+                    int cham = ds.Count(t => dinh.Any(p => t.P.GetDistanceTo(p) <= tol) || mep.Any(p => TrongHopBc(t.Hop, p, tol)));
+                    if (cham > 1 || cham == 1 && !den.Value.Any(x => mep.Any(p => TrongHopBc(x, p, tol)))) tay.Add(e.Handle.ToString());
+                }
             }
             if (tay.Count > 0)
-                throw new System.Exception("day_bc: thiết bị đã có " + tay.Count + " dây không do day_bc vẽ (handle " + string.Join(", ", tay.Take(20)) + (tay.Count > 20 ? ", ..." : "")
-                    + "), vẽ thêm là chồng dây: xoá bằng {\"op\":\"xoa\",\"h\":[...]} rồi gọi lại, hoặc chọn thiết bị bằng \"h\" để bỏ các thiết bị đã nối");
-            Func<Entity, Point3d[]> mut = e => e is Polyline ? new[] { ((Polyline)e).StartPoint, ((Polyline)e).EndPoint } : new[] { ((BlockReference)e).Position };
-            Func<Point3d, Entity, bool> tren = (p, e) => (e is Polyline ? ((Polyline)e).GetClosestPointTo(p, false) : ((BlockReference)e).Position).DistanceTo(p) <= tol;
-            for (int i = 0; i < xoa.Count; i++) // xoa dài thêm trong lúc duyệt: lan hết mạch
-                foreach (KeyValuePair<Entity, string> x in cu.Where(x => x.Value == xoa[i].Value && (mut(x.Key).Any(p => tren(p, xoa[i].Key)) || mut(xoa[i].Key).Any(p => tren(p, x.Key)))).ToList())
-                {
-                    cu.Remove(x);
-                    xoa.Add(x);
-                }
-            foreach (KeyValuePair<Entity, string> x in xoa)
+                throw new System.Exception("day_bc: thiết bị đã có " + tay.Count + " dây, điện trở cuối không do day_bc vẽ (handle " + string.Join(", ", tay.Take(20)) + (tay.Count > 20 ? ", ..." : "")
+                    + "), vẽ thêm là chồng dây: xoá bằng {\"op\":\"xoa\",\"h\":[...]} rồi gọi lại, hoặc chọn thiết bị bằng \"h\" để bỏ các thiết bị đã nối. Nét ra đèn báo phòng thì đừng xoá: đặt đèn BC_CHI_THI ở đầu nét, hoặc vẽ bằng tuyen \"tia\"");
+
+            Func<Point3d, Entity, bool> tren = (p, e) => (e is Curve ? ((Curve)e).GetClosestPointTo(p, false) : ((BlockReference)e).Position).DistanceTo(p) <= tol;
+            List<List<NetCu>> xoa = new List<List<NetCu>>(), con = new List<List<NetCu>>();
+            while (cu.Count > 0)
             {
-                if (x.Key is Polyline) diem.AddRange(DiemNoi((Polyline)x.Key, TT_DocXData(x.Key)));
-                ((Entity)tr.GetObject(x.Key.ObjectId, OpenMode.ForWrite, false, true)).Erase();
+                List<NetCu> x = new List<NetCu> { cu[0] };
+                cu.RemoveAt(0);
+                for (int i = 0; i < x.Count; i++) // x dài thêm trong lúc duyệt: lan hết mạch
+                    foreach (NetCu y in cu.Where(y => y.Dau == x[i].Dau && (MutNet(y.E).Any(p => tren(p, x[i].E)) || MutNet(x[i].E).Any(p => tren(p, y.E)))).ToList())
+                    {
+                        cu.Remove(y);
+                        x.Add(y);
+                    }
+                bool cham = x.Any(y => y.Noi.Any(p => ds.Any(t => t.P.GetDistanceTo(p) <= tol)))
+                    || x.All(y => y.E is BlockReference) && MutNet(x[0].E).Any(p => canhTb(new Point2d(p.X, p.Y))); // điện trở còn lại sau khi dây bị xoá tay
+                (cham ? xoa : con).Add(x);
             }
-            return xoa.Count;
+            HashSet<string> luot = new HashSet<string>(xoa.Select(x => x[0].Luot));
+            Extents3d vung = new Extents3d(new Point3d(T.X, T.Y, 0), new Point3d(T.X, T.Y, 0));
+            foreach (TbBc t in ds) vung.AddPoint(new Point3d(t.P.X, t.P.Y, 0));
+            foreach (NetCu y in xoa.SelectMany(x => x)) { Extents3d? h = HopBao(y.E); if (h.HasValue) vung.AddExtents(h.Value); }
+            double[] o = { vung.MinPoint.X, vung.MinPoint.Y, vung.MaxPoint.X, vung.MaxPoint.Y };
+            List<string> hong = new List<string>();
+            foreach (List<NetCu> x in con)
+            {
+                bool gan = x.Any(y => GiaoHop(y.E, o)), cungTen = ten != null && x[0].Ten == ten;
+                if (!gan && !cungTen) continue;
+                List<Point2d> noi = x.SelectMany(y => y.Noi).ToList();
+                int du = noi.Count(p => tatTb.Value.Any(t => t.P.GetDistanceTo(p) <= tol));
+                if (du > 0 && (du == noi.Count || x.Any(y => y.Sua))) continue;
+                if (du == 0 && gan && (cungTen || luot.Contains(x[0].Luot))) xoa.Add(x);
+                else hong.AddRange(x.Select(y => y.E.Handle.ToString()));
+            }
+            if (hong.Count > 0)
+                canh.Add("dây báo cháy cũ còn nối tới chỗ không còn thiết bị (handle " + string.Join(", ", hong.Take(20)) + (hong.Count > 20 ? ", ..." : "") + "): soát lại, thừa thì xoá bằng {\"op\":\"xoa\",\"h\":[...]}");
+            return xoa.SelectMany(x => x).ToList();
         }
+
+        /// Hai đầu dây; điện trở cuối: điểm chèn.
+        static Point3d[] MutNet(Entity e) { Curve c = e as Curve; return c != null ? new[] { c.StartPoint, c.EndPoint } : new[] { ((BlockReference)e).Position }; }
 
         /// {"op":"day_bc","hop"|"h"|"l":..., "tu":[x,y], "he":"thuong"|"dia_chi", "ten":"ZONE 1"}: như lệnh PCCC_DAYBC cho MỘT zone. Bỏ "tu": lấy block BC_TT trong vùng chọn;
         /// bỏ "he": hệ dùng lần trước của lệnh (trang Báo cháy). Gọi lại thì thay dây cũ. Lỗi giữa chừng thì bản vẽ giữ nguyên.
@@ -775,9 +883,13 @@ namespace TKPCCC
             {
                 BlockReference br = e is Table ? null : e as BlockReference;
                 TbBc t = br == null ? null : PhanLoaiBc(br, bc);
+                LayerTableRecord lp = (LayerTableRecord)g.Tr.GetObject(e.LayerId, OpenMode.ForRead);
+                if (t != null && h == null && (lp.IsFrozen || lp.IsOff)) { bo(t.H, "layer " + lp.Name + " đang tắt hoặc đóng băng: muốn nối thì bật layer, hoặc chọn bằng \"h\""); continue; }
                 if (t != null) { ds.Add(t); continue; }
                 string ma = br == null ? null : MaThietBi(br, bc);
-                if (ma != "BC_DTCD" && (h != null || ma != null && ma.StartsWith("BC_", StringComparison.Ordinal)))
+                if (br != null && ma == null && CanhTbLong(br, br.BlockTransform, bc) > 0)
+                    bo(e.Handle.ToString(), "thiết bị báo cháy nằm trong block " + TenBlock(br, g.Tr) + ": EXPLODE block (XREF thì BIND trước) rồi gọi lại");
+                else if (ma != "BC_DTCD" && (h != null || ma != null && ma.StartsWith("BC_", StringComparison.Ordinal)))
                     bo(e.Handle.ToString(), br == null ? "không phải block thiết bị" : "plugin chưa nối dây cho loại này: " + (ma ?? TenBlock(br, g.Tr)));
             }
             if (h != null)
@@ -790,35 +902,36 @@ namespace TKPCCC
             Point3d q = coTu ? P(g, o["tu"], "tu") : Point3d.Origin;
             if (!coTu) foreach (TbBc t in tu.Skip(1)) bo(t.H, "vùng chọn có " + tu.Count + " tủ, dây về tủ " + tu[0].H + "; muốn về tủ khác thì ghi \"tu\" [x,y]");
 
+            Point2d T = coTu ? new Point2d(q.X, q.Y) : tu[0].P;
+            string ten = LayChu(o, "ten", null);
+            List<string> canh = new List<string>();
+            // Mọi thiết bị của bản vẽ (trừ tủ): chỉ quét khi có dây cũ.
+            Lazy<List<TbBc>> tatTb = new Lazy<List<TbBc>>(() => Loc(g, null, null).OfType<BlockReference>().Where(b => !(b is Table)).Select(b => PhanLoaiBc(b, bc))
+                .Where(t => t != null && t.Loai != "tu").ToList());
             KqDayBc kq;
-            int xoa;
-            List<Point2d> diemCu = new List<Point2d>();
+            List<NetCu> xoa = DayBcCu(g, bc, ds, tatTb, T, ten, canh);
             using (Transaction tr = g.Db.TransactionManager.StartTransaction()) // lồng trong transaction của gói: lỗi thì trả lại cả dây cũ
             {
-                xoa = XoaDayBcCu(g, tr, ds, diemCu);
-                kq = VeDayBc(g.Db, tr, TimMa(g.Dm, "BC_DTCD"), ds, coTu ? new Point2d(q.X, q.Y) : tu[0].P, he == "dia_chi");
+                foreach (NetCu y in xoa) ((Entity)tr.GetObject(y.E.ObjectId, OpenMode.ForWrite, false, true)).Erase();
+                kq = VeDayBc(g.Db, tr, TimMa(g.Dm, "BC_DTCD"), ds, T, he == "dia_chi", ten);
                 tr.Commit();
             }
-            g.Xoa += xoa;
+            g.Xoa += xoa.Count;
             g.Ve += kq.Moi.Count;
             foreach (ObjectId id in kq.Moi) { Extents3d? x = HopBao((Entity)g.Tr.GetObject(id, OpenMode.ForRead)); if (x.HasValue) MoHop(g, x.Value); }
             foreach (TbBc t in kq.Bo) bo(t.H, "hệ thường không nối module");
-            if (xoa > 0)
+            if (xoa.Count > 0)
             {
                 double tol = 0.001 / HeSoMet(g.Db);
-                foreach (BlockReference br in Loc(g, null, null).OfType<BlockReference>().Where(b => !(b is Table)))
-                {
-                    TbBc t = PhanLoaiBc(br, bc);
-                    if (t != null && t.Loai != "tu" && !ds.Any(d => d.H == t.H) && diemCu.Any(p => p.GetDistanceTo(t.P) <= tol))
+                foreach (TbBc t in tatTb.Value)
+                    if (!ds.Any(d => d.H == t.H) && xoa.Any(y => y.Noi.Any(p => p.GetDistanceTo(t.P) <= tol)))
                         bo(t.H, "ngoài vùng chọn, mất dây vì mạch cũ đi qua nó đã bị thay: gọi lại với vùng chọn gồm cả thiết bị này");
-                }
             }
 
-            List<string> canh = new List<string>();
-            if (kq.Luoi == null) canh.Add("không có PCCC_VUNG quanh thiết bị (hoặc mặt bằng quá rộng) nên dây không né tường, lõi thang");
+            if (kq.Luoi == null) canh.Add("không có PCCC_VUNG quanh thiết bị (hoặc mặt bằng quá rộng) nên dây đi thẳng, không né lõi thang, WC; có vùng thì dây chỉ né chỗ ngoài vùng, tường giữa hai phòng kề nhau vẫn đi xuyên");
             else if (kq.Luoi.Ngoai > 0) canh.Add(kq.Luoi.Ngoai + " đoạn dây ra ngoài PCCC_VUNG, không có đường vòng");
             if (kq.Xeo > 0) canh.Add(kq.Xeo + " đoạn xéo");
-            Dictionary<string, object> r = new Dictionary<string, object> { { "ten", LayChu(o, "ten", "ZONE " + (g.KqDayBc.Count + 1)) }, { "he", he } };
+            Dictionary<string, object> r = new Dictionary<string, object> { { "ten", ten ?? "ZONE " + (g.KqDayBc.Count + 1) }, { "he", he } };
             r["mach"] = kq.Mach.Select(x =>
             {
                 Dictionary<string, object> d = new Dictionary<string, object> { { "ten", x.Ten }, { "loai", x.Loai }, { "so", x.So }, { "m", Math.Round(x.M, 2) }, { "module", x.Module }, { "dtcd", x.Dtcd } };

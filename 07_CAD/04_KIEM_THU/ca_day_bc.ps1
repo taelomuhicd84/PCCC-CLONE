@@ -152,6 +152,94 @@ $dbm = DocKq 'dbm1'; $dbDm = @(DayBcDoc 'dbdm')
 Kiem ($dbm -and $dbm.ok -and $dbm.don_vi -eq 'm' -and (@($dbm.day_bc | ForEach-Object { $_.mach } | ForEach-Object { "$($_.ten) $($_.so) $($_.m)" }) -join '|') -eq (@(@($dbA) + $dbG | ForEach-Object { $_.mach } | ForEach-Object { "$($_.ten) $($_.so) $($_.m)" }) -join '|') -and
   (DayBcBang (DayBcTong @($dbDm | Where-Object { $_.lop -like 'PCCC_DAY*' })) (($dbm.day_bc | Measure-Object m -Sum).Sum) 0.05) -and
   @($dbDm | Where-Object { $_.ten -eq 'BC_DTCD' -and (DayBcBang ([Math]::Abs($_.p[0][0] - 2) + [Math]::Abs($_.p[0][1] - 3)) 0.5 0.0001) }).Count -eq 1) "day_bc ban ve met: moi mach cung so met nhu ban ve mm, dien tro cach dau bao xa nhat 0,5 ($($dbm.day_bc | ForEach-Object m))"
-$dbAnh = @(@($db1.anh) + @($db6.anh) | Where-Object { $_ })
-Kiem ($dbAnh.Count -eq 2 -and @($dbAnh | Where-Object { -not (Test-Path $_) -or (DocAnh $_).mau -le 1 }).Count -eq 0) "anh day_bc: $($dbAnh -join ' ')"
+# --- Soat cheo 01/01: nhanh chuong, mach cu mo coi, net den bao phong, dien tro mo coi, LINE, block long, layer dong bang. Moi ca mot khung x rieng (cach nhau 20 m). ---
+# x 0: sanh, van phong, dai tren quanh loi thang 4 x 5 m khong co vung (mat bang "Loi 5" cua chay_thu.ps1), 3 chuong, 2 dau bao.
+DayBcGhi 'dbn1' (@('{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[0,0],[4000,0],[4000,3000],[0,3000]]}', '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[4300,0],[14000,0],[14000,14000],[4300,14000]]}',
+  '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[0,8000],[4000,8000],[4000,14000],[0,14000]]}', '{"op":"net","l":"LOI_THANG","mau":8,"kin":true,"p":[[0,3000],[4000,8000],[4000,3000],[0,8000]]}',
+  '{"op":"dat","ma":"BC_CHUONG","p":[[1400,11000],[3800,9000],[9000,12500]]}', '{"op":"dat","ma":"BC_KHOI","p":[[2000,12500],[9000,7000]]}', '{"op":"dat","ma":"BC_TT","p":[[1000,1500]]}',
+  '{"op":"day_bc","hop":[-500,-500,14500,14500],"he":"thuong"}', '{"op":"anh","hop":[-800,-800,14800,14800],"rong":1400}',
+  # x 100000: doi chuong roi goi lai. 120000 khong ten, 140000 co ten: doi ca thiet bi duy nhat. 150000: 2 chuong, doi 1, goi lai chi chuong do.
+  '{"op":"dat","ma":"BC_KHOI","p":[[100000,0],[104000,0]]}', '{"op":"dat","ma":"BC_CHUONG","p":[[102000,3000]]}', '{"op":"day_bc","hop":[99000,-1000,106000,4000],"tu":[98000,0],"he":"thuong"}',
+  '{"op":"sua","hop":[101000,2000,103000,4000],"doi":[1000,0]}', '{"op":"day_bc","hop":[99000,-1000,106000,4000],"tu":[98000,0],"he":"thuong"}',
+  '{"op":"dat","ma":"BC_CHUONG","p":[[120000,0]]}', '{"op":"day_bc","hop":[119000,-1000,121000,1000],"tu":[118000,0],"he":"thuong"}',
+  '{"op":"sua","hop":[119000,-1000,121000,1000],"doi":[0,3000]}', '{"op":"day_bc","hop":[119000,2000,121000,4000],"tu":[118000,0],"he":"thuong"}',
+  '{"op":"dat","ma":"BC_CHUONG","p":[[140000,0]]}', '{"op":"day_bc","hop":[139000,-1000,141000,1000],"tu":[138000,0],"he":"thuong","ten":"Z9"}',
+  '{"op":"sua","hop":[139000,-1000,141000,1000],"doi":[0,3000]}', '{"op":"day_bc","hop":[139000,2000,141000,4000],"tu":[138000,0],"he":"thuong","ten":"Z9"}',
+  '{"op":"dat","ma":"BC_CHUONG","p":[[150000,0],[154000,0]]}', '{"op":"day_bc","hop":[149000,-1000,155000,1000],"tu":[148000,0],"he":"thuong"}',
+  '{"op":"sua","hop":[153000,-1000,155000,1000],"doi":[0,3000]}', '{"op":"day_bc","hop":[153000,2000,155000,4000],"tu":[148000,0],"he":"thuong"}') -join ',')
+# x 160000: net tia ve truoc day_bc, goi lai lan nua. 180000: net noi tay tu dau bao toi den BC_CHI_THI.
+DayBcGhi 'dbn2' (@('{"op":"rai","ma":"BC_KHOI","hop":[160000,0,168000,6000],"s":4000}', '{"op":"tuyen","ma":"DAY_BC","kieu":"tia","den":[168000,-300]}',
+  '{"op":"day_bc","hop":[159900,-1000,168100,6100],"tu":[172000,3000],"he":"thuong"}', '{"op":"day_bc","hop":[159900,-1000,168100,6100],"tu":[172000,3000],"he":"thuong"}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[180000,0]]}', '{"op":"dat","ma":"BC_CHI_THI","p":[[183000,2000]]}', '{"op":"net","l":"PCCC_DAY_BC","p":[[180000,0],[183000,2000]]}', '{"op":"day_bc","hop":[179000,-1000,181000,1000],"tu":[178000,0],"he":"thuong"}',
+  # x 200000: xoa tay day, con dien tro cua day_bc. 220000: dien tro khong dau. 240000, 260000: LINE va polyline dung o mep ky hieu (ve o $dbLispN).
+  '{"op":"dat","ma":"BC_KHOI","p":[[200000,0],[204000,0]]}', '{"op":"day_bc","hop":[199000,-1000,209000,1000],"tu":[198000,0],"he":"thuong"}', '{"op":"xoa","l":"PCCC_DAY*","hop":[197000,-1000,209000,1000]}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[208000,0]]}', '{"op":"day_bc","hop":[199000,-1000,209000,1000],"tu":[198000,0],"he":"thuong"}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[220000,0]]}', '{"op":"dat","ma":"BC_DTCD","p":[[220500,0]]}', '{"op":"dat","ma":"BC_KHOI","p":[[240000,0],[244000,0],[260000,0],[264000,0]]}',
+  '{"op":"net","l":"PCCC_DAY_BC_10","p":[[260100,0],[263900,0]]}',
+  # x 280000: 1 dau bao roi, phong mau co dau bao / co chuong, block chi boc quanh 1 chuong. 300000: dau bao tren layer dong bang. 320000: he thuong chon bang layer, co CM, 2 tu, to hop.
+  '{"op":"dat","ma":"BC_KHOI","p":[[280000,0],[300000,0],[304000,0]]}', '{"op":"sua","hop":[303000,-1000,305000,1000],"l_moi":"TB_CU"}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[322000,0]]}', '{"op":"dat","ma":"BC_TOHOP","p":[[326000,0]]}', '{"op":"dat","ma":"BC_CM","p":[[328000,0]]}', '{"op":"dat","ma":"BC_TT","p":[[320000,0],[331000,0]]}',
+  '{"op":"sua","hop":[319000,-1000,332000,1000],"l_moi":"TB_ZONE"}',
+  # x 340000: hai vung cach nhau 4 m, khong co duong vong
+  '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[340000,0],[344000,0],[344000,4000],[340000,4000]]}', '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[348000,0],[352000,0],[352000,4000],[348000,4000]]}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[342000,2000],[350000,2000]]}', '{"op":"day_bc","hop":[339000,-1000,353000,5000],"tu":[341000,1000],"he":"thuong"}') -join ',')
+$dbLispN = (@"
+(progn (entmake '((0 . "LINE") (8 . "PCCC_DAY_BC_10") (10 240000. 0. 0.) (11 244000. 0. 0.)))
+ (foreach x '(("PHONG_A" "BC_KHOI" 4000.) ("PHONG_B" "BC_CHUONG" 4000.) ("BOC_C" "BC_CHUONG" nil))
+ (entmake (list '(0 . "BLOCK") (cons 2 (car x)) '(70 . 0) '(10 0. 0. 0.)))
+ (if (caddr x) (entmake (list '(0 . "LINE") '(8 . "0") '(10 0. 0. 0.) (list 11 (caddr x) (caddr x) 0.))))
+ (entmake (list '(0 . "INSERT") '(8 . "0") (cons 2 (cadr x)) (if (caddr x) '(10 2000. 2000. 0.) '(10 0. 0. 0.)))) (entmake '((0 . "ENDBLK"))))
+ (entmake '((0 . "INSERT") (8 . "0") (2 . "PHONG_A") (10 281000. 0. 0.))) (entmake '((0 . "INSERT") (8 . "0") (2 . "PHONG_B") (10 286000. 0. 0.)))
+ (entmake '((0 . "INSERT") (8 . "0") (2 . "BOC_C") (10 291000. 0. 0.))) (princ))
+"@) -replace '\r?\n', ''
+DayBcGhi 'dbn3' (@('{"op":"day_bc","hop":[219000,-1000,221000,1000],"tu":[218000,0],"he":"thuong"}', '{"op":"day_bc","hop":[239000,-1000,245000,1000],"tu":[238000,0],"he":"thuong"}',
+  '{"op":"day_bc","hop":[259000,-1000,265000,1000],"tu":[258000,0],"he":"thuong"}', '{"op":"day_bc","hop":[279000,-1000,292000,5000],"tu":[278000,0],"he":"thuong"}',
+  '{"op":"day_bc","hop":[299000,-1000,305000,1000],"tu":[298000,0],"he":"thuong"}', '{"op":"day_bc","l":"TB_ZONE","he":"thuong"}') -join ',')
+# 1050 dau bao dia chi mot hang: chi so dinh 4 chu so, mot chuoi XData khong duoc qua 255 ky tu; goi lai phai doc duoc dau.
+$dbNhieu = '{"op":"day_bc","hop":[999000,-1000,2100000,1000],"tu":[998000,0],"he":"dia_chi"}'
+DayBcGhi 'dbn4' ('{"op":"dat","ma":"BC_KHOI_DC","p":[' + ((0..1049 | ForEach-Object { "[$(1000000 + 1000 * $_),0]" }) -join ',') + "]},$dbNhieu,$dbNhieu")
+$dbRaN = ChayKb 'dbn' @($dbLisp, 'PCCC_SPEC', "$T\dbn1.json", (& $dbDoc 'dbnd1'), 'PCCC_SPEC', "$T\dbn2.json", $dbLispN, '-LAYER', 'F', 'TB_CU', '', 'PCCC_SPEC', "$T\dbn3.json", (& $dbDoc 'dbnd3'), 'PCCC_SPEC', "$T\dbn4.json")
+# Moi net day noi lien ve goc: dau net nam tren goc hoac tren mot net da noi.
+function DayBcLien($net, $goc) {
+  $tren = { param($n, $q) for ($i = 1; $i -lt $n.p.Count; $i++) { $a = $n.p[$i - 1]; $b = $n.p[$i]; if ($q[0] -ge [Math]::Min($a[0], $b[0]) - 0.001 -and $q[0] -le [Math]::Max($a[0], $b[0]) + 0.001 -and
+    $q[1] -ge [Math]::Min($a[1], $b[1]) - 0.001 -and $q[1] -le [Math]::Max($a[1], $b[1]) + 0.001 -and [Math]::Abs(($b[0] - $a[0]) * ($q[1] - $a[1]) - ($b[1] - $a[1]) * ($q[0] - $a[0])) -lt 1) { return $true } }; $false }
+  $noi = @($net | Where-Object { & $tren $_ $goc }); $con = @($net | Where-Object { $noi -notcontains $_ })
+  do { $them = @($con | Where-Object { $d = $_; @($noi | Where-Object { & $tren $_ $d.p[0] }).Count }); $noi += $them; $con = @($con | Where-Object { $them -notcontains $_ }) } while ($them.Count)
+  $con.Count -eq 0
+}
+$dbn1 = DocKq 'dbn1'; $dbn2 = DocKq 'dbn2'; $dbn3 = DocKq 'dbn3'; $dbn4 = DocKq 'dbn4'; $dbVe = @(DayBcDoc 'dbnd1'); $dbVe3 = @(DayBcDoc 'dbnd3'); $dbK = @($dbn1.day_bc); $dbK2 = @($dbn2.day_bc); $dbK3 = @($dbn3.day_bc)
+$dbX = { param($ds, $x1, $x2) DayBcTrong $ds $x1 $x2 -2000 15000 }
+$dbB = @(DayBcLop (& $dbX $dbVe -500 14500) $CH)
+Kiem ($dbn1 -and $dbn1.ok -and $dbK[0].mach[1].so -eq 3 -and $dbB.Count -eq 3 -and $dbK[0].ne_loi -ge 1 -and (DayBcLien $dbB @(1000, 1500)) -and (DayBcQua $dbB @((1400, 11000), (3800, 9000), (9000, 12500))) -and (DayBcBang (DayBcTong $dbB) (1000 * $dbK[0].mach[1].m) 10) -and
+  -not @($dbB | ForEach-Object { $_.p } | Where-Object { $_[0] -lt 3900 -and $_[1] -gt 3400 -and $_[1] -lt 7600 })) "day_bc 3 chuong quanh loi thang: moi nhanh re tu diem co day, khong cat loi ($($dbB.dong -join ' | '))"
+$dbB = @(DayBcLop (& $dbX $dbVe 97000 107000) $CH)
+Kiem ($dbB.Count -eq 1 -and (DayBcBang $dbB[0].dai (1000 * $dbK[2].mach[1].m) 10) -and (DayBcQua $dbB @(, (103000, 3000))) -and @(DayBcLop (& $dbX $dbVe 97000 107000) $TH).Count -eq 1 -and $null -ne $dbK[2].canh_bao -and $dbK[2].canh_bao -notmatch 'handle') `
+  "day_bc doi chuong roi goi lai: day chuong cu (cung luot ve) duoc thay ($($dbB.dong -join ' | '))"
+$dbB = @(DayBcLop (& $dbX $dbVe 117000 122000) $CH); $dbCu = @($dbB | Where-Object { -not (DayBcQua @($_) @(, (120000, 3000))) })
+Kiem ($dbB.Count -eq 2 -and $dbCu.Count -eq 1 -and $dbK[4].canh_bao -match "\b$($dbCu[0].h)\b") "day_bc doi het thiet bi, khong ten zone: day cu bao o canh_bao kem handle ($($dbK[4].canh_bao))"
+$dbB = @(DayBcLop (& $dbX $dbVe 137000 142000) $CH)
+Kiem ($dbB.Count -eq 1 -and (DayBcQua $dbB @(, (140000, 3000))) -and $dbK[6].canh_bao -notmatch 'handle') "day_bc doi het thiet bi, cung ten zone: day cu duoc thay ($($dbB.dong -join ' | '))"
+$dbB = @(DayBcLop (& $dbX $dbVe 147000 156000) $CH); $dbCu = @($dbB | Where-Object { DayBcQua @($_) @(, (154000, 0)) })
+Kiem ($dbB.Count -eq 3 -and $dbCu.Count -eq 1 -and $dbK[8].canh_bao -match "\b$($dbCu[0].h)\b") "day_bc mach cu con chuong khac: khong xoa, bao nhanh toi cho khong con thiet bi ($($dbK[8].canh_bao))"
+$dbB = & $dbX $dbVe3 157000 173000
+Kiem ($dbn2 -and $dbn2.ok -and @(DayBcLop $dbB $VG).Count -eq 4 -and @(DayBcLop $dbB $TH).Count -eq 1 -and $dbK2[1].mach[0].so -eq 4 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $VG).Count -eq 1 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $TH).Count -eq 1) `
+  "day_bc co net dau bao ra den bao phong (tia, net toi BC_CHI_THI): khong chan, khong xoa net den, goi lai van vay ($(@($dbn2.loi)[0].ly_do))"
+$dbB = @(& $dbX $dbVe3 197000 210000 | Where-Object { $_.ten -eq 'BC_DTCD' })
+Kiem ($dbB.Count -eq 1 -and $dbB[0].p[0][0] -eq 208500) "day_bc: dien tro cu con lai sau khi xoa tay day duoc thay, zone van 1 dien tro ($($dbB.dong -join ' | '))"
+$dbB = @($dbVe3 | Where-Object { $_.ten -eq 'BC_DTCD' -and $_.p[0][0] -eq 220500 }); $dbCu = @(DayBcLop (& $dbX $dbVe3 259000 265000) $TH); $dbLoiN = @($dbn3.loi)
+Kiem ($dbLoiN.Count -eq 3 -and $dbB.Count -eq 1 -and $dbLoiN[0].i -eq 0 -and $dbLoiN[0].ly_do -match "\b$($dbB[0].h)\b") "day_bc gap dien tro khong dau canh thiet bi: bao handle ($($dbLoiN[0].ly_do))"
+Kiem ($dbLoiN.Count -eq 3 -and $dbLoiN[1].i -eq 1 -and $dbLoiN[1].ly_do -match 'handle [0-9A-F]+\)' -and $dbLoiN[2].i -eq 2 -and $dbCu.Count -eq 1 -and $dbLoiN[2].ly_do -match "\b$($dbCu[0].h)\b") `
+  "day_bc gap LINE, polyline dung o mep ky hieu: bao handle, khong chong day ($($dbLoiN[1].ly_do))"
+$dbMat = @($dbK3[0].khong_noi)
+Kiem ($dbK3.Count -eq 3 -and $dbMat.Count -eq 2 -and "$($dbMat.ly_do)" -match 'PHONG_A.*EXPLODE.*PHONG_B.*EXPLODE' -and (@($dbK3[0].mach | ForEach-Object { "$($_.ten):$($_.so)" }) -join ' ') -eq 'TIN_HIEU:1 CHUONG:1') `
+  "day_bc block long: phong mau co dau bao / co chuong vao khong_noi, block boc quanh ky hieu chuong van la chuong ($($dbK3[0] | ConvertTo-Json -Compress -Depth 4))"
+Kiem ($dbK3.Count -eq 3 -and $dbK3[1].mach[0].so -eq 1 -and @($dbK3[1].khong_noi).Count -eq 1 -and $dbK3[1].khong_noi[0].ly_do -match 'TB_CU') "day_bc: dau bao tren layer dong bang khong noi, bao ly do ($($dbK3[1].khong_noi | ConvertTo-Json -Compress))"
+$dbMat = @($dbK3[2].khong_noi); $dbTb = @{}; foreach ($x in (& $dbX $dbVe3 319000 332000)) { $dbTb["$($x.ten) $($x.p[0][0])"] = $x.h }
+Kiem ($dbK3.Count -eq 3 -and (@($dbK3[2].mach | ForEach-Object { "$($_.ten):$($_.so)" }) -join ' ') -eq 'TIN_HIEU:2 CHUONG:1' -and $dbMat.Count -eq 2 -and
+  @($dbMat | Where-Object { $_.h -eq $dbTb['BC_CM 328000'] -and $_.ly_do -match 'module' }).Count -eq 1 -and @($dbMat | Where-Object { $_.ly_do -match '2 t\S+,' -and ($_.h -eq $dbTb['BC_TT 320000'] -or $_.h -eq $dbTb['BC_TT 331000']) }).Count -eq 1) `
+  "day_bc chon bang l: to hop o ca mach tin hieu va mach chuong, CM cua he thuong va tu thu hai vao khong_noi ($($dbK3[2] | ConvertTo-Json -Compress -Depth 4))"
+Kiem ($dbK2.Count -gt 0 -and $dbK2[-1].canh_bao -match '\d ..?o\S+n d\S+y ra ngo\S+i PCCC_VUNG') "day_bc: day ra ngoai PCCC_VUNG khong co duong vong thi canh bao ($($dbK2[-1].canh_bao))"
+Kiem ($dbn4 -and $dbn4.ok -and @($dbn4.day_bc).Count -eq 2 -and @($dbn4.day_bc)[1].mach[0].so -eq 1050 -and $dbn4.xoa -eq 1) "day_bc mach vong 1050 dau bao goi lai: dau day doc duoc, thay dung 1 day ($(@($dbn4.loi)[0].ly_do))"
+$dbAnh = @(@($db1.anh) + @($db6.anh) + @($dbn1.anh) | Where-Object { $_ })
+Kiem ($dbAnh.Count -eq 3 -and @($dbAnh | Where-Object { -not (Test-Path $_) -or (DocAnh $_).mau -le 1 }).Count -eq 0) "anh day_bc: $($dbAnh -join ' ')"
 } catch { Kiem $false "ca_day_bc dut giua chung, dong $($_.InvocationInfo.ScriptLineNumber): $_" }
