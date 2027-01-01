@@ -73,7 +73,7 @@ namespace TKPCCC
                 List<KeyValuePair<List<Point2d>, string>> bo = TT_HkVungBo(db, tr, t.H, m); // buồng thang, thang máy, WC, hộp kỹ thuật
                 List<List<Point2d>> moiVung = co.Concat(bo.Select(b => b.Key)).ToList(); List<string> ngoaiVung = TT_MpTenNgoai(nk, t.H, moiVung);
                 ngoaiVung.AddRange(ho.Split(new string[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(x => !ngoaiVung.Exists(y => y.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0) && !nk.Chu.Exists(c => c.Value.IndexOf(x, StringComparison.OrdinalIgnoreCase) >= 0 && moiVung.Exists(v => TrongDaGiac(v, c.Key)))).ToList()); // bộ nhận vùng rút gọn tên
-                TT_MpThangNgoai(nk, moiVung, o, mb.LuuY);
+                TT_MpThangNgoai(nk, moiVung, o, mb);
                 if (ngoaiVung.Count > 0) mb.LuuY.Add(o + "phòng có tên mà nằm ngoài mọi vùng, máy chưa tính: " + string.Join(", ", ngoaiVung) + ". Cần tính thì vẽ polyline kín trên layer " + LAYER_VUNG + (san ? ", hoặc xoá hết vùng của tầng để máy nhận lại," : "") + " rồi chạy lại.");
                 List<Point2d[]> cat = new List<Point2d[]>(nk.DsCat);    // TT_HkGopHanhLang ghi thêm vào DsCat
                 List<TT_VungHk> ds = new List<TT_VungHk>();
@@ -336,12 +336,17 @@ namespace TKPCCC
                     double r = Math.Min(h[2] - h[0], h[3] - h[1]) * m; if (!(canh >= r)) canh = r;
                 }
                 if (phia.Count == 1 && !phia.Contains(0)) k.MoVe = phia.Contains(1) ? k.A : k.B;
+                HashSet<int> le = new HashSet<int>();
                 foreach (Point2d[] s in nk.DuongCua)
                 {
                     Vector2d d = s[1] - s[0], v = s[0] + d * 0.5 - c;
                     if (Math.Abs(d.X * u.Y - d.Y * u.X) > 0.34 * d.Length || Math.Abs(v.DotProduct(u)) > dai / 2 || Math.Abs(v.DotProduct(w)) * m > 0.4) continue;
                     if (!(k.Canh >= d.Length * m)) k.Canh = d.Length * m;
+                    le.Add(Math.Sign((s[0] - c).DotProduct(u)));
                 }
+                // Cung cánh vẽ rời: tâm cung là bản lề
+                foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong)) if (Math.Abs((q.C - c).DotProduct(w)) * m <= 0.4 && Math.Abs(Math.Abs((q.C - c).DotProduct(u)) - dai / 2) * m <= 0.2) le.Add(Math.Sign((q.C - c).DotProduct(u)));
+                if (le.Count == 1) k.BanLe = le.First();
                 if (double.IsNaN(k.Canh)) k.Canh = Math.Min(canh, k.Rong); // cung cánh vẽ rời: cạnh ngắn của hộp cung là bán kính quét
             }
             mb.Cua.Add(k);

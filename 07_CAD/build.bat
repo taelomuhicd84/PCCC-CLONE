@@ -50,6 +50,8 @@ rem Muc, quy uoc, quy tac suy ra, layer mau, nhan dang cua boc khoi luong (PCCC_
 copy /y "%~dp0..\03_DU_LIEU\khoi_luong.json" "%OUT%\khoi_luong.json" >nul
 rem Tri so rai thiet bi theo tieu chuan (rai / PCCC_RAI khong co "s"): nguon o 03_DU_LIEU\khoang_cach_rai.json goc repo.
 copy /y "%~dp0..\03_DU_LIEU\khoang_cach_rai.json" "%OUT%\khoang_cach_rai.json" >nul
+rem Tri so dat nut an, chuong, den bao phong, EXIT, den su co (spec chuong_nut_den, den_exit).
+copy /y "%~dp0..\03_DU_LIEU\bo_tri_chuong_exit.json" "%OUT%\bo_tri_chuong_exit.json" >nul
 rem Bang DN ong nhanh theo so dau phun (PCCC_TUYEN TuDong): nguon duy nhat 03_DU_LIEU\ong_nhanh_dn.json goc repo.
 copy /y "%~dp0..\03_DU_LIEU\ong_nhanh_dn.json" "%OUT%\ong_nhanh_dn.json" >nul
 rem Chu viet tat thiet bi ngoai, so dau bao toi da mot ZM cua so do bao chay dia chi (so_do he bc_dc): nguon duy nhat 03_DU_LIEU\so_do_dia_chi.json goc repo.
