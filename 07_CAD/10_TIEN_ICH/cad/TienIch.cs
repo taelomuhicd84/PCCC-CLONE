@@ -152,7 +152,95 @@ namespace TKPCCC
             return kq;
         }
 
-        /// TZ: tách một vùng PCCC_VUNG (polyline kín) bằng đường qua 2 điểm thành 2 vùng (giữ layer), xoá vùng cũ.
+        /// Chỗ của điểm p trên viền g: đỉnh có sẵn trong tol, không thì chèn đỉnh mới vào cạnh gần nhất.
+        static Point2d ChenDinh(List<Point2d> g, Point2d p, double tol)
+        {
+            Point2d gan = g.OrderBy(x => x.GetDistanceTo(p)).First();
+            if (gan.GetDistanceTo(p) <= tol) return gan;
+            int i = Enumerable.Range(0, g.Count).OrderBy(k => CachDoan(new[] { g[k], g[(k + 1) % g.Count] }, p)).First();
+            g.Insert(i + 1, p);
+            return p;
+        }
+
+        /// Tách đa giác d theo đường gấp khúc net thành 2 phần trở lên (phần bên trái nét đứng trước); tổng diện tích giữ nguyên.
+        /// Nét có đầu dừng trong vùng thì báo lỗi; phần nhỏ hơn dtMin không tách ra. Trả 1 phần = nét không cắt qua vùng.
+        static List<List<Point2d>> TachDaGiac(List<Point2d> d, List<Point2d> net, double tol, double dtMin)
+        {
+            d = d.ToList();
+            if (DienTichDaGiac(d) < 0) d.Reverse();
+            // Mỗi đoạn nét đi trong vùng từ ranh tới ranh là một dây cắt.
+            List<List<Point2d>> cacDay = new List<List<Point2d>>();
+            List<Point2d> day = null;
+            Action<Point2d> dung = q => { throw new System.Exception("nét cắt dừng giữa vùng tại [" + Lt(q.X).ToString(CultureInfo.InvariantCulture) + "," + Lt(q.Y).ToString(CultureInfo.InvariantCulture)
+                + "]: kéo hai đầu nét tới ranh hoặc vượt ra ngoài vùng"); };
+            for (int k = 0; k + 1 < net.Count; k++)
+            {
+                Point2d a = net[k];
+                Vector2d v = net[k + 1] - a;
+                double dai = v.Length;
+                if (dai <= tol) continue;
+                v = v / dai;
+                List<double> moc = new List<double> { 0, dai };
+                for (int i = 0; i < d.Count; i++)
+                {
+                    Vector2d w = d[i] - a, s = d[(i + 1) % d.Count] - d[i];
+                    double doc = w.DotProduct(v), cr = v.X * s.Y - v.Y * s.X;
+                    if (Math.Abs(v.X * w.Y - v.Y * w.X) <= tol && doc > 0 && doc < dai) moc.Add(doc); // đỉnh vùng nằm trên nét
+                    if (Math.Abs(cr) <= 1e-12 * s.Length) continue;
+                    double u = (w.X * s.Y - w.Y * s.X) / cr, z = (w.X * v.Y - w.Y * v.X) / cr;
+                    if (z >= 0 && z <= 1 && u > 0 && u < dai) moc.Add(u);
+                }
+                moc.Sort();
+                for (int j = 0; j + 1 < moc.Count; j++)
+                {
+                    if (moc[j + 1] - moc[j] <= tol) continue;
+                    Point2d p = a + v * moc[j], q = a + v * moc[j + 1], giua = a + v * ((moc[j] + moc[j + 1]) / 2);
+                    if (day == null)
+                    {
+                        if (!TrongDaGiac(d, giua) || CachVien(d, giua) <= tol) continue;
+                        if (CachVien(d, p) > 2 * tol) dung(p);
+                        day = new List<Point2d> { p };
+                    }
+                    day.Add(q);
+                    if (CachVien(d, q) <= 2 * tol) { cacDay.Add(day); day = null; }
+                }
+            }
+            if (day != null) dung(day[day.Count - 1]);
+
+            List<List<Point2d>> kq = new List<List<Point2d>> { d };
+            foreach (List<Point2d> c in cacDay)
+            {
+                Point2d giua = c[0] + (c[1] - c[0]) * 0.5;
+                int o = kq.FindIndex(x => TrongDaGiac(x, giua));
+                if (o < 0) continue;
+                List<Point2d> g = kq[o].ToList();
+                Point2d a = ChenDinh(g, c[0], 2 * tol), b = ChenDinh(g, c[c.Count - 1], 2 * tol);
+                int ia = g.IndexOf(a), ib = g.IndexOf(b);
+                if (ia == ib) continue;
+                List<Point2d> trong = c.Skip(1).Take(c.Count - 2).ToList(), trai = new List<Point2d>(), phai = new List<Point2d>();
+                for (int i = ib; ; i = (i + 1) % g.Count) { trai.Add(g[i]); if (i == ia) break; }
+                for (int i = ia; ; i = (i + 1) % g.Count) { phai.Add(g[i]); if (i == ib) break; }
+                trai.AddRange(trong);
+                trong.Reverse();
+                phai.AddRange(trong);
+                if (trai.Count < 3 || phai.Count < 3 || DienTichDaGiac(trai) < dtMin || DienTichDaGiac(phai) < dtMin) continue;
+                if (trong.Count > 0 && (TuCat(trai, tol) || TuCat(phai, tol))) throw new System.Exception("nét cắt tự cắt nhau, không tách được");
+                kq[o] = trai;
+                kq.Insert(o + 1, phai);
+            }
+            return kq;
+        }
+
+        /// Lõi chung của PCCC_TACHVUNG và thao tác "tach_vung": các phần của vùng pl theo nét net (chưa sửa bản vẽ). m = hệ số ra mét.
+        static List<List<Point2d>> TachVungLoi(Polyline pl, List<Point2d> net, double m)
+        {
+            if (!KinPl(pl)) throw new System.Exception("vùng phải là polyline kín");
+            List<List<Point2d>> phan = TachDaGiac(DinhPl(pl), net, 0.001 / m, 0.01 / m / m);
+            if (phan.Count < 2) throw new System.Exception("đường tách không cắt qua vùng");
+            return phan;
+        }
+
+        /// TZ: tách một vùng PCCC_VUNG (polyline kín) bằng đường qua 2 điểm (kéo dài hết vùng) thành 2 vùng, vùng lõm có thể nhiều hơn (giữ layer), xoá vùng cũ.
         static void TachVung()
         {
             Document doc = AcApp.DocumentManager.MdiActiveDocument;
@@ -173,27 +261,71 @@ namespace TKPCCC
             Point3d a3 = p1.Value.TransformBy(ucs), b3 = p2.Value.TransformBy(ucs);
             Point2d a = new Point2d(a3.X, a3.Y), b = new Point2d(b3.X, b3.Y);
             double m = HeSoMet(db);
+            if (a.GetDistanceTo(b) < 1e-9) throw new System.Exception("hai điểm của đường tách trùng nhau");
             List<double> dt = new List<double>();
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
                 Polyline pl = (Polyline)tr.GetObject(r.Value.GetObjectIds()[0], OpenMode.ForRead);
-                if (!pl.Closed) throw new System.Exception("vùng phải là polyline kín");
-                List<Point2d> d = DinhPl(pl);
-                List<Point2d>[] hai = { CatNua(d, a, b), CatNua(d, b, a) };
-                if (hai.Any(x => x.Count < 3 || DienTichDaGiac(x) * m * m < 0.01)) throw new System.Exception("đường tách không cắt qua vùng");
+                Vector2d keo = (b - a).GetNormal() * (DinhPl(pl).Max(x => x.GetDistanceTo(a)) + a.GetDistanceTo(b));
+                List<List<Point2d>> phan = TachVungLoi(pl, new List<Point2d> { a - keo, b + keo }, m);
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
-                foreach (List<Point2d> x in hai)
+                ObjectId lop = pl.LayerId;
+                pl.UpgradeOpen();
+                pl.Erase();
+                foreach (List<Point2d> x in phan)
                 {
-                    Polyline moi = PlVung(x, pl.LayerId);
+                    Polyline moi = PlVung(x, lop);
                     ms.AppendEntity(moi);
                     tr.AddNewlyCreatedDBObject(moi, true);
                     dt.Add(Math.Round(DienTichDaGiac(x) * m * m, 2));
                 }
-                pl.UpgradeOpen();
-                pl.Erase();
                 tr.Commit();
             }
-            ed.WriteMessage("\n[TKPCCC] PCCC_TACHVUNG vung=2 m2=" + string.Join("+", dt.Select(x => x.ToString(CultureInfo.InvariantCulture))));
+            ed.WriteMessage("\n[TKPCCC] PCCC_TACHVUNG vung=" + dt.Count + " m2=" + string.Join("+", dt.Select(x => x.ToString(CultureInfo.InvariantCulture))));
+        }
+
+        /// Các đối tượng theo "h" của thao tác, phải là polyline kín và có đủ trong bản vẽ.
+        static List<Polyline> PlKinTheoHandle(GoiSpec g, string op, HashSet<string> h)
+        {
+            if (h.Count == 0) throw new System.Exception(op + ": \"h\" đang rỗng");
+            List<Polyline> ds = Loc(g, null, null, h).OfType<Polyline>().Where(KinPl).ToList();
+            List<string> thieu = h.Where(x => !ds.Any(p => p.Handle.ToString() == x)).ToList();
+            if (thieu.Count > 0) throw new System.Exception(op + ": handle " + string.Join(", ", thieu) + " không phải polyline kín có trong bản vẽ (lấy handle bằng doc gi:\"vung\")");
+            return ds;
+        }
+
+        /// Thao tác "tach_vung": vùng theo "h" (một handle) hoặc "p" (điểm trong vùng PCCC_VUNG); "qua" [[x,y],...] nét cắt, hai đầu phải tới ranh vùng hoặc vượt ra ngoài.
+        static void OpTachVung(GoiSpec g, Dictionary<string, object> o)
+        {
+            HashSet<string> h = HandleOp(o);
+            if ((h == null) == (Lay(o, "p") == null)) throw new System.Exception("tach_vung cần \"h\" (handle vùng) hoặc \"p\" [x,y] (điểm trong vùng), chỉ một trong hai");
+            if (h != null && h.Count != 1) throw new System.Exception("tach_vung: \"h\" là đúng một handle, mỗi vùng một thao tác");
+            List<Point2d> net = DsP(g, Lay(o, "qua"), "qua").Select(x => new Point2d(x.X, x.Y)).ToList();
+            if (net.Count < 2) throw new System.Exception("tach_vung: \"qua\" cần ít nhất 2 điểm [[x1,y1],[x2,y2]]");
+            Polyline pl;
+            if (h != null) pl = PlKinTheoHandle(g, "tach_vung", h)[0];
+            else
+            {
+                Point3d p = P(g, Lay(o, "p"), "p");
+                pl = Loc(g, LAYER_VUNG, null).OfType<Polyline>().Where(x => KinPl(x) && TrongDaGiac(DinhPl(x), new Point2d(p.X, p.Y))).OrderBy(x => x.Area).FirstOrDefault();
+                if (pl == null) throw new System.Exception("tach_vung: điểm \"p\" không nằm trong vùng " + LAYER_VUNG + " nào");
+            }
+            double m = HeSoMet(g.Db), cu = pl.Area;
+            // shortcut: DinhPl coi cung là đoạn thẳng nên vùng có cạnh cong sẽ hụt diện tích; gặp thật thì giữ bulge khi tách.
+            if (Math.Abs(Math.Abs(DienTichDaGiac(DinhPl(pl))) - cu) * m * m > 0.01) throw new System.Exception("tach_vung: vùng có cạnh cong, tách sẽ sai diện tích; vẽ lại ranh bằng đoạn thẳng rồi tách");
+            List<List<Point2d>> phan = TachVungLoi(pl, net, m);
+            ObjectId lop = pl.LayerId;
+            pl.UpgradeOpen();
+            pl.Erase();
+            g.Xoa++;
+            List<object> ds = new List<object>();
+            foreach (List<Point2d> x in phan)
+            {
+                Polyline moi = PlVung(x, lop);
+                Them(g, moi);
+                ds.Add(new Dictionary<string, object> { { "h", moi.Handle.ToString() }, { "m2", Math.Round(moi.Area * m * m, 2) } });
+            }
+            g.KqDoc.Add(new Dictionary<string, object> { { "gi", "tach_vung" }, { "n", ds.Count }, { "m2_cu", Math.Round(cu * m * m, 2) }, { "ds", ds } });
         }
 
         /// MZ: đặt tên vùng (bấm điểm trong vùng PCCC_VUNG, gõ tên: ghi chữ "Tên / m²" ở giữa vùng, layer PCCC_VUNG_TEN), Enter = xong, rồi in danh sách vùng.
@@ -645,23 +777,61 @@ namespace TKPCCC
                 {
                     Polyline pl = tr.GetObject(id, OpenMode.ForRead) as Polyline;
                     if (pl == null || !pl.Closed || pl.NumberOfVertices < 3) continue;
-                    Hatch h = new Hatch();
-                    h.SetDatabaseDefaults(db);
-                    h.LayerId = lop;
-                    ms.AppendEntity(h);
-                    tr.AddNewlyCreatedDBObject(h, true);
-                    h.PatternScale = 0.6 / m / 3.175; // ANSI31: vạch cách 3,175 đơn vị ở tỉ lệ 1
-                    h.SetHatchPattern(HatchPatternType.PreDefined, "ANSI31");
-                    h.Associative = false;
-                    using (ObjectIdCollection bien = new ObjectIdCollection { id }) h.AppendLoop(HatchLoopTypes.Outermost, bien);
-                    h.EvaluateHatch(true);
-                    m2 += Math.Abs(pl.Area) * m * m;
+                    m2 += ToThoatNan(db, tr, ms, lop, pl, m);
                     n++;
                 }
                 tr.Commit();
             }
             ed.WriteMessage("\n[TKPCCC] PCCC_THOATNAN vung=" + n + " m2=" + Math.Round(m2, 2).ToString(CultureInfo.InvariantCulture)
                 + (n == 0 ? " (không có polyline kín nào)" : " trên layer " + LAYER_THOAT_NAN));
+        }
+
+        /// Lõi chung của PCCC_THOATNAN và thao tác "thoat_nan": tô ANSI31 trong một polyline kín, trả m².
+        static double ToThoatNan(Database db, Transaction tr, BlockTableRecord ms, ObjectId lop, Polyline pl, double m)
+        {
+            Hatch h = new Hatch();
+            h.SetDatabaseDefaults(db);
+            h.LayerId = lop;
+            ms.AppendEntity(h);
+            tr.AddNewlyCreatedDBObject(h, true);
+            h.PatternScale = 0.6 / m / (db.Measurement == MeasurementValue.Metric ? 3.175 : 0.125); // vạch ANSI31 ở tỉ lệ 1: acadiso.pat cách 3,175 đơn vị, acad.pat (MEASUREMENT 0) cách 0,125
+            h.SetHatchPattern(HatchPatternType.PreDefined, "ANSI31");
+            h.Associative = false;
+            using (ObjectIdCollection bien = new ObjectIdCollection { pl.ObjectId }) h.AppendLoop(HatchLoopTypes.Outermost, bien);
+            h.EvaluateHatch(true);
+            return Math.Abs(pl.Area) * m * m;
+        }
+
+        /// Thao tác "thoat_nan": tô đường thoát nạn trong polyline kín theo "h" hoặc "l" (lọc thêm bằng "hop"), hoặc "p" [[x,y],...] = vẽ đa giác mới rồi tô.
+        static void OpThoatNan(GoiSpec g, Dictionary<string, object> o)
+        {
+            HashSet<string> h = HandleOp(o);
+            string l = LayChu(o, "l", null);
+            if ((h != null ? 1 : 0) + (l != null ? 1 : 0) + (Lay(o, "p") != null ? 1 : 0) != 1)
+                throw new System.Exception("thoat_nan cần đúng một trong: \"h\" [handle], \"l\" (layer có polyline kín), \"p\" [[x,y],...] (đa giác mới)");
+            List<Polyline> ds;
+            if (h != null) ds = PlKinTheoHandle(g, "thoat_nan", h);
+            else if (l != null) ds = Loc(g, l, HopOp(g, o)).OfType<Polyline>().Where(KinPl).ToList();
+            else
+            {
+                List<Point2d> d = DsP(g, Lay(o, "p"), "p").Select(x => new Point2d(x.X, x.Y)).ToList();
+                if (d.Count > 1 && d[0].GetDistanceTo(d[d.Count - 1]) < 1e-9) d.RemoveAt(d.Count - 1);
+                if (d.Count > 3 && TuCat(d, 1e-6)) throw new System.Exception("thoat_nan: đa giác \"p\" tự cắt nhau, xếp lại các đỉnh theo vòng quanh");
+                if (d.Count < 3 || Math.Abs(DienTichDaGiac(d)) < 1e-9) throw new System.Exception("thoat_nan: \"p\" cần ít nhất 3 điểm không thẳng hàng");
+                Polyline moi = PlVung(d, DamBaoLayer(g.Db, g.Tr, LAYER_THOAT_NAN, 8));
+                Them(g, moi);
+                ds = new List<Polyline> { moi };
+            }
+            if (ds.Count == 0) throw new System.Exception("thoat_nan: layer \"" + l + "\" không có polyline kín nào" + (Lay(o, "hop") == null ? "" : " nằm trọn trong \"hop\""));
+            ObjectId lop = DamBaoLayer(g.Db, g.Tr, LAYER_THOAT_NAN, 8);
+            double m = HeSoMet(g.Db), m2 = 0;
+            foreach (Polyline pl in ds)
+            {
+                m2 += ToThoatNan(g.Db, g.Tr, g.Ms, lop, pl, m);
+                g.Ve++;
+                MoHop(g, pl.GeometricExtents);
+            }
+            g.KqDoc.Add(new Dictionary<string, object> { { "gi", "thoat_nan" }, { "n", ds.Count }, { "m2", Math.Round(m2, 2) } });
         }
     }
 }
