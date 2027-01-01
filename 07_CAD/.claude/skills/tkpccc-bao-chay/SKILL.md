@@ -65,12 +65,14 @@ Kiểm tay trong AutoCAD: người dùng gõ `PCCC_KT` (vùng mù, % mù từng 
 ```
 
 **Bước 6. Dây.** Chia zone trước (LUAT BC-04; người dùng: không quá 25 đầu báo một zone, zone theo khu vực, không lấn sang khu khác). Luật dây: `01_TRI_THUC_VE/ve/bao_chay/day_zone.md`.
-Dây zone `ong` `DAY_BC`: tự lập các đỉnh, mọi đoạn song song X hoặc Y, kẹp tường khoảng 300 mm, qua mọi đầu báo và nút của zone; bắt đầu ở phía gần tủ, `BC_DTCD` ở thiết bị xa tủ nhất. Không dùng `tuyen` `noi_tiep` cho bản nộp: nó nối chéo.
-Đầu báo sang đèn báo phòng: `tuyen` `tia`, mỗi phòng một thao tác, được đi xiên. Chuông đi mạch nguồn riêng (`DAY_NGUON_15`), không nối vào dây zone.
+Mỗi zone MỘT `day_bc`: `hop` (hoặc `h`) chọn đúng thiết bị của zone đó, `tu` = tủ hoặc điểm dây đi về, `he` "thuong" | "dia_chi", `ten`. Plugin tự đi vuông góc qua mọi thiết bị, né tường theo `PCCC_VUNG` (nên chạy trước bước 8), tự đặt `BC_DTCD` ở thiết bị xa tủ nhất, chuông một đường riêng.
+Hệ địa chỉ: mạch vòng tủ → thiết bị, module → tủ. Đầu báo, nút thường cần `BC_ZM`; chuông, còi đèn thường cần `BC_CM`; chuông địa chỉ cần `BC_R2ML`: `dat` module trước, thiếu thì báo lỗi và không vẽ.
+Đọc kết quả: `khong_noi` phải rỗng, `canh_bao` thì nêu cho người dùng. Gọi lại thì dây cũ của chính nó được thay; gặp dây vẽ tay thì báo lỗi kèm handle để `xoa`. Plugin không đếm số đầu báo tối đa một zone.
+Đầu báo sang đèn báo phòng: `tuyen` `tia`, mỗi phòng một thao tác, được đi xiên.
 ```json
-{"ops":[{"op":"ong","ma":"DAY_BC","p":[[17000,7300],[14900,7300],[14900,2250],[9000,2250],[3000,2250]]},{"op":"dat","ma":"BC_DTCD","p":[[2600,2250]]},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"tuyen","ma":"DAY_BC","kieu":"tia","p":[[3000,2250]],"den":[3000,4700]},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+{"ops":[{"op":"day_bc","hop":[0,0,15000,15000],"tu":[17000,7300],"he":"thuong","ten":"ZONE 1"},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"tuyen","ma":"DAY_BC","kieu":"tia","p":[[3000,2250]],"den":[3000,4700]},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
-Người dùng có mặt ở máy thì đề nghị họ gõ `PCCC_DAYBC` (mỗi zone một lần): lệnh đó tự đi vuông góc và tự đặt điện trở cuối. Chưa có thao tác spec tương ứng.
+Người dùng gõ tay: lệnh `PCCC_DAYBC`, cùng lõi.
 
 **Bước 7. Sơ đồ nguyên lý** (hệ thường; hệ địa chỉ chưa có). `dem` của từng zone lấy từ mặt bằng, `toi_da` = số đầu báo tối đa một zone. Mẫu đủ trường: `01_TRI_THUC_VE/vi_du/so_do_bc.json`; cách vẽ: `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`. `p` đặt chỗ trống ngoài mặt bằng.
 ```json

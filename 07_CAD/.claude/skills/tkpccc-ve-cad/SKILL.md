@@ -11,6 +11,11 @@ Tiến độ và việc để lại của CAD nằm riêng ở `07_CAD/00_QUAN_L
 
 AI không vẽ từng nét. AI viết một gói spec ngắn, plugin C# sinh hình, kết quả trả về chỉ có số đếm và lỗi. Đây là lý do cách này rẻ token.
 
+**Thứ tự bắt buộc** (người dùng duyệt trong kế hoạch học bản vẽ mẫu: AI chỉ làm đầu não, plugin vẽ):
+1. Thao tác plugin tự vẽ trọn việc: `rai_phong`, `chuong_nut_den`, `den_exit`, `day_bc`, `so_do`, `bang`, `thuyet_minh`, `so_do_chua_chay`, `hut_khoi`, `boc`.
+2. Không có thao tác đó thì chèn block thư viện: `doc` `gi`:"thu_vien" `t`:"<chữ cần tìm>" xem có gì, rồi `chen` (thiết bị có mã thì `dat`). Chi tiết lắp đặt, khung tên, ống gió đều là block.
+3. Hết cách mới tự vẽ bằng `net`, `tron`, `chu`. Vẽ xong phải báo người dùng đúng phần nào do AI tự vẽ; hình sẽ dùng lại thì đề nghị đưa vào thư viện.
+
 ## Cách làm
 1. Từ vựng: máy chủ MCP đã gửi phần tóm tắt lúc kết nối. Cần chi tiết thì đọc `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (hoặc `cad_tt` với `tu_vung=true`).
 2. Số liệu dự án lấy từ `du_an.json` trong thư mục dự án (mặc định `12_KET_QUA/<dự án>/cad/`) nếu có. Không đọc lại PDF để lấy số đã có.
@@ -32,9 +37,9 @@ Nền trước (mục trên). Rồi mỗi bước MỘT spec `12_KET_QUA/<dự �
 | 1 Trục (`b1_truc`) | tên trục, chuỗi kích thước nhịp X, Y | `luoi_truc` (`p` = giao trục đầu trên nền) | bóng trục trùng nền, tổng nhịp khớp chuỗi kích thước |
 | 2 Tường (`b2_tuong`) | tường bao, tường theo trục, cột, độ dày | `tuong` (tim theo trục, vòng bao `kin`), cột `net` `kin` layer `COT` | ảnh: hai nét tường trùng nền; `doc` layer `TUONG` có đủ đoạn |
 | 3 Mặt bằng chi tiết (`b3_chi_tiet`) | vách, cửa (vị trí, rộng, chiều mở), thang, tên phòng | `tuong` `vach`:true, `cua`, `chu`, `kt_chuoi` | `vung_tu_dong` một điểm mỗi phòng ra đủ vùng, m² khớp PDF (±5 %) |
-| 4 Thiết bị PCCC (`b4_thiet_bi`) | công năng, chiều cao trần từng phòng; zone | `rai` theo vùng (báo cháy: skill `tkpccc-bao-chay`; sprinkler: mục dưới), `dat` thiết bị lẻ (nút ấn, chuông, họng) | `rai` `ho` = 0, `dem` khớp số dự kiến, zone không vượt `02_LUAT_VE/LUAT.md` BC-04 |
-| 5 Dây, ống (`b5_tuyen`) | tuyến dây theo zone, trục ống chính | dây zone `ong` đỉnh vuông góc (skill `tkpccc-bao-chay` bước 6); ống `tuyen` `xuong_ca` / `cot` theo `truc` | `dem` có m dây, ống; ảnh không tuyến cắt ngang phòng khác |
-| 6 Sơ đồ nguyên lý (`b6_so_do`) | (lấy số từ bước 4, 5) | `so_do` từ `dem` theo zone / tầng | `loi` rỗng, ảnh đúng quy cách `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
+| 4 Thiết bị PCCC (`b4_thiet_bi`) | công năng, chiều cao trần từng phòng; zone | `rai` theo vùng (báo cháy: skill `tkpccc-bao-chay`; sprinkler: mục dưới); nút ấn, chuông, đèn báo phòng `chuong_nut_den`; EXIT, đèn sự cố `den_exit`; họng nước và thiết bị lẻ `dat` | `rai` `ho` = 0, `dem` khớp số dự kiến, zone không vượt `02_LUAT_VE/LUAT.md` BC-04 |
+| 5 Dây, ống (`b5_tuyen`) | tuyến dây theo zone, trục ống chính | dây báo cháy `day_bc`, mỗi zone một thao tác (skill `tkpccc-bao-chay` bước 6); ống `tuyen` `xuong_ca` / `cot` theo `truc` | `dem` có m dây, ống; ảnh không tuyến cắt ngang phòng khác |
+| 6 Sơ đồ nguyên lý (`b6_so_do`) | (lấy số từ bước 4, 5) | `so_do` `he`:"bc" (hệ thường), "bc_dc" (hệ địa chỉ), "spr", số lấy từ `dem` theo zone / tầng | `loi` rỗng, ảnh đúng quy cách `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md` |
 
 Tường vẽ bằng `tuong` nên `vung_tu_dong` chỉ dò layer tường, không lẫn nét PDF nền; cửa rộng hơn 3 m (cửa cuốn) thì truyền `ho`.
 
@@ -60,4 +65,4 @@ Tường vẽ bằng `tuong` nên `vung_tu_dong` chỉ dò layer tường, khôn
   Quy ước: `07_CAD/01_TRI_THUC_VE/ve/so-do-chua-chay.md`. Đổi ký hiệu, layer: người dùng bấm "Mẫu block, layer" (`PCCC_MAUSODO`), AI không vẽ tay ký hiệu.
 - Cần bản vẽ thật để học cách trình bày hồ sơ thẩm định PCCC: Claude tự mở bộ CAD người dùng đã chỉ định (đường dẫn trong memory `ho-so-cad-tham-dinh-de-train`, không ghi vào repo), chỉ đọc bản sao.
 - Sơ đồ nguyên lý sprinkler theo tầng: thao tác `so_do` (truyền số đếm `dem` của từng tầng + cao độ `cot`; cách vẽ ở `07_CAD/01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`).
-- Sơ đồ nguyên lý báo cháy hệ thường: `so_do` `he`:"bc" (skill `tkpccc-bao-chay` bước 7). Hệ địa chỉ: chưa có.
+- Sơ đồ nguyên lý báo cháy: `so_do` `he`:"bc" (hệ thường), `he`:"bc_dc" (hệ địa chỉ): skill `tkpccc-bao-chay` bước 7.

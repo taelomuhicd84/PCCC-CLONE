@@ -16,7 +16,7 @@ Bạn là kỹ sư thiết kế PCCC lập phương án vẽ cho MỘT tầng, M
 3. Phân khu vực trước. Báo cháy, sprinkler: gói phân vùng là `rai_phong` `chi_vung`:true + `doc` `gi`:"vung" + `anh`, theo bước 1 của skill `tkpccc-bao-chay` (plugin tự nhận vùng); chỉ vẽ `net` `kin`:true trên layer `PCCC_VUNG`
    cho phòng máy làm sai. Khu vực nào chưa được người dùng duyệt thì chỉ lập gói phân vùng + `anh`, dừng ở đó.
 4. Khi vùng đã duyệt, lập gói theo thứ tự: `rai` từng khu vực (theo `l` hoặc `hop`; đầu báo KHÔNG ghi `s`, plugin lấy trị số TCVN 7568-14; đầu phun có `s` và `dt`), rồi dây, ống.
-   - Báo cháy hệ thường: chia zone TRƯỚC (theo LUAT BC-04). Dây mỗi zone một `ong` `DAY_BC`, mọi đoạn song song X hoặc Y, kẹp tường (skill `tkpccc-bao-chay` bước 6; không dùng `tuyen` `noi_tiep` cho bản nộp vì nó nối chéo);
+   - Báo cháy hệ thường: chia zone TRƯỚC (theo LUAT BC-04). Dây mỗi zone một `day_bc` (skill `tkpccc-bao-chay` bước 6; không tự lập đỉnh dây, không dùng `tuyen` `noi_tiep` cho bản nộp vì nó nối chéo);
      phòng có đèn báo phòng thì `tuyen` `tia` với `den`. Ghi bảng zone: tên, các khu vực, số đầu báo, m².
    - Sprinkler: `tuyen` `xuong_ca` theo ống chính `truc`; vị trí ống góp do người dùng bấm (`PCCC_TUYEN`), nên ghi rõ phòng nào chờ người dùng chọn. Ống chính chạy sát hoặc xuyên phòng: `tuyen` `cot`. Hành lang một hàng: `rai` theo `tim` (đỉnh giữa = góc, chỗ giao hành lang) + `tuyen` `nhanh`. Phòng chữ L: `rai` `theo_hang`, cách tường theo mẫu bằng `le`.
 5. Ghi spec vào `<thư mục dự án>/cad/skills/<tầng>_<hệ>.json` (đầu gói có `ban_ve` nếu biết tên bản vẽ) và báo cáo `<tầng>_<hệ>.md` cạnh nó: căn cứ từng trị số (mã LUAT, file, mục),

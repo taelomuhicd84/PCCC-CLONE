@@ -26,9 +26,9 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 - Trong mẫu, module là block `ZM`, `CM` và `RM`. Block `RM` có thuộc tính `R2ML`. Gốc các block này đặt xa hình vẽ,
   nên plugin lấy tâm hình làm điểm nối.
 
-## Plugin làm thế nào (`PCCC_DAYBC`)
+## Plugin làm thế nào (lệnh `PCCC_DAYBC`, thao tác spec `day_bc`, cùng một lõi)
 - Plugin nhận loại thiết bị theo thứ tự sau:
-  1. mã vật tư: `BC_ZM`, `BC_CM`, `BC_R2ML`, `BC_MODULE`, `BC_TOHOP`, `BC_NUTAN*`, `BC_CHUONG*`, `BC_KHOI*`, `BC_NHIET*`, `BC_TT`;
+  1. mã vật tư: tủ `BC_TT`; module `BC_ZM`, `BC_CM`, `BC_R2ML`, `BC_MODULE`, `BC_IO`, `BC_ISO`; tổ hợp `BC_TOHOP*`; nút `BC_NUTAN*`; chuông, còi đèn `BC_CHUONG*`, `BC_COI_DEN*`, `BC_DEN`; đầu báo `BC_KHOI*`, `BC_NHIET*`, `BC_HON_HOP*`, `BC_LUA*`, `BC_BEAM*`, `BC_KHI_GAS`, `BC_HUT`, `BC_CAP_NHIET`;
   2. nếu không có mã thì theo chữ của block: tên block, chữ thuộc tính, tên block lồng bên trong (ví dụ "NUT NHAN", "CHUONG", "ZM").
 - Mã có đuôi `_DC`, hoặc chữ có "DIA CHI", là thiết bị địa chỉ.
 - Thứ tự đi dây: rắn bò theo hàng đầu báo; nút nhấn và module chèn vào chỗ tốn ít dây nhất; sau đó chạy 2-opt theo khoảng cách Manhattan,
@@ -40,7 +40,7 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 
 ## Luật người dùng chỉnh trên bản vẽ (19/11 Quyết Thắng, 20/11)
 - Dây báo cháy chỉ đi thẳng theo X và Y, không xiên. Riêng dây đầu báo -> đèn báo phòng được xiên (`tuyen` `tia`).
-  Dây zone: tự lập đường rắn bò rồi vẽ bằng `ong` `ma`:"DAY_BC" với điểm gấp khúc vuông góc (thêm điểm góc khi hai thiết bị lệch cả x lẫn y; lệch vài chục mm thì một đoạn ngắn).
+  Dây zone: `day_bc` (mỗi zone một thao tác) đã đi đúng vậy. Phải tự lập đường thì rắn bò rồi vẽ bằng `ong` `ma`:"DAY_BC" với điểm gấp khúc vuông góc (thêm điểm góc khi hai thiết bị lệch cả x lẫn y; lệch vài chục mm thì một đoạn ngắn).
   Thứ tự hàng sao cho dây không đi lại trên chính nó, không cắt nhau. `tuyen` `noi_tiep` nối thẳng điểm–điểm nên còn đoạn chéo (chưa có tuỳ chọn vuông góc).
 - Dây đi KẸP SÁT TƯỜNG (hoặc sát kết cấu), cách mặt tường ~300 mm, trong phạm vi công trình; không vòng ra ngoài nhà.
 - Đầu báo và nút ấn cùng trên dây tín hiệu; điện trở cuối dây `BC_DTCD` ở cuối mỗi zone, sau thiết bị cuối.
