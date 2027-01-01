@@ -1,5 +1,7 @@
 # Kiem thu plugin khong can mo AutoCAD: build ra thu muc tam, chay kich ban trong accoreconsole, kiem so dem.
 # Chay: powershell -ExecutionPolicy Bypass -File 07_CAD\04_KIEM_THU\chay_thu.ps1   (file chi dung chu ASCII cho PowerShell 5.1)
+# -Chi chen,day_bc: dung moi truong roi chi chay cac ca ca_<ten>.ps1 canh file nay (~1 phut, tu giu khoa may Global\TKPCCC_ACAD). Khong co -Chi: chay ca bo, gom ca moi ca_*.ps1.
+param([string]$Chi = '')
 $ErrorActionPreference = 'Stop'
 $ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\AutoCAD 2021' }
 $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
@@ -87,6 +89,24 @@ function DocAnh($f) {
   $kq
 }
 
+$loi = 0
+function Kiem($dk, $ten) { if ($dk) { "DAT   $ten" } else { "LOI   $ten"; $script:loi++ } }
+# Cho ca_*.ps1: chay mot kich ban tren ban ve mm moi ($T\<ten>.dwg), tra ve chu in ra; DocKq doc <ten>.kq.json cua goi spec. Trong ca_*.ps1 khong dat bien ten $t (de len $T).
+function ChayKb($ten, $dong) {
+  (@('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\$ten.dwg`"") + $dong + '_.QSAVE') -join "`r`n" | Set-Content -Encoding ascii "$T\$ten.scr"
+  $pk = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\$ten.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\$ten.out.txt"
+  if (-not $pk.WaitForExit(180000)) { Stop-Process -Id $pk.Id -Force; throw "accoreconsole qua 3 phut ($ten, kich ban sai dau nhac?): $T\$ten.out.txt" }
+  DocRa $ten
+}
+function DocKq($ten) { if (Test-Path "$T\$ten.kq.json") { Get-Content -Raw -Encoding UTF8 "$T\$ten.kq.json" | ConvertFrom-Json } }
+if ($Chi) {
+  $khoa = New-Object Threading.Mutex($false, 'Global\TKPCCC_ACAD'); try { [void]$khoa.WaitOne() } catch [Threading.AbandonedMutexException] { }
+  try { foreach ($c in $Chi -split ',') { . "$PSScriptRoot\ca_$c.ps1" } } finally { $khoa.ReleaseMutex(); Stop-Process -Id $canh.Id -Force -ErrorAction SilentlyContinue }
+  "Thu muc thu: $T"
+  if (Test-Path "$T\canh_may.txt") { Get-Content "$T\canh_may.txt" | ForEach-Object { "LOI   canh_may tat ca bi ket: $_"; $loi++ } }
+  if ($loi) { exit 1 } else { 'TAT CA DAT'; exit 0 }
+}
+
 # Ban ve mm: 3 dau bao khoi (1 cai copy de), 1 dau nhiet + MINSERT 2x3, ong DN50 15 m, khu "TANG 1" bao 2 dau khoi.
 # Luu ban ve vao thu muc tam truoc khi boc: runner tat thi file _KL.json nam o day, khong ra Documents.
 $kb = @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", '_.SAVEAS', '2018', "`"$T\thu.dwg`"",
@@ -163,7 +183,6 @@ if ($moi.Count -eq 1 -and $moi[0].ten -eq 'Van khach them' -and $moi[0].he -eq '
 # Anh xem truoc cho bang PCCC_BLOCK: PCCC_LIB ve cho block mac dinh, PCCC_THEMBLOCK ve cho block moi; anh phai co net.
 $anhLoi = @('BC_KHOI', 'VAN_KHACH' | Where-Object { -not (Test-Path "$T\anh_block\$_.png") -or (DocAnh "$T\anh_block\$_.png").mau -le 1 })
 if ($anhLoi.Count -eq 0) { 'DAT   anh xem truoc block: BC_KHOI, VAN_KHACH co anh co net' } else { "LOI   anh xem truoc block thieu hoac trang: $($anhLoi -join ', ')"; $loi++ }
-function Kiem($dk, $ten) { if ($dk) { "DAT   $ten" } else { "LOI   $ten"; $script:loi++ } }
 # Review 15/11 (R3b viec 5): accoreconsole phai chay DLL vua build, khong phai ban bundle tu nap (Initialize in duong dan DLL)
 $nap = @([regex]::Matches($out, 'plugin PCCC \(([^)]+)\)') | ForEach-Object { $_.Groups[1].Value })
 Kiem ($nap.Count -ge 1 -and @($nap | Where-Object { $_ -ine "$T\TKPCCC.Cad.dll" }).Count -eq 0) "DLL dang chay la ban vua build ($($nap -join ', ')); khac thi accoreconsole dang nap bundle tu nap: chay 07_CAD\cai_dat.bat /go roi thu lai"
@@ -5530,6 +5549,8 @@ $o = @(& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\thu_
 $ma = $LASTEXITCODE
 $o | Where-Object { "$_" -match '^(LOI|CO LOI)' }
 Kiem ($ma -eq 0) "trang Cai dat, Bao chay: $(@($o | Where-Object { "$_" -match '^(TAT CA DAT|CO \d+ LOI|CO LOI)' })[-1])"
+# Ca rieng tung thao tac (chay le: -Chi <ten>).
+foreach ($f in Get-ChildItem "$PSScriptRoot\ca_*.ps1") { . $f.FullName }
 "Thu muc thu: $T"
 Stop-Process -Id $canh.Id -Force -ErrorAction SilentlyContinue
 if (Test-Path "$T\canh_may.txt") { Get-Content "$T\canh_may.txt" | ForEach-Object { "LOI   canh_may tat ca bi ket: $_"; $loi++ } }
