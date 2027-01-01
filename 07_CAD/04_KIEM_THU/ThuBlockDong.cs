@@ -70,5 +70,26 @@ namespace TKPCCC.Thu
             }
             doc.Editor.WriteMessage("\n[THU] THU_BLOCKDONG chen=" + n + " sai=" + sai);
         }
+
+        /// Trong mọi khối tên CHE*: đẩy WIPEOUT, HATCH xuống dưới bằng bảng thứ tự vẽ, như người vẽ gõ DRAWORDER trong khối (gõ trước khi tạo khối thì lệnh BLOCK xếp luôn thứ tự thật, không còn bảng).
+        [CommandMethod("THU_THUTU")]
+        public void ThuTu()
+        {
+            Database db = AcApp.DocumentManager.MdiActiveDocument.Database;
+            using (Transaction tr = db.TransactionManager.StartTransaction())
+            {
+                foreach (ObjectId k in (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead))
+                {
+                    BlockTableRecord b = (BlockTableRecord)tr.GetObject(k, OpenMode.ForWrite);
+                    if (!b.Name.StartsWith("CHE", StringComparison.Ordinal)) continue;
+                    using (ObjectIdCollection ids = new ObjectIdCollection())
+                    {
+                        foreach (ObjectId id in b) if (id.ObjectClass.DxfName == "WIPEOUT" || id.ObjectClass.DxfName == "HATCH") ids.Add(id);
+                        ((DrawOrderTable)tr.GetObject(b.DrawOrderTableId, OpenMode.ForWrite)).MoveToBottom(ids);
+                    }
+                }
+                tr.Commit();
+            }
+        }
     }
 }

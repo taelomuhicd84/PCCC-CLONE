@@ -27,6 +27,9 @@ namespace TKPCCC
 
         const string NAP_CU = "$cu$"; // tên tạm của bản đang bị thay, dọn trước khi ghi
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+        static extern bool MoveFileEx(string cu, string moi, int co);
+
         static void NapBlock()
         {
             Editor ed = AcApp.DocumentManager.MdiActiveDocument.Editor;
@@ -49,10 +52,13 @@ namespace TKPCCC
                 try { using (new FileStream(ra, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
                 catch (System.Exception ex) { throw new System.Exception("không ghi được " + ra + " (đang mở ở AutoCAD hoặc chỉ đọc), giữ nguyên bản cũ, chưa nạp gì: " + ex.Message); }
 
+            string moi = Path.ChangeExtension(ra, ".tam.dwg");
+            if (!co && File.Exists(moi)) throw new System.Exception("không có " + ra + " mà còn " + moi + " của lần chạy bị tắt ngang, chưa nạp gì: mở xem, đủ hình thì đổi tên thành " + Path.GetFileName(ra) + ", không thì xoá, rồi chạy lại");
+
             FileDanhMuc dm = DocDanhMuc();
             HashSet<string> daCo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            string chep = Path.Combine(Path.GetTempPath(), "tkpccc_nap_" + Guid.NewGuid().ToString("N") + ".dwg"), moi = Path.ChangeExtension(ra, ".tam.dwg");
-            int nap = 0, loi = 0;
+            string chep = Path.Combine(Path.GetTempPath(), "tkpccc_nap_" + Guid.NewGuid().ToString("N") + ".dwg");
+            int nap = 0, loi = 0; bool daGhi = false;
             Action<Dictionary<string, object>, string> bao = (o, cau) => ed.WriteMessage("\n[TKPCCC] NAP " + (muc.IndexOf(o) + 1) + " \"" + LayChu(o, "ten", "") + "\" " + cau);
             Database dangLam = HostApplicationServices.WorkingDatabase;
             try
@@ -98,13 +104,17 @@ namespace TKPCCC
                     }
                 }
                 if (nap > 0)
-                    try { if (co) File.Replace(moi, ra, null); else File.Move(moi, ra); }
-                    catch (System.Exception ex) { throw new System.Exception("không thay được " + ra + ", giữ nguyên bản cũ, " + nap + " block vừa đọc chưa được ghi: " + ex.Message); }
+                {
+                    using (FileStream x = new FileStream(moi, FileMode.Open, FileAccess.ReadWrite)) x.Flush(true);
+                    daGhi = true;
+                    // thay đè (1) và ghi thẳng xuống đĩa (8) trong một bước; File.Replace đổi tên hai bước, tắt ngang ở giữa là mất kho
+                    if (!MoveFileEx(moi, ra, 1 | 8)) throw new System.Exception("không thay được " + ra + ", " + nap + " block vừa đọc chưa vào kho" + (File.Exists(ra) ? ", giữ nguyên bản cũ" : ", bản mới còn ở " + moi) + ": " + new System.ComponentModel.Win32Exception().Message);
+                }
             }
             finally
             {
                 HostApplicationServices.WorkingDatabase = dangLam;
-                foreach (string x in new[] { chep, moi }) try { File.Delete(x); } catch (System.Exception) { } // không che lỗi chính
+                foreach (string x in daGhi && !File.Exists(ra) ? new[] { chep } : new[] { chep, moi }) try { File.Delete(x); } catch (System.Exception) { } // không che lỗi chính
             }
             ed.WriteMessage("\n[TKPCCC] PCCC_NAPBLOCK nap=" + nap + " loi=" + loi + (nap > 0 ? " -> " : ", không ghi ") + ra);
         }
@@ -136,6 +146,7 @@ namespace TKPCCC
                 if (id.IsNull) throw new System.Exception("không có block \"" + khoi + "\" trong " + LayChu(o, "tep", ""));
                 BlockTableRecord b = (BlockTableRecord)ts.GetObject(id, OpenMode.ForRead);
                 if (b.IsLayout || b.IsAnonymous || b.IsFromExternalReference || b.IsFromOverlayReference || b.IsDependent) throw new System.Exception("\"" + khoi + "\" là Xref, layout hoặc block không tên");
+                Nap_ThuTu(ts, id, new HashSet<ObjectId>()); // nguon chỉ nằm trong bộ nhớ, không lưu lại
                 ts.Commit();
             }
 
@@ -167,6 +178,41 @@ namespace TKPCCC
                 return cau;
             }
             finally { HostApplicationServices.WorkingDatabase = dangLam; } // trước khi tam đóng
+        }
+
+        /// Thứ tự vẽ (DRAWORDER) của khoi và mọi khối con thành thứ tự thật của đối tượng, rồi bỏ bảng ACAD_SORTENTS: WblockCloneObjects chép sang bản vẽ khác là bảng đó rỗng, WIPEOUT nổi lên che chữ.
+        static void Nap_ThuTu(Transaction tr, ObjectId khoi, HashSet<ObjectId> daXet)
+        {
+            if (!daXet.Add(khoi)) return;
+            BlockTableRecord b = (BlockTableRecord)tr.GetObject(khoi, OpenMode.ForRead);
+            foreach (ObjectId id in b)
+            {
+                BlockReference br = tr.GetObject(id, OpenMode.ForRead) as BlockReference;
+                if (br == null) continue;
+                Nap_ThuTu(tr, br.BlockTableRecord, daXet);
+                if (br.IsDynamicBlock) Nap_ThuTu(tr, br.DynamicBlockTableRecord, daXet);
+            }
+            if (b.ExtensionDictionary.IsNull) return;
+            DBDictionary d = (DBDictionary)tr.GetObject(b.ExtensionDictionary, OpenMode.ForRead);
+            if (!d.Contains("ACAD_SORTENTS")) return;
+            DrawOrderTable bang = (DrawOrderTable)tr.GetObject(d.GetAt("ACAD_SORTENTS"), OpenMode.ForWrite);
+            using (ObjectIdCollection ve = bang.GetFullDrawOrder(0)) Nap_Xep(tr, b, ve);
+            bang.Erase();
+        }
+
+        /// Xếp lại đối tượng trong khối theo thuTu (đủ mọi đối tượng, dưới lên trên): chuyển sang khối tạm rồi chuyển về, mã đối tượng giữ nguyên nên block động vẫn động.
+        static void Nap_Xep(Transaction tr, BlockTableRecord b, ObjectIdCollection thuTu)
+        {
+            if (b.Cast<ObjectId>().SequenceEqual(thuTu.Cast<ObjectId>())) return;
+            using (BlockTableRecord tam = new BlockTableRecord { Name = "$xep$" })
+            {
+                ((BlockTable)tr.GetObject(b.Database.BlockTableId, OpenMode.ForWrite)).Add(tam);
+                tr.AddNewlyCreatedDBObject(tam, true);
+                if (!b.IsWriteEnabled) b.UpgradeOpen();
+                tam.AssumeOwnershipOf(thuTu);
+                b.AssumeOwnershipOf(thuTu);
+                tam.Erase();
+            }
         }
 
         /// Mọi bản chèn của một định nghĩa, kể cả bản đã đổi tham số của block động.
@@ -222,6 +268,7 @@ namespace TKPCCC
                     {
                         Entity e = tr.GetObject(id, OpenMode.ForWrite, false, true) as Entity;
                         if (e == null) continue;
+                        if (e is MInsertBlock) throw new System.Exception("block chứa dãy MINSERT, không đo được cỡ: vẽ lại thành từng bản chèn rồi nạp");
                         if (e is ProxyEntity) throw new System.Exception("block chứa đối tượng của phần mềm khác (proxy), nổ ra nét thường rồi lấy lại");
                         if (e is RasterImage && !(e is Wipeout) || e is UnderlayReference || e is Ole2Frame) throw new System.Exception("block chứa ảnh hoặc nền PDF nằm ở tệp khác");
                         if (e.Annotative == AnnotativeStates.True) e.Annotative = AnnotativeStates.False;
@@ -345,26 +392,30 @@ namespace TKPCCC
         /// Kích thước, chú dẫn, bảng thành nét và chữ thường: đổi cỡ thì số đo tự nhảy, lại kéo theo kiểu chữ của bản vẽ cũ.
         static void Nap_No(Transaction tr, BlockTableRecord b)
         {
-            foreach (ObjectId id in b.Cast<ObjectId>().ToList())
+            using (ObjectIdCollection thuTu = new ObjectIdCollection()) // nét nổ ra đứng đúng chỗ của đối tượng cũ trong thứ tự vẽ
             {
-                Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
-                if (!(e is Dimension || e is Leader || e is MLeader || e is FeatureControlFrame || e is Table)) continue;
-                int[] k = null;
-                using (DBObjectCollection manh = new DBObjectCollection())
+                foreach (ObjectId id in b.Cast<ObjectId>().ToList())
                 {
-                    e.Explode(manh);
-                    foreach (Entity n in manh.Cast<Entity>().ToList())
+                    Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                    if (!(e is Dimension || e is Leader || e is MLeader || e is FeatureControlFrame || e is Table)) { thuTu.Add(id); continue; }
+                    int[] k = null;
+                    using (DBObjectCollection manh = new DBObjectCollection())
                     {
-                        if (n is DBPoint) { n.Dispose(); continue; } // điểm đo của kích thước
-                        b.AppendEntity(n); tr.AddNewlyCreatedDBObject(n, true);
-                        k = Nap_Kieu(n);
-                        if (k[0] == 2) using (Color c = e.Color) n.Color = c;
-                        if (k[1] == 2) n.LinetypeId = e.LinetypeId;
-                        if (k[2] == 2) n.LineWeight = e.LineWeight;
-                        if (n.LayerId == b.Database.LayerZero) n.LayerId = e.LayerId;
+                        e.Explode(manh);
+                        foreach (Entity n in manh.Cast<Entity>().ToList())
+                        {
+                            if (n is DBPoint) { n.Dispose(); continue; } // điểm đo của kích thước
+                            thuTu.Add(b.AppendEntity(n)); tr.AddNewlyCreatedDBObject(n, true);
+                            k = Nap_Kieu(n);
+                            if (k[0] == 2) using (Color c = e.Color) n.Color = c;
+                            if (k[1] == 2) n.LinetypeId = e.LinetypeId;
+                            if (k[2] == 2) n.LineWeight = e.LineWeight;
+                            if (n.LayerId == b.Database.LayerZero) n.LayerId = e.LayerId;
+                        }
                     }
+                    tr.GetObject(id, OpenMode.ForWrite, false, true).Erase(); // layer khoá vẫn xoá được
                 }
-                e.UpgradeOpen(); e.Erase();
+                Nap_Xep(tr, b, thuTu);
             }
         }
 

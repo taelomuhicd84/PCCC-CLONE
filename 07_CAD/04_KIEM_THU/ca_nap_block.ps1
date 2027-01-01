@@ -153,4 +153,43 @@ NbDs 'nb_ds5' @(@{ tep = 'nb_a.dwg'; khoi = 'KHOI_A'; ten = 'THU_A' }) "$T\nb_a.
 $nb7 = ChayKb 'nb_7' @('PCCC_NAPBLOCK', "$T\nb_ds4.json", 'PCCC_NAPBLOCK', "$T\nb_ds5.json")
 Kiem ($nb6 -match '\[TKPCCC\] L.i: .*PCCC_SUU_TAM' -and $nb6 -notmatch 'nap=' -and $nb7 -match 'nap=0 loi=1' -and $nb7 -match '"ra" tr' -and (Get-FileHash $nbDich).Hash -eq $nbCu) 'nap_block: dich dang bi giu, hoac khong muc nao dat, hoac dich la ban ve nguon: khong ghi gi'
 Kiem ((& $nbBam) -eq $nbTruoc -and -not (Get-ChildItem "$T\*.tam.dwg") -and -not (Get-ChildItem "$env:TEMP\tkpccc_nap_*.dwg" -ErrorAction SilentlyContinue)) 'nap_block: ban ve nguon khong doi mot byte, khong de lai ban chep tam'
-Remove-Item $nbDich
+
+# Thu tu ve: WIPEOUT, HATCH dac ve SAU chu roi day xuong duoi bang thu tu ve (khoi chinh va khoi con) phai nam duoi that trong dinh nghia, sau khi chen sang ban ve khac. Kem MA_VT co san, phong ky hieu, kich thuoc o layer khoa, Xref, MINSERT.
+@'
+(defun nbst (ten / x n d) (setq n 0 x (entget (cdr (assoc 330 (entget (tblobjname "BLOCK" ten))))) d (cdr (assoc 360 x)))
+  (if (and d (setq d (dictsearch d "ACAD_SORTENTS"))) (foreach y d (if (= 331 (car y)) (setq n (1+ n))))) (princ (strcat "\nST;" ten "=" (itoa n) ";")) (princ))
+(defun nbch (x y chu) (entmake (list '(0 . "TEXT") '(8 . "0") (list 10 x y 0.0) '(40 . 20.0) (cons 1 chu))) (princ))
+'@ | Add-Content -Encoding ascii "$T\nb.lsp"
+$null = ChayKb 'nb_c' @($nbNap, '(nbchung)', 'OSMODE', '0', 'DIMTXT', '10', 'DIMSCALE', '1',
+  '(nbch 10. 10. "TRONG")', '_.WIPEOUT', '0,0', '100,0', '100,50', '0,50', '_C', '_.ZOOM', '_W', '-50,-50', '1500,500', '-BLOCK', 'CHE_TRONG', '0,0', 'W', '-10,-10', '110,60', '',
+  '-INSERT', 'CHE_TRONG', '200,0', '1', '1', '0', '(nbch 320. 10. "NGOAI")', '(nbad "TEN" 320. 60. 10. "T" "Standard" "0")', '_.WIPEOUT', '190,-10', '450,-10', '450,90', '190,90', '_C',
+  '-BLOCK', 'CHE', '200,0', 'W', '180,-20', '460,100', '',
+  '(nbch 510. 10. "DAC")', '_.PLINE', '500,0', '600,0', '600,50', '500,50', '_C', '_.-HATCH', '_P', '_S', '_S', 'L', '', '', '-BLOCK', 'CHE_DAC', '500,0', 'W', '490,-10', '610,60', '',
+  '-LAYER', '_M', 'L_KHOA', '', '_.DIMLINEAR', '700,0', '800,0', '750,40', '-LAYER', '_S', '0', '', '_.WIPEOUT', '690,-10', '810,-10', '810,70', '690,70', '_C', '_.RECTANG', '700,-5', '800,0',
+  '-BLOCK', 'KT_KHOA', '700,0', 'W', '680,-20', '820,80', '', '-LAYER', '_LO', 'L_KHOA', '',
+  '(progn (nbs "K_KH" "symbol.ttf" 1.0) (nbk "SAN_MA" 0) (nbd 0. 0. 100. 0. "0" nil) (nbad "MA_VT" 0. 0. 10. "BC_NHIET" "Standard" "0") (entmake (list (quote (0 . "TEXT")) (quote (8 . "0")) (list 10 0. 0. 0.) (quote (40 . 10.0)) (quote (1 . "W")) (quote (7 . "K_KH")))) (nbh))',
+  '(progn (nbk "DAY" 0) (entmake (list (quote (0 . "INSERT")) (quote (100 . "AcDbEntity")) (quote (8 . "0")) (quote (100 . "AcDbMInsertBlock")) (quote (2 . "CHE_TRONG")) (list 10 0. 0. 0.) (quote (70 . 4)) (quote (71 . 1)) (quote (44 . 500.0)))) (nbh))',
+  '-XREF', '_A', "`"$T\nb_b.dwg`"", '1000,0', '1', '1', '0', '(progn (nbk "CO_XREF" 0) (nbd 0. 0. 9. 0. "0" nil) (nbi "nb_b" 0. 0. "0" nil) (nbh))',
+  'NETLOAD', "`"$T\ThuBlockDong.dll`"", 'THU_THUTU', '(nbst "CHE")', '(nbst "CHE_TRONG")', '(nbst "CHE_DAC")', '(nbdo "CHE" "N")', '(nbdo "CHE_DAC" "ND")', '(nbdo "KT_KHOA" "NK")')
+$nbC0 = DocRa 'nb_c'
+function NbLoai($ra, $nhan) { @([regex]::Matches($ra, "NB;$nhan;([^;]*);") | ForEach-Object { $_.Groups[1].Value }) -join ',' }
+NbDs 'nb_ds6' @(@{ tep = 'nb_c.dwg'; khoi = 'CHE'; ten = 'THU_CHE'; tl = 1 }, @{ tep = 'nb_c.dwg'; khoi = 'CHE_DAC'; ten = 'THU_DAC'; tl = 1 }, @{ tep = 'nb_c.dwg'; khoi = 'KT_KHOA'; ten = 'THU_KHOA'; tl = 1 },
+  @{ tep = 'nb_c.dwg'; khoi = 'SAN_MA'; ten = 'THU_SAN'; ma = 'BC_KHOI'; tl = 1 }, @{ tep = 'nb_c.dwg'; khoi = 'DAY'; ten = 'THU_DAY'; rong = 1000 }, @{ tep = 'nb_c.dwg'; khoi = 'CO_XREF'; ten = 'THU_XREF'; tl = 1 })
+'{"ops":[{"op":"chen","ten":"THU_CHE","p":[0,0]},{"op":"chen","ten":"THU_DAC","p":[1000,0]},{"op":"chen","ten":"THU_KHOA","p":[2000,0]},{"op":"chen","ten":"THU_SAN","p":[3000,0]}]}' | Set-Content -Encoding ascii "$T\nb_che.json"
+$nb8 = ChayKb 'nb_8' @('PCCC_NAPBLOCK', "$T\nb_ds6.json")
+$nb9 = ChayKb 'nb_9' @('PCCC_SPEC', "$T\nb_che.json", $nbNap, '(nbdo "THU_CHE" "W")', '(nbdo "THU_DAC" "H")', '(nbdo "THU_KHOA" "K")', '(nbdo "THU_SAN" "S")', '(nbst "THU_CHE")', '(nbst "THU_CHE$con$CHE_TRONG")', '(nbst "THU_DAC")')
+Kiem ($nbC0 -match 'ST;CHE=[1-9]' -and $nbC0 -match 'ST;CHE_TRONG=[1-9]' -and $nbC0 -match 'ST;CHE_DAC=[1-9]' -and (NbLoai $nbC0 'N') -notlike 'WIPEOUT,*' -and (NbLoai $nbC0 'N/vo_danh') -eq 'TEXT,WIPEOUT' -and (NbLoai $nbC0 'ND') -notlike 'HATCH,*') "nap_block: nguon cua ca thu tu ve dung canh: net che tao sau chu, bang DRAWORDER day xuong ($(NbLoai $nbC0 'N') | $(NbLoai $nbC0 'N/vo_danh') | $(NbLoai $nbC0 'ND'))"
+Kiem ((NbLoai $nb9 'W') -like 'WIPEOUT,*' -and (NbLoai $nb9 'W') -match 'TEXT' -and (NbLoai $nb9 'W') -match 'INSERT' -and $nb9 -match 'ST;THU_CHE=0') "nap_block: WIPEOUT da day xuong duoi thi chen ra van nam duoi chu, khoi con, thuoc tinh ($(NbLoai $nb9 'W'))"
+Kiem ((NbLoai $nb9 'W/CHE_TRONG') -eq 'WIPEOUT,TEXT') "nap_block: trong khoi con cung giu thu tu ve ($(NbLoai $nb9 'W/CHE_TRONG'))"
+Kiem ((NbLoai $nb9 'H') -like 'HATCH,*' -and (NbLoai $nb9 'H') -match 'TEXT') "nap_block: HATCH dac day xuong duoi van nam duoi chu ($(NbLoai $nb9 'H'))"
+Kiem ((NbMuc $nb8 3) -like '*THU_KHOA" *mm,*' -and (NbLoai $nb9 'K') -notmatch 'DIMENSION' -and (NbLoai $nb9 'K') -match '^(LINE|SOLID|MTEXT|INSERT|,)+,WIPEOUT,LWPOLYLINE$') "nap_block: kich thuoc o layer khoa van no duoc, net no ra dung cho cu trong thu tu ve ($(NbLoai $nbC0 'NK') -> $(NbLoai $nb9 'K'); $(NbMuc $nb8 3))"
+$nbSan = @((DocKq 'nb_che').doc | Where-Object ten -eq 'THU_SAN')[0]
+Kiem ($nbSan.ma -eq 'BC_KHOI' -and $nbSan.l -ne '0' -and (NbDong $nb9 'NB;S;ATTDEF;*') -eq 1) "nap_block: nguon mang san MA_VT khac thi nhan ma cua danh sach, khong them thuoc tinh thu hai ($($nbSan.ma), $($nbSan.l))"
+Kiem ((NbDong $nb9 'NB;S;TEXT;*;W;K_KH;*') -eq 1) 'nap_block: chu phong ky hieu giu phong, giu chu'
+Kiem ($nb8 -match 'nap=4 loi=2' -and (NbMuc $nb8 5) -match 'MINSERT' -and (NbMuc $nb8 6) -match 'Xref') "nap_block: day MINSERT, Xref bi tu choi kem ly do ($(NbMuc $nb8 5) | $(NbMuc $nb8 6))"
+
+# Lan truoc bi tat ngang, chi con ban .tam: dung lai, khong lap kho rong de len, khong xoa.
+Move-Item $nbDich "$T\PCCC_SUU_TAM.tam.dwg"; $nbCu = (Get-FileHash "$T\PCCC_SUU_TAM.tam.dwg").Hash
+$nb10 = ChayKb 'nb_10' @('PCCC_NAPBLOCK', "$T\nb_ds6.json")
+Kiem ($nb10 -match '\[TKPCCC\] L.i: .*PCCC_SUU_TAM\.tam\.dwg' -and $nb10 -notmatch 'nap=' -and -not (Test-Path $nbDich) -and (Get-FileHash "$T\PCCC_SUU_TAM.tam.dwg").Hash -eq $nbCu) 'nap_block: mat kho ma con ban .tam.dwg thi dung va bao, khong de, khong xoa'
+Remove-Item "$T\PCCC_SUU_TAM.tam.dwg"
