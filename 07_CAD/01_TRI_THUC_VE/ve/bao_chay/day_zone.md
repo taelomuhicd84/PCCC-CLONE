@@ -34,7 +34,10 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 - Thứ tự đi dây: rắn bò theo hàng đầu báo; nút nhấn và module chèn vào chỗ tốn ít dây nhất; sau đó chạy 2-opt theo khoảng cách Manhattan,
   vì dây vuông góc có chiều dài đúng bằng khoảng cách Manhattan.
 - Hệ thường: thiết bị cuối là thiết bị xa tủ nhất (Manhattan). Nhóm về ZM: cuối đường tự do, chọn đường ngắn nhất.
-- Dây chuông: cây xương cá. Mỗi chuông nối vào điểm gần nhất của cây bằng nhánh vuông góc.
+- Dây chuông: cây xương cá. Mỗi chuông nối vào điểm gần nhất của dây đã vẽ (sau khi né) bằng nhánh vuông góc.
+- Dây chỉ né chỗ nằm ngoài mọi `PCCC_VUNG` (lõi thang, WC); tường giữa hai phòng kề nhau vẫn đi xuyên.
+- Không nối thiết bị nằm trong block lồng (phòng mẫu, XREF) và thiết bị trên layer tắt hoặc đóng băng: trả lý do, không lặng lẽ bỏ qua.
+- Gọi `day_bc` lại thì thay trọn mạch cũ do plugin vẽ. Dây, điện trở cuối vẽ tay thì báo handle chứ không tự xoá.
 - Chỗ chưa làm: các đường khác layer có thể chồng lên nhau trên cùng một đoạn (chưa dời song song).
   Mạch vòng đi theo đường ngắn, không bám chu vi phòng như mẫu.
 
