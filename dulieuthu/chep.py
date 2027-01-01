@@ -49,7 +49,7 @@ def con_lai(a, b):
     """Mọi thứ của a trừ canh, moc_T3 (hai thư mục đó có cách chép riêng) sang b: thêm tệp thiếu, thay tệp cũ hơn, không xoá gì.
     shortcut: cùng một tệp sửa ở cả hai máy giữa hai lần lưu thì bản mới hơn đè bản cũ; cần lại bản cũ thì lấy ở lịch sử phiên bản của Google Drive."""
     n = os.path.normpath
-    r = subprocess.run(['robocopy', n(a), n(b), '/E', '/XO', '/XX', '/FFT', '/XJ', '/XD', n(a + '/moc_T3'), n(a + '/canh'), '.claude', '.git', '__pycache__', 'node_modules',
+    r = subprocess.run(['robocopy', n(a), n(b), '/E', '/XO', '/XX', '/FFT', '/XJ', '/XD', n(a + '/moc_T3'), n(a + '/canh'), n(a + '/hocmau/dwg'), '.claude', '__pycache__', 'node_modules',  # hocmau/dwg: bản chép tạm của kho bản vẽ đã có trong dự án. Giữ .git: bản clone có thể có commit chưa đẩy
                         '/XF', *DLL, *(n(DAY + '/' + x) for x in ('README.md', 'chep.py', 'DANH_SACH.tsv')), '/MT:16', '/R:1', '/W:1', '/NDL', '/NP', '/NJH', '/NJS', '/NC', '/NS'], capture_output=True)
     ra = [x.strip() for x in r.stdout.decode('mbcs', 'replace').splitlines() if x.strip()]
     loi = sorted({x[x.index('ERROR '):] for x in ra if re.search(r'ERROR \d+ \(0x', x) and not re.search(r'ERROR [23] \(0x', x)})  # 2, 3: tệp bị xoá giữa lúc chép
@@ -63,10 +63,10 @@ def thu():
         os.makedirs(os.path.dirname(p), exist_ok=True); open(p, 'w', encoding='utf-8').write(nd)
         if luc: os.utime(p, (luc, luc))
     ghi(a + '/viec/moi.txt', '1'); ghi(a + '/viec/moi_hon.txt', 'moi'); ghi(b + '/viec/moi_hon.txt', 'cu hon', cu); ghi(a + '/viec/cu_hon.txt', 'cu hon', cu); ghi(b + '/viec/cu_hon.txt', 'moi')
-    ghi(b + '/chi_o_dich.txt', '2'); ghi(a + '/moc_T3/x.txt', '3'); ghi(a + '/ma/.claude/skills/s.md', '4'); ghi(a + '/ma/' + DLL[0], '5')
+    ghi(b + '/chi_o_dich.txt', '2'); ghi(a + '/moc_T3/x.txt', '3'); ghi(a + '/ma/.git/HEAD', '6'); ghi(a + '/hocmau/dwg/x.dwg', '7'); ghi(a + '/ma/.claude/skills/s.md', '4'); ghi(a + '/ma/' + DLL[0], '5')
     con_lai(a, b); con_lai(a, b)
     co = {os.path.relpath(os.path.join(d, f), b).replace('\\', '/'): open(os.path.join(d, f), encoding='utf-8').read() for d, _, fs in os.walk(b) for f in fs}
-    assert co == {'viec/moi.txt': '1', 'viec/moi_hon.txt': 'moi', 'viec/cu_hon.txt': 'moi', 'chi_o_dich.txt': '2'}, co
+    assert co == {'viec/moi.txt': '1', 'viec/moi_hon.txt': 'moi', 'viec/cu_hon.txt': 'moi', 'chi_o_dich.txt': '2', 'ma/.git/HEAD': '6'}, co
     shutil.rmtree(t); print('THU: DAT')
 
 

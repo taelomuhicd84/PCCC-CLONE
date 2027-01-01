@@ -12,7 +12,8 @@ Không chạy thẳng ở đây vì dự án nằm trên ổ ảo của Google D
 | Đầu phiên ở máy thiếu dữ liệu | `python dulieuthu/chep.py ra` |
 | Muốn biết Google Drive đã tải xong chưa | `python dulieuthu/chep.py kiem` (ra "DU") |
 
-Bỏ qua khi lưu: `.claude`, `.git`, `node_modules` của các bản chép mã (đã có trên git), DLL của Autodesk.
+Bỏ qua khi lưu: `.claude`, `__pycache__`, `node_modules` trong các bản chép mã, DLL của Autodesk. Tệp nào đã có trong dự án thì đừng chép thêm một bản vào `C:\TKPCCC_THU`, kẻo Drive chứa hai lần.
+Lệnh không xoá gì, nên thư mục đã xong việc (`tkpccc_*`, bản chép mã trong `Temp/`) thì xoá ở cả hai nơi.
 
 ## Dùng trên máy khác
 1. Máy cần có: Google Drive gắn ổ D: đúng đường dẫn dự án, AutoCAD 2021, Python 3, Git Bash, Node.
