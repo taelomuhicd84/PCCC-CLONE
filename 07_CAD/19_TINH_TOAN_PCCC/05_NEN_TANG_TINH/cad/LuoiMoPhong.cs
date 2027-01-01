@@ -87,6 +87,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public int MoVe = -2;                                           // cánh mở về phía phòng nào (chỉ số phòng, -1 = ra ngoài); -2 = không đọc được
         public double Canh = double.NaN;                                // m, cánh lớn nhất đọc được; nhỏ hơn hẳn Rong là cửa hai cánh
         public int BanLe;                                               // bản lề ở đầu nào của ô theo phương (Ux, Uy): 1, -1; 0 = không đọc được, hoặc cửa hai cánh
+        public List<double[]> La = new List<double[]>();                // từng cánh đọc được chỗ đóng {bản lề, đầu cánh}: m dọc ô theo (Ux, Uy), tính từ giữa ô
     }
 
     /// Kin: đa giác có lỗ (dải tường, cột, ô cửa); không kín: đường gấp khúc (vách mỏng, cửa không má).

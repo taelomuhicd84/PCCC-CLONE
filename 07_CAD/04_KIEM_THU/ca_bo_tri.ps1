@@ -4,6 +4,7 @@
 #   D (x0 = 300000): hanh lang dai 70 m mot dau ra ngoai, mot dau cut. N (x0 = 400000): hanh lang chu T ra o dau than chu, phong 20 x 10 m hai cua ra hanh lang.
 #   G (x0 = 600000): hanh lang 16 x 2 m, 5 phong: cua bi chu vay quanh; dau bao dia chi; cua tren vach kinh, canh ve roi; phong hat cua hai canh; quay thong voi hanh lang. R (x0 = 700000): phong xoay 30 do.
 #   S (x0 = 800000): phong hai cua ra ngoai cach nhau 4,5 m, cua dau giua vach kinh.
+#   V (ban ve rieng btx): hanh lang 62 m voi cac phong mat kinh, tuong mot net, dau tuong hep, cho chat (chi tiet o doan dung hinh).
 #   K (x0 = 500000): hanh lang 20 x 2 m mot cua ra ngoai, mot cua WC, mot cua buong co bac thang khong ten; canh do mot hanh lang rieng khong cua. Chi hai hanh lang co vung (ve tay).
 try { # ket qua rong (thao tac hong) thi bao do o day, khong ngat ca bo thu
 $env:TKPCCC_CAD_HANG_DOI = "$T\hd"; $env:TKPCCC_TT_DIR = "$GOC\07_CAD\19_TINH_TOAN_PCCC"
@@ -54,7 +55,7 @@ function BtAnh($ten, $h, $r) { BtGhi $ten @("{`"op`":`"anh`",`"hop`":$(BtHop 1 $
 BtAnh 'btr_anh1' @(-500, 3000, 20000, 12500) 2200; BtAnh 'btr_anh2' @(99000, -1000, 123000, 21000) 2200; BtAnh 'btr_anh3' @(199500, -700, 212000, 4000) 2000; BtAnh 'btr_anh4' @(3500, 4200, 12500, 8300) 2200
 BtAnh 'btr_anh5' @(399000, -2500, 421000, 15000) 2200
 # Canh cua ve roi (LISP): ban le (x, y), ban kinh r, goc canh dong, chieu quet (1 = nguoc kim dong ho).
-function BtCanhRoi($x, $y, $r, $dong, $quet) {
+function BtCanhRoi($x, $y, $r, $dong, [int]$quet) {
   $mo = $dong + 90 * $quet; $g = $mo * [Math]::PI / 180; $a = @($(if ($quet -gt 0) { $dong, $mo } else { $mo, $dong })) | ForEach-Object { [Math]::Round($_ * [Math]::PI / 180, 9) }
   "(entmake '((0 . `"ARC`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) (40 . $r.0) (50 . $($a[0])) (51 . $($a[1]))))"
   "(entmake '((0 . `"LINE`") (8 . `"CUA`") (10 $x.0 $y.0 0.0) (11 $([int]($x + $r * [Math]::Cos($g))).0 $([int]($y + $r * [Math]::Sin($g))).0 0.0)))"
@@ -102,6 +103,52 @@ BtGhi 'btm_ex' @((BtOp 'den_exit' 0.001 $btHopA "$btRaM,`"moi_phong`":true,`"den
 BtGhi 'btm_anh' @('{"op":"anh","hop":[-0.5,2.5,20,9.5],"rong":2200}')
 [void](ChayKb 'btm' (@('INSUNITS', '6') + (@('btm_nen', 'btm_vung', 'btm_cn', 'btm_ex', 'btm_anh') | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" })))
 
+# ---------- nha V: dat theo canh cua that, kinh khong gan duoc, goi lai khong them ----------
+# Hanh lang y 0..2000, cua ra x = 0. Phong (mat tuong y = 2000), canh cua that o $btxCua:
+#   1 mat kinh 8,9 m mot canh sat dau trai; 2 cua + tam kinh 4 m khong canh; 3 chi co tam kinh khong canh, canh cua cua tuong ben mo ap doc tam kinh; 4 mat kinh, mot dau tuong day 200;
+#   5 tuong mot net layer TUONG; 6, 7 hai cua sat nhau, chi cua 7 co den san; 8 canh cua co den chi thi ngoai nha; 9 thiet bi san hai ben, den phai ra 0,97 m;
+#   10 cua giua mat kinh, tuong dac cach 1,2 m.
+# Con lai: E hai hanh lang day dau bao: nut van sat cua, coi phai cach nut 2 m, 3 m. X hoi truong mat kinh mot canh o giua. O mat ho 9 m khong canh, loi ra khai o mot dau.
+function BtPh($n, $a, $b) { (BtO $a 2100 $b 5900), (BtTen 1 (($a + $b) / 2) 5200 "KHO $n"), "{`"op`":`"dat`",`"ma`":`"BC_KHOI`",`"p`":[[$(($a + $b) / 2),4200]]}" }
+function BtNgang($y, $ds) { foreach ($v in $ds) { BtTuong 1 @(($v[0], $y), ($v[1], $y)) } }
+function BtMatKinh($a, $b) { (BtKinh $a 1950 $b 1950), (BtKinh $a 2050 $b 2050) }
+$btxCua = @{ 1 = @(1100, 1950); 2 = @(10550, 11450); 3 = @(21000, 25900); 4 = @(29500, 30400); 5 = @(37000, 37900); 6 = @(44950, 45850); 7 = @(46250, 47150); 8 = @(52550, 53450); 9 = @(58550, 59450); 10 = @(64200, 65100) }
+function BtHep([int]$x, $ds) {
+  $p = @(450, 900, 1350, 1800, 2250, 2700, 3150 | ForEach-Object { , @(($x - 100 + $_), 350) }) + @($ds | ForEach-Object { , @(($x + $_), 1650) })
+  (BtTuong 1 @(($x, 0), (($x + 20000), 0), (($x + 20000), 2000), ($x, 2000)) ',"kin":true'), (BtO ($x + 100) 100 ($x + 19900) 1900), (BtTen 1 ($x + 10000) 1000 'HANH LANG'), (BtCua 1 $x 1000 1000 ($x - 2000) 1000 'trai'), "{`"op`":`"dat`",`"ma`":`"BC_KHOI`",`"p`":$(BtP 1 $p)}"
+}
+BtGhi 'btx_nen' (@((BtTuong 1 @((0, 0), (70000, 0), (70000, 6000), (0, 6000)) ',"kin":true'), (BtO 100 100 69900 1900), (BtTen 1 32000 1000 'HANH LANG'), (BtCua 1 0 1000 1000 -2000 1000 'trai')) +
+  @(10000, 20000, 26000, 34000, 42000, 46000, 50000, 56000, 62000 | ForEach-Object { BtTuong 1 @(($_, 2000), ($_, 6000)) }) +
+  (BtPh 1 100 9900) + (BtPh 2 10100 19900) + (BtPh 3 20100 25900) + (BtPh 4 26100 33900) + (BtPh 5 34100 41900) + (BtPh 6 42100 45900) + (BtPh 7 46100 49900) + (BtPh 8 50100 55900) + (BtPh 9 56100 61900) + (BtPh 10 62100 69900) +
+  (BtNgang 2000 @((0, 1000), (10000, 10550), (19000, 21000), (42000, 62000), (62000, 63000), (68000, 70000))) +
+  (BtMatKinh 1000 9900) + (BtKinh 15000 2000 19000 2000) + (BtKinh 21000 2000 25900 2000) + (BtMatKinh 26100 28900) + (BtMatKinh 29100 29500) + (BtMatKinh 30400 33900) + (BtMatKinh 63000 68000) + (BtTuong 1 @((29000, 1900), (29000, 2600)) ',"vach":true') + (BtTuong 1 @((11450, 2000), (15000, 2000)) ',"vach":true') +
+  @('{"op":"net","l":"TUONG","p":[[34000,1900],[37000,1900]]}', '{"op":"net","l":"TUONG","p":[[37900,1900],[42000,1900]]}') +
+  @((BtCua 1 45400 2000 900 45400 4000 'trai'), (BtCua 1 46700 2000 900 46700 4000 'trai'), (BtCua 1 53000 2000 900 53000 4000 'trai'), (BtCua 1 59000 2000 900 59000 4000 'trai'),
+  '{"op":"dat","ma":"BC_CHI_THI","p":[[46150,1740]]}', '{"op":"dat","ma":"BC_CHI_THI_NGOAI","p":[[53750,1740]]}', '{"op":"dat","ma":"BC_KHOI","p":[[58040,1740],[59960,1740]]}',
+  ((BtHep 100000 @(1100, 1550, 2000)) + (BtHep 180000 @(1100, 1550, 2000, 2450, 2900, 3200)) -join ','),
+  (BtTuong 1 @((139000, 0), (144000, 0), (144000, 8000), (130000, 8000), (130000, 0), (133500, 0))), '{"op":"net","l":"0","p":[[133500,0],[139000,0]]}', (BtO 130100 100 143900 7900), (BtTen 1 137000 5000 'HOI TRUONG'),
+  (BtTuong 1 @((171000, 0), (174000, 0), (174000, 8000), (160000, 8000), (160000, 0), (162000, 0))), (BtO 160100 100 173900 7900), (BtTen 1 167000 5000 'HOI TRUONG 2')))
+$btxRoi = @(BtCanhRoi 1100 2000 850 0 1) + @(BtCanhRoi 10550 2000 900 0 1) + @(BtCanhRoi 25900 2380 1000 90 1) + @(BtCanhRoi 29500 2000 900 0 1) + @(BtCanhRoi 37000 1900 900 0 1) + @(BtCanhRoi 64200 2000 900 0 1) + @(BtCanhRoi 135750 0 1000 0 -1)
+$btxVe = @((BtOp 'chuong_nut_den' 1 @(-1000, -1000, 71000, 7000) ',"loi_ra":[[0,1000]]'), (BtOp 'chuong_nut_den' 1 @(99000, -1000, 121000, 3000) ',"loi_ra":[[100000,1000]]'),
+  (BtOp 'chuong_nut_den' 1 @(129000, -3000, 145000, 9000) ',"loi_ra":[[136250,0]]'), (BtOp 'chuong_nut_den' 1 @(159000, -3000, 175000, 9000) ',"loi_ra":[[163500,0]]'),
+  (BtOp 'chuong_nut_den' 1 @(179000, -1000, 201000, 3000) ',"loi_ra":[[180000,1000]]'))
+BtGhi 'btx_ve' $btxVe; BtGhi 'btx_lai' $btxVe; BtAnh 'btx_anh1' @(-500, -300, 35000, 6300) 3000; BtAnh 'btx_anh2' @(34000, -300, 70500, 6300) 3000
+# Hai hoi truong y het nhau, 20000 net gach; cai sau them 1500 cung roi khong phai cua
+BtGhi 'btx_lon' @((BtTuong 1 @((0, 50000), (60000, 50000), (60000, 70000), (0, 70000)) ',"kin":true'), (BtO 100 50100 59900 69900), (BtTen 1 30000 60000 'HOI TRUONG'), (BtCua 1 0 60000 1000 -2000 60000 'trai'),
+  (BtTuong 1 @((0, 150000), (60000, 150000), (60000, 170000), (0, 170000)) ',"kin":true'), (BtO 100 150100 59900 169900), (BtTen 1 30000 160000 'HOI TRUONG'), (BtCua 1 0 160000 1000 -2000 160000 'trai'))
+BtGhi 'btx_lon1' @(, (BtOp 'chuong_nut_den' 1 @(-3000, 49000, 61000, 71000))); BtGhi 'btx_lon2' @(, (BtOp 'chuong_nut_den' 1 @(-3000, 149000, 61000, 171000)))
+$btxLisp = @(50000, 150000 | ForEach-Object { "(progn (setq i 0) (repeat 20000 (setq x (+ 500.0 (* 2.9 i)) y (+ $($_ + 500).0 (* 20 (rem i 900)))) (entmake (list '(0 . `"LINE`") '(8 . `"GACH`") (list 10 x y 0.0) (list 11 (+ x 900.0) (+ y 300.0) 0.0))) (setq i (1+ i))))" }) +
+  "(progn (setq i 0) (repeat 1500 (entmake (list '(0 . `"ARC`") '(8 . `"CAY`") (list 10 (+ 1000.0 (* 38 i)) (+ 151000.0 (* 600 (rem i 30))) 0.0) '(40 . 800.0) '(50 . 0.0) '(51 . 1.5708))) (setq i (1+ i))))"
+[void](ChayKb 'btx' (@('PCCC_SPEC', "$T\btx_nen.json") + $btxRoi + @('btx_ve', 'btx_lai', 'btx_anh1', 'btx_anh2', 'btx_lon' | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" }) + $btxLisp + @('PCCC_SPEC', "$T\btx_lon1.json", 'PCCC_SPEC', "$T\btx_lon2.json")))
+# Block nguoi dung thay mau: hinh dai, diem chen o goc; hanh lang 12 m, mot phong
+'{"block_thay":{"BC_CHI_THI":"DEN_CUA_TOI","BC_NUTAN":"NUT_CUA_TOI"}}' | Set-Content -Encoding ascii "$T\rieng\mau_cua_toi.json"
+BtGhi 'bty_nen' (@((BtTuong 1 @((0, 0), (12000, 0), (12000, 6000), (0, 6000)) ',"kin":true'), (BtTuong 1 @((0, 2000), (12000, 2000))), (BtO 100 100 11900 1900), (BtTen 1 9000 1000 'HANH LANG'), (BtCua 1 0 1000 1000 -2000 1000 'trai'), (BtCua 1 6000 2000 900 6000 4000 'trai')) + (BtPh 1 100 11900))
+$btyVe = BtOp 'chuong_nut_den' 1 @(-3000, -1000, 13000, 7000) ',"loi_ra":[[0,1000]]'
+BtGhi 'bty_ve' @($btyVe, '{"op":"doc","gi":"dt","hop":[150,50,11850,1950]}'); BtGhi 'bty_lai' @(, $btyVe)
+$btyLisp = @('DEN_CUA_TOI', 'NUT_CUA_TOI' | ForEach-Object { "(progn (entmake '((0 . `"BLOCK`") (2 . `"$_`") (70 . 0) (10 0.0 0.0 0.0))) (entmake '((0 . `"LINE`") (8 . `"0`") (10 0.0 0.0 0.0) (11 900.0 0.0 0.0))) (entmake '((0 . `"LINE`") (8 . `"0`") (10 900.0 0.0 0.0) (11 900.0 300.0 0.0))) (entmake '((0 . `"LINE`") (8 . `"0`") (10 900.0 300.0 0.0) (11 0.0 300.0 0.0))) (entmake '((0 . `"LINE`") (8 . `"0`") (10 0.0 300.0 0.0) (11 0.0 0.0 0.0))) (entmake '((0 . `"ENDBLK`"))))" })
+[void](ChayKb 'bty' ($btyLisp + @('bty_nen', 'bty_ve', 'bty_lai' | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" })))
+Remove-Item "$T\rieng\mau_cua_toi.json"
+
 # ---------- kiem ----------
 function BtDo($kq, $i, $ma) { @($kq.doc[$i].dat | Where-Object { $_.ma -eq $ma -and -not $_.co_san }) }
 # Dung $so cai, moi cai trung mot dong (x, y, goc) trong $cho, sai so $sai.
@@ -142,7 +189,7 @@ Kiem ($nut.Count -eq 2 -and @($nut | Where-Object { (BtCham $_ 2 101900) -and (B
 $nut = BtDo $bCn 2 'BC_NUTAN'
 Kiem ($nut.Count -eq 2 -and @($nut | Where-Object { (BtCham $_ 1 100) -and [Math]::Abs([Math]::Min([Math]::Abs($_.p[0] - 204000), [Math]::Abs($_.p[0] - 216000)) - 1300) -le 30 }).Count -eq 2) "chuong_nut_den: phong lon hai cua, giua nut cach mep cua 0,5 m ($(BtIn $nut))"
 $nut = @(BtDo $bCn 3 'BC_NUTAN' | Sort-Object { $_.p[0] })
-Kiem ($nut.Count -eq 2 -and $nut[1].p[0] - $nut[0].p[0] -le 45000 -and 369900 - $nut[1].p[0] -le 45000 -and (BtDo $bCn 3 'BC_COI_DEN').Count -eq 2) "chuong_nut_den: hanh lang 70 m them dung mot nut, khong cho nao qua 45 m ($(BtIn $nut))"
+Kiem ($nut.Count -eq 2 -and $nut[1].p[0] - $nut[0].p[0] -le 45000 -and 369900 - $nut[1].p[0] -le 45000 -and @(BtDo $bCn 3 'BC_COI_DEN').Count -eq 2) "chuong_nut_den: hanh lang 70 m them dung mot nut, khong cho nao qua 45 m ($(BtIn $nut))"
 $nut = @(BtDo $bCn 4 'BC_NUTAN')
 Kiem ($nut.Count -eq 1 -and [Math]::Abs([Math]::Abs($nut[0].p[0] - 410000) - 800) -le 150 -and 13900 - $nut[0].p[1] -gt 0 -and 13900 - $nut[0].p[1] -le 1000) "chuong_nut_den: hanh lang chu T mot loi ra mot nut, phong lon van trong 45 m ($(BtIn (BtDo $bCn 4 'BC_NUTAN')))"
 $ch = @(BtDo $bCn 0 'BC_CHUONG')
@@ -153,7 +200,7 @@ Kiem ($den.Count -eq 7 -and @($den | Where-Object { (BtCham $_ 1 5100) -or (BtCh
 # EXIT co chu: giu goc doc xuoi (90 chu khong -90), mat tuong la canh trai hoac phai cua hop
 function BtMep($d, $i, $mat, $k = 1) { [Math]::Abs((BtHopDat $d $k)[$i] - $mat) -le 3 * $k }
 $ex = @(BtDo $bEx 0 'DEN_EXIT' | Sort-Object { $_.p[0] }); $hg = @(BtDo $bEx 0 'DEN_EXIT_HUONG')
-Kiem ($ex.Count -eq 2 -and (BtMep $ex[0] 0 4100) -and (BtMep $ex[1] 2 33900) -and @($ex | Where-Object { $_.p[1] -eq 6000 -and $_.goc -eq 90 }).Count -eq 2 -and $hg.Count -eq 1 -and (BtMep $hg[0] 1 5100) -and $hg[0].goc -eq 0 -and [Math]::Abs($hg[0].p[0] - 19000) -le 300 -and (BtDo $bEx 0 'DEN_SO_DO').Count -eq 2) "den_exit: EXIT giua hai cua thang, sat tuong; 30 m giua hai bien thi them mot bien o giua; so do canh moi loi ra"
+Kiem ($ex.Count -eq 2 -and (BtMep $ex[0] 0 4100) -and (BtMep $ex[1] 2 33900) -and @($ex | Where-Object { $_.p[1] -eq 6000 -and $_.goc -eq 90 }).Count -eq 2 -and $hg.Count -eq 1 -and (BtMep $hg[0] 1 5100) -and $hg[0].goc -eq 0 -and [Math]::Abs($hg[0].p[0] - 19000) -le 300 -and @(BtDo $bEx 0 'DEN_SO_DO').Count -eq 2) "den_exit: EXIT giua hai cua thang, sat tuong; 30 m giua hai bien thi them mot bien o giua; so do canh moi loi ra"
 $em = @(BtDo $bEx 0 'DEN_SUCO' | Sort-Object { $_.p[0] }); $xa = 0; for ($i = 1; $i -lt $em.Count; $i++) { $xa = [Math]::Max($xa, $em[$i].p[0] - $em[$i - 1].p[0]) }
 Kiem ($em.Count -eq 5 -and $xa -le 8400 -and @($bEx.doc[0].canh_bao | Where-Object { $_ -match '5\.1\.2' }).Count -eq 1) "den_exit: den su co canh EXIT va doc hanh lang buoc 8 m, canh bao chua tinh do roi (xa nhat $xa)"
 $hg = BtDo $bEx 3 'DEN_EXIT_HUONG' | Sort-Object { $_.p[0] }
@@ -174,34 +221,72 @@ Kiem ($bLai.ve -eq 0 -and $bLai.loi.Count -eq 0 -and ($bLai.dem | ConvertTo-Json
 
 # ---------- nha G, R, S, K: cua kho ----------
 $b2 = DocKq 'btr_cn2'; $den = @(BtDo $b2 0 'BC_CHI_THI'); $bao = @($b2.doc[0].canh_bao)
+# Canh bao cua thiet bi $d ghi dung khoang cach tu chan ky hieu (tren mat tuong y = $yc) toi canh cua $a..$b, lech khong qua 20 mm
+function BtBaoXa($bao, $d, $a, $b, $yc) {
+  foreach ($v in $bao) { if ($v -match ('^' + $d.ma + ' \[' + ($d.p -join ',') + '\].*c.ch (\d+(,\d+)?) m ')) { return [Math]::Abs([double]($Matches[1] -replace ',', '.') * 1000 - [Math]::Max($a - $d.p[0], $d.p[0] - $b)) -le 20 } }
+  $false
+}
 function BtDen($ten) { @($den | Where-Object { $_.ly_do -match $ten }) }
 # Giua ky hieu toi o cua $a..$b tren duong y = $yc.
 function BtToiCua($d, $a, $b, $yc) { $dx = [Math]::Max(0, [Math]::Max($a - $d.p[0], $d.p[0] - $b)); [Math]::Sqrt($dx * $dx + ($d.p[1] - $yc) * ($d.p[1] - $yc)) }
-Kiem ($b2.loi.Count -eq 0 -and (BtDo $b2 0 'BC_NUTAN_DC').Count -eq 1 -and (BtDo $b2 0 'BC_NUTAN').Count -eq 0 -and (BtDo $b2 0 'BC_CHUONG_DC').Count -eq 1) "chuong_nut_den: tang co dau bao dia chi, khong khai ma thi nut cung dia chi ($($b2.loi.ly_do))"
-Kiem ($den.Count -eq 3 -and (BtDen 'VAN PHONG 2').Count -eq 0 -and @($bao | Where-Object { $_ -match '^1 .*5\.8\.2\.4\.3 e' }).Count -eq 1) "den bao phong xet tung phong: phong dau bao thuong co den, phong dau bao dia chi thi khong ($(BtIn $den))"
-Kiem ((BtDen 'QUAY 5').Count -eq 0 -and @($bao | Where-Object { $_ -match '^QUAY 5.*5\.8\.2\.4\.3 a' }).Count -eq 1) "den bao phong: quay khong vach voi hanh lang, chi co cua cua phong ben, thi khong dat den trong phong ben ($(BtIn $den))"
-$dd = BtDen 'PHONG HOP 1'
+Kiem ($b2.loi.Count -eq 0 -and @(BtDo $b2 0 'BC_NUTAN_DC').Count -eq 1 -and @(BtDo $b2 0 'BC_NUTAN').Count -eq 0 -and @(BtDo $b2 0 'BC_CHUONG_DC').Count -eq 1) "chuong_nut_den: tang co dau bao dia chi, khong khai ma thi nut cung dia chi ($($b2.loi.ly_do))"
+Kiem ($den.Count -eq 3 -and @(BtDen 'VAN PHONG 2').Count -eq 0 -and @($bao | Where-Object { $_ -match '^1 .*5\.8\.2\.4\.3 e' }).Count -eq 1) "den bao phong xet tung phong: phong dau bao thuong co den, phong dau bao dia chi thi khong ($(BtIn $den))"
+Kiem (@(BtDen 'QUAY 5').Count -eq 0 -and @($bao | Where-Object { $_ -match '^QUAY 5.*5\.8\.2\.4\.3 a' }).Count -eq 1) "den bao phong: quay khong vach voi hanh lang, chi co cua cua phong ben, thi khong dat den trong phong ben ($(BtIn $den))"
+$dd = @(BtDen 'PHONG HOP 1')
 Kiem ($dd.Count -eq 1 -and (BtCham $dd[0] 3 1900) -and (BtToiCua $dd[0] 601550 602450 2000) -le 1000 -and @($bao | Where-Object { $_ -match "BC_CHI_THI \[$($dd[0].p -join ',')\].*`"GC`"" }).Count -eq 1) "den bao phong: canh cua day chu thi de len chu kem canh bao, khong doi ra xa ($(BtIn $dd))"
-$dd = BtDen 'KE TOAN 3'
-Kiem ($dd.Count -eq 1 -and (BtCham $dd[0] 3 1900) -and (BtToiCua $dd[0] 609500 610400 2000) -le 1000) "den bao phong: cua tren vach kinh, canh ve roi van doc duoc; den gan ngay canh khuon cua ($(BtIn $dd) $(($bao | Where-Object { $_ -match 'KE TOAN' }) -join '; '))"
+# Kinh (layer KINH) chan duong nhung khong gan duoc thiet bi: den sang mang tuong dac gan nhat, canh bao khoang cach tinh tu CANH cua
+$dd = @(BtDen 'KE TOAN 3')
+Kiem ($dd.Count -eq 1 -and (BtCham $dd[0] 3 1900) -and ($dd[0].p[0] -lt 608100 -or $dd[0].p[0] -gt 611900) -and (BtBaoXa $bao $dd[0] 609500 610400 1900)) "den bao phong: cua giua vach kinh, canh ve roi: den o tuong dac gan nhat, canh bao dung khoang cach toi canh cua ($(BtIn $dd) $(($bao | Where-Object { $_ -match 'KE TOAN' }) -join '; '))"
 $ch = @(BtDo $b2 0 'BC_CHUONG_DC')
 Kiem ($ch.Count -eq 1 -and (BtCham $ch[0] 1 2100) -and (BtTrong ([Math]::Abs($ch[0].p[0] - 614000)) 1200 1600)) "chuong phong hat cua hai canh: ngoai tam canh mo ca hai ben, van trong 1 m ($(BtIn $ch))"
 # Phong xoay 30 do: dua ve truc cua phong roi kiem nhu phong thang
 $nut = @(BtDo $b2 1 'BC_NUTAN'); $rX = [Math]::PI / 6
 $nx = @($nut | ForEach-Object { [pscustomobject]@{ ma = $_.ma; goc = $_.goc - 30; p = @((($_.p[0] - 700000) * [Math]::Cos($rX) + $_.p[1] * [Math]::Sin($rX)), ($_.p[1] * [Math]::Cos($rX) - ($_.p[0] - 700000) * [Math]::Sin($rX))) } })
-Kiem ($nx.Count -eq 1 -and (BtCham $nx[0] 1 100) -and (BtTrong ([Math]::Abs($nx[0].p[0] - 6000) - 500) 450 550) -and (BtDo $b2 1 'BC_COI_DEN').Count -eq 1) "chuong_nut_den: phong xoay 30 do, nut ap tuong xien, cach cua 0,5 m ($(BtIn $nut))"
+Kiem ($nx.Count -eq 1 -and (BtCham $nx[0] 1 100) -and (BtTrong ([Math]::Abs($nx[0].p[0] - 6000) - 500) 450 550) -and @(BtDo $b2 1 'BC_COI_DEN').Count -eq 1) "chuong_nut_den: phong xoay 30 do, nut ap tuong xien, cach cua 0,5 m ($(BtIn $nut))"
 $nut = @(BtDo $b2 2 'BC_NUTAN' | Where-Object { $_.can_cu -match '5\.10\.1' })
-Kiem ($nut.Count -eq 1 -and (BtCham $nut[0] 1 100) -and (BtToiCua $nut[0] 806550 807450 0) -le 1000 -and @($b2.doc[2].canh_bao | Where-Object { $_ -match '^l.+ra .*\[802500,0\]' }).Count -eq 0) "chuong_nut_den: loi ra dau giua vach kinh khong co cho, loi ra ke ben trong 5 m van duoc dat nut ($(BtIn $nut))"
-Kiem ((BtDo $b2 3 'BC_TOHOP_DC').Count -eq 1 -and @($b2.doc[3].dat | Where-Object { $_.ma -match '^BC_(NUTAN|COI|CHUONG)' }).Count -eq 0) "chuong_nut_den: BC_TOHOP_DC thay ca nut va coi ($(BtIn $b2.doc[3].dat))"
+Kiem ($nut.Count -eq 1 -and (BtCham $nut[0] 1 100) -and $nut[0].p[0] -gt 806000 -and (BtToiCua $nut[0] 806550 807450 0) -le 1000 -and @($b2.doc[2].canh_bao | Where-Object { $_ -match '^l.+ra .*\[802500,0\]' }).Count -eq 0) "chuong_nut_den: loi ra dau giua vach kinh khong gan nut len kinh, loi ra ke ben trong 5 m van duoc dat nut ($(BtIn $nut))"
+# Hanh lang 2 khong thong voi loi ra: nguoi o do khong toi duoc nut ben kia nen phai co nut rieng (5.10.3), va khong con cau "chua kiem duoc khoang cach"
+$toh = @(BtDo $b2 3 'BC_TOHOP_DC')
+Kiem ($toh.Count -eq 2 -and @($toh | Where-Object { $_.can_cu -match '5\.10\.1' -and $_.p[1] -gt 0 }).Count -eq 1 -and @($toh | Where-Object { $_.can_cu -match '5\.10\.3' -and $_.p[1] -lt 0 }).Count -eq 1 -and
+  @($b2.doc[3].dat | Where-Object { $_.ma -match '^BC_(NUTAN|COI|CHUONG)' }).Count -eq 0 -and @($b2.doc[3].canh_bao | Where-Object { $_ -match 'kho.ng c.ch gi' }).Count -eq 0) "chuong_nut_den: BC_TOHOP_DC thay ca nut va coi, hanh lang tach roi co mot khoi rieng ($(BtIn $toh))"
 
 $mC = DocKq 'btm_cn'; $mE = DocKq 'btm_ex'
 # BC_TOHOP la khoi hinh khong chu: lung tua tuong nhu nut va coi, goc 180 o tuong tren (chi ky hieu co chu moi lat cho doc xuoi)
 $toh = @(BtDo $mC 0 'BC_TOHOP' | Sort-Object { $_.p[0] })
-Kiem ($toh.Count -eq 2 -and @($toh | Where-Object { BtCham $_ 3 6.9 0.001 }).Count -eq 2 -and (BtTrong $toh[0].p[0] 4.1 5) -and (BtTrong $toh[1].p[0] 33 33.9) -and (BtDo $mC 0 'BC_COI_DEN').Count -eq 0) "ban ve met, BC_TOHOP: mot khoi thay nut va coi ($(BtIn $toh))"
+Kiem ($toh.Count -eq 2 -and @($toh | Where-Object { BtCham $_ 3 6.9 0.001 }).Count -eq 2 -and (BtTrong $toh[0].p[0] 4.1 5) -and (BtTrong $toh[1].p[0] 33 33.9) -and @(BtDo $mC 0 'BC_COI_DEN').Count -eq 0) "ban ve met, BC_TOHOP: mot khoi thay nut va coi ($(BtIn $toh))"
 $ch = BtDo $mC 0 'BC_CHUONG_DC'; $ch3 = $ch | Where-Object { $_.ly_do -match 'PHONG HOP 3' }
 Kiem ($ch.Count -eq 11 -and -not ($ch | Where-Object { $_.ly_do -match 'KHO' }) -and $ch3.p[0] -gt 16.95 -and @($ch | Where-Object { $_.p[0] % 5 -gt 1 }).Count -eq 1) "ban ve met, chuong_phong true: 11 phong tru kho, ban le ben trai thi chuong ben phai ($(BtIn $ch3))"
-Kiem ((BtDo $mC 0 'BC_CHI_THI').Count -eq 0 -and @($mC.doc[0].canh_bao | Where-Object { $_ -match '5\.8\.2\.4\.3 e' }).Count -eq 1 -and (BtDo $mC 1 'BC_CHI_THI').Count -eq 7 -and $mC.doc[1].co_san -eq 2) 'he dia chi: khong dat den bao phong, den_phong true thi dat 7; to hop co san giu nguyen'
-Kiem ((BtDo $mE 0 'DEN_EXIT').Count -eq 14 -and (BtDung (BtDo $mE 0 'DEN_EXIT_HUONG') @(, @(19, 5.22, 0)) 0.3)) "ban ve met, moi_phong: 14 EXIT; bien trong phong khong thay bien chi huong hanh lang ($(BtIn (BtDo $mE 0 'DEN_EXIT_HUONG')))"
+Kiem (@(BtDo $mC 0 'BC_CHI_THI').Count -eq 0 -and @($mC.doc[0].canh_bao | Where-Object { $_ -match '5\.8\.2\.4\.3 e' }).Count -eq 1 -and @(BtDo $mC 1 'BC_CHI_THI').Count -eq 7 -and $mC.doc[1].co_san -eq 2) 'he dia chi: khong dat den bao phong, den_phong true thi dat 7; to hop co san giu nguyen'
+Kiem (@(BtDo $mE 0 'DEN_EXIT').Count -eq 14 -and (BtDung (BtDo $mE 0 'DEN_EXIT_HUONG') @(, @(19, 5.22, 0)) 0.3)) "ban ve met, moi_phong: 14 EXIT; bien trong phong khong thay bien chi huong hanh lang ($(BtIn (BtDo $mE 0 'DEN_EXIT_HUONG')))"
 $em = @(BtDo $mE 0 'DEN_SUCO' | Where-Object { $_.can_cu -match '5\.1\.2' })
 Kiem ($em.Count -ge 1 -and $em.Count -lt 8 -and @($em | Where-Object { -not ((BtMep $_ 1 5.1 0.001) -or (BtMep $_ 3 6.9 0.001)) }).Count -eq 0) "ban ve met, co thong so den: $($em.Count) den su co hanh lang theo do roi, sat tuong"
+# ---------- nha V ----------
+$bx = DocKq 'btx_ve'; $bxL = DocKq 'btx_lai'; $bao = @($bx.doc[0].canh_bao); $den = @(BtDo $bx 0 'BC_CHI_THI')
+# Den moi cua phong so $n dung mot cai, cham mat tuong y = 1900; tra ve khoang cach toi canh cua, -1 = khong co hoac khong cham tuong
+function BtXa([int]$n) { $d = @($den | Where-Object { $_.ly_do -match "KHO $n$" }); if ($d.Count -ne 1 -or -not (BtCham $d[0] 3 1900)) { return -1 }; [Math]::Max($btxCua[$n][0] - $d[0].p[0], $d[0].p[0] - $btxCua[$n][1]) }
+function BtBao([int]$n) { @($bao | Where-Object { $_ -match "^KHO ${n}:" }).Count }
+$xa = @{}; foreach ($n in 1..10) { $xa[$n] = BtXa $n }
+$btxIn = "($((1..10 | ForEach-Object { "$_=$([Math]::Round($xa[$_]))" }) -join ' ')) $(($bao | Where-Object { $_ -match 'KHO|BC_CHI_THI' }) -join '; ')"
+Kiem ($bx.loi.Count -eq 0 -and (BtTrong $xa[1] 0 1000) -and ($den | Where-Object { $_.ly_do -match 'KHO 1$' }).p[0] -lt 1000) "den bao phong: mat kinh 8,9 m mot canh, den o tuong dac sat canh that $btxIn"
+Kiem ((BtTrong $xa[2] 0 1000) -and (BtBao 2) -eq 0) "den bao phong: phong co cua co canh va tam kinh lon khong canh thi theo cua co canh ($($xa[2]))"
+Kiem ((BtTrong $xa[3] 0 1000) -and (BtBao 3) -eq 1) "den bao phong: o rong khong doc duoc canh nao thi canh bao; canh cua cua tuong ben mo ap doc o khong bi lay nham ($($xa[3]))"
+Kiem ((BtTrong $xa[4] 0 1000) -and [Math]::Abs(($den | Where-Object { $_.ly_do -match 'KHO 4$' }).p[0] - 29000) -le 50) "den bao phong: dau tuong day 200 giua hai mat kinh van gan duoc, tam den nam tren dau tuong ($($xa[4]))"
+Kiem ((BtTrong $xa[5] 0 1000)) "den bao phong: tuong ve mot net tren layer TUONG la cho gan duoc ($($xa[5]))"
+Kiem ((BtTrong $xa[6] 0 1000) -and $xa[7] -eq -1 -and @($bx.doc[0].dat | Where-Object { $_.co_san -and $_.ly_do -match 'KHO 7$' }).Count -eq 1) "den bao phong: den co san la cua cua gan no nhat, phong ben canh van duoc dat den ($($xa[6]))"
+Kiem ((BtTrong $xa[8] 0 1000)) "den bao phong: den chi thi ngoai nha BC_CHI_THI_NGOAI khong thay duoc den bao phong ($($xa[8]))"
+$dd = @($den | Where-Object { $_.ly_do -match 'KHO 10$' })
+Kiem ($dd.Count -eq 1 -and (BtCham $dd[0] 3 1900) -and ($dd[0].p[0] -lt 63000 -or $dd[0].p[0] -gt 68000) -and (BtBaoXa $bao $dd[0] 64200 65100 1900)) "den bao phong: cua giua mat kinh, den khong nam tren kinh, canh bao khoang cach tinh tu canh ($($xa[10]))"
+$coi = @(BtDo $bx 1 'BC_COI_DEN'); $nut = @(BtDo $bx 1 'BC_NUTAN')
+Kiem ($nut.Count -eq 1 -and $coi.Count -eq 1 -and $nut[0].p[0] -lt 101100 -and [Math]::Abs($coi[0].p[0] - $nut[0].p[0]) -gt 1700 -and (BtTrong $xa[9] 940 1000)) "chuong_nut_den: cho chat thi nut van sat cua, coi cach nut hon 1,7 m, den cach canh cua 0,94 toi 1 m (nen cho ca goi lai) ($(BtIn $nut) $(BtIn $coi) $($xa[9]))"
+Kiem ($bxL.ve -eq 0 -and $bxL.loi.Count -eq 0 -and @($bxL.doc[0].canh_bao | Where-Object { $_ -match 'KHO 9' }).Count -eq 0 -and @(BtDo $bx 4 'BC_COI_DEN').Count -eq 1 -and @($bxL.doc[0].canh_bao | Where-Object { $_ -match "^BC_CHI_THI \[$($dd[0].p -join ',')\].*KHO 10 " }).Count -eq 1) "chuong_nut_den: cho chat, goi lai khong them thiet bi nao, den co san qua 1 m van bao (ve $($bxL.ve))"
+$nut = @(BtDo $bx 2 'BC_NUTAN')
+Kiem ($nut.Count -eq 1 -and (BtCham $nut[0] 1 100) -and ($nut[0].p[0] -lt 133500 -or $nut[0].p[0] -gt 139000) -and (BtBaoXa $bx.doc[2].canh_bao $nut[0] 135750 136750 100)) "chuong_nut_den: loi ra mot canh giua mat kinh mot net: nut o tuong dac, canh bao khoang cach tinh tu canh ($(BtIn $nut))"
+$nut = @(BtDo $bx 3 'BC_NUTAN' | Where-Object { $_.can_cu -match '5\.10\.1' })
+Kiem ($nut.Count -eq 1 -and (BtCham $nut[0] 1 100) -and $nut[0].p[0] -lt 162000 -and (BtBaoXa $bx.doc[3].canh_bao $nut[0] 163000 164000 100)) "chuong_nut_den: o 9 m khong canh, khoang cach tinh tu cua rong 1 m o diem loi_ra da khai ($(BtIn $nut))"
+$ms1 = (DocKq 'btx_lon1').ms; $ms2 = (DocKq 'btx_lon2').ms
+Kiem ($ms1 -gt 0 -and $ms2 -gt 0 -and $ms2 -lt 2 * $ms1 + 500) "bo_tri: 1500 cung roi khong phai cua khong lam cham viec doc mat bang ($ms1 ms, them cung $ms2 ms)"
+$by = DocKq 'bty_ve'; $byL = DocKq 'bty_lai'; $ds = @($by.doc[1].ds)
+$dd = @($ds | Where-Object { $_.ten -eq 'DEN_CUA_TOI' }); $nut = @($ds | Where-Object { $_.ten -eq 'NUT_CUA_TOI' })
+Kiem ($dd.Count -eq 1 -and $nut.Count -eq 1 -and [Math]::Abs($dd[0].hop[3] - 1900) -le 3 -and $dd[0].hop[2] - $dd[0].hop[0] -gt 350 -and [Math]::Abs([Math]::Abs(($dd[0].hop[0] + $dd[0].hop[2]) / 2 - 6000) - 750) -le 100 -and
+  [Math]::Min([Math]::Abs($nut[0].hop[3] - 1900), [Math]::Abs($nut[0].hop[1] - 100)) -le 3 -and $byL.ve -eq 0 -and $byL.doc[0].co_san -eq 3) "chuong_nut_den: block nguoi dung thay mau, diem chen o goc: lung van cham tuong, canh cua, goi lai khong them ($($dd[0].hop -join ',') | $($nut[0].hop -join ',') | ve $($byL.ve))"
 } catch { Kiem $false "bo_tri: $($_.Exception.Message) ($($_.InvocationInfo.ScriptLineNumber))" }
