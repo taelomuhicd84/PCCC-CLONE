@@ -62,7 +62,7 @@ Toạ độ tim ống của ca tầng hầm (mm, gốc ở nút 1, X sang trái)
 - Agent chỉ đọc: tối đa 4 cùng lúc. Agent viết mã: tối đa 3 cùng lúc. Biên dịch và ca thử thuần đi qua cổng hai lượt cùng lúc của máy ADMIN (đường dẫn ở `TIEN_DO.md`).
 - accoreconsole: MỘT tiến trình, chỉ phiên điều phối chạy, giữ khoá `Global\TKPCCC_ACAD`, mở qua vỏ VoAcad và bật Canh.exe. Khoá đang có phiên khác giữ thì chờ, không chen, không tắt tiến trình của phiên khác.
 - Không mở AutoCAD thật, không dùng GPU, không chạy hai bộ test tổng cùng lúc. Lệnh dài chạy nền, có hạn giờ. Ảnh lớn thu nhỏ trước khi đọc.
-- Worktree, bản dựng và file tạm để ở `C:\TKPCCC_THU\`, không để trên Google Drive.
+- Worktree, bản dựng và file tạm chạy ở `C:\TKPCCC_THU\`, không chạy trên Google Drive; lưu vào dự án bằng `dulieuthu/chep.py vao`.
 
 ## 7. Các bước và cách chia agent
 1. **Khảo sát** (5 agent chỉ đọc, chạy 4 cùng lúc): (a) nguyên văn tính Q và các điều D; (b) số hoá CR3-1, CR3-6, 5-3, côn co mở ASHRAE, có người đọc lại lần hai; (c) khung mã, phép tính 16, cách khai lệnh và trang;

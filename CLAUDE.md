@@ -23,6 +23,13 @@ Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng c�
 - Việc CAD (`07_CAD/`, dự án con): tiến độ và nhật ký lưu RIÊNG ở `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`, `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md` (`00_QUAN_LY_DU_AN/TIEN_DO.md` gốc chỉ
   trỏ tới); luật riêng `07_CAD/CLAUDE.md`, bản đồ thư mục `07_CAD/README.md`, skill và agent riêng trong `07_CAD/.claude/`.
 
+## MỌI THỨ LƯU TRONG THƯ MỤC DỰ ÁN (người dùng dặn 2027-01-01: "ghi nhớ điều này trong mọi lúc")
+Người dùng làm ở cả máy nhà và máy công ty, đồng bộ bằng Google Drive; phiên ở máy nào cũng phải hiểu dự án đang làm gì.
+- Thứ gì phiên tạo ra hay tải về (dữ liệu thử, bản vẽ, kết quả, log, ảnh, kịch bản, ghi chú bàn giao) đều phải lưu trong thư mục dự án, thiếu chỗ thì tạo thư mục con. Không để lại ở Temp, scratchpad.
+- Dữ liệu thử: CHẠY ở `C:\TKPCCC_THU\<việc>\` (ổ ảo của Google Drive ghi chậm, AutoCAD từng sập khi chạy ở đó), LƯU ở `dulieuthu/<việc>/` (bị chặn khỏi git).
+  Lưu: `python dulieuthu/chep.py vao`, xong mỗi đầu mục, trước khi commit, trước khi dừng phiên (chạy nền). Máy thiếu dữ liệu: `python dulieuthu/chep.py ra`.
+- Điều người dùng dặn ghi nhớ thì ghi cả vào CLAUDE.md hoặc sổ, vì bộ nhớ riêng của Claude không sang máy kia.
+
 ## Cách làm việc (người dùng dặn 2026-12-24)
 - Test phần vừa sửa một lần, cuối cùng chạy cả bộ một lần.
 - Đừng tự đo hiệu năng hay chạy lại test đã qua.

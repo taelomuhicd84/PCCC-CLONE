@@ -23,7 +23,8 @@ Sổ của việc CAD ở `07_CAD/00_QUAN_LY_DU_AN/`, của tính toán PCCC ở
 - `00_QUAN_LY_DU_AN/LICH_SU.md`: thêm gạch đầu dòng dưới ngày hôm nay (đã làm, đã sửa lỗi gì, quyết định của người dùng).
 - `00_QUAN_LY_DU_AN/ROADMAP.md`: đổi trạng thái pha. `00_QUAN_LY_DU_AN/STRUCTURE.md`: cập nhật nếu thêm/đổi/xoá thư mục.
 
-## 3. Commit + push
+## 3. Lưu dữ liệu, commit, push
+- Trước hết `python dulieuthu/chep.py vao` (chạy nền): lưu mọi thứ ở `C:\TKPCCC_THU` vào dự án cho máy kia (người dùng dặn 2027-01-01). Kết quả còn nằm ở scratchpad, Temp thì chép vào `dulieuthu/<việc>/`.
 - `git add` đúng file của mình (cây làm việc hay có phiên khác đang sửa dở: không `git add -A`), xem `git status --short` (không có `12_KET_QUA/`, `03_DU_LIEU/don_gia.json`, DLL, token),
   commit tiếng Việt, dòng cuối là dòng ghi công `Co-Authored-By` mà Claude Code đưa cho phiên.
 - Push: thử `git push origin main` từ Bash trước. Nếu báo `could not read Username`

@@ -305,3 +305,8 @@ Người dùng: "/doctor prompt-audit ... rà claude.md và các skill tìm lu�
 ## 2026-12-31
 - QUY TẮC SỐ 1 (`CLAUDE.md`), người dùng dặn: ngữ cảnh đạt 350k token mới chuyển phiên (trước là 80 %, khoảng 320k). Ghi tiến độ, lịch sử rồi TỰ mở phiên nhánh (Opus 5.6 max, ultracode), không hỏi. Cửa sổ 5 giờ vẫn 95 %, reset xong tự làm tiếp. Đã sửa các tệp nhắc lại con số cũ: `07_CAD/CLAUDE.md`, `PHAN_VAI_MODEL.md`, sổ tính toán, skill `tkpccc-chia-phien`, `tkpccc-xong-dau-muc`.
 - Báo cháy trên CAD: chặn lăn chuột làm đổi layer dây ở tab ĐI DÂY, cài máy ADMIN. Chi tiết: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
+
+## 2027-01-01
+- Người dùng dặn "ghi nhớ trong mọi lúc": mọi dữ liệu khi chạy dự án phải lưu trong thư mục dự án, vì làm ở cả máy nhà và máy công ty. Thêm mục "MỌI THỨ LƯU TRONG THƯ MỤC DỰ ÁN" vào `CLAUDE.md`; `dulieuthu/chep.py vao` nay lưu cả `C:\TKPCCC_THU`, `ra` lấy ra ở máy kia; skill `tkpccc-xong-dau-muc` có bước lưu.
+- Đã định cho `C:\TKPCCC_THU` thành lối tắt trỏ thẳng vào dự án nhưng bỏ: dự án nằm trên ổ ảo của Google Drive (chế độ streaming, kiểu FAT32), đo được 62 MB mỗi phút, không tạo được junction trong đó, và bộ thử bóc khối lượng từng sập khi chạy ở đó (26/12).
+- Học bản vẽ mẫu: xoá 596 tệp ngoài 5 nhóm (3,22 GB) theo lời người dùng. Chi tiết: `07_CAD/00_QUAN_LY_DU_AN/LICH_SU.md`.
