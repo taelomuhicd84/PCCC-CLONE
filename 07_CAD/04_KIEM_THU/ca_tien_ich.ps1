@@ -7,6 +7,8 @@ function TiGhiH($ten, $op) {
   '(progn (setq fTi (open "{0}/{1}.json" "w")) (princ (strcat "{2}" (cdr (assoc 5 (entget (entlast)))) "{3}") fTi) (close fTi) (princ))' -f ($T -replace '\\', '/'), $ten, ('{\"ops\":[' + $hai[0]), ($hai[1] + ']}')
 }
 function TiSpec($ten) { 'PCCC_SPEC'; "$T\$ten.json" }
+# Ket qua goi spec; thieu tep, thieu "doc" thi ca bao do chu khong ngat ca bo.
+function TiKq($ten) { $kq = DocKq $ten; if (-not $kq) { $kq = [pscustomobject]@{ ok = $false } }; if (-not $kq.doc) { $kq | Add-Member doc @() -Force }; $kq }
 function TiGan($x, $y, $ss = 0.06) { [Math]::Abs([double]$x - [double]$y) -le $ss }
 function TiM2($kq, $i) { (@($kq.doc[$i].ds | ForEach-Object { $_.m2 }) -join '+') }
 function TiLoi($kq, $i, $mau) { @($kq.loi | Where-Object { $_.i -eq $i -and $_.ly_do -match $mau }).Count -eq 1 }
@@ -40,18 +42,18 @@ $tiKb = @(TiSpec 'ti_tach') + @(TiSpec 'ti_tach_loi') + @('_.PLINE', '0,80000', 
   '_.PLINE', '0,120000', '30000,120000', '30000,140000', '20000,140000', '20000,130000', '10000,130000', '10000,140000', '0,140000', '_C', 'PCCC_TACHVUNG', 'L', '5000,135000', '6000,135000',
   '_.PLINE', '0,160000', '0,170000', '20000,170000', '20000,160000', '_C', 'PCCC_TACHVUNG', 'L', '8000,159000', '8000,171000')
 $tiRa = ChayKb 'ti_kb1' $tiKb
-$tiQ = DocKq 'ti_tach'
+$tiQ = TiKq 'ti_tach'
 Kiem ($tiQ.ok -and $tiQ.doc[0].gi -eq 'tach_vung' -and (TiM2 $tiQ 0) -eq '80+120' -and $tiQ.doc[0].m2_cu -eq 200) "tach_vung: vung 20 x 10 m ve cung chieu kim dong ho, cat x = 8 m ra $(TiM2 $tiQ 0) m2, phan ben trai net truoc"
 Kiem ($tiQ.doc[1].n -eq 3 -and (@($tiQ.doc[1].ds.m2 | Sort-Object) -join '+') -eq '50+50+400' -and $tiQ.doc[1].m2_cu -eq 500) "tach_vung: net cat ca hai nhanh chu U ra 3 phan $(TiM2 $tiQ 1) m2"
 Kiem ((TiM2 $tiQ 2) -eq '50+450') "tach_vung: net chi cat nhanh trai chu U, nhanh phai giu nguyen: $(TiM2 $tiQ 2) m2"
 Kiem ((@($tiQ.doc[3].ds.m2 | Sort-Object) -join '+') -eq '12+88') "tach_vung: net gap khuc hai dau dung tren ranh ra $(TiM2 $tiQ 3) m2"
 $tiV = @($tiQ.doc[4].ds)
-Kiem ($tiQ.xoa -eq 4 -and $tiV.Count -eq 9 -and (TiGan ($tiV | Measure-Object m2 -Sum).Sum 1300) -and @($tiV | Where-Object { $_.h -eq $tiQ.doc[0].ds[0].h -and ($_.hop -join ',') -eq '0,0,8000,10000' }).Count -eq 1) 'tach_vung: 4 vung cu bi thay bang 9 vung layer PCCC_VUNG, tong 1300 m2, handle tra ve dung phan 0..8000'
-Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh $tiQ.anh[0]).mau -gt 1) "tach_vung: anh $($tiQ.anh[0])"
-$tiQ = DocKq 'ti_tach_loi'
+Kiem ($tiQ.xoa -eq 4 -and $tiV.Count -eq 9 -and (TiGan ($tiV | Measure-Object m2 -Sum).Sum 1300) -and @($tiV | Where-Object { $_.h -eq @($tiQ.doc[0].ds)[0].h -and ($_.hop -join ',') -eq '0,0,8000,10000' }).Count -eq 1) 'tach_vung: 4 vung cu bi thay bang 9 vung layer PCCC_VUNG, tong 1300 m2, handle tra ve dung phan 0..8000'
+Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh (@($tiQ.anh)[0])).mau -gt 1) "tach_vung: anh $(@($tiQ.anh)[0])"
+$tiQ = TiKq 'ti_tach_loi'
 Kiem ((TiLoi $tiQ 1 '\[8000,55000\]') -and (TiLoi $tiQ 2 'kh.ng c.t qua') -and (TiLoi $tiQ 3 'PCCC_VUNG') -and (TiLoi $tiQ 4 'FFFFF') -and (TiLoi $tiQ 5 '2 .i.m') -and (TiLoi $tiQ 6 '"h"') -and (TiLoi $tiQ 7 't. c.t')) 'tach_vung sai dau vao: net dung giua vung, net ngoai vung, diem ngoai vung, handle la, 1 diem, thieu vung, net tu cat deu bao loi rieng'
 Kiem (@($tiQ.loi).Count -eq 7 -and $tiQ.xoa -eq 0 -and $tiQ.ve -eq 1 -and (TiM2 $tiQ 0) -eq '200') 'tach_vung bao loi thi vung cu con nguyen 200 m2'
-$tiQ = DocKq 'ti_tach_h'
+$tiQ = TiKq 'ti_tach_h'
 Kiem ($tiQ.ok -and (TiM2 $tiQ 0) -eq '50+150' -and $tiQ.doc[1].n -eq 2) "tach_vung theo handle: giu layer 0 cua vung cu, ra $(TiM2 $tiQ 0) m2"
 Kiem ($tiRa -match 'PCCC_TACHVUNG vung=3 m2=(50\+50\+400|50\+400\+50|400\+50\+50)\b') 'PCCC_TACHVUNG go tay: duong qua 2 diem keo dai het vung, chu U ra 3 vung'
 Kiem ($tiRa -match 'PCCC_TACHVUNG vung=2 m2=80\+120\b') 'PCCC_TACHVUNG go tay: vung ve cung chieu kim dong ho van tach duoc 80 + 120 m2'
@@ -71,22 +73,22 @@ TiGhi 'ti_vg' @('{"op":"dat","ma":"BC_KHOI","p":[[3000,30000],[8000,30000],[5300
   '{"op":"dat","ma":"HVT_TU","p":[30000,20000]}', '{"op":"vong_bv","ma":"HVT_TU","r":8}',
   '{"op":"anh","hop":[-3000,-2000,60000,38000],"rong":1600}')
 $tiRa = ChayKb 'ti_kb2' (@('MEASUREMENT', '0') + @(TiSpec 'ti_tn') + @($tiVach) + @('_.PLINE', '30000,0', '35000,0', '35000,4000', '30000,4000', '_C', (TiGhiH 'ti_tn_h' '{"op":"thoat_nan","h":["@H"]}')) + @(TiSpec 'ti_tn_h') + @(TiSpec 'ti_vg'))
-$tiQ = DocKq 'ti_tn'
+$tiQ = TiKq 'ti_tn'
 $tiD = @($tiQ.doc[2].ds)
 Kiem ($tiQ.doc[0].gi -eq 'thoat_nan' -and $tiQ.doc[0].n -eq 1 -and $tiQ.doc[0].m2 -eq 20 -and $tiQ.doc[1].n -eq 2 -and $tiQ.doc[1].m2 -eq 50) "thoat_nan: p da giac moi 20 m2; l lay 2 polyline kin, bo net ho, $($tiQ.doc[1].m2) m2"
 Kiem (@($tiD | Where-Object { $_.loai -eq 'HATCH' }).Count -eq 3 -and @($tiD | Where-Object { $_.loai -eq 'HATCH' -and (TiGan $_.hop[0] 18000 1) -and (TiGan $_.hop[1] 7000 1) -and (TiGan $_.hop[2] 20000 1) -and (TiGan $_.hop[3] 12000 1) }).Count -eq 1 -and @($tiD | Where-Object { $_.loai -eq 'LWPOLYLINE' }).Count -eq 1) 'thoat_nan: 3 hatch dung cho tren PCCC_THOAT_NAN, them 1 ranh cho da giac moi'
-Kiem ((TiLoi $tiQ 6 '3 .i.m') -and (TiLoi $tiQ 7 't. c.t') -and (TiLoi $tiQ 8 'KHONG_CO') -and (TiLoi $tiQ 9 '.ng m.t') -and (TiLoi $tiQ 10 'FFFFF') -and $tiQ.doc[3].ds[0].n -eq 4) 'thoat_nan sai dau vao: 2 diem, da giac tu cat, layer khong co, hai khoa mot luc, handle la deu bao loi, khong ve them'
+Kiem ((TiLoi $tiQ 6 '3 .i.m') -and (TiLoi $tiQ 7 't. c.t') -and (TiLoi $tiQ 8 'KHONG_CO') -and (TiLoi $tiQ 9 '.ng m.t') -and (TiLoi $tiQ 10 'FFFFF') -and @($tiQ.doc[3].ds)[0].n -eq 4) 'thoat_nan sai dau vao: 2 diem, da giac tu cat, layer khong co, hai khoa mot luc, handle la deu bao loi, khong ve them'
 Kiem ($tiRa -match 'VACH=600\.000;') 'thoat_nan: ban ve mm, MEASUREMENT 0 (acad.pat): vach cach 600 mm, khong to den dac'
-$tiQ = DocKq 'ti_tn_h'
+$tiQ = TiKq 'ti_tn_h'
 Kiem ($tiQ.ok -and $tiQ.ve -eq 1 -and $tiQ.doc[0].m2 -eq 20) 'thoat_nan theo handle: polyline 5 x 4 m ra 20 m2, chi them 1 hatch'
-$tiQ = DocKq 'ti_vg'
+$tiQ = TiKq 'ti_vg'
 Kiem ($tiQ.doc[0].gi -eq 'vong_bv' -and $tiQ.doc[0].n -eq 3 -and $tiQ.doc[0].thay -eq 0 -and $tiQ.doc[0].le -eq 1 -and $tiQ.doc[0].l -eq 'PCCC_VUNGBV_BC_KHOI') 'vong_bv: 3 dau bao ra 3 vong, 1 dau dung le'
 $tiD = @($tiQ.doc[2].ds)
 Kiem ($tiQ.doc[1].thay -eq 3 -and $tiD.Count -eq 3 -and @($tiD | Where-Object { $_.r -eq 4000 -and $_.loai -eq 'CIRCLE' }).Count -eq 3 -and ($tiD[0].c -join ',') -eq '3000,30000') 'vong_bv chay lai: thay 3 vong cu, con dung 3 vong R 4000 tai tam dau bao'
 $tiD = @($tiQ.doc[4].ds)
 Kiem ($tiQ.doc[3].n -eq 1 -and $tiQ.doc[3].thay -eq 1 -and $tiQ.doc[3].le -eq 0 -and $tiQ.xoa -eq 4 -and (@($tiD | ForEach-Object { $_.r } | Sort-Object) -join ',') -eq '4000,4000,5000') 'vong_bv co hop: chi thay vong trong hop, vong ngoai hop giu nguyen; dau ngoai hop van tinh la hang xom'
 Kiem ((TiLoi $tiQ 6 'KHONG_CO') -and (TiLoi $tiQ 7 '"r"') -and (TiLoi $tiQ 8 'HVT_TU') -and (TiLoi $tiQ 9 'ONG_DN50') -and @($tiQ.loi).Count -eq 4) 'vong_bv sai dau vao: ma la, thieu r, khong co thiet bi, ma ong deu bao loi'
-Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh $tiQ.anh[0]).mau -gt 1) "thoat_nan, vong_bv: anh $($tiQ.anh[0])"
+Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh (@($tiQ.anh)[0])).mau -gt 1) "thoat_nan, vong_bv: anh $(@($tiQ.anh)[0])"
 
 # --- thuyet_minh, ban ve mm
 TiGhi 'ti_tm0' @('{"op":"thuyet_minh","p":[0,0]}', '{"op":"ong","ma":"ONG_DN50","p":[[0,0],[5000,0]]}', '{"op":"thuyet_minh","p":[0,0]}')
@@ -95,23 +97,23 @@ TiGhi 'ti_tm' @('{"op":"dat","ma":"BC_KHOI","p":[0,0]}', '{"op":"dat","ma":"HVT_
   '{"op":"thuyet_minh","p":[0,0],"he":["XYZ"]}', '{"op":"thuyet_minh","p":[0,0],"he":["KHOI"]}', '{"op":"thuyet_minh","he":["BC"]}', '{"op":"thuyet_minh","p":[0,0],"cao":0}', '{"op":"thuyet_minh","p":[0,0],"he":[]}',
   '{"op":"doc","gi":"layer","l":"PCCC_THUYET_MINH"}', '{"op":"anh","hop":[-2000,-50000,50000,2000],"rong":1600}')
 $tiRa = ChayKb 'ti_kb3' (@(TiSpec 'ti_tm0') + @('_.ERASE', '_ALL', '') + @(TiSpec 'ti_tm'))
-$tiQ = DocKq 'ti_tm0'
-Kiem ((TiLoi $tiQ 0 'BC, SPR, HVT') -and (TiLoi $tiQ 2 'BC, SPR, HVT') -and $tiQ.ve -eq 1) 'thuyet_minh khong ghi he tren ban ve trong, ban ve chi co ong: bao loi kem danh sach he co van mau'
-$tiQ = DocKq 'ti_tm'
+$tiQ = TiKq 'ti_tm0'
+Kiem ((TiLoi $tiQ 0 'BC, SPR, HVT') -and (TiLoi $tiQ 2 'ch.a c. thi.t b. .*BC, SPR, HVT') -and $tiQ.ve -eq 1) 'thuyet_minh khong ghi he tren ban ve trong, ban ve chi co ong: bao loi kem danh sach he co van mau'
+$tiQ = TiKq 'ti_tm'
 Kiem ($tiQ.doc[0].gi -eq 'thuyet_minh' -and ($tiQ.doc[0].he -join ',') -eq 'BC,HVT' -and $tiQ.doc[0].muc -eq 5 -and ($tiQ.doc[0].khong_mau -join ',') -eq 'KHOI') "thuyet_minh tu lay he theo thiet bi: $($tiQ.doc[0].he -join ','), $($tiQ.doc[0].muc) muc, khong co van mau: $($tiQ.doc[0].khong_mau -join ',')"
 Kiem (($tiQ.doc[1].he -join ',') -eq 'BINH' -and $tiQ.doc[1].muc -eq 1 -and ($tiQ.doc[1].khong_mau -join ',') -eq 'KHI') 'thuyet_minh theo he ghi san: viet BINH, noi ro KHI khong co van mau'
 $tiD = @($tiQ.doc[2].ds)
 Kiem ($tiD.Count -eq 3 -and @($tiD | Where-Object { $_.loai -eq 'MTEXT' -and $_.t.Length -gt 50 }).Count -eq 3 -and ($tiD[0].p -join ',') -eq '0,-5000' -and ($tiD[1].p -join ',') -eq '23750,-5000' -and ($tiD[2].p -join ',') -eq '100000,-5000') 'thuyet_minh: 3 cot chu tren PCCC_THUYET_MINH, cot sau cach 95 lan cao chu (250 mm)'
-Kiem ((TiLoi $tiQ 6 'XYZ') -and (TiLoi $tiQ 7 'KHOI') -and (TiLoi $tiQ 8 '"p"') -and (TiLoi $tiQ 9 '"cao"') -and (TiLoi $tiQ 10 '"he"') -and $tiQ.doc[3].ds[0].n -eq 3) 'thuyet_minh sai dau vao: he la, he khong co van mau, thieu p, cao 0, he rong deu bao loi, khong ve them'
-Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh $tiQ.anh[0]).mau -gt 1) "thuyet_minh: anh $($tiQ.anh[0])"
+Kiem ((TiLoi $tiQ 6 'XYZ') -and (TiLoi $tiQ 7 'KHOI') -and (TiLoi $tiQ 8 '"p"') -and (TiLoi $tiQ 9 '"cao"') -and (TiLoi $tiQ 10 '"he"') -and @($tiQ.doc[3].ds)[0].n -eq 3) 'thuyet_minh sai dau vao: he la, he khong co van mau, thieu p, cao 0, he rong deu bao loi, khong ve them'
+Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh (@($tiQ.anh)[0])).mau -gt 1) "thuyet_minh: anh $(@($tiQ.anh)[0])"
 
 # --- Ban ve don vi met: cung hinh, so do theo m.
 TiGhi 'ti_m' @('{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[0,0],[20,0],[20,10],[0,10]]}', '{"op":"tach_vung","p":[3,3],"qua":[[8,-1],[8,11]]}',
   '{"op":"thoat_nan","p":[[0,15],[10,15],[10,17],[0,17]]}', '{"op":"dat","ma":"BC_KHOI","p":[[4,5],[14,5]]}', '{"op":"vong_bv","ma":"BC_KHOI","r":3}',
   '{"op":"doc","gi":"dt","l":"PCCC_VUNGBV_BC_KHOI"}', '{"op":"thuyet_minh","p":[30,10],"he":["HVT","BINH"]}', '{"op":"doc","gi":"dt","l":"PCCC_THUYET_MINH"}', '{"op":"anh","hop":[-2,-4,78,20],"rong":1600}')
 $tiRa = ChayKb 'ti_kb4' (@('INSUNITS', '6', 'MEASUREMENT', '1') + @(TiSpec 'ti_m') + @($tiVach))
-$tiQ = DocKq 'ti_m'
+$tiQ = TiKq 'ti_m'
 Kiem ($tiQ.ok -and $tiQ.don_vi -eq 'm' -and (TiM2 $tiQ 0) -eq '80+120') "ban ve met: tach_vung ra $(TiM2 $tiQ 0) m2"
 Kiem ($tiRa -match 'VACH=0\.600;' -and $tiQ.doc[1].m2 -eq 20 -and $tiQ.doc[2].n -eq 2 -and $tiQ.doc[2].le -eq 2 -and @($tiQ.doc[3].ds | Where-Object { $_.r -eq 3 }).Count -eq 2) 'ban ve met: thoat_nan 20 m2, vach cach 0,6 m (acadiso.pat), vong_bv ban kinh 3 don vi, 2 dau cach 10 m deu dung le'
-Kiem (($tiQ.doc[4].he -join ',') -eq 'HVT,BINH' -and (TiGan $tiQ.doc[5].ds[0].p[0] 30) -and (TiGan $tiQ.doc[5].ds[1].p[0] 53.75)) 'ban ve met: thuyet_minh cao chu mac dinh 0,25, cot hai cach 23,75'
-Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh $tiQ.anh[0]).mau -gt 1) "ban ve met: anh $($tiQ.anh[0])"
+Kiem (($tiQ.doc[4].he -join ',') -eq 'HVT,BINH' -and (TiGan (@(@($tiQ.doc[5].ds)[0].p)[0]) 30) -and (TiGan (@(@($tiQ.doc[5].ds)[1].p)[0]) 53.75)) 'ban ve met: thuyet_minh cao chu mac dinh 0,25, cot hai cach 23,75'
+Kiem (@($tiQ.anh).Count -eq 1 -and (DocAnh (@($tiQ.anh)[0])).mau -gt 1) "ban ve met: anh $(@($tiQ.anh)[0])"
