@@ -1,7 +1,7 @@
 # Sơ đồ nguyên lý (thao tác spec `so_do`, G5)
 
 Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs`. Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (sprinkler), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
-Có hệ SPRINKLER (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối, mã `SoDoDiaChi.cs` cùng thư mục). Vạch tầng + cao độ chỉ cho `spr` (hàm `VeVachTang`); `bc` không vẽ tầng (theo hồ sơ thật).
+Có hệ SPRINKLER (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối, mã `SoDoDiaChi.cs` cùng thư mục). Vạch tầng + cao độ có ở `spr` (hàm `VeVachTang`) và `bc_dc` (tên tầng, cao độ ghi trên vạch); `bc` không vẽ tầng (theo hồ sơ thật).
 
 ## Nguồn: lấy từ bản mẫu hay tự đặt
 Bộ mẫu `12_KET_QUA/cad_mau/test_HA2.pdf` (4 tờ mặt bằng) KHÔNG có tờ sơ đồ nguyên lý, KHÔNG có mặt đứng / mặt cắt (không có cao độ tầng).
@@ -83,9 +83,13 @@ Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs`. Chữ viết tắt t
 `{"op":"so_do","he":"bc_dc","p":[x,y],"du_phong":1,"tang":[{"ten":"TẦNG 1","loop":1,"dem":{"BC_KHOI_DC":12,"BC_NUTAN_DC":2,"BC_COI_DEN":2},"zm":[{"BC_NHIET":19,"BC_NUTAN":2}],"gs":{"Van giám sát":1},"dk":{"Thang máy":1}}]}`
 - `p` = đầu trái vạch sàn thấp nhất. `tang` khai từ dưới lên; mọi tầng có `cot` thì xếp theo `cot`. Tầng có nhiều loop: nhiều phần tử cùng `ten`, mỗi phần tử một loop.
 - Bố cục theo sơ đồ mẫu nhà nhiều tầng: mỗi tầng một hộp kỹ thuật ở trục đứng, từ hộp ra một vòng chữ nhật (đường đi ở trên, đường về ở dưới); ký hiệu nằm trên đường dưới, số lượng ngay trên ký hiệu, cột thẳng hàng qua các tầng.
-  Thứ tự: bộ cách ly, CM, nút ấn, module giám sát, ZM, khói, khói trên trần giả, nhiệt, module điều khiển.
+  Thứ tự: bộ cách ly, CM, R2ML, chuông địa chỉ, nút ấn và tổ hợp địa chỉ, module giám sát, ZM, khói, nhiệt, mã địa chỉ khác và `BC_IO`, module điều khiển.
 - Đấu dây theo `tu-duy-di-day-di-ong.md` mục 2: đầu báo, nút thường về ZM (cuối nhánh có điện trở cuối dây); chuông, đèn thường về CM; van, thiết bị cần giám sát về module giám sát (ghi chữ GS);
-  module điều khiển (ghi chữ ĐK), CM và chuông địa chỉ đấu T vào đường nguồn 24 V về tủ. Module giám sát và điều khiển dùng chung ký hiệu `BC_MODULE` nên phải ghi thêm chữ.
+  module điều khiển (ghi chữ ĐK), CM, R2ML và tổ hợp địa chỉ `BC_TOHOP_DC` đấu T vào đường nguồn 24 V về tủ. Module giám sát và điều khiển dùng chung ký hiệu `BC_MODULE` nên phải ghi thêm chữ.
+- Chuông địa chỉ, còi đèn địa chỉ (`BC_CHUONG_DC`, `BC_COI_DEN_DC`): vòng có R2ML thì lấy 24 V từ R2ML, R2ML về tủ (`bao_chay/day_zone.md`); vòng không có R2ML thì đấu T thẳng vào đường 24 V về tủ.
+- Phân loại mã giống `day_bc` của mặt bằng: `BC_KHOI_TRAN` là đầu báo thường, phải qua ZM (loại địa chỉ dùng `BC_KHOI_DC`). `BC_CAP_NHIET`, `BC_KHI_GAS`, `BC_HUT` (bộ có đầu ra rơ le) khai ở `gs`. `BC_HOP_MODULE` bỏ qua.
+- Dây từ module điều khiển tới thiết bị ngoài: khoá `day_dk`, mặc định `CAP_DK_FR` (TCVN 7568-14:2025, 5.14.6). Nhánh ZM và giám sát: `day_zone`.
+- Có cả `iso` lẫn `BC_ISO` trong `dem` thì lấy `iso`, lệch nhau thì có dòng `nhac`. `ghi_chu` là chuỗi hoặc mảng chuỗi.
 - Mỗi thiết bị ở `gs`, `dk` một module. Tầng có chuông thường thì một CM; nhiều hơn thì ghi `BC_CM` trong `dem`.
 - Thứ tự dây ở trục đứng (loop lớn ngoài cùng bên trái, 24 V bên phải) và lối ra đáy hộp kỹ thuật làm cho không dây nào cắt nhau, nên sơ đồ không cần nét cầu (ca thử kiểm số chỗ cắt bằng 0).
 - Dây loop mặc định `DAY_LOOP` (chống nhiễu): TCVN 7568-14:2025, 5.14.10.2 cho phép không chống cháy khi nối mạch vòng; muốn chống cháy thì `"day":"DAY_LOOP_FR"`.

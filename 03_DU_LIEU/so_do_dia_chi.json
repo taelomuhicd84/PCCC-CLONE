@@ -10,7 +10,7 @@
     { "ten": "Quạt tăng áp, bù khí", "chu": "FAF", "khac": ["Quạt tăng áp", "Quạt bù khí", "Quạt cấp khí bù"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
     { "ten": "Quạt hút khói", "chu": "EAF", "khac": ["Hút khói"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
     { "ten": "Tủ âm thanh, loa thông báo", "chu": "TAT", "khac": ["Âm thanh", "Tủ âm thanh", "Hệ thống âm thanh"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
-    { "ten": "Tủ điện tổng của công trình", "chu": "MSB", "khac": ["Tủ điện tổng", "Tủ điện"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Tủ điện tổng của công trình", "chu": "MSB", "khac": ["Tủ điện tổng"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
     { "ten": "Van MFD", "chu": "MFD", "khac": ["MFD", "Van ngăn cháy MFD"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
     { "ten": "Màn ngăn cháy", "chu": "DC", "khac": ["Màn cuốn chống cháy", "Màn sập ngăn cháy", "Màn ngăn cháy tự động"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" }
   ]
