@@ -1,0 +1,17 @@
+{
+  "_ghi_chu": "Dữ liệu sơ đồ nguyên lý báo cháy địa chỉ (thao tác spec so_do, he bc_dc; 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs). Người dùng sửa được. toi_da_zm: số đầu báo thường tối đa trên một nhánh ZM. thiet_bi_ngoai: thiết bị ngoài nối qua module giám sát (gs) hay điều khiển (dk): ten = tên ghi ở bảng ký hiệu, chu = chữ trong hình bầu dục, khac = cách gọi khác cùng nghĩa (không phân biệt hoa thường, dấu). Tên không có trong bảng thì ghi nguyên tên vào hình bầu dục.",
+  "toi_da_zm": { "gia_tri": 25, "can_cu": "Người dùng dặn 2026-11-11: một zone không quá 25 đầu báo (07_CAD/01_TRI_THUC_VE/ve/tu-duy-di-day-di-ong.md mục 2); không phải trị số của TCVN 7568-14:2025" },
+  "thiet_bi_ngoai": [
+    { "ten": "Van giám sát", "chu": "VA", "khac": ["Van tín hiệu", "Van tín hiệu điện", "Van chặn giám sát"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Van báo động", "chu": "AV", "khac": ["Alarm valve"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Công tắc dòng chảy", "chu": "FS", "khac": ["Flow switch"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Hệ thống chữa cháy khí", "chu": "SK", "khac": ["Hệ khí", "Chữa cháy khí", "Tủ xả khí"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Thang máy", "chu": "LIFT", "khac": ["Lift"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Quạt tăng áp, bù khí", "chu": "FAF", "khac": ["Quạt tăng áp", "Quạt bù khí", "Quạt cấp khí bù"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Quạt hút khói", "chu": "EAF", "khac": ["Hút khói"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Tủ âm thanh, loa thông báo", "chu": "TAT", "khac": ["Âm thanh", "Tủ âm thanh", "Hệ thống âm thanh"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Tủ điện tổng của công trình", "chu": "MSB", "khac": ["Tủ điện tổng", "Tủ điện"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Van MFD", "chu": "MFD", "khac": ["MFD", "Van ngăn cháy MFD"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" },
+    { "ten": "Màn ngăn cháy", "chu": "DC", "khac": ["Màn cuốn chống cháy", "Màn sập ngăn cháy", "Màn ngăn cháy tự động"], "de_xuat": "chữ viết tắt rút từ sơ đồ mẫu" }
+  ]
+}
