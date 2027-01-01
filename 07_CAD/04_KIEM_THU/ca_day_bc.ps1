@@ -252,6 +252,15 @@ Kiem ($dbK3.Count -eq 3 -and (@($dbK3[2].mach | ForEach-Object { "$($_.ten):$($_
   "day_bc chon bang l: to hop o ca mach tin hieu va mach chuong, CM cua he thuong va tu thu hai vao khong_noi ($($dbK3[2] | ConvertTo-Json -Compress -Depth 4))"
 Kiem ($dbK2.Count -gt 0 -and $dbK2[-1].canh_bao -match '\d ..?o\S+n d\S+y ra ngo\S+i PCCC_VUNG') "day_bc: day ra ngoai PCCC_VUNG khong co duong vong thi canh bao ($($dbK2[-1].canh_bao))"
 Kiem ($dbn4 -and $dbn4.ok -and @($dbn4.day_bc).Count -eq 2 -and @($dbn4.day_bc)[1].mach[0].so -eq 1050 -and $dbn4.xoa -eq 1) "day_bc mach vong 1050 dau bao goi lai: dau day doc duoc, thay dung 1 day ($(@($dbn4.loi)[0].ly_do))"
+# --- Den chi thi ngoai nha BC_CHI_THI_NGOAI: dat duoc, he dia chi noi sau CM nhu coi; khong phai den bao phong nen day tay toi no van phai bao handle. ---
+DayBcGhi 'dbng' (@('{"op":"dat","ma":"BC_TT","p":[[0,0]]}', '{"op":"dat","ma":"BC_KHOI_DC","p":[[3000,0]]}', '{"op":"dat","ma":"BC_CM","p":[[6000,0]]}', '{"op":"dat","ma":"BC_CHI_THI_NGOAI","p":[[9000,3000],[40000,0]]}',
+  '{"op":"day_bc","hop":[-1000,-1000,10000,4000],"he":"dia_chi"}', '{"op":"net","l":"PCCC_DAY_BC_10","p":[[40200,0],[44000,0]]}', '{"op":"day_bc","hop":[39000,-1000,41000,1000],"tu":[38000,0],"he":"thuong"}', '{"op":"dem"}') -join ',')
+$null = ChayKb 'dbngb' @($dbLisp, 'PCCC_SPEC', "$T\dbng.json", (& $dbDoc 'dbngd'))
+$dbNg = DocKq 'dbng'; $dbB = @(DayBcDoc 'dbngd'); $dbNgM = @(@($dbNg.day_bc)[0].mach | Where-Object { $_ }); $dbNgD = @(DayBcLop $dbB $CH); $dbNgT = @(DayBcLop (DayBcTrong $dbB 39000 45000 -1000 1000) $TH)
+Kiem ($dbNg.dem.BC_CHI_THI_NGOAI -eq 2 -and @($dbB | Where-Object { $_.ten -eq 'BC_CHI_THI_NGOAI' }).Count -eq 2) "dat BC_CHI_THI_NGOAI: 2 block, dem ra 2 ($($dbNg.dem | ConvertTo-Json -Compress))"
+Kiem ((@($dbNgM | ForEach-Object { "$($_.ten):$($_.so)" }) -join ' ') -eq 'VONG:2 CM1:1' -and @(@($dbNg.day_bc)[0].khong_noi | Where-Object { $_ }).Count -eq 0 -and (DayBcQua $dbNgD @((0, 0), (6000, 0), (9000, 3000)))) `
+  "day_bc dia chi: den chi thi ngoai nha noi sau CM ($($dbNgD.dong -join ' | ') $(@($dbNg.day_bc)[0] | ConvertTo-Json -Compress -Depth 4))"
+Kiem ($dbNgT.Count -eq 1 -and @($dbNg.loi).Count -eq 1 -and $dbNg.loi[0].i -eq 6 -and $dbNg.loi[0].ly_do -match "\b$($dbNgT[0].h)\b") "day_bc gap day tay toi den chi thi ngoai nha: bao handle, khong chong day ($(@($dbNg.loi)[0].ly_do))"
 $dbAnh = @(@($db1.anh) + @($db6.anh) + @($dbn1.anh) | Where-Object { $_ })
 Kiem ($dbAnh.Count -eq 3 -and @($dbAnh | Where-Object { -not (Test-Path $_) -or (DocAnh $_).mau -le 1 }).Count -eq 0) "anh day_bc: $($dbAnh -join ' ')"
 } catch { Kiem $false "ca_day_bc dut giua chung, dong $($_.InvocationInfo.ScriptLineNumber): $_" }

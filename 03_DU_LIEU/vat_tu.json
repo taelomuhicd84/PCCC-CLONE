@@ -32,6 +32,7 @@
     { "ma": "BC_DTCD", "ten": "Điện trở cuối dây", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "R" },
     { "ma": "BC_CHI_THI", "ten": "Thiết bị chỉ thị đầu báo trong phòng", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "CT" },
     { "ma": "BC_CHI_THI_HL", "ten": "Thiết bị chỉ thị đầu báo trên trần khu hành lang", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "CTHL" },
+    { "ma": "BC_CHI_THI_NGOAI", "ten": "Thiết bị chỉ thị bên ngoài nhà (chữ FIRE)", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "CTN" },
     { "ma": "BC_COI_DEN", "ten": "Còi đèn kết hợp báo cháy", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "CD" },
     { "ma": "BC_DIEN_THOAI", "ten": "Điện thoại kết nối PCCC", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "DT" },
     { "ma": "BC_KHOI_DC", "ten": "Đầu báo khói địa chỉ", "dvt": "cái", "he": "BC", "loai": "block", "ky_hieu": "SA" },

@@ -36,7 +36,7 @@ namespace TKPCCC
         /// Một cột ký hiệu, thẳng hàng qua các tầng. Trai, Phai = bề rộng chiếm hai bên tim cột.
         class CotDc { public string Loai; public VatTu V; public NgoaiDc N; public int Zm; public double Trai = 500, Phai = 500, X; }
 
-        static readonly string[] COI_THUONG = { "BC_COI_DEN", "BC_CHUONG", "BC_DEN" };
+        static readonly string[] COI_THUONG = { "BC_COI_DEN", "BC_CHUONG", "BC_DEN", "BC_CHI_THI_NGOAI" };
         // Thiết bị có trong kết quả "dem" của mặt bằng nhưng không nằm trên vòng loop của tầng: bỏ qua, báo lại.
         static readonly string[] BO_QUA_DC = { "BC_TT", "BC_TU_HT", "BC_TRUYEN_TIN", "BC_DIEN_THOAI", "BC_NGUON_PHU", "BC_DTCD", "BC_CHI_THI", "BC_CHI_THI_HL", "BC_DOC_LAP", "BC_HOP_MODULE" };
         static readonly string[] THU_TU_VONG_DC = { "BC_KHOI_DC", "BC_NHIET_DC" }; // đứng trước các mã khác trên vòng, như bản mẫu

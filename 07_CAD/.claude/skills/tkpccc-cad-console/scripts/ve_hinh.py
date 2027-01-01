@@ -222,6 +222,7 @@ H['NUT_KHOI'] = NUT('NK', [e for y in (-35, 0, 35) for e in SONG(-70, 70, y, 13,
 # ---- đèn, bình, dụng cụ ----
 H['DEN_SUCO'] = R(-250, -195, 250, 45) + C(-150, 135, 90) + C(150, 135, 90) + T('EM', 0, -75, 160)
 H['DEN_EXIT'] = R(-280, -150, 280, 150) + T('EXIT', 0, 0, 160)
+H['BC_CHI_THI_NGOAI'] = R(-230, -200, 230, 200) + CHAM(0, 72, 42) + TIA(0, 72, 62, 100, *range(0, 360, 45)) + T('FIRE', 0, -115, 120)  # chỉ thị ngoài nhà (TCVN 7568-14, 5.11.3.2): đèn đặc có tia trên chữ FIRE
 H['DEN_FIRE'] = R(-230, -5, 230, 165) + T('FIRE', 0, 80, 110) + A(0, 165, 72, 0, 180, n=30) + TIA(0, 165, 100, 138, 45, 90, 135) + L(0, -5, 0, -110) + doi(TRU(), 0, -200, .6)  # không có mẫu. Đèn FIRE gắn trên trụ nước; không bỏ trụ: hộp FIRE kèm đèn ở 3 công trình mẫu là thiết bị chỉ thị báo cháy ngoài nhà (TCVN 7568-14, 5.11.3.2)
 H['BINH_BOT'] = BINH_TG() + T('ABC', 0, -200, 110)
 H['BINH_CO2'] = BINH_TG() + TO((-115, -60), (115, -60), (0, 140)) + T('CO2', 0, -200, 110)

@@ -45,7 +45,7 @@ Cả tầng một loại đầu báo: `{"op":"rai_phong","ma":"BC_KHOI","hop":[0
 ```json
 {"ops":[{"op":"doc","gi":"vung","hop":[0,0,30000,15000],"du_dinh":true},{"op":"rai","ma":"BC_KHOI","l":"PCCC_VUNG","hop":[-10,-10,6010,4510],"h":3.3,"kt":true},{"op":"rai","ma":"BC_NHIET","l":"PCCC_VUNG","hop":[6190,-10,12010,4510],"h":3.3,"kt":true},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
-Mã hay dùng: khói `BC_KHOI` (dưới trần), `BC_KHOI_TRAN` (trong khoang trần), nhiệt `BC_NHIET`; hệ địa chỉ `BC_KHOI_DC`, `BC_NHIET_DC`, `BC_HON_HOP_DC`, `BC_LUA_DC`, `BC_BEAM_DC`, nút `BC_NUTAN_DC` (trần hở, khoang trần chưa có mã địa chỉ riêng); nút `BC_NUTAN`, chuông `BC_CHUONG`, còi đèn kết hợp `BC_COI_DEN`, đèn báo phòng `BC_CHI_THI`, tủ `BC_TT`, điện trở cuối `BC_DTCD`. Mã khác tra `../03_DU_LIEU/vat_tu.json`.
+Mã hay dùng: khói `BC_KHOI` (dưới trần), `BC_KHOI_TRAN` (trong khoang trần), nhiệt `BC_NHIET`; hệ địa chỉ `BC_KHOI_DC`, `BC_NHIET_DC`, `BC_HON_HOP_DC`, `BC_LUA_DC`, `BC_BEAM_DC`, nút `BC_NUTAN_DC` (trần hở, khoang trần chưa có mã địa chỉ riêng); nút `BC_NUTAN`, chuông `BC_CHUONG`, còi đèn kết hợp `BC_COI_DEN`, đèn báo phòng `BC_CHI_THI`, chỉ thị ngoài nhà chữ FIRE `BC_CHI_THI_NGOAI`, tủ `BC_TT`, điện trở cuối `BC_DTCD`. Mã khác tra `../03_DU_LIEU/vat_tu.json`.
 Chạy lại thì đầu báo cũ KHÔNG tự mất: xoá đầu cũ theo handle trước (bước 4 đọc được handle).
 Trần hở có dầm, mái kèo: đọc `01_TRI_THUC_VE/nhan_dang/dam_khoang.md` trước, dùng `rai_phong` với `loai_tran`.
 

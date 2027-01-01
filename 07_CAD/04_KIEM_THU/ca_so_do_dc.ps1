@@ -177,6 +177,18 @@ $dcs = DocKq 'dc_sai'
 $dcHong = @(0..($dcSai.Count - 1) | Where-Object { $i = $_; @($dcs.loi | Where-Object { $_.i -eq $i -and $_.ly_do -match $dcSai[$i][1] }).Count -ne 1 })
 Kiem ($dcs.ve -eq 0 -and @($dcs.loi).Count -eq $dcSai.Count -and $dcHong.Count -eq 0 -and @($dcs.loi | Where-Object { $_.ly_do -match 'System\.|Input string' }).Count -eq 0) "so_do bc_dc $($dcSai.Count) dau vao sai: bao dung loi, khong ve (ve $($dcs.ve), sai o $($dcHong -join ',')) $($dcs.loi | ConvertTo-Json -Compress)"
 
+# --- Den chi thi ngoai nha BC_CHI_THI_NGOAI: so do dia chi noi sau CM nhu coi thuong; so do bc (zone thuong) khong ve thanh den bao phong nang xien tren dau bao.
+DcGhi 'dc_ngoai' @('{"op":"so_do","he":"bc_dc","p":[0,0],"tang":[{"ten":"T1","loop":1,"dem":{"BC_KHOI_DC":3,"BC_CHI_THI_NGOAI":1}}]}', '{"op":"anh","rong":1600}')
+DcGhi 'dc_ngoai2' @('{"op":"so_do","he":"bc","p":[0,0],"toi_da":32,"zone":[{"ten":"ZONE 1","kv":"T1","dem":{"BC_KHOI":4,"BC_CHI_THI_NGOAI":1}}]}')
+[void](ChayKb 'dckbng' ((DcSpec 'dc_ngoai') + (DcXuat 'dc_ngoai_x')))
+[void](ChayKb 'dckbng2' (@(DcKhoiGia @('BC_KHOI', 'BC_CHI_THI_NGOAI') '0.0' '0.0') + (DcSpec 'dc_ngoai2') + (DcXuat 'dc_ngoai2_x')))
+$dcg = DocKq 'dc_ngoai'; $dqg = @($dcg.doc)[0]; $dxg = DcDoc 'dc_ngoai_x'; $dcXg = DcMepBang $dxg; $dcTrai = @($dxg | Where-Object { $_.p[0][0] -lt $dcXg }); $dcGn = @(DcTb 'BC_CHI_THI_NGOAI'); $dcGc = @(DcTb 'BC_CM')
+$dcG24 = @($dcTrai | Where-Object { $_.l -eq 'PCCC_SODO_DAY_NGUON_FR' })
+Kiem ($dcg.ok -and $dqg.dia_chi.'LOOP 1' -eq 4 -and $dqg.module.cm -eq 1 -and $dqg.thiet_bi.BC_CHI_THI_NGOAI -eq 1 -and @($dqg.bo_qua | Where-Object { $_ }).Count -eq 0 -and $dcGn.Count -eq 1 -and $dcGc.Count -eq 1 -and (DcNoi $dcG24 $dcGc[0] $dcGn[0]) -eq 1) `
+  "so_do bc_dc den chi thi ngoai nha nam sau CM, 3 khoi + CM = 4 dia chi ($($dcg.loi | ConvertTo-Json -Compress) $($dqg | ConvertTo-Json -Compress -Depth 4)) anh: $($dcg.anh)"
+$dcg2 = DocKq 'dc_ngoai2'; $dxg2 = DcDoc 'dc_ngoai2_x'; $dcGk = @(DcKhoi $dxg2 'BC_KHOI' | ForEach-Object { $_.p[0][1] }); $dcGy = @(DcKhoi $dxg2 'BC_CHI_THI_NGOAI' | ForEach-Object { $_.p[0][1] })
+Kiem ($dcg2.ok -and $dcGy.Count -ge 1 -and @($dcGy | Where-Object { $y0 = $_; @($dcGk | Where-Object { [Math]::Abs($_ - $y0) -lt 1 }).Count }).Count -ge 1) "so_do bc: den chi thi ngoai nha nam tren hang zone, khong nang xien nhu den bao phong (khoi $($dcGk -join ','); den $($dcGy -join ',')) $($dcg2.loi | ConvertTo-Json -Compress)"
+
 $dcb = DocKq 'dc_bc'; $dcp = DocKq 'dc_spr'
 $dxb = DcDoc 'dc_bc_x'; $dxp = DcDoc 'dc_spr_x'
 # Van tay: loai, layer, chu hoac ten block, goc xoay, toa do lam tron 1 mm cua tung doi tuong theo thu tu ve (khong co handle, be rong chu do duoc). Lay tu ma truoc khi sua 02/01.

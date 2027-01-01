@@ -103,7 +103,7 @@ namespace TKPCCC
             else if (ma == "BC_MODULE" || ma == "BC_IO" || ma == "BC_ISO" || s.Contains("MODULE")) t.Loai = "ngoai_vi";
             else if (ma.StartsWith("BC_TOHOP") || s.Contains("TO HOP")) { t.Loai = "nut_nhan"; t.CoChuong = true; }
             else if (ma.StartsWith("BC_NUTAN") || s.Contains("NUT NHAN") || s.Contains("NUT AN") || co("MCP")) t.Loai = "nut_nhan";
-            else if (ma.StartsWith("BC_CHUONG") || ma.StartsWith("BC_COI_DEN") || ma == "BC_DEN" || s.Contains("CHUONG") || co("BELL") || s.Contains("COI DEN")) t.Loai = "chuong";
+            else if (ma.StartsWith("BC_CHUONG") || ma.StartsWith("BC_COI_DEN") || ma == "BC_DEN" || ma == "BC_CHI_THI_NGOAI" || s.Contains("CHUONG") || co("BELL") || s.Contains("COI DEN")) t.Loai = "chuong";
             else if (ma.StartsWith("BC_KHOI") || ma.StartsWith("BC_NHIET") || ma.StartsWith("BC_LUA") || ma.StartsWith("BC_BEAM") || ma.StartsWith("BC_HON_HOP")
                 || ma == "BC_KHI_GAS" || ma == "BC_HUT" || ma == "BC_CAP_NHIET" || s.Contains("DAU BAO")
                 || co("SMOKE") || co("HEAT")) t.Loai = "dau_bao";
@@ -795,7 +795,7 @@ namespace TKPCCC
             HashSet<string> lop = new HashSet<string>(CaiDat.VAI_TRO.Select(v => CaiDat.DayVaiTro(v[0]))
                 .Concat(g.Dm.vat_tu.Where(v => v.loai == "tuyen" && v.ma.StartsWith("DAY_", StringComparison.Ordinal)).Select(v => CaiDat.TenLop(v.ma))), StringComparer.OrdinalIgnoreCase);
             Lazy<List<Extents3d?>> den = new Lazy<List<Extents3d?>>(() => Loc(g, null, null).OfType<BlockReference>()
-                .Where(b => !(b is Table) && (MaThietBi(b, bc) ?? "").StartsWith("BC_CHI_THI", StringComparison.Ordinal)).Select(b => HopBao(b)).ToList());
+                .Where(b => !(b is Table)).Where(b => { string ma = MaThietBi(b, bc) ?? ""; return ma.StartsWith("BC_CHI_THI", StringComparison.Ordinal) && ma != "BC_CHI_THI_NGOAI"; }).Select(b => HopBao(b)).ToList());
             Func<Point2d, bool> canhTb = p => ds.Any(t => Math.Abs(t.P.GetDistanceTo(p) - 0.5 / m) <= tol); // chỗ VeChuoiDay, PCCC_DAY đặt điện trở cuối dây
             List<NetCu> cu = new List<NetCu>();
             List<string> tay = new List<string>();

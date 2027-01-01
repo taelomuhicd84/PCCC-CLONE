@@ -47,5 +47,6 @@ Chữ FIRE phải nhìn hình đi kèm: trong khung chữ nhật, thường kèm
 - `so_do` địa chỉ vẽ theo mục 3, nhận số đếm từng tầng, trả số địa chỉ từng loop.
 - `day_bc` `he:"dia_chi"` đi vòng loop, module, đường 24 V; chuông và còi đèn mặc định là loại thường qua CM.
 - Bảng ký hiệu (`bang`) phải ghi đủ chữ "địa chỉ" ở tên thiết bị, vì hình không đủ nói.
-- Chưa có mã: module giám sát van, mức nước, công tắc dòng chảy vẽ liền một cụm; đèn chỉ thị ngoài nhà chữ FIRE (`DEN_FIRE` là đèn vị trí họng nước, `BC_CHI_THI` là đèn báo phòng, không dùng thay được); nút xả khí (MR), nút hoãn xả khí (AS) có mã `KHI_NUT_XA`, `KHI_NUT_HOAN` nhưng hình chưa theo mẫu.
+- Đèn chỉ thị ngoài nhà chữ FIRE: mã `BC_CHI_THI_NGOAI`; `day_bc` và `so_do` nối sau CM như còi đèn thường. `DEN_FIRE` là đèn vị trí họng nước, `BC_CHI_THI` là đèn báo phòng, không dùng thay được.
+- Chưa có mã: module giám sát van, mức nước, công tắc dòng chảy vẽ liền một cụm; nút xả khí (MR), nút hoãn xả khí (AS) có mã `KHI_NUT_XA`, `KHI_NUT_HOAN` nhưng hình chưa theo mẫu.
 - Báo cháy dùng để mở hệ chữa cháy thì mỗi điểm cần 2 đầu báo thuộc 2 kênh hoặc 2 địa chỉ (TCVN 7568-14 5.13.2). Mẫu vẽ (1 công trình): mỗi vùng hai mạch, mỗi mạch một ZM, một màu dây, đầu báo hai mạch đặt cạnh nhau; hai ZM, R2ML mở van, RM giám sát van, hai nút ấn gom ở một cột.

@@ -326,7 +326,7 @@ namespace TKPCCC
                 return v.ten.ToUpperInvariant();
             };
             Func<VatTu, bool> LaDau = v => v.ten.StartsWith("Đầu báo"), LaNut = v => v.ma == "BC_NUTAN" || v.ma == "BC_TOHOP",
-                LaChiThi = v => v.ma.StartsWith("BC_CHI_THI"), LaCoi = v => v.ma == "BC_COI_DEN";
+                LaChiThi = v => v.ma.StartsWith("BC_CHI_THI") && v.ma != "BC_CHI_THI_NGOAI", LaCoi = v => v.ma == "BC_COI_DEN";
 
             // --- Đọc zone (giữ cách đọc "tang" cũ) ---
             List<ZoneSoDo> zone = new List<ZoneSoDo>();

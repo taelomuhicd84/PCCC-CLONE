@@ -28,7 +28,7 @@ nửa trái vẽ hệ địa chỉ, nửa phải vẽ hệ thường. Lệnh v�
 
 ## Plugin làm thế nào (lệnh `PCCC_DAYBC`, thao tác spec `day_bc`, cùng một lõi)
 - Plugin nhận loại thiết bị theo thứ tự sau:
-  1. mã vật tư: tủ `BC_TT`; module `BC_ZM`, `BC_CM`, `BC_R2ML`, `BC_MODULE`, `BC_IO`, `BC_ISO`; tổ hợp `BC_TOHOP*`; nút `BC_NUTAN*`; chuông, còi đèn `BC_CHUONG*`, `BC_COI_DEN*`, `BC_DEN`; đầu báo `BC_KHOI*`, `BC_NHIET*`, `BC_HON_HOP*`, `BC_LUA*`, `BC_BEAM*`, `BC_KHI_GAS`, `BC_HUT`, `BC_CAP_NHIET`;
+  1. mã vật tư: tủ `BC_TT`; module `BC_ZM`, `BC_CM`, `BC_R2ML`, `BC_MODULE`, `BC_IO`, `BC_ISO`; tổ hợp `BC_TOHOP*`; nút `BC_NUTAN*`; chuông, còi đèn `BC_CHUONG*`, `BC_COI_DEN*`, `BC_DEN`, đèn chỉ thị ngoài nhà `BC_CHI_THI_NGOAI`; đầu báo `BC_KHOI*`, `BC_NHIET*`, `BC_HON_HOP*`, `BC_LUA*`, `BC_BEAM*`, `BC_KHI_GAS`, `BC_HUT`, `BC_CAP_NHIET`;
   2. nếu không có mã thì theo chữ của block: tên block, chữ thuộc tính, tên block lồng bên trong (ví dụ "NUT NHAN", "CHUONG", "ZM").
 - Mã có đuôi `_DC`, hoặc chữ có "DIA CHI", là thiết bị địa chỉ.
 - Thứ tự đi dây: rắn bò theo hàng đầu báo; nút nhấn và module chèn vào chỗ tốn ít dây nhất; sau đó chạy 2-opt theo khoảng cách Manhattan,

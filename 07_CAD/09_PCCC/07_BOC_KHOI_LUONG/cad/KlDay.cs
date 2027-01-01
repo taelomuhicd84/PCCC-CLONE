@@ -132,7 +132,7 @@ namespace TKPCCC.KhoiLuong
                 || new[] { "BC_HON_HOP", "BC_HON_HOP_DC", "BC_LOA_TRAN", "BC_CHI_THI_HL", "BC_MODULE", "BC_ZM", "BC_CM", "BC_R2ML", "BC_IO", "BC_ISO", "BC_DTCD" }.Contains(ma);
         }
 
-        static bool HoChuong(string ma) { return ma == "BC_CHUONG" || ma == "BC_CHUONG_DC" || ma.StartsWith("BC_COI_DEN", StringComparison.Ordinal) || ma == "BC_DEN"; }
+        static bool HoChuong(string ma) { return ma == "BC_CHUONG" || ma == "BC_CHUONG_DC" || ma.StartsWith("BC_COI_DEN", StringComparison.Ordinal) || ma == "BC_DEN" || ma == "BC_CHI_THI_NGOAI"; }
 
         /// Mã quy ước cao lắp: CAO_<mã>, không có thì theo họ thiết bị. "" = chưa có quy ước (vd đèn tầm thấp, loa nén, đầu báo tia chiếu).
         static string MaCao(string ma, bool tinHieu, BoDuLieu d)

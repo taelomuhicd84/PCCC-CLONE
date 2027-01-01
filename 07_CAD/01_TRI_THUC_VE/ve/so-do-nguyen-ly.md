@@ -84,7 +84,7 @@ Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs`. Chữ viết tắt t
 - `p` = đầu trái vạch sàn thấp nhất. `tang` khai từ dưới lên; mọi tầng có `cot` thì xếp theo `cot`. Tầng có nhiều loop: nhiều phần tử cùng `ten`, mỗi phần tử một loop.
 - Bố cục theo sơ đồ mẫu nhà nhiều tầng: mỗi tầng một hộp kỹ thuật ở trục đứng, từ hộp ra một vòng chữ nhật (đường đi ở trên, đường về ở dưới); ký hiệu nằm trên đường dưới, số lượng ngay trên ký hiệu, cột thẳng hàng qua các tầng.
   Thứ tự: bộ cách ly, CM, R2ML, chuông địa chỉ, nút ấn và tổ hợp địa chỉ, module giám sát, ZM, khói, nhiệt, mã địa chỉ khác và `BC_IO`, module điều khiển.
-- Đấu dây theo `tu-duy-di-day-di-ong.md` mục 2: đầu báo, nút thường về ZM (cuối nhánh có điện trở cuối dây); chuông, đèn thường về CM; van, thiết bị cần giám sát về module giám sát (ghi chữ GS);
+- Đấu dây theo `tu-duy-di-day-di-ong.md` mục 2: đầu báo, nút thường về ZM (cuối nhánh có điện trở cuối dây); chuông, đèn thường (cả đèn chỉ thị ngoài nhà `BC_CHI_THI_NGOAI`) về CM; van, thiết bị cần giám sát về module giám sát (ghi chữ GS);
   module điều khiển (ghi chữ ĐK), CM, R2ML và tổ hợp địa chỉ `BC_TOHOP_DC` đấu T vào đường nguồn 24 V về tủ. Module giám sát và điều khiển dùng chung ký hiệu `BC_MODULE` nên phải ghi thêm chữ.
 - Chuông địa chỉ, còi đèn địa chỉ (`BC_CHUONG_DC`, `BC_COI_DEN_DC`): vòng có R2ML thì lấy 24 V từ R2ML, R2ML về tủ (`bao_chay/day_zone.md`); vòng không có R2ML thì đấu T thẳng vào đường 24 V về tủ.
 - Phân loại mã giống `day_bc` của mặt bằng: `BC_KHOI_TRAN` là đầu báo thường, phải qua ZM (loại địa chỉ dùng `BC_KHOI_DC`). `BC_CAP_NHIET`, `BC_KHI_GAS`, `BC_HUT` (bộ có đầu ra rơ le) khai ở `gs`. `BC_HOP_MODULE` bỏ qua.

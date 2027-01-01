@@ -95,7 +95,7 @@ namespace TKPCCC.TinhToan
 
             Action<string, string, bool> tenTb = delegate(string chu, string ma, bool nhan) { GoiY g = n.TenThietBi(chu); k.Dung("tên " + chu, g.Ma == ma && (g.Loai == "thiet_bi") == nhan, Viet(g)); };
             tenTb("ÑAÀU PHUN SPRINKLER HÖÔÙNG LEÂN", "SPR_DAU_UP", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI DN100", "SPR_VAN_OSY_DN100", true); tenTb("VAN GIÁM SÁT TRẠNG THÁI", "", true);
-            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "FOAM_DAU", true); tenTb("ĐÈN BÁO VỊ TRÍ HỌNG NƯỚC", "DEN_FIRE", true); tenTb("ĐÈN CHỈ VỊ TRÍ TRỤ NƯỚC CHỮA CHÁY", "DEN_FIRE", true); tenTb("TRỤ NƯỚC CHỮA CHÁY", "NUOC_TRU", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
+            tenTb("LOA ÂM TRẦN", "BC_LOA_TRAN", true); tenTb("ĐẦU PHUN FOAM", "FOAM_DAU", true); tenTb("ĐÈN BÁO VỊ TRÍ HỌNG NƯỚC", "DEN_FIRE", true); tenTb("ĐÈN CHỈ VỊ TRÍ TRỤ NƯỚC CHỮA CHÁY", "DEN_FIRE", true); tenTb("THIẾT BỊ CHỈ THỊ BÊN NGOÀI NHÀ (CHỮ FIRE)", "BC_CHI_THI_NGOAI", true); tenTb("TRỤ NƯỚC CHỮA CHÁY", "NUOC_TRU", true); tenTb("KHỐI LƯỢNG THÉP", "", false); tenTb("FS", "", false); tenTb("EM", "", false);
 
             // đường kính ngoài: 42,4 ⇒ DN32; 114,3 ⇒ DN100; 76,1 ⇒ DN65. Ø16, D20, C10 là thép
             foreach (string[] c in new[] { new[] { "SP-DN80", "80" }, new[] { "STKD42", "32" }, new[] { "Þ114", "100" }, new[] { "%%C76", "65" }, new[] { "ỐNG D100", "100" }, new[] { "DN70", "65" }, new[] { "Þ16", "0" }, new[] { "D20", "0" }, new[] { "%%C10", "0" }, new[] { "DN1000", "0" }, new[] { "", "0" } })
