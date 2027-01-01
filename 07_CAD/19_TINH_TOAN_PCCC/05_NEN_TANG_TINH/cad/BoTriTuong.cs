@@ -70,7 +70,7 @@ namespace TKPCCC
         class BtNen
         {
             public GoiSpec G; public MatBangMp Mb; public BtDuong Duong;
-            public bool TangTren;                      // đọc được tên tầng và không phải tầng trệt: cửa ra chỗ trống có thể là ban công
+            public bool TangTret;                      // tên mặt bằng nói chắc là tầng trệt: chỉ khi đó cửa ra chỗ trống mới chắc là lối ra, không phải ban công
             public List<BtLoiRa> Ra = new List<BtLoiRa>();
             public List<BtDo> Dat = new List<BtDo>();
             public List<BtKhoi> Chan = new List<BtKhoi>(), Chu = new List<BtKhoi>(), Canh = new List<BtKhoi>();
@@ -106,11 +106,12 @@ namespace TKPCCC
                     if (BtDoanHanhLang(q)) { q.HanhLang = false; q.Ten = Regex.Replace(q.Ten, BT_TEN_DOAN, "Vùng $1"); }
                     if (BtLoiDi(q)) throw new System.Exception(noi + " là " + q.Ten + " theo chữ ghi trên bản vẽ: sai thì sửa chữ đó");
                 }
+            bool coTret = DocTenMatBang(g.Db).Exists(t => t.So == 0.9); // tính cả tờ nằm ngoài "hop": nhà có TRỆT thì TẦNG 1 là lầu một
             List<BtNen> kq = new List<BtNen>();
             foreach (MatBangMp mb in ds)
             {
                 BtNen n = new BtNen { G = g, Mb = mb };
-                n.TangTren = mb.Ten != "" && mb.Ten != "TRET" && (mb.Ten != "T1" || ds.Exists(x => x.Ten == "TRET"));
+                n.TangTret = mb.Ten == "TRET" || mb.Ten == "T1" && mb.SoTang == 1 && !coTret;
                 n.Duong = new BtDuong(n, c => c.A >= 0 && c.B >= 0 && BtDiDuoc(mb.Phong[c.A]) && BtDiDuoc(mb.Phong[c.B]));
                 n.Chan.AddRange(mb.Tb.Select(t => new BtKhoi { X = t.X, Y = t.Y, Ux = 1, A = BT_NUA, B = BT_NUA }));
                 BtGomChu(n);
@@ -177,8 +178,8 @@ namespace TKPCCC
                             double x = wx * Math.Cos(g) - wy * Math.Sin(g), y = wx * Math.Sin(g) + wy * Math.Cos(g);
                             thoang = thoang && !mb.Vach.BiChan(c.X + 0.5 * wx, c.Y + 0.5 * wy, c.X + 0.5 * wx + 30 * x, c.Y + 0.5 * wy + 30 * y, LoaiVach.Tuong);
                         }
-                        r.Loai = thoang ? "ra ngoài" : "chưa rõ"; r.Chac = r.Chac && thoang && !nen.TangTren;
-                        r.LyDo = o + " của " + mb.Phong[t].Ten + (thoang ? " mở ra chỗ trống ngoài nhà" + (nen.TangTren ? ", tầng " + mb.Ten + " không phải tầng trệt: có thể là ban công, sân thượng" : mb.Ten == "" ? " (không đọc được tên tầng: là tầng trên thì có thể là ban công)" : "") : ", ngoài cửa còn tường: có thể là phòng, ban công chưa có vùng");
+                        r.Loai = thoang ? "ra ngoài" : "chưa rõ"; r.Chac = r.Chac && thoang && nen.TangTret;
+                        r.LyDo = o + " của " + mb.Phong[t].Ten + (thoang ? " mở ra chỗ trống ngoài nhà" + (nen.TangTret ? "" : (mb.Ten == "" ? ", không đọc được tên tầng" : ", tầng " + mb.Ten + " không chắc là tầng trệt") + ": có thể là ban công, sân thượng") : ", ngoài cửa còn tường: có thể là phòng, ban công chưa có vùng");
                         if (!thoang)
                         {
                             // Nói cho người gọi thứ nhìn thấy ngay ngoài cửa: vế thang, tên phòng
@@ -250,6 +251,7 @@ namespace TKPCCC
                 foreach (BtLoiRa r in lr) ra.Add(gan(new Dictionary<string, object> { { "p", n.Ra2(r.C.X, r.C.Y) }, { "loai", r.Loai }, { "chac", r.Chac }, { "ly_do", r.LyDo } }));
                 if (lr.Count == 0) bao.Add((tang == "" ? "" : tang + ": ") + "không thấy lối ra nào của tầng: soát cửa buồng thang, cửa ra ngoài trên bản vẽ, rồi tự khai loi_ra");
                 else if (lr.Exists(r => !r.Chac)) bao.Add((tang == "" ? "" : tang + ": ") + "có lối ra chưa chắc (chac = false): xem bản vẽ, chỉ khai vào loi_ra cửa đúng là lối thoát nạn");
+                if (tang == "" && lr.Exists(r => r.Loai == "ra ngoài")) bao.Add("không đọc được tên tầng có số nên chưa biết cửa ra chỗ trống là lối ra ở tầng trệt hay ra ban công: ghi chữ MẶT BẰNG TẦNG TRỆT, TẦNG 1, TẦNG 2... cạnh mặt bằng, hoặc tự xác nhận từng cửa rồi mới khai vào loi_ra");
                 for (int i = 0; i < n.Mb.Phong.Count; i++)
                 {
                     PhongMp p = n.Mb.Phong[i]; int cua = n.Mb.Cua.Count(c => c.Loai == LoaiVach.Cua && (c.A == i || c.B == i));
@@ -269,61 +271,178 @@ namespace TKPCCC
         static double[] BtGiua(PhongMp p) { LuoiDiem l = new LuoiDiem(p, 0.5); int k = Enumerable.Range(0, l.Trong.Length).Where(i => l.Trong[i]).DefaultIfEmpty(0).OrderByDescending(i => Math.Round(l.Cach[i], 2)).First(); return new double[] { l.X(k), l.Y(k) }; }
 
         // ---------- quãng đường đi ----------
-        /// Quãng đường ngắn nhất qua nhiều phòng: trong phòng theo TimDuong.QuangDuong, sang phòng khác qua các cửa đi được. Điểm = {x, y, số phòng}.
-        /// Giữa đường chỉ đi hành lang, sảnh; không còn lối nào như thế mới xuyên phòng khác (ít phòng nhất), kèm cảnh báo.
+        /// Quãng đường đi của cả tầng trên MỘT lưới ô; mũi tên, chỗ cần biển, khoảng cách giữa các biển, các nút đều đọc từ đây. Điểm = {x, y, số phòng}.
+        /// Trong phòng đi được mọi chỗ không có tường, kính, ranh phòng chắn; sang phòng khác qua cửa, ô trống; hai vùng hành lang, sảnh giáp nhau không có gì chắn thì thông thẳng.
+        /// Giữa đường chỉ đi hành lang, sảnh; không còn lối nào như thế mới xuyên phòng khác (ít phòng nhất).
         class BtDuong
         {
-            const double PHAT = 1e6; // m cộng thêm cho mỗi phòng phải xuyên qua, trừ ra lúc trả kết quả
-            readonly BtNen n; readonly MatBangMp mb; readonly bool[] loiDi; readonly HashSet<int> daBao = new HashSet<int>(); readonly List<CuaMp> cua; readonly Dictionary<int, Func<double[], double>> nho = new Dictionary<int, Func<double[], double>>();
-            public BtDuong(BtNen n, Func<CuaMp, bool> diDuoc) { this.n = n; mb = n.Mb; loiDi = mb.Phong.Select(BtLoiDi).ToArray(); cua = mb.Cua.Where(c => (c.Loai == LoaiVach.Cua || c.Loai == LoaiVach.LoMo) && diDuoc(c)).ToList(); }
+            const double PHAT = 1e6;                 // m cộng thêm cho mỗi phòng phải xuyên qua
+            const double O = 0.25, KHE = 0.6;        // m: cạnh ô; hai vùng hành lang, hay hai mảnh của cùng một hành lang, hở nhau tới thế (bề dày tường) vẫn là giáp nhau
+            class Truong { public double[] D; public int[] Qua; } // Qua: ô cuối cùng của phòng vừa phải xuyên, -1 = không xuyên phòng nào
+            readonly BtNen n; readonly MatBangMp mb; readonly bool[] loiDi; readonly Func<CuaMp, bool> diDuoc; readonly HashSet<int> daBao = new HashSet<int>();
+            readonly Dictionary<string, Truong> nho = new Dictionary<string, Truong>();
+            double x0, y0, o; int nx, ny; int[] phong; byte[] mo; CoVach ranh;      // mo: 1 = sang được ô bên phải, 2 = lên được ô trên
+            readonly Dictionary<int, List<int>> noi = new Dictionary<int, List<int>>(); // ô nối nhau qua cửa, qua khe giữa hai vùng
+            public BtDuong(BtNen n, Func<CuaMp, bool> diDuoc) { this.n = n; mb = n.Mb; this.diDuoc = diDuoc; loiDi = mb.Phong.Select(BtLoiDi).ToArray(); }
 
-            Func<double[], double> Trong(int i, double[] tu) { return TimDuong.QuangDuong(mb.Phong[i].Bien, mb.Phong[i].Lo, new List<double[]> { tu }); }
-            /// Tim ô cửa nằm trong ruột tường, ngoài ranh phòng: dời vào mép phòng i, không thì phép đo trong phòng lõm coi là không tới được và đo thẳng xuyên tường.
-            double[] TaiCua(int i, int d) { return mb.Phong[i].KeoVao(cua[d].X, cua[d].Y, 0.05); }
-            double TuCua(int i, int d, double[] p)
-            {
-                Func<double[], double> f; int k = d * 2 + (cua[d].A == i ? 0 : 1);
-                if (!nho.TryGetValue(k, out f)) nho[k] = f = Trong(i, TaiCua(i, d));
-                return f(p);
-            }
+            double X(int k) { return x0 + (k % nx + 0.5) * o; }
+            double Y(int k) { return y0 + (k / nx + 0.5) * o; }
+            double Cach(int a, int b) { return TinhDoRoi.Cach(new double[] { X(a), Y(a) }, new double[] { X(b), Y(b) }); }
+            bool Chan(double ax, double ay, double bx, double by) { return mb.Vach.BiChan(ax, ay, bx, by, LoaiVach.Tuong | LoaiVach.Kinh) || ranh.BiChan(ax, ay, bx, by); }
+            void Noi(int a, int b) { foreach (int k in new int[] { a, b }) { List<int> l; if (!noi.TryGetValue(k, out l)) noi[k] = l = new List<int>(); l.Add(a + b - k); } }
 
-            readonly Dictionary<string, Func<double[], double>> nhoTu = new Dictionary<string, Func<double[], double>>();
-            /// Hàm đo từ s tới một điểm, m; không có đường tới thì double.MaxValue.
-            public Func<double[], double> Tu(double[] s)
+            /// Các ô cách (x, y) không quá r m, gần trước.
+            IEnumerable<int> Quanh(double x, double y, double r)
             {
-                string k = s[0].ToString("R") + "|" + s[1].ToString("R") + "|" + s[2]; Func<double[], double> f;
-                return nhoTu.TryGetValue(k, out f) ? f : nhoTu[k] = Do(s);
-            }
-            Func<double[], double> Do(double[] s)
-            {
-                int i0 = (int)s[2]; Func<double[], double> f0 = Trong(i0, s);
-                double[] xa = cua.Select((c, d) => c.A == i0 || c.B == i0 ? f0(TaiCua(i0, d)) : double.MaxValue).ToArray(); bool[] xong = new bool[xa.Length];
-                int[] truoc = xa.Select(x => -1).ToArray(), qua = xa.Select(x => i0).ToArray(); // cửa đi trước đó, phòng nằm giữa hai cửa
-                while (true)
-                {
-                    int k = -1; for (int i = 0; i < xa.Length; i++) if (!xong[i] && xa[i] < double.MaxValue && (k < 0 || xa[i] < xa[k])) k = i;
-                    if (k < 0) break;
-                    xong[k] = true;
-                    foreach (int p in new int[] { cua[k].A, cua[k].B })
-                        for (int i = 0; i < xa.Length; i++)
-                        {
-                            if (xong[i] || cua[i].A != p && cua[i].B != p) continue;
-                            double d = xa[k] + TuCua(p, k, TaiCua(p, i)) + (p == i0 || loiDi[p] ? 0 : PHAT);
-                            if (d < xa[i]) { xa[i] = d; truoc[i] = k; qua[i] = p; }
-                        }
-                }
-                return delegate(double[] p)
-                {
-                    int i = (int)p[2], c = -1; double d = i == i0 ? f0(p) : double.MaxValue;
-                    for (int k = 0; k < xa.Length; k++) if (xa[k] < d && (cua[k].A == i || cua[k].B == i)) { double x = xa[k] + TuCua(i, k, p); if (x < d) { d = x; c = k; } }
-                    if (d < PHAT || d == double.MaxValue) return d;
-                    for (; c >= 0; c = truoc[c])
+                List<KeyValuePair<double, int>> kq = new List<KeyValuePair<double, int>>();
+                for (int i = Math.Max(0, (int)((x - r - x0) / o)); i <= Math.Min(nx - 1, (int)((x + r - x0) / o)); i++)
+                    for (int j = Math.Max(0, (int)((y - r - y0) / o)); j <= Math.Min(ny - 1, (int)((y + r - y0) / o)); j++)
                     {
-                        int q = qua[c]; if (q == i0 || loiDi[q] || !daBao.Add(q)) continue;
-                        double[] g = BtGiua(mb.Phong[q]); n.Bao.Add("không thấy đường nào chỉ theo hành lang, sảnh nên đang tính đi xuyên " + mb.Phong[q].Ten + " " + n.O(g[0], g[1]) + ": phòng đó khoá thì không đi được, soát cửa trên bản vẽ");
+                        double d = TinhDoRoi.Cach(new double[] { X(i), Y(j * nx) }, new double[] { x, y }); if (d <= r) kq.Add(new KeyValuePair<double, int>(d, j * nx + i));
                     }
-                    return d % PHAT;
+                return kq.OrderBy(k => k.Key).Select(k => k.Value);
+            }
+            /// Ô trống của phòng i gần (x, y) nhất, trong 1,2 m; -1 = không có.
+            int OTrong(int i, double x, double y) { return Quanh(x, y, 1.2).Where(k => phong[k] == i && !mb.Vach.TrongTuong(X(k), Y(k))).DefaultIfEmpty(-1).First(); }
+
+            void Dung()
+            {
+                List<double[]> d = mb.Phong.SelectMany(p => p.Bien).ToList(); const double LE = 1; // m: viền trống quanh lưới
+                x0 = d.Min(q => q[0]) - LE; y0 = d.Min(q => q[1]) - LE; double w = d.Max(q => q[0]) + LE - x0, h = d.Max(q => q[1]) + LE - y0;
+                o = Math.Max(O, Math.Sqrt(w * h / 1e6)); nx = (int)(w / o) + 1; ny = (int)(h / o) + 1;
+                int[] ph = Enumerable.Repeat(-1, nx * ny).ToArray(); mo = new byte[ph.Length];
+                ranh = new CoVach(mb.Phong.SelectMany(p => p.Lo.Concat(new List<double[]>[] { p.Bien })).Select(v => new Vach(LoaiVach.Tuong, true, v.ToArray())).ToList());
+                for (int i = 0; i < mb.Phong.Count; i++)
+                {
+                    KiemEsc(); PhongMp p = mb.Phong[i];
+                    for (int b = (int)((p.Bien.Min(q => q[1]) - y0) / o); b <= (int)((p.Bien.Max(q => q[1]) - y0) / o); b++)
+                        for (int a = (int)((p.Bien.Min(q => q[0]) - x0) / o); a <= (int)((p.Bien.Max(q => q[0]) - x0) / o); a++)
+                            if (ph[b * nx + a] < 0 && p.Trong(X(a), Y(b * nx))) ph[b * nx + a] = i;
+                }
+                phong = ph;
+                for (int k = 0; k < ph.Length; k++)
+                {
+                    if ((k & 1023) == 0) KiemEsc();
+                    if (ph[k] < 0) continue;
+                    double x = X(k), y = Y(k); bool sat = mb.Vach.Gan(x, y, 1.1 * o) || ranh.Gan(x, y, 1.1 * o);
+                    foreach (int b in new int[] { 1, 2 })
+                    {
+                        int buoc = b == 1 ? 1 : nx;
+                        if (ph[k + buoc] == ph[k]) { if (!sat || !Chan(x, y, X(k + buoc), Y(k + buoc))) mo[k] |= (byte)b; continue; }
+                        if (!loiDi[ph[k]]) continue;
+                        int c = 1; while (ph[k + c * buoc] < 0 && (c + 1) * o <= KHE + o) c++;
+                        int s = k + c * buoc; if (ph[s] < 0 || !loiDi[ph[s]] || mb.Vach.BiChan(x, y, X(s), Y(s))) continue;
+                        if (c == 1) mo[k] |= (byte)b; else Noi(k, s);
+                    }
+                }
+                foreach (CuaMp c in mb.Cua.Where(c => (c.Loai == LoaiVach.Cua || c.Loai == LoaiVach.LoMo) && diDuoc(c)))
+                {
+                    double nua = c.Loai == LoaiVach.LoMo ? Math.Max(0, c.Rong / 2 - 0.3) : 0; // ô trống rộng thì đi chỗ nào cũng được, cửa thì qua giữa ô
+                    for (double t = -nua; t <= nua + 1e-9; t += 0.5)
+                    {
+                        double x = c.X + c.Ux * t, y = c.Y + c.Uy * t; int a = OTrong(c.A, x - c.Uy * 0.3, y + c.Ux * 0.3), b = OTrong(c.B, x + c.Uy * 0.3, y - c.Ux * 0.3);
+                        if (a >= 0 && b >= 0) Noi(a, b);
+                    }
+                }
+            }
+
+            /// Loang từ s ra cả tầng (fast marching: quãng đường theo mọi hướng, không chỉ dọc ngang).
+            Truong Loang(double[] s)
+            {
+                string khoa = s[0].ToString("R") + "|" + s[1].ToString("R") + "|" + s[2]; Truong t; if (nho.TryGetValue(khoa, out t)) return t;
+                if (phong == null) Dung();
+                int i0 = (int)s[2]; double[] d = Enumerable.Repeat(double.MaxValue, phong.Length).ToArray(); int[] qua = Enumerable.Repeat(-1, phong.Length).ToArray(); bool[] xong = new bool[phong.Length];
+                List<KeyValuePair<double, int>> dong = new List<KeyValuePair<double, int>>(); // đống nhị phân, nhỏ nhất ở đầu
+                Action<int, double, int> ghi = (k, v, q) =>
+                {
+                    if (xong[k] || v >= d[k]) return;
+                    d[k] = v; qua[k] = q; int i = dong.Count; KeyValuePair<double, int> moi = new KeyValuePair<double, int>(v, k); dong.Add(moi);
+                    for (int cha; i > 0 && dong[cha = (i - 1) / 2].Key > v; i = cha) dong[i] = dong[cha];
+                    dong[i] = moi;
                 };
+                // Nguồn ở cửa, sát tường: dời vào phòng. Quanh nguồn đo thẳng, lưới sai nhiều nhất ở đó
+                double[] g = mb.Phong[i0].KeoVao(s[0], s[1], 0.1); double ho = TinhDoRoi.Cach(s, g); Func<int, double> toi = k => ho + TinhDoRoi.Cach(g, new double[] { X(k), Y(k) });
+                foreach (int k in Quanh(g[0], g[1], 1)) if (phong[k] == i0 && !Chan(g[0], g[1], X(k), Y(k))) ghi(k, toi(k), -1);
+                if (dong.Count == 0) { int k = OTrong(i0, g[0], g[1]); if (k >= 0) ghi(k, toi(k), -1); }
+                for (int dem = 0; dong.Count > 0; dem++)
+                {
+                    if ((dem & 4095) == 0) KiemEsc();
+                    int k = dong[0].Value; KeyValuePair<double, int> cuoi = dong[dong.Count - 1]; dong.RemoveAt(dong.Count - 1);
+                    if (dong.Count > 0)
+                    {
+                        int i = 0;
+                        for (int c; (c = 2 * i + 1) < dong.Count; i = c) { if (c + 1 < dong.Count && dong[c + 1].Key < dong[c].Key) c++; if (dong[c].Key >= cuoi.Key) break; dong[i] = dong[c]; }
+                        dong[i] = cuoi;
+                    }
+                    if (xong[k]) continue;
+                    xong[k] = true;
+                    if ((mo[k] & 1) != 0) ghi(k + 1, Ke(d, xong, k + 1), qua[k]);
+                    if ((mo[k] & 2) != 0) ghi(k + nx, Ke(d, xong, k + nx), qua[k]);
+                    if ((mo[k - 1] & 1) != 0) ghi(k - 1, Ke(d, xong, k - 1), qua[k]);
+                    if ((mo[k - nx] & 2) != 0) ghi(k - nx, Ke(d, xong, k - nx), qua[k]);
+                    List<int> sang; if (!noi.TryGetValue(k, out sang)) continue;
+                    foreach (int j in sang) { bool xuyen = phong[j] != phong[k] && phong[k] != i0 && !loiDi[phong[k]]; ghi(j, d[k] + Cach(k, j) + (xuyen ? PHAT : 0), xuyen ? k : qua[k]); }
+                }
+                return nho[khoa] = new Truong { D = d, Qua = qua };
+            }
+            /// Quãng đường ở ô k tính từ các ô kề đã xong.
+            double Ke(double[] d, bool[] xong, int k)
+            {
+                double a = Math.Min((mo[k - 1] & 1) != 0 && xong[k - 1] ? d[k - 1] : double.MaxValue, (mo[k] & 1) != 0 && xong[k + 1] ? d[k + 1] : double.MaxValue);
+                double b = Math.Min((mo[k - nx] & 2) != 0 && xong[k - nx] ? d[k - nx] : double.MaxValue, (mo[k] & 2) != 0 && xong[k + nx] ? d[k + nx] : double.MaxValue);
+                return Math.Abs(a - b) >= o ? Math.Min(a, b) + o : (a + b + Math.Sqrt(2 * o * o - (a - b) * (a - b))) / 2;
+            }
+            /// Quãng đường đọc ở điểm p; ke: ô đã lấy, -1 = không có đường tới.
+            double Doc(double[] d, double[] p, out int ke)
+            {
+                ke = -1; double m = double.MaxValue; int i0 = (int)Math.Floor((p[0] - x0) / o - 0.5), j0 = (int)Math.Floor((p[1] - y0) / o - 0.5);
+                for (int r = 0; r <= 2 && ke < 0; r += 2)
+                    for (int i = Math.Max(0, i0 - r); i <= Math.Min(nx - 1, i0 + 1 + r); i++)
+                        for (int j = Math.Max(0, j0 - r); j <= Math.Min(ny - 1, j0 + 1 + r); j++)
+                        {
+                            int k = j * nx + i; if (phong[k] != (int)p[2] || d[k] == double.MaxValue) continue;
+                            double dx = X(k) - p[0], dy = Y(k) - p[1], v = d[k] + Math.Sqrt(dx * dx + dy * dy); if (v < m) { m = v; ke = k; }
+                        }
+                return m;
+            }
+
+            /// Hàm đo từ s tới một điểm, còn cộng PHAT cho mỗi phòng phải xuyên: để so các đường với nhau. Không có đường tới thì double.MaxValue.
+            public Func<double[], double> Tho(double[] s) { Truong t = Loang(s); return p => { int k; return Doc(t.D, p, out k); }; }
+            /// Hàm đo từ s tới một điểm, m.
+            public Func<double[], double> Tu(double[] s) { Func<double[], double> f = Tho(s); return p => Met(f(p)); }
+            public static double Met(double d) { return d == double.MaxValue ? d : d % PHAT; }
+
+            /// Cảnh báo các phòng phải đi xuyên để từ mỗi điểm của can tới được điểm gần nhất trong toi.
+            public void BaoXuyen(List<double[]> toi, IEnumerable<double[]> can)
+            {
+                List<Truong> ds = toi.Select(Loang).ToList();
+                foreach (double[] p in can)
+                {
+                    double m = double.MaxValue; int c = -1; Truong gan = null; foreach (Truong t in ds) { int k; double v = Doc(t.D, p, out k); if (v < m) { m = v; c = t.Qua[k]; gan = t; } }
+                    for (; c >= 0; c = gan.Qua[c])
+                    {
+                        if (!daBao.Add(phong[c])) continue;
+                        double[] g = BtGiua(mb.Phong[phong[c]]); n.Bao.Add("không thấy đường nào chỉ theo hành lang, sảnh nên đang tính đi xuyên " + mb.Phong[phong[c]].Ten + " " + n.O(g[0], g[1]) + ": phòng đó khoá thì không đi được, soát cửa trên bản vẽ");
+                    }
+                }
+            }
+
+            /// Phòng ở điểm (x, y), đọc theo ô; -1 = ngoài mọi phòng.
+            public int PhongTai(double x, double y) { if (phong == null) Dung(); int i = (int)Math.Floor((x - x0) / o), j = (int)Math.Floor((y - y0) / o); return i < 0 || j < 0 || i >= nx || j >= ny ? -1 : phong[j * nx + i]; }
+
+            /// Điểm mẫu chỗ người đi trong phòng i: mỗi mảnh 1 m một điểm, chỗ xa ranh nhất của mảnh, bỏ chỗ sát tường.
+            public List<double[]> Mau(int i)
+            {
+                if (phong == null) Dung();
+                Dictionary<long, double[]> kq = new Dictionary<long, double[]>(); int manh = Math.Max(1, (int)Math.Round(1 / o));
+                for (int k = 0; k < phong.Length; k++)
+                {
+                    if (phong[k] != i) continue;
+                    long m = (long)(k / nx / manh) * nx + k % nx / manh; double c = mb.Phong[i].ToiRanh(X(k), Y(k)); double[] cu;
+                    if (c < 0.35 || kq.TryGetValue(m, out cu) && cu[3] >= c - 1e-6 || mb.Vach.Gan(X(k), Y(k), 0.3) || mb.Vach.TrongTuong(X(k), Y(k))) continue;
+                    kq[m] = new double[] { X(k), Y(k), i, c };
+                }
+                return kq.Values.ToList();
             }
         }
 
@@ -587,9 +706,10 @@ namespace TKPCCC
                     if (sau.Count < con.Count) break;
                     d = null;
                 }
-                if (d == null) return con;
+                if (d == null) break;
                 n.Them(d); co.Add(BtDiem(d)); con = sau;
             }
+            n.Duong.BaoXuyen(co, can);
             return con;
         }
 

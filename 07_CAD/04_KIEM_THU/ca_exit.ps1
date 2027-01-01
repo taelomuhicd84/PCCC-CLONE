@@ -3,11 +3,14 @@
 #   L: hanh lang chu L, loi ra o tuong ben, cach goc 5 m. X: y nhu L, xoay 30 do. S: hanh lang mo vao sanh, hai vung rieng, cua o dau sanh. T: chu T ra o dau than.
 #   H: hanh lang 24 m, cua trong hoc giua tuong. U: hanh lang chu U om hoi truong thong hai canh. Q: hai hanh lang chi noi qua hoi truong. K: hai hanh lang 40 m khong thong nhau.
 #   M: mat kinh ho 8,4 m. B: hai tang, cua ra cho trong. P: phong hep khong ten, phong ten go phong TCVN3.
+# Ban ve ex2: N: nha 24 phong quanh 4 loi, hanh lang ve mot vung bao. R1, R2, R4, R12: hanh lang vong quanh 1, 2, 4, 12 loi (72 phong), vung do rai_phong nhan. V: hai hanh lang ngang, nhanh dung, sanh, 4 vung, giao diem hai tim nam ngoai ca hai vung.
+#   Q2: nhu Q, moi hanh lang co loi ra rieng. H2: hanh lang 40 m, hoc nong 1 m. M2: so do canh mat kinh. C*: cua ban cong, nhieu cach ghi ten tang.
+# Moi bien co mui ten, moi cho dung trong hanh lang deu kiem bang lop ExLoang o duoi: tu loang tren tuong, cua cua chinh mat bang thu, khong goi ham nao cua plugin.
 try {
 $env:TKPCCC_CAD_HANG_DOI = "$T\hd"; $env:TKPCCC_TT_DIR = "$GOC\07_CAD\19_TINH_TOAN_PCCC"
 Copy-Item "$GOC\03_DU_LIEU\bo_tri_chuong_exit.json" $T
-$exO = @{}; $exTuong = @{}  # ten mat bang -> {x0, goc}; cac doan tuong {x1, y1, x2, y2} de tinh tam nhin
-function ExDat($ten, $x0, $goc) { $script:exTen = $ten; $exO[$ten] = @($x0, ($goc * [Math]::PI / 180)); $exTuong[$ten] = New-Object Collections.ArrayList }
+$exO = @{}; $exTuong = @{}; $exCuaDs = @{}  # ten mat bang -> {x0, goc}; cac doan tuong {x1, y1, x2, y2}; cac cua {x, y, ve x, ve y}
+function ExDat($ten, $x0, $goc) { $script:exTen = $ten; $exO[$ten] = @($x0, ($goc * [Math]::PI / 180)); $exTuong[$ten] = New-Object Collections.ArrayList; $exCuaDs[$ten] = New-Object Collections.ArrayList }
 function ExRa($ten, $x, $y) { $g = $exO[$ten]; , @([Math]::Round($g[0] + $x * [Math]::Cos($g[1]) - $y * [Math]::Sin($g[1]), 3), [Math]::Round($x * [Math]::Sin($g[1]) + $y * [Math]::Cos($g[1]), 3)) }
 function ExVao($ten, $x, $y) { $g = $exO[$ten]; $x -= $g[0]; , @(($x * [Math]::Cos($g[1]) + $y * [Math]::Sin($g[1])), (-$x * [Math]::Sin($g[1]) + $y * [Math]::Cos($g[1]))) }
 function ExP($x, $y) { $q = ExRa $exTen $x $y; "[$($q[0]),$($q[1])]" }
@@ -16,7 +19,7 @@ function ExTuong($ds, [switch]$kin) {
   for ($i = 1; $i -lt $ds.Count + [int][bool]$kin; $i++) { $b = $ds[$i % $ds.Count]; [void]$exTuong[$exTen].Add(@($ds[$i - 1][0], $ds[$i - 1][1], $b[0], $b[1])) }
   "{`"op`":`"tuong`",`"d`":200,`"p`":$(ExDs $ds)$(if ($kin) { ',"kin":true' })}"
 }
-function ExCua($x, $y, $vx, $vy) { "{`"op`":`"cua`",`"p`":$(ExP $x $y),`"w`":1000,`"ve`":$(ExP $vx $vy),`"mo`":`"trai`"}" }
+function ExCua($x, $y, $vx, $vy) { [void]$exCuaDs[$exTen].Add(@($x, $y, $vx, $vy)); "{`"op`":`"cua`",`"p`":$(ExP $x $y),`"w`":1000,`"ve`":$(ExP $vx $vy),`"mo`":`"trai`"}" }
 function ExChu($x, $y, $chu) { "{`"op`":`"chu`",`"l`":`"TEN PHONG`",`"t`":`"$chu`",`"p`":$(ExP $x $y),`"cao`":250,`"can`":`"giua`"}" }
 function ExVung($ds) { "{`"op`":`"net`",`"l`":`"PCCC_VUNG`",`"kin`":true,`"p`":$(ExDs $ds)}" }
 function ExHcn($x0, $y0, $x1, $y1) { , @(@($x0, $y0), @($x1, $y0), @($x1, $y1), @($x0, $y1)) }
@@ -59,26 +62,139 @@ $exVe = @($exThu | ForEach-Object { ExOp $_ $exHop[$_] (ExLoiRa $_ $exCua[$_]) }
 ExGhi 'ex_ve' $exVe; ExGhi 'ex_lai' $exVe
 ExGhi 'ex_anh' @($exThu | ForEach-Object { $h = $exHop[$_]; $x = $exO[$_][0]; "{`"op`":`"anh`",`"hop`":[$($x + $h[0]),$($h[1]),$($x + $h[2]),$($h[3])],`"rong`":1600}" })
 # Ten block, diem chen, goc cua tung bien chi huong
-$exLisp = (@"
-(defun exdoc (/ o s i e) (setq o (open "$($T -replace '\\', '/')/ex_khoi.txt" "w") s (ssget "X" '((0 . "INSERT") (2 . "DEN_EXIT_HUONG*"))) i 0)
+function ExLisp($tep) { (@"
+(defun exdoc (/ o s i e) (setq o (open "$($T -replace '\\', '/')/$tep" "w") s (ssget "X" '((0 . "INSERT") (2 . "DEN_EXIT_HUONG*"))) i 0)
  (if s (repeat (sslength s) (setq e (entget (ssname s i)) i (1+ i))
  (write-line (strcat (cdr (assoc 2 e)) " " (rtos (cadr (assoc 10 e)) 2 1) " " (rtos (caddr (assoc 10 e)) 2 1) " " (rtos (* 180 (/ (cdr (assoc 50 e)) pi)) 2 3)) o))) (close o) (princ))
-"@) -replace '\r?\n', ''
-[void](ChayKb 'ex' (@(@('ex_nen', 'ex_b1', 'ex_ve', 'ex_lai', 'ex_anh') | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" }) + $exLisp + '(exdoc)'))
+"@) -replace '\r?\n', '' }
+[void](ChayKb 'ex' (@(@('ex_nen', 'ex_b1', 'ex_ve', 'ex_lai', 'ex_anh') | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" }) + (ExLisp 'ex_khoi.txt') + '(exdoc)'))
 # Ban ve rieng: block DEN_EXIT_HUONG thay bang hinh mot net lien rong bang bien, co chu.
 $exKhoi = '(progn (entmake ''((0 . "BLOCK") (2 . "DEN_EXIT_HUONG") (70 . 0) (10 0.0 0.0 0.0))) (entmake ''((0 . "LWPOLYLINE") (100 . "AcDbEntity") (100 . "AcDbPolyline") (90 . 4) (70 . 1) (10 -200.0 -80.0) (10 200.0 0.0) (10 -200.0 80.0) (10 -150.0 0.0))) (entmake ''((0 . "TEXT") (10 -60.0 -20.0 0.0) (40 . 40.0) (1 . "EXIT"))) (entmake ''((0 . "ENDBLK"))) (princ))'
 ExGhi 'exb_ve' @((ExOp 'K' $exHop.K (ExLoiRa 'K' $exCua.K)), '{"op":"dem"}')
 [void](ChayKb 'exb' @('PCCC_LIB', 'Nap', $exKhoi, 'PCCC_SPEC', "$T\ex_nen.json", 'PCCC_SPEC', "$T\exb_ve.json"))
 
-# ---------- kiem ----------
-$exKq = DocKq 'ex_ve'; $exB1 = DocKq 'ex_b1'; $exLai = DocKq 'ex_lai'
-$exBien = @{}; foreach ($k in $exThu) { $exBien[$k] = @() } # {x, y, mui ten x, y} theo toa do cua mat bang; mui ten 0, 0 = bien hai huong, EXIT tren cua
-foreach ($d in Get-Content "$T\ex_khoi.txt") {
-  $v = $d -split ' '; $ten = $exThu | Where-Object { [double]$v[1] -gt $exO[$_][0] - 30000 -and [double]$v[1] -lt $exO[$_][0] + 60000 } | Select-Object -First 1; if (-not $ten) { continue }
-  $p = ExVao $ten ([double]$v[1]) ([double]$v[2]); $g = [double]$v[3] * [Math]::PI / 180 - $exO[$ten][1]; $s = if ($v[0] -match '_HAI$') { 0 } elseif ($v[0] -match '_TRAI$') { -1 } else { 1 }
-  $exBien[$ten] += , @($p[0], $p[1], ($s * [Math]::Cos($g)), ($s * [Math]::Sin($g)))
+function ExNhaLoi($ten, $x0, $bx, $by, [switch]$mayNhan) { # bx x by loi 18 x 14 m, moi loi 6 phong, hanh lang 2 m vong quanh tung loi, hai loi ra o hai tuong dau hoi
+  ExDat $ten $x0 0; $lx = $bx * 20000 + 2000; $ly = $by * 16000 + 2000
+  ExTuong (ExHcn 0 0 $lx $ly) -kin; if (-not $mayNhan) { ExVung (ExHcn 100 100 ($lx - 100) ($ly - 100)) }
+  foreach ($i in 0..($bx - 1)) { foreach ($j in 0..($by - 1)) {
+    $a = 2000 + 20000 * $i; $b = 2000 + 16000 * $j; ExTuong (ExHcn $a $b ($a + 18000) ($b + 14000)) -kin; ExTuong @(@($a, ($b + 7000)), @(($a + 18000), ($b + 7000)))
+    foreach ($k in 1, 2) { ExTuong @(@(($a + 6000 * $k), $b), @(($a + 6000 * $k), ($b + 14000))) }
+    foreach ($k in 0..2) { foreach ($tr in 0, 1) {
+      $x = $a + 6000 * $k; $y = $b + 7000 * $tr; ExChu ($x + 3000) ($y + 3500) "P.$($i + 1)$($j + 1)$($k * 2 + $tr + 1)"; if (-not $mayNhan) { ExVung (ExHcn ($x + 100) ($y + 100) ($x + 5900) ($y + 6900)) }
+      if ($tr) { ExCua ($x + 1500) ($b + 14000) ($x + 1500) ($b + 12000) } else { ExCua ($x + 1500) $b ($x + 1500) ($b + 2000) }
+    } }
+  } }
+  ExChu ($lx / 2) 1000 'HANH LANG'; ExCua 0 9000 -2000 9000; ExCua $lx ($ly - 9000) ($lx + 2000) ($ly - 9000)
+  $exHop[$ten] = @(-2500, -2500, ($lx + 2500), ($ly + 2500)); $exCua[$ten] = @(@(0, 9000), @($lx, ($ly - 9000)))
 }
-function ExCua2($ten) { foreach ($d in @($exKq.doc[[array]::IndexOf($exThu, $ten)].dat | Where-Object { $_.ma -eq 'DEN_EXIT' })) { , (ExVao $ten $d.p[0] $d.p[1]) } }
+$exHop += @{ V = @(-1500, -1500, 26500, 11500); Q2 = @(-1500, -3500, 15500, 43500); H2 = @(-1500, -1500, 41500, 6500); M2 = @(-1500, -1500, 9500, 15500) }
+$exCua += @{ V = @(, @(21100, 4900)); Q2 = @(@(13000, 0), @(1000, 40000)); H2 = @(, @(12000, 3000)); M2 = @(, @(0, 3000)) }
+$exNen2 = @(ExNhaLoi 'R1' 0 1 1 -mayNhan) + @(ExNhaLoi 'R2' 100000 2 1 -mayNhan) + @(ExNhaLoi 'R4' 200000 2 2 -mayNhan) + @(ExNhaLoi 'N' 300000 2 2) + @(ExNhaLoi 'R12' 1200000 4 3 -mayNhan) + @(
+  (ExDat 'V' 400000 0); (ExTuong @(@(-100, -100), @(19300, -100), @(19300, 1900), @(21100, 1900), @(21100, 7900), @(24600, 7900), @(24600, 9900), @(-100, 9900)) -kin); (ExTuong @(@(2000, 1900), @(17900, 1900), @(17900, 7900), @(2000, 7900)) -kin); (ExTuong @(@(19300, 7900), @(21100, 7900)))
+  (ExVung (ExHcn 0 0 19200 1800)); (ExVung (ExHcn 0 8000 24500 9800)); (ExVung (ExHcn 0 1800 1900 8000)); (ExVung @(@(19200, 2000), @(21000, 2000), @(21000, 7800), @(19200, 7800), @(19200, 8000), @(18000, 8000), @(18000, 1800), @(19200, 1800))); (ExCua 21100 4900 23100 4900); (ExChu 10000 900 'HANH LANG')
+  (ExDat 'Q2' 500000 0); (ExTuong (ExHcn 0 0 14000 40000) -kin); (ExTuong @(@(2000, 0), @(2000, 40000))); (ExTuong @(@(12000, 0), @(12000, 40000))); (ExCua 13000 0 13000 -2000); (ExCua 1000 40000 1000 42000); (ExCua 2000 5000 4000 5000); (ExCua 12000 5000 10000 5000)
+  (ExChu 1000 20000 'HANH LANG 1'); (ExChu 13000 20000 'HANH LANG 2'); (ExChu 7000 20000 'HOI TRUONG'); (ExVung (ExHcn 100 100 1900 39900)); (ExVung (ExHcn 2100 100 11900 39900)); (ExVung (ExHcn 12100 100 13900 39900))
+  (ExDat 'H2' 600000 0); (ExTuong @(@(0, 0), @(40000, 0), @(40000, 2000), @(12900, 2000), @(12900, 3000), @(11100, 3000), @(11100, 2000), @(0, 2000)) -kin); (ExCua 12000 3000 12000 5000); (ExChu 5000 1000 'HANH LANG')
+  (ExVung @(@(100, 100), @(39900, 100), @(39900, 1900), @(12800, 1900), @(12800, 2900), @(11200, 2900), @(11200, 1900), @(100, 1900)))
+  (ExDat 'M2' 700000 0); (ExTuong @(@(0, 1600), @(0, 0), @(8000, 0), @(8000, 14000), @(0, 14000), @(0, 10000))); (ExChu 4000 7000 'SHOWROOM'); (ExVung (ExHcn 100 100 7900 13900)))
+$exTang = @('', 'MAT BANG TANG DIEN HINH', 'MAT BANG LUNG', 'MAT BANG SAN THUONG', 'TANG 3', 'MAT BANG TANG 1', 'MAT BANG TANG TRET')
+$exB2 = @(foreach ($i in 0..6) {
+  $k = "C$i"; $exNen2 += @((ExDat $k (800000 + 50000 * $i) 0); (ExTuong (ExHcn 0 0 12000 8000) -kin); (ExTuong @(@(6000, 0), @(6000, 8000))); (ExCua 6000 4000 4000 4000); (ExCua 3000 0 3000 -2000); (ExChu 3000 5000 'PHONG NGU'); (ExChu 9000 5000 'SANH'); (ExVung (ExHcn 100 100 5900 7900)); (ExVung (ExHcn 6100 100 11900 7900)))
+  if ($exTang[$i]) { $exNen2 += ExChu 6000 -5000 $exTang[$i] }
+  ExOp $k @(-1500, -6500, 13500, 9500) })
+ExGhi 'ex2_nen' $exNen2; ExGhi 'ex2_b1' $exB2
+ExGhi 'ex2_vung' @('R1', 'R2', 'R4', 'R12' | ForEach-Object { ExOp $_ $exHop[$_] ',"ma":"BC_KHOI","chi_vung":true' } | ForEach-Object { $_ -replace '"den_exit"', '"rai_phong"' })
+$exThu2 = 'R1', 'R2', 'R4', 'V', 'Q2', 'H2', 'M2'
+ExGhi 'ex2_ve' @($exThu2 | ForEach-Object { ExOp $_ $exHop[$_] "$(ExLoiRa $_ $exCua[$_])$(if ($_ -eq 'M2') { ',"so_do":true' })" }); foreach ($k in 'N', 'R12') { ExGhi "ex2_$k" @(, (ExOp $k $exHop[$k] (ExLoiRa $k $exCua[$k]))) }
+ExGhi 'ex2_anh' @($exThu2 + 'N', 'R12' | ForEach-Object { $h = $exHop[$_]; $x = $exO[$_][0]; "{`"op`":`"anh`",`"hop`":[$($x + $h[0]),$($h[1]),$($x + $h[2]),$($h[3])],`"rong`":1600}" })
+[void](ChayKb 'ex2' (@(@('ex2_nen', 'ex2_vung', 'ex2_b1', 'ex2_ve', 'ex2_N', 'ex2_R12', 'ex2_anh') | ForEach-Object { 'PCCC_SPEC'; "$T\$_.json" }) + (ExLisp 'ex2_khoi.txt') + '(exdoc)'))
+
+# ---------- kiem ----------
+Add-Type -TypeDefinition @'
+using System; using System.Collections.Generic; using System.Globalization;
+// mm. Di duoc moi cho khong cat tim tuong; cat tuong trong be rong mot cua thi cong 1e6, nen noi nao duoi 1e6 la di het trong hanh lang.
+public class ExLoang {
+  const int O = 200; const double PHAT = 1e6; readonly double[] w, c; double x0, y0; int nx, ny; readonly double[] d;
+  public ExLoang(double[] tuong, double[] cua, double[] ra) {
+    w = tuong; c = cua; x0 = y0 = 1e18; double x1 = -1e18, y1 = -1e18;
+    for (int i = 0; i < w.Length; i += 2) { x0 = Math.Min(x0, w[i]); x1 = Math.Max(x1, w[i]); y0 = Math.Min(y0, w[i + 1]); y1 = Math.Max(y1, w[i + 1]); }
+    x0 += 37; y0 += 41; nx = (int)((x1 - x0) / O) + 1; ny = (int)((y1 - y0) / O) + 1; d = new double[nx * ny]; for (int i = 0; i < d.Length; i++) d[i] = 1e18;
+    SortedSet<KeyValuePair<double, int>> q = new SortedSet<KeyValuePair<double, int>>(Comparer<KeyValuePair<double, int>>.Create((a, b) => a.Key != b.Key ? a.Key.CompareTo(b.Key) : a.Value.CompareTo(b.Value)));
+    for (int k = 0; k < d.Length; k++) for (int r = 0; r < ra.Length; r += 2) { double m = Dai(X(k) - ra[r], Y(k) - ra[r + 1]); if (m < 400 && m < d[k] && Qua(ra[r], ra[r + 1], X(k), Y(k)) == 0) { d[k] = m; q.Add(new KeyValuePair<double, int>(m, k)); } }
+    while (q.Count > 0) {
+      KeyValuePair<double, int> t = q.Min; q.Remove(t); int k = t.Value, i = k % nx, j = k / nx;
+      for (int a = Math.Max(0, i - 1); a <= Math.Min(nx - 1, i + 1); a++) for (int b = Math.Max(0, j - 1); b <= Math.Min(ny - 1, j + 1); b++) {
+        int s = b * nx + a; double v = t.Key + Dai(a - i, b - j) * O; if (v >= d[s]) continue;
+        v += Qua(X(k), Y(k), X(s), Y(s)); if (v >= d[s]) continue;
+        if (d[s] < 1e18) q.Remove(new KeyValuePair<double, int>(d[s], s)); d[s] = v; q.Add(new KeyValuePair<double, int>(v, s));
+      }
+    }
+  }
+  double X(int k) { return x0 + (k % nx + 0.5) * O; } double Y(int k) { return y0 + (k / nx + 0.5) * O; }
+  static double Dai(double x, double y) { return Math.Sqrt(x * x + y * y); }
+  // 0 = khong cat tuong, PHAT = qua cua, 1e18 = tuong chan
+  double Qua(double ax, double ay, double bx, double by) {
+    double kq = 0;
+    for (int i = 0; i < w.Length; i += 4) {
+      double dx = bx - ax, dy = by - ay, ex = w[i + 2] - w[i], ey = w[i + 3] - w[i + 1], m = dx * ey - dy * ex; if (Math.Abs(m) < 1e-9) continue;
+      double t = ((w[i] - ax) * ey - (w[i + 1] - ay) * ex) / m, u = ((w[i] - ax) * dy - (w[i + 1] - ay) * dx) / m; if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+      bool cua = false; for (int k = 0; k < c.Length; k += 2) if (Dai(ax + t * dx - c[k], ay + t * dy - c[k + 1]) < 450) cua = true;
+      if (!cua) return 1e18; kq = PHAT;
+    }
+    return kq;
+  }
+  public double D(double x, double y) { int i = (int)Math.Floor((x - x0) / O), j = (int)Math.Floor((y - y0) / O); return i < 0 || j < 0 || i >= nx || j >= ny ? 1e18 : d[j * nx + i]; }
+  // Huong tu tuong sau lung bien ra hanh lang; null = bien khong dua vao tuong nao
+  double[] Mat(double[] b, int i) { foreach (int s in new int[] { 1, -1 }) { double nx1 = -b[i + 5] * s, ny1 = b[i + 4] * s; if (Qua(b[i], b[i + 1], b[i] - nx1 * 450, b[i + 1] - ny1 * 450) > 0 && Qua(b[i], b[i + 1], b[i] + nx1 * 500, b[i + 1] + ny1 * 500) == 0) return new double[] { nx1, ny1 }; } return null; }
+  // Mui ten: di 1 m, 2 m tu chan bien ma khong gan loi ra hon. Bien hai huong: di 5 m ve phia nao cung phai gan hon, vi hai phia lech nhau khong qua 3 m
+  public string Sai(double[] b) {
+    string kq = "";
+    for (int i = 0; i < b.Length; i += 6) {
+      double[] n = Mat(b, i); bool hai = b[i + 2] == 0 && b[i + 3] == 0, dung = n != null;
+      foreach (double m in hai ? new double[] { 5000, -5000 } : new double[] { 1000, 2000 }) {
+        if (!dung) break; double x = b[i] + n[0] * 400, y = b[i + 1] + n[1] * 400, u = x + b[i + 4] * m * (hai ? 1 : Chieu(b, i)), v = y + b[i + 5] * m * (hai ? 1 : Chieu(b, i)); dung = Qua(x, y, u, v) == 0 && D(u, v) < D(x, y) - 400;
+      }
+      if (!dung) kq += " [" + Math.Round(b[i]) + "," + Math.Round(b[i + 1]) + "]";
+    }
+    return kq;
+  }
+  static int Chieu(double[] b, int i) { return b[i + 2] * b[i + 4] + b[i + 3] * b[i + 5] > 0 ? 1 : -1; }
+  // Cho dung trong hanh lang (cach tuong tu 0,7 m) khong thay bien nao chi dung duong trong 25 m, cung khong co canh bao trong 6 m. b: bien chi huong, e: EXIT tren cua, n: cho canh bao neu
+  public string Khuat(double[] b, double[] e, double[] n) {
+    List<double[]> thay = new List<double[]>(), mat = new List<double[]>(); string kq = ""; int so = 0;
+    for (double x = x0; x < x0 + nx * O; x += 500) for (double y = y0; y < y0 + ny * O; y += 500) {
+      if (D(x, y) >= PHAT) continue; bool sat = false;
+      for (int i = 0; i < w.Length; i += 4) { double ex = w[i + 2] - w[i], ey = w[i + 3] - w[i + 1], t = Math.Max(0, Math.Min(1, ((x - w[i]) * ex + (y - w[i + 1]) * ey) / (ex * ex + ey * ey))); if (Dai(w[i] + t * ex - x, w[i + 1] + t * ey - y) < 700) { sat = true; break; } }
+      if (sat) continue; so++; bool co = false;
+      for (int i = 0; i < e.Length && !co; i += 2) co = Dai(e[i] - x, e[i + 1] - y) <= 25000 && Qua(x, y, e[i], e[i + 1]) == 0;
+      for (int i = 0; i < b.Length && !co; i += 6) {
+        double l = Dai(b[i] - x, b[i + 1] - y); double[] m = Mat(b, i) ?? new double[] { 0, 0 }; if (l > 25500 || ((x - b[i]) * m[0] + (y - b[i + 1]) * m[1]) / l < 0.05 || Qua(x, y, b[i] + m[0] * 50, b[i + 1] + m[1] * 50) != 0) continue;
+        co = true; // mui ten tro nguoc ve phia nguoi dung thi tu cho dung di ve phia do phai gan loi ra hon
+        foreach (int s in new int[] { 1, -1 }) { double ux = b[i + 4] * s, uy = b[i + 5] * s; if (ux * b[i + 2] + uy * b[i + 3] < 0 || l < 1200 || ((b[i] - x) * ux + (b[i + 1] - y) * uy) / l > -0.5) continue; co &= Qua(x, y, x + ux * 1000, y + uy * 1000) == 0 && D(x + ux * 1000, y + uy * 1000) < D(x, y) - 200; }
+      }
+      (co ? thay : mat).Add(new double[] { x, y });
+    }
+    foreach (double[] p in mat) {
+      bool bo = thay.Exists(q => Dai(q[0] - p[0], q[1] - p[1]) <= 1600 && Qua(p[0], p[1], q[0], q[1]) == 0); for (int i = 0; i < n.Length; i += 2) bo |= Dai(n[i] - p[0], n[i + 1] - p[1]) <= 6000;
+      if (!bo) kq += " [" + Math.Round(p[0]) + "," + Math.Round(p[1]) + "]";
+    }
+    return so == 0 ? "khong co diem mau nao" : kq;
+  }
+}
+'@
+$exKq = DocKq 'ex_ve'; $exB1 = DocKq 'ex_b1'; $exLai = DocKq 'ex_lai'; $exKq2 = DocKq 'ex2_ve'; $exN = DocKq 'ex2_N'; $exR = DocKq 'ex2_R12'
+$exDoc = @{}; foreach ($k in $exThu) { $exDoc[$k] = @($exKq.doc)[[array]::IndexOf($exThu, $k)] }; foreach ($k in $exThu2) { $exDoc[$k] = @($exKq2.doc)[[array]::IndexOf($exThu2, $k)] }; $exDoc.N = @($exN.doc)[0]; $exDoc.R12 = @($exR.doc)[0]
+$exBien = @{} # {x, y, mui ten x, y, phuong doc bien x, y} theo toa do cua mat bang; mui ten 0, 0 = bien hai huong
+function ExDocBien($tep, $ds) {
+  foreach ($k in $ds) { $exBien[$k] = @() }
+  foreach ($d in Get-Content "$T\$tep") {
+    $v = $d -split ' '; $ten = $ds | Where-Object { [double]$v[1] -gt $exO[$_][0] - 30000 -and [double]$v[1] -lt $exO[$_][0] + 90000 } | Select-Object -First 1; if (-not $ten) { continue }
+    $p = ExVao $ten ([double]$v[1]) ([double]$v[2]); $g = [double]$v[3] * [Math]::PI / 180 - $exO[$ten][1]; $s = if ($v[0] -match '_HAI$') { 0 } elseif ($v[0] -match '_TRAI$') { -1 } else { 1 }
+    $exBien[$ten] += , @($p[0], $p[1], ($s * [Math]::Cos($g)), ($s * [Math]::Sin($g)), [Math]::Cos($g), [Math]::Sin($g))
+  }
+}
+ExDocBien 'ex_khoi.txt' $exThu; ExDocBien 'ex2_khoi.txt' ($exThu2 + 'N', 'R12')
+function ExCua2($ten) { foreach ($d in @($exDoc[$ten].dat | Where-Object { $_.ma -eq 'DEN_EXIT' })) { , (ExVao $ten $d.p[0] $d.p[1]) } }
 # Nguoi dung o (x, y) thay bien b: doan noi khong cat tim tuong nao.
 function ExThayBien($ten, $x, $y, $b) {
   foreach ($w in $exTuong[$ten]) {
@@ -90,9 +206,26 @@ function ExThayBien($ten, $x, $y, $b) {
 }
 # So cho dung trong $ds khong thay bien nao
 function ExKhuat($ten, $ds) { $bs = @($exBien[$ten]) + @(ExCua2 $ten); @($ds | Where-Object { $q = $_; -not @($bs | Where-Object { ExThayBien $ten $q[0] $q[1] $_ }) }).Count }
-function ExIn($ten) { ($exBien[$ten] | ForEach-Object { ($_ | ForEach-Object { [Math]::Round($_, 1) }) -join ',' }) -join ' | ' }
+function ExIn($ten) { ($exBien[$ten] | ForEach-Object { ($_[0..3] | ForEach-Object { [Math]::Round($_, 1) }) -join ',' }) -join ' | ' }
 function ExDoc($tu, $den, $y) { for ($x = $tu; $x -le $den; $x += 1000) { , @($x, $y) } }
 Kiem ($exKq -and $exKq.loi.Count -eq 0 -and $exKq.doc.Count -eq 10) "exit: chay het cac mat bang ($(($exKq.loi | ForEach-Object ly_do) -join '; '))"
+Kiem ($exKq2 -and $exKq2.loi.Count -eq 0 -and $exKq2.doc.Count -eq 7 -and $exN.loi.Count -eq 0 -and $exR -and $exR.loi.Count -eq 0) "exit: chay het cac mat bang cua ban ve ex2 ($((@($exKq2.loi) + @($exN.loi) + @($exR.loi) | ForEach-Object ly_do) -join '; '))"
+foreach ($k in 'L', 'X', 'S', 'T', 'H', 'U', 'Q', 'K', 'R1', 'R2', 'R4', 'R12', 'N', 'V', 'Q2', 'H2') {
+  $ra = @($exCua[$k] | ForEach-Object { $r = $_; $q = @($exCuaDs[$k] | Where-Object { $_[0] -eq $r[0] -and $_[1] -eq $r[1] })[0]; $m = [Math]::Sqrt([Math]::Pow($q[2] - $q[0], 2) + [Math]::Pow($q[3] - $q[1], 2)); ($q[0] - ($q[2] - $q[0]) * 400 / $m); ($q[1] - ($q[3] - $q[1]) * 400 / $m) })
+  $lo = New-Object ExLoang -ArgumentList @([double[]]@($exTuong[$k] | ForEach-Object { $_ }), [double[]]@($exCuaDs[$k] | ForEach-Object { $_[0]; $_[1] }), [double[]]$ra)
+  $bs = [double[]]@($exBien[$k] | ForEach-Object { $_ }); $bao = @($exDoc[$k].canh_bao | Where-Object { $_ -match 'kh.ng nh.n th.y bi' } | ForEach-Object { [regex]::Matches($_, '\[(-?[\d.]+),(-?[\d.]+)\]') } | ForEach-Object { ExVao $k ([double]$_.Groups[1].Value) ([double]$_.Groups[2].Value) | ForEach-Object { $_ } })
+  $sai = $lo.Sai($bs); $khuat = $lo.Khuat($bs, [double[]]@(ExCua2 $k | ForEach-Object { $_ }), [double[]]$bao)
+  Kiem (@($exBien[$k]).Count -ge 1 -and $sai -eq '') "exit $k`: di 1 toi 2 m theo moi mui ten deu gan loi ra hon ($(@($exBien[$k]).Count) bien; sai:$sai)"
+  Kiem ($khuat -eq '') "exit $k`: moi cho trong hanh lang thay bien chi dung duong, khong thi co canh bao gan do ($($bao.Count / 2) cho canh bao; sot:$khuat)"
+}
+Kiem ($exDoc.N -and $exN.ms -le 10000) "exit: 24 phong, hanh lang mot vung bao, khong qua 10 giay ($($exN.ms) ms)"
+Kiem ($exDoc.R12 -and $exR.ms -le 25000) "exit: 72 phong, vung may nhan, khong qua 25 giay ($($exR.ms) ms)"
+Kiem (@($exDoc.Q2.canh_bao | Where-Object { $_ -match 'HOI TRUONG' }).Count -eq 0) 'exit: moi hanh lang co loi ra rieng thi khong canh bao di xuyen hoi truong'
+$g = @($exDoc.M2.dat | Where-Object { $_.ma -eq 'DEN_SO_DO' } | ForEach-Object { , (ExVao 'M2' $_.p[0] $_.p[1]) })
+Kiem ($g.Count -eq 1 -and [Math]::Sqrt([Math]::Pow($g[0][0], 2) + [Math]::Pow($g[0][1] - 3000, 2)) -le 3000 -and $g[0][1] -lt 1600) "exit: loi ra trong mat kinh 8,4 m, so do nam tren mang tuong gan cua da khai ($($g[0] -join ','))"
+$g = @((DocKq 'ex2_b1').doc); $ng = @($g | ForEach-Object { , @($_.loi_ra | Where-Object { $_.p[1] -eq 0 }) })
+Kiem ($g.Count -eq 7 -and @($ng | Where-Object { $_.Count -ne 1 }).Count -eq 0 -and (($ng | ForEach-Object { [int]$_[0].chac }) -join '') -eq '0000001') "exit buoc 1: chi tang chac la TRET thi cua ra cho trong moi chac; khong ten, DIEN HINH, LUNG, SAN THUONG, TANG 3, TANG 1 khi to khac co TRET deu khong ($(($ng | ForEach-Object { [int]$_[0].chac }) -join ''))"
+Kiem ((($g | ForEach-Object { @($_.canh_bao | Where-Object { $_ -match 'kh.ng .*t.n t.ng' }).Count }) -join '') -eq '1111100') "exit buoc 1: khong doc duoc so tang thi co canh bao ($(($g | ForEach-Object { @($_.canh_bao | Where-Object { $_ -match 'kh.ng .*t.n t.ng' }).Count }) -join ''))"
 foreach ($k in 'L', 'X') {
   $g = @($exBien[$k] | Where-Object { $_[1] -gt 15500 -and $_[0] -lt 5000 })
   Kiem ($g.Count -ge 1 -and @($g | Where-Object { $_[1] -gt 17000 -and $_[0] -lt 2000 -and $_[3] -gt -0.99 }).Count -eq 0 -and @($g | Where-Object { $_[0] -gt 2000 -and $_[2] -gt -0.99 }).Count -eq 0 -and (ExKhuat $k (ExDoc 1000 19000 19000)) -eq 0) "exit $k`: loi ra o tuong ben, bien o goc chi xuong phia cua, khong chi vao dau cut ($(ExIn $k))"
