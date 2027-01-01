@@ -51,7 +51,7 @@ namespace HocMau
                     File.Move(ra + ".tam", ra);
                     File.AppendAllText(W + "\\gio.txt", ma + "|" + dh.ElapsedMilliseconds + "|mo " + t1 + "|boc " + (t2 - t1) + "\r\n");
                 }
-                catch (System.Exception e) { File.AppendAllText(W + "\\hong.txt", ma + "|" + e.GetType().Name + " " + e.Message.Replace("\r\n", " ") + "\r\n"); }
+                catch (System.Exception e) { File.AppendAllText(W + "\\hong.txt", ma + "|" + e.GetType().Name + " " + e.Message.Replace("\r\n", " ") + " " + (e.StackTrace ?? "").Split('\n')[0].Trim() + "\r\n"); }
             }
             File.WriteAllText(W + "\\dang.txt", "XONG");
         }
@@ -151,7 +151,8 @@ namespace HocMau
             foreach (BlockTableRecord b in trang.OrderBy(t => t.ObjectId == bt[BlockTableRecord.ModelSpace] ? 0 : 1))
             {
                 Di(b, Matrix3d.Identity, 0, ten.Count);
-                ten.Add(Mo<Layout>(b.LayoutId).LayoutName);
+                Layout lo = Mo<Layout>(b.LayoutId);
+                ten.Add(lo == null ? b.Name : lo.LayoutName);
             }
             foreach (Khoi k in khoi.Values.Where(k => k.Dong)) DocDong(k);
             StringBuilder s = new StringBuilder("{");
@@ -351,8 +352,9 @@ namespace HocMau
                 if (br == null)
                     foreach (ObjectId v in b.GetAnonymousBlockIds())
                     {
-                        ObjectIdCollection d2 = Mo<BlockTableRecord>(v).GetBlockReferenceIds(true, false);
-                        if (d2.Count > 0) { br = Mo<BlockReference>(d2[0]); break; }
+                        BlockTableRecord an = Mo<BlockTableRecord>(v);
+                        ObjectIdCollection d2 = an == null ? null : an.GetBlockReferenceIds(true, false);
+                        if (d2 != null && d2.Count > 0) { br = Mo<BlockReference>(d2[0]); break; }
                     }
                 if (br == null) return;
                 foreach (DynamicBlockReferenceProperty p in br.DynamicBlockReferencePropertyCollection)
@@ -395,6 +397,7 @@ namespace HocMau
         /// Gom nét theo thứ tự vẽ. false = quá nhiều nét (khung == null). khung: chỉ lấy đối tượng chạm vùng {x0,y0,x1,y1}.
         bool Gom(BlockTableRecord b, Matrix3d m, int sau, Gdi.Color mauCha, Gdi.Color? lopCha, List<Net> net, List<ChuVe> cv, double[] vung)
         {
+            if (b == null) return true; // lượt chèn trỏ tới khối đã mất
             foreach (ObjectId id in b)
             {
                 if (vung == null && net.Count + cv.Count > NET_MAX) return false;

@@ -7,15 +7,18 @@ description: Học cách vẽ và lấy block đẹp từ bộ bản vẽ mẫu 
 
 Việc đang tới đâu: mục "CHẠY TIẾP: học bản vẽ mẫu" ở đầu `07_CAD/00_QUAN_LY_DU_AN/TIEN_DO.md`. Kế hoạch đã duyệt: `12_KET_QUA/HOC_BAN_VE_MAU/KE_HOACH_DA_DUYET.md` (không commit). Khảo sát mã có hàm, dòng: `hien_trang_{block,ve,trithuc,congcu,phien}.json` cùng chỗ, chỉ đọc mục cần.
 
-Chỗ chứa: bản gốc `07_CAD/03_DU_LIEU_VE/mau/file_cad_mau/<nhóm>/<công trình>/<số>.dwg` (bị chặn khỏi git; tên gốc, mã băm ở `muc_luc.json`). Chạy ở `C:\TKPCCC_THU\hocmau` (biến `HM_THU_MUC`), lưu vào `dulieuthu/hocmau` bằng `python dulieuthu/chep.py vao`: mã bản vẽ là `<nhóm>_<công trình>_<số>`.
+Chỗ chứa: bản gốc `07_CAD/03_DU_LIEU_VE/mau/file_cad_mau/<nhóm>/<công trình>/<số>.dwg` (bị chặn khỏi git; tên gốc, mã băm ở muc_luc.json cùng chỗ). Chạy ở `C:\TKPCCC_THU\hocmau` (biến `HM_THU_MUC`), lưu vào `dulieuthu/hocmau` bằng `python dulieuthu/chep.py vao`: mã bản vẽ là `<nhóm>_<công trình>_<số>`.
 
 ## Chạy (Git Bash, đứng ở `07_CAD`, `K=.claude/skills/tkpccc-hoc-ban-ve/scripts`)
 1. **Tải:** `python -I -X utf8 $K/tai.py liet_ke` ⇒ `tai` ⇒ `kiem`. Chạy lại được, chỉ tải phần thiếu; 5,8 GB mất 8 phút. **Phạm vi chỉ 5 nhóm 02, 04, 07 (từ thư mục 50), 08, 10**, người dùng dặn ghi nhớ 01/01/2027, nằm ở hàm `trong_pham_vi`. Xong: `git status --short --untracked-files=all | grep file_cad_mau` phải rỗng.
-2. **Lập danh sách:** `python -I -X utf8 $K/gom.py ds` (bỏ bản trùng mã băm, ghi `ds.txt`).
-3. **Bóc, chạy nền:** `export ACAD_DIR='F:\Autodesk\AutoCAD 2021'; powershell -NoProfile -ExecutionPolicy Bypass -File $K/boc.ps1`. Một accoreconsole đọc lần lượt mọi tệp bằng `Database.ReadDwgFile` (`BocMau.cs`), khoảng 3 MB mỗi giây; không qua DXF. Ra `boc/<mã>.json.gz`, `anh/<vân tay>.png`; tệp hỏng vào `hong.txt`, sập thì tự chạy tiếp tệp sau.
-4. **Phân tích:** `python -X utf8 $K/gom.py phan_tich` ⇒ `tep.json` (hệ, tên tờ từng bản vẽ), `hinh.json` (mỗi hình block: tên, chú thích đọc ở bảng ký hiệu, số công trình), `nhom.json` (gộp hình gần giống). KHÔNG dùng `-I` ở lệnh này (chạy nhiều tiến trình).
-5. **Bảng hình:** `python -X utf8 $K/gom.py bang BC` (hệ: BC, CC, KHI, HK, DEN, LOA, BINH, SET, DIEN, XD) ⇒ `to/bang_BC_<i>.png`, 60 ô mỗi ảnh, số đỏ là `so` trong `nhom.json`.
-6. **Xem tờ bản vẽ:** ghi `to.txt`, mỗi dòng `mã|x0|y0|x1|y1|rộng px|tệp png|trang` (trang 0 là Model), rồi `boc.ps1 -Lenh HM_ANH`. Chữ VNI, TCVN3 đã đổi sang Unicode.
+2. **Lập danh sách:** `python -I -X utf8 $K/gom.py ds` (bỏ bản trùng mã băm, ghi ds.txt: mã, tệp gốc).
+3. **Bóc, chạy nền:** `export ACAD_DIR='F:\Autodesk\AutoCAD 2021'; powershell -NoProfile -ExecutionPolicy Bypass -File $K/boc.ps1`. Một accoreconsole đọc lần lượt mọi tệp bằng `Database.ReadDwgFile` (`BocMau.cs`), khoảng 3 MB mỗi giây; không qua DXF. Ra `boc/<mã>.json.gz`, `anh/<vân tay>.png`; tệp hỏng vào hong.txt (kèm dòng mã lỗi), sập thì tự chạy tiếp tệp sau; muốn đọc lại tệp hỏng thì xoá dòng của nó.
+4. **Phân tích:** `python -X utf8 $K/gom.py phan_tich` ⇒ tep.json (hệ, tên tờ từng bản vẽ), hinh.json (mỗi hình block: tên, chú thích đọc ở bảng ký hiệu, số công trình), nhom.json (gộp hình gần giống; chạy lại thì số nhóm đổi, nên chạy khi không ai đang dùng số cũ). KHÔNG dùng `-I` ở lệnh này (chạy nhiều tiến trình).
+5. **Bảng hình:** `python -X utf8 $K/gom.py bang BC` (hệ: BC, CC, KHI, HK, DEN, LOA, BINH, SET, DIEN, XD) ⇒ `to/bang_BC_<i>.png`, 60 ô mỗi ảnh, số đỏ là `so` trong nhom.json. Tìm theo chữ: `gom.py tim "MODULE.*GIAM SAT" BC`; phóng to vài nhóm: `gom.py xem 12 57`; cắt đúng bảng ký hiệu gốc để đối chiếu hình với chữ: `gom.py goc 12 57` rồi `boc.ps1 -Lenh HM_ANH`.
+6. **Tìm và xem tờ bản vẽ:** `gom.py to "SO DO NGUYEN LY.*BAO CHAY"` ra to_tim.json. Ghi to.txt, mỗi dòng `mã|x0|y0|x1|y1|rộng px|tệp png|trang` (trang 0 là Model), rồi `boc.ps1 -Lenh HM_ANH`. Chữ VNI, TCVN3 đã đổi sang Unicode. Hai lượt in cùng lúc phải đặt `HM_THU_MUC` khác nhau: chung một to.txt thì lượt sau đè lượt trước, ảnh thiếu mà không báo lỗi.
+7. **Đo thói quen đặt thiết bị:** `gom.py kc <tệp json>` ({loại: regex chú thích}) ra khoảng cách tới thiết bị gần nhất, toạ độ mét ở bo_tri.json.
+8. **Gửi người dùng xem:** `bang_chon.py <chọn> <ảnh ra>`: mỗi mã một ô gồm hình đang có, hình mẫu, hình vẽ lại.
+9. **Đưa vào thư viện:** ký hiệu vẽ lại sạch thì sửa `07_CAD/.claude/skills/tkpccc-cad-console/scripts/ve_hinh.py`, sinh hinh_bc.json, chạy `PCCC_LIB`; hình chép nguyên thì `PCCC_NAPBLOCK` với tệp danh sách. Chèn lại bằng thao tác spec `chen`.
 
 ## Cấu trúc `boc/<mã>.json.gz`
 `dv` (INSUNITS) · `trang` (tên layout) · `lop`: [tên, màu, kiểu nét, độ dày, cờ T tắt / D đóng băng / K không in, {loại: số, dai: tổng dài}] · `khoi`: [tên, cờ (1 động, 2 vô danh, 4 quá nhiều nét), số nét, số lần chèn, rộng, cao, gốc x, gốc y, vân tay, thuộc tính, chữ, tham số động, xref] ·
@@ -23,7 +26,7 @@ Chỗ chứa: bản gốc `07_CAD/03_DU_LIEU_VE/mau/file_cad_mau/<nhóm>/<công 
 
 ## Luật
 - Không mở tệp gốc: `BocMau.cs` tự chép từng tệp một ra chỗ tạm, đọc xong xoá. Không chép cả bộ vào dự án, vì Google Drive phải chứa hai lần. Mỗi lúc một accoreconsole trên cả máy (`boc.ps1` giữ khoá `Global\TKPCCC_ACAD`; lệnh khác dùng accoreconsole thì cũng phải lấy khoá này). Từ gói nén chỉ bung `*.dwg`.
-- Repo công khai: link chia sẻ, tên công trình, tên chủ đầu tư, logo không vào tệp được commit. Ký hiệu thông dụng vẽ lại sạch ⇒ `PCCC_Blocks.dwg`; hình chép nguyên của đơn vị khác ⇒ `PCCC_SUU_TAM.dwg` (bị chặn khỏi git).
+- Repo công khai: link chia sẻ, tên công trình, tên chủ đầu tư, logo không vào tệp được commit. Ký hiệu thông dụng vẽ lại sạch ⇒ `PCCC_Blocks.dwg`; hình chép nguyên của đơn vị khác ⇒ PCCC_SUU_TAM.dwg cạnh `PCCC_Blocks.dwg` (bị chặn khỏi git, chỉ có trên máy).
 - Nhận mã theo chữ trong bảng ký hiệu của chính bản vẽ đó và nhìn hình, không đoán theo tên block. Trị số quy chuẩn không lấy theo bản mẫu.
 
 ## Bẫy
