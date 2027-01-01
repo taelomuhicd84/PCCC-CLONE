@@ -252,6 +252,7 @@ namespace TKPCCC
             {
                 Polyline pl = TaoPline(d, false, layer);
                 Them(g, pl);
+                if (kieu == "tia") TT_GhiXData(g.Db, g.Tr, pl, new Dictionary<string, string> { { DAU_TIA, "1" } });
                 dai += pl.Length;
                 if (nhan) NhanDoan(g, d, chu, caoChu, lNhan, daCo);
             }
