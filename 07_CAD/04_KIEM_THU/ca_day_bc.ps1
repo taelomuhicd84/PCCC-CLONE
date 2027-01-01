@@ -59,6 +59,9 @@ DayBcGhi 'db7' (DayBcDay 600000 1 $dbCa ',"he":"dia_chi"')
 DayBcGhi 'db9' (@('{"op":"dat","ma":"BC_KHOI","p":[[450000,3000],[454000,3000]]}', '{"op":"day_bc","hop":[453000,2000,455000,4000],"tu":[450000,0],"he":"thuong"}',
   '{"op":"day_bc","hop":[449000,2000,451000,4000],"tu":[446000,3000],"he":"thuong"}') -join ',')
 DayBcGhi 'db10' (DayBcDay 600000 1 $dbCa '') # bo "he": theo he lenh go tay vua dung (DiaChi)
+# Ma dia chi moi (hon hop, tia chieu, lua, to hop), module I/O, cach ly: deu nam tren mach vong; he thuong nhan dau bao hon hop, khi gas.
+$dbMoi = { param($y, $ds) (0..($ds.Count - 1) | ForEach-Object { "{`"op`":`"dat`",`"ma`":`"$($ds[$_])`",`"p`":[[$(800000 + 3000 * $_),$y]]}" }) -join ',' }
+DayBcGhi 'db11' "$(& $dbMoi 0 @('BC_TT', 'BC_ISO', 'BC_HON_HOP_DC', 'BC_BEAM_DC', 'BC_LUA_DC', 'BC_TOHOP_DC', 'BC_R2ML', 'BC_IO')),{`"op`":`"day_bc`",`"hop`":[799000,-2000,823000,2000],`"he`":`"dia_chi`"},$(& $dbMoi 50000 @('BC_TT', 'BC_HON_HOP', 'BC_KHI_GAS', 'BC_HUT')),{`"op`":`"day_bc`",`"hop`":[799000,48000,823000,52000],`"he`":`"thuong`"}"
 # "h": handle dau bao (430000, 0) tim bang ssget, kem mot handle khong co that.
 $dbTim = "(progn (setq sDb (ssget `"X`" '((0 . `"INSERT`")(2 . `"BC_KHOI`")(-4 . `">,>,*`")(10 429000 -1000 0)(-4 . `"<,<,*`")(10 431000 1000 0))) oDb (open `"$($T -replace '\\', '/')/db8.json`" `"w`")) " +
   "(write-line (strcat `"{\`"ops\`":[{\`"op\`":\`"day_bc\`",\`"he\`":\`"thuong\`",\`"tu\`":[428000,0],\`"h\`":[\`"`" (cdr (assoc 5 (entget (ssname sDb 0)))) `"\`",\`"FFFFF1\`"]}]}`") oDb) (close oDb) (princ))"
@@ -68,7 +71,7 @@ $dbRa = ChayKb 'dbmm' @($dbLisp, 'PCCC_SPEC', "$T\db1.json", (& $dbDoc 'dbd1'), 
   'PCCC_SPEC', "$T\db2.json", (& $dbDoc 'dbd3'), 'PCCC_SPEC', "$T\db3.json", (& $dbDoc 'dbd4'), 'PCCC_SPEC', "$T\db4.json", (& $dbDoc 'dbd5'),
   'PCCC_SPEC', "$T\db5.json", (& $dbDoc 'dbd6'), 'PCCC_SPEC', "$T\db6.json", (& $dbDoc 'dbd7'), 'PCCC_SPEC', "$T\db7.json", (& $dbDoc 'dbd8'),
   $dbTim, 'PCCC_SPEC', "$T\db8.json", 'PCCC_SPEC', "$T\db9.json", (& $dbDoc 'dbd9'),
-  '_.ZOOM', '_E', 'PCCC_DAYBC', 'DiaChi', 'W', '599900,-100', '624900,8600', '', 'PCCC_SPEC', "$T\db10.json")
+  '_.ZOOM', '_E', 'PCCC_DAYBC', 'DiaChi', 'W', '599900,-100', '624900,8600', '', 'PCCC_SPEC', "$T\db10.json", 'PCCC_SPEC', "$T\db11.json")
 $TH = 'PCCC_DAY_BC_10'; $CH = 'PCCC_DAY_NGUON_15_FR'; $VG = 'PCCC_DAY_BC'
 
 # --- He thuong, hai zone ---
@@ -139,6 +142,9 @@ Kiem ($db8 -and $db8.ok -and @($db8.day_bc)[0].mach[0].so -eq 1 -and @($db8.day_
 $db9 = DocKq 'db9'; $dbG9 = @(DayBcDoc 'dbd9' | Where-Object { $_.lop -eq $TH -and $_.p[0][0] -ge 445000 -and $_.p[0][0] -le 455000 })
 Kiem ($db9 -and $db9.ok -and $db9.xoa -eq 0 -and $dbG9.Count -eq 2 -and (DayBcQua @($dbG9 | Where-Object { $_.p[0][1] -eq 0 }) @((450000, 3000), (454000, 3000))) -and @(@($db9.day_bc)[1].khong_noi).Count -eq 0) `
   "day_bc: day zone khac chi gay goc tai dau bao nay thi khong bi xoa (xoa $($db9.xoa); $($dbG9.dong -join ' | '))"
+$db11 = DocKq 'db11'; $dbM = @($db11.day_bc)
+Kiem ($db11 -and $db11.ok -and $dbM.Count -eq 2 -and (@($dbM[0].mach)[0].loai -eq 'vong') -and @($dbM[0].mach)[0].so -eq 7 -and @($dbM[1].mach)[0].so -eq 3 -and (@($dbM[0].khong_noi) + @($dbM[1].khong_noi)).Count -eq 0) `
+  "day_bc nhan ma moi: mach vong 7 thiet bi (cach ly, hon hop, tia chieu, lua, to hop, R2ML, I/O), he thuong 3 dau bao ($(@($db11.loi)[0].ly_do) $($dbM | ConvertTo-Json -Compress -Depth 5))"
 # --- Ban ve met: cung mat bang / 1000 ---
 DayBcGhi 'dbm1' "$(DayBcTang 0 0.001 $dbThuong),$(DayBcDay 0 0.001 $dbZ1 ',"tu":[12.2,7.3],"he":"thuong"'),$(DayBcDay 0 0.001 $dbZ2 ',"he":"thuong"'),$(DayBcTang 100000 0.001 $dbDc),$(DayBcDay 100000 0.001 $dbCa ',"he":"dia_chi"')"
 $dbRaM = ChayKb 'dbm' @('INSUNITS', '6', $dbLisp, 'PCCC_SPEC', "$T\dbm1.json", (& $dbDoc 'dbdm'))

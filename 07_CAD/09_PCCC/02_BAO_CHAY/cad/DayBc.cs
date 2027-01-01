@@ -73,11 +73,12 @@ namespace TKPCCC
             else if (ma == "BC_R2ML" || co("R2ML") || ten == "RM") t.Loai = "r2ml";
             else if (ma == "BC_ZM" || co("ZM")) t.Loai = "zm";
             else if (ma == "BC_CM" || co("CM")) t.Loai = "cm";
-            else if (ma == "BC_MODULE" || s.Contains("MODULE")) t.Loai = "ngoai_vi";
-            else if (ma == "BC_TOHOP" || s.Contains("TO HOP")) { t.Loai = "nut_nhan"; t.CoChuong = true; }
+            else if (ma == "BC_MODULE" || ma == "BC_IO" || ma == "BC_ISO" || s.Contains("MODULE")) t.Loai = "ngoai_vi";
+            else if (ma.StartsWith("BC_TOHOP") || s.Contains("TO HOP")) { t.Loai = "nut_nhan"; t.CoChuong = true; }
             else if (ma.StartsWith("BC_NUTAN") || s.Contains("NUT NHAN") || s.Contains("NUT AN") || co("MCP")) t.Loai = "nut_nhan";
-            else if (ma.StartsWith("BC_CHUONG") || ma == "BC_COI_DEN" || ma == "BC_DEN" || s.Contains("CHUONG") || co("BELL") || s.Contains("COI DEN")) t.Loai = "chuong";
-            else if (ma.StartsWith("BC_KHOI") || ma.StartsWith("BC_NHIET") || ma.StartsWith("BC_LUA") || ma == "BC_BEAM" || s.Contains("DAU BAO")
+            else if (ma.StartsWith("BC_CHUONG") || ma.StartsWith("BC_COI_DEN") || ma == "BC_DEN" || s.Contains("CHUONG") || co("BELL") || s.Contains("COI DEN")) t.Loai = "chuong";
+            else if (ma.StartsWith("BC_KHOI") || ma.StartsWith("BC_NHIET") || ma.StartsWith("BC_LUA") || ma.StartsWith("BC_BEAM") || ma.StartsWith("BC_HON_HOP")
+                || ma == "BC_KHI_GAS" || ma == "BC_HUT" || ma == "BC_CAP_NHIET" || s.Contains("DAU BAO")
                 || co("SMOKE") || co("HEAT")) t.Loai = "dau_bao";
             else return null;
             t.DiaChi = ma.EndsWith("_DC") || s.Contains("DIA CHI") || co("ADDR") || co("ADDRESSABLE");
