@@ -32,8 +32,9 @@ $chNap = '(load "' + ($T -replace '\\', '/') + '/chdo.lsp")'
 function ChDo($ra) { @([regex]::Matches($ra, 'CHDO;([^\r\n]*);') | ForEach-Object { , @($_.Groups[1].Value -split ';') }) }
 
 # PCCC_SUU_TAM.dwg gia: khung ten co TAG, mot block trung ten BC_KHOI, va block dong mau Autodesk (co tham so gioi han tri).
-$chMau = "$env:ACAD_GOC\Sample\en-us\Dynamic Blocks\Civil - Metric.dwg"
-$null = ChayKb 'chkho' @('ATTDIA', '0', 'ATTREQ', '0', '-INSERT', "`"$chMau`"", '0,0', '1', '1', '0', '_.ERASE', 'L', '',
+$chMau = "$env:ACAD_GOC\Sample\en-us\Dynamic Blocks"
+$null = ChayKb 'chkho' @('ATTDIA', '0', 'ATTREQ', '0', '-INSERT', "`"$chMau\Civil - Metric.dwg`"", '0,0', '1', '1', '0', '_.ERASE', 'L', '',
+  '-INSERT', "`"$chMau\Architectural - Metric.dwg`"", '0,0', '1', '1', '0', '_.ERASE', 'L', '',
   '-ATTDEF', '', 'TEN_BV', 'Ten ban ve', 'CHUA DAT', '100,100', '50', '0', '-ATTDEF', '', 'TY_LE', 'Ty le', '1:100', '100,20', '50', '0', 'RECTANG', '0,0', '800,200', '_.ZOOM', '_W', '-100,-100', '1000,400',
   '-BLOCK', 'CHI_TIET_KHUNG', '0,0', 'W', '-10,-10', '900,300', '', 'RECTANG', '0,0', '55,55', '-BLOCK', 'BC_KHOI', '0,0', 'L', '')
 Copy-Item "$T\chkho.dwg" "$chKho\01_PCCC\PCCC_SUU_TAM.dwg"
@@ -145,6 +146,12 @@ ChGoi 'chmet' @(@{ op = 'net'; l = '0'; p = @(@(0, 0), @(40, 0)) }, @{ op = 'che
 $chRa = ChayKb 'chmetb' @('INSUNITS', '6', $chNap, 'PCCC_SPEC', "$T\chmet.json", '(chdo)')
 $chH = DocKq 'chmet'; $chC = ChDo $chRa
 Kiem ($chH.ok -and $chH.don_vi -eq 'm' -and $chC.Count -eq 2 -and [Math]::Abs([double]$chC[0][4] - 0.001) -lt 1e-9 -and $chC[0][7] -eq '0.000' -and ([double]$chC[0][9] * [double]$chC[0][4]) -eq 2 -and ([double]$chC[0][10] * 2 * [double]$chC[0][4]) -eq 0.5 -and $chH.dem.BC_NHIET -eq 1) "ban ve met: ong 2 m x 0,5 m, dau bao dem dung ($(ChMot 0))"
+
+ChGoi 'chmg' @(@{ op = 'net'; l = '0'; p = @(@(0, 0), @(40, 0)) }, @{ op = 'chen'; ten = 'Toilet - Metric'; p = @(5, 5); so = @{ Angle = 90 } }, @{ op = 'chen'; ten = 'Door - Metric'; p = @(10, 5); so = @{ 'Door Size' = 900; Hinge = 1 } },
+  @{ op = 'chen'; ten = 'Door - Metric'; p = @(20, 5); so = @{ 'Door Size' = 870 } }, @{ op = 'doc'; gi = 'thu_vien'; tu = 'PCCC_SUU_TAM'; t = 'toilet' })
+$null = ChayKb 'chmgb' @('INSUNITS', '6', 'PCCC_SPEC', "$T\chmg.json")
+$chH = DocKq 'chmg'
+Kiem ($chH.ve -eq 3 -and @($chH.loi).Count -eq 1 -and (ChLoi $chH 3) -match '600\|700\|750\|800\|900\|1000' -and $chH.doc[2].ds[0].so.Angle -match '\(0\.\.360\)') "ban ve met: goc theo do, lat Hinge, danh sach co tinh mm (ve=$($chH.ve) goc=$($chH.doc[2].ds[0].so.Angle -replace '[^0-9. ()]') loi: $((ChLoi $chH 3) -replace '[^ -~]'))"
 
 # --- khong co repo (ban phat hanh): doc ban canh DLL ---
 Remove-Item -Recurse "$T\07_CAD"

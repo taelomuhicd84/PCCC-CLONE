@@ -17,13 +17,13 @@ namespace TKPCCC
         // Thứ tự = ưu tiên khi trùng tên: PCCC_Blocks.dwg trước vì PCCC_DONG.dwg lồng lại chính các block đó.
         static readonly string[] CHEN_TEP = { "PCCC_Blocks.dwg", "PCCC_DONG.dwg", "PCCC_SUU_TAM.dwg", "ONG_GIO.dwg" };
 
-        /// Tệp thư viện đang có trên máy: repo (qua nguon_vat_tu.txt), không có thì cạnh DLL; ONG_GIO.dwg ở 02_ONG_GIO hoặc thư mục dữ liệu tính toán. tu = chỉ một tệp.
+        /// Tệp thư viện đang có trên máy: repo, không có repo thì cạnh DLL (ThuMucBlockPccc); ONG_GIO.dwg ở 02_ONG_GIO hoặc thư mục dữ liệu tính toán. tu = chỉ một tệp.
         static List<string> Chen_Tep(string tu)
         {
             List<string> kq = new List<string>();
             foreach (string t in CHEN_TEP)
             {
-                string f = new[] { Path.Combine(ThuMucBlockPccc, t), Path.Combine(TT_HkThuMucRepo, t), Path.Combine(ThuMuc, t), TimDuLieu.FileDuLieu(t) }.FirstOrDefault(x => x != null && File.Exists(x));
+                string f = new[] { Path.Combine(ThuMucBlockPccc, t), Path.Combine(TT_HkThuMucRepo, t), TimDuLieu.FileDuLieu(t) }.FirstOrDefault(x => x != null && File.Exists(x));
                 if (f != null) kq.Add(f);
             }
             if (kq.Count == 0) throw new System.Exception("không thấy tệp thư viện block nào (" + string.Join(", ", CHEN_TEP) + ") ở " + ThuMucBlockPccc);
