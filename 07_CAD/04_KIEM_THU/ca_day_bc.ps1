@@ -102,9 +102,9 @@ Kiem ($db2 -and $db2.ok -and $db2.xoa -eq 9 -and $db2.ve -eq 9 -and (& $dbHinh (
 $dbChep = & $dbNet $dbD2 -1000 26000 99000 109000
 Kiem ($dbChep.Count -eq 6 -and (($dbChep.h | Sort-Object) -join ' ') -eq (((& $dbNet $dbD3 -1000 26000 99000 109000).h | Sort-Object) -join ' ')) 'day_bc goi lai: day o ban chep sang tang khac (cung dau) con nguyen'
 # --- Chon lai mot dau bao: ca mach cu bi thay, 3 thiet bi kia bao mat day ---
-$db3 = DocKq 'db3'; $dbD4 = @(DayBcDoc 'dbd4'); $dbMat = @($db3.day_bc[0].khong_noi)
+$db3 = DocKq 'db3'; $dbD4 = @(DayBcDoc 'dbd4'); $dbMat = @(@($db3.day_bc)[0].khong_noi)
 $dbCan = @($dbD3 | Where-Object { $_.ten -match '^BC_(KHOI|NUTAN)$' -and $_.p[0][0] -ge 0 -and $_.p[0][0] -lt 8100 -and $_.p[0][1] -ge 0 -and $_.p[0][1] -lt 9000 -and -not ($_.p[0][0] -eq 2000 -and $_.p[0][1] -eq 3000) }).h | Sort-Object
-Kiem ($db3 -and $db3.xoa -eq 2 -and $dbMat.Count -eq 3 -and (($dbMat.h | Sort-Object) -join ' ') -eq ($dbCan -join ' ') -and (& $dbNet $dbD4 -1000 26000 -1000 9000).Count -eq 6 -and $db3.day_bc[0].m -eq 15) `
+Kiem ($db3 -and $db3.xoa -eq 2 -and $dbMat.Count -eq 3 -and (($dbMat.h | Sort-Object) -join ' ') -eq ($dbCan -join ' ') -and (& $dbNet $dbD4 -1000 26000 -1000 9000).Count -eq 6 -and @($db3.day_bc)[0].m -eq 15) `
   "day_bc chon 1 dau bao: thay ca mach cu, bao dung 3 thiet bi mat day, 14,5 + 0,5 m ($($db3.day_bc | ConvertTo-Json -Compress -Depth 4))"
 # --- Dau vao sai ---
 $db4 = DocKq 'db4'; $dbLyDo = @($db4.loi | ForEach-Object ly_do)
@@ -113,10 +113,10 @@ Kiem ($dbLyDo.Count -eq 5 -and $db4.ve -eq 0 -and $db4.xoa -eq 0 -and $dbLyDo[0]
 Kiem ((& $dbHinh $dbD4) -eq (& $dbHinh @(DayBcDoc 'dbd5')) -and (($dbD4.h | Sort-Object) -join ' ') -eq ((@(DayBcDoc 'dbd5').h | Sort-Object) -join ' ')) 'day_bc loi giua chung (thieu ZM sau khi da xoa day cu): ban ve giu nguyen ca day cu'
 $db5 = DocKq 'db5'; $dbD6 = @(DayBcDoc 'dbd6')
 $dbTay = @($dbD6 | Where-Object { $_.loai -eq 'LWPOLYLINE' -and $_.p[0][0] -ge 399000 -and $_.p[0][0] -le 405000 })
-Kiem ($db5 -and @($db5.loi).Count -eq 1 -and $db5.loi[0].i -eq 2 -and $dbTay.Count -eq 1 -and $db5.loi[0].ly_do -match "\b$($dbTay[0].h)\b") "day_bc gap day ve tay: bao loi kem handle, khong chong day ($($db5.loi[0].ly_do))"
-Kiem ($db5 -and @($db5.day_bc).Count -eq 1 -and $db5.day_bc[0].canh_bao -match 'PCCC_VUNG' -and $null -eq $db5.day_bc[0].ne_loi -and $dbA[0].canh_bao -eq $null) "day_bc khong co PCCC_VUNG: canh bao khong ne tuong ($($db5.day_bc[0].canh_bao))"
+Kiem ($db5 -and @($db5.loi).Count -eq 1 -and @($db5.loi)[0].i -eq 2 -and $dbTay.Count -eq 1 -and @($db5.loi)[0].ly_do -match "\b$($dbTay[0].h)\b") "day_bc gap day ve tay: bao loi kem handle, khong chong day ($(@($db5.loi)[0].ly_do))"
+Kiem ($db5 -and @($db5.day_bc).Count -eq 1 -and @($db5.day_bc)[0].canh_bao -match 'PCCC_VUNG' -and $null -eq @($db5.day_bc)[0].ne_loi -and $dbA[0].canh_bao -eq $null) "day_bc khong co PCCC_VUNG: canh bao khong ne tuong ($(@($db5.day_bc)[0].canh_bao))"
 # --- He dia chi ---
-$db6 = DocKq 'db6'; $dbD7 = @(DayBcDoc 'dbd7'); $dbG = if ($db6) { $db6.day_bc[0] }
+$db6 = DocKq 'db6'; $dbD7 = @(DayBcDoc 'dbd7'); $dbG = if ($db6) { @($db6.day_bc)[0] }
 $dbNha = DayBcTrong $dbD7 599000 626000 -1000 9000; $dbV = @(DayBcLop $dbNha $VG); $dbMod = @{}; foreach ($x in $dbNha) { $dbMod[$x.ten] = $x.h }
 Kiem ($dbG -and $db6.ok -and (@($dbG.mach | ForEach-Object { "$($_.ten):$($_.so):$($_.module):$($_.dtcd)" }) -join ' ') -eq 'VONG:11:3:False ZM1:2:0:True CM1:1:0:False R2ML1:1:0:False' -and
   $dbG.mach[1].h_module -eq $dbMod['BC_ZM'] -and $dbG.mach[2].h_module -eq $dbMod['BC_CM'] -and $dbG.mach[3].h_module -eq $dbMod['BC_R2ML'] -and @($dbG.khong_noi).Count -eq 0) `
@@ -132,12 +132,12 @@ $db7 = DocKq 'db7'
 Kiem ($db7 -and $db7.ok -and $db7.xoa -eq $db7.ve -and $db7.ve -eq (& $dbNet $dbNha 599000 626000 -1000 9000).Count -and (& $dbHinh (DayBcTrong @(DayBcDoc 'dbd8') 599000 626000 -1000 9000)) -eq (& $dbHinh $dbNha)) "day_bc he dia chi goi lai: thay du moi mach, hinh y nhu cu (ve $($db7.ve), xoa $($db7.xoa))"
 $db10 = DocKq 'db10'; $dbLd = [regex]::Match($dbRa, 'PCCC_DAYBC he=dia_chi tin_hieu=10 m=([\d.]+) dtcd=1 chuong=2 m_chuong=([\d.]+) vong=11 m_vong=([\d.]+) xeo=0 ne_loi=\d+ \(t')
 Kiem ($dbLd.Success -and "$($dbG.mach[1].m) $($dbG.mach[2].m + $dbG.mach[3].m) $($dbG.mach[0].m)" -eq "$([double]$dbLd.Groups[1].Value) $([double]$dbLd.Groups[2].Value) $([double]$dbLd.Groups[3].Value)") "lenh PCCC_DAYBC he dia chi: cung so met nhu day_bc ($($dbLd.Value))"
-Kiem ($db10 -and $db10.ok -and $db10.day_bc[0].he -eq 'dia_chi' -and $db10.ve -eq 7 -and $db10.xoa -eq 14) "day_bc bo trong he: theo he lenh vua dung; thay ca day cua lenh lan cua lan goi truoc (ve $($db10.ve), xoa $($db10.xoa))"
+Kiem ($db10 -and $db10.ok -and @($db10.day_bc)[0].he -eq 'dia_chi' -and $db10.ve -eq 7 -and $db10.xoa -eq 14) "day_bc bo trong he: theo he lenh vua dung; thay ca day cua lenh lan cua lan goi truoc (ve $($db10.ve), xoa $($db10.xoa))"
 $db8 = DocKq 'db8'
-Kiem ($db8 -and $db8.ok -and $db8.day_bc[0].mach[0].so -eq 1 -and $db8.day_bc[0].m -eq 2.5 -and (@($db8.day_bc[0].khong_noi.h) -contains 'FFFFF1') -and @($db8.day_bc[0].khong_noi).Count -eq 2) `
+Kiem ($db8 -and $db8.ok -and @($db8.day_bc)[0].mach[0].so -eq 1 -and @($db8.day_bc)[0].m -eq 2.5 -and (@(@($db8.day_bc)[0].khong_noi.h) -contains 'FFFFF1') -and @(@($db8.day_bc)[0].khong_noi).Count -eq 2) `
   "day_bc chon bang h: 1 dau bao 2 + 0,5 m, handle khong co that va dau bao mat day deu bao ($($db8.day_bc | ConvertTo-Json -Compress -Depth 4))"
 $db9 = DocKq 'db9'; $dbG9 = @(DayBcDoc 'dbd9' | Where-Object { $_.lop -eq $TH -and $_.p[0][0] -ge 445000 -and $_.p[0][0] -le 455000 })
-Kiem ($db9 -and $db9.ok -and $db9.xoa -eq 0 -and $dbG9.Count -eq 2 -and (DayBcQua @($dbG9 | Where-Object { $_.p[0][1] -eq 0 }) @((450000, 3000), (454000, 3000))) -and @($db9.day_bc[1].khong_noi).Count -eq 0) `
+Kiem ($db9 -and $db9.ok -and $db9.xoa -eq 0 -and $dbG9.Count -eq 2 -and (DayBcQua @($dbG9 | Where-Object { $_.p[0][1] -eq 0 }) @((450000, 3000), (454000, 3000))) -and @(@($db9.day_bc)[1].khong_noi).Count -eq 0) `
   "day_bc: day zone khac chi gay goc tai dau bao nay thi khong bi xoa (xoa $($db9.xoa); $($dbG9.dong -join ' | '))"
 # --- Ban ve met: cung mat bang / 1000 ---
 DayBcGhi 'dbm1' "$(DayBcTang 0 0.001 $dbThuong),$(DayBcDay 0 0.001 $dbZ1 ',"tu":[12.2,7.3],"he":"thuong"'),$(DayBcDay 0 0.001 $dbZ2 ',"he":"thuong"'),$(DayBcTang 100000 0.001 $dbDc),$(DayBcDay 100000 0.001 $dbCa ',"he":"dia_chi"')"
