@@ -47,12 +47,26 @@ namespace TKPCCC
 
         // ---------- Đọc JSON ----------
 
-        static double D(object o) { return Convert.ToDouble(o, CultureInfo.InvariantCulture); }
+        /// Số của spec. Chuỗi chỉ nhận dạng "3.5": dấu phẩy thì Convert.ToDouble coi là dấu nghìn, "3,5" thành 35.
+        static double D(object o)
+        {
+            if (o is IList || o is IDictionary) throw new System.Exception("phải là một số");
+            string s = o as string;
+            double x;
+            if (s == null) return Convert.ToDouble(o, CultureInfo.InvariantCulture);
+            if (double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out x)) return x;
+            throw new System.Exception("\"" + s + "\" không phải số, ghi dạng 3.5 (không dấu phẩy, không kèm đơn vị)");
+        }
+        static double D(object o, string ten)
+        {
+            try { return D(o); }
+            catch (System.Exception ex) { throw new System.Exception("\"" + ten + "\": " + ex.Message); }
+        }
         static double Lt(double x) { return Math.Round(x, 1); }
         static object Lay(Dictionary<string, object> d, string k) { object v; return d.TryGetValue(k, out v) ? v : null; }
-        static double LaySo(Dictionary<string, object> d, string k, double macDinh) { object v = Lay(d, k); return v == null ? macDinh : D(v); }
+        static double LaySo(Dictionary<string, object> d, string k, double macDinh) { object v = Lay(d, k); return v == null ? macDinh : D(v, k); }
         static string LayChu(Dictionary<string, object> d, string k, string macDinh) { object v = Lay(d, k); return v == null ? macDinh : Convert.ToString(v, CultureInfo.InvariantCulture); }
-        static bool LayCo(Dictionary<string, object> d, string k, bool macDinh) { object v = Lay(d, k); return v == null ? macDinh : (v is bool ? (bool)v : D(v) != 0); }
+        static bool LayCo(Dictionary<string, object> d, string k, bool macDinh) { object v = Lay(d, k); return v == null ? macDinh : (v is bool ? (bool)v : D(v, k) != 0); }
 
         static IList DS(object o, string ten)
         {
@@ -65,7 +79,7 @@ namespace TKPCCC
         {
             IList l = DS(o, ten);
             if (l.Count < 2) throw new System.Exception("\"" + ten + "\" phải là [x,y]");
-            return new Point3d(D(l[0]) + g.Gx, D(l[1]) + g.Gy, 0);
+            return new Point3d(D(l[0], ten) + g.Gx, D(l[1], ten) + g.Gy, 0);
         }
 
         /// Nhận [[x,y],...] hoặc một điểm [x,y].
@@ -689,7 +703,7 @@ namespace TKPCCC
         static List<double> CongDon(object o, string ten)
         {
             List<double> kq = new List<double> { 0 };
-            foreach (object x in DS(o, ten)) kq.Add(kq[kq.Count - 1] + D(x));
+            foreach (object x in DS(o, ten)) kq.Add(kq[kq.Count - 1] + D(x, ten));
             if (kq.Count < 2) throw new System.Exception("\"" + ten + "\" cần ít nhất 1 nhịp");
             return kq;
         }
@@ -703,10 +717,12 @@ namespace TKPCCC
         /// Hộp [x1,y1,x2,y2] của thao tác (đã cộng gốc), null nếu không có.
         static double[] HopOp(GoiSpec g, Dictionary<string, object> o)
         {
-            IList h = Lay(o, "hop") as IList;
-            if (h == null) return null;
-            if (h.Count < 4) throw new System.Exception("\"hop\" phải là [x1,y1,x2,y2]");
-            double x1 = D(h[0]) + g.Gx, y1 = D(h[1]) + g.Gy, x2 = D(h[2]) + g.Gx, y2 = D(h[3]) + g.Gy;
+            object v = Lay(o, "hop");
+            if (v == null) return null;
+            IList h = v as IList;
+            // không lặng lẽ bỏ hộp viết sai: thao tác sẽ chạy trên cả bản vẽ
+            if (h == null || h.Count != 4 || h.Contains(null)) throw new System.Exception("\"hop\" phải là mảng 4 số [x1,y1,x2,y2]");
+            double x1 = D(h[0], "hop") + g.Gx, y1 = D(h[1], "hop") + g.Gy, x2 = D(h[2], "hop") + g.Gx, y2 = D(h[3], "hop") + g.Gy;
             return new double[] { Math.Min(x1, x2), Math.Min(y1, y2), Math.Max(x1, x2), Math.Max(y1, y2) };
         }
 

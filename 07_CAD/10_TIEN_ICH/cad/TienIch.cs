@@ -152,25 +152,141 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Chỗ của điểm p trên viền g: đỉnh có sẵn trong tol, không thì chèn đỉnh mới vào cạnh gần nhất.
-        static Point2d ChenDinh(List<Point2d> g, Point2d p, double tol)
+        /// Hai đoạn cắt hay chạm nhau ở chỗ cách viền d quá tol (chỗ chạm sát viền là hai dây cắt cùng tới một điểm của ranh).
+        static bool DoanChamNhau(Point2d[] s, Point2d[] t, bool noiTiep, List<Point2d> d, double tol)
         {
-            Point2d gan = g.OrderBy(x => x.GetDistanceTo(p)).First();
-            if (gan.GetDistanceTo(p) <= tol) return gan;
-            int i = Enumerable.Range(0, g.Count).OrderBy(k => CachDoan(new[] { g[k], g[(k + 1) % g.Count] }, p)).First();
-            g.Insert(i + 1, p);
-            return p;
+            List<Point2d> cho = new List<Point2d> { s[0] + (s[1] - s[0]) * 0.5, t[0] + (t[1] - t[0]) * 0.5 };
+            if (!noiTiep) // hai đoạn nối tiếp chung một đầu: chỉ xét nét gập lại đè lên chính nó
+            {
+                Vector2d r = s[1] - s[0], v = t[1] - t[0], w = t[0] - s[0];
+                double cr = r.X * v.Y - r.Y * v.X;
+                if (Math.Abs(cr) > 1e-12 * r.Length * v.Length) cho.Add(s[0] + r * ((w.X * v.Y - w.Y * v.X) / cr));
+                cho.AddRange(s);
+                cho.AddRange(t);
+            }
+            return cho.Any(p => CachDoan(s, p) <= tol && CachDoan(t, p) <= tol && CachVien(d, p) > 2 * tol);
         }
 
-        /// Tách đa giác d theo đường gấp khúc net thành 2 phần trở lên (phần bên trái nét đứng trước); tổng diện tích giữ nguyên.
-        /// Nét có đầu dừng trong vùng thì báo lỗi; phần nhỏ hơn dtMin không tách ra. Trả 1 phần = nét không cắt qua vùng.
-        static List<List<Point2d>> TachDaGiac(List<Point2d> d, List<Point2d> net, double tol, double dtMin)
+        /// Chỉ số đỉnh trên viền g (ngược chiều kim đồng hồ) nơi dây cắt có đầu p, đi tiếp tới "toi"; chưa có đỉnh thì chèn vào cạnh.
+        /// Vùng vòng có đỉnh, cạnh nối lỗ trùng toạ độ: lấy bản mà phía trong vùng chứa dây.
+        static int ChoTrenVien(List<Point2d> g, Point2d p, Point2d toi, double tol)
+        {
+            Func<Vector2d, Vector2d, double> quay = (a, b) => { double x = Math.Atan2(a.X * b.Y - a.Y * b.X, a.DotProduct(b)); return x < 0 ? x + 2 * Math.PI : x; };
+            int n = g.Count, kq = -1;
+            bool chen = false;
+            Point2d cho = p;
+            double gan = double.MaxValue, hon = 0;
+            // lấy chỗ gần p nhất, cùng chỗ thì lấy bản mà dây nằm sâu phía trong nhất (le = góc từ dây tới cạnh viền gần hơn)
+            Action<int, Point2d, double, bool> xet = (i, q, le, moi) =>
+            {
+                double xa = q.GetDistanceTo(p);
+                if (le <= 0 || xa > gan + tol / 1000 || (xa >= gan - tol / 1000 && le <= hon)) return;
+                gan = xa; hon = le; kq = i; cho = q; chen = moi;
+            };
+            for (int i = 0; i < n; i++)
+            {
+                Point2d a = g[i], b = g[(i + 1) % n], q = DiemGan(new[] { a, b }, p);
+                if (a.GetDistanceTo(p) <= tol)
+                {
+                    int sau = (i + 1) % n, truoc = (i - 1 + n) % n;
+                    while (sau != i && g[sau].GetDistanceTo(a) < 1e-9) sau = (sau + 1) % n;
+                    while (truoc != i && g[truoc].GetDistanceTo(a) < 1e-9) truoc = (truoc - 1 + n) % n;
+                    double goc = quay(g[sau] - a, toi - a), mo = quay(g[sau] - a, g[truoc] - a);
+                    xet(i, a, Math.Min(goc, (mo < 1e-9 ? 2 * Math.PI : mo) - goc), false);
+                }
+                if (q.GetDistanceTo(p) <= tol && q.GetDistanceTo(a) > tol / 1000 && q.GetDistanceTo(b) > tol / 1000)
+                {
+                    double goc = quay(b - a, toi - q);
+                    xet(i + 1, q, Math.Min(goc, Math.PI - goc), true);
+                }
+            }
+            if (kq < 0) throw new System.Exception("không tìm được chỗ nét cắt gặp ranh vùng, không tách được");
+            if (chen) g.Insert(kq, cho);
+            return kq;
+        }
+
+        /// Vùng g chỉ dính nhau tại điểm p (hai mảnh nối bằng cạnh dày 0, do CatNua để lại): trả hai mảnh, null nếu không phải.
+        static List<Point2d>[] TachChoThat(List<Point2d> g, Point2d p, double sai, double dtMin)
+        {
+            g = g.ToList();
+            for (int i = 0; i < g.Count; i++)
+            {
+                Point2d a = g[i], b = g[(i + 1) % g.Count], q = DiemGan(new[] { a, b }, p);
+                if (q.GetDistanceTo(p) <= sai && q.GetDistanceTo(a) > sai && q.GetDistanceTo(b) > sai) g.Insert(++i, q);
+            }
+            List<int> tai = Enumerable.Range(0, g.Count).Where(i => g[i].GetDistanceTo(p) <= sai).ToList();
+            foreach (int i in tai)
+                foreach (int j in tai.Where(x => x > i))
+                {
+                    List<Point2d> x = g.GetRange(i, j - i), y = g.Skip(j).Concat(g.Take(i)).ToList();
+                    if (x.Count >= 3 && y.Count >= 3 && DienTichDaGiac(x) >= dtMin && DienTichDaGiac(y) >= dtMin) return new[] { BoThangHang(x, sai), BoThangHang(y, sai) };
+                }
+            return null;
+        }
+
+        /// Ghép hai phần có cạnh kề nhau, cách nhau không quá khe, ở đoạn không có nét cắt đi qua; khe khép lại. null = không kề. dai = bề dài đoạn kề dài nhất.
+        static List<Point2d> GhepPhan(List<Point2d> a, List<Point2d> b, double khe, List<Point2d> net, double tol, out double dai)
+        {
+            dai = 0;
+            int ia = 0, ib = 0;
+            Point2d[] dau = null, cuoi = null; // {điểm trên a, điểm trên b} ở hai đầu đoạn kề
+            for (int i = 0; i < a.Count; i++)
+                for (int j = 0; j < b.Count; j++)
+                {
+                    Point2d p = a[i], r = b[j], s = b[(j + 1) % b.Count];
+                    Vector2d u = a[(i + 1) % a.Count] - p;
+                    double L = u.Length;
+                    if (L < 1e-9) continue;
+                    u = u / L;
+                    double ts = (s - p).DotProduct(u), tr = (r - p).DotProduct(u), t0 = Math.Max(0, ts), t1 = Math.Min(L, tr);
+                    if (t1 - t0 <= tol || t1 - t0 <= dai) continue; // cạnh của b đi ngược chiều cạnh của a: ts < tr
+                    Func<double, Point2d> ta = x => p + u * x, tb = x => s + (r - s) * ((x - ts) / (tr - ts));
+                    Func<double, double> ho = x => { Vector2d w = tb(x) - p; return u.Y * w.X - u.X * w.Y; }; // dương: b nằm phía ngoài a
+                    if (Math.Min(ho(t0), ho(t1)) < -tol || Math.Max(ho(t0), ho(t1)) > khe + tol / 10) continue;
+                    List<double> moc = new List<double> { t0, t1 };
+                    for (int k = 0; k + 1 < net.Count; k++)
+                    {
+                        Vector2d w = net[k] - p, v = net[k + 1] - net[k];
+                        double cr = u.X * v.Y - u.Y * v.X;
+                        moc.Add(w.DotProduct(u));
+                        moc.Add((net[k + 1] - p).DotProduct(u));
+                        if (Math.Abs(cr) > 1e-12 * v.Length) moc.Add((w.X * v.Y - w.Y * v.X) / cr);
+                    }
+                    moc = moc.Where(x => x >= t0 && x <= t1).OrderBy(x => x).ToList();
+                    double dauKe = t0; // đầu đoạn kề liền mạch đang xét
+                    for (int k = 0; k + 1 < moc.Count; k++)
+                    {
+                        double g = (moc[k] + moc[k + 1]) / 2, h = Math.Max(0, ho(g));
+                        Point2d ga = ta(g), gb = tb(g);
+                        if (moc[k + 1] - moc[k] > tol && Enumerable.Range(0, net.Count - 1).Any(x => CachDoan(new[] { net[x], net[x + 1] }, ga) + CachDoan(new[] { net[x], net[x + 1] }, gb) <= h + 2 * tol))
+                        {
+                            dauKe = moc[k + 1]; // nét cắt chạy dọc khe
+                            continue;
+                        }
+                        double d = moc[k + 1] - dauKe;
+                        if (d <= dai || d <= Math.Max(tol, 4 * khe)) continue; // chạm nhau vài mm ở miệng khe chưa phải là liền
+                        dai = d; ia = i; ib = j;
+                        // đầu khe trùng đầu cạnh của cả hai phần thì nối thẳng hai đỉnh, không để lại khấc
+                        dau = dauKe - t0 <= tol && p.GetDistanceTo(s) <= 2 * khe + tol ? new Point2d[0] : new[] { ta(dauKe), tb(dauKe) };
+                        cuoi = t1 - moc[k + 1] <= tol && ta(L).GetDistanceTo(r) <= 2 * khe + tol ? new Point2d[0] : new[] { ta(moc[k + 1]), tb(moc[k + 1]) };
+                    }
+                }
+            if (dau == null) return null;
+            List<Point2d> kq = a.Skip(ia + 1).Concat(a.Take(ia + 1)).Concat(dau).Concat(b.Skip(ib + 1)).Concat(b.Take(ib + 1)).Concat(cuoi.Reverse()).ToList();
+            double them = DienTichDaGiac(kq) - DienTichDaGiac(a) - DienTichDaGiac(b); // phần khe khép lại
+            return them < -2 * tol * dai || them > (khe + tol) * (dai + 4 * khe + tol) ? null : BoThangHang(kq, tol / 1000);
+        }
+
+        /// Tách đa giác d theo đường gấp khúc net thành 2 phần trở lên (phần bên trái nét đứng trước); tổng diện tích giữ nguyên (cộng khe nối lỗ khép lại).
+        /// Hai phần chỉ ngăn nhau bởi cạnh nối lỗ của vùng vòng (trùng nhau, hoặc khe không quá "khe") là một phần.
+        /// Nét có đầu dừng trong vùng, nét tự cắt thì báo lỗi; phần nhỏ hơn dtMin nhập vào phần kề. Trả 1 phần = nét không cắt qua vùng.
+        static List<List<Point2d>> TachDaGiac(List<Point2d> d, List<Point2d> net, double khe, double tol, double dtMin)
         {
             d = d.ToList();
             if (DienTichDaGiac(d) < 0) d.Reverse();
             // Mỗi đoạn nét đi trong vùng từ ranh tới ranh là một dây cắt.
             List<List<Point2d>> cacDay = new List<List<Point2d>>();
-            List<Point2d> day = null;
+            List<Point2d> day = null, cham = new List<Point2d>(); // cham: các điểm nét gặp viền
             Action<Point2d> dung = q => { throw new System.Exception("nét cắt dừng giữa vùng tại [" + Lt(q.X).ToString(CultureInfo.InvariantCulture) + "," + Lt(q.Y).ToString(CultureInfo.InvariantCulture)
                 + "]: kéo hai đầu nét tới ranh hoặc vượt ra ngoài vùng"); };
             for (int k = 0; k + 1 < net.Count; k++)
@@ -191,6 +307,7 @@ namespace TKPCCC
                     if (z >= 0 && z <= 1 && u > 0 && u < dai) moc.Add(u);
                 }
                 moc.Sort();
+                cham.AddRange(moc.Select(x => a + v * x));
                 for (int j = 0; j + 1 < moc.Count; j++)
                 {
                     if (moc[j + 1] - moc[j] <= tol) continue;
@@ -206,36 +323,87 @@ namespace TKPCCC
                 }
             }
             if (day != null) dung(day[day.Count - 1]);
+            var doan = cacDay.SelectMany((c, i) => Enumerable.Range(0, c.Count - 1).Select(j => new { i, j, s = new[] { c[j], c[j + 1] } })).ToList();
+            for (int x = 0; x < doan.Count; x++)
+                for (int y = x + 1; y < doan.Count; y++)
+                    if (DoanChamNhau(doan[x].s, doan[y].s, doan[x].i == doan[y].i && doan[y].j == doan[x].j + 1, d, tol)) throw new System.Exception("nét cắt tự cắt nhau, không tách được");
 
+            // Các dây không cắt nhau nên mỗi dây nằm trọn trong một phần, cắt phần đó làm đôi.
             List<List<Point2d>> kq = new List<List<Point2d>> { d };
             foreach (List<Point2d> c in cacDay)
             {
+                double dai = Enumerable.Range(0, c.Count - 1).Sum(i => c[i].GetDistanceTo(c[i + 1]));
                 Point2d giua = c[0] + (c[1] - c[0]) * 0.5;
                 int o = kq.FindIndex(x => TrongDaGiac(x, giua));
-                if (o < 0) continue;
+                if (o < 0) throw new System.Exception("nét cắt đi sát ranh hoặc sát chính nó, không tách được");
                 List<Point2d> g = kq[o].ToList();
-                Point2d a = ChenDinh(g, c[0], 2 * tol), b = ChenDinh(g, c[c.Count - 1], 2 * tol);
-                int ia = g.IndexOf(a), ib = g.IndexOf(b);
-                if (ia == ib) continue;
+                int ia = ChoTrenVien(g, c[0], c[1], 2 * tol), n = g.Count, ib = ChoTrenVien(g, c[c.Count - 1], c[c.Count - 2], 2 * tol);
+                if (g.Count > n && ib <= ia) ia++;
+                if (ia == ib && dai <= 4 * tol) continue;
+                if (ia == ib) throw new System.Exception("nét cắt tự cắt nhau, không tách được");
                 List<Point2d> trong = c.Skip(1).Take(c.Count - 2).ToList(), trai = new List<Point2d>(), phai = new List<Point2d>();
                 for (int i = ib; ; i = (i + 1) % g.Count) { trai.Add(g[i]); if (i == ia) break; }
                 for (int i = ia; ; i = (i + 1) % g.Count) { phai.Add(g[i]); if (i == ib) break; }
                 trai.AddRange(trong);
                 trong.Reverse();
                 phai.AddRange(trong);
-                if (trai.Count < 3 || phai.Count < 3 || DienTichDaGiac(trai) < dtMin || DienTichDaGiac(phai) < dtMin) continue;
-                if (trong.Count > 0 && (TuCat(trai, tol) || TuCat(phai, tol))) throw new System.Exception("nét cắt tự cắt nhau, không tách được");
+                double nho = Math.Min(DienTichDaGiac(trai), DienTichDaGiac(phai));
+                if (nho < -tol * dai) throw new System.Exception("nét cắt gặp ranh vùng ở chỗ không rõ phía trong, không tách được");
+                if (nho <= tol * tol) continue; // dây trùng cạnh vùng trong sai số
                 kq[o] = trai;
                 kq.Insert(o + 1, phai);
             }
+            foreach (Point2d p in cham)
+                for (int o = 0; o < kq.Count; o++)
+                {
+                    List<Point2d>[] hai = TachChoThat(kq[o], p, tol / 1000, tol * tol);
+                    if (hai == null) continue;
+                    kq[o] = hai[0];
+                    kq.Insert(o + 1, hai[1]);
+                    o--;
+                }
+
+            double tong = DienTichDaGiac(d), dt = 0;
+            Action<int, int, List<Point2d>> ghep = (i, j, g) =>
+            {
+                tong += DienTichDaGiac(g) - DienTichDaGiac(kq[i]) - DienTichDaGiac(kq[j]);
+                kq[Math.Min(i, j)] = g;
+                kq.RemoveAt(Math.Max(i, j));
+            };
+            for (int i = 0; i < kq.Count; i++)
+                for (int j = i + 1; j < kq.Count; j++)
+                {
+                    List<Point2d> g = GhepPhan(kq[i], kq[j], khe, net, tol, out dt);
+                    if (g == null) continue;
+                    ghep(i, j, g);
+                    i = -1;
+                    break;
+                }
+            for (int i = 0; i < kq.Count; i++)
+            {
+                if (DienTichDaGiac(kq[i]) >= dtMin) continue;
+                double hon = 0;
+                int ke = -1;
+                List<Point2d> tot = null;
+                for (int j = 0; j < kq.Count; j++)
+                {
+                    List<Point2d> g = j == i ? null : GhepPhan(kq[i], kq[j], 0, new List<Point2d> { net[0] }, tol, out dt);
+                    if (g != null && dt > hon) { hon = dt; ke = j; tot = g; }
+                }
+                if (tot == null) continue;
+                ghep(i, ke, tot);
+                i = -1;
+            }
+            if (cacDay.Count > 0 && kq.Count < 2) throw new System.Exception("nét cắt chưa chia được vùng: vùng vòng quanh lỗ phải cắt đứt ở hai chỗ, phần cắt ra phải từ 0,01 m² trở lên");
+            if (kq.Any(x => DienTichDaGiac(x) <= 0) || Math.Abs(kq.Sum(x => DienTichDaGiac(x)) - tong) > 1e-6 * tong) throw new System.Exception("tổng diện tích các phần không bằng vùng cũ, không tách");
             return kq;
         }
 
-        /// Lõi chung của PCCC_TACHVUNG và thao tác "tach_vung": các phần của vùng pl theo nét net (chưa sửa bản vẽ). m = hệ số ra mét.
+        /// Lõi chung của PCCC_TACHVUNG và thao tác "tach_vung": các phần của vùng pl theo nét net (chưa sửa bản vẽ). m = hệ số ra mét; khe nối lỗ 5 mm như NoiLo.
         static List<List<Point2d>> TachVungLoi(Polyline pl, List<Point2d> net, double m)
         {
             if (!KinPl(pl)) throw new System.Exception("vùng phải là polyline kín");
-            List<List<Point2d>> phan = TachDaGiac(DinhPl(pl), net, 0.001 / m, 0.01 / m / m);
+            List<List<Point2d>> phan = TachDaGiac(DinhPl(pl), net, 0.005 / m, 0.001 / m, 0.01 / m / m);
             if (phan.Count < 2) throw new System.Exception("đường tách không cắt qua vùng");
             return phan;
         }
