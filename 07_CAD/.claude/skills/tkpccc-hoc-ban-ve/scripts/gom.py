@@ -436,7 +436,8 @@ def nap(chon, ra):
                 print(m['ma'], v, 'không có block có tên')
                 continue
             dem[m['ma']] += 1
-            muc.append({'tep': goc[t], 'khoi': k[0], 'ten': f"{m['ma']}_M{dem[m['ma']]}", 'ma': m['ma'], 'rong' if k[4] >= k[5] else 'cao': canh_dai(mau[m['ma']]), 'goc': 'giua'})
+            co = {'tl': 1} if k[1] & 1 else {'rong' if k[4] >= k[5] else 'cao': canh_dai(mau[m['ma']])}  # block động: lệnh nạp chỉ nhận tỉ lệ 1
+            muc.append({'tep': goc[t], 'khoi': k[0], 'ten': f"{m['ma']}_M{dem[m['ma']]}", 'ma': m['ma'], 'van': v, **co, 'goc': 'giua'})
     Path(ra).write_text(json.dumps({'muc': muc}, ensure_ascii=False, indent=1), encoding='utf-8')
     print(len(muc), 'block của', len(dem), 'mã, ghi', ra)
 
