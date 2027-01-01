@@ -82,6 +82,9 @@ namespace TKPCCC
             return kq;
         }
 
+        /// Đèn báo phòng: nối với đầu báo bằng nét "tia", không nằm trên dây zone. Xét mã trước chữ, vì tên vật tư có chữ "đầu báo".
+        static bool LaDenPhong(string ma) { return ma != null && ma.StartsWith("BC_CHI_THI", StringComparison.Ordinal) && ma != "BC_CHI_THI_NGOAI"; }
+
         /// Loại thiết bị báo cháy từ mã vật tư, rồi từ chữ của block (bản vẽ người khác vẽ: block "ZM", "RM" có thuộc tính R2ML, "CHUÔNG BÁO CHÁY",
         /// block ẩn danh chứa "NUT NHAN KHAN"). null = không phải thiết bị cần nối dây (điện trở cuối dây, nội thất...).
         static TbBc PhanLoaiBc(BlockReference br, BoiCanh bc)
@@ -94,7 +97,7 @@ namespace TKPCCC
             string ten = TenBlock(br, bc.Tr).ToUpperInvariant();
             string s = ChuNhanBc(br, bc.Tr, ma);
             Func<string, bool> co = k => Regex.IsMatch(s, "(^|[^A-Z0-9])" + k + "([^A-Z0-9]|$)");
-            if (ma == "BC_DTCD" || co("DTCD") || s.Contains("DIEN TRO")) return null;
+            if (ma == "BC_DTCD" || LaDenPhong(ma) || co("DTCD") || s.Contains("DIEN TRO")) return null;
             TbBc t = new TbBc { H = br.Handle.ToString(), Hop = hop };
             if (ma == "BC_TT" || co("TTBC") || co("FACP") || s.Contains("TRUNG TAM BAO CHAY")) t.Loai = "tu";
             else if (ma == "BC_R2ML" || co("R2ML") || ten == "RM") t.Loai = "r2ml";
@@ -795,7 +798,7 @@ namespace TKPCCC
             HashSet<string> lop = new HashSet<string>(CaiDat.VAI_TRO.Select(v => CaiDat.DayVaiTro(v[0]))
                 .Concat(g.Dm.vat_tu.Where(v => v.loai == "tuyen" && v.ma.StartsWith("DAY_", StringComparison.Ordinal)).Select(v => CaiDat.TenLop(v.ma))), StringComparer.OrdinalIgnoreCase);
             Lazy<List<Extents3d?>> den = new Lazy<List<Extents3d?>>(() => Loc(g, null, null).OfType<BlockReference>()
-                .Where(b => !(b is Table)).Where(b => { string ma = MaThietBi(b, bc) ?? ""; return ma.StartsWith("BC_CHI_THI", StringComparison.Ordinal) && ma != "BC_CHI_THI_NGOAI"; }).Select(b => HopBao(b)).ToList());
+                .Where(b => !(b is Table)).Where(b => LaDenPhong(MaThietBi(b, bc))).Select(b => HopBao(b)).ToList());
             Func<Point2d, bool> canhTb = p => ds.Any(t => Math.Abs(t.P.GetDistanceTo(p) - 0.5 / m) <= tol); // chỗ VeChuoiDay, PCCC_DAY đặt điện trở cuối dây
             List<NetCu> cu = new List<NetCu>();
             List<string> tay = new List<string>();
@@ -892,7 +895,7 @@ namespace TKPCCC
                 string ma = br == null ? null : MaThietBi(br, bc);
                 if (br != null && ma == null && CanhTbLong(br, br.BlockTransform, bc) > 0)
                     bo(e.Handle.ToString(), "thiết bị báo cháy nằm trong block " + TenBlock(br, g.Tr) + ": EXPLODE block (XREF thì BIND trước) rồi gọi lại");
-                else if (ma != "BC_DTCD" && (h != null || ma != null && ma.StartsWith("BC_", StringComparison.Ordinal)))
+                else if (ma != "BC_DTCD" && (h != null || ma != null && ma.StartsWith("BC_", StringComparison.Ordinal) && !LaDenPhong(ma)))
                     bo(e.Handle.ToString(), br == null ? "không phải block thiết bị" : "plugin chưa nối dây cho loại này: " + (ma ?? TenBlock(br, g.Tr)));
             }
             if (h != null)

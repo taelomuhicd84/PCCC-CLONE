@@ -179,10 +179,10 @@ DayBcGhi 'dbn1' (@('{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[0,0],[4000,0],[
   '{"op":"sua","hop":[139000,-1000,141000,1000],"doi":[0,3000]}', '{"op":"day_bc","hop":[139000,2000,141000,4000],"tu":[138000,0],"he":"thuong","ten":"Z9"}',
   '{"op":"dat","ma":"BC_CHUONG","p":[[150000,0],[154000,0]]}', '{"op":"day_bc","hop":[149000,-1000,155000,1000],"tu":[148000,0],"he":"thuong"}',
   '{"op":"sua","hop":[153000,-1000,155000,1000],"doi":[0,3000]}', '{"op":"day_bc","hop":[153000,2000,155000,4000],"tu":[148000,0],"he":"thuong"}') -join ',')
-# x 160000: net tia ve truoc day_bc, goi lai lan nua. 180000: net noi tay tu dau bao toi den BC_CHI_THI.
+# x 160000: net tia ve truoc day_bc, goi lai lan nua. 180000: net noi tay tu dau bao toi den BC_CHI_THI, den nam trong vung chon (ten vat tu cua den co chu "dau bao").
 DayBcGhi 'dbn2' (@('{"op":"rai","ma":"BC_KHOI","hop":[160000,0,168000,6000],"s":4000}', '{"op":"tuyen","ma":"DAY_BC","kieu":"tia","den":[168000,-300]}',
   '{"op":"day_bc","hop":[159900,-1000,168100,6100],"tu":[172000,3000],"he":"thuong"}', '{"op":"day_bc","hop":[159900,-1000,168100,6100],"tu":[172000,3000],"he":"thuong"}',
-  '{"op":"dat","ma":"BC_KHOI","p":[[180000,0]]}', '{"op":"dat","ma":"BC_CHI_THI","p":[[183000,2000]]}', '{"op":"net","l":"PCCC_DAY_BC","p":[[180000,0],[183000,2000]]}', '{"op":"day_bc","hop":[179000,-1000,181000,1000],"tu":[178000,0],"he":"thuong"}',
+  '{"op":"dat","ma":"BC_KHOI","p":[[180000,0]]}', '{"op":"dat","ma":"BC_CHI_THI","p":[[183000,2000]]}', '{"op":"net","l":"PCCC_DAY_BC","p":[[180000,0],[183000,2000]]}', '{"op":"day_bc","hop":[179000,-1000,184000,3000],"tu":[178000,0],"he":"thuong"}',
   # x 200000: xoa tay day, con dien tro cua day_bc. 220000: dien tro khong dau. 240000, 260000: LINE va polyline dung o mep ky hieu (ve o $dbLispN).
   '{"op":"dat","ma":"BC_KHOI","p":[[200000,0],[204000,0]]}', '{"op":"day_bc","hop":[199000,-1000,209000,1000],"tu":[198000,0],"he":"thuong"}', '{"op":"xoa","l":"PCCC_DAY*","hop":[197000,-1000,209000,1000]}',
   '{"op":"dat","ma":"BC_KHOI","p":[[208000,0]]}', '{"op":"day_bc","hop":[199000,-1000,209000,1000],"tu":[198000,0],"he":"thuong"}',
@@ -234,8 +234,9 @@ Kiem ($dbB.Count -eq 1 -and (DayBcQua $dbB @(, (140000, 3000))) -and $dbK[6].can
 $dbB = @(DayBcLop (& $dbX $dbVe 147000 156000) $CH); $dbCu = @($dbB | Where-Object { DayBcQua @($_) @(, (154000, 0)) })
 Kiem ($dbB.Count -eq 3 -and $dbCu.Count -eq 1 -and $dbK[8].canh_bao -match "\b$($dbCu[0].h)\b") "day_bc mach cu con chuong khac: khong xoa, bao nhanh toi cho khong con thiet bi ($($dbK[8].canh_bao))"
 $dbB = & $dbX $dbVe3 157000 173000
-Kiem ($dbn2 -and $dbn2.ok -and @(DayBcLop $dbB $VG).Count -eq 4 -and @(DayBcLop $dbB $TH).Count -eq 1 -and $dbK2[1].mach[0].so -eq 4 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $VG).Count -eq 1 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $TH).Count -eq 1) `
-  "day_bc co net dau bao ra den bao phong (tia, net toi BC_CHI_THI): khong chan, khong xoa net den, goi lai van vay ($(@($dbn2.loi)[0].ly_do))"
+Kiem ($dbn2 -and $dbn2.ok -and @(DayBcLop $dbB $VG).Count -eq 4 -and @(DayBcLop $dbB $TH).Count -eq 1 -and $dbK2[1].mach[0].so -eq 4 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $VG).Count -eq 1 -and @(DayBcLop (& $dbX $dbVe3 177000 184000) $TH).Count -eq 1 -and
+  $dbK2[2].mach[0].so -eq 1 -and @($dbK2[2].khong_noi | Where-Object { $_ }).Count -eq 0) `
+  "day_bc co net dau bao ra den bao phong (tia, net toi BC_CHI_THI): khong chan, khong xoa net den, khong noi day zone vao den, goi lai van vay ($(@($dbn2.loi)[0].ly_do))"
 $dbB = @(& $dbX $dbVe3 197000 210000 | Where-Object { $_.ten -eq 'BC_DTCD' })
 Kiem ($dbB.Count -eq 1 -and $dbB[0].p[0][0] -eq 208500) "day_bc: dien tro cu con lai sau khi xoa tay day duoc thay, zone van 1 dien tro ($($dbB.dong -join ' | '))"
 $dbB = @($dbVe3 | Where-Object { $_.ten -eq 'BC_DTCD' -and $_.p[0][0] -eq 220500 }); $dbCu = @(DayBcLop (& $dbX $dbVe3 259000 265000) $TH); $dbLoiN = @($dbn3.loi)
