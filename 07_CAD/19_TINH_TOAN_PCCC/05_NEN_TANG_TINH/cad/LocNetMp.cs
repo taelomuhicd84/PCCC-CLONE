@@ -421,7 +421,7 @@ namespace TKPCCC
         }
 
         /// Vế thang (từ 8 bậc liền nhau) không nằm trong vùng nào, kể cả vùng bỏ: buồng thang không khép được mặt, phải nói ra vì mọi phép tính đều thiếu nó.
-        static void TT_MpThangNgoai(NenKhoi nk, List<List<Point2d>> vung, string o, List<string> luuY)
+        static void TT_MpThangNgoai(NenKhoi nk, List<List<Point2d>> vung, string o, MatBangMp mb)
         {
             List<Point2d> b = nk.Bac.Select(s => s[0] + (s[1] - s[0]) * 0.5).Concat(TT_MpBac(nk).Select(k => new Point2d((k.X0 + k.X1) / 2, (k.Y0 + k.Y1) / 2))).Where(p => !vung.Exists(v => TrongDaGiac(v, p)) && (nk.Khung == null || TT_HkTrong(nk.Khung, p))).ToList();
             List<string> cho = new List<string>();
@@ -429,9 +429,11 @@ namespace TKPCCC
             {
                 List<Point2d> cum = new List<Point2d> { b[0] }; b.RemoveAt(0);
                 for (int i = 0; i < cum.Count; i++) { List<Point2d> ke = b.FindAll(p => p.GetDistanceTo(cum[i]) * nk.M <= 0.4); cum.AddRange(ke); b.RemoveAll(ke.Contains); }
-                if (cum.Count >= 8) cho.Add(cum.Count + " bậc ở " + ToaDoGon(new Point2d(cum.Average(p => p.X), cum.Average(p => p.Y))));
+                if (cum.Count < 8) continue;
+                Point2d giua = new Point2d(cum.Average(p => p.X), cum.Average(p => p.Y)); mb.VeNgoai.Add(new double[] { giua.X * nk.M - mb.GocX, giua.Y * nk.M - mb.GocY });
+                cho.Add(cum.Count + " bậc ở " + ToaDoGon(giua));
             }
-            if (cho.Count > 0) luuY.Add(o + "có vế thang nằm ngoài mọi vùng, máy chưa tính thang đó: " + string.Join("; ", cho.Take(6)) + (cho.Count > 6 ? "..." : "") + ". Là buồng thang trong nhà thì vẽ polyline kín quanh buồng trên layer " + LAYER_VUNG + ", ghi chữ BUỒNG THANG vào trong, rồi chạy lại.");
+            if (cho.Count > 0) mb.LuuY.Add(o + "có vế thang nằm ngoài mọi vùng, máy chưa tính thang đó: " + string.Join("; ", cho.Take(6)) + (cho.Count > 6 ? "..." : "") + ". Là buồng thang trong nhà thì vẽ polyline kín quanh buồng trên layer " + LAYER_VUNG + ", ghi chữ BUỒNG THANG vào trong, rồi chạy lại.");
         }
 
         /// Nét bậc thang: nét rời và cạnh của bậc vẽ bằng ô kín.

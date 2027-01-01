@@ -1,0 +1,573 @@
+// Nền chung của thao tác spec chuong_nut_den (09_PCCC/02_BAO_CHAY) và den_exit (17_DO_ROI_SU_CO): tìm cửa, lối ra của tầng, quãng đường đi qua nhiều phòng,
+// gắn ký hiệu sát mặt tường cạnh cửa. Mặt bằng đọc bằng TT_MpQuet, toạ độ mét cục bộ như MatBangMp. Trị số ở 03_DU_LIEU/bo_tri_chuong_exit.json. C# 5.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+using Autodesk.AutoCAD.DatabaseServices;
+using Autodesk.AutoCAD.Geometry;
+using TKPCCC.TinhToan;
+using TKPCCC.TinhToan.DoRoi;
+using TKPCCC.TinhToan.MoPhong;
+
+namespace TKPCCC
+{
+    public partial class Lenh
+    {
+        const double BT_BUOC = 0.05, BT_HO = 0.05;   // m: bước dò dọc tường; khe giữa hai ký hiệu
+        const double BT_NUA = 0.25;                  // m: nửa cỡ ký hiệu có sẵn trên bản vẽ
+        const double BT_TRUOC_CUA = 0.5;             // m: khoảng trước và sau tim ô cửa phải để trống
+
+        // ---------- trị số ----------
+        static Dictionary<string, object> btDl;
+
+        static void BtNapDuLieu()
+        {
+            string f = Path.Combine(ThuMuc, "bo_tri_chuong_exit.json");
+            if (!File.Exists(f)) throw new System.Exception("thiếu file bo_tri_chuong_exit.json cạnh DLL: chạy lại build.bat");
+            btDl = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(File.ReadAllText(f, Encoding.UTF8));
+        }
+        static object BtTri(string khoa)
+        {
+            Dictionary<string, object> d = Lay(btDl, khoa) as Dictionary<string, object>;
+            if (d == null || Lay(d, "tri") == null) throw new System.Exception("bo_tri_chuong_exit.json thiếu \"" + khoa + "\"");
+            return Lay(d, "tri");
+        }
+        static double BtSo(string khoa) { return D(BtTri(khoa)); }
+        static string BtCanCu(string khoa) { return LayChu((Dictionary<string, object>)btDl[khoa], "can_cu", "đề xuất"); }
+        static bool BtKhopTen(string ten, string khoa)
+        {
+            string t = Regex.Replace(ChuVn.BoDau(ten).ToLowerInvariant(), "[^a-z0-9]+", " ");
+            return ((IList)BtTri(khoa)).Cast<string>().Any(k => Regex.IsMatch(t, @"\b" + k + @"\b"));
+        }
+
+        /// Mã block hai thao tác có thể chèn: Spec.cs nạp thư viện trước khi mở transaction vẽ.
+        static IEnumerable<string> BtMa(Dictionary<string, object> o)
+        {
+            if (Lay(o, "loi_ra") == null) return new string[0];
+            return LayChu(o, "op", "") == "den_exit" ? new string[] { EX_CUA, EX_HUONG, EX_SUCO, EX_SODO }
+                : new string[] { LayChu(o, "ma", "BC_NUTAN"), LayChu(o, "ma_chuong", "BC_COI_DEN"), LayChu(o, "ma_chuong_phong", "BC_CHUONG"), LayChu(o, "ma_den", "BC_CHI_THI") };
+        }
+
+        // ---------- kiểu dữ liệu ----------
+        /// Ký hiệu của một mã: hộp nét của block, m; Chu = có chữ nên phải đọc được, không được lộn ngược.
+        class BtCo { public string Ma; public VatTu V; public double X0, Y0, X1, Y1; public bool Chu; public double A { get { return (X1 - X0) / 2; } } public double B { get { return (Y1 - Y0) / 2; } } }
+
+        /// Hình chữ nhật xoay: tâm, phương dọc tường, nửa dài dọc tường, nửa dài vuông góc.
+        class BtKhoi { public double X, Y, Ux, Uy, A, B; public string T = ""; }
+
+        /// Một thiết bị đặt mới, hoặc đã có trên bản vẽ (CoSan). X, Y: điểm chèn; Fx, Fy: điểm trên mặt tường sau lưng; Nx, Ny: hướng vào phòng.
+        class BtDo { public string Ma; public BtCo Co; public double X, Y, Goc, Fx, Fy, Nx, Ny; public BtKhoi K; public string LyDo = "", CanCu = "", Bien = ""; public int Phong; public bool CoSan; }
+
+        /// Lối ra của tầng. Trong: phòng phía người đi tới.
+        class BtLoiRa { public CuaMp C; public int Trong; public string Loai, LyDo; public bool Chac; public string Noi { get { return "lối ra" + (Loai == "buồng thang" ? " vào buồng thang" : Loai == "ra ngoài" ? " ngoài nhà" : ""); } } public double[] P { get { return new double[] { C.X, C.Y, Trong }; } } }
+
+        class BtNen
+        {
+            public GoiSpec G; public MatBangMp Mb; public BtDuong Duong;
+            public List<BtLoiRa> Ra = new List<BtLoiRa>();
+            public List<BtDo> Dat = new List<BtDo>();
+            public List<BtKhoi> Chan = new List<BtKhoi>(), Chu = new List<BtKhoi>();
+            public List<string> Bao = new List<string>();
+            public Dictionary<int, List<double[]>> Vien = new Dictionary<int, List<double[]>>();
+            public double[] Wcs(double x, double y) { return new double[] { (x + Mb.GocX) / Mb.M, (y + Mb.GocY) / Mb.M }; }
+            /// Toạ độ trả về trong kết quả: trừ "goc" của gói như mọi thao tác, tròn tới 1 mm.
+            public double[] Ra2(double x, double y) { double[] w = Wcs(x, y); int le = Math.Max(0, (int)Math.Ceiling(Math.Log10(Mb.M / 0.001) - 1e-6)); return new double[] { Math.Round(w[0] - G.Gx, le), Math.Round(w[1] - G.Gy, le) }; }
+            public string O(double x, double y) { double[] r = Ra2(x, y); return "[" + r[0].ToString(CultureInfo.InvariantCulture) + "," + r[1].ToString(CultureInfo.InvariantCulture) + "]"; }
+            public void Them(BtDo d) { Dat.Add(d); if (!d.CoSan) Chan.Add(d.K); }
+        }
+
+        // ---------- quét ----------
+        /// Mọi tầng trong "hop", mỗi tầng một BtNen. Chưa có vùng thì báo lỗi, không tự vẽ vùng.
+        static List<BtNen> BtQuet(GoiSpec g, Dictionary<string, object> o)
+        {
+            BtNapDuLieu();
+            double[] h = HopOp(g, o);
+            if (h == null) throw new System.Exception("cần \"hop\" [x1,y1,x2,y2] quanh mặt bằng");
+            double m = HeSoMet(g.Db);
+            List<string> thieu = TT_HkTachTang(g.Db, h, m).Where(t => TT_MpDocVung(g.Db, t.H).Count == 0).Select(t => t.Ten).ToList();
+            if (thieu.Count > 0)
+                throw new System.Exception("trong \"hop\"" + string.Concat(thieu.Where(t => t != "").Select(t => ", tầng " + t)) + " chưa có vùng " + LAYER_VUNG + ": chạy rai_phong (vẽ vùng, soát ranh) trước rồi gọi lại");
+            List<string> luuY = new List<string>();
+            List<MatBangMp> ds = TT_MpQuet(g.Doc, h, luuY);
+            TT_MpThietBi(g.Doc, ds, ma => true, luuY);
+            List<BtNen> kq = new List<BtNen>();
+            foreach (MatBangMp mb in ds)
+            {
+                BtNen n = new BtNen { G = g, Mb = mb };
+                n.Duong = new BtDuong(mb, c => c.A >= 0 && c.B >= 0 && BtDiDuoc(mb.Phong[c.A]) && BtDiDuoc(mb.Phong[c.B]));
+                n.Chan.AddRange(mb.Tb.Select(t => new BtKhoi { X = t.X, Y = t.Y, Ux = 1, A = BT_NUA, B = BT_NUA }));
+                BtGomChu(n);
+                // Cánh cửa đang mở: ký hiệu tránh như tránh chữ
+                n.Chu.AddRange(mb.Cua.Where(c => c.MoVe >= 0 && c.BanLe != 0 && c.Canh > 0).Select(c =>
+                {
+                    double s = c.A == c.MoVe ? 1 : -1, vx = -c.Uy * s, vy = c.Ux * s;
+                    return new BtKhoi { X = c.X + c.Ux * c.BanLe * c.Rong / 2 + vx * c.Canh / 2, Y = c.Y + c.Uy * c.BanLe * c.Rong / 2 + vy * c.Canh / 2, Ux = vx, Uy = vy, A = c.Canh / 2, B = 0.05 };
+                }));
+                kq.Add(n);
+            }
+            kq[0].Bao.AddRange(MatBangMp.ChuaTinh(luuY).Where(s => s.IndexOf("phòng có tên mà nằm ngoài", StringComparison.Ordinal) >= 0 || s.IndexOf("buồng thang", StringComparison.Ordinal) >= 0 || s.IndexOf("layer đang tắt", StringComparison.Ordinal) >= 0));
+            return kq;
+        }
+
+        /// Hộp các dòng chữ trong khung mặt bằng, để ký hiệu tránh. shortcut: chữ nằm trong block, xref chưa xét.
+        static void BtGomChu(BtNen n)
+        {
+            double m = n.Mb.M;
+            foreach (Entity e in Loc(n.G, null, n.Mb.H))
+            {
+                if (!(e is DBText || e is MText) || e.Layer.StartsWith(LAYER_VUNG, StringComparison.OrdinalIgnoreCase)) continue;
+                Extents3d x = HopBao(e).Value; MText mt = e as MText;
+                n.Chu.Add(new BtKhoi { T = Regex.Replace(mt != null ? mt.Text : ((DBText)e).TextString, @"\s+", " ").Trim(), X = (x.MinPoint.X + x.MaxPoint.X) / 2 * m - n.Mb.GocX, Y = (x.MinPoint.Y + x.MaxPoint.Y) / 2 * m - n.Mb.GocY, Ux = 1, A = (x.MaxPoint.X - x.MinPoint.X) / 2 * m, B = (x.MaxPoint.Y - x.MinPoint.Y) / 2 * m });
+            }
+        }
+
+        // ---------- loại phòng ----------
+        const string BT_THANG = "thang bo|cau thang|buong thang|thang thoat( nan| hiem)?";
+        static bool BtCoChu(string s, string mau) { return Regex.IsMatch(ChuVn.BoDau(s).ToLowerInvariant(), @"\b(" + mau + @")\b"); }
+        static bool BtTen(PhongMp p, string mau) { return BtCoChu(p.Ten + " " + p.LyDoBo, mau); }
+        static bool BtLaThang(PhongMp p) { return BtTen(p, BT_THANG) && !BtTen(p, "sanh"); }
+        /// Chỗ người đi qua để tới lối ra của tầng: không đi xuyên buồng thang, thang máy, hộp kỹ thuật.
+        static bool BtDiDuoc(PhongMp p) { return !BtLaThang(p) && !(p.LyDoBo != "" && BtTen(p, "thang may|gieng|ky thuat|hop gen|thong tang|o thong")); }
+        static bool BtLoiDi(PhongMp p) { return p.LyDoBo == "" && (p.HanhLang || BtTen(p, "sanh|hanh lang|loi di")); }
+
+        // ---------- lối ra của tầng ----------
+        /// Cửa máy cho là lối ra của tầng: vào buồng thang, hoặc mở ra chỗ không thuộc phòng nào.
+        static List<BtLoiRa> BtTimLoiRa(BtNen nen)
+        {
+            MatBangMp mb = nen.Mb; List<BtLoiRa> kq = new List<BtLoiRa>();
+            foreach (CuaMp c in mb.Cua.Where(c => c.Loai == LoaiVach.Cua || c.Loai == LoaiVach.LoMo))
+                foreach (bool daoA in new bool[] { true, false })
+                {
+                    int t = daoA ? c.A : c.B, n = daoA ? c.B : c.A;
+                    if (t < 0 || !BtDiDuoc(mb.Phong[t]) && n >= 0) continue;
+                    if (n >= 0 && !BtLaThang(mb.Phong[n])) continue;
+                    if (n < 0 && !BtDiDuoc(mb.Phong[t]) && !BtLaThang(mb.Phong[t])) continue;
+                    BtLoiRa r = new BtLoiRa { C = c, Trong = t, Chac = c.Chac && c.Loai == LoaiVach.Cua };
+                    string o = c.Loai == LoaiVach.LoMo ? "ô trống không cửa" : c.Chac ? "cửa" : "ô có nét ngang, chưa chắc là cửa";
+                    if (n >= 0)
+                    {
+                        r.Loai = "buồng thang"; r.LyDo = o + " từ " + mb.Phong[t].Ten + " vào " + mb.Phong[n].Ten;
+                        PhongMp q = mb.Phong[n]; // lý do bỏ ghép "thang máy, buồng thang": tin tên ghi trên bản vẽ
+                        if (BtCoChu(q.Ten, "thang may") || !BtCoChu(q.Ten, BT_THANG) && BtCoChu(q.LyDoBo, "thang may")) { r.Loai = "chưa rõ"; r.LyDo += ", có thể là thang máy"; r.Chac = false; }
+                        else if (q.TenMay) { r.Chac = false; r.LyDo += ", máy đoán là thang theo hình, bản vẽ không ghi chữ"; }
+                    }
+                    else
+                    {
+                        // Ngoài cửa còn tường thì có thể là phòng, ban công, hành lang bên chưa có vùng chứ không phải ngoài nhà
+                        double s = daoA ? -1 : 1, wx = -c.Uy * s, wy = c.Ux * s; bool thoang = true;
+                        foreach (double g in new double[] { -0.7, 0, 0.7 })
+                        {
+                            double x = wx * Math.Cos(g) - wy * Math.Sin(g), y = wx * Math.Sin(g) + wy * Math.Cos(g);
+                            thoang = thoang && !mb.Vach.BiChan(c.X + 0.5 * wx, c.Y + 0.5 * wy, c.X + 0.5 * wx + 30 * x, c.Y + 0.5 * wy + 30 * y, LoaiVach.Tuong);
+                        }
+                        r.Loai = thoang ? "ra ngoài" : "chưa rõ"; r.Chac = r.Chac && thoang;
+                        r.LyDo = o + " của " + mb.Phong[t].Ten + (thoang ? " mở ra chỗ trống ngoài nhà" : ", ngoài cửa còn tường: có thể là phòng, ban công chưa có vùng");
+                        if (!thoang)
+                        {
+                            // Nói cho người gọi thứ nhìn thấy ngay ngoài cửa: vế thang, tên phòng
+                            double qx = c.X + 0.5 * wx, qy = c.Y + 0.5 * wy; Func<double, double, double, bool> thay = (x, y, xa) => (x - c.X) * wx + (y - c.Y) * wy > 0 && Math.Sqrt((x - qx) * (x - qx) + (y - qy) * (y - qy)) <= xa && !mb.Vach.BiChan(qx, qy, x, y, LoaiVach.Tuong | LoaiVach.Cua);
+                            List<string> chu = nen.Chu.Where(k => Regex.IsMatch(ChuVn.BoDau(k.T), "[A-Za-z]{2}") && thay(k.X, k.Y, 6)).OrderBy(k => Math.Abs(k.X - qx) + Math.Abs(k.Y - qy)).Select(k => "\"" + k.T + "\"").Distinct().Take(3).ToList();
+                            if (mb.VeNgoai.Exists(v => thay(v[0], v[1], 6)) || chu.Exists(k => BtCoChu(k, BT_THANG))) { r.Loai = "buồng thang"; r.LyDo = o + " của " + mb.Phong[t].Ten + ", ngoài cửa thấy thang chưa có vùng"; }
+                            if (chu.Count > 0) r.LyDo += ", chữ ngoài cửa: " + string.Join(", ", chu);
+                        }
+                        if (BtLaThang(mb.Phong[t])) { r.Chac = false; r.LyDo += ", chỉ là lối ra của người từ thang xuống"; }
+                    }
+                    kq.Add(r); break;
+                }
+            return kq;
+        }
+
+        /// Đoạn ô cửa tới điểm (x, y), m.
+        static double BtToiCua(CuaMp c, double x, double y)
+        {
+            double a = (x - c.X) * c.Ux + (y - c.Y) * c.Uy, b = (y - c.Y) * c.Ux - (x - c.X) * c.Uy, du = Math.Max(0, Math.Abs(a) - c.Rong / 2);
+            return Math.Sqrt(du * du + b * b);
+        }
+
+        /// Nhận "loi_ra" người gọi khai vào n.Ra của từng tầng; điểm không trúng cửa nào thì báo lỗi kèm các cửa nên dùng.
+        static void BtNhanLoiRa(GoiSpec g, List<BtNen> ds, object khai)
+        {
+            List<Point3d> ps = DsP(g, khai, "loi_ra"); double bat = BtSo("loi_ra_bat");
+            if (ps.Count == 0) throw new System.Exception("\"loi_ra\" rỗng: gọi lại không có \"loi_ra\" để máy liệt kê lối ra");
+            foreach (Point3d p in ps)
+            {
+                BtNen n = ds.Find(x => TT_HkTrong(x.Mb.H, new Point2d(p.X, p.Y)));
+                if (n == null) throw new System.Exception("loi_ra [" + Math.Round(p.X - g.Gx, 3).ToString(CultureInfo.InvariantCulture) + "," + Math.Round(p.Y - g.Gy, 3).ToString(CultureInfo.InvariantCulture) + "] nằm ngoài \"hop\"");
+                MatBangMp mb = n.Mb; double x0 = p.X * mb.M - mb.GocX, y0 = p.Y * mb.M - mb.GocY;
+                CuaMp c = mb.Cua.Where(k => k.Loai != LoaiVach.Kinh && k.Loai != LoaiVach.Tuong && (k.A >= 0 || k.B >= 0)).OrderBy(k => BtToiCua(k, x0, y0)).FirstOrDefault();
+                double d = c == null ? double.MaxValue : BtToiCua(c, x0, y0);
+                if (d > bat)
+                    throw new System.Exception("loi_ra " + n.O(x0, y0) + " không trúng cửa nào" + (c == null ? "" : ", cửa gần nhất " + n.O(c.X, c.Y) + " cách " + SoVn.VietGon(d, 1) + " m") + ". Lối ra máy thấy: "
+                        + string.Join(", ", BtTimLoiRa(n).Select(r => n.O(r.C.X, r.C.Y) + " " + r.Loai).DefaultIfEmpty("không có")) + ". Cửa thiếu trên bản vẽ thì vẽ thêm bằng thao tác cua");
+                if (n.Ra.Exists(r => r.C == c)) continue;
+                BtLoiRa t = BtTimLoiRa(n).Find(r => r.C == c);
+                if (t == null)
+                {
+                    // Người gọi chỉ một cửa giữa hai phòng thường (thang chưa nhận ra): phía hành lang, sảnh là phía trong
+                    int trong = c.A < 0 ? c.B : c.B < 0 ? c.A : BtLoiDi(mb.Phong[c.A]) == BtLoiDi(mb.Phong[c.B]) ? (mb.Phong[c.A].A() >= mb.Phong[c.B].A() ? c.A : c.B) : BtLoiDi(mb.Phong[c.A]) ? c.A : c.B;
+                    t = new BtLoiRa { C = c, Trong = trong, Loai = "người gọi chỉ" };
+                }
+                n.Ra.Add(t);
+            }
+            foreach (BtNen n in ds.Where(x => x.Ra.Count == 0)) n.Bao.Add("tầng " + n.Mb.Ten + " không có điểm loi_ra nào: không đặt gì ở tầng này");
+            foreach (BtNen n in ds.Where(x => x.Ra.Count > 0))
+                foreach (BtLoiRa r in BtTimLoiRa(n).Where(r => r.Loai == "buồng thang" && !n.Ra.Exists(x => x.C == r.C)))
+                    n.Bao.Add("cửa buồng thang " + n.O(r.C.X, r.C.Y) + " không có trong loi_ra nên không coi là lối ra; là thang bộ thoát nạn thì thêm vào");
+        }
+
+        /// Bước 1 của cả hai thao tác: lối ra máy tìm được, phòng kín có cửa, chỗ cần soát. Không vẽ gì.
+        static Dictionary<string, object> BtBuoc1(List<BtNen> ds)
+        {
+            List<object> ra = new List<object>(), phong = new List<object>(); List<string> bao = ds.SelectMany(n => n.Bao).ToList();
+            foreach (BtNen n in ds)
+            {
+                string tang = n.Mb.Ten;
+                Func<Dictionary<string, object>, Dictionary<string, object>> gan = d => { if (ds.Count > 1) d["tang"] = tang; return d; };
+                List<BtLoiRa> lr = BtTimLoiRa(n);
+                foreach (BtLoiRa r in lr) ra.Add(gan(new Dictionary<string, object> { { "p", n.Ra2(r.C.X, r.C.Y) }, { "loai", r.Loai }, { "chac", r.Chac }, { "ly_do", r.LyDo } }));
+                if (lr.Count == 0) bao.Add((tang == "" ? "" : tang + ": ") + "không thấy lối ra nào của tầng: soát cửa buồng thang, cửa ra ngoài trên bản vẽ, rồi tự khai loi_ra");
+                else if (lr.Exists(r => !r.Chac)) bao.Add((tang == "" ? "" : tang + ": ") + "có lối ra chưa chắc (chac = false): xem bản vẽ, chỉ khai vào loi_ra cửa đúng là lối thoát nạn");
+                for (int i = 0; i < n.Mb.Phong.Count; i++)
+                {
+                    PhongMp p = n.Mb.Phong[i]; int cua = n.Mb.Cua.Count(c => c.Loai == LoaiVach.Cua && (c.A == i || c.B == i));
+                    if (p.LyDoBo != "" || BtLoiDi(p) || BtLaThang(p) || cua == 0) continue;
+                    double[] q = BtGiua(p);
+                    phong.Add(gan(new Dictionary<string, object> { { "ten", p.Ten }, { "p", n.Ra2(q[0], q[1]) }, { "m2", Math.Round(p.A(), 1) }, { "cua", cua }, { "dau_bao", n.Mb.Tb.Count(t => t.Phong == i && BtDauBao(t.Ma)) }, { "can_chuong", BtCanChuong(p) } }));
+                }
+            }
+            bao.Add("chưa vẽ gì: gọi lại kèm \"loi_ra\":[[x,y],...] là các lối ra đúng của tầng");
+            return new Dictionary<string, object> { { "buoc", 1 }, { "loi_ra", ra }, { "phong", phong }, { "canh_bao", bao } };
+        }
+
+        static bool BtDauBao(string ma) { return Regex.IsMatch(ma, "^BC_(KHOI|NHIET|LUA|HON_HOP|BEAM)", RegexOptions.IgnoreCase); }
+        static bool BtCanChuong(PhongMp p) { return BtKhopTen(p.Ten, "chuong_phong_ten") && !BtKhopTen(p.Ten, "khong_chuong_ten"); }
+        static double[] BtGiua(PhongMp p) { LuoiDiem l = new LuoiDiem(p, 0.5); int k = Enumerable.Range(0, l.Trong.Length).Where(i => l.Trong[i]).DefaultIfEmpty(0).OrderByDescending(i => Math.Round(l.Cach[i], 2)).First(); return new double[] { l.X(k), l.Y(k) }; }
+
+        // ---------- quãng đường đi ----------
+        /// Quãng đường ngắn nhất qua nhiều phòng: trong phòng theo TimDuong.QuangDuong, sang phòng khác qua các cửa đi được. Điểm = {x, y, số phòng}.
+        class BtDuong
+        {
+            readonly MatBangMp mb; readonly List<CuaMp> cua; readonly Dictionary<int, Func<double[], double>> nho = new Dictionary<int, Func<double[], double>>();
+            public BtDuong(MatBangMp mb, Func<CuaMp, bool> diDuoc) { this.mb = mb; cua = mb.Cua.Where(c => (c.Loai == LoaiVach.Cua || c.Loai == LoaiVach.LoMo) && diDuoc(c)).ToList(); }
+
+            Func<double[], double> Trong(int i, double[] tu) { return TimDuong.QuangDuong(mb.Phong[i].Bien, mb.Phong[i].Lo, new List<double[]> { tu }); }
+            double TuCua(int i, int d, double[] p)
+            {
+                Func<double[], double> f; int k = d * 2 + (cua[d].A == i ? 0 : 1);
+                if (!nho.TryGetValue(k, out f)) nho[k] = f = Trong(i, new double[] { cua[d].X, cua[d].Y });
+                return f(p);
+            }
+
+            readonly Dictionary<string, Func<double[], double>> nhoTu = new Dictionary<string, Func<double[], double>>();
+            /// Hàm đo từ s tới một điểm, m; không có đường tới thì double.MaxValue.
+            public Func<double[], double> Tu(double[] s)
+            {
+                string k = s[0].ToString("R") + "|" + s[1].ToString("R") + "|" + s[2]; Func<double[], double> f;
+                return nhoTu.TryGetValue(k, out f) ? f : nhoTu[k] = Do(s);
+            }
+            Func<double[], double> Do(double[] s)
+            {
+                int i0 = (int)s[2]; Func<double[], double> f0 = Trong(i0, s);
+                double[] xa = cua.Select(c => c.A == i0 || c.B == i0 ? f0(new double[] { c.X, c.Y }) : double.MaxValue).ToArray(); bool[] xong = new bool[xa.Length];
+                while (true)
+                {
+                    int k = -1; for (int i = 0; i < xa.Length; i++) if (!xong[i] && xa[i] < double.MaxValue && (k < 0 || xa[i] < xa[k])) k = i;
+                    if (k < 0) break;
+                    xong[k] = true;
+                    foreach (int p in new int[] { cua[k].A, cua[k].B })
+                        for (int i = 0; i < xa.Length; i++)
+                            if (!xong[i] && (cua[i].A == p || cua[i].B == p)) xa[i] = Math.Min(xa[i], xa[k] + TuCua(p, k, new double[] { cua[i].X, cua[i].Y }));
+                }
+                return delegate(double[] p)
+                {
+                    int i = (int)p[2]; double d = i == i0 ? f0(p) : double.MaxValue;
+                    for (int k = 0; k < xa.Length; k++) if (xa[k] < d && (cua[k].A == i || cua[k].B == i)) d = Math.Min(d, xa[k] + TuCua(i, k, p));
+                    return d;
+                };
+            }
+        }
+
+        // ---------- ký hiệu ----------
+        static BtCo BtLayCo(GoiSpec g, string ma)
+        {
+            VatTu v = TimMa(g.Dm, ma); double tl;
+            if (v == null || v.loai != "block") throw new System.Exception("mã thiết bị không có trong danh mục: " + ma);
+            ObjectId id = KL_Khoi(g.Db, g.Tr, v.ma, out tl);
+            if (id.IsNull) throw new System.Exception("Thư viện không có block " + v.ma);
+            bool chu; Extents3d? x = BtHop(g.Tr, id, null, out chu);
+            if (!x.HasValue) throw new System.Exception("block " + v.ma + " trong thư viện không có nét nào");
+            double k = 0.001 * tl;
+            return new BtCo { Ma = v.ma, V = v, Chu = chu, X0 = x.Value.MinPoint.X * k, Y0 = x.Value.MinPoint.Y * k, X1 = x.Value.MaxPoint.X * k, Y1 = x.Value.MaxPoint.Y * k };
+        }
+
+        /// Hộp nét nhìn thấy của định nghĩa block (không kể thuộc tính); chon = chỉ các đối tượng thoả điều kiện.
+        static Extents3d? BtHop(Transaction tr, ObjectId btr, Func<Entity, bool> chon, out bool coChu)
+        {
+            Extents3d? h = null; coChu = false;
+            foreach (ObjectId id in (BlockTableRecord)tr.GetObject(btr, OpenMode.ForRead))
+            {
+                Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                if (e == null || e is AttributeDefinition || !e.Visible || chon != null && !chon(e)) continue;
+                Extents3d? x = HopBao(e); if (!x.HasValue) continue;
+                coChu |= e is DBText || e is MText;
+                if (h.HasValue) { Extents3d t = h.Value; t.AddExtents(x.Value); h = t; } else h = x;
+            }
+            return h;
+        }
+
+        /// Hai hình chữ nhật gần nhau dưới ho.
+        static bool BtCham(BtKhoi a, BtKhoi b, double ho)
+        {
+            foreach (BtKhoi k in new BtKhoi[] { a, b })
+                foreach (double[] t in new double[][] { new double[] { k.Ux, k.Uy }, new double[] { -k.Uy, k.Ux } })
+                {
+                    Func<BtKhoi, double> nua = q => q.A * Math.Abs(q.Ux * t[0] + q.Uy * t[1]) + q.B * Math.Abs(q.Ux * t[1] - q.Uy * t[0]);
+                    if (Math.Abs((a.X - b.X) * t[0] + (a.Y - b.Y) * t[1]) >= nua(a) + nua(b) + ho - 1e-6) return false;
+                }
+            return true;
+        }
+
+        /// Ký hiệu co dựa lưng vào điểm F của mặt tường, n = hướng vào phòng i: mép ký hiệu chạm mặt tường. Có chữ thì giữ góc đọc được (-90; 90].
+        static BtDo BtGan(int i, double fx, double fy, double nx, double ny, BtCo co)
+        {
+            double goc = Math.Atan2(ny, nx) - Math.PI / 2; bool lat = false;
+            while (goc <= -Math.PI + 1e-6) goc += 2 * Math.PI;
+            const double XE = 0.02; // rad: tường vẽ lệch vài phần độ vẫn là tường đứng
+            if (co.Chu && (goc <= -Math.PI / 2 + XE || goc > Math.PI / 2 + XE)) { goc += goc <= 0 ? Math.PI : -Math.PI; lat = true; }
+            double ux = Math.Cos(goc), uy = Math.Sin(goc), cx = (co.X0 + co.X1) / 2, lui = lat ? co.Y1 : -co.Y0;
+            return new BtDo { Ma = co.Ma, Co = co, Phong = i, Goc = goc, Fx = fx, Fy = fy, Nx = nx, Ny = ny, X = fx + nx * lui - ux * cx, Y = fy + ny * lui - uy * cx,
+                K = new BtKhoi { X = fx + nx * co.B, Y = fy + ny * co.B, Ux = ux, Uy = uy, A = co.A, B = co.B } };
+        }
+
+        /// Từ q đi ngược hướng n gặp mặt tường ở cách bao nhiêu m; gặp cửa, kính trước, hoặc quá xa thì NaN.
+        static double BtMat(BtNen n, double qx, double qy, double nx, double ny, double xa)
+        {
+            List<CatVach> c = n.Mb.Vach.Cat(qx, qy, qx - nx * xa, qy - ny * xa);
+            return c.Count == 0 || c[0].Loai != LoaiVach.Tuong || c[0].Vao < 0.01 ? double.NaN : c[0].Vao;
+        }
+
+        /// Thử gắn co lên tường nhìn từ điểm q trong phòng i. null = tường không phẳng đủ rộng, trước ô cửa, đè thứ khác, hoặc trước mặt không trống đủ trong (m).
+        static BtDo BtThu(BtNen n, int i, double qx, double qy, double nx, double ny, BtCo co, double xa, double trong, bool neChu)
+        {
+            PhongMp p = n.Mb.Phong[i]; double ux = -ny, uy = nx;
+            if (!p.Trong(qx, qy) || n.Mb.Vach.TrongTuong(qx, qy, LoaiVach.TatCa)) return null;
+            double d = BtMat(n, qx, qy, nx, ny, xa);
+            if (double.IsNaN(d)) return null;
+            foreach (double s in new double[] { -co.A, co.A })
+            {
+                double sx = qx + ux * s, sy = qy + uy * s, d2 = p.Trong(sx, sy) ? BtMat(n, sx, sy, nx, ny, xa) : double.NaN;
+                if (!(Math.Abs(d2 - d) <= 0.03)) return null;
+            }
+            BtDo t = BtGan(i, qx - nx * d, qy - ny * d, nx, ny, co);
+            foreach (double a in new double[] { -1, 1 })
+                foreach (double b in new double[] { 0.03, 2 * co.B })
+                {
+                    double x = t.Fx + ux * a * (co.A - 0.01) + nx * b, y = t.Fy + uy * a * (co.A - 0.01) + ny * b;
+                    if (!p.Trong(x, y) || n.Mb.Vach.TrongTuong(x, y, LoaiVach.TatCa)) return null;
+                }
+            if (n.Mb.Cua.Exists(c => c.Loai != LoaiVach.Kinh && (c.A == i || c.B == i) && BtCham(t.K, new BtKhoi { X = c.X, Y = c.Y, Ux = c.Ux, Uy = c.Uy, A = c.Rong / 2, B = BT_TRUOC_CUA }, 0))) return null;
+            if (n.Chan.Exists(k => BtCham(t.K, k, 0.02)) || neChu && n.Chu.Exists(k => BtCham(t.K, k, 0.02))) return null;
+            if (trong > 0)
+                foreach (double g in new double[] { -Math.PI / 4, 0, Math.PI / 4 })
+                {
+                    double x = nx * Math.Cos(g) - ny * Math.Sin(g), y = nx * Math.Sin(g) + ny * Math.Cos(g);
+                    if (n.Mb.Vach.BiChan(t.Fx + nx * 0.02, t.Fy + ny * 0.02, t.Fx + x * trong, t.Fy + y * trong, LoaiVach.Tuong)) return null;
+                }
+            return t;
+        }
+
+        /// Các cạnh ranh phòng i: {x1, y1, x2, y2, số vòng, dài cộng dồn đầu cạnh, dài cả vòng}.
+        static List<double[]> BtVien(BtNen n, int i)
+        {
+            List<double[]> kq; if (n.Vien.TryGetValue(i, out kq)) return kq;
+            kq = new List<double[]>(); PhongMp p = n.Mb.Phong[i]; int vong = 0;
+            foreach (List<double[]> v in new List<List<double[]>>(p.Lo) { p.Bien })
+            {
+                double s = 0; int dau = kq.Count;
+                for (int a = 0; a < v.Count; a++)
+                {
+                    double[] x = v[a], y = v[(a + 1) % v.Count]; double l = TinhDoRoi.Cach(x, y);
+                    if (l > 1e-6) kq.Add(new double[] { x[0], x[1], y[0], y[1], vong, s, 0 });
+                    s += l;
+                }
+                for (int a = dau; a < kq.Count; a++) kq[a][6] = s;
+                vong++;
+            }
+            return n.Vien[i] = kq;
+        }
+
+        /// Điểm ở toạ độ dọc ranh s của vòng: {x, y, nx, ny}, n hướng vào phòng.
+        static double[] BtTaiVien(BtNen n, int i, int vong, double s)
+        {
+            List<double[]> ds = BtVien(n, i).FindAll(c => (int)c[4] == vong); double tong = ds[0][6]; s = (s % tong + tong) % tong;
+            double[] e = ds.FindLast(c => c[5] <= s + 1e-9); double l = Math.Sqrt((e[2] - e[0]) * (e[2] - e[0]) + (e[3] - e[1]) * (e[3] - e[1])), t = Math.Min(s - e[5], l), ux = (e[2] - e[0]) / l, uy = (e[3] - e[1]) / l;
+            double mx = (e[0] + e[2]) / 2, my = (e[1] + e[3]) / 2, h = Math.Min(0.01, l / 4); int dau = n.Mb.Phong[i].Trong(mx - uy * h, my + ux * h) ? 1 : -1;
+            return new double[] { e[0] + ux * t, e[1] + uy * t, -uy * dau, ux * dau };
+        }
+
+        /// Chỗ trên ranh phòng i gần (x, y) nhất: {vòng, s}.
+        static double[] BtLenVien(BtNen n, int i, double x, double y)
+        {
+            double gan = double.MaxValue; double[] kq = null;
+            foreach (double[] e in BtVien(n, i))
+            {
+                double dx = e[2] - e[0], dy = e[3] - e[1], l = Math.Sqrt(dx * dx + dy * dy), t = Math.Max(0, Math.Min(l, ((x - e[0]) * dx + (y - e[1]) * dy) / l)), a = e[0] + dx / l * t - x, b = e[1] + dy / l * t - y;
+                if (a * a + b * b < gan - 1e-12) { gan = a * a + b * b; kq = new double[] { e[4], e[5] + t }; }
+            }
+            return kq;
+        }
+
+        /// Gắn dãy ký hiệu bo lên tường phòng i, đi dọc ranh từ hai mép của một ô (cửa, hoặc thiết bị đã đặt) tâm (x, y), phương u, nửa rộng nua: cái đầu cách mép gần muon nhất,
+        /// các cái sau nối tiếp cùng mặt tường. tranh: phía (dấu dọc u) bị cánh cửa che tới canh m. Hết chỗ trong xa m ⇒ null.
+        static List<BtDo> BtCanh(BtNen n, int i, double x, double y, double ux, double uy, double nua, int tranh, double canh, double muon, double xa, double trong, params BtCo[] bo)
+        {
+            if (ux < -1e-6 || ux < 1e-6 && uy < 0) { ux = -ux; uy = -uy; tranh = -tranh; } // hai phía ngang nhau thì luôn lấy bên phải, bên trên
+            foreach (bool neChu in new bool[] { true, false })
+            {
+                List<BtDo> tot = null; double diem = double.MaxValue;
+                foreach (int phia in new int[] { 1, -1 })
+                {
+                    const double RA = 0.08;
+                    double[] goc = BtLenVien(n, i, x + ux * phia * (nua + RA), y + uy * phia * (nua + RA)); int vong = (int)goc[0];
+                    Func<double, double> cach = s => { double[] q = BtTaiVien(n, i, vong, s); return (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); };
+                    int di = cach(goc[1] + 0.1) >= cach(goc[1] - 0.1) ? 1 : -1;
+                    for (double t = 0; t <= xa; t += BT_BUOC)
+                        for (int dao = 0; dao < (bo.Length > 1 ? 2 : 1); dao++)
+                        {
+                            double d = t + RA, s = goc[1] + di * t, diemNay = Math.Abs(d - muon) + (phia == tranh && d < canh + 0.1 ? 5 : 0) + 0.3 * dao;
+                            if (diemNay >= diem - 1e-9) continue;
+                            List<BtDo> day = new List<BtDo>(); IEnumerable<BtCo> thu = dao == 0 ? bo : bo.Reverse(); BtCo truoc = null; double[] q0 = null;
+                            foreach (BtCo c in thu)
+                            {
+                                if (truoc != null) s += di * (truoc.A + c.A + BT_HO);
+                                double[] q = BtTaiVien(n, i, vong, s); q0 = q0 ?? q;
+                                BtDo b = q[2] * q0[2] + q[3] * q0[3] < 0.99 ? null : BtThu(n, i, q[0] + q[2] * 0.3, q[1] + q[3] * 0.3, q[2], q[3], c, 0.9, c == bo[0] ? trong : 0, neChu);
+                                if (b == null) { day = null; break; }
+                                day.Add(b); truoc = c;
+                            }
+                            if (day == null) continue;
+                            // Vòng sang tường bên cạnh góc: chỉ khi tường có cửa không còn chỗ
+                            if (Math.Abs(q0[2] * ux + q0[3] * uy) > 0.3) diemNay += 0.4;
+                            if (diemNay < diem - 1e-9) { diem = diemNay; tot = dao == 0 ? day : Enumerable.Reverse(day).ToList(); }
+                        }
+                }
+                if (tot != null) return tot;
+            }
+            return null;
+        }
+
+        static List<BtDo> BtCanhCua(BtNen n, int i, CuaMp c, double muon, double trong, params BtCo[] bo)
+        {
+            int tranh = c.MoVe == i || c.MoVe == -2 ? c.BanLe : 0; // cánh mở về phòng khác thì không che tường phía này
+            return BtCanh(n, i, c.X, c.Y, c.Ux, c.Uy, c.Rong / 2, tranh, double.IsNaN(c.Canh) ? c.Rong : c.Canh, muon, BtSo("tim_cho_trong"), trong, bo);
+        }
+
+        /// Ký hiệu nằm giữa ô cửa, dựa mặt tường phía phòng i.
+        static BtDo BtTrenCua(BtNen n, int i, CuaMp c, BtCo co)
+        {
+            double s = c.A == i ? 1 : -1, nx = -c.Uy * s, ny = c.Ux * s, ra = 0;
+            foreach (double a in new double[] { -1, 1 })
+            {
+                double q = a * (c.Rong / 2 + 0.15), x = c.X + c.Ux * q + nx * 0.7, y = c.Y + c.Uy * q + ny * 0.7;
+                double d = n.Mb.Phong[i].Trong(x, y) ? BtMat(n, x, y, nx, ny, 0.9) : double.NaN;
+                if (d <= 0.7) ra = Math.Max(ra, 0.7 - d);
+            }
+            if (ra == 0) ra = 0.1;                                      // không đọc được mặt tường cạnh cửa: coi tường dày 0,2 m
+            return BtGan(i, c.X + nx * ra, c.Y + ny * ra, nx, ny, co);
+        }
+
+        /// Thiết bị có sẵn cùng loại, trong phòng i, cách (x, y) không quá r m; null = chưa có.
+        static BtDo BtCoSan(BtNen n, int i, double x, double y, double r, Func<string, bool> laMa)
+        {
+            TbMp t = n.Mb.Tb.Where(b => b.Phong == i && laMa(b.Ma) && TinhDoRoi.Cach(new double[] { b.X, b.Y }, new double[] { x, y }) <= r).OrderBy(b => TinhDoRoi.Cach(new double[] { b.X, b.Y }, new double[] { x, y })).FirstOrDefault();
+            return t == null ? null : BtTuTb(t);
+        }
+        static BtDo BtTuTb(TbMp t) { return new BtDo { Ma = t.Ma, X = t.X, Y = t.Y, Fx = t.Xt, Fy = t.Yt, Phong = t.Phong, CoSan = true }; }
+
+        // ---------- chia theo quãng đường ----------
+        static double[] BtDiem(BtDo d) { return new double[] { d.Fx + d.Nx * 0.3, d.Fy + d.Ny * 0.3, d.Phong }; }
+
+        /// Điểm mẫu phủ kín phòng i, kể cả các góc: {x, y, i}.
+        static List<double[]> BtMau(BtNen n, int i)
+        {
+            PhongMp p = n.Mb.Phong[i]; LuoiDiem l = new LuoiDiem(p, Math.Max(0.5, Math.Sqrt(p.A() / 400)), n.Mb.Vach);
+            return Enumerable.Range(0, l.Trong.Length).Where(k => l.Trong[k]).Select(k => new double[] { l.X(k), l.Y(k), i })
+                .Concat(p.Bien.Select(b => p.KeoVao(b[0], b[1], 0.05)).Where(q => p.Trong(q[0], q[1]) && !n.Mb.Vach.TrongTuong(q[0], q[1], LoaiVach.TatCa)).Select(q => new double[] { q[0], q[1], i })).ToList();
+        }
+        static List<double[]> BtThua(List<double[]> ds, int toiDa) { int b = Math.Max(1, (ds.Count + toiDa - 1) / toiDa); return ds.Where((x, k) => k % b == 0).ToList(); }
+
+        /// Thêm thiết bị tới khi mọi điểm của can có đường tới một cái trong co không quá max m, cái mới nối tiếp cái đã có nếu được. cho: chỗ được thử; dat: gắn lên tường gần chỗ đó, null = không được. Trả các điểm vẫn chưa đạt.
+        static List<double[]> BtPhu(BtNen n, List<double[]> co, List<double[]> can, List<double[]> cho, double max, Func<double[], BtDo> dat)
+        {
+            List<double[]> con = can.Where(p => !co.Exists(c => n.Duong.Tu(c)(p) <= max + 1e-6)).ToList(), thu = BtThua(cho, 60);
+            while (con.Count > 0)
+            {
+                KiemEsc(); BtDo d = null; List<double[]> xet = BtThua(con, 120), sau = null;
+                foreach (double[] c in thu.Select(c => { Func<double[], double> f = n.Duong.Tu(c); List<double> g = xet.Select(f).Where(x => x <= max * 0.92).ToList(); return new { C = c, So = g.Count, Xa = g.Sum(), Noi = co.Exists(k => n.Duong.Tu(k)(c) <= max * 0.92) }; }) // chừa 8 % vì còn dời dọc tường
+                    .Where(x => x.So > 0).OrderByDescending(x => x.Noi).ThenByDescending(x => x.So).ThenBy(x => x.Xa).Take(10).Select(x => x.C).ToList())
+                {
+                    d = dat(c); if (d == null) continue;
+                    Func<double[], double> f = n.Duong.Tu(BtDiem(d)); sau = con.Where(p => f(p) > max + 1e-6).ToList();
+                    if (sau.Count < con.Count) break;
+                    d = null;
+                }
+                if (d == null) return con;
+                n.Them(d); co.Add(BtDiem(d)); con = sau;
+            }
+            return con;
+        }
+
+        /// Thêm thiết bị tới khi hai cái kề nhau cách không quá max m theo quãng đường đi. Trả khoảng hở lớn nhất còn lại.
+        static double BtChiaKhe(BtNen n, List<double[]> co, List<double[]> cho, double max, Func<double[], BtDo> dat)
+        {
+            while (true)
+            {
+                KiemEsc(); if (co.Count < 2) return 0;
+                int[] doan; double ho = TinhDoRoi.KhoangCachBien(co, out doan, n.Duong.Tu);
+                if (ho <= max + 1e-6 || ho == double.MaxValue) return ho;
+                Func<double[], double> a = n.Duong.Tu(co[doan[0]]), b = n.Duong.Tu(co[doan[1]]); double buoc = ho / Math.Ceiling(ho / (max * 0.92)); BtDo d = null;
+                foreach (double[] c in cho.Where(p => a(p) < double.MaxValue && b(p) < double.MaxValue).OrderBy(p => Math.Abs(a(p) - buoc) + Math.Abs(a(p) + b(p) - ho)).Take(10).ToList())
+                {
+                    d = dat(c); if (d != null && Math.Max(a(BtDiem(d)), b(BtDiem(d))) < ho - 0.5) break;
+                    d = null;
+                }
+                if (d == null) return ho;
+                n.Them(d); co.Add(BtDiem(d));
+            }
+        }
+
+        // ---------- vẽ, kết quả ----------
+        /// Vẽ các thiết bị mới của mọi tầng, trả kết quả bước 2.
+        static Dictionary<string, object> BtVe(GoiSpec g, List<BtNen> ds)
+        {
+            List<object> dat = new List<object>(); SortedDictionary<string, int> so = new SortedDictionary<string, int>(StringComparer.Ordinal); int coSan = 0;
+            foreach (BtNen n in ds)
+                foreach (BtDo d in n.Dat)
+                {
+                    Dictionary<string, object> k = new Dictionary<string, object> { { "ma", d.Ma }, { "p", n.Ra2(d.X, d.Y) } };
+                    if (d.CoSan) { k["co_san"] = true; coSan++; }
+                    else
+                    {
+                        double[] w = n.Wcs(d.X, d.Y); Point3d p = new Point3d(w[0], w[1], 0);
+                        ObjectId id = ChenThietBi(g.Db, g.Tr, d.Co.V, p, 0.001 / n.Mb.M, d.Goc);
+                        if (d.Bien != "") ((BlockReference)g.Tr.GetObject(id, OpenMode.ForWrite)).BlockTableRecord = BtBienTheHuong(g, d.Bien);
+                        g.Ve++; MoHop(g, new Extents3d(p, p));
+                        int c; so.TryGetValue(d.Ma, out c); so[d.Ma] = c + 1;
+                        k["goc"] = Math.Round(d.Goc * 180 / Math.PI, 1);
+                    }
+                    if (d.LyDo != "") k["ly_do"] = d.LyDo;
+                    if (d.CanCu != "") k["can_cu"] = d.CanCu;
+                    dat.Add(k);
+                }
+            return new Dictionary<string, object> { { "buoc", 2 }, { "so", so }, { "co_san", coSan }, { "dat", dat }, { "canh_bao", ds.SelectMany(n => n.Bao).Distinct().ToList() } };
+        }
+
+        static BtDo BtGhi(BtDo d, string lyDo, string canCu) { d.LyDo = lyDo; d.CanCu = canCu; return d; }
+    }
+}

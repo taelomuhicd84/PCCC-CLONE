@@ -86,6 +86,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public bool Chac = true;                                        // false: có nét chắn ngang nhưng không chắc là cửa, đang coi là cửa đóng
         public int MoVe = -2;                                           // cánh mở về phía phòng nào (chỉ số phòng, -1 = ra ngoài); -2 = không đọc được
         public double Canh = double.NaN;                                // m, cánh lớn nhất đọc được; nhỏ hơn hẳn Rong là cửa hai cánh
+        public int BanLe;                                               // bản lề ở đầu nào của ô theo phương (Ux, Uy): 1, -1; 0 = không đọc được, hoặc cửa hai cánh
     }
 
     /// Kin: đa giác có lỗ (dải tường, cột, ô cửa); không kín: đường gấp khúc (vách mỏng, cửa không má).
@@ -260,6 +261,7 @@ namespace TKPCCC.TinhToan.MoPhong
         public List<CuaMp> Cua = new List<CuaMp>();
         public CoVach Vach = new CoVach(new List<Vach>());
         public List<TbMp> Tb = new List<TbMp>();
+        public List<double[]> VeNgoai = new List<double[]>();            // {x, y}: giữa từng vế thang nằm ngoài mọi vùng
         public List<string> LuuY = new List<string>();
         /// Câu lúc quét (nền chung và lệnh của từng phép tính viết) nói có chỗ chưa tính hoặc đọc chưa chắc: còn câu nào thì không được kết luận ĐẠT. Chỉ kể câu người dùng sửa được: kiến trúc nằm trong block, cửa chưa chắc (đang coi là đóng, thiên an toàn) thì chỉ ghi ở lưu ý.
         static readonly Regex CHUA_TINH = new Regex(@"(chưa|không) tính\b(?! là tường)|chưa thuộc vùng nào|dựng thêm|nằm ngoài mọi phòng|không tựa vào tường|đã trừ \d+ buồng|chưa chắc là buồng thang|khối kề bậc thang", RegexOptions.IgnoreCase);

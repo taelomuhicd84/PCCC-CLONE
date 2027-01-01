@@ -233,6 +233,7 @@ namespace TKPCCC
                 Dictionary<string, object> d = x as Dictionary<string, object>;
                 string op = d == null ? "" : LayChu(d, "op", "");
                 if (op == "dat" || op == "rai" || op == "rai_phong") maDat.Add(LayChu(d, "ma", ""));
+                else if (op == "chuong_nut_den" || op == "den_exit") maDat.AddRange(BtMa(d)); // 07_CAD/19_TINH_TOAN_PCCC/05_NEN_TANG_TINH/cad/BoTriTuong.cs
                 else if (op == "so_do") maDat.AddRange(MaSoDo(d)); // 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs
             }
             if (maDat.Count > 0)
@@ -502,6 +503,8 @@ namespace TKPCCC
                 case "bang": OpBang(g, o); break;           // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (bảng ký hiệu, bảng quy định lắp đặt)
                 case "hut_khoi": OpHutKhoi(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/13_HUT_KHOI_BU_KHI/cad/TuDongHk.cs
                 case "boc": OpBoc(g, o); break;             // 07_CAD/09_PCCC/07_BOC_KHOI_LUONG/cad/LenhKl.cs (bóc khối lượng đủ hệ)
+                case "chuong_nut_den": OpChuongNutDen(g, o); break; // 07_CAD/09_PCCC/02_BAO_CHAY/cad/ChuongNutDen.cs
+                case "den_exit": OpDenExit(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/17_DO_ROI_SU_CO/cad/BoTriExit.cs
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");
