@@ -216,8 +216,9 @@ namespace TKPCCC
                 TT_MpCua(nk, mb, LoaiVach.Cua, s[0], s[1], s[0].GetDistanceTo(s[1]) * m, true, g);
             }
             // Nét tường vẽ suốt qua ô cửa: bộ nhận vùng thấy tường đặc, chỉ còn ký hiệu cánh. Ghi vào danh sách cửa (phép tính 14 cần), còn tia vẫn tính như qua tường
-            int suot = 0;
-            foreach (Point2d[] s in TT_MpGhepCanh(nk)) if (TT_MpCua(nk, mb, LoaiVach.Cua, s[0], s[1], s[0].GetDistanceTo(s[1]) * m, true, g)) suot++;
+            int truoc = mb.Cua.Count; CoVach dac = new CoVach(ds);
+            foreach (Point2d[] s in TT_MpGhepCanh(nk, TT_MpCanhRoi(nk, mb, g))) TT_MpCua(nk, mb, LoaiVach.Cua, s[0], s[1], s[0].GetDistanceTo(s[1]) * m, true, g);
+            int suot = mb.Cua.Skip(truoc).Count(c => dac.Gan(c.X, c.Y, TT_MP_TUA)); // cửa trên vách kính một nét, không đọc ra tường: tia vẫn đi qua
             if (suot > 0) mb.LuuY.Add(o + suot + " cửa có nét tường vẽ suốt qua ô: đã đếm là cửa, nhưng ánh sáng và âm qua đó đang tính như qua tường.");
             mb.Vach = new CoVach(ds);
             TT_MpBuongKin(nk, mb, g, o);
@@ -293,10 +294,32 @@ namespace TKPCCC
             if (nhac.Count > 0) mb.LuuY.Add(o + nhac.Count + " buồng ngăn riêng bằng tường, cửa mà đang tính chung với phòng bao ngoài, ánh sáng và âm từ ngoài không vào được: " + ke(nhac) + ". Sửa ranh trên layer " + LAYER_VUNG + ", mỗi buồng một polyline kín, rồi chạy lại.");
         }
 
-        /// Đường cửa đóng của từng cánh ⇒ từng cửa: hai cánh thẳng hàng chạm nhau là một cửa, đường ngưỡng song song cách không quá 0,3 m là của cùng cánh.
-        static List<Point2d[]> TT_MpGhepCanh(NenKhoi nk)
+        /// Đường cửa đóng của cánh vẽ rời (cung + nét cánh không nằm trong block, nk.DuongCua không có) ở chỗ bộ nhận vùng không thấy ô, vd vách kính: từ tâm cung tới đầu cung nằm trên ranh hai phòng.
+        /// Cánh mở áp sát tường bên thì cả hai đầu đều nằm trên ranh: đầu không có nét cánh là đầu đóng.
+        static List<Point2d[]> TT_MpCanhRoi(NenKhoi nk, MatBangMp mb, double[] g)
         {
-            List<Point2d[]> kq = nk.DuongCua.Where(s => s[0].GetDistanceTo(s[1]) > 0).Select(s => new Point2d[] { s[0], s[1] }).ToList();
+            double m = nk.M; List<Point2d[]> kq = new List<Point2d[]>();
+            foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong))
+            {
+                List<Point2d[]> dau = new double[] { 0, q.Quet }.Select(t => new Point2d[] { q.C, q.Diem(t) }).ToList();
+                Func<Point2d[], bool> canh = s => nk.Net.Exists(l => l[0].GetDistanceTo(l[1]) >= 0.5 * q.R && CachDoan(s, l[0]) <= 0.12 * q.R && CachDoan(s, l[1]) <= 0.12 * q.R); // như GomDuongCua
+                Func<Point2d[], bool> daGhi = s => { Point2d c = s[0] + (s[1] - s[0]) * 0.5; Vector2d u = (s[1] - s[0]).GetNormal(); double x = c.X * m - g[0], y = c.Y * m - g[1]; return mb.Cua.Exists(k => Math.Abs(u.X * k.Uy - u.Y * k.Ux) < 0.34 && Math.Abs((x - k.X) * k.Ux + (y - k.Y) * k.Uy) < k.Rong / 2 && Math.Abs((x - k.X) * k.Uy - (y - k.Y) * k.Ux) < 0.35); };
+                Func<Point2d[], bool> ranh = s =>
+                {
+                    Point2d c = s[0] + (s[1] - s[0]) * 0.5; Vector2d w = (s[1] - s[0]).GetNormal().GetPerpendicularVector() * (TT_MP_TUA / m);
+                    return mb.PhongTai((c.X + w.X) * m - g[0], (c.Y + w.Y) * m - g[1]) != mb.PhongTai((c.X - w.X) * m - g[0], (c.Y - w.Y) * m - g[1]);
+                };
+                if (dau.Exists(s => daGhi(s)) || !dau.Exists(s => canh(s))) continue; // không có nét cánh: góc bàn, quầy bo tròn
+                Point2d[] dong = dau.Where(ranh).OrderBy(s => canh(s) ? 1 : 0).FirstOrDefault();
+                if (dong != null) kq.Add(dong);
+            }
+            return kq;
+        }
+
+        /// Đường cửa đóng của từng cánh ⇒ từng cửa: hai cánh thẳng hàng chạm nhau là một cửa, đường ngưỡng song song cách không quá 0,3 m là của cùng cánh.
+        static List<Point2d[]> TT_MpGhepCanh(NenKhoi nk, List<Point2d[]> roi)
+        {
+            List<Point2d[]> kq = nk.DuongCua.Concat(roi).Where(s => s[0].GetDistanceTo(s[1]) > 0).Select(s => new Point2d[] { s[0], s[1] }).ToList();
             for (int i = 0; i < kq.Count; i++)
                 for (int j = i + 1; j < kq.Count; j++)
                 {
