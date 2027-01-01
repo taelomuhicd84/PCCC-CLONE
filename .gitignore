@@ -77,7 +77,7 @@ dulieuthu/*
 
 # Ban ve mau tai tu OneDrive (ho so tham duyet cua khach, nguoi dung giao 01/01/2027) va block chep nguyen cua don vi khac: chi nam tren may va Google Drive, khong dua len repo cong khai
 07_CAD/03_DU_LIEU_VE/mau/file_cad_mau/
-07_CAD/15_THU_VIEN_BLOCK/01_PCCC/PCCC_SUU_TAM.dwg
+07_CAD/15_THU_VIEN_BLOCK/01_PCCC/PCCC_SUU_TAM*.dwg
 07_CAD/TKPCCC.bundle/Contents/PCCC_SUU_TAM.dwg
 # Ban chep canh DLL cua PCCC_DONG.dwg (build.bat chep tu 15_THU_VIEN_BLOCK/01_PCCC, nguon duy nhat)
 07_CAD/TKPCCC.bundle/Contents/PCCC_DONG.dwg

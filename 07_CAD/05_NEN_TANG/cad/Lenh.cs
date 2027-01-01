@@ -175,6 +175,7 @@ namespace TKPCCC
             new[] { "PCCC_DAY", "Dây báo cháy nối tiếp thiết bị (dây loop)", "Nhập mã dây (DAY_BC), chọn thiết bị, bấm điểm đầu (tủ), điểm cuối: Enter = dừng ở thiết bị cuối, Vong = về điểm đầu" },
             new[] { "PCCC_DAYBC", "Đi dây báo cháy tự động: hệ thường hoặc hệ địa chỉ", "Chọn Thuong / DiaChi, quét chọn thiết bị một zone (kể cả module ZM, CM, R2ML), bấm tủ TTBC; dây vuông góc, layer theo trang Báo cháy" },
             new[] { "PCCC_THEMBLOCK", "Thêm block của bạn (kể cả block động) vào thư viện", "Chọn block, nhập mã vật tư mới, tên, hệ, đơn vị tính" },
+            new[] { "PCCC_NAPBLOCK", "Nạp hàng loạt block từ các bản vẽ mẫu vào thư viện sưu tầm PCCC_SUU_TAM.dwg", "Nhập đường dẫn file danh sách .json; mỗi block in một dòng, block lỗi không làm hỏng block khác" },
             new[] { "PCCC_GAN", "Gán block có sẵn trong bản vẽ vào mã vật tư", "Chọn block rồi nhập mã: bóc được bản vẽ không vẽ bằng plugin" },
             new[] { "PCCC_KHOILUONG", "Bóc khối lượng đủ hệ, mở bảng sửa được", "Cả bản vẽ, vùng chọn hoặc theo khu; đọc cả block, layer của bạn; ra Excel" },
             new[] { "PCCC_KL_EXCEL", "Xuất bảng khối lượng ra Excel", "Ghi cạnh bản vẽ, 4 trang; chưa bóc thì tự bóc cả bản vẽ" },
