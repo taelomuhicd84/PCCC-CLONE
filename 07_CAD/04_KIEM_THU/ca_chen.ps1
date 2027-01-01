@@ -4,6 +4,9 @@ $chKho = "$T\07_CAD\15_THU_VIEN_BLOCK"
 New-Item -ItemType Directory "$chKho\01_PCCC", "$chKho\02_ONG_GIO" | Out-Null
 Copy-Item "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\PCCC_Blocks.dwg", "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\PCCC_DONG.dwg", "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\block_alias.json" "$chKho\01_PCCC"
 Copy-Item "$GOC\07_CAD\15_THU_VIEN_BLOCK\02_ONG_GIO\ONG_GIO.dwg" "$chKho\02_ONG_GIO"
+# KH4: block con cua CHI_TIET_LONG duoc gan ma qua block_alias.json
+$chAlias = Get-Content -Raw -Encoding UTF8 "$chKho\01_PCCC\block_alias.json" | ConvertFrom-Json
+$chAlias | Add-Member 'KH4' 'BC_KHOI'; $chAlias | ConvertTo-Json | Set-Content -Encoding utf8 "$chKho\01_PCCC\block_alias.json"
 function ChGoi($ten, $ops) { @{ ops = @($ops) } | ConvertTo-Json -Depth 8 -Compress | Set-Content -Encoding utf8 "$T\$ten.json" }
 function ChLoi($kq, $i) { (@($kq.loi | Where-Object { $_.i -eq $i }) | ForEach-Object ly_do) -join '' }
 # Ten khoa cua doi tuong JSON, theo thu tu ABC
@@ -36,7 +39,9 @@ $chMau = "$env:ACAD_GOC\Sample\en-us\Dynamic Blocks"
 $null = ChayKb 'chkho' @('ATTDIA', '0', 'ATTREQ', '0', '-INSERT', "`"$chMau\Civil - Metric.dwg`"", '0,0', '1', '1', '0', '_.ERASE', 'L', '',
   '-INSERT', "`"$chMau\Architectural - Metric.dwg`"", '0,0', '1', '1', '0', '_.ERASE', 'L', '',
   '-ATTDEF', '', 'TEN_BV', 'Ten ban ve', 'CHUA DAT', '100,100', '50', '0', '-ATTDEF', '', 'TY_LE', 'Ty le', '1:100', '100,20', '50', '0', 'RECTANG', '0,0', '800,200', '_.ZOOM', '_W', '-100,-100', '1000,400',
-  '-BLOCK', 'CHI_TIET_KHUNG', '0,0', 'W', '-10,-10', '900,300', '', 'RECTANG', '0,0', '55,55', '-BLOCK', 'BC_KHOI', '0,0', 'L', '')
+  '-BLOCK', 'CHI_TIET_KHUNG', '0,0', 'W', '-10,-10', '900,300', '', 'RECTANG', '0,0', '55,55', '-BLOCK', 'BC_KHOI', '0,0', 'L', '',
+  'RECTANG', '0,0', '90,30', '-BLOCK', 'KH', '0,0', 'L', '', 'RECTANG', '0,0', '40,40', '-BLOCK', 'KH2', '0,0', 'L', '', 'RECTANG', '0,0', '50,50', '-BLOCK', 'KH3', '0,0', 'L', '', 'RECTANG', '0,0', '50,50', '-BLOCK', 'KH4', '0,0', 'L', '',
+  '-INSERT', 'KH', '300,0', '1', '1', '0', '-INSERT', 'KH2', '500,0', '1', '1', '0', '-INSERT', 'KH3', '600,0', '1', '1', '0', '-INSERT', 'KH4', '700,0', '1', '1', '0', '-BLOCK', 'CHI_TIET_LONG', '0,0', 'W', '-10,-10', '900,300', '')
 Copy-Item "$T\chkho.dwg" "$chKho\01_PCCC\PCCC_SUU_TAM.dwg"
 
 # --- doc thu vien ---
@@ -45,7 +50,6 @@ ChGoi 'chdoc' @(@{ op = 'doc'; gi = 'thu_vien'; tu = 'PCCC_DONG'; t = 'dp_' }, @
 $null = ChayKb 'chdocb' @('PCCC_SPEC', "$T\chdoc.json")
 $chD = DocKq 'chdoc'
 $chDong = @($chD.doc[0].ds) + @($chD.doc[6].ds)   # mot lan tra toi da 40 dong
-$chAlias = Get-Content -Raw -Encoding UTF8 "$chKho\01_PCCC\block_alias.json" | ConvertFrom-Json
 $chTrang = @($chD.doc[0].ds | ForEach-Object { $chB = $_; if ($chB.trang_thai -is [array]) { $chB.trang_thai | ForEach-Object { "$($chB.ten)|$_=$($chB.ma)" } } else { $chB.trang_thai.PSObject.Properties | Where-Object { $_.MemberType -eq 'NoteProperty' } | ForEach-Object { "$($chB.ten)|$($_.Name)=$($_.Value)" } } } | Sort-Object)
 $chMong = @($chAlias.PSObject.Properties | Where-Object { $_.Name -like 'DP_*|*' } | ForEach-Object { "$($_.Name)=$($_.Value)" }) + 'DP_CUA_NGAN_CHAY|1 canh=CUA_CC', 'DP_CUA_NGAN_CHAY|2 canh=CUA_CC' | Sort-Object
 Kiem ($chD.ok -and $chD.doc[1].n -eq 42 -and $chD.doc[1].con -eq 2 -and @($chD.doc[1].con_ten).Count -eq 2 -and $chDong.Count -eq 42) "doc thu_vien: PCCC_DONG du 42 block, 40 dong day du + 2 ten o con_ten (n=$($chD.doc[1].n) con=$($chD.doc[1].con) gom=$($chDong.Count))"
@@ -111,6 +115,7 @@ Kiem ($chH.ok -and $chH.ve -eq 9 -and $chC.Count -eq 9) "chen co, lat, xoay, thu
 Kiem ((ChMot 0) -like '0;1000.000;2000.000;90.000;1.000000;-1.000000;4;0.000;-315.000;2500.000;315.000;*') "HK_ONG Dai 2500 Rong 630, xoay 90, lat: $(ChMot 0)"
 Kiem ((ChMot 1) -like '0;9000.000;0.000;0.000;2.000000;2.000000;4;0.000;-250.000;400.000;250.000;*') "HK_CON Dai 400, 500 -> 300, tl 2: $(ChMot 1)"
 Kiem ((ChMot 2) -like 'ONG_THU;0.000;9000.000;*;-400.000;3020.000;400.000;*' -and (ChMot 3) -like 'ONG_THU;5000.000;9000.000;*;-400.000;3020.000;400.000;*') "DG_ONG hai diem, layer rieng, nep C (khong nho bich): $(ChMot 2)"
+Kiem ("$($chH.hop[3])" -eq '9400') "hop chi tinh net dang hien: mep tren DG_ONG nep C la 9400, khong lay bich TDC dang an (hop=$($chH.hop))"
 Kiem ($chRa -match "CHTT;TEN_BV=M$([char]0x1EB7)t b$([char]0x1EB1)ng;" -and $chRa -match 'CHTT;TY_LE=1:50;') 'dien thuoc tinh theo TAG, khong phan biet hoa thuong'
 Kiem ($chC.Count -eq 9 -and $chC[5][0] -eq $chC[6][0] -and $chC[7][0] -eq $chC[8][0] -and $chC[5][0] -ne $chC[7][0] -and $chC[5][0] -ne '0' -and $chC[4][0] -eq '0') "khong ghi l: layer theo he cua ma nhu thao tac dat, khong co ma thi 0 ($($chC[5][0]), $($chC[7][0]))"
 Kiem ($chH.dem.BC_NHIET -eq 2 -and $chH.dem.SPR_DAU_SIDE -eq 2) "dem chen chung voi dat: BC_NHIET=$($chH.dem.BC_NHIET) SPR_DAU_SIDE=$($chH.dem.SPR_DAU_SIDE)"
@@ -152,6 +157,53 @@ ChGoi 'chmg' @(@{ op = 'net'; l = '0'; p = @(@(0, 0), @(40, 0)) }, @{ op = 'chen
 $null = ChayKb 'chmgb' @('INSUNITS', '6', 'PCCC_SPEC', "$T\chmg.json")
 $chH = DocKq 'chmg'
 Kiem ($chH.ve -eq 3 -and @($chH.loi).Count -eq 1 -and (ChLoi $chH 3) -match '600\|700\|750\|800\|900\|1000' -and $chH.doc[2].ds[0].so.Angle -match '\(0\.\.360\)') "ban ve met: goc theo do, lat Hinge, danh sach co tinh mm (ve=$($chH.ve) goc=$($chH.doc[2].ds[0].so.Angle -replace '[^0-9. ()]') loi: $((ChLoi $chH 3) -replace '[^ -~]'))"
+
+# --- sau mot "chen" loi, cac thao tac khac cung goi van ve duoc; l rong, tri null trong so = bo trong ---
+ChGoi 'chsau' @(@{ op = 'chen'; ten = 'DP_DAU_BAO'; trang_thai = 'Khoii'; p = @(0, 0) }, @{ op = 'net'; l = 'KHUNG'; p = @(@(0, 0), @(5000, 0)) }, @{ op = 'chu'; p = @(0, 500); t = 'A' }, @{ op = 'tron'; l = 'KHUNG'; c = @(0, 0); r = 50 },
+  @{ op = 'ong'; ma = 'ONG_DN50'; p = @(@(0, 900), @(5000, 900)) }, @{ op = 'kt'; l = 'KHUNG'; p1 = @(0, 0); p2 = @(5000, 0); cach = 300 }, @{ op = 'doc'; gi = 'dt' })
+ChGoi 'chrong' @(@{ op = 'chen'; ten = 'HK_ONG'; p = @(0, 0); l = ''; so = @{ Dai = 3000; Rong = $null } }, @{ op = 'chen'; ten = 'BC_KHOI'; p = @(1000, 0); l = '' }, @{ op = 'chen'; ten = 'BC_KHOI'; p = @(1000, 0) })
+$null = ChayKb 'chsaub' @('PCCC_SPEC', "$T\chsau.json"); $null = ChayKb 'chrongb' @('PCCC_SPEC', "$T\chrong.json")
+$chH = DocKq 'chsau'; $chA = DocKq 'chrong'; $chLoai = @(@($chH.doc)[0].ds | ForEach-Object loai | Sort-Object)
+Kiem (@($chH.loi).Count -eq 1 -and $chH.loi[0].i -eq 0 -and $chH.ve -ge 5 -and @($chLoai -match 'LINE').Count -eq 2 -and @($chLoai -match 'TEXT').Count -eq 1 -and $chLoai -contains 'CIRCLE' -and $chLoai -contains 'DIMENSION') "sau mot chen loi: net, chu, tron, ong, kt van ve (ve=$($chH.ve) loi=$(@($chH.loi).Count) $($chLoai -join ','))"
+Kiem ($chA.ok -and $chA.ve -eq 3 -and "$($chA.hop)" -like '0 -200 3000 200' -and $chA.doc[0].l -eq '0' -and $chA.doc[1].l -ne '0' -and $chA.doc[1].l -eq $chA.doc[2].l) "l rong = bo trong, tri null trong so = mac dinh 400 (hop=$($chA.hop) l=$($chA.doc[0].l), $($chA.doc[1].l); loi $($chA.loi | ConvertTo-Json -Compress))"
+
+# --- block con trung ten: khac hinh (KH) hoac lech diem chen (KH3) thi chep ten khac; cung hinh (KH2), ma vat tu (BC_KHOI trong DP_DAU_BAO), da gan ma (KH4) thi dung chung ---
+ChGoi 'chlong' @(@{ op = 'chen'; ten = 'CHI_TIET_LONG'; p = @(0, 0) })
+ChGoi 'chlong2' @(@{ op = 'chen'; ten = 'DP_DAU_BAO'; trang_thai = 'Khoi'; p = @(0, 0) })
+$chRa = ChayKb 'chlongb' @('LINE', '0,-9000', '30000,-9000', '', 'CIRCLE', '0,0', '10', '-BLOCK', 'KH4', '0,0', 'L', '', 'CIRCLE', '0,0', '77', '-BLOCK', 'KH', '0,0', 'L', '', 'RECTANG', '0,0', '40,40', '-BLOCK', 'KH2', '0,0', 'L', '', 'RECTANG', '0,0', '50,50', '-BLOCK', 'KH3', '50,50', 'L', '', 'CIRCLE', '0,0', '77', '-BLOCK', 'BC_KHOI', '0,0', 'L', '',
+  'PCCC_SPEC', "$T\chlong.json", 'PCCC_SPEC', "$T\chlong2.json", '(setq b (tblnext "BLOCK" T))', '(while b (princ (strcat "\nCHBL;" (cdr (assoc 2 b)) ";")) (setq b (tblnext "BLOCK")))')
+$chTen = @([regex]::Matches($chRa, 'CHBL;([^;\r\n]+);') | ForEach-Object { $_.Groups[1].Value }); $chH = DocKq 'chlong'
+Kiem ("$($chH.hop)" -eq '300 -10 710 50' -and (@($chTen -match '^KH\d?_' -replace '_[0-9A-F]{8}$' | Sort-Object) -join ',') -eq 'KH,KH3') "block con trung ten khac hinh, lech diem chen: hien dung hinh thu vien (hop=$($chH.hop); $(@($chTen -like 'KH*') -join ','))"
+Kiem ((DocKq 'chlong2').ve -eq 1 -and $chTen -contains 'BC_KHOI' -and @($chTen -match '^[A-Z]+_.*_[0-9A-F]{8}$').Count -eq 0) "block con la ma vat tu: dung chung block cua ban ve ($($chTen.Count) block)"
+
+# --- ten la xref cua ban ve ---
+Copy-Item "$T\chkho.dwg" "$T\CHI_TIET_KHUNG.dwg"
+ChGoi 'chxref' @(@{ op = 'chen'; ten = 'CHI_TIET_KHUNG'; p = @(0, 0) })
+$chRa = ChayKb 'chxrefb' @('-XREF', 'A', "`"$T\CHI_TIET_KHUNG.dwg`"", '0,0', '1', '1', '0', $chNap, 'PCCC_SPEC', "$T\chxref.json", '(chdo)')
+$chH = DocKq 'chxref'
+Kiem ($chH.ve -eq 0 -and (ChLoi $chH 0) -match 'xref' -and [regex]::Matches($chRa, 'CHDO;').Count -eq 1) "ten dang la xref: bao loi, khong chen them ban xref (ve=$($chH.ve) INSERT=$([regex]::Matches($chRa, 'CHDO;').Count))"
+
+# --- block dong co MA_VT mac dinh (PCCC_THEMBLOCK) kem ma theo trang thai: chen, dem, boc cung ma ---
+Copy-Item "$T\vat_tu.json" "$T\ch_vt.json"; Copy-Item "$T\goc\vat_tu.json" "$T\ch_vtg.json"
+ChGoi 'chbinh' @(@{ op = 'chen'; ten = 'DP_BINH_CC'; trang_thai = 'Bot'; p = @(0, 0) })
+$chRa = ChayKb 'chbinhb' @('PCCC_SPEC', "$T\chbinh.json", 'PCCC_THEMBLOCK', 'L', 'ch_binh', 'Binh thu', 'SPR', '')
+$chAlias | Add-Member 'CH_BINH|CO2' 'BINH_CO2'; $chAlias | ConvertTo-Json | Set-Content -Encoding utf8 "$chKho\01_PCCC\block_alias.json"
+ChGoi 'chmavt' @(@{ op = 'chen'; ten = 'CH_BINH'; trang_thai = 'CO2'; p = @(0, 0) }, @{ op = 'chen'; ten = 'CH_BINH'; trang_thai = 'Bot'; p = @(3000, 0) }, @{ op = 'chen'; ten = 'CH_BINH'; tt = @{ ma_vt = 'BINH_XE' }; p = @(6000, 0) }, @{ op = 'dem' }, @{ op = 'boc' })
+$chRb = ChayKb 'chmavtb' @($chNap, 'PCCC_SPEC', "$T\chmavt.json", '(chdo)')
+$chH = DocKq 'chmavt'; $chBa = ChBoc $chH
+Kiem ($chRa -match 'PCCC_THEMBLOCK CH_BINH' -and (@($chH.doc | Where-Object gi -eq 'chen' | ForEach-Object ma) -join ',') -eq 'BINH_CO2,CH_BINH,BINH_XE' -and (ChKhoa $chH.dem) -eq 'BINH_CO2,BINH_XE,CH_BINH' -and $chBa -contains 'BINH_CO2=1' -and $chBa -contains 'CH_BINH=1' -and $chBa -contains 'BINH_XE=1') "MA_VT mac dinh + ma theo trang thai: chen, dem, boc cung ma (chen $(@($chH.doc | Where-Object gi -eq 'chen' | ForEach-Object ma) -join ','); dem $($chH.dem | ConvertTo-Json -Compress); boc $($chBa -join ','))"
+Kiem (([regex]::Matches($chRb, 'CHTT;MA_VT=([^;]*);') | ForEach-Object { $_.Groups[1].Value } | Sort-Object) -join ',' -eq ',,BINH_XE') "ma theo trang thai: MA_VT trong that, tru khi tt ghi ro"
+Move-Item -Force "$T\ch_vt.json" "$T\vat_tu.json"; Move-Item -Force "$T\ch_vtg.json" "$T\goc\vat_tu.json"
+
+# --- tep thu vien hong: PCCC_DONG rong, PCCC_SUU_TAM cut nua: neu ten tep, tim tiep tep sau ---
+[IO.File]::WriteAllBytes("$chKho\01_PCCC\PCCC_DONG.dwg", (New-Object byte[] 0))
+$chByte = [IO.File]::ReadAllBytes("$T\chkho.dwg"); [IO.File]::WriteAllBytes("$chKho\01_PCCC\PCCC_SUU_TAM.dwg", $chByte[0..[int]($chByte.Length / 2)])
+ChGoi 'chhong' @(@{ op = 'chen'; ten = 'HK_ONG'; p = @(0, 0) }, @{ op = 'chen'; ten = 'CHI_TIET_KHUNG'; p = @(0, 0) }, @{ op = 'chen'; ten = 'BC_KHOI'; p = @(5000, 0) },
+  @{ op = 'doc'; gi = 'thu_vien'; tu = 'ONG_GIO' }, @{ op = 'doc'; gi = 'thu_vien'; tu = 'PCCC_SUU_TAM' }, @{ op = 'doc'; gi = 'thu_vien'; t = 'hk_' })
+$null = ChayKb 'chhongb' @('PCCC_SPEC', "$T\chhong.json")
+$chH = DocKq 'chhong'; $chHai = 'PCCC_DONG\.dwg.*PCCC_SUU_TAM\.dwg'
+Kiem ($chH.ve -eq 2 -and @($chH.loi).Count -eq 2 -and $chH.doc[0].tep -eq 'ONG_GIO.dwg' -and $chH.doc[0].canh_bao -match $chHai -and -not $chH.doc[1].canh_bao -and $chH.doc[2].n -eq 9 -and $chH.doc[3].n -eq 9 -and $chH.doc[3].canh_bao -match $chHai) "hai tep thu vien hong: van chen, liet ke tu tep lanh, canh_bao neu ten tep (ve=$($chH.ve) $($chH.doc[0].canh_bao -replace '[^ -~]'))"
+Kiem ((ChLoi $chH 1) -match $chHai -and (ChLoi $chH 4) -match 'PCCC_SUU_TAM\.dwg') "block khong thay, tep chon bi hong: loi neu ten tep hong ($((ChLoi $chH 4) -replace '[^ -~]'))"
 
 # --- khong co repo (ban phat hanh): doc ban canh DLL ---
 Remove-Item -Recurse "$T\07_CAD"

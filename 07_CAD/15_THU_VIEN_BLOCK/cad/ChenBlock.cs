@@ -33,13 +33,14 @@ namespace TKPCCC
             return mot;
         }
 
-        /// Mở một tệp thư viện để đọc; mọi thay đổi trong viec đều bị bỏ.
-        static void Chen_Mo(string tep, Action<Database, Transaction, BlockTable> viec)
+        /// Mở một tệp thư viện để đọc; mọi thay đổi trong viec đều bị bỏ. Tệp không đọc được thì ghi tên vào hong, không chạy viec: người gọi đọc tiếp tệp sau.
+        static void Chen_Mo(List<string> hong, string tep, Action<Database, Transaction, BlockTable> viec)
         {
             Database dangLam = HostApplicationServices.WorkingDatabase;
             using (Database tv = new Database(false, true))
             {
-                tv.ReadDwgFile(tep, FileOpenMode.OpenForReadAndAllShare, true, "");
+                try { tv.ReadDwgFile(tep, FileOpenMode.OpenForReadAndAllShare, true, ""); }
+                catch (System.Exception ex) { hong.Add("không đọc được " + Path.GetFileName(tep) + " (" + ex.Message + ")"); return; }
                 HostApplicationServices.WorkingDatabase = tv; // chèn thử trong tv mà không đổi thì eWrongDatabase
                 try
                 {
@@ -64,6 +65,9 @@ namespace TKPCCC
             if (v != null && v.loai == "block") return v;
             return alias.TryGetValue(ten, out ma) ? TimMa(dm, ma) : null;
         }
+
+        /// Block có mã gán riêng cho trạng thái ("tên|trạng thái" trong block_alias.json).
+        static bool Chen_MaTheoLoai(Dictionary<string, string> alias, string ten) { return alias.Keys.Any(k => k.StartsWith(ten + "|", StringComparison.OrdinalIgnoreCase)); }
 
         // ---------- tham số động ----------
 
@@ -155,6 +159,7 @@ namespace TKPCCC
             }
             foreach (KeyValuePair<string, object> s in so)
             {
+                if (s.Value == null) continue; // như ô null của "hut_khoi": giữ mặc định
                 ChenThamSo p = ds.FirstOrDefault(x => x.Ten.Equals(s.Key, StringComparison.OrdinalIgnoreCase));
                 if (p == null) throw new System.Exception("tham số \"" + s.Key + "\" không có; hợp lệ: " + Chen_Ke(ds.Select(x => x.Ten)));
                 object v;
@@ -188,7 +193,7 @@ namespace TKPCCC
             string k;
             sai.Tri = sai.DoDai ? D(sai.Tri) / f : sai.Tri;
             if (sai.DoDai) sai.DuocPhep = sai.DuocPhep.Select(x => (object)(D(x) / f)).ToArray();
-            if (khoang.TryGetValue(sai.Ten, out k)) sai.Khoang = k;
+            if (khoang != null && khoang.TryGetValue(sai.Ten, out k)) sai.Khoang = k;
             throw new System.Exception("tham số \"" + sai.Ten + "\" không nhận trị này; mặc định (khoảng cho phép): " + sai);
         }
 
@@ -208,18 +213,33 @@ namespace TKPCCC
             return d[b.Length];
         }
 
+        /// Hai định nghĩa vẽ ra khác nhau: khác hình, khác cỡ hoặc lệch điểm chèn (vân tay hình không kể hai điều sau).
+        static bool Chen_KhacHinh(Transaction ta, BlockTableRecord a, Transaction tb, BlockTableRecord b)
+        {
+            if (KL_VanTayHinh(ta, a.ObjectId) != KL_VanTayHinh(tb, b.ObjectId)) return true;
+            double[] x = TT_HkKhung(ta, a.ObjectId), y = TT_HkKhung(tb, b.ObjectId);
+            if (x == null || y == null) return false;
+            double sai = 0.001 * Math.Max(x[2] - x[0], x[3] - x[1]);
+            return Enumerable.Range(0, 4).Any(i => Math.Abs(x[i] - a.Origin[i % 2] - y[i] + b.Origin[i % 2]) > sai);
+        }
+
         /// Định nghĩa block: có sẵn trong bản vẽ thì dùng, không thì chép từ tệp thư viện đầu tiên có tên đó.
-        static ObjectId Chen_Khoi(Database db, Transaction tr, string ten, string tu, out string tep)
+        static ObjectId Chen_Khoi(Database db, Transaction tr, FileDanhMuc dm, Dictionary<string, string> alias, string ten, string tu, out string tep, List<string> hong)
         {
             BlockTable bt = (BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead);
             List<string> ds = Chen_Tep(tu);
             tep = null;
-            if (bt.Has(ten) && Chen_LaBlock((BlockTableRecord)tr.GetObject(bt[ten], OpenMode.ForRead))) return bt[ten];
+            if (bt.Has(ten))
+            {
+                BlockTableRecord b = (BlockTableRecord)tr.GetObject(bt[ten], OpenMode.ForRead);
+                if (Chen_LaBlock(b)) return bt[ten];
+                if (b.IsFromExternalReference || b.IsFromOverlayReference) throw new System.Exception("\"" + ten + "\" trong bản vẽ đang là tên một xref nên không chèn block cùng tên được: đổi tên xref rồi chèn lại");
+            }
             HashSet<string> co = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string f in ds)
             {
                 bool thay = false;
-                Chen_Mo(f, delegate(Database tv, Transaction tt, BlockTable bs)
+                Chen_Mo(hong, f, delegate(Database tv, Transaction tt, BlockTable bs)
                 {
                     foreach (ObjectId id in bs)
                     {
@@ -228,6 +248,14 @@ namespace TKPCCC
                         co.Add(b.Name);
                         if (!b.Name.Equals(ten, StringComparison.OrdinalIgnoreCase)) continue;
                         thay = true;
+                        // Block con trùng tên khác hình với bản vẽ: chép dưới tên khác, không thì nó hiện hình của bản vẽ. Block con là mã vật tư vẫn dùng chung.
+                        foreach (BlockTableRecord c in bs.Cast<ObjectId>().Select(x => (BlockTableRecord)tt.GetObject(x, OpenMode.ForRead)).Where(x => x.ObjectId != id && Chen_LaBlock(x) && bt.Has(x.Name)).ToList())
+                        {
+                            if (Chen_Ma(dm, alias, c.Name, null) != null || Chen_MaTheoLoai(alias, c.Name) || !Chen_KhacHinh(tt, c, tr, (BlockTableRecord)tr.GetObject(bt[c.Name], OpenMode.ForRead))) continue;
+                            c.UpgradeOpen();
+                            c.Name = KL_TenKhacHinh(c.Name, KL_VanTayHinh(tt, c.ObjectId));
+                            c.DowngradeOpen();
+                        }
                         using (ObjectIdCollection ids = new ObjectIdCollection(new[] { id }))
                         using (IdMapping bang = new IdMapping())
                             tv.WblockCloneObjects(ids, db.BlockTableId, bang, DuplicateRecordCloning.Ignore, false);
@@ -238,7 +266,7 @@ namespace TKPCCC
             }
             string q = Chen_TenTron(ten);
             throw new System.Exception("không có block \"" + ten + "\" trong " + string.Join(", ", ds.Select(Path.GetFileName)) + "; gần giống: "
-                + Chen_Ke(co.OrderBy(x => q != "" && Chen_TenTron(x).Contains(q) ? 0 : 1).ThenBy(x => Chen_Lech(Chen_TenTron(x), q)).ThenBy(x => x).Take(8)) + " (xem hết: doc gi:\"thu_vien\")");
+                + Chen_Ke(co.OrderBy(x => q != "" && Chen_TenTron(x).Contains(q) ? 0 : 1).ThenBy(x => Chen_Lech(Chen_TenTron(x), q)).ThenBy(x => x).Take(8)) + " (xem hết: doc gi:\"thu_vien\")" + string.Concat(hong.Select(x => "; " + x)));
         }
 
         static Dictionary<string, object> Chen_Nhom(Dictionary<string, object> o, string khoa, string mau)
@@ -260,23 +288,24 @@ namespace TKPCCC
             Dictionary<string, object> so = Chen_Nhom(o, "so", "{tên tham số: trị}"), chu = Chen_Nhom(o, "tt", "{TAG: chữ}");
             Dictionary<string, string> alias = DocAlias();
             List<Extents3d> hop = new List<Extents3d>();
+            List<string> hong = new List<string>();
             VatTu v;
             string lop;
             // Transaction lồng: lỗi ở điểm nào, kể cả sau khi đã nạp định nghĩa, thì bỏ hết, không chèn nửa vời.
             using (Transaction tr = g.Db.TransactionManager.StartTransaction())
             {
-                ObjectId bid = Chen_Khoi(g.Db, tr, ten, LayChu(o, "tu", null), out tep);
+                ObjectId bid = Chen_Khoi(g.Db, tr, g.Dm, alias, ten, LayChu(o, "tu", null), out tep, hong);
                 BlockTableRecord def = (BlockTableRecord)tr.GetObject(bid, OpenMode.ForRead);
                 ten = def.Name;
                 List<AttributeDefinition> ads = def.Cast<ObjectId>().Select(x => tr.GetObject(x, OpenMode.ForRead) as AttributeDefinition).Where(a => a != null && !a.Constant).ToList();
                 foreach (string k in chu.Keys)
                     if (!ads.Any(a => a.Tag.Equals(k, StringComparison.OrdinalIgnoreCase))) throw new System.Exception("TAG \"" + k + "\" không có; hợp lệ: " + Chen_Ke(ads.Select(a => a.Tag).Distinct()));
                 Dictionary<string, string> khoang = so.Count == 0 ? null : Chen_Khoang(tr, def);
-                bool maTheoLoai = alias.Keys.Any(k => k.StartsWith(ten + "|", StringComparison.OrdinalIgnoreCase));
+                bool maTheoLoai = Chen_MaTheoLoai(alias, ten);
                 BlockTableRecord ms = (BlockTableRecord)tr.GetObject(g.Db.CurrentSpaceId, OpenMode.ForWrite);
                 v = null; lop = null;
                 ObjectId lopRieng = ObjectId.Null;
-                if (Lay(o, "l") != null)
+                if (LayChu(o, "l", "").Trim() != "")
                 {
                     Transaction ngoai = g.Tr;
                     g.Tr = tr; // LayerOp đọc g.Tr, mà transaction ngoài không dùng được khi đang mở transaction lồng
@@ -292,22 +321,29 @@ namespace TKPCCC
                     tr.AddNewlyCreatedDBObject(br, true);
                     // thuộc tính gắn trước khi đặt tham số để AutoCAD dời, ẩn chúng theo trạng thái như lệnh INSERT
                     v = Chen_Ma(g.Dm, alias, ten, null);
+                    string maVt = "";
                     foreach (AttributeDefinition ad in ads)
                     {
                         AttributeReference ar = new AttributeReference();
                         ar.SetAttributeFromBlock(ad, br.BlockTransform);
+                        bool laMa = ad.Tag.Equals(TAG_MA, StringComparison.OrdinalIgnoreCase);
                         string k = chu.Keys.FirstOrDefault(x => x.Equals(ad.Tag, StringComparison.OrdinalIgnoreCase));
                         if (k != null) ar.TextString = Convert.ToString(chu[k], CultureInfo.InvariantCulture);
-                        // mã theo trạng thái thì để trống MA_VT: người dùng đổi trạng thái trên bản vẽ là mã đổi theo
-                        else if (v != null && !maTheoLoai && ad.Tag.Equals(TAG_MA, StringComparison.OrdinalIgnoreCase)) ar.TextString = v.ma;
+                        // mã theo trạng thái thì xoá trống MA_VT (kể cả chữ mặc định): người dùng đổi trạng thái trên bản vẽ là mã đổi theo
+                        else if (laMa && (v != null || maTheoLoai)) ar.TextString = maTheoLoai ? "" : v.ma;
+                        if (laMa) maVt = ar.TextString.Trim();
                         br.AttributeCollection.AppendAttribute(ar);
                         tr.AddNewlyCreatedDBObject(ar, true);
                     }
                     if (tt != null || so.Count > 0) Chen_Dat(br, f, tt, so, khoang);
-                    v = Chen_Ma(g.Dm, alias, ten, ChungLoai(br));
+                    v = maVt != "" ? TimMa(g.Dm, maVt) : Chen_Ma(g.Dm, alias, ten, ChungLoai(br)); // MA_VT có chữ thì dem, boc đếm theo nó
                     br.LayerId = !lopRieng.IsNull ? lopRieng : v != null ? DamBaoLopDay(g.Db, tr, CaiDat.TenLop(v.he)) : g.Db.LayerZero;
                     lop = br.Layer;
-                    hop.Add(HopBao(br) ?? new Extents3d(p, p));
+                    // Nét đang hiện, như "co" của doc thu_vien. shortcut: góc xoay lẻ thì hộp rộng hơn hình một chút, cần sát thì đo từng nét.
+                    double[] hien = TT_HkKhung(tr, br.BlockTableRecord);
+                    Extents3d khung = hien == null ? HopBao(br) ?? new Extents3d(p, p) : new Extents3d(new Point3d(hien[0], hien[1], 0), new Point3d(hien[2], hien[3], 0));
+                    if (hien != null) khung.TransformBy(br.BlockTransform);
+                    hop.Add(khung);
                 }
                 tr.Commit();
             }
@@ -315,13 +351,14 @@ namespace TKPCCC
             foreach (Extents3d x in hop) MoHop(g, x);
             Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", "chen" }, { "ten", ten }, { "n", ps.Count }, { "l", lop }, { "tep", tep ?? "bản vẽ" } };
             if (v != null) kq["ma"] = v.ma;
+            if (hong.Count > 0) kq["canh_bao"] = string.Join("; ", hong);
             g.KqDoc.Add(kq);
         }
 
         // ---------- doc gi:"thu_vien" ----------
 
-        /// Mỗi block một dòng vào ds (tối đa DOC_TOI_DA), phần dư chỉ ghi tên vào conTen. Trả tổng số block khớp.
-        static int DocThuVien(GoiSpec g, Dictionary<string, object> o, List<object> ds, List<string> conTen)
+        /// Mỗi block một dòng vào ds (tối đa DOC_TOI_DA), phần dư chỉ ghi tên vào conTen, tệp không đọc được ghi vào hong. Trả tổng số block khớp.
+        static int DocThuVien(GoiSpec g, Dictionary<string, object> o, List<object> ds, List<string> conTen, List<string> hong)
         {
             string[] tu = BoDau(LayChu(o, "t", "")).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
             Dictionary<string, string> alias = DocAlias();
@@ -331,7 +368,8 @@ namespace TKPCCC
             if (chon != null) chon = Chen_Tep(chon)[0];
             foreach (string f in Chen_Tep(null)) // chọn một tệp vẫn đọc các tệp trước nó để biết tên nào đã có
             {
-                Chen_Mo(f, delegate(Database tv, Transaction tr, BlockTable bt)
+                int truoc = hong.Count;
+                Chen_Mo(hong, f, delegate(Database tv, Transaction tr, BlockTable bt)
                 {
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                     HashSet<string> con = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // block nằm trong block khác của tệp này
@@ -377,6 +415,7 @@ namespace TKPCCC
                     }
                     daCo.UnionWith(khoi.Select(b => b.Name));
                 });
+                if (f == chon && hong.Count > truoc) throw new System.Exception(hong[truoc]);
                 if (f == chon) break;
             }
             return n;

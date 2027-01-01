@@ -866,7 +866,7 @@ namespace TKPCCC
             HashSet<string> h = HandleOp(o);
             bool cat = LayCo(o, "cat", false);
             List<object> ds = new List<object>();
-            List<string> conTen = new List<string>();
+            List<string> conTen = new List<string>(), hong = new List<string>(); // hong: tệp thư viện không đọc được
             int n = 0;
             blockKhongHop = null;
             // phòng bỏ (PCCC_VUNG_BO) là dấu máy vẽ, không phải bản vẽ: chỉ đọc khi "l" ghi đúng tên layer đó (không tính đuôi *) hoặc có "h"
@@ -917,11 +917,12 @@ namespace TKPCCC
                     ds.Add(new Dictionary<string, object> { { "t", t != null ? t.TextString : mt.Text }, { "p", new double[] { Lt(q.X), Lt(q.Y) } }, { "l", e.Layer } });
                 }
             }
-            else if (gi == "thu_vien") n = DocThuVien(g, o, ds, conTen); // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs
+            else if (gi == "thu_vien") n = DocThuVien(g, o, ds, conTen, hong); // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs
             else throw new System.Exception("doc: \"gi\" phải là layer, vung, chu, dt hoặc thu_vien");
             Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", gi }, { "n", n }, { "ds", ds } };
             if (n > ds.Count) kq["con"] = n - ds.Count;
             if (conTen.Count > 0) kq["con_ten"] = conTen;
+            if (hong.Count > 0) kq["canh_bao"] = string.Join("; ", hong);
             if (blockKhongHop != null) kq["khong_hop_bao"] = blockKhongHop.ToArray(); // block không đọc được hộp bao: coi như giao "hop"
             g.KqDoc.Add(kq);
         }
