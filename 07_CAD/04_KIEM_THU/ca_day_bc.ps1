@@ -147,6 +147,14 @@ Kiem ($db11 -and $db11.ok -and $dbM.Count -eq 2 -and (@($dbM[0].mach)[0].loai -e
   "day_bc nhan ma moi: mach vong 7 thiet bi (cach ly, hon hop, tia chieu, lua, to hop, R2ML, I/O), he thuong 3 dau bao ($(@($db11.loi)[0].ly_do) $($dbM | ConvertTo-Json -Compress -Depth 5))"
 # --- Ban ve met: cung mat bang / 1000 ---
 DayBcGhi 'dbm1' "$(DayBcTang 0 0.001 $dbThuong),$(DayBcDay 0 0.001 $dbZ1 ',"tu":[12.2,7.3],"he":"thuong"'),$(DayBcDay 0 0.001 $dbZ2 ',"he":"thuong"'),$(DayBcTang 100000 0.001 $dbDc),$(DayBcDay 100000 0.001 $dbCa ',"he":"dia_chi"')"
+# Thiet bi lech hang duoi 0,3 m (gap tren ban ve that 02/01): day van chi di theo X, Y, khong noi xien.
+$dbXienTb = @((5000, 160), (10000, 60), (15000, -120), (5000, -4000), (10000, -4150), (10130, -8000), (5000, 50160), (10000, 49900), (10100, 45000), (5000, 45120))
+DayBcGhi 'dbx1' ("{`"op`":`"dat`",`"ma`":`"BC_TT`",`"p`":[[0,0],[0,50000]]},{`"op`":`"dat`",`"ma`":`"BC_KHOI`",`"p`":$(DayBcP 0 1 $dbXienTb[0..2])},{`"op`":`"dat`",`"ma`":`"BC_COI_DEN`",`"p`":$(DayBcP 0 1 $dbXienTb[3..5])}," +
+  "{`"op`":`"dat`",`"ma`":`"BC_KHOI_DC`",`"p`":$(DayBcP 0 1 $dbXienTb[6..9])},{`"op`":`"day_bc`",`"hop`":[-1000,-9000,16000,1000],`"he`":`"thuong`"},{`"op`":`"day_bc`",`"hop`":[-1000,44000,16000,51000],`"he`":`"dia_chi`"}")
+$null = ChayKb 'dbx' @($dbLisp, 'PCCC_SPEC', "$T\dbx1.json", (& $dbDoc 'dbdx')); $dbXien = @(DayBcDoc 'dbdx' | Where-Object loai -eq 'LWPOLYLINE')
+$dbXienSot = @($dbXienTb | Where-Object { $dbXienD = $_; -not @($dbXien | Where-Object { @($_.p | Where-Object { [Math]::Abs($_[0] - $dbXienD[0]) -lt 1 -and [Math]::Abs($_[1] - $dbXienD[1]) -lt 1 }).Count }) })
+Kiem (@((DocKq 'dbx1').loi | Where-Object { $_ }).Count -eq 0 -and $dbXien.Count -ge 3 -and $dbXienSot.Count -eq 0 -and -not @($dbXien | Where-Object { $_.xeo })) "day_bc: thiet bi lech hang 40 den 260 mm, day gay goc chu khong xien ($(@($dbXien | Where-Object { $_.xeo }).Count) net xien, $($dbXienSot.Count) thiet bi khong co day)"
+
 $dbRaM = ChayKb 'dbm' @('INSUNITS', '6', $dbLisp, 'PCCC_SPEC', "$T\dbm1.json", (& $dbDoc 'dbdm'))
 $dbm = DocKq 'dbm1'; $dbDm = @(DayBcDoc 'dbdm')
 Kiem ($dbm -and $dbm.ok -and $dbm.don_vi -eq 'm' -and (@($dbm.day_bc | ForEach-Object { $_.mach } | ForEach-Object { "$($_.ten) $($_.so) $($_.m)" }) -join '|') -eq (@(@($dbA) + $dbG | ForEach-Object { $_.mach } | ForEach-Object { "$($_.ten) $($_.so) $($_.m)" }) -join '|') -and

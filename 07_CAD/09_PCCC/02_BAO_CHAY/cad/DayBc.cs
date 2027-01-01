@@ -205,7 +205,7 @@ namespace TKPCCC
         /// Dây chuông kiểu xương cá (người dùng 16/11: "nối 1 đường mạch cụt, xương cá là được"): từ gốc, mỗi lần nối chuông gần cây nhất vào
         /// điểm gần nhất của cây bằng nhánh vuông góc (rẽ vuông góc với đoạn cây chỗ rẽ). Trả các nhánh (mỗi nhánh một polyline), đã né theo luoi:
         /// cây giữ đường đã né, nên nhánh sau luôn rẽ từ điểm có dây thật.
-        static List<List<Point2d>> CayXuongCa(Point2d goc, List<Point2d> diem, double eps, LuoiDay luoi)
+        static List<List<Point2d>> CayXuongCa(Point2d goc, List<Point2d> diem, double nho, LuoiDay luoi)
         {
             List<Point2d[]> cay = new List<Point2d[]>();
             List<List<Point2d>> kq = new List<List<Point2d>>();
@@ -226,9 +226,9 @@ namespace TKPCCC
                 }
                 con.Remove(tot);
                 List<Point2d> nhanh = new List<Point2d> { q };
-                if (Math.Abs(q.X - tot.X) > eps && Math.Abs(q.Y - tot.Y) > eps)
+                if (Math.Abs(q.X - tot.X) > nho && Math.Abs(q.Y - tot.Y) > nho)
                 {
-                    bool ngang = tren != null && Math.Abs(tren[0].Y - tren[1].Y) <= eps; // rẽ khỏi đoạn ngang thì đi đứng trước
+                    bool ngang = tren != null && Math.Abs(tren[0].X - tren[1].X) >= Math.Abs(tren[0].Y - tren[1].Y); // rẽ khỏi đoạn ngang thì đi đứng trước
                     nhanh.Add(tren == null || ngang ? new Point2d(q.X, tot.Y) : new Point2d(tot.X, q.Y));
                 }
                 nhanh.Add(tot);
@@ -243,7 +243,7 @@ namespace TKPCCC
             return kq;
         }
 
-        /// Điểm trên đoạn dây s gần q theo phương của đoạn (đoạn lệch nhẹ ≤ eps: vẫn đúng trên nét).
+        /// Điểm trên đoạn dây s gần q theo phương của đoạn.
         static Point2d DiemTren(Point2d[] s, Point2d q)
         {
             Vector2d v = s[1] - s[0];
@@ -253,8 +253,9 @@ namespace TKPCCC
         }
 
         /// Đoạn vuông góc giữa các điểm dừng (người dùng 16/11: chỉ đi zíc zắc, không đi xéo): hai điểm lệch cả X lẫn Y thì gãy một góc;
-        /// chọn góc để không quay ngược đoạn trước và để đoạn vào điểm sau thẳng hàng với đoạn ra kế tiếp. Trả mỗi đoạn một danh sách điểm.
-        static List<List<Point2d>> DoanVuong(List<Point2d> n, double eps)
+        /// chọn góc để không quay ngược đoạn trước và để đoạn vào điểm sau thẳng hàng với đoạn ra kế tiếp. Lệch ít (≤ eps) cũng gãy, đoạn ngắn nằm dưới
+        /// ký hiệu thiết bị; lệch ≤ nho (1 mm) mới coi là thẳng. Trả mỗi đoạn một danh sách điểm.
+        static List<List<Point2d>> DoanVuong(List<Point2d> n, double eps, double nho)
         {
             List<List<Point2d>> kq = new List<List<Point2d>>();
             Vector2d truoc = new Vector2d(0, 0);
@@ -262,8 +263,10 @@ namespace TKPCCC
             {
                 Point2d a = n[i], b = n[i + 1];
                 List<Point2d> d = new List<Point2d> { a };
-                if (Math.Abs(a.X - b.X) > eps && Math.Abs(a.Y - b.Y) > eps)
+                if (Math.Abs(a.X - b.X) > nho && Math.Abs(a.Y - b.Y) > nho)
                 {
+                    Point2d g1 = new Point2d(a.X, b.Y), g2 = new Point2d(b.X, a.Y);
+                    bool itX = Math.Abs(a.X - b.X) <= eps, itY = Math.Abs(a.Y - b.Y) <= eps;
                     Point2d? c = i + 2 < n.Count ? n[i + 2] : (Point2d?)null;
                     Func<Point2d, double> phat = g =>
                     {
@@ -283,8 +286,8 @@ namespace TKPCCC
                         }
                         return p;
                     };
-                    Point2d g1 = new Point2d(a.X, b.Y), g2 = new Point2d(b.X, a.Y);
-                    d.Add(phat(g1) <= phat(g2) ? g1 : g2);
+                    // Đoạn ngắn ở đầu a; riêng a là tủ, điểm dây đi về (i = 0) thì ở đầu b.
+                    d.Add((itX || itY ? itY == (i > 0) : phat(g1) <= phat(g2)) ? g1 : g2);
                 }
                 d.Add(b);
                 Vector2d cuoi = d[d.Count - 1] - d[d.Count - 2];
@@ -516,8 +519,8 @@ namespace TKPCCC
         {
             if (n.Count < 2) return 0;
             KiemEsc();
-            List<List<Point2d>> doan = DoanVuong(n, eps).Select(d => NeLoi(luoi, d)).ToList();
-            double m = HeSoMet(db), dai = 0;
+            double m = HeSoMet(db), nho = 0.001 / m, dai = 0;
+            List<List<Point2d>> doan = DoanVuong(n, eps, nho).Select(d => NeLoi(luoi, d)).ToList();
             if (dtcd != null)
             {
                 List<Point2d> c = doan[doan.Count - 1];
@@ -538,7 +541,7 @@ namespace TKPCCC
                 if (ps.Count >= 2)
                 {
                     for (int k = 0; k + 1 < ps.Count; k++)
-                        if (Math.Abs(ps[k].X - ps[k + 1].X) > eps && Math.Abs(ps[k].Y - ps[k + 1].Y) > eps) xeo++;
+                        if (Math.Abs(ps[k].X - ps[k + 1].X) > nho && Math.Abs(ps[k].Y - ps[k + 1].Y) > nho) xeo++;
                     Polyline pl = TaoPline(ps, false, DamBaoLopDay(db, tr, l));
                     ms.AppendEntity(pl);
                     tr.AddNewlyCreatedDBObject(pl, true);
@@ -725,7 +728,7 @@ namespace TKPCCC
                 ghi(new MachBc { Ten = ten, Loai = "chuong", So = nhom.Count, HModule = mod == null ? null : mod.H }, mod == null ? nhom : nhom.Concat(new[] { mod }), moi =>
                 {
                     double dai = mod == null ? 0 : VeChuoiDay(db, tr, ms, new List<Point2d> { T, mod.P }, i => l, null, eps, ref kq.Xeo, kq.Luoi, moi);
-                    foreach (List<Point2d> nhanh in CayXuongCa(mod != null ? mod.P : T, nhom.Select(t => t.P).ToList(), eps, kq.Luoi))
+                    foreach (List<Point2d> nhanh in CayXuongCa(mod != null ? mod.P : T, nhom.Select(t => t.P).ToList(), 0.001 / m, kq.Luoi))
                         dai += VeChuoiDay(db, tr, ms, nhanh, i => l, null, eps, ref kq.Xeo, null, moi);
                     return dai;
                 });
