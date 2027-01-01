@@ -83,8 +83,10 @@ namespace TKPCCC
             t.Color = Color.FromColorIndex(ColorMethod.ByAci, 3);
             int nCot, nDong, dau; // dau = số dòng tiêu đề + đầu cột
             double[] rong;
+            Dictionary<int, Color> mauDay = new Dictionary<int, Color>(); // ô (dòng * 10 + cột) nét mẫu của dây, ống: màu layer của nó, để phân biệt các loại dây
             if (kyHieu)
             {
+                LayerTable lt = (LayerTable)tr.GetObject(db.LayerTableId, OpenMode.ForRead);
                 int cap = ma.Count > 7 ? 2 : 1, n = (ma.Count + cap - 1) / cap;
                 nCot = 2 * cap; nDong = n + 1; dau = 1;
                 t.SetSize(nDong, nCot);
@@ -100,7 +102,12 @@ namespace TKPCCC
                         t.Cells[r, c].BlockTableRecordId = kh;
                         t.Cells[r, c].Contents[0].IsAutoScale = true;
                     }
-                    else t.Cells[r, c].TextString = "———";
+                    else
+                    {
+                        t.Cells[r, c].TextString = "———";
+                        string l = CaiDat.TenLop(ma[i]);
+                        if (lt.Has(l)) mauDay[r * 10 + c] = ((LayerTableRecord)tr.GetObject(lt[l], OpenMode.ForRead)).Color;
+                    }
                     t.Cells[r, c + 1].TextString = " " + (v != null ? v.ten : ma[i]).ToUpper(CultureInfo.GetCultureInfo("vi-VN"));
                 }
                 rong = Enumerable.Range(0, nCot).Select(c => c % 2 == 0 ? 6.0 : 26.0).ToArray();
@@ -126,7 +133,8 @@ namespace TKPCCC
                 {
                     t.Cells[r, c].TextStyleId = kieu;
                     t.Cells[r, c].TextHeight = h;
-                    t.Cells[r, c].ContentColor = xanh;
+                    Color mau;
+                    t.Cells[r, c].ContentColor = mauDay.TryGetValue(r * 10 + c, out mau) ? mau : xanh;
                     bool trai = r >= dau && (kyHieu ? c % 2 == 1 : c == 0);
                     t.Cells[r, c].Alignment = trai ? CellAlignment.MiddleLeft : CellAlignment.MiddleCenter;
                 }

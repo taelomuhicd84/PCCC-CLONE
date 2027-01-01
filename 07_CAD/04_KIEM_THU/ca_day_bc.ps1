@@ -150,10 +150,14 @@ DayBcGhi 'dbm1' "$(DayBcTang 0 0.001 $dbThuong),$(DayBcDay 0 0.001 $dbZ1 ',"tu":
 # Thiet bi lech hang duoi 0,3 m (gap tren ban ve that 02/01): day van chi di theo X, Y, khong noi xien.
 $dbXienTb = @((5000, 160), (10000, 60), (15000, -120), (5000, -4000), (10000, -4150), (10130, -8000), (5000, 50160), (10000, 49900), (10100, 45000), (5000, 45120))
 DayBcGhi 'dbx1' ("{`"op`":`"dat`",`"ma`":`"BC_TT`",`"p`":[[0,0],[0,50000]]},{`"op`":`"dat`",`"ma`":`"BC_KHOI`",`"p`":$(DayBcP 0 1 $dbXienTb[0..2])},{`"op`":`"dat`",`"ma`":`"BC_COI_DEN`",`"p`":$(DayBcP 0 1 $dbXienTb[3..5])}," +
-  "{`"op`":`"dat`",`"ma`":`"BC_KHOI_DC`",`"p`":$(DayBcP 0 1 $dbXienTb[6..9])},{`"op`":`"day_bc`",`"hop`":[-1000,-9000,16000,1000],`"he`":`"thuong`"},{`"op`":`"day_bc`",`"hop`":[-1000,44000,16000,51000],`"he`":`"dia_chi`"}")
-$null = ChayKb 'dbx' @($dbLisp, 'PCCC_SPEC', "$T\dbx1.json", (& $dbDoc 'dbdx')); $dbXien = @(DayBcDoc 'dbdx' | Where-Object loai -eq 'LWPOLYLINE')
+  "{`"op`":`"dat`",`"ma`":`"BC_KHOI_DC`",`"p`":$(DayBcP 0 1 $dbXienTb[6..9])},{`"op`":`"day_bc`",`"hop`":[-1000,-9000,16000,1000],`"he`":`"thuong`"},{`"op`":`"day_bc`",`"hop`":[-1000,44000,16000,51000],`"he`":`"dia_chi`"},{`"op`":`"bang`",`"loai`":`"ky_hieu`",`"p`":[30000,0]}")
+# Bang ky hieu: o net mau cua moi loai day mang mau layer cua no (pha bang ra chu roi doc mau).
+$dbMauBang = '(progn (command "_.EXPLODE" (ssget "X" (list (cons 0 "ACAD_TABLE")))) (setq sm (ssget "X" (list (cons 0 "MTEXT,TEXT"))) im 0) (repeat (sslength sm) (setq em (entget (ssname sm im)) im (1+ im)) (if (not (wcmatch (cdr (assoc 1 em)) "*[A-Za-z0-9]*")) (princ (strcat "\nMAU_DAY " (itoa (cdr (cond ((assoc 62 em)) ((quote (62 . 256))))))))))) (princ))'
+$dbRaX = ChayKb 'dbx' @($dbLisp, 'PCCC_SPEC', "$T\dbx1.json", (& $dbDoc 'dbdx'), $dbMauBang); $dbXien = @(DayBcDoc 'dbdx' | Where-Object loai -eq 'LWPOLYLINE')
 $dbXienSot = @($dbXienTb | Where-Object { $dbXienD = $_; -not @($dbXien | Where-Object { @($_.p | Where-Object { [Math]::Abs($_[0] - $dbXienD[0]) -lt 1 -and [Math]::Abs($_[1] - $dbXienD[1]) -lt 1 }).Count }) })
 Kiem (@((DocKq 'dbx1').loi | Where-Object { $_ }).Count -eq 0 -and $dbXien.Count -ge 3 -and $dbXienSot.Count -eq 0 -and -not @($dbXien | Where-Object { $_.xeo })) "day_bc: thiet bi lech hang 40 den 260 mm, day gay goc chu khong xien ($(@($dbXien | Where-Object { $_.xeo }).Count) net xien, $($dbXienSot.Count) thiet bi khong co day)"
+$dbMau = @([regex]::Matches($dbRaX, 'MAU_DAY (\d+)') | ForEach-Object { $_.Groups[1].Value } | Sort-Object)
+Kiem (($dbMau -join ',') -eq '1,5,6') "bang ky_hieu: net mau day vong, day tin hieu, day nguon mang mau layer 6, 1, 5 (doc ra $($dbMau -join ','))"
 
 $dbRaM = ChayKb 'dbm' @('INSUNITS', '6', $dbLisp, 'PCCC_SPEC', "$T\dbm1.json", (& $dbDoc 'dbdm'))
 $dbm = DocKq 'dbm1'; $dbDm = @(DayBcDoc 'dbdm')
