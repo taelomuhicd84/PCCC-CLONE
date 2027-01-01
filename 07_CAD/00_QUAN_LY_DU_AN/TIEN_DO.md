@@ -6,6 +6,14 @@ Hạn mức, ngữ cảnh: QUY TẮC SỐ 1 ở `CLAUDE.md` gốc.
 Các runbook cũ chỉ còn để tra: `07_CAD/00_QUAN_LY_DU_AN/PHIEN_LOIVUNG.md` (mốc 05/12), `07_CAD/00_QUAN_LY_DU_AN/PHIEN_TRUONGHOC.md` (02/12, tạm dừng 05/12 theo lời người dùng "không cần xem và sửa những chỗ cũ"), `07_CAD/00_QUAN_LY_DU_AN/KE_HOACH_KHOI_CUNG.md` (12/12).
 Dự án con TÍNH TOÁN PCCC (người dùng giao 01/12): tiến độ + nhật ký RIÊNG ở `07_CAD/19_TINH_TOAN_PCCC/00_QUAN_LY_DU_AN/TIEN_DO.md`, `LICH_SU.md` (luật riêng `07_CAD/19_TINH_TOAN_PCCC/CLAUDE.md`); mã viết trong worktree nhánh `tinh-toan-pccc`, không đụng việc báo cháy dưới đây.
 
+## CHẠY TIẾP: học bản vẽ mẫu (người dùng giao 01/01/2027, máy ADMIN)
+**Người dùng nói "chạy tiếp học bản vẽ" / "học bản vẽ mẫu" ⇒ đọc mục này + `12_KET_QUA/HOC_BAN_VE_MAU/KE_HOACH_DA_DUYET.md` (kế hoạch đã duyệt) rồi làm VIỆC KẾ, không hỏi lại.** Việc báo cháy ở mục kế là việc khác.
+Người dùng giao: học cách vẽ từ một thư mục OneDrive (hồ sơ thẩm duyệt thật), lấy block đẹp, block động, ống gió, đầu báo địa chỉ, module vào plugin; AI là đầu não, chỉ ra lệnh cho plugin vẽ, AI chỉ tự vẽ nét ở chi tiết đặc biệt.
+- **Đã chốt:** lưu đủ 5,5 GB DWG trong `07_CAD/03_DU_LIEU_VE/mau/file_cad_mau/` · PDF chỉ lấy chủ đề DWG thiếu (cây xăng, LPG, trạm biến áp, hạ tầng khu dân cư, trường học) · **báo cháy địa chỉ trước** · nhóm `07.` chỉ thư mục con số 50 trở đi · không dừng chờ duyệt giữa chừng: gửi bảng hình rồi làm tiếp · toàn quyền, không hỏi quyền (vẫn hỏi trước khi xoá hẳn dữ liệu hoặc đổi cài đặt bảo mật).
+- **Đã xong 01/01:** chặn `file_cad_mau/`, `PCCC_SUU_TAM.dwg` trong `.gitignore` (đã thử `git check-ignore`). Khảo sát 5 mảng, có hàm và dòng mã: `12_KET_QUA/HOC_BAN_VE_MAU/hien_trang_{block,ve,trithuc,congcu,phien}.json`. Chưa tải tệp nào.
+- **VIỆC KẾ:** Bước 1 (viết `07_CAD/.claude/skills/tkpccc-hoc-ban-ve/` + kịch bản tải, tải, kiểm đủ 1.689 DWG) ⇒ Bước 2 (thử 8 tệp, rồi bóc nền) ⇒ Bước 3 … như kế hoạch.
+- **Bẫy:** link chia sẻ KHÔNG ghi vào tệp được commit (để ở `file_cad_mau/nguon.txt`) · không ghi tên công trình của khách vào tệp commit · mỗi lúc một accoreconsole · AutoCAD ở `F:\Autodesk\AutoCAD 2021` nên phải đặt `ACAD_DIR` · chỉ mở BẢN CHÉP trên ổ C · đầu `TU_VUNG.md` chỉ còn 7 ký tự trống · không sửa 22 tệp của bản vá lăn chuột (có `BangBlock.cs`) · máy này đang nạp plugin cũ 03/12.
+
 ## CHẠY TIẾP: báo cháy (cập nhật 31/12/2026, máy ADMIN)
 **Người dùng nói "chạy tiếp" hoặc "chạy tiếp báo cháy" ⇒ đọc hết mục này rồi làm ngay VIỆC KẾ dưới đây, không hỏi lại. Xong VIỆC KẾ thì KHÔNG còn việc tự làm: nói ngắn cho người dùng biết đang chờ họ chọn (ba câu bên dưới, hoặc một lỗi trong danh sách CHƯA sửa); họ chọn câu nào thì làm ngay câu đó. Các nợ khác chỉ sửa khi gặp ở bản vẽ thật.** Lời người dùng 29/12: "hãy ghi lại những thứ cần thiết cho việc làm tiếp theo. tôi mang sang acc khác mở phiên mới và vẫn hiểu là đang làm tới gì. TÔi chỉ cần nói chạy tiếp là chạy thôi".
 

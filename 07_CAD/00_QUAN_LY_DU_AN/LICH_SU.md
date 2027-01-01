@@ -2005,3 +2005,9 @@ Thanh dọc trên ống là mối nối bích, bước 1110 mm, khớp chiều d
 - Block: 261 ca khung và 125 ca so từng nét đạt (45 ca là của 5 block mới); xem ảnh; bóc bằng plugin thật ra đúng mã, đúng cỡ cả 6 món thử.
 - Mã do phiên chính viết, không giao `cad-lap-trinh`, để đỡ hạn mức; `cad-review` chưa chạy.
 - Cả bộ: `thu_mcp` TAT CA DAT; `chay_thu` 1300 đạt (lõi tính toán 10.151 ca, 4 bộ bóc khối lượng đạt hết); `npm test` 68 đạt; pytest 113 đạt, 1 trượt `test_khong_co_loi_lien_ket` (3 đường dẫn chết cũ). Trượt ở `chay_thu`: 2 ca `DN` và `HK bang cot ap cuon toi cot cuoi` có từ trước; thêm 3 ca `CS` (gõ dở rồi sang cửa sổ AutoCAD) chưa có trong danh sách trượt cũ, nhưng chạy lại trên mã gốc `bca8b78` cùng lúc cũng trượt y hệt (709 đạt, 4 trượt ở cả hai bản), nguyên nhân chưa tìm. `thu_gui.ps1` không chạy.
+
+## 2027-01-01 (tối, máy ADMIN): giao việc học bản vẽ mẫu, lập và duyệt kế hoạch
+Người dùng giao một thư mục OneDrive hồ sơ thẩm duyệt: học cách vẽ, lấy block đẹp vào plugin, AI chỉ điều khiển plugin vẽ. Chốt: lưu đủ bộ trong dự án, PDF chỉ cho chủ đề DWG thiếu, báo cháy địa chỉ trước, nhóm nhà xưởng từ thư mục 50.
+- Đọc cây thư mục: trong phạm vi 189 công trình, 84 có DWG, 1.689 DWG 5,5 GB. Thử đọc 4 tệp thẳng vào bộ nhớ: khoảng 10 MB/giây, không cần đăng nhập. Chưa tải tệp nào.
+- Khảo sát mã: 24 / 134 mã block chỉ là vòng tròn kèm chữ (cả nhóm địa chỉ, 4/5 module); `PCCC_DONG.dwg` chưa chèn được từ plugin; `PCCC_DAYBC` chưa có thao tác cho AI.
+- Lời dặn mới: phiên nhánh chưa sáng ô Ultracode thì vẫn tự chạy, không hỏi quyền (ghi ở QUY TẮC SỐ 1). Ngữ cảnh chạm 350k nên chuyển phiên.

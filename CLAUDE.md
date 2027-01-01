@@ -10,6 +10,7 @@ Trong `.claude/skills/<skill>/` vẫn là `scripts/`, `data/`, `test/` riêng c�
 (người dùng dặn 31/10, 01/11, 03/11 "ghi nhớ mãi mãi"; mức đang dùng: 95 % từ 05/12, 350k từ 31/12. Các mức cũ đã gỡ ngày 24/12, tra ở `00_QUAN_LY_DU_AN/LICH_SU.md` và git.)
 - **Ngữ cảnh phiên đạt 350k token** (cửa sổ 400k): ghi tiến độ + lịch sử, kèm mục "VIỆC KẾ" đủ để phiên mới làm ngay; gom phần vừa làm thành một skill nhỏ
   (`.claude/skills/tkpccc-<tên>/SKILL.md`, dùng luôn làm runbook); commit, push; TỰ mở phiên nhánh `start_session` "fresh" (Opus 5.6 max, ultracode), không hỏi (người dùng dặn 31/12), brief trỏ TIEN_DO + skill đó.
+  Ô Ultracode: khoá `"ultracode": true` ở `07_CAD/.claude/settings.local.json`; phiên nhánh chưa bật được thì vẫn tự chạy tiếp, không hỏi quyền, không chờ duyệt (người dùng dặn 01/01/2027). Chế độ quyền thì phiên nhánh nhận theo phiên mẹ, Claude không tự nâng.
   **Dưới 350k:** xong mỗi đầu mục thì ghi sổ, commit, push bằng skill `tkpccc-xong-dau-muc` (người dùng dặn 31/10), rồi TỰ làm việc kế đã ghi trong TIEN_DO.md ngay trong phiên,
   không hỏi, trừ khi TIEN_DO.md ghi đang chờ người dùng.
 - **Cửa sổ 5 giờ chạm 95 %:** dừng ở task gần nhất (workflow đang chạy thì dừng, phần làm dở để nguyên cây làm việc), ghi tiến độ + lịch sử, commit, push, hẹn CronCreate MỘT lần
