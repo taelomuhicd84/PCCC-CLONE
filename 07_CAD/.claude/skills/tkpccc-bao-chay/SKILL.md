@@ -82,7 +82,7 @@ Người dùng gõ tay: lệnh `PCCC_DAYBC`, cùng lõi.
 ```json
 {"ops":[{"op":"so_do","he":"bc","p":[60000,0],"tu":"BC_TT","toi_da":25,"zone":[{"ten":"ZONE 1","kv":"TẦNG 1","dt":120,"dem":{"BC_KHOI":8,"BC_NHIET":2,"BC_NUTAN":1,"BC_CHUONG":1}}]}]}
 ```
-Hệ địa chỉ `he:"bc_dc"`: `tang` khai từ dưới lên, mỗi tầng `loop`, `dem` {mã: số} chép từ kết quả `dem` của tầng; đầu báo, nút thường khai ở `zm`, thiết bị ngoài khai ở `gs` (module giám sát), `dk` (module điều khiển). Trả `so_loop`, `dia_chi` từng loop; `bo_qua`, `nhac` khác rỗng thì nêu cho người dùng. Chữ tắt thiết bị ngoài, số đầu tối đa một ZM: `../03_DU_LIEU/so_do_dia_chi.json`.
+Hệ địa chỉ `he:"bc_dc"`: `tang` khai từ dưới lên, mỗi tầng `loop`, `dem` {mã: số} chép từ kết quả `dem` của tầng; đầu báo, nút thường (cả `BC_KHOI_TRAN`) khai ở `zm`; thiết bị ngoài và bộ có rơ le (`BC_CAP_NHIET`, `BC_KHI_GAS`, `BC_HUT`) khai ở `gs` (module giám sát), thiết bị cần điều khiển khai ở `dk` (dây chống cháy `CAP_DK_FR`). `cot` là số mm. Trả `so_loop`, `dia_chi` từng loop; `bo_qua`, `nhac` khác rỗng thì nêu cho người dùng. Chữ tắt thiết bị ngoài, số đầu tối đa một ZM: `../03_DU_LIEU/so_do_dia_chi.json`.
 ```json
 {"ops":[{"op":"so_do","he":"bc_dc","p":[60000,0],"tang":[{"ten":"TẦNG 1","loop":1,"iso":1,"dem":{"BC_KHOI_DC":24,"BC_NUTAN_DC":2,"BC_COI_DEN":2},"gs":{"Van giám sát":2},"dk":{"Quạt hút khói":1}},{"ten":"TẦNG 2","loop":1,"dem":{"BC_NUTAN_DC":2},"zm":[{"BC_KHOI":20}]}]}]}
 ```

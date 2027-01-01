@@ -125,7 +125,7 @@
     { "ma": "DAY_LOOP", "ten": "Dây mạch vòng địa chỉ 2C x 1,5mm2 chống nhiễu", "dvt": "m", "he": "ONG", "loai": "tuyen", "layer_so_do": "PCCC_SODO_DAY_LOOP", "net": "CONTINUOUS", "mau": 6 },
     { "ma": "DAY_LOOP_FR", "ten": "Dây mạch địa chỉ 2C x 1,5mm2 chống nhiễu, chống cháy", "dvt": "m", "he": "ONG", "loai": "tuyen", "layer_so_do": "PCCC_SODO_DAY_LOOP_FR", "net": "PCCC_FR", "mau": 6 },
     { "ma": "DAY_CAP_NHIET", "ten": "Cáp báo nhiệt tuyến tính", "dvt": "m", "he": "ONG", "loai": "tuyen" },
-    { "ma": "CAP_DK_FR", "ten": "Cáp điều khiển liên động chống cháy", "dvt": "m", "he": "ONG", "loai": "tuyen" },
+    { "ma": "CAP_DK_FR", "ten": "Cáp điều khiển liên động chống cháy", "dvt": "m", "he": "ONG", "loai": "tuyen", "net": "PCCC_FR", "mau": 30 },
     { "ma": "CAP_DK", "ten": "Cáp điều khiển, giám sát thường", "dvt": "m", "he": "ONG", "loai": "tuyen" },
     { "ma": "DAY_LOA_15_FR", "ten": "Dây loa 2C x 1,5mm2 chống cháy", "dvt": "m", "he": "ONG", "loai": "tuyen" },
     { "ma": "DAY_LOA_25_FR", "ten": "Dây loa 2C x 2,5mm2 chống cháy", "dvt": "m", "he": "ONG", "loai": "tuyen" },
