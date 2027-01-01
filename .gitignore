@@ -30,6 +30,8 @@ plot.log
 07_CAD/18_MCP/*.exe*
 07_CAD/18_MCP/TU_VUNG.md
 07_CAD/TKPCCC.bundle/Contents/ky_hieu.json
+07_CAD/TKPCCC.bundle/Contents/so_do_dia_chi.json
+07_CAD/TKPCCC.bundle/Contents/bo_tri_chuong_exit.json
 # Anh xem truoc block (plugin tu ve) va duong dan file danh muc goc tren may nay (build.bat ghi)
 07_CAD/TKPCCC.bundle/Contents/anh_block/
 07_CAD/TKPCCC.bundle/Contents/nguon_vat_tu.txt
