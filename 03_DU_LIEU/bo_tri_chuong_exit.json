@@ -16,7 +16,7 @@
  "exit_cua": { "can_cu": "TCVN 13456:2022 5.2.1", "tep": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md:85" },
  "exit_cach": { "tri": 25, "can_cu": "TCVN 13456:2022 5.2.6", "tep": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md:127" },
  "exit_huong": { "can_cu": "TCVN 13456:2022 5.2.2", "tep": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md:105" },
- "huong_gan_cua": { "tri": 3, "de_xuat": "chỗ rẽ nhìn thấy biển EXIT trên cửa gần hơn thế thì không thêm biển chỉ hướng" },
+ "huong_gan_cua": { "tri": 3, "de_xuat": "chỗ rẽ cách biển EXIT trên cửa không quá thế, từ chỗ rẽ và từ mọi nhánh đều nhìn thấy biển đó thì không thêm biển chỉ hướng" },
  "hai_huong_lech": { "tri": 3, "de_xuat": "quãng đường hai phía lệch nhau không quá thế thì dùng biển hai hướng" },
  "suco_cho": { "can_cu": "TCVN 13456:2022 5.1.1", "tep": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md:26" },
  "suco_do_roi": { "can_cu": "TCVN 13456:2022 5.1.2", "tep": "01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md:46" },
