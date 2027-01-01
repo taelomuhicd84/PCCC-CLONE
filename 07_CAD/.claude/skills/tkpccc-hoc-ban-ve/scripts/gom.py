@@ -8,6 +8,7 @@ python -I -X utf8 gom.py xem <số>... [-o tệp.png]  in đủ số liệu từ
 python -X utf8 gom.py to <regex tên tờ> [regex đếm]  tìm tờ bản vẽ theo tên (chữ hoa không dấu), xếp theo số dòng chữ khớp regex đếm: to_tim.json
 python -X utf8 gom.py kc <loai.json>     đo trên các tờ mặt bằng: khoảng cách tới thiết bị gần nhất của từng loại {loại: regex chú thích}; toạ độ (m) ở bo_tri.json
 python -I -X utf8 gom.py goc <số>...    ghi to.txt: vùng bảng ký hiệu gốc có hình đó (tối đa 3 bản vẽ mỗi nhóm); rồi boc.ps1 -Lenh HM_ANH ra to/goc_<số>_<i>.png
+python -X utf8 gom.py nap <chọn.json> <ra.json>  [{ma, van: [vân tay...]}] ⇒ danh sách cho lệnh PCCC_NAPBLOCK: tệp gốc, tên block, cỡ bằng hình của mã trong hinh_bc.json; tên <mã>_M1, _M2...
 """
 import bisect
 import collections
@@ -413,6 +414,33 @@ def kc(tep):
             print(f"{a} -> {b} gần nhất: {len(v)} CT, {sum(map(len, ct.values()))} cặp; trung vị từng CT (m): {', '.join(f'{x:.1f}' for x in v[:24])}")
 
 
+def canh_dai(hinh):
+    """Cạnh dài (mm) của hình trong hinh_bc.json."""
+    p = [q for e in hinh for q in e.get('pl') or e.get('to') or ([[e['c'][0] + k * e['c'][2], e['c'][1] + k * e['c'][2]] for k in (1, -1)] if 'c' in e else [])]
+    return round(max(max(v) - min(v) for v in zip(*p)))
+
+
+def nap(chon, ra):
+    """Mỗi vân tay lấy ở bản vẽ nhỏ nhất có block đó (bỏ block vô danh, Xref)."""
+    hinh = json.loads((W / 'hinh.json').read_text(encoding='utf-8'))
+    goc = dict(d.split('|', 1) for d in (W / 'ds.txt').read_text(encoding='utf-8').splitlines() if d)
+    mau = json.loads((GOC.parents[2] / '15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json').read_text(encoding='utf-8-sig'))['hinh']
+    muc, dem = [], collections.Counter()
+    for m in json.loads(Path(chon).read_text(encoding='utf-8')):
+        for v in m['van']:
+            for t in sorted(hinh.get(v, {}).get('tep', ()), key=lambda t: os.path.getsize(goc[t])):
+                k = next((k for k in doc(W / f'boc/{t}.json.gz')['khoi'] if k[8] == v and not k[1] & 2 and k[4] and k[5]), None)
+                if k:
+                    break
+            else:
+                print(m['ma'], v, 'không có block có tên')
+                continue
+            dem[m['ma']] += 1
+            muc.append({'tep': goc[t], 'khoi': k[0], 'ten': f"{m['ma']}_M{dem[m['ma']]}", 'ma': m['ma'], 'rong' if k[4] >= k[5] else 'cao': canh_dai(mau[m['ma']]), 'goc': 'giua'})
+    Path(ra).write_text(json.dumps({'muc': muc}, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(len(muc), 'block của', len(dem), 'mã, ghi', ra)
+
+
 if __name__ == '__main__':
     lenh = sys.argv[1] if len(sys.argv) > 1 else ''
     if lenh == 'ds':
@@ -427,6 +455,8 @@ if __name__ == '__main__':
         to(*sys.argv[2:4])
     elif lenh == 'kc':
         kc(sys.argv[2])
+    elif lenh == 'nap':
+        nap(*sys.argv[2:4])
     elif lenh == 'goc':
         goc([int(a) for a in sys.argv[2:]])
     elif lenh == 'xem':

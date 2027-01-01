@@ -45,7 +45,7 @@ Cả tầng một loại đầu báo: `{"op":"rai_phong","ma":"BC_KHOI","hop":[0
 ```json
 {"ops":[{"op":"doc","gi":"vung","hop":[0,0,30000,15000],"du_dinh":true},{"op":"rai","ma":"BC_KHOI","l":"PCCC_VUNG","hop":[-10,-10,6010,4510],"h":3.3,"kt":true},{"op":"rai","ma":"BC_NHIET","l":"PCCC_VUNG","hop":[6190,-10,12010,4510],"h":3.3,"kt":true},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
-Mã hay dùng: khói `BC_KHOI` (dưới trần), `BC_KHOI_TRAN` (trong khoang trần), nhiệt `BC_NHIET`; hệ địa chỉ thêm đuôi `_DC`; nút `BC_NUTAN`, chuông `BC_CHUONG`, còi đèn kết hợp `BC_COI_DEN`, đèn báo phòng `BC_CHI_THI`, tủ `BC_TT`, điện trở cuối `BC_DTCD`. Mã khác tra `../03_DU_LIEU/vat_tu.json`.
+Mã hay dùng: khói `BC_KHOI` (dưới trần), `BC_KHOI_TRAN` (trong khoang trần), nhiệt `BC_NHIET`; hệ địa chỉ `BC_KHOI_DC`, `BC_NHIET_DC`, `BC_HON_HOP_DC`, `BC_LUA_DC`, `BC_BEAM_DC`, nút `BC_NUTAN_DC` (trần hở, khoang trần chưa có mã địa chỉ riêng); nút `BC_NUTAN`, chuông `BC_CHUONG`, còi đèn kết hợp `BC_COI_DEN`, đèn báo phòng `BC_CHI_THI`, tủ `BC_TT`, điện trở cuối `BC_DTCD`. Mã khác tra `../03_DU_LIEU/vat_tu.json`.
 Chạy lại thì đầu báo cũ KHÔNG tự mất: xoá đầu cũ theo handle trước (bước 4 đọc được handle).
 Trần hở có dầm, mái kèo: đọc `01_TRI_THUC_VE/nhan_dang/dam_khoang.md` trước, dùng `rai_phong` với `loai_tran`.
 
@@ -74,9 +74,13 @@ Hệ địa chỉ: mạch vòng tủ → thiết bị, module → tủ. Đầu b
 ```
 Người dùng gõ tay: lệnh `PCCC_DAYBC`, cùng lõi.
 
-**Bước 7. Sơ đồ nguyên lý** (hệ thường; hệ địa chỉ chưa có). `dem` của từng zone lấy từ mặt bằng, `toi_da` = số đầu báo tối đa một zone. Mẫu đủ trường: `01_TRI_THUC_VE/vi_du/so_do_bc.json`; cách vẽ: `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`. `p` đặt chỗ trống ngoài mặt bằng.
+**Bước 7. Sơ đồ nguyên lý.** Hệ thường `he:"bc"`: `dem` của từng zone lấy từ mặt bằng, `toi_da` = số đầu báo tối đa một zone. Mẫu đủ trường: `01_TRI_THUC_VE/vi_du/so_do_bc.json`; cách vẽ: `01_TRI_THUC_VE/ve/so-do-nguyen-ly.md`. `p` đặt chỗ trống ngoài mặt bằng.
 ```json
 {"ops":[{"op":"so_do","he":"bc","p":[60000,0],"tu":"BC_TT","toi_da":25,"zone":[{"ten":"ZONE 1","kv":"TẦNG 1","dt":120,"dem":{"BC_KHOI":8,"BC_NHIET":2,"BC_NUTAN":1,"BC_CHUONG":1}}]}]}
+```
+Hệ địa chỉ `he:"bc_dc"`: `tang` khai từ dưới lên, mỗi tầng `loop`, `dem` {mã: số} chép từ kết quả `dem` của tầng; đầu báo, nút thường khai ở `zm`, thiết bị ngoài khai ở `gs` (module giám sát), `dk` (module điều khiển). Trả `so_loop`, `dia_chi` từng loop; `bo_qua`, `nhac` khác rỗng thì nêu cho người dùng. Chữ tắt thiết bị ngoài, số đầu tối đa một ZM: `../03_DU_LIEU/so_do_dia_chi.json`.
+```json
+{"ops":[{"op":"so_do","he":"bc_dc","p":[60000,0],"tang":[{"ten":"TẦNG 1","loop":1,"iso":1,"dem":{"BC_KHOI_DC":24,"BC_NUTAN_DC":2,"BC_COI_DEN":2},"gs":{"Van giám sát":2},"dk":{"Quạt hút khói":1}},{"ten":"TẦNG 2","loop":1,"dem":{"BC_NUTAN_DC":2},"zm":[{"BC_KHOI":20}]}]}]}
 ```
 
 **Bước 8. Dọn.** Người dùng chốt vị trí đầu báo thì xoá vùng, chỉ trong tầng đó: `{"ops":[{"op":"xoa","l":"PCCC_VUNG","hop":[0,0,30000,15000]}]}`.
