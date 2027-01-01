@@ -56,6 +56,7 @@ TKPCCC/
 │  ├─ vat_tu.json            danh mục vật tư: nguồn DUY NHẤT cho plugin + báo giá (loai: block / tuyen / khac)
 │  ├─ khoi_luong.json        bóc khối lượng trên CAD: mục, quy ước cao lắp, hao hụt, quy tắc suy ra, layer mẫu, từ điển nhận dạng
 │  ├─ khoang_cach_rai.json   trị số rải đầu báo theo mã (TCVN 7568-14 chép nguyên văn): plugin CAD `rai` / `PCCC_RAI` đọc khi không có bước
+│  ├─ so_do_dia_chi.json     sơ đồ nguyên lý báo cháy địa chỉ (`so_do` he bc_dc): chữ viết tắt thiết bị ngoài, số đầu báo tối đa một ZM
 │  ├─ huong_dan.json         quy trình B0–B7: việc cần làm, tài liệu, lệnh CAD của từng bước
 │  ├─ mau_giai_phap/         thư viện mẫu giải pháp thoát nạn (17 mẫu; chép từ SKILL-PCCC-NEW)
 │  ├─ mau_bao_cao/           BCKS_mau.xlsx: mẫu báo cáo khảo sát MẶC ĐỊNH 4 mục (BCKS_mau_7muc.xlsx mẫu cũ; mẫu trắng), điền bằng `bang_doi_chieu.py bcks`

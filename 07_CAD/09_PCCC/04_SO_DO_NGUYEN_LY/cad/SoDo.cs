@@ -188,12 +188,12 @@ namespace TKPCCC
         }
 
         /// Block thiết bị của sơ đồ đặt lên layer sơ đồ: dem / PCCC_BOC bỏ qua (Duyet), không đếm trùng với mặt bằng.
-        static Extents3d DatSoDo(GoiSpec g, VatTu v, Point3d p, double k, ObjectId layer)
+        static Extents3d DatSoDo(GoiSpec g, VatTu v, Point3d p, double k, ObjectId layer, bool gopGoc = true)
         {
             BlockReference br = (BlockReference)g.Tr.GetObject(ChenThietBi(g.Db, g.Tr, v, p, k, 0), OpenMode.ForWrite);
             br.LayerId = layer;
             g.Ve++;
-            Extents3d x = HopBlock(g, v, br.BlockTransform); // hộp nét ký hiệu (bỏ attribute ẩn): để ngắt dây, đặt số lượng dưới ký hiệu
+            Extents3d x = HopBlock(g, v, br.BlockTransform, gopGoc); // hộp nét ký hiệu (bỏ attribute ẩn): để ngắt dây, đặt số lượng dưới ký hiệu
             MoHop(g, x);
             return x;
         }
@@ -271,26 +271,28 @@ namespace TKPCCC
             return id;
         }
 
-        /// Hộp bao nét của block khi ChenThietBi đặt tại gốc với tỉ lệ k.
-        static Extents3d HopBlock(GoiSpec g, VatTu v, double k)
+        /// Hộp bao nét của block khi ChenThietBi đặt tại gốc với tỉ lệ k. gopGoc = false (bc_dc): chỉ tính nét, block có gốc hoặc điểm cơ sở xa hình vẫn đúng.
+        static Extents3d HopBlock(GoiSpec g, VatTu v, double k, bool gopGoc = true)
         {
             double tl;
-            KL_Khoi(g.Db, g.Tr, v.ma, out tl);
-            return HopBlock(g, v, Matrix3d.Scaling(k * tl, Point3d.Origin));
+            BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KL_Khoi(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
+            Matrix3d tf = Matrix3d.Scaling(k * tl, Point3d.Origin);
+            return HopBlock(g, v, gopGoc ? tf : tf * Matrix3d.Displacement(def.Origin.GetVectorTo(Point3d.Origin)), gopGoc);
         }
 
-        /// Hộp bao nét của block (bỏ attribute ẩn) sau phép biến đổi tf.
-        static Extents3d HopBlock(GoiSpec g, VatTu v, Matrix3d tf)
+        /// Hộp bao nét của block (bỏ attribute ẩn) sau phép biến đổi tf; gopGoc = gộp cả điểm gốc (hai hệ spr, bc).
+        static Extents3d HopBlock(GoiSpec g, VatTu v, Matrix3d tf, bool gopGoc = true)
         {
             double tl;
             BlockTableRecord def = (BlockTableRecord)g.Tr.GetObject(KL_Khoi(g.Db, g.Tr, v.ma, out tl), OpenMode.ForRead);
             Point3d o = Point3d.Origin.TransformBy(tf);
             Extents3d x = new Extents3d(o, o);
+            bool co = gopGoc;
             foreach (ObjectId id in def)
             {
                 Entity e = (Entity)g.Tr.GetObject(id, OpenMode.ForRead);
                 if (e is AttributeDefinition) continue;
-                try { Extents3d a = e.GeometricExtents; a.TransformBy(tf); x.AddExtents(a); } catch (System.Exception) { }
+                try { Extents3d a = e.GeometricExtents; a.TransformBy(tf); if (co) x.AddExtents(a); else x = a; co = true; } catch (System.Exception) { }
             }
             return x;
         }
