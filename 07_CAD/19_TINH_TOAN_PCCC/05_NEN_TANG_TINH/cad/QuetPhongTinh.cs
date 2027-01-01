@@ -301,20 +301,23 @@ namespace TKPCCC
             double m = nk.M; List<Point2d[]> kq = new List<Point2d[]>();
             foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong))
             {
+                KiemEsc();
                 List<Point2d[]> dau = new double[] { 0, q.Quet }.Select(t => new Point2d[] { q.C, q.Diem(t) }).ToList();
-                Func<Point2d[], bool> canh = s => nk.Net.Exists(l => l[0].GetDistanceTo(l[1]) >= 0.5 * q.R && CachDoan(s, l[0]) <= 0.12 * q.R && CachDoan(s, l[1]) <= 0.12 * q.R); // như GomDuongCua
                 Func<Point2d[], bool> daGhi = s => { Point2d c = s[0] + (s[1] - s[0]) * 0.5; Vector2d u = (s[1] - s[0]).GetNormal(); double x = c.X * m - g[0], y = c.Y * m - g[1]; return mb.Cua.Exists(k => Math.Abs(u.X * k.Uy - u.Y * k.Ux) < 0.34 && Math.Abs((x - k.X) * k.Ux + (y - k.Y) * k.Uy) < k.Rong / 2 && Math.Abs((x - k.X) * k.Uy - (y - k.Y) * k.Ux) < 0.35); };
                 Func<Point2d[], bool> ranh = s =>
                 {
                     Point2d c = s[0] + (s[1] - s[0]) * 0.5; Vector2d w = (s[1] - s[0]).GetNormal().GetPerpendicularVector() * (TT_MP_TUA / m);
                     return mb.PhongTai((c.X + w.X) * m - g[0], (c.Y + w.Y) * m - g[1]) != mb.PhongTai((c.X - w.X) * m - g[0], (c.Y - w.Y) * m - g[1]);
                 };
-                if (dau.Exists(s => daGhi(s)) || !dau.Exists(s => canh(s))) continue; // không có nét cánh: góc bàn, quầy bo tròn
-                Point2d[] dong = dau.Where(ranh).OrderBy(s => canh(s) ? 1 : 0).FirstOrDefault();
-                if (dong != null) kq.Add(dong);
+                List<Point2d[]> dong = dau.FindAll(s => ranh(s));
+                if (dong.Count == 0 || dau.Exists(s => daGhi(s)) || !dau.Exists(s => TT_MpNetCanh(nk, s))) continue; // dò nét cánh sau cùng vì phải duyệt mọi nét của tầng; không có nét cánh: góc bàn, quầy bo tròn
+                kq.Add(dong.Find(s => !TT_MpNetCanh(nk, s)) ?? dong[0]);
             }
             return kq;
         }
+
+        /// Dọc đoạn s (bản lề, đầu cung) có nét cánh cửa, như GomDuongCua.
+        static bool TT_MpNetCanh(NenKhoi nk, Point2d[] s) { double r = s[0].GetDistanceTo(s[1]); return nk.Net.Exists(l => l[0].GetDistanceTo(l[1]) >= 0.5 * r && CachDoan(s, l[0]) <= 0.12 * r && CachDoan(s, l[1]) <= 0.12 * r); }
 
         /// Đường cửa đóng của từng cánh ⇒ từng cửa: hai cánh thẳng hàng chạm nhau là một cửa, đường ngưỡng song song cách không quá 0,3 m là của cùng cánh.
         static List<Point2d[]> TT_MpGhepCanh(NenKhoi nk, List<Point2d[]> roi)
@@ -359,17 +362,22 @@ namespace TKPCCC
                     double r = Math.Min(h[2] - h[0], h[3] - h[1]) * m; if (!(canh >= r)) canh = r;
                 }
                 if (phia.Count == 1 && !phia.Contains(0)) k.MoVe = phia.Contains(1) ? k.A : k.B;
-                HashSet<int> le = new HashSet<int>();
                 foreach (Point2d[] s in nk.DuongCua)
                 {
                     Vector2d d = s[1] - s[0], v = s[0] + d * 0.5 - c;
                     if (Math.Abs(d.X * u.Y - d.Y * u.X) > 0.34 * d.Length || Math.Abs(v.DotProduct(u)) > dai / 2 || Math.Abs(v.DotProduct(w)) * m > 0.4) continue;
                     if (!(k.Canh >= d.Length * m)) k.Canh = d.Length * m;
-                    le.Add(Math.Sign((s[0] - c).DotProduct(u)));
+                    k.La.Add(s.Select(p => (p - c).DotProduct(u) * m).ToArray());
                 }
-                // Cung cánh vẽ rời: tâm cung là bản lề
-                foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong)) if (Math.Abs((q.C - c).DotProduct(w)) * m <= 0.4 && Math.Abs(Math.Abs((q.C - c).DotProduct(u)) - dai / 2) * m <= 0.2) le.Add(Math.Sign((q.C - c).DotProduct(u)));
-                if (le.Count == 1) k.BanLe = le.First();
+                // Cung cánh vẽ rời: tâm cung là bản lề, đầu cung nằm dọc ô là đầu cánh khi đóng. Chỉ đầu đó có nét cánh thì cánh đang mở áp dọc ô: cửa của tường vuông góc
+                foreach (CungNet q in nk.Cung.Where(q => q.Hop != null && !q.Tuong && Math.Abs((q.C - c).DotProduct(w)) * m <= 0.4))
+                    foreach (double t in new double[] { 0, q.Quet })
+                    {
+                        Point2d[] s = { q.C, q.Diem(t) }; Vector2d d = s[1] - s[0];
+                        if (Math.Abs(d.X * u.Y - d.Y * u.X) > 0.34 * q.R || Math.Abs((s[0] + d * 0.5 - c).DotProduct(u)) > dai / 2 || TT_MpNetCanh(nk, s) && !TT_MpNetCanh(nk, new Point2d[] { q.C, q.Diem(q.Quet - t) })) continue;
+                        k.La.Add(s.Select(p => (p - c).DotProduct(u) * m).ToArray());
+                    }
+                bool le1 = k.La.Exists(s => s[0] > 0), le2 = k.La.Exists(s => s[0] < 0); k.BanLe = le1 == le2 ? 0 : le1 ? 1 : -1;
                 if (double.IsNaN(k.Canh)) k.Canh = Math.Min(canh, k.Rong); // cung cánh vẽ rời: cạnh ngắn của hộp cung là bán kính quét
             }
             mb.Cua.Add(k);
