@@ -4,6 +4,7 @@ chon.json: [{"ma", "ten", "van" (vân tay hình mẫu, có thể trống), "ct" 
 """
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -26,7 +27,7 @@ def ve(hinh, canh=O, rong=620, mau='black'):
     for e in hinh:
         if 'pl' in e:
             q = [p(a) for a in e['pl']]
-            d.line(q + (q[:1] if e.get('kin') else []), fill=mau, width=day, joint='curve')
+            d.line(q + (q[:2] if e.get('kin') else []), fill=mau, width=day, joint='curve')  # kín: lấn sang đoạn đầu cho góc khép khỏi khuyết
         elif 'c' in e:
             (x, y), r = p(e['c']), e['c'][2] * k
             d.ellipse((x - r, y - r, x + r, y + r), outline=mau, width=day)
@@ -48,10 +49,12 @@ def tron(vt):
 
 def main(tep, ra):
     chon = json.loads(Path(tep).read_text(encoding='utf-8'))
-    cu = json.loads((CAD / '15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json').read_text(encoding='utf-8-sig'))['hinh']
-    vt = {v['ma']: v for v in json.loads((CAD.parent / '03_DU_LIEU/vat_tu.json').read_text(encoding='utf-8-sig'))['vat_tu']}
+    # bản đã commit: tệp trên đĩa có thể đã ghi hình mới, cột "đang có" sẽ trùng cột "vẽ lại"
+    cu = json.loads(subprocess.run(['git', '-C', str(CAD), 'show', 'HEAD:./15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json'],
+                                   capture_output=True, check=True).stdout)['hinh']
+    vt = {v['ma']: v for v in json.loads((CAD.parent / '03_DU_LIEU/vat_tu.json').read_text(encoding='utf-8-sig'))['vat_tu'] if v['loai'] == 'block'}
     f, f2, f3 = ImageFont.truetype('arialbd.ttf', 15), ImageFont.truetype('arial.ttf', 13), ImageFont.truetype('arialbd.ttf', 20)
-    cot, rong, cao = 3, 3 * O + 24, O + 58
+    cot, rong, cao = 3, 3 * O + 24, O + 64
     phan = []
     for c in chon:
         if not phan or phan[-1][0] != c.get('nhom', ''):
@@ -76,11 +79,11 @@ def main(tep, ra):
                 o = (x0 + 6 + j * (O + 4), y0 + 42)
                 if j == 1 and h:
                     im.paste(Image.open(W / 'anh' / f'{h}.png').convert('RGB').resize((O - 4, O - 4), Image.LANCZOS), o)
-                    d.text((o[0] + 2, o[1] + O - 12), f"{c.get('ct', 0)} công trình", fill='#777', font=f2)
+                    d.text((o[0] + 2, o[1] + O - 4), f"{c.get('ct', 0)} công trình", fill='#777', font=f2)
                 elif h:
                     im.paste(ve(h, O - 4), o)
                 else:
-                    d.text((o[0] + 30, o[1] + 60), 'chưa có', fill='#999', font=f2)
+                    d.text((o[0] + 30, o[1] + 60), 'không có mẫu' if j == 1 else 'chưa có', fill='#999', font=f2)
         y += (len(ds) + cot - 1) // cot * cao
     im.save(ra)
     print(len(chon), 'mã, ảnh', im.size, ra)

@@ -1,4 +1,5 @@
-# Sinh hình block mẫu các hệ ngoài báo cháy (chữa cháy, khí, ống gió, đèn, loa...) vào 07_CAD/15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json; khoá khác trong file giữ nguyên.
+# Sinh hình block mẫu mọi hệ vào 07_CAD/15_THU_VIEN_BLOCK/01_PCCC/hinh_bc.json; khoá khác trong file (lấy từ PDF bằng hinh_tu_pdf.py) giữ nguyên.
+# BC_NUTAN, BC_COI_DEN, BC_DTCD, BC_DIEN_THOAI đã vẽ lại ở đây: chạy hinh_tu_pdf.py thì phải chạy lại tệp này sau đó.
 # Chạy: python ve_hinh.py <anh_nhap.png> [ghi]   (không có ghi = chỉ soát và vẽ ảnh nháp)
 import json, math, os, re, sys, warnings
 warnings.filterwarnings('ignore')
@@ -86,6 +87,24 @@ def ONG_GIO(): return L(-270, 150, 270, 150) + L(-270, -150, 270, -150)  # hai t
 def VG(ten, hinh, w=80): return ONG_GIO() + R(-w, -150, w, 150) + MT(-260, 0, -w - 20, 0) + MT(w + 20, 0, 260, 0) + hinh + T(ten, 0, -215, 85)
 def VAN(hinh, ten): return hinh + T(ten, 0, -205, 90)
 
+# ---- cụm của bộ vẽ lại theo bản vẽ mẫu (01/2027) ----
+def DC(hinh, r=220): return R(-r, -r, r, r) + T('A', r - 76, 80 - r, 110) + hinh  # dấu chung của mọi thiết bị địa chỉ: khung vuông (bản vẽ mẫu hay dùng nhất) + chữ A ở góc dưới phải; đầu báo thì khung thay cho vòng tròn
+def MD(ten): return R(-210, -120, 210, 120) + T(ten, 0, 0, 140)  # module: hộp nằm 1,75 : 1
+def TIA(x, y, r1, r2, *gs): return [e for a in gs for e in L(*cung(x, y, r1, a, a, n=1)[0], *cung(x, y, r2, a, a, n=1)[0])]  # tia sáng ở các góc gs
+def CHAM(x, y, r): return TO(*cung(x, y, r, 0, 345, n=23))  # chấm đặc
+def LUA():  # ngọn lửa lõi đặc
+    loi = [(8, 15), (15, -4), (26, -22), (37, -39), (46, -58), (50, -80), (46, -99), (34, -110), (18, -116), (0, -118), (-20, -116), (-34, -108), (-42, -96), (-45, -80), (-41, -61), (-30, -44), (-16, -28), (-3, -9)]
+    return P((15, 150), (25, 124), (41, 99), (61, 73), (80, 44), (94, 11), (100, -30), (96, -60), (86, -86), (71, -107), (50, -122), (27, -132), (0, -135), (-28, -131), (-53, -121), (-72, -106),
+             (-87, -85), (-97, -62), (-100, -35), (-96, -5), (-86, 21), (-73, 45), (-62, 70), (-52, 49), (-42, 36), (-30, 25), (-26, 56), (-19, 83), (-10, 107), (1, 129), kin=True) + TO((0, -75), *loi, loi[0])
+def AN(y): return [e for k in (1, -1) for e in TO((-140 * k, y - 14), (-140 * k, y + 14), (-95 * k, y + 14), (-95 * k, y - 14)) + TO((-44 * k, y), (-95 * k, y - 36), (-95 * k, y + 36))] + CHAM(0, y, 20)  # ấn vào đây: hai mũi tên chụm vào chấm
+def CHUONG(): return P(*cung(0, -40, 230, 0, 180, n=30), kin=True) + [e for k in (1, -1) for e in P((115 * k, -40), (115 * k, -165), (250 * k, -165))]
+def DEN_CHAY(r1=200, r2=270): return R(-230, -175, 230, -75) + A(0, -75, 165, 0, 180, n=30) + TIA(0, -75, r1, r2, 45, 90, 135)
+def COI_DEN(): return doi(CHUONG(), 0, -65, .76) + TIA(0, -95.4, 212, 287, 18, 54, 90, 126, 162)  # chuông có tia như bảng ký hiệu của 4 công trình mẫu: chân = tiếng, tia = sáng
+def NUT_VUONG(): return R(-85, -85, 85, 85) + CHAM(0, 0, 34)
+def CHAN(h, x, y, k): return doi(h, x, y - k * min(q[1] for e in h for q in e.get('pl', e.get('to', []))), k)  # thu k lần, chân hình đứng trên hàng y
+def TRU(): return C(0, 0, 150) + C(0, 0, 75) + [e for k in (1, -1) for e in L(106 * k, 106, 205 * k, 205) + L(152 * k, 258, 258 * k, 152)]
+def BINH_TG(): return P((-240, -115), (240, -115), (0, 300), kin=True)
+
 def xoay(h):  # quay 90 độ trái, chỉ nét
     return [dict(e, **{q: [[-y, x] for x, y in e[q]] for q in ('pl', 'to') if q in e}) for e in h]
 
@@ -109,12 +128,39 @@ H['NUOC_BINH_AP'] = SDO_('BINH_TICH_AP', 85)
 H['BC_TU_HT'] = TU('HTP', R(-150, -65, 150, 65) + L(-110, 25, 110, 25) + L(-110, -20, 40, -20))
 H['BC_TRUYEN_TIN'] = TU('TTB', L(0, -75, 0, 10) + C(0, 22, 12) + A(0, 22, 45, -45, 45) + A(0, 22, 80, -45, 45) + A(0, 22, 45, 135, 225) + A(0, 22, 80, 135, 225))
 H['BC_NGUON_PHU'] = TU('PSU', L(-170, 0, -45, 0) + L(-45, -65, -45, 65) + L(-15, -32, -15, 32) + L(15, -65, 15, 65) + L(45, -32, 45, 32) + L(45, 0, 170, 0))
-H['BC_ISO'] = R(-200, -200, 200, 200) + L(-200, 80, -70, 80) + C(-55, 80, 15) + L(-42, 90, 50, 145) + C(55, 80, 15) + L(70, 80, 200, 80) + T('ISO', 0, -80, 120)
 H['BC_HON_HOP'] = C(0, 0, 200) + L(-141.4, -141.4, 141.4, 141.4) + T('S', -70, 65, 110) + T('H', 70, -65, 110)
 H['BC_DOC_LAP'] = C(0, 0, 200) + C(0, 0, 165) + T('SL', 0, 0, 130)
 H['LOA_TU'] = TU('LTU', R(-75, -30, -35, 30) + P((-35, -30), (25, -70), (25, 70), (-35, 30)) + A(25, 0, 40, -45, 45) + A(25, 0, 70, -45, 45))
 H['LOA_MICRO'] = P(*cung(0, 150, 60, 0, 180), *cung(0, 30, 60, 180, 360), kin=True) + L(-60, 90, 60, 90) + A(0, 40, 105, 180, 360) + L(0, -65, 0, -130) + L(-100, -130, 100, -130) + T('MIC', 0, -200, 85)
 H['HOP_DAU_NOI'] = R(-180, -180, 180, 180) + L(-270, 80, -92, 80) + L(92, 80, 270, 80) + L(-68, 80, 68, 80) + C(-80, 80, 12) + C(80, 80, 12) + L(0, 270, 0, 80) + T('JB', 0, -60, 130)
+# ---- báo cháy vẽ lại theo bản vẽ mẫu: loại thường là vòng tròn hoặc hình để trần, loại địa chỉ là DC(...): đầu báo giữ chữ hoặc hình bên trong, thiết bị khác đặt nguyên hình (riêng nút ấn đổi nhà thành chữ M như bản vẽ mẫu, tổ hợp xếp 3 ô thành 2 hàng cho còn đọc được); "không có mẫu" = tự vẽ theo lối của bộ ----
+H['BC_KHOI_DC'] = DC(T('S', -35, 45, 240))
+H['BC_NHIET_DC'] = DC(T('H', -35, 45, 230))
+H['BC_HON_HOP_DC'] = DC(T('S/H', 0, 55, 155))
+H['BC_LUA'] = C(0, 0, 200) + LUA()
+H['BC_LUA_DC'] = DC(doi(LUA(), -35, 45))  # không có mẫu
+H['BC_BEAM'] = C(-155, 0, 125) + T('B', -155, 0, 130) + P((270, 115), (-30, 0), (270, -115)) + MT(20, 0, 270, 0, 80, 32)  # tia theo +X: Tia.cs xoay block về phía đầu thu
+H['BC_BEAM_DC'] = DC(T('B', -140, 0, 160) + P((215, 95), (-45, 0), (215, -95)) + MT(0, 0, 215, 0, 75, 30), 250)
+H['BC_KHI_GAS'] = C(0, 0, 200) + T('GAS', 0, 0, 115)
+H['BC_HUT'] = R(-210, -190, 210, 20) + T('ASD', 0, -85, 120) + L(0, 20, 0, 130) + L(-290, 130, 290, 130) + [e for x in (-220, -80, 80, 220) for e in C(x, 130, 24)]
+H['BC_CAP_NHIET'] = C(0, 40, 130) + T('H', 0, 40, 140) + [e for x in (-270, 150) for e in P(*[q for i in range(4) for q in cung(x + 40 * i, 40, 20, 180, 0 if i % 2 else 360, ry=34)])] + T('LHD', 0, -170, 110)  # không có mẫu
+for m, t in (('BC_MODULE', 'MM'), ('BC_ZM', 'ZM'), ('BC_CM', 'CM'), ('BC_R2ML', 'RM'), ('BC_IO', 'I/O'), ('BC_ISO', 'ISO')): H[m] = MD(t)
+H['BC_HOP_MODULE'] = R(-300, -170, 300, 170) + [e for x in (-170, 0, 170) for e in R(x - 65, 10, x + 65, 110)] + T('MODULE', 0, -80, 90)  # không có mẫu
+H['BC_TT'] = R(-280, -210, 280, 50) + TO((-280, -210), (-280, 50), (0, -80)) + TO((280, -210), (280, 50), (0, -80)) + T('FACP', 0, 140, 120)
+H['BC_DTCD'] = TO((-150, -70), (150, -70), (150, 70), (-150, 70)) + [e for k in (1, -1) for e in P((150 * k, 0), (250 * k, 0), (250 * k, -145), (140 * k, -145))]  # gốc giữa thân đặc: đầu dây zone dừng ở gốc, tới từ phía nào cũng khuất trong thân
+H['BC_NUTAN'] = P(*cung(150, 150, 50, 0, 90), *cung(-150, 150, 50, 90, 180), *cung(-150, -150, 50, 180, 270), *cung(150, -150, 50, 270, 360), kin=True) + P((-85, 90), (0, 165), (85, 90)) + P((-60, 112), (-60, 30), (60, 30), (60, 112)) + P((-20, 30), (-20, 75), (20, 75), (20, 30)) + R(-168, -130, 168, 0) + AN(-65)
+H['BC_NUTAN_DC'] = DC(T('M', 0, 112, 155) + AN(-28))
+H['BC_CHUONG'] = CHUONG()
+H['BC_CHUONG_DC'] = DC(CHAN(CHUONG(), 0, -36, .63))  # không có mẫu
+H['BC_DEN'] = DEN_CHAY()
+H['BC_COI_DEN'] = COI_DEN()
+H['BC_COI_DEN_DC'] = DC(CHAN(COI_DEN(), 0, -73, .76), 250)  # không có mẫu
+H['BC_TOHOP'] = R(-300, -120, 300, 120) + L(-100, -120, -100, 120) + L(100, -120, 100, 120) + CHAN(NUT_VUONG(), -200, -62, .8) + CHAN(CHUONG(), 0, -62, .27) + CHAN(DEN_CHAY(235, 315), 200, -62, .29)
+H['BC_TOHOP_DC'] = DC(L(0, -250, 0, 250) + L(-250, 0, 250, 0) + CHAN(NUT_VUONG(), -125, 45, .95) + CHAN(CHUONG(), 125, 45, .36) + CHAN(DEN_CHAY(235, 315), -125, -205, .38), 250)
+tay = [cung(0, -250, r, 122, 58, n=12) for r in (330, 268)]  # mép ngoài, mép trong của tay cầm
+H['BC_DIEN_THOAI'] = R(-260, -150, 260, 150) + [e for i in range(12) for e in TO(tay[0][i], tay[0][i + 1], tay[1][i + 1], tay[1][i])] + [e for k in (1, -1) for e in TO((-205 * k, -60), (-95 * k, -60), (-95 * k, 0), (-175 * k, 30), (-205 * k, 0))]
+loe = [(-155 + 405 * i / 8, 60 + 125 * (i / 8) ** 2) for i in range(9)]
+H['BC_LOA_NEN'] = R(-290, -65, -215, 65) + R(-215, -85, -155, 85) + P(*loe) + P(*[(x, -y) for x, y in loe]) + R(250, -200, 280, 200)
 # ---- chữa cháy bằng nước ----
 H['SPR_DRENCHER'] = C(0, 0, 200) + L(-60, 125, 60, 125) + L(0, 125, 0, 60) + P((-60, 60), (60, 60), (0, -30), kin=True) + L(0, -45, 0, -165) + L(-35, -45, -95, -145) + L(35, -45, 95, -145)
 H['SPR_VAN_BUOM_TH'] = L(-200, -120, -200, 120) + L(200, -120, 200, 120) + L(-200, -120, 200, 120) + C(0, 0, 30) + L(0, 30, 0, 130) + R(-75, 130, 75, 230) + T('TS', 0, 180, 62) + T('BFS', 0, -205, 90)
@@ -141,6 +187,9 @@ H['NUOC_BAO_MUC'] = P((-220, 180), (-220, -110), (220, -110), (220, 180)) + L(-2
 H['NUOC_LAY'] = SDO_('HONG_LAY', 50) + T('LN2', 155, -140, 80)
 H['NUOC_HOP_VOI'] = R(-260, -180, 260, 180) + C(-110, 0, 110) + C(-110, 0, 75) + C(-110, 0, 40) + P((0, 0), (0, -140), (60, -140)) + TO((60, -120), (60, -160), (150, -150), (150, -130)) + T('HV', 130, 50, 100)
 H['NUOC_HO_VAN'] = R(-240, -240, 240, 240) + R(-200, -200, 200, 200) + doi(NO(0, 0, 130, 75) + L(0, 0, 0, 90) + L(-45, 90, 45, 90), 0, 55) + T('HVN', 0, -110, 90)
+H['NUOC_TRU'] = TRU() + T('TR', 0, -235, 110)  # có chữ vì bản vẽ mẫu dùng cùng hình này cho cả họng tiếp nước (NUOC_TIEP, chữ TN)
+H['SPR_VAN_KT'] = L(-290, 60, -230, 60) + TO((-230, -5), (-230, 125), (-130, 60)) + TO((-30, -5), (-30, 125), (-130, 60)) + L(-130, 60, -130, 160) + L(-180, 160, -80, 160) + L(-30, 60, 20, 60) + C(100, 60, 80) + A(60, 60, 40, 0, 180) + A(140, 60, 40, 180, 360) + P((180, 60), (250, 60), (250, 0)) + MT(250, 0, 250, -150, 80, 32) + T('KT', 0, -125, 120)  # van, mắt kính, miệng xả
+H['FOAM_DAU'] = C(0, 0, 150) + L(-230, -230, 230, 230) + L(-230, 230, 230, -230) + T('FOAM', 0, -257, 85)
 # ---- chữa cháy khí ----
 H['KHI_BINH'] = BINH(0, 110, -260, 150) + R(-25, 150, 25, 195) + MT(25, 172, 150, 172, 55, 24) + L(-70, 215, 70, 215) + L(0, 195, 0, 215) + T('KB', 0, -60, 95)
 H['KHI_DAU'] = C(0, 0, 90) + T('KP', 0, 0, 70) + [e for g in range(0, 360, 45) for e in MT(110 * math.cos(math.radians(g)), 110 * math.sin(math.radians(g)), 220 * math.cos(math.radians(g)), 220 * math.sin(math.radians(g)), 50, 20)]
@@ -171,6 +220,12 @@ H['TIEU_AM'] = R(-270, -170, 270, 170) + SONG(-270, 270, 120, 28, 6) + SONG(-270
 H['CUA_TROI'] = R(-240, -200, 240, 120) + P((-240, 120), (-190, 230), (190, 230), (240, 120)) + [e for x in (-130, 0, 130) for e in MT(x, -70, x, 100)] + T('CTR', 0, -135, 85)
 H['NUT_KHOI'] = NUT('NK', [e for y in (-35, 0, 35) for e in SONG(-70, 70, y, 13, 2)])
 # ---- đèn, bình, dụng cụ ----
+H['DEN_SUCO'] = R(-250, -195, 250, 45) + C(-150, 135, 90) + C(150, 135, 90) + T('EM', 0, -75, 160)
+H['DEN_EXIT'] = R(-280, -150, 280, 150) + T('EXIT', 0, 0, 160)
+H['DEN_FIRE'] = R(-230, -5, 230, 165) + T('FIRE', 0, 80, 110) + A(0, 165, 72, 0, 180, n=30) + TIA(0, 165, 100, 138, 45, 90, 135) + L(0, -5, 0, -110) + doi(TRU(), 0, -200, .6)  # không có mẫu. Đèn FIRE gắn trên trụ nước; không bỏ trụ: hộp FIRE kèm đèn ở 3 công trình mẫu là thiết bị chỉ thị báo cháy ngoài nhà (TCVN 7568-14, 5.11.3.2)
+H['BINH_BOT'] = BINH_TG() + T('ABC', 0, -200, 110)
+H['BINH_CO2'] = BINH_TG() + TO((-115, -60), (115, -60), (0, 140)) + T('CO2', 0, -200, 110)
+H['BINH_KE'] = R(-300, -130, 300, 170) + L(0, -130, 0, 170) + [e for x in (-150, 150) for e in P((x - 115, -95), (x + 115, -95), (x, 105), kin=True)] + TO((-300, -160), (300, -160), (300, -130), (-300, -130))
 H['DEN_EXIT_HUONG'] = R(-290, -120, 290, 120) + T('EXIT', -90, 0, 110) + MT(110, 0, 265, 0, 90, 55)
 H['DEN_EXIT_THAP'] = R(-250, -60, 250, 160) + T('EXIT', 0, 50, 120) + MT(0, -75, 0, -190, 80, 40) + L(-280, -200, 280, -200) + [e for x in range(-240, 281, 80) for e in L(x, -200, x - 40, -240)]
 H['DEN_TRAM_BOM'] = R(-270, -140, 270, 140) + doi(DEN(85), -160, 0) + T('DTB', 95, 0, 100)
@@ -211,6 +266,7 @@ def cat(a, b, h, le=6):
         elif p < 0: t0 = max(t0, q / p)
         else: t1 = min(t1, q / p)
     return t0 <= t1
+def quat(p): return [(a[0] - p[0][0]) * (b[1] - p[0][1]) - (b[0] - p[0][0]) * (a[1] - p[0][1]) for a, b in zip(p[1:], p[2:])]  # diện tích có dấu từng tam giác mà ThuVien.cs tô
 def kiem():
     n = 0
     for m, h in H.items():
@@ -223,6 +279,7 @@ def kiem():
             loi.append('lech %d,%d' % (mx, my))
         for k in hc:
             if any(cat(a, b, k) for e in h for a, b in doan(e)): loi.append('chu dinh net')
+        if any(min(q) < -1 and max(q) > 1 for e in h if 'to' in e for q in [quat(e['to'])]): loi.append('mien to lom, CAD to sai')  # ảnh nháp tô đa giác nên không thấy
         if loi: n += 1; print(m, '; '.join(loi))
     print(len(H), 'hinh,', n, 'can xem')
 kiem()
