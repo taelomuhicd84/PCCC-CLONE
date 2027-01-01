@@ -131,6 +131,9 @@ NbDs 'nb_ds2' @(@{ tep = 'nb_a.dwg'; khoi = 'KHOI_KT'; ten = 'thu_A'; tl = 1 }, 
 $nbKhoi = { param($r) ([regex]::Match($r, 'BLOCK=([^$]*(?:\$(?:con|cu)\$[^$]*)*)\$').Groups[1].Value -split ',' | Where-Object { $_ -and $_ -notlike '*NAP*' } | Sort-Object) -join ',' }
 $nb3 = ChayKb 'nb_3' (@('PCCC_NAPBLOCK', "$T\nb_ds1.json") + $nbDo)
 Kiem ((& $nbKhoi $nb2) -like '*THU_A$con$CON_CHUNG*' -and (& $nbKhoi $nb3) -eq (& $nbKhoi $nb2) -and (NbMuc $nb3 1) -match 'thay') "nap_block: nap lan hai cung danh sach, so khoi trong thu vien khong doi ($((& $nbKhoi $nb3) -split ',' | Measure-Object | ForEach-Object Count) khoi)"
+'{"ops":[{"op":"chen","ten":"THU_A","p":[0,0]},{"op":"chen","ten":"THU_KHONG_CO","p":[0,0]},{"op":"doc","gi":"thu_vien","t":"thu_a"},{"op":"dem"}]}' | Set-Content -Encoding ascii "$T\nb_chen.json"
+$null = ChayKb 'nb_chen' @('INSUNITS', '4', 'PCCC_SPEC', "$T\nb_chen.json"); $nbC = DocKq 'nb_chen'; $nbTv = @($nbC.doc | Where-Object gi -eq 'thu_vien')[0]; $nbCh = @($nbC.doc | Where-Object gi -eq 'chen')[0]
+Kiem ($nbCh.ma -eq 'BC_KHOI' -and $nbCh.l -ne '0' -and $nbC.dem.BC_KHOI -eq 1 -and @($nbTv.ds | Where-Object ten -eq 'THU_A').Count -eq 1 -and ($nbTv | ConvertTo-Json -Depth 6) -notmatch 'con\$' -and $nbC.loi.Count -eq 1 -and $nbC.loi[0].ly_do -notmatch 'con\$') "nap_block: chen lay block vua nap, dung ma va layer; danh sach thu vien khong hien khoi con ($($nbCh.ma), $($nbCh.l))"
 $nb4 = ChayKb 'nb_4' (@('PCCC_NAPBLOCK', "$T\nb_ds2.json") + $nbDo + @('(nbdo "THU_A" "A")', '(nbdo "THU_A2" "A2")', '-INSERT', 'THU_DONG', '5000,1000', '1', '1', '0', 'PCCC_SPEC', "$T\nb_dem.json"))
 $nbK4 = & $nbKhoi $nb4
 Kiem ($nbK4 -notmatch 'THU_A\$con\$|\$cu\$' -and $nbK4 -like '*THU_A2$con$CON_CHUNG*' -and (NbDong $nb4 'NB;A;INSERT;*') -eq 0 -and (NbDong $nb4 'NB;A;MTEXT;*') -eq 1 -and (NbDong $nb4 'NB;A2/CON_CHUNG;*') -eq 6 -and (DocKq 'nb_dem').dem.BC_KHOI -eq 1) "nap_block: thay bang hinh khac thi khoi con cu bi don, block khac con nguyen ($nbK4)"

@@ -245,7 +245,7 @@ namespace TKPCCC
                     {
                         BlockTableRecord b = (BlockTableRecord)tt.GetObject(id, OpenMode.ForRead);
                         if (!Chen_LaBlock(b)) continue;
-                        co.Add(b.Name);
+                        if (!b.Name.Contains(KL_CON)) co.Add(b.Name);
                         if (!b.Name.Equals(ten, StringComparison.OrdinalIgnoreCase)) continue;
                         thay = true;
                         // Block con trùng tên khác hình với bản vẽ: chép dưới tên khác, không thì nó hiện hình của bản vẽ. Block con là mã vật tư vẫn dùng chung.
@@ -373,7 +373,7 @@ namespace TKPCCC
                 {
                     BlockTableRecord ms = (BlockTableRecord)tr.GetObject(bt[BlockTableRecord.ModelSpace], OpenMode.ForWrite);
                     HashSet<string> con = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // block nằm trong block khác của tệp này
-                    List<BlockTableRecord> khoi = bt.Cast<ObjectId>().Select(x => (BlockTableRecord)tr.GetObject(x, OpenMode.ForRead)).Where(Chen_LaBlock).OrderBy(b => b.Name).ToList();
+                    List<BlockTableRecord> khoi = bt.Cast<ObjectId>().Select(x => (BlockTableRecord)tr.GetObject(x, OpenMode.ForRead)).Where(b => Chen_LaBlock(b) && !b.Name.Contains(KL_CON)).OrderBy(b => b.Name).ToList(); // KL_CON: khối con PCCC_NAPBLOCK đổi tên
                     foreach (BlockTableRecord b in khoi)
                         foreach (ObjectId id in b)
                         {
