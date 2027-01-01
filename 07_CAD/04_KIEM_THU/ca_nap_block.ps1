@@ -99,7 +99,7 @@ $nb2 = ChayKb 'nb_2' ($nbDo + @('(nbdo "THU_A" "A")', '(nbdo "THU_B" "B")', '(nb
   '-INSERT', 'THU_A', '1000,1000', '1', '1', '0', '-INSERT', 'THU_A', '3000,1000', '1', '1', '0', '-INSERT', 'THU_DONG', '5000,1000', '1', '1', '0', '-INSERT', 'THU_B', '7000,1000', '1', '1', '0',
   '(progn (princ (strcat "\nTL=" (rtos (cdr (assoc 41 (entget (entlast)))) 2 4) "$")) (princ))',
   '(progn (princ (strcat "\nDONG=" (if (assoc 360 (entget (cdr (assoc 330 (entget (tblobjname "BLOCK" "THU_DONG")))))) "co" "khong") "$")) (princ))', 'PCCC_SPEC', "$T\nb_dem.json",
-  'CANNOSCALE', '1:100', '-INSERT', 'THU_CT', '9000,1000', '1', '0', '(progn (princ (strcat "\nTLCT=" (rtos (cdr (assoc 41 (entget (entlast)))) 2 4) "$")) (princ))'))
+  'CANNOSCALE', '1:100', '-INSERT', 'THU_CT', '_S', '1', '9000,1000', '0', '(progn (princ (strcat "\nTLCT=" (rtos (cdr (assoc 41 (entget (entlast)))) 2 4) "$")) (princ))'))
 $nbLop = @([regex]::Matches($nb2, 'LAYER=([^$]*)\$') | ForEach-Object { $_.Groups[1].Value })
 Kiem ($nbLop.Count -eq 2 -and $nbLop[0] -eq $nbLop[1]) "nap_block: chen ca thu vien vao ban ve trong khong sinh layer nao ($($nbLop -join ' -> '))"
 Kiem ((NbDong $nb2 'NB;*') -gt 40 -and @([regex]::Matches($nb2, 'NB;[^;]*;[^;]*;([^;]*);') | Where-Object { $_.Groups[1].Value -ne '0' }).Count -eq 0) "nap_block: moi doi tuong, ca trong khoi con va thuoc tinh, o layer 0 ($(NbDong $nb2 'NB;*') doi tuong)"
