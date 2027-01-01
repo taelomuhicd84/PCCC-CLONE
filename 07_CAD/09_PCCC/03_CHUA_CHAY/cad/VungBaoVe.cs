@@ -50,6 +50,7 @@ namespace TKPCCC
 
         /// Lõi chung của PCCC_VUNGBV và thao tác "vong_bv": vẽ vòng bán kính rM (mét) quanh mọi thiết bị mã v, thay vòng cũ của loại đó.
         /// hop: chỉ thiết bị và vòng cũ có tâm trong hộp. le = số thiết bị không có thiết bị cùng loại nào trong phạm vi 2R (vùng bảo vệ không chạm nhau).
+        /// shortcut: chỉ xét block đặt trực tiếp trong ms; thiết bị nằm trong block lồng thì phải duyệt như Duyet (BocKhoiLuong.cs).
         static List<Circle> VongBaoVe(Database db, Transaction tr, BlockTableRecord ms, FileDanhMuc dm, VatTu v, double rM, double[] hop, out string tenLop, out int xoa, out int le)
         {
             double r = rM / HeSoMet(db), tol = 0.001 / HeSoMet(db);
@@ -75,7 +76,8 @@ namespace TKPCCC
             {
                 Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
                 BlockReference br = e as BlockReference;
-                if (br != null && MaThietBi(br, bc) == v.ma)
+                // ký hiệu trên sơ đồ nguyên lý (SoDo.cs) không phải thiết bị, như "dem"
+                if (br != null && !br.Layer.StartsWith(LAYER_SO_DO, StringComparison.OrdinalIgnoreCase) && MaThietBi(br, bc) == v.ma)
                 {
                     if (daCo.Add(Math.Round(br.Position.X / tol) + "|" + Math.Round(br.Position.Y / tol))) tam.Add(br.Position);
                 }
@@ -94,7 +96,7 @@ namespace TKPCCC
             return vong;
         }
 
-        /// Thao tác "vong_bv": ma (mã thiết bị), r (mét, theo tiêu chuẩn đang áp dụng), hop (bỏ = cả bản vẽ).
+        /// Thao tác "vong_bv": ma (mã thiết bị), r (mét, theo tiêu chuẩn đang áp dụng), hop (bỏ = cả Model). Luôn vẽ ở Model như PCCC_VUNGBV.
         static void OpVongBv(GoiSpec g, Dictionary<string, object> o)
         {
             string ma = LayChu(o, "ma", "");
@@ -102,11 +104,13 @@ namespace TKPCCC
             if (v == null || v.loai != "block") throw new System.Exception("vong_bv: mã thiết bị không có trong danh mục: \"" + ma + "\" (ma là mã block, vd HVT_TU, BC_KHOI)");
             double r = LaySo(o, "r", 0);
             if (r <= 0) throw new System.Exception("vong_bv cần \"r\" > 0: bán kính bảo vệ theo MÉT, lấy theo tiêu chuẩn đang áp dụng");
+            if (r > 100) throw new System.Exception("vong_bv: \"r\" = " + r.ToString(CultureInfo.InvariantCulture) + " m là quá lớn; \"r\" tính theo MÉT, không theo đơn vị bản vẽ (26 m thì ghi 26)");
+            BlockTableRecord ms = (BlockTableRecord)g.Tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(g.Db), OpenMode.ForWrite);
             string lop;
             int xoa, le;
-            List<Circle> vong = VongBaoVe(g.Db, g.Tr, g.Ms, g.Dm, v, r, HopOp(g, o), out lop, out xoa, out le);
+            List<Circle> vong = VongBaoVe(g.Db, g.Tr, ms, g.Dm, v, r, HopOp(g, o), out lop, out xoa, out le);
             g.Xoa += xoa;
-            if (vong.Count == 0) throw new System.Exception("vong_bv: không có thiết bị " + v.ma + " nào " + (Lay(o, "hop") == null ? "trong bản vẽ" : "có điểm chèn trong \"hop\"") + (xoa > 0 ? " (đã xoá " + xoa + " vòng cũ)" : ""));
+            if (vong.Count == 0) throw new System.Exception("vong_bv: không có thiết bị " + v.ma + " nào " + (Lay(o, "hop") == null ? "trong Model" : "có điểm chèn trong \"hop\"") + " (chỉ xét block đặt trực tiếp, không xét thiết bị nằm trong block khác)" + (xoa > 0 ? " (đã xoá " + xoa + " vòng cũ)" : ""));
             foreach (Circle c in vong) { g.Ve++; MoHop(g, c.GeometricExtents); }
             g.KqDoc.Add(new Dictionary<string, object> { { "gi", "vong_bv" }, { "n", vong.Count }, { "l", lop }, { "thay", xoa }, { "le", le } });
         }

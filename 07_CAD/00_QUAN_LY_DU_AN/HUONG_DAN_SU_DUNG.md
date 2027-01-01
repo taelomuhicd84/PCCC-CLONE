@@ -164,7 +164,7 @@ Plugin chọn số cột × số hàng ÍT đầu nhất mà ô lưới không v
 | `PCCC_RAI` | Rải thiết bị theo lưới trong phòng | Mục 3.2, 3.4 |
 | `PCCC_BOTRI` | Bố trí báo cháy từ palette (chọn thiết bị theo TCVN, trần, k) | Phân hệ Báo cháy; nút BỐ TRÍ gửi `PCCC_RAI` điền sẵn |
 | `PCCC_DAT` | Đặt thiết bị theo mã vật tư | Nhập mã, bấm các điểm đặt, Enter = xong |
-| `PCCC_TACHVUNG` | Tách một vùng `PCCC_VUNG` thành 2 | Chọn vùng, bấm 2 điểm đường tách |
+| `PCCC_TACHVUNG` | Tách một vùng `PCCC_VUNG` thành 2 vùng trở lên | Chọn vùng, bấm 2 điểm đường tách |
 | `PCCC_KHUVUC` | Đặt tên vùng, ghi m² | Bấm điểm trong vùng, gõ tên, Enter = xong |
 | `PCCC_DIENTICH` | Diện tích phòng (Tiện ích, thẻ DT): ranh theo tường + cửa, vách lửng / khe hở không chia | Bấm điểm trong từng phòng, Enter = xong: vẽ ranh layer `PCCC_DIEN_TICH` + chữ "xx,xx m²", dòng lệnh in từng phòng và tổng |
 | `PCCC_VUNGBV` | Vẽ vùng bảo vệ bán kính R | Nhập mã, R; báo thiết bị đứng lẻ |

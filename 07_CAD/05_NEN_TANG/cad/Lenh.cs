@@ -168,7 +168,7 @@ namespace TKPCCC
             new[] { "PCCC_DOIBLOCK", "Đổi block, giữ điểm, góc, tỉ lệ (SB)", "Chọn block cần thay, nhập mã thiết bị mới" },
             new[] { "PCCC_CANDIM", "Dóng hàng đường kích thước (AD)", "Chọn các dim, bấm điểm đường dim đi qua" },
             new[] { "PCCC_DOIDN", "Đổi cỡ ống DN (DN)", "Chọn đoạn ống, nhập mã ống mới (vd ONG_DN65)" },
-            new[] { "PCCC_TACHVUNG", "Tách khu vực (TZ)", "Chọn vùng PCCC_VUNG, bấm 2 điểm đường tách: ra 2 vùng" },
+            new[] { "PCCC_TACHVUNG", "Tách khu vực (TZ)", "Chọn vùng PCCC_VUNG, bấm 2 điểm đường tách: ra 2 vùng trở lên" },
             new[] { "PCCC_KHUVUC", "Quản lý khu vực (MZ): đặt tên vùng, tổng m²", "Bấm điểm trong vùng PCCC_VUNG, gõ tên (ghi chữ tên + m²), Enter = xong" },
             new[] { "PCCC_DIENTICH", "Diện tích phòng (DT): ranh theo tường + cửa, vách lửng / khe hở không chia", "Bấm điểm trong từng phòng, Enter = xong: vẽ ranh layer PCCC_DIEN_TICH + chữ xx,xx m², in từng phòng và tổng" },
             new[] { "PCCC_KT","Kiểm tra vùng mù đầu báo (PCKT, CKO)", "Quét phòng PCCC_VUNG + thiết bị (Enter = cả bản vẽ): % mù từng phòng theo R, khoanh đỏ điểm mù trên PCCC_KIEM_MU" },
