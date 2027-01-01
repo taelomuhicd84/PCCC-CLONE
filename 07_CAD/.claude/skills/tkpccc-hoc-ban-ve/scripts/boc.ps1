@@ -1,6 +1,6 @@
 # boc.ps1 [-Lenh HM_BOC|HM_ANH] [-Han 240]: bien dich BocMau.cs roi chay trong MOT accoreconsole (giu khoa chung ca may Global\TKPCCC_ACAD). ASCII only.
 # Tep dang doc ma accoreconsole sap hoac qua han (giay) thi ghi hong.txt va chay tiep tep sau. Chay lai duoc: tep da co ket qua thi bo qua.
-# Can: <HM_THU_MUC>\ds.txt + dwg\ (gom.py chep) hoac to.txt (HM_ANH). AutoCAD khong o o C thi dat $env:ACAD_DIR.
+# Can: <HM_THU_MUC>\ds.txt (gom.py ds), HM_ANH them to.txt. AutoCAD khong o o C thi dat $env:ACAD_DIR.
 param([string]$Lenh = 'HM_BOC', [int]$Han = 240)
 $ErrorActionPreference = 'Stop'
 $W = if ($env:HM_THU_MUC) { $env:HM_THU_MUC } else { 'C:\TKPCCC_THU\hocmau' }
@@ -9,7 +9,7 @@ $ACAD = if ($env:ACAD_DIR) { $env:ACAD_DIR } else { 'C:\Program Files\Autodesk\A
 $CAD = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path
 $FW = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $B = "$W\bin"
-New-Item -ItemType Directory -Force $B, "$W\boc", "$W\anh", "$W\dwg", "$W\to" | Out-Null
+New-Item -ItemType Directory -Force $B, "$W\boc", "$W\anh", "$W\to" | Out-Null
 $m = New-Object Threading.Mutex($false, 'Global\TKPCCC_ACAD')
 try { [void]$m.WaitOne() } catch [Threading.AbandonedMutexException] { }
 try {

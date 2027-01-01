@@ -1,5 +1,5 @@
 """Gom kết quả bóc của bộ bản vẽ mẫu. Thư mục làm việc: C:/TKPCCC_THU/hocmau (biến HM_THU_MUC).
-python -I -X utf8 gom.py chep [mã...]   chép DWG khác nhau (bỏ bản trùng mã băm) sang ổ C, ghi ds.txt từ nhỏ tới lớn
+python -I -X utf8 gom.py ds [mã...]     ghi ds.txt (mã|tệp gốc): các DWG khác nhau (bỏ bản trùng mã băm), từ nhỏ tới lớn
 python -I -X utf8 gom.py phan_tich      đọc boc/*.json.gz (4 tiến trình): tep.json (mỗi bản vẽ: hệ, tên tờ), hinh.json (mỗi hình block: tên, chú thích
                                         đọc ở bảng ký hiệu, số công trình), nhom.json (gộp hình gần giống nhau)
 python -I -X utf8 gom.py bang <hệ> [n]  in bảng hình to/bang_<hệ>_<i>.png, mỗi ô: số nhóm, chú thích hay gặp nhất, số công trình
@@ -11,7 +11,6 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 import unicodedata
 from pathlib import Path
@@ -33,18 +32,10 @@ def khac_nhau():
     return [(v[0], v[1:]) for v in ds.values()]
 
 
-def chep(chon):
-    (W / 'dwg').mkdir(parents=True, exist_ok=True)
+def lap_ds(chon):
+    W.mkdir(parents=True, exist_ok=True)
     ds = sorted((a for a, _ in khac_nhau() if not chon or ma(a) in chon), key=lambda m: m['co'])
-
-    def mot(m):
-        d = W / 'dwg' / f'{ma(m)}.dwg'
-        if not d.exists() or d.stat().st_size != m['co']:
-            shutil.copyfile(GOC / m['tep'], d)
-
-    with cf.ThreadPoolExecutor(6) as ex:
-        list(ex.map(mot, ds))
-    (W / 'ds.txt').write_text('\n'.join(map(ma, ds)) + '\n', encoding='ascii')
+    (W / 'ds.txt').write_text(''.join(f"{ma(m)}|{GOC / m['tep']}\n" for m in ds), encoding='utf-8')
     print(len(ds), 'tệp,', round(sum(m['co'] for m in ds) / 1e9, 2), 'GB')
 
 
@@ -249,8 +240,8 @@ def bang(he, toi_da=480, moi=60):
 
 if __name__ == '__main__':
     lenh = sys.argv[1] if len(sys.argv) > 1 else ''
-    if lenh == 'chep':
-        chep(set(sys.argv[2:]))
+    if lenh == 'ds':
+        lap_ds(set(sys.argv[2:]))
     elif lenh == 'phan_tich':
         phan_tich()
     elif lenh == 'bang':

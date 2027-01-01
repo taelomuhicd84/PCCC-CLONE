@@ -1,6 +1,6 @@
 // Bóc hàng loạt bản vẽ mẫu trong MỘT accoreconsole: đọc DWG bằng Database.ReadDwgFile (không mở lên, không lưu), không cần DXF, không cần plugin. C# 5.
-// HM_BOC: ds.txt (mỗi dòng một mã) -> boc\<mã>.json.gz + anh\<vân tay>.png.  HM_ANH: to.txt (mã|x0|y0|x1|y1|rộng px|file png|sp) -> ảnh một vùng bản vẽ.
-// Thư mục làm việc ở biến HM_THU_MUC (ổ C). boc.ps1 biên dịch, chạy lại khi sập. Chữ VNI, TCVN3 đổi bằng ChuVn.VeUnicode (SoVn.cs).
+// HM_BOC: ds.txt (mỗi dòng mã|tệp gốc trong dự án) -> boc\<mã>.json.gz + anh\<vân tay>.png.  HM_ANH: to.txt (mã|x0|y0|x1|y1|rộng px|file png|sp) -> ảnh một vùng bản vẽ.
+// Thư mục làm việc ở biến HM_THU_MUC. boc.ps1 biên dịch, chạy lại khi sập. Chữ VNI, TCVN3 đổi bằng ChuVn.VeUnicode (SoVn.cs).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,21 +23,26 @@ namespace HocMau
     {
         static readonly string W = Environment.GetEnvironmentVariable("HM_THU_MUC");
 
+        static Dictionary<string, string> Ds() // mã -> tệp gốc, bỏ tệp đã biết là hỏng
+        {
+            HashSet<string> hong = new HashSet<string>(File.Exists(W + "\\hong.txt") ? File.ReadAllLines(W + "\\hong.txt").Select(s => s.Split('|')[0]) : new string[0]);
+            return File.ReadAllLines(W + "\\ds.txt").Select(s => s.Split('|')).Where(p => p.Length == 2 && !hong.Contains(p[0])).ToDictionary(p => p[0], p => p[1]);
+        }
+
         [CommandMethod("HM_BOC")]
         public static void Boc()
         {
-            HashSet<string> hong = new HashSet<string>(File.Exists(W + "\\hong.txt") ? File.ReadAllLines(W + "\\hong.txt").Select(s => s.Split('|')[0]) : new string[0]);
-            foreach (string ma in File.ReadAllLines(W + "\\ds.txt"))
+            foreach (KeyValuePair<string, string> m in Ds())
             {
-                string ra = W + "\\boc\\" + ma + ".json.gz";
-                if (ma == "" || File.Exists(ra) || hong.Contains(ma)) continue;
+                string ma = m.Key, ra = W + "\\boc\\" + ma + ".json.gz";
+                if (File.Exists(ra)) continue;
                 File.WriteAllText(W + "\\dang.txt", ma);
                 Stopwatch dh = Stopwatch.StartNew();
                 try
                 {
                     string j;
                     long t1, t2;
-                    using (BanVe b = new BanVe(W + "\\dwg\\" + ma + ".dwg")) { t1 = dh.ElapsedMilliseconds; j = b.Boc(W + "\\anh"); t2 = dh.ElapsedMilliseconds; }
+                    using (BanVe b = new BanVe(m.Value)) { t1 = dh.ElapsedMilliseconds; j = b.Boc(W + "\\anh"); t2 = dh.ElapsedMilliseconds; }
                     using (GZipStream g = new GZipStream(File.Create(ra + ".tam"), CompressionMode.Compress))
                     {
                         byte[] by = Encoding.UTF8.GetBytes(j);
@@ -54,17 +59,20 @@ namespace HocMau
         [CommandMethod("HM_ANH")]
         public static void Anh()
         {
-            BanVe b = null; string cu = "";
+            BanVe b = null; string cu = ""; Dictionary<string, string> goc = Ds();
             try
             {
                 foreach (string d in File.ReadAllLines(W + "\\to.txt"))
                 {
                     string[] p = d.Split('|');
-                    if (p.Length < 8 || File.Exists(p[6])) continue;
+                    if (p.Length < 8 || File.Exists(p[6]) || !goc.ContainsKey(p[0])) continue;
                     File.WriteAllText(W + "\\dang.txt", p[0]);
-                    if (p[0] != cu) { if (b != null) b.Dispose(); b = new BanVe(W + "\\dwg\\" + p[0] + ".dwg"); cu = p[0]; }
-                    double[] k = p.Skip(1).Take(4).Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
-                    try { b.Anh(k, int.Parse(p[5]), p[6], int.Parse(p[7])); }
+                    try
+                    {
+                        if (p[0] != cu) { if (b != null) b.Dispose(); b = null; cu = ""; b = new BanVe(goc[p[0]]); cu = p[0]; }
+                        double[] k = p.Skip(1).Take(4).Select(s => double.Parse(s, CultureInfo.InvariantCulture)).ToArray();
+                        b.Anh(k, int.Parse(p[5]), p[6], int.Parse(p[7]));
+                    }
                     catch (System.Exception e) { File.AppendAllText(W + "\\hong_anh.txt", d + "|" + e.Message + "\r\n"); }
                 }
             }
@@ -100,8 +108,11 @@ namespace HocMau
         readonly StringBuilder chen = new StringBuilder(), chu = new StringBuilder(), khung = new StringBuilder();
         int dem, nChen, nChu, nKhung;
 
-        public BanVe(string f)
+        // Không mở tệp gốc: đọc qua MỘT bản chép tạm, đọc xong xoá (chép cả bộ thì Google Drive phải chứa hai lần).
+        public BanVe(string goc)
         {
+            string f = Path.Combine(Path.GetTempPath(), "hocmau_tam.dwg");
+            File.Copy(goc, f, true);
             cu = HostApplicationServices.WorkingDatabase;
             db = new Database(false, true);
             try
@@ -112,6 +123,7 @@ namespace HocMau
                 tr = db.TransactionManager.StartOpenCloseTransaction();
             }
             catch { HostApplicationServices.WorkingDatabase = cu; db.Dispose(); throw; }
+            finally { try { File.Delete(f); } catch (IOException) { } }
         }
 
         public void Dispose()
