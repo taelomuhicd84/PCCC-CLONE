@@ -227,38 +227,80 @@ namespace TKPCCC
             PromptDoubleResult hr = ed.GetDouble(ho);
             if (hr.Status != PromptStatus.OK) return;
             double h = hr.Value;
-            List<string> he = new List<string>();
-            int soMuc = 0;
+            List<string> he;
+            int soMuc;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(((BlockTable)tr.GetObject(db.BlockTableId, OpenMode.ForRead))[BlockTableRecord.ModelSpace], OpenMode.ForRead);
-                HashSet<string> coHe = new HashSet<string>(MaTrongVung(db, tr, ms.Cast<ObjectId>().ToList(), dm).Select(x => TimMa(dm, x)).Where(x => x != null).Select(x => x.he));
                 BlockTableRecord space = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
-                ObjectId lop = DamBaoLayer(db, tr, "PCCC_THUYET_MINH", 7);
-                Point3d p = pp.Value.TransformBy(ed.CurrentUserCoordinateSystem);
-                double rong = 90 * h;
-                foreach (string[] dong in MUC_THEO_HE)
-                {
-                    if (!coHe.Contains(dong[0])) continue;
-                    List<string> doan = dong.Skip(1).Where(x => mau.ContainsKey(x)).Select(x => mau[x]).ToList();
-                    if (doan.Count == 0) continue;
-                    MText t = new MText();
-                    t.Location = p + new Vector3d(he.Count * (rong + 5 * h), 0, 0);
-                    t.Attachment = AttachmentPoint.TopLeft;
-                    t.Width = rong;
-                    t.TextHeight = h;
-                    t.LayerId = lop;
-                    t.Contents = E(string.Join("\n\n", doan).Replace("\r", ""));
-                    space.AppendEntity(t);
-                    tr.AddNewlyCreatedDBObject(t, true);
-                    he.Add(dong[0]);
-                    soMuc += doan.Count;
-                }
+                he = ChenThuyetMinh(db, tr, space, mau, HeTrongBanVe(db, tr, dm), pp.Value.TransformBy(ed.CurrentUserCoordinateSystem), h, out soMuc).Keys.ToList();
                 tr.Commit();
             }
             if (he.Count == 0) { ed.WriteMessage("\nBản vẽ chưa có thiết bị PCCC nào (đếm như PCCC_BOC): không có hệ để viết thuyết minh."); return; }
             ed.WriteMessage("\n[TKPCCC] PCCC_THUYETMINH he=" + string.Join(",", he) + " muc=" + soMuc
                 + " (văn mẫu của bộ bản vẽ người dùng: đọc lại, sửa số liệu, điều khoản cho đúng công trình)");
+        }
+
+        /// Các hệ có thiết bị, tuyến trong model space.
+        static HashSet<string> HeTrongBanVe(Database db, Transaction tr, FileDanhMuc dm)
+        {
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(SymbolUtilityServices.GetBlockModelSpaceId(db), OpenMode.ForRead);
+            return new HashSet<string>(MaTrongVung(db, tr, ms.Cast<ObjectId>().ToList(), dm).Select(x => TimMa(dm, x)).Where(x => x != null).Select(x => x.he));
+        }
+
+        /// Lõi chung của PCCC_THUYETMINH và thao tác "thuyet_minh": mỗi hệ có văn mẫu một cột chữ từ p sang phải. Trả hệ đã viết (theo thứ tự cột) và chữ của nó.
+        static Dictionary<string, MText> ChenThuyetMinh(Database db, Transaction tr, BlockTableRecord space, Dictionary<string, string> mau, HashSet<string> coHe, Point3d p, double h, out int soMuc)
+        {
+            Dictionary<string, MText> kq = new Dictionary<string, MText>();
+            soMuc = 0;
+            double rong = 90 * h;
+            foreach (string[] dong in MUC_THEO_HE)
+            {
+                if (!coHe.Contains(dong[0])) continue;
+                List<string> doan = dong.Skip(1).Where(x => mau.ContainsKey(x)).Select(x => mau[x]).ToList();
+                if (doan.Count == 0) continue;
+                MText t = new MText();
+                t.Location = p + new Vector3d(kq.Count * (rong + 5 * h), 0, 0);
+                t.Attachment = AttachmentPoint.TopLeft;
+                t.Width = rong;
+                t.TextHeight = h;
+                t.TextStyleId = DamBaoKieuChu(db, tr); // kiểu chữ hiện hành có thể là font SHX không dấu
+                t.LayerId = DamBaoLayer(db, tr, "PCCC_THUYET_MINH", 7);
+                t.Contents = E(string.Join("\n\n", doan).Replace("\r", ""));
+                space.AppendEntity(t);
+                tr.AddNewlyCreatedDBObject(t, true);
+                kq[dong[0]] = t;
+                soMuc += doan.Count;
+            }
+            return kq;
+        }
+
+        /// Thao tác "thuyet_minh": p góc trên trái; cao (chữ, mặc định như lệnh); he ["BC",...] (bỏ = các hệ có thiết bị trong bản vẽ). Hệ không có văn mẫu trả ở "khong_mau".
+        static void OpThuyetMinh(GoiSpec g, Dictionary<string, object> o)
+        {
+            Point3d p = P(g, Lay(o, "p"), "p");
+            double h = LaySo(o, "cao", 0.25 / HeSoMet(g.Db));
+            if (h <= 0) throw new System.Exception("thuyet_minh: \"cao\" phải > 0 (đơn vị bản vẽ)");
+            string coMau = string.Join(", ", MUC_THEO_HE.Select(x => x[0]));
+            object v = Lay(o, "he");
+            HashSet<string> he;
+            if (v == null) // ống, dây, phụ kiện không phải hệ: văn của chúng nằm trong mục của hệ dùng chúng
+                he = new HashSet<string>(HeTrongBanVe(g.Db, g.Tr, g.Dm).Where(x => x != "ONG" && x != "PK" && x != "KHAC"));
+            else
+            {
+                he = new HashSet<string>((v is string ? new object[] { v } : DS(v, "he").Cast<object>()).Select(x => Convert.ToString(x, CultureInfo.InvariantCulture).Trim().ToUpperInvariant()));
+                List<string> la = he.Where(x => !g.Dm.he.ContainsKey(x)).ToList();
+                if (la.Count > 0) throw new System.Exception("thuyet_minh: không có hệ \"" + string.Join("\", \"", la) + "\"; hệ có văn mẫu: " + coMau);
+            }
+            if (he.Count == 0) throw new System.Exception("thuyet_minh: " + (v == null ? "bản vẽ chưa có thiết bị PCCC nào, ghi rõ \"he\"" : "\"he\" đang rỗng") + "; hệ có văn mẫu: " + coMau);
+            int soMuc;
+            Dictionary<string, MText> cot = ChenThuyetMinh(g.Db, g.Tr, g.Ms, DocVanMau(), he, p, h, out soMuc);
+            List<string> khongMau = he.Where(x => !cot.ContainsKey(x)).ToList();
+            if (cot.Count == 0) throw new System.Exception("thuyet_minh: chưa có văn mẫu cho hệ " + string.Join(", ", khongMau) + ", chưa viết gì; hệ có văn mẫu: " + coMau);
+            foreach (MText t in cot.Values) { g.Ve++; MoHop(g, t.GeometricExtents); }
+            Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", "thuyet_minh" }, { "he", cot.Keys.ToList() }, { "muc", soMuc },
+                { "luu_y", "văn mẫu: đọc lại, sửa số liệu, điều khoản cho đúng công trình" } };
+            if (khongMau.Count > 0) kq["khong_mau"] = khongMau;
+            g.KqDoc.Add(kq);
         }
 
         /// Thao tác spec "bang": loai "ky_hieu" (thiết bị trong "hop" [x1,y1,x2,y2], bỏ = cả bản vẽ) | "quy_dinh"; p góc trên trái; cao (chữ, mặc định 2,5 mm × 100).

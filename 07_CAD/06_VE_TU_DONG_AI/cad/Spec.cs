@@ -508,6 +508,10 @@ namespace TKPCCC
                 case "boc": OpBoc(g, o); break;             // 07_CAD/09_PCCC/07_BOC_KHOI_LUONG/cad/LenhKl.cs (bóc khối lượng đủ hệ)
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
                 case "chen": OpChen(g, o); break;           // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs (chèn block thư viện theo tên)
+                case "tach_vung": OpTachVung(g, o); break;  // 07_CAD/10_TIEN_ICH/cad/TienIch.cs (lõi của PCCC_TACHVUNG)
+                case "thoat_nan": OpThoatNan(g, o); break;  // 07_CAD/10_TIEN_ICH/cad/TienIch.cs (lõi của PCCC_THOATNAN)
+                case "vong_bv": OpVongBv(g, o); break;      // 07_CAD/09_PCCC/03_CHUA_CHAY/cad/VungBaoVe.cs (lõi của PCCC_VUNGBV)
+                case "thuyet_minh": OpThuyetMinh(g, o); break; // 07_CAD/09_PCCC/05_THONG_KE/cad/BangMb.cs (lõi của PCCC_THUYETMINH)
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");
             }
