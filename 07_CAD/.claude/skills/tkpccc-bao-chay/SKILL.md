@@ -59,18 +59,22 @@ Trần hở có dầm, mái kèo: đọc `01_TRI_THUC_VE/nhan_dang/dam_khoang.md
 ```
 Kiểm tay trong AutoCAD: người dùng gõ `PCCC_KT` (vùng mù, % mù từng phòng).
 
-**Bước 5. Chuông, nút ấn, đèn.** Plugin CHƯA tự đặt. Đọc `01_TRI_THUC_VE/ve/bao_chay/chuong_nut_den.md` (mới có quan sát từ một mẫu, chưa phải luật) và nơi phải có ở LUAT BC-03; ghi rõ "đề xuất" khi báo người dùng. `p` nằm trên mặt tường, `goc` theo tường (độ). Nút ấn ở lối ra; cự ly tối đa ở mục `cu_ly` của file trị số.
+**Bước 5. Chuông, nút ấn, đèn, EXIT.** `chuong_nut_den` và `den_exit`, mỗi cái gọi HAI bước, cần `PCCC_VUNG` có sẵn. Luật: `01_TRI_THUC_VE/ve/bao_chay/chuong_nut_den.md`, `01_TRI_THUC_VE/ve/den-exit-su-co.md`; thói quen chưa được người dùng chốt ở `01_TRI_THUC_VE/mau/hoc-5-loai-cong-trinh.md` mục 4, khi báo người dùng ghi rõ "đề xuất".
+Lần 1 không có `loi_ra`: máy chỉ trả các lối ra nó thấy. Mục nào `chac` false thì nhìn ảnh, nhận ra đâu là cửa thang, cửa ra ngoài nhà. Lần 2 kèm `loi_ra` đúng thì máy đặt. Xem ảnh, `sua` cái nào đè chữ hay đè đồ đạc.
 ```json
-{"ops":[{"op":"dat","ma":"BC_NUTAN","p":[[14900,7600]],"goc":0},{"op":"dat","ma":"BC_CHUONG","p":[[15300,7600]],"goc":0},{"op":"dat","ma":"BC_CHI_THI","p":[[3000,4700],[9000,4700]],"goc":0},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+{"ops":[{"op":"chuong_nut_den","hop":[0,0,30000,15000]},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+```
+```json
+{"ops":[{"op":"chuong_nut_den","hop":[0,0,30000,15000],"loi_ra":[[14900,7600],[300,7600]]},{"op":"den_exit","hop":[0,0,30000,15000],"loi_ra":[[14900,7600],[300,7600]]},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
 
 **Bước 6. Dây.** Chia zone trước (LUAT BC-04; người dùng: không quá 25 đầu báo một zone, zone theo khu vực, không lấn sang khu khác). Luật dây: `01_TRI_THUC_VE/ve/bao_chay/day_zone.md`.
-Mỗi zone MỘT `day_bc`: `hop` (hoặc `h`) chọn đúng thiết bị của zone đó, `tu` = tủ hoặc điểm dây đi về, `he` "thuong" | "dia_chi", `ten`. Plugin tự đi vuông góc qua mọi thiết bị, né tường theo `PCCC_VUNG` (nên chạy trước bước 8), tự đặt `BC_DTCD` ở thiết bị xa tủ nhất, chuông một đường riêng.
+Mỗi zone MỘT `day_bc`: `hop` (hoặc `h`) chọn đúng thiết bị của zone đó, `tu` = tủ hoặc điểm dây đi về, `he` "thuong" | "dia_chi", `ten`. Plugin tự đi vuông góc qua mọi thiết bị, né chỗ ngoài `PCCC_VUNG` (nên chạy trước bước 8; tường giữa hai phòng kề nhau vẫn đi xuyên), tự đặt `BC_DTCD` ở thiết bị xa tủ nhất, chuông một đường riêng.
 Hệ địa chỉ: mạch vòng tủ → thiết bị, module → tủ. Đầu báo, nút thường cần `BC_ZM`; chuông, còi đèn thường cần `BC_CM`; chuông địa chỉ cần `BC_R2ML`: `dat` module trước, thiếu thì báo lỗi và không vẽ.
 Đọc kết quả: `khong_noi` phải rỗng, `canh_bao` thì nêu cho người dùng. Gọi lại thì dây cũ của chính nó được thay; gặp dây vẽ tay thì báo lỗi kèm handle để `xoa`. Plugin không đếm số đầu báo tối đa một zone.
-Đầu báo sang đèn báo phòng: `tuyen` `tia`, mỗi phòng một thao tác, được đi xiên.
+Nét đầu báo sang đèn báo phòng do `chuong_nut_den` vẽ sẵn; đặt đèn tay thì nối bằng `tuyen` `tia`, được đi xiên.
 ```json
-{"ops":[{"op":"day_bc","hop":[0,0,15000,15000],"tu":[17000,7300],"he":"thuong","ten":"ZONE 1"},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"tuyen","ma":"DAY_BC","kieu":"tia","p":[[3000,2250]],"den":[3000,4700]},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
+{"ops":[{"op":"day_bc","hop":[0,0,15000,15000],"tu":[17000,7300],"he":"thuong","ten":"ZONE 1"},{"op":"chu","l":"PCCC_NHAN","p":[17100,7300],"t":"VỀ ZONE 1 TỦ TTBC","cao":250},{"op":"dem"},{"op":"anh","hop":[0,0,30000,15000],"rong":1600}]}
 ```
 Người dùng gõ tay: lệnh `PCCC_DAYBC`, cùng lõi.
 

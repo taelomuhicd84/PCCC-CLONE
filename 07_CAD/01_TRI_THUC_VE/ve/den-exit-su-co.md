@@ -1,17 +1,15 @@
 # EXIT, EXIT chỉ hướng, đèn sự cố, sơ đồ chỉ dẫn
 
-Thao tác `den_exit` (mã: `07_CAD/19_TINH_TOAN_PCCC/17_DO_ROI_SU_CO/cad/BoTriExit.cs`) tự đặt theo các luật dưới đây. Trị số, căn cứ và đề xuất nằm ở `03_DU_LIEU/bo_tri_chuong_exit.json`.
-**QC** = quy chuẩn (TCVN 13456:2022), **ĐX** = đề xuất rút từ 9 hồ sơ mẫu, người dùng sửa được. Hai bước gọi giống `chuong_nut_den` (`bao_chay/chuong_nut_den.md`).
+Thao tác `den_exit` (mã: `07_CAD/19_TINH_TOAN_PCCC/17_DO_ROI_SU_CO/cad/BoTriExit.cs`), gọi hai bước giống `chuong_nut_den` (`bao_chay/chuong_nut_den.md`).
+Phần thói quen rút từ hồ sơ mẫu là ĐỀ XUẤT, người dùng chưa chốt: `07_CAD/01_TRI_THUC_VE/mau/hoc-5-loai-cong-trinh.md` mục 4. Trị số và căn cứ từng số ở `03_DU_LIEU/bo_tri_chuong_exit.json`, không chép vào đây.
 
-- **EXIT trên cửa**: mỗi lối ra của tầng, cửa vào buồng thang, mỗi cửa của phòng có từ hai lối ra (QC: 5.2.1). `"moi_phong":true` thêm mọi cửa phòng.
-  Ký hiệu ở phía người đi tới, sát tường, giữa ô cửa, chữ đọc được (ĐX).
-- **EXIT chỉ hướng**: chỗ rẽ, ngã ba trong hành lang (QC: 5.2.2); chia đoạn dài để hai biển kề nhau không quá trị số của 5.2.6 (QC), kể cả biển trên cửa, không kể biển tầm thấp.
-  Từ chỗ rẽ nhìn thấy ngay EXIT trên cửa thì không thêm (ĐX). Mũi tên theo quãng đường ngắn nhất; hai phía xấp xỉ nhau thì dùng biển hai hướng (ĐX).
-  Block `DEN_EXIT_HUONG_TRAI`, `DEN_EXIT_HUONG_HAI` là biến thể hình của `DEN_EXIT_HUONG`, đếm chung một mã.
-- **Đèn sự cố**: cạnh mỗi EXIT trên cửa; dọc hành lang, sảnh (QC chỗ phải có: 5.1.1). Có thông số đèn (`"den"`) thì chọn chỗ theo độ rọi (QC: 5.1.2, lõi phép tính 17);
-  không có thì rải theo bước đề xuất và cảnh báo chưa tính độ rọi. Không tự điền quang thông.
-- **Sơ đồ chỉ dẫn** `DEN_SO_DO`: chỉ khi `"so_do":true`, mỗi lối ra một cái trên tường cạnh cửa (QC khi nào phải có: 5.2.9; chỗ đặt: ĐX). Tầng có từ hai lối ra mà không khai thì máy nhắc.
+## Luật chắc chắn (TCVN 13456:2022)
+- EXIT trên cửa: mọi lối ra vào buồng thang thoát nạn, lối ra trên đường thoát nạn, mọi cửa của phòng có từ hai lối ra (5.2.1).
+- EXIT chỉ hướng: chỗ không nhìn thấy lối ra (5.2.2); hai biển kề nhau không quá trị số của 5.2.6, không kể biển tầm thấp.
+- Đèn sự cố: chỗ phải có ở 5.1.1; độ rọi ở 5.1.2, tính bằng lõi phép tính 17 khi có thông số đèn. Máy không tự điền quang thông.
+- Sơ đồ chỉ dẫn `DEN_SO_DO`: 5.2.9. Máy chỉ đặt khi `"so_do":true`; tầng có từ hai lối ra mà không khai thì nhắc.
 
-Chưa tự làm: biển tầm thấp `DEN_EXIT_THAP`, EXIT chỉ hướng trong phòng lớn không có hành lang, đèn sự cố trong phòng lớn và buồng thang (xem phép tính 17).
+## Chưa tự làm
+Biển tầm thấp `DEN_EXIT_THAP` (5.2.3), EXIT chỉ hướng trong phòng lớn không có hành lang, đèn sự cố trong phòng lớn và buồng thang (xem phép tính 17).
 
 Nguyên văn điều khoản: `01_TRI_THUC/09_DEN_LOA_SU_CO/tcvn13456-2022-nguyen-van.md`.

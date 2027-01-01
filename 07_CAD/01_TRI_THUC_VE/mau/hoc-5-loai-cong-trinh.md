@@ -28,9 +28,10 @@ Nguồn: cùng bộ 52 công trình với `hoc-bao-chay-dia-chi.md`; phần bố
 - Ba ký hiệu EXIT: mũi tên trái, phải, hai hướng. Bảng ký hiệu ghi cả ba chung một dòng.
 
 ## 4. Luật ĐỀ XUẤT đã đưa vào plugin, chờ người dùng chốt
-Thao tác `chuong_nut_den`, `den_exit`: bước 1 tìm lối ra rồi dừng, bước 2 có `loi_ra` mới đặt. Trị số đề xuất nằm ở tệp dữ liệu trong `03_DU_LIEU/` (khoá `de_xuat`), sửa số ở đó, không phải sửa mã.
-1. Mỗi lối ra của tầng một nút ấn; hai lối ra cách nhau dưới 5 m dùng chung một nút.
-2. Chuông hoặc còi đèn luôn đi cặp nút. Phòng hát, phòng ngủ thêm một cái trong phòng.
-3. Hệ thường: đèn báo phòng ngoài mỗi phòng kín có đầu báo. Hệ địa chỉ: mặc định không đặt, vì tủ đã hiện vị trí đầu báo.
-4. EXIT: trên cửa ra, cửa buồng thang, cửa phòng có từ hai lối ra; trong hành lang đặt thêm biển chỉ hướng để không chỗ nào vượt cự ly quy chuẩn.
-5. Đèn sự cố cạnh mỗi EXIT; không khai thông số đèn thì rải bước 8 m và cảnh báo chưa tính độ rọi.
+Thao tác `chuong_nut_den`, `den_exit`. Các số dưới đây sửa ở `03_DU_LIEU/bo_tri_chuong_exit.json` (khoá có `de_xuat`), không phải sửa mã. Điều khoản bắt buộc ở `ve/bao_chay/chuong_nut_den.md`, `ve/den-exit-su-co.md`.
+1. **Nút ấn:** mỗi lối ra của tầng một nút, gắn tường phía người đi tới, cạnh mép cửa, phía không bị cánh cửa che; hai lối ra của cùng một chỗ cách nhau dưới 5 m dùng chung một nút. Phòng từ 100 m2 cũng xét quãng đường tới nút như hành lang.
+2. **Chuông hoặc còi đèn:** luôn đi cặp nút, sát cạnh, cùng mặt tường; mã tổ hợp `BC_TOHOP` thì một khối thay cả hai. Phòng hát, phòng ngủ (nhận theo từ trong tên phòng) thêm một cái trong phòng, trên tường có cửa. Không đặt trong WC, kho, phòng kỹ thuật.
+3. **Đèn báo phòng:** hệ thường đặt ngoài cửa mỗi phòng có đầu báo, trên tường phía hành lang, sát mép cửa. Hệ địa chỉ mặc định không đặt, vì tủ đã hiện vị trí đầu báo; cần thì `"den_phong":true`.
+4. **EXIT:** ký hiệu ở phía người đi tới, sát tường, giữa ô cửa. Biển chỉ hướng ở chỗ rẽ, ngã ba; từ chỗ rẽ thấy ngay EXIT trên cửa thì không thêm. Mũi tên theo quãng đường ngắn nhất, hai phía xấp xỉ nhau thì dùng biển hai hướng.
+5. **Đèn sự cố:** cạnh mỗi EXIT trên cửa; không khai thông số đèn thì rải dọc hành lang bước 8 m và cảnh báo chưa tính độ rọi.
+6. **Sơ đồ chỉ dẫn:** mỗi lối ra một cái trên tường cạnh cửa.
