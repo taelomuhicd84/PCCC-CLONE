@@ -24,7 +24,7 @@ namespace TKPCCC
         static bool TT_DrLaPhuongTien(string ma)
         {
             string s = ma.ToUpperInvariant();
-            return s == "BC_TT" || s.StartsWith("BC_NUTAN") || s == "BC_TOHOP" || s == "HVT_TU" || s.StartsWith("BINH_");
+            return s == "BC_TT" || s.StartsWith("BC_NUTAN") || s.StartsWith("BC_TOHOP") || s == "HVT_TU" || s.StartsWith("BINH_");
         }
 
         static List<PhongDr> TT_DrPhong(List<MatBangMp> ds, double buoc)

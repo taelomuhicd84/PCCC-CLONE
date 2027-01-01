@@ -129,16 +129,16 @@ namespace TKPCCC.KhoiLuong
         static bool TrenTran(string ma)
         {
             return ma.StartsWith("BC_KHOI", StringComparison.Ordinal) || ma.StartsWith("BC_NHIET", StringComparison.Ordinal)
-                || new[] { "BC_HON_HOP", "BC_LOA_TRAN", "BC_CHI_THI_HL", "BC_MODULE", "BC_ZM", "BC_CM", "BC_R2ML", "BC_ISO", "BC_DTCD" }.Contains(ma);
+                || new[] { "BC_HON_HOP", "BC_HON_HOP_DC", "BC_LOA_TRAN", "BC_CHI_THI_HL", "BC_MODULE", "BC_ZM", "BC_CM", "BC_R2ML", "BC_IO", "BC_ISO", "BC_DTCD" }.Contains(ma);
         }
 
-        static bool HoChuong(string ma) { return ma == "BC_CHUONG" || ma == "BC_CHUONG_DC" || ma == "BC_COI_DEN" || ma == "BC_DEN"; }
+        static bool HoChuong(string ma) { return ma == "BC_CHUONG" || ma == "BC_CHUONG_DC" || ma.StartsWith("BC_COI_DEN", StringComparison.Ordinal) || ma == "BC_DEN"; }
 
         /// Mã quy ước cao lắp: CAO_<mã>, không có thì theo họ thiết bị. "" = chưa có quy ước (vd đèn tầm thấp, loa nén, đầu báo tia chiếu).
         static string MaCao(string ma, bool tinHieu, BoDuLieu d)
         {
             if (d.QuyUoc.Any(q => q.Ma == "CAO_" + ma)) return "CAO_" + ma;
-            if (ma == "BC_TOHOP") return tinHieu ? "CAO_BC_NUTAN" : "CAO_BC_CHUONG"; // dây tín hiệu xuống nút ấn, dây nguồn tới chuông
+            if (ma.StartsWith("BC_TOHOP", StringComparison.Ordinal)) return tinHieu ? "CAO_BC_NUTAN" : "CAO_BC_CHUONG"; // dây tín hiệu xuống nút ấn, dây nguồn tới chuông
             if (ma == "BC_NUTAN_DC") return "CAO_BC_NUTAN";
             if (HoChuong(ma)) return "CAO_BC_CHUONG";
             return ma.StartsWith("DEN_", StringComparison.Ordinal) && ma != "DEN_EXIT_THAP" ? "CAO_DEN" : "";
@@ -152,7 +152,7 @@ namespace TKPCCC.KhoiLuong
         {
             List<Net> cham = day.Where(n => Hop(n, muc) && ChamKhung(n, t)).OrderBy(n => CachNet(t.X, t.Y, n)).ToList();
             Net th = cham.FirstOrDefault(n => n.TinHieu), ng = cham.FirstOrDefault(n => !n.TinHieu);
-            if (t.Ma == "BC_TOHOP") return new[] { th, ng }.Where(n => n != null).ToList();
+            if (t.Ma.StartsWith("BC_TOHOP", StringComparison.Ordinal)) return new[] { th, ng }.Where(n => n != null).ToList();
             Net chon = HoChuong(t.Ma) || muc == "DEN" ? ng ?? th : th ?? ng;
             return chon == null ? new List<Net>() : new List<Net> { chon };
         }
