@@ -19,7 +19,7 @@ namespace TKPCCC
         /// Biển tính vào khoảng cách 5.2.6: EXIT trên cửa, EXIT chỉ hướng; không kể biển tầm thấp.
         static bool ExLaBien(string ma) { return TT_DrLaBien(ma) && !ma.StartsWith("DEN_EXIT_THAP", StringComparison.OrdinalIgnoreCase); }
 
-        /// hop, loi_ra; moi_phong, so_do; den:{phi, beta | i0, beta | bang, cao, mf}. Không có loi_ra: chỉ trả danh sách lối ra, không vẽ.
+        /// hop, loi_ra; la_phong; moi_phong, so_do; den:{phi, beta | i0, beta | bang, cao, mf}. Không có loi_ra: chỉ trả danh sách lối ra, không vẽ.
         static void OpDenExit(GoiSpec g, Dictionary<string, object> o)
         {
             Dictionary<string, object> den = null;
@@ -43,6 +43,8 @@ namespace TKPCCC
                     if (den == null) { foreach (int i in di) ExSuCoBuoc(n, coS, i, tim[i]); if (di.Count > 0) n.Bao.Add("đèn sự cố trong hành lang rải theo bước " + SoVn.VietGon(BtSo("suco_buoc"), 1) + " m (đề xuất), chưa tính độ rọi: có thông số đèn thì gọi kèm \"den\" (" + BtCanCu("suco_do_roi") + ")"); }
                     else if (di.Count > 0) ExSuCoTinh(n, coS, di, den);
                 }
+                // Dựng biến thể mũi tên trước khi vẽ: block thay mẫu không tách được mũi tên thì báo lỗi lúc bản vẽ còn nguyên
+                foreach (string b in ds.SelectMany(n => n.Dat).Select(d => d.Bien).Where(b => b != "").Distinct().ToList()) BtBienTheHuong(g, b);
                 kq = BtVe(g, ds);
             }
             kq["op"] = "den_exit"; g.KqDoc.Add(kq);
@@ -59,7 +61,7 @@ namespace TKPCCC
                 if (r != null) mb.Cua.Add(new CuaMp { Loai = c.Loai, X = c.X, Y = c.Y, A = r.Trong, B = -1 });
                 else if (c.A >= 0 && c.B >= 0 && !BtLaThang(mb.Phong[c.A]) && !BtLaThang(mb.Phong[c.B])) mb.Cua.Add(c);
             }
-            foreach (BtLoiRa r in n.Ra) ExMotCua(n, r.Trong, r.C, coE, coS, r.Noi);
+            foreach (BtLoiRa r in n.Ra) ExMotCua(n, r.Trong, r.C, coE, coS, r.Noi, r.Lech);
             for (int i = 0; i < mb.Phong.Count; i++)
             {
                 PhongMp p = mb.Phong[i]; if (p.LyDoBo != "" || BtLoiDi(p) || BtLaThang(p)) continue;
@@ -69,13 +71,15 @@ namespace TKPCCC
             }
         }
 
-        static void ExMotCua(BtNen n, int i, CuaMp c, BtCo coE, BtCo coS, string lyDo)
+        /// lech: m từ giữa ô dọc theo ô tới chỗ đặt biển.
+        static void ExMotCua(BtNen n, int i, CuaMp c, BtCo coE, BtCo coS, string lyDo, double lech = 0)
         {
-            BtDo e = BtCoSan(n, i, c.X, c.Y, c.Rong / 2 + 0.5, m => ExLaBien(m) && !ExLaHuong(m));
+            double x = c.X + c.Ux * lech, y = c.Y + c.Uy * lech;
+            BtDo e = BtCoSan(n, i, x, y, lech == 0 ? c.Rong / 2 + 0.5 : BtSo("loi_ra_bat"), m => ExLaBien(m) && !ExLaHuong(m));
             if (e == null)
             {
-                e = BtTrenCua(n, i, c, coE);
-                if (n.Chan.Exists(k => BtCham(k, e.K, 0))) n.Bao.Add("biển EXIT ở cửa " + n.O(c.X, c.Y) + " đè thiết bị có sẵn: dời thiết bị đó");
+                e = BtTrenCua(n, i, c, coE); if (lech != 0) e = BtGan(i, e.Fx + c.Ux * lech, e.Fy + c.Uy * lech, e.Nx, e.Ny, coE);
+                if (n.Chan.Exists(k => BtCham(k, e.K, 0))) n.Bao.Add("biển EXIT ở cửa " + n.O(x, y) + " đè thiết bị có sẵn: dời thiết bị đó");
             }
             n.Them(BtGhi(e, lyDo, BtCanCu("exit_cua")));
             BtDo s = BtCoSan(n, i, c.X, c.Y, c.Rong / 2 + 1.5, TT_DrLaDen);
@@ -85,56 +89,86 @@ namespace TKPCCC
                 double sg = c.A == i ? 1 : -1, nx = -c.Uy * sg, ny = c.Ux * sg, xa = (c.Ux < -1e-6 || c.Ux < 1e-6 && c.Uy < 0 ? -1 : 1) * (coE.A + coS.A + BT_HO);
                 foreach (double d in new double[] { xa, -xa })
                 {
-                    double a = Math.Abs(e.Nx) + Math.Abs(e.Ny) > 0 ? 0 : (e.Fx - c.X) * c.Ux + (e.Fy - c.Y) * c.Uy; BtDo m = BtTrenCua(n, i, c, coS);
+                    double a = Math.Abs(e.Nx) + Math.Abs(e.Ny) > 0 ? lech : (e.Fx - c.X) * c.Ux + (e.Fy - c.Y) * c.Uy; BtDo m = BtTrenCua(n, i, c, coS);
                     double dx = c.Ux * (d + a), dy = c.Uy * (d + a); m = BtGan(i, m.Fx + dx, m.Fy + dy, nx, ny, coS);
                     bool lot = new double[] { -1, 1 }.All(k => n.Mb.Phong[i].Trong(m.Fx + c.Ux * k * coS.A + nx * coS.B, m.Fy + c.Uy * k * coS.A + ny * coS.B) && !n.Mb.Vach.TrongTuong(m.Fx + c.Ux * k * coS.A + nx * 0.03, m.Fy + c.Uy * k * coS.A + ny * 0.03, LoaiVach.Tuong));
                     if (lot && !n.Chan.Exists(k => BtCham(k, m.K, 0.02)) && !n.Chu.Exists(k => BtCham(k, m.K, 0.02))) { s = m; break; }
                 }
                 if (s == null) { List<BtDo> b = BtCanhCua(n, i, c, coS.A, 0, coS); if (b != null) s = b[0]; }
             }
-            if (s == null) n.Bao.Add("cửa " + n.O(c.X, c.Y) + ": không còn chỗ cho đèn sự cố cạnh biển EXIT"); else n.Them(BtGhi(s, "cạnh EXIT " + lyDo, BtCanCu("suco_cho")));
+            if (s == null) n.Bao.Add("cửa " + n.O(x, y) + ": không còn chỗ cho đèn sự cố cạnh biển EXIT"); else n.Them(BtGhi(s, "cạnh EXIT " + lyDo, BtCanCu("suco_cho")));
         }
 
         static void ExSoDo(BtNen n, BtCo co)
         {
             foreach (BtLoiRa r in n.Ra)
             {
-                string lyDo = "cạnh lối ra " + n.O(r.C.X, r.C.Y); BtDo san = BtCoSan(n, r.Trong, r.C.X, r.C.Y, r.C.Rong / 2 + BtSo("tim_cho_trong") + 0.5, m => m.Equals(EX_SODO, StringComparison.OrdinalIgnoreCase));
+                string lyDo = "cạnh lối ra " + n.O(r.P[0], r.P[1]); BtDo san = BtCoSan(n, r.Trong, r.C.X, r.C.Y, r.C.Rong / 2 + BtSo("tim_cho_trong") + 0.5, m => m.Equals(EX_SODO, StringComparison.OrdinalIgnoreCase));
                 List<BtDo> b = san != null ? new List<BtDo> { san } : BtCanhCua(n, r.Trong, r.C, BtSo("so_do_cach_cua"), 0, co);
                 if (b == null) n.Bao.Add(lyDo + ": không còn chỗ tường cho sơ đồ chỉ dẫn"); else n.Them(BtGhi(b[0], lyDo, BtCanCu("so_do")));
             }
         }
 
         // ---------- chỉ hướng ----------
+        /// Một nhánh tim của hành lang, sảnh số Phong.
+        class ExNhanh
+        {
+            public int Phong; public NhanhTim T; public double Ux, Uy;
+            public ExNhanh(int phong, NhanhTim t) { Phong = phong; T = t; Ux = (t.X1 - t.X0) / t.Dai; Uy = (t.Y1 - t.Y0) / t.Dai; }
+            public double Doc(double[] p) { return (p[0] - T.X0) * Ux + (p[1] - T.Y0) * Uy; }
+            public double Ngang(double[] p) { return Math.Abs((p[1] - T.Y0) * Ux - (p[0] - T.X0) * Uy); }
+            public double[] Tai(double s) { return new double[] { T.X0 + Ux * s, T.Y0 + Uy * s, Phong }; }
+            /// Chỗ trên nhánh gần p nhất.
+            public double[] Gan(double[] p) { return Tai(Math.Max(0, Math.Min(T.Dai, Doc(p)))); }
+            public bool CatNgang(ExNhanh o) { return Math.Abs(Ux * o.Uy - Uy * o.Ux) >= 0.3; }
+        }
+
         static void ExHuong(BtNen n, BtCo co, Dictionary<int, List<NhanhTim>> tim, double max)
         {
             // Biển trong phòng không nhìn thấy từ hành lang nên không tính vào khoảng cách dọc hành lang
-            List<double[]> bien = n.Dat.Where(d => ExLaBien(d.Ma) && tim.ContainsKey(d.Phong)).Select(BtDiem).ToList();
-            foreach (TbMp t in n.Mb.Tb.Where(t => ExLaBien(t.Ma) && tim.ContainsKey(t.Phong))) if (!bien.Exists(p => p[0] == t.Xt && p[1] == t.Yt)) bien.Add(new double[] { t.Xt, t.Yt, t.Phong });
-            double gan = BtSo("huong_gan_cua"); List<double[]> mau = new List<double[]>();
+            Func<List<BtDo>> bien = () => n.Dat.Where(d => ExLaBien(d.Ma) && tim.ContainsKey(d.Phong)).Concat(n.Mb.Tb.Where(t => ExLaBien(t.Ma) && tim.ContainsKey(t.Phong) && !n.Dat.Exists(d => d.CoSan && d.Fx == t.Xt && d.Fy == t.Yt)).Select(BtTuTb)).ToList();
+            List<ExNhanh> nhanh = new List<ExNhanh>(); List<double[]> mau = new List<double[]>();
             foreach (KeyValuePair<int, List<NhanhTim>> k in tim)
             {
-                int i = k.Key; List<double[]> doc = k.Value.SelectMany(t => ExMauNhanh(n, i, t)).ToList(); if (doc.Count == 0) continue;
-                if (n.Ra.TrueForAll(r => n.Duong.Tu(r.P)(doc[0]) == double.MaxValue)) { n.Bao.Add(n.Mb.Phong[i].Ten + " (" + n.O(doc[0][0], doc[0][1]) + "): không thấy đường đi tới lối ra nào đã khai, chưa đặt biển chỉ hướng. Thiếu lối ra thì thêm vào loi_ra, cửa chưa nhận được thì vẽ lại"); continue; }
-                mau.AddRange(doc);
-                List<double[]> nga = ExNga(k.Value, i);
-                foreach (double[] p in nga)
-                {
-                    // Từ chỗ rẽ nhìn thấy ngay biển trên cửa thì biển đó đã chỉ đường
-                    if (n.Dat.Exists(d => d.Ma.Equals(EX_CUA, StringComparison.OrdinalIgnoreCase) && d.Phong == i && TinhDoRoi.Cach(BtDiem(d), p) <= gan && !n.Mb.Vach.BiChan(p[0], p[1], BtDiem(d)[0], BtDiem(d)[1], LoaiVach.Tuong))) continue;
-                    BtDo san = BtCoSan(n, i, p[0], p[1], BtSo("tim_cho_trong") + k.Value.Max(t => t.Rong) / 2, ExLaHuong);
-                    if (san != null) { n.Them(BtGhi(san, "chỗ rẽ " + n.O(p[0], p[1]), BtCanCu("exit_huong"))); continue; }
-                    BtDo b = ExGanHuong(n, co, k.Value, p);
-                    if (b == null) { n.Bao.Add("chỗ rẽ " + n.O(p[0], p[1]) + " ở " + n.Mb.Phong[i].Ten + ": không còn mảng tường trống cho biển chỉ hướng"); continue; }
-                    n.Them(BtGhi(b, "chỗ rẽ " + n.O(p[0], p[1]) + ": " + b.LyDo, BtCanCu("exit_huong"))); bien.Add(BtDiem(b));
-                }
+                List<double[]> doc = k.Value.SelectMany(t => ExMauNhanh(n, k.Key, t)).ToList(); if (doc.Count == 0) continue;
+                if (n.Ra.TrueForAll(r => n.Duong.Tu(r.P)(doc[0]) == double.MaxValue)) { n.Bao.Add(n.Mb.Phong[k.Key].Ten + " (" + n.O(doc[0][0], doc[0][1]) + "): không thấy đường đi tới lối ra nào đã khai, chưa đặt biển chỉ hướng. Thiếu lối ra thì thêm vào loi_ra, cửa chưa nhận được thì vẽ lại"); continue; }
+                mau.AddRange(doc); nhanh.AddRange(k.Value.Select(t => new ExNhanh(k.Key, t)));
             }
             if (mau.Count == 0) return;
-            Func<double[], BtDo> dat = p => { BtDo b = ExGanHuong(n, co, tim[(int)p[2]], p); return b == null ? null : BtGhi(b, "hành lang dài: " + b.LyDo, BtCanCu("exit_cach")); };
-            List<double[]> con = BtPhu(n, bien, mau, mau, max, dat); double ho = BtChiaKhe(n, bien, mau, max, dat);
+            foreach (double[] p in ExNga(n, nhanh))
+            {
+                List<ExNhanh> qua = ExQua(n, nhanh, p); double rong = qua.Max(t => t.T.Rong), xa = BtSo("tim_cho_trong") + rong / 2; string noi = "chỗ rẽ " + n.O(p[0], p[1]);
+                List<List<double[]>> canh = ExCanh(n, qua, p); List<BtDo> co0 = bien();
+                // Từ chỗ rẽ và từ mọi nhánh đều nhìn thấy biển trên cửa ngay cạnh thì biển đó đã chỉ đường
+                if (co0.Exists(d => !ExLaHuong(d.Ma) && TinhDoRoi.Cach(BtDiem(d), p) <= BtSo("huong_gan_cua") && ExNhin(n, d, p) && canh.TrueForAll(c => ExThay(n, new List<BtDo> { d }, c)))) continue;
+                BtDo b = qua.Select(t => t.Phong).Distinct().Select(i => BtCoSan(n, i, p[0], p[1], Math.Sqrt(xa * xa + rong * rong / 4), ExLaHuong)).FirstOrDefault(d => d != null);
+                if (b != null) { n.Them(BtGhi(b, noi, BtCanCu("exit_huong"))); continue; }
+                // Nhánh chưa nhìn thấy biển nào thì đáng kể hơn hẳn nhánh đã thấy
+                List<int> can = canh.Select(c => ExThay(n, co0, c) ? 1 : 10).ToList();
+                b = ExGanHuong(n, co, nhanh, p, xa, d => canh.Select((c, k) => ExThay(n, new List<BtDo> { d }, c) ? can[k] : 0).Sum());
+                if (b == null) { n.Bao.Add(noi + " ở " + n.Mb.Phong[(int)p[2]].Ten + ": không còn mảng tường trống cho biển chỉ hướng"); continue; }
+                n.Them(BtGhi(b, noi + ": " + b.LyDo, BtCanCu("exit_huong")));
+            }
+            List<double[]> cho = bien().Select(BtDiem).ToList();
+            Func<double[], BtDo> dat = p => { BtDo b = ExGanHuong(n, co, nhanh, p, BtSo("tim_cho_trong"), null); return b == null ? null : BtGhi(b, "hành lang dài: " + b.LyDo, BtCanCu("exit_cach")); };
+            List<double[]> con = BtPhu(n, cho, mau, mau, max, dat); double ho = BtChiaKhe(n, cho, mau, max, dat);
             if (con.Count > 0) n.Bao.Add("có chỗ trong hành lang cách biển gần nhất quá " + SoVn.VietGon(max, 1) + " m, vd " + n.O(con[0][0], con[0][1]) + ": tự đặt thêm biển chỉ hướng");
-            if (ho == double.MaxValue) n.Bao.Add("có biển EXIT không tìm được đường đi tới biển khác: chưa kiểm được khoảng cách " + SoVn.VietGon(max, 1) + " m");
+            if (ho == double.MaxValue) n.Bao.Add("biển EXIT nằm ở các khu không có đường đi nối nhau: khoảng cách " + SoVn.VietGon(max, 1) + " m kiểm riêng trong từng khu, hai khu có thông nhau thì soát cửa");
             else if (ho > max + 1e-6) n.Bao.Add("hai biển EXIT kề nhau còn cách " + SoVn.VietGon(ho, 1) + " m, quá " + SoVn.VietGon(max, 1) + " m (" + BtCanCu("exit_cach") + ")");
+
+            // Chỗ nào trong hành lang chưa nhìn thấy biển nào (lối ra trong hốc, chỗ rẽ không dựng được tim): thêm biển thấy được từ nhiều chỗ nhất
+            Func<List<double[]>> khuat = () =>
+            {
+                List<BtDo> co1 = bien(); List<double[]> thay = mau.FindAll(p => co1.Exists(d => ExNhin(n, d, p))), mat = mau.Except(thay).ToList();
+                return mat.FindAll(p => !thay.Exists(q => TinhDoRoi.Cach(p, q) <= 1 && !n.Mb.Vach.BiChan(p[0], p[1], q[0], q[1]))); // bước một hai bước là thấy thì thôi
+            };
+            for (con = khuat(); con.Count > 0; con = khuat())
+            {
+                KiemEsc();
+                BtDo b = BtThua(con, 40).Select(p => ExGanHuong(n, co, nhanh, p, BtSo("tim_cho_trong"), null)).Where(d => d != null).Select(d => new { D = d, So = con.Count(p => ExNhin(n, d, p)), Xa = n.Ra.Min(r => n.Duong.Tu(r.P)(BtDiem(d))) }).Where(x => x.So > 0).OrderByDescending(x => x.So).ThenBy(x => x.Xa).Select(x => x.D).FirstOrDefault();
+                if (b == null) { n.Bao.Add("có chỗ trong hành lang không nhìn thấy biển EXIT nào, vd " + n.O(con[0][0], con[0][1]) + " (" + n.Mb.Phong[(int)con[0][2]].Ten + "): tự đặt thêm biển chỉ hướng"); break; }
+                n.Them(BtGhi(b, "chỗ không nhìn thấy biển nào: " + b.LyDo, BtCanCu("exit_huong")));
+            }
         }
 
         static IEnumerable<double[]> ExMauNhanh(BtNen n, int i, NhanhTim t)
@@ -143,62 +177,99 @@ namespace TKPCCC
             for (int k = 0; k <= so; k++) { double x = t.X0 + (t.X1 - t.X0) * k / so, y = t.Y0 + (t.Y1 - t.Y0) * k / so; if (n.Mb.Phong[i].Trong(x, y)) yield return new double[] { x, y, i }; }
         }
 
-        /// Chỗ rẽ, ngã ba, ngã tư: nơi hai nhánh tim khác phương gặp nhau. Hốc ngắn hơn bề rộng đường không phải nhánh.
-        static List<double[]> ExNga(List<NhanhTim> tim, int i)
+        /// Đứng ở p nhìn thấy mặt biển b: ở phía trước biển, không có tường, cửa che. Biển có sẵn không biết quay mặt đâu thì chỉ xét vật che.
+        static bool ExNhin(BtNen n, BtDo b, double[] p)
         {
-            List<double[]> kq = new List<double[]>(); List<NhanhTim> ds = tim.FindAll(t => t.Dai > t.Rong + 0.5);
+            double[] f = BtDiem(b);
+            return (b.CoSan || (p[0] - b.Fx) * b.Nx + (p[1] - b.Fy) * b.Ny > 0.05) && !n.Mb.Vach.BiChan(p[0], p[1], f[0], f[1], LoaiVach.Tuong | LoaiVach.Cua);
+        }
+        /// Người đi dọc nhánh thấy một trong các biển ở gần như mọi chỗ (từ 8 phần 10 số điểm).
+        static bool ExThay(BtNen n, List<BtDo> bien, List<double[]> canh) { return canh.Count(p => bien.Exists(b => ExNhin(n, b, p))) >= 0.8 * canh.Count; }
+
+        /// Chỗ rẽ, ngã ba, ngã tư {x, y, phòng}: nơi hai nhánh tim khác phương gặp nhau, kể cả hai nhánh ở hai vùng thông nhau. Nhánh hành lang mở vào sảnh dừng ở mép sảnh
+        /// nên được hụt tới nửa bề rộng nhánh kia. Hốc ngắn hơn bề rộng đường không phải nhánh.
+        static List<double[]> ExNga(BtNen n, List<ExNhanh> tim)
+        {
+            List<double[]> kq = new List<double[]>(); List<ExNhanh> ds = tim.FindAll(t => t.T.Dai > t.T.Rong + 0.5);
             for (int a = 0; a < ds.Count; a++)
                 for (int b = a + 1; b < ds.Count; b++)
                 {
-                    NhanhTim p = ds[a], q = ds[b]; double ux = (p.X1 - p.X0) / p.Dai, uy = (p.Y1 - p.Y0) / p.Dai, vx = (q.X1 - q.X0) / q.Dai, vy = (q.Y1 - q.Y0) / q.Dai, sin = ux * vy - uy * vx;
-                    if (Math.Abs(sin) < 0.3) continue;
-                    double s = ((q.X0 - p.X0) * vy - (q.Y0 - p.Y0) * vx) / sin, t = ((q.X0 - p.X0) * uy - (q.Y0 - p.Y0) * ux) / sin;
-                    if (s < -0.3 || s > p.Dai + 0.3 || t < -0.3 || t > q.Dai + 0.3) continue;
-                    double[] x = { p.X0 + ux * s, p.Y0 + uy * s, i };
+                    ExNhanh p = ds[a], q = ds[b]; if (!p.CatNgang(q)) continue;
+                    double s = ((q.T.X0 - p.T.X0) * q.Uy - (q.T.Y0 - p.T.Y0) * q.Ux) / (p.Ux * q.Uy - p.Uy * q.Ux); double[] x = p.Tai(s);
+                    x[2] = ExVung(n, p.Phong, x) >= 0 ? p.Phong : q.Phong;
+                    if (ExVung(n, (int)x[2], x) < 0 || !ExTren(n, p, x, q.T.Rong / 2) || !ExTren(n, q, x, p.T.Rong / 2)) continue;
                     if (!kq.Exists(k => TinhDoRoi.Cach(k, x) < 1.5)) kq.Add(x);
                 }
             return kq;
         }
+        /// i nếu điểm p nằm trong phòng i, không thì -1.
+        static int ExVung(BtNen n, int i, double[] p) { return n.Mb.Phong[i].Trong(p[0], p[1]) ? i : -1; }
+        /// Điểm x nằm trên nhánh t hoặc trên phần kéo dài không quá du m, giữa hai chỗ không có tường.
+        static bool ExTren(BtNen n, ExNhanh t, double[] x, double du) { double[] g = t.Gan(x); return TinhDoRoi.Cach(g, x) <= du + 0.3 && t.Ngang(x) < 0.5 && !n.Mb.Vach.BiChan(x[0], x[1], g[0], g[1], LoaiVach.Tuong); }
+        /// Các nhánh đi qua điểm p.
+        static List<ExNhanh> ExQua(BtNen n, List<ExNhanh> tim, double[] p) { return tim.FindAll(t => ExTren(n, t, p, tim.Where(o => o != t && o.CatNgang(t) && o.Ngang(p) < 0.5).Select(o => o.T.Rong / 2).DefaultIfEmpty(0).Max())); }
 
-        /// Biển chỉ hướng gắn lên tường dọc theo phương đi tiếp ở điểm p trên tim đường. LyDo = mũi tên chỉ đâu. null = không còn chỗ tường.
-        static BtDo ExGanHuong(BtNen n, BtCo co, List<NhanhTim> tim, double[] p)
+        /// Các ngả từ chỗ rẽ p: điểm mẫu dọc mỗi nửa nhánh, bỏ đoạn còn nằm trong chỗ giao.
+        static List<List<double[]>> ExCanh(BtNen n, List<ExNhanh> qua, double[] p)
         {
-            int i = (int)p[2]; PhongMp ph = n.Mb.Phong[i]; double lech = BtSo("hai_huong_lech");
-            List<Func<double[], double>> ra = n.Ra.Select(r => n.Duong.Tu(r.P)).ToList(); double tot = double.MaxValue, vx = 0, vy = 0, nguoc = double.MaxValue;
-            List<NhanhTim> qua = tim.FindAll(t => { double ux = (t.X1 - t.X0) / t.Dai, uy = (t.Y1 - t.Y0) / t.Dai, s = (p[0] - t.X0) * ux + (p[1] - t.Y0) * uy; return s > -0.5 && s < t.Dai + 0.5 && Math.Abs((p[1] - t.Y0) * ux - (p[0] - t.X0) * uy) < 0.5; });
-            foreach (NhanhTim t in qua)
-            {
-                double ux = (t.X1 - t.X0) / t.Dai, uy = (t.Y1 - t.Y0) / t.Dai; const double B = 0.5; // m: bước thử về mỗi phía
-                double[] a = { p[0] + ux * B, p[1] + uy * B, i }, b = { p[0] - ux * B, p[1] - uy * B, i }; bool coA = ph.Trong(a[0], a[1]), coB = ph.Trong(b[0], b[1]);
-                double da = double.MaxValue, db = double.MaxValue;
-                foreach (Func<double[], double> f in ra)
+            List<List<double[]>> kq = new List<List<double[]>>();
+            foreach (ExNhanh t in qua)
+                foreach (int dau in new int[] { 1, -1 })
                 {
-                    double xa = f(p); if (xa == double.MaxValue) continue;
-                    double fa = coA ? f(a) : double.MaxValue, fb = coB ? f(b) : double.MaxValue;
-                    if (fa < xa - 0.05 && fa <= fb) da = Math.Min(da, xa); else if (fb < xa - 0.05) db = Math.Min(db, xa);
+                    List<double[]> c = new List<double[]>(); double s0 = t.Doc(p);
+                    for (double d = qua.Where(o => o != t).Select(o => o.T.Rong / 2).DefaultIfEmpty(0).Max() + 0.5; d <= t.T.Dai; d += 0.5) { double s = s0 + dau * d; if (s >= 0 && s <= t.T.Dai && ExVung(n, t.Phong, t.Tai(s)) >= 0) c.Add(t.Tai(s)); }
+                    if (c.Count > 1) kq.Add(c);
                 }
-                if (Math.Min(da, db) < tot - 1e-6) { tot = Math.Min(da, db); nguoc = Math.Max(da, db); int d = da <= db ? 1 : -1; vx = ux * d; vy = uy * d; }
+            return kq;
+        }
+
+        /// Hướng người ở q trên nhánh t đi tới lối ra gần nhất: {vx, vy, quãng đường, quãng đường tới lối ra gần nhất của phía ngược lại}.
+        /// null = ở q phải rẽ sang nhánh khác, hoặc đang ngay ngang cửa: biển dọc nhánh t sẽ chỉ sai.
+        static double[] ExDi(BtNen n, List<ExNhanh> tim, ExNhanh t, double[] q)
+        {
+            const double B = 0.5; // m: bước thử về mỗi phía
+            List<double[]> huong = new List<double[]>(), thu = new List<double[]>();
+            foreach (ExNhanh o in new ExNhanh[] { t }.Concat(tim.Where(o => o != t && o.CatNgang(t) && o.Ngang(q) <= o.T.Rong / 2 && TinhDoRoi.Cach(o.Gan(q), q) <= Math.Max(t.T.Rong, o.T.Rong) / 2 + 0.3)))
+                foreach (int dau in new int[] { 1, -1 })
+                {
+                    double[] a = { q[0] + o.Ux * dau * B, q[1] + o.Uy * dau * B, 0 }; int i = ExVung(n, t.Phong, a); if (i < 0) i = ExVung(n, o.Phong, a); a[2] = i;
+                    huong.Add(new double[] { o.Ux * dau, o.Uy * dau }); thu.Add(i < 0 || n.Mb.Vach.BiChan(q[0], q[1], a[0], a[1], LoaiVach.Tuong) ? null : a);
+                }
+            double[] xa = huong.Select(h => double.MaxValue).ToArray(); double gan = double.MaxValue;
+            foreach (BtLoiRa r in n.Ra)
+            {
+                Func<double[], double> f = n.Duong.Tu(r.P); double d = f(q), giam = 0.05; int k = -1; if (d == double.MaxValue) continue;
+                gan = Math.Min(gan, d);
+                // So phần quãng đường giảm được: nhiều nhánh cùng rút ngắn thì nhánh giảm nhiều nhất mới là đường đi
+                for (int h = 0; h < thu.Count; h++) { double g = thu[h] == null ? 0 : d - f(thu[h]); if (g > giam + 1e-6) { giam = g; k = h; } }
+                if (k >= 0) xa[k] = Math.Min(xa[k], d);
             }
-            if (tot == double.MaxValue) return null;
-            bool hai = nguoc < double.MaxValue && nguoc - tot <= lech + 1e-6;
-            // Ở góc rẽ: tường đối diện nhánh người đi tới nhìn thấy trước
-            double ex = 0, ey = 0;
-            foreach (NhanhTim t in qua) { double mx = (t.X0 + t.X1) / 2 - p[0], my = (t.Y0 + t.Y1) / 2 - p[1], doc = mx * vx + my * vy; mx -= doc * vx; my -= doc * vy; ex += mx; ey += my; }
-            double[] uu = { -vy, vx }; if (ex * uu[0] + ey * uu[1] < -0.1) uu = new double[] { vy, -vx };
-            bool lechPhia = Math.Abs(ex * uu[0] + ey * uu[1]) > 0.1; double rong = qua.Max(t => t.Rong);
+            int m = xa[0] <= xa[1] ? 0 : 1;
+            return xa[m] == double.MaxValue || xa[m] > gan + 1e-6 ? null : new double[] { huong[m][0], huong[m][1], xa[m], xa[1 - m] };
+        }
+
+        /// Biển chỉ hướng gắn lên tường dọc nhánh, gần điểm p trên tim đường, cách không quá xa m; mũi tên luôn đúng với chỗ đặt. cham: điểm của một chỗ đặt, lấy chỗ cao điểm nhất rồi gần nhất;
+        /// null = lấy chỗ gần nhất. LyDo = mũi tên chỉ đâu. Trả null = không còn chỗ tường.
+        static BtDo ExGanHuong(BtNen n, BtCo co, List<ExNhanh> tim, double[] p, double xa, Func<BtDo, int> cham)
+        {
+            List<ExNhanh> qua = ExQua(n, tim, p); double lech = BtSo("hai_huong_lech"); BtDo tot = null; int diem = -1;
             foreach (bool neChu in new bool[] { true, false })
-                for (int k = 0; k <= (int)(BtSo("tim_cho_trong") / 0.1) * 2; k++)
-                    foreach (double phia in new double[] { 1, -1 })
+            {
+                for (int k = 0; k <= (int)(xa / 0.1) * 2; k++)
+                    foreach (ExNhanh t in qua)
                     {
-                        // Phía không ưu tiên chỉ xét khi phía kia đã dời quá 1 m
-                        int buoc = lechPhia && phia < 0 ? k - 20 : k; if (buoc < 0) continue;
-                        double dich = (buoc + 1) / 2 * 0.1 * (buoc % 2 == 1 ? 1 : -1), x = p[0] + vx * dich, y = p[1] + vy * dich;
-                        BtDo b = BtThu(n, i, x, y, uu[0] * phia, uu[1] * phia, co, rong + 1, 0, neChu);
-                        if (b == null) continue;
-                        bool phai = Math.Cos(b.Goc) * vx + Math.Sin(b.Goc) * vy > 0;
-                        b.Bien = hai ? "HAI" : phai ? "" : "TRAI"; b.LyDo = hai ? "hai phía xa lối ra gần như nhau (" + SoVn.VietGon(tot, 1) + " và " + SoVn.VietGon(nguoc, 1) + " m)" : "lối ra gần nhất cách " + SoVn.VietGon(tot, 1) + " m";
-                        return b;
+                        double[] q = t.Tai(t.Doc(p) + (k + 1) / 2 * 0.1 * (k % 2 == 1 ? 1 : -1)), v = ExVung(n, t.Phong, q) < 0 ? null : ExDi(n, tim, t, q); if (v == null) continue;
+                        foreach (double phia in new double[] { 1, -1 })
+                        {
+                            BtDo b = BtThu(n, t.Phong, q[0], q[1], -v[1] * phia, v[0] * phia, co, t.T.Rong + 1, 0, neChu); if (b == null) continue;
+                            bool hai = v[3] < double.MaxValue && v[3] - v[2] <= lech + 1e-6, phai = Math.Cos(b.Goc) * v[0] + Math.Sin(b.Goc) * v[1] > 0;
+                            b.Bien = hai ? "HAI" : phai ? "" : "TRAI"; b.LyDo = hai ? "hai phía xa lối ra gần như nhau (" + SoVn.VietGon(v[2], 1) + " và " + SoVn.VietGon(v[3], 1) + " m)" : "lối ra gần nhất cách " + SoVn.VietGon(v[2], 1) + " m";
+                            if (cham == null) return b;
+                            int d = cham(b); if (d > diem) { diem = d; tot = b; }
+                        }
                     }
+                if (tot != null) return tot;
+            }
             return null;
         }
 
@@ -221,6 +292,10 @@ namespace TKPCCC
                 Point3d tam = new Point3d((ht.Value.MinPoint.X + ht.Value.MaxPoint.X) / 2, (ht.Value.MinPoint.Y + ht.Value.MaxPoint.Y) / 2, 0);
                 dat = Matrix3d.Displacement(new Vector3d(h.MaxPoint.X - le - (ht.Value.MaxPoint.X - ht.Value.MinPoint.X) * co / 2 - tam.X, 0, 0)) * Matrix3d.Scaling(co, tam);
             }
+            bool bo; // nét đứng của khung cũng hẹp nhưng không phải mũi tên
+            if (!BtHop(g.Tr, goc, e => laTen(e) && HopBao(e).Value.MaxPoint.X - HopBao(e).Value.MinPoint.X > 0.01 * rong, out bo).HasValue)
+                throw new System.Exception("block " + a.Name + " đang dùng cho " + EX_HUONG + ": không tách được mũi tên (hình là một khối liền, hoặc mũi tên dài gần hết biển) nên không dựng được biển " + (kieu == "HAI" ? "hai hướng" : "chỉ trái")
+                    + ". Vẽ mũi tên thành nét riêng ngắn hơn biển, hoặc vẽ sẵn block " + ten + " trong bản vẽ");
             BlockTableRecord b = new BlockTableRecord { Name = ten, Origin = a.Origin, Units = a.Units };
             bt.UpgradeOpen(); ObjectId id = bt.Add(b); g.Tr.AddNewlyCreatedDBObject(b, true);
             foreach (ObjectId x in a)
@@ -264,7 +339,7 @@ namespace TKPCCC
                     }
                 n.Bao.Add(n.Mb.Phong[i].Ten + " " + n.O(x, y) + ": không còn chỗ tường cho đèn sự cố");
             };
-            foreach (double[] p in ExNga(tim, i))
+            foreach (double[] p in ExNga(n, tim.Select(t => new ExNhanh(i, t)).ToList()))
                 if (!den.Exists(d => TinhDoRoi.Cach(d, p) <= buoc / 2)) { NhanhTim t = tim.OrderByDescending(x => x.Dai).First(); dat(p[0], p[1], (t.X1 - t.X0) / t.Dai, (t.Y1 - t.Y0) / t.Dai, "chỗ rẽ"); }
             foreach (NhanhTim t in tim.Where(t => t.Dai >= 1))
             {
