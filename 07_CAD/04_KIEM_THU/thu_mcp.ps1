@@ -113,7 +113,7 @@ try {
     @{ op = 'net'; l = 'PCCC_VUNG'; kin = $true; p = @(@(100, 100), @(11900, 100), @(11900, 1900), @(100, 1900)) }, @{ op = 'net'; l = 'PCCC_VUNG'; kin = $true; p = @(@(100, 2100), @(11900, 2100), @(11900, 7900), @(100, 7900)) },
     @{ op = 'tach_vung'; p = @(3000, 5000); qua = @(@(6000, 2000), @(6000, 8000)) }, @{ op = 'dat'; ma = 'BC_KHOI_DC'; p = @(@(3000, 5000), @(9000, 5000), @(6000, 1000)) },
     @{ op = 'chen'; ten = 'DP_TU_MODULE'; trang_thai = 'Tu trung tam'; p = @(1000, 3000) }, @{ op = 'dat'; ma = 'BC_R2ML'; p = @(1000, 3800) },
-    @{ op = 'chuong_nut_den'; hop = $nha; loi_ra = $ra; ma = 'BC_NUTAN_DC'; ma_chuong = 'BC_COI_DEN_DC' }, @{ op = 'den_exit'; hop = $nha; loi_ra = $ra }, @{ op = 'day_bc'; hop = $nha; he = 'dia_chi'; ten = 'LOOP 1' },
+    @{ op = 'chuong_nut_den'; hop = $nha; loi_ra = $ra; ma = 'BC_NUTAN_DC'; ma_chuong = 'BC_COI_DEN_DC' }, @{ op = 'den_exit'; hop = $nha; loi_ra = $ra }, @{ op = 'day_bc'; hop = $nha; tu = @(1000, 3000); he = 'dia_chi'; ten = 'LOOP 1' },
     @{ op = 'vong_bv'; ma = 'BC_KHOI_DC'; r = 7.5 }, @{ op = 'thoat_nan'; p = @(@(100, 100), @(11900, 100), @(11900, 1900), @(100, 1900)) }, @{ op = 'thuyet_minh'; he = @('BC'); p = @(20000, 8000) },
     @{ op = 'so_do'; he = 'bc_dc'; p = @(0, -30000); tang = @(, @{ ten = 'TANG 1'; loop = 1; dem = @{ BC_KHOI_DC = 3; BC_NUTAN_DC = 1 } }) },
     @{ op = 'doc'; gi = 'thu_vien'; t = 'DP_TU' }, @{ op = 'dem' }) } } }
