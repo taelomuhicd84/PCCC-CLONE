@@ -13,35 +13,36 @@ namespace TKPCCC
 {
     public partial class Lenh
     {
-        const string CN_TOHOP = "BC_TOHOP";
-
-        static bool CnLaNut(string ma) { return ma.StartsWith("BC_NUTAN", StringComparison.OrdinalIgnoreCase) || ma.Equals(CN_TOHOP, StringComparison.OrdinalIgnoreCase); }
+        /// BC_TOHOP, BC_TOHOP_DC: một khối thay cả nút, chuông, đèn.
+        static bool CnLaToHop(string ma) { return ma.StartsWith("BC_TOHOP", StringComparison.OrdinalIgnoreCase); }
+        static bool CnLaNut(string ma) { return ma.StartsWith("BC_NUTAN", StringComparison.OrdinalIgnoreCase) || CnLaToHop(ma); }
+        static bool CnDiaChi(string ma) { return ma.EndsWith("_DC", StringComparison.OrdinalIgnoreCase); }
         static bool CnLaChuong(string ma) { return Regex.IsMatch(ma, "^BC_(CHUONG|COI_DEN|TOHOP)", RegexOptions.IgnoreCase); }
 
         /// hop, loi_ra; ma, ma_chuong, ma_chuong_phong, ma_den, day; chuong_phong, den_phong (bỏ = máy tự quyết). Không có loi_ra: chỉ trả danh sách lối ra, không vẽ.
         static void OpChuongNutDen(GoiSpec g, Dictionary<string, object> o)
         {
-            string maN = LayChu(o, "ma", "BC_NUTAN"), maC = LayChu(o, "ma_chuong", "BC_COI_DEN");
-            if (maC.Equals(CN_TOHOP, StringComparison.OrdinalIgnoreCase)) maN = CN_TOHOP;
-            if (!CnLaNut(maN)) throw new System.Exception("\"ma\" phải là mã nút ấn: BC_NUTAN, BC_NUTAN_DC hoặc BC_TOHOP (một khối thay cả nút và chuông)");
-            if (!CnLaChuong(maC)) throw new System.Exception("\"ma_chuong\" phải là BC_COI_DEN, BC_CHUONG, BC_CHUONG_DC hoặc BC_TOHOP");
+            string maN = LayChu(o, "ma", "BC_NUTAN"), maC = LayChu(o, "ma_chuong", "BC_COI_DEN"), day = LayChu(o, "day", "DAY_BC");
+            if (CnLaToHop(maC)) maN = maC;
+            if (!CnLaNut(maN)) throw new System.Exception("\"ma\" phải là mã nút ấn: BC_NUTAN, BC_NUTAN_DC, hoặc BC_TOHOP, BC_TOHOP_DC (một khối thay cả nút và chuông)");
+            if (!CnLaChuong(maC)) throw new System.Exception("\"ma_chuong\" phải là BC_COI_DEN, BC_COI_DEN_DC, BC_CHUONG, BC_CHUONG_DC, BC_TOHOP hoặc BC_TOHOP_DC");
+            if (TimMa(g.Dm, day) == null) throw new System.Exception("\"day\": mã dây không có trong danh mục: " + day); // trước khi vẽ: thao tác lỗi thì bản vẽ phải còn nguyên
             List<BtNen> ds = BtQuet(g, o); Dictionary<string, object> kq;
             if (Lay(o, "loi_ra") == null) kq = BtBuoc1(ds);
             else
             {
                 BtNhanLoiRa(g, ds, Lay(o, "loi_ra"));
-                bool diaChi = maN.EndsWith("_DC", StringComparison.OrdinalIgnoreCase) || ds.Exists(n => n.Mb.Tb.Exists(t => BtDauBao(t.Ma) && t.Ma.EndsWith("_DC", StringComparison.OrdinalIgnoreCase)));
-                BtCo coN = BtLayCo(g, maN), coC = maN.Equals(CN_TOHOP, StringComparison.OrdinalIgnoreCase) ? null : BtLayCo(g, maC);
+                bool diaChi = CnDiaChi(maN) || ds.Exists(n => n.Mb.Tb.Exists(t => BtDauBao(t.Ma) && CnDiaChi(t.Ma)));
+                if (diaChi && maN == "BC_NUTAN" && Lay(o, "ma") == null) maN = "BC_NUTAN_DC";
+                BtCo coN = BtLayCo(g, maN), coC = CnLaToHop(maN) ? null : BtLayCo(g, maC);
                 List<Point3d[]> tia = new List<Point3d[]>();
                 foreach (BtNen n in ds.Where(x => x.Ra.Count > 0))
                 {
                     CnNut(n, coN, coC);
                     if (LayCo(o, "chuong_phong", true)) CnChuongPhong(g, n, LayChu(o, "ma_chuong_phong", diaChi ? "BC_CHUONG_DC" : "BC_CHUONG"), Lay(o, "chuong_phong") != null);
-                    if (LayCo(o, "den_phong", !diaChi)) CnDenPhong(n, BtLayCo(g, LayChu(o, "ma_den", "BC_CHI_THI")), tia);
-                    else if (diaChi && Lay(o, "den_phong") == null) n.Bao.Add("hệ địa chỉ: không đặt đèn báo phòng (TCVN 7568-14:2025 5.8.2.4.3 e), cần thì \"den_phong\":true");
+                    if (LayCo(o, "den_phong", true)) CnDenPhong(n, BtLayCo(g, LayChu(o, "ma_den", "BC_CHI_THI")), tia, Lay(o, "den_phong") != null);
                 }
                 kq = BtVe(g, ds);
-                string day = LayChu(o, "day", "DAY_BC"); if (TimMa(g.Dm, day) == null) throw new System.Exception("\"day\": mã dây không có trong danh mục: " + day);
                 if (tia.Count > 0)
                 {
                     ObjectId lop = DamBaoLopDay(g.Db, g.Tr, CaiDat.TenLop(day));
@@ -56,25 +57,28 @@ namespace TKPCCC
         {
             double cach = BtSo("nut_cach_cua"), gop = BtSo("gop_loi_ra"), trong = BtSo("nut_trong_truoc"), tim = BtSo("tim_cho_trong"), max = BtSo("nut_quang_duong");
             BtCo[] bo = coC == null ? new BtCo[] { coN } : new BtCo[] { coN, coC };
-            List<double[]> nut = new List<double[]>(); List<BtLoiRa> da = new List<BtLoiRa>();
+            List<double[]> nut = new List<double[]>(); List<BtLoiRa> da = new List<BtLoiRa>(), hong = new List<BtLoiRa>(); // da: lối ra đã có nút
+            Func<BtLoiRa, bool> chung = r => da.Exists(x => x.Trong == r.Trong && TinhToan.DoRoi.TinhDoRoi.Cach(x.P, r.P) < gop);
             foreach (BtLoiRa r in n.Ra)
             {
                 string noi = r.Noi + " " + n.O(r.C.X, r.C.Y);
-                if (da.Exists(x => x.Trong == r.Trong && TinhToan.DoRoi.TinhDoRoi.Cach(x.P, r.P) < gop)) continue;
-                da.Add(r);
+                if (chung(r)) continue;
                 BtDo co = BtCoSan(n, r.Trong, r.C.X, r.C.Y, r.C.Rong / 2 + tim + 0.5, CnLaNut);
                 if (co != null)
                 {
+                    da.Add(r);
                     if (nut.Exists(p => p[0] == co.Fx && p[1] == co.Fy)) continue;
                     n.Them(BtGhi(co, noi, BtCanCu("nut_loi_ra"))); nut.Add(BtDiem(co));
                     CnKemChuong(n, co, coC); continue;
                 }
-                List<BtDo> d = BtCanhCua(n, r.Trong, r.C, cach, trong, bo) ?? BtCanhCua(n, r.Trong, r.C, cach, trong, coN);
-                if (d == null) { n.Bao.Add(noi + ": hai bên cửa không còn chỗ tường trống cho nút ấn, tự đặt bằng thao tác dat"); continue; }
-                if (d.Count < bo.Length) n.Bao.Add(noi + ": có chỗ cho nút nhưng không còn chỗ cho " + coC.Ma);
-                nut.Add(BtDiem(d[0])); BtGhi(d[0], noi, BtCanCu("nut_loi_ra")); if (d.Count > 1) BtGhi(d[1], "đi cặp nút", BtCanCu("chuong_cap"));
+                // Không đủ chỗ cho cả cặp sát cửa thì nút vẫn phải sát cửa, chuông tìm chỗ quanh nút
+                List<BtDo> d = BtCanhCua(n, r.Trong, r.C, cach, trong, BtSo("sat_cua"), false, bo) ?? BtCanhCua(n, r.Trong, r.C, cach, trong, coN);
+                if (d == null) { hong.Add(r); continue; }
+                da.Add(r); nut.Add(BtDiem(d[0])); BtGhi(d[0], noi, BtCanCu("nut_loi_ra")); if (d.Count > 1) BtGhi(d[1], "đi cặp nút", BtCanCu("chuong_cap"));
                 d.ForEach(n.Them);
+                if (d.Count < bo.Length) CnKemChuong(n, d[0], coC);
             }
+            foreach (BtLoiRa r in hong.Where(r => !chung(r))) n.Bao.Add(r.Noi + " " + n.O(r.C.X, r.C.Y) + ": hai bên cửa không còn chỗ tường trống cho nút ấn, tự đặt bằng thao tác dat");
             foreach (TbMp t in n.Mb.Tb.Where(t => CnLaNut(t.Ma) && t.Phong >= 0)) if (!nut.Exists(p => p[0] == t.Xt && p[1] == t.Yt)) nut.Add(new double[] { t.Xt, t.Yt, t.Phong });
 
             // Quãng đường tới nút, khoảng cách giữa hai nút
@@ -83,7 +87,7 @@ namespace TKPCCC
             Func<double[], BtDo> dat = p =>
             {
                 double[] q; n.Mb.Phong[(int)p[2]].ToiRanh(p[0], p[1], out q);
-                List<BtDo> d = BtCanh(n, (int)p[2], q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, trong, bo) ?? BtCanh(n, (int)p[2], q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, trong, coN);
+                List<BtDo> d = BtCanh(n, (int)p[2], q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, tim, trong, false, bo) ?? BtCanh(n, (int)p[2], q[0], q[1], q[2], q[3], 0, 0, 0, 0, tim, tim, trong, false, coN);
                 if (d == null) return null;
                 BtGhi(d[0], "để quãng đường tới nút, giữa hai nút không quá " + SoVn.VietGon(max, 1) + " m", BtCanCu("nut_quang_duong"));
                 cap[d[0]] = d; return d[0];
@@ -104,11 +108,11 @@ namespace TKPCCC
         /// Chuông cạnh một nút đã đứng yên; gần đó có chuông rồi thì thôi.
         static void CnKemChuong(BtNen n, BtDo nut, BtCo coC)
         {
-            if (coC == null || nut.Ma.Equals(CN_TOHOP, StringComparison.OrdinalIgnoreCase)) return;
+            if (coC == null || CnLaToHop(nut.Ma)) return;
             BtDo co = BtCoSan(n, nut.Phong, nut.X, nut.Y, 1.5, CnLaChuong);
             if (co != null) { n.Them(BtGhi(co, "đi cặp nút", BtCanCu("chuong_cap"))); return; }
             double[] q; n.Mb.Phong[nut.Phong].ToiRanh(nut.Fx, nut.Fy, out q);
-            List<BtDo> d = BtCanh(n, nut.Phong, q[0], q[1], q[2], q[3], nut.CoSan ? BT_NUA : nut.Co.A, 0, 0, coC.A + BT_HO, BtSo("tim_cho_trong"), 0, coC);
+            List<BtDo> d = BtCanh(n, nut.Phong, q[0], q[1], q[2], q[3], nut.CoSan ? BT_NUA : nut.Co.A, 0, 0, coC.A + BT_HO, BtSo("sat_cua"), BtSo("tim_cho_trong"), 0, false, coC);
             if (d == null) n.Bao.Add("nút ấn " + n.O(nut.X, nut.Y) + ": không còn chỗ tường cho " + coC.Ma); else n.Them(BtGhi(d[0], "đi cặp nút", BtCanCu("chuong_cap")));
         }
 
@@ -120,6 +124,19 @@ namespace TKPCCC
                 int j = c.A == i ? c.B : c.A;
                 return j >= 0 && BtLoiDi(n.Mb.Phong[j]) ? 0 : j >= 0 && TT_DrLoiRa(n.Mb, c, i) ? 1 : 2;
             }).ThenByDescending(c => Math.Round(c.Rong, 2)).FirstOrDefault();
+        }
+
+        /// Phòng i thông thẳng với hành lang, sảnh: trên ranh có từ 0,9 m (một lối đi) không thấy tường, kính, cửa nào ngăn.
+        static bool CnThongLoiDi(BtNen n, int i)
+        {
+            const double BUOC = 0.25; double ho = 0;
+            foreach (double[] e in BtVien(n, i))
+                for (double s = BUOC / 2, l = Math.Sqrt((e[2] - e[0]) * (e[2] - e[0]) + (e[3] - e[1]) * (e[3] - e[1])); s < l; s += BUOC)
+                {
+                    double[] q = BtTaiVien(n, i, (int)e[4], e[5] + s); double x = q[0] - 0.5 * q[2], y = q[1] - 0.5 * q[3]; int j = n.Mb.PhongTai(x, y);
+                    if (j >= 0 && j != i && BtLoiDi(n.Mb.Phong[j]) && !n.Mb.Vach.BiChan(q[0] + 0.05 * q[2], q[1] + 0.05 * q[3], x, y)) ho += BUOC;
+                }
+            return ho >= 0.9;
         }
 
         static void CnChuongPhong(GoiSpec g, BtNen n, string ma, bool moiPhong)
@@ -139,23 +156,27 @@ namespace TKPCCC
             }
         }
 
-        static void CnDenPhong(BtNen n, BtCo co, List<Point3d[]> tia)
+        /// Đèn báo phòng ngoài cửa phòng có đầu báo mà tủ không biết vị trí từng cái: đầu báo thường, kể cả sau module ZM. moi: người gọi đòi đèn cả cho phòng chỉ có đầu báo địa chỉ.
+        static void CnDenPhong(BtNen n, BtCo co, List<Point3d[]> tia, bool moi)
         {
-            List<TbMp> daDung = new List<TbMp>();
+            List<TbMp> daDung = new List<TbMp>(); int mien = 0;
             for (int i = 0; i < n.Mb.Phong.Count; i++)
             {
                 PhongMp p = n.Mb.Phong[i]; List<TbMp> bao = n.Mb.Tb.FindAll(t => t.Phong == i && BtDauBao(t.Ma));
                 if (bao.Count == 0 || BtLoiDi(p) || BtLaThang(p)) continue;
+                if (!moi) { bao.RemoveAll(t => CnDiaChi(t.Ma)); if (bao.Count == 0) { mien++; continue; } }
                 CuaMp c = CnCuaPhong(n, i); int j = c == null ? -1 : c.A == i ? c.B : c.A;
+                if (!moi && (j < 0 || !BtLoiDi(n.Mb.Phong[j])) && CnThongLoiDi(n, i)) { n.Bao.Add(p.Ten + ": không đọc thấy tường, cửa ngăn với lối đi nên không đặt đèn báo phòng; thông thật thì từ lối đi nhìn thấy đèn trên đầu báo (TCVN 7568-14:2025 5.8.2.4.3 a), có vách và cửa thì vẽ thêm cửa rồi gọi lại"); continue; }
                 if (j < 0) { n.Bao.Add(p.Ten + (c == null ? ": có đầu báo mà không đọc được cửa" : ": cửa mở thẳng ra ngoài nhà") + ", không đặt đèn báo phòng"); continue; }
-                TbMp san = n.Mb.Tb.Where(t => t.Phong == j && t.Ma.StartsWith("BC_CHI_THI", StringComparison.OrdinalIgnoreCase) && !daDung.Contains(t) && BtToiCua(c, t.Xt, t.Yt) <= 1).OrderBy(t => BtToiCua(c, t.Xt, t.Yt)).FirstOrDefault();
+                TbMp san = n.Mb.Tb.Where(t => t.Phong == j && t.Ma.StartsWith("BC_CHI_THI", StringComparison.OrdinalIgnoreCase) && !daDung.Contains(t) && BtToiCua(c, t.Xt, t.Yt) <= BtSo("sat_cua")).OrderBy(t => BtToiCua(c, t.Xt, t.Yt)).FirstOrDefault();
                 if (san != null) { daDung.Add(san); n.Them(BtGhi(BtTuTb(san), "ngoài cửa " + p.Ten, BtCanCu("den_phong_cua"))); continue; }
-                List<BtDo> b = BtCanhCua(n, j, c, BtSo("den_phong_cach_cua"), 0, co);
-                if (b == null) { n.Bao.Add(p.Ten + ": ngoài cửa không còn chỗ tường cho đèn báo phòng"); continue; }
+                List<BtDo> b = BtCanhCua(n, j, c, BtSo("den_phong_cach_cua"), 0, BtSo("sat_cua"), true, co);
+                if (b == null) { n.Bao.Add(p.Ten + ": ngoài cửa " + n.O(c.X, c.Y) + " không còn chỗ liền kề cho đèn báo phòng, tự đặt bằng thao tác dat"); continue; }
                 n.Them(BtGhi(b[0], "ngoài cửa " + p.Ten, BtCanCu("den_phong_cua")));
                 double[] w = n.Wcs(b[0].X, b[0].Y);
                 tia.AddRange(bao.Select(t => { double[] q = n.Wcs(t.X, t.Y); return new Point3d[] { new Point3d(q[0], q[1], 0), new Point3d(w[0], w[1], 0) }; }));
             }
+            if (mien > 0) n.Bao.Add(mien + " phòng chỉ có đầu báo địa chỉ: không đặt đèn báo phòng (TCVN 7568-14:2025 5.8.2.4.3 e), cần thì \"den_phong\":true");
         }
     }
 }
