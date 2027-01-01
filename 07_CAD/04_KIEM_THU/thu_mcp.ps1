@@ -102,6 +102,36 @@ try {
     Kiem (@($kq.loi).Count -eq 1 -and $kq.loi[0].ly_do -match 'HK_SAI') "hut_khoi: ma o sai thi bao dung ma ($(@($kq.loi | ForEach-Object { $_.ly_do }) -join ' | '))"
   } else { Kiem $false 'hut_khoi: Mcp.exe khong ghi viec' }
 
+  # Thao tac hoc tu ban ve mau (02/01): mot goi di dung duong AI dung. Nha 12 x 8 m: hanh lang 2 m o duoi co cua ra ngoai, tren la mot vung tach thanh hai phong.
+  Copy-Item "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\PCCC_Blocks.dwg", "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\PCCC_DONG.dwg", "$GOC\07_CAD\15_THU_VIEN_BLOCK\01_PCCC\block_alias.json", `
+    "$GOC\07_CAD\01_TRI_THUC_VE\ve\mau-thuyet-minh-pccc.md", "$GOC\03_DU_LIEU\so_do_dia_chi.json", "$GOC\03_DU_LIEU\bo_tri_chuong_exit.json" $T
+  '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
+  $nha = @(-500, -500, 12500, 8500); $ra = @(, @(0, 1000))
+  Gui @{ jsonrpc = '2.0'; id = 42; method = 'tools/call'; params = @{ name = 'cad_chay'; arguments = @{ ops = @(
+    @{ op = 'tuong'; kin = $true; p = @(@(0, 0), @(12000, 0), @(12000, 8000), @(0, 8000)) }, @{ op = 'tuong'; p = @(@(0, 2000), @(12000, 2000)) },
+    @{ op = 'cua'; p = @(0, 1000); w = 1000; ve = @(-1000, 1000) }, @{ op = 'cua'; p = @(3000, 2000); w = 900; ve = @(3000, 4000) }, @{ op = 'cua'; p = @(9000, 2000); w = 900; ve = @(9000, 4000) },
+    @{ op = 'net'; l = 'PCCC_VUNG'; kin = $true; p = @(@(100, 100), @(11900, 100), @(11900, 1900), @(100, 1900)) }, @{ op = 'net'; l = 'PCCC_VUNG'; kin = $true; p = @(@(100, 2100), @(11900, 2100), @(11900, 7900), @(100, 7900)) },
+    @{ op = 'tach_vung'; p = @(3000, 5000); qua = @(@(6000, 2000), @(6000, 8000)) }, @{ op = 'dat'; ma = 'BC_KHOI_DC'; p = @(@(3000, 5000), @(9000, 5000), @(6000, 1000)) },
+    @{ op = 'chen'; ten = 'DP_TU_MODULE'; trang_thai = 'Tu trung tam'; p = @(1000, 3000) }, @{ op = 'dat'; ma = 'BC_R2ML'; p = @(1000, 3800) },
+    @{ op = 'chuong_nut_den'; hop = $nha; loi_ra = $ra; ma = 'BC_NUTAN_DC'; ma_chuong = 'BC_COI_DEN_DC' }, @{ op = 'den_exit'; hop = $nha; loi_ra = $ra }, @{ op = 'day_bc'; hop = $nha; he = 'dia_chi'; ten = 'LOOP 1' },
+    @{ op = 'vong_bv'; ma = 'BC_KHOI_DC'; r = 7.5 }, @{ op = 'thoat_nan'; p = @(@(100, 100), @(11900, 100), @(11900, 1900), @(100, 1900)) }, @{ op = 'thuyet_minh'; he = @('BC'); p = @(20000, 8000) },
+    @{ op = 'so_do'; he = 'bc_dc'; p = @(0, -30000); tang = @(, @{ ten = 'TANG 1'; loop = 1; dem = @{ BC_KHOI_DC = 3; BC_NUTAN_DC = 1 } }) },
+    @{ op = 'doc'; gi = 'thu_vien'; t = 'DP_TU' }, @{ op = 'dem' }) } } }
+  $viec = $null
+  for ($i = 0; $i -lt 100 -and -not $viec; $i++) { Start-Sleep -Milliseconds 100; $viec = Get-ChildItem "$T\hd\vao\*.json" | Select-Object -First 1 }
+  if ($viec) {
+    Move-Item $viec.FullName "$T\hd\dang\"
+    @('INSUNITS', '4', 'NETLOAD', "`"$T\TKPCCC.Cad.dll`"", 'PCCC_SPEC', "$T\hd\dang\$($viec.Name)", '_.QUIT', '_Y') -join "`r`n" | Set-Content -Encoding ascii "$T\kb_moi.scr"
+    $p = Start-Process "$ACAD\accoreconsole.exe" -ArgumentList "/s `"$T\kb_moi.scr`" /l en-US" -WorkingDirectory $T -NoNewWindow -PassThru -RedirectStandardOutput "$T\kb_moi.out.txt"
+    if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force }
+    $r = Nhan 60000
+    $r.result.content[0].text | Set-Content -Encoding UTF8 "$T\kb_moi.kq.json"
+    $kq = $r.result.content[0].text | ConvertFrom-Json; $d = @{}; @($kq.doc) | ForEach-Object { $d[$(if ($_.op) { $_.op } else { $_.gi })] = $_ }
+    Kiem ($r.result.isError -eq $false -and @($kq.loi | Where-Object { $_ }).Count -eq 0) "goi thao tac moi qua MCP khong loi ($(@($kq.loi | Where-Object { $_ } | ForEach-Object { "$($_.op): $($_.ly_do)" }) -join ' | '))"
+    Kiem ($d.tach_vung.n -eq 2 -and $d.vong_bv.n -eq 3 -and $d.thoat_nan.n -eq 1 -and @($d.thuyet_minh.he).Count -eq 1 -and $d.chen.n -eq 1 -and $d.so_do.he -eq 'bc_dc' -and @($kq.day_bc).Count -eq 1 -and @($kq.day_bc[0].mach | Where-Object { $_.loai -eq 'vong' }).Count -eq 1) 'tach_vung, vong_bv, thoat_nan, thuyet_minh, chen, so_do bc_dc, day_bc tra ket qua qua MCP'
+    Kiem ($kq.dem.BC_NUTAN_DC -eq 1 -and $kq.dem.BC_COI_DEN_DC -eq 1 -and $kq.dem.DEN_EXIT -ge 1 -and $kq.dem.DEN_SUCO -ge 1 -and $kq.dem.BC_KHOI_DC -eq 3) "chuong_nut_den, den_exit dat thiet bi qua MCP, so_do khong bi dem ($($kq.dem | ConvertTo-Json -Compress))"
+  } else { Kiem $false 'goi thao tac moi: Mcp.exe khong ghi viec' }
+
   # cad_anh: Mcp.exe phai goi thanh goi {"ops":[{"op":"anh",...}]}. Thao tac "anh" that kiem o chay_thu.ps1;
   # o day dua chinh file viec sang "ra" lam ket qua gia de khong phai mo accoreconsole lan nua.
   '{"luc":"' + (Get-Date).ToUniversalTime().ToString('o') + '","ban_ve":"thu.dwg"}' | Set-Content -Encoding ascii "$T\hd\song.json"
