@@ -2011,3 +2011,9 @@ Người dùng giao một thư mục OneDrive hồ sơ thẩm duyệt: học cá
 - Đọc cây thư mục: trong phạm vi 189 công trình, 84 có DWG, 1.689 DWG 5,5 GB. Thử đọc 4 tệp thẳng vào bộ nhớ: khoảng 10 MB/giây, không cần đăng nhập. Chưa tải tệp nào.
 - Khảo sát mã: 24 / 134 mã block chỉ là vòng tròn kèm chữ (cả nhóm địa chỉ, 4/5 module); `PCCC_DONG.dwg` chưa chèn được từ plugin; `PCCC_DAYBC` chưa có thao tác cho AI.
 - Lời dặn mới: phiên nhánh chưa sáng ô Ultracode thì vẫn tự chạy, không hỏi quyền (ghi ở QUY TẮC SỐ 1). Ngữ cảnh chạm 350k nên chuyển phiên.
+
+## 2027-01-01 (đêm) — Học bản vẽ mẫu, Bước 1: tải xong, bộ bóc chạy được
+- Skill mới `tkpccc-hoc-ban-ve`: `tai.py` (liệt kê, tải 6 luồng, kiểm), `BocMau.cs` + `boc.ps1` (bóc), `gom.py` (phân tích, bảng hình).
+- Tải 1.689 DWG 5,79 GB trong 8 phút, thiếu 0, đúng dung lượng và đầu tệp, git không thấy tệp nào. Giữa chừng người dùng thu hẹp còn 5 nhóm 02, 04, 07 (từ 50), 08, 10: 1.116 DWG, 1.060 tệp khác nhau, 9 PDF; đã ghi bộ nhớ.
+- Đổi cách bóc so với kế hoạch: đọc DWG bằng `Database.ReadDwgFile` trong một accoreconsole rồi vẽ ảnh block bằng GDI+, không xuất DXF cho Python. Thử 8 bản (0,1 tới 82 MB): 0 hỏng, 2.483 ảnh block, 68 giây. Nhanh hơn ước lượng cũ 2–3 giờ cho trọn bộ.
+- Ghép ký hiệu với dòng chữ cùng hàng bên phải: 8 bản ra 175 hình có chú thích; đã nhìn bảng hình hệ báo cháy, chú thích khớp hình.
