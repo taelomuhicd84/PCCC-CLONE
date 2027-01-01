@@ -42,6 +42,7 @@ namespace TKPCCC
             public List<object> KqAnh = new List<object>();                                 // đường dẫn PNG của thao tác "anh"
             public List<object> KqPdf = new List<object>();                                 // số đối tượng + layer của từng thao tác "pdf"
             public List<object> KqVung = new List<object>();                                 // vùng tự dựng của "vung_tu_dong" (NhanVung.cs)
+            public List<object> KqDayBc = new List<object>();                               // từng zone của "day_bc" (DayBc.cs)
             public Dictionary<string, object> KqNguon;                                       // kết quả bảng tính nguồn của "so_do" bc (SoDo.cs)
         }
 
@@ -233,6 +234,7 @@ namespace TKPCCC
                 Dictionary<string, object> d = x as Dictionary<string, object>;
                 string op = d == null ? "" : LayChu(d, "op", "");
                 if (op == "dat" || op == "rai" || op == "rai_phong") maDat.Add(LayChu(d, "ma", ""));
+                else if (op == "day_bc") maDat.Add("BC_DTCD");
                 else if (op == "so_do") maDat.AddRange(MaSoDo(d)); // 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs
             }
             if (maDat.Count > 0)
@@ -303,6 +305,7 @@ namespace TKPCCC
             if (g.KqTuyen.Count > 0) kq["tuyen"] = g.KqTuyen;
             if (g.KqAnh.Count > 0) kq["anh"] = g.KqAnh;
             if (g.KqPdf.Count > 0) kq["pdf"] = g.KqPdf;
+            if (g.KqDayBc.Count > 0) kq["day_bc"] = g.KqDayBc;
             if (g.KqNguon != null) kq["nguon"] = g.KqNguon;
             if (g.KqVung.Count > 0) kq["vung_tu_dong"] = g.KqVung;
             kq["ban_ve"] = Path.GetFileName(doc.Name);
@@ -494,6 +497,7 @@ namespace TKPCCC
                 case "rai": OpRai(g, o); break;     // 07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs
                 case "rai_phong": OpRaiPhong(g, o); break; // = lệnh PCCC_RAI không hỏi (Enter mọi phòng), cùng lõi RaiLoi trong Rai.cs
                 case "tuyen": OpTuyen(g, o); break; // 07_CAD/09_PCCC/01_RAI_THIET_BI/cad/Rai.cs
+                case "day_bc": OpDayBc(g, o); break; // = lệnh PCCC_DAYBC không hỏi: 07_CAD/09_PCCC/02_BAO_CHAY/cad/DayBc.cs
                 case "so_do": OpSoDo(g, o); break;  // 07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs
                 case "vung_tu_dong": OpVungTuDong(g, o); break; // 07_CAD/07_KIEN_TRUC/cad/NhanVung.cs
                 case "tuong": OpTuong(g, o); break;         // 07_CAD/07_KIEN_TRUC/cad/KienTruc.cs
