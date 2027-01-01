@@ -503,6 +503,7 @@ namespace TKPCCC
                 case "hut_khoi": OpHutKhoi(g, o); break;    // 07_CAD/19_TINH_TOAN_PCCC/13_HUT_KHOI_BU_KHI/cad/TuDongHk.cs
                 case "boc": OpBoc(g, o); break;             // 07_CAD/09_PCCC/07_BOC_KHOI_LUONG/cad/LenhKl.cs (bóc khối lượng đủ hệ)
                 case "dam": OpDam(g, o); break;             // 07_CAD/09_PCCC/06_DAM/cad/Dam.cs (vẽ dầm b x h, gán cỡ cho nét có sẵn)
+                case "chen": OpChen(g, o); break;           // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs (chèn block thư viện theo tên)
                 // "anh" không ở đây: ThucHienSpec chạy nó sau khi commit (InAnh)
                 default: throw new System.Exception("không có thao tác \"" + ten + "\" (xem 07_CAD/01_TRI_THUC_VE/TU_VUNG.md)");
             }
@@ -857,6 +858,7 @@ namespace TKPCCC
             HashSet<string> h = HandleOp(o);
             bool cat = LayCo(o, "cat", false);
             List<object> ds = new List<object>();
+            List<string> conTen = new List<string>();
             int n = 0;
             blockKhongHop = null;
             // phòng bỏ (PCCC_VUNG_BO) là dấu máy vẽ, không phải bản vẽ: chỉ đọc khi "l" ghi đúng tên layer đó (không tính đuôi *) hoặc có "h"
@@ -907,9 +909,11 @@ namespace TKPCCC
                     ds.Add(new Dictionary<string, object> { { "t", t != null ? t.TextString : mt.Text }, { "p", new double[] { Lt(q.X), Lt(q.Y) } }, { "l", e.Layer } });
                 }
             }
-            else throw new System.Exception("doc: \"gi\" phải là layer, vung, chu hoặc dt");
+            else if (gi == "thu_vien") n = DocThuVien(g, o, ds, conTen); // 07_CAD/15_THU_VIEN_BLOCK/cad/ChenBlock.cs
+            else throw new System.Exception("doc: \"gi\" phải là layer, vung, chu, dt hoặc thu_vien");
             Dictionary<string, object> kq = new Dictionary<string, object> { { "gi", gi }, { "n", n }, { "ds", ds } };
             if (n > ds.Count) kq["con"] = n - ds.Count;
+            if (conTen.Count > 0) kq["con_ten"] = conTen;
             if (blockKhongHop != null) kq["khong_hop_bao"] = blockKhongHop.ToArray(); // block không đọc được hộp bao: coi như giao "hop"
             g.KqDoc.Add(kq);
         }
