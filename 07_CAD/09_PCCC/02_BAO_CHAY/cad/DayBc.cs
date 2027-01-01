@@ -5,6 +5,7 @@
 // - Hệ địa chỉ: mạch vòng tủ -> đầu báo / nút nhấn địa chỉ + module (ZM, CM, R2ML, ngoại vi) -> về tủ (dây hồng). Đầu báo, nút nhấn THƯỜNG nối về
 //   module ZM gần nhất (mạch hở, điện trở cuối dây ở thiết bị xa ZM nhất); chuông thường nối về module CM, chuông địa chỉ về module nguồn R2ML
 //   (tủ -> module -> các chuông, mạch cụt).
+// Thao tác spec "day_bc" (OpDayBc) dùng chung lõi VeDayBc với lệnh; mỗi mạch mang một dấu XData để gọi lại thì thay dây cũ.
 // Layer dây theo loại thiết bị ở đầu đến của mỗi đoạn: trang Báo cháy chọn, bảng layer ở trang Cài đặt (CaiDat.cs).
 using System;
 using System.Collections.Generic;
@@ -36,6 +37,7 @@ namespace TKPCCC
             public string Loai;      // dau_bao, nut_nhan, chuong, zm, cm, r2ml, ngoai_vi, tu
             public bool DiaChi;
             public bool CoChuong;    // tổ hợp nút nhấn + chuông
+            public string H;         // handle
         }
 
         /// Chữ nhận dạng block: mã, tên block, chữ thuộc tính, tên block lồng một tầng; bỏ dấu, viết hoa.
@@ -66,7 +68,7 @@ namespace TKPCCC
             string s = ChuNhanBc(br, bc.Tr, ma);
             Func<string, bool> co = k => Regex.IsMatch(s, "(^|[^A-Z0-9])" + k + "([^A-Z0-9]|$)");
             if (ma == "BC_DTCD" || co("DTCD") || s.Contains("DIEN TRO")) return null;
-            TbBc t = new TbBc();
+            TbBc t = new TbBc { H = br.Handle.ToString() };
             if (ma == "BC_TT" || co("TTBC") || co("FACP") || s.Contains("TRUNG TAM BAO CHAY")) t.Loai = "tu";
             else if (ma == "BC_R2ML" || co("R2ML") || ten == "RM") t.Loai = "r2ml";
             else if (ma == "BC_ZM" || co("ZM")) t.Loai = "zm";
@@ -355,6 +357,7 @@ namespace TKPCCC
             public List<List<Point2d>> Vung;
             public List<Point2d> Dung;
             public int Ne; // số đoạn đã đi vòng
+            public int Ngoai; // số đoạn ra ngoài vùng mà không tìm được đường vòng
         }
 
         // shortcut: lưới ô 0,25 m tối đa 600 nghìn ô (mặt bằng ~190 x 190 m); lớn hơn thì không né, vẽ gãy góc như cũ.
@@ -444,7 +447,7 @@ namespace TKPCCC
                     hang.Add((long)c2 * 4 * n + st2);
                 }
             }
-            if (cuoi < 0) return d;
+            if (cuoi < 0) { g.Ngoai++; return d; }
             List<Point2d> o2 = new List<Point2d>();
             for (int st = cuoi; st >= 0; st = truoc[st])
             {
@@ -454,7 +457,7 @@ namespace TKPCCC
                 else o2.Add(p);
             }
             o2.Reverse();
-            if (o2.Count < 3) return d; // cùng hàng / cột ô: đoạn gãy góc thường đã là tốt nhất
+            if (o2.Count < 3) { g.Ngoai++; return d; } // cùng hàng / cột ô: đoạn gãy góc thường đã là tốt nhất
             // Ô đầu, ô cuối về đúng a, b: dời đoạn đầu (cuối) cho thẳng hàng với a (b).
             Func<Point2d, Point2d, Point2d, Point2d> doi = (moc, q, ke) => Math.Abs(q.Y - ke.Y) < 1e-9 ? new Point2d(ke.X, moc.Y) : new Point2d(moc.X, ke.Y);
             o2[1] = doi(a, o2[0], o2[1]);
@@ -466,10 +469,11 @@ namespace TKPCCC
 
         /// Vẽ một chuỗi dây qua các điểm dừng n (đã có cả đầu, cuối). lop(i) = layer của đoạn i (n[i] -> n[i+1]). Đoạn liền nhau cùng layer gộp một polyline.
         /// dtcd != null: kéo dây thêm 0,5 m ở mút cuối, đặt điện trở cuối dây. Trả chiều dài (đơn vị bản vẽ), đếm đoạn xéo vào xeo.
-        /// luoi != null: đoạn ra ngoài các vùng PCCC_VUNG thì đi vòng trong vùng (NeLoi).
-        static double VeChuoiDay(Database db, Transaction tr, BlockTableRecord ms, List<Point2d> n, Func<int, string> lop, VatTu dtcd, double eps, ref int xeo, LuoiDay luoi = null)
+        /// luoi != null: đoạn ra ngoài các vùng PCCC_VUNG thì đi vòng trong vùng (NeLoi). moi: nhận các đối tượng vừa thêm.
+        static double VeChuoiDay(Database db, Transaction tr, BlockTableRecord ms, List<Point2d> n, Func<int, string> lop, VatTu dtcd, double eps, ref int xeo, LuoiDay luoi, List<ObjectId> moi)
         {
             if (n.Count < 2) return 0;
+            KiemEsc();
             List<List<Point2d>> doan = DoanVuong(n, eps).Select(d => NeLoi(luoi, d)).ToList();
             double m = HeSoMet(db), dai = 0;
             if (dtcd != null)
@@ -478,7 +482,7 @@ namespace TKPCCC
                 Vector2d h = c[c.Count - 1] - c[c.Count - 2];
                 Point2d mut = c[c.Count - 1] + (h.Length > 1e-9 ? h.GetNormal() : Vector2d.XAxis) * (0.5 / m);
                 c.Add(mut);
-                ChenThietBi(db, tr, dtcd, new Point3d(mut.X, mut.Y, 0), 0.001 / m, 0);
+                moi.Add(ChenThietBi(db, tr, dtcd, new Point3d(mut.X, mut.Y, 0), 0.001 / m, 0));
             }
             int i0 = 0;
             while (i0 < doan.Count)
@@ -496,6 +500,7 @@ namespace TKPCCC
                     Polyline pl = TaoPline(ps, false, DamBaoLopDay(db, tr, l));
                     ms.AppendEntity(pl);
                     tr.AddNewlyCreatedDBObject(pl, true);
+                    moi.Add(pl.ObjectId);
                     dai += pl.Length;
                 }
                 i0 = i;
@@ -557,7 +562,6 @@ namespace TKPCCC
                 T = new Point2d(q.X, q.Y);
             }
 
-            double m = HeSoMet(db), eps = 0.3 / m;
             VatTu dtcd = TimMa(dm, "BC_DTCD");
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
@@ -566,75 +570,265 @@ namespace TKPCCC
                 if (!co) NapVaoBanVe(doc, dm);
             }
 
-            LuoiDay luoi = TaoLuoiDay(VungCoSan(db), ds.Select(t => t.P).Concat(new[] { T }).ToList(), m);
-            List<TbBc> tinHieu = ds.Where(t => t.Loai == "dau_bao" || t.Loai == "nut_nhan").ToList();
-            List<TbBc> chuong = ds.Where(t => t.Loai == "chuong" || t.CoChuong).ToList();
-            List<string> bao = new List<string>();
-            int xeo = 0, soDtcd = 0;
-            double mTinHieu = 0, mVong = 0, mChuong = 0;
-            // Thiết bị tại một điểm dừng (để chọn layer đoạn); điểm trùng thì lấy thiết bị đầu.
-            Func<List<TbBc>, Point2d, TbBc> tai = (nhom, q) => nhom.FirstOrDefault(t => t.P == q);
+            KqDayBc kq;
             using (Transaction tr = db.TransactionManager.StartTransaction())
             {
-                BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
-                // Mạch hở tín hiệu từ "goc" qua nhóm, gắn điện trở cuối dây. xaNhat: thiết bị cuối là thiết bị xa "goc" nhất (hệ thường, người dùng 16/11:
-                // điện trở cuối dây đặt ở điểm xa tủ nhất cho tiết kiệm dây); nhóm về ZM thì cuối tự do (đường ngắn nhất).
-                Action<Point2d, List<TbBc>, bool> machHo = (goc, nhom, xaNhat) =>
-                {
-                    if (nhom.Count == 0) return;
-                    TbBc xa = xaNhat ? nhom.OrderByDescending(t => Mh(goc, t.P)).First() : null;
-                    List<Point2d> n = ChuoiDung(goc, xa != null ? xa.P : (Point2d?)null,
-                        nhom.Where(t => t.Loai == "dau_bao" && t != xa).Select(t => t.P).ToList(),
-                        nhom.Where(t => t.Loai != "dau_bao" && t != xa).Select(t => t.P).ToList(), eps);
-                    mTinHieu += VeChuoiDay(db, tr, ms, n, i => CaiDat.DayVaiTro(VaiTro(tai(nhom, n[i + 1]), false)), dtcd, eps, ref xeo, luoi);
-                    soDtcd++;
-                };
-                // Dây chuông mạch cụt kiểu xương cá: tủ -> (module) rồi cây nhánh vuông góc tới các chuông.
-                Action<Point2d?, List<TbBc>> dayChuong = (mod, nhom) =>
-                {
-                    if (nhom.Count == 0) return;
-                    string l = CaiDat.DayVaiTro("chuong");
-                    if (mod.HasValue) mChuong += VeChuoiDay(db, tr, ms, new List<Point2d> { T, mod.Value }, i => l, null, eps, ref xeo, luoi);
-                    foreach (List<Point2d> nhanh in CayXuongCa(mod.HasValue ? mod.Value : T, nhom.Select(t => t.P).ToList(), eps))
-                        mChuong += VeChuoiDay(db, tr, ms, nhanh, i => l, null, eps, ref xeo, luoi);
-                };
-
-                if (!diaChi)
-                {
-                    List<TbBc> bo = ds.Where(t => t.Loai != "dau_bao" && t.Loai != "nut_nhan" && t.Loai != "chuong").ToList();
-                    if (bo.Count > 0) bao.Add("bo_module=" + bo.Count + " (hệ thường không nối module)");
-                    machHo(T, tinHieu, true);
-                    dayChuong(null, chuong);
-                }
-                else
-                {
-                    List<TbBc> vong = ds.Where(t => (t.Loai == "dau_bao" || t.Loai == "nut_nhan") && t.DiaChi
-                        || t.Loai == "zm" || t.Loai == "cm" || t.Loai == "r2ml" || t.Loai == "ngoai_vi").ToList();
-                    List<TbBc> thuong = tinHieu.Where(t => !t.DiaChi).ToList();
-                    List<TbBc> zm = ds.Where(t => t.Loai == "zm").ToList(), cm = ds.Where(t => t.Loai == "cm").ToList(), r2 = ds.Where(t => t.Loai == "r2ml").ToList();
-                    List<TbBc> chThuong = chuong.Where(t => !t.DiaChi).ToList(), chDc = chuong.Where(t => t.DiaChi).ToList();
-                    if (thuong.Count > 0 && zm.Count == 0)
-                        throw new System.Exception(thuong.Count + " đầu báo / nút nhấn thường cần module ZM: đặt ZM (mã BC_ZM) rồi chọn lại, hoặc dùng thiết bị địa chỉ (BC_KHOI_DC, BC_NUTAN_DC)");
-                    if (chThuong.Count > 0 && cm.Count == 0)
-                        throw new System.Exception(chThuong.Count + " chuông thường cần module CM: đặt CM (mã BC_CM) rồi chọn lại");
-                    if (chDc.Count > 0 && r2.Count == 0)
-                        throw new System.Exception(chDc.Count + " chuông địa chỉ cần module nguồn R2ML: đặt R2ML (mã BC_R2ML) rồi chọn lại");
-                    if (vong.Count == 0) throw new System.Exception("hệ địa chỉ không có thiết bị nào trên mạch vòng (đầu báo, nút nhấn địa chỉ, module)");
-                    // Mạch vòng: tủ -> thiết bị địa chỉ + module -> về tủ; đoạn về tủ theo layer thiết bị cuối.
-                    List<Point2d> n = ChuoiDung(T, T, vong.Where(t => t.Loai == "dau_bao").Select(t => t.P).ToList(),
-                        vong.Where(t => t.Loai != "dau_bao").Select(t => t.P).ToList(), eps);
-                    mVong = VeChuoiDay(db, tr, ms, n, i => CaiDat.DayVaiTro(VaiTro(tai(vong, i + 1 < n.Count - 1 ? n[i + 1] : n[i]) ?? vong[0], true)), null, eps, ref xeo, luoi);
-                    foreach (KeyValuePair<TbBc, List<TbBc>> g in GanModule(thuong, zm)) machHo(g.Key.P, g.Value, false);
-                    foreach (KeyValuePair<TbBc, List<TbBc>> g in GanModule(chThuong, cm)) dayChuong(g.Key.P, g.Value);
-                    foreach (KeyValuePair<TbBc, List<TbBc>> g in GanModule(chDc, r2)) dayChuong(g.Key.P, g.Value);
-                    bao.Add("vong=" + vong.Count + " m_vong=" + Math.Round(mVong * m, 2).ToString(CultureInfo.InvariantCulture));
-                }
+                kq = VeDayBc(db, tr, dtcd, ds, T, diaChi);
                 tr.Commit();
             }
-            ed.WriteMessage("\n[TKPCCC] PCCC_DAYBC he=" + (diaChi ? "dia_chi" : "thuong") + " tin_hieu=" + tinHieu.Count
-                + " m=" + Math.Round(mTinHieu * m, 2).ToString(CultureInfo.InvariantCulture) + " dtcd=" + soDtcd
-                + " chuong=" + chuong.Count + " m_chuong=" + Math.Round(mChuong * m, 2).ToString(CultureInfo.InvariantCulture)
-                + (bao.Count > 0 ? " " + string.Join(" ", bao) : "") + " xeo=" + xeo + (luoi != null ? " ne_loi=" + luoi.Ne : "") + (tu != null ? " (tủ: block BC_TT trong vùng chọn)" : ""));
+            List<string> bao = new List<string>();
+            if (kq.Bo.Count > 0) bao.Add("bo_module=" + kq.Bo.Count + " (hệ thường không nối module)");
+            MachBc vong = kq.Mach.FirstOrDefault(x => x.Loai == "vong");
+            if (vong != null) bao.Add("vong=" + vong.So + " m_vong=" + Math.Round(vong.M, 2).ToString(CultureInfo.InvariantCulture));
+            Func<string, double> met = loai => Math.Round(kq.Mach.Where(x => x.Loai == loai).Sum(x => x.M), 2);
+            ed.WriteMessage("\n[TKPCCC] PCCC_DAYBC he=" + (diaChi ? "dia_chi" : "thuong") + " tin_hieu=" + ds.Count(LaTinHieu)
+                + " m=" + met("tin_hieu").ToString(CultureInfo.InvariantCulture) + " dtcd=" + kq.Mach.Count(x => x.Dtcd)
+                + " chuong=" + ds.Count(LaChuong) + " m_chuong=" + met("chuong").ToString(CultureInfo.InvariantCulture)
+                + (bao.Count > 0 ? " " + string.Join(" ", bao) : "") + " xeo=" + kq.Xeo + (kq.Luoi != null ? " ne_loi=" + kq.Luoi.Ne : "") + (tu != null ? " (tủ: block BC_TT trong vùng chọn)" : ""));
+        }
+
+        const string DAU_DAY_BC = "day_bc"; // khoá XData trên dây và điện trở cuối: các nét cùng một mạch mang cùng một trị
+
+        /// Đỉnh dây có nối thiết bị của mạch (chỉ số ghi trong XData lúc vẽ); góc gãy tình cờ rơi vào thiết bị của mạch khác thì không tính.
+        /// Dây vẽ tay, hoặc người dùng đã thêm bớt đỉnh: mọi đỉnh.
+        static List<Point2d> DiemNoi(Polyline pl, Dictionary<string, string> xd)
+        {
+            List<Point2d> p = DinhPl(pl);
+            string s;
+            if (!xd.TryGetValue(DAU_DAY_BC + "_n", out s) || s != p.Count.ToString(CultureInfo.InvariantCulture)) return p;
+            List<Point2d> kq = new List<Point2d>();
+            for (int i = 0; xd.TryGetValue(DAU_DAY_BC + "_" + i, out s); i++) kq.AddRange(s.Split(',').Select(x => p[int.Parse(x, CultureInfo.InvariantCulture)]));
+            return kq;
+        }
+
+        class MachBc
+        {
+            public string Ten, Loai; // tin_hieu (mạch hở), vong (mạch vòng địa chỉ), chuong (mạch cụt)
+            public int So, Module;   // thiết bị trên mạch (mạch vòng: kể cả module); module trên mạch
+            public double M;         // m
+            public bool Dtcd;
+            public string HModule;   // handle module mà mạch nhánh nối về
+        }
+
+        class KqDayBc
+        {
+            public List<MachBc> Mach = new List<MachBc>();
+            public List<TbBc> Bo = new List<TbBc>(); // module trong vùng chọn mà hệ thường không nối
+            public List<ObjectId> Moi = new List<ObjectId>();
+            public LuoiDay Luoi;
+            public int Xeo;
+        }
+
+        static bool LaTinHieu(TbBc t) { return t.Loai == "dau_bao" || t.Loai == "nut_nhan"; }
+        static bool LaChuong(TbBc t) { return t.Loai == "chuong" || t.CoChuong; }
+
+        /// Lõi chung của lệnh PCCC_DAYBC và thao tác "day_bc": tính và vẽ dây cho các thiết bị ds (không gồm tủ) về điểm T. Thiếu module thì ném lỗi trước khi vẽ.
+        static KqDayBc VeDayBc(Database db, Transaction tr, VatTu dtcd, List<TbBc> ds, Point2d T, bool diaChi)
+        {
+            double m = HeSoMet(db), eps = 0.3 / m;
+            KqDayBc kq = new KqDayBc { Luoi = TaoLuoiDay(VungCoSan(db), ds.Select(t => t.P).Concat(new[] { T }).ToList(), m) };
+            List<TbBc> tinHieu = ds.Where(LaTinHieu).ToList(), chuong = ds.Where(LaChuong).ToList();
+            // Thiết bị tại một điểm dừng (để chọn layer đoạn); điểm trùng thì lấy thiết bị đầu.
+            Func<List<TbBc>, Point2d, TbBc> tai = (nhom, q) => nhom.FirstOrDefault(t => t.P == q);
+            BlockTableRecord ms = (BlockTableRecord)tr.GetObject(db.CurrentSpaceId, OpenMode.ForWrite);
+            // Ghi một mạch nối các thiết bị tb: ve trả chiều dài (đơn vị bản vẽ) và các đối tượng đã thêm.
+            Action<MachBc, IEnumerable<TbBc>, Func<List<ObjectId>, double>> ghi = (x, tb, ve) =>
+            {
+                List<ObjectId> moi = new List<ObjectId>();
+                x.M = ve(moi) * m;
+                string dau = Guid.NewGuid().ToString("N").Substring(0, 12);
+                foreach (ObjectId id in moi)
+                {
+                    Entity e = (Entity)tr.GetObject(id, OpenMode.ForWrite, false, true);
+                    Dictionary<string, string> xd = new Dictionary<string, string> { { DAU_DAY_BC, dau } };
+                    if (e is Polyline)
+                    {
+                        List<Point2d> p = DinhPl((Polyline)e);
+                        List<int> noi = Enumerable.Range(0, p.Count).Where(i => tb.Any(t => t.P.GetDistanceTo(p[i]) <= 0.001 / m)).ToList();
+                        xd[DAU_DAY_BC + "_n"] = p.Count.ToString(CultureInfo.InvariantCulture);
+                        for (int i = 0; i < noi.Count; i += 50) xd[DAU_DAY_BC + "_" + i / 50] = string.Join(",", noi.Skip(i).Take(50)); // một chuỗi XData tối đa 255 ký tự
+                    }
+                    TT_GhiXData(db, tr, e, xd);
+                }
+                kq.Moi.AddRange(moi);
+                kq.Mach.Add(x);
+            };
+            // Mạch hở tín hiệu từ "goc" (mod = null: tủ) qua nhóm, gắn điện trở cuối dây. Hệ thường: thiết bị cuối là thiết bị xa tủ nhất (người dùng 16/11:
+            // điện trở cuối dây đặt ở điểm xa tủ nhất cho tiết kiệm dây); nhóm về ZM thì cuối tự do (đường ngắn nhất).
+            Action<string, TbBc, List<TbBc>> machHo = (ten, mod, nhom) =>
+            {
+                if (nhom.Count == 0) return;
+                Point2d goc = mod != null ? mod.P : T;
+                TbBc xa = mod == null ? nhom.OrderByDescending(t => Mh(goc, t.P)).First() : null;
+                List<Point2d> n = ChuoiDung(goc, xa != null ? xa.P : (Point2d?)null,
+                    nhom.Where(t => t.Loai == "dau_bao" && t != xa).Select(t => t.P).ToList(),
+                    nhom.Where(t => t.Loai != "dau_bao" && t != xa).Select(t => t.P).ToList(), eps);
+                ghi(new MachBc { Ten = ten, Loai = "tin_hieu", So = nhom.Count, Dtcd = true, HModule = mod == null ? null : mod.H }, nhom,
+                    moi => VeChuoiDay(db, tr, ms, n, i => CaiDat.DayVaiTro(VaiTro(tai(nhom, n[i + 1]), false)), dtcd, eps, ref kq.Xeo, kq.Luoi, moi));
+            };
+            // Dây chuông mạch cụt kiểu xương cá: tủ -> (module) rồi cây nhánh vuông góc tới các chuông.
+            Action<string, TbBc, List<TbBc>> dayChuong = (ten, mod, nhom) =>
+            {
+                if (nhom.Count == 0) return;
+                string l = CaiDat.DayVaiTro("chuong");
+                ghi(new MachBc { Ten = ten, Loai = "chuong", So = nhom.Count, HModule = mod == null ? null : mod.H }, mod == null ? nhom : nhom.Concat(new[] { mod }), moi =>
+                {
+                    double dai = mod == null ? 0 : VeChuoiDay(db, tr, ms, new List<Point2d> { T, mod.P }, i => l, null, eps, ref kq.Xeo, kq.Luoi, moi);
+                    foreach (List<Point2d> nhanh in CayXuongCa(mod != null ? mod.P : T, nhom.Select(t => t.P).ToList(), eps))
+                        dai += VeChuoiDay(db, tr, ms, nhanh, i => l, null, eps, ref kq.Xeo, kq.Luoi, moi);
+                    return dai;
+                });
+            };
+
+            if (!diaChi)
+            {
+                kq.Bo = ds.Where(t => !LaTinHieu(t) && t.Loai != "chuong").ToList();
+                machHo("TIN_HIEU", null, tinHieu);
+                dayChuong("CHUONG", null, chuong);
+                return kq;
+            }
+            List<TbBc> vong = ds.Where(t => LaTinHieu(t) && t.DiaChi || t.Loai == "zm" || t.Loai == "cm" || t.Loai == "r2ml" || t.Loai == "ngoai_vi").ToList();
+            List<TbBc> thuong = tinHieu.Where(t => !t.DiaChi).ToList();
+            List<TbBc> zm = ds.Where(t => t.Loai == "zm").ToList(), cm = ds.Where(t => t.Loai == "cm").ToList(), r2 = ds.Where(t => t.Loai == "r2ml").ToList();
+            List<TbBc> chThuong = chuong.Where(t => !t.DiaChi).ToList(), chDc = chuong.Where(t => t.DiaChi).ToList();
+            if (thuong.Count > 0 && zm.Count == 0)
+                throw new System.Exception(thuong.Count + " đầu báo / nút nhấn thường cần module ZM: đặt ZM (mã BC_ZM) rồi chọn lại, hoặc dùng thiết bị địa chỉ (BC_KHOI_DC, BC_NUTAN_DC)");
+            if (chThuong.Count > 0 && cm.Count == 0)
+                throw new System.Exception(chThuong.Count + " chuông thường cần module CM: đặt CM (mã BC_CM) rồi chọn lại");
+            if (chDc.Count > 0 && r2.Count == 0)
+                throw new System.Exception(chDc.Count + " chuông địa chỉ cần module nguồn R2ML: đặt R2ML (mã BC_R2ML) rồi chọn lại");
+            if (vong.Count == 0) throw new System.Exception("hệ địa chỉ không có thiết bị nào trên mạch vòng (đầu báo, nút nhấn địa chỉ, module)");
+            // Mạch vòng: tủ -> thiết bị địa chỉ + module -> về tủ; đoạn về tủ theo layer thiết bị cuối.
+            List<Point2d> v = ChuoiDung(T, T, vong.Where(t => t.Loai == "dau_bao").Select(t => t.P).ToList(),
+                vong.Where(t => t.Loai != "dau_bao").Select(t => t.P).ToList(), eps);
+            ghi(new MachBc { Ten = "VONG", Loai = "vong", So = vong.Count, Module = vong.Count(t => !LaTinHieu(t)) }, vong,
+                moi => VeChuoiDay(db, tr, ms, v, i => CaiDat.DayVaiTro(VaiTro(tai(vong, i + 1 < v.Count - 1 ? v[i + 1] : v[i]) ?? vong[0], true)), null, eps, ref kq.Xeo, kq.Luoi, moi));
+            int k = 0;
+            foreach (KeyValuePair<TbBc, List<TbBc>> x in GanModule(thuong, zm)) machHo("ZM" + ++k, x.Key, x.Value);
+            k = 0;
+            foreach (KeyValuePair<TbBc, List<TbBc>> x in GanModule(chThuong, cm)) dayChuong("CM" + ++k, x.Key, x.Value);
+            k = 0;
+            foreach (KeyValuePair<TbBc, List<TbBc>> x in GanModule(chDc, r2)) dayChuong("R2ML" + ++k, x.Key, x.Value);
+            return kq;
+        }
+
+        // ---------- Thao tác spec "day_bc" ----------
+
+        /// Xoá dây cũ ở các thiết bị sắp nối lại: mạch plugin đã vẽ (lệnh hoặc thao tác, có dấu DAU_DAY_BC) thì xoá trọn mạch kể cả điện trở cuối; trả số đối tượng đã xoá,
+        /// thêm vào diem các điểm nối của dây đã xoá. Dây không có dấu (vẽ tay, ong, tuyen) thì không tự xoá: ném lỗi kèm handle để không chồng dây.
+        /// Chép mặt bằng sang tầng khác thì dấu cũng được chép: chỉ lan tới nét cùng dấu VÀ chạm nhau, không đụng tầng kia.
+        static int XoaDayBcCu(GoiSpec g, Transaction tr, List<TbBc> ds, List<Point2d> diem)
+        {
+            double tol = 0.001 / HeSoMet(g.Db);
+            HashSet<string> lop = new HashSet<string>(CaiDat.VAI_TRO.Select(v => CaiDat.DayVaiTro(v[0]))
+                .Concat(g.Dm.vat_tu.Where(v => v.loai == "tuyen" && v.ma.StartsWith("DAY_", StringComparison.Ordinal)).Select(v => CaiDat.TenLop(v.ma))), StringComparer.OrdinalIgnoreCase);
+            List<KeyValuePair<Entity, string>> cu = new List<KeyValuePair<Entity, string>>(), xoa = new List<KeyValuePair<Entity, string>>();
+            List<string> tay = new List<string>();
+            foreach (ObjectId id in g.Ms)
+            {
+                Entity e = tr.GetObject(id, OpenMode.ForRead) as Entity;
+                Polyline pl = e as Polyline;
+                if (pl == null && !(e is BlockReference)) continue;
+                string dau;
+                Dictionary<string, string> xd = TT_DocXData(e);
+                bool coDau = xd.TryGetValue(DAU_DAY_BC, out dau), cham = pl != null && DiemNoi(pl, xd).Any(p => ds.Any(t => t.P.GetDistanceTo(p) <= tol));
+                if (coDau) (cham ? xoa : cu).Add(new KeyValuePair<Entity, string>(e, dau));
+                else if (cham && lop.Contains(pl.Layer)) tay.Add(pl.Handle.ToString());
+            }
+            if (tay.Count > 0)
+                throw new System.Exception("day_bc: thiết bị đã có " + tay.Count + " dây không do day_bc vẽ (handle " + string.Join(", ", tay.Take(20)) + (tay.Count > 20 ? ", ..." : "")
+                    + "), vẽ thêm là chồng dây: xoá bằng {\"op\":\"xoa\",\"h\":[...]} rồi gọi lại, hoặc chọn thiết bị bằng \"h\" để bỏ các thiết bị đã nối");
+            Func<Entity, Point3d[]> mut = e => e is Polyline ? new[] { ((Polyline)e).StartPoint, ((Polyline)e).EndPoint } : new[] { ((BlockReference)e).Position };
+            Func<Point3d, Entity, bool> tren = (p, e) => (e is Polyline ? ((Polyline)e).GetClosestPointTo(p, false) : ((BlockReference)e).Position).DistanceTo(p) <= tol;
+            for (int i = 0; i < xoa.Count; i++) // xoa dài thêm trong lúc duyệt: lan hết mạch
+                foreach (KeyValuePair<Entity, string> x in cu.Where(x => x.Value == xoa[i].Value && (mut(x.Key).Any(p => tren(p, xoa[i].Key)) || mut(xoa[i].Key).Any(p => tren(p, x.Key)))).ToList())
+                {
+                    cu.Remove(x);
+                    xoa.Add(x);
+                }
+            foreach (KeyValuePair<Entity, string> x in xoa)
+            {
+                if (x.Key is Polyline) diem.AddRange(DiemNoi((Polyline)x.Key, TT_DocXData(x.Key)));
+                ((Entity)tr.GetObject(x.Key.ObjectId, OpenMode.ForWrite, false, true)).Erase();
+            }
+            return xoa.Count;
+        }
+
+        /// {"op":"day_bc","hop"|"h"|"l":..., "tu":[x,y], "he":"thuong"|"dia_chi", "ten":"ZONE 1"}: như lệnh PCCC_DAYBC cho MỘT zone. Bỏ "tu": lấy block BC_TT trong vùng chọn;
+        /// bỏ "he": hệ dùng lần trước của lệnh (trang Báo cháy). Gọi lại thì thay dây cũ. Lỗi giữa chừng thì bản vẽ giữ nguyên.
+        static void OpDayBc(GoiSpec g, Dictionary<string, object> o)
+        {
+            string l = LayChu(o, "l", null);
+            double[] hop = HopOp(g, o);
+            HashSet<string> h = HandleOp(o);
+            if (l == null && hop == null && h == null) throw new System.Exception("day_bc cần \"hop\" [x1,y1,x2,y2], \"h\" [handle] hoặc \"l\" (layer, cho phép đuôi *) để chọn thiết bị của một zone");
+            string he = LayChu(o, "he", CaiDat.Doc("he_bc", "Thuong") == "DiaChi" ? "dia_chi" : "thuong");
+            if (he != "thuong" && he != "dia_chi") throw new System.Exception("day_bc: \"he\" phải là \"thuong\" hoặc \"dia_chi\", không phải \"" + he + "\"");
+
+            List<object> khongNoi = new List<object>();
+            Action<string, string> bo = (ma, lyDo) => khongNoi.Add(new Dictionary<string, object> { { "h", ma }, { "ly_do", lyDo } });
+            BoiCanh bc = new BoiCanh { Tr = g.Tr, Dm = g.Dm, Alias = DocAlias() };
+            List<Entity> chon = Loc(g, l, hop, h);
+            List<TbBc> ds = new List<TbBc>();
+            foreach (Entity e in chon)
+            {
+                BlockReference br = e is Table ? null : e as BlockReference;
+                TbBc t = br == null ? null : PhanLoaiBc(br, bc);
+                if (t != null) { ds.Add(t); continue; }
+                string ma = br == null ? null : MaThietBi(br, bc);
+                if (ma != "BC_DTCD" && (h != null || ma != null && ma.StartsWith("BC_", StringComparison.Ordinal)))
+                    bo(e.Handle.ToString(), br == null ? "không phải block thiết bị" : "plugin chưa nối dây cho loại này: " + (ma ?? TenBlock(br, g.Tr)));
+            }
+            if (h != null)
+                foreach (string x in h.Where(x => !chon.Any(e => e.Handle.ToString() == x))) bo(x, "không thấy đối tượng này trong không gian đang vẽ (hoặc nằm ngoài \"hop\", \"l\")");
+            List<TbBc> tu = ds.Where(t => t.Loai == "tu").ToList();
+            ds.RemoveAll(t => t.Loai == "tu");
+            if (ds.Count == 0) throw new System.Exception("vùng chọn không có thiết bị báo cháy nào (đầu báo, nút nhấn, chuông, module)");
+            bool coTu = Lay(o, "tu") != null;
+            if (!coTu && tu.Count == 0) throw new System.Exception("day_bc cần \"tu\" [x,y] (vị trí tủ hoặc điểm dây đi về tủ), vì vùng chọn không có tủ BC_TT");
+            Point3d q = coTu ? P(g, o["tu"], "tu") : Point3d.Origin;
+            if (!coTu) foreach (TbBc t in tu.Skip(1)) bo(t.H, "vùng chọn có " + tu.Count + " tủ, dây về tủ " + tu[0].H + "; muốn về tủ khác thì ghi \"tu\" [x,y]");
+
+            KqDayBc kq;
+            int xoa;
+            List<Point2d> diemCu = new List<Point2d>();
+            using (Transaction tr = g.Db.TransactionManager.StartTransaction()) // lồng trong transaction của gói: lỗi thì trả lại cả dây cũ
+            {
+                xoa = XoaDayBcCu(g, tr, ds, diemCu);
+                kq = VeDayBc(g.Db, tr, TimMa(g.Dm, "BC_DTCD"), ds, coTu ? new Point2d(q.X, q.Y) : tu[0].P, he == "dia_chi");
+                tr.Commit();
+            }
+            g.Xoa += xoa;
+            g.Ve += kq.Moi.Count;
+            foreach (ObjectId id in kq.Moi) { Extents3d? x = HopBao((Entity)g.Tr.GetObject(id, OpenMode.ForRead)); if (x.HasValue) MoHop(g, x.Value); }
+            foreach (TbBc t in kq.Bo) bo(t.H, "hệ thường không nối module");
+            if (xoa > 0)
+            {
+                double tol = 0.001 / HeSoMet(g.Db);
+                foreach (BlockReference br in Loc(g, null, null).OfType<BlockReference>().Where(b => !(b is Table)))
+                {
+                    TbBc t = PhanLoaiBc(br, bc);
+                    if (t != null && t.Loai != "tu" && !ds.Any(d => d.H == t.H) && diemCu.Any(p => p.GetDistanceTo(t.P) <= tol))
+                        bo(t.H, "ngoài vùng chọn, mất dây vì mạch cũ đi qua nó đã bị thay: gọi lại với vùng chọn gồm cả thiết bị này");
+                }
+            }
+
+            List<string> canh = new List<string>();
+            if (kq.Luoi == null) canh.Add("không có PCCC_VUNG quanh thiết bị (hoặc mặt bằng quá rộng) nên dây không né tường, lõi thang");
+            else if (kq.Luoi.Ngoai > 0) canh.Add(kq.Luoi.Ngoai + " đoạn dây ra ngoài PCCC_VUNG, không có đường vòng");
+            if (kq.Xeo > 0) canh.Add(kq.Xeo + " đoạn xéo");
+            Dictionary<string, object> r = new Dictionary<string, object> { { "ten", LayChu(o, "ten", "ZONE " + (g.KqDayBc.Count + 1)) }, { "he", he } };
+            r["mach"] = kq.Mach.Select(x =>
+            {
+                Dictionary<string, object> d = new Dictionary<string, object> { { "ten", x.Ten }, { "loai", x.Loai }, { "so", x.So }, { "m", Math.Round(x.M, 2) }, { "module", x.Module }, { "dtcd", x.Dtcd } };
+                if (x.HModule != null) d["h_module"] = x.HModule;
+                return d;
+            }).ToList();
+            r["m"] = Math.Round(kq.Mach.Sum(x => x.M), 2);
+            if (kq.Luoi != null) r["ne_loi"] = kq.Luoi.Ne;
+            r["khong_noi"] = khongNoi;
+            if (canh.Count > 0) r["canh_bao"] = string.Join("; ", canh);
+            g.KqDayBc.Add(r);
         }
     }
 }
