@@ -40,7 +40,7 @@ BtGhi 'btr_nen' (@(BtNhaA 1) + @(
   (BtTuong 1 @((500000, 0), (520000, 0), (520000, 2000), (500000, 2000)) ',"kin":true'), (BtCua 1 500000 1000 1000 498000 1000 'trai'), (BtTen 1 507000 1000 'HANH LANG 1'),
   (BtTuong 1 @((503000, 2000), (503000, 5000), (506000, 5000), (506000, 2000))), (BtCua 1 504500 2000 800 504500 4000 'trai'), (BtTen 1 504500 4200 'WC'),
   (BtTuong 1 @((510000, 2000), (510000, 8000), (513000, 8000), (513000, 2000))), (BtCua 1 511500 2000 900 511500 4000 'trai'),
-  (BtTuong 1 @((500000, 0), (500000, -2000), (520000, -2000), (520000, 0))), (BtTen 1 510000 -1000 'HANH LANG 2')) + @(0..11 | ForEach-Object { $y = 4000 + 280 * $_; "{`"op`":`"net`",`"l`":`"THANG`",`"p`":[[510100,$y],[511400,$y]]}" }))
+  (BtTuong 1 @((500000, 0), (500000, -2000), (520000, -2000), (520000, 0))), (BtTen 1 510000 -1000 'HANH LANG 2')) + @(@(112000, -2500), @(210000, -2500), @(335000, -2500), @(510000, -4500) | ForEach-Object { BtTen 1 $_[0] $_[1] 'MAT BANG TANG 1' }) + @(0..11 | ForEach-Object { $y = 4000 + 280 * $_; "{`"op`":`"net`",`"l`":`"THANG`",`"p`":[[510100,$y],[511400,$y]]}" }))
 function BtOp($op, $k, $h, $them) { "{`"op`":`"$op`",`"hop`":$(BtHop $k $h)$them}" }
 BtGhi 'btr_khong_vung' @((BtOp 'chuong_nut_den' 1 $btHopA), (BtOp 'den_exit' 1 $btHopA), (BtOp 'den_exit' 1 $btHopA ',"loi_ra":[[4000,6000]]'), '{"op":"chuong_nut_den"}')
 BtGhi 'btr_vung' @((BtVung 1 $btHopA), (BtVung 1 $btHopL), (BtVung 1 $btHopH), (BtVung 1 $btHopD), (BtVung 1 $btHopN), '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[500100,100],[519900,100],[519900,1900],[500100,1900]]}', '{"op":"net","l":"PCCC_VUNG","kin":true,"p":[[500100,-1900],[519900,-1900],[519900,-100],[500100,-100]]}', "{`"op`":`"dat`",`"ma`":`"BC_KHOI`",`"p`":$(BtP 1 $btDau)}")
@@ -204,16 +204,20 @@ Kiem ($ex.Count -eq 2 -and (BtMep $ex[0] 0 4100) -and (BtMep $ex[1] 2 33900) -an
 $em = @(BtDo $bEx 0 'DEN_SUCO' | Sort-Object { $_.p[0] }); $xa = 0; for ($i = 1; $i -lt $em.Count; $i++) { $xa = [Math]::Max($xa, $em[$i].p[0] - $em[$i - 1].p[0]) }
 Kiem ($em.Count -eq 5 -and $xa -le 8400 -and @($bEx.doc[0].canh_bao | Where-Object { $_ -match '5\.1\.2' }).Count -eq 1) "den_exit: den su co canh EXIT va doc hanh lang buoc 8 m, canh bao chua tinh do roi (xa nhat $xa)"
 $hg = BtDo $bEx 3 'DEN_EXIT_HUONG' | Sort-Object { $_.p[0] }
-Kiem ($hg.Count -eq 2 -and $hg[0].p[0] - 300300 -le 25000 -and $hg[1].p[0] - $hg[0].p[0] -le 25000 -and 369900 - $hg[1].p[0] -le 25000) "den_exit: hanh lang 70 m hai bien chi huong, khong khoang nao qua 25 m ($(BtIn $hg))"
+$hg = @($hg); $xa = [Math]::Max($hg[0].p[0] - 300300, 369900 - $hg[-1].p[0]); for ($i = 1; $i -lt $hg.Count; $i++) { $xa = [Math]::Max($xa, $hg[$i].p[0] - $hg[$i - 1].p[0]) }
+Kiem ($hg.Count -in 2, 3 -and $xa -le 25000) "den_exit: hanh lang 70 m hai hoac ba bien chi huong, khong khoang nao qua 25 m ($(BtIn $hg))"
 $ex = @(BtDo $bEx 2 'DEN_EXIT'); $exT = @(BtDo $bEx 4 'DEN_EXIT')
 Kiem ($ex.Count -eq 2 -and @($ex | Where-Object { $_.p[0] -in 204000, 216000 -and $_.goc -eq 0 -and (BtMep $_ 1 100) }).Count -eq 2 -and $exT.Count -eq 3 -and @($exT | Where-Object { $_.goc -eq 0 -and (($_.p[0] -eq 410000 -and (BtMep $_ 3 13900)) -or ($_.p[0] -in 404000, 416000 -and (BtMep $_ 3 -100))) }).Count -eq 3) 'den_exit: phong hai loi ra co EXIT o moi cua, phia trong phong'
 # Ma trong thuoc tinh van la DEN_EXIT_HUONG; bien the theo phia loi ra; mui ten lat, chu khong lat.
 $kh = @(Get-Content "$T\btr_khoi.txt" -ErrorAction SilentlyContinue)
 function BtKh($mau) { @($kh | Where-Object { $_ -match $mau }).Count }
-# Bien cua chu T {x, y, phia mui ten}: nam o thanh ngang thi dung o ca hai nhanh deu thay, mui ten ve phia than chu T
-$btT = @($kh | Where-Object { $_ -match '^CHEN DEN_EXIT_HUONG(_TRAI)? 4' } | ForEach-Object { $v = $_ -split ' '; $s = if ($v[1] -match '_TRAI$') { -1 } else { 1 }; , @([double]$v[2], [double]$v[3], ($s * [Math]::Cos([double]$v[4] * [Math]::PI / 180))) })
-Kiem ((BtKh '^CHEN ') -eq 5 -and (BtKh '^CHEN .* DEN_EXIT_HUONG$') -eq 5 -and (BtKh '^CHEN DEN_EXIT_HUONG_HAI (18|19)\d{3} 5220 0 ') -eq 1 -and (BtKh '^CHEN DEN_EXIT_HUONG_TRAI 3\d{5} 1780 0 ') -eq 2 -and
-  (BtKh '^CHEN DEN_EXIT_HUONG_TRAI 100220 1[89]\d{3} 90 ') -eq 1 -and $btT.Count -eq 1 -and $btT[0][1] -lt 2000 -and ($btT[0][0] - 410000) * $btT[0][2] -lt 0 -and $bEx.dem.DEN_EXIT_HUONG -eq 5) "den_exit: mui ten chi dung phia loi ra gan, deu dem la DEN_EXIT_HUONG ($(($kh | Where-Object { $_ -match '^CHEN' }) -join '; '))"
+# Bien mot huong {x, y, mui ten x, mui ten y}. Chu T: moi nhanh thanh ngang mot bien, mui ve phia than. Hanh lang cut: mui ve cua x = 300000.
+# Chu L: mot bien quanh goc, tren nhanh doc thi chi xuong cua day, tren nhanh ngang qua goc thi chi sang cua phai (gan hon).
+$btMui = @($kh | Where-Object { $_ -match '^CHEN DEN_EXIT_HUONG(_TRAI)? ' } | ForEach-Object { $v = $_ -split ' '; $s = if ($v[1] -match '_TRAI$') { -1 } else { 1 }; $g = [double]$v[4] * [Math]::PI / 180; , @([double]$v[2], [double]$v[3], ($s * [Math]::Cos($g)), ($s * [Math]::Sin($g))) })
+$btL = @($btMui | Where-Object { $_[0] -lt 200000 }); $btD = @($btMui | Where-Object { $_[0] -gt 300000 -and $_[0] -lt 400000 }); $btT = @($btMui | Where-Object { $_[0] -gt 400000 })
+Kiem ((BtKh '^CHEN ') -eq $btMui.Count + 1 -and (BtKh '^CHEN .* DEN_EXIT_HUONG$') -eq $btMui.Count + 1 -and $bEx.dem.DEN_EXIT_HUONG -eq $btMui.Count + 1 -and (BtKh '^CHEN DEN_EXIT_HUONG_HAI (18|19)\d{3} 5220 0 ') -eq 1 -and
+  $btD.Count -eq $hg.Count -and @($btD | Where-Object { $_[2] -gt -0.99 }).Count -eq 0 -and $btL.Count -eq 1 -and $(if ($btL[0][0] -lt 102000) { $btL[0][3] -lt -0.99 } else { $btL[0][2] -gt 0.99 }) -and
+  $btT.Count -eq 2 -and @($btT | Where-Object { $_[0] -lt 410000 }).Count -eq 1 -and @($btT | Where-Object { $_[1] -gt 2000 -or ($_[0] - 410000) * $_[2] -ge 0 }).Count -eq 0) "den_exit: mui ten chi dung phia loi ra gan, deu dem la DEN_EXIT_HUONG ($(($kh | Where-Object { $_ -match '^CHEN' }) -join '; '))"
 Kiem ((BtKh '^TEN DEN_EXIT_HUONG_TRAI -\d') -ge 1 -and (BtKh '^TEN DEN_EXIT_HUONG_TRAI \d') -eq 0 -and (BtKh '^TEN DEN_EXIT_HUONG_HAI -\d') -ge 1 -and (BtKh '^TEN DEN_EXIT_HUONG_HAI \d') -ge 1 -and (BtKh '^CHU DEN_EXIT_HUONG_(TRAI|HAI) \d+ 1$') -eq 2) "den_exit: bien the TRAI, HAI doi mui ten, chu giu chieu ($(($kh | Where-Object { $_ -match '^(TEN|CHU)' }) -join '; '))"
 $de = 0; foreach ($i in 0..4) { $moi = @($bCn.doc[$i].dat) + @($bEx.doc[$i].dat); foreach ($a in 0..($moi.Count - 1)) { foreach ($b in 0..($moi.Count - 1)) { if ($a -lt $b -and [Math]::Sqrt([Math]::Pow($moi[$a].p[0] - $moi[$b].p[0], 2) + [Math]::Pow($moi[$a].p[1] - $moi[$b].p[1], 2)) -lt 400) { $de++ } } } }
 Kiem ($de -eq 0) "bo_tri: khong cap thiet bi nao de nhau ($de cap)"
