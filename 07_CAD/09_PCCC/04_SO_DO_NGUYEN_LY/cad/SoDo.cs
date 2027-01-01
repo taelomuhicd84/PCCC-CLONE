@@ -31,7 +31,8 @@ namespace TKPCCC
         static void OpSoDo(GoiSpec g, Dictionary<string, object> o)
         {
             string he = LayChu(o, "he", "spr").ToLowerInvariant();
-            if (he != "spr" && he != "bc") throw new System.Exception("\"he\" chỉ có \"spr\" (sprinkler) hoặc \"bc\" (báo cháy hệ thường)");
+            if (he == "bc_dc") { SoDoDiaChi(g, o); return; } // SoDoDiaChi.cs
+            if (he != "spr" && he != "bc") throw new System.Exception("\"he\" chỉ có \"spr\" (sprinkler), \"bc\" (báo cháy hệ thường) hoặc \"bc_dc\" (báo cháy địa chỉ)");
 
             // --- Đọc và kiểm hết đầu vào TRƯỚC khi vẽ: thao tác lỗi không để lại hình dở trong gói ---
             List<TangSoDo> tang = new List<TangSoDo>();
@@ -162,6 +163,7 @@ namespace TKPCCC
         /// Mã block thao tác "so_do" sẽ chèn: ThucHienSpec nạp thư viện vào bản vẽ trước khi mở transaction vẽ.
         static List<string> MaSoDo(Dictionary<string, object> o)
         {
+            if (LayChu(o, "he", "spr").ToLowerInvariant() == "bc_dc") return MaSoDoDiaChi(o); // SoDoDiaChi.cs
             if (LayChu(o, "he", "spr").ToLowerInvariant() == "bc")
             {
                 List<string> bc = new List<string> { LayChu(o, "tu", "BC_TT").ToUpperInvariant(), "BC_DTCD", "BC_DIEN_THOAI" };
@@ -312,13 +314,7 @@ namespace TKPCCC
             VatTu tu = TimMa(g.Dm, maTu), dtcd = TimMa(g.Dm, "BC_DTCD"), dthoai = TimMa(g.Dm, "BC_DIEN_THOAI");
             if (tu == null || tu.loai != "block") throw new System.Exception("\"tu\": không phải mã thiết bị: " + maTu);
             if (dtcd == null || dthoai == null) throw new System.Exception("danh mục thiếu BC_DTCD hoặc BC_DIEN_THOAI");
-            Func<string, string, VatTu> Day = (khoa, macDinh) =>
-            {
-                string m = LayChu(o, khoa, macDinh).ToUpperInvariant();
-                VatTu v = TimMa(g.Dm, m);
-                if (v == null || v.loai != "tuyen") throw new System.Exception("\"" + khoa + "\": không phải mã dây: " + m);
-                return v;
-            };
+            Func<string, string, VatTu> Day = (khoa, macDinh) => DaySoDo(g, o, khoa, macDinh);
             VatTu day = Day("day", "DAY_BC_10");
             VatTu dayTruc = Lay(o, "day_truc") == null ? day : Day("day_truc", ""), dayCoi = Day("day_coi", "DAY_NGUON_15"), dayNguon = Day("day_nguon", "DAY_NGUON_15_FR");
             Dictionary<string, object> tenTb = Lay(o, "ten_tb") as Dictionary<string, object>;
@@ -432,20 +428,11 @@ namespace TKPCCC
             Func<double, double, string, double, AttachmentPoint, MText> Chu = (x, y, t, c, att) => ChuM(M(x, y), E(t), c, att, 0);
             Action<double, double, int> MuiNua = (xt, y, huong) => Net(lChu, true, new[] { M(xt, y), M(xt - 10 * huong, y), M(xt - 10 * huong, y - 3.2) }); // nửa mũi tên trên đường
             Func<VatTu, Point3d, double, Extents3d> Dat = (v, q, f) => DatSoDo(g, v, q, k * f, lChu);
-            Func<double, string> SoLg = x => x == Math.Floor(x) && x < 100 ? ((int)x).ToString("00", CultureInfo.InvariantCulture) : So(x);
             Action<Extents3d, double> SoDuoi = (e, sl) => ChuM(new Point3d((e.MinPoint.X + e.MaxPoint.X) / 2, e.MinPoint.Y - 3 * S, 0), SoLg(sl), 6.0, AttachmentPoint.TopCenter, 0);
             // Đường ngang y từ x1 tới x2 (pt) trên layer dây, ngắt qua ký hiệu (trang 11 ký hiệu che dây).
             Action<ObjectId, double, double, double, List<Extents3d>> NgangNgat = (l, y, x1, x2, che) =>
             {
-                double x = x1;
-                foreach (Extents3d e in che.OrderBy(e => e.MinPoint.X))
-                {
-                    double a = PX(e.MinPoint), b = PX(e.MaxPoint);
-                    if (a > x + 0.5) Net(l, false, new[] { M(x, y), M(Math.Min(a, x2), y) });
-                    x = Math.Max(x, b);
-                    if (x >= x2) return;
-                }
-                if (x2 > x + 0.5) Net(l, false, new[] { M(x, y), M(x2, y) });
+                foreach (double[] d in DoanTrong(x1, x2, che.Select(e => new[] { PX(e.MinPoint), PX(e.MaxPoint) }), 0.5)) Net(l, false, new[] { M(d[0], y), M(d[1], y) });
             };
 
             // Cột thiết bị trên hàng zone: nút ấn 697, đầu báo + thiết bị khác từ 763 mỗi loại 34 pt; điện trở cuối dây sau thiết bị cuối cùng.
@@ -708,6 +695,33 @@ namespace TKPCCC
             O(x1, x2, 10, SoVN(ipse, "0.##"), ch);
             string kl = LayChu(ng, "ket_luan", "chọn ắc quy dự phòng có dung lượng ≥ " + SoVN(TinhToan.AcQuy.TinhAcQuy.LamTronLen(c20, 2), "0.##") + " Ah");
             ChuM(M(58, y[rh.Length] + 17.9), E("Kết luận: " + kl), 12.1, AttachmentPoint.TopLeft, 365);
+        }
+
+        /// Mã dây theo khoá "khoa" của thao tác, không ghi thì lấy macDinh.
+        static VatTu DaySoDo(GoiSpec g, Dictionary<string, object> o, string khoa, string macDinh)
+        {
+            string m = LayChu(o, khoa, macDinh).ToUpperInvariant();
+            VatTu v = TimMa(g.Dm, m);
+            if (v == null || v.loai != "tuyen") throw new System.Exception("\"" + khoa + "\": không phải mã dây: " + m);
+            return v;
+        }
+
+        /// Số lượng ghi cạnh ký hiệu: hai chữ số (02, 12).
+        static string SoLg(double x) { return x == Math.Floor(x) && x < 100 ? ((int)x).ToString("00", CultureInfo.InvariantCulture) : So(x); }
+
+        /// Các đoạn còn lại của x1..x2 sau khi ngắt qua ký hiệu (mỗi phần tử "che" là [trái, phải]); đoạn ngắn hơn eps thì bỏ.
+        static List<double[]> DoanTrong(double x1, double x2, IEnumerable<double[]> che, double eps)
+        {
+            List<double[]> kq = new List<double[]>();
+            double x = x1;
+            foreach (double[] c in che.OrderBy(c => c[0]))
+            {
+                if (c[0] > x + eps) kq.Add(new[] { x, Math.Min(c[0], x2) });
+                x = Math.Max(x, c[1]);
+                if (x >= x2) return kq;
+            }
+            if (x2 > x + eps) kq.Add(new[] { x, x2 });
+            return kq;
         }
 
         /// Ống ngang a -> b; tại mỗi x trong "qua" (ống đứng khác cắt ngang) vẽ nửa vòng cầu bán kính r phía trên.

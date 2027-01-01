@@ -52,6 +52,8 @@ rem Tri so rai thiet bi theo tieu chuan (rai / PCCC_RAI khong co "s"): nguon o 0
 copy /y "%~dp0..\03_DU_LIEU\khoang_cach_rai.json" "%OUT%\khoang_cach_rai.json" >nul
 rem Bang DN ong nhanh theo so dau phun (PCCC_TUYEN TuDong): nguon duy nhat 03_DU_LIEU\ong_nhanh_dn.json goc repo.
 copy /y "%~dp0..\03_DU_LIEU\ong_nhanh_dn.json" "%OUT%\ong_nhanh_dn.json" >nul
+rem Chu viet tat thiet bi ngoai, so dau bao toi da mot ZM cua so do bao chay dia chi (so_do he bc_dc): nguon duy nhat 03_DU_LIEU\so_do_dia_chi.json goc repo.
+copy /y "%~dp0..\03_DU_LIEU\so_do_dia_chi.json" "%OUT%\so_do_dia_chi.json" >nul
 rem Bang chon loai dau bao theo cong nang (trang Bao chay doc bang "Loai theo khu vuc"): nguon duy nhat 01_TRI_THUC\07_BAO_CHAY\chon-loai-dau-bao.md.
 copy /y "%~dp0..\01_TRI_THUC\07_BAO_CHAY\chon-loai-dau-bao.md" "%OUT%\chon-loai-dau-bao.md" >nul
 rem Van thuyet minh mau (PCCC_THUYETMINH): nguon duy nhat 07_CAD\01_TRI_THUC_VE\ve\mau-thuyet-minh-pccc.md.

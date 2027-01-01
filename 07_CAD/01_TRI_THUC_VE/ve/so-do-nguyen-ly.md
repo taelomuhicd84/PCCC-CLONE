@@ -1,7 +1,7 @@
 # Sơ đồ nguyên lý (thao tác spec `so_do`, G5)
 
 Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDo.cs`. Từ vựng: `07_CAD/01_TRI_THUC_VE/TU_VUNG.md` (dòng `so_do`). Ví dụ: `07_CAD/01_TRI_THUC_VE/vi_du/so_do.json` (sprinkler), `07_CAD/01_TRI_THUC_VE/vi_du/so_do_bc.json` (báo cháy).
-Có hệ SPRINKLER (`he:"spr"`) và BÁO CHÁY HỆ THƯỜNG (`he:"bc"`, mục cuối). Vạch tầng + cao độ chỉ cho `spr` (hàm `VeVachTang`); `bc` không vẽ tầng (theo hồ sơ thật).
+Có hệ SPRINKLER (`he:"spr"`), BÁO CHÁY HỆ THƯỜNG (`he:"bc"`) và BÁO CHÁY ĐỊA CHỈ (`he:"bc_dc"`, mục cuối, mã `SoDoDiaChi.cs` cùng thư mục). Vạch tầng + cao độ chỉ cho `spr` (hàm `VeVachTang`); `bc` không vẽ tầng (theo hồ sơ thật).
 
 ## Nguồn: lấy từ bản mẫu hay tự đặt
 Bộ mẫu `12_KET_QUA/cad_mau/test_HA2.pdf` (4 tờ mặt bằng) KHÔNG có tờ sơ đồ nguyên lý, KHÔNG có mặt đứng / mặt cắt (không có cao độ tầng).
@@ -54,7 +54,7 @@ Hệ quả: van chỉ vẽ trên sơ đồ (không có trên mặt bằng) thì 
 Vẽ thử: `12_KET_QUA/cad_mau/cad/so_do/so_do_bc.json` (2 tầng + mái, 3 zone, SỐ ĐẾM GIẢ ĐỊNH), ảnh `anh/so_do_bc_1.png`.
 
 ## Còn lại của G5
-- Sơ đồ báo cháy hệ địa chỉ: ZM, CM, RM, mạch vòng giám sát, đường nguồn đấu chữ T (`tu-duy-di-day-di-ong.md` mục 2); đèn báo phòng; loại đường nét đứt cho dây.
+- Sơ đồ địa chỉ: van xả tràn và kiểu đấu riêng của từng thiết bị ngoại vi (người dùng sẽ bổ sung); mã riêng cho đầu báo khói địa chỉ trên trần giả; ký hiệu module giám sát khác ký hiệu module điều khiển.
 - Sơ đồ chữa cháy vách tường (tủ mỗi tầng, van giảm áp), trạm bơm, van báo động, họng tiếp nước, van 1 chiều, đồng hồ áp.
 - Mã vật tư cho van xả; hình block van theo đúng ký hiệu bản mẫu.
 - Cao độ tầng đọc tự động từ mặt đứng PDF (hiện người/AI nhập `cot`).
@@ -78,3 +78,16 @@ Ví dụ dựng lại đúng số liệu trang 11: `07_CAD/01_TRI_THUC_VE/vi_du/
   chữ mô tả zone giám sát mặc định = tên các thiết bị + (khu vực), muốn y hệt trang 11 thì ghi `ghi`; bảng ký hiệu thiếu dòng "đầu báo khói kiểu điểm trên trần" (chưa có mã riêng);
   màu theo layer (trang 11 in đen trắng); ghi chú bó dây lấy tên dây `day_truc`.
 
+## Báo cháy địa chỉ (`he:"bc_dc"`)
+Mã: `07_CAD/09_PCCC/04_SO_DO_NGUYEN_LY/cad/SoDoDiaChi.cs`. Chữ viết tắt thiết bị ngoài và số đầu báo tối đa một ZM: `03_DU_LIEU/so_do_dia_chi.json` (người dùng sửa được). Ca thử: `07_CAD/04_KIEM_THU/ca_so_do_dc.ps1`.
+`{"op":"so_do","he":"bc_dc","p":[x,y],"du_phong":1,"tang":[{"ten":"TẦNG 1","loop":1,"dem":{"BC_KHOI_DC":12,"BC_NUTAN_DC":2,"BC_COI_DEN":2},"zm":[{"BC_NHIET":19,"BC_NUTAN":2}],"gs":{"Van giám sát":1},"dk":{"Thang máy":1}}]}`
+- `p` = đầu trái vạch sàn thấp nhất. `tang` khai từ dưới lên; mọi tầng có `cot` thì xếp theo `cot`. Tầng có nhiều loop: nhiều phần tử cùng `ten`, mỗi phần tử một loop.
+- Bố cục theo sơ đồ mẫu nhà nhiều tầng: mỗi tầng một hộp kỹ thuật ở trục đứng, từ hộp ra một vòng chữ nhật (đường đi ở trên, đường về ở dưới); ký hiệu nằm trên đường dưới, số lượng ngay trên ký hiệu, cột thẳng hàng qua các tầng.
+  Thứ tự: bộ cách ly, CM, nút ấn, module giám sát, ZM, khói, khói trên trần giả, nhiệt, module điều khiển.
+- Đấu dây theo `tu-duy-di-day-di-ong.md` mục 2: đầu báo, nút thường về ZM (cuối nhánh có điện trở cuối dây); chuông, đèn thường về CM; van, thiết bị cần giám sát về module giám sát (ghi chữ GS);
+  module điều khiển (ghi chữ ĐK), CM và chuông địa chỉ đấu T vào đường nguồn 24 V về tủ. Module giám sát và điều khiển dùng chung ký hiệu `BC_MODULE` nên phải ghi thêm chữ.
+- Mỗi thiết bị ở `gs`, `dk` một module. Tầng có chuông thường thì một CM; nhiều hơn thì ghi `BC_CM` trong `dem`.
+- Thứ tự dây ở trục đứng (loop lớn ngoài cùng bên trái, 24 V bên phải) và lối ra đáy hộp kỹ thuật làm cho không dây nào cắt nhau, nên sơ đồ không cần nét cầu (ca thử kiểm số chỗ cắt bằng 0).
+- Dây loop mặc định `DAY_LOOP` (chống nhiễu): TCVN 7568-14:2025, 5.14.10.2 cho phép không chống cháy khi nối mạch vòng; muốn chống cháy thì `"day":"DAY_LOOP_FR"`.
+- Bộ cách ly chỉ vẽ khi khai `iso`. Không có điều nào trong bản chép TCVN 7568-14 của repo quy định số lượng, vị trí: lấy theo hãng tủ.
+- Kết quả trả số địa chỉ từng loop (mỗi thiết bị địa chỉ, mỗi module một địa chỉ; bộ cách ly không tính) để đối chiếu sức chứa loop của hãng tủ. Plugin không kiểm sức chứa.
